@@ -129,6 +129,12 @@ func (h *Handler) ChooseCharacter(ctx *rtmp.RPCContext, args []interface{}) (int
 	if err != nil {
 		return rtmp.ErrorToResponse(err), nil
 	}
+	if deleted, err := h.isDeleted(ctx.Context, char.ID); err != nil || deleted {
+		h.logger.Warn("ChooseCharacter: character is deleted", zap.Int64("character_id", char.ID), zap.Error(err))
+		_ = ctx.Connection.SendCallback("a", "Nhân vật đã bị xóa, hãy khôi phục trước khi vào game.")
+		h.sendCharacterListCallback(ctx)
+		return nil, nil
+	}
 	if err := h.syncCharacterPremiumState(ctx.Context, char); err != nil {
 		h.logger.Warn("ChooseCharacter: failed to sync premium state",
 			zap.Int64("character_id", char.ID),

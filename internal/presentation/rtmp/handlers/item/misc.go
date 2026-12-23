@@ -149,31 +149,8 @@ func (h *Handler) SetDressHide(ctx *rtmp.RPCContext, args []interface{}) (interf
 		return nil, err
 	}
 
-	itemInterfaceSettings := map[string]interface{}{}
-	if char.PMProcessData != nil {
-		if existing, ok := char.PMProcessData["interfaceData"].(map[string]interface{}); ok {
-			for key, value := range existing {
-				itemInterfaceSettings[key] = value
-			}
-		}
-	} else {
-		char.PMProcessData = map[string]interface{}{}
-	}
-	if isSelected {
-		itemInterfaceSettings["dressHide"] = 1
-	} else {
-		itemInterfaceSettings["dressHide"] = 0
-	}
-	char.PMProcessData["interfaceData"] = itemInterfaceSettings
-	if err := h.charService.Save(ctx.Context, char); err != nil {
+	if err := h.saveHideSetting(ctx, char, "dressHide", isSelected); err != nil {
 		return nil, err
-	}
-	if h.settingsRepo != nil {
-		if err := h.settingsRepo.Upsert(ctx.Context, characterID, itemInterfaceSettings); err != nil {
-			h.logger.Warn("SetDressHide: failed to persist interface settings",
-				zap.Int64("character_id", characterID),
-				zap.Error(err))
-		}
 	}
 
 	appearance := appitem.CharacterAppearance{}

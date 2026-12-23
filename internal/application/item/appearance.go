@@ -115,7 +115,9 @@ func (s *Service) BuildCharacterAppearance(ctx context.Context, charID int64, ge
 				appearance.Star = equippedItem.StarLevel
 			}
 		case equipmentPositionWing:
-			appearance.WingResCode = resolveEquipmentResCode(tpl, gender)
+			if !s.wingHidden(ctx, charID) {
+				appearance.WingResCode = resolveEquipmentResCode(tpl, gender)
+			}
 		}
 	}
 

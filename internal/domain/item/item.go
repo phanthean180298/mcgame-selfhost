@@ -357,3 +357,5 @@ func (s *SlotConfig) ToDTO() map[string]interface{} {
 		"equipSlots":   s.EquipSlots,
 	}
 }
+
+const HeartBagStart = 100

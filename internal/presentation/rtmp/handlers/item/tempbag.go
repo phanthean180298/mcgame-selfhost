@@ -37,7 +37,7 @@ func (h *Handler) TempBagSort(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	tBagData := h.buildTBagData(char, items)
 	_ = ctx.Connection.SendCallback("updateTempBags", tBagData)
 
-	return map[string]interface{}{"success": true}, nil
+	return tBagData, nil
 }
 
 func (h *Handler) MxBagSort(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -64,7 +64,7 @@ func (h *Handler) MxBagSort(ctx *rtmp.RPCContext, args []interface{}) (interface
 	tBagData := h.buildTBagData(char, items)
 	_ = ctx.Connection.SendCallback("updateTempBags", tBagData)
 
-	return map[string]interface{}{"success": true}, nil
+	return tBagData, nil
 }
 
 func (h *Handler) GetTBag(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {

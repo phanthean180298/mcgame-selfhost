@@ -218,6 +218,7 @@ func (h *Handler) loadCharacterList(ctx *rtmp.RPCContext, accountID uuid.UUID, a
 	charList := make([]map[string]interface{}, len(chars))
 	for i, char := range chars {
 		charList[i] = h.characterListEntry(char)
+		h.showDeletion(ctx.Context, char.ID, charList[i])
 	}
 
 	return charList
@@ -306,4 +307,3 @@ func (h *Handler) buildShowCharacterInfoPayload(ctx *rtmp.RPCContext, char *char
 		"totalAchPoint":   0,
 	}
 }
-

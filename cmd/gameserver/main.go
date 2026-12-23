@@ -457,6 +457,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	authHandler := authhandler.NewHandler(authService, charService, itemService, petService, questService, skillService, accountRepo, log)
 	authHandler.SetSceneManager(rtmpServer.GetSceneManager())
+	authHandler.SetDeletionStates(activityStates)
 	authHandler.SetRTMPServer(rtmpServer)
 	authHandler.SetPresenceStore(presenceStore)
 	authHandler.SetPlayerCache(&playerCacheLoaderAdapter{cache: playerCache})

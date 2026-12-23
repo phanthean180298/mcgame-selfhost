@@ -4,6 +4,7 @@ package auth
 
 import (
 	"context"
+	domainactivity "mcgame-server/internal/domain/activity"
 
 	appactivity "mcgame-server/internal/application/activity"
 	"mcgame-server/internal/application/admission"
@@ -102,6 +103,7 @@ type Handler struct {
 	activityList        StartedActivityListProvider
 	loginState          LoginStateProvider
 	loginEvents         LoginEventEmitter
+	deletions           domainactivity.States
 	achievementState    AchievementSnapshotProvider
 	premiumService      *appactivity.PremiumService
 	buffService         *appbuff.Service
@@ -257,6 +259,8 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("getLineInfo", h.GetLineInfo)
 	dispatcher.Register("showChaInfo", h.ShowCharacterInfo)
 	dispatcher.Register("newChar", h.NewChar)
+	dispatcher.Register("startDeleteChar", h.StartDeleteChar)
+	dispatcher.Register("restoreChar", h.RestoreChar)
 	dispatcher.Register("backToCharSelect", h.BackToCharSelect)
 	dispatcher.Register("icl", h.SendCharList)
 	dispatcher.Register("us", h.UpdateSettings)

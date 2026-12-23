@@ -1,7 +1,7 @@
 // Open-sourced by BaoLT
 
-// Temporary-bag (Túi Tạm) payload builder shared by the getTBag RPC and the
-// onChooseCharactor login snapshot so both emit identical tBag data.
+// Temporary-bag (Túi Tạm) payload shared by the getTBag RPC and the onChooseCharactor login snapshot.
+// The client lists both bags by a position counted from 1 and reads the short keys t, n, b and c.
 package item
 
 import (
@@ -11,53 +11,55 @@ import (
 	domainitem "mcgame-server/internal/domain/item"
 )
 
+const heartBagBase = 12
+
+var tempPageSizes = [...]int{6, 6, 12, 12, 12}
+
+func (s *Service) TempBagSize(char *domainchar.Character, heart bool) int {
+	size, pages := 0, char.TempBagSlots
+	if heart {
+		size, pages = heartBagBase, char.MxTempBagSlots
+	}
+	for i := range min(max(pages, 0), len(tempPageSizes)) {
+		size += tempPageSizes[i]
+	}
+	return size
+}
+
+func (s *Service) tempEntry(it *domainitem.Item) map[string]interface{} {
+	entry := s.BuildClientItemDTO(it)
+	entry["t"] = it.TemplateID
+	entry["n"] = it.StackCount
+	entry["b"] = entry["binded"]
+	entry["c"] = entry["color"]
+	return entry
+}
+
 func (s *Service) BuildTBagPayload(char *domainchar.Character, items []*domainitem.Item) map[string]interface{} {
-	tempList := make(map[string]interface{})
-	normalItemCount := 0
-	mxItemCount := 0
-
+	materials, hearts := map[string]interface{}{}, map[string]interface{}{}
 	for _, it := range items {
-		if it == nil || it.SlotType != domainitem.SlotTypeTempBag {
-			continue
-		}
-		tempList[strconv.Itoa(it.SlotIndex)] = s.BuildClientItemDTO(it)
-		if it.SlotIndex >= 100 {
-			mxItemCount++
-		} else {
-			normalItemCount++
+		switch {
+		case it == nil || it.SlotType != domainitem.SlotTypeTempBag:
+		case it.SlotIndex >= domainitem.HeartBagStart:
+			hearts[strconv.Itoa(it.SlotIndex-domainitem.HeartBagStart+1)] = s.tempEntry(it)
+		default:
+			materials[strconv.Itoa(it.SlotIndex+1)] = s.tempEntry(it)
 		}
 	}
-
-	normalCount := char.TempBagSlots
-	mxCount := char.MxTempBagSlots
-
-	tempbagNum := min(max(normalCount, 0), 5)
-	mxTempbagNum := min(max(mxCount, 0), 5)
-
-	slotCapacity := []int{6, 6, 12, 12, 12}
-	extraSlots := 0
-	for i := 0; i < normalCount && i < 5; i++ {
-		extraSlots += slotCapacity[i]
-	}
-	mxExtraSlots := 0
-	for i := 0; i < mxCount && i < 5; i++ {
-		mxExtraSlots += slotCapacity[i]
-	}
-
 	return map[string]interface{}{
-		"tempList":    tempList,
+		"tempList":    materials,
 		"tempBag":     map[string]interface{}{},
-		"tempSlotNum": extraSlots,
-		"tempbagNum":  tempbagNum,
-		"curNum":      normalItemCount,
+		"tempSlotNum": s.TempBagSize(char, false),
+		"tempbagNum":  min(max(char.TempBagSlots, 0), len(tempPageSizes)),
+		"curNum":      len(materials),
 		"ot":          0,
 		"dire":        0,
 		"mx": map[string]interface{}{
-			"tempSlotNum": 12 + mxExtraSlots,
-			"tempbagNum":  mxTempbagNum,
-			"curNum":      mxItemCount,
+			"tempSlotNum": s.TempBagSize(char, true),
+			"tempbagNum":  min(max(char.MxTempBagSlots, 0), len(tempPageSizes)),
+			"curNum":      len(hearts),
 			"tempBag":     map[string]interface{}{},
-			"tempList":    map[string]interface{}{},
+			"tempList":    hearts,
 		},
 	}
 }

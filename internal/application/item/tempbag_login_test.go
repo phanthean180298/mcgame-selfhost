@@ -30,17 +30,12 @@ func TestBuildTBagPayload_SeparatesNormalAndMxAndIgnoresOtherBags(t *testing.T) 
 	if !ok {
 		t.Fatalf("tempList = %v, want map", out["tempList"])
 	}
-	if len(tempList) != 2 {
-		t.Fatalf("tempList entries = %d, want 2 (both temp items; the SlotTypeBag item excluded)", len(tempList))
+	if len(tempList) != 1 {
+		t.Fatalf("tempList entries = %d, want 1 (the material only)", len(tempList))
 	}
-	if _, has := tempList["1"]; !has {
-		t.Fatalf("tempList missing normal slot 1")
-	}
-	if _, has := tempList["101"]; !has {
-		t.Fatalf("tempList missing mx slot 101")
-	}
-	if _, has := tempList["5"]; has {
-		t.Fatalf("tempList contains slot 5, but SlotTypeBag items must be excluded")
+	entry, has := tempList["2"].(map[string]interface{})
+	if !has || entry["t"] != 7 || entry["n"] != 3 {
+		t.Fatalf("tempList position 2 = %v", tempList)
 	}
 
 	mx, ok := out["mx"].(map[string]interface{})
@@ -49,5 +44,12 @@ func TestBuildTBagPayload_SeparatesNormalAndMxAndIgnoresOtherBags(t *testing.T) 
 	}
 	if mx["curNum"] != 1 {
 		t.Fatalf("mx.curNum = %v, want 1 (one temp item with slot >= 100)", mx["curNum"])
+	}
+	hearts, _ := mx["tempList"].(map[string]interface{})
+	if _, has := hearts["2"]; !has || len(hearts) != 1 {
+		t.Fatalf("mx.tempList = %v, want position 2", hearts)
+	}
+	if out["tempSlotNum"] != 12 || mx["tempSlotNum"] != 18 {
+		t.Fatalf("sizes = %v and %v", out["tempSlotNum"], mx["tempSlotNum"])
 	}
 }
