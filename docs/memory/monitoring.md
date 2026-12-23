@@ -1,9 +1,8 @@
-# Monitoring
+# Monitoring and alerts
 
-Components: Grafana (port 3000), Prometheus (port 9091), Redis Exporter (port 9121), PostgreSQL Exporters (Game DB port 9187, Auth DB port 9188), RedisInsight (port 5540). App metrics: Main server port 2112, Line Server 1 port 2113.
-
-Application metrics: `mcgame_active_players`, `mcgame_cached_players`, `mcgame_rtmp_connections`, `mcgame_rpc_requests_total{method}`, `mcgame_rpc_duration_seconds{method}`, `mcgame_cache_hits/misses_total{cache_type}`, `mcgame_db_queries_total{operation,table}`, `mcgame_item_operations_total{operation}`, plus Go runtime metrics.
-
-PromQL examples: Cache hit rate `rate(hits[5m]) / (rate(hits[5m]) + rate(misses[5m]))`. Top 5 RPC: `topk(5, sum by (method) (rate(mcgame_rpc_requests_total[5m])))`. P95 latency: `histogram_quantile(0.95, rate(mcgame_rpc_duration_seconds_bucket[5m]))`.
-
-Alerting thresholds: Redis down (`redis_up == 0`), low cache hit (<0.7), DB connection spike (>100), high Redis memory (>1GB), high RPC latency (P95>1s), item errors (>10/s), memory leak (heap>2GB), goroutine leak (>10000).
+- Metrics: `http://127.0.0.1:2112/metrics` (`internal/infrastructure/metrics`, gauges in `cmd/gameserver/monitoring.go`): calls by method and outcome, call time, save time, failed saves, open connections, characters online and cached, database connections in use and waits, balances that differ from the ledger. A method name is a label only when a handler exists, because the client chooses it.
+- Health: `/health` on the admin port answers 200 or 503 with `{"ok":false,"checks":{"redis":false}}`. Checks: database, Redis, saves (last round stored everyone and is not late), ledger (compared once an hour). The reason is only in the server log.
+- Alerts: the `mcgame-watchdog` container (`cmd/watchdog`) asks for the health every 15 seconds and looks at the backup stamp. It speaks after two failed checks and once more when the part works again. Set `ALERT_WEBHOOK_URL` in `docker/.env` (Slack, Discord, or Telegram `sendMessage` plus `ALERT_CHAT_ID`); empty means the log only. It runs on the same machine, so it cannot report that the machine itself is down: that needs an outside uptime check.
+- A handler that panics is answered as an error and logged with its stack; the player stays connected.
+- Not there: Prometheus and Grafana. Their images were not approved for download yet. Revenue is not measured because there are no payments.
+- Rehearsed on 2026-12-23: Redis stopped, alert after 19 s; Postgres stopped, alert after 27 s; both ends reported.

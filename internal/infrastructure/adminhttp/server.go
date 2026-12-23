@@ -104,6 +104,7 @@ type Server struct {
 	itemRestorer          ItemRestorer
 	mailSender            MailSender
 	gmLog                 audit.GMLog
+	health                http.Handler
 	chatMuter             ChatMuter
 	supportDesk           SupportDesk
 	config                config.AdminHTTPConfig
@@ -229,9 +230,14 @@ func (s *Server) Stop() {
 	_ = s.server.Shutdown(ctx)
 }
 
+func (s *Server) SetHealth(handler http.Handler) { s.health = handler }
+
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write([]byte("OK"))
+	if s.health == nil {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+	s.health.ServeHTTP(w, r)
 }
 
 func (s *Server) handlePlayerSessions(w http.ResponseWriter, r *http.Request) {

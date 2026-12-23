@@ -501,6 +501,8 @@ services:
       - ./volumes/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:Z
       # PGDATA directory is persisted between restarts
       - ./volumes/db/data:/var/lib/postgresql/data:Z
+      # mcgame: the image's access file plus replication for the backup container
+      - ./volumes/db/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
       # Changes required for internal supabase data such as _analytics
       - ./volumes/db/_supabase.sql:/docker-entrypoint-initdb.d/migrations/97-_supabase.sql:Z
       # Changes required for Analytics support
@@ -673,12 +675,19 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
+    image: mcgame-mcgame-server
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "/app/watchdog", "-once" ]
+      interval: 15s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
     ports:
       - 127.0.0.1:2112:2112
     expose:
@@ -689,6 +698,7 @@ services:
       - ../temp:/app/temp
     environment:
       - TZ=${GAME_TZ:-Asia/Ho_Chi_Minh}
+      - HEALTH_URL=http://127.0.0.1:8080/health
       - MCGAME_SERVER_ENVIRONMENT=${GAME_SERVER_ENVIRONMENT:-development}
       - MCGAME_GATEWAY_MODE=monolith
       - MCGAME_AUTH_DATABASE_HOST=db
@@ -724,6 +734,66 @@ services:
       - MCGAME_LOGGING_OUTPUT_PATH=/app/temp/mcgame-server.log
       - MCGAME_PERFORMANCE_DEBUG_LOG_PLAYER_DATA=${GAME_DEBUG_LOG_PLAYER_DATA:-false}
 
+  # Tells a chat channel when the database, Redis, saving, the ledger, the backup or the game server
+  # itself breaks, and when it works again. Without ALERT_WEBHOOK_URL it only writes to its log.
+  watchdog:
+    container_name: mcgame-watchdog
+    image: mcgame-mcgame-server
+    pull_policy: never
+    entrypoint: [ "/app/watchdog" ]
+    mem_limit: 64m
+    cpus: "0.1"
+    pids_limit: 64
+    read_only: true
+    cap_drop: [ ALL ]
+    restart: unless-stopped
+    depends_on:
+      mcgame-server:
+        condition: service_started
+    volumes:
+      - ${BACKUP_DIR:-./backups/continuous}:/backup:ro
+    environment:
+      - HEALTH_URL=http://mcgame-server:8080/health
+      - BACKUP_STAMP=/backup/last_ok
+      - ALERT_WEBHOOK_URL=${ALERT_WEBHOOK_URL:-}
+      - ALERT_CHAT_ID=${ALERT_CHAT_ID:-}
+
+  # Continuous encrypted copy of the database; restore with make game pitr-restore.
+  db-backup:
+    container_name: mcgame-db-backup
+    build:
+      context: ..
+      dockerfile: docker/backup/Dockerfile
+    image: mcgame-db-backup
+    stop_grace_period: 30s
+    mem_limit: 256m
+    cpus: "0.5"
+    pids_limit: 64
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "dbbackup", "healthy" ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 300s
+    volumes:
+      - ${BACKUP_DIR:-./backups/continuous}:/backup
+      - backup-spool:/spool
+      - db-config:/vault:ro
+    environment:
+      - BACKUP_ROOT=/backup
+      - BACKUP_SPOOL=/spool
+      - BACKUP_PUBLIC_KEY=${BACKUP_PUBLIC_KEY:-}
+      - BACKUP_VAULT_KEY_FILE=/vault/pgsodium_root.key
+      - PGHOST=db
+      - PGPORT=5432
+      - PGUSER=postgres
+      - PGDATABASE=${POSTGRES_DB}
+      - PGPASSWORD=${POSTGRES_PASSWORD}
+
   rtmp-edge:
     container_name: mcgame-rtmp-edge
     stop_grace_period: 10s
@@ -747,5 +817,6 @@ services:
 
 volumes:
   db-config:
+  backup-spool:
   deno-cache:
   redis-data:

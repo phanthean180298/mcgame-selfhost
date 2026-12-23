@@ -861,6 +861,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	adminServer := adminhttp.NewServer(cfg.AdminHTTP, cfg.Server.Environment, log, rtmpServer, playerCache, characterRepo, characterRepo, playerCache, sceneHandler, itemRepo, itemRepo, itemService, petRepo, playerCache, statFeatureRepo, relationshipRepo, startedActivityService)
 	adminServer.SetGMLog(gmLog)
+	adminServer.SetHealth(startMonitoring(ctx, gameDb, redisClient, centerService, playerCache, rtmpServer, log))
 	adminServer.SetAccountTools(accountRepo, rtmpServer, playerLogs)
 	adminServer.SetMailSender(mailService)
 	adminServer.SetChatTools(moderationService, supportService)

@@ -1,5 +1,5 @@
 #!/bin/sh
-# make game <setup|up|db|down|reset|owner|backup|verify|restore>: the one compose stack (docker/docker-compose.yml) for dev and
+# make game <setup|up|db|down|reset|owner|backup|verify|restore|pitr-verify|pitr-restore>: the one compose stack (docker/docker-compose.yml) for dev and
 # prod. setup writes docker/.env with fresh secrets, up starts the database, applies migrations
 # (and the seeds on a fresh database) and starts every service, down stops them, reset wipes the
 # database and storage back to migrations plus seeds. db only starts the database and migrates it. CONFIRM=1 answers the questions.
@@ -49,9 +49,33 @@ ensure_game_db_password() {
 	rm -f "$env_file.old"
 }
 
+# The private key can read every backup. It is made once and never replaced here, because the older
+# backups need it.
+ensure_backup_key() {
+	grep -qE '^BACKUP_PUBLIC_KEY=.+' "$env_file" && return 0
+	key_file="$dir/backup-private.key"
+	if [ -e "$key_file" ]; then
+		echo "docker/backup-private.key exists but BACKUP_PUBLIC_KEY in docker/.env is empty; put the old value back."
+		exit 1
+	fi
+	compose build -q db-backup
+	key_pair=$(docker run --rm --network none --entrypoint sh mcgame-db-backup -c 'dbbackup keygen /tmp/key && cat /tmp/key')
+	(umask 077 && printf '%s\n' "$key_pair" | sed -n 2p > "$key_file")
+	sed -i.old -e '/^BACKUP_PUBLIC_KEY=/d' "$env_file"
+	printf '\nBACKUP_PUBLIC_KEY=%s\n' "$(printf '%s\n' "$key_pair" | sed -n 1p)" >> "$env_file"
+	rm -f "$env_file.old"
+	echo "===> New backup key: copy docker/backup-private.key to a safe place off this machine."
+}
+
 set_game_db_password() {
 	printf "alter role game_server login password '%s';\n" "$(read_env GAME_DB_PASSWORD)" |
 		compose exec -T db psql -U postgres -d "$db_name" -v ON_ERROR_STOP=1 -q
+}
+
+# The backup container closes the current change file every minute; only a superuser may allow that.
+allow_backup() {
+	compose exec -T db psql -U supabase_admin -d "$db_name" -v ON_ERROR_STOP=1 -q -c \
+		"grant execute on function pg_catalog.pg_switch_wal() to postgres"
 }
 
 seed_test_accounts() {
@@ -98,6 +122,21 @@ setup() {
 	echo "===> docker/.env is ready; start the stack with: make game up"
 }
 
+# ask_db prints one value and fails when the database gives no answer, so an unanswered question is
+# never taken for an empty database.
+ask_db() {
+	tries=0
+	until answer=$(compose exec -T db psql -U postgres -d "$db_name" -v ON_ERROR_STOP=1 -tAc "$1"); do
+		tries=$((tries + 1))
+		if [ "$tries" -ge 15 ]; then
+			echo "The database does not answer; nothing was changed." >&2
+			return 1
+		fi
+		sleep 2
+	done
+	printf '%s' "$answer" | tr -d '[:space:]'
+}
+
 migrate() {
 	ensure_game_db_password
 	direct_port=$(read_env POSTGRES_DIRECT_PORT)
@@ -112,13 +151,15 @@ migrate() {
 		sleep 1
 	done
 
-	history=$(compose exec -T db psql -U postgres -d "$db_name" -tAc "select to_regclass('supabase_migrations.schema_migrations') is not null" | tr -d '[:space:]')
+	history=$(ask_db "select to_regclass('supabase_migrations.schema_migrations') is not null")
 	applied=0
-	if [ "$history" = "true" ]; then
-		applied=$(compose exec -T db psql -U postgres -d "$db_name" -tAc "select count(*) from supabase_migrations.schema_migrations" | tr -d '[:space:]')
+	case "$history" in t | true | f | false) ;; *) echo "Unexpected answer from the database: $history"; exit 1 ;; esac
+	if [ "$history" = "t" ] || [ "$history" = "true" ]; then
+		history=true
+		applied=$(ask_db "select count(*) from supabase_migrations.schema_migrations")
 		if [ "$applied" = "0" ]; then
-			tables=$(compose exec -T db psql -U postgres -d "$db_name" -tAc "select to_regclass('data.data_tbl_achievement') is not null" | tr -d '[:space:]')
-			if [ "$tables" = "true" ]; then
+			tables=$(ask_db "select to_regclass('data.data_tbl_achievement') is not null")
+			if [ "$tables" = "t" ] || [ "$tables" = "true" ]; then
 				echo "The migration history is empty but the game tables exist: a half-applied database."
 				echo "Run 'make game reset'."
 				exit 1
@@ -134,6 +175,7 @@ migrate() {
 		seed_test_accounts
 	fi
 	set_game_db_password
+	allow_backup
 }
 
 # owner makes a Supabase Auth user and gives it the owner role, only while no owner exists.
@@ -144,7 +186,7 @@ owner() {
 		*) echo "usage: make game owner EMAIL=<address>"; exit 2 ;;
 	esac
 	db_name=$(read_env POSTGRES_DB)
-	existing=$(compose exec -T db psql -U postgres -d "$db_name" -tAc "select count(*) from public.admin_users where role = 'owner'" | tr -d '[:space:]')
+	existing=$(ask_db "select count(*) from public.admin_users where role = 'owner'")
 	if [ "$existing" != "0" ]; then
 		echo "An owner already exists; add other admins from that account."
 		exit 1
@@ -167,6 +209,7 @@ up() {
 		echo "Missing docker/.env; run: make game setup"
 		exit 1
 	fi
+	ensure_backup_key
 	migrate
 	echo "===> Starting every service..."
 	compose up -d --build --remove-orphans
@@ -192,8 +235,9 @@ case "$1" in
 	reset) reset ;;
 	owner) owner ;;
 	backup | verify | restore) sh "$dir/utils/backup.sh" "$1" ;;
+	pitr-verify | pitr-restore) sh "$dir/utils/pitr.sh" "$1" ;;
 	*)
-		echo "usage: make game <setup|up|db|down|reset|owner|backup|verify|restore>"
+		echo "usage: make game <setup|up|db|down|reset|owner|backup|verify|restore|pitr-verify|pitr-restore>"
 		exit 2
 		;;
 esac

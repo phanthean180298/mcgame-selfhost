@@ -18,7 +18,18 @@ One Postgres 17 in `docker/docker-compose.yml` (container `supabase-db`, host po
 - `make game backup` writes `docker/backups/mcgame_<time>.dump` (game schemas, dashboard users, migration history).
 - `make game verify FILE=<path>` restores it into a throwaway container and writes row counts next to it.
 - `make game restore FILE=<path>` asks first, saves the current state, stops the game server, replaces the data in one transaction, then clears Redis.
-- Not covered yet: a schedule, encryption, and a copy off this machine (prompt 15). The Windows tool `cmd/game` has no backup, verify, restore or owner command.
+- The Windows tool `cmd/game` has no backup, verify, restore or owner command.
+
+## Continuous backup
+
+- The `mcgame-db-backup` container (`cmd/dbbackup`, `docker/backup/`) streams every change through the replication slot `mcgame_backup`, closes a change file each minute and takes a full copy each day. A change is in the archive within about two minutes.
+- Kept for 14 days and at least two full copies, in `BACKUP_DIR` (default `docker/backups/continuous`, one directory per database cluster). **The default is on this machine; point it at another disk or a synced folder before launch.**
+- Files are encrypted for `BACKUP_PUBLIC_KEY`. Only `docker/backup-private.key` opens them. `make game up` makes the pair once. Lose that file and the archive is useless, so keep a copy off this machine together with `docker/.env`.
+- `make game pitr-verify AT="2026-12-23 10:00:00+07"` rebuilds that moment in a throwaway volume and writes row counts and a hash per table to `docker/backups/pitr/fingerprint.txt`. Without `AT` it uses the newest change.
+- `make game pitr-restore AT=...` builds the new database first, then swaps it in and clears Redis. The old data stays in `docker/volumes/db/data.before-<time>`.
+- After a restore, or when the slot is lost (stopped so long that 512 MB of changes piled up), the archiver starts over with a new full copy by itself.
+- `docker/volumes/db/pg_hba.conf` is the image's file plus replication for `postgres` from private networks. Compare it when the database image is updated.
+- Rehearsed on 2026-12-23: a deleted account came back, all 221 tables matched, live restore 15 s for a 45 MB database. Not rehearsed: another empty machine.
 
 ## Capturing migrations
 

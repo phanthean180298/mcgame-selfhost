@@ -18,7 +18,8 @@ COPY . .
 # -s: omit symbol table, -w: omit DWARF debug info
 RUN CGO_ENABLED=0 GOOS=linux go build \
     -ldflags="-s -w" \
-    -o /gameserver ./cmd/gameserver
+    -o /gameserver ./cmd/gameserver && \
+    CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /watchdog ./cmd/watchdog
 
 # Runtime stage - scratch is the smallest possible base (0 bytes)
 FROM scratch
@@ -33,6 +34,7 @@ COPY --from=builder /usr/share/zoneinfo /usr/share/zoneinfo
 
 # Copy binary from builder
 COPY --from=builder /gameserver /app/gameserver
+COPY --from=builder /watchdog /app/watchdog
 
 # Expose RTMP port
 EXPOSE 1935

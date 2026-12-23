@@ -36,7 +36,7 @@ Skill `prod` đọc và cập nhật bảng này. Trạng thái: chưa, một ph
 | 12 | Client mới | 2 | chưa | |
 | 13 | Thanh toán | 7 | chưa | |
 | 14 | Tuân thủ | 5 | một phần | [Bảng yêu cầu](../research/2026-12-23_02_VIETNAM_COMPLIANCE_RESEARCH.md) theo NĐ 147. Còn: luật dữ liệu cá nhân, toàn bộ phần mã, bản nháp điều khoản |
-| 15 | Giám sát và sao lưu | 6, 7 | chưa | |
+| 15 | Giám sát và sao lưu | 6, 7 | gần xong | Có số đo, `/health` thật, báo lỗi, sao lưu liên tục mã hóa, đã diễn tập khôi phục (`docs/memory/monitoring.md`, `database.md`, `runbook.md`). Còn chờ chủ dự án: địa chỉ webhook, nơi chứa bản sao ngoài máy, cho phép tải Prometheus và Grafana, diễn tập trên máy trống |
 | 16 | Thử tải, chống gian lận | 6, 15 | chưa | |
 | 17 | Triển khai | 4, 15, 16 | chưa | |
 | 18 | Quyết định mở | tất cả | chưa | |

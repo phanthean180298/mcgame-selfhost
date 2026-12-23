@@ -8,10 +8,12 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"time"
 
 	"mcgame-server/internal/application/center"
 	"mcgame-server/internal/domain/audit"
 	"mcgame-server/internal/domain/item"
+	"mcgame-server/internal/infrastructure/metrics"
 	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
@@ -138,6 +140,7 @@ func (c *PlayerCache) persistLocked(ctx context.Context, data *PlayerData) error
 		return nil
 	}
 
+	start := time.Now()
 	snapshot := data.GetDirtySnapshot()
 	write := func(ctx context.Context) error { return c.writeSnapshot(ctx, snapshot) }
 
@@ -148,10 +151,12 @@ func (c *PlayerCache) persistLocked(ctx context.Context, data *PlayerData) error
 		err = write(ctx)
 	}
 	if err != nil {
+		metrics.SaveFailuresTotal.Inc()
 		return fmt.Errorf("failed to persist character %d: %w", data.CharacterID, err)
 	}
 
 	data.Acknowledge(snapshot)
+	metrics.SaveDuration.Observe(time.Since(start).Seconds())
 	return nil
 }
 

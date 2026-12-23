@@ -74,6 +74,12 @@ func (db *Database) Pool() *pgxpool.Pool {
 	return db.pool.Pool
 }
 
+func (db *Database) LedgerMismatches(ctx context.Context) (int64, error) {
+	var count int64
+	err := db.pool.QueryRow(ctx, "select count(*) from player.check_currency_ledger()").Scan(&count)
+	return count, err
+}
+
 func (db *Database) Close() {
 	db.pool.Close()
 	db.logger.Info("Database connection closed")

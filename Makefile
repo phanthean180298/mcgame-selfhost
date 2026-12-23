@@ -98,7 +98,7 @@ run-dev: ## Run in development mode with hot reload (requires air)
 	air
 
 ## Stack: one compose file (docker/docker-compose.yml) for dev and prod
-# Usage: make game <setup|up|db|down|reset|owner|backup|verify|restore>
+# Usage: make game <setup|up|db|down|reset|owner|backup|verify|restore|pitr-verify|pitr-restore>
 #   setup   docker/.env from .env.example with fresh secrets (Google sign-in values carried over);
 #           a database made with the old secrets is wiped too, after asking
 #   up      database, migrations (seeds on a fresh database), then every service, rebuilt
@@ -106,12 +106,13 @@ run-dev: ## Run in development mode with hot reload (requires air)
 #   reset   wipe the database and storage back to the migrations and seeds, then up (asks first)
 #   owner   first dashboard owner, random password shown once: make game owner EMAIL=<address>
 #   backup  copy the database to docker/backups; verify and restore take FILE=<path>
+#   pitr-verify, pitr-restore  the continuous backup at any minute: AT="2026-12-23 10:00:00+07"
 # CONFIRM=1 answers the questions. The Supabase CLI and MCP talk to the same containers.
-GAME_SUBCMDS := setup up db down reset owner backup verify restore
-game: ## The stack: make game <setup|up|db|down|reset|owner|backup|verify|restore>
+GAME_SUBCMDS := setup up db down reset owner backup verify restore pitr-verify pitr-restore
+game: ## The stack: make game <setup|up|db|down|reset|owner|backup|verify|restore|pitr-verify|pitr-restore>
 	@set -e; \
 	cmds="$(filter-out game,$(MAKECMDGOALS))"; \
-	if [ -z "$$cmds" ]; then echo "usage: make game <setup|up|db|down|reset|owner|backup|verify|restore>"; exit 2; fi; \
+	if [ -z "$$cmds" ]; then echo "usage: make game <setup|up|db|down|reset|owner|backup|verify|restore|pitr-verify|pitr-restore>"; exit 2; fi; \
 	for cmd in $$cmds; do sh docker/utils/game.sh $$cmd; done
 
 $(GAME_SUBCMDS):

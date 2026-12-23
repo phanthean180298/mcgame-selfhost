@@ -34,6 +34,8 @@ type Service struct {
 	stopOnce        sync.Once
 	done            chan struct{}
 	logger          *zap.Logger
+	roundMu         sync.Mutex
+	lastRound       saveRound
 }
 
 func NewService(cache PlayerCacheInterface, interval time.Duration, logger *zap.Logger) *Service {
@@ -43,6 +45,7 @@ func NewService(cache PlayerCacheInterface, interval time.Duration, logger *zap.
 		stopChan:        make(chan struct{}),
 		done:            make(chan struct{}),
 		logger:          logger,
+		lastRound:       saveRound{at: time.Now()},
 	}
 }
 
@@ -94,6 +97,7 @@ func (s *Service) Stop(ctx context.Context) error {
 
 func (s *Service) persistAllCachedPlayers(ctx context.Context) {
 	stats, err := s.playerCache.SaveAllDirty(ctx)
+	s.recordRound(stats, err)
 	if err != nil {
 		s.logger.Error("Failed to persist cached players", zap.Error(err))
 		return

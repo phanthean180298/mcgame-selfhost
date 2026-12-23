@@ -20,9 +20,11 @@ type mockConn struct {
 	net.Conn
 }
 
-func (m *mockConn) Close() error                       { return nil }
-func (m *mockConn) LocalAddr() net.Addr                { return nil }
-func (m *mockConn) RemoteAddr() net.Addr               { return &net.TCPAddr{IP: net.ParseIP("127.0.0.1"), Port: 12345} }
+func (m *mockConn) Close() error        { return nil }
+func (m *mockConn) LocalAddr() net.Addr { return nil }
+func (m *mockConn) RemoteAddr() net.Addr {
+	return &net.TCPAddr{IP: net.ParseIP("127.0.0.1"), Port: 12345}
+}
 func (m *mockConn) SetDeadline(t time.Time) error      { return nil }
 func (m *mockConn) SetReadDeadline(t time.Time) error  { return nil }
 func (m *mockConn) SetWriteDeadline(t time.Time) error { return nil }
@@ -137,7 +139,6 @@ func TestDispatcher_Dispatch_MethodNotFound(t *testing.T) {
 		t.Error("expected nil result for error case")
 	}
 }
-
 
 func TestDispatcher_Dispatch_HandlerError(t *testing.T) {
 	dispatcher := newTestDispatcher(t)
@@ -384,5 +385,18 @@ func TestDefaultRateLimits(t *testing.T) {
 				t.Errorf("expected rate limit %v, got %v", expectedLimit, actualLimit)
 			}
 		})
+	}
+}
+
+func TestDispatch_PanicIsAnErrorNotADisconnect(t *testing.T) {
+	d := NewRPCDispatcher(zap.NewNop())
+	d.Register("boom", func(*RPCContext, []interface{}) (interface{}, error) {
+		var missing map[string]int
+		missing["x"] = 1
+		return nil, nil
+	})
+	conn := NewConnection(1, nil, d, zap.NewNop())
+	if result, err := d.Dispatch(conn, "boom", nil); err == nil || result != nil {
+		t.Fatalf("result %v, error %v", result, err)
 	}
 }

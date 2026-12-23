@@ -205,6 +205,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 ## Monitoring
 
 - [Monitoring](memory/monitoring.md) — Grafana / Prometheus / exporters, app metrics, alerting thresholds.
+- [Runbook](memory/runbook.md) — what to do when the database, Redis, saves, the ledger or the network fails
 
 ## Live-Log Wire-Protocol Study
 

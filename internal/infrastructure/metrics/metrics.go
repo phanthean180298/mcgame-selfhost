@@ -1,12 +1,13 @@
 // Open-sourced by BaoLT
 
-// Prometheus metrics instrumentation for MCGame server.
-// Provides HTTP endpoint /metrics for Prometheus scraping.
-// Tracks custom application metrics and Go runtime metrics.
+// Prometheus metrics of the game server, served on /metrics together with the Go runtime metrics.
+// Every metric here is updated somewhere: calls by the dispatcher, saves by the player cache, the
+// rest is read at scrape time through RegisterGauge.
 package metrics
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
@@ -14,108 +15,60 @@ import (
 	"go.uber.org/zap"
 )
 
+const (
+	OutcomeOK       = "ok"
+	OutcomeRejected = "rejected"
+	OutcomeFailed   = "failed"
+	OutcomePanic    = "panic"
+	OutcomeLimited  = "rate_limited"
+	UnknownMethod   = "unknown"
+)
+
 var (
-	// Player metrics
-	ActivePlayers = promauto.NewGauge(prometheus.GaugeOpts{
-		Name: "mcgame_active_players",
-		Help: "Number of currently active players",
-	})
-
-	CachedPlayers = promauto.NewGauge(prometheus.GaugeOpts{
-		Name: "mcgame_cached_players",
-		Help: "Number of players in cache",
-	})
-
-	// RTMP connection metrics
-	RTMPConnections = promauto.NewGauge(prometheus.GaugeOpts{
-		Name: "mcgame_rtmp_connections",
-		Help: "Number of active RTMP connections",
-	})
-
-	RTMPConnectionsTotal = promauto.NewCounter(prometheus.CounterOpts{
-		Name: "mcgame_rtmp_connections_total",
-		Help: "Total number of RTMP connections",
-	})
-
-	// RPC metrics
 	RPCRequestsTotal = promauto.NewCounterVec(
-		prometheus.CounterOpts{
-			Name: "mcgame_rpc_requests_total",
-			Help: "Total number of RPC requests",
-		},
-		[]string{"method"},
+		prometheus.CounterOpts{Name: "mcgame_rpc_requests_total", Help: "Calls from game clients by outcome"},
+		[]string{"method", "outcome"},
 	)
 
 	RPCDuration = promauto.NewHistogramVec(
 		prometheus.HistogramOpts{
 			Name:    "mcgame_rpc_duration_seconds",
-			Help:    "RPC request duration in seconds",
-			Buckets: prometheus.DefBuckets,
+			Help:    "Time to handle a call",
+			Buckets: []float64{.001, .005, .01, .025, .05, .1, .2, .5, 1, 5},
 		},
 		[]string{"method"},
 	)
 
-	// Cache metrics
-	CacheHits = promauto.NewCounterVec(
-		prometheus.CounterOpts{
-			Name: "mcgame_cache_hits_total",
-			Help: "Total number of cache hits",
-		},
-		[]string{"cache_type"},
-	)
+	SaveDuration = promauto.NewHistogram(prometheus.HistogramOpts{
+		Name:    "mcgame_save_duration_seconds",
+		Help:    "Time to store one player",
+		Buckets: []float64{.005, .01, .025, .05, .1, .25, .5, 1, 5},
+	})
 
-	CacheMisses = promauto.NewCounterVec(
-		prometheus.CounterOpts{
-			Name: "mcgame_cache_misses_total",
-			Help: "Total number of cache misses",
-		},
-		[]string{"cache_type"},
-	)
-
-	// Database metrics
-	DBQueriesTotal = promauto.NewCounterVec(
-		prometheus.CounterOpts{
-			Name: "mcgame_db_queries_total",
-			Help: "Total number of database queries",
-		},
-		[]string{"operation", "table"},
-	)
-
-	DBQueryDuration = promauto.NewHistogramVec(
-		prometheus.HistogramOpts{
-			Name:    "mcgame_db_query_duration_seconds",
-			Help:    "Database query duration in seconds",
-			Buckets: prometheus.DefBuckets,
-		},
-		[]string{"operation", "table"},
-	)
-
-	// Item operation metrics
-	ItemOperationsTotal = promauto.NewCounterVec(
-		prometheus.CounterOpts{
-			Name: "mcgame_item_operations_total",
-			Help: "Total number of item operations",
-		},
-		[]string{"operation"},
-	)
-
-	ItemOperationErrors = promauto.NewCounterVec(
-		prometheus.CounterOpts{
-			Name: "mcgame_item_operation_errors_total",
-			Help: "Total number of item operation errors",
-		},
-		[]string{"operation", "error_type"},
-	)
+	SaveFailuresTotal = promauto.NewCounter(prometheus.CounterOpts{
+		Name: "mcgame_save_failures_total",
+		Help: "Player saves that failed and will be tried again",
+	})
 )
 
-// StartMetricsServer starts HTTP server for Prometheus metrics endpoint
+func RegisterGauge(name, help string, read func() float64) {
+	promauto.NewGaugeFunc(prometheus.GaugeOpts{Name: name, Help: help}, read)
+}
+
+func ObserveRPC(method, outcome string, duration time.Duration) {
+	RPCRequestsTotal.WithLabelValues(method, outcome).Inc()
+	RPCDuration.WithLabelValues(method).Observe(duration.Seconds())
+}
+
 func StartMetricsServer(port string, logger *zap.Logger) {
-	http.Handle("/metrics", promhttp.Handler())
+	mux := http.NewServeMux()
+	mux.Handle("/metrics", promhttp.Handler())
+	server := &http.Server{Addr: ":" + port, Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 
 	logger.Info("Starting Prometheus metrics server", zap.String("port", port))
 
 	go func() {
-		if err := http.ListenAndServe(":"+port, nil); err != nil {
+		if err := server.ListenAndServe(); err != nil {
 			logger.Error("Failed to start metrics server", zap.Error(err))
 		}
 	}()

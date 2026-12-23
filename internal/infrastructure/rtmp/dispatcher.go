@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"mcgame-server/internal/domain/audit"
+	"mcgame-server/internal/infrastructure/metrics"
 	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
@@ -237,6 +238,7 @@ func (d *RPCDispatcher) Dispatch(conn *Connection, method string, args []interfa
 	}
 
 	if err := d.checkRateLimit(conn, method); err != nil {
+		metrics.ObserveRPC(d.metricName(method), metrics.OutcomeLimited, time.Since(start))
 		if d.silentDropOnRateLimit[method] {
 			return nil, nil
 		}
@@ -249,6 +251,7 @@ func (d *RPCDispatcher) Dispatch(conn *Connection, method string, args []interfa
 	d.mutex.RUnlock()
 
 	if !exists {
+		metrics.ObserveRPC(metrics.UnknownMethod, metrics.OutcomeRejected, time.Since(start))
 		d.logger.Warn("Method not found", zap.Uint32("conn_id", conn.ID), zap.String("method", method))
 		notifyFeatureClosed(conn, method)
 		return nil, pkgerrors.ErrMethodNotFound
@@ -274,12 +277,13 @@ func (d *RPCDispatcher) Dispatch(conn *Connection, method string, args []interfa
 		Connection:  conn,
 	}
 
-	result, err := handler(ctx, args)
+	result, err := d.call(handler, ctx, args)
 	if d.afterCall != nil && session.CharacterID != "" {
 		d.afterCall(ctx.Context, session.CharacterID)
 	}
 
 	duration := time.Since(start)
+	metrics.ObserveRPC(method, outcomeOf(err), duration)
 	if err != nil {
 		if pkgerrors.IsExpected(err) {
 			d.logger.Warn("RPC call rejected",
