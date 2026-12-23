@@ -69,6 +69,7 @@ setup() {
 		sed -i.old -e "s|^$key=.*$|$key=$value|" "$env_file"
 	done
 	(cd "$dir" && sh utils/generate-keys.sh --update-env && sh utils/add-new-auth-keys.sh --update-env)
+	sed -i.old -e "s|^ADMIN_DASHBOARD_SECRET=.*$|ADMIN_DASHBOARD_SECRET=$(openssl rand -hex 32)|" "$env_file"
 	rm -f "$dir/.env.old" "$dir/docker-compose.yml.old"
 	echo "===> docker/.env is ready; start the stack with: make game up"
 }

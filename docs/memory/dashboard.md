@@ -7,7 +7,7 @@
 - Player actions are allow-listed there too. `send_item`, `set_currency`, `remove_item`, `delete_pet` and `set_gm_level` need a reason, asked by `ReasonDialog` and written to the server log as `admin_action`. A database log comes with prompt 7.
 - Access is cached for 15 seconds per token, so a removed admin keeps access that long.
 - **Fails closed:** nobody gets in until `supabase/snippets/admin_users.sql` is applied and the first owner row exists. That script also stops `public.is_admin()` from trusting the fixed address `admin@gmail.com`. After it, viewer and support see no gift codes, since those go through RLS.
-- The Go admin server still does not check `X-Admin-Secret` (prompt 3, open).
+- The Go admin server (`internal/infrastructure/adminhttp/auth.go`) needs the secret on every path except `/health` and refuses to start when it is shorter than 16 characters. `make game setup` generates it.
 - Tests: `pnpm test` (Node 22.18 or newer).
 
 ## Admin Send Item (Rewritten)
@@ -31,9 +31,9 @@ Endpoints:
 - `POST /api/admin/auth`: Validates `X-Admin-Secret` or `Authorization: Bearer <secret>`.
 - `GET /api/admin/players/sessions`: Returns online character sessions with character ID, account ID, username, map ID, channel ID, last active time, connected time, hot-state position.
 
-Auth: If `admin_http.secret` set, must match exactly. If empty and `development` environment, any non-empty secret accepted.
+Auth: see Access control above; the same rule applies in every environment.
 
-Docker: Line-server-1 exposes port 8080. Default: `MCGAME_ADMIN_HTTP_PORT=8080`, `MCGAME_ADMIN_HTTP_SECRET=admin`.
+Docker: Line-server-1 exposes port 8080. Default: `MCGAME_ADMIN_HTTP_PORT=8080`; the secret comes from `ADMIN_DASHBOARD_SECRET` in `docker/.env`.
 
 ## Player Dashboard Data Sources
 

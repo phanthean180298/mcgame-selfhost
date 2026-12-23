@@ -178,17 +178,24 @@ func NewServer(
 	}
 }
 
-func (s *Server) Start() error {
+func (s *Server) handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/admin/players/sessions", s.handlePlayerSessions)
 	mux.HandleFunc("/api/admin/players/send-item", s.handlePlayerSendItem)
 	mux.HandleFunc("/api/admin/players/action", s.handlePlayerAction)
 	mux.HandleFunc("/api/admin/activities/broadcast", s.handleActivityBroadcast)
-	mux.HandleFunc("/health", s.handleHealth)
+	mux.HandleFunc(healthPath, s.handleHealth)
+	return s.requireSecret(mux)
+}
+
+func (s *Server) Start() error {
+	if err := validateSecret(s.config.Secret); err != nil {
+		return err
+	}
 
 	s.server = &http.Server{
 		Addr:    s.config.Address(),
-		Handler: mux,
+		Handler: s.handler(),
 	}
 
 	s.logger.Info("Admin HTTP server starting", zap.String("addr", s.config.Address()))

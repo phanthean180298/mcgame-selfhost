@@ -16,7 +16,8 @@ DOCKER_ENV_FILE=docker/.env
 ### Host runs (make run) reach the compose stack through docker/.env.
 env_value=$(shell grep -m1 '^$(1)=' $(DOCKER_ENV_FILE) 2>/dev/null | cut -d= -f2-)
 HOST_RUN_ENV=MCGAME_DATABASE_PORT=$(call env_value,POSTGRES_DIRECT_PORT) MCGAME_DATABASE_PASSWORD='$(call env_value,POSTGRES_PASSWORD)' \
-	MCGAME_AUTH_DATABASE_PORT=$(call env_value,POSTGRES_DIRECT_PORT) MCGAME_AUTH_DATABASE_PASSWORD='$(call env_value,POSTGRES_PASSWORD)'
+	MCGAME_AUTH_DATABASE_PORT=$(call env_value,POSTGRES_DIRECT_PORT) MCGAME_AUTH_DATABASE_PASSWORD='$(call env_value,POSTGRES_PASSWORD)' \
+	MCGAME_ADMIN_HTTP_SECRET='$(call env_value,ADMIN_DASHBOARD_SECRET)'
 
 # Test parameters
 COVERAGE_FILE=coverage.out
