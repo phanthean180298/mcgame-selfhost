@@ -87,6 +87,7 @@ export const DASHBOARD_API_ENDPOINTS = {
         joinPathSegments("players", playerId, "history"),
     playerAction: (playerId: string | number) =>
         joinPathSegments("players", playerId, "action"),
+    mails: "/mails",
     economyReport: (day: string) => `/economy/report?day=${day}`,
     events: "/events",
     eventByID: (eventId: string | number) =>
@@ -116,6 +117,7 @@ export const ADMIN_SERVER_ENDPOINTS = {
     playerSessions: "/api/admin/players/sessions",
     playerSendItem: "/api/admin/players/send-item",
     playerAction: "/api/admin/players/action",
+    mails: "/api/admin/mails",
 } as const
 
 export function buildDashboardAPIPath(pathname: string): string {

@@ -28,13 +28,13 @@ Cần: mức cần trong 30 ngày đầu. Công sức: N nhỏ, V vừa, L lớn
 | Thám hiểm bí cảnh | 18 | thấp | L | vừa | - | Sau |
 | Đấu trường thú cưng sự kiện | 9 | thấp | V | thấp | - | Sau |
 | Thẻ bài, đố vui | 20 | thấp | V | vừa | - | Sau |
-| Minigame, hội mùa hè | 83 | thấp | L | vừa | - | Bỏ |
-| Quay thưởng, mua gói, sự kiện nạp | 69 | thấp | L | cao | cần xem xét kỹ vật phẩm ngẫu nhiên trả tiền | Bỏ, không mở khi chưa rõ quyền thương mại |
-| Liên server | 31 | không (một server) | L | vừa | - | Bỏ |
-| Trang trí nhà | 8 | thấp | V | thấp | - | Bỏ |
-| Tỏ tình, ước nguyện | 10 | thấp | V | thấp | - | Bỏ |
+| Minigame, hội mùa hè | 83 | thấp | L | vừa | - | Hoãn |
+| Quay thưởng, mua gói, sự kiện nạp | 69 | thấp | L | cao | cần xem xét kỹ vật phẩm ngẫu nhiên trả tiền | Hoãn, không mở khi chưa rõ quyền thương mại |
+| Liên server | 31 | không (một server) | L | vừa | - | Hoãn |
+| Trang trí nhà | 8 | thấp | V | thấp | - | Hoãn |
+| Tỏ tình, ước nguyện | 10 | thấp | V | thấp | - | Hoãn |
 
-**Chờ chủ dự án chọn phạm vi.** Đề xuất: mở server với năm nhóm đầu.
+**Phạm vi tạm chọn (điều phối viên quyết ngày 2026-12-23, chủ dự án có thể đổi):** mở server với năm nhóm đầu. Các nhóm khác hoãn, không xóa mã.
 
 ## Đã tắt
 

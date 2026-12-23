@@ -37,6 +37,7 @@ import (
 	appguild "mcgame-server/internal/application/guild"
 	appheiyaoshi "mcgame-server/internal/application/heiyaoshi"
 	appitem "mcgame-server/internal/application/item"
+	appmail "mcgame-server/internal/application/mail"
 	applotto "mcgame-server/internal/application/lotto"
 	appmagiccrystal "mcgame-server/internal/application/magiccrystal"
 	appmagicweapon "mcgame-server/internal/application/magicweapon"
@@ -130,6 +131,7 @@ import (
 	starhandler "mcgame-server/internal/presentation/rtmp/handlers/star"
 	starinstancehandler "mcgame-server/internal/presentation/rtmp/handlers/starinstance"
 	stonesealhandler "mcgame-server/internal/presentation/rtmp/handlers/stoneseal"
+	mailhandler "mcgame-server/internal/presentation/rtmp/handlers/mail"
 	stubhandler "mcgame-server/internal/presentation/rtmp/handlers/stub"
 	titlehandler "mcgame-server/internal/presentation/rtmp/handlers/title"
 	tradehandler "mcgame-server/internal/presentation/rtmp/handlers/trade"
@@ -820,6 +822,12 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	exchangeHandler := exchangehandler.NewHandler(accountRepo, log)
 	exchangeHandler.RegisterHandlers(dispatcher)
 
+	mailService := appmail.NewService(postgres.NewMailRepository(gameDb), playerCache, itemService, log)
+	mailHandler := mailhandler.NewHandler(mailService, itemService, accountRepo, rtmpServer, log)
+	mailHandler.RegisterHandlers(dispatcher)
+	mailService.SetNotifier(mailHandler)
+	go mailService.Run(ctx)
+
 	stubHandler := stubhandler.NewHandler(log)
 	stubHandler.RegisterHandlers(dispatcher)
 
@@ -839,6 +847,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	adminServer := adminhttp.NewServer(cfg.AdminHTTP, cfg.Server.Environment, log, rtmpServer, playerCache, characterRepo, characterRepo, playerCache, sceneHandler, itemRepo, itemRepo, itemService, petRepo, playerCache, statFeatureRepo, relationshipRepo, startedActivityService)
 	adminServer.SetGMLog(gmLog)
 	adminServer.SetAccountTools(accountRepo, rtmpServer, playerLogs)
+	adminServer.SetMailSender(mailService)
 	adminErr := make(chan error, 1)
 	go func() {
 		if err := adminServer.Start(); err != nil {

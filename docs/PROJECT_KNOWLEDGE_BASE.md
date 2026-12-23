@@ -166,6 +166,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 
 ## Shops & Economy
 
+- [Mail](memory/mail.md) — player and system mail, claim once, shared `PlayerCache.Grant` step for rewards.
 - [Shop System](memory/shop-system.md) — direct NPC routing, shop purchase bag-slot sync.
 - [Currencies (moneyType ↔ DB ↔ DTO)](memory/currencies.md) — KV persistence model, DTO/moneyType key alignment, Flash hasOwnProperty trap, Vietnamese label sources.
 - [TBL_SHOP](database/details/TBL_SHOP.md) — 121-row shop directory; type 1=NPC gold/money shops, type 2=event/point shops; sid primary key.

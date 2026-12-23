@@ -165,8 +165,12 @@ func (p *PlayerData) freeBagSlots() []int {
 			used[it.SlotIndex] = true
 		}
 	}
-	free := make([]int, 0, item.DefaultBagSlots)
-	for slot := 0; slot < item.DefaultBagSlots; slot++ {
+	slots := item.DefaultBagSlots
+	if p.Character != nil && p.Character.BagSlotNum > 0 {
+		slots = p.Character.MaxBagSlots()
+	}
+	free := make([]int, 0, slots)
+	for slot := range slots {
 		if !used[slot] {
 			free = append(free, slot)
 		}

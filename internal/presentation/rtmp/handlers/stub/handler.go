@@ -24,8 +24,6 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 		"closeAuction",
 		"getCharStateClient",
 		"fixFlyState",
-		"addMail",
-		"getMail",
 		"auctionSearch",
 		"submitAddict",
 		"callGm",

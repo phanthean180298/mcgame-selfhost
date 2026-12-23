@@ -7,6 +7,7 @@ import {
     CalendarCheck,
     CalendarDays,
     ChartNoAxesColumn,
+    Mail,
     ChevronLeft,
     ChevronRight,
     Gift,
@@ -52,6 +53,11 @@ const navItems: NavItem[] = [
         title: "Economy Report",
         href: "/dashboard/economy",
         icon: ChartNoAxesColumn,
+    },
+    {
+        title: "System Mail",
+        href: "/dashboard/mail",
+        icon: Mail,
     },
     {
         title: "Gift Codes",

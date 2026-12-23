@@ -44,6 +44,11 @@ const PAGE_HEADER_META: Record<string, { title: string; description: string }> =
             description:
                 "What each cause created and spent in one day, and who gained unusually much",
         },
+        "/dashboard/mail": {
+            title: "System Mail",
+            description:
+                "Send text, currency or an item to listed characters or to everyone",
+        },
         "/dashboard/events": {
             title: "Event Management",
             description: "Configure and manage in-game events",
