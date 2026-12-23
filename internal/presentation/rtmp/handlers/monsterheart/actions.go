@@ -4,8 +4,6 @@
 package monsterheart
 
 import (
-	"errors"
-
 	appmonsterheart "mcgame-server/internal/application/monsterheart"
 	"mcgame-server/internal/infrastructure/rtmp"
 
@@ -45,37 +43,10 @@ func (h *Handler) MonsterHeartSet(ctx *rtmp.RPCContext, args []interface{}) (int
 
 	state, err := h.service.SetSlot(ctx.Context, charID, bagItemID, holePos, box)
 	if err != nil {
-		if errors.Is(err, appmonsterheart.ErrItemNotInBag) {
-			h.logger.Warn("MonsterHeartSet: item not in bag",
-				zap.Int64("char_id", charID),
-				zap.Int("bag_item_id", bagItemID))
-			return nil, nil
-		}
-		if errors.Is(err, appmonsterheart.ErrSlotAlreadyFull) {
-			h.logger.Warn("MonsterHeartSet: slot already occupied",
-				zap.Int64("char_id", charID),
-				zap.Int("box", box),
-				zap.Int("hole_pos", holePos))
-			return nil, nil
-		}
-		if errors.Is(err, appmonsterheart.ErrInvalidBox) || errors.Is(err, appmonsterheart.ErrInvalidHole) {
-			h.logger.Warn("MonsterHeartSet: invalid box or hole",
-				zap.Int64("char_id", charID),
-				zap.Int("box", box),
-				zap.Int("hole_pos", holePos))
-			return nil, nil
-		}
-		h.logger.Error("MonsterHeartSet: set slot failed",
-			zap.Int64("char_id", charID),
-			zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, charID, err)
 	}
-
 	h.pushViewProps(ctx, charID)
-
-	wire := stateToWire(state)
-	_ = ctx.Connection.SendCallback("updateMonsterHeartPanel", wire)
-
+	_ = ctx.Connection.SendCallback("updateMonsterHeartPanel", stateToWire(state))
 	return nil, nil
 }
 
@@ -110,31 +81,10 @@ func (h *Handler) MonsterHeartReMove(ctx *rtmp.RPCContext, args []interface{}) (
 
 	state, err := h.service.RemoveSlot(ctx.Context, charID, holePos, box)
 	if err != nil {
-		if errors.Is(err, appmonsterheart.ErrSlotEmpty) {
-			h.logger.Warn("MonsterHeartReMove: slot already empty",
-				zap.Int64("char_id", charID),
-				zap.Int("box", box),
-				zap.Int("hole_pos", holePos))
-			return nil, nil
-		}
-		if errors.Is(err, appmonsterheart.ErrInvalidBox) || errors.Is(err, appmonsterheart.ErrInvalidHole) {
-			h.logger.Warn("MonsterHeartReMove: invalid box or hole",
-				zap.Int64("char_id", charID),
-				zap.Int("box", box),
-				zap.Int("hole_pos", holePos))
-			return nil, nil
-		}
-		h.logger.Error("MonsterHeartReMove: remove slot failed",
-			zap.Int64("char_id", charID),
-			zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, charID, err)
 	}
-
 	h.pushViewProps(ctx, charID)
-
-	wire := stateToWire(state)
-	_ = ctx.Connection.SendCallback("updateMonsterHeartPanel", wire)
-
+	_ = ctx.Connection.SendCallback("updateMonsterHeartPanel", stateToWire(state))
 	return nil, nil
 }
 

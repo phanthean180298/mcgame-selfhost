@@ -15,6 +15,7 @@ import (
 	appchar "mcgame-server/internal/application/character"
 	appgroup "mcgame-server/internal/application/group"
 	appitem "mcgame-server/internal/application/item"
+	appmonsterheart "mcgame-server/internal/application/monsterheart"
 	apppet "mcgame-server/internal/application/pet"
 	appquest "mcgame-server/internal/application/quest"
 	appscene "mcgame-server/internal/application/scene"
@@ -49,6 +50,7 @@ type Handler struct {
 	charService             *appchar.Service
 	groupService            *appgroup.Service
 	petService              *apppet.Service
+	monsterHearts           *appmonsterheart.Service
 	questService            *appquest.Service
 	skillService            *appskill.Service
 	buffService             *appbuff.Service
@@ -142,6 +144,10 @@ func (h *Handler) SetMWSkillUpdatePusher(fn func(ctx context.Context, conn *rtmp
 	h.mwSkillUpdatePusher = fn
 }
 
+func (h *Handler) SetMonsterHearts(hearts *appmonsterheart.Service) {
+	h.monsterHearts = hearts
+}
+
 func (h *Handler) SetPetService(petService *apppet.Service) {
 	h.petService = petService
 }
@@ -195,6 +201,7 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("repair", h.Repair)
 	dispatcher.Register("repairAll", h.RepairAll)
 	dispatcher.Register("repairPetEqu", h.RepairPetEquip)
+	dispatcher.Register("repairPetEquAll", h.RepairPetEquipAll)
 	dispatcher.Register("isEquSid", h.IsEquSid)
 	dispatcher.Register("moveItemToPage", h.MoveItemToPage)
 	dispatcher.Register("useMultiItem", h.UseMultiItem)

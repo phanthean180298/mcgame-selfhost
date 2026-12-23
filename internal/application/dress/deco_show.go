@@ -225,6 +225,6 @@ func addDecoProps(bonuses *domainchar.EquipmentStatBonuses, per float64, types, 
 		if per != 0 {
 			amount /= percentUnit
 		}
-		applyDressPropBonus(bonuses, int(propType), amount)
+		bonuses.AddShown(int(propType), amount)
 	}
 }

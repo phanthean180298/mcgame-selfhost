@@ -89,6 +89,10 @@ func (h *Handler) UseItem(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 		}
 	}
 
+	if h.isHeartItem(it) {
+		return h.useHeartItem(ctx, characterID, it, 1)
+	}
+
 	oldSID := it.CalculateSID()
 
 	pendingBookUse, earlyResponse, handled := h.prepareBookUse(ctx, characterID, it)
@@ -221,6 +225,10 @@ func (h *Handler) UseMultiItem(ctx *rtmp.RPCContext, args []interface{}) (interf
 	char, err := h.charService.GetByID(ctx.Context, charID)
 	if err != nil {
 		return rtmp.ErrorToResponse(err), nil
+	}
+
+	if held, err := h.itemService.GetItemByID(ctx.Context, charID, slotID); err == nil && h.isHeartItem(held) {
+		return h.useHeartItem(ctx, charID, held, num)
 	}
 
 	result, err := h.itemService.UseMultiItem(ctx.Context, char, slotID, num, targetType, petID)

@@ -7,6 +7,7 @@ import (
 	"context"
 	"strconv"
 
+	appitem "mcgame-server/internal/application/item"
 	appmonsterheart "mcgame-server/internal/application/monsterheart"
 	domainchar "mcgame-server/internal/domain/character"
 	"mcgame-server/internal/infrastructure/rtmp"
@@ -24,6 +25,7 @@ type Handler struct {
 	service     *appmonsterheart.Service
 	itemService rtmputils.StatRefreshService
 	chars       characterLoader
+	items       *appitem.Service
 }
 
 func NewHandler(service *appmonsterheart.Service, logger *zap.Logger) *Handler {
@@ -37,6 +39,10 @@ func (h *Handler) SetItemService(svc rtmputils.StatRefreshService) {
 	h.itemService = svc
 }
 
+func (h *Handler) SetBag(items *appitem.Service) {
+	h.items = items
+}
+
 func (h *Handler) SetCharacterService(loader characterLoader) {
 	h.chars = loader
 }
@@ -45,6 +51,11 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("initMonsterHeartData", h.InitMonsterHeartData)
 	dispatcher.Register("monsterHeartSet", h.MonsterHeartSet)
 	dispatcher.Register("monsterHeartReMove", h.MonsterHeartReMove)
+	dispatcher.Register("resolveMonsterHeart", h.forge(2, h.melt))
+	dispatcher.Register("upgradeMonsterHeartItem", h.forge(5, h.fuse))
+	dispatcher.Register("upgradeMonsterHeartBox", h.forge(1, h.raiseVessel))
+	dispatcher.Register("openHoleMonsterHeart", h.forge(2, h.openWithGold))
+	dispatcher.Register("openHoleMonsterHeartJingang", h.forge(2, h.openWithDiamonds))
 }
 
 func (h *Handler) charIDFromCtx(ctx *rtmp.RPCContext) (int64, bool) {

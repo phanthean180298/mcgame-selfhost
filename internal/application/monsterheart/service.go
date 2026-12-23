@@ -7,6 +7,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math/rand"
+	"sync"
 
 	domainfeature "mcgame-server/internal/domain/statfeature"
 
@@ -22,12 +24,20 @@ var (
 )
 
 type Service struct {
-	repo   domainfeature.Repository
-	logger *zap.Logger
+	repo       domainfeature.Repository
+	logger     *zap.Logger
+	catalog    Catalog
+	characters Characters
+	roll       func(sides int) int
+	mu         sync.Mutex
 }
 
 func NewService(repo domainfeature.Repository, logger *zap.Logger) *Service {
-	return &Service{repo: repo, logger: logger}
+	return &Service{repo: repo, logger: logger, roll: rand.Intn}
+}
+
+func (s *Service) SetForge(catalog Catalog, characters Characters) {
+	s.catalog, s.characters = catalog, characters
 }
 
 func (s *Service) Load(ctx context.Context, charID int64) (*State, error) {
@@ -59,40 +69,41 @@ func (s *Service) saveState(ctx context.Context, charID int64, state *State) err
 	})
 }
 
-func (s *Service) SetSlot(ctx context.Context, charID int64, bagItemID, holePos, box int) (*State, error) {
+func (s *Service) SetSlot(ctx context.Context, charID int64, heartID, holePos, box int) (*State, error) {
 	if !IsValidBox(box) {
 		return nil, ErrInvalidBox
 	}
 	if !IsValidHole(holePos) {
 		return nil, ErrInvalidHole
 	}
-
+	kind, err := s.kindOf(heartID)
+	if err != nil {
+		return nil, err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.Load(ctx, charID)
 	if err != nil {
 		return nil, err
 	}
-
-	if state.PlacedCount(bagItemID) >= state.BagItemCount(bagItemID) {
+	if state.Bag[bagNames[kind]][heartID].N < 1 {
 		return nil, ErrItemNotInBag
 	}
-
-	existing := state.GetHoleItem(box, holePos)
-	if existing != EmptySlot && existing != 0 {
+	switch held := state.HadActHole[box][holePos]; {
+	case held == ClosedHole:
+		return nil, ErrHoleClosed
+	case held != EmptySlot:
 		return nil, ErrSlotAlreadyFull
 	}
-
-	state.PlaceInHole(box, holePos, bagItemID)
-
+	if hole := s.catalog.GetHeartHole(box*10 + holePos); hole != nil && hole.Type > 0 && int(hole.Type) != kind {
+		return nil, ErrWrongKind
+	}
+	state.add(kind, heartID, -1)
+	state.PlaceInHole(box, holePos, heartID)
+	state.refreshCombos(s.catalog, box)
 	if err := s.saveState(ctx, charID, state); err != nil {
 		return nil, fmt.Errorf("monsterheart: save after set: %w", err)
 	}
-
-	s.logger.Info("monsterheart: slot set",
-		zap.Int64("char_id", charID),
-		zap.Int("bag_item_id", bagItemID),
-		zap.Int("box", box),
-		zap.Int("hole_pos", holePos))
-
 	return state, nil
 }
 
@@ -103,27 +114,25 @@ func (s *Service) RemoveSlot(ctx context.Context, charID int64, holePos, box int
 	if !IsValidHole(holePos) {
 		return nil, ErrInvalidHole
 	}
-
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.Load(ctx, charID)
 	if err != nil {
 		return nil, err
 	}
-
-	existing := state.GetHoleItem(box, holePos)
-	if existing == EmptySlot || existing == 0 {
+	held := state.HadActHole[box][holePos]
+	if held <= 0 {
 		return nil, ErrSlotEmpty
 	}
-
+	kind, err := s.kindOf(held)
+	if err != nil {
+		return nil, err
+	}
 	state.ClearHole(box, holePos)
-
+	state.add(kind, held, 1)
+	state.refreshCombos(s.catalog, box)
 	if err := s.saveState(ctx, charID, state); err != nil {
 		return nil, fmt.Errorf("monsterheart: save after remove: %w", err)
 	}
-
-	s.logger.Info("monsterheart: slot removed",
-		zap.Int64("char_id", charID),
-		zap.Int("box", box),
-		zap.Int("hole_pos", holePos))
-
 	return state, nil
 }

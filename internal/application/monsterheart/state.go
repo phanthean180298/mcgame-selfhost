@@ -8,6 +8,8 @@ const (
 	HoleCount = 7
 
 	EmptySlot = -1
+
+	ClosedHole = 0
 )
 
 var validBagCategories = map[string]struct{}{
@@ -65,7 +67,7 @@ func NewState() *State {
 	for box := 1; box <= BoxCount; box++ {
 		hadActHole[box] = make(map[int]int, HoleCount)
 		for hole := 1; hole <= HoleCount; hole++ {
-			hadActHole[box][hole] = EmptySlot
+			hadActHole[box][hole] = ClosedHole
 		}
 	}
 
@@ -76,7 +78,7 @@ func NewState() *State {
 
 	heartBoxLev := make(map[int]int, BoxCount)
 	for box := 1; box <= BoxCount; box++ {
-		heartBoxLev[box] = 0
+		heartBoxLev[box] = 1
 	}
 
 	return &State{
@@ -203,50 +205,10 @@ func DecodeState(raw map[string]interface{}) *State {
 		if _, ok := validBoxes[box]; !ok {
 			continue
 		}
-		s.HeartBoxLev[box] = anyInt(levVal)
+		s.HeartBoxLev[box] = max(anyInt(levVal), 1)
 	}
 
 	return s
-}
-
-func (s *State) BagItemCount(itemID int) int {
-	total := 0
-	for _, entries := range s.Bag {
-		if entry, ok := entries[itemID]; ok {
-			total += entry.N
-		}
-	}
-	return total
-}
-
-func (s *State) PlacedCount(itemID int) int {
-	placed := 0
-	for _, holes := range s.HadActHole {
-		for _, held := range holes {
-			if held == itemID {
-				placed++
-			}
-		}
-	}
-	return placed
-}
-
-func (s *State) BagContains(itemID int) bool {
-	for _, entries := range s.Bag {
-		if _, ok := entries[itemID]; ok {
-			return ok
-		}
-	}
-	return false
-}
-
-func (s *State) CategoryOf(itemID int) (string, bool) {
-	for cat, entries := range s.Bag {
-		if _, ok := entries[itemID]; ok {
-			return cat, true
-		}
-	}
-	return "", false
 }
 
 func (s *State) PlaceInHole(box, hole, itemID int) {
