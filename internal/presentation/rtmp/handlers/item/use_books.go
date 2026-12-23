@@ -7,6 +7,7 @@ import (
 	"errors"
 	"strconv"
 
+	appmystre "mcgame-server/internal/application/mysterytreasure"
 	appskill "mcgame-server/internal/application/skill"
 	"mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
@@ -61,7 +62,7 @@ func (h *Handler) prepareBookUse(ctx *rtmp.RPCContext, characterID int64, item *
 	}
 
 	if h.gameData != nil {
-		if tpl := h.gameData.GetItem(item.TemplateID); tpl != nil && int(tpl.Type) == 516 {
+		if tpl := h.gameData.GetItem(item.TemplateID); tpl != nil && int(tpl.Type) == 516 && !appmystre.IsRecipeScroll(int(tpl.ID)) {
 			if h.skillService == nil {
 				return nil, rtmp.ErrorToResponse(pkgerrors.ErrSystemError), true
 			}

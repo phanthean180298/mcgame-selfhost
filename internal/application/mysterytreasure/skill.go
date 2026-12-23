@@ -32,6 +32,10 @@ var (
 
 func rollBelow(n int) int { return rand.IntN(n) }
 
+func IsRecipeScroll(templateID int) bool {
+	return templateID >= recipeScrollFirst && templateID <= recipeScrollLast
+}
+
 func (s *Service) LearnRecipeFromItem(ctx context.Context, charID int64, templateID int) error {
 	if templateID < recipeScrollFirst || templateID > recipeScrollLast {
 		return ErrNoRecipe
