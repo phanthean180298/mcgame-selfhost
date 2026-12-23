@@ -76,7 +76,7 @@ The client is a Flash SWF, so it needs a Flash runtime. The repository ships the
    http://localhost:8888/s/sv/GameLoaders.swf?isExpand=true
    ```
 
-4. Log in with an account that exists in `public.accounts` (dev accounts come from `supabase/seeds/accounts.sql`), pick a line, then create or choose a character.
+4. Log in with an account that exists in `public.accounts` (dev accounts come from `supabase/seeds/dev/accounts.sql`, which production does not load), pick a line, then create or choose a character.
 
 The client finds the server through `frontend/s/sv/profile/config.xml`, which points `<resource>` at `http://localhost:8888/s/` and `<logic>` at `127.0.0.1:1935/master/test/`. To play against another host, change those two values, and keep `crossdomain.xml` served at the host root.
 

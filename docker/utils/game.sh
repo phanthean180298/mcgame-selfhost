@@ -1,8 +1,11 @@
 #!/bin/sh
-# make game <setup|up|db|down|reset>: the one compose stack (docker/docker-compose.yml) for dev and
+# make game <setup|up|db|down|reset|owner|backup|verify|restore>: the one compose stack (docker/docker-compose.yml) for dev and
 # prod. setup writes docker/.env with fresh secrets, up starts the database, applies migrations
 # (and the seeds on a fresh database) and starts every service, down stops them, reset wipes the
 # database and storage back to migrations plus seeds. db only starts the database and migrates it. CONFIRM=1 answers the questions.
+# owner EMAIL=<address> creates the first dashboard owner with a random password, shown once.
+# The game server connects as the game_server role; up creates its password in docker/.env.
+# Test accounts (supabase/seeds/dev) are loaded only when GAME_SERVER_ENVIRONMENT is not production.
 
 set -e
 
@@ -37,6 +40,26 @@ confirm() {
 	fi
 	echo "Aborted. Run again with CONFIRM=1 to skip the question."
 	exit 1
+}
+
+ensure_game_db_password() {
+	grep -qE '^GAME_DB_PASSWORD=.+' "$env_file" && return 0
+	sed -i.old -e '/^GAME_DB_PASSWORD=/d' "$env_file"
+	printf '\nGAME_DB_PASSWORD=%s\n' "$(openssl rand -hex 32)" >> "$env_file"
+	rm -f "$env_file.old"
+}
+
+set_game_db_password() {
+	printf "alter role game_server login password '%s';\n" "$(read_env GAME_DB_PASSWORD)" |
+		compose exec -T db psql -U postgres -d "$db_name" -v ON_ERROR_STOP=1 -q
+}
+
+seed_test_accounts() {
+	[ "$(read_env GAME_SERVER_ENVIRONMENT)" = "production" ] && return 0
+	echo "===> Loading the test accounts..."
+	for seed in "$repo_root"/supabase/seeds/dev/*.sql; do
+		compose exec -T db psql -U postgres -d "$db_name" -v ON_ERROR_STOP=1 -q -o /dev/null < "$seed"
+	done
 }
 
 has_database() {
@@ -76,6 +99,7 @@ setup() {
 }
 
 migrate() {
+	ensure_game_db_password
 	direct_port=$(read_env POSTGRES_DIRECT_PORT)
 	db_name=$(read_env POSTGRES_DB)
 	password=$(read_env POSTGRES_PASSWORD)
@@ -107,7 +131,35 @@ migrate() {
 		supabase db push --workdir "$repo_root" --db-url "$db_url" --yes
 	else
 		supabase db push --workdir "$repo_root" --db-url "$db_url" --include-seed --yes
+		seed_test_accounts
 	fi
+	set_game_db_password
+}
+
+# owner makes a Supabase Auth user and gives it the owner role, only while no owner exists.
+owner() {
+	case "${EMAIL:-}" in
+		*[!A-Za-z0-9@._+-]* | "") echo "usage: make game owner EMAIL=<address>"; exit 2 ;;
+		*?@?*.?*) ;;
+		*) echo "usage: make game owner EMAIL=<address>"; exit 2 ;;
+	esac
+	db_name=$(read_env POSTGRES_DB)
+	existing=$(compose exec -T db psql -U postgres -d "$db_name" -tAc "select count(*) from public.admin_users where role = 'owner'" | tr -d '[:space:]')
+	if [ "$existing" != "0" ]; then
+		echo "An owner already exists; add other admins from that account."
+		exit 1
+	fi
+	key=$(read_env SERVICE_ROLE_KEY)
+	owner_password=$(openssl rand -hex 16)
+	reply=$(printf 'header = "apikey: %s"\nheader = "Authorization: Bearer %s"\nheader = "Content-Type: application/json"\ndata = "{\\"email\\":\\"%s\\",\\"password\\":\\"%s\\",\\"email_confirm\\":true}"\n' "$key" "$key" "$EMAIL" "$owner_password" |
+		curl -sS -K - "http://127.0.0.1:$(read_env API_GW_HTTP_PORT)/auth/v1/admin/users")
+	user_id=$(printf '%s' "$reply" | sed -nE 's/^\{"id":"([0-9a-f-]{36})".*/\1/p')
+	if [ -z "$user_id" ]; then
+		echo "Supabase Auth refused to create the user: $(printf '%s' "$reply" | cut -c1-200)"
+		exit 1
+	fi
+	compose exec -T db psql -U postgres -d "$db_name" -v ON_ERROR_STOP=1 -qc "insert into public.admin_users (user_id, role) values ('$user_id', 'owner')"
+	echo "===> Owner $EMAIL created. Password, shown only once: $owner_password"
 }
 
 up() {
@@ -138,8 +190,10 @@ case "$1" in
 	db) migrate ;;
 	down) down ;;
 	reset) reset ;;
+	owner) owner ;;
+	backup | verify | restore) sh "$dir/utils/backup.sh" "$1" ;;
 	*)
-		echo "usage: make game <setup|up|db|down|reset>"
+		echo "usage: make game <setup|up|db|down|reset|owner|backup|verify|restore>"
 		exit 2
 		;;
 esac

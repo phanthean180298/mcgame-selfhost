@@ -218,4 +218,5 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - Do not embed feature notes back into this index file — the index is intentionally short and link-only so it stays scannable.
 - Cross-feature notes (e.g. a battle change that also touches pets) should be split: put each feature's part in its own memory file and cross-link with relative paths like `[Pet System](pet-system.md)`.
 - Security-sensitive learnings live in `docs/research/2026-05-02_01_SECURITY_EXPLOIT_VALIDATION.md` and `docs/research/2026-05-02_02_FMS_CLIENT_SQLI_EXPLOITS.md`; the rules they encode appear in `CLAUDE.md` / `AGENTS.md`.
+- [Database](memory/database.md) — roles, seeds, backup and restore, capturing migrations.
 - [Secret rotation](memory/secret-rotation.md)

@@ -71,6 +71,9 @@ func legacySecrets() (map[string]string, error) {
 	gen("MINIO_ROOT_PASSWORD", genHex, 16)
 	gen("POSTGRES_PASSWORD", genHex, 16)
 	gen("DASHBOARD_PASSWORD", genHex, 16)
+	gen("ADMIN_DASHBOARD_SECRET", genHex, 32)
+	gen("REDIS_PASSWORD", genHex, 32)
+	gen(gameDBPasswordKey, genHex, 32)
 	if err != nil {
 		return nil, err
 	}

@@ -192,6 +192,9 @@ func (s *stack) migrate() error {
 			return fmt.Errorf("missing %s in %s", key, s.envPath)
 		}
 	}
+	if err := ensureGameDBPassword(env); err != nil {
+		return err
+	}
 	db := env.get("POSTGRES_DB")
 	dbURL := (&url.URL{
 		Scheme:   "postgresql",
@@ -220,15 +223,14 @@ func (s *stack) migrate() error {
 	}
 
 	fmt.Println("===> Applying migrations...")
-	args := []string{"db", "push", "--workdir", s.root, "--db-url", dbURL}
-	if history != "true" || applied == "0" {
-		args = append(args, "--include-seed")
+	fresh := history != "true" || applied == "0"
+	if err := s.pushMigrations(dbURL, fresh); err != nil {
+		return err
 	}
-	args = append(args, "--yes")
-	push := attach(exec.Command("supabase", args...))
-	push.Env = append(os.Environ(), "PGSSLMODE=disable")
-	if err := push.Run(); err != nil {
-		return fmt.Errorf("supabase db push failed (is the Supabase CLI installed and on PATH?): %w", err)
+	if fresh {
+		if err := s.seedTestAccounts(db, env.get("GAME_SERVER_ENVIRONMENT")); err != nil {
+			return err
+		}
 	}
-	return nil
+	return s.setGameDBPassword(db, env.get(gameDBPasswordKey))
 }

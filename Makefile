@@ -15,8 +15,8 @@ DOCKER_ENV_FILE=docker/.env
 
 ### Host runs (make run) reach the compose stack through docker/.env.
 env_value=$(shell grep -m1 '^$(1)=' $(DOCKER_ENV_FILE) 2>/dev/null | cut -d= -f2-)
-HOST_RUN_ENV=MCGAME_DATABASE_PORT=$(call env_value,POSTGRES_DIRECT_PORT) MCGAME_DATABASE_PASSWORD='$(call env_value,POSTGRES_PASSWORD)' \
-	MCGAME_AUTH_DATABASE_PORT=$(call env_value,POSTGRES_DIRECT_PORT) MCGAME_AUTH_DATABASE_PASSWORD='$(call env_value,POSTGRES_PASSWORD)' \
+HOST_RUN_ENV=MCGAME_DATABASE_PORT=$(call env_value,POSTGRES_DIRECT_PORT) MCGAME_DATABASE_USER=game_server MCGAME_DATABASE_PASSWORD='$(call env_value,GAME_DB_PASSWORD)' \
+	MCGAME_AUTH_DATABASE_PORT=$(call env_value,POSTGRES_DIRECT_PORT) MCGAME_AUTH_DATABASE_USER=game_server MCGAME_AUTH_DATABASE_PASSWORD='$(call env_value,GAME_DB_PASSWORD)' \
 	MCGAME_ADMIN_HTTP_SECRET='$(call env_value,ADMIN_DASHBOARD_SECRET)' \
 	MCGAME_REDIS_PORT=$(call env_value,REDIS_LOCAL_PORT) MCGAME_REDIS_PASSWORD='$(call env_value,REDIS_PASSWORD)'
 
@@ -98,18 +98,20 @@ run-dev: ## Run in development mode with hot reload (requires air)
 	air
 
 ## Stack: one compose file (docker/docker-compose.yml) for dev and prod
-# Usage: make game <setup|up|db|down|reset>
+# Usage: make game <setup|up|db|down|reset|owner|backup|verify|restore>
 #   setup   docker/.env from .env.example with fresh secrets (Google sign-in values carried over);
 #           a database made with the old secrets is wiped too, after asking
 #   up      database, migrations (seeds on a fresh database), then every service, rebuilt
 #   down    stop every service; the data stays
 #   reset   wipe the database and storage back to the migrations and seeds, then up (asks first)
+#   owner   first dashboard owner, random password shown once: make game owner EMAIL=<address>
+#   backup  copy the database to docker/backups; verify and restore take FILE=<path>
 # CONFIRM=1 answers the questions. The Supabase CLI and MCP talk to the same containers.
-GAME_SUBCMDS := setup up db down reset
-game: ## The stack: make game <setup|up|db|down|reset>
+GAME_SUBCMDS := setup up db down reset owner backup verify restore
+game: ## The stack: make game <setup|up|db|down|reset|owner|backup|verify|restore>
 	@set -e; \
 	cmds="$(filter-out game,$(MAKECMDGOALS))"; \
-	if [ -z "$$cmds" ]; then echo "usage: make game <setup|up|db|down|reset>"; exit 2; fi; \
+	if [ -z "$$cmds" ]; then echo "usage: make game <setup|up|db|down|reset|owner|backup|verify|restore>"; exit 2; fi; \
 	for cmd in $$cmds; do sh docker/utils/game.sh $$cmd; done
 
 $(GAME_SUBCMDS):

@@ -87,3 +87,31 @@ func TestEnvFileSetAndCRLF(t *testing.T) {
 		t.Fatalf("got %q", data)
 	}
 }
+
+func TestEnsureGameDBPasswordKeepsExisting(t *testing.T) {
+	path := filepath.Join(t.TempDir(), ".env")
+	if err := os.WriteFile(path, []byte("A=1\nGAME_DB_PASSWORD=\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	env, err := loadEnv(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ensureGameDBPassword(env); err != nil {
+		t.Fatal(err)
+	}
+	first := env.get(gameDBPasswordKey)
+	if len(first) != 64 {
+		t.Fatalf("got a password of %d characters", len(first))
+	}
+	if err := ensureGameDBPassword(env); err != nil {
+		t.Fatal(err)
+	}
+	saved, err := loadEnv(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if saved.get(gameDBPasswordKey) != first {
+		t.Fatal("an existing password must be kept")
+	}
+}

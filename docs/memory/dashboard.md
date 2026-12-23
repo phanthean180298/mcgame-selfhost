@@ -6,7 +6,7 @@
 - Roles: `viewer < support < operator < owner`. Operator and owner need TOTP (`aal2`); `/login/mfa` enrols and verifies. Rules live in `src/lib/admin/policy.ts`.
 - Player actions are allow-listed there too. `send_item`, `set_currency`, `remove_item`, `delete_pet` and `set_gm_level` need a reason, asked by `ReasonDialog` and written to the server log as `admin_action`. A database log comes with prompt 7.
 - Access is cached for 15 seconds per token, so a removed admin keeps access that long.
-- **Fails closed:** nobody gets in until the first owner row exists in `public.admin_users` (migration `20261223023907_admin_users.sql`). Create the user in Studio, then run `insert into public.admin_users (user_id, role) select id, 'owner' from auth.users where email = '<owner email>'`. The migration also stops `public.is_admin()` from trusting the fixed address `admin@gmail.com`. After it, viewer and support see no gift codes, since those go through RLS.
+- **Fails closed:** nobody gets in until the first owner row exists in `public.admin_users` (migration `20261223023907_admin_users.sql`). Create it with `make game owner EMAIL=<address>`, which prints a random password once and refuses when an owner exists. The migration also stops `public.is_admin()` from trusting the fixed address `admin@gmail.com`. After it, viewer and support see no gift codes, since those go through RLS.
 - The Go admin server (`internal/infrastructure/adminhttp/auth.go`) needs the secret on every path except `/health` and refuses to start when it is shorter than 16 characters. `make game setup` generates it.
 - Tests: `pnpm test` (Node 22.18 or newer).
 
