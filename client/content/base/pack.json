@@ -1,0 +1,17 @@
+{
+  "id": "base",
+  "title": "Sân Đình",
+  "professions": {
+    "1": { "name": "Phái Trống", "color": "#c8321f", "icon": "icon-drum.svg" },
+    "2": { "name": "Phái Diều", "color": "#2f6f9f", "icon": "icon-kite.svg" },
+    "3": { "name": "Phái Đèn", "color": "#d98a12", "icon": "icon-lantern.svg" },
+    "4": { "name": "Phái Sáo", "color": "#3f7d4e", "icon": "icon-flute.svg" },
+    "5": { "name": "Phái Giấy", "color": "#8a4a7a", "icon": "icon-paper.svg" },
+    "6": { "name": "Phái Gốm", "color": "#8b5a35", "icon": "icon-pot.svg" }
+  },
+  "bodies": { "male": "body-male.svg", "female": "body-female.svg" },
+  "scenery": { "gate": "gate.svg", "grass": "grass.svg", "stone": "stone.svg", "lotus": "lotus.svg" },
+  "cover": "cover.svg",
+  "maps": {},
+  "grounds": ["#cfd8a4", "#e4d3a0", "#bcd3c4", "#dcc3a4", "#c9cfdb"]
+}

@@ -1,0 +1,170 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { Session } from "../src/session/session.ts";
+import { entered, FakeServer, HERO, no, ok } from "./fakeServer.ts";
+
+const start = () => {
+  const server = new FakeServer();
+  const handlers = { onState: vi.fn(), onNotice: vi.fn(), onRefused: vi.fn() };
+  return { server, handlers, session: new Session("ws://x", handlers, server.createSocket) };
+};
+const inWorld = async () => {
+  const made = start();
+  await made.session.signIn("a", "secret", false);
+  await made.session.enter(HERO.id);
+  expect(made.session.state.phase).toBe("world");
+  return made;
+};
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
+
+describe("signing in", () => {
+  test("shows the characters", async () => {
+    const { session } = start();
+    await session.signIn("a", "secret", false);
+    expect(session.state).toMatchObject({ phase: "characters", characters: [HERO], isBusy: false });
+  });
+
+  test("asks before taking over, on the same connection", async () => {
+    const { session, server } = start();
+    server.rules["session.sign_in"] = ({ data }) => (data.takeOver ? ok({ characters: [] }) : no("already_online"));
+    await session.signIn("a", "secret", false);
+    expect(session.state).toMatchObject({ phase: "signedOut", problem: "already_online" });
+    await session.signIn("a", "secret", true);
+    expect(session.state.phase).toBe("characters");
+    expect(server.sockets).toHaveLength(1);
+  });
+
+  test("tells an unreachable server from a wrong password", async () => {
+    const { session, server } = start();
+    server.isDown = true;
+    await session.signIn("a", "secret", false);
+    expect(session.state).toMatchObject({ problem: "unreachable" });
+    server.isDown = false;
+    server.rules["session.sign_in"] = () => no("bad_credentials");
+    await session.signIn("a", "wrong", false);
+    expect(session.state).toMatchObject({ problem: "bad_credentials" });
+  });
+
+  test("an old client is told to reload", async () => {
+    const { session, server } = start();
+    server.rules["session.hello"] = () => no("old_client");
+    await session.signIn("a", "secret", false);
+    expect(session.state).toEqual({ phase: "ended", reason: "old_client" });
+  });
+});
+
+describe("characters", () => {
+  test("a failed creation also starts the 5 second wait", async () => {
+    const { session, server } = start();
+    server.rules["character.create"] = () => no("name_taken");
+    await session.signIn("a", "secret", false);
+    await session.createCharacter("Mận", 1, "female");
+    expect(session.state).toMatchObject({ problem: "name_taken" });
+    await session.createCharacter("Mơ", 1, "female");
+    expect(server.sent("character.create")).toHaveLength(1);
+    server.rules["character.create"] = () => ok({ characters: [HERO, { ...HERO, id: "3" }] });
+    await vi.advanceTimersByTimeAsync(5300);
+    await session.createCharacter("Mơ", 1, "female");
+    expect(session.state).toMatchObject({ characters: [{ id: HERO.id }, { id: "3" }] });
+  });
+
+  test("entering waits and retries after too_fast", async () => {
+    const { session, server } = start();
+    await session.signIn("a", "secret", false);
+    const enter = server.rules["character.enter"]!;
+    server.rules["character.enter"] = (request) => (server.sent("character.enter").length > 1 ? enter(request) : no("too_fast"));
+    const entering = session.enter(HERO.id);
+    await vi.advanceTimersByTimeAsync(2300);
+    await entering;
+    expect(session.state.phase).toBe("world");
+  });
+
+  test("changing character opens a new connection and lists them again", async () => {
+    const { session, server } = await inWorld();
+    session.changeCharacter();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(session.state.phase).toBe("characters");
+    expect(server.sockets).toHaveLength(2);
+    expect(server.sockets[0]?.isClosed).toBe(true);
+  });
+});
+
+describe("in the world", () => {
+  test("a gate brings a new world", async () => {
+    const { session, server } = await inWorld();
+    const before = session.state;
+    server.socket.push({ event: "world.entered", data: entered() });
+    expect(session.state).not.toBe(before);
+  });
+
+  test("passes on notices and ignores events it does not know", async () => {
+    const { session, server, handlers } = await inWorld();
+    server.socket.push({ event: "notice", data: { text: "<b>chào</b>" } });
+    server.socket.push({ event: "world.weather", data: {} });
+    expect(handlers.onNotice).toHaveBeenCalledWith("<b>chào</b>");
+    expect(session.state.phase).toBe("world");
+  });
+});
+
+describe("losing the connection", () => {
+  test("comes back to the same character, taking over the old session", async () => {
+    const { session, server } = await inWorld();
+    server.socket.drop();
+    expect(session.state).toMatchObject({ phase: "reconnecting", attempt: 0 });
+    await vi.advanceTimersByTimeAsync(1100);
+    expect(session.state.phase).toBe("world");
+    expect(server.sent("session.sign_in").at(-1)?.data).toEqual({ username: "a", password: "secret", takeOver: true });
+    expect(server.sent("character.enter").at(-1)?.data).toEqual({ characterId: HERO.id });
+  });
+
+  test("keeps trying with longer pauses, and at once when the network returns", async () => {
+    const { session, server } = await inWorld();
+    server.isDown = true;
+    server.socket.drop();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(session.state.phase).toBe("reconnecting");
+    expect(server.sockets.length).toBeGreaterThanOrEqual(5);
+    expect(server.sockets.length).toBeLessThanOrEqual(8);
+    server.isDown = false;
+    session.retryNow();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(session.state.phase).toBe("world");
+  });
+
+  test("stops when the password no longer works", async () => {
+    const { session, server } = await inWorld();
+    server.rules["session.sign_in"] = () => no("bad_credentials");
+    server.socket.drop();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(session.state).toMatchObject({ phase: "signedOut", problem: "bad_credentials" });
+    expect(server.sockets).toHaveLength(2);
+  });
+
+  test("signing out during a reconnect ends it", async () => {
+    const { session, server } = await inWorld();
+    server.socket.drop();
+    session.signOut();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(session.state).toEqual({ phase: "signedOut", isBusy: false });
+    expect(server.sockets).toHaveLength(1);
+  });
+
+  test.each(["signed_in_elsewhere", "removed_by_staff", "too_many_messages"])("%s is final", async (reason) => {
+    const { session, server } = await inWorld();
+    const socket = server.socket;
+    socket.push({ event: "session.ended", data: { reason } });
+    socket.drop();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(session.state).toEqual({ phase: "ended", reason });
+    expect(server.sockets).toHaveLength(1);
+  });
+
+  test("a restarting server is waited for", async () => {
+    const { session, server } = await inWorld();
+    server.socket.push({ event: "session.ended", data: { reason: "server_closing" } });
+    server.socket.drop();
+    await vi.advanceTimersByTimeAsync(1100);
+    expect(session.state.phase).toBe("world");
+  });
+});

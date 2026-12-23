@@ -1,0 +1,140 @@
+{
+  "assets": [
+    {
+      "file": "art/body-male.svg",
+      "title": "body-male",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/body-female.svg",
+      "title": "body-female",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/gate.svg",
+      "title": "gate",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/grass.svg",
+      "title": "grass",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/stone.svg",
+      "title": "stone",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/lotus.svg",
+      "title": "lotus",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/icon-drum.svg",
+      "title": "icon-drum",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/icon-kite.svg",
+      "title": "icon-kite",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/icon-lantern.svg",
+      "title": "icon-lantern",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/icon-flute.svg",
+      "title": "icon-flute",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/icon-paper.svg",
+      "title": "icon-paper",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/icon-pot.svg",
+      "title": "icon-pot",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/cover.svg",
+      "title": "cover",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "text.vi.json",
+      "title": "Chữ trong game",
+      "author": "Claude (AI), viết cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Chữ tạm của dự án, do AI viết",
+      "source": "Tự làm"
+    },
+    {
+      "file": "pack.json",
+      "title": "Tên tạm của game và môn phái",
+      "author": "Claude (AI), viết cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Tên tạm của dự án, chưa tra nhãn hiệu",
+      "source": "Tự làm"
+    },
+    {
+      "file": "npm:@fontsource/alfa-slab-one",
+      "title": "Alfa Slab One",
+      "author": "The Alfa Slab One Project Authors",
+      "made": "phiên bản 5.3.1, thêm ngày 2026-12-23",
+      "licence": "SIL Open Font License 1.1",
+      "source": "https://www.npmjs.com/package/@fontsource/alfa-slab-one"
+    },
+    {
+      "file": "npm:@fontsource/be-vietnam-pro",
+      "title": "Be Vietnam Pro",
+      "author": "The Be Vietnam Pro Project Authors",
+      "made": "phiên bản 5.3.1, thêm ngày 2026-12-23",
+      "licence": "SIL Open Font License 1.1",
+      "source": "https://www.npmjs.com/package/@fontsource/be-vietnam-pro"
+    }
+  ]
+}
