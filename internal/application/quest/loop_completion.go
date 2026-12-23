@@ -137,6 +137,9 @@ func (s *Service) completeLoopChildQuest(ctx context.Context, charID int64, ques
 	if err != nil {
 		return nil, nil, err
 	}
+	if qp == nil {
+		return nil, nil, pkgerrors.ErrNotFound
+	}
 	if err := s.syncCollectObjectives(ctx, qp); err != nil {
 		return nil, nil, err
 	}

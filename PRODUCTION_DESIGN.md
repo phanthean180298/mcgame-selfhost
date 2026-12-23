@@ -1,5 +1,7 @@
 # MCGame Server — Production Capacity Design for 5000 Concurrent Players
 
+> **Measured 2026-12-23:** about **1,600 concurrent players** at p99 under 200 ms on **2 CPU cores** and 443 MB of memory; the limit is the CPU, not the database (about 1 of 50 connections in use). The server now lets 1,500 in and keeps the rest in line. 5,000 players on one server has **not** been shown: everything below is the original estimate. See [docs/memory/load-test.md](docs/memory/load-test.md).
+
 > **Date:** 2026-04-27 (updated)
 > **Status:** Approved
 > **Scope:** Monolith deployment, 5000 concurrent characters, peak load (world events, boss battles)

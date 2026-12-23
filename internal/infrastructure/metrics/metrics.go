@@ -7,6 +7,8 @@ package metrics
 
 import (
 	"net/http"
+	"net/http/pprof"
+	"os"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -70,6 +72,10 @@ func ObserveRPC(method, outcome string, duration time.Duration) {
 func StartMetricsServer(port string, logger *zap.Logger) {
 	mux := http.NewServeMux()
 	mux.Handle("/metrics", promhttp.Handler())
+	if os.Getenv("MCGAME_PROFILING") == "true" {
+		mux.HandleFunc("/debug/pprof/", pprof.Index)
+		mux.HandleFunc("/debug/pprof/profile", pprof.Profile)
+	}
 	server := &http.Server{Addr: ":" + port, Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 
 	logger.Info("Starting Prometheus metrics server", zap.String("port", port))

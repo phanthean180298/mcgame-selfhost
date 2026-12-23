@@ -50,9 +50,7 @@ func (t *NetConnectionConnect) FromArgs(args ...interface{}) error {
 }
 
 func (t *NetConnectionConnect) ToArgs(ty EncodingType) ([]interface{}, error) {
-	return []interface{}{
-		t.Command,
-	}, nil
+	return append([]interface{}{t.Command}, t.ExtraArgs...), nil
 }
 
 type NetConnectionConnectResult struct {

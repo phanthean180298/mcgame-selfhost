@@ -81,7 +81,7 @@ func (h *Handler) BattleUpdateCmd(ctx *rtmp.RPCContext, args []interface{}) (int
 		return nil, err
 	}
 
-	h.logger.Info("BattleUpdateCmd entry",
+	h.logger.Debug("BattleUpdateCmd entry",
 		zap.String("battle_id", battle.ID),
 		zap.Int64("character_id", characterID),
 		zap.Int("round", battle.CurrentRound),
@@ -137,7 +137,7 @@ func (h *Handler) BattleUpdateCmd(ctx *rtmp.RPCContext, args []interface{}) (int
 	}
 
 	if len(commands) > 0 {
-		h.logger.Info("BattleUpdateCmd participants",
+		h.logger.Debug("BattleUpdateCmd participants",
 			zap.String("battle_id", battle.ID),
 			zap.Strings("participant_ids", participantIDs),
 			zap.Int("command_count", len(commands)))
@@ -151,7 +151,7 @@ func (h *Handler) BattleUpdateCmd(ctx *rtmp.RPCContext, args []interface{}) (int
 	pendingCommands := mergeBattleCommands(battle.GetPendingCommands(), commands)
 	if len(pendingCommands) > 0 {
 		for _, command := range pendingCommands {
-			h.logger.Info("BattleUpdateCmd command",
+			h.logger.Debug("BattleUpdateCmd command",
 				zap.String("actor_id", command.ActorID),
 				zap.String("target_id", command.TargetID),
 				zap.Int("action_type", command.ActionType))
@@ -229,7 +229,7 @@ func (h *Handler) BattleUpdateCmd(ctx *rtmp.RPCContext, args []interface{}) (int
 		}
 		actionDTOs = append(actionDTOs, endAction)
 		playbackRounds = append(playbackRounds, []map[string]interface{}{endAction})
-		h.logger.Info("Battle ended, added end marker", zap.Int("winner", int(result.Winner)), zap.Bool("player_fled", result.PlayerFled), zap.Int("result", battleResult))
+		h.logger.Debug("Battle ended, added end marker", zap.Int("winner", int(result.Winner)), zap.Bool("player_fled", result.PlayerFled), zap.Int("result", battleResult))
 		battle.SetRoundComplete()
 		h.sendBattleEndCallbacks(battle)
 	}
@@ -257,7 +257,7 @@ func (h *Handler) BattleUpdateCmd(ctx *rtmp.RPCContext, args []interface{}) (int
 	}
 
 	for index, actionDTO := range actionDTOs {
-		h.logger.Info("Action DTO",
+		h.logger.Debug("Action DTO",
 			zap.Int("index", index),
 			zap.Any("sid", actionDTO["sid"]),
 			zap.Any("tid", actionDTO["tid"]),
@@ -272,13 +272,13 @@ func (h *Handler) BattleUpdateCmd(ctx *rtmp.RPCContext, args []interface{}) (int
 	for _, round := range playbackRounds {
 		nestedActions = append(nestedActions, round)
 	}
-	h.logger.Info("Action sequence created", zap.Int("total_actions", len(nestedActions)))
+	h.logger.Debug("Action sequence created", zap.Int("total_actions", len(nestedActions)))
 
 	if !result.BattleEnded {
 		h.sendCmdReadyToParticipants(battle)
 	}
 	battle.BroadcastToWatchers("onBattlePlayList", nestedActions)
-	h.logger.Info("Sent onBattlePlayList callback", zap.Int("steps", len(actionDTOs)))
+	h.logger.Debug("Sent onBattlePlayList callback", zap.Int("steps", len(actionDTOs)))
 
 	if !result.BattleEnded && !result.MoreTurns && h.battleService != nil {
 		h.setBattleRoundDeadlines(battle)

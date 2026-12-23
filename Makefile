@@ -1,6 +1,6 @@
 # MCGame Server Makefile
 
-.PHONY: all protocol build check test test-verbose test-coverage test-race clean run help game
+.PHONY: loadtest-up loadtest-down all protocol build check test test-verbose test-coverage test-race clean run help game
 
 # Go parameters
 GOCMD=go
@@ -141,6 +141,13 @@ clean: ## Clean build artifacts
 	@rm -rf bin/
 	@rm -f $(COVERAGE_FILE) $(COVERAGE_HTML)
 	@echo "Clean complete"
+
+## Load test
+loadtest-up: ## Start the separate load test stack (then docker/loadtest/run.sh)
+	@sh docker/loadtest/up.sh
+
+loadtest-down: ## Remove the load test stack and its data
+	@docker compose -f docker/loadtest/docker-compose.yml down -v
 
 ## Help
 help: ## Show this help message

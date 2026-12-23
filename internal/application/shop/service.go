@@ -14,6 +14,7 @@ import (
 	pkgitem "mcgame-server/internal/domain/item"
 	"mcgame-server/internal/gamedata"
 	"mcgame-server/internal/gamedata/models"
+	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
 )
@@ -548,7 +549,7 @@ func (s *shopService) ChangeMoneyType(ctx context.Context, characterID int64, mo
 	case 3, 4:
 		char.SelectedGoldType = moneyType
 	default:
-		return nil, errors.New("invalid money type")
+		return nil, pkgerrors.Refusal("invalid money type")
 	}
 	if err := s.charRepo.Update(ctx, char); err != nil {
 		return nil, err

@@ -5,6 +5,8 @@
 // Warm data (inventory) loaded on-demand via WarmInventoryLoader.
 // Cold data (quests/skills/pets) loaded directly from Redis/DB via ColdLoader.
 // Thread-safe via sync.RWMutex for tracking active sessions.
+// The lock of the cache is never held while Postgres or Redis answers: every call of every player
+// takes it.
 // LoadPlayer always reads Postgres: a Redis copy left by a crash can be older than the database,
 // and saving it back would undo trades or admin changes made since.
 package cache
@@ -436,10 +438,10 @@ func (c *PlayerCache) UpdateCachedCharacter(charID int64, fn func(*character.Cha
 }
 
 func (c *PlayerCache) LoadHotState(ctx context.Context, charID int64) (*HotStateBuffer, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-
-	if existing, ok := c.hotStates[charID]; ok {
+	c.mu.RLock()
+	existing, loaded := c.hotStates[charID]
+	c.mu.RUnlock()
+	if loaded {
 		return existing, nil
 	}
 
@@ -470,7 +472,14 @@ func (c *PlayerCache) LoadHotState(ctx context.Context, charID int64) (*HotState
 	buf := NewHotStateBuffer(charID)
 	buf.current = hotState
 	buf.pending = deepCopyHotState(hotState)
+
+	c.mu.Lock()
+	if existing, loaded := c.hotStates[charID]; loaded {
+		c.mu.Unlock()
+		return existing, nil
+	}
 	c.hotStates[charID] = buf
+	c.mu.Unlock()
 
 	if wasColdLoad {
 		items, err := c.itemRepo.FindByCharacterID(ctx, charID)

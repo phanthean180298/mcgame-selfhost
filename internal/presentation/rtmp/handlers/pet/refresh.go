@@ -43,7 +43,7 @@ func (h *Handler) followingPetPropValue(ctx *rtmp.RPCContext, characterID int64,
 		return nil, err
 	}
 	if pet == nil {
-		err = fmt.Errorf("active pet not found")
+		err = pkgerrors.Refusal("active pet not found")
 		fields := []zap.Field{
 			zap.Int64("character_id", characterID),
 			zap.String("prop_key", propKey),
@@ -173,7 +173,7 @@ func (h *Handler) DelPetByClient(ctx *rtmp.RPCContext, args []interface{}) (inte
 				if notifyErr := rtmputils.NotifySecondaryPasswordFailure(ctx.Connection); notifyErr != nil {
 					h.logger.Error("DelPetByClient: failed to notify client about secondary password failure", zap.Error(notifyErr))
 				}
-				return nil, fmt.Errorf("Incorrect secondary password")
+				return nil, pkgerrors.Refusal("Incorrect secondary password")
 			}
 
 			if err := rtmputils.CacheSecondaryPassword(ctx.Connection, password); err != nil {

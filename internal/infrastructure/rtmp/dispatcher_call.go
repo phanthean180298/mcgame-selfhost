@@ -1,11 +1,13 @@
 // Runs one handler. A panic is logged with its stack and answered as an error, so one bad call does
 // not cost the player the connection. Method names are metric labels only when a handler exists,
-// because the client chooses the name.
+// because the client chooses the name. Many handlers read the character id first; before a character is
+// chosen that fails as a number that cannot be read, which is a refused call and not a fault.
 package rtmp
 
 import (
 	"errors"
 	"runtime/debug"
+	"strconv"
 
 	"mcgame-server/internal/infrastructure/metrics"
 	pkgerrors "mcgame-server/pkg/errors"
@@ -26,7 +28,12 @@ func (d *RPCDispatcher) call(handler HandlerFunc, ctx *RPCContext, args []interf
 			result, err = nil, errHandlerPanic
 		}
 	}()
-	return handler(ctx, args)
+	result, err = handler(ctx, args)
+	var unread *strconv.NumError
+	if ctx.CharacterID == "" && errors.As(err, &unread) {
+		return result, pkgerrors.ErrUnauthorized
+	}
+	return result, err
 }
 
 func outcomeOf(err error) string {

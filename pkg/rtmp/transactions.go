@@ -76,6 +76,9 @@ func (ts *transactions) Delete(transactionID int64) error {
 }
 
 func (ts *transactions) At(transactionID int64) (*transaction, error) {
+	ts.m.Lock()
+	defer ts.m.Unlock()
+
 	t, ok := ts.transactions[transactionID]
 	if !ok {
 		return nil, errors.Errorf("Transaction is not found: TransactionID = %d", transactionID)

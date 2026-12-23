@@ -95,7 +95,7 @@ func (h *Handler) Wisper(ctx *rtmp.RPCContext, args []interface{}) (interface{},
 	if err != nil {
 		return nil, err
 	}
-	if targetID == 0 {
+	if targetID == 0 || targetChar == nil {
 		h.logger.Warn("Wisper: invalid target ID", zap.Any("args", args))
 		return nil, pkgerrors.ErrInvalidInput
 	}

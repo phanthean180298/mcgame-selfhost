@@ -99,7 +99,11 @@ func (h *Handler) IsEquSid(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		return false, nil
 	}
 
-	slotID := int64(args[0].(float64))
+	slot, ok := args[0].(float64)
+	if !ok {
+		return false, nil
+	}
+	slotID := int64(slot)
 	isEquipped, err := h.itemService.IsEquippedBySlotID(ctx.Context, charID, slotID)
 	if err != nil {
 		h.logger.Warn("IsEquippedBySlotID failed", zap.Uint32("conn_id", ctx.ConnID), zap.Error(err))

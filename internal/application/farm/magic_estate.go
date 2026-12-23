@@ -15,14 +15,15 @@ import (
 	domainsocial "mcgame-server/internal/domain/social"
 	"mcgame-server/internal/gamedata"
 	"mcgame-server/internal/gamedata/models"
+	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
 )
 
 var (
 	ErrMagicEstateUnavailable        = errors.New("magic estate service is unavailable")
-	ErrMagicEstateInvalidSlot        = errors.New("invalid magic estate slot")
-	ErrMagicEstateInvalidMineral     = errors.New("invalid magic estate mineral")
+	ErrMagicEstateInvalidSlot        = pkgerrors.Refusal("invalid magic estate slot")
+	ErrMagicEstateInvalidMineral     = pkgerrors.Refusal("invalid magic estate mineral")
 	ErrMagicEstateSlotLocked         = errors.New("magic estate slot locked")
 	ErrMagicEstateSlotCoolingDown    = errors.New("magic estate slot cooling down")
 	ErrMagicEstateSlotEmpty          = errors.New("magic estate slot empty")

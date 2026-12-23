@@ -29,7 +29,7 @@ func (h *Handler) GetDataPackageClient(ctx *rtmp.RPCContext, args []interface{})
 
 	tableName, ok := models.TableIDToName[tableType]
 	if !ok {
-		return nil, fmt.Errorf("unknown table type: %d", tableType)
+		return nil, pkgerrors.Wrap(pkgerrors.ErrInvalidInput, fmt.Sprintf("unknown table type: %d", tableType))
 	}
 
 	repo := h.gameData.GetRepository()

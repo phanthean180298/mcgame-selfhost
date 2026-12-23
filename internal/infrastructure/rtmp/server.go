@@ -39,6 +39,7 @@ type Server struct {
 	rtmpServer              *rtmp.Server
 	listener                net.Listener
 	sessions                sync.Map
+	characters              sync.Map
 	nextConnID              uint32
 	connMutex               sync.Mutex
 	ctx                     context.Context
@@ -267,6 +268,7 @@ func (s *Server) RemoveConnection(connID uint32) {
 			}
 			roomID, charID := conn.GetSceneInfo()
 			channelID := conn.GetChannelID()
+			defer s.characters.CompareAndDelete(strconv.FormatInt(charID, 10), conn)
 
 			if s.playerCache != nil && charID > 0 {
 				if err := s.playerCache.SaveAndEvict(context.Background(), charID); err != nil {
@@ -324,20 +326,33 @@ func (s *Server) ConnectionCount() int {
 	return count
 }
 
+func (c *Connection) playsAs(characterID string) bool {
+	session := c.GetSession()
+	mapID, _ := c.GetSceneInfo()
+	return session != nil && session.CharacterID == characterID && mapID > 0
+}
+
 func (s *Server) GetConnectionByCharacterID(characterID string) *Connection {
+	if known, ok := s.characters.Load(characterID); ok {
+		conn := known.(*Connection)
+		if _, open := s.sessions.Load(conn.ID); open && conn.playsAs(characterID) {
+			return conn
+		}
+		s.characters.CompareAndDelete(characterID, known)
+	}
 	var found *Connection
 	s.sessions.Range(func(key, value interface{}) bool {
 		if conn, ok := value.(*Connection); ok {
-			session := conn.GetSession()
-			mapID, _ := conn.GetSceneInfo()
-			// Only consider online if character has entered a map
-			if session != nil && session.CharacterID == characterID && mapID > 0 {
+			if conn.playsAs(characterID) {
 				found = conn
 				return false
 			}
 		}
 		return true
 	})
+	if found != nil {
+		s.characters.Store(characterID, found)
+	}
 	return found
 }
 

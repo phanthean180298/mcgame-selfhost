@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"sync"
+	"time"
 
 	"github.com/coder/websocket"
 )
@@ -16,17 +17,23 @@ const outgoingQueue = 256
 
 var errClosed = errors.New("the browser connection is closed")
 
+type outgoing struct {
+	raw     []byte
+	canWait bool
+}
+
 type transport struct {
 	socket *websocket.Conn
-	queue  chan []byte
+	gather *gatheringConn
+	queue  chan outgoing
 	closed chan struct{}
 	once   sync.Once
 	mu     sync.Mutex
 	view   view
 }
 
-func newTransport(socket *websocket.Conn, start view) *transport {
-	return &transport{socket: socket, queue: make(chan []byte, outgoingQueue), closed: make(chan struct{}), view: start}
+func newTransport(socket *websocket.Conn, gather *gatheringConn, start view) *transport {
+	return &transport{socket: socket, gather: gather, queue: make(chan outgoing, outgoingQueue), closed: make(chan struct{}), view: start}
 }
 
 func (t *transport) Kind() string { return "websocket" }
@@ -44,7 +51,7 @@ func (t *transport) WriteCommand(_ context.Context, method string, args []any) e
 
 func (t *transport) send(events []event) error {
 	for _, e := range events {
-		if err := t.push(map[string]any{"event": e.name, "data": e.data}); err != nil {
+		if err := t.enqueue(map[string]any{"event": e.name, "data": e.data}, e.name == "world.actor_moved"); err != nil {
 			return err
 		}
 	}
@@ -64,7 +71,9 @@ func (t *transport) update(change func(*view)) {
 	change(&t.view)
 }
 
-func (t *transport) push(message any) error {
+func (t *transport) push(message any) error { return t.enqueue(message, false) }
+
+func (t *transport) enqueue(message any, canWait bool) error {
 	raw, err := json.Marshal(message)
 	if err != nil {
 		return err
@@ -72,7 +81,7 @@ func (t *transport) push(message any) error {
 	select {
 	case <-t.closed:
 		return errClosed
-	case t.queue <- raw:
+	case t.queue <- outgoing{raw: raw, canWait: canWait}:
 		return nil
 	default:
 		_ = t.Close()
@@ -82,10 +91,23 @@ func (t *transport) push(message any) error {
 
 func (t *transport) writeLoop(ctx context.Context) {
 	defer t.socket.Close(websocket.StatusNormalClosure, "")
+	var gathered <-chan time.Time
 	for {
 		select {
-		case raw := <-t.queue:
-			if t.write(ctx, raw) != nil {
+		case next := <-t.queue:
+			if t.write(ctx, next) != nil {
+				_ = t.Close()
+				return
+			}
+			switch {
+			case !next.canWait:
+				gathered = nil
+			case gathered == nil:
+				gathered = time.After(gatherTime)
+			}
+		case <-gathered:
+			gathered = nil
+			if t.gather.flush() != nil {
 				_ = t.Close()
 				return
 			}
@@ -99,18 +121,20 @@ func (t *transport) writeLoop(ctx context.Context) {
 func (t *transport) drain(ctx context.Context) {
 	for {
 		select {
-		case raw := <-t.queue:
-			if t.write(ctx, raw) != nil {
+		case next := <-t.queue:
+			if t.write(ctx, next) != nil {
 				return
 			}
 		default:
+			_ = t.gather.flush()
 			return
 		}
 	}
 }
 
-func (t *transport) write(ctx context.Context, raw []byte) error {
+func (t *transport) write(ctx context.Context, next outgoing) error {
+	t.gather.setGather(next.canWait)
 	ctx, cancel := context.WithTimeout(ctx, writeTimeout)
 	defer cancel()
-	return t.socket.Write(ctx, websocket.MessageText, raw)
+	return t.socket.Write(ctx, websocket.MessageText, next.raw)
 }

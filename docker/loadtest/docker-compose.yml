@@ -1,0 +1,65 @@
+# A second, throwaway copy of the game for load and garbage tests: its own database and Redis, no
+# volumes, nothing shared with the real stack, no password that matters. Only for this machine.
+# Run it with make loadtest-up and make loadtest-down. Limits match docker/docker-compose.yml.
+name: mcgame-load
+services:
+  db:
+    container_name: mcgame-load-db
+    image: supabase/postgres:17.6.1.136
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal"]
+    environment:
+      POSTGRES_PASSWORD: loadtest
+      POSTGRES_DB: postgres
+  redis:
+    container_name: mcgame-load-redis
+    image: redis:7-alpine
+    mem_limit: 512m
+    cpus: "0.5"
+  server:
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+    container_name: mcgame-load-server
+    image: ${LOADTEST_IMAGE:-mcgame-load-server}
+    pull_policy: never
+    mem_limit: 2g
+    cpus: "2.0"
+    pids_limit: 512
+    ulimits:
+      nofile: 32768
+    ports:
+      - 127.0.0.1:19350:1935
+      - 127.0.0.1:18082:8082
+      - 127.0.0.1:12112:2112
+    environment:
+      MCGAME_SERVER_ENVIRONMENT: development
+      MCGAME_GATEWAY_MODE: monolith
+      MCGAME_AUTH_DATABASE_HOST: db
+      MCGAME_AUTH_DATABASE_PORT: 5432
+      MCGAME_AUTH_DATABASE_USER: game_server
+      MCGAME_AUTH_DATABASE_PASSWORD: loadtest
+      MCGAME_AUTH_DATABASE_DATABASE: postgres
+      MCGAME_AUTH_DATABASE_SSL_MODE: disable
+      MCGAME_AUTH_DATABASE_MAX_CONNECTIONS: 20
+      MCGAME_DATABASE_HOST: db
+      MCGAME_DATABASE_PORT: 5432
+      MCGAME_DATABASE_USER: game_server
+      MCGAME_DATABASE_PASSWORD: loadtest
+      MCGAME_DATABASE_DATABASE: postgres
+      MCGAME_DATABASE_SSL_MODE: disable
+      MCGAME_DATABASE_MAX_CONNECTIONS: 50
+      MCGAME_REDIS_HOST: redis
+      MCGAME_REDIS_PORT: 6379
+      MCGAME_ADMIN_HTTP_HOST: 127.0.0.1
+      MCGAME_ADMIN_HTTP_PORT: 8080
+      MCGAME_ADMIN_HTTP_SECRET: loadtest-only-secret-0123456789abcdef
+      MCGAME_PLAY_HTTP_ENABLED: "true"
+      MCGAME_PLAY_HTTP_MAX_CONNECTIONS: 20000
+      MCGAME_PLAY_HTTP_MAX_PER_IP: 20000
+      MCGAME_RTMP_MAX_CONNECTIONS: 20000
+      MCGAME_RTMP_MAX_PER_IP: 20000
+      MCGAME_PROFILING: "true"
+      MCGAME_LOGGING_LEVEL: ${LOADTEST_LOG_LEVEL:-info}
+      MCGAME_LOGGING_FORMAT: json

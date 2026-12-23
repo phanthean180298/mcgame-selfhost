@@ -564,6 +564,9 @@ func (s *Service) GetQuestProgress(ctx context.Context, charID int64, questID in
 	if err != nil {
 		return nil, err
 	}
+	if qp == nil {
+		return nil, pkgerrors.ErrNotFound
+	}
 	if err := s.syncCollectObjectives(ctx, qp); err != nil {
 		return nil, err
 	}
@@ -658,6 +661,9 @@ func (s *Service) CompleteQuest(ctx context.Context, charID int64, questID int) 
 	qp, err := s.questRepo.FindByCharacterAndQuest(ctx, charID, questID)
 	if err != nil {
 		return nil, nil, err
+	}
+	if qp == nil {
+		return nil, nil, pkgerrors.ErrNotFound
 	}
 
 	if err := s.syncCollectObjectives(ctx, qp); err != nil {
@@ -1084,6 +1090,9 @@ func (s *Service) AbandonQuest(ctx context.Context, charID int64, questID int) e
 	qp, err := s.questRepo.FindByCharacterAndQuest(ctx, charID, questID)
 	if err != nil {
 		return err
+	}
+	if qp == nil {
+		return pkgerrors.ErrNotFound
 	}
 
 	if qp.Status != quest.QuestStatusActive {

@@ -15,7 +15,7 @@ INSERT INTO "public"."server_settings" ("key","value","description") VALUES
     ('maintenance_mode',    'false'::jsonb, 'Block all logins when true'),
     ('login_enabled',       'true'::jsonb,  'Master login gate'),
     ('announcement_banner', '""'::jsonb,    'Banner shown on login (empty = none)'),
-    ('global_max_players',  '0'::jsonb,     '0 means no global cap')
+    ('global_max_players',  '1500'::jsonb,  'Players in the game at once; the rest wait in line. 1500 suits 2 CPU cores. 0 means no limit')
 ON CONFLICT ("key") DO NOTHING;
 
 INSERT INTO "public"."game_tuning" ("key","value","category","description") VALUES

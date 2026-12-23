@@ -75,7 +75,7 @@ func (h *Handler) HitNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{},
 	battleDTO := battle.ToDTO()
 	onBattleStartData := h.notifyBattleStarted(battle)
 
-	h.logger.Info("Sending onBattleStart",
+	h.logger.Debug("Sending onBattleStart",
 		zap.String("battle_field_id", battle.BattleFieldID),
 		zap.Bool("player_in_front", playerInFront),
 		zap.Any("onBattleStartData", onBattleStartData))

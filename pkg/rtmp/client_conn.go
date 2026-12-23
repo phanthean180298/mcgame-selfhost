@@ -83,6 +83,29 @@ func (cc *ClientConn) Connect(body *message.NetConnectionConnect) error {
 	return nil
 }
 
+type callArgs []interface{}
+
+func (a callArgs) FromArgs(...interface{}) error { return nil }
+
+func (a callArgs) ToArgs(message.EncodingType) ([]interface{}, error) {
+	return append([]interface{}{nil}, a...), nil
+}
+
+// Call sends a remote call without waiting for an answer. Every call of a connection needs its own number.
+func (cc *ClientConn) Call(name string, transactionID int64, args ...interface{}) error {
+	if err := cc.controllable(); err != nil {
+		return err
+	}
+	stream, err := cc.conn.streams.At(ControlStreamID)
+	if err != nil {
+		return err
+	}
+	if _, err := stream.transactions.Create(transactionID); err != nil {
+		return err
+	}
+	return stream.writeCommandMessage(3, 0, name, transactionID, callArgs(args))
+}
+
 func (cc *ClientConn) CreateStream(body *message.NetConnectionCreateStream, chunkSize uint32) (*Stream, error) {
 	if err := cc.controllable(); err != nil {
 		return nil, err

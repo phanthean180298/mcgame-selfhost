@@ -20,7 +20,11 @@ func (h *Handler) GetCharStateClient(ctx *rtmp.RPCContext, args []interface{}) (
 	var charID int64
 	var err error
 	if len(args) > 0 {
-		charID = int64(args[0].(float64))
+		target, ok := args[0].(float64)
+		if !ok {
+			return nil, pkgerrors.ErrInvalidArgs
+		}
+		charID = int64(target)
 	} else {
 		charID, err = strconv.ParseInt(ctx.CharacterID, 10, 64)
 		if err != nil {

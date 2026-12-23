@@ -11,6 +11,7 @@ package auth
 
 import (
 	"context"
+	"runtime"
 
 	"github.com/google/uuid"
 	"go.uber.org/zap"
@@ -26,6 +27,8 @@ type Service struct {
 	guard       *LoginGuard
 	history     LoginHistory
 	logger      *zap.Logger
+	checks      chan struct{}
+	passwords   *passwordMemory
 }
 
 type LoginHistory interface {
@@ -46,6 +49,8 @@ func NewService(
 	logger *zap.Logger,
 ) *Service {
 	return &Service{
+		passwords:   newPasswordMemory(),
+		checks:      make(chan struct{}, max(1, runtime.GOMAXPROCS(0)/2)),
 		accountRepo: accountRepo,
 		sessionRepo: sessionRepo,
 		logger:      logger,
@@ -84,8 +89,7 @@ func (s *Service) Login(ctx context.Context, req *LoginRequest) (*LoginResponse,
 	_ = s.accountRepo.UpdateLastLogin(ctx, account.ID)
 
 	s.logger.Info("User logged in",
-		zap.String("username", account.Username),
-		zap.String("session_id", session.ID))
+		zap.String("username", account.Username))
 
 	return &LoginResponse{
 		SessionID: session.ID,
@@ -110,7 +114,13 @@ func (s *Service) Authenticate(ctx context.Context, req *LoginRequest) (*auth.Ac
 	if err != nil && !pkgerrors.Is(err, pkgerrors.ErrAccountNotFound) {
 		return nil, err
 	}
-	if err != nil || !account.CheckPassword(req.Password) {
+	known := err == nil
+	if known {
+		if known, err = s.checkPassword(ctx, account, req.Password); err != nil {
+			return nil, err
+		}
+	}
+	if !known {
 		if s.guard != nil {
 			if err := s.guard.Failed(ctx, req.Username, req.IPAddress); err != nil {
 				return nil, err

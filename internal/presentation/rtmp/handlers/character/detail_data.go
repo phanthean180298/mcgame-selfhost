@@ -55,7 +55,11 @@ func detailInt64Arg(value interface{}) (int64, error) {
 	case uint64:
 		return int64(typed), nil
 	case string:
-		return strconv.ParseInt(typed, 10, 64)
+		id, err := strconv.ParseInt(typed, 10, 64)
+		if err != nil {
+			return 0, pkgerrors.ErrInvalidArgs
+		}
+		return id, nil
 	default:
 		return 0, pkgerrors.ErrInvalidArgs
 	}

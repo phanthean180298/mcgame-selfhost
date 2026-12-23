@@ -10,12 +10,13 @@ import (
 
 	"mcgame-server/internal/domain/character"
 	"mcgame-server/internal/domain/guild"
+	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
 )
 
 var (
-	ErrGuildNotFound     = errors.New("guild not found")
+	ErrGuildNotFound     = pkgerrors.Refusal("guild not found")
 	ErrGuildNameTaken    = errors.New("guild name already taken")
 	ErrAlreadyInGuild    = errors.New("character already in a guild")
 	ErrNotInGuild        = errors.New("character not in a guild")

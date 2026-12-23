@@ -22,6 +22,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Battle & Combat System](memory/battle-combat.md) — turn flow, command handling, skill backend, animation effects, BattleService worker, damage formula, encounter balance, revive, solo-vs-pet, client protocol alignment.
 - [PvP / APVP Gating](memory/pvp-apvp.md) — minimap PK toggle, PVPStartClient, target opt-in, 25s deadline.
 - [Cross-Server Battle Flow](memory/cross-server-battle.md) — original-server vs battle-server routing.
+- [Load test and capacity](memory/load-test.md) — 1,600 players on 2 cores, player limit, bot, garbage test.
 - [Movement & Position](memory/movement-position.md) — udcp speed validation.
 - [Item slot and count rules](memory/item-slot-rules.md) — who may wear what, negative counts, star stone exchange.
 - [Group / Party System](memory/group-party.md) — invite/join/leave, leader transfer, AFK, transport follow-through, mList rules.

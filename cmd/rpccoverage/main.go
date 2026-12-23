@@ -7,7 +7,9 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"maps"
 	"os"
+	"slices"
 	"sort"
 )
 
@@ -22,14 +24,37 @@ func main() {
 	client := flag.String("client", "docs/client", "decompiled client directory")
 	server := flag.String("server", "internal/presentation/rtmp", "RPC handler directory")
 	unused := flag.Bool("unused", false, "also list names the client never calls")
+	names := flag.Bool("names", false, "print only the names the server registers, one per line")
 	flag.Parse()
 
+	if *names {
+		if err := printNames(*client, *server); err != nil {
+			fmt.Fprintln(os.Stderr, "rpccoverage:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	result, err := buildReport(*client, *server)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "rpccoverage:", err)
 		os.Exit(1)
 	}
 	result.print(os.Stdout, *unused)
+}
+
+func printNames(clientDir, serverDir string) error {
+	calls, err := scanClient(clientDir)
+	if err != nil {
+		return err
+	}
+	registered, err := scanServer(serverDir, calls)
+	if err != nil {
+		return err
+	}
+	for _, name := range slices.Sorted(maps.Keys(registered)) {
+		fmt.Println(name)
+	}
+	return nil
 }
 
 func buildReport(clientDir, serverDir string) (report, error) {

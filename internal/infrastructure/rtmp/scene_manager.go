@@ -154,7 +154,7 @@ func (sm *SceneManager) BroadcastToScene(channelID, mapID int, excludeConnID uin
 
 	for _, conn := range conns {
 		if err := conn.SendCallback(callback, args...); err != nil {
-			sm.logger.Error("Failed to send callback",
+			sm.logger.Debug("Failed to send callback",
 				zap.Uint32("conn_id", conn.ID),
 				zap.String("callback", callback),
 				zap.Error(err))

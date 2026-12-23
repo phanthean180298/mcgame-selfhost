@@ -4,6 +4,7 @@
 package farm
 
 import (
+	"math"
 	"strconv"
 
 	appfarm "mcgame-server/internal/application/farm"
@@ -14,6 +15,14 @@ func IsFarmMap(mapID int) bool {
 }
 
 func FindFirstIntArg(args []interface{}) (int, bool) {
+	value, ok := firstIntArg(args)
+	if value > math.MaxInt32 || value < math.MinInt32 {
+		return 0, false
+	}
+	return value, ok
+}
+
+func firstIntArg(args []interface{}) (int, bool) {
 	for _, arg := range args {
 		switch v := arg.(type) {
 		case float64:

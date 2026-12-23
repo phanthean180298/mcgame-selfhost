@@ -187,7 +187,7 @@ func (h *Handler) CheckBattleOnMove(ctx *rtmp.RPCContext, args []interface{}) (i
 				}, nil
 			}
 
-			h.logger.Info("Random encounter triggered",
+			h.logger.Debug("Random encounter triggered",
 				zap.Int64("character_id", characterID),
 				zap.Int("map_id", currentMapID),
 				zap.Int("player_count", playerCount),
@@ -221,7 +221,7 @@ func (h *Handler) CheckBattleOnMove(ctx *rtmp.RPCContext, args []interface{}) (i
 
 			battleData := h.notifyBattleStarted(battle)
 
-			h.logger.Info("Sending onBattleStart",
+			h.logger.Debug("Sending onBattleStart",
 				zap.String("battle_field_id", battle.BattleFieldID),
 				zap.Bool("player_in_front", playerInFront),
 				zap.Any("onBattleStartData", battleData))

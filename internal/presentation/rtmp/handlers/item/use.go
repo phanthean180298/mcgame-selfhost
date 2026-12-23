@@ -207,10 +207,16 @@ func (h *Handler) UseMultiItem(ctx *rtmp.RPCContext, args []interface{}) (interf
 		return nil, pkgerrors.ErrUnauthorized
 	}
 
-	targetType := int(args[0].(float64))
-	petID := int64(args[1].(float64))
-	slotID := int64(args[2].(float64))
-	num := int(args[3].(float64))
+	numbers := [4]float64{}
+	for i := range numbers {
+		value, ok := args[i].(float64)
+		if !ok {
+			return nil, pkgerrors.ErrInvalidArgs
+		}
+		numbers[i] = value
+	}
+	targetType, petID := int(numbers[0]), int64(numbers[1])
+	slotID, num := int64(numbers[2]), int(numbers[3])
 
 	char, err := h.charService.GetByID(ctx.Context, charID)
 	if err != nil {
@@ -268,7 +274,11 @@ func (h *Handler) ItemToTarget(ctx *rtmp.RPCContext, args []interface{}) (interf
 		return nil, pkgerrors.ErrUnauthorized
 	}
 
-	slotID := int64(args[0].(float64))
+	slot, ok := args[0].(float64)
+	if !ok {
+		return nil, pkgerrors.ErrInvalidArgs
+	}
+	slotID := int64(slot)
 
 	result, err := h.itemService.UseItemOnTarget(ctx.Context, charID, slotID)
 	if err != nil {

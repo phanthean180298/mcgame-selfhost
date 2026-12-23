@@ -89,6 +89,15 @@ func Is(err, target error) bool {
 	return errors.Is(err, target)
 }
 
+type refusal string
+
+func (r refusal) Error() string { return string(r) }
+
+// Refusal makes an error for a request the game turns down, as opposed to something that broke.
+func Refusal(message string) error {
+	return refusal(message)
+}
+
 var expectedErrors = []error{
 	ErrNotFound, ErrAlreadyExists, ErrInvalidInput,
 	ErrInsufficientLevel, ErrInsufficientStats, ErrInsufficientFunds, ErrInsufficientItems,
@@ -119,7 +128,8 @@ func IsExpected(err error) bool {
 			return true
 		}
 	}
-	return false
+	var turnedDown refusal
+	return errors.As(err, &turnedDown)
 }
 
 // As finds the first error in err's chain that matches target.

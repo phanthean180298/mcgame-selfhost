@@ -71,13 +71,17 @@ func NewServer(cfg config.PlayHTTPConfig, channelID int, connections Connections
 	s := &Server{config: cfg, channelID: channelID, connections: connections, dispatcher: dispatcher, maps: maps, players: players, logger: logger, perIP: map[string]int{}}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /play", s.accept)
-	s.http = &http.Server{Addr: cfg.Address(), Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	s.http = &http.Server{Addr: cfg.Address(), Handler: mux, ReadHeaderTimeout: 5 * time.Second, ConnContext: rememberConn}
 	return s
 }
 
 func (s *Server) Start() error {
 	s.logger.Info("Browser gateway starting", zap.String("addr", s.config.Address()))
-	if err := s.http.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+	listener, err := net.Listen("tcp", s.config.Address())
+	if err != nil {
+		return fmt.Errorf("browser gateway: %w", err)
+	}
+	if err := s.http.Serve(gatheringListener{listener}); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		return fmt.Errorf("browser gateway: %w", err)
 	}
 	return nil
@@ -107,7 +111,7 @@ func (s *Server) accept(w http.ResponseWriter, r *http.Request) {
 func (s *Server) serve(ctx context.Context, socket *websocket.Conn, ip string) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	out := newTransport(socket, view{maps: s.maps.Info, findBattle: s.players.Battle})
+	out := newTransport(socket, gatheringOf(ctx), view{maps: s.maps.Info, findBattle: s.players.Battle})
 	conn := s.connections.AllocateConnection()
 	conn.SetRemoteIP(ip)
 	conn.SetAppName("scene/")

@@ -13,6 +13,8 @@ import (
 	"mcgame-server/internal/infrastructure/config"
 )
 
+const poolSize = 50
+
 type Client struct {
 	client *redis.Client
 	logger *zap.Logger
@@ -23,6 +25,7 @@ func NewClient(cfg config.RedisConfig, logger *zap.Logger) (*Client, error) {
 		Addr:     cfg.Address(),
 		Password: cfg.Password,
 		DB:       cfg.DB,
+		PoolSize: poolSize,
 	})
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
