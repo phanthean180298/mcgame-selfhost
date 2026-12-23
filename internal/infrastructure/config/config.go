@@ -123,6 +123,10 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("failed to unmarshal config: %w", err)
 	}
 
+	if err := cfg.validateProduction(); err != nil {
+		return nil, err
+	}
+
 	return &cfg, nil
 }
 

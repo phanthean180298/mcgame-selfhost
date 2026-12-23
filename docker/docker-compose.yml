@@ -606,6 +606,12 @@ services:
 
   dashboard:
     container_name: mcgame-dashboard
+    stop_grace_period: 10s
+    mem_limit: 768m
+    cpus: "1.0"
+    pids_limit: 512
+    ulimits:
+      nofile: 32768
     build:
       context: ../dashboard
       dockerfile: Dockerfile
@@ -634,6 +640,12 @@ services:
 
   redis:
     container_name: mcgame-redis
+    stop_grace_period: 20s
+    mem_limit: 512m
+    cpus: "0.5"
+    pids_limit: 512
+    ulimits:
+      nofile: 32768
     image: redis:7-alpine
     restart: unless-stopped
     command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
@@ -652,6 +664,12 @@ services:
 
   mcgame-server:
     container_name: mcgame-server
+    stop_grace_period: 45s
+    mem_limit: 2g
+    cpus: "2.0"
+    pids_limit: 512
+    ulimits:
+      nofile: 32768
     build:
       context: ..
       dockerfile: Dockerfile
@@ -705,6 +723,12 @@ services:
 
   rtmp-edge:
     container_name: mcgame-rtmp-edge
+    stop_grace_period: 10s
+    mem_limit: 256m
+    cpus: "1.0"
+    pids_limit: 512
+    ulimits:
+      nofile: 32768
     image: nginx:1.27-alpine
     restart: unless-stopped
     depends_on:

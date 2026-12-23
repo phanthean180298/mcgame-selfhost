@@ -173,11 +173,11 @@ func (s *Server) Stop() error {
 
 	if s.listener != nil {
 		if err := s.listener.Close(); err != nil && !errors.Is(err, net.ErrClosed) {
-			return err
+			s.logger.Error("Error closing the game port", zap.Error(err))
 		}
 	}
 
-	for _, conn := range activeConnections {
+	for _, conn := range s.snapshotConnections() {
 		conn.Close()
 	}
 
