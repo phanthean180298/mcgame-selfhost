@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sync"
 	"time"
 
 	domainchar "mcgame-server/internal/domain/character"
@@ -57,6 +58,7 @@ type PPVEChallengeResult struct {
 	ReplayID string
 	RankList []PPVERankEntry
 	MyRank   int
+	ItemID   int
 }
 
 type PPVERankProvider interface {
@@ -68,6 +70,7 @@ type PPVEService struct {
 	chars    domainchar.Repository
 	gameData PPVEGameData
 	rank     PPVERankProvider
+	mu       sync.Mutex
 	logger   *zap.Logger
 }
 
@@ -128,6 +131,8 @@ func (s *PPVEService) ChallengeNextFloor(ctx context.Context, charID int64) (*PP
 		return nil, fmt.Errorf("ppve: repository not configured")
 	}
 
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	today := time.Now().Format("2006-01-02")
 
 	dbResult, err := s.repo.PPVEChallengeNextFloor(ctx, charID, PPVEMaxFloor, PPVEFreeChallenges, today)
@@ -138,8 +143,11 @@ func (s *PPVEService) ChallengeNextFloor(ctx context.Context, charID int64) (*PP
 		return nil, fmt.Errorf("ppve: challenge floor db: %w", err)
 	}
 
-	state, loadErr := s.LoadState(ctx, charID)
-	if loadErr != nil || state == nil {
+	state, itemID, loadErr := s.payFloor(ctx, charID, dbResult.NewFloor)
+	if loadErr != nil && s.logger != nil {
+		s.logger.Error("ppve: floor reward failed", zap.Int64("character_id", charID), zap.Error(loadErr))
+	}
+	if state == nil {
 		state = &PPVEState{
 			PPVEFloor:    dbResult.NewFloor,
 			TodayFloor:   dbResult.TodayFloor,
@@ -165,6 +173,7 @@ func (s *PPVEService) ChallengeNextFloor(ctx context.Context, charID int64) (*PP
 		ReplayID: replayID,
 		RankList: rankList,
 		MyRank:   myRank,
+		ItemID:   itemID,
 	}, nil
 }
 

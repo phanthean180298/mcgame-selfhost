@@ -1659,6 +1659,18 @@ func (c *Cache) PlansByType(t int) []*models.PlanTemplate {
 	return plans
 }
 
+func (c *Cache) GetCarve(id int) *models.CarveTemplate {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.carves[id]
+}
+
+func (c *Cache) GetCarveMaster(id int) *models.CarveMasterTemplate {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.carveMasters[id]
+}
+
 func (c *Cache) GetCarveAward(id int) *models.CarveAwardTemplate {
 	c.mu.RLock()
 	defer c.mu.RUnlock()

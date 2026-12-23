@@ -19,6 +19,7 @@ import (
 )
 
 type Service struct {
+	booster   FighterBooster
 	arenaRepo petarena.Repository
 	petRepo   pet.Repository
 	charRepo  CharacterRepository
@@ -113,7 +114,7 @@ func (s *Service) Fight(ctx context.Context, attackerID int64, defenderID int64)
 	if attackerRanking.PetID == nil {
 		return nil, nil, pkgerrors.ErrInvalidInput
 	}
-	attackerPet, err := s.petRepo.FindByID(ctx, *attackerRanking.PetID)
+	attackerPet, err := s.fightingPet(ctx, attackerID, *attackerRanking.PetID)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -126,7 +127,7 @@ func (s *Service) Fight(ctx context.Context, attackerID int64, defenderID int64)
 	if defenderRanking.PetID == nil {
 		return nil, nil, pkgerrors.ErrInvalidInput
 	}
-	defenderPet, err := s.petRepo.FindByID(ctx, *defenderRanking.PetID)
+	defenderPet, err := s.fightingPet(ctx, defenderID, *defenderRanking.PetID)
 	if err != nil {
 		return nil, nil, err
 	}

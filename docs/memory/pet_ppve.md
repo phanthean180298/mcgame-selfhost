@@ -64,6 +64,12 @@ null responder → return `nil,nil`), registered in `activity/handler.go`:
 handler. Insufficient-gold / no-free-exchange paths push `onMidNote` and mutate
 nothing.
 
+| `ppLevelUpPetIcon` | `LevelUpCarve` | `{partIndex 0-7, iconIndex 0-5}`; costs `data_tbl_carve.costkp`; stores the table id `(part+1)*1000+(icon+1)*100+level`; master level = total levels / 20 |
+
+`p` always carries `s0`..`s7`, even empty: without them the client shows "Lỗi dữ liệu". A cleared floor pays
+`data_tbl_carve_award` (`award` KP and one `item_id`). Carvings raise pets only in arena and training-room fights
+(`BoostFighter`). The floor fight itself is still won without a battle.
+
 ## Daily reset (two independent markers)
 
 `applyPPVEDailyReset` resets off two keys so a reset lands regardless of which path

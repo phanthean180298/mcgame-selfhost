@@ -197,6 +197,41 @@ func (h *Handler) ExchangeKPByGold(ctx *rtmp.RPCContext, args []interface{}) (in
 	return nil, nil
 }
 
+func (h *Handler) LevelUpCarve(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
+	_, characterID, err := h.characterID(ctx, "LevelUpCarve")
+	if err != nil {
+		return nil, err
+	}
+	if h.ppveService == nil || len(args) == 0 {
+		return nil, nil
+	}
+	icon, _ := args[0].(map[string]interface{})
+	part, hasPart := icon["partIndex"].(float64)
+	carving, hasCarving := icon["iconIndex"].(float64)
+	if !hasPart || !hasCarving {
+		return nil, nil
+	}
+	state, err := h.ppveService.LevelUpCarve(h.ppveContext(ctx), characterID, int(part), int(carving))
+	if err != nil {
+		note, known := carveRefusals[err]
+		if !known {
+			return nil, err
+		}
+		h.sendActivityCallback(ctx, "onMidNote", note)
+		return nil, nil
+	}
+	h.pushPPVEUpdate(ctx, state)
+	return nil, nil
+}
+
+var carveRefusals = map[error]string{
+	apppet.ErrCarveInvalid: "Không thể thực hiện, vui lòng thử lại",
+	apppet.ErrCarveLocked:  "Khắc Văn chưa mở khóa",
+	apppet.ErrCarveLead:    "Khắc Văn này không được cao hơn Khắc Văn khác quá 5 cấp",
+	apppet.ErrCarveMax:     "Đã MAX",
+	apppet.ErrCarveKP:      "Không đủ Văn Chỉ",
+}
+
 func (h *Handler) pushPPVEUpdate(ctx *rtmp.RPCContext, state *apppet.PPVEState) {
 	h.sendActivityCallback(ctx, "onUpdatePPVEPanel",
 		h.ppveService.KPData(state),

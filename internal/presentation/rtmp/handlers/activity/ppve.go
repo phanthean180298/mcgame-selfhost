@@ -74,6 +74,10 @@ func (h *Handler) ChallengeNextFloor(ctx *rtmp.RPCContext, args []interface{}) (
 		rankList,
 		result.MyRank,
 	)
+	if result.ItemID > 0 {
+		h.giveGameItem(ctx, characterID, result.ItemID, 1)
+	}
+	h.pushPPVEUpdate(ctx, result.State)
 
 	return nil, nil
 }

@@ -25,6 +25,17 @@ type ppveFeatureRepo struct {
 	states map[int64][]*domainfeature.CharacterFeatureState
 }
 
+func (g *fakePPVEGameData) GetCarve(id int) *models.CarveTemplate {
+	if id%100 < 1 || id%100 > 20 {
+		return nil
+	}
+	return &models.CarveTemplate{ID: int64(id), Costkp: 10, P: 4, Pv: float64(id % 100)}
+}
+
+func (g *fakePPVEGameData) GetCarveMaster(id int) *models.CarveMasterTemplate {
+	return &models.CarveMasterTemplate{ID: int64(id), P1: 1, Pv1: 300}
+}
+
 func newPPVEFeatureRepo() *ppveFeatureRepo {
 	return &ppveFeatureRepo{states: map[int64][]*domainfeature.CharacterFeatureState{}}
 }
@@ -338,5 +349,13 @@ func TestPPVEStateRoundTrip_PreservesLoginWireFields(t *testing.T) {
 	}
 	if _, ok := decoded.PPVEConfig["1"]; !ok {
 		t.Fatalf("ppveConfig lost: %+v", decoded.PPVEConfig)
+	}
+}
+
+func TestANewPlayerStillSeesEveryCarvingPart(t *testing.T) {
+	data := (&PPVEService{}).PPVEData(&PPVEState{P: map[string]interface{}{"s2": map[string]interface{}{"0": 4}}})
+	parts := data["p"].(map[string]interface{})
+	if len(parts) != ppveParts || parts["s0"] == nil || len(parts["s2"].(map[string]interface{})) != 1 {
+		t.Fatalf("parts = %v", parts)
 	}
 }

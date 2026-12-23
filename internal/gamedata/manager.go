@@ -443,6 +443,14 @@ func (m *Manager) PlansByType(t int) []*models.PlanTemplate {
 	return m.cache.PlansByType(t)
 }
 
+func (m *Manager) GetCarve(id int) *models.CarveTemplate {
+	return m.cache.GetCarve(id)
+}
+
+func (m *Manager) GetCarveMaster(id int) *models.CarveMasterTemplate {
+	return m.cache.GetCarveMaster(id)
+}
+
 func (m *Manager) GetCarveAward(id int) *models.CarveAwardTemplate {
 	return m.cache.GetCarveAward(id)
 }

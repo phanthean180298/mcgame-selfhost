@@ -16,6 +16,22 @@ const (
 	duelTeam   = "conf1"
 )
 
+type FighterBooster interface {
+	BoostFighter(ctx context.Context, charID int64, fighter *pet.Pet) (*pet.Pet, error)
+}
+
+func (s *Service) SetFighterBooster(booster FighterBooster) {
+	s.booster = booster
+}
+
+func (s *Service) fightingPet(ctx context.Context, charID, petID int64) (*pet.Pet, error) {
+	fighter, err := s.petRepo.FindByID(ctx, petID)
+	if err != nil || s.booster == nil {
+		return fighter, err
+	}
+	return s.booster.BoostFighter(ctx, charID, fighter)
+}
+
 var ErrNoDuelPet = errors.New("no pet set for the defence team")
 
 func (s *Service) duelPet(ctx context.Context, charID int64) (*pet.Pet, error) {
@@ -28,7 +44,7 @@ func (s *Service) duelPet(ctx context.Context, charID int64) (*pet.Pet, error) {
 	if petID == 0 {
 		return nil, ErrNoDuelPet
 	}
-	fighter, err := s.petRepo.FindByID(ctx, petID)
+	fighter, err := s.fightingPet(ctx, charID, petID)
 	if err != nil {
 		return nil, fmt.Errorf("read the defence pet: %w", err)
 	}

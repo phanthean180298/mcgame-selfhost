@@ -24,6 +24,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"time"
 
 	domainfeature "mcgame-server/internal/domain/statfeature"
@@ -55,6 +56,8 @@ func ppveToday() string {
 
 type PPVEGameData interface {
 	GetCarveAward(id int) *models.CarveAwardTemplate
+	GetCarve(id int) *models.CarveTemplate
+	GetCarveMaster(id int) *models.CarveMasterTemplate
 }
 
 func (s *PPVEService) SetGameData(g PPVEGameData) {
@@ -135,9 +138,12 @@ func (s *PPVEService) KPData(state *PPVEState) map[string]interface{} {
 }
 
 func (s *PPVEService) PPVEData(state *PPVEState) map[string]interface{} {
-	p := state.P
-	if p == nil {
-		p = map[string]interface{}{}
+	p := make(map[string]interface{}, ppveParts)
+	for part := 0; part < ppveParts; part++ {
+		p[fmt.Sprintf("s%d", part)] = map[string]interface{}{}
+	}
+	for part, levels := range state.P {
+		p[part] = levels
 	}
 	config := state.PPVEConfig
 	if config == nil {
@@ -151,6 +157,8 @@ func (s *PPVEService) PPVEData(state *PPVEState) map[string]interface{} {
 }
 
 func (s *PPVEService) InitPanel(ctx context.Context, charID int64) (*PPVEState, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.LoadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -164,6 +172,8 @@ func (s *PPVEService) InitPanel(ctx context.Context, charID int64) (*PPVEState, 
 }
 
 func (s *PPVEService) SaveConfig(ctx context.Context, charID int64, config map[string]interface{}) (*PPVEState, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if encoded, err := json.Marshal(config); err != nil || len(encoded) > longestPPVEConfig {
 		return nil, pkgerrors.ErrInvalidInput
 	}
@@ -183,6 +193,8 @@ func (s *PPVEService) SaveConfig(ctx context.Context, charID int64, config map[s
 }
 
 func (s *PPVEService) IncreaseChallengeTime(ctx context.Context, charID int64) (*PPVEState, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.LoadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -223,6 +235,8 @@ func (s *PPVEService) IncreaseChallengeTime(ctx context.Context, charID int64) (
 }
 
 func (s *PPVEService) ExchangeKPFree(ctx context.Context, charID int64) (*PPVEState, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.LoadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -240,6 +254,8 @@ func (s *PPVEService) ExchangeKPFree(ctx context.Context, charID int64) (*PPVESt
 }
 
 func (s *PPVEService) ExchangeKPByGold(ctx context.Context, charID int64) (*PPVEState, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.LoadState(ctx, charID)
 	if err != nil {
 		return nil, err

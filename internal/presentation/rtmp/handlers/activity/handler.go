@@ -201,6 +201,7 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("XCDSGetRank", h.XCDSGetRank)
 	dispatcher.Register("getConsumeNoticeData", h.GetConsumeNoticeData)
 	dispatcher.Register("initPPVEPanel", h.InitPPVEPanel)
+	dispatcher.Register("ppLevelUpPetIcon", h.LevelUpCarve)
 	dispatcher.Register("getPPVERank", h.GetPPVERank)
 	dispatcher.Register("challengeNextFloor", h.ChallengeNextFloor)
 	dispatcher.Register("savePPVEConf", h.SavePPVEConf)

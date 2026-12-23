@@ -813,6 +813,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	ppveService := apppet.NewPPVEService(statFeatureRepo, characterRepo, log)
 	ppveService.SetGameData(gameDataManager)
 	ppveService.SetRankProvider(statFeatureRepo)
+	petArenaService.SetFighterBooster(ppveService)
 
 	activityHandler := NewActivityHandler(itemService, log)
 	activityHandler.SetPremiumService(premiumService)
