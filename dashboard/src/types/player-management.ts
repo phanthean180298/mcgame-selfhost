@@ -2,6 +2,7 @@ export type PlayerActionRequest = {
     action: string
     targetId: number
     payload?: Record<string, unknown>
+    reason?: string
 }
 
 export type PlayerActionResponse = {

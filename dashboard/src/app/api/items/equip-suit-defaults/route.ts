@@ -4,6 +4,7 @@ import { API_MESSAGES } from "@/constants/api-messages"
 import { HTTP_STATUS } from "@/constants/http-status"
 import { resolveErrorMessage } from "@/lib/api/response"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { withAdmin } from "@/lib/server/with-admin"
 
 type EquipSuitDefaultItem = {
     itemId: number
@@ -109,7 +110,7 @@ function buildSuitTips(
     ]
 }
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
     const itemId = Math.max(
         0,
         asInt(request.nextUrl.searchParams.get("itemId"))
@@ -198,3 +199,5 @@ export async function GET(request: NextRequest) {
         )
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)

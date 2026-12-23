@@ -4,6 +4,7 @@ import { API_MESSAGES } from "@/constants/api-messages"
 import { HTTP_STATUS } from "@/constants/http-status"
 import { resolveErrorMessage } from "@/lib/api/response"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { withAdmin } from "@/lib/server/with-admin"
 
 type GemOption = {
     itemId: number
@@ -18,7 +19,7 @@ type GemOption = {
 
 export const dynamic = "force-dynamic"
 
-export async function GET() {
+async function handleGet() {
     try {
         const supabase = createAdminClient()
 
@@ -72,3 +73,5 @@ export async function GET() {
         )
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)

@@ -9,6 +9,7 @@ import {
     resolveIconDirectory,
 } from "@/lib/icons/resolver"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { withAdmin } from "@/lib/server/with-admin"
 
 export const dynamic = "force-dynamic"
 
@@ -52,7 +53,10 @@ function sanitizeDrops(raw: unknown): DropInput[] | { error: string } {
         const bound = entry.bound === true || entry.bound === 1
         const tierFilterRaw = (entry.tierFilter ?? null) as string | null
         const sourceFilterRaw = (entry.sourceFilter ?? null) as string | null
-        const notes = typeof entry.notes === "string" ? (entry.notes as string).slice(0, 500) : null
+        const notes =
+            typeof entry.notes === "string"
+                ? (entry.notes as string).slice(0, 500)
+                : null
 
         const isCurrency = CURRENCY_REWARD_TYPES.has(rewardType)
 
@@ -62,7 +66,9 @@ function sanitizeDrops(raw: unknown): DropInput[] | { error: string } {
             if (!Number.isFinite(awardId) || awardId < 0)
                 return { error: `row ${i}: awardId must be >= 0` }
             if (rewardType === 30 && (awardId < 0 || awardId > 2))
-                return { error: `row ${i}: basic currency awardId must be 0..2` }
+                return {
+                    error: `row ${i}: basic currency awardId must be 0..2`,
+                }
         } else {
             if (!Number.isFinite(awardId) || awardId <= 0)
                 return { error: `row ${i}: itemId/awardId must be > 0` }
@@ -77,8 +83,14 @@ function sanitizeDrops(raw: unknown): DropInput[] | { error: string } {
             return { error: `row ${i}: qtyMin must be ≥ 1` }
         if (!Number.isFinite(qtyMax) || qtyMax < qtyMin)
             return { error: `row ${i}: qtyMax must be ≥ qtyMin` }
-        const tierFilter = tierFilterRaw && VALID_TIERS.has(tierFilterRaw) ? tierFilterRaw : null
-        const sourceFilter = sourceFilterRaw && VALID_SOURCES.has(sourceFilterRaw) ? sourceFilterRaw : null
+        const tierFilter =
+            tierFilterRaw && VALID_TIERS.has(tierFilterRaw)
+                ? tierFilterRaw
+                : null
+        const sourceFilter =
+            sourceFilterRaw && VALID_SOURCES.has(sourceFilterRaw)
+                ? sourceFilterRaw
+                : null
 
         out.push({
             rewardType,
@@ -97,14 +109,17 @@ function sanitizeDrops(raw: unknown): DropInput[] | { error: string } {
     return out
 }
 
-export async function GET(
+async function handleGet(
     _request: NextRequest,
     context: { params: Promise<{ nid: string }> }
 ) {
     const { nid: nidStr } = await context.params
     const nid = parseNid(nidStr)
     if (nid === null) {
-        return NextResponse.json({ error: "invalid nid" }, { status: HTTP_STATUS.BAD_REQUEST })
+        return NextResponse.json(
+            { error: "invalid nid" },
+            { status: HTTP_STATUS.BAD_REQUEST }
+        )
     }
 
     try {
@@ -113,13 +128,17 @@ export async function GET(
             supabase
                 .schema("data")
                 .from("data_tbl_schedule_boss")
-                .select("nid, name, kind, tier, map_id, level, daily_boss_id, is_active")
+                .select(
+                    "nid, name, kind, tier, map_id, level, daily_boss_id, is_active"
+                )
                 .eq("nid", nid)
                 .maybeSingle(),
             supabase
                 .schema("data")
                 .from("data_tbl_boss_loot")
-                .select("id, boss_nid, item_id, quality, rate, qty_min, qty_max, bound, type, tier_filter, source_filter, qid, notes, is_active")
+                .select(
+                    "id, boss_nid, item_id, quality, rate, qty_min, qty_max, bound, type, tier_filter, source_filter, qid, notes, is_active"
+                )
                 .eq("boss_nid", nid)
                 .order("id", { ascending: true }),
         ])
@@ -127,7 +146,10 @@ export async function GET(
         if (bossRes.error) throw new Error(bossRes.error.message)
         if (dropsRes.error) throw new Error(dropsRes.error.message)
         if (!bossRes.data) {
-            return NextResponse.json({ error: "boss not found" }, { status: HTTP_STATUS.NOT_FOUND })
+            return NextResponse.json(
+                { error: "boss not found" },
+                { status: HTTP_STATUS.NOT_FOUND }
+            )
         }
 
         const rawDrops = (dropsRes.data || []) as Array<{
@@ -227,16 +249,23 @@ export async function GET(
             tier: boss.tier,
             mapId: Number(boss.map_id),
             level: Number(boss.level),
-            dailyBossId: boss.daily_boss_id === null ? null : Number(boss.daily_boss_id),
+            dailyBossId:
+                boss.daily_boss_id === null ? null : Number(boss.daily_boss_id),
             drops,
         })
     } catch (error) {
-        const message = resolveErrorMessage(error, "Không tải được chi tiết boss loot")
-        return NextResponse.json({ error: message }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+        const message = resolveErrorMessage(
+            error,
+            "Không tải được chi tiết boss loot"
+        )
+        return NextResponse.json(
+            { error: message },
+            { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }
+        )
     }
 }
 
-export async function PUT(
+async function handlePut(
     request: NextRequest,
     context: { params: Promise<{ nid: string }> }
 ) {
@@ -319,10 +348,16 @@ export async function PUT(
 
         return NextResponse.json({ ok: true, inserted: rows.length })
     } catch (error) {
-        const message = resolveErrorMessage(error, "Không lưu được cấu hình boss loot")
+        const message = resolveErrorMessage(
+            error,
+            "Không lưu được cấu hình boss loot"
+        )
         return NextResponse.json(
             { ok: false, message },
             { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }
         )
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)
+export const PUT = withAdmin("operator", handlePut)

@@ -5,6 +5,8 @@ import { HTTP_STATUS } from "@/constants/http-status"
 import { jsonError, resolveErrorMessage } from "@/lib/api/response"
 import { readAdminSessionFromRequest } from "@/lib/server/admin-session"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { getAdminSecret } from "@/lib/admin-auth"
+import { withAdmin } from "@/lib/server/with-admin"
 
 export type ActivityRow = {
     id: number
@@ -45,7 +47,10 @@ const broadcastTimeoutMs = 2000
 type BroadcastAction = "create" | "update" | "delete"
 
 function resolveGameServerURL(): string | null {
-    for (const variableName of ["GAME_SERVER_HTTP_URL", "ADMIN_SERVER_API_URL"]) {
+    for (const variableName of [
+        "GAME_SERVER_HTTP_URL",
+        "ADMIN_SERVER_API_URL",
+    ]) {
         const raw = process.env[variableName]
         if (raw && raw.trim()) {
             return raw.trim().replace(/\/+$/, "")
@@ -62,7 +67,10 @@ function notifyGameServer(action: BroadcastAction, id: number): void {
 
     fetch(target, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+            "Content-Type": "application/json",
+            "X-Admin-Secret": getAdminSecret(),
+        },
         body: JSON.stringify({ action, id }),
         signal: AbortSignal.timeout(broadcastTimeoutMs),
         cache: "no-store",
@@ -141,7 +149,7 @@ async function requireAdminSession(
     })
 }
 
-export async function GET() {
+async function handleGet() {
     try {
         const supabase = createAdminClient()
         const { data, error } = await supabase
@@ -162,7 +170,7 @@ export async function GET() {
     }
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
     const authError = await requireAdminSession(request)
     if (authError) return authError
 
@@ -207,7 +215,7 @@ export async function POST(request: NextRequest) {
     }
 }
 
-export async function PATCH(request: NextRequest) {
+async function handlePatch(request: NextRequest) {
     const authError = await requireAdminSession(request)
     if (authError) return authError
 
@@ -238,7 +246,7 @@ export async function PATCH(request: NextRequest) {
     }
 }
 
-export async function DELETE(request: NextRequest) {
+async function handleDelete(request: NextRequest) {
     const authError = await requireAdminSession(request)
     if (authError) return authError
 
@@ -265,3 +273,8 @@ export async function DELETE(request: NextRequest) {
         return activityError(error, "Failed to delete activity")
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)
+export const POST = withAdmin("operator", handlePost)
+export const PATCH = withAdmin("operator", handlePatch)
+export const DELETE = withAdmin("operator", handleDelete)

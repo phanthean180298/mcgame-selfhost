@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server"
 
 import { createAdminClient } from "@/lib/supabase/admin"
+import { withAdmin } from "@/lib/server/with-admin"
 
 export const dynamic = "force-dynamic"
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
     const search = (request.nextUrl.searchParams.get("search") || "").trim()
     const id = request.nextUrl.searchParams.get("id") || ""
     const limit = Math.min(
@@ -63,3 +64,5 @@ export async function GET(request: NextRequest) {
         })),
     })
 }
+
+export const GET = withAdmin("viewer", handleGet)

@@ -1,5 +1,15 @@
 # Admin Dashboard
 
+## Access control (2026-12-23)
+
+- Every route under `dashboard/src/app/api` exports its methods as `withAdmin("<role>", handler)` (`src/lib/server/with-admin.ts`): Supabase session, `public.admin_users` role, CSRF origin check, per-user rate limit. `test/route-guard.test.ts` fails on a route without it.
+- Roles: `viewer < support < operator < owner`. Operator and owner need TOTP (`aal2`); `/login/mfa` enrols and verifies. Rules live in `src/lib/admin/policy.ts`.
+- Player actions are allow-listed there too. `send_item`, `set_currency`, `remove_item`, `delete_pet` and `set_gm_level` need a reason, asked by `ReasonDialog` and written to the server log as `admin_action`. A database log comes with prompt 7.
+- Access is cached for 15 seconds per token, so a removed admin keeps access that long.
+- **Fails closed:** nobody gets in until `supabase/snippets/admin_users.sql` is applied and the first owner row exists. That script also stops `public.is_admin()` from trusting the fixed address `admin@gmail.com`. After it, viewer and support see no gift codes, since those go through RLS.
+- The Go admin server still does not check `X-Admin-Secret` (prompt 3, open).
+- Tests: `pnpm test` (Node 22.18 or newer).
+
 ## Admin Send Item (Rewritten)
 
 API endpoint: `POST /api/admin/players/send-item` on gameserver admin HTTP layer. Targets mcgame tables `player.characters`, `player.character_items`, `data.data_tbl_equipt_template`, `data.data_tbl_item_template`.

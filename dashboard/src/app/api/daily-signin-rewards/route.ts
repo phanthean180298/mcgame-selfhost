@@ -5,6 +5,7 @@ import { HTTP_STATUS } from "@/constants/http-status"
 import { resolveErrorMessage } from "@/lib/api/response"
 import { readAdminSessionFromRequest } from "@/lib/server/admin-session"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { withAdmin } from "@/lib/server/with-admin"
 
 type DbRewardRow = {
     reward_id: number
@@ -61,7 +62,10 @@ async function resolveItemNames(
 
     if (error) throw new Error(error.message)
 
-    for (const row of (data || []) as Array<{ item_id: number; name: string }>) {
+    for (const row of (data || []) as Array<{
+        item_id: number
+        name: string
+    }>) {
         map.set(asInt(row.item_id), row.name)
     }
     return map
@@ -80,9 +84,7 @@ function mapRow(row: DbRewardRow, names: Map<number, string>) {
     }
 }
 
-async function fetchAllRewards(
-    supabase: ReturnType<typeof createAdminClient>
-) {
+async function fetchAllRewards(supabase: ReturnType<typeof createAdminClient>) {
     const { data, error } = await supabase
         .schema("data")
         .from("daily_signin_rewards")
@@ -100,7 +102,7 @@ async function fetchAllRewards(
     return rows.map(r => mapRow(r, names))
 }
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
     const session = await readAdminSessionFromRequest(request)
     if (!session) {
         return NextResponse.json(
@@ -127,7 +129,7 @@ export async function GET(request: NextRequest) {
     }
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
     const session = await readAdminSessionFromRequest(request)
     if (!session) {
         return NextResponse.json(
@@ -170,7 +172,10 @@ export async function POST(request: NextRequest) {
         const inc = asInt(raw.inc)
         if (!ALLOWED_INC.has(inc)) {
             return NextResponse.json(
-                { ok: false, message: API_MESSAGES.dailySigninRewards.invalidInc },
+                {
+                    ok: false,
+                    message: API_MESSAGES.dailySigninRewards.invalidInc,
+                },
                 { status: HTTP_STATUS.BAD_REQUEST }
             )
         }
@@ -286,7 +291,7 @@ export async function POST(request: NextRequest) {
     }
 }
 
-export async function DELETE(request: NextRequest) {
+async function handleDelete(request: NextRequest) {
     const session = await readAdminSessionFromRequest(request)
     if (!session) {
         return NextResponse.json(
@@ -340,3 +345,7 @@ export async function DELETE(request: NextRequest) {
         )
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)
+export const POST = withAdmin("operator", handlePost)
+export const DELETE = withAdmin("operator", handleDelete)

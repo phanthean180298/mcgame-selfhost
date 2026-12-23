@@ -16,13 +16,10 @@ import {
     normalizeBoxItemTemplateType,
 } from "@/lib/box-items"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { withAdmin } from "@/lib/server/with-admin"
 
 type BoxItemSourceFilter =
-    | "all"
-    | "quest_reward"
-    | "shop"
-    | "creature_loot"
-    | "award_config"
+    "all" | "quest_reward" | "shop" | "creature_loot" | "award_config"
 
 type BoxItemQuery = {
     search: string
@@ -238,7 +235,7 @@ async function loadFilteredItemIDs(
     }
 }
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
     const now = new Date().toISOString()
     const query = normalizeQuery(request)
 
@@ -361,3 +358,5 @@ async function mapBoxItemRow(
         maxStack: Math.max(1, asInt(row.max_stack, 1)),
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)

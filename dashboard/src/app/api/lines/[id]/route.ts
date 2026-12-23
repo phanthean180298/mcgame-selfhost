@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 
 import { HTTP_STATUS } from "@/constants/http-status"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { withAdmin } from "@/lib/server/with-admin"
 
 const ALLOWED_STATUS = ["online", "offline", "maintenance"] as const
 
@@ -95,7 +96,7 @@ function parseID(idParam: string): number | null {
     return id
 }
 
-export async function PATCH(
+async function handlePatch(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
@@ -114,17 +115,27 @@ export async function PATCH(
         const existing = await loadExistingLine(id)
         if (!existing) {
             return NextResponse.json(
-                { ok: false, error_code: "not_found", message: "line not found" },
+                {
+                    ok: false,
+                    error_code: "not_found",
+                    message: "line not found",
+                },
                 { status: HTTP_STATUS.NOT_FOUND }
             )
         }
 
-        const name = payload.name !== undefined ? String(payload.name).trim() : existing.name
+        const name =
+            payload.name !== undefined
+                ? String(payload.name).trim()
+                : existing.name
         if (!name || name.length > NAME_MAX || rejectControlBytes(name)) {
             return badRequest("invalid name")
         }
 
-        const url = payload.url !== undefined ? String(payload.url).trim() : existing.url
+        const url =
+            payload.url !== undefined
+                ? String(payload.url).trim()
+                : existing.url
         if (!url || url.length > URL_MAX || rejectControlBytes(url)) {
             return badRequest("invalid url")
         }
@@ -133,21 +144,36 @@ export async function PATCH(
         }
 
         const maxClients =
-            payload.maxClients !== undefined ? asInt(payload.maxClients, existing.max_clients) : existing.max_clients
+            payload.maxClients !== undefined
+                ? asInt(payload.maxClients, existing.max_clients)
+                : existing.max_clients
         if (maxClients < 0 || maxClients > MAX_CLIENTS_MAX) {
             return badRequest("invalid max_clients")
         }
 
-        const status = payload.status !== undefined ? String(payload.status).trim() : existing.status
-        if (!ALLOWED_STATUS.includes(status as (typeof ALLOWED_STATUS)[number])) {
+        const status =
+            payload.status !== undefined
+                ? String(payload.status).trim()
+                : existing.status
+        if (
+            !ALLOWED_STATUS.includes(status as (typeof ALLOWED_STATUS)[number])
+        ) {
             return badRequest("invalid status")
         }
 
         const sortOrder =
-            payload.sortOrder !== undefined ? asInt(payload.sortOrder, existing.sort_order) : existing.sort_order
+            payload.sortOrder !== undefined
+                ? asInt(payload.sortOrder, existing.sort_order)
+                : existing.sort_order
 
-        const auction = payload.auction !== undefined ? asBool(payload.auction, existing.auction) : existing.auction
-        const guild = payload.guild !== undefined ? asBool(payload.guild, existing.guild) : existing.guild
+        const auction =
+            payload.auction !== undefined
+                ? asBool(payload.auction, existing.auction)
+                : existing.auction
+        const guild =
+            payload.guild !== undefined
+                ? asBool(payload.guild, existing.guild)
+                : existing.guild
 
         const supabase = createAdminClient()
         const { data, error } = await supabase.rpc("upsert_gateway_config", {
@@ -163,11 +189,13 @@ export async function PATCH(
         if (error) throw new Error(error.message)
         return NextResponse.json({ ok: true, line: data as GatewayConfigRow })
     } catch (error) {
-        return internalError(error instanceof Error ? error.message : "update failed")
+        return internalError(
+            error instanceof Error ? error.message : "update failed"
+        )
     }
 }
 
-export async function DELETE(
+async function handleDelete(
     _request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
@@ -177,17 +205,28 @@ export async function DELETE(
 
     try {
         const supabase = createAdminClient()
-        const { data, error } = await supabase.rpc("delete_gateway_config", { p_id: id })
+        const { data, error } = await supabase.rpc("delete_gateway_config", {
+            p_id: id,
+        })
         if (error) throw new Error(error.message)
         const removed = data === true
         if (!removed) {
             return NextResponse.json(
-                { ok: false, error_code: "not_found", message: "line not found" },
+                {
+                    ok: false,
+                    error_code: "not_found",
+                    message: "line not found",
+                },
                 { status: HTTP_STATUS.NOT_FOUND }
             )
         }
         return NextResponse.json({ ok: true, id })
     } catch (error) {
-        return internalError(error instanceof Error ? error.message : "delete failed")
+        return internalError(
+            error instanceof Error ? error.message : "delete failed"
+        )
     }
 }
+
+export const PATCH = withAdmin("owner", handlePatch)
+export const DELETE = withAdmin("owner", handleDelete)

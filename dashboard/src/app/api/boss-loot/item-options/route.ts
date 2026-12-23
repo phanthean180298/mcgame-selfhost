@@ -9,6 +9,7 @@ import {
     resolveIconDirectory,
 } from "@/lib/icons/resolver"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { withAdmin } from "@/lib/server/with-admin"
 
 export const dynamic = "force-dynamic"
 
@@ -20,10 +21,13 @@ type ItemOption = {
     templateType: number
 }
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
     const sp = request.nextUrl.searchParams
     const search = (sp.get("search") || "").slice(0, 100).trim()
-    const limit = Math.min(100, Math.max(1, Number.parseInt(sp.get("limit") || "50", 10) || 50))
+    const limit = Math.min(
+        100,
+        Math.max(1, Number.parseInt(sp.get("limit") || "50", 10) || 50)
+    )
 
     try {
         const supabase = createAdminClient()
@@ -48,17 +52,23 @@ export async function GET(request: NextRequest) {
         const iconIndex = await buildIconIndex(iconDir)
 
         const items: ItemOption[] = await Promise.all(
-            ((data || []) as Array<{
-                item_id: number
-                name: string
-                icon_id: number | null
-                template_type: number
-            }>).map(async row => {
+            (
+                (data || []) as Array<{
+                    item_id: number
+                    name: string
+                    icon_id: number | null
+                    template_type: number
+                }>
+            ).map(async row => {
                 const iconId = Math.max(0, Number(row.icon_id || 0))
                 let iconDataUrl = ""
                 if (iconId > 0) {
                     const match = resolveHashedIcon(iconDir, iconIndex, iconId)
-                    if (match) iconDataUrl = await readIconDataUrl(match.path, match.logicalPath)
+                    if (match)
+                        iconDataUrl = await readIconDataUrl(
+                            match.path,
+                            match.logicalPath
+                        )
                 }
                 return {
                     itemId: Number(row.item_id),
@@ -72,10 +82,15 @@ export async function GET(request: NextRequest) {
 
         return NextResponse.json({ items })
     } catch (error) {
-        const message = resolveErrorMessage(error, "Không tải được danh sách vật phẩm")
+        const message = resolveErrorMessage(
+            error,
+            "Không tải được danh sách vật phẩm"
+        )
         return NextResponse.json(
             { items: [], lastError: message },
             { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }
         )
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)

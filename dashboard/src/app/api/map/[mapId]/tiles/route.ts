@@ -5,6 +5,7 @@ import { fileURLToPath } from "url"
 
 import { API_MESSAGES } from "@/constants/api-messages"
 import { HTTP_STATUS } from "@/constants/http-status"
+import { withAdmin } from "@/lib/server/with-admin"
 
 // Get the project root (nrt-inf directory)
 // In Next.js server components, we can use process.cwd() and navigate correctly
@@ -14,7 +15,7 @@ function getProjectRoot() {
     return join(process.cwd(), "..")
 }
 
-export async function GET(
+async function handleGet(
     request: NextRequest,
     { params }: { params: Promise<{ mapId: string }> }
 ) {
@@ -45,3 +46,5 @@ export async function GET(
         )
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)

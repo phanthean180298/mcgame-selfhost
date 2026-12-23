@@ -2,6 +2,8 @@
  * Player API service
  */
 
+import { confirmWithReason } from "@/lib/admin/reason-prompt"
+
 import { fetchAPI, buildQueryString } from "./api"
 import { AdminPlayerListResponse, Player } from "@/types"
 import { DASHBOARD_API_ENDPOINTS } from "@/lib/api/endpoints"
@@ -156,11 +158,12 @@ export const playerService = {
     },
 
     async sendItem(payload: SendPlayerItemPayload) {
+        const reason = await confirmWithReason("send_item")
         return fetchAPI<SendPlayerItemResult>(
             DASHBOARD_API_ENDPOINTS.playerSendItem,
             {
                 method: "POST",
-                body: JSON.stringify(payload),
+                body: JSON.stringify({ ...payload, reason }),
             }
         )
     },

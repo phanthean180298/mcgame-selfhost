@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { readFile } from "fs/promises"
 import { join } from "path"
+import { withAdmin } from "@/lib/server/with-admin"
 
 // Get the project root (nrt-inf directory)
 function getProjectRoot() {
@@ -15,7 +16,7 @@ const transparentPng = Buffer.from(
     "base64"
 )
 
-export async function GET(
+async function handleGet(
     request: NextRequest,
     { params }: { params: Promise<{ mapId: string; path: string[] }> }
 ) {
@@ -65,3 +66,5 @@ export async function GET(
         })
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)

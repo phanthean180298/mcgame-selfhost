@@ -22,9 +22,9 @@ Skill `prod` đọc và cập nhật bảng này. Trạng thái: chưa, một ph
 
 | # | Việc | Phụ thuộc | Trạng thái | Còn lại, đã kiểm chứng bằng gì |
 | --- | --- | --- | --- | --- |
-| 1 | Nền, test đỏ, CI | - | chưa | |
+| 1 | Nền, test đỏ, CI | - | chưa | Máy chưa có Go, Docker, Supabase CLI |
 | 2 | Kiểm kê quyền | - | xong | [Báo cáo](../research/2026-12-23_01_RIGHTS_INVENTORY_RESEARCH.md). Chưa xác nhận Funcity còn giữ quyền và ai giữ nhãn hiệu tại Việt Nam |
-| 3 | Dashboard và API admin | 1 | chưa | |
+| 3 | Dashboard và API admin | 1 | một phần | Dashboard xong: 54 lệnh API không phiên trả 401, sai vai trò trả 403, chạy với Supabase giả lập. Còn: áp `supabase/snippets/admin_users.sql` và tạo migration (cần Docker), kiểm tra secret ở server Go (cần Go), thử 2FA với Supabase thật |
 | 4 | Hạ tầng và secret | 3 | chưa | |
 | 5 | Tài khoản và đăng nhập | 4 | chưa | |
 | 6 | Toàn vẹn dữ liệu | 1 | chưa | |

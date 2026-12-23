@@ -1,30 +1,26 @@
-import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { AdminLoginForm } from "@/components/admin-login-form"
+import { API_MESSAGES } from "@/constants/api-messages"
 import { APP_ROUTES } from "@/lib/routes"
-import { createClient } from "@/lib/supabase/server"
+import { resolveAdminAccess } from "@/lib/server/admin-session"
 
-async function hasValidSession(): Promise<boolean> {
-    const cookieStore = await cookies()
-    const hasAuth = cookieStore
-        .getAll()
-        .some(c => c.name.startsWith("sb-") && c.name.includes("-auth-token"))
-    if (!hasAuth) {
-        return false
-    }
-
-    const supabase = await createClient()
-    const {
-        data: { user },
-    } = await supabase.auth.getUser()
-    return Boolean(user)
+const DENIED_MESSAGES: Readonly<Record<string, string>> = {
+    forbidden: "This account is not on the admin list.",
+    unavailable: API_MESSAGES.admin.authUnavailable,
 }
 
-export default async function LoginPage() {
-    if (await hasValidSession()) {
-        redirect(APP_ROUTES.dashboard)
-    }
+export default async function LoginPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ denied?: string }>
+}) {
+    const access = await resolveAdminAccess()
+    if (access.status === "ok") redirect(APP_ROUTES.dashboard)
+    if (access.status === "mfa_required") redirect(APP_ROUTES.loginMfa)
+
+    const { denied } = await searchParams
+    const notice = DENIED_MESSAGES[denied ?? access.status] ?? null
 
     return (
         <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-6 py-16 text-slate-50">
@@ -73,7 +69,7 @@ export default async function LoginPage() {
                 </section>
 
                 <section className="self-center">
-                    <AdminLoginForm />
+                    <AdminLoginForm notice={notice} />
                 </section>
             </div>
         </main>

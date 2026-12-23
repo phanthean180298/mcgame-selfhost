@@ -38,7 +38,6 @@ export async function fetchAPI<T>(
         }))
         if (
             response.status === HTTP_STATUS.UNAUTHORIZED &&
-            endpoint.startsWith("/admin") &&
             typeof window !== "undefined"
         ) {
             window.location.assign(APP_ROUTES.login)

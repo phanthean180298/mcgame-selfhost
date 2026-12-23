@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { HTTP_STATUS } from "@/constants/http-status"
 import { resolveErrorMessage } from "@/lib/api/response"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { withAdmin } from "@/lib/server/with-admin"
 
 export const dynamic = "force-dynamic"
 
@@ -51,7 +52,10 @@ function normalize(request: NextRequest): BossLootListParams {
         sortBy: VALID_SORT.has(rawSort) ? rawSort : "nid",
         sortDir: sp.get("sortDir")?.toLowerCase() === "desc" ? "desc" : "asc",
         page: Math.max(1, parseIntOr(sp.get("page"), 1)),
-        pageSize: Math.min(200, Math.max(1, parseIntOr(sp.get("pageSize"), 30))),
+        pageSize: Math.min(
+            200,
+            Math.max(1, parseIntOr(sp.get("pageSize"), 30))
+        ),
     }
 }
 
@@ -66,7 +70,7 @@ type StitchedRow = {
     dropCount: number
 }
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
     const params = normalize(request)
 
     try {
@@ -75,13 +79,17 @@ export async function GET(request: NextRequest) {
         const { data: bosses, error: bossErr } = await supabase
             .schema("data")
             .from("data_tbl_schedule_boss")
-            .select("nid, name, kind, tier, map_id, level, daily_boss_id, is_active")
+            .select(
+                "nid, name, kind, tier, map_id, level, daily_boss_id, is_active"
+            )
             .eq("is_active", true)
             .limit(MAX_SCAN_ROWS)
 
         if (bossErr) throw new Error(bossErr.message)
 
-        const nids = (bosses || []).map(b => Number(b.nid)).filter(n => Number.isFinite(n))
+        const nids = (bosses || [])
+            .map(b => Number(b.nid))
+            .filter(n => Number.isFinite(n))
 
         const dropCountByNid = new Map<number, number>()
         if (nids.length > 0) {
@@ -92,7 +100,9 @@ export async function GET(request: NextRequest) {
                 .in("boss_nid", nids)
                 .limit(MAX_SCAN_ROWS)
             if (lootErr) throw new Error(lootErr.message)
-            for (const row of (lootRows || []) as Array<{ boss_nid: number | string }>) {
+            for (const row of (lootRows || []) as Array<{
+                boss_nid: number | string
+            }>) {
                 const nid = Number(row.boss_nid)
                 if (!Number.isFinite(nid)) continue
                 dropCountByNid.set(nid, (dropCountByNid.get(nid) || 0) + 1)
@@ -106,21 +116,37 @@ export async function GET(request: NextRequest) {
             tier: b.tier as StitchedRow["tier"],
             mapId: Number(b.map_id),
             level: Number(b.level),
-            dailyBossId: b.daily_boss_id === null ? null : Number(b.daily_boss_id),
+            dailyBossId:
+                b.daily_boss_id === null ? null : Number(b.daily_boss_id),
             dropCount: dropCountByNid.get(Number(b.nid)) || 0,
         }))
 
         let filtered = stitched
-        if (params.kind !== "all") filtered = filtered.filter(r => r.kind === params.kind)
-        if (params.tier !== "all") filtered = filtered.filter(r => r.tier === params.tier)
-        if (params.mapId !== null) filtered = filtered.filter(r => r.mapId === params.mapId)
-        if (params.minLevel !== null) filtered = filtered.filter(r => r.level >= (params.minLevel as number))
-        if (params.maxLevel !== null) filtered = filtered.filter(r => r.level <= (params.maxLevel as number))
+        if (params.kind !== "all")
+            filtered = filtered.filter(r => r.kind === params.kind)
+        if (params.tier !== "all")
+            filtered = filtered.filter(r => r.tier === params.tier)
+        if (params.mapId !== null)
+            filtered = filtered.filter(r => r.mapId === params.mapId)
+        if (params.minLevel !== null)
+            filtered = filtered.filter(
+                r => r.level >= (params.minLevel as number)
+            )
+        if (params.maxLevel !== null)
+            filtered = filtered.filter(
+                r => r.level <= (params.maxLevel as number)
+            )
         if (params.search) {
             const needle = params.search.toLowerCase()
-            const numeric = /^\d+$/.test(params.search) ? Number(params.search) : null
+            const numeric = /^\d+$/.test(params.search)
+                ? Number(params.search)
+                : null
             filtered = filtered.filter(r => {
-                if (numeric !== null && (r.nid === numeric || r.dailyBossId === numeric)) return true
+                if (
+                    numeric !== null &&
+                    (r.nid === numeric || r.dailyBossId === numeric)
+                )
+                    return true
                 return r.name.toLowerCase().includes(needle)
             })
         }
@@ -159,7 +185,10 @@ export async function GET(request: NextRequest) {
             totalPages,
         })
     } catch (error) {
-        const message = resolveErrorMessage(error, "Không tải được danh sách boss loot")
+        const message = resolveErrorMessage(
+            error,
+            "Không tải được danh sách boss loot"
+        )
         return NextResponse.json(
             {
                 rows: [],
@@ -173,3 +202,5 @@ export async function GET(request: NextRequest) {
         )
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)

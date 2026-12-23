@@ -11,6 +11,7 @@ import {
     resolveIconDirectory,
 } from "@/lib/icons/resolver"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { withAdmin } from "@/lib/server/with-admin"
 
 type ItemQuery = {
     search: string
@@ -185,13 +186,14 @@ function normalizeItemQuery(request: NextRequest): ItemQuery {
         Math.max(1, parseIntOr(searchParams.get("pageSize"), DEFAULT_PAGE_SIZE))
     )
 
-    const kindParsed =
-        kindRaw === "all" ? -1 : Number.parseInt(kindRaw, 10)
+    const kindParsed = kindRaw === "all" ? -1 : Number.parseInt(kindRaw, 10)
     const kind = Number.isFinite(kindParsed) ? kindParsed : -1
 
     const templateTypeParsed =
         templateTypeRaw === "all" ? -1 : Number.parseInt(templateTypeRaw, 10)
-    const templateType = Number.isFinite(templateTypeParsed) ? templateTypeParsed : -1
+    const templateType = Number.isFinite(templateTypeParsed)
+        ? templateTypeParsed
+        : -1
 
     return {
         search: (searchParams.get("search") || "").trim(),
@@ -355,7 +357,7 @@ function buildItemTypeSummary(rows: ItemRow[]): ItemTypeSummary[] {
         .sort((left, right) => left.value - right.value)
 }
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
     const now = new Date().toISOString()
     const query = normalizeItemQuery(request)
 
@@ -455,3 +457,5 @@ export async function GET(request: NextRequest) {
         )
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)

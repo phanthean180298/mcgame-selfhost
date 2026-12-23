@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { HTTP_STATUS } from "@/constants/http-status"
 import { resolveErrorMessage } from "@/lib/api/response"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { withAdmin } from "@/lib/server/with-admin"
 
 export const dynamic = "force-dynamic"
 
@@ -47,7 +48,10 @@ function normalize(request: NextRequest): LootListParams {
         sortBy: VALID_SORT.has(rawSort) ? rawSort : "cid",
         sortDir: sp.get("sortDir")?.toLowerCase() === "desc" ? "desc" : "asc",
         page: Math.max(1, parseIntOr(sp.get("page"), 1)),
-        pageSize: Math.min(200, Math.max(1, parseIntOr(sp.get("pageSize"), 30))),
+        pageSize: Math.min(
+            200,
+            Math.max(1, parseIntOr(sp.get("pageSize"), 30))
+        ),
     }
 }
 
@@ -60,7 +64,7 @@ type StitchedRow = {
     dropCount: number
 }
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
     const params = normalize(request)
 
     try {
@@ -117,13 +121,21 @@ export async function GET(request: NextRequest) {
         if (npcRes.error) throw new Error(npcRes.error.message)
 
         const nameByCid = new Map<number, string>()
-        for (const c of (creaturesRes.data || []) as Array<{ id: number; name: string }>) {
+        for (const c of (creaturesRes.data || []) as Array<{
+            id: number
+            name: string
+        }>) {
             nameByCid.set(Number(c.id), c.name)
         }
 
         const mapInfoByCid = new Map<
             number,
-            { mapIds: Set<number>; maxLevel: number; hasBossFlag: boolean; hasNormal: boolean }
+            {
+                mapIds: Set<number>
+                maxLevel: number
+                hasBossFlag: boolean
+                hasNormal: boolean
+            }
         >()
         for (const m of (mapCreatureRes.data || []) as Array<{
             cid: number | string
@@ -142,7 +154,8 @@ export async function GET(request: NextRequest) {
             const mid = Number(m.mid)
             if (Number.isFinite(mid) && mid > 0) entry.mapIds.add(mid)
             const lvl = Number(m.level)
-            if (Number.isFinite(lvl) && lvl > entry.maxLevel) entry.maxLevel = lvl
+            if (Number.isFinite(lvl) && lvl > entry.maxLevel)
+                entry.maxLevel = lvl
             const bossFlag = Number(m.boss_flag)
             if (bossFlag === 1) entry.hasBossFlag = true
             else entry.hasNormal = true
@@ -150,7 +163,9 @@ export async function GET(request: NextRequest) {
         }
 
         const npcCids = new Set<number>()
-        for (const n of (npcRes.data || []) as Array<{ cid: number | string }>) {
+        for (const n of (npcRes.data || []) as Array<{
+            cid: number | string
+        }>) {
             const cid = Number(n.cid)
             if (Number.isFinite(cid)) npcCids.add(cid)
         }
@@ -180,17 +195,25 @@ export async function GET(request: NextRequest) {
             filtered = filtered.filter(r => r.role === params.role)
         }
         if (params.mapId !== null) {
-            filtered = filtered.filter(r => r.mapIds.includes(params.mapId as number))
+            filtered = filtered.filter(r =>
+                r.mapIds.includes(params.mapId as number)
+            )
         }
         if (params.minLevel !== null) {
-            filtered = filtered.filter(r => r.level >= (params.minLevel as number))
+            filtered = filtered.filter(
+                r => r.level >= (params.minLevel as number)
+            )
         }
         if (params.maxLevel !== null) {
-            filtered = filtered.filter(r => r.level <= (params.maxLevel as number))
+            filtered = filtered.filter(
+                r => r.level <= (params.maxLevel as number)
+            )
         }
         if (params.search) {
             const needle = params.search.toLowerCase()
-            const numeric = /^\d+$/.test(params.search) ? Number(params.search) : null
+            const numeric = /^\d+$/.test(params.search)
+                ? Number(params.search)
+                : null
             filtered = filtered.filter(r => {
                 if (numeric !== null && r.cid === numeric) return true
                 return r.name.toLowerCase().includes(needle)
@@ -231,7 +254,10 @@ export async function GET(request: NextRequest) {
             totalPages,
         })
     } catch (error) {
-        const message = resolveErrorMessage(error, "Không tải được danh sách rớt vật phẩm")
+        const message = resolveErrorMessage(
+            error,
+            "Không tải được danh sách rớt vật phẩm"
+        )
         return NextResponse.json(
             {
                 rows: [],
@@ -245,3 +271,5 @@ export async function GET(request: NextRequest) {
         )
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)

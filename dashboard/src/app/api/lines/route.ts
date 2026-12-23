@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 
 import { HTTP_STATUS } from "@/constants/http-status"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { withAdmin } from "@/lib/server/with-admin"
 
 const ALLOWED_STATUS = ["online", "offline", "maintenance"] as const
 type LineStatus = (typeof ALLOWED_STATUS)[number]
@@ -135,18 +136,23 @@ function validateLinePayload(payload: LineCreatePayload, requireID: boolean) {
     }
 }
 
-export async function GET(_request: NextRequest) {
+async function handleGet(_request: NextRequest) {
     try {
         const supabase = createAdminClient()
         const { data, error } = await supabase.rpc("list_gateway_config")
         if (error) throw new Error(error.message)
-        return NextResponse.json({ ok: true, items: (data as GatewayConfigRow[]) || [] })
+        return NextResponse.json({
+            ok: true,
+            items: (data as GatewayConfigRow[]) || [],
+        })
     } catch (error) {
-        return internalError(error instanceof Error ? error.message : "list failed")
+        return internalError(
+            error instanceof Error ? error.message : "list failed"
+        )
     }
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
     let payload: LineCreatePayload
     try {
         payload = (await request.json()) as LineCreatePayload
@@ -158,7 +164,9 @@ export async function POST(request: NextRequest) {
     try {
         normalized = validateLinePayload(payload, true)
     } catch (error) {
-        return badRequest(error instanceof Error ? error.message : "invalid request")
+        return badRequest(
+            error instanceof Error ? error.message : "invalid request"
+        )
     }
     if (normalized.id === null) {
         return badRequest("id is required")
@@ -182,6 +190,11 @@ export async function POST(request: NextRequest) {
             { status: HTTP_STATUS.CREATED }
         )
     } catch (error) {
-        return internalError(error instanceof Error ? error.message : "create failed")
+        return internalError(
+            error instanceof Error ? error.message : "create failed"
+        )
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)
+export const POST = withAdmin("owner", handlePost)

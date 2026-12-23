@@ -5,6 +5,7 @@ import { HTTP_STATUS } from "@/constants/http-status"
 import { jsonError, resolveErrorMessage } from "@/lib/api/response"
 import { readAdminSessionFromRequest } from "@/lib/server/admin-session"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { withAdmin } from "@/lib/server/with-admin"
 
 const DEFAULT_PAGE_SIZE = 30
 const MAX_PAGE_SIZE = 200
@@ -17,7 +18,7 @@ function parseIntOr(input: string | null, fallback: number): number {
     return Number.isFinite(parsed) ? parsed : fallback
 }
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
     const sp = request.nextUrl.searchParams
     const search = (sp.get("search") || "").trim()
     const mapId = parseIntOr(sp.get("mapId"), 0)
@@ -130,7 +131,7 @@ export async function GET(request: NextRequest) {
     }
 }
 
-export async function PUT(request: NextRequest) {
+async function handlePut(request: NextRequest) {
     const session = await readAdminSessionFromRequest(request)
     if (!session) {
         return jsonError({
@@ -193,3 +194,6 @@ export async function PUT(request: NextRequest) {
         })
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)
+export const PUT = withAdmin("operator", handlePut)

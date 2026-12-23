@@ -1,13 +1,23 @@
-import { Sidebar } from "@/components/sidebar"
-import { Header } from "@/components/header"
-import { DEFAULT_ADMIN_USER } from "@/lib/admin-auth"
+import { redirect } from "next/navigation"
 
-export default function DashboardLayout({
+import { Header } from "@/components/header"
+import { ReasonDialog } from "@/components/reason-dialog"
+import { Sidebar } from "@/components/sidebar"
+import { getAdminDisplayName } from "@/lib/admin-auth"
+import { APP_ROUTES } from "@/lib/routes"
+import { resolveAdminAccess } from "@/lib/server/admin-session"
+
+export default async function DashboardLayout({
     children,
 }: {
     children: React.ReactNode
 }) {
-    const adminUser = DEFAULT_ADMIN_USER
+    const access = await resolveAdminAccess()
+    if (access.status === "mfa_required") redirect(APP_ROUTES.loginMfa)
+    if (access.status !== "ok") {
+        redirect(`${APP_ROUTES.login}?denied=${access.status}`)
+    }
+    const adminUser = getAdminDisplayName(access.session.user)
 
     return (
         <div className="flex h-screen overflow-hidden">
@@ -18,6 +28,7 @@ export default function DashboardLayout({
                     {children}
                 </main>
             </div>
+            <ReasonDialog />
         </div>
     )
 }

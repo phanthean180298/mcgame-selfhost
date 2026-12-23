@@ -4,6 +4,7 @@ import { API_MESSAGES } from "@/constants/api-messages"
 import { HTTP_STATUS } from "@/constants/http-status"
 import { resolveErrorMessage } from "@/lib/api/response"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { withAdmin } from "@/lib/server/with-admin"
 
 export const dynamic = "force-dynamic"
 
@@ -12,7 +13,7 @@ const TEMPLATE_TABLES: Record<number, { table: string; schema: string }> = {
     29: { table: "data_tbl_item_template", schema: "data" },
 }
 
-export async function GET(
+async function handleGet(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
@@ -30,9 +31,7 @@ export async function GET(
         const supabase = createAdminClient()
         const searchParams = request.nextUrl.searchParams
         const tableIdParam = searchParams.get("tableId")
-        const tableId = tableIdParam
-            ? Number.parseInt(tableIdParam, 10)
-            : null
+        const tableId = tableIdParam ? Number.parseInt(tableIdParam, 10) : null
 
         let resolvedTableId: number | null = tableId
         let templateTableName = ""
@@ -80,10 +79,15 @@ export async function GET(
             rawTemplate: templateRow,
         })
     } catch (error) {
-        const message = resolveErrorMessage(error, API_MESSAGES.common.unknownError)
+        const message = resolveErrorMessage(
+            error,
+            API_MESSAGES.common.unknownError
+        )
         return NextResponse.json(
             { error: message },
             { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }
         )
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)

@@ -8,6 +8,7 @@ import {
     resolveHashedIcon,
     type IconIndex,
 } from "@/lib/icons/resolver"
+import { withAdmin } from "@/lib/server/with-admin"
 
 export const dynamic = "force-dynamic"
 
@@ -36,7 +37,7 @@ async function getIndex(): Promise<{ dir: string; index: IconIndex }> {
     return { dir, index }
 }
 
-export async function GET(
+async function handleGet(
     _req: NextRequest,
     context: { params: Promise<{ code: string }> }
 ) {
@@ -67,3 +68,5 @@ export async function GET(
         return new NextResponse(null, { status: 404 })
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)

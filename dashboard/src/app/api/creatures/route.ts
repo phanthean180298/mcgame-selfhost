@@ -6,6 +6,7 @@ import { extname, join } from "path"
 import { API_MESSAGES } from "@/constants/api-messages"
 import { HTTP_STATUS } from "@/constants/http-status"
 import { resolveErrorMessage } from "@/lib/api/response"
+import { withAdmin } from "@/lib/server/with-admin"
 
 type CreatureQuery = {
     search: string
@@ -296,7 +297,7 @@ async function withImageData(rows: CreatureRow[]): Promise<CreatureRow[]> {
     )
 }
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
     const query = normalizeQuery(request)
     const forceRefresh = request.nextUrl.searchParams.get("refresh") === "1"
 
@@ -372,3 +373,5 @@ export async function GET(request: NextRequest) {
         )
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)

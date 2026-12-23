@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 
 import { HTTP_STATUS } from "@/constants/http-status"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { withAdmin } from "@/lib/server/with-admin"
 
 type GroupName = "server" | "tuning" | "gm"
 
@@ -74,7 +75,7 @@ function validateKey(raw: unknown): string {
     return key
 }
 
-export async function GET(
+async function handleGet(
     _request: NextRequest,
     { params }: { params: Promise<{ group: string }> }
 ) {
@@ -90,13 +91,19 @@ export async function GET(
         const supabase = createAdminClient()
         const { data, error } = await supabase.rpc(LIST_FNS[group])
         if (error) throw new Error(error.message)
-        return NextResponse.json({ ok: true, group, items: (data as KVRow[]) || [] })
+        return NextResponse.json({
+            ok: true,
+            group,
+            items: (data as KVRow[]) || [],
+        })
     } catch (error) {
-        return internalError(error instanceof Error ? error.message : "list failed")
+        return internalError(
+            error instanceof Error ? error.message : "list failed"
+        )
     }
 }
 
-export async function PATCH(
+async function handlePatch(
     request: NextRequest,
     { params }: { params: Promise<{ group: string }> }
 ) {
@@ -119,7 +126,9 @@ export async function PATCH(
     try {
         key = validateKey(payload.key)
     } catch (error) {
-        return badRequest(error instanceof Error ? error.message : "invalid key")
+        return badRequest(
+            error instanceof Error ? error.message : "invalid key"
+        )
     }
 
     if (payload.value === undefined) {
@@ -137,13 +146,18 @@ export async function PATCH(
 
     let category: string | null = null
     if (group === "tuning") {
-        const raw = payload.category !== undefined ? String(payload.category).trim() : ""
+        const raw =
+            payload.category !== undefined
+                ? String(payload.category).trim()
+                : ""
         if (raw) {
             if (raw.length > CATEGORY_MAX || rejectControlBytes(raw)) {
                 return badRequest("invalid category")
             }
             if (!["rates", "events", "features"].includes(raw)) {
-                return badRequest("category must be one of rates|events|features")
+                return badRequest(
+                    "category must be one of rates|events|features"
+                )
             }
             category = raw
         }
@@ -169,11 +183,13 @@ export async function PATCH(
 
         return NextResponse.json({ ok: true, group, item: row as KVRow | null })
     } catch (error) {
-        return internalError(error instanceof Error ? error.message : "patch failed")
+        return internalError(
+            error instanceof Error ? error.message : "patch failed"
+        )
     }
 }
 
-export async function DELETE(
+async function handleDelete(
     request: NextRequest,
     { params }: { params: Promise<{ group: string }> }
 ) {
@@ -196,7 +212,9 @@ export async function DELETE(
     try {
         key = validateKey(payload.key)
     } catch (error) {
-        return badRequest(error instanceof Error ? error.message : "invalid key")
+        return badRequest(
+            error instanceof Error ? error.message : "invalid key"
+        )
     }
 
     try {
@@ -209,12 +227,22 @@ export async function DELETE(
         const removed = data === true
         if (!removed) {
             return NextResponse.json(
-                { ok: false, error_code: "not_found", message: "key not found" },
+                {
+                    ok: false,
+                    error_code: "not_found",
+                    message: "key not found",
+                },
                 { status: HTTP_STATUS.NOT_FOUND }
             )
         }
         return NextResponse.json({ ok: true, group, key })
     } catch (error) {
-        return internalError(error instanceof Error ? error.message : "delete failed")
+        return internalError(
+            error instanceof Error ? error.message : "delete failed"
+        )
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)
+export const PATCH = withAdmin("owner", handlePatch)
+export const DELETE = withAdmin("owner", handleDelete)

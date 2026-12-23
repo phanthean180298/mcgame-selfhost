@@ -17,6 +17,7 @@ import {
 import { resolveErrorMessage } from "@/lib/api/response"
 import { readAdminSessionFromRequest } from "@/lib/server/admin-session"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { withAdmin } from "@/lib/server/with-admin"
 
 type AwardOptionQuery = {
     type: number
@@ -315,7 +316,7 @@ async function lookupSkillOptions(
     })
 }
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
     const session = await readAdminSessionFromRequest(request)
     if (!session) {
         return NextResponse.json(
@@ -376,3 +377,5 @@ export async function GET(request: NextRequest) {
         )
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)

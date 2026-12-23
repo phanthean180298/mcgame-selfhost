@@ -9,6 +9,7 @@ import {
 import { HTTP_STATUS } from "@/constants/http-status"
 import { readAdminSessionFromRequest } from "@/lib/server/admin-session"
 import { createClient } from "@/lib/supabase/server"
+import { withAdmin } from "@/lib/server/with-admin"
 
 type GiftCodeGenerateSpec = {
     prefix?: string
@@ -705,7 +706,7 @@ function isInvalidRequestMessage(message: string): boolean {
     )
 }
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
     const session = await readAdminSessionFromRequest(request)
     if (!session) {
         return NextResponse.json(
@@ -738,7 +739,7 @@ export async function GET(request: NextRequest) {
     }
 }
 
-export async function PATCH(request: NextRequest) {
+async function handlePatch(request: NextRequest) {
     let payload: GiftCodeCampaignToggleRequest
     try {
         payload = (await request.json()) as GiftCodeCampaignToggleRequest
@@ -835,7 +836,7 @@ export async function PATCH(request: NextRequest) {
     }
 }
 
-export async function PUT(request: NextRequest) {
+async function handlePut(request: NextRequest) {
     const session = await readAdminSessionFromRequest(request)
     if (!session) {
         return NextResponse.json(
@@ -1104,7 +1105,7 @@ export async function PUT(request: NextRequest) {
     }
 }
 
-export async function DELETE(request: NextRequest) {
+async function handleDelete(request: NextRequest) {
     const session = await readAdminSessionFromRequest(request)
     if (!session) {
         return NextResponse.json(
@@ -1231,7 +1232,7 @@ export async function DELETE(request: NextRequest) {
     }
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
     const session = await readAdminSessionFromRequest(request)
     if (!session) {
         return NextResponse.json(
@@ -1413,3 +1414,9 @@ export async function POST(request: NextRequest) {
         )
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)
+export const PATCH = withAdmin("operator", handlePatch)
+export const PUT = withAdmin("operator", handlePut)
+export const DELETE = withAdmin("operator", handleDelete)
+export const POST = withAdmin("operator", handlePost)

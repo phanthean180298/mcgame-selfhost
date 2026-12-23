@@ -12,6 +12,13 @@ export const API_MESSAGES = {
     },
     admin: {
         loginRequired: "Admin login required",
+        mfaRequired: "Two-step verification is required for this role",
+        roleForbidden: "Your account does not have permission for this",
+        crossOriginForbidden: "Request must come from the dashboard",
+        rateLimited: "Too many requests. Try again in a minute",
+        reasonRequired: "A reason of 5 to 500 characters is required",
+        actionCancelled: "Action cancelled",
+        authUnavailable: "Could not check your permissions. Try again",
         adminSecretRequired: "Admin secret is required",
         adminServerEnvRequired:
             "Set GAME_SERVER_HTTP_URL or ADMIN_SERVER_API_URL in dashboard env",

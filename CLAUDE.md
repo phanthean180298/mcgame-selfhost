@@ -101,5 +101,5 @@ Parent owns final output and cross-spawn synthesis. User instructions override.
 
 - Goal: take this server to a production game that can be run as a business. Goal, cautions and audit findings: `docs/memory/production-goal.md`. Run the 18 staged prompts with the `prod` skill (`/prod N`); index: `docs/plans/2026-12-23_01_PRODUCTION_PROMPTS.md`.
 - Commercial rights to the client, art, game data and name are unconfirmed. Do not enable real payments or a public launch until the owner confirms them.
-- Do not expose the server to the internet before prompts 3 and 4 are done: the dashboard and admin API have no auth check.
+- Do not expose the server to the internet before prompts 3 and 4 are done: the Go admin API has no auth check, and the dashboard check still needs its database table (status table in `docs/memory/production-goal.md`).
 - Reply to the owner in Vietnamese.

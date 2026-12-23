@@ -17,11 +17,11 @@ import { Label } from "@/components/ui/label"
 import { createClient } from "@/lib/supabase/client"
 import { APP_ROUTES } from "@/lib/routes"
 
-export function AdminLoginForm() {
+export function AdminLoginForm({ notice }: { notice: string | null }) {
     const router = useRouter()
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
-    const [error, setError] = useState<string | null>(null)
+    const [error, setError] = useState<string | null>(notice)
     const [isSubmitting, setIsSubmitting] = useState(false)
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {

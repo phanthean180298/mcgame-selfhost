@@ -6,10 +6,11 @@ import { ADMIN_SERVER_ENDPOINTS } from "@/lib/api/endpoints"
 import { jsonError } from "@/lib/api/response"
 import { proxyAdminServerRequest } from "@/lib/server/admin-server"
 import { readAdminSessionFromRequest } from "@/lib/server/admin-session"
+import { withAdmin } from "@/lib/server/with-admin"
 
 export const dynamic = "force-dynamic"
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
     const session = await readAdminSessionFromRequest(request)
     if (!session) {
         return jsonError({
@@ -25,3 +26,5 @@ export async function POST(request: NextRequest) {
         ADMIN_SERVER_ENDPOINTS.chat
     )
 }
+
+export const POST = withAdmin("support", handlePost)

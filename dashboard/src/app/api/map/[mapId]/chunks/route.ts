@@ -4,6 +4,7 @@ import { join } from "path"
 
 import { API_MESSAGES } from "@/constants/api-messages"
 import { HTTP_STATUS } from "@/constants/http-status"
+import { withAdmin } from "@/lib/server/with-admin"
 
 function getProjectRoot() {
     return join(process.cwd(), "..")
@@ -15,7 +16,7 @@ interface MapChunkMeta {
     filename: string
 }
 
-export async function GET(
+async function handleGet(
     request: Request,
     { params }: { params: Promise<{ mapId: string }> }
 ) {
@@ -60,3 +61,5 @@ export async function GET(
         )
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)

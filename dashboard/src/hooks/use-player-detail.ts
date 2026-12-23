@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
+import { confirmWithReason } from "@/lib/admin/reason-prompt"
 import { fetchAPI } from "@/services/api"
 import { DASHBOARD_API_ENDPOINTS } from "@/lib/api/endpoints"
 import type {
@@ -43,6 +44,7 @@ export async function executePlayerAction(
         action,
         targetId: playerId,
         payload,
+        reason: await confirmWithReason(action),
     }
 
     return fetchAPI<PlayerActionResponse>(

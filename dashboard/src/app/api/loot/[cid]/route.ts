@@ -9,6 +9,7 @@ import {
     resolveIconDirectory,
 } from "@/lib/icons/resolver"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { withAdmin } from "@/lib/server/with-admin"
 
 export const dynamic = "force-dynamic"
 
@@ -52,7 +53,9 @@ function sanitizeDrops(raw: unknown): DropInput[] | { error: string } {
             if (!Number.isFinite(itemId) || itemId < 0)
                 return { error: `row ${i}: currency awardId must be ≥ 0` }
             if (type === 30 && (itemId < 0 || itemId > 2))
-                return { error: `row ${i}: basic currency awardId must be 0..2` }
+                return {
+                    error: `row ${i}: basic currency awardId must be 0..2`,
+                }
         } else if (!Number.isFinite(itemId) || itemId <= 0) {
             return { error: `row ${i}: invalid itemId` }
         }
@@ -60,7 +63,8 @@ function sanitizeDrops(raw: unknown): DropInput[] | { error: string } {
             return { error: `row ${i}: rate must be 0–50000` }
         if (!Number.isFinite(quality) || quality < 0 || quality > 25)
             return { error: `row ${i}: quality must be 0–25` }
-        if (bind !== 0 && bind !== 1) return { error: `row ${i}: bind must be 0/1` }
+        if (bind !== 0 && bind !== 1)
+            return { error: `row ${i}: bind must be 0/1` }
         if (!Number.isFinite(type) || type < 0)
             return { error: `row ${i}: type must be ≥ 0` }
         if (!Number.isFinite(qid) || qid < -1)
@@ -75,14 +79,17 @@ function sanitizeDrops(raw: unknown): DropInput[] | { error: string } {
     return out
 }
 
-export async function GET(
+async function handleGet(
     _request: NextRequest,
     context: { params: Promise<{ cid: string }> }
 ) {
     const { cid: cidStr } = await context.params
     const cid = parseCid(cidStr)
     if (cid === null) {
-        return NextResponse.json({ error: "invalid cid" }, { status: HTTP_STATUS.BAD_REQUEST })
+        return NextResponse.json(
+            { error: "invalid cid" },
+            { status: HTTP_STATUS.BAD_REQUEST }
+        )
     }
 
     try {
@@ -97,7 +104,9 @@ export async function GET(
             supabase
                 .schema("data")
                 .from("data_tbl_creature_loot")
-                .select("id, b, item_id, qid, quality, rate, type, qty_min, qty_max")
+                .select(
+                    "id, b, item_id, qid, quality, rate, type, qty_min, qty_max"
+                )
                 .eq("cid", cid)
                 .order("id", { ascending: true }),
         ])
@@ -105,7 +114,10 @@ export async function GET(
         if (creatureRes.error) throw new Error(creatureRes.error.message)
         if (dropsRes.error) throw new Error(dropsRes.error.message)
         if (!creatureRes.data) {
-            return NextResponse.json({ error: "creature not found" }, { status: HTTP_STATUS.NOT_FOUND })
+            return NextResponse.json(
+                { error: "creature not found" },
+                { status: HTTP_STATUS.NOT_FOUND }
+            )
         }
 
         const rawDrops = (dropsRes.data || []) as Array<{
@@ -185,12 +197,18 @@ export async function GET(
             drops,
         })
     } catch (error) {
-        const message = resolveErrorMessage(error, "Không tải được chi tiết rớt vật phẩm")
-        return NextResponse.json({ error: message }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+        const message = resolveErrorMessage(
+            error,
+            "Không tải được chi tiết rớt vật phẩm"
+        )
+        return NextResponse.json(
+            { error: message },
+            { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }
+        )
     }
 }
 
-export async function PUT(
+async function handlePut(
     request: NextRequest,
     context: { params: Promise<{ cid: string }> }
 ) {
@@ -283,10 +301,16 @@ export async function PUT(
 
         return NextResponse.json({ ok: true, inserted: rows.length })
     } catch (error) {
-        const message = resolveErrorMessage(error, "Không lưu được cấu hình rớt vật phẩm")
+        const message = resolveErrorMessage(
+            error,
+            "Không lưu được cấu hình rớt vật phẩm"
+        )
         return NextResponse.json(
             { ok: false, message },
             { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }
         )
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)
+export const PUT = withAdmin("operator", handlePut)

@@ -17,6 +17,7 @@ import {
 import { resolveErrorMessage } from "@/lib/api/response"
 import { readAdminSessionFromRequest } from "@/lib/server/admin-session"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { withAdmin } from "@/lib/server/with-admin"
 
 type DbAwardRow = {
     id: number
@@ -246,7 +247,7 @@ async function resolveAwardNames(
     return nameMap
 }
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
     const session = await readAdminSessionFromRequest(request)
     if (!session) {
         return NextResponse.json(
@@ -295,7 +296,7 @@ export async function GET(request: NextRequest) {
     }
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
     const session = await readAdminSessionFromRequest(request)
     if (!session) {
         return NextResponse.json(
@@ -421,7 +422,7 @@ export async function POST(request: NextRequest) {
     }
 }
 
-export async function DELETE(request: NextRequest) {
+async function handleDelete(request: NextRequest) {
     const session = await readAdminSessionFromRequest(request)
     if (!session) {
         return NextResponse.json(
@@ -474,3 +475,7 @@ export async function DELETE(request: NextRequest) {
         )
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)
+export const POST = withAdmin("operator", handlePost)
+export const DELETE = withAdmin("operator", handleDelete)

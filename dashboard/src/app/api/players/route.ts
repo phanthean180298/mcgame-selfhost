@@ -7,6 +7,8 @@ import { jsonError, resolveErrorMessage } from "@/lib/api/response"
 import { fetchAdminServerJSON } from "@/lib/server/admin-server"
 import { readAdminSessionFromRequest } from "@/lib/server/admin-session"
 import { createAdminClient } from "@/lib/supabase/admin"
+import type { AdminSession } from "@/lib/admin-auth"
+import { withAdmin } from "@/lib/server/with-admin"
 
 type PlayerListQuery = {
     search: string
@@ -104,10 +106,9 @@ function parsePlayerListQuery(request: NextRequest): PlayerListQuery {
     }
 }
 
-async function loadOnlineSessions(session: {
-    secret: string
-    user: string
-}): Promise<Map<number, OnlineSessionItem>> {
+async function loadOnlineSessions(
+    session: AdminSession
+): Promise<Map<number, OnlineSessionItem>> {
     try {
         const payload = await fetchAdminServerJSON<OnlineSessionsResponse>(
             session,
@@ -188,7 +189,7 @@ function mapPlayerItem(
     }
 }
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
     const session = await readAdminSessionFromRequest(request)
     if (!session) {
         return jsonError({
@@ -293,3 +294,5 @@ export async function GET(request: NextRequest) {
         })
     }
 }
+
+export const GET = withAdmin("viewer", handleGet)
