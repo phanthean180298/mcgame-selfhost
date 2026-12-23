@@ -171,7 +171,7 @@ func (s *Service) completeLoopChildQuest(ctx context.Context, charID int64, ques
 		return nil, nil, pkgerrors.ErrInvalidInput
 	}
 
-	rewards, err := s.applyRewards(ctx, charID, questID, qp.CompletionCount)
+	rewards, err := s.applyRewardsWith(ctx, charID, questID, qp.CompletionCount, loopBonusFor(state.LoopID, state.Ft+1))
 	if err != nil {
 		s.logger.Error("Failed to apply loop child rewards", zap.Error(err))
 	}

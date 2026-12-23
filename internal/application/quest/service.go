@@ -1158,6 +1158,10 @@ func (s *Service) AbandonGuildQuests(ctx context.Context, charID int64) ([]int, 
 }
 
 func (s *Service) applyRewards(ctx context.Context, charID int64, questID int, completionCount int) (map[string]interface{}, error) {
+	return s.applyRewardsWith(ctx, charID, questID, completionCount, loopBonus{})
+}
+
+func (s *Service) applyRewardsWith(ctx context.Context, charID int64, questID int, completionCount int, bonus loopBonus) (map[string]interface{}, error) {
 	if s.gameDataManager == nil {
 		return nil, errors.New("game data manager not set")
 	}
@@ -1166,7 +1170,7 @@ func (s *Service) applyRewards(ctx context.Context, charID int64, questID int, c
 	}
 
 	// 1. Get Award Data
-	awards := s.gameDataManager.GetQuestAwards(questID)
+	awards := append(append([]*models.QuestAwardTemplate{}, s.gameDataManager.GetQuestAwards(questID)...), bonus.items...)
 	questTpl := s.gameDataManager.GetQuest(questID)
 
 	s.logger.Debug("Applying rewards",
@@ -1200,6 +1204,12 @@ func (s *Service) applyRewards(ctx context.Context, charID int64, questID int, c
 		}
 	}
 	_ = completionCount
+	petExp := totalExp + levelShare(predef.BasicGetExp, char.Level, bonus.exp)
+	if bonus.petExp && !s.petMayFindBack(ctx, char) {
+		petExp = totalExp
+	}
+	totalExp += bonus.playerExp(char)
+	bonusSilver := levelShare(predef.BasicGetMoney, char.Level, bonus.silver)
 
 	itemsToGive := make([]map[string]interface{}, 0)
 	notifiedItems := make([]map[string]interface{}, 0)
@@ -1389,6 +1399,11 @@ func (s *Service) applyRewards(ctx context.Context, charID int64, questID int, c
 		}
 	}
 
+	if bonusSilver > 0 {
+		char.MoneyBind += bonusSilver
+		currencyChanges["moneyBind"] += bonusSilver
+	}
+
 	oldClassRank := char.ClassRank
 	char.QuestN++
 	if isClassQuest && char.ClassRank < classRankMax {
@@ -1401,7 +1416,7 @@ func (s *Service) applyRewards(ctx context.Context, charID int64, questID int, c
 
 	var activePetReward map[string]interface{}
 	activePetLeveledUp := false
-	if totalExp > 0 && s.petService != nil {
+	if petExp > 0 && s.petService != nil {
 		activePet, err := s.petService.GetActivePet(ctx, charID)
 		if err != nil {
 			s.logger.Warn("Failed to load active pet for quest exp reward",
@@ -1409,7 +1424,7 @@ func (s *Service) applyRewards(ctx context.Context, charID int64, questID int, c
 				zap.Int("quest_id", questID),
 				zap.Error(err))
 		} else if activePet != nil {
-			updatedPet, petLeveledUp, err := s.petService.GainExperience(ctx, charID, activePet.ID, totalExp)
+			updatedPet, petLeveledUp, err := s.petService.GainExperience(ctx, charID, activePet.ID, petExp)
 			if err != nil {
 				s.logger.Warn("Failed to grant quest exp reward to active pet",
 					zap.Int64("character_id", charID),

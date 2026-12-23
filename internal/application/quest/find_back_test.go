@@ -76,7 +76,8 @@ func TestFindBack_PaysOnceForSilverOrGold(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if res.PlayerExp != tc.exp || char.Money != tc.silver || char.Gold != tc.gold {
+			want := tc.exp + loopTotalExp(4, 10, 60)*tc.exp/1000
+			if diff := res.PlayerExp - want; diff < -1 || diff > 1 || char.Money != tc.silver || char.Gold != tc.gold {
 				t.Fatalf("exp %d money %d gold %d", res.PlayerExp, char.Money, char.Gold)
 			}
 			if _, err := svc.FindBack(context.Background(), 1, FindBackOrderKind, tc.pay); err != ErrFindBackNothing {

@@ -278,7 +278,7 @@ func (s *Service) roundExp(char *character.Character, rule findBackRule) int64 {
 	if loop == nil {
 		return 0
 	}
-	return averageExp(s.gameDataManager.GetLoopChildren(loopChildPool(rule.loopID)), char) * int64(loop.Num)
+	return averageExp(s.gameDataManager.GetLoopChildren(loopChildPool(rule.loopID)), char)*int64(loop.Num) + loopTotalExp(rule.loopID, int(loop.Num), char.Level)
 }
 
 func (s *Service) bountyExp(char *character.Character) int64 {
