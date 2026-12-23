@@ -12,8 +12,8 @@ import (
 	appitem "mcgame-server/internal/application/item"
 	apppet "mcgame-server/internal/application/pet"
 	appquest "mcgame-server/internal/application/quest"
-	appsb "mcgame-server/internal/application/scheduleboss"
 	appscene "mcgame-server/internal/application/scene"
+	appsb "mcgame-server/internal/application/scheduleboss"
 	"mcgame-server/internal/gamedata"
 	redisstore "mcgame-server/internal/infrastructure/persistence/redis"
 	"mcgame-server/internal/infrastructure/rtmp"
@@ -32,6 +32,7 @@ type Handler struct {
 	groupService        *appgroup.Service
 	scheduleBoss        *appsb.Service
 	activityHandler     onlineRewardSender
+	maze                mazeGates
 	gameData            *gamedata.Manager
 	sceneManager        *rtmp.SceneManager
 	rtmpServer          *rtmp.Server

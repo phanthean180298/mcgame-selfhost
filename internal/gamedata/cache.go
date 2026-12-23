@@ -1725,3 +1725,13 @@ func (c *Cache) GetSublimationPet(level int) *models.SublimationPetTemplate {
 	defer c.mu.RUnlock()
 	return c.sublimationPet[level]
 }
+
+func (c *Cache) AnswerIDs() []int {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	ids := make([]int, 0, len(c.answers))
+	for id := range c.answers {
+		ids = append(ids, id)
+	}
+	return ids
+}

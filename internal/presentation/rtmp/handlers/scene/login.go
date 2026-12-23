@@ -186,6 +186,11 @@ func (h *Handler) SceneChange(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	if ctx.Connection.IsInBattle() {
 		return nil, pkgerrors.ErrInBattle
 	}
+	if h.maze != nil {
+		if taken, err := h.maze.TakeMazeGate(ctx, characterID, oldRoomID, gateID); taken || err != nil {
+			return nil, err
+		}
+	}
 	if !h.gateInReach(ctx, characterID, oldRoomID, gateID) {
 		return nil, pkgerrors.ErrInvalidTeleport
 	}

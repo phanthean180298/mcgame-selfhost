@@ -1,6 +1,6 @@
 // Open-sourced by BaoLT
 
-// Combat recovery and relive handlers. The maze, the free revive and the revive
+// Combat recovery and relive handlers. The free revive and the revive
 // inside a boss fight are not built. The client never offers them, and the old answers healed anyone
 // who asked, so those calls are refused.
 package combat
@@ -15,10 +15,6 @@ import (
 )
 
 const reviveItemID = 721
-
-func (h *Handler) MazeRecover(*rtmp.RPCContext, []interface{}) (interface{}, error) {
-	return nil, pkgerrors.ErrMethodNotFound
-}
 
 func (h *Handler) BBGoldRelive(*rtmp.RPCContext, []interface{}) (interface{}, error) {
 	return nil, pkgerrors.ErrMethodNotFound

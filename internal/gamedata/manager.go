@@ -87,6 +87,10 @@ func (m *Manager) GetAllClasses() []*models.ClassTemplate {
 	return m.cache.GetAllClasses()
 }
 
+func (m *Manager) AnswerIDs() []int {
+	return m.cache.AnswerIDs()
+}
+
 func (m *Manager) GetCreature(id int) *models.CreatureTemplate {
 	return m.cache.GetCreature(id)
 }

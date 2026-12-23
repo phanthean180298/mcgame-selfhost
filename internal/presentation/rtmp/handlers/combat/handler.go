@@ -110,7 +110,6 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("addGuildSkill", h.AddGuildSkill)
 	dispatcher.Register("addTrainingSkill", h.AddTrainingSkill)
 	dispatcher.Register("reliveSwitch", h.ReliveSwitch)
-	dispatcher.Register("mazeRecover", h.MazeRecover)
 	dispatcher.Register("bbGoldRelive", h.BBGoldRelive)
 	dispatcher.Register("bbNormalRelive", h.BBNormalRelive)
 	dispatcher.Register("freeRelive", h.FreeRelive)

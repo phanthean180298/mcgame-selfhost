@@ -8,6 +8,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"math/rand/v2"
 	"os"
 	"os/signal"
 	"strconv"
@@ -45,6 +46,7 @@ import (
 	appmagicweapon "mcgame-server/internal/application/magicweapon"
 	appmail "mcgame-server/internal/application/mail"
 	appmarriage "mcgame-server/internal/application/marriage"
+	"mcgame-server/internal/application/maze"
 	appmedal "mcgame-server/internal/application/medal"
 	appmoderation "mcgame-server/internal/application/moderation"
 	appmonsterheart "mcgame-server/internal/application/monsterheart"
@@ -802,6 +804,8 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	activityHandler.SetOfflineDelegationService(offlineDelegationService)
 	activityHandler.SetBossDailyService(bossDailyService)
 	activityHandler.SetTrialsService(trials.NewService(activityStates))
+	activityHandler.SetMaze(maze.NewService(activityStates, rand.IntN), sceneHandler, petService)
+	sceneHandler.SetMazeGates(activityHandler)
 	activityHandler.SetCombatService(combatService)
 	activityHandler.SetBattleService(battleService)
 	activityHandler.SetCharacterRepository(characterRepo)

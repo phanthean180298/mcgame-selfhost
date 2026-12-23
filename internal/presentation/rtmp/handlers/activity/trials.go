@@ -84,6 +84,11 @@ func (h *Handler) refuseTrials(ctx *rtmp.RPCContext, characterID int64, err erro
 	return nil, nil
 }
 
+func plainMonsterName(name string) string {
+	name, _, _ = strings.Cut(name, "【")
+	return strings.TrimSpace(name)
+}
+
 func (h *Handler) trialEnemies(floor trials.Floor) []appcombat.NPCTemplateData {
 	enemies := make([]appcombat.NPCTemplateData, 0, len(floor.Boss)+len(floor.Creatures))
 	add := func(ids []int, bossFlag int) {
@@ -94,8 +99,7 @@ func (h *Handler) trialEnemies(floor trials.Floor) []appcombat.NPCTemplateData {
 			}
 			enemy := appcombat.CalculateCreatureStats(creature, floor.Level)
 			enemy.ID, enemy.BossFlag = id, bossFlag
-			name, _, _ := strings.Cut(enemy.Name, "【")
-			enemy.Name = strings.TrimSpace(name)
+			enemy.Name = plainMonsterName(enemy.Name)
 			enemies = append(enemies, enemy)
 		}
 	}

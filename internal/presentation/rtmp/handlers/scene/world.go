@@ -166,6 +166,10 @@ func (h *Handler) CreateBoss(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		return nil, err
 	}
 
+	if h.maze != nil {
+		h.maze.ShowMazeGates(ctx.Context, ctx.Connection, characterID, char.MapID)
+	}
+
 	if h.gameData == nil {
 		h.logger.Warn("Game data manager not set, cannot load bosses")
 		if sendErr := ctx.Connection.SendCallback("onCreateBoss", map[string]interface{}{}); sendErr != nil {
