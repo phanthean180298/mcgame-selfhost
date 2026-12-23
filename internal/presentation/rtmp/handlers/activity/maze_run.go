@@ -65,7 +65,7 @@ func (h *Handler) ShowMazeGates(ctx context.Context, conn *rtmp.Connection, char
 		gates = append(gates, map[string]interface{}{
 			"iData": map[string]interface{}{
 				"id": mazeGateID + cell, "tid": mazeGateTID, "name": "Mê Trận", "posMapId": mapID,
-				"posX": spot[0], "posY": spot[1], "posDir": 0, "colorCode": 0, "brightCode": 0,
+				"posX": spot[0], "posY": spot[1], "posDir": 0, "layer": 0, "colorCode": 0, "brightCode": 0,
 			},
 			"tData": map[string]interface{}{
 				"id": mazeGateTID, "kind": 20, "type": 3, "resCode": int64(mazeGateRes), "colorCode": 0, "brightCode": 0,
