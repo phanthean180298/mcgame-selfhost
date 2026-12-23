@@ -7,6 +7,9 @@ import { getAdminDisplayName } from "@/lib/admin-auth"
 import { APP_ROUTES } from "@/lib/routes"
 import { resolveAdminAccess } from "@/lib/server/admin-session"
 
+/** Access is checked per request; a prerendered page would freeze the build-time "no session". */
+export const dynamic = "force-dynamic"
+
 export default async function DashboardLayout({
     children,
 }: {

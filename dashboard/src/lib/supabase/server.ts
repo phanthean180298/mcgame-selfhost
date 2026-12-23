@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 
 import {
+    AUTH_COOKIE_OPTIONS,
     getSupabaseServerUrl,
     getSupabasePublishableKey,
 } from "@/lib/supabase/env"
@@ -13,6 +14,7 @@ export async function createClient() {
         getSupabaseServerUrl(),
         getSupabasePublishableKey(),
         {
+            cookieOptions: AUTH_COOKIE_OPTIONS,
             cookies: {
                 getAll() {
                     return cookieStore.getAll()

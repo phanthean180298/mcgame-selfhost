@@ -1,3 +1,9 @@
+/**
+ * The library names the cookie after the Supabase host. In Docker the browser uses localhost and the
+ * server uses api-gw, so without one fixed name the server never sees the browser's session.
+ */
+export const AUTH_COOKIE_OPTIONS = { name: "sb-mcgame-auth-token" } as const
+
 export function getSupabasePublicUrl(): string {
     return process.env.NEXT_PUBLIC_SUPABASE_URL!
 }

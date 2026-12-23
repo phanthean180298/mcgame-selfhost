@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 
 import {
+    AUTH_COOKIE_OPTIONS,
     getSupabaseServerUrl,
     getSupabasePublishableKey,
 } from "@/lib/supabase/env"
@@ -33,6 +34,7 @@ export async function updateSession(request: NextRequest) {
         getSupabaseServerUrl(),
         getSupabasePublishableKey(),
         {
+            cookieOptions: AUTH_COOKIE_OPTIONS,
             cookies: {
                 getAll() {
                     return request.cookies.getAll()
