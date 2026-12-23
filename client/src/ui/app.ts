@@ -64,11 +64,11 @@ export function startApp(host: HTMLElement, { url, createView, createSocket }: A
       case "ended":
         return mount("ended", endedScreen(session), (next) => (next.phase === "ended" ? next : undefined));
       case "world": {
-        const kind = `world:${state.world.me.actor.id}`;
+        const kind = `world:${state.play.world.me.actor.id}`;
         if (mounted?.kind === kind) return mounted;
-        return mount(kind, worldScreen(session, createView, { world: state.world, isLive: true }), (next) => {
-          if (next.phase === "world") return { world: next.world, isLive: true };
-          return next.phase === "reconnecting" && next.world ? { world: next.world, isLive: false } : undefined;
+        return mount(kind, worldScreen(session, createView, { play: state.play, isLive: true }), (next) => {
+          if (next.phase === "world") return { play: next.play, isLive: true };
+          return next.phase === "reconnecting" && next.play ? { play: next.play, isLive: false } : undefined;
         });
       }
       case "reconnecting":
@@ -83,7 +83,7 @@ export function startApp(host: HTMLElement, { url, createView, createSocket }: A
     linkNote.hidden = !isReconnecting;
     place.inert = isReconnecting;
     if (!isReconnecting) return;
-    setText(linkText, state.world ? text("link.lost", { attempt: state.attempt + 1 }) : text("link.connecting"));
+    setText(linkText, state.play ? text("link.lost", { attempt: state.attempt + 1 }) : text("link.connecting"));
   };
 
   const session = new Session(url, { onState: render, onNotice: say, onRefused: (code) => say(problemText(code)) }, createSocket);

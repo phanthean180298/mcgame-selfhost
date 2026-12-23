@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { Play } from "../src/play/play.ts";
 import { Session } from "../src/session/session.ts";
-import { entered, FakeServer, HERO, no, ok } from "./fakeServer.ts";
+import { battleStart, entered, FakeServer, HERO, no, ok } from "./fakeServer.ts";
 
 const start = () => {
   const server = new FakeServer();
@@ -22,7 +23,7 @@ describe("signing in", () => {
   test("shows the characters", async () => {
     const { session } = start();
     await session.signIn("a", "secret", false);
-    expect(session.state).toMatchObject({ phase: "characters", characters: [HERO], isBusy: false });
+    expect(session.state).toMatchObject({ phase: "characters", list: { characters: [HERO] }, isBusy: false });
   });
 
   test("asks before taking over, on the same connection", async () => {
@@ -66,7 +67,7 @@ describe("characters", () => {
     server.rules["character.create"] = () => ok({ characters: [HERO, { ...HERO, id: "3" }] });
     await vi.advanceTimersByTimeAsync(5300);
     await session.createCharacter("Mơ", 1, "female");
-    expect(session.state).toMatchObject({ characters: [{ id: HERO.id }, { id: "3" }] });
+    expect(session.state).toMatchObject({ list: { characters: [{ id: HERO.id }, { id: "3" }] } });
   });
 
   test("entering waits and retries after too_fast", async () => {
@@ -93,9 +94,11 @@ describe("characters", () => {
 describe("in the world", () => {
   test("a gate brings a new world", async () => {
     const { session, server } = await inWorld();
-    const before = session.state;
+    const { play } = session.state as { play: Play };
+    const before = play.world;
     server.socket.push({ event: "world.entered", data: entered() });
-    expect(session.state).not.toBe(before);
+    expect(session.state).toMatchObject({ phase: "world" });
+    expect(play.world).not.toBe(before);
   });
 
   test("passes on notices and ignores events it does not know", async () => {
@@ -130,6 +133,18 @@ describe("losing the connection", () => {
     session.retryNow();
     await vi.advanceTimersByTimeAsync(1);
     expect(session.state.phase).toBe("world");
+  });
+
+  test("keeps the chat, and goes straight back into a battle that waited", async () => {
+    const { session, server } = await inWorld();
+    server.socket.push({ event: "chat.message", data: { scope: "map", actorId: "2", name: "Tèo", text: "chào" } });
+    server.rules["character.enter"] = () =>
+      ok({}, [{ event: "world.entered", data: entered() }, { event: "battle.started", data: battleStart({ resumed: true }) }]);
+    server.socket.drop();
+    await vi.advanceTimersByTimeAsync(1100);
+    const { play } = session.state as { play: Play };
+    expect(play.chat).toHaveLength(1);
+    expect(play.battle?.phase).toBe("choosing");
   });
 
   test("stops when the password no longer works", async () => {

@@ -2,10 +2,10 @@ import { expect, test } from "@playwright/test";
 
 const SHOTS = process.env.E2E_SHOTS;
 
-/** Uses a name of spaces only, which the server refuses, so that no character is added to the shared test account. */
+/** Uses a name of spaces only, which the server refuses, so that no character is added to the test account. */
 test("a bad name is refused, and the button waits before the next try", async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("Tài khoản").fill("admin2");
+  await page.getByLabel("Tài khoản").fill("client3");
   await page.getByLabel("Mật khẩu").fill(process.env.E2E_PASSWORD ?? "123456");
   await page.getByRole("button", { name: "Đăng nhập" }).tap();
   await page.getByRole("button", { name: "Tạo nhân vật" }).tap();

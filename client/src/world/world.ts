@@ -16,6 +16,7 @@ const MAX_STEP_MS = 1000;
 export interface WorldPort {
   move(point: Point): Promise<unknown>;
   useGate(gateId: string): Promise<unknown>;
+  goSafe(): Promise<unknown>;
   onRefused(code: ErrorCode): void;
 }
 
@@ -27,9 +28,11 @@ export class World {
   private accepted: Point;
   private isLed = false;
   private isBusy = false;
+  private isHeld = false;
   private gateId: string | undefined;
   private nextMoveAt: number;
   private nextGateAt: number;
+  private nextSafeAt = 0;
   private lastTick: number | undefined;
 
   constructor(
@@ -82,6 +85,31 @@ export class World {
     this.self = placedAt(this.self, this.self.at);
   }
 
+  /** A battle has begun: nobody walks until `release`. */
+  hold(): void {
+    this.stop();
+    this.isHeld = true;
+  }
+
+  release(): void {
+    this.isHeld = false;
+    this.nextMoveAt = this.now() + MOVE_GAP_MS;
+  }
+
+  /** The server answers with an instant move of this character. */
+  async goSafe(): Promise<void> {
+    if (this.isHeld || this.now() < this.nextSafeAt) return;
+    this.stop();
+    this.nextSafeAt = this.now() + GATE_GAP_MS;
+    try {
+      await this.port.goSafe();
+    } catch (error) {
+      if (error instanceof RefusedError) this.port.onRefused(error.code);
+    } finally {
+      this.nextMoveAt = this.now() + MOVE_GAP_MS;
+    }
+  }
+
   handle(message: EventMessage): void {
     switch (message.event) {
       case "world.actor_joined": {
@@ -121,12 +149,13 @@ export class World {
   }
 
   private headTo(point: Point): void {
+    if (this.isHeld) return;
     this.isLed = false;
     this.self = headingTo(this.self, clampToMap(point, this.map), WALK_SPEED);
   }
 
   private report(now: number): void {
-    if (this.isBusy || this.isLed) return;
+    if (this.isBusy || this.isLed || this.isHeld) return;
     const gate = this.map.gates.find((candidate) => candidate.id === this.gateId);
     if (gate && distance(this.accepted, gate) <= GATE_REACH) {
       if (now >= this.nextGateAt) void this.sendGate(gate.id);
@@ -144,7 +173,7 @@ export class World {
     } catch (error) {
       if (error instanceof RefusedError) this.putBack(error.code);
     } finally {
-      this.nextMoveAt = this.now() + MOVE_GAP_MS;
+      this.nextMoveAt = Math.max(this.nextMoveAt, this.now() + MOVE_GAP_MS);
       this.isBusy = false;
     }
   }
@@ -176,6 +205,6 @@ export class World {
       return;
     }
     this.gateId = undefined;
-    this.port.onRefused(code);
+    if (!this.isHeld) this.port.onRefused(code);
   }
 }

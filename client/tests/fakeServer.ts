@@ -1,4 +1,4 @@
-import type { ErrorCode, EventMessage, OperationName, WorldEntered } from "@protocol";
+import type { BattleRound, BattleStarted, ErrorCode, EventMessage, Fighter, OperationName, Step, WorldEntered } from "@protocol";
 
 interface Request {
   id: number;
@@ -21,6 +21,21 @@ export const entered = (over: Partial<WorldEntered> = {}): WorldEntered => ({
   ...over,
 });
 
+export const fighter = (over: Partial<Fighter>): Fighter => ({
+  place: 0, side: "enemy", kind: "monster", actorId: "", ownerId: "", monsterId: 4, name: "", boss: false,
+  level: 1, hp: 50, hpMax: 50, mp: 0, mpMax: 0, ...over,
+});
+export const ME = fighter({ place: 12, side: "ally", kind: "player", actorId: HERO.id, name: HERO.name, hp: 100, hpMax: 100, mp: 20, mpMax: 20 });
+export const battleStart = (over: Partial<BattleStarted> = {}): BattleStarted => ({
+  resumed: false, round: 1, ownPlace: 12, turnSeconds: 30, fighters: [fighter({}), fighter({ place: 3 }), ME], ...over,
+});
+export const step = (over: Partial<Step>): Step => ({
+  kind: "attack", place: 12, target: 0, skillId: 0, amount: 10, critical: false, missed: false, blocked: false, targetHp: 40, ...over,
+});
+export const battleRound = (over: Partial<BattleRound> = {}): BattleRound => ({
+  round: 1, steps: [step({})], fighters: [fighter({ hp: 40 }), fighter({ place: 3 }), ME], ended: false, outcome: "", ...over,
+});
+
 /** Stands in for the browser's socket and answers like the server described in docs/protocol. */
 export class FakeServer {
   readonly requests: Request[] = [];
@@ -29,9 +44,11 @@ export class FakeServer {
   rules: Partial<Record<OperationName, Rule>> = {
     "session.hello": () => ok({ protocol: 1, serverTime: 0 }),
     "session.ping": () => ok({ serverTime: 0 }),
-    "session.sign_in": () => ok({ characters: [HERO] }),
+    "session.sign_in": () => ok({ characters: [HERO], limit: 4 }),
     "character.enter": () => ok({}, [{ event: "world.entered", data: entered() }]),
     "world.move": () => ok(),
+    "battle.skills": () => ok({ skills: [{ id: 5, level: 1, mpCost: 8, target: "self" }] }),
+    "bag.list": () => ok({ items: [] }),
   };
 
   readonly createSocket = (): WebSocket => {

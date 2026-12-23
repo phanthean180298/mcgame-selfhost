@@ -1,4 +1,4 @@
-import type { Body } from "@protocol";
+import type { Body, Fighter, ItemKind } from "@protocol";
 import pack from "@pack/pack.json";
 import texts from "@pack/text.vi.json";
 
@@ -42,6 +42,27 @@ export const bodyUrl = (body: Body, profession: number): string =>
   artUrl(pack.bodies[body] ?? pack.bodies.male, professionOf(profession).color);
 export const iconUrl = (profession: number): string =>
   artUrl(professionOf(profession).icon, professionOf(profession).color);
+interface Named {
+  readonly name: string;
+  readonly art: string;
+}
+const monsters: Readonly<Record<string, Named>> = pack.monsters;
+const skillNames: Readonly<Record<string, string>> = pack.skills;
+const itemNames: Readonly<Record<ItemKind, Readonly<Record<string, string>>>> = pack.items;
+
+/** Until a monster has its own entry in the pack it borrows one of the stand-ins, always the same one. */
+const monsterOf = (id: number): Named =>
+  monsters[id] ?? pack.monsterKinds[Math.abs(id) % pack.monsterKinds.length] ?? { name: "?", art: "monster-leaf.svg" };
+
+export const fighterName = (fighter: Fighter): string => fighter.name || monsterOf(fighter.monsterId).name;
+export const petUrl = (): string => artUrl(pack.pet);
+export const monsterUrl = (monsterId: number): string => artUrl(monsterOf(monsterId).art);
+export const skillName = (id: number): string => skillNames[id] ?? text("battle.skillName", { id });
+export const itemName = (kind: ItemKind, itemId: number): string =>
+  itemNames[kind]?.[itemId] ?? text("bag.item", { kind: pack.itemKinds[kind]?.name ?? "?", id: itemId });
+export const itemUrl = (kind: ItemKind): string => artUrl(pack.itemKinds[kind]?.art ?? "item-material.svg");
+export const qualityColor = (quality: number): string =>
+  pack.qualityColors[Math.min(Math.max(quality, 0), pack.qualityColors.length - 1)] ?? "#6b6257";
 export const mapName = (id: number): string => mapNames[id] ?? text("world.map", { id });
 export const groundColor = (mapId: number): string =>
   pack.grounds[Math.abs(mapId) % pack.grounds.length] ?? "#cfd8a4";

@@ -1,8 +1,13 @@
-import { iconUrl, mapName, professionOf, text } from "../content/pack.ts";
+import { text } from "../content/pack.ts";
+import type { Play } from "../play/play.ts";
 import type { Session } from "../session/session.ts";
 import type { CreateView, WorldView } from "../world/view.ts";
-import type { World } from "../world/world.ts";
-import { el, image, setText } from "./dom.ts";
+import { bagPanel } from "./bagPanel.ts";
+import { battleScene, type BattleScene } from "./battleScene.ts";
+import { chatPanel } from "./chatPanel.ts";
+import { el } from "./dom.ts";
+import { hud } from "./hud.ts";
+import type { Panel } from "./panel.ts";
 import type { Screen } from "./screen.ts";
 import { worldInput } from "./worldInput.ts";
 
@@ -10,71 +15,69 @@ import { worldInput } from "./worldInput.ts";
 const HIDDEN_TICK_MS = 500;
 
 export interface WorldScreenState {
-  readonly world: World;
+  readonly play: Play;
   readonly isLive: boolean;
 }
 
-export function worldScreen(
-  session: Session,
-  createView: CreateView,
-  first: WorldScreenState,
-): Screen<WorldScreenState> {
+export function worldScreen(session: Session, createView: CreateView, first: WorldScreenState): Screen<WorldScreenState> {
   let state = first;
   let view: WorldView | undefined;
+  let panel: Panel | undefined;
+  let scene: BattleScene | undefined;
+  let shownBattle: Play["battle"];
   let isGone = false;
   let frame = 0;
   const stage = el("div", { className: "stage", tabIndex: 0, attrs: { role: "application", "aria-label": text("world.label") } });
-  const place = el("strong");
-  const company = el("span");
-  const gateButton = el("button", { type: "button", className: "button primary gate-button", hidden: true });
-  const menu = el("details", { className: "menu" });
-  const change = el("button", { type: "button", className: "button" }, text("world.changeCharacter"));
-  const signOut = el("button", { type: "button", className: "button quiet" }, text("common.signOut"));
-  menu.append(el("summary", { className: "button" }, text("world.menu")), el("div", {}, change, signOut));
-  change.addEventListener("click", () => session.changeCharacter());
-  signOut.addEventListener("click", () => session.signOut());
-  gateButton.addEventListener("click", () => {
-    const gate = state.world.gateInReach;
-    if (gate && state.isLive) state.world.passGate(gate.id);
+
+  const closePanel = (): void => {
+    panel?.root.remove();
+    panel = undefined;
+    stage.focus({ preventScroll: true });
+  };
+  const openPanel = (make: (play: Play, onClose: () => void) => Panel): void => {
+    panel?.root.remove();
+    panel = make(state.play, closePanel);
+    root.append(panel.root);
+    panel.root.querySelector("button")?.focus({ preventScroll: true });
+  };
+  const display = hud(first.play, {
+    onBag: () => openPanel(bagPanel),
+    onChat: () => openPanel(chatPanel),
+    onChangeCharacter: () => session.changeCharacter(),
+    onSignOut: () => session.signOut(),
   });
+  const map = el("div", { className: "map-layer" }, stage, ...display.parts);
+  const root = el("main", { className: "world" }, map);
+  const input = worldInput(stage, () => state.play.world, () => view);
 
-  const { actor } = first.world.me;
-  const root = el(
-    "main",
-    { className: "world" },
-    stage,
-    el(
-      "div",
-      { className: "badge me" },
-      image(iconUrl(actor.profession), 32, 32),
-      el("div", {}, el("strong", {}, actor.name), el("span", {}, `${text("characters.level", { level: actor.level })} · ${professionOf(actor.profession).name}`)),
-    ),
-    el("div", { className: "badge place" }, place, company),
-    menu,
-    gateButton,
-  );
-  const input = worldInput(stage, () => state.world, () => view);
-
-  const refreshHud = (): void => {
-    const { world, isLive } = state;
-    const count = world.otherCount;
-    const gate = isLive ? world.gateInReach : undefined;
-    setText(place, mapName(world.map.id));
-    setText(company, count > 0 ? text("world.others", { count }) : text("world.alone"));
-    gateButton.hidden = !gate;
-    if (gate) setText(gateButton, text("world.gate", { map: mapName(gate.toMapId) }));
+  const followBattle = (): void => {
+    const { battle } = state.play;
+    if (battle !== shownBattle) {
+      shownBattle = battle;
+      scene?.root.remove();
+      scene = battle && battleScene(state.play, battle);
+      map.inert = battle !== undefined;
+      if (scene) {
+        if (panel) closePanel();
+        root.append(scene.root);
+      } else stage.focus({ preventScroll: true });
+    }
+    scene?.update();
   };
   const tick = (now: number): void => {
-    if (state.isLive) {
-      input.steer(now);
-      state.world.tick();
+    const { play, isLive } = state;
+    if (isLive) {
+      if (!play.battle && !play.isDefeated) input.steer(now);
+      play.tick();
     }
-    refreshHud();
-    view?.draw(state.world, now);
+    followBattle();
+    display.update(play, isLive);
+    panel?.update();
+    if (!play.battle) view?.draw(play.world, now);
     frame = requestAnimationFrame(tick);
   };
   const hiddenTimer = setInterval(() => {
-    if (document.hidden && state.isLive) state.world.tick();
+    if (document.hidden && state.isLive) state.play.tick();
   }, HIDDEN_TICK_MS);
 
   createView(stage)

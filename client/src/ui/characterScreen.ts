@@ -28,11 +28,12 @@ export function characterScreen(session: Session): Screen<StateOf<"characters">>
   const list = el("ul", { className: "characters" });
   const empty = el("p", {}, text("characters.empty"));
   const create = el("button", { type: "button", className: "button" }, text("characters.new"));
+  const full = el("p", { hidden: true });
   const signOut = el("button", { type: "button", className: "button quiet" }, text("common.signOut"));
   const chooser = el(
     "section",
     { className: "chooser" },
-    el("header", {}, el("h1", {}, text("characters.heading")), create, signOut),
+    el("header", {}, el("h1", {}, text("characters.heading")), full, create, signOut),
     empty,
     list,
   );
@@ -57,16 +58,21 @@ export function characterScreen(session: Session): Screen<StateOf<"characters">>
     update(state) {
       if (state === latest) return;
       latest = state;
-      if (count !== undefined && state.characters.length > count) {
+      const { characters, limit } = state.list;
+      const isFull = characters.length >= limit;
+      if (count !== undefined && characters.length > count) {
         form.root.reset();
         form.root.dispatchEvent(new Event("change"));
         show(false);
       }
-      count = state.characters.length;
+      count = characters.length;
       empty.hidden = count > 0;
       create.disabled = state.isBusy;
+      create.hidden = isFull;
+      full.hidden = !isFull;
+      setText(full, text("characters.full", { limit }));
       list.replaceChildren(
-        ...state.characters.map((character) => card(character, state.isBusy, () => void session.enter(character.id))),
+        ...characters.map((character) => card(character, state.isBusy, () => void session.enter(character.id))),
       );
       setText(problem, state.problem ? problemText(state.problem) : "");
       form.update(state.isBusy, state.canCreateAt);

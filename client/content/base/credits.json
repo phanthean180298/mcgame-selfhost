@@ -1,6 +1,70 @@
 {
   "assets": [
     {
+      "file": "art/monster-leaf.svg",
+      "title": "monster-leaf",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/monster-jar.svg",
+      "title": "monster-jar",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/monster-lamp.svg",
+      "title": "monster-lamp",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/pet-calf.svg",
+      "title": "pet-calf",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/item-consumable.svg",
+      "title": "item-consumable",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/item-equipment.svg",
+      "title": "item-equipment",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/item-material.svg",
+      "title": "item-material",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
+      "file": "art/item-quest.svg",
+      "title": "item-quest",
+      "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",
+      "made": "2026-12-23",
+      "licence": "Hình tạm của dự án, do AI tạo, không dựa trên ảnh nào",
+      "source": "Tự làm"
+    },
+    {
       "file": "art/body-male.svg",
       "title": "body-male",
       "author": "Claude (AI), vẽ bằng mã SVG cho dự án này",

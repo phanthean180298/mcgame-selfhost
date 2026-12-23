@@ -11,6 +11,7 @@ function visit(over = {}) {
   const port = {
     move: vi.fn(async (point: { x: number; y: number }): Promise<unknown> => moves.push({ at: now, ...point })),
     useGate: vi.fn(async (): Promise<unknown> => ({})),
+    goSafe: vi.fn(async (): Promise<unknown> => ({})),
     onRefused: vi.fn(),
   };
   const world = new World(entered(over), port, () => now);
@@ -105,6 +106,35 @@ describe("gates", () => {
     await run(8000);
     expect(port.useGate).toHaveBeenCalledTimes(2);
     expect(port.onRefused).toHaveBeenCalledWith("switched_off");
+  });
+});
+
+describe("standing still for the server", () => {
+  test("nobody walks during a battle, and the first move after it waits its turn", async () => {
+    const { world, moves, run } = visit();
+    world.walkTo({ x: 1500, y: 500 });
+    await run(700);
+    world.hold();
+    const { length } = moves;
+    world.walkTo({ x: 100, y: 100 });
+    await run(2000);
+    expect(moves).toHaveLength(length);
+    world.release();
+    world.walkTo({ x: 100, y: 100 });
+    await run(500);
+    expect(moves).toHaveLength(length);
+    await run(500);
+    expect(moves).toHaveLength(length + 1);
+  });
+
+  test("going to safety is asked once, and the new place is taken from the server", async () => {
+    const { world, port, moves, run } = visit();
+    await Promise.all([world.goSafe(), world.goSafe()]);
+    expect(port.goSafe).toHaveBeenCalledTimes(1);
+    world.handle({ event: "world.actor_moved", data: { actorId: HERO.id, x: 50, y: 60, instant: true } });
+    await run(1000);
+    expect(world.me.at).toEqual({ x: 50, y: 60 });
+    expect(moves).toHaveLength(0);
   });
 });
 

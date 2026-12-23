@@ -1,7 +1,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { startApp } from "../src/ui/app.ts";
 import type { WorldView } from "../src/world/view.ts";
-import { entered, FakeServer, no, ok } from "./fakeServer.ts";
+import { battleRound, battleStart, entered, FakeServer, fighter, ME, no, ok, step } from "./fakeServer.ts";
 
 const find = <E extends HTMLElement>(selector: string): E => {
   const found = document.querySelector<E>(selector);
@@ -33,7 +33,7 @@ async function play() {
 }
 
 test("offers to take over an account that is playing elsewhere", async () => {
-  server.rules["session.sign_in"] = ({ data }) => (data.takeOver ? ok({ characters: [] }) : no("already_online"));
+  server.rules["session.sign_in"] = ({ data }) => (data.takeOver ? ok({ characters: [], limit: 4 }) : no("already_online"));
   expect(buttonNamed("Vào ở đây").hidden).toBe(true);
   await signIn();
   await vi.waitFor(() => expect(buttonNamed("Vào ở đây").hidden).toBe(false));
@@ -43,8 +43,8 @@ test("offers to take over an account that is playing elsewhere", async () => {
 
 test("creates a character with the chosen looks, then returns to the list", async () => {
   server.rules["character.create"] = ({ data }) =>
-    ok({ characters: [{ id: "5", name: data.name, level: 1, profession: data.profession, body: data.body }] });
-  server.rules["session.sign_in"] = () => ok({ characters: [] });
+    ok({ characters: [{ id: "5", name: data.name, level: 1, profession: data.profession, body: data.body }], limit: 1 });
+  server.rules["session.sign_in"] = () => ok({ characters: [], limit: 4 });
   await signIn();
   await vi.waitFor(() => find(".chooser"));
   buttonNamed("Tạo nhân vật").click();
@@ -55,6 +55,7 @@ test("creates a character with the chosen looks, then returns to the list", asyn
   await vi.waitFor(() => expect(find(".character").textContent).toContain("Mơ"));
   expect(server.sent("character.create")[0]?.data).toEqual({ name: "Mơ", profession: 4, body: "male" });
   expect(find(".create-form").hidden).toBe(true);
+  expect(buttonNamed("Tạo nhân vật").hidden).toBe(true);
 });
 
 test("plays: draws the world, shows a gate in reach and passes it", async () => {
@@ -88,4 +89,60 @@ test("keeps the map on screen while reconnecting, and never stores the password"
   find(".link-note button").click();
   expect(document.querySelector(".sign-in")).not.toBeNull();
   expect(view.destroy).toHaveBeenCalled();
+});
+
+test("fights: the order goes out, the round is shown, and the rewards close the battle", async () => {
+  const won = battleRound({ steps: [step({ amount: 50, targetHp: 0 })], fighters: [fighter({ hp: 0 }), ME], ended: true, outcome: "won" });
+  server.rules["battle.act"] = () => ok({}, [{ event: "battle.round", data: won }]);
+  server.rules["battle.finish"] = () =>
+    ok({ exp: 12, money: 3, leveledUp: true, items: [{ itemId: 9, kind: "material", count: 2, quality: 1 }] });
+  await play();
+  server.socket.push({ event: "battle.started", data: battleStart() });
+  await vi.waitFor(() => find(".battle"));
+  expect(find(".map-layer").inert).toBe(true);
+  const [, second] = document.querySelectorAll<HTMLElement>(".fighter.enemy");
+  second!.click();
+  buttonNamed("Đánh").click();
+  await vi.waitFor(() => expect(find(".summary").textContent).toContain("Kinh nghiệm +12"), { timeout: 4000 });
+  expect(server.sent("battle.act")[0]?.data).toEqual({ action: "attack", target: 3, skillId: 0, itemId: "" });
+  expect(find(".summary").textContent).toContain("Nguyên liệu số 9 ×2");
+  find(".summary button").click();
+  await vi.waitFor(() => expect(document.querySelector(".battle")).toBeNull());
+  expect(find(".map-layer").inert).toBe(false);
+});
+
+test("bag: shows items, uses one and shows the new bag", async () => {
+  const potion = { id: "77", itemId: 2, kind: "consumable", place: "bag", slot: 1, count: 2, quality: 0, bound: false };
+  server.rules["bag.list"] = () => ok({ items: [potion] });
+  server.rules["bag.use"] = () => ok({ items: [] });
+  await play();
+  buttonNamed("Túi đồ").click();
+  await vi.waitFor(() => find(".item").click());
+  await vi.waitFor(() => expect(buttonNamed("Dùng").disabled).toBe(false));
+  buttonNamed("Dùng").click();
+  await vi.waitFor(() => expect(find(".shelves").textContent).toContain("Túi đang trống"));
+  expect(server.sent("bag.use")[0]?.data).toEqual({ id: "77" });
+});
+
+test("chat: a message shows only when the server sends it back, as plain text", async () => {
+  server.rules["chat.say"] = () => ok();
+  await play();
+  buttonNamed("Chat").click();
+  await vi.waitFor(() => find(".chat-form"));
+  find<HTMLInputElement>(".chat-form input:not([type=radio])").value = "<b>chào</b>";
+  find(".chat-form").dispatchEvent(new Event("submit", { cancelable: true }));
+  await vi.waitFor(() => expect(server.sent("chat.say")[0]?.data).toEqual({ scope: "map", text: "<b>chào</b>" }));
+  expect(find(".chat-log").textContent).not.toContain("chào");
+  server.socket.push({ event: "chat.message", data: { scope: "map", actorId: "1", name: "Mận", text: "<b>chào</b>" } });
+  await vi.waitFor(() => expect(find(".chat-log").textContent).toContain("Mận: <b>chào</b>"));
+});
+
+test("a defeated character is offered the way to safety", async () => {
+  server.rules["world.go_safe"] = () => ok();
+  await play();
+  const numbers = { level: 3, exp: 0, expToNext: 9, hp: 0, hpMax: 9, mp: 0, mpMax: 9, attack: 1, defense: 1, magicAttack: 1, magicDefense: 1, money: 0, moneyBound: 0, gold: 0, goldBound: 0 };
+  server.socket.push({ event: "self.changed", data: numbers });
+  await vi.waitFor(() => expect(find(".fallen").hidden).toBe(false));
+  find(".fallen button").click();
+  await vi.waitFor(() => expect(server.sent("world.go_safe")).toHaveLength(1));
 });

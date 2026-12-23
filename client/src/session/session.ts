@@ -1,7 +1,7 @@
-import type { Body, CharacterSummary, EndReason, ErrorCode, EventMessage } from "@protocol";
+import type { Body, CharacterList, EndReason, ErrorCode, EventMessage, WorldEntered } from "@protocol";
 import { backoffMs } from "../net/backoff.ts";
 import { Connection, LostError, RefusedError, type SocketFactory } from "../net/connection.ts";
-import { World } from "../world/world.ts";
+import { Play } from "../play/play.ts";
 
 /** The server allows one try every 5 seconds, failed ones included. */
 const CREATE_GAP_MS = 5200;
@@ -15,13 +15,13 @@ export type SessionState =
   | { readonly phase: "signedOut"; readonly isBusy: boolean; readonly problem?: Problem }
   | {
       readonly phase: "characters";
-      readonly characters: readonly CharacterSummary[];
+      readonly list: CharacterList;
       readonly isBusy: boolean;
       readonly problem?: Problem;
       readonly canCreateAt: number;
     }
-  | { readonly phase: "world"; readonly world: World }
-  | { readonly phase: "reconnecting"; readonly attempt: number; readonly world?: World }
+  | { readonly phase: "world"; readonly play: Play }
+  | { readonly phase: "reconnecting"; readonly attempt: number; readonly play?: Play }
   | { readonly phase: "ended"; readonly reason: Ending };
 
 export interface SessionHandlers {
@@ -46,6 +46,7 @@ export class Session {
   private credentials: Credentials | undefined;
   private characterId: string | undefined;
   private link: Connection | undefined;
+  private play: Play | undefined;
   private canCreateAt = 0;
   /** Raised by every new intent; work started under an older number stops. */
   private run = 0;
@@ -67,10 +68,10 @@ export class Session {
     try {
       const link = this.link?.isOpen ? this.link : this.openLink();
       await link.ready;
-      const { characters } = await link.request("session.sign_in", { username, password, takeOver });
+      const list = await link.request("session.sign_in", { username, password, takeOver });
       if (run !== this.run) return;
       this.credentials = { username, password };
-      this.showCharacters(characters);
+      this.showCharacters(list);
     } catch (error) {
       if (run !== this.run) return;
       if (problemOf(error) === "old_client") this.end("old_client");
@@ -82,15 +83,15 @@ export class Session {
     const { link, current } = this;
     if (!link || current.phase !== "characters" || current.isBusy || Date.now() < this.canCreateAt) return;
     const run = ++this.run;
-    this.showCharacters(current.characters, { isBusy: true });
+    this.showCharacters(current.list, { isBusy: true });
     try {
-      const { characters } = await link.request("character.create", { name, profession, body });
+      const list = await link.request("character.create", { name, profession, body });
       this.canCreateAt = Date.now() + CREATE_GAP_MS;
-      if (run === this.run) this.showCharacters(characters);
+      if (run === this.run) this.showCharacters(list);
     } catch (error) {
       this.canCreateAt = Date.now() + CREATE_GAP_MS;
       if (run !== this.run || error instanceof LostError) return;
-      this.showCharacters(current.characters, { problem: problemOf(error) });
+      this.showCharacters(current.list, { problem: problemOf(error) });
     }
   }
 
@@ -98,20 +99,21 @@ export class Session {
     const { link, current } = this;
     if (!link || current.phase !== "characters" || current.isBusy) return;
     const run = ++this.run;
-    this.showCharacters(current.characters, { isBusy: true });
+    this.showCharacters(current.list, { isBusy: true });
     this.characterId = characterId;
     try {
       await this.requestEnter(link, characterId, run);
     } catch (error) {
       if (run !== this.run || error instanceof LostError) return;
       this.characterId = undefined;
-      this.showCharacters(current.characters, { problem: problemOf(error) });
+      this.showCharacters(current.list, { problem: problemOf(error) });
     }
   }
 
   /** Choosing another character needs a new connection. */
   changeCharacter(): void {
     this.characterId = undefined;
+    this.dropPlay();
     void this.reconnect({ isPlanned: true });
   }
 
@@ -146,7 +148,7 @@ export class Session {
   private receive(message: EventMessage): void {
     switch (message.event) {
       case "world.entered":
-        this.set({ phase: "world", world: this.createWorld(message.data) });
+        this.enterWorld(message.data);
         break;
       case "notice":
         this.handlers.onNotice(message.data.text);
@@ -155,18 +157,25 @@ export class Session {
         if (message.data.reason !== "server_closing") this.end(message.data.reason);
         break;
       default:
-        if (this.current.phase === "world") this.current.world.handle(message);
+        this.play?.handle(message);
     }
   }
 
-  private createWorld(entered: ConstructorParameters<typeof World>[0]): World {
-    const request: Connection["request"] = (op, data) =>
-      this.link ? this.link.request(op, data) : Promise.reject(new LostError());
-    return new World(entered, {
-      move: (point) => request("world.move", { x: point.x, y: point.y }),
-      useGate: (gateId) => request("world.use_gate", { gateId }),
-      onRefused: (code) => this.handlers.onRefused(code),
-    });
+  /** The first map after entering makes a new Play; gates and reconnects keep it. */
+  private enterWorld(entered: WorldEntered): void {
+    if (this.play) this.play.enterWorld(entered);
+    else {
+      this.play = new Play(entered, {
+        request: (op, data) => (this.link ? this.link.request(op, data) : Promise.reject(new LostError())),
+        onRefused: (code) => this.handlers.onRefused(code),
+      });
+    }
+    this.set({ phase: "world", play: this.play });
+  }
+
+  private dropPlay(): void {
+    this.play?.leave();
+    this.play = undefined;
   }
 
   private lost(): void {
@@ -176,11 +185,10 @@ export class Session {
 
   private async reconnect({ isPlanned }: { isPlanned: boolean }): Promise<void> {
     const run = ++this.run;
-    const { credentials, current } = this;
+    const { credentials, play } = this;
     if (!credentials) return;
-    const world = current.phase === "world" && !isPlanned ? current.world : undefined;
     for (let attempt = 0; run === this.run; attempt++) {
-      this.set({ phase: "reconnecting", attempt, ...(world && { world }) });
+      this.set({ phase: "reconnecting", attempt, ...(play && { play }) });
       if (attempt > 0 || !isPlanned) await this.pause(backoffMs(attempt));
       if (run !== this.run) return;
       try {
@@ -202,16 +210,17 @@ export class Session {
   private async resume(credentials: Credentials, run: number): Promise<void> {
     const link = this.openLink();
     await link.ready;
-    const { characters } = await link.request("session.sign_in", { ...credentials, takeOver: true });
+    const list = await link.request("session.sign_in", { ...credentials, takeOver: true });
     if (run !== this.run) return;
     const { characterId } = this;
-    if (!characterId) return this.showCharacters(characters);
+    if (!characterId) return this.showCharacters(list);
     try {
       await this.requestEnter(link, characterId, run);
     } catch (error) {
       if (run !== this.run || !(error instanceof RefusedError)) throw error;
       this.characterId = undefined;
-      this.showCharacters(characters, { problem: error.code });
+      this.dropPlay();
+      this.showCharacters(list, { problem: error.code });
     }
   }
 
@@ -219,6 +228,7 @@ export class Session {
     for (let tries = 1; ; tries++) {
       try {
         await link.request("character.enter", { characterId });
+        if (run === this.run) this.play?.loadOwnThings();
         return;
       } catch (error) {
         const canRetry = problemOf(error) === "too_fast" && tries < ENTER_TRIES;
@@ -250,16 +260,17 @@ export class Session {
     this.run++;
     this.credentials = undefined;
     this.characterId = undefined;
+    this.dropPlay();
     this.wake?.();
     this.link?.close();
     this.link = undefined;
   }
 
   private showCharacters(
-    characters: readonly CharacterSummary[],
+    list: CharacterList,
     extra: { isBusy?: boolean; problem?: Problem } = {},
   ): void {
-    this.set({ phase: "characters", characters, isBusy: false, canCreateAt: this.canCreateAt, ...extra });
+    this.set({ phase: "characters", list, isBusy: false, canCreateAt: this.canCreateAt, ...extra });
   }
 
   private set(state: SessionState): void {
