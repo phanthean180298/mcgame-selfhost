@@ -35,7 +35,7 @@ Skill `prod` đọc và cập nhật bảng này. Trạng thái: chưa, một ph
 | 11 | Tính năng lớn | 8, 9 | chưa | |
 | 12 | Client mới | 2 | chưa | |
 | 13 | Thanh toán | 7 | chưa | |
-| 14 | Tuân thủ | 5 | chưa | |
+| 14 | Tuân thủ | 5 | một phần | [Bảng yêu cầu](../research/2026-12-23_02_VIETNAM_COMPLIANCE_RESEARCH.md) theo NĐ 147. Còn: luật dữ liệu cá nhân, toàn bộ phần mã, bản nháp điều khoản |
 | 15 | Giám sát và sao lưu | 6, 7 | chưa | |
 | 16 | Thử tải, chống gian lận | 6, 15 | chưa | |
 | 17 | Triển khai | 4, 15, 16 | chưa | |
