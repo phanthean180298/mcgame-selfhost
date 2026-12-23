@@ -32,7 +32,7 @@ Skill `prod` đọc và cập nhật bảng này. Trạng thái: chưa, một ph
 | 8 | Phạm vi mở server | 1 | xong, tạm chọn | [Bảng phạm vi](../research/2026-12-23_03_LAUNCH_SCOPE_RESEARCH.md): điều phối viên tạm chọn năm nhóm, chủ dự án có thể đổi. Xong: tắt 25 nút chưa có thật, báo tính năng chưa mở, vá cửa hàng, vá nhiệm vụ kẹt. Chưa chơi thử bằng client Flash |
 | 9 | Thư | 7, 8 | xong | [mail.md](mail.md). 50 lần nhận cùng lúc chỉ trả một lần trên Postgres thật. Chưa thử bằng client Flash |
 | 10 | Gift code, xếp hạng, hỗ trợ | 9 | xong | [gift-codes-ranking.md](gift-codes-ranking.md), [support.md](support.md). 60 lượt nhập cùng lúc, giới hạn 7, trả đúng 7. Khóa chat, trả lời hỗ trợ, tạo gift code đã thử trên dashboard. Chưa thử bằng client Flash |
-| 11 | Tính năng lớn | 8, 9 | chưa | |
+| 11 | Tính năng lớn | 8, 9 | dừng | Boss thế giới chờ file `CallBack.as` đầy đủ. Nhiệm vụ tự động, Ma tâm, huân chương hoãn vì chưa ai dùng được, lý do ở [bảng phạm vi](../research/2026-12-23_03_LAUNCH_SCOPE_RESEARCH.md) |
 | 12 | Client mới | 2 | chưa | |
 | 13 | Thanh toán | 7 | chưa | |
 | 14 | Tuân thủ | 5 | một phần | [Bảng yêu cầu](../research/2026-12-23_02_VIETNAM_COMPLIANCE_RESEARCH.md) theo NĐ 147. Còn: luật dữ liệu cá nhân, toàn bộ phần mã, bản nháp điều khoản |

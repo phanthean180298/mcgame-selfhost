@@ -96,7 +96,7 @@ INSERT INTO data.data_tbl_activity (id, name, style_name, panel_key, feature_key
 	(59, 'mijinglixian', 'mijinglixian', NULL, NULL, 59, false, 2, 50, 'Thám hiểm bí cảnh'),
 	(61, 'WarSprite', 'WarSprite', NULL, NULL, 61, true, 2, 80, 'chiến hồn'),
 	(63, 'bazhounianqing', 'bazhounianqing', NULL, NULL, 63, false, 3, 0, 'đại tiệc sinh nhật'),
-	(64, 'monsterHeart', 'monsterHeart', NULL, NULL, 64, true, 2, 50, 'Ma tâm'),
+	(64, 'monsterHeart', 'monsterHeart', NULL, NULL, 64, false, 2, 50, 'Ma tâm'),
 	(66, 'huannengshuijin', 'huannengshuijin', NULL, NULL, 66, true, 2, 50, 'Pha lê ảo năng'),
 	(71, 'baoshijuling', 'baoshijuling', NULL, NULL, 71, true, 2, 100, 'Linh thạch'),
 	(75, 'diaokekongjian', 'diaokekongjian', NULL, NULL, 75, true, 2, 80, 'Không gian điêu khắc'),
@@ -108,7 +108,7 @@ INSERT INTO data.data_tbl_activity (id, name, style_name, panel_key, feature_key
 	(0, 'Daily Activity', 'BtnDailyAct', 'DAILY_ACTIVITY', 'daily_activity', 0, true, 0, 1, NULL),
 	(57, 'heiyaoshiZhen', 'heiyaoshiZhen', NULL, NULL, 57, true, 2, 50, 'Hắc diệu thạch'),
 	(68, 'qiling', 'qiling', NULL, NULL, 68, false, 2, 160, 'Cầu hồn - kỳ linh'),
-	(72, 'tanxianzhexunzhang', 'tanxianzhexunzhang', NULL, NULL, 72, true, 2, 50, 'Thám hiểm'),
+	(72, 'tanxianzhexunzhang', 'tanxianzhexunzhang', NULL, NULL, 72, false, 2, 50, 'Thám hiểm'),
 	(80, 'texunkecheng', 'texunkecheng', NULL, NULL, 80, false, 2, 50, 'Khoá học huấn luyện'),
 	(9, 'BtnNewServerAct', 'BtnNewServerAct', NULL, NULL, 9, false, 0, 1, NULL),
 	(12, 'Send Combine', 'BtnSendAct', 'SEND_COMBINE_PANEL', 'send_combine', 12, true, 0, 1, 'Sao Lấp Lánh');

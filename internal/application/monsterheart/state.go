@@ -219,6 +219,18 @@ func (s *State) BagItemCount(itemID int) int {
 	return total
 }
 
+func (s *State) PlacedCount(itemID int) int {
+	placed := 0
+	for _, holes := range s.HadActHole {
+		for _, held := range holes {
+			if held == itemID {
+				placed++
+			}
+		}
+	}
+	return placed
+}
+
 func (s *State) BagContains(itemID int) bool {
 	for _, entries := range s.Bag {
 		if _, ok := entries[itemID]; ok {

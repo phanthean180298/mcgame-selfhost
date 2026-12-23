@@ -36,6 +36,14 @@ Cần: mức cần trong 30 ngày đầu. Công sức: N nhỏ, V vừa, L lớn
 
 **Phạm vi tạm chọn (điều phối viên quyết ngày 2026-12-23, chủ dự án có thể đổi):** mở server với năm nhóm đầu. Các nhóm khác hoãn, không xóa mã.
 
+**Sửa lại sau khi đọc kỹ (2026-12-23, prompt 11):** bảng chấm điểm ở trên đánh giá quá cao ba nhóm.
+
+- Boss thế giới: cửa sổ boss mở bằng callback nằm trong `CallBack.as`. Bản trong repo bị cắt còn 17 dòng nên không biết tên callback. Cần file đầy đủ trước khi làm.
+- Tự làm nhiệm vụ: là càn quét phụ bản cho cấp 100 trở lên, và phải tự qua phụ bản đó trước (`TASKSWEEPPANEL_U[21]`). Chưa cần trong 30 ngày đầu. Nút 48 đã tắt sẵn.
+- Ma tâm và huân chương thám hiểm: server không có chỗ nào phát Ma tâm; điểm huân chương chỉ đến từ Thám hiểm bí cảnh (đang hoãn). Làm lệnh nâng cấp bây giờ thì không ai dùng được. Đã tắt nút 64 và 72.
+
+Phạm vi mở server còn lại: thư, gift code, xếp hạng, hỗ trợ. Boss thế giới thêm vào khi có `CallBack.as`.
+
 ## Đã tắt
 
 25 nút trong `data_tbl_activity` mà phần chính của panel chưa có server: 9 tân server, 13 kiếp nạn vô ưu, 14 thẻ bài, 15 boss thế giới, 16 đố vui, 17 võ đài, 20 hoàn thành phụ bản, 22 phòng PVP, 25 lễ hội, 27 mê trận, 30 hồi phục, 32 tranh bá, 34 viễn chinh, 38 ảo cảnh, 41 kỳ thạch, 43 rèn luyện, 44 chiến trường, 55 tiêu trừ, 59 bí cảnh, 63 sinh nhật, 68 kỳ linh, 79 đại tiêu trừ, 80 huấn luyện, 81 tu luyện, 82 bảng khắc. Bật lại từng nút ở trang Activities của dashboard khi tính năng xong.

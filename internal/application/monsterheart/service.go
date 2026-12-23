@@ -72,7 +72,7 @@ func (s *Service) SetSlot(ctx context.Context, charID int64, bagItemID, holePos,
 		return nil, err
 	}
 
-	if !state.BagContains(bagItemID) {
+	if state.PlacedCount(bagItemID) >= state.BagItemCount(bagItemID) {
 		return nil, ErrItemNotInBag
 	}
 
