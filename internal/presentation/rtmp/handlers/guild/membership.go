@@ -3,6 +3,7 @@
 package guild
 
 import (
+	"context"
 	appguild "mcgame-server/internal/application/guild"
 	"mcgame-server/internal/domain/guild"
 	"mcgame-server/internal/infrastructure/rtmp"
@@ -241,11 +242,19 @@ func (h *Handler) ConfirmGuildApply(ctx *rtmp.RPCContext, args []interface{}) (i
 		return nil, err
 	}
 
-	application, member, err := h.guildService.ApproveApplication(ctx.Context, applicationID, characterID)
+	payload, err := h.approve(ctx.Context, applicationID, characterID)
 	if err != nil {
 		return nil, guildError(err)
 	}
-	h.syncCharacterGuildMembership(ctx.Context, application.CharacterID, int64Ptr(application.GuildID))
+	return payload, nil
+}
+
+func (h *Handler) approve(ctx context.Context, applicationID, approverID int64) (map[string]interface{}, error) {
+	application, member, err := h.guildService.ApproveApplication(ctx, applicationID, approverID)
+	if err != nil {
+		return nil, err
+	}
+	h.syncCharacterGuildMembership(ctx, application.CharacterID, int64Ptr(application.GuildID))
 
 	payload := map[string]interface{}{
 		"gid":     application.GuildID,
@@ -254,7 +263,7 @@ func (h *Handler) ConfirmGuildApply(ctx *rtmp.RPCContext, args []interface{}) (i
 		"gData":   h.memberDTO(member),
 	}
 
-	guildItem, guildErr := h.guildService.GetGuildForClient(ctx.Context, application.GuildID)
+	guildItem, guildErr := h.guildService.GetGuildForClient(ctx, application.GuildID)
 	if guildErr == nil {
 		h.broadcastGuild(guildItem, "onConfirmGuildApply", payload)
 	}

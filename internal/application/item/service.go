@@ -1382,7 +1382,11 @@ func (s *Service) UseItemOnTarget(ctx context.Context, charID int64, slotID int6
 }
 
 func (s *Service) SortBag(ctx context.Context, charID int64) ([]*item.Item, error) {
-	items, err := s.itemRepo.FindByCharacterAndSlotType(ctx, charID, item.SlotTypeBag)
+	return s.SortSlots(ctx, charID, item.SlotTypeBag)
+}
+
+func (s *Service) SortSlots(ctx context.Context, charID int64, slotType item.SlotType) ([]*item.Item, error) {
+	items, err := s.itemRepo.FindByCharacterAndSlotType(ctx, charID, slotType)
 	if err != nil {
 		return nil, err
 	}
@@ -1396,7 +1400,7 @@ func (s *Service) SortBag(ctx context.Context, charID int64) ([]*item.Item, erro
 	const tempOffset = 10000
 	for _, it := range items {
 		newTempIndex := it.SlotIndex + tempOffset
-		if err := s.itemRepo.MoveItem(ctx, it.ID, item.SlotTypeBag, newTempIndex); err != nil {
+		if err := s.itemRepo.MoveItem(ctx, it.ID, slotType, newTempIndex); err != nil {
 			return nil, err
 		}
 		it.SlotIndex = newTempIndex
@@ -1404,7 +1408,7 @@ func (s *Service) SortBag(ctx context.Context, charID int64) ([]*item.Item, erro
 
 	// 2. Move to final positions
 	for i, it := range items {
-		if err := s.itemRepo.MoveItem(ctx, it.ID, item.SlotTypeBag, i); err != nil {
+		if err := s.itemRepo.MoveItem(ctx, it.ID, slotType, i); err != nil {
 			return nil, err
 		}
 		it.SlotIndex = i

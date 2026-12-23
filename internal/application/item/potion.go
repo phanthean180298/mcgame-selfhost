@@ -199,3 +199,7 @@ func (s *Service) FullRecoverByItem(
 
 	return results, nil
 }
+
+func (s *Service) EffectiveMax(ctx context.Context, char *character.Character) (int, int) {
+	return s.computeEffectiveMax(ctx, char)
+}

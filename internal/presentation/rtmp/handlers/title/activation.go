@@ -131,3 +131,7 @@ func (h *Handler) broadcastTitleUpdate(ctx *rtmp.RPCContext, charID int64, title
 		zap.Int("map_id", currentMapID),
 		zap.Int("title_id", titleID))
 }
+
+func (h *Handler) DelActiveTitle(ctx *rtmp.RPCContext, _ []interface{}) (interface{}, error) {
+	return h.SetActTitle(ctx, []interface{}{float64(-1)})
+}

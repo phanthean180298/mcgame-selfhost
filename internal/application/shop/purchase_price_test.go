@@ -16,7 +16,7 @@ import (
 
 const (
 	potionID  = 158
-	featherID = 2906
+	featherID = 2905
 )
 
 func newPricedShop(t *testing.T) (ShopService, *purchaseSyncItemRepo, *character.Character) {

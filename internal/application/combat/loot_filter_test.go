@@ -13,7 +13,7 @@ import (
 func TestIsUnfinishedLoot(t *testing.T) {
 	gm := gamedata.NewManager(nil, zap.NewNop())
 	var records []json.RawMessage
-	for _, tpl := range []models.ItemTemplateTemplate{{ID: 2906, Type: 518}, {ID: 3228, Type: 519}} {
+	for _, tpl := range []models.ItemTemplateTemplate{{ID: 2905, Type: 518}, {ID: 3228, Type: 519}} {
 		raw, err := json.Marshal(tpl)
 		if err != nil {
 			t.Fatal(err)
@@ -27,9 +27,9 @@ func TestIsUnfinishedLoot(t *testing.T) {
 		templateID, tableType int
 		want                  bool
 	}{
-		"wing feather":            {2906, 29, true},
+		"wing name feather":       {2905, 29, true},
 		"magic weapon stone":      {3228, 29, false},
-		"equipment with same id":  {2906, 19, false},
+		"equipment with same id":  {2905, 19, false},
 		"template that is absent": {1, 29, false},
 	}
 	for name, tc := range cases {

@@ -6,6 +6,7 @@ import (
 	"context"
 
 	appactivity "mcgame-server/internal/application/activity"
+	"mcgame-server/internal/application/admission"
 	appauth "mcgame-server/internal/application/auth"
 	appbuff "mcgame-server/internal/application/buff"
 	appchar "mcgame-server/internal/application/character"
@@ -27,7 +28,6 @@ import (
 	domainachievement "mcgame-server/internal/domain/achievement"
 	domainauth "mcgame-server/internal/domain/auth"
 	domainchar "mcgame-server/internal/domain/character"
-	"mcgame-server/internal/application/admission"
 	"mcgame-server/internal/infrastructure/cache"
 	"mcgame-server/internal/infrastructure/config/store"
 	redisstore "mcgame-server/internal/infrastructure/persistence/redis"
@@ -73,6 +73,7 @@ type TitleDataProvider interface {
 }
 
 type Handler struct {
+	bloodBag            BloodBagReader
 	authService         *appauth.Service
 	charService         *appchar.Service
 	itemService         *appitem.Service
@@ -266,5 +267,6 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("setBp", h.SetBp)
 	dispatcher.Register("changeLine", h.ChangeLine)
 	dispatcher.Register("saveGuideLog", h.SaveGuideLog)
+	dispatcher.Register("setGuide", h.SaveGuideLog)
 	dispatcher.Register("setDeletePass", h.SetDeletePass)
 }

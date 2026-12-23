@@ -81,6 +81,10 @@ func (h *Handler) BagSort(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 		return nil, pkgerrors.ErrUnauthorized
 	}
 
+	return h.sortSlots(ctx, characterID, domainitem.SlotTypeBag)
+}
+
+func (h *Handler) sortSlots(ctx *rtmp.RPCContext, characterID int64, slotType domainitem.SlotType) (interface{}, error) {
 	itemsBefore, err := h.itemService.GetAllItems(ctx.Context, characterID)
 	if err != nil {
 		return rtmp.ErrorToResponse(err), nil
@@ -88,12 +92,12 @@ func (h *Handler) BagSort(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 
 	oldSIDs := make(map[int64]int)
 	for _, it := range itemsBefore {
-		if it.SlotType == domainitem.SlotTypeBag {
+		if it.SlotType == slotType {
 			oldSIDs[it.ID] = it.CalculateSID()
 		}
 	}
 
-	itemsAfter, err := h.itemService.SortBag(ctx.Context, characterID)
+	itemsAfter, err := h.itemService.SortSlots(ctx.Context, characterID, slotType)
 	if err != nil {
 		return rtmp.ErrorToResponse(err), nil
 	}

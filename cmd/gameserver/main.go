@@ -20,8 +20,10 @@ import (
 	appactivity "mcgame-server/internal/application/activity"
 	appastrology "mcgame-server/internal/application/astrology"
 	appauth "mcgame-server/internal/application/auth"
+	"mcgame-server/internal/application/autotask"
 	appawaken "mcgame-server/internal/application/awaken"
 	appbattle "mcgame-server/internal/application/battle"
+	"mcgame-server/internal/application/bloodbag"
 	appbossloot "mcgame-server/internal/application/bossloot"
 	appbuff "mcgame-server/internal/application/buff"
 	appcenter "mcgame-server/internal/application/center"
@@ -72,6 +74,7 @@ import (
 	appsupport "mcgame-server/internal/application/support"
 	apptitle "mcgame-server/internal/application/title"
 	apptrade "mcgame-server/internal/application/trade"
+	"mcgame-server/internal/application/trials"
 	appwarsprite "mcgame-server/internal/application/warsprite"
 	domainchar "mcgame-server/internal/domain/character"
 	"mcgame-server/internal/domain/identity"
@@ -324,6 +327,9 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	questService.SetItemService(itemService)
 	questService.SetPetService(petService)
 	questService.SetLoopRepository(questLoopRepo)
+	activityStates := postgres.NewActivityStateRepository(gameDb)
+	bloodBag := bloodbag.NewService(activityStates)
+	questService.SetDailyCounts(postgres.NewDailyCountRepository(gameDb))
 	itemService.SetQuestService(questService)
 	combatService.SetItemService(itemService)
 	combatService.SetPetService(petService)
@@ -465,6 +471,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	dispatcher.SetGate(featureGate(configStore.FeatureEnabled, gatedMethods))
 	go playerLogs.RunCleanup(ctx, configStore.AuditRetentionDays)
 	authHandler.SetSocialService(socialService)
+	authHandler.SetBloodBag(bloodBag)
 	authHandler.RegisterHandlers(dispatcher)
 
 	questNotify := questhandler.NewQuestNotifyHelper(questService, gameDataManager, log)
@@ -490,6 +497,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	itemHandler.SetSkillService(skillService)
 	itemHandler.SetBuffService(buffService)
 	itemHandler.SetQuestService(questService)
+	itemHandler.SetBloodBag(bloodBag)
 	itemHandler.RegisterHandlers(dispatcher)
 
 	mwService = appmagicweapon.NewService(itemService, itemRepo, characterRepo, gameDataManager, log)
@@ -588,6 +596,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	// Guild service
 	guildRepo := postgres.NewGuildRepository(gameDb)
 	guildService := appguild.NewService(guildRepo, charService, log)
+	skillService.SetGuildSkillSource(guildRepo)
 	guildService.SetQuestService(questService)
 	questService.SetGuildMembership(guildMembershipAdapter{guildService: guildService})
 	authHandler.SetGuildService(guildService)
@@ -605,6 +614,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	questHandler := questhandler.NewHandler(questService, log)
 	questHandler.SetCharacterService(charService)
+	questHandler.SetAutoTaskService(autotask.NewService(activityStates, characterRepo, itemService, questRepo, log))
 	questHandler.SetEventBus(eventBus)
 	questHandler.SetItemService(itemService)
 	questHandler.SetPetService(petService)
@@ -617,6 +627,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	shopService.SetGameDataManager(gameDataManager)
 	shopService.SetItemService(itemService)
 	shopService.SetVIPShopRepository(postgres.NewVIPShopRepository(gameDb))
+	shopService.SetSales(playerCache, postgres.NewSaleRepository(gameDb).SellItem)
 	shopService.SetLogger(log)
 	shopHandler := shophandler.NewHandler(log, shopService)
 	shopHandler.SetAccountRepository(accountRepo)
@@ -790,6 +801,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	activityHandler.SetPremiumService(premiumService)
 	activityHandler.SetOfflineDelegationService(offlineDelegationService)
 	activityHandler.SetBossDailyService(bossDailyService)
+	activityHandler.SetTrialsService(trials.NewService(activityStates))
 	activityHandler.SetCombatService(combatService)
 	activityHandler.SetBattleService(battleService)
 	activityHandler.SetCharacterRepository(characterRepo)

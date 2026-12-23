@@ -1265,6 +1265,16 @@ func (c *Cache) GetAllPmRights() []*models.PmRightTemplate {
 	return result
 }
 
+func (c *Cache) GetAllShopSlots() []*models.ShopSlotTemplate {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	slots := make([]*models.ShopSlotTemplate, 0, len(c.shopSlots))
+	for _, slot := range c.shopSlots {
+		slots = append(slots, slot)
+	}
+	return slots
+}
+
 func (c *Cache) GetShopSlotsBySid(sid int) []*models.ShopSlotTemplate {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
@@ -1702,4 +1712,16 @@ func (c *Cache) GetAllHeiyaoshiFullBuffs() []*models.HeiyaoshiFullBuffTemplate {
 		result = append(result, v)
 	}
 	return result
+}
+
+func (c *Cache) GetSublimation(level int) *models.SublimationTemplate {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.sublimations[level]
+}
+
+func (c *Cache) GetSublimationPet(level int) *models.SublimationPetTemplate {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.sublimationPet[level]
 }

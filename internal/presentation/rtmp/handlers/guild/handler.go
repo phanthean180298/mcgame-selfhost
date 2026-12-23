@@ -23,12 +23,15 @@ type Handler struct {
 	gameData     *gamedata.Manager
 	buildMu      sync.RWMutex
 	buildStates  map[int]*constructionState
+	inviteMu     sync.Mutex
+	invites      map[int64]guildInvite
 }
 
 func NewHandler(logger *zap.Logger) *Handler {
 	return &Handler{
 		logger:      logger,
 		buildStates: make(map[int]*constructionState),
+		invites:     make(map[int64]guildInvite),
 	}
 }
 
@@ -55,6 +58,8 @@ func (h *Handler) SetGameDataManager(gameData *gamedata.Manager) {
 func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("initViewGuildP", h.InitViewGuildP)
 	dispatcher.Register("getGuildMemberList", h.GetGuildMemberList)
+	dispatcher.Register("inviteToMyGuild", h.InviteToMyGuild)
+	dispatcher.Register("inviteReturned", h.InviteReturned)
 	dispatcher.Register("initGuildList", h.InitGuildList)
 	dispatcher.Register("clickBuild", h.ClickBuild)
 	dispatcher.Register("execBuildFunc", h.ExecBuildFunc)

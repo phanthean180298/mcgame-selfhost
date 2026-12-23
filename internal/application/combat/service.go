@@ -517,6 +517,9 @@ func (s *Service) EndBattle(ctx context.Context, battle *combat.Battle, winner c
 	}
 
 	s.battleRepo.Remove(battle.ID)
+	if battle.OnEnded != nil {
+		battle.OnEnded(winner)
+	}
 
 	s.logger.Info("Battle ended",
 		zap.String("battle_id", battle.ID),

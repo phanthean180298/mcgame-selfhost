@@ -28,4 +28,5 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("gtl", h.GetTitleList)
 	dispatcher.Register("setTitle", h.SetTitle)
 	dispatcher.Register("setActTitle", h.SetActTitle)
+	dispatcher.Register("delActiveTitle", h.DelActiveTitle)
 }

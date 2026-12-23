@@ -8,8 +8,6 @@ var unfinishedTypes = map[int]bool{
 	515: true,
 	517: true,
 	518: true,
-	523: true,
-	524: true,
 	525: true,
 	527: true,
 }
@@ -19,6 +17,15 @@ var neededByQuest = map[int]bool{
 	2392: true,
 }
 
+var usedByWings = map[int]bool{
+	2843: true,
+	2906: true,
+	2907: true,
+	2937: true,
+	3017: true,
+	3021: true,
+}
+
 func IsUnfinished(templateID, templateType int) bool {
-	return unfinishedTypes[templateType] && !neededByQuest[templateID]
+	return unfinishedTypes[templateType] && !neededByQuest[templateID] && !usedByWings[templateID]
 }

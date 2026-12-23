@@ -215,6 +215,10 @@ func (m *Manager) GetAllPmRights() []*models.PmRightTemplate {
 	return m.cache.GetAllPmRights()
 }
 
+func (m *Manager) GetAllShopSlots() []*models.ShopSlotTemplate {
+	return m.cache.GetAllShopSlots()
+}
+
 func (m *Manager) GetShopSlotsBySid(sid int) []*models.ShopSlotTemplate {
 	return m.cache.GetShopSlotsBySid(sid)
 }
@@ -457,4 +461,12 @@ func (m *Manager) GetAllHeiyaoshiAreaAttrs() []*models.HeiyaoshiAreaAttributeTem
 
 func (m *Manager) GetAllHeiyaoshiFullBuffs() []*models.HeiyaoshiFullBuffTemplate {
 	return m.cache.GetAllHeiyaoshiFullBuffs()
+}
+
+func (m *Manager) GetSublimation(level int) *models.SublimationTemplate {
+	return m.cache.GetSublimation(level)
+}
+
+func (m *Manager) GetSublimationPet(level int) *models.SublimationPetTemplate {
+	return m.cache.GetSublimationPet(level)
 }

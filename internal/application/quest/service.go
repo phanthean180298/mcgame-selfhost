@@ -47,6 +47,7 @@ type Service struct {
 	callBoardCache    sync.Map
 	refreshCounts     sync.Map
 	loopRepo          quest.LoopRepository
+	dailyCounts       quest.DailyCounts
 	guildMembership   GuildMembership
 	loopBossSummonsMu sync.Mutex
 	loopBossSummons   map[int64]*LoopBossSummon
@@ -714,6 +715,7 @@ func (s *Service) CompleteQuest(ctx context.Context, charID int64, questID int) 
 		s.logger.Warn("Failed to record quest history",
 			zap.Error(err))
 	}
+	s.countDaily(ctx, charID, s.questDailyKind(questID))
 
 	if s.gameDataManager != nil {
 		if questTpl := s.gameDataManager.GetQuest(questID); questTpl != nil && int(questTpl.Type) == predef.QuestTypeDaily {
@@ -1582,6 +1584,7 @@ func (s *Service) RefreshCallBoard(ctx context.Context, charID int64, refreshTyp
 
 	// Increment Limit
 	s.incrementDailyRefreshLimit(charID)
+	s.countDaily(ctx, charID, bountyRefreshKind)
 
 	// Find Matching Quests from DB
 	if s.gameDataManager == nil {

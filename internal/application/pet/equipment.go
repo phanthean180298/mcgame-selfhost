@@ -6,6 +6,7 @@ package pet
 import (
 	"context"
 
+	appitem "mcgame-server/internal/application/item"
 	domainitem "mcgame-server/internal/domain/item"
 	domainpet "mcgame-server/internal/domain/pet"
 	"mcgame-server/internal/gamedata/models"
@@ -276,6 +277,9 @@ func (s *Service) syncPetEquipmentBonuses(ctx context.Context, p *domainpet.Pet)
 		}
 
 		addPetEquipmentItemBonuses(&bonuses, item, template)
+		for _, prop := range appitem.SublimationProps(s.gameDataManager, template, appitem.SublimationOf(item).Level) {
+			addPetEquipmentPropBonus(&bonuses, prop[0], prop[1])
+		}
 	}
 
 	p.SetEquipmentBonuses(bonuses)

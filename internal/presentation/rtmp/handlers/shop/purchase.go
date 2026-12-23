@@ -29,12 +29,11 @@ func (h *Handler) BuyAmountItemClient(ctx *rtmp.RPCContext, args []interface{}) 
 		return nil, nil
 	}
 
-	currencyName := getCurrencyName(res.CurrencyType)
+	currencyName := spentCurrencyName(res)
 	msg := fmt.Sprintf("Mua thành công x%d! Mất %d %s.", amount, res.Cost, currencyName)
 	_ = ctx.Connection.SendCallback("onBlueMsg", msg)
 
-	currencyKey := getCurrencyKey(res.CurrencyType)
-	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{currencyKey: res.NewMoney})
+	_ = ctx.Connection.SendCallback("onUPP", spentBalances(res))
 	_ = ctx.Connection.SendCallback("onAddItem", res.ItemData)
 	sendPurchaseSlotUpdates(ctx, res)
 
@@ -60,14 +59,13 @@ func (h *Handler) BuyItemClient(ctx *rtmp.RPCContext, args []interface{}) (inter
 		return nil, nil
 	}
 
-	currencyName := getCurrencyName(res.CurrencyType)
+	currencyName := spentCurrencyName(res)
 	msg := fmt.Sprintf("Mua thành công x%d! Mất %d %s.", amount, res.Cost, currencyName)
 	_ = ctx.Connection.SendCallback("onBlueMsg", msg)
 	_ = ctx.Connection.SendCallback("onAddItem", res.ItemData)
 	sendPurchaseSlotUpdates(ctx, res)
 
-	currencyKey := getCurrencyKey(res.CurrencyType)
-	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{currencyKey: res.NewMoney})
+	_ = ctx.Connection.SendCallback("onUPP", spentBalances(res))
 
 	h.checkQuestUpdates(ctx, charID)
 
@@ -91,37 +89,17 @@ func (h *Handler) BuySystemItemClient(ctx *rtmp.RPCContext, args []interface{}) 
 		return nil, nil
 	}
 
-	currencyName := getCurrencyName(res.CurrencyType)
+	currencyName := spentCurrencyName(res)
 	msg := fmt.Sprintf("Mua thành công x%d! Mất %d %s.", amount, res.Cost, currencyName)
 	_ = ctx.Connection.SendCallback("onBlueMsg", msg)
 	_ = ctx.Connection.SendCallback("onAddItem", res.ItemData)
 	sendPurchaseSlotUpdates(ctx, res)
 
-	currencyKey := getCurrencyKey(res.CurrencyType)
-	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{currencyKey: res.NewMoney})
+	_ = ctx.Connection.SendCallback("onUPP", spentBalances(res))
 
 	h.checkQuestUpdates(ctx, charID)
 
 	return nil, nil
-}
-
-func (h *Handler) SellItem(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	h.logger.Info("SellItem called", zap.Uint32("conn_id", ctx.ConnID), zap.Any("args", args))
-	if len(args) < 1 {
-		return nil, nil
-	}
-
-	inventoryItemID := int64(parseIntVal(args[0]))
-	charID, _ := strconv.ParseInt(ctx.CharacterID, 10, 64)
-
-	res, err := h.shopService.SellItem(ctx.Context, charID, inventoryItemID)
-	if err != nil {
-		return nil, err
-	}
-
-	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"money": res.NewMoney})
-
-	return true, nil
 }
 
 func (h *Handler) ExchangeItem(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {

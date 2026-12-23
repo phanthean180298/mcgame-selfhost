@@ -110,34 +110,7 @@ func (h *Handler) BossDailyBattle(ctx *rtmp.RPCContext, args []interface{}) (int
 			zap.Error(err))
 	}
 
-	if ctx.Connection != nil {
-		battle.AddWatcher(ctx.Connection)
-		ctx.Connection.SetBattleID(battle.ID)
-	}
-	if h.battleService != nil {
-		h.battleService.SetTurnDeadline(battle.ID, fmt.Sprintf("%d", characterID), ctx.Connection)
-	}
-
-	battleDTO := battle.ToDTO()
-	cList := battleDTO["cList"]
-	onBattleStartData := map[string]interface{}{
-		"battleFieldId": battle.BattleFieldID,
-		"cList":         cList,
-		"guest":         false,
-		"sneakFlag":     0,
-		"bossFlag":      false,
-		"airBattle":     false,
-	}
-
-	sendBossDailyBattleStartCallbacks(ctx, characterID, battle.Participants, h.logger)
-
-	if ctx.Connection != nil {
-		if callbackErr := ctx.Connection.SendCallback("onBattleStart", onBattleStartData); callbackErr != nil {
-			h.logger.Error("BossDailyBattle: failed to send onBattleStart callback",
-				zap.Uint32("conn_id", ctx.ConnID),
-				zap.Error(callbackErr))
-		}
-	}
+	h.openMenuBattle(ctx, characterID, battle)
 
 	h.logger.Info("BossDailyBattle: PVE battle started",
 		zap.Int64("character_id", characterID),

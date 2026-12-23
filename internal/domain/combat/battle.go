@@ -117,6 +117,8 @@ type Participant struct {
 	BossFlag     int
 	WithCloud    int
 	Element      int
+	ElementAtk   [7]float64
+	ElementDef   [7]float64
 	ExpReward    int
 	OwnerID      int64
 
@@ -604,6 +606,7 @@ type Battle struct {
 	LogID                    int64
 	WarMapSid                int
 	WarMapLevel              int
+	OnEnded                  func(winner Side)
 	BattleFieldID            string
 	PendingCommands          map[string]*BattleCommand
 	ProcessedActors          map[string]bool

@@ -136,6 +136,9 @@ func applyEquipmentDTODefaults(dto map[string]interface{}, it *domainitem.Item, 
 	}
 
 	dto["holeNum"] = GetDrilledHoleCount(it.Properties)
+	if equipTpl != nil && int(equipTpl.Kind) == WingKind {
+		dto["holeNum"] = wingHoleDigits(GetDrilledHoleCount(it.Properties))
+	}
 
 	ensureMapValue(dto, "element", 0)
 	ensureMapValue(dto, "maker", "")
@@ -178,6 +181,9 @@ func countDrilledHolesInRecord(data map[string]interface{}) int {
 
 func applyEquipmentRecordDefaults(recordData map[string]interface{}, templateData map[string]interface{}) {
 	recordData["holeNum"] = countDrilledHolesInRecord(recordData)
+	if templateData != nil && displayContractInt(templateData["kind"]) == WingKind {
+		recordData["holeNum"] = wingHoleDigits(countDrilledHolesInRecord(recordData))
+	}
 
 	for index := 1; index <= 10; index++ {
 		ensureMapValue(recordData, "t"+strconv.Itoa(index), -1)

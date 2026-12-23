@@ -3,6 +3,7 @@
 package quest
 
 import (
+	"mcgame-server/internal/application/autotask"
 	appchar "mcgame-server/internal/application/character"
 	appevents "mcgame-server/internal/application/events"
 	appitem "mcgame-server/internal/application/item"
@@ -22,6 +23,7 @@ type Handler struct {
 	gameDataManager *gamedata.Manager
 	questNotify     *QuestNotifyHelper
 	eventBus        *appevents.Bus
+	autoTask        *autotask.Service
 	logger          *zap.Logger
 }
 
@@ -53,6 +55,10 @@ func (h *Handler) SetEventBus(bus *appevents.Bus) {
 	h.eventBus = bus
 }
 
+func (h *Handler) SetAutoTaskService(service *autotask.Service) {
+	h.autoTask = service
+}
+
 func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("initQuestManager", h.InitQuestManager)
 	dispatcher.Register("takeQuest", h.TakeQuest)
@@ -67,4 +73,6 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("takeLoop", h.TakeLoop)
 	dispatcher.Register("cancelLoop", h.CancelLoop)
 	dispatcher.Register("loopRepaire", h.LoopRepaire)
+	h.registerFindBack(dispatcher)
+	h.registerAutoTask(dispatcher)
 }

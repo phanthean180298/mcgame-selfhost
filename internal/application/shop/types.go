@@ -10,11 +10,18 @@ type BuyResult struct {
 	ItemData      map[string]interface{}   `json:"itemData"`
 	AddedItemDTO  map[string]interface{}   `json:"addedItemDto"`
 	AddedItemDTOs []map[string]interface{} `json:"addedItemDtos"`
+	PointBalances map[string]int64         `json:"-"`
+	CurrencyLabel string                   `json:"-"`
 }
 
 // SellResult contains the result of selling an item
 type SellResult struct {
-	NewMoney int64 `json:"newMoney"`
+	ItemID       int64
+	SlotID       int
+	Paid         int64
+	Bound        bool
+	NewMoney     int64
+	NewMoneyBind int64
 }
 
 // ExchangeResult contains the result of an item exchange

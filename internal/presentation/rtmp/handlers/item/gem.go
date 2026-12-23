@@ -61,7 +61,7 @@ func (h *Handler) JewelSet(ctx *rtmp.RPCContext, args []interface{}) (interface{
 	}
 
 	equipItem, err := h.itemService.GetItemByID(ctx.Context, characterID, equSlotID)
-	if err != nil || equipItem == nil || !equipItem.IsEquipment() {
+	if err != nil || equipItem == nil || !equipItem.IsEquipment() || h.itemService.IsWing(equipItem) {
 		return 0, nil
 	}
 
@@ -162,7 +162,7 @@ func (h *Handler) JewelDel(ctx *rtmp.RPCContext, args []interface{}) (interface{
 	}
 
 	equipItem, err := h.itemService.GetItemByID(ctx.Context, characterID, equSlotID)
-	if err != nil || equipItem == nil || !equipItem.IsEquipment() {
+	if err != nil || equipItem == nil || !equipItem.IsEquipment() || h.itemService.IsWing(equipItem) {
 		return false, nil
 	}
 

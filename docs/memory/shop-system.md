@@ -27,3 +27,8 @@ This keeps immediate shop updates aligned with later `bagSort` results and prese
 - The cart (`BuySystemItemMulti`) takes gold and point slots only.
 - Items without a working feature (`internal/domain/item/unfinished.go`) are refused with a clear message.
 - Hidden slots (`st = 5`) are still sold at their listed price, because some client panels look prices up in them.
+
+## Selling and point balances (2026-12-23)
+
+- `sellItem(itemId, "")` sells the whole stack through `player.sell_bag_item`: the item is removed and the silver paid in one statement, so an item pays once and only to its owner. Bound items pay bound silver.
+- A purchase in a point currency reports the balance left under that currency's client key (`BuyResult.PointBalances`). Point currency ids overlap silver and gold ids 1 to 4, so never map them with `getCurrencyKey`.

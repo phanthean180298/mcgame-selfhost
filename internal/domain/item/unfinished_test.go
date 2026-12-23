@@ -8,7 +8,8 @@ func TestIsUnfinished(t *testing.T) {
 		templateType int
 		want         bool
 	}{
-		"wing feather has no feature":           {templateID: 2906, templateType: 518, want: true},
+		"wing name feather has no feature":      {templateID: 2905, templateType: 518, want: true},
+		"wing star feather works in its panel":  {templateID: 2906, templateType: 518, want: false},
 		"temporary bag has no feature":          {templateID: 2834, templateType: 517, want: true},
 		"bait has no feature":                   {templateID: 2982, templateType: 515, want: true},
 		"flour is handed in for a quest":        {templateID: 2391, templateType: 515, want: false},

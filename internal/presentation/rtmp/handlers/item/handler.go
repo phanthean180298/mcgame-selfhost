@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"mcgame-server/internal/application/bloodbag"
 	"strconv"
 	"sync"
 
@@ -42,6 +43,7 @@ type MWSkillGranter interface {
 }
 
 type Handler struct {
+	bloodBag                *bloodbag.Service
 	itemService             *appitem.Service
 	sceneService            *appscene.Service
 	charService             *appchar.Service
@@ -68,6 +70,8 @@ type Handler struct {
 	pendingChangeElementsMu sync.Mutex
 	pendingChangeBinds      map[int64]*pendingChangeBind
 	pendingChangeBindsMu    sync.Mutex
+	pendingWings            map[int64]*pendingWing
+	pendingWingsMu          sync.Mutex
 	pendingGiftBoxes        map[int64]*pendingGiftBox
 	pendingGiftBoxesMu      sync.Mutex
 	groupStateRefresher     func(ctx context.Context, groupID int64)
@@ -93,6 +97,7 @@ func NewHandler(itemService *appitem.Service, sceneService *appscene.Service, ch
 		pendingChangeSouls:    make(map[int64]*pendingChangeSoul),
 		pendingChangeElements: make(map[int64]*pendingChangeElement),
 		pendingChangeBinds:    make(map[int64]*pendingChangeBind),
+		pendingWings:          make(map[int64]*pendingWing),
 		pendingGiftBoxes:      make(map[int64]*pendingGiftBox),
 	}
 }
@@ -184,8 +189,12 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("moveItemNum", h.MoveItemNum)
 	dispatcher.Register("dropItem", h.DropItem)
 	dispatcher.Register("bagSort", h.BagSort)
+	dispatcher.Register("bankSort", h.BankSort)
+	dispatcher.Register("petUpSkill", h.PetUpSkill)
+	dispatcher.Register("bagToBank", h.BagToBank)
 	dispatcher.Register("repair", h.Repair)
 	dispatcher.Register("repairAll", h.RepairAll)
+	dispatcher.Register("repairPetEqu", h.RepairPetEquip)
 	dispatcher.Register("isEquSid", h.IsEquSid)
 	dispatcher.Register("moveItemToPage", h.MoveItemToPage)
 	dispatcher.Register("useMultiItem", h.UseMultiItem)
@@ -226,6 +235,28 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("jewelSet", h.JewelSet)
 	dispatcher.Register("jewelDel", h.JewelDel)
 	dispatcher.Register("equResolve", h.EquResolve)
+	dispatcher.Register("addWingHole", h.AddWingHole)
+	dispatcher.Register("addWingStar", h.AddWingStar)
+	dispatcher.Register("wingJoin", h.WingJoin)
+	dispatcher.Register("wingSeniorJoin", h.WingSeniorJoin)
+	dispatcher.Register("changeWingPrefix", h.ChangeWingPrefix)
+	dispatcher.Register("sureChangeWingPrefix", h.SureChangeWingPrefix)
+	dispatcher.Register("changeWingBind", h.ChangeWingBind)
+	dispatcher.Register("sureChangeWingBind", h.SureChangeWingBind)
+	dispatcher.Register("getFeatherData", h.GetFeatherData)
+	dispatcher.Register("addWingFeather", h.AddWingFeather)
+	dispatcher.Register("featherDel", h.FeatherDel)
+	dispatcher.Register("featherUpdate", h.FeatherUpdate)
+	dispatcher.Register("featherMix", h.FeatherMix)
+	dispatcher.Register("petEquLevelUp", h.PetEquLevelUp)
+	dispatcher.Register("petEquModColor", h.PetEquModColor)
+	dispatcher.Register("petEquModPre", h.PetEquModPre)
+	dispatcher.Register("surePetEquModPre", h.SurePetEquModPre)
+	dispatcher.Register("petEquModBind", h.PetEquModBind)
+	dispatcher.Register("surepetEquModBind", h.SurePetEquModBind)
+	h.registerSublimation(dispatcher)
+	dispatcher.Register("buyBloodBag", h.BuyBloodBag)
+	dispatcher.Register("useBloodBag", h.UseBloodBag)
 	dispatcher.Register("starOne", h.StarOne)
 	dispatcher.Register("starAll", h.StarAll)
 	dispatcher.Register("getStarNum", h.GetStarNum)

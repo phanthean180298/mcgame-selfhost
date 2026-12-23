@@ -135,6 +135,16 @@ func (s *Service) buildPetParticipantFromPet(battlePet *domainpet.Pet, charID in
 	petParticipant.Element = domainelement.NormalizeClientElementID(battlePet.Element)
 	petParticipant.Position = position
 	petParticipant.OwnerID = charID
+	if s.itemService != nil && battlePet.HasEquippedItems() {
+		worn := make([]int64, 0, domainpet.TotalPetEquipmentSlots)
+		for slot := 1; slot <= domainpet.TotalPetEquipmentSlots; slot++ {
+			if id := battlePet.EquipmentItemID(slot); id > 0 {
+				worn = append(worn, id)
+			}
+		}
+		elements := s.itemService.ElementBonusesOf(context.Background(), charID, worn)
+		petParticipant.ElementAtk, petParticipant.ElementDef = elements.Attack, elements.Defence
+	}
 
 	if battlePet.CreatureData != nil {
 		petParticipant.ResCode = creatureDataInt(battlePet.CreatureData["resCode"])
@@ -459,6 +469,10 @@ func (s *Service) buildPlayerParticipant(ctx context.Context, charID int64, posi
 	player.EntityType = combat.ParticipantTypeCharacter
 	player.EntityID = charID
 	player.Position = position
+	if s.itemService != nil {
+		elements := s.itemService.CharacterElementBonuses(ctx, charID)
+		player.ElementAtk, player.ElementDef = elements.Attack, elements.Defence
+	}
 
 	if gm != nil {
 		classTemplate := gm.GetClass(char.ClassID)

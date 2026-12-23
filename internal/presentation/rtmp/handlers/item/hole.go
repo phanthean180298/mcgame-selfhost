@@ -73,7 +73,7 @@ func (h *Handler) HoleDig(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 		return map[string]interface{}{"flag": false}, nil
 	}
 
-	if !equipItem.IsBound {
+	if !equipItem.IsBound || h.itemService.IsWing(equipItem) {
 		return map[string]interface{}{"flag": false}, nil
 	}
 

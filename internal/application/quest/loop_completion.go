@@ -225,6 +225,7 @@ func (s *Service) completeLoopChildQuest(ctx context.Context, charID int64, ques
 		if _, err := s.loopRepo.Deactivate(ctx, charID, state.LoopID); err != nil {
 			return nil, nil, err
 		}
+		s.countDaily(ctx, charID, loopDailyKind(state.LoopID))
 	}
 
 	rewards["loop"] = map[string]interface{}{"id": state.LoopID, "ft": newFt}

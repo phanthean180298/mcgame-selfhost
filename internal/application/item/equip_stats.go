@@ -40,6 +40,7 @@ func (s *Service) AggregateEquipmentStats(ctx context.Context, charID int64) cha
 			for _, eq := range equipment {
 				s.aggregateEquipBaseStats(eq, &bonuses)
 				s.aggregateGemStats(eq, &bonuses)
+				s.aggregateSublimationStats(eq, &bonuses)
 				s.aggregateActiveSetStats(eq, activeList, &bonuses)
 			}
 			s.aggregateMakerSetStats(ctx, charID, &bonuses)
@@ -150,6 +151,10 @@ func (s *Service) aggregateGemStats(eq *domainitem.Item, bonuses *character.Equi
 		}
 		gemTpl := s.gameDataRec.GetItem(gemTplID)
 		if gemTpl == nil {
+			continue
+		}
+		if IsFeather(gemTpl) {
+			addFeatherStats(bonuses, slot, gemTpl)
 			continue
 		}
 		statProp := gemPropToStat(int(gemTpl.PropType))

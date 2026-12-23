@@ -132,7 +132,7 @@ func CalculateDamage(attacker, defender *Participant, sk *skill.SkillTemplate) *
 		damage = 1
 	}
 
-	elemMod := getElementModifier(attacker.Element, defender.Element)
+	elemMod := getElementModifier(attacker.Element, defender.Element) * equipmentElementModifier(attacker, defender)
 	damage *= elemMod
 
 	variance := 0.9 + rand.Float64()*0.2
@@ -372,7 +372,7 @@ func CalculateDamageWithAccuracy(attacker, defender *Participant, sk *skill.Skil
 		damage = 1
 	}
 
-	elemMod := getElementModifier(attacker.Element, defender.Element)
+	elemMod := getElementModifier(attacker.Element, defender.Element) * equipmentElementModifier(attacker, defender)
 	damage *= elemMod
 
 	variance := 0.9 + rand.Float64()*0.2
@@ -515,4 +515,15 @@ func clampFloat(v, min, max float64) float64 {
 		return max
 	}
 	return v
+}
+
+func equipmentElementModifier(attacker, defender *Participant) float64 {
+	modifier := 1.0
+	if e := defender.Element; e > 0 && e < len(attacker.ElementAtk) {
+		modifier += attacker.ElementAtk[e]
+	}
+	if e := attacker.Element; e > 0 && e < len(defender.ElementDef) {
+		modifier *= 1 - clampFloat(defender.ElementDef[e], 0, MaxReduceHurtPercent)
+	}
+	return modifier
 }

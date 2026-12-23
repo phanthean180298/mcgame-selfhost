@@ -17,6 +17,7 @@ import (
 	appexplorermedal "mcgame-server/internal/application/explorermedal"
 	appitem "mcgame-server/internal/application/item"
 	apppet "mcgame-server/internal/application/pet"
+	"mcgame-server/internal/application/trials"
 	domainchar "mcgame-server/internal/domain/character"
 	domainfeature "mcgame-server/internal/domain/statfeature"
 	"mcgame-server/internal/gamedata"
@@ -54,6 +55,7 @@ type Handler struct {
 	offlineService   *appactivity.OfflineDelegationService
 	premiumService   *appactivity.PremiumService
 	bossDailyService *appactivity.BossDailyService
+	trials           *trials.Service
 	dailyActService  *appactivity.DailyActService
 	combatService    *appcombat.Service
 	battleService    *appbattle.Service
@@ -140,6 +142,7 @@ func (h *Handler) SetPPVEService(service *apppet.PPVEService) {
 }
 
 func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
+	h.registerTrials(dispatcher)
 	dispatcher.Register("bossDailyGetData", h.BossDailyGetData)
 	dispatcher.Register("bossDailyBattle", h.BossDailyBattle)
 	dispatcher.Register("bossDailyFinishByCard", h.BossDailyFinishByCard)

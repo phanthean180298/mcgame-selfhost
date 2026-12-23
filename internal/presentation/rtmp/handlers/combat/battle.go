@@ -608,6 +608,7 @@ func (h *Handler) LearnSkill(ctx *rtmp.RPCContext, args []interface{}) (interfac
 			zap.Int64("character_id", characterID),
 			zap.Int("skill_id", skillID),
 			zap.Error(err))
+		h.saySkillError(ctx, err)
 		return false, nil
 	}
 
@@ -622,6 +623,7 @@ func (h *Handler) LearnSkill(ctx *rtmp.RPCContext, args []interface{}) (interfac
 	}
 
 	h.sendSkillStateUpdate(ctx, characterID)
+	h.pushSkillCost(ctx, characterID)
 
 	h.logger.Info("Skill learned",
 		zap.Int64("character_id", characterID),

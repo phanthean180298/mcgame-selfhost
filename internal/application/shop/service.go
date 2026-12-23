@@ -11,6 +11,7 @@ import (
 
 	"mcgame-server/internal/application/item"
 	"mcgame-server/internal/domain/character"
+	"mcgame-server/internal/domain/grant"
 	pkgitem "mcgame-server/internal/domain/item"
 	"mcgame-server/internal/gamedata"
 	"mcgame-server/internal/gamedata/models"
@@ -27,7 +28,9 @@ type ShopService interface {
 	GetVIPShopConfig(ctx context.Context, characterID int64) (*VIPShopConfigResult, error)
 	RefreshVIPShopConfig(ctx context.Context, characterID int64) (*VIPShopConfigResult, error)
 	BuyVIPShopItem(ctx context.Context, characterID int64, shopSlotID int, amount int) (*VIPShopPurchaseResult, error)
-	SellItem(ctx context.Context, characterID int64, inventoryItemID int64) (*SellResult, error)
+	SellItem(ctx context.Context, characterID int64, inventoryItemID int64, confirmed bool) (*SellResult, error)
+	Quote(it *pkgitem.Item) (SellQuote, error)
+	SetSales(keeper AssetKeeper, store grant.SaleStore)
 	ExchangeItem(ctx context.Context, characterID int64, creditID string, amount int) (*ExchangeResult, error)
 	RepairItems(ctx context.Context, characterID int64, repairType int) (*RepairResult, error)
 	GetUpdateLimit(ctx context.Context, characterID int64) (*UpdateLimitResult, error)
@@ -48,6 +51,10 @@ type shopService struct {
 	logger      *zap.Logger
 	vipMu       sync.Mutex
 	vipDynamic  []vipShopDynamicEntry
+	keeper      AssetKeeper
+	saleStore   grant.SaleStore
+	silverOnce  sync.Once
+	silver      map[saleKey]int64
 }
 
 const maxPurchaseAmount = 99999
@@ -180,10 +187,7 @@ func (s *shopService) BuyItem(ctx context.Context, characterID int64, shopSlotID
 		if err := char.DeductCurrency(currencyType, int(cost)); err != nil {
 			return nil, err
 		}
-		// For special currencies, newMoney depends on the currency type
-		// This is handled by DeductCurrency, but we need to get the updated value
-		// For now, set to 0 as special currencies may not have a direct "newMoney" field
-		newMoney = 0
+		newMoney = pointBalance(char, currencyType)
 	} else if shopGold > 0 {
 		if int(shopSlot.Gt) == 1 {
 			currencyType = 4
@@ -275,8 +279,8 @@ func (s *shopService) BuyItem(ctx context.Context, characterID int64, shopSlotID
 		return nil, err
 	}
 
-	return &BuyResult{
-		NewMoney:     newMoney, // In Special Currency case, client might ignore this or need specific field update
+	bought := &BuyResult{
+		NewMoney:     newMoney,
 		Cost:         cost,
 		CurrencyType: currencyType,
 		ItemData: map[string]interface{}{
@@ -290,7 +294,14 @@ func (s *shopService) BuyItem(ctx context.Context, characterID int64, shopSlotID
 		},
 		AddedItemDTO:  addedItem.ToDTO(),
 		AddedItemDTOs: addedItemDTOs,
-	}, nil
+	}
+	if shopSlot.PType1 > 0 {
+		bought.recordPoints(char, int(shopSlot.PType1))
+	}
+	if shopSlot.PType2 > 0 {
+		bought.recordPoints(char, int(shopSlot.PType2))
+	}
+	return bought, nil
 }
 
 func (s *shopService) BuySystemItem(ctx context.Context, characterID int64, shopSlotID int, amount int) (result *BuyResult, err error) {
@@ -463,13 +474,6 @@ func (s *shopService) BuySystemItem(ctx context.Context, characterID int64, shop
 		},
 		AddedItemDTO:  addedItem.ToDTO(),
 		AddedItemDTOs: addedItemDTOs,
-	}, nil
-}
-
-func (s *shopService) SellItem(ctx context.Context, characterID int64, inventoryItemID int64) (*SellResult, error) {
-	// Mock: assume sell is successful
-	return &SellResult{
-		NewMoney: 1234567,
 	}, nil
 }
 

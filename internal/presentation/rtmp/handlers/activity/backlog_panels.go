@@ -52,15 +52,6 @@ func (h *Handler) registerLegacyActivityBacklogHandlers(dispatcher *rtmp.RPCDisp
 	register("initCardPlayPanel", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		return legacyStarterResponse{response: map[string]interface{}{"day": state.day, "time": 0, "max": 0}}
 	})
-	register("getAutoTaskData", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
-		payload := legacyAutoTaskPayload(state)
-		return legacyStarterResponse{
-			response: payload,
-			callbacks: []legacyActivityCallback{
-				{method: "onAutoTaskLogin", args: []interface{}{payload}},
-			},
-		}
-	})
 	register("initTreasureBowl", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		payload := legacyTreasureBowlPayload(state)
 		return legacyStarterResponse{
@@ -141,15 +132,6 @@ func (h *Handler) registerLegacyActivityBacklogHandlers(dispatcher *rtmp.RPCDisp
 			response: payload,
 			callbacks: []legacyActivityCallback{
 				{method: "onSyncRankList", args: []interface{}{payload}},
-			},
-		}
-	})
-	register("trialsPanelInit", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
-		payload := legacyTrialsPayload(state)
-		return legacyStarterResponse{
-			response: payload,
-			callbacks: []legacyActivityCallback{
-				{method: "onUpdateTrialsCharData", args: []interface{}{payload}},
 			},
 		}
 	})
@@ -399,16 +381,6 @@ func (h *Handler) buildStartedActListPayload() []interface{} {
 	return payload
 }
 
-func legacyAutoTaskPayload(state legacyActivityState) map[string]interface{} {
-	return map[string]interface{}{
-		"day":    state.day,
-		"num":    0,
-		"data":   map[string]interface{}{},
-		"queue":  map[string]interface{}{},
-		"finish": map[string]interface{}{},
-	}
-}
-
 func legacyTreasureBowlPayload(state legacyActivityState) map[string]interface{} {
 	return map[string]interface{}{
 		"kp":                  0,
@@ -420,20 +392,6 @@ func legacyTreasureBowlPayload(state legacyActivityState) map[string]interface{}
 		"todayFloor":          -1,
 		"gold4awardTimeDaily": "0",
 		"ppvefloor":           0,
-	}
-}
-
-func legacyTrialsPayload(state legacyActivityState) map[string]interface{} {
-	return map[string]interface{}{
-		"n":  0,
-		"t":  state.now.UnixMilli(),
-		"m":  0,
-		"ut": state.day,
-		"a":  map[string]interface{}{},
-		"kt": map[string]interface{}{},
-		"at": state.day,
-		"sc": map[string]interface{}{},
-		"nf": 0,
 	}
 }
 

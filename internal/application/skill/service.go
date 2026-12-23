@@ -38,6 +38,8 @@ type Service struct {
 	charRepo  CharacterRepository
 	gameData  *gamedata.Manager
 	logger    *zap.Logger
+
+	guildSkills GuildSkillSource
 }
 
 func NewService(skillRepo domainskill.Repository, logger *zap.Logger) *Service {
@@ -164,7 +166,7 @@ func (s *Service) createNormalSkill(ctx context.Context, charID int64, skillID i
 }
 
 func (s *Service) UpgradeSkill(ctx context.Context, charID int64, requestedSkillID int) (*domainskill.CharacterSkill, error) {
-	requestedTemplate, _, err := s.validateNormalSkillRequest(ctx, charID, requestedSkillID, false)
+	requestedTemplate, char, err := s.validateNormalSkillRequest(ctx, charID, requestedSkillID, false)
 	if err != nil {
 		return nil, err
 	}
@@ -184,17 +186,28 @@ func (s *Service) UpgradeSkill(ctx context.Context, charID int64, requestedSkill
 
 	current, currentTemplate := s.findSkillFamilyEntry(learnedSkills, requestedTemplate)
 	if current == nil {
-		return s.LearnSkill(ctx, charID, requestedSkillID)
+		return nil, ErrSkillNotLearned
 	}
 	if skillTemplateLevel(currentTemplate) >= skillTemplateLevel(requestedTemplate) {
 		return current, nil
 	}
 
-	current.SkillID = requestedSkillID
-	current.Level = skillTemplateLevel(requestedTemplate)
-	if err := s.skillRepo.Update(ctx, current); err != nil {
+	if skillTemplateLevel(requestedTemplate) != skillTemplateLevel(currentTemplate)+1 {
+		return nil, ErrSkillLevelOrder
+	}
+	if err := s.requireGuildSkill(ctx, requestedTemplate, char); err != nil {
 		return nil, err
 	}
+
+	improved := *current
+	improved.SkillID = requestedSkillID
+	improved.Level = skillTemplateLevel(requestedTemplate)
+	if err := s.payAndSave(ctx, requestedTemplate, char, func() error {
+		return s.skillRepo.Update(ctx, &improved)
+	}); err != nil {
+		return nil, err
+	}
+	current = &improved
 
 	s.logger.Info("Character upgraded skill",
 		zap.Int64("character_id", charID),
