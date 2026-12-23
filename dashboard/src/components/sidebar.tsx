@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import {
     CalendarCheck,
     CalendarDays,
+    ChartNoAxesColumn,
     ChevronLeft,
     ChevronRight,
     Gift,
@@ -46,6 +47,11 @@ const navItems: NavItem[] = [
         title: "Player Management",
         href: "/dashboard/players",
         icon: Users,
+    },
+    {
+        title: "Economy Report",
+        href: "/dashboard/economy",
+        icon: ChartNoAxesColumn,
     },
     {
         title: "Gift Codes",

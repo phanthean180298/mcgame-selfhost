@@ -73,8 +73,7 @@ func (h *Handler) P2pWisper(ctx *rtmp.RPCContext, args []interface{}) (interface
 		zap.Int64("sender_id", senderID),
 		zap.String("sender_name", senderChar.Name),
 		zap.Int64("target_id", targetID),
-		zap.String("target_name", targetChar.Name),
-		zap.String("message", message))
+		zap.String("target_name", targetChar.Name))
 
 	if err := targetConn.SendCallback("onP2pWisper", message, senderID, senderChar.Name, true); err != nil {
 		h.logger.Warn("Failed to send onP2pWisper callback to target", zap.Int64("target_id", targetID), zap.Error(err))
@@ -125,8 +124,7 @@ func (h *Handler) Wisper(ctx *rtmp.RPCContext, args []interface{}) (interface{},
 		zap.Int64("sender_id", characterID),
 		zap.String("sender_name", char.Name),
 		zap.Int64("target_id", targetID),
-		zap.String("target_name", targetChar.Name),
-		zap.String("message", message))
+		zap.String("target_name", targetChar.Name))
 
 	if targetConn == nil {
 		h.logger.Debug("Whisper target is offline", zap.Int64("target_id", targetID))

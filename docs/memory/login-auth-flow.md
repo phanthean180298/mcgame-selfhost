@@ -244,3 +244,15 @@ New cData keys added in `login_payload.go` + `login_cdata_blobs.go` (auth handle
 - `pop`/`popDay`/`popWeek`/`popMonth` — `pop` from char.Pop; windowed counters stub "0"
 - `reputation`, `honor` from char.Honor (field exists, defaults 0)
 - `vigor` hardcoded "100" (no MaxVigor field on character domain)
+
+## Accounts, lockout and bans (2026-12-23)
+
+- **Character ownership:** a scene connection never trusts the character id the client sends. `chooseCharactor` sets it after checking the owner.
+- **Lockout:** `application/auth/login_guard.go` counts wrong passwords in Redis per account (`gm_settings.login_lockout_attempts`, `login_lockout_minutes`) and per address (5 times that limit). The game shows the same text as a ban, because the client has no text for a lockout. Every attempt goes to `public.login_history`.
+- **Password chain:** plain text → MD5 (what the Flash client sends) → bcrypt. The account pages do the MD5 step on the server.
+- **Secondary password:** starts unset. The old default `MD5("123456")` counts as unset, so trade, sale and drop refuse until the player sets one with `setDeletePass`. New ones are stored as `bcrypt(MD5)`; stored MD5 values keep working.
+- **Account pages:** `/account/register`, `/forgot`, `/password`, `/signout` on port 8888, served by `infrastructure/accounthttp` (port 8081 inside the network) with `application/account`. Off unless `GAME_ACCOUNT_PAGES=true`. Codes: 6 digits, 5 minutes, 5 tries, single use, 3 per phone in 10 minutes, 10 per day, 20 per address per hour. Only the fake SMS provider exists (codes go to the server log); production refuses to start with it.
+- **Behind a tunnel or another proxy** nginx sees one address for everyone. Set `set_real_ip_from` and `real_ip_header` in `docker/nginx/rtmp.conf` first, or all players share one lockout and SMS limit.
+- **Ban:** dashboard, player page, Overview. Bans the account, needs a reason, disconnects at once, ends by itself at the expiry time.
+- **Trap:** `get_account_by_*` return the whole row. Read named columns (`accountColumns`), never `select *`: adding `phone` broke every login until this was fixed.
+- **Not done:** a login ticket. The game password is still typed into the Flash page. Proposal: the account site signs the player in and gives the client a single-use ticket (Redis, 60 seconds) in place of the password; `onConnectAuth` accepts it in the password argument. It needs the new client or a changed page, so it waits for prompt 12.

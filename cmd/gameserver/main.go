@@ -254,7 +254,10 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	go postgres.NewLedgerRepository(gameDb, log).Run(ctx)
 	gmLog := postgres.NewGMLogRepository(gameDb)
 
+	expiringStore := redisstore.NewExpiringStore(redisClient)
+	playerLogs := postgres.NewPlayerLogRepository(gameDb, log)
 	authService := appauth.NewService(accountRepo, sessionRepo, log)
+	authService.SetLoginHistory(accountRepo)
 	charService := appchar.NewService(characterRepo, log)
 	charService.SetGameDataManager(gameDataManager)
 	premiumService := appactivity.NewPremiumService(characterRepo, accountRepo, log)
@@ -441,6 +444,10 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	authHandler.SetBuffService(buffService)
 	authHandler.SetLineListProvider(dbLineProvider)
 	authHandler.SetConfigStore(configStore)
+	authService.SetLoginGuard(appauth.NewLoginGuard(expiringStore, configStore.LoginLockout))
+	combatService.SetRewardMultipliers(configStore)
+	dispatcher.SetGate(featureGate(configStore.FeatureEnabled, gatedMethods))
+	go playerLogs.RunCleanup(ctx, configStore.AuditRetentionDays)
 	authHandler.SetSocialService(socialService)
 	authHandler.RegisterHandlers(dispatcher)
 
@@ -751,6 +758,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	chatHandler.SetGuildService(guildService)
 	chatHandler.SetSkillService(skillService)
 	chatHandler.SetGMCommands(cfg.Server.AllowsGMChatCommands(), gmLog)
+	chatHandler.SetChatLog(playerLogs)
 	chatHandler.RegisterHandlers(dispatcher)
 
 	explorerMedalService := appexplorermedal.NewService(statFeatureRepo, gameDataManager)
@@ -830,12 +838,26 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	adminServer := adminhttp.NewServer(cfg.AdminHTTP, cfg.Server.Environment, log, rtmpServer, playerCache, characterRepo, characterRepo, playerCache, sceneHandler, itemRepo, itemRepo, itemService, petRepo, playerCache, statFeatureRepo, relationshipRepo, startedActivityService)
 	adminServer.SetGMLog(gmLog)
+	adminServer.SetAccountTools(accountRepo, rtmpServer, playerLogs)
 	adminErr := make(chan error, 1)
 	go func() {
 		if err := adminServer.Start(); err != nil {
 			adminErr <- err
 		}
 	}()
+
+	accountPages, err := newAccountPages(cfg.AccountHTTP, accountRepo, sessionRepo, authService, expiringStore, rtmpServer, log)
+	if err != nil {
+		log.Fatal("Account pages are misconfigured", zap.Error(err))
+	}
+	if accountPages != nil {
+		go func() {
+			if err := accountPages.Start(); err != nil {
+				adminErr <- err
+			}
+		}()
+		defer accountPages.Stop()
+	}
 
 	log.Info("Monolith server started",
 		zap.String("rtmp_address", cfg.RTMP.Address()),

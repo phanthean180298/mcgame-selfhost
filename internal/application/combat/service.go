@@ -47,6 +47,7 @@ type Service struct {
 	catchHandler       combat.CatchHandler
 	scheduleBoss       *appsb.Service
 	bossLoot           *appbossloot.Service
+	multipliers        RewardMultipliers
 	logger             *zap.Logger
 	gamedataManager    *gamedata.Manager
 	gamedataManagerMu  sync.RWMutex
@@ -483,8 +484,8 @@ func (s *Service) EndBattle(ctx context.Context, battle *combat.Battle, winner c
 		}
 
 		enemies := battle.GetParticipantsBySide(combat.SideEnemy)
-		result.ExpReward = combat.CalculateExpReward(playerLevel, enemies)
-		result.MoneyReward = combat.CalculateMoneyReward(enemies)
+		result.ExpReward = s.scaleExp(combat.CalculateExpReward(playerLevel, enemies))
+		result.MoneyReward = s.scaleGold(combat.CalculateMoneyReward(enemies))
 	}
 
 	if winner == combat.SidePlayer && s.scheduleBoss != nil && battle.ChannelID > 0 {

@@ -189,10 +189,15 @@ func (s *Server) executeSetGMLevel(w http.ResponseWriter, ctx context.Context, c
 	)
 }
 
-func (s *Server) executePlayerDetail(w http.ResponseWriter, _ context.Context, char *character.Character) {
+func (s *Server) executePlayerDetail(w http.ResponseWriter, ctx context.Context, char *character.Character) {
 	conn := s.getConnection(char.ID)
 	dto := char.ToDTO()
 	enrichAdminDTO(dto, char)
+	if s.accounts != nil {
+		if account, err := s.accounts.FindByID(ctx, char.AccountID); err == nil {
+			dto["accountBan"] = banState(account)
+		}
+	}
 	data := adminPlayerDetailData{
 		Character: dto,
 		Online:    conn != nil,

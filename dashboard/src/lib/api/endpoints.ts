@@ -87,12 +87,7 @@ export const DASHBOARD_API_ENDPOINTS = {
         joinPathSegments("players", playerId, "history"),
     playerAction: (playerId: string | number) =>
         joinPathSegments("players", playerId, "action"),
-    economyTransactions: "/economy/transactions",
-    economyStats: "/economy/stats",
-    economyShop: "/economy/shop",
-    economyShopPrice: (itemId: string | number) =>
-        joinPathSegments("economy", "shop", itemId, "price"),
-    economyCompensateAll: "/economy/compensate-all",
+    economyReport: (day: string) => `/economy/report?day=${day}`,
     events: "/events",
     eventByID: (eventId: string | number) =>
         joinPathSegments("events", eventId),

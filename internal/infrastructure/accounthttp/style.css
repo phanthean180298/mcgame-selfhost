@@ -1,0 +1,24 @@
+:root {
+  --ink: oklch(24% 0.05 280);
+  --paper: oklch(97% 0.015 85);
+  --card: oklch(99.5% 0.005 85);
+  --line: oklch(82% 0.04 85);
+  --seal: oklch(45% 0.15 25);
+  --good: oklch(42% 0.1 150);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ink); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; max-width: 34rem; margin: 0 auto; padding: 1.5rem 1.25rem 1rem; }
+nav a { color: var(--paper); padding: 0.4rem 0; text-underline-offset: 0.3em; text-decoration-color: transparent; }
+nav a:hover, nav a:focus-visible { text-decoration-color: currentColor; }
+main { max-width: 34rem; margin: 0 auto 3rem; padding: 2rem 1.75rem 2.25rem; background: var(--paper); border-top: 6px solid var(--seal); }
+h1 { margin: 0 0 0.5rem; font: 700 clamp(1.7rem, 1.3rem + 2vw, 2.4rem)/1.15 Georgia, "Times New Roman", serif; text-wrap: balance; }
+label { display: block; margin: 1.25rem 0 0.3rem; font-weight: 600; }
+input { width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 3px; }
+small { display: block; margin-top: 0.3rem; }
+button { width: 100%; min-height: 3rem; margin-top: 1.75rem; font: 600 1rem/1 inherit; font-family: inherit; color: var(--paper); background: var(--seal); border: 0; border-radius: 3px; cursor: pointer; }
+button:hover { filter: brightness(1.12); }
+button:active { transform: translateY(1px); }
+:focus-visible { outline: 3px solid oklch(65% 0.14 250); outline-offset: 2px; }
+.problem, .done { padding: 0.75rem 1rem; background: var(--card); border-left: 4px solid var(--seal); }
+.done { border-color: var(--good); }

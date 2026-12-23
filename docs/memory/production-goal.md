@@ -25,10 +25,10 @@ Skill `prod` đọc và cập nhật bảng này. Trạng thái: chưa, một ph
 | 1 | Nền, test đỏ, CI | - | xong | `make check` xanh, 90 migration và seed chạy trên database trống. CI chưa chạy trên GitHub vì chưa push |
 | 2 | Kiểm kê quyền | - | xong | [Báo cáo](../research/2026-12-23_01_RIGHTS_INVENTORY_RESEARCH.md). Chưa xác nhận Funcity còn giữ quyền và ai giữ nhãn hiệu tại Việt Nam |
 | 3 | Dashboard và API admin | 1 | xong | Lệnh API không phiên trả 401, sai vai trò trả 403. Đăng nhập owner bằng mã 2 lớp đã thử trên trình duyệt với Supabase thật. Chưa thử vai trò viewer trên trình duyệt |
-| 4 | Hạ tầng và secret | 3 | một phần | Xong: cổng chỉ mở ở 127.0.0.1, mật khẩu Redis, che mật khẩu và chat trong log. Đang làm ở thread cấu hình database: user Postgres ít quyền, tài khoản thử, owner đầu tiên |
-| 5 | Tài khoản và đăng nhập | 4 | chưa | |
+| 4 | Hạ tầng và secret | 3 | một phần | Xong: cổng chỉ mở ở 127.0.0.1, từ chối secret mẫu, giới hạn tài nguyên, user Postgres ít quyền, lệnh tạo owner. Còn: HTTPS và `crossdomain.xml` cần tên miền |
+| 5 | Tài khoản và đăng nhập | 4 | một phần | Xong và đã chạy thật: đăng ký, OTP, quên mật khẩu, khóa khi thử sai, khóa tài khoản, mật khẩu cấp 2. Còn: nhà cung cấp SMS thật, vé đăng nhập (chờ prompt 12), thử bằng client Flash |
 | 6 | Toàn vẹn dữ liệu | 1 | một phần | Xong: lưu theo giao dịch, tắt server chờ lưu, trao đổi nguyên khối, mua hàng an toàn, test với `-race`. Còn: hủy trận đấu và trao đổi khi tắt, thử tắt server khi có người chơi thật, vật phẩm mới ghi trước chi phí |
-| 7 | Sổ cái và nhật ký GM | 6 | chưa | |
+| 7 | Sổ cái và nhật ký GM | 6 | xong | Trigger ghi sổ, nhật ký GM, báo cáo ngày, khôi phục vật phẩm, đã thử trên dashboard. Lý do của thay đổi lưu qua cache là `periodic` hoặc `disconnect` |
 | 8 | Phạm vi mở server | 1 | chưa | |
 | 9 | Thư | 7, 8 | chưa | |
 | 10 | Gift code, xếp hạng, hỗ trợ | 9 | chưa | |

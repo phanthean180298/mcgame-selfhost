@@ -8,6 +8,7 @@
 //	player_action_ops.go        - kick, transport, set_gm_level, player_detail
 //	player_action_character.go  - set_attributes, set_progression, set_combat_stats, set_life_skills
 //	player_action_economy.go    - set_currency, set_resources
+//	player_action_account.go    - ban_account, unban_account, restore_item
 //	player_action_inventory.go  - remove_item, update_item
 package adminhttp
 
@@ -31,6 +32,7 @@ type adminPlayerActionRequest struct {
 	Action   string          `json:"action"`
 	TargetID int64           `json:"targetId"`
 	Payload  json.RawMessage `json:"payload"`
+	Reason   string          `json:"reason"`
 }
 
 type adminActionResponse struct {
@@ -66,6 +68,9 @@ var validActions = map[string]bool{
 	"get_relationships":   true,
 	"set_relationship":    true,
 	"delete_relationship": true,
+	"ban_account":         true,
+	"unban_account":       true,
+	"restore_item":        true,
 }
 
 func (s *Server) handlePlayerAction(w http.ResponseWriter, r *http.Request) {
@@ -124,6 +129,12 @@ func (s *Server) handlePlayerAction(w http.ResponseWriter, r *http.Request) {
 	switch req.Action {
 	case "kick":
 		s.executeKick(w, ctx, charData)
+	case "ban_account":
+		s.executeBan(w, ctx, charData, req.Payload, req.Reason)
+	case "unban_account":
+		s.executeUnban(w, ctx, charData)
+	case "restore_item":
+		s.executeRestoreItem(w, ctx, charData, req.Payload)
 	case "transport":
 		s.executeTransport(w, ctx, charData, req.Payload)
 	case "set_currency":

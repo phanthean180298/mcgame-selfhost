@@ -28,6 +28,7 @@ type Config struct {
 	Database     DatabaseConfig    `mapstructure:"database"`
 	Redis        RedisConfig       `mapstructure:"redis"`
 	AdminHTTP    AdminHTTPConfig   `mapstructure:"admin_http"`
+	AccountHTTP  AccountHTTPConfig `mapstructure:"account_http"`
 	RTMP         RTMPConfig        `mapstructure:"rtmp"`
 	Logging      LoggingConfig     `mapstructure:"logging"`
 	Gateway      GatewayConfig     `mapstructure:"gateway"`
@@ -61,6 +62,17 @@ type AdminHTTPConfig struct {
 }
 
 func (c AdminHTTPConfig) Address() string {
+	return fmt.Sprintf("%s:%d", c.Host, c.Port)
+}
+
+type AccountHTTPConfig struct {
+	Enabled     bool   `mapstructure:"enabled"`
+	Host        string `mapstructure:"host"`
+	Port        int    `mapstructure:"port"`
+	SMSProvider string `mapstructure:"sms_provider"`
+}
+
+func (c AccountHTTPConfig) Address() string {
 	return fmt.Sprintf("%s:%d", c.Host, c.Port)
 }
 
@@ -169,6 +181,11 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("admin_http.host", "0.0.0.0")
 	v.SetDefault("admin_http.port", 8080)
 	v.SetDefault("admin_http.secret", "")
+
+	v.SetDefault("account_http.enabled", false)
+	v.SetDefault("account_http.host", "0.0.0.0")
+	v.SetDefault("account_http.port", 8081)
+	v.SetDefault("account_http.sms_provider", "fake")
 
 	v.SetDefault("rtmp.host", "0.0.0.0")
 	v.SetDefault("rtmp.port", 1935)

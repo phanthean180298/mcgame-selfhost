@@ -1,9 +1,12 @@
 "use client"
 
-import { useQuery } from "@tanstack/react-query"
+import type { ReactNode } from "react"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 
+import { usePlayerAction } from "@/hooks/use-player-detail"
 import { fetchAPI } from "@/services/api"
 import { DASHBOARD_API_ENDPOINTS } from "@/lib/api/endpoints"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
     Table,
@@ -69,7 +72,7 @@ function HistoryTable({
 }: {
     title: string
     columns: string[]
-    rows: { key: number; cells: (string | number)[] }[]
+    rows: { key: number; cells: ReactNode[] }[]
 }) {
     return (
         <Card>
@@ -121,6 +124,19 @@ export function HistoryTab({ playerId }: { playerId: number }) {
             ),
     })
 
+    const queryClient = useQueryClient()
+    const action = usePlayerAction(playerId)
+    const restore = (ledgerId: number) =>
+        action.mutate(
+            { action: "restore_item", payload: { ledgerId } },
+            {
+                onSuccess: () =>
+                    void queryClient.invalidateQueries({
+                        queryKey: ["player-history", playerId],
+                    }),
+            }
+        )
+
     if (isLoading) return <p role="status">Loading history…</p>
     if (error || !data) {
         return (
@@ -159,6 +175,7 @@ export function HistoryTab({ playerId }: { playerId: number }) {
                     "From",
                     "To",
                     "Cause",
+                    "Restore",
                 ]}
                 rows={data.items.map(row => ({
                     key: row.id,
@@ -171,6 +188,18 @@ export function HistoryTab({ playerId }: { playerId: number }) {
                         row.from_character_id ?? EMPTY,
                         row.to_character_id ?? EMPTY,
                         row.reason ?? EMPTY,
+                        row.action === "delete" ? (
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={action.isPending}
+                                onClick={() => restore(row.id)}
+                            >
+                                Restore
+                            </Button>
+                        ) : (
+                            EMPTY
+                        ),
                     ],
                 }))}
             />

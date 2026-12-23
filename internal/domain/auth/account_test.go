@@ -1,31 +1,41 @@
-// Open-sourced by BaoLT
-
+// Tests for the secondary password rules.
 package auth
 
-import "testing"
+import (
+	"errors"
+	"testing"
+)
 
-func TestCheckSecondaryPassword_UsesDefaultHashWhenUnset(t *testing.T) {
-	account := &Account{}
+const otherMD5 = "0123456789abcdef0123456789abcdef"
 
-	if !account.CheckSecondaryPassword(DefaultSecondaryPasswordMD5) {
-		t.Fatalf("expected default secondary password hash to validate")
-	}
-
-	if account.CheckSecondaryPassword("") {
-		t.Fatalf("expected empty secondary password hash to fail")
-	}
-
-	if account.CheckSecondaryPassword("bad-hash") {
-		t.Fatalf("expected wrong secondary password hash to fail")
+func TestSecondaryPassword_UnsetOrOldDefaultNeverValidates(t *testing.T) {
+	for _, stored := range []string{"", legacyDefaultSecondaryMD5} {
+		account := &Account{SecondaryPassword: stored}
+		if account.HasSecondaryPassword() || account.CheckSecondaryPassword(legacyDefaultSecondaryMD5) || account.CheckSecondaryPassword("") {
+			t.Fatalf("stored %q must count as not set", stored)
+		}
 	}
 }
 
-func TestSetSecondaryPassword_EmptyFallsBackToDefault(t *testing.T) {
+func TestSetSecondaryPassword_StoresBcryptAndRefusesWeak(t *testing.T) {
 	account := &Account{}
+	if err := account.SetSecondaryPassword(legacyDefaultSecondaryMD5); !errors.Is(err, ErrWeakSecondaryPassword) {
+		t.Fatalf("123456 accepted: %v", err)
+	}
+	if err := account.SetSecondaryPassword("not-md5"); !errors.Is(err, ErrInvalidSecondaryPassword) {
+		t.Fatalf("bad input accepted: %v", err)
+	}
+	if err := account.SetSecondaryPassword(otherMD5); err != nil {
+		t.Fatal(err)
+	}
+	if !IsBcryptHash(account.SecondaryPassword) || !account.CheckSecondaryPassword(otherMD5) || account.CheckSecondaryPassword(legacyDefaultSecondaryMD5) {
+		t.Fatal("stored password must be bcrypt and match only itself")
+	}
+}
 
-	account.SetSecondaryPassword("")
-
-	if account.SecondaryPassword != DefaultSecondaryPasswordMD5 {
-		t.Fatalf("expected default secondary password hash, got %q", account.SecondaryPassword)
+func TestCheckSecondaryPassword_AcceptsLegacyMD5(t *testing.T) {
+	account := &Account{SecondaryPassword: otherMD5}
+	if !account.CheckSecondaryPassword(otherMD5) || account.CheckSecondaryPassword("bad-hash") {
+		t.Fatal("a stored MD5 must keep working")
 	}
 }

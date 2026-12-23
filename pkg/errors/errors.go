@@ -37,6 +37,7 @@ var (
 	ErrInvalidCredentials = errors.New("invalid credentials")
 	ErrSessionExpired     = errors.New("session expired")
 	ErrAccountBanned      = errors.New("account banned")
+	ErrTooManyAttempts    = errors.New("too many wrong passwords, try again later")
 	ErrAccountNotFound    = errors.New("account not found")
 	ErrCharacterNotFound  = errors.New("character not found")
 	ErrCharacterNotOwned  = errors.New("character not owned by account")
@@ -96,7 +97,7 @@ var expectedErrors = []error{
 	ErrInsufficientMP, ErrInsufficientSP, ErrPetDead,
 	ErrInsufficientClassRank, ErrSkillRequiresRebirth,
 	ErrUnauthorized, ErrInvalidCredentials, ErrSessionExpired,
-	ErrAccountBanned, ErrAccountNotFound,
+	ErrAccountBanned, ErrTooManyAttempts, ErrAccountNotFound,
 	ErrCharacterNotFound, ErrCharacterNotOwned, ErrServerMaintenance,
 	ErrNPCNotFound, ErrSceneItemNotFound, ErrSceneItemExpired,
 	ErrCannotPickup, ErrInvalidTeleport,

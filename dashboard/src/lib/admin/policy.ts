@@ -51,6 +51,9 @@ const PLAYER_ACTION_RULES: Readonly<Record<string, ActionRule>> = {
     remove_item: { role: "operator", needsReason: true },
     delete_pet: { role: "operator", needsReason: true },
     send_item: { role: "operator", needsReason: true },
+    ban_account: { role: "operator", needsReason: true },
+    unban_account: { role: "operator", needsReason: true },
+    restore_item: { role: "operator", needsReason: true },
     set_gm_level: { role: "owner", needsReason: true },
 }
 

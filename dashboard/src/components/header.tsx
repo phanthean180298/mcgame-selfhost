@@ -40,9 +40,9 @@ const PAGE_HEADER_META: Record<string, { title: string; description: string }> =
                 "Browse usable items and open each item's reward configuration workspace",
         },
         "/dashboard/economy": {
-            title: "Economy Management",
+            title: "Daily Economy Report",
             description:
-                "Monitor transactions, manage shops, and review economy alerts",
+                "What each cause created and spent in one day, and who gained unusually much",
         },
         "/dashboard/events": {
             title: "Event Management",

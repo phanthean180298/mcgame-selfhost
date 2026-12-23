@@ -63,6 +63,11 @@ func (h *Handler) Say(ctx *rtmp.RPCContext, args []any) (any, error) {
 		"msg":       message,
 	}
 
+	if h.chatLog != nil {
+		if err := h.chatLog.RecordChat(ctx.Context, characterID, char.Name, channelID, message); err != nil {
+			h.logger.Warn("Chat not logged", zap.Int64("character_id", characterID), zap.Error(err))
+		}
+	}
 	h.broadcastChat(ctx, channelID, currentRoomID(ctx, char), characterID, chatData)
 	return nil, nil
 }

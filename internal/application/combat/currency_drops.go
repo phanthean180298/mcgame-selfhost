@@ -46,14 +46,14 @@ func (s *Service) applyCurrencyLootSpec(ctx context.Context, characterID int64, 
 		return nil, err
 	}
 
-	amount := rollLootAmount(spec)
+	amount := s.scaleLootAmount(spec.RewardType, int64(rollLootAmount(spec)))
 	if amount <= 0 {
 		return nil, nil
 	}
 
 	drop := &domcombat.CurrencyDrop{
 		CharacterID: characterID,
-		Delta:       int64(amount),
+		Delta:       amount,
 	}
 
 	switch spec.RewardType {
@@ -64,17 +64,17 @@ func (s *Service) applyCurrencyLootSpec(ctx context.Context, characterID int64, 
 			return nil, nil
 		}
 		if spec.Bound && spec.AwardID == domainchar.BasicCurrencyMoney {
-			char.MoneyBind += int64(amount)
+			char.MoneyBind += amount
 			drop.ClientKey = "moneyBind"
 			drop.Label = "Bạc khóa"
 			drop.Total = char.MoneyBind
 		} else if spec.Bound && spec.AwardID == domainchar.BasicCurrencyGold {
-			char.GoldBind += int64(amount)
+			char.GoldBind += amount
 			drop.ClientKey = "goldBind"
 			drop.Label = "Vàng khóa"
 			drop.Total = char.GoldBind
 		} else {
-			total, applied := char.AddBasicCurrency(spec.AwardID, int64(amount))
+			total, applied := char.AddBasicCurrency(spec.AwardID, amount)
 			if !applied {
 				return nil, nil
 			}
@@ -83,7 +83,7 @@ func (s *Service) applyCurrencyLootSpec(ctx context.Context, characterID int64, 
 			drop.Total = total
 		}
 	case 31:
-		leveled := char.GainExperience(int64(amount))
+		leveled := char.GainExperience(amount)
 		drop.ClientKey = "exp"
 		drop.Label = "Kinh nghiệm"
 		drop.Total = char.Experience
@@ -96,10 +96,10 @@ func (s *Service) applyCurrencyLootSpec(ctx context.Context, characterID int64, 
 			return nil, nil
 		}
 		current := accessor.Get(char)
-		accessor.Set(char, current+int64(amount))
+		accessor.Set(char, current+amount)
 		drop.ClientKey = accessor.Descriptor.ClientKey
 		drop.Label = accessor.Descriptor.Label
-		drop.Total = current + int64(amount)
+		drop.Total = current + amount
 	default:
 		return nil, nil
 	}
@@ -109,6 +109,17 @@ func (s *Service) applyCurrencyLootSpec(ctx context.Context, characterID int64, 
 	}
 
 	return drop, nil
+}
+
+func (s *Service) scaleLootAmount(rewardType int, amount int64) int64 {
+	switch rewardType {
+	case 30:
+		return s.scaleGold(amount)
+	case 31:
+		return s.scaleExp(amount)
+	default:
+		return amount
+	}
 }
 
 func appendCurrencyDrop(result *domcombat.BattleResult, drop *domcombat.CurrencyDrop) {

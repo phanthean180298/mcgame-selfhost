@@ -147,7 +147,7 @@ func (s *Service) calculateBossLootDrops(
 					effectiveRate = min(effectiveRate*questItemDropRateMultiplier, 50000)
 				}
 			}
-			if rand.Intn(50000)+1 > effectiveRate {
+			if rand.Intn(maxLootRate)+1 > s.scaleDropRate(effectiveRate) {
 				continue
 			}
 

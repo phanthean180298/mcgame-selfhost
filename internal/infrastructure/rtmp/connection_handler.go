@@ -74,7 +74,7 @@ func (c *Connection) handleGlobalConnect(cmd *rtmpmsg.NetConnectionConnect) erro
 					errors.Is(err, pkgerrors.ErrAccountNotFound),
 					errors.Is(err, pkgerrors.ErrUnauthorized):
 					appCode = ErrLoginFailed
-				case errors.Is(err, pkgerrors.ErrAccountBanned):
+				case errors.Is(err, pkgerrors.ErrAccountBanned), errors.Is(err, pkgerrors.ErrTooManyAttempts):
 					appCode = ErrLoginBanned
 				case errors.Is(err, pkgerrors.ErrServerMaintenance):
 					appCode = ServerNotReady
@@ -174,7 +174,7 @@ func (c *Connection) handleSceneConnect(cmd *rtmpmsg.NetConnectionConnect) error
 				errors.Is(err, pkgerrors.ErrAccountNotFound),
 				errors.Is(err, pkgerrors.ErrUnauthorized):
 				appCode = ErrLoginFailed
-			case errors.Is(err, pkgerrors.ErrAccountBanned):
+			case errors.Is(err, pkgerrors.ErrAccountBanned), errors.Is(err, pkgerrors.ErrTooManyAttempts):
 				appCode = ErrLoginBanned
 			}
 

@@ -40,6 +40,7 @@ type RPCDispatcher struct {
 	logger                *zap.Logger
 	mutex                 sync.RWMutex
 	afterCall             func(ctx context.Context, characterID string)
+	gate                  func(method string) error
 }
 
 func NewRPCDispatcher(logger *zap.Logger) *RPCDispatcher {
@@ -213,6 +214,10 @@ func (d *RPCDispatcher) SetAfterCall(fn func(ctx context.Context, characterID st
 	d.afterCall = fn
 }
 
+func (d *RPCDispatcher) SetGate(fn func(method string) error) {
+	d.gate = fn
+}
+
 func (d *RPCDispatcher) Register(method string, handler HandlerFunc) {
 	d.mutex.Lock()
 	defer d.mutex.Unlock()
@@ -246,6 +251,13 @@ func (d *RPCDispatcher) Dispatch(conn *Connection, method string, args []interfa
 	if !exists {
 		d.logger.Warn("Method not found", zap.Uint32("conn_id", conn.ID), zap.String("method", method))
 		return nil, pkgerrors.ErrMethodNotFound
+	}
+
+	if d.gate != nil {
+		if err := d.gate(method); err != nil {
+			d.logger.Info("RPC call switched off", zap.Uint32("conn_id", conn.ID), zap.String("method", method))
+			return nil, err
+		}
 	}
 
 	session := conn.GetSession()

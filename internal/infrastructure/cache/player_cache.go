@@ -254,6 +254,13 @@ func (c *PlayerCache) LoadPlayer(ctx context.Context, charID int64) (*PlayerData
 	return data, nil
 }
 
+func (c *PlayerCache) IsLoaded(charID int64) bool {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	_, ok := c.activeSessions[charID]
+	return ok
+}
+
 func (c *PlayerCache) GetPlayer(charID int64) *PlayerData {
 	c.mu.RLock()
 	defer c.mu.RUnlock()

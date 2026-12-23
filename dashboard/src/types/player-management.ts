@@ -176,6 +176,9 @@ export type PlayerActionType =
     | "get_relationships"
     | "set_relationship"
     | "delete_relationship"
+    | "ban_account"
+    | "unban_account"
+    | "restore_item"
 
 export type Relationship = {
     id: number

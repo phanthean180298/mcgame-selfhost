@@ -72,3 +72,11 @@ Labels for toasts and admin UI are sourced from `Language.GAMEPREDEF_S[*]` (see 
 - `docs/research/2026-05-07_01_PLAYER_MONEY_TYPE_CATALOG_RESEARCH.md` — full catalog of every Flash moneyType, current persistence status, risks (currency-keyed view).
 - `docs/research/2026-05-07_02_CURRENCY_FEATURE_MAPPING_RESEARCH.md` — feature-keyed view (F01-F22): which currencies each subsystem touches, owning Go package, RPC entry points, implementation priority. Use this when scoping a feature PR.
 - `docs/plans/2026-05-07_01_PLAYER_MONEY_TYPE_PERSISTENCE_PLAN.md` — phased rollout plan + dashboard inline-edit design.
+
+## Ledger, report and restore (2026-12-23)
+
+- `player.currency_ledger` and `player.item_ledger` are written by database triggers on every change of `character_wallet`, `character_currencies` and `character_items`, so no Go path can skip them. Monthly partitions, prepared daily by `LedgerRepository.Run`. The server role can only read them.
+- The cause comes from the context: `rpc:<method>`, `gm:<actor>:<action>`, `periodic`, `disconnect`, `restore:<ledger id>`. Changes saved by the write-behind cache carry `periodic` or `disconnect`, not the RPC that caused them.
+- Dashboard: **Economy Report** (`currency_report`, `top_currency_gains`, `check_currency_ledger`) and the player's **History** tab. "Restore" gives a deleted item back once, only while the player is out of the game.
+- Multipliers `exp_multiplier`, `gold_multiplier`, `drop_multiplier` apply to battle rewards only (0 to 20; anything else counts as 1). `global_max_players` refuses new logins, `announcement_banner` shows after choosing a character, `feature_pk_enabled` and `feature_marriage_enabled` refuse `pkInvite`, `marriageSeeking`, `marriageRequest`.
+- **Retention:** chat and login history are deleted after `audit_retention_days`, never sooner than 180 days (Decree 147 asks for 6 months). The two ledgers and the GM log are never deleted automatically. Whispers are not stored and their text is not logged.

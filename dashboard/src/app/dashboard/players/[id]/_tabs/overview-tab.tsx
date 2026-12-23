@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { useMapList } from "@/hooks/use-maps"
 import { usePlayerAction } from "@/hooks/use-player-detail"
+import { BanCard, type AccountBan } from "../_components/ban-card"
 import { MapPicker } from "../_components/map-picker"
 
 type OverviewTabProps = {
@@ -108,6 +109,11 @@ export function OverviewTab({
                 />
                 <FieldGroup label="GM Level" value={char.gmLevel as number} />
             </div>
+
+            <BanCard
+                ban={char.accountBan as AccountBan | undefined}
+                playerId={playerId}
+            />
 
             {online && session && (
                 <Card>

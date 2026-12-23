@@ -50,6 +50,11 @@ func (h *Handler) OnConnectAuth(ctx *rtmp.RPCContext, args []interface{}) (inter
 		}
 	}
 
+	if h.serverIsFull() {
+		h.logger.Info("Login blocked: player limit reached")
+		return nil, pkgerrors.ErrServerMaintenance
+	}
+
 	username, _ := args[1].(string)
 	password, _ := args[2].(string)
 
@@ -61,7 +66,7 @@ func (h *Handler) OnConnectAuth(ctx *rtmp.RPCContext, args []interface{}) (inter
 	resp, err := h.authService.Login(ctx.Context, &appauth.LoginRequest{
 		Username:  username,
 		Password:  password,
-		IPAddress: "unknown",
+		IPAddress: ctx.Connection.RemoteIP(),
 	})
 	if err != nil {
 		h.logger.Warn("OnConnectAuth: login failed",
@@ -79,6 +84,14 @@ func (h *Handler) OnConnectAuth(ctx *rtmp.RPCContext, args []interface{}) (inter
 	}
 
 	return nil, nil
+}
+
+func (h *Handler) serverIsFull() bool {
+	if h.configStore == nil || h.rtmpServer == nil {
+		return false
+	}
+	limit := h.configStore.GlobalMaxPlayers()
+	return limit > 0 && len(h.rtmpServer.GetOnlineSessionSnapshots()) >= limit
 }
 
 func (h *Handler) ChooseCharacter(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -145,6 +158,11 @@ func (h *Handler) ChooseCharacter(ctx *rtmp.RPCContext, args []interface{}) (int
 
 	h.sendOnChooseCharactorCallback(ctx, char)
 	h.pushPMExpChangeCallbacks(ctx, pmExpChange)
+	if h.configStore != nil {
+		if banner := h.configStore.AnnouncementBanner(); banner != "" {
+			_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", banner)
+		}
+	}
 
 	return nil, nil
 }

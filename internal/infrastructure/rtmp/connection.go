@@ -92,6 +92,17 @@ func NewConnection(id uint32, netConn net.Conn, dispatcher *RPCDispatcher, logge
 	}
 }
 
+func (c *Connection) RemoteIP() string {
+	if c == nil || c.netConn == nil {
+		return ""
+	}
+	host, _, err := net.SplitHostPort(c.netConn.RemoteAddr().String())
+	if err != nil {
+		return ""
+	}
+	return host
+}
+
 func (c *Connection) SetTransport(t Transport) {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()

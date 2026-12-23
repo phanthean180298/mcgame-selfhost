@@ -12,6 +12,8 @@ const productionEnvironment = "production"
 
 const minSecretLength = 16
 
+const fakeSMSProvider = "fake"
+
 var exampleSecrets = []string{"postgres", "password", "admin", "secret", "changeme", "your-", "example"}
 
 func (c *Config) validateProduction() error {
@@ -23,7 +25,15 @@ func (c *Config) validateProduction() error {
 		checkSecret("database.password", c.Database.Password),
 		checkSecret("redis.password", c.Redis.Password),
 		checkSecret("admin_http.secret", c.AdminHTTP.Secret),
+		c.AccountHTTP.checkSMS(),
 	)
+}
+
+func (c AccountHTTPConfig) checkSMS() error {
+	if c.Enabled && c.SMSProvider == fakeSMSProvider {
+		return errors.New("production refuses the fake SMS provider while the account pages are on")
+	}
+	return nil
 }
 
 func checkSecret(name string, value string) error {

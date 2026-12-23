@@ -33,6 +33,7 @@ type SessionProvider interface {
 
 type HotStateProvider interface {
 	GetHotState(charID int64) *cache.PlayerHotState
+	IsLoaded(charID int64) bool
 }
 
 type CharacterProvider interface {
@@ -98,6 +99,9 @@ type RelationshipStore interface {
 }
 
 type Server struct {
+	accounts              AccountStore
+	accountKicker         AccountKicker
+	itemRestorer          ItemRestorer
 	gmLog                 audit.GMLog
 	config                config.AdminHTTPConfig
 	environment           string

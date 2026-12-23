@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Form.Title}}</title>
+<link rel="stylesheet" href="/account/style.css">
+</head>
+<body>
+<nav aria-label="Tài khoản">
+<a href="/account/register">Đăng ký</a>
+<a href="/account/forgot">Quên mật khẩu</a>
+<a href="/account/password">Đổi mật khẩu</a>
+<a href="/account/signout">Đăng xuất mọi nơi</a>
+</nav>
+<main>
+<h1>{{.Form.Title}}</h1>
+{{if .Done}}<p class="done" role="status">{{.Done}}</p>
+{{else}}<p>{{.Form.Intro}}</p>
+{{if .Problem}}<p class="problem" role="alert" id="problem">{{.Problem}}</p>{{end}}
+<form method="post" action="{{.Form.Action}}">
+{{if .Token}}<input type="hidden" name="token" value="{{.Token}}">{{end}}
+{{range .Form.Fields}}<label for="{{.Name}}">{{.Label}}{{if .Optional}} (không bắt buộc){{end}}</label>
+<input id="{{.Name}}" name="{{.Name}}" type="{{.Type}}" autocomplete="{{.Autocomplete}}" value="{{.Value}}"{{if not .Optional}} required{{end}}{{if .Hint}} aria-describedby="{{.Name}}-hint"{{end}}>
+{{if .Hint}}<small id="{{.Name}}-hint">{{.Hint}}</small>{{end}}
+{{end}}<button type="submit">{{.Form.Submit}}</button>
+</form>{{end}}
+</main>
+</body>
+</html>

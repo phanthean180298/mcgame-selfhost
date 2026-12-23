@@ -3,6 +3,8 @@
 package chat
 
 import (
+	"context"
+
 	appchar "mcgame-server/internal/application/character"
 	appgroup "mcgame-server/internal/application/group"
 	appguild "mcgame-server/internal/application/guild"
@@ -43,7 +45,16 @@ type Handler struct {
 	logger         *zap.Logger
 	gmLog          audit.GMLog
 	gmCommandsOff  bool
+	chatLog        ChatLog
 	sendCallbackFn func(conn *rtmp.Connection, method string, args ...interface{}) error
+}
+
+type ChatLog interface {
+	RecordChat(ctx context.Context, characterID int64, name string, channel int, message string) error
+}
+
+func (h *Handler) SetChatLog(chatLog ChatLog) {
+	h.chatLog = chatLog
 }
 
 func NewHandler(charService *appchar.Service, itemService *appitem.Service, sceneManager *rtmp.SceneManager, rtmpServer *rtmp.Server, gameData *gamedata.Manager, logger *zap.Logger) *Handler {

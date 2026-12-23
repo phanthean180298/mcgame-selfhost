@@ -1,7 +1,7 @@
 // Open-sourced by BaoLT
 
 // Auth service handles authentication and session management use cases.
-// Provides login, registration, session validation, and logout operations.
+// Provides login, session validation, and logout operations. Registration is in application/account.
 // Manages account state including ban status and last login tracking.
 // Login rehashes legacy MD5 password rows to bcrypt(storedMD5) on first
 // successful login (F1.5 hardening, 2026-05-03) so a stolen DB row is no
@@ -23,7 +23,21 @@ import (
 type Service struct {
 	accountRepo auth.AccountRepository
 	sessionRepo auth.SessionRepository
+	guard       *LoginGuard
+	history     LoginHistory
 	logger      *zap.Logger
+}
+
+type LoginHistory interface {
+	RecordLogin(ctx context.Context, username, ip string, successful bool, reason string) error
+}
+
+func (s *Service) SetLoginGuard(guard *LoginGuard) {
+	s.guard = guard
+}
+
+func (s *Service) SetLoginHistory(history LoginHistory) {
+	s.history = history
 }
 
 func NewService(
@@ -51,30 +65,9 @@ type LoginResponse struct {
 }
 
 func (s *Service) Login(ctx context.Context, req *LoginRequest) (*LoginResponse, error) {
-	account, err := s.accountRepo.FindByUsername(ctx, req.Username)
+	account, err := s.Authenticate(ctx, req)
 	if err != nil {
-		if pkgerrors.Is(err, pkgerrors.ErrAccountNotFound) {
-			s.logger.Debug("Login failed: account not found",
-				zap.String("username", req.Username))
-			return nil, pkgerrors.ErrInvalidCredentials
-		}
 		return nil, err
-	}
-
-	if !account.CheckPassword(req.Password) {
-		s.logger.Debug("Login failed: invalid password",
-			zap.String("username", req.Username))
-		return nil, pkgerrors.ErrInvalidCredentials
-	}
-
-	if !auth.IsBcryptHash(account.PasswordHash) {
-		s.rehashLegacyPassword(ctx, account)
-	}
-
-	if account.IsBannedNow() {
-		s.logger.Debug("Login failed: account banned",
-			zap.String("username", req.Username))
-		return nil, pkgerrors.ErrAccountBanned
 	}
 
 	_ = s.sessionRepo.DeleteByAccountID(ctx, account.ID)
@@ -101,35 +94,62 @@ func (s *Service) Login(ctx context.Context, req *LoginRequest) (*LoginResponse,
 	}, nil
 }
 
-type RegisterRequest struct {
-	Username string
-	Password string
-	Email    string
+func (s *Service) Authenticate(ctx context.Context, req *LoginRequest) (*auth.Account, error) {
+	if s.guard != nil {
+		locked, err := s.guard.Locked(ctx, req.Username, req.IPAddress)
+		if err != nil {
+			return nil, err
+		}
+		if locked {
+			s.recordLogin(ctx, req, false, "locked")
+			return nil, pkgerrors.ErrTooManyAttempts
+		}
+	}
+
+	account, err := s.accountRepo.FindByUsername(ctx, req.Username)
+	if err != nil && !pkgerrors.Is(err, pkgerrors.ErrAccountNotFound) {
+		return nil, err
+	}
+	if err != nil || !account.CheckPassword(req.Password) {
+		if s.guard != nil {
+			if err := s.guard.Failed(ctx, req.Username, req.IPAddress); err != nil {
+				return nil, err
+			}
+		}
+		s.recordLogin(ctx, req, false, "wrong_password")
+		return nil, pkgerrors.ErrInvalidCredentials
+	}
+
+	if account.IsBannedNow() {
+		s.recordLogin(ctx, req, false, "banned")
+		return nil, pkgerrors.ErrAccountBanned
+	}
+	if !auth.IsBcryptHash(account.PasswordHash) {
+		s.rehashLegacyPassword(ctx, account)
+	}
+	if s.guard != nil {
+		if err := s.guard.Succeeded(ctx, req.Username); err != nil {
+			s.logger.Warn("Login failures not cleared", zap.Error(err))
+		}
+	}
+	s.recordLogin(ctx, req, true, "")
+	return account, nil
 }
 
-func (s *Service) Register(ctx context.Context, req *RegisterRequest) error {
-	exists, err := s.accountRepo.ExistsByUsername(ctx, req.Username)
-	if err != nil {
-		return err
+func (s *Service) ClearFailures(ctx context.Context, username string) error {
+	if s.guard == nil {
+		return nil
 	}
-	if exists {
-		return pkgerrors.ErrAlreadyExists
+	return s.guard.Succeeded(ctx, username)
+}
+
+func (s *Service) recordLogin(ctx context.Context, req *LoginRequest, successful bool, reason string) {
+	if s.history == nil {
+		return
 	}
-
-	account, err := auth.NewAccount(req.Username, req.Password, req.Email)
-	if err != nil {
-		return err
+	if err := s.history.RecordLogin(ctx, req.Username, req.IPAddress, successful, reason); err != nil {
+		s.logger.Warn("Login history not stored", zap.Error(err))
 	}
-
-	if err := s.accountRepo.Create(ctx, account); err != nil {
-		return err
-	}
-
-	s.logger.Info("Account created",
-		zap.String("username", account.Username),
-		zap.String("account_id", account.ID.String()))
-
-	return nil
 }
 
 func (s *Service) ValidateSession(ctx context.Context, sessionID string) (*auth.Session, error) {
