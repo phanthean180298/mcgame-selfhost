@@ -44,15 +44,15 @@ const (
 )
 
 var (
-	ErrRuneNotInBag     = errors.New("rune: rune not present at bag position")
+	ErrRuneNotInBag     = errors.New("Không tìm thấy phù văn trong túi")
 	ErrRuneInvalidHole  = errors.New("rune: invalid hole position")
-	ErrRuneKindMismatch = errors.New("rune: rune kind does not match bag type")
+	ErrRuneKindMismatch = errors.New("Chỉ được đặt vào ô phù văn cùng loại")
 	ErrRuneNoSlotWriter = errors.New("rune: deco-rune slot writer not configured")
 	ErrRuneNoGameData   = errors.New("rune: game data provider not configured")
 	ErrRuneNoCharProv   = errors.New("rune: character provider not configured")
-	ErrRuneUpEmpty      = errors.New("rune: up-level hole is empty")
-	ErrRuneUpMaxed      = errors.New("rune: rune is already at max level")
-	ErrRuneUpNotEnough  = errors.New("rune: not enough rune exp to up-level")
+	ErrRuneUpEmpty      = errors.New("Hãy đặt phù văn cần thăng cấp vào ô")
+	ErrRuneUpMaxed      = errors.New("Phù văn đã đạt cấp cao nhất")
+	ErrRuneUpNotEnough  = errors.New("Không đủ exp phù văn")
 )
 
 type DecoRuneSlotWriter interface {
@@ -138,6 +138,8 @@ func (s *Service) RuneSet(ctx context.Context, charID int64, bagPos, holePos, ba
 		return nil, ErrRuneInvalidHole
 	}
 
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	bag, err := s.GetRuneBag(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -191,6 +193,11 @@ func (s *Service) RuneRemove(ctx context.Context, charID int64, holePos, bagPos,
 		return nil, ErrRuneInvalidHole
 	}
 
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.checkRoom(ctx, charID, bagType); err != nil {
+		return nil, err
+	}
 	wire, prevRuneID, clearErr := s.slotWriter.ClearRuneSlot(ctx, charID, decoPosition, slotIdx)
 	if clearErr != nil {
 		return nil, fmt.Errorf("rune: clear deco slot: %w", clearErr)
@@ -199,6 +206,7 @@ func (s *Service) RuneRemove(ctx context.Context, charID int64, holePos, bagPos,
 		return wire, nil
 	}
 
+	bagType = s.ownBag(prevRuneID, bagType)
 	if _, addErr := s.AddRuneToBagAt(ctx, charID, bagType, bagPos, prevRuneID, 1); addErr != nil {
 		if _, reAddErr := s.AddRuneToBag(ctx, charID, bagType, prevRuneID, 1); reAddErr != nil {
 			s.logf("runeRemove: deco slot cleared but bag credit failed",

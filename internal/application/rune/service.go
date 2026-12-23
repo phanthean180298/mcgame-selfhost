@@ -11,6 +11,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sync"
 
 	domainfeature "mcgame-server/internal/domain/statfeature"
 
@@ -26,7 +27,7 @@ const (
 
 var (
 	ErrInvalidCharacterID = errors.New("rune: invalid character id")
-	ErrBagFull            = errors.New("rune: bag is full")
+	ErrBagFull            = errors.New("Túi phù văn đã đầy")
 )
 
 type Service struct {
@@ -35,6 +36,7 @@ type Service struct {
 	slotWriter   DecoRuneSlotWriter
 	gameData     RuneGameData
 	charProvider RuneCharProvider
+	mu           sync.Mutex
 }
 
 func NewService(repo domainfeature.Repository, logger *zap.Logger) *Service {

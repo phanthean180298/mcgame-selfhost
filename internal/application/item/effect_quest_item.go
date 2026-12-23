@@ -66,6 +66,10 @@ func (h *questItemEffectHandler) Apply(ctx context.Context, uctx *UseContext, ch
 		return points.Apply(ctx, uctx, char, it, tpl)
 	}
 
+	if runes := (&runeBagEffectHandler{service: h.service}); runes.CanHandle(tpl) {
+		return runes.Apply(ctx, uctx, char, it, tpl)
+	}
+
 	if stones := (&stoneBagEffectHandler{service: h.service}); stones.CanHandle(tpl) {
 		return stones.Apply(ctx, uctx, char, it, tpl)
 	}

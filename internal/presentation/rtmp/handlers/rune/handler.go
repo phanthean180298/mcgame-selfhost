@@ -9,6 +9,7 @@ package rune
 import (
 	apprune "mcgame-server/internal/application/rune"
 	"mcgame-server/internal/infrastructure/rtmp"
+	"mcgame-server/internal/presentation/rtmp/utils"
 
 	"go.uber.org/zap"
 )
@@ -16,6 +17,10 @@ import (
 type Handler struct {
 	logger  *zap.Logger
 	service *apprune.Service
+
+	stats      utils.StatRefreshService
+	characters CharacterProvider
+	pets       PetProvider
 }
 
 func NewHandler(service *apprune.Service, logger *zap.Logger) *Handler {

@@ -58,6 +58,8 @@ func (s *Service) RuneUpLvl(ctx context.Context, charID int64) (*RuneUpLvlResult
 	if s.charProvider == nil {
 		return nil, ErrRuneNoCharProv
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	bag, err := s.GetRuneBag(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -115,6 +117,8 @@ func (s *Service) RuneResolve(ctx context.Context, charID int64, runeObj map[str
 	if s.charProvider == nil {
 		return nil, ErrRuneNoCharProv
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	bag, err := s.GetRuneBag(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -171,6 +175,8 @@ func (s *Service) ExchangeRune(ctx context.Context, charID int64) (*ExchangeRune
 	if s.gameData == nil {
 		return nil, ErrRuneNoGameData
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	chipBag, err := s.GetChipBag(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -222,27 +228,29 @@ func (s *Service) ExchangeRune(ctx context.Context, charID int64) (*ExchangeRune
 		return &ExchangeRuneResult{ChipBag: chipBag, Bag: bag, Converted: 0, RuneExpNow: now}, nil
 	}
 
+	bag, err := s.GetRuneBag(ctx, charID)
+	if err != nil {
+		return nil, err
+	}
+	totalConverted := 0
+	for _, p := range produced {
+		if err := s.putRune(&bag, p.runeID, p.count); err != nil {
+			return nil, err
+		}
+		totalConverted += p.count
+	}
 	if saveErr := s.SaveChipBag(ctx, charID, chipBag); saveErr != nil {
 		return nil, fmt.Errorf("rune: persist chip bag before rune credit: %w", saveErr)
 	}
-
-	totalConverted := 0
-	var lastBag RuneBag
-	for _, p := range produced {
-		bag, addErr := s.AddRuneToBag(ctx, charID, BagTypeCha, p.runeID, p.count)
-		if addErr != nil {
-			s.logf("exchangeRune: chips consumed but rune credit failed")
-			return nil, fmt.Errorf("rune: credit rune from chip: %w", addErr)
-		}
-		lastBag = bag
-		totalConverted += p.count
+	if saveErr := s.SaveRuneBag(ctx, charID, bag); saveErr != nil {
+		return nil, fmt.Errorf("rune: credit rune from chip: %w", saveErr)
 	}
 
 	now := 0
 	if s.charProvider != nil {
 		now, _ = s.charProvider.GetRuneExp(ctx, charID)
 	}
-	return &ExchangeRuneResult{ChipBag: chipBag, Bag: lastBag, Converted: totalConverted, RuneExpNow: now}, nil
+	return &ExchangeRuneResult{ChipBag: chipBag, Bag: bag, Converted: totalConverted, RuneExpNow: now}, nil
 }
 
 func (s *Service) gameDataRuneChip(chipID int) *RuneChipInfo {

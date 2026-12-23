@@ -18,3 +18,13 @@ func (c *Cache) GetRuneChipDeferred(id int) *models.RuneChipTemplate {
 func (m *Manager) GetRuneChip(id int) *models.RuneChipTemplate {
 	return m.cache.GetRuneChipDeferred(id)
 }
+
+func (m *Manager) GetAllDecoRunes() []*models.DecoRuneTemplate {
+	m.cache.mu.RLock()
+	defer m.cache.mu.RUnlock()
+	out := make([]*models.DecoRuneTemplate, 0, len(m.cache.decoRunes))
+	for _, t := range m.cache.decoRunes {
+		out = append(out, t)
+	}
+	return out
+}

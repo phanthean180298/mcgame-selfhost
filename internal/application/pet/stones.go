@@ -2,10 +2,13 @@
 
 // Turns the stones in worn pet equipment into bonuses. Every stone adds its own
 // property. A passive stone skill adds the values of its buff. An active stone skill
-// swaps a skill the pet knows for the stronger one named by its ex_stone_sid.
+// swaps a skill the pet knows for the stronger one named by its ex_stone_sid. The pet
+// runes on the spirit vessels come from their own provider.
 package pet
 
 import (
+	"context"
+
 	domainitem "mcgame-server/internal/domain/item"
 	domainpet "mcgame-server/internal/domain/pet"
 	"mcgame-server/internal/gamedata/models"
@@ -45,4 +48,12 @@ func addStonePassive(bonuses *domainpet.SkillStatBonuses, buff *models.BuffTempl
 		}
 		bonuses.AddFeatureProp(propID, prop[1])
 	}
+}
+
+type RuneBonusProvider interface {
+	PetRuneBonuses(ctx context.Context, charID int64) domainpet.SkillStatBonuses
+}
+
+func (s *Service) SetRuneBonusProvider(provider RuneBonusProvider) {
+	s.runeBonusProvider = provider
 }

@@ -69,10 +69,7 @@ func (h *Handler) ExchangeRune(ctx *rtmp.RPCContext, args []interface{}) (interf
 
 	result, err := h.service.ExchangeRune(ctx.Context, charID)
 	if err != nil {
-		h.logger.Error("exchangeRune: conversion failed",
-			zap.Int64("character_id", charID),
-			zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "exchangeRune", charID, err)
 	}
 
 	if ctx.Connection != nil {

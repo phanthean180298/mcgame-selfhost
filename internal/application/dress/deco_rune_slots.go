@@ -27,14 +27,19 @@ func (s *DecoHoleService) SetRuneSlot(ctx context.Context, charID int64, decoPos
 	if decoPosition < decoHolePositionMin || decoPosition > decoHolePositionMax {
 		return nil, fmt.Errorf("deco_hole: invalid deco position %d", decoPosition)
 	}
-	if slotIdx < 0 || slotIdx >= 16 {
+	if slotIdx < 0 || slotIdx >= runePlaces {
 		return nil, fmt.Errorf("deco_hole: invalid rune slot index %d", slotIdx)
 	}
+	s.showMu.Lock()
+	defer s.showMu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
 	}
 	hole := s.ensureHolePosition(state, decoPosition)
+	if err := s.checkRunePlace(hole, slotIdx, runeID); err != nil {
+		return nil, err
+	}
 	if hole.R[slotIdx] == 0 && runeID != 0 {
 		hole.N++
 	}
@@ -49,9 +54,11 @@ func (s *DecoHoleService) ClearRuneSlot(ctx context.Context, charID int64, decoP
 	if decoPosition < decoHolePositionMin || decoPosition > decoHolePositionMax {
 		return nil, 0, fmt.Errorf("deco_hole: invalid deco position %d", decoPosition)
 	}
-	if slotIdx < 0 || slotIdx >= 16 {
+	if slotIdx < 0 || slotIdx >= runePlaces {
 		return nil, 0, fmt.Errorf("deco_hole: invalid rune slot index %d", slotIdx)
 	}
+	s.showMu.Lock()
+	defer s.showMu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, 0, err

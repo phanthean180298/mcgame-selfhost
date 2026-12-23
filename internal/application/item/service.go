@@ -68,6 +68,7 @@ type Service struct {
 	medalGranter        MedalGranter
 	petStoneGranter     StoneGranter
 	talentStoneGranter  StoneGranter
+	runeGranter         RuneGranter
 	charBonusProvider   CharacterBonusProvider
 	extraBonusProviders []CharacterBonusProvider
 	gameDataRec         *gamedata.Manager

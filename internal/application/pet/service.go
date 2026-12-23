@@ -22,6 +22,7 @@ type Service struct {
 	itemRepo             domainitem.Repository
 	charRepo             character.Repository
 	featureBonusProvider FeatureBonusProvider
+	runeBonusProvider    RuneBonusProvider
 	soulProvider         PetSoulProvider
 	gameDataManager      *gamedata.Manager
 	logger               *zap.Logger
@@ -509,6 +510,9 @@ func (s *Service) enrichPet(ctx context.Context, p *domainpet.Pet) {
 		if p.ClientState() == int(domainpet.PetStateBattle) {
 			p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.featureBonusProvider.HandbookBonuses(ctx, p.CharacterID)))
 			p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.featureBonusProvider.TalentBonuses(ctx, p.CharacterID)))
+			if s.runeBonusProvider != nil {
+				p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.runeBonusProvider.PetRuneBonuses(ctx, p.CharacterID)))
+			}
 		}
 	}
 	p.RecalculateStats()

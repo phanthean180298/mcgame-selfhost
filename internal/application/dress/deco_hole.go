@@ -43,6 +43,7 @@ type HolePosition struct {
 	ShowLvl    int
 	ActiveFlag string
 	R          [16]int
+	level      int
 }
 
 type DecoHoleState struct {
@@ -103,9 +104,9 @@ func (s *DecoHoleService) loadState(ctx context.Context, charID int64) (*DecoHol
 		if st == nil || st.FeatureKey != domainfeature.FeatureDecoHole {
 			continue
 		}
-		return decodeDecoHoleState(charID, st.State), nil
+		return s.withLevels(decodeDecoHoleState(charID, st.State)), nil
 	}
-	return s.bootstrapState(charID), nil
+	return s.withLevels(s.bootstrapState(charID)), nil
 }
 
 func (s *DecoHoleService) bootstrapState(charID int64) *DecoHoleState {
@@ -204,6 +205,7 @@ func (s *DecoHoleService) AddDecoHoleLevel(ctx context.Context, charID int64, po
 	}
 
 	hole.Hid = int64(nextID)
+	hole.level = int(nextTpl.Level)
 	hole.ShowLvl = min(max(hole.ShowLvl, firstLook), highestLook(int(nextTpl.Level)))
 
 	if saveErr := s.saveState(ctx, charID, state); saveErr != nil {
@@ -237,7 +239,7 @@ func holeToWire(charID int64, h *HolePosition) map[string]interface{} {
 		return map[string]interface{}{}
 	}
 	row := map[string]interface{}{
-		"activeFlag": h.ActiveFlag,
+		"activeFlag": withRunePlaces(h.ActiveFlag, h.level),
 		"cid":        strconv.FormatInt(charID, 10),
 		"did":        strconv.FormatInt(h.Did, 10),
 		"hid":        strconv.FormatInt(h.Hid, 10),

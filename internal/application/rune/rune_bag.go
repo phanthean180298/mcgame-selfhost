@@ -57,6 +57,8 @@ func (s *Service) RuneMove(ctx context.Context, charID int64, fromBagPos, toBagP
 	if charID <= 0 {
 		return RuneBag{}, ErrInvalidCharacterID
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	bag, err := s.GetRuneBag(ctx, charID)
 	if err != nil {
 		return RuneBag{}, err
@@ -72,6 +74,9 @@ func (s *Service) RuneMove(ctx context.Context, charID int64, fromBagPos, toBagP
 	case fromBagPos == UpLvlHolePos:
 		runeID := bag.UpLvlHole
 		if runeID <= 0 {
+			return bag, nil
+		}
+		if s.ownBag(runeID, bagType) != bagType || toBagPos < 0 || toBagPos >= MaxRuneBagSlots {
 			return bag, nil
 		}
 		key := strconv.Itoa(toBagPos)
@@ -101,6 +106,9 @@ func (s *Service) RuneMove(ctx context.Context, charID int64, fromBagPos, toBagP
 			delete(*target, key)
 		}
 	default:
+		if min(fromBagPos, toBagPos) < 0 || max(fromBagPos, toBagPos) >= MaxRuneBagSlots {
+			return bag, nil
+		}
 		fromKey := strconv.Itoa(fromBagPos)
 		toKey := strconv.Itoa(toBagPos)
 		fromSlot, fromOK := (*target)[fromKey]
@@ -127,6 +135,8 @@ func (s *Service) ArrangeRuneBag(ctx context.Context, charID int64, bagType int)
 	if charID <= 0 {
 		return RuneBag{}, ErrInvalidCharacterID
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	bag, err := s.GetRuneBag(ctx, charID)
 	if err != nil {
 		return RuneBag{}, err
