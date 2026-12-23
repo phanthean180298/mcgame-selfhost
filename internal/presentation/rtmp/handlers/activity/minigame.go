@@ -31,6 +31,7 @@ func (h *Handler) SetMinigames(service *minigame.Service, pets gamePets) {
 func (h *Handler) registerMinigames(dispatcher *rtmp.RPCDispatcher) {
 	h.registerFestival(dispatcher)
 	h.registerCards(dispatcher)
+	h.registerFair(dispatcher)
 }
 
 func (h *Handler) gamePlayer(ctx *rtmp.RPCContext, method string) (*domainchar.Character, error) {
@@ -51,6 +52,7 @@ func (h *Handler) refuseGame(ctx *rtmp.RPCContext, characterID int64, err error)
 		minigame.ErrUnclaimed: "Hãy nhận thưởng của lượt trước",
 		minigame.ErrNoAward:   "Không có phần thưởng để nhận",
 		minigame.ErrLevel:     "Cấp độ không đủ",
+		minigame.ErrMove:      "Không thể thực hiện bước này",
 		minigame.ErrFinished:  "Trò chơi đã kết thúc!",
 		errMazeGold:           "Không đủ vàng",
 	}

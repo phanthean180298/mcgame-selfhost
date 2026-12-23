@@ -114,15 +114,6 @@ func (h *Handler) registerLegacyActivityBacklogHandlers(dispatcher *rtmp.RPCDisp
 			},
 		}
 	})
-	register("updateAnniversaryCrossRank", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
-		payload := map[string]interface{}{}
-		return legacyStarterResponse{
-			response: payload,
-			callbacks: []legacyActivityCallback{
-				{method: "onUpdateAnniRank", args: []interface{}{payload}},
-			},
-		}
-	})
 	register("tripleSyncRankList", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		payload := []interface{}{}
 		return legacyStarterResponse{
@@ -177,15 +168,6 @@ func (h *Handler) registerLegacyActivityBacklogHandlers(dispatcher *rtmp.RPCDisp
 			},
 		}
 	})
-	register("summerGameHorseRace", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
-		payload := map[string]interface{}{}
-		return legacyStarterResponse{
-			response: payload,
-			callbacks: []legacyActivityCallback{
-				{method: "onHorseRaceGo", args: []interface{}{payload}},
-			},
-		}
-	})
 	register("stoneSealGetData", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		return legacyStarterResponse{response: map[string]interface{}{}}
 	})
@@ -229,9 +211,6 @@ func (h *Handler) registerLegacyActivityBacklogHandlers(dispatcher *rtmp.RPCDisp
 	})
 	register("getWelfareData", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		return legacyStarterResponse{response: map[string]interface{}{"day": state.day, "totalCost": 0, "bag": []interface{}{}}}
-	})
-	register("getWeightMasterData", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
-		return legacyStarterResponse{response: map[string]interface{}{}}
 	})
 	register("getReturnRewardInfo", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		payload := map[string]interface{}{"flag": 0, "data": map[string]interface{}{}, "time": 0}

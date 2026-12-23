@@ -95,7 +95,7 @@ INSERT INTO data.data_tbl_activity (id, name, style_name, panel_key, feature_key
 	(58, 'PetRealSoul', 'PetRealSoul', NULL, NULL, 58, true, 2, 80, 'Chân hồn pet'),
 	(59, 'mijinglixian', 'mijinglixian', NULL, NULL, 59, false, 2, 50, 'Thám hiểm bí cảnh'),
 	(61, 'WarSprite', 'WarSprite', NULL, NULL, 61, true, 2, 80, 'chiến hồn'),
-	(63, 'bazhounianqing', 'bazhounianqing', NULL, NULL, 63, false, 3, 0, 'đại tiệc sinh nhật'),
+	(63, 'bazhounianqing', 'bazhounianqing', NULL, NULL, 63, true, 3, 1, 'đại tiệc sinh nhật'),
 	(64, 'monsterHeart', 'monsterHeart', NULL, NULL, 64, false, 2, 50, 'Ma tâm'),
 	(66, 'huannengshuijin', 'huannengshuijin', NULL, NULL, 66, true, 2, 50, 'Pha lê ảo năng'),
 	(71, 'baoshijuling', 'baoshijuling', NULL, NULL, 71, true, 2, 100, 'Linh thạch'),
