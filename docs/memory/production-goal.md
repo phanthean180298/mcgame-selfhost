@@ -23,7 +23,7 @@ Skill `prod` đọc và cập nhật bảng này. Trạng thái: chưa, một ph
 | # | Việc | Phụ thuộc | Trạng thái | Còn lại, đã kiểm chứng bằng gì |
 | --- | --- | --- | --- | --- |
 | 1 | Nền, test đỏ, CI | - | chưa | |
-| 2 | Kiểm kê quyền | - | chưa | |
+| 2 | Kiểm kê quyền | - | xong | [Báo cáo](../research/2026-12-23_01_RIGHTS_INVENTORY_RESEARCH.md). Chưa xác nhận Funcity còn giữ quyền và ai giữ nhãn hiệu tại Việt Nam |
 | 3 | Dashboard và API admin | 1 | chưa | |
 | 4 | Hạ tầng và secret | 3 | chưa | |
 | 5 | Tài khoản và đăng nhập | 4 | chưa | |
