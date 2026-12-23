@@ -363,7 +363,7 @@ func (s *Service) GetCharacterForClient(char *character.Character) map[string]in
 		"exp":               strconv.FormatInt(char.CumulativeExpCapped(), 10),
 		"expRe":             strconv.FormatInt(char.RebirthExp, 10),
 		"honor":             strconv.Itoa(char.Honor),
-		"colorCode":         "1",
+		"colorCode":         strconv.FormatInt(char.Dye(), 10),
 		"isFlying":          false,
 		"doubleFly":         false,
 		"broT":              "",

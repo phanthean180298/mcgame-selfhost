@@ -295,6 +295,22 @@ func (s *Service) SaveGuideLog(ctx context.Context, charID int64, guideID int) e
 	return s.repo.Update(ctx, char)
 }
 
+func (s *Service) SkipGuides(ctx context.Context, charID int64, guideIDs []int) error {
+	char, err := s.repo.FindByID(ctx, charID)
+	if err != nil {
+		return err
+	}
+	seen := make(map[int]bool, len(guideIDs))
+	for id := range char.GuideLog {
+		seen[id] = true
+	}
+	for _, id := range guideIDs {
+		seen[id] = true
+	}
+	char.GuideLog = seen
+	return s.repo.Update(ctx, char)
+}
+
 func (s *Service) Save(ctx context.Context, char *character.Character) error {
 	return s.repo.Update(ctx, char)
 }

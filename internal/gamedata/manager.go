@@ -243,6 +243,10 @@ func (m *Manager) GetMountDress(id int) *models.MountDressTemplate {
 	return m.cache.GetMountDress(id)
 }
 
+func (m *Manager) GuideIDs() []int {
+	return m.cache.GuideIDs()
+}
+
 func (m *Manager) GetPetContract(level int) *models.PetContractTemplate {
 	return m.cache.GetPetContract(level)
 }

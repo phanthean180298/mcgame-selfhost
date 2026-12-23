@@ -32,3 +32,13 @@ func (s *Service) saveGrown(ctx context.Context, p *domainpet.Pet) error {
 	s.enrichPetPreservingVitals(ctx, p)
 	return s.petRepo.Save(ctx, p)
 }
+
+func (s *Service) Dye(ctx context.Context, p *domainpet.Pet, color int64) error {
+	p.SetDye(color)
+	return s.saveGrown(ctx, p)
+}
+
+func (s *Service) SetElement(ctx context.Context, p *domainpet.Pet, element int) error {
+	p.Element = element
+	return s.saveGrown(ctx, p)
+}

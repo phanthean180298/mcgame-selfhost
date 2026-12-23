@@ -1103,7 +1103,7 @@ func (p *Pet) SetCreatureData(template *models.CreatureTemplate) {
 		"catchable":       fmt.Sprintf("%v", template.Catchable),
 		"classId":         fmt.Sprintf("%v", template.ClassID),
 		"classIds":        fmt.Sprintf("%v", template.ClassIds),
-		"colorCode":       fmt.Sprintf("%v", template.ColorCode),
+		"colorCode":       p.colorOr(template.ColorCode),
 		"element":         fmt.Sprintf("%d", domainelement.NormalizeClientElementValue(template.Element)),
 		"growBase":        fmt.Sprintf("%.2f", template.GrowBase),
 		"iconCode":        fmt.Sprintf("%.0f", template.IconCode), // iconCode is usually large int

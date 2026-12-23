@@ -1434,6 +1434,16 @@ func (c *Cache) FindUniqueTitleByName(name string) *models.TitleTemplate {
 	return matched
 }
 
+func (c *Cache) GuideIDs() []int {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	ids := make([]int, 0, len(c.guides))
+	for id := range c.guides {
+		ids = append(ids, id)
+	}
+	return ids
+}
+
 func (c *Cache) GetPetContract(level int) *models.PetContractTemplate {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
