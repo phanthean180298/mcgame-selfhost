@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"sync"
 
 	domainchar "mcgame-server/internal/domain/character"
 	domainfeature "mcgame-server/internal/domain/statfeature"
@@ -36,6 +37,7 @@ type Service struct {
 	repo   domainfeature.Repository
 	chars  CharacterAccessor
 	logger *zap.Logger
+	mu     sync.Mutex
 }
 
 func NewService(repo domainfeature.Repository, chars CharacterAccessor, logger *zap.Logger) *Service {
@@ -122,6 +124,8 @@ func (s *Service) activate(ctx context.Context, charID int64, figureIdx, pointID
 		return nil, ErrInvalidPoint
 	}
 
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	char, err := s.loadCharacter(ctx, charID)
 	if err != nil {
 		return nil, err

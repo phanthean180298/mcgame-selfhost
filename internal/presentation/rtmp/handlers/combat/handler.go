@@ -38,6 +38,7 @@ type Handler struct {
 	starInstanceService *appstarinstance.Service
 	skillAdapter        combatdomain.SkillGetter
 	skillOwnership      skillOwnershipChecker
+	talents             awakenedTalents
 	sceneManager        *rtmp.SceneManager
 	rtmpServer          *rtmp.Server
 	gameData            *gamedata.Manager

@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sync"
 
 	domainchar "mcgame-server/internal/domain/character"
 	domainfeature "mcgame-server/internal/domain/statfeature"
@@ -28,6 +29,7 @@ type Service struct {
 	chars  CharacterAccessor
 	data   *gamedata.Manager
 	logger *zap.Logger
+	mu     sync.Mutex
 }
 
 func NewService(repo domainfeature.Repository, chars CharacterAccessor, data *gamedata.Manager, logger *zap.Logger) *Service {
@@ -83,6 +85,8 @@ func (s *Service) Upgrade(ctx context.Context, charID int64, kind, index int, us
 		return nil, errors.New("warsprite: gamedata manager not configured")
 	}
 
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.GetState(ctx, charID)
 	if err != nil {
 		return nil, err

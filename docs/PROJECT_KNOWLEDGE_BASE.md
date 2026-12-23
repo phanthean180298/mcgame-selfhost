@@ -233,4 +233,5 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Runes](memory/runes.md) — Phù Văn: places, stats, exchange, rune bags.
 - [Real souls](memory/real-soul.md) — Chân Hồn Thần Thú: tree, forms, fragments, pet stats.
 - [Mounts and magic crystals](memory/mounts-crystals.md) — mount stats, luck, forms, crystal panel pushes.
+- [Awakening](memory/awakening.md) — Giác Tỉnh: levels, talents, awakened skills in battle.
 - [Features opened for the H5 build](memory/h5-night-features.md) — what works, what is a guess, what lacks data.

@@ -7,9 +7,6 @@
 package soultrain
 
 import (
-	"errors"
-
-	appsoultrain "mcgame-server/internal/application/soultrain"
 	"mcgame-server/internal/infrastructure/rtmp"
 
 	"go.uber.org/zap"
@@ -23,7 +20,7 @@ func (h *Handler) TrainSoul(ctx *rtmp.RPCContext, args []interface{}) (interface
 	if h.service == nil {
 		h.logger.Warn("TrainSoul: service not configured",
 			zap.Uint32("conn_id", ctx.ConnID))
-		return emptyTrainResult(), nil
+		return nil, nil
 	}
 
 	charID, ok := h.charIDFromCtx(ctx)
@@ -31,28 +28,16 @@ func (h *Handler) TrainSoul(ctx *rtmp.RPCContext, args []interface{}) (interface
 		h.logger.Warn("TrainSoul: invalid character id",
 			zap.Uint32("conn_id", ctx.ConnID),
 			zap.String("character_id", ctx.CharacterID))
-		return emptyTrainResult(), nil
+		return nil, nil
 	}
 
 	result, err := h.service.Train(ctx.Context, charID)
 	if err != nil {
-		if errors.Is(err, appsoultrain.ErrInsufficientCrystal) {
-			h.logger.Info("TrainSoul: insufficient mysteryCrystal",
-				zap.Uint32("conn_id", ctx.ConnID),
-				zap.Int64("character_id", charID))
-			return emptyTrainResult(), nil
+		h.logger.Warn("TrainSoul refused", zap.Int64("character_id", charID), zap.Error(err))
+		if ctx.Connection != nil {
+			_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", err.Error())
 		}
-		if errors.Is(err, appsoultrain.ErrMaxSoulLevel) {
-			h.logger.Info("TrainSoul: character is at max soul level",
-				zap.Uint32("conn_id", ctx.ConnID),
-				zap.Int64("character_id", charID))
-			return emptyTrainResult(), nil
-		}
-		h.logger.Error("TrainSoul: training failed",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Int64("character_id", charID),
-			zap.Error(err))
-		return emptyTrainResult(), nil
+		return nil, nil
 	}
 
 	char, loadErr := h.chars.GetByID(ctx.Context, charID)
@@ -72,8 +57,4 @@ func (h *Handler) TrainSoul(ctx *rtmp.RPCContext, args []interface{}) (interface
 		"soulExp": float64(result.SoulExp),
 		"soulLvl": float64(result.SoulLvl),
 	}, nil
-}
-
-func emptyTrainResult() map[string]interface{} {
-	return map[string]interface{}{"soulExp": 0, "soulLvl": 0}
 }

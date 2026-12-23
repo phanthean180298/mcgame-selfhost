@@ -24,6 +24,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sync"
 
 	domainchar "mcgame-server/internal/domain/character"
 	"mcgame-server/internal/gamedata"
@@ -35,8 +36,8 @@ const (
 )
 
 var (
-	ErrInsufficientCrystal = errors.New("soultrain: not enough mysteryCrystal")
-	ErrMaxSoulLevel        = errors.New("soultrain: soul is at maximum level")
+	ErrInsufficientCrystal = errors.New("Không đủ Tinh Thạch Thần Bí để luyện hồn")
+	ErrMaxSoulLevel        = errors.New("Luyện hồn đã đạt cấp cao nhất")
 )
 
 type CharacterAccessor interface {
@@ -58,6 +59,7 @@ type Service struct {
 	chars       CharacterAccessor
 	progression ProgressionAccessor
 	gameData    *gamedata.Manager
+	mu          sync.Mutex
 }
 
 func NewService(chars CharacterAccessor, progression ProgressionAccessor, gameData *gamedata.Manager) *Service {
@@ -65,6 +67,8 @@ func NewService(chars CharacterAccessor, progression ProgressionAccessor, gameDa
 }
 
 func (s *Service) Train(ctx context.Context, charID int64) (TrainResult, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	soulLevel, soulExp, err := s.progression.GetSoulProgression(ctx, charID)
 	if err != nil {
 		return TrainResult{}, fmt.Errorf("soultrain: load soul progression: %w", err)

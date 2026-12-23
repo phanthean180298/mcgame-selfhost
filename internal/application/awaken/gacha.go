@@ -42,14 +42,14 @@ const (
 )
 
 var (
-	ErrServiceNotConfigured = errors.New("giác tỉnh: dịch vụ chưa cấu hình")
-	ErrCharacterMissing     = errors.New("giác tỉnh: không tìm thấy nhân vật")
-	ErrMaxAwakenLevel       = errors.New("giác tỉnh: đã đạt cấp giác tỉnh tối đa")
-	ErrAwakenRowMissing     = errors.New("giác tỉnh: thiếu dữ liệu cấp giác tỉnh")
-	ErrReqLevelNotMet       = errors.New("giác tỉnh: chưa đủ cấp nhân vật")
-	ErrInsufficientMoney    = errors.New("giác tỉnh: không đủ bạc")
-	ErrInsufficientGold     = errors.New("giác tỉnh: không đủ vàng để mua vật phẩm")
-	ErrConsumeFailed        = errors.New("giác tỉnh: tiêu hao vật phẩm thất bại")
+	ErrServiceNotConfigured = errors.New("Dịch vụ chưa cấu hình")
+	ErrCharacterMissing     = errors.New("Không tìm thấy nhân vật")
+	ErrMaxAwakenLevel       = errors.New("Đã đạt cấp giác tỉnh tối đa")
+	ErrAwakenRowMissing     = errors.New("Thiếu dữ liệu cấp giác tỉnh")
+	ErrReqLevelNotMet       = errors.New("Chưa đủ cấp nhân vật")
+	ErrInsufficientMoney    = errors.New("Không đủ bạc")
+	ErrInsufficientGold     = errors.New("Không đủ vàng để mua vật phẩm")
+	ErrConsumeFailed        = errors.New("Tiêu hao vật phẩm thất bại")
 )
 
 type ItemPort interface {
@@ -75,6 +75,8 @@ func (s *Service) attempt(ctx context.Context, charID int64, autoBuy bool) (map[
 		return nil, ErrServiceNotConfigured
 	}
 
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	char, err := s.charRepo.FindByID(ctx, charID)
 	if err != nil {
 		return nil, fmt.Errorf("awaken: load character: %w", err)

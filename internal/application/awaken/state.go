@@ -88,12 +88,18 @@ func (s *State) wire() map[string]interface{} {
 	}
 }
 
-func skillCode(skillCodeName string) string {
-	parts := strings.Split(skillCodeName, "|")
-	if len(parts) == 0 {
-		return skillCodeName
+func skillCodes(skillCodeName string) []string {
+	return strings.Split(skillCodeName, "|")
+}
+
+func (s *State) setLevel(codes []string, level int) {
+	for _, code := range codes {
+		if level > 0 {
+			s.PointDict[code] = level
+			continue
+		}
+		delete(s.PointDict, code)
 	}
-	return parts[0]
 }
 
 func intFrom(v interface{}) (int, bool) {

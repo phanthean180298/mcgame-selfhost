@@ -13,6 +13,7 @@ import (
 
 	appawaken "mcgame-server/internal/application/awaken"
 	"mcgame-server/internal/infrastructure/rtmp"
+	"mcgame-server/internal/presentation/rtmp/utils"
 
 	"go.uber.org/zap"
 )
@@ -20,6 +21,9 @@ import (
 type Handler struct {
 	service *appawaken.Service
 	logger  *zap.Logger
+
+	stats      utils.StatRefreshService
+	characters CharacterProvider
 }
 
 func NewHandler(service *appawaken.Service, logger *zap.Logger) *Handler {
@@ -44,9 +48,10 @@ func (h *Handler) Awakening(ctx *rtmp.RPCContext, args []interface{}) (interface
 	autoBuy := boolArg(args, 0)
 	data, err := h.service.Awaken(ctx.Context, charID, autoBuy)
 	if err != nil {
-		h.logger.Warn("awakening failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "awakening", charID, err)
 	}
+	h.pushBalances(ctx, charID)
+	h.refreshStats(ctx, charID)
 	return data, nil
 }
 
@@ -57,9 +62,10 @@ func (h *Handler) EnsureBuyAwaken(ctx *rtmp.RPCContext, args []interface{}) (int
 	}
 	data, err := h.service.EnsureBuyAwaken(ctx.Context, charID)
 	if err != nil {
-		h.logger.Warn("ensureBuyAwaken failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "ensureBuyAwaken", charID, err)
 	}
+	h.pushBalances(ctx, charID)
+	h.refreshStats(ctx, charID)
 	return data, nil
 }
 
@@ -74,8 +80,7 @@ func (h *Handler) AddPoint(ctx *rtmp.RPCContext, args []interface{}) (interface{
 	}
 	data, err := h.service.AddPoint(ctx.Context, charID, skillID)
 	if err != nil {
-		h.logger.Warn("addAwakenPoint failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "addAwakenPoint", charID, err)
 	}
 	return data, nil
 }
@@ -91,8 +96,7 @@ func (h *Handler) ReducePoint(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	}
 	data, err := h.service.ReducePoint(ctx.Context, charID, skillID)
 	if err != nil {
-		h.logger.Warn("reduceAwakenPoint failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "reduceAwakenPoint", charID, err)
 	}
 	return data, nil
 }

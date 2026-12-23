@@ -19,20 +19,14 @@ import (
 
 type skillOwnershipChecker interface {
 	GetSkill(ctx context.Context, charID int64, skillID int) (*domainskill.CharacterSkill, error)
+	GetAllSkills(ctx context.Context, charID int64) ([]*domainskill.CharacterSkill, error)
 }
 
 func (h *Handler) usableSkill(ctx context.Context, characterID int64, actor *combatdomain.Participant, skillID int) (int, int, bool) {
 	if actor != nil && actor.EntityType == combatdomain.ParticipantTypePet {
 		return h.petSkill(ctx, characterID, actor.EntityID, skillID)
 	}
-	if h.skillOwnership == nil {
-		return 0, 0, false
-	}
-	learned, err := h.skillOwnership.GetSkill(ctx, characterID, skillID)
-	if err != nil || learned == nil {
-		return 0, 0, false
-	}
-	return learned.Level, skillID, true
+	return h.characterSkill(ctx, characterID, skillID)
 }
 
 func (h *Handler) petSkill(ctx context.Context, characterID, petID int64, skillID int) (int, int, bool) {

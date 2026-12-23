@@ -20,6 +20,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand"
+	"sync"
 	"time"
 
 	"mcgame-server/internal/domain/character"
@@ -32,12 +33,12 @@ import (
 const featureKey = domainfeature.FeatureAwakening
 
 var (
-	ErrUnknownSkill       = errors.New("giác tỉnh: kỹ năng không hợp lệ")
-	ErrInsufficientPoints = errors.New("giác tỉnh: không đủ điểm giác ngộ")
-	ErrMaxSkillLevel      = errors.New("giác tỉnh: thiên phú đã đạt cấp tối đa")
-	ErrReqNotMet          = errors.New("giác tỉnh: chưa đủ điểm giác ngộ tích lũy")
-	ErrNotLearned         = errors.New("giác tỉnh: chưa học thiên phú này")
-	ErrInvalidArgs        = errors.New("giác tỉnh: tham số không hợp lệ")
+	ErrUnknownSkill       = errors.New("Kỹ năng không hợp lệ")
+	ErrInsufficientPoints = errors.New("Không đủ điểm giác ngộ")
+	ErrMaxSkillLevel      = errors.New("Thiên phú đã đạt cấp tối đa")
+	ErrReqNotMet          = errors.New("Chưa đủ điểm giác ngộ tích lũy")
+	ErrNotLearned         = errors.New("Chưa học thiên phú này")
+	ErrInvalidArgs        = errors.New("Tham số không hợp lệ")
 )
 
 type Service struct {
@@ -49,6 +50,7 @@ type Service struct {
 	items    ItemPort
 	progress ProgressionWriter
 	rng      floatRoller
+	mu       sync.Mutex
 }
 
 type floatRoller interface {
@@ -120,8 +122,10 @@ func (s *Service) AddPoint(ctx context.Context, charID int64, skillID int) (map[
 	cost := int(skill.CostPoints)
 	maxLevel := int(skill.MaxLevel)
 	reqPoints := int(skill.ReqPoints)
-	code := skillCode(skill.SkillCodeName)
+	codes := skillCodes(skill.SkillCodeName)
 
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -129,7 +133,7 @@ func (s *Service) AddPoint(ctx context.Context, charID int64, skillID int) (map[
 	if state.Point < cost {
 		return nil, ErrInsufficientPoints
 	}
-	if state.PointDict[code] >= maxLevel {
+	if state.PointDict[codes[0]] >= maxLevel {
 		return nil, ErrMaxSkillLevel
 	}
 	if state.PointUsed < reqPoints {
@@ -138,7 +142,7 @@ func (s *Service) AddPoint(ctx context.Context, charID int64, skillID int) (map[
 
 	state.Point -= cost
 	state.PointUsed += cost
-	state.PointDict[code]++
+	state.setLevel(codes, state.PointDict[codes[0]]+1)
 	if err := s.saveState(ctx, charID, state); err != nil {
 		return nil, err
 	}
@@ -151,13 +155,15 @@ func (s *Service) ReducePoint(ctx context.Context, charID int64, skillID int) (m
 		return nil, ErrUnknownSkill
 	}
 	cost := int(skill.CostPoints)
-	code := skillCode(skill.SkillCodeName)
+	codes := skillCodes(skill.SkillCodeName)
 
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
 	}
-	if state.PointDict[code] <= 0 {
+	if state.PointDict[codes[0]] <= 0 {
 		return nil, ErrNotLearned
 	}
 
@@ -166,10 +172,7 @@ func (s *Service) ReducePoint(ctx context.Context, charID int64, skillID int) (m
 	if state.PointUsed < 0 {
 		state.PointUsed = 0
 	}
-	state.PointDict[code]--
-	if state.PointDict[code] <= 0 {
-		delete(state.PointDict, code)
-	}
+	state.setLevel(codes, state.PointDict[codes[0]]-1)
 	if err := s.saveState(ctx, charID, state); err != nil {
 		return nil, err
 	}
@@ -180,10 +183,32 @@ func (s *Service) AddAwakenPoints(ctx context.Context, charID int64, n int) erro
 	if n <= 0 {
 		return ErrInvalidArgs
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return err
 	}
 	state.Point += n
 	return s.saveState(ctx, charID, state)
+}
+
+func (s *Service) TalentLevel(ctx context.Context, charID int64, codeName string) int {
+	state, err := s.loadState(ctx, charID)
+	if err != nil {
+		s.logger.Warn("awaken: talents not read", zap.Int64("char_id", charID), zap.Error(err))
+		return 0
+	}
+	return state.PointDict[codeName]
+}
+
+func (s *Service) Balances(ctx context.Context, charID int64) (map[string]interface{}, error) {
+	char, err := s.charRepo.FindByID(ctx, charID)
+	if err != nil {
+		return nil, err
+	}
+	if char == nil {
+		return nil, ErrCharacterMissing
+	}
+	return map[string]interface{}{"gold": char.Gold, "money": char.Money}, nil
 }
