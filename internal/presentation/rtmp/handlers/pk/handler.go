@@ -3,10 +3,13 @@
 package pk
 
 import (
+	"sync"
+
 	appbattle "mcgame-server/internal/application/battle"
 	appchar "mcgame-server/internal/application/character"
 	appcombat "mcgame-server/internal/application/combat"
 	apppk "mcgame-server/internal/application/pk"
+	"mcgame-server/internal/application/pvproom"
 	domainchar "mcgame-server/internal/domain/character"
 	"mcgame-server/internal/infrastructure/rtmp"
 
@@ -21,6 +24,9 @@ type Handler struct {
 	charService   *appchar.Service
 	battleService *appbattle.Service
 	logger        *zap.Logger
+	lobby         *pvproom.Lobby
+	visitors      sync.Map
+	invites       sync.Map
 }
 
 func NewHandler(service *apppk.Service, rtmpServer *rtmp.Server, logger *zap.Logger) *Handler {
@@ -28,6 +34,7 @@ func NewHandler(service *apppk.Service, rtmpServer *rtmp.Server, logger *zap.Log
 		service:    service,
 		rtmpServer: rtmpServer,
 		logger:     logger,
+		lobby:      pvproom.NewLobby(),
 	}
 }
 
@@ -48,6 +55,7 @@ func (h *Handler) SetBattleService(service *appbattle.Service) {
 }
 
 func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
+	h.registerRooms(dispatcher)
 	dispatcher.Register("PVPStartClient", h.PVPStartClient)
 	dispatcher.Register("pkInvite", h.PKInvite)
 	dispatcher.Register("pkInviteResp", h.PKInviteResp)

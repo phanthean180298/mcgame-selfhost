@@ -14,6 +14,7 @@ Guesses are marked **guess**: the client does not carry the original number.
 | Guild invite | `handlers/guild/invite.go` | |
 | Skill costs | `internal/application/skill/pay.go` | `skillLearnByClient` now takes the experience, silver and contribution the panel shows, one level at a time, and refuses a skill that was never learned. Guild skills need the level opened by the guild |
 | Trials (Vùng Đất Rèn Luyện) | `internal/application/trials`, `handlers/activity/trials.go` | rewards from the client; battle opens from the panel. **Guess**: monster teams, levels 130–170, score = HP% left. Second weekly reward by gold refused (price unknown) |
+| PVP rooms (Chiến Trường Dũng Sĩ) | `internal/application/pvproom`, `handlers/pk/room.go`, `room_play.go`, `StartTeamPVPBattle` | rooms of three, matched by team size, level 50+. **Guess**: win 3 points, loss 1. In memory only; no medal and no weekly ranking yet. A fight between two rooms was tested in unit tests only |
 
 `Battle.OnEnded` runs once when a battle ends; `openMenuBattle` opens a battle that starts from a panel (daily boss, trials).
 
