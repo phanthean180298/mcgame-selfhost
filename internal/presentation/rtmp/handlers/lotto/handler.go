@@ -8,9 +8,11 @@
 package lotto
 
 import (
+	"context"
 	"errors"
 	"strconv"
 
+	appactivity "mcgame-server/internal/application/activity"
 	applotto "mcgame-server/internal/application/lotto"
 	"mcgame-server/internal/infrastructure/rtmp"
 
@@ -20,6 +22,15 @@ import (
 type Handler struct {
 	service *applotto.Service
 	logger  *zap.Logger
+	diary   Diary
+}
+
+type Diary interface {
+	Record(ctx context.Context, charID int64, task int)
+}
+
+func (h *Handler) SetDiary(diary Diary) {
+	h.diary = diary
 }
 
 func NewHandler(service *applotto.Service, logger *zap.Logger) *Handler {
@@ -90,6 +101,9 @@ func (h *Handler) lottoByClient(ctx *rtmp.RPCContext, args []interface{}) (inter
 		h.logger.Warn("lottoByClient draw failed",
 			zap.Int("type", drawType), zap.Int("num", num), zap.Error(err))
 		return false, nil
+	}
+	if h.diary != nil {
+		h.diary.Record(ctx.Context, charID, appactivity.DiaryWish)
 	}
 	_ = ctx.Connection.SendCallback("updateLottoBag", bag)
 	return true, nil

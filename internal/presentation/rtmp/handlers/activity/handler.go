@@ -21,7 +21,10 @@ import (
 	"mcgame-server/internal/application/minigame"
 	"mcgame-server/internal/application/nineboss"
 	apppet "mcgame-server/internal/application/pet"
+	"mcgame-server/internal/application/quizshow"
 	"mcgame-server/internal/application/scoreboard"
+	"mcgame-server/internal/application/tower"
+	"mcgame-server/internal/application/training"
 	"mcgame-server/internal/application/treasurehunt"
 	"mcgame-server/internal/application/trials"
 	domainchar "mcgame-server/internal/domain/character"
@@ -73,6 +76,11 @@ type Handler struct {
 	friends          friendLister
 	huntHelps        sync.Map
 	nineBoss         *nineboss.Service
+	training         *training.Service
+	tower            *tower.Service
+	towerRooms       *tower.Rooms
+	towerDuels       TowerDuels
+	quiz             *quizshow.Show
 	dailyActService  *appactivity.DailyActService
 	combatService    *appcombat.Service
 	battleService    *appbattle.Service
@@ -207,9 +215,9 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	h.registerImprint(dispatcher)
 	h.registerTreasureHunt(dispatcher)
 	h.registerNineBoss(dispatcher)
-	dispatcher.Register("getHMTXLSData", h.GetHMTXLSData)
-	dispatcher.Register("enterPubRoom", h.EnterPubRoom)
-	dispatcher.Register("getTXKCData", h.GetTXKCData)
+	h.registerTraining(dispatcher)
+	h.registerTower(dispatcher)
+	h.registerQuiz(dispatcher)
 	h.registerLegacyActivityBacklogHandlers(dispatcher)
 }
 

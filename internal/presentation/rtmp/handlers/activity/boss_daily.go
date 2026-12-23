@@ -110,6 +110,11 @@ func (h *Handler) BossDailyBattle(ctx *rtmp.RPCContext, args []interface{}) (int
 			zap.Error(err))
 	}
 
+	battle.OnEnded = func(winner combatdomain.Side) {
+		if winner == combatdomain.SidePlayer {
+			h.recordBossBook(context.Background(), characterID)
+		}
+	}
 	h.openMenuBattle(ctx, characterID, battle)
 
 	h.logger.Info("BossDailyBattle: PVE battle started",
@@ -231,6 +236,7 @@ func (h *Handler) BossDailyFinishByCard(ctx *rtmp.RPCContext, args []interface{}
 	if err != nil {
 		return nil, err
 	}
+	h.recordBossBook(ctx.Context, characterID)
 	return map[string]interface{}{"result": 0}, nil
 }
 

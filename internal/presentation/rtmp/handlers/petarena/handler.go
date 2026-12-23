@@ -3,6 +3,8 @@
 package petarena
 
 import (
+	"context"
+
 	apppetarena "mcgame-server/internal/application/petarena"
 	"mcgame-server/internal/infrastructure/rtmp"
 
@@ -12,6 +14,15 @@ import (
 type Handler struct {
 	arenaService *apppetarena.Service
 	logger       *zap.Logger
+	diary        Diary
+}
+
+type Diary interface {
+	Record(ctx context.Context, charID int64, task int)
+}
+
+func (h *Handler) SetDiary(diary Diary) {
+	h.diary = diary
 }
 
 func NewHandler(arenaService *apppetarena.Service, logger *zap.Logger) *Handler {

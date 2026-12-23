@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	appactivity "mcgame-server/internal/application/activity"
 	"mcgame-server/internal/application/nineboss"
 	"mcgame-server/internal/application/trials"
 	domainchar "mcgame-server/internal/domain/character"
@@ -159,6 +160,7 @@ func (h *Handler) takeNineBoss(ctx *rtmp.RPCContext, character *domainchar.Chara
 	if err != nil {
 		return h.refuseNineBoss(ctx, character.ID, err)
 	}
+	h.recordDiary(ctx.Context, character.ID, appactivity.DiaryNineBoss)
 	h.giveGameItem(ctx, character.ID, nineBossPiece, floor)
 	return nineBossPayload(state), nil
 }

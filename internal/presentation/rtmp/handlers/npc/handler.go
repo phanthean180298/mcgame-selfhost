@@ -52,6 +52,7 @@ type Handler struct {
 	herbTaskMu          sync.Mutex
 	herbTasks           map[uint32]*herbTask
 	groupStateRefresher func(ctx context.Context, groupID int64)
+	tower               Tower
 	logger              *zap.Logger
 }
 

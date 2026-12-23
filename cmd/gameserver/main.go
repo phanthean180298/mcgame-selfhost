@@ -79,7 +79,9 @@ import (
 	appstoneseal "mcgame-server/internal/application/stoneseal"
 	appsupport "mcgame-server/internal/application/support"
 	apptitle "mcgame-server/internal/application/title"
+	"mcgame-server/internal/application/tower"
 	apptrade "mcgame-server/internal/application/trade"
+	"mcgame-server/internal/application/training"
 	"mcgame-server/internal/application/treasurehunt"
 	"mcgame-server/internal/application/trials"
 	appwarsprite "mcgame-server/internal/application/warsprite"
@@ -816,6 +818,8 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	activityHandler.SetMinigames(minigame.NewService(activityStates, rand.IntN), petService)
 	activityHandler.SetImprints(imprintBook)
 	activityHandler.SetNineBoss(nineboss.NewService(activityStates))
+	activityHandler.SetTower(tower.NewService(activityStates), petArenaService)
+	npcHandler.SetTower(activityHandler)
 	activityHandler.SetTreasureHunt(
 		treasurehunt.NewService(activityStates, gameDataManager.SecretRealmCellKind, rand.IntN),
 		scoreboard.NewService(activityStates, activityStates), socialService)
@@ -853,6 +857,12 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	dailyActService.SetBroadcaster(rtmpServer)
 	activityHandler.SetDailyActService(dailyActService)
 	eventBus.Register(dailyActService)
+	activityHandler.StartQuiz(ctx)
+	questService.SetDiary(dailyActService)
+	farmRPCHandler.SetDiary(dailyActService)
+	petArenaHandler.SetDiary(dailyActService)
+	lottoHandler.SetDiary(dailyActService)
+	activityHandler.SetTraining(training.NewService(activityStates, dailyActService))
 	eventBus.Register(appactivity.NewLevelUpActivityPusher(startedActivityService, rtmpServer, log))
 
 	gamedataHandler := gamedatahandler.NewHandler(gameDataManager, itemService, log)

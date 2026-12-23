@@ -336,22 +336,15 @@ func (h *Handler) NpcScript(ctx *rtmp.RPCContext, args []interface{}) (interface
 	}
 
 	if strings.HasPrefix(funcID, "hmt_guardian_fight_") {
-		idStr := funcID[len("hmt_guardian_fight_"):]
-		npcID, _ := strconv.Atoi(idStr)
-		ctx.Connection.SendCallback("onNpcMsg", npcID, "Tính năng đang phát triển")
-		return nil, nil
+		return nil, h.challengeTower(ctx)
 	}
 
 	if strings.HasPrefix(funcID, "hmt_trans_252_") {
-		idStr := funcID[len("hmt_trans_252_"):]
-		npcID, _ := strconv.Atoi(idStr)
-		ctx.Connection.SendCallback("onNpcMsg", npcID, "Khiêu chiến cần có trình tự, bạn chưa khiêu chiến ở tầng 252, không thể chuyển")
-		return nil, nil
+		return nil, h.challengeTower(ctx)
 	}
 
 	if strings.HasPrefix(funcID, "hmt_tower_info_") {
-		ctx.Connection.SendCallback("a", "Số tầng đã khiêu chiến: 0")
-		return nil, nil
+		return nil, h.showTowerProgress(ctx, characterID)
 	}
 
 	if strings.HasPrefix(funcID, "hmt_exit_") || strings.HasPrefix(funcID, "hmt_tele_generic_") {

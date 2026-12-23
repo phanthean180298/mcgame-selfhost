@@ -4,6 +4,8 @@ package petarena
 
 import (
 	"fmt"
+
+	appactivity "mcgame-server/internal/application/activity"
 	"mcgame-server/internal/infrastructure/rtmp"
 
 	"go.uber.org/zap"
@@ -28,6 +30,9 @@ func (h *Handler) PetArenaFight(ctx *rtmp.RPCContext, args []interface{}) (inter
 		return rtmp.ErrorToResponse(err), nil
 	}
 
+	if h.diary != nil {
+		h.diary.Record(ctx.Context, characterID, appactivity.DiaryPetArena)
+	}
 	h.logger.Info("Pet arena fight completed",
 		zap.Int64("character_id", characterID),
 		zap.Int64("opponent_id", opponentID),

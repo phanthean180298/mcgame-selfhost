@@ -69,6 +69,9 @@ func today() time.Time {
 }
 
 func (s *DailyActService) GetState(ctx context.Context, characterID int64) (map[string]interface{}, error) {
+	if err := s.countOnline(ctx, characterID); err != nil {
+		return nil, err
+	}
 	rec, err := s.repo.Get(ctx, characterID, today())
 	if err != nil {
 		return nil, err

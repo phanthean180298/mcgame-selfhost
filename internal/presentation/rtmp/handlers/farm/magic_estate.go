@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"time"
 
+	appactivity "mcgame-server/internal/application/activity"
 	appfarm "mcgame-server/internal/application/farm"
 	appitem "mcgame-server/internal/application/item"
 	domainfarm "mcgame-server/internal/domain/farm"
@@ -220,6 +221,10 @@ func (h *Handler) HarvestMine(ctx *rtmp.RPCContext, args []interface{}) (interfa
 		}
 		_ = ctx.Connection.SendCallback("onHarvestMine", payload)
 		return nil, nil
+	}
+
+	if h.diary != nil {
+		h.diary.Record(ctx.Context, characterID, appactivity.DiaryHarvest)
 	}
 
 	bagDelta := map[string]interface{}{

@@ -1757,6 +1757,12 @@ func (c *Cache) GetSublimationPet(level int) *models.SublimationPetTemplate {
 	return c.sublimationPet[level]
 }
 
+func (c *Cache) GetAnswer(id int) *models.AnswerTemplate {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.answers[id]
+}
+
 func (c *Cache) AnswerIDs() []int {
 	c.mu.RLock()
 	defer c.mu.RUnlock()

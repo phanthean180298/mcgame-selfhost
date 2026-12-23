@@ -198,6 +198,7 @@ func (s *Service) completeLoopChildQuest(ctx context.Context, charID int64, ques
 	}
 
 	newFt := state.Ft + 1
+	s.recordLoop(ctx, charID, state.LoopID, newFt)
 	var nextQP *quest.QuestProgress
 	if newFt < int(loopTpl.Num) {
 		child := s.pickNextChild(ctx, charID, state.LoopID, questID)

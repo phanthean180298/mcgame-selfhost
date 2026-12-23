@@ -12,6 +12,7 @@ import (
 	"math/rand/v2"
 	"strconv"
 
+	appactivity "mcgame-server/internal/application/activity"
 	appcombat "mcgame-server/internal/application/combat"
 	"mcgame-server/internal/application/maze"
 	domainchar "mcgame-server/internal/domain/character"
@@ -412,6 +413,7 @@ func (h *Handler) payMazeAward(ctx *rtmp.RPCContext, characterID int64) {
 		h.logger.Error("maze reward not taken", zap.Int64("character_id", characterID), zap.Error(err))
 		return
 	}
+	h.recordDiary(ctx.Context, characterID, appactivity.DiaryMaze)
 	h.giveMazeExp(ctx, characterID, award.ExpRate)
 	for _, item := range award.Items {
 		added, err := h.itemService.AddItemWithBind(ctx.Context, characterID, item.ID, domainitem.ItemTypeConsumable, item.Count, true)

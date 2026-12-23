@@ -4,6 +4,7 @@
 package farm
 
 import (
+	"context"
 	"strconv"
 
 	appchar "mcgame-server/internal/application/character"
@@ -21,6 +22,15 @@ type Handler struct {
 	itemService        *appitem.Service
 	charService        *appchar.Service
 	logger             *zap.Logger
+	diary              Diary
+}
+
+type Diary interface {
+	Record(ctx context.Context, charID int64, task int)
+}
+
+func (h *Handler) SetDiary(diary Diary) {
+	h.diary = diary
 }
 
 func NewHandler(farmService *appfarm.Service, magicEstateService *appfarm.MagicEstateService, itemService *appitem.Service, charService *appchar.Service, logger *zap.Logger) *Handler {

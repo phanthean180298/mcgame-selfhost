@@ -831,7 +831,7 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		content := "Theo lệnh của Ma Vương, ta phụ trách dịch chuyển trong Ảo Ma Tháp, chỉ có người đánh bại Ma Ảnh ở tầng này mới có thể lên tầng cao hơn"
 		options := []map[string]interface{}{
 			{"label": "Dịch Chuyển Ảo Ma Tháp", "func": fmt.Sprintf("hmt_tele_generic_%d", npcID)},
-			{"label": "Vào Ảo Ma Tháp tầng 252", "func": fmt.Sprintf("hmt_trans_252_%d", npcID)},
+			{"label": h.towerLabel(ctx), "func": fmt.Sprintf("hmt_trans_252_%d", npcID)},
 			{"label": "Xem thông tin vượt tháp", "func": fmt.Sprintf("hmt_tower_info_%d", npcID)},
 			{"label": "Lưu và thoát tháp", "func": fmt.Sprintf("hmt_exit_%d", npcID)},
 		}

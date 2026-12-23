@@ -73,7 +73,7 @@ INSERT INTO data.data_tbl_activity (id, name, style_name, panel_key, feature_key
 	(13, 'BtnNineBossAct', 'BtnNineBossAct', NULL, NULL, 13, true, 2, 130, 'Kiếp nạn vô ưu'),
 	(14, 'BtnCardAct', 'BtnCardAct', NULL, NULL, 14, true, 2, 80, 'Thẻ bài ma thuật'),
 	(15, 'BtnWBAct', 'BtnWBAct', NULL, NULL, 15, false, 2, 50, 'Boss Thế giới'),
-	(16, 'BtnAnswerAct', 'BtnAnswerAct', NULL, NULL, 16, false, 3, 0, 'Đố vui có thưởng'),
+	(16, 'BtnAnswerAct', 'BtnAnswerAct', NULL, NULL, 16, true, 3, 1, 'Đố vui có thưởng'),
 	(17, 'BtnDuiKangAct', 'BtnDuiKangAct', NULL, NULL, 17, false, 3, 0, 'Võ đài đông huyền'),
 	(18, 'BtnSoulAct', 'BtnSoulAct', NULL, NULL, 18, true, 2, 80, 'Xủ quẻ'),
 	(32, 'BtnPKZhengBa', 'BtnPKZhengBa', NULL, NULL, 32, false, 3, 0, 'Tranh bá PK'),
@@ -101,7 +101,7 @@ INSERT INTO data.data_tbl_activity (id, name, style_name, panel_key, feature_key
 	(71, 'baoshijuling', 'baoshijuling', NULL, NULL, 71, true, 2, 100, 'Linh thạch'),
 	(75, 'diaokekongjian', 'diaokekongjian', NULL, NULL, 75, true, 2, 80, 'Không gian điêu khắc'),
 	(79, 'xiaochudasai', 'xiaochudasai', NULL, NULL, 79, true, 3, 1, 'Đại tiêu trừ'),
-	(81, 'huanmotaxiulian', 'huanmotaxiulian', NULL, NULL, 81, false, 2, 50, 'Tu luyện ảo ma'),
+	(81, 'huanmotaxiulian', 'huanmotaxiulian', NULL, NULL, 81, true, 2, 50, 'Tu luyện ảo ma'),
 	(82, 'moyintuce', 'moyintuce', NULL, NULL, 82, true, 2, 50, 'Bảng khắc'),
 	(26, 'Btnshengzhewenzhang', 'Btnshengzhewenzhang', NULL, NULL, 26, true, 2, 80, 'Ấn chương'),
 	(24, 'BtnZhenFaXiuLian', 'BtnZhenFaXiuLian', NULL, NULL, 24, true, 4, 1, 'Ma pháp bí trận'),
@@ -109,7 +109,7 @@ INSERT INTO data.data_tbl_activity (id, name, style_name, panel_key, feature_key
 	(57, 'heiyaoshiZhen', 'heiyaoshiZhen', NULL, NULL, 57, true, 2, 50, 'Hắc diệu thạch'),
 	(68, 'qiling', 'qiling', NULL, NULL, 68, false, 2, 160, 'Cầu hồn - kỳ linh'),
 	(72, 'tanxianzhexunzhang', 'tanxianzhexunzhang', NULL, NULL, 72, true, 2, 50, 'Thám hiểm'),
-	(80, 'texunkecheng', 'texunkecheng', NULL, NULL, 80, false, 2, 50, 'Khoá học huấn luyện'),
+	(80, 'texunkecheng', 'texunkecheng', NULL, NULL, 80, true, 2, 50, 'Khoá học huấn luyện'),
 	(9, 'BtnNewServerAct', 'BtnNewServerAct', NULL, NULL, 9, false, 0, 1, NULL),
 	(12, 'Send Combine', 'BtnSendAct', 'SEND_COMBINE_PANEL', 'send_combine', 12, true, 0, 1, 'Sao Lấp Lánh');
 

@@ -48,6 +48,7 @@ type Service struct {
 	refreshCounts     sync.Map
 	loopRepo          quest.LoopRepository
 	dailyCounts       quest.DailyCounts
+	diary             Diary
 	guildMembership   GuildMembership
 	loopBossSummonsMu sync.Mutex
 	loopBossSummons   map[int64]*LoopBossSummon
@@ -716,6 +717,7 @@ func (s *Service) CompleteQuest(ctx context.Context, charID int64, questID int) 
 			zap.Error(err))
 	}
 	s.countDaily(ctx, charID, s.questDailyKind(questID))
+	s.recordQuest(ctx, charID, questID)
 
 	if s.gameDataManager != nil {
 		if questTpl := s.gameDataManager.GetQuest(questID); questTpl != nil && int(questTpl.Type) == predef.QuestTypeDaily {
