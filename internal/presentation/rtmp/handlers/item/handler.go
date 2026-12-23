@@ -267,6 +267,7 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	h.registerSublimation(dispatcher)
 	h.registerSpiritForge(dispatcher)
 	h.registerPetGrowth(dispatcher)
+	h.registerPetWorkshop(dispatcher)
 	h.registerDye(dispatcher)
 	dispatcher.Register("buyBloodBag", h.BuyBloodBag)
 	dispatcher.Register("useBloodBag", h.UseBloodBag)

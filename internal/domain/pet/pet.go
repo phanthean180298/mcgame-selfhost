@@ -203,11 +203,11 @@ func (p *Pet) RecalculateStats() {
 	attInt := creatureDataFloat(p.CreatureData, "attIntelligence") + levelBonus
 	attEng := creatureDataFloat(p.CreatureData, "attEnergy") + levelBonus
 
-	aptStr := creatureDataFloat(p.CreatureData, "aptStrength")
-	aptAgi := creatureDataFloat(p.CreatureData, "aptAgility")
-	aptStam := creatureDataFloat(p.CreatureData, "aptStamina")
-	aptInt := creatureDataFloat(p.CreatureData, "aptIntelligence")
-	aptEng := creatureDataFloat(p.CreatureData, "aptEnergy")
+	aptStr := p.ownAptitude(1)
+	aptAgi := p.ownAptitude(2)
+	aptStam := p.ownAptitude(3)
+	aptInt := p.ownAptitude(4)
+	aptEng := p.ownAptitude(5)
 	feather := p.featherAptitude()
 	aptStr, aptStam, aptAgi = aptStr+feather[0], aptStam+feather[1], aptAgi+feather[2]
 	aptInt, aptEng = aptInt+feather[3], aptEng+feather[4]
@@ -294,7 +294,7 @@ func (p *Pet) RecalculateStats() {
 }
 
 func (p *Pet) petGrowthScale() float64 {
-	baseGrowth := p.GrowRate + p.GrowRateAdd
+	baseGrowth := p.GrowRate + p.GrowRateAdd + p.starGrowthBonus()
 	if p.usesCreaturePetFormula() {
 		return baseGrowth
 	}
@@ -401,32 +401,6 @@ func (p *Pet) GainExperience(amount int64) (leveledUp bool) {
 	return leveledUp
 }
 
-func (p *Pet) AddStar() bool {
-	if p.UpgradeNum >= MaxPetStars {
-		return false
-	}
-	p.UpgradeNum++
-	p.UpdatedAt = time.Now()
-	return true
-}
-
-func (p *Pet) ImproveAptitude(aptType AptitudeType, amount int) {
-	switch aptType {
-	case AptTypeStrength:
-		p.AptStrengthEx += amount
-	case AptTypeAgility:
-		p.AptAgilityEx += amount
-	case AptTypeStamina:
-		p.AptStaminaEx += amount
-	case AptTypeIntelligence:
-		p.AptIntelligenceEx += amount
-	case AptTypeEnergy:
-		p.AptEnergyEx += amount
-	}
-	p.RecalculateStats()
-	p.UpdatedAt = time.Now()
-}
-
 func (p *Pet) AllocateAttributePoints(addStr, addAgi, addSta, addInt, addEng int) int {
 	if addStr < 0 || addAgi < 0 || addSta < 0 || addInt < 0 || addEng < 0 {
 		return 0
@@ -484,11 +458,11 @@ func (p *Pet) ToDTO() map[string]interface{} {
 	dto["aptEnergy"] = p.AptEnergy
 
 	// Extra Aptitudes (Root Level for direct access)
-	dto["aptStrengthEx"] = p.AptStrengthEx
-	dto["aptAgilityEx"] = p.AptAgilityEx
-	dto["aptStaminaEx"] = p.AptStaminaEx
-	dto["aptIntelligenceEx"] = p.AptIntelligenceEx
-	dto["aptEnergyEx"] = p.AptEnergyEx
+	dto["aptStrengthEx"] = p.Illusion(1)
+	dto["aptAgilityEx"] = p.Illusion(2)
+	dto["aptStaminaEx"] = p.Illusion(3)
+	dto["aptIntelligenceEx"] = p.Illusion(4)
+	dto["aptEnergyEx"] = p.Illusion(5)
 
 	// Skills handling (skill1 - skill15)
 	for i := 1; i <= 15; i++ {
@@ -518,11 +492,12 @@ func (p *Pet) ToDTO() map[string]interface{} {
 	prop["aptEnergy"] = p.AptEnergy
 
 	// Evolution Aptitudes (0 to prevent NaN, logic can follow later)
-	prop["aptStrengthEvolution"] = 0
-	prop["aptAgilityEvolution"] = 0
-	prop["aptStaminaEvolution"] = 0
-	prop["aptIntelligenceEvolution"] = 0
-	prop["aptEnergyEvolution"] = 0
+	feather := p.featherAptitude()
+	prop["aptStrengthEvolution"] = feather[0]
+	prop["aptAgilityEvolution"] = feather[2]
+	prop["aptStaminaEvolution"] = feather[1]
+	prop["aptIntelligenceEvolution"] = feather[3]
+	prop["aptEnergyEvolution"] = feather[4]
 
 	prop["state"] = state
 
@@ -903,26 +878,6 @@ type PetSkill struct {
 	ID    int `json:"id"`
 	Level int `json:"level"`
 	Slot  int `json:"slot"`
-}
-
-func (p *Pet) ClearStars() {
-	p.UpgradeNum = 0
-	p.UpdatedAt = time.Now()
-}
-
-func (p *Pet) AbsorbPet(material *Pet) {
-	bonus := material.Level / 10
-	if bonus < 1 {
-		bonus = 1
-	}
-	p.AptStrengthEx += bonus
-	p.AptAgilityEx += bonus
-	p.AptStaminaEx += bonus
-	p.AptIntelligenceEx += bonus
-	p.AptEnergyEx += bonus
-	p.GrowRateAdd += 0.01 * float64(material.EvolutionLv+1)
-	p.RecalculateStats()
-	p.UpdatedAt = time.Now()
 }
 
 func (p *Pet) GetSkills() []PetSkill {
