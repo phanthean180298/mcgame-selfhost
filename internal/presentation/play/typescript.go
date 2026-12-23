@@ -47,7 +47,7 @@ export type ClientMessage = {
 
 export type ReplyMessage<K extends OperationName = OperationName> =
   | { replyTo: number; ok: true; data: Operations[K]["reply"] }
-  | { replyTo: number; ok: false; error: { code: ErrorCode } };
+  | { replyTo: number; ok: false; error: { code: ErrorCode; position?: number } };
 
 export type EventMessage = {
   [K in EventName]: { event: K; data: Events[K] };

@@ -17,9 +17,15 @@ import (
 	"time"
 )
 
+const (
+	maxArrayLength = 1 << 16
+	maxDepth       = 64
+)
+
 // Decoder Read from the reader and decode them into objects in Golang
 type Decoder struct {
-	r io.Reader
+	r     io.Reader
+	depth int
 }
 
 // NewDecoder Create a new instance of Decoder
@@ -32,6 +38,7 @@ func NewDecoder(r io.Reader) *Decoder {
 // Decode Decode objects
 func (dec *Decoder) Decode(v interface{}) error {
 	rv := reflect.ValueOf(v)
+	dec.depth = 0
 	return dec.decode(rv)
 }
 
@@ -41,6 +48,11 @@ func (dec *Decoder) Reset(r io.Reader) {
 }
 
 func (dec *Decoder) decode(rv reflect.Value) error {
+	dec.depth++
+	defer func() { dec.depth-- }()
+	if dec.depth > maxDepth {
+		return &DecodeError{Message: "Nested too deep"}
+	}
 	marker, err := dec.readU8()
 	if err != nil {
 		return err
@@ -462,10 +474,9 @@ func (dec *Decoder) decodeStrictArray(rv reflect.Value) error {
 	if err != nil {
 		return wrapEOF(err)
 	}
-	if length > math.MaxInt32 {
-		// The specification said "maximum 4294967295", however we cannot support that...
-		// TODO: Support if possible
-		return fmt.Errorf("unsupported array length: Expected <= %d, Actual = %d", math.MaxInt32, length)
+	if length > maxArrayLength {
+		// The memory is reserved before the elements arrive, so a client must not choose any length it likes.
+		return fmt.Errorf("unsupported array length: Expected <= %d, Actual = %d", maxArrayLength, length)
 	}
 
 	if rv.Kind() == reflect.Interface || rv.Kind() == reflect.Slice {

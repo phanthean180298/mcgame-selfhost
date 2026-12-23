@@ -61,9 +61,13 @@ Send the password as typed; the server handles it. The reply is the list of char
 - `bad_credentials`: the name or password is wrong. The server does not say which.
 - `account_locked`: banned, or too many wrong passwords. Do not retry on your own.
 - `already_online`: the account is playing elsewhere. Ask the player, then send again with `takeOver: true`; the other session ends.
-- `server_unavailable`: maintenance or full.
+- `server_unavailable`: maintenance.
+- `server_full`: the error also carries `position`, the place in the waiting line, 1 is next. Send the same
+  `session.sign_in` again every 10 to 15 seconds on the same connection; without a new try for 45 seconds the place
+  is lost. A player who lost the connection within the last five minutes goes to the front.
 
-A connection that has not signed in within 60 seconds is closed.
+A connection that has not signed in within 60 seconds is closed. Each `server_full` answer starts the 60 seconds again,
+so a player who keeps sending `session.sign_in` as described above is not cut off while waiting.
 
 ### character.create
 Reply: the new list. `profession` is 1 to 6 and `body` is `male` or `female`; the client gives professions
@@ -129,6 +133,8 @@ list, the three other kinds in the other.
 
 - `bag.use`: eats or drinks a `consumable`, puts on `equipment`. Only from the place `bag`. At most once every 0.8 seconds.
 - `bag.take_off`: puts a `worn` item back in the bag. At most once every 1.1 seconds.
+- `usableInBattle`: only these items are accepted by `battle.act`. `healsHp` and `healsMp` say how much they give back;
+  both are 0 for everything else.
 - `not_usable`: this item cannot be used here, or its use needs a choice this protocol does not offer yet, or the bag is full.
 - `in_battle`: use potions with `battle.act` instead.
 - A level that is too low gives a good reply, an unchanged bag and a `notice`.

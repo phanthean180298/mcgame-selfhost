@@ -27,6 +27,7 @@ import (
 	domainachievement "mcgame-server/internal/domain/achievement"
 	domainauth "mcgame-server/internal/domain/auth"
 	domainchar "mcgame-server/internal/domain/character"
+	"mcgame-server/internal/application/admission"
 	"mcgame-server/internal/infrastructure/cache"
 	"mcgame-server/internal/infrastructure/config/store"
 	redisstore "mcgame-server/internal/infrastructure/persistence/redis"
@@ -93,6 +94,7 @@ type Handler struct {
 	settingsRepo        domainchar.InterfaceSettingsRepository
 	sceneManager        *rtmp.SceneManager
 	rtmpServer          *rtmp.Server
+	waitingLine         *admission.Queue
 	presenceStore       *redisstore.SocialPresenceStore
 	lineListProvider    LineListProvider
 	playerCache         PlayerCacheLoader
@@ -140,6 +142,10 @@ func (h *Handler) SetSceneManager(sm *rtmp.SceneManager) {
 
 func (h *Handler) SetRTMPServer(server *rtmp.Server) {
 	h.rtmpServer = server
+	if server != nil {
+		h.waitingLine = admission.NewQueue(server.OnlineAccounts)
+		server.SetAccountLeft(h.waitingLine.Left)
+	}
 }
 
 func (h *Handler) SetPresenceStore(store *redisstore.SocialPresenceStore) {

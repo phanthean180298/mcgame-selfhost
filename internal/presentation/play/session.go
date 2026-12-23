@@ -7,6 +7,7 @@ import (
 	"crypto/md5"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"math"
 	"strconv"
 	"strings"
@@ -15,6 +16,7 @@ import (
 
 	"mcgame-server/internal/domain/character"
 	"mcgame-server/internal/infrastructure/rtmp"
+	pkgerrors "mcgame-server/pkg/errors"
 )
 
 type state int
@@ -45,7 +47,7 @@ type session struct {
 	conn     *rtmp.Connection
 	out      *transport
 	state    state
-	opened   time.Time
+	askedAt  time.Time
 	tokens   float64
 	refilled time.Time
 	movedAt  time.Time
@@ -67,7 +69,8 @@ type reply struct {
 }
 
 type fault struct {
-	Code ErrorCode `json:"code"`
+	Code     ErrorCode `json:"code"`
+	Position int       `json:"position,omitempty"`
 }
 
 func (s *session) allow(now time.Time) bool {
@@ -91,7 +94,11 @@ func (s *session) handle(raw []byte) reply {
 	data, code := s.run(r.Op, r.Data)
 	s.refresh()
 	if code != "" {
-		return failed(r.ID, code)
+		answer := failed(r.ID, code)
+		if place, full := data.(*pkgerrors.ServerFull); full {
+			answer.Error.Position = place.Position
+		}
+		return answer
 	}
 	return reply{ReplyTo: r.ID, OK: true, Data: data}
 }
@@ -165,6 +172,11 @@ func (s *session) signIn(r SignInRequest) (any, ErrorCode) {
 	}
 	digest := md5.Sum([]byte(r.Password))
 	_, err := s.server.dispatcher.Dispatch(s.conn, "onConnectAuth", []any{"L", name, hex.EncodeToString(digest[:]), "", "false", ""})
+	var full *pkgerrors.ServerFull
+	if errors.As(err, &full) {
+		s.askedAt = time.Now()
+		return full, CodeServerFull
+	}
 	if code := codeOf(nil, err); code != "" {
 		return nil, code
 	}

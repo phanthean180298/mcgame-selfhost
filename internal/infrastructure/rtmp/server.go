@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"mcgame-server/internal/infrastructure/config"
+	"mcgame-server/internal/infrastructure/metrics"
 	"mcgame-server/internal/presentation/rtmp/chatfmt"
 
 	"mcgame-server/pkg/rtmp"
@@ -23,6 +24,7 @@ import (
 	proxyproto "github.com/pires/go-proxyproto"
 	"github.com/sirupsen/logrus"
 	"go.uber.org/zap"
+	"go.uber.org/zap/zapio"
 )
 
 type PlayerCacheInterface interface {
@@ -47,6 +49,8 @@ type Server struct {
 	disconnectNotifier      DisconnectNotifier
 	characterDisconnectFn   func(context.Context, *Connection, int64)
 	sceneManager            *SceneManager
+	guard                   *connectionGuard
+	accountLeft             func(accountID string)
 	playerCache             PlayerCacheInterface
 	sendShutdownStatusFn    func(conn *Connection, payload map[string]interface{}) error
 }
@@ -62,6 +66,7 @@ func NewServer(cfg config.RTMPConfig, logger *zap.Logger, dispatcher *RPCDispatc
 		ctx:          ctx,
 		cancel:       cancel,
 		sceneManager: sceneManager,
+		guard:        newConnectionGuard(cfg),
 	}
 
 	s.sendShutdownStatusFn = func(conn *Connection, payload map[string]interface{}) error {
@@ -109,21 +114,29 @@ func (s *Server) AllocateConnection() *Connection {
 }
 
 func (s *Server) onConnect(netConn net.Conn) (io.ReadWriteCloser, *rtmp.ConnConfig) {
+	guarded, refused := s.guard.admit(netConn)
+	if refused != "" {
+		metrics.ConnectionRefused(refused)
+		s.logger.Debug("Connection refused", zap.String("reason", refused))
+		return nil, nil
+	}
 	conn := s.AllocateConnection()
-	conn.netConn = netConn
+	conn.netConn = guarded
 
 	rtmpLogger := logrus.New()
+	rtmpLogger.SetOutput(&zapio.Writer{Log: s.logger, Level: zap.DebugLevel})
 	rtmpLogger.SetLevel(logrus.WarnLevel)
 
-	return netConn, &rtmp.ConnConfig{
+	return guarded, &rtmp.ConnConfig{
 		Handler: conn,
 		Logger:  rtmpLogger.WithField("conn_id", conn.ID),
 		ControlState: rtmp.StreamControlStateConfig{
 			DefaultChunkSize:     uint32(s.config.ChunkSize),
 			MaxChunkSize:         0xffffff,
 			DefaultAckWindowSize: int32(s.config.WindowAckSize),
+			MaxChunkStreams:      64,
 			MaxMessageStreams:    64,
-			MaxMessageSize:       1 * 1024 * 1024,
+			MaxMessageSize:       maxMessageBytes,
 		},
 	}
 }
@@ -249,6 +262,9 @@ func (s *Server) BroadcastToAll(method string, data interface{}) {
 func (s *Server) RemoveConnection(connID uint32) {
 	if val, ok := s.sessions.Load(connID); ok {
 		if conn, ok := val.(*Connection); ok {
+			if s.accountLeft != nil {
+				s.accountLeft(conn.GetSession().AccountID)
+			}
 			roomID, charID := conn.GetSceneInfo()
 			channelID := conn.GetChannelID()
 
@@ -593,6 +609,16 @@ func (s *Server) SetPlayerCache(cache PlayerCacheInterface) {
 	s.playerCache = cache
 }
 
+func (s *Server) SetAccountLeft(left func(accountID string)) { s.accountLeft = left }
+
+func (s *Server) OnlineAccounts() map[string]struct{} {
+	accounts := map[string]struct{}{}
+	for _, id := range s.GetOnlineAccountIDs() {
+		accounts[id] = struct{}{}
+	}
+	return accounts
+}
+
 func (s *Server) GetOnlineAccountIDs() []string {
 	var ids []string
 	s.sessions.Range(func(key, value interface{}) bool {
@@ -625,6 +651,7 @@ func (s *Server) GetChannelConnectionCount(channelID int) int {
 }
 
 const (
+	maxMessageBytes              = 256 << 10
 	connectionTimeout            = 60 * time.Second
 	cleanupInterval              = 15 * time.Second
 	shutdownCallbackDrainTimeout = 1 * time.Second
@@ -656,7 +683,7 @@ func (s *Server) cleanupStaleConnections() {
 			return true
 		}
 
-		if conn.IsStale(connectionTimeout) {
+		if conn.IsStale(connectionTimeout) || conn.signInOverdue(s.config.SignInTimeout) {
 			staleConns = append(staleConns, conn)
 		}
 		return true

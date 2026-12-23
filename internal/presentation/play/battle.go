@@ -117,7 +117,7 @@ func (s *session) potion(id string) ErrorCode {
 		if item.ID != id {
 			continue
 		}
-		if item.Kind != ItemConsumable {
+		if !item.UsableInBattle {
 			return CodeNotUsable
 		}
 		return ""

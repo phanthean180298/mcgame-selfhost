@@ -50,11 +50,6 @@ func (h *Handler) OnConnectAuth(ctx *rtmp.RPCContext, args []interface{}) (inter
 		}
 	}
 
-	if h.serverIsFull() {
-		h.logger.Info("Login blocked: player limit reached")
-		return nil, pkgerrors.ErrServerMaintenance
-	}
-
 	username, _ := args[1].(string)
 	password, _ := args[2].(string)
 
@@ -75,6 +70,14 @@ func (h *Handler) OnConnectAuth(ctx *rtmp.RPCContext, args []interface{}) (inter
 		return nil, err
 	}
 
+	if position := h.placeInLine(resp.AccountID); position > 0 {
+		if ctx.Connection != nil {
+			ctx.Connection.RestartSignInClock()
+		}
+		h.logger.Info("Login waits: player limit reached", zap.Int("position", position))
+		return nil, &pkgerrors.ServerFull{Position: position}
+	}
+
 	if ctx.Connection != nil {
 		ctx.Connection.SetSession(resp.SessionID, resp.AccountID, resp.Username)
 	}
@@ -86,12 +89,11 @@ func (h *Handler) OnConnectAuth(ctx *rtmp.RPCContext, args []interface{}) (inter
 	return nil, nil
 }
 
-func (h *Handler) serverIsFull() bool {
-	if h.configStore == nil || h.rtmpServer == nil {
-		return false
+func (h *Handler) placeInLine(accountID string) int {
+	if h.configStore == nil || h.waitingLine == nil {
+		return 0
 	}
-	limit := h.configStore.GlobalMaxPlayers()
-	return limit > 0 && len(h.rtmpServer.GetOnlineSessionSnapshots()) >= limit
+	return h.waitingLine.Enter(accountID, h.configStore.GlobalMaxPlayers())
 }
 
 func (h *Handler) ChooseCharacter(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {

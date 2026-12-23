@@ -10,7 +10,7 @@ import (
 	rtmpmsg "mcgame-server/pkg/rtmp/message"
 
 	"github.com/yutopp/go-amf0"
-	"go.uber.org/zap/zaptest"
+	"go.uber.org/zap"
 )
 
 type stubOnlineChecker struct {
@@ -97,7 +97,7 @@ func buildSceneConnectCommandWithECMAArrayTypeC() *rtmpmsg.NetConnectionConnect 
 }
 
 func newGlobalConnectionForTest(t *testing.T) (*Connection, *RPCDispatcher) {
-	logger := zaptest.NewLogger(t)
+	logger := zap.NewNop()
 	dispatcher := NewRPCDispatcher(logger)
 	conn := NewConnection(99, &mockConn{}, dispatcher, logger)
 	return conn, dispatcher

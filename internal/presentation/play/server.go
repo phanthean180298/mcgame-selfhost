@@ -125,7 +125,7 @@ func (s *Server) serve(ctx context.Context, socket *websocket.Conn, ip string) {
 		<-written
 	}()
 
-	current := &session{server: s, conn: conn, out: out, opened: time.Now(), tokens: messageBurst, refilled: time.Now()}
+	current := &session{server: s, conn: conn, out: out, askedAt: time.Now(), tokens: messageBurst, refilled: time.Now()}
 	defer current.leave()
 	go current.keepFresh(ctx)
 	for {
@@ -147,7 +147,7 @@ func (s *Server) serve(ctx context.Context, socket *websocket.Conn, ip string) {
 func (s *Server) read(ctx context.Context, socket *websocket.Conn, current *session) ([]byte, error) {
 	limit := silenceTimeout
 	if current.state < signedIn {
-		limit = time.Until(current.opened.Add(signInTimeout))
+		limit = time.Until(current.askedAt.Add(signInTimeout))
 	}
 	ctx, cancel := context.WithTimeout(ctx, limit)
 	defer cancel()

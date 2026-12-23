@@ -66,7 +66,7 @@ func (s *session) refresh() {
 		if state, err := s.server.players.State(context.Background(), number(id)); err != nil {
 			s.server.logger.Warn("Browser stats not refreshed", zap.String("character_id", id), zap.Error(err))
 		} else {
-			s.out.update(func(v *view) { v.alive = state.HP > 0 })
+			s.out.update(func(v *view) { v.alive, v.self.Level = state.HP > 0, state.Level })
 			events = append(events, event{"self.changed", state})
 		}
 	}

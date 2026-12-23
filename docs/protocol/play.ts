@@ -2,7 +2,7 @@
 
 export const PROTOCOL_VERSION = 1;
 
-export type ErrorCode = "bad_request" | "unknown_op" | "wrong_state" | "old_client" | "bad_credentials" | "account_locked" | "already_online" | "server_unavailable" | "too_fast" | "name_taken" | "name_refused" | "not_found" | "too_far" | "in_battle" | "follows_leader" | "switched_off" | "internal" | "not_in_battle" | "not_enough_mp" | "defeated" | "not_usable" | "character_limit";
+export type ErrorCode = "bad_request" | "unknown_op" | "wrong_state" | "old_client" | "bad_credentials" | "account_locked" | "already_online" | "server_unavailable" | "too_fast" | "name_taken" | "name_refused" | "not_found" | "too_far" | "in_battle" | "follows_leader" | "switched_off" | "internal" | "not_in_battle" | "not_enough_mp" | "defeated" | "not_usable" | "character_limit" | "server_full";
 
 export type Body = "male" | "female";
 
@@ -125,6 +125,9 @@ export interface BagItem {
   count: number;
   quality: number;
   bound: boolean;
+  usableInBattle: boolean;
+  healsHp: number;
+  healsMp: number;
 }
 
 export interface Bag {
@@ -298,7 +301,7 @@ export type ClientMessage = {
 
 export type ReplyMessage<K extends OperationName = OperationName> =
   | { replyTo: number; ok: true; data: Operations[K]["reply"] }
-  | { replyTo: number; ok: false; error: { code: ErrorCode } };
+  | { replyTo: number; ok: false; error: { code: ErrorCode; position?: number } };
 
 export type EventMessage = {
   [K in EventName]: { event: K; data: Events[K] };

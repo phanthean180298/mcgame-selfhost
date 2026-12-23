@@ -295,13 +295,17 @@ func (cs *ChunkStreamer) readChunk() (*ChunkStreamReader, error) {
 		panic("unsupported chunk")
 	}
 
+	if reader.messageLength > cs.config.MaxMessageSize {
+		return nil, errors.Errorf("Message too large: Limit = %d, Actual = %d", cs.config.MaxMessageSize, reader.messageLength)
+	}
+
 	expectLen := int(reader.messageLength) - reader.buf.Len()
 	if expectLen <= 0 {
 		panic("invalid state")
 	}
 
-	if uint32(expectLen) > cs.peerState.chunkSize {
-		expectLen = int(cs.peerState.chunkSize)
+	if uint32(expectLen) > cs.peerState.chunkSize.Load() {
+		expectLen = int(cs.peerState.chunkSize.Load())
 	}
 
 	lr := io.LimitReader(cs.r, int64(expectLen))
@@ -324,8 +328,8 @@ func (cs *ChunkStreamer) writeChunk(writer *ChunkStreamWriter) (bool, error) {
 	cs.updateWriterHeader(writer)
 
 	expectLen := writer.buf.Len()
-	if uint32(expectLen) > cs.selfState.chunkSize {
-		expectLen = int(cs.selfState.chunkSize)
+	if uint32(expectLen) > cs.selfState.chunkSize.Load() {
+		expectLen = int(cs.selfState.chunkSize.Load())
 	}
 
 	if err := encodeChunkBasicHeader(cs.w, &writer.basicHeader); err != nil {

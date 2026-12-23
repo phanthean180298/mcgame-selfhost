@@ -102,9 +102,14 @@ func (p *playPlayers) Bag(ctx context.Context, characterID int64) ([]play.BagIte
 		if !shown {
 			continue
 		}
+		hp, mp := 0, 0
+		if it.IsConsumable() {
+			hp, mp = appitem.HealAmounts(p.data, it.TemplateID)
+		}
 		result = append(result, play.BagItem{
 			ID: strconv.FormatInt(it.ID, 10), ItemID: it.TemplateID, Kind: play.ItemKind(int(it.ItemType)), Place: place,
 			Slot: it.SlotIndex, Count: it.StackCount, Quality: it.ColorCode, Bound: it.IsBound,
+			UsableInBattle: hp > 0 || mp > 0, HealsHP: hp, HealsMP: mp,
 		})
 	}
 	sort.Slice(result, func(i, j int) bool {

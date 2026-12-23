@@ -63,7 +63,7 @@ func (h *battleItemHandler) ExecuteItemUse(actorID string, itemID int) (int, int
 		return 0, 0, false
 	}
 
-	hpAmount, mpAmount := h.resolveHealAmounts(it.TemplateID)
+	hpAmount, mpAmount := appitem.HealAmounts(h.gameData, it.TemplateID)
 	if hpAmount == 0 && mpAmount == 0 {
 		h.logger.Debug("Battle item use: no heal effect",
 			zap.Int("item_id", itemID),
@@ -100,29 +100,4 @@ func (h *battleItemHandler) resolveOwnerID(actorID string) int64 {
 		return 0
 	}
 	return id
-}
-
-func (h *battleItemHandler) resolveHealAmounts(templateID int) (int, int) {
-	if h.gameData != nil {
-		tpl := h.gameData.GetItem(templateID)
-		if tpl != nil {
-			hpAmount := int(tpl.I1)
-			mpAmount := int(tpl.I2)
-			if hpAmount > 0 || mpAmount > 0 {
-				return hpAmount, mpAmount
-			}
-		}
-	}
-
-	amount, kind, ok := appitem.GetPotionHealAmount(templateID)
-	if !ok {
-		return 0, 0
-	}
-	switch kind {
-	case appitem.PotionHealHP:
-		return amount, 0
-	case appitem.PotionHealMP:
-		return 0, amount
-	}
-	return 0, 0
 }

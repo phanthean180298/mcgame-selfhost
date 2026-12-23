@@ -9,7 +9,6 @@ package rtmp
 
 import (
 	"context"
-	"fmt"
 	"sync"
 	"time"
 
@@ -227,23 +226,27 @@ func (d *RPCDispatcher) Register(method string, handler HandlerFunc) {
 
 func (d *RPCDispatcher) Dispatch(conn *Connection, method string, args []interface{}) (interface{}, error) {
 	start := time.Now()
-	quiet := d.quietMethods[method]
-
-	if !quiet {
-		d.logger.Info("RPC call received",
-			zap.Uint32("conn_id", conn.ID),
-			zap.String("method", method),
-			zap.Int("arg_count", len(args)),
-			zap.Any("args", args))
-	}
 
 	if err := d.checkRateLimit(conn, method); err != nil {
 		metrics.ObserveRPC(d.metricName(method), metrics.OutcomeLimited, time.Since(start))
 		if d.silentDropOnRateLimit[method] {
 			return nil, nil
 		}
-		d.logger.Warn("Rate limited", zap.Uint32("conn_id", conn.ID), zap.String("method", method))
+		d.logger.Debug("Rate limited", zap.Uint32("conn_id", conn.ID), zap.String("method", loggedName(method)))
 		return nil, err
+	}
+
+	if !d.quietMethods[method] {
+		d.logger.Info("RPC call received",
+			zap.Uint32("conn_id", conn.ID),
+			zap.String("method", loggedName(method)),
+			zap.Int("arg_count", len(args)),
+			zap.Any("args", loggedArgs(method, args)))
+	}
+
+	if conn.GetSession().AccountID == "" && !openBeforeSignIn[method] {
+		metrics.ObserveRPC(d.metricName(method), metrics.OutcomeRejected, time.Since(start))
+		return nil, pkgerrors.ErrUnauthorized
 	}
 
 	d.mutex.RLock()
@@ -252,7 +255,7 @@ func (d *RPCDispatcher) Dispatch(conn *Connection, method string, args []interfa
 
 	if !exists {
 		metrics.ObserveRPC(metrics.UnknownMethod, metrics.OutcomeRejected, time.Since(start))
-		d.logger.Warn("Method not found", zap.Uint32("conn_id", conn.ID), zap.String("method", method))
+		d.logger.Warn("Method not found", zap.Uint32("conn_id", conn.ID), zap.String("method", loggedName(method)))
 		notifyFeatureClosed(conn, method)
 		return nil, pkgerrors.ErrMethodNotFound
 	}
@@ -303,30 +306,6 @@ func (d *RPCDispatcher) Dispatch(conn *Connection, method string, args []interfa
 	return result, err
 }
 
-func (d *RPCDispatcher) checkRateLimit(conn *Connection, method string) error {
-	d.mutex.RLock()
-	limit, hasLimit := d.rateLimits[method]
-	d.mutex.RUnlock()
-
-	if !hasLimit {
-		return nil
-	}
-
-	session := conn.GetSession()
-	conn.mutex.Lock()
-	defer conn.mutex.Unlock()
-
-	lastCall, exists := session.RateLimits[method]
-	now := time.Now()
-
-	if exists && now.Sub(lastCall) < limit {
-		return pkgerrors.ErrRateLimited
-	}
-
-	session.RateLimits[method] = now
-	return nil
-}
-
 type RPCResponse struct {
 	Success bool        `json:"success"`
 	Data    interface{} `json:"data,omitempty"`
@@ -365,6 +344,6 @@ func ErrorToResponse(err error) *RPCResponse {
 	case pkgerrors.Is(err, pkgerrors.ErrMethodNotFound):
 		return NewErrorResponse(404, "Method not found")
 	default:
-		return NewErrorResponse(500, fmt.Sprintf("Internal error: %v", err))
+		return NewErrorResponse(500, PublicMessage(err))
 	}
 }

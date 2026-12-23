@@ -119,6 +119,7 @@ func newHandlerService(t *testing.T) *appmount.Service {
 func newCtx(t *testing.T, charID string) *rtmp.RPCContext {
 	t.Helper()
 	conn := rtmp.NewConnection(1, &stubNetConn{}, nil, zap.NewNop())
+	conn.SetSession("s", "account", "player")
 	return &rtmp.RPCContext{Context: context.Background(), CharacterID: charID, Connection: conn, ConnID: 1}
 }
 
@@ -228,6 +229,7 @@ func TestRegisterRiding_OwnedDressRoutesToMount(t *testing.T) {
 	}, nil)
 
 	conn := rtmp.NewConnection(1, &stubNetConn{}, nil, zap.NewNop())
+	conn.SetSession("s", "account", "player")
 	conn.SetCharacter("42")
 	if _, err := d.Dispatch(conn, "beginMounting", []interface{}{float64(1)}); err != nil {
 		t.Fatalf("dispatch owned dress: %v", err)
@@ -253,6 +255,7 @@ func TestRegisterRiding_NonDressFallsThroughToPet(t *testing.T) {
 	}, nil)
 
 	conn := rtmp.NewConnection(1, &stubNetConn{}, nil, zap.NewNop())
+	conn.SetSession("s", "account", "player")
 	conn.SetCharacter("42")
 	if _, err := d.Dispatch(conn, "beginMounting", []interface{}{float64(987654)}); err != nil {
 		t.Fatalf("dispatch pet id: %v", err)

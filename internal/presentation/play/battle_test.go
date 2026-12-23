@@ -87,7 +87,7 @@ func (g *fakeGame) Skills(context.Context, int64) ([]Skill, error) {
 
 func (g *fakeGame) Bag(context.Context, int64) ([]BagItem, error) {
 	return []BagItem{
-		{ID: "11", ItemID: 33, Kind: ItemConsumable, Place: PlaceBag, Count: 2}, {ID: "12", ItemID: 34, Kind: ItemConsumable, Place: PlaceBag, Count: 1},
+		{ID: "11", ItemID: 33, Kind: ItemConsumable, Place: PlaceBag, Count: 2, UsableInBattle: true, HealsHP: 50}, {ID: "12", ItemID: 34, Kind: ItemConsumable, Place: PlaceBag, Count: 1},
 		{ID: "13", ItemID: 35, Kind: ItemMaterial, Place: PlaceBag, Count: 1}, {ID: "14", ItemID: 36, Kind: ItemEquipment, Place: PlaceWorn, Count: 1},
 	}, nil
 }

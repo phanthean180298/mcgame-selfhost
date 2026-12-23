@@ -51,6 +51,13 @@ var (
 	})
 )
 
+var connectionsRefusedTotal = promauto.NewCounterVec(prometheus.CounterOpts{
+	Name: "mcgame_connections_refused_total",
+	Help: "Connections refused or dropped by the limits of the game port",
+}, []string{"reason"})
+
+func ConnectionRefused(reason string) { connectionsRefusedTotal.WithLabelValues(reason).Inc() }
+
 func RegisterGauge(name, help string, read func() float64) {
 	promauto.NewGaugeFunc(prometheus.GaugeOpts{Name: name, Help: help}, read)
 }

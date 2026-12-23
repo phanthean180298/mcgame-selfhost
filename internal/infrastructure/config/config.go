@@ -127,6 +127,9 @@ type RTMPConfig struct {
 	ChunkSize          int           `mapstructure:"chunk_size"`
 	WindowAckSize      int           `mapstructure:"window_ack_size"`
 	MaxConnections     int           `mapstructure:"max_connections"`
+	MaxPerIP           int           `mapstructure:"max_per_ip"`
+	HandshakeTimeout   time.Duration `mapstructure:"handshake_timeout"`
+	SignInTimeout      time.Duration `mapstructure:"sign_in_timeout"`
 	ReadTimeout        time.Duration `mapstructure:"read_timeout"`
 	WriteTimeout       time.Duration `mapstructure:"write_timeout"`
 	TrustProxyProtocol bool          `mapstructure:"trust_proxy_protocol"`
@@ -208,13 +211,16 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("play_http.allowed_origins", "")
 	v.SetDefault("play_http.trust_proxy", false)
 	v.SetDefault("play_http.max_connections", 1000)
-	v.SetDefault("play_http.max_per_ip", 20)
+	v.SetDefault("play_http.max_per_ip", 100)
 
 	v.SetDefault("rtmp.host", "0.0.0.0")
 	v.SetDefault("rtmp.port", 1935)
 	v.SetDefault("rtmp.chunk_size", 4096)
 	v.SetDefault("rtmp.window_ack_size", 2500000)
 	v.SetDefault("rtmp.max_connections", 1000)
+	v.SetDefault("rtmp.max_per_ip", 100)
+	v.SetDefault("rtmp.handshake_timeout", 10*time.Second)
+	v.SetDefault("rtmp.sign_in_timeout", 60*time.Second)
 	v.SetDefault("rtmp.read_timeout", 30*time.Second)
 	v.SetDefault("rtmp.write_timeout", 30*time.Second)
 	v.SetDefault("rtmp.trust_proxy_protocol", false)

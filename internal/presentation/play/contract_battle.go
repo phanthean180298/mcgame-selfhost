@@ -184,6 +184,10 @@ type BagItem struct {
 	Count   int    `json:"count"`
 	Quality int    `json:"quality"`
 	Bound   bool   `json:"bound"`
+
+	UsableInBattle bool `json:"usableInBattle"`
+	HealsHP        int  `json:"healsHp"`
+	HealsMP        int  `json:"healsMp"`
 }
 
 type Bag struct {

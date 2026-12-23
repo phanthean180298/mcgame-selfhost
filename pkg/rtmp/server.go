@@ -106,6 +106,10 @@ func (srv *Server) getDoneChLocked() chan struct{} {
 
 func (srv *Server) handleConn(conn net.Conn) {
 	userConn, connConfig := srv.config.OnConnect(conn)
+	if userConn == nil {
+		_ = conn.Close()
+		return
+	}
 
 	c := newConn(userConn, connConfig)
 	sc := &serverConn{

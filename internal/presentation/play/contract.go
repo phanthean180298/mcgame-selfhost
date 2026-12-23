@@ -31,13 +31,14 @@ const (
 	CodeDefeated       ErrorCode = "defeated"
 	CodeNotUsable      ErrorCode = "not_usable"
 	CodeCharacterLimit ErrorCode = "character_limit"
+	CodeServerFull     ErrorCode = "server_full"
 )
 
 var ErrorCodes = []ErrorCode{
 	CodeBadRequest, CodeUnknownOp, CodeWrongState, CodeOldClient, CodeBadCredentials, CodeLocked,
 	CodeAlreadyOnline, CodeUnavailable, CodeTooFast, CodeNameTaken, CodeNameRefused, CodeNotFound,
 	CodeTooFar, CodeInBattle, CodeFollowsLeader, CodeSwitchedOff, CodeInternal,
-	CodeNotInBattle, CodeNotEnoughMP, CodeDefeated, CodeNotUsable, CodeCharacterLimit,
+	CodeNotInBattle, CodeNotEnoughMP, CodeDefeated, CodeNotUsable, CodeCharacterLimit, CodeServerFull,
 }
 
 type Empty struct{}

@@ -59,6 +59,8 @@ type Connection struct {
 	randomEncounterUntil    time.Time
 	offlineSeconds          int64
 	playerInFront           bool
+	openedAt                time.Time
+	calls                   callBudget
 }
 
 type SessionContext struct {
@@ -89,6 +91,8 @@ func NewConnection(id uint32, netConn net.Conn, dispatcher *RPCDispatcher, logge
 			LastActive: time.Now(),
 		},
 		closeChan:     make(chan struct{}),
+		openedAt:      time.Now(),
+		calls:         newCallBudget(time.Now()),
 		playerInFront: false,
 	}
 }

@@ -39,6 +39,7 @@ func newTestDispatcher(t *testing.T) *RPCDispatcher {
 func newTestConnection(t *testing.T, dispatcher *RPCDispatcher) *Connection {
 	logger := zaptest.NewLogger(t)
 	conn := NewConnection(1, &mockConn{}, dispatcher, logger)
+	conn.SetSession("s", "account", "player")
 	return conn
 }
 
@@ -396,6 +397,7 @@ func TestDispatch_PanicIsAnErrorNotADisconnect(t *testing.T) {
 		return nil, nil
 	})
 	conn := NewConnection(1, nil, d, zap.NewNop())
+	conn.SetSession("s", "account", "player")
 	if result, err := d.Dispatch(conn, "boom", nil); err == nil || result != nil {
 		t.Fatalf("result %v, error %v", result, err)
 	}

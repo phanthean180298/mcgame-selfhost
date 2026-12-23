@@ -162,7 +162,7 @@ func (c *Connection) OnUnknownCommandMessage(timestamp uint32, cmd *rtmpmsg.Comm
 			zap.Uint32("conn_id", c.ID),
 			zap.String("name", cmd.CommandName),
 			zap.Int64("transaction_id", cmd.TransactionID),
-			zap.Any("args", sanitizeForJSON(args)))
+			zap.Any("args", loggedArgs(cmd.CommandName, args)))
 	}
 
 	onLineListConfirmRPCs := map[string]bool{
@@ -186,7 +186,7 @@ func (c *Connection) OnUnknownCommandMessage(timestamp uint32, cmd *rtmpmsg.Comm
 			if shouldSuppressDispatchError(err) {
 				return nil
 			}
-			notifyConnectionError(c.SendCallback, c.GetSession(), err.Error())
+			notifyConnectionError(c.SendCallback, c.GetSession(), PublicMessage(err))
 			c.logger.Error("RPC dispatch error",
 				zap.Uint32("conn_id", c.ID),
 				zap.String("method", cmd.CommandName),

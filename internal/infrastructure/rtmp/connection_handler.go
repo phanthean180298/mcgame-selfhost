@@ -21,7 +21,10 @@ import (
 )
 
 func (c *Connection) OnServe(conn *rtmp.Conn) {
-	c.SetTransport(NewRTMPTransport(conn, c.logger))
+	if guarded, ok := c.netConn.(*guardedConn); ok {
+		guarded.handshakeDone()
+	}
+	c.SetTransport(NewRTMPTransport(conn, c.logger, c.Close))
 }
 
 func (c *Connection) OnConnect(timestamp uint32, cmd *rtmpmsg.NetConnectionConnect) error {
