@@ -114,6 +114,7 @@ func (h *Handler) SucinctMWByVip(ctx *rtmp.RPCContext, args []interface{}) (inte
 	res, err := h.mwService.SucinctMW(ctx.Context, charID, itemID, lockArr, autoBuy)
 	if err != nil {
 		h.logger.Warn("MW vip succinct failed", zap.Error(err))
+		ctx.Connection.SendCallback("onSystemMidMsgOrNote", rtmp.PublicMessage(err))
 		return nil, nil
 	}
 	ctx.Connection.SendCallback("onSureSuccinctMW", map[string]interface{}{

@@ -28,8 +28,8 @@ const (
 )
 
 var (
-	ErrDecoHoleInvalidPosition = errors.New("deco: invalid hole position")
-	ErrDecoHoleInsufficientSil = errors.New("deco: not enough decoration silver")
+	ErrDecoHoleInvalidPosition = errors.New("Vị trí ô không hợp lệ")
+	ErrDecoHoleInsufficientSil = errors.New("Không đủ Bí Ngân")
 )
 
 type HolePosition struct {

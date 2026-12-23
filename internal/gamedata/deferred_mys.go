@@ -61,3 +61,17 @@ func (c *Cache) MysListMystreByKindLevel(kind, level int) []*models.MystreTempla
 	}
 	return out
 }
+
+func (m *Manager) GetRecyclings() []*models.RecyclingTemplate {
+	return m.cache.GetRecyclings()
+}
+
+func (c *Cache) GetRecyclings() []*models.RecyclingTemplate {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	rows := make([]*models.RecyclingTemplate, 0, len(c.recyclings))
+	for _, row := range c.recyclings {
+		rows = append(rows, row)
+	}
+	return rows
+}

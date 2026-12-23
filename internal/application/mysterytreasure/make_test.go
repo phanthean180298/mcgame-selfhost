@@ -81,6 +81,7 @@ func setupMakeSvc(t *testing.T) (*Service, *fakeFeatureRepo, *fakeGameData, *fak
 	t.Helper()
 	repo := newFakeRepo()
 	svc := NewService(repo, zap.NewNop())
+	svc.roll = func(int) int { return 0 }
 	gd := &fakeGameData{recipes: map[int]*models.MystreRecipeTemplate{1: recipeTwoMats()}, mystres: mystreRows()}
 	items := newFakeItemBag()
 	svc.SetGameData(gd)

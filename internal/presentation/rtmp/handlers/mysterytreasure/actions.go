@@ -3,7 +3,7 @@
 // Mystery Treasure RPC action implementations.
 // All handlers reply via _result (Responder pattern).
 // onGetChipBagData delegates to the rune service to avoid duplicating the chip-bag store.
-// getMysTreBuffByKind validates kind in [1,64] and returns a documented-empty buff list.
+// getMysTreBuffByKind and getMysTreBuffSimpleData sum the collected book (see statfeature).
 // updateMysTreBagPush is a shared helper for outbound bag pushes.
 package mysterytreasure
 
@@ -71,16 +71,7 @@ func (h *Handler) GetMysMakeData(ctx *rtmp.RPCContext, args []interface{}) (inte
 		st = appmystre.DefaultState()
 	}
 
-	learnedRec := make(map[string]interface{}, len(st.LearnedRec))
-	for k, v := range st.LearnedRec {
-		learnedRec[k] = float64(v)
-	}
-
-	return map[string]interface{}{
-		"learnedRec": learnedRec,
-		"skiLvl":     float64(st.SkilLvl),
-		"skiPt":      float64(st.SkiPt),
-	}, nil
+	return makeDataWire(st), nil
 }
 
 func (h *Handler) GetMysBagData(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -157,7 +148,11 @@ func (h *Handler) GetMysTreBuffByKind(ctx *rtmp.RPCContext, args []interface{}) 
 		return nil, pkgerrors.ErrInvalidArgs
 	}
 
-	return map[string]interface{}{}, nil
+	charID, ok := charIDFromCtx(ctx)
+	if !ok {
+		return nil, pkgerrors.ErrUnauthorized
+	}
+	return h.bookBuffs(ctx, charID, kind), nil
 }
 
 func (h *Handler) GetMysTreBuffSimpleData(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -169,7 +164,11 @@ func (h *Handler) GetMysTreBuffSimpleData(ctx *rtmp.RPCContext, args []interface
 		return nil, pkgerrors.ErrUnauthorized
 	}
 
-	return map[string]interface{}{}, nil
+	charID, ok := charIDFromCtx(ctx)
+	if !ok {
+		return nil, pkgerrors.ErrUnauthorized
+	}
+	return h.bookTotals(ctx, charID), nil
 }
 
 func SendUpdateMysTreBag(conn *rtmp.Connection, bag map[string]appmystre.BagSlot, logger *zap.Logger) {

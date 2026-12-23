@@ -29,7 +29,7 @@ func (h *Handler) CheckSameDay(ctx *rtmp.RPCContext, args []interface{}) (interf
 	}
 	info, err := h.service.CheckSameDay(context.Background(), charID)
 	if err != nil {
-		return h.handleServiceError("checkSameDay", charID, err)
+		return h.handleServiceError(ctx, "checkSameDay", charID, err)
 	}
 	return info, nil
 }
@@ -52,7 +52,7 @@ func (h *Handler) ActiveDress(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	}
 	info, spend, err := h.service.ActivateDress(context.Background(), charID, dressID, autoBuy)
 	if err != nil {
-		return h.handleServiceError("activeDress", charID, err)
+		return h.handleServiceError(ctx, "activeDress", charID, err)
 	}
 	sendSpendNotices(ctx.Connection, spend)
 	h.refreshCharacterBonuses(ctx, charID)
@@ -74,7 +74,7 @@ func (h *Handler) EnsureBuyActive(ctx *rtmp.RPCContext, args []interface{}) (int
 	}
 	info, spend, err := h.service.EnsureBuyActive(context.Background(), charID, dressID)
 	if err != nil {
-		return h.handleServiceError("ensureBuyActive", charID, err)
+		return h.handleServiceError(ctx, "ensureBuyActive", charID, err)
 	}
 	sendSpendNotices(ctx.Connection, spend)
 	h.refreshCharacterBonuses(ctx, charID)
@@ -96,7 +96,7 @@ func (h *Handler) RecieveGoods(ctx *rtmp.RPCContext, args []interface{}) (interf
 	}
 	result, err := h.service.ReceiveGoods(context.Background(), charID, dressID)
 	if err != nil {
-		return h.handleServiceError("recieveGoods", charID, err)
+		return h.handleServiceError(ctx, "recieveGoods", charID, err)
 	}
 	if h.itemService == nil {
 		h.logger.Error("dress: item service unavailable for recieveGoods")
@@ -138,7 +138,7 @@ func (h *Handler) ExchangeRecipe(ctx *rtmp.RPCContext, args []interface{}) (inte
 	}
 	info, spend, err := h.service.ExchangeRecipe(context.Background(), charID, recipeID)
 	if err != nil {
-		return h.handleServiceError("exchangeRecipe", charID, err)
+		return h.handleServiceError(ctx, "exchangeRecipe", charID, err)
 	}
 	sendSpendNotices(ctx.Connection, spend)
 	return info, nil

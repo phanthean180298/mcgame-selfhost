@@ -16,9 +16,7 @@
 // player's MAIN item bag (not rune chips / mystery items). slotMap[i].idx is the matched
 // item-instance id; we consume that instance via ItemBagProvider (bound to *item.Service).
 //
-// Output resolution: a recipe's result spec st = "16-<level>-<kindOrdinal>" names a kind+level
-// GROUP. resolveOutputID applies the documented conservative rule: the LOWEST-id
-// data_tbl_mystre row of that kind at the recipe level.
+// Output: a recipe's result spec st = "16-<level>-<kind>" names a group; skill.go draws from it.
 package mysterytreasure
 
 import (
@@ -33,13 +31,15 @@ import (
 )
 
 var (
-	ErrNoRecipe        = errors.New("mysterytreasure: recipe not found")
-	ErrRecipeNotLearnt = errors.New("mysterytreasure: recipe not learned")
-	ErrMaterialMissing = errors.New("mysterytreasure: required material missing or wrong quality")
-	ErrMakeCapReached  = errors.New("mysterytreasure: daily make cap reached")
-	ErrNoOutput        = errors.New("mysterytreasure: recipe has no resolvable output item")
-	ErrItemBag         = errors.New("mysterytreasure: item bag provider unavailable")
-	ErrGameData        = errors.New("mysterytreasure: game data provider unavailable")
+	ErrNoRecipe        = errors.New("Không tìm thấy bí kíp chế tạo này")
+	ErrRecipeKnown     = errors.New("Bạn đã học bí kíp này rồi")
+	ErrRecipeNotLearnt = errors.New("Bạn chưa học bí kíp chế tạo này")
+	ErrSkillTooLow     = errors.New("Cấp kỹ năng chế tạo chưa đủ")
+	ErrMaterialMissing = errors.New("Nguyên liệu chế tạo không đủ hoặc không đúng phẩm chất")
+	ErrMakeCapReached  = errors.New("Hôm nay đã hết lượt chế tạo Mật Bảo")
+	ErrNoOutput        = errors.New("Bí kíp này chưa chế tạo được")
+	ErrItemBag         = errors.New("Chưa mở được túi đồ, hãy thử lại sau")
+	ErrGameData        = errors.New("Chưa có dữ liệu Mật Bảo, hãy thử lại sau")
 )
 
 const mysMaxBagSlots = 200
@@ -74,6 +74,13 @@ type MakeResult struct {
 	MakeLeft   int
 	BookFirst  bool
 	KindOpened bool
+	State      *MysteryTreasureState
+	Spent      []SpentItem
+}
+
+type SpentItem struct {
+	Item *domainitem.Item
+	Gone bool
 }
 
 func (s *Service) SetGameData(gd GameDataPort) { s.gameData = gd }
@@ -102,6 +109,8 @@ func (s *Service) MakeMysTre(
 		return nil, ErrNoRecipe
 	}
 
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	st, err := s.Load(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -110,6 +119,9 @@ func (s *Service) MakeMysTre(
 
 	if _, learnt := st.LearnedRec[strconv.Itoa(recipeID)]; !learnt {
 		return nil, ErrRecipeNotLearnt
+	}
+	if int(recipe.Level) > st.SkilLvl {
+		return nil, ErrSkillTooLow
 	}
 	if st.MakeLimit.N <= 0 {
 		return nil, ErrMakeCapReached
@@ -120,31 +132,38 @@ func (s *Service) MakeMysTre(
 		return nil, err
 	}
 
+	wanted := make(map[int64]int, len(inputs))
 	for i := range inputs {
 		in := &inputs[i]
+		wanted[in.itemID] += in.count
 		it, getErr := s.items.GetItemByID(ctx, charID, in.itemID)
 		if getErr != nil || it == nil {
 			return nil, ErrMaterialMissing
 		}
-		if it.CharacterID != charID || it.TemplateID != in.templateID || it.ColorCode != in.quality || it.StackCount < in.count {
+		if it.CharacterID != charID || it.TemplateID != in.templateID || it.ColorCode != in.quality || it.StackCount < wanted[in.itemID] || it.SlotType != domainitem.SlotTypeBag {
 			return nil, ErrMaterialMissing
 		}
 	}
 
 	kind := outputKindFromRecipe(recipe)
-	mysID, ok := s.resolveOutputID(kind, int(recipe.Level))
-	if !ok || mysID <= 0 {
+	output, ok := s.drawOutput(kind, int(recipe.Level))
+	if !ok {
 		return nil, ErrNoOutput
 	}
 
+	spent := make([]SpentItem, 0, len(inputs))
 	for i := range inputs {
 		in := &inputs[i]
-		if _, _, consumeErr := s.items.ConsumeItemStackByID(ctx, charID, in.itemID, in.count); consumeErr != nil {
+		left, gone, consumeErr := s.items.ConsumeItemStackByID(ctx, charID, in.itemID, in.count)
+		if consumeErr != nil {
 			return nil, consumeErr
 		}
+		spent = append(spent, SpentItem{Item: left, Gone: gone})
 	}
 
-	res := s.applyCraftOutput(st, kind, mysID)
+	res := s.applyCraftOutput(st, kind, output.GetID())
+	res.State, res.Spent = st, spent
+	st.gainSkill(craftSkillPoints)
 
 	st.MakeLimit.N--
 	st.MakeLimit.T = today
@@ -154,29 +173,6 @@ func (s *Service) MakeMysTre(
 		return res, saveErr
 	}
 	return res, nil
-}
-
-// resolveOutputID applies the documented conservative rule: lowest-id mystre row of the
-// recipe's output kind at the recipe level.
-func (s *Service) resolveOutputID(kind, level int) (int, bool) {
-	rows := s.gameData.MysListMystreByKindLevel(kind, level)
-	if len(rows) == 0 {
-		return 0, false
-	}
-	best := -1
-	for _, r := range rows {
-		if r == nil {
-			continue
-		}
-		id := r.GetID()
-		if best < 0 || id < best {
-			best = id
-		}
-	}
-	if best < 0 {
-		return 0, false
-	}
-	return best, true
 }
 
 func (s *Service) applyCraftOutput(st *MysteryTreasureState, kind, mysID int) *MakeResult {

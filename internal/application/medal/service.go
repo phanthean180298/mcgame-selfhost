@@ -278,3 +278,20 @@ func orderedInventory(state *State) []BagEntry {
 	}
 	return ordered
 }
+
+func (s *Service) SpendExp(ctx context.Context, charID int64, amount int) (int, error) {
+	if amount <= 0 {
+		return 0, ErrInvalidArgs
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	state, err := s.loadState(ctx, charID)
+	if err != nil {
+		return 0, err
+	}
+	if state.Exp < amount {
+		return 0, ErrInsufficient
+	}
+	state.Exp -= amount
+	return state.Exp, s.saveState(ctx, charID, state)
+}

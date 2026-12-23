@@ -59,7 +59,7 @@ func (g *fakeGameData) MysGetRecipe(id int) *models.MystreRecipeTemplate {
 }
 func (g *fakeGameData) MysListMystreByKindLevel(kind, level int) []*models.MystreTemplate {
 	if kind == 1 && level == 1 {
-		return []*models.MystreTemplate{{ID: 5, Kind: 1, Level: 1}, {ID: 2, Kind: 1, Level: 1}}
+		return []*models.MystreTemplate{{ID: 5, Kind: 1, Level: 1, Star: 1}, {ID: 2, Kind: 1, Level: 1, Star: 1}}
 	}
 	return nil
 }

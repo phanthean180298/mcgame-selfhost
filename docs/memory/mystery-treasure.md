@@ -9,6 +9,15 @@ Mystery Treasure is a crafting/collection panel that opens off the decorate/forg
 - Per-kind learned-book buffs (`getMysTreBuffByKind`)
 - Aggregate stat totals (`getMysTreBuffSimpleData`)
 
+## Current rules (24 Dec 2026, replaces older notes below where they differ)
+
+- **Recipes**: scrolls 5042-5107 teach recipes 1-66 in order. A known recipe is refused and the scroll stays. The skill level limits the recipe level; 10 points a craft is a guess, the points per level are the client's.
+- **Craft**: even draw within the kind and level of the recipe, star odds 70/25/5 (guess). `handlers/mysterytreasure/refresh.go` pushes the spent items, bag, book, skill, tries and stats.
+- **Book**: each collected treasure gives `prop_num` of `prop_type` (HP, attack, magic attack, speed) to the character (`statfeature/mystery_bonus.go`); the panel calls return the same sums.
+- **Break up**: pays `mys_sil` × count in Bí Ngân, as the panel shows. No rune exp.
+- **Extra tries**: one more craft per purchase, at the client's price list.
+- **Mystery Furnace**: rates come from `data_tbl_recycling` (`handlers/mysteryexchange/furnace.go`): type 1 by item and quality, types 2-17 by real balance (5 = medal exp in the medal state). Whole stacks are melted. The second password is still required.
+
 ## State Store
 
 Feature key: `domainfeature.FeatureMysteryTreasure = "mystery_treasure"` in `character_stat_features`.
@@ -111,15 +120,6 @@ mysteryTreasureHandler.RegisterHandlers(dispatcher)
 ```
 
 `SetCharacterService` added in M8 Batch 3 to support currency mutation in `ObjResolve`. `charService` implements `characterAccessor` interface (`GetByID` + `Save`).
-
-## Open Questions (from research doc)
-
-1. **`onGetMysBookData` inner-entry shape** — the per-kind `arg[kind]` value fields were not isolated in the log capture; `GetMysBookData` returns an empty map.
-2. **`getMysTreBuffByKind` buff list content** — which learned book entries map to which `{propVal, t}` contributions; live server itself flaked on 10/11 calls so client tolerates `_error`. Returns empty map until data model confirmed.
-3. **`getMysTreBuffSimpleData` aggregation logic** — sum of all learned buff contributions by stat name; returns empty map until buff-by-kind is filled in.
-4. **mysTreObjResolve yield rate** — `resolveRuneExpPerItem` and `resolveDecoSilverPerItem` are placeholder 1:1 constants; actual rates from game-data table not yet confirmed.
-5. **`MysteryExchangeItem` crystal yield per item** — `exchangeItemCrystalPerUnit = 1` is a stub placeholder; actual conversion rates not confirmed from game data.
-6. **`MysteryExchangeScore` crystal yield per score unit** — `exchangeScoreCrystalPerUnit = 1` is a stub placeholder; actual rates not confirmed from game data.
 
 ## Security Notes
 

@@ -44,6 +44,7 @@ func (h *Handler) AddDecoHoleLevel(ctx *rtmp.RPCContext, args []interface{}) (in
 		}
 		if errors.Is(err, appdress.ErrDecoHoleInsufficientSil) {
 			h.logger.Debug("addDecoHoleLevel: insufficient deco silver", zap.Int64("character_id", charID))
+			h.tellRefusal(ctx, err)
 			return nil, nil
 		}
 		h.logger.Error("addDecoHoleLevel: service error", zap.Int64("character_id", charID), zap.Error(err))

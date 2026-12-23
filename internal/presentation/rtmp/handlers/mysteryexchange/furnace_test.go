@@ -1,0 +1,62 @@
+// Open-sourced by BaoLT
+
+package mysteryexchange
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	domainchar "mcgame-server/internal/domain/character"
+	domainitem "mcgame-server/internal/domain/item"
+	"mcgame-server/internal/gamedata/models"
+	"mcgame-server/internal/infrastructure/rtmp"
+
+	"go.uber.org/zap"
+)
+
+type fakeRates []*models.RecyclingTemplate
+
+func (r fakeRates) GetRecyclings() []*models.RecyclingTemplate { return r }
+
+func furnace() *Handler {
+	h := NewHandler(nil, zap.NewNop())
+	h.SetRates(fakeRates{
+		{Type: 1, ItemID: 3315, Color: 1, Value: 20},
+		{Type: 2, ItemID: -1, Color: -1, Value: 200},
+	}, nil)
+	return h
+}
+
+func TestMeltableAcceptsOnlyListedBagItems(t *testing.T) {
+	h := furnace()
+	inventory := []*domainitem.Item{
+		{ID: 1, TemplateID: 3315, ColorCode: 1, StackCount: 3},
+		{ID: 2, TemplateID: 3315, ColorCode: 2, StackCount: 1},
+		{ID: 3, TemplateID: 3315, ColorCode: 1, StackCount: 1, SlotType: domainitem.SlotTypeBank},
+	}
+	if items, err := h.meltable(inventory, []int64{1}); err != nil || len(items) != 1 {
+		t.Fatalf("listed item refused: %v", err)
+	}
+	for _, id := range []int64{2, 3, 99} {
+		if _, err := h.meltable(inventory, []int64{id}); !errors.Is(err, errNotMeltable) {
+			t.Fatalf("item %d must be refused, got %v", id, err)
+		}
+	}
+}
+
+func TestMeltScoresTakesBalanceAtTableRate(t *testing.T) {
+	h := furnace()
+	char := &domainchar.Character{ID: 1}
+	if err := char.AddCurrency(domainchar.CurrencyStoneSealPoint, 5); err != nil {
+		t.Fatal(err)
+	}
+	ctx := &rtmp.RPCContext{Context: context.Background()}
+	if _, _, err := h.meltScores(ctx, char, []scoreEntry{{2, 6}}); !errors.Is(err, errScoreShort) {
+		t.Fatalf("more than owned must be refused, got %v", err)
+	}
+	left, crystals, err := h.meltScores(ctx, char, []scoreEntry{{2, 3}, {3, 0}})
+	if err != nil || crystals != 600 || left["stoneSealPoint"] != 2 {
+		t.Fatalf("got left %v crystals %d err %v", left, crystals, err)
+	}
+}

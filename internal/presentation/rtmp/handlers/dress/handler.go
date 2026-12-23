@@ -11,6 +11,7 @@ import (
 	"errors"
 	"math"
 	"strconv"
+	"sync"
 
 	"go.uber.org/zap"
 
@@ -48,6 +49,7 @@ type Handler struct {
 	itemService     itemService
 	sceneManager    *rtmp.SceneManager
 	logger          *zap.Logger
+	mu              sync.Mutex
 }
 
 func NewHandler(service *appdress.Service, characters characterReader, itemService itemService, sceneManager *rtmp.SceneManager, logger *zap.Logger) *Handler {
@@ -65,27 +67,35 @@ func (h *Handler) SetDecoHoleService(svc *appdress.DecoHoleService) {
 }
 
 func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
-	dispatcher.Register("checkSameDay", h.CheckSameDay)
-	dispatcher.Register("activeDress", h.ActiveDress)
-	dispatcher.Register("ensureBuyActive", h.EnsureBuyActive)
-	dispatcher.Register("recieveGoods", h.RecieveGoods)
-	dispatcher.Register("freeExtractRecipe", h.FreeExtractRecipe)
-	dispatcher.Register("goldExtractRecipe", h.GoldExtractRecipe)
-	dispatcher.Register("tenExtractRecipe", h.TenExtractRecipe)
-	dispatcher.Register("ssdExtractRecipe", h.SsdExtractRecipe)
-	dispatcher.Register("largessdExtractRecipe", h.LargeSsdExtractRecipe)
-	dispatcher.Register("makeAllChips", h.MakeAllChips)
-	dispatcher.Register("transformRecipe", h.TransformRecipe)
-	dispatcher.Register("transformAllRecipe", h.TransformAllRecipe)
-	dispatcher.Register("exchangeRecipe", h.ExchangeRecipe)
-	dispatcher.Register("setFakeDress", h.SetFakeDress)
-	dispatcher.Register("unsetFakeDress", h.UnsetFakeDress)
-	dispatcher.Register("setFakeFlyerDress", h.SetFakeFlyerDress)
-	dispatcher.Register("unsetFakeFlyerDress", h.UnsetFakeFlyerDress)
+	dispatcher.Register("checkSameDay", h.oneAtATime(h.CheckSameDay))
+	dispatcher.Register("activeDress", h.oneAtATime(h.ActiveDress))
+	dispatcher.Register("ensureBuyActive", h.oneAtATime(h.EnsureBuyActive))
+	dispatcher.Register("recieveGoods", h.oneAtATime(h.RecieveGoods))
+	dispatcher.Register("freeExtractRecipe", h.oneAtATime(h.FreeExtractRecipe))
+	dispatcher.Register("goldExtractRecipe", h.oneAtATime(h.GoldExtractRecipe))
+	dispatcher.Register("tenExtractRecipe", h.oneAtATime(h.TenExtractRecipe))
+	dispatcher.Register("ssdExtractRecipe", h.oneAtATime(h.SsdExtractRecipe))
+	dispatcher.Register("largessdExtractRecipe", h.oneAtATime(h.LargeSsdExtractRecipe))
+	dispatcher.Register("makeAllChips", h.oneAtATime(h.MakeAllChips))
+	dispatcher.Register("transformRecipe", h.oneAtATime(h.TransformRecipe))
+	dispatcher.Register("transformAllRecipe", h.oneAtATime(h.TransformAllRecipe))
+	dispatcher.Register("exchangeRecipe", h.oneAtATime(h.ExchangeRecipe))
+	dispatcher.Register("setFakeDress", h.oneAtATime(h.SetFakeDress))
+	dispatcher.Register("unsetFakeDress", h.oneAtATime(h.UnsetFakeDress))
+	dispatcher.Register("setFakeFlyerDress", h.oneAtATime(h.SetFakeFlyerDress))
+	dispatcher.Register("unsetFakeFlyerDress", h.oneAtATime(h.UnsetFakeFlyerDress))
 	dispatcher.Register("getDecoSuitProp", h.GetDecoSuitProp)
-	dispatcher.Register("addDecoHoleLevel", h.AddDecoHoleLevel)
-	dispatcher.Register("addDecoHoleLevelTenTimes", h.AddDecoHoleLevelTenTimes)
+	dispatcher.Register("addDecoHoleLevel", h.oneAtATime(h.AddDecoHoleLevel))
+	dispatcher.Register("addDecoHoleLevelTenTimes", h.oneAtATime(h.AddDecoHoleLevelTenTimes))
 	h.registerDecoShows(dispatcher)
+}
+
+func (h *Handler) oneAtATime(call rtmp.HandlerFunc) rtmp.HandlerFunc {
+	return func(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		return call(ctx, args)
+	}
 }
 
 func (h *Handler) characterID(ctx *rtmp.RPCContext) (int64, bool) {
@@ -189,16 +199,23 @@ func emptyDressInfoString(ctx context.Context) string {
 	return "{}"
 }
 
-func (h *Handler) handleServiceError(method string, charID int64, err error) (interface{}, error) {
+func (h *Handler) handleServiceError(ctx *rtmp.RPCContext, method string, charID int64, err error) (interface{}, error) {
 	if err == nil {
 		return nil, nil
 	}
 	if isClientFault(err) {
 		h.logger.Debug("dress: client error", zap.String("method", method), zap.Int64("character_id", charID), zap.Error(err))
+		h.tellRefusal(ctx, err)
 		return nil, nil
 	}
 	h.logger.Error("dress: service error", zap.String("method", method), zap.Int64("character_id", charID), zap.Error(err))
 	return nil, nil
+}
+
+func (h *Handler) tellRefusal(ctx *rtmp.RPCContext, err error) {
+	if ctx.Connection != nil {
+		_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", rtmp.PublicMessage(err))
+	}
 }
 
 func isClientFault(err error) bool {

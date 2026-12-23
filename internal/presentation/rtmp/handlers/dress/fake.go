@@ -28,7 +28,7 @@ func (h *Handler) SetFakeDress(ctx *rtmp.RPCContext, args []interface{}) (interf
 	resCode, _ := fakeResCodeArg(args, 1)
 	info, err := h.service.SetFakeDress(context.Background(), charID, dressID)
 	if err != nil {
-		return h.handleServiceError("setFakeDress", charID, err)
+		return h.handleServiceError(ctx, "setFakeDress", charID, err)
 	}
 	h.sendDressAppearanceCurrent(ctx, charID, resCode)
 	return info, nil
@@ -42,7 +42,7 @@ func (h *Handler) UnsetFakeDress(ctx *rtmp.RPCContext, args []interface{}) (inte
 	resCode, _ := fakeResCodeArg(args, 1)
 	info, err := h.service.UnsetFakeDress(context.Background(), charID)
 	if err != nil {
-		return h.handleServiceError("unsetFakeDress", charID, err)
+		return h.handleServiceError(ctx, "unsetFakeDress", charID, err)
 	}
 	h.sendDressAppearanceCurrent(ctx, charID, resCode)
 	return info, nil
@@ -63,7 +63,7 @@ func (h *Handler) SetFakeFlyerDress(ctx *rtmp.RPCContext, args []interface{}) (i
 	resCode, wavCode := fakeFlyerArgs(args)
 	info, err := h.service.SetFakeFlyerDress(context.Background(), charID, dressID)
 	if err != nil {
-		return h.handleServiceError("setFakeFlyerDress", charID, err)
+		return h.handleServiceError(ctx, "setFakeFlyerDress", charID, err)
 	}
 	h.sendFlyerAppearanceCurrent(ctx, charID, resCode, wavCode, false)
 	return info, nil
@@ -76,7 +76,7 @@ func (h *Handler) UnsetFakeFlyerDress(ctx *rtmp.RPCContext, args []interface{}) 
 	}
 	info, err := h.service.UnsetFakeFlyerDress(context.Background(), charID)
 	if err != nil {
-		return h.handleServiceError("unsetFakeFlyerDress", charID, err)
+		return h.handleServiceError(ctx, "unsetFakeFlyerDress", charID, err)
 	}
 	h.sendFlyerAppearanceCurrent(ctx, charID, 0, 0, true)
 	return info, nil

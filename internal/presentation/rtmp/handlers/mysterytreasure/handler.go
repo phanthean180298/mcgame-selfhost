@@ -15,9 +15,9 @@
 //   - onGetMakeLimitTimes   [] -> {n, t} remaining daily make cap from real state
 //
 // Inbound (push-based, null responder, returns _result [undefined]):
-//   - mysTreObjResolve [mysItemDic] -> pushes updateRuneChipBag+onAddMoney×2+updateMysTreBag
-//   - makeMysTre [recipeId, slotMap{1-6:{idx}}, stackMap{1-6:num}] -> craft (no push; client
-//     re-fetches via onGetMysBagData/onGetMysBookData/onGetMakeLimitTimes)
+//   - mysTreObjResolve [mysItemDic] -> pushes onAddMoney+updateMysTreBag
+//   - makeMysTre [recipeId, slotMap{1-6:{idx}}, stackMap{1-6:num}] -> craft (refresh.go pushes
+//     the bag, the book, the skill, the tries left, the spent materials and the stats)
 //
 // Outbound helper (shared encoder):
 //   - updateMysTreBag(bagMap) pushes {slot:{mid,num}} to client
@@ -33,6 +33,7 @@ import (
 	apprune "mcgame-server/internal/application/rune"
 	domainchar "mcgame-server/internal/domain/character"
 	"mcgame-server/internal/infrastructure/rtmp"
+	"mcgame-server/internal/presentation/rtmp/utils"
 
 	"go.uber.org/zap"
 )
@@ -47,6 +48,8 @@ type Handler struct {
 	mysService  *appmystre.Service
 	runeService *apprune.Service
 	chars       characterAccessor
+	templates   TreasureTemplates
+	stats       utils.StatRefreshService
 }
 
 func NewHandler(mysService *appmystre.Service, runeService *apprune.Service, logger *zap.Logger) *Handler {

@@ -69,6 +69,7 @@ type Service struct {
 	petStoneGranter     StoneGranter
 	talentStoneGranter  StoneGranter
 	runeGranter         RuneGranter
+	recipeLearner       RecipeLearner
 	charBonusProvider   CharacterBonusProvider
 	extraBonusProviders []CharacterBonusProvider
 	gameDataRec         *gamedata.Manager
@@ -148,7 +149,7 @@ func (s *Service) initEffectHandlers() {
 		509: questItem,
 		512: &petEquipLevelHandler{itemService: s},
 		513: &petEquipColorHandler{itemService: s},
-		516: &formulaHandler{},
+		516: &formulaHandler{service: s},
 		520: &targetItemHandler{itemService: s},
 		550: questItem,
 	}

@@ -14,11 +14,6 @@
 // Both knobs are named constants below so calibration against a live-log is a one-line edit.
 // The purchase-cost tiers (MysAddTimesGold) are NOT an assumption — they mirror the client's
 // MYS_TRE_ADD_TIMES_GOLD literal exactly (DecoratePanel.as:4117).
-//
-// SECONDARY conservative default (reported, not the headline assumption): a recipe's result
-// spec "st" = "16-<level>-<kindOrdinal>" names a kind+level GROUP of output rows, not one
-// mysId. makeMysTre deterministically produces the LOWEST-id data_tbl_mystre row of that
-// kind+level (stable, no RNG, no exploit surface). Calibrate to the real selection rule later.
 // =====================================================================================
 //
 // Material routing (ground truth, diverges from the original triage brief): recipe t1..t6 are
@@ -110,7 +105,7 @@ func RefreshDailyCounters(st *MysteryTreasureState, today string) bool {
 	return changed
 }
 
-// PurchaseAddTime increments addTimes.n by one tier-step and refills the make cap accordingly.
+// PurchaseAddTime increments addTimes.n by one and gives one more craft for today.
 // Returns the gold cost to charge and whether the purchase is allowed (false = max tier).
 // The caller is responsible for charging the gold and persisting (consume-then-credit: charge
 // first, then this state mutation + save).
@@ -122,7 +117,7 @@ func (s *Service) PurchaseAddTime(st *MysteryTreasureState, today string) (cost 
 	}
 	st.AddTimes.N++
 	st.AddTimes.T = today
-	st.MakeLimit.N = MakeCapForAddTimes(st.AddTimes.N)
+	st.MakeLimit.N += mysMakeCapPerAddTime
 	st.MakeLimit.T = today
 	return cost, true
 }
@@ -131,6 +126,8 @@ func (s *Service) PurchaseAddTime(st *MysteryTreasureState, today string) (cost 
 // anything. It is the read-path used by onGetMysAddTimes / onGetMakeLimitTimes so the client
 // always sees a current-day view.
 func (s *Service) LoadRefreshed(ctx context.Context, charID int64, today string) (*MysteryTreasureState, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	st, err := s.Load(ctx, charID)
 	if err != nil {
 		return nil, err

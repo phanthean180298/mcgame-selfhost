@@ -50,7 +50,6 @@ func newSQLiTestHandler(t *testing.T) (*Handler, *infrartmp.RPCContext) {
 	logger := zaptest.NewLogger(t)
 	h := &Handler{
 		accountRepo: nil,
-		mysService:  nil,
 		chars:       nil,
 		inventory:   nil,
 		logger:      logger,
@@ -170,7 +169,6 @@ func TestExchangeItem_PasswordGateRejectsWrongHexPass(t *testing.T) {
 	}
 	h := &Handler{
 		accountRepo: &stubAccountRepo{account: account},
-		mysService:  nil,
 		chars:       nil,
 		inventory:   nil,
 		logger:      logger,
@@ -206,7 +204,6 @@ func TestExchangeScore_PasswordGateRejectsWrongHexPass(t *testing.T) {
 	}
 	h := &Handler{
 		accountRepo: &stubAccountRepo{account: account},
-		mysService:  nil,
 		chars:       nil,
 		inventory:   nil,
 		logger:      logger,

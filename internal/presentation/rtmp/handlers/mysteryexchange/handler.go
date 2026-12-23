@@ -9,20 +9,19 @@
 // Security envelope (all enforced before any mutation):
 //  1. Password gate: md5pass verified against account.CheckSecondaryPassword; absent/empty/invalid -> generic sentinel.
 //  2. Ownership re-validation: items checked against loaded inventory in Go (parameterized repo);
-//     scores checked against loaded feature state.
+//     scores checked against the balances of the character.
 //  3. Input hardening: map keys parsed as int64; md5pass capped at 64 bytes, control bytes rejected;
 //     dict size capped at maxExchangeDictSize (256).
 //  4. Economic integrity: mysteryCrystal re-read server-side; client balance never trusted.
 //  5. SQLi regression: exchange_sqli_test.go covers handler-rejected and pass-through sentinels.
 //
-// Conversion rates are documented stubs (OPEN QUESTION: no server-side yield table available).
-// The full security envelope is real and enforced regardless of stub economics.
+// Rates come from data_tbl_recycling (furnace.go).
 package mysteryexchange
 
 import (
 	"context"
+	"sync"
 
-	appmystre "mcgame-server/internal/application/mysterytreasure"
 	domainauth "mcgame-server/internal/domain/auth"
 	domainchar "mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
@@ -39,25 +38,26 @@ type characterAccessor interface {
 
 type inventoryAccessor interface {
 	GetInventory(ctx context.Context, charID int64) ([]*domainitem.Item, error)
-	ConsumeItemByID(ctx context.Context, charID int64, itemID int64) error
+	ConsumeItemStackByID(ctx context.Context, charID int64, itemID int64, count int) (*domainitem.Item, bool, error)
 }
 
 type Handler struct {
 	accountRepo domainauth.AccountRepository
-	mysService  *appmystre.Service
 	chars       characterAccessor
 	inventory   inventoryAccessor
 	logger      *zap.Logger
+	medals      MedalExpSpender
+	itemRates   map[meltKey]int
+	scoreRates  map[int64]int
+	mu          sync.Mutex
 }
 
 func NewHandler(
 	accountRepo domainauth.AccountRepository,
-	mysService *appmystre.Service,
 	logger *zap.Logger,
 ) *Handler {
 	return &Handler{
 		accountRepo: accountRepo,
-		mysService:  mysService,
 		logger:      logger,
 	}
 }
@@ -71,8 +71,21 @@ func (h *Handler) SetInventoryService(svc inventoryAccessor) {
 }
 
 func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
-	dispatcher.Register("MysteryExchangeItem", h.ExchangeItem)
-	dispatcher.Register("MysteryExchangeScore", h.ExchangeScore)
+	dispatcher.Register("MysteryExchangeItem", h.answered("MysteryExchangeItem", h.ExchangeItem))
+	dispatcher.Register("MysteryExchangeScore", h.answered("MysteryExchangeScore", h.ExchangeScore))
+}
+
+func (h *Handler) answered(method string, call rtmp.HandlerFunc) rtmp.HandlerFunc {
+	return func(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		reply, err := call(ctx, args)
+		if err != nil {
+			h.refuse(ctx, method, err)
+			return nil, nil
+		}
+		return reply, nil
+	}
 }
 
 func accountIDFromCtx(ctx *rtmp.RPCContext) (uuid.UUID, bool) {

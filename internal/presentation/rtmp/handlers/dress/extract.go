@@ -47,7 +47,7 @@ func (h *Handler) FreeExtractRecipe(ctx *rtmp.RPCContext, args []interface{}) (i
 	}
 	info, drop, _, err := h.service.FreeExtract(context.Background(), charID)
 	if err != nil {
-		return h.handleServiceError("freeExtractRecipe", charID, err)
+		return h.handleServiceError(ctx, "freeExtractRecipe", charID, err)
 	}
 	return map[string]interface{}{
 		"dressInfo": info,
@@ -63,7 +63,7 @@ func (h *Handler) GoldExtractRecipe(ctx *rtmp.RPCContext, args []interface{}) (i
 	}
 	info, drop, spend, err := h.service.GoldExtract(context.Background(), charID)
 	if err != nil {
-		return h.handleServiceError("goldExtractRecipe", charID, err)
+		return h.handleServiceError(ctx, "goldExtractRecipe", charID, err)
 	}
 	sendSpendNotices(ctx.Connection, spend)
 	return map[string]interface{}{
@@ -80,7 +80,7 @@ func (h *Handler) TenExtractRecipe(ctx *rtmp.RPCContext, args []interface{}) (in
 	}
 	info, drops, spend, err := h.service.TenExtract(context.Background(), charID)
 	if err != nil {
-		return h.handleServiceError("tenExtractRecipe", charID, err)
+		return h.handleServiceError(ctx, "tenExtractRecipe", charID, err)
 	}
 	sendSpendNotices(ctx.Connection, spend)
 	return map[string]interface{}{
@@ -96,7 +96,7 @@ func (h *Handler) SsdExtractRecipe(ctx *rtmp.RPCContext, args []interface{}) (in
 	}
 	info, drop, err := h.service.SsdExtract(context.Background(), charID)
 	if err != nil {
-		return h.handleServiceError("ssdExtractRecipe", charID, err)
+		return h.handleServiceError(ctx, "ssdExtractRecipe", charID, err)
 	}
 	return map[string]interface{}{
 		"dressInfo": info,
@@ -112,7 +112,7 @@ func (h *Handler) LargeSsdExtractRecipe(ctx *rtmp.RPCContext, args []interface{}
 	}
 	info, drops, err := h.service.LargeSsdExtract(context.Background(), charID)
 	if err != nil {
-		return h.handleServiceError("largessdExtractRecipe", charID, err)
+		return h.handleServiceError(ctx, "largessdExtractRecipe", charID, err)
 	}
 	return map[string]interface{}{
 		"dressInfo": info,
@@ -128,7 +128,7 @@ func (h *Handler) MakeAllChips(ctx *rtmp.RPCContext, args []interface{}) (interf
 
 	info, converted, err := h.service.MakeAllChips(context.Background(), charID)
 	if err != nil {
-		return h.handleServiceError("makeAllChips", charID, err)
+		return h.handleServiceError(ctx, "makeAllChips", charID, err)
 	}
 
 	if converted > 0 && ctx != nil && ctx.Connection != nil {
@@ -149,7 +149,7 @@ func (h *Handler) TransformRecipe(ctx *rtmp.RPCContext, args []interface{}) (int
 	ids := toIDArray(args[0])
 	info, drop, err := h.service.TransformRecipe(context.Background(), charID, ids)
 	if err != nil {
-		return h.handleServiceError("transformRecipe", charID, err)
+		return h.handleServiceError(ctx, "transformRecipe", charID, err)
 	}
 	return map[string]interface{}{
 		"dressInfo": info,
@@ -169,7 +169,7 @@ func (h *Handler) TransformAllRecipe(ctx *rtmp.RPCContext, args []interface{}) (
 	ids := toIDArray(args[0])
 	info, drops, err := h.service.TransformAllRecipe(context.Background(), charID, ids)
 	if err != nil {
-		return h.handleServiceError("transformAllRecipe", charID, err)
+		return h.handleServiceError(ctx, "transformAllRecipe", charID, err)
 	}
 	return map[string]interface{}{
 		"dressInfo":  info,

@@ -16,6 +16,7 @@ package mysterytreasure
 
 import (
 	"context"
+	"sync"
 
 	domainfeature "mcgame-server/internal/domain/statfeature"
 
@@ -28,13 +29,15 @@ type Service struct {
 	gameData     GameDataPort
 	items        ItemBagProvider
 	logger       *zap.Logger
+	roll         func(int) int
+	mu           sync.Mutex
 }
 
 func NewService(repo domainfeature.Repository, logger *zap.Logger) *Service {
 	if logger == nil {
 		logger = zap.NewNop()
 	}
-	return &Service{repo: repo, logger: logger}
+	return &Service{repo: repo, logger: logger, roll: rollBelow}
 }
 
 func (s *Service) SetChipBagProvider(provider ChipBagProvider) {
@@ -79,4 +82,17 @@ func BagToWire(bag map[string]BagSlot) map[string]interface{} {
 		}
 	}
 	return wire
+}
+
+func (s *Service) Update(ctx context.Context, charID int64, change func(*MysteryTreasureState) error) (*MysteryTreasureState, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	st, err := s.Load(ctx, charID)
+	if err != nil {
+		return nil, err
+	}
+	if err := change(st); err != nil {
+		return nil, err
+	}
+	return st, s.Save(ctx, charID, st)
 }
