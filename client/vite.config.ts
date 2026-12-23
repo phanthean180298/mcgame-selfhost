@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { loadEnv, type Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { checkedPlayUrl } from "./src/net/playUrl.ts";
+import { webUrlOf } from "./src/net/serverProbe.ts";
 import { checkCredits } from "./tools/checkCredits.ts";
 
 const pathOf = (relative: string): string => fileURLToPath(new URL(relative, import.meta.url));
@@ -10,7 +11,7 @@ const clientRoot = pathOf(".");
 function contentPolicy(playUrl: string): Plugin {
   const policy = [
     "default-src 'self'",
-    `connect-src 'self' data: ${new URL(playUrl).origin}`,
+    `connect-src 'self' data: ${new URL(playUrl).origin} ${new URL(webUrlOf(playUrl)).origin}`,
     "img-src 'self' data: blob:",
     "font-src 'self'",
     "style-src 'self' 'unsafe-inline'",

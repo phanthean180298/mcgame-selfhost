@@ -20,7 +20,7 @@ Cần server của `make game up` đang chạy, rồi trong thư mục này:
 | `pnpm install` | Cài gói, một lần |
 | `pnpm dev` | Mở tại http://127.0.0.1:5173 |
 | `pnpm test` | Test nhanh với server giả |
-| `pnpm e2e` | Chạy trên Chrome với server thật, bằng `client1`, `client2`, `client3`. Không dùng `admin1`, `admin2` |
+| `pnpm e2e` | Chạy trên Chrome với server thật, bằng `client1`, `client2`, `client3`. Không dùng `admin1`, `admin2`. Thêm `E2E_CHILD=1` để thử giới hạn giờ chơi của người dưới 18 (cần Docker, khoảng 3 phút) |
 | `VITE_PLAY_URL=wss://… pnpm build` | Đóng gói vào `dist/`. Địa chỉ ngoài máy này phải là `wss://` |
 
 ## Cấu trúc

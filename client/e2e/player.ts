@@ -32,9 +32,9 @@ export class Player {
     return player;
   }
 
-  async signIn(username: string): Promise<void> {
+  async signIn(username: string, password = PASSWORD): Promise<void> {
     await this.page.getByLabel("Tài khoản").fill(username);
-    await this.page.getByLabel("Mật khẩu").fill(PASSWORD);
+    await this.page.getByLabel("Mật khẩu").fill(password);
     await this.shot(`${username}-sign-in`);
     await this.page.getByRole("button", { name: "Đăng nhập" }).tap();
     const chooser = this.page.getByRole("heading", { name: "Chọn nhân vật" });
@@ -93,7 +93,13 @@ export class Player {
       if (await run.isEnabled({ timeout: 200 }).catch(() => false)) await run.tap();
       await expect(proceed).toBeVisible({ timeout: 1500 });
     }).toPass({ timeout: 15_000 });
-    await proceed.tap();
+    await this.closeSummary();
+  }
+
+  /** The scene leaves with the next frame; until then a test would take it for the next battle. */
+  async closeSummary(): Promise<void> {
+    await this.page.getByRole("button", { name: "Tiếp tục" }).tap();
+    await expect(this.page.locator(".battle")).toBeHidden();
   }
 
   /** Attacks every round until the summary is on screen. */

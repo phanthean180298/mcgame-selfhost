@@ -93,7 +93,9 @@ test("shows the age rating before signing in and in the world, and nothing when 
 
 test("explains that the play time of today is over", async () => {
   await play();
+  server.socket.push({ event: "notice", data: { text: "Hẹn gặp lại." } });
   server.socket.push({ event: "session.ended", data: { reason: "play_time_over" } });
+  expect(document.querySelector(".notice")).toBeNull();
   expect(find(".centred").textContent).toContain("60 phút");
 });
 

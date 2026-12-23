@@ -52,14 +52,14 @@ test("real items: worn, taken off, drunk on the map and in battle", async ({ bro
       await player.fightOn();
       loot = await page.locator(".loot").allTextContents();
       if (loot.length > 0) await player.shot("loot");
-      await button("Tiếp tục").tap();
+      await player.closeSummary();
       if (loot.length === 0) await expect.poll(potions).toBe(before - 1);
       continue;
     }
     await player.fightOn();
     loot = await page.locator(".loot").allTextContents();
     if (loot.length > 0) await player.shot("loot");
-    await button("Tiếp tục").tap();
+    await player.closeSummary();
     if (await page.locator(".fallen button").isVisible({ timeout: 1500 })) await page.locator(".fallen button").tap();
   }
   console.log("loot:", loot, "potions:", potions());

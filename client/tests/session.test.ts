@@ -6,7 +6,8 @@ import { battleStart, entered, FakeServer, HERO, no, ok } from "./fakeServer.ts"
 const start = () => {
   const server = new FakeServer();
   const handlers = { onState: vi.fn(), onNotice: vi.fn(), onAgeRating: vi.fn(), onRefused: vi.fn() };
-  return { server, handlers, session: new Session("ws://x", handlers, server.createSocket) };
+  const probe = vi.fn(async () => false);
+  return { server, handlers, probe, session: new Session("ws://x", handlers, server.createSocket, probe) };
 };
 const inWorld = async () => {
   const made = start();
@@ -45,6 +46,14 @@ describe("signing in", () => {
     server.rules["session.sign_in"] = () => no("bad_credentials");
     await session.signIn("a", "wrong", false);
     expect(session.state).toMatchObject({ problem: "bad_credentials" });
+  });
+
+  test("tells a server that takes no more connections from one that is not there", async () => {
+    const { session, server, probe } = start();
+    server.isDown = true;
+    probe.mockResolvedValue(true);
+    await session.signIn("a", "secret", false);
+    expect(session.state).toMatchObject({ phase: "signedOut", isBusy: false, problem: "turned_away" });
   });
 
   test("waits in line on the same connection, and goes in when its turn comes", async () => {

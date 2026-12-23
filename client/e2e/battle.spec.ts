@@ -27,15 +27,13 @@ test("a battle survives a lost connection and is fought to its end", async ({ br
     .poll(() => player.events.filter((event) => event.event === "battle.started").at(-1)?.data, { timeout: 15_000 })
     .toMatchObject({ resumed: true });
 
-  const proceed = page.getByRole("button", { name: "Tiếp tục" });
   await page.getByRole("button", { name: "Chiêu", exact: true }).tap();
   await page.getByRole("button", { name: /^Chiêu số/ }).first().tap();
   await expect.poll(() => player.events.some((event) => event.event === "battle.round")).toBe(true);
   await player.shot("battle-hit");
   await player.fightOn();
   await player.shot("battle-end");
-  await proceed.tap();
-  await expect(page.locator(".battle")).toBeHidden();
+  await player.closeSummary();
 
   await page.getByRole("button", { name: "Túi đồ" }).tap();
   await page.waitForTimeout(800);

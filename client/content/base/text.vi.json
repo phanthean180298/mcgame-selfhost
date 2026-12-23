@@ -39,6 +39,7 @@
   "ended.too_many_messages": "Kết nối bị đóng vì gửi quá nhiều yêu cầu.",
   "ended.old_client": "Trò chơi đã có bản mới. Hãy tải lại trang.",
   "problem.unreachable": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
+  "problem.turned_away": "Máy chủ chưa nhận thêm kết nối, có thể vì quá nhiều người đang vào từ cùng mạng với bạn. Chờ một phút rồi thử lại.",
   "problem.bad_credentials": "Sai tài khoản hoặc mật khẩu.",
   "problem.account_locked": "Tài khoản đang bị khóa. Hãy thử lại sau hoặc liên hệ hỗ trợ.",
   "problem.already_online": "Tài khoản đang chơi ở nơi khác.",

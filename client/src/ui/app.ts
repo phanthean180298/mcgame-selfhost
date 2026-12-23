@@ -89,6 +89,8 @@ export function startApp(host: HTMLElement, { url, createView, createSocket }: A
   const render = (state: SessionState): void => {
     mounted = screenFor(state);
     mounted?.update(state);
+    // The end screen says itself why it is over; a farewell notice would only cover it.
+    if (state.phase === "ended") notices.clear();
     const isReconnecting = state.phase === "reconnecting";
     linkNote.hidden = !isReconnecting;
     place.inert = isReconnecting;

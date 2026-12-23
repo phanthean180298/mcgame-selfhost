@@ -1,6 +1,7 @@
 import type { Body, CharacterList, EndReason, ErrorCode, EventMessage, SignInRequest, WorldEntered } from "@protocol";
 import { backoffMs } from "../net/backoff.ts";
 import { Connection, LostError, RefusedError, type SocketFactory } from "../net/connection.ts";
+import { isAnswering } from "../net/serverProbe.ts";
 import { Play, type PlayProblem } from "../play/play.ts";
 
 /** The server allows one try every 5 seconds, failed ones included. */
@@ -18,7 +19,8 @@ const FINAL_PROBLEMS: ReadonlySet<Problem> = new Set<Problem>([
   "identity_required",
 ]);
 
-export type Problem = ErrorCode | "unreachable";
+/** `turned_away`: the server is up but took no connection, such as too many from one address. */
+export type Problem = ErrorCode | "unreachable" | "turned_away";
 export type Ending = Exclude<EndReason, "server_closing"> | "old_client";
 
 export type SessionState =
@@ -68,6 +70,7 @@ export class Session {
     private readonly url: string,
     private readonly handlers: SessionHandlers,
     private readonly createSocket?: SocketFactory,
+    private readonly probe: (url: string) => Promise<boolean> = isAnswering,
   ) {}
 
   get state(): SessionState {
@@ -96,8 +99,11 @@ export class Session {
       this.showCharacters(list);
     } catch (error) {
       if (run !== this.run) return;
-      if (problemOf(error) === "old_client") this.end("old_client");
-      else this.set({ phase: "signedOut", isBusy: false, problem: problemOf(error) });
+      const problem = problemOf(error);
+      if (problem === "old_client") return this.end("old_client");
+      const isTurnedAway = problem === "unreachable" && (await this.probe(this.url));
+      if (run !== this.run) return;
+      this.set({ phase: "signedOut", isBusy: false, problem: isTurnedAway ? "turned_away" : problem });
     }
   }
 

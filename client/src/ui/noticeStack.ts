@@ -8,6 +8,7 @@ const MOST_NOTICES = 3;
 export interface NoticeStack {
   readonly root: HTMLElement;
   readonly add: (line: string) => void;
+  readonly clear: () => void;
 }
 
 /** Lines from the server, such as the health warning. They stay above every screen until read or closed. */
@@ -28,5 +29,5 @@ export function noticeStack(): NoticeStack {
     setTimeout(expire, NOTICE_MS);
   };
 
-  return { root, add };
+  return { root, add, clear: () => root.replaceChildren() };
 }
