@@ -27,11 +27,11 @@ Guesses are marked **guess**: the client does not carry the original number.
 | Delete and restore a character | `handlers/auth/delete_character.go` | soft mark, never erased; needs the second password |
 | Decoration shapes | `application/dress/deco_show.go`, `handlers/dress/deco_show.go` | vessels, owned shapes and character runes now add stats; runes in even places belong to the pet and add nothing yet |
 | Monster hearts (Ma Tâm) | `internal/application/monsterheart` | item `propl_num` = heart id, drops come from `data_tbl_creature_loot`. A combination needs every hole of its group filled, takes the weakest colour and is worth `p_num1` x summed talent x vessel ratio. **Guess**: a heart also adds its own stat; one crystal per protected try. Choice boxes 5842-5849, 5886, 5889, 5890 do not open |
+| Kỳ Linh (equipment spirit lines) | `application/item/spirit_forge.go`, `handlers/item/spirit_forge.go` | item `flag2`. **Guess**: highest value of every stat, 2% chance of a full line, no stat twice on one item, and the bonus of full lines raises only Kỳ Linh values |
 
 `Battle.OnEnded` runs once when a battle ends; `openMenuBattle` opens a battle that starts from a panel (daily boss, trials).
 
 Not done, data missing:
-- Kỳ Linh: attribute lists and costs are in `QiLingPanel.as`, the maximum values are not.
 - Skill levels of a magic weapon are not written back to the weapon.
 - Daily login gift (`getLoginAward`): which row of the plan table is the gift is unknown.
 - Events that need a crowd at fixed hours: Quảng Trường Kỳ Thạch (41), Chiến Trường Tula (44), Tiêu Trừ Khoái Lạc (55).

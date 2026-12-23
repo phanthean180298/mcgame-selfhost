@@ -107,7 +107,7 @@ INSERT INTO data.data_tbl_activity (id, name, style_name, panel_key, feature_key
 	(24, 'BtnZhenFaXiuLian', 'BtnZhenFaXiuLian', NULL, NULL, 24, true, 4, 1, 'Ma pháp bí trận'),
 	(0, 'Daily Activity', 'BtnDailyAct', 'DAILY_ACTIVITY', 'daily_activity', 0, true, 0, 1, NULL),
 	(57, 'heiyaoshiZhen', 'heiyaoshiZhen', NULL, NULL, 57, true, 2, 50, 'Hắc diệu thạch'),
-	(68, 'qiling', 'qiling', NULL, NULL, 68, false, 2, 160, 'Cầu hồn - kỳ linh'),
+	(68, 'qiling', 'qiling', NULL, NULL, 68, true, 2, 160, 'Cầu hồn - kỳ linh'),
 	(72, 'tanxianzhexunzhang', 'tanxianzhexunzhang', NULL, NULL, 72, true, 2, 50, 'Thám hiểm'),
 	(80, 'texunkecheng', 'texunkecheng', NULL, NULL, 80, true, 2, 50, 'Khoá học huấn luyện'),
 	(9, 'BtnNewServerAct', 'BtnNewServerAct', NULL, NULL, 9, false, 0, 1, NULL),

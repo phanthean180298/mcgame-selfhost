@@ -262,6 +262,7 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("petEquModBind", h.PetEquModBind)
 	dispatcher.Register("surepetEquModBind", h.SurePetEquModBind)
 	h.registerSublimation(dispatcher)
+	h.registerSpiritForge(dispatcher)
 	dispatcher.Register("buyBloodBag", h.BuyBloodBag)
 	dispatcher.Register("useBloodBag", h.UseBloodBag)
 	dispatcher.Register("starOne", h.StarOne)
