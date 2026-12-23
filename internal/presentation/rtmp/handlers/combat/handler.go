@@ -19,11 +19,13 @@ import (
 	"mcgame-server/internal/gamedata"
 	"mcgame-server/internal/infrastructure/rtmp"
 	questhandler "mcgame-server/internal/presentation/rtmp/handlers/quest"
+	"sync"
 
 	"go.uber.org/zap"
 )
 
 type Handler struct {
+	spectators          sync.Map
 	combatService       *appcombat.Service
 	sceneService        *appscene.Service
 	charService         *appchar.Service
@@ -114,6 +116,7 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("bbNormalRelive", h.BBNormalRelive)
 	dispatcher.Register("freeRelive", h.FreeRelive)
 	dispatcher.Register("reliveUseItem", h.ReliveUseItem)
-	dispatcher.Register("quitWatch", h.QuitWatch)
 	dispatcher.Register("watchBattle", h.WatchBattle)
+	dispatcher.Register("startWatch", h.StartWatch)
+	dispatcher.Register("quitWatch", h.QuitWatch)
 }

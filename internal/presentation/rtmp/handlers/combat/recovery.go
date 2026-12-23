@@ -81,6 +81,7 @@ func (h *Handler) ReliveSwitch(ctx *rtmp.RPCContext, args []interface{}) (interf
 }
 
 func (h *Handler) QuitWatch(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
+	h.stopWatching(ctx.Connection)
 	var battleID string
 	if len(args) >= 1 && args[0] != nil {
 		switch v := args[0].(type) {
