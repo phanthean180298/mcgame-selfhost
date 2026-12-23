@@ -158,6 +158,10 @@ func (h *Handler) resolveQuestStartGrants(questID int) []questStartItemGrant {
 	return nil
 }
 
+func missingGrantAmount(amount, held int) int {
+	return max(amount-max(held, 0), 0)
+}
+
 func (h *Handler) grantQuestStartItems(ctx *rtmp.RPCContext, characterID int64, questID int) {
 	if h.itemService == nil {
 		return
@@ -169,6 +173,15 @@ func (h *Handler) grantQuestStartItems(ctx *rtmp.RPCContext, characterID int64, 
 	}
 
 	for _, grant := range grants {
+		held, err := h.itemService.CountCarriedItemsByTemplateID(ctx.Context, characterID, grant.templateID)
+		if err != nil {
+			h.logger.Warn("Failed to count quest start item", zap.Int64("character_id", characterID), zap.Int("quest_id", questID), zap.Int("item_id", grant.templateID), zap.Error(err))
+			continue
+		}
+		grant.amount = missingGrantAmount(grant.amount, held)
+		if grant.amount == 0 {
+			continue
+		}
 		addedItem, err := h.itemService.AddItemToSlot(ctx.Context, characterID, grant.templateID, domainitem.ItemTypeQuest, grant.amount, false, domainitem.SlotTypeQuestBag)
 		if err != nil {
 			h.logger.Warn("Failed to add quest start item", zap.Int64("character_id", characterID), zap.Int("quest_id", questID), zap.Int("item_id", grant.templateID), zap.Error(err))

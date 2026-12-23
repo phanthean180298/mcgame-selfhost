@@ -289,6 +289,7 @@ func newPurchaseSyncTestManager(t *testing.T, itemTpl models.ItemTemplateTemplat
 	if err := manager.GetCache().LoadTable(models.TableItemTemplate, []json.RawMessage{raw}); err != nil {
 		t.Fatalf("load item template: %v", err)
 	}
+	loadShopSlots(t, manager, models.ShopSlotTemplate{ID: itemTpl.ID, Sid: 4, Type: 29, ItemID: float64(itemTpl.ID), Gold: itemTpl.Gold, Money: itemTpl.Price, Quality: itemTpl.Color})
 
 	return manager
 }
@@ -318,4 +319,19 @@ func dtoString(t *testing.T, dto map[string]interface{}, key string) string {
 		t.Fatalf("dto[%q] = %#v, want string", key, dto[key])
 	}
 	return value
+}
+
+func loadShopSlots(t *testing.T, manager *gamedata.Manager, slots ...models.ShopSlotTemplate) {
+	t.Helper()
+	records := make([]json.RawMessage, 0, len(slots))
+	for _, slot := range slots {
+		raw, err := json.Marshal(slot)
+		if err != nil {
+			t.Fatal(err)
+		}
+		records = append(records, raw)
+	}
+	if err := manager.GetCache().LoadTable(models.TableShopSlot, records); err != nil {
+		t.Fatalf("load shop slots: %v", err)
+	}
 }

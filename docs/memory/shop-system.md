@@ -18,3 +18,12 @@ Shop purchases can touch more than one bag slot in a single operation. A large b
 The Flash client only stays visually correct if the server sends `onAddCharactorSlot` for every changed bag slot, not just the last modified item. `internal/application/shop/purchase_sync.go` now snapshots matching bag items by `templateID`, `itemType`, and `isBound`, then returns `AddedItemDTOs` for every changed slot after `BuyItem`, `BuySystemItem`, and `BuySystemItemMulti`.
 
 This keeps immediate shop updates aligned with later `bagSort` results and preserves the bind-state rule: stack only into slots with the same bound/unbound state, and send separate slot updates when the purchase creates a new remainder stack.
+
+## What a purchase accepts (2026-12-23)
+
+- Only `TBL_SHOP_SLOT` ids. An item or equipment template id is refused; before, a modified client could buy about 2,500 items no shop lists.
+- VIP slots (`sid = 99`) only through `BuyVIPShopItem`, which checks the rotation and the one-purchase limit.
+- Each slot is charged in its own currency: `BuySystemItem` hands silver and special-currency slots to `BuyItem`, and `BuyItem` hands point-only slots to `BuySystemItem`. Before, 1,858 of 2,543 slots cost 0 through the system shop calls.
+- The cart (`BuySystemItemMulti`) takes gold and point slots only.
+- Items without a working feature (`internal/domain/item/unfinished.go`) are refused with a clear message.
+- Hidden slots (`st = 5`) are still sold at their listed price, because some client panels look prices up in them.

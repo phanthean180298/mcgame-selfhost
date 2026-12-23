@@ -250,12 +250,14 @@ func (d *RPCDispatcher) Dispatch(conn *Connection, method string, args []interfa
 
 	if !exists {
 		d.logger.Warn("Method not found", zap.Uint32("conn_id", conn.ID), zap.String("method", method))
+		notifyFeatureClosed(conn, method)
 		return nil, pkgerrors.ErrMethodNotFound
 	}
 
 	if d.gate != nil {
 		if err := d.gate(method); err != nil {
 			d.logger.Info("RPC call switched off", zap.Uint32("conn_id", conn.ID), zap.String("method", method))
+			notifyFeatureClosed(conn, method)
 			return nil, err
 		}
 	}

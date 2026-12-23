@@ -1,11 +1,14 @@
 // Open-sourced by BaoLT
 
+// Decides what a purchase request refers to. The client only ever sends TBL_SHOP_SLOT ids, so an id that is
+// not a slot is refused: treating it as an item template id would sell items that no shop lists.
 package shop
 
 import (
-	"fmt"
-
+	domainitem "mcgame-server/internal/domain/item"
 	"mcgame-server/internal/gamedata/models"
+
+	"fmt"
 )
 
 func (s *shopService) resolveSystemShopSlot(identifier int) (*models.ShopSlotTemplate, error) {
@@ -13,33 +16,30 @@ func (s *shopService) resolveSystemShopSlot(identifier int) (*models.ShopSlotTem
 		return nil, fmt.Errorf("game data manager not initialized")
 	}
 
-	if slot := s.gameDataRec.GetShopSlot(identifier); slot != nil {
-		return slot, nil
+	slot := s.gameDataRec.GetShopSlot(identifier)
+	if slot == nil || int(slot.Sid) == vipShopSID || isSpecialPriceMissing(slot) {
+		return nil, fmt.Errorf("shop slot %d: %w", identifier, ErrNotForSale)
 	}
-
-	if itemTpl := s.gameDataRec.GetItem(identifier); itemTpl != nil {
-		return &models.ShopSlotTemplate{
-			ID:      int64(identifier),
-			ItemID:  float64(identifier),
-			Type:    29,
-			Gold:    itemTpl.Gold,
-			Money:   itemTpl.Price,
-			Point:   itemTpl.Honor,
-			Quality: itemTpl.Color,
-		}, nil
+	if int(slot.Type) != 19 {
+		if tpl := s.gameDataRec.GetItem(int(slot.ItemID)); tpl != nil && domainitem.IsUnfinished(int(tpl.ID), int(tpl.Type)) {
+			return nil, fmt.Errorf("shop slot %d: %w", identifier, ErrFeatureClosed)
+		}
 	}
+	return slot, nil
+}
 
-	if equipTpl := s.gameDataRec.GetEquipment(identifier); equipTpl != nil {
-		return &models.ShopSlotTemplate{
-			ID:      int64(identifier),
-			ItemID:  float64(identifier),
-			Type:    19,
-			Gold:    equipTpl.Gold,
-			Money:   equipTpl.Price,
-			Point:   equipTpl.Honor,
-			Quality: equipTpl.Color,
-		}, nil
-	}
+func isSpecialPriceMissing(slot *models.ShopSlotTemplate) bool {
+	return slot.PType1 > 0 && slot.PNum1 <= 0 && slot.PNum2 <= 0
+}
 
-	return nil, fmt.Errorf("shop slot %d not found", identifier)
+func isSpecialPriced(slot *models.ShopSlotTemplate) bool {
+	return slot.PType1 > 0 || slot.PType2 > 0
+}
+
+func isGoldOrPointPriced(slot *models.ShopSlotTemplate) bool {
+	return !isSpecialPriced(slot) && (slot.Gold > 0 || slot.Point > 0)
+}
+
+func isPointPricedOnly(slot *models.ShopSlotTemplate) bool {
+	return !isSpecialPriced(slot) && slot.Point > 0 && slot.Gold <= 0 && slot.Money <= 0
 }

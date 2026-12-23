@@ -175,3 +175,9 @@ Admin-dashboard CRUD on `data.data_tbl_activity` triggers a realtime push to eve
 - **Trust boundary:** Admin HTTP currently has no in-Go auth; the dashboard's Next.js `requireAdminSession` is the only gate. The Go endpoint is bound to the admin-only HTTP port. Do not expose it externally.
 - **Fragile invariant:** This works because `ActivityConfigRepository.List` reads fresh from Postgres on every call (`activity_config_service.go::BuildStartedActList`). If anyone introduces an in-memory cache for activity configs, the broadcast endpoint must invalidate it before broadcasting, or the push will deliver stale data.
 - **Tests:** `internal/infrastructure/adminhttp/activity_broadcast_test.go` covers update/create/delete success paths, 404 on missing id, 400 on unknown action, 405 on non-POST.
+
+## Buttons that are switched off (2026-12-23)
+
+`data_tbl_activity.enable` is false for every button whose panel has no real server behind it. The list and the reason are in `docs/research/2026-12-23_03_LAUNCH_SCOPE_RESEARCH.md`. Switch one on in the dashboard only when its RPCs are implemented.
+
+A call to an unregistered or gated RPC sends `onRedMsg` "Tính năng này chưa mở." (`internal/infrastructure/rtmp/unavailable.go`). Calls the client makes by itself to load a panel (`get*`, `init*`, `check*`, `update*`, `refresh*`) stay silent, except those asking for an award or gift.

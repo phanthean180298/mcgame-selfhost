@@ -21,11 +21,11 @@ const (
 )
 
 const (
-	StoneRepair    = 510
-	StoneSkill     = 511
-	StoneTrans     = 514
-	StoneProp      = 519
-	StoneStageEigh = 522
+	StoneRepair    = 2330
+	StoneSkill     = 2331
+	StoneTrans     = 2356
+	StoneProp      = 3228
+	StoneStageEigh = 4758
 	StoneSuccinct  = 3740
 )
 

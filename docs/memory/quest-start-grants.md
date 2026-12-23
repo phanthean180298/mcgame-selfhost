@@ -13,7 +13,7 @@ When a player accepts certain story quests, the Flash UI implies the giving NPC 
 
 Migration: `supabase/migrations/20260505185430_add_quest_start_grant_columns.sql`. Seed re-exported to `supabase/seeds/data_tbl_quest.sql`.
 
-The 3 known entries are populated:
+128 quests have a grant. 125 were added on 2026-12-23 by rule: story, side or chain quest (type 1, 2, 4), different start and finish NPC, exactly one required quest item (type 508) that no monster, box, reward or recipe gives. The first 3 entries, which match the same rule, were:
 
 | quest_id | start_grant_item | start_grant_qty | Vietnamese name              |
 |----------|------------------|-----------------|------------------------------|
@@ -37,6 +37,10 @@ The hardcoded map is intentionally kept as a safety net; it shadows nothing in p
 2. Run a one-line UPDATE on the local Supabase DB: `UPDATE data.data_tbl_quest SET start_grant_item=<itemID>, start_grant_qty=<qty> WHERE id=<questID>;`
 3. Re-export the seed: `pg_dump … data.data_tbl_quest > supabase/seeds/data_tbl_quest.sql` (then re-add the `SET session_replication_role = replica;` header per project convention).
 4. No Go change required.
+
+A grant only tops up to the required amount, so taking a quest again does not give extra copies.
+
+Quests 3349, 3710 and 4608 need two or three such items and are not covered: the column holds one item.
 
 ## Known follow-up
 

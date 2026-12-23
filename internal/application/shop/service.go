@@ -51,7 +51,11 @@ type shopService struct {
 
 const maxPurchaseAmount = 99999
 
-var ErrInvalidAmount = errors.New("invalid purchase amount")
+var (
+	ErrInvalidAmount = errors.New("invalid purchase amount")
+	ErrNotForSale    = errors.New("vật phẩm này không được bày bán")
+	ErrFeatureClosed = errors.New("tính năng dùng vật phẩm này chưa mở")
+)
 
 func NewService() ShopService {
 	return &shopService{
@@ -105,6 +109,9 @@ func (s *shopService) BuyItem(ctx context.Context, characterID int64, shopSlotID
 	shopSlot, err := s.resolveSystemShopSlot(shopSlotID)
 	if err != nil {
 		return nil, err
+	}
+	if isPointPricedOnly(shopSlot) {
+		return s.BuySystemItem(ctx, characterID, shopSlotID, amount)
 	}
 
 	// 2. Identify Item Type & Template
@@ -316,6 +323,9 @@ func (s *shopService) BuySystemItem(ctx context.Context, characterID int64, shop
 	shopSlot, err := s.resolveSystemShopSlot(shopSlotID)
 	if err != nil {
 		return nil, err
+	}
+	if !isGoldOrPointPriced(shopSlot) {
+		return s.BuyItem(ctx, characterID, shopSlotID, amount)
 	}
 
 	// 2. Identify Item Type & Template
@@ -594,6 +604,9 @@ func (s *shopService) BuySystemItemMulti(ctx context.Context, characterID int64,
 		shopSlot, err := s.resolveSystemShopSlot(req.ShopSlotID)
 		if err != nil {
 			return nil, err
+		}
+		if !isGoldOrPointPriced(shopSlot) {
+			return nil, fmt.Errorf("shop slot %d in cart: %w", req.ShopSlotID, ErrNotForSale)
 		}
 
 		// Get template based on shopSlot.Type

@@ -41,3 +41,7 @@ A parallel equipment layer at slot positions 15–20: **1 Main MW** (position 15
 References:
 - Research: `docs/research/2026-04-27_01_MW_DIVINE_ARTIFACT_RESEARCH.md`, `docs/research/2026-04-27_03_MW_VONG_FIELD_RESEARCH.md`
 - Plan: `docs/plans/2026-04-27_01_MW_DIVINE_ARTIFACT_PLAN.md`
+
+## Stone ids (fixed 2026-12-23)
+
+510, 511, 514, 519 and 522 are item **types**. The template ids are 2330, 2331, 2356, 3228 and 4758, and `internal/domain/magicweapon/constants.go` holds the template ids. Before the fix the stones were never accepted, and dismantling gave template 510, a "Túi Quà Thẻ Kim Cương" gift box.

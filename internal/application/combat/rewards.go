@@ -201,6 +201,9 @@ func (s *Service) calculateCreatureLootDrops(ctx context.Context, battle *domcom
 			}
 
 			tableType := int(lootEntry.Type)
+			if isUnfinishedLoot(gm, int(lootEntry.ItemID), tableType) {
+				continue
+			}
 			eligibleRecipients := s.filterEligibleLootRecipients(recipients, questIDsByCharacter, int(lootEntry.Qid))
 			if len(eligibleRecipients) == 0 {
 				continue
