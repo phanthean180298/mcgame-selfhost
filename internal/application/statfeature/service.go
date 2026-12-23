@@ -16,6 +16,7 @@ import (
 type Service struct {
 	repo            domainfeature.Repository
 	gameDataManager *gamedata.Manager
+	classes         ClassFinder
 	logger          *zap.Logger
 	imprints        PropProvider
 }

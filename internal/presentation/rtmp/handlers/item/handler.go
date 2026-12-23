@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"math"
 	"mcgame-server/internal/application/bloodbag"
+	"mcgame-server/internal/application/statfeature"
 	"strconv"
 	"sync"
 
@@ -50,6 +51,8 @@ type Handler struct {
 	charService             *appchar.Service
 	groupService            *appgroup.Service
 	petService              *apppet.Service
+	petGrowth               *statfeature.Service
+	growthMu                sync.Mutex
 	monsterHearts           *appmonsterheart.Service
 	questService            *appquest.Service
 	skillService            *appskill.Service
@@ -263,6 +266,7 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("surepetEquModBind", h.SurePetEquModBind)
 	h.registerSublimation(dispatcher)
 	h.registerSpiritForge(dispatcher)
+	h.registerPetGrowth(dispatcher)
 	dispatcher.Register("buyBloodBag", h.BuyBloodBag)
 	dispatcher.Register("useBloodBag", h.UseBloodBag)
 	dispatcher.Register("starOne", h.StarOne)

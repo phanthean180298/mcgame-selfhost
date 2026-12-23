@@ -49,6 +49,9 @@ func (s *Service) AggregateCharacterStatBonuses(ctx context.Context, charID int6
 	s.applyHeiyaoshiBonus(&bonuses, featureStates[domainfeature.FeatureHeiyaoshi])
 	s.applyPMDailyBuffBonus(&bonuses, featureStates[domainfeature.FeaturePMDailyBuff])
 	applyMagicCrystalBonus(&bonuses, featureStates[domainfeature.FeatureMagicCrystal])
+	if contracts := featureStates[domainfeature.FeatureContractPet]; len(contracts) > 0 {
+		s.applyContractBonus(&bonuses, s.classOf(ctx, charID), contracts)
+	}
 
 	s.applyImprintBonus(ctx, charID, &bonuses)
 

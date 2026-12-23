@@ -95,7 +95,7 @@ func (h *Handler) rollSpirit(ctx *rtmp.RPCContext, characterID int64, it *domain
 	if changed == nil {
 		return nil, errSpiritPrice
 	}
-	if err := h.paySpirit(ctx, characterID, price, auto); err != nil {
+	if err := h.payStones(ctx, characterID, appitem.SpiritStoneID, price, appitem.SpiritStoneGold, spiritNoStone, auto); err != nil {
 		return nil, err
 	}
 	saved, err := h.itemService.SaveSublimation(ctx.Context, characterID, changed)
@@ -107,25 +107,25 @@ func (h *Handler) rollSpirit(ctx *rtmp.RPCContext, characterID int64, it *domain
 	return appitem.SpiritLinesOf(saved), nil
 }
 
-func (h *Handler) paySpirit(ctx *rtmp.RPCContext, characterID int64, price int, auto bool) error {
-	carried, err := h.itemService.CountCarriedItemsByTemplateID(ctx.Context, characterID, appitem.SpiritStoneID)
+func (h *Handler) payStones(ctx *rtmp.RPCContext, characterID int64, stoneID, price, goldEach int, refusal string, auto bool) error {
+	carried, err := h.itemService.CountCarriedItemsByTemplateID(ctx.Context, characterID, stoneID)
 	if err != nil {
 		return err
 	}
 	stones := min(carried, price)
 	if missing := price - stones; missing > 0 {
 		if !auto {
-			_ = ctx.Connection.SendCallback("onMidNote", spiritNoStone)
+			_ = ctx.Connection.SendCallback("onMidNote", refusal)
 			return errSpiritPrice
 		}
-		if err := h.paySpiritGold(ctx, characterID, int64(missing*appitem.SpiritStoneGold)); err != nil {
+		if err := h.paySpiritGold(ctx, characterID, int64(missing*goldEach)); err != nil {
 			return err
 		}
 	}
 	if stones == 0 {
 		return nil
 	}
-	changes, err := h.itemService.ConsumeCarriedItemsByTemplateID(ctx.Context, characterID, appitem.SpiritStoneID, stones)
+	changes, err := h.itemService.ConsumeCarriedItemsByTemplateID(ctx.Context, characterID, stoneID, stones)
 	if err != nil {
 		return err
 	}

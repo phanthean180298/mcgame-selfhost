@@ -41,6 +41,7 @@ func NewService(petRepo domainpet.Repository, logger *zap.Logger) *Service {
 
 type FeatureBonusProvider interface {
 	AggregatePetBonuses(ctx context.Context, petID int64) (domainpet.EquipmentStatBonuses, domainpet.SkillStatBonuses)
+	HandbookBonuses(ctx context.Context, charID int64) domainpet.SkillStatBonuses
 }
 
 type PetSoulProvider interface {
@@ -447,78 +448,6 @@ func (s *Service) ClearStars(ctx context.Context, charID int64, petID int64) (*d
 	return p, nil
 }
 
-func (s *Service) FeatherUpgrade(ctx context.Context, charID int64, petID int64, materialIDs []int64) (*domainpet.Pet, error) {
-	p, err := s.getPetAndValidate(ctx, charID, petID)
-	if err != nil {
-		return nil, err
-	}
-
-	p.Property["featherInProgress"] = true
-	p.Property["featherMaterials"] = materialIDs
-
-	if err := s.petRepo.Save(ctx, p); err != nil {
-		return nil, err
-	}
-
-	s.logger.Info("Pet feather upgrade started",
-		zap.Int64("character_id", charID),
-		zap.Int64("pet_id", petID),
-		zap.Int("material_count", len(materialIDs)))
-
-	return p, nil
-}
-
-func (s *Service) FeatherNextStep(ctx context.Context, charID int64, petID int64) (*domainpet.Pet, error) {
-	p, err := s.getPetAndValidate(ctx, charID, petID)
-	if err != nil {
-		return nil, err
-	}
-
-	if _, ok := p.Property["featherInProgress"]; !ok {
-		return nil, pkgerrors.ErrInvalidInput
-	}
-
-	if !p.AddFeather() {
-		return nil, pkgerrors.ErrInvalidInput
-	}
-
-	delete(p.Property, "featherInProgress")
-	delete(p.Property, "featherMaterials")
-
-	if err := s.petRepo.Save(ctx, p); err != nil {
-		return nil, err
-	}
-
-	s.logger.Info("Pet feather upgrade completed",
-		zap.Int64("character_id", charID),
-		zap.Int64("pet_id", petID),
-		zap.Int("feather_level", p.GetFeatherLevel()))
-
-	return p, nil
-}
-
-func (s *Service) EvolvePet(ctx context.Context, charID int64, petID int64) (*domainpet.Pet, error) {
-	p, err := s.getPetAndValidate(ctx, charID, petID)
-	if err != nil {
-		return nil, err
-	}
-
-	if !p.Evolve() {
-		return nil, pkgerrors.ErrInvalidInput
-	}
-
-	if err := s.petRepo.Save(ctx, p); err != nil {
-		return nil, err
-	}
-
-	s.logger.Info("Pet evolved",
-		zap.Int64("character_id", charID),
-		zap.Int64("pet_id", petID),
-		zap.Int("evolution_level", p.EvolutionLv))
-
-	return p, nil
-}
-
 func (s *Service) FusePets(ctx context.Context, charID int64, mainPetID, materialPetID int64) (*domainpet.Pet, error) {
 	mainPet, err := s.getPetAndValidate(ctx, charID, mainPetID)
 	if err != nil {
@@ -838,6 +767,9 @@ func (s *Service) enrichPet(ctx context.Context, p *domainpet.Pet) {
 		equipmentBonuses, skillBonuses := s.featureBonusProvider.AggregatePetBonuses(ctx, p.ID)
 		p.SetEquipmentBonuses(mergePetEquipmentBonuses(pEquipmentBonuses(p), equipmentBonuses))
 		p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), skillBonuses))
+		if p.ClientState() == int(domainpet.PetStateBattle) {
+			p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.featureBonusProvider.HandbookBonuses(ctx, p.CharacterID)))
+		}
 	}
 	p.RecalculateStats()
 }

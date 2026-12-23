@@ -1434,6 +1434,12 @@ func (c *Cache) FindUniqueTitleByName(name string) *models.TitleTemplate {
 	return matched
 }
 
+func (c *Cache) GetPetContract(level int) *models.PetContractTemplate {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.petContracts[level]
+}
+
 func (c *Cache) GetPetStone(id int) *models.PetStoneTemplate {
 	c.mu.RLock()
 	defer c.mu.RUnlock()

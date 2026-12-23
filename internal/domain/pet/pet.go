@@ -208,6 +208,9 @@ func (p *Pet) RecalculateStats() {
 	aptStam := creatureDataFloat(p.CreatureData, "aptStamina")
 	aptInt := creatureDataFloat(p.CreatureData, "aptIntelligence")
 	aptEng := creatureDataFloat(p.CreatureData, "aptEnergy")
+	feather := p.featherAptitude()
+	aptStr, aptStam, aptAgi = aptStr+feather[0], aptStam+feather[1], aptAgi+feather[2]
+	aptInt, aptEng = aptInt+feather[3], aptEng+feather[4]
 
 	profile := stats.Profile{
 		SeedHP:          20,
@@ -458,6 +461,7 @@ func (p *Pet) ToDTO() map[string]interface{} {
 		"upgradeNum":   p.UpgradeNum,
 		"element":      domainelement.NormalizeClientElementID(p.Element),
 		"evolutionLv":  p.EvolutionLv,
+		"envoInfo":     p.Property[featherInfoKey],
 		"growRate":     p.GrowRate,
 		"currentHp":    p.CurrentHP,
 		"currentMp":    p.CurrentMP,
@@ -712,7 +716,6 @@ func (p *Pet) ToDetailDTO() map[string]interface{} {
 	dto["dodge"] = combatStats["dodge"]
 	dto["critical"] = combatStats["critical"]
 	dto["evolutionLv"] = p.EvolutionLv
-	dto["featherLevel"] = p.GetFeatherLevel()
 
 	skills := p.LearnedSkillSlots()
 	skillDTOs := make([]map[string]interface{}, len(skills))
@@ -848,8 +851,6 @@ const (
 	MaxPetLevel             = 160
 	MaxPetStars             = 12
 	MaxPets                 = 180
-	MaxEvolutionLv          = 5
-	MaxFeatherLevel         = 10
 	MaxPetSkillSlots        = 4
 	MaxLife                 = 10000
 )
@@ -907,54 +908,6 @@ type PetSkill struct {
 func (p *Pet) ClearStars() {
 	p.UpgradeNum = 0
 	p.UpdatedAt = time.Now()
-}
-
-func (p *Pet) GetFeatherLevel() int {
-	if fl, ok := p.Property["featherLevel"].(float64); ok {
-		return int(fl)
-	}
-	if fl, ok := p.Property["featherLevel"].(int); ok {
-		return fl
-	}
-	return 0
-}
-
-func (p *Pet) AddFeather() bool {
-	currentLevel := p.GetFeatherLevel()
-	if currentLevel >= MaxFeatherLevel {
-		return false
-	}
-	p.Property["featherLevel"] = currentLevel + 1
-	p.GrowRateAdd += 0.01
-	p.RecalculateStats()
-	p.UpdatedAt = time.Now()
-	return true
-}
-
-func (p *Pet) CanEvolve() bool {
-	if p.EvolutionLv >= MaxEvolutionLv {
-		return false
-	}
-	requiredLevel := (p.EvolutionLv + 1) * 30
-	requiredStars := (p.EvolutionLv + 1) * 2
-	return p.Level >= requiredLevel && p.UpgradeNum >= requiredStars
-}
-
-func (p *Pet) Evolve() bool {
-	if !p.CanEvolve() {
-		return false
-	}
-	p.EvolutionLv++
-	bonus := 0.05
-	p.AptStrength = int(float64(p.AptStrength) * (1 + bonus))
-	p.AptAgility = int(float64(p.AptAgility) * (1 + bonus))
-	p.AptStamina = int(float64(p.AptStamina) * (1 + bonus))
-	p.AptIntelligence = int(float64(p.AptIntelligence) * (1 + bonus))
-	p.AptEnergy = int(float64(p.AptEnergy) * (1 + bonus))
-	p.GrowRateAdd += 0.05
-	p.RecalculateStats()
-	p.UpdatedAt = time.Now()
-	return true
 }
 
 func (p *Pet) AbsorbPet(material *Pet) {

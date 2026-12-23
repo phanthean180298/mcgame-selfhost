@@ -46,12 +46,8 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("petEat", h.PetEat)
 	dispatcher.Register("ensurePetEat", h.EnsurePetEat)
 	dispatcher.Register("petStar", h.PetStar)
-	dispatcher.Register("contractPet", h.ContractPet)
 	dispatcher.Register("changePetState", h.ChangePetState)
 	dispatcher.Register("petStarClear", h.PetStarClear)
-	dispatcher.Register("toPetFeather", h.ToPetFeather)
-	dispatcher.Register("toPetFeatherNextStep", h.ToPetFeatherNextStep)
-	dispatcher.Register("toPetEnvolution", h.ToPetEnvolution)
 	dispatcher.Register("petJoin", h.PetJoin)
 	dispatcher.Register("seniorPetJoin", h.SeniorPetJoin)
 	dispatcher.Register("petXd", h.PetXd)
@@ -70,5 +66,4 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("finalPraMagDefPet", h.FinalPraMagDefPet)
 	dispatcher.Register("getFinalPraDefPet", h.GetFinalPraDefPet)
 	dispatcher.Register("delPetByClient", h.DelPetByClient)
-	dispatcher.Register("activePet", h.ActivePet)
 }
