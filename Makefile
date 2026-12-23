@@ -1,6 +1,6 @@
 # MCGame Server Makefile
 
-.PHONY: all build check test test-verbose test-coverage test-race clean run help game
+.PHONY: all protocol build check test test-verbose test-coverage test-race clean run help game
 
 # Go parameters
 GOCMD=go
@@ -28,6 +28,10 @@ COVERAGE_HTML=coverage.html
 all: build
 
 ## Build targets
+protocol: ## Write the TypeScript types of the browser protocol (docs/protocol/play.ts)
+	$(GOBUILD) -o bin/protogen ./cmd/protogen
+	bin/protogen docs/protocol/play.ts
+
 build: ## Build the application
 	@echo "Building..."
 	$(GOBUILD) -o $(BINARY_PATH) $(MAIN_PATH)

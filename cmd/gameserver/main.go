@@ -885,6 +885,15 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 		defer accountPages.Stop()
 	}
 
+	browserGateway := newBrowserGateway(cfg, rtmpServer, dispatcher, gameDataManager, log)
+	if browserGateway != nil {
+		go func() {
+			if err := browserGateway.Start(); err != nil {
+				adminErr <- err
+			}
+		}()
+	}
+
 	log.Info("Monolith server started",
 		zap.String("rtmp_address", cfg.RTMP.Address()),
 		zap.String("admin_http_address", cfg.AdminHTTP.Address()))
@@ -906,6 +915,9 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
+	if browserGateway != nil {
+		browserGateway.Stop()
+	}
 	if err := rtmpServer.Stop(); err != nil {
 		log.Error("Error stopping RTMP server", zap.Error(err))
 	}

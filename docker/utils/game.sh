@@ -213,6 +213,7 @@ up() {
 	migrate
 	echo "===> Starting every service..."
 	compose up -d --build --remove-orphans
+	compose exec -T rtmp-edge nginx -s reload
 	docker image prune -f --filter label=com.docker.compose.project=mcgame
 	docker builder prune -f >/dev/null
 }

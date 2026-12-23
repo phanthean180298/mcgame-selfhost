@@ -34,6 +34,7 @@ type DisconnectNotifier interface {
 type Connection struct {
 	ID                      uint32
 	netConn                 net.Conn
+	remoteIP                string
 	transport               Transport
 	dispatcher              *RPCDispatcher
 	logger                  *zap.Logger
@@ -93,8 +94,11 @@ func NewConnection(id uint32, netConn net.Conn, dispatcher *RPCDispatcher, logge
 }
 
 func (c *Connection) RemoteIP() string {
-	if c == nil || c.netConn == nil {
+	if c == nil {
 		return ""
+	}
+	if c.netConn == nil {
+		return c.remoteIP
 	}
 	host, _, err := net.SplitHostPort(c.netConn.RemoteAddr().String())
 	if err != nil {
@@ -102,6 +106,8 @@ func (c *Connection) RemoteIP() string {
 	}
 	return host
 }
+
+func (c *Connection) SetRemoteIP(ip string) { c.remoteIP = ip }
 
 func (c *Connection) SetTransport(t Transport) {
 	c.mutex.Lock()

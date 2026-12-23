@@ -1545,6 +1545,19 @@ func (c *Cache) GetSceneItemInstanceByTid(tid int) *models.SceneitemInstanceTemp
 	return nil
 }
 
+// GatesOnMap returns the scene items of a map that lead to another gate
+func (c *Cache) GatesOnMap(mapID int) []*models.SceneitemInstanceTemplate {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	var gates []*models.SceneitemInstanceTemplate
+	for _, instance := range c.sceneItemInstance {
+		if int(instance.PosMapID) == mapID && instance.From != 0 {
+			gates = append(gates, instance)
+		}
+	}
+	return gates
+}
+
 // Stats returns cache statistics
 func (c *Cache) Stats() map[string]int {
 	c.mu.RLock()

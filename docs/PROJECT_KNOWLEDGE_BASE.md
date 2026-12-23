@@ -224,3 +224,4 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Secret rotation](memory/secret-rotation.md)
 - [Gift codes and ranking](memory/gift-codes-ranking.md)
 - [Support and chat moderation](memory/support.md)
+- [Browser gateway](memory/browser-gateway.md) — how the H5 client reaches the game; the protocol is in `docs/protocol`.

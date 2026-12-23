@@ -29,6 +29,7 @@ type Config struct {
 	Redis        RedisConfig       `mapstructure:"redis"`
 	AdminHTTP    AdminHTTPConfig   `mapstructure:"admin_http"`
 	AccountHTTP  AccountHTTPConfig `mapstructure:"account_http"`
+	PlayHTTP     PlayHTTPConfig    `mapstructure:"play_http"`
 	RTMP         RTMPConfig        `mapstructure:"rtmp"`
 	Logging      LoggingConfig     `mapstructure:"logging"`
 	Gateway      GatewayConfig     `mapstructure:"gateway"`
@@ -103,6 +104,20 @@ type RedisConfig struct {
 }
 
 func (c RedisConfig) Address() string {
+	return fmt.Sprintf("%s:%d", c.Host, c.Port)
+}
+
+type PlayHTTPConfig struct {
+	Enabled        bool     `mapstructure:"enabled"`
+	Host           string   `mapstructure:"host"`
+	Port           int      `mapstructure:"port"`
+	AllowedOrigins []string `mapstructure:"allowed_origins"`
+	TrustProxy     bool     `mapstructure:"trust_proxy"`
+	MaxConnections int      `mapstructure:"max_connections"`
+	MaxPerIP       int      `mapstructure:"max_per_ip"`
+}
+
+func (c PlayHTTPConfig) Address() string {
 	return fmt.Sprintf("%s:%d", c.Host, c.Port)
 }
 
@@ -186,6 +201,14 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("account_http.host", "0.0.0.0")
 	v.SetDefault("account_http.port", 8081)
 	v.SetDefault("account_http.sms_provider", "fake")
+
+	v.SetDefault("play_http.enabled", false)
+	v.SetDefault("play_http.host", "0.0.0.0")
+	v.SetDefault("play_http.port", 8082)
+	v.SetDefault("play_http.allowed_origins", "")
+	v.SetDefault("play_http.trust_proxy", false)
+	v.SetDefault("play_http.max_connections", 1000)
+	v.SetDefault("play_http.max_per_ip", 20)
 
 	v.SetDefault("rtmp.host", "0.0.0.0")
 	v.SetDefault("rtmp.port", 1935)

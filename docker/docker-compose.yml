@@ -694,6 +694,7 @@ services:
       - "1935"
       - "8080"
       - "8081"
+      - "8082"
     volumes:
       - ../temp:/app/temp
     environment:
@@ -724,6 +725,9 @@ services:
       - MCGAME_ADMIN_HTTP_SECRET=${ADMIN_DASHBOARD_SECRET:-}
       - MCGAME_ACCOUNT_HTTP_ENABLED=${GAME_ACCOUNT_PAGES:-false}
       - MCGAME_ACCOUNT_HTTP_SMS_PROVIDER=${GAME_SMS_PROVIDER:-fake}
+      - MCGAME_PLAY_HTTP_ENABLED=${GAME_BROWSER_GATEWAY:-false}
+      - MCGAME_PLAY_HTTP_ALLOWED_ORIGINS=${GAME_BROWSER_ORIGINS:-}
+      - MCGAME_PLAY_HTTP_TRUST_PROXY=true
       - MCGAME_RTMP_HOST=0.0.0.0
       - MCGAME_RTMP_PORT=1935
       - MCGAME_RTMP_CHUNK_SIZE=${GAME_RTMP_CHUNK_SIZE:-4096}

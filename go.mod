@@ -6,6 +6,7 @@ go 1.26.0
 replace github.com/yutopp/go-amf0 => ./pkg/amf0
 
 require (
+	github.com/coder/websocket v1.8.15
 	github.com/fortytw2/leaktest v1.3.0
 	github.com/google/uuid v1.6.0
 	github.com/hashicorp/go-multierror v1.1.1
