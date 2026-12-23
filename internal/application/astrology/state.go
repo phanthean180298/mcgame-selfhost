@@ -4,70 +4,48 @@
 // The blob is persisted under feature_key="magic_array" in character_stat_features.
 package astrology
 
-func defaultState() *AstrologicState {
-	return &AstrologicState{
-		StarsCollected:  []int{},
-		StarsToPick:     []int{},
-		PickCount:       0,
-		RefreshCount:    0,
-		BuyPickCount:    0,
-		FormulasClaimed: []int{},
-	}
-}
-
 func decodeState(raw map[string]interface{}) *AstrologicState {
-	state := defaultState()
-	if raw == nil {
-		return state
+	state := &AstrologicState{
+		StarsCollected: toIntSlice(raw["starsCollected"]),
+		StarsToPick:    toIntSlice(raw["starsToPick"]),
+		Shown:          toIntSlice(raw["shown"]),
+		Completed:      toIntSlice(raw["completed"]),
 	}
-	if v, ok := raw["pickCount"]; ok {
-		if n, ok := toInt(v); ok {
-			state.PickCount = n
-		}
-	}
-	if v, ok := raw["refreshCount"]; ok {
-		if n, ok := toInt(v); ok {
-			state.RefreshCount = n
-		}
-	}
-	if v, ok := raw["buyPickCount"]; ok {
-		if n, ok := toInt(v); ok {
-			state.BuyPickCount = n
-		}
-	}
-	if v, ok := raw["starsCollected"]; ok {
-		state.StarsCollected = toIntSlice(v)
-	}
-	if v, ok := raw["starsToPick"]; ok {
-		state.StarsToPick = toIntSlice(v)
-	}
-	if v, ok := raw["formulasClaimed"]; ok {
-		state.FormulasClaimed = toIntSlice(v)
+	state.Cycle, _ = raw["cycle"].(string)
+	state.PickCount, _ = toInt(raw["pickCount"])
+	state.RefreshCount, _ = toInt(raw["refreshCount"])
+	state.BuyPickCount, _ = toInt(raw["buyPickCount"])
+	formulas, _ := raw["formulas"].([]interface{})
+	for _, formula := range formulas {
+		state.Formulas = append(state.Formulas, toIntSlice(formula))
 	}
 	return state
 }
 
 func encodeState(state *AstrologicState) map[string]interface{} {
-	collected := make([]interface{}, len(state.StarsCollected))
-	for i, v := range state.StarsCollected {
-		collected[i] = float64(v)
-	}
-	toPick := make([]interface{}, len(state.StarsToPick))
-	for i, v := range state.StarsToPick {
-		toPick[i] = float64(v)
-	}
-	claimed := make([]interface{}, len(state.FormulasClaimed))
-	for i, v := range state.FormulasClaimed {
-		claimed[i] = float64(v)
+	formulas := make([]interface{}, 0, len(state.Formulas))
+	for _, formula := range state.Formulas {
+		formulas = append(formulas, fromInts(formula))
 	}
 	return map[string]interface{}{
-		"pickCount":       float64(state.PickCount),
-		"refreshCount":    float64(state.RefreshCount),
-		"buyPickCount":    float64(state.BuyPickCount),
-		"starsCollected":  collected,
-		"starsToPick":     toPick,
-		"formulasClaimed": claimed,
+		"cycle":          state.Cycle,
+		"pickCount":      float64(state.PickCount),
+		"refreshCount":   float64(state.RefreshCount),
+		"buyPickCount":   float64(state.BuyPickCount),
+		"starsCollected": fromInts(state.StarsCollected),
+		"starsToPick":    fromInts(state.StarsToPick),
+		"shown":          fromInts(state.Shown),
+		"completed":      fromInts(state.Completed),
+		"formulas":       formulas,
 	}
+}
+
+func fromInts(values []int) []interface{} {
+	out := make([]interface{}, len(values))
+	for i, value := range values {
+		out[i] = float64(value)
+	}
+	return out
 }
 
 func toInt(v interface{}) (int, bool) {

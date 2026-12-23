@@ -17,7 +17,11 @@ import (
 	"go.uber.org/zap"
 )
 
-const coupleRankPageSize = 20
+const (
+	coupleRankPageSize = 48
+	coupleRankLimit    = 480
+	femaleGender       = 1
+)
 
 type OnlineChecker interface {
 	IsCharacterOnline(characterID string) bool
@@ -205,31 +209,32 @@ func (s *Service) CancelSeeking(ctx context.Context, characterID int64) error {
 	return s.store.DeleteSeeking(ctx, characterID)
 }
 
-func (s *Service) GetCoupleRank(ctx context.Context, page int) ([]map[string]interface{}, error) {
-	if page < 0 {
-		page = 0
-	}
-
-	ranks, err := s.repo.ListRanks(ctx, page*coupleRankPageSize, coupleRankPageSize)
+func (s *Service) GetCoupleRank(ctx context.Context, page int) (map[string]interface{}, error) {
+	ranks, err := s.repo.ListRanks(ctx, 0, coupleRankLimit)
 	if err != nil {
 		return nil, err
 	}
-
-	result := make([]map[string]interface{}, 0, len(ranks))
-	for _, rank := range ranks {
-		result = append(result, map[string]interface{}{
-			"id":         rank.ID,
-			"partner1":   rank.Partner1Name,
-			"partner1Id": rank.Partner1ID,
-			"partner2":   rank.Partner2Name,
-			"partner2Id": rank.Partner2ID,
-			"intimacy":   rank.Intimacy,
-			"ringType":   rank.RingType,
-			"marriedAt":  rank.MarriedAt.UnixMilli(),
+	start := min(max(page, 0)*coupleRankPageSize, len(ranks))
+	shown := ranks[start:min(start+coupleRankPageSize, len(ranks))]
+	rows := make([]interface{}, 0, len(shown))
+	for _, rank := range shown {
+		husband, wife := rank.Partner1Name, rank.Partner2Name
+		first, err := s.characterRepo.FindByID(ctx, rank.Partner1ID)
+		if err != nil {
+			return nil, err
+		}
+		if first != nil && first.Gender == femaleGender {
+			husband, wife = wife, husband
+		}
+		rows = append(rows, map[string]interface{}{
+			"maleName":   husband,
+			"femaleName": wife,
+			"type":       rank.RingType,
+			"luxtime":    rank.Intimacy,
+			"time":       rank.MarriedAt.Format(time.DateOnly),
 		})
 	}
-
-	return result, nil
+	return map[string]interface{}{"data": rows, "start": start, "num": len(ranks)}, nil
 }
 
 func (s *Service) buildSeekingList(ctx context.Context) ([]map[string]interface{}, error) {

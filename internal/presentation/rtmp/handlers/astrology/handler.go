@@ -15,10 +15,12 @@
 package astrology
 
 import (
+	"errors"
 	"strconv"
 
 	appastrology "mcgame-server/internal/application/astrology"
 	"mcgame-server/internal/infrastructure/rtmp"
+	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
 )
@@ -39,171 +41,135 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("getAstrologicData", h.GetAstrologicData)
 	dispatcher.Register("refreshStars", h.RefreshStars)
 	dispatcher.Register("pickStar", h.PickStar)
+	dispatcher.Register("lookFormula", h.LookFormula)
 }
 
 func (h *Handler) GetAstrologicData(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	h.logger.Info("GetAstrologicData called",
-		zap.Uint32("conn_id", ctx.ConnID),
-		zap.String("character_id", ctx.CharacterID))
-
 	charID, ok := parseCharID(ctx)
 	if !ok {
-		return false, nil
+		return nil, pkgerrors.ErrUnauthorized
 	}
-
-	state, err := h.service.GetAstrologicData(ctx.Context, charID)
+	state, err := h.service.Open(ctx.Context, charID)
 	if err != nil {
-		h.logger.Warn("astrology: getAstrologicData failed",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Int64("char_id", charID),
-			zap.Error(err))
-		return false, nil
+		return nil, err
 	}
+	return nil, ctx.Connection.SendCallback("onGetAstrologicData", panelPayload(state))
+}
 
-	payload := buildGetAstrologicDataPayload(state)
-	_ = ctx.Connection.SendCallback("onGetAstrologicData", payload)
-	return nil, nil
+func (h *Handler) refused(ctx *rtmp.RPCContext, err error) error {
+	note := ""
+	switch {
+	case errors.Is(err, appastrology.ErrNotEnoughGold):
+		note = "Không đủ vàng!"
+	case errors.Is(err, appastrology.ErrInvalidPickIndex):
+		note = "Vui lòng chọn nguyên tố đang sáng."
+	case errors.Is(err, appastrology.ErrLevelTooLow):
+		note = "Cần đạt cấp 70."
+	case errors.Is(err, appastrology.ErrFormulaShown):
+		note = "Công thức này đã được mở."
+	default:
+		return err
+	}
+	return ctx.Connection.SendCallback("onMidNote", note)
+}
+
+func (h *Handler) sendGold(ctx *rtmp.RPCContext, result *appastrology.Result) error {
+	if !result.Paid {
+		return nil
+	}
+	return ctx.Connection.SendCallback("onUPP", map[string]interface{}{"gold": result.Char.Gold})
 }
 
 func (h *Handler) RefreshStars(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	h.logger.Info("RefreshStars called",
-		zap.Uint32("conn_id", ctx.ConnID),
-		zap.String("character_id", ctx.CharacterID))
-
 	charID, ok := parseCharID(ctx)
 	if !ok {
-		return false, nil
+		return nil, pkgerrors.ErrUnauthorized
 	}
-
 	result, err := h.service.RefreshStars(ctx.Context, charID)
 	if err != nil {
-		h.logger.Warn("astrology: refreshStars failed",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Int64("char_id", charID),
-			zap.Error(err))
-		return false, nil
+		return nil, h.refused(ctx, err)
 	}
-
-	starsToPick := intsToInterface(result.StarsToPick)
-	_ = ctx.Connection.SendCallback("onAstrologicStarsRefresh", float64(result.RefreshTimes), starsToPick)
-	return nil, nil
+	if err := h.sendGold(ctx, result); err != nil {
+		return nil, err
+	}
+	return nil, ctx.Connection.SendCallback("onAstrologicStarsRefresh", float64(result.State.FreeRefreshes()), intsToInterface(result.State.StarsToPick))
 }
 
 func (h *Handler) PickStar(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	h.logger.Info("PickStar called",
-		zap.Uint32("conn_id", ctx.ConnID),
-		zap.String("character_id", ctx.CharacterID),
-		zap.Any("args", args))
-
 	charID, ok := parseCharID(ctx)
 	if !ok {
-		return false, nil
+		return nil, pkgerrors.ErrUnauthorized
 	}
-
 	if len(args) < 1 {
-		h.logger.Warn("astrology: pickStar missing selectIndex",
-			zap.Uint32("conn_id", ctx.ConnID))
-		return false, nil
+		return nil, nil
 	}
-	sidArg, ok2 := parseIntArg(args[0])
-	if !ok2 {
-		h.logger.Warn("astrology: pickStar invalid sid arg",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Any("arg", args[0]))
-		return false, nil
-	}
-
-	pickResult, err := h.service.PickStar(ctx.Context, charID, sidArg)
+	sid, _ := parseIntArg(args[0])
+	result, err := h.service.PickStar(ctx.Context, charID, sid)
 	if err != nil {
-		h.logger.Warn("astrology: pickStar failed",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Int64("char_id", charID),
-			zap.Int("sid_arg", sidArg),
-			zap.Error(err))
-		return false, nil
+		return nil, h.refused(ctx, err)
 	}
-
-	if pickResult.FormulaAward != nil {
-		_ = ctx.Connection.SendCallback("onAddMoney",
-			float64(charID),
-			"npPnt",
-			float64(pickResult.FormulaAward.Aid),
-			float64(pickResult.NpPntBalance-appastrology.NpPntPerPick),
-		)
+	if err := h.sendGold(ctx, result); err != nil {
+		return nil, err
 	}
-
-	_ = ctx.Connection.SendCallback("onAddMoney",
-		float64(charID),
-		"npPnt",
-		float64(appastrology.NpPntPerPick),
-		float64(pickResult.NpPntBalance),
-	)
-
-	payload := buildPickStarPayload(pickResult)
-	_ = ctx.Connection.SendCallback("onPickStar", payload)
-	return nil, nil
+	if err := ctx.Connection.SendCallback("onAddMoney", float64(charID), "npPnt", float64(result.Points), float64(result.Char.NpPoint)); err != nil {
+		return nil, err
+	}
+	return nil, ctx.Connection.SendCallback("onPickStar", pickPayload(sid, result))
 }
 
-func buildGetAstrologicDataPayload(state *appastrology.AstrologicState) map[string]interface{} {
-	starsNow := make([]interface{}, 0, len(state.StarsCollected))
-	for _, sid := range state.StarsCollected {
-		starsNow = append(starsNow, float64(sid))
+func (h *Handler) LookFormula(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
+	charID, ok := parseCharID(ctx)
+	if !ok {
+		return nil, pkgerrors.ErrUnauthorized
 	}
-
-	starsToPick := make([]interface{}, 0, len(state.StarsToPick))
-	for _, sid := range state.StarsToPick {
-		starsToPick = append(starsToPick, float64(sid))
+	if len(args) < 1 {
+		return nil, nil
 	}
-
-	formulaWire := buildFormulaWire()
-	awardRecord := buildAwardRecord()
-	award := []interface{}{
-		float64(90), float64(90), float64(140), float64(140), float64(195), float64(195),
+	fid, valid := parseIntArg(args[0])
+	if !valid {
+		return nil, nil
 	}
+	result, err := h.service.LookFormula(ctx.Context, charID, fid)
+	if err != nil {
+		return nil, h.refused(ctx, err)
+	}
+	return map[string]interface{}{"id": fid, "formula": intsToInterface(result.Formula)}, h.sendGold(ctx, result)
+}
 
+func panelPayload(state *appastrology.AstrologicState) map[string]interface{} {
+	formulas := make([]interface{}, len(state.Formulas))
+	for fid := range formulas {
+		if shown := state.ShownFormula(fid); shown != nil {
+			formulas[fid] = intsToInterface(shown)
+		}
+	}
 	return map[string]interface{}{
-		"award":        award,
-		"award_record": awardRecord,
+		"award":        intsToInterface(appastrology.FormulaAwards()),
+		"award_record": []interface{}{},
 		"buyPickCount": float64(state.BuyPickCount),
-		"formula":      formulaWire,
-		"pickCount":    float64(state.PickCount),
-		"refreshCount": float64(state.RefreshCount),
-		"starsNow":     starsNow,
-		"starsToPick":  starsToPick,
+		"formula":      formulas,
+		"pickCount":    float64(state.FreePicks()),
+		"refreshCount": float64(state.FreeRefreshes()),
+		"starsNow":     intsToInterface(state.StarsCollected),
+		"starsToPick":  intsToInterface(state.StarsToPick),
 	}
 }
 
-func buildFormulaWire() []interface{} {
-	return []interface{}{
-		nil,
-		[]interface{}{float64(3), float64(4)},
-		[]interface{}{float64(10), float64(5), float64(2)},
-	}
-}
-
-func buildAwardRecord() []interface{} {
-	return []interface{}{}
-}
-
-func buildPickStarPayload(result *appastrology.PickResult) map[string]interface{} {
-	newStars := intsToInterface(result.NewStars)
+func pickPayload(sid int, result *appastrology.Result) map[string]interface{} {
 	payload := map[string]interface{}{
-		"buyTimes":     float64(result.BuyTimes),
-		"leftTimes":    float64(result.LeftTimes),
-		"newStars":     newStars,
-		"refreshTimes": float64(result.RefreshTimes),
-		"sid":          float64(result.Sid),
+		"buyTimes":     float64(result.State.BuyPickCount),
+		"leftTimes":    float64(result.State.FreePicks()),
+		"newStars":     intsToInterface(result.State.StarsToPick),
+		"refreshTimes": float64(result.State.FreeRefreshes()),
+		"sid":          float64(sid),
 	}
-	if result.FormulaAward != nil {
-		fa := result.FormulaAward
-		formulaSlice := intsToInterface(fa.Formula)
-		starsSlice := intsToInterface(fa.Stars)
+	if award := result.Award; award != nil {
 		payload["result"] = map[string]interface{}{
-			"aid":     float64(fa.Aid),
-			"fid":     fa.Fid,
-			"formula": formulaSlice,
-			"mult":    float64(fa.Mult),
-			"stars":   starsSlice,
+			"aid":     float64(award.Aid),
+			"fid":     float64(award.Fid),
+			"formula": intsToInterface(award.Formula),
+			"mult":    float64(award.Mult),
+			"stars":   intsToInterface(award.Stars),
 		}
 	}
 	return payload

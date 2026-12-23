@@ -82,13 +82,7 @@ func (h *Handler) GetCoupleRank(ctx *rtmp.RPCContext, args []interface{}) (inter
 	h.logger.Info("GetCoupleRank: returning couple ranking",
 		zap.Uint32("conn_id", ctx.ConnID),
 		zap.Int("page", page),
-		zap.Int("count", len(couples)))
-
-	if err := ctx.Connection.SendCallback("onAddCoupleData", couples); err != nil {
-		h.logger.Error("GetCoupleRank: failed to send callback",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Error(err))
-	}
+		zap.Any("count", couples["num"]))
 
 	return couples, nil
 }

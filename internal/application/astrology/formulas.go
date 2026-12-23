@@ -1,61 +1,51 @@
 // Open-sourced by BaoLT
 
-// Formula evaluation for the astrology panel.
-// staticFormulas[i] is the set of star sids that must all be collected
-// to trigger formula-i. staticAwardIDs[i] is the npPnt award for formula i.
-// Each formula fires at most once per cycle (tracked via FormulasClaimed).
+// Element formulas of the natural energy panel. Every cycle draws six new ones of two to four elements.
+// The last elements picked must match a formula in order; the longest match wins.
 package astrology
 
-import "strconv"
+import (
+	"math/rand/v2"
+	"slices"
+)
 
-var staticFormulas = [][]int{
-	nil,
-	{3, 4},
-	{10, 5, 2},
+const FirstFormulaMult = 9
+
+var (
+	formulaLengths = [...]int{2, 2, 3, 3, 4, 4}
+	formulaAwards  = [...]int{90, 90, 140, 140, 195, 195}
+	formulaPrices  = [...]int64{180, 180, 280, 280, 380, 380}
+)
+
+func FormulaAwards() []int { return formulaAwards[:] }
+
+func drawFormulas() [][]int {
+	formulas := make([][]int, 0, len(formulaLengths))
+	for len(formulas) < len(formulaLengths) {
+		formula := make([]int, 0, MaxCollected)
+		for range formulaLengths[len(formulas)] {
+			formula = append(formula, rand.IntN(MaxStarSid)+MinStarSid)
+		}
+		if !slices.ContainsFunc(formulas, func(other []int) bool { return slices.Equal(other, formula) }) {
+			formulas = append(formulas, formula)
+		}
+	}
+	return formulas
 }
 
-var staticAwardIDs = []int{0, 90, 140}
-
-func evaluateFormulas(collected []int, claimed []int) *FormulaAward {
-	claimedSet := make(map[int]bool, len(claimed))
-	for _, aid := range claimed {
-		claimedSet[aid] = true
-	}
-	collectedSet := make(map[int]bool, len(collected))
-	for _, s := range collected {
-		collectedSet[s] = true
-	}
-	for i, formula := range staticFormulas {
-		if len(formula) == 0 {
+func (state *AstrologicState) match() *FormulaAward {
+	for fid := len(state.Formulas) - 1; fid >= 0; fid-- {
+		formula := state.Formulas[fid]
+		rest := len(state.StarsCollected) - len(formula)
+		if rest < 0 || !slices.Equal(state.StarsCollected[rest:], formula) {
 			continue
 		}
-		if i >= len(staticAwardIDs) {
-			continue
+		award := &FormulaAward{Aid: formulaAwards[fid], Fid: fid, Formula: formula, Mult: 1, Stars: slices.Clone(state.StarsCollected[:rest]), Points: formulaAwards[fid]}
+		if len(state.Completed) == 0 {
+			award.Mult = FirstFormulaMult
+			award.Points *= FirstFormulaMult + 1
 		}
-		aid := staticAwardIDs[i]
-		if aid <= 0 {
-			continue
-		}
-		if claimedSet[aid] {
-			continue
-		}
-		allMatch := true
-		for _, required := range formula {
-			if !collectedSet[required] {
-				allMatch = false
-				break
-			}
-		}
-		if allMatch {
-			fidStr := strconv.Itoa(i)
-			return &FormulaAward{
-				Aid:     aid,
-				Fid:     fidStr,
-				Formula: formula,
-				Mult:    1,
-				Stars:   formula,
-			}
-		}
+		return award
 	}
 	return nil
 }

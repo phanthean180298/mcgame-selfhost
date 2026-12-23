@@ -50,6 +50,7 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("addFarmNum", h.AddFarmNum)
 	dispatcher.Register("farmLvUp", h.FarmLvUp)
 	dispatcher.Register("harvestMine", h.HarvestMine)
+	dispatcher.Register("delMinearl", h.ClearMineral)
 	dispatcher.Register("steelMine", h.SteelMine)
 	dispatcher.Register("getFarmBag", h.GetFarmBag)
 	dispatcher.Register("getFarmBagAll", h.GetFarmBagAll)

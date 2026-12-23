@@ -1,34 +1,17 @@
 // Open-sourced by BaoLT
 
-// Astrology application service manages the 12-cung pick/refresh panel
-// (getAstrologicData, refreshStars, pickStar).
-// State is persisted into the character_stat_features JSONB row keyed
-// feature_key="magic_array", reusing the same row that login serializers
-// already read for starsData / astrologicData.
-//
-// Pick economy (from observed live captures):
-//
-//	maxPickTimes    = 12 (total free picks per cycle)
-//	maxRefreshTimes = 10 (total free refreshes per cycle)
-//	npPntPerPick    = 12 (npPnt credited per successful pick)
-//
-// Formula completion: formula[i] is a []int of star sids that must all appear
-// in starsCollected to trigger the formula-i award. Each formula fires exactly
-// once per cycle (tracked via FormulasClaimed).
-// Gold cost for refresh beyond free quota is an open question (OQ: astrologic-economy).
-//
-// Concurrency: mutateState serializes all Load->mutate->Save paths per charID
-// using a per-player sync.Mutex stored in playerLocks (sync.Map).
-//
-// State encode/decode: state.go
-// Formula evaluation:  formulas.go
+// Natural energy panel: pick lit elements, complete formulas, earn natural energy.
+// A cycle runs from noon to noon: 12 free picks and 10 free refreshes, then gold. The lit elements stay over a new cycle.
+// The panel gives formulas to the whole server; here every character draws their own, so nobody can hand them out.
 package astrology
 
 import (
 	"context"
 	"errors"
-	"math/rand"
+	"math/rand/v2"
+	"slices"
 	"sync"
+	"time"
 
 	domainchar "mcgame-server/internal/domain/character"
 	domainfeature "mcgame-server/internal/domain/statfeature"
@@ -39,49 +22,51 @@ import (
 const (
 	MaxPickTimes    = 12
 	MaxRefreshTimes = 10
+	MaxCollected    = 4
 	CandidateCount  = 3
 	MinStarSid      = 1
 	MaxStarSid      = 12
 	NpPntPerPick    = 12
+	MinLevel        = 70
+	paidStepGold    = 5
+	cycleStart      = 12 * time.Hour
 )
 
 var (
-	ErrInvalidPickIndex   = errors.New("invalid star pick index")
-	ErrNoPickTimesLeft    = errors.New("no pick times remaining")
-	ErrNoRefreshTimesLeft = errors.New("no refresh times remaining")
+	ErrInvalidPickIndex = errors.New("invalid star pick index")
+	ErrNotEnoughGold    = errors.New("not enough gold")
+	ErrLevelTooLow      = errors.New("level too low")
+	ErrFormulaShown     = errors.New("formula is already shown")
 )
 
 type AstrologicState struct {
-	StarsCollected  []int
-	StarsToPick     []int
-	PickCount       int
-	RefreshCount    int
-	BuyPickCount    int
-	FormulasClaimed []int
-}
-
-type PickResult struct {
-	Sid          int
-	LeftTimes    int
-	BuyTimes     int
-	RefreshTimes int
-	NewStars     []int
-	FormulaAward *FormulaAward
-	NpPntDelta   int
-	NpPntBalance int
+	Cycle          string
+	StarsCollected []int
+	StarsToPick    []int
+	PickCount      int
+	RefreshCount   int
+	BuyPickCount   int
+	Formulas       [][]int
+	Shown          []int
+	Completed      []int
 }
 
 type FormulaAward struct {
 	Aid     int
-	Fid     string
+	Fid     int
 	Formula []int
 	Mult    int
+	Points  int
 	Stars   []int
 }
 
-type RefreshResult struct {
-	RefreshTimes int
-	StarsToPick  []int
+type Result struct {
+	State   *AstrologicState
+	Char    *domainchar.Character
+	Award   *FormulaAward
+	Points  int
+	Formula []int
+	Paid    bool
 }
 
 type Service struct {
@@ -89,17 +74,14 @@ type Service struct {
 	charRepo    domainchar.Repository
 	logger      *zap.Logger
 	playerLocks sync.Map
+	now         func() time.Time
 }
 
 func NewService(repo domainfeature.Repository, charRepo domainchar.Repository, logger *zap.Logger) *Service {
 	if logger == nil {
 		logger = zap.NewNop()
 	}
-	return &Service{
-		repo:     repo,
-		charRepo: charRepo,
-		logger:   logger,
-	}
+	return &Service{repo: repo, charRepo: charRepo, logger: logger, now: time.Now}
 }
 
 func (s *Service) playerLock(charID int64) *sync.Mutex {
@@ -107,188 +89,168 @@ func (s *Service) playerLock(charID int64) *sync.Mutex {
 	return v.(*sync.Mutex)
 }
 
-func (s *Service) Load(ctx context.Context, charID int64) (*AstrologicState, error) {
-	if s == nil || s.repo == nil {
-		return defaultState(), nil
+func (state *AstrologicState) FreePicks() int { return max(MaxPickTimes-state.PickCount, 0) }
+
+func (state *AstrologicState) FreeRefreshes() int { return max(MaxRefreshTimes-state.RefreshCount, 0) }
+
+func (state *AstrologicState) ShownFormula(fid int) []int {
+	if fid < 0 || fid >= len(state.Formulas) || !slices.Contains(state.Shown, fid) {
+		return nil
 	}
+	return state.Formulas[fid]
+}
+
+func (state *AstrologicState) show(fid int) {
+	if !slices.Contains(state.Shown, fid) {
+		state.Shown = append(state.Shown, fid)
+	}
+}
+
+func (state *AstrologicState) startCycle(cycle string) {
+	*state = AstrologicState{Cycle: cycle, StarsToPick: state.StarsToPick, Formulas: drawFormulas()}
+	if len(state.StarsToPick) != CandidateCount {
+		state.StarsToPick = rollCandidates()
+	}
+}
+
+func (s *Service) load(ctx context.Context, charID int64) (*AstrologicState, error) {
 	states, err := s.repo.ListCharacterFeatureStates(ctx, charID)
 	if err != nil {
 		return nil, err
 	}
+	state := &AstrologicState{}
 	for _, st := range states {
-		if st == nil || st.FeatureKey != domainfeature.FeatureMagicArray {
-			continue
-		}
-		return decodeState(st.State), nil
-	}
-	return defaultState(), nil
-}
-
-func (s *Service) GetAstrologicData(ctx context.Context, charID int64) (*AstrologicState, error) {
-	mu := s.playerLock(charID)
-	mu.Lock()
-	defer mu.Unlock()
-
-	state, err := s.Load(ctx, charID)
-	if err != nil {
-		return nil, err
-	}
-	if len(state.StarsToPick) == 0 {
-		state.StarsToPick = rollCandidates(state.StarsCollected)
-		if err := s.save(ctx, charID, state); err != nil {
-			return nil, err
+		if st != nil && st.FeatureKey == domainfeature.FeatureMagicArray {
+			state = decodeState(st.State)
 		}
 	}
-	return state, nil
-}
-
-func (s *Service) RefreshStars(ctx context.Context, charID int64) (*RefreshResult, error) {
-	mu := s.playerLock(charID)
-	mu.Lock()
-	defer mu.Unlock()
-
-	state, err := s.Load(ctx, charID)
-	if err != nil {
-		return nil, err
+	cycle := s.now().Add(-cycleStart).Format(time.DateOnly)
+	if state.Cycle == cycle && len(state.Formulas) == len(formulaLengths) {
+		return state, nil
 	}
-	if state.RefreshCount >= MaxRefreshTimes {
-		return nil, ErrNoRefreshTimesLeft
-	}
-	state.RefreshCount++
-	state.StarsToPick = rollCandidates(state.StarsCollected)
-	if err := s.save(ctx, charID, state); err != nil {
-		return nil, err
-	}
-	return &RefreshResult{
-		RefreshTimes: MaxRefreshTimes - state.RefreshCount,
-		StarsToPick:  state.StarsToPick,
-	}, nil
-}
-
-func (s *Service) PickStar(ctx context.Context, charID int64, sidArg int) (*PickResult, error) {
-	if sidArg < MinStarSid || sidArg > MaxStarSid {
-		return nil, ErrInvalidPickIndex
-	}
-
-	mu := s.playerLock(charID)
-	mu.Lock()
-	defer mu.Unlock()
-
-	state, err := s.Load(ctx, charID)
-	if err != nil {
-		return nil, err
-	}
-	if len(state.StarsToPick) == 0 {
-		state.StarsToPick = rollCandidates(state.StarsCollected)
-	}
-
-	validSid := false
-	for _, sid := range state.StarsToPick {
-		if sid == sidArg {
-			validSid = true
-			break
-		}
-	}
-	if !validSid {
-		return nil, ErrInvalidPickIndex
-	}
-
-	if state.PickCount >= MaxPickTimes && state.BuyPickCount <= 0 {
-		return nil, ErrNoPickTimesLeft
-	}
-
-	state.StarsCollected = append(state.StarsCollected, sidArg)
-
-	if state.PickCount < MaxPickTimes {
-		state.PickCount++
-	} else {
-		state.BuyPickCount--
-	}
-
-	state.StarsToPick = rollCandidates(state.StarsCollected)
-
-	award := evaluateFormulas(state.StarsCollected, state.FormulasClaimed)
-	if award != nil {
-		state.FormulasClaimed = append(state.FormulasClaimed, award.Aid)
-	}
-
-	npPntDelta := NpPntPerPick
-	if award != nil {
-		npPntDelta += award.Aid
-	}
-
-	var npPntBalance int
-	if s.charRepo != nil {
-		char, charErr := s.charRepo.FindByID(ctx, charID)
-		if charErr == nil && char != nil {
-			if addErr := char.AddCurrency(domainchar.CurrencyNpPoint, npPntDelta); addErr == nil {
-				if updateErr := s.charRepo.Update(ctx, char); updateErr == nil {
-					npPntBalance = char.NpPoint
-				} else {
-					s.logger.Warn("astrology: failed to persist npPnt",
-						zap.Int64("char_id", charID),
-						zap.Error(updateErr))
-				}
-			} else {
-				s.logger.Warn("astrology: AddCurrency npPnt failed",
-					zap.Int64("char_id", charID),
-					zap.Error(addErr))
-			}
-		} else if charErr != nil {
-			s.logger.Warn("astrology: FindByID for npPnt failed",
-				zap.Int64("char_id", charID),
-				zap.Error(charErr))
-		}
-	}
-
-	if err := s.save(ctx, charID, state); err != nil {
-		return nil, err
-	}
-
-	leftTimes := MaxPickTimes - state.PickCount
-	if leftTimes < 0 {
-		leftTimes = 0
-	}
-	return &PickResult{
-		Sid:          sidArg,
-		LeftTimes:    leftTimes,
-		BuyTimes:     state.BuyPickCount,
-		RefreshTimes: MaxRefreshTimes - state.RefreshCount,
-		NewStars:     state.StarsToPick,
-		FormulaAward: award,
-		NpPntDelta:   npPntDelta,
-		NpPntBalance: npPntBalance,
-	}, nil
+	state.startCycle(cycle)
+	return state, s.save(ctx, charID, state)
 }
 
 func (s *Service) save(ctx context.Context, charID int64, state *AstrologicState) error {
-	encoded := encodeState(state)
 	return s.repo.UpsertCharacterFeatureState(ctx, &domainfeature.CharacterFeatureState{
 		CharacterID: charID,
 		FeatureKey:  domainfeature.FeatureMagicArray,
-		State:       encoded,
+		State:       encodeState(state),
 	})
 }
 
-func rollCandidates(collected []int) []int {
-	candidates := make([]int, 0, CandidateCount)
-	attempts := 0
-	for len(candidates) < CandidateCount && attempts < 100 {
-		attempts++
-		sid := rand.Intn(MaxStarSid-MinStarSid+1) + MinStarSid
-		duplicate := false
-		for _, c := range candidates {
-			if c == sid {
-				duplicate = true
-				break
-			}
-		}
-		if !duplicate {
-			candidates = append(candidates, sid)
+func (s *Service) change(ctx context.Context, charID int64, act func(*Result) (int64, error)) (*Result, error) {
+	mu := s.playerLock(charID)
+	mu.Lock()
+	defer mu.Unlock()
+
+	state, err := s.load(ctx, charID)
+	if err != nil {
+		return nil, err
+	}
+	char, err := s.charRepo.FindByID(ctx, charID)
+	if err != nil {
+		return nil, err
+	}
+	if char.Level < MinLevel {
+		return nil, ErrLevelTooLow
+	}
+	result := &Result{State: state, Char: char}
+	cost, err := act(result)
+	if err != nil {
+		return nil, err
+	}
+	if cost > char.Gold {
+		return nil, ErrNotEnoughGold
+	}
+	result.Paid = cost > 0
+	char.Gold -= cost
+	if result.Points > 0 {
+		if err := char.AddCurrency(domainchar.CurrencyNpPoint, result.Points); err != nil {
+			return nil, err
 		}
 	}
-	for len(candidates) < CandidateCount {
-		candidates = append(candidates, MinStarSid)
+	if result.Paid || result.Points > 0 {
+		if err := s.charRepo.Update(ctx, char); err != nil {
+			return nil, err
+		}
 	}
-	return candidates
+	if err := s.save(ctx, charID, state); err != nil {
+		s.logger.Error("astrology: character changed but panel not saved", zap.Int64("char_id", charID), zap.Int64("gold", cost), zap.Int("points", result.Points), zap.Error(err))
+		return nil, err
+	}
+	return result, nil
+}
+
+func (s *Service) Open(ctx context.Context, charID int64) (*AstrologicState, error) {
+	mu := s.playerLock(charID)
+	mu.Lock()
+	defer mu.Unlock()
+	return s.load(ctx, charID)
+}
+
+func (s *Service) RefreshStars(ctx context.Context, charID int64) (*Result, error) {
+	return s.change(ctx, charID, func(result *Result) (int64, error) {
+		state := result.State
+		free := state.FreeRefreshes() > 0
+		state.StarsToPick = rollCandidates()
+		if free {
+			state.RefreshCount++
+			return 0, nil
+		}
+		return paidStepGold, nil
+	})
+}
+
+func (s *Service) PickStar(ctx context.Context, charID int64, sid int) (*Result, error) {
+	return s.change(ctx, charID, func(result *Result) (int64, error) {
+		state := result.State
+		if !slices.Contains(state.StarsToPick, sid) {
+			return 0, ErrInvalidPickIndex
+		}
+		cost := int64(0)
+		if state.FreePicks() > 0 {
+			state.PickCount++
+		} else {
+			cost = int64(paidStepGold + state.BuyPickCount)
+			state.BuyPickCount++
+		}
+		state.StarsCollected = append(state.StarsCollected, sid)
+		if extra := len(state.StarsCollected) - MaxCollected; extra > 0 {
+			state.StarsCollected = slices.Clone(state.StarsCollected[extra:])
+		}
+		result.Points = NpPntPerPick
+		if award := state.match(); award != nil {
+			result.Award = award
+			result.Points += award.Points
+			state.StarsCollected = award.Stars
+			state.Completed = append(state.Completed, award.Fid)
+			state.show(award.Fid)
+		}
+		state.StarsToPick = rollCandidates()
+		return cost, nil
+	})
+}
+
+func (s *Service) LookFormula(ctx context.Context, charID int64, fid int) (*Result, error) {
+	return s.change(ctx, charID, func(result *Result) (int64, error) {
+		if fid < 0 || fid >= len(result.State.Formulas) {
+			return 0, ErrInvalidPickIndex
+		}
+		if result.State.ShownFormula(fid) != nil {
+			return 0, ErrFormulaShown
+		}
+		result.State.show(fid)
+		result.Formula = result.State.Formulas[fid]
+		return formulaPrices[fid], nil
+	})
+}
+
+func rollCandidates() []int {
+	stars := rand.Perm(MaxStarSid)[:CandidateCount]
+	for i := range stars {
+		stars[i] += MinStarSid
+	}
+	return stars
 }

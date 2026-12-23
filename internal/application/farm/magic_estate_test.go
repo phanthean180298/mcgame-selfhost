@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"testing"
+	"time"
 
 	domainchar "mcgame-server/internal/domain/character"
 	domainfarm "mcgame-server/internal/domain/farm"
@@ -396,5 +397,27 @@ func TestSteelMineConsumesMovePointAndCreatesLogs(t *testing.T) {
 	}
 	if len(estateRepo.logs[35273]) == 0 {
 		t.Fatalf("expected defender log entry")
+	}
+}
+
+func TestClearMineralEmptiesTheSlotOnlyWhenNotCooling(t *testing.T) {
+	slots := map[int]*domainfarm.MagicEstateSlot{
+		1: {SlotID: 1, MineralID: 1, Num: 100},
+		2: {SlotID: 2, MineralID: 1, HavestFlag: true, CooldownEndsAt: time.Now().Add(time.Hour).UnixMilli()},
+	}
+	estateRepo := &stubMagicEstateRepo{profiles: map[int64]*domainfarm.MagicEstateProfile{
+		7: {CharacterID: 7, FarmNum: 2, Slots: slots, Bag: map[int]*domainfarm.MagicEstateBagSlot{}},
+	}}
+	charRepo := &stubMagicEstateCharacterRepo{characters: map[int64]*domainchar.Character{7: {ID: 7, Level: 100}}}
+	service := NewMagicEstateService(estateRepo, charRepo, nil, gamedata.NewManager(nil, zap.NewNop()), zap.NewNop())
+
+	if err := service.ClearMineral(context.Background(), 7, 2); err != ErrMagicEstateSlotCoolingDown {
+		t.Fatalf("cooling slot: %v", err)
+	}
+	if err := service.ClearMineral(context.Background(), 7, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := service.ClearMineral(context.Background(), 7, 1); err != ErrMagicEstateSlotEmpty {
+		t.Fatalf("cleared twice: %v", err)
 	}
 }
