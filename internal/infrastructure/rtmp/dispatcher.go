@@ -221,6 +221,9 @@ func (d *RPCDispatcher) SetGate(fn func(method string) error) {
 func (d *RPCDispatcher) Register(method string, handler HandlerFunc) {
 	d.mutex.Lock()
 	defer d.mutex.Unlock()
+	if _, taken := d.handlers[method]; taken {
+		d.logger.Warn("RPC method registered twice, the later handler wins", zap.String("method", method))
+	}
 	d.handlers[method] = handler
 }
 

@@ -10,6 +10,8 @@ import (
 	"go.uber.org/zap"
 )
 
+const petTeamKey = "conf1"
+
 func (h *Handler) GetPetArenaData(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
 	characterID, err := currentCharacterID(ctx)
 	if err != nil {
@@ -100,6 +102,10 @@ func (h *Handler) GetPetConf(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		return rtmp.ErrorToResponse(err), nil
 	}
 
+	if _, ok := payload[petTeamKey].(map[string]interface{}); !ok {
+		payload = map[string]interface{}{petTeamKey: map[string]interface{}{}}
+	}
+
 	if err := ctx.Connection.SendCallback("onGetPetConf", payload); err != nil {
 		h.logger.Warn("Failed to send onGetPetConf callback", zap.Error(err))
 	}
@@ -130,7 +136,7 @@ func (h *Handler) PetFightConf(ctx *rtmp.RPCContext, args []interface{}) (interf
 	}
 
 	payload := map[string]interface{}{
-		"conf1": confData,
+		petTeamKey: confData,
 	}
 
 	if err := h.arenaService.SavePetFightConfig(ctx.Context, characterID, "farm", payload); err != nil {

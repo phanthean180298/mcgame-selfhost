@@ -43,3 +43,4 @@ Not done, data missing:
 - Daily login gift (`getLoginAward`): which row of the plan table is the gift is unknown.
 - Events that need a crowd at fixed hours: Quảng Trường Kỳ Thạch (41), Chiến Trường Tula (44), Tiêu Trừ Khoái Lạc (55).
 - Point lotteries stay off: Lật Bài Truyền Thuyết (40), Mileage Bingo (62).
+- Pet check (23 Dec): family skill books ("Yếu Quyết Hệ ...") draw a random skill from the list in the book's description, among those the pet can learn and lacks (never failing is a guess). The next level of a pet skill is found by name, not by id + 1. Two activity starter stubs no longer hide the real `initPRSPanel` and `stoneSealGetData`; the dispatcher warns at start when an RPC is registered twice.

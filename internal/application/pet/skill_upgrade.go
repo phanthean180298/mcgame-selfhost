@@ -5,6 +5,7 @@ import (
 	"context"
 
 	domainpet "mcgame-server/internal/domain/pet"
+	"mcgame-server/internal/gamedata/models"
 	pkgerrors "mcgame-server/pkg/errors"
 )
 
@@ -36,8 +37,8 @@ func (s *Service) PlanPetSkillUpgrade(ctx context.Context, charID, petID int64, 
 	if current == nil || int(current.Level) >= petSkillMaxLevel {
 		return nil, pkgerrors.ErrInvalidInput
 	}
-	next := s.gameDataManager.GetSkill(int(current.ID) + 1)
-	if next == nil || next.Name != current.Name || int(next.Level) != int(current.Level)+1 {
+	next := nextSkillLevel(current, s.gameDataManager.GetSkill(int(current.ID)+1), s.gameDataManager.GetAllSkills())
+	if next == nil {
 		return nil, pkgerrors.ErrInvalidInput
 	}
 	creature := s.gameDataManager.GetCreature(p.TemplateID)
@@ -56,4 +57,20 @@ func (s *Service) ApplyPetSkillUpgrade(ctx context.Context, slot int, plan *PetS
 	s.syncPetSkillBonuses(plan.Pet)
 	plan.Pet.RecalculateStats()
 	return s.petRepo.Save(ctx, plan.Pet)
+}
+
+func nextSkillLevel(current, neighbour *models.SkillTemplate, skills []*models.SkillTemplate) *models.SkillTemplate {
+	follows := func(skill *models.SkillTemplate) bool {
+		return skill != nil && skill.Name == current.Name && int(skill.Level) == int(current.Level)+1
+	}
+	if follows(neighbour) {
+		return neighbour
+	}
+	var next *models.SkillTemplate
+	for _, skill := range skills {
+		if follows(skill) && skill.CreKind == current.CreKind && (next == nil || int(skill.ID) < int(next.ID)) {
+			next = skill
+		}
+	}
+	return next
 }

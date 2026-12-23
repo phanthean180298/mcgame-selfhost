@@ -89,7 +89,11 @@ func (s *Service) LearnSkillFromBook(ctx context.Context, charID int64, petID in
 
 	skillTemplate := s.resolvePetSkillBookSkill(bookTemplate)
 	if skillTemplate == nil {
-		return nil, newPetSkillBookError(PetSkillBookFailureBook, remainingStack, nil)
+		drawn, failure := s.drawFamilyBookSkill(p, bookTemplate)
+		if drawn == nil {
+			return nil, newPetSkillBookError(failure, remainingStack, nil)
+		}
+		skillTemplate = drawn
 	}
 
 	if !s.petCanLearnSkillTemplate(p, skillTemplate) {
