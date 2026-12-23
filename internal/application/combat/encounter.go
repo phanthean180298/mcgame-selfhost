@@ -58,6 +58,7 @@ func copyCharStatsToParticipant(p *combat.Participant, c *character.Character) {
 	p.CriticalDmg = c.CriticalDmg
 	p.Counter = c.FinalCounter
 	p.Combo = c.FinalCombo
+	p.Defy = int(c.FinalDefy)
 	p.PraDef = int(c.FinalPraDef)
 	p.PraMagDef = int(c.FinalPraMagDef)
 	p.ReduceHurt1 = c.FinalReduceHurt1
@@ -121,6 +122,7 @@ func (s *Service) buildPetParticipantFromPet(battlePet *domainpet.Pet, charID in
 	}
 	petParticipant.Counter = combatStats["counter"]
 	petParticipant.Combo = combatStats["combo"]
+	petParticipant.Defy = combatStats["defy"]
 	petParticipant.PraDef = combatStats["praDef"]
 	petParticipant.PraMagDef = combatStats["praMagDef"]
 	petParticipant.ReduceHurt1 = combatStats["reduceHurt1"]
@@ -469,6 +471,9 @@ func (s *Service) buildPlayerParticipant(ctx context.Context, charID int64, posi
 	player.EntityType = combat.ParticipantTypeCharacter
 	player.EntityID = charID
 	player.Position = position
+	if s.roundBuffs != nil {
+		player.RoundBuffs = s.roundBuffs.BattleRoundBuffs(ctx, charID)
+	}
 	if s.itemService != nil {
 		elements := s.itemService.CharacterElementBonuses(ctx, charID)
 		player.ElementAtk, player.ElementDef = elements.Attack, elements.Defence

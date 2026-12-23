@@ -31,8 +31,8 @@ const (
 	GrowTypeMoney      = 0
 	GrowTypeGold       = 1
 	GrowTypeGoldBatch  = 2
-	GrowCostMoney      = 50000
-	GrowCostGold       = 5
+	GrowCostMoney      = 100000
+	GrowCostGold       = 39
 	GrowBatchMultiple  = 20
 	SkinUnlockGoldCost = 550
 

@@ -15,6 +15,7 @@ import (
 
 	appmedal "mcgame-server/internal/application/medal"
 	"mcgame-server/internal/infrastructure/rtmp"
+	"mcgame-server/internal/presentation/rtmp/utils"
 
 	"go.uber.org/zap"
 )
@@ -22,6 +23,10 @@ import (
 type Handler struct {
 	service *appmedal.Service
 	logger  *zap.Logger
+
+	stats      utils.StatRefreshService
+	characters CharacterProvider
+	pets       PetProvider
 }
 
 func NewHandler(service *appmedal.Service, logger *zap.Logger) *Handler {

@@ -99,6 +99,7 @@ type Participant struct {
 	CriticalDmg  int
 	Counter      int
 	Combo        int
+	Defy         int
 	PraDef       int
 	PraMagDef    int
 	ReduceHurt1  int
@@ -131,6 +132,9 @@ type Participant struct {
 
 	DeathImmuneUsed bool
 	EffStats        stats.EffectiveStats
+
+	RoundBuffs []RoundBuff
+	roundBase  map[stats.PropID]int64
 }
 
 func NewParticipant(id, name string, side Side, isNPC bool) *Participant {

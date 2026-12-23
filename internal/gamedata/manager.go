@@ -343,6 +343,10 @@ func (m *Manager) GetSoul(id int) *models.SoulTemplate {
 	return m.cache.GetSoul(id)
 }
 
+func (m *Manager) MedalsForSlot(sid int) []*models.MedalTemplate {
+	return m.cache.MedalsForSlot(sid)
+}
+
 func (m *Manager) GetMedal(id int) *models.MedalTemplate {
 	return m.cache.GetMedal(id)
 }

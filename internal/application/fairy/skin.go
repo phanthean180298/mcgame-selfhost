@@ -27,6 +27,9 @@ func (s *Service) GetResAndList(ctx context.Context, charID int64) (map[string]i
 }
 
 func (s *Service) SetRes(ctx context.Context, charID int64, tid, resType int) (*SetResResult, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	skin, err := s.loadSkinState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -54,12 +57,18 @@ func (s *Service) SetRes(ctx context.Context, charID int64, tid, resType int) (*
 }
 
 func (s *Service) SetResList(ctx context.Context, charID int64, tid int) (map[string]interface{}, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	skin, err := s.loadSkinState(ctx, charID)
 	if err != nil {
 		return nil, err
 	}
 	if skin.has(tid) {
 		return nil, ErrSkinOwned
+	}
+	if s.gameData != nil && s.gameData.GetFairyTempalte(tid) == nil {
+		return nil, ErrFairyMissing
 	}
 	char, err := s.loadChar(ctx, charID)
 	if err != nil {

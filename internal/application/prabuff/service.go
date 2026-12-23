@@ -19,6 +19,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand"
+	"sync"
 	"time"
 
 	domainchar "mcgame-server/internal/domain/character"
@@ -34,11 +35,11 @@ const (
 )
 
 var (
-	ErrInvalidPraType      = errors.New("ma pháp bí trận: loại trận không hợp lệ")
-	ErrMaxLevel            = errors.New("ma pháp bí trận: đã đạt cấp tối đa")
-	ErrInsufficientGold    = errors.New("ma pháp bí trận: không đủ vàng")
-	ErrInsufficientElement = errors.New("ma pháp bí trận: không đủ nguyên tố")
-	ErrCharacterMissing    = errors.New("ma pháp bí trận: không tìm thấy nhân vật")
+	ErrInvalidPraType      = errors.New("Loại trận không hợp lệ")
+	ErrMaxLevel            = errors.New("Đã đạt cấp tối đa")
+	ErrInsufficientGold    = errors.New("Không đủ vàng")
+	ErrInsufficientElement = errors.New("Không đủ nguyên tố")
+	ErrCharacterMissing    = errors.New("Không tìm thấy nhân vật")
 )
 
 type Service struct {
@@ -46,6 +47,7 @@ type Service struct {
 	charRepo    domainchar.Repository
 	logger      *zap.Logger
 	rng         *rand.Rand
+	mu          sync.Mutex
 }
 
 func NewService(featureRepo domainfeature.Repository, charRepo domainchar.Repository, logger *zap.Logger) *Service {
@@ -118,6 +120,8 @@ func (s *Service) AddPracticeExp(ctx context.Context, charID int64, praType int,
 	if !validPraType(praType) {
 		return nil, ErrInvalidPraType
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err

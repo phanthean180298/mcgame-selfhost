@@ -35,10 +35,9 @@ func (h *Handler) SetStone(ctx *rtmp.RPCContext, args []interface{}) (interface{
 	}
 	data, err := h.service.SetStone(ctx.Context, charID, equipSid, sealIndex, stoneItemID)
 	if err != nil {
-		h.logger.Warn("stoneSealSetStone failed", zap.Int64("char_id", charID), zap.Error(err))
-		return failResp(), nil
+		return h.refuse(ctx, "stoneSealSetStone", charID, err)
 	}
-	return okResp(data), nil
+	return h.done(ctx, charID, data)
 }
 
 func (h *Handler) RemoveStone(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -53,10 +52,9 @@ func (h *Handler) RemoveStone(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	}
 	data, err := h.service.RemoveStone(ctx.Context, charID, equipSid, sealIndex)
 	if err != nil {
-		h.logger.Warn("stoneSealRemoveStone failed", zap.Int64("char_id", charID), zap.Error(err))
-		return failResp(), nil
+		return h.refuse(ctx, "stoneSealRemoveStone", charID, err)
 	}
-	return okResp(data), nil
+	return h.done(ctx, charID, data)
 }
 
 func (h *Handler) RemoveAllStone(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -70,10 +68,9 @@ func (h *Handler) RemoveAllStone(ctx *rtmp.RPCContext, args []interface{}) (inte
 	}
 	data, err := h.service.RemoveAllStone(ctx.Context, charID, equipSid)
 	if err != nil {
-		h.logger.Warn("stoneSealRemoveAllStone failed", zap.Int64("char_id", charID), zap.Error(err))
-		return failResp(), nil
+		return h.refuse(ctx, "stoneSealRemoveAllStone", charID, err)
 	}
-	return okResp(data), nil
+	return h.done(ctx, charID, data)
 }
 
 func (h *Handler) SwapStone(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -89,10 +86,9 @@ func (h *Handler) SwapStone(ctx *rtmp.RPCContext, args []interface{}) (interface
 	}
 	data, err := h.service.SwapStone(ctx.Context, charID, equipSid, idx1, idx2)
 	if err != nil {
-		h.logger.Warn("stoneSealSwapStone failed", zap.Int64("char_id", charID), zap.Error(err))
-		return failResp(), nil
+		return h.refuse(ctx, "stoneSealSwapStone", charID, err)
 	}
-	return okResp(data), nil
+	return h.done(ctx, charID, data)
 }
 
 func (h *Handler) Bore(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -109,10 +105,9 @@ func (h *Handler) Bore(ctx *rtmp.RPCContext, args []interface{}) (interface{}, e
 	}
 	data, err := h.service.Bore(ctx.Context, charID, equipSid, sealIndex, payMode, materialItemID)
 	if err != nil {
-		h.logger.Warn("stoneSealBore failed", zap.Int64("char_id", charID), zap.Error(err))
-		return failResp(), nil
+		return h.refuse(ctx, "stoneSealBore", charID, err)
 	}
-	return okResp(data), nil
+	return h.done(ctx, charID, data)
 }
 
 func (h *Handler) Succinct(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -127,8 +122,7 @@ func (h *Handler) Succinct(ctx *rtmp.RPCContext, args []interface{}) (interface{
 	}
 	data, err := h.service.Succinct(ctx.Context, charID, equipSid, payMode)
 	if err != nil {
-		h.logger.Warn("stoneSealSuccinct failed", zap.Int64("char_id", charID), zap.Error(err))
-		return failResp(), nil
+		return h.refuse(ctx, "stoneSealSuccinct", charID, err)
 	}
-	return okResp(data), nil
+	return h.done(ctx, charID, data)
 }

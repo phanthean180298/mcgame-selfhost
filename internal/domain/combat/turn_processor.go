@@ -204,6 +204,7 @@ func (tp *TurnProcessor) ProcessRound() *RoundResult {
 		StateChanges: make([]StateChange, 0),
 	}
 
+	tp.startRoundBuffs()
 	tp.GenerateNPCCommands()
 	tp.decrementCooldowns()
 
@@ -378,6 +379,7 @@ func (tp *TurnProcessor) ProcessNextActor() *RoundResult {
 	}
 
 	if !tp.roundStarted {
+		tp.startRoundBuffs()
 		tp.GenerateNPCCommands()
 
 		tp.defendingIDs = make(map[string]bool)

@@ -39,6 +39,7 @@ func (s *Service) AggregateCharacterStatBonuses(ctx context.Context, charID int6
 	}
 
 	s.applyMountBonus(&bonuses, featureStates[domainfeature.FeatureMount])
+	s.applyFairyBonus(&bonuses, featureStates[domainfeature.FeatureFairy])
 	s.applyMagicArrayBonus(&bonuses, featureStates[domainfeature.FeatureMagicArray])
 	applyPraBuffBonus(&bonuses, featureStates[domainfeature.FeaturePraBuff])
 	s.applyStarsBonus(&bonuses, featureStates[domainfeature.FeatureStars])
@@ -198,24 +199,6 @@ func scaleWarSpriteRawValue(propID int, rawValue float64) float64 {
 		return rawValue / 100
 	default:
 		return rawValue
-	}
-}
-
-func (s *Service) applyMedalBonus(bonuses *domainchar.EquipmentStatBonuses, state map[string]interface{}) {
-	if bonuses == nil || len(state) == 0 || s.gameDataManager == nil {
-		return
-	}
-	for _, key := range []string{"id", "templateId", "template_id", "medalId", "medal_id"} {
-		id, ok := intValue(state[key])
-		if !ok || id <= 0 {
-			continue
-		}
-		template := s.gameDataManager.GetMedal(id)
-		if template == nil {
-			return
-		}
-		applyCharacterPropBonus(bonuses, int(template.PropType), template.PropVal)
-		return
 	}
 }
 

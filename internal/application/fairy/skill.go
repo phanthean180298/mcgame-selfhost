@@ -29,9 +29,14 @@ const (
 	fairyStateGuard = 1
 
 	skillMaxLevel = 3
+
+	skillConfigLists = 3
+	skillConfigSlots = 5
 )
 
-var ErrSkillMaxLevel = errors.New("tinh linh: kỹ năng đã đạt cấp tối đa")
+var ErrSkillLevel = errors.New("Cấp độ trưởng thành của tinh linh quá thấp")
+
+var ErrSkillMaxLevel = errors.New("Kỹ năng đã đạt cấp tối đa")
 
 type SkillResult struct {
 	Flag   bool
@@ -45,7 +50,8 @@ type StateChange struct {
 	CharID  int64
 	FairyID int64
 	State   int
-	ResCode int
+	ResCode int64
+	Rested  []int64
 }
 
 func skillIndexToSindex(skillIndex int) string {
@@ -56,6 +62,9 @@ func skillIndexToSindex(skillIndex int) string {
 }
 
 func (s *Service) OnSkill(ctx context.Context, charID, fairyID, skillBookSlotID int64) (*SkillResult, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -76,8 +85,13 @@ func (s *Service) OnSkill(ctx context.Context, charID, fairyID, skillBookSlotID 
 		return &SkillResult{Flag: false, Code: 2}, ErrItemNotFound
 	}
 	for _, learned := range f.SkillFlag {
-		if learned == skillID {
+		if s.sameSkillFamily(learned, skillID) {
 			return &SkillResult{Flag: false, Code: 1}, ErrSkillDuplicate
+		}
+	}
+	if s.gameData != nil {
+		if book := s.gameData.GetItem(item.TemplateID); book != nil && gexpToLv(f.Gexp) < int(book.ReqLevel) {
+			return &SkillResult{Flag: false, Code: 1}, ErrSkillLevel
 		}
 	}
 	sindex := s.nextSkillSlot(f)
@@ -95,6 +109,9 @@ func (s *Service) OnSkill(ctx context.Context, charID, fairyID, skillBookSlotID 
 }
 
 func (s *Service) UpSkill(ctx context.Context, charID, fairyID int64, skillIndex int) (*SkillResult, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -150,6 +167,9 @@ func (s *Service) UpSkill(ctx context.Context, charID, fairyID int64, skillIndex
 }
 
 func (s *Service) SetSkillConfig(ctx context.Context, charID, fairyID int64, config map[string]interface{}) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return err
@@ -158,14 +178,14 @@ func (s *Service) SetSkillConfig(ctx context.Context, charID, fairyID int64, con
 	if !ok {
 		return ErrFairyMissing
 	}
-	if config == nil {
-		config = map[string]interface{}{}
-	}
-	f.Config = config
+	f.Config = cleanSkillConfig(config)
 	return s.saveState(ctx, charID, state)
 }
 
 func (s *Service) ChangeState(ctx context.Context, charID, fairyID int64, newState int) (*StateChange, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -177,18 +197,30 @@ func (s *Service) ChangeState(ctx context.Context, charID, fairyID int64, newSta
 	if newState != fairyStateGuard {
 		newState = fairyStateRest
 	}
+	rested := make([]int64, 0, 1)
+	if newState == fairyStateGuard {
+		for id, other := range state.Fairies {
+			if other != nil && id != fairyID && other.State == fairyStateGuard {
+				other.State = fairyStateRest
+				rested = append(rested, id)
+			}
+		}
+	}
 	f.State = newState
 	if err := s.saveState(ctx, charID, state); err != nil {
 		return nil, err
 	}
-	resCode := 0
+	resCode := int64(0)
 	if newState == fairyStateGuard {
 		resCode = s.skinResCode(ctx, charID, f.Tid)
 	}
-	return &StateChange{CharID: charID, FairyID: fairyID, State: newState, ResCode: resCode}, nil
+	return &StateChange{CharID: charID, FairyID: fairyID, State: newState, ResCode: resCode, Rested: rested}, nil
 }
 
 func (s *Service) Delete(ctx context.Context, charID, fairyID int64) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return err
@@ -210,13 +242,67 @@ func (s *Service) nextSkillSlot(f *Fairy) string {
 	return ""
 }
 
-func (s *Service) skinResCode(ctx context.Context, charID int64, tid int) int {
-	skin, err := s.loadSkinState(ctx, charID)
+func (s *Service) skinResCode(ctx context.Context, charID int64, tid int) int64 {
+	if skin, err := s.loadSkinState(ctx, charID); err == nil && skin.ActFairy > 0 {
+		tid = skin.ActFairy
+	}
+	if s.gameData == nil {
+		return 0
+	}
+	template := s.gameData.GetFairyTempalte(tid)
+	if template == nil {
+		return 0
+	}
+	return int64(template.Rc)
+}
+
+func (s *Service) GuardLook(ctx context.Context, charID int64) (int64, bool) {
+	state, err := s.loadState(ctx, charID)
 	if err != nil {
-		return tid
+		return 0, false
 	}
-	if skin.ActFairy > 0 {
-		return skin.ActFairy
+	for _, f := range state.Fairies {
+		if f != nil && f.State == fairyStateGuard {
+			code := s.skinResCode(ctx, charID, f.Tid)
+			return code, code > 0
+		}
 	}
-	return tid
+	return 0, false
+}
+
+func (s *Service) sameSkillFamily(learned, wanted int) bool {
+	if learned == wanted {
+		return true
+	}
+	if s.skillData == nil {
+		return false
+	}
+	a, b := s.skillData.GetSkill(learned), s.skillData.GetSkill(wanted)
+	return a != nil && b != nil && a.CodeName == b.CodeName
+}
+
+func cleanSkillConfig(config map[string]interface{}) map[string]interface{} {
+	clean := map[string]interface{}{}
+	selected, ok := intFrom(config[skillConfigSel])
+	if !ok || selected < -1 || selected >= skillConfigLists {
+		selected = -1
+	}
+	clean[skillConfigSel] = selected
+	for i := 0; i < skillConfigLists; i++ {
+		list, ok := config[strconv.Itoa(i)].(map[string]interface{})
+		if !ok {
+			continue
+		}
+		row := map[string]interface{}{}
+		for slot := 0; slot < skillConfigSlots; slot++ {
+			key := "c" + strconv.Itoa(slot)
+			id, ok := intFrom(list[key])
+			if !ok || id <= 0 {
+				id = -1
+			}
+			row[key] = id
+		}
+		clean[strconv.Itoa(i)] = row
+	}
+	return clean
 }

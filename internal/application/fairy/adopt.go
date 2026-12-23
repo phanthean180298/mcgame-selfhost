@@ -26,9 +26,12 @@ import (
 // "Thiên Sứ Poli"), granted by the adopt_free_fairy NPC option.
 const FreeFairyTid = 1
 
-var ErrFairyAlreadyOwned = errors.New("tinh linh: đã sở hữu tinh linh này")
+var ErrFairyAlreadyOwned = errors.New("Đã sở hữu tinh linh này")
 
 func (s *Service) Adopt(ctx context.Context, charID int64, tid int) (map[string]interface{}, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	if tid <= 0 {
 		return nil, ErrFairyMissing
 	}
@@ -52,6 +55,7 @@ func (s *Service) Adopt(ctx context.Context, charID int64, tid int) (map[string]
 func (s *Service) buildAdoptedFairy(tid int, id int64) *Fairy {
 	f := newFairy(id)
 	f.Tid = tid
+	f.Exp = FairyLevelExp[0]
 	s.refreshDaily(f)
 	if s.gameData != nil {
 		if tpl := s.gameData.GetFairyTempalte(tid); tpl != nil {
@@ -108,6 +112,9 @@ func (s *Service) PurchasableFairies() []PurchasableFairy {
 }
 
 func (s *Service) BuyFairy(ctx context.Context, charID int64, tid int) (map[string]interface{}, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	if tid <= 0 || tid == FreeFairyTid {
 		return nil, ErrFairyMissing
 	}

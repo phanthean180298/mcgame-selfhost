@@ -2,7 +2,7 @@
 
 // PraBuff (Ma Pháp Bí Trận) combat-stat contribution. The 4 character-facing
 // formation tracks fold into the equipment bonus pipeline; the 4 pet tracks
-// (praTypes 2,4,6,8) drive pet stats elsewhere and are out of scope here.
+// (praTypes 2,4,6,8) give the same shares to the battle pet through PracticeBonuses.
 //
 // Per-level magnitudes are transcribed verbatim from GamePredef.as
 // PLAYER_PARBUFF_LEVEL_{DEF,ATK,SPD}_EFFECT (index = track level 0..30). The
@@ -16,9 +16,12 @@
 package statfeature
 
 import (
+	"context"
 	"math"
 
 	domainchar "mcgame-server/internal/domain/character"
+	domainpet "mcgame-server/internal/domain/pet"
+	domainfeature "mcgame-server/internal/domain/statfeature"
 )
 
 const praBuffMaxLevel = 30
@@ -65,4 +68,22 @@ func applyPraBuffBonus(bonuses *domainchar.EquipmentStatBonuses, state map[strin
 		pct := int(math.Round(float64(praBuffSpdEffect[lvl]) / 100.0))
 		bonuses.AddPercent(domainchar.PropSpeed, pct)
 	}
+}
+
+func (s *Service) PracticeBonuses(ctx context.Context, charID int64) domainpet.SkillStatBonuses {
+	bonuses := domainpet.NewSkillStatBonuses()
+	if s == nil {
+		return bonuses
+	}
+	state, err := s.growthState(ctx, charID, domainfeature.FeaturePraBuff)
+	if err != nil {
+		return bonuses
+	}
+	bonuses.AddFeatureProp(59, float64(praBuffDefEffect[praBuffLevel(state, "petDef")])/100)
+	bonuses.AddFeatureProp(60, float64(praBuffDefEffect[praBuffLevel(state, "petMagicDef")])/100)
+	attack := float64(praBuffAtkEffect[praBuffLevel(state, "petAttack")]) / 100
+	bonuses.AddScaled(4, attack)
+	bonuses.AddScaled(5, attack)
+	bonuses.AddScaled(11, float64(praBuffSpdEffect[praBuffLevel(state, "petSpeed")])/100)
+	return bonuses
 }

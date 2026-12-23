@@ -44,6 +44,8 @@ type FeatureBonusProvider interface {
 	AggregatePetBonuses(ctx context.Context, petID int64) (domainpet.EquipmentStatBonuses, domainpet.SkillStatBonuses)
 	HandbookBonuses(ctx context.Context, charID int64) domainpet.SkillStatBonuses
 	TalentBonuses(ctx context.Context, charID int64) domainpet.SkillStatBonuses
+	MedalBonuses(ctx context.Context, charID int64) domainpet.SkillStatBonuses
+	PracticeBonuses(ctx context.Context, charID int64) domainpet.SkillStatBonuses
 	RealSoulBonuses(ctx context.Context, charID int64) domainpet.SkillStatBonuses
 }
 
@@ -512,6 +514,8 @@ func (s *Service) enrichPet(ctx context.Context, p *domainpet.Pet) {
 			p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.featureBonusProvider.HandbookBonuses(ctx, p.CharacterID)))
 			p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.featureBonusProvider.TalentBonuses(ctx, p.CharacterID)))
 			p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.featureBonusProvider.RealSoulBonuses(ctx, p.CharacterID)))
+			p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.featureBonusProvider.MedalBonuses(ctx, p.CharacterID)))
+			p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.featureBonusProvider.PracticeBonuses(ctx, p.CharacterID)))
 			if s.runeBonusProvider != nil {
 				p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.runeBonusProvider.PetRuneBonuses(ctx, p.CharacterID)))
 			}

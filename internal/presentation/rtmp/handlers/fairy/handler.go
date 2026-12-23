@@ -18,6 +18,7 @@ import (
 
 	appfairy "mcgame-server/internal/application/fairy"
 	"mcgame-server/internal/infrastructure/rtmp"
+	"mcgame-server/internal/presentation/rtmp/utils"
 
 	"go.uber.org/zap"
 )
@@ -25,6 +26,10 @@ import (
 type Handler struct {
 	service *appfairy.Service
 	logger  *zap.Logger
+
+	stats      utils.StatRefreshService
+	characters CharacterProvider
+	scene      SceneBroadcaster
 }
 
 func NewHandler(service *appfairy.Service, logger *zap.Logger) *Handler {

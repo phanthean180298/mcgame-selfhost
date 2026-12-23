@@ -4,6 +4,9 @@
 //
 // medalExp is the feature-state value state.Exp (NOT a character currency).
 //
+// Only medals in the bag can be raised or broken; from a stack one medal is raised and
+// moves to a free place.
+//
 // upMedal: deducts state.Exp by GetMedal(t).UpExp and advances the medal to the next
 // level in its family. The Flash client (MedalPanel.upMedal) resolves the next level
 // by scanning gameDataIndex[TBL_MEDAL][basicTid] for the row whose level == level+1.
@@ -71,7 +74,9 @@ func (s *Service) nextLevelID(tid int) (int, bool) {
 }
 
 func (s *Service) UpMedal(ctx context.Context, charID int64, index int) (*OpResult, error) {
-	if index <= 0 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !isInventory(index) {
 		return nil, ErrInvalidArgs
 	}
 	state, err := s.loadState(ctx, charID)
@@ -94,17 +99,31 @@ func (s *Service) UpMedal(ctx context.Context, charID int64, index int) (*OpResu
 	if state.Exp < upExp {
 		return nil, ErrInsufficient
 	}
+	changed := map[int]BagEntry{}
+	target := index
+	if entry.N > 1 {
+		target = state.firstFreeInventorySlot()
+		if target == 0 {
+			return nil, ErrBagFull
+		}
+		entry.N--
+		state.Bag[index] = entry
+		changed[index] = entry
+	}
 	state.Exp -= upExp
-	entry.T = nextID
-	state.Bag[index] = entry
+	raised := BagEntry{I: target, T: nextID, N: 1}
+	state.Bag[target] = raised
+	changed[target] = raised
 	if err := s.saveState(ctx, charID, state); err != nil {
 		return nil, err
 	}
-	return &OpResult{MedalExp: state.Exp, BA: map[int]BagEntry{index: entry}}, nil
+	return &OpResult{MedalExp: state.Exp, BA: changed}, nil
 }
 
 func (s *Service) BreakMedal(ctx context.Context, charID int64, index, count, breakType int) (*OpResult, error) {
-	if index <= 0 || count <= 0 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !isInventory(index) || count <= 0 {
 		return nil, ErrInvalidArgs
 	}
 	state, err := s.loadState(ctx, charID)

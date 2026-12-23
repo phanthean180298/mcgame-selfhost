@@ -234,4 +234,6 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Real souls](memory/real-soul.md) — Chân Hồn Thần Thú: tree, forms, fragments, pet stats.
 - [Mounts and magic crystals](memory/mounts-crystals.md) — mount stats, luck, forms, crystal panel pushes.
 - [Awakening](memory/awakening.md) — Giác Tỉnh: levels, talents, awakened skills in battle.
+- [Fairies](memory/fairies.md) — Tiểu tiên: guard, growth, skills in battle.
+- [Medals, seals, gems](memory/medals-seals.md) — stats, engraving, final damage cut versus armor bypass.
 - [Features opened for the H5 build](memory/h5-night-features.md) — what works, what is a guess, what lacks data.

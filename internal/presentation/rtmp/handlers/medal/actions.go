@@ -50,8 +50,7 @@ func (h *Handler) MoveMedal(ctx *rtmp.RPCContext, args []interface{}) (interface
 	}
 	res, err := h.service.MoveMedal(ctx.Context, charID, fromSid, toSid)
 	if err != nil {
-		h.logger.Warn("moveMedal failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "moveMedal", charID, err)
 	}
 	payload := map[string]interface{}{
 		"type":       res.Type,
@@ -64,6 +63,7 @@ func (h *Handler) MoveMedal(ctx *rtmp.RPCContext, args []interface{}) (interface
 		payload["del"] = res.Del
 	}
 	h.push(ctx, "onMoveMedal", payload)
+	h.refreshStats(ctx, charID)
 	return nil, nil
 }
 
@@ -78,8 +78,7 @@ func (h *Handler) UpMedal(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 	}
 	res, err := h.service.UpMedal(ctx.Context, charID, index)
 	if err != nil {
-		h.logger.Warn("upMedal failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "upMedal", charID, err)
 	}
 	h.push(ctx, "onUpMedal", opResultWire(res))
 	return nil, nil
@@ -101,8 +100,7 @@ func (h *Handler) BreakMedal(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		if err == appmedal.ErrRareProtected {
 			return "ban", nil
 		}
-		h.logger.Warn("breakMedal failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "breakMedal", charID, err)
 	}
 	h.push(ctx, "onBreakMedal", opResultWire(res))
 	return nil, nil

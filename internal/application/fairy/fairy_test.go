@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"mcgame-server/internal/gamedata"
 	"testing"
 	"time"
 
@@ -301,7 +302,7 @@ func TestRoster_DailyResetRefills(t *testing.T) {
 }
 
 func TestGrowUp_MoneyPath_DeductsAndGrows(t *testing.T) {
-	char := &domainchar.Character{ID: 1, Money: 200000}
+	char := &domainchar.Character{ID: 1, Money: 300000}
 	svc, repo, charRepo, _, _ := newTestService(char)
 	f := newFairy(7)
 	f.ResetDay = "2026-06-14"
@@ -321,8 +322,8 @@ func TestGrowUp_MoneyPath_DeductsAndGrows(t *testing.T) {
 	if res.Gnum != 4 {
 		t.Fatalf("gnum after grow = %d, want 4", res.Gnum)
 	}
-	if charRepo.chars[1].Money != 200000-GrowCostMoney {
-		t.Fatalf("money after grow = %d, want %d", charRepo.chars[1].Money, 200000-GrowCostMoney)
+	if charRepo.chars[1].Money != 300000-GrowCostMoney {
+		t.Fatalf("money after grow = %d, want %d", charRepo.chars[1].Money, 300000-GrowCostMoney)
 	}
 }
 
@@ -370,7 +371,7 @@ func TestGrowUp_GoldBatch_RunsUpToTwentyAndChargesEach(t *testing.T) {
 }
 
 func TestGrowUp_GoldBatch_StopsWhenGoldRunsOut(t *testing.T) {
-	char := &domainchar.Character{ID: 1, Gold: 12}
+	char := &domainchar.Character{ID: 1, Gold: 90}
 	svc, repo, charRepo, _, _ := newTestService(char)
 	f := newFairy(7)
 	f.ResetDay = "2026-06-14"
@@ -384,8 +385,8 @@ func TestGrowUp_GoldBatch_StopsWhenGoldRunsOut(t *testing.T) {
 	if !res.F {
 		t.Fatalf("partial batch not applied: %+v", res)
 	}
-	if charRepo.chars[1].Gold != 12-2*GrowCostGold {
-		t.Fatalf("gold after partial batch = %d, want %d", charRepo.chars[1].Gold, 12-2*GrowCostGold)
+	if charRepo.chars[1].Gold != 90-2*GrowCostGold {
+		t.Fatalf("gold after partial batch = %d, want %d", charRepo.chars[1].Gold, 90-2*GrowCostGold)
 	}
 	if res.Gnum != GrowBatchMultiple-2 {
 		t.Fatalf("gnum after partial batch = %d, want %d", res.Gnum, GrowBatchMultiple-2)
@@ -406,7 +407,7 @@ func TestGrowUp_InsufficientMoney(t *testing.T) {
 }
 
 func TestGrowUp_NoCultivationsLeft(t *testing.T) {
-	char := &domainchar.Character{ID: 1, Money: 200000}
+	char := &domainchar.Character{ID: 1, Money: 300000}
 	svc, repo, _, _, _ := newTestService(char)
 	f := newFairy(7)
 	f.ResetDay = "2026-06-14"
@@ -640,8 +641,14 @@ func TestUpSkill_NoSkillData_EchoesCurrentID(t *testing.T) {
 
 func TestChangeState_TogglesAndComputesResCode(t *testing.T) {
 	svc, repo, _, _, _ := newTestService(&domainchar.Character{ID: 1})
+	manager := gamedata.NewManager(nil, zap.NewNop())
+	row := json.RawMessage(`{"id":5,"name":"Abu","rc":2060100300005}`)
+	if err := manager.GetCache().LoadTable(models.TableFairyTempalte, []json.RawMessage{row}); err != nil {
+		t.Fatal(err)
+	}
+	svc.gameData = manager
 	f := newFairy(7)
-	f.Tid = 86005
+	f.Tid = 5
 	f.ResetDay = "2026-06-14"
 	seedFairy(t, repo, 1, f)
 
@@ -649,8 +656,8 @@ func TestChangeState_TogglesAndComputesResCode(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ChangeState on: %v", err)
 	}
-	if res.State != 1 || res.ResCode != 86005 {
-		t.Fatalf("guard state: %+v (resCode should fall back to tid)", res)
+	if res.State != 1 || res.ResCode != 2060100300005 {
+		t.Fatalf("guard state: %+v (resCode should be the model of the fairy)", res)
 	}
 
 	off, err := svc.ChangeState(context.Background(), 1, 7, 0)

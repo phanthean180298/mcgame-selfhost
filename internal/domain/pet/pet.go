@@ -327,6 +327,7 @@ func (p *Pet) GetCombatStats() map[string]int {
 		"criticalDmg":  petCombatStatIntValue(p.Property, "finalCriticalDamage"),
 		"counter":      petCombatStatIntValue(p.Property, "finalCounter"),
 		"combo":        petCombatStatIntValue(p.Property, "finalCombo"),
+		"defy":         petCombatStatIntValue(p.Property, "finalDefy"),
 		"praDef":       petCombatStatIntValue(p.Property, "finalPraDef"),
 		"praMagDef":    petCombatStatIntValue(p.Property, "finalPraMagDef"),
 		"reduceHurt1":  petCombatStatIntValue(p.Property, "finalReduceHurt1"),
@@ -365,15 +366,15 @@ func (p *Pet) Effective() stats.EffectiveStats {
 
 	es.Set(stats.PropCounter, rate(cs["counter"]))
 	es.Set(stats.PropCombo, rate(cs["combo"]))
-	es.Set(stats.PropDefy, rate(cs["praDef"]))
-	es.Set(stats.PropMagDefy, rate(cs["praMagDef"]))
+	es.Set(stats.PropDefy, rate(cs["defy"]))
+	es.Set(stats.PropMagDefy, rate(cs["defy"]))
 	es.Set(stats.PropResistDefy, rate(cs["resiDefy"]))
 	es.Set(stats.PropResistCrit, rate(cs["resiCritical"]))
 
 	es.Set(stats.PropFinalPhysDmgUp, stats.PerMille+rate(cs["enhPhyHurt"]))
 	es.Set(stats.PropFinalMagDmgUp, stats.PerMille+rate(cs["enhMagicHurt"]))
-	es.Set(stats.PropFinalPhysDmgDown, 0)
-	es.Set(stats.PropFinalMagDmgDown, 0)
+	es.Set(stats.PropFinalPhysDmgDown, rate(cs["praDef"]))
+	es.Set(stats.PropFinalMagDmgDown, rate(cs["praMagDef"]))
 
 	es.Set(stats.PropPhysDmgCut, rate(cs["reduceHurt1"]))
 	es.Set(stats.PropMagDmgCut, rate(cs["reduceHurt2"]))

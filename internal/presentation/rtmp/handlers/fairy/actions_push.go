@@ -40,18 +40,14 @@ func (h *Handler) ChangeState(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	}
 	res, err := h.service.ChangeState(ctx.Context, charID, fairyID, newState)
 	if err != nil {
-		h.logger.Warn("changeFairyState failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "changeFairyState", charID, err)
+	}
+	for _, id := range res.Rested {
+		h.push(ctx, "onUpdateFairy", id, "state", "0")
 	}
 	h.push(ctx, "onUpdateFairy", res.FairyID, "state", strconv.Itoa(res.State))
-	if res.State == 1 {
-		h.push(ctx, "onFairyOn", map[string]interface{}{
-			"cid":   res.CharID,
-			"fairy": map[string]interface{}{"resCode": res.ResCode},
-		})
-	} else {
-		h.push(ctx, "onFairyOff", res.CharID)
-	}
+	h.showInScene(ctx, charID)
+	h.refreshStats(ctx, charID)
 	return nil, nil
 }
 
@@ -65,10 +61,11 @@ func (h *Handler) DelFairy(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		return nil, nil
 	}
 	if err := h.service.Delete(ctx.Context, charID, fairyID); err != nil {
-		h.logger.Warn("delFairy failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "delFairy", charID, err)
 	}
 	h.push(ctx, "onDelFairy", fairyID)
+	h.showInScene(ctx, charID)
+	h.refreshStats(ctx, charID)
 	return nil, nil
 }
 
@@ -113,9 +110,9 @@ func (h *Handler) SetRes(ctx *rtmp.RPCContext, args []interface{}) (interface{},
 	}
 	res, err := h.service.SetRes(ctx.Context, charID, tid, resType)
 	if err != nil {
-		h.logger.Warn("setFairyRes failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "setFairyRes", charID, err)
 	}
+	h.showInScene(ctx, charID)
 	return map[string]interface{}{"type": res.Type, "tid": res.Tid}, nil
 }
 
@@ -130,9 +127,9 @@ func (h *Handler) SetResList(ctx *rtmp.RPCContext, args []interface{}) (interfac
 	}
 	res, err := h.service.SetResList(ctx.Context, charID, tid)
 	if err != nil {
-		h.logger.Warn("setFairyResList failed", zap.Int64("char_id", charID), zap.Error(err))
-		return emptySkin(), nil
+		return h.refuse(ctx, "setFairyResList", charID, err)
 	}
+	h.pushBalances(ctx, charID)
 	return res, nil
 }
 

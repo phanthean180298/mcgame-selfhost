@@ -12,6 +12,7 @@ import (
 
 	appprabuff "mcgame-server/internal/application/prabuff"
 	"mcgame-server/internal/infrastructure/rtmp"
+	"mcgame-server/internal/presentation/rtmp/utils"
 
 	"go.uber.org/zap"
 )
@@ -19,6 +20,10 @@ import (
 type Handler struct {
 	service *appprabuff.Service
 	logger  *zap.Logger
+
+	stats      utils.StatRefreshService
+	characters CharacterProvider
+	pets       PetProvider
 }
 
 func NewHandler(service *appprabuff.Service, logger *zap.Logger) *Handler {

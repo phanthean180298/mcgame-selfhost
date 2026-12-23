@@ -19,6 +19,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sync"
 
 	domainfeature "mcgame-server/internal/domain/statfeature"
 	"mcgame-server/internal/gamedata"
@@ -29,20 +30,24 @@ import (
 const featureKey = domainfeature.FeatureMedal
 
 var (
-	ErrInvalidArgs   = errors.New("ấn chương: tham số không hợp lệ")
-	ErrSlotEmpty     = errors.New("ấn chương: ô trống")
-	ErrSlotOccupied  = errors.New("ấn chương: ô đã có ấn chương")
-	ErrBagFull       = errors.New("ấn chương: túi ấn chương đã đầy")
-	ErrUnknownMedal  = errors.New("ấn chương: ấn chương không hợp lệ")
-	ErrMaxLevel      = errors.New("ấn chương: ấn chương đã đạt cấp tối đa")
-	ErrInsufficient  = errors.New("ấn chương: không đủ kinh nghiệm ấn chương")
+	ErrInvalidArgs   = errors.New("Tham số không hợp lệ")
+	ErrSlotEmpty     = errors.New("Ô trống")
+	ErrSlotOccupied  = errors.New("Ô đã có ấn chương")
+	ErrBagFull       = errors.New("Túi ấn chương đã đầy")
+	ErrUnknownMedal  = errors.New("Ấn chương không hợp lệ")
+	ErrMaxLevel      = errors.New("Ấn chương đã đạt cấp tối đa")
+	ErrInsufficient  = errors.New("Không đủ kinh nghiệm ấn chương")
 	ErrRareProtected = errors.New("ban")
+	ErrWrongPlace    = errors.New("Vị trí không đúng")
+	ErrLowLevel      = errors.New("Cấp độ không đủ")
 )
 
 type Service struct {
 	featureRepo domainfeature.Repository
 	gameData    *gamedata.Manager
 	logger      *zap.Logger
+	levels      LevelFinder
+	mu          sync.Mutex
 }
 
 func NewService(featureRepo domainfeature.Repository, gameData *gamedata.Manager, logger *zap.Logger) *Service {
@@ -82,6 +87,8 @@ func (s *Service) GetInfo(ctx context.Context, charID int64) (map[string]interfa
 }
 
 func (s *Service) AddMedalToBag(ctx context.Context, charID int64, tid, count int) (int, int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if tid <= 0 || count <= 0 {
 		return 0, 0, ErrInvalidArgs
 	}
@@ -112,6 +119,8 @@ func (s *Service) AddMedalToBag(ctx context.Context, charID int64, tid, count in
 }
 
 func (s *Service) AddExp(ctx context.Context, charID int64, amount int) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if amount <= 0 {
 		return 0, ErrInvalidArgs
 	}
@@ -137,6 +146,8 @@ type MoveResult struct {
 }
 
 func (s *Service) MoveMedal(ctx context.Context, charID int64, fromSid, toSid int) (*MoveResult, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if fromSid <= 0 || toSid <= 0 || fromSid == toSid {
 		return nil, ErrInvalidArgs
 	}
@@ -158,31 +169,19 @@ func (s *Service) MoveMedal(ctx context.Context, charID int64, fromSid, toSid in
 	}
 
 	switch {
-	case toSid == petEngrave:
-		if !isInventory(fromSid) && !isPetEquip(fromSid) {
-			return nil, ErrInvalidArgs
-		}
-		state.PetBuffT = src.T
-		delete(state.Bag, fromSid)
-		res.Type = moveTypePet
-		res.PetJoinTid = state.PetBuffT
-		res.Del = fromSid
-		res.HasDel = true
-	case toSid == charEngrave:
-		if !isInventory(fromSid) && !isCharEquip(fromSid) {
-			return nil, ErrInvalidArgs
-		}
-		state.CharBuffT = src.T
-		delete(state.Bag, fromSid)
-		res.Type = moveTypeChar
-		res.JoinTid = state.CharBuffT
-		res.Del = fromSid
-		res.HasDel = true
 	case isEquipSlot(toSid) || isInventory(toSid):
 		if err := validateMoveBetweenSlots(fromSid, toSid); err != nil {
 			return nil, err
 		}
 		dst, hasDst := state.Bag[toSid]
+		if err := s.checkWearable(ctx, charID, src.T, toSid); err != nil {
+			return nil, err
+		}
+		if hasDst {
+			if err := s.checkWearable(ctx, charID, dst.T, fromSid); err != nil {
+				return nil, err
+			}
+		}
 		src.I = toSid
 		state.Bag[toSid] = src
 		if hasDst {
@@ -195,7 +194,9 @@ func (s *Service) MoveMedal(ctx context.Context, charID int64, fromSid, toSid in
 			res.HasDel = true
 		}
 		recordChange(res, toSid, src)
-		res.Type = moveTypeForSlot(toSid)
+		res.Type = moveTypeForSlot(max(fromSid, toSid))
+		s.refreshEngraving(state)
+		res.JoinTid, res.PetJoinTid = state.CharBuffT, state.PetBuffT
 	default:
 		return nil, ErrInvalidArgs
 	}
@@ -207,6 +208,8 @@ func (s *Service) MoveMedal(ctx context.Context, charID int64, fromSid, toSid in
 }
 
 func (s *Service) ArrangeBag(ctx context.Context, charID int64) (map[string]interface{}, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err

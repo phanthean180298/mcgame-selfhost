@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"testing"
 
 	domainfeature "mcgame-server/internal/domain/statfeature"
@@ -70,9 +71,9 @@ func newTestService(t *testing.T) *Service {
 		}
 	}
 	load(models.TableMedal,
-		`{"id":701,"basic_tid":701,"level":1,"up_exp":100,"exp":20,"q":1,"sid":1}`,
-		`{"id":702,"basic_tid":701,"level":2,"up_exp":300,"exp":50,"q":1,"sid":1}`,
-		`{"id":900,"basic_tid":900,"level":1,"up_exp":100,"exp":40,"q":4,"sid":2}`)
+		`{"id":701,"basic_tid":701,"level":1,"up_exp":100,"exp":20,"q":1,"sid":1001}`,
+		`{"id":702,"basic_tid":701,"level":2,"up_exp":300,"exp":50,"q":1,"sid":1001}`,
+		`{"id":900,"basic_tid":900,"level":1,"up_exp":100,"exp":40,"q":4,"sid":1002}`)
 	return NewService(newFakeRepo(), mgr, zap.NewNop())
 }
 
@@ -211,44 +212,62 @@ func TestMoveMedal_InventoryToEquip(t *testing.T) {
 	}
 }
 
-func TestMoveMedal_ToEngraveSetsBuff(t *testing.T) {
+func TestEngravingWakesWithFiveMedals(t *testing.T) {
+	svc := newTestService(t)
+	ctx := context.Background()
+	rows := []json.RawMessage{json.RawMessage(`{"id":50,"level":1,"sid":1006,"join_tid":"|15|11|12|14|13|"}`)}
+	for i := 1; i <= wornPerSide; i++ {
+		rows = append(rows, json.RawMessage(fmt.Sprintf(`{"id":%d,"basic_tid":%d,"level":%d,"clevel":80,"sid":%d}`, 20+i, 10+i, i, 1000+i)))
+	}
+	if err := svc.gameData.GetCache().LoadTable(models.TableMedal, rows); err != nil {
+		t.Fatal(err)
+	}
+	level := 79
+	svc.SetLevelFinder(func(context.Context, int64) (int, error) { return level, nil })
+	seed := defaultState()
+	for i := 1; i <= wornPerSide; i++ {
+		seed.Bag[i] = BagEntry{I: i, T: 20 + i, N: 1}
+	}
+	_ = svc.saveState(ctx, 1, seed)
+
+	if _, err := svc.MoveMedal(ctx, 1, 1, 1001); !errors.Is(err, ErrLowLevel) {
+		t.Fatalf("low level: %v", err)
+	}
+	level = 80
+	if _, err := svc.MoveMedal(ctx, 1, 1, 1002); !errors.Is(err, ErrWrongPlace) {
+		t.Fatalf("wrong place: %v", err)
+	}
+	if _, err := svc.MoveMedal(ctx, 1, 1, petEngrave); !errors.Is(err, ErrInvalidArgs) {
+		t.Fatalf("a medal cannot be put on the engraving: %v", err)
+	}
+	for i := 1; i <= wornPerSide; i++ {
+		res, err := svc.MoveMedal(ctx, 1, i, 1000+i)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if woken := res.PetJoinTid == 50; woken != (i == wornPerSide) {
+			t.Fatalf("after %d medals engraving = %d", i, res.PetJoinTid)
+		}
+	}
+	res, err := svc.MoveMedal(ctx, 1, 1001, 1)
+	if err != nil || res.PetJoinTid != 0 || res.Type != moveTypePet {
+		t.Fatalf("taking one off: %+v, %v", res, err)
+	}
+}
+
+func TestUpMedalRaisesOneOfAStack(t *testing.T) {
 	svc := newTestService(t)
 	ctx := context.Background()
 	seed := defaultState()
-	seed.Bag[2001] = BagEntry{I: 2001, T: 702, N: 1}
+	seed.Exp = 100
+	seed.Bag[1] = BagEntry{I: 1, T: 701, N: 3}
 	_ = svc.saveState(ctx, 1, seed)
-
-	res, err := svc.MoveMedal(ctx, 1, 2001, charEngrave)
+	res, err := svc.UpMedal(ctx, 1, 1)
 	if err != nil {
-		t.Fatalf("MoveMedal char-equip->char-engrave: %v", err)
+		t.Fatal(err)
 	}
-	if res.Type != moveTypeChar || res.JoinTid != 702 {
-		t.Fatalf("char engrave: type=%d joinTid=%d, want %d/702", res.Type, res.JoinTid, moveTypeChar)
-	}
-	if !res.HasDel || res.Del != 2001 {
-		t.Fatalf("engrave should del source 2001, got HasDel=%v Del=%d", res.HasDel, res.Del)
-	}
-	state, _ := svc.loadState(ctx, 1)
-	if state.CharBuffT != 702 {
-		t.Fatalf("charBuff.t = %d, want 702", state.CharBuffT)
-	}
-	if _, ok := state.Bag[charEngrave]; ok {
-		t.Fatalf("engrave slot must NOT be stored as a bag entry")
-	}
-
-	seed2 := defaultState()
-	seed2.Bag[3] = BagEntry{I: 3, T: 701, N: 1}
-	_ = svc.saveState(ctx, 2, seed2)
-	res2, err := svc.MoveMedal(ctx, 2, 3, petEngrave)
-	if err != nil {
-		t.Fatalf("MoveMedal inv->pet-engrave: %v", err)
-	}
-	if res2.Type != moveTypePet || res2.PetJoinTid != 701 {
-		t.Fatalf("pet engrave: type=%d petJoinTid=%d, want %d/701", res2.Type, res2.PetJoinTid, moveTypePet)
-	}
-	state2, _ := svc.loadState(ctx, 2)
-	if state2.PetBuffT != 701 {
-		t.Fatalf("petBuff.t = %d, want 701", state2.PetBuffT)
+	if res.BA[1].N != 2 || res.BA[2] != (BagEntry{I: 2, T: 702, N: 1}) || res.MedalExp != 0 {
+		t.Fatalf("raised stack = %+v", res)
 	}
 }
 

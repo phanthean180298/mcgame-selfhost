@@ -21,6 +21,8 @@ import (
 )
 
 func (s *Service) Bore(ctx context.Context, charID int64, equipSid, sealIndex, payMode int, materialItemID int64) (map[string]interface{}, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if err := validateEquip(equipSid); err != nil {
 		return nil, err
 	}
@@ -72,6 +74,8 @@ func (s *Service) Bore(ctx context.Context, charID int64, equipSid, sealIndex, p
 }
 
 func (s *Service) Succinct(ctx context.Context, charID int64, equipSid, payMode int) (map[string]interface{}, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if err := validateEquip(equipSid); err != nil {
 		return nil, err
 	}
@@ -110,6 +114,14 @@ func (s *Service) Succinct(ctx context.Context, charID int64, equipSid, payMode 
 		return nil, err
 	}
 	return state.toStone(), nil
+}
+
+func (s *Service) Balances(ctx context.Context, charID int64) (map[string]interface{}, error) {
+	char, err := s.loadChar(ctx, charID)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]interface{}{"gold": char.Gold, "stoneSealPoint": char.StoneSealPoint}, nil
 }
 
 func (s *Service) loadChar(ctx context.Context, charID int64) (*domainchar.Character, error) {

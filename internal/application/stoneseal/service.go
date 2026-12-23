@@ -17,6 +17,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
+	"slices"
+	"sync"
 
 	domainchar "mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
@@ -28,19 +31,21 @@ import (
 const featureKey = domainfeature.FeatureStoneSeal
 
 var (
-	ErrInvalidEquip     = errors.New("ấn thạch: vị trí trang bị không hợp lệ")
-	ErrInvalidSeal      = errors.New("ấn thạch: vị trí ô không hợp lệ")
-	ErrHoleNotBored     = errors.New("ấn thạch: ô chưa khai mở")
-	ErrHoleOccupied     = errors.New("ấn thạch: ô đã có ấn thạch")
-	ErrHoleEmpty        = errors.New("ấn thạch: ô trống")
-	ErrHoleAlreadyBored = errors.New("ấn thạch: ô đã khai mở")
-	ErrAllHolesBored    = errors.New("ấn thạch: đã khai mở tối đa")
-	ErrMaxSealLevel     = errors.New("ấn thạch: cấp kết ấn đã tối đa")
-	ErrItemNotFound     = errors.New("ấn thạch: không tìm thấy vật phẩm")
-	ErrNotDiamond       = errors.New("ấn thạch: vật liệu không hợp lệ")
-	ErrInsufficientDust = errors.New("ấn thạch: không đủ bụi ấn thạch")
-	ErrInsufficientGold = errors.New("ấn thạch: không đủ vàng")
-	ErrCharacterMissing = errors.New("ấn thạch: không tìm thấy nhân vật")
+	ErrInvalidEquip     = errors.New("Vị trí trang bị không hợp lệ")
+	ErrInvalidSeal      = errors.New("Vị trí ô không hợp lệ")
+	ErrHoleNotBored     = errors.New("Ô chưa khai mở")
+	ErrHoleOccupied     = errors.New("Ô đã có ấn thạch")
+	ErrHoleEmpty        = errors.New("Ô trống")
+	ErrHoleAlreadyBored = errors.New("Ô đã khai mở")
+	ErrAllHolesBored    = errors.New("Đã khai mở tối đa")
+	ErrMaxSealLevel     = errors.New("Cấp kết ấn đã tối đa")
+	ErrItemNotFound     = errors.New("Không tìm thấy vật phẩm")
+	ErrNotDiamond       = errors.New("Vật liệu không hợp lệ")
+	ErrInsufficientDust = errors.New("Không đủ bụi ấn thạch")
+	ErrInsufficientGold = errors.New("Không đủ vàng")
+	ErrNotGem           = errors.New("Vui lòng đặt bảo thạch chính xác")
+	ErrBagFull          = errors.New("Túi đã đầy, không thể gỡ bảo thạch")
+	ErrCharacterMissing = errors.New("Không tìm thấy nhân vật")
 )
 
 type ItemPort interface {
@@ -55,6 +60,8 @@ type Service struct {
 	charRepo    domainchar.Repository
 	items       ItemPort
 	logger      *zap.Logger
+	isGem       func(templateID int) bool
+	mu          sync.Mutex
 }
 
 func NewService(featureRepo domainfeature.Repository, charRepo domainchar.Repository, items ItemPort, logger *zap.Logger) *Service {
@@ -62,6 +69,10 @@ func NewService(featureRepo domainfeature.Repository, charRepo domainchar.Reposi
 		logger = zap.NewNop()
 	}
 	return &Service{featureRepo: featureRepo, charRepo: charRepo, items: items, logger: logger}
+}
+
+func (s *Service) SetGemCheck(isGem func(templateID int) bool) {
+	s.isGem = isGem
 }
 
 func (s *Service) loadState(ctx context.Context, charID int64) (*State, error) {
@@ -94,6 +105,8 @@ func (s *Service) GetData(ctx context.Context, charID int64) (map[string]interfa
 }
 
 func (s *Service) SetStone(ctx context.Context, charID int64, equipSid, sealIndex int, stoneItemID int64) (map[string]interface{}, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if err := validateEquip(equipSid); err != nil {
 		return nil, err
 	}
@@ -120,6 +133,9 @@ func (s *Service) SetStone(ctx context.Context, charID int64, equipSid, sealInde
 		return nil, ErrItemNotFound
 	}
 	templateID := item.TemplateID
+	if s.isGem != nil && !s.isGem(templateID) {
+		return nil, ErrNotGem
+	}
 	if _, _, err := s.items.ConsumeItemStackByID(ctx, charID, stoneItemID, 1); err != nil {
 		return nil, fmt.Errorf("stoneseal: consume stone: %w", err)
 	}
@@ -132,6 +148,8 @@ func (s *Service) SetStone(ctx context.Context, charID int64, equipSid, sealInde
 }
 
 func (s *Service) RemoveStone(ctx context.Context, charID int64, equipSid, sealIndex int) (map[string]interface{}, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if err := validateEquip(equipSid); err != nil {
 		return nil, err
 	}
@@ -152,11 +170,16 @@ func (s *Service) RemoveStone(ctx context.Context, charID int64, equipSid, sealI
 	if err := s.saveState(ctx, charID, state); err != nil {
 		return nil, err
 	}
-	s.returnStone(ctx, charID, templateID)
+	if err := s.returnStone(ctx, charID, templateID); err != nil {
+		entry.Data[sealIndex] = templateID
+		return nil, errors.Join(ErrBagFull, s.saveState(ctx, charID, state))
+	}
 	return state.toStone(), nil
 }
 
 func (s *Service) RemoveAllStone(ctx context.Context, charID int64, equipSid int) (map[string]interface{}, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if err := validateEquip(equipSid); err != nil {
 		return nil, err
 	}
@@ -165,26 +188,26 @@ func (s *Service) RemoveAllStone(ctx context.Context, charID int64, equipSid int
 		return nil, err
 	}
 	entry := state.entry(equipSid)
-	removed := make([]int, 0, len(entry.Data))
-	for idx, v := range entry.Data {
-		if v > EmptyHole {
-			removed = append(removed, v)
-			entry.Data[idx] = EmptyHole
+	for _, idx := range slices.Sorted(maps.Keys(entry.Data)) {
+		templateID := entry.Data[idx]
+		if templateID <= EmptyHole {
+			continue
 		}
-	}
-	if len(removed) == 0 {
-		return state.toStone(), nil
-	}
-	if err := s.saveState(ctx, charID, state); err != nil {
-		return nil, err
-	}
-	for _, templateID := range removed {
-		s.returnStone(ctx, charID, templateID)
+		entry.Data[idx] = EmptyHole
+		if err := s.saveState(ctx, charID, state); err != nil {
+			return nil, err
+		}
+		if err := s.returnStone(ctx, charID, templateID); err != nil {
+			entry.Data[idx] = templateID
+			return nil, errors.Join(ErrBagFull, s.saveState(ctx, charID, state))
+		}
 	}
 	return state.toStone(), nil
 }
 
 func (s *Service) SwapStone(ctx context.Context, charID int64, equipSid, idx1, idx2 int) (map[string]interface{}, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if err := validateEquip(equipSid); err != nil {
 		return nil, err
 	}
@@ -211,14 +234,13 @@ func (s *Service) SwapStone(ctx context.Context, charID int64, equipSid, idx1, i
 	return state.toStone(), nil
 }
 
-func (s *Service) returnStone(ctx context.Context, charID int64, templateID int) {
-	if templateID <= 0 {
-		return
-	}
-	if _, err := s.items.AddItemWithBind(ctx, charID, templateID, domainitem.ItemTypeMaterial, 1, false); err != nil {
+func (s *Service) returnStone(ctx context.Context, charID int64, templateID int) error {
+	_, err := s.items.AddItemWithBind(ctx, charID, templateID, domainitem.ItemTypeMaterial, 1, false)
+	if err != nil {
 		s.logger.Warn("stoneseal: return stone to bag failed",
 			zap.Int64("char_id", charID), zap.Int("template_id", templateID), zap.Error(err))
 	}
+	return err
 }
 
 func validateEquip(equipSid int) error {

@@ -667,6 +667,11 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	stoneSealService := appstoneseal.NewService(statFeatureRepo, characterRepo, itemService, log)
 	stoneSealHandler := stonesealhandler.NewHandler(stoneSealService, log)
+	stoneSealService.SetGemCheck(func(templateID int) bool {
+		template := gameDataManager.GetItem(templateID)
+		return template != nil && int(template.Type) == 503 && template.PropType > 0
+	})
+	stoneSealHandler.SetStatSources(itemService, charService)
 	stoneSealHandler.RegisterHandlers(dispatcher)
 
 	prsService := appprs.NewService(statFeatureRepo, characterRepo, gameDataManager, log)
@@ -677,11 +682,20 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	medalService := appmedal.NewService(statFeatureRepo, gameDataManager, log)
 	medalHandler := medalhandler.NewHandler(medalService, log)
+	medalService.SetLevelFinder(func(ctx context.Context, charID int64) (int, error) {
+		char, err := characterRepo.FindByID(ctx, charID)
+		if err != nil {
+			return 0, err
+		}
+		return char.Level, nil
+	})
+	medalHandler.SetStatSources(itemService, charService, petService)
 	medalHandler.RegisterHandlers(dispatcher)
 	itemService.SetMedalGranter(medalService)
 
 	praBuffService := appprabuff.NewService(statFeatureRepo, characterRepo, log)
 	praBuffHandler := prabuffhandler.NewHandler(praBuffService, log)
+	praBuffHandler.SetStatSources(itemService, charService, petService)
 	praBuffHandler.RegisterHandlers(dispatcher)
 
 	awakenService := appawaken.NewService(statFeatureRepo, gameDataManager, log)
@@ -705,7 +719,12 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	fairyService := appfairy.NewService(statFeatureRepo, characterRepo, itemService, gameDataManager, log)
 	fairyService.SetSkillData(gameDataManager)
 	fairyHandler := fairyhandler.NewHandler(fairyService, log)
+	fairyHandler.SetStatSources(itemService, charService)
+	fairyHandler.SetSceneBroadcaster(rtmpServer.GetSceneManager())
 	fairyHandler.RegisterHandlers(dispatcher)
+	authHandler.SetFairyLook(fairyService)
+	sceneService.SetFairyLook(fairyService)
+	combatService.SetRoundBuffProvider(statFeatureService)
 	npcHandler.SetFairyService(fairyService)
 
 	mysteryTreasureService := appmystre.NewService(statFeatureRepo, log)

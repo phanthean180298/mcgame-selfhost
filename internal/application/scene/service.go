@@ -20,7 +20,12 @@ import (
 	"go.uber.org/zap"
 )
 
+type FairyLook interface {
+	GuardLook(ctx context.Context, charID int64) (int64, bool)
+}
+
 type Service struct {
+	fairies        FairyLook
 	charRepo       character.Repository
 	npcRepo        npc.Repository
 	sceneItemRepo  sceneitem.Repository
@@ -32,6 +37,10 @@ type Service struct {
 	}
 	gameDataManager *gamedata.Manager
 	logger          *zap.Logger
+}
+
+func (s *Service) SetFairyLook(fairies FairyLook) {
+	s.fairies = fairies
 }
 
 func NewService(
@@ -385,6 +394,11 @@ func (s *Service) GetCharacterForClient(char *character.Character) map[string]in
 		"mountResCode":      0,
 	}
 
+	if s.fairies != nil {
+		if code, ok := s.fairies.GuardLook(context.Background(), char.ID); ok {
+			result["fairy"] = map[string]interface{}{"resCode": code}
+		}
+	}
 	if appearance.WeaponResCode > 0 {
 		result["wp"] = strconv.FormatInt(appearance.WeaponResCode, 10)
 	}

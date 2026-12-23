@@ -38,13 +38,13 @@ func (h *Handler) AddPracticeExp(ctx *rtmp.RPCContext, args []interface{}) (inte
 	isGold := boolArg(args, 1)
 	data, err := h.service.AddPracticeExp(ctx.Context, charID, praType, isGold)
 	if err != nil {
-		h.logger.Warn("addPracticeExp failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "addPracticeExp", charID, err)
 	}
 	if ctx.Connection != nil {
 		if sendErr := ctx.Connection.SendCallback("updatePraView", data); sendErr != nil {
 			h.logger.Warn("addPracticeExp: push updatePraView failed", zap.Int64("char_id", charID), zap.Error(sendErr))
 		}
 	}
+	h.refreshStats(ctx, charID)
 	return nil, nil
 }

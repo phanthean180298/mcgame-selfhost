@@ -33,7 +33,12 @@ type EquipmentStatsProvider interface {
 	GetBattleEquipmentInfo(ctx context.Context, charID int64, gender int) (weaponResCode int64, star int)
 }
 
+type RoundBuffProvider interface {
+	BattleRoundBuffs(ctx context.Context, charID int64) []combat.RoundBuff
+}
+
 type Service struct {
+	roundBuffs         RoundBuffProvider
 	battleRepo         combat.BattleRepository
 	battleLogRepo      combat.BattleLogRepository
 	skillRepo          skill.Repository
@@ -89,6 +94,10 @@ func NewService(
 
 func (s *Service) SetEquipmentStatsProvider(provider EquipmentStatsProvider) {
 	s.equipStatsProvider = provider
+}
+
+func (s *Service) SetRoundBuffProvider(provider RoundBuffProvider) {
+	s.roundBuffs = provider
 }
 
 func (s *Service) SetItemService(itemService *appitem.Service) {

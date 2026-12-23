@@ -1554,6 +1554,18 @@ func (c *Cache) GetMedal(id int) *models.MedalTemplate {
 	return c.medals[id]
 }
 
+func (c *Cache) MedalsForSlot(sid int) []*models.MedalTemplate {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	medals := make([]*models.MedalTemplate, 0)
+	for _, medal := range c.medals {
+		if int(medal.Sid) == sid {
+			medals = append(medals, medal)
+		}
+	}
+	return medals
+}
+
 func (c *Cache) GetExplorerMedal(id int) *models.ExplorerMedalTemplate {
 	c.mu.RLock()
 	defer c.mu.RUnlock()

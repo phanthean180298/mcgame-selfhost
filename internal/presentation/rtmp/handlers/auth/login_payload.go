@@ -448,6 +448,12 @@ func (h *Handler) buildOnChooseCharactorPayload(ctx context.Context, char *chara
 		}
 	}
 
+	if h.fairies != nil {
+		if code, ok := h.fairies.GuardLook(ctx, charID); ok {
+			cData["fairy"] = map[string]interface{}{"resCode": code}
+		}
+	}
+
 	return payload
 }
 

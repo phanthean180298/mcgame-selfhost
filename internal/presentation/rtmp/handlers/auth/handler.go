@@ -51,6 +51,10 @@ type StartedActivityListProvider interface {
 	BuildStartedActList(ctx context.Context) ([]interface{}, error)
 }
 
+type FairyLook interface {
+	GuardLook(ctx context.Context, charID int64) (int64, bool)
+}
+
 type LoginStateProvider interface {
 	BuildCharacterLoginState(ctx context.Context, charID int64) (map[string]interface{}, error)
 }
@@ -104,6 +108,7 @@ type Handler struct {
 	playerCache         PlayerCacheLoader
 	activityList        StartedActivityListProvider
 	loginState          LoginStateProvider
+	fairies             FairyLook
 	loginEvents         LoginEventEmitter
 	deletions           domainactivity.States
 	achievementState    AchievementSnapshotProvider
@@ -184,6 +189,10 @@ func (h *Handler) SetInterfaceSettingsRepository(repo domainchar.InterfaceSettin
 
 func (h *Handler) SetStartedActivityListProvider(provider StartedActivityListProvider) {
 	h.activityList = provider
+}
+
+func (h *Handler) SetFairyLook(fairies FairyLook) {
+	h.fairies = fairies
 }
 
 func (h *Handler) SetLoginStateProvider(provider LoginStateProvider) {

@@ -33,6 +33,15 @@ const (
 
 	raiseSatietyGain = 100
 	satietyMax       = 10000
+
+	foodTypeFirst = 601
+	foodTypeLast  = 605
+
+	smallCritPercent = 5
+	bigCritPercent   = 1
+	smallCritFactor  = 10
+	critSmall        = 1
+	critBig          = 2
 )
 
 type GrowResult struct {
@@ -40,23 +49,29 @@ type GrowResult struct {
 	Exp  int64
 	Cri  int
 	Gnum int
+	Gexp int64
 	Code string
 }
 
 type RaiseResult struct {
 	F    bool
 	Num  int
+	Doh  int
 	Code string
 }
 
 type AddExpResult struct {
-	F    bool
-	Num  int
-	En   int
-	Code string
+	F     bool
+	Num   int
+	En    int
+	Total int64
+	Code  string
 }
 
 func (s *Service) GrowUp(ctx context.Context, charID, fairyID int64, growType int) (*GrowResult, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	if growType != GrowTypeMoney && growType != GrowTypeGold && growType != GrowTypeGoldBatch {
 		return &GrowResult{F: false, Code: "out"}, ErrInvalidGrowType
 	}
@@ -103,10 +118,7 @@ func (s *Service) GrowUp(ctx context.Context, charID, fairyID int64, growType in
 			}
 			break
 		}
-		cri := 0
-		if growType != GrowTypeMoney {
-			cri = rollCrit()
-		}
+		cri := rollCrit(growType != GrowTypeMoney)
 		gain := growGain(f.Gexp, cri)
 		f.Gexp = clampInt64(f.Gexp+gain, 0, FairyGrowExp[len(FairyGrowExp)-1])
 		f.Gnum--
@@ -123,10 +135,13 @@ func (s *Service) GrowUp(ctx context.Context, charID, fairyID int64, growType in
 	if err := s.saveState(ctx, charID, state); err != nil {
 		return nil, err
 	}
-	return &GrowResult{F: true, Exp: total, Cri: lastCri, Gnum: f.Gnum}, nil
+	return &GrowResult{F: true, Exp: total, Cri: lastCri, Gnum: f.Gnum, Gexp: f.Gexp}, nil
 }
 
 func (s *Service) Raise(ctx context.Context, charID, fairyID, itemSlotID int64, qty int) (*RaiseResult, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -138,7 +153,7 @@ func (s *Service) Raise(ctx context.Context, charID, fairyID, itemSlotID int64, 
 	if f.Doh >= satietyMax {
 		return &RaiseResult{F: false, Code: "full"}, ErrSatietyFull
 	}
-	if qty <= 0 {
+	if qty != 1 {
 		qty = 1
 	}
 	item, err := s.items.GetItemByID(ctx, charID, itemSlotID)
@@ -146,6 +161,9 @@ func (s *Service) Raise(ctx context.Context, charID, fairyID, itemSlotID int64, 
 		return nil, err
 	}
 	if item == nil {
+		return &RaiseResult{F: false, Code: "item"}, ErrItemNotFound
+	}
+	if !s.isFood(item.TemplateID) {
 		return &RaiseResult{F: false, Code: "item"}, ErrItemNotFound
 	}
 	rest, _, err := s.items.ConsumeItemStackByID(ctx, charID, itemSlotID, qty)
@@ -156,10 +174,13 @@ func (s *Service) Raise(ctx context.Context, charID, fairyID, itemSlotID int64, 
 	if err := s.saveState(ctx, charID, state); err != nil {
 		return nil, err
 	}
-	return &RaiseResult{F: true, Num: stackCount(rest)}, nil
+	return &RaiseResult{F: true, Num: stackCount(rest), Doh: f.Doh}, nil
 }
 
 func (s *Service) AddExp(ctx context.Context, charID, fairyID int64, slotIDs []int64, qty int) (*AddExpResult, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -175,7 +196,7 @@ func (s *Service) AddExp(ctx context.Context, charID, fairyID int64, slotIDs []i
 	if f.En <= 0 {
 		return &AddExpResult{F: false, Code: "out"}, ErrNoFeeds
 	}
-	if qty <= 0 {
+	if qty != 1 {
 		qty = 1
 	}
 
@@ -195,6 +216,7 @@ func (s *Service) AddExp(ctx context.Context, charID, fairyID int64, slotIDs []i
 		f.Exp = clampInt64(f.Exp+add, 0, FairyLevelExp[len(FairyLevelExp)-1])
 		consumed += qty
 		f.En--
+		break
 	}
 	if consumed == 0 {
 		return &AddExpResult{F: false, Code: "item"}, ErrItemNotFound
@@ -202,7 +224,7 @@ func (s *Service) AddExp(ctx context.Context, charID, fairyID int64, slotIDs []i
 	if err := s.saveState(ctx, charID, state); err != nil {
 		return nil, err
 	}
-	return &AddExpResult{F: true, Num: consumed, En: f.En}, nil
+	return &AddExpResult{F: true, Num: consumed, En: f.En, Total: f.Exp}, nil
 }
 
 func growGain(gexp int64, cri int) int64 {
@@ -218,24 +240,34 @@ func growGain(gexp int64, cri int) int64 {
 		gain = growMinGain
 	}
 	switch cri {
-	case 1:
-		gain *= 2
-	case 2:
-		gain *= 3
+	case critSmall:
+		gain *= smallCritFactor
+	case critBig:
+		if lv < len(FairyGrowExp) {
+			gain = max(gain, next-gexp)
+		}
 	}
 	return gain
 }
 
-func rollCrit() int {
+func rollCrit(withGold bool) int {
 	r := rand.Intn(100)
 	switch {
-	case r < 5:
-		return 2
-	case r < 20:
-		return 1
+	case withGold && r < bigCritPercent:
+		return critBig
+	case r < bigCritPercent+smallCritPercent:
+		return critSmall
 	default:
 		return 0
 	}
+}
+
+func (s *Service) isFood(templateID int) bool {
+	if s.gameData == nil {
+		return true
+	}
+	template := s.gameData.GetItem(templateID)
+	return template != nil && int(template.Type) >= foodTypeFirst && int(template.Type) <= foodTypeLast
 }
 
 func stackCount(item *domainitem.Item) int {

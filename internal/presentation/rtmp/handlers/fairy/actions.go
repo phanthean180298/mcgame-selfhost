@@ -5,6 +5,8 @@
 package fairy
 
 import (
+	"strconv"
+
 	appactivity "mcgame-server/internal/application/activity"
 	"mcgame-server/internal/infrastructure/rtmp"
 
@@ -44,6 +46,9 @@ func (h *Handler) GrowUp(ctx *rtmp.RPCContext, args []interface{}) (interface{},
 		return map[string]interface{}{"f": false, "code": code}, nil
 	}
 	ctx.RecordDaily(appactivity.DiaryFairy)
+	h.push(ctx, "onUpdateFairy", fairyID, "gexp", strconv.FormatInt(res.Gexp, 10))
+	h.pushBalances(ctx, charID)
+	h.refreshStats(ctx, charID)
 	return map[string]interface{}{"f": true, "exp": res.Exp, "cri": res.Cri, "gnum": res.Gnum}, nil
 }
 
@@ -68,6 +73,8 @@ func (h *Handler) Raise(ctx *rtmp.RPCContext, args []interface{}) (interface{}, 
 		return map[string]interface{}{"f": false, "code": code}, nil
 	}
 	ctx.RecordDaily(appactivity.DiaryFairy)
+	h.push(ctx, "onUpdateFairy", fairyID, "doh", strconv.Itoa(res.Doh))
+	h.refreshStats(ctx, charID)
 	return map[string]interface{}{"f": true, "num": res.Num}, nil
 }
 
@@ -91,6 +98,8 @@ func (h *Handler) AddExp(ctx *rtmp.RPCContext, args []interface{}) (interface{},
 		h.logger.Warn("addFairyExp failed", zap.Int64("char_id", charID), zap.Error(err))
 		return map[string]interface{}{"f": false, "code": code}, nil
 	}
+	h.push(ctx, "onUpdateFairy", fairyID, "exp", strconv.FormatInt(res.Total, 10))
+	h.refreshStats(ctx, charID)
 	return map[string]interface{}{"f": true, "num": res.Num, "en": res.En}, nil
 }
 
@@ -113,6 +122,7 @@ func (h *Handler) OnSkill(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 		h.logger.Warn("onSkill failed", zap.Int64("char_id", charID), zap.Error(err))
 		return map[string]interface{}{"flag": false, "sindex": sindex}, nil
 	}
+	h.refreshStats(ctx, charID)
 	return skillWire(res), nil
 }
 
@@ -135,5 +145,6 @@ func (h *Handler) UpSkill(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 		h.logger.Warn("upFairySkill failed", zap.Int64("char_id", charID), zap.Error(err))
 		return map[string]interface{}{"flag": false, "sindex": sindex}, nil
 	}
+	h.refreshStats(ctx, charID)
 	return skillWire(res), nil
 }

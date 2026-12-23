@@ -45,6 +45,9 @@ func (s *Service) AggregateEquipmentStats(ctx context.Context, charID int64) cha
 			}
 			s.aggregateMakerSetStats(ctx, charID, &bonuses)
 			aggregateSpiritStats(equipment, &bonuses)
+			if provider, ok := s.charBonusProvider.(EquippedBonusProvider); ok {
+				mergeEquipmentStatBonuses(&bonuses, provider.EquippedBonuses(ctx, charID, equipment))
+			}
 		}
 	}
 
@@ -62,6 +65,10 @@ func (s *Service) AggregateEquipmentStats(ctx context.Context, charID int64) cha
 	}
 
 	return bonuses
+}
+
+type EquippedBonusProvider interface {
+	EquippedBonuses(ctx context.Context, charID int64, equipment []*domainitem.Item) character.EquipmentStatBonuses
 }
 
 func mergeEquipmentStatBonuses(dst *character.EquipmentStatBonuses, src character.EquipmentStatBonuses) {
@@ -158,11 +165,7 @@ func (s *Service) aggregateGemStats(eq *domainitem.Item, bonuses *character.Equi
 			addFeatherStats(bonuses, slot, gemTpl)
 			continue
 		}
-		statProp := gemPropToStat(int(gemTpl.PropType))
-		if statProp <= 0 {
-			continue
-		}
-		bonuses.AddFlat(statProp, int(gemTpl.ProplNum))
+		bonuses.AddGem(int(gemTpl.PropType), gemTpl.ProplNum)
 	}
 }
 
@@ -199,23 +202,6 @@ func (s *Service) aggregateMakerSetStats(ctx context.Context, charID int64, bonu
 	bonuses.AddPercent(character.PropMaxHP, hpPct)
 	bonuses.AddPercent(character.PropAttack, atkPct)
 	bonuses.AddPercent(character.PropMagicAttack, mAtkPct)
-}
-
-func gemPropToStat(gemProp int) int {
-	switch gemProp {
-	case 1:
-		return character.PropStrength
-	case 2:
-		return character.PropAgility
-	case 3:
-		return character.PropMaxHP
-	case 4:
-		return character.PropIntelligence
-	case 5:
-		return character.PropSpirit
-	default:
-		return 0
-	}
 }
 
 func addEquipmentPropBonus(bonuses *character.EquipmentStatBonuses, rawProp, value int) {

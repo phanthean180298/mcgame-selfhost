@@ -21,6 +21,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sync"
 	"time"
 
 	domainchar "mcgame-server/internal/domain/character"
@@ -36,26 +37,26 @@ const (
 	rosterFeatureKey = domainfeature.FeatureFairy
 	skinFeatureKey   = domainfeature.FeatureFairySkin
 
-	dailyCultivations = 10
+	dailyCultivations = 20
 	dailyFruitFeeds   = 10
 )
 
 var (
-	ErrCharacterMissing  = errors.New("tinh linh: không tìm thấy nhân vật")
-	ErrFairyMissing      = errors.New("tinh linh: không tìm thấy tinh linh")
-	ErrItemNotFound      = errors.New("tinh linh: không tìm thấy vật phẩm")
-	ErrMaxLevel          = errors.New("tinh linh: đã đạt cấp cao nhất")
-	ErrMaxGrowLevel      = errors.New("tinh linh: trưởng thành đã tối đa")
-	ErrNoCultivations    = errors.New("tinh linh: hết lần nuôi dưỡng hôm nay")
-	ErrNoFeeds           = errors.New("tinh linh: hết lần cho ăn hôm nay")
-	ErrSatietyFull       = errors.New("tinh linh: độ no đã đầy")
-	ErrInsufficientGold  = errors.New("tinh linh: không đủ vàng")
-	ErrInsufficientMoney = errors.New("tinh linh: không đủ bạc")
-	ErrInvalidGrowType   = errors.New("tinh linh: loại nuôi dưỡng không hợp lệ")
-	ErrSkillDuplicate    = errors.New("tinh linh: đã học kỹ năng này")
-	ErrSkillFailed       = errors.New("tinh linh: học kỹ năng thất bại")
-	ErrSkinNotOwned      = errors.New("tinh linh: chưa sở hữu ngoại hình")
-	ErrSkinOwned         = errors.New("tinh linh: đã sở hữu ngoại hình")
+	ErrCharacterMissing  = errors.New("Không tìm thấy nhân vật")
+	ErrFairyMissing      = errors.New("Không tìm thấy tinh linh")
+	ErrItemNotFound      = errors.New("Không tìm thấy vật phẩm")
+	ErrMaxLevel          = errors.New("Đã đạt cấp cao nhất")
+	ErrMaxGrowLevel      = errors.New("Trưởng thành đã tối đa")
+	ErrNoCultivations    = errors.New("Hết lần nuôi dưỡng hôm nay")
+	ErrNoFeeds           = errors.New("Hết lần cho ăn hôm nay")
+	ErrSatietyFull       = errors.New("Độ no đã đầy")
+	ErrInsufficientGold  = errors.New("Không đủ vàng")
+	ErrInsufficientMoney = errors.New("Không đủ bạc")
+	ErrInvalidGrowType   = errors.New("Loại nuôi dưỡng không hợp lệ")
+	ErrSkillDuplicate    = errors.New("Đã học kỹ năng này")
+	ErrSkillFailed       = errors.New("Học kỹ năng thất bại")
+	ErrSkinNotOwned      = errors.New("Chưa sở hữu ngoại hình")
+	ErrSkinOwned         = errors.New("Đã sở hữu ngoại hình")
 )
 
 type ItemPort interface {
@@ -87,6 +88,7 @@ type Service struct {
 	skillData   FairySkillData
 	clock       Clock
 	logger      *zap.Logger
+	mu          sync.Mutex
 }
 
 func NewService(featureRepo domainfeature.Repository, charRepo domainchar.Repository, items ItemPort, gameData *gamedata.Manager, logger *zap.Logger) *Service {
@@ -164,6 +166,9 @@ func (s *Service) loadChar(ctx context.Context, charID int64) (*domainchar.Chara
 }
 
 func (s *Service) Roster(ctx context.Context, charID int64) (map[string]interface{}, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -183,7 +188,7 @@ func (s *Service) Roster(ctx context.Context, charID int64) (map[string]interfac
 }
 
 func (s *Service) today() string {
-	return s.clock.Now().UTC().Format("2006-01-02")
+	return s.clock.Now().Format("2006-01-02")
 }
 
 func (s *Service) refreshDaily(f *Fairy) bool {
@@ -217,4 +222,12 @@ func deductMoney(char *domainchar.Character, amount int) error {
 	}
 	char.Money -= int64(amount)
 	return nil
+}
+
+func (s *Service) Balances(ctx context.Context, charID int64) (map[string]interface{}, error) {
+	char, err := s.loadChar(ctx, charID)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]interface{}{"gold": char.Gold, "money": char.Money}, nil
 }
