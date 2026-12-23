@@ -14,6 +14,7 @@ import {
     type AdminAccess,
     resolveAdminAccess,
 } from "@/lib/server/admin-session"
+import { beginGmAction, finishGmAction } from "@/lib/server/gm-log"
 
 const RATE_WINDOW_MS = 60_000
 const allowWrite = createRateLimiter(120, RATE_WINDOW_MS)
@@ -57,7 +58,10 @@ export function denyRole(): Response {
     })
 }
 
-/** Wraps an API route: session, role, CSRF and rate limit run before the handler. */
+/**
+ * Wraps an API route: session, role, CSRF and rate limit run before the handler, then writes are
+ * logged. Viewer-level POST routes only forward to the game server, which keeps that log itself.
+ */
 export function withAdmin<Context = unknown>(
     requiredRole: AdminRole,
     handler: RouteHandler<Context>
@@ -85,6 +89,24 @@ export function withAdmin<Context = unknown>(
             })
         }
 
-        return handler(request, context)
+        const isLoggedHere = !isSafe && requiredRole !== "viewer"
+        if (!isLoggedHere) return handler(request, context)
+
+        const logId = await beginGmAction(request, access.session)
+        if (logId === null) {
+            return jsonError({
+                code: "gm_log_unavailable",
+                message: API_MESSAGES.admin.gmLogUnavailable,
+                status: HTTP_STATUS.SERVICE_UNAVAILABLE,
+            })
+        }
+        let succeeded = false
+        try {
+            const response = await handler(request, context)
+            succeeded = response.ok
+            return response
+        } finally {
+            await finishGmAction(logId, succeeded)
+        }
     }
 }

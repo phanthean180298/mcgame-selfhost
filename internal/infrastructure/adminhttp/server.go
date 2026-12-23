@@ -13,6 +13,7 @@ import (
 	"go.uber.org/zap"
 
 	appactivity "mcgame-server/internal/application/activity"
+	"mcgame-server/internal/domain/audit"
 	"mcgame-server/internal/domain/character"
 	"mcgame-server/internal/domain/item"
 	"mcgame-server/internal/domain/pet"
@@ -97,6 +98,7 @@ type RelationshipStore interface {
 }
 
 type Server struct {
+	gmLog                 audit.GMLog
 	config                config.AdminHTTPConfig
 	environment           string
 	logger                *zap.Logger
@@ -181,9 +183,9 @@ func NewServer(
 func (s *Server) handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/admin/players/sessions", s.handlePlayerSessions)
-	mux.HandleFunc("/api/admin/players/send-item", s.handlePlayerSendItem)
-	mux.HandleFunc("/api/admin/players/action", s.handlePlayerAction)
-	mux.HandleFunc("/api/admin/activities/broadcast", s.handleActivityBroadcast)
+	mux.HandleFunc("/api/admin/players/send-item", s.audited("send_item", s.handlePlayerSendItem))
+	mux.HandleFunc("/api/admin/players/action", s.audited("", s.handlePlayerAction))
+	mux.HandleFunc("/api/admin/activities/broadcast", s.audited("activity_broadcast", s.handleActivityBroadcast))
 	mux.HandleFunc(healthPath, s.handleHealth)
 	return s.requireSecret(mux)
 }

@@ -192,11 +192,11 @@ func (s *Server) pushUPPToConnection(conn *rtmp.Connection, char *character.Char
 	}
 }
 
-func (s *Server) saveAndFlush(charID int64) {
+func (s *Server) saveAndFlush(parent context.Context, charID int64) {
 	if s.playerDataSaver == nil {
 		return
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(parent), 5*time.Second)
 	defer cancel()
 	if err := s.playerDataSaver.SavePlayer(ctx, charID); err != nil {
 		s.logger.Warn("admin action: failed to flush player cache",
@@ -207,6 +207,7 @@ func (s *Server) saveAndFlush(charID int64) {
 
 func (s *Server) applyCharacterChange(
 	w http.ResponseWriter,
+	ctx context.Context,
 	action string,
 	char *character.Character,
 	applyFn func(*character.Character),
@@ -227,7 +228,7 @@ func (s *Server) applyCharacterChange(
 	} else {
 		applyFn(char)
 
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 		defer cancel()
 
 		if err := s.characterUpdater.Update(ctx, char); err != nil {

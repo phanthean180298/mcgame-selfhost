@@ -193,7 +193,7 @@ func (s *Server) executeUpdatePet(w http.ResponseWriter, ctx context.Context, ch
 		return
 	}
 
-	s.saveAndFlush(char.ID)
+	s.saveAndFlush(ctx, char.ID)
 
 	conn := s.getConnection(char.ID)
 	deliveryMode := "database_only"
@@ -256,7 +256,7 @@ func (s *Server) executeDeletePet(w http.ResponseWriter, ctx context.Context, ch
 		return
 	}
 
-	s.saveAndFlush(char.ID)
+	s.saveAndFlush(ctx, char.ID)
 
 	conn := s.getConnection(char.ID)
 	deliveryMode := "database_only"

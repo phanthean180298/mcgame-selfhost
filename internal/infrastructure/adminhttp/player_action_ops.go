@@ -107,7 +107,7 @@ func (s *Server) executeKick(w http.ResponseWriter, _ context.Context, char *cha
 	})
 }
 
-func (s *Server) executeTransport(w http.ResponseWriter, _ context.Context, char *character.Character, raw json.RawMessage) {
+func (s *Server) executeTransport(w http.ResponseWriter, ctx context.Context, char *character.Character, raw json.RawMessage) {
 	var payload transportPayload
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		s.writeJSON(w, http.StatusBadRequest, adminErrorResponse{OK: false, Message: "invalid transport payload"})
@@ -136,7 +136,7 @@ func (s *Server) executeTransport(w http.ResponseWriter, _ context.Context, char
 		char.PosX = payload.X
 		char.PosY = payload.Y
 
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 		defer cancel()
 
 		if err := s.characterUpdater.Update(ctx, char); err != nil {
@@ -162,7 +162,7 @@ func (s *Server) executeTransport(w http.ResponseWriter, _ context.Context, char
 	})
 }
 
-func (s *Server) executeSetGMLevel(w http.ResponseWriter, _ context.Context, char *character.Character, raw json.RawMessage) {
+func (s *Server) executeSetGMLevel(w http.ResponseWriter, ctx context.Context, char *character.Character, raw json.RawMessage) {
 	var payload setGMLevelPayload
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		s.writeJSON(w, http.StatusBadRequest, adminErrorResponse{OK: false, Message: "invalid set_gm_level payload"})
@@ -177,6 +177,7 @@ func (s *Server) executeSetGMLevel(w http.ResponseWriter, _ context.Context, cha
 
 	s.applyCharacterChange(
 		w,
+		ctx,
 		"set_gm_level",
 		char,
 		func(c *character.Character) { c.GMLevel = payload.GMLevel },

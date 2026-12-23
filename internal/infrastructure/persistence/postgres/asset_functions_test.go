@@ -5,6 +5,7 @@ package postgres
 import (
 	"context"
 	"errors"
+	"math/rand/v2"
 	"os"
 	"testing"
 	"time"
@@ -121,6 +122,41 @@ func TestSaveCharacterCurrencies_StoresZeroAfterSpending(t *testing.T) {
 		}
 		if got := queryInt(t, ctx, db, "select count(*) from player.character_currencies where character_id = $1 and currency_type = 902", charID); got != 0 {
 			t.Fatal("a currency never owned got a row")
+		}
+	})
+}
+
+func TestLedger_MatchesBalancesAfterManyRandomOperations(t *testing.T) {
+	inRolledBackTx(t, func(ctx context.Context, db *Database) {
+		charID, itemID := seedTrader(t, ctx, db, "zz_ledger", 1000)
+		exec := func(sql string, args ...any) {
+			t.Helper()
+			if _, err := db.pool.Exec(ctx, sql, args...); err != nil {
+				t.Fatal(err)
+			}
+		}
+		exec("select set_config('mcgame.reason', 'test', true)")
+		random := rand.New(rand.NewPCG(1, 2))
+		for i := 0; i < 1000; i++ {
+			exec("update player.character_wallet set money = $2, gold = $3 where character_id = $1", charID, random.Int64N(500), random.Int64N(5))
+			exec("select player.save_character_currencies($1, jsonb_build_array(jsonb_build_object('type', 901, 'amount', $2::bigint)))", charID, random.Int64N(5))
+		}
+
+		if got := queryInt(t, ctx, db, `select count(*) from (
+			select currency, sum(delta) as total, (array_agg(balance order by id desc))[1] as last
+			from player.currency_ledger where character_id = $1 group by currency) s where total <> last`, charID); got != 0 {
+			t.Fatalf("%d currencies have a ledger sum that differs from the balance", got)
+		}
+		if got := queryInt(t, ctx, db, "select count(*) from player.check_currency_ledger() where character_id = $1", charID); got != 0 {
+			t.Fatalf("%d balances differ from the ledger", got)
+		}
+		if got := queryInt(t, ctx, db, "select count(*) from player.currency_ledger where character_id = $1 and reason = 'test'", charID); got < 1000 {
+			t.Fatalf("only %d ledger rows carry the reason", got)
+		}
+
+		exec("delete from player.character_items where id = $1", itemID)
+		if got := queryInt(t, ctx, db, "select count(*) from player.item_ledger where item_id = $1 and (action = 'create' or snapshot is not null)", itemID); got != 2 {
+			t.Fatalf("item history rows = %d, want 2", got)
 		}
 	})
 }

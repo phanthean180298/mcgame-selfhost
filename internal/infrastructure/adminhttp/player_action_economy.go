@@ -31,7 +31,7 @@ type setResourcesPayload struct {
 	BankSlots      *int `json:"bankSlots,omitempty"`
 }
 
-func (s *Server) executeSetCurrency(w http.ResponseWriter, _ context.Context, char *character.Character, raw json.RawMessage) {
+func (s *Server) executeSetCurrency(w http.ResponseWriter, ctx context.Context, char *character.Character, raw json.RawMessage) {
 	var payload setCurrencyPayload
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		s.writeJSON(w, http.StatusBadRequest, adminErrorResponse{OK: false, Message: "invalid set_currency payload"})
@@ -77,7 +77,7 @@ func (s *Server) executeSetCurrency(w http.ResponseWriter, _ context.Context, ch
 	} else {
 		accessor.Set(char, newValue)
 
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 		defer cancel()
 
 		if err := s.characterUpdater.Update(ctx, char); err != nil {
@@ -105,7 +105,7 @@ func (s *Server) executeSetCurrency(w http.ResponseWriter, _ context.Context, ch
 	})
 }
 
-func (s *Server) executeSetResources(w http.ResponseWriter, _ context.Context, char *character.Character, raw json.RawMessage) {
+func (s *Server) executeSetResources(w http.ResponseWriter, ctx context.Context, char *character.Character, raw json.RawMessage) {
 	var payload setResourcesPayload
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		s.writeJSON(w, http.StatusBadRequest, adminErrorResponse{OK: false, Message: "invalid set_resources payload"})
@@ -150,7 +150,7 @@ func (s *Server) executeSetResources(w http.ResponseWriter, _ context.Context, c
 		assignInt(&c.MxTempBagSlots, payload.MxTempBagSlots)
 	}
 
-	s.applyCharacterChange(w, "set_resources", char, applyFn, true, changes)
+	s.applyCharacterChange(w, ctx, "set_resources", char, applyFn, true, changes)
 }
 
 func resolveContainerCount(countField string, count *int, slotsField string, slots *int, slotsPer int, minCount int, maxCount int) (*int, error) {

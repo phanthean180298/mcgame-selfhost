@@ -19,6 +19,9 @@ export const API_MESSAGES = {
         reasonRequired: "A reason of 5 to 500 characters is required",
         actionCancelled: "Action cancelled",
         authUnavailable: "Could not check your permissions. Try again",
+        gmLogUnavailable:
+            "The change was not made because the GM log is unavailable. Try again",
+        historyUnavailable: "Could not load the player history. Try again",
         adminSecretRequired: "Admin secret is required",
         adminServerEnvRequired:
             "Set GAME_SERVER_HTTP_URL or ADMIN_SERVER_API_URL in dashboard env",

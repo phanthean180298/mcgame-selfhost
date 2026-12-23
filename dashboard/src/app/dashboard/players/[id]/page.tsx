@@ -16,6 +16,7 @@ import { CombatStatsTab } from "./_tabs/combat-stats-tab"
 import { DressPanelTab } from "./_tabs/dress-panel-tab"
 import { FeatureStateTab } from "./_tabs/feature-state-tab"
 import { GMTab } from "./_tabs/gm-tab"
+import { HistoryTab } from "./_tabs/history-tab"
 import { ItemsTab } from "./_tabs/items-tab"
 import { LifeSkillsTab } from "./_tabs/life-skills-tab"
 import { OverviewTab } from "./_tabs/overview-tab"
@@ -120,6 +121,9 @@ export default function PlayerManagePage({
                         </TabsContent>
                         <TabsContent value="life-skills" className="mt-0">
                             <LifeSkillsTab char={char} playerId={playerId} />
+                        </TabsContent>
+                        <TabsContent value="history" className="mt-0">
+                            <HistoryTab playerId={playerId} />
                         </TabsContent>
                         <TabsContent value="gm" className="mt-0">
                             <GMTab char={char} playerId={playerId} />

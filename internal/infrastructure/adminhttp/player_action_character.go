@@ -71,7 +71,7 @@ type setLifeSkillsPayload struct {
 	PlantDex    *int `json:"plantDex,omitempty"`
 }
 
-func (s *Server) executeSetAttributes(w http.ResponseWriter, _ context.Context, char *character.Character, raw json.RawMessage) {
+func (s *Server) executeSetAttributes(w http.ResponseWriter, ctx context.Context, char *character.Character, raw json.RawMessage) {
 	var payload setAttributesPayload
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		s.writeJSON(w, http.StatusBadRequest, adminErrorResponse{OK: false, Message: "invalid set_attributes payload"})
@@ -135,10 +135,10 @@ func (s *Server) executeSetAttributes(w http.ResponseWriter, _ context.Context, 
 		c.RecalculateStats()
 	}
 
-	s.applyCharacterChange(w, "set_attributes", char, applyFn, true, changes)
+	s.applyCharacterChange(w, ctx, "set_attributes", char, applyFn, true, changes)
 }
 
-func (s *Server) executeSetProgression(w http.ResponseWriter, _ context.Context, char *character.Character, raw json.RawMessage) {
+func (s *Server) executeSetProgression(w http.ResponseWriter, ctx context.Context, char *character.Character, raw json.RawMessage) {
 	var payload setProgressionPayload
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		s.writeJSON(w, http.StatusBadRequest, adminErrorResponse{OK: false, Message: "invalid set_progression payload"})
@@ -180,10 +180,10 @@ func (s *Server) executeSetProgression(w http.ResponseWriter, _ context.Context,
 		}
 	}
 
-	s.applyCharacterChange(w, "set_progression", char, applyFn, true, changes)
+	s.applyCharacterChange(w, ctx, "set_progression", char, applyFn, true, changes)
 }
 
-func (s *Server) executeAdvanceProgression(w http.ResponseWriter, _ context.Context, char *character.Character, raw json.RawMessage) {
+func (s *Server) executeAdvanceProgression(w http.ResponseWriter, ctx context.Context, char *character.Character, raw json.RawMessage) {
 	var payload advanceProgressionPayload
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		s.writeJSON(w, http.StatusBadRequest, adminErrorResponse{OK: false, Message: "invalid advance_progression payload"})
@@ -221,7 +221,7 @@ func (s *Server) executeAdvanceProgression(w http.ResponseWriter, _ context.Cont
 		}
 	}
 
-	s.applyCharacterChange(w, "advance_progression", char, applyFn, true, changes)
+	s.applyCharacterChange(w, ctx, "advance_progression", char, applyFn, true, changes)
 }
 
 func applyLevelProgression(c *character.Character, targetLevel int, changes map[string]interface{}) {
@@ -297,7 +297,7 @@ func applyExperienceIncrease(c *character.Character, experienceDelta int64, chan
 	changes["maxAttrPoints"] = c.MaxAttrPoints
 }
 
-func (s *Server) executeSetCombatStats(w http.ResponseWriter, _ context.Context, char *character.Character, raw json.RawMessage) {
+func (s *Server) executeSetCombatStats(w http.ResponseWriter, ctx context.Context, char *character.Character, raw json.RawMessage) {
 	payload, err := parseSetCombatStatsPayload(raw)
 	if err != nil {
 		s.writeJSON(w, http.StatusBadRequest, adminErrorResponse{OK: false, Message: "invalid set_combat_stats payload"})
@@ -318,7 +318,7 @@ func (s *Server) executeSetCombatStats(w http.ResponseWriter, _ context.Context,
 		c.RefreshRuntimeStats()
 	}
 
-	s.applyCharacterChange(w, "set_combat_stats", char, applyFn, true, changes)
+	s.applyCharacterChange(w, ctx, "set_combat_stats", char, applyFn, true, changes)
 }
 
 func parseSetCombatStatsPayload(raw json.RawMessage) (setCombatStatsPayload, error) {
@@ -347,7 +347,7 @@ func parseSetCombatStatsPayload(raw json.RawMessage) (setCombatStatsPayload, err
 	return payload, nil
 }
 
-func (s *Server) executeSetLifeSkills(w http.ResponseWriter, _ context.Context, char *character.Character, raw json.RawMessage) {
+func (s *Server) executeSetLifeSkills(w http.ResponseWriter, ctx context.Context, char *character.Character, raw json.RawMessage) {
 	var payload setLifeSkillsPayload
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		s.writeJSON(w, http.StatusBadRequest, adminErrorResponse{OK: false, Message: "invalid set_life_skills payload"})
@@ -374,7 +374,7 @@ func (s *Server) executeSetLifeSkills(w http.ResponseWriter, _ context.Context, 
 		assignInt(&c.PlantDex, payload.PlantDex)
 	}
 
-	s.applyCharacterChange(w, "set_life_skills", char, applyFn, true, changes)
+	s.applyCharacterChange(w, ctx, "set_life_skills", char, applyFn, true, changes)
 }
 
 func addIntChange(m map[string]interface{}, key string, v *int) {

@@ -33,7 +33,7 @@ type updateItemPayload struct {
 	ReplaceProperties bool               `json:"replaceProperties,omitempty"`
 }
 
-func (s *Server) executeRemoveItem(w http.ResponseWriter, _ context.Context, char *character.Character, raw json.RawMessage) {
+func (s *Server) executeRemoveItem(w http.ResponseWriter, ctx context.Context, char *character.Character, raw json.RawMessage) {
 	var payload removeItemPayload
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		s.writeJSON(w, http.StatusBadRequest, adminErrorResponse{OK: false, Message: "invalid remove_item payload"})
@@ -44,7 +44,7 @@ func (s *Server) executeRemoveItem(w http.ResponseWriter, _ context.Context, cha
 		return
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
 
 	targetItem, err := s.itemFinder.FindByID(ctx, payload.InstanceID)
@@ -93,7 +93,7 @@ func (s *Server) executeRemoveItem(w http.ResponseWriter, _ context.Context, cha
 		}
 	}
 
-	s.saveAndFlush(char.ID)
+	s.saveAndFlush(ctx, char.ID)
 
 	s.writeJSON(w, http.StatusOK, adminActionResponse{
 		OK:            true,
@@ -108,7 +108,7 @@ func (s *Server) executeRemoveItem(w http.ResponseWriter, _ context.Context, cha
 	})
 }
 
-func (s *Server) executeUpdateItem(w http.ResponseWriter, _ context.Context, char *character.Character, raw json.RawMessage) {
+func (s *Server) executeUpdateItem(w http.ResponseWriter, ctx context.Context, char *character.Character, raw json.RawMessage) {
 	var payload updateItemPayload
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		s.writeJSON(w, http.StatusBadRequest, adminErrorResponse{OK: false, Message: "invalid update_item payload"})
@@ -119,7 +119,7 @@ func (s *Server) executeUpdateItem(w http.ResponseWriter, _ context.Context, cha
 		return
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
 
 	targetItem, err := s.itemFinder.FindByID(ctx, payload.InstanceID)
@@ -220,7 +220,7 @@ func (s *Server) executeUpdateItem(w http.ResponseWriter, _ context.Context, cha
 		}
 	}
 
-	s.saveAndFlush(char.ID)
+	s.saveAndFlush(ctx, char.ID)
 
 	s.writeJSON(w, http.StatusOK, adminActionResponse{
 		OK:            true,

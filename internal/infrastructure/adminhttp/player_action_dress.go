@@ -85,7 +85,7 @@ func normalizeDressCounterMap(name string, src map[string]int) (map[string]int, 
 	return out, nil
 }
 
-func (s *Server) executeSetDressPanel(w http.ResponseWriter, _ context.Context, char *character.Character, raw json.RawMessage) {
+func (s *Server) executeSetDressPanel(w http.ResponseWriter, ctx context.Context, char *character.Character, raw json.RawMessage) {
 	var payload setDressPanelPayload
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		s.writeJSON(w, http.StatusBadRequest, adminErrorResponse{OK: false, Message: "invalid set_dress_panel payload"})
@@ -180,7 +180,7 @@ func (s *Server) executeSetDressPanel(w http.ResponseWriter, _ context.Context, 
 
 	char.DressInfo = storageEncoded
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
 	if err := s.characterUpdater.Update(ctx, char); err != nil {
 		s.logger.Error("admin set_dress_panel: failed to update character",

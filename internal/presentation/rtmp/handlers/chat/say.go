@@ -99,6 +99,9 @@ func (h *Handler) handleAddCommand(ctx *rtmp.RPCContext, characterID int64, mess
 		return true, nil
 	}
 
+	if !h.beginGMCommand(ctx, characterID, "add", message) {
+		return true, nil
+	}
 	addedItem, err := h.itemService.AddItem(ctx.Context, characterID, templateID, itemType, count)
 	if err != nil {
 		ctx.Connection.SendCallback("onSystemMidMsgOrNote", "Lỗi thêm item: "+err.Error())
@@ -130,6 +133,10 @@ func (h *Handler) handleStatCommand(ctx *rtmp.RPCContext, characterID int64, mes
 	amount, err := strconv.ParseInt(parts[2], 10, 64)
 	if err != nil || amount <= 0 {
 		_ = h.sendCallback(ctx.Connection, "onSystemMidMsgOrNote", "Số lượng không hợp lệ")
+		return true, nil
+	}
+
+	if !h.beginGMCommand(ctx, characterID, "stat", message) {
 		return true, nil
 	}
 
@@ -220,6 +227,10 @@ func (h *Handler) sendSkillStateUpdate(ctx *rtmp.RPCContext, characterID int64, 
 }
 
 func (h *Handler) requireGMCommandCharacter(ctx *rtmp.RPCContext, characterID int64) (*domainchar.Character, bool, error) {
+	if h.gmCommandsOff {
+		_ = h.sendCallback(ctx.Connection, "onSystemMidMsgOrNote", "Lệnh GM trong game đang tắt")
+		return nil, true, nil
+	}
 	char, err := h.charService.GetByID(ctx.Context, characterID)
 	if err != nil {
 		return nil, false, err

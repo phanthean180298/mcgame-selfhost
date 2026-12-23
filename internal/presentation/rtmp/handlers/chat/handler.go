@@ -8,6 +8,7 @@ import (
 	appguild "mcgame-server/internal/application/guild"
 	appitem "mcgame-server/internal/application/item"
 	appskill "mcgame-server/internal/application/skill"
+	"mcgame-server/internal/domain/audit"
 	"mcgame-server/internal/gamedata"
 	"mcgame-server/internal/infrastructure/rtmp"
 
@@ -40,6 +41,8 @@ type Handler struct {
 	rtmpServer     *rtmp.Server
 	gameData       *gamedata.Manager
 	logger         *zap.Logger
+	gmLog          audit.GMLog
+	gmCommandsOff  bool
 	sendCallbackFn func(conn *rtmp.Connection, method string, args ...interface{}) error
 }
 
@@ -56,6 +59,11 @@ func NewHandler(charService *appchar.Service, itemService *appitem.Service, scen
 		return conn.SendCallback(method, args...)
 	}
 	return handler
+}
+
+func (h *Handler) SetGMCommands(enabled bool, gmLog audit.GMLog) {
+	h.gmCommandsOff = !enabled
+	h.gmLog = gmLog
 }
 
 func (h *Handler) SetGroupService(groupService *appgroup.Service) {

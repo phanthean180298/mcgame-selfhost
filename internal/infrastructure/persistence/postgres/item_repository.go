@@ -113,12 +113,14 @@ func (r *ItemRepository) Create(ctx context.Context, it *item.Item) error {
 	it.CreatedAt = now
 	it.UpdatedAt = now
 
-	err = r.db.pool.QueryRow(ctx,
-		"select player.create_character_item($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13::jsonb, $14, $15)",
-		it.CharacterID, it.TemplateID, it.ItemType, it.SlotType, it.SlotIndex,
-		it.StackCount, it.IsBound, it.Durability, it.MaxDurability, it.EnchantLevel,
-		it.StarLevel, it.ColorCode, propertiesJSON, it.CreatedAt, it.UpdatedAt,
-	).Scan(&it.ID)
+	err = r.db.WithTx(ctx, func(ctx context.Context) error {
+		return r.db.pool.QueryRow(ctx,
+			"select player.create_character_item($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13::jsonb, $14, $15)",
+			it.CharacterID, it.TemplateID, it.ItemType, it.SlotType, it.SlotIndex,
+			it.StackCount, it.IsBound, it.Durability, it.MaxDurability, it.EnchantLevel,
+			it.StarLevel, it.ColorCode, propertiesJSON, it.CreatedAt, it.UpdatedAt,
+		).Scan(&it.ID)
+	})
 
 	if err != nil {
 		return pkgerrors.Wrap(err, "failed to create item")

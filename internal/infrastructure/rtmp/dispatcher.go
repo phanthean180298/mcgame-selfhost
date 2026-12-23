@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"mcgame-server/internal/domain/audit"
 	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
@@ -249,7 +250,7 @@ func (d *RPCDispatcher) Dispatch(conn *Connection, method string, args []interfa
 
 	session := conn.GetSession()
 	ctx := &RPCContext{
-		Context:     context.Background(),
+		Context:     audit.WithReason(context.Background(), "rpc:"+method),
 		ConnID:      conn.ID,
 		SessionID:   session.SessionID,
 		AccountID:   session.AccountID,

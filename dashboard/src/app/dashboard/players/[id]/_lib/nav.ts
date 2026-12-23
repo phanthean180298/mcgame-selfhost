@@ -2,6 +2,7 @@ import {
     Backpack,
     Boxes,
     Coins,
+    History,
     Leaf,
     PawPrint,
     Package,
@@ -51,6 +52,12 @@ export const PLAYER_NAV_ITEMS: PlayerNavItem[] = [
         category: "Combat",
     },
     { value: "wallet", label: "Wallet", icon: Coins, category: "Economy" },
+    {
+        value: "history",
+        label: "History",
+        icon: History,
+        category: "Economy",
+    },
     {
         value: "resources",
         label: "Resources",

@@ -1,0 +1,193 @@
+"use client"
+
+import { useQuery } from "@tanstack/react-query"
+
+import { fetchAPI } from "@/services/api"
+import { DASHBOARD_API_ENDPOINTS } from "@/lib/api/endpoints"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table"
+
+type CurrencyRow = {
+    id: number
+    currency: string
+    delta: number
+    balance: number
+    reason: string | null
+    created_at: string
+}
+
+type ItemRow = {
+    id: number
+    item_id: number
+    template_id: number
+    action: string
+    from_character_id: number | null
+    to_character_id: number | null
+    old_count: number | null
+    new_count: number | null
+    reason: string | null
+    created_at: string
+}
+
+type GmRow = {
+    id: number
+    actor: string
+    action: string
+    reason: string | null
+    succeeded: boolean | null
+    created_at: string
+}
+
+type PlayerHistory = {
+    currency: CurrencyRow[]
+    items: ItemRow[]
+    gm: GmRow[]
+}
+
+const EMPTY = "–"
+
+function formatTime(value: string): string {
+    return new Date(value).toLocaleString("vi-VN")
+}
+
+function formatOutcome(succeeded: boolean | null): string {
+    if (succeeded === null) return "Not finished"
+    return succeeded ? "Done" : "Failed"
+}
+
+function HistoryTable({
+    title,
+    columns,
+    rows,
+}: {
+    title: string
+    columns: string[]
+    rows: { key: number; cells: (string | number)[] }[]
+}) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>{title}</CardTitle>
+            </CardHeader>
+            <CardContent>
+                {rows.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                        Nothing recorded yet.
+                    </p>
+                ) : (
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                {columns.map(column => (
+                                    <TableHead key={column}>{column}</TableHead>
+                                ))}
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {rows.map(row => (
+                                <TableRow key={row.key}>
+                                    {row.cells.map((cell, index) => (
+                                        <TableCell
+                                            key={columns[index]}
+                                            className="tabular-nums"
+                                        >
+                                            {cell}
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                )}
+            </CardContent>
+        </Card>
+    )
+}
+
+/** Latest 100 currency changes, item changes and GM actions of one player. */
+export function HistoryTab({ playerId }: { playerId: number }) {
+    const { data, isLoading, error } = useQuery({
+        queryKey: ["player-history", playerId],
+        queryFn: () =>
+            fetchAPI<PlayerHistory>(
+                DASHBOARD_API_ENDPOINTS.playerHistory(playerId)
+            ),
+    })
+
+    if (isLoading) return <p role="status">Loading history…</p>
+    if (error || !data) {
+        return (
+            <p role="alert" className="text-destructive">
+                {error?.message ?? "Could not load the history."}
+            </p>
+        )
+    }
+
+    return (
+        <div className="space-y-4">
+            <HistoryTable
+                title="Currency"
+                columns={["Time", "Currency", "Change", "Balance", "Cause"]}
+                rows={data.currency.map(row => ({
+                    key: row.id,
+                    cells: [
+                        formatTime(row.created_at),
+                        row.currency,
+                        row.delta > 0
+                            ? `+${row.delta.toLocaleString()}`
+                            : row.delta.toLocaleString(),
+                        row.balance.toLocaleString(),
+                        row.reason ?? EMPTY,
+                    ],
+                }))}
+            />
+            <HistoryTable
+                title="Items"
+                columns={[
+                    "Time",
+                    "Item",
+                    "Template",
+                    "Action",
+                    "Count",
+                    "From",
+                    "To",
+                    "Cause",
+                ]}
+                rows={data.items.map(row => ({
+                    key: row.id,
+                    cells: [
+                        formatTime(row.created_at),
+                        row.item_id,
+                        row.template_id,
+                        row.action,
+                        `${row.old_count ?? 0} to ${row.new_count ?? 0}`,
+                        row.from_character_id ?? EMPTY,
+                        row.to_character_id ?? EMPTY,
+                        row.reason ?? EMPTY,
+                    ],
+                }))}
+            />
+            <HistoryTable
+                title="GM actions"
+                columns={["Time", "GM", "Action", "Reason", "Result"]}
+                rows={data.gm.map(row => ({
+                    key: row.id,
+                    cells: [
+                        formatTime(row.created_at),
+                        row.actor,
+                        row.action,
+                        row.reason ?? EMPTY,
+                        formatOutcome(row.succeeded),
+                    ],
+                }))}
+            />
+        </div>
+    )
+}

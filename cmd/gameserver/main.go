@@ -251,6 +251,8 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	centerService := appcenter.NewService(playerCache, 60*time.Second, log)
 	centerService.Start(ctx)
+	go postgres.NewLedgerRepository(gameDb, log).Run(ctx)
+	gmLog := postgres.NewGMLogRepository(gameDb)
 
 	authService := appauth.NewService(accountRepo, sessionRepo, log)
 	charService := appchar.NewService(characterRepo, log)
@@ -748,6 +750,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	chatHandler.SetGroupService(groupService)
 	chatHandler.SetGuildService(guildService)
 	chatHandler.SetSkillService(skillService)
+	chatHandler.SetGMCommands(cfg.Server.AllowsGMChatCommands(), gmLog)
 	chatHandler.RegisterHandlers(dispatcher)
 
 	explorerMedalService := appexplorermedal.NewService(statFeatureRepo, gameDataManager)
@@ -826,6 +829,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	}()
 
 	adminServer := adminhttp.NewServer(cfg.AdminHTTP, cfg.Server.Environment, log, rtmpServer, playerCache, characterRepo, characterRepo, playerCache, sceneHandler, itemRepo, itemRepo, itemService, petRepo, playerCache, statFeatureRepo, relationshipRepo, startedActivityService)
+	adminServer.SetGMLog(gmLog)
 	adminErr := make(chan error, 1)
 	go func() {
 		if err := adminServer.Start(); err != nil {

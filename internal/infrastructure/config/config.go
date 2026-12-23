@@ -46,6 +46,12 @@ type GatewayConfig struct {
 type ServerConfig struct {
 	Environment string `mapstructure:"environment"`
 	Name        string `mapstructure:"name"`
+
+	GMChatCommands bool `mapstructure:"gm_chat_commands"`
+}
+
+func (c ServerConfig) AllowsGMChatCommands() bool {
+	return c.GMChatCommands || c.Environment != productionEnvironment
 }
 
 type AdminHTTPConfig struct {
@@ -133,6 +139,7 @@ func Load() (*Config, error) {
 func setDefaults(v *viper.Viper) {
 	v.SetDefault("server.environment", "development")
 	v.SetDefault("server.name", "mcgame-server")
+	v.SetDefault("server.gm_chat_commands", false)
 
 	v.SetDefault("auth_database.host", "localhost")
 	v.SetDefault("auth_database.port", 5432)

@@ -8,12 +8,14 @@ import (
 	"strings"
 )
 
+const productionEnvironment = "production"
+
 const minSecretLength = 16
 
 var exampleSecrets = []string{"postgres", "password", "admin", "secret", "changeme", "your-", "example"}
 
 func (c *Config) validateProduction() error {
-	if c.Server.Environment != "production" {
+	if c.Server.Environment != productionEnvironment {
 		return nil
 	}
 	return errors.Join(

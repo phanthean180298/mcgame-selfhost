@@ -10,6 +10,7 @@ import (
 	"sort"
 
 	"mcgame-server/internal/application/center"
+	"mcgame-server/internal/domain/audit"
 	"mcgame-server/internal/domain/item"
 	pkgerrors "mcgame-server/pkg/errors"
 
@@ -24,6 +25,13 @@ type Transactor interface {
 
 func (c *PlayerCache) SetTransactor(transactor Transactor) {
 	c.transactor = transactor
+}
+
+func withDefaultReason(ctx context.Context, reason string) context.Context {
+	if audit.Reason(ctx) != "" {
+		return ctx
+	}
+	return audit.WithReason(ctx, reason)
 }
 
 func (c *PlayerCache) SavePlayer(ctx context.Context, charID int64) error {
@@ -43,6 +51,7 @@ func (c *PlayerCache) SavePlayer(ctx context.Context, charID int64) error {
 }
 
 func (c *PlayerCache) SaveAndEvict(ctx context.Context, charID int64) error {
+	ctx = withDefaultReason(ctx, "disconnect")
 	c.mu.Lock()
 	data, ok := c.activeSessions[charID]
 	if ok {
@@ -87,6 +96,7 @@ func (c *PlayerCache) evictSaved(ctx context.Context, data *PlayerData) {
 }
 
 func (c *PlayerCache) SaveAllDirty(ctx context.Context) (*center.SaveStats, error) {
+	ctx = withDefaultReason(ctx, "periodic")
 	c.mu.RLock()
 	sessions := make([]*PlayerData, 0, len(c.activeSessions))
 	for _, data := range c.activeSessions {

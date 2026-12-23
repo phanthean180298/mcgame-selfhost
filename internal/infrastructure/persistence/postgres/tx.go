@@ -1,10 +1,13 @@
 // Transactions carried in the context. Repositories keep calling db.pool.Query/QueryRow/Exec;
 // inside Database.WithTx those calls join the open transaction instead of taking a new connection.
+// The audit reason of the context goes with the transaction, for the ledger triggers.
 package postgres
 
 import (
 	"context"
 	"fmt"
+
+	"mcgame-server/internal/domain/audit"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -55,6 +58,11 @@ func (db *Database) WithTx(ctx context.Context, fn func(context.Context) error) 
 		return fn(ctx)
 	}
 	err := pgx.BeginFunc(ctx, db.pool.Pool, func(tx pgx.Tx) error {
+		if reason := audit.Reason(ctx); reason != "" {
+			if _, err := tx.Exec(ctx, "select set_config('mcgame.reason', $1, true)", reason); err != nil {
+				return err
+			}
+		}
 		return fn(context.WithValue(ctx, txKey{db.pool.Pool}, tx))
 	})
 	if err != nil {
