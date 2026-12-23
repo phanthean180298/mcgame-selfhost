@@ -81,7 +81,12 @@ func (h *Handler) saveWorked(ctx *rtmp.RPCContext, p *domainpet.Pet, action stri
 		h.logger.Error("pet workshop paid but not saved", zap.String("action", action), zap.Int64("pet_id", p.ID), zap.Error(err))
 		return err
 	}
-	return ctx.Connection.SendCallback("onRefreshPetProp", map[string]interface{}{"id": p.ID, "s": p.ToDTO()["property"]})
+	return sendPetProperty(ctx, p)
+}
+
+func sendPetProperty(ctx *rtmp.RPCContext, p *domainpet.Pet) error {
+	data, _ := p.ToDTO()["data"].(map[string]interface{})
+	return ctx.Connection.SendCallback("onRefreshPetProp", map[string]interface{}{"id": p.ID, "s": data["property"]})
 }
 
 func (h *Handler) starBuffed(ctx *rtmp.RPCContext, characterID int64) bool {
