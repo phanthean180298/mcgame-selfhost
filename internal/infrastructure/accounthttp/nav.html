@@ -1,0 +1,18 @@
+{{define "nav"}}<nav aria-label="Tài khoản">
+<a href="/account/register">Đăng ký</a>
+<a href="/account/forgot">Quên mật khẩu</a>
+<a href="/account/password">Đổi mật khẩu</a>
+<a href="/account/signout">Đăng xuất mọi nơi</a>
+<a href="/account/data">Dữ liệu của tôi</a>
+<a href="/account/close">Đóng tài khoản</a>
+</nav>{{end}}
+{{define "footer"}}<footer>
+{{if .AgeRating}}<p class="rating">Phân loại độ tuổi: <strong>{{.AgeRating}}</strong></p>{{end}}
+<p>Chơi quá 180 phút một ngày sẽ ảnh hưởng xấu đến sức khỏe.</p>
+<nav aria-label="Văn bản">
+<a href="/account/terms">Điều khoản</a>
+<a href="/account/privacy">Quyền riêng tư</a>
+<a href="/account/rules">Quy tắc cộng đồng</a>
+<a href="/account/complaints">Khiếu nại</a>
+</nav>
+</footer>{{end}}

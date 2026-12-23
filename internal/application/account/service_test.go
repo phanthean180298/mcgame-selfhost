@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"regexp"
+	"strings"
 	"testing"
 	"time"
 
@@ -13,6 +14,7 @@ import (
 
 	appauth "mcgame-server/internal/application/auth"
 	domainauth "mcgame-server/internal/domain/auth"
+	"mcgame-server/internal/domain/identity"
 	pkgerrors "mcgame-server/pkg/errors"
 )
 
@@ -88,6 +90,7 @@ func (m *memoryStore) Reset(_ context.Context, key string) error {
 type memoryAccounts struct {
 	byName map[string]domainauth.Account
 	phones map[string]string
+	sealed map[uuid.UUID][]byte
 }
 
 func (m *memoryAccounts) FindByUsername(_ context.Context, name string) (*domainauth.Account, error) {
@@ -118,21 +121,46 @@ func (m *memoryAccounts) ExistsByUsername(_ context.Context, name string) (bool,
 
 func (m *memoryAccounts) UpdateLastLogin(context.Context, uuid.UUID) error { return nil }
 
-func (m *memoryAccounts) Phone(_ context.Context, name string) (string, error) {
+func (m *memoryAccounts) PhoneKey(_ context.Context, name string) (string, error) {
 	return m.phones[name], nil
 }
 
-func (m *memoryAccounts) Register(ctx context.Context, a *domainauth.Account, phone string) (bool, error) {
+func (m *memoryAccounts) Register(ctx context.Context, a *domainauth.Account, enrolment Enrolment) (bool, error) {
 	if _, ok := m.byName[a.Username]; ok {
 		return false, nil
 	}
 	for _, used := range m.phones {
-		if used == phone {
+		if used == enrolment.PhoneKey {
 			return false, nil
 		}
 	}
-	m.phones[a.Username] = phone
+	m.phones[a.Username] = enrolment.PhoneKey
+	m.sealed[a.ID] = enrolment.Sealed
 	return true, m.Update(ctx, a)
+}
+
+func (m *memoryAccounts) SealedIdentity(_ context.Context, id uuid.UUID) ([]byte, error) {
+	return m.sealed[id], nil
+}
+
+func (m *memoryAccounts) Export(context.Context, uuid.UUID) ([]byte, error) {
+	return []byte(`{"characters":[]}`), nil
+}
+
+func (m *memoryAccounts) Close(_ context.Context, id uuid.UUID) error {
+	for name, a := range m.byName {
+		if a.ID == id {
+			delete(m.byName, name)
+			return nil
+		}
+	}
+	return pkgerrors.ErrAccountNotFound
+}
+
+var testVault, _ = identity.NewVault(strings.Repeat("ab", identity.KeyLength))
+
+func adult(username, phone string) Registration {
+	return Registration{Username: username, Password: goodPassword, Phone: phone, FullName: "Nguyễn Văn An", BirthDate: "1990-05-01", Accepted: true}
 }
 
 type memorySessions struct{ domainauth.SessionRepository }
@@ -171,16 +199,16 @@ type fixture struct {
 
 func newFixture() *fixture {
 	store := &memoryStore{now: time.Unix(1_700_000_000, 0), entries: map[string]entry{}}
-	accounts := &memoryAccounts{byName: map[string]domainauth.Account{}, phones: map[string]string{}}
+	accounts := &memoryAccounts{byName: map[string]domainauth.Account{}, phones: map[string]string{}, sealed: map[uuid.UUID][]byte{}}
 	auth := appauth.NewService(accounts, memorySessions{}, zap.NewNop())
 	auth.SetLoginGuard(appauth.NewLoginGuard(store, func() (int, time.Duration) { return lockAttempts, lockWindow }))
 	out := &recorder{}
-	return &fixture{NewService(accounts, memorySessions{}, auth, store, out, out, zap.NewNop()), store, accounts, out}
+	return &fixture{NewService(accounts, memorySessions{}, auth, store, out, out, testVault, zap.NewNop()), store, accounts, out}
 }
 
 func (f *fixture) register(t *testing.T, username, phone string) error {
 	t.Helper()
-	token, err := f.StartRegistration(context.Background(), Registration{Username: username, Password: goodPassword, Phone: phone}, testIP)
+	token, err := f.StartRegistration(context.Background(), adult(username, phone), testIP)
 	if err != nil {
 		return err
 	}
@@ -197,7 +225,7 @@ func TestRegister_ThenSignInWithTheHashTheGameSends(t *testing.T) {
 	if err := f.register(t, "HocSinh1", "+84 912 345 678"); err != nil {
 		t.Fatal(err)
 	}
-	if f.accounts.phones["hocsinh1"] != testPhone {
+	if f.accounts.phones["hocsinh1"] != testVault.PhoneKey(testPhone) {
 		t.Fatalf("phone stored as %q", f.accounts.phones["hocsinh1"])
 	}
 	account := f.accounts.byName["hocsinh1"]
@@ -224,12 +252,12 @@ func TestRegister_RefusesBadInput(t *testing.T) {
 		input Registration
 		want  error
 	}{
-		"short name":           {Registration{"ab", goodPassword, "", testPhone}, ErrUsername},
-		"markup in name":       {Registration{"<b>name", goodPassword, "", testPhone}, ErrUsername},
-		"short password":       {Registration{"hocsinh1", "1234567", "", testPhone}, ErrPassword},
-		"password is the name": {Registration{"hocsinh1", "HocSinh1", "", testPhone}, ErrPassword},
-		"bad email":            {Registration{"hocsinh1", goodPassword, "x@", testPhone}, ErrEmail},
-		"foreign phone":        {Registration{"hocsinh1", goodPassword, "", "+15551234567"}, ErrPhone},
+		"short name":           {Registration{Username: "ab", Password: goodPassword, Email: "", Phone: testPhone}, ErrUsername},
+		"markup in name":       {Registration{Username: "<b>name", Password: goodPassword, Email: "", Phone: testPhone}, ErrUsername},
+		"short password":       {Registration{Username: "hocsinh1", Password: "1234567", Email: "", Phone: testPhone}, ErrPassword},
+		"password is the name": {Registration{Username: "hocsinh1", Password: "HocSinh1", Email: "", Phone: testPhone}, ErrPassword},
+		"bad email":            {Registration{Username: "hocsinh1", Password: goodPassword, Email: "x@", Phone: testPhone}, ErrEmail},
+		"foreign phone":        {Registration{Username: "hocsinh1", Password: goodPassword, Email: "", Phone: "+15551234567"}, ErrPhone},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := newFixture().StartRegistration(context.Background(), tc.input, testIP); !errors.Is(err, tc.want) {
@@ -243,7 +271,7 @@ func TestCode_WrongExpiredReusedAndExhausted(t *testing.T) {
 	ctx := context.Background()
 	start := func(t *testing.T) (*fixture, string, string) {
 		f := newFixture()
-		token, err := f.StartRegistration(ctx, Registration{Username: "hocsinh1", Password: goodPassword, Phone: testPhone}, testIP)
+		token, err := f.StartRegistration(ctx, adult("hocsinh1", testPhone), testIP)
 		if err != nil {
 			t.Fatal(err)
 		}

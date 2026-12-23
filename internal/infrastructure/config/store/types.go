@@ -31,6 +31,9 @@ type snapshot struct {
 	LoginEnabled       bool
 	AnnouncementBanner string
 	GlobalMaxPlayers   int
+	IdentityRequired   bool
+	MinorDailyMinutes  int
+	AgeRating          string
 
 	ExpMultiplier       float64
 	DropMultiplier      float64
@@ -52,6 +55,8 @@ func defaultSnapshot() snapshot {
 		LoginEnabled:         true,
 		AnnouncementBanner:   "",
 		GlobalMaxPlayers:     0,
+		MinorDailyMinutes:    60,
+		AgeRating:            "16+",
 		ExpMultiplier:        1.0,
 		DropMultiplier:       1.0,
 		GoldMultiplier:       1.0,

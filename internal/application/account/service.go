@@ -5,19 +5,25 @@ package account
 
 import (
 	"context"
+	"time"
 
+	"github.com/google/uuid"
 	"go.uber.org/zap"
 	"golang.org/x/crypto/bcrypt"
 
 	appauth "mcgame-server/internal/application/auth"
 	domainauth "mcgame-server/internal/domain/auth"
+	"mcgame-server/internal/domain/identity"
 	pkgerrors "mcgame-server/pkg/errors"
 )
 
 type Accounts interface {
 	domainauth.AccountRepository
-	Register(ctx context.Context, account *domainauth.Account, phone string) (bool, error)
-	Phone(ctx context.Context, username string) (string, error)
+	Register(ctx context.Context, account *domainauth.Account, enrolment Enrolment) (bool, error)
+	PhoneKey(ctx context.Context, username string) (string, error)
+	SealedIdentity(ctx context.Context, account uuid.UUID) ([]byte, error)
+	Export(ctx context.Context, account uuid.UUID) ([]byte, error)
+	Close(ctx context.Context, account uuid.UUID) error
 }
 
 type Authenticator interface {
@@ -36,11 +42,12 @@ type Service struct {
 	store    ExpiringStore
 	sms      SMSSender
 	kicker   Kicker
+	vault    Vault
 	logger   *zap.Logger
 }
 
-func NewService(accounts Accounts, sessions domainauth.SessionRepository, auth Authenticator, store ExpiringStore, sms SMSSender, kicker Kicker, logger *zap.Logger) *Service {
-	return &Service{accounts: accounts, sessions: sessions, auth: auth, store: store, sms: sms, kicker: kicker, logger: logger}
+func NewService(accounts Accounts, sessions domainauth.SessionRepository, auth Authenticator, store ExpiringStore, sms SMSSender, kicker Kicker, vault Vault, logger *zap.Logger) *Service {
+	return &Service{accounts: accounts, sessions: sessions, auth: auth, store: store, sms: sms, kicker: kicker, vault: vault, logger: logger}
 }
 
 type Registration struct {
@@ -48,6 +55,12 @@ type Registration struct {
 	Password string
 	Email    string
 	Phone    string
+
+	FullName        string
+	BirthDate       string
+	ByGuardian      bool
+	PlayerBirthDate string
+	Accepted        bool
 }
 
 func (s *Service) StartRegistration(ctx context.Context, input Registration, ip string) (string, error) {
@@ -66,6 +79,13 @@ func (s *Service) StartRegistration(ctx context.Context, input Registration, ip 
 	if err != nil {
 		return "", err
 	}
+	person, err := identity.New(input.FullName, input.BirthDate, phone, input.ByGuardian, input.PlayerBirthDate, time.Now())
+	if err != nil {
+		return "", err
+	}
+	if !input.Accepted {
+		return "", ErrConsent
+	}
 	exists, err := s.accounts.ExistsByUsername(ctx, username)
 	if err != nil {
 		return "", err
@@ -80,9 +100,15 @@ func (s *Service) StartRegistration(ctx context.Context, input Registration, ip 
 	if err != nil {
 		return "", err
 	}
+	id := uuid.New()
+	sealed, err := s.vault.Seal(id, person)
+	if err != nil {
+		return "", err
+	}
 	return s.openRequest(ctx, pendingRequest{
-		Purpose: purposeRegister, Username: username, PasswordHash: hash, Email: email, Phone: phone,
-	}, true)
+		Purpose: purposeRegister, Username: username, PasswordHash: hash, Email: email,
+		AccountID: id, Sealed: sealed, PhoneKey: s.vault.PhoneKey(phone), ByGuardian: person.ByGuardian,
+	}, phone)
 }
 
 func (s *Service) ConfirmRegistration(ctx context.Context, token, code string) (string, error) {
@@ -91,7 +117,10 @@ func (s *Service) ConfirmRegistration(ctx context.Context, token, code string) (
 		return "", err
 	}
 	account := domainauth.NewHashedAccount(request.Username, request.PasswordHash, request.Email)
-	created, err := s.accounts.Register(ctx, account, request.Phone)
+	account.ID = request.AccountID
+	created, err := s.accounts.Register(ctx, account, Enrolment{
+		PhoneKey: request.PhoneKey, Sealed: request.Sealed, ByGuardian: request.ByGuardian, DocumentsVersion: DocumentsVersion,
+	})
 	if err != nil {
 		return "", err
 	}
@@ -114,12 +143,15 @@ func (s *Service) StartReset(ctx context.Context, rawUsername, rawPhone, ip stri
 	if err := s.allowSending(ctx, phone, ip); err != nil {
 		return "", err
 	}
-	stored, err := s.accounts.Phone(ctx, username)
+	stored, err := s.accounts.PhoneKey(ctx, username)
 	if err != nil && !pkgerrors.Is(err, pkgerrors.ErrAccountNotFound) {
 		return "", err
 	}
-	isOwner := err == nil && stored != "" && stored == phone
-	return s.openRequest(ctx, pendingRequest{Purpose: purposeReset, Username: username, Phone: phone}, isOwner)
+	sendTo := ""
+	if err == nil && stored != "" && stored == s.vault.PhoneKey(phone) {
+		sendTo = phone
+	}
+	return s.openRequest(ctx, pendingRequest{Purpose: purposeReset, Username: username}, sendTo)
 }
 
 func (s *Service) ConfirmReset(ctx context.Context, token, code, newPassword string) error {

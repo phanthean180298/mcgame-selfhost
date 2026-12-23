@@ -8,16 +8,20 @@ import (
 
 	appaccount "mcgame-server/internal/application/account"
 	appauth "mcgame-server/internal/application/auth"
+	"mcgame-server/internal/application/playtime"
 	domainauth "mcgame-server/internal/domain/auth"
+	"mcgame-server/internal/domain/identity"
 	"mcgame-server/internal/infrastructure/accounthttp"
 	"mcgame-server/internal/infrastructure/config"
+	"mcgame-server/internal/infrastructure/config/store"
 	"mcgame-server/internal/infrastructure/persistence/postgres"
 	redisstore "mcgame-server/internal/infrastructure/persistence/redis"
 	"mcgame-server/internal/infrastructure/rtmp"
 	"mcgame-server/internal/infrastructure/sms"
+	pkgerrors "mcgame-server/pkg/errors"
 )
 
-func newAccountPages(cfg config.AccountHTTPConfig, accounts *postgres.AccountRepository, sessions domainauth.SessionRepository, auth *appauth.Service, store *redisstore.ExpiringStore, kicker *rtmp.Server, log *zap.Logger) (*accounthttp.Server, error) {
+func newAccountPages(cfg config.AccountHTTPConfig, accounts *postgres.AccountRepository, sessions domainauth.SessionRepository, auth *appauth.Service, codes *redisstore.ExpiringStore, kicker *rtmp.Server, vault *identity.Vault, ageRating func() string, log *zap.Logger) (*accounthttp.Server, error) {
 	if !cfg.Enabled {
 		return nil, nil
 	}
@@ -25,8 +29,8 @@ func newAccountPages(cfg config.AccountHTTPConfig, accounts *postgres.AccountRep
 	if err != nil {
 		return nil, fmt.Errorf("account pages: %w", err)
 	}
-	service := appaccount.NewService(accounts, sessions, auth, store, sender, kicker, log)
-	return accounthttp.NewServer(cfg.Address(), service, log)
+	service := appaccount.NewService(accounts, sessions, auth, codes, sender, kicker, vault, log)
+	return accounthttp.NewServer(cfg.Address(), service, ageRating, log)
 }
 
 func featureGate(isEnabled func(name string) bool, methods map[string]string) func(method string) error {
@@ -35,7 +39,7 @@ func featureGate(isEnabled func(name string) bool, methods map[string]string) fu
 		if !isGated || isEnabled(feature) {
 			return nil
 		}
-		return fmt.Errorf("feature %q is switched off", feature)
+		return fmt.Errorf("feature %q is switched off: %w", feature, pkgerrors.ErrMethodNotFound)
 	}
 }
 
@@ -43,4 +47,17 @@ var gatedMethods = map[string]string{
 	"pkInvite":        "pk",
 	"marriageSeeking": "marriage",
 	"marriageRequest": "marriage",
+	"newTrade":        "trade",
+	"tradeAddItem":    "trade",
+	"tradeLock":       "trade",
+	"tradeConfirm":    "trade",
+	"tradeSetMoney":   "gold_transfer",
+	"auctionSearch":   "auction",
+	"closeAuction":    "auction",
+}
+
+func newPlayTime(accounts *postgres.AccountRepository, vault *identity.Vault, players *rtmp.Server, settings *store.Store, log *zap.Logger) *playtime.Tracker {
+	return playtime.NewTracker(accounts, vault, players, func() playtime.Rules {
+		return playtime.Rules{IdentityRequired: settings.IdentityRequired(), MinorSeconds: settings.MinorDailyMinutes() * 60}
+	}, log)
 }

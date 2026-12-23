@@ -88,7 +88,7 @@ func TestEnvFileSetAndCRLF(t *testing.T) {
 	}
 }
 
-func TestEnsureGameDBPasswordKeepsExisting(t *testing.T) {
+func TestEnsureGameSecretsKeepsExisting(t *testing.T) {
 	path := filepath.Join(t.TempDir(), ".env")
 	if err := os.WriteFile(path, []byte("A=1\nGAME_DB_PASSWORD=\n"), 0o600); err != nil {
 		t.Fatal(err)
@@ -97,14 +97,17 @@ func TestEnsureGameDBPasswordKeepsExisting(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := ensureGameDBPassword(env); err != nil {
+	if err := ensureGameSecrets(env); err != nil {
 		t.Fatal(err)
 	}
 	first := env.get(gameDBPasswordKey)
 	if len(first) != 64 {
 		t.Fatalf("got a password of %d characters", len(first))
 	}
-	if err := ensureGameDBPassword(env); err != nil {
+	if len(env.get(identityKeyKey)) != 64 {
+		t.Fatal("no identity key was made")
+	}
+	if err := ensureGameSecrets(env); err != nil {
 		t.Fatal(err)
 	}
 	saved, err := loadEnv(path)

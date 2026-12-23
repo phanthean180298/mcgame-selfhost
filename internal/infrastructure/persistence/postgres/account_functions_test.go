@@ -4,28 +4,78 @@ package postgres
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
 	"go.uber.org/zap"
 
+	appaccount "mcgame-server/internal/application/account"
 	"mcgame-server/internal/domain/auth"
 	"mcgame-server/internal/infrastructure/adminhttp"
 	pkgerrors "mcgame-server/pkg/errors"
 )
 
+func enrolment(phoneKey string) appaccount.Enrolment {
+	return appaccount.Enrolment{PhoneKey: phoneKey, Sealed: []byte{1, 2}, DocumentsVersion: "test"}
+}
+
+func TestAccounts_PlayTimeExportCloseAndErase(t *testing.T) {
+	inRolledBackTx(t, func(ctx context.Context, db *Database) {
+		repo := NewAccountRepository(db)
+		account := auth.NewHashedAccount("zz_account", "$2a$hash", "")
+		if created, err := repo.Register(ctx, account, enrolment("key-1")); err != nil || !created {
+			t.Fatalf("register: %v %v", created, err)
+		}
+		if sealed, err := repo.SealedIdentity(ctx, account.ID); err != nil || len(sealed) != 2 {
+			t.Fatalf("identity %v, %v", sealed, err)
+		}
+		if sealed, err := repo.SealedIdentity(ctx, uuid.New()); err != nil || sealed != nil {
+			t.Fatalf("unknown account: %v, %v", sealed, err)
+		}
+		for want := 40; want <= 80; want += 40 {
+			totals, err := repo.AddPlayTime(ctx, map[uuid.UUID]int{account.ID: 40, uuid.New(): 5})
+			if err != nil || len(totals) != 1 || totals[account.ID] != want {
+				t.Fatalf("play time %v, %v", totals, err)
+			}
+		}
+		if played, err := repo.PlayTime(ctx, account.ID); err != nil || played != 80 {
+			t.Fatalf("played %d, %v", played, err)
+		}
+		if data, err := repo.Export(ctx, account.ID); err != nil || !strings.Contains(string(data), "zz_account") {
+			t.Fatalf("export %s, %v", data, err)
+		}
+		if err := repo.Close(ctx, account.ID); err != nil {
+			t.Fatal(err)
+		}
+		if err := repo.Close(ctx, account.ID); !errors.Is(err, pkgerrors.ErrAccountNotFound) {
+			t.Fatalf("closed twice: %v", err)
+		}
+		if _, err := repo.FindByUsername(ctx, "zz_account"); !errors.Is(err, pkgerrors.ErrAccountNotFound) {
+			t.Fatalf("a closed account was found: %v", err)
+		}
+		if _, err := db.pool.Exec(ctx, "select public.erase_closed_accounts(180)"); err != nil {
+			t.Fatal(err)
+		}
+		if sealed, _ := repo.SealedIdentity(ctx, account.ID); sealed == nil {
+			t.Fatal("erased before six months")
+		}
+	})
+}
+
 func TestAccounts_RegisterReadBanAndPhone(t *testing.T) {
 	inRolledBackTx(t, func(ctx context.Context, db *Database) {
 		repo := NewAccountRepository(db)
 		account := auth.NewHashedAccount("zz_account", "$2a$hash", "a@example.test")
-		if created, err := repo.Register(ctx, account, "0900000001"); err != nil || !created {
+		if created, err := repo.Register(ctx, account, enrolment("key-1")); err != nil || !created {
 			t.Fatalf("register: %v %v", created, err)
 		}
 		same := auth.NewHashedAccount("ZZ_ACCOUNT", "$2a$hash", "")
-		if created, err := repo.Register(ctx, same, "0900000002"); err != nil || created {
+		if created, err := repo.Register(ctx, same, enrolment("key-2")); err != nil || created {
 			t.Fatalf("a name differing only by case was accepted: %v", err)
 		}
-		if phone, err := repo.Phone(ctx, "zz_account"); err != nil || phone != "0900000001" {
+		if phone, err := repo.PhoneKey(ctx, "zz_account"); err != nil || phone != "key-1" {
 			t.Fatalf("phone = %q, %v", phone, err)
 		}
 		hour := time.Hour

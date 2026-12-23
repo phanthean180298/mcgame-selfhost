@@ -70,6 +70,13 @@ func (h *Handler) OnConnectAuth(ctx *rtmp.RPCContext, args []interface{}) (inter
 		return nil, err
 	}
 
+	if h.playTime != nil {
+		if err := h.playTime.Admit(ctx.Context, resp.AccountID); err != nil {
+			h.logger.Info("Login refused by the play rules", zap.String("account_id", resp.AccountID), zap.Error(err))
+			return nil, err
+		}
+	}
+
 	if position := h.placeInLine(resp.AccountID); position > 0 {
 		if ctx.Connection != nil {
 			ctx.Connection.RestartSignInClock()

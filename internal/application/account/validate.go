@@ -24,6 +24,7 @@ var (
 	ErrPhone        = errors.New("invalid phone number")
 	ErrTaken        = errors.New("username or phone already used")
 	ErrCode         = errors.New("wrong or expired code")
+	ErrConsent      = errors.New("the terms and the privacy policy were not accepted")
 	ErrTooManyCodes = errors.New("too many codes requested")
 )
 

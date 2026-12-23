@@ -12,6 +12,8 @@ import (
 	"fmt"
 	"math/big"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 const (
@@ -45,12 +47,15 @@ type ExpiringStore interface {
 }
 
 type pendingRequest struct {
-	Purpose      purpose `json:"purpose"`
-	Username     string  `json:"username"`
-	PasswordHash string  `json:"passwordHash,omitempty"`
-	Email        string  `json:"email,omitempty"`
-	Phone        string  `json:"phone"`
-	CodeHash     string  `json:"codeHash"`
+	Purpose      purpose   `json:"purpose"`
+	Username     string    `json:"username"`
+	PasswordHash string    `json:"passwordHash,omitempty"`
+	Email        string    `json:"email,omitempty"`
+	AccountID    uuid.UUID `json:"accountId"`
+	Sealed       []byte    `json:"sealed,omitempty"`
+	PhoneKey     string    `json:"phoneKey,omitempty"`
+	ByGuardian   bool      `json:"byGuardian,omitempty"`
+	CodeHash     string    `json:"codeHash"`
 }
 
 func pendingKey(token string) string { return "account:pending:" + hashText(token) }
@@ -83,8 +88,8 @@ func (s *Service) allowSending(ctx context.Context, phone, ip string) error {
 		max    int64
 	}{
 		{"account:sms:address:" + ip, addressWindow, addressLimit},
-		{"account:sms:short:" + phone, phoneShortWindow, phoneShortLimit},
-		{"account:sms:day:" + phone, phoneDayWindow, phoneDayLimit},
+		{"account:sms:short:" + s.vault.PhoneKey(phone), phoneShortWindow, phoneShortLimit},
+		{"account:sms:day:" + s.vault.PhoneKey(phone), phoneDayWindow, phoneDayLimit},
 	}
 	for _, limit := range limits {
 		count, err := s.store.IncrementInWindow(ctx, limit.key, limit.window)
@@ -98,7 +103,7 @@ func (s *Service) allowSending(ctx context.Context, phone, ip string) error {
 	return nil
 }
 
-func (s *Service) openRequest(ctx context.Context, request pendingRequest, send bool) (string, error) {
+func (s *Service) openRequest(ctx context.Context, request pendingRequest, sendTo string) (string, error) {
 	token, err := randomToken()
 	if err != nil {
 		return "", err
@@ -115,11 +120,11 @@ func (s *Service) openRequest(ctx context.Context, request pendingRequest, send 
 	if err := s.store.Put(ctx, pendingKey(token), payload, codeTTL); err != nil {
 		return "", err
 	}
-	if !send {
+	if sendTo == "" {
 		return token, nil
 	}
 	text := fmt.Sprintf("Ma xac nhan cua ban la %s, co hieu luc %d phut. Khong dua ma nay cho bat ky ai.", code, int(codeTTL.Minutes()))
-	if err := s.sms.Send(ctx, request.Phone, text); err != nil {
+	if err := s.sms.Send(ctx, sendTo, text); err != nil {
 		return "", fmt.Errorf("send code: %w", err)
 	}
 	return token, nil

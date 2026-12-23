@@ -32,6 +32,8 @@ const (
 	CodeNotUsable      ErrorCode = "not_usable"
 	CodeCharacterLimit ErrorCode = "character_limit"
 	CodeServerFull     ErrorCode = "server_full"
+	CodePlayTimeOver   ErrorCode = "play_time_over"
+	CodeNoIdentity     ErrorCode = "identity_required"
 )
 
 var ErrorCodes = []ErrorCode{
@@ -39,6 +41,7 @@ var ErrorCodes = []ErrorCode{
 	CodeAlreadyOnline, CodeUnavailable, CodeTooFast, CodeNameTaken, CodeNameRefused, CodeNotFound,
 	CodeTooFar, CodeInBattle, CodeFollowsLeader, CodeSwitchedOff, CodeInternal,
 	CodeNotInBattle, CodeNotEnoughMP, CodeDefeated, CodeNotUsable, CodeCharacterLimit, CodeServerFull,
+	CodePlayTimeOver, CodeNoIdentity,
 }
 
 type Empty struct{}
@@ -48,8 +51,9 @@ type HelloRequest struct {
 }
 
 type HelloReply struct {
-	Protocol   int   `json:"protocol"`
-	ServerTime int64 `json:"serverTime"`
+	Protocol   int    `json:"protocol"`
+	ServerTime int64  `json:"serverTime"`
+	AgeRating  string `json:"ageRating"`
 }
 
 type SignInRequest struct {
@@ -195,6 +199,7 @@ const (
 	EndedRemoved   = "removed_by_staff"
 	EndedShutdown  = "server_closing"
 	EndedTooFast   = "too_many_messages"
+	EndedPlayTime  = "play_time_over"
 )
 
-var EndReasons = []string{EndedElsewhere, EndedRemoved, EndedShutdown, EndedTooFast}
+var EndReasons = []string{EndedElsewhere, EndedRemoved, EndedShutdown, EndedTooFast, EndedPlayTime}

@@ -121,6 +121,9 @@ func (s *Store) MaintenanceMode() bool           { return s.read().MaintenanceMo
 func (s *Store) LoginEnabled() bool              { return s.read().LoginEnabled }
 func (s *Store) AnnouncementBanner() string      { return s.read().AnnouncementBanner }
 func (s *Store) GlobalMaxPlayers() int           { return s.read().GlobalMaxPlayers }
+func (s *Store) IdentityRequired() bool          { return s.read().IdentityRequired }
+func (s *Store) MinorDailyMinutes() int          { return s.read().MinorDailyMinutes }
+func (s *Store) AgeRating() string               { return s.read().AgeRating }
 func (s *Store) ExpMultiplier() float64          { return s.read().ExpMultiplier }
 func (s *Store) DropMultiplier() float64         { return s.read().DropMultiplier }
 func (s *Store) GoldMultiplier() float64         { return s.read().GoldMultiplier }
@@ -135,12 +138,14 @@ func (s *Store) LoginLockout() (int, time.Duration) {
 	return snap.LoginLockoutAttempts, snap.LoginLockoutWindow
 }
 
+var offUnlessSet = map[string]bool{"trade": true, "auction": true, "gold_transfer": true}
+
 func (s *Store) FeatureEnabled(name string) bool {
 	snap := s.read()
 	if v, ok := snap.FeaturesEnabled[strings.ToLower(name)]; ok {
 		return v
 	}
-	return true
+	return !offUnlessSet[strings.ToLower(name)]
 }
 
 func (s *Store) refreshAll(ctx context.Context) error {
@@ -278,6 +283,9 @@ func (s *Store) refreshKV(ctx context.Context, table string) error {
 			snap.LoginEnabled = decodeBool(values["login_enabled"], defaults.LoginEnabled)
 			snap.AnnouncementBanner = decodeString(values["announcement_banner"], defaults.AnnouncementBanner)
 			snap.GlobalMaxPlayers = decodeInt(values["global_max_players"], defaults.GlobalMaxPlayers)
+			snap.IdentityRequired = decodeBool(values["identity_required"], defaults.IdentityRequired)
+			snap.MinorDailyMinutes = decodeInt(values["minor_daily_minutes"], defaults.MinorDailyMinutes)
+			snap.AgeRating = decodeString(values["age_rating"], defaults.AgeRating)
 		case TableGameTuning:
 			snap.ExpMultiplier = decodeFloat(values["exp_multiplier"], defaults.ExpMultiplier)
 			snap.DropMultiplier = decodeFloat(values["drop_multiplier"], defaults.DropMultiplier)

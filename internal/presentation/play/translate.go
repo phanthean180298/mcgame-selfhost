@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"mcgame-server/internal/domain/combat"
+	"mcgame-server/internal/infrastructure/rtmp"
 )
 
 type event struct {
@@ -80,8 +81,11 @@ func (v *view) translate(method string, args []any) []event {
 		}
 	case "onKickChar":
 		reason := EndedRemoved
-		if integer(first) == 1 {
+		switch int64(integer(first)) {
+		case 1:
 			reason = EndedElsewhere
+		case rtmp.KickedPlayTime:
+			reason = EndedPlayTime
 		}
 		return []event{{"session.ended", SessionEnded{Reason: reason}}}
 	case "onStatus":

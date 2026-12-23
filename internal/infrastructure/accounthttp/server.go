@@ -1,4 +1,5 @@
-// Public account pages: register, reset password, change password, sign out everywhere.
+// Public account pages: register, reset password, change password, sign out everywhere, read your
+// data, close the account, and the legal documents.
 // Plain HTML forms without scripts. Only the nginx edge reaches this port, so X-Real-IP is trusted.
 // Cross-site posts are refused by http.CrossOriginProtection.
 package accounthttp
@@ -23,7 +24,7 @@ const (
 	stylePath      = "/account/style.css"
 )
 
-//go:embed page.html style.css
+//go:embed page.html nav.html document.html style.css
 var files embed.FS
 
 type Accounts interface {
@@ -33,24 +34,31 @@ type Accounts interface {
 	ConfirmReset(ctx context.Context, token, code, newPassword string) error
 	ChangePassword(ctx context.Context, username, oldPassword, newPassword, ip string) error
 	SignOutEverywhere(ctx context.Context, username, password, ip string) error
+	PersonalData(ctx context.Context, username, password, ip string) ([]byte, error)
+	Close(ctx context.Context, username, password, ip string) error
 }
 
 type Server struct {
-	accounts Accounts
-	page     *template.Template
-	http     *http.Server
-	logger   *zap.Logger
+	accounts  Accounts
+	page      *template.Template
+	http      *http.Server
+	ageRating func() string
+	logger    *zap.Logger
 }
 
-func NewServer(address string, accounts Accounts, logger *zap.Logger) (*Server, error) {
-	page, err := template.ParseFS(files, "page.html")
+func NewServer(address string, accounts Accounts, ageRating func() string, logger *zap.Logger) (*Server, error) {
+	page, err := template.ParseFS(files, "page.html", "nav.html")
 	if err != nil {
 		return nil, err
 	}
-	s := &Server{accounts: accounts, page: page, logger: logger}
+	s := &Server{accounts: accounts, page: page, ageRating: ageRating, logger: logger}
+	handler, err := s.handler()
+	if err != nil {
+		return nil, err
+	}
 	s.http = &http.Server{
 		Addr:              address,
-		Handler:           s.handler(),
+		Handler:           handler,
 		ReadHeaderTimeout: requestTimeout,
 		ReadTimeout:       requestTimeout,
 		WriteTimeout:      2 * requestTimeout,
@@ -59,7 +67,7 @@ func NewServer(address string, accounts Accounts, logger *zap.Logger) (*Server, 
 	return s, nil
 }
 
-func (s *Server) handler() http.Handler {
+func (s *Server) handler() (http.Handler, error) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /account/{$}", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/account/register", http.StatusSeeOther)
@@ -78,7 +86,12 @@ func (s *Server) handler() http.Handler {
 	mux.HandleFunc("POST /account/forgot/confirm", s.confirmForgot)
 	mux.HandleFunc("POST /account/password", s.changePassword)
 	mux.HandleFunc("POST /account/signout", s.signOut)
-	return secureHeaders(http.NewCrossOriginProtection().Handler(mux))
+	mux.HandleFunc("POST /account/data", s.personalData)
+	mux.HandleFunc("POST /account/close", s.closeAccount)
+	if err := s.documentPages(mux); err != nil {
+		return nil, err
+	}
+	return secureHeaders(http.NewCrossOriginProtection().Handler(mux)), nil
 }
 
 func (s *Server) Start() error {

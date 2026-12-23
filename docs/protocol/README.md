@@ -54,6 +54,8 @@ To choose another character, open a new connection.
 
 ### session.hello
 First message. `old_client` means the page must be reloaded to get a newer client.
+`ageRating` is the age rating of the game, such as `16+`. The law wants it visible all the time while the game is on
+screen, so keep it in a corner on every screen. Empty means not set: show nothing.
 
 ### session.sign_in
 Send the password as typed; the server handles it. The reply is the list of characters, which may be empty.
@@ -62,6 +64,9 @@ Send the password as typed; the server handles it. The reply is the list of char
 - `account_locked`: banned, or too many wrong passwords. Do not retry on your own.
 - `already_online`: the account is playing elsewhere. Ask the player, then send again with `takeOver: true`; the other session ends.
 - `server_unavailable`: maintenance.
+- `play_time_over`: a player under 18 has used up the play time of today. It starts again at midnight in Vietnam.
+- `identity_required`: the account has no verified name, birth date and phone. Those are entered on the account
+  pages, not in the game.
 - `server_full`: the error also carries `position`, the place in the waiting line, 1 is next. Send the same
   `session.sign_in` again every 10 to 15 seconds on the same connection; without a new try for 45 seconds the place
   is lost. A player who lost the connection within the last five minutes goes to the front.

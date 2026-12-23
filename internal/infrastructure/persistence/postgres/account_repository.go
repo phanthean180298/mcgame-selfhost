@@ -130,24 +130,6 @@ func (r *AccountRepository) ExistsByUsername(ctx context.Context, username strin
 	return exists, nil
 }
 
-func (r *AccountRepository) Register(ctx context.Context, account *auth.Account, phone string) (bool, error) {
-	var created bool
-	err := r.db.pool.QueryRow(ctx, "select public.register_account($1, $2, $3, $4, $5)",
-		account.ID, account.Username, account.PasswordHash, account.Email, phone).Scan(&created)
-	return created, pkgerrors.Wrap(err, "failed to register account")
-}
-
-func (r *AccountRepository) Phone(ctx context.Context, username string) (string, error) {
-	var phone *string
-	if err := r.db.pool.QueryRow(ctx, "select public.get_account_phone($1)", username).Scan(&phone); err != nil {
-		return "", pkgerrors.Wrap(err, "failed to read account phone")
-	}
-	if phone == nil {
-		return "", nil
-	}
-	return *phone, nil
-}
-
 func (r *AccountRepository) RecordLogin(ctx context.Context, username, ip string, successful bool, reason string) error {
 	_, err := r.db.pool.Exec(ctx, "select public.record_login($1, $2, $3, $4)", username, ip, successful, reason)
 	return pkgerrors.Wrap(err, "failed to record login")

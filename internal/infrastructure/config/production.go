@@ -25,6 +25,7 @@ func (c *Config) validateProduction() error {
 		checkSecret("database.password", c.Database.Password),
 		checkSecret("redis.password", c.Redis.Password),
 		checkSecret("admin_http.secret", c.AdminHTTP.Secret),
+		checkSecret("account_http.identity_key", c.AccountHTTP.IdentityKey),
 		c.AccountHTTP.checkSMS(),
 	)
 }

@@ -74,6 +74,7 @@ import (
 	apptrade "mcgame-server/internal/application/trade"
 	appwarsprite "mcgame-server/internal/application/warsprite"
 	domainchar "mcgame-server/internal/domain/character"
+	"mcgame-server/internal/domain/identity"
 	"mcgame-server/internal/gamedata"
 	"mcgame-server/internal/infrastructure/adminhttp"
 	"mcgame-server/internal/infrastructure/cache"
@@ -452,6 +453,13 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	authHandler.SetBuffService(buffService)
 	authHandler.SetLineListProvider(dbLineProvider)
 	authHandler.SetConfigStore(configStore)
+	vault, err := identity.NewVault(cfg.AccountHTTP.IdentityKey)
+	if err != nil {
+		log.Fatal("GAME_IDENTITY_KEY is missing or wrong; make game up writes one", zap.Error(err))
+	}
+	playTime := newPlayTime(accountRepo, vault, rtmpServer, configStore, log)
+	authHandler.SetPlayTime(playTime)
+	go playTime.Run(ctx)
 	authService.SetLoginGuard(appauth.NewLoginGuard(expiringStore, configStore.LoginLockout))
 	combatService.SetRewardMultipliers(configStore)
 	dispatcher.SetGate(featureGate(configStore.FeatureEnabled, gatedMethods))
@@ -873,7 +881,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 		}
 	}()
 
-	accountPages, err := newAccountPages(cfg.AccountHTTP, accountRepo, sessionRepo, authService, expiringStore, rtmpServer, log)
+	accountPages, err := newAccountPages(cfg.AccountHTTP, accountRepo, sessionRepo, authService, expiringStore, rtmpServer, vault, configStore.AgeRating, log)
 	if err != nil {
 		log.Fatal("Account pages are misconfigured", zap.Error(err))
 	}
@@ -888,6 +896,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	browserGateway := newBrowserGateway(cfg, rtmpServer, dispatcher, gameDataManager, newPlayPlayers(charService, itemService, skillService, combatService, battleService, gameDataManager), log)
 	if browserGateway != nil {
+		browserGateway.SetAgeRating(configStore.AgeRating)
 		go func() {
 			if err := browserGateway.Start(); err != nil {
 				adminErr <- err
@@ -916,6 +925,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
+	playTime.Count(ctx)
 	if browserGateway != nil {
 		browserGateway.Stop()
 	}

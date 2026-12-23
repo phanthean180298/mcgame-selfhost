@@ -83,8 +83,8 @@ func NewServer(cfg config.RTMPConfig, logger *zap.Logger, dispatcher *RPCDispatc
 
 func (s *Server) AllocateConnection() *Connection {
 	s.connMutex.Lock()
-	connID := s.nextConnID
 	s.nextConnID++
+	connID := s.nextConnID
 	s.connMutex.Unlock()
 
 	conn := NewConnection(connID, nil, s.dispatcher, s.logger)
@@ -422,6 +422,10 @@ func (s *Server) IsAccountOnline(accountID string, excludeConnID uint32) bool {
 }
 
 func (s *Server) ForceDisconnectAccount(accountID string, excludeConnID uint32) int {
+	return s.disconnectAccount(accountID, excludeConnID, kickedElsewhere, "kicked by another login")
+}
+
+func (s *Server) disconnectAccount(accountID string, excludeConnID uint32, kick int64, reason string) int {
 	if accountID == "" {
 		return 0
 	}
@@ -444,7 +448,7 @@ func (s *Server) ForceDisconnectAccount(accountID string, excludeConnID uint32) 
 	})
 
 	for _, conn := range targets {
-		if err := conn.SendCallbackSync("onKickChar", int64(1)); err != nil {
+		if err := conn.SendCallbackSync("onKickChar", kick); err != nil {
 			s.logger.Warn("ForceDisconnectAccount: failed to send onKickChar",
 				zap.String("account_id", accountID),
 				zap.Uint32("conn_id", conn.ID),
@@ -453,7 +457,7 @@ func (s *Server) ForceDisconnectAccount(accountID string, excludeConnID uint32) 
 		closedStatus := map[string]interface{}{
 			"level":       "status",
 			"code":        "NetConnection.Connect.Closed",
-			"description": "kicked by another login",
+			"description": reason,
 			"application": "",
 		}
 		if err := conn.SendCallbackSync("onStatus", closedStatus); err != nil {

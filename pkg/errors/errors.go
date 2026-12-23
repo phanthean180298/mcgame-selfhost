@@ -42,6 +42,8 @@ var (
 	ErrAccountNotFound    = errors.New("account not found")
 	ErrCharacterNotFound  = errors.New("character not found")
 	ErrCharacterNotOwned  = errors.New("character not owned by account")
+	ErrIdentityRequired   = errors.New("this account has no verified identity")
+	ErrPlayTimeOver       = errors.New("the play time of today is used up")
 	ErrServerMaintenance  = errors.New("server under maintenance")
 )
 
@@ -109,6 +111,7 @@ var expectedErrors = []error{
 	ErrUnauthorized, ErrInvalidCredentials, ErrSessionExpired,
 	ErrAccountBanned, ErrTooManyAttempts, ErrAccountNotFound,
 	ErrCharacterNotFound, ErrCharacterNotOwned, ErrServerMaintenance,
+	ErrIdentityRequired, ErrPlayTimeOver,
 	ErrNPCNotFound, ErrSceneItemNotFound, ErrSceneItemExpired,
 	ErrCannotPickup, ErrInvalidTeleport,
 	ErrItemNotFound, ErrItemNotOwned, ErrInvalidSlot,

@@ -71,6 +71,7 @@ type AccountHTTPConfig struct {
 	Host        string `mapstructure:"host"`
 	Port        int    `mapstructure:"port"`
 	SMSProvider string `mapstructure:"sms_provider"`
+	IdentityKey string `mapstructure:"identity_key"`
 }
 
 func (c AccountHTTPConfig) Address() string {
@@ -204,6 +205,7 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("account_http.host", "0.0.0.0")
 	v.SetDefault("account_http.port", 8081)
 	v.SetDefault("account_http.sms_provider", "fake")
+	v.SetDefault("account_http.identity_key", "")
 
 	v.SetDefault("play_http.enabled", false)
 	v.SetDefault("play_http.host", "0.0.0.0")

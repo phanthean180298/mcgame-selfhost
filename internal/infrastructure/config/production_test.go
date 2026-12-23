@@ -22,7 +22,7 @@ func TestValidateProduction(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			var cfg Config
 			cfg.Server.Environment = tc.environment
-			cfg.AuthDatabase.Password, cfg.Database.Password, cfg.AdminHTTP.Secret = good, good, good
+			cfg.AuthDatabase.Password, cfg.Database.Password, cfg.AdminHTTP.Secret, cfg.AccountHTTP.IdentityKey = good, good, good, good
 			cfg.Redis.Password = tc.redis
 			err := cfg.validateProduction()
 			if (err != nil) != tc.wantErr {

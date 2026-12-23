@@ -42,11 +42,17 @@ confirm() {
 	exit 1
 }
 
-ensure_game_db_password() {
-	grep -qE '^GAME_DB_PASSWORD=.+' "$env_file" && return 0
-	sed -i.old -e '/^GAME_DB_PASSWORD=/d' "$env_file"
-	printf '\nGAME_DB_PASSWORD=%s\n' "$(openssl rand -hex 32)" >> "$env_file"
+ensure_secret() {
+	grep -qE "^$1=.+" "$env_file" && return 0
+	sed -i.old -e "/^$1=/d" "$env_file"
+	printf '\n%s=%s\n' "$1" "$(openssl rand -hex 32)" >> "$env_file"
 	rm -f "$env_file.old"
+}
+
+# Losing GAME_IDENTITY_KEY makes every stored name, birth date and phone unreadable for good.
+ensure_game_secrets() {
+	ensure_secret GAME_DB_PASSWORD
+	ensure_secret GAME_IDENTITY_KEY
 }
 
 # The private key can read every backup. It is made once and never replaced here, because the older
@@ -138,7 +144,7 @@ ask_db() {
 }
 
 migrate() {
-	ensure_game_db_password
+	ensure_game_secrets
 	direct_port=$(read_env POSTGRES_DIRECT_PORT)
 	db_name=$(read_env POSTGRES_DB)
 	password=$(read_env POSTGRES_PASSWORD)

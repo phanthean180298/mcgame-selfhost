@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<link rel="stylesheet" href="/account/style.css">
+</head>
+<body>
+{{template "nav" .}}
+<main class="document">
+<h1>{{.Title}}</h1>
+<p class="problem">Bản nháp, chưa có hiệu lực.</p>
+{{range .Sections}}<section>
+{{if .Heading}}<h2>{{.Heading}}</h2>{{end}}
+{{range .Blocks}}{{if .Items}}<ul>{{range .Items}}<li>{{.}}</li>{{end}}</ul>{{else}}<p>{{.Text}}</p>{{end}}
+{{end}}</section>
+{{end}}</main>
+{{template "footer" .}}
+</body>
+</html>

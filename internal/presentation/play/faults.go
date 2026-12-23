@@ -17,6 +17,8 @@ var codes = []struct {
 	{pkgerrors.ErrAccountNotFound, CodeBadCredentials},
 	{pkgerrors.ErrAccountBanned, CodeLocked},
 	{pkgerrors.ErrTooManyAttempts, CodeLocked},
+	{pkgerrors.ErrPlayTimeOver, CodePlayTimeOver},
+	{pkgerrors.ErrIdentityRequired, CodeNoIdentity},
 	{pkgerrors.ErrServerMaintenance, CodeUnavailable},
 	{pkgerrors.ErrRateLimited, CodeTooFast},
 	{pkgerrors.ErrMethodNotFound, CodeSwitchedOff},

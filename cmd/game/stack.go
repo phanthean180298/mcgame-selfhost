@@ -192,7 +192,7 @@ func (s *stack) migrate() error {
 			return fmt.Errorf("missing %s in %s", key, s.envPath)
 		}
 	}
-	if err := ensureGameDBPassword(env); err != nil {
+	if err := ensureGameSecrets(env); err != nil {
 		return err
 	}
 	db := env.get("POSTGRES_DB")

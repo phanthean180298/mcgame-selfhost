@@ -62,18 +62,21 @@ type Server struct {
 	players     Players
 	logger      *zap.Logger
 	http        *http.Server
+	ageRating   func() string
 	mu          sync.Mutex
 	open        int
 	perIP       map[string]int
 }
 
 func NewServer(cfg config.PlayHTTPConfig, channelID int, connections Connections, dispatcher Dispatcher, maps Maps, players Players, logger *zap.Logger) *Server {
-	s := &Server{config: cfg, channelID: channelID, connections: connections, dispatcher: dispatcher, maps: maps, players: players, logger: logger, perIP: map[string]int{}}
+	s := &Server{config: cfg, channelID: channelID, connections: connections, dispatcher: dispatcher, maps: maps, players: players, logger: logger, ageRating: func() string { return "" }, perIP: map[string]int{}}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /play", s.accept)
 	s.http = &http.Server{Addr: cfg.Address(), Handler: mux, ReadHeaderTimeout: 5 * time.Second, ConnContext: rememberConn}
 	return s
 }
+
+func (s *Server) SetAgeRating(ageRating func() string) { s.ageRating = ageRating }
 
 func (s *Server) Start() error {
 	s.logger.Info("Browser gateway starting", zap.String("addr", s.config.Address()))

@@ -35,7 +35,7 @@ Skill `prod` đọc và cập nhật bảng này. Trạng thái: chưa, một ph
 | 11 | Tính năng lớn | 8, 9 | dừng | Boss thế giới chờ file `CallBack.as` đầy đủ. Nhiệm vụ tự động, Ma tâm, huân chương hoãn vì chưa ai dùng được, lý do ở [bảng phạm vi](../research/2026-12-23_03_LAUNCH_SCOPE_RESEARCH.md) |
 | 12 | Client mới | 2 | đang làm | Nền tảng H5. Phần server đợt 1 và 2 xong ([browser-gateway.md](browser-gateway.md)); client viết ở luồng riêng |
 | 13 | Thanh toán | 7 | chưa | |
-| 14 | Tuân thủ | 5 | một phần | [Bảng yêu cầu](../research/2026-12-23_02_VIETNAM_COMPLIANCE_RESEARCH.md) theo NĐ 147. Còn: luật dữ liệu cá nhân, toàn bộ phần mã, bản nháp điều khoản |
+| 14 | Tuân thủ | 5 | xong phần mã | [compliance.md](compliance.md), [bảng yêu cầu](../research/2026-12-23_02_VIETNAM_COMPLIANCE_RESEARCH.md). Còn: luật sư đọc bảng và bốn bản nháp; SMS thật; bật `identity_required` trước khi mở; client hiện nhãn tuổi |
 | 15 | Giám sát và sao lưu | 6, 7 | gần xong | Có số đo, `/health` thật, báo lỗi, sao lưu liên tục mã hóa, đã diễn tập khôi phục (`docs/memory/monitoring.md`, `database.md`, `runbook.md`). Còn chờ chủ dự án: địa chỉ webhook, nơi chứa bản sao ngoài máy, cho phép tải Prometheus và Grafana, diễn tập trên máy trống |
 | 16 | Thử tải, chống gian lận | 6, 15 | gần xong | [load-test.md](load-test.md): khoảng 1.600 người trên 2 nhân, giới hạn 1.500, 640 lệnh chịu được dữ liệu rác. Còn: kết quả chạy bền 12 giờ (bắt đầu 2026-12-23 14:10) |
 | 17 | Triển khai | 4, 15, 16 | chưa | |

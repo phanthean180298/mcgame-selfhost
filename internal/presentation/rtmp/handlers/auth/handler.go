@@ -105,6 +105,7 @@ type Handler struct {
 	premiumService      *appactivity.PremiumService
 	buffService         *appbuff.Service
 	configStore         *store.Store
+	playTime            PlayTime
 	accountRepo         domainauth.AccountRepository
 	socialService       BlacklistProvider
 	logger              *zap.Logger
@@ -146,6 +147,14 @@ func (h *Handler) SetRTMPServer(server *rtmp.Server) {
 		h.waitingLine = admission.NewQueue(server.OnlineAccounts)
 		server.SetAccountLeft(h.waitingLine.Left)
 	}
+}
+
+type PlayTime interface {
+	Admit(ctx context.Context, accountID string) error
+}
+
+func (h *Handler) SetPlayTime(playTime PlayTime) {
+	h.playTime = playTime
 }
 
 func (h *Handler) SetPresenceStore(store *redisstore.SocialPresenceStore) {

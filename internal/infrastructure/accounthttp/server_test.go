@@ -16,8 +16,9 @@ import (
 )
 
 type fakeAccounts struct {
-	err error
-	ip  string
+	err    error
+	ip     string
+	closed bool
 }
 
 func (f *fakeAccounts) StartRegistration(_ context.Context, _ account.Registration, ip string) (string, error) {
@@ -36,9 +37,19 @@ func (f *fakeAccounts) ChangePassword(context.Context, string, string, string, s
 }
 func (f *fakeAccounts) SignOutEverywhere(context.Context, string, string, string) error { return f.err }
 
+func (f *fakeAccounts) PersonalData(context.Context, string, string, string) ([]byte, error) {
+	return []byte(`{"identity":null}`), f.err
+}
+func (f *fakeAccounts) Close(context.Context, string, string, string) error {
+	f.closed = true
+	return f.err
+}
+
+func ageRating() string { return "16+" }
+
 func post(t *testing.T, accounts *fakeAccounts, path, site string, form url.Values) *httptest.ResponseRecorder {
 	t.Helper()
-	server, err := NewServer("", accounts, zap.NewNop())
+	server, err := NewServer("", accounts, ageRating, zap.NewNop())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,7 +58,7 @@ func post(t *testing.T, accounts *fakeAccounts, path, site string, form url.Valu
 	request.Header.Set("Sec-Fetch-Site", site)
 	request.Header.Set("X-Real-IP", "203.0.113.9")
 	response := httptest.NewRecorder()
-	server.handler().ServeHTTP(response, request)
+	server.http.Handler.ServeHTTP(response, request)
 	return response
 }
 
@@ -90,6 +101,54 @@ func TestSignOut_ShowsLockout(t *testing.T) {
 func TestChangePassword_RefusesDifferentRepeat(t *testing.T) {
 	form := url.Values{"username": {"a"}, "password": {"b"}, "new_password": {"one-password"}, "repeat": {"other"}}
 	if got := post(t, &fakeAccounts{}, "/account/password", "same-origin", form).Code; got != http.StatusBadRequest {
+		t.Fatalf("status = %d", got)
+	}
+}
+
+func TestDocuments_ShowDraftNoticeAndAgeRating(t *testing.T) {
+	server, err := NewServer("", &fakeAccounts{}, ageRating, zap.NewNop())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range documentNames {
+		response := httptest.NewRecorder()
+		server.http.Handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/account/"+name, nil))
+		body := response.Body.String()
+		if response.Code != http.StatusOK || !strings.Contains(body, "Bản nháp") || !strings.Contains(body, "16&#43;") || !strings.Contains(body, "<li>") {
+			t.Fatalf("%s: %d %s", name, response.Code, body)
+		}
+	}
+}
+
+func TestRegister_ConsentIsNotTickedInAdvance(t *testing.T) {
+	server, _ := NewServer("", &fakeAccounts{}, ageRating, zap.NewNop())
+	response := httptest.NewRecorder()
+	server.http.Handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/account/register", nil))
+	body := response.Body.String()
+	if !strings.Contains(body, `name="accept" type="checkbox"`) || strings.Contains(body, "checked") {
+		t.Fatal(body)
+	}
+}
+
+func TestClose_NeedsTheTick(t *testing.T) {
+	accounts := &fakeAccounts{}
+	form := url.Values{"username": {"a"}, "password": {"b"}}
+	if got := post(t, accounts, "/account/close", "same-origin", form).Code; got != http.StatusBadRequest || accounts.closed {
+		t.Fatalf("status %d, closed %v", got, accounts.closed)
+	}
+	form.Set("sure", "yes")
+	if got := post(t, accounts, "/account/close", "same-origin", form).Code; got != http.StatusOK || !accounts.closed {
+		t.Fatalf("status %d, closed %v", got, accounts.closed)
+	}
+}
+
+func TestData_IsADownload(t *testing.T) {
+	form := url.Values{"username": {"a"}, "password": {"b"}}
+	response := post(t, &fakeAccounts{}, "/account/data", "same-origin", form)
+	if !strings.HasPrefix(response.Header().Get("Content-Disposition"), "attachment") || response.Header().Get("Cache-Control") != "no-store" {
+		t.Fatal(response.Header())
+	}
+	if got := post(t, &fakeAccounts{err: pkgerrors.ErrInvalidCredentials}, "/account/data", "same-origin", form).Code; got != http.StatusUnauthorized {
 		t.Fatalf("status = %d", got)
 	}
 }

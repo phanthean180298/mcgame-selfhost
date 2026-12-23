@@ -48,8 +48,8 @@ func (r *PlayerLogRepository) RunCleanup(ctx context.Context, retentionDays func
 	defer ticker.Stop()
 	for {
 		days := max(retentionDays(), minLogRetentionDays)
-		if _, err := r.db.pool.Exec(ctx, "select player.purge_old_logs($1), player.purge_old_mails($1)", days); err != nil && ctx.Err() == nil {
-			r.logger.Error("Old logs and mails not cleaned up", zap.Error(err))
+		if _, err := r.db.pool.Exec(ctx, "select player.purge_old_logs($1), player.purge_old_mails($1), public.erase_closed_accounts($1)", days); err != nil && ctx.Err() == nil {
+			r.logger.Error("Old logs, mails and closed accounts not cleaned up", zap.Error(err))
 		}
 		select {
 		case <-ctx.Done():

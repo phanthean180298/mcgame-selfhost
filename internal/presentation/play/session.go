@@ -162,7 +162,7 @@ func (s *session) hello(r HelloRequest) (any, ErrorCode) {
 		return nil, CodeOldClient
 	}
 	s.state = greeted
-	return HelloReply{Protocol: ProtocolVersion, ServerTime: time.Now().UnixMilli()}, ""
+	return HelloReply{Protocol: ProtocolVersion, ServerTime: time.Now().UnixMilli(), AgeRating: s.server.ageRating()}, ""
 }
 
 func (s *session) signIn(r SignInRequest) (any, ErrorCode) {

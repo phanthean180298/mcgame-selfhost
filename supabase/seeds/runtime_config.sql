@@ -15,7 +15,10 @@ INSERT INTO "public"."server_settings" ("key","value","description") VALUES
     ('maintenance_mode',    'false'::jsonb, 'Block all logins when true'),
     ('login_enabled',       'true'::jsonb,  'Master login gate'),
     ('announcement_banner', '""'::jsonb,    'Banner shown on login (empty = none)'),
-    ('global_max_players',  '1500'::jsonb,  'Players in the game at once; the rest wait in line. 1500 suits 2 CPU cores. 0 means no limit')
+    ('global_max_players',  '1500'::jsonb,  'Players in the game at once; the rest wait in line. 1500 suits 2 CPU cores. 0 means no limit'),
+    ('identity_required',   'false'::jsonb, 'Only accounts with a verified name, birth date and phone may play. Must be true before opening to the public'),
+    ('minor_daily_minutes', '60'::jsonb,    'Minutes a day for players under 18 (Decree 147/2024). 0 removes the limit'),
+    ('age_rating',          '"16+"'::jsonb, 'Age rating shown to players: 18+, 16+, 12+ or 00+. Proposal, to be confirmed with the authority')
 ON CONFLICT ("key") DO NOTHING;
 
 INSERT INTO "public"."game_tuning" ("key","value","category","description") VALUES
@@ -25,7 +28,10 @@ INSERT INTO "public"."game_tuning" ("key","value","category","description") VALU
     ('schedule_boss_enabled',      'true'::jsonb, 'events',   'Scheduled world boss spawner'),
     ('schedule_boss_tick_seconds', '30'::jsonb,   'events',   'Tick interval in seconds'),
     ('feature_pk_enabled',         'true'::jsonb, 'features', 'Enable open PK'),
-    ('feature_marriage_enabled',   'true'::jsonb, 'features', 'Enable marriage system')
+    ('feature_marriage_enabled',   'true'::jsonb, 'features', 'Enable marriage system'),
+    ('feature_trade_enabled',         'false'::jsonb, 'features', 'Direct trade between players. Off until a lawyer confirms Decree 147, article 57(5)'),
+    ('feature_auction_enabled',       'false'::jsonb, 'features', 'Auction between players. Off until a lawyer confirms Decree 147, article 57(5)'),
+    ('feature_gold_transfer_enabled', 'false'::jsonb, 'features', 'Gold inside a trade. Needs feature_trade_enabled too. Off until a lawyer confirms')
 ON CONFLICT ("key") DO NOTHING;
 
 INSERT INTO "public"."gm_settings" ("key","value","description") VALUES

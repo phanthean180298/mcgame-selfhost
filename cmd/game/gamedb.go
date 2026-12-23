@@ -1,5 +1,6 @@
 // Game database access (port of the matching steps in docker/utils/game.sh): the password of the
-// game_server role the game connects as, and the test accounts loaded outside production.
+// game_server role the game connects as, the key of the identity records (losing it makes them
+// unreadable for good), and the test accounts loaded outside production.
 package main
 
 import (
@@ -10,17 +11,22 @@ import (
 	"strings"
 )
 
-const gameDBPasswordKey = "GAME_DB_PASSWORD"
+const (
+	gameDBPasswordKey = "GAME_DB_PASSWORD"
+	identityKeyKey    = "GAME_IDENTITY_KEY"
+)
 
-func ensureGameDBPassword(env *envFile) error {
-	if env.get(gameDBPasswordKey) != "" {
-		return nil
+func ensureGameSecrets(env *envFile) error {
+	for _, key := range []string{gameDBPasswordKey, identityKeyKey} {
+		if env.get(key) != "" {
+			continue
+		}
+		secret, err := genHex(32)
+		if err != nil {
+			return err
+		}
+		env.set(key, secret)
 	}
-	password, err := genHex(32)
-	if err != nil {
-		return err
-	}
-	env.set(gameDBPasswordKey, password)
 	return env.save()
 }
 
