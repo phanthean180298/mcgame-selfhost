@@ -225,3 +225,10 @@ Special item RPCs: `changeNameByCard`, `changeCharSex`, `useGoodCard`, `useWeddi
 Temp bag rewards: effect handlers can set `TempBagItems` in result, dispatched as `warnTemporaryBag` callback.
 
 Research: `docs/research/2026-04-08_01_USEITEM_HYBRID_ARCHITECTURE_RESEARCH.md`
+
+## Point items and bulk use
+
+- `internal/application/item/effect_points.go` maps double-click items to the point amount their own text states (divine points, pet talent, natural energy, pet arena, rune exp, hero score, Ma Năng, explorer points, seal dust, obsidian, crystals, soul exp, medal exp). They used to be refused.
+- `spirituality`, `soulExp` and `medalExp` are unknown to the client's `onAddMoney`, so they go out through `onUPP` plus a text note.
+- Not done: 3815, 5343, 2796 (text gives no amount), merit items 1083–1086, 1453, 4134 (no merit balance on the server), 5967, 5968, 6612, 4905, 4906 (target unclear).
+- `useMultiItem` (`use_multi.go`) merges every unit's grants and sends them; it used to drop everything but HP and MP. It stops at the first failure and consumes only the units that worked. Choice boxes are refused in bulk.

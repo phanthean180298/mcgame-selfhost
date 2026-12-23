@@ -317,6 +317,10 @@ func (h *Handler) FinishQuest(ctx *rtmp.RPCContext, args []interface{}) (interfa
 			}
 		}
 
+		if points, ok := rewards["spirituality"].(string); ok {
+			_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"spirituality": points})
+		}
+
 		if newCL, ok := rewards["classRankUp"].(int); ok {
 			_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"cl": newCL})
 		}

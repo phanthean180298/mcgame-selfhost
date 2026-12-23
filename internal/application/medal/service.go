@@ -111,6 +111,21 @@ func (s *Service) AddMedalToBag(ctx context.Context, charID int64, tid, count in
 	return slot, entry.N, nil
 }
 
+func (s *Service) AddExp(ctx context.Context, charID int64, amount int) (int, error) {
+	if amount <= 0 {
+		return 0, ErrInvalidArgs
+	}
+	state, err := s.loadState(ctx, charID)
+	if err != nil {
+		return 0, err
+	}
+	state.Exp += amount
+	if err := s.saveState(ctx, charID, state); err != nil {
+		return 0, err
+	}
+	return state.Exp, nil
+}
+
 type MoveResult struct {
 	Type       int
 	JoinTid    int

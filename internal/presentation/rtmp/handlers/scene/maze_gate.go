@@ -14,9 +14,22 @@ import (
 	"go.uber.org/zap"
 )
 
+const (
+	mazeFirstMap   = 2007
+	mazeLastMap    = 2009
+	clientCopyBase = 2000000
+)
+
 type mazeGates interface {
 	TakeMazeGate(ctx *rtmp.RPCContext, characterID int64, mapID, gateID int) (bool, error)
 	ShowMazeGates(ctx context.Context, conn *rtmp.Connection, characterID int64, mapID int)
+}
+
+func mazeCopyID(mapID int, characterID int64) int64 {
+	if mapID < mazeFirstMap || mapID > mazeLastMap {
+		return -1
+	}
+	return clientCopyBase + characterID
 }
 
 func (h *Handler) SetMazeGates(maze mazeGates) {
@@ -48,7 +61,7 @@ func (h *Handler) MoveCharacter(ctx *rtmp.RPCContext, characterID int64, mapID, 
 		h.logger.Warn("maze scene not reset", zap.Int64("character_id", characterID), zap.Error(err))
 	}
 	ctx.Connection.ResetSceneEntryRateLimits()
-	if err := ctx.Connection.SendCallback("onSceneEnter", mapID, x, y, -1); err != nil {
+	if err := ctx.Connection.SendCallback("onSceneEnter", mapID, x, y, mazeCopyID(mapID, characterID)); err != nil {
 		return err
 	}
 	h.scenePopulationDeps().PushOnCreateChars(ctx.Context, ctx.Connection, channelID, mapID, characterID)

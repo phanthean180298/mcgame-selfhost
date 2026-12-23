@@ -1404,6 +1404,12 @@ func (s *Service) applyRewardsWith(ctx context.Context, charID int64, questID in
 		currencyChanges["moneyBind"] += bonusSilver
 	}
 
+	if bonus.spirit > 0 {
+		if points, ok := character.LookupGameKVAccessor(character.CurrencySpirituality); ok {
+			points.Set(char, points.Get(char)+bonus.spirit)
+		}
+	}
+
 	oldClassRank := char.ClassRank
 	char.QuestN++
 	if isClassQuest && char.ClassRank < classRankMax {
@@ -1454,6 +1460,9 @@ func (s *Service) applyRewardsWith(ctx context.Context, charID int64, questID in
 	if activePetReward != nil {
 		rewards["activePet"] = activePetReward
 		rewards["activePetLevelUp"] = activePetLeveledUp
+	}
+	if bonus.spirit > 0 {
+		rewards["spirituality"] = char.Spirituality
 	}
 	if char.ClassRank != oldClassRank {
 		rewards["classRankUp"] = char.ClassRank

@@ -3,7 +3,7 @@
 // experience per round); silver, promised by two loops, keeps the tenth part that the client's sweep table pays
 // next to its experience. The 200 round loop climbs inside every ten rounds and a little with each ten, and gives
 // the items its notes name. The mystery chest is left out: nothing says what is in it.
-// The divine loop promises divine points, which are not paid here.
+// The divine loop pays divine points instead, a guess of 1000 per round (the first artifact level costs 100000).
 package quest
 
 import (
@@ -25,6 +25,8 @@ const (
 	guildLoop        = 2
 	practiceLoop     = 6
 	demonLoop        = 16
+	divineLoop       = 7
+	divineStep       = 1000
 	fiveGradeBox     = 6997
 	finestSoulStone  = 1662
 	blackTurtlePill  = 408
@@ -35,6 +37,7 @@ type loopBonus struct {
 	exp    float64
 	silver float64
 	petExp bool
+	spirit int64
 	items  []*models.QuestAwardTemplate
 }
 
@@ -49,6 +52,8 @@ func loopBonusFor(loopID, round int) loopBonus {
 		return loopBonus{exp: loopExpStep * float64(round)}
 	case petLoop:
 		return loopBonus{exp: loopExpStep * float64(round), petExp: true}
+	case divineLoop:
+		return loopBonus{spirit: divineStep * int64(round)}
 	case orderLoop:
 		exp := loopExpStep * float64(round)
 		return loopBonus{exp: exp, silver: exp * loopSilverShare}

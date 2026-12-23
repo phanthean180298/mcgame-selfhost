@@ -62,6 +62,10 @@ func (h *questItemEffectHandler) Apply(ctx context.Context, uctx *UseContext, ch
 		return h.petBagHandler.Apply(ctx, uctx, char, it, tpl)
 	}
 
+	if points := (&pointEffectHandler{service: h.service}); points.CanHandle(tpl) {
+		return points.Apply(ctx, uctx, char, it, tpl)
+	}
+
 	return nil, pkgerrors.ErrCannotUseItem
 }
 

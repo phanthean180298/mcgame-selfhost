@@ -1281,18 +1281,9 @@ func (s *Service) UseMultiItem(ctx context.Context, char *character.Character, s
 		tpl = s.gameDataRec.GetItem(it.TemplateID)
 	}
 
-	totalHPHealed := 0
-	totalMPRestored := 0
-
-	for i := 0; i < count; i++ {
-		if tpl != nil {
-			effectResult, err := s.applyItemEffect(ctx, nil, char, it, tpl)
-			if err != nil {
-				return nil, err
-			}
-			totalHPHealed += effectResult.HPHealed
-			totalMPRestored += effectResult.MPRestored
-		}
+	merged, count, err := s.applyRepeated(ctx, char, it, tpl, count)
+	if err != nil {
+		return nil, err
 	}
 
 	// Update stack count
@@ -1312,21 +1303,14 @@ func (s *Service) UseMultiItem(ctx context.Context, char *character.Character, s
 		zap.Int64("item_id", it.ID),
 		zap.Int("template_id", it.TemplateID),
 		zap.Int("count", count),
-		zap.Int("hp_healed", totalHPHealed),
-		zap.Int("mp_restored", totalMPRestored))
+		zap.Int("hp_healed", merged.HPHealed),
+		zap.Int("mp_restored", merged.MPRestored))
 
-	result := map[string]interface{}{
-		"consumed":  count,
-		"remaining": it.StackCount,
-		"item_id":   it.ID,
-	}
-
-	if totalHPHealed > 0 {
-		result["hp_healed"] = totalHPHealed
-	}
-	if totalMPRestored > 0 {
-		result["mp_restored"] = totalMPRestored
-	}
+	result := s.effectResultToMap(merged)
+	result["consumed"] = count
+	result["remaining"] = it.StackCount
+	result["item_id"] = it.ID
+	result["item"] = it
 
 	return result, nil
 }

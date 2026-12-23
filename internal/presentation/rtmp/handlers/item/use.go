@@ -256,7 +256,12 @@ func (h *Handler) UseMultiItem(ctx *rtmp.RPCContext, args []interface{}) (interf
 		if itemID, ok := result["item_id"].(int64); ok {
 			ctx.Connection.SendCallback("onDelCharactorSlot", float64(itemID), slotID)
 		}
+	} else if left, ok := result["item"].(*domainitem.Item); ok {
+		ctx.Connection.SendCallback("onAddCharactorSlot", h.itemDTO(left))
 	}
+	delete(result, "item")
+	h.sendEffectCallbacks(ctx, result, char)
+	used, _ := result["consumed"].(int)
 
 	h.logger.Info("Multi item used",
 		zap.Int64("character_id", charID),
@@ -266,8 +271,7 @@ func (h *Handler) UseMultiItem(ctx *rtmp.RPCContext, args []interface{}) (interf
 
 	return map[string]interface{}{
 		"success": true,
-		"count":   num,
-		"result":  result,
+		"count":   used,
 	}, nil
 }
 

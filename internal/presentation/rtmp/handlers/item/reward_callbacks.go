@@ -4,6 +4,8 @@
 package item
 
 import (
+	"fmt"
+
 	"strconv"
 
 	appitem "mcgame-server/internal/application/item"
@@ -14,6 +16,12 @@ import (
 
 	"go.uber.org/zap"
 )
+
+var propertyOnlyCurrencies = map[string]bool{
+	"spirituality": true,
+	"soulExp":      true,
+	"medalExp":     true,
+}
 
 func (h *Handler) sendStructuredRewardCallbacks(ctx *rtmp.RPCContext, result map[string]interface{}, char *domainchar.Character) {
 	if h == nil || ctx == nil || ctx.Connection == nil || result == nil || char == nil {
@@ -41,6 +49,11 @@ func (h *Handler) sendStructuredRewardCallbacks(ctx *rtmp.RPCContext, result map
 	if grants, ok := result["granted_currencies"].([]appitem.GrantedCurrencyResult); ok {
 		for _, grant := range grants {
 			if grant.ClientKey == "" || grant.Delta <= 0 {
+				continue
+			}
+			if propertyOnlyCurrencies[grant.ClientKey] {
+				_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{grant.ClientKey: grant.Total})
+				ctx.Connection.SendCallback("onSystemMidMsgOrNote", fmt.Sprintf("Nhận %d %s", grant.Delta, grant.Label))
 				continue
 			}
 			_ = ctx.Connection.SendCallback(

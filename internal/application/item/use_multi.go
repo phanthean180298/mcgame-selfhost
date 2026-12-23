@@ -1,0 +1,70 @@
+// Open-sourced by BaoLT
+
+// Repeated use of one stack: runs the item effect once per unit and merges what
+// each use granted. A failure after the first unit stops the run, so only the
+// units that took effect are consumed. Choice boxes need the player to pick, so
+// they cannot be opened in bulk.
+package item
+
+import (
+	"context"
+
+	"mcgame-server/internal/domain/character"
+	"mcgame-server/internal/domain/item"
+	"mcgame-server/internal/gamedata/models"
+	pkgerrors "mcgame-server/pkg/errors"
+)
+
+func (s *Service) applyRepeated(ctx context.Context, char *character.Character, it *item.Item, tpl *models.ItemTemplateTemplate, count int) (*ItemEffectResult, int, error) {
+	merged := NewEffectResult()
+	if tpl == nil {
+		return merged, count, nil
+	}
+	uctx := &UseContext{}
+	uctx.EffectiveMaxHP, uctx.EffectiveMaxMP = s.computeEffectiveMax(ctx, char)
+	for used := 0; used < count; used++ {
+		step, err := s.applyItemEffect(ctx, uctx, char, it, tpl)
+		if err == nil && step.GiftBox != nil {
+			err = pkgerrors.ErrCannotUseItem
+		}
+		if err != nil {
+			if used == 0 {
+				return nil, 0, err
+			}
+			return merged, used, nil
+		}
+		merged.absorb(step)
+	}
+	return merged, count, nil
+}
+
+func (r *ItemEffectResult) absorb(step *ItemEffectResult) {
+	r.HPHealed += step.HPHealed
+	r.MPRestored += step.MPRestored
+	r.GrantedItems = append(r.GrantedItems, step.GrantedItems...)
+	r.Pets = append(r.Pets, step.Pets...)
+	r.UpdatedPets = append(r.UpdatedPets, step.UpdatedPets...)
+	r.TempBagItems = append(r.TempBagItems, step.TempBagItems...)
+	r.GrantedTitles = append(r.GrantedTitles, step.GrantedTitles...)
+	r.GrantedSkillIDs = append(r.GrantedSkillIDs, step.GrantedSkillIDs...)
+	r.GrantedBuffs = append(r.GrantedBuffs, step.GrantedBuffs...)
+	r.GrantedMedals = append(r.GrantedMedals, step.GrantedMedals...)
+	r.RefreshCharacterView = r.RefreshCharacterView || step.RefreshCharacterView
+	for _, grant := range step.GrantedCurrencies {
+		r.absorbCurrency(grant)
+	}
+	if step.Message != "" {
+		r.Message = step.Message
+	}
+}
+
+func (r *ItemEffectResult) absorbCurrency(grant GrantedCurrencyResult) {
+	for i := range r.GrantedCurrencies {
+		if r.GrantedCurrencies[i].ClientKey == grant.ClientKey {
+			r.GrantedCurrencies[i].Delta += grant.Delta
+			r.GrantedCurrencies[i].Total = grant.Total
+			return
+		}
+	}
+	r.GrantedCurrencies = append(r.GrantedCurrencies, grant)
+}
