@@ -32,6 +32,7 @@ func (s *Service) AggregatePetBonuses(ctx context.Context, petID int64) (domainp
 
 	s.applyPetTalentBonuses(&skillBonuses, featureStates[domainfeature.FeaturePetTalent])
 	s.applyPetStoneBonuses(&skillBonuses, featureStates[domainfeature.FeaturePetStone])
+	s.applyPetSoulBonuses(&skillBonuses, featureStates[domainfeature.FeaturePetSoul])
 
 	return equipmentBonuses, skillBonuses
 }

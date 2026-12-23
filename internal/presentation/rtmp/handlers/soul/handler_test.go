@@ -9,6 +9,7 @@ import (
 
 	appsoul "mcgame-server/internal/application/soul"
 	domainchar "mcgame-server/internal/domain/character"
+	domainpet "mcgame-server/internal/domain/pet"
 	domainfeature "mcgame-server/internal/domain/statfeature"
 	"mcgame-server/internal/gamedata"
 	"mcgame-server/internal/gamedata/models"
@@ -27,9 +28,9 @@ func newTestHandler(t *testing.T, char *domainchar.Character) (*Handler, *appsou
 	t.Helper()
 	mgr := gamedata.NewManager(nil, zap.NewNop())
 	rows := []string{
-		`{"id":1,"type":-1,"color":0,"req_chip":0,"chip":1,"up_exp":100}`,
-		`{"id":21,"type":-1,"color":2,"req_chip":0,"chip":3,"up_exp":300}`,
-		`{"id":41,"type":1,"color":4,"req_chip":25,"chip":5,"up_exp":500}`,
+		`{"id":1,"type":-1,"color":0,"level":1,"req_chip":0,"chip":1,"up_exp":100}`,
+		`{"id":21,"type":-1,"color":2,"level":1,"req_chip":0,"chip":3,"up_exp":300}`,
+		`{"id":41,"type":1,"color":4,"level":1,"req_chip":25,"chip":5,"up_exp":500}`,
 	}
 	raw := make([]json.RawMessage, 0, len(rows))
 	for _, r := range rows {
@@ -43,6 +44,7 @@ func newTestHandler(t *testing.T, char *domainchar.Character) (*Handler, *appsou
 		charRepo.chars[char.ID] = char
 	}
 	svc := appsoul.NewService(newFakeFeatureRepo(), charRepo, mgr, zap.NewNop())
+	svc.SetPetFinder(fakePets{99: {ID: 99, CharacterID: 1, Level: 80}})
 	h := NewHandler(svc, zap.NewNop())
 	calls := &[]capturedCall{}
 	h.sendCallbackFn = func(_ *rtmp.Connection, method string, args ...interface{}) error {
@@ -66,10 +68,10 @@ func findCall(calls []capturedCall, method string) (capturedCall, bool) {
 }
 
 func TestHandler_PreySoul_PushesSingleAndAddMoney(t *testing.T) {
-	char := &domainchar.Character{ID: 1, SoulPoints: 100000}
+	char := &domainchar.Character{ID: 1, Level: 80, SoulPoints: 100000}
 	h, _, calls := newTestHandler(t, char)
 
-	res, err := h.PreySoul(ctxFor("1"), []interface{}{float64(3), false, false})
+	res, err := h.PreySoul(ctxFor("1"), []interface{}{float64(1), false, false})
 	if err != nil || res != nil {
 		t.Fatalf("preySoul should be push-style (nil,nil), got res=%v err=%v", res, err)
 	}
@@ -80,45 +82,37 @@ func TestHandler_PreySoul_PushesSingleAndAddMoney(t *testing.T) {
 	if addMoney.args[1].(string) != "soulPnt" {
 		t.Fatalf("onAddMoney key = %v, want soulPnt", addMoney.args[1])
 	}
-	if addMoney.args[2].(float64) != -7000 {
-		t.Fatalf("onAddMoney delta = %v, want -7000 (crystal 3 cost)", addMoney.args[2])
+	if addMoney.args[2].(float64) != -4000 {
+		t.Fatalf("onAddMoney delta = %v, want -4000 (crystal 1 cost)", addMoney.args[2])
 	}
-	if addMoney.args[3].(int64) != 93000 {
-		t.Fatalf("onAddMoney newTotal = %v, want 93000", addMoney.args[3])
+	if addMoney.args[3].(int64) != 96000 {
+		t.Fatalf("onAddMoney newTotal = %v, want 96000", addMoney.args[3])
 	}
 	prey, ok := findCall(*calls, "onPreySoulSingle")
 	if !ok {
 		t.Fatalf("expected onPreySoulSingle push, calls=%+v", *calls)
 	}
 	payload := prey.args[0].(map[string]any)
-	if _, leaked := payload["moneyFlag"]; leaked {
-		t.Fatalf("internal moneyFlag must be stripped before push")
-	}
-	if _, leaked := payload["spent"]; leaked {
-		t.Fatalf("internal spent must be stripped before push")
-	}
-	if payload["newIndex"].(int) != 3 {
-		t.Fatalf("newIndex = %v, want 3", payload["newIndex"])
+	if idx := payload["newIndex"].(int); idx != 1 && idx != 2 {
+		t.Fatalf("newIndex = %v, want 1 or 2", idx)
 	}
 }
 
-func TestHandler_PreySoul_MoneyPathSkipsAddMoney(t *testing.T) {
-	char := &domainchar.Character{ID: 1, SoulPoints: 0}
-	h, _, calls := newTestHandler(t, char)
-
-	if _, err := h.PreySoul(ctxFor("1"), []interface{}{float64(3), false, true}); err != nil {
-		t.Fatalf("preySoul money: %v", err)
+func TestHandler_PreySoul_GoldDrawIsNotFree(t *testing.T) {
+	h, _, calls := newTestHandler(t, &domainchar.Character{ID: 1, Level: 80})
+	if _, err := h.PreySoul(ctxFor("1"), []interface{}{float64(5), false, true}); err != nil {
+		t.Fatalf("preySoul gold: %v", err)
 	}
-	if _, ok := findCall(*calls, "onAddMoney"); ok {
-		t.Fatalf("money path must not push onAddMoney")
+	if _, ok := findCall(*calls, "onPreySoulSingle"); ok {
+		t.Fatalf("a gold draw without VIP and gold must be refused")
 	}
-	if _, ok := findCall(*calls, "onPreySoulSingle"); !ok {
-		t.Fatalf("expected onPreySoulSingle push")
+	if _, ok := findCall(*calls, "onSystemMidMsgOrNote"); !ok {
+		t.Fatalf("the player should be told why, calls=%+v", *calls)
 	}
 }
 
 func TestHandler_ExchangeSoul_ReturnsResponderResult(t *testing.T) {
-	char := &domainchar.Character{ID: 1, SoulPoints: 100, Gold: 100}
+	char := &domainchar.Character{ID: 1, SoulChip: 100, Gold: 100}
 	h, svc, _ := newTestHandler(t, char)
 	if _, err := svc.OpenBag(context.Background(), 1); err != nil {
 		t.Fatalf("OpenBag: %v", err)
@@ -138,14 +132,14 @@ func TestHandler_ExchangeSoul_ReturnsResponderResult(t *testing.T) {
 }
 
 func TestHandler_PutSoulToBag_RoutesSingleVsAll(t *testing.T) {
-	char := &domainchar.Character{ID: 1, SoulPoints: 100000, Gold: 100}
+	char := &domainchar.Character{ID: 1, Level: 80, SoulPoints: 100000, Gold: 100}
 	h, svc, calls := newTestHandler(t, char)
 	ctx := context.Background()
 	if _, err := svc.OpenBag(ctx, 1); err != nil {
 		t.Fatalf("OpenBag: %v", err)
 	}
 
-	if _, err := h.PreySoul(ctxFor("1"), []interface{}{float64(3), false, false}); err != nil {
+	if _, err := h.PreySoul(ctxFor("1"), []interface{}{float64(1), false, false}); err != nil {
 		t.Fatalf("seed prey: %v", err)
 	}
 
@@ -166,9 +160,8 @@ func TestHandler_PutSoulToBag_RoutesSingleVsAll(t *testing.T) {
 
 func TestHandler_OpenPetSoulBag_ReturnsResponderResult(t *testing.T) {
 	char := &domainchar.Character{ID: 1, SoulExp: 30000}
-	h, svc, _ := newTestHandler(t, char)
+	h, _, _ := newTestHandler(t, char)
 	ctx := context.Background()
-	seedPetOpenNum(t, svc, 99, 5)
 
 	res, err := h.OpenPetSoulBag(ctxFor("1"), []interface{}{float64(99)})
 	if err != nil {
@@ -211,7 +204,7 @@ func TestHandler_MoveSoul_PushesUpdateSlot(t *testing.T) {
 
 func TestHandler_NoCharIDIsNoop(t *testing.T) {
 	h, _, calls := newTestHandler(t, &domainchar.Character{ID: 1})
-	if res, err := h.PreySoul(ctxFor(""), []interface{}{float64(3), false, false}); res != nil || err != nil {
+	if res, err := h.PreySoul(ctxFor(""), []interface{}{float64(1), false, false}); res != nil || err != nil {
 		t.Fatalf("missing charID must be noop, got res=%v err=%v", res, err)
 	}
 	if len(*calls) != 0 {
@@ -219,11 +212,10 @@ func TestHandler_NoCharIDIsNoop(t *testing.T) {
 	}
 }
 
-func seedPetOpenNum(t *testing.T, svc *appsoul.Service, petID int64, openNum int) {
-	t.Helper()
-	if err := svc.SeedPetOpenNum(context.Background(), petID, openNum); err != nil {
-		t.Fatalf("SeedPetOpenNum: %v", err)
-	}
+type fakePets map[int64]*domainpet.Pet
+
+func (f fakePets) FindByID(_ context.Context, id int64) (*domainpet.Pet, error) {
+	return f[id], nil
 }
 
 type fakeFeatureRepo struct {

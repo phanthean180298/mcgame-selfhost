@@ -79,20 +79,8 @@ func putBagFail(failType int) map[string]any {
 	return map[string]any{"f": 0, "type": failType}
 }
 
-func (s *Service) SeedPetOpenNum(ctx context.Context, petID int64, openNum int) error {
-	state, err := s.loadPetState(ctx, petID)
-	if err != nil {
-		return err
-	}
-	if openNum < 0 {
-		openNum = 0
-	}
-	state.OpenNum = openNum
-	return s.savePetState(ctx, petID, state)
-}
-
 func (s *Service) OpenPetSoulBag(ctx context.Context, charID, petID int64) (map[string]any, error) {
-	state, err := s.loadPetState(ctx, petID)
+	state, err := s.ownedPetSoul(ctx, charID, petID)
 	if err != nil {
 		return nil, err
 	}

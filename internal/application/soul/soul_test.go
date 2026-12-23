@@ -5,6 +5,7 @@ package soul
 import (
 	"context"
 	"encoding/json"
+	"math"
 	"testing"
 
 	domainchar "mcgame-server/internal/domain/character"
@@ -109,8 +110,8 @@ func newTestService(t *testing.T, char *domainchar.Character) (*Service, *fakeCh
 	t.Helper()
 	mgr := gamedata.NewManager(nil, zap.NewNop())
 	rows := []string{
-		`{"id":94,"type":1,"level":1,"up_exp":500,"chip":3}`,
-		`{"id":95,"type":1,"level":2,"up_exp":1200,"chip":7}`,
+		`{"id":94,"type":1,"level":1,"exp":20,"up_exp":500,"chip":3}`,
+		`{"id":95,"type":1,"level":2,"exp":20,"up_exp":1200,"chip":7}`,
 	}
 	raw := make([]json.RawMessage, 0, len(rows))
 	for _, r := range rows {
@@ -242,33 +243,55 @@ func TestService_LockSoul_Toggle(t *testing.T) {
 	}
 }
 
-func TestService_SoulLevelUp_MovesExpFromPoolToGem(t *testing.T) {
-	char := &domainchar.Character{ID: 1, SoulExp: 600}
-	svc, charRepo := newTestService(t, char)
+func TestService_SoulLevelUp_RaisesLevelAndStopsAtTop(t *testing.T) {
+	svc, charRepo := newTestService(t, &domainchar.Character{ID: 1, SoulExp: 5000})
 	ctx := context.Background()
-	_ = svc.AddSoulToSlot(ctx, 1, 1, 94, 0)
+	_ = svc.AddSoulToSlot(ctx, 1, 1, 94, 120)
 
 	soulData, soulExp, err := svc.SoulLevelUp(ctx, 1, 1)
 	if err != nil {
 		t.Fatalf("SoulLevelUp: %v", err)
 	}
-	if soulExp != 100 {
-		t.Fatalf("remaining soulExp = %d, want 100 (600-500)", soulExp)
+	if soulExp != 4620 || charRepo.chars[1].SoulExp != 4620 {
+		t.Fatalf("remaining soulExp = %d, want 4620 (5000-(500-120))", soulExp)
 	}
-	if charRepo.chars[1].SoulExp != 100 {
-		t.Fatalf("persisted soulExp = %d, want 100", charRepo.chars[1].SoulExp)
+	if soulData["sid"].(int) != 95 || soulData["exp"].(int64) != 0 {
+		t.Fatalf("gem after level up = %+v, want sid 95 exp 0", soulData)
 	}
-	if soulData["exp"].(int64) != 500 {
-		t.Fatalf("gem exp = %v, want 500", soulData["exp"])
+	if _, _, err := svc.SoulLevelUp(ctx, 1, 1); err != ErrSoulMaxLevel {
+		t.Fatalf("no next row: want ErrSoulMaxLevel, got %v", err)
 	}
+}
 
+func TestService_SoulLevelUp_NeedsExp(t *testing.T) {
+	svc, _ := newTestService(t, &domainchar.Character{ID: 1, SoulExp: 499})
+	ctx := context.Background()
+	_ = svc.AddSoulToSlot(ctx, 1, 1, 94, 0)
 	if _, _, err := svc.SoulLevelUp(ctx, 1, 1); err != ErrInsufficientExp {
-		t.Fatalf("expected ErrInsufficientExp after pool drained, got %v", err)
+		t.Fatalf("want ErrInsufficientExp, got %v", err)
+	}
+}
+
+func TestService_PutInToExp_TakesShareOfNeed(t *testing.T) {
+	svc, _ := newTestService(t, &domainchar.Character{ID: 1, SoulExp: 1000})
+	ctx := context.Background()
+	_ = svc.AddSoulToSlot(ctx, 1, 1, 94, 100)
+	soulData, left, err := svc.PutInToExp(ctx, 1, 1, 0.5)
+	if err != nil {
+		t.Fatalf("PutInToExp: %v", err)
+	}
+	if soulData["exp"].(int64) != 300 || left != 800 {
+		t.Fatalf("gem exp = %v left = %d, want 300 and 800", soulData["exp"], left)
+	}
+	for _, share := range []float64{0, -1, 1.5, math.NaN(), math.Inf(1)} {
+		if _, _, err := svc.PutInToExp(ctx, 1, 1, share); err == nil {
+			t.Fatalf("share %v should be refused", share)
+		}
 	}
 }
 
 func TestService_TransformExp_DissolveYield(t *testing.T) {
-	char := &domainchar.Character{ID: 1, SoulExp: 0, SoulPoints: 0}
+	char := &domainchar.Character{ID: 1, SoulExp: 0}
 	svc, charRepo := newTestService(t, char)
 	ctx := context.Background()
 	_ = svc.AddSoulToSlot(ctx, 1, 1, 94, 250)
@@ -277,11 +300,11 @@ func TestService_TransformExp_DissolveYield(t *testing.T) {
 	if err != nil {
 		t.Fatalf("TransformExp: %v", err)
 	}
-	if charRepo.chars[1].SoulExp != 250 {
-		t.Fatalf("soulExp after dissolve = %d, want 250 (recovered gem exp)", charRepo.chars[1].SoulExp)
+	if charRepo.chars[1].SoulExp != 270 {
+		t.Fatalf("soulExp after dissolve = %d, want 270 (own exp 20 + poured 250)", charRepo.chars[1].SoulExp)
 	}
-	if charRepo.chars[1].SoulPoints != 3 {
-		t.Fatalf("chip after dissolve = %d, want 3 (TBL_PET_SOUL.chip)", charRepo.chars[1].SoulPoints)
+	if charRepo.chars[1].SoulChip != 3 {
+		t.Fatalf("chip after dissolve = %d, want 3 (TBL_PET_SOUL.chip)", charRepo.chars[1].SoulChip)
 	}
 	if payload["index"].(int) != 1 {
 		t.Fatalf("dissolve index = %v, want 1", payload["index"])
@@ -301,5 +324,17 @@ func TestService_TransformExp_LockedBlocked(t *testing.T) {
 
 	if _, err := svc.TransformExp(ctx, 1, 1); err != ErrSlotLocked {
 		t.Fatalf("dissolve locked: want ErrSlotLocked, got %v", err)
+	}
+}
+
+func TestService_TransformExp_ReturnsEarlierLevels(t *testing.T) {
+	svc, charRepo := newTestService(t, &domainchar.Character{ID: 1})
+	ctx := context.Background()
+	_ = svc.AddSoulToSlot(ctx, 1, 1, 95, 30)
+	if _, err := svc.TransformExp(ctx, 1, 1); err != nil {
+		t.Fatalf("TransformExp: %v", err)
+	}
+	if charRepo.chars[1].SoulExp != 550 {
+		t.Fatalf("soulExp = %d, want 550 (20+500+30)", charRepo.chars[1].SoulExp)
 	}
 }

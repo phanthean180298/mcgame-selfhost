@@ -788,9 +788,11 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	lottoHandler.RegisterHandlers(dispatcher)
 
 	soulService := appsoul.NewService(statFeatureRepo, characterRepo, gameDataManager, log)
+	soulService.SetPetFinder(petRepo)
 	authHandler.SetSoulService(soulService)
 	petService.SetSoulProvider(soulService)
 	soulHandler := soulhandler.NewHandler(soulService, log)
+	soulHandler.SetPetDetails(petService)
 	soulHandler.RegisterHandlers(dispatcher)
 
 	tradeHandler := tradehandler.NewHandler(tradeService, charService, rtmpServer, log)

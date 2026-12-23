@@ -1,10 +1,9 @@
 // Open-sourced by BaoLT
 
 // Soul drag-swap (MoveSoul). The Flash client emits onUpdateSoulSlot{f,sid,newSid,type}
-// after a drag completes; the inbound request verb is UNCONFIRMED (no static literal in
-// the decompiled client — the DragableCanvas base builds it dynamically). We register the
-// most likely name (moveSoul, matching the moveMedal/movePRSChip/moveStoneBagToBag verb
-// family) and report it for live-log confirmation.
+// after a drag completes; the request is core.remote.moveSoul(from, to, petId) from
+// SoulSlot.dragDropHandler. Only opened slots of an owned pet can be used, and one pet
+// cannot hold two gems of the same kind (answer f=0, the client shows the reason).
 //
 // Slot ids > petSoulWireOffset address the selected pet's slots (the client strips the
 // offset). Type derives from the two endpoints:
@@ -19,6 +18,8 @@ import (
 	"context"
 	"sort"
 )
+
+const levelPetSlots = 8
 
 func sortedTempIndexes(bag map[int]int) []int {
 	idxs := make([]int, 0, len(bag))
@@ -43,40 +44,38 @@ func swapResult(sid, newSid, swapType int) map[string]any {
 }
 
 func (s *Service) MoveSoul(ctx context.Context, charID, petID int64, sid, newSid int) (map[string]any, error) {
-	switch {
-	case !isPetWire(sid) && !isPetWire(newSid):
-		return s.swapCharChar(ctx, charID, sid, newSid)
-	case isPetWire(sid) && isPetWire(newSid):
-		return s.swapPetPet(ctx, petID, sid, newSid)
-	case isPetWire(sid) && !isPetWire(newSid):
-		return s.swapPetFromBag(ctx, charID, petID, sid, newSid)
-	default:
-		return s.swapBagFromPet(ctx, charID, petID, sid, newSid)
-	}
-}
-
-func (s *Service) swapCharChar(ctx context.Context, charID int64, sid, newSid int) (map[string]any, error) {
-	state, err := s.loadCharState(ctx, charID)
-	if err != nil {
-		return nil, err
-	}
-	a, b := stripPetWire(sid), stripPetWire(newSid)
-	swapSlots(state.Slots, a, b)
-	if err := s.saveCharState(ctx, charID, state); err != nil {
-		return nil, err
-	}
-	return swapResult(sid, newSid, 1), nil
-}
-
-func (s *Service) swapPetPet(ctx context.Context, petID int64, sid, newSid int) (map[string]any, error) {
-	if petID <= 0 {
+	if sid == newSid {
 		return swapFail(), nil
 	}
-	state, err := s.loadPetState(ctx, petID)
+	charState, err := s.loadCharState(ctx, charID)
 	if err != nil {
 		return nil, err
 	}
+	if !isPetWire(sid) && !isPetWire(newSid) {
+		if !charSlotOpen(charState, sid) || !charSlotOpen(charState, newSid) {
+			return swapFail(), nil
+		}
+		swapSlots(charState.Slots, sid, newSid)
+		if err := s.saveCharState(ctx, charID, charState); err != nil {
+			return nil, err
+		}
+		return swapResult(sid, newSid, 1), nil
+	}
+	petState, err := s.ownedPetSoul(ctx, charID, petID)
+	if err != nil {
+		return nil, err
+	}
+	if isPetWire(sid) && isPetWire(newSid) {
+		return s.swapPetPet(ctx, petID, petState, sid, newSid)
+	}
+	return s.swapPetBag(ctx, charID, petID, charState, petState, sid, newSid)
+}
+
+func (s *Service) swapPetPet(ctx context.Context, petID int64, state *PetSoulState, sid, newSid int) (map[string]any, error) {
 	a, b := stripPetWire(sid), stripPetWire(newSid)
+	if !petSlotOpen(state, a) || !petSlotOpen(state, b) {
+		return swapFail(), nil
+	}
 	swapSlots(state.Slots, a, b)
 	if err := s.savePetState(ctx, petID, state); err != nil {
 		return nil, err
@@ -84,19 +83,17 @@ func (s *Service) swapPetPet(ctx context.Context, petID int64, sid, newSid int) 
 	return swapResult(sid, newSid, 2), nil
 }
 
-func (s *Service) swapPetFromBag(ctx context.Context, charID, petID int64, sid, newSid int) (map[string]any, error) {
-	if petID <= 0 {
+func (s *Service) swapPetBag(ctx context.Context, charID, petID int64, charState *CharSoulState, petState *PetSoulState, sid, newSid int) (map[string]any, error) {
+	swapType, petSlot, bagSlot := 3, stripPetWire(sid), newSid
+	if isPetWire(newSid) {
+		swapType, petSlot, bagSlot = 4, stripPetWire(newSid), sid
+	}
+	if !petSlotOpen(petState, petSlot) || !charSlotOpen(charState, bagSlot) {
 		return swapFail(), nil
 	}
-	charState, err := s.loadCharState(ctx, charID)
-	if err != nil {
-		return nil, err
+	if gem, ok := charState.Slots[bagSlot]; ok && s.sameKind(petState.Slots, gem.Sid, petSlot) {
+		return swapFail(), nil
 	}
-	petState, err := s.loadPetState(ctx, petID)
-	if err != nil {
-		return nil, err
-	}
-	petSlot, bagSlot := stripPetWire(sid), stripPetWire(newSid)
 	swapAcross(petState.Slots, petSlot, charState.Slots, bagSlot)
 	if err := s.savePetState(ctx, petID, petState); err != nil {
 		return nil, err
@@ -104,30 +101,15 @@ func (s *Service) swapPetFromBag(ctx context.Context, charID, petID int64, sid, 
 	if err := s.saveCharState(ctx, charID, charState); err != nil {
 		return nil, err
 	}
-	return swapResult(sid, newSid, 3), nil
+	return swapResult(sid, newSid, swapType), nil
 }
 
-func (s *Service) swapBagFromPet(ctx context.Context, charID, petID int64, sid, newSid int) (map[string]any, error) {
-	if petID <= 0 {
-		return swapFail(), nil
-	}
-	charState, err := s.loadCharState(ctx, charID)
-	if err != nil {
-		return nil, err
-	}
-	petState, err := s.loadPetState(ctx, petID)
-	if err != nil {
-		return nil, err
-	}
-	bagSlot, petSlot := stripPetWire(sid), stripPetWire(newSid)
-	swapAcross(charState.Slots, bagSlot, petState.Slots, petSlot)
-	if err := s.savePetState(ctx, petID, petState); err != nil {
-		return nil, err
-	}
-	if err := s.saveCharState(ctx, charID, charState); err != nil {
-		return nil, err
-	}
-	return swapResult(sid, newSid, 4), nil
+func charSlotOpen(state *CharSoulState, slot int) bool {
+	return slot >= 1 && slot <= state.Open
+}
+
+func petSlotOpen(state *PetSoulState, slot int) bool {
+	return slot >= 1 && slot <= state.OpenNum || slot > levelPetSlots && slot <= levelPetSlots+state.OpenNum2
 }
 
 func swapFail() map[string]any { return map[string]any{"f": 0} }

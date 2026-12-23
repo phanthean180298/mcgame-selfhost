@@ -210,11 +210,18 @@ func init() {
 		Get:        func(c *Character) int64 { return int64(c.Honor) },
 		Set:        func(c *Character, v int64) { c.Honor = int(v) },
 	})
-	register(CurrencyAccessor{
-		Descriptor: CurrencyDescriptor{TypeID: 0, ClientKey: "soulPnt", Label: "Pha Lê (Soul Points)"},
-		Get:        func(c *Character) int64 { return c.SoulPoints },
-		Set:        func(c *Character, v int64) { c.SoulPoints = v },
-	})
+	registerSoulKV := func(typeID int, key, label string, get func(*Character) int64, set func(*Character, int64)) {
+		a := CurrencyAccessor{Descriptor: CurrencyDescriptor{TypeID: typeID, ClientKey: key, Label: label, AlwaysPersist: true}, Get: get, Set: set}
+		register(a)
+		gameKVAccessors = append(gameKVAccessors, a)
+		gameKVAccessorsByTypeID[typeID] = a
+	}
+	registerSoulKV(CurrencySoulPoints, "soulPnt", "Pha Lê (Soul Points)",
+		func(c *Character) int64 { return c.SoulPoints }, func(c *Character, v int64) { c.SoulPoints = v })
+	registerSoulKV(CurrencySoulChip, "soulChip", "Mảnh Vỡ Mệnh Hồn",
+		func(c *Character) int64 { return c.SoulChip }, func(c *Character, v int64) { c.SoulChip = v })
+	registerSoulKV(CurrencySoulExp, "soulExp", "Exp Mệnh Hồn",
+		func(c *Character) int64 { return c.SoulExp }, func(c *Character, v int64) { c.SoulExp = v })
 
 	registerIntGameKV(CurrencyArenaPoint, func(c *Character) int { return c.ArenaPoints }, func(c *Character, v int) { c.ArenaPoints = v })
 	registerIntGameKV(CurrencyDogMedal, func(c *Character) int { return c.DogMedal }, func(c *Character, v int) { c.DogMedal = v })

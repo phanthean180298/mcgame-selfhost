@@ -96,6 +96,9 @@ const (
 	CurrencyStoneSealPoint  = 239
 	CurrencyStarPnt         = 240
 	CurrencySpirituality    = 241
+	CurrencySoulPoints      = 242
+	CurrencySoulChip        = 243
+	CurrencySoulExp         = 244
 )
 
 const (
@@ -266,6 +269,7 @@ type Character struct {
 	SoulLevel         int
 	SoulExp           int64
 	SoulPoints        int64
+	SoulChip          int64
 	// QuestLog          string // |-separated list of completed quest IDs
 
 	CreatedAt   time.Time

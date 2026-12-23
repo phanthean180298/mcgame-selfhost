@@ -228,4 +228,5 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Gift codes and ranking](memory/gift-codes-ranking.md)
 - [Support and chat moderation](memory/support.md)
 - [Browser gateway](memory/browser-gateway.md) — how the H5 client reaches the game; the protocol is in `docs/protocol`.
+- [Soul gems](memory/soul-gems.md) — Mệnh Hồn: crystals, drawing, levelling, dissolving, pet slots and pet stats.
 - [Features opened for the H5 build](memory/h5-night-features.md) — what works, what is a guess, what lacks data.

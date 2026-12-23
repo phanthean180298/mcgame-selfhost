@@ -16,6 +16,7 @@ const (
 type SkillStatBonuses struct {
 	Scaled map[int]float64
 	Direct map[int]float64
+	Named  map[string]float64
 }
 
 func NewSkillStatBonuses() SkillStatBonuses {
@@ -45,8 +46,18 @@ func (b *SkillStatBonuses) AddDirect(propID int, value float64) {
 	b.Direct[propID] += value
 }
 
+func (b *SkillStatBonuses) AddNamed(property string, value float64) {
+	if b == nil || property == "" || value == 0 {
+		return
+	}
+	if b.Named == nil {
+		b.Named = make(map[string]float64)
+	}
+	b.Named[property] += value
+}
+
 func (b SkillStatBonuses) IsZero() bool {
-	return len(b.Scaled) == 0 && len(b.Direct) == 0
+	return len(b.Scaled) == 0 && len(b.Direct) == 0 && len(b.Named) == 0
 }
 
 func (p *Pet) SetSkillBonuses(bonuses SkillStatBonuses) {
@@ -90,6 +101,10 @@ func (p *Pet) applySkillBonuses() {
 	p.Property["finalResiConfusion"] = roundedIntValue(petStatNumberValue(p.Property["finalResiConfusion"]) + p.skillBonuses.Direct[18])
 	p.Property["finalResiSleep"] = roundedIntValue(petStatNumberValue(p.Property["finalResiSleep"]) + p.skillBonuses.Direct[19])
 	p.Property["finalRebornRate"] = roundedIntValue(petStatNumberValue(p.Property["finalRebornRate"]) + p.skillBonuses.Direct[34])
+
+	for property, value := range p.skillBonuses.Named {
+		p.Property[property] = petStatNumberValue(p.Property[property]) + value
+	}
 
 	if expBonus := p.skillBonuses.Direct[25]; expBonus != 0 {
 		p.Property["petBattleExpPct"] = roundedIntValue(expBonus)

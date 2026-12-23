@@ -22,6 +22,7 @@ import (
 	"fmt"
 
 	domainchar "mcgame-server/internal/domain/character"
+	domainpet "mcgame-server/internal/domain/pet"
 	domainfeature "mcgame-server/internal/domain/statfeature"
 	"mcgame-server/internal/gamedata"
 	"mcgame-server/internal/gamedata/models"
@@ -33,7 +34,6 @@ const (
 	featureKeyChar  = domainfeature.FeatureSoul
 	featureKeyPet   = domainfeature.FeaturePetSoul
 	openBagGoldCost = 10
-	defaultUpExp    = 100
 )
 
 var (
@@ -41,6 +41,7 @@ var (
 	ErrBagFull           = errors.New("túi mệnh hồn đã mở tối đa")
 	ErrInsufficientGold  = errors.New("không đủ vàng")
 	ErrInsufficientExp   = errors.New("không đủ điểm kinh nghiệm mệnh hồn")
+	ErrInsufficientPoint = errors.New("không đủ Pha Lê")
 	ErrInsufficientChip  = errors.New("không đủ mảnh mệnh hồn")
 	ErrSlotEmpty         = errors.New("ô mệnh hồn trống")
 	ErrSlotLocked        = errors.New("mệnh hồn đang khóa")
@@ -50,11 +51,17 @@ var (
 	ErrTempSlotEmpty     = errors.New("ô tạm trống")
 	ErrPetBagMaxed       = errors.New("túi mệnh hồn thú đã mở tối đa")
 	ErrPetBagLocked      = errors.New("chưa đủ điều kiện mở túi mệnh hồn thú")
+	ErrPetNotOwned       = errors.New("không tìm thấy pet")
+	ErrSoulMaxLevel      = errors.New("mệnh hồn đã đạt cấp tối đa")
+	ErrLevelTooLow       = errors.New("người chơi cấp 80 trở lên mới được Xủ Quẻ")
+	ErrCrystalNotLit     = errors.New("quả cầu pha lê này chưa sáng")
+	ErrVIPRequired       = errors.New("cấp VIP chưa đủ để dùng chức năng này")
 )
 
 type Service struct {
 	featureRepo domainfeature.Repository
 	charRepo    domainchar.Repository
+	pets        PetFinder
 	gameData    *gamedata.Manager
 	logger      *zap.Logger
 }
@@ -64,6 +71,30 @@ func NewService(featureRepo domainfeature.Repository, charRepo domainchar.Reposi
 		logger = zap.NewNop()
 	}
 	return &Service{featureRepo: featureRepo, charRepo: charRepo, gameData: gameData, logger: logger}
+}
+
+type PetFinder interface {
+	FindByID(ctx context.Context, id int64) (*domainpet.Pet, error)
+}
+
+func (s *Service) SetPetFinder(pets PetFinder) {
+	s.pets = pets
+}
+
+func (s *Service) ownedPetSoul(ctx context.Context, charID, petID int64) (*PetSoulState, error) {
+	if s.pets == nil || petID <= 0 {
+		return nil, ErrPetNotOwned
+	}
+	pet, err := s.pets.FindByID(ctx, petID)
+	if err != nil || pet == nil || pet.CharacterID != charID {
+		return nil, ErrPetNotOwned
+	}
+	state, err := s.loadPetState(ctx, petID)
+	if err != nil {
+		return nil, err
+	}
+	state.OpenNum = domainpet.OpenSoulSlots(pet.Level)
+	return state, nil
 }
 
 func (s *Service) loadCharState(ctx context.Context, charID int64) (*CharSoulState, error) {
@@ -231,24 +262,4 @@ func (s *Service) petSoulTemplate(sid int) *models.PetSoulTemplate {
 		return nil
 	}
 	return s.gameData.GetPetSoul(sid)
-}
-
-func (s *Service) upExpFor(sid int) int64 {
-	if s.gameData == nil || sid <= 0 {
-		return defaultUpExp
-	}
-	if tpl := s.gameData.GetPetSoul(sid); tpl != nil && tpl.UpExp > 0 {
-		return int64(tpl.UpExp)
-	}
-	return defaultUpExp
-}
-
-func (s *Service) dissolveChip(sid int) int64 {
-	if s.gameData == nil || sid <= 0 {
-		return 0
-	}
-	if tpl := s.gameData.GetPetSoul(sid); tpl != nil {
-		return int64(tpl.Chip)
-	}
-	return 0
 }

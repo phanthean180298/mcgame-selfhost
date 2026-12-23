@@ -483,6 +483,7 @@ func (s *Service) enrichPet(ctx context.Context, p *domainpet.Pet) {
 
 	if s.soulProvider != nil {
 		p.SoulInfo = s.soulProvider.PetSoulInfo(ctx, p.ID)
+		p.SoulInfo["openNum"] = domainpet.OpenSoulSlots(p.Level)
 	}
 
 	if s.gameDataManager == nil {
@@ -560,6 +561,11 @@ func mergePetSkillBonuses(base, extra domainpet.SkillStatBonuses) domainpet.Skil
 	}
 	for propType, value := range extra.Scaled {
 		merged.AddScaled(propType, value)
+	}
+	for _, named := range []map[string]float64{base.Named, extra.Named} {
+		for property, value := range named {
+			merged.AddNamed(property, value)
+		}
 	}
 	return merged
 }
