@@ -32,6 +32,7 @@ func (h *Handler) registerMinigames(dispatcher *rtmp.RPCDispatcher) {
 	h.registerFestival(dispatcher)
 	h.registerCards(dispatcher)
 	h.registerFair(dispatcher)
+	h.registerContest(dispatcher)
 }
 
 func (h *Handler) gamePlayer(ctx *rtmp.RPCContext, method string) (*domainchar.Character, error) {
@@ -67,26 +68,34 @@ func (h *Handler) refuseGame(ctx *rtmp.RPCContext, characterID int64, err error)
 }
 
 func (h *Handler) payGame(ctx *rtmp.RPCContext, character *domainchar.Character, gold int, change func() error) error {
-	if gold == 0 {
+	return h.payFrom(ctx, character, &character.Gold, "gold", gold, change)
+}
+
+func (h *Handler) payGameBound(ctx *rtmp.RPCContext, character *domainchar.Character, gold int, change func() error) error {
+	return h.payFrom(ctx, character, &character.GoldBind, "goldBind", gold, change)
+}
+
+func (h *Handler) payFrom(ctx *rtmp.RPCContext, character *domainchar.Character, purse *int64, name string, amount int, change func() error) error {
+	if amount == 0 {
 		return change()
 	}
-	price := int64(gold)
-	if character.Gold < price {
+	price := int64(amount)
+	if *purse < price {
 		return errMazeGold
 	}
-	character.Gold -= price
+	*purse -= price
 	if err := h.characterRepo.Update(ctx.Context, character); err != nil {
-		character.Gold += price
+		*purse += price
 		return err
 	}
 	err := change()
 	if err != nil {
-		character.Gold += price
+		*purse += price
 		if refundErr := h.characterRepo.Update(ctx.Context, character); refundErr != nil {
-			h.logger.Error("small game gold not given back", zap.Int64("character_id", character.ID), zap.Int64("gold", price), zap.Error(refundErr))
+			h.logger.Error("small game payment not given back", zap.Int64("character_id", character.ID), zap.String("purse", name), zap.Int64("amount", price), zap.Error(refundErr))
 		}
 	}
-	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"gold": character.Gold})
+	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{name: *purse})
 	return err
 }
 
@@ -107,12 +116,17 @@ func (h *Handler) giveGamePetExp(ctx *rtmp.RPCContext, characterID int64, rate f
 	h.sendOfflinePetRefresh(ctx, updated, leveled)
 }
 
-func (h *Handler) giveGameItem(ctx *rtmp.RPCContext, characterID int64, itemID, count int) {
+func (h *Handler) grantGameItem(ctx *rtmp.RPCContext, characterID int64, itemID, count int) error {
 	added, err := h.itemService.AddItemWithBind(ctx.Context, characterID, itemID, domainitem.ItemTypeConsumable, count, true)
 	if err != nil {
-		h.logger.Error("small game reward not given", zap.Int64("character_id", characterID), zap.Int("item_id", itemID), zap.Int("count", count), zap.Error(err))
+		h.logger.Error("small game item not given", zap.Int64("character_id", characterID), zap.Int("item_id", itemID), zap.Int("count", count), zap.Error(err))
 		_ = ctx.Connection.SendCallback("onSystemSay", "Túi đồ đã đầy, không nhận được vật phẩm")
-		return
+		return err
 	}
 	h.sendPMGrantedItemCallbacks(ctx, characterID, added, "")
+	return nil
+}
+
+func (h *Handler) giveGameItem(ctx *rtmp.RPCContext, characterID int64, itemID, count int) {
+	_ = h.grantGameItem(ctx, characterID, itemID, count)
 }

@@ -140,6 +140,14 @@ func gemBoard(board []minigame.Gem) []interface{} {
 	return shown
 }
 
+func gemSteps(steps []minigame.GemStep) []interface{} {
+	shown := make([]interface{}, len(steps))
+	for i, step := range steps {
+		shown[i] = map[string]interface{}{"data": gemBoard(step.Board), "score": step.Points, "remove": step.Removed}
+	}
+	return shown
+}
+
 func gemsData(gems minigame.Gems) map[string]interface{} {
 	return map[string]interface{}{
 		"leftNum": gems.Left, "score": gems.Points, "state": fairState(gems.Done), "data": gemBoard(gems.Board),
@@ -164,11 +172,7 @@ func (h *Handler) swapGems(ctx *rtmp.RPCContext, character *domainchar.Character
 		h.refuseGame(ctx, character.ID, err)
 		return h.showGems(ctx, character, nil)
 	}
-	shown := make([]interface{}, len(steps))
-	for i, step := range steps {
-		shown[i] = map[string]interface{}{"data": gemBoard(step.Board), "score": step.Points, "remove": step.Removed}
-	}
-	return nil, ctx.Connection.SendCallback("onDiabetesMoveBox", map[string]interface{}{"flag": true, "steps": shown})
+	return nil, ctx.Connection.SendCallback("onDiabetesMoveBox", map[string]interface{}{"flag": true, "steps": gemSteps(steps)})
 }
 
 func (h *Handler) buyGemMove(ctx *rtmp.RPCContext, character *domainchar.Character, _ []interface{}) (interface{}, error) {

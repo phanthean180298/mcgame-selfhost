@@ -15,10 +15,14 @@ import (
 	appcombat "mcgame-server/internal/application/combat"
 	appevents "mcgame-server/internal/application/events"
 	appexplorermedal "mcgame-server/internal/application/explorermedal"
+	"mcgame-server/internal/application/imprint"
 	appitem "mcgame-server/internal/application/item"
 	"mcgame-server/internal/application/maze"
 	"mcgame-server/internal/application/minigame"
+	"mcgame-server/internal/application/nineboss"
 	apppet "mcgame-server/internal/application/pet"
+	"mcgame-server/internal/application/scoreboard"
+	"mcgame-server/internal/application/treasurehunt"
 	"mcgame-server/internal/application/trials"
 	domainchar "mcgame-server/internal/domain/character"
 	domainfeature "mcgame-server/internal/domain/statfeature"
@@ -62,7 +66,13 @@ type Handler struct {
 	mazeTravel       mazeTravel
 	mazePets         mazePets
 	minigames        *minigame.Service
+	imprints         *imprint.Service
 	gamePets         gamePets
+	hunt             *treasurehunt.Service
+	scores           *scoreboard.Service
+	friends          friendLister
+	huntHelps        sync.Map
+	nineBoss         *nineboss.Service
 	dailyActService  *appactivity.DailyActService
 	combatService    *appcombat.Service
 	battleService    *appbattle.Service
@@ -192,8 +202,11 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("getShowTimeInfo", h.GetShowTimeInfo)
 	dispatcher.Register("initEMPanel", h.InitEMPanel)
 	dispatcher.Register("levelUpEMedal", h.LevelUpEMedal)
+	dispatcher.Register("levelUpEMedalByGold", h.fairHandler("levelUpEMedalByGold", h.buyEMedalLevels))
 	dispatcher.Register("getMCZDData", h.GetMCZDData)
-	dispatcher.Register("getMYTCDataView", h.GetMYTCDataView)
+	h.registerImprint(dispatcher)
+	h.registerTreasureHunt(dispatcher)
+	h.registerNineBoss(dispatcher)
 	dispatcher.Register("getHMTXLSData", h.GetHMTXLSData)
 	dispatcher.Register("enterPubRoom", h.EnterPubRoom)
 	dispatcher.Register("getTXKCData", h.GetTXKCData)

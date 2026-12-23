@@ -79,9 +79,6 @@ func (h *Handler) registerLegacyActivityBacklogHandlers(dispatcher *rtmp.RPCDisp
 			},
 		}
 	})
-	register("initNineFloorPanel", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
-		return legacyStarterResponse{response: map[string]interface{}{"floor": 0, "currentF": 0, "lastGetTime": state.day}}
-	})
 	register("initMonthWelfarePanelData", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		payload := map[string]interface{}{"buy": 0, "day": state.day, "bag": []interface{}{}, "totalCost": 0}
 		return legacyStarterResponse{
@@ -170,9 +167,6 @@ func (h *Handler) registerLegacyActivityBacklogHandlers(dispatcher *rtmp.RPCDisp
 	})
 	register("stoneSealGetData", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		return legacyStarterResponse{response: map[string]interface{}{}}
-	})
-	register("sthPlayIsInGroup", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
-		return legacyStarterResponse{response: false}
 	})
 	register("loadFlopRank", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		return legacyStarterResponse{response: map[string]interface{}{"rank": []interface{}{}, "myRank": -1}}

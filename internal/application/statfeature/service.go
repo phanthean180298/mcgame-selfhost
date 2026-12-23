@@ -17,6 +17,15 @@ type Service struct {
 	repo            domainfeature.Repository
 	gameDataManager *gamedata.Manager
 	logger          *zap.Logger
+	imprints        PropProvider
+}
+
+type PropProvider interface {
+	Props(ctx context.Context, charID int64) (map[int]float64, error)
+}
+
+func (s *Service) SetImprints(provider PropProvider) {
+	s.imprints = provider
 }
 
 func NewService(repo domainfeature.Repository, logger *zap.Logger) *Service {

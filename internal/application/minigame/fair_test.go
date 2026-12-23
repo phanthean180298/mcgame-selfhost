@@ -210,7 +210,7 @@ func TestGems(t *testing.T) {
 	for seed := range uint64(30) {
 		s := seeded(seed)
 		gems, _ := s.Gems(ctx, 1)
-		if lines := gemLines(gems.Board); len(lines) > 0 {
+		if lines := alchemistField.lines(gems.Board); len(lines) > 0 {
 			t.Fatalf("seed %d starts with lines %v", seed, lines)
 		}
 		swaps := 0
@@ -218,7 +218,7 @@ func TestGems(t *testing.T) {
 			if gems, steps, ok := firstSwap(ctx, s, gems); ok {
 				swaps++
 				last := steps[len(steps)-1]
-				if len(gemLines(last.Board)) > 0 || last.Points != gems.Points || last.Removed[0] < (gemHidden-1)*gemColumns {
+				if len(alchemistField.lines(last.Board)) > 0 || last.Points != gems.Points || last.Removed[0] < (gemHidden-1)*gemColumns {
 					t.Fatalf("seed %d: %+v", seed, last)
 				}
 				continue

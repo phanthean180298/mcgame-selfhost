@@ -125,29 +125,6 @@ func (h *Handler) GetMCZDData(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	return response, nil
 }
 
-func (h *Handler) GetMYTCDataView(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	characterID, _, err := h.loadActivityCharacter(ctx, "GetMYTCDataView")
-	if err != nil {
-		return nil, err
-	}
-
-	response := map[string]interface{}{
-		"tc":  map[string]interface{}{},
-		"lt":  3,
-		"lt2": 3,
-		"lt3": 1,
-		"lt4": 3,
-		"ymd": time.Now().Format("20060102"),
-	}
-
-	h.sendActivityCallback(ctx, "onMYTCData", response)
-	h.logger.Info("GetMYTCDataView: returning starter payload",
-		zap.Uint32("conn_id", ctx.ConnID),
-		zap.Int64("character_id", characterID))
-
-	return response, nil
-}
-
 func (h *Handler) GetHMTXLSData(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
 	characterID, char, err := h.loadActivityCharacter(ctx, "GetHMTXLSData")
 	if err != nil {

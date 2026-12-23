@@ -88,7 +88,30 @@ func (s *Service) LevelUp(ctx context.Context, charID int64) (LevelUpResult, err
 	if score < requiredScore {
 		return LevelUpResult{}, ErrInsufficientScore
 	}
-	newLevel := nextLevel
+	return s.save(ctx, charID, nextLevel, score)
+}
+
+func (s *Service) Advance(ctx context.Context, charID int64, levels int) (LevelUpResult, error) {
+	level, score, err := s.GetState(ctx, charID)
+	if err != nil {
+		return LevelUpResult{}, err
+	}
+	if level+levels > MaxMedalLevel {
+		return LevelUpResult{}, ErrAtMaxLevel
+	}
+	return s.save(ctx, charID, level+levels, score)
+}
+
+func (s *Service) AddScore(ctx context.Context, charID int64, points int) error {
+	level, score, err := s.GetState(ctx, charID)
+	if err != nil {
+		return err
+	}
+	_, err = s.save(ctx, charID, level, score+points)
+	return err
+}
+
+func (s *Service) save(ctx context.Context, charID int64, newLevel, score int) (LevelUpResult, error) {
 	newState := &domainfeature.CharacterFeatureState{
 		CharacterID: charID,
 		FeatureKey:  domainfeature.FeatureExplorerMedal,

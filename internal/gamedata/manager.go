@@ -307,6 +307,18 @@ func (m *Manager) FindStarsTemplateByTypeAndLevel(starType int, level int) *mode
 	return m.cache.FindStarsTemplateByTypeAndLevel(starType, level)
 }
 
+func (m *Manager) GetMytcSuit(id int) *models.MytcSuitTemplate {
+	return m.cache.GetMytcSuit(id)
+}
+
+func (m *Manager) FindMytcDetail(page, level int) *models.MytcDetailTemplate {
+	return m.cache.FindMytcDetail(page, level)
+}
+
+func (m *Manager) SecretRealmCellKind(cell int) int {
+	return m.cache.SecretRealmCellKind(cell)
+}
+
 func (m *Manager) GetAwakening(id int) *models.AwakeningTemplate {
 	return m.cache.GetAwakening(id)
 }

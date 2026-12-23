@@ -201,7 +201,7 @@ func applyM6CDataScalars(
 	cData["tn"] = ""
 	cData["tp"] = "0"
 	cData["tkyyhp"] = 0
-	cData["txkcp"] = 0
+	cData["txkcp"] = char.ShowTime2Point
 	cData["totalActpoint"] = "0"
 	cData["totalBp"] = "0"
 	cData["exprb"] = "0"

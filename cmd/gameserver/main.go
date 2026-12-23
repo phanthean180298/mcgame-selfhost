@@ -40,6 +40,7 @@ import (
 	appgroup "mcgame-server/internal/application/group"
 	appguild "mcgame-server/internal/application/guild"
 	appheiyaoshi "mcgame-server/internal/application/heiyaoshi"
+	"mcgame-server/internal/application/imprint"
 	appitem "mcgame-server/internal/application/item"
 	applotto "mcgame-server/internal/application/lotto"
 	appmagiccrystal "mcgame-server/internal/application/magiccrystal"
@@ -53,6 +54,7 @@ import (
 	appmonsterheart "mcgame-server/internal/application/monsterheart"
 	appmount "mcgame-server/internal/application/mount"
 	appmystre "mcgame-server/internal/application/mysterytreasure"
+	"mcgame-server/internal/application/nineboss"
 	apppet "mcgame-server/internal/application/pet"
 	apppetarena "mcgame-server/internal/application/petarena"
 	apppetstone "mcgame-server/internal/application/petstone"
@@ -65,6 +67,7 @@ import (
 	apprune "mcgame-server/internal/application/rune"
 	appscene "mcgame-server/internal/application/scene"
 	appsb "mcgame-server/internal/application/scheduleboss"
+	"mcgame-server/internal/application/scoreboard"
 	appshop "mcgame-server/internal/application/shop"
 	appskill "mcgame-server/internal/application/skill"
 	appsocial "mcgame-server/internal/application/social"
@@ -77,6 +80,7 @@ import (
 	appsupport "mcgame-server/internal/application/support"
 	apptitle "mcgame-server/internal/application/title"
 	apptrade "mcgame-server/internal/application/trade"
+	"mcgame-server/internal/application/treasurehunt"
 	"mcgame-server/internal/application/trials"
 	appwarsprite "mcgame-server/internal/application/warsprite"
 	domainchar "mcgame-server/internal/domain/character"
@@ -332,6 +336,8 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	questService.SetLoopRepository(questLoopRepo)
 	activityStates := postgres.NewActivityStateRepository(gameDb)
 	bloodBag := bloodbag.NewService(activityStates)
+	imprintBook := imprint.NewService(activityStates, gameDataManager, characterRepo)
+	statFeatureService.SetImprints(imprintBook)
 	questService.SetDailyCounts(postgres.NewDailyCountRepository(gameDb))
 	itemService.SetQuestService(questService)
 	combatService.SetItemService(itemService)
@@ -808,6 +814,11 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	activityHandler.SetMaze(maze.NewService(activityStates, rand.IntN), sceneHandler, petService)
 	sceneHandler.SetMazeGates(activityHandler)
 	activityHandler.SetMinigames(minigame.NewService(activityStates, rand.IntN), petService)
+	activityHandler.SetImprints(imprintBook)
+	activityHandler.SetNineBoss(nineboss.NewService(activityStates))
+	activityHandler.SetTreasureHunt(
+		treasurehunt.NewService(activityStates, gameDataManager.SecretRealmCellKind, rand.IntN),
+		scoreboard.NewService(activityStates, activityStates), socialService)
 	activityHandler.SetCombatService(combatService)
 	activityHandler.SetBattleService(battleService)
 	activityHandler.SetCharacterRepository(characterRepo)

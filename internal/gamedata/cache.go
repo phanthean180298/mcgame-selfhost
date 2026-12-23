@@ -1483,6 +1483,37 @@ func (c *Cache) FindStarsTemplateByTypeAndLevel(starType int, level int) *models
 	return nil
 }
 
+func (c *Cache) GetMytcSuit(id int) *models.MytcSuitTemplate {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.mytcSuits[id]
+}
+
+func (c *Cache) FindMytcDetail(page, level int) *models.MytcDetailTemplate {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	for _, template := range c.mytcDetails {
+		if int(template.Tid) == page && int(template.Lev) == level {
+			return template
+		}
+	}
+	return nil
+}
+
+func (c *Cache) SecretRealmCellKind(cell int) int {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	place := c.meventMaps[cell]
+	if place == nil {
+		return 0
+	}
+	event := c.meventTypes[int(place.MeventID)]
+	if event == nil {
+		return 0
+	}
+	return int(event.Type)
+}
+
 func (c *Cache) GetAwakening(id int) *models.AwakeningTemplate {
 	c.mu.RLock()
 	defer c.mu.RUnlock()

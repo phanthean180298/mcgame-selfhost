@@ -26,6 +26,10 @@ const (
 	gemSettles   = 50
 )
 
+type gemField struct{ columns, rows, hidden, worth int }
+
+var alchemistField = gemField{columns: gemColumns, rows: gemRows, hidden: gemHidden, worth: 1}
+
 type Gem struct {
 	Kind  int  `json:"k"`
 	Bomb  bool `json:"b,omitempty"`
@@ -47,7 +51,7 @@ type GemStep struct {
 
 func (g Gems) Score() int { return min(gemsFullMark, g.Points*gemsFullMark/gemFullScore) }
 
-func gemLines(board []Gem) [][]int {
+func (f gemField) lines(board []Gem) [][]int {
 	lines := [][]int{}
 	collect := func(first, step, length int) {
 		run := []int{first}
@@ -63,11 +67,11 @@ func gemLines(board []Gem) [][]int {
 			run = []int{cell}
 		}
 	}
-	for row := gemHidden; row < gemRows; row++ {
-		collect(row*gemColumns, 1, gemColumns)
+	for row := f.hidden; row < f.rows; row++ {
+		collect(row*f.columns, 1, f.columns)
 	}
-	for column := range gemColumns {
-		collect((gemHidden-1)*gemColumns+column, gemColumns, gemRows-gemHidden+1)
+	for column := range f.columns {
+		collect((f.hidden-1)*f.columns+column, f.columns, f.rows-f.hidden+1)
 	}
 	return lines
 }
@@ -76,13 +80,13 @@ func (s *Service) newGem() Gem {
 	return Gem{Kind: s.roll(gemKinds), Bomb: s.roll(gemBombOdds) == 0, Twice: s.roll(gemTwiceOdds) == 0}
 }
 
-func (s *Service) newGems() []Gem {
-	board := make([]Gem, gemRows*gemColumns)
+func (s *Service) newGems(f gemField) []Gem {
+	board := make([]Gem, f.rows*f.columns)
 	for i := range board {
 		board[i] = s.newGem()
 	}
 	for range gemSettles {
-		lines := gemLines(board)
+		lines := f.lines(board)
 		if len(lines) == 0 {
 			break
 		}
@@ -94,7 +98,7 @@ func (s *Service) newGems() []Gem {
 	return board
 }
 
-func (s *Service) burst(board []Gem, lines [][]int) GemStep {
+func (s *Service) burst(f gemField, board []Gem, lines [][]int) GemStep {
 	gone := map[int]bool{}
 	points := 0
 	for _, line := range lines {
@@ -115,10 +119,10 @@ func (s *Service) burst(board []Gem, lines [][]int) GemStep {
 		if !board[queue[i]].Bomb {
 			continue
 		}
-		row, column := queue[i]/gemColumns, queue[i]%gemColumns
-		for r := max(gemHidden, row-1); r <= min(gemRows-1, row+1); r++ {
-			for c := max(0, column-1); c <= min(gemColumns-1, column+1); c++ {
-				if cell := r*gemColumns + c; !gone[cell] {
+		row, column := queue[i]/f.columns, queue[i]%f.columns
+		for r := max(f.hidden, row-1); r <= min(f.rows-1, row+1); r++ {
+			for c := max(0, column-1); c <= min(f.columns-1, column+1); c++ {
+				if cell := r*f.columns + c; !gone[cell] {
 					gone[cell] = true
 					points++
 					queue = append(queue, cell)
@@ -127,30 +131,54 @@ func (s *Service) burst(board []Gem, lines [][]int) GemStep {
 		}
 	}
 	slices.Sort(queue)
-	return GemStep{Board: s.fall(board, gone), Removed: queue, Points: points}
+	return GemStep{Board: s.fall(f, board, gone), Removed: queue, Points: points * f.worth}
 }
 
-func (s *Service) fall(board []Gem, gone map[int]bool) []Gem {
+func (s *Service) fall(f gemField, board []Gem, gone map[int]bool) []Gem {
 	next := make([]Gem, len(board))
-	for column := range gemColumns {
-		to := gemRows - 1
-		for row := gemRows - 1; row >= 0; row-- {
-			if cell := row*gemColumns + column; !gone[cell] {
-				next[to*gemColumns+column] = board[cell]
+	for column := range f.columns {
+		to := f.rows - 1
+		for row := f.rows - 1; row >= 0; row-- {
+			if cell := row*f.columns + column; !gone[cell] {
+				next[to*f.columns+column] = board[cell]
 				to--
 			}
 		}
 		for ; to >= 0; to-- {
-			next[to*gemColumns+column] = s.newGem()
+			next[to*f.columns+column] = s.newGem()
 		}
 	}
 	return next
 }
 
+func (s *Service) swapOn(f gemField, before []Gem, a, b, points int) ([]Gem, []GemStep, int, error) {
+	if min(a, b) < f.hidden*f.columns || max(a, b) >= len(before) || !besides(a, b, f.columns) {
+		return nil, nil, 0, ErrMove
+	}
+	board := slices.Clone(before)
+	board[a], board[b] = board[b], board[a]
+	steps := []GemStep{}
+	for range gemSettles {
+		lines := f.lines(board)
+		if len(lines) == 0 {
+			break
+		}
+		step := s.burst(f, board, lines)
+		points += step.Points
+		step.Points = points
+		board = step.Board
+		steps = append(steps, step)
+	}
+	if len(steps) == 0 {
+		return nil, nil, 0, ErrMove
+	}
+	return board, steps, points, nil
+}
+
 func (s *Service) changeGems(ctx context.Context, charID int64, edit func(*Gems) error) (Gems, error) {
 	return change(ctx, s, charID, gemsKey, func(g *Gems) error {
 		if len(g.Board) == 0 {
-			g.Board, g.Left = s.newGems(), gemMoves
+			g.Board, g.Left = s.newGems(alchemistField), gemMoves
 		}
 		return edit(g)
 	})
@@ -170,31 +198,16 @@ func (s *Service) Gems(ctx context.Context, charID int64) (Gems, error) {
 }
 
 func (s *Service) SwapGems(ctx context.Context, charID int64, a, b int) (Gems, []GemStep, error) {
-	steps := []GemStep{}
+	var steps []GemStep
 	gems, err := s.playGems(ctx, charID, func(g *Gems) error {
 		if g.Left <= 0 {
 			return ErrNoPlays
 		}
-		if min(a, b) < gemHidden*gemColumns || max(a, b) >= len(g.Board) || !besides(a, b, gemColumns) {
-			return ErrMove
+		board, moved, points, err := s.swapOn(alchemistField, g.Board, a, b, g.Points)
+		if err != nil {
+			return err
 		}
-		board := slices.Clone(g.Board)
-		board[a], board[b] = board[b], board[a]
-		for range gemSettles {
-			lines := gemLines(board)
-			if len(lines) == 0 {
-				break
-			}
-			step := s.burst(board, lines)
-			g.Points += step.Points
-			step.Points = g.Points
-			board = step.Board
-			steps = append(steps, step)
-		}
-		if len(steps) == 0 {
-			return ErrMove
-		}
-		g.Board = board
+		g.Board, g.Points, steps = board, points, moved
 		g.Left--
 		return nil
 	})
@@ -207,7 +220,7 @@ func (s *Service) MixGems(ctx context.Context, charID int64) (Gems, error) {
 			return ErrNoPlays
 		}
 		g.Left--
-		g.Board = s.newGems()
+		g.Board = s.newGems(alchemistField)
 		return nil
 	})
 }

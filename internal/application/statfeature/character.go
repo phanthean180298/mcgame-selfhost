@@ -50,7 +50,25 @@ func (s *Service) AggregateCharacterStatBonuses(ctx context.Context, charID int6
 	s.applyPMDailyBuffBonus(&bonuses, featureStates[domainfeature.FeaturePMDailyBuff])
 	applyMagicCrystalBonus(&bonuses, featureStates[domainfeature.FeatureMagicCrystal])
 
+	s.applyImprintBonus(ctx, charID, &bonuses)
+
 	return bonuses
+}
+
+func (s *Service) applyImprintBonus(ctx context.Context, charID int64, bonuses *domainchar.EquipmentStatBonuses) {
+	if s.imprints == nil {
+		return
+	}
+	props, err := s.imprints.Props(ctx, charID)
+	if err != nil {
+		if s.logger != nil {
+			s.logger.Warn("Failed to read imprint book bonuses", zap.Int64("character_id", charID), zap.Error(err))
+		}
+		return
+	}
+	for prop, value := range props {
+		applyCharacterPropBonus(bonuses, prop, value)
+	}
 }
 
 func (s *Service) applyAwakeningBonus(bonuses *domainchar.EquipmentStatBonuses, awakenLevel int) {
@@ -189,11 +207,11 @@ func (s *Service) applyExplorerMedalBonus(bonuses *domainchar.EquipmentStatBonus
 	if id <= 0 {
 		return
 	}
-	template := s.gameDataManager.GetExplorerMedal(id)
-	if template == nil {
-		return
+	for level := 1; level <= id; level++ {
+		if template := s.gameDataManager.GetExplorerMedal(level); template != nil {
+			applyExplorerMedalTemplate(bonuses, template)
+		}
 	}
-	applyExplorerMedalTemplate(bonuses, template)
 }
 
 func (s *Service) applyWarSpriteBonus(bonuses *domainchar.EquipmentStatBonuses, state map[string]interface{}) {
