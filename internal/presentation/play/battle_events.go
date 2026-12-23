@@ -4,6 +4,7 @@ package play
 
 import (
 	"slices"
+	"strings"
 
 	"mcgame-server/internal/domain/combat"
 	"mcgame-server/internal/domain/item"
@@ -46,12 +47,18 @@ func (v *view) battleRound() []event {
 		return nil
 	}
 	v.seen += len(now.Actions)
+	v.bagStale = v.bagStale || slices.ContainsFunc(now.Actions, v.tookFromBag)
 	round := BattleRound{Round: now.Actions[0].Round, Steps: v.steps(now.Actions), Ended: now.Ended}
 	round.Fighters = v.fighters(now)
 	if now.Ended {
 		round.Outcome = v.outcome(now)
 	}
 	return []event{{"battle.round", round}}
+}
+
+func (v *view) tookFromBag(a combat.BattleAction) bool {
+	owner, _, _ := strings.Cut(a.ActorID, "_")
+	return a.ActionType == combat.ActionTypeItem && owner == v.selfID
 }
 
 func (v *view) outcome(now combat.BattleSnapshot) string {

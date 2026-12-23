@@ -228,3 +228,15 @@ func TestChatBagAndTheSafePoint(t *testing.T) {
 		time.Sleep(850 * time.Millisecond)
 	}
 }
+
+func TestPotionInBattleAnnouncesTheBag(t *testing.T) {
+	for actor, want := range map[string]bool{ownID: true, ownID + "_pet": true, "77": false} {
+		battle := newFight()
+		v := &view{selfID: ownID, battle: battle}
+		battle.AddAction(&combat.BattleAction{ActorID: actor, ActorPosition: 12, TargetPosition: 12, ActionType: combat.ActionTypeItem})
+		v.translate("onBattlePlayList", nil)
+		if v.bagStale != want {
+			t.Errorf("item used by %s: bag announced = %v", actor, v.bagStale)
+		}
+	}
+}

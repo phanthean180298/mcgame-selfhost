@@ -19,6 +19,16 @@ for the client alone: `client1`, `client2` and `client3`, password `123456`. `cl
 characters. On a fresh database none of them has a character. Leave `admin1` and `admin2` to the server's own tests: they sign in with
 `takeOver` and would throw you out. All of them come from `supabase/seeds/dev` and do not exist in production.
 
+`client_child`, password `thu-nghiem-1`, is a player under 18, to try the daily limit. It exists only in the database where it
+was registered by hand. Two and a half minutes before the end of its day, with the character already in the world:
+
+```bash
+docker exec supabase-db psql -U postgres -d postgres -c "insert into public.play_time (account_id, day, seconds) select id, (now() at time zone 'Asia/Ho_Chi_Minh')::date, 3450 from public.accounts where username = 'client_child' on conflict (account_id, day) do update set seconds = excluded.seconds"
+```
+
+Within 30 seconds the time is counted again. The same command with `3600` makes the next sign-in answer `play_time_over`, with `0`
+the day starts over. The five-minute notice comes only when the count passes 3300, so start from `3280` to see it.
+
 In production the address is `wss://`. The password travels inside the connection, so never use plain
 `ws://` anywhere but on your own machine.
 
@@ -161,7 +171,7 @@ closed. The reply carries the server's clock in milliseconds.
 | `chat.message` | Someone said something. Plain text: show it as text, never as HTML. |
 | `battle.started` | A battle begins, or goes on when `resumed` is true. |
 | `battle.round` | One round has been fought. |
-| `bag.changed` | Something in the bag changed. Ask with `bag.list`. After `bag.use` and `bag.take_off` the reply already holds the new bag. |
+| `bag.changed` | Something in the bag changed, also when a potion is used in battle: up to a second after the round that shows it. Ask with `bag.list`. After `bag.use` and `bag.take_off` the reply already holds the new bag. |
 | `notice` | A short line for the player, in Vietnamese, plain text. Show it as text, never as HTML. |
 | `session.ended` | The server closes the connection right after this. |
 
