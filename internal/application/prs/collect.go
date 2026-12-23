@@ -1,27 +1,10 @@
 // Open-sourced by BaoLT
 
-// PRS chip collect / swap draws — the deferred gacha actions for the Pet Real Soul
-// panel: freePRSCollect, goldPRSCollect (148 gold), goldPRSCollectThree (888 gold),
-// swapPRSChip, swapPRSChipTimes. All reuse the existing chipBag/excBag plumbing in
-// service.go (addChipToBag / consumeChips / firstFreeChipPos) and emit ChipReward
-// values the handler turns into onGetPRSChip{t,id,num} + updatePRSChipBag pushes.
-//
-// CALIBRATION — the ONE unknown (documented assumption):
-// data_tbl_prs_chip has NO probability / weight / quantity / draw-pool column, and no
-// separate gacha table exists schema-wide. The real per-chip drop rate is unknown, so
-// the draw distribution here is ASSUMED uniform over chip ids 1-10 and expressed as a
-// single tunable weight table (chipDrawWeights). To recalibrate against a live-log,
-// edit chipDrawWeights only — no logic change. A naive uniform pool makes the rare
-// cost_crystal=2000 chip (id 10) as likely as the cheap id 1, which is almost certainly
-// economically wrong; the weight table is the correction seam (e.g. weight rare ids
-// lower) once real rates are observed.
-//
-// EXPLOIT GATE — freePRSCollect costs 0 gold, so it MUST be rate-limited or it mints
-// infinite chips. The Flash client (PRSPanel.as) shows no cooldown field for the free
-// button (only goldLockFlag, a money-spend confirmation), so the gate is enforced
-// SERVER-side here as a daily count (freeCollectDailyLimit), persisted in the prs state
-// under a server-only "freeCollect" key the login read-path ignores. Gold draws are
-// uncapped (the client gold cost is the throttle).
+// Real-soul collecting. The panel text sets the frame: a collect may give a fragment;
+// a paid collect without one gives oracle crystals (Kết Tinh Thần Dụ); six at once cost
+// 888 gold and always hold one fragment. A free collect spends one collect dew (Lộ Thu
+// Thập); players without dew keep five free ones a day. The chances, the crystals and
+// stones of a miss, and the even draw between fragments are guesses.
 package prs
 
 import (
@@ -30,21 +13,26 @@ import (
 	"fmt"
 	"sort"
 
+	domainchar "mcgame-server/internal/domain/character"
+
 	"go.uber.org/zap"
 )
 
 const (
 	goldCollectCost       = 148
 	goldCollectThreeCost  = 888
-	goldCollectThreeQty   = 3
+	goldCollectSixQty     = 6
+	chipChancePercent     = 15
+	missCrystals          = 60
+	missStones            = 60
 	freeCollectDailyLimit = 5
 	dayLayout             = "2006-01-02"
 )
 
 var (
-	ErrInsufficientGold = errors.New("prs: không đủ vàng")
-	ErrFreeCollectLimit = errors.New("prs: đã hết lượt nhận miễn phí hôm nay")
-	ErrNoChipPool       = errors.New("prs: không có mảnh vỡ trong kho dữ liệu")
+	ErrInsufficientGold = errors.New("Không đủ vàng")
+	ErrFreeCollectLimit = errors.New("Không có Lộ Thu Thập và đã hết 5 lượt miễn phí hôm nay")
+	ErrNoChipPool       = errors.New("Không có mảnh vỡ trong kho dữ liệu")
 )
 
 var chipDrawWeights = map[int]int{
@@ -124,24 +112,62 @@ func (s *Service) FreeCollect(ctx context.Context, charID int64) (*State, []Chip
 	if err != nil {
 		return nil, nil, err
 	}
-	today := s.today()
-	if state.FreeCollectDay != today {
+	char, err := s.loadChar(ctx, charID)
+	if err != nil {
+		return nil, nil, err
+	}
+	if char.DeductCurrency(domainchar.CurrencyRealSoulWater, 1) != nil {
+		if err := s.useDailyFree(state); err != nil {
+			return nil, nil, err
+		}
+	}
+	rewards, err := s.collect(state, char, domainchar.CurrencyRealSoulStone, missStones, 1, false)
+	if err != nil {
+		return nil, nil, err
+	}
+	if err := s.saveBoth(ctx, char, state); err != nil {
+		return nil, nil, err
+	}
+	return state, rewards, nil
+}
+
+func (s *Service) useDailyFree(state *State) error {
+	if today := s.today(); state.FreeCollectDay != today {
 		state.FreeCollectDay = today
 		state.FreeCollectN = 0
 	}
 	if state.FreeCollectN >= freeCollectDailyLimit {
-		return nil, nil, ErrFreeCollectLimit
+		return ErrFreeCollectLimit
 	}
 	state.FreeCollectN++
+	return nil
+}
 
-	rewards, err := s.applyDraws(state, 1)
-	if err != nil {
-		return nil, nil, err
+func (s *Service) collect(state *State, char *domainchar.Character, missCurrency, missAmount, times int, sure bool) ([]ChipReward, error) {
+	chips := 0
+	for i := 0; i < times; i++ {
+		last := sure && i == times-1 && chips == 0
+		if last || s.rng.Intn(100) < chipChancePercent {
+			chips++
+			continue
+		}
+		if err := char.AddCurrency(missCurrency, missAmount); err != nil {
+			return nil, err
+		}
 	}
-	if err := s.saveState(ctx, charID, state); err != nil {
-		return nil, nil, err
+	return s.applyDraws(state, chips)
+}
+
+func (s *Service) saveBoth(ctx context.Context, char *domainchar.Character, state *State) error {
+	if err := s.charRepo.Update(ctx, char); err != nil {
+		return fmt.Errorf("prs: save balances: %w", err)
 	}
-	return state, rewards, nil
+	if err := s.saveState(ctx, char.ID, state); err != nil {
+		s.logger.Error("prs: balances saved but the fragment bag was not",
+			zap.Int64("char_id", char.ID), zap.Error(err))
+		return err
+	}
+	return nil
 }
 
 func (s *Service) GoldCollect(ctx context.Context, charID int64) (*State, []ChipReward, error) {
@@ -149,7 +175,7 @@ func (s *Service) GoldCollect(ctx context.Context, charID int64) (*State, []Chip
 }
 
 func (s *Service) GoldCollectThree(ctx context.Context, charID int64) (*State, []ChipReward, error) {
-	return s.goldCollect(ctx, charID, goldCollectThreeCost, goldCollectThreeQty)
+	return s.goldCollect(ctx, charID, goldCollectThreeCost, goldCollectSixQty)
 }
 
 func (s *Service) goldCollect(ctx context.Context, charID int64, cost, qty int) (*State, []ChipReward, error) {
@@ -170,18 +196,12 @@ func (s *Service) goldCollect(ctx context.Context, charID int64, cost, qty int) 
 	if char.Gold < int64(cost) {
 		return nil, nil, ErrInsufficientGold
 	}
-	rewards, err := s.applyDraws(state, qty)
+	char.Gold -= int64(cost)
+	rewards, err := s.collect(state, char, domainchar.CurrencyRealSoulCrystal, missCrystals, qty, qty > 1)
 	if err != nil {
 		return nil, nil, err
 	}
-
-	char.Gold -= int64(cost)
-	if err := s.charRepo.Update(ctx, char); err != nil {
-		return nil, nil, fmt.Errorf("prs: deduct gold: %w", err)
-	}
-	if err := s.saveState(ctx, charID, state); err != nil {
-		s.logger.Error("prs: gold deducted but chip save failed",
-			zap.Int64("char_id", charID), zap.Int("cost", cost), zap.Error(err))
+	if err := s.saveBoth(ctx, char, state); err != nil {
 		return nil, nil, err
 	}
 	return state, rewards, nil

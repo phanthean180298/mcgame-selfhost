@@ -29,10 +29,11 @@ func (h *Handler) AddSoulTreeLvl(ctx *rtmp.RPCContext, args []interface{}) (inte
 	}
 	data, err := h.service.AddSoulTreeLvl(ctx.Context, charID)
 	if err != nil {
-		h.logger.Warn("addSoulTreeLvl failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "addSoulTreeLvl", charID, err)
 	}
 	h.push(ctx, "updatePRSPanel", data)
+	h.pushBalances(ctx, charID)
+	h.refreshPet(ctx, charID)
 	return nil, nil
 }
 
@@ -47,8 +48,7 @@ func (h *Handler) ReplaceShow(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	}
 	prsUseID, err := h.service.ReplaceShow(ctx.Context, charID, showID)
 	if err != nil {
-		h.logger.Warn("replacePRSShow failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "replacePRSShow", charID, err)
 	}
 	h.push(ctx, "onReplacePRSShow", map[string]interface{}{"cid": charID, "prsUseId": prsUseID})
 	return nil, nil
@@ -61,8 +61,7 @@ func (h *Handler) CancelShow(ctx *rtmp.RPCContext, args []interface{}) (interfac
 	}
 	prsUseID, err := h.service.CancelShow(ctx.Context, charID)
 	if err != nil {
-		h.logger.Warn("cancelPRSShow failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "cancelPRSShow", charID, err)
 	}
 	h.push(ctx, "onReplacePRSShow", map[string]interface{}{"cid": charID, "prsUseId": prsUseID})
 	return nil, nil
@@ -79,10 +78,11 @@ func (h *Handler) ActiveShow(ctx *rtmp.RPCContext, args []interface{}) (interfac
 	}
 	data, err := h.service.ActiveShow(ctx.Context, charID, showID)
 	if err != nil {
-		h.logger.Warn("activePRSShow failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "activePRSShow", charID, err)
 	}
 	h.push(ctx, "updatePRSPanel", data)
+	h.pushBalances(ctx, charID)
+	h.refreshPet(ctx, charID)
 	return nil, nil
 }
 
@@ -97,10 +97,11 @@ func (h *Handler) ActiveShowSpe(ctx *rtmp.RPCContext, args []interface{}) (inter
 	}
 	data, err := h.service.ActiveShowSpe(ctx.Context, charID, showID)
 	if err != nil {
-		h.logger.Warn("activePRSShowSpe failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "activePRSShowSpe", charID, err)
 	}
 	h.push(ctx, "updatePRSPanel", data)
+	h.pushBalances(ctx, charID)
+	h.refreshPet(ctx, charID)
 	return nil, nil
 }
 
@@ -117,8 +118,7 @@ func (h *Handler) MoveChip(ctx *rtmp.RPCContext, args []interface{}) (interface{
 	}
 	state, err := h.service.MoveChip(ctx.Context, charID, fromPos, toPos, direction)
 	if err != nil {
-		h.logger.Warn("movePRSChip failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "movePRSChip", charID, err)
 	}
 	h.push(ctx, "updatePRSChipBag", state.ChipBagWire())
 	h.push(ctx, "updatePRSExcBag", state.ExcBagWire())
@@ -136,9 +136,9 @@ func (h *Handler) ExchangeChip(ctx *rtmp.RPCContext, args []interface{}) (interf
 	}
 	state, reward, err := h.service.ExchangeChip(ctx.Context, charID, chipID)
 	if err != nil {
-		h.logger.Warn("exchangePRSChip failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "exchangePRSChip", charID, err)
 	}
+	h.pushBalances(ctx, charID)
 	h.push(ctx, "updatePRSChipBag", state.ChipBagWire())
 	if reward != nil {
 		h.push(ctx, "onGetPRSChip", map[string]interface{}{"t": reward.TableID, "id": reward.ID, "num": reward.Num})
@@ -154,6 +154,7 @@ func (h *Handler) UpdateActiveShow(ctx *rtmp.RPCContext, args []interface{}) (in
 	if err := h.service.UpdateActiveShow(ctx.Context, charID, expiredShowIDs(args)); err != nil {
 		h.logger.Warn("updateActivePRSShow failed", zap.Int64("char_id", charID), zap.Error(err))
 	}
+	h.refreshPet(ctx, charID)
 	return nil, nil
 }
 

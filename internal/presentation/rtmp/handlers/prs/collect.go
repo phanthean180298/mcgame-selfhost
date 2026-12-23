@@ -10,8 +10,6 @@ package prs
 import (
 	appprs "mcgame-server/internal/application/prs"
 	"mcgame-server/internal/infrastructure/rtmp"
-
-	"go.uber.org/zap"
 )
 
 func (h *Handler) FreeCollect(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -21,9 +19,9 @@ func (h *Handler) FreeCollect(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	}
 	state, rewards, err := h.service.FreeCollect(ctx.Context, charID)
 	if err != nil {
-		h.logger.Warn("freePRSCollect failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "freePRSCollect", charID, err)
 	}
+	h.pushBalances(ctx, charID)
 	h.pushChipDraw(ctx, state, rewards)
 	return nil, nil
 }
@@ -35,9 +33,9 @@ func (h *Handler) GoldCollect(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	}
 	state, rewards, err := h.service.GoldCollect(ctx.Context, charID)
 	if err != nil {
-		h.logger.Warn("goldPRSCollect failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "goldPRSCollect", charID, err)
 	}
+	h.pushBalances(ctx, charID)
 	h.pushChipDraw(ctx, state, rewards)
 	return nil, nil
 }
@@ -49,9 +47,9 @@ func (h *Handler) GoldCollectThree(ctx *rtmp.RPCContext, args []interface{}) (in
 	}
 	state, rewards, err := h.service.GoldCollectThree(ctx.Context, charID)
 	if err != nil {
-		h.logger.Warn("goldPRSCollectThree failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "goldPRSCollectThree", charID, err)
 	}
+	h.pushBalances(ctx, charID)
 	h.pushChipDraw(ctx, state, rewards)
 	return nil, nil
 }
@@ -63,8 +61,7 @@ func (h *Handler) SwapChip(ctx *rtmp.RPCContext, args []interface{}) (interface{
 	}
 	state, rewards, err := h.service.SwapChip(ctx.Context, charID)
 	if err != nil {
-		h.logger.Warn("swapPRSChip failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "swapPRSChip", charID, err)
 	}
 	h.pushChipSwap(ctx, state, rewards)
 	return nil, nil
@@ -77,8 +74,7 @@ func (h *Handler) SwapChipTimes(ctx *rtmp.RPCContext, args []interface{}) (inter
 	}
 	state, rewards, err := h.service.SwapChipTimes(ctx.Context, charID)
 	if err != nil {
-		h.logger.Warn("swapPRSChipTimes failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "swapPRSChipTimes", charID, err)
 	}
 	h.pushChipSwap(ctx, state, rewards)
 	return nil, nil

@@ -26,7 +26,10 @@
 //	freeCollect  {day:"YYYY-MM-DD", n:<count>}  free-collect daily-count gate
 package prs
 
-import "strconv"
+import (
+	"strconv"
+	"time"
+)
 
 const (
 	excBagSlots = 3
@@ -201,14 +204,14 @@ func chipBagToWire(bag map[int]ChipSlot) map[string]interface{} {
 	return out
 }
 
-func (s *State) hasActivated(showID int) bool {
+func (s *State) hasActivatedAt(now time.Time, showID int) bool {
 	for _, v := range s.ActArr {
 		if v == showID {
 			return true
 		}
 	}
-	_, limited := s.ActLimitObj[showID]
-	return limited
+	expiry, limited := s.ActLimitObj[showID]
+	return limited && expiry > now.UnixMilli()
 }
 
 func (s *State) nextActArrIndex() int {

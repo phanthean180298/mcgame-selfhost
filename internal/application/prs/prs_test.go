@@ -287,7 +287,7 @@ func TestActiveShow_ConsumesChipsAndActivates(t *testing.T) {
 	if total := chipTotal(state.ChipBag, 5001); total != 2 {
 		t.Fatalf("chip 5001 remaining = %d, want 2 (12-10)", total)
 	}
-	if !state.hasActivated(8001) {
+	if !state.hasActivatedAt(svc.nowFn(), 8001) {
 		t.Fatalf("8001 should be activated")
 	}
 

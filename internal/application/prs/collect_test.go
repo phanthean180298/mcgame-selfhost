@@ -68,29 +68,23 @@ func bagTotal(bag map[int]ChipSlot) int {
 	return total
 }
 
-func TestFreeCollect_DrawsAndIsDailyGated(t *testing.T) {
-	svc, _ := newCollectService(t, &domainchar.Character{ID: 1})
+func TestFreeCollect_SpendsDewThenFiveDailyOnes(t *testing.T) {
+	svc, repo := newCollectService(t, &domainchar.Character{ID: 1, RealSoulWater: 2})
 	ctx := context.Background()
 
-	for i := 0; i < freeCollectDailyLimit; i++ {
-		state, rewards, err := svc.FreeCollect(ctx, 1)
+	for i := 0; i < 2+freeCollectDailyLimit; i++ {
+		before := repo.chars[1].RealSoulStone
+		_, rewards, err := svc.FreeCollect(ctx, 1)
 		if err != nil {
 			t.Fatalf("FreeCollect %d: %v", i, err)
 		}
-		if len(rewards) != 1 || rewards[0].Num != 1 {
-			t.Fatalf("FreeCollect %d rewards = %+v, want one chip num=1", i, rewards)
-		}
-		if rewards[0].TableID != 127 {
-			t.Fatalf("reward TableID = %d, want 127", rewards[0].TableID)
-		}
-		if rewards[0].ID < 1 || rewards[0].ID > 10 {
-			t.Fatalf("reward chip id = %d, want 1..10", rewards[0].ID)
-		}
-		if bagTotal(state.ChipBag) != i+1 {
-			t.Fatalf("bag total after draw %d = %d, want %d", i, bagTotal(state.ChipBag), i+1)
+		if gained := repo.chars[1].RealSoulStone - before; (gained == missStones) == (len(rewards) == 1) {
+			t.Fatalf("FreeCollect %d gave %d stones and %d fragments, want one of them", i, gained, len(rewards))
 		}
 	}
-
+	if repo.chars[1].RealSoulWater != 0 {
+		t.Fatalf("dew left = %d, want 0", repo.chars[1].RealSoulWater)
+	}
 	if _, _, err := svc.FreeCollect(ctx, 1); !errors.Is(err, ErrFreeCollectLimit) {
 		t.Fatalf("over daily limit: want ErrFreeCollectLimit, got %v", err)
 	}
@@ -142,47 +136,49 @@ func TestFreeCollect_GatePersistsButNotInLoginWire(t *testing.T) {
 	}
 }
 
-func TestGoldCollect_DeductsGoldAndDrawsOne(t *testing.T) {
-	char := &domainchar.Character{ID: 1, Gold: 1000}
-	svc, charRepo := newCollectService(t, char)
-	ctx := context.Background()
-
-	state, rewards, err := svc.GoldCollect(ctx, 1)
-	if err != nil {
-		t.Fatalf("GoldCollect: %v", err)
+func TestGoldCollect_GivesAFragmentOrCrystals(t *testing.T) {
+	char := &domainchar.Character{ID: 1, Gold: 100 * goldCollectCost}
+	svc, repo := newCollectService(t, char)
+	fragments := 0
+	for i := 0; i < 100; i++ {
+		_, rewards, err := svc.GoldCollect(context.Background(), 1)
+		if err != nil {
+			t.Fatalf("GoldCollect: %v", err)
+		}
+		fragments += len(rewards)
 	}
-	if charRepo.chars[1].Gold != 1000-goldCollectCost {
-		t.Fatalf("gold = %d, want %d", charRepo.chars[1].Gold, 1000-goldCollectCost)
+	if repo.chars[1].Gold != 0 {
+		t.Fatalf("gold = %d, want 0", repo.chars[1].Gold)
 	}
-	if rewards[0].Num != 1 {
-		t.Fatalf("draw should yield 1, got %+v", rewards)
+	if fragments == 0 || fragments == 100 {
+		t.Fatalf("fragments = %d of 100, want some and not all", fragments)
 	}
-	if bagTotal(state.ChipBag) != 1 {
-		t.Fatalf("bag total = %d, want 1", bagTotal(state.ChipBag))
+	if want := (100 - fragments) * missCrystals; repo.chars[1].RealSoulCrystal != want {
+		t.Fatalf("crystals = %d, want %d", repo.chars[1].RealSoulCrystal, want)
 	}
 }
 
-func TestGoldCollectThree_DeductsAndDrawsThree(t *testing.T) {
-	char := &domainchar.Character{ID: 1, Gold: 1000}
-	svc, charRepo := newCollectService(t, char)
-	ctx := context.Background()
-
-	state, rewards, err := svc.GoldCollectThree(ctx, 1)
-	if err != nil {
-		t.Fatalf("GoldCollectThree: %v", err)
+func TestGoldCollectSix_AlwaysHoldsAFragment(t *testing.T) {
+	const rounds = 30
+	char := &domainchar.Character{ID: 1, Gold: rounds * goldCollectThreeCost}
+	svc, repo := newCollectService(t, char)
+	for i := 0; i < rounds; i++ {
+		before := repo.chars[1].RealSoulCrystal
+		_, rewards, err := svc.GoldCollectThree(context.Background(), 1)
+		if err != nil {
+			t.Fatalf("GoldCollectThree: %v", err)
+		}
+		fragments := 0
+		for _, r := range rewards {
+			fragments += r.Num
+		}
+		misses := (repo.chars[1].RealSoulCrystal - before) / missCrystals
+		if fragments < 1 || fragments+misses != goldCollectSixQty {
+			t.Fatalf("round %d: %d fragments and %d misses, want six with a fragment", i, fragments, misses)
+		}
 	}
-	if charRepo.chars[1].Gold != 1000-goldCollectThreeCost {
-		t.Fatalf("gold = %d, want %d", charRepo.chars[1].Gold, 1000-goldCollectThreeCost)
-	}
-	totalNum := 0
-	for _, r := range rewards {
-		totalNum += r.Num
-	}
-	if totalNum != goldCollectThreeQty {
-		t.Fatalf("total drawn = %d, want %d", totalNum, goldCollectThreeQty)
-	}
-	if bagTotal(state.ChipBag) != goldCollectThreeQty {
-		t.Fatalf("bag total = %d, want %d", bagTotal(state.ChipBag), goldCollectThreeQty)
+	if repo.chars[1].Gold != 0 {
+		t.Fatalf("gold = %d, want 0", repo.chars[1].Gold)
 	}
 }
 
@@ -217,67 +213,32 @@ func TestGoldCollect_DoesNotUseArenaPointForGold(t *testing.T) {
 	}
 }
 
-func TestSwapChip_RerollsExcSlotNetZero(t *testing.T) {
-	svc, _ := newCollectService(t, &domainchar.Character{ID: 1})
+func TestSwap_ThreeDifferentFragmentsGiveOne(t *testing.T) {
 	ctx := context.Background()
-	seed := defaultState()
-	seed.ExcBag[1] = ChipSlot{ChipID: 3, ChipNum: 2}
-	seed.ExcBag[2] = ChipSlot{ChipID: 5, ChipNum: 1}
-	_ = svc.saveState(ctx, 1, seed)
+	place := func(ids, nums [3]int) *Service {
+		svc, _ := newCollectService(t, &domainchar.Character{ID: 1})
+		seed := defaultState()
+		for i := range ids {
+			if nums[i] > 0 {
+				seed.ExcBag[i+1] = ChipSlot{ChipID: ids[i], ChipNum: nums[i]}
+			}
+		}
+		_ = svc.saveState(ctx, 1, seed)
+		return svc
+	}
 
-	state, rewards, err := svc.SwapChip(ctx, 1)
-	if err != nil {
-		t.Fatalf("SwapChip: %v", err)
+	state, _, err := place([3]int{3, 5, 7}, [3]int{2, 1, 4}).SwapChip(ctx, 1)
+	if err != nil || bagTotal(state.ChipBag) != 1 || bagTotal(state.ExcBag) != 4 {
+		t.Fatalf("one swap: state=%+v err=%v", state, err)
 	}
-	if _, ok := state.ExcBag[1]; ok {
-		t.Fatalf("excBag[1] should be drained after swap")
+	state, _, err = place([3]int{3, 5, 7}, [3]int{2, 3, 4}).SwapChipTimes(ctx, 1)
+	if err != nil || bagTotal(state.ChipBag) != 2 || bagTotal(state.ExcBag) != 3 {
+		t.Fatalf("quick swap: state=%+v err=%v", state, err)
 	}
-	if state.ExcBag[2].ChipNum != 1 {
-		t.Fatalf("only the first exc slot should swap, excBag[2]=%+v", state.ExcBag[2])
-	}
-	total := 0
-	for _, r := range rewards {
-		total += r.Num
-	}
-	if total != 2 {
-		t.Fatalf("net-zero: 2 staged chips -> 2 rerolled, got %d", total)
-	}
-	if bagTotal(state.ChipBag) != 2 {
-		t.Fatalf("chipBag total = %d, want 2", bagTotal(state.ChipBag))
-	}
-}
-
-func TestSwapChipTimes_RerollsAllExcSlots(t *testing.T) {
-	svc, _ := newCollectService(t, &domainchar.Character{ID: 1})
-	ctx := context.Background()
-	seed := defaultState()
-	seed.ExcBag[1] = ChipSlot{ChipID: 3, ChipNum: 2}
-	seed.ExcBag[2] = ChipSlot{ChipID: 5, ChipNum: 3}
-	_ = svc.saveState(ctx, 1, seed)
-
-	state, rewards, err := svc.SwapChipTimes(ctx, 1)
-	if err != nil {
-		t.Fatalf("SwapChipTimes: %v", err)
-	}
-	if len(state.ExcBag) != 0 {
-		t.Fatalf("all exc slots should be drained, got %+v", state.ExcBag)
-	}
-	total := 0
-	for _, r := range rewards {
-		total += r.Num
-	}
-	if total != 5 {
-		t.Fatalf("net-zero: 5 staged -> 5 rerolled, got %d", total)
-	}
-	if bagTotal(state.ChipBag) != 5 {
-		t.Fatalf("chipBag total = %d, want 5", bagTotal(state.ChipBag))
-	}
-}
-
-func TestSwapChip_EmptyExcBagFails(t *testing.T) {
-	svc, _ := newCollectService(t, &domainchar.Character{ID: 1})
-	if _, _, err := svc.SwapChip(context.Background(), 1); !errors.Is(err, ErrInsufficientChips) {
-		t.Fatalf("empty exc bag: want ErrInsufficientChips, got %v", err)
+	for _, svc := range []*Service{place([3]int{3, 3, 7}, [3]int{1, 1, 1}), place([3]int{3, 5, 7}, [3]int{1, 1, 0})} {
+		if _, _, err := svc.SwapChip(ctx, 1); !errors.Is(err, ErrNeedThreeChips) {
+			t.Fatalf("want ErrNeedThreeChips, got %v", err)
+		}
 	}
 }
 
@@ -363,7 +324,7 @@ func TestGoldCollect_BagFullRollsBackNothingExtra(t *testing.T) {
 	}
 	_ = svc.saveState(ctx, 1, seed)
 
-	if _, _, err := svc.GoldCollect(ctx, 1); !errors.Is(err, ErrChipBagFull) {
+	if _, _, err := svc.GoldCollectThree(ctx, 1); !errors.Is(err, ErrChipBagFull) {
 		t.Fatalf("want ErrChipBagFull on full bag, got %v", err)
 	}
 }

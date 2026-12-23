@@ -672,6 +672,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	prsService := appprs.NewService(statFeatureRepo, characterRepo, gameDataManager, log)
 	prsService.SetItemConsumer(itemService)
 	prsHandler := prshandler.NewHandler(prsService, log)
+	prsHandler.SetPetProvider(petService)
 	prsHandler.RegisterHandlers(dispatcher)
 
 	medalService := appmedal.NewService(statFeatureRepo, gameDataManager, log)

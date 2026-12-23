@@ -41,16 +41,16 @@ const (
 )
 
 var (
-	ErrCharacterMissing    = errors.New("prs: không tìm thấy nhân vật")
-	ErrMaxTree             = errors.New("prs: cây chân hồn đã đạt tối đa")
-	ErrInsufficientStone   = errors.New("prs: không đủ chân hồn thạch")
-	ErrInsufficientCrystal = errors.New("prs: không đủ kết tinh thần dụ")
-	ErrUnknownChip         = errors.New("prs: mảnh vỡ không hợp lệ")
-	ErrUnknownShow         = errors.New("prs: hình dạng không hợp lệ")
-	ErrInsufficientChips   = errors.New("prs: không đủ mảnh vỡ")
-	ErrAlreadyActivated    = errors.New("prs: hình dạng đã kích hoạt")
-	ErrChipBagFull         = errors.New("prs: túi mảnh vỡ đã đầy")
-	ErrInvalidArgs         = errors.New("prs: tham số không hợp lệ")
+	ErrCharacterMissing    = errors.New("Không tìm thấy nhân vật")
+	ErrMaxTree             = errors.New("Cây chân hồn đã đạt tối đa")
+	ErrInsufficientStone   = errors.New("Không đủ chân hồn thạch")
+	ErrInsufficientCrystal = errors.New("Không đủ kết tinh thần dụ")
+	ErrUnknownChip         = errors.New("Mảnh vỡ không hợp lệ")
+	ErrUnknownShow         = errors.New("Hình dạng không hợp lệ")
+	ErrInsufficientChips   = errors.New("Không đủ mảnh vỡ")
+	ErrAlreadyActivated    = errors.New("Hình dạng đã kích hoạt")
+	ErrChipBagFull         = errors.New("Túi mảnh vỡ đã đầy")
+	ErrInvalidArgs         = errors.New("Tham số không hợp lệ")
 )
 
 type ItemConsumer interface {
@@ -151,6 +151,8 @@ func (s *Service) ChipBagWire(ctx context.Context, charID int64) (map[string]int
 }
 
 func (s *Service) AddSoulTreeLvl(ctx context.Context, charID int64) (map[string]interface{}, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -181,9 +183,11 @@ func (s *Service) AddSoulTreeLvl(ctx context.Context, charID int64) (map[string]
 }
 
 func (s *Service) MoveChip(ctx context.Context, charID int64, fromPos, toPos, direction int) (*State, error) {
-	if fromPos <= 0 || toPos <= 0 {
+	if !validMove(fromPos, toPos, direction) {
 		return nil, ErrInvalidArgs
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -207,6 +211,8 @@ func (s *Service) ExchangeChip(ctx context.Context, charID int64, chipID int) (*
 	if tpl == nil {
 		return nil, nil, ErrUnknownChip
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, nil, err
@@ -293,4 +299,25 @@ func consumeChips(bag map[int]ChipSlot, chipID, num int) bool {
 		}
 	}
 	return true
+}
+
+func validMove(fromPos, toPos, direction int) bool {
+	chipPos, excPos := fromPos, toPos
+	if direction == directionToChip {
+		chipPos, excPos = toPos, fromPos
+	}
+	return chipPos > 0 && chipPos <= maxChipBagSlots && excPos > 0 && excPos <= excBagSlots
+}
+
+func (s *Service) Balances(ctx context.Context, charID int64) (map[string]interface{}, error) {
+	char, err := s.loadChar(ctx, charID)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]interface{}{
+		"gold":            char.Gold,
+		"realSoulStone":   char.RealSoulStone,
+		"realSoulCrystal": char.RealSoulCrystal,
+		"realSoulWater":   char.RealSoulWater,
+	}, nil
 }

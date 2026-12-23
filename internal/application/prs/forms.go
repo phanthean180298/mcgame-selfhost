@@ -13,23 +13,24 @@ package prs
 import (
 	"context"
 	"errors"
-	"time"
 )
 
-var ErrInsufficientItems = errors.New("prs: không đủ vật phẩm")
+var ErrInsufficientItems = errors.New("Không đủ vật phẩm")
 
-var ErrNotActivated = errors.New("prs: hình dạng chưa kích hoạt")
+var ErrNotActivated = errors.New("Hình dạng chưa kích hoạt")
 
 func (s *Service) ActiveShow(ctx context.Context, charID int64, showID int) (map[string]interface{}, error) {
 	tpl := s.gameData.GetPrsShow(showID)
 	if tpl == nil {
 		return nil, ErrUnknownShow
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
 	}
-	if state.hasActivated(showID) {
+	if state.hasActivatedAt(s.nowFn(), showID) {
 		return nil, ErrAlreadyActivated
 	}
 
@@ -42,7 +43,7 @@ func (s *Service) ActiveShow(ctx context.Context, charID int64, showID int) (map
 	}
 
 	if tpl.LimitType > 0 && tpl.LimitTime > 0 {
-		state.ActLimitObj[showID] = time.Now().UnixMilli() + int64(tpl.LimitTime)
+		state.ActLimitObj[showID] = s.nowFn().UnixMilli() + int64(tpl.LimitTime)*60000
 	} else {
 		state.ActArr[state.nextActArrIndex()] = showID
 	}
@@ -61,11 +62,13 @@ func (s *Service) ActiveShowSpe(ctx context.Context, charID int64, showID int) (
 	if int(tpl.Tab) != 1 {
 		return nil, ErrUnknownShow
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
 	}
-	if state.hasActivated(showID) {
+	if state.hasActivatedAt(s.nowFn(), showID) {
 		return nil, ErrAlreadyActivated
 	}
 	if s.itemConsumer != nil {
@@ -77,7 +80,7 @@ func (s *Service) ActiveShowSpe(ctx context.Context, charID int64, showID int) (
 			return nil, ErrInsufficientItems
 		}
 	}
-	nowMs := time.Now().UnixMilli()
+	nowMs := s.nowFn().UnixMilli()
 	state.ActLimitObj[showID] = nowMs + int64(tpl.LimitTime)*60000
 	if err := s.saveState(ctx, charID, state); err != nil {
 		return nil, err
@@ -86,11 +89,13 @@ func (s *Service) ActiveShowSpe(ctx context.Context, charID int64, showID int) (
 }
 
 func (s *Service) ReplaceShow(ctx context.Context, charID int64, showID int) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return 0, err
 	}
-	if !state.hasActivated(showID) {
+	if !state.hasActivatedAt(s.nowFn(), showID) {
 		return 0, ErrNotActivated
 	}
 	state.UseSid = showID
@@ -102,6 +107,8 @@ func (s *Service) ReplaceShow(ctx context.Context, charID int64, showID int) (in
 }
 
 func (s *Service) CancelShow(ctx context.Context, charID int64) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return 0, err
@@ -118,17 +125,22 @@ func (s *Service) UpdateActiveShow(ctx context.Context, charID int64, expiredSho
 	if len(expiredShowIDs) == 0 {
 		return nil
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return err
 	}
 	changed := false
 	for _, showID := range expiredShowIDs {
-		if _, ok := state.ActLimitObj[showID]; ok {
+		if expiry, ok := state.ActLimitObj[showID]; ok {
+			if expiry > s.nowFn().UnixMilli() {
+				continue
+			}
 			delete(state.ActLimitObj, showID)
 			changed = true
 		}
-		if state.UseSid == showID {
+		if state.UseSid == showID && !state.hasActivatedAt(s.nowFn(), showID) {
 			state.UseSid = 0
 			state.UseID = 0
 			changed = true

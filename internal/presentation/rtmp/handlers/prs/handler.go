@@ -22,6 +22,7 @@ import (
 type Handler struct {
 	service *appprs.Service
 	logger  *zap.Logger
+	pets    PetProvider
 }
 
 func NewHandler(service *appprs.Service, logger *zap.Logger) *Handler {
