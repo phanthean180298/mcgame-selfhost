@@ -8,6 +8,7 @@ import (
 
 	appchar "mcgame-server/internal/application/character"
 	appgroup "mcgame-server/internal/application/group"
+	appscene "mcgame-server/internal/application/scene"
 	domainchar "mcgame-server/internal/domain/character"
 	domaingroup "mcgame-server/internal/domain/group"
 	infrartmp "mcgame-server/internal/infrastructure/rtmp"
@@ -75,7 +76,7 @@ func TestUpdatePosition_LeaderSyncsGroupMemberPositions(t *testing.T) {
 		},
 	}
 	charService := appchar.NewService(charRepo, logger)
-	handler := NewHandler(charService, nil, infrartmp.NewSceneManager(), logger)
+	handler := NewHandler(charService, appscene.NewService(charRepo, nil, nil, nil, logger), infrartmp.NewSceneManager(), logger)
 	handler.SetGroupService(appgroup.NewService(&fakeGroupRepo{
 		groups: map[int64]*domaingroup.Group{
 			1: {
@@ -98,14 +99,31 @@ func TestUpdatePosition_LeaderSyncsGroupMemberPositions(t *testing.T) {
 		ConnID:      1,
 	}
 
-	if _, err := handler.UpdatePosition(ctx, []interface{}{float64(1500), float64(1600)}); err != nil {
+	if _, err := handler.UpdatePosition(ctx, []interface{}{float64(150), float64(160)}); err != nil {
 		t.Fatalf("UpdatePosition() error = %v", err)
 	}
 
-	if got := charRepo.chars[2].PosX; got != 1500 {
-		t.Fatalf("member PosX = %d, want 1500", got)
+	if got := charRepo.chars[2].PosX; got != 150 {
+		t.Fatalf("member PosX = %d, want 150", got)
 	}
-	if got := charRepo.chars[2].PosY; got != 1600 {
-		t.Fatalf("member PosY = %d, want 1600", got)
+	if got := charRepo.chars[2].PosY; got != 160 {
+		t.Fatalf("member PosY = %d, want 160", got)
+	}
+}
+
+func TestUpdatePosition_RefusesAJumpAcrossTheMap(t *testing.T) {
+	logger := zaptest.NewLogger(t)
+	charRepo := &movementGroupCharacterRepo{chars: map[int64]*domainchar.Character{1: {ID: 1, MapID: 3, PosX: 100, PosY: 100}}}
+	handler := NewHandler(appchar.NewService(charRepo, logger), appscene.NewService(charRepo, nil, nil, nil, logger), infrartmp.NewSceneManager(), logger)
+	conn := infrartmp.NewConnection(1, &stubNetConn{}, nil, logger)
+	conn.SetSceneInfo(3, 1)
+	ctx := &infrartmp.RPCContext{Context: context.Background(), CharacterID: "1", Connection: conn, ConnID: 1}
+	for _, target := range [][]interface{}{{float64(5000), float64(5000)}, {float64(-5), float64(100)}, {float64(99999), float64(100)}} {
+		if _, err := handler.UpdatePosition(ctx, target); err != nil {
+			t.Fatal(err)
+		}
+		if got := charRepo.chars[1]; got.PosX != 100 || got.PosY != 100 {
+			t.Fatalf("moved to %d,%d by asking for %v", got.PosX, got.PosY, target)
+		}
 	}
 }

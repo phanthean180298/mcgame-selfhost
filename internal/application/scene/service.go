@@ -216,6 +216,17 @@ type TeleportDestination struct {
 	Y     int
 }
 
+func (s *Service) GatePosition(gateID int) (mapID, x, y int, known bool) {
+	if s.gameDataManager == nil {
+		return 0, 0, 0, false
+	}
+	gate := s.gameDataManager.GetSceneItemInstance(gateID)
+	if gate == nil {
+		return 0, 0, 0, false
+	}
+	return int(gate.PosMapID), int(gate.PosX), int(gate.PosY), true
+}
+
 func (s *Service) GetTeleportDestination(sourceGateID int) (*TeleportDestination, error) {
 	if s.gameDataManager == nil {
 		s.logger.Warn("Game data manager not set, cannot lookup teleport destination")

@@ -1,6 +1,8 @@
 // Open-sourced by BaoLT
 
-// Combat recovery and relive handlers.
+// Combat recovery and relive handlers. The maze, the blood bag, the free revive and the revive
+// inside a boss fight are not built. The client never offers them, and the old answers healed anyone
+// who asked, so those calls are refused.
 package combat
 
 import (
@@ -12,261 +14,71 @@ import (
 	"go.uber.org/zap"
 )
 
-func (h *Handler) MazeRecover(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	if len(args) < 1 {
-		return nil, pkgerrors.ErrInvalidArgs
-	}
+const reviveItemID = 721
 
-	var hp int
-	switch v := args[0].(type) {
-	case float64:
-		hp = int(v)
-	case int:
-		hp = v
-	default:
-		return nil, pkgerrors.ErrInvalidArgs
-	}
-
-	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
-	if err != nil {
-		return nil, pkgerrors.ErrUnauthorized
-	}
-
-	h.logger.Info("Maze recover",
-		zap.Int64("character_id", characterID),
-		zap.Int("hp", hp))
-
-	char, err := h.charService.GetByID(ctx.Context, characterID)
-	if err != nil {
-		return rtmp.ErrorToResponse(err), nil
-	}
-
-	if hp > 0 {
-		char.CurrentHP += hp
-		if char.CurrentHP > char.MaxHP {
-			char.CurrentHP = char.MaxHP
-		}
-
-		if err := h.charService.Save(ctx.Context, char); err != nil {
-			h.logger.Warn("Failed to save character after maze recover", zap.Error(err))
-		}
-
-		ctx.Connection.SendCallback("onUPP", map[string]interface{}{
-			"hp": char.CurrentHP,
-		})
-	}
-
-	return map[string]interface{}{
-		"success": true,
-	}, nil
+func (h *Handler) MazeRecover(*rtmp.RPCContext, []interface{}) (interface{}, error) {
+	return nil, pkgerrors.ErrMethodNotFound
 }
 
-func (h *Handler) UseBloodBag(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
-	if err != nil {
-		return nil, pkgerrors.ErrUnauthorized
-	}
-
-	char, err := h.charService.GetByID(ctx.Context, characterID)
-	if err != nil {
-		return rtmp.ErrorToResponse(err), nil
-	}
-
-	const hpRestore = 500
-	char.CurrentHP += hpRestore
-	if char.CurrentHP > char.MaxHP {
-		char.CurrentHP = char.MaxHP
-	}
-
-	if err := h.charService.Save(ctx.Context, char); err != nil {
-		h.logger.Warn("Failed to save character after use blood bag", zap.Error(err))
-	}
-
-	ctx.Connection.SendCallback("onUPP", map[string]interface{}{
-		"hp": char.CurrentHP,
-	})
-
-	h.logger.Info("Use blood bag",
-		zap.Int64("character_id", characterID),
-		zap.Int("hp_restored", hpRestore))
-
-	return map[string]interface{}{
-		"success": true,
-	}, nil
+func (h *Handler) UseBloodBag(*rtmp.RPCContext, []interface{}) (interface{}, error) {
+	return nil, pkgerrors.ErrMethodNotFound
 }
 
-func (h *Handler) BBGoldRelive(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
-	if err != nil {
-		return nil, pkgerrors.ErrUnauthorized
-	}
-
-	char, err := h.charService.GetByID(ctx.Context, characterID)
-	if err != nil {
-		return rtmp.ErrorToResponse(err), nil
-	}
-
-	goldCost := int64(100)
-	if char.MoneyBind < goldCost {
-		h.logger.Warn("BBGoldRelive: insufficient gold",
-			zap.Int64("character_id", characterID),
-			zap.Int64("money_bind", char.MoneyBind),
-			zap.Int64("cost", goldCost))
-		return map[string]interface{}{
-			"success": false,
-			"error":   "insufficient_gold",
-		}, nil
-	}
-
-	char.MoneyBind -= goldCost
-	char.CurrentHP = char.MaxHP
-	char.CurrentMP = char.MaxMP
-	if err := h.charService.Save(ctx.Context, char); err != nil {
-		h.logger.Warn("Failed to save character after bb gold relive", zap.Error(err))
-	}
-
-	ctx.Connection.SendCallback("onUPP", map[string]interface{}{
-		"currentHp": char.CurrentHP,
-		"currentMp": char.CurrentMP,
-		"moneyBind": char.MoneyBind,
-	})
-
-	h.logger.Info("Battle boss gold relive",
-		zap.Int64("character_id", characterID),
-		zap.Int64("gold_spent", goldCost))
-
-	return map[string]interface{}{
-		"success": true,
-	}, nil
+func (h *Handler) BBGoldRelive(*rtmp.RPCContext, []interface{}) (interface{}, error) {
+	return nil, pkgerrors.ErrMethodNotFound
 }
 
-func (h *Handler) BBNormalRelive(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
-	if err != nil {
-		return nil, pkgerrors.ErrUnauthorized
-	}
-
-	char, err := h.charService.GetByID(ctx.Context, characterID)
-	if err != nil {
-		return rtmp.ErrorToResponse(err), nil
-	}
-
-	char.CurrentHP = char.MaxHP / 2
-	char.CurrentMP = char.MaxMP / 2
-	if char.CurrentHP < 1 {
-		char.CurrentHP = 1
-	}
-	if err := h.charService.Save(ctx.Context, char); err != nil {
-		h.logger.Warn("Failed to save character after bb normal relive", zap.Error(err))
-	}
-
-	ctx.Connection.SendCallback("onUPP", map[string]interface{}{
-		"currentHp": char.CurrentHP,
-		"currentMp": char.CurrentMP,
-	})
-
-	h.logger.Info("Battle boss normal relive",
-		zap.Int64("character_id", characterID))
-
-	return map[string]interface{}{
-		"success": true,
-	}, nil
+func (h *Handler) BBNormalRelive(*rtmp.RPCContext, []interface{}) (interface{}, error) {
+	return nil, pkgerrors.ErrMethodNotFound
 }
 
-func (h *Handler) FreeRelive(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	var reliveType int
-	if len(args) >= 1 {
-		switch v := args[0].(type) {
-		case float64:
-			reliveType = int(v)
-		case int:
-			reliveType = v
-		}
-	}
+func (h *Handler) FreeRelive(*rtmp.RPCContext, []interface{}) (interface{}, error) {
+	return nil, pkgerrors.ErrMethodNotFound
+}
 
+func (h *Handler) ReliveUseItem(ctx *rtmp.RPCContext, _ []interface{}) (interface{}, error) {
 	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
 	if err != nil {
 		return nil, pkgerrors.ErrUnauthorized
+	}
+	if ctx.Connection.IsInBattle() {
+		return nil, pkgerrors.ErrInBattle
 	}
 
 	char, err := h.charService.GetByID(ctx.Context, characterID)
 	if err != nil {
 		return rtmp.ErrorToResponse(err), nil
+	}
+	if char.CurrentHP > 0 {
+		return map[string]interface{}{"success": true}, nil
+	}
+
+	used, err := h.itemService.ConsumeItemByTemplateID(ctx.Context, characterID, reviveItemID)
+	if err != nil {
+		return nil, err
+	}
+	if used == nil {
+		_ = ctx.Connection.SendCallback("onMidNote", "Bạn không có Hình Nhân để hồi sinh.")
+		return rtmp.ErrorToResponse(pkgerrors.ErrItemNotFound), nil
+	}
+	if used.StackCount > 0 {
+		_ = ctx.Connection.SendCallback("onAddCharactorSlot", used.ToDTO())
+	} else {
+		_ = ctx.Connection.SendCallback("onDelCharactorSlot", float64(used.ID), float64(used.CalculateSID()))
 	}
 
 	char.CurrentHP = char.MaxHP
 	char.CurrentMP = char.MaxMP
 	if err := h.charService.Save(ctx.Context, char); err != nil {
-		h.logger.Warn("Failed to save character after free relive", zap.Error(err))
+		return nil, err
 	}
-
-	ctx.Connection.SendCallback("onUPP", map[string]interface{}{
+	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{
 		"currentHp": char.CurrentHP,
 		"currentMp": char.CurrentMP,
 	})
+	h.logger.Info("Revived with an item", zap.Int64("character_id", characterID))
 
-	h.logger.Info("Free relive",
-		zap.Int64("character_id", characterID),
-		zap.Int("type", reliveType))
-
-	return map[string]interface{}{
-		"success": true,
-	}, nil
-}
-
-func (h *Handler) ReliveUseItem(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
-	if err != nil {
-		return nil, pkgerrors.ErrUnauthorized
-	}
-
-	var itemID int64
-	if len(args) >= 1 {
-		switch v := args[0].(type) {
-		case float64:
-			itemID = int64(v)
-		case int:
-			itemID = int64(v)
-		}
-	}
-
-	if itemID > 0 && h.itemService != nil {
-		if err := h.itemService.ConsumeItemByID(ctx.Context, characterID, itemID); err != nil {
-			h.logger.Warn("ReliveUseItem: failed to consume item",
-				zap.Int64("character_id", characterID),
-				zap.Int64("item_id", itemID),
-				zap.Error(err))
-			return map[string]interface{}{
-				"success": false,
-				"error":   "item_consume_failed",
-			}, nil
-		}
-	}
-
-	char, err := h.charService.GetByID(ctx.Context, characterID)
-	if err != nil {
-		return rtmp.ErrorToResponse(err), nil
-	}
-
-	char.CurrentHP = char.MaxHP
-	char.CurrentMP = char.MaxMP
-	if err := h.charService.Save(ctx.Context, char); err != nil {
-		h.logger.Warn("Failed to save character after relive", zap.Error(err))
-	}
-
-	ctx.Connection.SendCallback("onUPP", map[string]interface{}{
-		"currentHp": char.CurrentHP,
-		"currentMp": char.CurrentMP,
-	})
-
-	h.logger.Info("Relive use item",
-		zap.Int64("character_id", characterID),
-		zap.Int64("item_id", itemID),
-		zap.Int("new_hp", char.CurrentHP))
-
-	return map[string]interface{}{
-		"success": true,
-	}, nil
+	return map[string]interface{}{"success": true}, nil
 }
 
 func (h *Handler) ReliveSwitch(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {

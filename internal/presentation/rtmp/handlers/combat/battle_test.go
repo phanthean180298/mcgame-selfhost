@@ -11,6 +11,7 @@ import (
 	appcombat "mcgame-server/internal/application/combat"
 	appquest "mcgame-server/internal/application/quest"
 	domaincharacter "mcgame-server/internal/domain/character"
+	domainskill "mcgame-server/internal/domain/skill"
 	combatdomain "mcgame-server/internal/domain/combat"
 	domainpet "mcgame-server/internal/domain/pet"
 	domainquest "mcgame-server/internal/domain/quest"
@@ -117,11 +118,14 @@ func (r *handlerTestPetRepo) ClearFollowing(ctx context.Context, characterID int
 	return nil
 }
 
-func (s *stubOwnership) HasSkill(ctx context.Context, charID int64, skillID int) (bool, error) {
+func (s *stubOwnership) GetSkill(_ context.Context, _ int64, skillID int) (*domainskill.CharacterSkill, error) {
 	if s.err != nil {
-		return false, s.err
+		return nil, s.err
 	}
-	return s.allow[skillID], nil
+	if !s.allow[skillID] {
+		return nil, pkgerrors.ErrNotFound
+	}
+	return &domainskill.CharacterSkill{SkillID: skillID, Level: 2}, nil
 }
 
 func (r *callbackRecorder) SendCallback(method string, args ...interface{}) error {
@@ -809,10 +813,14 @@ func TestParseCommandsRejectsUnknownSkillForPlayer(t *testing.T) {
 			"tid":    float64(1),
 			"action": float64(combatdomain.ClientActionSkill),
 			"id":     float64(1086),
+			"level":  float64(900),
 		},
 	}, 42, battle)
 	if len(accepted) != 1 {
 		t.Fatalf("parseCommands() len = %d, want 1 for learned skill", len(accepted))
+	}
+	if accepted[0].SkillLevel != 2 {
+		t.Fatalf("skill level = %d, want the learned level 2", accepted[0].SkillLevel)
 	}
 	if accepted[0].SkillID != 1086 {
 		t.Fatalf("parseCommands() skill = %d, want 1086", accepted[0].SkillID)

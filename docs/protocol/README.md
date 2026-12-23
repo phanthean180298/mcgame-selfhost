@@ -136,6 +136,7 @@ list, the three other kinds in the other.
 - `usableInBattle`: only these items are accepted by `battle.act`. `healsHp` and `healsMp` say how much they give back;
   both are 0 for everything else.
 - `not_usable`: this item cannot be used here, or its use needs a choice this protocol does not offer yet, or the bag is full.
+  Equipment gives the same code when the level is too low, the profession does not fit or the item is broken.
 - `in_battle`: use potions with `battle.act` instead.
 - A level that is too low gives a good reply, an unchanged bag and a `notice`.
 

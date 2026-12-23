@@ -20,6 +20,15 @@ type ExchangeResult struct {
 	SlotID   int64
 }
 
+const (
+	firstExchangeStone = 3316
+	lastExchangeStone  = 3327
+)
+
+func isExchangeStone(templateID int) bool {
+	return templateID >= firstExchangeStone && templateID <= lastExchangeStone
+}
+
 func (s *Service) Exchange(ctx context.Context, charID int64, sourceItemID int64, targetTemplateID int, num int) (*ExchangeResult, error) {
 	if s.itemService == nil {
 		return nil, fmt.Errorf("star exchange: item service not configured")
@@ -32,6 +41,9 @@ func (s *Service) Exchange(ctx context.Context, charID int64, sourceItemID int64
 	if err != nil || sourceItem == nil {
 		return nil, fmt.Errorf("star exchange: source item not found")
 	}
+	if !isExchangeStone(sourceItem.TemplateID) || !isExchangeStone(targetTemplateID) || sourceItem.TemplateID == targetTemplateID {
+		return nil, fmt.Errorf("star exchange: item %d cannot become %d", sourceItem.TemplateID, targetTemplateID)
+	}
 	if sourceItem.StackCount < num {
 		return nil, fmt.Errorf("star exchange: not enough source items")
 	}
@@ -41,7 +53,7 @@ func (s *Service) Exchange(ctx context.Context, charID int64, sourceItemID int64
 		return nil, fmt.Errorf("star exchange: consume source: %w", err)
 	}
 
-	awarded, err := s.itemService.AddItemWithBindAndColor(ctx, charID, targetTemplateID, domainitem.ItemTypeConsumable, num, false, 0)
+	awarded, err := s.itemService.AddItemWithBindAndColor(ctx, charID, targetTemplateID, domainitem.ItemTypeConsumable, num, sourceItem.IsBound, 0)
 	if err != nil {
 		return nil, fmt.Errorf("star exchange: award target: %w", err)
 	}

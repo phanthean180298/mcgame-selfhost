@@ -79,6 +79,9 @@ func (h *Handler) UpdatePosition(ctx *rtmp.RPCContext, args []interface{}) (inte
 		currentMapID = char.MapID
 	}
 
+	if !h.walkedTo(ctx, characterID, currentMapID, x, y) {
+		return nil, nil
+	}
 	pos := character.Position{MapID: currentMapID, X: x, Y: y, Direction: dir}
 	if err := h.charService.UpdatePosition(ctx.Context, characterID, pos); err != nil {
 		return nil, err
@@ -163,6 +166,9 @@ func (h *Handler) UpdatePositionRun(ctx *rtmp.RPCContext, args []interface{}) (i
 		currentMapID = char.MapID
 	}
 
+	if !h.walkedTo(ctx, characterID, currentMapID, x, y) {
+		return nil, nil
+	}
 	pos := character.Position{MapID: currentMapID, X: x, Y: y, Direction: 0}
 	if err := h.charService.UpdatePosition(ctx.Context, characterID, pos); err != nil {
 		return nil, err
@@ -188,112 +194,41 @@ func (h *Handler) ToMovable(ctx *rtmp.RPCContext, args []interface{}) (interface
 		return nil, pkgerrors.ErrUnauthorized
 	}
 
-	oldRoomID, _ := ctx.Connection.GetSceneInfo()
-	if oldRoomID == 0 {
+	mapID, _ := ctx.Connection.GetSceneInfo()
+	if mapID == 0 {
 		char, err := h.charService.GetByID(ctx.Context, characterID)
 		if err != nil {
 			return rtmp.ErrorToResponse(err), nil
 		}
-		oldRoomID = char.MapID
+		mapID = char.MapID
 	}
 
-	targetMapID := oldRoomID
-	targetX, targetY := h.sceneService.GetSafePoint(oldRoomID)
-
-	if len(args) >= 3 {
-		switch v := args[0].(type) {
-		case float64:
-			targetMapID = int(v)
-		case int:
-			targetMapID = v
-		default:
-			return nil, pkgerrors.ErrInvalidArgs
-		}
-		switch v := args[1].(type) {
-		case float64:
-			targetX = int(v)
-		case int:
-			targetX = v
-		default:
-			return nil, pkgerrors.ErrInvalidArgs
-		}
-		switch v := args[2].(type) {
-		case float64:
-			targetY = int(v)
-		case int:
-			targetY = v
-		default:
-			return nil, pkgerrors.ErrInvalidArgs
-		}
-	} else if len(args) != 0 {
+	if len(args) != 0 {
 		return nil, pkgerrors.ErrInvalidArgs
 	}
+	if ctx.Connection.IsInBattle() {
+		return nil, pkgerrors.ErrInBattle
+	}
 
-	if !h.sceneService.ValidateTeleport(targetMapID, targetX, targetY) {
+	safeX, safeY := h.sceneService.GetSafePoint(mapID)
+	if !h.sceneService.ValidateTeleport(mapID, safeX, safeY) {
 		return nil, pkgerrors.ErrInvalidTeleport
 	}
 
-	isRoomChange := oldRoomID != targetMapID
-
-	h.logger.Info("ToMovable teleport",
-		zap.Uint32("conn_id", ctx.ConnID),
-		zap.Int64("char_id", characterID),
-		zap.Int("old_room_id", oldRoomID),
-		zap.Int("target_room_id", targetMapID),
-		zap.Int("target_x", targetX),
-		zap.Int("target_y", targetY),
-		zap.Bool("room_change", isRoomChange))
-
-	if isRoomChange {
-		channelID := ctx.Connection.GetChannelID()
-		h.sceneManager.BroadcastToScene(channelID, oldRoomID, ctx.ConnID, "onCharLeaveScene", characterID)
-		ctx.Connection.SetSceneInfo(targetMapID, characterID)
-		h.sceneManager.MoveToScene(channelID, oldRoomID, targetMapID, ctx.Connection)
-
-		pos := character.Position{MapID: targetMapID, X: targetX, Y: targetY, Direction: 0}
-		if err := h.charService.UpdatePosition(ctx.Context, characterID, pos); err != nil {
-			h.logger.Error("Failed to update position in database", zap.Uint32("conn_id", ctx.ConnID), zap.Error(err))
-		}
-		_ = rtmputils.UpsertSocialPresence(ctx.Context, h.presenceStore, characterID, "", targetMapID, targetX, targetY, channelID)
-
-		if err := h.sendSceneResetCallbacks(ctx.Connection); err != nil {
-			h.logger.Error("Failed to send scene reset callbacks", zap.Uint32("conn_id", ctx.ConnID), zap.Error(err))
-		}
-
-		ctx.Connection.ResetSceneEntryRateLimits()
-
-		if err := ctx.Connection.SendCallback("onSceneEnter", targetMapID, targetX, targetY, -1); err != nil {
-			h.logger.Error("Failed to send onSceneEnter callback", zap.Uint32("conn_id", ctx.ConnID), zap.Error(err))
-		}
-
-		h.scenePopulationDeps().PushOnCreateChars(ctx.Context, ctx.Connection, channelID, targetMapID, characterID)
-
-		char, err := h.charService.GetByID(ctx.Context, characterID)
-		if err == nil {
-			char.MapID = targetMapID
-			char.PosX = targetX
-			char.PosY = targetY
-			playerData := h.sceneService.GetCharacterForClient(char)
-			h.sceneManager.BroadcastToScene(channelID, targetMapID, ctx.ConnID, "onScenePlayerEntered", playerData)
-		}
-
-		h.groupTransportDeps().FollowLeaderToMap(ctx.Context, characterID, oldRoomID, targetMapID, targetX, targetY)
-	} else {
-		pos := character.Position{MapID: targetMapID, X: targetX, Y: targetY, Direction: 0}
-		if err := h.charService.UpdatePosition(ctx.Context, characterID, pos); err != nil {
-			return rtmp.ErrorToResponse(err), nil
-		}
-		_ = rtmputils.UpsertSocialPresence(ctx.Context, h.presenceStore, characterID, "", targetMapID, targetX, targetY, ctx.Connection.GetChannelID())
-
-		posUpdate := map[string]interface{}{"cid": characterID, "posX": targetX, "posY": targetY}
-		h.sceneManager.BroadcastToScene(ctx.Connection.GetChannelID(), targetMapID, ctx.ConnID, "onCharTeleport", posUpdate)
+	pos := character.Position{MapID: mapID, X: safeX, Y: safeY, Direction: 0}
+	if err := h.charService.UpdatePosition(ctx.Context, characterID, pos); err != nil {
+		return rtmp.ErrorToResponse(err), nil
 	}
+	_ = rtmputils.UpsertSocialPresence(ctx.Context, h.presenceStore, characterID, "", mapID, safeX, safeY, ctx.Connection.GetChannelID())
+
+	posUpdate := map[string]interface{}{"cid": characterID, "posX": safeX, "posY": safeY}
+	h.sceneManager.BroadcastToScene(ctx.Connection.GetChannelID(), mapID, ctx.ConnID, "onCharTeleport", posUpdate)
 
 	return map[string]interface{}{
 		"success":    true,
-		"mapId":      targetMapID,
-		"posX":       targetX,
-		"posY":       targetY,
+		"mapId":      mapID,
+		"posX":       safeX,
+		"posY":       safeY,
 		"sceneReady": true,
 	}, nil
 }

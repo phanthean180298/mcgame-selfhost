@@ -60,6 +60,7 @@ type Connection struct {
 	offlineSeconds          int64
 	playerInFront           bool
 	openedAt                time.Time
+	walk                    walkState
 	calls                   callBudget
 }
 

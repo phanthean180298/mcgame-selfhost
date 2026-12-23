@@ -169,3 +169,11 @@ Fixed 11 gaps between server implementation and Flash client expectations based 
 **Battle trigger RPCs**: `hitNpc` and `clickBoss` route through the combat handler. `clickNpc` is owned by the NPC handler; normal NPCs open interaction UI there, while quest-battle NPCs such as type `20` bridge back into combat by starting a standard PVE battle from the active quest kill target.
 
 Files changed: internal/domain/combat/battle.go, turn_builder.go, turn_executor.go, internal/presentation/rtmp/handlers/combat/handler.go, commands.go.
+
+## What the client may not decide (2026-12-23)
+
+- Skill level comes from the learned skill, never from the command. Pets can only use skills they have learned.
+- `battlePlayEnd` works only for a participant, pays and counts quest kills once per player, and cannot end a running battle that other players are in.
+- Each battle has a turn lock (`Battle.LockTurn`): commands, timeouts and disconnects are handled one after the other. `Battle.ClaimEnd` makes sure rewards are settled once.
+- After a turn timeout the battle is settled if it is over; otherwise a new deadline starts. Before, a second absence stopped the battle for up to 10 minutes.
+- `mazeRecover`, `useBloodBag`, `freeRelive`, `bbNormalRelive` and `bbGoldRelive` are refused: they healed for free and the client does not offer them. `reliveUseItem` uses one item 721, only when the character is dead. Buying one for 18 gold in the same dialog is not built.

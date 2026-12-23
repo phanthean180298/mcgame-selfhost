@@ -8,6 +8,7 @@ package combat
 import (
 	"fmt"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	domainskill "mcgame-server/internal/domain/skill"
@@ -127,7 +128,7 @@ type Participant struct {
 	PetColor      int
 
 	DeathImmuneUsed bool
-	EffStats         stats.EffectiveStats
+	EffStats        stats.EffectiveStats
 }
 
 func NewParticipant(id, name string, side Side, isNPC bool) *Participant {
@@ -613,6 +614,8 @@ type Battle struct {
 	StatusManager            *StatusEffectManager
 	PendingPetRewards        []PetReward
 	BossCtx                  *BossContext
+	turn                     sync.Mutex
+	ending                   atomic.Bool
 	mu                       sync.RWMutex
 }
 
@@ -836,6 +839,15 @@ func (b *Battle) Cancel() {
 	now := time.Now()
 	b.State = BattleStateCancelled
 	b.EndedAt = &now
+}
+
+func (b *Battle) ClaimEnd() bool {
+	return b.ending.CompareAndSwap(false, true)
+}
+
+func (b *Battle) LockTurn() func() {
+	b.turn.Lock()
+	return b.turn.Unlock
 }
 
 func (b *Battle) IsActive() bool {

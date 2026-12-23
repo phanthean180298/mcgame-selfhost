@@ -199,19 +199,22 @@ func (s *Service) GetBattleForCleanup(battleID string) (*combat.Battle, error) {
 	return entry.battle, nil
 }
 
-func (s *Service) AckBattleCleanup(battleID string, characterID int64) {
+func (s *Service) AckBattleCleanup(battleID string, characterID int64) bool {
 	s.endedBattleMu.Lock()
 	defer s.endedBattleMu.Unlock()
 
 	entry, ok := s.endedBattles[battleID]
 	if !ok || entry == nil {
-		return
+		return false
 	}
 
-	delete(entry.pendingCleanups, fmt.Sprintf("%d", characterID))
+	participant := fmt.Sprintf("%d", characterID)
+	_, waiting := entry.pendingCleanups[participant]
+	delete(entry.pendingCleanups, participant)
 	if len(entry.pendingCleanups) == 0 {
 		delete(s.endedBattles, battleID)
 	}
+	return waiting
 }
 
 func (s *Service) resolveDefeatedPlayerBattle(ctx context.Context, charID int64, battle *combat.Battle) bool {
@@ -242,7 +245,11 @@ func (s *Service) HandleCharacterDisconnect(ctx context.Context, charID int64) (
 		return "", false, err
 	}
 
-	if battle == nil || !battle.IsActive() {
+	if battle == nil {
+		return "", false, nil
+	}
+	defer battle.LockTurn()()
+	if !battle.IsActive() {
 		return "", false, nil
 	}
 
@@ -469,6 +476,9 @@ func (s *Service) ProcessNPCTurn(ctx context.Context, battle *combat.Battle) []*
 }
 
 func (s *Service) EndBattle(ctx context.Context, battle *combat.Battle, winner combat.Side) *combat.BattleResult {
+	if !battle.ClaimEnd() {
+		return battle.Result
+	}
 	result := &combat.BattleResult{
 		WinnerSide:       winner,
 		ItemRewards:      make([]combat.ItemDrop, 0),

@@ -9,6 +9,7 @@ import (
 	"strconv"
 
 	combatdomain "mcgame-server/internal/domain/combat"
+	domainskill "mcgame-server/internal/domain/skill"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
 
@@ -17,15 +18,37 @@ import (
 )
 
 type skillOwnershipChecker interface {
-	HasSkill(ctx context.Context, charID int64, skillID int) (bool, error)
+	GetSkill(ctx context.Context, charID int64, skillID int) (*domainskill.CharacterSkill, error)
 }
 
-func parseOwnerCharID(actorID string, characterID int64) (int64, bool) {
-	parsed, err := strconv.ParseInt(actorID, 10, 64)
-	if err != nil || parsed != characterID {
+func (h *Handler) knownSkillLevel(ctx context.Context, characterID int64, actor *combatdomain.Participant, skillID int) (int, bool) {
+	if actor != nil && actor.EntityType == combatdomain.ParticipantTypePet {
+		return h.petSkillLevel(ctx, characterID, actor.EntityID, skillID)
+	}
+	if h.skillOwnership == nil {
 		return 0, false
 	}
-	return parsed, true
+	learned, err := h.skillOwnership.GetSkill(ctx, characterID, skillID)
+	if err != nil || learned == nil {
+		return 0, false
+	}
+	return learned.Level, true
+}
+
+func (h *Handler) petSkillLevel(ctx context.Context, characterID, petID int64, skillID int) (int, bool) {
+	if h.petService == nil {
+		return 0, false
+	}
+	pet, err := h.petService.GetPetDetail(ctx, characterID, petID)
+	if err != nil || pet == nil {
+		return 0, false
+	}
+	for _, learned := range pet.LearnedSkillSlots() {
+		if learned.ID == skillID {
+			return learned.Level, true
+		}
+	}
+	return 0, false
 }
 
 func (h *Handler) BattleUpdateCmd(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -38,6 +61,8 @@ func (h *Handler) BattleUpdateCmd(ctx *rtmp.RPCContext, args []interface{}) (int
 	if err != nil {
 		return rtmp.ErrorToResponse(err), nil
 	}
+
+	defer battle.LockTurn()()
 
 	if !battle.IsActive() {
 		return map[string]interface{}{
@@ -326,15 +351,6 @@ func (h *Handler) parseCommands(ctx context.Context, cmdArray []interface{}, cha
 			}
 		}
 
-		if level, ok := cmdMap["level"]; ok {
-			switch v := level.(type) {
-			case float64:
-				command.SkillLevel = int(v)
-			case int:
-				command.SkillLevel = v
-			}
-		}
-
 		h.logger.Debug("Parsed battle command",
 			zap.String("actor_id", command.ActorID),
 			zap.String("target_id", command.TargetID),
@@ -360,23 +376,19 @@ func (h *Handler) parseCommands(ctx context.Context, cmdArray []interface{}, cha
 			}
 		}
 
-		if command.ActionType == combatdomain.ClientActionSkill && command.SkillID > 0 && h.skillOwnership != nil {
-			if actorID, ok := parseOwnerCharID(command.ActorID, characterID); ok {
-				hasSkill, err := h.skillOwnership.HasSkill(ctx, actorID, command.SkillID)
-				if err != nil {
-					h.logger.Warn("HasSkill ownership check failed",
-						zap.Int64("character_id", actorID),
-						zap.Int("skill_id", command.SkillID),
-						zap.Error(err))
-					continue
-				}
-				if !hasSkill {
-					h.logger.Warn("Rejected skill command: player does not know skill",
-						zap.Int64("character_id", actorID),
-						zap.Int("skill_id", command.SkillID))
-					continue
-				}
+		if command.ActorID == "" {
+			continue
+		}
+		if command.ActionType == combatdomain.ClientActionSkill && command.SkillID > 0 {
+			level, known := h.knownSkillLevel(ctx, characterID, battle.GetParticipant(command.ActorID), command.SkillID)
+			if !known {
+				h.logger.Warn("Rejected skill command: skill not known",
+					zap.Int64("character_id", characterID),
+					zap.String("actor_id", command.ActorID),
+					zap.Int("skill_id", command.SkillID))
+				continue
 			}
+			command.SkillLevel = level
 		}
 
 		commands = append(commands, command)

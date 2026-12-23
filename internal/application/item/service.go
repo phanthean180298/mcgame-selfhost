@@ -675,26 +675,14 @@ func (s *Service) EquipItem(ctx context.Context, charID int64, itemID int64, equ
 		return nil, pkgerrors.ErrItemBroken
 	}
 
-	// For auto-selection (slot -1)
-	if equipSlot < 0 {
-		tpl := s.gameDataRec.GetEquipment(it.TemplateID)
-		if tpl == nil {
-			return nil, pkgerrors.ErrCannotEquip
-		}
-		// Map template position to EquipSlot (Position 1-indexed)
-		equipSlot = item.EquipSlot(int(tpl.Position) - 1)
-
-		// Special handling for Ring (Position 8 -> Slots 7 or 8)
-		if equipSlot == item.EquipSlotRing1 {
-			existing1, _ := s.itemRepo.FindBySlot(ctx, charID, item.SlotTypeEquipped, 7)
-			if existing1 != nil {
-				existing2, _ := s.itemRepo.FindBySlot(ctx, charID, item.SlotTypeEquipped, 8)
-				if existing2 == nil {
-					equipSlot = item.EquipSlot(8)
-				}
-			}
-		}
+	slot, err := s.wearSlot(ctx, charID, it)
+	if err != nil {
+		return nil, err
 	}
+	if equipSlot >= 0 && equipSlot != slot {
+		return nil, pkgerrors.ErrInvalidSlot
+	}
+	equipSlot = slot
 
 	existing, err := s.itemRepo.FindBySlot(ctx, charID, item.SlotTypeEquipped, int(equipSlot))
 	if err != nil && !pkgerrors.Is(err, pkgerrors.ErrItemNotFound) {
@@ -769,6 +757,10 @@ func (s *Service) MoveItem(ctx context.Context, charID int64, itemID int64, toSl
 
 	if it.CharacterID != charID {
 		return pkgerrors.ErrItemNotOwned
+	}
+
+	if err := s.checkMoveSlots(ctx, it, toSlotType, toSlotIndex); err != nil {
+		return err
 	}
 
 	// 2. Validate move destination rules (e.g. TempBag restrictions)
@@ -913,6 +905,13 @@ func (s *Service) MoveItemPartial(ctx context.Context, charID int64, itemID int6
 
 	if it.CharacterID != charID {
 		return nil, nil, pkgerrors.ErrItemNotOwned
+	}
+
+	if count <= 0 {
+		return nil, nil, pkgerrors.ErrInvalidInput
+	}
+	if err := s.checkMoveSlots(ctx, it, toSlotType, toSlotIndex); err != nil {
+		return nil, nil, err
 	}
 
 	// Validate move destination rules
@@ -1242,6 +1241,9 @@ func (s *Service) effectResultToMap(r *ItemEffectResult) map[string]interface{} 
 
 // UseMultiItem uses multiple instances of a stackable item
 func (s *Service) UseMultiItem(ctx context.Context, char *character.Character, slotID int64, count int, targetType int, petID int64) (map[string]interface{}, error) {
+	if count <= 0 {
+		return nil, pkgerrors.ErrInvalidInput
+	}
 	// Find item by slot ID (could be item ID or slot index)
 	it, err := s.itemRepo.FindByID(ctx, slotID)
 	if err != nil {

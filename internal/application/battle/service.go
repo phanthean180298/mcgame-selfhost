@@ -2,7 +2,8 @@
 
 // BattleService runs background tasks for battle management.
 // Periodically checks for turn timeouts, processes NPC turns, and cleans up stale battles.
-// Uses ticker pattern with graceful shutdown via stopChan.
+// Uses ticker pattern with graceful shutdown via stopChan. A round played for an absent player
+// ends the battle or starts the next turn, exactly like a round the players asked for.
 package battle
 
 import (
@@ -66,6 +67,7 @@ func DefaultConfig() Config {
 
 type deadlineEntry struct {
 	deadline time.Time
+	duration time.Duration
 	conn     ConnectionSender
 }
 
@@ -76,7 +78,7 @@ type Service struct {
 	config         Config
 	stopChan       chan struct{}
 	stopOnce       sync.Once
-	running sync.WaitGroup
+	running        sync.WaitGroup
 	logger         *zap.Logger
 
 	mu    sync.RWMutex
@@ -154,7 +156,7 @@ func (s *Service) SetTurnDeadlineWithDuration(battleID string, participantID str
 	defer s.deadlineMu.Unlock()
 
 	key := battleID + ":" + participantID
-	entry := deadlineEntry{deadline: time.Now().Add(duration)}
+	entry := deadlineEntry{deadline: time.Now().Add(duration), duration: duration}
 	if len(conn) > 0 {
 		entry.conn = conn[0]
 	}
@@ -198,78 +200,126 @@ func (s *Service) GetRemainingTime(battleID string, participantID string) time.D
 }
 
 func (s *Service) checkTurnTimeouts(ctx context.Context) {
-	s.deadlineMu.Lock()
-	now := time.Now()
-	timedOut := make(map[string]struct {
-		battleID      string
-		participantID string
-		conn          ConnectionSender
-	})
+	for battleID, participantID := range s.overdueBattles(time.Now()) {
+		battle, err := s.battleRepo.GetByID(battleID)
+		if err != nil {
+			s.ClearBattleDeadlines(battleID)
+			continue
+		}
+		s.playOverdueRound(ctx, battle, participantID)
+	}
+}
 
+func (s *Service) overdueBattles(now time.Time) map[string]string {
+	s.deadlineMu.RLock()
+	defer s.deadlineMu.RUnlock()
+
+	overdue := make(map[string]string)
 	for key, entry := range s.turnDeadlines {
-		if now.After(entry.deadline) {
-			parts := splitKey(key)
-			if len(parts) == 2 {
-				if _, exists := timedOut[parts[0]]; !exists {
-					timedOut[parts[0]] = struct {
-						battleID      string
-						participantID string
-						conn          ConnectionSender
-					}{parts[0], parts[1], entry.conn}
-				}
-			}
+		if parts := splitKey(key); len(parts) == 2 && now.After(entry.deadline) {
+			overdue[parts[0]] = parts[1]
+		}
+	}
+	return overdue
+}
+
+func (s *Service) playOverdueRound(ctx context.Context, battle *combat.Battle, participantID string) {
+	defer battle.LockTurn()()
+
+	waiting := s.takeDeadlines(battle.ID)
+	if !battle.IsActive() || s.timeoutHandler == nil {
+		return
+	}
+	result, err := s.timeoutHandler.HandleTurnTimeout(ctx, battle, participantID)
+	if err != nil || result == nil {
+		s.logger.Warn("Failed to handle turn timeout",
+			zap.String("battle_id", battle.ID),
+			zap.String("participant_id", participantID),
+			zap.Error(err))
+		return
+	}
+	s.incrementTimeoutCount()
+
+	for _, entry := range waiting {
+		if entry.conn != nil {
+			battle.AddWatcher(entry.conn)
+		}
+	}
+	if !result.BattleEnded {
+		s.startNextTurn(battle, waiting)
+	}
+	s.finishRound(ctx, battle, result)
+}
+
+func (s *Service) takeDeadlines(battleID string) map[string]deadlineEntry {
+	s.deadlineMu.Lock()
+	defer s.deadlineMu.Unlock()
+
+	taken := make(map[string]deadlineEntry)
+	for key, entry := range s.turnDeadlines {
+		if parts := splitKey(key); len(parts) == 2 && parts[0] == battleID {
+			taken[parts[1]] = entry
 			delete(s.turnDeadlines, key)
 		}
 	}
-	s.deadlineMu.Unlock()
+	return taken
+}
 
-	for _, t := range timedOut {
-		battle, err := s.battleRepo.GetByID(t.battleID)
-		if err != nil {
+func (s *Service) startNextTurn(battle *combat.Battle, waiting map[string]deadlineEntry) {
+	for participantID, entry := range waiting {
+		participant := battle.GetParticipant(participantID)
+		if participant == nil || !participant.IsAlive || entry.conn == nil {
 			continue
 		}
-
-		if !battle.IsActive() {
-			continue
-		}
-
-		if s.timeoutHandler != nil {
-			result, err := s.timeoutHandler.HandleTurnTimeout(ctx, battle, t.participantID)
-			if err != nil {
-				s.logger.Warn("Failed to handle turn timeout",
-					zap.String("battle_id", t.battleID),
-					zap.String("participant_id", t.participantID),
-					zap.Error(err))
-				continue
-			}
-
-			s.incrementTimeoutCount()
-			s.logger.Debug("Turn timeout handled",
-				zap.String("battle_id", t.battleID),
-				zap.String("participant_id", t.participantID))
-
-			if t.conn != nil && result != nil {
-				s.sendTimeoutBattlePlayList(t.conn, battle, result)
-			}
-		}
+		s.SetTurnDeadlineWithDuration(battle.ID, participantID, entry.duration, entry.conn)
+		_ = entry.conn.SendCallback("onCmdReady", participant.Position)
 	}
 }
 
 func (s *Service) ProcessPendingRound(ctx context.Context, battle *combat.Battle, participantID string) error {
-	if battle == nil || !battle.IsActive() || s.timeoutHandler == nil {
+	if battle == nil || s.timeoutHandler == nil {
+		return nil
+	}
+	defer battle.LockTurn()()
+	if !battle.IsActive() {
 		return nil
 	}
 
 	result, err := s.timeoutHandler.HandleTurnTimeout(ctx, battle, participantID)
-	if err != nil {
+	if err != nil || result == nil {
 		return err
 	}
-	if result == nil {
-		return nil
-	}
-
-	s.sendTimeoutBattlePlayList(nil, battle, result)
+	s.finishRound(ctx, battle, result)
 	return nil
+}
+
+func (s *Service) finishRound(ctx context.Context, battle *combat.Battle, result *combat.RoundResult) {
+	s.finalizeTimedOutBattle(ctx, battle, result)
+
+	playbackRounds := combat.BuildPlaybackRounds(result.Actions)
+	if result.BattleEnded {
+		playbackRounds = append(playbackRounds, []map[string]interface{}{{
+			"end":    true,
+			"type":   0,
+			"result": clientBattleResult(result),
+		}})
+	}
+	nestedActions := make([]interface{}, 0, len(playbackRounds))
+	for _, round := range playbackRounds {
+		nestedActions = append(nestedActions, round)
+	}
+	battle.BroadcastToWatchers("onBattlePlayList", nestedActions)
+}
+
+func clientBattleResult(result *combat.RoundResult) int {
+	switch {
+	case result.PlayerFled:
+		return 2
+	case result.Winner == combat.SidePlayer:
+		return 1
+	default:
+		return 0
+	}
 }
 
 func (s *Service) finalizeTimedOutBattle(ctx context.Context, battle *combat.Battle, result *combat.RoundResult) {
@@ -290,59 +340,6 @@ func (s *Service) finalizeTimedOutBattle(ctx context.Context, battle *combat.Bat
 
 	battle.SetRoundComplete()
 	s.ClearBattleDeadlines(battle.ID)
-}
-
-func (s *Service) sendTimeoutBattlePlayList(conn ConnectionSender, battle *combat.Battle, result *combat.RoundResult) {
-	playbackRounds := combat.BuildPlaybackRounds(result.Actions)
-
-	if result.BattleEnded {
-		winType := 0
-		if result.Winner == combat.SidePlayer {
-			winType = 1
-		}
-		battleResult := 1
-		if result.PlayerFled {
-			battleResult = 2
-		}
-		playbackRounds = append(playbackRounds, []map[string]interface{}{{
-			"end":    true,
-			"type":   winType,
-			"result": battleResult,
-		}})
-
-		if conn != nil {
-			for _, p := range battle.Participants {
-				if p.Side != combat.SidePlayer || p.EntityType != combat.ParticipantTypeCharacter {
-					continue
-				}
-				if err := conn.SendCallback("onSetCharState", map[string]interface{}{"cid": p.ID, "state": 1}); err != nil {
-					s.logger.Warn("Failed to send onSetCharState after timeout battle end",
-						zap.String("battle_id", battle.ID),
-						zap.String("cid", p.ID),
-						zap.Error(err))
-				}
-				break
-			}
-		}
-	}
-
-	nestedActions := make([]interface{}, 0, len(playbackRounds))
-	for _, round := range playbackRounds {
-		nestedActions = append(nestedActions, round)
-	}
-
-	if conn != nil {
-		if err := conn.SendCallback("onBattlePlayList", nestedActions); err != nil {
-			s.logger.Error("Failed to send onBattlePlayList after timeout",
-				zap.String("battle_id", battle.ID),
-				zap.Error(err))
-		}
-	}
-	battle.BroadcastToWatchers("onBattlePlayList", nestedActions)
-
-	s.logger.Info("Sent onBattlePlayList after timeout",
-		zap.String("battle_id", battle.ID),
-		zap.Int("actions", len(nestedActions)))
 }
 
 func (s *Service) cleanupStaleBattles(ctx context.Context) {

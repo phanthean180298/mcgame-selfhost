@@ -23,6 +23,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [PvP / APVP Gating](memory/pvp-apvp.md) — minimap PK toggle, PVPStartClient, target opt-in, 25s deadline.
 - [Cross-Server Battle Flow](memory/cross-server-battle.md) — original-server vs battle-server routing.
 - [Movement & Position](memory/movement-position.md) — udcp speed validation.
+- [Item slot and count rules](memory/item-slot-rules.md) — who may wear what, negative counts, star stone exchange.
 - [Group / Party System](memory/group-party.md) — invite/join/leave, leader transfer, AFK, transport follow-through, mList rules.
 
 ## Items, Equipment & Crafting
