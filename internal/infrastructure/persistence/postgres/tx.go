@@ -70,3 +70,9 @@ func (db *Database) WithTx(ctx context.Context, fn func(context.Context) error) 
 	}
 	return nil
 }
+
+func (db *Database) writeRow(ctx context.Context, dest any, sql string, args ...any) error {
+	return db.WithTx(ctx, func(ctx context.Context) error {
+		return db.pool.QueryRow(ctx, sql, args...).Scan(dest)
+	})
+}

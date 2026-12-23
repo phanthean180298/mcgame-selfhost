@@ -97,6 +97,10 @@ func (r *CharacterRepository) FindByName(ctx context.Context, name string) (*cha
 }
 
 func (r *CharacterRepository) Create(ctx context.Context, char *character.Character) error {
+	return r.db.WithTx(ctx, func(ctx context.Context) error { return r.createRow(ctx, char) })
+}
+
+func (r *CharacterRepository) createRow(ctx context.Context, char *character.Character) error {
 	char.NormalizeSlotFields()
 	petGuardDataJSON := marshalPetGuardData(char.PetGuardData)
 	bossDailyJSON := marshalBossDaily(char.BossDaily)
@@ -132,6 +136,10 @@ func (r *CharacterRepository) Create(ctx context.Context, char *character.Charac
 }
 
 func (r *CharacterRepository) Update(ctx context.Context, char *character.Character) error {
+	return r.db.WithTx(ctx, func(ctx context.Context) error { return r.updateRow(ctx, char) })
+}
+
+func (r *CharacterRepository) updateRow(ctx context.Context, char *character.Character) error {
 	char.NormalizeSlotFields()
 	petGuardDataJSON := marshalPetGuardData(char.PetGuardData)
 	bossDailyJSON := marshalBossDaily(char.BossDaily)

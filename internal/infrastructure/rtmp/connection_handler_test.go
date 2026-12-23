@@ -311,3 +311,26 @@ func TestParseSceneCredentials_ECMAArrayTypeCParsesCharacterID(t *testing.T) {
 		t.Fatalf("expected characterID 123, got %d", characterID)
 	}
 }
+
+func TestHandleSceneConnect_DoesNotTrustCharacterIDFromClient(t *testing.T) {
+	for name, username := range map[string]string{"signed in as someone else": "user1", "not signed in": ""} {
+		t.Run(name, func(t *testing.T) {
+			conn, dispatcher := newGlobalConnectionForTest(t)
+			dispatcher.Register("onConnectAuth", func(ctx *RPCContext, args []interface{}) (interface{}, error) {
+				ctx.Connection.SetSession("session", "attacker-account", "user1")
+				return nil, nil
+			})
+			cmd := &rtmpmsg.NetConnectionConnect{
+				Command:   rtmpmsg.NetConnectionConnectCommand{App: "scene"},
+				ExtraArgs: []interface{}{[]interface{}{"C", username, "pass1", "1700000000", "", float64(1), float64(777)}},
+			}
+
+			if err := conn.handleSceneConnect(cmd); err != nil {
+				t.Fatal(err)
+			}
+			if got := conn.GetSession().CharacterID; got != "" {
+				t.Fatalf("connection plays character %q without an ownership check", got)
+			}
+		})
+	}
+}

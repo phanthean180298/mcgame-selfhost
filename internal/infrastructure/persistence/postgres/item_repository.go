@@ -138,14 +138,14 @@ func (r *ItemRepository) Update(ctx context.Context, it *item.Item) error {
 	it.UpdatedAt = time.Now()
 
 	var updated bool
-	err = r.db.pool.QueryRow(ctx,
+	err = r.db.writeRow(ctx, &updated,
 		"select player.update_character_item($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13::jsonb, $14)",
 		it.ID,
 		it.TemplateID, it.ItemType, it.SlotType, it.SlotIndex,
 		it.StackCount, it.IsBound, it.Durability, it.MaxDurability,
 		it.EnchantLevel, it.StarLevel, it.ColorCode,
 		propertiesJSON, it.UpdatedAt,
-	).Scan(&updated)
+	)
 
 	if err != nil {
 		return pkgerrors.Wrap(err, "failed to update item")
@@ -160,7 +160,7 @@ func (r *ItemRepository) Update(ctx context.Context, it *item.Item) error {
 
 func (r *ItemRepository) Delete(ctx context.Context, id int64) error {
 	var deleted bool
-	if err := r.db.pool.QueryRow(ctx, "select player.delete_character_item($1)", id).Scan(&deleted); err != nil {
+	if err := r.db.writeRow(ctx, &deleted, "select player.delete_character_item($1)", id); err != nil {
 		return pkgerrors.Wrap(err, "failed to delete item")
 	}
 
@@ -172,7 +172,10 @@ func (r *ItemRepository) Delete(ctx context.Context, id int64) error {
 }
 
 func (r *ItemRepository) DeleteByCharacterID(ctx context.Context, charID int64) error {
-	_, err := r.db.pool.Exec(ctx, "select player.delete_character_items_by_character($1)", charID)
+	err := r.db.WithTx(ctx, func(ctx context.Context) error {
+		_, err := r.db.pool.Exec(ctx, "select player.delete_character_items_by_character($1)", charID)
+		return err
+	})
 	if err != nil {
 		return pkgerrors.Wrap(err, "failed to delete character items")
 	}
@@ -182,7 +185,7 @@ func (r *ItemRepository) DeleteByCharacterID(ctx context.Context, charID int64) 
 
 func (r *ItemRepository) MoveItem(ctx context.Context, id int64, slotType item.SlotType, slotIndex int) error {
 	var moved bool
-	if err := r.db.pool.QueryRow(ctx, "select player.move_character_item($1, $2, $3, $4)", id, slotType, slotIndex, time.Now()).Scan(&moved); err != nil {
+	if err := r.db.writeRow(ctx, &moved, "select player.move_character_item($1, $2, $3, $4)", id, slotType, slotIndex, time.Now()); err != nil {
 		return pkgerrors.Wrap(err, "failed to move item")
 	}
 
@@ -195,7 +198,7 @@ func (r *ItemRepository) MoveItem(ctx context.Context, id int64, slotType item.S
 
 func (r *ItemRepository) UpdateStack(ctx context.Context, id int64, stackCount int) error {
 	var updated bool
-	if err := r.db.pool.QueryRow(ctx, "select player.update_character_item_stack($1, $2, $3)", id, stackCount, time.Now()).Scan(&updated); err != nil {
+	if err := r.db.writeRow(ctx, &updated, "select player.update_character_item_stack($1, $2, $3)", id, stackCount, time.Now()); err != nil {
 		return pkgerrors.Wrap(err, "failed to update stack")
 	}
 

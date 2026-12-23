@@ -204,11 +204,6 @@ func (c *Connection) handleSceneConnect(cmd *rtmpmsg.NetConnectionConnect) error
 			zap.Int64("character_id", characterID),
 			zap.Int("channel_id", lineID))
 
-		c.mutex.Lock()
-		c.session.CharacterID = fmt.Sprintf("%d", characterID)
-		c.session.State = 2
-		c.mutex.Unlock()
-
 		go func() {
 			time.Sleep(500 * time.Millisecond)
 			if c.dispatcher != nil {
