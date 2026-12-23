@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"time"
 
+	appactivity "mcgame-server/internal/application/activity"
 	"mcgame-server/internal/application/minigame"
 	"mcgame-server/internal/infrastructure/rtmp"
 
@@ -128,5 +129,6 @@ func (h *Handler) GetCardAward(ctx *rtmp.RPCContext, args []interface{}) (interf
 		return nil, err
 	}
 	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"soulPnt": character.SoulPoints})
+	ctx.RecordDaily(appactivity.DiaryCards)
 	return map[string]interface{}{"point": points}, nil
 }

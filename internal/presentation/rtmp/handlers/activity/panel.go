@@ -4,11 +4,11 @@
 package activity
 
 import (
-	"fmt"
 	"time"
 
 	appactivity "mcgame-server/internal/application/activity"
 	"mcgame-server/internal/infrastructure/rtmp"
+	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
 	"mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
@@ -159,7 +159,7 @@ func (h *Handler) BuyPm(ctx *rtmp.RPCContext, args []interface{}) (interface{}, 
 			zap.Int("pm_level", pmLevel),
 			zap.Error(err))
 		if ctx.Connection != nil {
-			_ = ctx.Connection.SendCallback("onRedMsg", fmt.Sprintf("Mua thất bại: %s", err.Error()))
+			_ = ctx.Connection.SendCallback("onRedMsg", rtmputils.PurchaseRefusal(err))
 		}
 		return nil, nil
 	}

@@ -18,6 +18,7 @@ import (
 	"errors"
 	"strconv"
 
+	appactivity "mcgame-server/internal/application/activity"
 	appastrology "mcgame-server/internal/application/astrology"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
@@ -108,6 +109,7 @@ func (h *Handler) PickStar(ctx *rtmp.RPCContext, args []interface{}) (interface{
 	if err != nil {
 		return nil, h.refused(ctx, err)
 	}
+	ctx.RecordDaily(appactivity.DiaryEnergy)
 	if err := h.sendGold(ctx, result); err != nil {
 		return nil, err
 	}

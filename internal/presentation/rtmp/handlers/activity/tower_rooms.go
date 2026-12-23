@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	appactivity "mcgame-server/internal/application/activity"
 	"mcgame-server/internal/application/tower"
 	domainchar "mcgame-server/internal/domain/character"
 	"mcgame-server/internal/infrastructure/rtmp"
@@ -248,6 +249,11 @@ func (h *Handler) takeTowerAward(ctx *rtmp.RPCContext, character *domainchar.Cha
 		return err
 	}
 	h.towerRooms.Leave(character.ID)
+	if award.Advanced {
+		ctx.RecordDaily(appactivity.DiaryTowerHard)
+	} else if h.dailyActService != nil {
+		h.dailyActService.RecordNext(ctx.Context, character.ID, appactivity.DiaryTower, appactivity.DiaryTowerTimes)
+	}
 	exp, essence := towerShare(award, rand.Float64)
 	if err := h.giveGamePoints(ctx, character, domainchar.CurrencyHeiyaoshiPoint2, essence); err != nil {
 		h.logger.Error("tower essence not given", zap.Int64("character_id", character.ID), zap.Int("essence", essence), zap.Error(err))

@@ -172,6 +172,7 @@ func applyM6CDataScalars(
 
 	cData["t"] = strconv.Itoa(activeTitleID)
 	cData["actT"] = activeSpecialTitleID
+	cData["actTN"] = char.ActiveTitleText(activeSpecialTitleID)
 	cData["ct"] = ctStr
 	cData["cts"] = ctsStr
 

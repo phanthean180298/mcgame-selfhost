@@ -20,6 +20,7 @@ import (
 	"strconv"
 	"time"
 
+	appactivity "mcgame-server/internal/application/activity"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
 
@@ -152,6 +153,7 @@ func (h *Handler) MakeMysTre(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		zap.Int64("char_id", charID), zap.Int("recipe", recipeID),
 		zap.Int("mysId", res.MysID), zap.Int("kind", res.Kind),
 		zap.Int("makeLeft", res.MakeLeft), zap.Bool("bookFirst", res.BookFirst))
+	ctx.RecordDaily(appactivity.DiaryTreasure)
 
 	return nil, nil
 }

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 
+	appactivity "mcgame-server/internal/application/activity"
 	appdress "mcgame-server/internal/application/dress"
 	domainitem "mcgame-server/internal/domain/item"
 	"mcgame-server/internal/infrastructure/rtmp"
@@ -55,6 +56,7 @@ func (h *Handler) ActiveDress(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	}
 	sendSpendNotices(ctx.Connection, spend)
 	h.refreshCharacterBonuses(ctx, charID)
+	ctx.RecordDaily(appactivity.DiaryFashion)
 	return info, nil
 }
 
@@ -76,6 +78,7 @@ func (h *Handler) EnsureBuyActive(ctx *rtmp.RPCContext, args []interface{}) (int
 	}
 	sendSpendNotices(ctx.Connection, spend)
 	h.refreshCharacterBonuses(ctx, charID)
+	ctx.RecordDaily(appactivity.DiaryFashion)
 	return info, nil
 }
 

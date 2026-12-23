@@ -359,6 +359,7 @@ func (s *Service) GetCharacterForClient(char *character.Character) map[string]in
 		"vipT":              -1,
 		"SpeT":              0,
 		"actT":              specialTitleID,
+		"actTN":             char.ActiveTitleText(specialTitleID),
 		"t":                 titleID,
 		"exp":               strconv.FormatInt(char.CumulativeExpCapped(), 10),
 		"expRe":             strconv.FormatInt(char.RebirthExp, 10),

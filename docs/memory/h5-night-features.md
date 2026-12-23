@@ -19,7 +19,7 @@ Guesses are marked **guess**: the client does not carry the original number.
 | Festival games, crystal cards, Magic Fair (eight games) | `handlers/activity/minigame*.go`, `internal/application/minigame` | **Guess**: rewards, scoring rules, one play a day each. Results of the festival games come from the client |
 | Imprint book, explorer medal by gold | `internal/application/imprint`, `handlers/activity/imprint.go` | paid prices charged as gold x10; 500 gold = 10 medal levels (**guess**) |
 | Secret Realm, nine boss floors, gem contest | `application/treasurehunt`, `nineboss`, `handlers/activity` | **Guess**: teams, chest contents, prices, 5 points per gem |
-| Daily activity book | `internal/application/quest/diary.go`, `activity/daily_progress.go` | some tasks (tower 9-12, friend farm 28, group 34, fashion 42-48) are not counted |
+| Daily activity book | `internal/application/quest/diary.go`, `activity/daily_progress.go` | handlers count a task with `ctx.RecordDaily(task)`. Not counted: dungeon 41 (its last quest is unknown) |
 | Training course | `internal/application/training` | **Guess**: lasts one calendar month. Boxes 6524-6526 and 6734 cannot be opened yet |
 | Phantom tower | `internal/application/tower`, `handlers/activity/tower*.go` | **Guess**: guards level 60 + 1 per 3 floors, experience and essence chances. Taking a seat uses the first pet of each team, simulated, no replay |
 | Live quiz (Đố Vui) | `internal/application/quizshow` | 12:30 and 20:00, sign-up 5 minutes before (**guess**). A full round was not played |
@@ -34,6 +34,8 @@ Guesses are marked **guess**: the client does not carry the original number.
 | Couple ranking, clearing a mineral | `application/marriage/service.go`, `application/farm/clear_mineral.go` | ranked by intimacy, 480 couples at most; a slot in its waiting time cannot be cleared |
 | Dye room, pet element, ten deco tries, settings reset, skip all guides | `handlers/item/dye.go`, `handlers/dress/deco_hole_ten.go`, `handlers/auth/reset_settings.go` | color in process data / pet property `dye`; other players see a new color after the next map change. Takes 3 flowers as the client checks, the text says 5 |
 | Teacher and student | `application/mentor`, `handlers/social/teacher_student*.go` | activity state `mentor`. **Guess**: teacher rank 1 comes with level 30 without the quest, career points per reported level = client table BASIC_GET_EXP, no reward bags on reporting |
+| Star Palace title (own words) | `domain/character/star_title.go`, `handlers/title/custom.go` | `setCustomTitle`, 450 star points, one month (`player.grant_title_until`). The words sit in the process data; `actTN` / `tname` carry them to other players |
+| Free gem swap for PM 3+, buy-and-use from the minimap menus | `handlers/item/gem_swap.go` | `pmJewelExchage` (gems 55-59 and 60-64, result bound), `useItemGoldByShopId` (ordinary shop purchase, then `useItem`) |
 | Watching a player's battle | `handlers/combat/spectator.go` | `startWatch` → `onWatch`, rounds, then `onWatchEnd`. Same map and channel only |
 
 `Battle.OnEnded` runs once when a battle ends; `openMenuBattle` opens a battle that starts from a panel (daily boss, trials).
@@ -44,3 +46,5 @@ Not done, data missing:
 - Events that need a crowd at fixed hours: Quảng Trường Kỳ Thạch (41), Chiến Trường Tula (44), Tiêu Trừ Khoái Lạc (55).
 - Point lotteries stay off: Lật Bài Truyền Thuyết (40), Mileage Bingo (62).
 - Pet check (23 Dec): family skill books ("Yếu Quyết Hệ ...") draw a random skill from the list in the book's description, among those the pet can learn and lacks (never failing is a guess). The next level of a pet skill is found by name, not by id + 1. Two activity starter stubs no longer hide the real `initPRSPanel` and `stoneSealGetData`; the dispatcher warns at start when an RPC is registered twice.
+- Maze gates need `"layer": 0` in their data, or the client draws nothing and leaving the maze ends in a black map. The settings reset writes the hiding switches (`he`, `hm`, `hc`, `hn`, `dressHide`) as off, although the client ticks every box: ticked `hm` leaves every NPC at "loading...".
+- Not usable, data missing: wing dye (its gem is in no item table), changing the reborn look, the recommendation NPC (`confirmTutor`).

@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	pkgerrors "mcgame-server/pkg/errors"
 
@@ -89,6 +90,15 @@ func (r *TitleRepository) AddTitle(ctx context.Context, characterID int64, title
 	_, err := r.db.pool.Exec(ctx, "select player.add_character_title($1, $2)", characterID, titleID)
 	if err != nil {
 		return pkgerrors.Wrap(err, "failed to insert character title")
+	}
+
+	return nil
+}
+
+func (r *TitleRepository) GrantTitleUntil(ctx context.Context, characterID int64, titleID int, until time.Time) error {
+	_, err := r.db.pool.Exec(ctx, "select player.grant_title_until($1, $2, $3)", characterID, titleID, until)
+	if err != nil {
+		return pkgerrors.Wrap(err, "failed to grant timed title")
 	}
 
 	return nil

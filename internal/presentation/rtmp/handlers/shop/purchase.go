@@ -9,6 +9,8 @@ import (
 	"mcgame-server/internal/infrastructure/rtmp"
 	"strconv"
 
+	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
+
 	"go.uber.org/zap"
 )
 
@@ -24,8 +26,8 @@ func (h *Handler) BuyAmountItemClient(ctx *rtmp.RPCContext, args []interface{}) 
 
 	res, err := h.shopService.BuyItem(ctx.Context, charID, shopSlotID, amount)
 	if err != nil {
-		errorMsg := fmt.Sprintf("Mua thất bại: %s", err.Error())
-		_ = ctx.Connection.SendCallback("onRedMsg", errorMsg)
+		h.logger.Warn("purchase refused", zap.Int64("char_id", charID), zap.Int("shop_slot", shopSlotID), zap.Error(err))
+		_ = ctx.Connection.SendCallback("onRedMsg", rtmputils.PurchaseRefusal(err))
 		return nil, nil
 	}
 
@@ -54,8 +56,8 @@ func (h *Handler) BuyItemClient(ctx *rtmp.RPCContext, args []interface{}) (inter
 
 	res, err := h.shopService.BuyItem(ctx.Context, charID, shopSlotID, amount)
 	if err != nil {
-		errorMsg := fmt.Sprintf("Mua thất bại: %s", err.Error())
-		_ = ctx.Connection.SendCallback("onRedMsg", errorMsg)
+		h.logger.Warn("purchase refused", zap.Int64("char_id", charID), zap.Int("shop_slot", shopSlotID), zap.Error(err))
+		_ = ctx.Connection.SendCallback("onRedMsg", rtmputils.PurchaseRefusal(err))
 		return nil, nil
 	}
 
@@ -84,8 +86,8 @@ func (h *Handler) BuySystemItemClient(ctx *rtmp.RPCContext, args []interface{}) 
 
 	res, err := h.shopService.BuySystemItem(ctx.Context, charID, shopSlotID, amount)
 	if err != nil {
-		errorMsg := fmt.Sprintf("Mua thất bại: %s", err.Error())
-		_ = ctx.Connection.SendCallback("onRedMsg", errorMsg)
+		h.logger.Warn("purchase refused", zap.Int64("char_id", charID), zap.Int("shop_slot", shopSlotID), zap.Error(err))
+		_ = ctx.Connection.SendCallback("onRedMsg", rtmputils.PurchaseRefusal(err))
 		return nil, nil
 	}
 

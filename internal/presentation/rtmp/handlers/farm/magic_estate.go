@@ -311,6 +311,9 @@ func (h *Handler) SteelMine(ctx *rtmp.RPCContext, args []interface{}) (interface
 			}
 		}
 	}
+	if characterID != ownerCharacterID {
+		ctx.RecordDaily(appactivity.DiaryFriendFarm)
+	}
 	if err := ctx.Connection.SendCallback("onSteelMine", payload); err != nil {
 		h.logger.Warn("Failed to send onSteelMine callback", zap.Error(err))
 	}

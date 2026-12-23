@@ -6,6 +6,7 @@ import (
 	"context"
 	"strconv"
 
+	appactivity "mcgame-server/internal/application/activity"
 	domaingroup "mcgame-server/internal/domain/group"
 
 	"go.uber.org/zap"
@@ -100,6 +101,9 @@ func (h *Handler) broadcastGroupJoined(ctx context.Context, g *domaingroup.Group
 
 	for _, member := range g.Members {
 		if conn := h.lookupConnection(member.CharID); conn != nil {
+			if h.diary != nil {
+				h.diary.Record(ctx, member.CharID, appactivity.DiaryGroup)
+			}
 			if err := h.sendCallback(conn, "onGroupJoined", callbackData); err != nil {
 				h.logger.Warn("Failed to send onGroupJoined callback",
 					zap.Int64("member_id", member.CharID),

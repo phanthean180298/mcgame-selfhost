@@ -32,6 +32,19 @@ const (
 	DiaryBossBook     = 37
 	DiaryNineBoss     = 38
 	DiaryWish         = 40
+	DiaryTower        = 9
+	DiaryTowerTimes   = 3
+	DiaryTowerHard    = 12
+	DiaryFriendFarm   = 28
+	DiaryLogin        = 29
+	DiaryGroup        = 34
+	DiaryFairy        = 42
+	DiaryEnergy       = 43
+	DiaryFashion      = 44
+	DiaryTreasure     = 45
+	DiaryCards        = 46
+	DiaryStarPalace   = 47
+	DiaryCarving      = 48
 	diaryUntracked    = 20
 	diaryOnlineBlock  = 30 * 60
 	daysInDiaryWeek   = 7
@@ -45,6 +58,20 @@ type DiaryWeek struct {
 
 func (s *DailyActService) Record(ctx context.Context, charID int64, task int) {
 	s.recordTimes(ctx, charID, task, 1)
+}
+
+func (s *DailyActService) RecordNext(ctx context.Context, charID int64, first, steps int) {
+	record, err := s.repo.Get(ctx, charID, today())
+	if err != nil {
+		s.logger.Warn("daily activity not counted", zap.Int64("character_id", charID), zap.Int("task", first), zap.Error(err))
+		return
+	}
+	for task := first; task < first+steps; task++ {
+		if record.TaskCount(strconv.Itoa(task)) == 0 {
+			s.Record(ctx, charID, task)
+			return
+		}
+	}
 }
 
 func (s *DailyActService) recordTimes(ctx context.Context, charID int64, task, times int) {
@@ -81,6 +108,7 @@ func (s *DailyActService) countOnline(ctx context.Context, charID int64) error {
 	if err != nil {
 		return err
 	}
+	s.Record(ctx, charID, DiaryLogin)
 	s.recordTimes(ctx, charID, DiaryOnline, int(seconds/diaryOnlineBlock)-record.TaskCount(strconv.Itoa(DiaryOnline)))
 	return nil
 }

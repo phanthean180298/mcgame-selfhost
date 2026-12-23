@@ -555,7 +555,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	buffHandler := buffhandler.NewHandler(buffService, characterRepo, itemService, log)
 	buffHandler.RegisterHandlers(dispatcher)
 
-	titleHandler := titlehandler.NewHandler(titleService, rtmpServer.GetSceneManager(), log)
+	titleHandler := titlehandler.NewHandler(titleService, charService, rtmpServer.GetSceneManager(), log)
 	titleHandler.RegisterHandlers(dispatcher)
 
 	achievementHandler := achievementhandler.NewHandler(achievementService, titleService, gameDataManager, log)
@@ -653,6 +653,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	shopHandler.SetQuestService(questService)
 	shopHandler.SetQuestNotifyHelper(questNotify)
 	shopHandler.RegisterHandlers(dispatcher)
+	itemHandler.SetShopBuyer(shopHandler.BuySystemItemClient)
 
 	runeService := apprune.NewService(statFeatureRepo, log)
 	runeService.SetDecoRuneSlotWriter(decoHoleService)
@@ -876,6 +877,12 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	farmRPCHandler.SetDiary(dailyActService)
 	petArenaHandler.SetDiary(dailyActService)
 	lottoHandler.SetDiary(dailyActService)
+	groupHandler.SetDiary(dailyActService)
+	dispatcher.SetDaily(func(ctx context.Context, characterID string, task int) {
+		if id, err := strconv.ParseInt(characterID, 10, 64); err == nil {
+			dailyActService.Record(ctx, id, task)
+		}
+	})
 	activityHandler.SetTraining(training.NewService(activityStates, dailyActService))
 	eventBus.Register(appactivity.NewLevelUpActivityPusher(startedActivityService, rtmpServer, log))
 

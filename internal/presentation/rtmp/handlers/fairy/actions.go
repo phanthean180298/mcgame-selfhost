@@ -5,6 +5,7 @@
 package fairy
 
 import (
+	appactivity "mcgame-server/internal/application/activity"
 	"mcgame-server/internal/infrastructure/rtmp"
 
 	"go.uber.org/zap"
@@ -42,6 +43,7 @@ func (h *Handler) GrowUp(ctx *rtmp.RPCContext, args []interface{}) (interface{},
 		h.logger.Warn("fairyGrowUp failed", zap.Int64("char_id", charID), zap.Error(err))
 		return map[string]interface{}{"f": false, "code": code}, nil
 	}
+	ctx.RecordDaily(appactivity.DiaryFairy)
 	return map[string]interface{}{"f": true, "exp": res.Exp, "cri": res.Cri, "gnum": res.Gnum}, nil
 }
 
@@ -65,6 +67,7 @@ func (h *Handler) Raise(ctx *rtmp.RPCContext, args []interface{}) (interface{}, 
 		h.logger.Warn("fairyRaise failed", zap.Int64("char_id", charID), zap.Error(err))
 		return map[string]interface{}{"f": false, "code": code}, nil
 	}
+	ctx.RecordDaily(appactivity.DiaryFairy)
 	return map[string]interface{}{"f": true, "num": res.Num}, nil
 }
 

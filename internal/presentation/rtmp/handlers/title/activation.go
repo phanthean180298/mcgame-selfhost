@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"strconv"
 
+	domainchar "mcgame-server/internal/domain/character"
 	"mcgame-server/internal/infrastructure/rtmp"
 
 	"go.uber.org/zap"
@@ -124,6 +125,11 @@ func (h *Handler) broadcastTitleUpdate(ctx *rtmp.RPCContext, charID int64, title
 
 	channelID := ctx.Connection.GetChannelID()
 	titleUpdate := map[string]interface{}{"cid": charID, "tid": titleID}
+	if titleID == domainchar.StarTitleID {
+		if char, err := h.characters.GetByID(ctx.Context, charID); err == nil && char != nil {
+			titleUpdate["tname"] = char.StarTitle()
+		}
+	}
 	h.sceneManager.BroadcastToScene(channelID, currentMapID, 0, callback, titleUpdate)
 
 	h.logger.Debug(message,

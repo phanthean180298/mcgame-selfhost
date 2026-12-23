@@ -53,6 +53,7 @@ type Handler struct {
 	petService              *apppet.Service
 	petGrowth               *statfeature.Service
 	growthMu                sync.Mutex
+	buyShopSlot             rtmp.HandlerFunc
 	monsterHearts           *appmonsterheart.Service
 	questService            *appquest.Service
 	skillService            *appskill.Service
@@ -269,6 +270,7 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	h.registerPetGrowth(dispatcher)
 	h.registerPetWorkshop(dispatcher)
 	h.registerDye(dispatcher)
+	h.registerShortcuts(dispatcher)
 	dispatcher.Register("buyBloodBag", h.BuyBloodBag)
 	dispatcher.Register("useBloodBag", h.UseBloodBag)
 	dispatcher.Register("starOne", h.StarOne)

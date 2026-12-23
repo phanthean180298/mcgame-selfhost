@@ -5,6 +5,7 @@ package title
 import (
 	"context"
 	"testing"
+	"time"
 
 	"go.uber.org/zap"
 )
@@ -42,6 +43,8 @@ func (r *titleTestRepo) AddTitle(ctx context.Context, characterID int64, titleID
 	r.regularTitles = append(r.regularTitles, titleID)
 	return nil
 }
+
+func (r *titleTestRepo) GrantTitleUntil(context.Context, int64, int, time.Time) error { return nil }
 
 func (r *titleTestRepo) SetActiveTitle(ctx context.Context, characterID int64, titleID int) error {
 	return nil

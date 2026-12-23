@@ -21,6 +21,7 @@ import (
 	"context"
 	"errors"
 
+	appactivity "mcgame-server/internal/application/activity"
 	apppet "mcgame-server/internal/application/pet"
 	"mcgame-server/internal/infrastructure/rtmp"
 
@@ -166,6 +167,7 @@ func (h *Handler) ExchangeKP(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		return nil, err
 	}
 
+	ctx.RecordDaily(appactivity.DiaryCarving)
 	h.pushPPVEUpdate(ctx, state)
 	return nil, nil
 }
@@ -193,6 +195,7 @@ func (h *Handler) ExchangeKPByGold(ctx *rtmp.RPCContext, args []interface{}) (in
 		return nil, err
 	}
 
+	ctx.RecordDaily(appactivity.DiaryCarving)
 	h.pushPPVEUpdate(ctx, state)
 	return nil, nil
 }

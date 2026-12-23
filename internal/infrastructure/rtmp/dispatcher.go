@@ -30,6 +30,15 @@ type RPCContext struct {
 	Method      string
 	Timestamp   time.Time
 	Connection  *Connection
+	daily       DailyRecorder
+}
+
+type DailyRecorder func(ctx context.Context, characterID string, task int)
+
+func (c *RPCContext) RecordDaily(task int) {
+	if c.daily != nil && c.CharacterID != "" {
+		c.daily(c.Context, c.CharacterID, task)
+	}
 }
 
 type RPCDispatcher struct {
@@ -40,6 +49,7 @@ type RPCDispatcher struct {
 	logger                *zap.Logger
 	mutex                 sync.RWMutex
 	afterCall             func(ctx context.Context, characterID string)
+	daily                 DailyRecorder
 	gate                  func(method string) error
 }
 
@@ -210,6 +220,10 @@ func (d *RPCDispatcher) IsQuiet(method string) bool {
 	return d.quietMethods[method]
 }
 
+func (d *RPCDispatcher) SetDaily(record DailyRecorder) {
+	d.daily = record
+}
+
 func (d *RPCDispatcher) SetAfterCall(fn func(ctx context.Context, characterID string)) {
 	d.afterCall = fn
 }
@@ -281,6 +295,7 @@ func (d *RPCDispatcher) Dispatch(conn *Connection, method string, args []interfa
 		Method:      method,
 		Timestamp:   start,
 		Connection:  conn,
+		daily:       d.daily,
 	}
 
 	result, err := d.call(handler, ctx, args)

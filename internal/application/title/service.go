@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"mcgame-server/internal/gamedata/models"
 
@@ -24,6 +25,7 @@ type Repository interface {
 	GetCharacterTitles(ctx context.Context, characterID int64) ([]int, error)
 	GetCharacterSpecialTitles(ctx context.Context, characterID int64) ([]int, error)
 	AddTitle(ctx context.Context, characterID int64, titleID int) error
+	GrantTitleUntil(ctx context.Context, characterID int64, titleID int, until time.Time) error
 	SetActiveTitle(ctx context.Context, characterID int64, titleID int) error
 	SetActiveSpecialTitle(ctx context.Context, characterID int64, titleID int) error
 	HasTitle(ctx context.Context, characterID int64, titleID int) (bool, error)
@@ -115,6 +117,10 @@ func (s *Service) GrantTitle(ctx context.Context, characterID int64, titleID int
 	result.SpecialTitles = joinInts(specialTitles)
 	result.IsSpecial = containsInt(specialTitles, titleID)
 	return result, nil
+}
+
+func (s *Service) GrantTitleUntil(ctx context.Context, characterID int64, titleID int, until time.Time) error {
+	return s.repo.GrantTitleUntil(ctx, characterID, titleID, until)
 }
 
 // SetActiveTitle sets or unsets the active title for a character.

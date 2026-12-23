@@ -3,6 +3,7 @@
 package group
 
 import (
+	"context"
 	appchar "mcgame-server/internal/application/character"
 	appgroup "mcgame-server/internal/application/group"
 	appitem "mcgame-server/internal/application/item"
@@ -13,7 +14,16 @@ import (
 	"go.uber.org/zap"
 )
 
+type Diary interface {
+	Record(ctx context.Context, charID int64, task int)
+}
+
+func (h *Handler) SetDiary(diary Diary) {
+	h.diary = diary
+}
+
 type Handler struct {
+	diary          Diary
 	logger         *zap.Logger
 	groupService   *appgroup.Service
 	charService    *appchar.Service

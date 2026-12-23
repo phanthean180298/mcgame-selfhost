@@ -4,6 +4,7 @@
 package starinstance
 
 import (
+	appactivity "mcgame-server/internal/application/activity"
 	"mcgame-server/internal/infrastructure/rtmp"
 
 	"go.uber.org/zap"
@@ -69,6 +70,7 @@ func (h *Handler) ClickWarMap(ctx *rtmp.RPCContext, args []any) (any, error) {
 		zap.Int("sid", sid),
 		zap.Int("level", level))
 
+	ctx.RecordDaily(appactivity.DiaryStarPalace)
 	return map[string]any{"c": 1}, nil
 }
 
