@@ -562,6 +562,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	dressHandler := dresshandler.NewHandler(dressService, charService, itemService, rtmpServer.GetSceneManager(), log)
 	decoHoleService := appdress.NewDecoHoleService(statFeatureRepo, characterRepo, gameDataManager, log)
 	dressHandler.SetDecoHoleService(decoHoleService)
+	itemService.AddCharacterBonusProvider(decoHoleService)
 	authHandler.SetDecoHoleService(decoHoleService)
 	dressHandler.RegisterHandlers(dispatcher)
 

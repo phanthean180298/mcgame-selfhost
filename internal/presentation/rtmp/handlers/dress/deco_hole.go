@@ -54,6 +54,7 @@ func (h *Handler) AddDecoHoleLevel(ctx *rtmp.RPCContext, args []interface{}) (in
 		_ = ctx.Connection.SendCallback("onAddMoney", float64(charID), "decoSilver", float64(-result.SpentDecoSilver), float64(result.DecoSilverAfter))
 	}
 
+	h.refreshDecoStats(ctx, charID)
 	wire := appdress.DecoHoleStateToWire(charID, result.State)
 	return wire, nil
 }

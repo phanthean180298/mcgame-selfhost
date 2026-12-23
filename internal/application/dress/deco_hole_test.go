@@ -46,12 +46,18 @@ func (r *stubDecoHoleCharRepo) Update(_ context.Context, c *domainchar.Character
 }
 
 type stubDecoHoleGameData struct {
+	shows     map[int]*models.DecoShowTemplate
+	runes     map[int]*models.DecoRuneTemplate
 	templates map[int]*models.DecoHoleTemplate
 }
 
 func (s *stubDecoHoleGameData) GetDecoHole(id int) *models.DecoHoleTemplate {
 	return s.templates[id]
 }
+
+func (s *stubDecoHoleGameData) GetDecoShow(id int) *models.DecoShowTemplate { return s.shows[id] }
+
+func (s *stubDecoHoleGameData) GetDecoRune(id int) *models.DecoRuneTemplate { return s.runes[id] }
 
 func newDecoHoleSvc(char *domainchar.Character, templates map[int]*models.DecoHoleTemplate, updateErr error, seed int64) (*DecoHoleService, *stubDecoHoleCharRepo) {
 	charRepo := &stubDecoHoleCharRepo{char: char, updateErr: updateErr}
@@ -93,8 +99,8 @@ func TestDecoHoleService_SuccessfulUpgrade_DeductsCurrencyAndAdvancesState(t *te
 	if hole.Hid != 2 {
 		t.Fatalf("hid = %d, want 2 after upgrade", hole.Hid)
 	}
-	if hole.ShowLvl != 2 {
-		t.Fatalf("showLvl = %d, want 2 after upgrade", hole.ShowLvl)
+	if hole.ShowLvl != 1 {
+		t.Fatalf("showLvl = %d, want the first look below vessel level 30", hole.ShowLvl)
 	}
 }
 

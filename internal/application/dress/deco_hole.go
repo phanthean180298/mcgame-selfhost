@@ -66,10 +66,13 @@ type DecoHoleService struct {
 	logger      *zap.Logger
 	rng         *rand.Rand
 	rngMu       sync.Mutex
+	showMu      sync.Mutex
 }
 
 type decoHoleGameData interface {
 	GetDecoHole(id int) *models.DecoHoleTemplate
+	GetDecoShow(id int) *models.DecoShowTemplate
+	GetDecoRune(id int) *models.DecoRuneTemplate
 }
 
 func NewDecoHoleService(
@@ -129,6 +132,8 @@ func (s *DecoHoleService) AddDecoHoleLevel(ctx context.Context, charID int64, po
 		return nil, ErrDecoHoleInvalidPosition
 	}
 
+	s.showMu.Lock()
+	defer s.showMu.Unlock()
 	char, err := s.charRepo.FindByID(ctx, charID)
 	if err != nil {
 		return nil, fmt.Errorf("deco_hole: load character: %w", err)
@@ -199,7 +204,7 @@ func (s *DecoHoleService) AddDecoHoleLevel(ctx context.Context, charID int64, po
 	}
 
 	hole.Hid = int64(nextID)
-	hole.ShowLvl = int(nextTpl.Level)
+	hole.ShowLvl = min(max(hole.ShowLvl, firstLook), highestLook(int(nextTpl.Level)))
 
 	if saveErr := s.saveState(ctx, charID, state); saveErr != nil {
 		return nil, fmt.Errorf("deco_hole: persist state: %w", saveErr)
@@ -240,7 +245,7 @@ func holeToWire(charID int64, h *HolePosition) map[string]interface{} {
 		"isShow":     strconv.Itoa(h.IsShow),
 		"n":          strconv.Itoa(h.N),
 		"position":   strconv.Itoa(h.Position),
-		"showLvl":    strconv.Itoa(h.ShowLvl),
+		"showLvl":    strconv.Itoa(max(h.ShowLvl, firstLook)),
 	}
 	for i := 0; i < 16; i++ {
 		row["r"+strconv.Itoa(i+1)] = strconv.Itoa(h.R[i])
@@ -280,7 +285,7 @@ func decodeDecoHoleState(charID int64, raw map[string]interface{}) *DecoHoleStat
 			hole.N = v
 		}
 		if v, ok := intFromAny(m["showLvl"]); ok {
-			hole.ShowLvl = v
+			hole.ShowLvl = min(v, thirdLook)
 		}
 		if s, ok := m["activeFlag"].(string); ok {
 			hole.ActiveFlag = s
