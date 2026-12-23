@@ -903,6 +903,7 @@ func (s *Service) consumeCollectObjectiveItems(ctx context.Context, qp *quest.Qu
 				entry := map[string]interface{}{
 					"deleted": change.Deleted,
 					"sid":     change.Item.CalculateSID(),
+					"id":      change.Item.ID,
 				}
 				if !change.Deleted {
 					entry["item"] = change.Item.ToDTO()

@@ -26,7 +26,8 @@ func (h *Handler) ActivateMWPro(ctx *rtmp.RPCContext, args []interface{}) (inter
 	res, item, err := h.mwService.ActivateMWPro(ctx.Context, charID, itemID, int(idx))
 	if err != nil {
 		h.logger.Warn("MW activate failed", zap.Error(err))
-		return nil, err
+		h.tellRefusal(ctx, err)
+		return nil, nil
 	}
 	if res.Failed {
 		return map[string]interface{}{"f": true, "index": res.Index}, nil

@@ -47,7 +47,7 @@ func (h *Handler) MWTrans(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 	}
 
 	if src != nil {
-		h.pushItemDelete(ctx, srcSID)
+		h.pushItemDelete(ctx, src.ID, srcSID)
 	}
 	h.finalizeItemMutation(ctx, charID, tgt, res.WasEquipped)
 

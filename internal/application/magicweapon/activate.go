@@ -16,13 +16,16 @@ func (s *Service) ActivateMWPro(ctx context.Context, charID, equipItemID int64, 
 	if propIndex < 0 || propIndex > 2 {
 		return nil, nil, pkgerrors.ErrInvalidArgs
 	}
+	s.refineMu.Lock()
+	defer s.refineMu.Unlock()
+
 	equip, err := s.loadOwnedItem(ctx, charID, equipItemID)
 	if err != nil {
 		return nil, nil, err
 	}
 	tpl := s.gameData.GetEquipment(equip.TemplateID)
-	if !domainmw.IsSubTemplate(tpl) {
-		return &ActivateResult{Failed: true}, nil, nil
+	if !refinable(equip, tpl) {
+		return nil, nil, errNotRefinable
 	}
 
 	char, err := s.charRepo.FindByID(ctx, charID)
@@ -41,32 +44,23 @@ func (s *Service) ActivateMWPro(ctx context.Context, charID, equipItemID int64, 
 		return &ActivateResult{Failed: true, Index: propIndex}, nil, nil
 	}
 
-	cost := int64(domainmw.ActivateGoldCost)
 	useUnbound := char.SelectedGoldType == 4
-	if useUnbound && char.Gold < cost {
-		return &ActivateResult{Failed: true}, nil, nil
-	}
-	if !useUnbound && char.GoldBind < cost {
-		return &ActivateResult{Failed: true}, nil, nil
-	}
-	if useUnbound {
-		char.Gold -= cost
-	} else {
-		char.GoldBind -= cost
+	if !payGold(char, domainmw.ActivateGoldCost) {
+		return nil, nil, errNoGold
 	}
 	if err := s.persistChar(ctx, char); err != nil {
 		return nil, nil, err
 	}
 
+	s.ClearPendingSuccinct(charID)
 	slot := randomSucceedSlot()
-	if slot == nil {
-		return &ActivateResult{Failed: true}, nil, nil
-	}
 	current.Set(propIndex, slot)
 	encoded, err := current.Encode()
-	if err == nil {
-		domainmw.SetPropString(equip, domainmw.PropKeyFlag, encoded)
+	if err != nil {
+		return nil, nil, err
 	}
+	domainmw.SetPropString(equip, domainmw.PropKeyFlag, encoded)
+	equip.StarLevel = fullLines(current)
 	if err := s.persistItem(ctx, equip); err != nil {
 		return nil, nil, err
 	}

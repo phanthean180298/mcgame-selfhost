@@ -2,7 +2,10 @@
 
 package magicweapon
 
-import "mcgame-server/internal/domain/magicweapon"
+import (
+	appitem "mcgame-server/internal/application/item"
+	"mcgame-server/internal/domain/magicweapon"
+)
 
 type PendingPropReset struct {
 	ItemID          int64
@@ -14,8 +17,7 @@ type PendingPropReset struct {
 
 type PendingSuccinct struct {
 	ItemID  int64
-	NewProp *magicweapon.SubFlag
-	LockArr [3]bool
+	Options []*magicweapon.SubFlag
 }
 
 type UpgradeResult struct {
@@ -28,45 +30,45 @@ type UpgradeResult struct {
 }
 
 type RepairResult struct {
-	Success         bool
-	StoneRemaining  int
-	WasEquipped     bool
+	Success        bool
+	StoneRemaining int
+	WasEquipped    bool
 }
 
 type SkillResetResult struct {
-	Success         bool
-	StoneRemaining  int
-	NewSkillID      int
-	WasEquipped     bool
+	Success        bool
+	StoneRemaining int
+	NewSkillID     int
+	WasEquipped    bool
 }
 
 type StageResult struct {
-	Success         bool
-	Message         string
-	ItemID          int64
-	FlagStr         string
-	NewPropNum1     float64
-	NewPropNum2     float64
-	StoneRemaining  int
-	WasEquipped     bool
+	Success        bool
+	Message        string
+	ItemID         int64
+	FlagStr        string
+	NewPropNum1    float64
+	NewPropNum2    float64
+	StoneRemaining int
+	WasEquipped    bool
 }
 
 type ResetPropPreviewResult struct {
-	Success         bool
-	StoneRemaining  int
-	Preview         *PendingPropReset
+	Success        bool
+	StoneRemaining int
+	Preview        *PendingPropReset
 }
 
 type ResetPropApplyResult struct {
-	Applied         bool
-	ItemID          int64
-	WasEquipped     bool
+	Applied     bool
+	ItemID      int64
+	WasEquipped bool
 }
 
 type QueryResetMaxResult struct {
-	Success           bool
-	MaxMainPropNum1   float64
-	MaxMainPropNum2   float64
+	Success         bool
+	MaxMainPropNum1 float64
+	MaxMainPropNum2 float64
 }
 
 type ResolveResult struct {
@@ -79,15 +81,21 @@ type ResolveResult struct {
 }
 
 type TransResult struct {
-	Success         bool
-	Message         string
-	StoneRemaining  int
-	WasEquipped     bool
+	Success        bool
+	Message        string
+	StoneRemaining int
+	WasEquipped    bool
 }
 
 type SuccinctRollResult struct {
-	NewProp *magicweapon.SubFlag
-	LockArr [3]bool
+	ItemID   int64
+	Old      *magicweapon.SubFlag
+	Options  []*magicweapon.SubFlag
+	LockArr  [3]bool
+	Spent    []appitem.InventoryChange
+	Paid     bool
+	Gold     int64
+	GoldBind int64
 }
 
 type SuccinctSureResult struct {

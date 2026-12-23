@@ -29,6 +29,7 @@ type Service struct {
 	logger      *zap.Logger
 
 	skillGranter *SkillGranter
+	refineMu     sync.Mutex
 
 	pendingResetMu sync.Mutex
 	pendingReset   map[int64]*PendingPropReset

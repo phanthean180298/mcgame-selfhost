@@ -45,3 +45,12 @@ References:
 ## Stone ids (fixed 2026-12-23)
 
 510, 511, 514, 519 and 522 are item **types**. The template ids are 2330, 2331, 2356, 3228 and 4758, and `internal/domain/magicweapon/constants.go` holds the template ids. Before the fix the stones were never accepted, and dismantling gave template 510, a "Túi Quà Thẻ Kim Cương" gift box.
+
+## Refining and stats (24 Dec 2026, replaces the older notes above)
+
+- **Locks**: `lockArr[i] == true` means the line stays or is not opened. The code used to reroll exactly those.
+- **Cost**: one Đá Tẩy Luyện per opened line plus one per locked line; the VIP roll makes ten options at ten times the cost. With `autoBuy` each missing stone costs 5 gold.
+- **VIP roll**: the options go to `showVipSuccinctPanel` (`eid`, `oldPro`, `resultArr.vip0..9`); `onSureSuccinctMW(1, index)` keeps one. VIP level above 0 is required.
+- **Rules**: `application/magicweapon/refine_rules.go`. Color odds 50/30/18/2 are a guess. Every line at its maximum gives the weapon one star (`star_level`), which adds 4/12/24% to its lines.
+- **Stats**: `application/item/magic_weapon_stats.go` counts what the tooltip shows (`domain/magicweapon/grow.go`). Before, the main weapon used the equipment star factor and refined lines gave nothing.
+- Every changing call runs alone and pushes the used stone stack and the spirit points.

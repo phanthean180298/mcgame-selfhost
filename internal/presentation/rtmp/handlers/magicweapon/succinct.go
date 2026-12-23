@@ -3,6 +3,8 @@
 package magicweapon
 
 import (
+	"strconv"
+
 	domainmw "mcgame-server/internal/domain/magicweapon"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
@@ -55,10 +57,12 @@ func (h *Handler) SucinctMW(ctx *rtmp.RPCContext, args []interface{}) (interface
 	res, err := h.mwService.SucinctMW(ctx.Context, charID, itemID, lockArr, autoBuy)
 	if err != nil {
 		h.logger.Warn("MW succinct failed", zap.Error(err))
-		return nil, err
+		h.tellRefusal(ctx, err)
+		return nil, nil
 	}
+	h.pushRefineCost(ctx, res)
 	return map[string]interface{}{
-		"newPro":  flagToMap(res.NewProp),
+		"newPro":  flagToMap(res.Options[0]),
 		"lockArr": []interface{}{lockArr[0], lockArr[1], lockArr[2]},
 	}, nil
 }
@@ -76,7 +80,14 @@ func (h *Handler) OnSureSuccinctMW(ctx *rtmp.RPCContext, args []interface{}) (in
 		return nil, pkgerrors.ErrUnauthorized
 	}
 
-	res, item, err := h.mwService.OnSureSuccinctMW(ctx.Context, charID, int(confirm))
+	option := int64(0)
+	if len(args) > 1 {
+		if option, ok = parseFlexibleInt64(args[1]); !ok {
+			return nil, pkgerrors.ErrInvalidArgs
+		}
+	}
+
+	res, item, err := h.mwService.OnSureSuccinctMW(ctx.Context, charID, int(confirm), int(option))
 	if err != nil {
 		h.logger.Warn("MW sure succinct failed", zap.Error(err))
 		return nil, err
@@ -88,6 +99,7 @@ func (h *Handler) OnSureSuccinctMW(ctx *rtmp.RPCContext, args []interface{}) (in
 	h.finalizeItemMutation(ctx, charID, item, res.WasEquipped)
 
 	return map[string]interface{}{
+		"f":    true,
 		"flag": flagToMap(res.Flag),
 	}, nil
 }
@@ -111,14 +123,22 @@ func (h *Handler) SucinctMWByVip(ctx *rtmp.RPCContext, args []interface{}) (inte
 	if !ok {
 		return nil, nil
 	}
-	res, err := h.mwService.SucinctMW(ctx.Context, charID, itemID, lockArr, autoBuy)
+	res, err := h.mwService.SucinctMWByVip(ctx.Context, charID, itemID, lockArr, autoBuy)
 	if err != nil {
 		h.logger.Warn("MW vip succinct failed", zap.Error(err))
-		ctx.Connection.SendCallback("onSystemMidMsgOrNote", rtmp.PublicMessage(err))
+		h.tellRefusal(ctx, err)
+		ctx.Connection.SendCallback("showVipSuccinctPanel", map[string]interface{}{"eid": float64(itemID)})
 		return nil, nil
 	}
-	ctx.Connection.SendCallback("onSureSuccinctMW", map[string]interface{}{
-		"flag": flagToMap(res.NewProp),
+	h.pushRefineCost(ctx, res)
+	options := make(map[string]interface{}, len(res.Options))
+	for i, option := range res.Options {
+		options["vip"+strconv.Itoa(i)] = flagToMap(option)
+	}
+	ctx.Connection.SendCallback("showVipSuccinctPanel", map[string]interface{}{
+		"eid":       float64(res.ItemID),
+		"oldPro":    flagToMap(res.Old),
+		"resultArr": options,
 	})
 	return nil, nil
 }

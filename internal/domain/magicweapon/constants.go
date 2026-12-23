@@ -36,6 +36,8 @@ const (
 	ResetSpiritualityNeed    = 40000
 	ResetStoneNeed           = 5
 	ActivateGoldCost         = 20
+	RefineStonePrice         = 5
+	RefineColor              = 2
 	UnlockPlayerLevel        = 50
 )
 

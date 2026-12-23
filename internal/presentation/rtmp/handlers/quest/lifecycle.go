@@ -254,7 +254,8 @@ func (h *Handler) FinishQuest(ctx *rtmp.RPCContext, args []interface{}) (interfa
 				deleted, _ := change["deleted"].(bool)
 				if deleted {
 					if sid, ok := change["sid"].(int); ok {
-						_ = ctx.Connection.SendCallback("onDelCharactorSlot", sid)
+						id, _ := change["id"].(int64)
+						_ = ctx.Connection.SendCallback("onDelCharactorSlot", float64(id), float64(sid))
 					}
 					continue
 				}

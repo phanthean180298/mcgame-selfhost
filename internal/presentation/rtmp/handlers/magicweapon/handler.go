@@ -6,6 +6,7 @@ import (
 	"context"
 	"math"
 	"strconv"
+	"sync"
 
 	appchar "mcgame-server/internal/application/character"
 	appitem "mcgame-server/internal/application/item"
@@ -29,6 +30,7 @@ type Handler struct {
 	accountRepo  domainauth.AccountRepository
 	gameData     *gamedata.Manager
 	logger       *zap.Logger
+	mu           sync.Mutex
 }
 
 func NewHandler(mwService *appmw.Service, itemService *appitem.Service, charService *appchar.Service, gameData *gamedata.Manager, logger *zap.Logger) *Handler {
@@ -50,24 +52,24 @@ func (h *Handler) SetAccountRepository(repo domainauth.AccountRepository) {
 }
 
 func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
-	dispatcher.Register("mWeaponUpgrade", h.MWeaponUpgrade)
+	dispatcher.Register("mWeaponUpgrade", h.oneAtATime(noStone, h.MWeaponUpgrade))
 	dispatcher.Register("getSpiritRequire", h.GetSpiritRequire)
-	dispatcher.Register("magicWeaponRepair", h.MagicWeaponRepair)
-	dispatcher.Register("magicWeaponAutoRepair", h.MagicWeaponRepair)
-	dispatcher.Register("magicWeaponAllRepair", h.MagicWeaponAllRepair)
+	dispatcher.Register("magicWeaponRepair", h.oneAtATime(1, h.MagicWeaponRepair))
+	dispatcher.Register("magicWeaponAutoRepair", h.oneAtATime(1, h.MagicWeaponRepair))
+	dispatcher.Register("magicWeaponAllRepair", h.oneAtATime(1, h.MagicWeaponAllRepair))
 	dispatcher.Register("getMWSkills", h.GetMWSkills)
-	dispatcher.Register("magicWeaponResetSkill", h.MagicWeaponResetSkill)
-	dispatcher.Register("magicWeaponStage", h.MagicWeaponStage)
-	dispatcher.Register("magicWeaponResetProp", h.MagicWeaponResetProp)
-	dispatcher.Register("applyMWResetProp", h.ApplyMWResetProp)
+	dispatcher.Register("magicWeaponResetSkill", h.oneAtATime(1, h.MagicWeaponResetSkill))
+	dispatcher.Register("magicWeaponStage", h.oneAtATime(1, h.MagicWeaponStage))
+	dispatcher.Register("magicWeaponResetProp", h.oneAtATime(1, h.MagicWeaponResetProp))
+	dispatcher.Register("applyMWResetProp", h.oneAtATime(noStone, h.ApplyMWResetProp))
 	dispatcher.Register("queryMWResetPropMax", h.QueryMWResetPropMax)
-	dispatcher.Register("magicWeaponResolve", h.MagicWeaponResolve)
-	dispatcher.Register("MWTrans", h.MWTrans)
+	dispatcher.Register("magicWeaponResolve", h.oneAtATime(noStone, h.MagicWeaponResolve))
+	dispatcher.Register("MWTrans", h.oneAtATime(2, h.MWTrans))
 	dispatcher.Register("showMWInfo", h.ShowMWInfo)
-	dispatcher.Register("succinctMW", h.SucinctMW)
-	dispatcher.Register("onSureSuccinctMW", h.OnSureSuccinctMW)
-	dispatcher.Register("succinctMWByVip", h.SucinctMWByVip)
-	dispatcher.Register("activateMWPro", h.ActivateMWPro)
+	dispatcher.Register("succinctMW", h.oneAtATime(noStone, h.SucinctMW))
+	dispatcher.Register("onSureSuccinctMW", h.oneAtATime(noStone, h.OnSureSuccinctMW))
+	dispatcher.Register("succinctMWByVip", h.oneAtATime(noStone, h.SucinctMWByVip))
+	dispatcher.Register("activateMWPro", h.oneAtATime(noStone, h.ActivateMWPro))
 }
 
 func parseFlexibleInt64(arg interface{}) (int64, bool) {
@@ -138,11 +140,11 @@ func (h *Handler) pushItemUpdate(ctx *rtmp.RPCContext, it *domainitem.Item) {
 	ctx.Connection.SendCallback("onAddCharactorSlot", h.itemDTO(it))
 }
 
-func (h *Handler) pushItemDelete(ctx *rtmp.RPCContext, sid int) {
+func (h *Handler) pushItemDelete(ctx *rtmp.RPCContext, itemID int64, sid int) {
 	if ctx == nil || ctx.Connection == nil {
 		return
 	}
-	ctx.Connection.SendCallback("onDelCharactorSlot", float64(sid))
+	ctx.Connection.SendCallback("onDelCharactorSlot", float64(itemID), float64(sid))
 }
 
 func (h *Handler) finalizeItemMutation(ctx *rtmp.RPCContext, charID int64, item *domainitem.Item, wasEquipped bool) {

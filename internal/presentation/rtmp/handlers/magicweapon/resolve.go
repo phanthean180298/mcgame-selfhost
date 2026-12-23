@@ -46,7 +46,7 @@ func (h *Handler) MagicWeaponResolve(ctx *rtmp.RPCContext, args []interface{}) (
 	}
 
 	if oldEquip != nil {
-		h.pushItemDelete(ctx, oldSID)
+		h.pushItemDelete(ctx, oldEquip.ID, oldSID)
 	}
 	h.finalizeItemMutation(ctx, charID, material, res.WasEquipped)
 
