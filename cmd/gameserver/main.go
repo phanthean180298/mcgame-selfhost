@@ -49,6 +49,7 @@ import (
 	appmarriage "mcgame-server/internal/application/marriage"
 	"mcgame-server/internal/application/maze"
 	appmedal "mcgame-server/internal/application/medal"
+	"mcgame-server/internal/application/mentor"
 	"mcgame-server/internal/application/minigame"
 	appmoderation "mcgame-server/internal/application/moderation"
 	appmonsterheart "mcgame-server/internal/application/monsterheart"
@@ -338,6 +339,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	questService.SetLoopRepository(questLoopRepo)
 	activityStates := postgres.NewActivityStateRepository(gameDb)
 	bloodBag := bloodbag.NewService(activityStates)
+	mentors := mentor.NewService(activityStates, characterRepo)
 	imprintBook := imprint.NewService(activityStates, gameDataManager, characterRepo)
 	statFeatureService.SetImprints(imprintBook)
 	questService.SetDailyCounts(postgres.NewDailyCountRepository(gameDb))
@@ -484,6 +486,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	go playerLogs.RunCleanup(ctx, configStore.AuditRetentionDays)
 	authHandler.SetSocialService(socialService)
 	authHandler.SetBloodBag(bloodBag)
+	authHandler.SetMentors(mentors)
 	authHandler.RegisterHandlers(dispatcher)
 
 	questNotify := questhandler.NewQuestNotifyHelper(questService, gameDataManager, log)
@@ -792,6 +795,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	socialHandler := socialhandler.NewHandler(socialService, log)
 	socialHandler.SetRTMPServer(rtmpServer)
+	socialHandler.SetMentors(mentors, characterRepo)
 	socialHandler.RegisterHandlers(dispatcher)
 
 	marriageHandler := marriagehandler.NewHandler(marriageService, log)

@@ -1,211 +1,165 @@
-// Open-sourced by BaoLT
-
-// Social teacher and student handlers.
+// Teacher and student calls: ask by name, accept, leave, dismiss, report new levels, raise the teacher's rank.
+// Both players must be online to make a bond. Answers use the client's numbered texts:
+// t names the side the message is for, f the text (1 sent, 2 offline, 3 unknown, 4 level, 5 has a teacher, 6 full).
 package social
 
 import (
+	"context"
+	"errors"
 	"strconv"
 
+	"mcgame-server/internal/application/mentor"
+	"mcgame-server/internal/domain/character"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
-
-	"go.uber.org/zap"
 )
 
-func (h *Handler) InitTS(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
+const (
+	toTeacher = 1
+	toStudent = 2
+
+	answerSent       = 1
+	answerOffline    = 2
+	answerUnknown    = 3
+	answerLevel      = 4
+	answerHasTeacher = 5
+	answerFull       = 6
+	answerOwnTeacher = 8
+
+	reportDone       = 1
+	reportNoTeacher  = 2
+	reportFailed     = 3
+	reportNotOnline  = 4
+	noteInviteTooOld = "Lời mời đã hết hạn."
+)
+
+type CharacterFinder interface {
+	FindByID(ctx context.Context, id int64) (*character.Character, error)
+	FindByName(ctx context.Context, name string) (*character.Character, error)
+}
+
+func (h *Handler) SetMentors(mentors *mentor.Service, characters CharacterFinder) {
+	h.mentors = mentors
+	h.characters = characters
+}
+
+func (h *Handler) push(characterID int64, method string, payload interface{}) bool {
+	if h.rtmpServer == nil {
+		return false
+	}
+	conn := h.rtmpServer.GetConnectionByCharacterID(strconv.FormatInt(characterID, 10))
+	return conn != nil && conn.SendCallback(method, payload) == nil
+}
+
+func (h *Handler) online(characterID int64) bool {
+	return h.rtmpServer != nil && h.rtmpServer.GetConnectionByCharacterID(strconv.FormatInt(characterID, 10)) != nil
+}
+
+func (h *Handler) self(ctx *rtmp.RPCContext) (*character.Character, error) {
 	characterID, err := parseSessionCharacterID(ctx)
 	if err != nil {
 		return nil, err
 	}
-
-	h.logger.Debug("InitTS: fetching teacher/student list",
-		zap.Uint32("conn_id", ctx.ConnID),
-		zap.Int64("character_id", characterID))
-
-	students, err := h.socialService.GetTeacherStudentList(ctx.Context, characterID)
+	char, err := h.characters.FindByID(ctx.Context, characterID)
 	if err != nil {
-		h.logger.Error("InitTS: failed to get teacher/student list",
-			zap.Int64("character_id", characterID),
-			zap.Error(err))
 		return nil, err
 	}
-
-	result := toTeacherStudentInitPayload(students)
-
-	h.logger.Info("InitTS: returning teacher/student list",
-		zap.Uint32("conn_id", ctx.ConnID),
-		zap.Int64("character_id", characterID),
-		zap.Int("count", len(result)))
-
-	if err := ctx.Connection.SendCallback("onInitTS", result); err != nil {
-		h.logger.Error("InitTS: failed to send callback",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Error(err))
+	if char == nil {
+		return nil, pkgerrors.ErrUnauthorized
 	}
+	return char, nil
+}
 
-	return nil, nil
+func inviteAnswer(err error) (int, bool) {
+	switch {
+	case err == nil:
+		return answerSent, true
+	case errors.Is(err, mentor.ErrLevel):
+		return answerLevel, true
+	case errors.Is(err, mentor.ErrHasTeacher):
+		return answerHasTeacher, true
+	case errors.Is(err, mentor.ErrFull):
+		return answerFull, true
+	case errors.Is(err, mentor.ErrOwnTeacher):
+		return answerOwnTeacher, true
+	}
+	return 0, false
+}
+
+func (h *Handler) invite(ctx *rtmp.RPCContext, args []interface{}, byTeacher bool) (interface{}, error) {
+	if len(args) < 1 {
+		return nil, pkgerrors.ErrInvalidArgs
+	}
+	name, ok := args[0].(string)
+	if !ok || validateName(name) != nil {
+		return nil, pkgerrors.ErrInvalidInput
+	}
+	own, err := h.self(ctx)
+	if err != nil {
+		return nil, err
+	}
+	side, method := toStudent, "onFindTeacher"
+	if byTeacher {
+		side, method = toTeacher, "onFindStudent"
+	}
+	answer := func(code int) (interface{}, error) {
+		return map[string]interface{}{"t": side, "f": code}, nil
+	}
+	other, err := h.characters.FindByName(ctx.Context, name)
+	if err != nil || other == nil {
+		return answer(answerUnknown)
+	}
+	if !h.online(other.ID) {
+		return answer(answerOffline)
+	}
+	teacher, student := other, own
+	if byTeacher {
+		teacher, student = own, other
+	}
+	err = h.mentors.Invite(ctx.Context, teacher, student, byTeacher)
+	code, known := inviteAnswer(err)
+	if !known {
+		return nil, err
+	}
+	if err == nil {
+		h.push(other.ID, method, map[string]interface{}{"t": toTeacher + toStudent - side, "i": own.ID, "n": own.Name})
+	}
+	return answer(code)
 }
 
 func (h *Handler) FindTeacher(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	if len(args) < 1 {
-		return nil, pkgerrors.ErrInvalidArgs
-	}
-
-	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
-	if err != nil {
-		return nil, pkgerrors.ErrUnauthorized
-	}
-
-	name, ok := args[0].(string)
-	if !ok {
-		h.logger.Warn("FindTeacher: invalid name type", zap.Any("name", args[0]))
-		return nil, pkgerrors.ErrInvalidInput
-	}
-
-	if err := validateName(name); err != nil {
-		h.logger.Warn("FindTeacher: name failed validation",
-			zap.Int("len", len(name)))
-		return nil, pkgerrors.ErrInvalidInput
-	}
-
-	h.logger.Info("FindTeacher called",
-		zap.Uint32("conn_id", ctx.ConnID),
-		zap.Int64("character_id", characterID),
-		zap.String("teacher_name", name))
-
-	result, err := h.socialService.FindTeacher(ctx.Context, characterID, name)
-	if err != nil {
-		h.logger.Warn("FindTeacher: failed to find teacher",
-			zap.String("teacher_name", name),
-			zap.Error(err))
-		return nil, err
-	}
-
-	if err := ctx.Connection.SendCallback("onFindTeacher", result); err != nil {
-		h.logger.Error("FindTeacher: failed to send callback",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Error(err))
-	}
-
-	return result, nil
+	return h.invite(ctx, args, false)
 }
 
 func (h *Handler) FindStudent(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	if len(args) < 1 {
-		return nil, pkgerrors.ErrInvalidArgs
-	}
-
-	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
-	if err != nil {
-		return nil, pkgerrors.ErrUnauthorized
-	}
-
-	name, ok := args[0].(string)
-	if !ok {
-		h.logger.Warn("FindStudent: invalid name type", zap.Any("name", args[0]))
-		return nil, pkgerrors.ErrInvalidInput
-	}
-
-	if err := validateName(name); err != nil {
-		h.logger.Warn("FindStudent: name failed validation",
-			zap.Int("len", len(name)))
-		return nil, pkgerrors.ErrInvalidInput
-	}
-
-	h.logger.Info("FindStudent called",
-		zap.Uint32("conn_id", ctx.ConnID),
-		zap.Int64("character_id", characterID),
-		zap.String("student_name", name))
-
-	result, err := h.socialService.FindStudent(ctx.Context, characterID, name)
-	if err != nil {
-		h.logger.Warn("FindStudent: failed to find student",
-			zap.String("student_name", name),
-			zap.Error(err))
-		return nil, err
-	}
-
-	if err := ctx.Connection.SendCallback("onFindStudent", result); err != nil {
-		h.logger.Error("FindStudent: failed to send callback",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Error(err))
-	}
-
-	return result, nil
+	return h.invite(ctx, args, true)
 }
 
-func (h *Handler) ReportTS(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
+func (h *Handler) accept(ctx *rtmp.RPCContext, args []interface{}, inviterIsTeacher bool) (interface{}, error) {
 	characterID, err := parseSessionCharacterID(ctx)
 	if err != nil {
 		return nil, err
 	}
-
-	h.logger.Debug("ReportTS: reporting teacher/student progress",
-		zap.Uint32("conn_id", ctx.ConnID),
-		zap.Int64("character_id", characterID))
-
-	result, err := h.socialService.ReportTeacherStudentProgress(ctx.Context, characterID)
+	inviterID, err := idArg(args)
 	if err != nil {
-		h.logger.Error("ReportTS: failed to report progress",
-			zap.Int64("character_id", characterID),
-			zap.Error(err))
 		return nil, err
 	}
-
-	if err := ctx.Connection.SendCallback("onReportTS", result); err != nil {
-		h.logger.Error("ReportTS: failed to send callback",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Error(err))
+	teacher, student, err := h.mentors.Accept(ctx.Context, characterID, inviterID, inviterIsTeacher)
+	if errors.Is(err, mentor.ErrNoInvite) {
+		return nil, ctx.Connection.SendCallback("onSystemMidMsgOrNote", noteInviteTooOld)
 	}
-
-	return result, nil
+	if err != nil {
+		return nil, err
+	}
+	h.push(teacher.ID, "onMakeTS", map[string]interface{}{"t": toTeacher, "i": student.ID, "n": student.Name, "l": student.Level})
+	h.push(student.ID, "onMakeTS", map[string]interface{}{"t": toStudent, "i": teacher.ID, "n": teacher.Name, "l": student.Level})
+	return nil, nil
 }
 
-func (h *Handler) DelST(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	if len(args) < 1 {
-		return nil, pkgerrors.ErrInvalidArgs
-	}
+func (h *Handler) AcceptTeacher(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
+	return h.accept(ctx, args, true)
+}
 
-	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
-	if err != nil {
-		return nil, pkgerrors.ErrUnauthorized
-	}
-
-	var studentID int64
-	switch value := args[0].(type) {
-	case float64:
-		studentID = int64(value)
-	case int:
-		studentID = int64(value)
-	case int64:
-		studentID = value
-	default:
-		h.logger.Warn("DelST: invalid student ID type", zap.Any("student_id", args[0]))
-		return nil, pkgerrors.ErrInvalidInput
-	}
-
-	h.logger.Info("DelST called",
-		zap.Uint32("conn_id", ctx.ConnID),
-		zap.Int64("character_id", characterID),
-		zap.Int64("student_id", studentID))
-
-	result, err := h.socialService.DeleteStudent(ctx.Context, characterID, studentID)
-	if err != nil {
-		h.logger.Warn("DelST: failed to delete student",
-			zap.Int64("student_id", studentID),
-			zap.Error(err))
-		return nil, err
-	}
-
-	if err := ctx.Connection.SendCallback("onDelST", result); err != nil {
-		h.logger.Error("DelST: failed to send callback",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Error(err))
-	}
-
-	h.logger.Info("Student deleted",
-		zap.Int64("character_id", characterID),
-		zap.Int64("student_id", studentID))
-
-	return result, nil
+func (h *Handler) AcceptStudent(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
+	return h.accept(ctx, args, false)
 }

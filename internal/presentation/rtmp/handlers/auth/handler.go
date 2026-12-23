@@ -75,6 +75,7 @@ type TitleDataProvider interface {
 
 type Handler struct {
 	bloodBag            BloodBagReader
+	mentors             MentorReader
 	authService         *appauth.Service
 	charService         *appchar.Service
 	itemService         *appitem.Service
@@ -270,6 +271,7 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("getTodayOnlineTime", h.GetTodayOnlineTime)
 	dispatcher.Register("setBp", h.SetBp)
 	dispatcher.Register("changeLine", h.ChangeLine)
+	dispatcher.Register("inInstanceMap", h.InInstanceMap)
 	dispatcher.Register("saveGuideLog", h.SaveGuideLog)
 	dispatcher.Register("setGuide", h.SaveGuideLog)
 	dispatcher.Register("setDeletePass", h.SetDeletePass)

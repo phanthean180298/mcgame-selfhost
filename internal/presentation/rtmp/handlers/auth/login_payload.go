@@ -282,6 +282,7 @@ func (h *Handler) buildOnChooseCharactorPayload(ctx context.Context, char *chara
 	}
 	applyM4CDataBlobs(cData, mCrystalInfo, starFlagJSON, guardInfoJSON, tempBagJSON, guideLogJSON, loginBlobs)
 	applyM6CDataScalars(cData, char, appearance.FlyerEquipped, activeTitleID, activeSpecialTitleID, ctStr, ctsStr)
+	h.applyMentor(ctx, cData, char)
 	cData["vipInfo"] = appactivity.VipInfoLoginJSON(char, time.Now())
 	if h.mountService != nil {
 		cData["mountInfo"] = h.mountService.MountInfoForLogin(ctx, charID)

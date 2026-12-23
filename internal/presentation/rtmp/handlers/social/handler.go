@@ -4,6 +4,7 @@
 package social
 
 import (
+	"mcgame-server/internal/application/mentor"
 	appsocial "mcgame-server/internal/application/social"
 	"mcgame-server/internal/infrastructure/rtmp"
 
@@ -12,6 +13,8 @@ import (
 
 type Handler struct {
 	socialService *appsocial.Service
+	mentors       *mentor.Service
+	characters    CharacterFinder
 	rtmpServer    *rtmp.Server
 	logger        *zap.Logger
 }
@@ -38,4 +41,8 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("findStudent", h.FindStudent)
 	dispatcher.Register("reportTS", h.ReportTS)
 	dispatcher.Register("delST", h.DelST)
+	dispatcher.Register("delTeacher", h.DelTeacher)
+	dispatcher.Register("acceptTeacher", h.AcceptTeacher)
+	dispatcher.Register("acceptStudent", h.AcceptStudent)
+	dispatcher.Register("upTeacher", h.UpTeacher)
 }
