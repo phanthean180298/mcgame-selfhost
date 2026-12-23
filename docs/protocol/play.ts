@@ -2,11 +2,29 @@
 
 export const PROTOCOL_VERSION = 1;
 
+export type ErrorCode = "bad_request" | "unknown_op" | "wrong_state" | "old_client" | "bad_credentials" | "account_locked" | "already_online" | "server_unavailable" | "too_fast" | "name_taken" | "name_refused" | "not_found" | "too_far" | "in_battle" | "follows_leader" | "switched_off" | "internal" | "not_in_battle" | "not_enough_mp" | "defeated" | "not_usable" | "character_limit";
+
 export type Body = "male" | "female";
 
-export type ErrorCode = "bad_request" | "unknown_op" | "wrong_state" | "old_client" | "bad_credentials" | "account_locked" | "already_online" | "server_unavailable" | "too_fast" | "name_taken" | "name_refused" | "not_found" | "too_far" | "in_battle" | "follows_leader" | "switched_off" | "internal";
-
 export type EndReason = "signed_in_elsewhere" | "removed_by_staff" | "server_closing" | "too_many_messages";
+
+export type ChatScope = "map" | "world";
+
+export type BattleAction = "attack" | "skill" | "item" | "defend" | "escape";
+
+export type Side = "ally" | "enemy";
+
+export type FighterKind = "player" | "monster" | "pet";
+
+export type StepKind = "attack" | "skill" | "heal" | "item" | "defend" | "escape" | "defeated" | "effect";
+
+export type Outcome = "won" | "lost" | "escaped";
+
+export type SkillTarget = "enemy" | "all_enemies" | "ally" | "all_allies" | "self" | "other";
+
+export type ItemKind = "consumable" | "equipment" | "material" | "quest";
+
+export type ItemPlace = "bag" | "worn" | "quest" | "pet";
 
 export interface HelloRequest {
   protocol: number;
@@ -33,6 +51,7 @@ export interface CharacterSummary {
 
 export interface CharacterList {
   characters: CharacterSummary[];
+  limit: number;
 }
 
 export type Empty = Record<string, never>;
@@ -58,6 +77,62 @@ export interface MoveRequest {
 
 export interface UseGateRequest {
   gateId: string;
+}
+
+export interface SayRequest {
+  scope: ChatScope;
+  text: string;
+}
+
+export interface Skill {
+  id: number;
+  level: number;
+  mpCost: number;
+  target: SkillTarget;
+}
+
+export interface SkillList {
+  skills: Skill[];
+}
+
+export interface BattleActRequest {
+  action: BattleAction;
+  target: number;
+  skillId: number;
+  itemId: string;
+}
+
+export interface Loot {
+  itemId: number;
+  kind: ItemKind;
+  count: number;
+  quality: number;
+}
+
+export interface BattleRewards {
+  exp: number;
+  money: number;
+  leveledUp: boolean;
+  items: Loot[];
+}
+
+export interface BagItem {
+  id: string;
+  itemId: number;
+  kind: ItemKind;
+  place: ItemPlace;
+  slot: number;
+  count: number;
+  quality: number;
+  bound: boolean;
+}
+
+export interface Bag {
+  items: BagItem[];
+}
+
+export interface BagItemRequest {
+  id: string;
 }
 
 export interface Gate {
@@ -105,6 +180,75 @@ export interface ActorMoved {
   instant: boolean;
 }
 
+export interface SelfState {
+  level: number;
+  exp: number;
+  expToNext: number;
+  hp: number;
+  hpMax: number;
+  mp: number;
+  mpMax: number;
+  attack: number;
+  defense: number;
+  magicAttack: number;
+  magicDefense: number;
+  money: number;
+  moneyBound: number;
+  gold: number;
+  goldBound: number;
+}
+
+export interface ChatMessage {
+  scope: ChatScope;
+  actorId: string;
+  name: string;
+  text: string;
+}
+
+export interface Fighter {
+  place: number;
+  side: Side;
+  kind: FighterKind;
+  actorId: string;
+  ownerId: string;
+  monsterId: number;
+  name: string;
+  boss: boolean;
+  level: number;
+  hp: number;
+  hpMax: number;
+  mp: number;
+  mpMax: number;
+}
+
+export interface BattleStarted {
+  resumed: boolean;
+  round: number;
+  ownPlace: number;
+  turnSeconds: number;
+  fighters: Fighter[];
+}
+
+export interface Step {
+  kind: StepKind;
+  place: number;
+  target: number;
+  skillId: number;
+  amount: number;
+  critical: boolean;
+  missed: boolean;
+  blocked: boolean;
+  targetHp: number;
+}
+
+export interface BattleRound {
+  round: number;
+  steps: Step[];
+  fighters: Fighter[];
+  ended: boolean;
+  outcome: Outcome | "";
+}
+
 export interface Notice {
   text: string;
 }
@@ -121,6 +265,14 @@ export interface Operations {
   "character.enter": { request: EnterRequest; reply: Empty };
   "world.move": { request: MoveRequest; reply: Empty };
   "world.use_gate": { request: UseGateRequest; reply: Empty };
+  "world.go_safe": { request: Empty; reply: Empty };
+  "chat.say": { request: SayRequest; reply: Empty };
+  "battle.skills": { request: Empty; reply: SkillList };
+  "battle.act": { request: BattleActRequest; reply: Empty };
+  "battle.finish": { request: Empty; reply: BattleRewards };
+  "bag.list": { request: Empty; reply: Bag };
+  "bag.use": { request: BagItemRequest; reply: Bag };
+  "bag.take_off": { request: BagItemRequest; reply: Bag };
 }
 
 export interface Events {
@@ -128,6 +280,11 @@ export interface Events {
   "world.actor_joined": ActorJoined;
   "world.actor_left": ActorLeft;
   "world.actor_moved": ActorMoved;
+  "self.changed": SelfState;
+  "chat.message": ChatMessage;
+  "battle.started": BattleStarted;
+  "battle.round": BattleRound;
+  "bag.changed": Empty;
   "notice": Notice;
   "session.ended": SessionEnded;
 }

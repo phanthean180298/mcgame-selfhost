@@ -10,7 +10,10 @@ import (
 	"time"
 )
 
-const devPassword = "123456"
+const (
+	devPassword = "123456"
+	townMap     = 1
+)
 
 func (p *player) waitFor(event string) map[string]any {
 	p.t.Helper()
@@ -61,8 +64,20 @@ func (p *player) walk(x, y, toX, toY float64) {
 		share := min(1, step/distance(int(x), int(y), int(toX), int(toY)))
 		x, y = x+(toX-x)*share, y+(toY-y)*share
 		time.Sleep(moveInterval + 50*time.Millisecond)
-		p.must("world.move", MoveRequest{X: int(x), Y: int(y)})
+		if find(p.must("world.move", MoveRequest{X: int(x), Y: int(y)}), "battle.started") != nil {
+			p.escape()
+		}
 	}
+}
+
+func (p *player) escape() {
+	p.t.Helper()
+	time.Sleep(300 * time.Millisecond)
+	round := find(p.must("battle.act", BattleActRequest{Action: ActionEscape}), "battle.round")
+	if round["ended"] != true || round["outcome"] != OutcomeEscaped {
+		p.t.Fatalf("escape gave %v", round)
+	}
+	p.must("battle.finish", Empty{})
 }
 
 func TestLiveTwoPlayers(t *testing.T) {
@@ -72,7 +87,9 @@ func TestLiveTwoPlayers(t *testing.T) {
 	}
 	server := &httptest.Server{URL: address}
 	first, world := livePlayer(t, server, "admin1", "Lam")
+	world = first.toMap(townMap, world)
 	second, secondWorld := livePlayer(t, server, "admin2", "Minh")
+	secondWorld = second.toMap(townMap, secondWorld)
 
 	self := world["self"].(map[string]any)
 	other := secondWorld["self"].(map[string]any)
@@ -113,5 +130,21 @@ func TestLiveTwoPlayers(t *testing.T) {
 	_ = first.socket.CloseNow()
 	if left := second.waitFor("world.actor_left"); left["actorId"] != self["id"] {
 		t.Fatalf("after a lost connection second saw %v leave", left)
+	}
+}
+
+func TestLiveNameTaken(t *testing.T) {
+	address := os.Getenv("MCGAME_TEST_PLAY_URL")
+	if address == "" {
+		t.Skip("MCGAME_TEST_PLAY_URL is not set")
+	}
+	p, err := dial(t, &httptest.Server{URL: address}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.must("session.hello", HelloRequest{Protocol: ProtocolVersion})
+	p.must("session.sign_in", SignInRequest{Username: "admin2", Password: devPassword, TakeOver: true})
+	if code, _ := p.ask("character.create", CreateCharacterRequest{Name: "Lam", Profession: 1, Body: BodyMale}); code != string(CodeNameTaken) {
+		t.Fatalf("a name in use gave %q", code)
 	}
 }

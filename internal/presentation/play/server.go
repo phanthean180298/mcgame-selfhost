@@ -16,6 +16,7 @@ import (
 	"github.com/coder/websocket"
 	"go.uber.org/zap"
 
+	"mcgame-server/internal/domain/combat"
 	"mcgame-server/internal/infrastructure/config"
 	"mcgame-server/internal/infrastructure/rtmp"
 )
@@ -44,12 +45,21 @@ type Maps interface {
 	Info(mapID int) MapInfo
 }
 
+type Players interface {
+	State(ctx context.Context, characterID int64) (SelfState, error)
+	Skills(ctx context.Context, characterID int64) ([]Skill, error)
+	Bag(ctx context.Context, characterID int64) ([]BagItem, error)
+	Battle(characterID string) *combat.Battle
+	Rejoin(conn *rtmp.Connection, characterID string) *combat.Battle
+}
+
 type Server struct {
 	config      config.PlayHTTPConfig
 	channelID   int
 	connections Connections
 	dispatcher  Dispatcher
 	maps        Maps
+	players     Players
 	logger      *zap.Logger
 	http        *http.Server
 	mu          sync.Mutex
@@ -57,8 +67,8 @@ type Server struct {
 	perIP       map[string]int
 }
 
-func NewServer(cfg config.PlayHTTPConfig, channelID int, connections Connections, dispatcher Dispatcher, maps Maps, logger *zap.Logger) *Server {
-	s := &Server{config: cfg, channelID: channelID, connections: connections, dispatcher: dispatcher, maps: maps, logger: logger, perIP: map[string]int{}}
+func NewServer(cfg config.PlayHTTPConfig, channelID int, connections Connections, dispatcher Dispatcher, maps Maps, players Players, logger *zap.Logger) *Server {
+	s := &Server{config: cfg, channelID: channelID, connections: connections, dispatcher: dispatcher, maps: maps, players: players, logger: logger, perIP: map[string]int{}}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /play", s.accept)
 	s.http = &http.Server{Addr: cfg.Address(), Handler: mux, ReadHeaderTimeout: 5 * time.Second}
@@ -97,7 +107,7 @@ func (s *Server) accept(w http.ResponseWriter, r *http.Request) {
 func (s *Server) serve(ctx context.Context, socket *websocket.Conn, ip string) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	out := newTransport(socket, s.maps.Info)
+	out := newTransport(socket, view{maps: s.maps.Info, findBattle: s.players.Battle})
 	conn := s.connections.AllocateConnection()
 	conn.SetRemoteIP(ip)
 	conn.SetAppName("scene/")
@@ -116,6 +126,8 @@ func (s *Server) serve(ctx context.Context, socket *websocket.Conn, ip string) {
 	}()
 
 	current := &session{server: s, conn: conn, out: out, opened: time.Now(), tokens: messageBurst, refilled: time.Now()}
+	defer current.leave()
+	go current.keepFresh(ctx)
 	for {
 		raw, err := s.read(ctx, socket, current)
 		if err != nil {

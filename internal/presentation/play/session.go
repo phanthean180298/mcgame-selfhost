@@ -13,6 +13,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"mcgame-server/internal/domain/character"
 	"mcgame-server/internal/infrastructure/rtmp"
 )
 
@@ -48,6 +49,8 @@ type session struct {
 	tokens   float64
 	refilled time.Time
 	movedAt  time.Time
+	metAt    time.Time
+	playerID int64
 }
 
 type request struct {
@@ -86,6 +89,7 @@ func (s *session) handle(raw []byte) reply {
 		return failed("0", CodeBadRequest)
 	}
 	data, code := s.run(r.Op, r.Data)
+	s.refresh()
 	if code != "" {
 		return failed(r.ID, code)
 	}
@@ -112,6 +116,22 @@ func (s *session) run(op string, raw json.RawMessage) (any, ErrorCode) {
 		return with(raw, inWorld, s, s.move)
 	case "world.use_gate":
 		return with(raw, inWorld, s, s.useGate)
+	case "world.go_safe":
+		return with(raw, inWorld, s, s.goSafe)
+	case "chat.say":
+		return with(raw, inWorld, s, s.say)
+	case "battle.skills":
+		return with(raw, inWorld, s, s.skills)
+	case "battle.act":
+		return with(raw, inWorld, s, s.act)
+	case "battle.finish":
+		return with(raw, inWorld, s, s.finish)
+	case "bag.list":
+		return with(raw, inWorld, s, s.bag)
+	case "bag.use":
+		return with(raw, inWorld, s, s.useItem)
+	case "bag.take_off":
+		return with(raw, inWorld, s, s.takeOff)
 	default:
 		return nil, CodeUnknownOp
 	}
@@ -166,7 +186,7 @@ func (s *session) characters() (any, ErrorCode) {
 	}
 	var list []CharacterSummary
 	s.out.update(func(v *view) { list = v.characters })
-	return CharacterList{Characters: list}, ""
+	return CharacterList{Characters: list, Limit: character.MaxPerAccount}, ""
 }
 
 func (s *session) create(r CreateCharacterRequest) (any, ErrorCode) {
@@ -212,15 +232,22 @@ func (s *session) enter(r EnterRequest) (any, ErrorCode) {
 			return nil, code
 		}
 	}
-	s.state = inWorld
-	s.movedAt = time.Now()
+	s.state, s.playerID = inWorld, id
+	s.movedAt, s.metAt = time.Now(), time.Now()
+	s.out.update(func(v *view) { v.ready, v.selfStale = true, true })
+	s.refresh()
+	s.resumeBattle()
 	return Empty{}, ""
 }
 
 func (s *session) move(r MoveRequest) (any, ErrorCode) {
 	var self Actor
 	var area MapInfo
-	s.out.update(func(v *view) { self, area = v.self, v.maps(v.mapID) })
+	var alive bool
+	s.out.update(func(v *view) { self, area, alive = v.self, v.maps(v.mapID), v.alive })
+	if !alive {
+		return nil, CodeDefeated
+	}
 	if r.X < 0 || r.Y < 0 || r.X > area.Width || r.Y > area.Height {
 		return nil, CodeTooFar
 	}
@@ -237,13 +264,15 @@ func (s *session) move(r MoveRequest) (any, ErrorCode) {
 	}
 	s.movedAt = time.Now()
 	s.out.update(func(v *view) { v.self.X, v.self.Y = r.X, r.Y })
+	s.meetMonsters(r)
 	return Empty{}, ""
 }
 
 func (s *session) useGate(r UseGateRequest) (any, ErrorCode) {
 	var self Actor
 	var area MapInfo
-	s.out.update(func(v *view) { self, area = v.self, v.maps(v.mapID) })
+	var alive bool
+	s.out.update(func(v *view) { self, area, alive = v.self, v.maps(v.mapID), v.alive })
 	for _, gate := range area.Gates {
 		if gate.ID != r.GateID {
 			continue
@@ -253,6 +282,9 @@ func (s *session) useGate(r UseGateRequest) (any, ErrorCode) {
 		}
 		if s.conn.IsInBattle() {
 			return nil, CodeInBattle
+		}
+		if !alive {
+			return nil, CodeDefeated
 		}
 		id, err := strconv.Atoi(gate.ID)
 		if err != nil {

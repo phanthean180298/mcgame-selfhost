@@ -25,8 +25,8 @@ type transport struct {
 	view   view
 }
 
-func newTransport(socket *websocket.Conn, maps func(int) MapInfo) *transport {
-	return &transport{socket: socket, queue: make(chan []byte, outgoingQueue), closed: make(chan struct{}), view: view{maps: maps}}
+func newTransport(socket *websocket.Conn, start view) *transport {
+	return &transport{socket: socket, queue: make(chan []byte, outgoingQueue), closed: make(chan struct{}), view: start}
 }
 
 func (t *transport) Kind() string { return "websocket" }
@@ -39,7 +39,11 @@ func (t *transport) Close() error {
 func (t *transport) WriteCommand(_ context.Context, method string, args []any) error {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	for _, e := range t.view.translate(method, args) {
+	return t.send(t.view.translate(method, args))
+}
+
+func (t *transport) send(events []event) error {
+	for _, e := range events {
 		if err := t.push(map[string]any{"event": e.name, "data": e.data}); err != nil {
 			return err
 		}

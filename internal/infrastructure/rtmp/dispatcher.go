@@ -350,6 +350,10 @@ func ErrorToResponse(err error) *RPCResponse {
 	switch {
 	case pkgerrors.Is(err, pkgerrors.ErrNotFound):
 		return NewErrorResponse(404, "Not found")
+	case pkgerrors.Is(err, pkgerrors.ErrAlreadyExists):
+		return NewErrorResponse(409, "Already exists")
+	case pkgerrors.Is(err, pkgerrors.ErrCharacterLimit):
+		return NewErrorResponse(403, "Character limit reached")
 	case pkgerrors.Is(err, pkgerrors.ErrUnauthorized):
 		return NewErrorResponse(401, "Unauthorized")
 	case pkgerrors.Is(err, pkgerrors.ErrInvalidInput):

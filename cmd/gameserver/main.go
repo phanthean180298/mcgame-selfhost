@@ -383,8 +383,9 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	var groupHandler *grouphandler.Handler
 	var mwService *appmagicweapon.Service
+	battleReturn := newBattleReturn(combatService, battleService, rtmpServer, log)
 	rtmpServer.SetCharacterDisconnectHandler(func(ctx context.Context, conn *rtmp.Connection, charID int64) {
-		battleID, _, err := combatService.HandleCharacterDisconnect(ctx, charID)
+		battleID, err := battleReturn.left(ctx, conn, charID)
 		if err != nil {
 			log.Warn("Failed to clean up combat state on disconnect",
 				zap.Int64("character_id", charID),
@@ -885,7 +886,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 		defer accountPages.Stop()
 	}
 
-	browserGateway := newBrowserGateway(cfg, rtmpServer, dispatcher, gameDataManager, log)
+	browserGateway := newBrowserGateway(cfg, rtmpServer, dispatcher, gameDataManager, newPlayPlayers(charService, itemService, skillService, combatService, battleService, gameDataManager), log)
 	if browserGateway != nil {
 		go func() {
 			if err := browserGateway.Start(); err != nil {

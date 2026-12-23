@@ -285,28 +285,25 @@ func (h *Handler) CreateChars(ctx *rtmp.RPCContext, args []interface{}) (interfa
 			zap.Int("room_id", newMapID))
 	}
 
-	nearbyChars, err := h.sceneService.GetNearbyCharacters(ctx.Context, newMapID, characterID)
-	if err != nil {
-		h.logger.Error("Failed to get nearby characters", zap.Error(err))
-		if sendErr := ctx.Connection.SendCallback("onCreateChars", map[string]interface{}{}); sendErr != nil {
-			h.logger.Error("Failed to send onCreateChars callback", zap.Error(sendErr))
-		}
-		return nil, nil
-	}
-
 	channelCharIDs := h.sceneManager.GetSceneCharacterIDs(ctx.Connection.GetChannelID(), newMapID)
-	result := make(map[string]interface{}, len(nearbyChars)+1)
+	result := make(map[string]interface{}, len(channelCharIDs)+1)
 
 	selfData := h.sceneService.GetCharacterForClient(char)
 	h.attachShowPetObject(ctx.Context, char.ID, selfData)
 	result[strconv.FormatInt(char.ID, 10)] = selfData
 
-	for _, c := range nearbyChars {
-		if _, inChannel := channelCharIDs[c.ID]; inChannel {
-			playerData := h.sceneService.GetCharacterForClient(c)
-			h.attachShowPetObject(ctx.Context, c.ID, playerData)
-			result[strconv.FormatInt(c.ID, 10)] = playerData
+	for otherID := range channelCharIDs {
+		if otherID == characterID {
+			continue
 		}
+		other, err := h.charService.GetByID(ctx.Context, otherID)
+		if err != nil || other == nil {
+			h.logger.Warn("Character on the map not listed", zap.Int64("character_id", otherID), zap.Error(err))
+			continue
+		}
+		playerData := h.sceneService.GetCharacterForClient(other)
+		h.attachShowPetObject(ctx.Context, otherID, playerData)
+		result[strconv.FormatInt(otherID, 10)] = playerData
 	}
 
 	if err := ctx.Connection.SendCallback("onCreateChars", result); err != nil {

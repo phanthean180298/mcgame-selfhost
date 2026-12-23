@@ -62,22 +62,6 @@ func (s *Service) SetAppearanceProvider(provider interface {
 	s.appearanceRepo = provider
 }
 
-func (s *Service) GetNearbyCharacters(ctx context.Context, mapID int, excludeCharID int64) ([]*character.Character, error) {
-	chars, err := s.charRepo.FindByMapID(ctx, mapID)
-	if err != nil {
-		return nil, err
-	}
-
-	result := make([]*character.Character, 0, len(chars))
-	for _, c := range chars {
-		if c.ID != excludeCharID {
-			result = append(result, c)
-		}
-	}
-
-	return result, nil
-}
-
 func (s *Service) GetMapNPCs(ctx context.Context, mapID int) ([]*npc.NPC, error) {
 	npcs, err := s.npcRepo.FindByMapID(ctx, mapID)
 	if err != nil {

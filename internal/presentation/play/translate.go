@@ -8,6 +8,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"mcgame-server/internal/domain/combat"
 )
 
 type event struct {
@@ -22,6 +24,15 @@ type view struct {
 	mapID      int
 	entering   bool
 	characters []CharacterSummary
+	ready      bool
+	alive      bool
+	selfStale  bool
+	bagStale   bool
+	unfinished bool
+	findBattle func(characterID string) *combat.Battle
+	battle     *combat.Battle
+	seen       int
+	hp         map[int]int
 }
 
 var markup = regexp.MustCompile(`<[^>]*>`)
@@ -51,7 +62,19 @@ func (v *view) translate(method string, args []any) []event {
 	case "onCharTeleport":
 		o := object(first)
 		return []event{{"world.actor_moved", ActorMoved{ActorID: text(o["cid"]), X: integer(o["posX"]), Y: integer(o["posY"]), Instant: true}}}
-	case "onMidNote", "onSystemMidMsgOrNote", "onRedMsg":
+	case "onSay":
+		return said(object(first))
+	case "onBattleStart":
+		return v.battleStarted(v.findBattle(v.selfID), false)
+	case "onBattlePlayList":
+		return v.battleRound()
+	case "onUPP", "onAddExp", "onAddMoney", "onPlayerLevelUp":
+		v.selfStale = true
+	case "onAddCharactorSlot", "onDelCharactorSlot", "onUpChaSlotStackNum", "onMoveItem":
+		v.bagStale = true
+	case "itemMultitoSel":
+		v.unfinished = true
+	case "onMidNote", "onSystemMidMsgOrNote", "onRedMsg", "onBlueMsg":
 		if plain := strings.TrimSpace(markup.ReplaceAllString(text(first), "")); plain != "" {
 			return []event{{"notice", Notice{Text: plain}}}
 		}

@@ -26,12 +26,18 @@ const (
 	CodeFollowsLeader  ErrorCode = "follows_leader"
 	CodeSwitchedOff    ErrorCode = "switched_off"
 	CodeInternal       ErrorCode = "internal"
+	CodeNotInBattle    ErrorCode = "not_in_battle"
+	CodeNotEnoughMP    ErrorCode = "not_enough_mp"
+	CodeDefeated       ErrorCode = "defeated"
+	CodeNotUsable      ErrorCode = "not_usable"
+	CodeCharacterLimit ErrorCode = "character_limit"
 )
 
 var ErrorCodes = []ErrorCode{
 	CodeBadRequest, CodeUnknownOp, CodeWrongState, CodeOldClient, CodeBadCredentials, CodeLocked,
 	CodeAlreadyOnline, CodeUnavailable, CodeTooFast, CodeNameTaken, CodeNameRefused, CodeNotFound,
 	CodeTooFar, CodeInBattle, CodeFollowsLeader, CodeSwitchedOff, CodeInternal,
+	CodeNotInBattle, CodeNotEnoughMP, CodeDefeated, CodeNotUsable, CodeCharacterLimit,
 }
 
 type Empty struct{}
@@ -61,6 +67,7 @@ type CharacterSummary struct {
 
 type CharacterList struct {
 	Characters []CharacterSummary `json:"characters"`
+	Limit      int                `json:"limit"`
 }
 
 type CreateCharacterRequest struct {
@@ -153,6 +160,14 @@ var Operations = []Operation{
 	{"character.enter", EnterRequest{}, Empty{}},
 	{"world.move", MoveRequest{}, Empty{}},
 	{"world.use_gate", UseGateRequest{}, Empty{}},
+	{"world.go_safe", Empty{}, Empty{}},
+	{"chat.say", SayRequest{}, Empty{}},
+	{"battle.skills", Empty{}, SkillList{}},
+	{"battle.act", BattleActRequest{}, Empty{}},
+	{"battle.finish", Empty{}, BattleRewards{}},
+	{"bag.list", Empty{}, Bag{}},
+	{"bag.use", BagItemRequest{}, Bag{}},
+	{"bag.take_off", BagItemRequest{}, Bag{}},
 }
 
 type EventType struct {
@@ -165,6 +180,11 @@ var Events = []EventType{
 	{"world.actor_joined", ActorJoined{}},
 	{"world.actor_left", ActorLeft{}},
 	{"world.actor_moved", ActorMoved{}},
+	{"self.changed", SelfState{}},
+	{"chat.message", ChatMessage{}},
+	{"battle.started", BattleStarted{}},
+	{"battle.round", BattleRound{}},
+	{"bag.changed", Empty{}},
 	{"notice", Notice{}},
 	{"session.ended", SessionEnded{}},
 }

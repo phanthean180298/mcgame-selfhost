@@ -17,11 +17,11 @@ type playMaps struct {
 	data *gamedata.Manager
 }
 
-func newBrowserGateway(cfg *config.Config, server *rtmp.Server, dispatcher *rtmp.RPCDispatcher, data *gamedata.Manager, log *zap.Logger) *play.Server {
+func newBrowserGateway(cfg *config.Config, server *rtmp.Server, dispatcher *rtmp.RPCDispatcher, data *gamedata.Manager, players play.Players, log *zap.Logger) *play.Server {
 	if !cfg.PlayHTTP.Enabled {
 		return nil
 	}
-	return play.NewServer(cfg.PlayHTTP, cfg.Gateway.LineID, server, dispatcher, playMaps{data: data}, log)
+	return play.NewServer(cfg.PlayHTTP, cfg.Gateway.LineID, server, dispatcher, playMaps{data: data}, players, log)
 }
 
 func (m playMaps) Info(mapID int) play.MapInfo {

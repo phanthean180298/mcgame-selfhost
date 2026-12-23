@@ -76,6 +76,7 @@ type Service struct {
 	config         Config
 	stopChan       chan struct{}
 	stopOnce       sync.Once
+	running sync.WaitGroup
 	logger         *zap.Logger
 
 	mu    sync.RWMutex
@@ -109,7 +110,9 @@ func (s *Service) Start(ctx context.Context) {
 	checkTicker := time.NewTicker(s.config.CheckInterval)
 	cleanupTicker := time.NewTicker(s.config.CleanupInterval)
 
+	s.running.Add(1)
 	go func() {
+		defer s.running.Done()
 		defer checkTicker.Stop()
 		defer cleanupTicker.Stop()
 
@@ -138,6 +141,7 @@ func (s *Service) Start(ctx context.Context) {
 func (s *Service) Stop() {
 	s.stopOnce.Do(func() {
 		close(s.stopChan)
+		s.running.Wait()
 	})
 }
 

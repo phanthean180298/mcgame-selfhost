@@ -8,6 +8,7 @@ import "errors"
 var (
 	ErrNotFound          = errors.New("not found")
 	ErrAlreadyExists     = errors.New("already exists")
+	ErrCharacterLimit    = errors.New("account has all the characters it may have")
 	ErrInvalidInput      = errors.New("invalid input")
 	ErrInsufficientLevel = errors.New("insufficient level")
 	ErrInsufficientStats = errors.New("insufficient stats")

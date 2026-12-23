@@ -73,6 +73,13 @@ func (s *Service) Create(ctx context.Context, req *CreateRequest) (*character.Ch
 			return nil, fmt.Errorf("%w: %w", pkgerrors.ErrInvalidInput, err)
 		}
 	}
+	owned, err := s.repo.FindByAccountID(ctx, req.AccountID)
+	if err != nil {
+		return nil, err
+	}
+	if len(owned) >= character.MaxPerAccount {
+		return nil, pkgerrors.ErrCharacterLimit
+	}
 	exists, err := s.repo.ExistsByName(ctx, req.Name)
 	if err != nil {
 		return nil, err

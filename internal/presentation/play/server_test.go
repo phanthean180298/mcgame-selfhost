@@ -7,12 +7,14 @@ import (
 	"net/http/httptest"
 	"os"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/coder/websocket"
 	"go.uber.org/zap"
 
+	"mcgame-server/internal/domain/combat"
 	"mcgame-server/internal/infrastructure/config"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
@@ -28,10 +30,16 @@ type fakeGame struct {
 	moves    chan [2]float64
 	password chan string
 	remoteIP chan string
+	battle   *combat.Battle
+	hp       atomic.Int64
+	commands chan map[string]any
+	finished chan string
 }
 
 func newFakeGame(d *rtmp.RPCDispatcher) *fakeGame {
-	g := &fakeGame{moves: make(chan [2]float64, 10), password: make(chan string, 10), remoteIP: make(chan string, 10)}
+	g := &fakeGame{moves: make(chan [2]float64, 10), password: make(chan string, 10), remoteIP: make(chan string, 10), commands: make(chan map[string]any, 10), finished: make(chan string, 10)}
+	g.hp.Store(80)
+	g.registerBattle(d)
 	list := []map[string]any{{"id": int64(9007199254740993), "name": "Lan", "level": 5, "classId": 2, "gender": 1}}
 	self := map[string]any{"id": int64(9007199254740993), "name": "Lan", "level": 5, "classId": "2", "gender": "1", "posX": "170", "posY": "1230", "secret": "x"}
 	d.Register("onConnectAuth", func(ctx *rtmp.RPCContext, args []any) (any, error) {
@@ -84,7 +92,7 @@ func startGateway(t *testing.T, change func(*config.PlayHTTPConfig)) (*httptest.
 	if change != nil {
 		change(&cfg)
 	}
-	server := httptest.NewServer(NewServer(cfg, 0, connections, dispatcher, fixedMaps{}, zap.NewNop()).http.Handler)
+	server := httptest.NewServer(NewServer(cfg, 0, connections, dispatcher, fixedMaps{}, game, zap.NewNop()).http.Handler)
 	t.Cleanup(server.Close)
 	return server, game, connections
 }

@@ -20,6 +20,7 @@ import (
 )
 
 type stubCharacterRepo struct {
+	owned     []*domainchar.Character
 	char      *domainchar.Character
 	err       error
 	exists    bool
@@ -39,7 +40,7 @@ func (s *stubCharacterRepo) FindByID(ctx context.Context, id int64) (*domainchar
 }
 
 func (s *stubCharacterRepo) FindByAccountID(ctx context.Context, accountID uuid.UUID) ([]*domainchar.Character, error) {
-	return nil, nil
+	return s.owned, nil
 }
 
 func (s *stubCharacterRepo) FindByMapID(ctx context.Context, mapID int) ([]*domainchar.Character, error) {
@@ -443,6 +444,14 @@ func TestGetCharacterAttributes_UsesBaseCharacterViewProperties(t *testing.T) {
 	}
 }
 
+func TestCreate_StopsAtTheCharacterLimit(t *testing.T) {
+	repo := &stubCharacterRepo{owned: make([]*domainchar.Character, domainchar.MaxPerAccount)}
+	_, err := NewService(repo, zap.NewNop()).Create(context.Background(), &CreateRequest{AccountID: uuid.New(), Name: "Lan", ClassID: 1})
+	if !errors.Is(err, pkgerrors.ErrCharacterLimit) || repo.created != nil {
+		t.Fatalf("err = %v, created = %v", err, repo.created)
+	}
+}
+
 func TestCreate_UsesClassDefaultStatsFromGameData(t *testing.T) {
 	repo := &stubCharacterRepo{}
 	svc := NewService(repo, zap.NewNop())
@@ -705,60 +714,60 @@ func TestCreate_SeedsConfiguredStarterSkillsThatExceedNewCharacterLevel(t *testi
 }
 
 func TestApplyClassDefaultStats_AssignsClassAttAndProfileAptitude(t *testing.T) {
-repo := &stubCharacterRepo{}
-svc := NewService(repo, zap.NewNop())
-svc.SetGameDataManager(mustNewGameDataManagerWithClass(t, `{"id":1,"att_strength":15,"att_agility":10,"att_stamina":15,"att_intelligence":5,"att_energy":5,"apt_strength":20,"apt_agility":15,"apt_stamina":25,"apt_intelligence":10,"apt_energy":12}`))
+	repo := &stubCharacterRepo{}
+	svc := NewService(repo, zap.NewNop())
+	svc.SetGameDataManager(mustNewGameDataManagerWithClass(t, `{"id":1,"att_strength":15,"att_agility":10,"att_stamina":15,"att_intelligence":5,"att_energy":5,"apt_strength":20,"apt_agility":15,"apt_stamina":25,"apt_intelligence":10,"apt_energy":12}`))
 
-_, err := svc.Create(context.Background(), &CreateRequest{
-AccountID: uuid.New(),
-Name:      "apt-class-char",
-ClassID:   1,
-Gender:    0,
-})
-if err != nil {
-t.Fatalf("Create returned error: %v", err)
-}
-if repo.created == nil {
-t.Fatalf("expected repo.Create to be called")
-}
+	_, err := svc.Create(context.Background(), &CreateRequest{
+		AccountID: uuid.New(),
+		Name:      "apt-class-char",
+		ClassID:   1,
+		Gender:    0,
+	})
+	if err != nil {
+		t.Fatalf("Create returned error: %v", err)
+	}
+	if repo.created == nil {
+		t.Fatalf("expected repo.Create to be called")
+	}
 
-if got := repo.created.ClassAptStrength; got != 20 {
-t.Fatalf("ClassAptStrength = %d, want 20", got)
-}
-if got := repo.created.ClassAptAgility; got != 15 {
-t.Fatalf("ClassAptAgility = %d, want 15", got)
-}
-if got := repo.created.ClassAptStamina; got != 25 {
-t.Fatalf("ClassAptStamina = %d, want 25", got)
-}
-if got := repo.created.ClassAptIntelligence; got != 10 {
-t.Fatalf("ClassAptIntelligence = %d, want 10", got)
-}
-if got := repo.created.ClassAptEnergy; got != 12 {
-t.Fatalf("ClassAptEnergy = %d, want 12", got)
-}
+	if got := repo.created.ClassAptStrength; got != 20 {
+		t.Fatalf("ClassAptStrength = %d, want 20", got)
+	}
+	if got := repo.created.ClassAptAgility; got != 15 {
+		t.Fatalf("ClassAptAgility = %d, want 15", got)
+	}
+	if got := repo.created.ClassAptStamina; got != 25 {
+		t.Fatalf("ClassAptStamina = %d, want 25", got)
+	}
+	if got := repo.created.ClassAptIntelligence; got != 10 {
+		t.Fatalf("ClassAptIntelligence = %d, want 10", got)
+	}
+	if got := repo.created.ClassAptEnergy; got != 12 {
+		t.Fatalf("ClassAptEnergy = %d, want 12", got)
+	}
 
-if repo.created.AptStrength != 0 {
-t.Fatalf("distributed AptStrength = %d, want 0 (class apt must not pollute distributed points)", repo.created.AptStrength)
-}
+	if repo.created.AptStrength != 0 {
+		t.Fatalf("distributed AptStrength = %d, want 0 (class apt must not pollute distributed points)", repo.created.AptStrength)
+	}
 
-aptCharMaxHP := repo.created.MaxHP
-noAptRepo := &stubCharacterRepo{}
-noAptSvc := NewService(noAptRepo, zap.NewNop())
-noAptSvc.SetGameDataManager(mustNewGameDataManagerWithClass(t, `{"id":1,"att_strength":15,"att_agility":10,"att_stamina":15,"att_intelligence":5,"att_energy":5}`))
-_, err = noAptSvc.Create(context.Background(), &CreateRequest{
-AccountID: uuid.New(),
-Name:      "noaptclass",
-ClassID:   1,
-Gender:    0,
-})
-if err != nil {
-t.Fatalf("Create no-apt returned error: %v", err)
-}
-noAptMaxHP := noAptRepo.created.MaxHP
-if aptCharMaxHP <= noAptMaxHP {
-t.Fatalf("MaxHP with class apt (%d) should exceed MaxHP without (%d)", aptCharMaxHP, noAptMaxHP)
-}
+	aptCharMaxHP := repo.created.MaxHP
+	noAptRepo := &stubCharacterRepo{}
+	noAptSvc := NewService(noAptRepo, zap.NewNop())
+	noAptSvc.SetGameDataManager(mustNewGameDataManagerWithClass(t, `{"id":1,"att_strength":15,"att_agility":10,"att_stamina":15,"att_intelligence":5,"att_energy":5}`))
+	_, err = noAptSvc.Create(context.Background(), &CreateRequest{
+		AccountID: uuid.New(),
+		Name:      "noaptclass",
+		ClassID:   1,
+		Gender:    0,
+	})
+	if err != nil {
+		t.Fatalf("Create no-apt returned error: %v", err)
+	}
+	noAptMaxHP := noAptRepo.created.MaxHP
+	if aptCharMaxHP <= noAptMaxHP {
+		t.Fatalf("MaxHP with class apt (%d) should exceed MaxHP without (%d)", aptCharMaxHP, noAptMaxHP)
+	}
 }
 
 func TestSelect_RestoresClassAptitudeFromGameData(t *testing.T) {

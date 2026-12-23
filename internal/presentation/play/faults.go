@@ -48,6 +48,9 @@ func codeOf(result any, err error) ErrorCode {
 			if text(r["error"]) == "Cannot move while in battle" {
 				return CodeInBattle
 			}
+			if text(r["error"]) == "Battle is not active" {
+				return CodeNotInBattle
+			}
 			return CodeFollowsLeader
 		}
 	}
@@ -61,6 +64,10 @@ func responseCode(e *rtmp.RPCError) ErrorCode {
 	switch e.Code {
 	case 400:
 		return CodeBadRequest
+	case 403:
+		return CodeCharacterLimit
+	case 409:
+		return CodeNameTaken
 	case 404:
 		return CodeNotFound
 	case 429:
