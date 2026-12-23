@@ -10,9 +10,12 @@ const TAKE_OFF_GAP_MS = 1200;
 /** One battle or one gift can change many things in the bag at once. */
 const BAG_DELAY_MS = 400;
 
+/** The server has one code for every item it refuses; for equipment the likely reasons are known. */
+export type PlayProblem = ErrorCode | "cannot_wear";
+
 export interface PlayPort {
   request<K extends OperationName>(op: K, data: Operations[K]["request"]): Promise<Operations[K]["reply"]>;
-  onRefused(code: ErrorCode): void;
+  onRefused(problem: PlayProblem): void;
 }
 
 /** What one character has while it is in the game. Outlives maps, battles and lost connections. */
@@ -141,10 +144,11 @@ export class Play {
     });
   }
 
-  private async touchBag(op: "bag.use" | "bag.take_off", { id }: BagItem, gapMs: number): Promise<void> {
+  private async touchBag(op: "bag.use" | "bag.take_off", { id, kind }: BagItem, gapMs: number): Promise<void> {
     if (!this.canTouchBag) return;
     this.isBagBusy = true;
-    const bag = await this.ask(op, { id });
+    const isPuttingOn = op === "bag.use" && kind === "equipment";
+    const bag = await this.ask(op, { id }, (code) => (isPuttingOn && code === "not_usable" ? "cannot_wear" : code));
     if (bag) this.things = bag;
     this.isBagBusy = false;
     this.bagFreeAt = Date.now() + gapMs;
@@ -159,11 +163,15 @@ export class Play {
   }
 
   /** Nothing when refused or cut off; the player has then been told by the toast or the reconnect note. */
-  private async ask<K extends OperationName>(op: K, data: Operations[K]["request"]): Promise<Operations[K]["reply"] | undefined> {
+  private async ask<K extends OperationName>(
+    op: K,
+    data: Operations[K]["request"],
+    explain: (code: ErrorCode) => PlayProblem = (code) => code,
+  ): Promise<Operations[K]["reply"] | undefined> {
     try {
       return await this.port.request(op, data);
     } catch (error) {
-      if (error instanceof RefusedError) this.port.onRefused(error.code);
+      if (error instanceof RefusedError) this.port.onRefused(explain(error.code));
       return undefined;
     }
   }

@@ -171,3 +171,15 @@ test("a full server shows the place in line, and the player can leave it", async
   expect(find(".sign-in-form").textContent).not.toContain("đứng thứ 4");
   expect(buttonNamed("Đăng nhập").hidden).toBe(false);
 });
+
+test("says why equipment may be refused", async () => {
+  const helmet = { id: "9", itemId: 751, kind: "equipment", place: "bag", slot: 0, count: 1, quality: 0, bound: false, usableInBattle: false, healsHp: 0, healsMp: 0 };
+  server.rules["bag.list"] = () => ok({ items: [helmet] });
+  server.rules["bag.use"] = () => no("not_usable");
+  await play();
+  buttonNamed("Túi đồ").click();
+  await vi.waitFor(() => find(".item").click());
+  await vi.waitFor(() => expect(buttonNamed("Mặc").disabled).toBe(false));
+  buttonNamed("Mặc").click();
+  await vi.waitFor(() => expect(find(".toast").textContent).toContain("chưa đủ cấp"));
+});

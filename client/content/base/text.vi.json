@@ -130,5 +130,6 @@
   "signIn.leaveQueue": "Rời hàng chờ",
   "item.healsHp": "hồi {amount} máu",
   "item.healsMp": "hồi {amount} năng lượng",
+  "problem.cannot_wear": "Chưa mặc được món này: có thể bạn chưa đủ cấp, khác môn phái, đồ đã hỏng hoặc túi đã đầy.",
   "problem.other": "Có lỗi xảy ra. Hãy thử lại."
 }

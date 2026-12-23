@@ -1,7 +1,7 @@
 import type { Body, CharacterList, EndReason, ErrorCode, EventMessage, SignInRequest, WorldEntered } from "@protocol";
 import { backoffMs } from "../net/backoff.ts";
 import { Connection, LostError, RefusedError, type SocketFactory } from "../net/connection.ts";
-import { Play } from "../play/play.ts";
+import { Play, type PlayProblem } from "../play/play.ts";
 
 /** The server allows one try every 5 seconds, failed ones included. */
 const CREATE_GAP_MS = 5200;
@@ -29,7 +29,7 @@ export type SessionState =
 export interface SessionHandlers {
   onState(state: SessionState): void;
   onNotice(text: string): void;
-  onRefused(code: ErrorCode): void;
+  onRefused(problem: PlayProblem): void;
 }
 
 interface Credentials {
