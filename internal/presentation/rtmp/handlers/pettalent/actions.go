@@ -25,18 +25,18 @@ func (h *Handler) InitPanelData(ctx *rtmp.RPCContext, args []interface{}) (inter
 func (h *Handler) UpTalentSlotLv(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
 	charID, ok := charIDFromCtx(ctx)
 	if !ok {
-		return emptyDeltaTal(), nil
+		return nil, nil
 	}
 	sid, ok1 := intArg(args, 0)
 	if !ok1 {
-		return emptyDeltaTal(), nil
+		return nil, nil
 	}
 	useGold := boolArg(args, 1)
 	data, err := h.service.UpTalentSlotLv(ctx.Context, charID, sid, useGold)
 	if err != nil {
-		h.logger.Warn("upTalentSlotLv failed", zap.Int64("char_id", charID), zap.Error(err))
-		return emptyDeltaTal(), nil
+		return h.refuse(ctx, "upTalentSlotLv", charID, err)
 	}
+	h.pushWallet(ctx, charID)
 	return data, nil
 }
 
@@ -47,8 +47,7 @@ func (h *Handler) ArrangeBag(ctx *rtmp.RPCContext, args []interface{}) (interfac
 	}
 	data, err := h.service.ArrangeBag(ctx.Context, charID)
 	if err != nil {
-		h.logger.Warn("arrangeTalentBag failed", zap.Int64("char_id", charID), zap.Error(err))
-		return map[string]interface{}{}, nil
+		return h.refuse(ctx, "arrangeTalentBag", charID, err)
 	}
 	return data, nil
 }
@@ -65,8 +64,7 @@ func (h *Handler) ResetTalentSlot(ctx *rtmp.RPCContext, args []interface{}) (int
 	}
 	data, err := h.service.ResetTalentSlot(ctx.Context, charID, giids, csids)
 	if err != nil {
-		h.logger.Warn("resetTalentSlot failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "resetTalentSlot", charID, err)
 	}
 	return data, nil
 }
@@ -74,19 +72,19 @@ func (h *Handler) ResetTalentSlot(ctx *rtmp.RPCContext, args []interface{}) (int
 func (h *Handler) BreakTalentStone(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
 	charID, ok := charIDFromCtx(ctx)
 	if !ok {
-		return emptyDelta(), nil
+		return nil, nil
 	}
 	csid, ok1 := intArg(args, 0)
 	giid, ok2 := intArg(args, 1)
 	count, ok3 := intArg(args, 2)
 	if !ok1 || !ok2 || !ok3 {
-		return emptyDelta(), nil
+		return nil, nil
 	}
 	data, err := h.service.BreakTalentStone(ctx.Context, charID, csid, giid, count)
 	if err != nil {
-		h.logger.Warn("breakTalentStone failed", zap.Int64("char_id", charID), zap.Error(err))
-		return emptyDelta(), nil
+		return h.refuse(ctx, "breakTalentStone", charID, err)
 	}
+	h.pushWallet(ctx, charID)
 	return data, nil
 }
 
@@ -103,8 +101,7 @@ func (h *Handler) FillTalentStone(ctx *rtmp.RPCContext, args []interface{}) (int
 	}
 	data, err := h.service.FillTalentStone(ctx.Context, charID, fromBagSid, toSlotSid, giid)
 	if err != nil {
-		h.logger.Warn("fillTalentStone failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "fillTalentStone", charID, err)
 	}
 	h.push(ctx, "onFillOrTakeTalentStone", data)
 	return nil, nil
@@ -123,8 +120,7 @@ func (h *Handler) TakeOffTalentStone(ctx *rtmp.RPCContext, args []interface{}) (
 	}
 	data, err := h.service.TakeOffTalentStone(ctx.Context, charID, fromSlotSid, toBagSid, giid)
 	if err != nil {
-		h.logger.Warn("takeOffTalentStone failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "takeOffTalentStone", charID, err)
 	}
 	h.push(ctx, "onFillOrTakeTalentStone", data)
 	return nil, nil
@@ -142,8 +138,7 @@ func (h *Handler) MoveStoneBagToBag(ctx *rtmp.RPCContext, args []interface{}) (i
 	}
 	data, err := h.service.MoveStoneBagToBag(ctx.Context, charID, fromSid, toSid)
 	if err != nil {
-		h.logger.Warn("moveStoneBagToBag failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "moveStoneBagToBag", charID, err)
 	}
 	h.push(ctx, "onMoveStoneBagToBag", data)
 	return nil, nil
@@ -162,12 +157,7 @@ func (h *Handler) UpTalentStone(ctx *rtmp.RPCContext, args []interface{}) (inter
 	useDirectionItem := boolArg(args, 2)
 	data, err := h.service.UpTalentStone(ctx.Context, charID, csids, giids, useDirectionItem)
 	if err != nil {
-		h.logger.Warn("upTalentStone failed", zap.Int64("char_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "upTalentStone", charID, err)
 	}
 	return data, nil
-}
-
-func emptyDeltaTal() map[string]interface{} {
-	return map[string]interface{}{}
 }

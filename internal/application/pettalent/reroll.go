@@ -10,14 +10,10 @@
 // HERE in one place so they are trivially tunable later, and an injected *rand.Rand
 // (Service.rng, overridable via SetRandSeed) makes the draw deterministic in tests.
 //
-// Pool shape (verified against data_tbl_pet_talent, 1024 rows): a "stone" record has
-// a stone-socket sid (sid%10000==11), lv>=1, up_exp==0, exp>0. id == basic_tid +
-// (lv-1), so the lv+1 record of a family is currentId+1, and a family's lv1 record
-// has id == basic_tid. The same (lv, prop_type) maps to several families that differ
-// only by their per-family grade; the grade is stable across levels and equals the
-// family lv1 record's exp. The pool is therefore scoped to the SOURCE family's grade
-// and deduplicated to ONE representative id per prop_type — the "level-matched
-// prop_type pool" (19 prop_types per grade).
+// A "stone" record has a stone-socket sid (sid%10000==11), lv>=1, up_exp==0, exp>0,
+// and id == basic_tid + (lv-1). Its colour is sid/10000. Stones whose name carries a
+// star are a stronger series of the same colour. The pool holds one record per
+// prop_type with the source's level, colour and series.
 //
 // Knobs:
 //
@@ -25,12 +21,13 @@
 //	  over the full pool). Documented decision: with no weight column and no client
 //	  evidence of exclusion, an unbiased uniform draw is the safest default.
 //	fuseRandomizesLine  = true  -> fuse output prop_type is drawn uniformly from the
-//	  lv+1 pool of the source grade. If false (or pool empty) it falls back to the
+//	  lv+1 pool of the source colour. If false (or pool empty) it falls back to the
 //	  deterministic same-line lv+1 id (currentId+1).
 package pettalent
 
 import (
 	"sort"
+	"strings"
 
 	"mcgame-server/internal/gamedata/models"
 )
@@ -38,6 +35,8 @@ import (
 const (
 	rerollAllowSameLine = true
 	fuseRandomizesLine  = true
+
+	starMark = "☆"
 )
 
 func isStoneRecord(rec *models.PetTalentTemplate) bool {
@@ -50,28 +49,14 @@ func isStoneRecord(rec *models.PetTalentTemplate) bool {
 	return rec.Lv >= 1 && rec.UpExp == 0 && rec.Exp > 0
 }
 
-func (s *Service) familyGrade(rec *models.PetTalentTemplate) (float64, bool) {
-	if rec == nil {
-		return 0, false
-	}
-	anchor := s.gameData.GetPetTalent(int(rec.BasicTid))
-	if anchor != nil && anchor.Exp > 0 {
-		return anchor.Exp, true
-	}
-	if rec.Exp > 0 {
-		return rec.Exp, true
-	}
-	return 0, false
+func sameSeries(a, b *models.PetTalentTemplate) bool {
+	return pageOf(int(a.Sid)) == pageOf(int(b.Sid)) && strings.Contains(a.Name, starMark) == strings.Contains(b.Name, starMark)
 }
 
-func (s *Service) levelMatchedPool(lv int, grade float64) []*models.PetTalentTemplate {
+func (s *Service) levelMatchedPool(lv int, src *models.PetTalentTemplate) []*models.PetTalentTemplate {
 	byProp := map[int]*models.PetTalentTemplate{}
 	for _, rec := range s.gameData.GetAllPetTalents() {
-		if !isStoneRecord(rec) || int(rec.Lv) != lv {
-			continue
-		}
-		g, ok := s.familyGrade(rec)
-		if !ok || g != grade {
+		if !isStoneRecord(rec) || int(rec.Lv) != lv || !sameSeries(rec, src) {
 			continue
 		}
 		prop := int(rec.PropType)
@@ -92,11 +77,7 @@ func (s *Service) pickRerollResult(srcTid, srcLv int) *models.PetTalentTemplate 
 	if src == nil {
 		return nil
 	}
-	grade, ok := s.familyGrade(src)
-	if !ok {
-		return nil
-	}
-	pool := s.levelMatchedPool(srcLv, grade)
+	pool := s.levelMatchedPool(srcLv, src)
 	if len(pool) == 0 {
 		return nil
 	}
@@ -122,11 +103,7 @@ func (s *Service) pickFuseResult(srcTid, srcLv int) *models.PetTalentTemplate {
 	if !fuseRandomizesLine {
 		return s.fuseDeterministic(srcTid, srcLv)
 	}
-	grade, ok := s.familyGrade(src)
-	if !ok {
-		return s.fuseDeterministic(srcTid, srcLv)
-	}
-	pool := s.levelMatchedPool(srcLv+1, grade)
+	pool := s.levelMatchedPool(srcLv+1, src)
 	if len(pool) == 0 {
 		return s.fuseDeterministic(srcTid, srcLv)
 	}

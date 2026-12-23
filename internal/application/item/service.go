@@ -66,6 +66,8 @@ type Service struct {
 	skillService        SkillAwardService
 	buffService         BuffAwardService
 	medalGranter        MedalGranter
+	petStoneGranter     StoneGranter
+	talentStoneGranter  StoneGranter
 	charBonusProvider   CharacterBonusProvider
 	extraBonusProviders []CharacterBonusProvider
 	gameDataRec         *gamedata.Manager
@@ -1226,6 +1228,9 @@ func (s *Service) effectResultToMap(r *ItemEffectResult) map[string]interface{} 
 	}
 	if len(r.GrantedMedals) > 0 {
 		result["granted_medals"] = r.GrantedMedals
+	}
+	if len(r.ClientPushes) > 0 {
+		result["client_pushes"] = r.ClientPushes
 	}
 	if r.GiftBox != nil {
 		result["gift_box"] = r.GiftBox

@@ -22,8 +22,8 @@ import (
 	"sync"
 	"time"
 
+	appitem "mcgame-server/internal/application/item"
 	domainchar "mcgame-server/internal/domain/character"
-	domainitem "mcgame-server/internal/domain/item"
 	domainfeature "mcgame-server/internal/domain/statfeature"
 	"mcgame-server/internal/gamedata/models"
 
@@ -38,6 +38,7 @@ const (
 	fuseSourceCount   = 5
 	rerollSourceCount = 2
 	slot10LevelGate   = 20
+	slot10GateSlots   = 4
 	slot11LevelGate   = 35
 )
 
@@ -58,13 +59,13 @@ var (
 	ErrSlotOccupied     = errors.New("thiên phú: ô khảm đã có linh thạch")
 	ErrSlotEmpty        = errors.New("thiên phú: ô khảm trống")
 	ErrItemMissing      = errors.New("thiên phú: thiếu định hướng phù")
+	ErrLevelTooLow      = errors.New("thiên phú: cấp nhân vật chưa đủ")
+	ErrStoneTooHigh     = errors.New("thiên phú: cấp hoặc màu của linh thạch cao hơn ô khảm")
 )
 
 type ItemPort interface {
-	GetItemByID(ctx context.Context, charID int64, itemID int64) (*domainitem.Item, error)
-	ConsumeItemStackByID(ctx context.Context, charID int64, itemID int64, count int) (*domainitem.Item, bool, error)
-	AddItemWithBind(ctx context.Context, charID int64, templateID int, itemType domainitem.ItemType, stackCount int, isBound bool) (*domainitem.Item, error)
-	IsDiamondItem(templateID int) bool
+	ConsumeCarriedItemsByTemplateID(ctx context.Context, charID int64, templateID int, count int) ([]appitem.InventoryChange, error)
+	CountCarriedItemsByTemplateID(ctx context.Context, charID int64, templateID int) (int, error)
 }
 
 type GameData interface {
@@ -80,6 +81,7 @@ type Service struct {
 	gameData    GameData
 	logger      *zap.Logger
 
+	opMu  sync.Mutex
 	rngMu sync.Mutex
 	rng   *rand.Rand
 }
@@ -188,4 +190,12 @@ func deductPve(char *domainchar.Character, amount int) error {
 	}
 	char.PvePoint -= amount
 	return nil
+}
+
+func (s *Service) Wallet(ctx context.Context, charID int64) map[string]interface{} {
+	char, err := s.loadChar(ctx, charID)
+	if err != nil {
+		return nil
+	}
+	return map[string]interface{}{"gold": char.Gold, "pvePoint": char.PvePoint}
 }

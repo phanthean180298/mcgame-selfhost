@@ -1,6 +1,7 @@
 // Open-sourced by BaoLT
 
-// Pet stat feature aggregation applies equipped talent and stone state to the pet stat sheet.
+// Pet stat feature aggregation applies a pet's own feature state to its stat sheet.
+// Talents belong to the character and pet stones to the equipment, so they are added elsewhere.
 package statfeature
 
 import (
@@ -30,89 +31,9 @@ func (s *Service) AggregatePetBonuses(ctx context.Context, petID int64) (domainp
 		return equipmentBonuses, skillBonuses
 	}
 
-	s.applyPetTalentBonuses(&skillBonuses, featureStates[domainfeature.FeaturePetTalent])
-	s.applyPetStoneBonuses(&skillBonuses, featureStates[domainfeature.FeaturePetStone])
 	s.applyPetSoulBonuses(&skillBonuses, featureStates[domainfeature.FeaturePetSoul])
 
 	return equipmentBonuses, skillBonuses
-}
-
-func (s *Service) applyPetTalentBonuses(bonuses *domainpet.SkillStatBonuses, state map[string]interface{}) {
-	if bonuses == nil || len(state) == 0 || s.gameDataManager == nil {
-		return
-	}
-	for _, id := range extractEquippedTemplateIDs(state) {
-		template := s.gameDataManager.GetPetTalent(id)
-		if template == nil {
-			continue
-		}
-		applyPetSkillBonus(bonuses, int(template.PropType), template.PropVal)
-	}
-}
-
-func (s *Service) applyPetStoneBonuses(bonuses *domainpet.SkillStatBonuses, state map[string]interface{}) {
-	if bonuses == nil || len(state) == 0 || s.gameDataManager == nil {
-		return
-	}
-	for _, id := range extractEquippedTemplateIDs(state) {
-		template := s.gameDataManager.GetPetStone(id)
-		if template == nil {
-			continue
-		}
-		applyPetSkillBonus(bonuses, int(template.PropType), template.PropNum)
-	}
-}
-
-func extractEquippedTemplateIDs(state map[string]interface{}) []int {
-	if len(state) == 0 {
-		return nil
-	}
-
-	dedup := make(map[int]struct{})
-	addID := func(id int) {
-		if id > 0 {
-			dedup[id] = struct{}{}
-		}
-	}
-
-	wanted := map[string]struct{}{
-		"id":          {},
-		"tid":         {},
-		"templateId":  {},
-		"template_id": {},
-		"stoneId":     {},
-		"stone_id":    {},
-		"talentId":    {},
-		"talent_id":   {},
-	}
-
-	for _, key := range []string{"slots", "pan", "equipped", "selected"} {
-		for _, id := range collectNamedIDs(state[key], wanted) {
-			addID(id)
-		}
-		for _, id := range collectMapValueIDs(state[key]) {
-			addID(id)
-		}
-	}
-
-	for _, key := range []string{"ids", "stoneIds", "stone_ids", "talentIds", "talent_ids"} {
-		for _, id := range collectNamedIDs(map[string]interface{}{key: state[key]}, map[string]struct{}{key: struct{}{}}) {
-			addID(id)
-		}
-	}
-
-	for _, key := range []string{"id", "tid", "templateId", "template_id"} {
-		if id, ok := intValue(state[key]); ok {
-			addID(id)
-		}
-	}
-
-	result := make([]int, 0, len(dedup))
-	for id := range dedup {
-		result = append(result, id)
-	}
-
-	return result
 }
 
 func applyPetSkillBonus(bonuses *domainpet.SkillStatBonuses, propID int, rawValue float64) {

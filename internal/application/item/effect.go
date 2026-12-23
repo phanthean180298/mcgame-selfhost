@@ -42,6 +42,7 @@ type ItemEffectResult struct {
 	GrantedBuffs         []*domainbuff.Buff
 	GrantedCurrencies    []GrantedCurrencyResult
 	GrantedMedals        []GrantedMedalResult
+	ClientPushes         []ClientPush
 	Message              string
 	ConsumeItem          bool
 	RefreshCharacterView bool

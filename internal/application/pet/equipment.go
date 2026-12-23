@@ -253,6 +253,7 @@ func (s *Service) UnequipPetItem(ctx context.Context, charID int64, petID int64,
 
 func (s *Service) syncPetEquipmentBonuses(ctx context.Context, p *domainpet.Pet) {
 	bonuses := domainpet.NewEquipmentStatBonuses()
+	stones := make([]domainitem.PetStone, 0)
 	if p == nil || s == nil || s.itemRepo == nil || s.gameDataManager == nil {
 		if p != nil {
 			p.SetEquipmentBonuses(bonuses)
@@ -280,7 +281,11 @@ func (s *Service) syncPetEquipmentBonuses(ctx context.Context, p *domainpet.Pet)
 		for _, prop := range appitem.SublimationProps(s.gameDataManager, template, appitem.SublimationOf(item).Level) {
 			addPetEquipmentPropBonus(&bonuses, prop[0], prop[1])
 		}
+		for _, stone := range domainitem.PetStonesOf(item) {
+			stones = append(stones, stone)
+		}
 	}
+	s.applyPetStones(p, stones)
 
 	p.SetEquipmentBonuses(bonuses)
 }

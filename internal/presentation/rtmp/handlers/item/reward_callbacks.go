@@ -94,6 +94,12 @@ func (h *Handler) sendStructuredRewardCallbacks(ctx *rtmp.RPCContext, result map
 		}
 	}
 
+	if pushes, ok := result["client_pushes"].([]appitem.ClientPush); ok {
+		for _, push := range pushes {
+			_ = ctx.Connection.SendCallback(push.Method, push.Payload)
+		}
+	}
+
 	if refreshView, _ := result["refresh_character_view"].(bool); refreshView {
 		rtmputils.SendStatRefreshUPP(ctx, h.itemService, char)
 	}

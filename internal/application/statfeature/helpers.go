@@ -38,7 +38,6 @@ func defaultCharacterLoginState(progression *domainfeature.CharacterProgression)
 	awakenPointsUsed := 0
 	soulLevel := 0
 	soulExp := int64(0)
-	soulPoints := int64(0)
 
 	if progression != nil {
 		awakenLevel = progression.AwakenLevel
@@ -46,7 +45,6 @@ func defaultCharacterLoginState(progression *domainfeature.CharacterProgression)
 		awakenPointsUsed = progression.AwakenPointsUsed
 		soulLevel = progression.SoulLevel
 		soulExp = progression.SoulExp
-		soulPoints = progression.SoulPoints
 	}
 
 	return map[string]interface{}{
@@ -61,8 +59,6 @@ func defaultCharacterLoginState(progression *domainfeature.CharacterProgression)
 		"contractPet":     defaultContractPetState(),
 		"trainSoulLvl":    soulLevel,
 		"trainSoulExp":    soulExp,
-		"soulExp":         soulExp,
-		"soulChip":        soulPoints,
 		"heiyaoshi":       defaultHeiyaoshiState(),
 		"medalExp":        0,
 	}

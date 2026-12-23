@@ -40,7 +40,6 @@ const (
 	FeaturePraBuff         = "pra_buff"
 	FeatureFairy           = "fairy"
 	FeatureFairySkin       = "fairy_skin"
-	FeaturePetStoneInlay   = "pet_stone_inlay"
 )
 
 type CharacterProgression struct {

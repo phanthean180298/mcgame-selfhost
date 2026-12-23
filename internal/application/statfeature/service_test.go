@@ -5,6 +5,7 @@ package statfeature
 import (
 	"context"
 	"encoding/json"
+	"math"
 	"testing"
 	"time"
 
@@ -356,8 +357,10 @@ func TestBuildCharacterLoginStateUsesProgressionAndFeatureState(t *testing.T) {
 	if got, want := loginState["trainSoulLvl"], 100; got != want {
 		t.Fatalf("trainSoulLvl = %v, want %v", got, want)
 	}
-	if got, want := loginState["soulChip"], int64(7); got != want {
-		t.Fatalf("soulChip = %v, want %v", got, want)
+	for _, key := range []string{"soulChip", "soulExp"} {
+		if got, sent := loginState[key]; sent {
+			t.Fatalf("%s = %v would overwrite the character's own balance", key, got)
+		}
 	}
 	astrologicData, ok := loginState["astrologicData"].(map[string]interface{})
 	if !ok {
@@ -513,31 +516,29 @@ func TestAggregateCharacterStatBonusesAppliesStarsFeature(t *testing.T) {
 	}
 }
 
-func TestAggregatePetBonusesAppliesTalentAndStoneState(t *testing.T) {
-	repo := &testRepository{
-		petState: []*domainfeature.PetFeatureState{
-			{PetID: 5, FeatureKey: domainfeature.FeaturePetTalent, State: map[string]interface{}{"slots": map[string]interface{}{"1": map[string]interface{}{"tid": 1}}}},
-			{PetID: 5, FeatureKey: domainfeature.FeaturePetStone, State: map[string]interface{}{"slots": map[string]interface{}{"1": map[string]interface{}{"id": 7}}}},
+func TestTalentBonusesScaleWithStoneEnergy(t *testing.T) {
+	repo := &testRepository{characterState: []*domainfeature.CharacterFeatureState{{
+		CharacterID: 11, FeatureKey: domainfeature.FeaturePetTalent,
+		State: map[string]interface{}{
+			"tal":   map[string]interface{}{"10001": 1},
+			"inTal": map[string]interface{}{"10010": 2},
 		},
-	}
-
+	}}}
 	service := NewService(repo, zap.NewNop())
 	service.SetGameDataManager(loadTestManager(t, map[string][]map[string]interface{}{
 		models.TablePetTalent: {
-			{"id": 1, "prop_type": 4, "prop_val": 25},
-		},
-		models.TablePetStone: {
-			{"id": 7, "prop_type": 11, "prop_num": 134},
+			{"id": 1, "prop_type": 4, "prop_val": 10000},
+			{"id": 2, "prop_type": 58, "prop_val": 500, "p": 200},
 		},
 	}))
 
-	_, skillBonuses := service.AggregatePetBonuses(context.Background(), 5)
+	bonuses := service.TalentBonuses(context.Background(), 11)
 
-	if got, want := skillBonuses.Direct[4], float64(25); got != want {
-		t.Fatalf("talent direct attack = %v, want %v", got, want)
+	if got := bonuses.Direct[4]; math.Abs(got-104) > 1e-9 {
+		t.Fatalf("attack = %v, want 104 (100 raised by 4%%)", got)
 	}
-	if got, want := skillBonuses.Direct[11], float64(134); got != want {
-		t.Fatalf("stone direct speed = %v, want %v", got, want)
+	if got := bonuses.Named["finalResiDebuff"]; math.Abs(got-5.2) > 1e-9 {
+		t.Fatalf("debuff resist = %v, want 5.2", got)
 	}
 }
 

@@ -19,6 +19,8 @@ package petstone
 import "context"
 
 func (s *Service) Init(ctx context.Context, charID int64) ([]interface{}, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	bag, err := s.loadBag(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -30,6 +32,8 @@ func (s *Service) Compose(ctx context.Context, charID int64, sourceSlot, qty int
 	if qty <= 0 {
 		return nil, ErrInvalidQty
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	bag, err := s.loadBag(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -77,6 +81,8 @@ func (s *Service) Absorb(ctx context.Context, charID int64, sidList []int) ([]in
 	if len(sidList) != 5 {
 		return nil, ErrAbsorbNeedsFive
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	bag, err := s.loadBag(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -85,8 +91,6 @@ func (s *Service) Absorb(ctx context.Context, charID int64, sidList []int) ([]in
 	for _, sid := range sidList {
 		used[sid]++
 	}
-	srcGiid := -1
-	energyID := 0
 	for sid, count := range used {
 		entry, ok := bag.Slots[sid]
 		if !ok || entry == nil || entry.Giid <= 0 {
@@ -99,13 +103,8 @@ func (s *Service) Absorb(ctx context.Context, charID int64, sidList []int) ([]in
 		if stone == nil || stone.level != MaxStoneLevel || stone.energyFlag == 1 || stone.energyID <= 0 {
 			return nil, ErrAbsorbNeedsFive
 		}
-		if srcGiid == -1 {
-			srcGiid = entry.Giid
-			energyID = stone.energyID
-		} else if entry.Giid != srcGiid {
-			return nil, ErrAbsorbNeedsFive
-		}
 	}
+	energyID := s.stone(bag.Slots[sidList[0]].Giid).energyID
 	if energyID <= 0 || s.stone(energyID) == nil {
 		return nil, ErrNoEnergyTarget
 	}
@@ -127,6 +126,8 @@ func (s *Service) Resolve(ctx context.Context, charID int64, sourceSlot, qty int
 	if qty <= 0 {
 		return nil, ErrInvalidQty
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	bag, err := s.loadBag(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -158,9 +159,29 @@ func (s *Service) Resolve(ctx context.Context, charID int64, sourceSlot, qty int
 		return nil, ErrInsufficientQty
 	}
 
+	if err := s.saveBag(ctx, charID, bag); err != nil {
+		return nil, err
+	}
 	if err := s.charRepo.Update(ctx, char); err != nil {
 		return nil, err
 	}
+	return bag.toArray(), nil
+}
+
+func (s *Service) AddStoneToBag(ctx context.Context, charID int64, stoneID, count int) ([]interface{}, error) {
+	if s.stone(stoneID) == nil {
+		return nil, ErrStoneNotFound
+	}
+	if count <= 0 {
+		return nil, ErrInvalidQty
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	bag, err := s.loadBag(ctx, charID)
+	if err != nil {
+		return nil, err
+	}
+	bag.addStone(stoneID, count, 0)
 	if err := s.saveBag(ctx, charID, bag); err != nil {
 		return nil, err
 	}

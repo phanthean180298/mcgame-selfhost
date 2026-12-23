@@ -57,6 +57,8 @@ type Pet struct {
 	CreatureData     map[string]interface{}
 	SoulInfo         map[string]interface{}
 	skillBonuses     SkillStatBonuses
+	stoneBonuses     SkillStatBonuses
+	stoneSkills      map[int]int
 	equipmentBonuses EquipmentStatBonuses
 
 	CreatedAt time.Time

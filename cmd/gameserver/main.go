@@ -692,8 +692,9 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	petTalentHandler.RegisterHandlers(dispatcher)
 
 	petStoneService := apppetstone.NewService(statFeatureRepo, characterRepo, itemService, gameDataManager, log)
-	petStoneHandler := petstonehandler.NewHandler(petStoneService, log)
+	petStoneHandler := petstonehandler.NewHandler(petStoneService, itemService, petService, log)
 	petStoneHandler.RegisterHandlers(dispatcher)
+	itemService.SetStoneGranters(petStoneService, petTalentService)
 
 	fairyService := appfairy.NewService(statFeatureRepo, characterRepo, itemService, gameDataManager, log)
 	fairyService.SetSkillData(gameDataManager)

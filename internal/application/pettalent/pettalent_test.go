@@ -8,6 +8,7 @@ import (
 	"errors"
 	"testing"
 
+	appitem "mcgame-server/internal/application/item"
 	domainchar "mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
 	domainfeature "mcgame-server/internal/domain/statfeature"
@@ -97,21 +98,20 @@ type fakeItemPort struct {
 func newFakeItemPort() *fakeItemPort {
 	return &fakeItemPort{items: map[int64]*domainitem.Item{}, consumed: map[int64]int{}}
 }
-func (p *fakeItemPort) GetItemByID(ctx context.Context, charID int64, itemID int64) (*domainitem.Item, error) {
-	return p.items[itemID], nil
-}
-func (p *fakeItemPort) ConsumeItemStackByID(ctx context.Context, charID int64, itemID int64, count int) (*domainitem.Item, bool, error) {
-	it := p.items[itemID]
-	if it == nil {
-		return nil, false, errors.New("no item")
+func (p *fakeItemPort) CountCarriedItemsByTemplateID(ctx context.Context, charID int64, templateID int) (int, error) {
+	total := 0
+	for _, it := range p.items {
+		if it.TemplateID == templateID {
+			total += it.StackCount
+		}
 	}
-	p.consumed[itemID] += count
-	return it, true, nil
+	return total, nil
 }
-func (p *fakeItemPort) AddItemWithBind(ctx context.Context, charID int64, templateID int, itemType domainitem.ItemType, stackCount int, isBound bool) (*domainitem.Item, error) {
-	return &domainitem.Item{TemplateID: templateID}, nil
+
+func (p *fakeItemPort) ConsumeCarriedItemsByTemplateID(ctx context.Context, charID int64, templateID int, count int) ([]appitem.InventoryChange, error) {
+	p.consumed[int64(templateID)] += count
+	return nil, nil
 }
-func (p *fakeItemPort) IsDiamondItem(templateID int) bool { return false }
 
 type fakeGameData struct {
 	byID map[int]*models.PetTalentTemplate
@@ -139,6 +139,10 @@ func (g *fakeGameData) GetAllPetTalents() []*models.PetTalentTemplate {
 		out = append(out, r)
 	}
 	return out
+}
+
+func socketRec(id, sid, lv, rlv int) *models.PetTalentTemplate {
+	return &models.PetTalentTemplate{ID: int64(id), Sid: float64(sid), Lv: float64(lv), Rlv: float64(rlv)}
 }
 
 func slotRec(id, sid, lv int, upExp float64) *models.PetTalentTemplate {
@@ -267,12 +271,28 @@ func TestUpTalentSlotLv_GoldPath_CeilCost(t *testing.T) {
 	}
 }
 
-func TestUpTalentSlotLv_RejectStoneSlot(t *testing.T) {
-	g := newFakeGameData()
-	char := &domainchar.Character{ID: 1, PvePoint: 1000}
+func TestUpTalentSlotLv_StoneSocket(t *testing.T) {
+	newState := func(svc *Service, tal map[string]interface{}) {
+		svc.featureRepo.(*fakeFeatureRepo).charStates[1] = []*domainfeature.CharacterFeatureState{{
+			CharacterID: 1, FeatureKey: featureKey, State: map[string]interface{}{"tal": tal},
+		}}
+	}
+	g := newFakeGameData(slotRec(6, 10001, 5, 0), socketRec(61, 10010, 1, 50))
+	char := &domainchar.Character{ID: 1, PvePoint: 1000, Level: 49}
 	svc, _, _ := newSvc(char, g)
-	if _, err := svc.UpTalentSlotLv(context.Background(), 1, 10010, false); !errors.Is(err, ErrInvalidSlot) {
-		t.Fatalf("slot 10 should reject with ErrInvalidSlot, got %v", err)
+	ctx := context.Background()
+
+	newState(svc, map[string]interface{}{"10001": 6})
+	if _, err := svc.UpTalentSlotLv(ctx, 1, 10010, false); !errors.Is(err, ErrSlotLocked) {
+		t.Fatalf("five levels must not open the socket, got %v", err)
+	}
+	newState(svc, map[string]interface{}{"10001": 6, "10002": 6, "10003": 6, "10004": 6})
+	if _, err := svc.UpTalentSlotLv(ctx, 1, 10010, false); !errors.Is(err, ErrLevelTooLow) {
+		t.Fatalf("level 49 must be refused, got %v", err)
+	}
+	char.Level = 50
+	if delta, err := svc.UpTalentSlotLv(ctx, 1, 10010, false); err != nil || delta["10010"] != 61 {
+		t.Fatalf("socket = %v, %v, want 61", delta, err)
 	}
 }
 
@@ -317,7 +337,7 @@ func TestBreakTalentStone_YieldsPvePoint(t *testing.T) {
 func TestFillTalentStone_UnlockGateAndMove(t *testing.T) {
 	g := newFakeGameData(
 		slotRec(6, 10001, 5, 0), slotRec(12, 10002, 5, 0), slotRec(18, 10003, 5, 0),
-		slotRec(24, 10004, 5, 0), stoneRec(265, 1, 1, 44),
+		slotRec(24, 10004, 5, 0), socketRec(61, 10010, 1, 0), stoneRec(265, 1, 1, 44), stoneRec(266, 2, 1, 44),
 	)
 	char := &domainchar.Character{ID: 1}
 	svc, _, _ := newSvc(char, g)
@@ -325,14 +345,14 @@ func TestFillTalentStone_UnlockGateAndMove(t *testing.T) {
 	frepo.charStates[1] = []*domainfeature.CharacterFeatureState{{
 		CharacterID: 1, FeatureKey: featureKey,
 		State: map[string]interface{}{
-			"tal": map[string]interface{}{"10001": 6, "10002": 12, "10003": 18, "10004": 24},
+			"tal": map[string]interface{}{"10001": 6, "10002": 12, "10003": 18, "10004": 24, "10010": 61},
 			"b":   map[string]interface{}{"1": map[string]interface{}{"t": 265, "n": 1}},
 		},
 	}}
 
 	payload, err := svc.FillTalentStone(context.Background(), 1, 1, 10010, 265)
 	if err != nil {
-		t.Fatalf("FillTalentStone (total lv 20 should pass gate): %v", err)
+		t.Fatalf("FillTalentStone (open socket): %v", err)
 	}
 	pan := payload["pan"].(map[string]interface{})
 	a := pan["a"].(map[string]interface{})

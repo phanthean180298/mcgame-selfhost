@@ -20,6 +20,8 @@ import (
 )
 
 func (s *Service) ArrangeBag(ctx context.Context, charID int64) (map[string]interface{}, error) {
+	s.opMu.Lock()
+	defer s.opMu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -56,6 +58,8 @@ func (s *Service) BreakTalentStone(ctx context.Context, charID int64, csid, giid
 	if count <= 0 {
 		return nil, ErrStoneMismatch
 	}
+	s.opMu.Lock()
+	defer s.opMu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -91,12 +95,17 @@ func (s *Service) ResetTalentSlot(ctx context.Context, charID int64, giids, csid
 	if len(gids) != rerollSourceCount || len(cids) != rerollSourceCount {
 		return nil, ErrStoneMismatch
 	}
+	s.opMu.Lock()
+	defer s.opMu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
 	}
 
-	srcLv := -1
+	if cids[0] == cids[1] && state.Bag[cids[0]].N < rerollSourceCount {
+		return nil, ErrBagEntryMissing
+	}
+	srcLv, srcColor := -1, -1
 	for i, slot := range cids {
 		entry, ok := state.Bag[slot]
 		if !ok || entry.T != gids[i] || entry.N < 1 {
@@ -107,8 +116,8 @@ func (s *Service) ResetTalentSlot(ctx context.Context, charID int64, giids, csid
 			return nil, ErrStoneMismatch
 		}
 		if srcLv == -1 {
-			srcLv = int(rec.Lv)
-		} else if int(rec.Lv) != srcLv {
+			srcLv, srcColor = int(rec.Lv), pageOf(int(rec.Sid))
+		} else if int(rec.Lv) != srcLv || pageOf(int(rec.Sid)) != srcColor {
 			return nil, ErrStoneMismatch
 		}
 	}
@@ -119,8 +128,7 @@ func (s *Service) ResetTalentSlot(ctx context.Context, charID int64, giids, csid
 	}
 
 	delta := newDelta()
-	for i, slot := range cids {
-		_ = i
+	for _, slot := range cids {
 		s.reduceBag(state, delta, slot, 1)
 	}
 	if err := s.addStone(state, delta, int(resultRec.ID), 1); err != nil {
@@ -130,6 +138,26 @@ func (s *Service) ResetTalentSlot(ctx context.Context, charID int64, giids, csid
 		return nil, err
 	}
 	return delta.toMap(), nil
+}
+
+func (s *Service) AddStoneToBag(ctx context.Context, charID int64, tid, count int) (map[string]interface{}, error) {
+	if !isStoneRecord(s.gameData.GetPetTalent(tid)) {
+		return nil, ErrTalentNotFound
+	}
+	s.opMu.Lock()
+	defer s.opMu.Unlock()
+	state, err := s.loadState(ctx, charID)
+	if err != nil {
+		return nil, err
+	}
+	d := newDelta()
+	if err := s.addStone(state, d, tid, count); err != nil {
+		return nil, err
+	}
+	if err := s.saveState(ctx, charID, state); err != nil {
+		return nil, err
+	}
+	return d.toMap(), nil
 }
 
 func parsePipeInts(raw string) []int {

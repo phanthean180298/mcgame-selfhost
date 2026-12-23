@@ -1,21 +1,7 @@
 // Open-sourced by BaoLT
 
-// Pet Stone (Tụ Linh Bảo Thạch) application service. Persists the per-character
-// stone bag (feature_key='pet_stone') and the per-equipment inlay map
-// (feature_key='pet_stone_inlay') via domainfeature.Repository, and serves the
-// panel RPCs:
-//
-//	initPetStonePanel / composePetStone / absorbPetStone / resolvePetStone (bag.go),
-//	petStoneSet / removePetStone / getPetStoneByEid / changePetStoneEnergy (inlay.go).
-//
-// The energy-stone currency (cData["energyStone"], CurrencyEnergyStone=235) is
-// mutated through char.AddCurrency / char.DeductCurrency; silver (char.Money)
-// follows the codebase pattern of mutating char + charRepo.Update without a
-// separate currency push (the client reconciles on its next sync).
-//
-// Stones never enter the normal item bag — they live entirely in this feature's
-// own stone-bag state. The ItemPort interface is kept for parity with the
-// stoneseal template and is unused by this feature today (no item consume/grant).
+// Pet stones (Tụ Linh Bảo Thạch): the character's stone bag, combining, energy stones,
+// resolving and inlaying. Stones never enter the normal item bag.
 package petstone
 
 import (
@@ -23,18 +9,19 @@ import (
 	"errors"
 	"fmt"
 	"math/rand"
+	"sync"
 
 	domainchar "mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
 	domainfeature "mcgame-server/internal/domain/statfeature"
 	gamedata "mcgame-server/internal/gamedata"
+	"mcgame-server/internal/gamedata/models"
 
 	"go.uber.org/zap"
 )
 
 const (
-	bagFeatureKey   = domainfeature.FeaturePetStone
-	inlayFeatureKey = domainfeature.FeaturePetStoneInlay
+	bagFeatureKey = domainfeature.FeaturePetStone
 
 	currencyEnergyStone = domainchar.CurrencyEnergyStone
 
@@ -59,14 +46,15 @@ var (
 	ErrNoEnergyTarget          = errors.New("tụ linh: không tìm thấy tụ linh thạch mục tiêu")
 	ErrAbsorbNeedsFive         = errors.New("tụ linh: cần đúng 5 bảo thạch cấp 5")
 	ErrInvalidSkillType        = errors.New("tụ linh: loại kỹ năng không hợp lệ")
+	ErrNotPetEquip             = errors.New("tụ linh: chỉ khảm được trên trang bị pet của mình")
+	ErrSamePropStone           = errors.New("tụ linh: trang bị này đã có bảo thạch cùng thuộc tính")
 	ErrNoSkillPool             = errors.New("tụ linh: không có kỹ năng để khảm")
 )
 
 type ItemPort interface {
 	GetItemByID(ctx context.Context, charID int64, itemID int64) (*domainitem.Item, error)
-	ConsumeItemStackByID(ctx context.Context, charID int64, itemID int64, count int) (*domainitem.Item, bool, error)
-	AddItemWithBind(ctx context.Context, charID int64, templateID int, itemType domainitem.ItemType, stackCount int, isBound bool) (*domainitem.Item, error)
-	IsDiamondItem(templateID int) bool
+	PetEquipTemplate(it *domainitem.Item) *models.EquiptTemplateTemplate
+	SavePetEquip(ctx context.Context, charID int64, changed *domainitem.Item) (*domainitem.Item, error)
 }
 
 type Service struct {
@@ -76,6 +64,7 @@ type Service struct {
 	gameData    *gamedata.Manager
 	logger      *zap.Logger
 	rng         func(n int) int
+	mu          sync.Mutex
 }
 
 func NewService(featureRepo domainfeature.Repository, charRepo domainchar.Repository, items ItemPort, gameData *gamedata.Manager, logger *zap.Logger) *Service {
@@ -117,27 +106,6 @@ func (s *Service) saveBag(ctx context.Context, charID int64, state *BagState) er
 	})
 }
 
-func (s *Service) loadInlay(ctx context.Context, charID int64) (*InlayState, error) {
-	states, err := s.featureRepo.ListCharacterFeatureStates(ctx, charID)
-	if err != nil {
-		return nil, fmt.Errorf("petstone: load inlay states: %w", err)
-	}
-	for _, st := range states {
-		if st != nil && st.FeatureKey == inlayFeatureKey {
-			return inlayStateFromMap(st.State), nil
-		}
-	}
-	return defaultInlayState(), nil
-}
-
-func (s *Service) saveInlay(ctx context.Context, charID int64, state *InlayState) error {
-	return s.featureRepo.UpsertCharacterFeatureState(ctx, &domainfeature.CharacterFeatureState{
-		CharacterID: charID,
-		FeatureKey:  inlayFeatureKey,
-		State:       state.toPersist(),
-	})
-}
-
 func (s *Service) loadChar(ctx context.Context, charID int64) (*domainchar.Character, error) {
 	char, err := s.charRepo.FindByID(ctx, charID)
 	if err != nil {
@@ -164,6 +132,7 @@ func (s *Service) stone(giid int) *gamedataStone {
 		energyFlag: int(t.EnergyFlag),
 		energyID:   int(t.EnergyID),
 		level:      int(t.Level),
+		propType:   int(t.PropType),
 	}
 }
 
@@ -174,4 +143,13 @@ type gamedataStone struct {
 	energyFlag int
 	energyID   int
 	level      int
+	propType   int
+}
+
+func (s *Service) Wallet(ctx context.Context, charID int64) map[string]interface{} {
+	char, err := s.loadChar(ctx, charID)
+	if err != nil {
+		return nil
+	}
+	return map[string]interface{}{"money": char.Money, "energyStone": char.EnergyStone}
 }

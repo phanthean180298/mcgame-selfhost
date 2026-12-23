@@ -24,6 +24,8 @@ func (s *Service) FillTalentStone(ctx context.Context, charID int64, fromBagSid,
 	if idx < minStoneSlot || idx > maxStoneSlot {
 		return nil, ErrNotStoneSlot
 	}
+	s.opMu.Lock()
+	defer s.opMu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -35,8 +37,13 @@ func (s *Service) FillTalentStone(ctx context.Context, charID int64, fromBagSid,
 	if _, occupied := state.InTal[toSlotSid]; occupied {
 		return nil, ErrSlotOccupied
 	}
-	if err := s.checkSocketUnlock(state, toSlotSid); err != nil {
-		return nil, err
+	socket := s.gameData.GetPetTalent(state.Tal[toSlotSid])
+	stone := s.gameData.GetPetTalent(giid)
+	if socket == nil {
+		return nil, ErrSlotLocked
+	}
+	if stone == nil || stone.Lv > socket.Lv || pageOf(int(stone.Sid)) > pageOf(toSlotSid) {
+		return nil, ErrStoneTooHigh
 	}
 
 	bag := newDelta()
@@ -53,6 +60,8 @@ func (s *Service) TakeOffTalentStone(ctx context.Context, charID int64, fromSlot
 	if idx < minStoneSlot || idx > maxStoneSlot {
 		return nil, ErrNotStoneSlot
 	}
+	s.opMu.Lock()
+	defer s.opMu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -66,7 +75,7 @@ func (s *Service) TakeOffTalentStone(ctx context.Context, charID int64, fromSlot
 	}
 
 	bag := newDelta()
-	if toBagSid > 0 {
+	if toBagSid > 0 && toBagSid <= maxBagSlot {
 		if err := s.addStoneAtSlot(state, bag, toBagSid, stoneTid, 1); err != nil {
 			return nil, err
 		}
@@ -81,9 +90,11 @@ func (s *Service) TakeOffTalentStone(ctx context.Context, charID int64, fromSlot
 }
 
 func (s *Service) MoveStoneBagToBag(ctx context.Context, charID int64, fromSid, toSid int) (map[string]interface{}, error) {
-	if fromSid == toSid {
+	if fromSid == toSid || toSid < 1 || toSid > maxBagSlot {
 		return nil, ErrStoneMismatch
 	}
+	s.opMu.Lock()
+	defer s.opMu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -124,6 +135,8 @@ func (s *Service) UpTalentStone(ctx context.Context, charID int64, csids, giids 
 	if len(cids) != fuseSourceCount || len(gids) != fuseSourceCount {
 		return nil, ErrStoneMismatch
 	}
+	s.opMu.Lock()
+	defer s.opMu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -131,7 +144,7 @@ func (s *Service) UpTalentStone(ctx context.Context, charID int64, csids, giids 
 
 	need := map[int]int{}
 	srcLv := -1
-	srcProp := -1
+	srcColor := -1
 	for i, slot := range cids {
 		need[slot]++
 		rec := s.gameData.GetPetTalent(gids[i])
@@ -140,8 +153,8 @@ func (s *Service) UpTalentStone(ctx context.Context, charID int64, csids, giids 
 		}
 		if srcLv == -1 {
 			srcLv = int(rec.Lv)
-			srcProp = int(rec.PropType)
-		} else if int(rec.Lv) != srcLv || int(rec.PropType) != srcProp {
+			srcColor = pageOf(int(rec.Sid))
+		} else if int(rec.Lv) != srcLv || pageOf(int(rec.Sid)) != srcColor {
 			return nil, ErrStoneMismatch
 		}
 	}
@@ -154,8 +167,16 @@ func (s *Service) UpTalentStone(ctx context.Context, charID int64, csids, giids 
 			return nil, ErrBagEntryMissing
 		}
 	}
+	for i, slot := range cids {
+		if state.Bag[slot].T != gids[i] {
+			return nil, ErrStoneMismatch
+		}
+	}
 
 	result := s.pickFuseResult(gids[0], srcLv)
+	if useDirectionItem {
+		result = s.fuseDeterministic(gids[0], srcLv)
+	}
 	if result == nil || int(result.Lv) != srcLv+1 {
 		return nil, ErrStoneMismatch
 	}
@@ -179,18 +200,17 @@ func (s *Service) UpTalentStone(ctx context.Context, charID int64, csids, giids 
 	return d.toMap(), nil
 }
 
-func (s *Service) checkSocketUnlock(state *State, socketSid int) error {
-	page := pageOf(socketSid)
-	if page < 1 {
-		return ErrInvalidSlot
+func (s *Service) checkSocketUnlock(state *State, sid int) error {
+	index, last, gate := slotIndexOf(sid), maxUpSlot, slot11LevelGate
+	if index <= maxUpSlot {
+		return nil
+	}
+	if index == minStoneSlot {
+		last, gate = slot10GateSlots, slot10LevelGate
 	}
 	total := 0
-	for i := minSlotIndex; i <= maxUpSlot; i++ {
-		total += s.talentLevel(state.Tal[page*sidPageMul+i])
-	}
-	gate := slot10LevelGate
-	if slotIndexOf(socketSid) == maxStoneSlot {
-		gate = slot11LevelGate
+	for i := minSlotIndex; i <= last; i++ {
+		total += s.talentLevel(state.Tal[pageOf(sid)*sidPageMul+i])
 	}
 	if total < gate {
 		return ErrSlotLocked
@@ -199,21 +219,16 @@ func (s *Service) checkSocketUnlock(state *State, socketSid int) error {
 }
 
 func (s *Service) consumeDirectionItem(ctx context.Context, charID int64, srcLv int) error {
-	qty, ok := directionItemQty[srcLv]
-	if !ok || qty <= 0 {
-		return nil
-	}
-	item, err := s.items.GetItemByID(ctx, charID, int64(directionItemID))
+	qty := directionItemQty[srcLv]
+	carried, err := s.items.CountCarriedItemsByTemplateID(ctx, charID, directionItemID)
 	if err != nil {
 		return err
 	}
-	if item == nil || item.StackCount < qty {
+	if qty <= 0 || carried < qty {
 		return ErrItemMissing
 	}
-	if _, _, err := s.items.ConsumeItemStackByID(ctx, charID, int64(directionItemID), qty); err != nil {
-		return err
-	}
-	return nil
+	_, err = s.items.ConsumeCarriedItemsByTemplateID(ctx, charID, directionItemID, qty)
+	return err
 }
 
 func fillTakePayload(bag *delta, socketSid, tid int, fill bool) map[string]interface{} {

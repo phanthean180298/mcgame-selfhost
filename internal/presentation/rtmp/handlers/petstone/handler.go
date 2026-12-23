@@ -8,30 +8,42 @@
 //	getPetStoneByEid -> {<slot>:[stoneTid,0,skillId]} or Number(-1);
 //	changePetStoneEnergy -> {sid, skillId, bagData, newSid}.
 //
-// On error the bag-returning RPCs reply with an empty Array (the client treats it
-// as an empty bag) and the object RPCs reply with a typed empty/-1 value so the
-// inline Responder never receives a malformed payload.
+// A refused action sends no result, so the panel keeps what it shows, and the reason is
+// pushed as a note. A pet wearing the changed equipment gets its new stats.
 package petstone
 
 import (
+	"context"
 	"strconv"
 
 	apppetstone "mcgame-server/internal/application/petstone"
+	domainitem "mcgame-server/internal/domain/item"
+	domainpet "mcgame-server/internal/domain/pet"
 	"mcgame-server/internal/infrastructure/rtmp"
 
 	"go.uber.org/zap"
 )
 
+type ItemRecords interface {
+	BuildClientItemDTO(it *domainitem.Item) map[string]interface{}
+}
+
+type PetProvider interface {
+	GetPetList(ctx context.Context, charID int64) ([]*domainpet.Pet, error)
+}
+
 type Handler struct {
 	service *apppetstone.Service
+	items   ItemRecords
+	pets    PetProvider
 	logger  *zap.Logger
 }
 
-func NewHandler(service *apppetstone.Service, logger *zap.Logger) *Handler {
+func NewHandler(service *apppetstone.Service, items ItemRecords, pets PetProvider, logger *zap.Logger) *Handler {
 	if logger == nil {
 		logger = zap.NewNop()
 	}
-	return &Handler{service: service, logger: logger}
+	return &Handler{service: service, items: items, pets: pets, logger: logger}
 }
 
 func (h *Handler) RegisterHandlers(d *rtmp.RPCDispatcher) {
@@ -49,34 +61,17 @@ func emptyBag() []interface{} {
 	return []interface{}{}
 }
 
-func setResp(r *apppetstone.SetResult) map[string]interface{} {
-	if r == nil {
-		return map[string]interface{}{
-			"bagData": emptyBag(),
-			"slotId":  0,
-			"newId":   0,
-			"skillId": 0,
-			"equData": map[string]interface{}{},
-		}
-	}
+func (h *Handler) setResp(r *apppetstone.SetResult) map[string]interface{} {
 	return map[string]interface{}{
 		"bagData": r.BagData,
 		"slotId":  r.SlotID,
 		"newId":   r.NewID,
 		"skillId": r.SkillID,
-		"equData": r.EquData,
+		"equData": h.items.BuildClientItemDTO(r.Equip),
 	}
 }
 
 func energyResp(r *apppetstone.EnergyResult) map[string]interface{} {
-	if r == nil {
-		return map[string]interface{}{
-			"sid":     0,
-			"skillId": 0,
-			"bagData": emptyBag(),
-			"newSid":  0,
-		}
-	}
 	return map[string]interface{}{
 		"sid":     r.Sid,
 		"skillId": r.SkillID,
@@ -166,4 +161,42 @@ func intListArg(args []interface{}, idx int) ([]int, bool) {
 		}
 	}
 	return out, true
+}
+
+func (h *Handler) refuse(ctx *rtmp.RPCContext, method string, charID int64, err error) (interface{}, error) {
+	h.logger.Warn(method+" refused", zap.Int64("char_id", charID), zap.Error(err))
+	_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", err.Error())
+	return nil, nil
+}
+
+func (h *Handler) pushWallet(ctx *rtmp.RPCContext, charID int64) {
+	if wallet := h.service.Wallet(ctx.Context, charID); wallet != nil {
+		_ = ctx.Connection.SendCallback("onUPP", wallet)
+	}
+}
+
+func (h *Handler) refreshWearer(ctx *rtmp.RPCContext, charID, equipID int64) {
+	pets, err := h.pets.GetPetList(ctx.Context, charID)
+	if err != nil {
+		h.logger.Warn("pet stats not refreshed after stone change", zap.Int64("char_id", charID), zap.Error(err))
+		return
+	}
+	for _, pet := range pets {
+		if !wears(pet, equipID) {
+			continue
+		}
+		if data, ok := pet.ToDTO()["data"].(map[string]interface{}); ok {
+			_ = ctx.Connection.SendCallback("onRefreshPetProp", map[string]interface{}{"id": pet.ID, "s": data["property"]})
+		}
+		return
+	}
+}
+
+func wears(pet *domainpet.Pet, equipID int64) bool {
+	for slot := 1; slot <= domainpet.TotalPetEquipmentSlots; slot++ {
+		if pet.EquipmentItemID(slot) == equipID {
+			return true
+		}
+	}
+	return false
 }

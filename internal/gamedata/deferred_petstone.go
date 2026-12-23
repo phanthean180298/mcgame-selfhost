@@ -2,13 +2,13 @@
 
 // Deferred Pet Stone gamedata accessor (feature: petstone).
 //
-// changePetStoneEnergy refines a skill into an inlaid energy stone. The candidate
-// pool is the set of TBL_SKILL rows that carry ex_stone_sid > 0: each such row is
-// a base (passive) skill, and its ex_stone_sid points at the matching special
-// ("Bảo Thạch*…") skill record. The panel's type arg segments the draw:
+// changePetStoneEnergy refines a skill into an energy stone. The client treats a
+// skill with ex_stone_sid > 0 as an active one and any other as passive:
 //
-//	type 1 (passive / Bị Động) -> a base skill id   (the ex_stone_sid>0 row itself)
-//	type 2 (special / Đặc Kỹ)  -> the ex_stone_sid target id of one of those rows
+//	type 1 (passive) -> one of the stone-only passives, ids 60901 to 60938
+//	type 2 (active)  -> a pet skill whose ex_stone_sid names a stronger version
+//
+// Type 10 and 11 skills are never cast by the player, so they are left out.
 //
 // PetStoneExSkillPool returns both segments as sorted, de-duplicated id slices so
 // the caller can make a deterministic uniform draw. The result is memoised per
@@ -21,6 +21,12 @@ package gamedata
 import (
 	"sort"
 	"sync"
+)
+
+const (
+	firstStonePassive    = 60901
+	lastStonePassive     = 60938
+	firstUncastSkillType = 10
 )
 
 type petStoneExSkillPool struct {
@@ -46,27 +52,19 @@ func (m *Manager) PetStoneExSkillPool() (passive []int, special []int) {
 
 func (m *Manager) buildPetStoneExSkillPool() petStoneExSkillPool {
 	skills := m.cache.GetAllSkills()
-	known := make(map[int]struct{}, len(skills))
-	for _, s := range skills {
-		if s == nil {
-			continue
-		}
-		known[int(s.ID)] = struct{}{}
-	}
-
 	passiveSet := make(map[int]struct{})
 	specialSet := make(map[int]struct{})
 	for _, s := range skills {
 		if s == nil {
 			continue
 		}
-		target := int(s.ExStoneSid)
-		if target <= 0 {
-			continue
+		id := int(s.ID)
+		if id >= firstStonePassive && id <= lastStonePassive {
+			passiveSet[id] = struct{}{}
 		}
-		passiveSet[int(s.ID)] = struct{}{}
-		if _, ok := known[target]; ok {
-			specialSet[target] = struct{}{}
+		target := int(s.ExStoneSid)
+		if target > 0 && int(s.Type) < firstUncastSkillType && m.cache.GetSkill(target) != nil {
+			specialSet[id] = struct{}{}
 		}
 	}
 

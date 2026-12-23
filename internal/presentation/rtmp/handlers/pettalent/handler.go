@@ -56,13 +56,6 @@ func emptyPanel() map[string]interface{} {
 	}
 }
 
-func emptyDelta() map[string]interface{} {
-	return map[string]interface{}{
-		"a": map[string]interface{}{},
-		"d": map[string]interface{}{},
-	}
-}
-
 func charIDFromCtx(ctx *rtmp.RPCContext) (int64, bool) {
 	if ctx == nil || ctx.CharacterID == "" {
 		return 0, false
@@ -135,5 +128,17 @@ func (h *Handler) push(ctx *rtmp.RPCContext, method string, payload interface{})
 	}
 	if err := ctx.Connection.SendCallback(method, payload); err != nil {
 		h.logger.Warn("pettalent push failed", zap.String("method", method), zap.Error(err))
+	}
+}
+
+func (h *Handler) refuse(ctx *rtmp.RPCContext, method string, charID int64, err error) (interface{}, error) {
+	h.logger.Warn(method+" refused", zap.Int64("char_id", charID), zap.Error(err))
+	h.push(ctx, "onSystemMidMsgOrNote", err.Error())
+	return nil, nil
+}
+
+func (h *Handler) pushWallet(ctx *rtmp.RPCContext, charID int64) {
+	if wallet := h.service.Wallet(ctx.Context, charID); wallet != nil {
+		h.push(ctx, "onUPP", wallet)
 	}
 }

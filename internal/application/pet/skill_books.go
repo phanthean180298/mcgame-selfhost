@@ -168,7 +168,7 @@ func (s *Service) syncPetSkillBonuses(p *domainpet.Pet) {
 		addPetSkillBuffBonuses(&bonuses, buff)
 	}
 
-	p.SetSkillBonuses(bonuses)
+	p.SetSkillBonuses(mergePetSkillBonuses(bonuses, p.StoneBonuses()))
 }
 
 func addPetSkillBuffBonuses(bonuses *domainpet.SkillStatBonuses, buff *models.BuffTemplate) {

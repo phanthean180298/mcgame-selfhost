@@ -51,6 +51,7 @@ var pointItems = map[int]pointGrant{
 	4673: {character.CurrencyStoneSealPoint, 10},
 	5256: {character.CurrencyHeiyaoshiPoint, 5},
 	5948: {character.CurrencyMagicCrystalRec, 20},
+	6769: {character.CurrencyEnergyStone, 100},
 	5949: {character.CurrencyMagicCrystalPre, 5},
 }
 
