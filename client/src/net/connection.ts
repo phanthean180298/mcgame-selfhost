@@ -2,6 +2,7 @@ import {
   PROTOCOL_VERSION,
   type ErrorCode,
   type EventMessage,
+  type HelloReply,
   type OperationName,
   type Operations,
   type ReplyMessage,
@@ -58,7 +59,7 @@ function parseMessage(raw: unknown): ReplyMessage | EventMessage | undefined {
 /** One socket: matches replies to requests, keeps the line alive and reports when it drops. */
 export class Connection {
   /** Settles when the server has accepted this client's protocol version. */
-  readonly ready: Promise<void>;
+  readonly ready: Promise<HelloReply>;
   private readonly socket: WebSocket;
   private readonly waiting = new Map<number, Waiting>();
   private nextId = 1;
@@ -85,11 +86,12 @@ export class Connection {
     });
     this.socket.onmessage = (message) => this.receive(message.data);
     this.ready = opened.then(async () => {
-      await this.request("session.hello", { protocol: PROTOCOL_VERSION });
-      if (this.isClosed) return;
+      const hello = await this.request("session.hello", { protocol: PROTOCOL_VERSION });
+      if (this.isClosed) return hello;
       this.pingTimer = setInterval(() => {
         this.request("session.ping", {}).catch(() => undefined);
       }, PING_EVERY_MS);
+      return hello;
     });
     this.ready.catch(() => undefined);
   }

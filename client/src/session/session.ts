@@ -10,6 +10,14 @@ const ENTER_TRIES = 3;
 /** The server wants a new try every 10 to 15 seconds and gives the place away after 45. */
 const QUEUE_RETRY_MS = 12_000;
 
+/** Trying again on its own cannot help with these. */
+const FINAL_PROBLEMS: ReadonlySet<Problem> = new Set<Problem>([
+  "bad_credentials",
+  "account_locked",
+  "play_time_over",
+  "identity_required",
+]);
+
 export type Problem = ErrorCode | "unreachable";
 export type Ending = Exclude<EndReason, "server_closing"> | "old_client";
 
@@ -29,6 +37,8 @@ export type SessionState =
 export interface SessionHandlers {
   onState(state: SessionState): void;
   onNotice(text: string): void;
+  /** Empty when the server has none set. */
+  onAgeRating(rating: string): void;
   onRefused(problem: PlayProblem): void;
 }
 
@@ -62,6 +72,16 @@ export class Session {
 
   get state(): SessionState {
     return this.current;
+  }
+
+  /** Connects as soon as the page opens, because the age rating must show before anyone signs in. */
+  async greet(): Promise<void> {
+    const run = this.run;
+    try {
+      await this.openLink().ready;
+    } catch (error) {
+      if (run === this.run && problemOf(error) === "old_client") this.end("old_client");
+    }
   }
 
   async signIn(username: string, password: string, takeOver: boolean): Promise<void> {
@@ -144,6 +164,10 @@ export class Session {
       this.createSocket,
     );
     this.link = link;
+    link.ready.then(
+      ({ ageRating }) => this.handlers.onAgeRating(ageRating ?? ""),
+      () => undefined,
+    );
     return link;
   }
 
@@ -202,7 +226,7 @@ export class Session {
         if (run !== this.run) return;
         const problem = problemOf(error);
         if (problem === "old_client") return this.end("old_client");
-        if (problem === "bad_credentials" || problem === "account_locked") {
+        if (FINAL_PROBLEMS.has(problem)) {
           this.forget();
           this.set({ phase: "signedOut", isBusy: false, problem });
           return;
@@ -243,9 +267,10 @@ export class Session {
         return await link.request("session.sign_in", request);
       } catch (error) {
         if (run !== this.run) return undefined;
-        if (error instanceof RefusedError && error.code === "server_full") {
+        const problem = problemOf(error);
+        if (problem === "server_full" || (problem === "too_fast" && isQueued)) {
           isQueued = true;
-          onQueue(error.position ?? 1);
+          if (error instanceof RefusedError && problem === "server_full") onQueue(error.position ?? 1);
           await new Promise((resolve) => setTimeout(resolve, QUEUE_RETRY_MS));
         } else if (error instanceof LostError && isQueued) {
           // The place in line outlives the connection, so one new connection is worth a try.

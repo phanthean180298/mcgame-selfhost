@@ -62,7 +62,7 @@ export function signInScreen(session: Session): Screen<StateOf<"signedOut">> {
       submit.disabled = state.isBusy;
       takeOver.disabled = state.isBusy;
       setText(submit, text(state.isBusy ? "signIn.busy" : "signIn.submit"));
-      setText(problem, state.problem ? problemText(state.problem) : "");
+      setText(problem, state.problem === "too_fast" ? text("signIn.crowded") : state.problem ? problemText(state.problem) : "");
       takeOver.hidden = state.problem !== "already_online";
     },
   };

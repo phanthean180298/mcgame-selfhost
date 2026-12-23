@@ -42,7 +42,7 @@ export class FakeServer {
   readonly sockets: FakeSocket[] = [];
   isDown = false;
   rules: Partial<Record<OperationName, Rule>> = {
-    "session.hello": () => ok({ protocol: 1, serverTime: 0 }),
+    "session.hello": () => ok({ protocol: 1, serverTime: 0, ageRating: "16+" }),
     "session.ping": () => ok({ serverTime: 0 }),
     "session.sign_in": () => ok({ characters: [HERO], limit: 4 }),
     "character.enter": () => ok({}, [{ event: "world.entered", data: entered() }]),

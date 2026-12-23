@@ -37,7 +37,16 @@ export class Player {
     await this.page.getByLabel("Mật khẩu").fill(PASSWORD);
     await this.shot(`${username}-sign-in`);
     await this.page.getByRole("button", { name: "Đăng nhập" }).tap();
-    await expect(this.page.getByRole("heading", { name: "Chọn nhân vật" })).toBeVisible();
+    const chooser = this.page.getByRole("heading", { name: "Chọn nhân vật" });
+    const takeOver = this.page.getByRole("button", { name: "Vào ở đây" });
+    await expect(chooser.or(takeOver)).toBeVisible();
+    if (await takeOver.isVisible()) {
+      // The test before this one used the same account and the server has not noticed its end yet.
+      expect(this.refusals.splice(0)).toEqual([{ op: "session.sign_in", code: "already_online" }]);
+      console.log(`${username}: taken over`);
+      await takeOver.tap();
+      await expect(chooser).toBeVisible();
+    }
     await this.shot(`${username}-characters`);
   }
 

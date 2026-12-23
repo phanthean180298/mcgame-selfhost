@@ -73,8 +73,28 @@ test("plays: draws the world, shows a gate in reach and passes it", async () => 
 test("shows a notice as plain text", async () => {
   await play();
   server.socket.push({ event: "notice", data: { text: "<img src=x>" } });
-  expect(find(".toast").textContent).toBe("<img src=x>");
-  expect(document.querySelector(".toast img")).toBeNull();
+  expect(find(".notice p").textContent).toBe("<img src=x>");
+  expect(document.querySelector(".notice img")).toBeNull();
+  server.socket.push({ event: "battle.started", data: battleStart() });
+  await vi.waitFor(() => find(".battle"));
+  find(".notice button").click();
+  expect(document.querySelector(".notice")).toBeNull();
+});
+
+test("shows the age rating before signing in and in the world, and nothing when it is not set", async () => {
+  await vi.waitFor(() => expect(find(".age-rating").textContent).toBe("16+"));
+  expect(document.querySelector(".sign-in")).not.toBeNull();
+  await play();
+  expect(find(".age-rating").hidden).toBe(false);
+  server.rules["session.hello"] = () => ok({ protocol: 1, serverTime: 0, ageRating: "" });
+  server.socket.drop();
+  await vi.waitFor(() => expect(find(".age-rating").hidden).toBe(true), { timeout: 3000 });
+});
+
+test("explains that the play time of today is over", async () => {
+  await play();
+  server.socket.push({ event: "session.ended", data: { reason: "play_time_over" } });
+  expect(find(".centred").textContent).toContain("60 phút");
 });
 
 test("keeps the map on screen while reconnecting, and never stores the password", async () => {

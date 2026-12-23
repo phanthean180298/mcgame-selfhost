@@ -5,6 +5,7 @@ import type { CreateView } from "../world/view.ts";
 import { characterScreen } from "./characterScreen.ts";
 import { el, setText } from "./dom.ts";
 import { endedScreen } from "./endedScreen.ts";
+import { noticeStack } from "./noticeStack.ts";
 import type { Screen } from "./screen.ts";
 import { signInScreen } from "./signInScreen.ts";
 import { worldScreen } from "./worldScreen.ts";
@@ -31,13 +32,22 @@ export function startApp(host: HTMLElement, { url, createView, createSocket }: A
   const linkText = el("p");
   const leave = el("button", { type: "button", className: "button" }, text("common.signOut"));
   const linkNote = el("div", { className: "link-note", hidden: true, attrs: { role: "status" } }, linkText, leave);
-  host.replaceChildren(place, toast, linkNote);
+  const notices = noticeStack();
+  const age = el("p", { className: "age-rating", hidden: true });
+  host.replaceChildren(place, toast, notices.root, linkNote, age);
   document.title = title;
 
   const say = (line: string): void => {
     clearTimeout(toastTimer);
     setText(toast, line);
     toastTimer = setTimeout(() => setText(toast, ""), TOAST_MS);
+  };
+
+  const showAge = (rating: string): void => {
+    setText(age, rating);
+    age.setAttribute("aria-label", text("age.label", { rating }));
+    age.hidden = rating === "";
+    host.classList.toggle("is-rated", rating !== "");
   };
 
   const mount = <S>(kind: string, screen: Screen<S>, pick: (state: SessionState) => S | undefined): Mounted => {
@@ -87,12 +97,17 @@ export function startApp(host: HTMLElement, { url, createView, createSocket }: A
     setText(linkText, state.play ? text("link.lost", { attempt: state.attempt + 1 }) : text("link.connecting"));
   };
 
-  const session = new Session(url, { onState: render, onNotice: say, onRefused: (code) => say(problemText(code)) }, createSocket);
+  const session = new Session(
+    url,
+    { onState: render, onNotice: notices.add, onAgeRating: showAge, onRefused: (code) => say(problemText(code)) },
+    createSocket,
+  );
   leave.addEventListener("click", () => session.signOut());
   window.addEventListener("online", () => session.retryNow());
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) session.retryNow();
   });
   render(session.state);
+  void session.greet();
   return session;
 }

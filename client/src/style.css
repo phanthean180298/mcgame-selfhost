@@ -8,6 +8,7 @@
   --line: 3px solid var(--ink);
   --display: "Alfa Slab One", serif;
   --touch: 48px;
+  --age-room: 0px;
   --safe-top: max(12px, env(safe-area-inset-top));
   --safe-right: max(12px, env(safe-area-inset-right));
   --safe-bottom: max(12px, env(safe-area-inset-bottom));
@@ -62,6 +63,8 @@ label, legend { font-weight: 600; }
 .sign-in-form .button { margin-top: 6px; }
 
 .character-screen { height: 100%; overflow-y: auto; padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); }
+.is-rated { --age-room: 60px; }
+.chooser header, .create-form h2 { padding-left: var(--age-room); }
 .chooser header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 16px; }
 .chooser h1 { margin-right: auto; }
 .characters { display: flex; flex-wrap: wrap; gap: 20px; margin: 0; padding: 0; list-style: none; }
@@ -101,7 +104,7 @@ fieldset { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; bord
 }
 .badge strong, .badge span { display: block; }
 .badge span:not(.bar) { font-size: 0.8rem; }
-.me { left: var(--safe-left); max-width: 34vw; }
+.me { left: calc(var(--safe-left) + var(--age-room)); max-width: 34vw; }
 .me strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .me > div { min-width: 0; }
 .place { left: 50%; flex-direction: column; gap: 0; translate: -50%; text-align: center; }
@@ -193,6 +196,23 @@ fieldset { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; bord
   border-radius: 4px; color: #fff; background: var(--ink); pointer-events: none;
 }
 .toast:empty { visibility: hidden; }
+.notices {
+  position: fixed; left: 50%; top: calc(var(--safe-top) + 56px); z-index: 2; display: grid; gap: 8px;
+  width: min(92vw, 520px); translate: -50%; pointer-events: none;
+}
+/* In a battle they cover the line that tells the last blow, not the fighters or the buttons. */
+.screen:has(.battle) ~ .notices { top: var(--safe-top); }
+.notice {
+  display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 16px; border: var(--line); border-radius: 4px;
+  font-weight: 600; background: var(--ochre); pointer-events: auto;
+}
+.notice p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.notice .button { flex-shrink: 0; width: var(--touch); padding: 0; box-shadow: none; font-size: 1.4rem; }
+.age-rating {
+  position: fixed; left: var(--safe-left); top: var(--safe-top); z-index: 4; min-width: 48px; padding: 3px 6px;
+  border: var(--line); border-radius: 4px; font: 400 1rem/1.2 var(--display); text-align: center;
+  color: #fff; background: var(--indigo); pointer-events: none;
+}
 .link-note {
   position: fixed; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 20px;
   font-weight: 600; text-align: center; background: rgb(243 230 200 / 0.88);
@@ -207,6 +227,9 @@ fieldset { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; bord
   .create-form, .fields { grid-template-columns: 1fr; }
   .place { top: calc(var(--safe-top) + 64px); left: var(--safe-left); translate: 0; text-align: left; align-items: flex-start; }
   .me { max-width: 60vw; }
+  .me .bar { width: 130px; }
+  .panel header { padding-left: var(--age-room); }
+  .screen:has(.battle) ~ .notices { top: calc(var(--safe-top) + 34px); }
   .place { top: calc(var(--safe-top) + 108px); }
   .recent { bottom: 90px; max-width: 60vw; }
   .battle-line { margin-inline: 12px; margin-top: calc(var(--safe-top) + 30px); }

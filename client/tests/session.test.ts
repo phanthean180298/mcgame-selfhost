@@ -5,7 +5,7 @@ import { battleStart, entered, FakeServer, HERO, no, ok } from "./fakeServer.ts"
 
 const start = () => {
   const server = new FakeServer();
-  const handlers = { onState: vi.fn(), onNotice: vi.fn(), onRefused: vi.fn() };
+  const handlers = { onState: vi.fn(), onNotice: vi.fn(), onAgeRating: vi.fn(), onRefused: vi.fn() };
   return { server, handlers, session: new Session("ws://x", handlers, server.createSocket) };
 };
 const inWorld = async () => {
@@ -63,6 +63,36 @@ describe("signing in", () => {
     expect(session.state.phase).toBe("characters");
     expect(server.sent("session.sign_in")).toHaveLength(3);
     expect(server.sockets).toHaveLength(2);
+  });
+
+  test("a crowded moment does not lose the place in line", async () => {
+    const { session, server } = start();
+    const answers = [{ ok: false, code: "server_full", position: 3 }, no("too_fast"), ok({ characters: [HERO], limit: 4 })] as const;
+    server.rules["session.sign_in"] = () => answers[server.sent("session.sign_in").length - 1]!;
+    const signingIn = session.signIn("a", "secret", false);
+    await vi.advanceTimersByTimeAsync(12_001);
+    expect(session.state).toMatchObject({ phase: "signedOut", queue: 3 });
+    await vi.advanceTimersByTimeAsync(12_000);
+    await signingIn;
+    expect(session.state.phase).toBe("characters");
+  });
+
+  test("greets on opening, and signs in on that connection", async () => {
+    const { session, server, handlers } = start();
+    await session.greet();
+    expect(handlers.onAgeRating).toHaveBeenCalledWith("16+");
+    await session.signIn("a", "secret", false);
+    expect(server.sockets).toHaveLength(1);
+  });
+
+  test("a greeting closed by the idle limit is replaced on signing in", async () => {
+    const { session, server } = start();
+    await session.greet();
+    server.socket.drop();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(server.sockets).toHaveLength(1);
+    await session.signIn("a", "secret", false);
+    expect(session.state.phase).toBe("characters");
   });
 
   test("leaving the line stops the tries", async () => {
@@ -188,12 +218,12 @@ describe("losing the connection", () => {
     expect(session.state.phase).toBe("world");
   });
 
-  test("stops when the password no longer works", async () => {
+  test.each(["bad_credentials", "play_time_over", "identity_required"] as const)("stops when signing in again gives %s", async (code) => {
     const { session, server } = await inWorld();
-    server.rules["session.sign_in"] = () => no("bad_credentials");
+    server.rules["session.sign_in"] = () => no(code);
     server.socket.drop();
     await vi.advanceTimersByTimeAsync(60_000);
-    expect(session.state).toMatchObject({ phase: "signedOut", problem: "bad_credentials" });
+    expect(session.state).toMatchObject({ phase: "signedOut", problem: code });
     expect(server.sockets).toHaveLength(2);
   });
 
@@ -206,7 +236,7 @@ describe("losing the connection", () => {
     expect(server.sockets).toHaveLength(1);
   });
 
-  test.each(["signed_in_elsewhere", "removed_by_staff", "too_many_messages"])("%s is final", async (reason) => {
+  test.each(["signed_in_elsewhere", "removed_by_staff", "too_many_messages", "play_time_over"])("%s is final", async (reason) => {
     const { session, server } = await inWorld();
     const socket = server.socket;
     socket.push({ event: "session.ended", data: { reason } });
