@@ -370,14 +370,17 @@ func (h *Handler) changeMazeHP(ctx context.Context, conn *rtmp.Connection, chara
 	_ = conn.SendCallback("onUpdatePet", float64(pet.ID), "currentHp", strconv.Itoa(pet.CurrentHP))
 }
 
+func baseExp(level int) int64 {
+	return int64(predef.BasicGetExp[min(max(level, 0), len(predef.BasicGetExp)-1)])
+}
+
 func (h *Handler) giveMazeExp(ctx *rtmp.RPCContext, characterID int64, rate float64) {
 	character, err := h.characterRepo.FindByID(ctx.Context, characterID)
 	if err != nil {
 		h.logger.Error("maze experience not given", zap.Int64("character_id", characterID), zap.Error(err))
 		return
 	}
-	level := min(max(character.Level, 0), len(predef.BasicGetExp)-1)
-	amount := int64(math.Floor(float64(predef.BasicGetExp[level]) * rate))
+	amount := int64(math.Floor(float64(baseExp(character.Level)) * rate))
 	if amount <= 0 {
 		return
 	}

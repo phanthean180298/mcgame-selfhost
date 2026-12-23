@@ -48,6 +48,7 @@ import (
 	appmarriage "mcgame-server/internal/application/marriage"
 	"mcgame-server/internal/application/maze"
 	appmedal "mcgame-server/internal/application/medal"
+	"mcgame-server/internal/application/minigame"
 	appmoderation "mcgame-server/internal/application/moderation"
 	appmonsterheart "mcgame-server/internal/application/monsterheart"
 	appmount "mcgame-server/internal/application/mount"
@@ -806,6 +807,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	activityHandler.SetTrialsService(trials.NewService(activityStates))
 	activityHandler.SetMaze(maze.NewService(activityStates, rand.IntN), sceneHandler, petService)
 	sceneHandler.SetMazeGates(activityHandler)
+	activityHandler.SetMinigames(minigame.NewService(activityStates, rand.IntN), petService)
 	activityHandler.SetCombatService(combatService)
 	activityHandler.SetBattleService(battleService)
 	activityHandler.SetCharacterRepository(characterRepo)

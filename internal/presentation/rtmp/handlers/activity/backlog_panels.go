@@ -49,9 +49,6 @@ func (h *Handler) registerLegacyActivityBacklogHandlers(dispatcher *rtmp.RPCDisp
 	register("initFlopPassData", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		return legacyStarterResponse{response: map[string]interface{}{"rank": []interface{}{}, "myRank": -1, "award": 0}}
 	})
-	register("initCardPlayPanel", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
-		return legacyStarterResponse{response: map[string]interface{}{"day": state.day, "time": 0, "max": 0}}
-	})
 	register("initTreasureBowl", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		payload := legacyTreasureBowlPayload(state)
 		return legacyStarterResponse{
@@ -236,9 +233,6 @@ func (h *Handler) registerLegacyActivityBacklogHandlers(dispatcher *rtmp.RPCDisp
 	register("getWeightMasterData", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		return legacyStarterResponse{response: map[string]interface{}{}}
 	})
-	register("getSmallGameStatus", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
-		return legacyStarterResponse{response: map[string]interface{}{"flag": 0}}
-	})
 	register("getReturnRewardInfo", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		payload := map[string]interface{}{"flag": 0, "data": map[string]interface{}{}, "time": 0}
 		return legacyStarterResponse{
@@ -320,7 +314,7 @@ func (h *Handler) registerLegacyActivityBacklogHandlers(dispatcher *rtmp.RPCDisp
 		return legacyStarterResponse{response: map[string]interface{}{}}
 	})
 	register("checkPVPLine", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
-		return legacyStarterResponse{response: false}
+		return legacyStarterResponse{response: true}
 	})
 	register("canEnterTreasureHunt", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		return legacyStarterResponse{response: map[string]interface{}{"flag": false, "type": 0}}

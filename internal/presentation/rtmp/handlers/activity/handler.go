@@ -17,6 +17,7 @@ import (
 	appexplorermedal "mcgame-server/internal/application/explorermedal"
 	appitem "mcgame-server/internal/application/item"
 	"mcgame-server/internal/application/maze"
+	"mcgame-server/internal/application/minigame"
 	apppet "mcgame-server/internal/application/pet"
 	"mcgame-server/internal/application/trials"
 	domainchar "mcgame-server/internal/domain/character"
@@ -60,6 +61,8 @@ type Handler struct {
 	maze             *maze.Service
 	mazeTravel       mazeTravel
 	mazePets         mazePets
+	minigames        *minigame.Service
+	gamePets         gamePets
 	dailyActService  *appactivity.DailyActService
 	combatService    *appcombat.Service
 	battleService    *appbattle.Service
@@ -148,6 +151,7 @@ func (h *Handler) SetPPVEService(service *apppet.PPVEService) {
 func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	h.registerTrials(dispatcher)
 	h.registerMaze(dispatcher)
+	h.registerMinigames(dispatcher)
 	dispatcher.Register("bossDailyGetData", h.BossDailyGetData)
 	dispatcher.Register("bossDailyBattle", h.BossDailyBattle)
 	dispatcher.Register("bossDailyFinishByCard", h.BossDailyFinishByCard)
