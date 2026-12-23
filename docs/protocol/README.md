@@ -235,7 +235,7 @@ had already ended, its rewards are kept, only the summary is not shown again.
 ## Limits
 
 - 20 messages a second on average, 40 in a burst. More ends the session with `too_many_messages`.
-- 20 connections from one address, 1,000 in all; above that the connection is refused with HTTP 503.
+- 100 connections from one address, 1,000 in all; above that the connection is refused with HTTP 503.
 - A client that does not read its messages (256 waiting) is disconnected.
 
 ## Not here yet
