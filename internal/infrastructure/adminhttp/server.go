@@ -104,6 +104,8 @@ type Server struct {
 	itemRestorer          ItemRestorer
 	mailSender            MailSender
 	gmLog                 audit.GMLog
+	chatMuter             ChatMuter
+	supportDesk           SupportDesk
 	config                config.AdminHTTPConfig
 	environment           string
 	logger                *zap.Logger
@@ -191,6 +193,7 @@ func (s *Server) handler() http.Handler {
 	mux.HandleFunc("/api/admin/players/send-item", s.audited("send_item", s.handlePlayerSendItem))
 	mux.HandleFunc("/api/admin/players/action", s.audited("", s.handlePlayerAction))
 	mux.HandleFunc("/api/admin/activities/broadcast", s.audited("activity_broadcast", s.handleActivityBroadcast))
+	mux.HandleFunc("/api/admin/support/answer", s.audited("answer_support", s.handleAnswerSupport))
 	mux.HandleFunc("/api/admin/mails", s.audited("send_mail", s.handleSendMail))
 	mux.HandleFunc(healthPath, s.handleHealth)
 	return s.requireSecret(mux)

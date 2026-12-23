@@ -30,7 +30,6 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 		"shopClosePanel",
 		"getLimitTimeShop",
 		"product",
-		"uc",
 		"gtg",
 		"ex",
 		"gg",

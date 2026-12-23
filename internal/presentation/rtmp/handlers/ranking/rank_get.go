@@ -3,6 +3,7 @@
 package ranking
 
 import (
+	appranking "mcgame-server/internal/application/ranking"
 	pkgerrors "mcgame-server/pkg/errors"
 
 	"mcgame-server/internal/infrastructure/rtmp"
@@ -11,28 +12,33 @@ import (
 )
 
 var allowedCategories = map[string]bool{
-	"expBattle": true,
-	"exp":       true,
-	"money":     true,
-	"pop":       true,
-	"totalBp":   true,
-	"achPoint":  true,
+	"expBattle":    true,
+	"exp":          true,
+	"money":        true,
+	"pop":          true,
+	"popWeek":      true,
+	"popMonth":     true,
+	"totalBp":      true,
+	"lastWeekBp":   true,
+	"achPoint":     true,
+	"treasureHunt": true,
 }
 
-func emptyRankDescEntry() map[string]interface{} {
-	return map[string]interface{}{
-		"guild": "Không có bang",
-		"id":    nil,
-		"name":  nil,
-		"value": nil,
+func toClientRows(entries []appranking.Entry) []interface{} {
+	rows := make([]interface{}, 0, len(entries))
+	for _, entry := range entries {
+		guild := entry.Guild
+		if guild == "" {
+			guild = "Không có bang"
+		}
+		rows = append(rows, map[string]interface{}{
+			"id":    float64(entry.CharacterID),
+			"name":  entry.Name,
+			"guild": guild,
+			"value": float64(entry.Value),
+		})
 	}
-}
-
-func emptyRankData() map[string]interface{} {
-	return map[string]interface{}{
-		"desc": emptyRankDescEntry(),
-		"key":  emptyRankDescEntry(),
-	}
+	return rows
 }
 
 func (h *Handler) RankGet(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -62,13 +68,8 @@ func (h *Handler) RankGet(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 		return nil, pkgerrors.ErrInvalidArgs
 	}
 
-	h.logger.Info("RankGet: returning empty rank list (backing data not yet modeled)",
-		zap.Uint32("conn_id", ctx.ConnID),
-		zap.String("character_id", ctx.CharacterID),
-		zap.String("category", category))
-
 	return map[string]interface{}{
-		"data": emptyRankData(),
+		"data": toClientRows(h.rankings.Board(category)),
 		"name": category,
 	}, nil
 }

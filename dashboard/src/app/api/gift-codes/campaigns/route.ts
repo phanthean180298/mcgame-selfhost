@@ -8,6 +8,12 @@ import {
 } from "@/constants/gift-code-reward-types"
 import { HTTP_STATUS } from "@/constants/http-status"
 import { readAdminSessionFromRequest } from "@/lib/server/admin-session"
+import {
+    canEnterInClient,
+    MAX_RANDOM_CODE_LENGTH,
+    MIN_RANDOM_CODE_LENGTH,
+} from "@/lib/gift-code-format"
+import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 import { withAdmin } from "@/lib/server/with-admin"
 
@@ -129,9 +135,8 @@ type CompiledReward = {
 }
 
 type DbItemTemplateRow = {
-    item_id: number | string
+    id: number | string
     name: string
-    icon_id: number | string | null
 }
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>
@@ -169,6 +174,9 @@ function normalizeGiftCode(raw: string): string {
     }
     if (!/^[A-Z0-9_-]+$/.test(code)) {
         throw new Error(API_MESSAGES.giftCodes.giftCodeCharactersInvalid)
+    }
+    if (!canEnterInClient(code)) {
+        throw new Error(API_MESSAGES.giftCodes.giftCodeNotEnterable)
     }
     return code
 }
@@ -400,6 +408,15 @@ function resolveGiftCodeValues(
     const prefix = String(generateSpec?.prefix || "")
         .trim()
         .toUpperCase()
+    if (length < MIN_RANDOM_CODE_LENGTH || length > MAX_RANDOM_CODE_LENGTH) {
+        throw new Error(API_MESSAGES.giftCodes.generateLengthInvalid)
+    }
+    if (!/^[A-Z0-9_-]{0,32}$/.test(prefix)) {
+        throw new Error(API_MESSAGES.giftCodes.giftCodeCharactersInvalid)
+    }
+    if (!canEnterInClient(prefix + "0".repeat(length))) {
+        throw new Error(API_MESSAGES.giftCodes.giftCodeNotEnterable)
+    }
     const generated = new Set<string>()
 
     while (generated.size < count) {
@@ -432,7 +449,6 @@ function parsePayloadObject(raw: unknown): Record<string, unknown> | null {
 }
 
 async function validateGiftCodeItemRewards(
-    supabase: SupabaseClient,
     rewards: CompiledReward[]
 ): Promise<CompiledReward[]> {
     const itemIDs = Array.from(
@@ -448,10 +464,11 @@ async function validateGiftCodeItemRewards(
         return rewards
     }
 
-    const { data: templates, error } = await supabase
-        .from("item_templates")
-        .select("item_id, name, icon_id")
-        .in("item_id", itemIDs)
+    const { data: templates, error } = await createAdminClient()
+        .schema("data")
+        .from("data_tbl_item_template")
+        .select("id, name")
+        .in("id", itemIDs)
 
     if (error) {
         throw new Error(error.message)
@@ -459,7 +476,7 @@ async function validateGiftCodeItemRewards(
 
     const templateMap = new Map<number, DbItemTemplateRow>()
     for (const row of templates || []) {
-        templateMap.set(asNumber(row.item_id), row as DbItemTemplateRow)
+        templateMap.set(asNumber(row.id), row as DbItemTemplateRow)
     }
 
     for (const itemID of itemIDs) {
@@ -917,10 +934,7 @@ async function handlePut(request: NextRequest) {
             : []
 
         const supabase = await createClient()
-        const rewards = await validateGiftCodeItemRewards(
-            supabase,
-            compiledRewards
-        )
+        const rewards = await validateGiftCodeItemRewards(compiledRewards)
 
         const { data: existingCampaign, error: existingError } = await supabase
             .from("giftcode_campaigns")
@@ -933,7 +947,6 @@ async function handlePut(request: NextRequest) {
         }
 
         const now = new Date().toISOString()
-        const createdBy = String(payload.createdBy || "").trim()
         const description = String(payload.description || "").trim()
 
         const { error: updateError } = await supabase
@@ -946,7 +959,6 @@ async function handlePut(request: NextRequest) {
                 ends_at: endsAt ? endsAt.toISOString() : null,
                 max_total_uses: maxTotalUses,
                 max_uses_per_player: maxUsesPerPlayer,
-                created_by: createdBy,
                 updated_at: now,
             })
             .eq("id", campaignID)
@@ -1299,13 +1311,9 @@ async function handlePost(request: NextRequest) {
         )
 
         const supabase = await createClient()
-        const rewards = await validateGiftCodeItemRewards(
-            supabase,
-            compiledRewards
-        )
+        const rewards = await validateGiftCodeItemRewards(compiledRewards)
 
         const now = new Date().toISOString()
-        const createdBy = String(payload.createdBy || "").trim()
         const description = String(payload.description || "").trim()
 
         const { data: createdData, error: createError } = await supabase
@@ -1320,7 +1328,7 @@ async function handlePost(request: NextRequest) {
                 max_total_uses: maxTotalUses,
                 max_uses_per_player: maxUsesPerPlayer,
                 redeemed_count: 0,
-                created_by: createdBy,
+                created_by: session.user,
                 created_at: now,
                 updated_at: now,
                 meta: {},

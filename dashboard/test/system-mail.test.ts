@@ -38,6 +38,14 @@ test("refuses amounts and recipients that are not valid", () => {
     }
 })
 
+test("support staff can mute and answer, viewers cannot", () => {
+    assert.equal(getPlayerActionRule("answer_support")?.role, "support")
+    assert.deepEqual(getPlayerActionRule("mute_chat"), {
+        role: "support",
+        needsReason: true,
+    })
+})
+
 test("system mail needs an operator and a reason", () => {
     assert.deepEqual(getPlayerActionRule("send_mail"), {
         role: "operator",

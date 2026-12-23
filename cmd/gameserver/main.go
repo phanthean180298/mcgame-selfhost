@@ -33,16 +33,18 @@ import (
 	appexplorermedal "mcgame-server/internal/application/explorermedal"
 	appfairy "mcgame-server/internal/application/fairy"
 	appfarm "mcgame-server/internal/application/farm"
+	appgiftcode "mcgame-server/internal/application/giftcode"
 	appgroup "mcgame-server/internal/application/group"
 	appguild "mcgame-server/internal/application/guild"
 	appheiyaoshi "mcgame-server/internal/application/heiyaoshi"
 	appitem "mcgame-server/internal/application/item"
-	appmail "mcgame-server/internal/application/mail"
 	applotto "mcgame-server/internal/application/lotto"
 	appmagiccrystal "mcgame-server/internal/application/magiccrystal"
 	appmagicweapon "mcgame-server/internal/application/magicweapon"
+	appmail "mcgame-server/internal/application/mail"
 	appmarriage "mcgame-server/internal/application/marriage"
 	appmedal "mcgame-server/internal/application/medal"
+	appmoderation "mcgame-server/internal/application/moderation"
 	appmonsterheart "mcgame-server/internal/application/monsterheart"
 	appmount "mcgame-server/internal/application/mount"
 	appmystre "mcgame-server/internal/application/mysterytreasure"
@@ -54,6 +56,7 @@ import (
 	appprabuff "mcgame-server/internal/application/prabuff"
 	appprs "mcgame-server/internal/application/prs"
 	appquest "mcgame-server/internal/application/quest"
+	appranking "mcgame-server/internal/application/ranking"
 	apprune "mcgame-server/internal/application/rune"
 	appscene "mcgame-server/internal/application/scene"
 	appsb "mcgame-server/internal/application/scheduleboss"
@@ -66,6 +69,7 @@ import (
 	appstarinstance "mcgame-server/internal/application/starinstance"
 	appstatfeature "mcgame-server/internal/application/statfeature"
 	appstoneseal "mcgame-server/internal/application/stoneseal"
+	appsupport "mcgame-server/internal/application/support"
 	apptitle "mcgame-server/internal/application/title"
 	apptrade "mcgame-server/internal/application/trade"
 	appwarsprite "mcgame-server/internal/application/warsprite"
@@ -99,6 +103,7 @@ import (
 	fairyhandler "mcgame-server/internal/presentation/rtmp/handlers/fairy"
 	farmhandler "mcgame-server/internal/presentation/rtmp/handlers/farm"
 	gamedatahandler "mcgame-server/internal/presentation/rtmp/handlers/gamedata"
+	giftcodehandler "mcgame-server/internal/presentation/rtmp/handlers/giftcode"
 	grouphandler "mcgame-server/internal/presentation/rtmp/handlers/group"
 	guildhandler "mcgame-server/internal/presentation/rtmp/handlers/guild"
 	heiyaoshihandler "mcgame-server/internal/presentation/rtmp/handlers/heiyaoshi"
@@ -106,6 +111,7 @@ import (
 	lottohandler "mcgame-server/internal/presentation/rtmp/handlers/lotto"
 	magiccrystalhandler "mcgame-server/internal/presentation/rtmp/handlers/magiccrystal"
 	magicweaponhandler "mcgame-server/internal/presentation/rtmp/handlers/magicweapon"
+	mailhandler "mcgame-server/internal/presentation/rtmp/handlers/mail"
 	marriagehandler "mcgame-server/internal/presentation/rtmp/handlers/marriage"
 	medalhandler "mcgame-server/internal/presentation/rtmp/handlers/medal"
 	monsterhearthandler "mcgame-server/internal/presentation/rtmp/handlers/monsterheart"
@@ -131,7 +137,6 @@ import (
 	starhandler "mcgame-server/internal/presentation/rtmp/handlers/star"
 	starinstancehandler "mcgame-server/internal/presentation/rtmp/handlers/starinstance"
 	stonesealhandler "mcgame-server/internal/presentation/rtmp/handlers/stoneseal"
-	mailhandler "mcgame-server/internal/presentation/rtmp/handlers/mail"
 	stubhandler "mcgame-server/internal/presentation/rtmp/handlers/stub"
 	titlehandler "mcgame-server/internal/presentation/rtmp/handlers/title"
 	tradehandler "mcgame-server/internal/presentation/rtmp/handlers/trade"
@@ -762,6 +767,9 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	chatHandler.SetGMCommands(cfg.Server.AllowsGMChatCommands(), gmLog)
 	chatHandler.SetChatLog(playerLogs)
 	chatHandler.RegisterHandlers(dispatcher)
+	moderationRepo := postgres.NewModerationRepository(gameDb)
+	moderationService := appmoderation.NewService(moderationRepo, configStore.BannedWords)
+	charService.SetNameCheck(moderationService.CheckName)
 
 	explorerMedalService := appexplorermedal.NewService(statFeatureRepo, gameDataManager)
 
@@ -827,11 +835,18 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	mailHandler.RegisterHandlers(dispatcher)
 	mailService.SetNotifier(mailHandler)
 	go mailService.Run(ctx)
+	supportService := appsupport.NewService(moderationRepo, mailService)
+	chatHandler.SetModeration(moderationService, supportService)
+	mailHandler.SetModeration(moderationService, supportService)
+	giftCodeService := appgiftcode.NewService(postgres.NewGiftCodeRepository(gameDb), expiringStore, itemService, mailService, log)
+	giftcodehandler.NewHandler(giftCodeService, log).RegisterHandlers(dispatcher)
 
 	stubHandler := stubhandler.NewHandler(log)
 	stubHandler.RegisterHandlers(dispatcher)
 
-	rankingHandler := rankinghandler.NewHandler(log)
+	rankingService := appranking.NewService(postgres.NewRankingRepository(gameDb), log)
+	go rankingService.Run(ctx)
+	rankingHandler := rankinghandler.NewHandler(rankingService, log)
 	rankingHandler.RegisterHandlers(dispatcher)
 
 	socialService.SetOnlineChecker(rtmpServer)
@@ -848,6 +863,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	adminServer.SetGMLog(gmLog)
 	adminServer.SetAccountTools(accountRepo, rtmpServer, playerLogs)
 	adminServer.SetMailSender(mailService)
+	adminServer.SetChatTools(moderationService, supportService)
 	adminErr := make(chan error, 1)
 	go func() {
 		if err := adminServer.Start(); err != nil {

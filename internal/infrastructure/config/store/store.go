@@ -117,16 +117,18 @@ func (s *Store) GatewayLine(id int) (GatewayLine, bool) {
 	return GatewayLine{}, false
 }
 
-func (s *Store) MaintenanceMode() bool       { return s.read().MaintenanceMode }
-func (s *Store) LoginEnabled() bool          { return s.read().LoginEnabled }
-func (s *Store) AnnouncementBanner() string  { return s.read().AnnouncementBanner }
-func (s *Store) GlobalMaxPlayers() int       { return s.read().GlobalMaxPlayers }
-func (s *Store) ExpMultiplier() float64      { return s.read().ExpMultiplier }
-func (s *Store) DropMultiplier() float64     { return s.read().DropMultiplier }
-func (s *Store) GoldMultiplier() float64     { return s.read().GoldMultiplier }
-func (s *Store) ScheduleBossEnabled() bool   { return s.read().ScheduleBossEnabled }
+func (s *Store) MaintenanceMode() bool           { return s.read().MaintenanceMode }
+func (s *Store) LoginEnabled() bool              { return s.read().LoginEnabled }
+func (s *Store) AnnouncementBanner() string      { return s.read().AnnouncementBanner }
+func (s *Store) GlobalMaxPlayers() int           { return s.read().GlobalMaxPlayers }
+func (s *Store) ExpMultiplier() float64          { return s.read().ExpMultiplier }
+func (s *Store) DropMultiplier() float64         { return s.read().DropMultiplier }
+func (s *Store) GoldMultiplier() float64         { return s.read().GoldMultiplier }
+func (s *Store) ScheduleBossEnabled() bool       { return s.read().ScheduleBossEnabled }
 func (s *Store) ScheduleBossTick() time.Duration { return s.read().ScheduleBossTick }
-func (s *Store) AuditRetentionDays() int     { return s.read().AuditRetentionDays }
+func (s *Store) AuditRetentionDays() int         { return s.read().AuditRetentionDays }
+
+func (s *Store) BannedWords() []string { return s.read().BannedWords }
 
 func (s *Store) LoginLockout() (int, time.Duration) {
 	snap := s.read()
@@ -305,6 +307,7 @@ func (s *Store) refreshKV(ctx context.Context, table string) error {
 				lockoutMin = int(defaults.LoginLockoutWindow / time.Minute)
 			}
 			snap.LoginLockoutWindow = time.Duration(lockoutMin) * time.Minute
+			snap.BannedWords = splitWords(decodeString(values["banned_words"], defaultBannedWords))
 		}
 	})
 

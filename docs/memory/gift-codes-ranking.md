@@ -1,0 +1,20 @@
+# Gift codes and ranking (2026-12-23)
+
+## Gift codes
+
+- RPC `uc(code)`; the answer is a red message (`onRedMsg`). The client only sends a code that starts with N, G, D, A or O, or has exactly 9 characters (`dashboard/src/lib/gift-code-format.ts`).
+- `player.redeem_gift_code` checks the dates, the total and the uses per account, then pays by mail, in one transaction. The limit counts per account, not per character.
+- 10 wrong codes per account per hour, then the account has to wait.
+- Rewards: `silver`, `gold`, `item`. The other types the page used to offer were never paid, so they were removed.
+- The dashboard writes the campaign with the signed-in user's own database rights: RLS `is_admin()` needs the operator or owner role and the second login step. Item names are read with the server-side client, because signed-in users cannot read schema `data`.
+
+## Ranking
+
+- RPC `rankGet`: boards `exp`, `money`, `pop`, `achPoint`, 50 rows, kept in memory and refreshed every 10 minutes. GM and banned accounts are left out.
+- The other boards the client asks for (combat power, battle merit, weekly and monthly popularity, treasure hunt) have no data on the server and return an empty list.
+- `GetGuildWarRank` used to return three invented guilds; it is empty now.
+- Cost with 100,000 characters: `exp` 134 ms, `money` 73 ms (parallel seq scan on `character_wallet` and a sort, 64 ms), once per refresh. An index is not worth the write cost at this size.
+
+## Not tried
+
+The real Flash client.

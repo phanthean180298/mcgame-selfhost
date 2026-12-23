@@ -9,6 +9,7 @@
 //	player_action_character.go  - set_attributes, set_progression, set_combat_stats, set_life_skills
 //	player_action_economy.go    - set_currency, set_resources
 //	player_action_account.go    - ban_account, unban_account, restore_item
+//	player_action_chat.go       - mute_chat, unmute_chat
 //	player_action_inventory.go  - remove_item, update_item
 package adminhttp
 
@@ -71,6 +72,8 @@ var validActions = map[string]bool{
 	"ban_account":         true,
 	"unban_account":       true,
 	"restore_item":        true,
+	"mute_chat":           true,
+	"unmute_chat":         true,
 }
 
 func (s *Server) handlePlayerAction(w http.ResponseWriter, r *http.Request) {
@@ -133,6 +136,10 @@ func (s *Server) handlePlayerAction(w http.ResponseWriter, r *http.Request) {
 		s.executeBan(w, ctx, charData, req.Payload, req.Reason)
 	case "unban_account":
 		s.executeUnban(w, ctx, charData)
+	case "mute_chat":
+		s.executeMute(w, r, charData, req.Payload, req.Reason)
+	case "unmute_chat":
+		s.executeUnmute(w, r, charData)
 	case "restore_item":
 		s.executeRestoreItem(w, ctx, charData, req.Payload)
 	case "transport":

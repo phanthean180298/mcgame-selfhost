@@ -1,22 +1,24 @@
 // Open-sourced by BaoLT
 
 // Ranking handler registers RPC handlers for player ranking queries.
-// rankGet returns a correctly-shaped top-10 list for a named category.
-// getRankList is a no-op stub until a ranking persistence layer exists.
+// rankGet returns the cached board of a category; a board without data on this server is empty.
+// getRankList belongs to the cross-server battle, which is not open, so it returns nothing.
 package ranking
 
 import (
+	appranking "mcgame-server/internal/application/ranking"
 	"mcgame-server/internal/infrastructure/rtmp"
 
 	"go.uber.org/zap"
 )
 
 type Handler struct {
-	logger *zap.Logger
+	rankings *appranking.Service
+	logger   *zap.Logger
 }
 
-func NewHandler(logger *zap.Logger) *Handler {
-	return &Handler{logger: logger}
+func NewHandler(rankings *appranking.Service, logger *zap.Logger) *Handler {
+	return &Handler{rankings: rankings, logger: logger}
 }
 
 func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {

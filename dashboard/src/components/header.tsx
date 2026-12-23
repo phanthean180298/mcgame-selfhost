@@ -44,6 +44,10 @@ const PAGE_HEADER_META: Record<string, { title: string; description: string }> =
             description:
                 "What each cause created and spent in one day, and who gained unusually much",
         },
+        "/dashboard/support": {
+            title: "Support",
+            description: "Answer player questions and reports",
+        },
         "/dashboard/mail": {
             title: "System Mail",
             description:

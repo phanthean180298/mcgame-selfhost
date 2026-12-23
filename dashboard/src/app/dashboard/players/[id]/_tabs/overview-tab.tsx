@@ -10,6 +10,7 @@ import { useMapList } from "@/hooks/use-maps"
 import { usePlayerAction } from "@/hooks/use-player-detail"
 import { BanCard, type AccountBan } from "../_components/ban-card"
 import { MapPicker } from "../_components/map-picker"
+import { MuteCard, type ChatMute } from "../_components/mute-card"
 
 type OverviewTabProps = {
     char: Record<string, unknown>
@@ -112,6 +113,11 @@ export function OverviewTab({
 
             <BanCard
                 ban={char.accountBan as AccountBan | undefined}
+                playerId={playerId}
+            />
+
+            <MuteCard
+                mute={char.chatMute as ChatMute | undefined}
                 playerId={playerId}
             />
 

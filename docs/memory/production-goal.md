@@ -31,7 +31,7 @@ Skill `prod` đọc và cập nhật bảng này. Trạng thái: chưa, một ph
 | 7 | Sổ cái và nhật ký GM | 6 | xong | Trigger ghi sổ, nhật ký GM, báo cáo ngày, khôi phục vật phẩm, đã thử trên dashboard. Lý do của thay đổi lưu qua cache là `periodic` hoặc `disconnect` |
 | 8 | Phạm vi mở server | 1 | xong, tạm chọn | [Bảng phạm vi](../research/2026-12-23_03_LAUNCH_SCOPE_RESEARCH.md): điều phối viên tạm chọn năm nhóm, chủ dự án có thể đổi. Xong: tắt 25 nút chưa có thật, báo tính năng chưa mở, vá cửa hàng, vá nhiệm vụ kẹt. Chưa chơi thử bằng client Flash |
 | 9 | Thư | 7, 8 | xong | [mail.md](mail.md). 50 lần nhận cùng lúc chỉ trả một lần trên Postgres thật. Chưa thử bằng client Flash |
-| 10 | Gift code, xếp hạng, hỗ trợ | 9 | chưa | |
+| 10 | Gift code, xếp hạng, hỗ trợ | 9 | xong | [gift-codes-ranking.md](gift-codes-ranking.md), [support.md](support.md). 60 lượt nhập cùng lúc, giới hạn 7, trả đúng 7. Khóa chat, trả lời hỗ trợ, tạo gift code đã thử trên dashboard. Chưa thử bằng client Flash |
 | 11 | Tính năng lớn | 8, 9 | chưa | |
 | 12 | Client mới | 2 | chưa | |
 | 13 | Thanh toán | 7 | chưa | |

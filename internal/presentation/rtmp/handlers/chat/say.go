@@ -35,6 +35,10 @@ func (h *Handler) Say(ctx *rtmp.RPCContext, args []any) (any, error) {
 		return nil, err
 	}
 
+	if h.handleSupportCommand(ctx, characterID, message) {
+		return nil, nil
+	}
+
 	if handled, err := h.handleAddCommand(ctx, characterID, message); handled || err != nil {
 		return nil, err
 	}
@@ -43,15 +47,18 @@ func (h *Handler) Say(ctx *rtmp.RPCContext, args []any) (any, error) {
 		return nil, err
 	}
 
+	message, approved := h.approveMessage(ctx, message)
+	if !approved {
+		return nil, nil
+	}
+
 	char, err := h.charService.GetByID(ctx.Context, characterID)
 	if err != nil {
 		return nil, err
 	}
 
-	if channelID == ChatChannelGlobal {
-		if err := h.consumeGlobalSpeaker(ctx, characterID, char); err != nil {
-			return nil, err
-		}
+	if paid, err := h.payForChannel(ctx, channelID, char); !paid || err != nil {
+		return nil, err
 	}
 
 	chatData := map[string]any{
@@ -287,43 +294,6 @@ func (h *Handler) itemDisplayName(templateID int, itemType item.ItemType) string
 		}
 	}
 	return itemName + itemInfo
-}
-
-func (h *Handler) consumeGlobalSpeaker(ctx *rtmp.RPCContext, characterID int64, char *domainchar.Character) error {
-	inventory, err := h.itemService.GetInventory(ctx.Context, characterID)
-	if err != nil {
-		h.logger.Error("Failed to get inventory for speaker check", zap.Error(err))
-		return err
-	}
-
-	var speakerItem *item.Item
-	for _, inventoryItem := range inventory {
-		if inventoryItem.TemplateID == ITEM_SPEAKER_ID {
-			speakerItem = inventoryItem
-			break
-		}
-	}
-
-	if speakerItem == nil {
-		ctx.Connection.SendCallback("onSystemMidMsgOrNote", "Bạn cần có Loa để chat kênh thế giới!")
-		return nil
-	}
-
-	usedItem, _, err := h.itemService.UseItem(ctx.Context, char, speakerItem.ID, nil)
-	if err != nil {
-		h.logger.Warn("Failed to use speaker", zap.Error(err))
-		ctx.Connection.SendCallback("onSystemMidMsgOrNote", "Lỗi sử dụng Loa!")
-		return nil
-	}
-
-	itemSID := usedItem.CalculateSID()
-	if usedItem.StackCount <= 0 {
-		ctx.Connection.SendCallback("onDelCharactorSlot", float64(usedItem.ID), itemSID)
-	} else {
-		ctx.Connection.SendCallback("onAddCharactorSlot", usedItem.ToDTO())
-	}
-
-	return nil
 }
 
 func (h *Handler) broadcastChat(ctx *rtmp.RPCContext, channelID int, roomID int, characterID int64, chatData map[string]any) {

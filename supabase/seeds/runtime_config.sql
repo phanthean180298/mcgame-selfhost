@@ -31,5 +31,6 @@ ON CONFLICT ("key") DO NOTHING;
 INSERT INTO "public"."gm_settings" ("key","value","description") VALUES
     ('audit_retention_days',   '90'::jsonb, 'Days to keep GM audit rows'),
     ('login_lockout_attempts', '5'::jsonb,  'Failed-login lockout threshold'),
-    ('login_lockout_minutes',  '15'::jsonb, 'Lockout window in minutes')
+    ('login_lockout_minutes',  '15'::jsonb, 'Lockout window in minutes'),
+    ('banned_words', '"cặc|lồn|buồi|đụ má|đụ mẹ|địt mẹ|địt|đéo mẹ|vãi lồn|khốn nạn|chó đẻ|óc chó|súc sinh|mẹ kiếp|con đĩ|đồ đĩ|fuck|bitch"'::jsonb, 'Words masked in chat, mail and names, separated by |')
 ON CONFLICT ("key") DO NOTHING;

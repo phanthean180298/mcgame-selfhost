@@ -93,7 +93,7 @@ func (s *Service) deliverPending(ctx context.Context) error {
 				return err
 			}
 			for _, delivery := range delivered {
-				s.notify(ctx, delivery)
+				s.Announce(ctx, delivery)
 			}
 		}
 	}

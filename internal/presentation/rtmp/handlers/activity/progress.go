@@ -103,19 +103,9 @@ func (h *Handler) GetGuildWarRank(ctx *rtmp.RPCContext, args []interface{}) (int
 		return nil, err
 	}
 
-	h.logger.Debug("GetGuildWarRank: fetching guild war rankings",
+	h.logger.Debug("GetGuildWarRank: guild war is not open, returning an empty board",
 		zap.Uint32("conn_id", ctx.ConnID),
 		zap.Int64("character_id", characterID))
 
-	response := map[string]interface{}{
-		"1": map[string]interface{}{"gid": 1, "guildName": "WarGuild1", "level": 10, "ln": "Leader1", "totalTime": 7200, "winNum": 15},
-		"2": map[string]interface{}{"gid": 2, "guildName": "WarGuild2", "level": 9, "ln": "Leader2", "totalTime": 5400, "winNum": 12},
-		"3": map[string]interface{}{"gid": 3, "guildName": "WarGuild3", "level": 8, "ln": "Leader3", "totalTime": 3600, "winNum": 10},
-	}
-
-	h.logger.Info("GetGuildWarRank: returning guild war rankings",
-		zap.Uint32("conn_id", ctx.ConnID),
-		zap.Int64("character_id", characterID))
-
-	return response, nil
+	return map[string]interface{}{}, nil
 }

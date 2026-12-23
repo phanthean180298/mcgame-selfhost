@@ -4,6 +4,8 @@ package chat
 
 import (
 	"context"
+	"sync"
+	"time"
 
 	appchar "mcgame-server/internal/application/character"
 	appgroup "mcgame-server/internal/application/group"
@@ -46,6 +48,10 @@ type Handler struct {
 	gmLog          audit.GMLog
 	gmCommandsOff  bool
 	chatLog        ChatLog
+	moderator      Moderator
+	supportDesk    SupportDesk
+	freeWorldMu    sync.Mutex
+	freeWorldAt    map[int64]time.Time
 	sendCallbackFn func(conn *rtmp.Connection, method string, args ...interface{}) error
 }
 
@@ -65,6 +71,7 @@ func NewHandler(charService *appchar.Service, itemService *appitem.Service, scen
 		rtmpServer:   rtmpServer,
 		gameData:     gameData,
 		logger:       logger,
+		freeWorldAt:  make(map[int64]time.Time),
 	}
 	handler.sendCallbackFn = func(conn *rtmp.Connection, method string, args ...interface{}) error {
 		return conn.SendCallback(method, args...)

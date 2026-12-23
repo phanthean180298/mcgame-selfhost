@@ -69,6 +69,9 @@ export const API_MESSAGES = {
     giftCodes: {
         giftCodeLengthInvalid: "gift code must be 4-64 chars",
         giftCodeCharactersInvalid: "gift code contains invalid characters",
+        giftCodeNotEnterable:
+            "gift code is invalid: it must start with N, G, D, A or O, or have exactly 9 characters",
+        generateLengthInvalid: "random part must be 8 to 32 characters",
         campaignKeyTooLong: "campaign key too long",
         campaignKeyCharactersInvalid:
             "campaign key contains invalid characters",

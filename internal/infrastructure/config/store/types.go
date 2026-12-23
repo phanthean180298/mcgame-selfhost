@@ -6,6 +6,7 @@ package store
 
 import (
 	"encoding/json"
+	"strings"
 	"time"
 )
 
@@ -41,6 +42,7 @@ type snapshot struct {
 	AuditRetentionDays   int
 	LoginLockoutAttempts int
 	LoginLockoutWindow   time.Duration
+	BannedWords          []string
 }
 
 func defaultSnapshot() snapshot {
@@ -59,7 +61,20 @@ func defaultSnapshot() snapshot {
 		AuditRetentionDays:   90,
 		LoginLockoutAttempts: 5,
 		LoginLockoutWindow:   15 * time.Minute,
+		BannedWords:          splitWords(defaultBannedWords),
 	}
+}
+
+const defaultBannedWords = "cặc|lồn|buồi|đụ má|đụ mẹ|địt mẹ|địt|đéo mẹ|vãi lồn|khốn nạn|chó đẻ|óc chó|súc sinh|mẹ kiếp|con đĩ|đồ đĩ|fuck|bitch"
+
+func splitWords(list string) []string {
+	var words []string
+	for word := range strings.SplitSeq(list, "|") {
+		if word = strings.TrimSpace(word); word != "" {
+			words = append(words, word)
+		}
+	}
+	return words
 }
 
 func decodeBool(raw json.RawMessage, fallback bool) bool {

@@ -454,7 +454,6 @@ export default function GiftCodesPage() {
             maxTotalUses: parseInteger(form.maxTotalUses, 0),
             maxUsesPerPlayer: parseInteger(form.maxUsesPerPlayer, 1),
             codeMaxUses: parseInteger(form.codeMaxUses, 1),
-            createdBy: form.createdBy.trim() || "admin-dashboard",
             codes: explicitCodes,
             rewards: form.rewards.map(buildRewardInputFromDraft),
         }
@@ -836,22 +835,6 @@ export default function GiftCodesPage() {
                                                         onChange={event =>
                                                             updateFormField(
                                                                 "name",
-                                                                event.target
-                                                                    .value
-                                                            )
-                                                        }
-                                                        disabled={
-                                                            actionsDisabled
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="flex flex-col gap-2">
-                                                    <Label>Created by</Label>
-                                                    <Input
-                                                        value={form.createdBy}
-                                                        onChange={event =>
-                                                            updateFormField(
-                                                                "createdBy",
                                                                 event.target
                                                                     .value
                                                             )

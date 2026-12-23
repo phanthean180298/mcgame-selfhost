@@ -7,6 +7,7 @@ package character
 
 import (
 	"context"
+	"fmt"
 	"strconv"
 
 	"mcgame-server/internal/domain/character"
@@ -20,6 +21,7 @@ import (
 )
 
 type Service struct {
+	nameCheck     func(name string) error
 	repo          character.Repository
 	gameData      *gamedata.Manager
 	skillLearner  SkillLearner
@@ -42,6 +44,10 @@ func NewService(repo character.Repository, logger *zap.Logger) *Service {
 	}
 }
 
+func (s *Service) SetNameCheck(check func(name string) error) {
+	s.nameCheck = check
+}
+
 func (s *Service) SetGameDataManager(manager *gamedata.Manager) {
 	s.gameData = manager
 }
@@ -62,6 +68,11 @@ type CreateRequest struct {
 }
 
 func (s *Service) Create(ctx context.Context, req *CreateRequest) (*character.Character, error) {
+	if s.nameCheck != nil {
+		if err := s.nameCheck(req.Name); err != nil {
+			return nil, fmt.Errorf("%w: %w", pkgerrors.ErrInvalidInput, err)
+		}
+	}
 	exists, err := s.repo.ExistsByName(ctx, req.Name)
 	if err != nil {
 		return nil, err

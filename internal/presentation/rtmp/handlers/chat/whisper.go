@@ -46,6 +46,10 @@ func (h *Handler) P2pWisper(ctx *rtmp.RPCContext, args []interface{}) (interface
 		h.logger.Warn("P2pWisper: sender ID mismatch", zap.Int64("sender_id", senderID), zap.Int64("current_char_id", currentCharID))
 		return nil, pkgerrors.ErrUnauthorized
 	}
+	message, approved := h.approveMessage(ctx, message)
+	if !approved {
+		return nil, nil
+	}
 
 	senderChar, err := h.charService.GetByID(ctx.Context, senderID)
 	if err != nil {
@@ -95,7 +99,8 @@ func (h *Handler) Wisper(ctx *rtmp.RPCContext, args []interface{}) (interface{},
 		h.logger.Warn("Wisper: invalid target ID", zap.Any("args", args))
 		return nil, pkgerrors.ErrInvalidInput
 	}
-	if message == "" {
+	message, approved := h.approveMessage(ctx, message)
+	if !approved {
 		return nil, nil
 	}
 

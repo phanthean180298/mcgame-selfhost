@@ -38,7 +38,6 @@ export type GiftCodeFormState = {
     generatePrefix: string
     generateCount: string
     generateLength: string
-    createdBy: string
     codesText: string
     rewards: GiftCodeRewardDraft[]
 }
@@ -69,15 +68,14 @@ export function createDefaultGiftCodeForm(): GiftCodeFormState {
         maxTotalUses: "0",
         maxUsesPerPlayer: "1",
         codeMaxUses: "1",
-        generatePrefix: "",
+        generatePrefix: "G",
         generateCount: "",
         generateLength: "8",
-        createdBy: "admin-dashboard",
         codesText: "",
         rewards: [
             { ...createRewardDraft("gold"), amount: "500" },
             { ...createRewardDraft("silver"), amount: "100000" },
-            { ...createRewardDraft("exp"), amount: "1000" },
+            { ...createRewardDraft("silver"), amount: "1000" },
         ],
     }
 }
@@ -191,10 +189,9 @@ export function mapCampaignToForm(
         maxTotalUses: String(campaign.maxTotalUses),
         maxUsesPerPlayer: String(campaign.maxUsesPerPlayer),
         codeMaxUses,
-        generatePrefix: "",
+        generatePrefix: "G",
         generateCount: "",
         generateLength: "8",
-        createdBy: campaign.createdBy || "admin-dashboard",
         codesText: codes.map(item => item.code).join("\n"),
         rewards:
             rewards.length > 0

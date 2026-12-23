@@ -6,13 +6,17 @@ import (
 	"context"
 	"errors"
 	"strconv"
+	"strings"
 	"time"
 
 	appitem "mcgame-server/internal/application/item"
 	appmail "mcgame-server/internal/application/mail"
+	appmoderation "mcgame-server/internal/application/moderation"
+	appsupport "mcgame-server/internal/application/support"
 	domainauth "mcgame-server/internal/domain/auth"
 	"mcgame-server/internal/domain/grant"
 	"mcgame-server/internal/infrastructure/rtmp"
+	chathandler "mcgame-server/internal/presentation/rtmp/handlers/chat"
 	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
 
 	"go.uber.org/zap"
@@ -31,7 +35,18 @@ var refusalMessages = map[error]string{
 
 const failedMessage = "Hệ thống thư đang bận, hãy thử lại sau."
 
+type Moderator interface {
+	CheckMute(ctx context.Context, accountID string) error
+	MaskText(text string) string
+}
+
+type SupportDesk interface {
+	Ask(ctx context.Context, characterID int64, text string) error
+}
+
 type Handler struct {
+	moderator   Moderator
+	supportDesk SupportDesk
 	mails       *appmail.Service
 	items       *appitem.Service
 	accountRepo domainauth.AccountRepository
@@ -41,6 +56,11 @@ type Handler struct {
 
 func NewHandler(mails *appmail.Service, items *appitem.Service, accountRepo domainauth.AccountRepository, server *rtmp.Server, logger *zap.Logger) *Handler {
 	return &Handler{mails: mails, items: items, accountRepo: accountRepo, server: server, logger: logger}
+}
+
+func (h *Handler) SetModeration(moderator Moderator, desk SupportDesk) {
+	h.moderator = moderator
+	h.supportDesk = desk
 }
 
 func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
@@ -87,6 +107,18 @@ func (h *Handler) AddMail(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 
 	subject, _ := payload["subject"].(string)
 	text, _ := payload["text"].(string)
+	if h.supportDesk != nil && appsupport.IsMailbox(recipient) {
+		err := h.supportDesk.Ask(ctx.Context, characterID(ctx), strings.TrimSpace(subject+"\n"+text))
+		h.redMessage(ctx, chathandler.SupportNotice(err))
+		return nil, nil
+	}
+	if h.moderator != nil {
+		if err := h.moderator.CheckMute(ctx.Context, ctx.AccountID); err != nil {
+			h.refuseMuted(ctx, err)
+			return nil, nil
+		}
+		subject, text = h.moderator.MaskText(subject), h.moderator.MaskText(text)
+	}
 	sent, err := h.mails.Send(ctx.Context, characterID(ctx), recipient, subject, text)
 	switch {
 	case errors.Is(err, appmail.ErrNoRecipient):
@@ -198,6 +230,15 @@ func (h *Handler) refuse(ctx *rtmp.RPCContext, method string, err error) {
 	}
 	h.logFailure(method, err)
 	h.redMessage(ctx, failedMessage)
+}
+
+func (h *Handler) refuseMuted(ctx *rtmp.RPCContext, err error) {
+	var muted *appmoderation.MutedError
+	if errors.As(err, &muted) {
+		h.redMessage(ctx, chathandler.MutedNotice(muted))
+		return
+	}
+	h.refuse(ctx, "addMail", err)
 }
 
 func (h *Handler) redMessage(ctx *rtmp.RPCContext, message string) {

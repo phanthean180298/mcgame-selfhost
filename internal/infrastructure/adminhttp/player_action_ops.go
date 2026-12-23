@@ -198,6 +198,9 @@ func (s *Server) executePlayerDetail(w http.ResponseWriter, ctx context.Context,
 			dto["accountBan"] = banState(account)
 		}
 	}
+	if s.chatMuter != nil {
+		dto["chatMute"] = s.muteState(ctx, char)
+	}
 	data := adminPlayerDetailData{
 		Character: dto,
 		Online:    conn != nil,

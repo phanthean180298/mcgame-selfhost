@@ -49,7 +49,7 @@ func (s *Service) Send(ctx context.Context, senderID int64, recipient, subject, 
 	if err != nil {
 		return nil, err
 	}
-	s.notify(ctx, Delivery{MailID: sent.MailID, RecipientID: sent.RecipientID})
+	s.Announce(ctx, Delivery{MailID: sent.MailID, RecipientID: sent.RecipientID})
 	return sent, nil
 }
 
@@ -96,7 +96,7 @@ func (s *Service) Claim(ctx context.Context, characterID, mailID int64) (*Mail, 
 	return mail, outcome, nil
 }
 
-func (s *Service) notify(ctx context.Context, delivery Delivery) {
+func (s *Service) Announce(ctx context.Context, delivery Delivery) {
 	if s.notifier == nil || !s.notifier.IsOnline(delivery.RecipientID) {
 		return
 	}
