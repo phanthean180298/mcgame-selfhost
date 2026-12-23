@@ -200,7 +200,7 @@ func (c *Connection) OnUnknownCommandMessage(timestamp uint32, cmd *rtmpmsg.Comm
 			c.logger.Warn("RPC failure response",
 				zap.Uint32("conn_id", c.ID),
 				zap.String("method", cmd.CommandName),
-				zap.String("message", failureMsg))
+				zap.String("failure", failureMsg))
 		}
 		notifyConnectionError(c.SendCallback, c.GetSession(), rpcFailureMessage(result))
 

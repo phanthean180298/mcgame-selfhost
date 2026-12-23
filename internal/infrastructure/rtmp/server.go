@@ -181,8 +181,22 @@ func (s *Server) Stop() error {
 		conn.Close()
 	}
 
+	if left := s.waitForSessionsToClose(shutdownSessionDrainTimeout); left > 0 {
+		s.logger.Warn("Sessions still closing at shutdown", zap.Int("sessions", left))
+	}
 	s.logger.Info("RTMP server stopped")
 	return nil
+}
+
+func (s *Server) waitForSessionsToClose(timeout time.Duration) int {
+	deadline := time.Now().Add(timeout)
+	for {
+		left := len(s.snapshotConnections())
+		if left == 0 || time.Now().After(deadline) {
+			return left
+		}
+		time.Sleep(shutdownSessionPollInterval)
+	}
 }
 
 func (s *Server) buildShutdownStatusPayload() map[string]interface{} {
@@ -614,6 +628,8 @@ const (
 	connectionTimeout            = 60 * time.Second
 	cleanupInterval              = 15 * time.Second
 	shutdownCallbackDrainTimeout = 1 * time.Second
+	shutdownSessionDrainTimeout  = 5 * time.Second
+	shutdownSessionPollInterval  = 50 * time.Millisecond
 )
 
 func (s *Server) runStaleConnectionCleanup() {

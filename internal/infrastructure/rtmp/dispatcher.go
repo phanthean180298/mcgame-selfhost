@@ -2,6 +2,8 @@
 
 // RPC dispatcher for routing method calls to handlers.
 // Includes rate limiting based on client RPCConfig.as settings.
+// SetAfterCall runs once a handler is done and before its answer is sent (used to store currency and
+// item changes at once).
 // HandlerFunc signature: func(ctx *RPCContext, args []interface{}) (interface{}, error)
 package rtmp
 
@@ -36,6 +38,7 @@ type RPCDispatcher struct {
 	silentDropOnRateLimit map[string]bool
 	logger                *zap.Logger
 	mutex                 sync.RWMutex
+	afterCall             func(ctx context.Context, characterID string)
 }
 
 func NewRPCDispatcher(logger *zap.Logger) *RPCDispatcher {
@@ -205,6 +208,10 @@ func (d *RPCDispatcher) IsQuiet(method string) bool {
 	return d.quietMethods[method]
 }
 
+func (d *RPCDispatcher) SetAfterCall(fn func(ctx context.Context, characterID string)) {
+	d.afterCall = fn
+}
+
 func (d *RPCDispatcher) Register(method string, handler HandlerFunc) {
 	d.mutex.Lock()
 	defer d.mutex.Unlock()
@@ -253,6 +260,9 @@ func (d *RPCDispatcher) Dispatch(conn *Connection, method string, args []interfa
 	}
 
 	result, err := handler(ctx, args)
+	if d.afterCall != nil && session.CharacterID != "" {
+		d.afterCall(ctx.Context, session.CharacterID)
+	}
 
 	duration := time.Since(start)
 	if err != nil {

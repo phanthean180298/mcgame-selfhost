@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 	"time"
 
@@ -141,7 +142,7 @@ func main() {
 		panic("Failed to load config: " + err.Error())
 	}
 
-	log, err := logger.New(cfg.Logging)
+	log, err := logger.New(cfg.Logging, cfg.Server.Environment == "production")
 	if err != nil {
 		panic("Failed to create logger: " + err.Error())
 	}
@@ -245,11 +246,11 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	skillRepo := cache.NewCachedSkillRepository(playerCache, skillRepoBase)
 	petRepo := cache.NewCachedPetRepository(playerCache, petRepoBase)
 	questRepo := cache.NewCachedQuestRepository(playerCache, questRepoBase)
+	playerCache.SetTransactor(gameDb)
 	eventBus := appevents.NewBus(log)
 
 	centerService := appcenter.NewService(playerCache, 60*time.Second, log)
 	centerService.Start(ctx)
-	defer centerService.Stop()
 
 	authService := appauth.NewService(accountRepo, sessionRepo, log)
 	charService := appchar.NewService(characterRepo, log)
@@ -286,7 +287,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	farmService := appfarm.NewService(farmRepo, characterRepo, itemService, log)
 	farmService.SetGameDataManager(gameDataManager)
 	magicEstateService := appfarm.NewMagicEstateService(magicEstateRepo, characterRepo, relationshipRepo, gameDataManager, log)
-	tradeService := apptrade.NewService(characterRepo, itemRepo, petRepo, log)
+	tradeService := apptrade.NewService(characterRepo, itemRepo, petRepo, cache.NewTradeExchange(playerCache, postgres.NewTradeRepository(gameDb)), log)
 
 	combatService := appcombat.NewService(battleRepo, battleLogRepo, skillRepo, characterRepo, npcRepo, petRepo, log)
 	combatService.SetGameDataManager(gameDataManager)
@@ -325,6 +326,11 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	pkService := apppk.NewService(apppk.DefaultConfig(), log)
 
 	dispatcher := rtmp.NewRPCDispatcher(log)
+	dispatcher.SetAfterCall(func(ctx context.Context, characterID string) {
+		if charID, err := strconv.ParseInt(characterID, 10, 64); err == nil {
+			playerCache.SaveChangedAssets(ctx, charID)
+		}
+	})
 
 	rtmpServer := rtmp.NewServer(cfg.RTMP, log, dispatcher)
 	rtmpServer.SetPlayerCache(playerCache)
@@ -853,6 +859,10 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	}
 
 	adminServer.Stop()
+
+	if err := centerService.Stop(ctx); err != nil {
+		log.Error("PLAYER DATA NOT FULLY SAVED ON SHUTDOWN", zap.Error(err))
+	}
 
 	if err := authDb.HealthCheck(ctx); err != nil {
 		log.Warn("Auth database health check failed on shutdown", zap.Error(err))

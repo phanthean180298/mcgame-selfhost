@@ -309,3 +309,19 @@ func LookupGameKVAccessor(typeID int) (CurrencyAccessor, bool) {
 	a, ok := gameKVAccessorsByTypeID[typeID]
 	return a, ok
 }
+
+func (c *Character) CurrencyCheckpoint() func() {
+	money, moneyBind, gold, goldBind := c.Money, c.MoneyBind, c.Gold, c.GoldBind
+	amounts := make([]int64, len(gameKVAccessors))
+	for i, a := range gameKVAccessors {
+		amounts[i] = a.Get(c)
+	}
+	honor := c.Honor
+	return func() {
+		c.Money, c.MoneyBind, c.Gold, c.GoldBind = money, moneyBind, gold, goldBind
+		c.Honor = honor
+		for i, a := range gameKVAccessors {
+			a.Set(c, amounts[i])
+		}
+	}
+}

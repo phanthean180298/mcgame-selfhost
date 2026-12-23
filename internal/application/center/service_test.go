@@ -78,7 +78,7 @@ func TestService_StartStop(t *testing.T) {
 
 	time.Sleep(80 * time.Millisecond)
 
-	service.Stop()
+	_ = service.Stop(context.Background())
 
 	time.Sleep(50 * time.Millisecond)
 
@@ -98,7 +98,7 @@ func TestService_PeriodicSave(t *testing.T) {
 
 	time.Sleep(180 * time.Millisecond)
 
-	service.Stop()
+	_ = service.Stop(context.Background())
 
 	callCount := cache.getSaveCallCount()
 	if callCount < 3 {
@@ -134,9 +134,9 @@ func TestService_StopIdempotent(t *testing.T) {
 	ctx := context.Background()
 	service.Start(ctx)
 
-	service.Stop()
-	service.Stop()
-	service.Stop()
+	_ = service.Stop(context.Background())
+	_ = service.Stop(context.Background())
+	_ = service.Stop(context.Background())
 }
 
 func TestService_SaveError(t *testing.T) {
@@ -151,7 +151,7 @@ func TestService_SaveError(t *testing.T) {
 
 	time.Sleep(80 * time.Millisecond)
 
-	service.Stop()
+	_ = service.Stop(context.Background())
 
 	if cache.getSaveCallCount() < 1 {
 		t.Error("expected save to be attempted even with errors")
@@ -170,7 +170,7 @@ func TestService_FinalSaveOnStop(t *testing.T) {
 	time.Sleep(50 * time.Millisecond)
 
 	countBefore := cache.getSaveCallCount()
-	service.Stop()
+	_ = service.Stop(context.Background())
 
 	time.Sleep(50 * time.Millisecond)
 

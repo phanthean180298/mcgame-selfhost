@@ -1,4 +1,19 @@
-# Cache Write-Behind Contract (2026-04-27)
+# Cache Write-Behind Contract (2026-04-27, updated 2026-12-23)
+
+## Rules added on 2026-12-23
+
+- **Load:** `LoadPlayer` reads Postgres only. A Redis copy left by a crash can be older than the database.
+- **Save:** one transaction per character (`Database.WithTx`, the transaction travels in the context). Each dirty mark carries a version and is cleared only if the version is still the one written.
+- **Failed save:** the player stays in memory, also after a disconnect, and the next tick retries.
+- **Write-through:** `SaveChangedAssets` runs after every RPC (`dispatcher.SetAfterCall`) and saves at once when currency or items changed. Everything else waits for the 60 second tick. Currency granted outside an RPC, such as battle timers, also waits for the tick.
+- **Known gap:** new items are inserted during the RPC, before the transaction that stores their cost. A crash in those milliseconds keeps the item without the cost.
+- **Shutdown:** RTMP stops and waits up to 5 seconds for sessions to close, then `centerService.Stop` waits for the running save, saves again up to 3 times and logs an error if anyone is unsaved, then the databases close.
+- **Trades:** `cache.TradeExchange` plus `player.execute_trade`. Both sides and the `player.trade_logs` row are one transaction. A refused trade puts the offer back.
+- **Currencies:** `player.save_character_currencies` also stores zero for a currency the character already had. Before, one spent to zero came back at the next login.
+- **Adding items:** `AddItem*` checks the room first and adds everything or nothing. Shop purchases accept 1 to 99999 units and restore the wallet on any error.
+- **Tests on the real database:** set `MCGAME_TEST_DB_URL`; they roll back.
+
+## Original contract
 
 All `Cached*Repository.Update` methods follow strict write-behind: when the player is in `PlayerCache.activeSessions`, mark the entity dirty in the in-memory `PlayerData` and return without touching the DB. The DB flush happens only via `PlayerCache.SaveAllDirty` (driven by `appcenter.Service` on a 60s tick) or `SaveAndEvict` on disconnect. Both flush paths call the **raw delegate repo** (`c.charRepo.Update`, `c.itemRepo.Update`, etc.) — never the cached wrapper, so there is no recursion.
 

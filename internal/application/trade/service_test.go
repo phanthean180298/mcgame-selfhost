@@ -136,13 +136,39 @@ func (r *tradePetRepo) Count(ctx context.Context, characterID int64) (int, error
 	return 0, nil
 }
 
+type tradeExchanger struct {
+	chars *tradeCharacterRepo
+	items *tradeItemRepo
+	err   error
+}
+
+func (e *tradeExchanger) Exchange(_ context.Context, first Side, second Side) (*Outcome, error) {
+	if e.err != nil {
+		return nil, e.err
+	}
+	outcome := &Outcome{ReceivedByCharacter: map[int64][]*domainitem.Item{}, CurrencyByCharacter: map[int64]TradeCurrency{}}
+	for _, pair := range [][2]Side{{first, second}, {second, first}} {
+		from, to := pair[0], pair[1]
+		char := e.chars.chars[from.CharacterID]
+		char.Money += to.Money - from.Money
+		char.Gold += to.Gold - from.Gold
+		outcome.CurrencyByCharacter[char.ID] = TradeCurrency{Money: char.Money, Gold: char.Gold}
+		for _, id := range from.ItemIDs {
+			it := e.items.items[id]
+			it.CharacterID = to.CharacterID
+			outcome.ReceivedByCharacter[to.CharacterID] = append(outcome.ReceivedByCharacter[to.CharacterID], it)
+		}
+	}
+	return outcome, nil
+}
+
 func TestStartTradeReservesParticipants(t *testing.T) {
 	charRepo := newTradeCharacterRepo(
 		&domainchar.Character{ID: 1, Name: "Alpha", BagSlotNum: 1},
 		&domainchar.Character{ID: 2, Name: "Beta", BagSlotNum: 1},
 		&domainchar.Character{ID: 3, Name: "Gamma", BagSlotNum: 1},
 	)
-	service := NewService(charRepo, newTradeItemRepo(), &tradePetRepo{}, zap.NewNop())
+	service := NewService(charRepo, newTradeItemRepo(), &tradePetRepo{}, &tradeExchanger{chars: charRepo}, zap.NewNop())
 
 	result, err := service.StartTrade(context.Background(), 1, 2)
 	if err != nil {
@@ -177,7 +203,7 @@ func TestConfirmTradeExchangesItemsAndCurrency(t *testing.T) {
 		&domainitem.Item{ID: 10, CharacterID: 1, TemplateID: 1001, ItemType: domainitem.ItemTypeEquipment, SlotType: domainitem.SlotTypeBag, SlotIndex: 0, StackCount: 1, Properties: map[string]interface{}{"bonus": "a"}},
 		&domainitem.Item{ID: 20, CharacterID: 2, TemplateID: 2002, ItemType: domainitem.ItemTypeConsumable, SlotType: domainitem.SlotTypeBag, SlotIndex: 1, StackCount: 3, Properties: map[string]interface{}{"bonus": "b"}},
 	)
-	service := NewService(charRepo, itemRepo, &tradePetRepo{}, zap.NewNop())
+	service := NewService(charRepo, itemRepo, &tradePetRepo{}, &tradeExchanger{chars: charRepo, items: itemRepo}, zap.NewNop())
 
 	if _, err := service.StartTrade(context.Background(), 1, 2); err != nil {
 		t.Fatalf("StartTrade returned error: %v", err)
@@ -220,13 +246,6 @@ func TestConfirmTradeExchangesItemsAndCurrency(t *testing.T) {
 		t.Fatalf("unexpected target currency: money=%d gold=%d", target.Money, target.Gold)
 	}
 
-	if _, err := itemRepo.FindByID(context.Background(), 10); err == nil {
-		t.Fatal("expected original initiator item to be deleted")
-	}
-	if _, err := itemRepo.FindByID(context.Background(), 20); err == nil {
-		t.Fatal("expected original target item to be deleted")
-	}
-
 	var initiatorReceived *domainitem.Item
 	var targetReceived *domainitem.Item
 	for _, item := range itemRepo.items {
@@ -261,7 +280,7 @@ func TestLockTradeRejectsBoundItem(t *testing.T) {
 	itemRepo := newTradeItemRepo(
 		&domainitem.Item{ID: 10, CharacterID: 1, TemplateID: 1001, ItemType: domainitem.ItemTypeEquipment, SlotType: domainitem.SlotTypeBag, SlotIndex: 0, StackCount: 1, IsBound: true},
 	)
-	service := NewService(charRepo, itemRepo, &tradePetRepo{}, zap.NewNop())
+	service := NewService(charRepo, itemRepo, &tradePetRepo{}, &tradeExchanger{chars: charRepo, items: itemRepo}, zap.NewNop())
 
 	if _, err := service.StartTrade(context.Background(), 1, 2); err != nil {
 		t.Fatalf("StartTrade returned error: %v", err)
@@ -283,7 +302,7 @@ func TestConfirmTradeReturnsFailureWhenExchangeFails(t *testing.T) {
 		items = append(items, &domainitem.Item{ID: int64(20 + i), CharacterID: 2, TemplateID: 2002, ItemType: domainitem.ItemTypeConsumable, SlotType: domainitem.SlotTypeBag, SlotIndex: i, StackCount: 1})
 	}
 	itemRepo := newTradeItemRepo(items...)
-	service := NewService(charRepo, itemRepo, &tradePetRepo{}, zap.NewNop())
+	service := NewService(charRepo, itemRepo, &tradePetRepo{}, &tradeExchanger{chars: charRepo, items: itemRepo}, zap.NewNop())
 
 	if _, err := service.StartTrade(context.Background(), 1, 2); err != nil {
 		t.Fatalf("StartTrade returned error: %v", err)

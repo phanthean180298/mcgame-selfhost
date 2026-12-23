@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"mcgame-server/internal/domain/character"
+	pkgerrors "mcgame-server/pkg/errors"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -192,22 +193,34 @@ func (r *CharacterRepository) loadCharacterClassProgress(ctx context.Context, ch
 	char.QuestN = int(questN)
 }
 
-func upsertCharacterClassProgress(ctx context.Context, q pgxQueryer, char *character.Character) {
-	if char == nil {
-		return
+func upsertCharacterClassProgress(ctx context.Context, q pgxQueryer, char *character.Character) error {
+	var stored *bool
+	if err := q.QueryRow(ctx, "select player.upsert_character_class_progress($1, $2::smallint, $3)", char.ID, int16(char.ClassRank), int32(char.QuestN)).Scan(&stored); err != nil {
+		return pkgerrors.Wrap(err, "failed to save class progress")
 	}
-	var stored bool
-	_ = q.QueryRow(ctx, "select player.upsert_character_class_progress($1, $2::smallint, $3)", char.ID, int16(char.ClassRank), int32(char.QuestN)).Scan(&stored)
+	return nil
 }
 
-func upsertCharacterCurrencies(ctx context.Context, q pgxQueryer, char *character.Character) {
-	for _, a := range character.GameKVCurrencyAccessors() {
-		amount := a.Get(char)
-		if amount > 0 || a.Descriptor.AlwaysPersist {
-			var upserted bool
-			_ = q.QueryRow(ctx, "select player.upsert_character_currency($1, $2, $3)", char.ID, a.Descriptor.TypeID, amount).Scan(&upserted)
-		}
+type currencyAmount struct {
+	Type   int   `json:"type"`
+	Amount int64 `json:"amount"`
+	Always bool  `json:"always"`
+}
+
+func (r *CharacterRepository) saveCurrencies(ctx context.Context, char *character.Character) error {
+	accessors := character.GameKVCurrencyAccessors()
+	amounts := make([]currencyAmount, 0, len(accessors))
+	for _, a := range accessors {
+		amounts = append(amounts, currencyAmount{Type: a.Descriptor.TypeID, Amount: a.Get(char), Always: a.Descriptor.AlwaysPersist})
 	}
+	payload, err := json.Marshal(amounts)
+	if err != nil {
+		return pkgerrors.Wrap(err, "failed to encode currencies")
+	}
+	if _, err := r.db.pool.Exec(ctx, "select player.save_character_currencies($1, $2::jsonb)", char.ID, string(payload)); err != nil {
+		return pkgerrors.Wrap(err, "failed to save currencies")
+	}
+	return nil
 }
 
 type pgxQueryer interface {

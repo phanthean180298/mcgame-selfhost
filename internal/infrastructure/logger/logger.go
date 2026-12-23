@@ -14,7 +14,7 @@ import (
 	"mcgame-server/internal/infrastructure/config"
 )
 
-func New(cfg config.LoggingConfig) (*zap.Logger, error) {
+func New(cfg config.LoggingConfig, hidePlayerText bool) (*zap.Logger, error) {
 	level, err := zapcore.ParseLevel(cfg.Level)
 	if err != nil {
 		level = zapcore.InfoLevel
@@ -40,7 +40,7 @@ func New(cfg config.LoggingConfig) (*zap.Logger, error) {
 	}
 
 	core := zapcore.NewCore(encoder, output, level)
-	logger := zap.New(core, zap.AddCaller(), zap.AddStacktrace(zapcore.ErrorLevel))
+	logger := zap.New(&redactingCore{Core: core, hideText: hidePlayerText}, zap.AddCaller(), zap.AddStacktrace(zapcore.ErrorLevel))
 
 	return logger, nil
 }

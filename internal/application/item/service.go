@@ -1843,29 +1843,9 @@ func (s *Service) AddItemWithBind(ctx context.Context, charID int64, templateID 
 func (s *Service) AddItemWithBindAndColor(ctx context.Context, charID int64, templateID int, itemType item.ItemType, stackCount int, isBound bool, colorCode int) (*item.Item, error) {
 	colorCode = s.resolveItemColorCode(templateID, itemType, colorCode)
 
-	// 1. Determine Max Stack Size
-	maxStack := 1
-	if s.gameDataRec != nil {
-		// Priority: Check Equipment first if type matches, or Generic Item
-		// Note: We check both because sometimes types overlap or we need specific table data
-		if itemType == item.ItemTypeEquipment {
-			if eq := s.gameDataRec.GetEquipment(templateID); eq != nil {
-				maxStack = int(eq.StackMax)
-				if eq.SingleFlag > 0 {
-					maxStack = 1
-				}
-			}
-		} else {
-			if tpl := s.gameDataRec.GetItem(templateID); tpl != nil {
-				maxStack = int(tpl.StackMax)
-				if tpl.SingleFlag > 0 {
-					maxStack = 1
-				}
-			}
-		}
-	}
-	if maxStack <= 0 {
-		maxStack = 1
+	maxStack := s.maxStackSize(templateID, itemType)
+	if err := s.EnsureBagRoom(ctx, charID, templateID, itemType, stackCount, isBound, colorCode); err != nil {
+		return nil, err
 	}
 
 	var lastModifiedItem *item.Item
@@ -1998,6 +1978,12 @@ func (s *Service) AddItemToSlot(ctx context.Context, charID int64, templateID in
 	}
 	if maxStack <= 0 {
 		maxStack = 1
+	}
+
+	if err := s.ensureRoom(ctx, charID, stackRequest{
+		templateID: templateID, itemType: itemType, count: stackCount, isBound: isBound, slotType: slotType,
+	}, maxStack); err != nil {
+		return nil, err
 	}
 
 	var lastModifiedItem *item.Item

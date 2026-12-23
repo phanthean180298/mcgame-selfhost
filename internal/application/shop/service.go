@@ -49,6 +49,10 @@ type shopService struct {
 	vipDynamic  []vipShopDynamicEntry
 }
 
+const maxPurchaseAmount = 99999
+
+var ErrInvalidAmount = errors.New("invalid purchase amount")
+
 func NewService() ShopService {
 	return &shopService{
 		vipDynamic: make([]vipShopDynamicEntry, 0, vipShopDynamicLimit),
@@ -73,7 +77,10 @@ func (s *shopService) SetItemService(svc *item.Service) {
 
 // BuyItem is the main entry point for buying items from NPC shops.
 // It supports basic currencies (Money, Gold) AND special currencies via PType1/PType2.
-func (s *shopService) BuyItem(ctx context.Context, characterID int64, shopSlotID int, amount int) (*BuyResult, error) {
+func (s *shopService) BuyItem(ctx context.Context, characterID int64, shopSlotID int, amount int) (result *BuyResult, err error) {
+	if amount < 1 || amount > maxPurchaseAmount {
+		return nil, ErrInvalidAmount
+	}
 	if s.charRepo == nil {
 		return nil, errors.New("character repository not initialized")
 	}
@@ -88,6 +95,12 @@ func (s *shopService) BuyItem(ctx context.Context, characterID int64, shopSlotID
 	if err != nil {
 		return nil, err
 	}
+	refund := char.CurrencyCheckpoint()
+	defer func() {
+		if err != nil {
+			refund()
+		}
+	}()
 
 	shopSlot, err := s.resolveSystemShopSlot(shopSlotID)
 	if err != nil {
@@ -272,7 +285,10 @@ func (s *shopService) BuyItem(ctx context.Context, characterID int64, shopSlotID
 	}, nil
 }
 
-func (s *shopService) BuySystemItem(ctx context.Context, characterID int64, shopSlotID int, amount int) (*BuyResult, error) {
+func (s *shopService) BuySystemItem(ctx context.Context, characterID int64, shopSlotID int, amount int) (result *BuyResult, err error) {
+	if amount < 1 || amount > maxPurchaseAmount {
+		return nil, ErrInvalidAmount
+	}
 	// BuySystemItem handles purchases from system shops (e.g., SystemShopPanel, ConsumPanel)
 	// Only supports: Gold (Vàng/Kim phiếu) and Points (Điểm thưởng)
 
@@ -290,6 +306,12 @@ func (s *shopService) BuySystemItem(ctx context.Context, characterID int64, shop
 	if err != nil {
 		return nil, err
 	}
+	refund := char.CurrencyCheckpoint()
+	defer func() {
+		if err != nil {
+			refund()
+		}
+	}()
 
 	shopSlot, err := s.resolveSystemShopSlot(shopSlotID)
 	if err != nil {
@@ -566,6 +588,9 @@ func (s *shopService) BuySystemItemMulti(ctx context.Context, characterID int64,
 		if req.Amount <= 0 {
 			continue
 		}
+		if req.Amount > maxPurchaseAmount {
+			return nil, ErrInvalidAmount
+		}
 		shopSlot, err := s.resolveSystemShopSlot(req.ShopSlotID)
 		if err != nil {
 			return nil, err
@@ -638,12 +663,6 @@ func (s *shopService) BuySystemItemMulti(ctx context.Context, characterID int64,
 		return nil, errors.New("not enough gold")
 	}
 
-	// 5. Execution: Deduct & Add Items
-	// Deduct
-	char.Honor -= int(totalPoint)
-	char.GoldBind -= totalGoldBind
-	char.Gold -= totalGold
-
 	var resultItems []map[string]interface{}
 	var resultDTOs []map[string]interface{}
 
@@ -665,7 +684,18 @@ func (s *shopService) BuySystemItemMulti(ctx context.Context, characterID int64,
 		}
 		addedItem, err := s.itemService.AddItemWithBindAndColor(ctx, char.ID, int(item.Slot.ItemID), itType, item.Amount, binded, colorCode)
 		if err != nil {
-			return nil, fmt.Errorf("failed to add item %d: %v", int(item.Slot.ItemID), err)
+			if len(resultItems) > 0 {
+				break
+			}
+			return nil, fmt.Errorf("failed to add item %d: %w", int(item.Slot.ItemID), err)
+		}
+		switch item.PType {
+		case 0:
+			char.Honor -= int(item.Cost)
+		case 3:
+			char.GoldBind -= item.Cost
+		default:
+			char.Gold -= item.Cost
 		}
 		addedItemDTOs, err := s.changedPurchaseBagDTOs(ctx, char.ID, int(item.Slot.ItemID), itType, binded, beforeStacks)
 		if err != nil {

@@ -1,6 +1,7 @@
 // Open-sourced by BaoLT
 
-// Trade service handles in-memory trade sessions and item/currency exchange.
+// Trade service handles in-memory trade sessions. The exchange itself is one Exchanger call that
+// either moves everything on both sides or nothing.
 package trade
 
 import (
@@ -17,11 +18,12 @@ import (
 	"go.uber.org/zap"
 )
 
-func NewService(charRepo CharacterRepository, itemRepo ItemRepository, petRepo PetRepository, logger *zap.Logger) *Service {
+func NewService(charRepo CharacterRepository, itemRepo ItemRepository, petRepo PetRepository, exchanger Exchanger, logger *zap.Logger) *Service {
 	return &Service{
 		charRepo:    charRepo,
 		itemRepo:    itemRepo,
 		petRepo:     petRepo,
+		exchanger:   exchanger,
 		logger:      logger,
 		sessions:    make(map[int64]*tradeSession),
 		byCharacter: make(map[int64]int64),
@@ -360,7 +362,7 @@ func (s *Service) validateLockItems(ctx context.Context, charID int64, itemIDs m
 	return items, nil
 }
 
-func (s *Service) executeTrade(ctx context.Context, session *tradeSession) (*tradeExecution, error) {
+func (s *Service) executeTrade(ctx context.Context, session *tradeSession) (*Outcome, error) {
 	initOffer := session.Offers[session.InitiatorID]
 	targetOffer := session.Offers[session.TargetID]
 	if initOffer == nil || targetOffer == nil {
@@ -390,87 +392,45 @@ func (s *Service) executeTrade(ctx context.Context, session *tradeSession) (*tra
 		return nil, err
 	}
 
-	initItems, err := s.resolveTradeItems(ctx, session.InitiatorID, initOffer.Items)
+	if err := s.validateTradeItems(ctx, session.InitiatorID, initOffer.Items); err != nil {
+		return nil, err
+	}
+	if err := s.validateTradeItems(ctx, session.TargetID, targetOffer.Items); err != nil {
+		return nil, err
+	}
+
+	outcome, err := s.exchanger.Exchange(ctx,
+		Side{CharacterID: initChar.ID, Money: initOffer.Money, Gold: initOffer.Gold, ItemIDs: offeredItemIDs(initOffer.Items)},
+		Side{CharacterID: targetChar.ID, Money: targetOffer.Money, Gold: targetOffer.Gold, ItemIDs: offeredItemIDs(targetOffer.Items)})
 	if err != nil {
-		return nil, err
+		s.logger.Warn("Trade exchange refused",
+			zap.Int64("trade_id", session.ID),
+			zap.Int64("initiator_id", session.InitiatorID),
+			zap.Int64("target_id", session.TargetID),
+			zap.Error(err))
+		return nil, fmt.Errorf("trade could not be completed, nothing was exchanged")
 	}
-	targetItems, err := s.resolveTradeItems(ctx, session.TargetID, targetOffer.Items)
-	if err != nil {
-		return nil, err
-	}
-
-	createdToTarget, err := s.copyItems(ctx, targetChar.ID, initItems)
-	if err != nil {
-		return nil, err
-	}
-	createdToInitiator, err := s.copyItems(ctx, initChar.ID, targetItems)
-	if err != nil {
-		s.rollbackCreatedItems(ctx, createdToTarget)
-		return nil, err
-	}
-
-	if err := s.deleteOriginalItems(ctx, initOffer.Items); err != nil {
-		s.rollbackCreatedItems(ctx, createdToInitiator)
-		s.rollbackCreatedItems(ctx, createdToTarget)
-		return nil, err
-	}
-	if err := s.deleteOriginalItems(ctx, targetOffer.Items); err != nil {
-		s.rollbackCreatedItems(ctx, createdToInitiator)
-		s.rollbackCreatedItems(ctx, createdToTarget)
-		return nil, err
-	}
-
-	initChar.Money = initChar.Money - initOffer.Money + targetOffer.Money
-	initChar.Gold = initChar.Gold - initOffer.Gold + targetOffer.Gold
-	targetChar.Money = targetChar.Money - targetOffer.Money + initOffer.Money
-	targetChar.Gold = targetChar.Gold - targetOffer.Gold + initOffer.Gold
-
-	if err := s.charRepo.Update(ctx, initChar); err != nil {
-		return nil, err
-	}
-	if err := s.charRepo.Update(ctx, targetChar); err != nil {
-		return nil, err
-	}
-
-	return &tradeExecution{
-		ReceivedByCharacter: map[int64][]*domainitem.Item{
-			session.InitiatorID: createdToInitiator,
-			session.TargetID:    createdToTarget,
-		},
-		CurrencyByCharacter: map[int64]TradeCurrency{
-			session.InitiatorID: {
-				Money: initChar.Money,
-				Gold:  initChar.Gold,
-			},
-			session.TargetID: {
-				Money: targetChar.Money,
-				Gold:  targetChar.Gold,
-			},
-		},
-	}, nil
+	return outcome, nil
 }
 
-func (s *Service) resolveTradeItems(ctx context.Context, ownerID int64, items map[int]*offeredItem) (map[int]*domainitem.Item, error) {
-	slotKeys := sortedItemSlots(items)
-	resolved := make(map[int]*domainitem.Item, len(items))
-	for _, slot := range slotKeys {
+func (s *Service) validateTradeItems(ctx context.Context, ownerID int64, items map[int]*offeredItem) error {
+	for _, slot := range sortedItemSlots(items) {
 		entry := items[slot]
 		it, err := s.itemRepo.FindByID(ctx, entry.ItemID)
 		if err != nil {
-			return nil, fmt.Errorf("trade item was not found")
+			return fmt.Errorf("trade item was not found")
 		}
 		if it.CharacterID != ownerID {
-			return nil, fmt.Errorf("trade item ownership changed")
+			return fmt.Errorf("trade item ownership changed")
 		}
 		if it.SlotType != domainitem.SlotTypeBag {
-			return nil, fmt.Errorf("trade item is no longer in bag")
+			return fmt.Errorf("trade item is no longer in bag")
 		}
 		if it.IsBound {
-			return nil, fmt.Errorf("bound items cannot be traded")
+			return fmt.Errorf("bound items cannot be traded")
 		}
-		resolved[slot] = it
 	}
-	return resolved, nil
+	return nil
 }
 
 func (s *Service) ensureBagCapacity(ctx context.Context, char *domainchar.Character, incomingItemCount int) error {
@@ -489,49 +449,6 @@ func (s *Service) ensureBagCapacity(ctx context.Context, char *domainchar.Charac
 		return fmt.Errorf("inventory is full")
 	}
 	return nil
-}
-
-func (s *Service) copyItems(ctx context.Context, targetCharID int64, items map[int]*domainitem.Item) ([]*domainitem.Item, error) {
-	slotKeys := make([]int, 0, len(items))
-	for slot := range items {
-		slotKeys = append(slotKeys, slot)
-	}
-	sort.Ints(slotKeys)
-
-	created := make([]*domainitem.Item, 0, len(slotKeys))
-	for _, slot := range slotKeys {
-		sourceItem := items[slot]
-		targetSlot, err := s.itemRepo.FindFirstEmptySlot(ctx, targetCharID, domainitem.SlotTypeBag, domainitem.DefaultBagSlots)
-		if err != nil {
-			return nil, err
-		}
-		cloned := cloneItemForTrade(sourceItem, targetCharID, targetSlot)
-		if err := s.itemRepo.Create(ctx, cloned); err != nil {
-			return nil, err
-		}
-		created = append(created, cloned)
-	}
-
-	return created, nil
-}
-
-func (s *Service) deleteOriginalItems(ctx context.Context, items map[int]*offeredItem) error {
-	for _, slot := range sortedItemSlots(items) {
-		entry := items[slot]
-		if err := s.itemRepo.Delete(ctx, entry.ItemID); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func (s *Service) rollbackCreatedItems(ctx context.Context, created []*domainitem.Item) {
-	for _, it := range created {
-		if it == nil || it.ID == 0 {
-			continue
-		}
-		_ = s.itemRepo.Delete(ctx, it.ID)
-	}
 }
 
 func (s *Service) getSessionByCharacterLocked(charID int64) (*tradeSession, error) {
@@ -636,11 +553,6 @@ func buildOfferCallback(offer *tradeOffer) map[string]interface{} {
 	}
 }
 
-type tradeExecution struct {
-	ReceivedByCharacter map[int64][]*domainitem.Item
-	CurrencyByCharacter map[int64]TradeCurrency
-}
-
 func buildOfferRestores(session *tradeSession) map[int64][]TradeItemSlot {
 	if session == nil {
 		return nil
@@ -653,6 +565,14 @@ func buildOfferRestores(session *tradeSession) map[int64][]TradeItemSlot {
 		restores[charID] = offerItemSlots(offer.Items)
 	}
 	return restores
+}
+
+func offeredItemIDs(items map[int]*offeredItem) []int64 {
+	ids := make([]int64, 0, len(items))
+	for _, slot := range sortedItemSlots(items) {
+		ids = append(ids, items[slot].ItemID)
+	}
+	return ids
 }
 
 func offerItemSlots(items map[int]*offeredItem) []TradeItemSlot {
@@ -677,25 +597,6 @@ func sortedItemSlots(items map[int]*offeredItem) []int {
 	}
 	sort.Ints(keys)
 	return keys
-}
-
-func cloneItemForTrade(source *domainitem.Item, targetCharID int64, targetSlot int) *domainitem.Item {
-	cloned := domainitem.NewItem(targetCharID, source.TemplateID, source.ItemType, domainitem.SlotTypeBag, targetSlot)
-	cloned.StackCount = source.StackCount
-	cloned.IsBound = source.IsBound
-	cloned.EnchantLevel = source.EnchantLevel
-	cloned.StarLevel = source.StarLevel
-	cloned.ColorCode = source.ColorCode
-	cloned.Properties = cloneMap(source.Properties)
-	if source.Durability != nil {
-		durability := *source.Durability
-		cloned.Durability = &durability
-	}
-	if source.MaxDurability != nil {
-		maxDurability := *source.MaxDurability
-		cloned.MaxDurability = &maxDurability
-	}
-	return cloned
 }
 
 func cloneMap(source map[string]interface{}) map[string]interface{} {

@@ -24,20 +24,32 @@ const (
 
 type CharacterRepository interface {
 	FindByID(ctx context.Context, id int64) (*domainchar.Character, error)
-	Update(ctx context.Context, char *domainchar.Character) error
 }
 
 type ItemRepository interface {
 	FindByID(ctx context.Context, id int64) (*domainitem.Item, error)
-	Create(ctx context.Context, item *domainitem.Item) error
-	Delete(ctx context.Context, id int64) error
 	CountBySlotType(ctx context.Context, charID int64, slotType domainitem.SlotType) (int, error)
-	FindFirstEmptySlot(ctx context.Context, charID int64, slotType domainitem.SlotType, maxSlots int) (int, error)
 }
 
 type PetRepository interface {
 	FindByID(ctx context.Context, id int64) (*domainpet.Pet, error)
 	Count(ctx context.Context, characterID int64) (int, error)
+}
+
+type Side struct {
+	CharacterID int64
+	Money       int64
+	Gold        int64
+	ItemIDs     []int64
+}
+
+type Outcome struct {
+	ReceivedByCharacter map[int64][]*domainitem.Item
+	CurrencyByCharacter map[int64]TradeCurrency
+}
+
+type Exchanger interface {
+	Exchange(ctx context.Context, first Side, second Side) (*Outcome, error)
 }
 
 type LockInput struct {
@@ -93,10 +105,11 @@ type ConfirmResult struct {
 }
 
 type Service struct {
-	charRepo CharacterRepository
-	itemRepo ItemRepository
-	petRepo  PetRepository
-	logger   *zap.Logger
+	charRepo  CharacterRepository
+	itemRepo  ItemRepository
+	petRepo   PetRepository
+	exchanger Exchanger
+	logger    *zap.Logger
 
 	mu          sync.Mutex
 	nextTradeID int64

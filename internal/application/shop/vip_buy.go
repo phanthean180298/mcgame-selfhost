@@ -19,13 +19,28 @@ import (
 
 const vipShopCurrencyType = 4
 
+func (s *shopService) checkVIPPurchase(ctx context.Context, char *character.Character, slot *models.ShopSlotTemplate, amount int, now time.Time) error {
+	if s.itemService == nil {
+		return errors.New("item service not initialized")
+	}
+	itType, _, _, _, err := s.resolveVIPSlotItemMetadata(slot)
+	if err != nil {
+		return err
+	}
+	if char.Gold < applyDiscount(int64(slot.Gold), char.CurrentPMLevel(now))*int64(amount) {
+		return ErrVIPShopInsufficientGold
+	}
+	colorCode := int(math.Ceil(slot.Quality / 5))
+	return s.itemService.EnsureBagRoom(ctx, char.ID, int(slot.ItemID), itType, amount, false, colorCode)
+}
+
 func (s *shopService) buyVIPSlotItem(
 	ctx context.Context,
 	char *character.Character,
 	slot *models.ShopSlotTemplate,
 	amount int,
 	now time.Time,
-) (*BuyResult, error) {
+) (result *BuyResult, err error) {
 	if s.itemService == nil {
 		return nil, errors.New("item service not initialized")
 	}
@@ -45,6 +60,12 @@ func (s *shopService) buyVIPSlotItem(
 	if char.Gold < cost {
 		return nil, ErrVIPShopInsufficientGold
 	}
+	refund := char.CurrencyCheckpoint()
+	defer func() {
+		if err != nil {
+			refund()
+		}
+	}()
 	char.Gold -= cost
 
 	templateID := int(slot.ItemID)

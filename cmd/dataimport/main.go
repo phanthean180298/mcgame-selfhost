@@ -36,7 +36,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	log, err := logger.New(cfg.Logging)
+	log, err := logger.New(cfg.Logging, false)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Failed to create logger: %v\n", err)
 		os.Exit(1)

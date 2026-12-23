@@ -167,10 +167,10 @@ func (r *CharacterRepository) Update(ctx context.Context, char *character.Charac
 		return pkgerrors.ErrCharacterNotFound
 	}
 
-	upsertCharacterCurrencies(ctx, r.db.pool, char)
-	upsertCharacterClassProgress(ctx, r.db.pool, char)
-
-	return nil
+	if err := r.saveCurrencies(ctx, char); err != nil {
+		return err
+	}
+	return upsertCharacterClassProgress(ctx, r.db.pool, char)
 }
 
 func (r *CharacterRepository) Delete(ctx context.Context, id int64) error {

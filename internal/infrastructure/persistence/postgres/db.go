@@ -17,7 +17,7 @@ import (
 )
 
 type Database struct {
-	pool   *pgxpool.Pool
+	pool   *txPool
 	logger *zap.Logger
 }
 
@@ -52,7 +52,7 @@ func NewDatabase(cfg config.DatabaseConfig, logger *zap.Logger) (*Database, erro
 		zap.String("database", cfg.Database))
 
 	return &Database{
-		pool:   pool,
+		pool:   &txPool{Pool: pool},
 		logger: logger,
 	}, nil
 }
@@ -71,7 +71,7 @@ func connectionStringWithSearchPath(connectionString string) (string, error) {
 }
 
 func (db *Database) Pool() *pgxpool.Pool {
-	return db.pool
+	return db.pool.Pool
 }
 
 func (db *Database) Close() {

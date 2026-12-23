@@ -147,14 +147,12 @@ func (s *Service) buyItem(ctx context.Context, char *character.Character, missin
 	if char.Gold < price {
 		return ErrInsufficientGold
 	}
+	if _, err := s.items.AddItemWithBind(ctx, char.ID, AwakenItemID, domainitem.ItemTypeConsumable, missing, false); err != nil {
+		return fmt.Errorf("awaken: grant auto-buy item: %w", err)
+	}
 	char.Gold -= price
 	if err := s.charRepo.Update(ctx, char); err != nil {
 		return fmt.Errorf("awaken: deduct gold for auto-buy: %w", err)
-	}
-	if _, err := s.items.AddItemWithBind(ctx, char.ID, AwakenItemID, domainitem.ItemTypeConsumable, missing, false); err != nil {
-		s.logger.Error("awaken: gold deducted but auto-buy item grant failed",
-			zap.Int64("char_id", char.ID), zap.Int("missing", missing), zap.Error(err))
-		return fmt.Errorf("awaken: grant auto-buy item: %w", err)
 	}
 	return nil
 }

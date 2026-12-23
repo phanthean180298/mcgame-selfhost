@@ -181,6 +181,10 @@ func (s *shopService) BuyVIPShopItem(ctx context.Context, characterID int64, sho
 		return nil, fmt.Errorf("shop slot %d not found", shopSlotID)
 	}
 
+	if err := s.checkVIPPurchase(ctx, char, slot, amount, now); err != nil {
+		return nil, err
+	}
+
 	inserted, err := s.vipShopRepo.RecordPurchase(ctx, characterID, rotation.RotationEpoch, int32(shopSlotID), int32(amount))
 	if err != nil {
 		return nil, err

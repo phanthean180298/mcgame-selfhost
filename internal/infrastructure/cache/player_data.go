@@ -1,7 +1,9 @@
 // Open-sourced by BaoLT
 
 // PlayerData holds all cached entities for a single player/character.
-// Provides dirty tracking for write-behind persistence.
+// Provides dirty tracking for write-behind persistence. Every change gets a new version; a save
+// clears a mark only while its version is still the one it wrote (see dirty_snapshot.go), so a
+// change made during the write stays dirty. saveMu keeps two saves of one player apart.
 // Thread-safe via sync.RWMutex for concurrent RPC access.
 package cache
 
@@ -23,18 +25,23 @@ type PlayerData struct {
 	Pets        map[int64]*pet.Pet
 	Quests      map[int64]*quest.QuestProgress
 
-	dirtyChar   bool
-	dirtyItems  map[int64]bool
-	dirtySkills map[int64]bool
-	dirtyPets   map[int64]bool
-	dirtyQuests map[int64]bool
+	version     uint64
+	dirtyChar   uint64
+	dirtyItems  map[int64]uint64
+	dirtySkills map[int64]uint64
+	dirtyPets   map[int64]uint64
+	dirtyQuests map[int64]uint64
 
 	deletedItems  []int64
 	deletedSkills []int64
 	deletedPets   []int64
 	deletedQuests []int64
 
-	mu sync.RWMutex
+	evictAfterSave bool
+	storedWallet   []int64
+
+	mu     sync.RWMutex
+	saveMu sync.Mutex
 }
 
 func NewPlayerData(charID int64) *PlayerData {
@@ -44,17 +51,17 @@ func NewPlayerData(charID int64) *PlayerData {
 		Skills:      make(map[int64]*skill.CharacterSkill),
 		Pets:        make(map[int64]*pet.Pet),
 		Quests:      make(map[int64]*quest.QuestProgress),
-		dirtyItems:  make(map[int64]bool),
-		dirtySkills: make(map[int64]bool),
-		dirtyPets:   make(map[int64]bool),
-		dirtyQuests: make(map[int64]bool),
+		dirtyItems:  make(map[int64]uint64),
+		dirtySkills: make(map[int64]uint64),
+		dirtyPets:   make(map[int64]uint64),
+		dirtyQuests: make(map[int64]uint64),
 	}
 }
 
 func (p *PlayerData) IsDirty() bool {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
-	return p.dirtyChar ||
+	return p.dirtyChar != 0 ||
 		len(p.dirtyItems) > 0 ||
 		len(p.dirtySkills) > 0 ||
 		len(p.dirtyPets) > 0 ||
@@ -65,14 +72,19 @@ func (p *PlayerData) IsDirty() bool {
 		len(p.deletedQuests) > 0
 }
 
+func (p *PlayerData) nextVersion() uint64 {
+	p.version++
+	return p.version
+}
+
 func (p *PlayerData) ClearDirty() {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	p.dirtyChar = false
-	p.dirtyItems = make(map[int64]bool)
-	p.dirtySkills = make(map[int64]bool)
-	p.dirtyPets = make(map[int64]bool)
-	p.dirtyQuests = make(map[int64]bool)
+	p.dirtyChar = 0
+	p.dirtyItems = make(map[int64]uint64)
+	p.dirtySkills = make(map[int64]uint64)
+	p.dirtyPets = make(map[int64]uint64)
+	p.dirtyQuests = make(map[int64]uint64)
 	p.deletedItems = nil
 	p.deletedSkills = nil
 	p.deletedPets = nil
@@ -83,7 +95,7 @@ func (p *PlayerData) SetCharacter(char *character.Character) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.Character = char
-	p.dirtyChar = true
+	p.dirtyChar = p.nextVersion()
 }
 
 func (p *PlayerData) GetCharacter() *character.Character {
@@ -95,14 +107,14 @@ func (p *PlayerData) GetCharacter() *character.Character {
 func (p *PlayerData) MarkCharacterDirty() {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	p.dirtyChar = true
+	p.dirtyChar = p.nextVersion()
 }
 
 func (p *PlayerData) SetItem(it *item.Item) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.Items[it.ID] = it
-	p.dirtyItems[it.ID] = true
+	p.dirtyItems[it.ID] = p.nextVersion()
 }
 
 func (p *PlayerData) GetItem(id int64) *item.Item {
@@ -139,7 +151,7 @@ func (p *PlayerData) SetSkill(sk *skill.CharacterSkill) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.Skills[sk.ID] = sk
-	p.dirtySkills[sk.ID] = true
+	p.dirtySkills[sk.ID] = p.nextVersion()
 }
 
 func (p *PlayerData) GetSkill(id int64) *skill.CharacterSkill {
@@ -176,7 +188,7 @@ func (p *PlayerData) SetPet(pt *pet.Pet) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.Pets[pt.ID] = pt
-	p.dirtyPets[pt.ID] = true
+	p.dirtyPets[pt.ID] = p.nextVersion()
 }
 
 func (p *PlayerData) GetPet(id int64) *pet.Pet {
@@ -213,7 +225,7 @@ func (p *PlayerData) SetQuest(q *quest.QuestProgress) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.Quests[q.ID] = q
-	p.dirtyQuests[q.ID] = true
+	p.dirtyQuests[q.ID] = p.nextVersion()
 }
 
 func (p *PlayerData) GetQuest(id int64) *quest.QuestProgress {
@@ -244,58 +256,4 @@ func (p *PlayerData) AddQuestWithoutDirty(q *quest.QuestProgress) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.Quests[q.ID] = q
-}
-
-type DirtySnapshot struct {
-	Character     *character.Character
-	DirtyChar     bool
-	DirtyItems    map[int64]*item.Item
-	DirtySkills   map[int64]*skill.CharacterSkill
-	DirtyPets     map[int64]*pet.Pet
-	DirtyQuests   map[int64]*quest.QuestProgress
-	DeletedItems  []int64
-	DeletedSkills []int64
-	DeletedPets   []int64
-	DeletedQuests []int64
-}
-
-func (p *PlayerData) GetDirtySnapshot() *DirtySnapshot {
-	p.mu.RLock()
-	defer p.mu.RUnlock()
-
-	snapshot := &DirtySnapshot{
-		Character:     p.Character,
-		DirtyChar:     p.dirtyChar,
-		DirtyItems:    make(map[int64]*item.Item),
-		DirtySkills:   make(map[int64]*skill.CharacterSkill),
-		DirtyPets:     make(map[int64]*pet.Pet),
-		DirtyQuests:   make(map[int64]*quest.QuestProgress),
-		DeletedItems:  append([]int64{}, p.deletedItems...),
-		DeletedSkills: append([]int64{}, p.deletedSkills...),
-		DeletedPets:   append([]int64{}, p.deletedPets...),
-		DeletedQuests: append([]int64{}, p.deletedQuests...),
-	}
-
-	for id := range p.dirtyItems {
-		if it, ok := p.Items[id]; ok {
-			snapshot.DirtyItems[id] = it
-		}
-	}
-	for id := range p.dirtySkills {
-		if sk, ok := p.Skills[id]; ok {
-			snapshot.DirtySkills[id] = sk
-		}
-	}
-	for id := range p.dirtyPets {
-		if pt, ok := p.Pets[id]; ok {
-			snapshot.DirtyPets[id] = pt
-		}
-	}
-	for id := range p.dirtyQuests {
-		if q, ok := p.Quests[id]; ok {
-			snapshot.DirtyQuests[id] = q
-		}
-	}
-
-	return snapshot
 }
