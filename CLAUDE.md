@@ -96,3 +96,10 @@ Pick the cheapest model that can do the subtask well (if using claude code):
 If a subagent realizes it needs a higher tier than itself, return to the parent.
 
 Parent owns final output and cross-spawn synthesis. User instructions override.
+
+## Production Goal
+
+- Goal: take this server to a production game that can be run as a business. Goal, cautions and audit findings: `docs/memory/production-goal.md`. Run the 18 staged prompts with the `prod` skill (`/prod N`); index: `docs/plans/2026-12-23_01_PRODUCTION_PROMPTS.md`.
+- Commercial rights to the client, art, game data and name are unconfirmed. Do not enable real payments or a public launch until the owner confirms them.
+- Do not expose the server to the internet before prompts 3 and 4 are done: the dashboard and admin API have no auth check.
+- Reply to the owner in Vietnamese.

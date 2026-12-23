@@ -1,0 +1,42 @@
+# Mục tiêu production và các lưu ý
+
+Chép từ project "Selfhost Vua Pháp Thuật (Magic Campus)" trên claude.ai ngày 2026-12-23. Đây là bản chụp, không tự cập nhật theo project.
+
+## Mục tiêu
+
+Dựng server riêng của Vua Pháp Thuật (Magic Campus) và đưa lên mức vận hành kinh doanh được. Việc cần làm được chia thành 18 prompt trong 5 giai đoạn: [PRODUCTION_PROMPTS](../plans/2026-12-23_01_PRODUCTION_PROMPTS.md).
+
+## Lưu ý chính
+
+- **Quyền thương mại chưa xác nhận.** Mã server là Apache 2.0. `DISCLAIMER.md` loại trừ client SWF, tài nguyên, client dịch ngược, Flash Player và có thể cả seed. Trước khi thu tiền cần có giấy phép, hoặc thay toàn bộ tên, client và nội dung.
+- **Chưa mở server ra internet trước khi xong prompt 3 và 4.** Tại commit `da07d97`, dashboard và API admin của server Go không kiểm tra đăng nhập.
+- **7 test đang lỗi** tại commit đó: pet 4, auth 1, chat 2.
+- `docs/details.md` đã cũ. Khi tài liệu khác mã, tin mã.
+- Prompt 12 (client mới không cần Flash) là phần lớn nhất, nên bắt đầu ngay sau prompt 2.
+
+Kết quả trên đến từ đọc mã và chạy build, vet, test. Chưa chạy hệ thống Docker và chưa mở client.
+
+## Trạng thái từng prompt
+
+Skill `prod` đọc và cập nhật bảng này. Trạng thái: chưa, một phần, xong, chờ chủ dự án.
+
+| # | Việc | Phụ thuộc | Trạng thái | Còn lại, đã kiểm chứng bằng gì |
+| --- | --- | --- | --- | --- |
+| 1 | Nền, test đỏ, CI | - | chưa | |
+| 2 | Kiểm kê quyền | - | chưa | |
+| 3 | Dashboard và API admin | 1 | chưa | |
+| 4 | Hạ tầng và secret | 3 | chưa | |
+| 5 | Tài khoản và đăng nhập | 4 | chưa | |
+| 6 | Toàn vẹn dữ liệu | 1 | chưa | |
+| 7 | Sổ cái và nhật ký GM | 6 | chưa | |
+| 8 | Phạm vi mở server | 1 | chưa | |
+| 9 | Thư | 7, 8 | chưa | |
+| 10 | Gift code, xếp hạng, hỗ trợ | 9 | chưa | |
+| 11 | Tính năng lớn | 8, 9 | chưa | |
+| 12 | Client mới | 2 | chưa | |
+| 13 | Thanh toán | 7 | chưa | |
+| 14 | Tuân thủ | 5 | chưa | |
+| 15 | Giám sát và sao lưu | 6, 7 | chưa | |
+| 16 | Thử tải, chống gian lận | 6, 15 | chưa | |
+| 17 | Triển khai | 4, 15, 16 | chưa | |
+| 18 | Quyết định mở | tất cả | chưa | |

@@ -198,6 +198,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 
 ## Tooling & Roadmap
 
+- [Production Goal & Cautions](memory/production-goal.md) — goal, commercial-rights status, audit findings, link to the 18 production prompts.
 - [Development Roadmap](memory/development-roadmap.md) — 12-phase roadmap status as of 2026-04-04.
 
 ## Monitoring

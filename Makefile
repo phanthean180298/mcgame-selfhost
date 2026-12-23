@@ -1,6 +1,6 @@
 # MCGame Server Makefile
 
-.PHONY: all build test test-verbose test-coverage test-race clean run help game
+.PHONY: all build check test test-verbose test-coverage test-race clean run help game
 
 # Go parameters
 GOCMD=go
@@ -67,6 +67,13 @@ test-center: ## Run center service tests
 
 test-errors: ## Run error package tests
 	$(GOTEST) -v ./pkg/errors/...
+
+check: ## Build, vet and test, printing failures only
+	@mkdir -p bin
+	@$(GOBUILD) -o $(BINARY_PATH) $(MAIN_PATH)
+	@$(GOVET) ./...
+	@if $(GOTEST) ./... > bin/check.log 2>&1; then echo "check: all tests passed"; \
+	else grep -E '^(FAIL|panic:)|^ *--- FAIL|_test\.go:[0-9]+:' bin/check.log | head -60; echo "full log: bin/check.log"; exit 1; fi
 
 ## Lint and vet
 vet: ## Run go vet
