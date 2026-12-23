@@ -158,7 +158,7 @@ func (s *Service) RuneSet(ctx context.Context, charID int64, bagPos, holePos, ba
 	if tpl == nil {
 		return nil, ErrRuneNoGameData
 	}
-	if tpl.Kind != bagKindForType(bagType) {
+	if tpl.Kind != bagKindForType(bagType) || slotIdx%2 != bagType {
 		return nil, ErrRuneKindMismatch
 	}
 
@@ -176,7 +176,7 @@ func (s *Service) RuneSet(ctx context.Context, charID int64, bagPos, holePos, ba
 	wire, setErr := s.slotWriter.SetRuneSlot(ctx, charID, decoPosition, slotIdx, runeID)
 	if setErr != nil {
 		s.refundRune(ctx, charID, bagType, runeID, key)
-		return nil, fmt.Errorf("rune: write deco slot: %w", setErr)
+		return nil, setErr
 	}
 	return wire, nil
 }

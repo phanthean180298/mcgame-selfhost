@@ -12,6 +12,7 @@ package mount
 
 import (
 	"context"
+	"fmt"
 	"math/rand"
 )
 
@@ -55,6 +56,8 @@ func feedCount(mode int) int {
 
 func (s *Service) AddMountExp(ctx context.Context, charID int64, count int) (map[string]any, error) {
 	count = feedCount(count)
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -89,10 +92,13 @@ func (s *Service) AddMountExp(ctx context.Context, charID int64, count int) (map
 }
 
 func (s *Service) AddMountUpExp(ctx context.Context, charID int64) (map[string]any, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	state, err := s.loadState(ctx, charID)
 	if err != nil {
 		return nil, err
 	}
+	s.renewLuck(state)
 	if s.gameData == nil {
 		return nil, ErrMaxRank
 	}
@@ -152,4 +158,13 @@ func (s *Service) AddMountUpExp(ctx context.Context, charID int64) (map[string]a
 		"addExp":  luckyGain,
 		"addRate": state.AddRate,
 	}, nil
+}
+
+func (s *Service) renewLuck(state *MountState) {
+	now := s.nowFunc()
+	day := fmt.Sprintf("%d|%d|%d", int(now.Month())-1, now.Day(), int(now.Weekday()))
+	if state.AddRateDay != day {
+		state.AddRateDay = day
+		state.AddRate = 0
+	}
 }

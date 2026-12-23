@@ -58,10 +58,6 @@ func (h *questItemEffectHandler) Apply(ctx context.Context, uctx *UseContext, ch
 		return result, nil
 	}
 
-	if h.petBagHandler != nil && h.petBagHandler.CanHandle(tpl) {
-		return h.petBagHandler.Apply(ctx, uctx, char, it, tpl)
-	}
-
 	if points := (&pointEffectHandler{service: h.service}); points.CanHandle(tpl) {
 		return points.Apply(ctx, uctx, char, it, tpl)
 	}
@@ -72,6 +68,10 @@ func (h *questItemEffectHandler) Apply(ctx context.Context, uctx *UseContext, ch
 
 	if stones := (&stoneBagEffectHandler{service: h.service}); stones.CanHandle(tpl) {
 		return stones.Apply(ctx, uctx, char, it, tpl)
+	}
+
+	if h.petBagHandler != nil && h.petBagHandler.CanHandle(tpl) {
+		return h.petBagHandler.Apply(ctx, uctx, char, it, tpl)
 	}
 
 	return nil, pkgerrors.ErrCannotUseItem

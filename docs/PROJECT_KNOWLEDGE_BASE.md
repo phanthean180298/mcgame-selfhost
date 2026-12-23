@@ -232,4 +232,5 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Pet stones and talents](memory/pet-stones-talents.md) — Tụ Linh Bảo Thạch, Thiên Phú Pet: rules, stats, stone bags.
 - [Runes](memory/runes.md) — Phù Văn: places, stats, exchange, rune bags.
 - [Real souls](memory/real-soul.md) — Chân Hồn Thần Thú: tree, forms, fragments, pet stats.
+- [Mounts and magic crystals](memory/mounts-crystals.md) — mount stats, luck, forms, crystal panel pushes.
 - [Features opened for the H5 build](memory/h5-night-features.md) — what works, what is a guess, what lacks data.

@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sync"
 
 	domainchar "mcgame-server/internal/domain/character"
 	domainfeature "mcgame-server/internal/domain/statfeature"
@@ -20,17 +21,17 @@ const (
 )
 
 var (
-	ErrInvalidIndex      = errors.New("invalid crystal index")
-	ErrInvalidAmount     = errors.New("invalid power amount")
-	ErrInvalidPointType  = errors.New("invalid point type")
-	ErrSlotInactive      = errors.New("slot not activated")
-	ErrSlotAlreadyActive = errors.New("slot already activated")
-	ErrSlotMaxLevel      = errors.New("slot at max level")
-	ErrSlotFull          = errors.New("slot full")
-	ErrSlotEmpty         = errors.New("slot empty")
-	ErrInsufficientRec   = errors.New("not enough recovery dust")
-	ErrInsufficientPre   = errors.New("not enough permanent crystal points")
-	ErrInsufficientLimit = errors.New("not enough limit crystal points")
+	ErrInvalidIndex      = errors.New("Hồ Năng Lượng không hợp lệ")
+	ErrInvalidAmount     = errors.New("Số điểm không hợp lệ")
+	ErrInvalidPointType  = errors.New("Loại điểm không hợp lệ")
+	ErrSlotInactive      = errors.New("Hồ Năng Lượng này chưa được kích hoạt")
+	ErrSlotAlreadyActive = errors.New("Hồ Năng Lượng này đã được kích hoạt")
+	ErrSlotMaxLevel      = errors.New("Hồ Năng Lượng đã đạt cấp cao nhất")
+	ErrSlotFull          = errors.New("Số Pha Lê vượt quá sức chứa của Hồ Năng Lượng")
+	ErrSlotEmpty         = errors.New("Hồ Năng Lượng này chưa có Pha Lê để thu hồi")
+	ErrInsufficientRec   = errors.New("Bụi Ảo Năng không đủ")
+	ErrInsufficientPre   = errors.New("Pha Lê Vĩnh Hằng không đủ")
+	ErrInsufficientLimit = errors.New("Pha Lê Cực Hạn không đủ")
 )
 
 type CharacterAccessor interface {
@@ -42,6 +43,7 @@ type Service struct {
 	repo   domainfeature.Repository
 	chars  CharacterAccessor
 	logger *zap.Logger
+	mu     sync.Mutex
 }
 
 func NewService(repo domainfeature.Repository, chars CharacterAccessor, logger *zap.Logger) *Service {
@@ -110,6 +112,9 @@ func (s *Service) Activate(ctx context.Context, charID int64, slot int) (Mutatio
 	}
 	cost, _ := ActivateCost(slot)
 
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	char, err := s.loadCharacter(ctx, charID)
 	if err != nil {
 		return MutationResult{}, err
@@ -148,6 +153,9 @@ func (s *Service) LevelUp(ctx context.Context, charID int64, slot int) (Mutation
 	if !validSlot(slot) {
 		return MutationResult{}, ErrInvalidIndex
 	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
 
 	char, err := s.loadCharacter(ctx, charID)
 	if err != nil {
@@ -199,6 +207,9 @@ func (s *Service) AddPower(ctx context.Context, charID int64, slot, amount int, 
 	if pointType != PointTypePower && pointType != PointTypeSoul {
 		return MutationResult{}, ErrInvalidPointType
 	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
 
 	char, err := s.loadCharacter(ctx, charID)
 	if err != nil {
@@ -257,6 +268,9 @@ func (s *Service) Recover(ctx context.Context, charID int64, slot int) (Mutation
 	if !validSlot(slot) {
 		return MutationResult{}, ErrInvalidIndex
 	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
 
 	char, err := s.loadCharacter(ctx, charID)
 	if err != nil {

@@ -21,7 +21,6 @@ type testRepository struct {
 	progression    *domainfeature.CharacterProgression
 	characterState []*domainfeature.CharacterFeatureState
 	petState       []*domainfeature.PetFeatureState
-	activeMount    *domainfeature.ActiveMount
 }
 
 func (r *testRepository) GetCharacterProgression(ctx context.Context, charID int64) (*domainfeature.CharacterProgression, error) {
@@ -49,7 +48,7 @@ func (r *testRepository) UpsertPetFeatureState(ctx context.Context, state *domai
 }
 
 func (r *testRepository) GetActiveMount(ctx context.Context, charID int64) (*domainfeature.ActiveMount, error) {
-	return r.activeMount, nil
+	return nil, nil
 }
 
 func (r *testRepository) PPVEChallengeNextFloor(_ context.Context, _ int64, _ int, _ int, _ string) (*domainfeature.PPVEChallengeResult, error) {
@@ -67,10 +66,10 @@ func TestAggregateCharacterStatBonusesAppliesMultipleSystems(t *testing.T) {
 		},
 		characterState: []*domainfeature.CharacterFeatureState{
 			{CharacterID: 7, FeatureKey: domainfeature.FeatureMagicArray, State: map[string]interface{}{"starsNow": map[string]interface{}{"0": 2, "1": 1}}},
+			{CharacterID: 7, FeatureKey: domainfeature.FeatureMount, State: map[string]interface{}{"lv": 2, "upLv": 0}},
 			{CharacterID: 7, FeatureKey: domainfeature.FeatureExplorerMedal, State: map[string]interface{}{"info": "1|0"}},
 			{CharacterID: 7, FeatureKey: domainfeature.FeatureWarSprite, State: map[string]interface{}{"wObj": map[string]interface{}{"1": 1101}, "bObj": map[string]interface{}{"1": 2110}}},
 		},
-		activeMount: &domainfeature.ActiveMount{CharacterID: 7, MountID: 1, Level: 2, IsActive: true},
 	}
 
 	service := NewService(repo, zap.NewNop())
@@ -561,4 +560,27 @@ func loadTestManager(t *testing.T, tables map[string][]map[string]interface{}) *
 	}
 
 	return manager
+}
+
+func TestMountRankAndFormsRaiseTheMountOnly(t *testing.T) {
+	service := NewService(&testRepository{}, zap.NewNop())
+	service.SetGameDataManager(loadTestManager(t, map[string][]map[string]interface{}{
+		models.TableMount: {
+			{"id": 1, "type": 1, "level": 10, "life_basic": 1000},
+			{"id": 21, "type": 2, "level": 0, "dress_id": 1},
+			{"id": 22, "type": 2, "level": 1, "life_per": 2},
+		},
+		models.TableMountDress: {
+			{"id": 6, "life_basic": 500},
+			{"id": 7, "life_per": 8},
+			{"id": 8, "life_basic": 9000},
+		},
+	}))
+	bonuses := domainchar.NewEquipmentStatBonuses()
+	service.applyMountBonus(&bonuses, map[string]interface{}{
+		"lv": 10, "upLv": 1, "extraDresses": map[string]interface{}{"6": 1, "7": 99999999999999.0, "8": 1000.0},
+	})
+	if got := bonuses.Flat[domainchar.PropMaxHP]; got != 1650 {
+		t.Fatalf("mount hp = %d, want 1650 = (1000+500) x 1.10", got)
+	}
 }

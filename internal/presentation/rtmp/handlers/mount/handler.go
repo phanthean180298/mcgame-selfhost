@@ -16,6 +16,7 @@ import (
 
 	appmount "mcgame-server/internal/application/mount"
 	"mcgame-server/internal/infrastructure/rtmp"
+	"mcgame-server/internal/presentation/rtmp/utils"
 
 	"go.uber.org/zap"
 )
@@ -24,6 +25,8 @@ type Handler struct {
 	service    *appmount.Service
 	scene      SceneBroadcaster
 	appearance DismountAppearance
+	stats      utils.StatRefreshService
+	characters CharacterProvider
 	logger     *zap.Logger
 }
 
@@ -81,9 +84,10 @@ func (h *Handler) AddMountExp(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	}
 	payload, err := h.service.AddMountExp(ctx.Context, charID, count)
 	if err != nil {
-		return rtmp.ErrorToResponse(err), nil
+		return h.refuse(ctx, "addMountExp", charID, err)
 	}
 	_ = ctx.Connection.SendCallback("onAddMountExp", payload)
+	h.refreshStats(ctx, charID)
 	return nil, nil
 }
 
@@ -94,9 +98,10 @@ func (h *Handler) AddMountUpExp(ctx *rtmp.RPCContext, args []interface{}) (inter
 	}
 	payload, err := h.service.AddMountUpExp(ctx.Context, charID)
 	if err != nil {
-		return rtmp.ErrorToResponse(err), nil
+		return h.refuse(ctx, "addMountUpExp", charID, err)
 	}
 	_ = ctx.Connection.SendCallback("onAddMountExp", payload)
+	h.refreshStats(ctx, charID)
 	return nil, nil
 }
 
@@ -112,10 +117,12 @@ func (h *Handler) RenewMount(ctx *rtmp.RPCContext, args []interface{}) (interfac
 	if err != nil {
 		return nil, nil
 	}
-	expiry, err := h.service.RenewMount(ctx.Context, charID, dressID)
+	expiry, gold, err := h.service.RenewMount(ctx.Context, charID, dressID)
 	if err != nil {
-		return rtmp.ErrorToResponse(err), nil
+		return h.refuse(ctx, "renewMount", charID, err)
 	}
+	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"gold": gold})
+	h.refreshStats(ctx, charID)
 	return map[string]interface{}{"id": dressID, "time": expiry}, nil
 }
 

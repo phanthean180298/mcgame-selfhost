@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"sort"
 	"strconv"
+	"sync"
 	"time"
 
 	appitem "mcgame-server/internal/application/item"
@@ -28,16 +29,18 @@ const (
 	mountUpLevItemTID    = 3805
 	advMountUpLevItemTID = 6273
 	advUpLevThreshold    = 8
+	renewPeriod          = 30 * 24 * time.Hour
 	mountInfoFallback    = `{"addRate":0,"addRateDay":"0|0|0","dressData":{},"exp":0,"getDate":0,"lv":0,"upLv":0,"useDress":-1}`
 )
 
 var (
-	ErrCharacterNotFound = errors.New("không tìm thấy nhân vật")
-	ErrDressNotOwned     = errors.New("chưa sở hữu hình ảnh thú cưỡi này")
-	ErrInsufficientItem  = errors.New("không đủ vật phẩm")
-	ErrInsufficientGold  = errors.New("không đủ vàng")
-	ErrMaxLevel          = errors.New("thú cưỡi đã đạt cấp tối đa")
-	ErrMaxRank           = errors.New("thú cưỡi đã đạt cảnh giới tối đa")
+	ErrCharacterNotFound = errors.New("Không tìm thấy nhân vật")
+	ErrDressNotOwned     = errors.New("Chưa sở hữu hình ảnh thú cưỡi này")
+	ErrInsufficientItem  = errors.New("Không đủ vật phẩm")
+	ErrInsufficientGold  = errors.New("Không đủ vàng")
+	ErrDressPermanent    = errors.New("Hình dạng này đã có vĩnh viễn")
+	ErrMaxLevel          = errors.New("Thú cưỡi đã đạt cấp tối đa")
+	ErrMaxRank           = errors.New("Thú cưỡi đã đạt cảnh giới tối đa")
 )
 
 type Service struct {
@@ -47,6 +50,7 @@ type Service struct {
 	gameData    *gamedata.Manager
 	nowFunc     func() time.Time
 	logger      *zap.Logger
+	mu          sync.Mutex
 }
 
 func NewService(featureRepo domainfeature.Repository, charRepo domainchar.Repository, gameData *gamedata.Manager, logger *zap.Logger) *Service {
@@ -130,6 +134,7 @@ func (s *Service) MountInfoForLogin(ctx context.Context, charID int64) string {
 		s.logger.Warn("mount: login load failed", zap.Int64("char_id", charID), zap.Error(err))
 		return mountInfoFallback
 	}
+	s.renewLuck(state)
 	return s.mountInfoJSON(state)
 }
 
@@ -163,6 +168,7 @@ func (s *Service) GetMountList(ctx context.Context, charID int64) (map[string]an
 	if err != nil {
 		return nil, err
 	}
+	s.renewLuck(state)
 	owned := s.ownedDresses(state)
 	ids := make([]int, 0, len(owned))
 	for id := range owned {
@@ -201,37 +207,47 @@ func (s *Service) CheckHaveMount(ctx context.Context, charID int64) (int, error)
 	return 0, nil
 }
 
-func (s *Service) RenewMount(ctx context.Context, charID int64, dressID int) (int64, error) {
+func (s *Service) RenewMount(ctx context.Context, charID int64, dressID int) (int64, int64, error) {
 	dress := s.dressTemplate(dressID)
-	if dress == nil {
-		return 0, ErrDressNotOwned
+	if dress == nil || dress.Gold <= 0 {
+		return 0, 0, ErrDressNotOwned
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	state, err := s.loadState(ctx, charID)
+	if err != nil {
+		return 0, 0, err
+	}
+	key := strconv.Itoa(dressID)
+	if state.ExtraDresses[key] == permanentExpiry {
+		return 0, 0, ErrDressPermanent
 	}
 	char, err := s.charRepo.FindByID(ctx, charID)
 	if err != nil {
-		return 0, err
+		return 0, 0, err
 	}
 	if char == nil {
-		return 0, ErrCharacterNotFound
+		return 0, 0, ErrCharacterNotFound
 	}
 	cost := int64(dress.Gold)
 	if char.Gold < cost {
-		return 0, ErrInsufficientGold
+		return 0, 0, ErrInsufficientGold
 	}
 	char.Gold -= cost
 	if err := s.charRepo.Update(ctx, char); err != nil {
-		return 0, fmt.Errorf("mount: deduct gold: %w", err)
+		return 0, 0, fmt.Errorf("mount: deduct gold: %w", err)
 	}
 
-	state, err := s.loadState(ctx, charID)
-	if err != nil {
-		return 0, err
+	start := s.nowFunc()
+	if left := time.UnixMilli(state.ExtraDresses[key]); left.After(start) {
+		start = left
 	}
-	expiry := s.nowFunc().Add(30 * 24 * time.Hour).UnixMilli()
-	state.ExtraDresses[strconv.Itoa(dressID)] = expiry
+	expiry := start.Add(renewPeriod).UnixMilli()
+	state.ExtraDresses[key] = expiry
 	if err := s.saveState(ctx, charID, state); err != nil {
-		return 0, err
+		return 0, 0, err
 	}
-	return expiry, nil
+	return expiry, char.Gold, nil
 }
 
 func (s *Service) dressTemplate(dressID int) *gamedataMountDress {

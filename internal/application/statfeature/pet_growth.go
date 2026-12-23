@@ -70,7 +70,7 @@ type ContractStep struct {
 }
 
 func (s *Service) growthState(ctx context.Context, charID int64, feature string) (map[string]interface{}, error) {
-	_, states, _, err := s.loadCharacterState(ctx, charID)
+	_, states, err := s.loadCharacterState(ctx, charID)
 	if err != nil {
 		return nil, err
 	}

@@ -5,6 +5,7 @@ package magiccrystal
 import (
 	appmagiccrystal "mcgame-server/internal/application/magiccrystal"
 	"mcgame-server/internal/infrastructure/rtmp"
+	"mcgame-server/internal/presentation/rtmp/utils"
 
 	"go.uber.org/zap"
 )
@@ -12,6 +13,9 @@ import (
 type Handler struct {
 	logger  *zap.Logger
 	service *appmagiccrystal.Service
+
+	stats      utils.StatRefreshService
+	characters CharacterProvider
 }
 
 func NewHandler(logger *zap.Logger) *Handler {

@@ -35,10 +35,11 @@ func (h *Handler) MagicCrystalActive(ctx *rtmp.RPCContext, args []interface{}) (
 	}
 	result, err := h.service.Activate(ctx.Context, charID, slot)
 	if err != nil {
-		h.logger.Error("MagicCrystalActive failed", zap.Int64("character_id", charID), zap.Int("slot", slot), zap.Error(err))
-		return errResponse(genericFailureMessage), nil
+		return h.refuse(ctx, "MagicCrystalActive", charID, err)
 	}
 	h.pushDeltas(ctx, result.Deltas)
+	h.pushPanel(ctx)
+	h.refreshStats(ctx, charID)
 	return successResponse(result.Crystal, nil), nil
 }
 
@@ -64,10 +65,11 @@ func (h *Handler) MagicCrystalUp(ctx *rtmp.RPCContext, args []interface{}) (inte
 	}
 	result, err := h.service.LevelUp(ctx.Context, charID, slot)
 	if err != nil {
-		h.logger.Error("MagicCrystalUp failed", zap.Int64("character_id", charID), zap.Int("slot", slot), zap.Error(err))
-		return errResponse(genericFailureMessage), nil
+		return h.refuse(ctx, "MagicCrystalUp", charID, err)
 	}
 	h.pushDeltas(ctx, result.Deltas)
+	h.pushPanel(ctx)
+	h.refreshStats(ctx, charID)
 	return successResponse(result.Crystal, nil), nil
 }
 
@@ -101,10 +103,11 @@ func (h *Handler) MagicCrystalAddPower(ctx *rtmp.RPCContext, args []interface{})
 	}
 	result, err := h.service.AddPower(ctx.Context, charID, slot, amount, pointType)
 	if err != nil {
-		h.logger.Error("MagicCrystalAddPower failed", zap.Int64("character_id", charID), zap.Int("slot", slot), zap.Error(err))
-		return errResponse(genericFailureMessage), nil
+		return h.refuse(ctx, "MagicCrystalAddPower", charID, err)
 	}
 	h.pushDeltas(ctx, result.Deltas)
+	h.pushPanel(ctx)
+	h.refreshStats(ctx, charID)
 	extras := map[string]interface{}{
 		"amount":     amount,
 		"point_type": pointType,
@@ -134,10 +137,11 @@ func (h *Handler) MagicCrystalRecovery(ctx *rtmp.RPCContext, args []interface{})
 	}
 	result, err := h.service.Recover(ctx.Context, charID, slot)
 	if err != nil {
-		h.logger.Error("MagicCrystalRecovery failed", zap.Int64("character_id", charID), zap.Int("slot", slot), zap.Error(err))
-		return errResponse(genericFailureMessage), nil
+		return h.refuse(ctx, "MagicCrystalRecovery", charID, err)
 	}
 	h.pushDeltas(ctx, result.Deltas)
+	h.pushPanel(ctx)
+	h.refreshStats(ctx, charID)
 	return successResponse(result.Crystal, nil), nil
 }
 

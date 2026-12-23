@@ -23,7 +23,7 @@ func (s *Service) AggregateCharacterStatBonuses(ctx context.Context, charID int6
 		return bonuses
 	}
 
-	progression, featureStates, activeMount, err := s.loadCharacterState(ctx, charID)
+	progression, featureStates, err := s.loadCharacterState(ctx, charID)
 	if err != nil {
 		if s.logger != nil {
 			s.logger.Warn("Failed to aggregate stat feature bonuses",
@@ -38,7 +38,7 @@ func (s *Service) AggregateCharacterStatBonuses(ctx context.Context, charID int6
 		s.applySoulBonus(&bonuses, progression.SoulLevel)
 	}
 
-	s.applyMountBonus(&bonuses, activeMount)
+	s.applyMountBonus(&bonuses, featureStates[domainfeature.FeatureMount])
 	s.applyMagicArrayBonus(&bonuses, featureStates[domainfeature.FeatureMagicArray])
 	applyPraBuffBonus(&bonuses, featureStates[domainfeature.FeaturePraBuff])
 	s.applyStarsBonus(&bonuses, featureStates[domainfeature.FeatureStars])
@@ -103,42 +103,6 @@ func (s *Service) applySoulBonus(bonuses *domainchar.EquipmentStatBonuses, soulL
 	}
 	for index, rawProp := range propIDs {
 		applyCharacterPropBonus(bonuses, int(rawProp), propValues[index])
-	}
-}
-
-func (s *Service) applyMountBonus(bonuses *domainchar.EquipmentStatBonuses, activeMount *domainfeature.ActiveMount) {
-	if bonuses == nil || activeMount == nil || !activeMount.IsActive || s.gameDataManager == nil {
-		return
-	}
-
-	template := s.gameDataManager.GetMount(activeMount.MountID)
-	if template == nil || int(template.Level) != activeMount.Level {
-		template = s.gameDataManager.FindMountByTypeAndLevel(activeMount.MountID, activeMount.Level)
-	}
-	if template == nil {
-		return
-	}
-
-	applyCharacterPropBonus(bonuses, domainchar.PropMaxHP, template.LifeBasic)
-	applyCharacterPropBonus(bonuses, domainchar.PropAttack, template.PhyAttackBasic)
-	applyCharacterPropBonus(bonuses, domainchar.PropMagicAttack, template.MagAttackBasic)
-	applyCharacterPropBonus(bonuses, domainchar.PropDefense, template.PhyDefenseBasic)
-	applyCharacterPropBonus(bonuses, domainchar.PropMagicDef, template.MagDefenseBasic)
-
-	if template.LifePer != 0 {
-		bonuses.AddPercent(domainchar.PropMaxHP, int(math.Round(template.LifePer)))
-	}
-	if template.PhyAttackPer != 0 {
-		bonuses.AddPercent(domainchar.PropAttack, int(math.Round(template.PhyAttackPer)))
-	}
-	if template.MagAttackPer != 0 {
-		bonuses.AddPercent(domainchar.PropMagicAttack, int(math.Round(template.MagAttackPer)))
-	}
-	if template.PhyDefensePer != 0 {
-		bonuses.AddPercent(domainchar.PropDefense, int(math.Round(template.PhyDefensePer)))
-	}
-	if template.MagDefensePer != 0 {
-		bonuses.AddPercent(domainchar.PropMagicDef, int(math.Round(template.MagDefensePer)))
 	}
 }
 
