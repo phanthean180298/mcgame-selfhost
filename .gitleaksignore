@@ -1,0 +1,15 @@
+# Checked by hand 2026-12-23: Supabase's public demo keys, the MD5 of the old default secondary
+# password (prompt 5 removes it), property names, and a test value. No live secret.
+76ffdc4adc59fedc39a46715d3cc7244c09a1554:internal/infrastructure/adminhttp/auth_test.go:generic-api-key:13
+8c516bdf8ee78d35134f479622c7473d6ee58388:dashboard/.env.example:generic-api-key:7
+8c516bdf8ee78d35134f479622c7473d6ee58388:dashboard/.env.example:generic-api-key:8
+8c516bdf8ee78d35134f479622c7473d6ee58388:docker/.env.example:generic-api-key:50
+8c516bdf8ee78d35134f479622c7473d6ee58388:docker/.env.example:generic-api-key:76
+8c516bdf8ee78d35134f479622c7473d6ee58388:docker/.env.example:jwt:22
+8c516bdf8ee78d35134f479622c7473d6ee58388:docker/.env.example:jwt:23
+8c516bdf8ee78d35134f479622c7473d6ee58388:internal/domain/auth/account.go:generic-api-key:18
+8c516bdf8ee78d35134f479622c7473d6ee58388:internal/domain/character/detail_props.go:generic-api-key:33
+8c516bdf8ee78d35134f479622c7473d6ee58388:internal/domain/character/detail_props.go:generic-api-key:34
+8c516bdf8ee78d35134f479622c7473d6ee58388:internal/domain/character/detail_props_test.go:generic-api-key:35
+8c516bdf8ee78d35134f479622c7473d6ee58388:internal/domain/magicweapon/properties.go:generic-api-key:14
+8c516bdf8ee78d35134f479622c7473d6ee58388:internal/domain/magicweapon/properties.go:generic-api-key:15

@@ -92,7 +92,7 @@ services:
       studio:
         condition: service_healthy
     ports:
-      - ${API_GW_HTTP_PORT:-${KONG_HTTP_PORT:-8000}}:8000/tcp
+      - ${ADMIN_BIND_ADDR:-127.0.0.1}:${API_GW_HTTP_PORT:-${KONG_HTTP_PORT:-8000}}:8000/tcp
     volumes:
       - ./volumes/api/envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
       - ./volumes/api/envoy/cds.yaml:/etc/envoy/cds.yaml:ro
@@ -554,8 +554,8 @@ services:
     image: supabase/supavisor:2.9.12
     restart: unless-stopped
     ports:
-      - ${POSTGRES_PORT}:5432
-      - ${POOLER_PROXY_PORT_TRANSACTION}:6543
+      - 127.0.0.1:${POSTGRES_PORT}:5432
+      - 127.0.0.1:${POOLER_PROXY_PORT_TRANSACTION}:6543
     volumes:
       - ./volumes/pooler/pooler.exs:/etc/pooler/pooler.exs:ro,z
     healthcheck:
@@ -619,14 +619,13 @@ services:
       mcgame-server:
         condition: service_started
     ports:
-      - ${ADMIN_DASHBOARD_PORT:-3000}:3000
+      - ${ADMIN_BIND_ADDR:-127.0.0.1}:${ADMIN_DASHBOARD_PORT:-3000}:3000
     volumes:
       - ../frontend/s/res:/app/frontend/s/res:ro
     environment:
       - GAME_SERVER_HTTP_URL=http://mcgame-server:8080
       - ADMIN_SERVER_API_URL=http://mcgame-server:8080
       - GM_ICON_DIR=/app/frontend/s/res
-      - GM_REDIS_URL=redis://redis:6379/0
       - NEXT_PUBLIC_SUPABASE_URL=${SUPABASE_PUBLIC_URL:-http://localhost:8000}
       - NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY:-${ANON_KEY}}
       - SUPABASE_INTERNAL_URL=http://api-gw:8000
@@ -637,9 +636,12 @@ services:
     container_name: mcgame-redis
     image: redis:7-alpine
     restart: unless-stopped
-    command: redis-server --appendonly yes
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - REDISCLI_AUTH=${REDIS_PASSWORD}
     ports:
-      - 6379:6379
+      - 127.0.0.1:${REDIS_LOCAL_PORT:-56379}:6379
     volumes:
       - redis-data:/data:Z
     healthcheck:
@@ -660,7 +662,7 @@ services:
       redis:
         condition: service_healthy
     ports:
-      - 2112:2112
+      - 127.0.0.1:2112:2112
     expose:
       - "1935"
       - "8080"
@@ -686,7 +688,7 @@ services:
       - MCGAME_DATABASE_MAX_CONNECTIONS=${GAME_DB_MAX_CONNECTIONS:-50}
       - MCGAME_REDIS_HOST=redis
       - MCGAME_REDIS_PORT=6379
-      - MCGAME_REDIS_PASSWORD=
+      - MCGAME_REDIS_PASSWORD=${REDIS_PASSWORD:-}
       - MCGAME_REDIS_DB=0
       - MCGAME_ADMIN_HTTP_HOST=0.0.0.0
       - MCGAME_ADMIN_HTTP_PORT=8080
@@ -709,8 +711,8 @@ services:
       mcgame-server:
         condition: service_started
     ports:
-      - 1935:1935
-      - 8888:80
+      - ${GAME_BIND_ADDR:-127.0.0.1}:1935:1935
+      - ${GAME_BIND_ADDR:-127.0.0.1}:8888:80
     volumes:
       - ./nginx/rtmp.conf:/etc/nginx/nginx.conf:ro
       - ../frontend/s:/usr/share/nginx/html/s:ro

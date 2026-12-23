@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This file is the single source of truth for AI coding assistants in this repo (Claude Code, Codex / `AGENTS.md`, GitHub Copilot / `.github/copilot-instructions.md` are all symlinks to it).
 
-**Project**: Go 1.23 game server for a Flash MMO client using RTMPE (encrypted RTMP) with AMF0 serialization.
+**Project**: Go 1.26 game server for a Flash MMO client using RTMPE (encrypted RTMP) with AMF0 serialization.
 
 ## Hard Rules
 

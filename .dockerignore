@@ -33,3 +33,13 @@ docs/tools/
 # Local config
 *.local.*
 .env
+
+# The server build needs only Go sources
+docs/
+frontend/
+dashboard/
+supabase/
+docker/
+temp/
+.agents/
+.claude/

@@ -1,8 +1,8 @@
 #!/bin/sh
-# make game <setup|up|down|reset>: the one compose stack (docker/docker-compose.yml) for dev and
+# make game <setup|up|db|down|reset>: the one compose stack (docker/docker-compose.yml) for dev and
 # prod. setup writes docker/.env with fresh secrets, up starts the database, applies migrations
 # (and the seeds on a fresh database) and starts every service, down stops them, reset wipes the
-# database and storage back to migrations plus seeds. CONFIRM=1 answers the questions.
+# database and storage back to migrations plus seeds. db only starts the database and migrates it. CONFIRM=1 answers the questions.
 
 set -e
 
@@ -70,6 +70,7 @@ setup() {
 	done
 	(cd "$dir" && sh utils/generate-keys.sh --update-env && sh utils/add-new-auth-keys.sh --update-env)
 	sed -i.old -e "s|^ADMIN_DASHBOARD_SECRET=.*$|ADMIN_DASHBOARD_SECRET=$(openssl rand -hex 32)|" "$env_file"
+	sed -i.old -e "s|^REDIS_PASSWORD=.*$|REDIS_PASSWORD=$(openssl rand -hex 32)|" "$env_file"
 	rm -f "$dir/.env.old" "$dir/docker-compose.yml.old"
 	echo "===> docker/.env is ready; start the stack with: make game up"
 }
@@ -134,10 +135,11 @@ reset() {
 case "$1" in
 	setup) setup ;;
 	up) up ;;
+	db) migrate ;;
 	down) down ;;
 	reset) reset ;;
 	*)
-		echo "usage: make game <setup|up|down|reset>"
+		echo "usage: make game <setup|up|db|down|reset>"
 		exit 2
 		;;
 esac

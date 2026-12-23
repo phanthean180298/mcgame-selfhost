@@ -11,7 +11,7 @@ go test ./internal/... 2>&1 | grep -E "^(ok|FAIL|---)" | sort | uniq -c
 ```
 
 - Builds only ever target `bin/` (`go build -o bin/<name> ./<pkg>`); never bare `go build ./...` for binaries.
-- **Baseline calibration**: this repo has known pre-existing test failures in `internal/application/pet`, `internal/presentation/rtmp/handlers/auth`, and `internal/presentation/rtmp/handlers/chat`. Compare the failure set before vs after the change; the deliverable is *zero new failures*. Never "fix" the baseline failures as a side effect — they are calibration, and touching them muddies the diff.
+- **Baseline**: every test passes since 2026-12-23. Any red test comes from your change; run `make check` before you finish.
 - If diagnostics (LSP) and `go build` disagree, `go build` wins. Stale diagnostics after multi-file changes are a known false alarm.
 
 ## 2. Contract spot-checks (read the code)
