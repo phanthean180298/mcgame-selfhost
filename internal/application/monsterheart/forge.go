@@ -3,7 +3,7 @@
 // Growing hearts and vessels: taking a heart out of an item, melting hearts into energy, fusing equal
 // hearts into the next colour, opening holes and raising a vessel. Money leaves the character before the
 // gain is stored and comes back when storing fails. A failed fusion loses its hearts unless a heart
-// crystal protected it. A missing crystal can be bought for gold, one for each try.
+// crystal protected it. The first hole of the first vessel costs nothing in the table. A missing crystal can be bought for gold, one for each try.
 package monsterheart
 
 import (
@@ -247,8 +247,11 @@ func (s *Service) HoleDiamonds(box, hole int) (Diamonds, error) {
 		return Diamonds{}, ErrInvalidHole
 	}
 	tpl := s.catalog.GetHeartHole(box*10 + hole)
-	if tpl == nil || tpl.Num <= 0 {
+	if tpl == nil || tpl.Num < 0 {
 		return Diamonds{}, ErrInvalidHole
+	}
+	if tpl.Num == 0 {
+		return Diamonds{}, nil
 	}
 	color, ok := diamondColorOf[int(tpl.Quality)]
 	if !ok {
@@ -270,7 +273,7 @@ func (s *Service) OpenHole(ctx context.Context, charID int64, box, hole int, wit
 			return ErrInvalidHole
 		}
 		if withGold {
-			if char.Gold < int64(tpl.Goldnum) || tpl.Goldnum <= 0 {
+			if tpl.Goldnum < 0 || char.Gold < int64(tpl.Goldnum) {
 				return ErrNoGold
 			}
 			char.Gold -= int64(tpl.Goldnum)

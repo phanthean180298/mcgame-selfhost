@@ -133,6 +133,9 @@ func (h *Handler) openWithDiamonds(ctx *rtmp.RPCContext, before *domainchar.Char
 	if !h.service.IsHoleClosed(ctx.Context, before.ID, box, hole) {
 		return appmonsterheart.ErrHoleOpen
 	}
+	if price.Count == 0 {
+		return h.openWithoutPrice(ctx, before.ID, box, hole)
+	}
 	if h.items == nil {
 		return errNoDiamonds
 	}
@@ -146,6 +149,14 @@ func (h *Handler) openWithDiamonds(ctx *rtmp.RPCContext, before *domainchar.Char
 		if _, backErr := h.items.AddItemWithBindAndColor(ctx.Context, before.ID, price.ItemID, spent[0].Item.ItemType, price.Count, spent[0].Item.IsBound, price.Color); backErr != nil {
 			h.logger.Error("diamonds not given back", zap.Int64("char_id", before.ID), zap.Int("count", price.Count), zap.Int("color", price.Color), zap.Error(backErr))
 		}
+		return err
+	}
+	return ctx.Connection.SendCallback("updateMonsterHeartBox", stateToWire(state)["data"])
+}
+
+func (h *Handler) openWithoutPrice(ctx *rtmp.RPCContext, charID int64, box, hole int) error {
+	state, _, err := h.service.OpenHole(ctx.Context, charID, box, hole, false)
+	if err != nil {
 		return err
 	}
 	return ctx.Connection.SendCallback("updateMonsterHeartBox", stateToWire(state)["data"])

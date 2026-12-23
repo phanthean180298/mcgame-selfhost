@@ -164,3 +164,20 @@ func TestFuseMeltAndRaise(t *testing.T) {
 		t.Fatalf("raise: %v", err)
 	}
 }
+
+type freeFirstHole struct{ tables }
+
+func (freeFirstHole) GetHeartHole(id int) *models.CreaturehPointTemplate {
+	return &models.CreaturehPointTemplate{ID: int64(id), ItemID: 16, Type: -1}
+}
+
+func TestAHoleWithoutPriceOpensForNothing(t *testing.T) {
+	service, owner := newForge(0, 0)
+	service.SetForge(freeFirstHole{}, owner)
+	if price, err := service.HoleDiamonds(1, 1); err != nil || price.Count != 0 {
+		t.Fatalf("price = %+v, %v", price, err)
+	}
+	if _, _, err := service.OpenHole(context.Background(), 1, 1, 1, true); err != nil {
+		t.Fatal(err)
+	}
+}

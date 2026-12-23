@@ -16,10 +16,23 @@ Guesses are marked **guess**: the client does not carry the original number.
 | Trials (Vùng Đất Rèn Luyện) | `internal/application/trials`, `handlers/activity/trials.go` | rewards from the client; battle opens from the panel. **Guess**: monster teams, levels 130–170, score = HP% left. Second weekly reward by gold refused (price unknown) |
 | PVP rooms (Chiến Trường Dũng Sĩ) | `internal/application/pvproom`, `handlers/pk/room.go`, `room_play.go`, `StartTeamPVPBattle` | rooms of three, matched by team size, level 50+. **Guess**: win 3 points, loss 1. In memory only; no medal and no weekly ranking yet. A fight between two rooms was tested in unit tests only |
 | Maze (Mê Trận) | `internal/application/maze`, `handlers/activity/maze*.go`, `handlers/scene/maze_gate.go` | board 6 x 9, events and weights from the data. The server makes the portals (ids 900000 + cell) and pushes them when the client calls `createBoss`. **Guess**: 1 entry a day, 3 free refreshes then 10 gold with 50% success, 3 skips, monster teams, quiz 0.5 x base experience per right answer, portal places. The quiz trusts the client's count, one answer at a time. Left out: discount shop and treasure cards (contents unknown), maze badge (no such item), merit for reborn players |
+| Festival games, crystal cards, Magic Fair (eight games) | `handlers/activity/minigame*.go`, `internal/application/minigame` | **Guess**: rewards, scoring rules, one play a day each. Results of the festival games come from the client |
+| Imprint book, explorer medal by gold | `internal/application/imprint`, `handlers/activity/imprint.go` | paid prices charged as gold x10; 500 gold = 10 medal levels (**guess**) |
+| Secret Realm, nine boss floors, gem contest | `application/treasurehunt`, `nineboss`, `handlers/activity` | **Guess**: teams, chest contents, prices, 5 points per gem |
+| Daily activity book | `internal/application/quest/diary.go`, `activity/daily_progress.go` | some tasks (tower 9-12, friend farm 28, group 34, fashion 42-48) are not counted |
+| Training course | `internal/application/training` | **Guess**: lasts one calendar month. Boxes 6524-6526 and 6734 cannot be opened yet |
+| Phantom tower | `internal/application/tower`, `handlers/activity/tower*.go` | **Guess**: guards level 60 + 1 per 3 floors, experience and essence chances. Taking a seat uses the first pet of each team, simulated, no replay |
+| Live quiz (Đố Vui) | `internal/application/quizshow` | 12:30 and 20:00, sign-up 5 minutes before (**guess**). A full round was not played |
+| Temporary bag | `handlers/item/tempbag_move.go`, `application/item/tempbag_login.go` | positions count from 1 |
+| Delete and restore a character | `handlers/auth/delete_character.go` | soft mark, never erased; needs the second password |
+| Decoration shapes | `application/dress/deco_show.go`, `handlers/dress/deco_show.go` | vessels, owned shapes and character runes now add stats; runes in even places belong to the pet and add nothing yet |
+| Monster hearts (Ma Tâm) | `internal/application/monsterheart` | item `propl_num` = heart id, drops come from `data_tbl_creature_loot`. A combination needs every hole of its group filled, takes the weakest colour and is worth `p_num1` x summed talent x vessel ratio. **Guess**: a heart also adds its own stat; one crystal per protected try. Choice boxes 5842-5849, 5886, 5889, 5890 do not open |
 
 `Battle.OnEnded` runs once when a battle ends; `openMenuBattle` opens a battle that starts from a panel (daily boss, trials).
 
 Not done, data missing:
-- Monster hearts (Ma Tâm): nothing in the data drops or sells hearts, so merging, holes and boxes have no use yet.
 - Kỳ Linh: attribute lists and costs are in `QiLingPanel.as`, the maximum values are not.
 - Skill levels of a magic weapon are not written back to the weapon.
+- Daily login gift (`getLoginAward`): which row of the plan table is the gift is unknown.
+- Events that need a crowd at fixed hours: Quảng Trường Kỳ Thạch (41), Chiến Trường Tula (44), Tiêu Trừ Khoái Lạc (55).
+- Point lotteries stay off: Lật Bài Truyền Thuyết (40), Mileage Bingo (62).
