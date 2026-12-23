@@ -83,6 +83,7 @@ export function startApp(host: HTMLElement, { url, createView, createSocket }: A
     linkNote.hidden = !isReconnecting;
     place.inert = isReconnecting;
     if (!isReconnecting) return;
+    if (state.queue !== undefined) return setText(linkText, text("signIn.queue", { position: state.queue }));
     setText(linkText, state.play ? text("link.lost", { attempt: state.attempt + 1 }) : text("link.connecting"));
   };
 

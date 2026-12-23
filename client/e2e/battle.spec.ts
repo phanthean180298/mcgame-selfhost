@@ -16,8 +16,7 @@ test("a battle survives a lost connection and is fought to its end", async ({ br
   await player.findBattle();
   await player.shot("battle");
 
-  const attack = page.getByRole("button", { name: "Đánh", exact: true });
-  await expect(attack).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Đánh", exact: true })).toBeEnabled();
   await page.getByRole("button", { name: "Chiêu", exact: true }).tap();
   await player.shot("battle-skills");
   await page.getByRole("button", { name: "Quay lại" }).tap();
@@ -33,13 +32,7 @@ test("a battle survives a lost connection and is fought to its end", async ({ br
   await page.getByRole("button", { name: /^Chiêu số/ }).first().tap();
   await expect.poll(() => player.events.some((event) => event.event === "battle.round")).toBe(true);
   await player.shot("battle-hit");
-  await expect(async () => {
-    if (await proceed.isVisible()) return;
-    if (await attack.isEnabled({ timeout: 200 }).catch(() => false)) {
-      await attack.tap();
-    }
-    await expect(proceed).toBeVisible({ timeout: 500 });
-  }).toPass({ timeout: 60_000, intervals: [50] });
+  await player.fightOn();
   await player.shot("battle-end");
   await proceed.tap();
   await expect(page.locator(".battle")).toBeHidden();
@@ -52,6 +45,7 @@ test("a battle survives a lost connection and is fought to its end", async ({ br
   await page.getByRole("button", { name: "Đóng" }).tap();
   if (await goSafe.isVisible()) await goSafe.tap();
   await player.passGate(player.nearestGate((gate) => gate.toMapId === 1));
+  expect(player.levels.entered).toBe(player.levels.own);
 
   if (process.env.E2E_LOG) console.log(JSON.stringify(player.events.filter((event) => event.event !== "world.actor_moved")).slice(0, 5000));
   expect(player.refusals).toEqual([]);

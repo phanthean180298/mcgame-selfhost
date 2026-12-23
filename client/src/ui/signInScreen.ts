@@ -10,6 +10,9 @@ export function signInScreen(session: Session): Screen<StateOf<"signedOut">> {
   const problem = el("p", { className: "problem", attrs: { role: "alert" } });
   const submit = el("button", { type: "submit", className: "button primary" });
   const takeOver = el("button", { type: "button", className: "button", hidden: true }, text("signIn.takeOver"));
+  const queue = el("p", { hidden: true, attrs: { role: "status" } });
+  const leaveQueue = el("button", { type: "button", className: "button", hidden: true }, text("signIn.leaveQueue"));
+  leaveQueue.addEventListener("click", () => session.signOut());
   const send = (isTakeOver: boolean): void =>
     void session.signIn(username.value.trim(), password.value, isTakeOver);
 
@@ -22,7 +25,9 @@ export function signInScreen(session: Session): Screen<StateOf<"signedOut">> {
     el("label", { htmlFor: "password" }, text("signIn.password")),
     password,
     problem,
+    queue,
     takeOver,
+    leaveQueue,
     submit,
   );
   form.addEventListener("submit", (event) => {
@@ -49,6 +54,11 @@ export function signInScreen(session: Session): Screen<StateOf<"signedOut">> {
   return {
     root,
     update(state) {
+      const isQueued = state.queue !== undefined;
+      setText(queue, isQueued ? text("signIn.queue", { position: state.queue ?? 1 }) : "");
+      queue.hidden = !isQueued;
+      leaveQueue.hidden = !isQueued;
+      submit.hidden = isQueued;
       submit.disabled = state.isBusy;
       takeOver.disabled = state.isBusy;
       setText(submit, text(state.isBusy ? "signIn.busy" : "signIn.submit"));

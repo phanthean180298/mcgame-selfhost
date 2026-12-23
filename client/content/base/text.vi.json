@@ -42,7 +42,7 @@
   "problem.bad_credentials": "Sai tài khoản hoặc mật khẩu.",
   "problem.account_locked": "Tài khoản đang bị khóa. Hãy thử lại sau hoặc liên hệ hỗ trợ.",
   "problem.already_online": "Tài khoản đang chơi ở nơi khác.",
-  "problem.server_unavailable": "Máy chủ đang bảo trì hoặc đã đầy. Hãy thử lại sau.",
+  "problem.server_unavailable": "Máy chủ đang bảo trì. Hãy thử lại sau.",
   "problem.too_fast": "Bạn thao tác hơi nhanh. Chờ vài giây rồi thử lại.",
   "problem.name_taken": "Tên này đã có người dùng.",
   "problem.name_refused": "Tên này không dùng được. Hãy chọn tên khác.",
@@ -126,5 +126,9 @@
   "problem.defeated": "Bạn đã gục. Hãy về nơi an toàn.",
   "problem.not_usable": "Chưa dùng được món này.",
   "problem.character_limit": "Tài khoản đã đủ số nhân vật.",
+  "signIn.queue": "Máy chủ đang đầy. Bạn đứng thứ {position} trong hàng chờ, cứ để trang này mở.",
+  "signIn.leaveQueue": "Rời hàng chờ",
+  "item.healsHp": "hồi {amount} máu",
+  "item.healsMp": "hồi {amount} năng lượng",
   "problem.other": "Có lỗi xảy ra. Hãy thử lại."
 }

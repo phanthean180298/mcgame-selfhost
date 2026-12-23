@@ -1,5 +1,5 @@
 import type { Bag, BagItem, ItemPlace, SelfState } from "@protocol";
-import { itemName, itemUrl, qualityColor, text, type TextKey } from "../content/pack.ts";
+import { healText, itemName, itemUrl, qualityColor, text, type TextKey } from "../content/pack.ts";
 import type { Play } from "../play/play.ts";
 import { el, image, setText } from "./dom.ts";
 import { panelFrame, type Panel } from "./panel.ts";
@@ -50,6 +50,7 @@ export function bagPanel(play: Play, onClose: () => void): Panel {
     const deed = item && deedFor(item);
     const facts = item && [
       itemName(item.kind, item.itemId),
+      ...(healText(item) ? [healText(item)] : []),
       text("bag.quality", { quality: item.quality }),
       ...(item.bound ? [text("bag.bound")] : []),
     ];

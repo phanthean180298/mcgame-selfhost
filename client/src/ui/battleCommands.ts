@@ -1,6 +1,6 @@
 import type { BagItem } from "@protocol";
 import type { Battle } from "../battle/battle.ts";
-import { itemName, itemUrl, skillName, text, type TextKey } from "../content/pack.ts";
+import { healText, itemName, itemUrl, skillName, text, type TextKey } from "../content/pack.ts";
 import type { Play } from "../play/play.ts";
 import { el, image } from "./dom.ts";
 
@@ -11,7 +11,7 @@ export interface BattleCommands {
 
 type Menu = "main" | "skills" | "items";
 
-const isUsable = (item: BagItem): boolean => item.kind === "consumable" && item.place === "bag";
+const isUsable = (item: BagItem): boolean => item.usableInBattle && item.place === "bag";
 
 export function battleCommands(play: Play, battle: Battle): BattleCommands {
   let menu: Menu = "main";
@@ -63,7 +63,7 @@ export function battleCommands(play: Play, battle: Battle): BattleCommands {
         "button",
         { type: "button", className: "button with-icon" },
         image(itemUrl(item.kind), 28, 28),
-        `${itemName(item.kind, item.itemId)} ×${item.count}`,
+        el("span", { className: "two-line" }, `${itemName(item.kind, item.itemId)} ×${item.count}`, el("small", {}, healText(item))),
       );
       button.addEventListener("click", () => order(() => battle.useItem(item.id)));
       return button;

@@ -112,13 +112,14 @@ test("fights: the order goes out, the round is shown, and the rewards close the 
 });
 
 test("bag: shows items, uses one and shows the new bag", async () => {
-  const potion = { id: "77", itemId: 2, kind: "consumable", place: "bag", slot: 1, count: 2, quality: 0, bound: false };
+  const potion = { id: "77", itemId: 2, kind: "consumable", place: "bag", slot: 1, count: 2, quality: 0, bound: false, usableInBattle: true, healsHp: 50, healsMp: 0 };
   server.rules["bag.list"] = () => ok({ items: [potion] });
   server.rules["bag.use"] = () => ok({ items: [] });
   await play();
   buttonNamed("Túi đồ").click();
   await vi.waitFor(() => find(".item").click());
   await vi.waitFor(() => expect(buttonNamed("Dùng").disabled).toBe(false));
+  expect(find(".bag footer").textContent).toContain("hồi 50 máu");
   buttonNamed("Dùng").click();
   await vi.waitFor(() => expect(find(".shelves").textContent).toContain("Túi đang trống"));
   expect(server.sent("bag.use")[0]?.data).toEqual({ id: "77" });
@@ -145,4 +146,28 @@ test("a defeated character is offered the way to safety", async () => {
   await vi.waitFor(() => expect(find(".fallen").hidden).toBe(false));
   find(".fallen button").click();
   await vi.waitFor(() => expect(server.sent("world.go_safe")).toHaveLength(1));
+});
+
+test("in battle: offers only items that work there", async () => {
+  const item = { itemId: 1, kind: "consumable", place: "bag", slot: 1, count: 2, quality: 0, bound: false, healsHp: 50, healsMp: 0 };
+  server.rules["bag.list"] = () =>
+    ok({ items: [{ ...item, id: "77", usableInBattle: true }, { ...item, id: "78", itemId: 3, usableInBattle: false }] });
+  server.rules["battle.act"] = () => ok();
+  await play();
+  server.socket.push({ event: "battle.started", data: battleStart() });
+  await vi.waitFor(() => find(".battle"));
+  buttonNamed("Thuốc").click();
+  await vi.waitFor(() => expect(find(".commands").textContent).toContain("Đồ dùng số 1 ×2"));
+  expect(find(".commands").textContent).not.toContain("Đồ dùng số 3");
+  buttonNamed("Đồ dùng số 1").click();
+  await vi.waitFor(() => expect(server.sent("battle.act")[0]?.data).toMatchObject({ action: "item", itemId: "77" }));
+});
+
+test("a full server shows the place in line, and the player can leave it", async () => {
+  server.rules["session.sign_in"] = () => ({ ok: false, code: "server_full", position: 4 });
+  await signIn();
+  await vi.waitFor(() => expect(find(".sign-in-form").textContent).toContain("đứng thứ 4"));
+  buttonNamed("Rời hàng chờ").click();
+  expect(find(".sign-in-form").textContent).not.toContain("đứng thứ 4");
+  expect(buttonNamed("Đăng nhập").hidden).toBe(false);
 });

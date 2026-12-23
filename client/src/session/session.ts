@@ -1,4 +1,4 @@
-import type { Body, CharacterList, EndReason, ErrorCode, EventMessage, WorldEntered } from "@protocol";
+import type { Body, CharacterList, EndReason, ErrorCode, EventMessage, SignInRequest, WorldEntered } from "@protocol";
 import { backoffMs } from "../net/backoff.ts";
 import { Connection, LostError, RefusedError, type SocketFactory } from "../net/connection.ts";
 import { Play } from "../play/play.ts";
@@ -7,12 +7,14 @@ import { Play } from "../play/play.ts";
 const CREATE_GAP_MS = 5200;
 const ENTER_RETRY_MS = 2200;
 const ENTER_TRIES = 3;
+/** The server wants a new try every 10 to 15 seconds and gives the place away after 45. */
+const QUEUE_RETRY_MS = 12_000;
 
 export type Problem = ErrorCode | "unreachable";
 export type Ending = Exclude<EndReason, "server_closing"> | "old_client";
 
 export type SessionState =
-  | { readonly phase: "signedOut"; readonly isBusy: boolean; readonly problem?: Problem }
+  | { readonly phase: "signedOut"; readonly isBusy: boolean; readonly problem?: Problem; readonly queue?: number }
   | {
       readonly phase: "characters";
       readonly list: CharacterList;
@@ -21,7 +23,7 @@ export type SessionState =
       readonly canCreateAt: number;
     }
   | { readonly phase: "world"; readonly play: Play }
-  | { readonly phase: "reconnecting"; readonly attempt: number; readonly play?: Play }
+  | { readonly phase: "reconnecting"; readonly attempt: number; readonly play?: Play; readonly queue?: number }
   | { readonly phase: "ended"; readonly reason: Ending };
 
 export interface SessionHandlers {
@@ -66,10 +68,10 @@ export class Session {
     const run = ++this.run;
     this.set({ phase: "signedOut", isBusy: true });
     try {
-      const link = this.link?.isOpen ? this.link : this.openLink();
-      await link.ready;
-      const list = await link.request("session.sign_in", { username, password, takeOver });
-      if (run !== this.run) return;
+      const list = await this.requestSignIn({ username, password, takeOver }, run, (queue) =>
+        this.set({ phase: "signedOut", isBusy: true, queue }),
+      );
+      if (!list || run !== this.run) return;
       this.credentials = { username, password };
       this.showCharacters(list);
     } catch (error) {
@@ -192,7 +194,9 @@ export class Session {
       if (attempt > 0 || !isPlanned) await this.pause(backoffMs(attempt));
       if (run !== this.run) return;
       try {
-        await this.resume(credentials, run);
+        await this.resume(credentials, run, (queue) =>
+          this.set({ phase: "reconnecting", attempt, queue, ...(play && { play }) }),
+        );
         return;
       } catch (error) {
         if (run !== this.run) return;
@@ -207,11 +211,12 @@ export class Session {
     }
   }
 
-  private async resume(credentials: Credentials, run: number): Promise<void> {
-    const link = this.openLink();
-    await link.ready;
-    const list = await link.request("session.sign_in", { ...credentials, takeOver: true });
-    if (run !== this.run) return;
+  private async resume(credentials: Credentials, run: number, onQueue: (position: number) => void): Promise<void> {
+    this.openLink();
+    const list = await this.requestSignIn({ ...credentials, takeOver: true }, run, onQueue);
+    if (!list || run !== this.run) return;
+    const { link } = this;
+    if (!link) throw new LostError();
     const { characterId } = this;
     if (!characterId) return this.showCharacters(list);
     try {
@@ -222,6 +227,33 @@ export class Session {
       this.dropPlay();
       this.showCharacters(list, { problem: error.code });
     }
+  }
+
+  /** Signs in, standing in line while the server is full. Nothing when the player has moved on meanwhile. */
+  private async requestSignIn(
+    request: SignInRequest,
+    run: number,
+    onQueue: (position: number) => void,
+  ): Promise<CharacterList | undefined> {
+    let isQueued = false;
+    while (run === this.run) {
+      try {
+        const link = this.link?.isOpen ? this.link : this.openLink();
+        await link.ready;
+        return await link.request("session.sign_in", request);
+      } catch (error) {
+        if (run !== this.run) return undefined;
+        if (error instanceof RefusedError && error.code === "server_full") {
+          isQueued = true;
+          onQueue(error.position ?? 1);
+          await new Promise((resolve) => setTimeout(resolve, QUEUE_RETRY_MS));
+        } else if (error instanceof LostError && isQueued) {
+          // The place in line outlives the connection, so one new connection is worth a try.
+          isQueued = false;
+        } else throw error;
+      }
+    }
+    return undefined;
   }
 
   private async requestEnter(link: Connection, characterId: string, run: number): Promise<void> {

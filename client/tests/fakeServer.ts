@@ -6,7 +6,7 @@ interface Request {
   data: Record<string, unknown>;
 }
 
-export type Answer = { ok: true; data: unknown; before?: EventMessage[] } | { ok: false; code: ErrorCode } | "silent";
+export type Answer = { ok: true; data: unknown; before?: EventMessage[] } | { ok: false; code: ErrorCode; position?: number } | "silent";
 export type Rule = (request: Request) => Answer;
 
 export const ok = (data: unknown = {}, before: EventMessage[] = []): Answer => ({ ok: true, data, before });
@@ -74,7 +74,7 @@ export class FakeServer {
     if (answer === "silent") return;
     const replyTo = request.id;
     queueMicrotask(() => {
-      if (!answer.ok) return socket.push({ replyTo, ok: false, error: { code: answer.code } });
+      if (!answer.ok) return socket.push({ replyTo, ok: false, error: { code: answer.code, position: answer.position } });
       answer.before?.forEach((event) => socket.push(event));
       socket.push({ replyTo, ok: true, data: answer.data });
     });

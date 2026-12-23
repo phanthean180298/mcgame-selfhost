@@ -47,6 +47,35 @@ describe("signing in", () => {
     expect(session.state).toMatchObject({ problem: "bad_credentials" });
   });
 
+  test("waits in line on the same connection, and goes in when its turn comes", async () => {
+    const { session, server } = start();
+    let position = 2;
+    server.rules["session.sign_in"] = () =>
+      position > 0 ? { ok: false, code: "server_full", position: position-- } : ok({ characters: [HERO], limit: 4 });
+    const signingIn = session.signIn("a", "secret", false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(session.state).toMatchObject({ phase: "signedOut", queue: 2 });
+    await vi.advanceTimersByTimeAsync(12_000);
+    expect(session.state).toMatchObject({ queue: 1 });
+    server.socket.drop();
+    await vi.advanceTimersByTimeAsync(12_000);
+    await signingIn;
+    expect(session.state.phase).toBe("characters");
+    expect(server.sent("session.sign_in")).toHaveLength(3);
+    expect(server.sockets).toHaveLength(2);
+  });
+
+  test("leaving the line stops the tries", async () => {
+    const { session, server } = start();
+    server.rules["session.sign_in"] = () => ({ ok: false, code: "server_full", position: 9 });
+    void session.signIn("a", "secret", false);
+    await vi.advanceTimersByTimeAsync(1);
+    session.signOut();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(server.sent("session.sign_in")).toHaveLength(1);
+    expect(session.state).toEqual({ phase: "signedOut", isBusy: false });
+  });
+
   test("an old client is told to reload", async () => {
     const { session, server } = start();
     server.rules["session.hello"] = () => no("old_client");
@@ -145,6 +174,18 @@ describe("losing the connection", () => {
     const { play } = session.state as { play: Play };
     expect(play.chat).toHaveLength(1);
     expect(play.battle?.phase).toBe("choosing");
+  });
+
+  test("stands in line again when the server filled up meanwhile", async () => {
+    const { session, server } = await inWorld();
+    const signIn = server.rules["session.sign_in"]!;
+    server.rules["session.sign_in"] = () => ({ ok: false, code: "server_full", position: 1 });
+    server.socket.drop();
+    await vi.advanceTimersByTimeAsync(1100);
+    expect(session.state).toMatchObject({ phase: "reconnecting", queue: 1 });
+    server.rules["session.sign_in"] = signIn;
+    await vi.advanceTimersByTimeAsync(12_000);
+    expect(session.state.phase).toBe("world");
   });
 
   test("stops when the password no longer works", async () => {

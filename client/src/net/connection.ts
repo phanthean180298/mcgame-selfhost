@@ -11,7 +11,12 @@ const PING_EVERY_MS = 20_000;
 const REPLY_TIMEOUT_MS = 15_000;
 
 export class RefusedError extends Error {
-  constructor(readonly op: OperationName, readonly code: ErrorCode) {
+  constructor(
+    readonly op: OperationName,
+    readonly code: ErrorCode,
+    /** Place in the waiting line, only with `server_full`. */
+    readonly position?: number,
+  ) {
     super(`${op} refused: ${code}`);
   }
 }
@@ -126,7 +131,7 @@ export class Connection {
     this.waiting.delete(message.replyTo);
     clearTimeout(waiting.timer);
     if (message.ok) waiting.resolve(message.data);
-    else waiting.reject(new RefusedError(waiting.op, message.error.code));
+    else waiting.reject(new RefusedError(waiting.op, message.error.code, message.error.position));
   }
 
   private lose(): void {

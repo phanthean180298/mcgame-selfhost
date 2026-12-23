@@ -1,4 +1,4 @@
-import type { Body, Fighter, ItemKind } from "@protocol";
+import type { BagItem, Body, Fighter, ItemKind } from "@protocol";
 import pack from "@pack/pack.json";
 import texts from "@pack/text.vi.json";
 
@@ -60,6 +60,12 @@ export const monsterUrl = (monsterId: number): string => artUrl(monsterOf(monste
 export const skillName = (id: number): string => skillNames[id] ?? text("battle.skillName", { id });
 export const itemName = (kind: ItemKind, itemId: number): string =>
   itemNames[kind]?.[itemId] ?? text("bag.item", { kind: pack.itemKinds[kind]?.name ?? "?", id: itemId });
+/** What an item gives back, or nothing for items that do not heal. */
+export const healText = ({ healsHp, healsMp }: BagItem): string =>
+  [
+    ...(healsHp > 0 ? [text("item.healsHp", { amount: healsHp })] : []),
+    ...(healsMp > 0 ? [text("item.healsMp", { amount: healsMp })] : []),
+  ].join(", ");
 export const itemUrl = (kind: ItemKind): string => artUrl(pack.itemKinds[kind]?.art ?? "item-material.svg");
 export const qualityColor = (quality: number): string =>
   pack.qualityColors[Math.min(Math.max(quality, 0), pack.qualityColors.length - 1)] ?? "#6b6257";

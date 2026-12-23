@@ -1,5 +1,5 @@
 import { expect, type Browser, type Page, type WebSocketRoute } from "@playwright/test";
-import type { ActorMoved, EventMessage, Gate, MapInfo, ReplyMessage, WorldEntered } from "@protocol";
+import type { ActorMoved, Bag, EventMessage, Gate, MapInfo, ReplyMessage, WorldEntered } from "@protocol";
 import { cameraFor } from "../src/world/camera.ts";
 import type { Point } from "../src/world/geometry.ts";
 
@@ -14,6 +14,9 @@ export class Player {
   at: Point = { x: 0, y: 0 };
   map!: MapInfo;
   id = "";
+  bag: Bag | undefined;
+  defense = 0;
+  levels = { entered: 0, own: 0 };
   route!: WebSocketRoute;
   connections = 0;
 
@@ -84,6 +87,17 @@ export class Player {
     await proceed.tap();
   }
 
+  /** Attacks every round until the summary is on screen. */
+  async fightOn(): Promise<void> {
+    const attack = this.page.getByRole("button", { name: "Đánh", exact: true });
+    const proceed = this.page.getByRole("button", { name: "Tiếp tục" });
+    await expect(async () => {
+      if (await proceed.isVisible()) return;
+      if (await attack.isEnabled({ timeout: 200 }).catch(() => false)) await attack.tap();
+      await expect(proceed).toBeVisible({ timeout: 500 });
+    }).toPass({ timeout: 60_000, intervals: [50] });
+  }
+
   /** Walks back and forth until the server starts a battle. */
   async findBattle(): Promise<void> {
     const middle = { x: this.map.width / 2, y: this.map.height / 2 };
@@ -119,6 +133,7 @@ export class Player {
       else {
         const request = pending.get(message.replyTo);
         if (!message.ok) this.refusals.push({ op: request?.op ?? "?", code: message.error.code });
+        else if (request?.op.startsWith("bag.")) this.bag = message.data as Bag;
         else if (request?.op === "world.move") this.at = request.data as Point;
       }
       route.send(raw);
@@ -127,10 +142,15 @@ export class Player {
 
   private note(event: EventMessage): void {
     this.events.push(event);
+    if (event.event === "self.changed") {
+      this.defense = event.data.defense;
+      this.levels = { ...this.levels, own: event.data.level };
+    }
     if (event.event !== "world.entered") return;
     const { map, self }: WorldEntered = event.data;
     this.map = map;
     this.id = self.id;
+    this.levels = { ...this.levels, entered: self.level };
     this.at = { x: self.x, y: self.y };
   }
 }
