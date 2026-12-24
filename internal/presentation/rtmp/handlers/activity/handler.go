@@ -100,7 +100,8 @@ type Handler struct {
 	eventTeams       eventTeams
 	mirage           *mirage.Event
 	demonHall        *demonhall.Event
-	raid             *outbreak.Raid
+	raids            []*outbreak.Raid
+	hordeWins        *outbreak.HordeWins
 	raidViewers      raidViewers
 	mirageAwards     *teamevent.Awards
 	tula             *tula.Event

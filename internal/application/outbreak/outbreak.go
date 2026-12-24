@@ -1,7 +1,8 @@
 // "Bảo Vệ Vô Ưu": pirates raid seven maps from Sunday to Thursday, 19:00-20:00, for players of level 30 or more
 // (hours, maps and level from the activity table of the client). The scripts of npc 50 and 51 set what a win pays and
 // that every tenth pirate beaten brings their chief to map 15. How many pirates stand on a map, how soon a beaten one
-// is replaced and how long the chief stays are set here.
+// is replaced and how long the chief stays are set here. The same rules move the soldiers of horde.go, so what differs
+// between the two events is kept in a Plan.
 package outbreak
 
 import (
@@ -19,14 +20,14 @@ const (
 	Chief    = 51
 	MinLevel = 30
 
-	chiefMap     = 15
-	chiefEvery   = 10
-	perMap       = 8
-	returnTime   = time.Minute
-	firstMonster = 850000
-	lastMonster  = 859999
-	startHour    = 19
-	lastWeekday  = time.Thursday
+	chiefMap    = 15
+	chiefEvery  = 10
+	perMap      = 8
+	returnTime  = time.Minute
+	idRange     = 10000
+	raidIDs     = 850000
+	startHour   = 19
+	lastWeekday = time.Thursday
 )
 
 var Maps = []int{11, 12, 13, 15, 25, 32, 39}
@@ -48,8 +49,11 @@ var rewards = map[int]Reward{
 }
 
 var squads = map[int][]int{
-	Pirate: {21, 21, 21},
-	Chief:  {22, 21, 21, 21, 21},
+	Pirate:  {21, 21, 21},
+	Chief:   {22, 21, 21, 21, 21},
+	Soldier: {1363, 1364, 1365, 1368, 1370},
+	Veteran: {1366, 1372, 1373, 1374, 1375},
+	Elite:   {1454, 1455, 1456, 1457, 1459, 1460},
 }
 
 func RewardOf(npc int) Reward { return rewards[npc] }
@@ -69,7 +73,17 @@ type Monster struct {
 	back                 time.Time
 }
 
+type Group struct{ NPC, MapID, Count int }
+
+type Plan struct {
+	Groups   []Group
+	MinLevel int
+	FirstID  int
+	OpenAt   func(time.Time) bool
+}
+
 type Raid struct {
+	plan     Plan
 	mu       sync.Mutex
 	now      func() time.Time
 	random   func(int) int
@@ -80,15 +94,25 @@ type Raid struct {
 }
 
 func NewRaid(spots func(mapID int) [][2]int) *Raid {
-	return &Raid{now: time.Now, random: rand.IntN, spots: spots}
+	groups := make([]Group, 0, len(Maps))
+	for _, mapID := range Maps {
+		groups = append(groups, Group{NPC: Pirate, MapID: mapID, Count: perMap})
+	}
+	return newRaid(Plan{Groups: groups, MinLevel: MinLevel, FirstID: raidIDs, OpenAt: OpenAt}, spots)
 }
+
+func newRaid(plan Plan, spots func(mapID int) [][2]int) *Raid {
+	return &Raid{plan: plan, now: time.Now, random: rand.IntN, spots: spots}
+}
+
+func (r *Raid) MinLevel() int { return r.plan.MinLevel }
 
 func OpenAt(now time.Time) bool {
 	now = now.In(models.GameTimezone)
 	return now.Weekday() <= lastWeekday && now.Hour() == startHour
 }
 
-func IsMonster(id int) bool { return id >= firstMonster && id <= lastMonster }
+func (r *Raid) Has(id int) bool { return id >= r.plan.FirstID && id < r.plan.FirstID+idRange }
 
 func (r *Raid) On(mapID int) []Monster {
 	r.mu.Lock()
@@ -105,10 +129,10 @@ func (r *Raid) On(mapID int) []Monster {
 func (r *Raid) Claim(mapID, id, level int) (Monster, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if !OpenAt(r.now()) {
+	if !r.plan.OpenAt(r.now()) {
 		return Monster{}, ErrClosed
 	}
-	if level < MinLevel {
+	if level < r.plan.MinLevel {
 		return Monster{}, ErrLevel
 	}
 	for _, monster := range r.monsters {
@@ -141,8 +165,11 @@ func (r *Raid) Settle(id int, beaten bool) (gone bool, chief *Monster) {
 		return true, nil
 	}
 	monster.back = r.now().Add(returnTime)
+	if monster.NPC != Pirate {
+		return true, nil
+	}
 	r.beaten++
-	if r.beaten < chiefEvery || !OpenAt(r.now()) {
+	if r.beaten < chiefEvery || !r.plan.OpenAt(r.now()) {
 		return true, nil
 	}
 	r.beaten = 0
@@ -172,11 +199,11 @@ func (r *Raid) place(monster *Monster) bool {
 }
 
 func (r *Raid) add(npc, mapID int) *Monster {
-	monster := &Monster{ID: firstMonster + r.next, NPC: npc, MapID: mapID}
+	monster := &Monster{ID: r.plan.FirstID + r.next, NPC: npc, MapID: mapID}
 	if !r.place(monster) {
 		return nil
 	}
-	r.next = (r.next + 1) % (lastMonster - firstMonster + 1)
+	r.next = (r.next + 1) % idRange
 	r.monsters = append(r.monsters, monster)
 	return monster
 }

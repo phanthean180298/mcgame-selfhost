@@ -19,7 +19,7 @@ func at(day, hour, minute int) time.Time {
 	return time.Date(2026, 12, day, hour, minute, 0, 0, models.GameTimezone)
 }
 
-func newRaid(now *time.Time) *Raid {
+func testRaid(now *time.Time) *Raid {
 	raid := NewRaid(func(int) [][2]int {
 		spots := make([][2]int, perMap+2)
 		for i := range spots {
@@ -47,7 +47,7 @@ func TestHours(t *testing.T) {
 
 func TestRaid(t *testing.T) {
 	now, watch := at(24, 19, 0), &stage{}
-	raid := newRaid(&now)
+	raid := testRaid(&now)
 	open := raid.tick(false, watch)
 	total := len(Maps) * perMap
 	if !open || watch.opened != 1 || watch.appeared != total || len(raid.On(11)) != perMap || len(raid.On(9)) != 0 {

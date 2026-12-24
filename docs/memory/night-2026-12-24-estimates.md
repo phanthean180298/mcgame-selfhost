@@ -121,10 +121,17 @@ Truyền Nhân Naga (Kỳ Kỳ), Sinh Mệnh Luân Hồi (Burin), Huyết Mê (K
 
 - Nguồn: `docs/client/view/view/compDragable/DailyActPanel.as:1345-1424`, ghi giờ, kênh, bản đồ, cấp và loại thưởng của từng hoạt động.
 - Boss Thế Giới: Hydra, bản đồ 3, kênh 3, thứ 2, 4, 6 lúc 14:30-15:00, cấp 50. Cổ vũ 2 vàng hoặc 250.000 bạc, tăng 20 đến 100% tấn công, tỉ lệ 100/85/65/45/25%; hồi sinh ngay 10 vàng. Chưa có nguồn: máu tối đa, số lượng thưởng.
-- Chưa thấy trong máy chủ: Ma Binh Giáng Thế, Ác Linh Hiện Thế, Hái nấm, Võ Đài Đông Huyền, Cường đạo bang hội.
+- Chưa thấy trong máy chủ: Ác Linh Hiện Thế, Hái nấm, Võ Đài Đông Huyền, Cường đạo bang hội.
 
 ## Bảo Vệ Vô Ưu (hải tặc)
 
 - Theo bản gốc: chủ nhật đến thứ 5, 19:00-20:00, 7 bản đồ (11, 12, 13, 15, 25, 32, 39), cấp 30; hạ hải tặc được kinh nghiệm 5 trận, hạ thủ lĩnh 12 trận; từ cấp 80 có 2% Ấn Chương Thủ Hộ hoặc 10% Ấn Chương Huy Nguyệt; mỗi 10 hải tặc bị hạ gọi ra một thủ lĩnh ở bản đồ 15.
 - Chưa có nguồn: 8 hải tặc mỗi bản đồ, hồi sau 1 phút, 2 hoặc 4 quái đi kèm, "một trận" tính bằng kinh nghiệm của chính trận vừa thắng.
 - Bảng gốc ghi kênh 3-5; hiện mở ở mọi kênh, các kênh dùng chung một nhóm hải tặc. Bảng còn nhắc Bản Đồ Kho Báu và Ngũ Sắc Thần Thạch nhưng script không ghi tỉ lệ nên chưa rơi.
+
+## Ma Binh Giáng Thế
+
+- Theo bản gốc: bản đồ 71 cả ngày, cấp 120; mỗi ngày 3 lần có thưởng (thứ 7 và chủ nhật 6), thêm 1/2/3 lần từ VIP 3/6/9; kinh nghiệm, ngân phiếu, Nguyên Tố Quả, ấn chương 100 và 405, quà 5653 theo script của npc 1886, 1887, 1987.
+- **Thiếu dữ liệu:** script còn thưởng kinh nghiệm chuyển sinh (công trạng) theo bảng BASIC_GET_REEXP, bảng này không có trong client lẫn dữ liệu nên hiện chưa trả.
+- Chưa có nguồn: 6 Ma Binh, 3 Cao Cấp, 1 Siêu Cấp trên bản đồ, hồi sau 1 phút, đội hình mỗi trận (lấy từ nhóm quái có tên của sự kiện).
+- Mô tả gốc nói dành cho người đã chuyển sinh; hiện chỉ xét cấp 120. Mở ở mọi kênh, bảng gốc ghi kênh 6-7.

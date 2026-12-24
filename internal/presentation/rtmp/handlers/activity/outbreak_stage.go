@@ -42,7 +42,7 @@ func (v *raidViewers) online(connected func(string) bool) []int64 {
 }
 
 func (h *Handler) StartRaid(ctx context.Context, raid *outbreak.Raid) {
-	h.raid = raid
+	h.raids = append(h.raids, raid)
 	go raid.Run(ctx, raidStage{h})
 }
 
@@ -56,15 +56,26 @@ func (h *Handler) raidView(monster outbreak.Monster) map[string]interface{} {
 }
 
 func (h *Handler) showRaid(connection *rtmp.Connection, characterID int64, mapID int) {
-	if h.raid == nil || connection == nil {
+	if len(h.raids) == 0 || connection == nil {
 		return
 	}
 	h.raidViewers.add(characterID)
-	for _, monster := range h.raid.On(mapID) {
-		if view := h.raidView(monster); view != nil {
-			_ = connection.SendCallback("onNpcOn", view)
+	for _, raid := range h.raids {
+		for _, monster := range raid.On(mapID) {
+			if view := h.raidView(monster); view != nil {
+				_ = connection.SendCallback("onNpcOn", view)
+			}
 		}
 	}
+}
+
+type hordeStage struct{ raidStage }
+
+func (hordeStage) Opened() {}
+
+func (h *Handler) StartHorde(ctx context.Context, horde *outbreak.Raid, wins *outbreak.HordeWins) {
+	h.raids, h.hordeWins = append(h.raids, horde), wins
+	go horde.Run(ctx, hordeStage{raidStage{h}})
 }
 
 func (s raidStage) Opened() {

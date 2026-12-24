@@ -27,7 +27,7 @@ func (r *Raid) Run(ctx context.Context, stage Stage) {
 }
 
 func (r *Raid) tick(wasOpen bool, stage Stage) bool {
-	open := OpenAt(r.now())
+	open := r.plan.OpenAt(r.now())
 	if open && !wasOpen {
 		stage.Opened()
 		stage.Appear(r.begin())
@@ -48,9 +48,9 @@ func (r *Raid) begin() []Monster {
 	defer r.mu.Unlock()
 	r.monsters, r.beaten = nil, 0
 	arrived := []Monster{}
-	for _, mapID := range Maps {
-		for range perMap {
-			if monster := r.add(Pirate, mapID); monster != nil {
+	for _, group := range r.plan.Groups {
+		for range group.Count {
+			if monster := r.add(group.NPC, group.MapID); monster != nil {
 				arrived = append(arrived, *monster)
 			}
 		}

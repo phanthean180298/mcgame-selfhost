@@ -1,5 +1,5 @@
-// "Bảo Vệ Vô Ưu": the fights against the pirates on the open maps and what the scripts of the pirates pay. The
-// experience of "five battles" is counted from the monsters of the fight that was won.
+// "Bảo Vệ Vô Ưu" and "Ma Binh Giáng Thế": the fights against the monsters on the open maps and what their scripts pay.
+// The experience of "five battles" is counted from the monsters of the fight that was won.
 package activity
 
 import (
@@ -18,8 +18,8 @@ import (
 )
 
 var raidMessages = map[error]string{
-	outbreak.ErrClosed:    "Sự kiện Bảo Vệ Vô Ưu chưa mở",
-	outbreak.ErrLevel:     "Cần đạt cấp 30 trở lên",
+	outbreak.ErrClosed:    "Sự kiện chưa mở",
+	outbreak.ErrLevel:     "Chưa đủ cấp để tham gia sự kiện này",
 	outbreak.ErrGone:      "Mục tiêu này không còn nữa",
 	outbreak.ErrBusy:      "Mục tiêu này đang có người khác",
 	errHallLeader:         "Chỉ trưởng nhóm mới có thể bắt đầu trận đấu",
@@ -28,15 +28,25 @@ var raidMessages = map[error]string{
 	pkgerrors.ErrInBattle: "Không thể thao tác khi đang chiến đấu",
 }
 
+func (h *Handler) raidOf(id int) *outbreak.Raid {
+	for _, raid := range h.raids {
+		if raid.Has(id) {
+			return raid
+		}
+	}
+	return nil
+}
+
 func (h *Handler) meetPirate(ctx *rtmp.RPCContext, id int, quiet bool) (bool, error) {
-	if h.raid == nil || !outbreak.IsMonster(id) {
+	raid := h.raidOf(id)
+	if raid == nil {
 		return false, nil
 	}
 	character, err := h.gamePlayer(ctx, "meetPirate")
 	if err != nil {
 		return true, err
 	}
-	err = h.startPirateFight(ctx, character, id)
+	err = h.startPirateFight(ctx, raid, character, id)
 	if err == nil {
 		return true, nil
 	}
@@ -63,7 +73,7 @@ func (h *Handler) onRaidMap(id int64, mapID, channelID int) bool {
 	return current == mapID && caller.Connection.GetChannelID() == channelID
 }
 
-func (h *Handler) raidRoster(ctx *rtmp.RPCContext, character *domainchar.Character, mapID int) ([]int64, error) {
+func (h *Handler) raidRoster(ctx *rtmp.RPCContext, character *domainchar.Character, mapID, minLevel int) ([]int64, error) {
 	leader, team, err := h.eventTeam(ctx.Context, character)
 	if err != nil {
 		return nil, err
@@ -78,14 +88,14 @@ func (h *Handler) raidRoster(ctx *rtmp.RPCContext, character *domainchar.Charact
 			continue
 		}
 		member, err := h.characterRepo.FindByID(ctx.Context, id)
-		if err == nil && member.CurrentHP > 0 && member.Level >= outbreak.MinLevel {
+		if err == nil && member.CurrentHP > 0 && member.Level >= minLevel {
 			roster = append(roster, id)
 		}
 	}
 	return roster, nil
 }
 
-func (h *Handler) startPirateFight(ctx *rtmp.RPCContext, character *domainchar.Character, id int) error {
+func (h *Handler) startPirateFight(ctx *rtmp.RPCContext, raid *outbreak.Raid, character *domainchar.Character, id int) error {
 	if ctx.Connection.IsInBattle() {
 		return pkgerrors.ErrInBattle
 	}
@@ -93,26 +103,26 @@ func (h *Handler) startPirateFight(ctx *rtmp.RPCContext, character *domainchar.C
 		return errMirageDead
 	}
 	mapID, _ := ctx.Connection.GetSceneInfo()
-	roster, err := h.raidRoster(ctx, character, mapID)
+	roster, err := h.raidRoster(ctx, character, mapID, raid.MinLevel())
 	if err != nil {
 		return err
 	}
-	monster, err := h.raid.Claim(mapID, id, character.Level)
+	monster, err := raid.Claim(mapID, id, character.Level)
 	if err != nil {
 		return err
 	}
 	if !h.mazeTravel.NearWanderer(ctx, character.ID, monster.X, monster.Y, mirageRoam) {
 		err = errMirageFar
 	} else {
-		err = h.openPirateFight(ctx, character, monster, roster)
+		err = h.openPirateFight(ctx, raid, character, monster, roster)
 	}
 	if err != nil {
-		h.raid.Settle(id, false)
+		raid.Settle(id, false)
 	}
 	return err
 }
 
-func (h *Handler) openPirateFight(ctx *rtmp.RPCContext, character *domainchar.Character, monster outbreak.Monster, roster []int64) error {
+func (h *Handler) openPirateFight(ctx *rtmp.RPCContext, raid *outbreak.Raid, character *domainchar.Character, monster outbreak.Monster, roster []int64) error {
 	enemies := h.trialEnemies(trials.Floor{Level: character.Level, Creatures: outbreak.SquadOf(monster.NPC)})
 	battle, err := h.combatService.StartPVEBattleWithRoster(context.Background(), roster, monster.MapID, ctx.Connection.GetChannelID(), enemies, ctx.Connection.IsPlayerInFront())
 	if err != nil {
@@ -126,7 +136,7 @@ func (h *Handler) openPirateFight(ctx *rtmp.RPCContext, character *domainchar.Ch
 	}
 	battleExp /= len(roster)
 	battle.OnEnded = func(winner combatdomain.Side) {
-		h.endPirateFight(monster, roster, battleExp, winner == combatdomain.SidePlayer)
+		h.endPirateFight(raid, monster, roster, battleExp, winner == combatdomain.SidePlayer)
 	}
 	for _, id := range roster {
 		if caller := h.callerOf(id); caller != nil {
@@ -136,8 +146,8 @@ func (h *Handler) openPirateFight(ctx *rtmp.RPCContext, character *domainchar.Ch
 	return nil
 }
 
-func (h *Handler) endPirateFight(monster outbreak.Monster, roster []int64, battleExp int, won bool) {
-	gone, chief := h.raid.Settle(monster.ID, won)
+func (h *Handler) endPirateFight(raid *outbreak.Raid, monster outbreak.Monster, roster []int64, battleExp int, won bool) {
+	gone, chief := raid.Settle(monster.ID, won)
 	if gone {
 		h.tellRaidMap(monster.MapID, "onNpcOff", monster.ID)
 	}
@@ -146,6 +156,10 @@ func (h *Handler) endPirateFight(monster outbreak.Monster, roster []int64, battl
 		h.rtmpServer.BroadcastToAll("onSystemSay", "Thủ Lĩnh Hải Tặc đã xuất hiện tại Lê Dương Bắc!")
 	}
 	if !won {
+		return
+	}
+	if outbreak.IsSoldier(monster.NPC) {
+		h.payHorde(monster.NPC, roster)
 		return
 	}
 	reward := outbreak.RewardOf(monster.NPC)

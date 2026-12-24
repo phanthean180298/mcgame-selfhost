@@ -957,12 +957,14 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 		}
 		return nil
 	}))
-	activityHandler.StartRaid(ctx, outbreak.NewRaid(func(mapID int) [][2]int {
+	battleSpots := func(mapID int) [][2]int {
 		if place := gameDataManager.GetMap(mapID); place != nil {
 			return mirage.ParseSpots(place.PlBattle)
 		}
 		return nil
-	}))
+	}
+	activityHandler.StartRaid(ctx, outbreak.NewRaid(battleSpots))
+	activityHandler.StartHorde(ctx, outbreak.NewHorde(battleSpots), outbreak.NewHordeWins(activityStates))
 	itemService.SetCharmUser(activityHandler)
 	combatHandler.SetEventMonsters(activityHandler)
 	npcHandler.SetTeamEvents(activityHandler)
