@@ -57,3 +57,5 @@ Not done, data missing:
 - `data_tbl_npc.script_off` holds original server scripts of some monsters (1771-1775, 1854, 1855, 2072-2074, 2119-2122): a real source for drops and rewards.
 - `data_tbl_plan.st` numbers run in the order the original server wrote its gifts. They are not item ids. A bag is matched only when its contents name it (medals, for example).
 - Wedding hall, PK rules per map and real battles in the carve space are done; see the estimates file for numbers without a source.
+- Loops that run on their own (`application/quest/auto_loop*.go`, `handlers/quest/auto_loop.go`, NPC 434 and 929): tasks 51 (practice, 20 rounds) and 52 (divine, 10 rounds) of the client table `GamePredef.TASK`. State key `auto_loop`. Task 51 needs one full loop done by hand after this change went live (older finishes were not recorded); task 52 needs VIP right 33. Closing the panel stops the run and pays the finished rounds. Star palace tasks 101-112 are not done.
+- Five loops (guild, order, pet, practice, demon) can be taken again on the next day, as their notes say, not after the 600 seconds of their row (`application/quest/loop_day.go`).

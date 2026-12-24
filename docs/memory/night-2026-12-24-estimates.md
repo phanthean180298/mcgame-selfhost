@@ -94,3 +94,10 @@ Giờ, cấp tối thiểu và cách chơi lấy từ lời hướng dẫn trong
 ## Kỹ năng bị động của pet: còn đóng vì thiếu số liệu gốc
 
 Truyền Nhân Naga (Kỳ Kỳ), Sinh Mệnh Luân Hồi (Burin), Huyết Mê (Kim Hổ), Nhật Tiến Đấu Kim (Jery), Di Hình Hoán Vị (Đại Thánh Chí Tôn), Thần Hộ Thân (Moltres), Sức Mạnh Phán Quyết (Lôi Lân Ảnh), phần phản đòn của Chiến Đấu Máu Lửa (Bạch Hổ Cuồng Nộ). Lý do từng cái: `pet-system.md`, mục Special passives.
+
+## Tự động tu hành và Tự động thần tu
+
+- Theo bảng gốc: 200000 bạc để bắt đầu, 20 vàng để xong ngay, 90 giây một vòng, kinh nghiệm từng vòng.
+- Chưa có nguồn: điểm thần tu mỗi vòng (1000 x số vòng, giống khi làm tay), giá vàng khi đang chạy dở (tính theo thời gian còn lại), dừng giữa chừng vẫn nhận các vòng đã xong.
+- NPC còn báo "đang phát triển" vì không tìm thấy dữ liệu gốc: thuốc tiềm năng (1666), nhận x2 và đổi lệnh chiến thần (186), Đổi 250/25 (937), quy định thi câu cá (1572), danh hiệu chiến trường (1860), nhuộm cánh 21 ngày và đổi hình dạng (1502).
+- Phụ Bản Quỷ Hút Máu vào được mà không cần [Thư Cầu Cứu Kỳ Quái], vì vật phẩm này không có trong bảng vật phẩm.

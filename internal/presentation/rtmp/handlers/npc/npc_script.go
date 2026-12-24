@@ -463,7 +463,7 @@ Sau khi tinh linh ở trạng thái {Thủ hộ} thì có thể tăng 5 thuộc 
 	case "battlefield_get_title":
 		ctx.Connection.SendCallback("onNpcMsg", 1860, "Tính năng đang phát triển")
 	case "battlefield_view_rewards":
-		ctx.Connection.SendCallback("a", "Bạn có tổng cộng x huy chương dũng sĩ")
+		return nil, h.tellOwnPoints(ctx, characterID, braveMedalsText)
 	case "battlefield_extra_reward":
 		ctx.Connection.SendCallback("onSystemSay", 1860, "Nhận quà bổ sung ở kênh 1")
 	case "battlefield_guide":
@@ -518,7 +518,7 @@ Sau khi tinh linh ở trạng thái {Thủ hộ} thì có thể tăng 5 thuộc 
 	case "exchange_250", "exchange_25":
 		ctx.Connection.SendCallback("onNpcMsg", 937, "Tính năng đang phát triển")
 	case "view_spirit_points":
-		ctx.Connection.SendCallback("a", "Điểm thần tu 100")
+		return nil, h.tellOwnPoints(ctx, characterID, spiritPointsText)
 	case "auto_spirit_929":
 		return nil, h.openAutoLoop(ctx, characterID, divineNPC, autoDivineTask)
 	default:
