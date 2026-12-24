@@ -59,18 +59,8 @@ func (h *Handler) GetPetRankAward(ctx *rtmp.RPCContext, args []interface{}) (int
 		return nil, err
 	}
 
-	rewards, err := h.arenaService.ClaimSeasonReward(ctx.Context, characterID)
-	if err != nil {
-		return nil, ctx.Connection.SendCallback("onMidNote", "Chưa có phần thưởng xếp hạng để nhận")
-	}
-
-	h.logger.Info("Pet arena rank award claimed",
-		zap.Int64("character_id", characterID))
-
-	return map[string]interface{}{
-		"success": true,
-		"rewards": rewards,
-	}, nil
+	h.logger.Info("Pet arena rank award not open", zap.Int64("character_id", characterID))
+	return nil, ctx.Connection.SendCallback("onMidNote", "Phần thưởng xếp hạng chưa mở")
 }
 
 func (h *Handler) GetPetArenaSysMsg(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {

@@ -14,7 +14,8 @@
 // is a seeded-random uniform draw over the lv+1 candidate pool of the source grade
 // (see reroll.go); it falls back to the deterministic same-line lv+1 id when the
 // pool is unavailable. The optional direction talisman (item 4181, qty by source lv
-// {1:1,2:3,3:15,4:50}) is consumed before the result is credited.
+// {1:1,2:3,3:15,4:50}) is consumed once the result is known to fit in the
+// bag and before the new bag is saved.
 package pettalent
 
 import "context"
@@ -181,11 +182,6 @@ func (s *Service) UpTalentStone(ctx context.Context, charID int64, csids, giids 
 		return nil, ErrStoneMismatch
 	}
 
-	if useDirectionItem {
-		if err := s.consumeDirectionItem(ctx, charID, srcLv); err != nil {
-			return nil, err
-		}
-	}
 
 	d := newDelta()
 	for slot, want := range need {
@@ -193,6 +189,11 @@ func (s *Service) UpTalentStone(ctx context.Context, charID int64, csids, giids 
 	}
 	if err := s.addStone(state, d, int(result.ID), 1); err != nil {
 		return nil, err
+	}
+	if useDirectionItem {
+		if err := s.consumeDirectionItem(ctx, charID, srcLv); err != nil {
+			return nil, err
+		}
 	}
 	if err := s.saveState(ctx, charID, state); err != nil {
 		return nil, err

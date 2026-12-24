@@ -60,6 +60,14 @@ Giờ, cấp tối thiểu và cách chơi lấy từ lời hướng dẫn trong
 
 Ấn Chương, Ấn Thạch, Ma Pháp Bí Trận, Lò Luyện (cần mật khẩu cấp hai), thông báo từ chối của thời trang, chân hồn, tọa kỵ, pha lê ma thuật, kỹ năng thức tỉnh trong trận, Mệnh Hồn trên giao diện, khảm đá thiên phú, đấu trường, đặt lính canh, ảo hóa pet, cho pet ăn, hợp nhất cao cấp, xem trận, quan hệ sư đồ, xóa và khôi phục nhân vật, túi tạm, một vòng đố vui, trận giữa hai phòng PVP, thưởng thử luyện, cuối mê trận, một đám cưới thật, một trận thắng ở Không Gian Điêu Khắc.
 
+### Đã rà mã chiều 24/12 (không chạy bot, vẫn chưa thử trong game)
+
+- Đã đọc, không thấy lỗi mất đồ hay mất tiền: xóa và khôi phục nhân vật, sư đồ, Ấn Chương, Ma Pháp Bí Trận, pha lê ma thuật, thời trang, kỹ năng thức tỉnh, xem trận, đố vui, thử luyện, mê trận, lễ đường, Lò Luyện, Mệnh Hồn, phòng PVP.
+- Đã sửa: đấu trường pet (20 lượt một ngày, chờ 10 phút, mua lượt 5 vàng rồi tăng 5 mỗi lần tới 30 lượt, hủy chờ 1 vàng mỗi 30 giây; trước đây lượt và hủy chờ miễn phí), túi tạm, gia hạn hình tọa kỵ vĩnh viễn, khoan Ấn Thạch thiếu bụi, ghép đá thiên phú khi túi đầy.
+- Còn thiếu ở đấu trường pet: nút nhận thưởng xếp hạng báo chưa mở (trước đây ghi đã nhận mà không trả gì); bản gốc trả theo hạng tuần trước (`rankAwardCoef` trong `PetArenaPanel.as`), cần làm bảng xếp hạng theo tuần trước. Trận đấu chỉ dùng một pet, bản gốc cho 2 đến 5 pet.
+- Còn nhỏ: tháo Ấn Thạch trả về đá không khóa; sư đồ từ chối không hiện lý do.
+- Thread khác lo: pet, tinh linh, tinh cung, lính canh, ảo hóa, cho pet ăn, hợp nhất cao cấp.
+
 ## Cần Phan quyết định
 
 1. Bộ icon mới: Phan đã duyệt ngày 24/12.
