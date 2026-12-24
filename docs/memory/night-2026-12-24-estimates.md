@@ -104,7 +104,13 @@ Truyền Nhân Naga (Kỳ Kỳ), Sinh Mệnh Luân Hồi (Burin), Huyết Mê (K
 
 ## Chu Ma Điện
 
-- Theo bản gốc: giờ vào, cấp 120, nhóm từ 3 người, tối đa 5 nhóm, quái xuất hiện sau 2 phút, đội hình quái, kinh nghiệm, bạc khóa, Ấn Chương Yêu Thú (cấp 145 trở lên: Thống Lĩnh 34%, Chu Ma Vương 99%).
-- Chưa có nguồn: số quái trong điện (4 + 4 + 4 + 2 Thống Lĩnh + 1 Chu Ma Vương), 4 quái đi kèm mỗi trận, quái hồi sau 5 phút, đóng lúc 14:00, cấp quái lấy theo người bắt đầu trận.
+- Theo bản gốc: giờ vào, đóng lúc 14:00 (bảng hoạt động của client ghi 13:00-14:00), cấp 120, nhóm từ 3 người, tối đa 5 nhóm, quái xuất hiện sau 2 phút, đội hình quái, kinh nghiệm, bạc khóa, Ấn Chương Yêu Thú (cấp 145 trở lên: Thống Lĩnh 34%, Chu Ma Vương 99%).
+- Chưa có nguồn: số quái trong điện (4 + 4 + 4 + 2 Thống Lĩnh + 1 Chu Ma Vương), 4 quái đi kèm mỗi trận, quái hồi sau 5 phút, cấp quái lấy theo người bắt đầu trận.
 - Bỏ ra vì thiếu dữ liệu: gói quà 883 và 884, Bảo Rương Ma Điện (1777).
 - Hướng dẫn gốc nói vào ở kênh 7; hiện vào được ở mọi kênh.
+
+## Lịch gốc của các hoạt động
+
+- Nguồn: `docs/client/view/view/compDragable/DailyActPanel.as:1345-1424`, ghi giờ, kênh, bản đồ, cấp và loại thưởng của từng hoạt động.
+- Boss Thế Giới: Hydra, bản đồ 3, kênh 3, thứ 2, 4, 6 lúc 14:30-15:00, cấp 50. Cổ vũ 2 vàng hoặc 250.000 bạc, tăng 20 đến 100% tấn công, tỉ lệ 100/85/65/45/25%; hồi sinh ngay 10 vàng. Chưa có nguồn: máu tối đa, số lượng thưởng.
+- Chưa thấy trong máy chủ: Bảo Vệ Vô Ưu, Ma Binh Giáng Thế, Ác Linh Hiện Thế, Hái nấm, Võ Đài Đông Huyền, Cường đạo bang hội.
