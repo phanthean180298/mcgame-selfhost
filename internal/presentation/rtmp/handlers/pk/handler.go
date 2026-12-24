@@ -27,6 +27,7 @@ type Handler struct {
 	lobby         *pvproom.Lobby
 	visitors      sync.Map
 	invites       sync.Map
+	maps          Maps
 }
 
 func NewHandler(service *apppk.Service, rtmpServer *rtmp.Server, logger *zap.Logger) *Handler {

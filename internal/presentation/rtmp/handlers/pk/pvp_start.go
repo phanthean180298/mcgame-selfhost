@@ -16,7 +16,6 @@ import (
 
 const (
 	clientCharStateBattle = 5
-	pvpStartMaxDistance   = 20
 )
 
 func (h *Handler) PVPStartClient(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -36,16 +35,6 @@ func (h *Handler) PVPStartClient(ctx *rtmp.RPCContext, args []interface{}) (inte
 
 	if characterID == targetCID {
 		return nil, pkgerrors.ErrInvalidArgs
-	}
-
-	if !h.targetAllowsPVP(ctx.Context, targetCID) {
-		if ctx.Connection != nil {
-			_ = ctx.Connection.SendCallback("onMidNote", "Mục tiêu chưa bật PK, không thể tấn công.")
-		}
-		h.logger.Info("PVPStartClient blocked: target apvp off",
-			zap.Int64("attacker", characterID),
-			zap.Int64("target", targetCID))
-		return map[string]interface{}{"success": false, "blocked": "target_apvp_off"}, nil
 	}
 
 	return h.startPVPBattle(ctx, characterID, targetCID)
@@ -71,25 +60,19 @@ func (h *Handler) startPVPBattle(ctx *rtmp.RPCContext, attackerID, targetID int6
 		return rtmp.ErrorToResponse(pkgerrors.ErrInvalidInput), nil
 	}
 
-	dx := target.PosX - attacker.PosX
-	dy := target.PosY - attacker.PosY
-	if dx*dx+dy*dy > pvpStartMaxDistance*pvpStartMaxDistance {
-		if ctx.Connection != nil {
-			_ = ctx.Connection.SendCallback("onMidNote", "Mục tiêu quá xa, không thể tấn công.")
-		}
-		h.logger.Info("PVPStartClient blocked: target out of range",
-			zap.Int64("attacker", attackerID),
-			zap.Int64("target", targetID),
-			zap.Int("attacker_x", attacker.PosX),
-			zap.Int("attacker_y", attacker.PosY),
-			zap.Int("target_x", target.PosX),
-			zap.Int("target_y", target.PosY))
-		return map[string]interface{}{"success": false, "blocked": "out_of_range"}, nil
-	}
-
 	targetConn := h.rtmpServer.GetConnectionByCharacterID(strconv.FormatInt(targetID, 10))
-	if targetConn == nil {
+	if targetConn == nil || (ctx.Connection != nil && targetConn.GetChannelID() != ctx.Connection.GetChannelID()) {
 		return rtmp.ErrorToResponse(pkgerrors.ErrNotFound), nil
+	}
+	forced, safeArea := h.pvpMap(attacker.MapID)
+	if insideSafeArea(safeArea, target.PosX, target.PosY) || insideSafeArea(safeArea, attacker.PosX, attacker.PosY) {
+		return h.refusePVP(ctx, attackerID, targetID, "safe_area", "Mục tiêu trong khu vực an toàn, không thể PK"), nil
+	}
+	if !forced && !h.targetAllowsPVP(ctx.Context, targetID) {
+		return h.refusePVP(ctx, attackerID, targetID, "target_apvp_off", "Mục tiêu chưa bật PK, không thể tấn công."), nil
+	}
+	if !nearEnough(attacker.PosX, attacker.PosY, target.PosX, target.PosY) {
+		return h.refusePVP(ctx, attackerID, targetID, "out_of_range", "Mục tiêu quá xa, không thể tấn công."), nil
 	}
 
 	channelID := 0
@@ -114,6 +97,17 @@ func (h *Handler) startPVPBattle(ctx *rtmp.RPCContext, attackerID, targetID int6
 		"success":  true,
 		"battleId": battle.ID,
 	}, nil
+}
+
+func (h *Handler) refusePVP(ctx *rtmp.RPCContext, attackerID, targetID int64, reason, message string) map[string]interface{} {
+	if ctx.Connection != nil {
+		_ = ctx.Connection.SendCallback("onMidNote", message)
+	}
+	h.logger.Info("PVPStartClient blocked",
+		zap.String("reason", reason),
+		zap.Int64("attacker", attackerID),
+		zap.Int64("target", targetID))
+	return map[string]interface{}{"success": false, "blocked": reason}
 }
 
 func (h *Handler) dispatchPVPBattleStart(conn *rtmp.Connection, battle *combatdomain.Battle, cList interface{}, charID int64, guest bool) {

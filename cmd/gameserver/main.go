@@ -547,6 +547,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	pkHandler.SetCombatService(combatService)
 	pkHandler.SetCharacterService(charService)
 	pkHandler.SetBattleService(battleService)
+	pkHandler.SetMaps(gameDataManager)
 	pkHandler.RegisterHandlers(dispatcher)
 
 	petHandler := pethandler.NewHandler(petService, accountRepo, log)
