@@ -143,9 +143,7 @@ func (h *Handler) RuneMove(ctx *rtmp.RPCContext, args []interface{}) (interface{
 
 	bag, err := h.service.RuneMove(ctx.Context, charID, fromBagPos, toBagPos, bagType)
 	if err != nil {
-		h.logger.Warn("runeMove failed",
-			zap.Int64("character_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "runeMove", charID, err)
 	}
 
 	h.pushRuneBagUpdate(ctx, charID, bag)
@@ -168,9 +166,7 @@ func (h *Handler) ArrangeRuneBag(ctx *rtmp.RPCContext, args []interface{}) (inte
 
 	bag, err := h.service.ArrangeRuneBag(ctx.Context, charID, bagType)
 	if err != nil {
-		h.logger.Warn("arrangeRuneBag failed",
-			zap.Int64("character_id", charID), zap.Error(err))
-		return nil, nil
+		return h.refuse(ctx, "arrangeRuneBag", charID, err)
 	}
 
 	h.pushRuneBagUpdate(ctx, charID, bag)

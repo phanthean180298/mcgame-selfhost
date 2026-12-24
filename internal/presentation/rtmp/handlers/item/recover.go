@@ -218,7 +218,7 @@ func (h *Handler) fullRecoverByItem(ctx *rtmp.RPCContext, args []interface{}, ki
 		entries, err = h.buildAutoRecoverEntries(ctx, characterID, kind)
 		if err != nil {
 			h.logger.Error("fullRecoverByItem: failed to auto-build entries", zap.Error(err))
-			return nil, nil
+			return h.refuseRecover(ctx, "Thao tác chưa thành công, hãy thử lại")
 		}
 	}
 
@@ -228,13 +228,13 @@ func (h *Handler) fullRecoverByItem(ctx *rtmp.RPCContext, args []interface{}, ki
 		zap.Int("count", len(entries)))
 
 	if len(entries) == 0 {
-		return nil, nil
+		return h.refuseRecover(ctx, "Không có thuốc hồi phục trong túi")
 	}
 
 	char, err := h.charService.GetByID(ctx.Context, characterID)
 	if err != nil {
 		h.logger.Error("fullRecoverByItem: failed to get character", zap.Error(err))
-		return nil, nil
+		return h.refuseRecover(ctx, "Thao tác chưa thành công, hãy thử lại")
 	}
 
 	var pet *domainpet.Pet
@@ -242,20 +242,20 @@ func (h *Handler) fullRecoverByItem(ctx *rtmp.RPCContext, args []interface{}, ki
 		pet, err = h.resolveRecoverPet(ctx, characterID)
 		if err != nil {
 			h.logger.Error("fullRecoverByItem: failed to get active pet", zap.Error(err))
-			return nil, nil
+			return h.refuseRecover(ctx, "Thao tác chưa thành công, hãy thử lại")
 		}
 		if pet == nil {
 			h.logger.Warn("fullRecoverByItem: active pet not found",
 				zap.Int64("character_id", characterID),
 				zap.Int64("target_id", targetID))
-			return nil, nil
+			return h.refuseRecover(ctx, "Chưa có pet xuất chiến")
 		}
 	}
 
 	results, err := h.itemService.FullRecoverByItem(ctx.Context, char, pet, entries, kind)
 	if err != nil {
 		h.logger.Error("fullRecoverByItem: service error", zap.Error(err))
-		return nil, nil
+		return h.refuseRecover(ctx, "Thao tác chưa thành công, hãy thử lại")
 	}
 
 	if pet != nil {
@@ -300,4 +300,11 @@ func (h *Handler) fullRecoverByItem(ctx *rtmp.RPCContext, args []interface{}, ki
 		zap.Int("items_consumed", len(results)))
 
 	return nil, nil
+}
+
+func (h *Handler) refuseRecover(ctx *rtmp.RPCContext, message string) (interface{}, error) {
+	if ctx.Connection == nil {
+		return nil, nil
+	}
+	return nil, h.tell(ctx, message)
 }

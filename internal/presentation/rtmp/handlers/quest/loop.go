@@ -143,11 +143,11 @@ func (h *Handler) LoopRepaire(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	qp, err := h.questService.RepairLoop(ctx.Context, characterID, lid)
 	if err != nil {
 		h.logger.Warn("loopRepaire failed", zap.Int64("character_id", characterID), zap.Int("loop_id", lid), zap.Error(err))
-		return nil, nil
+		return nil, ctx.Connection.SendCallback("onSystemSay", "Thao tác chưa thành công, hãy thử lại")
 	}
 	if qp == nil {
 		h.logger.Info("loopRepaire: no active instance", zap.Int64("character_id", characterID), zap.Int("loop_id", lid))
-		return nil, nil
+		return nil, ctx.Connection.SendCallback("onSystemSay", "Bạn chưa nhận nhiệm vụ này")
 	}
 
 	h.sendAddQuestCallback(ctx, characterID, qp)
