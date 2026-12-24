@@ -58,6 +58,8 @@ First sheets, 25 December:
 | PeakXaThu, Momo | 1,831,651 | 595,230 | 471,086 | 1,002,889 | 258,787 | 2,417,146 | 584,112 |
 | PeakDanhY, Đại Thánh | 1,840,416 | 428,194 | 564,111 | 1,025,505 | 273,803 | 2,387,064 | 649,470 |
 
+**Open fault: the build is not repeatable.** A second `-build` with the same input gave PeakDanhY HP 2,141,265 and speed 136,932 (the table has the first run: 1,840,416 and 273,803). The other two printed the same HP, attack, defence and speed. Cause unknown; the first place to look is code that walks a Go map (`learnSkills`, `petSouls`). The database now holds the second build. Do not use PeakDanhY for a fight before this is fixed.
+
 Not checked yet:
 
 - The sheets have not been compared with the maxima of the client.
@@ -67,6 +69,6 @@ Not checked yet:
 
 ## Next
 
-1. Compare the sheets with the client, settle the unit of 71, log what is wrong.
+1. Make `-build` repeatable. Then compare the sheets with the client, settle the unit of 71, log what is wrong.
 2. When the server runs a build with `f1b1891` or later: about 12 fights, each character alone and then all three together, against Mehdi, Rada and Hành Lang 11. The coordinator says when.
 3. Report to Phan in Vietnamese: stats, win or loss, rounds, pets and skills, each feature right, wrong or without original data.
