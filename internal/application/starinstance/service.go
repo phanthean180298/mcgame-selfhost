@@ -169,7 +169,7 @@ func (s *Service) AddWarMapTime(ctx context.Context, charID int64, currentMax in
 	return state.DailyMax, nil
 }
 
-func (s *Service) ClickWarMap(ctx context.Context, leaderID int64, partyIDs []int64, sid, level int) (*ClickResult, error) {
+func (s *Service) ClickWarMap(ctx context.Context, leaderID int64, partyIDs []int64, sid, level int, openFight func() error) (*ClickResult, error) {
 	if sid < WarMapSidMin || sid > WarMapSidMax {
 		return nil, ErrInvalidSid
 	}
@@ -220,6 +220,10 @@ func (s *Service) ClickWarMap(ctx context.Context, leaderID int64, partyIDs []in
 		}
 
 		loaded = append(loaded, memberState{charID: charID, name: char.Name, state: wmState, char: char})
+	}
+
+	if err := openFight(); err != nil {
+		return nil, fmt.Errorf("star_instance: open the fight: %w", err)
 	}
 
 	for _, ms := range loaded {

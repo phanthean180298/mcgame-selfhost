@@ -8,7 +8,6 @@ import (
 	"errors"
 	"strconv"
 
-	appgroup "mcgame-server/internal/application/group"
 	appstar "mcgame-server/internal/application/star"
 	appstarinstance "mcgame-server/internal/application/starinstance"
 	domainchar "mcgame-server/internal/domain/character"
@@ -18,14 +17,19 @@ import (
 )
 
 type Handler struct {
-	service      *appstarinstance.Service
-	starService  *appstar.Service
-	groupService *appgroup.Service
-	charRepo     domainchar.Repository
-	logger       *zap.Logger
+	service     *appstarinstance.Service
+	starService *appstar.Service
+	charRepo    domainchar.Repository
+	logger      *zap.Logger
+	fights      PalaceFights
 }
 
-func NewHandler(service *appstarinstance.Service, starService *appstar.Service, charRepo domainchar.Repository, logger *zap.Logger) *Handler {
+type PalaceFights interface {
+	PalaceRoster(ctx *rtmp.RPCContext, characterID int64) []int64
+	StartPalaceFight(ctx *rtmp.RPCContext, roster []int64, sid, level int) error
+}
+
+func NewHandler(service *appstarinstance.Service, starService *appstar.Service, charRepo domainchar.Repository, fights PalaceFights, logger *zap.Logger) *Handler {
 	if logger == nil {
 		logger = zap.NewNop()
 	}
@@ -34,11 +38,8 @@ func NewHandler(service *appstarinstance.Service, starService *appstar.Service, 
 		starService: starService,
 		charRepo:    charRepo,
 		logger:      logger,
+		fights:      fights,
 	}
-}
-
-func (h *Handler) SetGroupService(svc *appgroup.Service) {
-	h.groupService = svc
 }
 
 func (h *Handler) RegisterHandlers(d *rtmp.RPCDispatcher) {

@@ -401,10 +401,10 @@ func (h *Handler) EndBattle(ctx *rtmp.RPCContext, args []interface{}) (interface
 				zap.Int64("char_id", characterID),
 				zap.Error(siErr))
 		} else {
-			_ = ctx.Connection.SendCallback("setStarPoint", siResult.NewStarPnt)
 			rVal := 0
 			if win {
 				rVal = 1
+				_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"starPnt": siResult.NewStarPnt})
 				starShard = h.grantStarShard(ctx.Context, characterID, battle.WarMapSid)
 			}
 			starInstanceResponse = map[string]interface{}{
@@ -413,7 +413,7 @@ func (h *Handler) EndBattle(ctx *rtmp.RPCContext, args []interface{}) (interface
 					"id":    battle.WarMapSid,
 					"level": battle.WarMapLevel,
 					"score": siResult.Score,
-					"time":  int(elapsedSec),
+					"time":  elapsedSec * 1000,
 					"die":   deaths,
 				},
 			}

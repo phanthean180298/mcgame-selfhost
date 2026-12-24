@@ -24,6 +24,15 @@ Key design decisions:
 - Party: every member spends 1 attempt AND earns full starPnt on win
 - Gold cost to buy extra attempt = `(currentSmax - 4) * 10`
 
+## The fight (2026-12-24)
+
+- `clickWarMap` opens the fight itself: `starinstance.ClickWarMap` checks everyone, then calls `StartPalaceFight` (`handlers/combat/star_palace.go`), and only then spends the attempts. Before, an attempt was spent and no fight ever started.
+- Who stands in a palace: `application/starinstance/palace.go`, the creatures the data names after the palaces (453-464, guards 1153-1167). Estimate: one guard of each kind.
+- Monster level is the required level of the star of that palace and level (80, 85 ... 135). Estimate. Stats use the shared creature formula: at level 80 each has about 3.09 million HP and kills a level 80 character without gear in one hit.
+- Only group members who are online, on the same map, alive and not AFK join and pay an attempt.
+- Client contract: `onBattleStart.warMap` = true shows the starry sky; the last action needs `type` 1 with `result` 1 to open the report; `s.time` is in milliseconds; star points go through `onUPP {starPnt}` (`setStarPoint` does not exist in the client).
+- Tested in game: win and loss at palace 1 level 1.
+
 ## Storage
 
 Reuses `player.character_feature_states` JSONB with `feature_key='star_instance'`. No new DB migration needed.

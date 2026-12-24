@@ -81,3 +81,8 @@ Giờ, cấp tối thiểu và cách chơi lấy từ lời hướng dẫn trong
 - Chạy trọn vòng và nhận túi đúng một lần: Tiêu Trừ Khoái Lạc, Quảng Trường Kỳ Thạch, Chiến Trường Tula (lính, tháp, nhà chính, người đánh người), Ảo Cảnh Tầm Bảo (3 loại quái, rương, đủ 20 tầng), Hành Lang Vô Tận (11 tầng, túi hằng ngày).
 - Lỗi tìm được: tên trưởng nhóm trống trên bảng xếp hạng (đã sửa trong `team_event.go`).
 - Chưa đánh giá: độ khó thật của quái ở các sự kiện này, nhóm đông hơn 2 người, giao diện trong trình duyệt khi sự kiện đang chạy.
+
+## Tinh Cung: trận đánh mở được từ chiều 24/12
+
+- Chưa có nguồn: cấp của quái (lấy theo cấp nhân vật mà sao cùng cung yêu cầu: 80, 85 ... 135) và số thủ hộ (mỗi loại một con).
+- Ở cấp 80, mỗi con có khoảng 3,09 triệu HP theo công thức chung của quái, và hạ Test80 không trang bị trong một đòn.

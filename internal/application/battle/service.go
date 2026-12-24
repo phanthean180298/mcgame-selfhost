@@ -300,7 +300,7 @@ func (s *Service) finishRound(ctx context.Context, battle *combat.Battle, result
 	if result.BattleEnded {
 		playbackRounds = append(playbackRounds, []map[string]interface{}{{
 			"end":    true,
-			"type":   0,
+			"type":   endReportType(battle),
 			"result": clientBattleResult(result),
 		}})
 	}
@@ -309,6 +309,13 @@ func (s *Service) finishRound(ctx context.Context, battle *combat.Battle, result
 		nestedActions = append(nestedActions, round)
 	}
 	battle.BroadcastToWatchers("onBattlePlayList", nestedActions)
+}
+
+func endReportType(battle *combat.Battle) int {
+	if battle.BattleType == combat.BattleTypeStarInstance {
+		return 1
+	}
+	return 0
 }
 
 func clientBattleResult(result *combat.RoundResult) int {

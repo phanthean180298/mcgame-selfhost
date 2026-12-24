@@ -4,6 +4,7 @@ package starinstance
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -234,7 +235,7 @@ func TestClickWarMap_SoloAccept(t *testing.T) {
 
 	_, _ = svc.GetWarMap(context.Background(), 1)
 
-	result, err := svc.ClickWarMap(context.Background(), 1, nil, 1, 1)
+	result, err := svc.ClickWarMap(context.Background(), 1, nil, 1, 1, func() error { return nil })
 	if err != nil {
 		t.Fatalf("ClickWarMap: %v", err)
 	}
@@ -258,7 +259,7 @@ func TestClickWarMap_OutOfAttempts(t *testing.T) {
 	state.DailyUsed = state.DailyMax
 	_ = svc.saveState(context.Background(), 1, state)
 
-	result, err := svc.ClickWarMap(context.Background(), 1, nil, 1, 1)
+	result, err := svc.ClickWarMap(context.Background(), 1, nil, 1, 1, func() error { return nil })
 	if err != nil {
 		t.Fatalf("ClickWarMap: %v", err)
 	}
@@ -336,5 +337,27 @@ func TestComputeScore(t *testing.T) {
 	expected := 100 - 20 - 10
 	if s != expected {
 		t.Errorf("1 death 30s: got %d, want %d", s, expected)
+	}
+}
+
+func TestClickWarMap_KeepsAttemptWhenFightDoesNotOpen(t *testing.T) {
+	svc := newTestService(newFakeCharRepo(&domainchar.Character{ID: 1, Name: "Hero"}), newFakeFeatureRepo(), fixedTime(2026, 5, 11))
+
+	_, err := svc.ClickWarMap(context.Background(), 1, nil, 1, 1, func() error { return errors.New("already in a battle") })
+
+	if err == nil {
+		t.Fatal("no error when the fight did not open")
+	}
+	state, _ := svc.loadState(context.Background(), 1)
+	if state.DailyUsed != 0 {
+		t.Errorf("DailyUsed: got %d, want 0", state.DailyUsed)
+	}
+}
+
+func TestPalaceOf_EveryPalaceHasABoss(t *testing.T) {
+	for sid := WarMapSidMin; sid <= WarMapSidMax; sid++ {
+		if palace, ok := PalaceOf(sid); !ok || len(palace.Bosses) == 0 {
+			t.Errorf("palace %d has no boss", sid)
+		}
 	}
 }

@@ -33,9 +33,10 @@ func (h *Handler) ClickWarMap(ctx *rtmp.RPCContext, args []any) (any, error) {
 		return map[string]any{"c": 0}, nil
 	}
 
-	partyIDs := h.resolvePartyMembers(ctx, charID)
-
-	result, err := h.service.ClickWarMap(ctx.Context, charID, partyIDs, sid, level)
+	roster := h.fights.PalaceRoster(ctx, charID)
+	result, err := h.service.ClickWarMap(ctx.Context, charID, roster, sid, level, func() error {
+		return h.fights.StartPalaceFight(ctx, roster, sid, level)
+	})
 	if err != nil {
 		h.logger.Error("ClickWarMap: service error",
 			zap.Int64("char_id", charID),
@@ -65,29 +66,11 @@ func (h *Handler) ClickWarMap(ctx *rtmp.RPCContext, args []any) (any, error) {
 		})
 	}
 
-	h.logger.Info("ClickWarMap: success — battle pending",
+	h.logger.Info("ClickWarMap: fight opened",
 		zap.Int64("char_id", charID),
 		zap.Int("sid", sid),
 		zap.Int("level", level))
 
 	ctx.RecordDaily(appactivity.DiaryStarPalace)
 	return map[string]any{"c": 1}, nil
-}
-
-func (h *Handler) resolvePartyMembers(ctx *rtmp.RPCContext, leaderID int64) []int64 {
-	if h.groupService == nil {
-		return nil
-	}
-	group, err := h.groupService.GetGroupByMember(ctx.Context, leaderID)
-	if err != nil || group == nil || group.LeaderID != leaderID {
-		return nil
-	}
-	ids := make([]int64, 0, len(group.Members))
-	for _, m := range group.Members {
-		if m.AFK || m.CharID == leaderID {
-			continue
-		}
-		ids = append(ids, m.CharID)
-	}
-	return ids
 }
