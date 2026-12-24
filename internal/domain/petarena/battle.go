@@ -126,7 +126,7 @@ func (s *BattleSimulator) SimulateBattle(attacker, defender *pet.Pet, attackerRa
 
 	attackerWon := defenderHP <= 0 || (attackerHP > 0 && attackerHP >= defenderHP)
 
-	ratingChange := s.calculateRatingChange(attackerRating, defenderRating, attackerWon)
+	ratingChange := s.RatingChange(attackerRating, defenderRating, attackerWon)
 
 	result := &BattleResult{
 		AttackerWon:          attackerWon,
@@ -176,7 +176,7 @@ func (s *BattleSimulator) calculateDamage(attacker, defender map[string]int, pet
 	return damage, action, isCritical
 }
 
-func (s *BattleSimulator) calculateRatingChange(attackerRating, defenderRating int, attackerWon bool) int {
+func (s *BattleSimulator) RatingChange(attackerRating, defenderRating int, attackerWon bool) int {
 	config := DefaultArenaConfig()
 
 	expectedScore := 1.0 / (1.0 + math.Pow(10, float64(defenderRating-attackerRating)/400))

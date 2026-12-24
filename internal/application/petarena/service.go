@@ -1,14 +1,13 @@
 // Open-sourced by BaoLT
 
 // Pet arena service handles competitive pet battle use cases.
-// Manages arena rankings, matchmaking, battles, tickets, and season rewards.
+// Entries and fights are in fights.go, teams in team.go, ranks and the weekly award in week.go.
 // Uses Elo-based rating system for balanced matchmaking.
 package petarena
 
 import (
 	"context"
 	"errors"
-	"fmt"
 	"sync"
 	"time"
 
@@ -29,6 +28,7 @@ type Service struct {
 	config    *petarena.ArenaConfig
 	now       func() time.Time
 	mu        sync.Mutex
+	week      string
 }
 
 type CharacterRepository interface {
@@ -50,43 +50,6 @@ func (s *Service) SetCharacterRepository(repo CharacterRepository) {
 	s.charRepo = repo
 }
 
-func (s *Service) GetArenaData(ctx context.Context, charID int64) (*petarena.ArenaRanking, int, error) {
-	ranking, err := s.arenaRepo.GetOrCreateRanking(ctx, charID, s.config.Season)
-	if err != nil {
-		return nil, 0, err
-	}
-
-	if ranking.RefreshTickets() {
-		if err := s.arenaRepo.SaveRanking(ctx, ranking); err != nil {
-			s.logger.Warn("Failed to save ticket refresh", zap.Error(err))
-		}
-	}
-
-	rank, err := s.arenaRepo.GetRank(ctx, charID, s.config.Season)
-	if err != nil {
-		rank = 0
-	}
-
-	s.logger.Debug("Arena data retrieved",
-		zap.Int64("character_id", charID),
-		zap.Int("rating", ranking.Rating),
-		zap.Int("rank", rank))
-
-	return ranking, rank, nil
-}
-
-func (s *Service) GetArenaRankings(ctx context.Context, page int) ([]*petarena.ArenaRanking, error) {
-	limit := 20
-	offset := page * limit
-
-	rankings, err := s.arenaRepo.GetTopRankings(ctx, s.config.Season, limit, offset)
-	if err != nil {
-		return nil, err
-	}
-
-	return rankings, nil
-}
-
 func (s *Service) SetBattlePet(ctx context.Context, charID int64, petID int64) error {
 	p, err := s.petRepo.FindByID(ctx, petID)
 	if err != nil {
@@ -105,179 +68,12 @@ func (s *Service) SetBattlePet(ctx context.Context, charID int64, petID int64) e
 	return s.arenaRepo.SaveRanking(ctx, ranking)
 }
 
-func (s *Service) Fight(ctx context.Context, attackerID int64, defenderID int64) (*petarena.ArenaBattle, *petarena.BattleResult, error) {
-	if attackerID == defenderID {
-		return nil, nil, ErrNoOpponent
-	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	entry, err := s.entryToday(ctx, attackerID)
-	if err != nil {
-		return nil, nil, err
-	}
-	if err := s.mayFight(entry); err != nil {
-		return nil, nil, err
-	}
-	if other, err := s.arenaRepo.GetEntry(ctx, defenderID, s.config.Season); err != nil || other == nil {
-		return nil, nil, ErrNoOpponent
-	}
-	attackerRanking, err := s.arenaRepo.GetOrCreateRanking(ctx, attackerID, s.config.Season)
-	if err != nil {
-		return nil, nil, err
-	}
-	if attackerRanking.PetID == nil {
-		return nil, nil, ErrNotEntered
-	}
-	attackerPet, err := s.fightingPet(ctx, attackerID, *attackerRanking.PetID)
-	if err != nil {
-		return nil, nil, err
-	}
-
-	defenderRanking, err := s.arenaRepo.GetOrCreateRanking(ctx, defenderID, s.config.Season)
-	if err != nil {
-		return nil, nil, err
-	}
-
-	if defenderRanking.PetID == nil {
-		return nil, nil, ErrNoOpponent
-	}
-	defenderPet, err := s.fightingPet(ctx, defenderID, *defenderRanking.PetID)
-	if err != nil {
-		return nil, nil, err
-	}
-
-	result := s.simulator.SimulateBattle(attackerPet, defenderPet, attackerRanking.Rating, defenderRanking.Rating)
-
-	battle := &petarena.ArenaBattle{
-		AttackerID:           attackerID,
-		DefenderID:           defenderID,
-		AttackerPetID:        *attackerRanking.PetID,
-		DefenderPetID:        *defenderRanking.PetID,
-		AttackerRatingBefore: attackerRanking.Rating,
-		DefenderRatingBefore: defenderRanking.Rating,
-		RatingChange:         result.AttackerRatingChange,
-		BattleLog:            result.Rounds,
-		Season:               s.config.Season,
-		CreatedAt:            time.Now(),
-	}
-
-	if result.AttackerWon {
-		battle.WinnerID = &attackerID
-		attackerRanking.RecordWin(result.AttackerRatingChange)
-		defenderRanking.RecordLoss(result.DefenderRatingChange)
-	} else {
-		battle.WinnerID = &defenderID
-		attackerRanking.RecordLoss(result.AttackerRatingChange)
-		defenderRanking.RecordWin(result.DefenderRatingChange)
-	}
-
-	entry.UsedFights++
-	entry.CooldownEndsAtMS = s.now().Add(fightWait).UnixMilli()
-	if err := s.arenaRepo.SaveEntry(ctx, entry); err != nil {
-		return nil, nil, err
-	}
-
-	if err := s.arenaRepo.SaveBattle(ctx, battle); err != nil {
-		return nil, nil, err
-	}
-	if err := s.arenaRepo.SaveRanking(ctx, attackerRanking); err != nil {
-		s.logger.Warn("Failed to save attacker ranking", zap.Error(err))
-	}
-	if err := s.arenaRepo.SaveRanking(ctx, defenderRanking); err != nil {
-		s.logger.Warn("Failed to save defender ranking", zap.Error(err))
-	}
-
-	s.logger.Info("Arena battle completed",
-		zap.Int64("attacker_id", attackerID),
-		zap.Int64("defender_id", defenderID),
-		zap.Bool("attacker_won", result.AttackerWon),
-		zap.Int("rating_change", result.AttackerRatingChange))
-
-	return battle, result, nil
-}
-
 func (s *Service) GetBattleHistory(ctx context.Context, charID int64) ([]*petarena.ArenaBattle, error) {
 	return s.arenaRepo.GetBattleHistory(ctx, charID, 20)
 }
 
 func (s *Service) GetBattle(ctx context.Context, battleID int64) (*petarena.ArenaBattle, error) {
 	return s.arenaRepo.GetBattle(ctx, battleID)
-}
-
-func (s *Service) FindOpponents(ctx context.Context, charID int64) ([]*petarena.ArenaRanking, error) {
-	ranking, err := s.arenaRepo.GetOrCreateRanking(ctx, charID, s.config.Season)
-	if err != nil {
-		return nil, err
-	}
-
-	return s.arenaRepo.FindOpponents(ctx, charID, ranking.Rating, s.config.Season, 10)
-}
-
-func (s *Service) GetSeasonReward(ctx context.Context, charID int64) (*petarena.ArenaReward, error) {
-	lastSeason := s.config.Season - 1
-	if lastSeason < 1 {
-		return nil, pkgerrors.ErrNotFound
-	}
-
-	return s.arenaRepo.GetReward(ctx, charID, lastSeason)
-}
-
-func (s *Service) ClaimSeasonReward(ctx context.Context, charID int64) (map[string]interface{}, error) {
-	reward, err := s.GetSeasonReward(ctx, charID)
-	if err != nil {
-		return nil, err
-	}
-
-	if reward.ClaimedAt != nil {
-		return nil, pkgerrors.ErrInvalidInput
-	}
-
-	rewards := s.calculateRewards(reward.Rank, reward.Rating)
-	reward.RewardsClaimed = rewards
-	now := time.Now()
-	reward.ClaimedAt = &now
-
-	if err := s.arenaRepo.SaveReward(ctx, reward); err != nil {
-		return nil, err
-	}
-
-	s.logger.Info("Season reward claimed",
-		zap.Int64("character_id", charID),
-		zap.Int("season", reward.Season),
-		zap.Int("rank", reward.Rank))
-
-	return rewards, nil
-}
-
-func (s *Service) calculateRewards(rank, rating int) map[string]interface{} {
-	rewards := map[string]interface{}{
-		"gold": 0,
-		"exp":  0,
-	}
-
-	switch {
-	case rank <= 1:
-		rewards["gold"] = 100000
-		rewards["exp"] = 50000
-	case rank <= 10:
-		rewards["gold"] = 50000
-		rewards["exp"] = 25000
-	case rank <= 50:
-		rewards["gold"] = 20000
-		rewards["exp"] = 10000
-	case rank <= 100:
-		rewards["gold"] = 10000
-		rewards["exp"] = 5000
-	default:
-		rewards["gold"] = 5000
-		rewards["exp"] = 2500
-	}
-
-	ratingBonus := rating / 100
-	rewards["gold"] = rewards["gold"].(int) + ratingBonus*100
-	rewards["exp"] = rewards["exp"].(int) + ratingBonus*50
-
-	return rewards
 }
 
 func (s *Service) GetConfig() *petarena.ArenaConfig {
@@ -303,20 +99,6 @@ func (s *Service) GetSystemMessages(ctx context.Context) []map[string]interface{
 			"time":    time.Now().Unix(),
 		},
 	}
-}
-
-func (s *Service) GetLastSeasonRank(ctx context.Context, charID int64) (int, int, error) {
-	lastSeason := s.config.Season - 1
-	if lastSeason < 1 {
-		return 0, 0, nil
-	}
-
-	reward, err := s.arenaRepo.GetReward(ctx, charID, lastSeason)
-	if err != nil {
-		return 0, 0, nil
-	}
-
-	return reward.Rank, reward.Rating, nil
 }
 
 func (s *Service) GetPetFightConfig(ctx context.Context, charID int64, configKey string) (map[string]interface{}, error) {
@@ -348,194 +130,6 @@ func (s *Service) SavePetFightConfig(ctx context.Context, charID int64, configKe
 		ConfData:    confData,
 	}
 	return s.arenaRepo.SaveFightConfig(ctx, config)
-}
-
-func (s *Service) RegisterArenaEntry(ctx context.Context, charID int64, teamName string, confData map[string]interface{}) (*petarena.Entry, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	leadPetID := firstConfiguredPetID(confData)
-	if leadPetID == 0 {
-		return nil, ErrNoDuelPet
-	}
-	if err := s.SetBattlePet(ctx, charID, leadPetID); err != nil {
-		return nil, err
-	}
-	entry, err := s.entryToday(ctx, charID)
-	if errors.Is(err, ErrNotEntered) {
-		entry = &petarena.Entry{CharacterID: charID, Season: s.config.Season, LastRank: -1}
-		s.startDay(entry)
-	} else if err != nil {
-		return nil, err
-	}
-	if entry.TeamName == "" || teamName != keepTeamName {
-		entry.TeamName = teamName
-	}
-	entry.ConfData[entryTeam] = confData
-	return entry, s.arenaRepo.SaveEntry(ctx, entry)
-}
-
-func (s *Service) GetEnemies(ctx context.Context, charID int64) ([]map[string]interface{}, error) {
-	selfRanking, rank, err := s.GetArenaData(ctx, charID)
-	if err != nil {
-		return nil, err
-	}
-	selfEntry, err := s.entryToday(ctx, charID)
-	if errors.Is(err, ErrNotEntered) {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-
-	entries, err := s.arenaRepo.ListEntries(ctx, s.config.Season, 50)
-	if err != nil {
-		return nil, err
-	}
-
-	result := make([]map[string]interface{}, 0, len(entries)+1)
-	selfData, err := s.buildEnemySelfRow(ctx, charID, selfRanking, selfEntry, rank)
-	if err != nil {
-		return nil, err
-	}
-	result = append(result, selfData)
-
-	for _, entry := range entries {
-		if entry == nil || entry.CharacterID == charID {
-			continue
-		}
-		enemyRanking, _ := s.arenaRepo.GetOrCreateRanking(ctx, entry.CharacterID, s.config.Season)
-		enemyRank, _ := s.arenaRepo.GetRank(ctx, entry.CharacterID, s.config.Season)
-		enemyData, buildErr := s.buildEnemyRow(ctx, entry, enemyRanking, enemyRank)
-		if buildErr != nil {
-			continue
-		}
-		result = append(result, enemyData)
-	}
-
-	return result, nil
-}
-
-func (s *Service) GetArenaRankPayload(ctx context.Context) (map[string]interface{}, error) {
-	rankings, err := s.arenaRepo.GetTopRankings(ctx, s.config.Season, 50, 0)
-	if err != nil {
-		return nil, err
-	}
-
-	rRows := make([]map[string]interface{}, 0, len(rankings))
-	cRows := make([]map[string]interface{}, 0, len(rankings))
-	for index, ranking := range rankings {
-		name := fmt.Sprintf("%d", ranking.CharacterID)
-		if s.charRepo != nil {
-			if ch, err := s.charRepo.FindByID(ctx, ranking.CharacterID); err == nil && ch != nil {
-				name = ch.Name
-			}
-		}
-		rRows = append(rRows, map[string]interface{}{
-			"rank":  index,
-			"name":  name,
-			"pnt":   ranking.Rating,
-			"win":   ranking.Wins,
-			"total": ranking.Wins + ranking.Losses,
-		})
-		cRows = append(cRows, map[string]interface{}{
-			"name":     name,
-			"maxCombo": ranking.MaxWinStreak,
-		})
-	}
-
-	return map[string]interface{}{
-		"r": rRows,
-		"c": cRows,
-	}, nil
-}
-
-func (s *Service) buildEnemySelfRow(ctx context.Context, charID int64, ranking *petarena.ArenaRanking, entry *petarena.Entry, rank int) (map[string]interface{}, error) {
-	name := fmt.Sprintf("%d", charID)
-	level := 1
-	if s.charRepo != nil {
-		if ch, err := s.charRepo.FindByID(ctx, charID); err == nil && ch != nil {
-			name = ch.Name
-			level = ch.Level
-		}
-	}
-
-	maxFights := 20
-	usedFights := 0
-	lastRank := -1
-	cd := int64(0)
-	teamName := ""
-	if entry != nil {
-		if entry.MaxFights > 0 {
-			maxFights = entry.MaxFights
-		}
-		usedFights = entry.UsedFights
-		lastRank = entry.LastRank
-		cd = entry.CooldownEndsAtMS
-		teamName = entry.TeamName
-	}
-
-	return map[string]interface{}{
-		"name":     fmt.Sprintf("[%d]%s", level, name),
-		"max":      maxFights,
-		"lrank":    lastRank,
-		"pnt":      ranking.Rating,
-		"today":    usedFights,
-		"maxCombo": ranking.MaxWinStreak,
-		"cid":      charID,
-		"win":      ranking.Wins,
-		"tName":    teamName,
-		"total":    ranking.Wins + ranking.Losses,
-		"rid":      rewardTierID(rank),
-		"rate":     "0",
-		"rank":     max(0, rank-1),
-		"cd":       cd,
-	}, nil
-}
-
-func (s *Service) buildEnemyRow(ctx context.Context, entry *petarena.Entry, ranking *petarena.ArenaRanking, rank int) (map[string]interface{}, error) {
-	name := fmt.Sprintf("%d", entry.CharacterID)
-	level := 1
-	if s.charRepo != nil {
-		if ch, err := s.charRepo.FindByID(ctx, entry.CharacterID); err == nil && ch != nil {
-			name = ch.Name
-			level = ch.Level
-		}
-	}
-
-	total := 0
-	win := 0
-	if ranking != nil {
-		total = ranking.Wins + ranking.Losses
-		win = ranking.Wins
-	}
-	rate := "0%"
-	if total > 0 {
-		rate = fmt.Sprintf("%d%%", int(float64(win*100)/float64(total)))
-	}
-
-	return map[string]interface{}{
-		"name":  fmt.Sprintf("[%d]%s", level, name),
-		"tName": entry.TeamName,
-		"total": total,
-		"rate":  rate,
-		"cid":   fmt.Sprintf("%d", entry.CharacterID),
-		"label": "Khiêu chiến",
-		"win":   win,
-		"rank":  max(0, rank-1),
-	}, nil
-}
-
-func rewardTierID(rank int) int {
-	switch {
-	case rank <= 10:
-		return 3
-	case rank <= 50:
-		return 2
-	case rank <= 100:
-		return 1
-	default:
-		return 0
-	}
 }
 
 func firstConfiguredPetID(confData map[string]interface{}) int64 {

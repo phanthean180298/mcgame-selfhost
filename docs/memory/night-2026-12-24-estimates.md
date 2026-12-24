@@ -64,7 +64,8 @@ Giờ, cấp tối thiểu và cách chơi lấy từ lời hướng dẫn trong
 
 - Đã đọc, không thấy lỗi mất đồ hay mất tiền: xóa và khôi phục nhân vật, sư đồ, Ấn Chương, Ma Pháp Bí Trận, pha lê ma thuật, thời trang, kỹ năng thức tỉnh, xem trận, đố vui, thử luyện, mê trận, lễ đường, Lò Luyện, Mệnh Hồn, phòng PVP.
 - Đã sửa: đấu trường pet (20 lượt một ngày, chờ 10 phút, mua lượt 5 vàng rồi tăng 5 mỗi lần tới 30 lượt, hủy chờ 1 vàng mỗi 30 giây; trước đây lượt và hủy chờ miễn phí), túi tạm, gia hạn hình tọa kỵ vĩnh viễn, khoan Ấn Thạch thiếu bụi, ghép đá thiên phú khi túi đầy.
-- Còn thiếu ở đấu trường pet: nút nhận thưởng xếp hạng báo chưa mở (trước đây ghi đã nhận mà không trả gì); bản gốc trả theo hạng tuần trước (`rankAwardCoef` trong `PetArenaPanel.as`), cần làm bảng xếp hạng theo tuần trước. Trận đấu chỉ dùng một pet, bản gốc cho 2 đến 5 pet.
+- Đấu trường pet theo bảng gốc: 6 nhóm cấp (35, 75, 95, 115, 135, 155) chỉ gặp nhau trong nhóm, đội 2/3/4/5/5/5 pet khóa, khác loại, không quá cấp chủ 5 cấp, có ít nhất một pet tím. Thưởng tuần trả điểm đấu pet = hệ số nhóm (40/60/80/100/120/140) x 1,02^(200 - hạng), hạng 1 đến 200, nhận một lần; tuần mới bắt đầu 0 giờ thứ hai (ước lượng).
+- Đấu trường pet không có dữ liệu gốc: điểm nhận sau mỗi trận (đang là 0), cách đổi hạng khi thắng (đang xếp theo điểm Elo), số hiệp tối đa (24, hết hiệp thì bên thủ thắng), lệnh AI của từng pet, xem lại trận (chưa phát được).
 - Còn nhỏ: tháo Ấn Thạch trả về đá không khóa; sư đồ từ chối không hiện lý do.
 - Thread khác lo: pet, tinh linh, tinh cung, lính canh, ảo hóa, cho pet ăn, hợp nhất cao cấp.
 

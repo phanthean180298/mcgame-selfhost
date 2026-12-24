@@ -19,6 +19,16 @@ func arenaRefusal(err error) string {
 		return "Vui lòng báo danh trước"
 	case errors.Is(err, apppetarena.ErrNoDuelPet):
 		return "Vui lòng đặt pet xuất trận"
+	case errors.Is(err, apppetarena.ErrArenaLevel):
+		return "Nhân vật cấp 35 trở lên mới được tham gia"
+	case errors.Is(err, apppetarena.ErrArenaPet):
+		return "Pet xuất trận phải khóa, khác loại và không vượt quá cấp nhân vật 5 cấp"
+	case errors.Is(err, apppetarena.ErrNoPurple):
+		return "Đội cần ít nhất một pet phẩm chất tím trở lên"
+	case errors.Is(err, apppetarena.ErrNoAward):
+		return "Tuần trước bạn không có thưởng xếp hạng"
+	case errors.Is(err, apppetarena.ErrAwardPaid):
+		return "Bạn đã nhận thưởng xếp hạng tuần này"
 	case errors.Is(err, apppetarena.ErrNoFightsLeft):
 		return "Đã hết lượt khiêu chiến hôm nay"
 	case errors.Is(err, apppetarena.ErrMustWait):
@@ -63,16 +73,12 @@ func (h *Handler) PetArenaFight(ctx *rtmp.RPCContext, args []interface{}) (inter
 		zap.Int64("opponent_id", opponentID),
 		zap.Bool("won", result.AttackerWon))
 
-	points := result.AttackerRatingChange
-	if !result.AttackerWon {
-		points = -points
-	}
 	payload := map[string]interface{}{
 		"guest":  false,
 		"g_cid":  opponentID,
 		"g_name": h.arenaService.Name(ctx.Context, opponentID),
 		"result": mapArenaResult(result.AttackerWon),
-		"pnt":    points,
+		"pnt":    0,
 		"bid":    fmt.Sprintf("%d", battle.ID),
 	}
 	if used, waitEnds, combo, err := h.arenaService.FightState(ctx.Context, characterID); err == nil {

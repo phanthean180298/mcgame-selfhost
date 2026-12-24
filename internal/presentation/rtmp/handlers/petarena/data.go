@@ -45,7 +45,11 @@ func (h *Handler) GetPetArenaDataActivity(ctx *rtmp.RPCContext, args []interface
 }
 
 func (h *Handler) GetPetArenaRank(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	payload, err := h.arenaService.GetArenaRankPayload(ctx.Context)
+	characterID, err := currentCharacterID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	payload, err := h.arenaService.GetArenaRankPayload(ctx.Context, characterID)
 	if err != nil {
 		return rtmp.ErrorToResponse(err), nil
 	}
@@ -59,8 +63,14 @@ func (h *Handler) GetPetRankAward(ctx *rtmp.RPCContext, args []interface{}) (int
 		return nil, err
 	}
 
-	h.logger.Info("Pet arena rank award not open", zap.Int64("character_id", characterID))
-	return nil, ctx.Connection.SendCallback("onMidNote", "Phần thưởng xếp hạng chưa mở")
+	award, total, err := h.arenaService.ClaimWeekAward(ctx.Context, characterID)
+	if err != nil {
+		h.refuse(ctx, characterID, err)
+		return nil, nil
+	}
+	h.logger.Info("Pet arena week award paid", zap.Int64("character_id", characterID), zap.Int("points", award))
+	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"paPnt": total})
+	return nil, ctx.Connection.SendCallback("onMidNote", fmt.Sprintf("Nhận thưởng xếp hạng: %d điểm đấu pet", award))
 }
 
 func (h *Handler) GetPetArenaSysMsg(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -182,20 +192,11 @@ func (h *Handler) PetArenaTicket(ctx *rtmp.RPCContext, args []interface{}) (inte
 }
 
 func (h *Handler) GetLastPetArenaRank(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	characterID, err := currentCharacterID(ctx)
+	groups, err := h.arenaService.LastWeekRanks(ctx.Context)
 	if err != nil {
 		return nil, err
 	}
-
-	rank, rating, err := h.arenaService.GetLastSeasonRank(ctx.Context, characterID)
-	if err != nil {
-		return rtmp.ErrorToResponse(err), nil
-	}
-
-	return map[string]interface{}{
-		"rank":   rank,
-		"rating": rating,
-	}, nil
+	return groups, nil
 }
 
 func ensureArgs(args []interface{}, size int) error {

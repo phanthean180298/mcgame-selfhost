@@ -26,10 +26,23 @@ func (r *arenaRepo) GetOrCreateRanking(_ context.Context, id int64, season int) 
 	return r.rankings[id], nil
 }
 
+func (r *arenaRepo) GetTopRankings(context.Context, int, int, int) ([]*domainpetarena.ArenaRanking, error) {
+	rows := make([]*domainpetarena.ArenaRanking, 0, len(r.rankings))
+	for _, ranking := range r.rankings {
+		rows = append(rows, ranking)
+	}
+	return rows, nil
+}
+
 type petByID struct{ stubPetRepo }
 
 func (petByID) FindByID(_ context.Context, id int64) (*domainpet.Pet, error) {
-	return &domainpet.Pet{ID: id, CharacterID: id / 10, MaxHP: 100, CurrentHP: 100}, nil
+	member := &domainpet.Pet{ID: id, CharacterID: id / 10, TemplateID: int(id%10) + 1, Level: 30, GrowRate: 1.9, MaxHP: 100, CurrentHP: 100}
+	if id%10 == 7 {
+		member.GrowRate = 1.2
+	}
+	member.SetBinded(id%10 != 8)
+	return member, nil
 }
 
 type wallets map[int64]*domainchar.Character
@@ -50,7 +63,7 @@ func team(petID int64) map[string]interface{} {
 
 func newArena(t *testing.T) (*Service, wallets, *time.Time) {
 	t.Helper()
-	gold := wallets{1: {ID: 1, Name: "An", Gold: 100}, 2: {ID: 2, Name: "Ba"}}
+	gold := wallets{1: {ID: 1, Name: "An", Gold: 100, Level: 40}, 2: {ID: 2, Name: "Ba", Level: 74}, 3: {ID: 3, Name: "Ca", Level: 80}, 4: {ID: 4, Name: "Du", Level: 34}}
 	clock := time.Date(2026, 12, 24, 10, 0, 0, 0, time.UTC)
 	service := NewService(&arenaRepo{rankings: map[int64]*domainpetarena.ArenaRanking{}}, &petByID{}, zap.NewNop())
 	service.SetCharacterRepository(gold)
