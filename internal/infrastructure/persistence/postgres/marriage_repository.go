@@ -59,6 +59,18 @@ func (r *MarriageRepository) Create(ctx context.Context, record *domainmarriage.
 	return nil
 }
 
+func (r *MarriageRepository) IsWeddingHeld(ctx context.Context, marriageID int64) (bool, error) {
+	var held bool
+	err := r.db.pool.QueryRow(ctx, "select player.is_wedding_held($1)", marriageID).Scan(&held)
+	return held, pkgerrors.Wrap(err, "failed to read wedding")
+}
+
+func (r *MarriageRepository) HoldWedding(ctx context.Context, marriageID int64, venue int) (bool, error) {
+	var held bool
+	err := r.db.pool.QueryRow(ctx, "select player.hold_wedding($1, $2)", marriageID, venue).Scan(&held)
+	return held, pkgerrors.Wrap(err, "failed to hold wedding")
+}
+
 func (r *MarriageRepository) ListRanks(ctx context.Context, offset, limit int) ([]*domainmarriage.CoupleRank, error) {
 	rows, err := r.db.pool.Query(ctx, "select * from player.list_marriage_ranks($1, $2)", offset, limit)
 	if err != nil {

@@ -842,6 +842,10 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		return nil, nil
 	}
 
+	if npcID == weddingNPC && h.wedding != nil {
+		return nil, h.wedding.ShowWeddingMenu(ctx, npcID)
+	}
+
 	if npcID == 280 {
 		npcName := "Thương Buôn"
 		if h.gameData != nil {

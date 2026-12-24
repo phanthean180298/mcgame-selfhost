@@ -86,6 +86,7 @@ import (
 	"mcgame-server/internal/application/treasurehunt"
 	"mcgame-server/internal/application/trials"
 	appwarsprite "mcgame-server/internal/application/warsprite"
+	appwedding "mcgame-server/internal/application/wedding"
 	domainchar "mcgame-server/internal/domain/character"
 	"mcgame-server/internal/domain/identity"
 	"mcgame-server/internal/gamedata"
@@ -155,6 +156,7 @@ import (
 	titlehandler "mcgame-server/internal/presentation/rtmp/handlers/title"
 	tradehandler "mcgame-server/internal/presentation/rtmp/handlers/trade"
 	warspritehandler "mcgame-server/internal/presentation/rtmp/handlers/warsprite"
+	weddinghandler "mcgame-server/internal/presentation/rtmp/handlers/wedding"
 )
 
 func main() {
@@ -837,6 +839,11 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	marriageHandler := marriagehandler.NewHandler(marriageService, log)
 	marriageHandler.RegisterHandlers(dispatcher)
+
+	weddingHandler := weddinghandler.NewHandler(appwedding.NewService(marriageStore, marriageRepo, characterRepo), characterRepo, itemService, sceneHandler, rtmpServer, log)
+	weddingHandler.RegisterHandlers(dispatcher)
+	npcHandler.SetWedding(weddingHandler)
+	go weddingHandler.Run(ctx)
 
 	chatHandler := chathandler.NewHandler(charService, itemService, rtmpServer.GetSceneManager(), rtmpServer, gameDataManager, log)
 	chatHandler.SetGroupService(groupService)

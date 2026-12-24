@@ -20,6 +20,7 @@ import (
 const (
 	marriageSeekingIndexKey = "marriage:seeking:index"
 	marriageRequestSeqKey   = "marriage:request:seq"
+	marriageHallsKey        = "marriage:halls"
 	marriagePanelTTL        = 30 * 24 * time.Hour
 )
 
@@ -161,6 +162,31 @@ func (s *MarriageStore) ListRequestsForCharacter(ctx context.Context, characterI
 	}
 
 	return result, nil
+}
+
+func (s *MarriageStore) SaveHall(ctx context.Context, marriageID int64, hall any) error {
+	payload, err := json.Marshal(hall)
+	if err != nil {
+		return err
+	}
+	return s.rdb().HSet(ctx, marriageHallsKey, strconv.FormatInt(marriageID, 10), payload).Err()
+}
+
+func (s *MarriageStore) DeleteHall(ctx context.Context, marriageID int64) error {
+	return s.rdb().HDel(ctx, marriageHallsKey, strconv.FormatInt(marriageID, 10)).Err()
+}
+
+func (s *MarriageStore) LoadHalls(ctx context.Context, decode func([]byte) error) error {
+	halls, err := s.rdb().HGetAll(ctx, marriageHallsKey).Result()
+	if err != nil {
+		return err
+	}
+	for _, payload := range halls {
+		if err := decode([]byte(payload)); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (s *MarriageStore) rdb() *redis.Client {

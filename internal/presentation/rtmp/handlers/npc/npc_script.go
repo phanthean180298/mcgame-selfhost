@@ -51,6 +51,10 @@ func (h *Handler) NpcScript(ctx *rtmp.RPCContext, args []interface{}) (interface
 		return nil, nil
 	}
 
+	if strings.HasPrefix(funcID, "wedding_") && h.wedding != nil {
+		return nil, h.wedding.ChooseWedding(ctx, strings.TrimPrefix(funcID, "wedding_"))
+	}
+
 	if strings.HasPrefix(funcID, "buy_fairy_") {
 		if tid, err := strconv.Atoi(funcID[len("buy_fairy_"):]); err == nil {
 			h.buyFairy(ctx, tid)
