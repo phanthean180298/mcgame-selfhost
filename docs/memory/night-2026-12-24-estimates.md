@@ -121,7 +121,7 @@ Truyền Nhân Naga (Kỳ Kỳ), Sinh Mệnh Luân Hồi (Burin), Huyết Mê (K
 
 - Nguồn: `docs/client/view/view/compDragable/DailyActPanel.as:1345-1424`, ghi giờ, kênh, bản đồ, cấp và loại thưởng của từng hoạt động.
 - Boss Thế Giới: Hydra, bản đồ 3, kênh 3, thứ 2, 4, 6 lúc 14:30-15:00, cấp 50. Cổ vũ 2 vàng hoặc 250.000 bạc, tăng 20 đến 100% tấn công, tỉ lệ 100/85/65/45/25%; hồi sinh ngay 10 vàng. Chưa có nguồn: máu tối đa, số lượng thưởng.
-- Chưa thấy trong máy chủ: Ác Linh Hiện Thế, Hái nấm, Võ Đài Đông Huyền, Cường đạo bang hội.
+- Chưa làm vì thiếu dữ liệu thưởng (chỉ có giờ, bản đồ, cấp và tên loại thưởng): Ác Linh Hiện Thế (npc 2525, không có script), Võ Đài Đông Huyền (npc 1799, không có script), Cường đạo bang hội (không có npc cường đạo hay mức cống hiến, mức phạt), Hái nấm và trái cây (có 20 điểm nấm MushroomFruit trên bản đồ, chưa thấy mã vật phẩm nhận được và giá thu mua của npc 376).
 
 ## Bảo Vệ Vô Ưu (hải tặc)
 
