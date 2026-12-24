@@ -23,6 +23,15 @@ var palaces = map[int]Palace{
 	12: {Bosses: []int{457}},
 }
 
+const (
+	physicalImmuneTwin = 460
+	magicImmuneTwin    = 1161
+)
+
+func IsImmune(creatureID int) (physical, magic bool) {
+	return creatureID == physicalImmuneTwin, creatureID == magicImmuneTwin
+}
+
 func PalaceOf(sid int) (Palace, bool) {
 	palace, ok := palaces[sid]
 	return palace, ok

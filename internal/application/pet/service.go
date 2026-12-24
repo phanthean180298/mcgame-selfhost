@@ -564,6 +564,7 @@ func mergePetEquipmentBonuses(base, extra domainpet.EquipmentStatBonuses) domain
 
 func mergePetSkillBonuses(base, extra domainpet.SkillStatBonuses) domainpet.SkillStatBonuses {
 	merged := domainpet.NewSkillStatBonuses()
+	merged.Shift = max(base.Shift, extra.Shift)
 	for propType, value := range base.Direct {
 		merged.AddDirect(propType, value)
 	}

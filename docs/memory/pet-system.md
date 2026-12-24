@@ -166,7 +166,7 @@ Login and scene-enter payloads also need `showPetObj` when `showPetId > 0`; send
 - Suits can raise learned skills to a stronger form. The pet keeps the learned id; `Pet` shows the form in use (`skill_forms.go`), and battle orders accept either through `UsablePetSkill`.
 - A locked line is a percent of the piece's own main line and works only on a bound piece.
 - Each level a pet gains raises one random learned skill, at most to level 3 (`GrowPet`).
-- Passive skills add their buff row to the pet's stats. Special passives without a buff row have no effect yet.
+- Passive skills add their buff row to the pet's stats. Passives whose numbers stand only in text: see "Special passives" below.
 - Pet gear never loses durability: the client gives no rate.
 
 ## Pet Bind And Skill Delete Contract
@@ -257,3 +257,25 @@ Open questions (combat-resolution stub):
 - Live capture shows result arg1=-1 which client routes into `addPPLog`. The exact meaning of -1 (win/loss/replay code) is not confirmed.
 - No kp reward on floor advance is implemented yet; kp management is deferred.
 - `onUpdatePPVEPanel` and `GetPPVERank` still return partial/empty data — fixing those is a separate task.
+
+## Special passives (2026-12-24)
+
+Numbers come from the skill and buff texts. Table: `application/combat/pet_passives.go`; engine: `domain/combat/passive_effect.go` (rides on `RoundBuffs`, like the fairy skills); panel stats: `domain/pet/base_shift.go`. Unit tested only, not yet seen in the game client.
+
+| Skill (code) | Pet | Effect at level 1 / 2 / 3 |
+|---|---|---|
+| Da Kháng Tính (490401) | Phù Thủy Tà Ác | 50 / 75 / 100% to remove one debuff each round |
+| Kiên Bàn Tâm (702032) | Kim Tước | removes 1 / 2 / 3 debuffs each round |
+| Duy Hộ (519001) | Momo 2 | healing received +5 / 10 / 15% |
+| Uy Nghiêm Của Rồng (702027) | Long Tiểu Thanh | critical +10 / 12 / 15, speed +100 / 200 / 300, damage taken -5 / 10 / 15% |
+| Chiến Đấu Máu Lửa (702049) | Bạch Hổ Cuồng Nộ | attack +0.6 / 0.8 / 1% for each 1% HP lost |
+| Kim Trư Hộ Thể (702011) | Burin | round 1: shield of 10 / 15 / 20% of Burin's max MP on the ally with the least HP |
+| Tịnh Hồn Sam, Tịnh Hồn Sam Ma (536201, 537001 and their upgraded forms) | Linh Long, Tiểu Linh Long | 25 / 35 / 50% before acting: shield of 7% max MP against physical (Ma: magic) damage |
+| Phản Kích Pháp Thuật (701788) | Hắc Nhân Mã, Xích Luyện Phi Mã | 40 / 44 / 50% to strike back with Sáng Thế Chi Phá |
+| Vô Song Loạn Vũ (701900) | Đại Thánh Chí Tôn | a kill with Bách Biến Trùng Kích chases 1 / 2 / 3 random enemies |
+| Tài Nguyên Quảng Tiến (702020) | Jery | a kill with Thiên Kim Nhất Trịch heals 15 / 30 / 45% max HP |
+| Thay Đổi Trí Năng (491801) | Dê Con | moves 30 / 60 / 90% of base magic attack, dodge and MP to attack, hit and HP |
+
+Readings the text leaves open: shields replace each other and do not add up; striking back and chasing cost no MP; some "Ma" texts say "vật lý", the name was followed; Kiên Bàn Tâm covers poison, dizzy, ice, stone, silence and broken defence.
+
+Closed, because the data gives no number or contradicts itself: Truyền Nhân Naga (how long its three states last: 0 or 9999999), Sinh Mệnh Luân Hồi (when it works: two different texts), Huyết Mê (chance and amount), Nhật Tiến Đấu Kim (amount), Di Hình Hoán Vị (chance and amount), Thần Hộ Thân (chance), the reflect part of Chiến Đấu Máu Lửa (amount), Sức Mạnh Phán Quyết (needs a taunt state, which battle does not have).

@@ -40,8 +40,28 @@ func (h *Handler) StartPalaceFight(ctx *rtmp.RPCContext, roster []int64, sid, le
 	battle.BattleType = combatdomain.BattleTypeStarInstance
 	battle.WarMapSid = sid
 	battle.WarMapLevel = level
+	guardTwins(battle.Participants)
 	h.notifyBattleStarted(battle)
 	return nil
+}
+
+func guardTwins(participants []*combatdomain.Participant) {
+	for _, enemy := range participants {
+		if enemy == nil || !enemy.IsNPC {
+			continue
+		}
+		physical, magic := appstarinstance.IsImmune(int(enemy.EntityID))
+		if physical {
+			enemy.RoundBuffs = append(enemy.RoundBuffs, immunity(combatdomain.EffectImmunePhysical))
+		}
+		if magic {
+			enemy.RoundBuffs = append(enemy.RoundBuffs, immunity(combatdomain.EffectImmuneMagic))
+		}
+	}
+}
+
+func immunity(effect combatdomain.RoundEffect) combatdomain.RoundBuff {
+	return combatdomain.RoundBuff{Cycle: 1, Rounds: 1, Effect: effect, Percent: 100, Chance: 100}
 }
 
 func (h *Handler) palaceEnemies(ctx context.Context, characterID int64, sid, level int) ([]appcombat.NPCTemplateData, error) {

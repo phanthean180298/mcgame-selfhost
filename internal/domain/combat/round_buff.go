@@ -16,6 +16,9 @@ type RoundBuff struct {
 	Percent float64
 	Effect  RoundEffect
 	Chance  float64
+
+	SkillID        int
+	TriggerSkillID int
 }
 
 func (b RoundBuff) activeIn(round int) bool {
@@ -87,6 +90,10 @@ func (tp *TurnProcessor) startRoundBuffs() []*BattleAction {
 		}
 		participant.applyRoundBuffs(tp.battle.CurrentRound)
 		if action := tp.healFromAttack(participant); action != nil {
+			tp.battle.AddAction(action)
+			actions = append(actions, action)
+		}
+		for _, action := range tp.startRoundPassives(participant) {
 			tp.battle.AddAction(action)
 			actions = append(actions, action)
 		}

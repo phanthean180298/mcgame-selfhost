@@ -13,6 +13,7 @@ import (
 )
 
 func (tp *TurnProcessor) executeCommand(actor *Participant, cmd *BattleCommand) []*BattleAction {
+	tp.shieldBeforeActing(actor)
 	actions := tp.runCommand(actor, cmd)
 	return append(actions, tp.afterAttack(actor, actions)...)
 }
@@ -178,7 +179,7 @@ func (tp *TurnProcessor) executeHealSkill(actor *Participant, cmd *BattleCommand
 
 	actions := make([]*BattleAction, 0, len(targets))
 	for _, target := range targets {
-		heal := CalculateHealing(actor, sk)
+		heal := healReceived(target, CalculateHealing(actor, sk))
 		target.Heal(heal)
 		actions = append(actions, &BattleAction{
 			Round:          tp.battle.CurrentRound,

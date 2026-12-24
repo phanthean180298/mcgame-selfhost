@@ -17,6 +17,7 @@ type SkillStatBonuses struct {
 	Scaled map[int]float64
 	Direct map[int]float64
 	Named  map[string]float64
+	Shift  float64
 }
 
 func NewSkillStatBonuses() SkillStatBonuses {

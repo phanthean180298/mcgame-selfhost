@@ -1,0 +1,126 @@
+// Open-sourced by BaoLT
+
+// Passive pet skills whose numbers stand only in the skill and buff texts of the
+// original data, keyed by code name with one value per skill level. A skill that is
+// missing here has a number the data does not give; docs/memory/pet-system.md lists
+// those. The striking back skill is the pet's own form of it when it has learned one.
+package combat
+
+import (
+	"mcgame-server/internal/domain/combat"
+	domainpet "mcgame-server/internal/domain/pet"
+	"mcgame-server/internal/gamedata"
+	"mcgame-server/internal/gamedata/models"
+)
+
+const (
+	petPassiveLevels  = 3
+	alwaysWorks       = 100
+	wholeBattle       = 1 << 30
+	soulShieldPercent = 7
+
+	strikeBackFirstID = 6365
+	chaseFirstID      = 6724
+	skillFormCount    = 3
+)
+
+type petPassive struct {
+	effect combat.RoundEffect
+	size   [petPassiveLevels]float64
+	chance [petPassiveLevels]float64
+}
+
+var (
+	certain    = [petPassiveLevels]float64{alwaysWorks, alwaysWorks, alwaysWorks}
+	soulShield = [petPassiveLevels]float64{soulShieldPercent, soulShieldPercent, soulShieldPercent}
+	single     = [petPassiveLevels]float64{1, 1, 1}
+
+	strikeBackCodes = [skillFormCount]string{"SKILL701790", "SKILL701791", "SKILL701792"}
+	chaseCodes      = [skillFormCount]string{"SKILL701897", "SKILL701898", "SKILL701899"}
+	treasureCodes   = [skillFormCount]string{"SKILL702016", "SKILL702017", "SKILL702018"}
+)
+
+var petPassives = map[string]petPassive{
+	"SKILL490401": {combat.EffectCleanse, single, [3]float64{50, 75, 100}},
+	"SKILL702032": {combat.EffectCleanseBody, [3]float64{1, 2, 3}, certain},
+	"SKILL519001": {combat.EffectHealReceived, [3]float64{5, 10, 15}, certain},
+	"SKILL702027": {combat.EffectCutDamage, [3]float64{5, 10, 15}, certain},
+	"SKILL702049": {combat.EffectLostHPPhysical, [3]float64{0.6, 0.8, 1}, certain},
+	"SKILL702011": {combat.EffectGuardWeakest, [3]float64{10, 15, 20}, certain},
+	"SKILL536201": {combat.EffectShieldPhysical, soulShield, [3]float64{25, 35, 50}},
+	"SKILL545301": {combat.EffectShieldPhysical, soulShield, [3]float64{30, 40, 55}},
+	"SKILL545701": {combat.EffectShieldPhysical, soulShield, [3]float64{35, 45, 60}},
+	"SKILL537001": {combat.EffectShieldMagic, soulShield, [3]float64{25, 35, 50}},
+	"SKILL545601": {combat.EffectShieldMagic, soulShield, [3]float64{30, 40, 55}},
+	"SKILL546001": {combat.EffectShieldMagic, soulShield, [3]float64{35, 45, 60}},
+	"SKILL701788": {combat.EffectStrikeBack, single, [3]float64{40, 44, 50}},
+	"SKILL701900": {combat.EffectChaseOnKill, [3]float64{1, 2, 3}, certain},
+	"SKILL702020": {combat.EffectHealOnKill, [3]float64{15, 30, 45}, certain},
+}
+
+func petPassiveBuffs(pet *domainpet.Pet, data *gamedata.Manager) []combat.RoundBuff {
+	if pet == nil || data == nil {
+		return nil
+	}
+	known := make([]*models.SkillTemplate, 0, domainpet.TotalPetSkillSlots)
+	for slot := 1; slot <= domainpet.TotalPetSkillSlots; slot++ {
+		if skill := data.GetSkill(pet.ShownSkill(slot)); skill != nil {
+			known = append(known, skill)
+		}
+	}
+	return passiveBuffsOf(known)
+}
+
+func passiveBuffsOf(known []*models.SkillTemplate) []combat.RoundBuff {
+	var buffs []combat.RoundBuff
+	for _, skill := range known {
+		entry, ok := petPassives[skill.CodeName]
+		level := int(skill.Level)
+		if !ok || level < 1 || level > petPassiveLevels {
+			continue
+		}
+		buff := combat.RoundBuff{
+			Cycle: 1, Rounds: 1,
+			Effect: entry.effect, Percent: entry.size[level-1], Chance: entry.chance[level-1],
+		}
+		switch entry.effect {
+		case combat.EffectGuardWeakest:
+			buff.Cycle = wholeBattle
+		case combat.EffectStrikeBack:
+			buff.SkillID = strikeBackFirstID + level - 1
+			if own, _ := formOf(known, strikeBackCodes); own != nil {
+				buff.SkillID = own.GetID()
+			}
+		case combat.EffectHealOnKill:
+			own, _ := formOf(known, treasureCodes)
+			if own == nil {
+				continue
+			}
+			buff.TriggerSkillID = own.GetID()
+		case combat.EffectChaseOnKill:
+			own, form := formOf(known, chaseCodes)
+			if own == nil || own.Level < 1 || own.Level > petPassiveLevels {
+				continue
+			}
+			buff.TriggerSkillID = own.GetID()
+			buff.SkillID = chaseSkillID(form, int(own.Level), level)
+		}
+		buffs = append(buffs, buff)
+	}
+	return buffs
+}
+
+func chaseSkillID(form, skillLevel, passiveLevel int) int {
+	return chaseFirstID + (form*petPassiveLevels+skillLevel-1)*petPassiveLevels + passiveLevel - 1
+}
+
+func formOf(known []*models.SkillTemplate, codes [skillFormCount]string) (*models.SkillTemplate, int) {
+	for form := skillFormCount - 1; form >= 0; form-- {
+		for _, skill := range known {
+			if skill.CodeName == codes[form] {
+				return skill, form
+			}
+		}
+	}
+	return nil, 0
+}

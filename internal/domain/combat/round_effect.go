@@ -23,6 +23,18 @@ const (
 	EffectCutDamage
 	EffectSilence
 	EffectLifeSteal
+	EffectLostHPPhysical
+	EffectHealReceived
+	EffectCleanse
+	EffectCleanseBody
+	EffectGuardWeakest
+	EffectShieldPhysical
+	EffectShieldMagic
+	EffectStrikeBack
+	EffectHealOnKill
+	EffectChaseOnKill
+	EffectImmunePhysical
+	EffectImmuneMagic
 )
 
 const (
@@ -52,13 +64,15 @@ func shareOf(value int, percent float64) int {
 
 func (tp *TurnProcessor) attackerView(actor *Participant) *Participant {
 	percent := actor.effectPercent(EffectLostHPAttack)
-	if percent == 0 || actor.MaxHP <= 0 {
+	physical := actor.effectPercent(EffectLostHPPhysical)
+	if (percent == 0 && physical == 0) || actor.MaxHP <= 0 {
 		return actor
 	}
 	lost := float64(actor.MaxHP-actor.CurrentHP) / float64(actor.MaxHP)
+	physical *= math.Floor(lost*fullChance + 1e-9)
 	percent *= math.Floor(lost/lostHPStep + 1e-9)
 	view := *actor
-	view.Attack += shareOf(actor.Attack, percent)
+	view.Attack += shareOf(actor.Attack, percent+physical)
 	view.MagicAttack += shareOf(actor.MagicAttack, percent)
 	return &view
 }
@@ -85,10 +99,15 @@ func (tp *TurnProcessor) healFromAttack(p *Participant) *BattleAction {
 	return tp.healAction(p, shareOf(max(p.Attack, p.MagicAttack), percent))
 }
 
+func healReceived(p *Participant, amount int) int {
+	return amount + shareOf(amount, p.effectPercent(EffectHealReceived))
+}
+
 func (tp *TurnProcessor) healAction(p *Participant, amount int) *BattleAction {
 	if amount <= 0 {
 		return nil
 	}
+	amount = healReceived(p, amount)
 	p.Heal(amount)
 	action := tp.selfAction(p, effectNameHeal)
 	action.Damage = -amount
@@ -127,7 +146,7 @@ func (tp *TurnProcessor) hurtAction(p *Participant, damage int) []*BattleAction 
 func (tp *TurnProcessor) afterAttack(actor *Participant, attack []*BattleAction) []*BattleAction {
 	struck := []*Participant{}
 	seen := map[string]bool{}
-	dealt, reflected := 0, 0
+	dealt, reflected, kills, usedSkill := 0, 0, 0, 0
 	for _, action := range attack {
 		if action == nil || action.ActorID != actor.ID || action.IsMiss || action.Damage <= 0 {
 			continue
@@ -144,6 +163,12 @@ func (tp *TurnProcessor) afterAttack(actor *Participant, attack []*BattleAction)
 		if !seen[target.ID] && target.IsAlive {
 			struck = append(struck, target)
 		}
+		if !seen[target.ID] && !target.IsAlive && target.Side != actor.Side {
+			kills++
+		}
+		if action.ActionType == ActionTypeSkill {
+			usedSkill = action.SkillID
+		}
 		seen[target.ID] = true
 	}
 	extra := []*BattleAction{}
@@ -156,6 +181,8 @@ func (tp *TurnProcessor) afterAttack(actor *Participant, attack []*BattleAction)
 	if reflected > 0 && actor.IsAlive {
 		extra = append(extra, tp.hurtAction(actor, reflected)...)
 	}
+	extra = append(extra, tp.afterKill(actor, usedSkill, kills)...)
+	extra = append(extra, tp.strikeBack(actor, struck)...)
 	return extra
 }
 

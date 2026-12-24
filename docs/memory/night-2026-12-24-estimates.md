@@ -90,3 +90,7 @@ Giờ, cấp tối thiểu và cách chơi lấy từ lời hướng dẫn trong
 
 - Chưa có nguồn: cấp của quái (lấy theo cấp nhân vật mà sao cùng cung yêu cầu: 80, 85 ... 135) và số thủ hộ (mỗi loại một con).
 - Ở cấp 80, mỗi con có khoảng 3,09 triệu HP theo công thức chung của quái, và hạ Test80 không trang bị trong một đòn.
+
+## Kỹ năng bị động của pet: còn đóng vì thiếu số liệu gốc
+
+Truyền Nhân Naga (Kỳ Kỳ), Sinh Mệnh Luân Hồi (Burin), Huyết Mê (Kim Hổ), Nhật Tiến Đấu Kim (Jery), Di Hình Hoán Vị (Đại Thánh Chí Tôn), Thần Hộ Thân (Moltres), Sức Mạnh Phán Quyết (Lôi Lân Ảnh), phần phản đòn của Chiến Đấu Máu Lửa (Bạch Hổ Cuồng Nộ). Lý do từng cái: `pet-system.md`, mục Special passives.

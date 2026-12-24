@@ -100,6 +100,9 @@ func (tp *TurnProcessor) buildDamageActions(
 			result.Damage = result.Damage / 2
 			result.IsBlocked = true
 		}
+		if !result.IsMiss {
+			result.Damage = tp.absorb(target, result.Damage, isMagicSkill(sk))
+		}
 
 		tp.logger.Debug("Building damage actions",
 			zap.String("actor_id", actor.ID),
@@ -325,6 +328,9 @@ func (tp *TurnProcessor) buildComboActions(
 	if tp.defendingIDs[target.ID] {
 		comboResult.Damage = comboResult.Damage / 2
 	}
+	if !comboResult.IsMiss {
+		comboResult.Damage = tp.absorb(target, comboResult.Damage, isMagicSkill(comboSk))
+	}
 
 	actions := make([]*BattleAction, 0, 4)
 
@@ -397,6 +403,9 @@ func (tp *TurnProcessor) buildComboActions(
 func (tp *TurnProcessor) buildCounterActions(counterAttacker, originalAttacker *Participant) []*BattleAction {
 	counterResult := CalculateCounterDamage(tp.attackerView(counterAttacker), tp.defenderView(originalAttacker))
 	counterResult.Damage = cutDamage(originalAttacker, counterResult.Damage)
+	if !counterResult.IsMiss {
+		counterResult.Damage = tp.absorb(originalAttacker, counterResult.Damage, false)
+	}
 
 	tp.logger.Debug("Counter damage calculated",
 		zap.Int("damage", counterResult.Damage),

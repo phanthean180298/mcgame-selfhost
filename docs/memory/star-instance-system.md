@@ -31,7 +31,10 @@ Key design decisions:
 - Monster level is the required level of the star of that palace and level (80, 85 ... 135). Estimate. Stats use the shared creature formula: at level 80 each has about 3.09 million HP and kills a level 80 character without gear in one hit.
 - Only group members who are online, on the same map, alive and not AFK join and pay an attempt.
 - Client contract: `onBattleStart.warMap` = true shows the starry sky; the last action needs `type` 1 with `result` 1 to open the report; `s.time` is in milliseconds; star points go through `onUPP {starPnt}` (`setStarPoint` does not exist in the client).
-- Tested in game: win and loss at palace 1 level 1.
+- The two bosses of Song Tử are named immune by the data: 460 takes no physical damage, 1161 no magic damage (`IsImmune`). A fighter with one kind of damage cannot win there alone.
+- Checked against the data for all 12 palaces: creatures, stars (levels 1-12, required level 80-135) and shards (3316-3327).
+- Monsters only use the basic attack, also the guards named "Ma Pháp"; the data gives them no skills.
+- Tested in game: win and loss at palace 1 level 1. Palaces 2-12 and the immunity are not played yet.
 
 ## Storage
 

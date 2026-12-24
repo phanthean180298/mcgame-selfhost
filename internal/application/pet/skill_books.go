@@ -156,7 +156,11 @@ func (s *Service) syncPetSkillBonuses(p *domainpet.Pet) {
 
 	for slot := 1; slot <= domainpet.TotalPetSkillSlots; slot++ {
 		skill := s.gameDataManager.GetSkill(p.ShownSkill(slot))
-		if skill == nil || int(skill.Kind) != passiveSkillKind || int(skill.BuffID) <= 0 {
+		if skill == nil || int(skill.Kind) != passiveSkillKind {
+			continue
+		}
+		bonuses.AddTextPassive(skill.CodeName, int(skill.Level))
+		if int(skill.BuffID) <= 0 {
 			continue
 		}
 		buff := s.gameDataManager.GetBuff(int(skill.BuffID))

@@ -1,0 +1,41 @@
+package combat
+
+import (
+	"testing"
+
+	"mcgame-server/internal/domain/combat"
+	"mcgame-server/internal/gamedata/models"
+)
+
+func passiveSkill(id int, code string, level int) *models.SkillTemplate {
+	return &models.SkillTemplate{ID: int64(id), CodeName: code, Level: float64(level)}
+}
+
+func TestChaseUsesTheFormAndLevelOfTheKillingSkill(t *testing.T) {
+	buffs := passiveBuffsOf([]*models.SkillTemplate{
+		passiveSkill(6719, "SKILL701899", 2), passiveSkill(6723, "SKILL701900", 3),
+	})
+	if len(buffs) != 1 || buffs[0].TriggerSkillID != 6719 || buffs[0].SkillID != 6747 || buffs[0].Percent != 3 {
+		t.Fatalf("got %+v", buffs)
+	}
+}
+
+func TestStrikeBackPrefersThePetsOwnForm(t *testing.T) {
+	passive := passiveSkill(6362, "SKILL701788", 2)
+	if got := passiveBuffsOf([]*models.SkillTemplate{passive}); got[0].SkillID != 6366 || got[0].Chance != 44 {
+		t.Fatalf("got %+v", got)
+	}
+	own := passiveSkill(6373, "SKILL701792", 3)
+	if got := passiveBuffsOf([]*models.SkillTemplate{passive, own}); got[0].SkillID != 6373 {
+		t.Fatalf("got %+v", got)
+	}
+}
+
+func TestGuardWorksInTheFirstRoundOnlyAndUnknownPassivesStayClosed(t *testing.T) {
+	buffs := passiveBuffsOf([]*models.SkillTemplate{
+		passiveSkill(6931, "SKILL702011", 3), passiveSkill(5949, "SKILL536674", 3),
+	})
+	if len(buffs) != 1 || buffs[0].Effect != combat.EffectGuardWeakest || buffs[0].Percent != 20 || buffs[0].Cycle != wholeBattle {
+		t.Fatalf("got %+v", buffs)
+	}
+}

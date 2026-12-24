@@ -139,6 +139,7 @@ type Participant struct {
 	RoundBuffs    []RoundBuff
 	activeEffects []RoundBuff
 	roundBase     map[stats.PropID]int64
+	shield        damageShield
 }
 
 func NewParticipant(id, name string, side Side, isNPC bool) *Participant {

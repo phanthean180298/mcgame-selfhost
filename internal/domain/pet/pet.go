@@ -231,7 +231,7 @@ func (p *Pet) RecalculateStats() {
 		AptIntelligence: aptInt,
 		AptEnergy:       aptEng,
 	}
-	result := stats.BuildBaseStats(profile)
+	result := shiftBaseStats(stats.BuildBaseStats(profile), p.skillBonuses.Shift)
 
 	p.MaxHP = result.MaxHP
 	p.MaxMP = result.MaxMP
