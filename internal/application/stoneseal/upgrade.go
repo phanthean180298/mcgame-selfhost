@@ -53,10 +53,10 @@ func (s *Service) Bore(ctx context.Context, charID int64, equipSid, sealIndex, p
 			return nil, err
 		}
 	case PayModeBoreDust:
-		if err := s.consumeDiamond(ctx, charID, materialItemID); err != nil {
+		if err := deductDust(char, costAt(boreDustCost, holeNum)); err != nil {
 			return nil, err
 		}
-		if err := deductDust(char, costAt(boreDustCost, holeNum)); err != nil {
+		if err := s.consumeDiamond(ctx, charID, materialItemID); err != nil {
 			return nil, err
 		}
 	default:

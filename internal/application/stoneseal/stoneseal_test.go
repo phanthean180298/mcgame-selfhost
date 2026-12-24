@@ -242,6 +242,9 @@ func TestBore_InsufficientDust(t *testing.T) {
 	if _, err := svc.Bore(ctx, 1, 3, 1, PayModeBoreDust, 900); !errors.Is(err, ErrInsufficientDust) {
 		t.Fatalf("want ErrInsufficientDust, got %v", err)
 	}
+	if len(items.consumed) != 0 {
+		t.Fatalf("the diamond was spent on a refused hole: %+v", items.consumed)
+	}
 }
 
 func TestBore_CostIndexedByFilledHoleCount(t *testing.T) {

@@ -106,12 +106,12 @@ func (s *Service) ownedDresses(state *MountState) map[int]int64 {
 				continue
 			}
 			if did := int(row.DressID); did > 0 {
-				owned[did] = 1
+				owned[did] = permanentExpiry
 			}
 		}
 	}
 	for id, expiry := range state.ExtraDresses {
-		if n, err := strconv.Atoi(id); err == nil {
+		if n, err := strconv.Atoi(id); err == nil && owned[n] != permanentExpiry {
 			owned[n] = expiry
 		}
 	}
@@ -219,7 +219,7 @@ func (s *Service) RenewMount(ctx context.Context, charID int64, dressID int) (in
 		return 0, 0, err
 	}
 	key := strconv.Itoa(dressID)
-	if state.ExtraDresses[key] == permanentExpiry {
+	if s.ownedDresses(state)[dressID] == permanentExpiry {
 		return 0, 0, ErrDressPermanent
 	}
 	char, err := s.charRepo.FindByID(ctx, charID)

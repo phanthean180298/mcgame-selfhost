@@ -1,6 +1,8 @@
 // Open-sourced by BaoLT
 
 // Temporary bag handlers for managing temp bag and MX bag slots, sorting, and opening.
+// The client writes the answer of openTempSlot and openmxTempSlot straight into its page count, so a
+// refusal must answer with the unchanged count.
 package item
 
 import (
@@ -112,23 +114,18 @@ func (h *Handler) OpenTempSlot(ctx *rtmp.RPCContext, args []interface{}) (interf
 	}
 
 	if currentQuickSlots >= 5 {
-		return map[string]interface{}{"success": false, "code": "ERR_MAX_SLOTS"}, nil
+		return currentQuickSlots, nil
 	}
 
 	cost := costArr[currentQuickSlots]
 
 	if char.Gold < cost {
 		_ = ctx.Connection.SendCallback("onSystemMsgCode", 20)
-		return nil, nil
+		return currentQuickSlots, nil
 	}
 
 	char.Gold -= cost
 	char.TempBagSlots += 1
-
-	if char.TempBagSlots > 5 {
-		char.TempBagSlots = 5
-		return map[string]interface{}{"success": false, "code": "ERR_MAX_SLOTS"}, nil
-	}
 
 	if err := h.charService.Update(ctx.Context, char); err != nil {
 		h.logger.Error("Failed to update character slots", zap.Error(err))
@@ -147,10 +144,7 @@ func (h *Handler) OpenTempSlot(ctx *rtmp.RPCContext, args []interface{}) (interf
 	}
 
 	tBagData := h.buildTBagData(char, items)
-	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{
-		"gold":        char.Gold,
-		"bankSlotNum": 1,
-	})
+	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"gold": char.Gold})
 	_ = ctx.Connection.SendCallback("updateTempBags", tBagData)
 
 	return char.TempBagSlots, nil
@@ -175,23 +169,18 @@ func (h *Handler) MxOpenSlot(ctx *rtmp.RPCContext, args []interface{}) (interfac
 	}
 
 	if currentMxSlots >= 5 {
-		return map[string]interface{}{"success": false, "code": "ERR_MAX_SLOTS"}, nil
+		return currentMxSlots, nil
 	}
 
 	cost := costArr[currentMxSlots]
 
 	if char.Gold < cost {
 		_ = ctx.Connection.SendCallback("onSystemMsgCode", 20)
-		return nil, nil
+		return currentMxSlots, nil
 	}
 
 	char.Gold -= cost
 	char.MxTempBagSlots += 1
-
-	if char.MxTempBagSlots > 5 {
-		char.MxTempBagSlots = 5
-		return map[string]interface{}{"success": false, "code": "ERR_MAX_SLOTS"}, nil
-	}
 
 	if err := h.charService.Update(ctx.Context, char); err != nil {
 		return nil, err
@@ -209,10 +198,7 @@ func (h *Handler) MxOpenSlot(ctx *rtmp.RPCContext, args []interface{}) (interfac
 	}
 
 	tBagData := h.buildTBagData(char, items)
-	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{
-		"gold":        char.Gold,
-		"bankSlotNum": 1,
-	})
+	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"gold": char.Gold})
 	_ = ctx.Connection.SendCallback("updateTempBags", tBagData)
 
 	return char.MxTempBagSlots, nil
@@ -241,7 +227,7 @@ func (h *Handler) OneKeyOpenAllMXTemp(ctx *rtmp.RPCContext, args []interface{}) 
 	}
 
 	if currentMxSlots >= 5 {
-		return map[string]interface{}{"success": false, "code": "ERR_MAX_SLOTS"}, nil
+		return nil, nil
 	}
 
 	var totalCost int64
@@ -273,10 +259,7 @@ func (h *Handler) OneKeyOpenAllMXTemp(ctx *rtmp.RPCContext, args []interface{}) 
 	}
 
 	tBagData := h.buildTBagData(char, items)
-	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{
-		"gold":        char.Gold,
-		"bankSlotNum": 1,
-	})
+	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"gold": char.Gold})
 	_ = ctx.Connection.SendCallback("updateTempBags", tBagData)
 	return tBagData, nil
 }

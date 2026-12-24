@@ -120,3 +120,14 @@ func TestMountInfoJSON_Shape(t *testing.T) {
 		t.Fatalf("dressData has dress 3 (only owned through upLv=2): %v", dress)
 	}
 }
+
+func TestOwnedDresses_ALeftoverRentalDoesNotEndAnEvolvedForm(t *testing.T) {
+	svc := newTestService(t)
+	owned := svc.ownedDresses(&MountState{UpLv: 2, ExtraDresses: map[string]int64{"2": 1700000000000, "9": 1700000000000}})
+	if owned[2] != permanentExpiry {
+		t.Fatalf("evolved form ends at %d", owned[2])
+	}
+	if owned[9] != 1700000000000 {
+		t.Fatalf("rented form ends at %d", owned[9])
+	}
+}
