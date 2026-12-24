@@ -2,6 +2,8 @@
 
 // Learning pet skills from books, and what learned skills add to the pet. Only passive skills
 // (kind 2) raise its stats: the buff of an active skill belongs to the turn it is used in.
+// The book decides who may read it, as the panel of the client does: the pet's class_id (not class_ids, which is 10 for
+// every divine beast) must be in req_class and its q_level at least propl_num. cre_kind only tells the family of a skill.
 package pet
 
 import (
@@ -55,11 +57,6 @@ type PetSkillBookResult struct {
 	RemainingStack int
 }
 
-type petSkillRequirements struct {
-	ClassID int
-	QLevel  int
-}
-
 func (s *Service) LearnSkillFromBook(ctx context.Context, charID int64, petID int64, bookItemID int64) (*PetSkillBookResult, error) {
 	if s.itemRepo == nil || s.gameDataManager == nil {
 		return nil, pkgerrors.ErrSystemError
@@ -99,7 +96,7 @@ func (s *Service) LearnSkillFromBook(ctx context.Context, charID int64, petID in
 		skillTemplate = drawn
 	}
 
-	if !s.petCanLearnSkillTemplate(p, skillTemplate) {
+	if !s.petCanReadBook(p, bookTemplate) {
 		return nil, newPetSkillBookError(PetSkillBookFailureBook, remainingStack, nil)
 	}
 
@@ -269,20 +266,15 @@ func (s *Service) resolvePetSkillBookSkill(bookTemplate *models.ItemTemplateTemp
 	return selected
 }
 
-func (s *Service) petCanLearnSkillTemplate(p *domainpet.Pet, skill *models.SkillTemplate) bool {
-	if p == nil || skill == nil {
+func (s *Service) petCanReadBook(p *domainpet.Pet, book *models.ItemTemplateTemplate) bool {
+	if p == nil || book == nil {
 		return false
 	}
+	return bookTeachesClass(book, s.petSkillClassID(p)) && s.petSkillQualityLevel(p) >= int(book.ProplNum)
+}
 
-	requirements := parsePetSkillRequirements(skill)
-	if requirements.ClassID > 0 && s.petSkillClassID(p) != requirements.ClassID {
-		return false
-	}
-	if requirements.QLevel > 0 && s.petSkillQualityLevel(p) < requirements.QLevel {
-		return false
-	}
-
-	return true
+func bookTeachesClass(book *models.ItemTemplateTemplate, classID int) bool {
+	return strings.Contains(book.ReqClass, "|"+strconv.Itoa(classID)+"|")
 }
 
 func isPetSkillBookTemplate(template *models.ItemTemplateTemplate) bool {
@@ -301,25 +293,10 @@ func firstAvailablePetSkillSlot(p *domainpet.Pet) (int, bool) {
 	return 0, false
 }
 
-func parsePetSkillRequirements(skill *models.SkillTemplate) petSkillRequirements {
-	requirements := petSkillRequirements{}
-	if skill == nil || skill.CreKind == "" {
-		return requirements
-	}
-
-	parts := strings.Split(skill.CreKind, "|")
-	if len(parts) > 0 {
-		if classID, ok := parsePetSkillRequirementPart(parts[0]); ok {
-			requirements.ClassID = classID
-		}
-	}
-	if len(parts) > 1 {
-		if qLevel, ok := parsePetSkillRequirementPart(parts[1]); ok {
-			requirements.QLevel = qLevel
-		}
-	}
-
-	return requirements
+func skillFamily(skill *models.SkillTemplate) int {
+	first, _, _ := strings.Cut(skill.CreKind, "|")
+	family, _ := parsePetSkillRequirementPart(first)
+	return family
 }
 
 func parsePetSkillRequirementPart(raw string) (int, bool) {

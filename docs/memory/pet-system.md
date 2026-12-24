@@ -128,14 +128,14 @@ Login and scene-enter payloads also need `showPetObj` when `showPetId > 0`; send
 
 ## Pet Skill Eligibility Rule
 
-`TBL_SKILL.cre_kind` is not only a quality flag for pet skill books. For class-bound pet skills it encodes `classIds|qLevel`.
+The book decides who may read it, as the client's book panel does (`PetFuncPanel.as`, `setBookInfo`):
 
-- the first segment matches `TBL_CREATURE.class_ids`
-- the second segment is the minimum pet `qLevel`
-- `petBook` should reject the book with responder failure `f = 2` when the pet class or quality does not match
-- runtime validation should read from `pet.CreatureData` first, because `enrichPet()` refreshes that block from `TBL_CREATURE` before the learn flow continues
-- example: `Thụ Bì Ngoại Sáo Siêu Cấp` uses `cre_kind = 3|3`, so only pets with `classIds = 3` and `qLevel >= 3` can learn it
-- skills with `cre_kind = 0` are treated as unrestricted by pet class; this is an inference from live data where common books like `Man Lực`, `Ma Tâm`, and `Trì Độn` use `0`
+- the pet's `class_id` must be in the book's `req_class` and its `q_level` at least the book's `propl_num`
+- `class_id` (1 to 7) is the family. `class_ids` is the kind used by the guard and evolution panels: every divine beast has `class_ids = 10`, so it must never be compared with `req_class`
+- pet equipment uses the same `class_id`; before 25 Dec 2026 the server used `class_ids`, and divine beasts could neither wear gear nor learn most skills
+- `TBL_SKILL.cre_kind` (`family|quality`) does not limit who learns the skill: `Thụ Bì Ngoại Sáo Siêu Cấp` has `3|3` but its book 3216 is for families 1 to 6. It is only used to leave out skills of a foreign family with the same name in a family book draw
+- refused books answer with responder failure `f = 2`
+- `Phóng Thích Năng Lượng` (book 1123) is for family 4 (machines) only. `Phong Thần Bạo Nộ` (skills 2611 to 2613, `7|1`) has no book of its own; only the BOSS family books (`|7|`) name that family, and they list no skills
 
 ## Pet Equipment Contract
 

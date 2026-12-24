@@ -27,7 +27,7 @@ func familyBookService(t *testing.T, creature int) (*Service, *domainpet.Pet, *d
 			t.Fatal(err)
 		}
 	}
-	load(models.TableItemTemplate, `{"id":802,"name":"Yếu Quyết Hệ Thực Vật Sơ Cấp","kind":5,"type":506,"use_type":2,"description":"Có xác suất học được kỹ năng Hệ Thực Vật:  \nẢo Hoa  \nKỳ Hương, Hoành Tảo, Tên Bị C"}`)
+	load(models.TableItemTemplate, `{"id":802,"req_class":"|3|","propl_num":1,"name":"Yếu Quyết Hệ Thực Vật Sơ Cấp","kind":5,"type":506,"use_type":2,"description":"Có xác suất học được kỹ năng Hệ Thực Vật:  \nẢo Hoa  \nKỳ Hương, Hoành Tảo, Tên Bị C"}`)
 	load(models.TableSkill,
 		`{"id":11,"name":"Ảo Hoa Kỳ Hương","code_name":"a","level":1,"cre_kind":"3|1"}`,
 		`{"id":12,"name":"Ảo Hoa Kỳ Hương","code_name":"a","level":2,"cre_kind":"3|1"}`,

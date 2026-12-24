@@ -1,5 +1,5 @@
 // Family skill books ("Yếu Quyết Hệ ...") teach one random skill out of the list written in the
-// book's own description. Skills the pet may not learn or already knows are left out of the draw,
+// book's own description. Skills of a family the book is not for, or that the pet already knows, are left out of the draw,
 // so a book is only spent when it teaches something.
 
 package pet
@@ -55,7 +55,8 @@ func lowestSkillsNamed(skills []*models.SkillTemplate, names []string) []*models
 func (s *Service) drawFamilyBookSkill(p *domainpet.Pet, book *models.ItemTemplateTemplate) (*models.SkillTemplate, int) {
 	pool := lowestSkillsNamed(s.gameDataManager.GetAllSkills(), skillNamesInBook(book.Description))
 	learnable := slices.DeleteFunc(pool, func(skill *models.SkillTemplate) bool {
-		return !s.petCanLearnSkillTemplate(p, skill)
+		family := skillFamily(skill)
+		return family > 0 && !bookTeachesClass(book, family)
 	})
 	if len(learnable) == 0 {
 		return nil, PetSkillBookFailureBook

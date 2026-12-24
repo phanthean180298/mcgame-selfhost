@@ -160,8 +160,8 @@ func TestEquipPetItemMovesItemToPetSlotAndAppliesBonuses(t *testing.T) {
 				GrowRate:        1,
 				Property:        map[string]interface{}{},
 				CreatureData: map[string]interface{}{
-					"classIds": 3,
-					"qLevel":   1,
+					"classId": 3,
+					"qLevel":  1,
 				},
 			},
 		},
@@ -240,8 +240,8 @@ func TestEquipPetItemReplacesExistingEquipmentIntoFreedBagSlot(t *testing.T) {
 					"equipGroup": 0,
 				},
 				CreatureData: map[string]interface{}{
-					"classIds": 3,
-					"qLevel":   1,
+					"classId": 3,
+					"qLevel":  1,
 				},
 			},
 		},
@@ -314,8 +314,8 @@ func TestUnequipPetItemMovesBackToBagAndClearsEquipmentBonus(t *testing.T) {
 					"equipGroup": 0,
 				},
 				CreatureData: map[string]interface{}{
-					"classIds": 3,
-					"qLevel":   1,
+					"classId": 3,
+					"qLevel":  1,
 				},
 			},
 		},
@@ -384,7 +384,7 @@ func newPetEquipmentGameData(t *testing.T) *gamedata.Manager {
 	}
 
 	loadTable(models.TableCreature,
-		`{"id":1001,"name":"Test Pet","apt_strength":10,"apt_agility":10,"apt_stamina":10,"apt_intelligence":10,"apt_energy":10,"grow_base":1,"element":1,"q_level":1,"class_ids":3}`,
+		`{"id":1001,"name":"Test Pet","apt_strength":10,"apt_agility":10,"apt_stamina":10,"apt_intelligence":10,"apt_energy":10,"grow_base":1,"element":1,"q_level":1,"class_id":3,"class_ids":10}`,
 	)
 	loadTable(models.TableEquiptTemplate,
 		`{"id":5001,"name":"Pet Fang","kind":9,"position":50,"req_level":1,"req_class":"|3|","req_class_id":"|1001|","main_prop1":20,"main_prop_num1":5,"prop1":6,"prop_num1":7,"prop2":11,"prop_num2":9}`,
