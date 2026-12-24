@@ -14,6 +14,7 @@ import (
 	appbattle "mcgame-server/internal/application/battle"
 	appbuff "mcgame-server/internal/application/buff"
 	appcombat "mcgame-server/internal/application/combat"
+	"mcgame-server/internal/application/corridor"
 	appevents "mcgame-server/internal/application/events"
 	appexplorermedal "mcgame-server/internal/application/explorermedal"
 	"mcgame-server/internal/application/gemplaza"
@@ -84,6 +85,7 @@ type Handler struct {
 	nineBoss         *nineboss.Service
 	training         *training.Service
 	tower            *tower.Service
+	corridor         *corridor.Service
 	towerRooms       *tower.Rooms
 	towerDuels       TowerDuels
 	quiz             *quizshow.Show

@@ -53,6 +53,7 @@ type Handler struct {
 	herbTasks           map[uint32]*herbTask
 	groupStateRefresher func(ctx context.Context, groupID int64)
 	tower               Tower
+	corridor            Corridor
 	wedding             Wedding
 	teamEvents          TeamEvents
 	logger              *zap.Logger

@@ -24,6 +24,7 @@ Nguồn: bảng số trong client gốc, lời hướng dẫn trong game, mô t�
 - **Tọa kỵ**: phần trăm tính trên chỉ số của tọa kỵ, điểm may mắn làm mới mỗi ngày.
 - **Nhiệm vụ vòng**: kinh nghiệm theo thang có trong client; thưởng của một số vòng là ước lượng.
 - **Mê trận, Thử luyện, Tháp ảo ma, Chín boss, Bí cảnh, Không Gian Điêu Khắc**: đội quái, cấp quái và thưởng là ước lượng. Bí cảnh (đánh tay) và Điêu Khắc nay là trận đánh thật; quái và cấp quái ở Điêu Khắc là ước lượng.
+- **Hành Lang Vô Tận**: bản gốc có 11 tầng, túi quà lần đầu của từng tầng, 8 loại túi quà hằng ngày và quái mang nhãn HLVT. Ước lượng: quái nào đứng tầng nào, cấp quái (80, mỗi tầng thêm 8), cấp vào 80, túi hằng ngày của tầng 1–8 (☆ tầng 1–2, ☆☆ tầng 3–4, ☆☆☆ tầng 5–6, ☆☆☆☆ tầng 7, ☆☆☆☆☆ tầng 8). Ruột các túi này chưa rõ. Thành tựu 6277–6284, 6421, 6422, 6427 chưa được ghi nhận.
 - **Phòng PVP**: thắng 3 điểm, thua 1 điểm, chưa có xếp hạng tuần.
 - **Trò chơi lễ hội, Hội chợ phép thuật, Đố vui, Đấu bảo thạch**: giờ mở, cách tính điểm và thưởng là ước lượng, kết quả do client báo lên.
 - **Khế ước, hướng dẫn pet, xưởng pet, năng lượng tự nhiên, Ma Tâm, Kỳ Linh, sư đồ**: tỉ lệ và mức cộng là ước lượng.

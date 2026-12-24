@@ -30,6 +30,7 @@ import (
 	appcenter "mcgame-server/internal/application/center"
 	appchar "mcgame-server/internal/application/character"
 	appcombat "mcgame-server/internal/application/combat"
+	"mcgame-server/internal/application/corridor"
 	appdailysignin "mcgame-server/internal/application/dailysignin"
 	appdress "mcgame-server/internal/application/dress"
 	appevents "mcgame-server/internal/application/events"
@@ -882,6 +883,8 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	activityHandler.SetNineBoss(nineboss.NewService(activityStates))
 	activityHandler.SetTower(tower.NewService(activityStates), petArenaService)
 	npcHandler.SetTower(activityHandler)
+	activityHandler.SetCorridor(corridor.NewService(activityStates))
+	npcHandler.SetCorridor(activityHandler)
 	activityHandler.SetTreasureHunt(
 		treasurehunt.NewService(activityStates, gameDataManager.SecretRealmCellKind, rand.IntN),
 		scoreboard.NewService(activityStates, activityStates), socialService)
