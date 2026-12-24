@@ -58,14 +58,14 @@ Giờ, cấp tối thiểu và cách chơi lấy từ lời hướng dẫn trong
 
 ## Viết xong nhưng chưa thử trong game
 
-Ấn Chương, Ấn Thạch, Ma Pháp Bí Trận, Lò Luyện (cần mật khẩu cấp hai), thông báo từ chối của thời trang, chân hồn, tọa kỵ, pha lê ma thuật, kỹ năng thức tỉnh trong trận, Mệnh Hồn trên giao diện, khảm đá thiên phú, đấu trường, đặt lính canh, ảo hóa pet, cho pet ăn, hợp nhất cao cấp, xem trận, quan hệ sư đồ, xóa và khôi phục nhân vật, túi tạm, một vòng đố vui, trận giữa hai phòng PVP, thưởng thử luyện, cuối mê trận, một đám cưới thật, PK giữa hai người, một trận thắng ở Không Gian Điêu Khắc, bốn sự kiện theo giờ với người chơi thật.
+Ấn Chương, Ấn Thạch, Ma Pháp Bí Trận, Lò Luyện (cần mật khẩu cấp hai), thông báo từ chối của thời trang, chân hồn, tọa kỵ, pha lê ma thuật, kỹ năng thức tỉnh trong trận, Mệnh Hồn trên giao diện, khảm đá thiên phú, đấu trường, đặt lính canh, ảo hóa pet, cho pet ăn, hợp nhất cao cấp, xem trận, quan hệ sư đồ, xóa và khôi phục nhân vật, túi tạm, một vòng đố vui, trận giữa hai phòng PVP, thưởng thử luyện, cuối mê trận, một đám cưới thật, một trận thắng ở Không Gian Điêu Khắc.
 
 ## Cần Phan quyết định
 
 1. Bộ icon mới: Phan đã duyệt ngày 24/12.
 2. Số ước lượng nào phải sửa, nhất là các tỉ lệ tốn vàng.
 3. Bên trong các rương chưa rõ ở trên.
-4. Ruột các túi quà của Kỳ Thạch, Tula và Tiêu Trừ.
+4. Ruột các túi quà của Kỳ Thạch, Tula, Tiêu Trừ và Hành Lang Vô Tận (4926-4938, 5998-6001, 6282, 6283).
 
 ## Thử thật ngày 24/12 (máy chủ phụ, bản sao dữ liệu, 2 bot, máu quái giảm để thắng nhanh)
 
