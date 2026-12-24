@@ -44,7 +44,29 @@ Commit `56a73d7` (pet thread) reads penetration, death immunity, fractions and a
 - Reborn (chuyển sinh): the quest chain needs level 200 in the data while the level cap is 160, so nobody can reach it. The client shows no direct stat for it; it opens practice array levels, skills and quests.
 - Coefficients that turn the five attributes into attack, HP and so on: server-made.
 
+## Peak characters
+
+`cmd/peakchar` deletes and rebuilds one level 160 character on each of `peak1` to `peak3` (`-build`), prints their sheets (no flag), or shows what each feature adds (`-parts`). The server code computes the stats; the tool only writes levels, items and feature states. It needs the `HOST_RUN_ENV` variables of the Makefile and the accounts must be signed out.
+
+`-parts` empties one feature at a time in the database and puts it back. Let it finish: do not pipe it into `head`. If it is cut off, run `-build` again.
+
+First sheets, 25 December:
+
+| | HP | attack | magic | defence | speed | pet HP | pet attack |
+|---|---|---|---|---|---|---|---|
+| PeakChienBinh, Lôi Lân Ảnh | 2,821,535 | 643,938 | 369,845 | 1,413,797 | 135,666 | 4,343,523 | 829,328 |
+| PeakXaThu, Momo | 1,831,651 | 595,230 | 471,086 | 1,002,889 | 258,787 | 2,417,146 | 584,112 |
+| PeakDanhY, Đại Thánh | 1,840,416 | 428,194 | 564,111 | 1,025,505 | 273,803 | 2,387,064 | 649,470 |
+
+Not checked yet:
+
+- The sheets have not been compared with the maxima of the client.
+- Critical damage (71): the characters show 0, the pets 0.53. The unit is unconfirmed.
+- Phong Thần Bạo Nộ on the pet of PeakDanhY is set by hand, because no book teaches it.
+- Left out: Kỳ Linh (guessed maxima), titles, VIP daily buff, growth from star pills.
+
 ## Next
 
-1. Finish `cmd/peakchar`, make 3 characters on `peak1` to `peak3`, compare their sheets.
-2. After the restart (the pet thread asks Phan): about 12 fights: Mehdi, Rada, Hành Lang 11.
+1. Compare the sheets with the client, settle the unit of 71, log what is wrong.
+2. When the server runs a build with `f1b1891` or later: about 12 fights, each character alone and then all three together, against Mehdi, Rada and Hành Lang 11. The coordinator says when.
+3. Report to Phan in Vietnamese: stats, win or loss, rounds, pets and skills, each feature right, wrong or without original data.
