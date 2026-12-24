@@ -101,3 +101,10 @@ Truyền Nhân Naga (Kỳ Kỳ), Sinh Mệnh Luân Hồi (Burin), Huyết Mê (K
 - Chưa có nguồn: điểm thần tu mỗi vòng (1000 x số vòng, giống khi làm tay), giá vàng khi đang chạy dở (tính theo thời gian còn lại), dừng giữa chừng vẫn nhận các vòng đã xong.
 - NPC còn báo "đang phát triển" vì không tìm thấy dữ liệu gốc: thuốc tiềm năng (1666), nhận x2 và đổi lệnh chiến thần (186), Đổi 250/25 (937), quy định thi câu cá (1572), danh hiệu chiến trường (1860), nhuộm cánh 21 ngày và đổi hình dạng (1502).
 - Phụ Bản Quỷ Hút Máu vào được mà không cần [Thư Cầu Cứu Kỳ Quái], vì vật phẩm này không có trong bảng vật phẩm.
+
+## Chu Ma Điện
+
+- Theo bản gốc: giờ vào, cấp 120, nhóm từ 3 người, tối đa 5 nhóm, quái xuất hiện sau 2 phút, đội hình quái, kinh nghiệm, bạc khóa, Ấn Chương Yêu Thú (cấp 145 trở lên: Thống Lĩnh 34%, Chu Ma Vương 99%).
+- Chưa có nguồn: số quái trong điện (4 + 4 + 4 + 2 Thống Lĩnh + 1 Chu Ma Vương), 4 quái đi kèm mỗi trận, quái hồi sau 5 phút, đóng lúc 14:00, cấp quái lấy theo người bắt đầu trận.
+- Bỏ ra vì thiếu dữ liệu: gói quà 883 và 884, Bảo Rương Ma Điện (1777).
+- Hướng dẫn gốc nói vào ở kênh 7; hiện vào được ở mọi kênh.

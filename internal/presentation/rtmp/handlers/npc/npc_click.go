@@ -129,7 +129,7 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		return nil, err
 	}
 	if h.teamEvents != nil {
-		if handled, err := h.teamEvents.ClickMirage(ctx, characterID, npcID); handled || err != nil {
+		if handled, err := h.teamEvents.ClickEventMonster(ctx, characterID, npcID); handled || err != nil {
 			return nil, err
 		}
 	}

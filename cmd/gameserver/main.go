@@ -32,6 +32,7 @@ import (
 	appcombat "mcgame-server/internal/application/combat"
 	"mcgame-server/internal/application/corridor"
 	appdailysignin "mcgame-server/internal/application/dailysignin"
+	"mcgame-server/internal/application/demonhall"
 	appdress "mcgame-server/internal/application/dress"
 	appevents "mcgame-server/internal/application/events"
 	appexplorermedal "mcgame-server/internal/application/explorermedal"
@@ -946,6 +947,12 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 		}
 		return nil
 	}), mirage.NewAwards(activityStates))
+	activityHandler.StartDemonHall(ctx, demonhall.NewEvent(func() [][2]int {
+		if place := gameDataManager.GetMap(demonhall.MapID); place != nil {
+			return mirage.ParseSpots(place.PlBattle)
+		}
+		return nil
+	}))
 	itemService.SetCharmUser(activityHandler)
 	combatHandler.SetEventMonsters(activityHandler)
 	npcHandler.SetTeamEvents(activityHandler)

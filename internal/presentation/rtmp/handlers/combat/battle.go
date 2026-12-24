@@ -44,7 +44,7 @@ func (h *Handler) HitNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{},
 	}
 
 	if h.eventMonsters != nil {
-		if handled, err := h.eventMonsters.HitMirage(ctx, npcID); handled || err != nil {
+		if handled, err := h.eventMonsters.HitEventMonster(ctx, npcID); handled || err != nil {
 			return nil, err
 		}
 	}

@@ -15,6 +15,7 @@ import (
 	appbuff "mcgame-server/internal/application/buff"
 	appcombat "mcgame-server/internal/application/combat"
 	"mcgame-server/internal/application/corridor"
+	"mcgame-server/internal/application/demonhall"
 	appevents "mcgame-server/internal/application/events"
 	appexplorermedal "mcgame-server/internal/application/explorermedal"
 	"mcgame-server/internal/application/gemplaza"
@@ -97,6 +98,7 @@ type Handler struct {
 	plazaRolled      atomic.Int64
 	eventTeams       eventTeams
 	mirage           *mirage.Event
+	demonHall        *demonhall.Event
 	mirageAwards     *teamevent.Awards
 	tula             *tula.Event
 	tulaAwards       *tula.Awards

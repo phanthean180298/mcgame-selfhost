@@ -25,7 +25,7 @@ import (
 )
 
 type eventMonsters interface {
-	HitMirage(ctx *rtmp.RPCContext, id int) (bool, error)
+	HitEventMonster(ctx *rtmp.RPCContext, id int) (bool, error)
 }
 
 type Handler struct {

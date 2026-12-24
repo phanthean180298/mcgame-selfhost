@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
-	"time"
 
 	"mcgame-server/internal/domain/character"
 	"mcgame-server/internal/infrastructure/rtmp"
@@ -165,21 +164,10 @@ func (h *Handler) NpcScript(ctx *rtmp.RPCContext, args []interface{}) (interface
 	}
 
 	if strings.HasPrefix(funcID, "chu_ma_dien_enter_") {
-		idStr := funcID[len("chu_ma_dien_enter_"):]
-		npcID, _ := strconv.Atoi(idStr)
-
-		now := time.Now()
-		hour := now.Hour()
-		minute := now.Minute()
-
-		if hour == 13 && minute >= 0 && minute <= 5 {
-			if err := h.teleportToMap(ctx, characterID, 2005); err != nil {
-				return nil, err
-			}
-		} else {
-			ctx.Connection.SendCallback("onNpcMsg", npcID, "13:00-13:05 mỗi ngày đến kênh 7 để vào Chu Ma Điện!")
+		if h.teamEvents == nil {
+			return nil, pkgerrors.ErrSystemError
 		}
-		return nil, nil
+		return nil, h.teamEvents.EnterDemonHall(ctx)
 	}
 
 	if strings.HasPrefix(funcID, "chu_ma_dien_guide_") {

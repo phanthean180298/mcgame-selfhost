@@ -25,7 +25,9 @@ type TeamEvents interface {
 	StartMirageRace(ctx *rtmp.RPCContext) error
 	TakeMirageAward(ctx *rtmp.RPCContext) error
 	LeaveMirage(ctx *rtmp.RPCContext) error
-	ClickMirage(ctx *rtmp.RPCContext, characterID int64, id int) (bool, error)
+	EnterDemonHall(ctx *rtmp.RPCContext) error
+	LeaveDemonHall(ctx *rtmp.RPCContext) error
+	ClickEventMonster(ctx *rtmp.RPCContext, characterID int64, id int) (bool, error)
 }
 
 type eventMenu struct {
@@ -50,6 +52,7 @@ var eventMenus = map[int]eventMenu{
 		[][2]string{{"Nhận thưởng", "mirage_award"}, {"Rời khỏi", "mirage_leave"}}},
 	2164: {"Sứ Giả Dịch Chuyển", tulaGuardText, [][2]string{{"Về thành", "tula_leave"}}},
 	2165: {"Vệ Binh Dịch Chuyển", tulaGuardText, [][2]string{{"Về thành", "tula_leave"}}},
+	1778: {"Sứ Giả Ma Điện", "Rời khỏi rồi thì hôm nay không thể vào lại, ngươi chắc chứ?", [][2]string{{"Rời khỏi", "hall_leave"}}},
 	2144: {"Kỳ Thạch Bảo Bảo", "Đừng để trái bóng đó đụng vào ta~", [][2]string{{"Rời khỏi", "plaza_leave"}}},
 }
 
@@ -82,6 +85,7 @@ func (h *Handler) chooseEvent(ctx *rtmp.RPCContext, choice string) error {
 		"mirage_start": h.teamEvents.StartMirageRace,
 		"mirage_award": h.teamEvents.TakeMirageAward,
 		"mirage_leave": h.teamEvents.LeaveMirage,
+		"hall_leave":   h.teamEvents.LeaveDemonHall,
 	}
 	if action, ok := actions[choice]; ok {
 		return action(ctx)
