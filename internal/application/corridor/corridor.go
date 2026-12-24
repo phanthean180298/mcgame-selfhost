@@ -5,7 +5,7 @@
 // beaten. The first win on a floor owes a bag, and the highest beaten floor pays one bag a day. Bags are
 // marked as taken before the caller gives them; Return puts back one that could not be given.
 // The floors, the bags and the monsters tagged HLVT are in the game data; which monsters stand on which
-// floor, their level and the five daily bags of the first eight floors are estimates.
+// floor (ordered by the strength they have in the data), their level and the five daily bags of the first eight floors are estimates.
 package corridor
 
 import (
@@ -46,17 +46,17 @@ type Floor struct {
 }
 
 var floors = []Floor{
-	{Boss: []int{2214}, Creatures: []int{2214, 2214}, FirstBag: 4926, DailyBag: 4934},
-	{Boss: []int{2203}, Creatures: []int{2206, 2208}, FirstBag: 4927, DailyBag: 4934},
-	{Boss: []int{2189}, Creatures: []int{2186, 2187}, FirstBag: 4928, DailyBag: 4935},
-	{Boss: []int{936}, Creatures: []int{2191, 2191}, FirstBag: 4929, DailyBag: 4935},
-	{Boss: []int{2183}, Creatures: []int{2184, 2184}, FirstBag: 4930, DailyBag: 4936},
-	{Boss: []int{2185}, Creatures: []int{2198, 2200}, FirstBag: 4931, DailyBag: 4936},
-	{Boss: []int{2182}, Creatures: []int{2184, 2191}, FirstBag: 4932, DailyBag: 4937},
-	{Boss: []int{2192}, Creatures: []int{2193, 2194, 2195}, FirstBag: 4933, DailyBag: 4938},
-	{Boss: []int{2210}, Creatures: []int{2211, 2212}, FirstBag: 5998, DailyBag: 5999},
-	{Boss: []int{2243}, Creatures: []int{2242, 2244}, FirstBag: 6000, DailyBag: 6001},
-	{Boss: []int{2240}, Creatures: []int{2241, 2242, 2245}, FirstBag: 6283, DailyBag: 6282},
+	{Boss: []int{2210}, Creatures: []int{2211, 2212}, FirstBag: 4926, DailyBag: 4934},
+	{Boss: []int{2243}, Creatures: []int{2242, 2244}, FirstBag: 4927, DailyBag: 4934},
+	{Boss: []int{2240}, Creatures: []int{2241, 2245}, FirstBag: 4928, DailyBag: 4935},
+	{Boss: []int{936}, Creatures: []int{2244, 2245}, FirstBag: 4929, DailyBag: 4935},
+	{Boss: []int{2206}, Creatures: []int{2208, 2208}, FirstBag: 4930, DailyBag: 4936},
+	{Boss: []int{2203}, Creatures: []int{2206, 2208}, FirstBag: 4931, DailyBag: 4936},
+	{Boss: []int{2214}, Creatures: []int{2214}, FirstBag: 4932, DailyBag: 4937},
+	{Boss: []int{2189}, Creatures: []int{2186, 2187}, FirstBag: 4933, DailyBag: 4938},
+	{Boss: []int{2185}, Creatures: []int{2183, 2184}, FirstBag: 5998, DailyBag: 5999},
+	{Boss: []int{2182}, Creatures: []int{2184, 2191}, FirstBag: 6000, DailyBag: 6001},
+	{Boss: []int{2192}, Creatures: []int{2193, 2194, 2195}, FirstBag: 6283, DailyBag: 6282},
 }
 
 func Floors() int { return len(floors) }
