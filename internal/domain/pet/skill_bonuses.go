@@ -97,7 +97,7 @@ func (p *Pet) applySkillBonuses() {
 	p.Property["finalCounter"] = shownRateValue(petStatNumberValue(p.Property["finalCounter"]) + p.skillBonuses.Direct[10])
 	p.Property["finalCombo"] = shownRateValue(petStatNumberValue(p.Property["finalCombo"]) + p.skillBonuses.Direct[12])
 	p.Property["finalCritical"] = shownRateValue(petStatNumberValue(p.Property["finalCritical"]) + p.skillBonuses.Direct[13])
-	p.Property["finalPraDef"] = roundedIntValue(petStatNumberValue(p.Property["finalPraDef"]) + p.skillBonuses.Direct[14])
+	p.Property["finalDefy"] = shownRateValue(petStatNumberValue(p.Property["finalDefy"]) + p.skillBonuses.Direct[14])
 	p.Property["finalReduceHurt1"] = roundedIntValue(petStatNumberValue(p.Property["finalReduceHurt1"]) + p.skillBonuses.Direct[15])
 	p.Property["finalReduceHurt2"] = roundedIntValue(petStatNumberValue(p.Property["finalReduceHurt2"]) + p.skillBonuses.Direct[16])
 	p.Property["finalResiDizzy"] = roundedIntValue(petStatNumberValue(p.Property["finalResiDizzy"]) + p.skillBonuses.Direct[17])

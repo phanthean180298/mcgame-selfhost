@@ -104,7 +104,7 @@ func (p *Pet) applyEquipmentFlatBonuses(flat map[int]int) {
 	p.Property["finalSpeed"] = petCombatStatIntValue(p.Property, "finalSpeed") + flat[11]
 	p.Property["finalCombo"] = roundedIntValue(petStatNumberValue(p.Property["finalCombo"]) + float64(flat[12]))
 	p.Property["finalCritical"] = roundedIntValue(petStatNumberValue(p.Property["finalCritical"]) + float64(flat[13]))
-	p.Property["finalPraDef"] = roundedIntValue(petStatNumberValue(p.Property["finalPraDef"]) + float64(flat[14]))
+	p.Property["finalDefy"] = shownRateValue(petStatNumberValue(p.Property["finalDefy"]) + float64(flat[14]))
 	p.Property["finalReduceHurt1"] = roundedIntValue(petStatNumberValue(p.Property["finalReduceHurt1"]) + float64(flat[15]))
 	p.Property["finalReduceHurt2"] = roundedIntValue(petStatNumberValue(p.Property["finalReduceHurt2"]) + float64(flat[16]))
 	p.Property["finalResiDizzy"] = roundedIntValue(petStatNumberValue(p.Property["finalResiDizzy"]) + float64(flat[17]))

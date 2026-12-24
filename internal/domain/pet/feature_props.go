@@ -12,7 +12,6 @@ var directFeatureProps = map[int]bool{
 
 var namedFeatureProps = map[int]string{
 	14: "finalDefy", 31: "finalResiCritical", 32: "finalDebuffSuccRate",
-	41: "finalPraDef", 42: "finalPraMagDef",
 	43: "finalResiDizzy", 44: "finalResiConfusion", 45: "finalResiSleep",
 	46: "finalResiPoison", 49: "finalResiLight", 50: "finalResiRage",
 	52: "finalConfusion", 53: "finalDizzy", 54: "finalPoison", 55: "finalRage",

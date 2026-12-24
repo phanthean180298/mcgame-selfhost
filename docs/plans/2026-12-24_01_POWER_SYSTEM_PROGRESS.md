@@ -22,24 +22,16 @@ Rule: numbers come from the client or the data tables. Anything else is listed u
 | Pet guard (Hộ Vệ) | gave no stats at all, wrong highest level, gold and token swapped | full formula, levels 5 and 30 | `docs/memory/pet-guard.md` |
 | Passive skills of the character (class, guild, magic weapon) | gave nothing | buff rows and text numbers count; target 1 reaches owner and pet | `docs/memory/passive-skills.md` |
 | Books and gear of divine beasts | compared the pet kind (`class_ids`, 10 for all of them) with the class list: no gear, no class skill; common books were cut down to one family | `class_id` and the book's own class and quality, as the client | `PetFuncPanel.as` setBookInfo, `docs/memory/pet-system.md` |
+| Penetration (14) of the pet | gear and skill bonuses went to the final damage cut `finalPraDef` | they go to `finalDefy`; life and mana steal (41/42) no longer raise the damage cut | `PetManagerPanel.as`, `defy_props_test.go` |
 
 ## Checked, no difference found
 
 Maker set percents, mount, pet talents, real soul, practice tables, medal scale, war sprite battle multiplier.
 Gear stars, side lines, gems, feathers, magic weapon growth, active sets, sublimation, pet suits, Ma Tâm, dress and decoration places, Mật Bảo, imprint, stone seal, pet soul and pet stones, fairy, Heiyaoshi totals, class rank (gives no stats), pet aptitude, star growth and Vũ Hóa, carve (counts only in pet arena and training room).
 
-## Left to check
+## Battle code
 
-- Pet property 14 is written to `finalPraDef`. It has to move to `finalDefy`, but only after the damage formula reads it (see below).
-- `namedFeatureProps` sends 41/42 (client: life steal, mana steal) to the final damage cut.
-
-## Waiting for the battle code (pet thread owns `internal/domain/combat` and `internal/application/combat`)
-
-- `damage.go` uses 59/60 (final damage cut) of the attacker as penetration and never reads 14 (XPN).
-- Death immunity (34) and its counter (72) are only read when `COMBAT_PERMILLE_V2=1`.
-- Fractions are cut when stats are copied into the battle.
-- Unconfirmed: the battle pet is read without refreshing its feature bonuses.
-- Boss fights wait for that work. Any fight before it does not count.
+Commit `56a73d7` (pet thread) reads penetration, death immunity, fractions and a freshly computed pet. Boss fights wait for the server restart with that build.
 
 ## No original data (Phan decides)
 
@@ -54,6 +46,5 @@ Gear stars, side lines, gems, feathers, magic weapon growth, active sets, sublim
 
 ## Next
 
-1. Rest of "Left to check".
-2. Finish `cmd/peakchar`, make 3 characters on `peak1` to `peak3`, compare their sheets.
-3. Ask Phan before restarting the server, then about 12 fights: Mehdi, Rada, Hành Lang 11.
+1. Finish `cmd/peakchar`, make 3 characters on `peak1` to `peak3`, compare their sheets.
+2. After the restart (the pet thread asks Phan): about 12 fights: Mehdi, Rada, Hành Lang 11.
