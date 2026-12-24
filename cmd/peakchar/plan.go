@@ -9,7 +9,7 @@ const (
 	propHP, propMP, propAttack, propMagic = 1, 2, 4, 5
 	peakLevel                             = 160
 	gearQuality                           = 25
-	gearStars                             = 8
+	gearStars                             = 10
 	skillPhongThan                        = 2613
 	itemPhongThich                        = 1123
 )

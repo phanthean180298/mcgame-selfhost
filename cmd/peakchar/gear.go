@@ -1,4 +1,5 @@
-// Gear of a peak character: orange Trác Việt with the best rolls, 8 stars, 10 holes, sublimation 50 and one maker.
+// Gear of a peak character: orange Trác Việt with the best rolls, 10 stars, 10 holes, sublimation 50 and one maker.
+// The crafting roll may swap the two lines of a magic weapon, so its lines are written again from the template.
 // Kỳ Linh is left out because its highest values are guesses of this server.
 package main
 
@@ -115,6 +116,7 @@ func (w *world) wearWeaponsAndWings(ctx context.Context, char *domainchar.Charac
 	changes := map[int]func(*domainitem.Item, *models.EquiptTemplateTemplate){
 		p.weapon: func(it *domainitem.Item, tpl *models.EquiptTemplateTemplate) {
 			setStars(it, mainWeaponStar)
+			it.Properties["mainProp1"], it.Properties["mainProp2"] = int(tpl.MainProp1), int(tpl.MainProp2)
 			domainmw.SetPropFloat(it, domainmw.PropKeyMainPropNum1, tpl.MainPropNum1*mainWeaponRing)
 			domainmw.SetPropFloat(it, domainmw.PropKeyMainPropNum2, tpl.MainPropNum2*mainWeaponRing)
 		},

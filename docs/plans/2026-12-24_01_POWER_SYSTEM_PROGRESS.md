@@ -23,6 +23,7 @@ Rule: numbers come from the client or the data tables. Anything else is listed u
 | Passive skills of the character (class, guild, magic weapon) | gave nothing | buff rows and text numbers count; target 1 reaches owner and pet | `docs/memory/passive-skills.md` |
 | Books and gear of divine beasts | compared the pet kind (`class_ids`, 10 for all of them) with the class list: no gear, no class skill; common books were cut down to one family | `class_id` and the book's own class and quality, as the client | `PetFuncPanel.as` setBookInfo, `docs/memory/pet-system.md` |
 | Penetration (14) of the pet | gear and skill bonuses went to the final damage cut `finalPraDef` | they go to `finalDefy`; life and mana steal (41/42) no longer raise the damage cut | `PetManagerPanel.as`, `defy_props_test.go` |
+| Shining set (all gear 8, 9 or 10 stars) | gave nothing, `starType` always 0 | HP +10/20/30%, attack and magic attack +5/10/15% by the lowest piece | `CHARACTORPANEL_S[26]`, `CharactorInfoPanel.as`, `star_set.go` |
 
 ## Checked, no difference found
 
@@ -50,25 +51,26 @@ Commit `56a73d7` (pet thread) reads penetration, death immunity, fractions and a
 
 `-parts` empties one feature at a time in the database and puts it back. Let it finish: do not pipe it into `head`. If it is cut off, run `-build` again.
 
-First sheets, 25 December:
+Sheets with 10 star gear, 25 December (three builds in a row gave the same numbers):
 
 | | HP | attack | magic | defence | speed | pet HP | pet attack |
 |---|---|---|---|---|---|---|---|
-| PeakChienBinh, Lôi Lân Ảnh | 2,821,535 | 643,938 | 369,845 | 1,413,797 | 135,666 | 4,343,523 | 829,328 |
-| PeakXaThu, Momo | 1,831,651 | 595,230 | 471,086 | 1,002,889 | 258,787 | 2,417,146 | 584,112 |
-| PeakDanhY, Đại Thánh | 1,840,416 | 428,194 | 564,111 | 1,025,505 | 273,803 | 2,387,064 | 649,470 |
+| PeakChienBinh, Lôi Lân Ảnh | 3,294,418 | 709,346 | 402,170 | 1,434,196 | 135,666 | 4,447,129 | 886,329 |
+| PeakXaThu, Momo | 2,517,312 | 656,721 | 518,211 | 1,011,256 | 137,721 | 2,483,558 | 606,032 |
+| PeakDanhY, Đại Thánh | 2,569,518 | 464,811 | 622,100 | 1,038,077 | 136,932 | 2,450,469 | 677,398 |
 
-**Open fault: the build is not repeatable.** A second `-build` with the same input gave PeakDanhY HP 2,141,265 and speed 136,932 (the table has the first run: 1,840,416 and 273,803). The other two printed the same HP, attack, defence and speed. Cause unknown; the first place to look is code that walks a Go map (`learnSkills`, `petSouls`). The database now holds the second build. Do not use PeakDanhY for a fight before this is fixed.
+Earlier builds differed because the crafting roll swapped the HP and speed lines of the main magic weapon. The tool now writes those lines from the template.
 
 Not checked yet:
 
 - The sheets have not been compared with the maxima of the client.
 - Critical damage (71): the characters show 0, the pets 0.53. The unit is unconfirmed.
 - Phong Thần Bạo Nộ on the pet of PeakDanhY is set by hand, because no book teaches it.
+- The maker set and the shining set look at gear places 0 to 10. Place 11 is also worn but not looked at; the client does not say whether it should be.
 - Left out: Kỳ Linh (guessed maxima), titles, VIP daily buff, growth from star pills.
 
 ## Next
 
-1. Make `-build` repeatable. Then compare the sheets with the client, settle the unit of 71, log what is wrong.
-2. When the server runs a build with `f1b1891` or later: about 12 fights, each character alone and then all three together, against Mehdi, Rada and Hành Lang 11. The coordinator says when.
+1. Compare the sheets with the client, settle the unit of 71, log what is wrong.
+2. When the server runs a build with the shining set commit or later: about 12 fights, each character alone and then all three together, against Mehdi, Rada and Hành Lang 11. The coordinator says when.
 3. Report to Phan in Vietnamese: stats, win or loss, rounds, pets and skills, each feature right, wrong or without original data.
