@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"mcgame-server/internal/application/teamevent"
 	"mcgame-server/internal/gamedata/models"
 )
 
@@ -30,7 +31,7 @@ func TestEventDay(t *testing.T) {
 	now := saturday(12, 0)
 	source := rand.New(rand.NewPCG(1, 2))
 	event := &Event{now: func() time.Time { return now }, random: source.IntN}
-	leader, friend := Player{1, "a"}, Player{2, "b"}
+	leader, friend := Player{ID: 1, Name: "a"}, Player{ID: 2, Name: "b"}
 	if err := event.Enter(leader, leader, []int64{1, 2}); err != ErrClosed {
 		t.Fatalf("before opening: %v", err)
 	}
@@ -131,13 +132,16 @@ func TestAwardOnce(t *testing.T) {
 	if err := awards.Put(ctx, 1, "d", 2, 5); err != nil {
 		t.Fatal(err)
 	}
-	if got, err := awards.Take(ctx, 1, "d"); err != nil || got.Bag() != 5109 {
-		t.Fatalf("take: %+v %v", got, err)
+	if got, err := awards.Take(ctx, 1, "d"); err != nil || got != 5109 {
+		t.Fatalf("take: %d %v", got, err)
 	}
-	if _, err := awards.Take(ctx, 1, "d"); err != ErrNoAward {
+	if _, err := awards.Take(ctx, 1, "d"); err != teamevent.ErrNoAward {
 		t.Fatalf("second take: %v", err)
 	}
-	if (Result{Rank: 6, Score: 20}).Bag() != joinBag || (Result{Rank: 6, Score: 19}).Bag() != 0 || (Result{Rank: 1}).Bag() != 0 {
+	if got := Bags(teamevent.Result{Rank: 6, Score: 20}); len(got) != 1 || got[0] != joinBag {
+		t.Fatal(got)
+	}
+	if len(Bags(teamevent.Result{Rank: 6, Score: 19})) != 0 || len(Bags(teamevent.Result{Rank: 1})) != 0 {
 		t.Fatal("bags")
 	}
 }

@@ -51,8 +51,8 @@ func (h *Handler) NpcScript(ctx *rtmp.RPCContext, args []interface{}) (interface
 		return nil, nil
 	}
 
-	if strings.HasPrefix(funcID, "triple_") && h.triple != nil {
-		return nil, h.chooseTriple(ctx, funcID)
+	if strings.HasPrefix(funcID, teamEventPrefix) && h.teamEvents != nil {
+		return nil, h.chooseEvent(ctx, strings.TrimPrefix(funcID, teamEventPrefix))
 	}
 
 	if strings.HasPrefix(funcID, "wedding_") && h.wedding != nil {

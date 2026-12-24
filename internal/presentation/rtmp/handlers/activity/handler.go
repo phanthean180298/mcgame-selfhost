@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	appactivity "mcgame-server/internal/application/activity"
@@ -15,6 +16,7 @@ import (
 	appcombat "mcgame-server/internal/application/combat"
 	appevents "mcgame-server/internal/application/events"
 	appexplorermedal "mcgame-server/internal/application/explorermedal"
+	"mcgame-server/internal/application/gemplaza"
 	"mcgame-server/internal/application/imprint"
 	appitem "mcgame-server/internal/application/item"
 	"mcgame-server/internal/application/maze"
@@ -26,6 +28,7 @@ import (
 	"mcgame-server/internal/application/tower"
 	"mcgame-server/internal/application/training"
 	"mcgame-server/internal/application/treasurehunt"
+	"mcgame-server/internal/application/teamevent"
 	"mcgame-server/internal/application/tripletown"
 	"mcgame-server/internal/application/trials"
 	domainchar "mcgame-server/internal/domain/character"
@@ -83,8 +86,11 @@ type Handler struct {
 	towerDuels       TowerDuels
 	quiz             *quizshow.Show
 	triple           *tripletown.Event
-	tripleAwards     *tripletown.Awards
-	tripleTeams      tripleTeams
+	tripleAwards     *teamevent.Awards
+	plaza            *gemplaza.Event
+	plazaAwards      *teamevent.Awards
+	plazaRolled      atomic.Int64
+	eventTeams       eventTeams
 	dailyActService  *appactivity.DailyActService
 	combatService    *appcombat.Service
 	battleService    *appbattle.Service
@@ -225,6 +231,7 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	h.registerTower(dispatcher)
 	h.registerQuiz(dispatcher)
 	h.registerTripleTown(dispatcher)
+	h.registerGemPlaza(dispatcher)
 	h.registerLegacyActivityBacklogHandlers(dispatcher)
 }
 

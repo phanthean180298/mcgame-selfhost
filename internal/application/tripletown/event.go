@@ -15,14 +15,13 @@ import (
 	"sync"
 	"time"
 
+	"mcgame-server/internal/application/teamevent"
 	"mcgame-server/internal/gamedata/models"
 )
 
 const (
 	ActivityID    = 55
 	MapID         = 87
-	TeamSize      = 2
-	MaxTeam       = 5
 	RoundTime     = 5 * time.Minute
 	turnAfter     = 3
 	turnChances   = 10
@@ -61,10 +60,7 @@ var (
 	turnSteps = map[int]int{1: 6, 2: 4, 3: 2}
 )
 
-type Player struct {
-	ID   int64
-	Name string
-}
+type Player = teamevent.Player
 
 type plaza struct {
 	leader    Player
@@ -155,7 +151,7 @@ func (e *Event) Enter(player Player, leader Player, team []int64) error {
 	if e.plazaOf(player.ID) != nil {
 		return nil
 	}
-	if len(team) < TeamSize || !slices.Contains(team, player.ID) {
+	if len(team) < teamevent.TeamSize || !slices.Contains(team, player.ID) {
 		return ErrTeam
 	}
 	var home *plaza
@@ -172,7 +168,7 @@ func (e *Event) Enter(player Player, leader Player, team []int64) error {
 		home = &plaza{leader: leader, swaps: map[int64]int{}, board: newBoard(e.random), direction: down, turnAfter: turnAfter, chances: turnChances}
 		e.plazas = append(e.plazas, home)
 	}
-	if len(home.members) >= MaxTeam {
+	if len(home.members) >= teamevent.MaxTeam {
 		return ErrFull
 	}
 	home.members = append(home.members, player)

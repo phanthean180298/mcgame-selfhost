@@ -87,7 +87,7 @@ INSERT INTO data.data_tbl_activity (id, name, style_name, panel_key, feature_key
 	(35, 'Chongwutianfu', 'Chongwutianfu', NULL, NULL, 35, true, 2, 80, 'Thiên Phú Pet'),
 	(38, 'Huanjingxunbao', 'Huanjingxunbao', NULL, NULL, 38, false, 3, 0, 'Ảo cảnh tầm bảo'),
 	(39, 'Dulayinshi', 'Dulayinshi', NULL, NULL, 39, true, 2, 50, 'Ấn Thạch'),
-	(41, 'Zumaguangchang', 'Zumaguangchang', NULL, NULL, 41, false, 3, 0, 'Quảng trường kỳ thạch'),
+	(41, 'Zumaguangchang', 'Zumaguangchang', NULL, NULL, 41, true, 3, 1, 'Quảng trường kỳ thạch'),
 	(43, 'Shilianzhidi', 'Shilianzhidi', NULL, NULL, 43, true, 2, 120, 'Vùng đất rèn luyện'),
 	(44, 'Xiuluozhanchang', 'Xiuluozhanchang', NULL, NULL, 44, false, 3, 0, 'Chiến trường tula'),
 	(51, 'shenmironglu', 'shenmironglu', NULL, NULL, 51, true, 2, 50, 'lò luyện thần khí'),

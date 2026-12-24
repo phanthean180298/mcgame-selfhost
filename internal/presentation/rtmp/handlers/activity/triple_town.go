@@ -8,10 +8,10 @@ import (
 	"errors"
 	"strconv"
 
+	"mcgame-server/internal/application/teamevent"
 	"mcgame-server/internal/application/tripletown"
 	domainchar "mcgame-server/internal/domain/character"
 	combatdomain "mcgame-server/internal/domain/combat"
-	domaingroup "mcgame-server/internal/domain/group"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
 
@@ -36,15 +36,11 @@ var tripleMessages = map[error]string{
 	tripletown.ErrNoSwaps:   "Mỗi người chỉ có 3 cơ hội đổi vị trí",
 	tripletown.ErrNoTurns:   "Nhóm đã dùng hết 10 lần thao tác",
 	tripletown.ErrTurn:      "Không thể giảm thêm",
-	tripletown.ErrNoAward:   "Không có phần thưởng để nhận",
+	teamevent.ErrNoAward:    "Không có phần thưởng để nhận",
 }
 
-type tripleTeams interface {
-	GetGroupByMember(ctx context.Context, charID int64) (*domaingroup.Group, error)
-}
-
-func (h *Handler) StartTripleTown(ctx context.Context, event *tripletown.Event, awards *tripletown.Awards, teams tripleTeams) {
-	h.triple, h.tripleAwards, h.tripleTeams = event, awards, teams
+func (h *Handler) StartTripleTown(ctx context.Context, event *tripletown.Event, awards *teamevent.Awards) {
+	h.triple, h.tripleAwards = event, awards
 	go event.Run(ctx, tripleStage{h})
 }
 
@@ -86,24 +82,14 @@ func (h *Handler) enterTriple(ctx *rtmp.RPCContext, character *domainchar.Charac
 	if ctx.Connection.IsInBattle() {
 		return nil, pkgerrors.ErrInBattle
 	}
-	leader, team := tripletown.Player{ID: character.ID, Name: character.Name}, []int64{}
-	group, err := h.tripleTeams.GetGroupByMember(ctx.Context, character.ID)
-	if err != nil && !errors.Is(err, pkgerrors.ErrNotFound) {
+	leader, team, err := h.eventTeam(ctx.Context, character)
+	if err != nil {
 		return nil, err
-	}
-	if group != nil {
-		for _, member := range group.Members {
-			team = append(team, member.CharID)
-			if member.CharID == group.LeaderID {
-				leader = tripletown.Player{ID: member.CharID, Name: member.Name}
-			}
-		}
 	}
 	if err := h.triple.Enter(tripletown.Player{ID: character.ID, Name: character.Name}, leader, team); err != nil {
 		return nil, err
 	}
-	x, y := h.mazeTravel.SafePoint(tripletown.MapID)
-	return nil, h.mazeTravel.MoveCharacter(ctx, character.ID, tripletown.MapID, x, y)
+	return nil, h.goToEvent(ctx, character.ID, tripletown.MapID)
 }
 
 func (h *Handler) showTripleTown(connection *rtmp.Connection, characterID int64, mapID int) {

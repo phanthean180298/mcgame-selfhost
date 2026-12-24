@@ -36,6 +36,7 @@ import (
 	appexplorermedal "mcgame-server/internal/application/explorermedal"
 	appfairy "mcgame-server/internal/application/fairy"
 	appfarm "mcgame-server/internal/application/farm"
+	"mcgame-server/internal/application/gemplaza"
 	appgiftcode "mcgame-server/internal/application/giftcode"
 	appgroup "mcgame-server/internal/application/group"
 	appguild "mcgame-server/internal/application/guild"
@@ -917,9 +918,14 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	activityHandler.SetDailyActService(dailyActService)
 	eventBus.Register(dailyActService)
 	activityHandler.StartQuiz(ctx)
-	startedActivityService.SetHours(map[int]func(time.Time) bool{tripletown.ActivityID: tripletown.Shown})
-	activityHandler.StartTripleTown(ctx, tripletown.NewEvent(), tripletown.NewAwards(activityStates), groupService)
-	npcHandler.SetTripleTown(activityHandler)
+	startedActivityService.SetHours(map[int]func(time.Time) bool{
+		tripletown.ActivityID: tripletown.Shown,
+		gemplaza.ActivityID:   gemplaza.Shown,
+	})
+	activityHandler.SetEventTeams(groupService)
+	activityHandler.StartTripleTown(ctx, tripletown.NewEvent(), tripletown.NewAwards(activityStates))
+	activityHandler.StartGemPlaza(ctx, gemplaza.NewEvent(), gemplaza.NewAwards(activityStates))
+	npcHandler.SetTeamEvents(activityHandler)
 	questService.SetDiary(dailyActService)
 	farmRPCHandler.SetDiary(dailyActService)
 	petArenaHandler.SetDiary(dailyActService)

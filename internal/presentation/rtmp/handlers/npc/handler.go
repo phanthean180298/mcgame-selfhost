@@ -54,7 +54,7 @@ type Handler struct {
 	groupStateRefresher func(ctx context.Context, groupID int64)
 	tower               Tower
 	wedding             Wedding
-	triple              TripleTown
+	teamEvents          TeamEvents
 	logger              *zap.Logger
 }
 

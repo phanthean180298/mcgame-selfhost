@@ -4,17 +4,12 @@
 package activity
 
 import (
-	"context"
 	"strconv"
-	"time"
 
 	"mcgame-server/internal/application/trials"
 	"mcgame-server/internal/application/tripletown"
 	domainchar "mcgame-server/internal/domain/character"
-	"mcgame-server/internal/gamedata/models"
 	"mcgame-server/internal/infrastructure/rtmp"
-
-	"go.uber.org/zap"
 )
 
 type tripleStage struct{ *Handler }
@@ -35,15 +30,7 @@ func tripleRows(rows []tripletown.Row) []interface{} {
 }
 
 func (h *Handler) tellTriple(members []int64, method string, payload interface{}) {
-	for _, id := range members {
-		connection := h.rtmpServer.GetConnectionByCharacterID(strconv.FormatInt(id, 10))
-		if connection == nil {
-			continue
-		}
-		if mapID, _ := connection.GetSceneInfo(); mapID == tripletown.MapID {
-			_ = connection.SendCallback(method, payload)
-		}
-	}
+	h.tellOnMap(members, tripletown.MapID, method, payload)
 }
 
 func (s tripleStage) Phase(phase tripletown.Phase) {
@@ -76,46 +63,19 @@ func (s tripleStage) Rank(rows []tripletown.Row) {
 func (s tripleStage) Finish(day string, rows []tripletown.Row) {
 	for i, row := range rows {
 		for _, id := range row.Members {
-			if err := s.tripleAwards.Put(context.Background(), id, day, i+1, row.Score); err != nil {
-				s.logger.Error("elimination event award not saved", zap.Int64("character_id", id), zap.Int("rank", i+1), zap.Int("score", row.Score), zap.Error(err))
-			}
+			s.saveTeamAward(s.tripleAwards, id, day, i+1, row.Score)
 		}
 	}
 }
 
 func (h *Handler) takeTriple(ctx *rtmp.RPCContext, character *domainchar.Character, _ []interface{}) (interface{}, error) {
-	day := time.Now().In(models.GameTimezone).Format(time.DateOnly)
-	result, err := h.tripleAwards.Take(ctx.Context, character.ID, day)
-	if err != nil {
-		return nil, err
-	}
-	if h.grantGameItem(ctx, character.ID, result.Bag(), 1) == nil {
-		return nil, nil
-	}
-	if err := h.tripleAwards.GiveBack(ctx.Context, character.ID, day); err != nil {
-		h.logger.Error("elimination event award lost", zap.Int64("character_id", character.ID), zap.Int("item_id", result.Bag()), zap.Error(err))
-	}
-	return nil, nil
+	return nil, h.takeTeamAward(ctx, character.ID, h.tripleAwards)
 }
 
 func (h *Handler) TakeTripleAward(ctx *rtmp.RPCContext) error {
-	_, err := h.fairHandler("tripleTownTakeAward", func(ctx *rtmp.RPCContext, character *domainchar.Character, args []interface{}) (interface{}, error) {
-		if _, err := h.takeTriple(ctx, character, args); err != nil {
-			return nil, h.refuseTriple(ctx, character.ID, err)
-		}
-		return nil, nil
-	})(ctx, nil)
-	return err
+	return h.teamAwardMenu(ctx, h.tripleAwards)
 }
 
 func (h *Handler) LeaveTripleTown(ctx *rtmp.RPCContext) error {
-	_, characterID, err := h.characterID(ctx, "LeaveTripleTown")
-	if err != nil {
-		return err
-	}
-	if err := h.onTripleMap(ctx); err != nil {
-		return err
-	}
-	x, y := h.mazeTravel.SafePoint(homeMap)
-	return h.mazeTravel.MoveCharacter(ctx, characterID, homeMap, x, y)
+	return h.leaveEventMap(ctx, tripletown.MapID)
 }

@@ -53,6 +53,7 @@ func isMazeMap(mapID int) bool { return mapID >= mazeFirstMap && mapID < mazeFir
 
 func (h *Handler) ShowMazeGates(ctx context.Context, conn *rtmp.Connection, characterID int64, mapID int) {
 	h.showTripleTown(conn, characterID, mapID)
+	h.showGemPlaza(conn, characterID, mapID)
 	if h.maze == nil || conn == nil || !isMazeMap(mapID) {
 		return
 	}
