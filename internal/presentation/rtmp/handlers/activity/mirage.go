@@ -79,9 +79,9 @@ func (h *Handler) mirageMenu(ctx *rtmp.RPCContext, pick func(*domainchar.Charact
 	return h.goToEvent(ctx, character.ID, mapID)
 }
 
-func (h *Handler) EnterMirage(ctx *rtmp.RPCContext) error {
+func (h *Handler) EnterMirage(ctx *rtmp.RPCContext, room int) error {
 	return h.mirageMenu(ctx, func(character *domainchar.Character) (int, error) {
-		return h.mirage.Room(character.ID, character.Level)
+		return h.mirage.Room(room, character.Level)
 	})
 }
 

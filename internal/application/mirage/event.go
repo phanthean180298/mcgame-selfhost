@@ -96,14 +96,17 @@ func (e *Event) Left() time.Duration {
 	return clock(now, 15, 30).Sub(now)
 }
 
-func (e *Event) Room(playerID int64, level int) (mapID int, err error) {
+func (e *Event) Room(room, level int) (mapID int, err error) {
 	if phase := PhaseAt(e.now()); phase != Entry && phase != Playing {
 		return 0, ErrClosed
 	}
 	if level < MinLevel {
 		return 0, ErrLevel
 	}
-	return firstRoom + int(playerID%rooms), nil
+	if room < 1 || room > rooms {
+		return 0, ErrGone
+	}
+	return firstRoom + room - 1, nil
 }
 
 func (e *Event) Start(player teamevent.Player, level int) (mapID int, err error) {

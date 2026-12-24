@@ -9,6 +9,8 @@ import "mcgame-server/internal/infrastructure/rtmp"
 
 const (
 	teamEventPrefix = "team_event_"
+	mirageNPC       = 2071
+	mirageGuide     = "Từ 14:00 hãy vào phòng chờ, 14:30 bắt đầu. Đánh quái lấy chìa khóa và bùa, mở rương, tìm cổng lên từng tầng. 10 người đến tầng 20 sớm nhất nhận quà xếp hạng."
 	tulaGuardText   = "Sau khi luyện tập, ta sẽ giúp ngươi trở về Đông Huyền Thành"
 )
 
@@ -19,7 +21,7 @@ type TeamEvents interface {
 	TakeGemPlazaAward(ctx *rtmp.RPCContext) error
 	LeaveGemPlaza(ctx *rtmp.RPCContext) error
 	LeaveTula(ctx *rtmp.RPCContext) error
-	EnterMirage(ctx *rtmp.RPCContext) error
+	EnterMirage(ctx *rtmp.RPCContext, room int) error
 	StartMirageRace(ctx *rtmp.RPCContext) error
 	TakeMirageAward(ctx *rtmp.RPCContext) error
 	LeaveMirage(ctx *rtmp.RPCContext) error
@@ -40,8 +42,9 @@ var eventMenus = map[int]eventMenu{
 		[][2]string{{"Nhận thưởng", "triple_award"}, {"Rời khỏi", "triple_leave"}}},
 	2091: {"Kỳ Thạch Đáng Yêu", "Chúc bạn chơi game, nhớ đến nhận thưởng sau khi kết thúc sự kiện nhé!",
 		[][2]string{{"Vào khu vực thi đấu", "plaza_enter"}, {"Nhận thưởng", "plaza_award"}, {"Rời khỏi", "plaza_leave"}}},
-	2071: {"Sứ Giả Ảo Cảnh", "Ảo Cảnh Tầm Bảo mở lúc 14:00, 14:30 bắt đầu. Người đến tầng 20 sớm nhất sẽ nhận quà lớn!",
-		[][2]string{{"Vào phòng chờ", "mirage_enter"}, {"Nhận thưởng", "mirage_award"}}},
+	mirageNPC: {"Sứ Giả Ảo Cảnh", "Ngươi muốn gì?",
+		[][2]string{{"Vào phòng chờ 1", "mirage_room1"}, {"Vào phòng chờ 2", "mirage_room2"}, {"Vào phòng chờ 3", "mirage_room3"},
+			{"Nhận phần thưởng xếp hạng", "mirage_award"}, {"Hướng dẫn", "mirage_guide"}}},
 	2068: mirageRoom, 2069: mirageRoom, 2070: mirageRoom,
 	2075: {"Sứ Giả Dịch Chuyển", "Hãy tin ta, ta nhất định sẽ giúp ngươi!",
 		[][2]string{{"Nhận thưởng", "mirage_award"}, {"Rời khỏi", "mirage_leave"}}},
@@ -70,7 +73,12 @@ func (h *Handler) chooseEvent(ctx *rtmp.RPCContext, choice string) error {
 		"plaza_award":  h.teamEvents.TakeGemPlazaAward,
 		"plaza_leave":  h.teamEvents.LeaveGemPlaza,
 		"tula_leave":   h.teamEvents.LeaveTula,
-		"mirage_enter": h.teamEvents.EnterMirage,
+		"mirage_room1": h.mirageRoom(1),
+		"mirage_room2": h.mirageRoom(2),
+		"mirage_room3": h.mirageRoom(3),
+		"mirage_guide": func(ctx *rtmp.RPCContext) error {
+			return ctx.Connection.SendCallback("onNpcMsg", mirageNPC, mirageGuide)
+		},
 		"mirage_start": h.teamEvents.StartMirageRace,
 		"mirage_award": h.teamEvents.TakeMirageAward,
 		"mirage_leave": h.teamEvents.LeaveMirage,
@@ -79,4 +87,8 @@ func (h *Handler) chooseEvent(ctx *rtmp.RPCContext, choice string) error {
 		return action(ctx)
 	}
 	return nil
+}
+
+func (h *Handler) mirageRoom(room int) func(*rtmp.RPCContext) error {
+	return func(ctx *rtmp.RPCContext) error { return h.teamEvents.EnterMirage(ctx, room) }
 }

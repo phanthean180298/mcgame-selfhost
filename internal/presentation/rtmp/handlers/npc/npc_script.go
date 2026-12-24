@@ -438,8 +438,6 @@ func (h *Handler) NpcScript(ctx *rtmp.RPCContext, args []interface{}) (interface
 		ctx.Connection.SendCallback("onNpcMsg", 186, "Tính năng đang phát triển")
 	case "enter_secret_realm", "receive_ranking_reward", "receive_speed_ranking_reward", "secret_realm_guide":
 		ctx.Connection.SendCallback("onNpcMsg", 2351, "Tính năng đang phát triển")
-	case "enter_waiting_room_1", "enter_waiting_room_2", "enter_waiting_room_3", "receive_room_ranking_reward", "waiting_room_guide":
-		ctx.Connection.SendCallback("onNpcMsg", 2071, "Tính năng đang phát triển")
 	case "register_activity", "view_rules":
 		ctx.Connection.SendCallback("onNpcMsg", 47, "Tính năng đang phát triển")
 	case "open_shop_45":

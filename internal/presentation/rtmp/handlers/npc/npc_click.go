@@ -291,29 +291,6 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		return nil, nil
 	}
 
-	if npcID == 2071 {
-		npcName := "Phòng Chờ"
-		if h.gameData != nil {
-			if npc := h.gameData.GetNPC(npcID); npc != nil {
-				npcName = npc.Name
-			}
-		}
-
-		content := "Ngươi muốn gì?"
-		options := []map[string]interface{}{
-			{"label": "Vào phòng chờ 1", "func": "enter_waiting_room_1"},
-			{"label": "Vào phòng chờ 2", "func": "enter_waiting_room_2"},
-			{"label": "Vào phòng chờ 3", "func": "enter_waiting_room_3"},
-			{"label": "Nhận phần thưởng xếp hạng", "func": "receive_room_ranking_reward"},
-			{"label": "Hướng dẫn", "func": "waiting_room_guide"},
-		}
-
-		if err := ctx.Connection.SendCallbackSync("onList", npcID, npcName, content, options); err != nil {
-			h.logger.Error("Failed to send onList callback", zap.Error(err))
-		}
-		return nil, nil
-	}
-
 	if npcID == 47 {
 		npcName := "Đăng Ký"
 		if h.gameData != nil {

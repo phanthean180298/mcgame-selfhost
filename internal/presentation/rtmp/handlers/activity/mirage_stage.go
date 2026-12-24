@@ -247,6 +247,6 @@ func (h *Handler) registerMirage(dispatcher *rtmp.RPCDispatcher) {
 		if h.mirage == nil {
 			return nil, pkgerrors.ErrSystemError
 		}
-		return nil, h.EnterMirage(ctx)
+		return nil, h.EnterMirage(ctx, 1)
 	})
 }
