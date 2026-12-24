@@ -1,0 +1,86 @@
+// What players on the raided maps see, and the clock of the raid.
+package activity
+
+import (
+	"context"
+	"strconv"
+	"sync"
+
+	"mcgame-server/internal/application/mirage"
+	"mcgame-server/internal/application/outbreak"
+	"mcgame-server/internal/infrastructure/rtmp"
+)
+
+type raidStage struct{ *Handler }
+
+type raidViewers struct {
+	mu  sync.Mutex
+	ids map[int64]bool
+}
+
+func (v *raidViewers) add(id int64) {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if v.ids == nil {
+		v.ids = map[int64]bool{}
+	}
+	v.ids[id] = true
+}
+
+func (v *raidViewers) online(connected func(string) bool) []int64 {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	ids := make([]int64, 0, len(v.ids))
+	for id := range v.ids {
+		if !connected(strconv.FormatInt(id, 10)) {
+			delete(v.ids, id)
+			continue
+		}
+		ids = append(ids, id)
+	}
+	return ids
+}
+
+func (h *Handler) StartRaid(ctx context.Context, raid *outbreak.Raid) {
+	h.raid = raid
+	go raid.Run(ctx, raidStage{h})
+}
+
+func (h *Handler) tellRaidMap(mapID int, method string, payload interface{}) {
+	viewers := h.raidViewers.online(func(id string) bool { return h.rtmpServer.GetConnectionByCharacterID(id) != nil })
+	h.tellOnMap(viewers, mapID, method, payload)
+}
+
+func (h *Handler) raidView(monster outbreak.Monster) map[string]interface{} {
+	return h.mirageView(mirage.Thing{ID: monster.ID, NPC: monster.NPC, X: monster.X, Y: monster.Y})
+}
+
+func (h *Handler) showRaid(connection *rtmp.Connection, characterID int64, mapID int) {
+	if h.raid == nil || connection == nil {
+		return
+	}
+	h.raidViewers.add(characterID)
+	for _, monster := range h.raid.On(mapID) {
+		if view := h.raidView(monster); view != nil {
+			_ = connection.SendCallback("onNpcOn", view)
+		}
+	}
+}
+
+func (s raidStage) Opened() {
+	s.rtmpServer.BroadcastToAll("onSystemSay", "Bảo Vệ Vô Ưu đã bắt đầu: hải tặc đang quấy phá, 19:00-20:00 hãy đến tiêu diệt chúng!")
+}
+
+func (s raidStage) Appear(monsters []outbreak.Monster) {
+	for _, monster := range monsters {
+		if view := s.raidView(monster); view != nil {
+			s.tellRaidMap(monster.MapID, "onNpcOn", view)
+		}
+	}
+}
+
+func (s raidStage) Leave(monsters []outbreak.Monster) {
+	for _, monster := range monsters {
+		s.tellRaidMap(monster.MapID, "onNpcOff", monster.ID)
+	}
+}

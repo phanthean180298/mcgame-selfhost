@@ -60,6 +60,7 @@ import (
 	appmount "mcgame-server/internal/application/mount"
 	appmystre "mcgame-server/internal/application/mysterytreasure"
 	"mcgame-server/internal/application/nineboss"
+	"mcgame-server/internal/application/outbreak"
 	apppet "mcgame-server/internal/application/pet"
 	apppetarena "mcgame-server/internal/application/petarena"
 	apppetstone "mcgame-server/internal/application/petstone"
@@ -949,6 +950,12 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	}), mirage.NewAwards(activityStates))
 	activityHandler.StartDemonHall(ctx, demonhall.NewEvent(func() [][2]int {
 		if place := gameDataManager.GetMap(demonhall.MapID); place != nil {
+			return mirage.ParseSpots(place.PlBattle)
+		}
+		return nil
+	}))
+	activityHandler.StartRaid(ctx, outbreak.NewRaid(func(mapID int) [][2]int {
+		if place := gameDataManager.GetMap(mapID); place != nil {
 			return mirage.ParseSpots(place.PlBattle)
 		}
 		return nil

@@ -25,6 +25,7 @@ import (
 	"mcgame-server/internal/application/minigame"
 	"mcgame-server/internal/application/mirage"
 	"mcgame-server/internal/application/nineboss"
+	"mcgame-server/internal/application/outbreak"
 	apppet "mcgame-server/internal/application/pet"
 	"mcgame-server/internal/application/quizshow"
 	"mcgame-server/internal/application/scoreboard"
@@ -99,6 +100,8 @@ type Handler struct {
 	eventTeams       eventTeams
 	mirage           *mirage.Event
 	demonHall        *demonhall.Event
+	raid             *outbreak.Raid
+	raidViewers      raidViewers
 	mirageAwards     *teamevent.Awards
 	tula             *tula.Event
 	tulaAwards       *tula.Awards
