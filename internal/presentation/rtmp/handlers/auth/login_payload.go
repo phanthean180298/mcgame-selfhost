@@ -448,6 +448,8 @@ func (h *Handler) buildOnChooseCharactorPayload(ctx context.Context, char *chara
 		}
 	}
 
+	applyStarsLogin(payload, cData, starsState)
+
 	if h.fairies != nil {
 		if code, ok := h.fairies.GuardLook(ctx, charID); ok {
 			cData["fairy"] = map[string]interface{}{"resCode": code}
