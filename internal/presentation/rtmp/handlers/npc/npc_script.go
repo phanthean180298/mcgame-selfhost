@@ -66,38 +66,6 @@ func (h *Handler) NpcScript(ctx *rtmp.RPCContext, args []interface{}) (interface
 		return nil, nil
 	}
 
-	if strings.HasPrefix(funcID, "transport_") {
-		parts := strings.Split(funcID, "_")
-		if len(parts) == 5 {
-			mapID, _ := strconv.Atoi(parts[1])
-			cost, _ := strconv.Atoi(parts[2])
-
-			char, err := h.charService.GetByID(ctx.Context, characterID)
-			if err != nil {
-				h.logger.Error("Failed to get character", zap.Error(err))
-				return nil, err
-			}
-
-			if int(char.MoneyBind) < cost {
-				h.logger.Info("Not enough money", zap.Int64("charID", characterID))
-				return nil, nil
-			}
-
-			char.MoneyBind -= int64(cost)
-
-			ctx.Connection.SendCallback("onUPP", map[string]interface{}{
-				"moneyBind": char.MoneyBind,
-			})
-			ctx.Connection.SendCallback("onBlueMsg", fmt.Sprintf("Mất %d Ngân phiếu.", cost))
-
-			if err := h.teleportToMap(ctx, characterID, mapID); err != nil {
-				return nil, err
-			}
-
-			return nil, nil
-		}
-	}
-
 	if strings.HasPrefix(funcID, "hlvt_next_floor_") {
 		idStr := funcID[len("hlvt_next_floor_"):]
 		id, _ := strconv.Atoi(idStr)
