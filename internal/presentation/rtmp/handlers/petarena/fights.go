@@ -3,19 +3,45 @@
 package petarena
 
 import (
+	"errors"
 	"fmt"
 
 	appactivity "mcgame-server/internal/application/activity"
+	apppetarena "mcgame-server/internal/application/petarena"
 	"mcgame-server/internal/infrastructure/rtmp"
 
 	"go.uber.org/zap"
 )
 
+func arenaRefusal(err error) string {
+	switch {
+	case errors.Is(err, apppetarena.ErrNotEntered):
+		return "Vui lòng báo danh trước"
+	case errors.Is(err, apppetarena.ErrNoDuelPet):
+		return "Vui lòng đặt pet xuất trận"
+	case errors.Is(err, apppetarena.ErrNoFightsLeft):
+		return "Đã hết lượt khiêu chiến hôm nay"
+	case errors.Is(err, apppetarena.ErrMustWait):
+		return "Bạn chờ một lát hãy khiêu chiến tiếp"
+	case errors.Is(err, apppetarena.ErrMostFights):
+		return "Hôm nay không thể tăng thêm lượt khiêu chiến"
+	case errors.Is(err, apppetarena.ErrArenaGold):
+		return "Không đủ vàng"
+	case errors.Is(err, apppetarena.ErrNoOpponent):
+		return "Không thể khiêu chiến đối thủ này"
+	}
+	return "Thao tác chưa thành công, hãy thử lại"
+}
+
+func (h *Handler) refuse(ctx *rtmp.RPCContext, characterID int64, err error) {
+	h.logger.Warn("pet arena request refused", zap.String("method", ctx.Method), zap.Int64("character_id", characterID), zap.Error(err))
+	_ = ctx.Connection.SendCallback("onMidNote", arenaRefusal(err))
+}
+
 func (h *Handler) PetArenaFight(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
 	if err := ensureArgs(args, 1); err != nil {
 		return nil, err
 	}
-
 	characterID, err := currentCharacterID(ctx)
 	if err != nil {
 		return nil, err
@@ -24,12 +50,11 @@ func (h *Handler) PetArenaFight(ctx *rtmp.RPCContext, args []interface{}) (inter
 	if err != nil {
 		return nil, err
 	}
-
 	battle, result, err := h.arenaService.Fight(ctx.Context, characterID, opponentID)
 	if err != nil {
-		return rtmp.ErrorToResponse(err), nil
+		h.refuse(ctx, characterID, err)
+		return nil, nil
 	}
-
 	if h.diary != nil {
 		h.diary.Record(ctx.Context, characterID, appactivity.DiaryPetArena)
 	}
@@ -38,21 +63,25 @@ func (h *Handler) PetArenaFight(ctx *rtmp.RPCContext, args []interface{}) (inter
 		zap.Int64("opponent_id", opponentID),
 		zap.Bool("won", result.AttackerWon))
 
-	enemies, _ := h.arenaService.GetEnemies(ctx.Context, characterID)
+	points := result.AttackerRatingChange
+	if !result.AttackerWon {
+		points = -points
+	}
 	payload := map[string]interface{}{
 		"guest":  false,
 		"g_cid":  opponentID,
-		"g_name": fmt.Sprintf("%d", opponentID),
+		"g_name": h.arenaService.Name(ctx.Context, opponentID),
 		"result": mapArenaResult(result.AttackerWon),
-		"pnt":    result.AttackerRatingChange,
+		"pnt":    points,
 		"bid":    fmt.Sprintf("%d", battle.ID),
-		"enemy":  enemies,
 	}
-	if err := ctx.Connection.SendCallback("onPetArenaFight", payload); err != nil {
-		h.logger.Warn("Failed to send onPetArenaFight callback", zap.Error(err))
+	if used, waitEnds, combo, err := h.arenaService.FightState(ctx.Context, characterID); err == nil {
+		payload["today"], payload["cd"], payload["maxCombo"] = used, waitEnds, combo
 	}
-
-	return payload, nil
+	if enemies, err := h.arenaService.GetEnemies(ctx.Context, characterID); err == nil {
+		payload["enemy"] = enemies
+	}
+	return nil, ctx.Connection.SendCallback("onPetArenaFight", payload)
 }
 
 func (h *Handler) PetArenaFightActivity(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -89,30 +118,13 @@ func (h *Handler) AddPetFightNum(ctx *rtmp.RPCContext, args []interface{}) (inte
 	if err != nil {
 		return nil, err
 	}
-
-	amount := 5
-	if len(args) >= 1 {
-		parsedAmount, err := parseIntArg(args[0])
-		if err == nil {
-			amount = parsedAmount
-		}
+	most, gold, err := h.arenaService.BuyFight(ctx.Context, characterID)
+	if err != nil {
+		h.refuse(ctx, characterID, err)
+		return nil, nil
 	}
-
-	if err := h.arenaService.AddTickets(ctx.Context, characterID, amount); err != nil {
-		return rtmp.ErrorToResponse(err), nil
-	}
-
-	tickets, maxTickets, _ := h.arenaService.GetTickets(ctx.Context, characterID)
-
-	h.logger.Info("Pet arena tickets added",
-		zap.Int64("character_id", characterID),
-		zap.Int("amount", amount))
-
-	return map[string]interface{}{
-		"success":    true,
-		"tickets":    tickets,
-		"maxTickets": maxTickets,
-	}, nil
+	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"gold": gold})
+	return nil, ctx.Connection.SendCallback("addArenaNum", map[string]interface{}{"f": true, "max": most})
 }
 
 func (h *Handler) ClearArenaCD(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -120,22 +132,15 @@ func (h *Handler) ClearArenaCD(ctx *rtmp.RPCContext, args []interface{}) (interf
 	if err != nil {
 		return nil, err
 	}
-
-	if err := h.arenaService.ClearCooldown(ctx.Context, characterID); err != nil {
-		return rtmp.ErrorToResponse(err), nil
+	gold, paid, err := h.arenaService.EndWait(ctx.Context, characterID)
+	if err != nil {
+		h.refuse(ctx, characterID, err)
+		return false, nil
 	}
-
-	tickets, maxTickets, _ := h.arenaService.GetTickets(ctx.Context, characterID)
-
-	h.logger.Info("Pet arena cooldown cleared",
-		zap.Int64("character_id", characterID))
-
-	return map[string]interface{}{
-		"success":    true,
-		"cost":       100,
-		"tickets":    tickets,
-		"maxTickets": maxTickets,
-	}, nil
+	if paid {
+		_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"gold": gold})
+	}
+	return true, nil
 }
 
 func (h *Handler) ReplayPetFight(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {

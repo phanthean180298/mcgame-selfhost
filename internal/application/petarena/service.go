@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sync"
 	"time"
 
 	"go.uber.org/zap"
@@ -26,6 +27,8 @@ type Service struct {
 	simulator *petarena.BattleSimulator
 	logger    *zap.Logger
 	config    *petarena.ArenaConfig
+	now       func() time.Time
+	mu        sync.Mutex
 }
 
 type CharacterRepository interface {
@@ -39,6 +42,7 @@ func NewService(arenaRepo petarena.Repository, petRepo pet.Repository, logger *z
 		simulator: petarena.NewBattleSimulator(),
 		logger:    logger,
 		config:    petarena.DefaultArenaConfig(),
+		now:       time.Now,
 	}
 }
 
@@ -102,17 +106,27 @@ func (s *Service) SetBattlePet(ctx context.Context, charID int64, petID int64) e
 }
 
 func (s *Service) Fight(ctx context.Context, attackerID int64, defenderID int64) (*petarena.ArenaBattle, *petarena.BattleResult, error) {
+	if attackerID == defenderID {
+		return nil, nil, ErrNoOpponent
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	entry, err := s.entryToday(ctx, attackerID)
+	if err != nil {
+		return nil, nil, err
+	}
+	if err := s.mayFight(entry); err != nil {
+		return nil, nil, err
+	}
+	if other, err := s.arenaRepo.GetEntry(ctx, defenderID, s.config.Season); err != nil || other == nil {
+		return nil, nil, ErrNoOpponent
+	}
 	attackerRanking, err := s.arenaRepo.GetOrCreateRanking(ctx, attackerID, s.config.Season)
 	if err != nil {
 		return nil, nil, err
 	}
-
-	if !attackerRanking.CanFight() {
-		return nil, nil, pkgerrors.ErrInvalidInput
-	}
-
 	if attackerRanking.PetID == nil {
-		return nil, nil, pkgerrors.ErrInvalidInput
+		return nil, nil, ErrNotEntered
 	}
 	attackerPet, err := s.fightingPet(ctx, attackerID, *attackerRanking.PetID)
 	if err != nil {
@@ -125,7 +139,7 @@ func (s *Service) Fight(ctx context.Context, attackerID int64, defenderID int64)
 	}
 
 	if defenderRanking.PetID == nil {
-		return nil, nil, pkgerrors.ErrInvalidInput
+		return nil, nil, ErrNoOpponent
 	}
 	defenderPet, err := s.fightingPet(ctx, defenderID, *defenderRanking.PetID)
 	if err != nil {
@@ -157,7 +171,11 @@ func (s *Service) Fight(ctx context.Context, attackerID int64, defenderID int64)
 		defenderRanking.RecordWin(result.DefenderRatingChange)
 	}
 
-	attackerRanking.UseTicket()
+	entry.UsedFights++
+	entry.CooldownEndsAtMS = s.now().Add(fightWait).UnixMilli()
+	if err := s.arenaRepo.SaveEntry(ctx, entry); err != nil {
+		return nil, nil, err
+	}
 
 	if err := s.arenaRepo.SaveBattle(ctx, battle); err != nil {
 		return nil, nil, err
@@ -193,33 +211,6 @@ func (s *Service) FindOpponents(ctx context.Context, charID int64) ([]*petarena.
 	}
 
 	return s.arenaRepo.FindOpponents(ctx, charID, ranking.Rating, s.config.Season, 10)
-}
-
-func (s *Service) GetTickets(ctx context.Context, charID int64) (int, int, error) {
-	ranking, err := s.arenaRepo.GetOrCreateRanking(ctx, charID, s.config.Season)
-	if err != nil {
-		return 0, 0, err
-	}
-
-	if ranking.RefreshTickets() {
-		s.arenaRepo.SaveRanking(ctx, ranking)
-	}
-
-	return ranking.Tickets, ranking.MaxTickets, nil
-}
-
-func (s *Service) AddTickets(ctx context.Context, charID int64, amount int) error {
-	ranking, err := s.arenaRepo.GetOrCreateRanking(ctx, charID, s.config.Season)
-	if err != nil {
-		return err
-	}
-
-	ranking.Tickets += amount
-	if ranking.Tickets > ranking.MaxTickets*2 {
-		ranking.Tickets = ranking.MaxTickets * 2
-	}
-
-	return s.arenaRepo.SaveRanking(ctx, ranking)
 }
 
 func (s *Service) GetSeasonReward(ctx context.Context, charID int64) (*petarena.ArenaReward, error) {
@@ -293,18 +284,6 @@ func (s *Service) GetConfig() *petarena.ArenaConfig {
 	return s.config
 }
 
-func (s *Service) ClearCooldown(ctx context.Context, charID int64) error {
-	ranking, err := s.arenaRepo.GetOrCreateRanking(ctx, charID, s.config.Season)
-	if err != nil {
-		return err
-	}
-
-	ranking.Tickets = ranking.MaxTickets
-	ranking.LastTicketRefresh = time.Now()
-
-	return s.arenaRepo.SaveRanking(ctx, ranking)
-}
-
 func (s *Service) GetActivityInfo(ctx context.Context) map[string]interface{} {
 	return map[string]interface{}{
 		"season":       s.config.Season,
@@ -372,35 +351,27 @@ func (s *Service) SavePetFightConfig(ctx context.Context, charID int64, configKe
 }
 
 func (s *Service) RegisterArenaEntry(ctx context.Context, charID int64, teamName string, confData map[string]interface{}) (*petarena.Entry, error) {
-	entry, err := s.arenaRepo.GetEntry(ctx, charID, s.config.Season)
-	if err != nil && !errors.Is(err, pkgerrors.ErrNotFound) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	leadPetID := firstConfiguredPetID(confData)
+	if leadPetID == 0 {
+		return nil, ErrNoDuelPet
+	}
+	if err := s.SetBattlePet(ctx, charID, leadPetID); err != nil {
 		return nil, err
 	}
-	if entry == nil {
-		entry = &petarena.Entry{
-			CharacterID: charID,
-			Season:      s.config.Season,
-			MaxFights:   20,
-			UsedFights:  0,
-			LastRank:    -1,
-		}
-	}
-	entry.TeamName = teamName
-	entry.ConfData = map[string]interface{}{"conf1": confData}
-	if entry.MaxFights <= 0 {
-		entry.MaxFights = 20
-	}
-	if entry.LastRank == 0 {
-		entry.LastRank = -1
-	}
-	if err := s.arenaRepo.SaveEntry(ctx, entry); err != nil {
+	entry, err := s.entryToday(ctx, charID)
+	if errors.Is(err, ErrNotEntered) {
+		entry = &petarena.Entry{CharacterID: charID, Season: s.config.Season, LastRank: -1}
+		s.startDay(entry)
+	} else if err != nil {
 		return nil, err
 	}
-
-	if leadPetID := firstConfiguredPetID(confData); leadPetID > 0 {
-		_ = s.SetBattlePet(ctx, charID, leadPetID)
+	if entry.TeamName == "" || teamName != keepTeamName {
+		entry.TeamName = teamName
 	}
-	return entry, nil
+	entry.ConfData[entryTeam] = confData
+	return entry, s.arenaRepo.SaveEntry(ctx, entry)
 }
 
 func (s *Service) GetEnemies(ctx context.Context, charID int64) ([]map[string]interface{}, error) {
@@ -408,12 +379,12 @@ func (s *Service) GetEnemies(ctx context.Context, charID int64) ([]map[string]in
 	if err != nil {
 		return nil, err
 	}
-	selfEntry, err := s.arenaRepo.GetEntry(ctx, charID, s.config.Season)
-	if err != nil && !errors.Is(err, pkgerrors.ErrNotFound) {
-		return nil, err
-	}
-	if selfEntry == nil {
+	selfEntry, err := s.entryToday(ctx, charID)
+	if errors.Is(err, ErrNotEntered) {
 		return nil, nil
+	}
+	if err != nil {
+		return nil, err
 	}
 
 	entries, err := s.arenaRepo.ListEntries(ctx, s.config.Season, 50)

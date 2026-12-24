@@ -61,7 +61,7 @@ func (h *Handler) GetPetRankAward(ctx *rtmp.RPCContext, args []interface{}) (int
 
 	rewards, err := h.arenaService.ClaimSeasonReward(ctx.Context, characterID)
 	if err != nil {
-		return rtmp.ErrorToResponse(err), nil
+		return nil, ctx.Connection.SendCallback("onMidNote", "Chưa có phần thưởng xếp hạng để nhận")
 	}
 
 	h.logger.Info("Pet arena rank award claimed",
@@ -179,7 +179,8 @@ func (h *Handler) PetArenaTicket(ctx *rtmp.RPCContext, args []interface{}) (inte
 	}
 
 	if _, err := h.arenaService.RegisterArenaEntry(ctx.Context, characterID, teamName, confData); err != nil {
-		return rtmp.ErrorToResponse(err), nil
+		h.refuse(ctx, characterID, err)
+		return nil, nil
 	}
 	enemies, err := h.arenaService.GetEnemies(ctx.Context, characterID)
 	if err != nil {
