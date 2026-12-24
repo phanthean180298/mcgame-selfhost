@@ -260,7 +260,7 @@ Open questions (combat-resolution stub):
 
 ## Special passives (2026-12-24)
 
-Numbers come from the skill and buff texts. Table: `application/combat/pet_passives.go`; engine: `domain/combat/passive_effect.go` (rides on `RoundBuffs`, like the fairy skills); panel stats: `domain/pet/base_shift.go`. Unit tested only, not yet seen in the game client.
+Numbers come from the skill and buff texts. Table: `application/combat/pet_passives.go`; engine: `domain/combat/passive_effect.go` (rides on `RoundBuffs`, like the fairy skills); panel stats: `domain/pet/base_shift.go`. Unit tested. In the game client only Burin's shield was seen (its effect in round 1; the amount it takes off was not measured).
 
 | Skill (code) | Pet | Effect at level 1 / 2 / 3 |
 |---|---|---|

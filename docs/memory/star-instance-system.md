@@ -35,9 +35,10 @@ Key design decisions:
 - The two bosses of Song Tử are named immune by the data: 460 takes no physical damage, 1161 no magic damage (`IsImmune`). A fighter with one kind of damage cannot win there alone.
 - Checked against the data for all 12 palaces: creatures, stars (levels 1-12, required level 80-135) and shards (3316-3327).
 - Monsters only use the basic attack, also the guards named "Ma Pháp"; the data gives them no skills.
-- Tested in game: win and loss at palace 1 level 1. Palaces 2-12 and the immunity are not played yet.
+- Tested in game: win and loss at palace 1 level 1; the Song Tử immunity (physical does nothing to 460, magic nothing to 1161; the fight ends as a loss after 30 rounds). The other palaces are not played yet.
+- The client opens a palace only when the star's `finishDate` is -1 (at rest) or in the future. The server saves 0 for a star at rest and sends -1 (`StarSlot.WireFinishDate`).
 
-## Automatic run (2026-12-24, not played yet)
+## Automatic run (2026-12-24, played in the H5 client at palace 1 level 1)
 
 - Button "Tự động" on the star map: `initTaskSweepPanelByClient(0, level, palace, 3)`, answered with callback `initTaskSweepPanel`. Then the shared panel calls `taskSweepSure(id, _, fights, 1)`, `taskSweepEnd`, `taskSweepCancel`, `taskFinishByGold(id, mode, fights, ...)`, `taskSweepLeftTimeCheck`. Task id = 100 + palace. `handlers/quest/auto_loop.go` hands ids 101-112 to `palace_run.go`; logic in `application/starinstance/auto_run.go`.
 - `autoTaskSweepSure` / `autoTaskSweepCancel` in the client are dead code. The same panel call with type 1 is for dungeons and stays closed.
