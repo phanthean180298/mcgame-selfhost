@@ -18,7 +18,7 @@ High-confidence systems already wired into the foundation:
 - Awakening
 - Train Soul
 - Mount
-- Magic Array / Astrologic (zodiac stars, feature_key=magic_array)
+- Magic Array / Astrologic (zodiac stars, feature_key=magic_array): gives no stats, `starsNow` are only the lit elements
 - Magic Formation Array / praBuff (feature_key=pra_buff — see "praBuff write-path" below; distinct from the zodiac magic_array)
 - Heiyaoshi
 - Explorer Medal
