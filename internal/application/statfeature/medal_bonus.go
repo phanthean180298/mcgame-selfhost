@@ -7,7 +7,6 @@ package statfeature
 
 import (
 	"context"
-	"math"
 	"strconv"
 
 	domainchar "mcgame-server/internal/domain/character"
@@ -43,17 +42,6 @@ func (s *Service) wornMedals(state map[string]interface{}, first int, engraving 
 	return medals
 }
 
-func addShownProp(bonuses *domainchar.EquipmentStatBonuses, prop int, value float64) {
-	statProp := domainchar.NormalizeCharacterPropType(prop)
-	switch {
-	case statProp == 0:
-	case domainchar.UsesFloatBonus(statProp):
-		bonuses.AddFloat(statProp, value)
-	default:
-		bonuses.AddFlat(statProp, int(math.Round(value)))
-	}
-}
-
 func (s *Service) applyMedalBonus(bonuses *domainchar.EquipmentStatBonuses, state map[string]interface{}) {
 	if bonuses == nil {
 		return
@@ -62,10 +50,10 @@ func (s *Service) applyMedalBonus(bonuses *domainchar.EquipmentStatBonuses, stat
 		prop, value := int(medal.PropType), medal.PropVal/medalValueScale
 		statProp := domainchar.NormalizeCharacterPropType(prop)
 		if int(medal.Preflag) == 1 && domainchar.IsPercentScalableProp(statProp) {
-			bonuses.AddPercent(statProp, int(math.Round(value)))
+			bonuses.AddPercent(statProp, value)
 			continue
 		}
-		addShownProp(bonuses, prop, value)
+		applyCharacterPropBonus(bonuses, prop, value)
 	}
 }
 

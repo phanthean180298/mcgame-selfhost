@@ -199,7 +199,7 @@ func TestAggregateCharacterStatBonuses_UsesActivatedDressBook(t *testing.T) {
 
 	service := newDressTestService(t, char,
 		`{"id":1004,"prop1":1,"prop_num1":120,"prop2":4,"prop_num2":33}`,
-		`{"id":1005,"prop1":11,"prop_num1":9,"prop2":59,"prop_num2":0.12}`,
+		`{"id":1005,"prop1":11,"prop_num1":9,"prop2":59,"prop_num2":12}`,
 	)
 
 	bonuses := service.AggregateCharacterStatBonuses(context.Background(), char.ID)

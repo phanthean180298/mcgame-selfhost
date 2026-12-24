@@ -43,7 +43,7 @@ func (s *Service) EquippedBonuses(ctx context.Context, charID int64, equipment [
 			pair, _ := raw.(map[string]interface{})
 			prop, _ := intValue(pair["t"])
 			value, _ := floatValue(pair["n"])
-			addShownProp(&bonuses, prop, value/sealValueScale)
+			applyCharacterPropBonus(&bonuses, prop, value/sealValueScale)
 		}
 	}
 	return bonuses

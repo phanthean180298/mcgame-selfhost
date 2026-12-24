@@ -35,8 +35,8 @@ func TestOnlyTheGuardingFairyHelps(t *testing.T) {
 		if got := bonuses.Flat[domainchar.PropStrength]; got != c.strength {
 			t.Fatalf("state %d satiety %d strength = %d, want %d", c.state, c.satiety, got, c.strength)
 		}
-		if got := bonuses.Percent[domainchar.PropAttack]; got != c.attack {
-			t.Fatalf("state %d attack percent = %d, want %d", c.state, got, c.attack)
+		if got := bonuses.Percent[domainchar.PropAttack]; got != float64(c.attack) {
+			t.Fatalf("state %d attack percent = %v, want %d", c.state, got, c.attack)
 		}
 	}
 }

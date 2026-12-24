@@ -413,20 +413,20 @@ func TestAggregateCharacterStatBonusesAppliesPMDailyBuff(t *testing.T) {
 
 	bonuses := service.AggregateCharacterStatBonuses(context.Background(), 12)
 
-	if got, want := bonuses.Percent[domainchar.PropMaxHP], 12; got != want {
-		t.Fatalf("hp percent bonus = %d, want %d", got, want)
+	if got, want := bonuses.Percent[domainchar.PropMaxHP], 12.0; got != want {
+		t.Fatalf("hp percent bonus = %v, want %v", got, want)
 	}
-	if got, want := bonuses.Percent[domainchar.PropAttack], 12; got != want {
-		t.Fatalf("attack percent bonus = %d, want %d", got, want)
+	if got, want := bonuses.Percent[domainchar.PropAttack], 12.0; got != want {
+		t.Fatalf("attack percent bonus = %v, want %v", got, want)
 	}
-	if got, want := bonuses.Percent[domainchar.PropMagicAttack], 12; got != want {
-		t.Fatalf("magic attack percent bonus = %d, want %d", got, want)
+	if got, want := bonuses.Percent[domainchar.PropMagicAttack], 12.0; got != want {
+		t.Fatalf("magic attack percent bonus = %v, want %v", got, want)
 	}
-	if got, want := bonuses.Percent[domainchar.PropDefense], 12; got != want {
-		t.Fatalf("defense percent bonus = %d, want %d", got, want)
+	if got, want := bonuses.Percent[domainchar.PropDefense], 12.0; got != want {
+		t.Fatalf("defense percent bonus = %v, want %v", got, want)
 	}
-	if got, want := bonuses.Percent[domainchar.PropMagicDef], 12; got != want {
-		t.Fatalf("magic defense percent bonus = %d, want %d", got, want)
+	if got, want := bonuses.Percent[domainchar.PropMagicDef], 12.0; got != want {
+		t.Fatalf("magic defense percent bonus = %v, want %v", got, want)
 	}
 
 	char := &domainchar.Character{MaxHP: 1000, Attack: 100, MagicAttack: 100, Defense: 100, MagicDefense: 100}

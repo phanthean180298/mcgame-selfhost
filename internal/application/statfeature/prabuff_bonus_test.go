@@ -26,13 +26,13 @@ func TestApplyPraBuffBonus_CharTracksFoldIntoStats(t *testing.T) {
 		t.Fatalf("magic reduce = %v, want %v", got, wantReduce)
 	}
 	if got := bonuses.Percent[domainchar.PropAttack]; got != 35 {
-		t.Fatalf("attack pct = %d, want 35", got)
+		t.Fatalf("attack pct = %v, want 35", got)
 	}
 	if got := bonuses.Percent[domainchar.PropMagicAttack]; got != 35 {
-		t.Fatalf("magic attack pct = %d, want 35", got)
+		t.Fatalf("magic attack pct = %v, want 35", got)
 	}
 	if got := bonuses.Percent[domainchar.PropSpeed]; got != 35 {
-		t.Fatalf("speed pct = %d, want 35", got)
+		t.Fatalf("speed pct = %v, want 35", got)
 	}
 }
 
@@ -47,7 +47,7 @@ func TestApplyPraBuffBonus_PetTracksIgnored(t *testing.T) {
 	}
 }
 
-func TestApplyPraBuffBonus_ClampsHighAndDropsSubPercent(t *testing.T) {
+func TestApplyPraBuffBonus_ClampsHighAndKeepsSubPercent(t *testing.T) {
 	bonuses := domainchar.NewEquipmentStatBonuses()
 	state := map[string]interface{}{
 		"def":       99,
@@ -59,7 +59,7 @@ func TestApplyPraBuffBonus_ClampsHighAndDropsSubPercent(t *testing.T) {
 	if got := bonuses.Float[domainchar.PropFinalPhysReduce]; got != wantReduce {
 		t.Fatalf("clamped phys reduce = %v, want %v", got, wantReduce)
 	}
-	if got := bonuses.Percent[domainchar.PropAttack]; got != 0 {
-		t.Fatalf("level-1 attack pct = %d, want 0 (6/100 rounds down)", got)
+	if got := bonuses.Percent[domainchar.PropAttack]; got != 0.06 {
+		t.Fatalf("level-1 attack pct = %v, want 0.06", got)
 	}
 }

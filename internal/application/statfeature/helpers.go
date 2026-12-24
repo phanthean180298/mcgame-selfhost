@@ -309,34 +309,17 @@ func magicArrayPropToID(prop string) int {
 	}
 }
 
-func normalizeRawPropValue(propID int, rawValue float64) float64 {
-	if statProp := domainchar.NormalizeCharacterPropType(propID); statProp != 0 {
-		return domainchar.NormalizeRatePropValue(statProp, rawValue)
-	}
-	if propID == 34 && rawValue > 0 && rawValue < 1 {
-		return rawValue * 100
-	}
-	return rawValue
-}
-
-func applyCharacterPropBonus(bonuses *domainchar.EquipmentStatBonuses, propID int, rawValue float64) {
-	if bonuses == nil || propID <= 0 || rawValue == 0 {
+func applyCharacterPropBonus(bonuses *domainchar.EquipmentStatBonuses, propID int, shown float64) {
+	if bonuses == nil || propID <= 0 || shown == 0 {
 		return
 	}
-
 	statProp := domainchar.NormalizeCharacterPropType(propID)
-	if statProp == 0 {
-		return
-	}
-
-	value := normalizeRawPropValue(statProp, rawValue)
 	switch {
-	case domainchar.UsesFloatBonus(statProp):
-		bonuses.AddFloat(statProp, value)
-	case domainchar.IsPercentScalableProp(statProp):
-		bonuses.AddFlat(statProp, int(math.Round(value)))
+	case statProp == 0:
+	case domainchar.UsesFloatBonus(statProp) || domainchar.KeepsFraction(statProp):
+		bonuses.AddFloat(statProp, shown)
 	default:
-		bonuses.AddFlat(statProp, int(math.Round(value)))
+		bonuses.AddFlat(statProp, int(math.Round(shown)))
 	}
 }
 
@@ -350,9 +333,8 @@ func applyPercentCharacterPropBonus(bonuses *domainchar.EquipmentStatBonuses, pr
 		return
 	}
 
-	value := normalizeRawPropValue(statProp, rawValue)
 	if domainchar.IsPercentScalableProp(statProp) {
-		bonuses.AddPercent(statProp, int(math.Round(value)))
+		bonuses.AddPercent(statProp, rawValue)
 		return
 	}
 
@@ -360,14 +342,14 @@ func applyPercentCharacterPropBonus(bonuses *domainchar.EquipmentStatBonuses, pr
 	case domainchar.PropMaxHP, domainchar.PropMaxMP, domainchar.PropMaxSP,
 		domainchar.PropAttack, domainchar.PropMagicAttack, domainchar.PropDefense,
 		domainchar.PropMagicDef, domainchar.PropSpeed:
-		bonuses.AddPercent(statProp, int(math.Round(value)))
+		bonuses.AddPercent(statProp, rawValue)
 	case domainchar.PropCritical, domainchar.PropDefy:
-		bonuses.AddFlat(statProp, int(math.Round(value)))
+		bonuses.AddFlat(statProp, int(math.Round(rawValue)))
 	default:
 		if domainchar.UsesFloatBonus(statProp) {
-			bonuses.AddFloat(statProp, value)
+			bonuses.AddFloat(statProp, rawValue)
 			return
 		}
-		bonuses.AddFlat(statProp, int(math.Round(value)))
+		bonuses.AddFlat(statProp, int(math.Round(rawValue)))
 	}
 }

@@ -62,9 +62,11 @@ const (
 	ActivePropHP          = 8
 )
 
+const pctEpsilon = 1e-6
+
 type EquipmentStatBonuses struct {
 	Flat      map[int]int
-	Percent   map[int]int
+	Percent   map[int]float64
 	Float     map[int]float64
 	FinalAdds map[int]float64
 }
@@ -72,7 +74,7 @@ type EquipmentStatBonuses struct {
 func NewEquipmentStatBonuses() EquipmentStatBonuses {
 	return EquipmentStatBonuses{
 		Flat:      make(map[int]int),
-		Percent:   make(map[int]int),
+		Percent:   make(map[int]float64),
 		Float:     make(map[int]float64),
 		FinalAdds: make(map[int]float64),
 	}
@@ -85,7 +87,7 @@ func (b *EquipmentStatBonuses) AddFlat(propType, value int) {
 	b.Flat[propType] += value
 }
 
-func (b *EquipmentStatBonuses) AddPercent(propType, value int) {
+func (b *EquipmentStatBonuses) AddPercent(propType int, value float64) {
 	if propType <= 0 || value == 0 {
 		return
 	}
@@ -308,11 +310,11 @@ func ApplyActivePropBonus(bonuses *EquipmentStatBonuses, activeProp, value int) 
 
 	switch activeProp {
 	case ActivePropAttack:
-		bonuses.AddPercent(PropAttack, value)
+		bonuses.AddPercent(PropAttack, float64(value))
 	case ActivePropMagicAttack:
-		bonuses.AddPercent(PropMagicAttack, value)
+		bonuses.AddPercent(PropMagicAttack, float64(value))
 	case ActivePropHP:
-		bonuses.AddPercent(PropMaxHP, value)
+		bonuses.AddPercent(PropMaxHP, float64(value))
 	case ActivePropCritical:
 		bonuses.AddFlat(PropCritical, value)
 	case ActivePropDefy:
@@ -347,18 +349,13 @@ func UsesFloatBonus(propType int) bool {
 	}
 }
 
-func NormalizeRatePropValue(propType int, rawValue float64) float64 {
+func KeepsFraction(propType int) bool {
 	switch propType {
-	case PropDefy, PropResiCritical, PropDebuffHit, PropDebuffResist, PropResiDefy,
-		PropFinalPhysReduce, PropFinalMagicReduce, PropFinalPhysBonus, PropFinalMagicBonus,
-		PropCriticalDamage, PropBreakReborn, PropResiDizzy, PropResiConfusion, PropResiSleep,
-		PropResiPoison, PropResiLight, PropResiRage, PropDizzy, PropConfusion, PropSleep,
-		PropPoison, PropLight, PropRage:
-		if rawValue > 0 && rawValue < 1 {
-			return rawValue * 100
-		}
+	case PropHit, PropDodge, PropCritical, PropRebornRate:
+		return true
+	default:
+		return false
 	}
-	return rawValue
 }
 
 func (c *Character) ApplyEquipmentBonuses(bonuses EquipmentStatBonuses) {
@@ -421,7 +418,7 @@ func applyFinalAdds(c *Character, bonuses EquipmentStatBonuses) {
 		case 31:
 			c.FinalResiCritical += value
 		case 34:
-			c.FinalRebornRate += int(math.Round(value))
+			c.FinalRebornRate += value
 		case 61:
 			c.FinalResiDefy += value
 		}
@@ -457,7 +454,7 @@ func (c *Character) addFlatBonus(propType, value int) {
 	case PropCritical:
 		c.Critical += value
 	case PropRebornRate:
-		c.FinalRebornRate += value
+		c.FinalRebornRate += float64(value)
 	default:
 		if UsesFloatBonus(propType) {
 			c.addFloatBonus(propType, float64(value))
@@ -469,6 +466,8 @@ func (c *Character) addFloatBonus(propType int, value float64) {
 	switch propType {
 	case PropHit, PropDodge, PropCritical:
 		c.addFlatBonus(propType, int(value))
+	case PropRebornRate:
+		c.FinalRebornRate += value
 	case PropDefy:
 		c.FinalDefy += value
 	case PropResiCritical:
@@ -518,7 +517,7 @@ func (c *Character) addFloatBonus(propType int, value float64) {
 	}
 }
 
-func (c *Character) applyPercentBonus(propType, pct int) {
+func (c *Character) applyPercentBonus(propType int, pct float64) {
 	if pct == 0 {
 		return
 	}
@@ -581,6 +580,6 @@ func MakerSetBonuses(qualityType int) (hpPct, attackPct, magicAttackPct int) {
 	}
 }
 
-func applyPct(base, pct int) int {
-	return base + (base * pct / 100)
+func applyPct(base int, pct float64) int {
+	return base + int(float64(base)*pct/100+pctEpsilon)
 }

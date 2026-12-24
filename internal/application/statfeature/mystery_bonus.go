@@ -36,7 +36,7 @@ func (s *Service) applyMysteryBonus(bonuses *domainchar.EquipmentStatBonuses, st
 	for _, raw := range stateValueAsMap(state, "mysBook") {
 		if book, ok := raw.(map[string]interface{}); ok {
 			for prop, value := range MysteryBookSums(s.gameDataManager, book) {
-				addShownProp(bonuses, prop, float64(value))
+				applyCharacterPropBonus(bonuses, prop, float64(value))
 			}
 		}
 	}

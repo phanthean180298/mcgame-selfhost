@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	domainchar "mcgame-server/internal/domain/character"
+	domainpet "mcgame-server/internal/domain/pet"
 	domainfeature "mcgame-server/internal/domain/statfeature"
 	"mcgame-server/internal/gamedata/models"
 
@@ -48,13 +48,11 @@ func TestContractRaisesLevelAndIsKept(t *testing.T) {
 	if err != nil || step.Stones != 1 {
 		t.Fatalf("first step %+v %v", step, err)
 	}
-	for range 2 {
-		if step, err = service.RaiseContract(step); err != nil {
-			t.Fatal(err)
-		}
+	if step, err = service.RaiseContract(step); err != nil {
+		t.Fatal(err)
 	}
 	if step.Level != 1 || step.Exp != 0 || step.Stones != 2 {
-		t.Fatalf("after two tries %+v", step)
+		t.Fatalf("after one try %+v", step)
 	}
 	if err := service.SaveContract(ctx, 7, step); err != nil {
 		t.Fatal(err)
@@ -67,11 +65,23 @@ func TestContractRaisesLevelAndIsKept(t *testing.T) {
 	}
 	state, _ := service.growthState(ctx, 7, domainfeature.FeatureContractPet)
 	for class, want := range map[int]int{1: 5, 5: 7} {
-		bonuses := domainchar.NewEquipmentStatBonuses()
+		bonuses := domainpet.NewSkillStatBonuses()
 		service.applyContractBonus(&bonuses, class, state)
-		if got := bonuses.Percent[domainchar.PropMaxHP]; int(got) != want {
+		if got := bonuses.Scaled[1]; int(got) != want {
 			t.Fatalf("class %d percent %v, want %d", class, got, want)
 		}
+	}
+	if own := service.AggregateCharacterStatBonuses(ctx, 7); len(own.Percent) != 0 {
+		t.Fatalf("the contract reached the character: %v", own.Percent)
+	}
+}
+
+func TestHandbookSeriesGivesDebuffProps(t *testing.T) {
+	bonuses := domainpet.NewSkillStatBonuses()
+	applyPetSkillBonus(&bonuses, 32, 2)
+	applyPetSkillBonus(&bonuses, 58, 1)
+	if bonuses.Named["finalDebuffSuccRate"] != 2 || bonuses.Named["finalResiDebuff"] != 1 {
+		t.Fatalf("debuff props lost: %v", bonuses.Named)
 	}
 }
 

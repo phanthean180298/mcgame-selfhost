@@ -204,9 +204,9 @@ func (s *Service) aggregateMakerSetStats(ctx context.Context, charID int64, bonu
 		return
 	}
 	hpPct, atkPct, mAtkPct := character.MakerSetBonuses(makerSet.QualityType)
-	bonuses.AddPercent(character.PropMaxHP, hpPct)
-	bonuses.AddPercent(character.PropAttack, atkPct)
-	bonuses.AddPercent(character.PropMagicAttack, mAtkPct)
+	bonuses.AddPercent(character.PropMaxHP, float64(hpPct))
+	bonuses.AddPercent(character.PropAttack, float64(atkPct))
+	bonuses.AddPercent(character.PropMagicAttack, float64(mAtkPct))
 }
 
 func addEquipmentPropBonus(bonuses *character.EquipmentStatBonuses, rawProp, value int) {
@@ -220,7 +220,7 @@ func addEquipmentPropBonus(bonuses *character.EquipmentStatBonuses, rawProp, val
 	}
 
 	if character.EquipmentPropUsesPercent(rawProp) {
-		bonuses.AddPercent(statProp, value)
+		bonuses.AddPercent(statProp, float64(value))
 		return
 	}
 

@@ -37,7 +37,7 @@ func (c *Character) Effective() stats.EffectiveStats {
 	es.Set(stats.PropPhysDmgCut, int64(c.FinalReduceHurt1)*10)
 	es.Set(stats.PropMagDmgCut, int64(c.FinalReduceHurt2)*10)
 
-	es.Set(stats.PropDeathImmune, stats.FromPercent(float64(c.FinalRebornRate)))
+	es.Set(stats.PropDeathImmune, stats.FromPercent(c.FinalRebornRate))
 	es.Set(stats.PropBreakDeathImmune, int64(c.FinalBreakReborn*10))
 
 	es.Set(stats.PropStunAcc, int64(c.FinalDizzy*10))

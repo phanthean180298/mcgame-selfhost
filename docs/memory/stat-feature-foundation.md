@@ -206,3 +206,11 @@ User: "continue to solve the blocked". 6-agent research workflow re-verified eve
 - **STILL deferred:** Pet PVE rank (DB-migration-dependent, data present); lottery/luckDraw pools (unproven `TBL_PLAN.t`, needs live trace); Medal award-type-36 (data-blocked — pipeline works, no `TBL_ITEM_AWARD` rows exist anywhere).
 
 **quietMethods**: `activePRSShowSpe` is a NEW registered RPC — left LOGGED, ASK before quieting. Others ride existing RPCs/login path.
+
+## Units of the bonuses (2026-12-24)
+
+- A bonus is kept as the number the client shows. 0.98 crit resist is 0.98 points, not 98. The old "under 1 means a fraction" guess is gone.
+- Fractions of one exist only for 59/60/62/63 in awakening and heiyaoshi rows, which are multiplied by 100 at that place.
+- `KeepsFraction` props (hit, dodge, critical, death immunity) are summed as floats, percent bonuses are floats too.
+- The pet contract helps the evolved pet in battle (`ContractBonuses`), never the character.
+- Status of the whole check: `docs/plans/2026-12-24_01_POWER_SYSTEM_PROGRESS.md`.

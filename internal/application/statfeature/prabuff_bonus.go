@@ -10,14 +10,12 @@
 // magicDef are flat damage-reduction percentage points (FinalPraDef /
 // FinalPraMagDef via AddFloat, bypassing the rate normalizer so sub-1% low
 // levels are not rescaled), while peoAttack (both phys + magic attack) and
-// peoSpeed are integer-percent boosts (AddPercent rounds sub-1% low levels to 0,
-// matching the existing mount / star percent path). State keys mirror
+// peoSpeed are percent boosts that keep their two decimals. State keys mirror
 // prabuff.State.toPersist so this reads the same persisted pra_buff blob.
 package statfeature
 
 import (
 	"context"
-	"math"
 
 	domainchar "mcgame-server/internal/domain/character"
 	domainpet "mcgame-server/internal/domain/pet"
@@ -60,12 +58,12 @@ func applyPraBuffBonus(bonuses *domainchar.EquipmentStatBonuses, state map[strin
 		bonuses.AddFloat(domainchar.PropFinalMagicReduce, float64(praBuffDefEffect[lvl])/100.0)
 	}
 	if lvl := praBuffLevel(state, "peoAttack"); lvl > 0 {
-		pct := int(math.Round(float64(praBuffAtkEffect[lvl]) / 100.0))
+		pct := float64(praBuffAtkEffect[lvl]) / 100
 		bonuses.AddPercent(domainchar.PropAttack, pct)
 		bonuses.AddPercent(domainchar.PropMagicAttack, pct)
 	}
 	if lvl := praBuffLevel(state, "peoSpeed"); lvl > 0 {
-		pct := int(math.Round(float64(praBuffSpdEffect[lvl]) / 100.0))
+		pct := float64(praBuffSpdEffect[lvl]) / 100
 		bonuses.AddPercent(domainchar.PropSpeed, pct)
 	}
 }

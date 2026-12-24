@@ -11,7 +11,7 @@ func (b *EquipmentStatBonuses) AddShown(featureProp int, value float64) {
 	if stat == 0 || value == 0 {
 		return
 	}
-	if UsesFloatBonus(stat) {
+	if UsesFloatBonus(stat) || KeepsFraction(stat) {
 		b.AddFloat(stat, value)
 		return
 	}

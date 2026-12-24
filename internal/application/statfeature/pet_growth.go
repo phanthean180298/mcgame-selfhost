@@ -1,6 +1,6 @@
 // Pet handbook and soul contract. Handbook entries are opened with natural energy or gold and help the pet in battle.
-// Contract stones raise four levels up to 50 that add a percentage to the character's own stats.
-// Guesses: 10 contract experience for each try, and the contract helps the character, not the pet.
+// Contract stones raise four levels up to 50 that add a percentage to the evolved pet in battle, more for a hunter's.
+// Each try gives 20 experience. The original can double or triple it, but its odds are unknown, so it never does here.
 package statfeature
 
 import (
@@ -17,7 +17,7 @@ import (
 const (
 	ContractStoneID    = 4979
 	ContractStoneGold  = 1
-	contractExpPerTry  = 10
+	contractExpPerTry  = 20
 	contractMaxLevel   = 50
 	contractExpSuffix  = "Exp"
 	contractExtraClass = 5
@@ -127,7 +127,20 @@ func (s *Service) SaveContract(ctx context.Context, charID int64, step ContractS
 	})
 }
 
-func (s *Service) applyContractBonus(bonuses *domainchar.EquipmentStatBonuses, class int, state map[string]interface{}) {
+func (s *Service) ContractBonuses(ctx context.Context, charID int64) domainpet.SkillStatBonuses {
+	bonuses := domainpet.NewSkillStatBonuses()
+	if s == nil || s.gameDataManager == nil {
+		return bonuses
+	}
+	state, err := s.growthState(ctx, charID, domainfeature.FeatureContractPet)
+	if err != nil || len(state) == 0 {
+		return bonuses
+	}
+	s.applyContractBonus(&bonuses, s.classOf(ctx, charID), state)
+	return bonuses
+}
+
+func (s *Service) applyContractBonus(bonuses *domainpet.SkillStatBonuses, class int, state map[string]interface{}) {
 	for kind, name := range contractNames {
 		level, _ := intValue(state[name])
 		row := s.gameDataManager.GetPetContract(min(level, contractMaxLevel))
@@ -141,7 +154,7 @@ func (s *Service) applyContractBonus(bonuses *domainchar.EquipmentStatBonuses, c
 		if class == contractExtraClass {
 			value += extra[kind-1]
 		}
-		applyPercentCharacterPropBonus(bonuses, int(props[kind-1]), value)
+		bonuses.AddScaled(int(props[kind-1]), value)
 	}
 }
 

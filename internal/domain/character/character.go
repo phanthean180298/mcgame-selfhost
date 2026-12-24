@@ -333,7 +333,7 @@ type Character struct {
 	FinalPraDef         float64
 	FinalPraMagDef      float64
 	FinalRage           float64
-	FinalRebornRate     int
+	FinalRebornRate     float64
 	FinalReduceHurt1    int
 	FinalReduceHurt2    int
 	FinalResiConfusion  float64

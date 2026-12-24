@@ -50,9 +50,6 @@ func (s *Service) AggregateCharacterStatBonuses(ctx context.Context, charID int6
 	s.applyPMDailyBuffBonus(&bonuses, featureStates[domainfeature.FeaturePMDailyBuff])
 	applyMagicCrystalBonus(&bonuses, featureStates[domainfeature.FeatureMagicCrystal])
 	s.applyMysteryBonus(&bonuses, featureStates[domainfeature.FeatureMysteryTreasure])
-	if contracts := featureStates[domainfeature.FeatureContractPet]; len(contracts) > 0 {
-		s.applyContractBonus(&bonuses, s.classOf(ctx, charID), contracts)
-	}
 
 	s.applyImprintBonus(ctx, charID, &bonuses)
 
@@ -83,8 +80,15 @@ func (s *Service) applyAwakeningBonus(bonuses *domainchar.EquipmentStatBonuses, 
 	if template == nil {
 		return
 	}
-	applyCharacterPropBonus(bonuses, int(template.Prop1), template.PropNum1)
-	applyCharacterPropBonus(bonuses, int(template.Prop2), template.PropNum2)
+	applyAwakeningProp(bonuses, int(template.Prop1), template.PropNum1)
+	applyAwakeningProp(bonuses, int(template.Prop2), template.PropNum2)
+}
+
+func applyAwakeningProp(bonuses *domainchar.EquipmentStatBonuses, propID int, value float64) {
+	if _, ok := heiyaoshiFractionProps[propID]; ok {
+		value *= 100
+	}
+	applyCharacterPropBonus(bonuses, propID, value)
 }
 
 func (s *Service) applySoulBonus(bonuses *domainchar.EquipmentStatBonuses, soulLevel int) {
