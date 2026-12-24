@@ -2,19 +2,20 @@
 
 // Prizes that are given only once. When the bag has no room, the prize goes to the player's mail instead of
 // being lost. Only the refusal for a full bag is answered so, because then nothing was put in the bag yet.
+// The reference of a mail is random: the clock of some machines gives two quick prizes the same time.
 package activity
 
 import (
 	"context"
 	"errors"
 	"fmt"
-	"time"
 
 	"mcgame-server/internal/application/mail"
 	domainitem "mcgame-server/internal/domain/item"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
 
+	"github.com/google/uuid"
 	"go.uber.org/zap"
 )
 
@@ -48,7 +49,7 @@ func (h *Handler) mailPrize(ctx context.Context, characterID int64, itemID, coun
 		return false
 	}
 	_, _, err := h.prizeMail.SendCampaign(ctx, mail.Campaign{
-		Reference: fmt.Sprintf("prize-%d-%d-%d", characterID, itemID, time.Now().UnixNano()),
+		Reference: fmt.Sprintf("prize-%d-%d-%s", characterID, itemID, uuid.NewString()),
 		Subject:   prizeSubject, Text: prizeText, TemplateID: itemID, ItemType: domainitem.ItemTypeConsumable,
 		StackCount: count, IsBound: true, RecipientIDs: []int64{characterID}, CreatedBy: "server",
 	}, false)
