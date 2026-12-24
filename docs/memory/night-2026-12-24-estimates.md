@@ -95,6 +95,14 @@ Giờ, cấp tối thiểu và cách chơi lấy từ lời hướng dẫn trong
 
 Truyền Nhân Naga (Kỳ Kỳ), Sinh Mệnh Luân Hồi (Burin), Huyết Mê (Kim Hổ), Nhật Tiến Đấu Kim (Jery), Di Hình Hoán Vị (Đại Thánh Chí Tôn), Thần Hộ Thân (Moltres), Sức Mạnh Phán Quyết (Lôi Lân Ảnh), phần phản đòn của Chiến Đấu Máu Lửa (Bạch Hổ Cuồng Nộ). Lý do từng cái: `pet-system.md`, mục Special passives.
 
+## Kỹ năng chủ động của pet: chỗ bản gốc không ghi số (25/12)
+
+- Trạng thái không ghi độ lớn nên hiện chưa có tác dụng: 4019, 4025, 4030, 4031, 5114-5124, 5127, 5131, 5132, 5744-5750, 5797, 5947-5949, 5973, 6265, 6818, 6836, 6837, 6867-6876, 6887, 6904-6906, 60728, 60751; kỹ năng hộ vệ 3380, 3381, 60744.
+- 4022, 4035, 4036 chỉ giảm mục tiêu, chưa cộng phần lấy được cho pet. 3814, 5782 (đổi HP và MP) chưa làm.
+- Phóng Thích Năng Lượng (3184, 3216, 3217): "30/45/60% tổng lượng HP" đang hiểu là HP của mục tiêu; với boss không vượt quá HP của pet.
+- Tự chọn: mô tả không ghi số thì đánh 100% công; "giảm hiệu quả với boss" là còn một nửa.
+- Bị động chưa có tác dụng: Kích Thích Tiềm Năng (không rõ "hệ số phẩm chất"), Cân Bằng Chi Thược (không rõ "tinh thần" là chỉ số nào), Tự Hồi Phục, Kết Giới Tà Năng; các kỹ năng tăng kinh nghiệm, ngân phiếu, bắt pet, bỏ chạy.
+
 ## Tự động tu hành và Tự động thần tu
 
 - Theo bảng gốc: 200000 bạc để bắt đầu, 20 vàng để xong ngay, 90 giây một vòng, kinh nghiệm từng vòng.

@@ -41,7 +41,7 @@ func TestBuildSkillInfoFromGamedata_PassesThroughEffectIDs(t *testing.T) {
 		SkillEffID:  3333333333333,
 		BulletID:    4444444444444,
 	}
-	info := buildSkillInfoFromGamedata(tpl)
+	info := buildSkillInfoFromGamedata(tpl, nil)
 	if info.Template.FrontEffID != 1111111111111 {
 		t.Fatalf("FrontEffID = %d, want 1111111111111", info.Template.FrontEffID)
 	}
@@ -63,7 +63,7 @@ func TestBuildSkillInfoFromGamedata_FallsBackWhenSkillEffZero(t *testing.T) {
 		Type:       float64(gamedataTypeMagic),
 		SkillEffID: 0,
 	}
-	info := buildSkillInfoFromGamedata(tpl)
+	info := buildSkillInfoFromGamedata(tpl, nil)
 	if info.Template.SkillEffID != 2080130010008 {
 		t.Fatalf("SkillEffID = %d, want fallback 2080130010008", info.Template.SkillEffID)
 	}
@@ -75,7 +75,7 @@ func TestBuildSkillInfoFromGamedata_NoFallbackForNonDamage(t *testing.T) {
 		Type:       float64(gamedataTypeStateAdd),
 		SkillEffID: 0,
 	}
-	info := buildSkillInfoFromGamedata(tpl)
+	info := buildSkillInfoFromGamedata(tpl, nil)
 	if info.Template.SkillEffID != 0 {
 		t.Fatalf("SkillEffID = %d, want 0 (state-add has no default effect)", info.Template.SkillEffID)
 	}

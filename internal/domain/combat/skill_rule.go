@@ -1,0 +1,56 @@
+// What a skill does besides one plain hit, as its text in the original data tells it.
+// Rates are factors of the attack, the other sizes are percent. TargetMaxHP and TargetHP
+// are cut from the target without looking at its defence; against a boss they never take
+// more than the same share of the caster's own HP.
+package combat
+
+type SkillRule struct {
+	MinRate float64
+	MaxRate float64
+
+	Flat int
+
+	TargetMaxHP    float64
+	TargetMaxHPLow float64
+	TargetHP       float64
+	TargetDefence  float64
+	OwnHP          float64
+	OwnHPOdds      float64
+	AttackCap      float64
+	MinDamage      int
+	KillChance     float64
+	ExecuteBelow   float64
+
+	LifeSteal  float64
+	SelfHeal   float64
+	HealLost   bool
+	HealOnKill bool
+	DrainMP    float64
+	DrainSP    int
+	CostHP     float64
+	CostMP     float64
+	SelfStun   int
+	Sacrifice  bool
+	Cleanse    int
+	CleanseOdd float64
+
+	HealHP     float64
+	HealPower  float64
+	HealFromMP float64
+	HealMP     float64
+	HealSP     int
+	Revive     bool
+	BossWeaker bool
+}
+
+func (r SkillRule) Hurts() bool {
+	return r.MaxRate > 0 || r.TargetMaxHP > 0 || r.TargetHP > 0 || r.TargetDefence > 0 || r.OwnHP > 0 || r.Flat > 0 || r.KillChance > 0 || r.ExecuteBelow > 0
+}
+
+func (r SkillRule) Heals() bool {
+	return r.HealHP > 0 || r.HealPower > 0 || r.HealFromMP > 0 || r.HealMP > 0 || r.HealSP > 0 || r.Revive
+}
+
+func (r SkillRule) Empty() bool {
+	return !r.Hurts() && !r.Heals() && r.DrainMP == 0 && r.DrainSP == 0 && r.Cleanse == 0
+}

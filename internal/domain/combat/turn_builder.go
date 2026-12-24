@@ -94,14 +94,14 @@ func (tp *TurnProcessor) buildDamageActions(
 			}
 		}
 
-		result := CalculateDamageWithPosition(tp.attackerView(actor), tp.defenderView(target), sk, accMod)
+		result := tp.strike(actor, target, sk, accMod)
 		result.Damage = cutDamage(target, result.Damage)
 		if tp.defendingIDs[target.ID] {
 			result.Damage = result.Damage / 2
 			result.IsBlocked = true
 		}
 		if !result.IsMiss {
-			result.Damage = tp.absorb(target, result.Damage, isMagicSkill(sk))
+			tp.softenHit(actor, target, result, isMagicSkill(sk))
 		}
 
 		tp.logger.Debug("Building damage actions",
@@ -137,7 +137,8 @@ func (tp *TurnProcessor) buildDamageActions(
 
 		if !result.IsMiss {
 			preDamageHP := target.CurrentHP
-			target.TakeDamage(result.Damage)
+			tp.takeHit(target, result.Damage)
+			hitAction.TargetState = hitState(target, result)
 			hitAction.TargetNewHP = target.CurrentHP
 			hitAction.TargetDisplayHP = preDamageHP - result.Damage
 			hitAction.HasDisplayHP = true
@@ -193,14 +194,14 @@ func (tp *TurnProcessor) buildDamageActions(
 		})
 	}
 
-	if successfulHit && allowCombo && target.IsAlive && CheckCombo(actor) {
+	if successfulHit && allowCombo && target.IsAlive && sk.Multiplier > 0 && CheckCombo(actor.timedView()) {
 		tp.logger.Debug("Combo triggered",
 			zap.String("actor_id", actor.ID))
 		comboActions := tp.buildComboActions(actor, target, sk, actionType, skillID, actorNewMP)
 		actions = append(actions, comboActions...)
 	}
 
-	if successfulHit && allowCounter && target.IsAlive && actor.IsAlive && CheckCounter(target) {
+	if successfulHit && allowCounter && target.IsAlive && actor.IsAlive && CheckCounter(target.timedView()) {
 		tp.logger.Debug("Counter triggered",
 			zap.String("target_id", target.ID))
 		counterActions := tp.buildCounterActions(target, actor)
@@ -329,7 +330,7 @@ func (tp *TurnProcessor) buildComboActions(
 		comboResult.Damage = comboResult.Damage / 2
 	}
 	if !comboResult.IsMiss {
-		comboResult.Damage = tp.absorb(target, comboResult.Damage, isMagicSkill(comboSk))
+		tp.softenHit(actor, target, comboResult, isMagicSkill(comboSk))
 	}
 
 	actions := make([]*BattleAction, 0, 4)
@@ -354,7 +355,8 @@ func (tp *TurnProcessor) buildComboActions(
 
 	if !comboResult.IsMiss {
 		preDamageHP := target.CurrentHP
-		target.TakeDamage(comboResult.Damage)
+		tp.takeHit(target, comboResult.Damage)
+		comboHit.TargetState = hitState(target, comboResult)
 		comboHit.TargetNewHP = target.CurrentHP
 		comboHit.TargetDisplayHP = preDamageHP - comboResult.Damage
 		comboHit.HasDisplayHP = true
@@ -404,7 +406,7 @@ func (tp *TurnProcessor) buildCounterActions(counterAttacker, originalAttacker *
 	counterResult := CalculateCounterDamage(tp.attackerView(counterAttacker), tp.defenderView(originalAttacker))
 	counterResult.Damage = cutDamage(originalAttacker, counterResult.Damage)
 	if !counterResult.IsMiss {
-		counterResult.Damage = tp.absorb(originalAttacker, counterResult.Damage, false)
+		tp.softenHit(counterAttacker, originalAttacker, counterResult, false)
 	}
 
 	tp.logger.Debug("Counter damage calculated",
@@ -447,7 +449,8 @@ func (tp *TurnProcessor) buildCounterActions(counterAttacker, originalAttacker *
 
 	if !counterResult.IsMiss {
 		preDamageHP := originalAttacker.CurrentHP
-		originalAttacker.TakeDamage(counterResult.Damage)
+		tp.takeHit(originalAttacker, counterResult.Damage)
+		counterHit.TargetState = hitState(originalAttacker, counterResult)
 		counterHit.TargetNewHP = originalAttacker.CurrentHP
 		counterHit.TargetDisplayHP = preDamageHP - counterResult.Damage
 		counterHit.HasDisplayHP = true

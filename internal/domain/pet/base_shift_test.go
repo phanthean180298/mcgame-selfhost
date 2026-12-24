@@ -25,3 +25,12 @@ func TestMajestyAddsCriticalAndSpeed(t *testing.T) {
 		t.Fatalf("got %v", bonuses.Direct)
 	}
 }
+
+func TestResistPassivesReachTheNamedProperties(t *testing.T) {
+	bonuses := NewSkillStatBonuses()
+	bonuses.AddTextPassive(blessingCode, 2)
+	bonuses.AddTextPassive(calmSoulCode, 3)
+	if bonuses.Named["finalResiDebuff"] != 7 || bonuses.Named["finalResiRage"] != 15 {
+		t.Fatalf("got %v", bonuses.Named)
+	}
+}

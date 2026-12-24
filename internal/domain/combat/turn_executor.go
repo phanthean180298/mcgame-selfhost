@@ -5,7 +5,6 @@ package combat
 
 import (
 	"fmt"
-	"math/rand"
 
 	"go.uber.org/zap"
 
@@ -62,6 +61,10 @@ func (tp *TurnProcessor) resolveTarget(actor *Participant, targetID string) *Par
 		return nil
 	}
 
+	if taunter := tp.battle.GetParticipant(tp.statusManager.tauntedBy(actor.ID)); taunter != nil && taunter.IsAlive {
+		return taunter
+	}
+
 	redirectedID := tp.statusManager.GetConfusionTarget(tp.battle, actor.ID, target.ID)
 	redirectedID = tp.statusManager.GetRebellionTarget(tp.battle, actor.ID, redirectedID)
 	if redirectedID != target.ID {
@@ -113,24 +116,22 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 	if tp.isSkillOnCooldown(actor.ID, cmd.SkillID) {
 		return tp.executeAttack(actor, cmd)
 	}
-	if !actor.UseMP(sk.MPCost) {
+	if !actor.canPay(info.Rule) || !actor.UseMP(sk.MPCost) {
 		return tp.executeAttack(actor, cmd)
 	}
+	actor.payFor(info.Rule)
 
 	if sk.Cooldown > 0 {
 		tp.startSkillCooldown(actor.ID, cmd.SkillID, sk.Cooldown)
 	}
 
-	if cmd.SkillLevel > 1 {
-		sk = applySkillLevelScaling(sk, cmd.SkillLevel)
-	}
-
-	if sk.SkillType == skill.SkillTypeHeal {
-		return tp.executeHealSkill(actor, cmd, info)
-	}
-
 	resolver := NewTargetResolver(tp.battle)
 	targets := resolver.ResolveTargets(actor, cmd.TargetID, info.CombatTarget, info.AreaType, info.AreaSize)
+	if info.Rule != nil && info.Rule.Revive {
+		if fallen := tp.fallenAllies(actor, cmd.TargetID, info.AreaSize); len(fallen) > 0 {
+			targets = fallen
+		}
+	}
 	if len(targets) == 0 {
 		actions := []*BattleAction{
 			{
@@ -150,6 +151,10 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 		return actions
 	}
 
+	if info.Support {
+		return tp.executeSupport(actor, targets, info)
+	}
+
 	isAoE := len(targets) > 1
 	actions := make([]*BattleAction, 0)
 	needsMovement := skillRequiresApproach(sk) && !isAoE
@@ -158,91 +163,13 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 		actions = append(actions, damageActions...)
 	}
 
-	if info.BuffID > 0 && info.BuffRate > 0 {
-		tp.applySkillBuff(actor, targets, info)
-	}
+	actions = append(actions, tp.finishSkill(actor, info, actions)...)
 
 	if shouldTurnBackAfterStationarySkill(sk, needsMovement) {
 		actions = append(actions, buildTurnBackAction(tp.battle.CurrentRound, actor))
 	}
 
 	return actions
-}
-
-func (tp *TurnProcessor) executeHealSkill(actor *Participant, cmd *BattleCommand, info *SkillInfo) []*BattleAction {
-	sk := info.Template
-	resolver := NewTargetResolver(tp.battle)
-	targets := resolver.ResolveTargets(actor, cmd.TargetID, info.CombatTarget, info.AreaType, info.AreaSize)
-	if len(targets) == 0 {
-		targets = []*Participant{actor}
-	}
-
-	actions := make([]*BattleAction, 0, len(targets))
-	for _, target := range targets {
-		heal := healReceived(target, CalculateHealing(actor, sk))
-		target.Heal(heal)
-		actions = append(actions, &BattleAction{
-			Round:          tp.battle.CurrentRound,
-			ActorID:        actor.ID,
-			ActorPosition:  actor.Position,
-			ActorNewMP:     actor.CurrentMP,
-			TargetID:       target.ID,
-			TargetPosition: target.Position,
-			ActionType:     ActionTypeSkill,
-			SkillID:        cmd.SkillID,
-			SkillType:      skillTypeOfTemplate(sk),
-			Damage:         -heal,
-			TargetNewHP:    target.CurrentHP,
-			SkillName:      sk.Name,
-		})
-	}
-	if shouldTurnBackAfterStationarySkill(sk, false) {
-		actions = append(actions, buildTurnBackAction(tp.battle.CurrentRound, actor))
-	}
-	return actions
-}
-
-func (tp *TurnProcessor) applySkillBuff(actor *Participant, targets []*Participant, info *SkillInfo) {
-	roll := rand.Float64()
-	effectType := mapBuffIDToStatusEffect(info.BuffID)
-	if effectType == StatusNormal {
-		return
-	}
-
-	for _, target := range targets {
-		if !target.IsAlive || roll >= debuffRate(info.BuffRate, actor, target) {
-			continue
-		}
-		effect := NewStatusEffect(effectType, info.BuffDuration, 0, actor.ID)
-		tp.statusManager.AddEffect(target.ID, effect)
-	}
-}
-
-func mapBuffIDToStatusEffect(buffID int) StatusEffectType {
-	switch buffID {
-	case 1:
-		return StatusDizzy
-	case 2:
-		return StatusConfusion
-	case 3:
-		return StatusSleep
-	case 4:
-		return StatusPoison
-	case 5:
-		return StatusFire
-	case 6:
-		return StatusIce
-	case 7:
-		return StatusLight
-	case 8:
-		return StatusSilence
-	case 9:
-		return StatusRebellion
-	case 10:
-		return StatusStone
-	default:
-		return StatusNormal
-	}
 }
 
 func (tp *TurnProcessor) executeDefend(actor *Participant) []*BattleAction {
@@ -475,14 +402,6 @@ func petCommandPosition(actor *Participant, currentPet *Participant, fallback in
 		return actor.Position + 5
 	}
 	return 15
-}
-
-func applySkillLevelScaling(original *skill.SkillTemplate, level int) *skill.SkillTemplate {
-	scaled := *original
-	levelBonus := 1.0 + float64(level-1)*0.1
-	scaled.BaseDamage = int(float64(original.BaseDamage) * levelBonus)
-	scaled.Multiplier = original.Multiplier * levelBonus
-	return &scaled
 }
 
 func skillRequiresApproach(sk *skill.SkillTemplate) bool {

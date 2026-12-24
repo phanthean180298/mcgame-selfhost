@@ -1,7 +1,8 @@
 // Open-sourced by BaoLT
 
 // Target resolver handles skill target selection based on target types.
-// Implements all 12 target types from client Battle.as.
+// Implements all 12 target types from client Battle.as. A creature that casts on "its player"
+// casts on itself.
 // Supports area effects (V=vertical, H=horizontal, C=cross, R=random).
 package combat
 
@@ -34,6 +35,7 @@ const (
 	TargetTeamPlayer    TargetType = 17
 	TargetTeamPet       TargetType = 18
 	TargetPlayer        TargetType = 19
+	TargetAnyone        TargetType = 20
 )
 
 type AreaType string
@@ -108,6 +110,9 @@ func (r *TargetResolver) ResolveTargets(
 
 	case TargetAll:
 		return r.getAll(true)
+
+	case TargetAnyone:
+		return r.resolveSingleWithArea(selectedTargetID, func(p *Participant) bool { return p != nil }, areaType, areaSize, true)
 
 	case TargetPlayer:
 		return r.resolveSingleWithArea(selectedTargetID, r.playerPredicate(), areaType, areaSize, true)
@@ -465,7 +470,7 @@ func (r *TargetResolver) resolveSelfPlayer(actor *Participant) *Participant {
 	if actor == nil {
 		return nil
 	}
-	if actor.EntityType == ParticipantTypeCharacter {
+	if actor.EntityType == ParticipantTypeCharacter || actor.EntityType == ParticipantTypeCreature {
 		return actor
 	}
 	if actor.OwnerID <= 0 {

@@ -69,7 +69,7 @@ The current backend skill-system slice is driven by seeded gamedata plus per-cha
 - The previous short placeholder defaults such as `3004001` and `3001002` are not reliable battle-effect asset IDs. A real captured battle payload uses `attackEff: 2080130010008`, so the server now uses that observed encoded ID as the conservative default for physical hit playback and stops inventing default `frontEff` / `skillEff` / `bullet` IDs.
 - `BattleStage` applies `sSObj` to the source view and `tSObj` to the target view. If a hit effect should appear on the target, it must live on `tSObj`; putting it on `sSObj` makes the client render it on the attacker.
 - Skill targeting must treat client `tid` as either a participant ID or a battle position. Normal attacks already had that fallback, but `TargetResolver.ResolveTargets()` originally did not, which let skill commands like `tid: 0` fall through to random enemy selection. The resolver now falls back to `GetParticipantByPosition()` when numeric position lookup is needed.
-- The current combat adapter still uses `exp_skill` and `dex_skill` as heuristic combat values, but decrypted client learn/upgrade flows also use them as progression requirements. Treat that mapping as provisional rather than a proven original-game damage contract.
+- `exp_skill` / `dex_skill` are only what learning a skill costs. Until 2026-12-25 they were wrongly used as damage. The size of a skill comes from its text now, see "Skill effects from the texts".
 
 ## Battle Animation Effects
 
@@ -93,9 +93,9 @@ Damage calculation in `internal/domain/combat/damage.go` uses all character comb
 
 1. **Dodge**: `clamp((defender.Dodge - attacker.Hit) / 100, 0, 0.5)`
 2. **Base damage**: `(attack * multiplier + skill.BaseDamage) * (1 + level * 0.02)`
-3. **Defense penetration**: PraDef/PraMagDef reduced by defender ResiDefy (max 80%)
+3. **Defense penetration**: attacker Defy minus defender ResiDefy (max 80%)
 4. **Defense reduction**: `C / (C + effectiveDef)` where `C = 300 + level * 5`
-5. **Enhancement**: `+EnhPhyHurt%` or `+EnhMagicHurt%`
+5. **Final factor**: `1 + (attacker EnhPhyHurt or EnhMagicHurt - defender PraDef or PraMagDef) / 100`
 6. **Damage reduction**: `-ReduceHurt1%` or `-ReduceHurt2%` (max 75%)
 7. **Critical**: `clamp((crit - resiCrit) / 100, 0, 0.5)` -> `damage * (1 + critDmg/100)`
 8. **Variance**: `* [0.9, 1.1]`, floor 1
@@ -105,6 +105,21 @@ Damage calculation in `internal/domain/combat/damage.go` uses all character comb
 **Counter-attack**: After all damage, chance = `min(defender.Counter / 100, 30%)` for defender to strike back at 50% multiplier. Cannot chain.
 
 Participant struct carries 10 additional combat stats from equipment: Counter, Combo, PraDef, PraMagDef, ReduceHurt1, ReduceHurt2, ResiCritical, ResiDefy, EnhPhyHurt, EnhMagicHurt.
+
+## Skill effects from the texts (2026-12-25)
+
+The data keeps the numbers of a skill only in its description and in its buff row, so both are read once into rules (cached per template) and used by characters, pets and monsters alike.
+
+- `application/combat/skill_text.go`: text to `SkillRule` (percent of the attack, flat damage, percent of HP or MP, heal, life steal, kill chance, self stun, revive, cleanse).
+- `application/combat/buff_text.go`, `buff_rounds.go`: buff row and text to `BuffRule` (stat changes, control states, poison and bleeding, shields, reflect, recovery each round).
+- `domain/combat/skill_effect.go`, `skill_support.go`, `timed_buff.go`: carry them out. A buff lasts for N turns of its holder. Icons: `buffAdd {id}`, removed with the list `buffColDel` (`buffDel` holds a single number). Sleep ends with a hit. `reborn` carries the HP after a refused death (Miễn Tử, once per battle); revive uses behaviour 12000.
+- `application/combat/battle_resist.go`: resistance and boost of one kind of state change the chance of that state.
+- The pet that enters a battle is worked out anew (`pet.Service.ReadyForBattle`), so skills, gear and features always count.
+- Target 11 is one chosen fighter of either side plus the area, not everybody. Pet target 2 is the pet itself unless the text says "chủ nhân".
+
+Assumptions where the texts are silent: a text without a number hits with 100% of the attack and heals 100% of the healing power; HP percent damage on a boss is capped by the caster's own HP; "giảm hiệu quả với boss" halves the effect.
+
+Check of every pet skill: `MCGAME_SKILL_DUMP=<folder with skill.json and buff.json> go test ./internal/application/combat` writes `matrix.txt` there. 1,484 active skills ran: 906 strike, and only 4 differ from the first percent of the text (all four speak of more than one share). Not tried in the game client yet.
 
 ## Combat Encounter Balance
 

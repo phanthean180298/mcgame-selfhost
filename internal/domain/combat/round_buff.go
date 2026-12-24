@@ -88,7 +88,9 @@ func (tp *TurnProcessor) startRoundBuffs() []*BattleAction {
 		if participant == nil {
 			continue
 		}
+		actions = append(actions, tp.dropTimedBuffs(participant)...)
 		participant.applyRoundBuffs(tp.battle.CurrentRound)
+		actions = append(actions, tp.regenerate(participant)...)
 		if action := tp.healFromAttack(participant); action != nil {
 			tp.battle.AddAction(action)
 			actions = append(actions, action)

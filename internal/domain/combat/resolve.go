@@ -206,15 +206,15 @@ func shimEffStats(p *Participant) stats.EffectiveStats {
 	es.Set(stats.PropCounter, int64(p.Counter)*10)
 	es.Set(stats.PropCombo, int64(p.Combo)*10)
 
-	es.Set(stats.PropDefy, int64(p.Defy)*10)
-	es.Set(stats.PropMagDefy, int64(p.Defy)*10)
-	es.Set(stats.PropResistDefy, int64(p.ResiDefy)*10)
-	es.Set(stats.PropResistCrit, int64(p.ResiCritical)*10)
+	es.Set(stats.PropDefy, int64(p.Defy*10))
+	es.Set(stats.PropMagDefy, int64(p.Defy*10))
+	es.Set(stats.PropResistDefy, int64(p.ResiDefy*10))
+	es.Set(stats.PropResistCrit, int64(p.ResiCritical*10))
 
-	es.Set(stats.PropFinalPhysDmgUp, stats.PerMille+int64(p.EnhPhyHurt)*10)
-	es.Set(stats.PropFinalMagDmgUp, stats.PerMille+int64(p.EnhMagicHurt)*10)
-	es.Set(stats.PropFinalPhysDmgDown, int64(p.PraDef)*10)
-	es.Set(stats.PropFinalMagDmgDown, int64(p.PraMagDef)*10)
+	es.Set(stats.PropFinalPhysDmgUp, stats.PerMille+int64(p.EnhPhyHurt*10))
+	es.Set(stats.PropFinalMagDmgUp, stats.PerMille+int64(p.EnhMagicHurt*10))
+	es.Set(stats.PropFinalPhysDmgDown, int64(p.PraDef*10))
+	es.Set(stats.PropFinalMagDmgDown, int64(p.PraMagDef*10))
 
 	es.Set(stats.PropPhysDmgCut, int64(p.ReduceHurt1)*10)
 	es.Set(stats.PropMagDmgCut, int64(p.ReduceHurt2)*10)

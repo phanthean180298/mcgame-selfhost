@@ -27,6 +27,8 @@ const (
 
 	StatusBrokenDefence StatusEffectType = 1001
 	StatusBurnMana      StatusEffectType = 1002
+	StatusBleed         StatusEffectType = 1003
+	StatusTaunt         StatusEffectType = 1004
 )
 
 type StatusEffect struct {
@@ -35,6 +37,8 @@ type StatusEffect struct {
 	Power      int
 	SourceID   string
 	StackCount int
+	HPShare    float64
+	HPLimit    int
 }
 
 func NewStatusEffect(effectType StatusEffectType, duration int, power int, sourceID string) *StatusEffect {
@@ -67,7 +71,7 @@ func (e *StatusEffect) CanAct() bool {
 
 func (e *StatusEffect) CanUseSkill() bool {
 	switch e.Type {
-	case StatusDizzy, StatusSleep, StatusStone, StatusSilence:
+	case StatusDizzy, StatusSleep, StatusStone, StatusSilence, StatusRebellion, StatusTaunt:
 		return false
 	default:
 		return true
@@ -81,11 +85,18 @@ func (e *StatusEffect) GetDamageOverTime(maxHP int) int {
 			return e.Power
 		}
 		return maxHP * 5 / 100
-	case StatusFire:
+	case StatusFire, StatusBleed:
 		return e.Power
 	default:
 		return 0
 	}
+}
+
+func (e *StatusEffect) damageFor(p *Participant) int {
+	if e.HPShare > 0 {
+		return e.Power + min(e.HPLimit, max(1, shareOf(p.CurrentHP, e.HPShare)))
+	}
+	return e.GetDamageOverTime(p.MaxHP)
 }
 
 func (e *StatusEffect) GetSpeedModifier() float64 {
@@ -136,6 +147,8 @@ func (m *StatusEffectManager) AddEffect(participantID string, effect *StatusEffe
 			if effect.Power > e.Power {
 				e.Power = effect.Power
 			}
+			e.HPShare = max(e.HPShare, effect.HPShare)
+			e.HPLimit = max(e.HPLimit, effect.HPLimit)
 			e.StackCount++
 			return
 		}
@@ -218,12 +231,7 @@ func (m *StatusEffectManager) GetAccuracyModifier(participantID string) float64 
 }
 
 func (m *StatusEffectManager) ProcessTurnStart(participantID string, p *Participant) *TurnStartResult {
-	result := &TurnStartResult{
-		CanAct:       true,
-		CanUseSkills: true,
-		DamageTaken:  0,
-		WokeUp:       false,
-	}
+	result := NewTurnStartResult()
 
 	effects := m.effects[participantID]
 	remaining := make([]*StatusEffect, 0)
@@ -237,7 +245,7 @@ func (m *StatusEffectManager) ProcessTurnStart(participantID string, p *Particip
 			result.CanUseSkills = false
 		}
 
-		dot := e.GetDamageOverTime(p.MaxHP)
+		dot := e.damageFor(p)
 		if dot > 0 {
 			result.DamageTaken += dot
 		}
@@ -292,6 +300,15 @@ func (m *StatusEffectManager) GetConfusionTarget(battle *Battle, actorID string,
 	}
 
 	return intendedTargetID
+}
+
+func (m *StatusEffectManager) tauntedBy(participantID string) string {
+	for _, e := range m.effects[participantID] {
+		if e.Type == StatusTaunt {
+			return e.SourceID
+		}
+	}
+	return ""
 }
 
 func (m *StatusEffectManager) GetRebellionTarget(battle *Battle, actorID string, intendedTargetID string) string {

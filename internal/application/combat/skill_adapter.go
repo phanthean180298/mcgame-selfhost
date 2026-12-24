@@ -2,10 +2,15 @@
 
 // GamedataSkillAdapter bridges the gamedata skill templates to the combat domain SkillGetter interface.
 // Maps models.SkillTemplate fields to SkillInfo used by TurnProcessor.
-// Falls back to hardcoded DefaultSkillTemplates for basic skills (1001-1005).
+// A pet skill aimed at "the own player" works on the pet itself unless its text names the
+// master. Falls back to hardcoded DefaultSkillTemplates for basic skills (1001-1005).
 package combat
 
 import (
+	"regexp"
+	"strings"
+	"sync"
+
 	"mcgame-server/internal/domain/combat"
 	"mcgame-server/internal/domain/skill"
 	"mcgame-server/internal/gamedata"
@@ -29,6 +34,12 @@ const (
 
 type GamedataSkillAdapter struct {
 	manager *gamedata.Manager
+	built   sync.Map
+}
+
+type skillSource struct {
+	skill *gamedatamodels.SkillTemplate
+	buff  *gamedatamodels.BuffTemplate
 }
 
 func NewGamedataSkillAdapter(manager *gamedata.Manager) *GamedataSkillAdapter {
@@ -45,10 +56,16 @@ func (a *GamedataSkillAdapter) GetSkillInfo(skillID int) *combat.SkillInfo {
 		return a.fallbackSkillInfo(skillID)
 	}
 
-	return buildSkillInfoFromGamedata(tpl)
+	source := skillSource{skill: tpl, buff: a.manager.GetBuff(int(tpl.BuffID))}
+	if known, ok := a.built.Load(source); ok {
+		return known.(*combat.SkillInfo)
+	}
+	info := buildSkillInfoFromGamedata(tpl, source.buff)
+	a.built.Store(source, info)
+	return info
 }
 
-func buildSkillInfoFromGamedata(tpl *gamedatamodels.SkillTemplate) *combat.SkillInfo {
+func buildSkillInfoFromGamedata(tpl *gamedatamodels.SkillTemplate, buff *gamedatamodels.BuffTemplate) *combat.SkillInfo {
 	skillEffID := int(tpl.SkillEffID)
 	if skillEffID == 0 {
 		skillEffID = resolveSkillEffectID(int(tpl.Type))
@@ -63,8 +80,6 @@ func buildSkillInfoFromGamedata(tpl *gamedatamodels.SkillTemplate) *combat.Skill
 		AttackEffID:   int(tpl.AttackEffID),
 		SkillEffID:    skillEffID,
 		BulletID:      int(tpl.BulletID),
-		BaseDamage:    resolveBaseDamage(tpl.ExpSkill),
-		Multiplier:    resolveMultiplier(tpl.DexSkill),
 		MPCost:        int(tpl.UseMP),
 		SPCost:        int(tpl.UseSP),
 		Cooldown:      0,
@@ -73,20 +88,67 @@ func buildSkillInfoFromGamedata(tpl *gamedatamodels.SkillTemplate) *combat.Skill
 		Description:   tpl.Description,
 	}
 
-	if st.BaseDamage == 0 && st.Multiplier == 0 {
-		st.BaseDamage = 10
-		st.Multiplier = 1.0
+	rule := buildSkillRule(tpl)
+	support := isSupport(int(tpl.Type), rule)
+	if !support && isSupportKind(int(tpl.Type)) && magicWords.MatchString(tidyText(tpl.Description)) {
+		st.SkillType = skill.SkillTypeMagic
 	}
+	st.Multiplier = (rule.MinRate + rule.MaxRate) / 2
 
 	return &combat.SkillInfo{
 		Template:     st,
-		CombatTarget: mapCombatTargetType(int(tpl.TargetType)),
+		CombatTarget: combatTarget(tpl),
 		AreaType:     mapAreaType(int(tpl.AreaAttack)),
 		AreaSize:     resolveAreaSize(int(tpl.TargetNum)),
-		BuffID:       int(tpl.BuffID),
-		BuffRate:     tpl.BuffRate / 100.0,
-		BuffDuration: int(tpl.BuffRound),
+		Rule:         rule,
+		Buff:         buildBuffRule(buff, tpl),
+		Support:      support,
 	}
+}
+
+var magicWords = regexp.MustCompile(`% (?:sát thương |tấn công |công kích )?(?:ma pháp|pháp thuật|công mp)`)
+
+func onlyDrains(rule combat.SkillRule, text string) bool {
+	return (rule.DrainMP > 0 || rule.DrainSP > 0) && !strings.Contains(tidyText(text), "sát thương")
+}
+
+func combatTarget(tpl *gamedatamodels.SkillTemplate) combat.TargetType {
+	target := mapCombatTargetType(int(tpl.TargetType))
+	if target == combat.TargetSelfPlayer && tpl.CreKind != "" && !strings.Contains(tidyText(tpl.Description), "chủ nhân") {
+		return combat.TargetSelf
+	}
+	return target
+}
+
+func isSupportKind(kind int) bool {
+	switch kind {
+	case gamedataTypeMagicHeal, gamedataTypeStateAdd, gamedataTypeStateDel, gamedataTypeFuncRecover, gamedataTypeDefender:
+		return true
+	default:
+		return false
+	}
+}
+
+func isSupport(kind int, rule *combat.SkillRule) bool {
+	return isSupportKind(kind) && rule.MaxRate == 0
+}
+
+func buildSkillRule(tpl *gamedatamodels.SkillTemplate) *combat.SkillRule {
+	kind := int(tpl.Type)
+	rule := parseSkillText(kind, tpl.Description)
+	switch {
+	case kind == gamedataTypeMagicHeal || kind == gamedataTypeFuncRecover:
+		if !rule.Heals() && rule.Cleanse == 0 {
+			rule.HealPower = percentBase
+		}
+	case kind == gamedataTypeStateDel:
+		if rule.Cleanse == 0 && !strings.Contains(tpl.Description, "%") {
+			rule.Cleanse, rule.CleanseOdd = 1, percentBase
+		}
+	case !isSupportKind(kind) && !rule.Hurts() && !onlyDrains(rule, tpl.Description):
+		rule.MinRate, rule.MaxRate = 1, 1
+	}
+	return &rule
 }
 
 func (a *GamedataSkillAdapter) GetCreatureSkillIDs(creatureTemplateID int) []int {
@@ -184,7 +246,7 @@ func mapCombatTargetType(gamedataTarget int) combat.TargetType {
 	case 10:
 		return combat.TargetTeamPet
 	case 11:
-		return combat.TargetAll
+		return combat.TargetAnyone
 	case 12:
 		return combat.TargetPlayer
 	default:
@@ -212,23 +274,6 @@ func resolveAreaSize(targetNum int) int {
 		return 1
 	}
 	return targetNum
-}
-
-func resolveBaseDamage(expSkill float64) int {
-	if expSkill <= 0 {
-		return 0
-	}
-	return int(expSkill)
-}
-
-func resolveMultiplier(dexSkill float64) float64 {
-	if dexSkill <= 0 {
-		return 0
-	}
-	if dexSkill > 10 {
-		return dexSkill / 100.0
-	}
-	return dexSkill
 }
 
 func resolveAttackCount(attackNum float64) int {

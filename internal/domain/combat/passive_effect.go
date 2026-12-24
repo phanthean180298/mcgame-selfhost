@@ -4,7 +4,8 @@
 // strike back and what follows a kill. They ride on RoundBuff like the fairy skills, so
 // they live in activeEffects. A shield lasts until it is used up, or until ShieldUntil
 // when the skill gives it a last round. A new shield replaces a weaker one and never
-// adds to it. A fighter that is immune to one kind of damage takes none of it. A strike back and a chase cost no mana and start no further ones.
+// adds to it; a shield of a cast skill (Limited) cuts the same amount from each of a
+// few hits. A fighter that is immune to one kind of damage takes none of it. A strike back and a chase cost no mana and start no further ones.
 package combat
 
 import (
@@ -13,15 +14,23 @@ import (
 	"mcgame-server/internal/domain/skill"
 )
 
-const effectNameShield = "shield"
+const (
+	effectNameShield = "shield"
+	guardShieldHits  = 3
+)
 
 type damageShield struct {
 	Physical int
 	Magic    int
 	Until    int
+	Hits     int
+	Limited  bool
 }
 
 func (s damageShield) activeIn(round int) bool {
+	if s.Limited && s.Hits <= 0 {
+		return false
+	}
 	return s.Until == 0 || round <= s.Until
 }
 
@@ -45,7 +54,11 @@ func (tp *TurnProcessor) absorb(target *Participant, damage int, magic bool) int
 		pool = &target.shield.Magic
 	}
 	taken := min(damage, *pool)
-	*pool -= taken
+	if target.shield.Limited {
+		target.shield.Hits--
+	} else {
+		*pool -= taken
+	}
 	return damage - taken
 }
 
@@ -58,16 +71,20 @@ func (tp *TurnProcessor) startRoundPassives(p *Participant) []*BattleAction {
 		return nil
 	}
 	actions := []*BattleAction{}
-	for _, buff := range p.activeEffects {
+	for _, buff := range p.allEffects() {
 		switch buff.Effect {
 		case EffectCleanse:
 			if tp.lucky(buff.Chance) {
-				tp.statusManager.cleanse(p.ID, int(buff.Percent), nil)
+				actions = append(actions, tp.dropAction(p, tp.cleanse(p, int(buff.Percent), nil))...)
 			}
 		case EffectCleanseBody:
 			if tp.lucky(buff.Chance) {
-				tp.statusManager.cleanse(p.ID, int(buff.Percent), bodyStatuses)
+				actions = append(actions, tp.dropAction(p, tp.cleanse(p, int(buff.Percent), bodyStatuses))...)
 			}
+		case EffectShieldHits:
+			amount := shareOf(p.MaxMP, buff.Percent)
+			p.shield = damageShield{Physical: amount, Magic: amount, Until: tp.battle.CurrentRound, Hits: guardShieldHits, Limited: true}
+			actions = append(actions, tp.selfAction(p, effectNameShield))
 		case EffectGuardWeakest:
 			if weakest := tp.weakestAlly(p); weakest != nil && tp.lucky(buff.Chance) {
 				amount := shareOf(p.MaxMP, buff.Percent)
@@ -170,9 +187,7 @@ func (tp *TurnProcessor) freeSkill(actor, target *Participant, skillID int) []*B
 	sk := info.Template
 	approach := skillRequiresApproach(sk)
 	actions := tp.buildDamageActions(actor, target, sk, ActionTypeSkill, skillID, actor.CurrentMP, approach, false, false)
-	if info.BuffID > 0 && info.BuffRate > 0 {
-		tp.applySkillBuff(actor, []*Participant{target}, info)
-	}
+	actions = append(actions, tp.finishSkill(actor, info, actions)...)
 	if shouldTurnBackAfterStationarySkill(sk, approach) {
 		actions = append(actions, buildTurnBackAction(tp.battle.CurrentRound, actor))
 	}
@@ -184,10 +199,10 @@ var bodyStatuses = map[StatusEffectType]bool{
 	StatusSilence: true, StatusBrokenDefence: true,
 }
 
-func (m *StatusEffectManager) cleanse(participantID string, count int, only map[StatusEffectType]bool) {
+func (m *StatusEffectManager) cleanse(participantID string, count int, only, shown map[StatusEffectType]bool) {
 	harmful := []StatusEffectType{}
 	for _, effect := range m.effects[participantID] {
-		if effect.Type == StatusNormal || effect.Type == StatusDefence || (only != nil && !only[effect.Type]) {
+		if effect.Type == StatusNormal || effect.Type == StatusDefence || shown[effect.Type] || (only != nil && !only[effect.Type]) {
 			continue
 		}
 		harmful = append(harmful, effect.Type)

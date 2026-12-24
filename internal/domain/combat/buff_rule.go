@@ -1,0 +1,55 @@
+// The state a skill leaves on a fighter: a control status, damage or recovery every round,
+// changed stats, a shield. Stat sizes are percent of the stat for attack, defence, speed
+// and HP and plain points for the rates, unless Flat says so. Good marks a state that
+// helps its holder: a skill aimed at an enemy gives such a state to the caster.
+package combat
+
+import "mcgame-server/internal/domain/stats"
+
+type BuffProp struct {
+	Prop stats.PropID
+	Size float64
+	Flat bool
+}
+
+type BuffRule struct {
+	ID         int
+	Icon       bool
+	Rate       float64
+	Rounds     int
+	Good       bool
+	BossWeaker bool
+
+	Status  StatusEffectType
+	Bleed   bool
+	Resist  stats.PropID
+	Boost   stats.PropID
+	Props   []BuffProp
+	Effects []RoundBuff
+
+	DotMaxHP float64
+	DotHP    float64
+	DotSpell float64
+	DotFlat  int
+	DotCap   float64
+	DotMana  float64
+
+	ShieldMP       float64
+	ShieldHits     int
+	ShieldPhysical bool
+	ShieldMagic    bool
+	ReflectCapMP   float64
+	ReflectCap     int
+}
+
+func (r *BuffRule) Add(effect RoundEffect, percent float64) {
+	r.Effects = append(r.Effects, RoundBuff{Effect: effect, Percent: percent, Chance: fullChance})
+}
+
+func (r *BuffRule) HasDot() bool {
+	return r.DotMaxHP > 0 || r.DotHP > 0 || r.DotSpell > 0 || r.DotFlat > 0 || r.DotMana > 0
+}
+
+func (r *BuffRule) Empty() bool {
+	return r.Status == StatusNormal && len(r.Props) == 0 && len(r.Effects) == 0 && !r.HasDot() && r.ShieldMP == 0
+}

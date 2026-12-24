@@ -81,9 +81,9 @@ type SkillInfo struct {
 	CombatTarget TargetType
 	AreaType     AreaType
 	AreaSize     int
-	BuffID       int
-	BuffRate     float64
-	BuffDuration int
+	Rule         *SkillRule
+	Buff         *BuffRule
+	Support      bool
 }
 
 type SkillGetter interface {
@@ -510,8 +510,8 @@ func (tp *TurnProcessor) getOrderedActors() []*Participant {
 	}
 
 	sort.Slice(actors, func(i, j int) bool {
-		si := float64(actors[i].Speed) * tp.statusManager.GetSpeedModifier(actors[i].ID)
-		sj := float64(actors[j].Speed) * tp.statusManager.GetSpeedModifier(actors[j].ID)
+		si := float64(actors[i].timedView().Speed) * tp.statusManager.GetSpeedModifier(actors[i].ID)
+		sj := float64(actors[j].timedView().Speed) * tp.statusManager.GetSpeedModifier(actors[j].ID)
 		return si > sj
 	})
 

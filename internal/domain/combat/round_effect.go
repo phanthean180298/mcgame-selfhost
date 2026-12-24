@@ -6,7 +6,12 @@
 // as the skill text says for group attacks and combos.
 package combat
 
-import "math"
+import (
+	"math"
+
+	"mcgame-server/internal/domain/skill"
+	"mcgame-server/internal/domain/stats"
+)
 
 type RoundEffect int
 
@@ -35,6 +40,15 @@ const (
 	EffectChaseOnKill
 	EffectImmunePhysical
 	EffectImmuneMagic
+	EffectReflectPhysical
+	EffectAbsorbPhysical
+	EffectAbsorbMagic
+	EffectRegenHP
+	EffectRegenFlat
+	EffectRegenMP
+	EffectRegenSP
+	EffectRegenPower
+	EffectShieldHits
 )
 
 const (
@@ -55,6 +69,13 @@ func (p *Participant) effectPercent(effect RoundEffect) float64 {
 			total += buff.Percent
 		}
 	}
+	for _, timed := range p.timedBuffs {
+		for _, buff := range timed.rule.Effects {
+			if buff.Effect == effect {
+				total += buff.Percent * timed.share
+			}
+		}
+	}
 	return total
 }
 
@@ -63,6 +84,7 @@ func shareOf(value int, percent float64) int {
 }
 
 func (tp *TurnProcessor) attackerView(actor *Participant) *Participant {
+	actor = actor.timedView()
 	percent := actor.effectPercent(EffectLostHPAttack)
 	physical := actor.effectPercent(EffectLostHPPhysical)
 	if (percent == 0 && physical == 0) || actor.MaxHP <= 0 {
@@ -78,6 +100,7 @@ func (tp *TurnProcessor) attackerView(actor *Participant) *Participant {
 }
 
 func (tp *TurnProcessor) defenderView(target *Participant) *Participant {
+	target = target.timedView()
 	broken := tp.statusManager.powerOf(target.ID, StatusBrokenDefence)
 	if broken == 0 {
 		return target
@@ -100,7 +123,7 @@ func (tp *TurnProcessor) healFromAttack(p *Participant) *BattleAction {
 }
 
 func healReceived(p *Participant, amount int) int {
-	return amount + shareOf(amount, p.effectPercent(EffectHealReceived))
+	return max(0, amount+shareOf(amount, p.effectPercent(EffectHealReceived)))
 }
 
 func (tp *TurnProcessor) healAction(p *Participant, amount int) *BattleAction {
@@ -160,6 +183,9 @@ func (tp *TurnProcessor) afterAttack(actor *Participant, attack []*BattleAction)
 		}
 		dealt += action.Damage
 		reflected += shareOf(action.Damage, target.effectPercent(EffectReflect))
+		if action.SkillType != skill.SkillTypeMagic {
+			reflected += target.reflectedHit(action.Damage)
+		}
 		if !seen[target.ID] && target.IsAlive {
 			struck = append(struck, target)
 		}
@@ -172,7 +198,7 @@ func (tp *TurnProcessor) afterAttack(actor *Participant, attack []*BattleAction)
 		seen[target.ID] = true
 	}
 	extra := []*BattleAction{}
-	if len(struck) > 0 && len(actor.activeEffects) > 0 {
+	if len(struck) > 0 {
 		tp.rollProcs(actor, struck[tp.rng.Intn(len(struck))], dealt/len(seen))
 	}
 	if heal := tp.healAfterHit(actor, dealt); heal != nil {
@@ -194,7 +220,7 @@ func (tp *TurnProcessor) healAfterHit(actor *Participant, dealt int) *BattleActi
 }
 
 func (tp *TurnProcessor) rollProcs(actor, target *Participant, damage int) {
-	for _, buff := range actor.activeEffects {
+	for _, buff := range actor.allEffects() {
 		status, power := StatusNormal, int(buff.Percent)
 		switch buff.Effect {
 		case EffectBreakDefence:
@@ -214,6 +240,7 @@ func (tp *TurnProcessor) rollProcs(actor, target *Participant, damage int) {
 }
 
 func (tp *TurnProcessor) statusActions(actor *Participant, turn *TurnStartResult) []*BattleAction {
+	actor.lastTurn = tp.battle.CurrentRound
 	actions := []*BattleAction{}
 	if turn.ManaBurned > 0 && actor.CurrentMP > 0 {
 		actor.CurrentMP = max(0, actor.CurrentMP-turn.ManaBurned)
@@ -229,7 +256,7 @@ func (tp *TurnProcessor) statusActions(actor *Participant, turn *TurnStartResult
 }
 
 func debuffRate(base float64, actor, target *Participant) float64 {
-	hit := actor.DebuffHit + actor.effectPercent(EffectDebuffHit)
-	resist := target.DebuffResist + target.effectPercent(EffectDebuffResist)
+	hit := actor.DebuffHit + actor.timedPoints(stats.PropDebuffHit) + actor.effectPercent(EffectDebuffHit)
+	resist := target.DebuffResist + target.timedPoints(stats.PropResistDebuff) + target.effectPercent(EffectDebuffResist)
 	return base + (hit-resist)/fullChance
 }

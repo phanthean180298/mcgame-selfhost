@@ -99,15 +99,15 @@ type Participant struct {
 	CriticalDmg  int
 	Counter      int
 	Combo        int
-	Defy         int
-	PraDef       int
-	PraMagDef    int
+	Defy         float64
+	PraDef       float64
+	PraMagDef    float64
 	ReduceHurt1  int
 	ReduceHurt2  int
-	ResiCritical int
-	ResiDefy     int
-	EnhPhyHurt   int
-	EnhMagicHurt int
+	ResiCritical float64
+	ResiDefy     float64
+	EnhPhyHurt   float64
+	EnhMagicHurt float64
 	IsAlive      bool
 	Position     int
 	EntityType   ParticipantType
@@ -140,6 +140,9 @@ type Participant struct {
 	activeEffects []RoundBuff
 	roundBase     map[stats.PropID]int64
 	shield        damageShield
+	timedBuffs    []timedBuff
+	wokenUp       []int
+	lastTurn      int
 }
 
 func NewParticipant(id, name string, side Side, isNPC bool) *Participant {

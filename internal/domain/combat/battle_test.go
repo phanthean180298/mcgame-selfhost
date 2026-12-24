@@ -853,9 +853,6 @@ func TestTurnProcessorExecuteSkill_DebuffSkillUsesLongerDelay(t *testing.T) {
 				CombatTarget: TargetEnemy,
 				AreaType:     AreaNone,
 				AreaSize:     1,
-				BuffID:       8,
-				BuffRate:     1,
-				BuffDuration: 2,
 			},
 		},
 	})

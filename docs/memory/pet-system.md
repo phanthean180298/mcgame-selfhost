@@ -265,6 +265,9 @@ Numbers come from the skill and buff texts. Table: `application/combat/pet_passi
 | Skill (code) | Pet | Effect at level 1 / 2 / 3 |
 |---|---|---|
 | Da Kháng Tính (490401) | Phù Thủy Tà Ác | 50 / 75 / 100% to remove one debuff each round |
+| Lưu Hỏa Kiếm Pháp, Thánh Quang Khu, Linh Thú Thủ Hộ (542501, 542701, 543001) | by class | 50 / 75 / 100% to remove one debuff each round |
+| Cận Vệ Thánh Nữ (492601) | by class | each round: shield against 3 hits, each cut by 50 / 75 / 100% of max MP |
+| Thần Hựu (508501), Định Hồn (506401) | by class | debuff resistance +5 / 7 / 10; rage resistance +5 / 10 / 15 |
 | Kiên Bàn Tâm (702032) | Kim Tước | removes 1 / 2 / 3 debuffs each round |
 | Duy Hộ (519001) | Momo 2 | healing received +5 / 10 / 15% |
 | Uy Nghiêm Của Rồng (702027) | Long Tiểu Thanh | critical +10 / 12 / 15, speed +100 / 200 / 300, damage taken -5 / 10 / 15% |
@@ -278,4 +281,4 @@ Numbers come from the skill and buff texts. Table: `application/combat/pet_passi
 
 Readings the text leaves open: shields replace each other and do not add up; striking back and chasing cost no MP; some "Ma" texts say "vật lý", the name was followed; Kiên Bàn Tâm covers poison, dizzy, ice, stone, silence and broken defence.
 
-Closed, because the data gives no number or contradicts itself: Truyền Nhân Naga (how long its three states last: 0 or 9999999), Sinh Mệnh Luân Hồi (when it works: two different texts), Huyết Mê (chance and amount), Nhật Tiến Đấu Kim (amount), Di Hình Hoán Vị (chance and amount), Thần Hộ Thân (chance), the reflect part of Chiến Đấu Máu Lửa (amount), Sức Mạnh Phán Quyết (needs a taunt state, which battle does not have).
+Closed, because the data gives no number or contradicts itself: Truyền Nhân Naga (how long its three states last: 0 or 9999999), Sinh Mệnh Luân Hồi (when it works: two different texts), Huyết Mê (chance and amount), Nhật Tiến Đấu Kim (amount), Di Hình Hoán Vị (chance and amount), Thần Hộ Thân (chance), the reflect part of Chiến Đấu Máu Lửa (amount), Sức Mạnh Phán Quyết (not done; battle has a taunt state since 2026-12-25), Kích Thích Tiềm Năng (its "hệ số phẩm chất" is defined nowhere), Cân Bằng Chi Thược (which attribute "tinh thần" is), Tự Hồi Phục and Kết Giới Tà Năng (amounts).

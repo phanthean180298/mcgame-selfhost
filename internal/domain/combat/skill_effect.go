@@ -1,0 +1,305 @@
+// Plays the part of a skill that its SkillRule and BuffRule describe: how hard one hit is,
+// what a hit takes from the attacker's side, healing, and the state that stays behind.
+// Damage counted from HP or from the defence of the target ignores the defence; a boss
+// loses no more than the same share of the caster's own HP, and cannot be killed at once.
+package combat
+
+import (
+	"maps"
+
+	"mcgame-server/internal/domain/skill"
+	"mcgame-server/internal/domain/stats"
+)
+
+const (
+	behaviorRelive = 12000
+	stateRecoverMP = "rMp"
+	stateRecoverSP = "rSp"
+	stateHurtSP    = "hSp"
+	leastLifeLeft  = 1
+)
+
+func (tp *TurnProcessor) ruleOf(sk *skill.SkillTemplate) *SkillRule {
+	if sk == nil {
+		return nil
+	}
+	info := tp.getSkillInfo(sk.ID)
+	if info == nil {
+		return nil
+	}
+	return info.Rule
+}
+
+func (p *Participant) canPay(rule *SkillRule) bool {
+	if rule == nil {
+		return true
+	}
+	return p.CurrentMP >= shareOf(p.MaxMP, rule.CostMP) && (rule.CostHP == 0 || p.CurrentHP > leastLifeLeft)
+}
+
+func (p *Participant) payFor(rule *SkillRule) {
+	if rule == nil {
+		return
+	}
+	p.CurrentMP = max(0, p.CurrentMP-shareOf(p.MaxMP, rule.CostMP))
+	if rule.CostHP > 0 {
+		p.CurrentHP = max(leastLifeLeft, p.CurrentHP-shareOf(p.MaxHP, rule.CostHP))
+	}
+}
+
+func (tp *TurnProcessor) between(low, high float64) float64 {
+	if low <= 0 || low >= high {
+		return high
+	}
+	return low + tp.rng.Float64()*(high-low)
+}
+
+func (tp *TurnProcessor) strike(actor, target *Participant, sk *skill.SkillTemplate, accuracy float64) *DamageResult {
+	attacker, defender := tp.attackerView(actor), tp.defenderView(target)
+	rule := tp.ruleOf(sk)
+	if rule == nil {
+		return CalculateDamageWithPosition(attacker, defender, sk, accuracy)
+	}
+	rated := *sk
+	rated.Multiplier = tp.between(rule.MinRate, rule.MaxRate)
+	result := CalculateDamageWithPosition(attacker, defender, &rated, accuracy)
+	if result.IsMiss {
+		return result
+	}
+	if rated.Multiplier == 0 {
+		result.Damage, result.IsCritical = 0, false
+	}
+	result.Damage = max(result.Damage+rule.Flat+tp.lifeDamage(attacker, defender, rule), rule.MinDamage)
+	if target.BossFlag > 0 {
+		return result
+	}
+	weak := float64(target.CurrentHP)*fullChance < rule.ExecuteBelow*float64(target.MaxHP)
+	result.IsKill = weak || (rule.KillChance > 0 && tp.lucky(rule.KillChance))
+	return result
+}
+
+func (tp *TurnProcessor) lifeDamage(actor, target *Participant, rule *SkillRule) int {
+	whole, current := target.MaxHP, target.CurrentHP
+	if target.BossFlag > 0 {
+		whole, current = min(whole, actor.MaxHP), min(current, actor.MaxHP)
+	}
+	damage := shareOf(whole, tp.between(rule.TargetMaxHPLow, rule.TargetMaxHP)) + shareOf(current, rule.TargetHP)
+	if rule.OwnHPOdds == 0 || tp.lucky(rule.OwnHPOdds) {
+		damage += shareOf(actor.MaxHP, rule.OwnHP)
+	}
+	damage += shareOf(target.MagicDefense, rule.TargetDefence)
+	if rule.AttackCap > 0 {
+		damage = min(damage, int(rule.AttackCap*float64(max(actor.Attack, actor.MagicAttack))))
+	}
+	if rule.BossWeaker && target.BossFlag > 0 {
+		damage = int(float64(damage) * weakShare)
+	}
+	return damage
+}
+
+func (tp *TurnProcessor) softenHit(actor, target *Participant, result *DamageResult, magic bool) {
+	result.Damage = tp.absorb(target, result.Damage, magic)
+	if result.IsKill && result.Damage > 0 {
+		result.Damage = max(result.Damage, target.CurrentHP)
+	}
+	result.Damage = target.drinkHit(result.Damage, magic)
+	if result.Damage < target.CurrentHP || target.DeathImmuneUsed {
+		return
+	}
+	chance := float64(target.EffStats.Get(stats.PropDeathImmune)-actor.EffStats.Get(stats.PropBreakDeathImmune)) / statePerMille
+	chance += target.timedPoints(stats.PropDeathImmune)
+	if chance > 0 && tp.lucky(chance) {
+		target.DeathImmuneUsed = true
+		result.Damage, result.IsDeathSave, result.IsCritical = 0, true, false
+	}
+}
+
+func (p *Participant) drinkHit(damage int, magic bool) int {
+	wanted := EffectAbsorbPhysical
+	if magic {
+		wanted = EffectAbsorbMagic
+	}
+	for _, timed := range p.timedBuffs {
+		for _, buff := range timed.rule.Effects {
+			if buff.Effect == wanted && damage > 0 {
+				drunk := min(damage, shareOf(timed.mana, buff.Percent*timed.share))
+				damage -= drunk
+				p.Heal(healReceived(p, drunk))
+			}
+		}
+	}
+	return damage
+}
+
+func (p *Participant) reflectedHit(damage int) int {
+	reflected := 0
+	for _, timed := range p.timedBuffs {
+		for _, buff := range timed.rule.Effects {
+			if buff.Effect != EffectReflectPhysical {
+				continue
+			}
+			back := shareOf(damage, buff.Percent*timed.share)
+			if timed.rule.ReflectCap > 0 {
+				back = min(back, timed.rule.ReflectCap)
+			}
+			if timed.rule.ReflectCapMP > 0 {
+				back = min(back, shareOf(timed.mana, timed.rule.ReflectCapMP))
+			}
+			reflected += back
+		}
+	}
+	return reflected
+}
+
+func (tp *TurnProcessor) takeHit(target *Participant, damage int) {
+	target.TakeDamage(damage)
+	if tp.statusManager.OnDamageTaken(target.ID, damage) {
+		target.wokenUp = append(target.wokenUp, target.loseBuff(func(b timedBuff) bool { return b.rule.Status == StatusSleep })...)
+	}
+}
+
+func hitState(target *Participant, result *DamageResult) map[string]interface{} {
+	state := map[string]interface{}{}
+	if result.IsDeathSave {
+		state[stateReborn] = target.CurrentHP
+	}
+	if len(target.wokenUp) > 0 {
+		state[stateBuffDrop] = target.wokenUp
+		target.wokenUp = nil
+	}
+	if len(state) == 0 {
+		return nil
+	}
+	return state
+}
+
+func (p *Participant) refill(mana, spirit int) map[string]interface{} {
+	state := map[string]interface{}{}
+	if mana > 0 && p.MaxMP > 0 {
+		p.CurrentMP = min(p.MaxMP, p.CurrentMP+mana)
+		state[stateRecoverMP] = p.CurrentMP
+	}
+	if spirit > 0 && p.MaxSP > 0 {
+		p.CurrentSP = min(p.MaxSP, p.CurrentSP+spirit)
+		state[stateRecoverSP] = p.CurrentSP
+	}
+	return state
+}
+
+func (p *Participant) drain(rule *SkillRule) map[string]interface{} {
+	state := map[string]interface{}{}
+	if rule.DrainMP > 0 && p.CurrentMP > 0 {
+		p.CurrentMP = max(0, p.CurrentMP-shareOf(p.MaxMP, rule.DrainMP))
+		state[stateHurtMP] = p.CurrentMP
+	}
+	if rule.DrainSP > 0 && p.CurrentSP > 0 {
+		p.CurrentSP = max(0, p.CurrentSP-rule.DrainSP)
+		state[stateHurtSP] = p.CurrentSP
+	}
+	return state
+}
+
+func addState(action *BattleAction, state map[string]interface{}) {
+	if len(state) == 0 {
+		return
+	}
+	merged := maps.Clone(state)
+	maps.Copy(merged, action.TargetState)
+	action.TargetState = merged
+}
+
+func (tp *TurnProcessor) rollBuff(actor, target *Participant, rule *BuffRule) map[string]interface{} {
+	if !target.IsAlive {
+		return nil
+	}
+	rate := rule.Rate / fullChance
+	if target.Side != actor.Side {
+		rate = debuffRate(rate, actor, target)
+		if rule.Resist > 0 {
+			rate += float64(actor.EffStats.Get(rule.Boost)-target.EffStats.Get(rule.Resist)) / (fullChance * statePerMille)
+		}
+	}
+	if tp.rng.Float64() >= rate {
+		return nil
+	}
+	return tp.holdBuff(actor, target, rule)
+}
+
+func (tp *TurnProcessor) finishSkill(actor *Participant, info *SkillInfo, attack []*BattleAction) []*BattleAction {
+	rule := info.Rule
+	if rule == nil {
+		rule = &SkillRule{}
+	}
+	last := map[string]*BattleAction{}
+	order := []*Participant{}
+	dealt, killed := 0, false
+	for _, action := range attack {
+		if action.ActorID != actor.ID || action.ActionType != ActionTypeSkill || action.IsMiss {
+			continue
+		}
+		target := tp.battle.GetParticipant(action.TargetID)
+		if target == nil {
+			continue
+		}
+		if last[target.ID] == nil {
+			order = append(order, target)
+		}
+		last[target.ID] = action
+		dealt += action.Damage
+		killed = killed || !target.IsAlive
+	}
+	if len(order) == 0 {
+		return nil
+	}
+	for _, target := range order {
+		if !target.IsAlive {
+			continue
+		}
+		addState(last[target.ID], target.drain(rule))
+		if info.Buff != nil && !info.Buff.Good {
+			addState(last[target.ID], tp.rollBuff(actor, target, info.Buff))
+		}
+	}
+	extra := tp.ownGain(actor, rule, dealt, killed)
+	if info.Buff != nil && info.Buff.Good && actor.IsAlive {
+		if state := tp.rollBuff(actor, actor, info.Buff); state != nil {
+			action := tp.selfAction(actor, "")
+			action.Effects = nil
+			addState(action, state)
+			extra = append(extra, action)
+		}
+	}
+	return append(extra, tp.ownLoss(actor, rule)...)
+}
+
+func (tp *TurnProcessor) ownGain(actor *Participant, rule *SkillRule, dealt int, killed bool) []*BattleAction {
+	if !actor.IsAlive {
+		return nil
+	}
+	gain := shareOf(dealt, rule.LifeSteal)
+	switch {
+	case rule.HealOnKill && !killed:
+	case rule.HealLost:
+		gain += shareOf(actor.MaxHP-actor.CurrentHP, rule.SelfHeal)
+	default:
+		gain += shareOf(actor.MaxHP, rule.SelfHeal)
+	}
+	extra := []*BattleAction{}
+	if heal := tp.healAction(actor, gain); heal != nil {
+		extra = append(extra, heal)
+	}
+	if rule.Cleanse > 0 && tp.lucky(rule.CleanseOdd) {
+		extra = append(extra, tp.dropAction(actor, tp.cleanse(actor, rule.Cleanse, nil))...)
+	}
+	return extra
+}
+
+func (tp *TurnProcessor) ownLoss(actor *Participant, rule *SkillRule) []*BattleAction {
+	if rule.SelfStun > 0 && actor.IsAlive {
+		tp.statusManager.AddEffect(actor.ID, NewStatusEffect(StatusDizzy, rule.SelfStun, 0, actor.ID))
+	}
+	if rule.Sacrifice && actor.IsAlive {
+		return tp.hurtAction(actor, actor.CurrentHP)
+	}
+	return nil
+}
