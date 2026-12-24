@@ -111,15 +111,6 @@ func (h *Handler) registerLegacyActivityBacklogHandlers(dispatcher *rtmp.RPCDisp
 			},
 		}
 	})
-	register("tripleSyncRankList", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
-		payload := []interface{}{}
-		return legacyStarterResponse{
-			response: payload,
-			callbacks: []legacyActivityCallback{
-				{method: "onSyncRankList", args: []interface{}{payload}},
-			},
-		}
-	})
 	register("teamCrossPKGetData", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		emptyGroupState := func(date string) map[string]interface{} {
 			return map[string]interface{}{"date": date, "state": 0}
@@ -167,15 +158,6 @@ func (h *Handler) registerLegacyActivityBacklogHandlers(dispatcher *rtmp.RPCDisp
 	})
 	register("loadFlopRank", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		return legacyStarterResponse{response: map[string]interface{}{"rank": []interface{}{}, "myRank": -1}}
-	})
-	register("hulaGetRankData", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
-		payload := map[string]interface{}{"rank": []interface{}{}}
-		return legacyStarterResponse{
-			response: payload,
-			callbacks: []legacyActivityCallback{
-				{method: "onGetHulaData", args: []interface{}{payload}},
-			},
-		}
 	})
 	register("getWorldCupShopLimitDataTcn", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		return legacyStarterResponse{
@@ -267,12 +249,6 @@ func (h *Handler) registerLegacyActivityBacklogHandlers(dispatcher *rtmp.RPCDisp
 	})
 	register("dxdGetIn", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		return legacyStarterResponse{response: false}
-	})
-	register("dotaGetRankAward", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
-		return legacyStarterResponse{response: false}
-	})
-	register("dotaGetPanelData", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
-		return legacyStarterResponse{response: map[string]interface{}{}}
 	})
 	register("checkPVPLine", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		return legacyStarterResponse{response: true}
