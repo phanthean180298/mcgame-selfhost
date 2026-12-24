@@ -55,7 +55,7 @@ func (w *world) raise(ctx context.Context, char *domainchar.Character, p plan) e
 	if err != nil {
 		return err
 	}
-	char.DressInfo, char.AwakenLevel, char.PetMaxNum, char.PetSlots = text, peakAwakening, petPlaces, petPlaces
+	char.DressInfo, char.PetMaxNum, char.PetSlots = text, petPlaces, petPlaces
 	char.PetGuardData = map[string]interface{}{
 		"lvData":  state{"0": guardHoly, "1": guardBeast, "2": guardBeast, "3": guardBeast, "4": guardBeast},
 		"petData": state{},

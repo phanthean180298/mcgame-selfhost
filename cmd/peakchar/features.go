@@ -62,7 +62,6 @@ func (w *world) features160(ctx context.Context, char *domainchar.Character, p p
 			"bObj": count(1, 8, func(i int) interface{} { return 2010 + 100*i }),
 		},
 		domainfeature.FeatureStars:         count(1, 12, same(state{"level": 12, "addition": 1})),
-		domainfeature.FeatureMagicArray:    {"starsNow": count(0, 11, same(12))},
 		domainfeature.FeatureMagicCrystal:  {"crystals": crystals},
 		domainfeature.FeatureExplorerMedal: {"info": "100|0|0"},
 		domainfeature.FeaturePraBuff:       practice,
@@ -95,6 +94,9 @@ func (w *world) features160(ctx context.Context, char *domainchar.Character, p p
 	}
 	if _, err := w.carving.LoadPanel(ctx, char.ID); err != nil {
 		return fmt.Errorf("heiyaoshi: %w", err)
+	}
+	if err := w.progress.UpsertCharacterAwakenProgression(ctx, char.ID, peakAwakening, 0, 0); err != nil {
+		return err
 	}
 	return w.imprintBook(ctx, char.ID)
 }

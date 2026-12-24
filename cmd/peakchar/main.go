@@ -39,7 +39,7 @@ func run(ctx context.Context, build, parts bool) error {
 			}
 		}
 		if parts {
-			if err := w.printParts(ctx, plan); err != nil {
+			if err := w.printProbes(ctx, plan); err != nil {
 				failures = append(failures, fmt.Errorf("%s: %w", plan.name, err))
 			}
 			continue

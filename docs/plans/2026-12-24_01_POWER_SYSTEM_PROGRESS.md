@@ -24,6 +24,9 @@ Rule: numbers come from the client or the data tables. Anything else is listed u
 | Books and gear of divine beasts | compared the pet kind (`class_ids`, 10 for all of them) with the class list: no gear, no class skill; common books were cut down to one family | `class_id` and the book's own class and quality, as the client | `PetFuncPanel.as` setBookInfo, `docs/memory/pet-system.md` |
 | Penetration (14) of the pet | gear and skill bonuses went to the final damage cut `finalPraDef` | they go to `finalDefy`; life and mana steal (41/42) no longer raise the damage cut | `PetManagerPanel.as`, `defy_props_test.go` |
 | Shining set (all gear 8, 9 or 10 stars) | gave nothing, `starType` always 0 | HP +10/20/30%, attack and magic attack +5/10/15% by the lowest piece | `CHARACTORPANEL_S[26]`, `CharactorInfoPanel.as`, `star_set.go` |
+| Awakening (Giác Tỉnh) | the level was never saved, so it gave nothing after the next load; only the last level counted | saved by `player.upsert_character_awaken_progression`; all levels up to the current one are added up | `AwakenPanel.as` sums levels 1 to `awakenLevel` |
+| Damage cut (15/16) of passive skills (Cường Thể, Thần Thánh Trị Liệu) | dropped | reaches `finalReduceHurt1` and `finalReduceHurt2`, which the battle code already reads | skill text, buff table |
+| Natural energy panel | old `starsNow` rows counted as a second Tinh Cung | gives no stats | `AstrologicPanel.as` |
 
 ## Checked, no difference found
 
@@ -49,15 +52,15 @@ Commit `56a73d7` (pet thread) reads penetration, death immunity, fractions and a
 
 `cmd/peakchar` deletes and rebuilds one level 160 character on each of `peak1` to `peak3` (`-build`), prints their sheets (no flag), or shows what each feature adds (`-parts`). The server code computes the stats; the tool only writes levels, items and feature states. It needs the `HOST_RUN_ENV` variables of the Makefile and the accounts must be signed out.
 
-`-parts` empties one feature at a time in the database and puts it back. Let it finish: do not pipe it into `head`. If it is cut off, run `-build` again.
+`-parts` changes one feature at a time in the database (about 100 for each character: gear, magic weapons, wings, passives, features, pet), prints every number that moves and puts it back; about 70 seconds. Every one moves a number, except Phóng Thích Năng Lượng, Suy Tiến Trang Trí, Suy Yếu Linh Hồn and Phong Thần Bạo Nộ, which only work in battle. Let it finish: do not pipe it into `head`. If it is cut off, run `-build` again.
 
-Sheets with 10 star gear, 25 December (three builds in a row gave the same numbers):
+Sheets with 10 star gear, awakening 77 and the right gems, 25 December:
 
-| | HP | attack | magic | defence | speed | pet HP | pet attack |
-|---|---|---|---|---|---|---|---|
-| PeakChienBinh, Lôi Lân Ảnh | 3,294,418 | 709,346 | 402,170 | 1,434,196 | 135,666 | 4,447,129 | 886,329 |
-| PeakXaThu, Momo | 2,517,312 | 656,721 | 518,211 | 1,011,256 | 137,721 | 2,483,558 | 606,032 |
-| PeakDanhY, Đại Thánh | 2,569,518 | 464,811 | 622,100 | 1,038,077 | 136,932 | 2,450,469 | 677,398 |
+| | HP | attack | magic | defence | speed |
+|---|---|---|---|---|---|
+| PeakChienBinh, Lôi Lân Ảnh | 3,394,738 | 734,737 | 421,231 | 1,416,530 | 143,360 |
+| PeakXaThu, Momo | 2,603,712 | 682,073 | 537,500 | 998,218 | 145,319 |
+| PeakDanhY, Đại Thánh | 2,655,918 | 488,573 | 644,354 | 1,024,449 | 143,300 |
 
 Earlier builds differed because the crafting roll swapped the HP and speed lines of the main magic weapon. The tool now writes those lines from the template.
 
@@ -67,6 +70,7 @@ Not checked yet:
 - Critical damage (71): the characters show 0, the pets 0.53. The unit is unconfirmed.
 - Phong Thần Bạo Nộ on the pet of PeakDanhY is set by hand, because no book teaches it.
 - The maker set and the shining set look at gear places 0 to 10. Place 11 is also worn but not looked at; the client does not say whether it should be.
+- The admin page writes the awakening level on the character, where it is not saved.
 - Left out: Kỳ Linh (guessed maxima), titles, VIP daily buff, growth from star pills.
 
 ## Next

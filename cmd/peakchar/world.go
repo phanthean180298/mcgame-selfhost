@@ -41,6 +41,7 @@ type world struct {
 	hearts     *monsterheart.Service
 	carving    *heiyaoshi.Service
 	activities *postgres.ActivityStateRepository
+	progress   *postgres.StatFeatureRepository
 }
 
 func openWorld(ctx context.Context, log *zap.Logger) (*world, error) {
@@ -99,5 +100,5 @@ func openWorld(ctx context.Context, log *zap.Logger) (*world, error) {
 	creator.SetSkillLearner(skills)
 	return &world{db: db, data: data, characters: characters, features: features, creator: creator, items: items,
 		itemRepo: itemRepo, petRepo: petRepo, pets: pets, skills: skills, hearts: hearts,
-		carving: heiyaoshi.NewService(features, creator, log), activities: activities}, nil
+		carving: heiyaoshi.NewService(features, creator, log), activities: activities, progress: features}, nil
 }

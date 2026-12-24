@@ -1,5 +1,5 @@
 // What each peak character wears and which pets it has. Gear is the level 155 to 160 set of the class in the order of
-// the wearing places. Gems and seals name one property each, because a hole pair with one property twice is refused.
+// the wearing places. Gems have their own numbers (1 strength, 2 agility, 4 intelligence, 5 spirit, 6 luck, 7 to 14 resistances). Gems and seals name one property each, because a hole pair with one property twice is refused.
 // Phong Thần Bạo Nộ (skill 2613) has no book in the data: it is set by hand on one pet to test it in battle.
 package main
 
@@ -12,6 +12,8 @@ const (
 	gearStars                             = 10
 	skillPhongThan                        = 2613
 	itemPhongThich                        = 1123
+	gemStrength, gemAgility               = 1, 2
+	gemIntelligence, gemSpirit, gemLuck   = 4, 5, 6
 )
 
 type petPlan struct {
@@ -60,5 +62,5 @@ var (
 )
 
 func gemProps(attack int) []int {
-	return []int{propHP, attack, 6, 7, 8, 9, 10, 11, 13, 14}
+	return append(forAttack(attack, []int{gemStrength, gemAgility}, []int{gemIntelligence, gemSpirit}), gemLuck, 7, 8, 9, 10, 11, 13, 14)
 }
