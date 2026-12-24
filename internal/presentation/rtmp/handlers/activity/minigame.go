@@ -117,16 +117,19 @@ func (h *Handler) giveGamePetExp(ctx *rtmp.RPCContext, characterID int64, rate f
 }
 
 func (h *Handler) grantGameItem(ctx *rtmp.RPCContext, characterID int64, itemID, count int) error {
+	err := h.addGameItem(ctx, characterID, itemID, count)
+	if err != nil {
+		_ = ctx.Connection.SendCallback("onSystemSay", bagFullText)
+	}
+	return err
+}
+
+func (h *Handler) addGameItem(ctx *rtmp.RPCContext, characterID int64, itemID, count int) error {
 	added, err := h.itemService.AddItemWithBind(ctx.Context, characterID, itemID, domainitem.ItemTypeConsumable, count, true)
 	if err != nil {
 		h.logger.Error("small game item not given", zap.Int64("character_id", characterID), zap.Int("item_id", itemID), zap.Int("count", count), zap.Error(err))
-		_ = ctx.Connection.SendCallback("onSystemSay", "Túi đồ đã đầy, không nhận được vật phẩm")
 		return err
 	}
 	h.sendPMGrantedItemCallbacks(ctx, characterID, added, "")
 	return nil
-}
-
-func (h *Handler) giveGameItem(ctx *rtmp.RPCContext, characterID int64, itemID, count int) {
-	_ = h.grantGameItem(ctx, characterID, itemID, count)
 }

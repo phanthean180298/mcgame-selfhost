@@ -77,6 +77,7 @@ type Handler struct {
 	mazePets         mazePets
 	minigames        *minigame.Service
 	imprints         *imprint.Service
+	prizeMail        prizeMailer
 	gamePets         gamePets
 	hunt             *treasurehunt.Service
 	scores           *scoreboard.Service
