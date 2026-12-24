@@ -108,6 +108,7 @@ func (s *Service) ApplyCharacterMakerSetState(ctx context.Context, char *charact
 	result := s.CalculateMakerSet(ctx, char.ID)
 	char.MakerActive = result.Active
 	char.QualityType = result.QualityType
+	char.StarType = s.CalculateStarSet(ctx, char.ID)
 }
 
 func equipPropertyString(props map[string]interface{}, key string) string {

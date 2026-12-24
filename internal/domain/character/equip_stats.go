@@ -580,6 +580,19 @@ func MakerSetBonuses(qualityType int) (hpPct, attackPct, magicAttackPct int) {
 	}
 }
 
+func StarSetBonuses(starType int) (hpPct, attackPct int) {
+	switch starType {
+	case 8:
+		return 10, 5
+	case 9:
+		return 20, 10
+	case 10:
+		return 30, 15
+	default:
+		return 0, 0
+	}
+}
+
 func applyPct(base int, pct float64) int {
 	return base + int(float64(base)*pct/100+pctEpsilon)
 }
