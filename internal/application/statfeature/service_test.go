@@ -65,6 +65,7 @@ func TestAggregateCharacterStatBonusesAppliesMultipleSystems(t *testing.T) {
 			SoulLevel:        3,
 		},
 		characterState: []*domainfeature.CharacterFeatureState{
+			{CharacterID: 7, FeatureKey: domainfeature.FeatureStars, State: map[string]interface{}{"1": map[string]interface{}{"level": 2}, "2": map[string]interface{}{"level": 1}}},
 			{CharacterID: 7, FeatureKey: domainfeature.FeatureMagicArray, State: map[string]interface{}{"starsNow": map[string]interface{}{"0": 2, "1": 1}}},
 			{CharacterID: 7, FeatureKey: domainfeature.FeatureMount, State: map[string]interface{}{"lv": 2, "upLv": 0}},
 			{CharacterID: 7, FeatureKey: domainfeature.FeatureExplorerMedal, State: map[string]interface{}{"info": "1|0"}},
@@ -75,6 +76,7 @@ func TestAggregateCharacterStatBonusesAppliesMultipleSystems(t *testing.T) {
 	service := NewService(repo, zap.NewNop())
 	service.SetGameDataManager(loadTestManager(t, map[string][]map[string]interface{}{
 		models.TableAwakening: {
+			{"id": 1, "prop1": 1, "prop_num1": 1959},
 			{"id": 2, "prop1": 4, "prop_num1": 490, "prop2": 5, "prop_num2": 392},
 		},
 		models.TableSoul: {
@@ -98,7 +100,7 @@ func TestAggregateCharacterStatBonusesAppliesMultipleSystems(t *testing.T) {
 
 	bonuses := service.AggregateCharacterStatBonuses(context.Background(), 7)
 
-	if got, want := bonuses.Flat[domainchar.PropMaxHP], 5409; got != want {
+	if got, want := bonuses.Flat[domainchar.PropMaxHP], 5409+1959; got != want {
 		t.Fatalf("hp bonus = %d, want %d (war sprite contributes 150 + 150×40000/10000 = 750)", got, want)
 	}
 	if got, want := bonuses.Flat[domainchar.PropAttack], 1295; got != want {

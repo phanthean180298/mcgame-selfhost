@@ -40,7 +40,6 @@ func (s *Service) AggregateCharacterStatBonuses(ctx context.Context, charID int6
 
 	s.applyMountBonus(&bonuses, featureStates[domainfeature.FeatureMount])
 	s.applyFairyBonus(&bonuses, featureStates[domainfeature.FeatureFairy])
-	s.applyMagicArrayBonus(&bonuses, featureStates[domainfeature.FeatureMagicArray])
 	applyPraBuffBonus(&bonuses, featureStates[domainfeature.FeaturePraBuff])
 	s.applyStarsBonus(&bonuses, featureStates[domainfeature.FeatureStars])
 	s.applyExplorerMedalBonus(&bonuses, featureStates[domainfeature.FeatureExplorerMedal])
@@ -76,12 +75,12 @@ func (s *Service) applyAwakeningBonus(bonuses *domainchar.EquipmentStatBonuses, 
 	if bonuses == nil || awakenLevel <= 0 || s.gameDataManager == nil {
 		return
 	}
-	template := s.gameDataManager.GetAwakening(awakenLevel)
-	if template == nil {
-		return
+	for level := 1; level <= awakenLevel; level++ {
+		if template := s.gameDataManager.GetAwakening(level); template != nil {
+			applyAwakeningProp(bonuses, int(template.Prop1), template.PropNum1)
+			applyAwakeningProp(bonuses, int(template.Prop2), template.PropNum2)
+		}
 	}
-	applyAwakeningProp(bonuses, int(template.Prop1), template.PropNum1)
-	applyAwakeningProp(bonuses, int(template.Prop2), template.PropNum2)
 }
 
 func applyAwakeningProp(bonuses *domainchar.EquipmentStatBonuses, propID int, value float64) {
@@ -109,32 +108,6 @@ func (s *Service) applySoulBonus(bonuses *domainchar.EquipmentStatBonuses, soulL
 	}
 	for index, rawProp := range propIDs {
 		applyCharacterPropBonus(bonuses, int(rawProp), propValues[index])
-	}
-}
-
-func (s *Service) applyMagicArrayBonus(bonuses *domainchar.EquipmentStatBonuses, state map[string]interface{}) {
-	if bonuses == nil || len(state) == 0 || s.gameDataManager == nil {
-		return
-	}
-	starsNow := stateValueAsMap(state, "starsNow")
-	for rawType, rawLevel := range starsNow {
-		typeIndex, err := strconvAtoi(rawType)
-		if err != nil {
-			continue
-		}
-		level, ok := intValue(rawLevel)
-		if !ok || level <= 0 {
-			continue
-		}
-		template := s.gameDataManager.FindStarsTemplateByTypeAndLevel(typeIndex+1, level)
-		if template == nil {
-			continue
-		}
-		propID := magicArrayPropToID(template.AddProp)
-		if propID == 0 {
-			continue
-		}
-		applyCharacterPropBonus(bonuses, propID, template.AddValue)
 	}
 }
 

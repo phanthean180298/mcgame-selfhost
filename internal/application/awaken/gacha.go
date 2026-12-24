@@ -84,11 +84,15 @@ func (s *Service) attempt(ctx context.Context, charID int64, autoBuy bool) (map[
 	if char == nil {
 		return nil, ErrCharacterMissing
 	}
-	if char.AwakenLevel >= AwakenEdge {
+	level, err := s.awakenLevel(ctx, charID)
+	if err != nil {
+		return nil, err
+	}
+	if level >= AwakenEdge {
 		return nil, ErrMaxAwakenLevel
 	}
 
-	targetLevel := char.AwakenLevel + 1
+	targetLevel := level + 1
 	row := s.gameData.GetAwakening(targetLevel)
 	if row == nil {
 		return nil, ErrAwakenRowMissing
@@ -142,6 +146,17 @@ func (s *Service) attempt(ctx context.Context, charID int64, autoBuy bool) (map[
 		return s.onHit(ctx, charID, char, state, int(row.Points), targetLevel)
 	}
 	return s.onMiss(ctx, charID, state, remaining)
+}
+
+func (s *Service) awakenLevel(ctx context.Context, charID int64) (int, error) {
+	progression, err := s.featureRepo.GetCharacterProgression(ctx, charID)
+	if err != nil {
+		return 0, fmt.Errorf("awaken: load level: %w", err)
+	}
+	if progression == nil {
+		return 0, nil
+	}
+	return progression.AwakenLevel, nil
 }
 
 func (s *Service) buyItem(ctx context.Context, char *character.Character, missing int) error {

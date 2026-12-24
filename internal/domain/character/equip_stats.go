@@ -49,6 +49,8 @@ const (
 	PropPoison
 	PropLight
 	PropRage
+	PropReduceHurt1
+	PropReduceHurt2
 )
 
 const (
@@ -206,6 +208,10 @@ func CommonFeaturePropToStat(propType int) int {
 		return PropCritical
 	case 14:
 		return PropDefy
+	case 15:
+		return PropReduceHurt1
+	case 16:
+		return PropReduceHurt2
 	case 17:
 		return PropResiDizzy
 	case 18:
@@ -342,7 +348,7 @@ func UsesFloatBonus(propType int) bool {
 		PropFinalPhysReduce, PropFinalMagicReduce, PropFinalPhysBonus, PropFinalMagicBonus,
 		PropCriticalDamage, PropBreakReborn, PropResiDizzy, PropResiConfusion, PropResiSleep,
 		PropResiPoison, PropResiLight, PropResiRage, PropDizzy, PropConfusion, PropSleep,
-		PropPoison, PropLight, PropRage:
+		PropPoison, PropLight, PropRage, PropReduceHurt1, PropReduceHurt2:
 		return true
 	default:
 		return false
@@ -514,6 +520,10 @@ func (c *Character) addFloatBonus(propType int, value float64) {
 		c.FinalLight += value
 	case PropRage:
 		c.FinalRage += value
+	case PropReduceHurt1:
+		c.FinalReduceHurt1 += int(math.Round(value))
+	case PropReduceHurt2:
+		c.FinalReduceHurt2 += int(math.Round(value))
 	}
 }
 

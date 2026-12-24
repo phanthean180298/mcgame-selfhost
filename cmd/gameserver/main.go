@@ -716,7 +716,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	awakenService := appawaken.NewService(statFeatureRepo, gameDataManager, log)
 	awakenService.SetCharacterRepository(characterRepo)
 	awakenService.SetItemPort(itemService)
-	awakenService.SetProgressionWriter(awakenProgressionAdapter{repo: characterRepo})
+	awakenService.SetProgressionWriter(statFeatureRepo)
 	awakenHandler := awakenhandler.NewHandler(awakenService, log)
 	awakenHandler.SetStatSources(itemService, charService)
 	awakenHandler.RegisterHandlers(dispatcher)
@@ -1103,24 +1103,6 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	}
 
 	log.Info("Server stopped")
-}
-
-type awakenProgressionAdapter struct {
-	repo domainchar.Repository
-}
-
-func (a awakenProgressionAdapter) UpsertCharacterAwakenProgression(ctx context.Context, charID int64, awakenLevel, awakenPoints, awakenPointsUsed int) error {
-	c, err := a.repo.FindByID(ctx, charID)
-	if err != nil {
-		return err
-	}
-	if c == nil {
-		return fmt.Errorf("awaken progression: character %d not found", charID)
-	}
-	c.AwakenLevel = awakenLevel
-	c.AwakenPoints = awakenPoints
-	c.AwakenPointsUsed = awakenPointsUsed
-	return a.repo.Update(ctx, c)
 }
 
 type guildMembershipAdapter struct {

@@ -123,7 +123,7 @@ func newGachaService(t *testing.T, char *domainchar.Character, item *fakeItemPor
 	if err := mgr.GetCache().LoadTable(models.TableAwakening, raw); err != nil {
 		t.Fatalf("LoadTable(TBL_AWAKENING): %v", err)
 	}
-	featRepo := &fakeFeatureRepo{charStates: map[int64][]*domainfeature.CharacterFeatureState{}, prog: nil}
+	featRepo := &fakeFeatureRepo{charStates: map[int64][]*domainfeature.CharacterFeatureState{}, prog: &domainfeature.CharacterProgression{AwakenLevel: char.AwakenLevel}}
 	svc := NewService(featRepo, mgr, zap.NewNop())
 	svc.SetCharacterRepository(&fakeCharRepo{char: char})
 	svc.SetItemPort(item)
