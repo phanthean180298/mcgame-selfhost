@@ -2,7 +2,8 @@
 
 // Daily entries, chest level and the saved run of each player. Every change is written with the version
 // it was read with, so two requests at once cannot both succeed. A reward is returned only by the call
-// that marked it as taken.
+// that marked it as taken. The refresh price and the chance of each colour step are the ones the client's
+// rules print (5 gold; 40, 20, 12 and 6 percent).
 package maze
 
 import (
@@ -26,12 +27,13 @@ const (
 const (
 	EntriesPerDay = 1
 	FreeRefreshes = 3
-	RefreshGold   = 10
+	RefreshGold   = 5
 	ExtraGold     = 5
 	activityKey   = "maze"
 	dayLayout     = "2006-01-02"
-	refreshRate   = 50
 )
+
+var refreshRates = [MaxChest - 1]int{40, 20, 12, 6}
 
 var (
 	ErrLevel     = errors.New("level too low for the maze")
@@ -150,7 +152,7 @@ func (s *Service) Refresh(ctx context.Context, charID int64, paid int) (State, e
 			return ErrPrice
 		}
 		state.Refreshed++
-		if s.roll(100) < refreshRate {
+		if s.roll(100) < refreshRates[state.Chest-1] {
 			state.Chest++
 		}
 		return nil

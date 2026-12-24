@@ -30,7 +30,7 @@ func (h *Handler) InitEMPanel(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	}
 
 	reqCtx := ctx.Context
-	level, score, err := h.explorerMedalSvc.GetState(reqCtx, characterID)
+	medal, err := h.explorerMedalSvc.GetState(reqCtx, characterID)
 	if err != nil {
 		h.logger.Warn("InitEMPanel: failed to load explorer medal state",
 			zap.Uint32("conn_id", ctx.ConnID),
@@ -39,13 +39,13 @@ func (h *Handler) InitEMPanel(ctx *rtmp.RPCContext, args []interface{}) (interfa
 		return []interface{}{0, map[string]interface{}{}, 0, 0}, nil
 	}
 
-	response := h.explorerMedalSvc.BuildPanelResponse(level, score)
+	response := h.explorerMedalSvc.BuildPanelResponse(medal)
 
 	h.logger.Info("InitEMPanel: returning panel state",
 		zap.Uint32("conn_id", ctx.ConnID),
 		zap.Int64("character_id", characterID),
-		zap.Int("level", level),
-		zap.Int("score", score))
+		zap.Int("level", medal.Level),
+		zap.Int("score", medal.Score))
 
 	return response, nil
 }
@@ -90,7 +90,7 @@ func (h *Handler) LevelUpEMedal(ctx *rtmp.RPCContext, args []interface{}) (inter
 		return nil, nil
 	}
 
-	panelResponse := []interface{}{result.Level, result.PropMap, result.Score, 0}
+	panelResponse := []interface{}{result.Level, result.PropMap, result.Score, result.Progress}
 	h.sendActivityCallback(ctx, "updateEMPanel", panelResponse)
 
 	h.logger.Info("LevelUpEMedal: level up successful",

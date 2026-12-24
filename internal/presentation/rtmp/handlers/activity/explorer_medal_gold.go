@@ -1,6 +1,7 @@
 // Open-sourced by BaoLT
 
-// Explorer medal levels for gold: one level for 50, or a whole medal of ten levels for 500.
+// Explorer medal progress for gold: 50 gold add 50 points and 500 gold add 500, as the buttons of the panel
+// say. They also speak of a small and a big critical chance without a number; there is none here yet.
 package activity
 
 import (
@@ -14,12 +15,12 @@ import (
 )
 
 const (
-	medalLevelGold   = 50
-	medalWholeLevels = 10
-	medalWholeChoice = 1
+	medalSmallGold = 50
+	medalLargeGold = 500
+	medalLargePick = 1
 )
 
-func (h *Handler) buyEMedalLevels(ctx *rtmp.RPCContext, character *domainchar.Character, args []interface{}) (interface{}, error) {
+func (h *Handler) buyEMedalProgress(ctx *rtmp.RPCContext, character *domainchar.Character, args []interface{}) (interface{}, error) {
 	numbers, err := fairNumbers(args, 2)
 	if err != nil {
 		return nil, err
@@ -27,22 +28,22 @@ func (h *Handler) buyEMedalLevels(ctx *rtmp.RPCContext, character *domainchar.Ch
 	if h.explorerMedalSvc == nil {
 		return nil, pkgerrors.ErrSystemError
 	}
-	levels := 1
-	if numbers[1] == medalWholeChoice {
-		levels = medalWholeLevels
+	gold := medalSmallGold
+	if numbers[1] == medalLargePick {
+		gold = medalLargeGold
 	}
 	result := appexplorermedal.LevelUpResult{}
-	err = h.payGame(ctx, character, levels*medalLevelGold, func() (err error) {
-		result, err = h.explorerMedalSvc.Advance(ctx.Context, character.ID, levels)
+	err = h.payGame(ctx, character, gold, func() (err error) {
+		result, err = h.explorerMedalSvc.AddProgress(ctx.Context, character.ID, gold)
 		return err
 	})
 	if errors.Is(err, appexplorermedal.ErrAtMaxLevel) {
-		return nil, ctx.Connection.SendCallback("onSystemSay", "Không thể tăng thêm số cấp này")
+		return nil, ctx.Connection.SendCallback("onSystemSay", "Đã đạt Huy Chương cao cấp nhất")
 	}
 	if err != nil {
 		h.refuseGame(ctx, character.ID, err)
 		return nil, nil
 	}
 	rtmputils.SendStatRefreshUPP(ctx, h.itemService, character)
-	return nil, ctx.Connection.SendCallback("updateEMPanel", []interface{}{result.Level, result.PropMap, result.Score, 0})
+	return nil, ctx.Connection.SendCallback("updateEMPanel", []interface{}{result.Level, result.PropMap, result.Score, result.Progress})
 }

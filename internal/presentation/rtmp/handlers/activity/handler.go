@@ -87,6 +87,7 @@ type Handler struct {
 	buffService      *appbuff.Service
 	gameData         *gamedata.Manager
 	explorerMedalSvc *appexplorermedal.Service
+	badges           mazeBadges
 	ppveService      *apppet.PPVEService
 	logger           *zap.Logger
 	rewardStates     sync.Map
@@ -211,7 +212,7 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("getShowTimeInfo", h.GetShowTimeInfo)
 	dispatcher.Register("initEMPanel", h.InitEMPanel)
 	dispatcher.Register("levelUpEMedal", h.LevelUpEMedal)
-	dispatcher.Register("levelUpEMedalByGold", h.fairHandler("levelUpEMedalByGold", h.buyEMedalLevels))
+	dispatcher.Register("levelUpEMedalByGold", h.fairHandler("levelUpEMedalByGold", h.buyEMedalProgress))
 	dispatcher.Register("getMCZDData", h.GetMCZDData)
 	h.registerImprint(dispatcher)
 	h.registerTreasureHunt(dispatcher)

@@ -1,13 +1,11 @@
 // Open-sourced by BaoLT
 
-// Recipe extract & transform logic for the Dress Panel.
+// Recipe extract & transform logic for the Dress Panel. The odds are those of the panel text (see draw.go).
 package dress
 
 import (
 	"context"
 	"strconv"
-
-	"mcgame-server/internal/gamedata/models"
 )
 
 func (s *Service) FreeExtract(ctx context.Context, charID int64) (string, RecipeDrop, SpendSummary, error) {
@@ -23,7 +21,7 @@ func (s *Service) FreeExtract(ctx context.Context, charID int64) (string, Recipe
 	if info.Extract >= freeExtractLimit {
 		return "", RecipeDrop{}, SpendSummary{}, ErrFreeExtractExhausted
 	}
-	drop := s.rollOne(pool)
+	drop := s.rollOne(ofColor(pool, recipePurple))
 	info.Extract++
 	info.AddRecipe(drop.RecipeID, drop.Num)
 	encoded, err := s.saveChar(ctx, char, info)
@@ -47,7 +45,7 @@ func (s *Service) GoldExtract(ctx context.Context, charID int64) (string, Recipe
 		return "", RecipeDrop{}, SpendSummary{}, ErrInsufficientGold
 	}
 	char.Gold -= int64(costGoldExtractOne)
-	drop := s.rollOne(pool)
+	drop := s.rollColored(pool, goldPurplePerTenThousand)
 	info.AddRecipe(drop.RecipeID, drop.Num)
 	info.Score += costGoldExtractOne
 	encoded, err := s.saveChar(ctx, char, info)
@@ -74,9 +72,9 @@ func (s *Service) TenExtract(ctx context.Context, charID int64) (string, []Recip
 		return "", nil, SpendSummary{}, ErrInsufficientGold
 	}
 	char.Gold -= int64(costGoldExtractTen)
-	drops := s.rollMany(pool, 10)
+	drops := s.rollMany(pool, 10, goldPurplePerTenThousand)
 	if len(setPool) > 0 {
-		drops = append(drops, s.rollOne(setPool))
+		drops = append(drops, s.rollColored(setPool, goldPurplePerTenThousand))
 	}
 	for _, d := range drops {
 		info.AddRecipe(d.RecipeID, d.Num)
@@ -170,7 +168,7 @@ func (s *Service) TransformRecipe(ctx context.Context, charID int64, recipeIDs [
 	if !s.consumeRecipes(info, consumed) {
 		return "", RecipeDrop{}, ErrInsufficientRecipes
 	}
-	drop := s.rollOne(pool)
+	drop := s.rollColored(pool, swapPurplePerTenThousand)
 	info.AddRecipe(drop.RecipeID, drop.Num)
 	encoded, err := s.saveChar(ctx, char, info)
 	if err != nil {
@@ -200,7 +198,7 @@ func (s *Service) TransformAllRecipe(ctx context.Context, charID int64, recipeID
 			break
 		}
 	}
-	drops := s.rollMany(pool, rounds)
+	drops := s.rollMany(pool, rounds, swapPurplePerTenThousand)
 	for _, d := range drops {
 		info.AddRecipe(d.RecipeID, d.Num)
 	}
@@ -249,12 +247,4 @@ func (s *Service) maxTransformRounds(info infoConsumer, ids []int64) int {
 		return 0
 	}
 	return rounds
-}
-
-func (s *Service) rollMany(pool []*models.RecipeTemplate, n int) []RecipeDrop {
-	out := make([]RecipeDrop, 0, n)
-	for i := 0; i < n; i++ {
-		out = append(out, s.rollOne(pool))
-	}
-	return out
 }

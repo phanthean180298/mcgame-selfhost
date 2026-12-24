@@ -3,7 +3,8 @@
 // Real-soul collecting. The panel text sets the frame: a collect may give a fragment;
 // a paid collect without one gives oracle crystals (Kết Tinh Thần Dụ); six at once cost
 // 888 gold and always hold one fragment. A free collect spends one collect dew (Lộ Thu
-// Thập); players without dew keep five free ones a day. The chances, the crystals and
+// Thập); players without dew keep five free ones a day. The chances are those of the panel
+// text: 10 percent free, 20 percent paid. The five free ones, the crystals and
 // stones of a miss, and the even draw between fragments are guesses.
 package prs
 
@@ -15,6 +16,8 @@ import (
 
 	domainchar "mcgame-server/internal/domain/character"
 
+	"mcgame-server/internal/gamedata/models"
+
 	"go.uber.org/zap"
 )
 
@@ -22,7 +25,8 @@ const (
 	goldCollectCost       = 148
 	goldCollectThreeCost  = 888
 	goldCollectSixQty     = 6
-	chipChancePercent     = 15
+	freeChipPercent       = 10
+	goldChipPercent       = 20
 	missCrystals          = 60
 	missStones            = 60
 	freeCollectDailyLimit = 5
@@ -98,7 +102,7 @@ func (s *Service) chipTableID(chipID int) int {
 }
 
 func (s *Service) today() string {
-	return s.nowFn().Format(dayLayout)
+	return s.nowFn().In(models.GameTimezone).Format(dayLayout)
 }
 
 func (s *Service) FreeCollect(ctx context.Context, charID int64) (*State, []ChipReward, error) {
@@ -121,7 +125,7 @@ func (s *Service) FreeCollect(ctx context.Context, charID int64) (*State, []Chip
 			return nil, nil, err
 		}
 	}
-	rewards, err := s.collect(state, char, domainchar.CurrencyRealSoulStone, missStones, 1, false)
+	rewards, err := s.collect(state, char, domainchar.CurrencyRealSoulStone, missStones, 1, freeChipPercent, false)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -143,11 +147,11 @@ func (s *Service) useDailyFree(state *State) error {
 	return nil
 }
 
-func (s *Service) collect(state *State, char *domainchar.Character, missCurrency, missAmount, times int, sure bool) ([]ChipReward, error) {
+func (s *Service) collect(state *State, char *domainchar.Character, missCurrency, missAmount, times, chance int, sure bool) ([]ChipReward, error) {
 	chips := 0
 	for i := 0; i < times; i++ {
 		last := sure && i == times-1 && chips == 0
-		if last || s.rng.Intn(100) < chipChancePercent {
+		if last || s.rng.Intn(100) < chance {
 			chips++
 			continue
 		}
@@ -197,7 +201,7 @@ func (s *Service) goldCollect(ctx context.Context, charID int64, cost, qty int) 
 		return nil, nil, ErrInsufficientGold
 	}
 	char.Gold -= int64(cost)
-	rewards, err := s.collect(state, char, domainchar.CurrencyRealSoulCrystal, missCrystals, qty, qty > 1)
+	rewards, err := s.collect(state, char, domainchar.CurrencyRealSoulCrystal, missCrystals, qty, goldChipPercent, qty > 1)
 	if err != nil {
 		return nil, nil, err
 	}

@@ -408,6 +408,12 @@ func (h *Handler) payMazeAward(ctx *rtmp.RPCContext, characterID int64) {
 		_ = ctx.Connection.SendCallback("onSystemSay", "Túi đồ cần còn 3 ô trống. Dọn túi rồi mở lại bảng Mê Trận để nhận rương.")
 		return
 	}
+	if badge := maze.AwardFor(state.Run.Chest).Medal; badge > 0 && h.badges != nil {
+		if room, err := h.badges.HasRoom(ctx.Context, characterID, badge); err != nil || !room {
+			_ = ctx.Connection.SendCallback("onSystemSay", "Túi ấn chương đã đầy. Dọn túi rồi mở lại bảng Mê Trận để nhận rương.")
+			return
+		}
+	}
 	award, _, err := h.maze.TakeAward(ctx.Context, characterID)
 	if err != nil {
 		h.logger.Error("maze reward not taken", zap.Int64("character_id", characterID), zap.Error(err))
@@ -415,6 +421,7 @@ func (h *Handler) payMazeAward(ctx *rtmp.RPCContext, characterID int64) {
 	}
 	h.recordDiary(ctx.Context, characterID, appactivity.DiaryMaze)
 	h.giveMazeExp(ctx, characterID, award.ExpRate)
+	h.giveMazeBadge(ctx, characterID, award.Medal)
 	for _, item := range award.Items {
 		added, err := h.itemService.AddItemWithBind(ctx.Context, characterID, item.ID, domainitem.ItemTypeConsumable, item.Count, true)
 		if err != nil {
@@ -423,4 +430,16 @@ func (h *Handler) payMazeAward(ctx *rtmp.RPCContext, characterID int64) {
 		}
 		h.sendPMGrantedItemCallbacks(ctx, characterID, added, "")
 	}
+}
+
+func (h *Handler) giveMazeBadge(ctx *rtmp.RPCContext, characterID int64, badge int) {
+	if badge <= 0 || h.badges == nil {
+		return
+	}
+	slot, total, err := h.badges.AddMedalToBag(ctx.Context, characterID, badge, 1)
+	if err != nil {
+		h.logger.Error("maze badge not given", zap.Int64("character_id", characterID), zap.Int("medal_id", badge), zap.Error(err))
+		return
+	}
+	_ = ctx.Connection.SendCallback("updateMedalInBag", map[string]interface{}{"i": slot, "t": badge, "n": total})
 }

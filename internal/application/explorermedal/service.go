@@ -1,13 +1,11 @@
 // Open-sourced by BaoLT
 
-// Explorer medal service manages level-up mutations for the FeatureExplorerMedal
-// feature state. State is stored as info:"<level>|<score>" in the generic character
-// feature store; parsing and persistence go through the statfeature repository so
-// the login cData serializer (login_blobs.go) stays consistent.
+// Explorer medal service. The state is stored as info:"<level>|<score>|<progress>" in the generic
+// character feature store, next to the parser the login data uses.
 //
-// Upgrade semantics: score is cumulative (never consumed). A level-up succeeds when
-// the player's current score >= nextLevel.cost. Score never decreases; only level
-// advances. At level 100 (max) the service returns ErrAtMaxLevel.
+// Both buttons fill the progress of the next level, as the tips of the panel say. Explorer points are spent
+// up to what the level still needs; when they are too few, all of them go into the progress. Gold adds its
+// own points. A full bar gives the level and the rest is kept. At level 100 the calls are refused.
 package explorermedal
 
 import (
@@ -16,6 +14,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"sync"
 
 	domainfeature "mcgame-server/internal/domain/statfeature"
 	"mcgame-server/internal/gamedata"
@@ -36,96 +35,124 @@ type StateAccessor interface {
 	UpsertCharacterFeatureState(ctx context.Context, state *domainfeature.CharacterFeatureState) error
 }
 
+type Medal struct {
+	Level    int
+	Score    int
+	Progress int
+}
+
 type LevelUpResult struct {
-	Level   int
-	Score   int
+	Medal
 	PropMap map[string]interface{}
 }
 
 type Service struct {
 	repo     StateAccessor
 	gameData *gamedata.Manager
+	mu       sync.Mutex
 }
 
 func NewService(repo StateAccessor, gameData *gamedata.Manager) *Service {
 	return &Service{repo: repo, gameData: gameData}
 }
 
-func (s *Service) GetState(ctx context.Context, charID int64) (level int, score int, err error) {
+func (s *Service) GetState(ctx context.Context, charID int64) (Medal, error) {
 	states, err := s.repo.ListCharacterFeatureStates(ctx, charID)
 	if err != nil {
-		return 0, 0, fmt.Errorf("explorermedal: list feature states: %w", err)
+		return Medal{}, fmt.Errorf("explorermedal: list feature states: %w", err)
 	}
 	for _, st := range states {
-		if st.FeatureKey != domainfeature.FeatureExplorerMedal {
-			continue
+		if st.FeatureKey == domainfeature.FeatureExplorerMedal {
+			return parseInfoField(st.State), nil
 		}
-		level, score = parseInfoField(st.State)
-		return level, score, nil
 	}
-	return 0, 0, nil
+	return Medal{}, nil
 }
 
-func (s *Service) BuildPanelResponse(level, score int) []interface{} {
-	propMap := s.buildCumulativePropMap(level)
-	return []interface{}{level, propMap, score, 0}
+func (s *Service) BuildPanelResponse(medal Medal) []interface{} {
+	return []interface{}{medal.Level, s.buildCumulativePropMap(medal.Level), medal.Score, medal.Progress}
 }
 
 func (s *Service) LevelUp(ctx context.Context, charID int64) (LevelUpResult, error) {
-	level, score, err := s.GetState(ctx, charID)
-	if err != nil {
-		return LevelUpResult{}, err
-	}
-	if level >= MaxMedalLevel {
-		return LevelUpResult{}, ErrAtMaxLevel
-	}
-	nextLevel := level + 1
-	nextTemplate := s.gameData.GetExplorerMedal(nextLevel)
-	if nextTemplate == nil {
-		return LevelUpResult{}, ErrAtMaxLevel
-	}
-	requiredScore := int(nextTemplate.Cost)
-	if score < requiredScore {
-		return LevelUpResult{}, ErrInsufficientScore
-	}
-	return s.save(ctx, charID, nextLevel, score)
+	return s.change(ctx, charID, func(medal Medal) (Medal, error) {
+		cost, err := s.nextCost(medal.Level)
+		if err != nil {
+			return medal, err
+		}
+		if medal.Score <= 0 {
+			return medal, ErrInsufficientScore
+		}
+		spent := min(medal.Score, max(cost-medal.Progress, 0))
+		medal.Score -= spent
+		medal.Progress += spent
+		return s.settle(medal), nil
+	})
 }
 
-func (s *Service) Advance(ctx context.Context, charID int64, levels int) (LevelUpResult, error) {
-	level, score, err := s.GetState(ctx, charID)
-	if err != nil {
-		return LevelUpResult{}, err
-	}
-	if level+levels > MaxMedalLevel {
-		return LevelUpResult{}, ErrAtMaxLevel
-	}
-	return s.save(ctx, charID, level+levels, score)
+func (s *Service) AddProgress(ctx context.Context, charID int64, points int) (LevelUpResult, error) {
+	return s.change(ctx, charID, func(medal Medal) (Medal, error) {
+		if _, err := s.nextCost(medal.Level); err != nil {
+			return medal, err
+		}
+		medal.Progress += points
+		return s.settle(medal), nil
+	})
 }
 
 func (s *Service) AddScore(ctx context.Context, charID int64, points int) error {
-	level, score, err := s.GetState(ctx, charID)
-	if err != nil {
-		return err
-	}
-	_, err = s.save(ctx, charID, level, score+points)
+	_, err := s.change(ctx, charID, func(medal Medal) (Medal, error) {
+		medal.Score += points
+		return medal, nil
+	})
 	return err
 }
 
-func (s *Service) save(ctx context.Context, charID int64, newLevel, score int) (LevelUpResult, error) {
-	newState := &domainfeature.CharacterFeatureState{
+func (s *Service) nextCost(level int) (int, error) {
+	if level >= MaxMedalLevel {
+		return 0, ErrAtMaxLevel
+	}
+	next := s.gameData.GetExplorerMedal(level + 1)
+	if next == nil || next.Cost <= 0 {
+		return 0, ErrAtMaxLevel
+	}
+	return int(next.Cost), nil
+}
+
+func (s *Service) settle(medal Medal) Medal {
+	for {
+		cost, err := s.nextCost(medal.Level)
+		if err != nil {
+			medal.Progress = 0
+			return medal
+		}
+		if medal.Progress < cost {
+			return medal
+		}
+		medal.Level++
+		medal.Progress -= cost
+	}
+}
+
+func (s *Service) change(ctx context.Context, charID int64, edit func(Medal) (Medal, error)) (LevelUpResult, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	medal, err := s.GetState(ctx, charID)
+	if err != nil {
+		return LevelUpResult{}, err
+	}
+	medal, err = edit(medal)
+	if err != nil {
+		return LevelUpResult{}, err
+	}
+	state := &domainfeature.CharacterFeatureState{
 		CharacterID: charID,
 		FeatureKey:  domainfeature.FeatureExplorerMedal,
-		State:       map[string]interface{}{"info": fmt.Sprintf("%d|%d", newLevel, score)},
+		State:       map[string]interface{}{"info": fmt.Sprintf("%d|%d|%d", medal.Level, medal.Score, medal.Progress)},
 	}
-	if err := s.repo.UpsertCharacterFeatureState(ctx, newState); err != nil {
-		return LevelUpResult{}, fmt.Errorf("explorermedal: persist level up: %w", err)
+	if err := s.repo.UpsertCharacterFeatureState(ctx, state); err != nil {
+		return LevelUpResult{}, fmt.Errorf("explorermedal: persist: %w", err)
 	}
-	propMap := s.buildCumulativePropMap(newLevel)
-	return LevelUpResult{
-		Level:   newLevel,
-		Score:   score,
-		PropMap: propMap,
-	}, nil
+	return LevelUpResult{Medal: medal, PropMap: s.buildCumulativePropMap(medal.Level)}, nil
 }
 
 func (s *Service) buildCumulativePropMap(level int) map[string]interface{} {
@@ -162,22 +189,11 @@ func addTemplateToPropMap(totals map[int]float64, t *models.ExplorerMedalTemplat
 	}
 }
 
-func parseInfoField(state map[string]interface{}) (level int, score int) {
-	raw, ok := state["info"]
-	if !ok {
-		return 0, 0
+func parseInfoField(state map[string]interface{}) Medal {
+	info, _ := state["info"].(string)
+	numbers := [3]int{}
+	for i, part := range strings.SplitN(info, "|", len(numbers)) {
+		numbers[i], _ = strconv.Atoi(strings.TrimSpace(part))
 	}
-	info, ok := raw.(string)
-	if !ok {
-		return 0, 0
-	}
-	parts := strings.SplitN(info, "|", 2)
-	if len(parts) < 1 {
-		return 0, 0
-	}
-	level, _ = strconv.Atoi(strings.TrimSpace(parts[0]))
-	if len(parts) >= 2 {
-		score, _ = strconv.Atoi(strings.TrimSpace(parts[1]))
-	}
-	return level, score
+	return Medal{Level: numbers[0], Score: numbers[1], Progress: numbers[2]}
 }

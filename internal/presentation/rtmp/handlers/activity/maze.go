@@ -28,6 +28,13 @@ type mazePets interface {
 	Save(ctx context.Context, pet *domainpet.Pet) error
 }
 
+type mazeBadges interface {
+	HasRoom(ctx context.Context, charID int64, tid int) (bool, error)
+	AddMedalToBag(ctx context.Context, charID int64, tid, count int) (slot, total int, err error)
+}
+
+func (h *Handler) SetMazeBadges(badges mazeBadges) { h.badges = badges }
+
 func (h *Handler) SetMaze(service *maze.Service, travel mazeTravel, pets mazePets) {
 	h.maze, h.mazeTravel, h.mazePets = service, travel, pets
 }

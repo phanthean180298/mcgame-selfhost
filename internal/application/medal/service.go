@@ -118,6 +118,19 @@ func (s *Service) AddMedalToBag(ctx context.Context, charID int64, tid, count in
 	return slot, entry.N, nil
 }
 
+func (s *Service) HasRoom(ctx context.Context, charID int64, tid int) (bool, error) {
+	state, err := s.loadState(ctx, charID)
+	if err != nil {
+		return false, err
+	}
+	for slot, entry := range state.Bag {
+		if isInventory(slot) && entry.T == tid {
+			return true, nil
+		}
+	}
+	return state.firstFreeInventorySlot() > 0, nil
+}
+
 func (s *Service) AddExp(ctx context.Context, charID int64, amount int) (int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

@@ -176,8 +176,8 @@ func TestHandlerMakeMysTre_NullResponderReturnsNil(t *testing.T) {
 		t.Fatalf("material should be consumed once, got %+v", bag.consumed)
 	}
 	reloaded, _ := svc.Load(ctx.Context, 1)
-	if reloaded.MysBook["1"]["2"] != 2 {
-		t.Fatalf("mysBook should record lowest-id output 2: %+v", reloaded.MysBook)
+	if len(reloaded.MysBook["1"]) != 1 {
+		t.Fatalf("mysBook should record the one drawn output: %+v", reloaded.MysBook)
 	}
 }
 
