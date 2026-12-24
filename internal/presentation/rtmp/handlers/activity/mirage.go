@@ -2,7 +2,8 @@
 
 // "Ảo Cảnh Tầm Bảo" (activity 38): the menus of its messengers, the gate of each floor, the monsters and the
 // chests. Monsters, chests and gate have ids of their own range, so a click or a gate use is told apart
-// from the fixed ones of the map.
+// from the fixed ones of the map. The client sends "hitNpc" by itself when a monster, which roams up to
+// 300 px each way, touches the player, so a refusal there stays silent.
 package activity
 
 import (
@@ -22,7 +23,10 @@ import (
 	"go.uber.org/zap"
 )
 
-const mirageSquad = 3
+const (
+	mirageSquad = 3
+	mirageRoam  = 425
+)
 
 var (
 	errMirageFar  = errors.New("too far away")
@@ -135,6 +139,20 @@ func (h *Handler) ClickMirage(ctx *rtmp.RPCContext, characterID int64, id int) (
 	return true, nil
 }
 
+func (h *Handler) HitMirage(ctx *rtmp.RPCContext, id int) (bool, error) {
+	if h.mirage == nil || !mirage.IsThing(id) {
+		return false, nil
+	}
+	character, err := h.gamePlayer(ctx, "HitMirage")
+	if err != nil {
+		return true, err
+	}
+	if err := h.useMirageThing(ctx, character, id); err != nil {
+		h.logger.Debug("mirage monster did not start a fight", zap.Int64("character_id", character.ID), zap.Error(err))
+	}
+	return true, nil
+}
+
 func (h *Handler) useMirageThing(ctx *rtmp.RPCContext, character *domainchar.Character, id int) error {
 	if ctx.Connection.IsInBattle() {
 		return pkgerrors.ErrInBattle
@@ -143,7 +161,11 @@ func (h *Handler) useMirageThing(ctx *rtmp.RPCContext, character *domainchar.Cha
 	if err != nil {
 		return err
 	}
-	if !h.mazeTravel.NearPoint(ctx, character.ID, thing.X, thing.Y) {
+	roam := mirageRoam
+	if thing.Chest() {
+		roam = 0
+	}
+	if !h.mazeTravel.NearWanderer(ctx, character.ID, thing.X, thing.Y, roam) {
 		err = errMirageFar
 	} else if thing.Chest() {
 		err = h.openMirageChest(ctx, character, thing)

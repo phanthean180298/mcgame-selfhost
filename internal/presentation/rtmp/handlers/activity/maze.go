@@ -20,6 +20,7 @@ import (
 type mazeTravel interface {
 	MoveCharacter(ctx *rtmp.RPCContext, characterID int64, mapID, x, y int) error
 	NearPoint(ctx *rtmp.RPCContext, characterID int64, x, y int) bool
+	NearWanderer(ctx *rtmp.RPCContext, characterID int64, x, y, roam int) bool
 	SafePoint(mapID int) (x, y int)
 }
 

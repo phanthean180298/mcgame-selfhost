@@ -41,6 +41,11 @@ func (h *Handler) NearPoint(ctx *rtmp.RPCContext, characterID int64, x, y int) b
 	return err == nil && ctx.Connection.CanReach(char.PosX, char.PosY, x, y, rtmp.GateReach)
 }
 
+func (h *Handler) NearWanderer(ctx *rtmp.RPCContext, characterID int64, x, y, roam int) bool {
+	char, err := h.charService.GetByID(ctx.Context, characterID)
+	return err == nil && ctx.Connection.CanReach(char.PosX, char.PosY, x, y, rtmp.GateReach+float64(roam))
+}
+
 func (h *Handler) SafePoint(mapID int) (x, y int) {
 	return h.sceneService.GetSafePoint(mapID)
 }

@@ -939,6 +939,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 		return nil
 	}), mirage.NewAwards(activityStates))
 	itemService.SetCharmUser(activityHandler)
+	combatHandler.SetEventMonsters(activityHandler)
 	npcHandler.SetTeamEvents(activityHandler)
 	questService.SetDiary(dailyActService)
 	farmRPCHandler.SetDiary(dailyActService)

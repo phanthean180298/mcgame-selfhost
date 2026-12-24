@@ -52,7 +52,7 @@ Not done, data missing:
 
 - Timed events: `internal/application/{tripletown,gemplaza,tula,mirage}` hold the rules and a one-second clock (`Run`), `handlers/activity/{triple_town,gem_plaza,tula,mirage}*.go` the requests. Shared: `application/teamevent` (awards saved per day through `activity.States`) and `handlers/activity/team_event.go`. The icon shows by `startedActivityService.SetHours`; the row of `data_tbl_activity` needs `enable=true, flag=1`. NPC menus are in `handlers/npc/team_events.go`.
 - Handlers in `backlog_panels.go` are registered last and replace real ones of the same name: delete the stub when a method gets a real handler.
-- Mirage: monsters, chests and gates carry ids from 820000 and 830000; `clickNpc` and `TakeMazeGate` ask for them before the fixed map data. They are drawn with `onNpcOn` and removed with `onNpcOff`.
+- Mirage: monsters, chests and gates carry ids from 820000 and 830000; `hitNpc` (sent by the client when a roaming monster touches the player), `clickNpc` (chests) and `TakeMazeGate` ask for them before the fixed map data. They are drawn with `onNpcOn` and removed with `onNpcOff`.
 - `data_tbl_npc.script_off` holds original server scripts of some monsters (1771-1775, 1854, 1855, 2072-2074, 2119-2122): a real source for drops and rewards.
 - `data_tbl_plan.st` numbers run in the order the original server wrote its gifts. They are not item ids. A bag is matched only when its contents name it (medals, for example).
 - Wedding hall, PK rules per map and real battles in the carve space are done; see the estimates file for numbers without a source.

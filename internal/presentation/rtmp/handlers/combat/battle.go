@@ -43,6 +43,12 @@ func (h *Handler) HitNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{},
 		return nil, pkgerrors.ErrUnauthorized
 	}
 
+	if h.eventMonsters != nil {
+		if handled, err := h.eventMonsters.HitMirage(ctx, npcID); handled || err != nil {
+			return nil, err
+		}
+	}
+
 	playerInFront := ctx.Connection == nil || ctx.Connection.IsPlayerInFront()
 	currentMapID, _ := ctx.Connection.GetSceneInfo()
 	channelID := 0

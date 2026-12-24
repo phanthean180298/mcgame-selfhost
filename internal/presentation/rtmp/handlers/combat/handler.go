@@ -24,7 +24,12 @@ import (
 	"go.uber.org/zap"
 )
 
+type eventMonsters interface {
+	HitMirage(ctx *rtmp.RPCContext, id int) (bool, error)
+}
+
 type Handler struct {
+	eventMonsters       eventMonsters
 	spectators          sync.Map
 	combatService       *appcombat.Service
 	sceneService        *appscene.Service
@@ -121,3 +126,5 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("startWatch", h.StartWatch)
 	dispatcher.Register("quitWatch", h.QuitWatch)
 }
+
+func (h *Handler) SetEventMonsters(monsters eventMonsters) { h.eventMonsters = monsters }
