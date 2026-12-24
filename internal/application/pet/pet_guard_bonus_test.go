@@ -20,7 +20,7 @@ func guardTestService(t *testing.T, char *character.Character) (*Service, *petGu
 	t.Helper()
 	manager := gamedata.NewManager(nil, zap.NewNop())
 	for table, row := range map[string]string{
-		models.TablePetGuard: `{"id":60,"lev":30,"sid":2,"prop1":1,"prop_val1":426850000,"prop2":62,"prop_val2":600}`,
+		models.TablePetGuard: `{"id":60,"lev":30,"sid":2,"prop1":1,"prop_val1":426850000,"prop2":62,"prop_val2":600,"prop3":71,"prop_val3":2700}`,
 		models.TableCreature: `{"id":7,"class_ids":10,"use_lv":60}`,
 	} {
 		if err := manager.GetCache().LoadTable(table, []json.RawMessage{json.RawMessage(row)}); err != nil {
@@ -50,10 +50,14 @@ func TestPetGuardStatsMatchThePanel(t *testing.T) {
 	for _, tc := range []struct {
 		pet          int64
 		hp, phyBonus float64
-	}{{1, 84036.0938, 11.8125}, {2, 64027.5, 9}, {3, 0, 0}, {8, 0, 0}} {
+		critDamage   float64
+	}{{1, 84036.0938, 11.8125, 53.15625}, {2, 64027.5, 9, 40.5}, {3, 0, 0, 0}, {8, 0, 0, 0}} {
 		got := service.petGuardBonuses(context.Background(), &domainpet.Pet{ID: tc.pet, CharacterID: 1})
 		if math.Abs(got.Direct[1]-tc.hp) > 0.001 || math.Abs(got.Named["finalEnhPhyHurt"]-tc.phyBonus) > 0.0001 {
 			t.Fatalf("pet %d: hp %v bonus %v, want %v %v", tc.pet, got.Direct[1], got.Named["finalEnhPhyHurt"], tc.hp, tc.phyBonus)
+		}
+		if math.Abs(got.Named["finalCriticalDamage"]-tc.critDamage) > 0.0001 {
+			t.Fatalf("pet %d: critical damage %v, want %v percent", tc.pet, got.Named["finalCriticalDamage"], tc.critDamage)
 		}
 	}
 }

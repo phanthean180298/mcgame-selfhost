@@ -11,7 +11,7 @@ Table `data.data_tbl_pet_guard`: rows by `sid` (war beast) and `lev` (1 to 30), 
 
 - The pet at war beast 1 to 4 gets the four stats of that beast × (1 + sum of its guards' percent). A guard gives 0.0016 / 0.08 / 0.4 / 2 / 10 percent from white to orange.
 - The pet at the holy beast gets all sixteen stats × the holy percent (0 / 3 / 8 / 15 / 25 by level) × (1 + 1 to 5 percent by the pet's own colour) on top.
-- Guards get nothing. Properties 59, 60, 62, 63 are shares of one in the table and percent in the pet.
+- Guards get nothing. Properties 59, 60, 62, 63 and critical damage (71) are shares of one in the table and percent in the pet.
 - Check: with everything full the HP is 84036.09, equal to `PET_GUARD_MAX_PROP` of the client (`pet_guard_bonus_test.go`).
 
 ## Upgrade (`pet_guard_upgrade.go`)

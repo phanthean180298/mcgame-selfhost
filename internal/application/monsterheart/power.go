@@ -3,7 +3,8 @@
 // What the placed hearts are worth. Each vessel has up to a few groups of holes; when every hole of a
 // group is filled, the kinds of its hearts pick one combination. The combination takes the colour of its
 // weakest heart and grows with the summed talent of its hearts and with the vessel level. All amounts are
-// kept in the table unit until the end, so many small ones do not round to nothing.
+// kept in the table unit until the end, so many small ones do not round to nothing. Critical damage (71) is a
+// fraction of one in the client table (0.5 means +50%), so it is turned into a percentage like the damage properties.
 package monsterheart
 
 import (
@@ -29,7 +30,7 @@ type Catalog interface {
 	GetHeartHole(id int) *models.CreaturehPointTemplate
 }
 
-var percentProps = map[int]bool{59: true, 60: true, 62: true, 63: true}
+var percentProps = map[int]bool{59: true, 60: true, 62: true, 63: true, 71: true}
 
 func numberList(text string) []int {
 	numbers := []int{}

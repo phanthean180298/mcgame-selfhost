@@ -20,7 +20,7 @@ const (
 var (
 	petGuardGuardPercent    = [5]float64{0.0016, 0.08, 0.4, 2, 10}
 	petGuardStandingPercent = [5]float64{1, 2, 3, 4, 5}
-	petGuardFractions       = map[int]bool{59: true, 60: true, 62: true, 63: true}
+	petGuardFractions       = map[int]bool{59: true, 60: true, 62: true, 63: true, 71: true}
 )
 
 func (s *Service) petGuardBonuses(ctx context.Context, p *domainpet.Pet) domainpet.SkillStatBonuses {

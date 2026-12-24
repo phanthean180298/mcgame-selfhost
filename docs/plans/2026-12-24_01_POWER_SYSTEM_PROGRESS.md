@@ -27,6 +27,18 @@ Rule: numbers come from the client or the data tables. Anything else is listed u
 | Awakening (Giác Tỉnh) | the level was never saved, so it gave nothing after the next load; only the last level counted | saved by `player.upsert_character_awaken_progression`; all levels up to the current one are added up | `AwakenPanel.as` sums levels 1 to `awakenLevel` |
 | Damage cut (15/16) of passive skills (Cường Thể, Thần Thánh Trị Liệu) | dropped | reaches `finalReduceHurt1` and `finalReduceHurt2`, which the battle code already reads | skill text, buff table |
 | Natural energy panel | old `starsNow` rows counted as a second Tinh Cung | gives no stats | `AstrologicPanel.as` |
+| Critical damage (71) of the pet guard and of monster hearts (Ma Tâm) | 0.53 was read as 0.53% and rounded away in battle | a fraction of one: 0.5316 of a full guard is +53.16% | `TipEquip.as` divides the suit line by 10000 and shows 0.20 for +20%, `PetGuardPanel.as` and `TipMonsterHeart.as` use the same scale |
+
+## Compared with the highest values of the original (25 December, tables and client code)
+
+Measured on PeakChienBinh, divided by the percent bonuses of the whole character (HP x2.09, attack x2.09, defence x1.89, speed x1.45):
+
+- Awakening, soul refining, war sprite: 60,000 HP, 15,000 attack, 6,000 speed. Equal to the tables.
+- Explorer medal: 130,500 HP, 41,500 attack, 59,000 defence. Equal.
+- Tinh Cung level 12: 12,000 HP, 3,000 attack. Equal.
+- Heiyaoshi: 180,000 HP. Figures 11 to 20 in the full figure table are exactly 1 + our second stage factor times figures 1 to 10, for all properties, so the factors are right.
+- Pet guard: the properties measured equal `PET_GUARD_MAX_PROP`, once critical damage is fixed.
+- Not compared as a number: whether the percent bonuses should multiply everything or only a part. The client gets the finished stats from the server and does not show it.
 
 ## Checked, no difference found
 
@@ -66,8 +78,7 @@ Earlier builds differed because the crafting roll swapped the HP and speed lines
 
 Not checked yet:
 
-- The sheets have not been compared with the maxima of the client.
-- Critical damage (71): the characters show 0, the pets 0.53. The unit is unconfirmed.
+- The sheets were printed before the critical damage fix; run `-build` again.
 - Phong Thần Bạo Nộ on the pet of PeakDanhY is set by hand, because no book teaches it.
 - The maker set and the shining set look at gear places 0 to 10. Place 11 is also worn but not looked at; the client does not say whether it should be.
 - The admin page writes the awakening level on the character, where it is not saved.
@@ -75,6 +86,6 @@ Not checked yet:
 
 ## Next
 
-1. Compare the sheets with the client, settle the unit of 71, log what is wrong.
+1. 25 December 03:17: Postgres refuses connections because macOS denies Colima the Documents folder. Phan was asked to allow a restart of Colima and the main server; nothing may be restarted before that.
 2. When the server runs a build with the shining set commit or later: about 12 fights, each character alone and then all three together, against Mehdi, Rada and Hành Lang 11. The coordinator says when.
 3. Report to Phan in Vietnamese: stats, win or loss, rounds, pets and skills, each feature right, wrong or without original data.
