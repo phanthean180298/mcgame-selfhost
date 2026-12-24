@@ -23,6 +23,7 @@ const (
 type mazeGates interface {
 	TakeMazeGate(ctx *rtmp.RPCContext, characterID int64, mapID, gateID int) (bool, error)
 	ShowMazeGates(ctx context.Context, conn *rtmp.Connection, characterID int64, mapID int)
+	WorldBossOpen() bool
 }
 
 func mazeCopyID(mapID int, characterID int64) int64 {

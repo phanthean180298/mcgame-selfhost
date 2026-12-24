@@ -54,7 +54,7 @@ func (h *Handler) SceneLogin(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		h.logger.Error("Failed to send onMountOff callback", zap.Uint32("conn_id", ctx.ConnID), zap.Error(err))
 	}
 
-	if err := h.sendCallback(ctx.Connection, "onClearWbView", true); err != nil {
+	if err := h.sendCallback(ctx.Connection, "onClearWbView", h.maze == nil || !h.maze.WorldBossOpen()); err != nil {
 		h.logger.Error("Failed to send onClearWbView callback", zap.Uint32("conn_id", ctx.ConnID), zap.Error(err))
 	}
 

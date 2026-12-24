@@ -135,3 +135,10 @@ Truyền Nhân Naga (Kỳ Kỳ), Sinh Mệnh Luân Hồi (Burin), Huyết Mê (K
 - **Thiếu dữ liệu:** script còn thưởng kinh nghiệm chuyển sinh (công trạng) theo bảng BASIC_GET_REEXP, bảng này không có trong client lẫn dữ liệu nên hiện chưa trả.
 - Chưa có nguồn: 6 Ma Binh, 3 Cao Cấp, 1 Siêu Cấp trên bản đồ, hồi sau 1 phút, đội hình mỗi trận (lấy từ nhóm quái có tên của sự kiện).
 - Mô tả gốc nói dành cho người đã chuyển sinh; hiện chỉ xét cấp 120. Mở ở mọi kênh, bảng gốc ghi kênh 6-7.
+
+## Boss Thế Giới (Hydra)
+
+- Theo client gốc: thứ 2, 4, 6, 14:30-15:00, bản đồ 3, cấp 50; cổ vũ 2 vàng hoặc 250.000 bạc, mỗi cấp +20% tấn công, tỉ lệ 100/85/65/45/25%; nghỉ 25 giây giữa hai trận, 10 vàng để đánh ngay.
+- Chưa có nguồn: boss cấp 100, máu chung bằng 20 lần máu Hydra; thưởng theo hạng 1 / 2-3 / 4-10 / còn lại là 10 / 8 / 6 / 4 lần kinh nghiệm và ngân phiếu cơ bản của cấp.
+- **Chưa trả:** Chiến tích và vật phẩm (Thẻ Biến Hình, Bảo Thạch, Nội Đơn), hạng may mắn: bản gốc có nhắc nhưng không ghi mã hay số lượng.
+- Mỗi người đánh một mình; hết máu thì được hồi đầy trước trận sau. Mở ở mọi kênh, bảng gốc ghi kênh 3. Ai thoát game trước khi kết thúc thì không nhận thưởng. Nút tự động đánh mới chỉ lưu trạng thái.

@@ -142,7 +142,6 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("createNpcs", h.CreateNpcs)
 	dispatcher.Register("createBoss", h.CreateBoss)
 	dispatcher.Register("clickBoss", h.ClickBoss)
-	dispatcher.Register("canEnterWbMap", h.CanEnterWbMap)
 	dispatcher.Register("createSceneItems", h.CreateSceneItems)
 	dispatcher.Register("toMovable", h.ToMovable)
 	dispatcher.Register("toSafe", h.ToSafe)

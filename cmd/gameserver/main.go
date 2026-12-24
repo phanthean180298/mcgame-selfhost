@@ -964,6 +964,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 		return nil
 	}
 	activityHandler.StartRaid(ctx, outbreak.NewRaid(battleSpots))
+	activityHandler.StartWorldBoss(ctx)
 	activityHandler.StartHorde(ctx, outbreak.NewHorde(battleSpots), outbreak.NewHordeWins(activityStates))
 	itemService.SetCharmUser(activityHandler)
 	combatHandler.SetEventMonsters(activityHandler)

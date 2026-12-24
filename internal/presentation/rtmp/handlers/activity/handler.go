@@ -36,6 +36,7 @@ import (
 	"mcgame-server/internal/application/trials"
 	"mcgame-server/internal/application/tripletown"
 	"mcgame-server/internal/application/tula"
+	"mcgame-server/internal/application/worldboss"
 	domainchar "mcgame-server/internal/domain/character"
 	domainfeature "mcgame-server/internal/domain/statfeature"
 	"mcgame-server/internal/gamedata"
@@ -101,6 +102,7 @@ type Handler struct {
 	mirage           *mirage.Event
 	demonHall        *demonhall.Event
 	raids            []*outbreak.Raid
+	worldBoss        *worldboss.Event
 	hordeWins        *outbreak.HordeWins
 	raidViewers      raidViewers
 	mirageAwards     *teamevent.Awards
@@ -194,6 +196,7 @@ func (h *Handler) SetPPVEService(service *apppet.PPVEService) {
 
 func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	h.registerTrials(dispatcher)
+	h.registerWorldBoss(dispatcher)
 	h.registerMaze(dispatcher)
 	h.registerMinigames(dispatcher)
 	dispatcher.Register("bossDailyGetData", h.BossDailyGetData)
