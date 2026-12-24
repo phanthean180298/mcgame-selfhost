@@ -212,7 +212,7 @@ func TestCanTakeLoop_Gates(t *testing.T) {
 		}
 	})
 
-	t.Run("cooldown_blocks_until_refresh_elapses", func(t *testing.T) {
+	t.Run("daily_loop_waits_for_the_next_day", func(t *testing.T) {
 		charRepo := &questTestCharacterRepo{char: &domainchar.Character{ID: 1, Level: 30}}
 		loopRepo := newFakeLoopRepo()
 		loopRepo.states[1] = map[int]*domainquest.LoopState{
@@ -227,9 +227,9 @@ func TestCanTakeLoop_Gates(t *testing.T) {
 			t.Fatalf("expected cooldown gate to reject immediate retake")
 		}
 
-		loopRepo.states[1][4].TakeDateMs = nowMs() - int64(loopTpl.Refresh)*1000 - 1000
+		loopRepo.states[1][4].TakeDateMs = time.Now().AddDate(0, 0, -1).UnixMilli()
 		if ok, reason := svc.CanTakeLoop(context.Background(), 1, 4); !ok {
-			t.Fatalf("expected cooldown gate to clear once refresh elapses, got false reason=%q", reason)
+			t.Fatalf("expected the loop to be free again on the next day, got false reason=%q", reason)
 		}
 	})
 }

@@ -97,6 +97,10 @@ func (s *Service) CanTakeLoop(ctx context.Context, charID int64, lid int) (bool,
 		}
 	}
 
+	if s.autoLoopRuns(ctx, charID, lid) {
+		return false, "loop runs on its own"
+	}
+
 	states, err := s.loopRepo.GetAll(ctx, charID)
 	if err != nil {
 		return false, "failed to load loop state"
@@ -108,7 +112,7 @@ func (s *Service) CanTakeLoop(ctx context.Context, charID int64, lid int) (bool,
 		if st.Active {
 			return false, "loop already active"
 		}
-		if nowMs() < st.CooldownEndsAtMs(int(loopTpl.Refresh)) {
+		if !loopReady(st, int(loopTpl.Refresh), time.Now()) {
 			return false, "cooldown active"
 		}
 	}

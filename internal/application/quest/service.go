@@ -47,6 +47,7 @@ type Service struct {
 	callBoardCache    sync.Map
 	refreshCounts     sync.Map
 	loopRepo          quest.LoopRepository
+	autoLoops         autoLoopParts
 	dailyCounts       quest.DailyCounts
 	diary             Diary
 	guildMembership   GuildMembership

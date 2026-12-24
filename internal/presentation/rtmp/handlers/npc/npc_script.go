@@ -449,7 +449,7 @@ Thông qua các cách nuôi dưỡng Tinh Linh mà tăng thuộc tính trưởng
 Sau khi tinh linh ở trạng thái {Thủ hộ} thì có thể tăng 5 thuộc tính của bản thân (nhẫn, lực, xảo, thần, trí). Thuộc tính của tinh linh và Lực Thủ Hộ càng cao thì thuộc tính cộng thêm cho nhân vật chủ nhân sẽ càng nhiều.`
 		ctx.Connection.SendCallback("a", msg)
 	case "auto_cultivation":
-		ctx.Connection.SendCallback("onNpcMsg", 434, "Tính năng đang phát triển")
+		return nil, h.openAutoLoop(ctx, characterID, practiceNPC, autoPracticeTask)
 	case "potential_drug_use", "potential_drug_info", "potential_drug_count":
 		ctx.Connection.SendCallback("onNpcMsg", 1666, "Tính năng đang phát triển")
 	case "fishing_enter":
@@ -519,8 +519,8 @@ Sau khi tinh linh ở trạng thái {Thủ hộ} thì có thể tăng 5 thuộc 
 		ctx.Connection.SendCallback("onNpcMsg", 937, "Tính năng đang phát triển")
 	case "view_spirit_points":
 		ctx.Connection.SendCallback("a", "Điểm thần tu 100")
-	case "quest_spirit_929", "auto_spirit_929":
-		ctx.Connection.SendCallback("onNpcMsg", 929, "Tính năng đang phát triển")
+	case "auto_spirit_929":
+		return nil, h.openAutoLoop(ctx, characterID, divineNPC, autoDivineTask)
 	default:
 		h.logger.Warn("Unknown NPC script function", zap.String("func_id", funcID))
 	}

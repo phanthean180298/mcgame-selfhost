@@ -526,7 +526,7 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 
 		content := "Chào mừng người lữ khách phương xa, nơi đây là Quyến Cố Thành xinh đẹp!"
 		options := []map[string]interface{}{
-			{"label": "Nhiệm vụ và thần tu", "func": "quest_spirit_929"},
+			{"label": "Nhiệm vụ và thần tu", "func": npcInteractionFuncID(npcID)},
 			{"label": "Tự động thần tu", "func": "auto_spirit_929"},
 		}
 

@@ -75,4 +75,5 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("loopRepaire", h.LoopRepaire)
 	h.registerFindBack(dispatcher)
 	h.registerAutoTask(dispatcher)
+	h.registerAutoLoop(dispatcher)
 }
