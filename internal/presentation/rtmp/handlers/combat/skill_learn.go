@@ -12,6 +12,7 @@ import (
 	appskill "mcgame-server/internal/application/skill"
 	domainskill "mcgame-server/internal/domain/skill"
 	"mcgame-server/internal/infrastructure/rtmp"
+	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
 	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
@@ -74,6 +75,9 @@ func (h *Handler) pushSkillCost(ctx *rtmp.RPCContext, characterID int64) {
 	char, err := h.skillService.Character(ctx.Context, characterID)
 	if err != nil || ctx.Connection == nil {
 		return
+	}
+	if h.itemService != nil {
+		rtmputils.SendStatRefreshUPP(ctx, h.itemService, char)
 	}
 	ctx.Connection.SetExpSkill(char.Experience)
 	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{

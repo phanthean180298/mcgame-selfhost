@@ -27,6 +27,7 @@ type Service struct {
 	soulProvider         PetSoulProvider
 	gameDataManager      *gamedata.Manager
 	logger               *zap.Logger
+	ownerPassives        OwnerPassiveProvider
 }
 
 const (
@@ -520,6 +521,7 @@ func (s *Service) enrichPet(ctx context.Context, p *domainpet.Pet) {
 			p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.featureBonusProvider.RealSoulBonuses(ctx, p.CharacterID)))
 			p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.featureBonusProvider.MedalBonuses(ctx, p.CharacterID)))
 			p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.featureBonusProvider.PracticeBonuses(ctx, p.CharacterID)))
+			p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.ownerPassiveBonuses(ctx, p.CharacterID)))
 			if _, evolved := p.Feather(); evolved {
 				p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.featureBonusProvider.ContractBonuses(ctx, p.CharacterID)))
 			}

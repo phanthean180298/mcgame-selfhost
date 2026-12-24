@@ -20,6 +20,7 @@ Rule: numbers come from the client or the data tables. Anything else is listed u
 | Character runes | 34/59/60/62/63 a hundred times too small | raw / 100 | decoration panel |
 | Pet critical, combo, counter, death immunity | rounded to whole numbers | two decimals kept | pet panel |
 | Pet guard (Hộ Vệ) | gave no stats at all, wrong highest level, gold and token swapped | full formula, levels 5 and 30 | `docs/memory/pet-guard.md` |
+| Passive skills of the character (class, guild, magic weapon) | gave nothing | buff rows and text numbers count; target 1 reaches owner and pet | `docs/memory/passive-skills.md` |
 
 ## Checked, no difference found
 
@@ -28,7 +29,6 @@ Gear stars, side lines, gems, feathers, magic weapon growth, active sets, sublim
 
 ## Left to check
 
-- Passive skills of the character (class, guild, magic weapon): nothing adds them to the stats.
 - Heiyaoshi totals, class rank. Pets: aptitude, fusion, star growth, evolution and Vũ Hóa.
 - Pet property 14 is written to `finalPraDef`. It has to move to `finalDefy`, but only after the damage formula reads it (see below).
 - `namedFeatureProps` sends 41/42 (client: life steal, mana steal) to the final damage cut.
@@ -43,6 +43,7 @@ Gear stars, side lines, gems, feathers, magic weapon growth, active sets, sublim
 
 ## No original data (Phan decides)
 
+- HP of Dịch Cân Kinh and Hữu Dưỡng Thuật (level 6 to 10) and Kết Giới Tà Năng: the text says "a certain amount". None is given.
 - Titles: all 472 rows have an empty buff, so a title gives no stats.
 - Highest values of the Kỳ Linh lines are guesses. The client text also says no more than two Kỳ Linh pieces worn, which does not fit its bonus for twelve.
 - Whether stars raise the locked line too: the tip does not say, taken as no.
