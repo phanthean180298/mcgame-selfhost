@@ -160,6 +160,15 @@ Login and scene-enter payloads also need `showPetObj` when `showPetId > 0`; send
 - `player.character_items` has a unique constraint on `(character_id, slot_type, slot_index)`, so replace-equip flows need a temporary slot hop before moving the new item into the pet slot
 - deleting a pet should move equipped pet items back into the bag before deleting the pet row, otherwise those items become unreachable
 
+## Pet Equipment Stats (audit 2026-12-24)
+
+- Suits (`application/pet/suits.go`): lines count by the worst color of the pieces worn, blue half, purple full, best color double. Ordinary line n needs n+1 pieces; the exclusive slots 7 and 8 need both.
+- Suits can raise learned skills to a stronger form. The pet keeps the learned id; `Pet` shows the form in use (`skill_forms.go`), and battle orders accept either through `UsablePetSkill`.
+- A locked line is a percent of the piece's own main line and works only on a bound piece.
+- Each level a pet gains raises one random learned skill, at most to level 3 (`GrowPet`).
+- Passive skills add their buff row to the pet's stats. Special passives without a buff row have no effect yet.
+- Pet gear never loses durability: the client gives no rate.
+
 ## Pet Bind And Skill Delete Contract
 
 `bindedPetByPlayer` and `petDelSkill` are linked pet-panel RPCs.

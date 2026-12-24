@@ -175,6 +175,10 @@ func (m *Manager) GetAllSkills() []*models.SkillTemplate {
 	return m.cache.GetAllSkills()
 }
 
+func (m *Manager) GetEquipSuit(id int) *models.EquiptSuitTemplate {
+	return m.cache.GetEquipSuit(id)
+}
+
 func (m *Manager) GetCreatureSkills(cid int) []*models.CreatureSkillTemplate {
 	return m.cache.GetCreatureSkills(cid)
 }

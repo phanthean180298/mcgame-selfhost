@@ -204,7 +204,7 @@ func (tp *TurnProcessor) ProcessRound() *RoundResult {
 		StateChanges: make([]StateChange, 0),
 	}
 
-	tp.startRoundBuffs()
+	result.Actions = append(result.Actions, tp.startRoundBuffs()...)
 	tp.GenerateNPCCommands()
 	tp.decrementCooldowns()
 
@@ -260,19 +260,11 @@ func (tp *TurnProcessor) ProcessRound() *RoundResult {
 		turnResult := tp.statusManager.ProcessTurnStart(currentActor.ID, currentActor)
 		tp.accuracyModifiers[currentActor.ID] = turnResult.AccuracyModifier
 
-		if turnResult.DamageTaken > 0 {
-			currentActor.TakeDamage(turnResult.DamageTaken)
-			dotAction := &BattleAction{
-				Round:         tp.battle.CurrentRound,
-				ActorID:       currentActor.ID,
-				ActorPosition: currentActor.Position,
-				ActionType:    ActionTypeAuto,
-				TargetID:      currentActor.ID,
-				Damage:        turnResult.DamageTaken,
-				Effects:       []string{"dot"},
+		if statusActions := tp.statusActions(currentActor, turnResult); len(statusActions) > 0 {
+			for _, action := range statusActions {
+				result.Actions = append(result.Actions, action)
+				tp.battle.AddAction(action)
 			}
-			result.Actions = append(result.Actions, dotAction)
-			tp.battle.AddAction(dotAction)
 
 			if !currentActor.IsAlive {
 				if ended, winner := tp.battle.CheckVictory(); ended {
@@ -379,7 +371,7 @@ func (tp *TurnProcessor) ProcessNextActor() *RoundResult {
 	}
 
 	if !tp.roundStarted {
-		tp.startRoundBuffs()
+		result.Actions = append(result.Actions, tp.startRoundBuffs()...)
 		tp.GenerateNPCCommands()
 
 		tp.defendingIDs = make(map[string]bool)
@@ -418,19 +410,11 @@ func (tp *TurnProcessor) ProcessNextActor() *RoundResult {
 		turnResult := tp.statusManager.ProcessTurnStart(currentActor.ID, currentActor)
 		tp.accuracyModifiers[currentActor.ID] = turnResult.AccuracyModifier
 
-		if turnResult.DamageTaken > 0 {
-			currentActor.TakeDamage(turnResult.DamageTaken)
-			dotAction := &BattleAction{
-				Round:         tp.battle.CurrentRound,
-				ActorID:       currentActor.ID,
-				ActorPosition: currentActor.Position,
-				ActionType:    ActionTypeAuto,
-				TargetID:      currentActor.ID,
-				Damage:        turnResult.DamageTaken,
-				Effects:       []string{"dot"},
+		if statusActions := tp.statusActions(currentActor, turnResult); len(statusActions) > 0 {
+			for _, action := range statusActions {
+				result.Actions = append(result.Actions, action)
+				tp.battle.AddAction(action)
 			}
-			result.Actions = append(result.Actions, dotAction)
-			tp.battle.AddAction(dotAction)
 
 			if !currentActor.IsAlive {
 				if ended, winner := tp.battle.CheckVictory(); ended {

@@ -67,6 +67,8 @@ func copyCharStatsToParticipant(p *combat.Participant, c *character.Character) {
 	p.ResiDefy = int(c.FinalResiDefy)
 	p.EnhPhyHurt = int(c.FinalEnhPhyHurt)
 	p.EnhMagicHurt = int(c.FinalEnhMagicHurt)
+	p.DebuffHit = c.FinalDebuffSuccRate
+	p.DebuffResist = c.FinalResiDebuff
 	p.Ee = c.Ee
 	p.Ef = c.Ef
 	p.En = c.En
@@ -116,10 +118,7 @@ func (s *Service) buildPetParticipantFromPet(battlePet *domainpet.Pet, charID in
 	petParticipant.Hit = combatStats["hit"]
 	petParticipant.Dodge = combatStats["dodge"]
 	petParticipant.Critical = combatStats["critical"]
-	petParticipant.CriticalDmg = combatStats["criticalDmg"]
-	if petParticipant.CriticalDmg == 0 {
-		petParticipant.CriticalDmg = 150
-	}
+	petParticipant.CriticalDmg = combat.BaseCriticalDamage + domainpet.CriticalDamageBonus(combatStats["criticalDmg"])
 	petParticipant.Counter = combatStats["counter"]
 	petParticipant.Combo = combatStats["combo"]
 	petParticipant.Defy = combatStats["defy"]
@@ -131,6 +130,8 @@ func (s *Service) buildPetParticipantFromPet(battlePet *domainpet.Pet, charID in
 	petParticipant.ResiDefy = combatStats["resiDefy"]
 	petParticipant.EnhPhyHurt = combatStats["enhPhyHurt"]
 	petParticipant.EnhMagicHurt = combatStats["enhMagicHurt"]
+	petParticipant.DebuffHit = float64(combatStats["debuffHit"])
+	petParticipant.DebuffResist = float64(combatStats["debuffResist"])
 	petParticipant.EffStats = battlePet.Effective()
 	petParticipant.EntityType = combat.ParticipantTypePet
 	petParticipant.EntityID = battlePet.ID

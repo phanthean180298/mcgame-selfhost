@@ -47,7 +47,7 @@ func (h *Handler) PetBook(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 		return rtmp.ErrorToResponse(err), nil
 	}
 
-	_ = ctx.Connection.SendCallback("onUpdatePet", float64(result.Pet.ID), result.SlotKey, float64(result.SkillID))
+	_ = ctx.Connection.SendCallback("onUpdatePet", float64(result.Pet.ID), result.SlotKey, float64(result.Pet.ShownSkill(result.Slot)))
 	sendPetPropRefresh(ctx, result.Pet)
 
 	h.logger.Info("Pet learned skill from book",

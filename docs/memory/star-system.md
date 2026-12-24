@@ -2,9 +2,7 @@
 
 ## Scope
 
-Character zodiac stars — 12 zodiac signs × 12 levels = 144 catalog rows in `data.data_tbl_stars_template`. Each upgrade is gold-costed and time-gated. **Distinct from equipment star upgrade** (which lives in `internal/application/item/equip_stats.go` and applies per-item).
-
-Implementation reference: `docs/research/2026-05-05_02_STAR_SUBSYSTEM_RESEARCH.md` (Phase K1 research).
+Character zodiac stars — 12 zodiac signs × 12 levels = 144 catalog rows in `data.data_tbl_stars_template`. Each upgrade costs silver (the panel says "Số bạc"; bound or free silver by the player's setting) and is time-gated. **Distinct from equipment star upgrade** (which lives in `internal/application/item/equip_stats.go` and applies per-item).
 
 ## Storage
 
@@ -23,7 +21,7 @@ JSONB shape under `player.character_stat_features`:
   "2": {...}, ..., "12": {...} }
 ```
 
-`tid` is the catalog row id at the slot's current level. `finishDate` is unix-ms; `0`/absent means no upgrade in progress. `addition` is `float64` (was `int`; legacy 0 values are coerced to 1.0 on decode).
+`tid` is the catalog row id at the slot's current level, also while the next level is running: the client finds the next row from it. `finishDate` is unix-ms; `0`/absent means no upgrade in progress. `addition` is `float64` (was `int`; legacy 0 values are coerced to 1.0 on decode).
 
 ## StarPnt Currency
 
@@ -60,9 +58,9 @@ colorTier derivation: `for i, threshold in STAR_ADDITION_COLOR: if addition <= t
 - `service.go` — `Service` with `Load`, `Begin`, `Finish`, `Cancel`. Now includes `itemService *appitem.Service`, `rng *rand.Rand`. `SetItemService(svc)` setter. `StarSlot.Addition` is now `float64`.
 - `encoding.go` — JSONB ↔ `StarsState` codec. `defaultState()` uses `Addition: 1.0`. Decodes with legacy fallback: `if addition <= 0 { addition = 1.0 }`. Has `float64From()` helper.
 - `predef.go` — star constants from GamePredef.as: `starAdditionSuccessRates`, `starAdditionColorThresholds`, `starAdditionBasicMoney` (by star type 1–12), `starSpeedUpItemIDs`, `colorTierFromAddition()`.
-- `speedup.go` — `SpeedUp(ctx, charID, starType, itemID)`: consumes speed-up item (by itemID if >0 else by template), sets slot.FinishDate = now-1ms.
-- `addition.go` — `AddAddition(ctx, charID, starType, quantity, itemID)`: consumes `quantity` add-items by instance ID, charges silver = `round(BASIC_MONEY[starType] × 20 × rate × addition)`, rolls one Bernoulli trial vs `rate = min(BASIC_SUCCESS[tier] × quantity + ADD_SUCCESS[tier], 1.0)` (`computeAdditionRate` in `predef.go`). Quantity is clamped to `StarAdditionMaxQuantity = 9999`. On success `slot.Addition += 0.05`, capped at 5.0. Returns `*AddAdditionResult{Consumed, Rate, MoneyCost, …}`. Mirrors `StarAdditionPanel.as:651-700`.
-- `exchange.go` — `Exchange(ctx, charID, sourceItemID, targetTemplateID, num)`: consumes `num` of source item, awards `num` of target speed-up item (ItemTypeConsumable). Returns `*ExchangeResult`.
+- `speedup.go` — `SpeedUp(ctx, charID, SpeedUpRequest)`: the item must be the shard of that palace; each shard takes 5 minutes off (client `MINUS_TIME_PER_ITEM`), never more shards than needed.
+- `addition.go` — `AddAddition(ctx, charID, starType, quantity, itemID)`: consumes `quantity` of item 3315 (checked) by instance ID, charges silver = `round(BASIC_MONEY[starType] × 20 × rate × addition)`, rolls one Bernoulli trial vs `rate = min(BASIC_SUCCESS[tier] × quantity + ADD_SUCCESS[tier], 1.0)` (`computeAdditionRate` in `predef.go`). Quantity is clamped to `StarAdditionMaxQuantity = 9999`. On success `slot.Addition += 0.05`, capped at 5.0. Returns `*AddAdditionResult{Consumed, Rate, MoneyCost, …}`. Mirrors `StarAdditionPanel.as:651-700`.
+- `exchange.go` — `Exchange(ctx, charID, sourceItemID, targetTemplateID, num)`: consumes `num` of source item, awards `num` of target speed-up item (ItemTypeConsumable), always bound. Returns `*ExchangeResult`.
 
 ### RPC handlers
 
@@ -79,8 +77,8 @@ colorTier derivation: `for i, threshold in STAR_ADDITION_COLOR: if addition <= t
 
 `Handler` struct now has `itemService *appitem.Service` and `SetItemService(svc)` setter.
 
-`speedUpStarLvUp` args: `[starType, useItem (bool), num (int), itemID (int64)]`
-Response: `{"d": starsStateMap, "n": 1}` per `onSpeedUpStarLvUp`.
+`speedUpStarLvUp` args: `[starType, useAll (bool), num (int), itemID (int64)]`
+Response: `{"d": starsStateMap, "n": shardsUsed}` per `onSpeedUpStarLvUp`.
 
 `addStarAddition` args: `[starType, quantity (int), itemID (int64)]`. Handler caps `quantity` at `StarAdditionMaxQuantity = 9999` before invoking the service. Pushes `onAddStarAddition({t, f, n: consumed, d: slot})` and (on success) `onUPP` stat refresh.
 
@@ -89,7 +87,7 @@ Response: `{"flag": true, "finalNum": N, "finalNme": "...", "slotId": ID}`.
 
 ### Error messages in starErrorMessages slice
 
-New entries added: `ErrNoUpgradeItemForStar`, `ErrInsufficientSpeedItems`, `ErrInsufficientStarPnt`, `ErrAdditionItemRequired`, `ErrInsufficientAddItem`, `ErrAdditionMaxed`.
+New entries added: `ErrNoUpgradeItemForStar`, `ErrInsufficientSpeedItems`, `ErrAdditionItemRequired`, `ErrInsufficientAddItem`, `ErrAdditionMaxed`.
 
 ## Dispatcher rate limits
 
@@ -111,7 +109,7 @@ Both call sites (dev `runMonolithServer` and prod `runLineServer`) updated.
 
 ## Stat-bonus aggregation
 
-`statfeature.applyStarsBonus` (`internal/application/statfeature/character.go`) iterates star types 1–12 in the `FeatureStars` JSONB state. For each slot with `level > 0` it resolves `FindStarsTemplateByTypeAndLevel(starType, level)`, maps `AddProp` via `magicArrayPropToID`, and applies `template.AddValue * slot.addition` through `applyCharacterPropBonus`. Slot `tid` mirrors the client's `tid`-keyed lookup; the server uses `level` so an in-progress upgrade (Begin → Finish window) does not grant the next level's bonus prematurely.
+`statfeature.applyStarsBonus` (`internal/application/statfeature/character.go`) iterates star types 1–12 in the `FeatureStars` JSONB state. For each slot with `level > 0` it resolves `FindStarsTemplateByTypeAndLevel(starType, level)`, maps `AddProp` via `magicArrayPropToID`, and applies `template.AddValue * slot.addition`, rounded to two decimals as the panel shows, through `applyStarValue`. Hit, dodge and critical keep their fraction in the Final fields; battles use whole points. Slot `tid` mirrors the client's `tid`-keyed lookup; the server uses `level` so an in-progress upgrade (Begin → Finish window) does not grant the next level's bonus prematurely.
 
 `finishStarLvUp` and `addStarAddition` push `rtmputils.SendStatRefreshUPP` (`onUPP`) after a successful state change so the character panel's combat stats reflect the new bonus immediately. Star service exposes `LoadCharacter(ctx, charID)` to the handler for this fetch. Without the push the bonus is correct on the next stat refresh (combat, equipment change) but invisible in the panel until then.
 
@@ -130,4 +128,3 @@ Both call sites (dev `runMonolithServer` and prod `runLineServer`) updated.
 - Presentation: `internal/presentation/rtmp/handlers/star/{handler.go, speedup.go, addition.go, exchange.go}`
 - Auth handler: `internal/presentation/rtmp/handlers/auth/{handler.go, login.go}` (SetStarService, starsData/starPnt)
 - Wire-up: `cmd/gameserver/main.go` (two call sites)
-- Research: `docs/research/2026-05-05_02_STAR_SUBSYSTEM_RESEARCH.md`

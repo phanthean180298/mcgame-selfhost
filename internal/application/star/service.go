@@ -3,7 +3,8 @@
 // Star application service. Manages the 12-slot zodiac star upgrade lifecycle
 // (Begin/Finish/Cancel/SpeedUp/AddAddition/Exchange) backed by the shared
 // character_stat_features JSONB row keyed by feature_key="stars".
-// See docs/research/2026-05-05_02_STAR_SUBSYSTEM_RESEARCH.md for the full design.
+// The tid of a slot is the template of the level the star has now, also while the next
+// level is running, because the client looks up the next template from it.
 package star
 
 import (
@@ -11,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand"
+	"sync"
 	"time"
 
 	appitem "mcgame-server/internal/application/item"
@@ -32,14 +34,13 @@ var (
 	ErrLevelMismatch           = errors.New("template level does not advance current star level by exactly one")
 	ErrPlayerLevelTooLow       = errors.New("player level below star template requirement")
 	ErrTotalStarLevelTooLow    = errors.New("total star level below template requirement")
-	ErrInsufficientGold        = errors.New("insufficient gold for star upgrade")
+	ErrInsufficientSilver      = errors.New("insufficient silver")
 	ErrAnotherStarInProgress   = errors.New("another star is already upgrading")
 	ErrNoUpgradeInProgress     = errors.New("no upgrade in progress for this star type")
 	ErrUpgradeNotYetComplete   = errors.New("star upgrade timer has not elapsed")
 	ErrCharacterNotFound       = errors.New("character not found")
 	ErrNoUpgradeItemForStar    = errors.New("no speed-up item configured for this star type")
 	ErrInsufficientSpeedItems  = errors.New("not enough speed-up items")
-	ErrInsufficientStarPnt     = errors.New("not enough star points for addition")
 	ErrAdditionItemRequired    = errors.New("addition item required")
 	ErrInsufficientAddItem     = errors.New("not enough addition items")
 	ErrAdditionMaxed           = errors.New("star addition is already at maximum")
@@ -54,6 +55,7 @@ type Service struct {
 	logger          *zap.Logger
 	now             func() time.Time
 	rng             *rand.Rand
+	mu              sync.Mutex
 }
 
 func NewService(repo domainfeature.Repository, charRepo domainchar.Repository, gameDataManager *gamedata.Manager, logger *zap.Logger) *Service {
@@ -121,6 +123,9 @@ func (s *Service) Begin(ctx context.Context, charID int64, nextTemplateID int) (
 		return nil, ErrInvalidStarType
 	}
 
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	state, err := s.Load(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -133,8 +138,7 @@ func (s *Service) Begin(ctx context.Context, charID int64, nextTemplateID int) (
 			continue
 		}
 		if slot.FinishDate <= nowMs {
-			slot.Level++
-			slot.FinishDate = 0
+			s.completeLevel(slot)
 			stateDirty = true
 		}
 	}
@@ -165,12 +169,10 @@ func (s *Service) Begin(ctx context.Context, charID int64, nextTemplateID int) (
 		return nil, ErrLevelMismatch
 	}
 
-	char, err := s.charRepo.FindByID(ctx, charID)
+	cost := int64(tpl.ReqMoney)
+	char, err := s.canPay(ctx, charID, cost)
 	if err != nil {
 		return nil, err
-	}
-	if char == nil {
-		return nil, ErrCharacterNotFound
 	}
 	if char.Level < int(tpl.ReqLevel) {
 		return nil, ErrPlayerLevelTooLow
@@ -178,19 +180,11 @@ func (s *Service) Begin(ctx context.Context, charID int64, nextTemplateID int) (
 	if totalLevel(state) < int(tpl.ReqStarLevel) {
 		return nil, ErrTotalStarLevelTooLow
 	}
-	cost := int64(tpl.ReqMoney)
-	if char.Gold < cost {
-		return nil, ErrInsufficientGold
+	if err := s.pay(ctx, char, cost); err != nil {
+		return nil, err
 	}
 
-	char.Gold -= cost
-	if err := s.charRepo.Update(ctx, char); err != nil {
-		return nil, fmt.Errorf("star: deduct gold: %w", err)
-	}
-
-	finishMs := s.now().Add(time.Duration(tpl.ReqSeconds) * time.Second).UnixMilli()
-	slot.Tid = int(tpl.ID)
-	slot.FinishDate = finishMs
+	slot.FinishDate = s.now().Add(time.Duration(tpl.ReqSeconds) * time.Second).UnixMilli()
 
 	if err := s.save(ctx, charID, state); err != nil {
 		return nil, err
@@ -202,6 +196,9 @@ func (s *Service) Finish(ctx context.Context, charID int64, starType int) (Stars
 	if !validStarType(starType) {
 		return nil, ErrInvalidStarType
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	state, err := s.Load(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -214,8 +211,7 @@ func (s *Service) Finish(ctx context.Context, charID int64, starType int) (Stars
 		return nil, ErrUpgradeNotYetComplete
 	}
 
-	slot.Level++
-	slot.FinishDate = 0
+	s.completeLevel(slot)
 
 	if err := s.save(ctx, charID, state); err != nil {
 		return nil, err
@@ -227,6 +223,9 @@ func (s *Service) Cancel(ctx context.Context, charID int64, starType int) (Stars
 	if !validStarType(starType) {
 		return nil, ErrInvalidStarType
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	state, err := s.Load(ctx, charID)
 	if err != nil {
 		return nil, err

@@ -10,6 +10,7 @@ import (
 	domainbossloot "mcgame-server/internal/domain/bossloot"
 	domcombat "mcgame-server/internal/domain/combat"
 	domainitem "mcgame-server/internal/domain/item"
+	domainpet "mcgame-server/internal/domain/pet"
 	domquest "mcgame-server/internal/domain/quest"
 
 	"go.uber.org/zap"
@@ -110,7 +111,7 @@ func (s *Service) applyPetRewards(ctx context.Context, battle *domcombat.Battle,
 			continue
 		}
 
-		leveledUp := battlePet.GainExperience(petExp)
+		leveledUp := s.growBattlePet(ctx, battlePet, petExp)
 		if err := s.petRepo.Save(ctx, battlePet); err != nil {
 			s.logger.Warn("Failed to save pet rewards",
 				zap.Int64("pet_id", battlePet.ID),
@@ -124,6 +125,14 @@ func (s *Service) applyPetRewards(ctx context.Context, battle *domcombat.Battle,
 			zap.Bool("leveled_up", leveledUp),
 			zap.Int("new_level", battlePet.Level))
 	}
+}
+
+func (s *Service) growBattlePet(ctx context.Context, pet *domainpet.Pet, exp int64) bool {
+	exp += exp * int64(pet.BattleExpPercent()) / 100
+	if s.petService == nil {
+		return pet.GainExperience(exp)
+	}
+	return s.petService.GrowPet(ctx, pet, exp)
 }
 
 func (s *Service) ApplyItemDrops(ctx context.Context, battle *domcombat.Battle, result *domcombat.BattleResult) {

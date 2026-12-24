@@ -1,7 +1,7 @@
 // Open-sourced by BaoLT
 
 // AddAddition attempts to increase the star addition (tinh hoa) value for a slot.
-// Consumes `quantity` ITEM_TYPE_STAR_ADD (551) items and deducts bạc.
+// Consumes `quantity` of item 3315 (ITEM_TYPE_STAR_ADD, 551) and deducts silver.
 // Rate mirrors the client (StarAdditionPanel.as:651-700):
 //   tier  = colorTierFromAddition(slot.Addition)
 //   rate  = min(BASIC_SUCCESS[tier]*quantity + ADD_SUCCESS[tier], 1.0)
@@ -19,7 +19,11 @@ import (
 	pkgerrors "mcgame-server/pkg/errors"
 )
 
-const starAdditionMax = 5.0
+const (
+	starAdditionMax    = 5.0
+	starAdditionStep   = 0.05
+	starAdditionItemID = 3315
+)
 
 type AddAdditionResult struct {
 	State     StarsState
@@ -47,6 +51,16 @@ func (s *Service) AddAddition(ctx context.Context, charID int64, starType int, q
 		quantity = StarAdditionMaxQuantity
 	}
 
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	flower, err := s.itemService.GetItemByID(ctx, charID, itemID)
+	if err != nil || flower == nil || flower.TemplateID != starAdditionItemID {
+		return nil, ErrAdditionItemRequired
+	}
+	if flower.StackCount < quantity {
+		return nil, ErrInsufficientAddItem
+	}
 	state, err := s.Load(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -67,21 +81,9 @@ func (s *Service) AddAddition(ctx context.Context, charID int64, starType int, q
 	if basicMoney, ok := starAdditionBasicMoney[starType]; ok && basicMoney > 0 {
 		moneyCost = int64(math.Round(float64(basicMoney) * StarAdditionMoneyMultiplier * rate * slot.Addition))
 	}
-	if moneyCost > 0 {
-		char, err := s.charRepo.FindByID(ctx, charID)
-		if err != nil {
-			return nil, fmt.Errorf("star addition: load char: %w", err)
-		}
-		if char == nil {
-			return nil, ErrCharacterNotFound
-		}
-		if char.Money < moneyCost {
-			return nil, ErrInsufficientStarPnt
-		}
-		char.Money -= moneyCost
-		if err := s.charRepo.Update(ctx, char); err != nil {
-			return nil, fmt.Errorf("star addition: deduct money: %w", err)
-		}
+	char, err := s.canPay(ctx, charID, moneyCost)
+	if err != nil {
+		return nil, err
 	}
 
 	if _, _, err := s.itemService.ConsumeItemStackByID(ctx, charID, itemID, quantity); err != nil {
@@ -94,11 +96,15 @@ func (s *Service) AddAddition(ctx context.Context, charID int64, starType int, q
 		return nil, fmt.Errorf("star addition: consume add-item: %w", err)
 	}
 
+	if err := s.pay(ctx, char, moneyCost); err != nil {
+		return nil, err
+	}
+
 	oldAddition := slot.Addition
 	success := s.rng.Float64() < rate
 
 	if success {
-		slot.Addition = min(slot.Addition+0.05, starAdditionMax)
+		slot.Addition = roundAddition(min(slot.Addition+starAdditionStep, starAdditionMax))
 	}
 
 	if err := s.save(ctx, charID, state); err != nil {

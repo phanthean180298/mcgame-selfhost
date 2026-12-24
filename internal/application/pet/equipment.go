@@ -1,10 +1,12 @@
 // Open-sourced by BaoLT
 
 // Pet equipment application logic validates pet gear rules, keeps stable pet equip slot groups, and syncs stat bonuses.
+// A locked piece adds its locked line: the client shows it as a percentage of the main property.
 package pet
 
 import (
 	"context"
+	"math"
 
 	appitem "mcgame-server/internal/application/item"
 	domainitem "mcgame-server/internal/domain/item"
@@ -149,9 +151,7 @@ func (s *Service) EquipPetItem(ctx context.Context, charID int64, petID int64, i
 	}
 
 	p.SetEquipmentItemID(slot, item.ID)
-	s.syncPetEquipmentBonuses(ctx, p)
-	s.syncPetSkillBonuses(p)
-	p.RecalculateStats()
+	s.enrichPet(ctx, p)
 
 	if err := s.petRepo.Save(ctx, p); err != nil {
 		if displacedSnapshot != nil {
@@ -226,9 +226,7 @@ func (s *Service) UnequipPetItem(ctx context.Context, charID int64, petID int64,
 	item.MoveTo(domainitem.SlotTypeBag, bagSlot)
 
 	p.SetEquipmentItemID(slot, 0)
-	s.syncPetEquipmentBonuses(ctx, p)
-	s.syncPetSkillBonuses(p)
-	p.RecalculateStats()
+	s.enrichPet(ctx, p)
 
 	if err := s.petRepo.Save(ctx, p); err != nil {
 		_ = s.itemRepo.MoveItem(ctx, itemSnapshot.ItemID, itemSnapshot.SlotType, itemSnapshot.SlotIndex)
@@ -254,9 +252,12 @@ func (s *Service) UnequipPetItem(ctx context.Context, charID int64, petID int64,
 func (s *Service) syncPetEquipmentBonuses(ctx context.Context, p *domainpet.Pet) {
 	bonuses := domainpet.NewEquipmentStatBonuses()
 	stones := make([]domainitem.PetStone, 0)
+	pieces := make([]wornPetPiece, 0, domainpet.TotalPetEquipmentSlots)
 	if p == nil || s == nil || s.itemRepo == nil || s.gameDataManager == nil {
 		if p != nil {
 			p.SetEquipmentBonuses(bonuses)
+			p.SetStoneBonuses(domainpet.NewSkillStatBonuses())
+			p.SetSkillForms(nil)
 		}
 		return
 	}
@@ -277,6 +278,7 @@ func (s *Service) syncPetEquipmentBonuses(ctx context.Context, p *domainpet.Pet)
 			continue
 		}
 
+		pieces = append(pieces, wornPetPieceOf(slot, item, template))
 		addPetEquipmentItemBonuses(&bonuses, item, template)
 		for _, prop := range appitem.SublimationProps(s.gameDataManager, template, appitem.SublimationOf(item).Level) {
 			addPetEquipmentPropBonus(&bonuses, prop[0], prop[1])
@@ -285,7 +287,10 @@ func (s *Service) syncPetEquipmentBonuses(ctx context.Context, p *domainpet.Pet)
 			stones = append(stones, stone)
 		}
 	}
-	s.applyPetStones(p, stones)
+	stoneBonuses, stoneSkills := s.petStoneEffects(stones)
+	suitBonuses, suitColors := s.petSuitBonuses(pieces)
+	p.SetStoneBonuses(mergePetSkillBonuses(stoneBonuses, suitBonuses))
+	s.syncPetSkillForms(p, petSkillPowers{suitColors: suitColors, stones: stoneSkills})
 
 	p.SetEquipmentBonuses(bonuses)
 }
@@ -301,12 +306,7 @@ func addPetEquipmentItemBonuses(bonuses *domainpet.EquipmentStatBonuses, item *d
 		mainProp1 = int(template.MainProp1)
 		mainPropNum1 = int(template.MainPropNum1)
 	}
-	addPetEquipmentPropBonus(bonuses, mainProp1, mainPropNum1)
-
-	bindNum1 := petEquipmentItemPropValue(item.Properties, "bindMainPropNum1")
-	if bindNum1 > 0 {
-		addPetEquipmentPropBonus(bonuses, mainProp1, bindNum1)
-	}
+	addPetEquipmentPropBonus(bonuses, mainProp1, mainPropNum1+lockedLineBonus(item, mainPropNum1, "bindMainPropNum1"))
 
 	mainProp2 := petEquipmentItemPropValue(item.Properties, "mainProp2")
 	mainPropNum2 := petEquipmentItemPropValue(item.Properties, "mainPropNum2")
@@ -314,12 +314,7 @@ func addPetEquipmentItemBonuses(bonuses *domainpet.EquipmentStatBonuses, item *d
 		mainProp2 = int(template.MainProp2)
 		mainPropNum2 = int(template.MainPropNum2)
 	}
-	addPetEquipmentPropBonus(bonuses, mainProp2, mainPropNum2)
-
-	bindNum2 := petEquipmentItemPropValue(item.Properties, "bindMainPropNum2")
-	if bindNum2 > 0 {
-		addPetEquipmentPropBonus(bonuses, mainProp2, bindNum2)
-	}
+	addPetEquipmentPropBonus(bonuses, mainProp2, mainPropNum2+lockedLineBonus(item, mainPropNum2, "bindMainPropNum2"))
 
 	prop1 := petEquipmentItemPropValue(item.Properties, "prop1")
 	propNum1 := petEquipmentItemPropValue(item.Properties, "propNum1")
@@ -336,6 +331,13 @@ func addPetEquipmentItemBonuses(bonuses *domainpet.EquipmentStatBonuses, item *d
 		propNum2 = int(template.PropNum2)
 	}
 	addPetEquipmentPropBonus(bonuses, prop2, propNum2)
+}
+
+func lockedLineBonus(item *domainitem.Item, mainNumber int, key string) int {
+	if !item.IsBound {
+		return 0
+	}
+	return int(math.Round(float64(mainNumber) * float64(petEquipmentItemPropValue(item.Properties, key)) / 100))
 }
 
 func addPetEquipmentPropBonus(bonuses *domainpet.EquipmentStatBonuses, rawProp, value int) {
@@ -605,9 +607,7 @@ func (s *Service) movePetEquipmentToBag(ctx context.Context, p *domainpet.Pet) e
 		return nil
 	}
 
-	s.syncPetEquipmentBonuses(ctx, p)
-	s.syncPetSkillBonuses(p)
-	p.RecalculateStats()
+	s.enrichPet(ctx, p)
 
 	return s.petRepo.Save(ctx, p)
 }

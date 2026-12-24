@@ -37,12 +37,8 @@ func (h *Handler) petSkill(ctx context.Context, characterID, petID int64, skillI
 	if err != nil || pet == nil {
 		return 0, 0, false
 	}
-	for _, learned := range pet.LearnedSkillSlots() {
-		if learned.ID == skillID {
-			return learned.Level, pet.StoneSkill(skillID), true
-		}
-	}
-	return 0, 0, false
+	usable, known := h.petService.UsablePetSkill(pet, skillID)
+	return 1, usable, known
 }
 
 func (h *Handler) BattleUpdateCmd(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -374,7 +370,7 @@ func (h *Handler) parseCommands(ctx context.Context, cmdArray []interface{}, cha
 			continue
 		}
 		if command.ActionType == combatdomain.ClientActionSkill && command.SkillID > 0 {
-			level, stoneSkill, known := h.usableSkill(ctx, characterID, battle.GetParticipant(command.ActorID), command.SkillID)
+			level, usableSkill, known := h.usableSkill(ctx, characterID, battle.GetParticipant(command.ActorID), command.SkillID)
 			if !known {
 				h.logger.Warn("Rejected skill command: skill not known",
 					zap.Int64("character_id", characterID),
@@ -383,7 +379,7 @@ func (h *Handler) parseCommands(ctx context.Context, cmdArray []interface{}, cha
 				continue
 			}
 			command.SkillLevel = level
-			command.SkillID = stoneSkill
+			command.SkillID = usableSkill
 		}
 
 		commands = append(commands, command)

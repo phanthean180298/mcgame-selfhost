@@ -109,16 +109,18 @@ func (s *Service) seedDefaultPetSkills(p *domainpet.Pet) {
 		return
 	}
 	creatureSkills := s.gameDataManager.GetCreatureSkills(int(p.TemplateID))
-	for index, creatureSkill := range creatureSkills {
-		slot := index + 1
+	slot, seeded := 1, map[int]bool{}
+	for _, creatureSkill := range creatureSkills {
 		if slot > petSkillDefaultOpenSlots {
 			break
 		}
 		skillID := int(creatureSkill.Sid)
-		if skillID <= 0 {
+		if skillID <= 0 || seeded[skillID] {
 			continue
 		}
+		seeded[skillID] = true
 		setPetSkillSlotValue(p, slot, skillID)
+		slot++
 	}
 }
 

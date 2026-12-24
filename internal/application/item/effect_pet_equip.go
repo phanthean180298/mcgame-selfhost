@@ -1,10 +1,11 @@
 // Open-sourced by BaoLT
 
+// The materials of the pet equipment panel (types 512 and 513) do nothing when used from the bag:
+// they are only spent by the panel itself, so using one is refused and the item is kept.
 package item
 
 import (
 	"context"
-	"fmt"
 
 	"mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
@@ -12,38 +13,18 @@ import (
 	pkgerrors "mcgame-server/pkg/errors"
 )
 
-type petEquipLevelHandler struct {
-	itemService *Service
+const (
+	itemTypePetEquipLevel = 512
+	itemTypePetEquipColor = 513
+)
+
+type petEquipMaterialHandler struct{}
+
+func (h *petEquipMaterialHandler) CanHandle(tpl *models.ItemTemplateTemplate) bool {
+	itemType := int(tpl.Type)
+	return itemType == itemTypePetEquipLevel || itemType == itemTypePetEquipColor
 }
 
-func (h *petEquipLevelHandler) CanHandle(tpl *models.ItemTemplateTemplate) bool {
-	return int(tpl.Type) == 512
-}
-
-func (h *petEquipLevelHandler) Apply(ctx context.Context, uctx *UseContext, char *character.Character, it *domainitem.Item, tpl *models.ItemTemplateTemplate) (*ItemEffectResult, error) {
-	if uctx == nil || uctx.PetID <= 0 {
-		return nil, pkgerrors.ErrCannotUseItem
-	}
-
-	result := NewEffectResult()
-	result.Message = fmt.Sprintf("Đã nâng cấp trang bị pet bằng %s.", tpl.Name)
-	return result, nil
-}
-
-type petEquipColorHandler struct {
-	itemService *Service
-}
-
-func (h *petEquipColorHandler) CanHandle(tpl *models.ItemTemplateTemplate) bool {
-	return int(tpl.Type) == 513
-}
-
-func (h *petEquipColorHandler) Apply(ctx context.Context, uctx *UseContext, char *character.Character, it *domainitem.Item, tpl *models.ItemTemplateTemplate) (*ItemEffectResult, error) {
-	if uctx == nil || uctx.PetID <= 0 {
-		return nil, pkgerrors.ErrCannotUseItem
-	}
-
-	result := NewEffectResult()
-	result.Message = fmt.Sprintf("Đã thay đổi màu trang bị pet bằng %s.", tpl.Name)
-	return result, nil
+func (h *petEquipMaterialHandler) Apply(context.Context, *UseContext, *character.Character, *domainitem.Item, *models.ItemTemplateTemplate) (*ItemEffectResult, error) {
+	return nil, pkgerrors.ErrCannotUseItem
 }

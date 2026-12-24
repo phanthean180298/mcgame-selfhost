@@ -1,10 +1,9 @@
 // Open-sourced by BaoLT
 
-// SpeedUp instantly completes an in-progress star upgrade by consuming one
-// star-type-specific speed-up item (ITEM_TYPE_STAR_SPEED = 552).
-// If itemID > 0 that specific item instance is used; otherwise the first
-// matching carried item by template ID is used.
-// STAR_SPEED_UP_ITEM_IDS maps star type 1–12 to template IDs 3316–3327.
+// SpeedUp spends shards of the star's own palace (items 3316 to 3327) on a running
+// upgrade. Each shard takes five minutes off, as MINUS_TIME_PER_ITEM of the client's
+// StarSpeedUpPanel says. With useAll the whole stack is offered. No more shards are
+// taken than the remaining time needs.
 package star
 
 import (
@@ -15,50 +14,61 @@ import (
 	pkgerrors "mcgame-server/pkg/errors"
 )
 
-func (s *Service) SpeedUp(ctx context.Context, charID int64, starType int, itemID int64) (StarsState, error) {
-	if !validStarType(starType) {
-		return nil, ErrInvalidStarType
+const speedUpMsPerItem = 300000
+
+type SpeedUpRequest struct {
+	StarType int
+	UseAll   bool
+	Quantity int
+	ItemID   int64
+}
+
+func (s *Service) SpeedUp(ctx context.Context, charID int64, req SpeedUpRequest) (StarsState, int, error) {
+	if !validStarType(req.StarType) {
+		return nil, 0, ErrInvalidStarType
 	}
 	if s.itemService == nil {
-		return nil, fmt.Errorf("star speedup: item service not configured")
+		return nil, 0, fmt.Errorf("star speedup: item service not configured")
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 
 	state, err := s.Load(ctx, charID)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
-	slot := state[starType]
+	slot := state[req.StarType]
 	if slot == nil || slot.FinishDate <= 0 {
-		return nil, ErrNoUpgradeInProgress
+		return nil, 0, ErrNoUpgradeInProgress
 	}
-
-	itemTemplateID, ok := starSpeedUpItemIDs[starType]
-	if !ok {
-		return nil, ErrNoUpgradeItemForStar
+	shard, err := s.itemService.GetItemByID(ctx, charID, req.ItemID)
+	if err != nil || shard == nil || shard.TemplateID != starSpeedUpItemIDs[req.StarType] {
+		return nil, 0, ErrNoUpgradeItemForStar
 	}
-
-	if itemID > 0 {
-		_, _, err = s.itemService.ConsumeItemStackByID(ctx, charID, itemID, 1)
-		if err != nil {
-			if errors.Is(err, pkgerrors.ErrNotFound) {
-				return nil, ErrInsufficientSpeedItems
-			}
-			return nil, fmt.Errorf("star speedup: consume item: %w", err)
+	used := shardsToUse(req, shard.StackCount, slot.FinishDate-s.now().UnixMilli())
+	if used <= 0 {
+		return state, 0, nil
+	}
+	if _, _, err := s.itemService.ConsumeItemStackByID(ctx, charID, shard.ID, used); err != nil {
+		if errors.Is(err, pkgerrors.ErrInsufficientFunds) {
+			return nil, 0, ErrInsufficientSpeedItems
 		}
-	} else {
-		_, err = s.itemService.ConsumeCarriedItemsByTemplateID(ctx, charID, itemTemplateID, 1)
-		if err != nil {
-			if errors.Is(err, pkgerrors.ErrInsufficientFunds) {
-				return nil, ErrInsufficientSpeedItems
-			}
-			return nil, fmt.Errorf("star speedup: consume by template: %w", err)
-		}
+		return nil, 0, fmt.Errorf("star speedup: consume item: %w", err)
 	}
-
-	slot.FinishDate = s.now().UnixMilli() - 1
-
+	slot.FinishDate -= int64(used) * speedUpMsPerItem
 	if err := s.save(ctx, charID, state); err != nil {
-		return nil, err
+		return nil, 0, err
 	}
-	return state, nil
+	return state, used, nil
+}
+
+func shardsToUse(req SpeedUpRequest, stack int, remainingMs int64) int {
+	if remainingMs <= 0 {
+		return 0
+	}
+	needed := int((remainingMs + speedUpMsPerItem - 1) / speedUpMsPerItem)
+	if req.UseAll {
+		return min(stack, needed)
+	}
+	return min(req.Quantity, needed)
 }

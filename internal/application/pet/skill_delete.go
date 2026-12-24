@@ -56,8 +56,7 @@ func (s *Service) DeletePetSkill(ctx context.Context, charID int64, petID int64,
 	originalPet := clonePetSnapshot(p)
 
 	setPetSkillSlotValue(p, slot, 0)
-	s.syncPetSkillBonuses(p)
-	p.RecalculateStats()
+	s.enrichPet(ctx, p)
 
 	if err := s.petRepo.Save(ctx, p); err != nil {
 		return nil, err

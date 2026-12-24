@@ -397,7 +397,18 @@ func (c *Character) ApplyEquipmentBonuses(bonuses EquipmentStatBonuses) {
 	}
 
 	c.syncFinalFields()
+	c.addFractions(bonuses.Float)
 	applyFinalAdds(c, bonuses)
+}
+
+func fractionOf(value float64) float64 {
+	return value - math.Trunc(value)
+}
+
+func (c *Character) addFractions(values map[int]float64) {
+	c.FinalHit += fractionOf(values[PropHit])
+	c.FinalDodge += fractionOf(values[PropDodge])
+	c.FinalCritical += fractionOf(values[PropCritical])
 }
 
 func applyFinalAdds(c *Character, bonuses EquipmentStatBonuses) {
@@ -456,6 +467,8 @@ func (c *Character) addFlatBonus(propType, value int) {
 
 func (c *Character) addFloatBonus(propType int, value float64) {
 	switch propType {
+	case PropHit, PropDodge, PropCritical:
+		c.addFlatBonus(propType, int(value))
 	case PropDefy:
 		c.FinalDefy += value
 	case PropResiCritical:
@@ -463,7 +476,7 @@ func (c *Character) addFloatBonus(propType int, value float64) {
 	case PropDebuffHit:
 		c.FinalDebuffSuccRate += value
 	case PropDebuffResist:
-		c.FinalDebuffSuccRate += value
+		c.FinalResiDebuff += value
 	case PropFinalPhysReduce:
 		c.FinalPraDef += value
 	case PropFinalMagicReduce:

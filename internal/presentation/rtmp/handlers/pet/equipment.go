@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"mcgame-server/internal/infrastructure/rtmp"
+	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
 )
 
 func (h *Handler) PetEquipOn(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -40,6 +41,7 @@ func (h *Handler) PetEquipOn(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		_ = ctx.Connection.SendCallback("onMoveItem", float64(move.FromSID), float64(move.ToSID), float64(move.ItemID))
 	}
 	sendPetPropRefresh(ctx, result.Pet)
+	rtmputils.SendPetSkills(ctx.Connection, result.Pet)
 	_ = ctx.Connection.SendCallback("onPetEquipOn", map[string]interface{}{
 		"pid":    result.Pet.ID,
 		"pos":    result.Slot,
@@ -79,6 +81,7 @@ func (h *Handler) PetEquipOff(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	_ = ctx.Connection.SendCallback("onMoveItem", float64(result.Move.FromSID), float64(result.Move.ToSID), float64(result.Move.ItemID))
 	_ = ctx.Connection.SendCallback("onUpdatePet", float64(result.Pet.ID), slotKey, float64(0))
 	sendPetPropRefresh(ctx, result.Pet)
+	rtmputils.SendPetSkills(ctx.Connection, result.Pet)
 	_ = ctx.Connection.SendCallback("onPetEquipOff", map[string]interface{}{
 		"pid": result.Pet.ID,
 		"pos": result.Slot,

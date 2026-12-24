@@ -70,6 +70,10 @@ func (h *questItemEffectHandler) Apply(ctx context.Context, uctx *UseContext, ch
 		return runes.Apply(ctx, uctx, char, it, tpl)
 	}
 
+	if fairies := (&fairyBoxEffectHandler{service: h.service}); fairies.CanHandle(tpl) {
+		return fairies.Apply(ctx, uctx, char, it, tpl)
+	}
+
 	if stones := (&stoneBagEffectHandler{service: h.service}); stones.CanHandle(tpl) {
 		return stones.Apply(ctx, uctx, char, it, tpl)
 	}

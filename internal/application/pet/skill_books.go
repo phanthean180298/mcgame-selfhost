@@ -1,5 +1,7 @@
 // Open-sourced by BaoLT
 
+// Learning pet skills from books, and what learned skills add to the pet. Only passive skills
+// (kind 2) raise its stats: the buff of an active skill belongs to the turn it is used in.
 package pet
 
 import (
@@ -19,6 +21,7 @@ const (
 	PetSkillBookFailureLearn = 1
 	PetSkillBookFailureBook  = 2
 	PetSkillBookFailureInput = 3
+	passiveSkillKind         = 2
 )
 
 type PetSkillBookError struct {
@@ -107,8 +110,7 @@ func (s *Service) LearnSkillFromBook(ctx context.Context, charID int64, petID in
 
 	originalPet := clonePetSnapshot(p)
 	setPetSkillSlotValue(p, slot, skillTemplate.GetID())
-	s.syncPetSkillBonuses(p)
-	p.RecalculateStats()
+	s.enrichPet(ctx, p)
 
 	if err := s.petRepo.Save(ctx, p); err != nil {
 		return nil, err
@@ -153,12 +155,8 @@ func (s *Service) syncPetSkillBonuses(p *domainpet.Pet) {
 	}
 
 	for slot := 1; slot <= domainpet.TotalPetSkillSlots; slot++ {
-		skillID := petSkillSlotValue(p, slot)
-		if skillID <= 0 {
-			continue
-		}
-		skill := s.gameDataManager.GetSkill(skillID)
-		if skill == nil || int(skill.BuffID) <= 0 {
+		skill := s.gameDataManager.GetSkill(p.ShownSkill(slot))
+		if skill == nil || int(skill.Kind) != passiveSkillKind || int(skill.BuffID) <= 0 {
 			continue
 		}
 		buff := s.gameDataManager.GetBuff(int(skill.BuffID))
@@ -191,20 +189,11 @@ func addPetSkillBuffBonuses(bonuses *domainpet.SkillStatBonuses, buff *models.Bu
 }
 
 func applyPetBuffPropBonus(bonuses *domainpet.SkillStatBonuses, propID int, value float64, scaled bool) {
-	if bonuses == nil {
+	if scaled && scalableStoneProps[propID] {
+		bonuses.AddScaled(propID, value)
 		return
 	}
-
-	switch propID {
-	case 1, 2, 4, 5, 6, 7, 8, 9, 11:
-		if scaled {
-			bonuses.AddScaled(propID, value)
-			return
-		}
-		bonuses.AddDirect(propID, value)
-	case 10, 12, 13, 14, 15, 16, 17, 18, 19, 25, 34:
-		bonuses.AddDirect(propID, value)
-	}
+	bonuses.AddPassiveSkillProp(propID, value)
 }
 
 func (s *Service) petHasConflictingSkill(p *domainpet.Pet, learnedSkill *models.SkillTemplate) bool {

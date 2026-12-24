@@ -122,7 +122,7 @@ func TestStarBeginFinishLifecycle(t *testing.T) {
 		"req_level": 80, "req_money": 300, "req_seconds": 30, "req_star_level": 0,
 	}
 	mgr := loadStarManager(t, []map[string]interface{}{tplLevel1})
-	char := &domainchar.Character{ID: 42, Level: 80, Gold: 1000}
+	char := &domainchar.Character{ID: 42, Level: 80, MoneyBind: 1000}
 	repo := newFakeFeatureRepo()
 	charRepo := newFakeCharRepo(char)
 
@@ -134,15 +134,15 @@ func TestStarBeginFinishLifecycle(t *testing.T) {
 		t.Fatalf("Begin: %v", err)
 	}
 	slot := state[1]
-	if slot == nil || slot.Tid != 1 || slot.Level != 0 {
+	if slot == nil || slot.Tid != 0 || slot.Level != 0 {
 		t.Fatalf("unexpected slot after Begin: %+v", slot)
 	}
 	wantFinish := now.Add(30 * time.Second).UnixMilli()
 	if slot.FinishDate != wantFinish {
 		t.Fatalf("FinishDate = %d, want %d", slot.FinishDate, wantFinish)
 	}
-	if char.Gold != 700 {
-		t.Fatalf("Gold = %d, want 700", char.Gold)
+	if char.MoneyBind != 700 {
+		t.Fatalf("bound silver = %d, want 700", char.MoneyBind)
 	}
 
 	if _, err := svc.Finish(context.Background(), 42, 1); err == nil {
@@ -155,7 +155,7 @@ func TestStarBeginFinishLifecycle(t *testing.T) {
 		t.Fatalf("Finish: %v", err)
 	}
 	slot = state[1]
-	if slot.Level != 1 || slot.FinishDate != 0 {
+	if slot.Level != 1 || slot.Tid != 1 || slot.FinishDate != 0 {
 		t.Fatalf("unexpected slot after Finish: %+v", slot)
 	}
 }
@@ -167,7 +167,7 @@ func TestStarBeginRejectsConcurrentUpgrade(t *testing.T) {
 		{"id": 13, "type": 2, "level": 1, "req_level": 1, "req_money": 0, "req_seconds": 30, "req_star_level": 0},
 	}
 	mgr := loadStarManager(t, rows)
-	char := &domainchar.Character{ID: 42, Level: 80, Gold: 1000}
+	char := &domainchar.Character{ID: 42, Level: 80, MoneyBind: 1000}
 	svc := NewService(newFakeFeatureRepo(), newFakeCharRepo(char), mgr, zap.NewNop())
 	svc.now = func() time.Time { return now }
 
@@ -183,7 +183,7 @@ func TestStarBeginRejectsLevelMismatch(t *testing.T) {
 	mgr := loadStarManager(t, []map[string]interface{}{
 		{"id": 5, "type": 1, "level": 5, "req_level": 1, "req_money": 0, "req_seconds": 30, "req_star_level": 0},
 	})
-	char := &domainchar.Character{ID: 42, Level: 80, Gold: 1000}
+	char := &domainchar.Character{ID: 42, Level: 80, MoneyBind: 1000}
 	svc := NewService(newFakeFeatureRepo(), newFakeCharRepo(char), mgr, zap.NewNop())
 
 	if _, err := svc.Begin(context.Background(), 42, 5); err == nil {
@@ -196,7 +196,7 @@ func TestStarCancelClearsInProgress(t *testing.T) {
 	mgr := loadStarManager(t, []map[string]interface{}{
 		{"id": 1, "type": 1, "level": 1, "req_level": 1, "req_money": 0, "req_seconds": 30, "req_star_level": 0},
 	})
-	char := &domainchar.Character{ID: 42, Level: 80, Gold: 1000}
+	char := &domainchar.Character{ID: 42, Level: 80, MoneyBind: 1000}
 	svc := NewService(newFakeFeatureRepo(), newFakeCharRepo(char), mgr, zap.NewNop())
 	svc.now = func() time.Time { return now }
 

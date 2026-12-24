@@ -1,0 +1,208 @@
+// Open-sourced by BaoLT
+
+// Effects of round buffs that are more than a stat. Percent is the size and Chance the
+// odds of 100; the amounts come from the buff texts of the original data. The attack
+// procs look at one attack as a whole: one enemy that was hit is drawn and rolled once,
+// as the skill text says for group attacks and combos.
+package combat
+
+import "math"
+
+type RoundEffect int
+
+const (
+	EffectNone RoundEffect = iota
+	EffectHealFromAttack
+	EffectDebuffResist
+	EffectDebuffHit
+	EffectBreakDefence
+	EffectPoison
+	EffectBurnMana
+	EffectLostHPAttack
+	EffectReflect
+	EffectCutDamage
+	EffectSilence
+	EffectLifeSteal
+)
+
+const (
+	lostHPStep     = 0.2
+	behaviorIsHurt = 5
+	stateHurtHP    = "hHp"
+	stateHurtMP    = "hMp"
+	effectNameDot  = "dot"
+	effectNameHeal = "heal"
+	effectNameMana = "mana"
+	fullChance     = 100
+)
+
+func (p *Participant) effectPercent(effect RoundEffect) float64 {
+	total := 0.0
+	for _, buff := range p.activeEffects {
+		if buff.Effect == effect {
+			total += buff.Percent
+		}
+	}
+	return total
+}
+
+func shareOf(value int, percent float64) int {
+	return int(math.Round(float64(value) * percent / fullChance))
+}
+
+func (tp *TurnProcessor) attackerView(actor *Participant) *Participant {
+	percent := actor.effectPercent(EffectLostHPAttack)
+	if percent == 0 || actor.MaxHP <= 0 {
+		return actor
+	}
+	lost := float64(actor.MaxHP-actor.CurrentHP) / float64(actor.MaxHP)
+	percent *= math.Floor(lost/lostHPStep + 1e-9)
+	view := *actor
+	view.Attack += shareOf(actor.Attack, percent)
+	view.MagicAttack += shareOf(actor.MagicAttack, percent)
+	return &view
+}
+
+func (tp *TurnProcessor) defenderView(target *Participant) *Participant {
+	broken := tp.statusManager.powerOf(target.ID, StatusBrokenDefence)
+	if broken == 0 {
+		return target
+	}
+	view := *target
+	view.Defense -= shareOf(target.Defense, float64(broken))
+	return &view
+}
+
+func cutDamage(target *Participant, damage int) int {
+	return max(0, damage-shareOf(damage, target.effectPercent(EffectCutDamage)))
+}
+
+func (tp *TurnProcessor) healFromAttack(p *Participant) *BattleAction {
+	percent := p.effectPercent(EffectHealFromAttack)
+	if percent == 0 || !p.IsAlive || p.CurrentHP >= p.MaxHP {
+		return nil
+	}
+	return tp.healAction(p, shareOf(max(p.Attack, p.MagicAttack), percent))
+}
+
+func (tp *TurnProcessor) healAction(p *Participant, amount int) *BattleAction {
+	if amount <= 0 {
+		return nil
+	}
+	p.Heal(amount)
+	action := tp.selfAction(p, effectNameHeal)
+	action.Damage = -amount
+	action.TargetNewHP = p.CurrentHP
+	return action
+}
+
+func (tp *TurnProcessor) selfAction(p *Participant, effect string) *BattleAction {
+	return &BattleAction{
+		Round:          tp.battle.CurrentRound,
+		ActorID:        p.ID,
+		ActorPosition:  p.Position,
+		TargetID:       p.ID,
+		TargetPosition: p.Position,
+		ActionType:     ActionTypeAuto,
+		Effects:        []string{effect},
+	}
+}
+
+func (tp *TurnProcessor) hurtAction(p *Participant, damage int) []*BattleAction {
+	p.TakeDamage(damage)
+	action := tp.selfAction(p, effectNameDot)
+	action.BehaviorID = behaviorIsHurt
+	action.Damage = damage
+	action.TargetNewHP = p.CurrentHP
+	action.TargetState = map[string]interface{}{stateHurtHP: p.CurrentHP}
+	actions := []*BattleAction{action}
+	if !p.IsAlive {
+		death := tp.selfAction(p, "")
+		death.ActionType, death.Effects, death.IsNPC = ActionTypeDie, nil, p.IsNPC
+		actions = append(actions, death)
+	}
+	return actions
+}
+
+func (tp *TurnProcessor) afterAttack(actor *Participant, attack []*BattleAction) []*BattleAction {
+	struck := []*Participant{}
+	seen := map[string]bool{}
+	dealt, reflected := 0, 0
+	for _, action := range attack {
+		if action == nil || action.ActorID != actor.ID || action.IsMiss || action.Damage <= 0 {
+			continue
+		}
+		if action.ActionType != ActionTypeAttack && action.ActionType != ActionTypeSkill {
+			continue
+		}
+		target := tp.battle.GetParticipant(action.TargetID)
+		if target == nil || target.ID == actor.ID {
+			continue
+		}
+		dealt += action.Damage
+		reflected += shareOf(action.Damage, target.effectPercent(EffectReflect))
+		if !seen[target.ID] && target.IsAlive {
+			struck = append(struck, target)
+		}
+		seen[target.ID] = true
+	}
+	extra := []*BattleAction{}
+	if len(struck) > 0 && len(actor.activeEffects) > 0 {
+		tp.rollProcs(actor, struck[tp.rng.Intn(len(struck))], dealt/len(seen))
+	}
+	if heal := tp.healAfterHit(actor, dealt); heal != nil {
+		extra = append(extra, heal)
+	}
+	if reflected > 0 && actor.IsAlive {
+		extra = append(extra, tp.hurtAction(actor, reflected)...)
+	}
+	return extra
+}
+
+func (tp *TurnProcessor) healAfterHit(actor *Participant, dealt int) *BattleAction {
+	if !actor.IsAlive || actor.CurrentHP >= actor.MaxHP {
+		return nil
+	}
+	return tp.healAction(actor, shareOf(dealt, actor.effectPercent(EffectLifeSteal)))
+}
+
+func (tp *TurnProcessor) rollProcs(actor, target *Participant, damage int) {
+	for _, buff := range actor.activeEffects {
+		status, power := StatusNormal, int(buff.Percent)
+		switch buff.Effect {
+		case EffectBreakDefence:
+			status = StatusBrokenDefence
+		case EffectPoison:
+			status, power = StatusPoison, max(1, shareOf(damage, buff.Percent))
+		case EffectBurnMana:
+			status = StatusBurnMana
+		case EffectSilence:
+			status = StatusSilence
+		}
+		if status == StatusNormal || tp.rng.Float64()*fullChance >= buff.Chance {
+			continue
+		}
+		tp.statusManager.AddEffect(target.ID, NewStatusEffect(status, buff.Rounds, power, actor.ID))
+	}
+}
+
+func (tp *TurnProcessor) statusActions(actor *Participant, turn *TurnStartResult) []*BattleAction {
+	actions := []*BattleAction{}
+	if turn.ManaBurned > 0 && actor.CurrentMP > 0 {
+		actor.CurrentMP = max(0, actor.CurrentMP-turn.ManaBurned)
+		action := tp.selfAction(actor, effectNameMana)
+		action.BehaviorID = behaviorIsHurt
+		action.TargetState = map[string]interface{}{stateHurtMP: actor.CurrentMP}
+		actions = append(actions, action)
+	}
+	if turn.DamageTaken > 0 {
+		actions = append(actions, tp.hurtAction(actor, turn.DamageTaken)...)
+	}
+	return actions
+}
+
+func debuffRate(base float64, actor, target *Participant) float64 {
+	hit := actor.DebuffHit + actor.effectPercent(EffectDebuffHit)
+	resist := target.DebuffResist + target.effectPercent(EffectDebuffResist)
+	return base + (hit-resist)/fullChance
+}

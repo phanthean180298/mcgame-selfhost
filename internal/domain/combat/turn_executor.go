@@ -13,6 +13,11 @@ import (
 )
 
 func (tp *TurnProcessor) executeCommand(actor *Participant, cmd *BattleCommand) []*BattleAction {
+	actions := tp.runCommand(actor, cmd)
+	return append(actions, tp.afterAttack(actor, actions)...)
+}
+
+func (tp *TurnProcessor) runCommand(actor *Participant, cmd *BattleCommand) []*BattleAction {
 	switch cmd.ActionType {
 	case ClientActionAttack:
 		return tp.executeAttack(actor, cmd)
@@ -197,17 +202,14 @@ func (tp *TurnProcessor) executeHealSkill(actor *Participant, cmd *BattleCommand
 }
 
 func (tp *TurnProcessor) applySkillBuff(actor *Participant, targets []*Participant, info *SkillInfo) {
-	if rand.Float64() >= info.BuffRate {
-		return
-	}
-
+	roll := rand.Float64()
 	effectType := mapBuffIDToStatusEffect(info.BuffID)
 	if effectType == StatusNormal {
 		return
 	}
 
 	for _, target := range targets {
-		if !target.IsAlive {
+		if !target.IsAlive || roll >= debuffRate(info.BuffRate, actor, target) {
 			continue
 		}
 		effect := NewStatusEffect(effectType, info.BuffDuration, 0, actor.ID)

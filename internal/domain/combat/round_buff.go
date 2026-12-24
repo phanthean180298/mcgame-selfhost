@@ -2,7 +2,8 @@
 
 // Buffs that come back in a fixed cycle of rounds, such as the active skills of a
 // guarding fairy. The values before the first round are kept, so each round starts
-// from them and a buff that ran out leaves nothing behind.
+// from them and a buff that ran out leaves nothing behind. A buff with an Effect does
+// not raise a stat: round_effect.go reads it while the round is played.
 package combat
 
 import "mcgame-server/internal/domain/stats"
@@ -13,6 +14,8 @@ type RoundBuff struct {
 	Rounds  int
 	Prop    stats.PropID
 	Percent float64
+	Effect  RoundEffect
+	Chance  float64
 }
 
 func (b RoundBuff) activeIn(round int) bool {
@@ -22,35 +25,71 @@ func (b RoundBuff) activeIn(round int) bool {
 	return (round-1-b.Slot)%b.Cycle < b.Rounds
 }
 
-func (p *Participant) applyRoundBuffs(round int) {
-	if len(p.RoundBuffs) == 0 {
+func (p *Participant) roundField(prop stats.PropID) *int {
+	switch prop {
+	case stats.PropPhysAtk:
+		return &p.Attack
+	case stats.PropMagAtk:
+		return &p.MagicAttack
+	case stats.PropPhysDef:
+		return &p.Defense
+	case stats.PropMagDef:
+		return &p.MagicDefense
+	case stats.PropSpeed:
+		return &p.Speed
+	default:
+		return nil
+	}
+}
+
+func (p *Participant) keepRoundBase() {
+	if p.roundBase != nil {
 		return
 	}
-	if p.roundBase == nil {
-		p.roundBase = make(map[stats.PropID]int64, len(p.RoundBuffs))
-		for _, buff := range p.RoundBuffs {
+	p.roundBase = make(map[stats.PropID]int64, len(p.RoundBuffs))
+	for _, buff := range p.RoundBuffs {
+		if buff.Effect == EffectNone {
 			p.roundBase[buff.Prop] = p.EffStats.Get(buff.Prop)
 		}
 	}
+}
+
+func (p *Participant) applyRoundBuffs(round int) {
+	p.activeEffects = nil
+	if len(p.RoundBuffs) == 0 {
+		return
+	}
+	p.keepRoundBase()
 	percent := make(map[stats.PropID]float64, len(p.roundBase))
 	for _, buff := range p.RoundBuffs {
-		if buff.activeIn(round) {
+		switch {
+		case !buff.activeIn(round):
+		case buff.Effect == EffectNone:
 			percent[buff.Prop] += buff.Percent
+		default:
+			p.activeEffects = append(p.activeEffects, buff)
 		}
 	}
 	for prop, base := range p.roundBase {
 		value := int64(float64(base) * (100 + percent[prop]) / 100)
 		p.EffStats.Set(prop, value)
-		if prop == stats.PropSpeed {
-			p.Speed = int(value)
+		if field := p.roundField(prop); field != nil {
+			*field = int(value)
 		}
 	}
 }
 
-func (tp *TurnProcessor) startRoundBuffs() {
+func (tp *TurnProcessor) startRoundBuffs() []*BattleAction {
+	actions := []*BattleAction{}
 	for _, participant := range tp.battle.Participants {
-		if participant != nil {
-			participant.applyRoundBuffs(tp.battle.CurrentRound)
+		if participant == nil {
+			continue
+		}
+		participant.applyRoundBuffs(tp.battle.CurrentRound)
+		if action := tp.healFromAttack(participant); action != nil {
+			tp.battle.AddAction(action)
+			actions = append(actions, action)
 		}
 	}
+	return actions
 }

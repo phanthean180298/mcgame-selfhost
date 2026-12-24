@@ -19,6 +19,7 @@ Feature implemented on branch `feat/star-tinhcung`. Boss-fight side of the star 
 Key design decisions:
 
 - `starPnt per win = level × 10` (L1=10 to L12=120)
+- a win also gives one bound shard of that palace (template 3315 + sid), as the shard texts say; the number 1 is an estimate
 - Score = `100 - deaths*20 - clamp(elapsedSeconds/3, 0, 50)`, clamped [0,100]
 - Party: every member spends 1 attempt AND earns full starPnt on win
 - Gold cost to buy extra attempt = `(currentSmax - 4) * 10`

@@ -17,7 +17,9 @@ Nguồn: bảng số trong client gốc, lời hướng dẫn trong game, mô t�
 - **Lò Luyện Thần Bí**: trả theo bảng giá trong dữ liệu, luyện cả chồng, nhận cả đồ khóa.
 - **Thần khí**: tẩy luyện có tỉ lệ màu 50/30/18/2. Tẩy hàng loạt cần VIP. Mỗi dòng đạt tối đa được 1 sao. Chỉ số thần khí nay tính như bảng hiện nên nhân vật mạnh lên nhiều.
 - **Ấn Chương**: cấp Đồng Khắc Ấn lấy theo ấn chương thấp nhất trong 5 cái đang đeo. Mệnh Thạch cộng Nhẫn thay vì HP. "Giảm sát thương cuối" nay thật sự giảm sát thương, nên kết quả trận đánh thay đổi.
-- **Tiểu tiên**: bạo kích trưởng thành 5% (x10) và 1% (đủ cấp), 20 lần bồi dưỡng và 10 lần cho ăn mỗi ngày, độ no không tự giảm. Phần lớn kỹ năng chủ động không có số trong dữ liệu nên chưa có tác dụng.
+- **Tiểu tiên**: bạo kích trưởng thành 5% (x10) và 1% (đủ cấp), trưởng thành gốc 1/20 mỗi bậc, độ no không tự giảm, mua tinh linh khác 550 vàng. Kỹ năng chủ động nay lấy số từ mô tả gốc. Đốt pháp lực có hai số gốc khác nhau (5/8/13 ở kỹ năng, 10/15/20 ở trạng thái), máy chủ dùng số ở kỹ năng.
+- **Tinh cung**: tinh hoa tăng 0,05 mỗi lần thành công. Thắng một cung được 1 mảnh sao của cung đó (mô tả gốc nói có mảnh, không nói mấy mảnh), điểm tinh cung bằng cấp x 10, công thức điểm trận và giá mua thêm lượt cũng là ước lượng.
+- **Trang bị pet**: dòng khóa tính theo phần trăm của dòng chính trên chính món đó; mỗi cấp pet tăng ngẫu nhiên một kỹ năng đã học; độ bền không giảm vì không có tỉ lệ gốc.
 - **Thức tỉnh, Thăng Hoa**: mỗi lần thất bại cộng 1%, thiếu nguyên liệu tính 10 vàng một món.
 - **Phù văn**: mỗi thuộc tính tính một lần cho mỗi hồn khí và mỗi bên, phù văn pet chỉ cho pet xuất chiến.
 - **Chân hồn, đá pet, thiên phú, Mệnh Hồn**: tỉ lệ rút chia đều; thưởng chỉ cho pet xuất chiến; thắp sáng pha lê 50/40/30/20.
@@ -51,7 +53,7 @@ Giờ, cấp tối thiểu và cách chơi lấy từ lời hướng dẫn trong
 - World Cup, shop mê trận, shop giới hạn giờ, phúc lợi tháng: dữ liệu gốc không có vật phẩm và giá. Ám sát: bản gốc chỉ dùng ở liên máy chủ.
 - Ruột túi quà sự kiện: Kỳ Thạch (4693-4708) chỉ tìm được phần huy chương 50% (kế hoạch 3-1546 đến 3-1551); Tula (4751-4757) và Tiêu Trừ (5108-5113) không thấy trong dữ liệu. Các túi này phát được nhưng chưa mở được.
 - Không làm được vì thiếu dữ liệu: nhuộm cánh, đổi hình chuyển sinh, NPC giới thiệu, sách pet của hệ boss, nâng cấp cánh.
-- Không rõ bên trong: rương 4837, 5115-5131, 5217-5228, 5211-5214, 6524-6526, 6734, 1642, 1643, các túi chọn phù văn, đá, chân hồn.
+- Không rõ bên trong: túi kỹ năng tinh linh 6070 và 6669, tinh linh nhận được khi đủ 4 thẻ bài 4011-4014, rương 4837, 5115-5131, 5217-5228, 5211-5214, 6524-6526, 6734, 1642, 1643, các túi chọn phù văn, đá, chân hồn.
 - Vật phẩm cộng điểm không ghi số nên vẫn bị từ chối: 3815, 5343, 2796, 1083-1086, 1453, 4134, 5967, 5968, 6612, 4905, 4906.
 
 ## Viết xong nhưng chưa thử trong game

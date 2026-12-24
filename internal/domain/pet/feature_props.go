@@ -22,6 +22,16 @@ var namedFeatureProps = map[int]string{
 	72: "finalBreakReborn",
 }
 
+var passiveSkillDirectProps = map[int]bool{12: true, 15: true, 16: true, 17: true, 18: true, 19: true, 25: true}
+
+func (b *SkillStatBonuses) AddPassiveSkillProp(propID int, value float64) {
+	if passiveSkillDirectProps[propID] {
+		b.AddDirect(propID, value)
+		return
+	}
+	b.AddFeatureProp(propID, value)
+}
+
 func (b *SkillStatBonuses) AddFeatureProp(propID int, value float64) {
 	if directFeatureProps[propID] {
 		b.AddDirect(propID, value)

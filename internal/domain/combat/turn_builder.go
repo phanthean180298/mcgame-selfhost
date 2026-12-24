@@ -94,7 +94,8 @@ func (tp *TurnProcessor) buildDamageActions(
 			}
 		}
 
-		result := CalculateDamageWithPosition(actor, target, sk, accMod)
+		result := CalculateDamageWithPosition(tp.attackerView(actor), tp.defenderView(target), sk, accMod)
+		result.Damage = cutDamage(target, result.Damage)
 		if tp.defendingIDs[target.ID] {
 			result.Damage = result.Damage / 2
 			result.IsBlocked = true
@@ -319,7 +320,8 @@ func (tp *TurnProcessor) buildComboActions(
 		Multiplier:  sk.Multiplier * ComboDamageMulti,
 	}
 
-	comboResult := CalculateDamage(actor, target, comboSk)
+	comboResult := CalculateDamage(tp.attackerView(actor), tp.defenderView(target), comboSk)
+	comboResult.Damage = cutDamage(target, comboResult.Damage)
 	if tp.defendingIDs[target.ID] {
 		comboResult.Damage = comboResult.Damage / 2
 	}
@@ -393,7 +395,8 @@ func (tp *TurnProcessor) buildComboActions(
 }
 
 func (tp *TurnProcessor) buildCounterActions(counterAttacker, originalAttacker *Participant) []*BattleAction {
-	counterResult := CalculateCounterDamage(counterAttacker, originalAttacker)
+	counterResult := CalculateCounterDamage(tp.attackerView(counterAttacker), tp.defenderView(originalAttacker))
+	counterResult.Damage = cutDamage(originalAttacker, counterResult.Damage)
 
 	tp.logger.Debug("Counter damage calculated",
 		zap.Int("damage", counterResult.Damage),

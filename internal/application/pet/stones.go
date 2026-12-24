@@ -16,7 +16,7 @@ import (
 
 var scalableStoneProps = map[int]bool{1: true, 2: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true, 11: true}
 
-func (s *Service) applyPetStones(p *domainpet.Pet, stones []domainitem.PetStone) {
+func (s *Service) petStoneEffects(stones []domainitem.PetStone) (domainpet.SkillStatBonuses, map[int]int) {
 	bonuses := domainpet.NewSkillStatBonuses()
 	skills := map[int]int{}
 	for _, stone := range stones {
@@ -33,7 +33,7 @@ func (s *Service) applyPetStones(p *domainpet.Pet, stones []domainitem.PetStone)
 		}
 		addStonePassive(&bonuses, s.gameDataManager.GetBuff(int(skill.BuffID)))
 	}
-	p.SetStoneEffects(bonuses, skills)
+	return bonuses, skills
 }
 
 func addStonePassive(bonuses *domainpet.SkillStatBonuses, buff *models.BuffTemplate) {

@@ -154,6 +154,11 @@ func (v *view) step(a combat.BattleAction) (Step, bool) {
 		step.Kind, step.Target = StepDefeated, step.Place
 		v.hp[step.Place] = 0
 	case combat.ActionTypeAuto:
+		if a.Damage < 0 {
+			step.Kind, step.Target, step.Amount = StepHeal, step.Place, -a.Damage
+			v.hp[step.Place] = a.TargetNewHP
+			break
+		}
 		if !slices.Contains(a.Effects, "dot") {
 			return Step{}, false
 		}

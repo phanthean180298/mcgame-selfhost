@@ -163,7 +163,18 @@ func (s *Service) applyStarsBonus(bonuses *domainchar.EquipmentStatBonuses, stat
 		if !ok || addition <= 0 {
 			addition = 1.0
 		}
-		applyCharacterPropBonus(bonuses, propID, template.AddValue*addition)
+		applyStarValue(bonuses, propID, template.AddValue*addition)
+	}
+}
+
+func applyStarValue(bonuses *domainchar.EquipmentStatBonuses, propID int, value float64) {
+	value = math.Round(value*100) / 100
+	switch {
+	case domainchar.UsesFloatBonus(propID), propID == domainchar.PropHit,
+		propID == domainchar.PropDodge, propID == domainchar.PropCritical:
+		bonuses.AddFloat(propID, value)
+	default:
+		bonuses.AddFlat(propID, int(math.Round(value)))
 	}
 }
 

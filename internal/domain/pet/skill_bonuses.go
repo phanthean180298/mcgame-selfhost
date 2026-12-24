@@ -113,6 +113,10 @@ func (p *Pet) applySkillBonuses() {
 	}
 }
 
+func (p *Pet) BattleExpPercent() int {
+	return petCombatStatIntValue(p.Property, "petBattleExpPct")
+}
+
 func (p *Pet) SkillSlotValue(slot int) int {
 	if slot < 1 || slot > TotalPetSkillSlots {
 		return 0

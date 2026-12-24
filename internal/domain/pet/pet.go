@@ -58,7 +58,7 @@ type Pet struct {
 	SoulInfo         map[string]interface{}
 	skillBonuses     SkillStatBonuses
 	stoneBonuses     SkillStatBonuses
-	stoneSkills      map[int]int
+	skillForms       map[int]int
 	equipmentBonuses EquipmentStatBonuses
 
 	CreatedAt time.Time
@@ -265,6 +265,7 @@ func (p *Pet) RecalculateStats() {
 		"finalReduceHurt1", "finalReduceHurt2", "finalResiConfusion",
 		"finalResiCritical", "finalResiDefy", "finalResiDizzy", "finalResiLight",
 		"finalResiPoison", "finalResiRage", "finalResiSleep", "finalSleep",
+		"finalResiDebuff",
 	}
 	for _, k := range zeroKeys {
 		p.Property[k] = 0
@@ -336,6 +337,8 @@ func (p *Pet) GetCombatStats() map[string]int {
 		"resiDefy":     petCombatStatIntValue(p.Property, "finalResiDefy"),
 		"enhPhyHurt":   petCombatStatIntValue(p.Property, "finalEnhPhyHurt"),
 		"enhMagicHurt": petCombatStatIntValue(p.Property, "finalEnhMagicHurt"),
+		"debuffHit":    petCombatStatIntValue(p.Property, "finalDebuffSuccRate"),
+		"debuffResist": petCombatStatIntValue(p.Property, "finalResiDebuff"),
 	}
 }
 
@@ -362,7 +365,7 @@ func (p *Pet) Effective() stats.EffectiveStats {
 	}
 
 	es.Set(stats.PropCritRate, rate(cs["critical"]))
-	es.Set(stats.PropCritDmgBonus, max(0, int64(cs["criticalDmg"])-stats.BaseCritDmgPercent)*10)
+	es.Set(stats.PropCritDmgBonus, int64(CriticalDamageBonus(cs["criticalDmg"]))*10)
 
 	es.Set(stats.PropCounter, rate(cs["counter"]))
 	es.Set(stats.PropCombo, rate(cs["combo"]))
@@ -471,7 +474,7 @@ func (p *Pet) ToDTO() map[string]interface{} {
 	for i := 1; i <= 15; i++ {
 		key := fmt.Sprintf("skill%d", i)
 		if val, ok := p.Property[key]; ok {
-			dto[key] = val
+			dto[key] = p.shownSkillValue(val)
 		} else {
 			dto[key] = -1
 		}
@@ -485,6 +488,11 @@ func (p *Pet) ToDTO() map[string]interface{} {
 	prop := make(map[string]interface{})
 	for k, v := range p.Property {
 		prop[k] = v
+	}
+	for slot := 1; slot <= TotalPetSkillSlots; slot++ {
+		if value, ok := prop[petSkillSlotKey(slot)]; ok {
+			prop[petSkillSlotKey(slot)] = p.shownSkillValue(value)
+		}
 	}
 	prop["growRate"] = p.GrowRate
 	prop["growRateAdd"] = p.GrowRateAdd

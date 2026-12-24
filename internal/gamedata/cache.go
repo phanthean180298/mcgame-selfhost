@@ -1139,6 +1139,12 @@ func (c *Cache) GetSkillIDsByUseEnv(useEnv int) []int {
 	return out
 }
 
+func (c *Cache) GetEquipSuit(id int) *models.EquiptSuitTemplate {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.equipSuits[id]
+}
+
 func (c *Cache) GetCreatureSkills(cid int) []*models.CreatureSkillTemplate {
 	c.mu.RLock()
 	defer c.mu.RUnlock()

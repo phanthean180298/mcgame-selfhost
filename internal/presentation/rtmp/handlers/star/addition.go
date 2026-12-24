@@ -71,6 +71,7 @@ func (h *Handler) AddStarAddition(ctx *rtmp.RPCContext, args []interface{}) (int
 		"d": slotRecord,
 	}
 	_ = ctx.Connection.SendCallback("onAddStarAddition", payload)
+	h.pushBalances(ctx, charID)
 
 	if result.Success {
 		h.pushStatRefresh(ctx, charID)

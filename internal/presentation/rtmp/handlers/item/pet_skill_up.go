@@ -43,6 +43,6 @@ func (h *Handler) PetUpSkill(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		h.logger.Error("Failed to save an upgraded pet skill", zap.Int64("character_id", characterID), zap.Int64("pet_id", petID), zap.Error(err))
 		return nil, err
 	}
-	_ = ctx.Connection.SendCallback("onUpdatePet", float64(petID), plan.SlotKey, float64(plan.SkillID))
+	_ = ctx.Connection.SendCallback("onUpdatePet", float64(petID), plan.SlotKey, float64(plan.Pet.ShownSkill(int(slot))))
 	return true, nil
 }

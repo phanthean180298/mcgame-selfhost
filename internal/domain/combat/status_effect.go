@@ -24,6 +24,9 @@ const (
 	StatusSilence   StatusEffectType = 80
 	StatusRebellion StatusEffectType = 90
 	StatusStone     StatusEffectType = 100
+
+	StatusBrokenDefence StatusEffectType = 1001
+	StatusBurnMana      StatusEffectType = 1002
 )
 
 type StatusEffect struct {
@@ -74,6 +77,9 @@ func (e *StatusEffect) CanUseSkill() bool {
 func (e *StatusEffect) GetDamageOverTime(maxHP int) int {
 	switch e.Type {
 	case StatusPoison:
+		if e.Power > 0 {
+			return e.Power
+		}
 		return maxHP * 5 / 100
 	case StatusFire:
 		return e.Power
@@ -168,6 +174,15 @@ func (m *StatusEffectManager) HasEffect(participantID string, effectType StatusE
 	return false
 }
 
+func (m *StatusEffectManager) powerOf(participantID string, effectType StatusEffectType) int {
+	for _, e := range m.effects[participantID] {
+		if e.Type == effectType {
+			return e.Power
+		}
+	}
+	return 0
+}
+
 func (m *StatusEffectManager) CanAct(participantID string) bool {
 	for _, e := range m.effects[participantID] {
 		if !e.CanAct() {
@@ -225,6 +240,10 @@ func (m *StatusEffectManager) ProcessTurnStart(participantID string, p *Particip
 		dot := e.GetDamageOverTime(p.MaxHP)
 		if dot > 0 {
 			result.DamageTaken += dot
+		}
+
+		if e.Type == StatusBurnMana {
+			result.ManaBurned += p.CurrentMP * e.Power / 100
 		}
 
 		result.SpeedModifier *= e.GetSpeedModifier()
@@ -312,6 +331,7 @@ type TurnStartResult struct {
 	CanAct           bool
 	CanUseSkills     bool
 	DamageTaken      int
+	ManaBurned       int
 	WokeUp           bool
 	BlockingEffect   StatusEffectType
 	SpeedModifier    float64

@@ -319,7 +319,7 @@ func (h *Handler) updatePetBattleSkillSetting(ctx context.Context, charID int64,
 	if activePet == nil {
 		return pkgerrors.ErrNotFound
 	}
-	if !petHasSkill(activePet, skillID) {
+	if _, known := h.petService.UsablePetSkill(activePet, skillID); !known {
 		return pkgerrors.ErrNotFound
 	}
 
@@ -466,18 +466,6 @@ func mergeSettings(dst map[string]interface{}, src map[string]interface{}) {
 	for key, value := range src {
 		dst[key] = normalizeSettingValue(value)
 	}
-}
-
-func petHasSkill(activePet *domainpet.Pet, skillID int) bool {
-	if activePet == nil || activePet.Property == nil {
-		return false
-	}
-	for slot := 1; slot <= 15; slot++ {
-		if asInt(activePet.Property[fmt.Sprintf("skill%d", slot)]) == skillID {
-			return true
-		}
-	}
-	return false
 }
 
 func asInt(value interface{}) int {

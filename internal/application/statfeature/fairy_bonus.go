@@ -5,7 +5,8 @@
 // 20 to 40 percent by growth color, reduced when the satiety is under 75. Its passive
 // skills (type 11) raise the character by their buff row. Its active skills give the
 // owner a buff in battle: list position 1 starts in rounds 1, 6, 11, position 2 in
-// rounds 2, 7, 12 and so on, as the settings panel says.
+// rounds 2, 7, 12 and so on, as the settings panel says. A skill counts once per list,
+// as the client allows only one of a kind.
 package statfeature
 
 import (
@@ -134,6 +135,7 @@ func (s *Service) BattleRoundBuffs(ctx context.Context, charID int64) []combat.R
 	for _, skill := range s.fairySkills(fairy) {
 		learned[skill.CodeName] = skill
 	}
+	classID := s.classOf(ctx, charID)
 	buffs := make([]combat.RoundBuff, 0, fairySkillSlots)
 	for slot := 0; slot < fairySkillSlots; slot++ {
 		id, _ := intValue(list["c"+strconv.Itoa(slot)])
@@ -141,12 +143,16 @@ func (s *Service) BattleRoundBuffs(ctx context.Context, charID int64) []combat.R
 		if chosen == nil || learned[chosen.CodeName] == nil {
 			continue
 		}
-		buffs = append(buffs, s.roundBuffs(learned[chosen.CodeName], slot)...)
+		buffs = append(buffs, s.roundBuffs(learned[chosen.CodeName], slot, classID)...)
+		delete(learned, chosen.CodeName)
 	}
 	return buffs
 }
 
-func (s *Service) roundBuffs(skill *models.SkillTemplate, slot int) []combat.RoundBuff {
+func (s *Service) roundBuffs(skill *models.SkillTemplate, slot, classID int) []combat.RoundBuff {
+	if buff, ok := fairyEffectBuff(skill, slot, classID); ok {
+		return []combat.RoundBuff{buff}
+	}
 	buff := s.gameDataManager.GetBuff(int(skill.BuffID))
 	if buff == nil || int(skill.Type) == fairyPassiveType || int(buff.PercentFlag) != 1 {
 		return nil

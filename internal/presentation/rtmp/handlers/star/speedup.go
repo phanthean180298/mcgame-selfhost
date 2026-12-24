@@ -1,9 +1,8 @@
 // Open-sourced by BaoLT
 
 // SpeedUpStarLvUp RPC handler.
-// Args: starType (int), useItem (bool), numItems (int), itemID (int64).
-// Consumes one speed-up item for the given star type and sets finishDate to
-// now-1ms so Finish can be called immediately.
+// Args: starType (int), useAll (bool), quantity (int), itemID (int64).
+// Every shard takes five minutes off the running upgrade.
 // Response: {"d": starsStateMap, "n": itemsConsumed} per onSpeedUpStarLvUp.
 package star
 
@@ -23,8 +22,8 @@ func (h *Handler) SpeedUpStarLvUp(ctx *rtmp.RPCContext, args []interface{}) (int
 	if h.service == nil {
 		return errResponse("star service not configured"), nil
 	}
-	if len(args) < 1 {
-		return errResponse("missing starType argument"), nil
+	if len(args) < 4 {
+		return errResponse("missing arguments"), nil
 	}
 	starType, err := parseIntArg(args[0])
 	if err != nil {
@@ -35,18 +34,23 @@ func (h *Handler) SpeedUpStarLvUp(ctx *rtmp.RPCContext, args []interface{}) (int
 		return errResponse("invalid character id"), nil
 	}
 
-	var itemID int64
-	if len(args) >= 4 {
-		itemID = parseInt64Arg(args[3])
+	quantity, err := parseIntArg(args[2])
+	if err != nil {
+		return errResponse("invalid quantity argument"), nil
 	}
 
-	state, err := h.service.SpeedUp(ctx.Context, charID, starType, itemID)
+	state, used, err := h.service.SpeedUp(ctx.Context, charID, appstar.SpeedUpRequest{
+		StarType: starType,
+		UseAll:   parseBoolArg(args[1]),
+		Quantity: quantity,
+		ItemID:   parseInt64Arg(args[3]),
+	})
 	if err != nil {
 		h.logServiceError("speedUpStarLvUp", ctx, err)
 		return false, nil
 	}
 	return map[string]interface{}{
 		"d": appstar.StateToWire(state),
-		"n": 1,
+		"n": used,
 	}, nil
 }

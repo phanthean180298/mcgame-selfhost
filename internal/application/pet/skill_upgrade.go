@@ -54,8 +54,7 @@ func (s *Service) PlanPetSkillUpgrade(ctx context.Context, charID, petID int64, 
 
 func (s *Service) ApplyPetSkillUpgrade(ctx context.Context, slot int, plan *PetSkillUpgrade) error {
 	setPetSkillSlotValue(plan.Pet, slot, plan.SkillID)
-	s.syncPetSkillBonuses(plan.Pet)
-	plan.Pet.RecalculateStats()
+	s.enrichPet(ctx, plan.Pet)
 	return s.petRepo.Save(ctx, plan.Pet)
 }
 

@@ -133,8 +133,12 @@ type Participant struct {
 	DeathImmuneUsed bool
 	EffStats        stats.EffectiveStats
 
-	RoundBuffs []RoundBuff
-	roundBase  map[stats.PropID]int64
+	DebuffHit    float64
+	DebuffResist float64
+
+	RoundBuffs    []RoundBuff
+	activeEffects []RoundBuff
+	roundBase     map[stats.PropID]int64
 }
 
 func NewParticipant(id, name string, side Side, isNPC bool) *Participant {
@@ -405,6 +409,11 @@ func (a *BattleAction) ActionTypeToBehavior() int {
 		return 0
 	case ActionTypeTurnTo:
 		return 10110
+	case ActionTypeAuto:
+		if a.Damage < 0 {
+			return 0
+		}
+		return 3
 	default:
 		return 3
 	}

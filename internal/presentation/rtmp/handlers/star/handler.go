@@ -2,7 +2,6 @@
 
 // Star RPC handlers for the 12-slot zodiac star upgrade panel.
 // Registers begin/finish/cancel/speedUp/addAddition + pmStarExchage.
-// See docs/research/2026-05-05_02_STAR_SUBSYSTEM_RESEARCH.md.
 package star
 
 import (
@@ -69,6 +68,8 @@ func (h *Handler) BeginStarLvUp(ctx *rtmp.RPCContext, args []interface{}) (inter
 		h.logServiceError("beginStarLvUp", ctx, err)
 		return false, nil
 	}
+	h.pushStatRefresh(ctx, charID)
+	h.pushBalances(ctx, charID)
 	return appstar.StateToWire(state), nil
 }
 
@@ -100,6 +101,17 @@ func (h *Handler) FinishStarLvUp(ctx *rtmp.RPCContext, args []interface{}) (inte
 	}
 	h.pushStatRefresh(ctx, charID)
 	return appstar.StateToWire(state), nil
+}
+
+func (h *Handler) pushBalances(ctx *rtmp.RPCContext, charID int64) {
+	balances, err := h.service.Balances(ctx.Context, charID)
+	if err != nil {
+		h.logger.Warn("star: balances not sent", zap.Int64("character_id", charID), zap.Error(err))
+		return
+	}
+	if ctx.Connection != nil {
+		_ = ctx.Connection.SendCallback("onUPP", balances)
+	}
 }
 
 func (h *Handler) pushStatRefresh(ctx *rtmp.RPCContext, charID int64) {
@@ -214,14 +226,13 @@ var starErrorMessages = []struct {
 	{appstar.ErrLevelMismatch, "Cấp độ sao không khớp"},
 	{appstar.ErrPlayerLevelTooLow, "Cấp nhân vật chưa đủ"},
 	{appstar.ErrTotalStarLevelTooLow, "Tổng cấp sao chưa đủ"},
-	{appstar.ErrInsufficientGold, "Không đủ vàng"},
+	{appstar.ErrInsufficientSilver, "Không đủ bạc"},
 	{appstar.ErrAnotherStarInProgress, "Đang nâng cấp một sao khác"},
 	{appstar.ErrNoUpgradeInProgress, "Không có sao nào đang nâng cấp"},
 	{appstar.ErrUpgradeNotYetComplete, "Sao chưa nâng cấp xong"},
 	{appstar.ErrCharacterNotFound, "Không tìm thấy nhân vật"},
 	{appstar.ErrNoUpgradeItemForStar, "Không có vật phẩm tăng tốc cho sao này"},
 	{appstar.ErrInsufficientSpeedItems, "Không đủ vật phẩm tăng tốc"},
-	{appstar.ErrInsufficientStarPnt, "Không đủ bạc để nâng tinh hoa"},
 	{appstar.ErrAdditionItemRequired, "Cần vật phẩm tinh hoa"},
 	{appstar.ErrInsufficientAddItem, "Không đủ vật phẩm tinh hoa"},
 	{appstar.ErrAdditionMaxed, "Tinh hoa sao đã đạt mức tối đa"},
@@ -242,4 +253,7 @@ func (h *Handler) logServiceError(method string, ctx *rtmp.RPCContext, err error
 		zap.String("character_id", ctx.CharacterID),
 		zap.String("reason", msg),
 		zap.Error(err))
+	if ctx.Connection != nil {
+		_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", msg)
+	}
 }

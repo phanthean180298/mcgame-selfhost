@@ -31,6 +31,22 @@ type OfflineDelegationService struct {
 	petRepo  domainpet.Repository
 	logger   *zap.Logger
 	nowFn    func() time.Time
+	grower   PetGrower
+}
+
+type PetGrower interface {
+	GrowPet(ctx context.Context, p *domainpet.Pet, amount int64) bool
+}
+
+func (s *OfflineDelegationService) SetPetGrower(grower PetGrower) {
+	s.grower = grower
+}
+
+func (s *OfflineDelegationService) growPet(ctx context.Context, pet *domainpet.Pet, amount int64) bool {
+	if s.grower == nil {
+		return pet.GainExperience(amount)
+	}
+	return s.grower.GrowPet(ctx, pet, amount)
 }
 
 type OfflineCharacterClaimResult struct {
@@ -174,7 +190,7 @@ func (s *OfflineDelegationService) ClaimPetExp(ctx context.Context, characterID 
 	}
 
 	expGained := int64(math.Round(expPerHour * hoursToConsume))
-	leveledUp := pet.GainExperience(expGained)
+	leveledUp := s.growPet(ctx, pet, expGained)
 	char.LastActive = s.nowFn().Add(-time.Duration(remainingSeconds) * time.Second)
 
 	if err := s.petRepo.Save(ctx, pet); err != nil {

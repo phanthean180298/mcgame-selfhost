@@ -7,6 +7,7 @@ package pet
 
 import (
 	"context"
+	"unicode/utf8"
 
 	"mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
@@ -31,6 +32,7 @@ type Service struct {
 const (
 	defaultPetSlotOpenCost = 20
 	petSlotOpenItemID      = 326
+	maxPetNameLength       = 12
 )
 
 func NewService(petRepo domainpet.Repository, logger *zap.Logger) *Service {
@@ -280,7 +282,7 @@ func (s *Service) ChangeState(ctx context.Context, charID int64, petID int64, ne
 }
 
 func (s *Service) ChangeName(ctx context.Context, charID int64, petID int64, newName string) (*domainpet.Pet, error) {
-	if len(newName) < 1 || len(newName) > 20 {
+	if length := utf8.RuneCountInString(newName); length < 1 || length > maxPetNameLength {
 		return nil, pkgerrors.ErrInvalidInput
 	}
 
@@ -328,7 +330,7 @@ func (s *Service) GainExperience(ctx context.Context, charID int64, petID int64,
 		return nil, false, err
 	}
 
-	leveledUp := p.GainExperience(amount)
+	leveledUp := s.GrowPet(ctx, p, amount)
 
 	if err := s.petRepo.Save(ctx, p); err != nil {
 		return nil, false, err
