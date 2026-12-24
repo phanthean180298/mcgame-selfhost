@@ -66,3 +66,9 @@ Giờ, cấp tối thiểu và cách chơi lấy từ lời hướng dẫn trong
 2. Số ước lượng nào phải sửa, nhất là các tỉ lệ tốn vàng.
 3. Bên trong các rương chưa rõ ở trên.
 4. Ruột các túi quà của Kỳ Thạch, Tula và Tiêu Trừ.
+
+## Thử thật ngày 24/12 (máy chủ phụ, bản sao dữ liệu, 2 bot, máu quái giảm để thắng nhanh)
+
+- Chạy trọn vòng và nhận túi đúng một lần: Tiêu Trừ Khoái Lạc, Quảng Trường Kỳ Thạch, Chiến Trường Tula (lính, tháp, nhà chính, người đánh người), Ảo Cảnh Tầm Bảo (3 loại quái, rương, đủ 20 tầng), Hành Lang Vô Tận (11 tầng, túi hằng ngày).
+- Lỗi tìm được: tên trưởng nhóm trống trên bảng xếp hạng (đã sửa trong `team_event.go`).
+- Chưa đánh giá: độ khó thật của quái ở các sự kiện này, nhóm đông hơn 2 người, giao diện trong trình duyệt khi sự kiện đang chạy.

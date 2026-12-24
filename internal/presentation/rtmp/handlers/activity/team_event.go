@@ -41,6 +41,13 @@ func (h *Handler) eventTeam(ctx context.Context, character *domainchar.Character
 			leader = teamevent.Player{ID: member.CharID, Name: member.Name}
 		}
 	}
+	if leader.Name == "" {
+		head, err := h.characterRepo.FindByID(ctx, leader.ID)
+		if err != nil {
+			return leader, nil, err
+		}
+		leader.Name = head.Name
+	}
 	return leader, team, nil
 }
 
