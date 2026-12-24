@@ -382,7 +382,7 @@ func (h *Handler) EndBattle(ctx *rtmp.RPCContext, args []interface{}) (interface
 	}
 
 	var starInstanceResponse interface{}
-	var starShard map[string]interface{}
+	var starPrizes []map[string]interface{}
 	if battle.BattleType == combatdomain.BattleTypeStarInstance && characterID != 0 && h.starInstanceService != nil {
 		deaths := 0
 		for _, p := range battle.Participants {
@@ -405,7 +405,7 @@ func (h *Handler) EndBattle(ctx *rtmp.RPCContext, args []interface{}) (interface
 			if win {
 				rVal = 1
 				_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"starPnt": siResult.NewStarPnt})
-				starShard = h.grantStarShard(ctx.Context, characterID, battle.WarMapSid)
+				starPrizes = h.giveStarPrizes(ctx, characterID, battle.WarMapSid, battle.WarMapLevel)
 			}
 			starInstanceResponse = map[string]interface{}{
 				"r": rVal,
@@ -430,9 +430,9 @@ func (h *Handler) EndBattle(ctx *rtmp.RPCContext, args []interface{}) (interface
 		}
 	}
 	rewardDTO := result.ToDTOForCharacter(characterID)
-	if starShard != nil {
+	if len(starPrizes) > 0 {
 		items, _ := rewardDTO["items"].([]map[string]interface{})
-		rewardDTO["items"] = append(items, starShard)
+		rewardDTO["items"] = append(items, starPrizes...)
 	}
 	playerParticipant := battle.GetParticipant(fmt.Sprintf("%d", characterID))
 	if playerParticipant != nil {

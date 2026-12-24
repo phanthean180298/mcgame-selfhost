@@ -11,6 +11,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math/rand/v2"
 	"time"
 
 	appstar "mcgame-server/internal/application/star"
@@ -22,6 +23,11 @@ import (
 
 const (
 	featureKeyStarInstance = "star_instance"
+
+	ClickAccepted   = 1
+	ClickNotAllowed = -2
+	ClickNoPrevious = -3
+	ClickNoAttempts = -5
 )
 
 var (
@@ -41,6 +47,8 @@ type Service struct {
 	starService *appstar.Service
 	nowFunc     func() time.Time
 	logger      *zap.Logger
+	prizes      prizeParts
+	autoRuns    autoRunParts
 }
 
 func NewService(charRepo domainchar.Repository, featureRepo domainfeature.Repository, starService *appstar.Service, logger *zap.Logger) *Service {
@@ -53,6 +61,7 @@ func NewService(charRepo domainchar.Repository, featureRepo domainfeature.Reposi
 		starService: starService,
 		nowFunc:     time.Now,
 		logger:      logger,
+		prizes:      prizeParts{roll: rand.Float64},
 	}
 }
 
@@ -66,6 +75,7 @@ type ClickResult struct {
 	Code         int
 	OffenderID   int64
 	OffenderName string
+	LeaderUsed   int
 }
 
 type BattleEndResult struct {
@@ -100,6 +110,38 @@ func (s *Service) saveState(ctx context.Context, charID int64, state *WarMapStat
 		FeatureKey:  featureKeyStarInstance,
 		State:       state.ToMap(),
 	})
+}
+
+func (s *Service) dailyState(ctx context.Context, charID int64) (*WarMapState, error) {
+	state, err := s.loadState(ctx, charID)
+	if err != nil {
+		return nil, err
+	}
+	state.MaybeResetForCycle(s.currentCycle())
+	return state, nil
+}
+
+func (s *Service) character(ctx context.Context, charID int64) (*domainchar.Character, error) {
+	char, err := s.charRepo.FindByID(ctx, charID)
+	if err != nil {
+		return nil, fmt.Errorf("star_instance: load character: %w", err)
+	}
+	if char == nil {
+		return nil, ErrCharacterNotFound
+	}
+	return char, nil
+}
+
+func (s *Service) hasStar(ctx context.Context, charID int64, sid, level int) (bool, error) {
+	if s.starService == nil {
+		return true, nil
+	}
+	stars, err := s.starService.Load(ctx, charID)
+	if err != nil {
+		return false, err
+	}
+	slot := stars[sid]
+	return slot != nil && slot.Level >= level, nil
 }
 
 func (s *Service) GetWarMap(ctx context.Context, charID int64) (*WarMapState, error) {
@@ -186,7 +228,6 @@ func (s *Service) ClickWarMap(ctx context.Context, leaderID int64, partyIDs []in
 		char   *domainchar.Character
 	}
 
-	cycle := s.currentCycle()
 	loaded := make([]memberState, 0, len(memberIDs))
 
 	for _, charID := range memberIDs {
@@ -195,28 +236,26 @@ func (s *Service) ClickWarMap(ctx context.Context, leaderID int64, partyIDs []in
 			return nil, err
 		}
 		if char == nil {
-			return &ClickResult{Code: -5, OffenderID: charID, OffenderName: ""}, nil
+			return &ClickResult{Code: ClickNotAllowed, OffenderID: charID}, nil
 		}
 
-		if s.starService != nil {
-			starsState, err := s.starService.Load(ctx, charID)
-			if err != nil {
-				return nil, err
-			}
-			slot := starsState[sid]
-			if slot == nil || slot.Level < level {
-				return &ClickResult{Code: -2, OffenderID: charID, OffenderName: char.Name}, nil
-			}
-		}
-
-		wmState, err := s.loadState(ctx, charID)
+		hasStar, err := s.hasStar(ctx, charID, sid, level)
 		if err != nil {
 			return nil, err
 		}
-		wmState.MaybeResetForCycle(cycle)
+		if !hasStar {
+			return &ClickResult{Code: ClickNotAllowed, OffenderID: charID, OffenderName: char.Name}, nil
+		}
 
+		wmState, err := s.dailyState(ctx, charID)
+		if err != nil {
+			return nil, err
+		}
+		if level > WarMapLevelMin && wmState.Scores[level-1][sid] <= 0 {
+			return &ClickResult{Code: ClickNoPrevious, OffenderID: charID, OffenderName: char.Name}, nil
+		}
 		if wmState.DailyUsed >= wmState.DailyMax {
-			return &ClickResult{Code: -3, OffenderID: charID, OffenderName: char.Name}, nil
+			return &ClickResult{Code: ClickNoAttempts, OffenderID: charID, OffenderName: char.Name}, nil
 		}
 
 		loaded = append(loaded, memberState{charID: charID, name: char.Name, state: wmState, char: char})
@@ -236,7 +275,7 @@ func (s *Service) ClickWarMap(ctx context.Context, leaderID int64, partyIDs []in
 		}
 	}
 
-	return &ClickResult{Code: 1}, nil
+	return &ClickResult{Code: ClickAccepted, LeaderUsed: loaded[0].state.DailyUsed}, nil
 }
 
 func (s *Service) OnBattleEnd(ctx context.Context, charID int64, sid, level, deaths int, elapsedSec int64, win bool) (*BattleEndResult, error) {
@@ -258,7 +297,7 @@ func (s *Service) OnBattleEnd(ctx context.Context, charID int64, sid, level, dea
 	newStarPnt := 0
 
 	if win {
-		score = ComputeScore(deaths, elapsedSec)
+		score = max(ComputeScore(deaths, elapsedSec), leastWinScore)
 		existing := state.Scores[level][sid]
 		if float64(score) > existing {
 			state.Scores[level][sid] = float64(score)

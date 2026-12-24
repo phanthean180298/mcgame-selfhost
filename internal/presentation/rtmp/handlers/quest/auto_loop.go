@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	appquest "mcgame-server/internal/application/quest"
+	appstarinstance "mcgame-server/internal/application/starinstance"
 	"mcgame-server/internal/infrastructure/rtmp"
 
 	"go.uber.org/zap"
@@ -31,6 +32,7 @@ func (h *Handler) registerAutoLoop(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("taskSweepCancel", h.autoLoopCall(h.cancelAutoLoop))
 	dispatcher.Register("taskFinishByGold", h.autoLoopCall(h.finishAutoLoopByGold))
 	dispatcher.Register("taskSweepLeftTimeCheck", h.AutoLoopGold)
+	dispatcher.Register("initTaskSweepPanelByClient", h.OpenPalaceRun)
 }
 
 func AutoLoopPanel(view *appquest.AutoLoopView) map[string]interface{} {
@@ -67,13 +69,34 @@ func (h *Handler) autoLoopCall(step autoLoopStep) rtmp.HandlerFunc {
 		if err != nil {
 			return nil, nil
 		}
-		result, err := step(ctx, characterID, taskID)
+		result, err := h.sweepStep(ctx, characterID, taskID, args, step)
 		if err != nil {
-			h.logger.Warn("auto loop refused", zap.String("method", ctx.Method), zap.Int64("character_id", characterID), zap.Int("task", taskID), zap.Error(err))
-			return nil, ctx.Connection.SendCallback("onRedMsg", err.Error())
+			return h.refuseSweep(ctx, characterID, taskID, err)
 		}
 		return result, nil
 	}
+}
+
+func (h *Handler) sweepStep(ctx *rtmp.RPCContext, characterID int64, taskID int, args []interface{}, step autoLoopStep) (interface{}, error) {
+	if h.palaceRuns == nil {
+		return step(ctx, characterID, taskID)
+	}
+	if _, palace := appstarinstance.PalaceOfTask(taskID); palace {
+		return h.palaceCall(ctx, characterID, taskID, args)
+	}
+	running, err := h.palaceRuns.AutoRunning(ctx.Context, characterID)
+	if err != nil {
+		return nil, err
+	}
+	if running {
+		return nil, appquest.ErrAutoLoopRunning
+	}
+	return step(ctx, characterID, taskID)
+}
+
+func (h *Handler) refuseSweep(ctx *rtmp.RPCContext, characterID int64, taskID int, reason error) (interface{}, error) {
+	h.logger.Warn("auto run refused", zap.String("method", ctx.Method), zap.Int64("character_id", characterID), zap.Int("task", taskID), zap.Error(reason))
+	return nil, ctx.Connection.SendCallback("onRedMsg", reason.Error())
 }
 
 func (h *Handler) startAutoLoop(ctx *rtmp.RPCContext, characterID int64, taskID int) (interface{}, error) {
@@ -119,7 +142,13 @@ func (h *Handler) AutoLoopGold(ctx *rtmp.RPCContext, _ []interface{}) (interface
 	if err != nil {
 		return nil, err
 	}
-	gold, err := h.questService.AutoLoopGold(ctx.Context, characterID)
+	gold, err := int64(0), error(nil)
+	if h.palaceRuns != nil {
+		gold, err = h.palaceRuns.AutoRunGold(ctx.Context, characterID)
+	}
+	if err == nil && gold == 0 {
+		gold, err = h.questService.AutoLoopGold(ctx.Context, characterID)
+	}
 	if err != nil {
 		return nil, err
 	}

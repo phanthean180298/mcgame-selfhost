@@ -68,6 +68,11 @@ func (s *Service) ViewAutoLoop(ctx context.Context, charID int64, taskID int) (*
 	return view, nil
 }
 
+func (s *Service) AutoLoopRunning(ctx context.Context, charID int64) (bool, error) {
+	_, state, err := s.loadAutoLoop(ctx, charID)
+	return state.Task > 0, err
+}
+
 func (s *Service) mayAutoLoop(ctx context.Context, charID int64, task autoLoopTask, state autoLoopState) error {
 	if state.Task > 0 {
 		return ErrAutoLoopRunning

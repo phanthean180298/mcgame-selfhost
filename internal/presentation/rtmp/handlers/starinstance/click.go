@@ -5,6 +5,7 @@ package starinstance
 
 import (
 	appactivity "mcgame-server/internal/application/activity"
+	appstarinstance "mcgame-server/internal/application/starinstance"
 	"mcgame-server/internal/infrastructure/rtmp"
 
 	"go.uber.org/zap"
@@ -44,7 +45,7 @@ func (h *Handler) ClickWarMap(ctx *rtmp.RPCContext, args []any) (any, error) {
 		return map[string]any{"c": 0}, nil
 	}
 
-	if result.Code != 1 {
+	if result.Code != appstarinstance.ClickAccepted {
 		resp := map[string]any{
 			"c": result.Code,
 			"d": map[string]any{
@@ -62,7 +63,7 @@ func (h *Handler) ClickWarMap(ctx *rtmp.RPCContext, args []any) (any, error) {
 
 	if ctx.Connection != nil {
 		_ = ctx.Connection.SendCallback("updateWarMapStatus", map[string]any{
-			"snum": 1,
+			"snum": result.LeaderUsed,
 		})
 	}
 

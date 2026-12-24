@@ -18,7 +18,7 @@ Nguồn: bảng số trong client gốc, lời hướng dẫn trong game, mô t�
 - **Thần khí**: tẩy luyện có tỉ lệ màu 50/30/18/2. Tẩy hàng loạt cần VIP. Mỗi dòng đạt tối đa được 1 sao. Chỉ số thần khí nay tính như bảng hiện nên nhân vật mạnh lên nhiều.
 - **Ấn Chương**: cấp Đồng Khắc Ấn lấy theo ấn chương thấp nhất trong 5 cái đang đeo. Mệnh Thạch cộng Nhẫn thay vì HP. "Giảm sát thương cuối" nay thật sự giảm sát thương, nên kết quả trận đánh thay đổi.
 - **Tiểu tiên**: bạo kích trưởng thành 5% (x10) và 1% (đủ cấp), trưởng thành gốc 1/20 mỗi bậc, độ no không tự giảm, mua tinh linh khác 550 vàng. Kỹ năng chủ động nay lấy số từ mô tả gốc. Đốt pháp lực có hai số gốc khác nhau (5/8/13 ở kỹ năng, 10/15/20 ở trạng thái), máy chủ dùng số ở kỹ năng.
-- **Tinh cung**: tinh hoa tăng 0,05 mỗi lần thành công. Thắng một cung được 1 mảnh sao của cung đó (mô tả gốc nói có mảnh, không nói mấy mảnh), điểm tinh cung bằng cấp x 10, công thức điểm trận và giá mua thêm lượt cũng là ước lượng.
+- **Tinh cung**: tinh hoa tăng 0,05 mỗi lần thành công. Phần thưởng mỗi cung lấy đúng bảng gốc (144 ải, không còn ước lượng). Điểm tinh cung bằng cấp x 10, công thức điểm trận và giá mua thêm lượt cũng là ước lượng. Tự động đánh Tinh Cung: thời gian, giá vàng, điều kiện theo bản gốc; kinh nghiệm và bạc khóa mỗi trận bằng trận đánh tay (công thức của máy chủ, bản gốc không ghi); trả lại lượt chưa đánh khi dừng là tự chọn.
 - **Trang bị pet**: dòng khóa tính theo phần trăm của dòng chính trên chính món đó; mỗi cấp pet tăng ngẫu nhiên một kỹ năng đã học; độ bền không giảm vì không có tỉ lệ gốc.
 - **Thức tỉnh, Thăng Hoa**: mỗi lần thất bại cộng 1%, thiếu nguyên liệu tính 10 vàng một món.
 - **Phù văn**: mỗi thuộc tính tính một lần cho mỗi hồn khí và mỗi bên, phù văn pet chỉ cho pet xuất chiến.

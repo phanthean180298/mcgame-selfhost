@@ -9,6 +9,7 @@ import (
 	appitem "mcgame-server/internal/application/item"
 	apppet "mcgame-server/internal/application/pet"
 	appquest "mcgame-server/internal/application/quest"
+	appstarinstance "mcgame-server/internal/application/starinstance"
 	"mcgame-server/internal/gamedata"
 	"mcgame-server/internal/infrastructure/rtmp"
 
@@ -24,6 +25,7 @@ type Handler struct {
 	questNotify     *QuestNotifyHelper
 	eventBus        *appevents.Bus
 	autoTask        *autotask.Service
+	palaceRuns      *appstarinstance.Service
 	logger          *zap.Logger
 }
 

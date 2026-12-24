@@ -19,8 +19,9 @@ Feature implemented on branch `feat/star-tinhcung`. Boss-fight side of the star 
 Key design decisions:
 
 - `starPnt per win = level × 10` (L1=10 to L12=120)
-- a win also gives one bound shard of that palace (template 3315 + sid), as the shard texts say; the number 1 is an estimate
-- Score = `100 - deaths*20 - clamp(elapsedSeconds/3, 0, 50)`, clamped [0,100]
+- prizes come from the original table: `data_tbl_plan` rows with `st` = `10-<palace>-<level>` (612 rows, all 144 fights). Each row has its own chance `r`; `ti` 29 is an item, 98 a medal; `b` 1 is bound. Level 1 gives 1 shard, level 12 gives 120, levels 10-12 can add Hoa Tinh Tú, and medals 34 and 372 have a small chance. Rows with chance 0 (the palace medals 3340-3350) are never given.
+- a full bag sends the item prizes to the mail (`starinstance/reward.go`)
+- Score = `100 - deaths*20 - clamp(elapsedSeconds/3, 0, 50)`, clamped [0,100]; a win is worth at least 1, because "won" is read from the score
 - Party: every member spends 1 attempt AND earns full starPnt on win
 - Gold cost to buy extra attempt = `(currentSmax - 4) * 10`
 
@@ -35,6 +36,15 @@ Key design decisions:
 - Checked against the data for all 12 palaces: creatures, stars (levels 1-12, required level 80-135) and shards (3316-3327).
 - Monsters only use the basic attack, also the guards named "Ma Pháp"; the data gives them no skills.
 - Tested in game: win and loss at palace 1 level 1. Palaces 2-12 and the immunity are not played yet.
+
+## Automatic run (2026-12-24, not played yet)
+
+- Button "Tự động" on the star map: `initTaskSweepPanelByClient(0, level, palace, 3)`, answered with callback `initTaskSweepPanel`. Then the shared panel calls `taskSweepSure(id, _, fights, 1)`, `taskSweepEnd`, `taskSweepCancel`, `taskFinishByGold(id, mode, fights, ...)`, `taskSweepLeftTimeCheck`. Task id = 100 + palace. `handlers/quest/auto_loop.go` hands ids 101-112 to `palace_run.go`; logic in `application/starinstance/auto_run.go`.
+- `autoTaskSweepSure` / `autoTaskSweepCancel` in the client are dead code. The same panel call with type 1 is for dungeons and stays closed.
+- From the client: 3 minutes a fight, no silver, 1 free bag slot, alone, only after a win at that difficulty; gold = minutes left x 0.5, rounded up, at least 1. The start call does not carry the difficulty, so it is saved when the panel opens.
+- Each fight uses one daily attempt, taken at the start. Stopping pays the finished fights and gives the other attempts back on the same day. A run goes on while the player is offline. Only one automatic run at a time, together with the loop quests.
+- Pay per fight: the same experience, bound silver, star points and prizes as a win by hand; the active pet gets half of the experience.
+- State: `character_activity_states`, activity `star_auto_run`, saved by version.
 
 ## Storage
 
@@ -90,7 +100,7 @@ Party resolution: `groupService.GetGroupByMember(ctx, leaderID)` — requires `S
 
 ```
 getWarMap → {d:{level:{sid:score},...}, s:{smax:int, snum:int}}
-clickWarMap → {c:1} | {c:-2, d:{id, name}} | {c:-3, d:{id, name}} | {c:0}
+clickWarMap → {c:1} | {c:-2 star too low | -3 level before not won | -5 no attempts left, d:{id, name}} | {c:0}
 addWarMapTime → 0 | newSmax (int, not object)
 battlePlayEnd (star) → {r:1, s:{id,level,score,time,die}} | {r:0}
 server push updateWarMapStatus → {smax:int} or {snum:int}
@@ -132,7 +142,6 @@ d.rateLimits["addWarMapTime"] = 500 * time.Millisecond
 
 ## Out of Scope (deferred)
 
-- `initTaskSweepPanelByClient` auto-sweep path for star-instance
 - `openStarInsMap` server-push
 - `data_tbl_war_map.reward_star_pnt` column (formula lives in code)
 - VIP overrides for daily attempt cap
