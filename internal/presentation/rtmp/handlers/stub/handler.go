@@ -1,6 +1,8 @@
 // Open-sourced by BaoLT
 
 // Stub handler core for placeholder RPC registrations.
+// The limited-time shop has no goods, but it must be answered: a nil result is never sent, and the shop panel
+// fills its first page only when this answer comes.
 package stub
 
 import (
@@ -28,7 +30,6 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 		"submitAddict",
 		"callGm",
 		"shopClosePanel",
-		"getLimitTimeShop",
 		"product",
 		"gtg",
 		"ex",
@@ -44,10 +45,15 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	for _, method := range methods {
 		dispatcher.Register(method, h.stubHandler(method))
 	}
+	dispatcher.Register("getLimitTimeShop", h.emptyLimitedShop)
 }
 
 func (h *Handler) stubHandler(_ string) rtmp.HandlerFunc {
 	return func(_ *rtmp.RPCContext, _ []interface{}) (interface{}, error) {
 		return nil, nil
 	}
+}
+
+func (h *Handler) emptyLimitedShop(_ *rtmp.RPCContext, _ []interface{}) (interface{}, error) {
+	return map[string]interface{}{}, nil
 }
