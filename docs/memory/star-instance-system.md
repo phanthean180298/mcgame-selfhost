@@ -146,3 +146,7 @@ d.rateLimits["addWarMapTime"] = 500 * time.Millisecond
 - `openStarInsMap` server-push
 - `data_tbl_war_map.reward_star_pnt` column (formula lives in code)
 - VIP overrides for daily attempt cap
+
+## Difficulty (decided 2026-12-24)
+
+Phan keeps the palace difficulty as it is. Players are meant to get through by raising their own strength (rebirth, evolution and the like), so do not weaken the bosses.
