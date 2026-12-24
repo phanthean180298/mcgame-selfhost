@@ -14,6 +14,7 @@ import (
 
 type Handler struct {
 	rankings *appranking.Service
+	race     func() []interface{}
 	logger   *zap.Logger
 }
 
@@ -25,3 +26,5 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("rankGet", h.RankGet)
 	dispatcher.Register("getRankList", h.GetRankList)
 }
+
+func (h *Handler) SetRace(rows func() []interface{}) { h.race = rows }

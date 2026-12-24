@@ -52,6 +52,7 @@ import (
 	appmedal "mcgame-server/internal/application/medal"
 	"mcgame-server/internal/application/mentor"
 	"mcgame-server/internal/application/minigame"
+	"mcgame-server/internal/application/mirage"
 	appmoderation "mcgame-server/internal/application/moderation"
 	appmonsterheart "mcgame-server/internal/application/monsterheart"
 	appmount "mcgame-server/internal/application/mount"
@@ -923,6 +924,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 		tripletown.ActivityID: tripletown.Shown,
 		gemplaza.ActivityID:   gemplaza.Shown,
 		tula.ActivityID:       tula.Shown,
+		mirage.ActivityID:     mirage.Shown,
 	})
 	activityHandler.SetEventTeams(groupService)
 	activityHandler.StartTripleTown(ctx, tripletown.NewEvent(), tripletown.NewAwards(activityStates))
@@ -930,6 +932,13 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	battlefield := tula.NewEvent()
 	activityHandler.StartTula(ctx, battlefield, tula.NewAwards(activityStates))
 	pkHandler.SetBattlefield(battlefield)
+	activityHandler.StartMirage(ctx, mirage.NewEvent(func(mapID int) [][2]int {
+		if place := gameDataManager.GetMap(mapID); place != nil {
+			return mirage.ParseSpots(place.PlBattle)
+		}
+		return nil
+	}), mirage.NewAwards(activityStates))
+	itemService.SetCharmUser(activityHandler)
 	npcHandler.SetTeamEvents(activityHandler)
 	questService.SetDiary(dailyActService)
 	farmRPCHandler.SetDiary(dailyActService)
@@ -974,6 +983,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	rankingService := appranking.NewService(postgres.NewRankingRepository(gameDb), log)
 	go rankingService.Run(ctx)
 	rankingHandler := rankinghandler.NewHandler(rankingService, log)
+	rankingHandler.SetRace(activityHandler.MirageRank)
 	rankingHandler.RegisterHandlers(dispatcher)
 
 	socialService.SetOnlineChecker(rtmpServer)

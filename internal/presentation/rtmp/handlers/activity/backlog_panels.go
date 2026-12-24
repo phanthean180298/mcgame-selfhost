@@ -253,9 +253,6 @@ func (h *Handler) registerLegacyActivityBacklogHandlers(dispatcher *rtmp.RPCDisp
 	register("checkPVPLine", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
 		return legacyStarterResponse{response: true}
 	})
-	register("canEnterTreasureHunt", func(state legacyActivityState, args []interface{}) legacyStarterResponse {
-		return legacyStarterResponse{response: map[string]interface{}{"flag": false, "type": 0}}
-	})
 }
 
 func (h *Handler) legacyStarterHandler(method string, builder func(legacyActivityState, []interface{}) legacyStarterResponse) rtmp.HandlerFunc {

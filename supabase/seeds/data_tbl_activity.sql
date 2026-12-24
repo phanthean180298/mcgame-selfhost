@@ -85,7 +85,7 @@ INSERT INTO data.data_tbl_activity (id, name, style_name, panel_key, feature_key
 	(20, 'Auto Task', 'BtnAutoTaskAct', 'AUTO_TASK_PANEL', 'auto_task', 20, false, 2, 50, 'Hoàn thành Phụ bản'),
 	(34, 'Wuyouyuanzheng', 'Wuyouyuanzheng', NULL, NULL, 34, false, 3, 0, 'Viễn chinh'),
 	(35, 'Chongwutianfu', 'Chongwutianfu', NULL, NULL, 35, true, 2, 80, 'Thiên Phú Pet'),
-	(38, 'Huanjingxunbao', 'Huanjingxunbao', NULL, NULL, 38, false, 3, 0, 'Ảo cảnh tầm bảo'),
+	(38, 'Huanjingxunbao', 'Huanjingxunbao', NULL, NULL, 38, true, 3, 1, 'Ảo cảnh tầm bảo'),
 	(39, 'Dulayinshi', 'Dulayinshi', NULL, NULL, 39, true, 2, 50, 'Ấn Thạch'),
 	(41, 'Zumaguangchang', 'Zumaguangchang', NULL, NULL, 41, true, 3, 1, 'Quảng trường kỳ thạch'),
 	(43, 'Shilianzhidi', 'Shilianzhidi', NULL, NULL, 43, true, 2, 120, 'Vùng đất rèn luyện'),

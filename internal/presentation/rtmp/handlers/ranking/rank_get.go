@@ -68,6 +68,10 @@ func (h *Handler) RankGet(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 		return nil, pkgerrors.ErrInvalidArgs
 	}
 
+	if category == "treasureHunt" && h.race != nil {
+		return map[string]interface{}{"data": h.race(), "name": category}, nil
+	}
+
 	return map[string]interface{}{
 		"data": toClientRows(h.rankings.Board(category)),
 		"name": category,

@@ -451,6 +451,10 @@ func (m *Manager) GetRecipePlansByRecipeID(recipeID int) []*models.RecipePlanTem
 	return m.cache.GetRecipePlansByRecipeID(recipeID)
 }
 
+func (m *Manager) PlansOf(code string) []*models.PlanTemplate {
+	return m.cache.PlansOf(code)
+}
+
 func (m *Manager) PlansByType(t int) []*models.PlanTemplate {
 	return m.cache.PlansByType(t)
 }

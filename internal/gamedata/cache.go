@@ -1675,6 +1675,19 @@ func (c *Cache) GetRecipePlansByRecipeID(recipeID int) []*models.RecipePlanTempl
 	return plans
 }
 
+func (c *Cache) PlansOf(code string) []*models.PlanTemplate {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	plans := make([]*models.PlanTemplate, 0)
+	for _, plan := range c.plans {
+		if plan.St == code {
+			plans = append(plans, plan)
+		}
+	}
+	sort.Slice(plans, func(i, j int) bool { return plans[i].ID < plans[j].ID })
+	return plans
+}
+
 func (c *Cache) PlansByType(t int) []*models.PlanTemplate {
 	c.mu.RLock()
 	defer c.mu.RUnlock()

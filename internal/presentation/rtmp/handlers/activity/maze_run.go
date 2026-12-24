@@ -15,6 +15,7 @@ import (
 	appactivity "mcgame-server/internal/application/activity"
 	appcombat "mcgame-server/internal/application/combat"
 	"mcgame-server/internal/application/maze"
+	"mcgame-server/internal/application/mirage"
 	domainchar "mcgame-server/internal/domain/character"
 	combatdomain "mcgame-server/internal/domain/combat"
 	domainitem "mcgame-server/internal/domain/item"
@@ -55,6 +56,7 @@ func (h *Handler) ShowMazeGates(ctx context.Context, conn *rtmp.Connection, char
 	h.showTripleTown(conn, characterID, mapID)
 	h.showGemPlaza(conn, characterID, mapID)
 	h.showTula(conn, characterID, mapID)
+	h.showMirage(conn, characterID, mapID)
 	if h.maze == nil || conn == nil || !isMazeMap(mapID) {
 		return
 	}
@@ -114,6 +116,9 @@ func (h *Handler) EnterMaze(ctx *rtmp.RPCContext, args []interface{}) (interface
 }
 
 func (h *Handler) TakeMazeGate(ctx *rtmp.RPCContext, characterID int64, mapID, gateID int) (bool, error) {
+	if h.mirage != nil && mirage.IsGate(gateID) {
+		return true, h.takeMirageGate(ctx, characterID, mapID, gateID)
+	}
 	cell := gateID - mazeGateID
 	if h.maze == nil || cell < 0 || cell > maze.LastCell {
 		return false, nil

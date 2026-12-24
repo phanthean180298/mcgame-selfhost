@@ -1,7 +1,8 @@
 // Open-sourced by BaoLT
 
 // The menus of the weekly team events: "Sứ Giả Tiêu Trừ" on the elimination map, "Kỳ Thạch Đáng Yêu" in the
-// hall of the stone event, "Kỳ Thạch Bảo Bảo" at the end of the row and the two guards of the battlefield.
+// hall of the stone event, "Kỳ Thạch Bảo Bảo" at the end of the row the two guards of the battlefield
+// and the messengers of the mirage.
 package npc
 
 import "mcgame-server/internal/infrastructure/rtmp"
@@ -18,6 +19,11 @@ type TeamEvents interface {
 	TakeGemPlazaAward(ctx *rtmp.RPCContext) error
 	LeaveGemPlaza(ctx *rtmp.RPCContext) error
 	LeaveTula(ctx *rtmp.RPCContext) error
+	EnterMirage(ctx *rtmp.RPCContext) error
+	StartMirageRace(ctx *rtmp.RPCContext) error
+	TakeMirageAward(ctx *rtmp.RPCContext) error
+	LeaveMirage(ctx *rtmp.RPCContext) error
+	ClickMirage(ctx *rtmp.RPCContext, characterID int64, id int) (bool, error)
 }
 
 type eventMenu struct {
@@ -26,11 +32,19 @@ type eventMenu struct {
 	options [][2]string
 }
 
+var mirageRoom = eventMenu{"Sứ Giả Dịch Chuyển Ảo Cảnh", "14:30 sự kiện sẽ bắt đầu, mọi người nhanh chóng chuẩn bị nhé!",
+	[][2]string{{"Vào Ảo Cảnh", "mirage_start"}, {"Rời khỏi", "mirage_leave"}}}
+
 var eventMenus = map[int]eventMenu{
 	2331: {"Sứ Giả Tiêu Trừ", "Chúc bạn chơi game vui vẻ. Nhớ đến gặp ta nhận thưởng sau khi kết thúc sự kiện nhé!",
 		[][2]string{{"Nhận thưởng", "triple_award"}, {"Rời khỏi", "triple_leave"}}},
 	2091: {"Kỳ Thạch Đáng Yêu", "Chúc bạn chơi game, nhớ đến nhận thưởng sau khi kết thúc sự kiện nhé!",
 		[][2]string{{"Vào khu vực thi đấu", "plaza_enter"}, {"Nhận thưởng", "plaza_award"}, {"Rời khỏi", "plaza_leave"}}},
+	2071: {"Sứ Giả Ảo Cảnh", "Ảo Cảnh Tầm Bảo mở lúc 14:00, 14:30 bắt đầu. Người đến tầng 20 sớm nhất sẽ nhận quà lớn!",
+		[][2]string{{"Vào phòng chờ", "mirage_enter"}, {"Nhận thưởng", "mirage_award"}}},
+	2068: mirageRoom, 2069: mirageRoom, 2070: mirageRoom,
+	2075: {"Sứ Giả Dịch Chuyển", "Hãy tin ta, ta nhất định sẽ giúp ngươi!",
+		[][2]string{{"Nhận thưởng", "mirage_award"}, {"Rời khỏi", "mirage_leave"}}},
 	2164: {"Sứ Giả Dịch Chuyển", tulaGuardText, [][2]string{{"Về thành", "tula_leave"}}},
 	2165: {"Vệ Binh Dịch Chuyển", tulaGuardText, [][2]string{{"Về thành", "tula_leave"}}},
 	2144: {"Kỳ Thạch Bảo Bảo", "Đừng để trái bóng đó đụng vào ta~", [][2]string{{"Rời khỏi", "plaza_leave"}}},
@@ -56,6 +70,10 @@ func (h *Handler) chooseEvent(ctx *rtmp.RPCContext, choice string) error {
 		"plaza_award":  h.teamEvents.TakeGemPlazaAward,
 		"plaza_leave":  h.teamEvents.LeaveGemPlaza,
 		"tula_leave":   h.teamEvents.LeaveTula,
+		"mirage_enter": h.teamEvents.EnterMirage,
+		"mirage_start": h.teamEvents.StartMirageRace,
+		"mirage_award": h.teamEvents.TakeMirageAward,
+		"mirage_leave": h.teamEvents.LeaveMirage,
 	}
 	if action, ok := actions[choice]; ok {
 		return action(ctx)

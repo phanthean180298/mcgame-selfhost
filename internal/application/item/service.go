@@ -66,6 +66,7 @@ type Service struct {
 	skillService        SkillAwardService
 	buffService         BuffAwardService
 	medalGranter        MedalGranter
+	charmUser           CharmUser
 	petStoneGranter     StoneGranter
 	talentStoneGranter  StoneGranter
 	runeGranter         RuneGranter

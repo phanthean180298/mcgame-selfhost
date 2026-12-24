@@ -21,6 +21,7 @@ import (
 	appitem "mcgame-server/internal/application/item"
 	"mcgame-server/internal/application/maze"
 	"mcgame-server/internal/application/minigame"
+	"mcgame-server/internal/application/mirage"
 	"mcgame-server/internal/application/nineboss"
 	apppet "mcgame-server/internal/application/pet"
 	"mcgame-server/internal/application/quizshow"
@@ -92,6 +93,8 @@ type Handler struct {
 	plazaAwards      *teamevent.Awards
 	plazaRolled      atomic.Int64
 	eventTeams       eventTeams
+	mirage           *mirage.Event
+	mirageAwards     *teamevent.Awards
 	tula             *tula.Event
 	tulaAwards       *tula.Awards
 	dailyActService  *appactivity.DailyActService
@@ -236,6 +239,7 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	h.registerTripleTown(dispatcher)
 	h.registerGemPlaza(dispatcher)
 	h.registerTula(dispatcher)
+	h.registerMirage(dispatcher)
 	h.registerLegacyActivityBacklogHandlers(dispatcher)
 }
 
