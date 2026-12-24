@@ -1,12 +1,15 @@
 // Open-sourced by BaoLT
 
 // The menus of the weekly team events: "Sứ Giả Tiêu Trừ" on the elimination map, "Kỳ Thạch Đáng Yêu" in the
-// hall of the stone event and "Kỳ Thạch Bảo Bảo" at the end of the row.
+// hall of the stone event, "Kỳ Thạch Bảo Bảo" at the end of the row and the two guards of the battlefield.
 package npc
 
 import "mcgame-server/internal/infrastructure/rtmp"
 
-const teamEventPrefix = "team_event_"
+const (
+	teamEventPrefix = "team_event_"
+	tulaGuardText   = "Sau khi luyện tập, ta sẽ giúp ngươi trở về Đông Huyền Thành"
+)
 
 type TeamEvents interface {
 	TakeTripleAward(ctx *rtmp.RPCContext) error
@@ -14,6 +17,7 @@ type TeamEvents interface {
 	EnterGemPlaza(ctx *rtmp.RPCContext) error
 	TakeGemPlazaAward(ctx *rtmp.RPCContext) error
 	LeaveGemPlaza(ctx *rtmp.RPCContext) error
+	LeaveTula(ctx *rtmp.RPCContext) error
 }
 
 type eventMenu struct {
@@ -27,6 +31,8 @@ var eventMenus = map[int]eventMenu{
 		[][2]string{{"Nhận thưởng", "triple_award"}, {"Rời khỏi", "triple_leave"}}},
 	2091: {"Kỳ Thạch Đáng Yêu", "Chúc bạn chơi game, nhớ đến nhận thưởng sau khi kết thúc sự kiện nhé!",
 		[][2]string{{"Vào khu vực thi đấu", "plaza_enter"}, {"Nhận thưởng", "plaza_award"}, {"Rời khỏi", "plaza_leave"}}},
+	2164: {"Sứ Giả Dịch Chuyển", tulaGuardText, [][2]string{{"Về thành", "tula_leave"}}},
+	2165: {"Vệ Binh Dịch Chuyển", tulaGuardText, [][2]string{{"Về thành", "tula_leave"}}},
 	2144: {"Kỳ Thạch Bảo Bảo", "Đừng để trái bóng đó đụng vào ta~", [][2]string{{"Rời khỏi", "plaza_leave"}}},
 }
 
@@ -49,6 +55,7 @@ func (h *Handler) chooseEvent(ctx *rtmp.RPCContext, choice string) error {
 		"plaza_enter":  h.teamEvents.EnterGemPlaza,
 		"plaza_award":  h.teamEvents.TakeGemPlazaAward,
 		"plaza_leave":  h.teamEvents.LeaveGemPlaza,
+		"tula_leave":   h.teamEvents.LeaveTula,
 	}
 	if action, ok := actions[choice]; ok {
 		return action(ctx)

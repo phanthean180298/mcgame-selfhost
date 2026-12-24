@@ -25,12 +25,13 @@ import (
 	apppet "mcgame-server/internal/application/pet"
 	"mcgame-server/internal/application/quizshow"
 	"mcgame-server/internal/application/scoreboard"
+	"mcgame-server/internal/application/teamevent"
 	"mcgame-server/internal/application/tower"
 	"mcgame-server/internal/application/training"
 	"mcgame-server/internal/application/treasurehunt"
-	"mcgame-server/internal/application/teamevent"
-	"mcgame-server/internal/application/tripletown"
 	"mcgame-server/internal/application/trials"
+	"mcgame-server/internal/application/tripletown"
+	"mcgame-server/internal/application/tula"
 	domainchar "mcgame-server/internal/domain/character"
 	domainfeature "mcgame-server/internal/domain/statfeature"
 	"mcgame-server/internal/gamedata"
@@ -91,6 +92,8 @@ type Handler struct {
 	plazaAwards      *teamevent.Awards
 	plazaRolled      atomic.Int64
 	eventTeams       eventTeams
+	tula             *tula.Event
+	tulaAwards       *tula.Awards
 	dailyActService  *appactivity.DailyActService
 	combatService    *appcombat.Service
 	battleService    *appbattle.Service
@@ -232,6 +235,7 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	h.registerQuiz(dispatcher)
 	h.registerTripleTown(dispatcher)
 	h.registerGemPlaza(dispatcher)
+	h.registerTula(dispatcher)
 	h.registerLegacyActivityBacklogHandlers(dispatcher)
 }
 

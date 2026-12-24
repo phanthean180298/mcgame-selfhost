@@ -28,6 +28,7 @@ type Handler struct {
 	visitors      sync.Map
 	invites       sync.Map
 	maps          Maps
+	battlefield   Battlefield
 }
 
 func NewHandler(service *apppk.Service, rtmpServer *rtmp.Server, logger *zap.Logger) *Handler {

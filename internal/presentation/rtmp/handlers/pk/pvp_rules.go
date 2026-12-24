@@ -2,19 +2,50 @@
 
 // Where a player may attack another one, after the original client: maps with a PK value above zero
 // force PVP whatever the target's setting is, and the safe rectangle of a map ("x1,y1-x2,y2") forbids it.
+// On the battlefield of the Saturday event only the other side may be attacked.
 // The client sends the attack from anywhere on the screen, so the distance is one screen.
 package pk
 
 import (
 	"fmt"
 
+	combatdomain "mcgame-server/internal/domain/combat"
 	"mcgame-server/internal/gamedata/models"
 )
 
-const pvpStartMaxDistance = 1000
+const (
+	pvpStartMaxDistance = 1000
+	battlefieldMap      = 78
+)
 
 type Maps interface {
 	GetMap(id int) *models.MapTemplate
+}
+
+type Battlefield interface {
+	MayAttack(attacker, target int64) bool
+	Beaten(winner, loser int64)
+}
+
+func (h *Handler) SetBattlefield(battlefield Battlefield) {
+	h.battlefield = battlefield
+}
+
+func (h *Handler) sameSide(mapID int, attackerID, targetID int64) bool {
+	return h.battlefield != nil && mapID == battlefieldMap && !h.battlefield.MayAttack(attackerID, targetID)
+}
+
+func (h *Handler) countBattlefield(battle *combatdomain.Battle, mapID int, attackerID, targetID int64) {
+	if h.battlefield == nil || mapID != battlefieldMap {
+		return
+	}
+	battle.OnEnded = func(winner combatdomain.Side) {
+		if winner == combatdomain.SidePlayer {
+			h.battlefield.Beaten(attackerID, targetID)
+			return
+		}
+		h.battlefield.Beaten(targetID, attackerID)
+	}
 }
 
 func (h *Handler) SetMaps(maps Maps) {
