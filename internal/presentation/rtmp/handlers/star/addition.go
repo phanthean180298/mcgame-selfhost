@@ -59,7 +59,7 @@ func (h *Handler) AddStarAddition(ctx *rtmp.RPCContext, args []interface{}) (int
 		if slot := result.State[result.StarType]; slot != nil {
 			slotRecord = map[string]interface{}{
 				"tid":        slot.Tid,
-				"finishDate": slot.FinishDate,
+				"finishDate": slot.WireFinishDate(),
 				"addition":   slot.Addition,
 			}
 		}

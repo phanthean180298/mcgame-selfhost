@@ -1,8 +1,12 @@
 // Open-sourced by BaoLT
 
+// Star state as it is saved and as the client reads it. The client takes finishDate -1 for a star that is not
+// being raised; with 0 the star map treats the star as never raised and keeps its palace closed.
 package star
 
 import "strconv"
+
+const wireNotUpgrading = -1
 
 func defaultState() StarsState {
 	out := make(StarsState, StarTypeMax)
@@ -55,7 +59,20 @@ func encodeState(state StarsState) map[string]interface{} {
 }
 
 func StateToWire(state StarsState) map[string]interface{} {
-	return encodeState(state)
+	wire := encodeState(state)
+	for t, slot := range state {
+		if fields, ok := wire[strconv.Itoa(t)].(map[string]interface{}); ok {
+			fields["finishDate"] = slot.WireFinishDate()
+		}
+	}
+	return wire
+}
+
+func (s *StarSlot) WireFinishDate() int64 {
+	if s.FinishDate <= 0 {
+		return wireNotUpgrading
+	}
+	return s.FinishDate
 }
 
 func intFrom(v interface{}) int {

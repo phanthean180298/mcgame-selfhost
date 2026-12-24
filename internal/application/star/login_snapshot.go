@@ -15,7 +15,7 @@ func StarFlagLoginJSON(state StarsState, warMap map[string]interface{}) string {
 		}
 		stars[strconv.Itoa(t)] = map[string]interface{}{
 			"tid":        strconv.Itoa(slot.Tid),
-			"finishDate": slot.FinishDate,
+			"finishDate": slot.WireFinishDate(),
 			"addition":   slot.Addition,
 		}
 	}
