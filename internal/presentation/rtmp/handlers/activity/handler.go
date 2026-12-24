@@ -26,6 +26,7 @@ import (
 	"mcgame-server/internal/application/tower"
 	"mcgame-server/internal/application/training"
 	"mcgame-server/internal/application/treasurehunt"
+	"mcgame-server/internal/application/tripletown"
 	"mcgame-server/internal/application/trials"
 	domainchar "mcgame-server/internal/domain/character"
 	domainfeature "mcgame-server/internal/domain/statfeature"
@@ -81,6 +82,9 @@ type Handler struct {
 	towerRooms       *tower.Rooms
 	towerDuels       TowerDuels
 	quiz             *quizshow.Show
+	triple           *tripletown.Event
+	tripleAwards     *tripletown.Awards
+	tripleTeams      tripleTeams
 	dailyActService  *appactivity.DailyActService
 	combatService    *appcombat.Service
 	battleService    *appbattle.Service
@@ -220,6 +224,7 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	h.registerTraining(dispatcher)
 	h.registerTower(dispatcher)
 	h.registerQuiz(dispatcher)
+	h.registerTripleTown(dispatcher)
 	h.registerLegacyActivityBacklogHandlers(dispatcher)
 }
 

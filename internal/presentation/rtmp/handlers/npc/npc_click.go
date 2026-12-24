@@ -842,6 +842,10 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		return nil, nil
 	}
 
+	if npcID == tripleNPC && h.triple != nil {
+		return nil, h.showTripleMenu(ctx, npcID)
+	}
+
 	if npcID == weddingNPC && h.wedding != nil {
 		return nil, h.wedding.ShowWeddingMenu(ctx, npcID)
 	}

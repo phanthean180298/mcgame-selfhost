@@ -91,7 +91,7 @@ INSERT INTO data.data_tbl_activity (id, name, style_name, panel_key, feature_key
 	(43, 'Shilianzhidi', 'Shilianzhidi', NULL, NULL, 43, true, 2, 120, 'Vùng đất rèn luyện'),
 	(44, 'Xiuluozhanchang', 'Xiuluozhanchang', NULL, NULL, 44, false, 3, 0, 'Chiến trường tula'),
 	(51, 'shenmironglu', 'shenmironglu', NULL, NULL, 51, true, 2, 50, 'lò luyện thần khí'),
-	(55, 'tripleTownBtn', 'tripleTownBtn', NULL, NULL, 55, false, 3, 0, 'Tiêu trừ hoàn lạc'),
+	(55, 'tripleTownBtn', 'tripleTownBtn', NULL, NULL, 55, true, 3, 1, 'Tiêu trừ hoàn lạc'),
 	(58, 'PetRealSoul', 'PetRealSoul', NULL, NULL, 58, true, 2, 80, 'Chân hồn pet'),
 	(59, 'mijinglixian', 'mijinglixian', NULL, NULL, 59, true, 2, 50, 'Thám hiểm bí cảnh'),
 	(61, 'WarSprite', 'WarSprite', NULL, NULL, 61, true, 2, 80, 'chiến hồn'),

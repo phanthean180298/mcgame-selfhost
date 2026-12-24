@@ -6,17 +6,39 @@ package activity
 import (
 	"context"
 	"errors"
+	"time"
 
 	domainactivity "mcgame-server/internal/domain/activity"
 	pkgerrors "mcgame-server/pkg/errors"
 )
 
 type StartedActivityService struct {
-	repo domainactivity.ActivityConfigRepository
+	repo  domainactivity.ActivityConfigRepository
+	hours map[int]func(time.Time) bool
 }
 
 func NewStartedActivityService(repo domainactivity.ActivityConfigRepository) *StartedActivityService {
 	return &StartedActivityService{repo: repo}
+}
+
+func (s *StartedActivityService) SetHours(hours map[int]func(time.Time) bool) {
+	s.hours = hours
+}
+
+func (s *StartedActivityService) inHours(configs []*domainactivity.ActivityConfig) []*domainactivity.ActivityConfig {
+	now, shown := time.Now(), make([]*domainactivity.ActivityConfig, len(configs))
+	for i, config := range configs {
+		shown[i] = config
+		if config == nil {
+			continue
+		}
+		if open, timed := s.hours[config.ID]; timed && !open(now) {
+			hidden := *config
+			hidden.Enable = false
+			shown[i] = &hidden
+		}
+	}
+	return shown
 }
 
 func (s *StartedActivityService) BuildStartedActList(ctx context.Context) ([]interface{}, error) {
@@ -29,7 +51,7 @@ func (s *StartedActivityService) BuildStartedActList(ctx context.Context) ([]int
 		return nil, err
 	}
 
-	return buildStartedActEntries(configs), nil
+	return buildStartedActEntries(s.inHours(configs)), nil
 }
 
 func (s *StartedActivityService) BuildStartedActListIfLevelGateCrossed(ctx context.Context, oldLevel, newLevel int) ([]interface{}, bool, error) {
@@ -49,7 +71,7 @@ func (s *StartedActivityService) BuildStartedActListIfLevelGateCrossed(ctx conte
 		return nil, false, nil
 	}
 
-	return buildStartedActEntries(configs), true, nil
+	return buildStartedActEntries(s.inHours(configs)), true, nil
 }
 
 func buildStartedActEntries(configs []*domainactivity.ActivityConfig) []interface{} {

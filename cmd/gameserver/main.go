@@ -85,6 +85,7 @@ import (
 	"mcgame-server/internal/application/training"
 	"mcgame-server/internal/application/treasurehunt"
 	"mcgame-server/internal/application/trials"
+	"mcgame-server/internal/application/tripletown"
 	appwarsprite "mcgame-server/internal/application/warsprite"
 	appwedding "mcgame-server/internal/application/wedding"
 	domainchar "mcgame-server/internal/domain/character"
@@ -916,6 +917,9 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	activityHandler.SetDailyActService(dailyActService)
 	eventBus.Register(dailyActService)
 	activityHandler.StartQuiz(ctx)
+	startedActivityService.SetHours(map[int]func(time.Time) bool{tripletown.ActivityID: tripletown.Shown})
+	activityHandler.StartTripleTown(ctx, tripletown.NewEvent(), tripletown.NewAwards(activityStates), groupService)
+	npcHandler.SetTripleTown(activityHandler)
 	questService.SetDiary(dailyActService)
 	farmRPCHandler.SetDiary(dailyActService)
 	petArenaHandler.SetDiary(dailyActService)
