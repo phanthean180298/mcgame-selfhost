@@ -1,54 +1,29 @@
-# Pet Guard
+# Pet Guard (Hộ Vệ, Chiến Thú)
 
-## Overview
+State: `player.character_feature_states.pet_guard_data`.
 
-Pet guard is the 5×5 slot grid that lets the player place pets in defensive formation columns. State lives in `char.PetGuardData` (a JSONB column on the main character row) with shape:
+- `lvData` "0" to "4": level of the holy beast (0) and the four war beasts (1 to 4). The client has no level 0, so a missing level is 1.
+- `petData`: "0" to "4" are the pets standing at the five beasts. "11" to "45" are the guards: tens digit = war beast, ones digit = guard place.
 
-```json
-{
-  "lvData": { "0": 0, "1": 0, "2": 0, "3": 0, "4": 0 },
-  "petData": { "0": 0, "1": 0, ..., "44": 0, "45": 0 }
-}
-```
+## Stats (`internal/application/pet/pet_guard_bonus.go`)
 
-`lvData` keys are columns (0-4); the value is the column's current "level" (number of slots unlocked). `petData` keys are slot positions (0-4 base row, then 11-45 grid positions where the tens digit is the level row); values are pet ids.
+Table `data.data_tbl_pet_guard`: rows by `sid` (war beast) and `lev` (1 to 30), values are raw / 10000. Same formula as `PetGuardPanel.as`.
 
-## RPCs
+- The pet at war beast 1 to 4 gets the four stats of that beast × (1 + sum of its guards' percent). A guard gives 0.0016 / 0.08 / 0.4 / 2 / 10 percent from white to orange.
+- The pet at the holy beast gets all sixteen stats × the holy percent (0 / 3 / 8 / 15 / 25 by level) × (1 + 1 to 5 percent by the pet's own colour) on top.
+- Guards get nothing. Properties 59, 60, 62, 63 are shares of one in the table and percent in the pet.
+- Check: with everything full the HP is 84036.09, equal to `PET_GUARD_MAX_PROP` of the client (`pet_guard_bonus_test.go`).
 
-| RPC                       | Status                                                                  |
-|---------------------------|-------------------------------------------------------------------------|
-| `getPetGuardData`         | ✅ shipped — read state                                                  |
-| `movePetToPetGuardSid`    | ✅ shipped — move a pet into a slot                                      |
-| `putDownPet`              | ✅ shipped — remove a pet from a slot                                    |
-| `upGuardSid` (added 2026-05-06) | ✅ partial — column upgrade via gold (costType=2). costType=1 (petguardout token) returns `ErrInvalidInput` until a follow-up wires the token persistence. |
+## Upgrade (`pet_guard_upgrade.go`)
 
-## Slot upgrade flow (Track F slice)
+- `upGuardSid(sid, costType)`: cost type 1 = gold, 2 = token.
+- Holy beast: highest level 5, token `petguardout`, gold 7500 / 15000 / 25000 / 38000, tokens 75 / 150 / 250 / 380.
+- War beasts: highest level 30, token `petguardin`, price from the table row of the current level.
 
-`UpgradePetGuardSid(charID, sid, costType)` in `application/pet/pet_guard.go`:
+## Placing
 
-1. Validate `sid ∈ [0, 4]`, `costType == 2` (gold) — costType=1 (petguardout) is rejected with `ErrInvalidInput` until a follow-up wires petguardout persistence.
-2. Load char + state. Reject if `lvData[sid] >= 5` (max level).
-3. Look up cost: `gameDataManager.FindPetGuardByLevSid(targetLevel, sid+1)` returns the catalog row. The catalog field `gold` is the deduction.
-4. Verify `char.Gold >= cost`; otherwise `ErrInsufficientFunds`.
-5. Deduct gold, increment `lvData[sid]`, persist via `charRepo.Update`.
-6. Handler pushes `onUpdatePetGuardData` (new state) and `onAddMoney(charID, "gold", -cost, newBalance)`.
+- One war beast takes at most three pets of the same kind.
 
-The catalog accessor `Cache.FindPetGuardByLevSid` was added in this slice — it iterates `petGuards` and returns the row matching `lev=level AND sid=sid`. `Manager.FindPetGuardByLevSid` proxies through.
+## Files
 
-## What's NOT yet wired
-
-- **`petguardout` token currency** (costType=1). The Flash UI prefers tokens when the player has them; only falls back to gold when out of tokens. Server today persists nothing for tokens, so token-mode upgrades are rejected. Two follow-up decisions required:
-  1. Origin — where do tokens come from? (drop tables / monster kills / quest rewards / shop / admin grant?) Without that, even adding a column doesn't help.
-  2. Persistence location — column on `player.character_progression`, or row in `player.character_currencies`, or a stat-feature JSONB key.
-- **`petguardin` token** — same problem, separate currency for a different upgrade mode (the Flash UI distinguishes "out" vs "in" by which slot column is being upgraded). Needs the same design decisions.
-- **Catalog `cost_type` column** is always 0 in current data; if it ever takes other values (e.g. `cost_type=1` means tokens, `cost_type=2` means gold), the resolver will need to honor it.
-
-## File pointers
-
-- `internal/application/pet/pet_guard.go` — `UpgradePetGuardSid`, `PetGuardCostType*`, `PetGuardMaxLevel`.
-- `internal/presentation/rtmp/handlers/pet/pet_guard.go` — `UpGuardSid` handler.
-- `internal/presentation/rtmp/handlers/pet/handler.go` — RPC registration.
-- `internal/gamedata/cache.go` — `FindPetGuardByLevSid`.
-- `internal/gamedata/manager.go` — proxy.
-- Catalog: `data.data_tbl_pet_guard` (gold + num cost rows by sid + lev).
-- Flash side: `compDragable/PetGuardPanel.as:2816` (`upGuardSid(sid, costType)` call).
+- `internal/application/pet/pet_guard.go`: state, placing. `internal/presentation/rtmp/handlers/pet/pet_guard.go`: RPCs `getPetGuardData`, `movePetToPetGuardSid`, `putDownPet`, `upGuardSid`.

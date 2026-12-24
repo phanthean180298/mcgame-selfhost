@@ -1,5 +1,7 @@
 // Open-sourced by BaoLT
 
+// Pet guard places and their saved state. Every beast starts at level 1: the client has no level 0.
+
 package pet
 
 import (
@@ -101,6 +103,10 @@ func (s *Service) MovePetToPetGuardSid(ctx context.Context, charID int64, petID 
 		return nil, pkgerrors.ErrInvalidInput
 	}
 
+	if s.sameGuards(ctx, charID, state, sid, p.TemplateID) >= petGuardSameMax {
+		return nil, pkgerrors.ErrInvalidInput
+	}
+
 	state.PetData[sidKey] = petID
 	char.PetGuardData = state.toStoredData()
 
@@ -132,74 +138,6 @@ func (s *Service) loadPetGuardCharacterState(ctx context.Context, charID int64) 
 	return char, normalizePetGuardState(char.PetGuardData), nil
 }
 
-const (
-	PetGuardCostTypeToken = 1
-	PetGuardCostTypeGold  = 2
-	PetGuardMaxLevel      = 5
-)
-
-type PetGuardUpgradeResult struct {
-	Payload map[string]interface{}
-	NewGold int64
-	GoldSpent int64
-}
-
-func (s *Service) UpgradePetGuardSid(ctx context.Context, charID int64, sid int, costType int) (*PetGuardUpgradeResult, error) {
-	if sid < 0 || sid > 4 {
-		return nil, pkgerrors.ErrInvalidInput
-	}
-	if costType != PetGuardCostTypeGold {
-		return nil, pkgerrors.ErrInvalidInput
-	}
-	if s.gameDataManager == nil {
-		return nil, pkgerrors.ErrSystemError
-	}
-
-	char, state, err := s.loadPetGuardCharacterState(ctx, charID)
-	if err != nil {
-		return nil, err
-	}
-
-	sidKey := strconv.Itoa(sid)
-	currentLevel := state.LvData[sidKey]
-	if currentLevel >= PetGuardMaxLevel {
-		return nil, pkgerrors.ErrInvalidInput
-	}
-	targetLevel := currentLevel + 1
-
-	tpl := s.gameDataManager.FindPetGuardByLevSid(targetLevel, sid+1)
-	if tpl == nil {
-		return nil, pkgerrors.ErrNotFound
-	}
-	cost := int64(tpl.Gold)
-	if cost <= 0 {
-		return nil, pkgerrors.ErrInvalidInput
-	}
-	if char.Gold < cost {
-		return nil, pkgerrors.ErrInsufficientFunds
-	}
-
-	char.Gold -= cost
-	state.LvData[sidKey] = targetLevel
-	char.PetGuardData = state.toStoredData()
-
-	if err := s.charRepo.Update(ctx, char); err != nil {
-		return nil, err
-	}
-
-	s.logger.Info("Pet guard slot upgraded via gold",
-		zap.Int64("character_id", charID),
-		zap.Int("sid", sid),
-		zap.Int("new_level", targetLevel),
-		zap.Int64("gold_spent", cost))
-
-	return &PetGuardUpgradeResult{
-		Payload:   state.toPayload(),
-		NewGold:   char.Gold,
-		GoldSpent: cost,
-	}, nil
-}
-
 func defaultPetGuardState() petGuardState {
 	state := petGuardState{
 		LvData:  make(map[string]int, len(petGuardLevelKeys)),
@@ -207,7 +145,7 @@ func defaultPetGuardState() petGuardState {
 	}
 
 	for _, key := range petGuardLevelKeys {
-		state.LvData[key] = 0
+		state.LvData[key] = petGuardFirstLevel
 	}
 	for _, key := range petGuardPetKeys {
 		state.PetData[key] = 0
@@ -226,7 +164,7 @@ func normalizePetGuardState(source map[string]interface{}) petGuardState {
 		if _, ok := state.LvData[key]; !ok {
 			return
 		}
-		if parsed, ok := parsePetGuardNumber(value); ok && parsed >= 0 {
+		if parsed, ok := parsePetGuardNumber(value); ok && parsed >= petGuardFirstLevel {
 			state.LvData[key] = int(parsed)
 		}
 	})
@@ -302,7 +240,7 @@ func isPetEligibleForGuard(p *domainpet.Pet) bool {
 	if !ok {
 		classIDs, ok = parsePetGuardNumber(p.CreatureData["class_ids"])
 	}
-	if !ok || classIDs != 10 {
+	if !ok || classIDs != petGuardHolyClass {
 		return false
 	}
 
@@ -310,7 +248,7 @@ func isPetEligibleForGuard(p *domainpet.Pet) bool {
 	if !ok {
 		useLevel, ok = parsePetGuardNumber(p.CreatureData["use_lv"])
 	}
-	return ok && useLevel >= 50
+	return ok && useLevel >= petGuardUseLevel
 }
 
 func parsePetGuardNumber(value interface{}) (int64, bool) {

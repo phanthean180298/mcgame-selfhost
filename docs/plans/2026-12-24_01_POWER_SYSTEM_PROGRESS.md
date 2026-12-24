@@ -14,17 +14,22 @@ Rule: numbers come from the client or the data tables. Anything else is listed u
 | Hit, dodge, critical, death immunity (34) | every row rounded to a whole number, so 100 medal levels could give 0 | fractions are summed and kept | client shows two decimals |
 | Practice array, medals, buffs | percent bonuses rounded to whole percent | decimals kept | `PLAYER_PARBUFF_*` tables |
 | Pet handbook | properties 31, 32, 58 of entries and series were dropped | they reach the pet | handbook table |
+| Locked line of gear | added as a flat number | a percent of the main line, bound pieces only | gear tip |
+| Stars on pet gear | no effect | same multipliers as character gear | pet gear tip |
+| Kỳ Linh gear | 59/60/62/63 a hundred times too small | percent as the client shows | gear tip |
+| Character runes | 34/59/60/62/63 a hundred times too small | raw / 100 | decoration panel |
+| Pet critical, combo, counter, death immunity | rounded to whole numbers | two decimals kept | pet panel |
+| Pet guard (Hộ Vệ) | gave no stats at all, wrong highest level, gold and token swapped | full formula, levels 5 and 30 | `docs/memory/pet-guard.md` |
 
 ## Checked, no difference found
 
 Maker set percents, mount, pet talents, real soul, practice tables, medal scale, war sprite battle multiplier.
+Gear stars, side lines, gems, feathers, magic weapon growth, active sets, sublimation, pet suits, Ma Tâm, dress and decoration places, Mật Bảo, imprint, stone seal, pet soul and pet stones, fairy.
 
 ## Left to check
 
-- Gear: stars, sublimation, gems, feathers, wings, magic weapon, spirit lock, suits, active set; pet gear and pet suits.
-- Heiyaoshi, Mật Bảo, imprint totals, stone seal, monster heart (Ma Tâm), titles, dress, decoration holes, runes, guild skills, buffs, fairy, class rank.
-- Pets: soul, stones, guard, aptitude, fusion, star growth, evolution and Vũ Hóa.
-- Pet bonuses are still rounded to whole numbers for critical, combo, counter and death immunity.
+- Passive skills of the character (class, guild, magic weapon): nothing adds them to the stats.
+- Heiyaoshi totals, class rank. Pets: aptitude, fusion, star growth, evolution and Vũ Hóa.
 - Pet property 14 is written to `finalPraDef`. It has to move to `finalDefy`, but only after the damage formula reads it (see below).
 - `namedFeatureProps` sends 41/42 (client: life steal, mana steal) to the final damage cut.
 
@@ -38,6 +43,9 @@ Maker set percents, mount, pet talents, real soul, practice tables, medal scale,
 
 ## No original data (Phan decides)
 
+- Titles: all 472 rows have an empty buff, so a title gives no stats.
+- Highest values of the Kỳ Linh lines are guesses. The client text also says no more than two Kỳ Linh pieces worn, which does not fit its bonus for twelve.
+- Whether stars raise the locked line too: the tip does not say, taken as no.
 - Chance of x2 and x3 contract exp: the client says it exists, no odds. The server never doubles.
 - Reborn (chuyển sinh): the quest chain needs level 200 in the data while the level cap is 160, so nobody can reach it. The client shows no direct stat for it; it opens practice array levels, skills and quests.
 - Coefficients that turn the five attributes into attack, HP and so on: server-made.

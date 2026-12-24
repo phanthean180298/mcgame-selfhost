@@ -24,8 +24,8 @@ var (
 
 	runePairLevels = [runePlaces / 2]int{5, 10, 15, 20, 25, 30, 40, 50}
 
-	wholePetRuneProps = map[int]bool{1: true, 4: true, 5: true, 6: true, 7: true, 11: true}
-	sharePetRuneProps = map[int]bool{34: true, 59: true, 60: true, 62: true, 63: true}
+	wholeRuneProps = map[int]bool{1: true, 4: true, 5: true, 6: true, 7: true, 11: true}
+	shareRuneProps = map[int]bool{34: true, 59: true, 60: true, 62: true, 63: true}
 )
 
 func runePlaceOpen(level, slotIdx int) bool {
@@ -82,16 +82,20 @@ func (s *DecoHoleService) PetRuneBonuses(ctx context.Context, charID int64) doma
 			if tpl == nil {
 				continue
 			}
-			prop, value := int(tpl.PropType), tpl.PropNum
-			switch {
-			case wholePetRuneProps[prop]:
-			case sharePetRuneProps[prop]:
-				value /= 100
-			default:
-				value /= percentUnit
-			}
-			bonuses.AddFeatureProp(prop, value)
+			prop := int(tpl.PropType)
+			bonuses.AddFeatureProp(prop, runeShownValue(prop, tpl.PropNum))
 		}
 	}
 	return bonuses
+}
+
+func runeShownValue(prop int, number float64) float64 {
+	switch {
+	case wholeRuneProps[prop]:
+		return number
+	case shareRuneProps[prop]:
+		return number / 100
+	default:
+		return number / percentUnit
+	}
 }

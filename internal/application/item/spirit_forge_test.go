@@ -47,3 +47,17 @@ func TestFullLinesRaiseTheSpiritStats(t *testing.T) {
 		t.Fatalf("hp = %d", got)
 	}
 }
+
+func TestFinalDamageLinesAreFractionsOfOne(t *testing.T) {
+	it := &item.Item{Properties: map[string]interface{}{
+		"flag2": `{"0":{"t":62,"v":0.015,"max":0.02},"1":{"t":13,"v":0.4,"max":0.5},"2":{"t":2,"v":100,"max":2000}}`,
+	}}
+	bonuses := character.NewEquipmentStatBonuses()
+	aggregateSpiritStats([]*item.Item{it}, &bonuses)
+	if got := bonuses.Float[character.PropFinalPhysBonus]; got != 1.5 {
+		t.Fatalf("final damage = %v, want 1.5 percent", got)
+	}
+	if got := bonuses.Float[character.PropCritical]; got != 0.4 {
+		t.Fatalf("critical = %v, want 0.4", got)
+	}
+}

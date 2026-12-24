@@ -19,7 +19,7 @@ var namedFeatureProps = map[int]string{
 	56: "finalSleep", 58: "finalResiDebuff",
 	59: "finalPraDef", 60: "finalPraMagDef", 61: "finalResiDefy",
 	62: "finalEnhPhyHurt", 63: "finalEnhMagicHurt", 70: "finalResiDebuff",
-	72: "finalBreakReborn",
+	71: "finalCriticalDamage", 72: "finalBreakReborn",
 }
 
 var passiveSkillDirectProps = map[int]bool{12: true, 15: true, 16: true, 17: true, 18: true, 19: true, 25: true}

@@ -2,6 +2,7 @@
 // The client knows which stats each place can get but not how high they go: the highest values, the odds and the
 // single use of a stat in one item are guesses. Every line lies between a tenth of its highest value and all of it.
 // Full lines on worn equipment raise all Kỳ Linh values (2/4/6/8/10/12 full lines give 2/5/8/12/16/20%).
+// The four final damage stats are kept as a fraction of one: the client shows 0.02 as 2%.
 package item
 
 import (
@@ -37,6 +38,8 @@ var spiritMax = map[int]float64{
 	8: 0.5, 9: 0.5, 13: 0.5, 14: 0.5, 31: 0.5, 32: 0.3, 34: 0.3, 58: 0.3, 61: 0.3, 71: 0.3, 72: 0.3,
 	59: 0.02, 60: 0.02, 62: 0.02, 63: 0.02,
 }
+
+var spiritFractions = map[int]bool{59: true, 60: true, 62: true, 63: true}
 
 var spiritStats = [][]int{
 	{32, 71, 62, 63, 1, 58, 9, 6, 7, 2},
@@ -193,6 +196,9 @@ func aggregateSpiritStats(worn []*item.Item, bonuses *character.EquipmentStatBon
 		}
 	}
 	for stat, value := range sum {
+		if spiritFractions[stat] {
+			value *= 100
+		}
 		bonuses.AddShown(stat, value*ratio)
 	}
 }

@@ -212,7 +212,7 @@ func (s *DecoHoleService) AggregateCharacterStatBonuses(ctx context.Context, cha
 		}
 		for i := 0; i < len(hole.R); i += 2 {
 			if tpl := s.gameDataMgr.GetDecoRune(hole.R[i]); tpl != nil {
-				addDecoProps(&bonuses, tpl.Per, [4]float64{tpl.PropType}, [4]float64{tpl.PropNum})
+				bonuses.AddShown(int(tpl.PropType), runeShownValue(int(tpl.PropType), tpl.PropNum))
 			}
 		}
 	}

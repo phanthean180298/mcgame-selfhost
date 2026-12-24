@@ -78,7 +78,7 @@ func (h *Handler) UpGuardSid(ctx *rtmp.RPCContext, args []interface{}) (interfac
 	if err := ctx.Connection.SendCallback("onUpdatePetGuardData", result.Payload); err != nil {
 		h.logger.Warn("Failed to send onUpdatePetGuardData callback", zap.Error(err))
 	}
-	if err := ctx.Connection.SendCallback("onAddMoney", float64(characterID), "gold", float64(-result.GoldSpent), float64(result.NewGold)); err != nil {
+	if err := ctx.Connection.SendCallback("onAddMoney", float64(characterID), result.Currency, float64(-result.Spent), float64(result.Balance)); err != nil {
 		h.logger.Warn("Failed to send onAddMoney callback after pet guard upgrade", zap.Error(err))
 	}
 

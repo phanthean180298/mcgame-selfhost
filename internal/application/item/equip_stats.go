@@ -10,10 +10,14 @@
 //	3 = Mệnh (Stamina/HP)   → PropMaxHP (1)
 //	4 = Trí (Intelligence)  → PropIntelligence (22)
 //	5 = Thần (Spirit)       → PropSpirit (23)
+//
+// The locked line of a bound piece (bindMainPropNum) is a percentage of its main line, as the item tip shows it.
+// The tip does not say if the stars count in it, so it is taken from the line without stars.
 package item
 
 import (
 	"context"
+	"math"
 	"strconv"
 
 	"mcgame-server/internal/domain/character"
@@ -90,6 +94,8 @@ func mergeEquipmentStatBonuses(dst *character.EquipmentStatBonuses, src characte
 	}
 }
 
+const starEpsilon = 1e-6
+
 var equipStarMultipliers = [11]float64{1, 1.1, 1.21, 1.33, 1.46, 1.61, 1.77, 1.94, 2.14, 2.36, 2.6}
 
 func equipStarMultiplier(starLevel int) float64 {
@@ -102,13 +108,23 @@ func equipStarMultiplier(starLevel int) float64 {
 	return equipStarMultipliers[starLevel]
 }
 
+func StarredLine(eq *domainitem.Item, mainNumber int) int {
+	return int(float64(mainNumber)*equipStarMultiplier(eq.StarLevel) + starEpsilon)
+}
+
+func LockedLineBonus(eq *domainitem.Item, mainNumber int, key string) int {
+	if !eq.IsBound {
+		return 0
+	}
+	return int(math.Round(float64(mainNumber) * float64(equipPropertyInt(eq.Properties, key)) / 100))
+}
+
 func (s *Service) aggregateEquipBaseStats(eq *domainitem.Item, bonuses *character.EquipmentStatBonuses) {
 	tpl := s.GetEquipmentTemplate(eq.TemplateID)
 	if domainmw.IsMWTemplate(tpl) {
 		aggregateMagicWeaponStats(eq, tpl, bonuses)
 		return
 	}
-	starMult := equipStarMultiplier(eq.StarLevel)
 
 	mainProp1 := equipPropertyInt(eq.Properties, "mainProp1")
 	mainPropNum1 := equipPropertyInt(eq.Properties, "mainPropNum1")
@@ -116,12 +132,9 @@ func (s *Service) aggregateEquipBaseStats(eq *domainitem.Item, bonuses *characte
 		mainProp1 = int(tpl.MainProp1)
 		mainPropNum1 = int(tpl.MainPropNum1)
 	}
-	addEquipmentPropBonus(bonuses, mainProp1, int(float64(mainPropNum1)*starMult))
+	addEquipmentPropBonus(bonuses, mainProp1, StarredLine(eq, mainPropNum1))
 
-	bindNum1 := equipPropertyInt(eq.Properties, "bindMainPropNum1")
-	if bindNum1 > 0 && mainProp1 > 0 {
-		addEquipmentPropBonus(bonuses, mainProp1, bindNum1)
-	}
+	addEquipmentPropBonus(bonuses, mainProp1, LockedLineBonus(eq, mainPropNum1, "bindMainPropNum1"))
 
 	mainProp2 := equipPropertyInt(eq.Properties, "mainProp2")
 	mainPropNum2 := equipPropertyInt(eq.Properties, "mainPropNum2")
@@ -129,12 +142,9 @@ func (s *Service) aggregateEquipBaseStats(eq *domainitem.Item, bonuses *characte
 		mainProp2 = int(tpl.MainProp2)
 		mainPropNum2 = int(tpl.MainPropNum2)
 	}
-	addEquipmentPropBonus(bonuses, mainProp2, int(float64(mainPropNum2)*starMult))
+	addEquipmentPropBonus(bonuses, mainProp2, StarredLine(eq, mainPropNum2))
 
-	bindNum2 := equipPropertyInt(eq.Properties, "bindMainPropNum2")
-	if bindNum2 > 0 && mainProp2 > 0 {
-		addEquipmentPropBonus(bonuses, mainProp2, bindNum2)
-	}
+	addEquipmentPropBonus(bonuses, mainProp2, LockedLineBonus(eq, mainPropNum2, "bindMainPropNum2"))
 
 	prop1 := equipPropertyInt(eq.Properties, "prop1")
 	propNum1 := equipPropertyInt(eq.Properties, "propNum1")

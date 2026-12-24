@@ -175,17 +175,18 @@ func TestLevelUpRaisesOneLearnedSkill(t *testing.T) {
 	}
 }
 
-func TestLockedLineIsAPercentageOfALockedPiece(t *testing.T) {
+func TestLockedLineAndStarsRaiseTheMainLine(t *testing.T) {
 	template := &models.EquiptTemplateTemplate{MainProp1: 6, MainPropNum1: 1000}
 	for _, tc := range []struct {
 		bound bool
+		stars int
 		want  int
-	}{{false, 1000}, {true, 1080}} {
+	}{{false, 0, 1000}, {true, 0, 1080}, {false, 8, 2140}, {true, 8, 2220}} {
 		bonuses := domainpet.NewEquipmentStatBonuses()
-		item := &domainitem.Item{IsBound: tc.bound, Properties: map[string]interface{}{"bindMainPropNum1": 8}}
+		item := &domainitem.Item{IsBound: tc.bound, StarLevel: tc.stars, Properties: map[string]interface{}{"bindMainPropNum1": 8}}
 		addPetEquipmentItemBonuses(&bonuses, item, template)
 		if bonuses.Flat[6] != tc.want {
-			t.Fatalf("bound %v: defence = %d, want %d", tc.bound, bonuses.Flat[6], tc.want)
+			t.Fatalf("bound %v stars %d: defence = %d, want %d", tc.bound, tc.stars, bonuses.Flat[6], tc.want)
 		}
 	}
 }

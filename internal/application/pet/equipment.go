@@ -6,7 +6,6 @@ package pet
 
 import (
 	"context"
-	"math"
 
 	appitem "mcgame-server/internal/application/item"
 	domainitem "mcgame-server/internal/domain/item"
@@ -306,7 +305,7 @@ func addPetEquipmentItemBonuses(bonuses *domainpet.EquipmentStatBonuses, item *d
 		mainProp1 = int(template.MainProp1)
 		mainPropNum1 = int(template.MainPropNum1)
 	}
-	addPetEquipmentPropBonus(bonuses, mainProp1, mainPropNum1+lockedLineBonus(item, mainPropNum1, "bindMainPropNum1"))
+	addPetEquipmentPropBonus(bonuses, mainProp1, appitem.StarredLine(item, mainPropNum1)+appitem.LockedLineBonus(item, mainPropNum1, "bindMainPropNum1"))
 
 	mainProp2 := petEquipmentItemPropValue(item.Properties, "mainProp2")
 	mainPropNum2 := petEquipmentItemPropValue(item.Properties, "mainPropNum2")
@@ -314,7 +313,7 @@ func addPetEquipmentItemBonuses(bonuses *domainpet.EquipmentStatBonuses, item *d
 		mainProp2 = int(template.MainProp2)
 		mainPropNum2 = int(template.MainPropNum2)
 	}
-	addPetEquipmentPropBonus(bonuses, mainProp2, mainPropNum2+lockedLineBonus(item, mainPropNum2, "bindMainPropNum2"))
+	addPetEquipmentPropBonus(bonuses, mainProp2, appitem.StarredLine(item, mainPropNum2)+appitem.LockedLineBonus(item, mainPropNum2, "bindMainPropNum2"))
 
 	prop1 := petEquipmentItemPropValue(item.Properties, "prop1")
 	propNum1 := petEquipmentItemPropValue(item.Properties, "propNum1")
@@ -331,13 +330,6 @@ func addPetEquipmentItemBonuses(bonuses *domainpet.EquipmentStatBonuses, item *d
 		propNum2 = int(template.PropNum2)
 	}
 	addPetEquipmentPropBonus(bonuses, prop2, propNum2)
-}
-
-func lockedLineBonus(item *domainitem.Item, mainNumber int, key string) int {
-	if !item.IsBound {
-		return 0
-	}
-	return int(math.Round(float64(mainNumber) * float64(petEquipmentItemPropValue(item.Properties, key)) / 100))
 }
 
 func addPetEquipmentPropBonus(bonuses *domainpet.EquipmentStatBonuses, rawProp, value int) {

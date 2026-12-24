@@ -435,8 +435,8 @@ func TestAggregateEquipmentStats_IncludesDressSlotBindBonuses(t *testing.T) {
 	svc := NewService(repo, logger)
 
 	bonuses := svc.AggregateEquipmentStats(context.Background(), 99)
-	if got := bonuses.Flat[domainchar.PropStrength]; got != 37 {
-		t.Fatalf("strength bonus = %d, want 37", got)
+	if got := bonuses.Flat[domainchar.PropStrength]; got != 32 {
+		t.Fatalf("strength bonus = %d, want 32 (30 and 7%% of it)", got)
 	}
 	if got := bonuses.Flat[domainchar.PropHit]; got != 12 {
 		t.Fatalf("hit bonus = %d, want 12", got)

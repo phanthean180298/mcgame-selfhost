@@ -11,6 +11,8 @@ import (
 const (
 	DefaultPetSkillSlots = 5
 	TotalPetSkillSlots   = 15
+
+	rateDecimals = 100
 )
 
 type SkillStatBonuses struct {
@@ -92,16 +94,16 @@ func (p *Pet) applySkillBonuses() {
 	p.Property["finalHit"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalHit"), p.skillBonuses.Direct[8], p.skillBonuses.Scaled[8])
 	p.Property["finalDodge"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalDodge"), p.skillBonuses.Direct[9], p.skillBonuses.Scaled[9])
 	p.Property["finalSpeed"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalSpeed"), p.skillBonuses.Direct[11], p.skillBonuses.Scaled[11])
-	p.Property["finalCounter"] = roundedIntValue(petStatNumberValue(p.Property["finalCounter"]) + p.skillBonuses.Direct[10])
-	p.Property["finalCombo"] = roundedIntValue(petStatNumberValue(p.Property["finalCombo"]) + p.skillBonuses.Direct[12])
-	p.Property["finalCritical"] = roundedIntValue(petStatNumberValue(p.Property["finalCritical"]) + p.skillBonuses.Direct[13])
+	p.Property["finalCounter"] = shownRateValue(petStatNumberValue(p.Property["finalCounter"]) + p.skillBonuses.Direct[10])
+	p.Property["finalCombo"] = shownRateValue(petStatNumberValue(p.Property["finalCombo"]) + p.skillBonuses.Direct[12])
+	p.Property["finalCritical"] = shownRateValue(petStatNumberValue(p.Property["finalCritical"]) + p.skillBonuses.Direct[13])
 	p.Property["finalPraDef"] = roundedIntValue(petStatNumberValue(p.Property["finalPraDef"]) + p.skillBonuses.Direct[14])
 	p.Property["finalReduceHurt1"] = roundedIntValue(petStatNumberValue(p.Property["finalReduceHurt1"]) + p.skillBonuses.Direct[15])
 	p.Property["finalReduceHurt2"] = roundedIntValue(petStatNumberValue(p.Property["finalReduceHurt2"]) + p.skillBonuses.Direct[16])
 	p.Property["finalResiDizzy"] = roundedIntValue(petStatNumberValue(p.Property["finalResiDizzy"]) + p.skillBonuses.Direct[17])
 	p.Property["finalResiConfusion"] = roundedIntValue(petStatNumberValue(p.Property["finalResiConfusion"]) + p.skillBonuses.Direct[18])
 	p.Property["finalResiSleep"] = roundedIntValue(petStatNumberValue(p.Property["finalResiSleep"]) + p.skillBonuses.Direct[19])
-	p.Property["finalRebornRate"] = roundedIntValue(petStatNumberValue(p.Property["finalRebornRate"]) + p.skillBonuses.Direct[34])
+	p.Property["finalRebornRate"] = shownRateValue(petStatNumberValue(p.Property["finalRebornRate"]) + p.skillBonuses.Direct[34])
 
 	for property, value := range p.skillBonuses.Named {
 		p.Property[property] = petStatNumberValue(p.Property[property]) + value
@@ -202,6 +204,14 @@ func applySkillScaledBonus(base int, direct, scaled float64) int {
 
 func roundedIntValue(value float64) int {
 	return int(math.Round(value))
+}
+
+func shownRateValue(value float64) interface{} {
+	shown := math.Round(value*rateDecimals) / rateDecimals
+	if shown == math.Trunc(shown) {
+		return int(shown)
+	}
+	return shown
 }
 
 func petStatNumberValue(value interface{}) float64 {
