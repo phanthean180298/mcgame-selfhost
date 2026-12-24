@@ -90,8 +90,8 @@ un-credited (safe-for-house), never the reverse. Gold uses `char.Gold` directly 
 
 ## Deferrals
 
-- Combat resolution (challenge/replay outcome) — stubbed; `challengeNextFloor` returns
-  result code -1 and advances the floor via DB only.
+- Combat is real since 2026-12-24: the saved pet team fights, only a win moves up a floor and uses a try.
+  Replays are not kept.
 - `goldClgTime` is display-only ("Lượt chiến mua"); the functional gate is `freeTime`
   (the DB function only knows freeTime), so a purchase bumps freeTime to be usable.
 

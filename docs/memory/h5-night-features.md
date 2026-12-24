@@ -43,8 +43,16 @@ Guesses are marked **guess**: the client does not carry the original number.
 Not done, data missing:
 - Skill levels of a magic weapon are not written back to the weapon.
 - Daily login gift (`getLoginAward`): which row of the plan table is the gift is unknown.
-- Events that need a crowd at fixed hours: Quảng Trường Kỳ Thạch (41), Chiến Trường Tula (44), Tiêu Trừ Khoái Lạc (55).
 - Point lotteries stay off: Lật Bài Truyền Thuyết (40), Mileage Bingo (62).
 - Pet check (23 Dec): family skill books ("Yếu Quyết Hệ ...") draw a random skill from the list in the book's description, among those the pet can learn and lacks (never failing is a guess). The next level of a pet skill is found by name, not by id + 1. Two activity starter stubs no longer hide the real `initPRSPanel` and `stoneSealGetData`; the dispatcher warns at start when an RPC is registered twice.
 - Maze gates need `"layer": 0` in their data, or the client draws nothing and leaving the maze ends in a black map. The settings reset writes the hiding switches (`he`, `hm`, `hc`, `hn`, `dressHide`) as off, although the client ticks every box: ticked `hm` leaves every NPC at "loading...".
 - Not usable, data missing: wing dye (its gem is in no item table), changing the reborn look, the recommendation NPC (`confirmTutor`).
+
+## Added on 2026-12-24
+
+- Timed events: `internal/application/{tripletown,gemplaza,tula,mirage}` hold the rules and a one-second clock (`Run`), `handlers/activity/{triple_town,gem_plaza,tula,mirage}*.go` the requests. Shared: `application/teamevent` (awards saved per day through `activity.States`) and `handlers/activity/team_event.go`. The icon shows by `startedActivityService.SetHours`; the row of `data_tbl_activity` needs `enable=true, flag=1`. NPC menus are in `handlers/npc/team_events.go`.
+- Handlers in `backlog_panels.go` are registered last and replace real ones of the same name: delete the stub when a method gets a real handler.
+- Mirage: monsters, chests and gates carry ids from 820000 and 830000; `clickNpc` and `TakeMazeGate` ask for them before the fixed map data. They are drawn with `onNpcOn` and removed with `onNpcOff`.
+- `data_tbl_npc.script_off` holds original server scripts of some monsters (1771-1775, 1854, 1855, 2072-2074, 2119-2122): a real source for drops and rewards.
+- `data_tbl_plan.st` numbers run in the order the original server wrote its gifts. They are not item ids. A bag is matched only when its contents name it (medals, for example).
+- Wedding hall, PK rules per map and real battles in the carve space are done; see the estimates file for numbers without a source.

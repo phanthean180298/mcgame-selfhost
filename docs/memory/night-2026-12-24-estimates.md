@@ -23,7 +23,7 @@ Nguồn: bảng số trong client gốc, lời hướng dẫn trong game, mô t�
 - **Chân hồn, đá pet, thiên phú, Mệnh Hồn**: tỉ lệ rút chia đều; thưởng chỉ cho pet xuất chiến; thắp sáng pha lê 50/40/30/20.
 - **Tọa kỵ**: phần trăm tính trên chỉ số của tọa kỵ, điểm may mắn làm mới mỗi ngày.
 - **Nhiệm vụ vòng**: kinh nghiệm theo thang có trong client; thưởng của một số vòng là ước lượng.
-- **Mê trận, Thử luyện, Tháp ảo ma, Chín boss, Bí cảnh, Không Gian Điêu Khắc**: đội quái, cấp quái và thưởng là ước lượng. Bí cảnh và Điêu Khắc luôn thắng, không có trận đánh thật.
+- **Mê trận, Thử luyện, Tháp ảo ma, Chín boss, Bí cảnh, Không Gian Điêu Khắc**: đội quái, cấp quái và thưởng là ước lượng. Bí cảnh (đánh tay) và Điêu Khắc nay là trận đánh thật; quái và cấp quái ở Điêu Khắc là ước lượng.
 - **Phòng PVP**: thắng 3 điểm, thua 1 điểm, chưa có xếp hạng tuần.
 - **Trò chơi lễ hội, Hội chợ phép thuật, Đố vui, Đấu bảo thạch**: giờ mở, cách tính điểm và thưởng là ước lượng, kết quả do client báo lên.
 - **Khế ước, hướng dẫn pet, xưởng pet, năng lượng tự nhiên, Ma Tâm, Kỳ Linh, sư đồ**: tỉ lệ và mức cộng là ước lượng.
@@ -33,21 +33,32 @@ Nguồn: bảng số trong client gốc, lời hướng dẫn trong game, mô t�
 - **Tháp ảo ma**: phần thêm cho tọa kỵ từ bậc 8 chưa cho; tỉ lệ ra tinh hoa là ước lượng.
 - **Chỉ số cơ bản**: 8,5 HP mỗi điểm thể chất, 4,07 MP, 2,57 thủ, 1,6 công có sẵn trong máy chủ từ trước, chưa tìm được nguồn trong client.
 
+## Sự kiện theo giờ và phần mới ngày 24/12: số tự đặt
+
+Giờ, cấp tối thiểu và cách chơi lấy từ lời hướng dẫn trong client. Những số dưới đây không có nguồn. Cả bốn sự kiện: mỗi người tự đánh, bàn chơi nằm trong bộ nhớ nên khởi động lại máy chủ giữa giờ thì mất ván, còn phần thưởng đã chốt thì giữ.
+
+- **Tiêu Trừ Khoái Lạc** (55, thứ 7): 12% quái đặc biệt chia đều các loại; 1 điểm mỗi quái nhân số chuỗi, quái đôi cộng 1, thắng trận cộng 1; mỗi người 3 lượt đổi; hòa điểm thì đội vào trước đứng trên.
+- **Quảng Trường Kỳ Thạch** (41, chủ nhật cách tuần, tính từ 27/12/2026): 3 lượt đổi màu mỗi vòng; rương 3%, mìn 5%; cứ 5 phút một vòng từ 14:30, 12 vòng; mốc điểm nhận túi 10/20/30/45/60/80/100 rồi 130, 170, 220.
+- **Chiến Trường Tula** (44, thứ 7): lính 1.000 HP, trụ 30.000, mỗi đòn 100, đòn vào căn cứ 25.000; thắng trận ở trụ lấy 1/5 máu trụ, ở căn cứ 1/200; lên cấp lính khi đổ 2 và 4 trụ; tối đa 120 người; hồi đầy HP mỗi 10 giây ở bãi hồi phục. Lính và trụ chưa tự đánh người chơi như lời hướng dẫn gốc.
+- **Ảo Cảnh Tầm Bảo** (38, chủ nhật xen kẽ với Kỳ Thạch, lần đầu 3/1/2027). Theo gốc: kinh nghiệm, tiền, tỉ lệ rơi bùa và chìa khóa của ba loại quái, ruột rương và 5 túi thưởng. Tự đặt: ngày và giờ kết thúc 15:30, Lv50 theo cấp dùng bùa, phòng chờ chia theo id, mỗi tầng 4 Tiểu Yêu, 2 Thủ Vệ, 1 Tinh Anh, 4 loại rương (rương vàng mỗi 4 tầng), quái hiện lại sau 1 phút, rương sau 5 phút, mỗi trận 3 quái, rương thần bí không cần chìa, rương nào ứng với bảng quà 1455-1458 là suy từ độ quý.
+- **Sảnh cưới**: mở 1 giờ, có thiệp đúng hạng là được vào, khách vào bản đồ 200. **PK**: tầm đánh 1.000 px.
+
 ## Chưa mở hoặc còn thiếu
 
 - Chưa mở: boss thế giới, sự kiện mùa, liên máy chủ, trang trí nhà, nạp thẻ. Bingo và Lật bài để đóng vì là xổ số trả phí. Giao dịch, đấu giá, chuyển vàng vẫn đóng theo thiết lập trước.
-- Sự kiện đông người 38, 41, 44, 55, World Cup, đặt sảnh cưới, shop mê trận, shop giới hạn giờ, phúc lợi tháng, ám sát.
+- World Cup, shop mê trận, shop giới hạn giờ, phúc lợi tháng: dữ liệu gốc không có vật phẩm và giá. Ám sát: bản gốc chỉ dùng ở liên máy chủ.
+- Ruột túi quà sự kiện: Kỳ Thạch (4693-4708) chỉ tìm được phần huy chương 50% (kế hoạch 3-1546 đến 3-1551); Tula (4751-4757) và Tiêu Trừ (5108-5113) không thấy trong dữ liệu. Các túi này phát được nhưng chưa mở được.
 - Không làm được vì thiếu dữ liệu: nhuộm cánh, đổi hình chuyển sinh, NPC giới thiệu, sách pet của hệ boss, nâng cấp cánh.
 - Không rõ bên trong: rương 4837, 5115-5131, 5217-5228, 5211-5214, 6524-6526, 6734, 1642, 1643, các túi chọn phù văn, đá, chân hồn.
 - Vật phẩm cộng điểm không ghi số nên vẫn bị từ chối: 3815, 5343, 2796, 1083-1086, 1453, 4134, 5967, 5968, 6612, 4905, 4906.
 
 ## Viết xong nhưng chưa thử trong game
 
-Ấn Chương, Ấn Thạch, Ma Pháp Bí Trận, Lò Luyện (cần mật khẩu cấp hai), thông báo từ chối của thời trang, chân hồn, tọa kỵ, pha lê ma thuật, kỹ năng thức tỉnh trong trận, Mệnh Hồn trên giao diện, khảm đá thiên phú, đấu trường, đặt lính canh, ảo hóa pet, cho pet ăn, hợp nhất cao cấp, xem trận, quan hệ sư đồ, xóa và khôi phục nhân vật, túi tạm, một vòng đố vui, trận giữa hai phòng PVP, thưởng thử luyện, cuối mê trận.
+Ấn Chương, Ấn Thạch, Ma Pháp Bí Trận, Lò Luyện (cần mật khẩu cấp hai), thông báo từ chối của thời trang, chân hồn, tọa kỵ, pha lê ma thuật, kỹ năng thức tỉnh trong trận, Mệnh Hồn trên giao diện, khảm đá thiên phú, đấu trường, đặt lính canh, ảo hóa pet, cho pet ăn, hợp nhất cao cấp, xem trận, quan hệ sư đồ, xóa và khôi phục nhân vật, túi tạm, một vòng đố vui, trận giữa hai phòng PVP, thưởng thử luyện, cuối mê trận, một đám cưới thật, PK giữa hai người, một trận thắng ở Không Gian Điêu Khắc, bốn sự kiện theo giờ với người chơi thật.
 
 ## Cần Phan quyết định
 
 1. Bộ icon mới: Phan đã duyệt ngày 24/12.
 2. Số ước lượng nào phải sửa, nhất là các tỉ lệ tốn vàng.
 3. Bên trong các rương chưa rõ ở trên.
-4. Có muốn thay các trận luôn thắng bằng trận đánh thật không.
+4. Ruột các túi quà của Kỳ Thạch, Tula và Tiêu Trừ.
