@@ -68,7 +68,10 @@ nothing.
 
 `p` always carries `s0`..`s7`, even empty: without them the client shows "Lỗi dữ liệu". A cleared floor pays
 `data_tbl_carve_award` (`award` KP and one `item_id`). Carvings raise pets only in arena and training-room fights
-(`BoostFighter`). The floor fight itself is still won without a battle.
+(`BoostFighter`). The floor fight is a real simulated team fight. Its monsters (`cmd/gameserver/floor_monster.go`) are the first five
+wild pets raised to the floor's level (30 + floor) with points spread evenly. Map-monster stats must not be used here: at level 33
+they have about 65,000 HP against 8,600 of a level 160 pet, so nobody could win. A prize that finds the bag full goes to the mail
+(`activity/prize_mail.go`).
 
 ## Daily reset (two independent markers)
 

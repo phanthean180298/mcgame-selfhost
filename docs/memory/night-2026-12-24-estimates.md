@@ -58,7 +58,11 @@ Giờ, cấp tối thiểu và cách chơi lấy từ lời hướng dẫn trong
 
 ## Viết xong nhưng chưa thử trong game
 
-Ấn Chương, Ấn Thạch, Ma Pháp Bí Trận, Lò Luyện (cần mật khẩu cấp hai), thông báo từ chối của thời trang, chân hồn, tọa kỵ, pha lê ma thuật, kỹ năng thức tỉnh trong trận, Mệnh Hồn trên giao diện, khảm đá thiên phú, đấu trường, đặt lính canh, ảo hóa pet, cho pet ăn, hợp nhất cao cấp, xem trận, quan hệ sư đồ, xóa và khôi phục nhân vật, túi tạm, một vòng đố vui, trận giữa hai phòng PVP, thưởng thử luyện, cuối mê trận, một đám cưới thật, một trận thắng ở Không Gian Điêu Khắc.
+Ấn Chương, Ấn Thạch, Ma Pháp Bí Trận, Lò Luyện (cần mật khẩu cấp hai), thông báo từ chối của thời trang, chân hồn, tọa kỵ, pha lê ma thuật, kỹ năng thức tỉnh trong trận, Mệnh Hồn trên giao diện, khảm đá thiên phú, đấu trường, đặt lính canh, ảo hóa pet, cho pet ăn, hợp nhất cao cấp, xem trận, quan hệ sư đồ, xóa và khôi phục nhân vật, túi tạm, một vòng đố vui, trận giữa hai phòng PVP, thưởng thử luyện, cuối mê trận.
+
+Đã thử thật chiều 24/12 bằng 2 bot trên máy chủ thử riêng: một đám cưới trọn vẹn, Không Gian Điêu Khắc (thắng tầng 1 đến 10, lượt, vàng, đổi Văn Chỉ), đấu trường pet (ghi danh, thắng, thua, chờ, hủy chờ, mua lượt). Lần thử này tìm ra hai lỗi, đã sửa: quái Điêu Khắc dùng chỉ số quái bản đồ nên không ai thắng nổi, và quà bị mất khi túi đầy (nay gửi vào thư).
+
+Ước lượng mới: quái Điêu Khắc là 5 pet hoang đầu tiên, nuôi tới cấp 30 + số tầng, điểm chia đều.
 
 ### Đã rà mã chiều 24/12 (không chạy bot, vẫn chưa thử trong game)
 
