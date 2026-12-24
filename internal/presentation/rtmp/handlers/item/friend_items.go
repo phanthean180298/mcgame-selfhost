@@ -17,6 +17,10 @@ import (
 )
 
 const (
+	friendUnknown           = "Không tìm thấy người chơi này"
+	friendOffline           = "Người chơi này không ở cùng phân tuyến"
+	friendOtherMap          = "Người chơi này không ở cùng bản đồ"
+	friendNoItem            = "Không đủ vật phẩm để sử dụng"
 	flowerTemplateID        = 724
 	eggTemplateID           = 783
 	seekTemplateID          = 1033
@@ -71,7 +75,7 @@ func (h *Handler) UseSeek(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 		h.logger.Warn("UseSeek: missing item",
 			zap.Int64("character_id", characterID),
 			zap.String("target_name", targetChar.Name))
-		return nil, nil
+		return nil, h.tell(ctx, friendNoItem)
 	}
 
 	h.sendConsumedItemCallback(ctx, consumedItem)
@@ -121,7 +125,7 @@ func (h *Handler) UseTrack(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		h.logger.Warn("UseTrack: missing item",
 			zap.Int64("character_id", characterID),
 			zap.String("target_name", targetChar.Name))
-		return nil, nil
+		return nil, h.tell(ctx, friendNoItem)
 	}
 
 	h.sendConsumedItemCallback(ctx, consumedItem)
@@ -183,6 +187,10 @@ func (h *Handler) UseFestFootle(ctx *rtmp.RPCContext, args []interface{}) (inter
 	})
 }
 
+func (h *Handler) tell(ctx *rtmp.RPCContext, message string) error {
+	return ctx.Connection.SendCallback("onSystemSay", message)
+}
+
 func (h *Handler) applySocialPrank(
 	ctx *rtmp.RPCContext,
 	args []interface{},
@@ -206,7 +214,7 @@ func (h *Handler) applySocialPrank(
 
 	targetChar, err := h.resolveTargetCharacter(ctx, targetName)
 	if err != nil || targetChar == nil || targetChar.ID == characterID {
-		return nil, nil
+		return nil, h.tell(ctx, friendUnknown)
 	}
 
 	if h.rtmpServer == nil {
@@ -216,12 +224,12 @@ func (h *Handler) applySocialPrank(
 	currentMapID, _ := ctx.Connection.GetSceneInfo()
 	targetConn := h.rtmpServer.GetConnectionByCharacterID(strconv.FormatInt(targetChar.ID, 10))
 	if targetConn == nil || targetConn.GetChannelID() != ctx.Connection.GetChannelID() {
-		return nil, nil
+		return nil, h.tell(ctx, friendOffline)
 	}
 
 	targetMapID, _ := targetConn.GetSceneInfo()
 	if currentMapID <= 0 || targetMapID != currentMapID {
-		return nil, nil
+		return nil, h.tell(ctx, friendOtherMap)
 	}
 
 	consumedItem, templateID, err := h.consumePreferredItem(ctx, characterID, templateIDs)
@@ -229,7 +237,7 @@ func (h *Handler) applySocialPrank(
 		return nil, err
 	}
 	if consumedItem == nil {
-		return nil, nil
+		return nil, h.tell(ctx, friendNoItem)
 	}
 
 	h.sendConsumedItemCallback(ctx, consumedItem)
@@ -272,12 +280,15 @@ func (h *Handler) applyPopularityItem(ctx *rtmp.RPCContext, args []interface{}, 
 
 	targetChar, err := h.resolveTargetCharacter(ctx, targetName)
 	if err != nil || targetChar == nil || targetChar.ID == characterID {
-		return nil, nil
+		return nil, h.tell(ctx, friendUnknown)
 	}
 
 	sourceItem, err := h.findBagItemByTemplateID(ctx, characterID, templateID)
-	if err != nil || sourceItem == nil {
+	if err != nil {
 		return nil, err
+	}
+	if sourceItem == nil {
+		return nil, h.tell(ctx, friendNoItem)
 	}
 
 	consumed, err := h.itemService.ConsumeItemsByTemplateID(ctx.Context, characterID, templateID, quantity)
@@ -285,7 +296,7 @@ func (h *Handler) applyPopularityItem(ctx *rtmp.RPCContext, args []interface{}, 
 		return nil, err
 	}
 	if !consumed {
-		return nil, nil
+		return nil, h.tell(ctx, friendNoItem)
 	}
 
 	h.sendStackDeltaCallback(ctx, sourceItem, sourceItem.StackCount-quantity)
