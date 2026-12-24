@@ -1,7 +1,7 @@
 // Open-sourced by BaoLT
 
 // PPVE tower handler implements challengeNextFloor for the Pet PVE tower feature.
-// Floor advance bookkeeping is fully implemented; combat resolution is stubbed (see open questions).
+// The team fights first and only a win moves on to the next floor and uses up a try.
 // Pushes changePPLoadingState(cid) then onSendReplayPPVEPanel(result, floor, replayId, rankList, myRank).
 // Battle result constants match GamePredef on the Flash client: BATTLE_WIN=1, BATTLE_LOSE=2, BATTLE_NOT_END=-1.
 package activity
@@ -11,6 +11,7 @@ import (
 	"errors"
 
 	apppet "mcgame-server/internal/application/pet"
+	"mcgame-server/internal/domain/petarena"
 	"mcgame-server/internal/infrastructure/rtmp"
 
 	"go.uber.org/zap"
@@ -18,6 +19,7 @@ import (
 
 const (
 	ppveBattleWin    = 1
+	ppveBattleLose   = 2
 	ppveBattleNotEnd = -1
 )
 
@@ -42,6 +44,23 @@ func (h *Handler) ChallengeNextFloor(ctx *rtmp.RPCContext, args []interface{}) (
 
 	h.sendActivityCallback(ctx, "changePPLoadingState", characterID)
 
+	fight, err := h.ppveService.FightNextFloor(reqCtx, characterID)
+	if err != nil {
+		if !errors.Is(err, apppet.ErrPPVENoTeam) && !errors.Is(err, apppet.ErrAlreadyMaxFloor) {
+			return nil, err
+		}
+		h.sendActivityCallback(ctx, "onMidNote", ppveRefusal(err))
+		return nil, nil
+	}
+	if fight != petarena.TeamWon {
+		outcome := ppveBattleNotEnd
+		if fight == petarena.TeamLost {
+			outcome = ppveBattleLose
+		}
+		h.sendActivityCallback(ctx, "onSendReplayPPVEPanel", outcome, 0, "", nil, nil)
+		return nil, nil
+	}
+
 	result, err := h.ppveService.ChallengeNextFloor(reqCtx, characterID)
 	if err != nil {
 		if errors.Is(err, apppet.ErrNoFreeChallenges) || errors.Is(err, apppet.ErrAlreadyMaxFloor) {
@@ -49,7 +68,7 @@ func (h *Handler) ChallengeNextFloor(ctx *rtmp.RPCContext, args []interface{}) (
 				zap.Uint32("conn_id", ctx.ConnID),
 				zap.Int64("character_id", characterID),
 				zap.Error(err))
-			h.sendActivityCallback(ctx, "onSendReplayPPVEPanel", ppveBattleNotEnd, 0, "", []interface{}{}, -1)
+			h.sendActivityCallback(ctx, "onMidNote", ppveRefusal(err))
 			return nil, nil
 		}
 		h.logger.Error("ChallengeNextFloor: service error",
@@ -80,6 +99,17 @@ func (h *Handler) ChallengeNextFloor(ctx *rtmp.RPCContext, args []interface{}) (
 	h.pushPPVEUpdate(ctx, result.State)
 
 	return nil, nil
+}
+
+func ppveRefusal(err error) string {
+	switch {
+	case errors.Is(err, apppet.ErrPPVENoTeam):
+		return "Phải thiết lập pet mới khiêu chiến tiếp"
+	case errors.Is(err, apppet.ErrAlreadyMaxFloor):
+		return "Bạn đã vượt qua tầng cao nhất"
+	default:
+		return "Đã hết lượt khiêu chiến hôm nay"
+	}
 }
 
 func buildPPVERankList(entries []apppet.PPVERankEntry) []interface{} {

@@ -2,7 +2,7 @@
 
 // PPVEService manages Pet PVE tower floor progression state for a character.
 // Floor advances are persisted atomically via player.ppve_challenge_next_floor which holds FOR UPDATE.
-// Full combat resolution is not implemented; see open questions in docs/memory/pet_ppve.md.
+// The fight itself is in ppve_fight.go.
 package pet
 
 import (
@@ -70,6 +70,8 @@ type PPVEService struct {
 	chars    domainchar.Repository
 	gameData PPVEGameData
 	rank     PPVERankProvider
+	pets     PPVEPets
+	monster  PPVEMonster
 	mu       sync.Mutex
 	logger   *zap.Logger
 }

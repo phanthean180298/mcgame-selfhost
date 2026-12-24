@@ -163,7 +163,7 @@ func (s *BattleSimulator) calculateDamage(attacker, defender map[string]int, pet
 	variance := 0.8 + s.rng.Float64()*0.4
 	damage = int(float64(damage) * variance)
 
-	isCritical := s.rng.Intn(100) < attacker["critical"]
+	isCritical := s.rng.Intn(1000) < criticalPermille(attacker, pet)
 	if isCritical {
 		damage = int(float64(damage) * 1.5)
 	}
