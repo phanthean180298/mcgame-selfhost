@@ -2,6 +2,7 @@
  * Prepares the original pictures for the graphics card, once, before the game runs. Writes outside the project folder, and nothing of it goes into git.
  * `pnpm pictures` does everything that is missing; `pnpm pictures map 3` does one map with all that stands on it; add --again to redo files.
  * `pnpm pictures source <codes>` writes the original pictures of animations out, and `pnpm pictures sheet <codes>` packs only those animations again.
+ * `pnpm pictures mounts` packs the mounts, their riders and their numbers.
  * `pnpm pictures lighter` packs finished sheets tighter; new ones are packed so from the start, except with --exact.
  * `pnpm pictures redrawn` puts the approved new pictures in, `pnpm pictures redrawn off` takes them out again.
  * `pnpm pictures small` makes the lighter copy for phones, after everything else; `pnpm pictures small maps/3` does one.
@@ -18,6 +19,8 @@ import { packGear } from "./gear.ts";
 import { packGuides } from "./guides.ts";
 import { lighter, packLighter } from "./lighter.ts";
 import { packPetData } from "./petData.ts";
+import { packMountData } from "./mountData.ts";
+import { readNewer } from "./newer.ts";
 import { packTips } from "./tips.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
 import { packAuto } from "./auto.ts";
@@ -87,7 +90,11 @@ async function packSheet(page: Page, code: string, again: boolean, exact = false
   if (!again && existsSync(join(OUT, `${name}.json`))) return "kept";
   const file = original(`resource/${path}`);
   if (!file) return "missing";
-  const read = await fit(page, await sharpen(page, name, readSheet(path, file)));
+  await saveSheet(page, name, readSheet(path, file), exact);
+  return "made";
+}
+async function saveSheet(page: Page, name: string, found: Read, exact = false): Promise<void> {
+  const read = await fit(page, await sharpen(page, name, found));
   const { spots, files } = await drawPages(page, read.pictures);
   const at = new Map(read.pictures.map(({ id }, index) => [id, index]));
   files.forEach((data, index) => save(`${name}.${index}.webp`, exact ? data : lighter(data)));
@@ -100,7 +107,17 @@ async function packSheet(page: Page, code: string, again: boolean, exact = false
     pictures: read.pictures.map(({ width, height }, index) => [spots[index]!.page, spots[index]!.x, spots[index]!.y, Math.ceil(width), Math.ceil(height)]),
     frames: read.frames.map((frame) => frame.map(([id, ...rest]) => [at.get(id), ...rest])),
   }));
-  return "made";
+}
+/** Riders and the animals they sit on. The figures get a small sheet of their own, so nobody loads it who does not ride. */
+async function packRiders(page: Page, again: boolean): Promise<void> {
+  const mounts = rowsOf("TBL_MOUNT_DRESS").map(({ resCode }) => [resCode!, ""] as const);
+  for (const [code, end] of [...PLAYERS.map((one) => [one, "-ride"] as const), ...mounts]) {
+    const path = pathOf(code)!;
+    const name = `sheets/${bare(path)}${end}`;
+    if (!again && existsSync(join(OUT, `${name}.json`))) continue;
+    const file = original(`resource/${path}_NEW.swf`);
+    if (file) await saveSheet(page, name, readNewer(file)); else console.log(code, "has no pictures for riding");
+  }
 }
 
 /** The ground a player can walk on: one bit for each dot, already stored that way in the original. */
@@ -300,6 +317,13 @@ export async function pack(args: readonly string[]): Promise<void> {
   if (args[0] === "guides") return packGuides(save, share);
   if (args[0] === "gear") return packGear(save);
   if (args[0] === "tips") return packTips(save);
+  if (args[0] === "mounts") {
+    packMountData(save, share);
+    const browser = await chromium.launch({ channel: "chrome" });
+    await packRiders(await browser.newPage(), args.includes("--again"));
+    await browser.close();
+    return;
+  }
   if (args[0] === "pets") return packPetData(save, share);
   if (args[0] === "lighter") return packLighter(OUT, args[1]);
   if (args[0] === "redrawn") return packRedrawn(OUT, args[1] === "off");
@@ -319,6 +343,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   packGear(save);
   packGuides(save, share);
   packPetData(save, share);
+  packMountData(save, share);
   if (args[0] === "words") {
     for (const path of [...packPortraits(), ...packWords(), ...packTalks(), ...packItems()]) share(`icons/${path}`, sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`)!);
     return;
@@ -344,6 +369,7 @@ export async function pack(args: readonly string[]): Promise<void> {
     const page = await browser.newPage();
     for (let code = queue.pop(); code; code = queue.pop()) try { count[await packSheet(page, code, again, args.includes("--exact"))]++; } catch (error) { tell(code, error); }
   }));
+  await packRiders(await browser.newPage(), again);
   await browser.close();
   for (const path of [...packPortraits(), ...packWords(), ...packTalks(), ...packItems()]) {
     const picture = path && (sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`));

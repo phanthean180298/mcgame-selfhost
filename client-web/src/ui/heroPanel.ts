@@ -10,9 +10,11 @@ import { Figure } from "./figure.ts";
 import { button, slot, tabs } from "./frame.ts";
 import { isOn } from "../game/options.ts";
 import { attempt, secondPassword } from "./ask.ts";
+import { MountPanel } from "./mountPanel.ts";
 import { at, dropWindow, originalWindow, showWindow, tick, tipOf } from "./original.ts";
 import { details, fightNumbers, line, nowAndMost, Points, type PointPlaces } from "./points.ts";
 import { explain, see, type Seen } from "./itemView.ts";
+import { StarPage } from "./starPage.ts";
 
 type Spot = readonly [place: number, name: string, x: number, y: number];
 const SIZE = { width: 315, height: 460 };
@@ -42,22 +44,30 @@ export class HeroPanel {
   private readonly numbers = make("div");
   private readonly figure = new Figure(80, 175);
   private readonly points: Points;
+  private readonly stars: StarPage;
+  private readonly mounts: MountPanel;
   private chosen = 0;
   private turn = 0;
   private readonly drawSelf = (): void => { this.tellWho(); this.tellNumbers(); };
   private readonly drawThings = (): void => { void this.tellWorn().catch((error: unknown) => this.tell(wordsOf(error))); };
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly portrait: string, private readonly tell: (words: string) => void) {
+    this.mounts = new MountPanel(session, ui, tell);
+    this.stars = new StarPage(session, ui, tell);
     this.points = new Points(POINT_PLACES, (draft) => session.givePoints(draft), tell);
   }
 
   toggle(): void {
     if (this.box) return this.close();
-    const missing = (name: string): HTMLElement => make("div", "hero-page", make("p", "missing soft", `${name} chưa có trong bản mới.`));
     const numbers = make("div", "", this.numbers, this.points.box);
     const shown = (visible: boolean) => (): void => { numbers.hidden = !visible; };
-    const pages = [{ name: "Tr.bị", body: this.worn, shown: shown(true) }, { name: "Th.khí", body: this.artifacts, shown: shown(true) }, { name: "Tinh Cung", body: missing("Tinh Cung"), shown: shown(false) }, { name: "T.tính", body: this.who, shown: shown(false) }, { name: "Thú cưỡi", body: missing("Thú cưỡi"), shown: shown(false) }];
+    const pages = [{ name: "Tr.bị", body: this.worn, shown: shown(true) }, { name: "Th.khí", body: this.artifacts, shown: shown(true) }, { name: "Tinh Cung", body: this.stars.view, shown: () => { numbers.hidden = true; this.stars.open(); } }, { name: "T.tính", body: this.who, shown: shown(false) }];
     const heads = tabs(pages).firstElementChild as HTMLElement;
+    /** As in the original, the last tab opens a window of its own. */
+    const ride = make("button", "word", "Thú cưỡi");
+    ride.type = "button";
+    ride.addEventListener("click", () => this.mounts.toggle());
+    heads.append(ride);
     for (const head of heads.children) (head as HTMLElement).style.width = "47px";
     const row = button(this.session.inFront ? "Trước" : "Sau", "plain", () => {
       const front = !this.session.inFront;
@@ -83,6 +93,7 @@ export class HeroPanel {
   }
   close(): void {
     this.turn += 1;
+    this.stars.close();
     this.session.selfChanged.delete(this.drawSelf);
     this.session.thingsChanged.delete(this.drawThings);
     this.session.settingsChanged.delete(this.drawThings);

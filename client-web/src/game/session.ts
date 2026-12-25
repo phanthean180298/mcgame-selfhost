@@ -51,6 +51,8 @@ export interface Someone {
   readonly hue?: number; readonly person?: string; readonly creature?: string;
   /** The pet that walks behind a player. */
   readonly pet?: Someone;
+  /** The look of the animal a player rides. */
+  readonly ride?: string;
 }
 export type Route = readonly (readonly [number, number])[];
 export interface MapEvents {
@@ -65,6 +67,8 @@ export interface MapEvents {
   follow(owner: string, pet?: Someone): void;
   /** Someone changed clothes. */
   dress(id: string, look: string): void;
+  /** Someone gets on an animal, or off again. */
+  ride(id: string, animal?: string): void;
   /** A leader brings a line of people who walk behind. */
   walk(id: string, x: number, y: number, route: Route, line?: readonly string[]): void;
   place(id: string, x: number, y: number): void;
@@ -91,6 +95,7 @@ const someone = (value: Value, id: string): Someone => {
     dir: Number(about.posDir ?? 0), level: about.level === undefined ? undefined : Number(about.level),
     /** Special clothes keep their own colours. */
     ...(about.colorCode === undefined ? {} : { hue: Number(about.dressResCode ?? 0) > 0 ? 0 : Number(about.colorCode) || 0 }),
+    ...(Number(about.mountResCode ?? 0) > 0 ? { ride: String(about.mountResCode) } : {}),
     ...(about.nid === undefined ? {} : { person: String(about.nid) }),
     ...(dict(about.showPetObj).resCode === undefined ? {} : { pet: someone(about.showPetObj!, `pet${id}`) }),
   };
@@ -220,6 +225,8 @@ export class Session {
       if (String(cid) === this.me) this.showsPet(Number(dict(petData).id ?? 0));
     });
     line.on("onCancelPet", (cid) => { events.follow(String(cid)); if (String(cid) === this.me) this.showsPet(0); });
+    line.on("onMountOn", (value) => { const { cid, resCode } = dict(value); events.ride(String(cid), String(resCode)); });
+    line.on("onMountOff", (value) => events.ride(String(dict(value).cid)));
     line.on("onSetNpcState", (id, state) => events.mark(`npc${String(id)}`, Number(state)));
     line.on("npcFuncInit", (value) => talks.open(talkOf(value!)));
     line.on("onList", (...parts) => talks.menu(menuOf(parts)));

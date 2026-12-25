@@ -61,7 +61,7 @@ function footOf(movie: Animation): readonly [number, number] | undefined {
   const [x, y] = [found.get("midX"), found.get("footY")];
   return x === undefined || y === undefined ? undefined : [x, y];
 }
-const dataUrl = (type: string, data: Buffer): string => `data:${type};base64,${data.toString("base64")}`;
+export const dataUrl = (type: string, data: Buffer): string => `data:${type};base64,${data.toString("base64")}`;
 
 /** Many effects are one still frame around a clip with the real animation: finds the longest clip, with its place on that frame. */
 function clipOf(movie: Animation, id = WHOLE, x = 0, y = 0): { readonly id: number; readonly frames: number; readonly x: number; readonly y: number } | undefined {

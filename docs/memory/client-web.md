@@ -20,7 +20,7 @@ Phan nhắn 16:11: "Client này đã oke nên apply vào luồng gốc đi".
 - `hHp` trong lượt đánh là máu còn lại sau đòn, không phải lượng máu mất.
 - Hình chiêu trong trận: dữ liệu gốc không ghi chiêu nào dùng hình nào (bốn cột hiệu ứng của `data.data_tbl_skill` đều bằng 0). Bản mới tự chọn, xem mục "Hiệu ứng chiêu".
 - Mã hình trong trận và trên bản đồ của Test160 đã giống nhau (sửa ở server 7edcc108).
-- Chưa có: vòng nhiệm vụ (loop) ở NPC, các bảng chức năng, tạo nhân vật, trang bị trên người, thú cưỡi, bay, bộ hình cho điện thoại.
+- Chưa có: vòng nhiệm vụ (loop) ở NPC, các bảng chức năng, tạo nhân vật, trang bị trên người, bay, bộ hình cho điện thoại.
 - Client gửi `cbom` sau mỗi 100 điểm đường đi, tối đa mỗi giây một lần. Chưa gửi `cb`.
 
 ## Ba thư mục client
@@ -210,7 +210,7 @@ Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ,
 
 ## Cửa sổ nhân vật và pet theo bố cục gốc (25/12)
 
-- `src/ui/heroPanel.ts`: 315x460 điểm, vị trí từ `CharactorPanel.as`. Tinh Cung và Thú cưỡi chỉ báo chưa có. Mũi tên bên phải mở chỉ số chi tiết.
+- `src/ui/heroPanel.ts`: 315x460 điểm, vị trí từ `CharactorPanel.as`. Tinh Cung chỉ báo chưa có. Tab Thú cưỡi mở bảng riêng. Mũi tên bên phải mở chỉ số chi tiết.
 - `src/ui/petPanel.ts`: 626x488 điểm, vị trí từ `PetManagerPanel.as` (cửa sổ bản gốc mở từ khung pet). Điện thoại dọc dùng bản 474x622: danh sách nằm trên, bảng số nằm dưới.
 - `src/ui/figure.ts` vẽ nhân vật đứng yên từ cùng tệp hình với bản đồ. `src/ui/talentStar.ts` vẽ ngũ giác tư chất. Tư chất cuối = (gốc + vũ hóa + ảo hóa) x (phẩm chất + phần cộng), như bản gốc.
 - Chọn chiêu hoặc đồ của pet thì lời giải thích hiện bên cạnh cửa sổ (`tipOf`), mỗi lúc một lời.
@@ -253,7 +253,6 @@ Mọi nút dưới đây hiện chỉ báo "chưa có trong bản mới". Cột 
 |---|---|---|---|
 | Bảng pet | Tiến Hóa (Tiến hóa, Vũ hóa, Khế ước) | `PetEvolutionPanel` | `pet-system.md`, `pet_growth.go` |
 | Bảng pet | Ma Hồn | `PetSoulPanel`, `SoulExpPanel` | `soul-gems.md` |
-| Bảng nhân vật | Thú cưỡi | `MountPanel` | `mounts-crystals.md` |
 | Bảng nhân vật | Tinh Cung | `AstrologicPanel` | `astrology-system.md` |
 | Bảng nhân vật | Danh hiệu, Thời trang và các nút nhỏ (`later` trong `heroPanel.ts`) | `TitleSelectPanel`, `DressPanel` | `title-system.md`, `dress-system.md` |
 | Bảng Chế tạo | Thần khí, T.bị pet | `ProductPanel` | `magic-weapon.md`, `crafting-system.md` |
@@ -278,3 +277,9 @@ Mọi nút dưới đây hiện chỉ báo "chưa có trong bản mới". Cột 
 | Thiết lập | 6 ô (`LATER` trong `settingsPanel.ts`) | `UserSystemSetPanel` | |
 | Bản đồ | Thư, giao dịch, xem người khác, mời đấu | `MailPanel`, `TradePanel`, `CharactorInfoPanel` | `mail.md`; chưa có cả nút |
 | Nút sự kiện | Tất cả nút ở góc phải trên (`EVENTS` trong `eventBar.ts`) | xem tên từng nút | `activity-system.md` và tài liệu từng sự kiện |
+
+## Thú cưỡi
+- `src/game/mount.ts` (luật), `src/ui/mountPanel.ts` (bảng 500x410 theo `MountPanel.as`; điện thoại dọc dùng bản 330x570), `tools/pack/mountData.ts` (số liệu, hình, lời hướng dẫn). Tab "Đổi Th.Cưỡi" của bản gốc không có vì dữ liệu không có hình thú nào loại 2.
+- Hình: `pnpm pictures mounts [--again]`. `tools/pack/newer.ts` đọc `resource/creature/<tên>.swf_NEW.swf`, chỉ lấy động tác 8 (đứng) và 9 (chạy). Người cưỡi có bảng hình riêng `<tên>-ride`. Áo thời trang không có hình cưỡi nên vẫn đi bộ, như bản gốc.
+- `src/world/actor.ts` vẽ thú dưới người, mỗi hình đặt theo chân của nó.
+- Máy chủ luôn gửi `mountResCode` là 0 khi vào bản đồ (`internal/application/item/appearance.go`, `internal/application/scene/service.go`), nên người đến sau chưa thấy ai đang cưỡi.

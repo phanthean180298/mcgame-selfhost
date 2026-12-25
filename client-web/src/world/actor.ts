@@ -19,17 +19,24 @@ const NAME_COLOR = "#ffff00";
 const NO_PICTURE_WAIT = 0.4;
 const HALF_WIDTH = 42;
 const NAME_ROOM = 28;
+/** Riders stand and run in pictures of their own, this many numbers further on. */
+const RIDER = 8;
 const matrix = new Matrix();
+interface Mounted { readonly rider: Sheet; readonly animal: Sheet }
 
 export class Actor extends Container {
   protected readonly body = new Container();
+  /** The animal somebody rides, behind the figure. */
+  private readonly under = new Container();
+  private mounted: Mounted | undefined;
   private readonly tag: Text;
   private badge: Text | undefined;
   /** From the feet to the top of the figure. */
   private tall = 90;
   protected sheet: Sheet | undefined;
-  /** The key of the sheet this figure wears, for keeping it in memory. */
-  wearing = "";
+  /** The keys of the sheets this figure wears, for keeping them in memory. */
+  private wearing = "";
+  private riding: readonly string[] = [];
   private speed = SPEED;
   private onPlayed: (() => void) | undefined;
   private route: readonly Point[] = [];
@@ -46,14 +53,31 @@ export class Actor extends Container {
     this.tag = new Text({ text: about.name, style: { fontFamily: "Nunito", fontSize: 14, fontWeight: "700", fill: NAME_COLOR, stroke: { color: "#10222b", width: 3, join: "round" } }, resolution: 2 });
     this.tag.anchor.set(0.5, 0);
     this.tag.y = NAME_DOWN;
-    this.addChild(new Graphics().ellipse(0, 0, 24, 9).fill({ color: "#000000", alpha: 0.28 }), this.body, this.tag);
+    this.addChild(new Graphics().ellipse(0, 0, 24, 9).fill({ color: "#000000", alpha: 0.28 }), this.under, this.body, this.tag);
     this.dress();
   }
   /** Loads the pictures of the look. The old ones stay until the new ones are there. */
   private dress(): void {
     const { look } = this.about;
     const name = sheetOf(look);
-    if (name) this.wear(name).then((sheet) => { if (this.destroyed || look !== this.about.look) return; this.sheet = sheet; this.draw(true); this.dressed(); }, (error: unknown) => console.warn(String(error)));
+    if (name) this.wear(name).then((sheet) => { if (this.destroyed || look !== this.about.look) return; this.sheet = sheet; this.draw(true); this.dressed(); if (this.about.ride) this.ride(this.about.ride); }, (error: unknown) => console.warn(String(error)));
+  }
+  get worn(): readonly string[] { return [this.wearing, ...this.riding]; }
+  /** Gets on an animal, or off again. Special clothes have no pictures for riding, so they stay on foot as in the original. */
+  ride(animal: string | undefined): void {
+    const { ride: _, ...rest } = this.about;
+    this.about = animal ? { ...rest, ride: animal } : rest;
+    const [own, name] = [sheetOf(this.about.look), animal && sheetOf(animal)];
+    if (!own || !name) { this.mounted = undefined; this.riding = []; this.draw(true); return; }
+    const { look } = this.about;
+    this.saddle(own, name).then((mounted) => { if (this.destroyed || look !== this.about.look || animal !== this.about.ride) return; this.mounted = mounted; this.draw(true); }, () => { if (animal === this.about.ride) { this.mounted = undefined; this.draw(true); } });
+  }
+  private async saddle(own: string, name: string): Promise<Mounted> {
+    const shade = await shadeOf(this.about);
+    const rider = `${own}-ride`;
+    this.riding = [shadeKey(rider, shade), name];
+    const [one, animal] = await Promise.all([loadSheet(rider, shade), loadSheet(name)]);
+    return { rider: one, animal };
   }
   change(look: string): void {
     if (look === this.about.look) return;
@@ -146,36 +170,49 @@ export class Actor extends Container {
   }
 
   private draw(fresh: boolean): void {
-    const { sheet } = this;
+    const rides = this.mounted && this.action <= RUN ? this.mounted : undefined;
+    const sheet = rides?.rider ?? this.sheet;
     if (!sheet) return;
-    const [first, count] = sheet.parts[`${this.dir}-${this.action}`] ?? sheet.parts[`${this.dir}-${STAND}`] ?? [0, 1];
     const passed = Math.floor(this.clock * sheet.rate);
-    const once = this.onPlayed !== undefined || this.action === FALLEN;
-    const frame = first + (once ? Math.min(passed, count - 1) : passed % Math.max(count, 1));
+    const [frame, count] = this.frameOf(sheet, rides ? this.action + RIDER : this.action, passed);
     if (this.onPlayed && passed >= count) {
       if (this.action !== FALLEN) this.action = STAND;
       this.stopPlaying();
     }
-    const key = String(frame);
-    if (!fresh && key === this.drawn) return;
+    const key = `${rides ? "on" : ""}${frame}`;
+    const [isNew, isOther] = [fresh || key !== this.drawn, fresh || key.startsWith("on") !== this.drawn.startsWith("on")];
+    if (!isNew) return;
     this.drawn = key;
-    const placed = sheet.frames[frame] ?? [];
-    while (this.body.children.length < placed.length) this.body.addChild(new Sprite());
-    this.body.children.forEach((child, index) => {
-      const placing = placed[index];
-      child.visible = Boolean(placing);
-      if (!placing) return;
-      const [picture, a, b, c, d, tx, ty, alpha] = placing;
-      (child as Sprite).texture = sheet.textures[picture]!;
-      child.setFromMatrix(matrix.set(a, b, c, d, tx, ty));
-      child.alpha = alpha;
-    });
-    if (fresh) {
-      const { width = 0, height = 0 } = this.body.getLocalBounds();
-      const [x, y] = sheet.foot ?? [width / 2, height];
-      this.body.position.set(-x, -y);
-      this.tall = Math.max(y - this.body.getLocalBounds().y, 40);
-      if (this.badge) this.badge.y = -this.tall;
-    }
+    put(this.body, sheet, frame);
+    this.under.visible = Boolean(rides);
+    if (rides) put(this.under, rides.animal, this.frameOf(rides.animal, this.action + RIDER, passed)[0]);
+    if (isOther) this.stand(sheet, rides?.animal);
   }
+  private frameOf(sheet: Sheet, action: number, passed: number): readonly [frame: number, count: number] {
+    const [first, count] = sheet.parts[`${this.dir}-${action}`] ?? sheet.parts[`${this.dir}-${STAND}`] ?? [0, 1];
+    const once = this.onPlayed !== undefined || this.action === FALLEN;
+    return [first + (once ? Math.min(passed, count - 1) : passed % Math.max(count, 1)), count];
+  }
+  /** Puts the feet on the spot where the figure stands. */
+  private stand(sheet: Sheet, animal: Sheet | undefined): void {
+    const { width = 0, height = 0 } = this.body.getLocalBounds();
+    const [x, y] = sheet.foot ?? [width / 2, height];
+    this.body.position.set(-x, -y);
+    if (animal?.foot) this.under.position.set(-animal.foot[0], -animal.foot[1]);
+    this.tall = Math.max(y - this.body.getLocalBounds().y, 40);
+    if (this.badge) this.badge.y = -this.tall;
+  }
+}
+function put(body: Container, sheet: Sheet, frame: number): void {
+  const placed = sheet.frames[frame] ?? [];
+  while (body.children.length < placed.length) body.addChild(new Sprite());
+  body.children.forEach((child, index) => {
+    const placing = placed[index];
+    child.visible = Boolean(placing);
+    if (!placing) return;
+    const [picture, a, b, c, d, tx, ty, alpha] = placing;
+    (child as Sprite).texture = sheet.textures[picture]!;
+    child.setFromMatrix(matrix.set(a, b, c, d, tx, ty));
+    child.alpha = alpha;
+  });
 }

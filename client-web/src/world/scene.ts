@@ -200,6 +200,7 @@ export class Scene implements MapEvents {
     }
   }
   dress(id: string, look: string): void { this.actors.get(id)?.change(look); }
+  ride(id: string, animal?: string): void { this.actors.get(id)?.ride(animal); }
   walk(id: string, x: number, y: number, route: Route, line: readonly string[] = []): void {
     const actor = this.actors.get(id);
     /** The own group tells itself who walks along. */
@@ -250,7 +251,7 @@ export class Scene implements MapEvents {
     this.ground = ground;
     this.gates = [];
     /** A fight may still show anybody. */
-    if (!this.arena) changeMap(new Set([...this.actors.values()].map(({ wearing }) => wearing)));
+    if (!this.arena) changeMap(new Set([...this.actors.values()].flatMap(({ worn }) => worn)));
     map.things.forEach((thing) => void this.addThing(thing, visit));
     this.onMap(map.name);
     this.goOn();

@@ -1,6 +1,7 @@
 /** The prepared texts of the game: people, quests and roads. */
 import type { AutoData } from "../game/auto.ts";
 import type { Potions } from "../game/aids.ts";
+import type { MountData } from "../game/mount.ts";
 import type { GuardData } from "../game/petGuard.ts";
 import type { Ways } from "../game/quests.ts";
 import type { Sales, Shops } from "../game/shop.ts";
@@ -60,6 +61,7 @@ export const sales = async (): Promise<Sales> => (await read("sales")) as Sales;
 export const autoData = async (): Promise<AutoData> => (await read("auto")) as AutoData;
 export const craftData = async (): Promise<Craft> => (await read("workshop")) as Craft;
 export const guardData = async (): Promise<GuardData> => (await read("petGuard")) as GuardData;
+export const mountData = async (): Promise<MountData> => (await read("mounts")) as MountData;
 export const roads = async (): Promise<Roads> => (await read("roads")) as Roads;
 
 export interface HelpPage { readonly name: string; readonly chapter: boolean; readonly lines: readonly (readonly [words: string, heading: number])[] }
