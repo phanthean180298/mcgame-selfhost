@@ -7,6 +7,7 @@ import { PURSES, type Purse, type Sales } from "../game/shop.ts";
 import { portraitOf } from "../world/look.ts";
 import type { Session } from "../game/session.ts";
 import { LONGEST_NAME, REACHED, SPECIALS, type Special } from "../game/special.ts";
+import { isTreasureMap } from "../game/treasure.ts";
 import { askIn, attempt, choiceInput, countInput, nameInput, secondPassword } from "./ask.ts";
 import { itemRow, number, roads, sales } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
@@ -46,6 +47,7 @@ export class BagPanel {
   /** What a shop pays for each thing, while one is open. */
   private paid: Sales | undefined;
   private selling = false;
+  private treasure: import("./treasurePanel.ts").TreasurePanel | undefined;
   private turn = 0;
   private pressed = { id: 0, at: 0 };
   private sortedAt = -SORT_WAIT;
@@ -256,6 +258,7 @@ export class BagPanel {
     const press = (): void => {
       const stop = hindrance(session.self, row[3], row[5]);
       if (stop) return this.tell(stop);
+      if (isTreasureMap(thing)) return void this.openTreasure(thing).catch((error: unknown) => this.tell(wordsOf(error)));
       if (use === "wear") return this.run(session.wear(thing.id), "Chưa mặc được.");
       if (use === "missing") return this.tell("Cách dùng món này chưa có trong bản mới.");
       if (use === "many") return this.askCount("Dùng", thing.count, thing.count, (count) => using(count, false));
@@ -277,6 +280,11 @@ export class BagPanel {
       ...(thing.bound ? [] : [button("Khóa", "plain", () => this.askLock(thing))]),
       button("Vứt bỏ", "plain", () => this.askDrop(thing)),
     ];
+  }
+  private async openTreasure(map: Owned): Promise<void> {
+    const { TreasurePanel } = await import("./treasurePanel.ts");
+    this.treasure ??= new TreasurePanel(this.session, this.ui, this.tell);
+    await this.treasure.use(map);
   }
   /** The things that want a name, a map or a yes first. */
   private async askSpecial({ asks, call, words, args, many }: Special, most: number): Promise<void> {

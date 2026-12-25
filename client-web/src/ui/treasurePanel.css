@@ -1,0 +1,12 @@
+/* The window of a treasure map. Every size is a dot of the original (original.ts). */
+.original.treasure > .well { position: absolute; inset: 38px 15px 15px; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; justify-items: center; gap: 8px; padding: 12px 10px; text-align: center; }
+.treasure h3 { color: #ffdf71; font-size: 13px; }
+.treasure .treasure-map { display: flex; align-items: center; gap: 10px; }
+.treasure .treasure-won { display: flex; align-items: flex-start; justify-content: center; gap: 8px; }
+.treasure .treasure-won > div { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 74px; font-size: 11px; }
+.treasure .treasure-deeds { display: flex; justify-content: center; gap: 24px; }
+.treasure .treasure-deeds .btn { min-width: 84px; }
+.treasure [data-quality="green"]:not(.slot) { color: var(--q-green); }
+.treasure [data-quality="blue"]:not(.slot) { color: var(--q-blue); }
+.treasure [data-quality="purple"]:not(.slot) { color: var(--q-purple); }
+.treasure [data-quality="orange"]:not(.slot) { color: var(--q-orange); }

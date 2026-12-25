@@ -288,7 +288,7 @@ Refused, item kept, because something is missing:
 |---|---|
 | Random bags, keys (509), hammers, VIP, event and wedding bags | contents or odds; `data_tbl_item_award` is empty |
 | Packages with "【Tốn Phí】" | the paid opening flow |
-| Treasure maps 41, 42, 313, 3388, 3389 (sold and dropped) | the treasure hunt: places and rewards; built in a thread of its own since 2026-12-25 |
+| Treasure map 313 | nothing gives it; the other maps: treasure-map.md |
 | Food for pets | buffs on pets |
 | Shape cards 1403, 1404, 2316, 2343, 2344, 2511, 4148 | changing the figure for others to see |
 | Divorce card 122 | divorce |

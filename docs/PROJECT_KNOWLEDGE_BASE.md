@@ -38,6 +38,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [TBL_ITEM_INSTANCE](database/details/TBL_ITEM_INSTANCE.md) — runtime item-in-bag instances (empty static export); instance fields confirmed from AS client (tid, t expiry, color, binded, f, sid, stackNum, slotData short fields).
 - [TBL_RECYCLING](database/details/TBL_RECYCLING.md) — Mystery Furnace recycle-value rules; type=1 rows keyed by itemId+color, type 2-18 rows are score-currency entries.
 - [Item & Inventory System](memory/item-inventory.md) — item kinds, SID boundaries, flag fields, mixing, quality/prefix, display contract, item handler RPCs, potion healing, UseItem registry.
+- [Treasure maps](memory/treasure-map.md) — identify, open on the spot, original prize table, what waits for approval.
 - [Equipment Tooltip Subsystems](memory/equipment-tooltip.md) — TipEquip, soul activation, stat bonuses, signature set, suit/jewels/sublimation/Ky Linh/pet stones, hole sockets, equip/unequip flow.
 - [Equipment Modifications](memory/equipment-modifications.md) — change soul, change bind, disassemble (equResolve), star upgrade, change-level tier upgrade.
 - [Equipment gaps](research/2026-12-25_01_EQUIPMENT_GAPS_RESEARCH.md) — what the equipment code still lacks and which numbers are estimates.
