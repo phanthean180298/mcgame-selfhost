@@ -2,6 +2,7 @@
 import { Channel, type Value } from "../net/channel.ts";
 import { md5 } from "../net/md5.ts";
 import { progressOf, type Progress } from "./quests.ts";
+import { choicesOf, type Choices } from "./bag.ts";
 import { CHANGES, thingsOf, type Things } from "./items.ts";
 import { numberOf, type Draft } from "./hero.ts";
 import { PET_CHANGES, petsOf, type Pets } from "./pets.ts";
@@ -14,7 +15,10 @@ const VERSION_PROOF = "d1689447018802dbd2879d29e888eae2";
 const STAY_AWAKE = 20_000;
 const PET_PLACES = 15;
 const OUR_SIDE = 0;
-const NOTICES = ["onSystemSay", "onBlueMsg", "a"];
+const NOTICES = ["onSystemSay", "onBlueMsg", "a", "onMidNote", "onSystemMidMsgOrNote"];
+const BAG_KIND = 1;
+/** Who a thing is used on. */
+const [ON_SELF, ON_PET, NOBODY] = [1, 2, -1];
 const WINDOWS = [["initViewBankPanel", "Rương"], ["onInitViewAuctionP", "Đấu giá"], ["onOpenShop", "Cửa hàng"]] as const;
 
 export interface Hero { readonly id: number; readonly name: string; readonly level: number; readonly portrait: string; readonly leaving: boolean }
@@ -93,6 +97,12 @@ export class Session {
   readonly petsChanged = new Set<() => void>();
   /** Which event buttons are open now. */
   onEvents: (ids: readonly number[]) => void = () => undefined;
+  /** A bag lets the player pick what comes out. */
+  onChoices: (choices: Choices) => void = () => undefined;
+  /** How many notes the server sent. A refusal with its own note needs no second one. */
+  notes = 0;
+  /** The pet that fights along, 0 for none. */
+  pet = 0;
   private events: readonly EventState[] = [];
   private level = 0;
   private extraExp = 0;
@@ -140,14 +150,15 @@ export class Session {
     line.on("npcFuncInit", (value) => talks.open(talkOf(value!)));
     line.on("onList", (...parts) => talks.menu(menuOf(parts)));
     line.on("onNpcMsg", (id, words) => talks.say(Number(id), plain(words)));
-    for (const call of NOTICES) line.on(call, (words) => talks.tell(plain(words)));
+    for (const call of NOTICES) line.on(call, (words) => { this.notes += 1; talks.tell(plain(words)); });
+    line.on("itemMultitoSel", (all, bag) => this.onChoices(choicesOf(dict(all), Number(bag))));
     line.on("onAddItem", (value) => { const { n, q } = dict(value); if (n) talks.tell(`Nhận ${String(n)}${Number(q) > 1 ? ` x${String(q)}` : ""}`); });
     for (const [call, name] of WINDOWS) line.on(call, () => talks.missing(name));
     line.on("onCreateBoss", (all) => events.bosses(Object.entries(dict(all)).map(([id, value]) => someone(value, `boss${id}`))));
     line.on("onBattleStart", (value) => fights.start(openingOf(value!)));
     line.on("onBattlePlayList", (value) => fights.script(scriptOf(value!)));
     line.on("onSkillUpdate", (all) => { this.learned = learnedOf(all); });
-    line.on("updateActivatePetObj", (pet) => { this.petLearned = petSkillsOf(pet); });
+    line.on("updateActivatePetObj", (pet) => { this.petLearned = petSkillsOf(pet); this.pet = Number(dict(pet).id ?? 0); });
     line.on("onAddChaQuest", (value) => { const quest = progressOf(value!); this.keepQuests([...this.quests, [quest.id, quest]]); });
     line.on("onCancelQuest", (value) => { const { flag, qid } = dict(value); if (flag) this.forgetQuest(Number(qid)); });
     line.on("updateActivityList", (all) => this.keepEvents(eventsOf(all)));
@@ -189,6 +200,7 @@ export class Session {
     const about = dict((await chosen)[0]);
     this.learned = learnedOf(about.s);
     this.petLearned = petSkillsOf(about.activePetObject);
+    this.pet = Number(dict(about.activePetObject).id ?? 0);
     this.self = { ...dict(about.cData), ...dict(about.cProp) };
     this.things = thingsOf(about.i);
     this.pets = petsOf(dict(about.cData).petList);
@@ -228,6 +240,25 @@ export class Session {
   givePoints(draft: Draft): Promise<void> { return this.act("changeProperty", pointsOf(draft)); }
   /** The server wants the second password for this. */
   async levelUp(second: string): Promise<boolean> { return Boolean(await this.line.ask("lvUp", numberOf(this.self, "level"), md5(second))); }
+  use(thing: number, count: number, onPet: boolean): Promise<void> {
+    const target = [onPet ? ON_PET : ON_SELF, onPet ? this.pet : NOBODY, thing];
+    return count > 1 ? this.act("useMultiItem", ...target, count) : this.act("useItem", ...target);
+  }
+  useSpecial(call: "itemToTarget" | "useWeddingBag" | "useRedBag", thing: number): Promise<void> { return this.act(call, thing); }
+  moveThing(from: number, to: number): Promise<void> { return this.act("moveItem", from, to); }
+  /** Pages count from 1. */
+  moveToPage(from: number, page: number): Promise<void> { return this.act("moveItemToPage", from, BAG_KIND, page); }
+  split(from: number, to: number, count: number): Promise<void> { return this.act("moveItemNum", from, to, count); }
+  bind(thing: number): Promise<void> { return this.act("bindItem", thing); }
+  /** The server wants the second password for this. */
+  drop(thing: number, second: string): Promise<void> { return this.act("dropItem", thing, md5(second)); }
+  sortBag(): Promise<void> { return this.act("bagSort"); }
+  /** Picks from a bag with choices. True while there is more to pick. */
+  async pick(bag: number, at: number): Promise<boolean> {
+    const left = Number(await Promise.race([this.line.ask("selMultiItemByIdx", bag, at), late()]));
+    if (left < 0) throw new Error("Chưa lấy được món này.");
+    return left > 0;
+  }
   wear(item: number): Promise<void> { return this.act("equipOn", item, -1); }
   /** Puts a worn thing into the first free place of the bag. */
   takeOff(item: number): Promise<void> { return this.act("equipOff", item, -1); }
