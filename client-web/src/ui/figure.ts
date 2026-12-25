@@ -16,15 +16,23 @@ async function load(src: string): Promise<HTMLImageElement> {
   await picture.decode();
   return picture;
 }
-async function draw(canvas: HTMLCanvasElement, name: string, largest: number, isWanted: () => boolean): Promise<void> {
+interface Layer { readonly sheet: Packed; readonly placed: Packed["frames"][number]; readonly files: Awaited<ReturnType<typeof sheetPictures>>; readonly loaded: ReadonlyMap<number, HTMLImageElement> }
+async function layerOf(name: string, part: string): Promise<Layer> {
   const answer = await fetch(await sheetFile(name));
   if (!answer.ok) throw new Error(`${name} has not been packed`);
-  const { pictures, pages, frames, parts, foot } = (await answer.json()) as Packed;
-  const placed = frames[parts[FRONT]?.[0] ?? 0] ?? [];
+  const sheet = (await answer.json()) as Packed;
+  const { pictures, pages, frames, parts } = sheet;
+  const placed = frames[(parts[part] ?? parts[FRONT])?.[0] ?? 0] ?? [];
   const files = await sheetPictures(name, pages);
   const needed = [...new Set(placed.map(([picture]) => pictures[picture]![0]))];
   const loaded = new Map(await Promise.all(needed.map(async (page) => [page, await load(files[page]!.src)] as const)));
-  if (!isWanted()) return;
+  return { sheet, placed, files, loaded };
+}
+/** The first name is the figure, whose size counts. The others lie behind it or before it. */
+async function draw(canvas: HTMLCanvasElement, name: string, behind: readonly string[], before: readonly string[], part: string, largest: number, isWanted: () => boolean): Promise<void> {
+  const [main, ...others] = await Promise.all([name, ...behind, ...before].map((one) => layerOf(one, part)));
+  if (!isWanted() || !main) return;
+  const { sheet: { pictures, foot }, placed } = main;
   const corners = placed.flatMap(([picture, a, b, c, d, x, y]) => { const [, , , width, height] = pictures[picture]!; return [[x, y], [x + a * width, y + b * width], [x + c * height, y + d * height], [x + a * width + c * height, y + b * width + d * height]] as const; });
   if (corners.length === 0) return;
   const [left, right] = [Math.min(...corners.map(([x]) => x)), Math.max(...corners.map(([x]) => x))];
@@ -33,17 +41,20 @@ async function draw(canvas: HTMLCanvasElement, name: string, largest: number, is
   const zoom = Math.min(SHARP * largest, (canvas.height * TALLEST) / (footY - top), canvas.width / (2 * Math.max(footX - left, right - footX)));
   const pen = canvas.getContext("2d")!;
   pen.clearRect(0, 0, canvas.width, canvas.height);
-  for (const [picture, a, b, c, d, x, y, alpha] of placed) {
-    const [page, fromX, fromY, width, height] = pictures[picture]!;
+  const back = others.slice(0, behind.length);
+  for (const { sheet, placed: laid, files, loaded } of [...back, main, ...others.slice(behind.length)]) for (const [picture, a, b, c, d, x, y, alpha] of laid) {
+    const [page, fromX, fromY, width, height] = sheet.pictures[picture]!;
+    const [middle, ground] = sheet === main.sheet ? [footX, footY] : sheet.foot ?? [0, 0];
     /** A lighter page is smaller by its share. */
     const share = files[page]!.data.resolution;
-    pen.setTransform(zoom * a, zoom * b, zoom * c, zoom * d, canvas.width / 2 + zoom * (x - footX), canvas.height * FOOT + zoom * (y - footY));
+    pen.setTransform(zoom * a, zoom * b, zoom * c, zoom * d, canvas.width / 2 + zoom * (x - middle), canvas.height * FOOT + zoom * (y - ground));
     pen.globalAlpha = alpha;
     pen.drawImage(loaded.get(page)!, fromX * share, fromY * share, width * share, height * share, 0, 0, width, height);
   }
   pen.resetTransform();
 }
 
+const namesOf = (look: string | undefined): readonly string[] => { const name = look && sheetOf(look); return name ? [name] : []; };
 /** A place for one figure at a time. Showing the same one again does nothing. */
 export class Figure {
   readonly view: HTMLCanvasElement;
@@ -53,13 +64,14 @@ export class Figure {
     Object.assign(this.view.style, { width: `${width}px`, height: `${height}px` });
     this.view.ariaHidden = "true";
   }
-  show(look: string, hue: number): void {
-    const key = `${look}|${hue}`;
+  /** Behind and before the figure can lie the parts of a flyer. The figure looks to one of eight directions. */
+  show(look: string, hue: number, { dir = 0, behind, before }: { readonly dir?: number; readonly behind?: string; readonly before?: string } = {}): void {
+    const key = [look, hue, dir, behind, before].join("|");
     if (key === this.shown) return;
     this.shown = key;
     this.view.getContext("2d")!.clearRect(0, 0, this.view.width, this.view.height);
     this.view.style.filter = hue ? `hue-rotate(${hue}deg)` : "";
     const name = sheetOf(look);
-    if (name) draw(this.view, name, this.largest, () => this.shown === key).catch((error: unknown) => { if (this.shown === key) this.shown = ""; console.warn(String(error)); });
+    if (name) draw(this.view, name, namesOf(behind), namesOf(before), `${dir}-0`, this.largest, () => this.shown === key).catch((error: unknown) => { if (this.shown === key) this.shown = ""; console.warn(String(error)); });
   }
 }

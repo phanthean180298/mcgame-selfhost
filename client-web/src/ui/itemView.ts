@@ -6,7 +6,7 @@ import { make } from "./dom.ts";
 import type { Item, Quality } from "./frame.ts";
 import { thingLines, thingTip } from "./tips.ts";
 
-const QUALITIES: readonly Quality[] = ["common", "green", "blue", "purple", "orange", "orange"];
+export const QUALITIES: readonly Quality[] = ["common", "green", "blue", "purple", "orange", "orange"];
 /** Names of the numbers equipment adds. The two in percent have their own numbers. */
 const BONUSES: Readonly<Record<number, string>> = {
   1: "Giới hạn HP", 2: "Giới hạn MP", 3: "Năng lượng", 4: "Công vật lý", 5: "Công ma pháp", 6: "Phòng vật lý", 7: "Phòng ma pháp", 8: "Chính xác", 9: "Né tránh", 10: "Phản kích",
