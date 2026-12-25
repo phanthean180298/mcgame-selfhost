@@ -377,7 +377,7 @@ export class Session {
     this.allowsPk = apvp === true || Number(apvp) === 1 || apvp === "true";
     this.things = thingsOf(about.i);
     this.pets = petsOf(dict(about.cData).petList);
-    this.level = hero.level;
+    [this.level, this.extraExp] = [hero.level, Number(this.self.expRe ?? 0)];
     this.keepEvents(eventsOf(about.startedActList));
     const entered = line.next("onSceneLogin");
     const placed = line.next("onCreateCharactor");

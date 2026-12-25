@@ -6,9 +6,9 @@ import { sign, type IconName } from "./frame.ts";
 /** Event numbers of the original with their picture and name. Numbers without a sharpened picture are left out for now. */
 const EVENTS: Readonly<Record<number, readonly [icon: IconName, name: string]>> = {
   0: ["events", "Sự kiện"], 2: ["zodiac", "Tinh cung"], 9: ["newserver", "Sự kiện mới"], 12: ["shining", "Sao"], 13: ["calamity", "Kiếp nạn"], 14: ["cards", "Thẻ bài"], 16: ["quiz", "Đố vui"],
-  18: ["oracle", "Xủ quẻ"], 19: ["vip", "Shop VIP"], 22: ["arena", "C.trường"], 25: ["festival", "Lễ hội"], 26: ["medal", "Ấn chương"], 27: ["maze", "Mê trận"], 28: ["energy", "N.lượng"],
-  29: ["evolve", "Tiến hóa"], 35: ["talent", "T.phú pet"], 39: ["seal", "Ấn thạch"], 43: ["trials", "R.luyện"], 48: ["dungeon", "Phụ bản"], 49: ["beasts", "Sổ ma thú"], 51: ["furnace", "Lò luyện"],
-  56: ["monthwelfare", "Lợi tức mua sắm"], 57: ["obsidian", "Hắc diệu"], 58: ["petsoul", "Hồn pet"], 59: ["secret", "Bí cảnh"], 61: ["warsoul", "C.hồn"], 63: ["party", "Đại tiệc"], 64: ["heart", "Ma tâm"],
+  18: ["oracle", "Xủ quẻ"], 19: ["vip", "Shop VIP"], 22: ["arena", "C.trường"], 24: ["formation", "Bí trận"], 25: ["festival", "Lễ hội"], 26: ["medal", "Ấn chương"], 27: ["maze", "Mê trận"], 28: ["energy", "N.lượng"],
+  29: ["evolve", "Tiến hóa"], 35: ["talent", "T.phú pet"], 38: ["mirage", "Ảo cảnh"], 39: ["seal", "Ấn thạch"], 41: ["plaza", "Kỳ thạch"], 43: ["trials", "R.luyện"], 44: ["battlefield", "Tula"], 48: ["dungeon", "Phụ bản"], 49: ["beasts", "Sổ ma thú"], 51: ["furnace", "Lò luyện"],
+  55: ["tripletown", "Tiêu trừ hoan lạc"], 56: ["monthwelfare", "Lợi tức mua sắm"], 57: ["obsidian", "Hắc diệu"], 58: ["petsoul", "Hồn pet"], 59: ["secret", "Bí cảnh"], 61: ["warsoul", "C.hồn"], 63: ["party", "Đại tiệc"], 64: ["heart", "Ma tâm"],
   65: ["signin", "Báo danh"], 66: ["crystal", "Pha lê"], 68: ["spirit", "Cầu hồn"], 71: ["gems", "Linh thạch"], 72: ["explorer", "H.chương"], 75: ["carving", "Điêu khắc"], 79: ["match3", "Tiêu trừ"],
   80: ["course", "Khóa học"], 81: ["phantom", "Ảo ma"], 82: ["imprint", "Bảng khắc"], [-1]: ["welfare", "Phúc lợi"],
 };

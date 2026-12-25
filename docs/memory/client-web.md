@@ -326,40 +326,42 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | Số | Nút | Bảng gốc | Máy chủ | Ai làm | Tình trạng |
 |---|---|---|---|---|---|
 | 65 | Báo danh | `DailySignInPanel` | có | thread kiểm tra chế tạo | xong |
-| 0 | Sự kiện | `DailyActPanel` | có | thread các bảng (là nút Hằng ngày ở hàng dưới) | chưa làm |
+| 0 | Sự kiện | `DailyActPanel` | có | thread các bảng (là nút Hằng ngày ở hàng dưới) | xong |
 | 2 | Tinh cung | `battleMap` | có | thread thần thú | xong |
 | 12 | Sao | `SendCombineActPanel` | có | thread thần thú | xong |
 | 28 | N.lượng | `AstrologicPanel` | có | thread thần thú | xong |
-| 22 | C.trường | `PVPRoomListPanel` | có | thread các bảng (là nút PK ở hàng dưới) | chưa làm |
+| 22 | C.trường | `PVPRoomListPanel` | có | thread các bảng (là nút PK ở hàng dưới) | xong |
 | 16 | Đố vui | `QuestioningPanel` | có | thread kiểm tra trang bị | xong |
-| 27 | Mê trận | `MazePanel` | có | thread kiểm tra trang bị | đang làm |
+| 27 | Mê trận | `MazePanel` | có | thread kiểm tra trang bị | xong |
 | 13 | Kiếp nạn | `NineBossPanel` | có | thread kiểm tra trang bị | xong (`src/ui/nineBossPanel.ts`); chưa thử đánh vì cần cấp 130; phần thưởng và cấp quái do máy chủ tự đặt |
 | 49 | Sổ ma thú | `BossDailyPanel` | có, trừ chiến đấu nhanh | thread kiểm tra chế tạo | xong, thiếu chiến đấu nhanh |
-| 14 | Thẻ bài | `CardGamePanel` | có | thread kiểm tra trang bị | chưa làm |
+| 14 | Thẻ bài | `CardGamePanel` | có | thread kiểm tra trang bị | xong |
 | 79 | Tiêu trừ | `XiaochudasaiPanel` | có | thread kiểm tra trang bị | xong; hình các khối và vụ nổ là hình gốc (`EFF_PLAYER_000467`, đóng gói cùng Đại tiệc); nút Shop mở shop đổi điểm số 6 |
 | 80 | Khóa học | `texunkecheng` | có | thread kiểm tra trang bị | xong (`src/ui/coursePanel.ts`), đã mua khóa cao cấp, mua exp và nhận thưởng thử |
-| 81 | Ảo ma | `XiulianshiPanel` | có | thread kiểm tra chế tạo | chưa làm |
+| 81 | Ảo ma | `XiulianshiPanel` | có | thread kiểm tra chế tạo | xong |
 | 59 | Bí cảnh | `SecretTreasureHuntPanel` | có | thread kiểm tra chế tạo | xong, xem `secret-realm.md` |
 | 63 | Đại tiệc | `AnniversaryPanel` | có (bảng xếp hạng luôn trống, thưởng xếp hạng chưa mở) | thread kiểm tra chế tạo | xong (`src/ui/fairPanel.ts`, 8 trò chơi trong `fair{Cards,Tools,Boards,Horse}.ts`, hình gốc từ `tools/pack/fairTable.ts`); đã chơi thử cả 8. Ống nước dưới vòi (ô thứ 4) người chơi không bấm được, nên máy chủ đặt sẵn một ống thẳng: loại ống là mình chọn, bản gốc không ghi |
 | 25 | Lễ hội | `SmallGamePanel` | có, máy chủ chỉ nghe kết quả như bản gốc | thread kiểm tra chế tạo | xong (`src/ui/smallGamesPanel.ts`, `memoryGames.ts`, `raceGames.ts`); đã chơi đủ 4 trò, chưa thử mua lượt; dải hình trên cùng nằm trong tệp không có nên viết bằng chữ; phần thưởng do máy chủ tự đặt |
 | 19 | Shop VIP | `VipShopPanel` | có | thread kiểm tra chế tạo | xong |
-| 51 | Lò luyện | `MysteryFurnace` | có | thread hoàn thiện game | chưa làm |
+| 51 | Lò luyện | `MysteryFurnace` | có | thread hoàn thiện game | xong |
 | 26 | Ấn chương | `MedalPanel` | có | thread hover | xong: `medalPanel.ts`, `game/medals.ts`; bảng số từ `node tools/pack/power.mjs` |
-| 72 | H.chương | `ExplorerMedalPanel` | có | thread hoàn thiện game | chưa làm |
+| 72 | H.chương | `ExplorerMedalPanel` | có | thread hoàn thiện game | xong |
 | 39 | Ấn thạch | `StoneSealPanel` | có | thread hover | xong; ảnh cơ thể nằm trong tệp không có ở bản này nên đặt nhân vật đang đứng |
-| 64 | Ma tâm | `MonsterHeartPanel` | có | thread hover | chưa làm |
-| 66 | Pha lê | `MagicCrystalPanel` | có | thread hover | chưa làm |
-| 68 | Cầu hồn | `QiLingPanel` | có | thread hover | chưa làm |
+| 64 | Ma tâm | `MonsterHeartPanel` | có | thread hover | xong |
+| 66 | Pha lê | `MagicCrystalPanel` | có | thread hover | xong |
+| 68 | Cầu hồn | `QiLingPanel` | có | thread hover | xong |
 | 82 | Bảng khắc | `Moyintuce` | có | thread làm nét hình | xong |
-| 61 | C.hồn | `WarSpritePanel` | có | thread hoàn thiện game | chưa làm |
-| 57 | Hắc diệu | `HeiYaoShiPanel` | có gói heiyaoshi, chưa đối chiếu từng lệnh | thread hoàn thiện game | chưa làm |
-| 18 | Xủ quẻ | `PetSoulProductPanel` | có | thread thần thú | chưa làm |
+| 61 | C.hồn | `WarSpritePanel` | có | thread hoàn thiện game | xong |
+| 57 | Hắc diệu | `HeiYaoShiPanel` | có gói heiyaoshi, chưa đối chiếu từng lệnh | thread hoàn thiện game | xong |
+| 18 | Xủ quẻ | `PetSoulProductPanel` | có | thread thần thú | xong |
 | 29 | Tiến hóa | `PetEvolutionPanel` | có | thread client | xong trang Tiến Hóa; sổ pet (`PetHandbook`) để mở mục chưa làm |
 | 35 | T.phú pet | `PetTalentPanel` | có | thread hover | xong: `talentPanel.ts`, `talentBag.ts`; hình và bảng số từ `node tools/pack/power.mjs` |
 | 58 | Hồn pet | `PRSPanel` | có | thread thần thú | xong (`src/ui/trueSoulPanel.ts`); đã thử thu thập miễn phí, thăng cấp cây, kích hoạt, hóa thân, đổi 3 mảnh; chưa thử thu thập bằng vàng và hóa thần đặc biệt; tỉ lệ thu thập do máy chủ tự đặt |
-| 71 | Linh thạch | `PetStonePanel` | có | thread thần thú | chưa làm |
-| 75 | Điêu khắc | `PetPVESystem` | có | thread thần thú | chưa làm |
-| 43 | R.luyện | `TrialsPassMainPanel` | gần đủ, thiếu `trialsTimerAward` | thread kiểm tra chế tạo | chưa làm |
+| 71 | Linh thạch | `PetStonePanel` | có | thread thần thú | xong |
+| 75 | Điêu khắc | `PetPVESystem` | có | thread thần thú | xong |
+| 43 | R.luyện | `TrialsPassMainPanel` | gần đủ, thiếu `trialsTimerAward` | thread kiểm tra chế tạo | xong |
+| 24 | Bí trận | `MagicArrayPanel` | có | thread hoàn thiện game | xong: `prayerPanel.ts`, `game/prayers.ts`; chỉ hiện khi nhân vật có exp chuyển sinh; mỗi cấp cần quân hàm chuyển sinh như bảng gốc (máy chủ kiểm tra) |
+| 38 | Ảo cảnh | không có bảng, nút gọi `canEnterTreasureHunt` | có | thread hoàn thiện game | nút xong; chưa vào bản đồ thử vì sự kiện mở theo lịch |
 | 48 | Phụ bản | `AutoTaskPanel` | có (`autoTaskSweepSure/Cancel` chỉ là hàm cũ không nút nào gọi) | thread kiểm tra chế tạo | xong (`src/ui/sweepPanel.ts`); đã thử chạy, xếp hàng, hoàn thành bằng vàng, nhận thưởng, dừng; phụ bản 16 máy chủ còn đóng vì bản gốc không có bảng thưởng |
 | 9 | Sự kiện mới | `NewServerActPanel` | thiếu `getActAwardInfo`, `takeActRankAward`, `takeSectionAward` | thread kiểm tra chế tạo | chờ phần máy chủ |
 | 56 | Lợi tức mua sắm | `MonthWelfarePanel` | chỉ trả bảng rỗng; thiếu `getMonthWelfareZK`, `playMonthWelfareTurnTableOne`, `playMonthWelfareTurnTableAll` | trống | chờ phần máy chủ |

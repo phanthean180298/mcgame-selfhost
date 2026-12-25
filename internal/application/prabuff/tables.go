@@ -18,10 +18,11 @@
 //	critRatePercent  = chance (out of 100) that a single addPracticeExp action crits.
 //	critExpMultiplier = total exp multiplier applied to addExp[level] on a crit.
 //
-// Deferred (NOT server work this scope): the rebirth-rank gate PLAYER_PARBUFF_LEVEL_LIMIT
-// and the DEF/ATK/SPD effect tables — both are client-side display-only lookups indexed
-// off the buff the server already sends, and the actual combat stat bonus needs a combat
-// engine (out of scope).
+// levelLimit[i] = rebirth rank needed to train while at level i (PLAYER_PARBUFF_LEVEL_LIMIT,
+// shown by the client as "Quân hàm cần"). A character that was never reborn has rank 0 and
+// cannot train, as the help text of the panel says.
+//
+// The DEF/ATK/SPD effect tables live in statfeature/prabuff_bonus.go.
 package prabuff
 
 const (
@@ -36,6 +37,12 @@ var levelExp = [MaxLevel]int{
 }
 
 var addExp = [MaxLevel]int{
+	1, 2, 3, 4, 5, 6, 7, 8, 9, 9,
+	10, 10, 11, 11, 12, 12, 13, 13, 13, 14,
+	14, 14, 15, 15, 15, 16, 16, 16, 17, 17,
+}
+
+var levelLimit = [MaxLevel]int{
 	1, 2, 3, 4, 5, 6, 7, 8, 9, 9,
 	10, 10, 11, 11, 12, 12, 13, 13, 13, 14,
 	14, 14, 15, 15, 15, 16, 16, 16, 17, 17,

@@ -1,0 +1,7 @@
+.prayer-star, .prayer-rings { pointer-events: none; }
+.prayer-star { overflow: hidden; mask: var(--picture) calc(139 * var(--d)) calc(63.5 * var(--d)) / calc(229 * var(--d)) calc(246 * var(--d)) no-repeat; }
+.prayer-star i { position: absolute; left: calc(138.6 * var(--d)); top: calc(57.5 * var(--d)); width: calc(230.5 * var(--d)); height: calc(249 * var(--d)); background: var(--picture) top / 100% auto no-repeat; transition: transform .4s ease-out; }
+.prayer-rings { background: var(--picture) center / 100% 100% no-repeat; }
+.prayer-name { color: #ffe600; font-weight: inherit; }
+.prayer-gain { text-shadow: var(--outline); animation: prayer-gain 1.4s ease-out forwards; }
+@keyframes prayer-gain { from { transform: translateY(0); opacity: 1; } 70% { opacity: 1; } to { transform: translateY(calc(-50 * var(--d))); opacity: 0; } }

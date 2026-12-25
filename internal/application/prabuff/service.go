@@ -9,8 +9,8 @@
 // Currency: praTypes 1-4 spend elementPnt, 5-8 spend yijieElement (or gold when
 // isGold). Costs are the client display values (10 element / 7 gold) — documented
 // assumptions to calibrate vs live-log, as is the crit-bonus roll (critMulit; odds +
-// multiplier in tables.go). The rebirth-rank gate and DEF/ATK/SPD effect tables are
-// client-side display-only / combat-engine work, out of scope. Currency deducts follow
+// multiplier in tables.go). A level can only be trained with the rebirth rank the client
+// shows for it (levelLimit). Currency deducts follow
 // the soul/stoneseal pattern (mutate char + charRepo.Update, no separate currency push).
 package prabuff
 
@@ -37,6 +37,7 @@ const (
 var (
 	ErrInvalidPraType      = errors.New("Loại trận không hợp lệ")
 	ErrMaxLevel            = errors.New("Đã đạt cấp tối đa")
+	ErrRankTooLow          = errors.New("Chưa đủ quân hàm để nạp năng lượng cho bí trận này")
 	ErrInsufficientGold    = errors.New("Không đủ vàng")
 	ErrInsufficientElement = errors.New("Không đủ nguyên tố")
 	ErrCharacterMissing    = errors.New("Không tìm thấy nhân vật")
@@ -135,6 +136,9 @@ func (s *Service) AddPracticeExp(ctx context.Context, charID int64, praType int,
 		return nil, err
 	}
 
+	if char.RebirthLvl < levelLimit[track.Level] {
+		return nil, ErrRankTooLow
+	}
 	if err := s.deductCost(char, praType, isGold); err != nil {
 		return nil, err
 	}
