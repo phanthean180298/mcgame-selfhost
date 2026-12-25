@@ -253,6 +253,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Entry screens](memory/entry-screens.md) — sign-in, character selection and the loading order that cut the time to the map; what the new client should reuse.
 - [New client (client-web)](memory/client-web.md) — the PixiJS + HTML client: folders, UI rules, picture packing, and rules that keep the computer from freezing.
 - [Workshop in client-web (Tạo)](memory/client-web-workshop.md) — making gear, materials, gems, holes, stars and souls in the new client; what is still missing.
+- [Hover in client-web](memory/client-web-hover.md) — the one tip for every window, how to use it, its data, the rim on the map, what it does not tell yet.
 - [Art direction](art-direction/NOSTALGIA_DNA.md) — remaster rules, colours, asset steps, checklist, and the shared panel values (`art-direction/UI_VALUES.md`).
 - [Redrawing a map](art-direction/REDRAW_MAP.md) — the `redraw-map` skill: all steps, tools and prompts for one whole map; which maps are done.
 - [Automatic player (Tự động)](memory/auto-play.md) — client-web plays main and side quests, Trừ Ma, Trị An and Tu Luyện by itself: planner, runner, window, stop rules, limits.
