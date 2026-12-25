@@ -55,6 +55,20 @@ Khi nào lên cỡ tiếp theo (một dấu hiệu là đủ):
 
 Giới hạn người chơi `global_max_players` đang là 1.500. Khi mở lần đầu nên đặt 200, rồi tăng sau khi đo trên máy thật.
 
+### Mục tiêu của Phan: tối đa khoảng 3.000 người, chia kênh
+
+Hỏi ngày 25/12/2026. Tôi hiểu là 3.000 người **cùng lúc**.
+
+- **Máy:** vẫn là Advance-1 (6 nhân thật, 32 GB), khoảng 4,4 triệu đ mỗi tháng cả gói. Suy từ lần đo 1.600 người dùng 1,13 nhân: 3.000 người cần khoảng 2 đến 4 nhân, tùy mức chen nhau trên một bản đồ. Đây là ước tính, chưa đo.
+- **Lưu lượng:** nếu trung bình 1.500 người trực tuyến, khoảng 12 TB mỗi tháng theo mức 3 KB mỗi giây. Phải hỏi OVH điều khoản lưu lượng của máy riêng ở Singapore trước khi thuê.
+- **Nếu 3.000 là số người chơi trong ngày**, lúc đông nhất thường chỉ là một phần, giả định 10 đến 20%, tức 300 đến 600 người. Khi đó VPS-4 là đủ, khoảng 634.000 đ.
+
+**Nhiều kênh không làm tăng tiền máy.** Các kênh chạy chung một server và một database; thêm kênh là thêm một dòng cấu hình. Người khác kênh không thấy nhau, nên server gửi ít bước đi hơn và nhẹ hơn khi đông. Ví dụ 300 người đứng ở một bản đồ: mỗi bước gửi cho 299 người; chia 3 kênh còn 99. Chat thế giới vẫn gửi cho mọi kênh.
+
+- Hiện có 3 kênh, mỗi kênh ghi tối đa 1.000 người. Con số này đang chỉ gửi cho client xem, chưa thấy chỗ nào trong server chặn khi đầy.
+- Tiền chỉ tăng nếu mỗi kênh chạy thành một server riêng. Không nên làm lúc này: phần liên lạc giữa các server đã bị gỡ khỏi mã, nên chat, bang hội và chống đăng nhập trùng giữa các kênh sẽ phải viết lại.
+- Trước khi nhận 3.000 người phải nâng: `global_max_players` (1.500), `GAME_RTMP_MAX_CONNECTIONS` (1.000), mức CPU của container server (2 nhân), và thử tải tới 3.000 bot chia 3 kênh.
+
 ## 3. Cổng và giao thức (đọc từ mã hôm nay)
 
 | Cổng | Dùng cho | Ra internet? |
