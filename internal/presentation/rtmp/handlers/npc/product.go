@@ -191,7 +191,7 @@ func (h *Handler) checkProduct(ctx *rtmp.RPCContext, task *productTask) (gloveUs
 		return gloveUse{}, "", err
 	}
 	use := gloveUse{item: glove, template: template}
-	if mapID, _ := ctx.Connection.GetSceneInfo(); mapID != task.mapID || ctx.Connection.IsInBattle() {
+	if mapID, _ := ctx.Connection.GetSceneInfo(); mapID != task.mapID || !onMapOf(ctx, task.npc) || ctx.Connection.IsInBattle() {
 		return use, productTooFar, nil
 	}
 	if !task.npc.IsActiveAt(time.Now()) || h.productPool.remaining(task.npc, time.Now()) <= 0 {

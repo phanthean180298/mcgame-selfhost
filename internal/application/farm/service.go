@@ -545,7 +545,7 @@ func (s *Service) plantWithConfig(ctx context.Context, characterID int64, plotNP
 	}
 
 	if err := s.repo.Upsert(ctx, plot); err != nil {
-		return nil, err
+		return nil, errors.Join(err, s.returnSeed(ctx, characterID, consumedSeed))
 	}
 
 	result := &PlantResult{
@@ -554,6 +554,14 @@ func (s *Service) plantWithConfig(ctx context.Context, characterID int64, plotNP
 		ConsumedSeedItem: consumedSeed,
 	}
 	return result, nil
+}
+
+func (s *Service) returnSeed(ctx context.Context, characterID int64, seed *domainitem.Item) error {
+	if seed == nil {
+		return nil
+	}
+	_, err := s.itemService.AddItemWithBind(ctx, characterID, seed.TemplateID, seed.ItemType, 1, seed.IsBound)
+	return err
 }
 
 func (s *Service) resolveHarvestCount(cfg CropConfig, growDuration time.Duration) int {

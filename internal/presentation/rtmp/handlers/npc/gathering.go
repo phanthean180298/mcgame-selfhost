@@ -28,6 +28,7 @@ const (
 	fishingNoRod      = "Cần trang bị Cần Câu mới có thể câu cá"
 	fishingMissed     = "Câu cá thất bại"
 	fishingClosed     = "Chưa đến giờ câu cá ở đây"
+	fishingWrongMap   = "Bạn cách đàn cá quá xa"
 	herbGone          = "Thảo dược ở đây đã được hái hết"
 	herbClosed        = "Chưa đến thời gian hái loại thảo dược này"
 	gatherSkillTooLow = "Cấp độ kỹ năng không đủ"
@@ -123,7 +124,7 @@ func (h *Handler) startHerbGathering(ctx *rtmp.RPCContext, characterID int64, np
 	if !npc.IsActiveAt(time.Now()) {
 		return ctx.Connection.SendCallback("onSystemSay", herbClosed)
 	}
-	if mapID, _ := ctx.Connection.GetSceneInfo(); h.herbs == nil || mapID != int(npc.PosMapID) {
+	if h.herbs == nil || !onMapOf(ctx, npc) {
 		return ctx.Connection.SendCallback("onSystemSay", herbGone)
 	}
 	if enough, err := h.gatherSkillEnough(ctx, characterID, appskill.HerbSkillType, npc); err != nil {
@@ -157,6 +158,9 @@ func (h *Handler) startFishing(ctx *rtmp.RPCContext, characterID int64, npc *mod
 	}
 	if !npc.IsActiveAt(time.Now()) {
 		return ctx.Connection.SendCallback("onSystemSay", fishingClosed)
+	}
+	if !onMapOf(ctx, npc) {
+		return ctx.Connection.SendCallback("onSystemSay", fishingWrongMap)
 	}
 	if enough, err := h.gatherSkillEnough(ctx, characterID, appskill.FishSkillType, npc); err != nil {
 		return err
@@ -211,6 +215,11 @@ func (h *Handler) gatherSkillEnough(ctx *rtmp.RPCContext, characterID int64, ski
 	}
 	level, err := h.skillService.GetLifeSkillLevel(ctx.Context, characterID, skillType)
 	return level >= max(int(npc.Lv), 1), err
+}
+
+func onMapOf(ctx *rtmp.RPCContext, npc *models.NpcTemplate) bool {
+	mapID, _ := ctx.Connection.GetSceneInfo()
+	return mapID == int(npc.PosMapID)
 }
 
 func fishingDelay(rodSeconds float64) time.Duration {

@@ -141,6 +141,8 @@ func (h *Handler) handleFarmScriptAction(ctx *rtmp.RPCContext, characterID int64
 				msg = "Loại nông sản không hợp lệ."
 			case errors.Is(err, appfarm.ErrPlotOccupied):
 				msg = "Ô đất đang có nông sản."
+			default:
+				h.logger.Error("crop was not planted", zap.Int64("character_id", characterID), zap.Int("plot", plotNPCID), zap.Error(err))
 			}
 			_ = ctx.Connection.SendCallback("onNpcMsg", plotNPCID, msg)
 			return true, nil
@@ -301,6 +303,8 @@ func (h *Handler) handleFarmScriptAction(ctx *rtmp.RPCContext, characterID int64
 				msg = "Ô đất đang có nông sản."
 			case errors.Is(err, appfarm.ErrInvalidPlotNPCID):
 				msg = "Ô đất không hợp lệ."
+			default:
+				h.logger.Error("money tree was not planted", zap.Int64("character_id", characterID), zap.Int("plot", plotNPCID), zap.Error(err))
 			}
 			_ = ctx.Connection.SendCallback("onNpcMsg", plotNPCID, msg)
 			return true, nil

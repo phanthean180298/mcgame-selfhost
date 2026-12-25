@@ -114,3 +114,11 @@ Unit tested only, not tried in the game yet.
 - The original data keeps herbs on map 200, which does not exist. The server moves herbs 1241-1247 at start to one of the two maps named in the skill text, beside a character or fish pool, and to another place once the patch (45 to 55 picks) is empty. One patch per level, in memory only; the database is not changed.
 - Herbs 1248-1250, 1256, 1270 and 2526 have no map in the original and stay unplaced.
 - The growth potion costs 5 gold (`growthPotionCost`), paid once per crop, returned if the crop cannot be saved.
+
+### Found by the bot test of 2026-12-25
+
+- Planting never worked on this database: `player.upsert_character_farm_plot` returned `id, created_at, updated_at`, which clash with its own output columns. `player.upsert_guild_warehouse_material` had the same fault, so no material could be stored for a guild. Both are corrected in migration `20261225070500_fix_ambiguous_function_columns.sql`. In a plpgsql function with `returns table`, always write the table name before a column.
+- Storing material for a guild has not been tried in the game.
+- A plot that cannot be saved is now logged, and a money tree gives its seed back.
+- Fishing pools and gathering spots answer only on their own map (`onMapOf`).
+- A rod and gloves share one wearing place, so only one of them can be worn.
