@@ -278,7 +278,8 @@ export class Arena extends Container {
       case Act.dodge: case Act.dodgeCool: return this.dodge(view, act === Act.dodgeCool);
       case Act.defended: void view.glide(this.aside(view), Dodge.out); return Promise.resolve();
       case Act.relive: return this.rise(view);
-      case Act.summoned: return view.fade(0, 1, FADE);
+      /** The newcomer faded in when its master called it. */
+      case Act.summoned: return Promise.resolve();
       case Act.position: return this.swap(view, other);
       default: return Promise.resolve();
     }
