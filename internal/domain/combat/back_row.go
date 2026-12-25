@@ -1,7 +1,8 @@
 // Who may be struck by hand, as the original client decides it (BattleCreatureView.as, Battle.as). Places 0-4 and 10-14
 // are the back row, and the one before place p stands at p+5. Somebody is covered while that one is alive. One who is
 // covered cannot strike another who is covered, neither with a plain blow nor with a skill of type 1. Other skills,
-// items and catching are free, and so are blows that a state, a counter or a chain sends elsewhere.
+// items and catching are free, and so are blows that a state, a counter or a chain sends elsewhere. How the original
+// server chose for monsters is unknown, so monsters still pick from everybody.
 package combat
 
 import "math/rand"

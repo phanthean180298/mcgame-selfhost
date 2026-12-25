@@ -74,9 +74,6 @@ func (ai *NPCAISelector) trySkillCommand(npc *Participant, battle *Battle) *Batt
 func (ai *NPCAISelector) skillTarget(npc *Participant, battle *Battle, info *SkillInfo) *Participant {
 	targets := NewTargetResolver(battle).GetValidTargets(npc, info.CombatTarget, true)
 	foes := onSide(targets, getOppositeSide(npc.Side))
-	if info.Close {
-		foes = filterParticipants(foes, func(p *Participant) bool { return battle.CanStrike(npc, p) })
-	}
 	if !info.Support {
 		return ai.pickFoe(npc, foes)
 	}

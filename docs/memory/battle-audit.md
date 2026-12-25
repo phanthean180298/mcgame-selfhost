@@ -61,6 +61,7 @@ Nguồn: trang hướng dẫn chính thức năm 2010, http://mc.lezi.com/info.p
 - Người đứng sau một đồng đội còn sống không đánh thường và không dùng chiêu cận chiến (loại 1 trong bảng) được vào kẻ cũng đứng sau đồng đội còn sống. Pet cũng vậy. Chiêu loại khác, vật phẩm, bắt pet không bị xét.
 - Máy chủ (`internal/domain/combat/back_row.go`, `handlers/combat/reachable_orders.go`): từ chối lúc ra lệnh, báo một câu và vẫn chờ lệnh khác. Câu báo là của dự án vì không biết máy chủ gốc trả gì.
 - Lệnh tự động: đứng hàng sau thì chọn kẻ không bị che, đứng hàng trước thì chọn bất kỳ kẻ còn sống nào.
+- Quái vẫn chọn ngẫu nhiên trong tất cả người và pet, vì không biết máy chủ gốc chọn thế nào.
 - Mục tiêu đã gục trước lượt: pet tự chọn kẻ khác (chữ trong hướng dẫn pet của bản gốc), đòn thường của người vẫn mất.
 
 ## Công thức sát thương
