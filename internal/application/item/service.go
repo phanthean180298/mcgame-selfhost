@@ -2097,7 +2097,7 @@ func (s *Service) ConsumeItemByTemplateID(ctx context.Context, charID int64, tem
 
 	var targetItem *item.Item
 	for _, it := range items {
-		if it.TemplateID == templateID {
+		if it.TemplateID == templateID && it.ItemType != item.ItemTypeEquipment {
 			targetItem = it
 			break
 		}

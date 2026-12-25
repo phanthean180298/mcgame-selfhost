@@ -2,7 +2,7 @@
 import "./talk.css";
 import { numberOf } from "../game/hero.ts";
 import { isFighting, numbersOf, idOf } from "../game/pets.ts";
-import { healPrice, type Health, type Stock } from "../game/questWords.ts";
+import { healPrice, type Health } from "../game/questWords.ts";
 import type { Dict } from "../game/battle.ts";
 import type { Session, TalkEvents } from "../game/session.ts";
 import { QuestState, type Menu, type QuestLine, type Talk } from "../game/talk.ts";
@@ -11,7 +11,7 @@ import { incomes, loopRow, npcRow, number, questRow } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button } from "./frame.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
-import { faceOf, offerWindow } from "./questOffer.ts";
+import { faceOf, offerWindow, stockOf } from "./questOffer.ts";
 import { sayOver, type Spot } from "./sayBubble.ts";
 
 /** The names of the kinds of people, by their number. */
@@ -19,7 +19,7 @@ const KINDS: Readonly<Record<number, string>> = { 1: "Nhiệm vụ", 2: "Shop", 
 const [HEAL, TRAVEL, TUTOR] = [8, 9, 16];
 /** The server opens these itself: shop, mail box, auction and bank. */
 const OPENED: ReadonlySet<number> = new Set([2, 3, 5, 7]);
-const CHEST = 7;
+const [CHEST, BOUNTIES] = [7, 13];
 const HEALINGS = ["Trị liệu nhân vật", "Trị liệu pet", "Trị liệu nhân vật và pet"];
 const UPRIGHT = "(max-width: 560px)";
 const SIZE = { width: 278, height: 398 };
@@ -37,6 +37,7 @@ export class Conversation implements TalkEvents {
   private box: HTMLElement | undefined;
   /** Grows with every window, so a slow answer never opens over a newer one. */
   private turn = 0;
+  onBounties: () => void = () => undefined;
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, readonly tell: (words: string) => void, private readonly world: { headOf(id: string): Spot | undefined; aboutOf(id: string): { readonly name: string } | undefined }) {}
 
@@ -67,12 +68,13 @@ export class Conversation implements TalkEvents {
   private speak(npc: number, name: string, words: string): void {
     if (words && !sayOver(this.ui, () => this.world.headOf(`npc${npc}`), words)) this.tell(name ? `${name}: ${words}` : words);
   }
-  private serves(type: number): boolean { return type === HEAL || type === TRAVEL || type === TUTOR || OPENED.has(type); }
+  private serves(type: number): boolean { return type === HEAL || type === TRAVEL || type === TUTOR || type === BOUNTIES || OPENED.has(type); }
   private serve(talk: Talk): void {
     if (talk.type === CHEST) {
       this.close();
       return askPassword(this.ui, "Mở kho", "Nhập mật khẩu cấp 2 để mở kho.", "Mở", (word) => void this.run(() => this.session.openChest(talk.npc, word)));
     }
+    if (talk.type === BOUNTIES) { this.close(); return this.onBounties(); }
     if (OPENED.has(talk.type)) return void this.run(() => this.session.openService(talk.npc));
     if (this.serves(talk.type)) return void this.show(() => this.serviceWindow(talk));
     this.missing(KINDS[talk.type] ?? talk.name);
@@ -122,20 +124,13 @@ export class Conversation implements TalkEvents {
     const loop = row[8]?.loop;
     const loopIs = loop === undefined ? undefined : await loopRow(loop);
     return offerWindow({
-      npc: { name, icon }, name: quest.name, state: quest.state, row, progress: session.quests.get(quest.id), stock: this.stock(), job: numberOf(session.self, "classId"),
+      npc: { name, icon }, name: quest.name, state: quest.state, row, progress: session.quests.get(quest.id), stock: stockOf(session), job: numberOf(session.self, "classId"),
       round: loop !== undefined && loopIs && session.loops.has(loop) ? { name: loopIs[0], done: session.loops.get(loop)!, most: loopIs[1] } : undefined,
       take: () => void this.run(() => session.takeQuest(quest.id, npc), `Đã nhận nhiệm vụ ${quest.name}.`),
       finish: (gift) => void this.run(async () => { await session.finishQuest(quest.id, npc, gift); this.speak(npc, name, row[3]); }, `Đã trả nhiệm vụ ${quest.name}.`),
       drop: () => askBox(this.ui, "Bỏ nhiệm vụ", `Xác nhận từ bỏ nhiệm vụ: ${quest.name}?`, "Bỏ", () => void this.run(() => session.dropQuest(quest.id), `Đã bỏ nhiệm vụ ${quest.name}.`)),
       tell: this.tell,
     }, matchMedia(UPRIGHT).matches, () => this.close());
-  }
-  private stock(): Stock {
-    const { things, pets } = this.session;
-    return {
-      things: (template, equipment) => [...things.values()].filter((one) => one.template === template && one.equipment === equipment).reduce((sum, { count }) => sum + count, 0),
-      pets: (creature) => [...pets.values()].filter((pet) => numberOf(pet, "tid") === creature).length,
-    };
   }
 
   private async form(shape: keyof typeof PLACES, { title, name, npc, words, label, rows, kind }: Form): Promise<HTMLElement> {

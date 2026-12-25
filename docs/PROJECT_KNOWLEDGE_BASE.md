@@ -264,3 +264,4 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Số còn thiếu so với bản gốc](memory/missing-original-numbers.md): phần để trống, phần tạm giữ chờ Phan, combo nguyên tố
 - [Túi quà thiếu ruột hoặc tỉ lệ](memory/bags-without-contents.md): túi nào mở được, túi nào chờ Phan điền, cách bổ sung
 - [Trade](memory/trade.md) — offers locked once, marks against swapping, pets, one transaction
+- [Bounty board](memory/bounty-board.md) — places, banners, colors and their multiples

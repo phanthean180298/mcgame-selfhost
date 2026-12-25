@@ -36,6 +36,7 @@ import { showPortraits } from "./ui/portraits.ts";
 import { showPersonMenu } from "./ui/personMenu.ts";
 import { PersonWindow } from "./ui/personPanel.ts";
 import { PvpRoomsPanel } from "./ui/pvpRoomsPanel.ts";
+import { BountyPanel } from "./ui/bountyPanel.ts";
 import { TradePanel } from "./ui/tradePanel.ts";
 import { PlayPanel } from "./ui/playPanel.ts";
 import { QuickBar } from "./ui/quickBar.ts";
@@ -119,6 +120,8 @@ signInForm(ui, async (user, pass, force) => {
     const befriend = (name: string): void => people.add(name, FRIEND);
     const other = new PersonWindow(session, ui, { befriend, toGuild: (id) => guilds.invite(id), whisper: (name) => whisper(name), group: (id) => party.invite(id), hasGuild: () => Number(session.self.guildId ?? 0) > 0 }, place.tell);
     const rooms = new PvpRoomsPanel(session, ui, other, () => bag.toggle(), place.tell);
+    const bounties = new BountyPanel(session, ui, place.tell);
+    talk.onBounties = () => bounties.open();
     const trade = new TradePanel(session, ui, bag, place.tell);
     scene.onPerson = (id, x, y) => {
       const about = scene.aboutOf(id);

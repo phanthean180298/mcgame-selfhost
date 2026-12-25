@@ -114,7 +114,7 @@ export function thing([name, count, icon]: Thing, before = "", after = ""): HTML
   return make("p", "thing", ...(icon ? [picture] : []), `${before}${name}${after || (count > 1 ? ` x${count}` : "")}`);
 }
 /** What a quest gives, or nothing at all. */
-export function rewards([, , , , exp, money, , gifts]: QuestRow): readonly HTMLElement[] {
-  const words = [...(exp > 0 ? [`${number.format(exp)} kinh nghiệm`] : []), ...(money > 0 ? [`${number.format(money)} tiền`] : [])];
+export function rewards([, , , , exp, money, , gifts]: QuestRow, times = 1): readonly HTMLElement[] {
+  const words = [...(exp > 0 ? [`${number.format(exp * times)} kinh nghiệm`] : []), ...(money > 0 ? [`${number.format(money * times)} tiền`] : [])];
   return words.length + gifts.length > 0 ? [part("Phần thưởng", ...words.map((line) => make("p", "", line)), ...gifts.map((gift) => thing(gift)))] : [];
 }

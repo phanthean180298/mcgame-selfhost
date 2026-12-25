@@ -9,6 +9,7 @@ import { bringUp } from "./layers.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button, panel } from "./frame.ts";
 import { QuestGuide } from "./questGuide.ts";
+import { timesOf } from "./questOffer.ts";
 import { twice } from "./twice.ts";
 
 const BEFORE: Readonly<Record<number, string>> = { [Step.kill]: "Đánh bại ", [Step.pet]: "Giao pet " };
@@ -71,7 +72,7 @@ export class QuestPanel {
       make("p", "", row?.[1] ?? ""),
       ...(quest.steps.length > 0 ? [part("Tiến độ", ...quest.steps.map((step) => stepLine(step, row?.[6] ?? [])))] : []),
       ...(quest.npcName ? [make("p", "quest-npc", `Trả cho: ${quest.npcName}`)] : []),
-      ...(row ? rewards(row) : [])),
+      ...(row ? rewards(row, timesOf(row, quest.color ?? 0)) : [])),
       make("div", "row", this.dropButton(quest), button(done ? "Đi trả" : "Đi làm", "main", () => void this.go(quest))),
     );
   }
