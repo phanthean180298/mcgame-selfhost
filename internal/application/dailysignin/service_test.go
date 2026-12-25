@@ -413,3 +413,24 @@ func TestWeekOfMonth(t *testing.T) {
 		}
 	}
 }
+
+func TestSpendingTellsBothPurses(t *testing.T) {
+	now := time.Date(2026, 5, 10, 12, 0, 0, 0, time.UTC)
+	char := levelFiftyChar(1)
+	char.Gold, char.GoldBind = 200, 30
+	svc, _, _, _ := newTestService(
+		&dailysignin.Record{CharacterID: 1, Year: 2026, Month: 5, CritPercent: 10},
+		defaultRewards(),
+		nil,
+		char,
+		now,
+		1,
+	)
+	out, err := svc.UpCrit(context.Background(), 1)
+	if err != nil {
+		t.Fatalf("UpCrit: %v", err)
+	}
+	if out.GoldSpent != 100 || out.BindLeft != 0 || out.GoldLeft != 130 {
+		t.Fatalf("spent %d, gold %d, bound %d, want 100, 130, 0", out.GoldSpent, out.GoldLeft, out.BindLeft)
+	}
+}

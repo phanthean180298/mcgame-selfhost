@@ -55,6 +55,7 @@ func (h *Handler) pushGoldDebit(ctx *rtmp.RPCContext, out *appdailysignin.Outcom
 	}
 	h.sendCallback(ctx, cbOnUPP, map[string]interface{}{
 		"gold":     out.GoldLeft,
+		"goldBind": out.BindLeft,
 		"goldDiff": -out.GoldSpent,
 	})
 }
@@ -65,6 +66,7 @@ func (h *Handler) pushGoldCredit(ctx *rtmp.RPCContext, out *appdailysignin.Outco
 	}
 	h.sendCallback(ctx, cbOnUPP, map[string]interface{}{
 		"gold":     out.GoldLeft,
+		"goldBind": out.BindLeft,
 		"goldDiff": -out.GoldSpent,
 	})
 }
