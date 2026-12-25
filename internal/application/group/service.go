@@ -33,6 +33,7 @@ type Service struct {
 	repo               group.Repository
 	mutex              sync.Mutex
 	lastRoomCreateByID map[int64]time.Time
+	requests           map[joinRequest]time.Time
 	nowFn              func() time.Time
 }
 
@@ -40,6 +41,7 @@ func NewService(repo group.Repository) *Service {
 	return &Service{
 		repo:               repo,
 		lastRoomCreateByID: make(map[int64]time.Time),
+		requests:           make(map[joinRequest]time.Time),
 		nowFn:              time.Now,
 	}
 }
@@ -78,7 +80,6 @@ func (s *Service) DisbandByLeader(ctx context.Context, leaderID int64) (*group.G
 	return oldGroup, nil
 }
 
-
 func (s *Service) Invite(ctx context.Context, leaderID int64, targetID int64) (*group.Group, error) {
 	g, _ := s.repo.FindByMember(ctx, leaderID)
 	if g == nil {
@@ -95,18 +96,10 @@ func (s *Service) Invite(ctx context.Context, leaderID int64, targetID int64) (*
 		}
 	}
 	if existing, _ := s.repo.FindByMember(ctx, targetID); existing != nil {
-		return g, nil
+		return g, ErrAlreadyInGroup
 	}
 	if len(g.Members) >= MaxGroupMembers {
-		return nil, ErrGroupFull
-	}
-	g.Members = append(g.Members, group.Member{CharID: targetID})
-	if g.LeaderID == 0 {
-		g.LeaderID = leaderID
-	}
-	s.clearApplicationsForCharacter(ctx, targetID, g.ID)
-	if err := s.repo.Update(ctx, g); err != nil {
-		return nil, err
+		return g, ErrGroupFull
 	}
 	return g, nil
 }

@@ -59,7 +59,7 @@ func TestCreateRoomExistingLeaderGroupUsesSameGroup(t *testing.T) {
 	now := time.Date(2026, 4, 12, 10, 0, 0, 0, time.UTC)
 	service := newRoomTestService(now)
 
-	groupData, err := service.Invite(context.Background(), 1001, 1002)
+	groupData, err := invited(service, 1001, 1002)
 	if err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
@@ -84,7 +84,7 @@ func TestPlainGroupLeaveDisbandsTwoMemberGroup(t *testing.T) {
 	now := time.Date(2026, 4, 12, 10, 0, 0, 0, time.UTC)
 	service := newRoomTestService(now)
 
-	groupData, err := service.Invite(context.Background(), 1001, 1002)
+	groupData, err := invited(service, 1001, 1002)
 	if err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
@@ -108,7 +108,7 @@ func TestPlainGroupKickDisbandsTwoMemberGroup(t *testing.T) {
 	now := time.Date(2026, 4, 12, 10, 0, 0, 0, time.UTC)
 	service := newRoomTestService(now)
 
-	groupData, err := service.Invite(context.Background(), 1001, 1002)
+	groupData, err := invited(service, 1001, 1002)
 	if err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
@@ -132,7 +132,7 @@ func TestDisbandByLeaderRemovesPlainGroup(t *testing.T) {
 	now := time.Date(2026, 4, 12, 10, 0, 0, 0, time.UTC)
 	service := newRoomTestService(now)
 
-	groupData, err := service.Invite(context.Background(), 1001, 1002)
+	groupData, err := invited(service, 1001, 1002)
 	if err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
@@ -160,7 +160,7 @@ func TestCreateRoomRejectsNonLeader(t *testing.T) {
 	now := time.Date(2026, 4, 12, 10, 0, 0, 0, time.UTC)
 	service := newRoomTestService(now)
 
-	if _, err := service.Invite(context.Background(), 1001, 1002); err != nil {
+	if _, err := invited(service, 1001, 1002); err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
 
@@ -173,13 +173,13 @@ func TestListRoomsReturnsOnlyOpenRooms(t *testing.T) {
 	now := time.Date(2026, 4, 12, 10, 0, 0, 0, time.UTC)
 	service := newRoomTestService(now)
 
-	if _, err := service.Invite(context.Background(), 1001, 1002); err != nil {
+	if _, err := invited(service, 1001, 1002); err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
 	if _, err := service.CreateRoom(context.Background(), 1001, roomRequest(now, 60)); err != nil {
 		t.Fatalf("CreateRoom returned error: %v", err)
 	}
-	if _, err := service.Invite(context.Background(), 2001, 2002); err != nil {
+	if _, err := invited(service, 2001, 2002); err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
 
@@ -232,7 +232,7 @@ func TestApplyToRoomRejectsWhenAlreadyGrouped(t *testing.T) {
 	if err != nil {
 		t.Fatalf("CreateRoom returned error: %v", err)
 	}
-	if _, err := service.Invite(context.Background(), 2001, 1002); err != nil {
+	if _, err := invited(service, 2001, 1002); err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
 

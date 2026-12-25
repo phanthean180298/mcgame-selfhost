@@ -15,7 +15,7 @@ func newMembershipHandlerTestEnv(t *testing.T) *roomHandlerTestEnv {
 func TestGroupKickRemainingGroupUsesOnGroupLeave(t *testing.T) {
 	env := newMembershipHandlerTestEnv(t)
 
-	if _, err := env.service.Invite(context.Background(), 1001, 1002); err != nil {
+	if _, err := invited(env.service, 1001, 1002); err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
 	if _, err := env.service.Join(context.Background(), 1001, 1003); err != nil {
@@ -48,7 +48,7 @@ func TestGroupKickRemainingGroupUsesOnGroupLeave(t *testing.T) {
 func TestGroupLeaveRemainingGroupUsesOnGroupLeave(t *testing.T) {
 	env := newMembershipHandlerTestEnv(t)
 
-	if _, err := env.service.Invite(context.Background(), 1001, 1002); err != nil {
+	if _, err := invited(env.service, 1001, 1002); err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
 	if _, err := env.service.Join(context.Background(), 1001, 1003); err != nil {
@@ -77,7 +77,7 @@ func TestGroupLeaveRemainingGroupUsesOnGroupLeave(t *testing.T) {
 func TestGroupAFKUsesClientCallbackNames(t *testing.T) {
 	env := newMembershipHandlerTestEnv(t)
 
-	if _, err := env.service.Invite(context.Background(), 1001, 1002); err != nil {
+	if _, err := invited(env.service, 1001, 1002); err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
 	if _, err := env.service.Join(context.Background(), 1001, 1003); err != nil {
@@ -118,7 +118,7 @@ func TestGroupAFKUsesClientCallbackNames(t *testing.T) {
 func TestUnGroupAFKRemoteConsumesItemAndTeleports(t *testing.T) {
 	env := newMembershipHandlerTestEnv(t)
 
-	if _, err := env.service.Invite(context.Background(), 1001, 1002); err != nil {
+	if _, err := invited(env.service, 1001, 1002); err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
 	if _, err := env.service.Join(context.Background(), 1001, 1003); err != nil {
@@ -179,7 +179,7 @@ func TestUnGroupAFKRemoteMissingItemShowsNotice(t *testing.T) {
 	env := newMembershipHandlerTestEnv(t)
 	delete(env.itemRepo.items, 60767481)
 
-	if _, err := env.service.Invite(context.Background(), 1001, 1002); err != nil {
+	if _, err := invited(env.service, 1001, 1002); err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
 	if _, err := env.service.Join(context.Background(), 1001, 1003); err != nil {

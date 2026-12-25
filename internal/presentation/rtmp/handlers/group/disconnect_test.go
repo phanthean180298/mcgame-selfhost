@@ -11,7 +11,7 @@ import (
 func TestHandleCharacterDisconnectDismissesTwoMemberPlainGroupWhenLeaderDrops(t *testing.T) {
 	env := newRoomHandlerTestEnv(t)
 
-	if _, err := env.service.Invite(context.Background(), 1001, 1002); err != nil {
+	if _, err := invited(env.service, 1001, 1002); err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
 
@@ -30,7 +30,7 @@ func TestHandleCharacterDisconnectDismissesTwoMemberPlainGroupWhenLeaderDrops(t 
 func TestHandleCharacterDisconnectDismissesTwoMemberPlainGroupWhenMemberDrops(t *testing.T) {
 	env := newRoomHandlerTestEnv(t)
 
-	if _, err := env.service.Invite(context.Background(), 1001, 1002); err != nil {
+	if _, err := invited(env.service, 1001, 1002); err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
 
@@ -49,7 +49,7 @@ func TestHandleCharacterDisconnectDismissesTwoMemberPlainGroupWhenMemberDrops(t 
 func TestHandleCharacterDisconnectTransfersPlainGroupLeadershipWhenLeaderDrops(t *testing.T) {
 	env := newRoomHandlerTestEnv(t)
 
-	if _, err := env.service.Invite(context.Background(), 1001, 1002); err != nil {
+	if _, err := invited(env.service, 1001, 1002); err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
 	if _, err := env.service.Join(context.Background(), 1001, 1003); err != nil {

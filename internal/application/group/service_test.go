@@ -4,6 +4,7 @@ package group
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	domaingroup "mcgame-server/internal/domain/group"
@@ -96,7 +97,14 @@ func TestLeave_PromotesLeaderAndClearsAFK(t *testing.T) {
 	}
 }
 
-func TestInvite_AddsTargetToGroup(t *testing.T) {
+func invited(service *Service, leaderID, targetID int64) (*domaingroup.Group, error) {
+	if g, err := service.Invite(context.Background(), leaderID, targetID); err != nil {
+		return g, err
+	}
+	return service.Join(context.Background(), leaderID, targetID)
+}
+
+func TestInvite_WaitsForTheAnswer(t *testing.T) {
 	repo := memorygroup.NewGroupRepository()
 	service := NewService(repo)
 
@@ -104,24 +112,39 @@ func TestInvite_AddsTargetToGroup(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Invite() error = %v", err)
 	}
-	if groupInfo == nil {
-		t.Fatal("Invite() group = nil, want group with leader + target")
+	if len(groupInfo.Members) != 1 || groupInfo.Members[0].CharID != 1 {
+		t.Fatalf("Invite() members = %#v, want only the leader", groupInfo.Members)
 	}
-	if len(groupInfo.Members) != 2 {
-		t.Fatalf("Invite() members = %d, want 2", len(groupInfo.Members))
+	if target, _ := repo.FindByMember(context.Background(), 2); target != nil {
+		t.Fatal("the invited player is in a group before the answer")
 	}
-	if groupInfo.Members[0].CharID != 1 || !groupInfo.Members[0].IsLeader {
-		t.Fatalf("Invite() leader member = %#v, want solo leader", groupInfo.Members[0])
-	}
-	if groupInfo.Members[1].CharID != 2 {
-		t.Fatalf("Invite() target member = %#v, want cid=2", groupInfo.Members[1])
-	}
+}
 
-	targetGroup, err := repo.FindByMember(context.Background(), 2)
-	if err != nil {
-		t.Fatalf("FindByMember(target) error = %v", err)
+func TestInvite_RefusesSomeoneWithAGroup(t *testing.T) {
+	service := NewService(memorygroup.NewGroupRepository())
+	if _, err := invited(service, 1, 2); err != nil {
+		t.Fatalf("invited() error = %v", err)
 	}
-	if targetGroup == nil {
-		t.Fatalf("targetGroup = nil, want group containing target after invite")
+	if _, err := service.Invite(context.Background(), 3, 2); !errors.Is(err, ErrAlreadyInGroup) {
+		t.Fatalf("Invite() error = %v, want %v", err, ErrAlreadyInGroup)
+	}
+}
+
+func TestAcceptRequest_NeedsARequest(t *testing.T) {
+	service := NewService(memorygroup.NewGroupRepository())
+	g, err := service.Invite(context.Background(), 1, 9)
+	if err != nil {
+		t.Fatalf("Invite() error = %v", err)
+	}
+	if _, err := service.AcceptRequest(context.Background(), 1, 2); !errors.Is(err, ErrNoRequest) {
+		t.Fatalf("AcceptRequest() error = %v, want %v", err, ErrNoRequest)
+	}
+	service.Request(g.ID, 2)
+	joined, err := service.AcceptRequest(context.Background(), 1, 2)
+	if err != nil {
+		t.Fatalf("AcceptRequest() error = %v", err)
+	}
+	if len(joined.Members) != 2 {
+		t.Fatalf("AcceptRequest() members = %d, want 2", len(joined.Members))
 	}
 }

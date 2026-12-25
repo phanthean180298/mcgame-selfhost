@@ -5,12 +5,15 @@ package group
 import (
 	"context"
 	"testing"
+
+	appgroup "mcgame-server/internal/application/group"
+	domaingroup "mcgame-server/internal/domain/group"
 )
 
 func TestGroupReqDenySendsOnGroupDenyForInviteRejection(t *testing.T) {
 	env := newRoomHandlerTestEnv(t)
 
-	if _, err := env.service.Invite(context.Background(), 1001, 1002); err != nil {
+	if _, err := invited(env.service, 1001, 1002); err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
 
@@ -34,7 +37,7 @@ func TestGroupReqDenySendsOnGroupDenyForInviteRejection(t *testing.T) {
 func TestGroupReqDenySendsOnGroupRequestDenyForLeaderRejection(t *testing.T) {
 	env := newRoomHandlerTestEnv(t)
 
-	if _, err := env.service.Invite(context.Background(), 1001, 1002); err != nil {
+	if _, err := invited(env.service, 1001, 1002); err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
 
@@ -53,4 +56,11 @@ func TestGroupReqDenySendsOnGroupRequestDenyForLeaderRejection(t *testing.T) {
 	if payload["name"] != "Leader" {
 		t.Fatalf("expected name=Leader, got %#v", payload["name"])
 	}
+}
+
+func invited(service *appgroup.Service, leaderID, targetID int64) (*domaingroup.Group, error) {
+	if g, err := service.Invite(context.Background(), leaderID, targetID); err != nil {
+		return g, err
+	}
+	return service.Join(context.Background(), leaderID, targetID)
 }

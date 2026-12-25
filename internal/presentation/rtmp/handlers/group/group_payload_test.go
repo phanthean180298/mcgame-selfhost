@@ -18,7 +18,7 @@ func TestFormatGroupForClient_UsesKeyedCharacterMapAndLinkedMemberList(t *testin
 	handler := NewHandler(logger, service)
 	handler.SetCharService(newRoomPayloadCharacterService(t))
 
-	groupInfo, err := service.Invite(context.Background(), 1001, 1002)
+	groupInfo, err := invited(service, 1001, 1002)
 	if err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}

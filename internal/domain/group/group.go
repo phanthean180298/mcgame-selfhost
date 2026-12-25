@@ -32,6 +32,15 @@ type Group struct {
 	UpdatedAt    time.Time
 }
 
+func (g *Group) HasMember(charID int64) bool {
+	for _, member := range g.Members {
+		if member.CharID == charID {
+			return true
+		}
+	}
+	return false
+}
+
 func (g *Group) ToDTO() map[string]interface{} {
 	members := make([]map[string]interface{}, 0, len(g.Members))
 	for _, m := range g.Members {

@@ -3,10 +3,20 @@
 package group
 
 import (
+	"errors"
+
+	appgroup "mcgame-server/internal/application/group"
+	domaingroup "mcgame-server/internal/domain/group"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
+)
+
+const (
+	inviteFailedSameTeam  = 1
+	inviteFailedOtherTeam = 2
+	inviteFailedFull      = 3
 )
 
 func (h *Handler) GroupInvite(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -46,6 +56,7 @@ func (h *Handler) GroupInvite(ctx *rtmp.RPCContext, args []interface{}) (interfa
 
 	g, err := h.groupService.Invite(ctx.Context, leaderID, targetID)
 	if err != nil {
+		h.sendInviteFailed(ctx, g, err, targetID, targetChar.Name)
 		return rtmp.ErrorToResponse(err), nil
 	}
 
@@ -94,6 +105,25 @@ func (h *Handler) GroupInvite(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	}
 
 	return successGroupResponse(g), nil
+}
+
+func (h *Handler) sendInviteFailed(ctx *rtmp.RPCContext, g *domaingroup.Group, reason error, targetID int64, targetName string) {
+	var kind int
+	switch {
+	case errors.Is(reason, appgroup.ErrGroupFull):
+		kind = inviteFailedFull
+	case errors.Is(reason, appgroup.ErrAlreadyInGroup):
+		kind = inviteFailedOtherTeam
+		if g.HasMember(targetID) {
+			kind = inviteFailedSameTeam
+		}
+	default:
+		return
+	}
+	payload := map[string]interface{}{"type": kind, "pid": targetID, "name": targetName}
+	if err := h.sendCallback(ctx.Connection, "onGroupInviteFailed", payload); err != nil {
+		h.logger.Warn("Failed to send onGroupInviteFailed", zap.Uint32("conn_id", ctx.ConnID), zap.Error(err))
+	}
 }
 
 func (h *Handler) GroupJoin(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -195,7 +225,7 @@ func (h *Handler) GroupAdd(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		return nil, err
 	}
 
-	g, err := h.groupService.Join(ctx.Context, leaderID, targetID)
+	g, err := h.groupService.AcceptRequest(ctx.Context, leaderID, targetID)
 	if err != nil {
 		h.logger.Warn("GroupAdd: failed to add member to group",
 			zap.Int64("leader_id", leaderID),
@@ -255,6 +285,8 @@ func (h *Handler) GroupRequest(ctx *rtmp.RPCContext, args []interface{}) (interf
 			zap.Error(err))
 		return map[string]interface{}{"success": false, "error": "character not found"}, nil
 	}
+
+	h.groupService.Request(g.ID, joinerID)
 
 	if leaderConn := h.lookupConnection(leaderID); leaderConn != nil {
 		requestData := map[string]interface{}{

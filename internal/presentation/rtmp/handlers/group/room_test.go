@@ -696,7 +696,7 @@ func TestRoomChatBroadcastPayload(t *testing.T) {
 func TestGetCharLeaderClientReturnsLeaderPositionPayload(t *testing.T) {
 	env := newRoomHandlerTestEnv(t)
 
-	if _, err := env.service.Invite(context.Background(), 1001, 1002); err != nil {
+	if _, err := invited(env.service, 1001, 1002); err != nil {
 		t.Fatalf("Invite returned error: %v", err)
 	}
 
