@@ -44,3 +44,42 @@ export function writeSources(name: string, read: Read): number {
   }
   return read.pictures.length;
 }
+
+/** Where a cut picture lies in its whole one. */
+export interface Cut extends Source { readonly left: number; readonly top: number; readonly whole: readonly [width: number, height: number] }
+export type Box = readonly [left: number, top: number, width: number, height: number];
+/** Leaves out the empty borders and moves the frames, so that everything stays in its place. */
+export function cutTo(read: Read, boxes: ReadonlyMap<number, Box>): Read & { readonly pictures: readonly Cut[] } {
+  return {
+    ...read,
+    pictures: read.pictures.map((picture) => {
+      const [left, top, width, height] = boxes.get(picture.id)!;
+      return { ...picture, left, top, width, height, whole: [picture.width, picture.height] as const };
+    }),
+    frames: read.frames.map((frame) => frame.map(([id, a, b, c, d, tx, ty, alpha]) => { const [left, top] = boxes.get(id) ?? [0, 0]; return [id, a, b, c, d, tx + a * left + c * top, ty + b * left + d * top, alpha] as const; })),
+  };
+}
+/** Most figures stand in the middle of a large empty picture, so this saves most of the memory. */
+export async function trim(page: Page, read: Read): Promise<ReturnType<typeof cutTo>> {
+  const boxes = await page.evaluate((pictures) => Promise.all(pictures.map(async ({ id, url, width, height }) => {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const [w, h] = [Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height))];
+    const pen = Object.assign(document.createElement("canvas"), { width: w, height: h }).getContext("2d", { willReadFrequently: true })!;
+    pen.drawImage(image, 0, 0, width, height);
+    const dots = new Uint32Array(pen.getImageData(0, 0, w, h).data.buffer);
+    let [left, top, right, bottom] = [w, h, -1, -1];
+    for (let y = 0, at = 0; y < h; y++) for (let x = 0; x < w; x++, at++) if (dots[at]! >>> 24) {
+      if (x < left) left = x;
+      if (x > right) right = x;
+      if (y < top) top = y;
+      bottom = y;
+    }
+    if (right < 0) return [id, [0, 0, 1, 1]] as const;
+    /** One empty dot stays around it for soft edges. */
+    [left, top, right, bottom] = [Math.max(0, left - 1), Math.max(0, top - 1), Math.min(w - 1, right + 1), Math.min(h - 1, bottom + 1)];
+    return [id, [left, top, right - left + 1, bottom - top + 1]] as const;
+  })), read.pictures.map(({ id, url, width, height }) => ({ id, url, width, height })));
+  return cutTo(read, new Map(boxes));
+}

@@ -2,6 +2,7 @@
  * Prepares the original pictures for the graphics card, once, before the game runs. Writes outside the project folder, and nothing of it goes into git.
  * `pnpm pictures` does everything that is missing; `pnpm pictures map 3` does one map with all that stands on it; add --again to redo files.
  * `pnpm pictures source <codes>` writes the original pictures of animations out, and `pnpm pictures sheet <codes>` packs only those animations again.
+ * `pnpm pictures small` makes the lighter copy for phones, after everything else; `pnpm pictures small maps/3` does one.
  */
 import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -12,7 +13,8 @@ import { numbersOf, readMovie, type Read } from "./movie.ts";
 import { PICTURES } from "../../folders.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
 import { packShops } from "./shops.ts";
-import { resize, sharpen, sharpOf, writeSources } from "./sharp.ts";
+import { packSmall } from "./small.ts";
+import { resize, sharpen, sharpOf, trim, writeSources, type Cut } from "./sharp.ts";
 import { layOut } from "./sheet.ts";
 
 const OUT = join(PICTURES, "art");
@@ -32,16 +34,22 @@ const share = (name: string, from: string): void => {
 };
 const bare = (path: string): string => path.replace(/\.\w+$/, "");
 
-async function drawPages(page: Page, pictures: readonly { url: string; width: number; height: number }[]): Promise<{ readonly spots: ReturnType<typeof layOut>["spots"]; readonly files: readonly Buffer[] }> {
+async function drawPages(page: Page, pictures: readonly Cut[]): Promise<{ readonly spots: ReturnType<typeof layOut>["spots"]; readonly files: readonly Buffer[] }> {
   const { spots, pages } = layOut(pictures.map(({ width, height }) => ({ width: Math.ceil(width), height: Math.ceil(height) })), MOST);
   const made = await page.evaluate(async ({ pictures, spots, pages }) => {
     const canvases = pages.map(([width, height]) => Object.assign(document.createElement("canvas"), { width, height }));
-    await Promise.all(pictures.map(async ({ url, width, height }, index) => {
+    await Promise.all(pictures.map(async ({ url, width, height, left, top, whole }, index) => {
       const image = new Image();
       image.src = url;
       await image.decode();
       const { page, x, y } = spots[index]!;
-      canvases[page]!.getContext("2d")!.drawImage(image, x, y, width, height);
+      const pen = canvases[page]!.getContext("2d")!;
+      pen.save();
+      pen.beginPath();
+      pen.rect(x, y, width, height);
+      pen.clip();
+      pen.drawImage(image, x - left, y - top, ...whole);
+      pen.restore();
     }));
     return Promise.all(canvases.map(async (canvas) => {
       const blob = await new Promise<Blob>((done, fail) => canvas.toBlob((made) => (made ? done(made) : fail(new Error("no picture"))), "image/webp", 1));
@@ -54,10 +62,11 @@ async function drawPages(page: Page, pictures: readonly { url: string; width: nu
 }
 
 /** A few costumes hold so many large pictures that they would fill the memory of the graphics card: those are packed at half size. */
-function shrink(read: Read): Read {
-  const dots = read.pictures.reduce((sum, { width, height }) => sum + width * height, 0);
-  if (dots < MOST * MOST * MOST_PAGES) return read;
-  return resize(read, new Map(read.pictures.map(({ id, width, height }) => [id, { width: Math.ceil(width / 2), height: Math.ceil(height / 2) }])));
+async function fit(page: Page, read: Read): Promise<Awaited<ReturnType<typeof trim>>> {
+  const cut = await trim(page, read);
+  const dots = cut.pictures.reduce((sum, { width, height }) => sum + width * height, 0);
+  if (dots < MOST * MOST * MOST_PAGES) return cut;
+  return trim(page, resize(read, new Map(read.pictures.map(({ id, width, height }) => [id, { width: Math.ceil(width / 2), height: Math.ceil(height / 2) }]))));
 }
 const readSheet = (path: string, file: Buffer): Read => readMovie(file, path.includes("/effect/") || path.startsWith("effect/"));
 
@@ -68,7 +77,7 @@ async function packSheet(page: Page, code: string, again: boolean): Promise<"mad
   if (!again && existsSync(join(OUT, `${name}.json`))) return "kept";
   const file = original(`resource/${path}`);
   if (!file) return "missing";
-  const read = shrink(await sharpen(page, name, readSheet(path, file)));
+  const read = await fit(page, await sharpen(page, name, readSheet(path, file)));
   const { spots, files } = await drawPages(page, read.pictures);
   const at = new Map(read.pictures.map(({ id }, index) => [id, index]));
   files.forEach((data, index) => save(`${name}.${index}.webp`, data));
@@ -247,6 +256,7 @@ export async function pack(args: readonly string[]): Promise<void> {
     }
     return;
   }
+  if (args[0] === "small") return packSmall(OUT, args[1]);
   if (args[0] === "sheet") {
     const browser = await chromium.launch({ channel: "chrome" });
     const page = await browser.newPage();

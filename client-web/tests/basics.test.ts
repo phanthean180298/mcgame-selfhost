@@ -5,7 +5,9 @@ import { menuOf, talkOf } from "../src/game/talk.ts";
 import { CHANGES, lying, Places, thingsOf } from "../src/game/items.ts";
 import { inOrder, PET_CHANGES, petsOf, skillPlaces } from "../src/game/pets.ts";
 import { needsOf, nextOf, skillsOf, type Family } from "../src/game/skills.ts";
-import { resize } from "../tools/pack/sharp.ts";
+import { cutTo, resize } from "../tools/pack/sharp.ts";
+import { shareOf } from "../tools/pack/small.ts";
+import { wantsSmall } from "../src/world/pictures.ts";
 import { costOf, NO_DRAFT, plan, spent } from "../src/game/hero.ts";
 import { eventsOf, pageStart, shownEvents, withEvent } from "../src/game/events.ts";
 import { nearest, progressOf, wayTo, type Ways } from "../src/game/quests.ts";
@@ -191,4 +193,24 @@ test("a picture with other dots is still shown as large as before", () => {
   const read = { rate: 1, foot: undefined, head: undefined, parts: {}, pictures: [{ id: 5, width: 10, height: 20, url: "" }], frames: [[[5, 1, 0, 0, 1, 3, 4, 1] as const]] };
   const { pictures, frames } = resize(read, new Map([[5, { width: 20, height: 80 }]]));
   expect([pictures[0]!.width, frames[0]![0]]).toEqual([20, [5, 0.5, 0, 0, 0.25, 3, 4, 1]]);
+});
+describe("lighter pictures", () => {
+  test("a small picture keeps its dots, a long or heavy one loses some", () => {
+    expect(shareOf(2000, 1000, 2_000_000, 8_000_000)).toBe(1);
+    expect(shareOf(6200, 1000, 6_200_000, 8_000_000)).toBe(0.625);
+    expect(shareOf(4000, 8000, 32_000_000, 8_000_000)).toBe(0.5);
+  });
+  test("phones, little memory and slow networks get them, a computer does not", () => {
+    const computer = { coarse: false, shortSide: 900 };
+    expect(wantsSmall(computer)).toBe(false);
+    expect(wantsSmall({ coarse: true, shortSide: 390 })).toBe(true);
+    expect(wantsSmall({ coarse: true, shortSide: 820 })).toBe(false);
+    expect(wantsSmall({ ...computer, memory: 4 })).toBe(true);
+    expect(wantsSmall({ ...computer, connection: { effectiveType: "3g" } })).toBe(true);
+  });
+});
+test("cutting empty borders moves the frame by the same way", () => {
+  const read = { rate: 1, foot: undefined, head: undefined, parts: {}, pictures: [{ id: 5, width: 10, height: 20, url: "" }], frames: [[[5, 2, 0, 0, 3, 1, 1, 1] as const]] };
+  const { pictures, frames } = cutTo(read, new Map([[5, [4, 6, 3, 3]]]));
+  expect([pictures[0]!.width, pictures[0]!.whole, frames[0]![0]]).toEqual([3, [10, 20], [5, 2, 0, 0, 3, 9, 19, 1]]);
 });

@@ -8,6 +8,7 @@ import { Ground, type Point } from "./ground.ts";
 import { wayTo } from "../game/quests.ts";
 import { roads } from "../ui/data.ts";
 import { loadSheet } from "./sheet.ts";
+import { mapPicture } from "./pictures.ts";
 
 interface Thing { readonly id: number; readonly name: string; readonly x: number; readonly y: number; readonly layer: number; readonly sheet?: string }
 interface MapFile { readonly id: number; readonly name: string; readonly width: number; readonly height: number; readonly ground?: readonly [number, number]; readonly things: readonly Thing[] }
@@ -155,12 +156,12 @@ export class Scene implements MapEvents {
     const answer = await fetch(`/art/maps/${id}.json`);
     if (!answer.ok) throw new Error(`Bản đồ số ${id} chưa được đóng gói.`);
     const map = (await answer.json()) as MapFile;
-    const [picture, ground] = await Promise.all([Assets.load<Texture>(`/art/maps/${id}.jpg`), readGround(map)]);
+    const [picture, ground] = await Promise.all([mapPicture(id).then((url) => Assets.load<Texture>(url)), readGround(map)]);
     if (visit !== this.visit) return;
     const before = this.map;
     this.floor.removeChildren().forEach((child) => child.destroy());
     for (const layer of [this.back, this.front]) layer.removeChildren().forEach((child) => child.destroy({ children: true }));
-    if (before && before.id !== id) void Assets.unload(`/art/maps/${before.id}.jpg`);
+    if (before && before.id !== id) void mapPicture(before.id).then((url) => Assets.unload(url));
     /** A sharper picture has more dots but covers the same ground. */
     this.floor.addChild(new Sprite({ texture: picture, width: map.width, height: map.height }));
     this.map = map;
