@@ -42,7 +42,7 @@ func (h *Handler) TrainSoul(ctx *rtmp.RPCContext, args []interface{}) (interface
 
 	char, loadErr := h.chars.GetByID(ctx.Context, charID)
 	if loadErr == nil && char != nil {
-		h.emitMinusMoneyNew(ctx, charID, char.MysteryCrystal)
+		h.emitMinusMoneyNew(ctx, charID, result.Spent, char.MysteryCrystal)
 	}
 
 	h.pushViewProps(ctx, charID)

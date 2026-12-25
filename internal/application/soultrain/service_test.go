@@ -81,7 +81,7 @@ func newTestService(char *domainchar.Character, prog *fakeProg, mgr *gamedata.Ma
 }
 
 func TestTrain_InsufficientBalance_RejectsAndDoesNotSave(t *testing.T) {
-	char := &domainchar.Character{ID: 1, MysteryCrystal: TrainCostMysteryCrystal - 1}
+	char := &domainchar.Character{ID: 1, MysteryCrystal: 0}
 	prog := &fakeProg{soulLevel: 0, soulExp: 0}
 	mgr := loadSoulManager(t, defaultSoulRows())
 	svc := newTestService(char, prog, mgr)
@@ -93,7 +93,7 @@ func TestTrain_InsufficientBalance_RejectsAndDoesNotSave(t *testing.T) {
 	if prog.saveCalls != 0 {
 		t.Fatalf("expected SaveSoulProgression not called, called %d times", prog.saveCalls)
 	}
-	if char.MysteryCrystal != TrainCostMysteryCrystal-1 {
+	if char.MysteryCrystal != 0 {
 		t.Fatalf("expected MysteryCrystal unchanged, got %d", char.MysteryCrystal)
 	}
 }
@@ -115,7 +115,7 @@ func TestTrain_MaxSoulLevel_RejectsAndDoesNotSave(t *testing.T) {
 
 func TestTrain_Success_DeductsAndSavesProgression(t *testing.T) {
 	mgr := loadSoulManager(t, defaultSoulRows())
-	char := &domainchar.Character{ID: 1, MysteryCrystal: TrainCostMysteryCrystal * 2}
+	char := &domainchar.Character{ID: 1, MysteryCrystal: 12500}
 	prog := &fakeProg{soulLevel: 0, soulExp: 0}
 	svc := newTestService(char, prog, mgr)
 
@@ -124,13 +124,13 @@ func TestTrain_Success_DeductsAndSavesProgression(t *testing.T) {
 		t.Fatalf("Train: %v", err)
 	}
 
-	if char.MysteryCrystal != TrainCostMysteryCrystal {
-		t.Fatalf("expected MysteryCrystal=%d after deduction, got %d", TrainCostMysteryCrystal, char.MysteryCrystal)
+	if char.MysteryCrystal != 0 {
+		t.Fatalf("expected MysteryCrystal=%d after deduction, got %d", 0, char.MysteryCrystal)
 	}
 	if prog.saveCalls != 1 {
 		t.Fatalf("expected SaveSoulProgression called once, called %d times", prog.saveCalls)
 	}
-	expectedExp := int64(TrainExpGain)
+	expectedExp := int64(12500)
 	if prog.savedExp != expectedExp {
 		t.Fatalf("SaveSoulProgression: exp=%d, want %d", prog.savedExp, expectedExp)
 	}
@@ -150,7 +150,7 @@ func TestTrain_MultiLevelUp_AppliesAllLevels(t *testing.T) {
 		{"id": 4, "require_num": 999999},
 	}
 	mgr := loadSoulManager(t, rows)
-	char := &domainchar.Character{ID: 1, MysteryCrystal: TrainCostMysteryCrystal * 2}
+	char := &domainchar.Character{ID: 1, MysteryCrystal: 10000}
 	prog := &fakeProg{soulLevel: 0, soulExp: 0}
 	svc := newTestService(char, prog, mgr)
 
@@ -165,7 +165,19 @@ func TestTrain_MultiLevelUp_AppliesAllLevels(t *testing.T) {
 	if prog.savedLevel != 3 {
 		t.Fatalf("SaveSoulProgression: level=%d, want 3", prog.savedLevel)
 	}
-	if result.SoulExp != TrainExpGain {
-		t.Fatalf("result.SoulExp=%d, want %d", result.SoulExp, TrainExpGain)
+	if result.SoulExp != 10000 {
+		t.Fatalf("result.SoulExp=%d, want %d", result.SoulExp, 10000)
+	}
+}
+
+func TestTrain_TakesNoMoreThanTheLastLevelNeeds(t *testing.T) {
+	char := &domainchar.Character{ID: 1, MysteryCrystal: 50000}
+	prog := &fakeProg{soulLevel: 0, soulExp: 5000}
+	result, err := newTestService(char, prog, loadSoulManager(t, defaultSoulRows())).Train(context.Background(), 1)
+	if err != nil {
+		t.Fatalf("Train: %v", err)
+	}
+	if result.SoulLvl != 3 || result.Spent != 25000 || char.MysteryCrystal != 25000 {
+		t.Fatalf("level %d, spent %d, left %d, want 3, 25000, 25000", result.SoulLvl, result.Spent, char.MysteryCrystal)
 	}
 }

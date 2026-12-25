@@ -2,7 +2,8 @@
 
 // Soul training service implements the trainSoul RPC economy mutation.
 // On each invocation it loads current soul progression from the DB,
-// deducts a fixed mysteryCrystal cost, adds soul exp, applies level-ups
+// turns every mysteryCrystal the character has into soul exp, one to one as the
+// help of the original says, but no more than the last level needs, applies level-ups
 // while the cumulative exp threshold is met, persists soul state via
 // SaveSoulProgression (writing to player.character_progression), and
 // returns the updated soulLvl/soulExp pair.
@@ -30,11 +31,6 @@ import (
 	"mcgame-server/internal/gamedata"
 )
 
-const (
-	TrainCostMysteryCrystal = 4700
-	TrainExpGain            = 10000
-)
-
 var (
 	ErrInsufficientCrystal = errors.New("Không đủ Tinh Thạch Thần Bí để luyện hồn")
 	ErrMaxSoulLevel        = errors.New("Luyện hồn đã đạt cấp cao nhất")
@@ -53,6 +49,7 @@ type ProgressionAccessor interface {
 type TrainResult struct {
 	SoulLvl int
 	SoulExp int64
+	Spent   int
 }
 
 type Service struct {
@@ -86,15 +83,15 @@ func (s *Service) Train(ctx context.Context, charID int64) (TrainResult, error) 
 		return TrainResult{}, errors.New("soultrain: character not found")
 	}
 
-	if char.MysteryCrystal < TrainCostMysteryCrystal {
+	spent := min(char.MysteryCrystal, s.missingExp(soulExp))
+	if spent <= 0 {
+		return TrainResult{}, ErrInsufficientCrystal
+	}
+	if err := char.DeductCurrency(domainchar.CurrencyMysteryCrystal, spent); err != nil {
 		return TrainResult{}, ErrInsufficientCrystal
 	}
 
-	if err := char.DeductCurrency(domainchar.CurrencyMysteryCrystal, TrainCostMysteryCrystal); err != nil {
-		return TrainResult{}, ErrInsufficientCrystal
-	}
-
-	soulExp += TrainExpGain
+	soulExp += int64(spent)
 	soulLevel = s.applyLevelUps(soulLevel, soulExp)
 
 	if err := s.chars.Save(ctx, char); err != nil {
@@ -108,6 +105,7 @@ func (s *Service) Train(ctx context.Context, charID int64) (TrainResult, error) 
 	return TrainResult{
 		SoulLvl: soulLevel,
 		SoulExp: soulExp,
+		Spent:   spent,
 	}, nil
 }
 
@@ -128,6 +126,20 @@ func (s *Service) applyLevelUps(startLevel int, currentExp int64) int {
 		level = nextLevel
 	}
 	return level
+}
+
+func (s *Service) missingExp(soulExp int64) int {
+	if s.gameData == nil {
+		return 0
+	}
+	most := int64(0)
+	for level := 1; ; level++ {
+		tmpl := s.gameData.GetSoul(level)
+		if tmpl == nil {
+			return int(max(most-soulExp, 0))
+		}
+		most = max(most, int64(tmpl.RequireNum))
+	}
 }
 
 func (s *Service) isAtMaxLevel(level int) bool {

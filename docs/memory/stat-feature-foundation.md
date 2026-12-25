@@ -38,7 +38,7 @@ Partial or state-ready systems tracked in the catalog:
 M8 Batch-2 Soul Train implementation (revised — persistence bug fix):
 
 - `trainSoul` was previously a legacy stub returning `{exp:0,lvl:0}`. The stub has been removed.
-- Application service: `internal/application/soultrain/service.go` — `Train(ctx, charID)` uses a `ProgressionAccessor` interface to load current soul state from DB, then deducts 4700 mysteryCrystal, adds `TrainExpGain=10000` soul exp, levels up while `soulExp >= GetSoul(nextLevel).RequireNum`, saves currency via `charService.Save`, then saves soul state via `progression.SaveSoulProgression`.
+- Application service: `internal/application/soultrain/service.go` — `Train(ctx, charID)` uses a `ProgressionAccessor` interface to load current soul state from DB, then turns all mysteryCrystal into soul exp, one to one as the help of the original says (26 Dec; before 4700 crystals gave 10000), never more than the last level needs, levels up while `soulExp >= GetSoul(nextLevel).RequireNum`, saves currency via `charService.Save`, then saves soul state via `progression.SaveSoulProgression`.
 - `ProgressionAccessor` interface (in `soultrain` package): `GetSoulProgression(ctx, charID) (int, int64, error)` + `SaveSoulProgression(ctx, charID, level, exp) error`. Do NOT rely on `char.SoulLevel/SoulExp` — they are always 0 on load from `scanSelectedCharacter` which does not scan those fields.
 - `ProgressionAdapter` (`internal/application/soultrain/progression_adapter.go`): wraps `domainfeature.Repository`; uses `GetCharacterProgression` → `prog.SoulLevel/SoulExp` and `UpsertCharacterSoulProgression`.
 - `domainfeature.Repository` interface extended with `UpsertCharacterSoulProgression(ctx, charID, soulLevel, soulExp) error`.

@@ -2,6 +2,7 @@
 
 // What the furnace pays. Table data_tbl_recycling gives the crystals of one unit: type 1
 // rows by item and quality, the other rows by balance. The client shows the same sums.
+// Many items are stored without a quality (0): then the quality of the template counts.
 // Whole stacks are melted, as the panel has no amount for items.
 //
 // Balances live on the character, so taking them and adding the crystals is one save.
@@ -44,6 +45,7 @@ var scoreCurrencies = map[int64]int{
 
 type RecyclingTable interface {
 	GetRecyclings() []*models.RecyclingTemplate
+	GetItem(id int) *models.ItemTemplateTemplate
 }
 
 type MedalExpSpender interface {
@@ -54,6 +56,7 @@ type meltKey struct{ item, color int }
 
 func (h *Handler) SetRates(table RecyclingTable, medals MedalExpSpender) {
 	h.medals = medals
+	h.templates = table
 	h.itemRates, h.scoreRates = map[meltKey]int{}, map[int64]int{}
 	for _, row := range table.GetRecyclings() {
 		if int(row.Type) == recycleItem {
@@ -81,7 +84,7 @@ func (h *Handler) meltable(inventory []*domainitem.Item, ids []int64) ([]*domain
 	chosen := make([]*domainitem.Item, 0, len(ids))
 	for _, id := range ids {
 		it := owned[id]
-		if it == nil || h.itemRates[meltKey{it.TemplateID, it.ColorCode}] <= 0 {
+		if it == nil || h.worthOf(it) <= 0 {
 			return nil, errNotMeltable
 		}
 		delete(owned, id)
@@ -93,10 +96,20 @@ func (h *Handler) meltable(inventory []*domainitem.Item, ids []int64) ([]*domain
 	return chosen, nil
 }
 
+func (h *Handler) worthOf(it *domainitem.Item) int {
+	color := it.ColorCode
+	if color <= 0 && h.templates != nil {
+		if template := h.templates.GetItem(it.TemplateID); template != nil && template.Color > 0 {
+			color = int(template.Color)
+		}
+	}
+	return h.itemRates[meltKey{it.TemplateID, color}]
+}
+
 func (h *Handler) meltItems(ctx *rtmp.RPCContext, charID int64, items []*domainitem.Item) int {
 	crystals := 0
 	for _, it := range items {
-		count, worth := it.StackCount, h.itemRates[meltKey{it.TemplateID, it.ColorCode}]
+		count, worth := it.StackCount, h.worthOf(it)
 		sid := it.CalculateSID()
 		if _, _, err := h.inventory.ConsumeItemStackByID(ctx.Context, charID, it.ID, count); err != nil {
 			h.logger.Error("furnace item not taken", zap.Int64("char_id", charID), zap.Int64("item_id", it.ID), zap.Error(err))

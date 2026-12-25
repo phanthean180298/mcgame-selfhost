@@ -47,6 +47,7 @@ type Handler struct {
 	inventory   inventoryAccessor
 	logger      *zap.Logger
 	medals      MedalExpSpender
+	templates   RecyclingTable
 	itemRates   map[meltKey]int
 	scoreRates  map[int64]int
 	mu          sync.Mutex

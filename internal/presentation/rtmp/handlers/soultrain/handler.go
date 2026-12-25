@@ -69,12 +69,12 @@ func (h *Handler) pushViewProps(ctx *rtmp.RPCContext, charID int64) {
 	rtmputils.SendInitViewProp(ctx, h.itemService, char)
 }
 
-func (h *Handler) emitMinusMoneyNew(ctx *rtmp.RPCContext, charID int64, remaining int) {
+func (h *Handler) emitMinusMoneyNew(ctx *rtmp.RPCContext, charID int64, spent, remaining int) {
 	_ = rtmputils.SendMinusMoneyNew(ctx.Connection, charID, []rtmputils.MinusMoneyEntry{
 		{
 			CurrentNum: int64(remaining),
 			MoneyType:  "mysteryCrystal",
-			Num:        appsoultrain.TrainCostMysteryCrystal,
+			Num:        int64(spent),
 			Type:       rtmputils.MinusMoneyTypeMysteryCrystal,
 		},
 	})

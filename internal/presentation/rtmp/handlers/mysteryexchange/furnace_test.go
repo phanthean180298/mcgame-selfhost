@@ -19,6 +19,13 @@ type fakeRates []*models.RecyclingTemplate
 
 func (r fakeRates) GetRecyclings() []*models.RecyclingTemplate { return r }
 
+func (r fakeRates) GetItem(id int) *models.ItemTemplateTemplate {
+	if id != 3315 {
+		return nil
+	}
+	return &models.ItemTemplateTemplate{Color: 1}
+}
+
 func furnace() *Handler {
 	h := NewHandler(nil, zap.NewNop())
 	h.SetRates(fakeRates{
@@ -81,5 +88,15 @@ func TestMeltScoresRefusalTakesNothing(t *testing.T) {
 		if owned, _ := char.GetGameCurrencyTotal(domainchar.CurrencyStoneSealPoint); owned != 5 {
 			t.Fatalf("%s: balance %d, want 5", name, owned)
 		}
+	}
+}
+
+func TestAnItemStoredWithoutQualityMeltsByItsTemplate(t *testing.T) {
+	h := furnace()
+	if worth := h.worthOf(&domainitem.Item{TemplateID: 3315}); worth != 20 {
+		t.Fatalf("worth %d, want 20", worth)
+	}
+	if worth := h.worthOf(&domainitem.Item{TemplateID: 3316}); worth != 0 {
+		t.Fatalf("worth %d, want 0", worth)
 	}
 }
