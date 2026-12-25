@@ -525,31 +525,3 @@ func splitReward(total int64, recipients int) int64 {
 }
 
 const petBattleLifeDrain = 10
-
-func (s *Service) applyPetLifeDrain(ctx context.Context, battle *domcombat.Battle) {
-	if s.petRepo == nil || battle == nil {
-		return
-	}
-
-	for _, p := range battle.Participants {
-		if p == nil || p.Side != domcombat.SidePlayer || p.EntityType != domcombat.ParticipantTypePet {
-			continue
-		}
-
-		pet, err := s.petRepo.FindByID(ctx, p.EntityID)
-		if err != nil || pet == nil {
-			continue
-		}
-
-		pet.Life -= petBattleLifeDrain
-		if pet.Life < 0 {
-			pet.Life = 0
-		}
-
-		if err := s.petRepo.Save(ctx, pet); err != nil {
-			s.logger.Warn("Failed to save pet life drain",
-				zap.Int64("pet_id", pet.ID),
-				zap.Error(err))
-		}
-	}
-}

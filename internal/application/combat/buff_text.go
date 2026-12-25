@@ -45,12 +45,16 @@ var controlStatus = map[int]combat.StatusEffectType{
 
 type stateRate struct{ resist, boost stats.PropID }
 
-const poisonState = 40
+const (
+	poisonState    = 40
+	paralysisState = 70
+)
 
 var stateRates = map[int]stateRate{
 	10: {stats.PropResistStun, stats.PropStunAcc}, 20: {stats.PropResistConfuse, stats.PropConfuseAcc},
 	30: {stats.PropResistSleep, stats.PropSleepAcc}, poisonState: {stats.PropResistPoison, stats.PropPoisonAcc},
-	110: {stats.PropResistRage, stats.PropRageAcc}, 130: {stats.PropResistRage, stats.PropRageAcc},
+	paralysisState: {stats.PropResistLight, stats.PropLightAcc},
+	110:            {stats.PropResistRage, stats.PropRageAcc}, 130: {stats.PropResistRage, stats.PropRageAcc},
 }
 
 var (

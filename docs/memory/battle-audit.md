@@ -64,6 +64,16 @@ Nguồn: trang hướng dẫn chính thức năm 2010, http://mc.lezi.com/info.p
 - Quái vẫn chọn ngẫu nhiên trong tất cả người và pet, vì không biết máy chủ gốc chọn thế nào.
 - Mục tiêu đã gục trước lượt: pet tự chọn kẻ khác (chữ trong hướng dẫn pet của bản gốc), đòn thường của người vẫn mất.
 
+## Tê liệt (trạng thái 70)
+
+- Client gốc đặt tên trạng thái 70 là `BATTLE_STATE_LIGHT` (`Battle.as:51`). Kháng Tê Liệt là thuộc tính 23, "Thạch chính xác" là thuộc tính 57. Các bùa hóa đá, đóng băng đều là trạng thái 70.
+- Trước 25/12/2026 không trận nào đọc hai số này. Nay tính như choáng, mê, độc (`buff_text.go`, `battle_resist.go`), nên món ăn kháng tê liệt (1700, 2700) có tác dụng.
+
+## HP, MP của pet sau trận
+
+- Pet giữ HP và MP lúc hết trận, cả thuốc đã uống (`pet_after_battle.go`). Nguồn: túi cứu thương của bản gốc có kho riêng cho HP và MP của pet và tự hồi sau mỗi trận (`BLOODADDPANEL_U[1]`, `useBloodBag`).
+- Dự án chọn: pet gục thì còn 1 HP.
+
 ## Công thức sát thương
 
 Không có công thức gốc trong client hay dữ liệu. Phần tự đặt ghi ở đầu `internal/domain/combat/damage.go`: thang phòng ngự, đòn liên kích 60%, đòn phản kích 50%, trần né 50%, trần bạo 50%, trần giảm sát thương 75%.

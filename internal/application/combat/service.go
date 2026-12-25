@@ -475,7 +475,7 @@ func (s *Service) EndBattle(ctx context.Context, battle *combat.Battle, winner c
 
 	s.applyCharacterRewards(ctx, battle, result)
 	s.applyPetRewards(ctx, battle, result)
-	s.applyPetLifeDrain(ctx, battle)
+	s.settlePets(ctx, battle)
 	s.ApplyItemDrops(ctx, battle, result)
 	s.ApplyBossLootDrops(ctx, battle, result)
 	s.applyCaughtPetRewards(ctx, battle, result)

@@ -16,6 +16,10 @@ func sendBattlePetProgressCallbacks(sender battleRewardCallbackSender, pet *doma
 
 	_ = sender.SendCallback("onUpdatePet", float64(pet.ID), "exp", strconv.FormatInt(pet.ClientExperience(), 10))
 	_ = sender.SendCallback("onUpdatePet", float64(pet.ID), "life", strconv.Itoa(pet.Life))
+	if pet.MaxHP > 0 {
+		_ = sender.SendCallback("onUpdatePet", float64(pet.ID), "currentHp", strconv.Itoa(pet.CurrentHP))
+		_ = sender.SendCallback("onUpdatePet", float64(pet.ID), "currentMp", strconv.Itoa(pet.CurrentMP))
+	}
 	if leveledUp {
 		_ = sender.SendCallback("onUpdatePet", float64(pet.ID), "level", strconv.Itoa(pet.Level))
 		rtmputils.SendPetSoulSlots(sender, pet)
