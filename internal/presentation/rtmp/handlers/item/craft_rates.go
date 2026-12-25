@@ -123,7 +123,7 @@ func craftQualityFromPreviewIndexAndPrefix(previewIndex int, prefixType int) int
 		return 0
 	}
 
-	return (previewIndex * 5) + prefixType
+	return (previewIndex-1)*domainitem.QualitiesPerColor + prefixType
 }
 
 func craftQualityFromPreviewSelection(selectedPreviewIndex int, rates craftPreviewRates, roll float64) int {

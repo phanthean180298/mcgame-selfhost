@@ -236,7 +236,7 @@ func (h *Handler) NewMake(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 
 	if selectedPreviewIndex > 0 {
 		craftedQuality := craftQualityFromPreviewSelection(selectedPreviewIndex, previewRates, rand.Float64())
-		updatedResultItem, updateErr := h.itemService.UpdateCraftedEquipmentQuality(ctx.Context, resultItem.ID, craftedQuality)
+		updatedResultItem, updateErr := h.itemService.UpdateEquipmentQuality(ctx.Context, resultItem.ID, craftedQuality)
 		if updateErr != nil {
 			h.logger.Warn("NewMake: failed to persist crafted equipment quality",
 				zap.Int64("char_id", characterID),
@@ -249,17 +249,6 @@ func (h *Handler) NewMake(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 		} else {
 			resultItem = updatedResultItem
 		}
-	}
-
-	updatedResultItem, updateErr := h.itemService.AssignRandomEquipmentElement(ctx.Context, resultItem.ID)
-	if updateErr != nil {
-		h.logger.Warn("NewMake: failed to assign crafted equipment element",
-			zap.Int64("char_id", characterID),
-			zap.Int64("item_id", resultItem.ID),
-			zap.Int("recipe_id", int(recipeID)),
-			zap.Error(updateErr))
-	} else {
-		resultItem = updatedResultItem
 	}
 
 	crafterName := ""

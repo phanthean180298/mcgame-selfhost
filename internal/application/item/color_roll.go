@@ -11,26 +11,21 @@ import (
 	pkgerrors "mcgame-server/pkg/errors"
 )
 
-const qualitiesPerColor = 5
-
 func (s *Service) rollByColor(source *item.Item, templateID, color int) *item.Item {
 	tpl := s.GetEquipmentTemplate(templateID)
 	if source == nil || tpl == nil {
 		return nil
 	}
 	rolled := cloneEquipment(source)
-	prefix := rand.Intn(qualitiesPerColor) + 1
-	quality := max(0, color-1)*qualitiesPerColor + prefix
+	prefix := rand.Intn(item.QualitiesPerColor) + 1
+	quality := max(0, color-1)*item.QualitiesPerColor + prefix
 	low, high := item.EquipmentQualityMultiplierRange(quality)
 	rolled.TemplateID = templateID
 	rolled.ColorCode = item.EquipmentColorCodeFromDisplayColor(color)
 	p := rolled.Properties
 	p["q"], p["quality"], p["preNameType"] = quality, quality, prefix
 	p["color"] = strconv.Itoa(color)
-	p["mainProp1"], p["mainPropNum1"] = int(tpl.MainProp1), s.scaledEquipmentPropRoll(int(tpl.MainPropNum1), low, high)
-	p["mainProp2"], p["mainPropNum2"] = int(tpl.MainProp2), s.scaledEquipmentPropRoll(int(tpl.MainPropNum2), low, high)
-	p["prop1"], p["propNum1"] = int(tpl.Prop1), s.scaledEquipmentPropRoll(int(tpl.PropNum1), low, high)
-	p["prop2"], p["propNum2"] = int(tpl.Prop2), s.scaledEquipmentPropRoll(int(tpl.PropNum2), low, high)
+	s.rollStats(p, tpl, low, high)
 	return rolled
 }
 

@@ -97,7 +97,7 @@ func TestExpandTokensWithResolver_UsesTemplateColor(t *testing.T) {
 func TestExpandTokensWithResolver_UsesEquipmentInstanceQualityAndPrefix(t *testing.T) {
 	manager := gamedata.NewManager(nil, zap.NewNop())
 	if err := manager.GetCache().LoadTable("TBL_EQUIPT_TEMPLATE", []json.RawMessage{
-		json.RawMessage(`{"id":7001,"name":"Kiem Sat","color":3}`),
+		json.RawMessage(`{"id":7001,"name":"Kiem Sat","kind":1,"color":-1}`),
 	}); err != nil {
 		t.Fatalf("LoadTable() error = %v", err)
 	}

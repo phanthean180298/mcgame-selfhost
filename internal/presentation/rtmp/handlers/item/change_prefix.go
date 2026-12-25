@@ -151,15 +151,7 @@ func changePrefixCurrentQuality(it *domainitem.Item, colorCode int) int {
 		}
 	}
 
-	prefixType := domainitem.ResolveEquipmentPrefixType(nil, colorCode)
-	if it.Properties != nil {
-		prefixType = domainitem.ResolveEquipmentPrefixType(it.Properties["preNameType"], colorCode)
-	}
-	if prefixType <= 0 {
-		prefixType = 1
-	}
-
-	return ((colorCode - 1) * 5) + prefixType
+	return domainitem.EquipmentQualityFromColorCode(colorCode, domainitem.EquipmentPrefixType(it.Properties["preNameType"]))
 }
 
 func cloneChangePrefixProperties(properties map[string]interface{}) map[string]interface{} {

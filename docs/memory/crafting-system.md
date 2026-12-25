@@ -28,7 +28,7 @@ Equipment crafting supports custom probability model based on material levels (2
 
 Mixed-level selections use lowest supported material level as cap profile. Level 6 materials are only accepted for equipment of level 61 and up (client text). These odds, the result of level 1 materials and the prefix rules below are our own: no original source. Material levels resolved from item-template `level`/`itemLevel`; when `0`, derives from color band (colorCode 1..5 => levels 2..6).
 
-Craft Result Quality Ranges: makePer1=green q6..10, makePer2=blue q11..15, makePer3=purple q16..20, makePer4=orange q21..25.
+Craft Result Quality Ranges: makePer1=green q1..5, makePer2=blue q6..10, makePer3=purple q11..15, makePer4=orange q16..20 (until 25 December 2026 each was one colour too high, so purple had the stats of orange).
 
 ## Crafting Prefix Rules
 
@@ -46,7 +46,7 @@ During `newMake`, crafter's character name is automatically persisted into the `
 
 ## Equipment Random Elements
 
-Crafted equipment from `newMake` and quest reward equipment get random non-neutral element (1..6). Normal equipment creation from shops/generic grants not affected.
+All equipment that comes with a quality (crafted, quests, shops, gift bags, treasures) gets a random element from quality 5 on. See "Quality of equipment" in `equipment-tooltip.md`.
 
 ## Change Prefix Handler
 

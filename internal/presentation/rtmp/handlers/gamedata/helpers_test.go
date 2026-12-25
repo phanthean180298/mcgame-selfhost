@@ -132,7 +132,7 @@ func TestApplyEquipmentDisplayFields_UsesQualityPrefix(t *testing.T) {
 func TestEnrichInstanceRecordData_ParsesStringProperties(t *testing.T) {
 	repo := stubRepo{
 		records: map[string]json.RawMessage{
-			"TBL_EQUIPT_TEMPLATE:1001": json.RawMessage(`{"id":1001,"t":3,"color":2}`),
+			"TBL_EQUIPT_TEMPLATE:1001": json.RawMessage(`{"id":1001,"t":3,"kind":1,"color":-1}`),
 		},
 	}
 	recordData := map[string]interface{}{
@@ -172,7 +172,7 @@ func TestEnrichInstanceRecordData_ParsesStringProperties(t *testing.T) {
 func TestEnrichInstanceRecordData_LoadsTemplateFromRepositoryAliases(t *testing.T) {
 	repo := stubRepo{
 		records: map[string]json.RawMessage{
-			"TBL_EQUIPT_TEMPLATE:757": json.RawMessage(`{"id":757,"t":6,"color":3}`),
+			"TBL_EQUIPT_TEMPLATE:757": json.RawMessage(`{"id":757,"t":6,"kind":1,"color":-1}`),
 		},
 	}
 	recordData := map[string]interface{}{

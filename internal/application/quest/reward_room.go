@@ -77,10 +77,13 @@ func (s *Service) bagGrantOf(award *models.QuestAwardTemplate) (appitem.BagGrant
 		return grant, false
 	}
 	if int(award.Type) != int(creature.TypeEquiptTemplate) {
+		if s.itemService != nil {
+			grant.ColorCode = s.itemService.MaterialColor(templateID, int(award.Q))
+		}
 		return grant, s.gameDataManager.GetItem(templateID) != nil
 	}
 	grant.ItemType = pkgitem.ItemTypeEquipment
-	grant.ColorCode = pkgitem.QuestRewardEquipmentColorCodeFromQuality(int(award.Q))
+	grant.ColorCode = pkgitem.EquipmentColorCodeFromQuality(int(award.Q))
 	return grant, s.gameDataManager.GetEquipment(templateID) != nil
 }
 

@@ -1,4 +1,5 @@
 /** What every shop sells and for how much, and what a shop pays for a thing. The rules are those of the server: internal/application/shop. */
+import { colorOf, prefixAt } from "../../src/game/quality.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Currency, Good, Price } from "../../src/game/shop.ts";
@@ -8,7 +9,6 @@ import { ROOT, rowsOf, type Row } from "./names.ts";
 const [EQUIPMENT, HIDDEN, VIP_SHOP] = ["19", "5", "99"];
 /** Items taken out of the game: internal/domain/item/retired.go. */
 const RETIRED = new Set([...readFileSync(join(ROOT, "internal/domain/item/retired.go"), "utf8").matchAll(/(\d+): true/g)].map(([, id]) => id!));
-const QUALITY_STEP = 20;
 /** Tabs of the big shop in the order of the original, each with the shop it shows. */
 const TABS = [["Pet", "67"], ["Quý", "65"], ["Ng.liệu", "66"], ["B.thạch", "36"], ["Sách", "35"], ["Skill", "81"], ["Điểm", "70"], ["Thời trang", "88"], ["Vật phẩm bay", "89"]] as const;
 const MARKED = [["Hot", "1"], ["Sale", "2"], ["New", "4"]] as const;
@@ -31,7 +31,9 @@ function goodOf(slot: Row, items: Templates, equipment: Templates): Good | undef
   const prices = pricesOf(slot, isEquipment ? undefined : row);
   if (!row || prices.length === 0) return undefined;
   const bonuses = isEquipment ? BONUSES.map(([prop, amount]) => [count(row[prop]), count(row[amount])] as const).filter(([prop, amount]) => prop > 0 && amount > 0) : [];
-  return [Number(slot.id), isEquipment ? 1 : 0, Number(slot.itemId), prices, slot.gt === "1" ? 1 : 0, Math.max(0, Math.ceil(count(slot.quality) / QUALITY_STEP), isEquipment ? count(row.color) : 0), bonuses];
+  const quality = count(slot.quality);
+  const good = [Number(slot.id), isEquipment ? 1 : 0, Number(slot.itemId), prices, slot.gt === "1" ? 1 : 0, Math.max(0, colorOf(quality), isEquipment ? count(row.color) : 0), bonuses] as const;
+  return isEquipment && quality > 0 ? [...good, prefixAt(quality)] : good;
 }
 /** A quarter of the price, or 1 for what costs gold, and never more than the cheapest silver price of any shop. */
 export function salesOf(templates: Templates, slots: readonly Row[], isEquipment: boolean): Readonly<Record<string, number>> {

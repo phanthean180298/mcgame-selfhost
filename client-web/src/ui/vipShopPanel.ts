@@ -67,8 +67,8 @@ export class VipShopPanel {
 
   /** How a thing on sale looks. What only equipment has stands with the goods. */
   private sample({ equipment, template }: Kind): Owned {
-    const [, , , , , color = 0, bonuses = []] = this.goods.find(([, isEquipment, one]) => (isEquipment === 1) === equipment && one === template) ?? [];
-    return { id: 0, equipment, template, place: 0, count: 1, color, stars: 0, prefix: 0, bound: false, bonuses };
+    const [, , , , , color = 0, bonuses = [], prefix = 0] = this.goods.find(([, isEquipment, one]) => (isEquipment === 1) === equipment && one === template) ?? [];
+    return { id: 0, equipment, template, place: 0, count: 1, color, stars: 0, prefix, bound: false, bonuses };
   }
   private async drawToday(): Promise<void> {
     const { shop } = this;

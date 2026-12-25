@@ -143,13 +143,12 @@ func (r *GameDataLinkResolver) resolveEquipmentInstanceLink(it *domainitem.Item,
 	name := strings.TrimSpace(token.Name)
 	if r.gameData != nil {
 		if template := r.gameData.GetEquipment(it.TemplateID); template != nil && strings.TrimSpace(template.Name) != "" {
-			name = template.Name
+			name = domainitem.EquipmentName(template.Name, int(template.Color), int(template.Kind), it.Properties["preNameType"])
 		}
 	}
 	if name == "" {
 		name = token.Name
 	}
-	name = domainitem.FormatEquipmentDisplayNameWithCurrent(name, it.Properties["preNameType"], colorCode)
 	return ResolvedLink{
 		Name:    name,
 		Display: name,

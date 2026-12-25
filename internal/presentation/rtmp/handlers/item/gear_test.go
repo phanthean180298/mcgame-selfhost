@@ -53,7 +53,7 @@ func newGearCase(t *testing.T, gear *domainitem.Item, materialLevel int) *gearCa
 	}
 	handler, ctx := buildItemTestHandler(t, char, items...)
 	tpl := models.EquiptTemplateTemplate{
-		ID: gearTestTpl, Name: "Giap", Kind: 3, Position: 1, ReqLevel: 70, NextEquTid: gearTestNext, EndureMax: 100, BindPropNum: 10,
+		Color: -1, ID: gearTestTpl, Name: "Giap", Kind: 3, Position: 1, ReqLevel: 70, NextEquTid: gearTestNext, EndureMax: 100, BindPropNum: 10,
 		MainProp1: 1, MainPropNum1: 100, ActivePropType: 3, ActivePropNum: 4,
 		RequireItem1: 11, RequireNum1: 2, RequireItem2: 12, RequireNum2: 2, RequireItem3: 13, RequireNum3: 2,
 	}
@@ -114,13 +114,13 @@ func mustKeepGear(t *testing.T, it *domainitem.Item) {
 }
 
 func TestChangeLevelKeepsTheItem(t *testing.T) {
-	c := newGearCase(t, gearTestItem(17, 7), 4)
+	c := newGearCase(t, gearTestItem(12, 7), 4)
 	if c.call(t, c.handler.ChangeLevel, gearRequest())["f"] != true {
 		t.Fatal("refused")
 	}
 	it := c.item(gearTestID)
 	mustKeepGear(t, it)
-	if q := gearQuality(it); it.TemplateID != gearTestNext || it.StarLevel != 6 || q < 16 || q > 20 || *it.Durability != 150 {
+	if q := gearQuality(it); it.TemplateID != gearTestNext || it.StarLevel != 6 || q < 11 || q > 15 || *it.Durability != 150 {
 		t.Fatalf("wrong result: %+v", it)
 	}
 	if c.char.MoneyBind != 1000000-80*80*10 || c.item(11).StackCount != 2 {
@@ -129,15 +129,15 @@ func TestChangeLevelKeepsTheItem(t *testing.T) {
 }
 
 func TestChangeLevelRefusesWithoutTakingAnything(t *testing.T) {
-	loose, worn := gearTestItem(17, 0), gearTestItem(17, 0)
+	loose, worn := gearTestItem(12, 0), gearTestItem(12, 0)
 	loose.IsBound = false
 	worn.SlotType = domainitem.SlotTypeEquipped
 	for name, c := range map[string]*gearCase{
 		"not bound":              newGearCase(t, loose, 4),
-		"blue":                   newGearCase(t, gearTestItem(15, 0), 4),
-		"orange, level 4":        newGearCase(t, gearTestItem(22, 0), 4),
+		"blue":                   newGearCase(t, gearTestItem(10, 0), 4),
+		"orange, level 4":        newGearCase(t, gearTestItem(17, 0), 4),
 		"worn, level too low":    newGearCase(t, worn, 4),
-		"materials of a level 3": newGearCase(t, gearTestItem(17, 0), 3),
+		"materials of a level 3": newGearCase(t, gearTestItem(12, 0), 3),
 	} {
 		c.char.Level = 75
 		if c.call(t, c.handler.ChangeLevel, gearRequest())["f"] != false || c.char.MoneyBind != 1000000 || c.item(11).StackCount != 4 || c.item(gearTestID).TemplateID != gearTestTpl {
@@ -147,12 +147,12 @@ func TestChangeLevelRefusesWithoutTakingAnything(t *testing.T) {
 }
 
 func TestChangePrefixIsPaidForTheOffer(t *testing.T) {
-	c := newGearCase(t, gearTestItem(17, 4), 5)
+	c := newGearCase(t, gearTestItem(12, 4), 5)
 	offer := c.call(t, c.handler.ChangePrefix, gearRequest())
 	if offer["f"] != true || c.char.MoneyBind != 1000000-70*70*10 || c.item(11).StackCount != 2 {
 		t.Fatalf("offer not paid: %v %d", offer["f"], c.char.MoneyBind)
 	}
-	if it := c.item(gearTestID); gearQuality(it) != 17 || it.StarLevel != 4 {
+	if it := c.item(gearTestID); gearQuality(it) != 12 || it.StarLevel != 4 {
 		t.Fatal("changed before the player agreed")
 	}
 	if c.call(t, c.handler.SureChangePrefix, float64(1))["f"] != true {
@@ -160,7 +160,7 @@ func TestChangePrefixIsPaidForTheOffer(t *testing.T) {
 	}
 	it, shown := c.item(gearTestID), offer["equIns"].(map[string]interface{})
 	mustKeepGear(t, it)
-	if gearQuality(it) != 20 || it.StarLevel != 3 || shown["mainPropNum1"] != it.Properties["mainPropNum1"] || shown["element"] != it.Properties["element"] {
+	if gearQuality(it) != 15 || it.StarLevel != 3 || shown["mainPropNum1"] != it.Properties["mainPropNum1"] || shown["element"] != it.Properties["element"] {
 		t.Fatalf("not the offer: %+v", it)
 	}
 	if c.call(t, c.handler.SureChangePrefix, float64(1))["f"] != false {
@@ -169,14 +169,14 @@ func TestChangePrefixIsPaidForTheOffer(t *testing.T) {
 }
 
 func TestChangePrefixRefusesLevelFour(t *testing.T) {
-	c := newGearCase(t, gearTestItem(17, 4), 4)
+	c := newGearCase(t, gearTestItem(12, 4), 4)
 	if c.call(t, c.handler.ChangePrefix, gearRequest())["f"] != false || c.char.MoneyBind != 1000000 {
 		t.Fatal("level 4 materials taken")
 	}
 }
 
 func TestChangeSoulPartNeverLowers(t *testing.T) {
-	c := newGearCase(t, gearTestItem(20, 0), 5)
+	c := newGearCase(t, gearTestItem(15, 0), 5)
 	for range 5 {
 		if c.call(t, c.handler.ChangeSoul, float64(gearTestID), float64(6), float64(2))["f"] != true {
 			t.Fatal("refused")
@@ -185,7 +185,7 @@ func TestChangeSoulPartNeverLowers(t *testing.T) {
 			t.Fatalf("soul fell to %d", got)
 		}
 	}
-	plain := newGearCase(t, gearTestItem(19, 0), 5)
+	plain := newGearCase(t, gearTestItem(14, 0), 5)
 	if plain.call(t, plain.handler.ChangeSoul, float64(gearTestID), float64(6), float64(1))["f"] != false {
 		t.Fatal("soul of a lower quality changed")
 	}
@@ -193,12 +193,12 @@ func TestChangeSoulPartNeverLowers(t *testing.T) {
 
 func TestChangeBindAndElementNeedLevelFive(t *testing.T) {
 	for level, want := range map[int]bool{4: false, 5: true} {
-		c := newGearCase(t, gearTestItem(20, 0), level)
+		c := newGearCase(t, gearTestItem(15, 0), level)
 		if c.call(t, c.handler.ChangeBind, float64(gearTestID), float64(12), false)["f"] != want || c.call(t, c.handler.ChangeElement, float64(gearTestID), float64(11), false)["f"] != want {
 			t.Errorf("material level %d", level)
 		}
 	}
-	c := newGearCase(t, gearTestItem(20, 0), 5)
+	c := newGearCase(t, gearTestItem(15, 0), 5)
 	for range 40 {
 		one, two := c.handler.itemService.RollEquipmentBind(gearTestTpl, 20)
 		if one < 0 || two < 0 || one > 35 || two > 35 {
@@ -208,7 +208,7 @@ func TestChangeBindAndElementNeedLevelFive(t *testing.T) {
 }
 
 func TestStarBindsTheGear(t *testing.T) {
-	gear := gearTestItem(17, 0)
+	gear := gearTestItem(12, 0)
 	gear.IsBound = false
 	c := newGearCase(t, gear, 5)
 	c.call(t, c.handler.StarOne, float64(5), float64(gearTestID), float64(5))
@@ -218,7 +218,7 @@ func TestStarBindsTheGear(t *testing.T) {
 }
 
 func TestStarAllStopsAtTheTarget(t *testing.T) {
-	c := newGearCase(t, gearTestItem(17, 0), 5)
+	c := newGearCase(t, gearTestItem(12, 0), 5)
 	c.call(t, c.handler.StarAll, float64(5), float64(gearTestID), float64(2), float64(5))
 	if it := c.item(gearTestID); it.StarLevel != 2 || c.item(5).StackCount != 40 {
 		t.Fatalf("star %d, stones %d", it.StarLevel, c.item(5).StackCount)
@@ -226,7 +226,7 @@ func TestStarAllStopsAtTheTarget(t *testing.T) {
 }
 
 func TestStarAtTheTargetIsAnsweredForFree(t *testing.T) {
-	c := newGearCase(t, gearTestItem(17, 4), 5)
+	c := newGearCase(t, gearTestItem(12, 4), 5)
 	answer := c.call(t, c.handler.StarAll, float64(5), float64(gearTestID), float64(4), float64(5))
 	if answer == nil || answer["starNum"] != 4 || answer["flag"] != false || answer["num"] != float64(50) || c.item(5).StackCount != 50 {
 		t.Fatalf("answer %+v, stones %d", answer, c.item(5).StackCount)
@@ -234,7 +234,7 @@ func TestStarAtTheTargetIsAnsweredForFree(t *testing.T) {
 }
 
 func TestGemBindsAndRemovalCostsGold(t *testing.T) {
-	gear := gearTestItem(17, 0)
+	gear := gearTestItem(12, 0)
 	gear.IsBound = false
 	c := newGearCase(t, gear, 5)
 	count, err := c.handler.JewelSet(c.ctx, []interface{}{float64(gearTestID), map[string]interface{}{"2": map[string]interface{}{"idx": float64(7), "tempBagFlag": false}}})
@@ -248,7 +248,7 @@ func TestGemBindsAndRemovalCostsGold(t *testing.T) {
 }
 
 func TestGemStaysWhenTheBagIsFull(t *testing.T) {
-	c := newGearCase(t, gearTestItem(17, 0), 5)
+	c := newGearCase(t, gearTestItem(12, 0), 5)
 	c.char.BagSlotNum = 1
 	for slot := range 400 {
 		_, _ = c.handler.itemService.AddItemWithBindAndColorAtSlot(c.ctx.Context, 1, gearTestTpl, domainitem.ItemTypeEquipment, 1, false, 1, domainitem.SlotTypeBag, slot)
@@ -260,7 +260,7 @@ func TestGemStaysWhenTheBagIsFull(t *testing.T) {
 }
 
 func TestResolveGivesTheRecipeMaterials(t *testing.T) {
-	for quality, want := range map[int]int{5: -1, 6: 0, 10: 0, 11: 1, 15: 1, 16: 2, 19: 2, 20: 3, 21: 4, 25: 4} {
+	for quality, want := range map[int]int{0: -1, 1: 0, 5: 0, 6: 1, 10: 1, 11: 2, 14: 2, 15: 3, 16: 4, 20: 4} {
 		c := newGearCase(t, gearTestItem(quality, 0), 1)
 		answer, _ := c.handler.EquResolve(c.ctx, []interface{}{float64(gearTestID), testSecondaryPasswordMD5})
 		if want < 0 {
@@ -284,7 +284,7 @@ func TestResolveGivesTheRecipeMaterials(t *testing.T) {
 
 func TestChangeNameTakesTheChosenSilver(t *testing.T) {
 	for level, want := range map[int]bool{3: false, 4: true} {
-		c := newGearCase(t, gearTestItem(17, 0), level)
+		c := newGearCase(t, gearTestItem(12, 0), level)
 		if c.call(t, c.handler.ChangeName, float64(gearTestID), float64(13), false)["f"] != want {
 			t.Errorf("material level %d", level)
 		}
@@ -295,15 +295,15 @@ func TestChangeNameTakesTheChosenSilver(t *testing.T) {
 }
 
 func TestPanelRefusesGearTheClientDoesNotTake(t *testing.T) {
-	bank := gearTestItem(22, 0)
+	bank := gearTestItem(17, 0)
 	bank.SlotType = domainitem.SlotTypeBank
-	costume := models.EquiptTemplateTemplate{ID: gearTestTpl, Kind: 11, RequireItem1: 11, RequireNum1: 2}
+	costume := models.EquiptTemplateTemplate{Color: -1, ID: gearTestTpl, Kind: 11, RequireItem1: 11, RequireNum1: 2}
 	flyer, common := costume, costume
 	flyer.Kind, common.Kind = 10, 3
 	for name, test := range map[string]struct {
 		gear *domainitem.Item
 		tpl  models.EquiptTemplateTemplate
-	}{"costume": {gearTestItem(22, 0), costume}, "flyer": {gearTestItem(22, 0), flyer}, "in the bank": {bank, common}} {
+	}{"costume": {gearTestItem(17, 0), costume}, "flyer": {gearTestItem(17, 0), flyer}, "in the bank": {bank, common}} {
 		c := newGearCase(t, test.gear, 5)
 		loadGearTable(t, c.handler, models.TableEquiptTemplate, test.tpl)
 		loadGearTable(t, c.handler, models.TableItemTemplate, models.ItemTemplateTemplate{ID: gearTestGem, Type: jewelItemType}, models.ItemTemplateTemplate{ID: 5, Type: 600})
@@ -318,8 +318,8 @@ func TestPanelRefusesGearTheClientDoesNotTake(t *testing.T) {
 }
 
 func TestResolveKeepsGearWithoutARecipe(t *testing.T) {
-	c := newGearCase(t, gearTestItem(17, 0), 5)
-	loadGearTable(t, c.handler, models.TableEquiptTemplate, models.EquiptTemplateTemplate{ID: gearTestTpl, Kind: 12})
+	c := newGearCase(t, gearTestItem(12, 0), 5)
+	loadGearTable(t, c.handler, models.TableEquiptTemplate, models.EquiptTemplateTemplate{Color: -1, ID: gearTestTpl, Kind: 12})
 	if answer, _ := c.handler.EquResolve(c.ctx, []interface{}{float64(gearTestID), testSecondaryPasswordMD5}); answer != nil || c.item(gearTestID) == nil {
 		t.Fatalf("gear without a recipe vanished: %v", answer)
 	}
@@ -327,13 +327,13 @@ func TestResolveKeepsGearWithoutARecipe(t *testing.T) {
 
 func TestPetGearMustBeBound(t *testing.T) {
 	for _, bound := range []bool{false, true} {
-		gear := gearTestItem(6, 0)
+		gear := gearTestItem(1, 0)
 		gear.IsBound = bound
 		char := &domainchar.Character{ID: 1, Level: 90, BagSlotNum: 60, MoneyBind: 1000000}
 		handler, ctx := buildItemTestHandler(t, char, gear, gearTestStack(5, 2334, 50, 0, true), gearTestStack(6, 2333, 10, 0, true))
 		c := &gearCase{handler: handler, ctx: ctx, char: char}
-		next := models.EquiptTemplateTemplate{ID: gearTestNext, Kind: 9, ReqLevel: 60, MainProp1: 1, MainPropNum1: 200}
-		loadGearTable(t, c.handler, models.TableEquiptTemplate, models.EquiptTemplateTemplate{ID: gearTestTpl, Kind: 9, ReqLevel: 40, NextEquTid: gearTestNext, MainProp1: 1, MainPropNum1: 100}, next)
+		next := models.EquiptTemplateTemplate{Color: -1, ID: gearTestNext, Kind: 9, ReqLevel: 60, MainProp1: 1, MainPropNum1: 200}
+		loadGearTable(t, c.handler, models.TableEquiptTemplate, models.EquiptTemplateTemplate{Color: -1, ID: gearTestTpl, Kind: 9, ReqLevel: 40, NextEquTid: gearTestNext, MainProp1: 1, MainPropNum1: 100}, next)
 		colour := c.call(t, c.handler.PetEquModColor, float64(gearTestID), float64(5))
 		level := c.call(t, c.handler.PetEquLevelUp, float64(gearTestID), float64(6))
 		if level["flag"] != bound || (colour["num"] != 0) != bound || (c.item(5).StackCount == 50) == bound {

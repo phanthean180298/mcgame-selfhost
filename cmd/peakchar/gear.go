@@ -47,7 +47,7 @@ func (w *world) newGear(ctx context.Context, char *domainchar.Character, templat
 	if err != nil {
 		return nil, fmt.Errorf("add gear %d: %w", templateID, err)
 	}
-	if _, err := w.items.UpdateCraftedEquipmentQuality(ctx, added.ID, gearQuality); err != nil {
+	if _, err := w.items.UpdateEquipmentQuality(ctx, added.ID, gearQuality); err != nil {
 		return nil, err
 	}
 	it, err := w.itemRepo.FindByID(ctx, added.ID)

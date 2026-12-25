@@ -7,7 +7,7 @@ export const [SILVER, GOLD, POINT] = [-1, -2, -3];
 export type Price = readonly [kind: number, amount: number];
 export type Currency = readonly [key: string, name: string];
 /** One thing on sale. Unbound ones take only money that is not bound. */
-export type Good = readonly [id: number, equipment: number, template: number, prices: readonly Price[], unbound: number, color: number, bonuses: readonly Bonus[]];
+export type Good = readonly [id: number, equipment: number, template: number, prices: readonly Price[], unbound: number, color: number, bonuses: readonly Bonus[], prefix?: number];
 export interface Shops { readonly people: Readonly<Record<string, readonly Good[]>>; readonly big: readonly (readonly [name: string, goods: readonly Good[]])[]; readonly currencies: Readonly<Record<string, Currency>> }
 export interface Sales { readonly i: Readonly<Record<string, number>>; readonly e: Readonly<Record<string, number>> }
 

@@ -1,5 +1,6 @@
 /** A bag that lets the player pick, in the places of the original (MultiItemPanel.as, 204 x 244): the bag, three things on a page, and the chosen one beside the button. */
 import type { Choice, Choices } from "../game/bag.ts";
+import { colorOf } from "../game/quality.ts";
 import type { Owned } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
 import { petTemplate } from "./data.ts";
@@ -14,7 +15,7 @@ const SIZE = { width: 204, height: 244 };
 const ON_PAGE = 3;
 const [SLOT, LEFT, ROWS] = [34, 34, [101, 136, 172]] as const;
 
-const sampleOf = ({ equipment, template, count, quality }: Choice): Owned => ({ id: 0, equipment, template, place: 0, count, color: quality, stars: 0, prefix: 0, bound: false, bonuses: [] });
+const sampleOf = ({ equipment, template, count, quality }: Choice): Owned => ({ id: 0, equipment, template, place: 0, count, color: colorOf(quality), stars: 0, prefix: 0, bound: false, bonuses: [] });
 async function itemOf(choice: Choice): Promise<Item> {
   if (!choice.pet) return (await see(sampleOf(choice))).item;
   const looks = await petTemplate(choice.template);

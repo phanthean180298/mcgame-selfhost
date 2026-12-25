@@ -267,7 +267,7 @@ func (s *shopService) BuyItem(ctx context.Context, characterID int64, shopSlotID
 		return nil, err
 	}
 	if itType == pkgitem.ItemTypeEquipment {
-		itemName = pkgitem.FormatEquipmentDisplayName(itemName, addedItem.ColorCode)
+		itemName = s.itemService.EquipmentName(addedItem)
 	}
 
 	// 5. Save Character State (Money/Points)
@@ -438,7 +438,7 @@ func (s *shopService) BuySystemItem(ctx context.Context, characterID int64, shop
 		return nil, err
 	}
 	if itType == pkgitem.ItemTypeEquipment {
-		itemName = pkgitem.FormatEquipmentDisplayName(itemName, addedItem.ColorCode)
+		itemName = s.itemService.EquipmentName(addedItem)
 	}
 
 	// 5. Save Character State
@@ -715,7 +715,7 @@ func (s *shopService) BuySystemItemMulti(ctx context.Context, characterID int64,
 
 		displayName := item.ItemName
 		if itType == pkgitem.ItemTypeEquipment {
-			displayName = pkgitem.FormatEquipmentDisplayName(displayName, addedItem.ColorCode)
+			displayName = s.itemService.EquipmentName(addedItem)
 		}
 
 		// Determine table type for response

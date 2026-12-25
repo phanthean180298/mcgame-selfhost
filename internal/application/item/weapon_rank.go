@@ -26,8 +26,12 @@ func (s *Service) rankWeapon(ctx context.Context, it *item.Item, tpl *models.Equ
 }
 
 func (s *Service) AddBoughtItem(ctx context.Context, charID int64, templateID int, itemType item.ItemType, count int, isBound bool, quality float64) (*item.Item, error) {
-	color := int(math.Ceil(quality / qualityPerColor))
-	if itemType != item.ItemTypeEquipment || !domainmw.IsMainTemplate(s.GetEquipmentTemplate(templateID)) {
+	rank := int(math.Ceil(quality))
+	color := item.ColorFromQuality(rank)
+	if itemType == item.ItemTypeEquipment {
+		color = item.EquipmentColorCodeFromQuality(rank)
+	}
+	if itemType != item.ItemTypeEquipment || rank <= 0 {
 		return s.AddItemWithBindAndColor(ctx, charID, templateID, itemType, count, isBound, color)
 	}
 	if err := s.EnsureBagRoom(ctx, charID, templateID, itemType, count, isBound, color); err != nil {
@@ -39,7 +43,7 @@ func (s *Service) AddBoughtItem(ctx context.Context, charID int64, templateID in
 		if err != nil {
 			return nil, err
 		}
-		if last, err = s.UpdateEquipmentQuality(ctx, added.ID, int(quality)); err != nil {
+		if last, err = s.UpdateEquipmentQuality(ctx, added.ID, rank); err != nil {
 			return nil, err
 		}
 	}

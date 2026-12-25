@@ -686,7 +686,7 @@ func buildAdminEquipmentProperties(
 		"bindMainPropNum1": templateData.BindPropNum,
 		"bindMainPropNum2": templateData.BindPropNum,
 		"element":          0,
-		"preNameType":      item.EquipmentPrefixTypeFromColorCode(colorCode),
+		"preNameType":      0,
 		"t":                buildTemplateTimeValue(templateData.TemplateT),
 		"holeNum":          holeNum,
 		"tid":              strconv.Itoa(templateData.ItemID),

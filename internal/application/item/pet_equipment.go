@@ -136,7 +136,7 @@ func (s *Service) RollPetEquip(it *item.Item, color int) *item.Item {
 }
 
 func (s *Service) RollPetEquipBind(templateID, color int) (int, int) {
-	return s.rollBind(templateID, color*qualitiesPerColor)
+	return s.rollBind(templateID, color*item.QualitiesPerColor)
 }
 
 func (s *Service) SavePetEquip(ctx context.Context, charID int64, changed *item.Item) (*item.Item, error) {

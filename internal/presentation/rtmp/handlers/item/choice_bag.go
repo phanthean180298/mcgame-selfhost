@@ -216,7 +216,13 @@ type exactQualityPets interface {
 
 func (h *Handler) grantChoice(ctx *rtmp.RPCContext, characterID int64, choice *appitem.GiftBoxChoice, isBound bool) error {
 	if choice.TableType != choiceTablePet {
-		added, err := h.itemService.AddItemWithBindAndColor(ctx.Context, characterID, choice.ID, choiceItemType(choice), choice.StackNum, isBound, choice.Quality)
+		var added *domainitem.Item
+		var err error
+		if choice.TableType == choiceTableEquip {
+			added, err = h.itemService.AddEquipmentOfColor(ctx.Context, characterID, choice.ID, domainitem.ColorFromQuality(choice.Quality), isBound)
+		} else {
+			added, err = h.itemService.AddItemWithBindAndColor(ctx.Context, characterID, choice.ID, choiceItemType(choice), choice.StackNum, isBound, choice.Quality)
+		}
 		if err != nil {
 			return err
 		}

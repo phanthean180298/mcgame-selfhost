@@ -827,16 +827,17 @@ func (s *Service) syncCollectObjectives(ctx context.Context, qp *quest.QuestProg
 
 // collectObjectiveColorFilter returns the exact colorCode an objective row
 // requires, or -1 to skip the color filter. Quest rows with `q < 0` are
-// "any color"; rows with `q >= 0` map to a specific color tier via Flash's
-// getColorByQuality formula ((q+4)/5, mirrored by
-// EquipmentColorCodeFromQuality). Applies to both equipment (kind=1 type=19)
-// and consumable (kind=1 type=29) collect objectives — Flash's Core.as
-// getItemNumByColor uses the same color comparison for both.
+// "any color"; rows with `q >= 0` map to a color via Flash's
+// getColorByQuality formula. The color code kept on equipment (type=19) is
+// one above that color, the one of materials (type=29) is the color itself.
 func collectObjectiveColorFilter(obj *quest.Objective) int {
 	if obj.Quality < 0 {
 		return -1
 	}
-	return pkgitem.EquipmentColorCodeFromQuality(obj.Quality)
+	if obj.ItemTableType == int(creature.TypeEquiptTemplate) {
+		return pkgitem.EquipmentColorCodeFromQuality(obj.Quality)
+	}
+	return pkgitem.ColorFromQuality(obj.Quality)
 }
 
 // countQualifyingPets returns the number of pets that satisfy a kind=3
@@ -1290,9 +1291,9 @@ func (s *Service) applyRewardsWith(ctx context.Context, charID int64, questID in
 			isBound := true
 
 			if s.itemService != nil {
-				rewardColorCode := 0
+				rewardColorCode := s.itemService.MaterialColor(templateID, rewardQuality)
 				if itemType == pkgitem.ItemTypeEquipment {
-					rewardColorCode = pkgitem.QuestRewardEquipmentColorCodeFromQuality(rewardQuality)
+					rewardColorCode = pkgitem.EquipmentColorCodeFromQuality(rewardQuality)
 				}
 
 				addedItem, err := s.itemService.AddItemWithBindAndColor(ctx, charID, templateID, itemType, int(award.Num), isBound, rewardColorCode)
@@ -1305,26 +1306,13 @@ func (s *Service) applyRewardsWith(ctx context.Context, charID int64, questID in
 						zap.Error(err))
 				} else if addedItem != nil {
 					if itemType == pkgitem.ItemTypeEquipment && rewardQuality > 0 {
-						updatedItem, updateErr := s.itemService.UpdateQuestRewardEquipmentQuality(ctx, addedItem.ID, rewardQuality)
+						updatedItem, updateErr := s.itemService.UpdateEquipmentQuality(ctx, addedItem.ID, rewardQuality)
 						if updateErr != nil {
 							s.logger.Warn("Failed to apply reward item quality",
 								zap.Int("quest_id", questID),
 								zap.Int64("item_id", addedItem.ID),
 								zap.Int("template_id", templateID),
 								zap.Int("quality", rewardQuality),
-								zap.Error(updateErr))
-						} else {
-							addedItem = updatedItem
-						}
-					}
-
-					if itemType == pkgitem.ItemTypeEquipment {
-						updatedItem, updateErr := s.itemService.AssignRandomEquipmentElement(ctx, addedItem.ID)
-						if updateErr != nil {
-							s.logger.Warn("Failed to assign reward item element",
-								zap.Int("quest_id", questID),
-								zap.Int64("item_id", addedItem.ID),
-								zap.Int("template_id", templateID),
 								zap.Error(updateErr))
 						} else {
 							addedItem = updatedItem
@@ -1344,11 +1332,9 @@ func (s *Service) applyRewardsWith(ctx context.Context, charID int64, questID in
 					notifyColor := pkgitem.PopupNoticeColor(itemType, addedItem.ColorCode)
 					if itemType == pkgitem.ItemTypeEquipment {
 						itemTableType = 19
+						itemName = s.itemService.EquipmentName(addedItem)
 						if rewardQuality > 0 {
-							itemName = pkgitem.FormatEquipmentDisplayNameFromQuality(eqTpl.Name, rewardQuality)
 							notifyQ = rewardQuality
-						} else {
-							itemName = pkgitem.FormatEquipmentDisplayName(eqTpl.Name, addedItem.ColorCode)
 						}
 						itemKind = int(eqTpl.Kind)
 					} else {

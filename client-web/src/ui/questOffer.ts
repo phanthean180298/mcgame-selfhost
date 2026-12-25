@@ -1,5 +1,6 @@
 /** The quest window of a person in the places of the original: the story on the left, what is asked and given on the right. */
 import { questLines, type Line, type Round, type Stock, EQUIPMENT } from "../game/questWords.ts";
+import { colorOf, prefixAt } from "../game/quality.ts";
 import { NO_CHOICE, SHOWN } from "../game/questGift.ts";
 import type { Progress } from "../game/quests.ts";
 import { QuestState } from "../game/talk.ts";
@@ -98,7 +99,7 @@ function fitting(name: string, width: number): HTMLElement {
   return element;
 }
 /** A thing nobody owns yet. */
-const seeThing = ([, count, , , id, table]: Thing): ReturnType<typeof see> => see({ id: 0, equipment: table === EQUIPMENT, template: id, place: 0, count, color: 0, stars: 0, prefix: 0, bound: false, bonuses: [] });
+const seeThing = ([, count, , , id, table, , quality = 0]: Thing): ReturnType<typeof see> => see({ id: 0, equipment: table === EQUIPMENT, template: id, place: 0, count, color: colorOf(quality), stars: 0, prefix: prefixAt(quality), bound: false, bonuses: [] });
 async function prize(gift: Thing): Promise<HTMLButtonElement> {
   const [name, count, icon, , , table] = gift;
   if (table === EQUIPMENT || table === ITEM_TABLE) return slot({ ...(await seeThing(gift)).item, count }, () => undefined);

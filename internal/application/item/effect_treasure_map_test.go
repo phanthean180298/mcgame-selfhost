@@ -32,7 +32,7 @@ func treasureTestService(t *testing.T) (*Service, *itemServiceTestRepo, *treasur
 	manager := gamedata.NewManager(nil, zap.NewNop())
 	rows := []json.RawMessage{}
 	for _, tpl := range []models.ItemTemplateTemplate{
-		{ID: 16, Name: "Kim Cương", Type: 600, StackMax: 99}, {ID: 721, Name: "Hình Nhân", Type: 500, StackMax: 99},
+		{ID: 16, Type: 600, Color: -1, Name: "Kim Cương", StackMax: 99}, {ID: 721, Name: "Hình Nhân", Type: 500, StackMax: 99},
 		{ID: 41, Type: 500, UseType: 1, ReqLevel: 40, StackMax: 99}, {ID: 42, Type: 500, UseType: 1, ReqLevel: 50, StackMax: 99},
 		{ID: 3388, Type: 500, UseType: 1, ReqLevel: 40, StackMax: 1}, {ID: 3389, Type: 500, UseType: 1, ReqLevel: 50, StackMax: 1},
 	} {
@@ -107,10 +107,10 @@ func TestTreasureGivesItsPrizes(t *testing.T) {
 	if len(result.GrantedItems) != 2 || len(result.Pets) != 1 || math.Abs(pets.growth-1.9) > 1e-9 || !pets.locked {
 		t.Fatalf("items %d, pets %d, growth %v, locked %v", len(result.GrantedItems), len(result.Pets), pets.growth, pets.locked)
 	}
-	if diamond := result.GrantedItems[0].Item; diamond.ColorCode != 1 || !diamond.IsBound {
+	if diamond := result.GrantedItems[0].Item; diamond.ColorCode != 2 || !diamond.IsBound {
 		t.Fatalf("diamond %+v", diamond)
 	}
-	if result.Message != "Kho báu: Kim Cương cấp 2 x1, Camy x1, Hình Nhân x2" {
+	if result.Message != "Kho báu: Kim Cương cấp 3 x1, Camy x1, Hình Nhân x2" {
 		t.Fatal(result.Message)
 	}
 	if len(news) != 1 || news[0] != "Chúc mừng An trong lúc đào kho báu đã may mắn nhận được Camy 1 cái." {

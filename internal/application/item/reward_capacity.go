@@ -15,6 +15,7 @@ type bagRewardSpec struct {
 	Count      int
 	IsBound    bool
 	ColorCode  int
+	Quality    int
 }
 
 type bagRewardKey struct {

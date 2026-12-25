@@ -114,7 +114,7 @@ func (h *statedChoiceEffectHandler) Apply(ctx context.Context, _ *UseContext, ch
 		result.GiftBox.Choices = append(result.GiftBox.Choices, &GiftBoxChoice{TableType: gearTableType, ID: choice, StackNum: 1})
 	}
 	for _, choice := range statedWingChoices[id].gear {
-		result.GiftBox.Choices = append(result.GiftBox.Choices, &GiftBoxChoice{TableType: gearTableType, ID: choice, StackNum: 1, Quality: statedWingChoices[id].color})
+		result.GiftBox.Choices = append(result.GiftBox.Choices, &GiftBoxChoice{TableType: gearTableType, ID: choice, StackNum: 1, Quality: statedWingChoices[id].color * domainitem.QualitiesPerColor})
 	}
 	pets := statedPetChoices[id]
 	for _, creature := range pets.creatures {

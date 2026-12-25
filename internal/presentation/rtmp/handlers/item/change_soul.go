@@ -18,7 +18,7 @@ const (
 	changeSoulMoneyCost     int64 = 50000
 	changeSoulFull                = 1
 	changeSoulPart                = 2
-	changeSoulLowestQuality       = 20
+	changeSoulLowestQuality       = 15
 )
 
 var changeSoulMaterialByLevel = [...]struct{ maxLevel, templateID int }{

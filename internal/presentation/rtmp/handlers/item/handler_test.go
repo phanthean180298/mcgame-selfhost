@@ -282,7 +282,7 @@ func buildItemTestHandlerWithRepo(t *testing.T, char *domainchar.Character, item
 		t.Fatalf("load item template: %v", err)
 	}
 
-	equipmentTpl := models.EquiptTemplateTemplate{ID: 2001, Position: 1}
+	equipmentTpl := models.EquiptTemplateTemplate{Color: -1, ID: 2001, Position: 1}
 	equipmentRaw, err := json.Marshal(equipmentTpl)
 	if err != nil {
 		t.Fatalf("marshal equipment template: %v", err)
@@ -606,7 +606,7 @@ func TestItemHandler_getFlyerOnPayload_ReturnsPayloadForFlyerEquipment(t *testin
 	handler, _ := buildItemTestHandler(t, char)
 
 	flyerTpl := models.EquiptTemplateTemplate{
-		ID:       1999,
+		Color: -1, ID:       1999,
 		Position: 14,
 		ResCode:  2070380000021,
 		WavCode:  0,
@@ -648,8 +648,8 @@ func TestCraftQualityFromPreviewSelection_LocksLowerBucketToTracViet(t *testing.
 	rates := craftPreviewRates{95, 5, 0, 0}
 
 	quality := craftQualityFromPreviewSelection(1, rates, 0.0)
-	if quality != 10 {
-		t.Fatalf("expected lower green bucket to resolve to q=10, got %d", quality)
+	if quality != 5 {
+		t.Fatalf("expected lower green bucket to resolve to q=5, got %d", quality)
 	}
 
 	prefixType := craftPrefixTypeForPreviewSelection(1, rates, 0.75)
@@ -662,13 +662,13 @@ func TestCraftQualityFromPreviewSelection_UsesRandomPrefixForHighestBucket(t *te
 	rates := craftPreviewRates{95, 5, 0, 0}
 
 	qualityLow := craftQualityFromPreviewSelection(2, rates, 0.0)
-	if qualityLow != 11 {
-		t.Fatalf("expected highest blue bucket low roll q=11, got %d", qualityLow)
+	if qualityLow != 6 {
+		t.Fatalf("expected highest blue bucket low roll q=6, got %d", qualityLow)
 	}
 
 	qualityHigh := craftQualityFromPreviewSelection(2, rates, 0.999999)
-	if qualityHigh != 15 {
-		t.Fatalf("expected highest blue bucket high roll q=15, got %d", qualityHigh)
+	if qualityHigh != 10 {
+		t.Fatalf("expected highest blue bucket high roll q=10, got %d", qualityHigh)
 	}
 }
 
@@ -676,13 +676,13 @@ func TestCraftQualityFromPreviewSelection_UsesRandomPrefixWhenOnlyOneBucketExist
 	rates := craftPreviewRates{0, 0, 100, 0}
 
 	qualityLow := craftQualityFromPreviewSelection(3, rates, 0.0)
-	if qualityLow != 16 {
-		t.Fatalf("expected single purple bucket low roll q=16, got %d", qualityLow)
+	if qualityLow != 11 {
+		t.Fatalf("expected single purple bucket low roll q=11, got %d", qualityLow)
 	}
 
 	qualityHigh := craftQualityFromPreviewSelection(3, rates, 0.999999)
-	if qualityHigh != 20 {
-		t.Fatalf("expected single purple bucket high roll q=20, got %d", qualityHigh)
+	if qualityHigh != 15 {
+		t.Fatalf("expected single purple bucket high roll q=15, got %d", qualityHigh)
 	}
 }
 
@@ -692,12 +692,12 @@ func TestLevelFiveMaterialsGiveTracVietPurpleOrAnyOrange(t *testing.T) {
 		t.Fatalf("rates = %v", rates)
 	}
 	for _, roll := range []float64{0, 0.5, 0.999999} {
-		if quality := craftQualityFromPreviewSelection(3, rates, roll); quality != 20 {
-			t.Fatalf("purple quality %d at roll %v, want Trác Việt (20)", quality, roll)
+		if quality := craftQualityFromPreviewSelection(3, rates, roll); quality != 15 {
+			t.Fatalf("purple quality %d at roll %v, want Trác Việt (15)", quality, roll)
 		}
 	}
-	if low, high := craftQualityFromPreviewSelection(4, rates, 0), craftQualityFromPreviewSelection(4, rates, 0.999999); low != 21 || high != 25 {
-		t.Fatalf("orange qualities %d to %d, want 21 to 25", low, high)
+	if low, high := craftQualityFromPreviewSelection(4, rates, 0), craftQualityFromPreviewSelection(4, rates, 0.999999); low != 16 || high != 20 {
+		t.Fatalf("orange qualities %d to %d, want 16 to 20", low, high)
 	}
 }
 
@@ -706,7 +706,7 @@ func TestItemHandler_NewMake_AppliesSelectedCraftTierToResultItem(t *testing.T) 
 	material := &domainitem.Item{ID: 501, CharacterID: 1, TemplateID: 4001, ItemType: domainitem.ItemTypeConsumable, SlotType: domainitem.SlotTypeBag, SlotIndex: 0, StackCount: 1}
 	handler, ctx := buildItemTestHandler(t, char, material)
 
-	equipmentTpl := models.EquiptTemplateTemplate{ID: 3001, Makable: 1, Position: 1, RequireItem1: 4001, RequireNum1: 1, StackMax: 1, MainProp1: 11, MainProp2: 20, Prop1: 8, Prop2: 13, MainPropNum1: 100, MainPropNum2: 40, PropNum1: 60, PropNum2: 30, BindPropNum: 10}
+	equipmentTpl := models.EquiptTemplateTemplate{Color: -1, ID: 3001, Makable: 1, Position: 1, RequireItem1: 4001, RequireNum1: 1, StackMax: 1, MainProp1: 11, MainProp2: 20, Prop1: 8, Prop2: 13, MainPropNum1: 100, MainPropNum2: 40, PropNum1: 60, PropNum2: 30, BindPropNum: 10}
 	equipmentRaw, err := json.Marshal(equipmentTpl)
 	if err != nil {
 		t.Fatalf("marshal crafted equipment template: %v", err)
@@ -771,8 +771,8 @@ func TestItemHandler_NewMake_AppliesSelectedCraftTierToResultItem(t *testing.T) 
 	if !ok {
 		t.Fatalf("expected crafted q int, got %T", crafted.Properties["q"])
 	}
-	if quality < 6 || quality > 10 {
-		t.Fatalf("expected crafted q in 6..10, got %d", quality)
+	if quality < 1 || quality > 5 {
+		t.Fatalf("expected crafted q in 1..5, got %d", quality)
 	}
 	storedQuality, ok := crafted.Properties["quality"].(int)
 	if !ok {
@@ -796,8 +796,8 @@ func TestItemHandler_NewMake_AppliesSelectedCraftTierToResultItem(t *testing.T) 
 	if !ok {
 		t.Fatalf("expected crafted element int, got %T", crafted.Properties["element"])
 	}
-	if elementValue < 1 || elementValue > 6 {
-		t.Fatalf("expected crafted element in 1..6, got %d", elementValue)
+	if (quality >= domainitem.ElementFromQuality) != (elementValue >= 1 && elementValue <= 6) {
+		t.Fatalf("expected crafted element in 1..6 from quality 5 on, got %d", elementValue)
 	}
 	assertCraftedPropPermutation(t, crafted.Properties, []int{11, 20, 8, 13})
 	assertCraftedPropValuesForQuality(t, crafted.Properties, quality, map[int]int{
@@ -885,7 +885,7 @@ func TestItemHandler_NewMake_AcceptsStringRecipeID(t *testing.T) {
 	material := &domainitem.Item{ID: 551, CharacterID: 1, TemplateID: 4011, ItemType: domainitem.ItemTypeConsumable, SlotType: domainitem.SlotTypeBag, SlotIndex: 0, StackCount: 1}
 	handler, ctx := buildItemTestHandler(t, char, material)
 
-	equipmentTpl := models.EquiptTemplateTemplate{ID: 3011, Makable: 1, Position: 1, RequireItem1: 4011, RequireNum1: 1, StackMax: 1}
+	equipmentTpl := models.EquiptTemplateTemplate{Color: -1, ID: 3011, Makable: 1, Position: 1, RequireItem1: 4011, RequireNum1: 1, StackMax: 1}
 	equipmentRaw, err := json.Marshal(equipmentTpl)
 	if err != nil {
 		t.Fatalf("marshal crafted equipment template: %v", err)
@@ -929,7 +929,7 @@ func TestItemHandler_NewMake_ConsumesRequiredStackFromTempBag(t *testing.T) {
 	material := &domainitem.Item{ID: 601, CharacterID: 1, TemplateID: 4002, ItemType: domainitem.ItemTypeConsumable, SlotType: domainitem.SlotTypeTempBag, SlotIndex: 3, StackCount: 5}
 	handler, ctx := buildItemTestHandler(t, char, material)
 
-	equipmentTpl := models.EquiptTemplateTemplate{ID: 3002, Makable: 1, Position: 1, RequireItem1: 4002, RequireNum1: 3, StackMax: 1}
+	equipmentTpl := models.EquiptTemplateTemplate{Color: -1, ID: 3002, Makable: 1, Position: 1, RequireItem1: 4002, RequireNum1: 3, StackMax: 1}
 	equipmentRaw, err := json.Marshal(equipmentTpl)
 	if err != nil {
 		t.Fatalf("marshal crafted equipment template: %v", err)
@@ -983,7 +983,7 @@ func TestItemHandler_GetMakeColor_RejectsWrongMaterialSlotAssignment(t *testing.
 	materialTwo := &domainitem.Item{ID: 702, CharacterID: 1, TemplateID: 4102, ItemType: domainitem.ItemTypeConsumable, SlotType: domainitem.SlotTypeBag, SlotIndex: 1, StackCount: 1}
 	handler, ctx := buildItemTestHandler(t, char, materialOne, materialTwo)
 
-	equipmentTpl := models.EquiptTemplateTemplate{ID: 3003, Makable: 1, Position: 1, RequireItem1: 4101, RequireNum1: 1, RequireItem2: 4102, RequireNum2: 1, StackMax: 1}
+	equipmentTpl := models.EquiptTemplateTemplate{Color: -1, ID: 3003, Makable: 1, Position: 1, RequireItem1: 4101, RequireNum1: 1, RequireItem2: 4102, RequireNum2: 1, StackMax: 1}
 	equipmentRaw, err := json.Marshal(equipmentTpl)
 	if err != nil {
 		t.Fatalf("marshal crafted equipment template: %v", err)
@@ -1131,7 +1131,7 @@ func TestItemHandler_GetMakeColor_UsesCustomMixedMaterialLevelRates(t *testing.T
 		t.Fatalf("load material templates: %v", err)
 	}
 
-	equipmentTpl := models.EquiptTemplateTemplate{ID: 3007, Makable: 1, Position: 1, ReqLevel: 50, RequireItem1: 4281, RequireNum1: 1, RequireItem2: 4282, RequireNum2: 1, StackMax: 1}
+	equipmentTpl := models.EquiptTemplateTemplate{Color: -1, ID: 3007, Makable: 1, Position: 1, ReqLevel: 50, RequireItem1: 4281, RequireNum1: 1, RequireItem2: 4282, RequireNum2: 1, StackMax: 1}
 	equipmentRaw, err := json.Marshal(equipmentTpl)
 	if err != nil {
 		t.Fatalf("marshal crafted equipment template: %v", err)
@@ -1191,7 +1191,7 @@ func TestItemHandler_GetMakeColor_UsesLowestMixedMaterialLevelProfile(t *testing
 		t.Fatalf("load material templates: %v", err)
 	}
 
-	equipmentTpl := models.EquiptTemplateTemplate{ID: 3010, Makable: 1, Position: 1, ReqLevel: 50, RequireItem1: 4311, RequireNum1: 1, RequireItem2: 4312, RequireNum2: 1, StackMax: 1}
+	equipmentTpl := models.EquiptTemplateTemplate{Color: -1, ID: 3010, Makable: 1, Position: 1, ReqLevel: 50, RequireItem1: 4311, RequireNum1: 1, RequireItem2: 4312, RequireNum2: 1, StackMax: 1}
 	equipmentRaw, err := json.Marshal(equipmentTpl)
 	if err != nil {
 		t.Fatalf("marshal crafted equipment template: %v", err)
@@ -1246,7 +1246,7 @@ func TestItemHandler_GetMakeColor_RejectsLevelSixMaterialsForLowLevelEquipment(t
 		t.Fatalf("load material template: %v", err)
 	}
 
-	equipmentTpl := models.EquiptTemplateTemplate{ID: 3008, Makable: 1, Position: 1, ReqLevel: 50, RequireItem1: 4291, RequireNum1: 1, StackMax: 1}
+	equipmentTpl := models.EquiptTemplateTemplate{Color: -1, ID: 3008, Makable: 1, Position: 1, ReqLevel: 50, RequireItem1: 4291, RequireNum1: 1, StackMax: 1}
 	equipmentRaw, err := json.Marshal(equipmentTpl)
 	if err != nil {
 		t.Fatalf("marshal crafted equipment template: %v", err)
@@ -1298,7 +1298,7 @@ func TestItemHandler_GetMakeColor_UsesColorCodeDerivedMaterialLevels(t *testing.
 		t.Fatalf("load material templates: %v", err)
 	}
 
-	equipmentTpl := models.EquiptTemplateTemplate{ID: 3009, Makable: 1, Position: 1, ReqLevel: 50, RequireItem1: 4301, RequireNum1: 1, RequireItem2: 4302, RequireNum2: 1, RequireItem3: 4303, RequireNum3: 1, StackMax: 1}
+	equipmentTpl := models.EquiptTemplateTemplate{Color: -1, ID: 3009, Makable: 1, Position: 1, ReqLevel: 50, RequireItem1: 4301, RequireNum1: 1, RequireItem2: 4302, RequireNum2: 1, RequireItem3: 4303, RequireNum3: 1, StackMax: 1}
 	equipmentRaw, err := json.Marshal(equipmentTpl)
 	if err != nil {
 		t.Fatalf("marshal crafted equipment template: %v", err)
@@ -1360,7 +1360,7 @@ func TestItemHandler_GetMakeColor_PrefersExplicitMaterialLevelOverColorFallback(
 		t.Fatalf("load material template: %v", err)
 	}
 
-	equipmentTpl := models.EquiptTemplateTemplate{ID: 3011, Makable: 1, Position: 1, ReqLevel: 50, RequireItem1: 4304, RequireNum1: 1, StackMax: 1}
+	equipmentTpl := models.EquiptTemplateTemplate{Color: -1, ID: 3011, Makable: 1, Position: 1, ReqLevel: 50, RequireItem1: 4304, RequireNum1: 1, StackMax: 1}
 	equipmentRaw, err := json.Marshal(equipmentTpl)
 	if err != nil {
 		t.Fatalf("marshal crafted equipment template: %v", err)
@@ -1452,8 +1452,8 @@ func TestItemHandler_NewMake_UsesMaterialTierFallbackForPlanlessRecipe(t *testin
 	if !ok {
 		t.Fatalf("expected crafted q int, got %T", crafted.Properties["q"])
 	}
-	if quality < 16 || quality > 20 {
-		t.Fatalf("expected crafted q in 16..20, got %d", quality)
+	if quality < 11 || quality > 15 {
+		t.Fatalf("expected crafted q in 11..15, got %d", quality)
 	}
 	color, ok := crafted.Properties["color"].(string)
 	if !ok {
@@ -1495,7 +1495,7 @@ func TestItemHandler_NewMake_UsesCustomLevelTwoMaterialRates(t *testing.T) {
 		t.Fatalf("load material template: %v", err)
 	}
 
-	equipmentTpl := models.EquiptTemplateTemplate{ID: 3018, Makable: 1, Position: 1, ReqLevel: 20, RequireItem1: 4411, RequireNum1: 1, StackMax: 1}
+	equipmentTpl := models.EquiptTemplateTemplate{Color: -1, ID: 3018, Makable: 1, Position: 1, ReqLevel: 20, RequireItem1: 4411, RequireNum1: 1, StackMax: 1}
 	equipmentRaw, err := json.Marshal(equipmentTpl)
 	if err != nil {
 		t.Fatalf("marshal crafted equipment template: %v", err)
@@ -1544,8 +1544,8 @@ func TestItemHandler_NewMake_UsesCustomLevelTwoMaterialRates(t *testing.T) {
 	if !ok {
 		t.Fatalf("expected crafted q int, got %T", crafted.Properties["q"])
 	}
-	if quality < 6 || quality > 10 {
-		t.Fatalf("expected crafted q in 6..10, got %d", quality)
+	if quality < 1 || quality > 5 {
+		t.Fatalf("expected crafted q in 1..5, got %d", quality)
 	}
 }
 
@@ -1567,7 +1567,7 @@ func TestItemHandler_NewMake_BindsResultWhenAnyMaterialIsBound(t *testing.T) {
 		t.Fatalf("load material templates: %v", err)
 	}
 
-	equipmentTpl := models.EquiptTemplateTemplate{ID: 3019, Makable: 1, Position: 1, ReqLevel: 40, RequireItem1: 4421, RequireNum1: 1, RequireItem2: 4422, RequireNum2: 1, StackMax: 1}
+	equipmentTpl := models.EquiptTemplateTemplate{Color: -1, ID: 3019, Makable: 1, Position: 1, ReqLevel: 40, RequireItem1: 4421, RequireNum1: 1, RequireItem2: 4422, RequireNum2: 1, StackMax: 1}
 	equipmentRaw, err := json.Marshal(equipmentTpl)
 	if err != nil {
 		t.Fatalf("marshal crafted equipment template: %v", err)
@@ -1753,7 +1753,7 @@ func TestItemHandler_NewMake_BroadcastsOrangeEquipmentNotice(t *testing.T) {
 	material := &domainitem.Item{ID: 1751, CharacterID: 1, TemplateID: 4751, ItemType: domainitem.ItemTypeConsumable, SlotType: domainitem.SlotTypeBag, SlotIndex: 0, StackCount: 1, ColorCode: 5}
 	handler, ctx := buildItemTestHandler(t, char, material)
 
-	equipmentTpl := models.EquiptTemplateTemplate{ID: 3751, Makable: 1, Name: "Kiem Cam", Position: 1, RequireItem1: 4751, RequireNum1: 1, StackMax: 1}
+	equipmentTpl := models.EquiptTemplateTemplate{Color: -1, ID: 3751, Makable: 1, Name: "Kiem Cam", Position: 1, RequireItem1: 4751, RequireNum1: 1, StackMax: 1}
 	equipmentRaw, err := json.Marshal(equipmentTpl)
 	if err != nil {
 		t.Fatalf("marshal crafted equipment template: %v", err)
@@ -1819,7 +1819,7 @@ func TestItemHandler_NewMake_DoesNotConsumeMaterialsWhenBagHasNoResultSlot(t *te
 	items = append(items, material)
 	handler, ctx := buildItemTestHandler(t, char, items...)
 
-	equipmentTpl := models.EquiptTemplateTemplate{ID: 3016, Makable: 1, Position: 1, RequireItem1: 4601, RequireNum1: 3, StackMax: 1}
+	equipmentTpl := models.EquiptTemplateTemplate{Color: -1, ID: 3016, Makable: 1, Position: 1, RequireItem1: 4601, RequireNum1: 3, StackMax: 1}
 	equipmentRaw, err := json.Marshal(equipmentTpl)
 	if err != nil {
 		t.Fatalf("marshal crafted equipment template: %v", err)
@@ -1890,7 +1890,7 @@ func TestItemHandler_NewMake_AllowsResultWhenConsumedBagMaterialFreesSlot(t *tes
 	items[17] = &domainitem.Item{ID: 4017, CharacterID: char.ID, TemplateID: 4701, ItemType: domainitem.ItemTypeConsumable, SlotType: domainitem.SlotTypeBag, SlotIndex: 17, StackCount: 1}
 	handler, ctx := buildItemTestHandler(t, char, items...)
 
-	equipmentTpl := models.EquiptTemplateTemplate{ID: 3017, Makable: 1, Position: 1, RequireItem1: 4701, RequireNum1: 1, StackMax: 1}
+	equipmentTpl := models.EquiptTemplateTemplate{Color: -1, ID: 3017, Makable: 1, Position: 1, RequireItem1: 4701, RequireNum1: 1, StackMax: 1}
 	equipmentRaw, err := json.Marshal(equipmentTpl)
 	if err != nil {
 		t.Fatalf("marshal crafted equipment template: %v", err)
@@ -1954,7 +1954,7 @@ func TestItemHandler_GetMakeColor_AcceptsStringRecipeID(t *testing.T) {
 	material := &domainitem.Item{ID: 901, CharacterID: 1, TemplateID: 4301, ItemType: domainitem.ItemTypeConsumable, SlotType: domainitem.SlotTypeBag, SlotIndex: 0, StackCount: 1}
 	handler, ctx := buildItemTestHandler(t, char, material)
 
-	equipmentTpl := models.EquiptTemplateTemplate{ID: 3014, Makable: 1, Position: 1, RequireItem1: 4301, RequireNum1: 1, StackMax: 1}
+	equipmentTpl := models.EquiptTemplateTemplate{Color: -1, ID: 3014, Makable: 1, Position: 1, RequireItem1: 4301, RequireNum1: 1, StackMax: 1}
 	equipmentRaw, err := json.Marshal(equipmentTpl)
 	if err != nil {
 		t.Fatalf("marshal crafted equipment template: %v", err)

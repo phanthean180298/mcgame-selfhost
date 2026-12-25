@@ -27,19 +27,18 @@ const (
 	RefineLowestColor     = 4
 	refineTopMaterial     = 6
 	refineTopMaterialFrom = 61
-	purpleBase            = 15
-	bestPurple            = 20
-	bestOrange            = 25
+	purpleBase            = 10
+	bestPurple            = 15
+	bestOrange            = item.BestQuality
 	soulTypes             = 8
 	soulFallbackMax       = 10
-	bindFromQuality       = 6
 	starStoneFull         = 5
 	starResetFrom         = 8
 	StarMax               = 10
 	StarLuckBuffID        = 3263
 )
 
-var refinePrefixWeights = [qualitiesPerColor]int{22, 22, 22, 22, 12}
+var refinePrefixWeights = [item.QualitiesPerColor]int{22, 22, 22, 22, 12}
 
 var (
 	starRates      = [StarMax + 1]int{100, 100, 100, 90, 80, 70, 60, 50, 30, 30, 30}
@@ -79,7 +78,7 @@ func refinePrefix(intn func(int) int) int {
 		}
 		roll -= weight
 	}
-	return qualitiesPerColor
+	return item.QualitiesPerColor
 }
 
 func RefineQuality(kind RefineKind, materialLevel, quality, equipLevel int, intn func(int) int) (result, starLoss int, ok bool) {
@@ -134,7 +133,7 @@ func HasSoul(it *item.Item, tpl *models.EquiptTemplateTemplate) bool {
 
 func (s *Service) RollEquipmentBind(templateID, quality int) (int, int) {
 	tpl := s.GetEquipmentTemplate(templateID)
-	if tpl == nil || quality < bindFromQuality {
+	if tpl == nil || quality < item.BindFromQuality {
 		return 0, 0
 	}
 	_, high := item.EquipmentQualityMultiplierRange(quality)
@@ -149,7 +148,7 @@ func (s *Service) RollRefined(source *item.Item, templateID, quality, starLoss i
 	}
 	rolled := cloneEquipment(source)
 	p := rolled.Properties
-	s.ApplyRandomizedEquipmentPropertyRolls(rolled, tpl, quality)
+	s.rollLines(rolled, tpl, quality)
 	rolled.ColorCode = item.EquipmentColorCodeFromQuality(quality)
 	rolled.StarLevel = max(0, source.StarLevel-starLoss)
 	p["q"], p["quality"], p["preNameType"] = quality, quality, item.EquipmentPrefixTypeFromQuality(quality)

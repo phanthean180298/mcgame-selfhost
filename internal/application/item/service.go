@@ -21,7 +21,6 @@ import (
 	"mcgame-server/internal/domain/character"
 	domainelement "mcgame-server/internal/domain/element"
 	"mcgame-server/internal/domain/item"
-	domainmw "mcgame-server/internal/domain/magicweapon"
 	domainpet "mcgame-server/internal/domain/pet"
 	"mcgame-server/internal/domain/quest"
 	domainskill "mcgame-server/internal/domain/skill"
@@ -94,11 +93,6 @@ type RepairResult struct {
 type InventoryChange struct {
 	Item    *item.Item
 	Deleted bool
-}
-
-type qualityRolledPropLine struct {
-	propType  int
-	propValue int
 }
 
 func NewService(itemRepo item.Repository, logger *zap.Logger) *Service {
@@ -1776,7 +1770,7 @@ func (s *Service) populateEquipmentProperties(it *item.Item, equipTpl *models.Eq
 		"bindMainPropNum1": equipTpl.BindPropNum,
 		"bindMainPropNum2": equipTpl.BindPropNum,
 		"element":          0,
-		"preNameType":      item.EquipmentPrefixTypeFromColorCode(it.ColorCode),
+		"preNameType":      0,
 		"t":                tValue,
 		"tid":              fmt.Sprintf("%d", equipTpl.ID),
 		"id":               fmt.Sprintf("%d", it.ID),
@@ -1798,22 +1792,11 @@ func (s *Service) resolveItemColorCode(templateID int, itemType item.ItemType, c
 		return colorCode
 	}
 
-	resolvedColorCode := item.NormalizeEquipmentColorCode(colorCode)
-	if resolvedColorCode > 0 || s.gameDataRec == nil {
-		return resolvedColorCode
+	if tpl := s.GetEquipmentTemplate(templateID); hasOwnColor(tpl) {
+		return item.EquipmentColorCodeFromDisplayColor(int(tpl.Color))
 	}
 
-	equipTpl := s.gameDataRec.GetEquipment(templateID)
-	if equipTpl == nil {
-		return resolvedColorCode
-	}
-
-	resolvedColorCode = item.NormalizeEquipmentColorCode(int(equipTpl.ColorCode))
-	if resolvedColorCode > 0 {
-		return resolvedColorCode
-	}
-
-	return item.NormalizeEquipmentColorCode(int(equipTpl.Color))
+	return item.NormalizeEquipmentColorCode(colorCode)
 }
 
 func (s *Service) AddItemWithColor(ctx context.Context, charID int64, templateID int, itemType item.ItemType, stackCount int, colorCode int) (*item.Item, error) {
@@ -2160,196 +2143,8 @@ func (s *Service) UpdateColorCode(ctx context.Context, itemID int64, colorCode i
 			it.Properties = make(map[string]interface{})
 		}
 		it.Properties["color"] = fmt.Sprintf("%d", item.EquipmentDisplayColorFromColorCode(resolvedColorCode))
-		it.Properties["preNameType"] = item.EquipmentPrefixTypeFromColorCode(resolvedColorCode)
 	}
 	return s.itemRepo.Update(ctx, it)
-}
-
-func (s *Service) UpdateEquipmentQuality(ctx context.Context, itemID int64, quality int) (*item.Item, error) {
-	return s.updateEquipmentQuality(ctx, itemID, quality, item.EquipmentColorCodeFromQuality(quality), false, 0)
-}
-
-func (s *Service) UpdateCraftedEquipmentQuality(ctx context.Context, itemID int64, quality int) (*item.Item, error) {
-	return s.updateEquipmentQuality(ctx, itemID, quality, item.EquipmentColorCodeFromQuality(quality), true, 0)
-}
-
-func (s *Service) UpdateQuestRewardEquipmentQuality(ctx context.Context, itemID int64, quality int) (*item.Item, error) {
-	return s.updateEquipmentQuality(ctx, itemID, quality, item.QuestRewardEquipmentColorCodeFromQuality(quality), true, 0)
-}
-
-func (s *Service) ApplyEquipmentAwardAttributes(ctx context.Context, itemID int64, quality int, preNameType int) (*item.Item, error) {
-	requestedColorCode := 0
-	if quality > 0 {
-		requestedColorCode = item.EquipmentColorCodeFromQuality(quality)
-	}
-	return s.updateEquipmentQuality(ctx, itemID, quality, requestedColorCode, false, preNameType)
-}
-
-func (s *Service) updateEquipmentQuality(ctx context.Context, itemID int64, quality int, requestedColorCode int, rollTemplateProps bool, overridePrefixType int) (*item.Item, error) {
-	it, err := s.itemRepo.FindByID(ctx, itemID)
-	if err != nil {
-		return nil, err
-	}
-
-	if it.ItemType != item.ItemTypeEquipment {
-		return it, nil
-	}
-	if tpl := s.GetEquipmentTemplate(it.TemplateID); domainmw.IsMWTemplate(tpl) {
-		return s.rankWeapon(ctx, it, tpl, quality)
-	}
-
-	colorCode := requestedColorCode
-	if colorCode <= 0 {
-		colorCode = s.resolveItemColorCode(it.TemplateID, it.ItemType, it.ColorCode)
-	}
-
-	prefixType := item.NormalizeEquipmentPrefixType(overridePrefixType)
-	if prefixType <= 0 {
-		prefixType = item.EquipmentPrefixTypeFromQuality(quality)
-	}
-	if prefixType <= 0 {
-		prefixType = item.ResolveEquipmentPrefixType(it.Properties["preNameType"], colorCode)
-	}
-
-	it.ColorCode = colorCode
-	if it.Properties == nil {
-		it.Properties = make(map[string]interface{})
-	}
-	if rollTemplateProps {
-		if equipTpl := s.GetEquipmentTemplate(it.TemplateID); equipTpl != nil {
-			s.ApplyRandomizedEquipmentPropertyRolls(it, equipTpl, quality)
-		}
-		holeCount := RollCraftedHoleCount()
-		ApplyCraftedHoles(it.Properties, holeCount)
-	}
-	it.Properties["color"] = fmt.Sprintf("%d", item.EquipmentDisplayColorFromColorCode(colorCode))
-	it.Properties["q"] = quality
-	it.Properties["quality"] = quality
-	if prefixType > 0 {
-		it.Properties["preNameType"] = prefixType
-	}
-
-	if err := s.itemRepo.Update(ctx, it); err != nil {
-		return nil, err
-	}
-
-	return it, nil
-}
-
-func (s *Service) ApplyRandomizedEquipmentPropertyRolls(it *item.Item, equipTpl *models.EquiptTemplateTemplate, quality int) {
-	if it == nil || equipTpl == nil {
-		return
-	}
-	if it.Properties == nil {
-		it.Properties = make(map[string]interface{})
-	}
-
-	minMultiplier, maxMultiplier := item.EquipmentQualityMultiplierRange(quality)
-	propSlots := equipmentTemplatePropSlots(equipTpl)
-	propLines := s.randomizedEquipmentPropLines(equipmentTemplatePropLines(equipTpl))
-	for _, slot := range []string{"main1", "main2", "prop1", "prop2"} {
-		s.applyEquipmentPropLine(it.Properties, slot, qualityRolledPropLine{}, 0, 0)
-	}
-	for index, slot := range propSlots {
-		if index >= len(propLines) {
-			break
-		}
-		s.applyEquipmentPropLine(it.Properties, slot, propLines[index], minMultiplier, maxMultiplier)
-	}
-
-	bindMax := int(float64(max(0, int(equipTpl.BindPropNum))) * maxMultiplier)
-	if quality >= 6 && bindMax > 0 {
-		it.Properties["bindMainPropNum1"] = s.randomIntInclusive(0, bindMax)
-		it.Properties["bindMainPropNum2"] = s.randomIntInclusive(0, bindMax)
-	} else {
-		it.Properties["bindMainPropNum1"] = 0
-		it.Properties["bindMainPropNum2"] = 0
-	}
-}
-
-func equipmentTemplatePropSlots(equipTpl *models.EquiptTemplateTemplate) []string {
-	if equipTpl == nil {
-		return nil
-	}
-
-	slots := make([]string, 0, 4)
-	if int(equipTpl.MainProp1) > 0 {
-		slots = append(slots, "main1")
-	}
-	if int(equipTpl.MainProp2) > 0 {
-		slots = append(slots, "main2")
-	}
-	if int(equipTpl.Prop1) > 0 {
-		slots = append(slots, "prop1")
-	}
-	if int(equipTpl.Prop2) > 0 {
-		slots = append(slots, "prop2")
-	}
-
-	return slots
-}
-
-func equipmentTemplatePropLines(equipTpl *models.EquiptTemplateTemplate) []qualityRolledPropLine {
-	if equipTpl == nil {
-		return nil
-	}
-
-	propLines := make([]qualityRolledPropLine, 0, 4)
-	if int(equipTpl.MainProp1) > 0 {
-		propLines = append(propLines, qualityRolledPropLine{propType: int(equipTpl.MainProp1), propValue: int(equipTpl.MainPropNum1)})
-	}
-	if int(equipTpl.MainProp2) > 0 {
-		propLines = append(propLines, qualityRolledPropLine{propType: int(equipTpl.MainProp2), propValue: int(equipTpl.MainPropNum2)})
-	}
-	if int(equipTpl.Prop1) > 0 {
-		propLines = append(propLines, qualityRolledPropLine{propType: int(equipTpl.Prop1), propValue: int(equipTpl.PropNum1)})
-	}
-	if int(equipTpl.Prop2) > 0 {
-		propLines = append(propLines, qualityRolledPropLine{propType: int(equipTpl.Prop2), propValue: int(equipTpl.PropNum2)})
-	}
-
-	return propLines
-}
-
-func (s *Service) randomizedEquipmentPropLines(propLines []qualityRolledPropLine) []qualityRolledPropLine {
-	if len(propLines) <= 1 {
-		return append([]qualityRolledPropLine(nil), propLines...)
-	}
-
-	shuffled := append([]qualityRolledPropLine(nil), propLines...)
-	for index := len(shuffled) - 1; index > 0; index-- {
-		swapIndex := s.randomIntInclusive(0, index)
-		shuffled[index], shuffled[swapIndex] = shuffled[swapIndex], shuffled[index]
-	}
-
-	return shuffled
-}
-
-func (s *Service) applyEquipmentPropLine(properties map[string]interface{}, slot string, propLine qualityRolledPropLine, minMultiplier float64, maxMultiplier float64) {
-	if properties == nil {
-		return
-	}
-
-	propType := propLine.propType
-	propValue := 0
-	if propType > 0 {
-		propValue = s.scaledEquipmentPropRoll(propLine.propValue, minMultiplier, maxMultiplier)
-	}
-
-	switch slot {
-	case "main1":
-		properties["mainProp1"] = propType
-		properties["mainPropNum1"] = propValue
-	case "main2":
-		properties["mainProp2"] = propType
-		properties["mainPropNum2"] = propValue
-	case "prop1":
-		properties["prop1"] = propType
-		properties["propNum1"] = propValue
-	case "prop2":
-		properties["prop2"] = propType
-		properties["propNum2"] = propValue
-	}
 }
 
 func (s *Service) UpdateEquipmentElement(ctx context.Context, itemID int64, elementID int) (*item.Item, error) {
@@ -2475,10 +2270,6 @@ func (s *Service) ConsumeItemStack(ctx context.Context, charID, itemID int64, co
 	}
 
 	return it, false, nil
-}
-
-func (s *Service) AssignRandomEquipmentElement(ctx context.Context, itemID int64) (*item.Item, error) {
-	return s.UpdateEquipmentElement(ctx, itemID, s.randomEquipmentElementID())
 }
 
 func (s *Service) scaledEquipmentPropRoll(base int, minMultiplier float64, maxMultiplier float64) int {

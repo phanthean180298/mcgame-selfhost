@@ -37,7 +37,7 @@ const TWICE = 400;
 /** Where both windows fit side by side, the bag opens together with the shop, as in the original. */
 const ROOM_FOR_TWO = "(min-width: 780px) and (min-height: 526px)";
 /** A thing on sale looks like an owned one that lies nowhere. */
-const sampleOf = ([, equipment, template, , , color, bonuses]: Good): Owned => ({ id: 0, equipment: equipment === 1, template, place: 0, count: 1, color, stars: 0, prefix: 0, bound: false, bonuses });
+const sampleOf = ([, equipment, template, , , color, bonuses, prefix = 0]: Good): Owned => ({ id: 0, equipment: equipment === 1, template, place: 0, count: 1, color, stars: 0, prefix, bound: false, bonuses });
 const uniqueOf = (goods: readonly Good[]): readonly Good[] => [...new Map(goods.map((good) => [good[0], good])).values()];
 const plainOf = (words: string): string => words.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 

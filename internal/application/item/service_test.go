@@ -5,7 +5,7 @@ package item
 import (
 	"context"
 	"encoding/json"
-	"fmt"
+	"slices"
 	"testing"
 
 	domainchar "mcgame-server/internal/domain/character"
@@ -154,7 +154,7 @@ func TestAddItemWithBindAndColor_EquipmentSetsDurabilityAndEndureLeft(t *testing
 	svc := NewService(repo, logger)
 
 	manager := gamedata.NewManager(nil, logger)
-	equipTpl := models.EquiptTemplateTemplate{ID: 3001, EndureMax: 88}
+	equipTpl := models.EquiptTemplateTemplate{ID: 3001, Color: -1, EndureMax: 88}
 	raw, err := json.Marshal(equipTpl)
 	if err != nil {
 		t.Fatalf("marshal equipment template: %v", err)
@@ -208,13 +208,13 @@ func TestAddItemWithBindAndColor_EquipmentSetsDurabilityAndEndureLeft(t *testing
 	}
 }
 
-func TestAddItemWithBindAndColor_EquipmentUsesTemplateColorForPrefix(t *testing.T) {
+func TestAddItemWithBindAndColor_EquipmentKeepsTemplateColorWithoutPrefix(t *testing.T) {
 	logger := zap.NewNop()
 	repo := newItemServiceTestRepo()
 	svc := NewService(repo, logger)
 
 	manager := gamedata.NewManager(nil, logger)
-	equipTpl := models.EquiptTemplateTemplate{ID: 3002, EndureMax: 55, ColorCode: 3}
+	equipTpl := models.EquiptTemplateTemplate{ID: 3002, Color: 2, EndureMax: 55, ColorCode: 180}
 	raw, err := json.Marshal(equipTpl)
 	if err != nil {
 		t.Fatalf("marshal equipment template: %v", err)
@@ -237,8 +237,8 @@ func TestAddItemWithBindAndColor_EquipmentUsesTemplateColorForPrefix(t *testing.
 	if !ok {
 		t.Fatalf("expected preNameType to be int, got %T", added.Properties["preNameType"])
 	}
-	if preNameType != 3 {
-		t.Fatalf("expected preNameType 3, got %d", preNameType)
+	if preNameType != 0 {
+		t.Fatalf("expected preNameType 0, got %d", preNameType)
 	}
 }
 
@@ -249,8 +249,8 @@ func TestApplyDressStateToAppearance_UsesFakeDressTemplateAndHideToggle(t *testi
 
 	manager := gamedata.NewManager(nil, logger)
 	if err := manager.GetCache().LoadTable(models.TableEquiptTemplate, []json.RawMessage{
-		mustItemJSON(t, models.EquiptTemplateTemplate{ID: 4001, Position: 21, ResCodeMale: 9101}),
-		mustItemJSON(t, models.EquiptTemplateTemplate{ID: 4002, Position: 21, ResCodeMale: 9201}),
+		mustItemJSON(t, models.EquiptTemplateTemplate{ID: 4001, Color: -1, Position: 21, ResCodeMale: 9101}),
+		mustItemJSON(t, models.EquiptTemplateTemplate{ID: 4002, Color: -1, Position: 21, ResCodeMale: 9201}),
 	}); err != nil {
 		t.Fatalf("load equipment templates: %v", err)
 	}
@@ -305,8 +305,8 @@ func TestResolveCharacterResCode_UsesTransformThenCostumeRules(t *testing.T) {
 		t.Fatalf("load class templates: %v", err)
 	}
 	if err := manager.GetCache().LoadTable(models.TableEquiptTemplate, []json.RawMessage{
-		mustItemJSON(t, models.EquiptTemplateTemplate{ID: 4001, Position: 21, ResCodeMale: 9101}),
-		mustItemJSON(t, models.EquiptTemplateTemplate{ID: 4002, Position: 21, ResCodeMale: 9201}),
+		mustItemJSON(t, models.EquiptTemplateTemplate{ID: 4001, Color: -1, Position: 21, ResCodeMale: 9101}),
+		mustItemJSON(t, models.EquiptTemplateTemplate{ID: 4002, Color: -1, Position: 21, ResCodeMale: 9201}),
 	}); err != nil {
 		t.Fatalf("load equipment templates: %v", err)
 	}
@@ -366,8 +366,8 @@ func TestResolveCharacterFlyerAppearance_UsesFakeFlyerOverEquippedFlyer(t *testi
 
 	manager := gamedata.NewManager(nil, logger)
 	if err := manager.GetCache().LoadTable(models.TableEquiptTemplate, []json.RawMessage{
-		mustItemJSON(t, models.EquiptTemplateTemplate{ID: 5001, Position: 14, ResCode: 9301, WavCode: 9302}),
-		mustItemJSON(t, models.EquiptTemplateTemplate{ID: 5002, Position: 14, ResCode: 9401, WavCode: 9402}),
+		mustItemJSON(t, models.EquiptTemplateTemplate{ID: 5001, Color: -1, Position: 14, ResCode: 9301, WavCode: 9302}),
+		mustItemJSON(t, models.EquiptTemplateTemplate{ID: 5002, Color: -1, Position: 14, ResCode: 9401, WavCode: 9402}),
 	}); err != nil {
 		t.Fatalf("load equipment templates: %v", err)
 	}
@@ -460,6 +460,7 @@ func TestBuildClientItemDTO_EquipmentAppliesDisplayContract(t *testing.T) {
 	manager := gamedata.NewManager(nil, logger)
 	equipTpl := models.EquiptTemplateTemplate{
 		ID:             3101,
+		Color:          -1,
 		ColorCode:      4,
 		EndureMax:      66,
 		MainProp1:      11,
@@ -488,10 +489,10 @@ func TestBuildClientItemDTO_EquipmentAppliesDisplayContract(t *testing.T) {
 		SlotType:      domainitem.SlotTypeBag,
 		SlotIndex:     0,
 		IsBound:       true,
-		ColorCode:     0,
+		ColorCode:     4,
 		Durability:    &durability,
 		MaxDurability: &maxDurability,
-		Properties:    map[string]interface{}{},
+		Properties:    map[string]interface{}{"preNameType": 4},
 	}
 
 	dto := svc.BuildClientItemDTO(it)
@@ -544,6 +545,8 @@ func TestApplyEquipmentDisplayContract_UsesQualityFallbacks(t *testing.T) {
 		"t1":      99,
 	}
 	templateData := map[string]interface{}{
+		"color":          -1,
+		"kind":           1,
 		"mainProp1":      7,
 		"mainPropNum1":   77,
 		"bindPropNum":    9,
@@ -555,11 +558,11 @@ func TestApplyEquipmentDisplayContract_UsesQualityFallbacks(t *testing.T) {
 
 	ApplyEquipmentDisplayContract(recordData, templateData)
 
-	if got := recordData["colorCode"]; got != 3 {
-		t.Fatalf("expected colorCode 3, got %#v", got)
+	if got := recordData["colorCode"]; got != 4 {
+		t.Fatalf("expected colorCode 4, got %#v", got)
 	}
-	if got := recordData["color"]; got != 2 {
-		t.Fatalf("expected display color 2, got %#v", got)
+	if got := recordData["color"]; got != 3 {
+		t.Fatalf("expected display color 3, got %#v", got)
 	}
 	if got := recordData["preNameType"]; got != 4 {
 		t.Fatalf("expected preNameType 4, got %#v", got)
@@ -647,7 +650,7 @@ func TestUpdateEquipmentQuality_UsesRawQualityForPrefixAndColor(t *testing.T) {
 	svc := NewService(repo, logger)
 
 	manager := gamedata.NewManager(nil, logger)
-	equipTpl := models.EquiptTemplateTemplate{ID: 3003, EndureMax: 40}
+	equipTpl := models.EquiptTemplateTemplate{ID: 3003, Color: -1, EndureMax: 40}
 	raw, err := json.Marshal(equipTpl)
 	if err != nil {
 		t.Fatalf("marshal equipment template: %v", err)
@@ -667,8 +670,8 @@ func TestUpdateEquipmentQuality_UsesRawQualityForPrefixAndColor(t *testing.T) {
 		t.Fatalf("expected no error, got %v", err)
 	}
 
-	if updated.ColorCode != 2 {
-		t.Fatalf("expected colorCode 2, got %d", updated.ColorCode)
+	if updated.ColorCode != 3 {
+		t.Fatalf("expected colorCode 3, got %d", updated.ColorCode)
 	}
 
 	preNameType, ok := updated.Properties["preNameType"].(int)
@@ -682,8 +685,8 @@ func TestUpdateEquipmentQuality_UsesRawQualityForPrefixAndColor(t *testing.T) {
 	if !ok {
 		t.Fatalf("expected color to be string, got %T", updated.Properties["color"])
 	}
-	if color != "1" {
-		t.Fatalf("expected display color 1, got %q", color)
+	if color != "2" {
+		t.Fatalf("expected display color 2, got %q", color)
 	}
 	quality, ok := updated.Properties["q"].(int)
 	if !ok {
@@ -700,7 +703,7 @@ func TestUpdateCraftedEquipmentQuality_RandomizesCraftedProps(t *testing.T) {
 	svc := NewService(repo, logger)
 
 	manager := gamedata.NewManager(nil, logger)
-	equipTpl := models.EquiptTemplateTemplate{ID: 3008, EndureMax: 50, MainProp1: 11, MainProp2: 20, Prop1: 8, Prop2: 13, MainPropNum1: 100, MainPropNum2: 40, PropNum1: 60, PropNum2: 30, BindPropNum: 10}
+	equipTpl := models.EquiptTemplateTemplate{ID: 3008, Color: -1, EndureMax: 50, MainProp1: 11, MainProp2: 20, Prop1: 8, Prop2: 13, MainPropNum1: 100, MainPropNum2: 40, PropNum1: 60, PropNum2: 30, BindPropNum: 10}
 	raw, err := json.Marshal(equipTpl)
 	if err != nil {
 		t.Fatalf("marshal equipment template: %v", err)
@@ -715,15 +718,17 @@ func TestUpdateCraftedEquipmentQuality_RandomizesCraftedProps(t *testing.T) {
 		t.Fatalf("expected no error, got %v", err)
 	}
 
-	updated, err := svc.UpdateCraftedEquipmentQuality(context.Background(), added.ID, 10)
+	updated, err := svc.UpdateEquipmentQuality(context.Background(), added.ID, 10)
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
 
-	if updated.ColorCode != 2 {
-		t.Fatalf("expected colorCode 2, got %d", updated.ColorCode)
+	if updated.ColorCode != 3 {
+		t.Fatalf("expected colorCode 3, got %d", updated.ColorCode)
 	}
-	assertQuestRewardPropPermutation(t, updated.Properties, []int{11, 20, 8, 13})
+	if got := []int{questRewardTestInt(updated.Properties["mainProp1"]), questRewardTestInt(updated.Properties["mainProp2"]), questRewardTestInt(updated.Properties["prop1"]), questRewardTestInt(updated.Properties["prop2"])}; !slices.Equal(got, []int{11, 20, 8, 13}) {
+		t.Fatalf("lines moved: %v", got)
+	}
 	assertQuestRewardPropValues(t, updated.Properties, map[int][2]int{
 		11: {145, 150},
 		20: {58, 60},
@@ -777,41 +782,6 @@ func TestBindItem_UpdatesPersistedBindedProperty(t *testing.T) {
 	}
 	if binded != "1" {
 		t.Fatalf("expected persisted binded=1, got %q", binded)
-	}
-}
-
-func TestAssignRandomEquipmentElement_UsesNonNeutralClientRange(t *testing.T) {
-	logger := zap.NewNop()
-	repo := newItemServiceTestRepo()
-	svc := NewService(repo, logger)
-
-	manager := gamedata.NewManager(nil, logger)
-	equipTpl := models.EquiptTemplateTemplate{ID: 3004, EndureMax: 50}
-	raw, err := json.Marshal(equipTpl)
-	if err != nil {
-		t.Fatalf("marshal equipment template: %v", err)
-	}
-	if err := manager.GetCache().LoadTable(models.TableEquiptTemplate, []json.RawMessage{raw}); err != nil {
-		t.Fatalf("load equipment template: %v", err)
-	}
-	svc.SetGameDataManager(manager)
-
-	added, err := svc.AddItemWithBind(context.Background(), 1, 3004, domainitem.ItemTypeEquipment, 1, false)
-	if err != nil {
-		t.Fatalf("expected no error, got %v", err)
-	}
-
-	updated, err := svc.AssignRandomEquipmentElement(context.Background(), added.ID)
-	if err != nil {
-		t.Fatalf("expected no error, got %v", err)
-	}
-
-	elementValue, ok := updated.Properties["element"].(int)
-	if !ok {
-		t.Fatalf("expected element to be int, got %T", updated.Properties["element"])
-	}
-	if elementValue < 1 || elementValue > 6 {
-		t.Fatalf("expected element in [1,6], got %d", elementValue)
 	}
 }
 
@@ -903,7 +873,7 @@ func TestUpdateQuestRewardEquipmentQuality_RandomizesQuestRewardProps(t *testing
 	svc := NewService(repo, logger)
 
 	manager := gamedata.NewManager(nil, logger)
-	equipTpl := models.EquiptTemplateTemplate{ID: 3006, EndureMax: 50, MainProp1: 11, MainProp2: 20, Prop1: 8, Prop2: 13, MainPropNum1: 100, MainPropNum2: 40, PropNum1: 60, PropNum2: 30, BindPropNum: 10, ActivePropType: 8, ActivePropNum: 5}
+	equipTpl := models.EquiptTemplateTemplate{ID: 3006, Color: -1, EndureMax: 50, MainProp1: 11, MainProp2: 20, Prop1: 8, Prop2: 13, MainPropNum1: 100, MainPropNum2: 40, PropNum1: 60, PropNum2: 30, BindPropNum: 10, ActivePropType: 8, ActivePropNum: 5}
 	raw, err := json.Marshal(equipTpl)
 	if err != nil {
 		t.Fatalf("marshal equipment template: %v", err)
@@ -918,7 +888,7 @@ func TestUpdateQuestRewardEquipmentQuality_RandomizesQuestRewardProps(t *testing
 		t.Fatalf("expected no error, got %v", err)
 	}
 
-	updated, err := svc.UpdateQuestRewardEquipmentQuality(context.Background(), added.ID, 10)
+	updated, err := svc.UpdateEquipmentQuality(context.Background(), added.ID, 10)
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
@@ -932,7 +902,9 @@ func TestUpdateQuestRewardEquipmentQuality_RandomizesQuestRewardProps(t *testing
 
 	assertRange("bindMainPropNum1", updated.Properties["bindMainPropNum1"], 0, 15)
 	assertRange("bindMainPropNum2", updated.Properties["bindMainPropNum2"], 0, 15)
-	assertQuestRewardPropPermutation(t, updated.Properties, []int{11, 20, 8, 13})
+	if got := []int{questRewardTestInt(updated.Properties["mainProp1"]), questRewardTestInt(updated.Properties["mainProp2"]), questRewardTestInt(updated.Properties["prop1"]), questRewardTestInt(updated.Properties["prop2"])}; !slices.Equal(got, []int{11, 20, 8, 13}) {
+		t.Fatalf("lines moved: %v", got)
+	}
 	assertQuestRewardPropValues(t, updated.Properties, map[int][2]int{
 		11: {145, 150},
 		20: {58, 60},
@@ -948,67 +920,6 @@ func TestUpdateQuestRewardEquipmentQuality_RandomizesQuestRewardProps(t *testing
 	}
 	if quality := questRewardTestInt(updated.Properties["q"]); quality != 10 {
 		t.Fatalf("expected q 10, got %#v", updated.Properties["q"])
-	}
-}
-
-func TestUpdateQuestRewardEquipmentQuality_RandomizesPropAssignmentFromTemplatePool(t *testing.T) {
-	logger := zap.NewNop()
-	repo := newItemServiceTestRepo()
-	svc := NewService(repo, logger)
-
-	manager := gamedata.NewManager(nil, logger)
-	equipTpl := models.EquiptTemplateTemplate{ID: 3007, EndureMax: 50, MainProp1: 11, MainProp2: 20, Prop1: 8, Prop2: 13, MainPropNum1: 100, MainPropNum2: 40, PropNum1: 60, PropNum2: 30}
-	raw, err := json.Marshal(equipTpl)
-	if err != nil {
-		t.Fatalf("marshal equipment template: %v", err)
-	}
-	if err := manager.GetCache().LoadTable(models.TableEquiptTemplate, []json.RawMessage{raw}); err != nil {
-		t.Fatalf("load equipment template: %v", err)
-	}
-	svc.SetGameDataManager(manager)
-
-	added, err := svc.AddItemWithBind(context.Background(), 1, 3007, domainitem.ItemTypeEquipment, 1, false)
-	if err != nil {
-		t.Fatalf("expected no error, got %v", err)
-	}
-
-	layouts := make(map[string]struct{})
-	for attempt := 0; attempt < 20; attempt++ {
-		updated, err := svc.UpdateQuestRewardEquipmentQuality(context.Background(), added.ID, 10)
-		if err != nil {
-			t.Fatalf("expected no error, got %v", err)
-		}
-		assertQuestRewardPropPermutation(t, updated.Properties, []int{11, 20, 8, 13})
-		layout := fmt.Sprintf("%d:%d:%d:%d",
-			questRewardTestInt(updated.Properties["mainProp1"]),
-			questRewardTestInt(updated.Properties["mainProp2"]),
-			questRewardTestInt(updated.Properties["prop1"]),
-			questRewardTestInt(updated.Properties["prop2"]),
-		)
-		layouts[layout] = struct{}{}
-	}
-
-	if len(layouts) < 2 {
-		t.Fatalf("expected at least two distinct prop layouts, got %v", layouts)
-	}
-}
-
-func assertQuestRewardPropPermutation(t *testing.T, properties map[string]interface{}, expected []int) {
-	t.Helper()
-	seen := make(map[int]int, len(expected))
-	for _, key := range []string{"mainProp1", "mainProp2", "prop1", "prop2"} {
-		seen[questRewardTestInt(properties[key])]++
-	}
-	for _, expectedType := range expected {
-		if seen[expectedType] != 1 {
-			t.Fatalf("expected prop type %d to appear exactly once, got properties %#v", expectedType, properties)
-		}
-		delete(seen, expectedType)
-	}
-	for propType, count := range seen {
-		if propType != 0 || count != 0 {
-			t.Fatalf("unexpected prop type distribution %#v in properties %#v", seen, properties)
-		}
 	}
 }
 

@@ -20,6 +20,18 @@ Research: `docs/research/2026-04-01_02_CHANGE_SOUL_RESEARCH.md`
 
 Players can assign or re-roll soul activation properties via the EquipFunc panel (tab 4). Requires soul material items (template IDs 1659-1662 by equipment level) and 50000 silver per quantity. Two-step flow: `changeSoul` rolls new values and returns preview, `sureChangeSoul` confirms (type "1" first-time only; type "2" re-rolls apply immediately). Handler: `internal/presentation/rtmp/handlers/item/change_soul.go`.
 
+## Quality of equipment
+
+Source: `Basic.as` (`getColorByQuality`, `getPreByQuality`), `TipEquip.as` 1150 to 1235 and 3012 to 3030, `GamePredef.EQUIPT_QUALITY`. Code: `internal/domain/item/display.go`, `internal/application/item/quality.go`, `client-web/src/game/quality.ts`.
+
+- Quality 1 to 20. Colour = ceil(q / 5): green, blue, purple, orange. Prefix = place inside the five: Bình Thường, Cường Hóa, Tinh Xảo, Hoàn Mỹ, Trác Việt.
+- Every line of the template is rolled between the multiplier of q - 1 and of q. Lines keep their places.
+- Element from q 5, locked stats from q 6, soul from q 15, 0 to 4 holes (none on pet equipment, artifacts and mounts).
+- A template with `color >= 0` (fashion, mounts, second artifacts, most tools) keeps that colour and has no prefix. Main artifacts (kind 8) and mounts (kind 10) have no prefix either.
+- `color_code` of the template is the hue of the picture, not a quality.
+- `color_code` of an owned equipment is the drawn colour plus 1; of an item it is the drawn colour. Colour without a quality gives no prefix.
+- Crafting materials (type 600 to 605): colour = ceil(q / 5), level = colour + 1, also as quest prizes and in treasure maps.
+
 ## Element System
 
 Instance-only property (`Properties["element"]`, 0-6). Randomly assigned during crafting/quest/reforge (1-6, excluding neutral). Character element state (`Ee`/`En`/`Ef`) aggregated from all equipped items. Currently cosmetic in combat.

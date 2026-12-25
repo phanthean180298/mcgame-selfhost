@@ -46,6 +46,9 @@ Danh sách theo tính năng: `night-2026-12-24-estimates.md`. Bỏ số thì tí
 
 - Hai chữ gốc không khớp nhau: Thổ Tân Ma Hoàn (2684) ghi 1000 x cấp, công thức chế (2657) ghi 100 x cấp. Đang dùng 100.
 
+- Số lỗ, nguyên tố, linh hồn của trang bị mới: bản gốc chỉ ghi "ngẫu nhiên" (0 đến 4 lỗ, 6 nguyên tố, 8 loại linh hồn). Đang chia đều.
+- Tiền tố của cánh trong túi chọn cánh (3376, 3377, 3846): túi chỉ ghi màu. Đang chia đều 5 tiền tố.
+
 ## 4. Combo nguyên tố của Xạ Thủ (chuỗi nguyên tố)
 
 Trước 25/12 máy chủ không có phần này. Nay có ở `internal/domain/combat/element_chain.go`.

@@ -152,67 +152,43 @@ func TestToDTO_BindedPropertyCannotOverrideBoundState(t *testing.T) {
 	}
 }
 
-func TestToDTO_DerivesEquipmentPrefixTypeFromColor(t *testing.T) {
-	it := &Item{
-		ID:         778,
-		TemplateID: 2002,
-		ItemType:   ItemTypeEquipment,
-		SlotType:   SlotTypeBag,
-		SlotIndex:  6,
-		StackCount: 1,
-		ColorCode:  4,
-		Properties: map[string]interface{}{
-			"preNameType": 0,
-		},
-	}
+func TestToDTO_ColorAloneGivesNoPrefix(t *testing.T) {
+	it := &Item{ItemType: ItemTypeEquipment, ColorCode: 4, Properties: map[string]interface{}{"preNameType": 0}}
 
-	dto := it.ToDTO()
-	preNameType, ok := dto["preNameType"].(int)
-	if !ok {
-		t.Fatalf("expected dto preNameType int, got %#v", dto["preNameType"])
-	}
-	if preNameType != 4 {
-		t.Fatalf("expected dto preNameType=4, got %d", preNameType)
+	if got := it.ToDTO()["preNameType"]; got != 0 {
+		t.Fatalf("expected no prefix, got %#v", got)
 	}
 }
 
-func TestFormatEquipmentDisplayName_PrependsPrefixOnce(t *testing.T) {
-	formatted := FormatEquipmentDisplayName("Kiếm Sắt", 2)
-	if formatted != "Cường Hóa Kiếm Sắt" {
-		t.Fatalf("expected prefixed name, got %q", formatted)
+func TestEquipmentName_PrefixOnlyWhereTheOriginalHasOne(t *testing.T) {
+	cases := []struct {
+		name        string
+		color, kind int
+		want        string
+	}{
+		{"weapon", -1, 1, "Trác Việt Kiếm Sắt"},
+		{"wing", -1, 13, "Trác Việt Kiếm Sắt"},
+		{"template with its own colour", 2, 11, "Kiếm Sắt"},
+		{"artifact", -1, 8, "Kiếm Sắt"},
+		{"mount", -1, 10, "Kiếm Sắt"},
 	}
-
-	alreadyFormatted := FormatEquipmentDisplayName("Cường Hóa Kiếm Sắt", 2)
-	if alreadyFormatted != "Cường Hóa Kiếm Sắt" {
-		t.Fatalf("expected name to stay unchanged, got %q", alreadyFormatted)
+	for _, tc := range cases {
+		if got := EquipmentName("Kiếm Sắt", tc.color, tc.kind, 5); got != tc.want {
+			t.Errorf("%s: got %q, want %q", tc.name, got, tc.want)
+		}
 	}
 }
 
-func TestFormatEquipmentDisplayNameWithCurrent_UsesExistingPreNameType(t *testing.T) {
-	formatted := FormatEquipmentDisplayNameWithCurrent("Kiếm Sắt", 5, 4)
-	if formatted != "Trác Việt Kiếm Sắt" {
-		t.Fatalf("expected preNameType prefix, got %q", formatted)
+func TestEquipmentColorCodeFromQuality_FiveQualitiesForEachColor(t *testing.T) {
+	for quality, want := range map[int]int{0: 0, 1: 2, 5: 2, 6: 3, 10: 3, 11: 4, 15: 4, 16: 5, 20: 5} {
+		if got := EquipmentColorCodeFromQuality(quality); got != want {
+			t.Errorf("quality %d: colour code %d, want %d", quality, got, want)
+		}
 	}
-}
-
-func TestEquipmentQualityHelpers_MapRawQualityToPrefixAndColor(t *testing.T) {
-	if color := EquipmentColorCodeFromQuality(10); color != 2 {
-		t.Fatalf("expected colorCode 2 for quality 10, got %d", color)
-	}
-	if displayColor := EquipmentDisplayColorFromColorCode(2); displayColor != 1 {
-		t.Fatalf("expected display color 1 for colorCode 2, got %d", displayColor)
-	}
-	if colorCode := EquipmentColorCodeFromDisplayColor(3); colorCode != 4 {
-		t.Fatalf("expected colorCode 4 for display color 3, got %d", colorCode)
-	}
-
-	if prefixType := EquipmentPrefixTypeFromQuality(10); prefixType != 5 {
-		t.Fatalf("expected prefixType 5 for quality 10, got %d", prefixType)
-	}
-
-	formatted := FormatEquipmentDisplayNameFromQuality("Kiếm Sắt", 10)
-	if formatted != "Trác Việt Kiếm Sắt" {
-		t.Fatalf("expected Trác Việt prefix, got %q", formatted)
+	for quality := 1; quality <= BestQuality; quality++ {
+		if got := EquipmentQualityFromColorCode(EquipmentColorCodeFromQuality(quality), EquipmentPrefixTypeFromQuality(quality)); got != quality {
+			t.Errorf("quality %d comes back as %d", quality, got)
+		}
 	}
 }
 
@@ -222,31 +198,5 @@ func TestPopupNoticeColor_UsesDisplayColorForEquipment(t *testing.T) {
 	}
 	if got := PopupNoticeColor(ItemTypeConsumable, 3); got != 3 {
 		t.Fatalf("expected consumable popup color 3, got %d", got)
-	}
-}
-
-func TestRepresentativeEquipmentQualityFromColorCode_PreservesTierPrefixShape(t *testing.T) {
-	cases := []struct {
-		colorCode int
-		wantQ     int
-	}{
-		{colorCode: 1, wantQ: 1},
-		{colorCode: 2, wantQ: 7},
-		{colorCode: 3, wantQ: 13},
-		{colorCode: 4, wantQ: 19},
-		{colorCode: 5, wantQ: 25},
-	}
-
-	for _, tc := range cases {
-		gotQ := RepresentativeEquipmentQualityFromColorCode(tc.colorCode)
-		if gotQ != tc.wantQ {
-			t.Fatalf("colorCode=%d representative q=%d, want %d", tc.colorCode, gotQ, tc.wantQ)
-		}
-		if gotColor := EquipmentColorCodeFromQuality(gotQ); gotColor != tc.colorCode {
-			t.Fatalf("colorCode=%d representative q=%d maps to color=%d", tc.colorCode, gotQ, gotColor)
-		}
-		if gotPrefix := EquipmentPrefixTypeFromQuality(gotQ); gotPrefix != tc.colorCode {
-			t.Fatalf("colorCode=%d representative q=%d maps to prefix=%d", tc.colorCode, gotQ, gotPrefix)
-		}
 	}
 }

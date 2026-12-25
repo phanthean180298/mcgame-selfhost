@@ -59,10 +59,7 @@ func ApplyEquipmentDisplayContract(recordData map[string]interface{}, templateDa
 		showMagicWeapon(recordData, displayContractInt(templateData["type"]), displayContractInt(templateData["color"]),
 			displayContractFloat(templateData["mainPropNum1"]), displayContractInt(recordData["upgradeNum"]))
 	} else {
-		prefixType := equipmentContractPrefixType(recordData, colorCode)
-		if prefixType > 0 {
-			recordData["preNameType"] = prefixType
-		}
+		recordData["preNameType"] = equipmentContractPrefixType(recordData, templateData)
 	}
 
 	if binded, ok := recordData["binded"]; ok {
@@ -78,7 +75,7 @@ func applyEquipmentDTOContract(dto map[string]interface{}, it *domainitem.Item, 
 	}
 
 	colorCode := domainitem.NormalizeEquipmentColorCode(it.ColorCode)
-	if colorCode <= 0 {
+	if colorCode <= 0 || hasOwnColor(equipTpl) {
 		colorCode = equipmentContractColorCode(dto, equipmentTemplateContractData(equipTpl))
 	}
 	if colorCode > 0 {
@@ -89,10 +86,7 @@ func applyEquipmentDTOContract(dto map[string]interface{}, it *domainitem.Item, 
 	if domainmw.IsMWTemplate(equipTpl) {
 		showMagicWeapon(dto, int(equipTpl.Type), int(equipTpl.Color), equipTpl.MainPropNum1, it.StarLevel)
 	} else {
-		prefixType := equipmentContractPrefixType(dto, colorCode)
-		if prefixType > 0 {
-			dto["preNameType"] = prefixType
-		}
+		dto["preNameType"] = equipmentContractPrefixType(dto, equipmentTemplateContractData(equipTpl))
 	}
 
 	dto["binded"] = equipmentContractBindFlag(it.IsBound)
@@ -247,6 +241,10 @@ func applyEquipmentRecordDefaults(recordData map[string]interface{}, templateDat
 }
 
 func equipmentContractColorCode(recordData map[string]interface{}, templateData map[string]interface{}) int {
+	if color, ok := templateData["color"]; ok && displayContractInt(color) >= 0 {
+		return domainitem.EquipmentColorCodeFromDisplayColor(displayContractInt(color))
+	}
+
 	colorCode := domainitem.NormalizeEquipmentColorCode(displayContractInt(recordData["colorCode"]))
 	if colorCode > 0 {
 		return colorCode
@@ -264,28 +262,21 @@ func equipmentContractColorCode(recordData map[string]interface{}, templateData 
 		return domainitem.EquipmentColorCodeFromDisplayColor(displayColor)
 	}
 
-	if templateData == nil {
-		return 0
-	}
-
-	colorCode = domainitem.NormalizeEquipmentColorCode(displayContractInt(templateData["colorCode"]))
-	if colorCode > 0 {
-		return colorCode
-	}
-
-	return domainitem.NormalizeEquipmentColorCode(displayContractInt(templateData["color"]))
+	return 0
 }
 
-func equipmentContractPrefixType(recordData map[string]interface{}, colorCode int) int {
+func equipmentContractPrefixType(recordData map[string]interface{}, templateData map[string]interface{}) int {
+	if templateData != nil && !domainitem.EquipmentTakesPrefix(displayContractInt(templateData["color"]), displayContractInt(templateData["kind"])) {
+		return 0
+	}
+	if prefix := domainitem.EquipmentPrefixType(recordData["preNameType"]); prefix > 0 {
+		return prefix
+	}
 	quality := displayContractInt(recordData["q"])
 	if quality <= 0 {
 		quality = displayContractInt(recordData["quality"])
 	}
-	if quality > 0 {
-		return domainitem.EquipmentPrefixTypeFromQuality(quality)
-	}
-
-	return domainitem.ResolveEquipmentPrefixType(recordData["preNameType"], colorCode)
+	return domainitem.EquipmentPrefixTypeFromQuality(quality)
 }
 
 func equipmentContractBindFlag(value interface{}) string {
@@ -315,6 +306,7 @@ func equipmentTemplateContractData(equipTpl *models.EquiptTemplateTemplate) map[
 	}
 
 	return map[string]interface{}{
+		"kind":           int(equipTpl.Kind),
 		"color":          int(equipTpl.Color),
 		"colorCode":      int(equipTpl.ColorCode),
 		"mainProp1":      int(equipTpl.MainProp1),

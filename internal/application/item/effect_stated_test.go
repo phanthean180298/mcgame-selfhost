@@ -183,7 +183,7 @@ func TestStatedChoices_PetsKeepTheirExactQualityAndWingsTheirColour(t *testing.T
 	for _, want := range []struct {
 		bag, choices, quality int
 		exact                 float64
-	}{{6081, 9, 16, 1.63}, {3691, 11, 19, 1.9}, {3847, 7, 25, 2.5}, {4817, 9, 14, 1.4}, {3377, 3, 3, 0}, {3846, 3, 4, 0}} {
+	}{{6081, 9, 16, 1.63}, {3691, 11, 19, 1.9}, {3847, 7, 25, 2.5}, {4817, 9, 14, 1.4}, {3377, 3, 15, 0}, {3846, 3, 20, 0}} {
 		result, err := h.Apply(context.Background(), nil, &character.Character{ID: 1}, &domainitem.Item{}, statedTpl(want.bag))
 		if err != nil || result.ConsumeItem || len(result.GiftBox.Choices) != want.choices {
 			t.Fatalf("bag %d: %+v, err %v", want.bag, result, err)

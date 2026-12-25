@@ -8,6 +8,7 @@ package item
 
 import (
 	"context"
+	"math"
 	"fmt"
 	"math/rand"
 	"strings"
@@ -154,7 +155,7 @@ func (s *Service) giveTreasure(ctx context.Context, charID int64, row *models.Pl
 		result.Pets = append(result.Pets, given...)
 		return nil
 	}
-	won, err := s.grantSpecs(ctx, charID, []bagRewardSpec{treasureSpec(row, locked)})
+	won, err := s.grantSpecs(ctx, charID, []bagRewardSpec{s.treasureSpec(row, locked)})
 	if err != nil {
 		return err
 	}
@@ -162,15 +163,14 @@ func (s *Service) giveTreasure(ctx context.Context, charID int64, row *models.Pl
 	return nil
 }
 
-func treasureSpec(row *models.PlanTemplate, locked bool) bagRewardSpec {
-	spec := bagRewardSpec{TemplateID: int(row.Ii), ItemType: domainitem.ItemTypeConsumable, Count: int(row.N), IsBound: locked, ColorCode: materialColor(row.Q)}
+func (s *Service) treasureSpec(row *models.PlanTemplate, locked bool) bagRewardSpec {
+	id, quality := int(row.Ii), int(math.Ceil(row.Q))
+	spec := bagRewardSpec{TemplateID: id, ItemType: domainitem.ItemTypeConsumable, Count: int(row.N), IsBound: locked, ColorCode: s.MaterialColor(id, quality)}
 	if int(row.Ti) == treasureEquipTable {
-		spec.ItemType, spec.ColorCode = domainitem.ItemTypeEquipment, domainitem.EquipmentColorCodeFromQuality(int(row.Q))
+		spec.ItemType, spec.ColorCode, spec.Quality = domainitem.ItemTypeEquipment, domainitem.EquipmentColorCodeFromQuality(quality), quality
 	}
 	return spec
 }
-
-func materialColor(quality float64) int { return max(0, int(quality)-1) / qualitiesPerColor }
 
 func (s *Service) treasureName(row *models.PlanTemplate) string {
 	id := int(row.Ii)
@@ -185,7 +185,7 @@ func (s *Service) treasureName(row *models.PlanTemplate) string {
 		}
 	default:
 		if tpl := s.gameDataRec.GetItem(id); tpl != nil && row.Q > 0 {
-			return fmt.Sprintf("%s cấp %d", tpl.Name, materialColor(row.Q)+1)
+			return fmt.Sprintf("%s cấp %d", tpl.Name, s.MaterialColor(id, int(math.Ceil(row.Q)))+1)
 		} else if tpl != nil {
 			return tpl.Name
 		}

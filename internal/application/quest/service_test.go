@@ -476,7 +476,7 @@ func TestApplyRewards_UsesQuestAwardQualityForEquipment(t *testing.T) {
 	manager := gamedata.NewManager(nil, logger)
 	questTpl := models.QuestTemplate{ID: 9002, AwardExpRe: 1}
 	awardTpl := models.QuestAwardTemplate{ID: 2, B: 1, ItemID: 170, Num: 1, Q: 10, Qid: 9002, Type: 19}
-	equipTpl := models.EquiptTemplateTemplate{ID: 170, Name: "Kiếm Thử Nghiệm", Kind: 1, EndureMax: 60, MainProp1: 11, MainProp2: 20, Prop1: 8, Prop2: 13, MainPropNum1: 100, MainPropNum2: 40, PropNum1: 60, PropNum2: 30, BindPropNum: 15, ActivePropType: 8, ActivePropNum: 5}
+	equipTpl := models.EquiptTemplateTemplate{Color: -1, ID: 170, Name: "Kiếm Thử Nghiệm", Kind: 1, EndureMax: 60, MainProp1: 11, MainProp2: 20, Prop1: 8, Prop2: 13, MainPropNum1: 100, MainPropNum2: 40, PropNum1: 60, PropNum2: 30, BindPropNum: 15, ActivePropType: 8, ActivePropNum: 5}
 
 	if err := manager.GetCache().LoadTable(models.TableQuest, []json.RawMessage{mustQuestJSON(t, questTpl)}); err != nil {
 		t.Fatalf("load quest table: %v", err)
@@ -1248,7 +1248,7 @@ func TestCanAcceptQuest_ItemPrereqFiltersByTableType(t *testing.T) {
 	questTpl := models.QuestTemplate{ID: 8100, MinLevel: 1, MaxLevel: 99, Gender: 2, ReqClass: "all"}
 	preTpl := models.QuestPreTemplate{ID: 1, Qid: 8100, Kind: 1, Type: 29, ItemID: 555, Num: 1}
 	itemTpl := models.ItemTemplateTemplate{ID: 555, Name: "Quest Token", Kind: 1}
-	equipTpl := models.EquiptTemplateTemplate{ID: 555, Name: "Confusing Sword", Kind: 1, EndureMax: 60}
+	equipTpl := models.EquiptTemplateTemplate{Color: -1, ID: 555, Name: "Confusing Sword", Kind: 1, EndureMax: 60}
 	if err := manager.GetCache().LoadTable(models.TableQuest, []json.RawMessage{mustQuestJSON(t, questTpl)}); err != nil {
 		t.Fatalf("load quest: %v", err)
 	}
@@ -1416,7 +1416,7 @@ func TestEnrichQuestDTO_EmitsPetAndEquipmentRequirements(t *testing.T) {
 
 	questTpl := models.QuestTemplate{ID: 8300, FinishNPC: 0}
 	creatureTpl := models.CreatureTemplate{ID: 900, Name: "Phụng Tinh"}
-	equipTpl := models.EquiptTemplateTemplate{ID: 800, Name: "Đoạn Kiếm Cổ", Kind: 1}
+	equipTpl := models.EquiptTemplateTemplate{Color: -1, ID: 800, Name: "Đoạn Kiếm Cổ", Kind: 1}
 	if err := manager.GetCache().LoadTable(models.TableQuest, []json.RawMessage{mustQuestJSON(t, questTpl)}); err != nil {
 		t.Fatalf("load quest: %v", err)
 	}
@@ -1489,7 +1489,7 @@ func TestEnrichQuestDTO_EmitsPetAndEquipmentRequirements(t *testing.T) {
 func TestCompleteQuest_EquipmentObjectiveRejectsWrongColor(t *testing.T) {
 	logger := zap.NewNop()
 	manager := gamedata.NewManager(nil, logger)
-	equipTpl := models.EquiptTemplateTemplate{ID: 850, Name: "Cổ Đao Bụi", Kind: 1, EndureMax: 50}
+	equipTpl := models.EquiptTemplateTemplate{Color: -1, ID: 850, Name: "Cổ Đao Bụi", Kind: 1, EndureMax: 50}
 	if err := manager.GetCache().LoadTable(models.TableEquiptTemplate, []json.RawMessage{mustQuestJSON(t, equipTpl)}); err != nil {
 		t.Fatalf("load equip: %v", err)
 	}

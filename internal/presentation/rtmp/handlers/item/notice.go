@@ -36,21 +36,7 @@ func (h *Handler) orangeEquipmentNoticeName(it *domainitem.Item) string {
 		return ""
 	}
 
-	tpl := h.itemService.GetEquipmentTemplate(it.TemplateID)
-	if tpl == nil || tpl.Name == "" {
-		return ""
-	}
-
-	if it.Properties != nil {
-		if quality := craftDisplayInt(it.Properties["q"]); quality > 0 {
-			return domainitem.FormatEquipmentDisplayNameFromQuality(tpl.Name, quality)
-		}
-		if quality := craftDisplayInt(it.Properties["quality"]); quality > 0 {
-			return domainitem.FormatEquipmentDisplayNameFromQuality(tpl.Name, quality)
-		}
-	}
-
-	return domainitem.FormatEquipmentDisplayName(tpl.Name, it.ColorCode)
+	return h.itemService.EquipmentName(it)
 }
 
 func (h *Handler) broadcastOrangeEquipmentNotice(characterName string, it *domainitem.Item) {

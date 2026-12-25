@@ -5,8 +5,6 @@ package item
 
 import (
 	"context"
-	crand "crypto/rand"
-	"math/big"
 	"strconv"
 
 	"mcgame-server/internal/domain/item"
@@ -109,24 +107,6 @@ func (s *Service) DrillEquipmentHole(ctx context.Context, charID int64, itemID i
 
 func GetTotalDrilledSlots(properties map[string]interface{}) int {
 	return GetDrilledHoleCount(properties)
-}
-
-func RollCraftedHoleCount() int {
-	n, err := crand.Int(crand.Reader, big.NewInt(100))
-	if err != nil {
-		return 1
-	}
-	roll := int(n.Int64())
-	switch {
-	case roll < 40:
-		return 1
-	case roll < 70:
-		return 2
-	case roll < 90:
-		return 3
-	default:
-		return 4
-	}
 }
 
 func ApplyCraftedHoles(properties map[string]interface{}, holeCount int) {

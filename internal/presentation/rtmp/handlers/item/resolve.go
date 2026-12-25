@@ -19,9 +19,9 @@ import (
 
 const (
 	resolveLowestColor = 2
-	resolveBestPurple  = 20
-	resolveBlueFrom    = 11
-	resolvePurpleFrom  = 16
+	resolveBestPurple  = 15
+	resolveBlueFrom    = 6
+	resolvePurpleFrom  = 11
 	resolveNoRecipe    = "Trang bị này không có công thức chế tạo nên không thể phân giải."
 )
 

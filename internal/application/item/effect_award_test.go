@@ -215,7 +215,7 @@ func TestAwardEffectHandler_Apply_UpdatesEachEquipmentAwardInstance(t *testing.T
 		Quality:     10,
 		PreNameType: 3,
 	})
-	loadEquipmentTemplate(t, manager, models.EquiptTemplateTemplate{ID: 3009, EndureMax: 40})
+	loadEquipmentTemplate(t, manager, models.EquiptTemplateTemplate{Color: -1, ID: 3009, EndureMax: 40})
 	svc.SetGameDataManager(manager)
 
 	handler := &awardEffectHandler{
@@ -238,8 +238,8 @@ func TestAwardEffectHandler_Apply_UpdatesEachEquipmentAwardInstance(t *testing.T
 		if granted.Item == nil {
 			t.Fatalf("granted[%d] Item is nil", idx)
 		}
-		if granted.Item.ColorCode != 2 {
-			t.Fatalf("granted[%d] ColorCode = %d, want 2", idx, granted.Item.ColorCode)
+		if granted.Item.ColorCode != 3 {
+			t.Fatalf("granted[%d] ColorCode = %d, want 3", idx, granted.Item.ColorCode)
 		}
 		if got := granted.Item.Properties["preNameType"]; got != 3 {
 			t.Fatalf("granted[%d] preNameType = %#v, want 3", idx, got)

@@ -53,7 +53,7 @@ func gearQuality(it *domainitem.Item) int {
 	if domainitem.EquipmentColorCodeFromQuality(quality) == color {
 		return quality
 	}
-	return (color-1)*5 + max(1, domainitem.ResolveEquipmentPrefixType(it.Properties["preNameType"], 1))
+	return domainitem.EquipmentQualityFromColorCode(color, domainitem.EquipmentPrefixType(it.Properties["preNameType"]))
 }
 
 func parseGearRequest(arg interface{}) (int64, map[int]craftMaterialRef, bool) {

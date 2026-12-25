@@ -66,6 +66,11 @@ func (s *Service) grantSpecs(ctx context.Context, charID int64, specs []bagRewar
 			if err != nil {
 				return result, nil
 			}
+			if spec.Quality > 0 {
+				if added, err = s.UpdateEquipmentQuality(ctx, added.ID, spec.Quality); err != nil {
+					return result, nil
+				}
+			}
 			result.GrantedItems = append(result.GrantedItems, &GrantedItemResult{TemplateID: spec.TemplateID, Count: count, IsBound: spec.IsBound, Item: added})
 		}
 	}

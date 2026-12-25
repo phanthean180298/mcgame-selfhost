@@ -261,7 +261,7 @@ func (h *awardEffectHandler) ensureAwardCapacity(ctx context.Context, charID int
 		default:
 			colorCode := 0
 			if award.ItemQuality > 0 {
-				colorCode = domainitem.EquipmentColorCodeFromQuality(award.ItemQuality)
+				colorCode = domainitem.ColorFromQuality(award.ItemQuality)
 			}
 			bagRewards = append(bagRewards, bagRewardSpec{
 				TemplateID: award.AwardID,
@@ -322,7 +322,7 @@ func (h *awardEffectHandler) grantItemAward(ctx context.Context, charID int64, t
 
 	colorCode := 0
 	if quality > 0 {
-		colorCode = domainitem.EquipmentColorCodeFromQuality(quality)
+		colorCode = domainitem.ColorFromQuality(quality)
 	}
 
 	var (
@@ -383,8 +383,8 @@ func normalizeAwardQuality(quality int) int {
 	if quality < 0 {
 		return 0
 	}
-	if quality > 25 {
-		return 25
+	if quality > domainitem.BestQuality+domainitem.QualitiesPerColor {
+		return domainitem.BestQuality + domainitem.QualitiesPerColor
 	}
 	return quality
 }

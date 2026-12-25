@@ -27,6 +27,7 @@ import { incomes, questFacts } from "./quests.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
 import { packAuto } from "./auto.ts";
 import { packRedrawn } from "./redrawn.ts";
+import { colorOf, prefixAt, PREFIXES } from "../../src/game/quality.ts";
 import { packShops } from "./shops.ts";
 import { packSmall } from "./small.ts";
 import { packStars } from "./stars.ts";
@@ -212,6 +213,12 @@ function packSkillBook(): void {
   }
 }
 const plain = (text: string | undefined): string => (text ?? "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").trim();
+/** Materials say their level and equipment its prefix, both from the quality. What has its own colour has neither. */
+function qualityName(row: Row, quality: number): string {
+  if (Number(row.color) >= 0 || !(quality >= 0)) return row.name!;
+  if (row.type !== undefined && Number(row.type) >= 600 && Number(row.type) <= 605) return `${row.name} cấp ${colorOf(quality) + 1}`;
+  return row.endureMax !== undefined && row.kind !== "8" && row.kind !== "10" ? `${PREFIXES[prefixAt(quality)]}${row.name}` : row.name!;
+}
 /** What people on the maps say and offer, and the quests in small files of a hundred, so a talk loads only what it needs. */
 function packTalks(): readonly string[] {
   const TRAVEL = "9";
@@ -225,9 +232,9 @@ function packTalks(): readonly string[] {
   const tables = new Map([["29", "TBL_ITEM_TEMPLATE"], ["19", "TBL_EQUIPT_TEMPLATE"], ["12", "TBL_CREATURE"], ["52", "TBL_SKILL"]].map(([type, table]) => [type!, new Map(rowsOf(table!).map((row) => [row.id!, row]))]));
   const things = (rows: readonly Row[]): ReadonlyMap<string, readonly Listed[]> => {
     const all = new Map<string, Listed[]>();
-    for (const { id, qid, type, itemId, num, kind } of rows) {
+    for (const { id, qid, type, itemId, num, kind, q } of rows) {
       const thing = tables.get(type ?? "")?.get(itemId ?? "");
-      if (qid && thing) all.set(qid, [...(all.get(qid) ?? []), [thing.name!, Number(num), tinted(icon(thing.iconCode), thing.colorCode), Number(kind), Number(itemId), Number(type), Number(id)]]);
+      if (qid && thing) all.set(qid, [...(all.get(qid) ?? []), [qualityName(thing, Number(q)), Number(num), tinted(icon(thing.iconCode), thing.colorCode), Number(kind), Number(itemId), Number(type), Number(id), Math.max(0, Number(q) || 0)]]);
     }
     return all;
   };
@@ -320,7 +327,7 @@ async function packIcons(paths: readonly string[]): Promise<void> {
   const browser = await chromium.launch({ channel: "chrome" });
   try { console.log("icons in another hue:", await paintIcons(await browser.newPage(), join(OUT, "icons"), paths)); } finally { await browser.close(); }
 }
-type Listed = readonly [name: string, count: number, icon: string, kind: number, id: number, table: number, row: number];
+type Listed = readonly [name: string, count: number, icon: string, kind: number, id: number, table: number, row: number, quality: number];
 const sheetName = (code: string | undefined): string | undefined => {
   const path = code && pathOf(code);
   return path ? bare(path) : undefined;
@@ -337,6 +344,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   }
   if (args[0] === "guides") return packGuides(save, share);
   if (args[0] === "gear") return packGear(save);
+  if (args[0] === "shops") return packShops(save);
   if (args[0] === "tips") return packTips(save);
   if (args[0] === "mounts") {
     packMountData(save, share);

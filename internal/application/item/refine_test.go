@@ -16,17 +16,17 @@ func TestRefineQuality(t *testing.T) {
 		want, loss              int
 		ok                      bool
 	}{
-		"next level, 4":                {RefineNextLevel, 4, 16, 50, 20, 1, true},
-		"next level, 4, orange":        {RefineNextLevel, 4, 21, 50, 0, 0, false},
-		"next level, 5":                {RefineNextLevel, 5, 16, 50, 20, 0, true},
-		"next level, 5, orange":        {RefineNextLevel, 5, 22, 50, 22, 0, true},
-		"next level, 6":                {RefineNextLevel, 6, 16, 61, 25, 0, true},
-		"next level, 6, below 61":      {RefineNextLevel, 6, 16, 60, 0, 0, false},
-		"next level, blue":             {RefineNextLevel, 5, 15, 50, 0, 0, false},
-		"new quality, 4":               {RefineNewQuality, 4, 16, 50, 0, 0, false},
-		"new quality, 5":               {RefineNewQuality, 5, 16, 50, 20, 1, true},
-		"new quality, 6, best orange":  {RefineNewQuality, 6, 25, 70, 25, 0, true},
-		"new quality, unknown materal": {RefineNewQuality, 7, 16, 70, 0, 0, false},
+		"next level, 4":                {RefineNextLevel, 4, 11, 50, 15, 1, true},
+		"next level, 4, orange":        {RefineNextLevel, 4, 16, 50, 0, 0, false},
+		"next level, 5":                {RefineNextLevel, 5, 11, 50, 15, 0, true},
+		"next level, 5, orange":        {RefineNextLevel, 5, 17, 50, 17, 0, true},
+		"next level, 6":                {RefineNextLevel, 6, 11, 61, 20, 0, true},
+		"next level, 6, below 61":      {RefineNextLevel, 6, 11, 60, 0, 0, false},
+		"next level, blue":             {RefineNextLevel, 5, 10, 50, 0, 0, false},
+		"new quality, 4":               {RefineNewQuality, 4, 11, 50, 0, 0, false},
+		"new quality, 5":               {RefineNewQuality, 5, 11, 50, 15, 1, true},
+		"new quality, 6, best orange":  {RefineNewQuality, 6, 20, 70, 20, 0, true},
+		"new quality, unknown materal": {RefineNewQuality, 7, 11, 70, 0, 0, false},
 	} {
 		got, loss, ok := RefineQuality(c.kind, c.material, c.quality, c.need, last)
 		if got != c.want || loss != c.loss || ok != c.ok {
@@ -34,7 +34,7 @@ func TestRefineQuality(t *testing.T) {
 		}
 	}
 	first := func(int) int { return 0 }
-	if got, _, _ := RefineQuality(RefineNewQuality, 6, 25, 70, first); got != 25 {
+	if got, _, _ := RefineQuality(RefineNewQuality, 6, 20, 70, first); got != 20 {
 		t.Errorf("best orange fell to %d", got)
 	}
 }
