@@ -7,7 +7,9 @@ import (
 
 	"go.uber.org/zap"
 
+	appscene "mcgame-server/internal/application/scene"
 	"mcgame-server/internal/gamedata"
+	"mcgame-server/internal/gamedata/models"
 	"mcgame-server/internal/infrastructure/config"
 	"mcgame-server/internal/infrastructure/rtmp"
 	"mcgame-server/internal/presentation/play"
@@ -30,12 +32,20 @@ func (m playMaps) Info(mapID int) play.MapInfo {
 		info.Width, info.Height = int(area.Width), int(area.Height)
 	}
 	for _, gate := range m.data.GatesOnMap(mapID) {
-		target := m.data.GetSceneItemInstance(int(gate.From))
-		if target == nil || target.PosMapID <= 0 {
+		toMapID := m.leadsTo(gate)
+		if toMapID <= 0 {
 			continue
 		}
-		info.Gates = append(info.Gates, play.Gate{ID: strconv.FormatInt(gate.ID, 10), X: int(gate.PosX), Y: int(gate.PosY), ToMapID: int(target.PosMapID)})
+		info.Gates = append(info.Gates, play.Gate{ID: strconv.FormatInt(gate.ID, 10), X: int(gate.PosX), Y: int(gate.PosY), ToMapID: toMapID})
 	}
 	sort.Slice(info.Gates, func(i, j int) bool { return info.Gates[i].ID < info.Gates[j].ID })
 	return info
+}
+
+func (m playMaps) leadsTo(gate *models.SceneitemInstanceTemplate) int {
+	if partner := m.data.GetSceneItemInstance(int(gate.From)); partner != nil {
+		return int(partner.PosMapID)
+	}
+	landing, _ := appscene.LandingWithoutPartner(int(gate.ID))
+	return landing.MapID
 }

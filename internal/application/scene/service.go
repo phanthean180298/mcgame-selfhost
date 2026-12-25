@@ -252,6 +252,9 @@ func (s *Service) GetTeleportDestination(sourceGateID int) (*TeleportDestination
 	// Use From field to find the destination gate (From points to the destination gate ID)
 	destGateID := int(sourceGate.From)
 	if destGateID == 0 {
+		if landing, ok := LandingWithoutPartner(sourceGateID); ok {
+			return &landing, nil
+		}
 		s.logger.Warn("Missing 'from' field in source gate",
 			zap.Int("source_gate_id", sourceGateID))
 		return nil, nil
@@ -285,8 +288,8 @@ func (s *Service) GetTeleportDestination(sourceGateID int) (*TeleportDestination
 
 	return &TeleportDestination{
 		MapID: destMapID,
-		X:     destX + 100,
-		Y:     destY + 100,
+		X:     destX + besideGate,
+		Y:     destY + besideGate,
 	}, nil
 }
 

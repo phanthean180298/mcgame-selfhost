@@ -1604,13 +1604,13 @@ func (c *Cache) GetSceneItemInstanceByTid(tid int) *models.SceneitemInstanceTemp
 	return nil
 }
 
-// GatesOnMap returns the scene items of a map that lead to another gate
+// GatesOnMap returns the scene items of a map, gates among them. A gate may lack a partner in From.
 func (c *Cache) GatesOnMap(mapID int) []*models.SceneitemInstanceTemplate {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
 	var gates []*models.SceneitemInstanceTemplate
 	for _, instance := range c.sceneItemInstance {
-		if int(instance.PosMapID) == mapID && instance.From != 0 {
+		if int(instance.PosMapID) == mapID {
 			gates = append(gates, instance)
 		}
 	}
