@@ -1,0 +1,63 @@
+# Số còn thiếu so với bản gốc
+
+Phan, 25/12/2026, 21:34: "Đảm bảo tất cả các chỉ số sức mạnh, kĩ năng, lối chơi phải tuân theo tuyệt đối bản gốc, chỗ nào bị thiếu dữ liệu thì tạm để trống và note lại đầy đủ".
+
+Cách làm: số có nguồn (bảng dữ liệu, chữ trong game, hướng dẫn cũ) thì theo. Phần cộng thêm không có nguồn thì bỏ. Chỗ nào bỏ sẽ làm hỏng trận đấu hoặc khóa cả tính năng thì vẫn chạy, ghi ở mục 2 và 3 để Phan quyết.
+
+## 1. Đã bỏ hoặc để trống
+
+| Phần | Trước | Nay | Đã tìm ở đâu |
+| --- | --- | --- | --- |
+| Hệ số hàng trước, hàng sau | x0,7 và x0,9 | không có | client, bảng dữ liệu, hướng dẫn chính thức |
+| Hồi máu tăng theo cấp | +1% mỗi cấp | không có, chỉ theo chữ của chiêu | chữ của chiêu |
+| Trần tỉ lệ bạo kích | 50% | 100% | hướng dẫn cũ ghi có người đạt 70% và hơn: http://www.lequ.com/mlxt/201010/7943.html |
+| Cánh 4191 trong Túi Quà Hắc Nhân Mã (4190) | 5% | không ra | chữ của túi chỉ nói "có thể" |
+| Độc theo cấp quái: Gai Hút Máu 2307, Phong Chi Phệ 3050 | không gây gì | vẫn trống | chữ chỉ ghi "tùy cấp độ quái" |
+| Độc không ghi số: Kỳ Dị Băng Xuyên 3190, Phệ Tâm Kịch Độc 3193, Băng Hoại 3207, Hắc Thủ Ấn 1359, Cổ Độc 1360, Minh Hỏa 1636 | không gây gì | vẫn trống | chữ của trạng thái và của chiêu |
+| Tà Hoả 868, chiêu của boss | không có tác dụng | vẫn trống: "giảm 180 điểm ma pháp" không rõ là MP hay công ma pháp | như trên |
+| Liên kích, phản kích gốc của pet (`prop_combo` 35 của Hắc Nhân Mã, Thỏ Baby) | không dùng | vẫn không dùng, vì không rõ đơn vị | bảng quái |
+| Kỹ năng thần thú không có số | chưa đưa vào | chưa đưa vào | `divine-pet-blank-stats.md`, `divine-pet-proposed-stats.md` |
+
+## 2. Trận đấu: tạm giữ vì bỏ đi thì không đánh được
+
+Chờ Phan quyết từng dòng.
+
+| Số | Đang dùng | Vì sao chưa bỏ |
+| --- | --- | --- |
+| Máu quái thường ở map | theo bảng máu 22 boss năm 2010, các con khác suy ra | bỏ thì quái không có máu |
+| Thang phòng ngự | 300 + 5 x cấp; với quái lấy số lớn hơn giữa nó và công của người đánh | công thức gốc chỉ được mô tả bằng lời |
+| Sát thương theo cấp | +2% mỗi cấp | là một phần của công thức trên |
+| Dao động sát thương | 90 đến 110% | như trên |
+| Đòn liên kích, đòn phản kích | 60% và 50% của đòn thường | bản gốc có hai đòn này nhưng không ghi độ mạnh |
+| Hệ khắc nhau | x1,25 và x0,75 | bản gốc có khắc hệ, không ghi mức |
+| Trần né, trần giảm sát thương | 50% và 75% | bỏ trần giảm sát thương thì có người không mất máu |
+| SP mỗi lượt, mỗi đòn phải chịu | +5 và +5 | hướng dẫn nói có hồi, không ghi số |
+| Số hiệp tối đa | 30 | bỏ thì trận có thể không dứt |
+| Bắt pet bằng tay | 20 + 65 x phần HP đã mất, trần 95, chia độ khó | bỏ thì không bắt được pet |
+| Quái chọn mục tiêu và chiêu | ngẫu nhiên | bảng dữ liệu không ghi |
+| Kinh nghiệm theo chênh cấp, tiền của quái | +5% và -10% mỗi cấp; cấp x 5 | bỏ thì sai lệch tốc độ lên cấp |
+| Chỉ số từ điểm cơ bản | 8,5 HP mỗi điểm thể chất, 4,07 MP, 2,57 thủ, 1,6 công | chưa tìm được nguồn |
+| Chiêu pet không ghi phần trăm | 100% | bỏ thì chiêu không gây sát thương |
+| Hình của từng chiêu | dự án chọn theo tên | cột hiệu ứng của bảng chiêu đều là 0 |
+
+## 3. Tính năng đang chạy bằng số ước lượng
+
+Danh sách theo tính năng: `night-2026-12-24-estimates.md`. Bỏ số thì tính năng đó đóng lại, nên đang giữ để không trái với yêu cầu mở đủ tính năng.
+
+- Hai chữ gốc không khớp nhau: Thổ Tân Ma Hoàn (2684) ghi 1000 x cấp, công thức chế (2657) ghi 100 x cấp. Đang dùng 100.
+
+## 4. Combo nguyên tố của Xạ Thủ (chuỗi nguyên tố)
+
+Trước 25/12 máy chủ không có phần này. Nay có ở `internal/domain/combat/element_chain.go`.
+
+- Bắn một chiêu có thể thắp một nguyên tố trên đầu. Lượt sau dùng chiêu đúng nguyên tố đó thì sát thương x1,8. Có bị động Linh Năng Minh Mẫn (3423) thì x2,2, và bạo kích từ 2 lên 2,5 lần. Nguồn: chữ của trạng thái 838.
+- Thứ tự: Địa, Thủy, Hỏa, Phong rồi lại Địa. Nguồn: chữ của chiêu và https://zhidao.baidu.com/question/404721194.
+- Lúc nào thắp được: lấy MP còn lại sau khi trả, chia cho 3. Phi Vũ cần dư 2, bốn chiêu nhóm nhỏ cần dư 1, năm chiêu nhóm lớn cần dư 0. Hướng dẫn trên liệt kê từng cấp; đối chiếu với MP trong bảng của mình thì khớp hết.
+- HP chia 4 dư 3 thì ra Quang. Người chơi kể lại, có người thấy ngoại lệ.
+- **Còn trống:** mức tăng tỉ lệ bạo kích khi đúng chuỗi; chiêu hệ Ám thắp nguyên tố nào (chỉ biết Tinh Hà Chấn Động cấp 4 ra Thủy); Nguyên Tố Xung Kích (5658 đến 5667) có theo quy tắc MP này không.
+
+Cách đọc do dự án chọn: Trúng Độc 2774 đến 2776 ("mỗi lượt tăng 10% sát thương trúng độc") được hiểu là mỗi lượt mất 10, 15, 20% sát thương của đòn đã gây độc, giống cách đọc của Tinh Linh Độc Đao.
+
+## 5. Khác bản gốc theo lời Phan, giữ nguyên
+
+Giờ boss, tỉ lệ chế đồ, quy tắc trang bị (thời trang vĩnh viễn, không mất độ bền, phân giải thấp hơn một cấp), 20 trang túi và kho, 40 ô túi pet, pet luôn trung thành 100 và thọ mệnh đầy, bản đồ kho báu mở tại chỗ, khóa pet, phản kích trả cả ma pháp và liên kích được, bỏ điểm thưởng (điểm cũ của nhân vật vẫn còn trong dữ liệu).

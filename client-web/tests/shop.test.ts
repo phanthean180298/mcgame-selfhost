@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { costOf, GOLD, SILVER, type Good, type Pay } from "../src/game/shop.ts";
+import { costOf, GOLD, isSold, POINT, SILVER, type Good, type Pay } from "../src/game/shop.ts";
 
 const bound: Pay = { silver: "moneyBind", gold: "goldBind" };
 const currencies = { 16: ["xP23", "Điểm Thất Tịch"] } as const;
@@ -12,4 +12,9 @@ test("a price is paid with the chosen money", () => {
 });
 test("some goods take only free money, whatever the player chose", () => {
   expect(costOf(good([[GOLD, 5]], 1), 1, { goldBind: 100, gold: 0 }, bound, currencies)[0]).toMatchObject({ key: "gold", enough: false });
+});
+test("bonus points and the medicines for loyalty and life are no longer sold", () => {
+  expect(isSold(good([[POINT, 30]]))).toBe(false);
+  expect(isSold([7, 0, 425, [[SILVER, 500]], 0, 0, []])).toBe(false);
+  expect(isSold(good([[SILVER, 40]]))).toBe(true);
 });

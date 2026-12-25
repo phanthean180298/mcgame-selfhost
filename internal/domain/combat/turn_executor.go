@@ -191,6 +191,7 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 	}
 
 	actions = append(actions, tp.finishSkill(actor, info, actions)...)
+	actions = append(actions, tp.lightElement(actor, sk)...)
 
 	if shouldTurnBackAfterStationarySkill(sk, needsMovement) {
 		actions = append(actions, buildTurnBackAction(tp.battle.CurrentRound, actor))

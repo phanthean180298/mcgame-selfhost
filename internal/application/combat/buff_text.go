@@ -146,6 +146,9 @@ func readBuff(rule *combat.BuffRule, buff *models.BuffTemplate, text, skillText 
 	case buffControl:
 		rule.Status = controlStatus[int(buff.State)]
 		rule.Resist, rule.Boost = stateRates[int(buff.State)].resist, stateRates[int(buff.State)].boost
+		if rule.Status == combat.StatusNormal {
+			readDamagePerRound(rule, text)
+		}
 	case buffSilence:
 		rule.Status = combat.StatusSilence
 	case buffRecover, buffRecoverLite:

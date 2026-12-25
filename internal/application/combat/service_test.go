@@ -1260,7 +1260,7 @@ func makeTestGameDataManagerWithClass(t *testing.T, classID int, aptStrength flo
 	return gm
 }
 
-func TestEndBattle_DrainsTenLifeFromOwnerSidePetParticipants(t *testing.T) {
+func TestEndBattle_KeepsTheLifeOfAPetFull(t *testing.T) {
 	petRepo := &testPetRepo{
 		pets: map[int64]*domainpet.Pet{
 			55: {
@@ -1299,8 +1299,8 @@ func TestEndBattle_DrainsTenLifeFromOwnerSidePetParticipants(t *testing.T) {
 	if err != nil {
 		t.Fatalf("FindByID(55) error = %v", err)
 	}
-	if drained.Life != 9990 {
-		t.Fatalf("pet Life after battle = %d, want 9990 (drained by 10)", drained.Life)
+	if drained.Life != domainpet.MaxLife {
+		t.Fatalf("pet Life after battle = %d, want it full", drained.Life)
 	}
 }
 
@@ -1340,7 +1340,7 @@ func TestEndBattle_DoesNotDrainLifeWhenNoOwnerSidePetParticipant(t *testing.T) {
 	}
 }
 
-func TestEndBattle_PetLifeClampedToZeroNotNegative(t *testing.T) {
+func TestEndBattle_FillsALowPetLife(t *testing.T) {
 	petRepo := &testPetRepo{
 		pets: map[int64]*domainpet.Pet{
 			77: {
@@ -1379,8 +1379,8 @@ func TestEndBattle_PetLifeClampedToZeroNotNegative(t *testing.T) {
 	if err != nil {
 		t.Fatalf("FindByID(77) error = %v", err)
 	}
-	if clamped.Life != 0 {
-		t.Fatalf("pet Life = %d, want 0 (clamped, not negative)", clamped.Life)
+	if clamped.Life != domainpet.MaxLife {
+		t.Fatalf("pet Life = %d, want it full", clamped.Life)
 	}
 }
 
@@ -1444,7 +1444,7 @@ func TestStartPVEBattleWithTemplate_ZeroLifeFollowingPetDoesNotEnterBattle(t *te
 	}
 }
 
-func TestEndBattle_ZeroLifePetDrainedByParticipantEntityIDNotActivePet(t *testing.T) {
+func TestEndBattle_FillsTheLifeOfThePetThatFoughtNotTheFollower(t *testing.T) {
 	petRepo := &testPetRepo{
 		pets: map[int64]*domainpet.Pet{
 			91: {
@@ -1493,8 +1493,8 @@ func TestEndBattle_ZeroLifePetDrainedByParticipantEntityIDNotActivePet(t *testin
 	if err != nil {
 		t.Fatalf("FindByID(91) error = %v", err)
 	}
-	if actualBattlePet.Life != 40 {
-		t.Fatalf("actual battle pet Life = %d, want 40 (50 - 10 drain)", actualBattlePet.Life)
+	if actualBattlePet.Life != domainpet.MaxLife {
+		t.Fatalf("actual battle pet Life = %d, want it full", actualBattlePet.Life)
 	}
 
 	bystander, err := petRepo.FindByID(context.Background(), 92)

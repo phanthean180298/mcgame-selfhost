@@ -10,9 +10,10 @@ import (
 )
 
 var (
-	roundWords    = regexp.MustCompile(`mỗi lượt|sau mỗi|mỗi hiệp|liên tục|duy trì giảm|trong \d+ lượt|giới hạn hp mục tiêu`)
+	roundWords    = regexp.MustCompile(`mỗi lượt|sau mỗi|mỗi hiệp|liên tục|duy trì giảm|trong \d+ lượt|giới hạn hp (?:của )?mục tiêu`)
 	dotSpell      = regexp.MustCompile(`(?:(\d+(?:[.,]\d+)?)\s*(?:lần|x)?\s*(?:sát thương ma pháp|tấn công ma pháp|công mp|x công mp))|bằng công mp`)
 	dotSpirit     = regexp.MustCompile(`(\d+)% điểm (?:thần|tinh thần)`)
+	dotGrowing    = regexp.MustCompile(`mỗi lượt tăng (\d+)% sát thương trúng độc`)
 	dotFlat       = regexp.MustCompile(`giảm (\d+) (?:điểm )?hp`)
 	dotCap        = regexp.MustCompile(`tối đa bằng (?:x(\d+) công vl|công vl x(\d+))`)
 	dotLife       = regexp.MustCompile(`(\d+(?:[.,]\d+)?)\s*%\s*(?:lượng |giới hạn |tối đa )*(?:hp|máu)`)
@@ -34,6 +35,10 @@ func readDamagePerRound(rule *combat.BuffRule, text string) {
 	}
 	if m := dotMana.FindStringSubmatch(text); m != nil && roundWords.MatchString(text) {
 		rule.DotMana = number(m[1])
+		return
+	}
+	if m := dotGrowing.FindStringSubmatch(text); m != nil {
+		rule.DotOfHit = number(m[1])
 		return
 	}
 	if m := dotCap.FindStringSubmatch(text); m != nil {

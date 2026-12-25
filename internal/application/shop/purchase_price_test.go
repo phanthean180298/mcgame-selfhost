@@ -117,14 +117,13 @@ func TestBuySystemItemMulti_RefusesASlotWithoutGoldOrPointPrice(t *testing.T) {
 	}
 }
 
-func TestBuyItem_ChargesPointsWhenTheSlotIsPricedInPoints(t *testing.T) {
-	service, _, _ := newPricedShop(t)
-	result, err := service.BuyItem(context.Background(), 1, 7, 1)
-	if err != nil {
-		t.Fatal(err)
+func TestBuyItem_BonusPointsBuyNothing(t *testing.T) {
+	service, itemRepo, _ := newPricedShop(t)
+	if _, err := service.BuyItem(context.Background(), 1, 7, 1); !errors.Is(err, ErrNotForSale) {
+		t.Fatalf("error = %v, want ErrNotForSale", err)
 	}
-	if result.Cost != 30 || result.NewMoney != 20 {
-		t.Fatalf("cost=%d left=%d, want 30, 20", result.Cost, result.NewMoney)
+	if len(itemRepo.items) != 0 {
+		t.Fatalf("items = %d, want 0", len(itemRepo.items))
 	}
 }
 

@@ -54,6 +54,7 @@ const (
 	EffectFreshStart
 	EffectCheapSpirit
 	EffectSharePain
+	EffectElementChain
 )
 
 const (

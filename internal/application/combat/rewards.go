@@ -524,4 +524,3 @@ func splitReward(total int64, recipients int) int64 {
 	return total / int64(recipients)
 }
 
-const petBattleLifeDrain = 10

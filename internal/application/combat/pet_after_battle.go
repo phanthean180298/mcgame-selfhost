@@ -1,4 +1,4 @@
-// What a battle leaves on the pets that fought for the players: a bit of their life meter is gone, and
+// What a battle leaves on the pets that fought for the players: their life meter stays full (the owner, 25 December 2026) and
 // they keep the health and mana they ended with, as the character does. So medicine taken in the battle
 // counts, and wounds stay until they are healed. A fallen pet gets up with 1 point, because a stored 0
 // means "never set" and would fill it up.
@@ -8,6 +8,7 @@ import (
 	"context"
 
 	domcombat "mcgame-server/internal/domain/combat"
+	domainpet "mcgame-server/internal/domain/pet"
 
 	"go.uber.org/zap"
 )
@@ -27,7 +28,7 @@ func (s *Service) settlePets(ctx context.Context, battle *domcombat.Battle) {
 			continue
 		}
 
-		pet.Life = max(0, pet.Life-petBattleLifeDrain)
+		pet.Life = domainpet.MaxLife
 		if p.MaxHP > 0 {
 			pet.CurrentHP = max(1, p.CurrentHP)
 			pet.CurrentMP = max(1, p.CurrentMP)

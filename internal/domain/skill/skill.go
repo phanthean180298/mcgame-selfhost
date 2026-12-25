@@ -58,6 +58,9 @@ type SkillTemplate struct {
 	RequiredClass int
 	MaxLevel      int
 	Description   string
+	Element       int
+	Chain         ChainKind
+	DarkLights    int
 }
 
 type CharacterSkill struct {

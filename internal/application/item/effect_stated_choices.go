@@ -1,11 +1,10 @@
 // Bags whose original text names the things to choose from, one of them for each bag, and bags that hold
 // one pet of a stated quality. The quality is ten times the number in the text. The original says a pet bag
-// may also hold something more but gives no odds: extraChancePercent is this server's own number.
+// may also hold something more but gives no odds, so it is not given until a source for the odds is found: 4190 may hold the wings 4191.
 package item
 
 import (
 	"context"
-	"math/rand/v2"
 
 	"mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
@@ -14,8 +13,7 @@ import (
 )
 
 const (
-	gearTableType      = 19
-	extraChancePercent = 5
+	gearTableType = 19
 )
 
 var statedItemChoices = map[int][]int{
@@ -30,12 +28,12 @@ var statedItemChoices = map[int][]int{
 
 var statedGearChoices = map[int][]int{3961: {1847, 1846}}
 
-type statedPet struct{ creature, quality, extra int }
+type statedPet struct{ creature, quality int }
 
 var statedPets = map[int]statedPet{
-	4190: {1672, 15, 4191},
-	3254: {1088, 15, 0}, 3731: {824, 25, 0}, 3732: {1120, 25, 0}, 3733: {1000, 25, 0}, 3735: {1122, 25, 0},
-	4605: {1671, 25, 0}, 4840: {728, 15, 0}, 6297: {2246, 15, 0}, 7036: {2292, 15, 0},
+	4190: {1672, 15},
+	3254: {1088, 15}, 3731: {824, 25}, 3732: {1120, 25}, 3733: {1000, 25}, 3735: {1122, 25},
+	4605: {1671, 25}, 4840: {728, 15}, 6297: {2246, 15}, 7036: {2292, 15},
 }
 
 type statedChoiceEffectHandler struct {
@@ -57,7 +55,7 @@ func (h *statedChoiceEffectHandler) Apply(ctx context.Context, _ *UseContext, ch
 		if h.service == nil || h.service.petService == nil {
 			return nil, pkgerrors.ErrCannotUseItem
 		}
-		return h.givePet(ctx, char.ID, pet, it.IsBound)
+		return h.givePet(ctx, char.ID, pet)
 	}
 	result.ConsumeItem = false
 	result.GiftBox = &GiftBoxData{GetNum: 1}
@@ -70,23 +68,12 @@ func (h *statedChoiceEffectHandler) Apply(ctx context.Context, _ *UseContext, ch
 	return result, nil
 }
 
-func (h *statedChoiceEffectHandler) givePet(ctx context.Context, charID int64, pet statedPet, bound bool) (*ItemEffectResult, error) {
-	extra := []bagRewardSpec{{TemplateID: pet.extra, ItemType: domainitem.ItemTypeConsumable, Count: 1, IsBound: bound}}
-	if pet.extra > 0 {
-		if err := h.service.ensureBagCapacityForRewards(ctx, charID, extra); err != nil {
-			return nil, err
-		}
-	}
+func (h *statedChoiceEffectHandler) givePet(ctx context.Context, charID int64, pet statedPet) (*ItemEffectResult, error) {
 	pets, err := h.service.petService.ContractPetsWithQuality(ctx, charID, []int{pet.creature}, pet.quality)
 	if err != nil {
 		return nil, err
 	}
 	result := NewEffectResult()
-	if pet.extra > 0 && rand.IntN(100) < extraChancePercent {
-		if won, err := h.service.grantSpecs(ctx, charID, extra); err == nil {
-			result = won
-		}
-	}
 	result.Pets = pets
 	return result, nil
 }

@@ -2,6 +2,7 @@
 
 // Decides what a purchase request refers to. The client only ever sends TBL_SHOP_SLOT ids, so an id that is
 // not a slot is refused: treating it as an item template id would sell items that no shop lists.
+// Bonus points no longer buy anything, as the owner decided on 25 December 2026; the points a character has are kept.
 package shop
 
 import (
@@ -17,7 +18,7 @@ func (s *shopService) resolveSystemShopSlot(identifier int) (*models.ShopSlotTem
 	}
 
 	slot := s.gameDataRec.GetShopSlot(identifier)
-	if slot == nil || int(slot.Sid) == vipShopSID || isSpecialPriceMissing(slot) {
+	if slot == nil || int(slot.Sid) == vipShopSID || isSpecialPriceMissing(slot) || isPointPricedOnly(slot) {
 		return nil, fmt.Errorf("shop slot %d: %w", identifier, ErrNotForSale)
 	}
 	if int(slot.Type) != 19 {

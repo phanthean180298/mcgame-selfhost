@@ -2,7 +2,7 @@
 import "./shopPanel.css";
 import type { Owned } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
-import { costOf, GOLD, POINT, PURSES, purseOf, SILVER, type Good, type Purse, type Shops } from "../game/shop.ts";
+import { costOf, GOLD, isSold, PURSES, purseOf, SILVER, type Good, type Purse, type Shops } from "../game/shop.ts";
 import { attempt } from "./ask.ts";
 import { CartPanel } from "./cartPanel.ts";
 import { number, shops } from "./data.ts";
@@ -89,7 +89,8 @@ export class ShopPanel {
     shops().then((all) => {
       if (turn !== this.turn) return;
       [this.shop, this.currencies] = [shop, all.currencies];
-      this.pages = shop === 0 ? new Map([...all.big, [SEARCH, uniqueOf(all.big.flatMap(([, list]) => list))]]) : new Map([["", all.people[shop] ?? []]]);
+      const big = all.big.map(([name, list]) => [name, list.filter(isSold)] as const).filter(([, list]) => list.length > 0);
+      this.pages = shop === 0 ? new Map([...big, [SEARCH, uniqueOf(big.flatMap(([, list]) => list))]]) : new Map([["", (all.people[shop] ?? []).filter(isSold)]]);
       this.word.value = "";
       const upright = matchMedia(UPRIGHT).matches;
       this.shape = shop === 0 ? (upright ? BIG_UPRIGHT : BIG) : upright ? SMALL_UPRIGHT : SMALL;
@@ -195,7 +196,7 @@ export class ShopPanel {
   private price(kind: number, each: number, onlyFree: boolean): HTMLElement {
     const [key, name] = purseOf(kind, onlyFree, this.session.pay, this.currencies);
     const words = number.format(each);
-    return make("span", "price", ...(key in PURSES || key === "point" ? [Object.assign(make("i", `coin ${key}`), { title: name }), words] : [`${words} ${name}`]));
+    return make("span", "price", ...(key in PURSES ? [Object.assign(make("i", `coin ${key}`), { title: name }), words] : [`${words} ${name}`]));
   }
   /** One press chooses, two quick ones ask how many to buy, as in the original. What a thing is stands under the mouse, or after a long press. */
   private press(one: Offer, plate: HTMLElement): void {
@@ -224,13 +225,13 @@ export class ShopPanel {
   private purses(): readonly HTMLElement[] {
     const goods = this.pages.get(this.tab) ?? [];
     const kinds = [...new Set(goods.flatMap(([, , , prices]) => prices.map(([kind]) => kind)))];
-    if (this.big && this.shape === BIG) return [this.payRow("goldBind", "K.ph", 0), this.payRow("gold", "Vcoin", 25), ...this.pointRow(50)];
+    if (this.big && this.shape === BIG) return [this.payRow("goldBind", "K.ph", 0), this.payRow("gold", "Vcoin", 25)];
     const rows: HTMLElement[] = [];
     if (this.big || kinds.includes(GOLD)) rows.push(this.purse("goldBind", true), this.purse("gold", true));
     if (kinds.includes(SILVER)) rows.push(this.purse("moneyBind", true), this.purse("money", true));
     const own = kinds.filter((kind) => kind > 0).map((kind) => purseOf(kind, true, this.session.pay, this.currencies));
     if (own.length > 0) return [...rows, ...own.map(([key, name]) => this.purse(key, false, name))];
-    return this.big || kinds.includes(POINT) ? [...rows, this.purse("point", false, "Điểm")] : rows;
+    return rows;
   }
   /** The three rows of money of the big shop. The words choose the money too. */
   private payRow(key: Purse, words: string, top: number): HTMLElement {
@@ -240,12 +241,9 @@ export class ShopPanel {
     pay.title = `Trả bằng ${name}`;
     return at(make("p", "", at(Object.assign(make("i", `coin ${key}`), { title: name }), 0, 3), at(make("b", "field", number.format(Number(session.self[key] ?? 0))), 22, 1, 45, 18), at(pay, 76, 2)), 0, top, 125, 20);
   }
-  private pointRow(top: number): readonly HTMLElement[] {
-    return [at(make("p", "", at(Object.assign(make("i", "coin point"), { title: "Điểm thưởng" }), 0, 3), at(make("b", "field", number.format(Number(this.session.self.point ?? 0))), 22, 1, 45, 18), line("Đổi điểm thưởng", [65, 0, 62, 19], { color: "#fffcad" })), 0, top, 125, 20)];
-  }
   private purse(key: string, choice: boolean, name = PURSES[key]!): HTMLElement {
     const { session } = this;
-    const words = key in PURSES || key === "point" ? [Object.assign(make("i", `coin ${key}`), { title: name })] : [];
+    const words = key in PURSES ? [Object.assign(make("i", `coin ${key}`), { title: name })] : [];
     const field = make("b", "field", number.format(Number(session.self[key] ?? 0)));
     if (!choice) return make("p", "purse", ...words, field, make("span", "", name));
     const one = tick(name, session.pay.silver === key || session.pay.gold === key, () => void attempt(session, this.tell, session.payWith(key as Purse).then(this.drawMoney), "Chưa đổi được cách trả."));

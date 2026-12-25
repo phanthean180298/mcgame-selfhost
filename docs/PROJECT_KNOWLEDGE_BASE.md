@@ -259,3 +259,4 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Art direction](art-direction/NOSTALGIA_DNA.md) — remaster rules, colours, asset steps, checklist, and the shared panel values (`art-direction/UI_VALUES.md`).
 - [Redrawing a map](art-direction/REDRAW_MAP.md) — the `redraw-map` skill: all steps, tools and prompts for one whole map; which maps are done.
 - [Automatic player (Tự động)](memory/auto-play.md) — client-web plays main and side quests, Trừ Ma, Trị An and Tu Luyện by itself: planner, runner, window, stop rules, limits.
+- [Số còn thiếu so với bản gốc](memory/missing-original-numbers.md): phần để trống, phần tạm giữ chờ Phan, combo nguyên tố

@@ -84,22 +84,20 @@ Có nguồn và đã theo (`magic_blow.go`):
 - Liên kích chỉ theo đòn vật lý. Chiêu ma pháp chỉ liên kích khi chữ của nó ghi vậy (60711, 71051).
 - Khác hướng dẫn theo lời Phan (25/12): phản kích trả cả đòn ma pháp, và đòn phản cũng liên kích được. Hướng dẫn chỉ ghi phản kích khi bị đánh vật lý.
 - Bạo kích: gấp 2 lần đòn thường, nhân với (1 + thuộc tính sát thương bạo kích). Nguồn: hướng dẫn 2009; chữ của bùa 838 (sát thương do bạo kích tăng từ 1 lần đến 1,5 lần) cũng khớp. Trước 25/12/2026 là 1,5 lần. Đổi lại ở một số: `CriticalBlow` trong `damage.go`.
-- Chữ của bùa 838 còn ghi sát thương do chuỗi nguyên tố từ 0,8 đến 1,2 lần; chưa rõ nó nói về phần nào.
+- Chữ của bùa 838 còn ghi sát thương do chuỗi nguyên tố từ 0,8 đến 1,2 lần: xem mục 4 của `missing-original-numbers.md`.
 
 Tự đặt, không có nguồn:
 
 | Số | Giá trị | Chỗ |
 | --- | --- | --- |
-| Hệ số vị trí | đòn cận chiến vào hàng sau x0,7, đòn xa x0,9. Hệ số x1,1 cho hàng trước không bao giờ chạy. Bỏ đi thì đòn cận chiến vào hàng sau đau hơn 43%, đòn xa 11%. Chờ Phan | `getPositionModifier` |
 | Thang phòng ngự | 300 + 5 x cấp; với quái thì lấy số lớn hơn giữa nó và công của người đánh (Phan duyệt 25/12) | `defenseReduction` |
 | Theo cấp người đánh | +2% sát thương mỗi cấp | `damage.go` |
 | Dao động | 90% đến 110% | `damage.go` |
 | Đòn liên kích, đòn phản kích | 60%, 50% | `damage.go` |
-| Trần né, bạo kích, giảm sát thương | 50%, 50%, 75% | `damage.go` |
+| Trần né, giảm sát thương | 50%, 75% | `damage.go` |
 | Máu quái thường và quái Mạnh ở map | 22 boss map theo bảng máu người chơi bản gốc ghi năm 2010 (lequ.com); các con khác: thể chất x tư chất x `life` x 0,4 mỗi cấp, chỉnh theo bảng đó. Quái thường không có bảng riêng nên vẫn là suy luận | `wild_stats.go` |
 | Hệ khắc nhau | x1,25 và x0,75 | `getElementModifier` |
 | SP | mang vào tối đa 80, +5 mỗi hiệp, +5 mỗi đòn | `spirit.go` |
-| Hồi máu | +1% mỗi cấp | chiêu hồi phục |
 | Bắt pet | 20 + 65 x phần HP đã mất, trần 95, chia cho độ khó | `catch.go` |
 | Kinh nghiệm theo chênh cấp | +5% mỗi cấp quái cao hơn, -10% mỗi cấp thấp hơn | `damage.go` |
 | Tiền của quái | cấp x 5 | phần thưởng trận |

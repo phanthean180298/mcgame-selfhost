@@ -26,6 +26,10 @@ export function purseOf(kind: number, unbound: boolean, pay: Pay, currencies: Sh
   const key = kind === SILVER ? (unbound ? "money" : pay.silver) : unbound ? "gold" : pay.gold;
   return [key, PURSES[key]!];
 }
+/** Medicines for the loyalty and the life of pets. Both are always full. */
+const RETIRED: ReadonlySet<number> = new Set([425, 426, 427, 1534]);
+/** What is still sold: bonus points buy nothing any more. */
+export const isSold = ([, equipment, template, prices]: Good): boolean => !(equipment === 0 && RETIRED.has(template)) && !prices.some(([kind]) => kind === POINT);
 export interface Cost { readonly key: string; readonly name: string; readonly amount: number; readonly enough: boolean }
 export const costOf = ([, , , prices, unbound]: Good, count: number, self: Dict, pay: Pay, currencies: Shops["currencies"]): readonly Cost[] => prices.map(([kind, each]) => {
   const [key, name] = purseOf(kind, unbound === 1, pay, currencies);

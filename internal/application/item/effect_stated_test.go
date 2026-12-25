@@ -133,26 +133,13 @@ func TestStatedThings_NoItemHasTwoRules(t *testing.T) {
 	}
 }
 
-func TestPetBag_GivesThePetAndSometimesTheExtra(t *testing.T) {
-	won := 0
-	for range 400 {
-		svc := NewService(newItemServiceTestRepo(), zap.NewNop())
-		grower := &fakeGrower{pet: &domainpet.Pet{ID: 1}}
-		svc.SetPetService(grower)
-		h := &statedChoiceEffectHandler{service: svc}
-		result, err := h.Apply(context.Background(), nil, &character.Character{ID: 1}, &domainitem.Item{IsBound: true}, statedTpl(4190))
-		if err != nil || len(result.Pets) != 1 || !result.ConsumeItem {
-			t.Fatalf("result %+v, err %v", result, err)
-		}
-		if len(result.GrantedItems) > 0 {
-			won++
-			if got := result.GrantedItems[0]; got.TemplateID != 4191 || !got.IsBound {
-				t.Fatalf("extra = %+v", got)
-			}
-		}
-	}
-	if won == 0 || won > 100 {
-		t.Fatalf("extra came %d times in 400", won)
+func TestPetBag_GivesThePetAndNothingWithoutKnownOdds(t *testing.T) {
+	svc := NewService(newItemServiceTestRepo(), zap.NewNop())
+	svc.SetPetService(&fakeGrower{pet: &domainpet.Pet{ID: 1}})
+	h := &statedChoiceEffectHandler{service: svc}
+	result, err := h.Apply(context.Background(), nil, &character.Character{ID: 1}, &domainitem.Item{IsBound: true}, statedTpl(4190))
+	if err != nil || len(result.Pets) != 1 || !result.ConsumeItem || len(result.GrantedItems) != 0 {
+		t.Fatalf("result %+v, err %v", result, err)
 	}
 }
 

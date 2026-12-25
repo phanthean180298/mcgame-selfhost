@@ -112,6 +112,7 @@ func (r *PetRepository) FindByID(ctx context.Context, id int64) (*pet.Pet, error
 		return nil, pkgerrors.Wrap(err, "failed to find pet by ID")
 	}
 
+	p.Life = pet.MaxLife
 	if len(propertyJSON) > 0 {
 		if err := json.Unmarshal(propertyJSON, &p.Property); err != nil {
 			p.Property = make(map[string]interface{})
@@ -153,6 +154,7 @@ func (r *PetRepository) FindFollowingPet(ctx context.Context, characterID int64)
 		return nil, pkgerrors.Wrap(err, "failed to find following pet")
 	}
 
+	p.Life = pet.MaxLife
 	if len(propertyJSON) > 0 {
 		if err := json.Unmarshal(propertyJSON, &p.Property); err != nil {
 			p.Property = make(map[string]interface{})
@@ -227,6 +229,7 @@ func (r *PetRepository) scanPets(rows pgx.Rows) ([]*pet.Pet, error) {
 			return nil, pkgerrors.Wrap(err, "failed to scan pet row")
 		}
 
+		p.Life = pet.MaxLife
 		if len(propertyJSON) > 0 {
 			if err := json.Unmarshal(propertyJSON, &p.Property); err != nil {
 				p.Property = make(map[string]interface{})

@@ -8,6 +8,8 @@
 // the original's formula; the owner approved the second on 25 December 2026. Between players it ended duels in 1 to 7 rounds.
 // Chain and counter use their whole chance up to 100%: the client names no limit. The strength of the extra blow is self-made.
 // CriticalBlow is how many times a plain blow a critical one is: the guide of the original says twice (https://mc.lezi.com/info.php?id=1743).
+// The place of a fighter changes no damage and the level of a healer adds nothing: the original names no such number.
+// Critical blows have no limit below 100%: a guide of the original speaks of 70% and more (http://www.lequ.com/mlxt/201010/7943.html).
 // Element advantage cycle (Wuxing): Metal(1)->Wood(4)->Earth(5)->Water(2)->Fire(3)->Metal(1).
 package combat
 
@@ -23,13 +25,8 @@ const (
 	RowMiddle = 1
 	RowBack   = 2
 
-	FrontRowDamageBonus    = 1.1
-	BackRowDamageReduction = 0.9
-	MeleeBackRowPenalty    = 0.7
-	RangedFrontRowPenalty  = 0.9
-
 	MaxDodgeChance       = 0.5
-	MaxCritChance        = 0.5
+	MaxCritChance        = 1.0
 	MaxReduceHurtPercent = 0.75
 	MaxTriggerChance     = 1.0
 	ComboDamageMulti     = 0.6
@@ -52,7 +49,6 @@ type DamageResult struct {
 	IsCounter        bool
 	IsCombo          bool
 	CounterDamage    int
-	PositionModifier float64
 	State            map[string]interface{}
 }
 
@@ -93,9 +89,6 @@ func CalculateHealing(caster *Participant, sk *skill.SkillTemplate) int {
 	baseHeal := float64(sk.BaseDamage)
 	bonus := float64(caster.MagicAttack) * sk.Multiplier
 	heal := baseHeal + bonus
-
-	levelBonus := 1.0 + float64(caster.Level)*0.01
-	heal *= levelBonus
 
 	variance := 0.9 + rand.Float64()*0.2
 	heal *= variance
@@ -202,10 +195,6 @@ func CalculateDamageWithPosition(attacker, defender *Participant, sk *skill.Skil
 		return result
 	}
 
-	posModifier := getPositionModifier(attacker, defender, sk)
-	result.PositionModifier = posModifier
-	result.Damage = int(float64(result.Damage) * posModifier)
-
 	if result.Damage < 1 {
 		result.Damage = 1
 	}
@@ -296,34 +285,6 @@ func defenseReduction(attacker, defender *Participant, defense float64, isMagic 
 	}
 	scale = max(scale, float64(own))
 	return scale / (scale + defense)
-}
-
-func getPositionModifier(attacker, defender *Participant, sk *skill.SkillTemplate) float64 {
-	modifier := 1.0
-
-	attackerRow := GetRowForSide(attacker.Position, attacker.Side)
-	defenderRow := GetRowForSide(defender.Position, defender.Side)
-
-	if attackerRow == RowFront {
-		modifier *= FrontRowDamageBonus
-	}
-
-	isRanged := sk != nil && sk.Range > 1
-	isMelee := !isRanged
-
-	if defenderRow == RowBack {
-		if isMelee {
-			modifier *= MeleeBackRowPenalty
-		} else {
-			modifier *= BackRowDamageReduction
-		}
-	}
-
-	if isRanged && defenderRow == RowFront {
-		modifier *= RangedFrontRowPenalty
-	}
-
-	return modifier
 }
 
 func getRow(position int) int {

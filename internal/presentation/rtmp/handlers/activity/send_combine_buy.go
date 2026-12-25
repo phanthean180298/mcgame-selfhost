@@ -289,12 +289,6 @@ func applySendCombineCost(characterState *domainchar.Character, currency string,
 		}
 		characterState.Honor -= int(cost)
 		return "honor", characterState.Honor, float64(characterState.Honor), nil
-	case "integral":
-		if int64(characterState.ShopGold) < cost {
-			return "", nil, 0, pkgerrors.ErrInsufficientFunds
-		}
-		characterState.ShopGold -= int(cost)
-		return "shopGold", characterState.ShopGold, float64(characterState.ShopGold), nil
 	default:
 		return "", nil, 0, pkgerrors.ErrInvalidInput
 	}
