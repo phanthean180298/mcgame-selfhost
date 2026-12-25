@@ -20,6 +20,8 @@ The side button "Auto" of client-web opens a window that plays quests by itself.
 | Rèn Luyện Pet | loop 5, NPC 280, 20 rounds | 50 |
 | Bang hội | loop 2, NPC 1069, 15 rounds, needs a guild | 30 |
 | 200 Vòng | loop 9, NPC 48, 200 rounds | 70 |
+| Boss cao cấp | handbook, strong bosses, 8 hours of rest each | by boss |
+| Boss Sổ Tay | handbook, 2 or 4 tries a day each | by boss |
 
 Within a program: hand in, then go on with an open quest, then take a new one, the nearest first.
 
@@ -32,7 +34,7 @@ Within a program: hand in, then go on with an open quest, then take a new one, t
 - The server drops a call repeated within 1.1 seconds, so calls of one kind are 1.3 seconds apart.
 - On foot only 6 maps can be reached from map 1; with paid guides 51 of 209.
 - Quests that ask for a crafted thing, for equipment, for a pet of high quality or for a rebirth level are left to the player.
-- `catchable` in TBL_CREATURE is the difficulty the original shows ("Độ khó bắt pet"), 0 means never. By hand the server still lets only difficulty 1 be caught.
+- `catchable` in TBL_CREATURE is the difficulty the original shows ("Độ khó bắt pet"), 0 means never. By hand the rate is divided by it.
 - `takeQuest` and `finishQuest` do not check the distance to the NPC on the server.
 
 ## Pets and shopping
@@ -41,3 +43,13 @@ Within a program: hand in, then go on with an open quest, then take a new one, t
 - Pets of a set quality (most of 200 Vòng) stay with the original odds and are left to the player.
 - The server hands in a pet of the wanted kind by itself. A quest that would take a pet the player had before the run is left out.
 - Missing things are bought only when the player ticks it, only for silver, and never twice for the same step.
+
+## Fights
+- `src/game/tactics.ts` chooses, `Fight.tactics` holds the choice while the automatic player runs. Without it, or without chosen skills, the last order given by hand is repeated as before.
+- Skills are used one after the other in the order of the window (page "Trong trận"), separately for the character and the pet. One without MP or SP, or without a target, is passed over. A skill for friends goes to the one with the smallest part of life left. The order is kept for each character under `auto-skills-<id>`.
+- The character takes medicine on its turn: for its own life first, then for the pet's, both below the chosen part, then mana below 20%. The level of the medicine is respected. The pet never spends its turn on medicine.
+
+## Handbook bosses
+- `src/game/handbook.ts` picks, `bossDailyGetData` is read before each fight and `bossDailyBattle` starts it. Bosses, tries and the rest of the strong ones are packed from `internal/domain/activity/boss_config.go`, so `pnpm pictures words` has to run after a change there.
+- Only bosses up to the player's level and at most 10 levels below it (the original lists those as "Có thưởng"), the highest first. It stops at the 16 fights a day the window shows; the server itself does not stop there. The strong ones come first because they share that number.
+- Chiến Thần, Ma Thần, Tà Thần and Tử Thần have no level in the data and are left to the player.

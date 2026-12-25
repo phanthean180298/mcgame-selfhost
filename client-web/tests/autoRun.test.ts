@@ -5,7 +5,7 @@ import { QuestState } from "../src/game/talk.ts";
 
 const [HOME, FIELD, GIVER, QUEST, CREATURE, NOTE] = [1, 2, 10, 100, 55, 300];
 const data: AutoData = {
-  quests: { [QUEST]: [2, 1, 0, 0, [], 0, [], [], GIVER, GIVER], [NOTE]: [9, 1, 0, 0, [], 0, [], [], -1, GIVER] }, foes: {}, drops: {}, rides: {}, people: { [GIVER]: [HOME, 400, 400, "A"] }, loops: {}, rounds: {}, bosses: {}, prey: { [QUEST]: [CREATURE] }, needs: { [NOTE]: [[Step.kill, CREATURE, 2]] }, sellers: {},
+  quests: { [QUEST]: [2, 1, 0, 0, [], 0, [], [], GIVER, GIVER], [NOTE]: [9, 1, 0, 0, [], 0, [], [], -1, GIVER] }, foes: {}, drops: {}, rides: {}, people: { [GIVER]: [HOME, 400, 400, "A"] }, loops: {}, rounds: {}, bosses: {}, prey: { [QUEST]: [CREATURE] }, needs: { [NOTE]: [[Step.kill, CREATURE, 2]] }, sellers: {}, handbook: { rest: 1000, bosses: [[900, 5, 2, "Gà"], [901, 4, 0, "Rồng"]] },
 };
 vi.mock("../src/ui/data.ts", () => ({
   autoData: () => Promise.resolve(data), questRow: () => Promise.resolve(["Diệt nấm"]),
@@ -43,7 +43,7 @@ function world(over: Readonly<Record<string, unknown>> = {}) {
 }
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
-const settings = { programs: ["main"], heal: 0.5, rides: false, buys: false } as const;
+const settings = { programs: ["main"], heal: 0.5, rides: false, buys: false, skills: { hero: [], pet: [] } } as const;
 
 test("a quest is taken, fought for and handed in, then the run ends", async () => {
   const { auto, calls, fight } = world();
@@ -103,4 +103,24 @@ test("a pet from before the run is never handed in", async () => {
   await vi.advanceTimersByTimeAsync(60_000);
   expect(calls).not.toContain("finish");
   expect(auto.words).toContain("Bỏ qua 1");
+});
+test("the bosses of the handbook are fought until no try is left", async () => {
+  let used = 0;
+  const { auto, fight } = world({ handbook: () => Promise.resolve({ used, total: 16, now: 1, each: { 900: { n: used } } }), fightHandbook: (id: number) => {
+    expect(id).toBe(900);
+    used += 1;
+    fight.fighting = true;
+    setTimeout(() => { fight.fighting = false; }, 2000);
+    return Promise.resolve();
+  } });
+  auto.start({ ...settings, programs: ["handbook"] });
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect([used, auto.state]).toEqual([2, "off"]);
+});
+test("a boss that cannot be fought is left out instead of asked for ever", async () => {
+  let asked = 0;
+  const { auto } = world({ handbook: () => Promise.resolve({ used: 0, total: 16, now: 1, each: {} }), fightHandbook: () => { asked += 1; return Promise.reject(new Error("Không được.")); } });
+  auto.start({ ...settings, programs: ["strong", "handbook"] });
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect([asked, auto.state]).toEqual([2, "off"]);
 });

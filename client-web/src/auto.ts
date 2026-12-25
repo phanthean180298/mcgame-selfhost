@@ -1,17 +1,20 @@
 /** Plays quests by itself: plans a step, walks or rides there, fights, hands in, and begins again. Every step is one the player could take by hand, and the server checks it in the same way. */
 import { freePlace, pagesOf } from "./game/bag.ts";
-import { canPlay, nextJob, reachFrom, THE_BOARD, waresOf, type AutoData, type Job, type Program, type Situation, type Wares } from "./game/auto.ts";
+import { Bosses, canPlay, nextJob, reachFrom, THE_BOARD, waresOf, type AutoData, type Job, type Program, type Situation, type Wares } from "./game/auto.ts";
+import type { Skill } from "./game/battle.ts";
+import { nextBoss } from "./game/handbook.ts";
 import { numberOf } from "./game/hero.ts";
 import { idOf, looksOf, numbersOf } from "./game/pets.ts";
 import { Step, type Ways } from "./game/quests.ts";
 import type { Session } from "./game/session.ts";
+import { NO_SKILLS, type Row, type Skills } from "./game/tactics.ts";
 import type { Fight } from "./fight.ts";
 import { autoData, questRow, roads, shops } from "./ui/data.ts";
 import { wordsOf } from "./ui/dom.ts";
 import type { Goal, Scene } from "./world/scene.ts";
 
 export type AutoState = "off" | "running" | "held";
-export interface Settings { readonly programs: readonly Program[]; /** Part of the life below which medicine is taken. */ readonly heal: number; readonly rides: boolean; /** Whether missing things may be bought for silver. */ readonly buys: boolean }
+export interface Settings { readonly programs: readonly Program[]; /** Part of the life below which medicine is taken. */ readonly heal: number; readonly rides: boolean; /** Whether missing things may be bought for silver. */ readonly buys: boolean; /** Skills for the fights, one after the other. */ readonly skills: Skills }
 
 const TICK = 300;
 const NEAR = 120;
@@ -41,7 +44,7 @@ export class Auto {
   words = "Chưa chạy.";
   log: readonly string[] = [];
   readonly changed = new Set<() => void>();
-  private settings: Settings = { programs: [], heal: 0.5, rides: true, buys: false };
+  private settings: Settings = { programs: [], heal: 0.5, rides: true, buys: false, skills: NO_SKILLS };
   private wares: Wares = new Map();
   /** Pets from before the run. A quest that would take one of them is left to the player. */
   private owned: ReadonlySet<number> = new Set();
@@ -49,6 +52,8 @@ export class Auto {
   private wasAuto = false;
   private skipped = new Set<number>();
   private closed = new Set<number>();
+  /** Bosses of the handbook that could not be fought in this run. */
+  private barred = new Set<number>();
   private readonly called = new Map<string, number>();
   private readonly fails = new Map<string, number>();
   private toldHunt: { readonly quest: number; readonly at: number } | undefined;
@@ -56,11 +61,14 @@ export class Auto {
 
   constructor(private readonly session: Session, private readonly scene: Scene, private readonly fight: Fight, private readonly tell: (words: string) => void) {}
 
+  get me(): string { return this.session.me; }
+  skills(row: Row): readonly Skill[] { return this.fight.usable(row); }
   start(settings: Settings): void {
     if (this.state !== "off") return;
     this.settings = settings;
     this.skipped = new Set();
     this.closed = new Set();
+    this.barred = new Set();
     this.fails.clear();
     this.owned = new Set(this.session.pets.keys());
     this.huntedSince = undefined;
@@ -80,6 +88,7 @@ export class Auto {
   private go(words: string): void {
     this.turn += 1;
     this.state = "running";
+    this.fight.tactics = this.settings;
     if (!this.fight.auto) this.fight.setAuto(true);
     this.say(words);
     void this.run(this.turn);
@@ -88,6 +97,7 @@ export class Auto {
     this.turn += 1;
     this.state = state;
     this.fight.wanted = undefined;
+    this.fight.tactics = undefined;
     this.stopHunt();
     if (this.fight.auto && !this.wasAuto) this.fight.setAuto(false);
     this.say(words);
@@ -115,6 +125,7 @@ export class Auto {
         this.fight.wanted = job.act === "catch" ? job.target : undefined;
         if (job.act !== "catch") this.stopHunt();
         if (job.act === "board") { await this.askBoard((id) => canPlay(id, data, hunts, now), turn); continue; }
+        if (job.act === "handbook") { await this.askHandbook(job.quest, data, turn); continue; }
         await this.attempt(job, data, ways, turn);
       }
     } catch (error) {
@@ -139,6 +150,27 @@ export class Auto {
       }
     }
     this.closed.add(THE_BOARD);
+  }
+  /** One boss at a time. The marks are read again before each, so the server alone counts. */
+  private async askHandbook(kind: number, data: AutoData, turn: number): Promise<void> {
+    this.say("Đang xem Sổ Tay Ma Thú…");
+    const { session } = this;
+    const marks = await this.ask("handbook", () => session.handbook());
+    if (turn !== this.turn) throw new Interrupted();
+    const boss = nextBoss(data.handbook, marks, kind === Bosses.strong, numberOf(session.self, "level"), this.barred);
+    if (!boss) { this.closed.add(kind); return; }
+    const [id, , , name] = boss;
+    this.say(`Khiêu chiến Sổ Tay: ${name}`);
+    try {
+      await this.ask("handbook fight", () => session.fightHandbook(id));
+      await this.until(() => this.fight.fighting, 5000, turn, false, `Không mở được trận với ${name}.`, true);
+    } catch (error) {
+      if (error instanceof Interrupted) throw error;
+      this.barred.add(id);
+      this.say(`${wordsOf(error)} Bỏ qua ${name}.`);
+      return;
+    }
+    await this.afterFight(turn);
   }
   private situation(data: AutoData, ways: Ways): Situation {
     const { session, scene } = this;
@@ -252,6 +284,7 @@ export class Auto {
         await this.hunt(job, name, turn);
         return false;
       case "board":
+      case "handbook":
         return true;
     }
   }

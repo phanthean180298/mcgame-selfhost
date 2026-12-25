@@ -6,9 +6,11 @@ import { choicesOf, type Choices } from "./bag.ts";
 import { PURSE_NUMBERS, type Pay, type Purse } from "./shop.ts";
 import { CHANGES, lying, Places, thingsOf, type Owned, type Things } from "./items.ts";
 import { refusalIn } from "./classes.ts";
+import { marksOf, type Marks } from "./handbook.ts";
 import { numberOf, type Draft } from "./hero.ts";
 import { From } from "./skills.ts";
 import { AURA_CHANGES, type Auras } from "./auras.ts";
+import { FIGHTS_WHILE_STILL, FINDINGS } from "./special.ts";
 import { keep, ROOMS, saidOf, whisperIn, whisperOf, type Line as Said, type OpenRoom } from "./chat.ts";
 import { isOn } from "./options.ts";
 import { settingsFor, type Quick } from "./quick.ts";
@@ -218,6 +220,12 @@ export class Session {
     line.on("onList", (...parts) => talks.menu(menuOf(parts)));
     line.on("onNpcMsg", (id, words) => talks.say(Number(id), plain(words)));
     for (const call of NOTICES) line.on(call, (words) => { this.notes += 1; talks.tell(plain(words)); this.hear({ room: "system", who: "", words: plain(words) }); });
+    for (const [call, find] of Object.entries(FINDINGS)) line.on(call, (value) => {
+      const words = find(value);
+      if (words === undefined) return;
+      talks.tell(words);
+      this.hear({ room: "system", who: "", words });
+    });
     line.on("onSay", (value) => this.hear(saidOf(value!)));
     line.on("onWisper", (value) => { if (isOn(this.settings.achat, true)) this.hear(whisperOf(value!, this.me)); });
     for (const [call, change] of Object.entries(AURA_CHANGES)) line.on(call, (value) => {
@@ -493,6 +501,7 @@ export class Session {
 
   startWalk(x: number, y: number, route: Route): void { this.line.send("udcr", { id: Number(this.me), route, x, y }); }
   endWalk(x: number, y: number, dir: number): void { this.line.send("udcp", x, y, x, y, dir, null); }
+  get fightsWhileStill(): boolean { return [...this.auras.values()].some(({ state }) => state === FIGHTS_WHILE_STILL); }
   /** Asks whether a monster waits here. The server decides, and starts the fight by itself. */
   lookForMonsters(x: number, y: number): void { this.line.send("cbom", x, y); }
   clickBoss(id: string): Promise<Value> { return this.line.ask("clickBoss", Number(id.replace("boss", ""))); }
@@ -528,6 +537,8 @@ export class Session {
   }
   /** Tells the server which quest the automatic player hunts a pet for, 0 for none. It then lets only that creature come, and the catch succeeds. */
   async huntFor(quest: number): Promise<void> { await this.line.ask("autoCatch", quest); }
+  async handbook(): Promise<Marks> { return marksOf(await this.line.ask("bossDailyGetData")); }
+  async fightHandbook(boss: number): Promise<void> { await this.line.ask("bossDailyBattle", boss); }
   /** Takes a quest by its place on the board. */
   async takeFromBoard(place: number): Promise<void> {
     if (!dict(await this.line.ask("takeCBQuest", place)).f) throw new Error("Bảng nhiệm vụ không giao nhiệm vụ này.");

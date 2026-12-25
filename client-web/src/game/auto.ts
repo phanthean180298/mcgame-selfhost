@@ -1,5 +1,6 @@
 /** Decides what the automatic player does next: which quest, at which place, and which way leads there. It only plans; the server checks every step as if the player had pressed the buttons. */
 import type { Dict } from "./battle.ts";
+import type { Handbook } from "./handbook.ts";
 import { numberOf } from "./hero.ts";
 import { Step, type Progress, type QuestStep, type Ways } from "./quests.ts";
 import { costOf, SILVER, type Good, type Pay, type Shops } from "./shop.ts";
@@ -27,6 +28,7 @@ export interface AutoData {
   readonly needs: Readonly<Record<string, readonly Need[]>>;
   /** Who sells, by shop. */
   readonly sellers: Readonly<Record<string, readonly number[]>>;
+  readonly handbook: Handbook;
 }
 export type Need = readonly [kind: number, target: number, count: number];
 /** Something a shop sells for silver, and the person who sells it. */
@@ -48,10 +50,12 @@ export type Hunts = Readonly<Record<string, readonly number[]>>;
 const [NEWCOMER, MAIN, WORLD, BOARD] = [1, 2, 4, 9];
 const STORIES: Readonly<Partial<Record<Program, readonly number[]>>> = { main: [NEWCOMER, MAIN], side: [WORLD], board: [BOARD] };
 export const Loops: Readonly<Partial<Record<Program, number>>> = { demon: 16, order: 4, training: 6, pets: 5, guild: 2, long: 9 };
-export const PROGRAMS = ["main", "side", "board", "demon", "order", "training", "pets", "guild", "long"] as const;
+export const PROGRAMS = ["main", "side", "board", "demon", "order", "training", "pets", "guild", "long", "strong", "handbook"] as const;
 export type Program = (typeof PROGRAMS)[number];
 /** Stands for the board among the loops that are closed. */
 export const THE_BOARD = 0;
+/** The same for the bosses of the handbook, strong ones first: both share the fights of a day. */
+export const Bosses: Readonly<Partial<Record<Program, number>>> = { strong: -1, handbook: -2 };
 const [ALL, ANY] = [1, 2];
 
 /** The next step towards a map: on foot through a gate, or with a guide. */
@@ -103,7 +107,8 @@ export type Job = { readonly quest: number; readonly map: number } & (
   | { readonly act: "hunt"; readonly target: number }
   | { readonly act: "catch"; readonly target: number }
   | { readonly act: "buy"; readonly npc: number; readonly good: Good; readonly count: number }
-  | { readonly act: "board" });
+  | { readonly act: "board" }
+  | { readonly act: "handbook" });
 export interface Situation {
   readonly map: number;
   readonly self: Dict;
@@ -177,6 +182,11 @@ export function nextJob(now: Situation, data: AutoData, hunts: Hunts): Job | und
   const nearest = (jobs: readonly Job[]): Job | undefined => [...jobs].sort((one, two) => reach.get(one.map)!.steps - reach.get(two.map)!.steps || one.quest - two.quest)[0];
   const placeOf = (npc: number): number | undefined => { const place = data.people[npc]?.[0]; return place !== undefined && reach.has(place) ? place : undefined; };
   for (const program of now.programs) {
+    const bosses = Bosses[program];
+    if (bosses !== undefined) {
+      if (closed.has(bosses)) continue;
+      return { act: "handbook", quest: bosses, map: now.map };
+    }
     const [loop, types] = [Loops[program], STORIES[program]];
     const belongs = (id: number): boolean => (loop === undefined ? types!.includes(data.quests[id]?.[0] ?? 0) : data.rounds[id] === loop);
     const mine = [...open.values()].filter(({ id }) => belongs(id));

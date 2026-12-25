@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AutoData, Boss, Need, QuestRule, Ride } from "../../src/game/auto.ts";
+import type { Handbook } from "../../src/game/handbook.ts";
 import { Step } from "../../src/game/quests.ts";
 import { ROOT, rowsOf, type Row } from "./names.ts";
 
@@ -31,6 +32,18 @@ function roundsOf(people: ReadonlyMap<string, Row>): { readonly bosses: Readonly
   const trials = [...code("loop_trial.go").matchAll(/^\s*(\d+): (\d+),/gm)].map(([, npc, quest]) => [quest!, [Number(npc)]] as const);
   return { bosses: Object.fromEntries(bosses), trials: Object.fromEntries(trials) };
 }
+/** The server alone knows how often each boss of the handbook may be fought, so that is read there too. */
+function handbookOf(people: ReadonlyMap<string, Row>): Handbook {
+  const code = readFileSync(join(ROOT, "internal/domain/activity/boss_config.go"), "utf8");
+  const hours = Number(/superBossRest = (\d+) \* time\.Hour/.exec(code)?.[1]);
+  const list = (name: string, tries: number): Handbook["bosses"] => {
+    const ids = [...(new RegExp(`${name} := \\[\\]int\\{([^}]*)\\}`).exec(code)?.[1] ?? "").matchAll(/\d+/g)].map(([id]) => id);
+    if (ids.length === 0) throw new Error(`No bosses called ${name} in boss_config.go.`);
+    return ids.flatMap((id) => { const row = people.get(id); return row ? [[Number(id), count(row.lv), tries, (row.name ?? "").replace(/\s*\(lv\d+\)$/i, "").trim()] as const] : []; });
+  };
+  if (!hours) throw new Error("No rest of the strong bosses in boss_config.go.");
+  return { rest: hours * 3_600_000, bosses: [...list("type1Normal2", 2), ...list("type1Normal4", 4), ...list("super", 0)] };
+}
 /** The place in the list is the number the server wants, so empty places count too. */
 function ridesOf(guides: readonly Row[], maps: ReadonlySet<string>): Readonly<Record<string, readonly Ride[]>> {
   const rides: Record<string, Ride[]> = {};
@@ -57,7 +70,8 @@ export function packAuto(save: (name: string, data: string) => void): void {
       pre.filter(({ kind }) => kind === ITEM).map(({ itemId, num }) => [count(itemId), Math.max(1, count(num))]),
       count(row.startNpc), count(row.finishNpc)];
   }
-  const { bosses, trials } = roundsOf(new Map(rowsOf("TBL_NPC").map((row) => [row.id!, row])));
+  const everyone = new Map(rowsOf("TBL_NPC").map((row) => [row.id!, row]));
+  const { bosses, trials } = roundsOf(everyone);
   const foes: Record<string, readonly number[]> = { ...trials };
   for (const { id, type, subType } of people) if (FIGHTERS.has(type!)) for (const quest of listed(subType)) foes[quest] = [...(foes[quest] ?? []), Number(id)];
 
@@ -86,7 +100,7 @@ export function packAuto(save: (name: string, data: string) => void): void {
   const guides = people.filter(({ type }) => type === TRAVEL);
   for (const { id } of guides) wanted.add(Number(id));
   const data: AutoData = {
-    quests: rules, foes, drops, loops, rounds, bosses, prey, sellers, needs: board, rides: ridesOf(guides, maps),
+    quests: rules, foes, drops, loops, rounds, bosses, prey, sellers, handbook: handbookOf(everyone), needs: board, rides: ridesOf(guides, maps),
     people: Object.fromEntries(people.filter(({ id }) => wanted.has(Number(id))).map(({ id, posMapId, posX, posY, name }) => [id!, [Number(posMapId), count(posX), count(posY), (name ?? "").trim()]])),
   };
   save("data/auto.json", JSON.stringify(data));
