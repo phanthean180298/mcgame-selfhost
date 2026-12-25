@@ -41,11 +41,21 @@ type Side struct {
 	Money       int64
 	Gold        int64
 	ItemIDs     []int64
+	ItemMarks   map[int64]string
+	PetIDs      []int64
+	PetMarks    map[int64]string
+}
+
+type PetMove struct {
+	FromID int64
+	ToID   int64
+	Pet    *domainpet.Pet
 }
 
 type Outcome struct {
 	ReceivedByCharacter map[int64][]*domainitem.Item
 	CurrencyByCharacter map[int64]TradeCurrency
+	PetMoves            []PetMove
 }
 
 type Exchanger interface {
@@ -102,6 +112,7 @@ type ConfirmResult struct {
 	AddedByCharacter    map[int64][]map[string]interface{}
 	RestoredByCharacter map[int64][]TradeItemSlot
 	CurrencyByCharacter map[int64]TradeCurrency
+	PetMoves            []PetMove
 }
 
 type Service struct {
@@ -130,6 +141,7 @@ type tradeOffer struct {
 	Money     int64
 	Gold      int64
 	PetIDs    []int64
+	Pets      map[int64]*offeredPet
 	Items     map[int]*offeredItem
 	Locked    bool
 	Confirmed bool
@@ -139,5 +151,11 @@ type offeredItem struct {
 	Slot     int
 	ItemID   int64
 	SID      int
+	Mark     string
+	Snapshot map[string]interface{}
+}
+
+type offeredPet struct {
+	Mark     string
 	Snapshot map[string]interface{}
 }

@@ -92,6 +92,8 @@ export const CHANGES: Readonly<Record<string, (all: Things, ...parts: readonly V
   onInitSlot: (_, every) => thingsOf(every),
   onAddCharactorSlot: (all, value) => { const one = ownedOf(value!); return one.id > 0 ? new Map([...all, [one.id, one]]) : all; },
   onDelCharactorSlot: (all, id) => without(all, Number(id)),
+  /** A thing of a locked trade leaves its place, and gets it back when the trade ends without a deal. */
+  onSetSlotSid: (all, id, to) => change(all, Number(id), { place: Number(to) }),
   onUpChaSlotStackNum: (all, id, count) => change(all, Number(id), { count: Number(count) }),
   onMoveItem: (all, _, to, id) => change(all, Number(id), { place: Number(to) }),
   onMoveItemNum: (all, _, id, count) => change(all, Number(id), { count: Number(count) }),

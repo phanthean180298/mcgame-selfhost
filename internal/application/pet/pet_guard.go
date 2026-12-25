@@ -37,6 +37,14 @@ func NormalizePetGuardPayload(char *character.Character) map[string]interface{} 
 	return normalizePetGuardState(char.PetGuardData).toPayload()
 }
 
+func IsGuarding(char *character.Character, petID int64) bool {
+	if char == nil || petID <= 0 {
+		return false
+	}
+	state := normalizePetGuardState(char.PetGuardData)
+	return state.hasPet(petID)
+}
+
 func (s *Service) GetPetGuardData(ctx context.Context, charID int64) (map[string]interface{}, error) {
 	_, state, err := s.loadPetGuardCharacterState(ctx, charID)
 	if err != nil {

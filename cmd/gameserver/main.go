@@ -426,8 +426,12 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	var groupHandler *grouphandler.Handler
 	var mwService *appmagicweapon.Service
+	var tradeHandler *tradehandler.Handler
 	battleReturn := newBattleReturn(combatService, battleService, rtmpServer, log)
 	rtmpServer.SetCharacterLeavingHandler(func(ctx context.Context, conn *rtmp.Connection, charID int64) {
+		if tradeHandler != nil {
+			tradeHandler.LeaveTrade(ctx, charID)
+		}
 		authhandler.RecordSignOut(ctx, charService, conn, charID, log)
 	})
 	rtmpServer.SetCharacterDisconnectHandler(func(ctx context.Context, conn *rtmp.Connection, charID int64) {
@@ -868,7 +872,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	soulHandler.SetPetDetails(petService)
 	soulHandler.RegisterHandlers(dispatcher)
 
-	tradeHandler := tradehandler.NewHandler(tradeService, charService, rtmpServer, log)
+	tradeHandler = tradehandler.NewHandler(tradeService, charService, rtmpServer, log)
 	tradeHandler.SetAccountRepository(accountRepo)
 	tradeHandler.RegisterHandlers(dispatcher)
 

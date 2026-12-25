@@ -4,6 +4,7 @@
 package trade
 
 import (
+	"errors"
 	"fmt"
 	"reflect"
 	"sort"
@@ -16,6 +17,8 @@ import (
 
 	"go.uber.org/zap"
 )
+
+var errBadOffer = errors.New("Giao dịch không hợp lệ.")
 
 func parseCharacterID(ctx *rtmp.RPCContext) (int64, error) {
 	charID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
@@ -149,12 +152,12 @@ func mapToOrderedSlice(input map[string]interface{}) ([]interface{}, bool) {
 
 func (h *Handler) parseLockInput(args []interface{}) (*apptrade.LockInput, error) {
 	if len(args) < 1 {
-		return nil, fmt.Errorf("missing trade lock payload")
+		return nil, errBadOffer
 	}
 
 	payload := toStringMap(args[0])
 	if payload == nil {
-		return nil, fmt.Errorf("invalid trade lock payload")
+		return nil, errBadOffer
 	}
 
 	input := &apptrade.LockInput{
@@ -172,13 +175,13 @@ func (h *Handler) parseLockInput(args []interface{}) (*apptrade.LockInput, error
 	if petIDsRaw, exists := payload["petIds"]; exists && petIDsRaw != nil {
 		petList, ok := toInterfaceSlice(petIDsRaw)
 		if !ok {
-			return nil, fmt.Errorf("invalid petIds payload")
+			return nil, errBadOffer
 		}
 		input.PetIDs = make([]int64, 0, len(petList))
 		for _, raw := range petList {
 			petID, ok := parseInt64Value(raw)
 			if !ok {
-				return nil, fmt.Errorf("invalid pet id")
+				return nil, errBadOffer
 			}
 			input.PetIDs = append(input.PetIDs, petID)
 		}
@@ -187,7 +190,7 @@ func (h *Handler) parseLockInput(args []interface{}) (*apptrade.LockInput, error
 		if petIDRaw, exists := payload["petId"]; exists && petIDRaw != nil {
 			petID, ok := parseInt64Value(petIDRaw)
 			if !ok {
-				return nil, fmt.Errorf("invalid pet id")
+				return nil, errBadOffer
 			}
 			input.PetIDs = append(input.PetIDs, petID)
 		}
@@ -196,16 +199,16 @@ func (h *Handler) parseLockInput(args []interface{}) (*apptrade.LockInput, error
 	if itemsRaw, exists := payload["items"]; exists && itemsRaw != nil {
 		itemsMap := toStringMap(itemsRaw)
 		if itemsMap == nil {
-			return nil, fmt.Errorf("invalid items payload")
+			return nil, errBadOffer
 		}
 		for slotKey, itemRaw := range itemsMap {
 			slotID, err := strconv.Atoi(slotKey)
 			if err != nil {
-				return nil, fmt.Errorf("invalid item slot")
+				return nil, errBadOffer
 			}
 			itemID, ok := parseInt64Value(itemRaw)
 			if !ok {
-				return nil, fmt.Errorf("invalid trade item id")
+				return nil, errBadOffer
 			}
 			input.ItemIDs[slotID] = itemID
 		}
@@ -275,6 +278,13 @@ func (h *Handler) sendReceivedTradeItems(addedByCharacter map[int64][]map[string
 		for _, item := range items {
 			h.sendCallbackToCharacter(charID, "onAddCharactorSlot", item)
 		}
+	}
+}
+
+func (h *Handler) sendTradedPets(moves []apptrade.PetMove) {
+	for _, move := range moves {
+		h.sendCallbackToCharacter(move.FromID, "onDelPet", move.Pet.ID)
+		h.sendCallbackToCharacter(move.ToID, "onAddPet", move.Pet.ToDTO())
 	}
 }
 

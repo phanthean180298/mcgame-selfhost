@@ -106,6 +106,31 @@ func TestExecuteTrade_MovesEverythingOrNothing(t *testing.T) {
 	})
 }
 
+func TestExecuteTrade_MovesPetsOfTheGiverOnly(t *testing.T) {
+	inRolledBackTx(t, func(ctx context.Context, db *Database) {
+		a, _ := seedTrader(t, ctx, db, "zz_trade_a", 0)
+		b, _ := seedTrader(t, ctx, db, "zz_trade_b", 0)
+		petID := queryInt(t, ctx, db, "insert into player.character_pets (character_id, template_id, name) values ($1, 1, 'zz') returning id", a)
+		none := []cache.TradeItemMove{}
+		repo := NewTradeRepository(db)
+		tx, _ := db.pool.current(ctx)
+		nested, err := tx.Begin(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if repo.ExecuteTrade(context.WithValue(ctx, txKey{db.pool.Pool}, nested), trade.Side{CharacterID: a}, trade.Side{CharacterID: b, PetIDs: []int64{petID}}, none, none) == nil {
+			t.Fatal("gave away a pet of the other player")
+		}
+		_ = nested.Rollback(ctx)
+		if err := repo.ExecuteTrade(ctx, trade.Side{CharacterID: a, PetIDs: []int64{petID}}, trade.Side{CharacterID: b}, none, none); err != nil {
+			t.Fatal(err)
+		}
+		if got := queryInt(t, ctx, db, "select character_id from player.character_pets where id = $1", petID); got != b {
+			t.Fatalf("pet belongs to %d, want %d", got, b)
+		}
+	})
+}
+
 func TestSaveCharacterCurrencies_StoresZeroAfterSpending(t *testing.T) {
 	inRolledBackTx(t, func(ctx context.Context, db *Database) {
 		charID, _ := seedTrader(t, ctx, db, "zz_currency", 0)

@@ -262,3 +262,4 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Automatic player (Tự động)](memory/auto-play.md) — client-web plays main and side quests, Trừ Ma, Trị An and Tu Luyện by itself: planner, runner, window, stop rules, limits.
 - [Số còn thiếu so với bản gốc](memory/missing-original-numbers.md): phần để trống, phần tạm giữ chờ Phan, combo nguyên tố
 - [Túi quà thiếu ruột hoặc tỉ lệ](memory/bags-without-contents.md): túi nào mở được, túi nào chờ Phan điền, cách bổ sung
+- [Trade](memory/trade.md) — offers locked once, marks against swapping, pets, one transaction

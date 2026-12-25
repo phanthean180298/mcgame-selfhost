@@ -36,6 +36,7 @@ import { showPortraits } from "./ui/portraits.ts";
 import { showPersonMenu } from "./ui/personMenu.ts";
 import { PersonWindow } from "./ui/personPanel.ts";
 import { PvpRoomsPanel } from "./ui/pvpRoomsPanel.ts";
+import { TradePanel } from "./ui/tradePanel.ts";
 import { PlayPanel } from "./ui/playPanel.ts";
 import { QuickBar } from "./ui/quickBar.ts";
 import { RankPanel } from "./ui/rankPanel.ts";
@@ -118,12 +119,12 @@ signInForm(ui, async (user, pass, force) => {
     const befriend = (name: string): void => people.add(name, FRIEND);
     const other = new PersonWindow(session, ui, { befriend, toGuild: (id) => guilds.invite(id), whisper: (name) => whisper(name), group: (id) => party.invite(id), hasGuild: () => Number(session.self.guildId ?? 0) > 0 }, place.tell);
     const rooms = new PvpRoomsPanel(session, ui, other, () => bag.toggle(), place.tell);
+    const trade = new TradePanel(session, ui, bag, place.tell);
     scene.onPerson = (id, x, y) => {
       const about = scene.aboutOf(id);
       if (!about) return;
-      const later = (): void => place.tell("Giao dịch chưa có trong bản mới.");
       const say = (): void => whisper(about.name);
-      showPersonMenu(ui, x, y, about.name, { info: () => other.show(id), group: () => party.invite(id), watch: () => session.sendOnly("startWatch", Number(id)), befriend: () => befriend(about.name), whisper: say, chat: say, trade: later, ...(about.grouped && !party.inGroup ? { join: () => party.askIn(id) } : {}) });
+      showPersonMenu(ui, x, y, about.name, { info: () => other.show(id), group: () => party.invite(id), watch: () => session.sendOnly("startWatch", Number(id)), befriend: () => befriend(about.name), whisper: say, chat: say, trade: () => trade.ask(id, about.name), ...(about.grouped && !party.inGroup ? { join: () => party.askIn(id) } : {}) });
     };
     /** As in the original, the button asks for a player on the map. */
     const duel = (): void => {

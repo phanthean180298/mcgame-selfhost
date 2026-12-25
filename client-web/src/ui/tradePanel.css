@@ -1,0 +1,5 @@
+.trade .trade-place { display: flex; align-items: center; gap: 4px; padding: 2px 3px; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.trade .trade-place.still { cursor: default; }
+.trade .trade-place > .slot { flex: none; pointer-events: none; }
+.trade .trade-place > span { overflow: hidden; max-height: 34px; font-size: 11px; line-height: 12px; }
+.trade .field { text-align: right; }

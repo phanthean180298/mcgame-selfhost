@@ -4,6 +4,7 @@ package trade
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	domainchar "mcgame-server/internal/domain/character"
@@ -326,5 +327,44 @@ func TestConfirmTradeReturnsFailureWhenExchangeFails(t *testing.T) {
 	}
 	if result.Info == "" {
 		t.Fatal("expected failure info")
+	}
+}
+
+func lockedPair(t *testing.T) (*Service, *tradeItemRepo) {
+	t.Helper()
+	charRepo := newTradeCharacterRepo(
+		&domainchar.Character{ID: 1, Name: "Alpha", Money: 100, BagSlotNum: 1},
+		&domainchar.Character{ID: 2, Name: "Beta", BagSlotNum: 1},
+	)
+	itemRepo := newTradeItemRepo(&domainitem.Item{ID: 10, CharacterID: 1, TemplateID: 1001, ItemType: domainitem.ItemTypeConsumable, SlotType: domainitem.SlotTypeBag, StackCount: 9})
+	service := NewService(charRepo, itemRepo, &tradePetRepo{}, &tradeExchanger{chars: charRepo, items: itemRepo}, zap.NewNop())
+	if _, err := service.StartTrade(context.Background(), 1, 2); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := service.LockTrade(context.Background(), 1, &LockInput{ItemIDs: map[int]int64{1: 10}}); err != nil {
+		t.Fatal(err)
+	}
+	return service, itemRepo
+}
+
+func TestLockTrade_AnOfferCannotBeExchangedForAnother(t *testing.T) {
+	service, _ := lockedPair(t)
+	if _, err := service.LockTrade(context.Background(), 1, &LockInput{}); !errors.Is(err, errAlreadyLocked) {
+		t.Fatalf("second lock: %v", err)
+	}
+}
+
+func TestConfirmTrade_RefusesAStackSplitAfterTheLock(t *testing.T) {
+	service, items := lockedPair(t)
+	if _, err := service.LockTrade(context.Background(), 2, &LockInput{}); err != nil {
+		t.Fatal(err)
+	}
+	items.items[10].StackCount = 1
+	if _, err := service.ConfirmTrade(context.Background(), 2); err != nil {
+		t.Fatal(err)
+	}
+	result, err := service.ConfirmTrade(context.Background(), 1)
+	if err != nil || !result.Failed || result.Info != errItemChanged.Error() {
+		t.Fatalf("result=%+v err=%v", result, err)
 	}
 }

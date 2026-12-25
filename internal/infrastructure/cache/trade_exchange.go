@@ -12,6 +12,7 @@ import (
 
 	"mcgame-server/internal/application/trade"
 	"mcgame-server/internal/domain/item"
+	"mcgame-server/internal/domain/pet"
 )
 
 var (
@@ -43,6 +44,7 @@ type tradeParty struct {
 	side  trade.Side
 	data  *PlayerData
 	taken []*item.Item
+	pets  []*pet.Pet
 }
 
 func (e *TradeExchange) Exchange(ctx context.Context, first trade.Side, second trade.Side) (*trade.Outcome, error) {
@@ -73,6 +75,8 @@ func (e *TradeExchange) Exchange(ctx context.Context, first trade.Side, second t
 
 	toB, errB := b.data.planBagSlots(a.taken)
 	toA, errA := a.data.planBagSlots(b.taken)
+	errB = errors.Join(errB, b.data.planPets(len(a.pets)))
+	errA = errors.Join(errA, a.data.planPets(len(b.pets)))
 	if err := errors.Join(errA, errB); err != nil {
 		a.giveBack()
 		b.giveBack()
@@ -86,6 +90,7 @@ func (e *TradeExchange) Exchange(ctx context.Context, first trade.Side, second t
 
 	receivedByB := b.data.receiveTrade(a.taken, toB, first.Money, first.Gold)
 	receivedByA := a.data.receiveTrade(b.taken, toA, second.Money, second.Gold)
+	moves := append(b.data.receivePets(a.pets), a.data.receivePets(b.pets)...)
 	e.refreshWarmItems(ctx, a, receivedByA)
 	e.refreshWarmItems(ctx, b, receivedByB)
 
@@ -98,6 +103,7 @@ func (e *TradeExchange) Exchange(ctx context.Context, first trade.Side, second t
 			first.CharacterID:  a.data.tradeCurrency(),
 			second.CharacterID: b.data.tradeCurrency(),
 		},
+		PetMoves: moves,
 	}, nil
 }
 
@@ -125,17 +131,29 @@ func (t *tradeParty) take() error {
 	taken := make([]*item.Item, 0, len(t.side.ItemIDs))
 	for _, id := range t.side.ItemIDs {
 		it, ok := p.Items[id]
-		if !ok || p.dirtyItems[id] != 0 || it.SlotType != item.SlotTypeBag || it.IsBound {
+		if !ok || p.dirtyItems[id] != 0 || it.SlotType != item.SlotTypeBag || it.IsBound || trade.ItemMark(it) != t.side.ItemMarks[id] {
 			return fmt.Errorf("item %d: %w", id, errTradeItemChanged)
 		}
 		taken = append(taken, it)
 	}
 
+	pets := make([]*pet.Pet, 0, len(t.side.PetIDs))
+	for _, id := range t.side.PetIDs {
+		one, ok := p.Pets[id]
+		if !ok || p.dirtyPets[id] != 0 || trade.PetRefusal(one, p.Character) != nil || trade.PetMark(one) != t.side.PetMarks[id] {
+			return fmt.Errorf("pet %d: %w", id, errTradeItemChanged)
+		}
+		pets = append(pets, one)
+	}
+
 	for _, it := range taken {
 		delete(p.Items, it.ID)
 	}
+	for _, one := range pets {
+		delete(p.Pets, one.ID)
+	}
 	p.addTradeCurrency(-t.side.Money, -t.side.Gold)
-	t.taken = taken
+	t.taken, t.pets = taken, pets
 	return nil
 }
 
@@ -145,6 +163,9 @@ func (t *tradeParty) giveBack() {
 	defer p.mu.Unlock()
 	for _, it := range t.taken {
 		p.Items[it.ID] = it
+	}
+	for _, one := range t.pets {
+		p.Pets[one.ID] = one
 	}
 	p.addTradeCurrency(t.side.Money, t.side.Gold)
 }
@@ -191,6 +212,28 @@ func (p *PlayerData) planBagSlots(incoming []*item.Item) ([]TradeItemMove, error
 		moves = append(moves, TradeItemMove{ItemID: it.ID, Slot: free[i]})
 	}
 	return moves, nil
+}
+
+func (p *PlayerData) planPets(incoming int) error {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	if incoming > 0 && (p.Character == nil || len(p.Pets)+incoming > trade.PetPlaces(p.Character)) {
+		return fmt.Errorf("character %d: no room for a pet", p.CharacterID)
+	}
+	return nil
+}
+
+func (p *PlayerData) receivePets(incoming []*pet.Pet) []trade.PetMove {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	moves := make([]trade.PetMove, 0, len(incoming))
+	for _, source := range incoming {
+		one := copyOf(source)
+		one.CharacterID = p.CharacterID
+		p.Pets[one.ID] = one
+		moves = append(moves, trade.PetMove{FromID: source.CharacterID, ToID: p.CharacterID, Pet: one})
+	}
+	return moves
 }
 
 func (p *PlayerData) receiveTrade(incoming []*item.Item, moves []TradeItemMove, money int64, gold int64) []*item.Item {

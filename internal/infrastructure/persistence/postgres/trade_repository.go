@@ -31,14 +31,19 @@ func (r *TradeRepository) ExecuteTrade(ctx context.Context, first trade.Side, se
 
 	var logID int64
 	err = r.db.WithTx(audit.WithReason(ctx, "trade"), func(ctx context.Context) error {
-		return r.db.pool.QueryRow(ctx, "select player.execute_trade($1, $2, $3, $4, $5::jsonb, $6, $7, $8::jsonb)",
+		return r.db.pool.QueryRow(ctx, "select player.execute_trade($1, $2, $3, $4, $5::jsonb, $6, $7, $8::jsonb, $9, $10)",
 			first.CharacterID, second.CharacterID,
 			first.Money, first.Gold, string(firstJSON),
 			second.Money, second.Gold, string(secondJSON),
+			petIDsOf(first), petIDsOf(second),
 		).Scan(&logID)
 	})
 	if err != nil {
 		return fmt.Errorf("execute trade: %w", err)
 	}
 	return nil
+}
+
+func petIDsOf(side trade.Side) []int64 {
+	return append([]int64{}, side.PetIDs...)
 }
