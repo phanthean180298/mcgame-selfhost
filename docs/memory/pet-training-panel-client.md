@@ -27,13 +27,14 @@ After a result the panel changes `petList` itself, then asks `gdc(39, pet id)`. 
 1. The VIP bonus of a purple fusion was the VIP level, at most 7. It now comes from VIP right 6 of the original table: 0 for VIP 1 and 2, then 1 to 7% for VIP 3 to 9, as the panel shows. Senior fusion has no VIP bonus.
 2. A failed fusion with a locked material locked the main pet. The original text (`PETFUNCPANEL_S[28]`) locks only a successful one. The client is now told with `onUpdatePet(id, "binded", 1)`; before, the lock showed after signing in again.
 3. `petDelSkill` (pet details) without Thuốc Tẩy Kỹ Năng Pet refused in silence; it now says what is missing.
+4. Nguyên Tố did nothing, in silence, when the pet already had the chosen element; it now says so.
+5. Handbook contract (`PetEvolutionPanel`): one try without enough stones and without "tự mua" now sends `onEnsureBuyContract(gold)`. The client asks "Để tăng cần {money} vàng", and yes sends `ensureBuyContractPet(type)`. Ten tries still answer with a note.
 
 ## Checked, not a fault
 
 - Lucky stones have no cap of 5 on the server, but it takes only as many as reach 100%, which is never more than 5.
 - The client defines `MAX_PET_COUNT` = 30 and never uses it. 180 (10 bag pages of 18) stays.
 - `onUPP` stores every key the player object declares, so `activePetObject` arrives (read in the compiled `CallBack`).
-- `onEnsureBuyContract` is still never sent; no use found.
 
 ## Open, waits for Phan
 

@@ -84,6 +84,15 @@ func (h *Handler) contract(ctx *rtmp.RPCContext, args []interface{}, tries int, 
 	if err != nil {
 		return nil, err
 	}
+	if !auto && tries == 1 {
+		carried, err := h.itemService.CountCarriedItemsByTemplateID(ctx.Context, characterID, statfeature.ContractStoneID)
+		if err != nil {
+			return nil, err
+		}
+		if missing := step.Stones - carried; missing > 0 {
+			return nil, ctx.Connection.SendCallback("onEnsureBuyContract", missing*statfeature.ContractStoneGold)
+		}
+	}
 	done := 0
 	for err == nil && done < tries {
 		if err = h.payStones(ctx, characterID, statfeature.ContractStoneID, step.Stones, statfeature.ContractStoneGold, noteNoContractStone, auto); err != nil {

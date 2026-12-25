@@ -19,9 +19,10 @@ const (
 	dyeMaxHue         = 360
 	elementMoneyShare = 0.1
 
-	noteNoDye    = "Không đủ vật phẩm nhuộm màu"
-	noteNoSilver = "Không đủ bạc."
-	notePetFree  = "Chỉ có pet đã khóa mới có thể đi nhuộm, vui lòng khóa pet này trước."
+	noteNoDye       = "Không đủ vật phẩm nhuộm màu"
+	noteNoSilver    = "Không đủ bạc."
+	noteSameElement = "Hãy chọn nguyên tố khác với nguyên tố hiện tại của pet."
+	notePetFree     = "Chỉ có pet đã khóa mới có thể đi nhuộm, vui lòng khóa pet này trước."
 )
 
 func (h *Handler) registerDye(dispatcher *rtmp.RPCDispatcher) {
@@ -101,7 +102,7 @@ func (h *Handler) changePetElement(ctx *rtmp.RPCContext, args []interface{}) (in
 	}
 	element := domainelement.NormalizeClientElementID(int(ids[1]))
 	if element == domainelement.ClientElementNeutral || element == p.Element {
-		return nil, nil
+		return growthRefused(ctx, noteSameElement)
 	}
 	level := min(max(p.Level, 0), len(predef.BasicGetMoney)-1)
 	cost := int64(math.Round(float64(predef.BasicGetMoney[level]) * elementMoneyShare))
