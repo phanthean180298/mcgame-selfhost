@@ -17,8 +17,8 @@ import { sayOver, type Spot } from "./sayBubble.ts";
 /** The names of the kinds of people, by their number. */
 const KINDS: Readonly<Record<number, string>> = { 1: "Nhiệm vụ", 2: "Shop", 3: "Bưu kiện", 4: "Chế tạo", 5: "Rao bán", 6: "Kỹ năng", 7: "Kho", 8: "Trị liệu", 9: "Dịch chuyển", 10: "Chiến đấu", 11: "Nhiệm vụ gia tộc", 12: "Thu thập", 13: "Bảng thông báo", 14: "Đố vui", 16: "Sức sống" };
 const [HEAL, TRAVEL, TUTOR] = [8, 9, 16];
-/** The server opens these itself: shop, auction and bank. */
-const OPENED: ReadonlySet<number> = new Set([2, 5, 7]);
+/** The server opens these itself: shop, mail box, auction and bank. */
+const OPENED: ReadonlySet<number> = new Set([2, 3, 5, 7]);
 const CHEST = 7;
 const HEALINGS = ["Trị liệu nhân vật", "Trị liệu pet", "Trị liệu nhân vật và pet"];
 const UPRIGHT = "(max-width: 560px)";

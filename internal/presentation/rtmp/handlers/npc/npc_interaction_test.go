@@ -28,6 +28,21 @@ func TestNPCInteractionIDFromScript(t *testing.T) {
 	}
 }
 
+func TestBuildNPCInteractionData_TellsServices(t *testing.T) {
+	for _, kind := range []creature.NPCType{creature.NPCTypeMail, creature.NPCTypeBank, creature.NPCTypeAuction} {
+		h := NewHandler(nil, nil, nil, nil, nil, zap.NewNop())
+		manager := gamedata.NewManager(nil, zap.NewNop())
+		row := &models.NpcTemplate{ID: 351, Name: "Service", PosMapID: 1, Type: float64(kind)}
+		if err := manager.GetCache().LoadTable(models.TableNpc, []json.RawMessage{mustNPCJSON(t, row)}); err != nil {
+			t.Fatalf("failed to load npc template: %v", err)
+		}
+		h.SetGameDataManager(manager)
+		if got := h.buildNPCInteractionData(context.Background(), 1, 351).payload["npcType"]; got != int(kind) {
+			t.Fatalf("expected npcType %d, got %#v", kind, got)
+		}
+	}
+}
+
 func TestBuildNPCInteractionData_UsesHealType(t *testing.T) {
 	h := NewHandler(nil, nil, nil, nil, nil, zap.NewNop())
 	gameDataManager := gamedata.NewManager(nil, zap.NewNop())

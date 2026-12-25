@@ -84,6 +84,11 @@ func (h *Handler) NpcFuncClick(ctx *rtmp.RPCContext, args []interface{}) (interf
 					h.logger.Error("Failed to send initViewBankPanel", zap.Error(err))
 				}
 				return nil, nil
+			case creature.NPCTypeMail:
+				if err := ctx.Connection.SendCallback("initViewMailManagerPanel"); err != nil {
+					h.logger.Error("Failed to send initViewMailManagerPanel", zap.Error(err))
+				}
+				return nil, nil
 			case creature.NPCTypeAuction:
 				h.logger.Info("NpcFuncClick: opening Auction panel", zap.Int("npc_id", npcID))
 				data := map[string]interface{}{

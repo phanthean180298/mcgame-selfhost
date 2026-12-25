@@ -1,0 +1,21 @@
+/* The mail box. Every size is a dot of the original (original.ts). */
+.mail-head { display: flex; width: 240px; height: 20px; color: #ffdf71; font-size: 11px; line-height: 20px; text-align: center; }
+.mail-head span + span { border-left: 1px solid #5fb9c4; }
+.mail-list { display: grid; align-content: start; width: 240px; }
+.mail-list > div { position: relative; }
+.mail-row { display: grid; grid-template-columns: 21px 21px 58px 97px 43px; align-items: center; width: 240px; height: 20px; padding: 0; border: 0; border-bottom: 1px solid #5fb9c43d; background: none; color: #fff; font: 700 11px/1 "Nunito", sans-serif; cursor: pointer; }
+.mail-row:hover { background: #7fe6e01f; }
+.mail-row .letter { grid-column: 1; }
+.mail-row .from { grid-column: 3; }
+.mail-row span { overflow: hidden; padding: 2px 3px; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.mails .system { color: #ff8a7a; }
+.letter { position: relative; justify-self: center; width: 15px; height: 11px; border-radius: 1.5px; background: linear-gradient(#fff3c4, #f0c766); box-shadow: 0 0 0 1px #6b4310; }
+.letter::before { content: ""; position: absolute; inset: 0; background: #a8701f; clip-path: polygon(0 0, 50% 62%, 100% 0, 100% 12%, 50% 80%, 0 12%); }
+.letter.read { filter: grayscale(.85) brightness(.8); }
+.letter.gift::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 7px; height: 7px; border-radius: 50%; background: #ff6a3d; box-shadow: 0 0 0 1px #5a1c00; }
+.mails .empty { padding: 90px 10px 0; text-align: center; }
+.original.mails textarea { padding: 6px 8px; border: 1px solid #7fc9ea; border-radius: 3px; background: #0b2a35b3; color: #fff; font: 700 12px/1.4 "Nunito", sans-serif; resize: none; }
+.original.mails input { height: 19px; }
+.mails .mail-text { height: 100%; margin: 0; padding: 9px 11px; overflow: auto; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; user-select: text; }
+.mails .mail-row .days { padding-inline: 0; }
+.letter-box .field { justify-content: flex-start; overflow: hidden; }

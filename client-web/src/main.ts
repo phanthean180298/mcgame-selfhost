@@ -9,6 +9,8 @@ import { showBars } from "./ui/bars.ts";
 import { Auto } from "./auto.ts";
 import { AutoPanel } from "./ui/autoPanel.ts";
 import { BagPanel } from "./ui/bagPanel.ts";
+import { Mails } from "./game/mail.ts";
+import { MailPanel } from "./ui/mailPanel.ts";
 import { ChestPanel } from "./ui/chestPanel.ts";
 import { FarmPanel } from "./ui/farmPanel.ts";
 import { GroupPanel } from "./ui/groupPanel.ts";
@@ -77,6 +79,8 @@ signInForm(ui, async (user, pass, force) => {
     session.onEvents = (ids) => events.show(ids);
     const talk = new Conversation(session, ui, place.tell, scene);
     session.onShop = (id) => { talk.close(); shop.open(id); };
+    const mail = new MailPanel(new Mails(session, place.tell), session, ui, place.tell);
+    session.listen("initViewMailManagerPanel", () => { talk.close(); mail.show(); });
     const chest = new ChestPanel(session, ui, place.tell);
     session.onChest = () => { talk.close(); chest.show(); bag.show(chest.window); };
     const fairies = new FairyPanel(session, ui, place.tell);
