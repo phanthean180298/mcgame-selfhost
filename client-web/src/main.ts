@@ -12,6 +12,7 @@ import { SkillPanel } from "./ui/skillPanel.ts";
 import { QuestPanel } from "./ui/questPanel.ts";
 import { showPlace } from "./ui/hud.ts";
 import { signInForm } from "./ui/signIn.ts";
+import { watchTrays } from "./ui/trays.ts";
 import { Fight } from "./fight.ts";
 import { Session } from "./game/session.ts";
 import { Conversation } from "./ui/talk.ts";
@@ -47,6 +48,7 @@ signInForm(ui, async (user, pass) => {
     const person = new HeroPanel(session, ui, hero.portrait, place.tell);
     const bag = new BagPanel(session, ui, place.tell);
     showBars(ui, { bag: () => bag.toggle(), quest: () => quests.toggle(), person: () => person.toggle(), pet: () => pets.toggle(), skill: () => skills.toggle() }, place.tell);
+    watchTrays(ui, (trays) => { scene.trays = trays; });
   });
 });
 started.catch((error: unknown) => {

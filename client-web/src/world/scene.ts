@@ -9,6 +9,7 @@ import { wayTo } from "../game/quests.ts";
 import { roads } from "../ui/data.ts";
 import { sheetOf } from "./look.ts";
 import { changeMap, loadSheet } from "./sheet.ts";
+import type { Trays } from "../ui/trays.ts";
 import { mapPicture } from "./pictures.ts";
 
 interface Thing { readonly id: number; readonly name: string; readonly x: number; readonly y: number; readonly layer: number; readonly sheet?: string }
@@ -49,6 +50,8 @@ export class Scene implements MapEvents {
   private gates: readonly Gate[] = [];
   private map: MapFile | undefined;
   private ground: Ground | undefined;
+  /** How far one can look past the edges, so that the buttons of a narrow screen never cover the player. */
+  trays: Trays = { top: 0, bottom: 0 };
   private visit = 0;
   private gateAhead: Pick<Thing, "id" | "name"> | undefined;
   private goal: Goal | undefined;
@@ -276,8 +279,8 @@ export class Scene implements MapEvents {
     this.lookForMonsters(me, seconds);
     const { width, height } = this.app.screen;
     const scale = Math.max(1, width / map.width, height / map.height);
-    const inside = (middle: number, view: number, size: number): number => -Math.min(Math.max(middle * scale - view / 2, 0), size * scale - view);
+    const inside = (middle: number, view: number, size: number, before = 0, after = 0): number => -Math.min(Math.max(middle * scale - view / 2, -before), size * scale - view + after);
     this.world.scale.set(scale);
-    this.world.position.set(Math.round(inside(me.x, width, map.width)), Math.round(inside(me.y, height, map.height)));
+    this.world.position.set(Math.round(inside(me.x, width, map.width)), Math.round(inside(me.y, height, map.height, this.trays.top, this.trays.bottom)));
   }
 }
