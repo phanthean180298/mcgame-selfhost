@@ -466,5 +466,14 @@ export class Session {
     this.line.send("takeLoop", loop, npc);
     return Boolean(dict((await answer)[0]).flag);
   }
+  /** The quests on the board now. The server mixes them anew every time. */
+  async boardQuests(): Promise<readonly number[]> {
+    const { f, data } = dict(await this.line.ask("initCB"));
+    return f ? listOf(data).map(dict).map(({ id }) => Number(id)) : [];
+  }
+  /** Takes a quest by its place on the board. */
+  async takeFromBoard(place: number): Promise<void> {
+    if (!dict(await this.line.ask("takeCBQuest", place)).f) throw new Error("Bảng nhiệm vụ không giao nhiệm vụ này.");
+  }
   useGate(id: number): Promise<Value> { return this.line.ask("sceneChange", id); }
 }

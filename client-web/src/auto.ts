@@ -1,17 +1,17 @@
 /** Plays quests by itself: plans a step, walks or rides there, fights, hands in, and begins again. Every step is one the player could take by hand, and the server checks it in the same way. */
 import { freePlace, pagesOf } from "./game/bag.ts";
-import { nextJob, reachFrom, type AutoData, type Hunts, type Job, type Program } from "./game/auto.ts";
+import { canPlay, nextJob, reachFrom, THE_BOARD, waresOf, type AutoData, type Job, type Program, type Situation, type Wares } from "./game/auto.ts";
 import { numberOf } from "./game/hero.ts";
-import { idOf, numbersOf } from "./game/pets.ts";
-import type { Ways } from "./game/quests.ts";
+import { idOf, looksOf, numbersOf } from "./game/pets.ts";
+import { Step, type Ways } from "./game/quests.ts";
 import type { Session } from "./game/session.ts";
 import type { Fight } from "./fight.ts";
-import { autoData, questRow, roads } from "./ui/data.ts";
+import { autoData, questRow, roads, shops } from "./ui/data.ts";
 import { wordsOf } from "./ui/dom.ts";
 import type { Goal, Scene } from "./world/scene.ts";
 
 export type AutoState = "off" | "running" | "held";
-export interface Settings { readonly programs: readonly Program[]; /** Part of the life below which medicine is taken. */ readonly heal: number; readonly rides: boolean }
+export interface Settings { readonly programs: readonly Program[]; /** Part of the life below which medicine is taken. */ readonly heal: number; readonly rides: boolean; /** Whether missing things may be bought for silver. */ readonly buys: boolean }
 
 const TICK = 300;
 const NEAR = 120;
@@ -24,6 +24,7 @@ const LONGEST_HUNT = 300_000;
 const TRIES = 3;
 const [STEP, SPREAD] = [250, 450];
 const LINES = 30;
+const BOARD_LOOKS = 4;
 /** The server drops the same call within 1.1 seconds. */
 const CALL_PAUSE = 1300;
 const LONGEST_CALL = 8000;
@@ -39,7 +40,10 @@ export class Auto {
   words = "Chưa chạy.";
   log: readonly string[] = [];
   readonly changed = new Set<() => void>();
-  private settings: Settings = { programs: [], heal: 0.5, rides: true };
+  private settings: Settings = { programs: [], heal: 0.5, rides: true, buys: false };
+  private wares: Wares = new Map();
+  /** Pets from before the run. A quest that would take one of them is left to the player. */
+  private owned: ReadonlySet<number> = new Set();
   private turn = 0;
   private wasAuto = false;
   private skipped = new Set<number>();
@@ -56,6 +60,7 @@ export class Auto {
     this.skipped = new Set();
     this.closed = new Set();
     this.fails.clear();
+    this.owned = new Set(this.session.pets.keys());
     this.huntedSince = undefined;
     this.wasAuto = this.fight.auto;
     this.go("Đang lên kế hoạch…");
@@ -80,6 +85,7 @@ export class Auto {
   private leave(state: AutoState, words: string): void {
     this.turn += 1;
     this.state = state;
+    this.fight.wanted = undefined;
     if (this.fight.auto && !this.wasAuto) this.fight.setAuto(false);
     this.say(words);
     this.tell(words);
@@ -94,13 +100,17 @@ export class Auto {
   private async run(turn: number): Promise<void> {
     try {
       const [data, { ways, hunts }] = await Promise.all([autoData(), roads()]);
+      this.wares = this.settings.buys ? waresOf(await shops(), data.sellers) : new Map();
       await this.readQuests();
       while (turn === this.turn) {
-        if (this.fight.fighting) { this.say("Đang chiến đấu…"); await this.afterFight(turn); continue; }
+        if (this.fight.fighting) { this.say("Đang chiến đấu…"); await this.afterFight(turn); if (this.fight.wanted !== undefined) await this.readQuests(); continue; }
         if (!this.scene.overview) { await pause(TICK); continue; }
         await this.stayWell();
-        const job = this.plan(data, ways, hunts);
-        if (!job) throw new Finished(this.skipped.size > 0 ? `Đã làm hết việc tự làm được. Bỏ qua ${this.skipped.size} nhiệm vụ cần tự tay làm.` : "Đã làm hết việc tự làm được ở cấp này.");
+        const now = this.situation(data, ways);
+        const job = nextJob(now, data, hunts);
+        if (!job) throw new Finished(this.skipped.size > 0 ? `Đã làm hết việc tự làm được. Bỏ qua ${this.skipped.size} nhiệm vụ cần tự tay làm.` : "Đã làm hết việc tự làm được. Nhiệm vụ còn lại cần tự tay làm.");
+        this.fight.wanted = job.act === "catch" ? job.target : undefined;
+        if (job.act === "board") { await this.askBoard((id) => canPlay(id, data, hunts, now), turn); continue; }
         await this.attempt(job, data, ways, turn);
       }
     } catch (error) {
@@ -108,13 +118,31 @@ export class Auto {
       this.stop(wordsOf(error));
     }
   }
-  private plan(data: AutoData, ways: Ways, hunts: Hunts): Job | undefined {
+  /** The board shows other quests every time, so it is read a few times before giving up. */
+  private async askBoard(good: (quest: number) => boolean, turn: number): Promise<void> {
+    this.say("Đang xem bảng nhiệm vụ…");
+    for (let tries = 0; tries < BOARD_LOOKS; tries += 1) {
+      const all = await this.ask("board", () => this.session.boardQuests());
+      if (turn !== this.turn) throw new Interrupted();
+      const place = all.findIndex(good);
+      if (place < 0) continue;
+      try {
+        await this.ask("board take", () => this.session.takeFromBoard(place));
+        return await this.until(() => this.session.quests.has(all[place]!), 3000, turn, false, "Bảng nhiệm vụ chưa giao nhiệm vụ.");
+      } catch (error) {
+        if (error instanceof Interrupted) throw error;
+        this.skipped.add(all[place]!);
+      }
+    }
+    this.closed.add(THE_BOARD);
+  }
+  private situation(data: AutoData, ways: Ways): Situation {
     const { session, scene } = this;
-    return nextJob({
+    return {
       map: scene.mapId, self: session.self, quests: session.quests.values(), done: session.done, skipped: this.skipped, closed: this.closed, programs: this.settings.programs,
       countOf: (item) => [...session.things.values()].reduce((sum, { template, equipment, count }) => sum + (!equipment && template === item ? count : 0), 0),
-      reach: this.reach(data, ways),
-    }, data, hunts);
+      reach: this.reach(data, ways), wares: this.wares, pay: session.pay,
+    };
   }
   private reach(data: AutoData, ways: Ways): ReturnType<typeof reachFrom> {
     const { self, pay } = this.session;
@@ -163,7 +191,7 @@ export class Auto {
   /** True when the step is done. Hunting never is: the plan changes once enough was found. */
   private async work(job: Job, data: AutoData, turn: number): Promise<boolean> {
     const { session } = this;
-    if (job.act !== "hunt") this.huntedSince = undefined;
+    if (job.act !== "hunt" && job.act !== "catch") this.huntedSince = undefined;
     const name = job.act === "loop" ? "" : (await questRow(job.quest))?.[0] ?? "nhiệm vụ";
     switch (job.act) {
       case "take":
@@ -175,6 +203,7 @@ export class Auto {
       case "finish":
         this.say(`Đi trả: ${name}`);
         if (freePlace(session.things, pagesOf(session.self), 0) === undefined) throw new Finished("Túi đầy, tự động đã dừng.");
+        if (this.wouldGive(job.quest)) { this.skipped.add(job.quest); this.say(`Bỏ qua ${name}: trả nhiệm vụ này sẽ mất pet bạn đang có.`); return true; }
         await this.walkTo(data, job.npc, turn);
         await this.ask("finish", () => session.finishQuest(job.quest, job.npc));
         this.closeLoop(data, data.rounds[job.quest]);
@@ -200,10 +229,32 @@ export class Auto {
         await session.use(order.id, 1, false);
         return this.challenge(job, turn);
       }
+      case "buy": {
+        this.say(`Đi mua đồ cho: ${name}`);
+        await this.walkTo(data, job.npc, turn);
+        const before = this.progress(job.quest);
+        await this.ask("buy", () => session.buy(job.good[0], job.count, false));
+        await this.readQuests();
+        /** Never pay twice for the same thing. */
+        if (this.progress(job.quest) === before) { this.skipped.add(job.quest); this.say(`Đã mua nhưng nhiệm vụ không nhận, bỏ qua: ${name}`); }
+        return true;
+      }
+      case "catch":
+        if (session.pets.size >= numberOf(session.self, "petMaxNum")) throw new Finished("Hết chỗ nuôi pet, tự động đã dừng.");
+        await this.hunt(job, name, turn);
+        return false;
       case "hunt":
         await this.hunt(job, name, turn);
         return false;
+      case "board":
+        return true;
     }
+  }
+  /** The server takes a pet of the wanted kind by itself, so it must not find one the player had before. */
+  private wouldGive(quest: number): boolean {
+    const { pets, quests } = this.session;
+    const kinds = new Set((quests.get(quest)?.steps ?? []).filter(({ kind }) => kind === Step.pet).map(({ target }) => target));
+    return [...pets.values()].some((pet) => this.owned.has(idOf(pet)) && kinds.has(numberOf(looksOf(pet), "id")));
   }
   /** A won fight without progress counts as a failure, so nobody fights for ever. */
   private async challenge({ quest, npc }: Extract<Job, { npc: number }>, turn: number): Promise<boolean> {
@@ -223,7 +274,7 @@ export class Auto {
     const key = `${job.quest} ${this.progress(job.quest)}`;
     if (this.huntedSince?.key !== key) this.huntedSince = { key, at: Date.now() };
     if (Date.now() - this.huntedSince.at > LONGEST_HUNT) { this.huntedSince = undefined; this.skipped.add(job.quest); this.say(`Săn quá lâu, bỏ qua: ${name}`); return; }
-    this.say(`Đang săn quái: ${name}`);
+    this.say(job.act === "catch" ? `Đang tìm pet để bắt: ${name}` : `Đang săn quái: ${name}`);
     const { me, width, height } = this.scene.overview!;
     const [angle, far] = [Math.random() * 2 * Math.PI, STEP + Math.random() * SPREAD];
     const inside = (value: number, size: number): number => Math.round(Math.min(size - 20, Math.max(20, value)));

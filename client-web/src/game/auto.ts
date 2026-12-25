@@ -1,7 +1,8 @@
 /** Decides what the automatic player does next: which quest, at which place, and which way leads there. It only plans; the server checks every step as if the player had pressed the buttons. */
 import type { Dict } from "./battle.ts";
 import { numberOf } from "./hero.ts";
-import { Step, type Progress, type Ways } from "./quests.ts";
+import { Step, type Progress, type QuestStep, type Ways } from "./quests.ts";
+import { costOf, SILVER, type Good, type Pay, type Shops } from "./shop.ts";
 import { QuestState } from "./talk.ts";
 
 export type QuestRule = readonly [type: number, minLevel: number, maxLevel: number, reborn: number, classes: readonly number[], mode: number, before: readonly number[], carried: readonly (readonly [item: number, count: number])[], from: number, to: number];
@@ -20,17 +21,37 @@ export interface AutoData {
   readonly rounds: Readonly<Record<string, number>>;
   /** Monsters of a round that show up only for the player: on some maps, or where their order is read. */
   readonly bosses: Readonly<Record<string, Boss>>;
+  /** Creatures to catch, by quest: only those that can be caught and that any quality will do for. */
+  readonly prey: Readonly<Record<string, readonly number[]>>;
+  /** What the quests of the board ask for, to know before taking one. */
+  readonly needs: Readonly<Record<string, readonly Need[]>>;
+  /** Who sells, by shop. */
+  readonly sellers: Readonly<Record<string, readonly number[]>>;
+}
+export type Need = readonly [kind: number, target: number, count: number];
+/** Something a shop sells for silver, and the person who sells it. */
+export interface Ware { readonly npc: number; readonly good: Good }
+export type Wares = ReadonlyMap<number, readonly Ware[]>;
+export function waresOf({ people }: Shops, sellers: AutoData["sellers"]): Wares {
+  const wares = new Map<number, readonly Ware[]>();
+  for (const [shop, all] of Object.entries(sellers)) for (const good of people[shop] ?? []) {
+    if (good[1] === 1 || good[3].some(([kind]) => kind !== SILVER)) continue;
+    wares.set(good[2], [...(wares.get(good[2]) ?? []), ...all.map((npc) => ({ npc, good }))]);
+  }
+  return wares;
 }
 export type LoopRule = readonly [npc: number, rounds: number, minLevel: number, maxLevel: number];
 export type Boss = readonly [npc: number, maps: readonly number[], order: number, x: number, y: number];
 export type Hunts = Readonly<Record<string, readonly number[]>>;
 
 /** Quest types of the original. The first two together tell the main story. */
-const [NEWCOMER, MAIN, WORLD] = [1, 2, 4];
-const STORIES: Readonly<Partial<Record<Program, readonly number[]>>> = { main: [NEWCOMER, MAIN], side: [WORLD] };
-export const Loops: Readonly<Partial<Record<Program, number>>> = { demon: 16, order: 4, training: 6 };
-export const PROGRAMS = ["main", "side", "demon", "order", "training"] as const;
+const [NEWCOMER, MAIN, WORLD, BOARD] = [1, 2, 4, 9];
+const STORIES: Readonly<Partial<Record<Program, readonly number[]>>> = { main: [NEWCOMER, MAIN], side: [WORLD], board: [BOARD] };
+export const Loops: Readonly<Partial<Record<Program, number>>> = { demon: 16, order: 4, training: 6, pets: 5, guild: 2, long: 9 };
+export const PROGRAMS = ["main", "side", "board", "demon", "order", "training", "pets", "guild", "long"] as const;
 export type Program = (typeof PROGRAMS)[number];
+/** Stands for the board among the loops that are closed. */
+export const THE_BOARD = 0;
 const [ALL, ANY] = [1, 2];
 
 /** The next step towards a map: on foot through a gate, or with a guide. */
@@ -79,7 +100,10 @@ export type Job = { readonly quest: number; readonly map: number } & (
   | { readonly act: "loop"; readonly npc: number }
   | { readonly act: "boss"; readonly npc: number; readonly at: readonly [number, number] }
   | { readonly act: "summon"; readonly npc: number; readonly order: number }
-  | { readonly act: "hunt"; readonly target: number });
+  | { readonly act: "hunt"; readonly target: number }
+  | { readonly act: "catch"; readonly target: number }
+  | { readonly act: "buy"; readonly npc: number; readonly good: Good; readonly count: number }
+  | { readonly act: "board" });
 export interface Situation {
   readonly map: number;
   readonly self: Dict;
@@ -92,9 +116,21 @@ export interface Situation {
   readonly closed: ReadonlySet<number>;
   readonly countOf: (item: number) => number;
   readonly reach: ReadonlyMap<number, Reach>;
+  /** What may be bought. Nothing when the player does not want to pay. */
+  readonly wares: Wares;
+  readonly pay: Pay;
 }
+type Work = Pick<Progress, "id" | "state" | "npc"> & { readonly steps: readonly QuestStep[] };
 
-function workOn(quest: Progress, data: AutoData, hunts: Hunts, { reach, map }: Situation): Job | undefined {
+function purchase({ target, done, need }: QuestStep, data: AutoData, { wares, pay, self, reach }: Situation): { readonly npc: number; readonly good: Good; readonly count: number; readonly map: number } | undefined {
+  const count = need - done;
+  return (wares.get(target) ?? []).flatMap(({ npc, good }) => {
+    const map = data.people[npc]?.[0] ?? 0;
+    return reach.has(map) && costOf(good, count, self, pay, {}).every(({ enough }) => enough) ? [{ npc, good, count, map }] : [];
+  }).sort((one, two) => reach.get(one.map)!.steps - reach.get(two.map)!.steps)[0];
+}
+function workOn(quest: Work, data: AutoData, hunts: Hunts, now: Situation): Job | undefined {
+  const { reach, map } = now;
   const at = (npc: number): number | undefined => data.people[npc]?.[0];
   const closest = (maps: readonly number[]): number | undefined =>
     maps.filter((one) => reach.has(one)).sort((one, two) => reach.get(one)!.steps - reach.get(two)!.steps)[0];
@@ -105,7 +141,8 @@ function workOn(quest: Progress, data: AutoData, hunts: Hunts, { reach, map }: S
   const boss = data.bosses[quest.id];
   const foe = (data.foes[quest.id] ?? []).find((npc) => reach.has(at(npc) ?? 0));
   const homes = (creatures: readonly number[]): number | undefined => closest(creatures.flatMap((creature) => hunts[creature] ?? []));
-  for (const { kind, target, done, need } of quest.steps) {
+  for (const step of quest.steps) {
+    const { kind, target, done, need } = step;
     if (done >= need) continue;
     if (kind === Step.kill && boss) {
       const [npc, maps, order, x, y] = boss;
@@ -116,8 +153,21 @@ function workOn(quest: Progress, data: AutoData, hunts: Hunts, { reach, map }: S
     if (kind === Step.kill && foe !== undefined) return { act: "fight", quest: quest.id, npc: foe, map: at(foe)! };
     const place = kind === Step.kill ? homes([target]) : kind === Step.collect ? homes(data.drops[quest.id]?.[target] ?? []) : undefined;
     if (place !== undefined) return { act: "hunt", quest: quest.id, target, map: place };
+    const lair = kind === Step.pet && data.prey[quest.id]?.includes(target) ? homes([target]) : undefined;
+    if (lair !== undefined) return { act: "catch", quest: quest.id, target, map: lair };
+    const deal = kind === Step.collect ? purchase(step, data, now) : undefined;
+    if (deal) return { act: "buy", quest: quest.id, ...deal };
   }
   return undefined;
+}
+
+/** Whether a quest of the board can be played to its end from here. */
+export function canPlay(id: number, data: AutoData, hunts: Hunts, now: Situation): boolean {
+  const [rule, needs] = [data.quests[id], data.needs[id]];
+  if (!rule || !needs || now.skipped.has(id)) return false;
+  const quest = (state: number, steps: readonly QuestStep[]): Work => ({ id, state, npc: rule[9], steps });
+  return workOn(quest(QuestState.done, []), data, hunts, now) !== undefined
+    && needs.every(([kind, target, need]) => workOn(quest(QuestState.taken, [{ kind, target, done: 0, need }]), data, hunts, now) !== undefined);
 }
 
 /** Hand in first, then go on with what is open, then take something new. The chosen order of programs comes before that, and short ways come first. */
@@ -138,6 +188,10 @@ export function nextJob(now: Situation, data: AutoData, hunts: Hunts): Job | und
       const [level, place] = [numberOf(self, "level"), placeOf(npc)];
       if (mine.length > 0 || closed.has(loop) || level < least || level > most || place === undefined) continue;
       return { act: "loop", quest: loop, npc, map: place };
+    }
+    if (program === "board") {
+      if (closed.has(THE_BOARD)) continue;
+      return { act: "board", quest: THE_BOARD, map: now.map };
     }
     const first = nearest(Object.entries(data.quests).flatMap(([key, rule]): readonly Job[] => {
       const [quest, place] = [Number(key), placeOf(rule[8])];

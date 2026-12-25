@@ -16,6 +16,9 @@ import type { FightEvents, Learned, Session } from "./game/session.ts";
 /** The player has 25 seconds, as in the original; the server itself waits for 30. */
 const THINKING = 25;
 const AUTO_PAUSE = 400;
+/** After this many tries the fight is simply won, well before its last round. */
+const MOST_THROWS = 12;
+const CATCH_ABOVE = 5;
 const FOR_SELF = new Set([1, 2, 3]);
 const USABLE = 1;
 type SkillRow = readonly [name: string, icon: string, kind: number, target: number, mp: number, sp: number];
@@ -48,6 +51,9 @@ export class Fight implements FightEvents {
   private actor: Fighter | undefined;
   private aiming: Aim | undefined;
   private isAuto = false;
+  /** The creature the automatic player wants alive, by its number. */
+  wanted: number | undefined;
+  private throws = 0;
   /** Told when the automatic mode is switched, so every button shows it. */
   onAuto: (on: boolean) => void = () => undefined;
   private medicine: Potions = {};
@@ -62,6 +68,7 @@ export class Fight implements FightEvents {
 
   start(opening: Opening): void {
     this.stop();
+    this.throws = 0;
     this.guest = opening.guest;
     /** As in the original, a character fights in the figure it has on the map. */
     const fighters = opening.fighters.map((one) => {
@@ -249,8 +256,25 @@ export class Fight implements FightEvents {
     if (isOurs(place, this.guest) || !other.alive) return;
     this.order({ tid: place, action: aiming ? Action.catch : Action.attack, id: NOBODY, level: NOBODY });
   }
+  /** Someone to catch, as long as it is worth trying. A creature far above the character never comes along. */
+  private get prey(): number | undefined {
+    if (this.wanted === undefined || this.throws >= MOST_THROWS) return undefined;
+    const most = numberOf(this.session.self, "level") + CATCH_ABOVE;
+    return this.all.find(({ about, alive }) => alive && about.kind === "creature" && Number(about.id) === this.wanted && about.level <= most)?.about.place;
+  }
+  /** The character catches, and the pet keeps the other creatures busy without hurting the wanted one. */
+  private hunt(actor: Fighter, prey: number): void {
+    if (actor.kind === "hero") {
+      this.throws += 1;
+      return this.order({ tid: prey, action: Action.catch, id: NOBODY, level: NOBODY });
+    }
+    const other = anyEnemy(this.all.filter(({ about }) => !(about.kind === "creature" && Number(about.id) === this.wanted)), this.guest);
+    this.order(other === NOBODY ? STAY : { ...PLAIN_BLOW, tid: other });
+  }
   /** Does the last thing again; a plain blow when the points or the target is missing. */
   private repeat(actor: Fighter): void {
+    const { prey } = this;
+    if (prey !== undefined) return this.hunt(actor, prey);
     const habit = this.habits.get(actor.kind) ?? PLAIN_BLOW;
     const skill = this.skillsOf(actor).find(({ id }) => habit.action === Action.skill && id === habit.id);
     const goals = skill ? this.all.filter((other) => mayAim(skill.target, actor, other, this.guest)).map(({ about }) => about.place) : [];

@@ -16,6 +16,10 @@ The side button "Auto" of client-web opens a window that plays quests by itself.
 | Trừ Ma | loop 16, NPC 3, 10 rounds | 50 |
 | Trị An | loop 4, NPC 277, 10 rounds | 30 |
 | Tu Luyện | loop 6, NPC 434, 20 rounds | 70 |
+| Nhiệm vụ bảng | quest type 9, taken with `initCB` and `takeCBQuest` | by quest |
+| Rèn Luyện Pet | loop 5, NPC 280, 20 rounds | 50 |
+| Bang hội | loop 2, NPC 1069, 15 rounds, needs a guild | 30 |
+| 200 Vòng | loop 9, NPC 48, 200 rounds | 70 |
 
 Within a program: hand in, then go on with an open quest, then take a new one, the nearest first.
 
@@ -27,5 +31,11 @@ Within a program: hand in, then go on with an open quest, then take a new one, t
 ## Limits
 - The server drops a call repeated within 1.1 seconds, so calls of one kind are 1.3 seconds apart.
 - On foot only 6 maps can be reached from map 1; with paid guides 51 of 209.
-- Quests that ask for a caught pet, for a thing bought or crafted, or for a rebirth level are not done yet.
+- Quests that ask for a crafted thing, for equipment, for a pet of high quality or for a rebirth level are left to the player.
+- Of the 157 guild rounds that ask for a pet, 137 ask for one whose row says it cannot be caught, and so do 32 of the 52 in Rèn Luyện Pet. The run ends on such a round.
 - `takeQuest` and `finishQuest` do not check the distance to the NPC on the server.
+
+## Pets and shopping
+- For a pet quest `Fight.wanted` holds the creature. The character throws up to 12 times a fight while the pet hits only the others.
+- The server hands in a pet of the wanted kind by itself. A quest that would take a pet the player had before the run is left out.
+- Missing things are bought only when the player ticks it, only for silver, and never twice for the same step.

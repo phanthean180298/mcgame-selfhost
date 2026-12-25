@@ -3,9 +3,9 @@ import type { AutoData } from "../src/game/auto.ts";
 import { Step, type Progress } from "../src/game/quests.ts";
 import { QuestState } from "../src/game/talk.ts";
 
-const [HOME, FIELD, GIVER, QUEST, CREATURE] = [1, 2, 10, 100, 55];
+const [HOME, FIELD, GIVER, QUEST, CREATURE, NOTE] = [1, 2, 10, 100, 55, 300];
 const data: AutoData = {
-  quests: { [QUEST]: [2, 1, 0, 0, [], 0, [], [], GIVER, GIVER] }, foes: {}, drops: {}, rides: {}, people: { [GIVER]: [HOME, 400, 400, "A"] }, loops: {}, rounds: {}, bosses: {},
+  quests: { [QUEST]: [2, 1, 0, 0, [], 0, [], [], GIVER, GIVER], [NOTE]: [9, 1, 0, 0, [], 0, [], [], -1, GIVER] }, foes: {}, drops: {}, rides: {}, people: { [GIVER]: [HOME, 400, 400, "A"] }, loops: {}, rounds: {}, bosses: {}, prey: { [QUEST]: [CREATURE] }, needs: { [NOTE]: [[Step.kill, CREATURE, 2]] }, sellers: {},
 };
 vi.mock("../src/ui/data.ts", () => ({
   autoData: () => Promise.resolve(data), questRow: () => Promise.resolve(["Diệt nấm"]),
@@ -21,27 +21,29 @@ function world(over: Readonly<Record<string, unknown>> = {}) {
     else if (at) { scene.overview = { ...scene.overview, me: [...at] }; if (map === FIELD) meet(); }
     return Promise.resolve();
   } };
-  const fight = { auto: false, fighting: false, setAuto: (on: boolean) => { fight.auto = on; } };
+  const fight: { auto: boolean; fighting: boolean; wanted?: number; setAuto(on: boolean): void } = { auto: false, fighting: false, setAuto: (on: boolean) => { fight.auto = on; } };
   const session = {
     self: { level: 5, currentHp: 100, finalHp: 100, silver: 0 } as Record<string, number>, pay: { silver: "silver" }, quests: new Map<number, Progress>(), done: new Set<number>(), loops: new Map(), things: new Map(), pets: new Map(), pet: 0,
     loadQuests: () => Promise.resolve(),
     refill: () => Promise.reject(new Error("Trong túi không có thuốc hồi HP.")),
     takeQuest: (id: number) => { calls.push("take"); keep(id, QuestState.taken, 0); return Promise.resolve(); },
     finishQuest: (id: number) => { calls.push("finish"); session.quests.delete(id); session.done.add(id); return Promise.resolve(); },
+    boardQuests: () => { calls.push("board"); return Promise.resolve(session.done.has(NOTE) ? [] : [999, NOTE]); },
+    takeFromBoard: (place: number) => { calls.push(`take ${place}`); keep(NOTE, QuestState.taken, 0); return Promise.resolve(); },
     ...over,
   };
   const keep = (id: number, state: number, done: number): void => { session.quests.set(id, { id, state, npc: GIVER, steps: [{ kind: Step.kill, target: CREATURE, done, need: 2 }] } as unknown as Progress); };
   const meet = (): void => {
     calls.push("fight");
     fight.fighting = true;
-    setTimeout(() => { fight.fighting = false; const done = (session.quests.get(QUEST)?.steps[0]?.done ?? 0) + 1; keep(QUEST, done >= 2 ? QuestState.done : QuestState.taken, done); }, 2000);
+    setTimeout(() => { fight.fighting = false; const id = [...session.quests.keys()][0]!; const done = (session.quests.get(id)?.steps[0]?.done ?? 0) + 1; keep(id, done >= 2 ? QuestState.done : QuestState.taken, done); }, 2000);
   };
   const auto = new Auto(session as never, scene as never, fight as never, () => undefined);
-  return { auto, calls, fight, session };
+  return { auto, calls, fight, session, keep };
 }
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
-const settings = { programs: ["main"], heal: 0.5, rides: false } as const;
+const settings = { programs: ["main"], heal: 0.5, rides: false, buys: false } as const;
 
 test("a quest is taken, fought for and handed in, then the run ends", async () => {
   const { auto, calls, fight } = world();
@@ -75,5 +77,21 @@ test("a quest the giver refuses is left out after three tries", async () => {
   auto.start(settings);
   await vi.advanceTimersByTimeAsync(120_000);
   expect(take).toHaveBeenCalledTimes(3);
+  expect(auto.words).toContain("Bỏ qua 1");
+});
+test("a quest from the board is chosen, played and handed in, and an empty board ends the run", async () => {
+  const { auto, calls } = world();
+  auto.start({ ...settings, programs: ["board"] });
+  await vi.advanceTimersByTimeAsync(240_000);
+  expect(calls).toEqual(["board", "take 1", "fight", "fight", "finish", "board", "board", "board", "board"]);
+  expect(auto.state).toBe("off");
+});
+test("a pet from before the run is never handed in", async () => {
+  const mine = { id: 7, creatureData: { id: CREATURE } };
+  const { auto, calls, session } = world({ pets: new Map([[7, mine]]) });
+  session.quests.set(QUEST, { id: QUEST, state: QuestState.done, npc: GIVER, steps: [{ kind: Step.pet, target: CREATURE, done: 1, need: 1 }] } as unknown as Progress);
+  auto.start(settings);
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(calls).not.toContain("finish");
   expect(auto.words).toContain("Bỏ qua 1");
 });

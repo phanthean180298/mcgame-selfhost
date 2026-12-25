@@ -6,17 +6,17 @@ import { make } from "./dom.ts";
 import { button } from "./frame.ts";
 import { dropWindow, originalWindow, showWindow, tick } from "./original.ts";
 
-const SIZE = { width: 330, height: 420 };
-const NAMES: Readonly<Record<Program, string>> = { main: "Nhiệm vụ chính", side: "Nhiệm vụ phụ", demon: "Trừ Ma (cấp 50)", order: "Trị An (cấp 30)", training: "Tu Luyện (cấp 70)" };
+const SIZE = { width: 330, height: 440 };
+const NAMES: Readonly<Record<Program, string>> = { main: "Nhiệm vụ chính", side: "Nhiệm vụ phụ", demon: "Trừ Ma (cấp 50)", order: "Trị An (cấp 30)", training: "Tu Luyện (cấp 70)", board: "Nhiệm vụ bảng", pets: "Rèn Luyện Pet (50)", guild: "Bang hội (cấp 30)", long: "200 Vòng (cấp 70)" };
 const HEALS = [30, 50, 70] as const;
 const KEPT = "auto";
-const FIRST: Settings = { programs: ["main"], heal: 0.5, rides: true };
+const FIRST: Settings = { programs: ["main"], heal: 0.5, rides: true, buys: false };
 
 /** The choices stay on this device. Whatever does not fit any more is left out. */
 function kept(): Settings {
   try {
-    const { programs, heal, rides } = JSON.parse(localStorage.getItem(KEPT) ?? "{}") as Partial<Settings>;
-    return { programs: PROGRAMS.filter((one) => (programs ?? FIRST.programs).includes(one)), heal: HEALS.some((one) => one / 100 === heal) ? heal! : FIRST.heal, rides: rides ?? FIRST.rides };
+    const { programs, heal, rides, buys } = JSON.parse(localStorage.getItem(KEPT) ?? "{}") as Partial<Settings>;
+    return { programs: PROGRAMS.filter((one) => (programs ?? FIRST.programs).includes(one)), heal: HEALS.some((one) => one / 100 === heal) ? heal! : FIRST.heal, rides: rides ?? FIRST.rides, buys: buys ?? FIRST.buys };
   } catch { return FIRST; }
 }
 
@@ -63,7 +63,7 @@ export class AutoPanel {
     const heal = make("select", "", ...HEALS.map((part) => Object.assign(make("option", "", `${part}%`), { value: String(part / 100), selected: part / 100 === settings.heal })));
     heal.disabled = !idle;
     heal.addEventListener("change", () => this.change({ heal: Number(heal.value) }));
-    this.care.replaceChildren(make("h3", "", "Thiết lập"), make("label", "auto-heal", "Hồi HP dưới", heal), box("Dùng dịch chuyển", settings.rides, () => this.change({ rides: !settings.rides })));
+    this.care.replaceChildren(make("h3", "", "Thiết lập"), make("label", "auto-heal", "Hồi HP dưới", heal), box("Dùng dịch chuyển", settings.rides, () => this.change({ rides: !settings.rides })), box("Mua đồ bằng bạc", settings.buys, () => this.change({ buys: !settings.buys })));
     this.now.textContent = auto.words;
     this.log.replaceChildren(...auto.log.map((line) => make("li", "", line)));
     const start = button("Bắt đầu", "main", () => auto.start(settings));

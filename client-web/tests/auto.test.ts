@@ -1,26 +1,28 @@
 import { expect, test } from "vitest";
-import { mayTake, nextJob, reachFrom, type AutoData, type QuestRule, type Situation } from "../src/game/auto.ts";
+import { canPlay, mayTake, nextJob, reachFrom, THE_BOARD, waresOf, type AutoData, type QuestRule, type Situation } from "../src/game/auto.ts";
 import { Step, type Progress } from "../src/game/quests.ts";
 import { QuestState } from "../src/game/talk.ts";
 
 const [HOME, FIELD, ISLAND] = [1, 2, 3];
 const [GIVER, GUIDE, RIVAL, HOST] = [10, 11, 12, 13];
 const [FIRST, SECOND, SIDE, ROUND, DEMON] = [100, 101, 102, 200, 16];
-const [MAIN, WORLD, LOOP] = [2, 4, 7];
+const [NOTE, FAR] = [300, 301];
+const [MAIN, WORLD, LOOP, BOARD] = [2, 4, 7, 9];
 const rule = (type: number, over: Partial<{ least: number; most: number; reborn: number; classes: readonly number[]; mode: number; before: readonly number[]; carried: readonly (readonly [number, number])[] }> = {}): QuestRule =>
   [type, over.least ?? 1, over.most ?? 0, over.reborn ?? 0, over.classes ?? [], over.mode ?? 0, over.before ?? [], over.carried ?? [], GIVER, GIVER];
 const data: AutoData = {
-  quests: { [FIRST]: rule(MAIN), [SECOND]: rule(MAIN, { mode: 1, before: [FIRST] }), [SIDE]: rule(WORLD), [ROUND]: rule(LOOP) },
+  quests: { [FIRST]: rule(MAIN), [SECOND]: rule(MAIN, { mode: 1, before: [FIRST] }), [SIDE]: rule(WORLD), [NOTE]: rule(BOARD), [FAR]: rule(BOARD), [ROUND]: rule(LOOP) },
   foes: { [SIDE]: [RIVAL] }, drops: { [FIRST]: { 7: [55] } },
   rides: { [HOME]: [[GUIDE, ISLAND, 0, 100]] },
   people: { [GIVER]: [HOME, 5, 5, "A"], [GUIDE]: [HOME, 9, 9, "B"], [RIVAL]: [ISLAND, 3, 3, "C"], [HOST]: [HOME, 1, 1, "D"] },
   loops: { [DEMON]: [HOST, 10, 50, 160] }, rounds: { [ROUND]: DEMON }, bosses: { [ROUND]: [99, [FIELD], 0, 70, 80] },
+  prey: { [SIDE]: [55] }, needs: { [NOTE]: [[Step.kill, 55, 3]], [FAR]: [[Step.kill, 56, 3]] }, sellers: { 4: [HOST] },
 };
 const ways = { [HOME]: [[0, FIELD, 0, 0]], [FIELD]: [[0, HOME, 0, 0]] } as unknown as Parameters<typeof reachFrom>[0];
 const hunts = { 55: [FIELD] };
 const quest = (id: number, state: number, steps: readonly object[] = []): Progress => ({ id, state, npc: GIVER, steps }) as unknown as Progress;
 const now = (over: Partial<Situation> = {}): Situation => ({
-  map: HOME, self: { level: 60, classId: 1 }, quests: [], done: new Set(), skipped: new Set(), closed: new Set(), programs: ["main"], countOf: () => 0,
+  map: HOME, self: { level: 60, classId: 1 }, quests: [], done: new Set(), skipped: new Set(), closed: new Set(), programs: ["main"], countOf: () => 0, wares: new Map(), pay: { silver: "money", gold: "gold" },
   reach: reachFrom(ways, data.rides, HOME, 1000), ...over,
 });
 
@@ -62,4 +64,26 @@ test("a loop is asked for, its boss is fought, and a closed loop makes room for 
   expect(nextJob(now({ quests, programs: ["demon"] }), data, hunts)).toEqual({ act: "boss", quest: ROUND, npc: 99, at: [70, 80], map: FIELD });
   expect(nextJob(now({ programs: ["demon", "main"], closed: new Set([DEMON]) }), data, hunts)).toMatchObject({ act: "take", quest: FIRST });
   expect(nextJob(now({ programs: ["demon"], self: { level: 49 } }), data, hunts)).toBeUndefined();
+});
+
+test("a wanted pet is caught where it lives", () => {
+  const quests = [quest(SIDE, 103, [{ kind: Step.pet, target: 55, done: 0, need: 1 }])];
+  expect(nextJob(now({ quests, programs: ["side"] }), data, hunts)).toEqual({ act: "catch", quest: SIDE, target: 55, map: FIELD });
+  const rare = [quest(SECOND, 103, [{ kind: Step.pet, target: 55, done: 0, need: 1 }])];
+  expect(nextJob(now({ quests: rare, done: new Set([FIRST]) }), data, hunts)).toBeUndefined();
+});
+test("things are bought for silver only, and only with enough of it", () => {
+  const [silver, gold] = [[70, 0, 9, [[-1, 20]], 0, 0, []], [71, 0, 9, [[-2, 1]], 0, 0, []]] as const;
+  const wares = waresOf({ people: { 4: [gold, silver] }, big: [], currencies: {} }, data.sellers);
+  const quests = [quest(SIDE, 103, [{ kind: Step.collect, target: 9, done: 1, need: 3 }])];
+  const ask = (money: number, on = wares): unknown => nextJob(now({ quests, programs: ["side"], wares: on, self: { level: 60, money } }), data, hunts);
+  expect(ask(40)).toEqual({ act: "buy", quest: SIDE, npc: HOST, good: silver, count: 2, map: HOME });
+  expect(ask(39)).toBeUndefined();
+  expect(ask(40, new Map())).toBeUndefined();
+});
+test("the board is asked last, and only playable quests are wanted from it", () => {
+  expect(nextJob(now({ programs: ["board"] }), data, hunts)).toMatchObject({ act: "board" });
+  expect(nextJob(now({ programs: ["board"], closed: new Set([THE_BOARD]) }), data, hunts)).toBeUndefined();
+  expect([NOTE, FAR].map((id) => canPlay(id, data, hunts, now()))).toEqual([true, false]);
+  expect(canPlay(NOTE, data, hunts, now({ skipped: new Set([NOTE]) }))).toBe(false);
 });

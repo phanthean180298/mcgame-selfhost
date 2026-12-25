@@ -1,10 +1,15 @@
 /** What the automatic player has to know: who gives and takes every quest, where these people stand, where wanted things drop, and the paid rides between maps. */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { AutoData, Boss, QuestRule, Ride } from "../../src/game/auto.ts";
+import type { AutoData, Boss, Need, QuestRule, Ride } from "../../src/game/auto.ts";
+import { Step } from "../../src/game/quests.ts";
 import { ROOT, rowsOf, type Row } from "./names.ts";
 
-const [ITEM_TABLE, ITEM, CREATURE] = ["29", "1", "2"];
+const [ITEM_TABLE, ITEM, CREATURE, PET] = ["29", "1", "2", "3"];
+const BOARD = "9";
+const STEPS: Readonly<Record<string, number>> = { [ITEM]: Step.collect, [CREATURE]: Step.kill, [PET]: Step.pet };
+/** Asks for a pet of any quality: the lowest band of growth starts here. */
+const ANY_QUALITY = 1;
 const TRAVEL = "9";
 /** People one fights for a quest. Their sub type lists the quests. */
 const FIGHTERS = new Set(["10", "19", "20"]);
@@ -64,14 +69,23 @@ export function packAuto(save: (name: string, data: string) => void): void {
     const from = (loot.get(itemId!) ?? []).filter(({ qid }) => count(qid) <= 0 || qid === quest).map(({ cid }) => Number(cid));
     if (from.length > 0) drops[quest] = { ...drops[quest], [itemId!]: [...new Set(from)] };
   }
+  const catchable = new Set(rowsOf("TBL_CREATURE").filter((row) => row.catchable === "1" && roaming.has(row.id!)).map(({ id }) => id!));
+  const prey: Record<string, readonly number[]> = {};
+  for (const [quest, rows] of needs) {
+    const pets = rows.filter(({ kind, itemId, q }) => kind === PET && catchable.has(itemId!) && Number(q) <= ANY_QUALITY).map(({ itemId }) => Number(itemId));
+    if (pets.length > 0) prey[quest] = pets;
+  }
+  const board = Object.fromEntries(quests.filter(({ type }) => type === BOARD).map(({ id }) => [id!, (needs.get(id!) ?? []).map(({ kind, itemId, num }): Need => [STEPS[kind!] ?? 0, count(itemId), Math.max(1, count(num))])]));
+  const sellers: Record<string, readonly number[]> = {};
+  for (const { id, shopId } of people) if (count(shopId) > 0) sellers[shopId!] = [...(sellers[shopId!] ?? []), Number(id)];
   const loops = Object.fromEntries(rowsOf("TBL_QUEST_LOOP").map(({ id, nid, num, minLevel, maxLevel }) => [id!, [count(nid), count(num), count(minLevel), count(maxLevel)] as const]));
   const LOOP = /^7-(\d+)$/;
   const rounds = Object.fromEntries(quests.flatMap(({ id, subType }) => { const loop = LOOP.exec(subType ?? "")?.[1]; return loop && loop in loops ? [[id!, Number(loop)]] : []; }));
-  const wanted = new Set([...Object.values(loops).map(([npc]) => npc), ...Object.values(rules).flatMap((rule) => [rule[8], rule[9]]), ...Object.values(foes).flat()]);
+  const wanted = new Set([...Object.values(loops).map(([npc]) => npc), ...Object.values(rules).flatMap((rule) => [rule[8], rule[9]]), ...Object.values(foes).flat(), ...Object.values(sellers).flat()]);
   const guides = people.filter(({ type }) => type === TRAVEL);
   for (const { id } of guides) wanted.add(Number(id));
   const data: AutoData = {
-    quests: rules, foes, drops, loops, rounds, bosses, rides: ridesOf(guides, maps),
+    quests: rules, foes, drops, loops, rounds, bosses, prey, sellers, needs: board, rides: ridesOf(guides, maps),
     people: Object.fromEntries(people.filter(({ id }) => wanted.has(Number(id))).map(({ id, posMapId, posX, posY, name }) => [id!, [Number(posMapId), count(posX), count(posY), (name ?? "").trim()]])),
   };
   save("data/auto.json", JSON.stringify(data));
