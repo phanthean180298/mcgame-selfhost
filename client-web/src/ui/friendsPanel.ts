@@ -5,8 +5,9 @@ import { BLACK, contactsOf, ENEMY, FRIEND, NEXT_TITLE, STUDENTS, TITLES, type Fr
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
 import { askBox, attempt, nameInput } from "./ask.ts";
+import { askWords, named } from "./askWords.ts";
 import { make } from "./dom.ts";
-import { button, panel } from "./frame.ts";
+import { button } from "./frame.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { isUpright, tabRow, table } from "./tables.ts";
 
@@ -129,21 +130,12 @@ export class FriendsPanel {
   }
   private talkTo(name: string): void { this.close(); this.meeting.whisper(name); }
   private askName(title: string, words: string, done: (name: string) => void): void {
-    this.ui.querySelector(":scope > .question")?.remove();
     const input = nameInput(LONGEST_NAME);
-    input.ariaLabel = input.placeholder = words;
-    const box = panel(title, () => box.remove());
-    const form = make("form", "ask", input, make("div", "row", button("Thôi", "plain", () => box.remove()), Object.assign(button("Đồng ý", "main", () => undefined), { type: "submit" })));
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
+    askWords(this.ui, title, "Đồng ý", [named(words, input)], () => {
       const name = input.value.trim();
-      if (!name) return input.focus();
-      box.remove();
+      if (!name) return "Hãy điền tên người chơi.";
       done(name);
+      return undefined;
     });
-    box.append(form);
-    box.classList.add("question");
-    this.ui.append(box);
-    input.focus();
   }
 }

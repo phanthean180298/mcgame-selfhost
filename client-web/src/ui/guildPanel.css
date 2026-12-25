@@ -1,0 +1,37 @@
+/* The guild. Every size is a dot of the original (original.ts). */
+.original.guild > .tabs button { width: 60px; }
+.original.guild > .area { inset: 60px 15px 50px; padding: 8px; }
+.guild .area > .scroll { height: 100%; }
+.guild .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; margin: 4px 10px 8px; }
+.guild .facts div { display: flex; gap: 6px; line-height: 1.45; }
+.guild dt { color: #ffdf71; min-width: 82px; }
+.guild dd { margin: 0; overflow-wrap: anywhere; }
+.guild .notice { height: 72px; margin: 0 10px; padding: 6px 8px; white-space: pre-line; overflow-wrap: anywhere; }
+.guild .alone { padding: 14px 12px; display: grid; gap: 14px; }
+.guild .way { display: flex; align-items: center; gap: 12px; }
+.guild .way .btn { min-width: 96px; flex: none; }
+.guild .alone p { margin: 0; line-height: 1.5; }
+.guild .alone .well { padding: 10px 12px; }
+.guild th, .guild td { white-space: nowrap; }
+.guild tr { cursor: pointer; }
+.original.guild .leaf { color: #fff; }
+.guild tr.off td { opacity: .62; }
+.guild tr[aria-current] .leaf { color: #ffdf71; }
+.guild .rights tr { cursor: default; }
+.guild .rights td:nth-child(n + 2), .guild .rights th:nth-child(n + 2) { text-align: center; padding-inline: 2px; }
+.guild .rights input:not([type="checkbox"]) { width: 112px; }
+.original.guild > .presses { inset: auto 15px 17px; display: flex; justify-content: center; gap: 5px; }
+.original.guild .presses .btn { min-width: 70px; padding: 0 8px; font-size: 11.5px; }
+/* Upright phones. */
+.original.guild.narrow > .tabs button { width: 70px; }
+.original.guild.narrow > .area { inset: 64px 12px 78px; padding: 6px; }
+.guild.narrow .facts { grid-template-columns: 1fr; gap: 1px; margin: 2px 6px 6px; }
+.guild.narrow .notice { height: 58px; margin: 0 6px; }
+.guild.narrow .rights input:not([type="checkbox"]) { width: 88px; }
+.original.guild.narrow > .presses { inset: auto 12px 15px; height: 58px; flex-wrap: wrap; align-content: center; }
+.original.guild .rights td { padding-block: 2px; }
+.original.guild .rights input { min-height: 0; height: 22px; padding-block: 0; margin: 0; font-size: 12px; }
+.original.guild .rights input[type="checkbox"] { width: 16px; height: 16px; vertical-align: middle; }
+/* Offline people are paler already, so a phone needs no column for it. */
+.guild.narrow .list:not(.rights) :is(td, th):nth-child(5) { display: none; }
+.guild.narrow .list td:first-child { white-space: normal; }
