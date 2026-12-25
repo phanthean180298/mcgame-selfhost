@@ -4,6 +4,7 @@ import { anyEnemy, mayAim, openingOf, scriptOf } from "../src/game/battle.ts";
 import { menuOf, talkOf } from "../src/game/talk.ts";
 import { CHANGES, lying, Places, thingsOf } from "../src/game/items.ts";
 import { inOrder, PET_CHANGES, petsOf, skillPlaces } from "../src/game/pets.ts";
+import { needsOf, nextOf, skillsOf, type Family } from "../src/game/skills.ts";
 import { costOf, NO_DRAFT, plan, spent } from "../src/game/hero.ts";
 import { eventsOf, pageStart, shownEvents, withEvent } from "../src/game/events.ts";
 import { nearest, progressOf, wayTo, type Ways } from "../src/game/quests.ts";
@@ -171,4 +172,17 @@ describe("pets", () => {
     expect(PET_CHANGES.onDelPet!(all, 7).size).toBe(1);
     expect(PET_CHANGES.onUpdatePet!(all, 99, "level", 1)).toBe(all);
   });
+});
+describe("skills", () => {
+  const family = (id: number, from: number, level: number, rank = 0): Family => [from, 0, [[id, level, 0, 0, 0, rank, ""], [id + 1, level + 5, 10, 20, 0, rank, ""]]];
+  const book = [family(10, 0, 5), family(20, 0, 1), family(30, 0, 99), family(40, 5, 1), family(50, 0, 1, 10)];
+  const self = { level: 9, expSkill: 10, money: 0, moneyBind: 20 };
+  test("learned skills stand first, and those out of reach are left out", () => {
+    const all = skillsOf(book, [{ id: 11 }], self);
+    expect(all.map(({ family: [, , steps], at }) => [steps[0]![0], at])).toEqual([[10, 1], [20, -1]]);
+    expect(nextOf(all[0]!)).toBeUndefined();
+  });
+  test("an artifact skill shows once learned", () => expect(skillsOf(book, [{ id: 40 }], self)[0]!.at).toBe(0));
+  test("locked money pays too, and a missing level is told", () =>
+    expect(needsOf(book[0]![2][1]!, self).map(({ name, met }) => [name, met])).toEqual([["Cấp nhân vật", false], ["Kinh nghiệm", true], ["Tiền", true]]));
 });

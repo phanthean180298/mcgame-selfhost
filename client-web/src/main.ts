@@ -6,6 +6,7 @@ import { showBars } from "./ui/bars.ts";
 import { BagPanel } from "./ui/bagPanel.ts";
 import { HeroPanel } from "./ui/heroPanel.ts";
 import { PetPanel } from "./ui/petPanel.ts";
+import { SkillPanel } from "./ui/skillPanel.ts";
 import { QuestPanel } from "./ui/questPanel.ts";
 import { showPlace } from "./ui/hud.ts";
 import { signInForm } from "./ui/signIn.ts";
@@ -35,9 +36,10 @@ signInForm(ui, async (user, pass) => {
     await session.enter(hero, scene, new Fight(session, scene, ui, place.tell), new Conversation(session, ui, place.tell));
     const quests = new QuestPanel(session, scene, ui, place.tell);
     const pets = new PetPanel(session, ui, place.tell);
+    const skills = new SkillPanel(session, ui, place.tell);
     const person = new HeroPanel(session, ui, hero.portrait, place.tell);
     const bag = new BagPanel(session, ui, place.tell);
-    showBars(ui, { bag: () => bag.toggle(), quest: () => quests.toggle(), person: () => person.toggle(), pet: () => pets.toggle() }, place.tell);
+    showBars(ui, { bag: () => bag.toggle(), quest: () => quests.toggle(), person: () => person.toggle(), pet: () => pets.toggle(), skill: () => skills.toggle() }, place.tell);
   });
 });
 started.catch((error: unknown) => {

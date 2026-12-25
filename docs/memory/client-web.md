@@ -105,3 +105,12 @@ Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh v
 - Kinh nghiệm của pet server gửi là số cộng dồn từ cấp 1; bảng trừ đi phần đã qua (`art/data/petLevels.json`).
 - Lệnh gọi quá nhanh bị server bỏ mà không trả lời. Trong `Session`, việc người chơi làm trong cửa sổ đi qua `act()`: chờ tối đa 6 giây rồi báo, để nút không bị kẹt.
 - Đã thử thật: cho đấu, cho nghỉ, đổi tên, cộng điểm, phóng sinh. Chưa thử: khóa pet, phóng sinh pet cần mật khẩu cấp 2. Chưa có: pet đi theo, trang bị pet, mở ô, xóa và nâng chiêu, hợp, tẩy, tiến hóa.
+
+## Bảng kỹ năng (25/12)
+
+- `src/game/skills.ts` ghép sách kỹ năng của lớp nhân vật (`art/data/skillBook/<lớp>.json`) với các kỹ năng đã học; `src/ui/skillPanel.ts` vẽ. Mỗi cấp của một kỹ năng là một số riêng, nên lên cấp nghĩa là gửi số của cấp sau.
+- Học cấp 1: chủ động và bị động bằng sách trong túi (`useItem`), luyện bằng `addTrainingSkill`, bang hội bằng `addGuildSkill`. Lên cấp: `skillLearnByClient`, riêng bang hội là `improveGuildSkill`. Server báo từ chối bằng `onSystemSay`.
+- Cặp sách và kỹ năng đọc từ `internal/application/skill/skill_books.go`, vì bảng vật phẩm không ghi số kỹ năng.
+- Server lấy tiền khóa trước nếu đủ cả giá, nếu không thì lấy tiền thường; không cộng hai loại.
+- Đã thử thật: nâng Phi Vũ lên cấp 2, học Viêm Bạo bằng sách. Chưa thử: luyện, bang hội, kỹ năng thần khí. Chưa có: đặt chiêu vào ô nhanh, làm mới kỹ năng thần khí.
+- Không có sách trong dữ liệu gốc (chưa học được): Chiến Thần Bảo Hộ, Hào Quang Chiến Thần (mọi lớp) và hai đến tám chiêu cần nghề cao hoặc chuyển sinh của từng lớp.

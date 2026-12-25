@@ -5,6 +5,7 @@ import { progressOf, type Progress } from "./quests.ts";
 import { choicesOf, type Choices } from "./bag.ts";
 import { CHANGES, thingsOf, type Things } from "./items.ts";
 import { numberOf, type Draft } from "./hero.ts";
+import { From } from "./skills.ts";
 import { PET_CHANGES, petsOf, type Pets } from "./pets.ts";
 import { eventsOf, shownEvents, withEvent, type EventState } from "./events.ts";
 import { menuOf, plain, talkOf, type Menu, type Talk } from "./talk.ts";
@@ -95,6 +96,7 @@ export class Session {
   readonly thingsChanged = new Set<() => void>();
   pets: Pets = new Map();
   readonly petsChanged = new Set<() => void>();
+  readonly skillsChanged = new Set<() => void>();
   /** Which event buttons are open now. */
   onEvents: (ids: readonly number[]) => void = () => undefined;
   /** A bag lets the player pick what comes out. */
@@ -157,7 +159,7 @@ export class Session {
     line.on("onCreateBoss", (all) => events.bosses(Object.entries(dict(all)).map(([id, value]) => someone(value, `boss${id}`))));
     line.on("onBattleStart", (value) => fights.start(openingOf(value!)));
     line.on("onBattlePlayList", (value) => fights.script(scriptOf(value!)));
-    line.on("onSkillUpdate", (all) => { this.learned = learnedOf(all); });
+    line.on("onSkillUpdate", (all) => { this.learned = learnedOf(all); for (const draw of this.skillsChanged) draw(); });
     line.on("updateActivatePetObj", (pet) => { this.petLearned = petSkillsOf(pet); this.pet = Number(dict(pet).id ?? 0); });
     line.on("onAddChaQuest", (value) => { const quest = progressOf(value!); this.keepQuests([...this.quests, [quest.id, quest]]); });
     line.on("onCancelQuest", (value) => { const { flag, qid } = dict(value); if (flag) this.forgetQuest(Number(qid)); });
@@ -262,6 +264,11 @@ export class Session {
   wear(item: number): Promise<void> { return this.act("equipOn", item, -1); }
   /** Puts a worn thing into the first free place of the bag. */
   takeOff(item: number): Promise<void> { return this.act("equipOff", item, -1); }
+  /** Takes the number of the wanted level. A refusal comes as a notice of the server. */
+  learnSkill(skill: number, from: number, known: boolean): Promise<void> {
+    if (from === From.guild) return this.act(known ? "improveGuildSkill" : "addGuildSkill", skill);
+    return this.act(!known && from === From.training ? "addTrainingSkill" : "skillLearnByClient", skill);
+  }
   givePetPoints(pet: number, draft: Draft): Promise<void> { return this.act("changePetProperty", pet, pointsOf(draft)); }
   setPetState(pet: number, state: number): Promise<void> { return this.act("changePetState", pet, state); }
   renamePet(pet: number, name: string): Promise<void> { return this.act("changePetName", pet, name); }

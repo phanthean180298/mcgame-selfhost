@@ -1,5 +1,6 @@
 /** The prepared texts of the game: people, quests and roads. */
 import type { Ways } from "../game/quests.ts";
+import type { Family } from "../game/skills.ts";
 import { make } from "./dom.ts";
 
 export type Service = readonly [choice: number, name: string, cost: number];
@@ -31,6 +32,8 @@ export const itemRow = async (equipment: boolean, id: number): Promise<ItemRow |
   ((await read(`items/${equipment ? "e" : "i"}${Math.floor(id / ITEMS_IN_FILE)}`)) as Record<string, ItemRow>)[id];
 export type SkillRow = readonly [name: string, icon: string, kind: number, target: number, mp: number];
 export const skillRow = async (id: number): Promise<SkillRow | undefined> => ((await read("skills")) as Record<string, SkillRow>)[id];
+/** Every skill a class can have. */
+export const skillBook = async (hero: number): Promise<readonly Family[]> => (await read(`skillBook/${hero}`)) as readonly Family[];
 /** The experience of every level, added up. */
 export const petLevels = async (): Promise<readonly number[]> => (await read("petLevels")) as readonly number[];
 export const levels = async (): Promise<readonly number[]> => (await read("levels")) as readonly number[];

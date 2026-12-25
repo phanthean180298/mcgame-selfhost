@@ -121,12 +121,34 @@ function packMap(row: Row, again: boolean): "made" | "kept" | "missing" {
 }
 /** The names, pictures and rules of skills and states, cut down to what the client shows. */
 function packWords(): readonly string[] {
+  packSkillBook();
   const shown = (row: Row): string => { const path = pathOf(row.iconCode ?? ""); return path && fileOf(`icon/${path}`) ? path : ""; };
   const skills = rowsOf("TBL_SKILL").map((row) => [row.id!, [row.name!, shown(row), Number(row.kind), Number(row.targetType), Number(row.useMp)]] as const);
   const states = rowsOf("TBL_BUFF").map((row) => [row.id!, [row.name!, shown(row)]] as const);
   save("data/skills.json", JSON.stringify(Object.fromEntries(skills)));
   save("data/states.json", JSON.stringify(Object.fromEntries(states)));
   return [...new Set([...skills, ...states].map(([, row]) => String(row[1])))].filter(Boolean);
+}
+/** Every skill of a class with all its levels, for the skill window. The books name no skill, so the pairs come from the server, which gives the skill. */
+function packSkillBook(): void {
+  const CLASSES = [1, 2, 3, 4, 5, 6];
+  const pairs = readFileSync(join(ROOT, "internal/application/skill/skill_books.go"), "utf8").matchAll(/\b(\d+): (\d+),/g);
+  const books = new Map([...pairs].map(([, book, skill]) => [skill!, Number(book)]));
+  const cost = (value: string | undefined): number => Math.max(0, Number(value) || 0);
+  for (const hero of CLASSES) {
+    const families = new Map<string, Row[]>();
+    for (const row of rowsOf("TBL_SKILL")) {
+      if (Number(row.useEnv) < 0 || !row.reqClass?.includes(`|${hero}|`) || row.codeName!.endsWith("NO")) continue;
+      families.set(row.codeName!, [...(families.get(row.codeName!) ?? []), row]);
+    }
+    /** Levels run from 1 without gaps, so a level is also the place in the list. Some rows are spares: potions without a first level, and a level that stands twice. */
+    const whole = [...families.values()].map((rows) => rows.sort((one, two) => Number(one.level) - Number(two.level) || Number(one.id) - Number(two.id))
+      .filter(({ level }, index, all) => level !== all[index - 1]?.level)).filter(([first]) => first!.level === "1");
+    save(`data/skillBook/${hero}.json`, JSON.stringify(whole.map((steps) => {
+      return [Number(steps[0]!.useEnv), books.get(steps[0]!.id!) ?? 0, steps.map((row) => [Number(row.id), Number(row.reqLevel), cost(row.expSkill), cost(row.price), cost(row.costGuildContrib), cost(row.reqCL),
+        plain((row.description ?? "").replace(/\\[rn]/g, " ")).replace(/\s+/g, " ")])];
+    })));
+  }
 }
 const plain = (text: string | undefined): string => (text ?? "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").trim();
 /** What people on the maps say and offer, and the quests in small files of a hundred, so a talk loads only what it needs. */
