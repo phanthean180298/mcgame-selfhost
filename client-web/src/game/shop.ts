@@ -31,6 +31,3 @@ export const costOf = ([, , , prices, unbound]: Good, count: number, self: Dict,
   const [key, name] = purseOf(kind, unbound === 1, pay, currencies);
   return { key, name, amount: each * count, enough: Number(self[key] ?? 0) >= each * count };
 });
-/** How many the player can pay for, at least 1 so that the question still makes sense. */
-export const affordable = (good: Good, self: Dict, pay: Pay, currencies: Shops["currencies"]): number =>
-  Math.max(1, Math.min(MOST, ...costOf(good, 1, self, pay, currencies).map(({ key, amount }) => Math.floor(Number(self[key] ?? 0) / amount))));

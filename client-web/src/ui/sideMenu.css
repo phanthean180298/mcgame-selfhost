@@ -10,7 +10,8 @@
 .side-fold { position: relative; width: 12px; height: 25px; margin-right: -1px; padding: 0; border: 1.5px solid #49c9dc; border-radius: 5px; background: linear-gradient(90deg, #0a5f66, #12a39c); box-shadow: 0 0 0 1px var(--cy-dark); cursor: pointer; }
 .side-fold::before { content: ""; position: absolute; left: 50%; top: 50%; border: solid transparent; border-width: 5px 0 5px 6px; border-left-color: #fff6a0; translate: -50% -50%; }
 .side-fold[aria-expanded="false"]::before { rotate: 180deg; }
-.side-fold::after { content: ""; position: absolute; inset: -9px -4px -9px -26px; }
+/* Only this arrow has free room at its left. The others stand close to buttons, so they are pressed on themselves alone. */
+.side-menu > .side-fold::after { content: ""; position: absolute; inset: -9px -4px -9px -26px; }
 @media (max-width: 959px) and (min-height: 481px) { #ui > .side-menu { top: calc(292px + env(safe-area-inset-top)); } }
 @media (max-height: 480px) { #ui > .side-menu { top: calc(112px + env(safe-area-inset-top)); } .side-list { grid-template-columns: 1fr 1fr; } }
 @media (pointer: coarse) { .side-menu .word-btn { height: 34px; } }

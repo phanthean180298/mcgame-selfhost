@@ -2,16 +2,17 @@
 import "./shopPanel.css";
 import type { Owned } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
-import { affordable, costOf, GOLD, MOST, POINT, PURSES, purseOf, SILVER, type Good, type Purse, type Shops } from "../game/shop.ts";
-import { attempt, countInput } from "./ask.ts";
+import { costOf, GOLD, POINT, PURSES, purseOf, SILVER, type Good, type Purse, type Shops } from "../game/shop.ts";
+import { attempt } from "./ask.ts";
 import { CartPanel } from "./cartPanel.ts";
 import { number, shops } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { fill, line, press as pressAt } from "./exact.ts";
 import { button } from "./frame.ts";
 import { hint } from "./hover.ts";
-import { explain, see, type Seen } from "./itemView.ts";
-import { at, dropWindow, originalWindow, pager, showWindow, tick, tipOf } from "./original.ts";
+import { see, type Seen } from "./itemView.ts";
+import { askNumber, closeNumber } from "./numberBox.ts";
+import { at, dropWindow, originalWindow, pager, showWindow, tick } from "./original.ts";
 
 /** The bag, as far as the shop of a person needs it. */
 export interface Seller { sell(on: boolean): void; readonly isOpen: boolean; show(): void }
@@ -32,6 +33,7 @@ const SMALL_ALONE: Shape = { ...SMALL, height: 324 };
 const [BIG_UPRIGHT, SMALL_UPRIGHT]: readonly [Shape, Shape] = [{ width: 320, height: 566, across: 2, down: 7 }, { width: 300, height: 362, across: 2, down: 4 }];
 const UPRIGHT = "(max-width: 560px)";
 const [STEP_X, STEP_Y] = [128, 47];
+const TWICE = 400;
 /** Where both windows fit side by side, the bag opens together with the shop, as in the original. */
 const ROOM_FOR_TWO = "(min-width: 780px) and (min-height: 526px)";
 /** A thing on sale looks like an owned one that lies nowhere. */
@@ -46,20 +48,18 @@ export class ShopPanel {
   private currencies: Shops["currencies"] = {};
   private tab = "";
   private page = 0;
-  private chosen = 0;
-  private wanted = 1;
+  private chosen: Offer | undefined;
+  private pressed = { good: 0, at: 0 };
   private turn = 0;
   private readonly goods = make("div", "goods");
   private readonly money = make("div", "shop-money");
-  private readonly turner = pager((step) => { this.page += step; this.chosen = 0; this.draw(); });
+  private readonly turner = pager((step) => { this.page += step; this.draw(); });
   private readonly word = Object.assign(make("input"), { type: "search", ariaLabel: "Tên vật phẩm", placeholder: "Tên vật phẩm", autocomplete: "off" } as const);
   private shape = BIG;
   private noteTurns = 0;
   private readonly cart: CartPanel;
-  private form: HTMLFormElement | undefined;
   private readonly draw = (): void => { void this.drawPage().catch((error: unknown) => this.tell(wordsOf(error))); };
-  private redrawCosts = (): void => undefined;
-  private readonly drawMoney = (): void => { this.money.replaceChildren(...this.purses()); this.redrawCosts(); };
+  private readonly drawMoney = (): void => { this.money.replaceChildren(...this.purses()); };
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly bag: Seller) {
     this.word.addEventListener("input", () => this.show(SEARCH));
@@ -78,6 +78,7 @@ export class ShopPanel {
     clearInterval(this.noteTurns);
     this.session.selfChanged.delete(this.drawMoney);
     if (this.box && !this.big) this.bag.sell(false);
+    if (this.box) closeNumber();
     dropWindow(this.box);
     this.box = undefined;
   }
@@ -140,7 +141,7 @@ export class ShopPanel {
     return button("Mua", kind, () => this.buyChosen());
   }
   private buyChosen(): void {
-    if (this.form) this.form.requestSubmit(); else this.tell("Hãy chọn món đồ muốn mua.");
+    if (this.chosen) this.askHowMany(this.chosen); else this.tell("Hãy chọn món đồ muốn mua.");
   }
   private heads(names: readonly string[], kind: string): HTMLElement {
     const row = make("div", `tabs ${kind}`, ...names.map((name) => {
@@ -153,7 +154,7 @@ export class ShopPanel {
     return row;
   }
   private show(tab: string): void {
-    [this.tab, this.page, this.chosen] = [tab, 0, 0];
+    [this.tab, this.page] = [tab, 0];
     for (const head of this.box?.querySelectorAll<HTMLElement>("[role=tab]") ?? []) head.ariaSelected = String(head.dataset.tab === tab);
     this.drawMoney();
     this.draw();
@@ -174,7 +175,7 @@ export class ShopPanel {
     this.goods.replaceChildren(...(here.length > 0 ? here.map((one, index) => at(this.plate(one), (index % across) * STEP_X, Math.floor(index / across) * STEP_Y, 120, 41))
       : [make("p", "soft", searching && !word ? "Gõ tên vật phẩm ở ô bên dưới để tìm." : "Tạm thời không có")]));
     this.turner.show(this.page, Math.max(1, Math.ceil(count / (across * down))));
-    this.explainGood(undefined);
+    this.chosen = undefined;
   }
   private plate({ good, seen }: Offer): HTMLElement {
     const { item } = seen;
@@ -188,11 +189,7 @@ export class ShopPanel {
     plate.dataset.good = String(good[0]);
     plate.ariaPressed = "false";
     if (item.tip) hint(plate, item.tip);
-    plate.addEventListener("click", () => {
-      [this.chosen, this.wanted] = [this.chosen === good[0] ? 0 : good[0], 1];
-      for (const other of this.goods.querySelectorAll<HTMLElement>(".good")) other.ariaPressed = String(other === plate && this.chosen > 0);
-      this.explainGood(this.chosen ? { good, seen } : undefined, plate);
-    });
+    plate.addEventListener("click", () => this.press({ good, seen }, plate));
     return plate;
   }
   private price(kind: number, each: number, onlyFree: boolean): HTMLElement {
@@ -200,40 +197,27 @@ export class ShopPanel {
     const words = number.format(each);
     return make("span", "price", ...(key in PURSES || key === "point" ? [Object.assign(make("i", `coin ${key}`), { title: name }), words] : [`${words} ${name}`]));
   }
-  private explainGood(one: Offer | undefined, plate?: HTMLElement): void {
-    this.form = one && this.buyForm(one);
-    if (!one) this.redrawCosts = () => undefined;
-    const words = one && explain(one.seen);
-    if (words && this.form) words.append(this.form);
-    tipOf(this.box!, words, plate, () => plate?.click());
+  /** One press chooses, two quick ones ask how many to buy, as in the original. What a thing is stands under the mouse, or after a long press. */
+  private press(one: Offer, plate: HTMLElement): void {
+    const now = performance.now();
+    const isSecond = this.pressed.good === one.good[0] && now - this.pressed.at < TWICE;
+    this.pressed = { good: one.good[0], at: isSecond ? 0 : now };
+    this.chosen = one;
+    for (const other of this.goods.querySelectorAll<HTMLElement>(".good")) other.ariaPressed = String(other === plate);
+    if (isSecond) this.askHowMany(one);
   }
-  /** How many, what it costs with the chosen money, and the button that buys. */
-  private buyForm({ good, seen }: Offer): HTMLFormElement {
-    const { session } = this;
-    const count = countInput(this.wanted, MOST);
-    const costs = make("div", "costs");
-    const buy = Object.assign(button("Mua", "pay", () => undefined), { type: "submit" } as const);
-    const read = (): number => (Number.isInteger(count.valueAsNumber) && count.valueAsNumber > 0 ? Math.min(MOST, count.valueAsNumber) : 0);
-    const drawCosts = (): void => {
-      this.wanted = read() || 1;
-      const all = costOf(good, this.wanted, session.self, session.pay, this.currencies);
-      const binds = all.some(({ key }) => key === "moneyBind" || key === "goldBind");
-      costs.replaceChildren(...all.map(({ name, amount, enough }) => make("p", enough ? "price" : "price short", `${number.format(amount)} ${name}${enough ? "" : " (chưa đủ)"}`)), ...(binds ? [make("p", "soft", "Mua xong sẽ khóa")] : []));
-    };
-    const set = (value: number): void => { count.value = String(Math.max(1, Math.min(MOST, value))); drawCosts(); };
-    const step = (words: string, name: string, press: () => void): HTMLElement => { const one = button(words, "plain", press); one.ariaLabel = name; return one; };
-    count.addEventListener("input", drawCosts);
-    const form = make("form", "ask", make("div", "count", step("−", "Bớt một", () => set(read() - 1)), count, step("+", "Thêm một", () => set(read() + 1)),
-      step("Tối đa", "Nhiều nhất có thể mua", () => set(affordable(good, session.self, session.pay, this.currencies)))), costs, make("div", "row", ...(this.big ? [button("Vào xe hàng", "plain", () => this.cart.add(good, seen, read() || 1))] : []), buy));
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      if (buy.disabled) return;
-      buy.disabled = true;
-      void attempt(session, this.tell, session.buy(good[0], this.wanted, this.big), "Chưa mua được.").then(() => { buy.disabled = false; });
+  private askHowMany({ good, seen }: Offer): void {
+    const paysWithGold = good[3].some(([kind]) => kind === GOLD);
+    askNumber(this.box!, seen.item, {
+      buy: (count) => void attempt(this.session, this.tell, this.buy(good, count), "Chưa mua được."),
+      ...(this.big && paysWithGold ? { toCart: (count: number) => this.cart.add(good, seen, count) } : {}),
     });
-    drawCosts();
-    this.redrawCosts = drawCosts;
-    return form;
+  }
+  private async buy(good: Good, count: number): Promise<void> {
+    const { session } = this;
+    const short = costOf(good, count, session.self, session.pay, this.currencies).find(({ enough }) => !enough);
+    if (short) throw new Error(`Không đủ ${short.name}, cần ${number.format(short.amount)}.`);
+    await session.buy(good[0], count, this.big);
   }
 
   /** The money of this page. Bound or free money is a choice where both are taken. */

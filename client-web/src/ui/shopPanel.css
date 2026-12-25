@@ -8,8 +8,6 @@
 .prices .price { display: inline-flex; align-items: center; gap: 3px; }
 .prices .coin { width: 16px; height: 16px; vertical-align: 0; }
 .price { color: #ffdf71; font-size: 10.5px; font-weight: 800; }
-.price.short { color: #ffb3a3; }
-.tip .price { font-size: 13px; }
 .shop > .soft { font-size: 11px; line-height: 1.25; }
 .shop-money { display: grid; gap: 4px; }
 .shop-money > p[style*="absolute"] .field { padding: 0 4px; }
@@ -17,11 +15,6 @@
 .purse { display: flex; align-items: center; gap: 4px; color: #fffcad; font-size: 11px; white-space: nowrap; }
 .purse .field { flex: none; width: 66px; }
 .shop[style*="width: 320px"] .purse .field { width: 56px; }
-.shop[style*="width: 320px"] > .tip.over:not(.high) { bottom: 108px; }
-.count { display: grid; grid-template-columns: 26px minmax(0, 1fr) 26px auto; gap: 4px; }
-.count .btn { padding: 0 6px; }
-.count input { padding: 0 4px; text-align: center; appearance: textfield; }
-.count input::-webkit-inner-spin-button { appearance: none; }
-.costs { display: grid; gap: 2px; }
 .shop .plate.good { cursor: pointer; }
 .shop .plate.good:hover { filter: brightness(1.2); }
+.price.short { color: #ffb3a3; }
