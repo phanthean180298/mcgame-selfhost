@@ -106,8 +106,12 @@ func (s *Service) ClaimMilestone(ctx context.Context, characterID, milestoneID i
 		return ErrClosed
 	}
 	for _, gift := range milestone.Items {
-		if _, err := s.items.BuildGrantItems(gift.ID, gift.Type, gift.Count, gift.Bound); err != nil {
+		stacks, err := s.items.BuildGrantItems(gift.ID, gift.Type, gift.Count, gift.Bound)
+		if err != nil {
 			return fmt.Errorf("milestone %d: %w: %w", milestoneID, ErrBadGift, err)
+		}
+		if len(stacks) > maxGiftStacks {
+			return fmt.Errorf("milestone %d: %w: item %d fills %d places", milestoneID, ErrBadGift, gift.ID, len(stacks))
 		}
 	}
 	mailIDs, err := s.store.ClaimMilestone(ctx, characterID, milestoneID)

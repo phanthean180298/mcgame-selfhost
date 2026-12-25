@@ -14,11 +14,12 @@ import (
 )
 
 const (
-	MaxExchange  = 1_000_000
-	MaxQuantity  = 99
-	HistoryLimit = 50
-	minRequest   = 8
-	maxRequest   = 64
+	MaxExchange   = 1_000_000
+	MaxQuantity   = 99
+	HistoryLimit  = 50
+	minRequest    = 8
+	maxRequest    = 64
+	maxGiftStacks = 20
 )
 
 var (

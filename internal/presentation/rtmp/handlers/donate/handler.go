@@ -19,6 +19,7 @@ import (
 )
 
 const (
+	buyArguments     = 4
 	exchangedMessage = "Đổi vàng thành công."
 	boughtMessage    = "Mua thành công, vật phẩm đã vào túi."
 	giftMessage      = "Quà mốc đã được gửi vào hộp thư."
@@ -84,7 +85,7 @@ func (h *Handler) Buy(ctx *rtmp.RPCContext, args []interface{}) (interface{}, er
 	good, okGood := integerAt(args, 0)
 	quantity, okQuantity := integerAt(args, 1)
 	price, okPrice := integerAt(args, 2)
-	if !okGood || !okQuantity || !okPrice || quantity > appdonate.MaxQuantity {
+	if !okGood || !okQuantity || !okPrice || quantity > appdonate.MaxQuantity || len(args) < buyArguments {
 		return h.answer(ctx, "donateBuy", appdonate.ErrInvalid, ""), nil
 	}
 	outcome, err := h.donate.Buy(ctx.Context, appdonate.Purchase{

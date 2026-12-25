@@ -33,7 +33,6 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 		"product",
 		"gtg",
 		"ex",
-		"gg",
 		"getGuildInfo",
 		"getGuildList",
 		"getDailyOnlineAct",

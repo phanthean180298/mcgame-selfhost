@@ -14,7 +14,7 @@ Built on 25 Dec 2026 from prompt 3 of `docs/plans/2026-12-25_02_ADMIN_DASHBOARD_
 - Once only: an order by its transaction code (any letter case), an exchange and a purchase by account and request id, a milestone by account, a reversal by order.
 - Reversing an order takes back what is left. What was already spent becomes `donate_owed` / `coin_owed`, and the next order pays it first. The exchanged total and claimed gifts are not taken back.
 - `public.donate_mismatches()` compares the balances with the ledger, and with the orders, exchanges and purchases themselves. The report page shows it.
-- Players: `player.exchange_coin`, `player.buy_donate_good`, `player.claim_coin_milestone`, `player.donate_state`, `player.donate_history`. The game server cannot add donate. The last line of the migration revokes that right by hand: `supabase db diff` leaves out a revoke from `game_server`, which gets every new function by default.
+- Players: `player.exchange_coin`, `player.buy_donate_good`, `player.claim_coin_milestone`, `player.donate_state`, `player.donate_history`. The game server cannot add donate. The three player functions run as `security definer`; the game server role can call them but cannot write the donate tables or call `move_donate`. The last line of the first migration revokes that right by hand: `supabase db diff` leaves out a revoke from `game_server`, which gets every new function by default.
 
 ## Admin pages
 
@@ -29,7 +29,7 @@ Numbers are AMF numbers. The three calls that change something, and `donateState
 | Call | Arguments | Notes |
 | --- | --- | --- |
 | `donateState` | none | |
-| `gg` | coin, 0, request | the original command of the exchange window; pushes `onAddMoney(characterId, "gold", added, newTotal)` first |
+| `gg` | coin, 0, request (optional here, required for `donateBuy`) | the original command of the exchange window; pushes `onAddMoney(characterId, "gold", added, newTotal)` first |
 | `donateBuy` | goodId, quantity (1 to 99), price of one, request | pushes `onAddCharactorSlot(item)` for each stack |
 | `donateGift` | milestoneId | the gift arrives by mail, pushed as `onAddMail` |
 | `donateHistory` | none | array of `{asset: "donate" or "coin", amount, balance, reason: "order", "reverse", "exchange" or "purchase", date}`, newest first, 50 rows |
@@ -44,6 +44,7 @@ Numbers are AMF numbers. The three calls that change something, and `donateState
 - If the database accepts an exchange but its answer is lost on the way to the server, the gold is not in the server's memory, and the next save of the character can overwrite it. All grants through `PlayerCache.Grant` (mail too) share this. `coin_exchanges` and the ledger show what should have been given.
 - Going back to a copy of a character (`character-snapshots.md`) also takes back gold from coin and goods bought after the copy. The coin and donate are not returned; the page says so.
 - The admin page accepts every item of the data. The game server refuses items of closed features (`item.IsUnfinished`): such a good or gift shows "Hệ thống đang bận" and is written to the server log.
+- A gift that fills more than 20 places of the bag is refused at the claim and stays claimable; the server log names it.
 - The original also gave bonus points for each exchange. Not built: Phan did not ask for it.
 
 ## Tests

@@ -50,6 +50,9 @@ func (f *fakeItems) BuildGrantItems(id int, _ item.ItemType, count int, _ bool) 
 		return nil, errors.New("unknown item")
 	}
 	f.built = count
+	if count > 1000 {
+		return make([]*item.Item, maxGiftStacks+1), nil
+	}
 	return []*item.Item{{TemplateID: id}}, nil
 }
 func (f *fakeItems) OnItemsGranted(context.Context, int64, []*item.Item) { f.granted++ }
@@ -61,7 +64,7 @@ func (f *fakeMailer) Announce(context.Context, mail.Delivery) { f.sent++ }
 func newTestService() (*Service, *fakeStore, *fakeGranter, *fakeItems, *fakeMailer) {
 	store := &fakeStore{state: State{Enabled: true, GoldPerCoin: 10,
 		Goods:      []Good{{ID: 1, TemplateID: 7, Count: 2, Price: 30}, {ID: 2, TemplateID: 99, Count: 1, Price: 30}},
-		Milestones: []Milestone{{ID: 1, Items: []GiftItem{{ID: 7, Count: 1}}}, {ID: 2, Items: []GiftItem{{ID: 99, Count: 1}}}}}}
+		Milestones: []Milestone{{ID: 1, Items: []GiftItem{{ID: 7, Count: 1}}}, {ID: 2, Items: []GiftItem{{ID: 99, Count: 1}}}, {ID: 3, Items: []GiftItem{{ID: 7, Count: 2000}}}}}}
 	granter, items, mailer := &fakeGranter{}, &fakeItems{}, &fakeMailer{}
 	return NewService(store, granter, items, mailer), store, granter, items, mailer
 }
@@ -121,8 +124,10 @@ func TestClaimMilestone_SendsMailsOnlyForGiftsItCanGive(t *testing.T) {
 	if err := service.ClaimMilestone(context.Background(), 1, 1); err != nil || mailer.sent != 2 {
 		t.Fatalf("sent %d, %v", mailer.sent, err)
 	}
-	if err := service.ClaimMilestone(context.Background(), 1, 2); !errors.Is(err, ErrBadGift) || store.calls != 1 {
-		t.Fatalf("a gift the server cannot give: %v", err)
+	for _, id := range []int64{2, 3} {
+		if err := service.ClaimMilestone(context.Background(), 1, id); !errors.Is(err, ErrBadGift) || store.calls != 1 {
+			t.Fatalf("milestone %d, a gift that cannot be given or carried: %v", id, err)
+		}
 	}
 }
 
