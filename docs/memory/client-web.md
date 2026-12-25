@@ -220,7 +220,7 @@ Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ,
 
 ## Hình vẽ lại đã duyệt (25/12: Đông Xuất Vân)
 
-- `pnpm pictures redrawn` (`tools/pack/redrawn.ts`) chép hình đã duyệt từ `~/Documents/mcgame-art` đè lên hình gốc đã đóng gói và ghi `art/redrawn.json`. `pnpm pictures redrawn off` trả hình cũ lại. Bản cũ nằm ở `~/Documents/mcgame-art/ban-cu`. Chạy `pnpm pictures` đầy đủ thì hình mới tự được đặt lại ở cuối.
+- `pnpm pictures redrawn` (`tools/pack/redrawn.ts`) chép hình đã duyệt từ `~/Documents/mcgame-art` đè lên hình gốc đã đóng gói và ghi `art/redrawn.json`. `pnpm pictures redrawn off` trả hình cũ lại. Bản cũ nằm ở `~/Documents/mcgame-art/ban-cu`. Chạy `pnpm pictures` kiểu nào (đầy đủ hay một phần) thì hình mới cũng tự được đặt lại ở cuối (`tools/pack/run.mjs`).
 - Thêm bộ mới: thêm thư mục vào `FIGURES`, chân dung vào `PORTRAITS`, bản đồ vào `GROUNDS`. Cách vẽ cả một bản đồ: kỹ năng `redraw-map`.
 - Nền là AVIF, máy không đọc được AVIF thì lấy WebP dự phòng (`mapPicture` trong `src/world/pictures.ts`). Điện thoại có tệp riêng `*.small.json` và `*.small.webp` cho hình vẽ lại.
 - Mỗi cây trên bản đồ 2 có lớp che riêng, vị trí lấy từ `che.json`. 12 hình quái và NPC cũng đổi ở mọi bản đồ dùng chung hình (Phan đã đồng ý).

@@ -24,7 +24,7 @@ Tools: `node .agents/skills/redraw-map/scripts/run.mjs <map> <step>`; without a 
 ### 1. List and reuse
 - `run.mjs <map> list`. States: `drawn` (nothing to do), `twin` (same outline as a drawn one: `twin`, no new picture), `new`, `invisible` (empty picture, nothing to draw), `missing` (no original file).
 - Also look in `docs/art-direction/ASSET_CATALOG.md` for shapes with another size or pose.
-- **Before drawing anything**, write the map as in work: its number, ground, covers, new figures and portraits go into `~/Documents/mcgame-art/dxv-con-lai/dung-lai/dang-lam.md`; run `danh-muc.py` beside it, which copies them into `ASSET_CATALOG.md`, and commit that file. Other work, such as sharpening, skips what is listed there. Take the row out when the map is live and its figures are in the tables.
+- **Before drawing anything**, write the map as in work: its number, ground, covers, new figures and portraits go into `~/Documents/mcgame-art/dxv-con-lai/dung-lai/dang-lam.md`; run `danh-muc.py` beside it, which copies them into `ASSET_CATALOG.md`, and commit that file. Other work, such as sharpening, skips what is listed there. The sharpening script also skips a map as soon as `~/Documents/mcgame-art/ban-do-<map>/quai-npc.json` exists, and `list` writes that file, so run `list` first. Take the row out when the map is live and its figures are in the tables.
 - One file serves all colours. The client turns colours with `hue-rotate(color_code)` and then `brightness(bright_code%)`, so draw the colours of the original FILE, not those seen on the map.
 
 ### 2. Pose sheets and prompts
@@ -53,7 +53,7 @@ Show the owner, on a phone-sized picture too: old and new ground, a scene with f
 
 ### 7. Into the client
 1. In `client-web/tools/pack/redrawn.ts` add `ban-do-<map>/dong-goi` to `FIGURES`, `ban-do-<map>/chan-dung` to `PORTRAITS`, and `{ map: <map>, from: join(ART, "ban-do-<map>/ban-do"), item: "item/" }` to `GROUNDS`.
-2. `cd client-web && node tools/pack/run.mjs redrawn`. The pictures are live at once at port 5191 after a reload. Old files are kept in `~/Documents/mcgame-art/ban-cu`.
+2. `cd client-web && node tools/pack/run.mjs redrawn`. The pictures are live at once at port 5191 after a reload. Old files are kept in `~/Documents/mcgame-art/ban-cu`. Look there that the kept files are the originals and not sharpened ones; original icons are in `~/Documents/mcgame-art/lam-net-toan-bo/icon-goc-truoc-khi-thay`. Every other run of the packer lays the redrawn pictures on top again by itself.
 3. `view <x,y>... ` and again with `--phone`: the map through the real drawing code, without signing in. Errors must be `none`, the ground must be the `.avif`. Look at the pictures.
 4. Client tests, then commit only your own files by path. `make client-build` when code of the client changed.
 5. Update `docs/art-direction/ASSET_CATALOG.md`: add the new figures to `~/Documents/mcgame-art/dxv-con-lai/dung-lai/danh-muc.py` and run it (it needs the database). Then run `list` for other maps: figures with the new outline are now `twin`.

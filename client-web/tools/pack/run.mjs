@@ -1,4 +1,11 @@
 /** Starts the packer. Vite reads the TypeScript, so no extra tool is needed. */
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { runnerImport } from "vite";
-const { module } = await runnerImport(new URL("./pack.ts", import.meta.url).pathname);
-await module.pack(process.argv.slice(2));
+const here = (name) => new URL(name, import.meta.url).pathname;
+const { module } = await runnerImport(here("./pack.ts"));
+const args = process.argv.slice(2);
+await module.pack(args);
+/** Any run may have written over approved redrawn pictures, so they are laid on top again. After `redrawn off` the list is gone and nothing happens. */
+const { module: folders } = await runnerImport(here("../../folders.ts"));
+if (args[0] !== "redrawn" && existsSync(join(folders.PICTURES, "art/redrawn.json"))) await module.pack(["redrawn"]);
