@@ -1,0 +1,18 @@
+/* The people one knows. Every size is a dot of the original (original.ts). */
+.original.friends > .tabs button { width: 49px; padding-inline: 0; }
+.original.friends > .area { inset: 60px 15px 50px; padding: 8px; }
+.friends td, .friends th { white-space: nowrap; }
+.friends td:first-child { white-space: normal; }
+.friends tr { cursor: pointer; }
+.original.friends .leaf { color: #fff; }
+.friends tr.off td { opacity: .62; }
+.friends tr[aria-current] .leaf { color: #ffdf71; }
+.friends .school { padding: 2px 4px 8px; line-height: 1.5; }
+.friends .school p { margin: 0; }
+.original.friends > .presses { inset: auto 15px 17px; display: flex; justify-content: center; gap: 5px; }
+.original.friends .presses .btn { min-width: 70px; padding: 0 6px; font-size: 11.5px; }
+/* Upright phones: two rows of tabs, and the buttons may take two rows as well. */
+.original.friends.narrow > .tabs { display: flex; flex-wrap: wrap; width: 300px; gap: 3px 4px; }
+.original.friends.narrow > .tabs button { width: 72px; }
+.original.friends.narrow > .area { inset: 92px 12px 78px; padding: 6px; }
+.original.friends.narrow > .presses { inset: auto 12px 15px; height: 58px; flex-wrap: wrap; align-content: center; }

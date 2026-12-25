@@ -23,7 +23,8 @@ function tool(className: string, name: string, words: string, act: () => void): 
   return element;
 }
 
-export function showChat(ui: HTMLElement, session: Session, tell: (words: string) => void): void {
+/** Answers with a way to start a talk with one person. */
+export function showChat(ui: HTMLElement, session: Session, tell: (words: string) => void): (name: string) => void {
   let shown: Shown = "all";
   let room: OpenRoom = "local";
   let size = 1;
@@ -104,4 +105,5 @@ export function showChat(ui: HTMLElement, session: Session, tell: (words: string
   choose(room);
   resize(0);
   open(!small.matches);
+  return (name) => { open(true); word.value = `/w ${name} `; word.focus(); };
 }

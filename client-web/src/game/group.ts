@@ -74,6 +74,8 @@ export class Party {
   get mine(): Member | undefined { return this.members.find(({ id }) => id === this.session.me); }
 
   invite(id: string): void { this.act(this.session.ask("groupInvite", Number(id)), "Chưa mời được người này."); }
+  /** Asks the leader of a group to be let in. */
+  askIn(leader: string): void { this.act(this.session.ask("groupRequest", Number(leader)).then(() => this.events.tell("Đã gửi lời xin vào nhóm.")), "Chưa gửi được lời xin."); }
   leave(): void { this.act(this.session.ask("groupLeave"), "Chưa rời được nhóm."); }
   kick(id: string): void { this.act(this.session.ask("groupKick", Number(id)), "Chưa trục xuất được người này."); }
   lead(id: string): void { this.act(this.session.ask("groupGiveLeader", Number(id)), "Đổi nhóm trưởng thất bại."); }
@@ -99,7 +101,7 @@ export class Party {
   private failed({ type, pid, name }: Dict): void {
     const words = (FAILED[Number(type)] ?? (() => "Chưa mời được người này."))(String(name));
     if (Number(type) !== IN_OTHER_GROUP || this.inGroup) return this.events.tell(words);
-    this.events.ask("Xin vào nhóm", `${words} Bạn có muốn xin vào nhóm đó?`, "Xin vào", () => this.act(this.session.ask("groupRequest", Number(pid)).then(() => this.events.tell("Đã gửi lời xin vào nhóm.")), "Chưa gửi được lời xin."));
+    this.events.ask("Xin vào nhóm", `${words} Bạn có muốn xin vào nhóm đó?`, "Xin vào", () => this.askIn(String(pid)));
   }
   private joined(members: readonly Member[]): void {
     const before = new Set(this.members.map(({ id }) => id));
