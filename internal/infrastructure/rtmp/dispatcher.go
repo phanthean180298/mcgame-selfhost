@@ -51,12 +51,14 @@ type RPCDispatcher struct {
 	afterCall             func(ctx context.Context, characterID string)
 	daily                 DailyRecorder
 	gate                  func(method string) error
+	turns                 *characterTurns
 }
 
 func NewRPCDispatcher(logger *zap.Logger) *RPCDispatcher {
 	d := &RPCDispatcher{
 		handlers:   make(map[string]HandlerFunc),
 		rateLimits: make(map[string]time.Duration),
+		turns:      newCharacterTurns(),
 		silentDropOnRateLimit: map[string]bool{
 			"udcr": true,
 			"udcp": true,
@@ -298,10 +300,7 @@ func (d *RPCDispatcher) Dispatch(conn *Connection, method string, args []interfa
 		daily:       d.daily,
 	}
 
-	result, err := d.call(handler, ctx, args)
-	if d.afterCall != nil && session.CharacterID != "" {
-		d.afterCall(ctx.Context, session.CharacterID)
-	}
+	result, err := d.callInTurn(handler, ctx, args)
 
 	duration := time.Since(start)
 	metrics.ObserveRPC(method, outcomeOf(err), duration)
@@ -321,6 +320,17 @@ func (d *RPCDispatcher) Dispatch(conn *Connection, method string, args []interfa
 		}
 	}
 
+	return result, err
+}
+
+func (d *RPCDispatcher) callInTurn(handler HandlerFunc, ctx *RPCContext, args []interface{}) (interface{}, error) {
+	characterID := ctx.CharacterID
+	defer d.turns.take(characterID)()
+
+	result, err := d.call(handler, ctx, args)
+	if d.afterCall != nil && characterID != "" {
+		d.afterCall(ctx.Context, characterID)
+	}
 	return result, err
 }
 

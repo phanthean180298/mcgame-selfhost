@@ -42,3 +42,8 @@ Skill `prod` đọc và cập nhật bảng này. Trạng thái: chưa, một ph
 | 16 | Thử tải, chống gian lận | 6, 15 | gần xong | [load-test.md](load-test.md): khoảng 1.600 người trên 2 nhân, giới hạn 1.500, 640 lệnh chịu được dữ liệu rác. Còn: kết quả chạy bền 12 giờ (bắt đầu 2026-12-23 14:10) |
 | 17 | Triển khai | 4, 15, 16 | chưa | |
 | 18 | Quyết định mở | tất cả | chưa | |
+
+## Amounts sent by the client (checked 2026-12-25)
+
+- Read by hand: trade, shop, VIP shop, mail, guild donation, blood bag, stack split, repeated use, stars, magic crystal, melting, wish draws, pet handbook, offline experience, treasure resolve. Negative, zero and far too large numbers are refused in all of them; only the guild donation had let a negative one through (395dd967).
+- Repeated at once: the calls of one connection come one after another, but an account could open a second scene connection with the same character, and handlers read a balance and write it back later. The dispatcher now runs one call at a time for each character (`internal/infrastructure/rtmp/character_turns.go`). This holds within one process; split into several line servers it would need a lock in Redis or the database.
