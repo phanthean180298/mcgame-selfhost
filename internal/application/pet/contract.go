@@ -25,7 +25,11 @@ func (s *Service) ContractPet(ctx context.Context, charID int64, templateID int)
 }
 
 func (s *Service) ContractPets(ctx context.Context, charID int64, templateIDs []int) ([]*domainpet.Pet, error) {
-	return s.contractPetsWithGrowRate(ctx, charID, templateIDs, nil)
+	return s.contractPetsWithGrowRate(ctx, charID, templateIDs, nil, false)
+}
+
+func (s *Service) ContractLockedPets(ctx context.Context, charID int64, templateIDs []int) ([]*domainpet.Pet, error) {
+	return s.contractPetsWithGrowRate(ctx, charID, templateIDs, nil, true)
 }
 
 func (s *Service) ContractPetsWithQuality(ctx context.Context, charID int64, templateIDs []int, quality int) ([]*domainpet.Pet, error) {
@@ -34,7 +38,7 @@ func (s *Service) ContractPetsWithQuality(ctx context.Context, charID int64, tem
 	}
 
 	growRate := float64(quality) / 10
-	return s.contractPetsWithGrowRate(ctx, charID, templateIDs, &growRate)
+	return s.contractPetsWithGrowRate(ctx, charID, templateIDs, &growRate, false)
 }
 
 func (s *Service) ContractPetsWithAwardQuality(ctx context.Context, charID int64, templateIDs []int, quality float64) ([]*domainpet.Pet, error) {
@@ -42,10 +46,10 @@ func (s *Service) ContractPetsWithAwardQuality(ctx context.Context, charID int64
 		return s.ContractPets(ctx, charID, templateIDs)
 	}
 
-	return s.contractPetsWithGrowRate(ctx, charID, templateIDs, &quality)
+	return s.contractPetsWithGrowRate(ctx, charID, templateIDs, &quality, false)
 }
 
-func (s *Service) contractPetsWithGrowRate(ctx context.Context, charID int64, templateIDs []int, growRate *float64) ([]*domainpet.Pet, error) {
+func (s *Service) contractPetsWithGrowRate(ctx context.Context, charID int64, templateIDs []int, growRate *float64, locked bool) ([]*domainpet.Pet, error) {
 	if len(templateIDs) == 0 {
 		return nil, pkgerrors.ErrInvalidInput
 	}
@@ -78,6 +82,7 @@ func (s *Service) contractPetsWithGrowRate(ctx context.Context, charID int64, te
 		}
 		ensurePetSkillSlots(newPet)
 		s.SeedDefaultSkills(newPet)
+		newPet.LockBySpending(locked)
 		if err := s.petRepo.Save(ctx, newPet); err != nil {
 			for _, createdPet := range createdPets {
 				if createdPet == nil || createdPet.ID == 0 {

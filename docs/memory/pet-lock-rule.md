@@ -13,6 +13,7 @@ The one check is `Pet.LockBySpending(lockedSpent)` (`internal/domain/pet/spendin
 | Skill upgrade | `petUpSkill` | any locked upgrade item |
 | Skill removal | `petDelSkill` | a locked Thuốc Tẩy Kỹ Năng Pet |
 | Skill place | `petOpenSkill` | Kim Phiếu (`goldBind`); gold does not |
+| Pet book (type 506, gives a pet) | `useItem` | a locked book: the new pet is locked from the start (`ContractLockedPets`) |
 | Item used on a pet (type 507) | `useItem` | a locked item |
 
 - Items taken by template (upgrade, removal, Tinh Linh) go through `OrderForPet`: a free pet uses free items when they cover the whole price, otherwise locked ones first. A locked pet uses locked ones first.
@@ -27,5 +28,5 @@ The one check is `Pet.LockBySpending(lockedSpent)` (`internal/domain/pet/spendin
 
 ## Open
 
-- A free pet can come out of a locked pet book (type 506): `ContractPets` ignores the lock of the item.
+- Bags and gift boxes that hold a pet (`pet_bags.go`, `effect_award.go`, `effect_quest_item.go`) still ignore the lock of the bag.
 - Pets cannot be traded between players yet. When that is built, it must refuse locked pets (`LEVELSLOT_S[0]`, `ITEMSLOTMAIL_S[0]`, `ITEMSLOTAUCTION_S[0]`).

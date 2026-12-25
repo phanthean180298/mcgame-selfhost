@@ -116,3 +116,21 @@ func TestLearnSkillFromBook_LockedBookLocksTheFreePet(t *testing.T) {
 		}
 	}
 }
+
+func TestContractLockedPets_SavesTheLock(t *testing.T) {
+	service, pets, _ := lockTestService(t, false, &character.Character{ID: 1, PetMaxNum: 10})
+	for _, locked := range []bool{true, false} {
+		contract := service.ContractPets
+		if locked {
+			contract = service.ContractLockedPets
+		}
+		delete(pets.pets, 0)
+		got, err := contract(context.Background(), 1, []int{1001})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if stored := pets.pets[got[0].ID]; stored == nil || stored.IsBound() != locked {
+			t.Fatalf("locked %v: stored %+v", locked, stored)
+		}
+	}
+}
