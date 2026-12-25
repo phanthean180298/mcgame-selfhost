@@ -58,6 +58,10 @@ func (s *Service) ApplyPetSkillUpgrade(ctx context.Context, slot int, plan *PetS
 	return s.petRepo.Save(ctx, plan.Pet)
 }
 
+func sameSkillLine(a, b *models.SkillTemplate) bool {
+	return a.CreKind == b.CreKind || a.CodeName != "" && a.CodeName == b.CodeName
+}
+
 func nextSkillLevel(current, neighbour *models.SkillTemplate, skills []*models.SkillTemplate) *models.SkillTemplate {
 	follows := func(skill *models.SkillTemplate) bool {
 		return skill != nil && skill.Name == current.Name && int(skill.Level) == int(current.Level)+1
@@ -67,7 +71,7 @@ func nextSkillLevel(current, neighbour *models.SkillTemplate, skills []*models.S
 	}
 	var next *models.SkillTemplate
 	for _, skill := range skills {
-		if follows(skill) && skill.CreKind == current.CreKind && (next == nil || int(skill.ID) < int(next.ID)) {
+		if follows(skill) && sameSkillLine(skill, current) && (next == nil || int(skill.ID) < int(next.ID)) {
 			next = skill
 		}
 	}

@@ -79,3 +79,18 @@ func TestNextSkillLevelIsFoundWhenIDsAreNotConsecutive(t *testing.T) {
 		t.Fatalf("next of the last level = %+v", got)
 	}
 }
+
+func TestPotentialBookRisesPastTheRowsOfAnotherBook(t *testing.T) {
+	first := &models.SkillTemplate{ID: 3750, Name: "Kích Thích Tiềm Năng - Bão Tố", Level: 1, CreKind: "0", CodeName: "SKILL486901"}
+	other := &models.SkillTemplate{ID: 3751, Name: "Kích Thích Tiềm Năng - Nhiệt Huyết", Level: 1, CreKind: "0", CodeName: "SKILL487001"}
+	second := &models.SkillTemplate{ID: 3752, Name: first.Name, Level: 2, CreKind: "6|1", CodeName: first.CodeName}
+	third := &models.SkillTemplate{ID: 3754, Name: first.Name, Level: 3, CreKind: "6|2", CodeName: first.CodeName}
+	all := []*models.SkillTemplate{first, other, second, third}
+
+	if got := nextSkillLevel(first, other, all); got != second {
+		t.Fatalf("next of level 1 = %+v", got)
+	}
+	if got := nextSkillLevel(second, nil, all); got != third {
+		t.Fatalf("next of level 2 = %+v", got)
+	}
+}
