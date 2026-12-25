@@ -3,6 +3,7 @@
  * `pnpm pictures` does everything that is missing; `pnpm pictures map 3` does one map with all that stands on it; add --again to redo files.
  * `pnpm pictures source <codes>` writes the original pictures of animations out, and `pnpm pictures sheet <codes>` packs only those animations again.
  * `pnpm pictures lighter` packs finished sheets tighter; new ones are packed so from the start, except with --exact.
+ * `pnpm pictures redrawn` puts the approved new pictures in, `pnpm pictures redrawn off` takes them out again.
  * `pnpm pictures small` makes the lighter copy for phones, after everything else; `pnpm pictures small maps/3` does one.
  */
 import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -16,6 +17,7 @@ import { packGuides } from "./guides.ts";
 import { lighter, packLighter } from "./lighter.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
 import { packAuto } from "./auto.ts";
+import { packRedrawn } from "./redrawn.ts";
 import { packShops } from "./shops.ts";
 import { packSmall } from "./small.ts";
 import { resize, sharpen, sharpOf, trim, writeSources, type Cut } from "./sharp.ts";
@@ -284,6 +286,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   }
   if (args[0] === "guides") return packGuides(save, share);
   if (args[0] === "lighter") return packLighter(OUT, args[1]);
+  if (args[0] === "redrawn") return packRedrawn(OUT, args[1] === "off");
   if (args[0] === "small") return packSmall(OUT, args[1]);
   if (args[0] === "sheet") {
     const browser = await chromium.launch({ channel: "chrome" });
@@ -329,6 +332,7 @@ export async function pack(args: readonly string[]): Promise<void> {
     const picture = path && (sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`));
     if (picture) share(`icons/${path}`, picture);
   }
+  if (existsSync(join(OUT, "redrawn.json"))) packRedrawn(OUT, false);
   const has = existsSync(join(OUT, "maps")) ? readdirSync(join(OUT, "maps")).filter((name) => name.endsWith(".json")).length : 0;
   console.log("all", JSON.stringify(count), "maps ready", has);
 }

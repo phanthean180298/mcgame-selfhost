@@ -1,4 +1,4 @@
-/** Chooses between the full pictures and the lighter copy for phones and slow networks. */
+/** Chooses between redrawn and original pictures, and between the full pictures and the lighter copy for phones and slow networks. */
 interface Connection { readonly saveData?: boolean; readonly effectiveType?: string }
 interface Device { readonly coarse: boolean; readonly shortSide: number; readonly memory?: number | undefined; readonly connection?: Connection | undefined }
 
@@ -22,10 +22,35 @@ const known = (): NonNullable<typeof shares> => shares ??= choose()
   : Promise.resolve(undefined);
 
 export interface Picture { readonly src: string; readonly data: { readonly resolution: number } }
-export const mapPicture = async (id: number): Promise<string> => `/art/maps/${id}.${(await known()) ? "small.webp" : "jpg"}`;
+/** What has been redrawn. Phones have sheets of their own for it, and the ground comes as AVIF. */
+interface Redrawn { readonly maps: ReadonlySet<number>; readonly sheets: ReadonlySet<string> }
+let redrawn: Promise<Redrawn> | undefined;
+const renewed = (): Promise<Redrawn> => redrawn ??= fetch("/art/redrawn.json")
+  .then((answer) => (answer.ok ? (answer.json() as Promise<{ readonly maps: readonly number[]; readonly sheets: readonly string[] }>) : { maps: [], sheets: [] }))
+  .catch(() => ({ maps: [], sheets: [] }))
+  .then(({ maps, sheets }) => ({ maps: new Set(maps), sheets: new Set(sheets) }));
+/** One dot, to see whether this browser reads AVIF. */
+const DOT = "data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAAB0AAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQ0MAAAAABNjb2xybmNseAACAAIAAYAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAACVtZGF0EgAKCBgANogQEAwgMg8f8D///8WfhwB8+ErK42A=";
+let reads: Promise<boolean> | undefined;
+const readsAvif = (): Promise<boolean> => reads ??= new Promise((done) => {
+  const image = new Image();
+  image.onload = () => done(image.width > 0);
+  image.onerror = () => done(false);
+  image.src = DOT;
+});
+
+export async function mapPicture(id: number): Promise<string> {
+  const [small, { maps }] = await Promise.all([known(), renewed()]);
+  const isAvif = maps.has(id) && (await readsAvif());
+  return `/art/maps/${id}.${small ? "small." : ""}${isAvif ? "avif" : small ? "webp" : "jpg"}`;
+}
+/** The file that says where everything lies on a sheet. */
+export const sheetFile = async (name: string): Promise<string> => `/art/sheets/${name}.${(await isOwnSmall(name)) ? "small." : ""}json`;
+const isOwnSmall = async (name: string): Promise<boolean> => (await known()) !== undefined && (await renewed()).sheets.has(name);
 /** With its share as resolution, a lighter page is addressed by the same places as the full one. */
 export async function sheetPictures(name: string, pages: number): Promise<readonly Picture[]> {
   /** Only the largest sheets have a lighter copy. */
-  const share = (await known())?.[`sheets/${name}`];
+  const [shares, isOwn] = [await known(), await isOwnSmall(name)];
+  const share = isOwn ? 1 : shares?.[`sheets/${name}`];
   return Array.from({ length: pages }, (_, page) => ({ src: `/art/sheets/${name}.${page}.${share ? "small.webp" : "webp"}`, data: { resolution: share ?? 1 } }));
 }

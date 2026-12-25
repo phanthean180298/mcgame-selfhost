@@ -6,6 +6,7 @@ import { CHANGES, lying, Places, thingsOf } from "../src/game/items.ts";
 import { inOrder, PET_CHANGES, petsOf, skillPlaces } from "../src/game/pets.ts";
 import { needsOf, nextOf, skillsOf, type Family } from "../src/game/skills.ts";
 import { cutTo, resize } from "../tools/pack/sharp.ts";
+import { coverSheet } from "../tools/pack/redrawn.ts";
 import { shareOf } from "../tools/pack/small.ts";
 import { wantsSmall } from "../src/world/pictures.ts";
 import { costOf, NO_DRAFT, plan, spent } from "../src/game/hero.ts";
@@ -231,4 +232,11 @@ test("a skill of a magic weapon needs its points", () => {
   expect(lackFor(skill, { mp: 0, sp: 79 })).toContain("SP");
   expect(lackFor({ mp: 5, sp: 0 }, { mp: 4, sp: 0 })).toContain("mana");
   expect(openingOf({ cList: [{ type: 2, battleId: 15, hpMax: 9, sp: "80", spMax: 150 }] }).fighters[0]).toMatchObject({ sp: 80, spMax: 150 });
+});
+
+test("a redrawn cover lies at the same place on a computer and on a phone", () => {
+  const cover = { k: "020013-1", x: 100, y: 50, w: 160, h: 320 };
+  const corner = (dots: number): readonly number[] => { const { pictures: [[, , , w, h] = [0, 0, 0, 0, 0]], frames: [[[, a, , , d, x, y] = [0, 0, 0, 0, 0, 0, 0, 0]] = []] } = coverSheet(cover, { x: 90, y: 60 }, dots); return [x, y, x + a * w, y + d * h]; };
+  expect(corner(1.6)).toEqual([10, -10, 110, 190]);
+  expect(corner(1)).toEqual([10, -10, 110, 190]);
 });

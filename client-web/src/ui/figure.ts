@@ -1,6 +1,6 @@
 /** Someone standing still inside a window, drawn from the same sheets as on the map. */
 import { sheetOf } from "../world/look.ts";
-import { sheetPictures } from "../world/pictures.ts";
+import { sheetFile, sheetPictures } from "../world/pictures.ts";
 import type { Packed } from "../world/sheet.ts";
 import { make } from "./dom.ts";
 
@@ -14,7 +14,7 @@ async function load(src: string): Promise<HTMLImageElement> {
   return picture;
 }
 async function draw(canvas: HTMLCanvasElement, name: string, isWanted: () => boolean): Promise<void> {
-  const answer = await fetch(`/art/sheets/${name}.json`);
+  const answer = await fetch(await sheetFile(name));
   if (!answer.ok) throw new Error(`${name} has not been packed`);
   const { pictures, pages, frames, parts, foot } = (await answer.json()) as Packed;
   const placed = frames[parts[FRONT]?.[0] ?? 0] ?? [];

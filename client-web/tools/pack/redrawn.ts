@@ -1,0 +1,80 @@
+/**
+ * Puts the redrawn pictures the owner approved in place of the packed originals: figures, the ground of a map, and what covers people there.
+ * `pnpm pictures redrawn` does it and keeps the old files beside the art; `pnpm pictures redrawn off` puts the old ones back.
+ * Phones get files of their own, because a redrawn sheet is laid out anew for them.
+ */
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { SHARP } from "../../folders.ts";
+import type { Packed } from "../../src/world/sheet.ts";
+
+const ART = dirname(SHARP);
+const KEPT = join(ART, "ban-cu");
+const LIST = "redrawn.json";
+const FIGURES = ["thu-ai/dong-goi", "dxv-con-lai/dong-goi"].map((folder) => join(ART, folder));
+const GROUNDS = [{ map: 2, from: join(ART, "thu-ai/ban-do"), item: "item/SITEM_TREE_" }] as const;
+const [DESK, PHONE] = ["may-tinh", "dien-thoai"];
+/** Dots of the redrawn covers for each step on the map. */
+const DOTS = { [DESK!]: 1.6, [PHONE!]: 1 };
+
+interface Cover { readonly k: string; readonly x: number; readonly y: number; readonly w: number; readonly h: number }
+interface MapFile { readonly things: readonly { readonly id: number; readonly x: number; readonly y: number; readonly sheet?: string }[] }
+export interface Redrawn { readonly maps: readonly number[]; readonly sheets: readonly string[] }
+
+/** One still picture as a sheet, placed so that it lies where the redrawn ground wants it. */
+export function coverSheet({ x, y, w, h }: Cover, at: { readonly x: number; readonly y: number }, dots: number): Packed {
+  const [width, height] = [Math.round((w * dots) / DOTS[DESK!]!), Math.round((h * dots) / DOTS[DESK!]!)];
+  return { rate: 24, pages: 1, parts: { "0-0": [0, 1] }, pictures: [[0, 0, 0, width, height]], frames: [[[0, w / DOTS[DESK!]! / width, 0, 0, h / DOTS[DESK!]! / height, x - at.x, y - at.y, 1]]] };
+}
+
+export function packRedrawn(out: string, off: boolean): void {
+  const list = join(out, LIST);
+  const before = existsSync(list) ? (JSON.parse(readFileSync(list, "utf8")) as Redrawn & { readonly files: readonly string[] }) : undefined;
+  if (off) {
+    for (const file of before?.files ?? []) {
+      if (existsSync(join(KEPT, file))) copyFileSync(join(KEPT, file), join(out, file));
+      else rmSync(join(out, file), { force: true });
+    }
+    rmSync(list, { force: true });
+    return console.log(`redrawn: ${before?.files.length ?? 0} files put back`);
+  }
+  const files = new Set(before?.files);
+  /** The first time a file is replaced its old self is kept. */
+  const put = (name: string, data: Buffer | string): void => {
+    const [to, kept] = [join(out, name), join(KEPT, name)];
+    if (!files.has(name) && existsSync(to) && !existsSync(kept)) { mkdirSync(dirname(kept), { recursive: true }); copyFileSync(to, kept); }
+    files.add(name);
+    mkdirSync(dirname(to), { recursive: true });
+    writeFileSync(to, data);
+  };
+  const sheets: string[] = [];
+  for (const folder of FIGURES) for (const file of readdirSync(join(folder, DESK!, "sheets"), { recursive: true, encoding: "utf8" })) {
+    if (!/\.(json|webp)$/.test(file)) continue;
+    put(`sheets/${file}`, readFileSync(join(folder, DESK!, "sheets", file)));
+    put(`sheets/${file.replace(/(\.\w+)$/, ".small$1")}`, readFileSync(join(folder, PHONE!, "sheets", file)));
+    if (file.endsWith(".json")) sheets.push(file.slice(0, -5));
+  }
+  for (const { map, from, item } of GROUNDS) {
+    const about = JSON.parse(readFileSync(join(out, `maps/${map}.json`), "utf8")) as MapFile;
+    const own = new Map<number, string>();
+    for (const cover of JSON.parse(readFileSync(join(from, "che.json"), "utf8")) as readonly Cover[]) {
+      const id = Number(cover.k.split("-")[1]);
+      const thing = about.things.find((one) => one.id === id);
+      if (!thing) throw new Error(`map ${map} has nothing with the number ${id}`);
+      const name = `${item}${cover.k}`;
+      for (const [kind, small] of [[DESK!, ""], [PHONE!, ".small"]] as const) {
+        put(`sheets/${name}${small}.json`, JSON.stringify(coverSheet(cover, thing, DOTS[kind]!)));
+        put(`sheets/${name}.0${small}.webp`, readFileSync(join(from, "nhe", kind, `${cover.k}.webp`)));
+      }
+      own.set(id, name);
+      sheets.push(name);
+    }
+    put(`maps/${map}.json`, JSON.stringify({ ...about, things: about.things.map((thing) => ({ ...thing, sheet: own.get(thing.id) ?? thing.sheet })) }));
+    put(`maps/${map}.avif`, readFileSync(join(from, "nhe", DESK!, `${map}.avif`)));
+    put(`maps/${map}.small.avif`, readFileSync(join(from, "nhe", PHONE!, `${map}.avif`)));
+    /** For browsers that cannot read AVIF. They look at the bytes, not at the ending of the name. */
+    for (const name of [`maps/${map}.jpg`, `maps/${map}.small.webp`]) put(name, readFileSync(join(from, "nhe", `${map}-du-phong.webp`)));
+  }
+  writeFileSync(list, JSON.stringify({ maps: GROUNDS.map(({ map }) => map), sheets, files: [...files] }));
+  console.log(`redrawn: ${sheets.length} sheets, ${GROUNDS.length} maps, old files in ${KEPT}`);
+}

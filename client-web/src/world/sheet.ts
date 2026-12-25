@@ -1,6 +1,6 @@
 /** A packed animation: textures on a few sheets, and for each frame where they go. Loaded once and shared by all who look the same. */
 import { Assets, Rectangle, Texture } from "pixi.js";
-import { sheetPictures } from "./pictures.ts";
+import { sheetFile, sheetPictures } from "./pictures.ts";
 import { isPlain, painted, PLAIN, shadeKey, type Shade } from "./shade.ts";
 
 type Placing = readonly [picture: number, a: number, b: number, c: number, d: number, tx: number, ty: number, alpha: number];
@@ -46,7 +46,7 @@ async function letGo(name: string, textures: readonly Texture[]): Promise<void> 
   else await Assets.unload((await sheetPictures(name, pages.size)).map(({ src }) => src));
 }
 async function read(name: string): Promise<Sheet> {
-  const answer = await fetch(`/art/sheets/${name}.json`);
+  const answer = await fetch(await sheetFile(name));
   if (!answer.ok) throw new Error(`${name} has not been packed`);
   const { pictures, pages, ...rest } = (await answer.json()) as Packed;
   const sheets = await Promise.all((await sheetPictures(name, pages)).map((picture) => Assets.load<Texture>(picture)));
