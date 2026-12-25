@@ -34,6 +34,9 @@ type roomCase struct {
 	material   int
 	pets       int
 	petPlaces  int
+	at         int
+	chosen     int64
+	gives      []int
 	want       error
 }
 
@@ -72,7 +75,7 @@ func checkRoom(t *testing.T, test roomCase) {
 		award.ID, award.Qid = int64(i+1), roomQuest
 		awards[i] = mustQuestJSON(t, award)
 	}
-	load(t, manager, models.TableQuest, mustQuestJSON(t, models.QuestTemplate{ID: roomQuest}))
+	load(t, manager, models.TableQuest, mustQuestJSON(t, models.QuestTemplate{ID: roomQuest, At: float64(test.at)}))
 	load(t, manager, models.TableQuestAward, awards...)
 	load(t, manager, models.TableCreature, mustQuestJSON(t, models.CreatureTemplate{ID: roomPet, Name: "Pet"}))
 	load(t, manager, models.TableItemTemplate,
@@ -102,7 +105,7 @@ func checkRoom(t *testing.T, test roomCase) {
 	service.SetPetService(petService)
 	itemsBefore := len(items.items)
 
-	_, _, err := service.CompleteQuest(ctx, 1, roomQuest)
+	_, _, err := service.CompleteQuestChoosing(ctx, 1, roomQuest, test.chosen)
 	if !errors.Is(err, test.want) {
 		t.Fatalf("hand-in: %v, want %v", err, test.want)
 	}
@@ -115,6 +118,14 @@ func checkRoom(t *testing.T, test roomCase) {
 	}
 	if stored.Status == domainquest.QuestStatusActive {
 		t.Fatal("the quest is still open")
+	}
+	for _, template := range test.gives {
+		if count, _ := itemService.CountCarriedItemsByTemplateID(ctx, 1, template); count != 1 {
+			t.Fatalf("%d of item %d given", count, template)
+		}
+	}
+	if len(test.gives) > 0 && len(items.items) != itemsBefore+len(test.gives) {
+		t.Fatalf("%d items given, want %d", len(items.items)-itemsBefore, len(test.gives))
 	}
 	if test.awards[0].Type == awardTypePet && len(petRepo.pets) != test.pets+1 {
 		t.Fatal("the pet was not given")

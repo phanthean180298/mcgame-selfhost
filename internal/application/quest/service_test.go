@@ -440,7 +440,7 @@ func TestApplyRewards_SkipsInvalidEquipmentAwardTemplate(t *testing.T) {
 	svc.SetCharacterRepository(charRepo)
 	svc.SetItemService(itemService)
 
-	rewards, err := svc.applyRewards(context.Background(), 1, 9001, 0)
+	rewards, err := svc.applyRewardsWith(context.Background(), 1, 9001, svc.gameDataManager.GetQuestAwards(9001), loopBonus{})
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
@@ -495,7 +495,7 @@ func TestApplyRewards_UsesQuestAwardQualityForEquipment(t *testing.T) {
 	svc.SetCharacterRepository(charRepo)
 	svc.SetItemService(itemService)
 
-	rewards, err := svc.applyRewards(context.Background(), 1, 9002, 0)
+	rewards, err := svc.applyRewardsWith(context.Background(), 1, 9002, svc.gameDataManager.GetQuestAwards(9002), loopBonus{})
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
@@ -588,7 +588,7 @@ func TestApplyRewards_ClassQuestBumpsClassRankAndQuestN(t *testing.T) {
 	svc.SetCharacterRepository(charRepo)
 	svc.SetItemService(itemService)
 
-	rewards, err := svc.applyRewards(context.Background(), 1, 9100, 0)
+	rewards, err := svc.applyRewardsWith(context.Background(), 1, 9100, svc.gameDataManager.GetQuestAwards(9100), loopBonus{})
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
@@ -634,7 +634,7 @@ func TestApplyRewards_ClassQuestClampsAtMaxRank(t *testing.T) {
 	svc.SetCharacterRepository(charRepo)
 	svc.SetItemService(itemService)
 
-	rewards, err := svc.applyRewards(context.Background(), 1, 9101, 0)
+	rewards, err := svc.applyRewardsWith(context.Background(), 1, 9101, svc.gameDataManager.GetQuestAwards(9101), loopBonus{})
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
@@ -667,7 +667,7 @@ func TestApplyRewards_NonClassQuestIncrementsOnlyQuestN(t *testing.T) {
 	svc.SetCharacterRepository(charRepo)
 	svc.SetItemService(itemService)
 
-	rewards, err := svc.applyRewards(context.Background(), 1, 9102, 0)
+	rewards, err := svc.applyRewardsWith(context.Background(), 1, 9102, svc.gameDataManager.GetQuestAwards(9102), loopBonus{})
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}

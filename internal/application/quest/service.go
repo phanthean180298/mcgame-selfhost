@@ -658,8 +658,12 @@ func (s *Service) AcceptQuestFromNPC(ctx context.Context, charID int64, questID 
 }
 
 func (s *Service) CompleteQuest(ctx context.Context, charID int64, questID int) (*quest.QuestProgress, map[string]interface{}, error) {
+	return s.CompleteQuestChoosing(ctx, charID, questID, noAwardChosen)
+}
+
+func (s *Service) CompleteQuestChoosing(ctx context.Context, charID int64, questID int, chosen int64) (*quest.QuestProgress, map[string]interface{}, error) {
 	if s.IsLoopChild(questID) {
-		return s.completeLoopChildQuest(ctx, charID, questID)
+		return s.completeLoopChildQuest(ctx, charID, questID, chosen)
 	}
 
 	qp, err := s.questRepo.FindByCharacterAndQuest(ctx, charID, questID)
@@ -682,7 +686,11 @@ func (s *Service) CompleteQuest(ctx context.Context, charID int64, questID int) 
 		return nil, nil, pkgerrors.ErrInvalidInput
 	}
 
-	if err := s.ensureRewardRoom(ctx, qp, nil); err != nil {
+	awards, err := s.awardsOf(questID, chosen)
+	if err != nil {
+		return nil, nil, err
+	}
+	if err := s.ensureRewardRoom(ctx, qp, awards); err != nil {
 		return nil, nil, err
 	}
 
@@ -698,7 +706,7 @@ func (s *Service) CompleteQuest(ctx context.Context, charID int64, questID int) 
 	}
 
 	// Calculate and Apply Rewards
-	rewards, err := s.applyRewards(ctx, charID, questID, qp.CompletionCount)
+	rewards, err := s.applyRewardsWith(ctx, charID, questID, awards, loopBonus{})
 	if err != nil {
 		s.logger.Error("Failed to apply quest rewards", zap.Error(err))
 	}
@@ -1164,11 +1172,7 @@ func (s *Service) AbandonGuildQuests(ctx context.Context, charID int64) ([]int, 
 	return abandoned, nil
 }
 
-func (s *Service) applyRewards(ctx context.Context, charID int64, questID int, completionCount int) (map[string]interface{}, error) {
-	return s.applyRewardsWith(ctx, charID, questID, completionCount, loopBonus{})
-}
-
-func (s *Service) applyRewardsWith(ctx context.Context, charID int64, questID int, completionCount int, bonus loopBonus) (map[string]interface{}, error) {
+func (s *Service) applyRewardsWith(ctx context.Context, charID int64, questID int, awards []*models.QuestAwardTemplate, bonus loopBonus) (map[string]interface{}, error) {
 	if s.gameDataManager == nil {
 		return nil, errors.New("game data manager not set")
 	}
@@ -1176,8 +1180,6 @@ func (s *Service) applyRewardsWith(ctx context.Context, charID int64, questID in
 		return nil, errors.New("character repo not set")
 	}
 
-	// 1. Get Award Data
-	awards := append(append([]*models.QuestAwardTemplate{}, s.gameDataManager.GetQuestAwards(questID)...), bonus.items...)
 	questTpl := s.gameDataManager.GetQuest(questID)
 
 	s.logger.Debug("Applying rewards",
@@ -1210,7 +1212,6 @@ func (s *Service) applyRewardsWith(ctx context.Context, charID int64, questID in
 			totalMoney = int64(float64(questTpl.MoneyNum) * multiplier)
 		}
 	}
-	_ = completionCount
 	petExp := totalExp + levelShare(predef.BasicGetExp, char.Level, bonus.exp)
 	if bonus.petExp && !s.petMayFindBack(ctx, char) {
 		petExp = totalExp

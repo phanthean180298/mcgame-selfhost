@@ -100,3 +100,9 @@ See `quest-battle-rules.md`.
 - Items and pets that are handed over are counted as places that become free.
 - The refusal carries `msg` (client-web) and `info` (the field the original client shows).
 - **Open:** 134 quests have `at = 2`, "choose one reward" in the original (`QuestPanel.as`, the choice comes as `s`). The server gives all of their rewards.
+
+## Chọn một phần thưởng
+
+- 134 nhiệm vụ có `at` = 2: bản gốc cho chọn đúng một món, kinh nghiệm và tiền vẫn nhận (`QuestPanel.as`, `finishQuest`). Client gửi `s` là id dòng trong `data_tbl_quest_award`.
+- Máy chủ: `internal/application/quest/reward_choice.go`. Chưa chọn thì trả "Vui lòng chọn 1 phần thưởng!" và nhiệm vụ vẫn mở.
+- `rewardChoiceOpen` đang tắt (vẫn phát hết như cũ) cho tới khi giao diện chọn quà của client-web và người chơi tự động dùng được.

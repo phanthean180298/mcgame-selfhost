@@ -21,12 +21,10 @@ var (
 	ErrNoPetRoom = errors.New("Bạn không có đủ chỗ trống trong túi pet!")
 )
 
-func (s *Service) ensureRewardRoom(ctx context.Context, qp *quest.QuestProgress, bonusItems []*models.QuestAwardTemplate) error {
+func (s *Service) ensureRewardRoom(ctx context.Context, qp *quest.QuestProgress, awards []*models.QuestAwardTemplate) error {
 	if s.gameDataManager == nil {
 		return nil
 	}
-	awards := append(append([]*models.QuestAwardTemplate{}, s.gameDataManager.GetQuestAwards(qp.QuestID)...), bonusItems...)
-
 	pets, items := 0, make([]appitem.BagGrant, 0, len(awards))
 	for _, award := range awards {
 		if int(award.Type) == awardTypePet {

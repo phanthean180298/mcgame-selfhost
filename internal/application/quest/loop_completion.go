@@ -128,7 +128,7 @@ func (s *Service) grantLoopChild(ctx context.Context, charID int64, questID int)
 // unlike a normal quest: no quest_history row is recorded and the progress
 // row is always deleted (rounds repeat every cycle; recording them would
 // poison completedIds/questLog and block re-grants).
-func (s *Service) completeLoopChildQuest(ctx context.Context, charID int64, questID int) (*quest.QuestProgress, map[string]interface{}, error) {
+func (s *Service) completeLoopChildQuest(ctx context.Context, charID int64, questID int, chosen int64) (*quest.QuestProgress, map[string]interface{}, error) {
 	if s.loopRepo == nil || s.gameDataManager == nil {
 		return nil, nil, errors.New("loop system not configured")
 	}
@@ -167,7 +167,12 @@ func (s *Service) completeLoopChildQuest(ctx context.Context, charID int64, ques
 	}
 
 	bonus := loopBonusFor(state.LoopID, state.Ft+1)
-	if err := s.ensureRewardRoom(ctx, qp, bonus.items); err != nil {
+	awards, err := s.awardsOf(questID, chosen)
+	if err != nil {
+		return nil, nil, err
+	}
+	awards = withBonus(awards, bonus.items)
+	if err := s.ensureRewardRoom(ctx, qp, awards); err != nil {
 		return nil, nil, err
 	}
 
@@ -176,7 +181,7 @@ func (s *Service) completeLoopChildQuest(ctx context.Context, charID int64, ques
 		return nil, nil, pkgerrors.ErrInvalidInput
 	}
 
-	rewards, err := s.applyRewardsWith(ctx, charID, questID, qp.CompletionCount, bonus)
+	rewards, err := s.applyRewardsWith(ctx, charID, questID, awards, bonus)
 	if err != nil {
 		s.logger.Error("Failed to apply loop child rewards", zap.Error(err))
 	}
