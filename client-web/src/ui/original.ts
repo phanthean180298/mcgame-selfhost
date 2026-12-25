@@ -1,11 +1,13 @@
 /** Windows in the places of the original. Inside, every size is a dot of the original; whole windows are drawn larger or smaller to fit the screen. */
 import { make } from "./dom.ts";
 
-const LARGEST = 1.35;
+/** On an upright phone a window may grow this much to fill the width. */
+const ON_A_PHONE = 1.35;
+const PHONE = 560;
+/** The original draws one dot as one dot, and grows only on a screen with more room than this. */
+const ROOMY = { width: 1440, height: 900 };
 /** Below this the words are too small, so windows lie over each other instead of side by side. */
 const READABLE = 1;
-/** A single window is not drawn smaller than this for the sake of its explanation. */
-const ROOMY = 1.15;
 const EDGE = 8;
 const GAP = 6;
 const TIP = 214;
@@ -15,14 +17,13 @@ export interface Place { readonly zoom: number; readonly left: number; readonly 
 
 /** Where windows stand: side by side if they stay readable, otherwise each in the middle, the last one on top. */
 export function placesFor(windows: readonly Size[], screen: Size): readonly Place[] {
-  const fit = (width: number, height: number): number => Math.min(LARGEST, (screen.width - 2 * EDGE) / width, (screen.height - 2 * EDGE) / height);
+  const largest = screen.width <= PHONE ? ON_A_PHONE : Math.max(1, screen.width / ROOMY.width, screen.height / ROOMY.height);
+  const fit = (width: number, height: number): number => Math.min(largest, (screen.width - 2 * EDGE) / width, (screen.height - 2 * EDGE) / height);
   const middle = (zoom: number, height: number): number => (screen.height / zoom - height) / 2;
   const across = windows.reduce((sum, { width }) => sum + width, 0) + GAP * (windows.length - 1);
   const together = fit(across, Math.max(...windows.map(({ height }) => height)));
   if (windows.length > 1 && together < READABLE) return windows.map(({ width, height }) => { const zoom = fit(width, height); return { zoom, left: (screen.width / zoom - width) / 2, top: middle(zoom, height) }; });
-  /** One window stands in the middle as in the original. It is drawn a little smaller if the explanation then fits beside it. */
-  const besideTip = (screen.width - 2 * EDGE) / (across + 2 * TIP);
-  const zoom = windows.length === 1 && besideTip >= ROOMY ? Math.min(together, besideTip) : together;
+  const zoom = together;
   let left = (screen.width / zoom - across) / 2;
   return windows.map(({ width, height }) => {
     const place = { zoom, left, top: middle(zoom, height) };

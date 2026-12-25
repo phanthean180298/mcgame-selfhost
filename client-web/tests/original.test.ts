@@ -6,10 +6,14 @@ const { placesFor } = await import("../src/ui/original.ts");
 const [BAG, SHOP] = [{ width: 278, height: 510 }, { width: 460, height: 310 }];
 
 describe("placesFor", () => {
-  test("one window stands in the middle and is drawn at most 1.35 times as large", () => {
-    const [bag] = placesFor([BAG], { width: 1600, height: 1000 });
-    expect(bag!.zoom).toBe(1.35);
-    expect((bag!.left + BAG.width / 2) * bag!.zoom).toBeCloseTo(800);
+  test("one window stands in the middle, as large as in the original", () => {
+    const [bag] = placesFor([BAG], { width: 1280, height: 800 });
+    expect(bag!.zoom).toBe(1);
+    expect(bag!.left + BAG.width / 2).toBeCloseTo(640);
+  });
+  test("on a screen with more room than 1440 x 900 a window grows with it, as the original does", () => {
+    expect(placesFor([BAG], { width: 1440, height: 900 })[0]!.zoom).toBe(1);
+    expect(placesFor([BAG], { width: 1920, height: 1080 })[0]!.zoom).toBeCloseTo(1920 / 1440);
   });
   test("the big shop stands in the middle, with room for the explanation beside it", () => {
     const big = { width: 575, height: 405 };
