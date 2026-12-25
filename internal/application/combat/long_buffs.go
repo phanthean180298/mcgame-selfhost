@@ -53,3 +53,14 @@ func (s *Service) spendBattleBuffs(ctx context.Context, battle *domcombat.Battle
 		result.SpentBuffs[p.EntityID] = changed
 	}
 }
+
+func (s *Service) spendPetFood(ctx context.Context, battle *domcombat.Battle) {
+	if s.petService == nil {
+		return
+	}
+	for _, p := range battle.Participants {
+		if p != nil && p.EntityType == domcombat.ParticipantTypePet && p.OwnerID > 0 && p.EntityID > 0 {
+			s.petService.SpendFoodBattle(ctx, p.EntityID)
+		}
+	}
+}

@@ -1,7 +1,7 @@
 // Items that start a long buff: food, experience books and encounter books. The buff rows hold the strength; how long it
 // lasts is stated only in the item's original text (the info column), so it is written here. Food without
 // a buff of its own name uses the buff with the same icon or the same stated numbers. Food that states no
-// length, food for pets, and food against ghosts are left out, so their use is refused.
+// length and food against ghosts are left out (food for pets: effect_pet_food.go), so their use is refused.
 // Using a second one early adds to what is left.
 package item
 

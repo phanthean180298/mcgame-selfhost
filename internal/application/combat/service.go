@@ -480,6 +480,7 @@ func (s *Service) EndBattle(ctx context.Context, battle *combat.Battle, winner c
 	s.ApplyBossLootDrops(ctx, battle, result)
 	s.applyCaughtPetRewards(ctx, battle, result)
 	s.spendBattleBuffs(ctx, battle, result)
+	s.spendPetFood(ctx, battle)
 
 	battle.End(result)
 	s.cacheEndedBattle(battle)

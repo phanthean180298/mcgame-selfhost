@@ -328,3 +328,9 @@ Phan, 2026-12-25: Linh Long 2255, 2260, 2537, 2538 and Linh Lung 4015 to 4018. T
 - Left out: 3329 (no picture of an orange), 3542 to 3545 (stats not stated), 3553 (works on somebody else).
 - After a restart of the server a shape that ends is shown until the next map or login. Changing the costume while in a shape keeps the shape.
 - Pictures no table names are in `SHAPES` of `client-web/tools/pack/pack.ts`.
+
+## Pet food
+
+13 foods (`application/item/effect_pet_food.go`) go to the pet that is out. Strength: `domain/pet/food_buff.go`; storage: `player.pet_buffs` (one end for each row: a time or a number of battles; eating again adds to what is left). `enrichPet` adds them as skill bonuses, so the pet panel and every fight use them. Different foods count together, as for the character. "Điểm" of hit, dodge and critical resistance are points, as in both texts, although the buff rows have the percent flag.
+
+Not usable: 2663, 2671, 2678, 2679, 2680 (no length stated) and 2665, because no fight reads the resistance against paralysis (`PropResistLight` is missing from `stateRates` and `petRateProps` in `application/combat`). The foods of the character with the same resistance (buffs 1700, 2700) do nothing in fights for the same reason.

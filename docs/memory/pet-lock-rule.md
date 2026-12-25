@@ -15,6 +15,7 @@ The one check is `Pet.LockBySpending(lockedSpent)` (`internal/domain/pet/spendin
 | Skill place | `petOpenSkill` | Kim Phiếu (`goldBind`); gold does not |
 | Book, bag or gift box that gives a pet | `useItem`, choice bags | a locked one: the new pet is locked from the start (`FromItem` puts the lock in the context, `contractPetsWithGrowRate` reads it) |
 | Item used on a pet (type 507) | `useItem` | a locked item |
+| Pet food | `useItem` | a locked food |
 
 - Items taken by template (upgrade, removal, Tinh Linh) go through `OrderForPet`: a free pet uses free items when they cover the whole price, otherwise locked ones first. A locked pet uses locked ones first.
 - Skill places: a free pet of a player who chose to pay with gold is never paid for with Kim Phiếu; the call is refused when the gold is short. Otherwise Kim Phiếu goes first, as before.

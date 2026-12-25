@@ -22,6 +22,9 @@ func (h *foodEffectHandler) CanHandle(tpl *models.ItemTemplateTemplate) bool {
 }
 
 func (h *foodEffectHandler) Apply(ctx context.Context, uctx *UseContext, char *character.Character, it *domainitem.Item, tpl *models.ItemTemplateTemplate) (*ItemEffectResult, error) {
+	if food, ok := petFoods[int(tpl.ID)]; ok {
+		return h.service.feedPet(ctx, char, it, food)
+	}
 	rule, ok := foodRule(int(tpl.ID))
 	if !ok {
 		return nil, pkgerrors.ErrCannotUseItem
