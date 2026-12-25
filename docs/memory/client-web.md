@@ -206,12 +206,11 @@ Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ,
 
 - `say`, `wisper`, `full…RecoverByItem`, `delBuffClient` không có câu trả lời khi thành công, nên `Session.hint` coi im lặng 2 giây là được.
 - Vật phẩm trong trận chọn được người dùng (`drinkersOf` trong `src/game/aids.ts`). Danh sách `SPECIAL` phải khớp với `battle_items.go`.
-- Lệnh Vị trí (-80): máy chủ chưa xử lý và sẽ đánh thường, nên client chỉ báo chưa có.
 - Màn hình nhỏ: chat và cột phải gập sẵn; điện thoại dọc để cột lệnh dưới sân đấu vì bên cạnh không còn chỗ.
 
 ## Cửa sổ nhân vật và pet theo bố cục gốc (25/12)
 
-- `src/ui/heroPanel.ts`: 315x460 điểm, vị trí từ `CharactorPanel.as`. Tinh Cung, Thú cưỡi và đổi hàng trước/sau chỉ báo chưa có. Mũi tên bên phải mở chỉ số chi tiết.
+- `src/ui/heroPanel.ts`: 315x460 điểm, vị trí từ `CharactorPanel.as`. Tinh Cung và Thú cưỡi chỉ báo chưa có. Mũi tên bên phải mở chỉ số chi tiết.
 - `src/ui/petPanel.ts`: 626x488 điểm, vị trí từ `PetManagerPanel.as` (cửa sổ bản gốc mở từ khung pet). Điện thoại dọc dùng bản 474x622: danh sách nằm trên, bảng số nằm dưới.
 - `src/ui/figure.ts` vẽ nhân vật đứng yên từ cùng tệp hình với bản đồ. `src/ui/talentStar.ts` vẽ ngũ giác tư chất. Tư chất cuối = (gốc + vũ hóa + ảo hóa) x (phẩm chất + phần cộng), như bản gốc.
 - Chọn chiêu hoặc đồ của pet thì lời giải thích hiện bên cạnh cửa sổ (`tipOf`), mỗi lúc một lời.
@@ -227,7 +226,7 @@ Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ,
 - Mỗi cây trên bản đồ 2 có lớp che riêng, vị trí lấy từ `che.json`. 12 hình quái và NPC cũng đổi ở mọi bản đồ dùng chung hình (Phan đã đồng ý).
 - Viền ngoài của mọi cửa sổ là khung B (`src/ui/rim.css`, `src/ui/original/rim.webp`); bên trong giữ nguyên `original.css`. Bỏ dòng `@import "./rim.css"` trong `style.css` là về viền gốc đã làm nét.
 - Bản dựng mới giữ tệp của bản trước thêm một ngày (`dropOldFiles` trong `vite.config.ts`), để trang đang mở không mất hình.
-- Lệnh Vị trí (-80, hành vi 14000): `Arena.swap` đổi chỗ người và pet, đổi luôn số ô. Chưa thử trong game, vì máy chủ đang chạy chưa có 384ad647.
+- Lệnh Vị trí (-80, hành vi 14000): `Arena.swap` đổi chỗ người và pet, đổi luôn số ô.
 - Đăng nhập khi tài khoản còn trong game: máy chủ trả `ERR_LOGINED`, nút đăng nhập đổi thành "Vào và ngắt nơi kia" và gửi "F" thay cho "G", như nút thứ hai của bản gốc (`docs/memory/login-auth-flow.md`).
 
 ## Hiệu ứng chiêu (25/12)
@@ -237,3 +236,45 @@ Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ,
 - `Arena.castOf` nhớ chiêu đang dùng của từng người và cho hiện hình ở mỗi đòn trúng, hoặc một lần với chiêu hỗ trợ.
 - Trong lúc diễn lượt, cột lệnh ẩn đi, chỉ còn nút Auto và Thông tin.
 - Chân dung có mã riêng (`iconCode`), nhiều con khác với mã hình đứng; `packPortraits` lấy cả hai.
+
+## Luyện pet, Hộ Vệ, pet đi theo (25/12)
+
+- `src/ui/trainPanel.ts`, `src/game/petTraining.ts`: 7 trang Cường Hóa, Dung Hợp (có Cao cấp), Tẩy Luyện, Phục Sinh, Tẩy Điểm, Ảo Hóa, Nguyên Tố. Đã thử thật trừ Dung Hợp cao cấp, Tẩy Điểm và áp dụng ảo hóa thành công.
+- `src/ui/guardPanel.ts`, `src/game/petGuard.ts`: bảng Chiến Thú Hộ Vệ. Số liệu tính ở client như bản gốc, khớp số lớn nhất của bản gốc (HP 84036,0938) trong `tests/petGuard.test.ts`. Dữ liệu và hình: `pnpm pictures pets` (`tools/pack/petData.ts`).
+- `src/ui/petPick.ts`: ô pet và dòng pet dùng chung cho các bảng pet.
+- Pet đi theo: `startPetFollow` / `cancelPetFollow`, máy chủ báo cả bản đồ bằng `onCreatePet` {cid, petData} và `onCancelPet` (cid). Người vào bản đồ mang sẵn `showPetObj`. Trên bản đồ pet có mã `pet<mã người>`, xem `Scene.follow` và `Scene.herd`.
+- Bảng riêng gọi máy chủ bằng `session.ask(tên lệnh, ...)`; không cần thêm hàm vào `session.ts`.
+
+## Nút của bản gốc chưa dùng được
+
+Mọi nút dưới đây hiện chỉ báo "chưa có trong bản mới". Cột cuối là tài liệu phía máy chủ trong `docs/memory/`; phần nào cũng cần đối chiếu lại với file của bản gốc trong `docs/client/view/view/compDragable/`. Làm xong nút nào thì xóa dòng đó.
+
+| Chỗ | Nút | File bản gốc | Máy chủ |
+|---|---|---|---|
+| Bảng pet | Tiến Hóa (Tiến hóa, Vũ hóa, Khế ước) | `PetEvolutionPanel` | `pet-system.md`, `pet_growth.go` |
+| Bảng pet | Ma Hồn | `PetSoulPanel`, `SoulExpPanel` | `soul-gems.md` |
+| Bảng nhân vật | Thú cưỡi | `MountPanel` | `mounts-crystals.md` |
+| Bảng nhân vật | Tinh Cung | `AstrologicPanel` | `astrology-system.md` |
+| Bảng nhân vật | Danh hiệu, Thời trang và các nút nhỏ (`later` trong `heroPanel.ts`) | `TitleSelectPanel`, `DressPanel` | `title-system.md`, `dress-system.md` |
+| Bảng Chế tạo | Thần khí, T.bị pet | `ProductPanel` | `magic-weapon.md`, `crafting-system.md` |
+| Góc trái trên | VIP | `PmPanel` | `pm-vip-system.md` |
+| Menu phải | Nạp | `ChargeNoticePanel` | để tắt đến khi Phan xác nhận quyền kinh doanh |
+| Menu phải | Luyện | `XiulianshiPanel` | `passive-skills.md` |
+| Menu phải | Sản xuất | `LifeSkillPanel` | `farm-life-skill.md` |
+| Menu phải | Ủy thác | `AutoExpPanel` | `activity-system.md` |
+| Menu phải | Trang Viên | `FazendaPanel` | `farm-life-skill.md` |
+| Menu phải | Đấu Pet | `PetArenaPanel`, `PetPVESystem` | `pet_ppve.md` |
+| Menu phải | Bay | (trong `MapPanel`) | `movement-position.md` |
+| Hàng nút dưới | Hằng ngày | `DailyActPanel` | `daily-act.md` |
+| Hàng nút dưới | Thành tựu | `AchievementPanel` | `achievement-system.md` |
+| Hàng nút dưới | PK | `PVPRoomListPanel` | `pvp-apvp.md` |
+| Hàng nút dưới | Nhóm | `GroupPanel` | `group-party.md` |
+| Hàng nút dưới | Giao lưu | `IMPanel` | `social-relationships.md` |
+| Hàng nút dưới | Bang | `GuildPanel` | `guild-system.md` |
+| Do NPC mở | Rương | `BankPanel` | `bag-bank-tabs.md` |
+| Do NPC mở | Đấu giá | `AuctionPanel` | |
+| Cửa hàng | Xe hàng, Nạp Vcoin | `SystemShopTrolleyPanel` | `shop-system.md` |
+| Cách chơi | Pet, Lợi ích, Thông báo, Độ năng nổ | `GameIntroPanel` | |
+| Thiết lập | 6 ô (`LATER` trong `settingsPanel.ts`) | `UserSystemSetPanel` | |
+| Bản đồ | Thư, giao dịch, xem người khác, mời đấu | `MailPanel`, `TradePanel`, `CharactorInfoPanel` | `mail.md`; chưa có cả nút |
+| Nút sự kiện | Tất cả nút ở góc phải trên (`EVENTS` trong `eventBar.ts`) | xem tên từng nút | `activity-system.md` và tài liệu từng sự kiện |
