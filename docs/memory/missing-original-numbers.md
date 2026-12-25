@@ -104,7 +104,7 @@ Số dưới đây là của máy chủ tự đặt vì chưa tìm được ngu�
 | Điểm thời thượng của Tủ đồ, "điểm thưởng" của Lễ hội | nguồn điểm |
 | Phụ bản 16 (Thám Hiểm) | bảng quà để tự động hoàn thành |
 | Quà hạng của Đại Tiêu Trừ (6637 đến 6642) và Đại Tiệc | chưa phát |
-| Túi 5298 đến 5302, rương 5211 đến 5214, túi đá pet 6028, 6667, 4597, 5916, 5917, 5865, 6671, 5863, 4998 | chưa mở được |
+| Túi đá pet 5863, 5865, 6667, 6671 (phải trả 1.700 đến 4.500 vàng để mở), 4998 (không có chữ) | chưa mở được |
 | Mê Trận | sự kiện Giảm Giá Tinh Phẩm, Khai Mở Bảo Rương |
 | Chiến Trường Dũng Sĩ | hạng và điểm tuần trước |
 | Pet | thiết lập kỹ năng cho từng pet, xem lại trận Đấu Pet, điểm mỗi trận đơn |

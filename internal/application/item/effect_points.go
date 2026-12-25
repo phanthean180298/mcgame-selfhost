@@ -73,6 +73,11 @@ var pointItems = map[int]pointGrant{
 	5354: {character.CurrencyWarSprite, 200},
 	5355: {character.CurrencyWarSprite, 1000},
 	5884: {character.CurrencyMhJingshi, 1},
+	5298: {character.CurrencyRealSoulCrystal, 100},
+	5299: {character.CurrencyRealSoulCrystal, 200},
+	5300: {character.CurrencyRealSoulCrystal, 300},
+	5301: {character.CurrencyRealSoulCrystal, 400},
+	5302: {character.CurrencyRealSoulCrystal, 500},
 }
 
 var secondPointGrant = map[int]pointGrant{
