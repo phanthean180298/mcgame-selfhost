@@ -59,3 +59,4 @@
 }
 @media (max-width: 959px) and (min-height: 481px) { #ui:has(> .main-bar) > .chat:has(.chat-body:not([hidden])) { bottom: calc(186px + env(safe-area-inset-bottom)); } }
 @media (max-height: 480px) { .chat-lines { max-height: 120px; } }
+.chat-link { color: #ffd86b; cursor: help; pointer-events: auto; }

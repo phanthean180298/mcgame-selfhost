@@ -1,9 +1,12 @@
 /** The chat box of the original, bottom left: the lines lie on the map, below them the row of channels and the bar to write in. */
 import "./chatBox.css";
 import { FACES, type Line, type OpenRoom, type Room } from "../game/chat.ts";
+import { partsOf, shownAs, withCodes, type ChatLink } from "../game/chatLinks.ts";
 import type { Session } from "../game/session.ts";
 import { attempt } from "./ask.ts";
 import { make } from "./dom.ts";
+import { hint } from "./hover.ts";
+import { see } from "./itemView.ts";
 
 type Shown = "all" | Room;
 const TABS: readonly (readonly [shown: Shown, name: string])[] = [["all", "Toàn Bộ"], ["world", "Thế Giới"], ["local", "Hiện tại"], ["guild", "Bang Hội"], ["team", "Nhóm"], ["whisper", "Mật Ngữ"], ["personal", "Chỉ Thị"], ["system", "Hệ thống"], ["event", "Sự việc"]];
@@ -26,6 +29,11 @@ function tool(className: string, name: string, words: string, act: () => void): 
   return element;
 }
 
+/** The name of a thing in a line. Its explanation shows under the mouse, or after a long press. */
+function linked(link: ChatLink): HTMLElement {
+  const thing = { id: 0, equipment: link.equipment, template: link.template, place: 0, count: 1, color: 0, stars: 0, prefix: 0, bound: false, bonuses: [] };
+  return hint(make("span", "chat-link", shownAs(link)), async () => (await see(thing)).item.tip?.());
+}
 /** Answers with a way to start a talk with one person. */
 export function showChat(ui: HTMLElement, session: Session, tell: (words: string) => void): (name: string) => void {
   let shown: Shown = "all";
@@ -34,6 +42,7 @@ export function showChat(ui: HTMLElement, session: Session, tell: (words: string
   let locked = false;
   let cleared: Line | undefined;
   let last = -PAUSE;
+  let links: readonly ChatLink[] = [];
   const lines = make("div", "chat-lines");
   lines.role = "log";
   lines.tabIndex = 0;
@@ -41,7 +50,7 @@ export function showChat(ui: HTMLElement, session: Session, tell: (words: string
     const atEnd = lines.scrollHeight - lines.scrollTop - lines.clientHeight < NEAR_END;
     const from = cleared ? session.said.indexOf(cleared) + 1 : 0;
     lines.replaceChildren(...session.said.slice(from).filter((line) => shown === "all" || line.room === shown).map(({ room: channel, who, words }) => {
-      const line = make("p", "", make("b", "", `[${SIGNS[channel] ?? NAMES.get(channel)}] `), ...(who ? [make("strong", "", `${who}: `)] : []), words);
+      const line = make("p", "", make("b", "", `[${SIGNS[channel] ?? NAMES.get(channel)}] `), ...(who ? [make("strong", "", `${who}: `)] : []), ...partsOf(words).map((part) => (typeof part === "string" ? part : linked(part))));
       line.dataset.room = channel;
       return line;
     }));
@@ -89,7 +98,16 @@ export function showChat(ui: HTMLElement, session: Session, tell: (words: string
     if (performance.now() - last < PAUSE) return tell("Bạn nói nhanh quá, đợi một giây nhé.");
     last = performance.now();
     word.value = "";
-    void attempt(session, tell, session.say(room, words), "Chưa gửi được lời nhắn.");
+    void attempt(session, tell, session.say(room, withCodes(words, links)), "Chưa gửi được lời nhắn.");
+    links = [];
+  });
+  document.addEventListener("chat-link", (event) => {
+    const link = (event as CustomEvent<ChatLink>).detail;
+    open(true);
+    if (word.value.length + shownAs(link).length > LONGEST) return tell("Lời nhắn đã đủ dài, không thêm được nữa.");
+    links = [...links, link];
+    word.value += `${shownAs(link)} `;
+    word.focus();
   });
   const body = make("div", "chat-body", sheet, form, rooms, faces);
   const fold = tool("chat-fold", "Ẩn khung chat", "", () => open(body.hidden === true));
