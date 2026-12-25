@@ -102,7 +102,7 @@ export class MountPanel {
     return at(one, x, y, 66, 20);
   }
   private bar(value: number, most: number, words: string, x: number, y: number, width: number): HTMLElement {
-    const bar = make("span", "bar exp");
+    const bar = make("span", "mount-bar", make("i", ""));
     bar.style.setProperty("--part", String(Math.min(1, most > 0 ? value / most : 1)));
     bar.title = words;
     return at(bar, x, y, width, BAR);
@@ -154,9 +154,11 @@ export class MountPanel {
     const [x, y, width, height] = grown;
     const [fx, fy, fw, fh] = food;
     const riding = data.forms[mount.riding] ?? data.forms[this.chosen];
+    const isLast = mount.level >= data.levels.length - 1;
     const need = data.levels[mount.level]?.exp;
     const [have, isFull] = [mounts.haveOf(this.session.things, BOTTLES.feed), mounts.isFull(mount, data)];
     const feed = (count: number): void => {
+      if (isLast) return this.tell("Thú cưỡi đã đạt cấp cao nhất.");
       if (isFull) return this.tell("Thú cưỡi đã đạt cấp tối đa của bậc này. Hãy tiến hóa để nuôi tiếp.");
       if (have < count) return this.tell("Không đủ Dược Thủy Nuôi Dưỡng Thú Cưỡi");
       this.act(async () => { const news = await mounts.feed(this.session, count); this.take(news); return `Nhận ${numberOf(news, "addExp")} điểm exp Thú cưỡi`; }, "Chưa nuôi được thú cưỡi.");
@@ -197,8 +199,8 @@ export class MountPanel {
     };
     const name = need?.item === BOTTLES.high ? "DT T.Hóa Cao Cấp" : "D.Thủy T.Hóa T.Cưỡi";
     return [
-      at(make("div", "well"), ...ranks), word(`${mount.rank} Cấp`, x + 12, y + 8, 60, true), picture(formOf(mount.rank), "", [x + 10, y + 22, size, 142]), at(make("span", "mount-arrow", "➜"), x + width / 2 - 20, y + 62, 40, 40),
-      ...(after ? [word(`${mount.rank + 1} Cấp`, x + width - size - 10, y + 8, 60, true)] : []), picture(formOf(mount.rank + 1), "", [x + width - size - 10, y + 22, size, 142]),
+      at(make("div", "well"), ...ranks), word(`${mount.rank} Cấp`, x + 12, y + 8, 60, true), picture(formOf(mount.rank), "", [x + 10, y + 22, size, 142]),
+      ...(after ? [at(make("span", "mount-arrow", "➜"), x + width / 2 - 20, y + 62, 40, 40), word(`${mount.rank + 1} Cấp`, x + width - size - 10, y + 8, 60, true)] : []), picture(formOf(mount.rank + 1), "", [x + width - size - 10, y + 22, size, 142]),
       at(make("div", "well mount-numbers", table), ...gains), at(make("div", "well"), ...luck), word(`Điểm may mắn ${mount.luck}`, lx + 12, ly + 12, 140, true), this.bar(mount.luck, luckMost, "Điểm may mắn", lx + 12, ly + 32, lw - 24),
       word(need ? `Cần ${need.count} ${name}` : "Đã tiến hóa tối đa", lx + 12, ly + 60, lw - 90, true), this.press("Tăng cấp", rise, [lx + lw - 74, ly + 58, 62], !need),
       word(`D.Thủy T.Hóa T.Cưỡi: ${number.format(mounts.haveOf(this.session.things, BOTTLES.rise))}`, lx + 12, ly + 92, 160, true), word(`DT T.Hóa Cao Cấp: ${number.format(mounts.haveOf(this.session.things, BOTTLES.high))}`, lx + 12, ly + 114, 160, true),
