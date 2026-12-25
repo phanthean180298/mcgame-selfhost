@@ -318,13 +318,13 @@ func (h *Handler) resolveMoveItemToPageTarget(ctx context.Context, charID int64,
 			lo := (tabNumber - 1) * slotsPerPage
 			return domainitem.SlotTypeBag, lo, lo + slotsPerPage, "", nil
 		case tabNumber == questTabIndex:
-			if !h.isQuestItem(it) {
-				return 0, 0, 0, "Chỉ vật phẩm nhiệm vụ mới đặt được ở đây.", nil
+			if err := h.itemService.FitsPage(it, domainitem.SlotTypeQuestBag); err != nil {
+				return 0, 0, 0, err.Error(), nil
 			}
 			return domainitem.SlotTypeQuestBag, 0, domainitem.DefaultQuestBagSlots, "", nil
 		case tabNumber == petTabIndex:
-			if !h.isPetItem(it) {
-				return 0, 0, 0, "Chỉ vật phẩm thú cưng mới đặt được ở đây.", nil
+			if err := h.itemService.FitsPage(it, domainitem.SlotTypePetItemBag); err != nil {
+				return 0, 0, 0, err.Error(), nil
 			}
 			return domainitem.SlotTypePetItemBag, 0, domainitem.DefaultPetItemBagSlots, "", nil
 		}
@@ -351,49 +351,6 @@ func (h *Handler) findFirstEmptyIndexInRange(ctx context.Context, charID int64, 
 		}
 	}
 	return -1
-}
-
-func (h *Handler) isQuestItem(it *domainitem.Item) bool {
-	if it == nil {
-		return false
-	}
-	if it.ItemType == domainitem.ItemTypeQuest {
-		return true
-	}
-	if it.SlotType == domainitem.SlotTypeQuestBag {
-		return true
-	}
-	if h.itemService != nil {
-		if tpl := h.itemService.GetItemTemplate(it.TemplateID); tpl != nil {
-			if int(tpl.Type) == 508 || int(tpl.Type) == 509 || int(tpl.Type) == 550 {
-				return true
-			}
-		}
-	}
-	return false
-}
-
-func (h *Handler) isPetItem(it *domainitem.Item) bool {
-	if it == nil {
-		return false
-	}
-	if it.SlotType == domainitem.SlotTypePetItemBag {
-		return true
-	}
-	if h.itemService != nil {
-		if eq := h.itemService.GetEquipmentTemplate(it.TemplateID); eq != nil {
-			if int(eq.Kind) == 9 {
-				return true
-			}
-		}
-		if tpl := h.itemService.GetItemTemplate(it.TemplateID); tpl != nil {
-			switch int(tpl.Type) {
-			case 507, 508, 512, 513, 550:
-				return true
-			}
-		}
-	}
-	return false
 }
 
 func (h *Handler) unlockedBagTabs(ctx context.Context, charID int64) int {

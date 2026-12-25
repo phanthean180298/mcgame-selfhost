@@ -823,6 +823,10 @@ func (s *Service) MoveItem(ctx context.Context, charID int64, itemID int64, toSl
 			return s.itemRepo.Delete(ctx, it.ID)
 		}
 
+		if err := s.FitsPage(existing, it.SlotType); err != nil {
+			return err
+		}
+
 		// Case B: Swapping
 		srcSlotType := it.SlotType
 		srcSlotIndex := it.SlotIndex

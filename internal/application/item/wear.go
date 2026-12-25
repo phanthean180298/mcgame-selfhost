@@ -79,7 +79,7 @@ func (s *Service) checkMoveSlots(ctx context.Context, it *item.Item, toSlotType 
 	if toSlotIndex >= limit {
 		return pkgerrors.ErrInvalidSlot
 	}
-	return nil
+	return s.FitsPage(it, toSlotType)
 }
 
 func timedEndOf(it *item.Item) int64 {
