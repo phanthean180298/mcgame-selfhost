@@ -334,7 +334,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 13 | Kiếp nạn | `NineBossPanel` | có | thread kiểm tra trang bị | chưa làm |
 | 49 | Sổ ma thú | `BossDailyPanel` | có, trừ chiến đấu nhanh | thread kiểm tra chế tạo | xong, thiếu chiến đấu nhanh |
 | 14 | Thẻ bài | `CardGamePanel` | có | thread kiểm tra trang bị | chưa làm |
-| 79 | Tiêu trừ | `XiaochudasaiPanel` | có | thread kiểm tra trang bị | chưa làm |
+| 79 | Tiêu trừ | `XiaochudasaiPanel` | có | thread kiểm tra trang bị | xong; hình các khối nằm trong tệp không có ở bản này nên tự vẽ, shop điểm chưa có danh sách hàng |
 | 80 | Khóa học | `texunkecheng` | có | thread kiểm tra trang bị | chưa làm |
 | 81 | Ảo ma | `XiulianshiPanel` | có | thread kiểm tra chế tạo | chưa làm |
 | 59 | Bí cảnh | `SecretTreasureHuntPanel` | có | thread kiểm tra chế tạo | xong, xem `secret-realm.md` |

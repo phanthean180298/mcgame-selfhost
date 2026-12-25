@@ -1,0 +1,20 @@
+.gem-board { position: relative; width: 450px; height: 450px; overflow: hidden; touch-action: none; cursor: pointer; user-select: none; background: repeating-conic-gradient(rgb(6 38 66 / .62) 0 25%, rgb(16 66 98 / .62) 0 50%) 0 0 / 100px 100px; }
+.gem { position: absolute; left: 0; top: 0; width: 50px; height: 50px; transition: transform .16s ease-out; --light: #fff3a8; --body: #f2b51d; --deep: #a35a00; }
+.gem.kind-1 { --light: #b9ecff; --body: #2f9df0; --deep: #0a4a9c; }
+.gem.kind-2 { --light: #d6ffc0; --body: #45c13e; --deep: #126a1c; }
+.gem.kind-3 { --light: #f0cdff; --body: #a552e0; --deep: #521592; }
+.gem.kind-4 { --light: #ffd0c4; --body: #ec4236; --deep: #8c0f16; }
+.gem .stone { position: absolute; inset: 5px; background: radial-gradient(circle at 34% 26%, #fff 0 5%, var(--light) 14%, var(--body) 52%, var(--deep) 100%); border: 1.5px solid var(--deep); border-radius: 11px; box-shadow: inset 0 -4px 6px rgb(0 0 0 / .28), 0 2px 3px rgb(0 0 0 / .45); transition: transform .2s, opacity .2s; }
+/* Each colour has a shape of its own, so that nobody has to tell them apart by colour alone. */
+.gem.kind-1 .stone { border-radius: 50%; }
+.gem.kind-2 .stone { border-radius: 50% 12px; }
+.gem.kind-3 .stone { inset: 9px; transform: rotate(45deg); border-radius: 7px; }
+.gem.kind-4 .stone { border-radius: 14px 14px 50% 50%; }
+.gem.held .stone { outline: 2.5px solid #fff; outline-offset: 1px; }
+.gem.burst .stone { opacity: 0; transform: scale(1.45); filter: brightness(1.7); }
+.gem.kind-3.burst .stone { transform: rotate(45deg) scale(1.45); }
+.gem.burst b { opacity: 0; }
+.gem .bomb { position: absolute; left: 15px; top: 16px; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #a9b4c4, #232a35 60%); border: 1px solid #0a0d12; }
+.gem .bomb::after { content: ""; position: absolute; right: -3px; top: -6px; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(#fff6b0, #ff8a00 70%); }
+.gem .twice { position: absolute; right: 4px; bottom: 2px; font-size: 15px; font-weight: 900; color: #fff; -webkit-text-stroke: 3px #3a1a00; paint-order: stroke fill; }
+@media (prefers-reduced-motion: reduce) { .gem, .gem .stone { transition: none; } }
