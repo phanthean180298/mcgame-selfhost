@@ -9,7 +9,11 @@ import (
 )
 
 func (h *Handler) attachShowPetObject(ctx context.Context, characterID int64, playerData map[string]interface{}) {
-	if h.petService == nil || playerData == nil {
+	if playerData == nil {
+		return
+	}
+	playerData["isFlying"] = h.isInTheAir(characterID)
+	if h.petService == nil {
 		return
 	}
 

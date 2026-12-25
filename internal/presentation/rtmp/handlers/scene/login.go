@@ -299,6 +299,7 @@ func (h *Handler) CreateChars(ctx *rtmp.RPCContext, args []interface{}) (interfa
 			zap.Int("room_id", newMapID))
 	}
 
+	h.landOutsideTheSky(ctx.Connection, newMapID)
 	channelCharIDs, crowded := h.sceneManager.VisibleCharacters(ctx.Connection.GetChannelID(), newMapID, ctx.Connection, characterID)
 	result := make(map[string]interface{}, len(channelCharIDs)+1)
 

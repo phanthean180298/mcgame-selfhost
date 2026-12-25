@@ -281,8 +281,6 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("skillSetBattle", h.SkillSetBattle)
 	dispatcher.Register("getTodayOnlineTime", h.GetTodayOnlineTime)
 	dispatcher.Register("setBp", h.SetBp)
-	dispatcher.Register("changeLine", h.ChangeLine)
-	dispatcher.Register("inInstanceMap", h.InInstanceMap)
 	dispatcher.Register("saveGuideLog", h.SaveGuideLog)
 	dispatcher.Register("setGuide", h.SaveGuideLog)
 	dispatcher.Register("setAllGuide", h.SkipGuides)

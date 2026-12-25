@@ -10,7 +10,7 @@ import (
 
 func TestApplyM6CDataScalars_EmitsActiveAndSpecialTitle(t *testing.T) {
 	cData := map[string]interface{}{}
-	applyM6CDataScalars(cData, &character.Character{}, false, 153, 202, "ct-str", "cts-str")
+	applyM6CDataScalars(cData, &character.Character{}, 153, 202, "ct-str", "cts-str")
 
 	if cData["t"] != "153" {
 		t.Fatalf("t = %v, want \"153\" (active title, string)", cData["t"])
@@ -27,7 +27,7 @@ func TestApplyM6CDataScalars_EmitsActiveAndSpecialTitle(t *testing.T) {
 
 func TestApplyM6CDataScalars_NoSpecialTitleEmitsZero(t *testing.T) {
 	cData := map[string]interface{}{}
-	applyM6CDataScalars(cData, &character.Character{}, false, 0, 0, "", "")
+	applyM6CDataScalars(cData, &character.Character{}, 0, 0, "", "")
 	if cData["actT"] != 0 {
 		t.Fatalf("actT (none) = %v, want 0", cData["actT"])
 	}

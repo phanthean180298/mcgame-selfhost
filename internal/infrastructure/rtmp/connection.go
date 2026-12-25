@@ -9,6 +9,7 @@ import (
 	"net"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"mcgame-server/internal/domain/watch"
@@ -61,6 +62,7 @@ type Connection struct {
 	offlineSeconds          int64
 	offlineSecondsKnown     bool
 	playerInFront           bool
+	flying                  atomic.Bool
 	openedAt                time.Time
 	walk                    walkState
 	calls                   callBudget
@@ -404,6 +406,10 @@ func (c *Connection) IsRandomEncounterOnCooldown(now time.Time) bool {
 	defer c.mutex.RUnlock()
 	return !c.randomEncounterUntil.IsZero() && now.Before(c.randomEncounterUntil)
 }
+
+func (c *Connection) SetFlying(flying bool) { c.flying.Store(flying) }
+
+func (c *Connection) IsFlying() bool { return c.flying.Load() }
 
 func (c *Connection) SetPlayerInFront(front bool) {
 	c.mutex.Lock()

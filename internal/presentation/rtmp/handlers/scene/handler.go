@@ -33,6 +33,7 @@ type Handler struct {
 	scheduleBoss        *appsb.Service
 	activityHandler     onlineRewardSender
 	maze                mazeGates
+	lines               lineLister
 	gameData            *gamedata.Manager
 	sceneManager        *rtmp.SceneManager
 	rtmpServer          *rtmp.Server
@@ -148,6 +149,8 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("checkNetDelay", h.CheckNetDelay)
 	dispatcher.Register("beginFlying", h.BeginFlying)
 	dispatcher.Register("stopFlying", h.StopFlying)
+	dispatcher.Register("changeLine", h.ChangeLine)
+	dispatcher.Register("inInstanceMap", h.InInstanceMap)
 	dispatcher.Register("getCharStateClient", h.GetCharStateClient)
 	dispatcher.Register("getCharAttributes", h.GetCharAttributes)
 	dispatcher.Register("setNpcState", h.SetNpcState)

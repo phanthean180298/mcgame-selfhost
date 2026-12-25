@@ -162,13 +162,12 @@ func (h *Handler) resolveActiveTitleStrings(ctx context.Context, charID int64) (
 func applyM6CDataScalars(
 	cData map[string]interface{},
 	char *character.Character,
-	flyerEquipped bool,
 	activeTitleID int,
 	activeSpecialTitleID int,
 	ctStr string,
 	ctsStr string,
 ) {
-	cData["isFlying"] = flyerEquipped
+	cData["isFlying"] = false
 
 	cData["t"] = strconv.Itoa(activeTitleID)
 	cData["actT"] = activeSpecialTitleID

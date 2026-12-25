@@ -3,9 +3,7 @@
 package auth
 
 import (
-	"fmt"
 	"strconv"
-	"time"
 
 	"mcgame-server/internal/infrastructure/rtmp"
 	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
@@ -66,85 +64,6 @@ func parseBoolSettingArg(arg interface{}) (bool, bool) {
 	}
 
 	return false, false
-}
-
-func (h *Handler) ChangeLine(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	if len(args) < 1 {
-		h.logger.Warn("ChangeLine: no arguments provided",
-			zap.Uint32("conn_id", ctx.ConnID))
-		return nil, pkgerrors.ErrInvalidArgs
-	}
-
-	newLineID, ok := parseIntArg(args[0])
-	if !ok {
-		h.logger.Warn("ChangeLine: unexpected argument type",
-			zap.String("type", fmt.Sprintf("%T", args[0])))
-		return nil, pkgerrors.ErrInvalidArgs
-	}
-
-	oldChannelID := ctx.Connection.GetChannelID()
-	mapID, charID := ctx.Connection.GetSceneInfo()
-
-	h.logger.Info("ChangeLine: switching channel",
-		zap.Uint32("conn_id", ctx.ConnID),
-		zap.Int("old_channel", oldChannelID),
-		zap.Int("new_channel", newLineID),
-		zap.Int("map_id", mapID),
-		zap.Int64("char_id", charID))
-
-	if h.sceneManager != nil && mapID > 0 && charID > 0 {
-		h.sceneManager.RemoveFromScene(oldChannelID, mapID, ctx.ConnID)
-		h.sceneManager.BroadcastToScene(oldChannelID, mapID, ctx.ConnID, "onCharLeaveScene", charID)
-
-		ctx.Connection.SetChannelID(newLineID)
-		h.sceneManager.AddToScene(newLineID, mapID, ctx.Connection)
-
-		if h.charService != nil {
-			char, err := h.charService.GetByID(ctx.Context, charID)
-			if err == nil {
-				_ = rtmputils.UpsertSocialPresenceFromCharacter(ctx.Context, h.presenceStore, char, newLineID)
-				resCodeStr, _, iconCodeStr, _ := h.charService.GetAppearanceCodesByClassAndGender(char.ClassID, char.Gender)
-				resCode, _ := strconv.ParseInt(resCodeStr, 10, 64)
-				iconCode, _ := strconv.ParseInt(iconCodeStr, 10, 64)
-
-				playerData := map[string]interface{}{
-					"id":       char.ID,
-					"name":     char.Name,
-					"gender":   char.Gender,
-					"classId":  char.ClassID,
-					"level":    char.Level,
-					"pmLevel":  char.CurrentPMLevel(time.Now()),
-					"posX":     char.PosX,
-					"posY":     char.PosY,
-					"posMapId": char.MapID,
-					"resCode":  resCode,
-					"iconCode": iconCode,
-					"vipT":     0,
-					"SpeT":     0,
-					"t":        0,
-				}
-				h.sceneManager.BroadcastToScene(newLineID, mapID, ctx.ConnID, "onScenePlayerEntered", playerData)
-			}
-		}
-
-		h.logger.Info("ChangeLine: channel switch complete",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Int("new_channel", newLineID),
-			zap.Int("map_id", mapID))
-	} else {
-		ctx.Connection.SetChannelID(newLineID)
-		h.logger.Debug("ChangeLine: updated channel ID (player not in scene)",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Int("new_channel", newLineID))
-	}
-
-	if err := ctx.Connection.SendCallback("onChangeLine", newLineID); err != nil {
-		h.logger.Error("Failed to send onChangeLine callback",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Error(err))
-	}
-
-	return nil, nil
 }
 
 func (h *Handler) SaveGuideLog(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {

@@ -11,7 +11,6 @@ import (
 
 	"mcgame-server/internal/domain/character"
 	domaingroup "mcgame-server/internal/domain/group"
-	domainitem "mcgame-server/internal/domain/item"
 	"mcgame-server/internal/infrastructure/rtmp"
 	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
 	pkgerrors "mcgame-server/pkg/errors"
@@ -19,11 +18,7 @@ import (
 	"go.uber.org/zap"
 )
 
-const (
-	minimumFlyingLevel  = 50
-	flyingEquipSlot     = 13
-	flyingEquipPosition = 14
-)
+const ()
 
 func (h *Handler) UpdatePosition(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
 	if len(args) < 2 {
@@ -295,122 +290,6 @@ func (h *Handler) ToSafe(ctx *rtmp.RPCContext, args []interface{}) (interface{},
 
 func (h *Handler) CheckNetDelay(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
 	return time.Now().UnixMilli(), nil
-}
-
-func (h *Handler) validateBeginFlying(ctx context.Context, characterID int64) error {
-	char, err := h.charService.GetByID(ctx, characterID)
-	if err != nil {
-		return err
-	}
-
-	if char.Level < minimumFlyingLevel {
-		return pkgerrors.ErrInsufficientLevel
-	}
-
-	if h.itemService == nil {
-		return pkgerrors.ErrCannotEquip
-	}
-
-	equippedItems, err := h.itemService.GetEquipment(ctx, characterID)
-	if err != nil {
-		return err
-	}
-
-	for _, equippedItem := range equippedItems {
-		if equippedItem == nil || equippedItem.SlotType != domainitem.SlotTypeEquipped {
-			continue
-		}
-		if equippedItem.SlotIndex == flyingEquipSlot {
-			return nil
-		}
-		if tpl := h.itemService.GetEquipmentTemplate(equippedItem.TemplateID); tpl != nil && int(tpl.Position) == flyingEquipPosition {
-			return nil
-		}
-	}
-
-	return pkgerrors.ErrItemNotFound
-}
-
-func (h *Handler) BeginFlying(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	h.logger.Info("BeginFlying called", zap.Uint32("conn_id", ctx.ConnID))
-
-	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
-	if err != nil {
-		return nil, pkgerrors.ErrUnauthorized
-	}
-
-	if err := h.validateBeginFlying(ctx.Context, characterID); err != nil {
-		if pkgerrors.Is(err, pkgerrors.ErrInsufficientLevel) || pkgerrors.Is(err, pkgerrors.ErrItemNotFound) || pkgerrors.Is(err, pkgerrors.ErrCannotEquip) {
-			h.logger.Info("BeginFlying denied",
-				zap.Uint32("conn_id", ctx.ConnID),
-				zap.Int64("character_id", characterID),
-				zap.Error(err))
-			_ = ctx.Connection.SendCallback("onMidNote", "Cần trang bị phi hành và đạt cấp 50 mới có thể bay")
-			return nil, nil
-		}
-		return rtmp.ErrorToResponse(err), nil
-	}
-
-	res, err := h.sceneService.BeginFlying(ctx.Context, characterID)
-	if err != nil {
-		h.logger.Error("Failed to begin flying",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Int64("character_id", characterID),
-			zap.Error(err))
-		return nil, err
-	}
-
-	callbackData := map[string]interface{}{
-		"id": res.CharacterID,
-	}
-
-	currentMapID, _ := ctx.Connection.GetSceneInfo()
-	if currentMapID > 0 {
-		h.sceneManager.BroadcastToScene(ctx.Connection.GetChannelID(), currentMapID, ctx.ConnID, "onBeginFlying", callbackData)
-	}
-
-	if err := ctx.Connection.SendCallback("onBeginFlying", callbackData); err != nil {
-		h.logger.Error("Failed to send onBeginFlying callback",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Error(err))
-	}
-
-	return nil, nil
-}
-
-func (h *Handler) StopFlying(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	h.logger.Info("StopFlying called", zap.Uint32("conn_id", ctx.ConnID))
-
-	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
-	if err != nil {
-		return nil, pkgerrors.ErrUnauthorized
-	}
-
-	res, err := h.sceneService.StopFlying(ctx.Context, characterID)
-	if err != nil {
-		h.logger.Error("Failed to stop flying",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Int64("character_id", characterID),
-			zap.Error(err))
-		return nil, err
-	}
-
-	callbackData := map[string]interface{}{
-		"id": res.CharacterID,
-	}
-
-	currentMapID, _ := ctx.Connection.GetSceneInfo()
-	if currentMapID > 0 {
-		h.sceneManager.BroadcastToScene(ctx.Connection.GetChannelID(), currentMapID, ctx.ConnID, "onStopFlying", callbackData)
-	}
-
-	if err := ctx.Connection.SendCallback("onStopFlying", callbackData); err != nil {
-		h.logger.Error("Failed to send onStopFlying callback",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Error(err))
-	}
-
-	return nil, nil
 }
 
 func (h *Handler) checkGroupMovementRestriction(ctx context.Context, characterID int64) error {
