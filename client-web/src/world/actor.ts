@@ -86,6 +86,8 @@ export class Actor extends Container {
   }
   /** The figure under the mouse has a white rim. */
   set lit(on: boolean) { this.body.filters = on ? [glowFilter()] : []; }
+  /** The place above the head, on the screen. */
+  get top(): { readonly x: number; readonly y: number } { return this.toGlobal({ x: 0, y: -this.tall }); }
   set named(on: boolean) { this.tag.visible = on; }
 
   private async wear(name: string): Promise<Sheet> {

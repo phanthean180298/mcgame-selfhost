@@ -1,0 +1,112 @@
+/** The quest window of a person in the places of the original: the story on the left, what is asked and given on the right. */
+import { questLines, type Line, type Round, type Stock, EQUIPMENT } from "../game/questWords.ts";
+import { NO_CHOICE, SHOWN } from "../game/questGift.ts";
+import type { Progress } from "../game/quests.ts";
+import { QuestState } from "../game/talk.ts";
+import { itemRow, number, type QuestRow, type Thing } from "./data.ts";
+import { make } from "./dom.ts";
+import { button, slot } from "./frame.ts";
+import { hint } from "./hover.ts";
+import { see } from "./itemView.ts";
+import { at, originalWindow } from "./original.ts";
+import surprise from "./original/surprise.webp";
+
+const FIRST_STEPS = 1;
+const ITEM_TABLE = 29;
+const NAME_SIZE = 13;
+const SMALLEST_NAME = 7;
+/** The kinds of money a quest pays. */
+const COINS: Readonly<Record<number, readonly [coin: string, name: string]>> = { 1: ["moneyBind", "Ngân phiếu"], 2: ["money", "Bạc"], 3: ["goldBind", "Kim phiếu"], 4: ["gold", "Vàng"] };
+type Place = readonly [left: number, top: number, width: number, height: number];
+interface Shape { readonly width: number; readonly height: number; readonly face: readonly [number, number]; readonly name: Place; readonly story: Place; readonly deeds: Place; readonly about: Place; readonly labels: number; readonly rows: readonly [money: number, exp: number, gifts: number]; readonly fields: Place; readonly gifts: readonly number[] }
+const WIDE: Shape = { width: 480, height: 356, face: [17, 44], name: [75, 41, 87, 18], story: [10, 102, 149, 212], deeds: [10, 321, 149, 31], about: [237, 41, 233, 215], labels: 167, rows: [264, 287, 318], fields: [242, 0, 228, 18], gifts: [238, 278, 317, 357, 396, 436] };
+/** On an upright phone the same parts stand below each other. */
+const UPRIGHT: Shape = { width: 320, height: 540, face: [17, 44], name: [75, 41, 180, 18], story: [10, 98, 300, 92], deeds: [10, 503, 300, 31], about: [75, 196, 235, 206], labels: 8, rows: [408, 431, 462], fields: [80, 0, 230, 18], gifts: [76, 116, 155, 195, 234, 274] };
+
+export interface Offer {
+  readonly npc: { readonly name: string; readonly icon: string };
+  readonly name: string; readonly state: number; readonly row: QuestRow; readonly progress: Progress | undefined; readonly stock: Stock; readonly round: Round | undefined; readonly job: number;
+  readonly take: () => void; readonly finish: (gift: number) => void; readonly drop: () => void; readonly tell: (words: string) => void;
+}
+
+export async function offerWindow(offer: Offer, upright: boolean, close: () => void): Promise<HTMLElement> {
+  const shape = upright ? UPRIGHT : WIDE;
+  const [, , story, , exp, money, , , facts] = offer.row;
+  const [coin, coinName] = COINS[facts?.pays ?? 0] ?? COINS[2]!;
+  const [moneyTop, expTop, giftTop] = shape.rows;
+  const own = await ownGifts(offer);
+  const [lines, prizes] = await Promise.all([Promise.all(questLines(offer.row, offer.state, offer.progress, offer.stock, offer.round).map(lineOf)), Promise.all(own.map(prize))]);
+  const all = [...prizes, ...(facts?.surprise ? [mystery(facts.surprise)] : [])].slice(0, SHOWN);
+  const chooses = facts?.choose === true && offer.state === QuestState.done;
+  const done = button("Xong", "plain", () => (chooses && chosen === NO_CHOICE ? offer.tell("Vui lòng chọn 1 phần thưởng!") : offer.finish(chosen)));
+  let chosen = NO_CHOICE;
+  done.disabled = offer.state !== QuestState.done;
+  if (chooses) prizes.forEach((one, index) => {
+    one.ariaPressed = "false";
+    one.addEventListener("click", () => {
+      prizes.forEach((other) => { other.ariaPressed = String(other === one); });
+      chosen = own[index]![6] ?? NO_CHOICE;
+    });
+  });
+  const title = make("h3", "", make("i", "", facts?.kind ?? ""), `[${offer.name}]`);
+  title.dataset.colour = String(facts?.color ?? 0);
+  const label = (words: string, top: number): HTMLElement => at(make("span", "asks", words), shape.labels, top, 65);
+  const field = (icon: string, name: string, sum: number, top: number): HTMLElement => {
+    const picture = make("i", icon);
+    picture.title = name;
+    return at(make("div", "field", picture, number.format(sum)), shape.fields[0], top, shape.fields[2], shape.fields[3]);
+  };
+  const window = originalWindow("NPC nhiệm vụ", shape, close,
+    at(faceOf(offer.npc.icon), shape.face[0], shape.face[1], 48, 48), at(fitting(offer.npc.name, shape.name[2]), ...shape.name),
+    at(make("div", "area words scroll", story), ...shape.story),
+    label("Mô tả nvụ", shape.about[1] + 2), at(make("div", "well scroll about", title, ...lines), ...shape.about),
+    label("Tiền", moneyTop), field(`coin ${coin}`, coinName, money, moneyTop + 2), label("Exp", expTop), field("coin exp", "Kinh nghiệm", exp, expTop + 2), label("Quà", giftTop),
+    ...shape.gifts.map((left, index) => at(all[index] ?? slot(undefined), left, giftTop - 7)),
+    at(make("div", "deeds", ...deeds(offer, done)), ...shape.deeds));
+  window.classList.add("npc-box", "offer");
+  return window;
+}
+function deeds({ state, row, take, drop }: Offer, done: HTMLElement): readonly HTMLElement[] {
+  if (state === QuestState.open) return [button("Nhận", "plain", take)];
+  if (state === QuestState.later) return [];
+  return [done, Object.assign(button("Bỏ", "plain", drop), { disabled: row[8]?.type === FIRST_STEPS })];
+}
+/** Some gifts come once for every class. Only those for the own one show. */
+async function ownGifts({ row: [, , , , , , , gifts, facts], job }: Offer): Promise<readonly Thing[]> {
+  if (!facts?.byClass) return gifts;
+  const rows = await Promise.all(gifts.map(([, , , , id, table]) => itemRow(table === EQUIPMENT, id)));
+  return gifts.filter((_, index) => rows[index]?.[5].includes(job));
+}
+
+async function lineOf(line: Line): Promise<HTMLElement> {
+  return make("p", "", ...(await Promise.all(line.map(async ({ words, colour, thing }) => {
+    const piece = make("span", colour ?? "", words);
+    if (thing && (thing[5] === EQUIPMENT || thing[5] === ITEM_TABLE)) {
+      const seen = await seeThing(thing);
+      piece.dataset.colour = String(Math.max(0, seen.row[4]));
+      if (seen.item.tip) hint(piece, seen.item.tip);
+    }
+    return piece;
+  }))));
+}
+/** A long name is written smaller, as in the original. */
+function fitting(name: string, width: number): HTMLElement {
+  const element = make("strong", "who", name);
+  const brush = make("canvas").getContext("2d")!;
+  brush.font = `700 ${NAME_SIZE}px "Nunito", sans-serif`;
+  element.style.fontSize = `${Math.max(SMALLEST_NAME, Math.min(NAME_SIZE, (NAME_SIZE * width) / brush.measureText(name).width))}px`;
+  return element;
+}
+/** A thing nobody owns yet. */
+const seeThing = ([, count, , , id, table]: Thing): ReturnType<typeof see> => see({ id: 0, equipment: table === EQUIPMENT, template: id, place: 0, count, color: 0, stars: 0, prefix: 0, bound: false, bonuses: [] });
+async function prize(gift: Thing): Promise<HTMLButtonElement> {
+  const [name, count, icon, , , table] = gift;
+  if (table === EQUIPMENT || table === ITEM_TABLE) return slot({ ...(await seeThing(gift)).item, count }, () => undefined);
+  return slot({ name, picture: `/art/icons/${icon}`, quality: "common", count, tip: () => name }, () => undefined);
+}
+const mystery = (words: string): HTMLElement => slot({ name: words, picture: surprise, quality: "common", count: 1, tip: () => words }, () => undefined);
+export function faceOf(icon: string): HTMLElement {
+  const face = make("img", "face");
+  Object.assign(face, { src: `/art/icons/${icon}`, alt: "", hidden: !icon });
+  return face;
+}

@@ -99,6 +99,14 @@ export class Scene implements MapEvents {
 
   /** The figure someone has on this map. */
   aboutOf(id: string): Someone | undefined { return this.actors.get(id)?.about; }
+  /** Where the head of somebody is on the screen. */
+  headOf(id: string): Point | undefined {
+    const one = this.arena ? undefined : this.actors.get(id);
+    if (!one) return undefined;
+    const { x, y } = one.top;
+    const box = this.app.canvas.getBoundingClientRect();
+    return [box.left + x, box.top + y];
+  }
   get mapId(): number { return this.map?.id ?? 0; }
   /** What the map window shows. Nothing while a map loads. */
   get overview(): Overview | undefined {

@@ -66,7 +66,7 @@ signInForm(ui, async (user, pass, force) => {
     const shop = new ShopPanel(session, ui, place.tell, bag);
     const events = new EventBar(ui, eventWindows(session, ui, place.tell));
     session.onEvents = (ids) => events.show(ids);
-    const talk = new Conversation(session, ui, place.tell);
+    const talk = new Conversation(session, ui, place.tell, scene);
     session.onShop = (id) => { talk.close(); shop.open(id); };
     const pets = new PetPanel(session, ui, () => bag.show(), place.tell);
     const skills = new SkillPanel(session, ui, place.tell);

@@ -19,6 +19,9 @@ import { isOn } from "./options.ts";
 import { settingsFor, type Quick } from "./quick.ts";
 import { PET_CHANGES, petsOf, type Pets } from "./pets.ts";
 import { eventsOf, shownEvents, withEvent, type EventState } from "./events.ts";
+import { giftFor } from "./questGift.ts";
+import { EQUIPMENT } from "./questWords.ts";
+import { itemRow, questRow } from "../ui/data.ts";
 import { menuOf, plain, talkOf, type Menu, type Talk } from "./talk.ts";
 import { dict, listOf, openingOf, scriptOf, type Dict, type Opening, type Order, type Script } from "./battle.ts";
 
@@ -571,8 +574,11 @@ export class Session {
   service(npc: number, choice: number): Promise<Value> { return this.line.ask("npcFuncOther", npc, choice); }
   openService(npc: number): Promise<Value> { return this.line.ask("npcFuncClick", npc); }
   takeQuest(quest: number, npc: number): Promise<Value> { return this.line.ask("takeQuest", quest, npc); }
-  async finishQuest(quest: number, npc: number): Promise<void> {
-    const { flag, msg } = dict(await this.line.ask("finishQuest", { i: quest, s: -1, n: npc }));
+  /** "gift" is the number of the gift the player chose, where the quest lets one choose. */
+  async finishQuest(quest: number, npc: number, gift?: number): Promise<void> {
+    const taker = { job: Number(this.self.classId), level: this.level };
+    const s = gift ?? (await giftFor(await questRow(quest), taker, ([, , , , id, table]) => itemRow(table === EQUIPMENT, id)));
+    const { flag, msg } = dict(await this.line.ask("finishQuest", { i: quest, s, n: npc }));
     if (!flag) throw new Error(String(msg ?? "Chưa trả được nhiệm vụ này."));
     this.done = new Set([...this.done, quest]);
     this.forgetQuest(quest);

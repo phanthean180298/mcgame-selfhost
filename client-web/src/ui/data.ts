@@ -17,8 +17,10 @@ import { make } from "./dom.ts";
 
 export type Service = readonly [choice: number, name: string, cost: number];
 export type NpcRow = readonly [icon: string, words: string, ways: readonly Service[]];
-export type Thing = readonly [name: string, count: number, icon: string, kind: number, id: number];
-export type QuestRow = readonly [name: string, info: string, start: string, complete: string, exp: number, money: number, needs: readonly Thing[], gifts: readonly Thing[]];
+export type Thing = readonly [name: string, count: number, icon: string, kind: number, id: number, table?: number, gift?: number];
+export type QuestRow = readonly [name: string, info: string, start: string, complete: string, exp: number, money: number, needs: readonly Thing[], gifts: readonly Thing[], facts?: QuestFacts];
+/** Who gives a quest and who takes it, each with the name of the map; what it costs; the number of the round it belongs to; and the kind of money it pays. */
+export interface QuestFacts { readonly type: number; readonly kind: string; readonly color: number; readonly pays: number; readonly loop?: number; readonly from?: readonly [name: string, map: string]; readonly to?: readonly [name: string, map: string]; readonly price?: readonly [name: string, count: number]; readonly surprise?: string; /** Of the gifts only those for the own class count. */ readonly byClass?: true; /** The player takes one of the gifts. */ readonly choose?: true }
 export interface Roads { readonly ways: Ways; readonly names: Readonly<Record<string, string>>; readonly hunts: Readonly<Record<string, readonly number[]>> }
 
 /** The last two stand only with things for pets: which pets a piece of gear is made for, and how good a pet must be for a book. Bonuses of equipment stand with the item itself, so only what never changes is here. A thing is used from the bag when its use is 1 or 3, and on a pet when it is 2 or 3. */
@@ -80,6 +82,10 @@ export const roads = async (): Promise<Roads> => (await read("roads")) as Roads;
 
 export interface HelpPage { readonly name: string; readonly chapter: boolean; readonly lines: readonly (readonly [words: string, heading: number])[] }
 /** Something to do in the game. Where a person gives it, the player can be walked there. */
+/** The rounds of quests: their name and how many quests one has. */
+export const loopRow = async (id: number): Promise<readonly [name: string, count: number] | undefined> => ((await read("loops")) as Record<string, readonly [string, number]>)[id];
+/** What healing costs by level: the income of that level. */
+export const incomes = async (): Promise<readonly number[]> => (await read("incomes")) as readonly number[];
 export interface Play { readonly name: string; readonly level: number; readonly who: string; readonly time: string; readonly line: string; readonly info: string; readonly picture: string; readonly goal?: { readonly map: number; readonly at?: readonly [number, number]; readonly npc?: string } }
 export interface Guides { readonly help: readonly HelpPage[]; readonly plays: readonly (readonly [name: string, plays: readonly Play[]])[] }
 export const guides = async (): Promise<Guides> => (await read("guides")) as Guides;

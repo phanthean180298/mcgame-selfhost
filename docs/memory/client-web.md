@@ -20,7 +20,7 @@ Phan nhắn 16:11: "Client này đã oke nên apply vào luồng gốc đi".
 - `hHp` trong lượt đánh là máu còn lại sau đòn, không phải lượng máu mất.
 - Hình chiêu trong trận: dữ liệu gốc không ghi chiêu nào dùng hình nào (bốn cột hiệu ứng của `data.data_tbl_skill` đều bằng 0). Bản mới tự chọn, xem mục "Hiệu ứng chiêu".
 - Mã hình trong trận và trên bản đồ của Test160 đã giống nhau (sửa ở server 7edcc108).
-- Chưa có: vòng nhiệm vụ (loop) ở NPC, các bảng chức năng, tạo nhân vật, trang bị trên người, bay, bộ hình cho điện thoại.
+- Chưa có: các bảng chức năng, tạo nhân vật, trang bị trên người, bay, bộ hình cho điện thoại.
 - Client gửi `cbom` sau mỗi 100 điểm đường đi, tối đa mỗi giây một lần. Chưa gửi `cb`.
 
 ## Ba thư mục client
@@ -184,7 +184,10 @@ Phan nhắn 16:51: chỉ thay khung, bố cục bên trong giữ nguyên bản g
 
 ## Bảng NPC, thanh dưới, đồ dùng trong trận (25/12)
 
-- Phan: ít người đọc cốt truyện, nên bảng NPC dạng dọc (rộng 330), lời kể 12 px và cắt còn 4 dòng, bấm vào để đọc hết. Hai nút luôn nằm dưới cùng.
+- Các ô mở khi bấm NPC theo đúng chỗ, cỡ và chữ của bản gốc, chỉ khung ngoài là khung B (Phan 16:44 25/12, thay cho bảng dọc trước đó). `src/ui/talk.ts`: Đối thoại, dịch vụ (trị liệu, dịch chuyển, tiến cử) và thực đơn máy chủ (278 x 398); `src/ui/questOffer.ts`: "NPC nhiệm vụ" (480 x 356, điện thoại cầm dọc 320 x 540 xếp chồng cùng các phần đó); `src/ui/sayBubble.ts`: lời nói trên đầu, 5 giây.
+- NPC không có nhiệm vụ thì vào thẳng dịch vụ, không có dịch vụ thì chỉ nói trên đầu, như `NpcFuncPanel.npcFuncInit`. Trị liệu báo giá trước (`healPrice` trong `src/game/questWords.ts`).
+- Nhiệm vụ `at = 2` cho chọn 1 trong các quà: `session.finishQuest(quest, npc, gift)` gửi `s` = mã dòng `TBL_QUEST_AWARD`. Không truyền `gift` (tự động) thì lấy món đầu tiên hợp nghề và cấp (`src/game/questGift.ts`). Bản gốc chỉ có 6 ô quà.
+- Dữ liệu: `pnpm pictures talks` gói lời NPC, nhiệm vụ (thêm loại, NPC giao và nhận, giá, quà), vòng nhiệm vụ và giá trị liệu.
 - Phan: hàng icon dưới quá rộng. Icon còn 73%, chữ 11 px; vùng bấm vẫn cao 44.
 - Trong trận: nút Vật phẩm và Pet (`src/game/aids.ts`, `src/fight.ts`). Máy chủ không báo túi, nên client tự trừ khi hành động số 7 thật sự hồi HP hoặc MP. Số hồi lấy từ mã máy chủ vào `data/potions.json`.
 - Máy chủ cũng đã kiểm tra luật cấp khi gọi pet giữa trận (57cdf3d6).

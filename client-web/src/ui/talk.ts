@@ -1,90 +1,154 @@
-/** The window of a talk with an NPC: its words, its quests, its services and its menus. */
+/** The windows of a talk with a person in the places of the original: what they say and offer, their services, their menus and their quests. */
 import "./talk.css";
-import { QuestState, type Menu, type QuestLine, type Talk } from "../game/talk.ts";
+import { numberOf } from "../game/hero.ts";
+import { isFighting, numbersOf, idOf } from "../game/pets.ts";
+import { healPrice, type Health, type Stock } from "../game/questWords.ts";
+import type { Dict } from "../game/battle.ts";
 import type { Session, TalkEvents } from "../game/session.ts";
-import { npcRow, number, part, questRow, rewards, thing, type Service } from "./data.ts";
+import { QuestState, type Menu, type QuestLine, type Talk } from "../game/talk.ts";
+import { askBox } from "./ask.ts";
+import { incomes, loopRow, npcRow, number, questRow } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
-import { button, panel } from "./frame.ts";
+import { button } from "./frame.ts";
+import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
+import { faceOf, offerWindow } from "./questOffer.ts";
+import { sayOver, type Spot } from "./sayBubble.ts";
 
-const HEAL = 8;
-const TRAVEL = 9;
-const TUTOR = 16;
-const SERVICES: Readonly<Record<number, string>> = { 2: "Cửa hàng", 5: "Đấu giá", 7: "Rương" };
-const HEALINGS = ["Hồi phục nhân vật", "Hồi phục pet", "Hồi phục cả hai"];
-const KILL = 2;
-const MARKS: Readonly<Record<number, readonly [string, string]>> = { [QuestState.done]: ["?", "Trả"], [QuestState.open]: ["!", "Nhận"], [QuestState.taken]: ["…", "Đang làm"] };
-
-/** Few players read the story, so only its first lines show. A press shows the rest. */
-function story(words: string): HTMLElement {
-  const text = make("button", "story", words);
-  text.type = "button";
-  text.ariaExpanded = "false";
-  text.addEventListener("click", () => { text.ariaExpanded = String(text.ariaExpanded !== "true"); });
-  return text;
-}
+/** The names of the kinds of people, by their number. */
+const KINDS: Readonly<Record<number, string>> = { 1: "Nhiệm vụ", 2: "Shop", 3: "Bưu kiện", 4: "Chế tạo", 5: "Rao bán", 6: "Kỹ năng", 7: "Kho", 8: "Trị liệu", 9: "Dịch chuyển", 10: "Chiến đấu", 11: "Nhiệm vụ gia tộc", 12: "Thu thập", 13: "Bảng thông báo", 14: "Đố vui", 16: "Sức sống" };
+const [HEAL, TRAVEL, TUTOR] = [8, 9, 16];
+/** The server opens these itself: shop, auction and bank. */
+const OPENED: ReadonlySet<number> = new Set([2, 5, 7]);
+const HEALINGS = ["Trị liệu nhân vật", "Trị liệu pet", "Trị liệu nhân vật và pet"];
+const UPRIGHT = "(max-width: 560px)";
+const SIZE = { width: 278, height: 398 };
+interface Row { readonly words: string; readonly state?: number; readonly press: () => void }
+interface Form { readonly title: string; readonly name: string; readonly npc: number; readonly words: string; readonly label: string; readonly rows: readonly Row[]; readonly kind?: { readonly name: string; readonly press: () => void } }
+interface Places { readonly name: readonly [number, number, number]; readonly words: readonly [number, number, number, number]; readonly label: readonly [number, number]; readonly list: readonly [number, number]; readonly leave: number }
+/** The windows of the original differ by a few dots: a talk, a service, and a menu of the server. */
+const PLACES: Readonly<Record<"talk" | "service" | "menu", Places>> = {
+  talk: { name: [87, 35, 171], words: [14, 98, 248, 108], label: [15, 210], list: [32, 233], leave: 357 },
+  service: { name: [84, 35, 173], words: [11, 93, 255, 117], label: [22, 215], list: [32, 241], leave: 364 },
+  menu: { name: [84, 35, 173], words: [14, 98, 248, 110], label: [19, 209], list: [32, 233], leave: 357 },
+};
 
 export class Conversation implements TalkEvents {
   private box: HTMLElement | undefined;
   /** Grows with every window, so a slow answer never opens over a newer one. */
   private turn = 0;
 
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, readonly tell: (words: string) => void) {}
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, readonly tell: (words: string) => void, private readonly world: { headOf(id: string): Spot | undefined; aboutOf(id: string): { readonly name: string } | undefined }) {}
 
+  /** Somebody without quests goes straight to the service, or only says a word. */
   open(talk: Talk): void {
-    void this.show(talk.npc, talk.name, async () => {
-      const [, words, ways] = await npcRow(talk.npc);
-      return { words, lines: [...talk.quests.map((quest) => this.questLine(talk, quest)), ...this.services(talk, ways)] };
-    });
+    if (talk.quests.length + talk.loops.length > 0) return void this.show(() => this.talkWindow(talk));
+    if (this.serves(talk.type)) return this.serve(talk);
+    this.close();
+    npcRow(talk.npc).then(([, words]) => this.speak(talk.npc, talk.name, words || "Ngươi cần gì?")).catch((error: unknown) => this.tell(wordsOf(error)));
   }
   menu({ npc, name, words, choices }: Menu): void {
-    void this.show(npc, name, async () => ({ words, lines: choices.map(({ label, func }) => this.line(label, () => this.session.choose(func))) }));
+    void this.show(async () => this.form("menu", { title: name, label: name, name: this.world.aboutOf(`npc${npc}`)?.name || name, npc, words, rows: choices.map(({ label, func }) => ({ words: label, press: () => void this.run(() => this.session.choose(func)) })) }));
   }
   say(npc: number, words: string): void {
-    void this.show(npc, "", async () => ({ words, lines: [] }));
+    this.close();
+    this.speak(npc, "", words);
   }
   missing(name: string): void {
     this.close();
     this.tell(`${name} chưa có trong bản mới.`);
   }
+  close(): void {
+    this.turn += 1;
+    dropWindow(this.box);
+    this.box = undefined;
+  }
 
-  private services({ npc, type }: Talk, ways: readonly Service[]): readonly HTMLElement[] {
-    if (type === HEAL) return HEALINGS.map((label, index) => this.line(label, () => this.session.service(npc, index + 1), "Phí tính theo HP và MP còn thiếu"));
-    if (type === TRAVEL) return ways.map(([choice, name, cost]) => this.line(`Đến ${name}`, () => this.session.service(npc, choice), `${number.format(cost)} tiền`));
-    if (type === TUTOR) return [this.line("Bái sư", () => this.session.service(npc, 1))];
-    const service = SERVICES[type];
-    return service ? [this.line(service, () => this.session.openService(npc))] : [];
+  private speak(npc: number, name: string, words: string): void {
+    if (words && !sayOver(this.ui, () => this.world.headOf(`npc${npc}`), words)) this.tell(name ? `${name}: ${words}` : words);
   }
-  private questLine(talk: Talk, quest: QuestLine): HTMLElement {
-    const [mark, words] = MARKS[quest.state]!;
-    const line = this.line(quest.name, () => this.quest(talk, quest), words);
-    line.dataset.state = String(quest.state);
-    line.prepend(make("b", "", mark));
-    return line;
+  private serves(type: number): boolean { return type === HEAL || type === TRAVEL || type === TUTOR || OPENED.has(type); }
+  private serve(talk: Talk): void {
+    if (OPENED.has(talk.type)) return void this.run(() => this.session.openService(talk.npc));
+    if (this.serves(talk.type)) return void this.show(() => this.serviceWindow(talk));
+    this.missing(KINDS[talk.type] ?? talk.name);
   }
-  private async quest(talk: Talk, quest: QuestLine): Promise<void> {
-    await this.show(talk.npc, quest.name, async () => {
-      const row = await questRow(quest.id);
-      const [, info = "", start = "", complete = "", , , needs = []] = row ?? [];
-      const { npc } = talk;
-      const act = quest.state === QuestState.done ? button("Trả nhiệm vụ", "main", () => void this.run(() => this.session.finishQuest(quest.id, npc), `Đã trả nhiệm vụ ${quest.name}.`))
-        : quest.state === QuestState.open ? button("Nhận nhiệm vụ", "main", () => void this.run(() => this.session.takeQuest(quest.id, npc), `Đã nhận nhiệm vụ ${quest.name}.`)) : undefined;
-      return {
-        words: quest.state === QuestState.done ? complete : start || info,
-        lines: [
-          ...(info && quest.state !== QuestState.done ? [part("Việc cần làm", make("p", "", info))] : []),
-          ...(needs.length > 0 ? [part("Cần có", ...needs.map((need) => thing(need, need[3] === KILL ? "Đánh bại " : "")))] : []),
-          ...(row ? rewards(row) : []),
-          make("div", "row deeds", button("Quay lại", "plain", () => this.open(talk)), ...(act ? [act] : [])),
-        ],
-      };
+
+  private async talkWindow(talk: Talk): Promise<HTMLElement> {
+    const [[, words], rounds] = await Promise.all([npcRow(talk.npc), Promise.all(talk.loops.map(async (loop) => ({ loop, row: await loopRow(loop) })))]);
+    const kind = KINDS[talk.type];
+    return this.form("talk", {
+      title: "Đối thoại", name: talk.name, npc: talk.npc, words, label: "Nhiệm vụ",
+      ...(kind ? { kind: { name: kind, press: () => this.serve(talk) } } : {}),
+      rows: [
+        ...rounds.map(({ loop, row }) => ({ words: `${row?.[0] ?? `Nhiệm vụ ${loop}`}[Vòng]`, state: QuestState.open, press: () => void this.run(() => this.takeRound(loop, talk.npc)) })),
+        ...talk.quests.map((quest) => ({ words: quest.name, state: quest.state, press: () => void this.show(() => this.questWindow(talk, quest)) })),
+      ],
     });
   }
+  private async takeRound(loop: number, npc: number): Promise<void> {
+    if (!(await this.session.takeLoop(loop, npc))) throw new Error("Vòng này chưa đến lúc nhận lại.");
+  }
+  private async serviceWindow({ npc, name, type }: Talk): Promise<HTMLElement> {
+    const [, words, ways] = await npcRow(npc);
+    const choose = (choice: number) => (): void => void this.run(() => this.session.service(npc, choice));
+    const [title, label, rows] = type === HEAL ? ["Trị liệu", "Chọn cách trị liệu", HEALINGS.map((line, index) => ({ words: line, press: () => void this.heal(npc, index + 1) }))] as const
+      : type === TRAVEL ? ["Chuyển đến", "Chọn điểm đến", ways.map(([choice, place, cost]) => ({ words: `${place} cần dùng: ${number.format(cost)}`, press: choose(choice) }))] as const
+      : ["Người tiến cử đăng ký", "Đăng ký quan hệ tiến cử", [{ words: "Tiến cử thành viên nhóm", press: choose(1) }]] as const;
+    return this.form("service", { title, name, npc, words, label, rows });
+  }
+  /** Tells the price first, as the original does. */
+  private async heal(npc: number, choice: number): Promise<void> {
+    try {
+      const { self, pets } = this.session;
+      const fighter = [...pets.values()].find((pet) => idOf(pet) === this.session.pet) ?? [...pets.values()].find(isFighting);
+      if (choice === 2 && !fighter) return this.tell("Bạn không có pet chiến đấu!");
+      const prices = await incomes();
+      const own = choice === 2 ? 0 : healPrice(healthOf(self, self), prices);
+      const pet = choice === 1 || !fighter ? 0 : healPrice(healthOf(fighter, numbersOf(fighter)), prices);
+      this.close();
+      if (own + pet <= 0) return this.tell(choice === 2 ? "HP pet chiến đấu hiện đã đầy!" : "HP hiện đã đầy!");
+      askBox(this.ui, "Trị liệu", `Cần dùng số ngân phiếu hoặc bạc là ${number.format(own + pet)}`, "Đồng ý", () => void this.run(() => this.session.service(npc, choice)));
+    } catch (error) { this.tell(wordsOf(error)); }
+  }
+  private async questWindow({ npc, name }: Talk, quest: QuestLine): Promise<HTMLElement> {
+    const { session } = this;
+    const [[icon], row] = await Promise.all([npcRow(npc), questRow(quest.id)]);
+    if (!row) throw new Error(`Chưa có lời của nhiệm vụ ${quest.name}.`);
+    const loop = row[8]?.loop;
+    const loopIs = loop === undefined ? undefined : await loopRow(loop);
+    return offerWindow({
+      npc: { name, icon }, name: quest.name, state: quest.state, row, progress: session.quests.get(quest.id), stock: this.stock(), job: numberOf(session.self, "classId"),
+      round: loop !== undefined && loopIs && session.loops.has(loop) ? { name: loopIs[0], done: session.loops.get(loop)!, most: loopIs[1] } : undefined,
+      take: () => void this.run(() => session.takeQuest(quest.id, npc), `Đã nhận nhiệm vụ ${quest.name}.`),
+      finish: (gift) => void this.run(async () => { await session.finishQuest(quest.id, npc, gift); this.speak(npc, name, row[3]); }, `Đã trả nhiệm vụ ${quest.name}.`),
+      drop: () => askBox(this.ui, "Bỏ nhiệm vụ", `Xác nhận từ bỏ nhiệm vụ: ${quest.name}?`, "Bỏ", () => void this.run(() => session.dropQuest(quest.id), `Đã bỏ nhiệm vụ ${quest.name}.`)),
+      tell: this.tell,
+    }, matchMedia(UPRIGHT).matches, () => this.close());
+  }
+  private stock(): Stock {
+    const { things, pets } = this.session;
+    return {
+      things: (template, equipment) => [...things.values()].filter((one) => one.template === template && one.equipment === equipment).reduce((sum, { count }) => sum + count, 0),
+      pets: (creature) => [...pets.values()].filter((pet) => numberOf(pet, "tid") === creature).length,
+    };
+  }
 
-  private line(label: string, press: () => Promise<unknown>, note = ""): HTMLElement {
-    const line = make("button", "talk-line", make("span", "", label), ...(note ? [make("small", "", note)] : []));
-    line.type = "button";
-    line.addEventListener("click", () => void this.run(press));
-    return line;
+  private async form(shape: keyof typeof PLACES, { title, name, npc, words, label, rows, kind }: Form): Promise<HTMLElement> {
+    const places = PLACES[shape];
+    const [icon] = await npcRow(npc);
+    const lines = rows.map(({ words: line, state, press }) => {
+      const row = make("button", "", ...(state === undefined ? [] : [make("i", `quest-state s${state}`)]), make("span", "", line));
+      row.type = "button";
+      row.addEventListener("click", press);
+      return row;
+    });
+    const box = originalWindow(title, SIZE, () => this.close(),
+      at(faceOf(icon), 26, 37, 50, 50), at(make("strong", "who", name), ...places.name),
+      ...(kind ? [at(button(kind.name, "pay", kind.press), 87, 61)] : []),
+      at(make("div", "area words scroll", words), ...places.words), at(make("span", "asks", label), ...places.label),
+      at(make("div", "well scroll choices", ...lines), ...places.list, 213, 120), at(button("Rời khỏi", "plain", () => this.close()), 104, places.leave));
+    box.classList.add("npc-box");
+    return box;
   }
   /** Closes the window first: the answer of the server may open the next one. */
   private async run(act: () => Promise<unknown>, done = ""): Promise<void> {
@@ -94,24 +158,15 @@ export class Conversation implements TalkEvents {
       if (done) this.tell(done);
     } catch (error) { this.tell(wordsOf(error)); }
   }
-  private async show(npc: number, title: string, fill: () => Promise<{ readonly words: string; readonly lines: readonly Node[] }>): Promise<void> {
+  private async show(build: () => Promise<HTMLElement>): Promise<void> {
     const turn = ++this.turn;
     try {
-      const [[icon], { words, lines }] = await Promise.all([npcRow(npc), fill()]);
+      const box = await build();
       if (turn !== this.turn) return;
       this.close();
-      const face = make("img");
-      Object.assign(face, { src: `/art/icons/${icon}`, alt: "", width: 64, height: 64 });
-      const box = panel(title || "Trò chuyện", () => this.close(), make("div", "talk-words", ...(icon ? [face] : []), story(words || "Ngươi cần gì?")), make("div", "talk-lines", ...lines));
-      box.classList.add("talk");
       this.box = box;
-      this.ui.append(box);
-      (box.querySelector<HTMLElement>(".talk-lines button") ?? box.querySelector<HTMLElement>(".close"))?.focus({ preventScroll: true });
+      showWindow(this.ui, box);
     } catch (error) { this.tell(wordsOf(error)); }
   }
-  close(): void {
-    this.turn += 1;
-    this.box?.remove();
-    this.box = undefined;
-  }
 }
+const healthOf = (one: Dict, numbers: Dict): Health => ({ level: numberOf(one, "level"), hp: numberOf(numbers, "currentHp"), mostHp: numberOf(numbers, "finalHp"), mp: numberOf(numbers, "currentMp"), mostMp: numberOf(numbers, "finalMp") });

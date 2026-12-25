@@ -3,6 +3,7 @@
  * `pnpm pictures` does everything that is missing; `pnpm pictures map 3` does one map with all that stands on it; add --again to redo files.
  * `pnpm pictures source <codes>` writes the original pictures of animations out, and `pnpm pictures sheet <codes>` packs only those animations again.
  * `pnpm pictures mounts` packs the mounts, their riders and their numbers.
+ * `pnpm pictures talks` packs only what people say and the quests.
  * `pnpm pictures lighter` packs finished sheets tighter; new ones are packed so from the start, except with --exact.
  * `pnpm pictures redrawn` puts the approved new pictures in, `pnpm pictures redrawn off` takes them out again.
  * `pnpm pictures small` makes the lighter copy for phones, after everything else; `pnpm pictures small maps/3` does one.
@@ -22,6 +23,7 @@ import { packPetData } from "./petData.ts";
 import { packMountData } from "./mountData.ts";
 import { readNewer } from "./newer.ts";
 import { packTips } from "./tips.ts";
+import { incomes, questFacts } from "./quests.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
 import { packAuto } from "./auto.ts";
 import { packRedrawn } from "./redrawn.ts";
@@ -219,21 +221,24 @@ function packTalks(): readonly string[] {
     return [row.id!, [icon(row.iconCode), plain(row.onServiceText), ways]] as const;
   });
   save("data/npcs.json", JSON.stringify(Object.fromEntries(npcs)));
-  const tables = new Map([["29", "TBL_ITEM_TEMPLATE"], ["19", "TBL_EQUIPT_TEMPLATE"], ["12", "TBL_CREATURE"]].map(([type, table]) => [type!, new Map(rowsOf(table!).map((row) => [row.id!, row]))]));
+  const tables = new Map([["29", "TBL_ITEM_TEMPLATE"], ["19", "TBL_EQUIPT_TEMPLATE"], ["12", "TBL_CREATURE"], ["52", "TBL_SKILL"]].map(([type, table]) => [type!, new Map(rowsOf(table!).map((row) => [row.id!, row]))]));
   const things = (rows: readonly Row[]): ReadonlyMap<string, readonly Listed[]> => {
     const all = new Map<string, Listed[]>();
-    for (const { qid, type, itemId, num, kind } of rows) {
+    for (const { id, qid, type, itemId, num, kind } of rows) {
       const thing = tables.get(type ?? "")?.get(itemId ?? "");
-      if (qid && thing) all.set(qid, [...(all.get(qid) ?? []), [thing.name!, Number(num), icon(thing.iconCode), Number(kind), Number(itemId)]]);
+      if (qid && thing) all.set(qid, [...(all.get(qid) ?? []), [thing.name!, Number(num), icon(thing.iconCode), Number(kind), Number(itemId), Number(type), Number(id)]]);
     }
     return all;
   };
   const [needs, gifts] = [things(rowsOf("TBL_QUEST_REQUIRE")), things(rowsOf("TBL_QUEST_AWARD"))];
   const files = new Map<number, Record<string, unknown>>();
+  const facts = questFacts();
   for (const row of rowsOf("TBL_QUEST")) {
     const file = Math.floor(Number(row.id) / 100);
-    files.set(file, { ...files.get(file), [row.id!]: [row.name, plain(row.info), plain(row.startText), plain(row.completeText), Number(row.awardExp), Number(row.moneyNum), needs.get(row.id!) ?? [], gifts.get(row.id!) ?? []] });
+    files.set(file, { ...files.get(file), [row.id!]: [row.name, plain(row.info), plain(row.startText), plain(row.completeText), Number(row.awardExp), Number(row.moneyNum), needs.get(row.id!) ?? [], gifts.get(row.id!) ?? [], facts(row)] });
   }
+  save("data/incomes.json", JSON.stringify(incomes()));
+  save("data/loops.json", JSON.stringify(Object.fromEntries(rowsOf("TBL_QUEST_LOOP").map(({ id, name, num }) => [id!, [name!, Number(num)]]))));
   for (const [file, quests] of files) save(`data/quests/${file}.json`, JSON.stringify(quests));
   return [...new Set([...npcs.map(([, [path]]) => path as string), ...[...needs.values(), ...gifts.values()].flat().map(([, , path]) => path)])].filter(Boolean);
 }
@@ -302,7 +307,7 @@ function packRoads(): void {
   for (const { cid, mid } of rowsOf("TBL_MAP_CREATURE")) if (names.has(mid!)) hunts[cid!] = [...new Set([...(hunts[cid!] ?? []), Number(mid)])];
   save("data/roads.json", JSON.stringify({ ways, names: Object.fromEntries(names), hunts }));
 }
-type Listed = readonly [name: string, count: number, icon: string, kind: number, id: number];
+type Listed = readonly [name: string, count: number, icon: string, kind: number, id: number, table: number, row: number];
 const sheetName = (code: string | undefined): string | undefined => {
   const path = code && pathOf(code);
   return path ? bare(path) : undefined;
@@ -337,6 +342,10 @@ export async function pack(args: readonly string[]): Promise<void> {
     const page = await browser.newPage();
     for (const code of args.slice(1).filter((one) => !one.startsWith("--"))) console.log(code, await packSheet(page, code, true, args.includes("--exact")));
     await browser.close();
+    return;
+  }
+  if (args[0] === "talks") {
+    for (const path of packTalks()) share(`icons/${path}`, sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`)!);
     return;
   }
   const again = args.includes("--again");

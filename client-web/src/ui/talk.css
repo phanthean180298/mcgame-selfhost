@@ -1,27 +1,39 @@
-.talk { display: flex; flex-direction: column; width: min(330px, calc(100vw - 24px)); min-height: min(400px, calc(100dvh - 24px)); max-height: calc(100dvh - 24px); }
-.talk > header { flex: none; }
-.talk p, .talk h3 { margin: 0; }
-.talk-words { display: flex; flex: none; gap: 10px; align-items: flex-start; max-height: 40dvh; margin-bottom: 8px; overflow: auto; }
-.talk-words img { flex: none; border: 1.5px solid var(--panel-rim); border-radius: var(--r-box); background: var(--well); object-fit: contain; }
-.talk-words img { width: 48px; height: 48px; }
-/* The story is the least read part: small, soft, and cut after four lines until it is pressed. */
-.story { flex: 1; min-width: 0; display: -webkit-box; overflow: hidden; padding: 0; border: 0; background: none; color: var(--words-soft); font: 600 12px/1.4 "Nunito", sans-serif; text-align: left; white-space: pre-line; cursor: pointer; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
-.story[aria-expanded="true"] { -webkit-line-clamp: none; }
-.talk-lines { display: flex; flex: 1; flex-direction: column; gap: 6px; min-height: 0; overflow: auto; }
-.talk-line, .talk-lines > .well { flex: none; }
-/* The buttons stay in sight while a long list moves behind them. */
-.talk .deeds { position: sticky; bottom: 0; flex: none; margin-top: auto; padding-top: 6px; }
-.talk .deeds .btn { flex: 1; padding: 0 8px; white-space: nowrap; }
-.talk h2 { font-size: 17px; line-height: 1.15; }
-.talk h2::before, .talk h2::after { display: none; }
-.talk-line { display: flex; align-items: center; gap: 10px; min-height: var(--touch); padding: 6px 12px; border: 1.5px solid var(--slot-rim); border-radius: var(--r-box); background: var(--well); color: var(--words); font: inherit; text-align: left; cursor: pointer; }
-.talk-line:hover { border-color: var(--panel-rim); }
-.talk-line b { width: 14px; color: var(--words-title); font-size: 20px; font-weight: 900; line-height: 1; text-align: center; }
-.talk-line[data-state="103"] b { color: var(--words-soft); }
-.talk-line span { flex: 1; }
-.talk-line small { color: var(--words-soft); font-size: var(--t-small); }
-.talk h3 { color: var(--words-soft); font-size: var(--t-small); }
-.talk .thing { display: flex; align-items: center; gap: 8px; }
-.talk .row { display: flex; justify-content: center; gap: var(--gap); margin-top: 4px; }
-/* Windows float over the screen, so a notice never pushes them away. */
-#ui > .talk, #ui > .revive { position: absolute; inset: 0; height: fit-content; margin: auto; }
+/* The windows of people on the map. Every size is a dot of the original (original.ts). */
+.npc-box .face { border-radius: 5px; object-fit: contain; }
+.npc-box .who { overflow: hidden; font-size: 13px; font-weight: 700; line-height: 18px; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.npc-box .btn.pay { min-width: 62px; height: 22px; }
+.npc-box > .btn:not(.pay) { min-width: 70px; }
+.npc-box .words { border-width: 5px; padding: 3px 1px 3px 5px; font-size: 12px; font-weight: 600; line-height: 1.35; white-space: pre-line; }
+.npc-box .asks { font-size: 12px; line-height: 18px; white-space: nowrap; }
+.npc-box .choices { display: flex; flex-direction: column; border-width: 3px; padding: 0; }
+.npc-box .choices span { overflow: hidden; line-height: 18px; text-overflow: ellipsis; }
+.npc-box .choices button { display: flex; flex: none; align-items: center; gap: 4px; height: 22px; padding: 0 4px; border: 0; border-radius: 3px; background: none; color: #fff; font: 700 12px/1 "Nunito", sans-serif; text-align: left; white-space: nowrap; cursor: pointer; }
+.npc-box .choices button:hover, .npc-box .choices button:focus-visible { background: rgb(95 208 207 / 0.28); outline: 0; }
+.npc-box .choices button:active { background: rgb(95 208 207 / 0.45); }
+.quest-state { flex: none; width: 14px; height: 18px; background: center / contain no-repeat; }
+.quest-state.s101 { background-image: url("./original/queststate101.webp"); }
+.quest-state.s102 { background-image: url("./original/queststate102.webp"); }
+.quest-state.s103 { background-image: url("./original/queststate103.webp"); }
+.quest-state.s104 { background-image: url("./original/queststate104.webp"); }
+
+.offer .about { border-width: 5px; padding: 3px; font-size: 12px; font-weight: 600; line-height: 1.35; white-space: pre-line; overflow-wrap: anywhere; }
+.offer .about h3 { margin: 0 0 5px; font-size: 13px; font-weight: 800; }
+.offer .about h3 i { color: #1e90ff; font-style: normal; text-shadow: 0 0 1px #06222e; }
+.offer [data-colour="1"] { color: #0f0; }
+.offer [data-colour="2"] { color: #4f9dff; }
+.offer [data-colour="3"] { color: #f3f; }
+.offer [data-colour="4"] { color: #fa7b35; }
+.offer [data-colour="5"] { color: #ff5a5a; }
+.offer .red { color: #ff6b5e; }
+.offer .person { color: #fc0; }
+.offer .map { color: #3f6; }
+.offer .field { justify-content: center; }
+.offer .field .coin { position: absolute; left: -5px; width: 18px; height: 16px; }
+.coin.exp { background-image: url("./original/exp.webp"); }
+.offer .deeds { display: flex; align-items: center; justify-content: center; gap: 3px; }
+.offer .deeds .btn { min-width: 52px; }
+
+/* What somebody says over the head, in the colours of the original. */
+.says { position: fixed; z-index: 1; left: 0; top: 0; width: max-content; max-width: 130px; margin: 0; padding: 5px 8px; border: 2px solid #f90; border-radius: 5px; background: #ffffa5; color: #000; font: 700 12px/1.3 "Nunito", sans-serif; white-space: pre-line; pointer-events: none; }
+.says.long { max-width: 210px; }
+.says::after { content: ""; position: absolute; left: calc(var(--tail, 50%) - 7px); bottom: -7px; width: 9px; height: 9px; rotate: 45deg; border: solid #f90; border-width: 0 2px 2px 0; background: #ffffa5; }

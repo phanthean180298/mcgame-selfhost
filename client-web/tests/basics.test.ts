@@ -115,7 +115,12 @@ describe("talks", () => {
   test("quests to hand in come first and unknown states are dropped", () => {
     const { quests, npc } = talkOf({ npcId: 5, npcName: "A", npcType: 0, npcQuest: { state: 104, list: { 1: { id: 1, name: "mới", state: 102 }, 2: { id: 2, name: "đang", state: 103 }, 3: { id: 3, name: "xong", state: 104 }, 4: { id: 4, name: "lạ", state: 7 } } } });
     expect(npc).toBe(5);
-    expect(quests.map(({ name }) => name)).toEqual(["xong", "mới", "đang"]);
+    expect(quests.map(({ name }) => name)).toEqual(["xong", "đang", "mới"]);
+  });
+  test("rounds that may be taken are kept", () => {
+    const about = { npcId: 5, npcName: "A", npcType: 0, npcQuest: { state: 0, list: {} } };
+    expect(talkOf({ ...about, loopInfo: { flag: true, d: { 6: { canTake: true }, 4: { canTake: true }, 2: { canTake: false } } } }).loops).toEqual([4, 6]);
+    expect(talkOf({ ...about, loopInfo: { flag: false } }).loops).toEqual([]);
   });
   test("menus lose their markup but keep their function names", () => {
     expect(menuOf([1, "B", "Giờ:<br><font color=\"#F00\">14:00</font>", [{ label: "<b>Vào</b>", func: "fishing_enter" }]])).toEqual({ npc: 1, name: "B", words: "Giờ:\n14:00", choices: [{ label: "Vào", func: "fishing_enter" }] });
