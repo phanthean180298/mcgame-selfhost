@@ -9,7 +9,7 @@ export const listOf = (value: Value | undefined): readonly Value[] => (Array.isA
 export type Kind = "hero" | "pet" | "creature";
 const KINDS: Readonly<Record<number, Kind>> = { 2: "hero", 12: "creature", 39: "pet" };
 export interface Fighter {
-  readonly place: number; readonly kind: Kind; readonly id: string; readonly owner: string; readonly name: string; readonly look: string; readonly hue: number; readonly level: number;
+  readonly place: number; readonly kind: Kind; readonly id: string; readonly owner: string; readonly name: string; readonly look: string; /** The small picture of the face. */ readonly icon?: string; readonly hue: number; readonly level: number;
   readonly hp: number; readonly hpMax: number; readonly mp: number; readonly mpMax: number; /** Points for the skills of magic weapons. Only players have them. */ readonly sp: number; readonly spMax: number; readonly boss: boolean; /** Stronger than others of its kind, but no boss. */ readonly strong?: boolean;
 }
 export interface Opening { readonly fighters: readonly Fighter[]; readonly guest: boolean; readonly sneak: number }
@@ -33,7 +33,7 @@ export function fighterOf(value: Value): Fighter | undefined {
   if (!kind) return undefined;
   const number = (key: string): number => Number(about[key] ?? 0) || 0;
   return {
-    place: number("battleId"), kind, id: String(about.id), owner: String(about.cid ?? ""), name: String(about.name ?? ""), look: String(about.resCode ?? ""), hue: number("colorCode"), level: number("level"),
+    place: number("battleId"), kind, id: String(about.id), owner: String(about.cid ?? ""), name: String(about.name ?? ""), look: String(about.resCode ?? ""), ...(about.iconCode ? { icon: String(about.iconCode) } : {}), hue: number("colorCode"), level: number("level"),
     hp: number("hp"), hpMax: Math.max(1, number("hpMax")), mp: number("mp"), mpMax: number("mpMax"), sp: number("sp"), spMax: number("spMax"), boss: number("bossFlag") > 0, ...(number("bossFlag") === STRONG ? { strong: true } : {}),
   };
 }

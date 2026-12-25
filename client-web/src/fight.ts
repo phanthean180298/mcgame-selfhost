@@ -187,9 +187,9 @@ export class Fight implements FightEvents {
   get fighting(): boolean { return this.arena !== undefined; }
   private leftOf({ thing }: Medicine): number { return thing.count - this.drinks.filter((one) => one.thing === thing.id).length; }
   private report(): readonly Side[] {
-    const all = (this.arena?.report ?? []).map((one) => ({ ...one, effects: one.states.map((id) => this.stateRow(id)?.[0] ?? "").filter(Boolean) }));
+    const all = (this.arena?.report ?? []).map((one) => ({ ...one, face: portraitOf(one.about.icon ?? ""), marks: one.states.flatMap((id) => { const row = this.stateRow(id); return row ? [{ name: row[0], picture: this.stateIcon(id) }] : []; }) }));
     const side = (ours: boolean): Side["lines"] => all.filter(({ about }) => isOurs(about.place, this.guest) === ours);
-    return [{ name: "Phe ta", lines: side(true) }, { name: "Đối phương", lines: side(false) }];
+    return [{ name: "Bên địch", lines: side(false) }, { name: "Bên ta", lines: side(true) }];
   }
   private plain(action: Plain): void {
     if (action === "item") return void this.offerMedicines().catch((error: unknown) => this.tell(wordsOf(error)));
@@ -348,6 +348,7 @@ export class Fight implements FightEvents {
   private send(): void {
     const { orders } = this;
     this.rest();
+    this.arena?.say("Đang chờ...");
     this.session.order(orders).catch((error: unknown) => { this.tell(wordsOf(error)); if (this.arena?.idle) this.newRound(); });
   }
   get auto(): boolean { return this.isAuto ??= localStorage.getItem(this.autoKey) === "1"; }

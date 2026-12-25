@@ -3,6 +3,7 @@ import "./battle.css";
 import type { Looked, Report } from "../world/arena.ts";
 import { number } from "./data.ts";
 import { make } from "./dom.ts";
+import { askBox } from "./ask.ts";
 import { button, panel, slot, tabs, type Quality } from "./frame.ts";
 import { hint, type Tell } from "./hover.ts";
 
@@ -12,13 +13,18 @@ export interface Turn { readonly who: string; readonly hero: boolean }
 /** A skill, a medicine or a pet in the small window. */
 export interface Choice { readonly name: string; readonly note: string; readonly picture: string; readonly quality: Quality; readonly count: number; readonly barred: boolean; readonly choose: () => void; readonly tip?: Tell }
 export interface BarEvents { command(name: Command): void; auto(on: boolean): void; report(): readonly Side[] }
-export interface Line extends Report { readonly effects: readonly string[] }
+export interface Mark { readonly name: string; readonly picture: string | undefined }
+export interface Line extends Report { readonly face: string | undefined; readonly marks: readonly Mark[] }
 export interface Side { readonly name: string; readonly lines: readonly Line[] }
 
 const COMMANDS: readonly (readonly [Command, string])[] = [
   ["attack", "Tấn công"], ["defend", "Phòng ngự"], ["skill", "Kỹ năng"], ["catch", "Bắt"], ["pet", "Pet"], ["position", "Vị trí"], ["item", "Vật phẩm"], ["escape", "Bỏ chạy"],
 ];
+/** The column of the pet has an order of its own. */
+const PET_ORDER: readonly Command[] = ["attack", "defend", "skill", "item", "position", "escape"];
 const HERO_ONLY: ReadonlySet<Command> = new Set(["catch", "pet"]);
+/** How the rows of places stand below each other in the window "Thông tin", from the far one to the near one. */
+const ROWS = [3, 1, 0, 2, 4] as const;
 const LAST_SECONDS = 9;
 const LOOK_GAP = 14;
 
@@ -40,16 +46,19 @@ export class BattleBar {
   private readonly head = make("h2", "", "Nhân vật");
   private readonly looked = make("div", "looked");
   private readonly buttons = new Map<Command, HTMLButtonElement>();
+  private readonly orders = make("div", "orders");
   private readonly auto: HTMLButtonElement;
   private readonly element: HTMLElement;
+  private isHero = false;
   private offered: HTMLElement | undefined;
   private report: HTMLElement | undefined;
 
   constructor(private readonly ui: HTMLElement, events: BarEvents) {
-    for (const [name, words] of COMMANDS) this.buttons.set(name, word(words, () => events.command(name)));
+    for (const [name, words] of COMMANDS) this.buttons.set(name, word(words, () => (name === "escape" && this.isHero ? askBox(ui, "Bỏ chạy", "Xác nhận bỏ chạy?", "Bỏ chạy", () => events.command(name)) : events.command(name))));
     this.auto = word("Auto", () => events.auto(this.auto.ariaPressed !== "true"));
     this.hint.role = "status";
-    this.element = make("section", "battle-bar", make("div", "orders", this.head, ...this.buttons.values(), this.auto), word("Thông tin", () => this.tellReport(events.report())));
+    this.element = make("section", "battle-bar", make("div", "orders-place", this.orders), word("Thông tin", () => this.tellReport(() => events.report())));
+    this.orders.append(this.head, ...this.buttons.values(), this.auto);
     this.element.ariaLabel = "Lệnh chiến đấu";
     this.looked.hidden = true;
     ui.append(this.clock, this.hint, this.looked, this.element);
@@ -58,11 +67,15 @@ export class BattleBar {
   }
 
   setAuto(on: boolean): void { this.auto.ariaPressed = String(on); }
-  turn({ who, hero }: Turn): void {
+  turn({ hero }: Turn): void {
     this.closeOffer();
+    this.isHero = hero;
+    this.auto.hidden = !hero && this.auto.ariaPressed !== "true";
+    this.orders.classList.toggle("low", !hero);
+    this.orders.append(...(hero ? COMMANDS.map(([name]) => name) : PET_ORDER).map((name) => this.buttons.get(name)!), this.auto);
     this.head.hidden = false;
     this.head.textContent = hero ? "Nhân vật" : "Pet";
-    this.hint.textContent = `Lượt của ${who}`;
+    this.hint.textContent = "";
     for (const [name, element] of this.buttons) element.hidden = !hero && HERO_ONLY.has(name);
     this.light("attack");
   }
@@ -97,8 +110,11 @@ export class BattleBar {
     this.hint.textContent = "";
     this.light(undefined);
     this.head.hidden = true;
+    this.orders.classList.add("low");
+    this.auto.hidden = false;
     for (const element of this.buttons.values()) element.hidden = true;
     this.time(undefined);
+    this.ui.querySelector(":scope > .question")?.remove();
   }
   time(seconds: number | undefined): void {
     this.clock.hidden = seconds === undefined;
@@ -114,14 +130,30 @@ export class BattleBar {
     const [width, height] = [this.looked.offsetWidth, this.looked.offsetHeight];
     this.looked.style.translate = `${Math.max(4, Math.min(innerWidth - width - 4, x - width / 2))}px ${Math.min(innerHeight - height - 4, y + LOOK_GAP)}px`;
   }
-  private tellReport(sides: readonly Side[]): void {
+  /** The places as in the original: the front row left, the back row right. Without the outer places the rest moves up. */
+  private side(lines: readonly Line[]): HTMLElement {
+    const at = (row: number, front: boolean): Line | undefined => lines.find(({ about }) => about.place % 10 === row + (front ? 5 : 0));
+    const empty = (row: number): boolean => !at(row, true) && !at(row, false);
+    const rows = ROWS.slice(!empty(3) ? 0 : !empty(1) ? 1 : 2);
+    return make("div", "fighter-places", ...rows.flatMap((row) => [at(row, true), at(row, false)].map((line) => (line ? this.lineOf(line) : make("div")))));
+  }
+  private lineOf({ about, hp, face, marks }: Line): HTMLElement {
+    const picture = make("img", "face");
+    picture.alt = "";
+    if (face) picture.src = face;
+    const icons = marks.map(({ name, picture: from }) => hint(from ? Object.assign(make("img"), { src: from, alt: name }) : make("small", "", name), name));
+    const line = make("div", `fighter-line${hp > 0 ? "" : " fallen"}`, picture, make("b", about.strong ? "strong" : about.boss ? "boss" : "", about.name), make("p", "marks", ...icons));
+    return line;
+  }
+  private tellReport(read: () => readonly Side[]): void {
     const open = this.report;
     this.report?.remove();
     this.report = undefined;
     if (open) return;
-    const line = ({ about, hp, mp, sp, effects }: Line): HTMLElement =>
-      make("div", "well fighter-line", make("b", "", `${about.name} · Cấp ${about.level}`), meter("hp", hp, about.hpMax), ...(about.mpMax > 0 ? [meter("mp", mp, about.mpMax)] : []), ...(about.spMax > 0 ? [meter("sp", sp, about.spMax)] : []), make("small", "soft", effects.join(", ") || "Không có hiệu ứng"));
-    this.report = panel("Thông tin", () => { this.report?.remove(); this.report = undefined; }, tabs(sides.map(({ name, lines }) => ({ name, body: make("div", "fighter-list", ...lines.map(line)) }))));
+    const bodies = read().map(({ name, lines }) => ({ name, body: make("div", "fighter-list", this.side(lines)) }));
+    const again = button("Làm Mới", "plain", () => read().forEach(({ lines }, index) => bodies[index]!.body.replaceChildren(this.side(lines))));
+    again.classList.add("again");
+    this.report = panel("Thông tin", () => { this.report?.remove(); this.report = undefined; }, tabs(bodies), again);
     this.report.classList.add("fight-report");
     this.ui.append(this.report);
     this.report.querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });

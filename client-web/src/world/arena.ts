@@ -74,7 +74,7 @@ export class Arena extends Container {
   private readonly dark = new Graphics().rect(0, 0, 1, 1).fill({ color: "#04141c", alpha: 0.28 });
   private readonly field = new Container({ sortableChildren: true });
   private readonly circle = fightCircle();
-  private readonly title = new Text({ text: "", style: { fontFamily: "Nunito", fontSize: 30, fontWeight: "900", fill: "#ffe98a", stroke: { color: "#0a3a44", width: 5, join: "round" } }, resolution: 2 });
+  private readonly title = new Text({ text: "", style: { fontFamily: "Nunito", fontSize: 28, fontWeight: "900", fill: "#ff6b6b", stroke: { color: "#0a3a44", width: 5, join: "round" } }, resolution: 2 });
   private readonly fighters = new Map<number, FighterView>();
   private lit: FighterView | undefined;
   private titleLeft = 0;
@@ -90,7 +90,6 @@ export class Arena extends Container {
   constructor(private readonly opening: Opening, private readonly ticker: Ticker, private readonly stateIcon: (id: string) => string | undefined, private readonly kinds: SkillKinds) {
     super();
     this.title.anchor.set(0.5);
-    this.title.position.set(WIDTH / 2, 70);
     this.circle.zIndex = -1;
     this.field.addChild(this.circle);
     this.addChild(this.dark, this.field, this.title);
@@ -120,7 +119,7 @@ export class Arena extends Container {
     this.title.scale.set(scale);
     this.middle = [(width - WIDTH * scale) / 2, (room - HEIGHT * scale) * (height > width ? UPRIGHT : 0.5)];
     this.field.position.set(...this.middle);
-    this.title.position.set(width / 2, this.field.y + 70 * scale);
+    this.title.position.set(width / 2, this.middle[1] + (HEIGHT / 2) * scale);
   }
   tap(x: number, y: number): void {
     const hit = this.at(x, y);
@@ -193,7 +192,8 @@ export class Arena extends Container {
     const off = SHAKE[Math.floor(this.shaking / SHAKE_STEP)] ?? 0;
     this.field.position.set(this.middle[0] + off, this.middle[1] + off);
   }
-  private say(words: string): void {
+  /** Words in the middle of the field, for a moment. */
+  say(words: string): void {
     this.title.text = words;
     this.titleLeft = TITLE_TIME;
   }
