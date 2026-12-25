@@ -19,7 +19,7 @@ Bảng số liệu nằm ở `internal/application/combat/battle_items.go` (`Bat
 
 ## Tự đặt
 
-Công thức bắt pet gốc chưa biết. Mỗi điểm bắt pet của bẫy cộng 1 điểm phần trăm, Luyện Thú Đơn nhân tỷ lệ lên 1,5 hoặc 2 lần, tối đa 95% (`catch.go`).
+Công thức bắt pet gốc chưa biết. Mỗi điểm bắt pet của bẫy cộng 1 điểm phần trăm, Luyện Thú Đơn nhân tỷ lệ lên 1,5 hoặc 2 lần, tối đa 95% (`catch.go`). Độ khó của pet (1 đến 12, 0 là không bắt được): tỷ lệ chia cho độ khó còn lại sau khi trừ điểm bắt pet, nên độ khó 1 giữ nguyên. Đây là công thức tự đặt. Bản gốc có câu "Điểm bắt Pet của bạn là {num}, quá thấp nên không thể bắt Pet", nhưng không rõ điểm có sẵn của mỗi người. Kỹ năng Phục Pháp Thuật (Thợ Săn, 1 đến 10 điểm) và huy chương cộng điểm bắt pet chưa được tính.
 
 ## Chưa làm
 

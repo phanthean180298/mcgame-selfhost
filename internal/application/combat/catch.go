@@ -3,8 +3,10 @@
 // Catching a creature. The original formula is unknown, so the rate is this server's own: it rises
 // with the lost health of the creature. Every point of a trap adds one percentage point and a bait
 // multiplies the rate by its percent, up to the limit.
-// The column "catchable" is the difficulty the original shows ("Độ khó bắt pet"), and 0 means never. By hand only
-// difficulty 1 can be caught so far. For a quest the automatic player hunts for, every difficulty can, without fail.
+// The column "catchable" is the difficulty the original shows ("Độ khó bắt pet"), 1 to 12, and 0 means never. The
+// original weighs it against the catch points of the player, by a rule that is not known. Here the rate is divided by
+// the difficulty that the points leave over, so difficulty 1 keeps the plain rate. For a quest the automatic player
+// hunts for, every difficulty can be caught without fail.
 
 package combat
 
@@ -64,7 +66,7 @@ func (h *combatCatchHandler) AttemptCatch(actorID string, creatureEntityID int64
 
 	wanted := h.service.huntedForQuest(charID, creatureEntityID)
 	difficulty := int(creatureTpl.Catchable)
-	if difficulty <= 0 || (difficulty != easyToCatch && !wanted) {
+	if difficulty <= 0 {
 		return baseResult
 	}
 
@@ -80,7 +82,7 @@ func (h *combatCatchHandler) AttemptCatch(actorID string, creatureEntityID int64
 		return baseResult
 	}
 
-	rate := helpedCatchRate(calculateCatchRate(char.Level, creatureLevel, currentHP, maxHP), help)
+	rate := helpedCatchRate(hardCatchRate(calculateCatchRate(char.Level, creatureLevel, currentHP, maxHP), difficulty, help.Points), help)
 	if wanted {
 		rate = sureCatchRate
 	}
@@ -147,6 +149,14 @@ func calculateCatchRate(characterLevel int, creatureLevel int, currentHP int, ma
 		return maxCatchRate
 	}
 	return baseRate
+}
+
+func hardCatchRate(rate, difficulty int, points float64) int {
+	if rate <= 0 {
+		return rate
+	}
+	left := max(easyToCatch, float64(difficulty)-points)
+	return max(1, int(math.Round(float64(rate)/left)))
 }
 
 func helpedCatchRate(rate int, help domaincombat.CatchHelp) int {
