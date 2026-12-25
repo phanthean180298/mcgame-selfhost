@@ -1,7 +1,7 @@
 // Gathering with gloves: chests, flowers and other objects of type 24. The panel asks once with
 // onProductReady; from then on the server answers with onProduct after every wait (the one second
 // pause of the panel plus the time of the gloves) until the player stops or the spot is empty. Each
-// try costs MP and a tenth of a point of glove durability, and succeeds at the rate of the gloves.
+// try costs MP, one vigor and a tenth of a point of glove durability, and succeeds at the rate of the gloves.
 // Quest items go to the quest bag, where the quest counts them, the same as items dropped in battle.
 package npc
 
@@ -23,6 +23,7 @@ import (
 const (
 	gloveEquipType     = 1200
 	productMPCost      = 30
+	productVigorCost   = 1
 	productGloveTenths = 1
 	productPause       = time.Second
 	itemTemplateTable  = 29
@@ -35,6 +36,7 @@ const (
 	productNoGlove    = "eg"
 	productNoMP       = "em"
 	productBagFull    = "eb"
+	productNoVigor    = "ea"
 	productGloveBroke = "ee"
 
 	charStateIdle      = 1
@@ -219,6 +221,9 @@ func (h *Handler) checkProduct(ctx *rtmp.RPCContext, task *productTask) (gloveUs
 	if char.CurrentMP < productMPCost {
 		return use, productNoMP, nil
 	}
+	if !char.HasVigor(productVigorCost) {
+		return use, productNoVigor, nil
+	}
 	return use, "", nil
 }
 
@@ -228,10 +233,11 @@ func (h *Handler) payForProduct(ctx *rtmp.RPCContext, characterID int64, glove *
 		return err
 	}
 	char.CurrentMP -= productMPCost
+	char.SpendVigor(productVigorCost)
 	if err := h.charService.Update(ctx.Context, char); err != nil {
 		return err
 	}
-	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"currentMp": char.CurrentMP})
+	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"currentMp": char.CurrentMP, "vigor": char.Vigor})
 
 	worn, err := h.itemService.WearTool(ctx.Context, glove, productGloveTenths)
 	if err != nil {

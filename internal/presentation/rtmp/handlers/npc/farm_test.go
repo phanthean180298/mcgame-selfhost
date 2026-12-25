@@ -14,38 +14,6 @@ import (
 	"go.uber.org/zap"
 )
 
-func TestHasFarmPlantVigor(t *testing.T) {
-	char := &domainchar.Character{CurrentSP: 25}
-
-	if !hasFarmPlantVigor(char, farmPlantVigorCost) {
-		t.Fatalf("expected character to have enough vigor")
-	}
-
-	if hasFarmPlantVigor(char, farmPlantVigorCost+1) {
-		t.Fatalf("expected character to lack vigor for larger cost")
-	}
-}
-
-func TestSpendFarmPlantVigor(t *testing.T) {
-	char := &domainchar.Character{CurrentSP: 40}
-
-	if !spendFarmPlantVigor(char, farmPlantVigorCost) {
-		t.Fatalf("expected vigor spend to succeed")
-	}
-
-	if char.CurrentSP != 15 {
-		t.Fatalf("expected vigor to be 15, got %d", char.CurrentSP)
-	}
-
-	if spendFarmPlantVigor(char, farmPlantVigorCost) {
-		t.Fatalf("expected second vigor spend to fail")
-	}
-
-	if char.CurrentSP != 15 {
-		t.Fatalf("expected vigor to stay 15 after failed spend, got %d", char.CurrentSP)
-	}
-}
-
 func TestFarmExistingPlotSystemMessage(t *testing.T) {
 	gameData := newFarmTestGameDataManager(t)
 	plot := &domainfarm.Plot{PlotNPCID: 1707, CropNPCID: 1229}

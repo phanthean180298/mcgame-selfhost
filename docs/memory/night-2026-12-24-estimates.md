@@ -201,7 +201,7 @@ Số tự đặt hoặc suy ra:
 
 Còn thiếu:
 
-- Sức lực: code trừ nhầm vào thanh SP chiến đấu, cột `vigor` trong database chưa được lưu. Cần thêm hàm database. Đào bằng găng vì vậy chưa trừ sức lực (client ghi 1 điểm, đồ hiếm 2 điểm). Tốc độ hồi khi online không có số.
+- Sức lực: đã tách khỏi SP chiến đấu, đầy lại ở lần đăng nhập đầu mỗi ngày. Chưa có nguồn: giá câu cá 1 và trồng cây 25 (số code cũ), giới hạn 100 có tăng theo cấp không, tốc độ hồi khi online. Client ghi đồ hiếm tốn 2 điểm nhưng dữ liệu không đánh dấu món nào hiếm, nên hiện mọi món đều tốn 1. Dược Thủy Sức Sống 2797 (hồi đầy, 2 bình một ngày) chưa có code hiệu ứng.
 - Thảo dược (13 loại) đều nằm ở bản đồ 200, là chỗ chưa đặt, nên không có trên bản đồ nào. Mô tả kỹ năng có tên bản đồ nhưng không có tọa độ.
 - Thuốc Tăng Trưởng: client ghi "trả một ít vàng" nhưng không ghi giá. Hiện miễn phí và gấp đôi sản lượng.
 - Trộm mỏ: thắng thua đang so cấp, bản gốc đánh với pet canh. Mức lấy 10% không rõ nguồn.

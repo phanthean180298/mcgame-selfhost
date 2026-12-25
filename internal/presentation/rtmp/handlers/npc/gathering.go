@@ -30,6 +30,7 @@ const (
 	fishingClosed     = "Chưa đến giờ câu cá ở đây"
 	herbClosed        = "Chưa đến thời gian hái loại thảo dược này"
 	gatherSkillTooLow = "Cấp độ kỹ năng không đủ"
+	vigorTooLow       = "Sức lực không đủ"
 	gatherBagFull     = "Không nhận được vật phẩm, vui lòng kiểm tra túi tạm"
 
 	rodEquipType     = 1201
@@ -167,14 +168,13 @@ func (h *Handler) startFishing(ctx *rtmp.RPCContext, characterID int64, npc *mod
 	if char == nil {
 		return pkgerrors.ErrUnauthorized
 	}
-	if char.CurrentSP < fishingVigorCost {
-		return ctx.Connection.SendCallback("onSystemMsgCode", 20)
+	if !char.SpendVigor(fishingVigorCost) {
+		return ctx.Connection.SendCallback("onSystemSay", vigorTooLow)
 	}
-	char.CurrentSP -= fishingVigorCost
 	if err := h.charService.Update(ctx.Context, char); err != nil {
 		return err
 	}
-	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"vigor": char.CurrentSP})
+	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"vigor": char.Vigor})
 
 	return h.startGathering(ctx, npc, charStateFishing, " Đang câu cá", fishingDelay(rodTemplate.ProTime), func() error {
 		if !gatherSucceeds(rodTemplate.SuccRate, rand.Float64()*100) {

@@ -400,6 +400,8 @@ func NewCharacter(accountID uuid.UUID, name string, classID, gender int) *Charac
 		MaxHP:        100,
 		MaxMP:        50,
 		MaxSP:        100,
+		Vigor:        DefaultMaxVigor,
+		MaxVigor:     DefaultMaxVigor,
 		MapID:        1,
 		PosX:         170,
 		PosY:         1230,

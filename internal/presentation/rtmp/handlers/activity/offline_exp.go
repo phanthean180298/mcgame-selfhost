@@ -9,6 +9,7 @@ import (
 	"strconv"
 
 	appactivity "mcgame-server/internal/application/activity"
+	domainchar "mcgame-server/internal/domain/character"
 	domainfarm "mcgame-server/internal/domain/farm"
 	domainpet "mcgame-server/internal/domain/pet"
 	"mcgame-server/internal/infrastructure/rtmp"
@@ -139,7 +140,7 @@ func (h *Handler) sendOfflineCharacterExpRefresh(ctx *rtmp.RPCContext, char inte
 		"lp":         attrPoints,
 		"maxMovePnt": domainfarm.DefaultMagicEstateMaxMovePnt(level),
 		"maxAct":     domainfarm.DefaultMagicEstateMaxActpoint(level),
-		"maxVigor":   110,
+		"maxVigor":   domainchar.DefaultMaxVigor,
 		"level":      level,
 	})
 	_ = ctx.Connection.SendCallback("lvUp", map[string]interface{}{}, 1, nil)

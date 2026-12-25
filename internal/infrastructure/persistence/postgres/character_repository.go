@@ -178,6 +178,9 @@ func (r *CharacterRepository) updateRow(ctx context.Context, char *character.Cha
 	if _, err := r.db.pool.Exec(ctx, "select player.save_character_honor($1, $2)", char.ID, int64(char.Honor)); err != nil {
 		return pkgerrors.Wrap(err, "failed to save honor")
 	}
+	if _, err := r.db.pool.Exec(ctx, "select player.save_character_vigor($1, $2)", char.ID, char.Vigor); err != nil {
+		return pkgerrors.Wrap(err, "failed to save vigor")
+	}
 	if err := r.saveCurrencies(ctx, char); err != nil {
 		return err
 	}

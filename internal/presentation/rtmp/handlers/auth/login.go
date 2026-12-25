@@ -11,6 +11,7 @@ package auth
 
 import (
 	"fmt"
+	"time"
 
 	appauth "mcgame-server/internal/application/auth"
 	appchar "mcgame-server/internal/application/character"
@@ -134,6 +135,9 @@ func (h *Handler) ChooseCharacter(ctx *rtmp.RPCContext, args []interface{}) (int
 		_ = ctx.Connection.SendCallback("a", "Nhân vật đã bị xóa, hãy khôi phục trước khi vào game.")
 		h.sendCharacterListCallback(ctx)
 		return nil, nil
+	}
+	if err := h.charService.RefillVigorOnNewDay(ctx.Context, char, time.Now()); err != nil {
+		h.logger.Warn("ChooseCharacter: failed to refill vigor", zap.Int64("character_id", char.ID), zap.Error(err))
 	}
 	if err := h.syncCharacterPremiumState(ctx.Context, char); err != nil {
 		h.logger.Warn("ChooseCharacter: failed to sync premium state",

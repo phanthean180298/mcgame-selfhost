@@ -26,6 +26,7 @@ type Service struct {
 	gameData      *gamedata.Manager
 	skillLearner  SkillLearner
 	warSpriteInit WarSpriteInitializer
+	vigorRefiller VigorRefiller
 	logger        *zap.Logger
 }
 

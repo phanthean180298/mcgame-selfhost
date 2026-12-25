@@ -118,8 +118,8 @@ func (h *Handler) handleFarmScriptAction(ctx *rtmp.RPCContext, characterID int64
 			_ = ctx.Connection.SendCallback("onSystemSay", "Cấp độ kỹ năng không đủ")
 			return true, nil
 		}
-		if !hasFarmPlantVigor(char, farmPlantVigorCost) {
-			_ = ctx.Connection.SendCallback("onSystemMsgCode", 20)
+		if !char.HasVigor(farmPlantVigorCost) {
+			_ = ctx.Connection.SendCallback("onSystemSay", vigorTooLow)
 			return true, nil
 		}
 
@@ -278,8 +278,8 @@ func (h *Handler) handleFarmScriptAction(ctx *rtmp.RPCContext, characterID int64
 			_ = ctx.Connection.SendCallback("onSystemSay", "Cấp độ kỹ năng không đủ")
 			return true, nil
 		}
-		if !hasFarmPlantVigor(char, farmPlantVigorCost) {
-			_ = ctx.Connection.SendCallback("onSystemMsgCode", 20)
+		if !char.HasVigor(farmPlantVigorCost) {
+			_ = ctx.Connection.SendCallback("onSystemSay", vigorTooLow)
 			return true, nil
 		}
 
@@ -459,21 +459,8 @@ func (h *Handler) sendBlockingFarmPlotNotice(ctx *rtmp.RPCContext, characterID i
 	return true, nil
 }
 
-func hasFarmPlantVigor(char *domainchar.Character, cost int) bool {
-	return char != nil && cost > 0 && char.CurrentSP >= cost
-}
-
-func spendFarmPlantVigor(char *domainchar.Character, cost int) bool {
-	if !hasFarmPlantVigor(char, cost) {
-		return false
-	}
-
-	char.CurrentSP -= cost
-	return true
-}
-
 func (h *Handler) applyFarmPlantVigorCost(ctx *rtmp.RPCContext, char *domainchar.Character) {
-	if h.charService == nil || !spendFarmPlantVigor(char, farmPlantVigorCost) {
+	if h.charService == nil || !char.SpendVigor(farmPlantVigorCost) {
 		return
 	}
 
@@ -486,7 +473,7 @@ func (h *Handler) applyFarmPlantVigorCost(ctx *rtmp.RPCContext, char *domainchar
 	}
 
 	_ = ctx.Connection.SendCallback("onSystemSay", fmt.Sprintf("Mất %d điểm sức lực", farmPlantVigorCost))
-	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"vigor": char.CurrentSP})
+	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"vigor": char.Vigor})
 }
 
 func farmPlantSkillLevelEnough(char *domainchar.Character, cropNPCID int, gameData *gamedata.Manager) bool {

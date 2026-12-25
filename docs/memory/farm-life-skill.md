@@ -10,7 +10,7 @@ Current status: Fully implemented — domain model, repository (Supabase persist
 
 Farm-facing Vietnamese strings sent by the Go server should remain accented UTF-8, not ASCII transliteration. `internal/presentation/rtmp/handlers/npc/farm.go` sends menu text, notices, gather hints, and the planting guide directly to the Flash client, while `internal/application/farm/service.go` provides fallback crop and item names. AMF0 string transport is UTF-8, so only the displayed text should change; callback names and payload keys must stay unchanged.
 
-Farm planting now uses the same vigor model as other gathering actions: planting requires at least `25` `CurrentSP`, and a successful plant should persist the reduced vigor, send `onSystemSay` for the loss, and refresh the client with `onUPP{"vigor": ...}`.
+Planting costs `25` vigor (see "Vigor" below; the 25 has no source in the client), says so with `onSystemSay` and refreshes the client with `onUPP{"vigor": ...}`.
 
 Farm crop visuals have three server-driven checkpoints: initial `onNpcOn`, intermediate `onNpcReload` at `1/3` of total grow duration with `GrowingResCode`, and ripe `onNpcReload` at `ReadyAt` with `ReadyResCode`. The wither deadline remains `ReadyAt + 2/3 * growDuration`.
 
@@ -101,3 +101,10 @@ Unit tested only, not tried in the game yet.
 - Level 20 to act, only friends can be robbed, changes run one at a time per server process, money returns when saving fails.
 - Minerals leave the manor store before they enter the bag and go back when there is no room (`handlers/farm/farm_bag.go`).
 - Field harvest takes the crop first and puts it back when the bag is full. Short crops take 5 minutes.
+
+### Vigor (sức lực), `domain/character/vigor.go`
+
+- Its own number in `player.character_resources.vigor`, never the battle SP. Saved with the character by `player.save_character_vigor`, kept between 0 and `max_vigor` (100).
+- Full again at the first login of a Vietnam day: `player.refill_character_vigor(id, day)`, which remembers the day in `vigor_day`. Playing past midnight without logging in again does not refill.
+- Each glove try costs 1 (client text), answer `ea` when there is none. Fishing costs 1 and planting 25: old numbers without a source.
+- Migration `*_character_vigor.sql` must be applied before the server that uses it. An older server runs fine with it applied, so going back needs no database change. To remove it as well: drop both functions, then the `vigor_day` column.
