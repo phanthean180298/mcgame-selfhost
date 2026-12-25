@@ -170,7 +170,7 @@ Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh v
 - Màu lấy từ máy chủ nếu có (người chơi, quái và pet trong trận), không thì từ bảng TBL_NPC và TBL_CREATURE qua `data/colors.json` (tạo bằng `pnpm pictures words`). Người chơi mặc đồ có `dressResCode` thì không đổi màu.
 - Hình của NPC_CRE_000016 vốn màu lục: Nấm Lục xoay 22, Nấm Xanh xoay 116 thành xanh dương, Nấm Đỏ xoay 173.
 - Một vật trên một bản đồ có thể có hình riêng: đặt `sheets/<tên hình chung>-<id vật>.json` rồi đóng gói lại bản đồ đó.
-- `pnpm pictures lighter [tên]` nén các tấm hình chặt hơn. Chạy cả bộ 25/12: 275 MB còn 92 MB (hình gốc của người, quái, hiệu ứng là 140 MB), hết 4 phút. Bản không mất nét giữ ở `~/Library/Caches/mcgame-client-web/sheets-exact`; làm lại bộ nhẹ thì lấy từ đó. Bộ nhẹ cho điện thoại còn 99 MB, chưa nén kiểu này.
+- `pnpm pictures lighter [tên]` nén các tấm hình chặt hơn. Chạy cả bộ 25/12: 275 MB còn 92 MB (hình gốc của người, quái, hiệu ứng là 140 MB), hết 4 phút. Bản không mất nét giữ ở `~/Library/Caches/mcgame-client-web/sheets-exact`; làm lại bộ nhẹ thì lấy từ đó. Điện thoại dùng chung các tấm này; chỉ 6 bộ hình quá lớn và các bản đồ có bản `.small.webp` riêng. Thứ tự: `pnpm pictures lighter` rồi `pnpm pictures small`.
 
 ## Nút quanh bản đồ (25/12)
 

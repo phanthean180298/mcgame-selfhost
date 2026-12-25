@@ -25,6 +25,7 @@ export interface Picture { readonly src: string; readonly data: { readonly resol
 export const mapPicture = async (id: number): Promise<string> => `/art/maps/${id}.${(await known()) ? "small.webp" : "jpg"}`;
 /** With its share as resolution, a lighter page is addressed by the same places as the full one. */
 export async function sheetPictures(name: string, pages: number): Promise<readonly Picture[]> {
-  const small = await known();
-  return Array.from({ length: pages }, (_, page) => ({ src: `/art/sheets/${name}.${page}.${small ? "small.webp" : "webp"}`, data: { resolution: small?.[`sheets/${name}`] ?? 1 } }));
+  /** Only the largest sheets have a lighter copy. */
+  const share = (await known())?.[`sheets/${name}`];
+  return Array.from({ length: pages }, (_, page) => ({ src: `/art/sheets/${name}.${page}.${share ? "small.webp" : "webp"}`, data: { resolution: share ?? 1 } }));
 }

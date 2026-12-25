@@ -1,4 +1,4 @@
-/** A lighter copy of every map and sheet for phones and slow networks. Only the heaviest pictures lose dots, the others are packed tighter. */
+/** A lighter copy of every map, and of the few sheets that are too large for phones. All other sheets are light enough after `pnpm pictures lighter`. */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Page } from "@playwright/test";
@@ -46,7 +46,7 @@ async function shrink(page: Page, from: string, share: number | undefined): Prom
   /** Some originals are packed tighter already. Browsers look at the bytes, not at the ending of the name. */
   return kept === 1 && full.length <= data.length ? full : data;
 }
-/** Writes maps/3.small.webp beside maps/3.jpg, and small.json with the share of each sheet that lost dots. Finished ones are kept unless their original is newer. */
+/** Writes maps/3.small.webp beside maps/3.jpg, and small.json with the share of each sheet that lost dots. Only those sheets get a copy. Finished ones are kept unless their original is newer. */
 export async function packSmall(out: string, only: string | undefined): Promise<void> {
   const wanted = (name: string): boolean => !only || name === only;
   const maps = readdirSync(join(out, "maps")).filter((file) => file.endsWith(".jpg")).map((file) => `maps/${file.slice(0, -4)}`);
@@ -56,7 +56,8 @@ export async function packSmall(out: string, only: string | undefined): Promise<
   for (const name of sheets) {
     const sheet = JSON.parse(readFileSync(join(out, `${name}.json`), "utf8")) as Sheet & { readonly pages: number };
     const share = shareOfSheet(sheet);
-    if (share < 1) shares[name] = share;
+    if (share === 1) continue;
+    shares[name] = share;
     if (wanted(name)) for (let page = 0; page < sheet.pages; page++) jobs.push({ from: join(out, `${name}.${page}.webp`), to: join(out, `${name}.${page}.small.webp`), share });
   }
   const left = jobs.filter(({ from, to }) => !existsSync(to) || statSync(to).mtimeMs < statSync(from).mtimeMs);
