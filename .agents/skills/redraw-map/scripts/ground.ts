@@ -9,7 +9,7 @@ import { ART, IN_USE, openBrowser, readJson, sizeOf, urlOf, writeJson, writePict
 /** New dots for each old one. */
 const FINER = 1.6;
 const [TILE_WIDE, TILE_HIGH] = [960, 640];
-const [LEAP_WIDE, LEAP_HIGH] = [720, 480];
+const [LEAP_WIDE, LEAP_HIGH] = [780, 480];
 const GROUND_QUALITIES = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
 const SIZES = [{ screen: "may-tinh", dots: FINER }, { screen: "dien-thoai", dots: 1 }];
 const start = promisify(execFile);

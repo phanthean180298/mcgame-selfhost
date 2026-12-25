@@ -24,6 +24,7 @@ Tools: `node .agents/skills/redraw-map/scripts/run.mjs <map> <step>`; without a 
 ### 1. List and reuse
 - `run.mjs <map> list`. States: `drawn` (nothing to do), `twin` (same outline as a drawn one: `twin`, no new picture), `new`, `invisible` (empty picture, nothing to draw), `missing` (no original file).
 - Also look in `docs/art-direction/ASSET_CATALOG.md` for shapes with another size or pose.
+- **Before drawing anything**, write the map as in work: its number, ground, covers, new figures and portraits go into `~/Documents/mcgame-art/dxv-con-lai/dung-lai/dang-lam.md`; run `danh-muc.py` beside it, which copies them into `ASSET_CATALOG.md`, and commit that file. Other work, such as sharpening, skips what is listed there. Take the row out when the map is live and its figures are in the tables.
 - One file serves all colours. The client turns colours with `hue-rotate(color_code)` and then `brightness(bright_code%)`, so draw the colours of the original FILE, not those seen on the map.
 
 ### 2. Pose sheets and prompts
@@ -41,7 +42,7 @@ Tools: `node .agents/skills/redraw-map/scripts/run.mjs <map> <step>`; without a 
 - `portrait <code> <icon code> <middle> <top> <side>`: same crop as the old one, 100 x 100. Icon codes are in `TBL_CREATURE` and `TBL_NPC` (`iconCode`).
 
 ### 5. Ground
-- `tiles` cuts overlapping tiles (9 for a map of 2400 x 1600) and writes `loi/o.txt`. Replace its `???` with what this map really has and its real colours.
+- `tiles` cuts overlapping tiles (9 for a map of 2400 x 1600, 12 for 2500 x 1800) and writes `loi/o.txt`. Replace its `???` with what this map really has and its real colours.
 - Draw ONE tile first, the one with most in it. Style picture: an approved tile, `~/Documents/mcgame-art/thu-ai/ra/o-00.png`. When it is good, draw the others with it as style: `draw o-0-1=ra/o-1-1.png ...`.
 - `join`: a difference of up to 10 along a seam is good. Look at higher ones; draw that tile again if a thing is cut in two.
 - `covers`: look at `xem/che.png` (leaves whole, nothing foreign at the edges) and `xem/vung-di.jpg` (the pink line of the walkable area follows paths, water and walls all over the map). A cover that moves in the original is reported, because only its first picture is used.
