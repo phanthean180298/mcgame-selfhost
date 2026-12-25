@@ -214,7 +214,10 @@ func CalculateDamageWithPosition(attacker, defender *Participant, sk *skill.Skil
 func CalculateDamageWithAccuracy(attacker, defender *Participant, sk *skill.SkillTemplate, accuracyModifier float64) *DamageResult {
 	result := &DamageResult{}
 
-	dodgeChance := float64(defender.Dodge-attacker.Hit) / 100.0
+	dodgeChance := 0.0
+	if !isMagic(sk) {
+		dodgeChance = float64(defender.Dodge-attacker.Hit) / 100.0
+	}
 	if accuracyModifier < 1.0 && accuracyModifier > 0 {
 		dodgeChance += (1.0 - accuracyModifier)
 	}
@@ -226,7 +229,7 @@ func CalculateDamageWithAccuracy(attacker, defender *Participant, sk *skill.Skil
 		return result
 	}
 
-	isMagic := sk.SkillType == skill.SkillTypeMagic
+	isMagic := isMagic(sk)
 
 	var baseDamage float64
 	var defense float64

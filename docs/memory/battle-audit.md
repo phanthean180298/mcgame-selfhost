@@ -76,7 +76,35 @@ Nguồn: trang hướng dẫn chính thức năm 2010, http://mc.lezi.com/info.p
 
 ## Công thức sát thương
 
-Không có công thức gốc trong client hay dữ liệu. Phần tự đặt ghi ở đầu `internal/domain/combat/damage.go`: thang phòng ngự, đòn liên kích 60%, đòn phản kích 50%, trần né 50%, trần bạo 50%, trần giảm sát thương 75%.
+Không có công thức gốc trong client, dữ liệu hay các trang web đã tìm (25/12/2026). Hướng dẫn chính thức chỉ nói bằng lời: [chỉ số nhân vật, bản phồn thể](http://mc.funmily.com/03guide/index_08-04.shtml), [thuộc tính trang bị, 06/08/2009](https://mc.lezi.com/info.php?id=1743).
+
+Có nguồn và đã theo (`magic_blow.go`):
+
+- Né tránh chỉ tránh đòn vật lý. Trước 25/12/2026 ma pháp cũng bị né.
+- Liên kích chỉ theo đòn vật lý. Chiêu ma pháp chỉ liên kích khi chữ của nó ghi vậy (60711, 71051).
+- Khác hướng dẫn theo lời Phan (25/12): phản kích trả cả đòn ma pháp, và đòn phản cũng liên kích được. Hướng dẫn chỉ ghi phản kích khi bị đánh vật lý.
+
+Có nguồn nhưng chưa sửa, chờ Phan vì đổi sát thương:
+
+- Bạo kích: hướng dẫn 2009 ghi gấp 2 lần đòn thường. Máy chủ dùng 150% cộng thuộc tính sát thương bạo kích.
+
+Tự đặt, không có nguồn:
+
+| Số | Giá trị | Chỗ |
+| --- | --- | --- |
+| Hệ số vị trí | đòn cận chiến vào hàng sau x0,7, đòn xa x0,9. Hệ số x1,1 cho hàng trước không bao giờ chạy | `getPositionModifier` |
+| Thang phòng ngự | 300 + 5 x cấp; với quái thì lấy số lớn hơn giữa nó và công của người đánh (Phan duyệt 25/12) | `defenseReduction` |
+| Theo cấp người đánh | +2% sát thương mỗi cấp | `damage.go` |
+| Dao động | 90% đến 110% | `damage.go` |
+| Đòn liên kích, đòn phản kích | 60%, 50% | `damage.go` |
+| Trần né, bạo kích, giảm sát thương | 50%, 50%, 75% | `damage.go` |
+| Hệ khắc nhau | x1,25 và x0,75 | `getElementModifier` |
+| SP | mang vào tối đa 80, +5 mỗi hiệp, +5 mỗi đòn | `spirit.go` |
+| Hồi máu | +1% mỗi cấp | chiêu hồi phục |
+| Bắt pet | 20 + 65 x phần HP đã mất, trần 95, chia cho độ khó | `catch.go` |
+| Kinh nghiệm theo chênh cấp | +5% mỗi cấp quái cao hơn, -10% mỗi cấp thấp hơn | `damage.go` |
+| Tiền của quái | cấp x 5 | phần thưởng trận |
+| Quái chọn mục tiêu | ngẫu nhiên, hồi máu dưới 70%, nghỉ dưới 30% | `npc_ai.go` |
 
 ## Boss đứng ở bản đồ 200
 
