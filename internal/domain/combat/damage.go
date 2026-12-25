@@ -69,16 +69,7 @@ func CalculateDamage(attacker, defender *Participant, sk *skill.SkillTemplate) *
 }
 
 func CalculateCounterDamage(defender, attacker *Participant) *DamageResult {
-	sk := &skill.SkillTemplate{
-		ID:         1001,
-		Name:       "Counter",
-		SkillType:  skill.SkillTypePhysical,
-		TargetType: skill.TargetTypeSingle,
-		BaseDamage: 5,
-		Multiplier: CounterDamageMulti,
-		Range:      1,
-	}
-	return CalculateDamage(defender, attacker, sk)
+	return CalculateDamage(defender, attacker, counterSkill())
 }
 
 func CheckCombo(attacker *Participant) bool {

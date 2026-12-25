@@ -177,7 +177,7 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 	}
 
 	if info.Rule != nil && actor.IsAlive && targets[0].IsAlive && tp.lucky(info.Rule.RepeatOdds) {
-		actions = append(actions, tp.freeSkill(actor, targets[0], cmd.SkillID)...)
+		actions = append(actions, tp.freeSkill(actor, targets[0], cmd.SkillID, false)...)
 	}
 
 	return actions

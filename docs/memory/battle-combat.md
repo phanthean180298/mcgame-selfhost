@@ -102,7 +102,7 @@ Damage calculation in `internal/domain/combat/damage.go` uses all character comb
 
 **Combo**: After primary hit, chance = `min(attacker.Combo / 100, 100%)` for a second strike at 60% damage. Cannot chain.
 
-**Counter-attack**: After all damage, chance = `min(defender.Counter / 100, 100%)` for defender to strike back at 50% multiplier. Cannot chain.
+**Counter-attack**: After all damage, chance = `min(defender.Counter / 100, 100%)` for defender to strike back at 50% multiplier, after physical and magic blows alike, but not after area skills. Since 2026-12-25 the counter blow, and the skill cast by Phản Kích Pháp Thuật (which also answers area skills), can chain once by the chain chance of the one who strikes back (`turn_counter.go`). Source: Phan remembers it from the published game; the client says nothing.
 
 Participant struct carries 10 additional combat stats from equipment: Counter, Combo, PraDef, PraMagDef, ReduceHurt1, ReduceHurt2, ResiCritical, ResiDefy, EnhPhyHurt, EnhMagicHurt.
 

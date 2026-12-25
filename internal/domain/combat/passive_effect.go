@@ -140,7 +140,7 @@ func (tp *TurnProcessor) strikeBack(attacker *Participant, struck []*Participant
 		}
 		for _, buff := range defender.activeEffects {
 			if buff.Effect == EffectStrikeBack && attacker.IsAlive && defender.IsAlive && tp.lucky(buff.Chance) {
-				actions = append(actions, tp.freeSkill(defender, attacker, buff.SkillID)...)
+				actions = append(actions, tp.freeSkill(defender, attacker, buff.SkillID, true)...)
 			}
 		}
 	}
@@ -163,7 +163,7 @@ func (tp *TurnProcessor) afterKill(actor *Participant, skillID, kills int) []*Ba
 			}
 		case EffectChaseOnKill:
 			for _, target := range tp.randomEnemies(actor, int(buff.Percent)) {
-				actions = append(actions, tp.freeSkill(actor, target, buff.SkillID)...)
+				actions = append(actions, tp.freeSkill(actor, target, buff.SkillID, false)...)
 			}
 		}
 	}
@@ -181,14 +181,14 @@ func (tp *TurnProcessor) randomEnemies(actor *Participant, count int) []*Partici
 	return enemies[:min(count, len(enemies))]
 }
 
-func (tp *TurnProcessor) freeSkill(actor, target *Participant, skillID int) []*BattleAction {
+func (tp *TurnProcessor) freeSkill(actor, target *Participant, skillID int, canChain bool) []*BattleAction {
 	info := tp.getSkillInfo(skillID)
 	if info == nil || info.Template == nil {
 		return nil
 	}
 	sk := info.Template
 	approach := skillRequiresApproach(sk)
-	actions := tp.buildDamageActions(actor, target, sk, ActionTypeSkill, skillID, actor.CurrentMP, approach, false, false)
+	actions := tp.buildDamageActions(actor, target, sk, ActionTypeSkill, skillID, actor.CurrentMP, approach, canChain, false)
 	actions = append(actions, tp.finishSkill(actor, info, actions)...)
 	if shouldTurnBackAfterStationarySkill(sk, approach) {
 		actions = append(actions, buildTurnBackAction(tp.battle.CurrentRound, actor))
