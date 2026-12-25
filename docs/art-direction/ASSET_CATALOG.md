@@ -19,6 +19,9 @@ Ghi vào đây trước khi vẽ, để hai việc vẽ lại và làm nét khô
 | 10, Tinh Linh Thành | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
 | 11, Linh Vũ Tộc | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
 | 12, Bàn Địa Tộc | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
+| 13, Liêu Vân Tộc | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
+| 14, Hư Không Mạc | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
+| 15, Lê Dương Bắc | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
 
 Phan duyệt ngày 25/12/2026: vẽ tiếp theo số cho đến khi ChatGPT báo giới hạn. Bản đồ xong vẫn chờ Phan xem rồi mới vào client.
 
