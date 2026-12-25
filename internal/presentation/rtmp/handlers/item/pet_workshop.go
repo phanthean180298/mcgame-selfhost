@@ -5,7 +5,6 @@ package item
 import (
 	"errors"
 	"fmt"
-	"time"
 
 	apppet "mcgame-server/internal/application/pet"
 	domainitem "mcgame-server/internal/domain/item"
@@ -26,6 +25,7 @@ const (
 	seniorAptitudeID = 1652
 	seniorPillID     = 3014
 	starBuffID       = 3262
+	petFusionRightID = 6
 
 	noteWrongInput = "Vui lòng đặt pet và vật phẩm chính xác!"
 	noteNoStar     = "Đã đạt số sao tối đa!"
@@ -266,11 +266,7 @@ func (h *Handler) fuse(ctx *rtmp.RPCContext, characterID int64, ids []int64, sen
 	color := main.Color()
 	odds, ok := domainpet.SeniorOdds(color, len(ids)-1)
 	if !senior {
-		char, err := h.charService.GetByID(ctx.Context, characterID)
-		if err != nil {
-			return nil, err
-		}
-		odds, ok = domainpet.FusionOdds(color, char.CurrentPMLevel(time.Now()))
+		odds, ok = domainpet.FusionOdds(color, h.vipRightValue(ctx, characterID, petFusionRightID))
 	}
 	if !ok {
 		return growthRefused(ctx, noteGrowthDone)
@@ -305,10 +301,13 @@ func (h *Handler) fuse(ctx *rtmp.RPCContext, characterID int64, ids []int64, sen
 	won := domainpet.Roll()*100 < float64(odds)
 	if won {
 		main.FuseUp(domainpet.Roll())
+		main.SetBinded(bound)
 	}
-	main.SetBinded(bound)
 	if err := h.saveWorked(ctx, main, "fusion"); err != nil {
 		return nil, err
+	}
+	if bound && won {
+		_ = ctx.Connection.SendCallback("onUpdatePet", main.ID, "binded", 1)
 	}
 	h.logger.Info("pets fused", zap.Int64("character_id", characterID), zap.Int64("pet_id", main.ID), zap.Int("materials", len(materials)), zap.Bool("won", won))
 	return map[string]interface{}{"flag": won, "pid": main.ID, "grow": main.GrowRate}, nil

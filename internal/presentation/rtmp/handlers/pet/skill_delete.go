@@ -85,6 +85,7 @@ func (h *Handler) PetDelSkill(ctx *rtmp.RPCContext, args []interface{}) (interfa
 			return map[string]interface{}{"success": false}, nil
 		}
 		if errors.Is(err, apppet.ErrPetSkillDeleteItemRequired) {
+			_ = ctx.Connection.SendCallback("onSystemSay", "Cần 1 Thuốc Tẩy Kỹ Năng Pet trong túi đồ.")
 			return map[string]interface{}{"success": false}, nil
 		}
 		return rtmp.ErrorToResponse(err), nil

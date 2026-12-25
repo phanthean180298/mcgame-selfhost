@@ -52,8 +52,11 @@ func TestFusionStaysInNextColor(t *testing.T) {
 	if _, ok := FusionOdds(4, 0); ok {
 		t.Fatal("orange pet fused")
 	}
-	if odds, _ := FusionOdds(3, 9); odds != 37 {
+	if odds, _ := FusionOdds(3, 7); odds != 37 {
 		t.Fatalf("vip odds %d", odds)
+	}
+	if odds, _ := FusionOdds(2, 7); odds != 50 {
+		t.Fatalf("vip bonus given to a blue pet: %d", odds)
 	}
 	if odds, ok := SeniorOdds(2, 10); !ok || odds != 100 {
 		t.Fatalf("senior odds %d", odds)

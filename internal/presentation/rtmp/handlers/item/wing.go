@@ -211,7 +211,7 @@ func (h *Handler) joinWings(ctx *rtmp.RPCContext, args []interface{}, rateOf fun
 	}
 	color := appitem.WingColor(main)
 	if color >= wingJoinRightFrom {
-		rate += h.wingJoinBonus(ctx, characterID)
+		rate += h.vipRightValue(ctx, characterID, wingJoinRightID)
 	}
 	templateID, bound := main.TemplateID, main.IsBound
 	if pick := rand.Intn(len(others) + 1); pick > 0 {
@@ -272,12 +272,12 @@ func (h *Handler) wingsToJoin(ctx *rtmp.RPCContext, characterID, mainID int64, r
 	return wings, len(wings) > 0
 }
 
-func (h *Handler) wingJoinBonus(ctx *rtmp.RPCContext, characterID int64) int {
+func (h *Handler) vipRightValue(ctx *rtmp.RPCContext, characterID int64, rightID int) int {
 	char, err := h.charService.GetByID(ctx.Context, characterID)
 	if err != nil || char == nil || h.gameData == nil {
 		return 0
 	}
-	right := h.gameData.GetPmRight(wingJoinRightID)
+	right := h.gameData.GetPmRight(rightID)
 	if right == nil {
 		return 0
 	}

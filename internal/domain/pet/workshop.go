@@ -110,12 +110,12 @@ func (p *Pet) ClearStars() {
 
 func (p *Pet) starGrowthBonus() float64 { return starGrowth[p.UpgradeNum] }
 
-func FusionOdds(color, vip int) (int, bool) {
+func FusionOdds(color, vipBonus int) (int, bool) {
 	if color < 0 || color >= len(fusionOdds) {
 		return 0, false
 	}
 	if color == purpleGrowth {
-		return fusionOdds[color] + min(max(vip, 0), 7), true
+		return fusionOdds[color] + vipBonus, true
 	}
 	return fusionOdds[color], true
 }
