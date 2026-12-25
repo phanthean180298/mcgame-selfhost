@@ -81,3 +81,10 @@ func (s *Service) checkMoveSlots(ctx context.Context, it *item.Item, toSlotType 
 	}
 	return nil
 }
+
+func timedEndOf(it *item.Item) int64 {
+	if !it.IsTimed() {
+		return 0
+	}
+	return it.TimedEnd().UnixMilli()
+}

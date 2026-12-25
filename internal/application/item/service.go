@@ -990,9 +990,7 @@ func (s *Service) MoveItemPartial(ctx context.Context, charID int64, itemID int6
 		}
 	} else {
 		// New Item logic (Splitting)
-		newItem := item.NewItem(charID, it.TemplateID, it.ItemType, toSlotType, toSlotIndex)
-		newItem.StackCount = count
-		newItem.IsBound = it.IsBound
+		newItem := it.SplitOff(toSlotType, toSlotIndex, count)
 
 		if err := s.itemRepo.Create(ctx, newItem); err != nil {
 			// Handle race condition: Unique constraint violation (23505)
@@ -1395,6 +1393,7 @@ type bagSortKey struct {
 	itemType   item.ItemType
 	isBound    bool
 	colorCode  int
+	end        int64
 }
 
 type bagSortState struct {
@@ -1424,6 +1423,7 @@ func (s *Service) mergeBagSortItems(ctx context.Context, items []*item.Item) ([]
 				itemType:   it.ItemType,
 				isBound:    it.IsBound,
 				colorCode:  s.resolveItemColorCode(it.TemplateID, it.ItemType, it.ColorCode),
+				end:        timedEndOf(it),
 			},
 		})
 	}
@@ -1442,6 +1442,9 @@ func (s *Service) mergeBagSortItems(ctx context.Context, items []*item.Item) ([]
 		}
 		if left.key.colorCode != right.key.colorCode {
 			return left.key.colorCode < right.key.colorCode
+		}
+		if left.key.end != right.key.end {
+			return left.key.end < right.key.end
 		}
 		if left.item.SlotIndex != right.item.SlotIndex {
 			return left.item.SlotIndex < right.item.SlotIndex

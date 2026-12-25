@@ -119,7 +119,8 @@ func (i *Item) CanStack(other *Item) bool {
 	return i.TemplateID == other.TemplateID &&
 		i.IsBound == other.IsBound &&
 		i.SlotType == other.SlotType &&
-		i.ColorCode == other.ColorCode
+		i.ColorCode == other.ColorCode &&
+		i.sameEnd(other)
 }
 
 func (i *Item) IsEquipped() bool {

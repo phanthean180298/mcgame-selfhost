@@ -211,8 +211,8 @@ func (h *Handler) EquipOff(ctx *rtmp.RPCContext, args []interface{}) (interface{
 
 	unequipped, err := h.itemService.UnequipItem(ctx.Context, characterID, targetSlot)
 	if err != nil {
-		h.logger.Error("Failed to unequip item", zap.Error(err))
-		return nil, err
+		h.logger.Warn("Failed to unequip item", zap.Error(err))
+		return rtmp.ErrorToResponse(err), nil
 	}
 	if unequipID == -1 {
 		unequipID = unequipped.ID
@@ -229,9 +229,10 @@ func (h *Handler) EquipOff(ctx *rtmp.RPCContext, args []interface{}) (interface{
 
 	if len(args) >= 2 {
 		if toSid, ok := args[1].(float64); ok && int(toSid) != -1 {
-			_, toIndex := domainitem.ParseSID(int(toSid))
-			err = h.itemService.MoveItem(ctx.Context, characterID, unequipped.ID, domainitem.SlotTypeBag, toIndex)
-			if err == nil {
+			toType, toIndex := domainitem.ParseSID(int(toSid))
+			taken, _ := h.itemService.GetItemInSlot(ctx.Context, characterID, toType, toIndex)
+			if toType == domainitem.SlotTypeBag && taken == nil &&
+				h.itemService.MoveItem(ctx.Context, characterID, unequipped.ID, toType, toIndex) == nil {
 				unequipped.SlotIndex = toIndex
 			}
 		}

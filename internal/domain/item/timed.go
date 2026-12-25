@@ -5,6 +5,7 @@
 package item
 
 import (
+	"maps"
 	"strconv"
 	"time"
 )
@@ -50,4 +51,18 @@ func (i *Item) TimedEnd() time.Time {
 
 func (i *Item) IsTimeOver(now time.Time) bool {
 	return i.IsTimed() && !now.Before(i.TimedEnd())
+}
+
+func (i *Item) sameEnd(other *Item) bool {
+	return !i.IsTimed() || i.TimedEnd().Equal(other.TimedEnd())
+}
+
+func (i *Item) SplitOff(slotType SlotType, slotIndex, count int) *Item {
+	part := NewItem(i.CharacterID, i.TemplateID, i.ItemType, slotType, slotIndex)
+	part.StackCount, part.IsBound, part.ColorCode = count, i.IsBound, i.ColorCode
+	maps.Copy(part.Properties, i.Properties)
+	if i.IsTimed() {
+		part.Properties[timedEndKey] = strconv.FormatInt(i.TimedEnd().UnixMilli(), 10)
+	}
+	return part
 }

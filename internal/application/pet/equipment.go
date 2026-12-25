@@ -59,7 +59,7 @@ func (s *Service) EquipPetItem(ctx context.Context, charID int64, petID int64, i
 	if item == nil || item.CharacterID != charID {
 		return nil, pkgerrors.ErrItemNotOwned
 	}
-	if !item.IsEquipment() || item.SlotType != domainitem.SlotTypeBag {
+	if !item.IsEquipment() || (item.SlotType != domainitem.SlotTypeBag && item.SlotType != domainitem.SlotTypePetItemBag) {
 		return nil, pkgerrors.ErrCannotEquip
 	}
 
@@ -139,14 +139,14 @@ func (s *Service) EquipPetItem(ctx context.Context, charID int64, petID int64, i
 	item.MoveTo(domainitem.SlotTypePetEquipped, targetSlotIndex)
 
 	if displaced != nil {
-		if err := s.itemRepo.MoveItem(ctx, displaced.ID, domainitem.SlotTypeBag, itemSnapshot.SlotIndex); err != nil {
+		if err := s.itemRepo.MoveItem(ctx, displaced.ID, itemSnapshot.SlotType, itemSnapshot.SlotIndex); err != nil {
 			_ = s.itemRepo.MoveItem(ctx, item.ID, itemSnapshot.SlotType, itemSnapshot.SlotIndex)
 			item.MoveTo(itemSnapshot.SlotType, itemSnapshot.SlotIndex)
 			_ = s.itemRepo.MoveItem(ctx, displaced.ID, displacedSnapshot.SlotType, displacedSnapshot.SlotIndex)
 			displaced.MoveTo(displacedSnapshot.SlotType, displacedSnapshot.SlotIndex)
 			return nil, err
 		}
-		displaced.MoveTo(domainitem.SlotTypeBag, itemSnapshot.SlotIndex)
+		displaced.MoveTo(itemSnapshot.SlotType, itemSnapshot.SlotIndex)
 	}
 
 	p.SetEquipmentItemID(slot, item.ID)

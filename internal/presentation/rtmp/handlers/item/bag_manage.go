@@ -30,22 +30,20 @@ func (h *Handler) DropItem(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		return nil, pkgerrors.ErrUnauthorized
 	}
 
-	var passHash string
+	passHash := ""
 	if len(args) >= 2 {
-		var ok bool
-		passHash, ok = args[1].(string)
-		if !ok || passHash == "" {
-			h.logger.Warn("DropItem: missing secondary password", zap.Int64("character_id", characterID))
-			return rtmp.ErrorToResponse(pkgerrors.ErrUnauthorized), nil
+		passHash, _ = args[1].(string)
+	}
+	if passHash == "" {
+		h.logger.Warn("DropItem: missing secondary password", zap.Int64("character_id", characterID))
+		return rtmp.ErrorToResponse(pkgerrors.ErrUnauthorized), nil
+	}
+	if err := rtmputils.VerifySecondaryPassword(ctx.Context, h.accountRepo, ctx.AccountID, passHash); err != nil {
+		h.logger.Warn("DropItem: secondary password verification failed", zap.Int64("character_id", characterID), zap.Error(err))
+		if notifyErr := rtmputils.NotifySecondaryPasswordFailure(ctx.Connection); notifyErr != nil {
+			h.logger.Error("DropItem: failed to notify client about secondary password failure", zap.Error(notifyErr))
 		}
-
-		if err := rtmputils.VerifySecondaryPassword(ctx.Context, h.accountRepo, ctx.AccountID, passHash); err != nil {
-			h.logger.Warn("DropItem: secondary password verification failed", zap.Int64("character_id", characterID), zap.Error(err))
-			if notifyErr := rtmputils.NotifySecondaryPasswordFailure(ctx.Connection); notifyErr != nil {
-				h.logger.Error("DropItem: failed to notify client about secondary password failure", zap.Error(notifyErr))
-			}
-			return rtmp.ErrorToResponse(pkgerrors.ErrUnauthorized), nil
-		}
+		return rtmp.ErrorToResponse(pkgerrors.ErrUnauthorized), nil
 	}
 
 	it, err := h.itemService.GetItemByID(ctx.Context, characterID, itemID)
@@ -64,10 +62,8 @@ func (h *Handler) DropItem(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		zap.Int("from_sid", fromSid),
 		zap.Int64("item_id", itemID))
 
-	if passHash != "" {
-		if err := rtmputils.CacheSecondaryPassword(ctx.Connection, passHash); err != nil {
-			h.logger.Error("DropItem: failed to sync client password", zap.Error(err))
-		}
+	if err := rtmputils.CacheSecondaryPassword(ctx.Connection, passHash); err != nil {
+		h.logger.Error("DropItem: failed to sync client password", zap.Error(err))
 	}
 
 	ctx.Connection.SendCallback("onDelCharactorSlot", float64(itemID), fromSid)
