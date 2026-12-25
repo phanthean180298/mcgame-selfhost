@@ -793,6 +793,18 @@ func (c *Character) AllocateAttribute(attr string) bool {
 	return true
 }
 
+func (c *Character) ResetAttributes() bool {
+	spent := c.AptStrength + c.AptAgility + c.AptStamina + c.AptIntelligence + c.AptEnergy
+	if spent <= 0 {
+		return false
+	}
+	c.AptStrength, c.AptAgility, c.AptStamina, c.AptIntelligence, c.AptEnergy = 0, 0, 0, 0, 0
+	c.AttrPoints += spent
+	c.DistributedAttrPoints = max(c.DistributedAttrPoints-spent, 0)
+	c.RecalculateStats()
+	return true
+}
+
 func guideLogToDTOMap(guideLog map[int]bool) map[string]bool {
 	if len(guideLog) == 0 {
 		return map[string]bool{}

@@ -107,6 +107,8 @@ func (h *Handler) CheckBattleOnMove(ctx *rtmp.RPCContext, args []interface{}) (i
 			encounterRate = normalizeEncounterRate(mapTemplate.BasicBattleRate)
 		}
 	}
+	rules := h.encounterRules(ctx.Context, characterID)
+	encounterRate = rateWithBooks(encounterRate, rules)
 	if encounterRate <= 0 {
 		return map[string]interface{}{
 			"success":     true,
@@ -143,6 +145,9 @@ func (h *Handler) CheckBattleOnMove(ctx *rtmp.RPCContext, args []interface{}) (i
 			enemyCount := h.getEnemyCountForPlayers(playerCount)
 			if enemyCount > len(normalCreatures) {
 				enemyCount = len(normalCreatures)
+			}
+			if rules.Full {
+				enemyCount = fullEncounterEnemies
 			}
 
 			selectedMapCreatures := h.selectRandomMapCreatures(normalCreatures, enemyCount)

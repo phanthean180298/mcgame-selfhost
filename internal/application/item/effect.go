@@ -36,6 +36,7 @@ type ItemEffectResult struct {
 	GrantedItems         []*GrantedItemResult
 	Pets                 []*domainpet.Pet
 	UpdatedPets          []*domainpet.Pet
+	PetsLeveled          bool
 	GiftBox              *GiftBoxData
 	TempBagItems         []*TempBagItemData
 	GrantedTitles        []GrantedTitleResult

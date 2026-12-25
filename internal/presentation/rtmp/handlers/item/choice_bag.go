@@ -2,10 +2,12 @@
 // before the first reward is given, and comes back if that reward cannot be given. The client keeps
 // the position of every choice for the whole dialog, so a taken choice becomes an empty place instead
 // of moving the others. Picks that are paid for but not taken yet are offered again when the player
-// opens another choice bag. Items without an effect answer with a note from here too.
+// opens another choice bag. Items without an effect answer with a note from here too, and the call then
+// ends without an error, because the connection would show the error's English text next to the note.
 package item
 
 import (
+	"errors"
 	"strconv"
 
 	appitem "mcgame-server/internal/application/item"
@@ -23,25 +25,40 @@ const (
 	noteNotInBattle    = "Vật phẩm này không dùng được khi chiến đấu."
 	noteNoMore         = "Không thể dùng thêm vật phẩm này lúc này."
 	noteBagFull        = "Túi đã đầy."
+	noteLevelTooLow    = "Cấp độ không đủ!"
+	targetIsPet        = 2
 	choiceTablePet     = 12
 	choiceTableEquip   = 19
 	choiceRefused      = -1
 	choiceBagsFinished = 0
 )
 
-func (h *Handler) noticeCannotUse(ctx *rtmp.RPCContext, err error, templateID int) {
-	if pkgerrors.Is(err, pkgerrors.ErrCannotStack) {
-		_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", noteNoMore)
-		return
-	}
-	if !pkgerrors.Is(err, pkgerrors.ErrCannotUseItem) {
-		return
-	}
-	note := noteNotUsableYet
-	if appitem.IsBattleMedicine(templateID) {
-		note = noteOnlyInBattle
+func (h *Handler) noticeCannotUse(ctx *rtmp.RPCContext, err error, templateID int) bool {
+	note := cannotUseNote(err, templateID)
+	if note == "" {
+		return false
 	}
 	_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", note)
+	return true
+}
+
+func cannotUseNote(err error, templateID int) string {
+	var refusal appitem.UseRefusal
+	switch {
+	case errors.As(err, &refusal):
+		return refusal.Error()
+	case pkgerrors.Is(err, pkgerrors.ErrInventoryFull):
+		return noteBagFull
+	case pkgerrors.Is(err, pkgerrors.ErrInsufficientLevel):
+		return noteLevelTooLow
+	case pkgerrors.Is(err, pkgerrors.ErrCannotStack):
+		return noteNoMore
+	case pkgerrors.Is(err, pkgerrors.ErrCannotUseItem) && appitem.IsBattleMedicine(templateID):
+		return noteOnlyInBattle
+	case pkgerrors.Is(err, pkgerrors.ErrCannotUseItem):
+		return noteNotUsableYet
+	}
+	return ""
 }
 
 func (h *Handler) offerChoices(ctx *rtmp.RPCContext, characterID int64, bag *domainitem.Item, box *appitem.GiftBoxData) {

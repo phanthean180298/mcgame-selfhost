@@ -3,6 +3,7 @@
 package item
 
 import (
+	"slices"
 	"testing"
 
 	domainpet "mcgame-server/internal/domain/pet"
@@ -24,11 +25,31 @@ func (r *handlerCallbackRecorder) SendCallback(method string, args ...interface{
 	return nil
 }
 
+func (r *handlerCallbackRecorder) keepLife() {
+	r.calls = slices.DeleteFunc(r.calls, func(c callbackCall) bool {
+		return c.method != "onAddPet" && (len(c.args) < 2 || c.args[1] != "life")
+	})
+}
+
+func TestSendUpdatedPetCallbacks_LevelIsSentAfterGrowth(t *testing.T) {
+	for _, leveled := range []bool{false, true} {
+		recorder := &handlerCallbackRecorder{}
+		sendUpdatedPetCallbacks(recorder, []*domainpet.Pet{{ID: 7, Level: 12}}, leveled)
+		sent := slices.ContainsFunc(recorder.calls, func(c callbackCall) bool {
+			return c.method == "onUpdatePet" && c.args[1] == "level" && c.args[2] == "12"
+		})
+		if sent != leveled {
+			t.Errorf("leveled %v: level sent %v", leveled, sent)
+		}
+	}
+}
+
 func TestSendUpdatedPetCallbacks_UsesOnUpdatePetNotOnAddPet(t *testing.T) {
 	pets := []*domainpet.Pet{{ID: 42, Life: 7500}}
 	recorder := &handlerCallbackRecorder{}
 
-	sendUpdatedPetCallbacks(recorder, pets)
+	sendUpdatedPetCallbacks(recorder, pets, false)
+	recorder.keepLife()
 
 	if len(recorder.calls) != 1 {
 		t.Fatalf("expected 1 callback, got %d", len(recorder.calls))
@@ -55,7 +76,8 @@ func TestSendUpdatedPetCallbacks_NilPetIsSkipped(t *testing.T) {
 	pets := []*domainpet.Pet{nil, {ID: 10, Life: 3000}}
 	recorder := &handlerCallbackRecorder{}
 
-	sendUpdatedPetCallbacks(recorder, pets)
+	sendUpdatedPetCallbacks(recorder, pets, false)
+	recorder.keepLife()
 
 	if len(recorder.calls) != 1 {
 		t.Fatalf("expected 1 callback (nil skipped), got %d", len(recorder.calls))
@@ -70,7 +92,7 @@ func TestSendUpdatedPetCallbacks_NilPetIsSkipped(t *testing.T) {
 
 func TestSendUpdatedPetCallbacks_EmptyListNoCallbacks(t *testing.T) {
 	recorder := &handlerCallbackRecorder{}
-	sendUpdatedPetCallbacks(recorder, nil)
+	sendUpdatedPetCallbacks(recorder, nil, false)
 	if len(recorder.calls) != 0 {
 		t.Fatalf("expected 0 callbacks for nil list, got %d", len(recorder.calls))
 	}
@@ -83,7 +105,7 @@ func TestSendUpdatedPetCallbacks_NilSenderNoopSafe(t *testing.T) {
 		}
 	}()
 	pets := []*domainpet.Pet{{ID: 1, Life: 1000}}
-	sendUpdatedPetCallbacks(nil, pets)
+	sendUpdatedPetCallbacks(nil, pets, false)
 }
 
 func TestSendUpdatedPetCallbacks_MultipleUpdatedPets(t *testing.T) {
@@ -93,7 +115,8 @@ func TestSendUpdatedPetCallbacks_MultipleUpdatedPets(t *testing.T) {
 	}
 	recorder := &handlerCallbackRecorder{}
 
-	sendUpdatedPetCallbacks(recorder, pets)
+	sendUpdatedPetCallbacks(recorder, pets, false)
+	recorder.keepLife()
 
 	if len(recorder.calls) != 2 {
 		t.Fatalf("expected 2 callbacks, got %d", len(recorder.calls))

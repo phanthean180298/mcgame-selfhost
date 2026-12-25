@@ -33,7 +33,7 @@ func TestItemHandler_UseItem_SinglePetGiftDoesNotQueueMultiSelect(t *testing.T) 
 	giftItem := &domainitem.Item{
 		ID:          301,
 		CharacterID: char.ID,
-		TemplateID:  5002,
+		TemplateID:  990002,
 		ItemType:    domainitem.ItemTypeConsumable,
 		SlotType:    domainitem.SlotTypeBag,
 		SlotIndex:   0,
@@ -42,7 +42,7 @@ func TestItemHandler_UseItem_SinglePetGiftDoesNotQueueMultiSelect(t *testing.T) 
 
 	handler, ctx := buildItemTestHandler(t, char, giftItem)
 	loadItemHandlerGiftTemplate(t, handler, models.ItemTemplateTemplate{
-		ID:          5002,
+		ID:          990002,
 		Name:        "Tui Qua Kim Nguu",
 		Type:        550,
 		UseType:     1,

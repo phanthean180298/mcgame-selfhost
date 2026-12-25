@@ -1,4 +1,4 @@
-// Items that start a long buff: food and experience books. The buff rows hold the strength; how long it
+// Items that start a long buff: food, experience books and encounter books. The buff rows hold the strength; how long it
 // lasts is stated only in the item's original text (the info column), so it is written here. Food without
 // a buff of its own name uses the buff with the same icon or the same stated numbers. Food that states no
 // length, food for pets, and food against ghosts are left out, so their use is refused.
@@ -71,6 +71,18 @@ var expBooks = map[int]longBuffRule{
 	1143: {buffID: appbuff.ExpFivefold, length: 3 * time.Hour},
 	2274: {buffID: appbuff.PetExpTriple, length: time.Hour},
 	2275: {buffID: appbuff.PetExpTriple, length: 3 * time.Hour},
+}
+
+var encounterBooks = map[int]longBuffRule{
+	327:  {buffID: appbuff.NoEncounter, length: quarterHour},
+	328:  {buffID: appbuff.SureEncounter, length: quarterHour},
+	329:  {buffID: appbuff.SureEncounter, length: time.Hour},
+	2053: {buffID: appbuff.EncounterInPlace, length: quarterHour},
+	1857: {buffID: appbuff.EncounterInPlace, length: time.Hour},
+	1872: {buffID: appbuff.EncounterInPlace, length: 3 * time.Hour},
+	1873: {buffID: appbuff.EncounterInPlace, length: 6 * time.Hour},
+	2055: {buffID: appbuff.FullEncounter, length: quarterHour},
+	2056: {buffID: appbuff.FullEncounter, length: time.Hour},
 }
 
 func foodRule(templateID int) (longBuffRule, bool) {

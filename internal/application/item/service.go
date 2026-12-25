@@ -73,6 +73,7 @@ type Service struct {
 	runeGranter         RuneGranter
 	fairyGranter        FairyGranter
 	recipeLearner       RecipeLearner
+	medicine            medicineSources
 	charBonusProvider   CharacterBonusProvider
 	extraBonusProviders []CharacterBonusProvider
 	gameDataRec         *gamedata.Manager
@@ -141,7 +142,7 @@ func (s *Service) initEffectHandlers() {
 
 	s.typeHandlers = map[int]ItemEffectHandler{
 		500: &scrollEffectHandler{service: s},
-		501: &potionEffectHandler{},
+		501: &medicineEffectHandler{service: s},
 		502: &foodEffectHandler{service: s},
 		503: &gemSocketHandler{itemService: s},
 		504: &starStoneEffectHandler{itemService: s},
@@ -1096,7 +1097,7 @@ func (s *Service) UseItem(ctx context.Context, char *character.Character, itemID
 	if tpl == nil {
 		return nil, nil, pkgerrors.ErrCannotUseItem
 	}
-	if char.Level < int(tpl.ReqLevel) {
+	if char.Level < int(tpl.ReqLevel) && !isPetMedicine(int(tpl.ID)) {
 		return nil, nil, pkgerrors.ErrInsufficientLevel
 	}
 
@@ -1183,6 +1184,7 @@ func (s *Service) effectResultToMap(r *ItemEffectResult) map[string]interface{} 
 	}
 	if len(r.UpdatedPets) > 0 {
 		result["updated_pets"] = r.UpdatedPets
+		result["pets_leveled"] = r.PetsLeveled
 	}
 	if len(r.GrantedItems) > 0 {
 		result["granted_items"] = r.GrantedItems
@@ -1262,7 +1264,11 @@ func (s *Service) UseMultiItem(ctx context.Context, char *character.Character, s
 		tpl = s.gameDataRec.GetItem(it.TemplateID)
 	}
 
-	merged, count, err := s.applyRepeated(ctx, char, it, tpl, count)
+	uctx := &UseContext{TargetType: targetType}
+	if targetType == targetIsPet {
+		uctx.PetID = petID
+	}
+	merged, count, err := s.applyRepeated(ctx, uctx, char, it, tpl, count)
 	if err != nil {
 		return nil, err
 	}

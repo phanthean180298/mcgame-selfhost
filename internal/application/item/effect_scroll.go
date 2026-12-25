@@ -1,6 +1,6 @@
 // Open-sourced by BaoLT
 
-// Scrolls: experience books start a long buff, expansion books open one more page of the bank or the bag
+// Scrolls: experience books and encounter books start a long buff, expansion books open one more page of the bank or the bag
 // or one more pet place, up to the limits in their original text. Return charms and recipe scrolls are
 // handled before this. Any other scroll has no effect yet, so it is refused and stays in the bag.
 package item
@@ -33,6 +33,9 @@ func (h *scrollEffectHandler) Apply(ctx context.Context, uctx *UseContext, char 
 	templateID := int(tpl.ID)
 	if rule, ok := expBooks[templateID]; ok {
 		return h.service.startLongBuff(ctx, char.ID, "exp_book", rule)
+	}
+	if rule, ok := encounterBooks[templateID]; ok {
+		return h.service.startLongBuff(ctx, char.ID, "encounter_book", rule)
 	}
 	return expandPlaces(char, templateID)
 }

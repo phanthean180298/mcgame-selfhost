@@ -53,9 +53,34 @@ var pointItems = map[int]pointGrant{
 	5948: {character.CurrencyMagicCrystalRec, 20},
 	6769: {character.CurrencyEnergyStone, 100},
 	5949: {character.CurrencyMagicCrystalPre, 5},
+	5994: {character.CurrencyMagicCrystalPre, 100},
+	5947: {character.CurrencyMagicCrystalLimit, 200},
+	5993: {character.CurrencyMagicCrystalLimit, 10},
+	4885: {character.CurrencyNpPoint, 500},
+	4674: {character.CurrencyStoneSealPoint, 50},
+	4960: {character.CurrencySoulPoints, 50000},
+	5238: {character.CurrencyDecoSilver, 20},
+	5239: {character.CurrencyDecoSilver, 50},
+	5240: {character.CurrencyDecoSilver, 100},
+	5241: {character.CurrencyDecoSilver, 200},
+	5242: {character.CurrencyDecoSilver, 500},
+	5243: {character.CurrencyDecoSilver, 1000},
+	5288: {character.CurrencyHeiyaoshiPoint, 500},
+	5289: {character.CurrencyHeiyaoshiPoint, 800},
+	6284: {character.CurrencyHeiyaoshiPoint2, 370},
+	6286: {character.CurrencyHeiyaoshiPoint2, 5},
+	5353: {character.CurrencyWarSprite, 50},
+	5354: {character.CurrencyWarSprite, 200},
+	5355: {character.CurrencyWarSprite, 1000},
+	5884: {character.CurrencyMhJingshi, 1},
 }
 
-var soulExpItems = map[int]int64{4839: 100}
+var secondPointGrant = map[int]pointGrant{
+	5354: {character.CurrencyBattleSprite, 60},
+	5355: {character.CurrencyBattleSprite, 200},
+}
+
+var soulExpItems = map[int]int64{4839: 100, 4884: 1000, 4857: 15000}
 
 var medalExpItems = map[int]int{3816: 25, 5114: 125, 5275: 2000}
 
@@ -78,7 +103,15 @@ func (h *pointEffectHandler) CanHandle(tpl *models.ItemTemplateTemplate) bool {
 func (h *pointEffectHandler) Apply(ctx context.Context, uctx *UseContext, char *character.Character, it *domainitem.Item, tpl *models.ItemTemplateTemplate) (*ItemEffectResult, error) {
 	id := int(tpl.ID)
 	if grant, ok := pointItems[id]; ok {
-		return grantPoints(char, grant)
+		result, err := grantPoints(char, grant)
+		if second, both := secondPointGrant[id]; both && err == nil {
+			more, err := grantPoints(char, second)
+			if err != nil {
+				return nil, err
+			}
+			result.absorb(more)
+		}
+		return result, err
 	}
 	if amount, ok := soulExpItems[id]; ok {
 		char.SoulExp += amount

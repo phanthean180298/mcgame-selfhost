@@ -109,18 +109,16 @@ func (h *Handler) UseItem(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 		BookLearned: pendingBookUse != nil,
 	}
 	if targetID > 0 && h.gameData != nil {
-		if tpl := h.gameData.GetItem(it.TemplateID); tpl != nil && int(tpl.Type) == 507 {
+		if tpl := h.gameData.GetItem(it.TemplateID); tpl != nil && (int(tpl.Type) == 507 || targetType == targetIsPet) {
 			uctx.PetID = targetID
 		}
 	}
 	usedItem, result, err := h.itemService.UseItem(ctx.Context, char, it.ID, uctx)
 	if err != nil {
 		h.rollbackBookUse(ctx.Context, characterID, pendingBookUse)
-		if pkgerrors.Is(err, pkgerrors.ErrInsufficientLevel) {
-			ctx.Connection.SendCallback("onSystemMidMsgOrNote", "Cấp độ không đủ!")
+		if h.noticeCannotUse(ctx, err, it.TemplateID) {
 			return nil, nil
 		}
-		h.noticeCannotUse(ctx, err, it.TemplateID)
 		return rtmp.ErrorToResponse(err), nil
 	}
 
@@ -215,7 +213,9 @@ func (h *Handler) UseMultiItem(ctx *rtmp.RPCContext, args []interface{}) (interf
 
 	result, err := h.itemService.UseMultiItem(ctx.Context, char, slotID, num, targetType, petID)
 	if err != nil {
-		h.noticeCannotUse(ctx, err, 0)
+		if h.noticeCannotUse(ctx, err, 0) {
+			return nil, nil
+		}
 		return rtmp.ErrorToResponse(err), nil
 	}
 
@@ -277,7 +277,9 @@ func (h *Handler) ItemToTarget(ctx *rtmp.RPCContext, args []interface{}) (interf
 
 	result, err := h.itemService.UseItemOnTarget(ctx.Context, charID, slotID)
 	if err != nil {
-		h.noticeCannotUse(ctx, err, 0)
+		if h.noticeCannotUse(ctx, err, 0) {
+			return nil, nil
+		}
 		return rtmp.ErrorToResponse(err), nil
 	}
 
@@ -377,7 +379,7 @@ func (h *Handler) sendEffectCallbacks(ctx *rtmp.RPCContext, result map[string]in
 		}
 	}
 	if updatedPets, ok := result["updated_pets"].([]*domainpet.Pet); ok && len(updatedPets) > 0 {
-		sendUpdatedPetCallbacks(ctx.Connection, updatedPets)
+		sendUpdatedPetCallbacks(ctx.Connection, updatedPets, result["pets_leveled"] == true)
 	}
 	if tempItems, ok := result["temp_bag_items"].([]*appitem.TempBagItemData); ok && len(tempItems) > 0 {
 		items := make([]map[string]interface{}, 0, len(tempItems))

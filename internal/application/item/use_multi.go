@@ -8,19 +8,23 @@ package item
 
 import (
 	"context"
+	"slices"
 
 	"mcgame-server/internal/domain/character"
 	"mcgame-server/internal/domain/item"
+	domainpet "mcgame-server/internal/domain/pet"
 	"mcgame-server/internal/gamedata/models"
 	pkgerrors "mcgame-server/pkg/errors"
 )
 
-func (s *Service) applyRepeated(ctx context.Context, char *character.Character, it *item.Item, tpl *models.ItemTemplateTemplate, count int) (*ItemEffectResult, int, error) {
+func (s *Service) applyRepeated(ctx context.Context, uctx *UseContext, char *character.Character, it *item.Item, tpl *models.ItemTemplateTemplate, count int) (*ItemEffectResult, int, error) {
 	merged := NewEffectResult()
 	if tpl == nil {
 		return nil, 0, pkgerrors.ErrCannotUseItem
 	}
-	uctx := &UseContext{}
+	if char.Level < int(tpl.ReqLevel) && !isPetMedicine(int(tpl.ID)) {
+		return nil, 0, pkgerrors.ErrInsufficientLevel
+	}
 	uctx.EffectiveMaxHP, uctx.EffectiveMaxMP = s.EffectiveMax(ctx, char)
 	for used := 0; used < count; used++ {
 		step, err := s.applyItemEffect(ctx, uctx, char, it, tpl)
@@ -43,7 +47,11 @@ func (r *ItemEffectResult) absorb(step *ItemEffectResult) {
 	r.MPRestored += step.MPRestored
 	r.GrantedItems = append(r.GrantedItems, step.GrantedItems...)
 	r.Pets = append(r.Pets, step.Pets...)
-	r.UpdatedPets = append(r.UpdatedPets, step.UpdatedPets...)
+	r.PetsLeveled = r.PetsLeveled || step.PetsLeveled
+	for _, pet := range step.UpdatedPets {
+		r.UpdatedPets = slices.DeleteFunc(r.UpdatedPets, func(old *domainpet.Pet) bool { return old.ID == pet.ID })
+		r.UpdatedPets = append(r.UpdatedPets, pet)
+	}
 	r.TempBagItems = append(r.TempBagItems, step.TempBagItems...)
 	r.GrantedTitles = append(r.GrantedTitles, step.GrantedTitles...)
 	r.GrantedSkillIDs = append(r.GrantedSkillIDs, step.GrantedSkillIDs...)

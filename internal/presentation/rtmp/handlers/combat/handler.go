@@ -30,6 +30,7 @@ type eventMonsters interface {
 }
 
 type Handler struct {
+	encounterBooks      EncounterBooks
 	eventMonsters       eventMonsters
 	spectators          sync.Map
 	combatService       *appcombat.Service

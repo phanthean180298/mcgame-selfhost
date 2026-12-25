@@ -126,7 +126,7 @@ func TestUseItem_SinglePetGiftBoxReturnsInventoryFullWhenPetSlotsFull(t *testing
 
 	manager := gamedata.NewManager(nil, logger)
 	loadItemTemplate(t, manager, models.ItemTemplateTemplate{
-		ID:          5002,
+		ID:          990002,
 		Name:        "Tui Qua Kim Nguu",
 		Type:        550,
 		UseType:     1,
@@ -144,7 +144,7 @@ func TestUseItem_SinglePetGiftBoxReturnsInventoryFullWhenPetSlotsFull(t *testing
 	item := &domainitem.Item{
 		ID:          15,
 		CharacterID: 1,
-		TemplateID:  5002,
+		TemplateID:  990002,
 		ItemType:    domainitem.ItemTypeConsumable,
 		SlotType:    domainitem.SlotTypeBag,
 		SlotIndex:   0,
@@ -171,7 +171,7 @@ func TestUseItem_SinglePetGiftBoxAutoContractsAfterPetServiceWiring(t *testing.T
 
 	manager := gamedata.NewManager(nil, logger)
 	loadItemTemplate(t, manager, models.ItemTemplateTemplate{
-		ID:          5002,
+		ID:          990002,
 		Name:        "Tui Qua Kim Nguu",
 		Type:        550,
 		UseType:     1,
@@ -194,7 +194,7 @@ func TestUseItem_SinglePetGiftBoxAutoContractsAfterPetServiceWiring(t *testing.T
 	item := &domainitem.Item{
 		ID:          14,
 		CharacterID: 1,
-		TemplateID:  5002,
+		TemplateID:  990002,
 		ItemType:    domainitem.ItemTypeConsumable,
 		SlotType:    domainitem.SlotTypeBag,
 		SlotIndex:   0,

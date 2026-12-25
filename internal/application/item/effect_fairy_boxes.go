@@ -1,13 +1,11 @@
 // Open-sourced by BaoLT
 
-// Boxes for the fairies whose contents the item text states: the Casper and the Death
-// fairy, a random fairy card, three fairy fruits with odds 20, 30 and 50, and the bag
+// Boxes for the fairies whose contents the item text states: one named fairy, a random fairy card, three fairy fruits with odds 20, 30 and 50, and the bag
 // that lets the player choose one of two fairy skill books.
 package item
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"mcgame-server/internal/domain/character"
@@ -23,9 +21,12 @@ const (
 	oddsTotal          = 100
 )
 
-var ErrFairyBoxLevel = errors.New("Cần đạt cấp 80 để mở túi quà này")
+const ErrFairyBoxLevel = UseRefusal("Cần đạt cấp 80 để mở túi quà này")
 
-var fairyBoxes = map[int]int{4010: 10, 4030: 11}
+var fairyBoxes = map[int]int{
+	3394: 2, 3395: 3, 3396: 4, 3397: 5, 3398: 6, 3609: 7, 3817: 8, 3818: 9,
+	4010: 10, 4030: 11, 6609: 12, 6610: 13, 6611: 14,
+}
 
 type oddsRow struct{ item, count, odds int }
 
