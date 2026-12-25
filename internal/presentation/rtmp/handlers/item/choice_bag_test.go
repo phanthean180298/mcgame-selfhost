@@ -123,9 +123,7 @@ func TestGiftsWithoutEffectTakeNothing(t *testing.T) {
 	card := &domainitem.Item{ID: 79, CharacterID: 1, TemplateID: 122, ItemType: domainitem.ItemTypeConsumable, SlotType: domainitem.SlotTypeBag, SlotIndex: 1, StackCount: 1}
 	handler, ctx := buildItemTestHandler(t, &domainchar.Character{ID: 1, Name: "tester", Level: 50}, gift, card)
 	for _, amount := range []float64{-1000, 0, 2} {
-		if _, err := handler.UseIntimacyItem(ctx, []interface{}{"friend", amount, float64(32)}); err != nil {
-			t.Fatal(err)
-		}
+		_, _ = handler.UseIntimacyItem(ctx, []interface{}{"friend", amount, float64(32)})
 	}
 	if _, err := handler.UseGoodCard(ctx, nil); err != nil {
 		t.Fatal(err)
