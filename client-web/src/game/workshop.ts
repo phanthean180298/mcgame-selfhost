@@ -13,7 +13,7 @@ export type Recipe = readonly [id: number, name: string, type: number, level: nu
 /** How many holes a piece can have, and whether its kind comes with a soul. */
 export type GearRow = readonly [holes: number, soul: 0 | 1];
 export type GemRow = readonly [next: number, gold: number];
-export type GuideName = "star" | "gem" | "mix" | "grow" | "hole" | "soul" | "petStar" | "petLevel" | "petColor" | "petBind" | "magicLevel" | "magicApart" | "magicRepair" | "magicRefine" | "magicSkill" | "magicMove" | "magicReset" | "magicRank" | WingGuide | RefitGuide;
+export type GuideName = "star" | "gem" | "mix" | "grow" | "hole" | "soul" | "petStar" | "petLevel" | "petColor" | "petBind" | "petReset" | "magicLevel" | "magicApart" | "magicRepair" | "magicRefine" | "magicSkill" | "magicMove" | "magicReset" | "magicRank" | WingGuide | RefitGuide;
 export type RefitGuide = "level" | "quality" | "name" | "element" | "bind" | "apart" | "sublime" | "sublimeElement" | "petSublime" | "petElement";
 export type WingGuide = "wingJoin" | "wingRoll" | "wingBind" | "wingHole" | "wingStar" | "featherUp" | "featherSet" | "featherMix";
 export interface Craft {

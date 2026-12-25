@@ -1,28 +1,28 @@
 /** Changing the gear of pets, with the list of the original: stars, level, colour, bound numbers and new numbers. */
 import type { Owned } from "../game/items.ts";
-import { bagOf } from "../game/workshop.ts";
-import { petGearOf, petPrice, PetWorkshop, type PetWork, type Price, type Reroll } from "../game/workshopPet.ts";
-import { label, numbers, sample, type Bench, type Page } from "./bench.ts";
+import { bagOf, type GuideName } from "../game/workshop.ts";
+import { petGearOf, petPrice, PetWorkshop, type PetWork, type Price } from "../game/workshopPet.ts";
+import { cyan, label, numbers, sample, type Bench, type Page } from "./bench.ts";
 import { number } from "./data.ts";
+import { bonusWords } from "./itemView.ts";
 import { at } from "./original.ts";
-import { middle, starWork, toolsOf, worksPage, type Draw, type GearPlace } from "./workshopParts.ts";
+import { PET_STARS, starWork, toolsOf, worksPage, type Draw, type GearPlace } from "./workshopParts.ts";
 import { sublimeWorks } from "./workshopSublime.ts";
 
 const WORKS = ["Thăng tinh", "Thăng cấp", "Đổi màu", "Đổi khóa", "Tái thiết lập thuộc tính", "Th.hoa TB Pet", "Đổi khắc chế"];
-const COLORS = ["trắng", "lục", "lam", "tím", "cam"];
 
 export function petPage(bench: Bench, narrow: boolean): Page {
   const { craft, session } = bench;
   const pets = new PetWorkshop(bench.work);
   let [gear, material] = [0, 0];
-  let rolled: { readonly what: "bind" | "reroll"; readonly gear: number; readonly news: Reroll } | undefined;
   const draw = (): void => page.draw();
+  const guide = (name: GuideName): HTMLElement => bench.guide(name, 115, 70, 355, 100);
   const { chosenOf, thingPlace } = toolsOf(bench, draw);
   const own = (): Owned | undefined => petGearOf(session.things, craft, true).find(({ id }) => id === gear);
   const placeFor = (worn: boolean): GearPlace => (piece, left, top) =>
-    bench.place("Trang bị pet", piece, left, top, (from) => bench.pick("Trang bị pet", petGearOf(session.things, craft, worn), from, (one) => { [gear, material, rolled] = [one?.id ?? 0, 0, undefined]; draw(); }, piece !== undefined));
+    bench.place("Trang bị pet", piece, left, top, (from) => bench.pick("Trang bị pet", petGearOf(session.things, craft, worn), from, (one) => { [gear, material] = [one?.id ?? 0, 0]; draw(); }, piece !== undefined));
   const gearPlace = placeFor(false);
-  const stars = starWork(bench, draw, "petStar", placeFor(true));
+  const stars = starWork(bench, draw, "petStar", placeFor(true), PET_STARS);
 
   /** What all works but the stars need: the price, the material in its place, and whether the work can start. */
   function need(what: PetWork, chosen: Owned | undefined) {
@@ -31,50 +31,41 @@ export function petPage(bench: Bench, narrow: boolean): Page {
     const cost: Price | undefined = typeof price === "object" ? price : undefined;
     const isFit = (one: Owned): boolean => one.template === cost?.item;
     const thing = chosenOf(material, isFit) ?? [...bagOf(session.things, isFit)].sort((one, two) => two.count - one.count)[0];
-    const problem = chosen && !piece ? "Hãy tháo trang bị khỏi pet trước." : typeof price === "string" ? price : !piece ? "Đặt trang bị pet đã khóa vào ô." : !thing || thing.count < cost!.count ? `Cần ${cost!.count} nguyên liệu trong một ô túi.` : "";
+    const problem = chosen && !piece ? "Hãy tháo trang bị khỏi pet trước." : typeof price === "string" ? price : !piece ? "Hãy đặt trang bị pet đã khóa vào ô." : !thing || thing.count < cost!.count ? `Cần ${cost!.count} nguyên liệu trong một ô túi.` : "";
+    /** The place of what is needed, and the place where it is put. */
     const places = (needLeft: number, putLeft: number, top: number): readonly HTMLElement[] => [
-      label("Vật phẩm cần", needLeft - 30, top - 23, 94), bench.place("Vật phẩm cần", cost && sample(false, cost.item, 0, cost.count), needLeft, top, cost && ((from) => bench.show(sample(false, cost.item), from))),
-      label("Đặt vật phẩm", putLeft - 30, top - 23, 94), thingPlace("Vật phẩm", thing, putLeft, top, isFit, (id) => { material = id; })];
-    return { piece, cost, thing, problem, places, silver: `Cần bạc: ${cost ? number.format(cost.silver) : "-"}` };
+      bench.place("Vật phẩm cần", cost && sample(false, cost.item, 0, cost.count), needLeft, top, cost && ((from) => bench.show(sample(false, cost.item), from))), thingPlace("Vật phẩm", thing, putLeft, top, isFit, (id) => { material = id; })];
+    return { piece, cost, thing, problem, places, silver: cost ? number.format(cost.silver) : "", count: cost ? `Cần ${cost.count} vật phẩm` : "" };
   }
 
   const drawLevel: Draw = (chosen) => {
-    const { piece, cost, thing, problem, places, silver } = need("level", chosen);
+    const { piece, cost, thing, problem, places, silver, count } = need("level", chosen);
     const after = piece && cost && { ...piece, id: 0, template: craft.pet[piece.template]![1], bonuses: [], fixed: [] };
     return [
-      bench.guide("petLevel", 144, 10), middle(problem, 70, "short"), label("Trang bị gốc", 39, 119, 94), gearPlace(chosen, 69, 142),
-      label("T.bị đã thăng", 39, 186, 94), bench.place("Trang bị đã thăng", after, 69, 209, after && ((from) => bench.show(after, from))), ...places(167, 266, 177),
-      middle(silver, 254, "soft"),
-      at(bench.action("Thăng", "main", cost !== undefined && !problem, () => bench.run(async () => { await pets.level(piece!.id, thing!.id); bench.tell("Thăng cấp thành công!"); })), 153, 284, 66)];
+      guide("petLevel"), cyan("(Đã khóa)", 145, 179, 100), label("Trang bị gốc", 159, 197, 75), gearPlace(chosen, 179, 217), label("T.bị đã thăng", 158, 261, 77), bench.place("Trang bị đã thăng", after, 179, 284, after && ((from) => bench.show(after, from))),
+      label("Vật phẩm cần", 254, 228, 81), label("Đặt vật phẩm", 351, 228, 90), ...places(277, 376, 251), label(count, 338, 290, 131), cyan("Cần bạc: ", 139, 320), label(silver, 194, 320),
+      bench.action("Thăng", problem || true, 263, 354, 80, () => bench.run(async () => { await pets.level(piece!.id, thing!.id); bench.tell("Thăng cấp thành công!"); }))];
   };
   const drawColor: Draw = (chosen) => {
-    const { piece, cost, thing, problem, places, silver } = need("color", chosen);
+    const { piece, cost, thing, problem, places, silver, count } = need("color", chosen);
     return [
-      bench.guide("petColor", 144, 10), middle(problem || `Từ màu ${COLORS[piece!.color]} lên màu ${COLORS[piece!.color + 1]}. Thất bại chỉ mất nguyên liệu và bạc.`, 92, problem ? "short" : ""),
-      label("Trang bị gốc", 43, 152, 94), gearPlace(chosen, 73, 175), ...places(171, 268, 175), middle(silver, 226, "soft"), middle(`Tỷ lệ thành công: ${cost ? `${cost.rate}%` : "-"}`, 246),
-      at(bench.action("Đổi", "main", cost !== undefined && !problem, () => bench.run(async () => { bench.tell(await pets.color(piece!.id, thing!.id) ? "Đổi màu thành công" : "Đổi màu thất bại"); })), 155, 284, 60)];
+      guide("petColor"), label("Trang bị sửa", 164, 213, 75), gearPlace(chosen, 183, 243), label("Vật phẩm cần", 261, 213, 66), label("Đặt vật phẩm", 356, 213, 91), ...places(281, 378, 243),
+      cyan("(Đã khóa)", 146, 283, 100), label(count, 337, 283, 131), cyan("Cần bạc: ", 173, 314), label(silver, 228, 314), label("X.suất thành công", 309, 309, 104), label(cost ? `${cost.rate}%` : "", 418, 309, 40, "middle"),
+      bench.action("Đổi", problem || true, 270, 354, 60, () => bench.run(async () => { bench.tell(await pets.color(piece!.id, thing!.id) ? "Đổi màu thành công" : "Đổi màu thất bại"); }))];
   };
   const drawRoll = (what: "bind" | "reroll"): Draw => (chosen) => {
-    const { piece, cost, thing, problem, places, silver } = need(what, chosen);
-    const guide = what === "bind" ? [bench.guide("petBind", 144, 10)] : [];
-    const news = rolled?.what === what && rolled.gear === piece?.id ? rolled.news : undefined;
-    if (news) {
-      const answer = (yes: boolean) => (): void => bench.run(async () => {
-        rolled = undefined;
-        await pets.keep(what, yes);
-        if (yes) bench.tell("Đã áp dụng thuộc tính mới.");
-      });
-      return [
-        ...guide, middle(what === "bind" ? "Kết quả đổi thuộc tính khóa của trang bị pet:" : "Kết quả đổi thuộc tính trang bị pet:", 70), gearPlace(chosen, 167, 100),
-        numbers("Hiện tại", news.before, 60, 150), numbers("Mới", news.after, 210, 150),
-        at(bench.action("Áp dụng", "main", true, answer(true)), 85, 264, 90), at(bench.action("Không ứng dụng", "plain", true, answer(false)), 190, 264, 120)];
-    }
-    const now = piece ? (what === "bind" ? piece.fixed ?? [] : piece.bonuses) : [];
-    const words = problem || (what === "bind" ? "Chỉ đổi thuộc tính khóa, các thuộc tính khác giữ nguyên." : "Đổi ngẫu nhiên thuộc tính, giữ nguyên màu và cấp.");
+    const { piece, thing, problem, places, silver, count } = need(what, chosen);
+    const isBind = what === "bind";
+    const press = (): void => bench.run(async () => {
+      const news = await pets.roll(what, piece!.id, thing!.id);
+      bench.offer(isBind ? "Kết quả đổi thuộc tính khóa của trang bị pet:" : "Kết quả đổi thuộc tính trang bị pet:", [numbers("Hiện tại", news.before), numbers("Mới", news.after)], (yes) => pets.keep(what, yes), "Đã áp dụng thuộc tính mới.");
+    });
+    if (isBind) return [
+      guide("petBind"), label("Trang bị sửa", 164, 213, 75), gearPlace(chosen, 183, 243), label("Vật phẩm cần", 253, 213, 81), label("Đặt vật phẩm", 356, 213, 91), ...places(281, 378, 243), cyan("(Đã khóa)", 146, 283, 100), label(count, 337, 283, 131),
+      cyan("Cần bạc: ", 146, 304), label(silver, 201, 304), label((piece?.fixed ?? []).map(bonusWords).join("\n"), 266, 320, 200), bench.action("Đổi", problem || true, 270, 356, 60, press)];
     return [
-      ...guide, middle(words, 50, problem ? "short" : ""), ...(now.length > 0 ? [numbers(what === "bind" ? "Thuộc tính khóa" : "Hiện tại", now, 130, 74)] : []),
-      label("Trang bị gốc", 43, 152, 94), gearPlace(chosen, 73, 175), ...places(171, 268, 175), middle(silver, 236, "soft"),
-      at(bench.action("Đổi", "main", cost !== undefined && !problem, () => bench.run(async () => { rolled = { what, gear: piece!.id, news: await pets.roll(what, piece!.id, thing!.id) }; })), 155, 284, 60)];
+      guide("petReset"), label("Trang bị sửa", 257, 179, 75), cyan("(Đã khóa)", 335, 179, 100), gearPlace(chosen, 271, 205), label("Vật phẩm cần", 227, 247, 66), label("Đặt vật phẩm", 296, 247, 78), ...places(237, 306, 268), label(count, 256, 304, 131),
+      ...(piece ? [at(numbers("Hiện tại", piece.bonuses), 118, 205, 109)] : []), cyan("Cần bạc: ", 146, 324), label(silver, 201, 324), bench.action("Đổi", problem || true, 270, 348, 60, press)];
   };
   const sublime = sublimeWorks(bench, draw, gearPlace, true);
   const page: Page = worksPage(bench, narrow, WORKS, { "Thăng tinh": stars, "Thăng cấp": drawLevel, "Đổi màu": drawColor, "Đổi khóa": drawRoll("bind"), "Tái thiết lập thuộc tính": drawRoll("reroll"), "Th.hoa TB Pet": sublime.raise, "Đổi khắc chế": sublime.turn }, own);

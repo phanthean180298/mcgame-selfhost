@@ -5,28 +5,51 @@ import type { Craft, GuideName, Workshop } from "../game/workshop.ts";
 import { attempt, secondPassword } from "./ask.ts";
 import { make } from "./dom.ts";
 import { button, slot } from "./frame.ts";
-import { bonusWords, explain, flowing, see } from "./itemView.ts";
+import { bonusWords, explain, see } from "./itemView.ts";
 import { at, tipOf } from "./original.ts";
 
 export interface Page { readonly view: HTMLElement; draw(): void }
 /** A thing that is only shown, such as what a recipe makes. */
 export const sample = (equipment: boolean, template: number, color = 0, count = 1): Owned => ({ id: 0, equipment, template, place: 0, count, color, stars: 0, prefix: 0, bound: false, bonuses: [] });
-export const label = (words: string, left: number, top: number, width?: number): HTMLElement => at(make("p", "work-label", words), left, top, width);
-export const note = (left: number, top: number, width: number): HTMLElement => at(make("p", "work-note"), left, top, width);
-export const numbers = (title: string, all: readonly Bonus[], left: number, top: number): HTMLElement =>
-  at(make("div", "work-note work-numbers", make("b", "", title), ...all.filter(([, amount]) => amount > 0).map((one) => make("span", "", bonusWords(one)))), left, top, 116);
+const [LETTERS, SMALLEST] = [12, 7];
+let pen: CanvasRenderingContext2D | null | undefined;
+/** Like the original, words that are wider than their place are drawn smaller. */
+function fitted(words: string, width: number): string {
+  pen ??= document.createElement("canvas").getContext("2d");
+  if (!pen) return "";
+  pen.font = `600 ${LETTERS}px "Nunito", sans-serif`;
+  const wide = Math.max(...words.split("\n").map((line) => pen!.measureText(line).width));
+  return wide > width ? `${Math.max(SMALLEST, Math.floor((LETTERS * 10 * width) / wide) / 10)}px` : "";
+}
+/** White words at a place of the original. */
+export function label(words: string, left: number, top: number, width?: number, className = ""): HTMLElement {
+  const one = at(make("p", `work-label ${className}`, words), left, top, width);
+  if (width) one.style.fontSize = fitted(words, width);
+  return one;
+}
+export const cyan = (words: string, left: number, top: number, width?: number): HTMLElement => label(words, left, top, width, "cyan");
+export const numbers = (title: string, all: readonly Bonus[]): HTMLElement =>
+  make("div", "work-numbers", make("b", "", title), ...all.filter(([, amount]) => amount > 0).map((one) => make("span", "", bonusWords(one))));
+/** The guides keep the colours of the original: {#FF0000|words}. */
+const coloured = (words: string): readonly (Node | string)[] => words.split(/(\{#\w{6}\|[^}]*\})/).map((part) => {
+  const [, colour, inside] = /^\{(#\w{6})\|([^}]*)\}$/.exec(part) ?? [];
+  if (!colour) return part;
+  const one = make("span", "", inside!);
+  one.style.color = colour;
+  return one;
+});
 
-/** A number with a button at each side. */
+/** The number of the original with its two arrows. */
 export function stepper(name: string, first: number, least: number, most: number, changed: () => void): { readonly view: HTMLElement; readonly value: () => number } {
   let now = first;
   const words = make("output", "", String(now));
-  const press = (sign: string, step: number, what: string): HTMLButtonElement => {
-    const one = make("button", "", sign);
+  const press = (step: number, what: string): HTMLButtonElement => {
+    const one = make("button", step > 0 ? "more" : "less");
     Object.assign(one, { type: "button", ariaLabel: `${name}: ${what}` });
     one.addEventListener("click", () => { now = Math.min(most, Math.max(least, now + step)); words.textContent = String(now); changed(); });
     return one;
   };
-  const view = make("div", "stepper", press("−", -1, "bớt"), words, press("+", 1, "thêm"));
+  const view = make("div", "stepper", words, press(1, "thêm"), press(-1, "bớt"));
   view.role = "group";
   view.ariaLabel = name;
   return { view, value: () => now };
@@ -76,8 +99,16 @@ export class Bench {
     this.tip(form);
     word.focus();
   }
-  guide(name: GuideName, left: number, top: number): HTMLButtonElement {
-    return at(button("Hướng dẫn", "pay", () => this.tip(make("section", "picks", make("h3", "", "Hướng dẫn"), make("p", "soft", flowing(this.craft.guides[name]))))), left, top, 82);
+  /** The help of the original stands open above the places. */
+  guide(name: GuideName, left: number, top: number, width: number, height: number): HTMLElement {
+    const box = at(make("div", "area work-guide", make("div", "scroll")), left, top, width, height);
+    box.firstElementChild!.append(...coloured(this.craft.guides[name]));
+    return box;
+  }
+  /** What a work brought is shown beside what there was. The server waits for the answer. */
+  offer(title: string, sides: readonly HTMLElement[], keep: (yes: boolean) => Promise<void>, done: string): void {
+    const answer = (yes: boolean) => (): void => { this.closeTip(); this.run(async () => { await keep(yes); if (yes) this.tell(done); }); };
+    this.tip(make("section", "picks", make("p", "", title), make("div", "work-sides", ...sides), make("div", "row", button("Không ứng dụng", "plain", answer(false)), button("Áp dụng", "main", answer(true)))));
   }
   /** One task at a time. The buttons wait until the server has answered. */
   run(task: () => Promise<void>): void {
@@ -86,9 +117,11 @@ export class Bench {
     this.redraw();
     void attempt(this.session, this.tell, task(), "Chưa làm được. Hãy thử lại.").finally(() => { this.busy = false; this.redraw(); });
   }
-  action(words: string, kind: "plain" | "main", ready: boolean, press: () => void): HTMLButtonElement {
-    const one = button(words, kind, press);
-    one.disabled = this.busy || !ready;
+  /** A button at a place of the original. As there, it tells what is missing when it is pressed too early; only "false" shuts it. */
+  action(words: string, ready: true | false | string, left: number, top: number, width: number, press: () => void, kind: "plain" | "pay" = "plain"): HTMLButtonElement {
+    const one = at(button(words, kind, () => (typeof ready === "string" ? this.tell(ready) : press())), left, top, width);
+    one.style.fontSize = fitted(words, width - 8);
+    one.disabled = this.busy || ready === false;
     return one;
   }
 }

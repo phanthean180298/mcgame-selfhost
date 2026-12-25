@@ -269,6 +269,13 @@ Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ,
 - Pet đi theo: `startPetFollow` / `cancelPetFollow`, máy chủ báo cả bản đồ bằng `onCreatePet` {cid, petData} và `onCancelPet` (cid). Người vào bản đồ mang sẵn `showPetObj`. Trên bản đồ pet có mã `pet<mã người>`, xem `Scene.follow` và `Scene.herd`.
 - Bảng riêng gọi máy chủ bằng `session.ask(tên lệnh, ...)`; không cần thêm hàm vào `session.ts`.
 
+## Chế tạo, Cải tạo cánh, Sản xuất (25/12)
+
+- Nội dung đứng đúng chỗ, đúng cỡ như bản gốc; chỉ khung và font khác. Số đo lấy bằng `node tools/original/look.mjs EquiptFuncPanel WingFuncPanel LifeSkillPanel`. Các số trong mã tính từ góc cửa sổ gốc (cánh: từ góc trang), xem `Shape` trong `src/ui/workshopParts.ts`.
+- `workshopPanel.ts` (2 cửa sổ), `bench.ts` (ô, chữ co lại khi quá rộng, nút, ô Hướng dẫn, hỏi giữ kết quả), mỗi trang một file `workshop*.ts`. Sản xuất: `lifePanel.ts`.
+- Hướng dẫn giữ màu của bản gốc: dữ liệu ghi `{#FF0000|chữ}`, đóng gói lại bằng `node tools/pack/run.mjs gear`.
+- Khác bản gốc: bấm vào ô thì hiện danh sách để chọn (cho điện thoại); dòng "Cải tạo cánh" cuối danh sách Cải tạo, vì bản gốc chỉ mở cửa sổ cánh từ máy chủ; hình nền chìm chưa có; "Thăng cấp cánh" máy chủ chưa có.
+
 ## Nút của bản gốc chưa dùng được
 
 Mọi nút dưới đây hiện chỉ báo "chưa có trong bản mới". Cột cuối là tài liệu phía máy chủ trong `docs/memory/`; phần nào cũng cần đối chiếu lại với file của bản gốc trong `docs/client/view/view/compDragable/`. Làm xong nút nào thì xóa dòng đó.
@@ -279,11 +286,9 @@ Mọi nút dưới đây hiện chỉ báo "chưa có trong bản mới". Cột 
 | Bảng pet | Ma Hồn | `PetSoulPanel`, `SoulExpPanel` | `soul-gems.md` |
 | Bảng nhân vật | Tinh Cung | `AstrologicPanel` | `astrology-system.md` |
 | Bảng nhân vật | Danh hiệu, Thời trang và các nút nhỏ (`later` trong `heroPanel.ts`) | `TitleSelectPanel`, `DressPanel` | `title-system.md`, `dress-system.md` |
-| Bảng Chế tạo | Thần khí, T.bị pet | `ProductPanel` | `magic-weapon.md`, `crafting-system.md` |
 | Góc trái trên | VIP | `PmPanel` | `pm-vip-system.md` |
 | Menu phải | Nạp | `ChargeNoticePanel` | để tắt đến khi Phan xác nhận quyền kinh doanh |
 | Menu phải | Luyện | `XiulianshiPanel` | `passive-skills.md` |
-| Menu phải | Sản xuất | `LifeSkillPanel` | `farm-life-skill.md` |
 | Trang Viên | Canh giữ (đội pet giữ trang viên), Báo danh thi đấu (xem lại trận) | `PetFightConf`, `FazendaLogPanel` | `farm-life-skill.md` |
 | Menu phải | Đấu Pet | `PetArenaPanel`, `PetPVESystem` | `pet_ppve.md` |
 | Menu phải | Bay | (trong `MapPanel`) | `movement-position.md` |

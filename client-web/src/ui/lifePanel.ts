@@ -2,21 +2,24 @@
 import "./workshopPanel.css";
 import "./lifePanel.css";
 import type { Owned } from "../game/items.ts";
-import { COOK, craftLevel, dishesOf, DOCTOR, fitsNeed, knows, makeDish, pilesFor, practiceOf, TOP_LEVEL, type Craftsman, type Dish } from "../game/lifeSkill.ts";
+import { COOK, craftLevel, dishesOf, DOCTOR, fitsNeed, knows, makeDish, pilesFor, TOP_LEVEL, type Craftsman, type Dish } from "../game/lifeSkill.ts";
 import type { Session } from "../game/session.ts";
 import { bagOf, Workshop } from "../game/workshop.ts";
 import { Bench, label, sample, type Page } from "./bench.ts";
-import { craftData, number } from "./data.ts";
+import { craftData } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button } from "./frame.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { tabRow } from "./tables.ts";
 
-const SIZE = { width: 384, height: 392 };
+const SIZE = { width: 397, height: 355 };
+/** The body of the window. The places below count from the corner of the window. */
+const BODY = { left: 15, top: 60, width: 367, height: 280 };
 /** The original lets the bar run this long for every dish. */
 const WORK_TIME = 2000;
-const PLACES = [10, 66, 122];
+const PLACES = [204, 249, 294];
 const [ALL, KNOWN] = ["all", "known"];
+const UNKNOWN = "Chưa học công thức này. Dùng sách dạy công thức trong túi để học.";
 
 function craftPage(bench: Bench, craftsman: Craftsman, dishes: readonly Dish[], isOpen: () => boolean): Page {
   const { session } = bench;
@@ -25,13 +28,13 @@ function craftPage(bench: Bench, craftsman: Craftsman, dishes: readonly Dish[], 
   let placed: readonly number[] = [];
   /** Nothing while the bar does not run. */
   let running: { stop: boolean; readonly all: boolean } | undefined;
-  const [levels, list] = [make("div", "work-list scroll"), make("div", "work-list scroll")];
+  const [levels, list] = [make("div", "work-list scroll framed"), make("div", "work-list scroll framed")];
   const filter = make("select", "work-class", Object.assign(make("option", "", "Tất cả"), { value: ALL }), Object.assign(make("option", "", "Đã học"), { value: KNOWN }));
   filter.ariaLabel = "Công thức";
   filter.addEventListener("change", () => { choose(undefined); });
-  const [detail, foot] = [make("div", "area"), make("div", "area")];
-  const state = make("p", "work-center");
-  const view = make("div", "work-page", at(state, 6, 6, 352), at(levels, 6, 26, 62, 236), at(list, 72, 26, 108, 206), at(filter, 72, 238, 108), at(detail, 184, 26, 174, 236), at(foot, 6, 266, 352, 38));
+  const [detail, foot] = [make("div", "work-window"), make("div", "work-window")];
+  const inside = at(make("div", "work-window", at(levels, 22, 65, 70, 230), at(list, 96, 65, 95, 200), at(filter, 96, 268, 95), at(make("div", "area"), 194, 65, 181, 230), detail, at(make("div", "area"), 22, 298, 353, 35), foot), -BODY.left, -BODY.top);
+  const view = make("div", "work-page", inside);
 
   const choose = (next: Dish | undefined): void => { [dish, placed] = [next, []]; bench.closeTip(); draw(); };
   const line = (words: string, isOn: boolean, press: () => void, className = ""): HTMLButtonElement => {
@@ -74,32 +77,30 @@ function craftPage(bench: Bench, craftsman: Craftsman, dishes: readonly Dish[], 
       bench.pick("Nguyên liệu", bagOf(session.things, fitsNeed(needs[index]!)), from, (thing) => { placed = needs.map((_, place) => (place === index ? thing?.id ?? 0 : placed[place] ?? 0)); draw(); }, piles[index] !== undefined);
     };
     detail.replaceChildren(
-      label("Nhận được", 8, 6), bench.place("Nhận được", sample(false, makes), 10, 24, show(makes)),
-      ...(beside > 0 && known ? [label("Sản phẩm phụ", 84, 6), bench.place("Sản phẩm phụ", sample(false, beside), 100, 24, show(beside))] : []),
-      ...(known ? [
-        label("Nguyên liệu cần", 8, 66), ...needs.map(([template, count], index) => bench.place("Nguyên liệu cần", sample(false, template, 0, count), PLACES[index]!, 84, show(template))),
-        label("Đặt nguyên liệu", 8, 126), ...piles.map((pile, index) => bench.place("Đặt nguyên liệu", pile, PLACES[index]!, 144, pick(index))),
-        at(bench.action("Tự đặt ng.liệu", "plain", true, () => { fill(one); if (!full(one)) bench.tell("Không đủ nguyên liệu trong túi."); draw(); }), 28, 198, 118),
-      ] : [at(make("p", "soft work-unknown", "Chưa học công thức này. Dùng sách dạy công thức trong túi để học."), 10, 80, 154)]));
+      ...names(), bench.place("Nhận được", sample(false, makes), 204, 95, show(makes)),
+      ...(beside > 0 && known ? [label("Sản phẩm phụ", 292, 72, 80), bench.place("Sản phẩm phụ", sample(false, beside), 294, 95, show(beside))] : []),
+      ...PLACES.map((left, index) => { const need = known ? needs[index] : undefined; return bench.place("Nguyên liệu cần", need && sample(false, need[0], 0, need[1]), left, 160, need && show(need[0])); }),
+      ...PLACES.map((left, index) => bench.place("Đặt nguyên liệu", piles[index], left, 225, known && needs[index] ? pick(index) : undefined)),
+      bench.action("Tự đặt ng.liệu", known || UNKNOWN, 204, 269, 99, () => { fill(one); if (!full(one)) bench.tell("Không đủ nguyên liệu trong túi."); draw(); }, "pay"));
   };
+  const names = (): readonly HTMLElement[] => [label("Nhận được vật phẩm", 203, 72, beside() ? 86 : 150), label("Nguyên liệu cần", 203, 134, 150), label("Đặt nguyên liệu", 203, 199, 150)];
+  const beside = (): boolean => dish !== undefined && dish[4] > 0;
   const drawFoot = (): void => {
     const piles = dish && full(dish);
-    const ready = dish !== undefined && piles !== undefined && knows(dish, session.learned);
+    const ready = !dish ? "Hãy chọn món muốn làm." : !knows(dish, session.learned) ? UNKNOWN : piles !== undefined || "Không đủ nguyên liệu.";
     const stop = (): void => { if (running) running.stop = true; draw(); };
-    const words = running ? make("div", "work-bar", make("i"), make("span", "", running.stop ? "Đang dừng..." : "Đang làm..."))
-      : make("p", "soft", ready && piles.some(({ bound }) => bound) ? "Có nguyên liệu khóa nên thành phẩm sẽ khóa." : "");
-    const last = running?.all ? button("Dừng", "plain", stop) : bench.action("Làm hết", "plain", ready, () => cook(dish!, true));
-    foot.replaceChildren(at(words, 10, 6, 196, 26), at(bench.action("Làm", "main", ready, () => cook(dish!, false)), 212, 6, 54), at(last, 272, 6, 72));
+    foot.replaceChildren(...(running ? [at(make("div", "work-bar", make("i"), make("span", "", running.stop ? "Đang dừng..." : "Đang làm...")), 37, 306, 188, 18)] : []),
+      bench.action("Làm", ready, 235, 304, 50, () => cook(dish!, false)), running?.all ? at(button("Dừng", "plain", stop), 290, 304, 80) : bench.action("Làm hết", ready, 290, 304, 80, () => cook(dish!, true)));
   };
   function draw(): void {
     const own = craftLevel(craftsman, session.learned);
-    state.textContent = own > 0 ? `${craftsman.name} cấp ${own} · Độ thành thạo ${number.format(practiceOf(craftsman, session.self))}` : `Chưa học kỹ năng ${craftsman.name}.`;
     levels.replaceChildren(...Array.from({ length: TOP_LEVEL }, (_, index) => line(`Cấp ${index + 1}`, level === index + 1, () => { level = index + 1; list.scrollTop = 0; choose(undefined); }, own > index ? "" : "later")));
     const shown = dishesOf(dishes, level, filter.value === KNOWN, session.learned);
     filter.disabled = running !== undefined;
     list.replaceChildren(...(shown.length > 0 ? shown.map((one) => line(one[1], one === dish, () => choose(one), knows(one, session.learned) ? "" : "later")) : [make("p", "soft", "Chưa học công thức nào ở cấp này.")]));
     if (dish) drawDetail(dish);
-    else detail.replaceChildren(at(make("p", "soft work-unknown", "Chọn món muốn làm."), 10, 80, 154));
+    else detail.replaceChildren(...names(), bench.place("Nhận được", undefined, 204, 95), ...PLACES.flatMap((left) => [bench.place("Nguyên liệu cần", undefined, left, 160), bench.place("Đặt nguyên liệu", undefined, left, 225)]),
+      bench.action("Tự đặt ng.liệu", "Hãy chọn món muốn làm.", 204, 269, 99, () => undefined, "pay"));
     drawFoot();
   }
   return { view, draw };
@@ -119,7 +120,7 @@ export class LifePanel {
     const turn = ++this.turn;
     craftData().then((craft) => {
       if (turn !== this.turn || this.box) return;
-      const body = at(make("div", "area work-body"), 10, 66, 364, 312);
+      const body = at(make("div", "area work-body"), BODY.left, BODY.top, BODY.width, BODY.height);
       const box = originalWindow("Kỹ năng sống", SIZE, () => this.close());
       box.classList.add("workshop", "life");
       const bench = new Bench(this.session, craft, this.work, box, this.tell, this.draw);

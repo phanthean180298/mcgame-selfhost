@@ -2,63 +2,71 @@
 import type { Owned } from "../game/items.ts";
 import { bagOf, type GuideName } from "../game/workshop.ts";
 import { ELEMENT_DUST, ELEMENT_GOLD, elementProblem, RefitWorkshop, SUBLIME_DUST, sublimeGift, sublimePrice, TOP_SUBLIME } from "../game/workshopRefit.ts";
+import { choiceInput } from "./ask.ts";
 import { label, type Bench } from "./bench.ts";
 import { tipNames } from "./data.ts";
 import { make } from "./dom.ts";
 import { bonusWords } from "./itemView.ts";
-import { at, tick } from "./original.ts";
+import { at } from "./original.ts";
 import { middle, toolsOf, type Draw, type GearPlace } from "./workshopParts.ts";
 
 export function sublimeWorks(bench: Bench, draw: () => void, gearPlace: GearPlace, pet: boolean): { readonly raise: Draw; readonly turn: Draw } {
   const { craft, session } = bench;
   const refit = new RefitWorkshop(bench.work);
   const { chosenOf, thingPlace } = toolsOf(bench, draw);
-  const [name, up, turning]: readonly [string, GuideName, GuideName] = pet ? ["Trang bị pet", "petSublime", "petElement"] : ["Trang bị", "sublime", "sublimeElement"];
+  const [up, turning]: readonly [GuideName, GuideName] = pet ? ["petSublime", "petElement"] : ["sublime", "sublimeElement"];
+  const guide = (name: GuideName, height = 100): HTMLElement => bench.guide(name, 115, pet ? 70 : 75, 355, height);
+  /** The page for pets stands a little lower in the original. */
+  const drop = pet ? 15 : 0;
   let [dust, element] = [0, 0];
   let elements: Readonly<Record<string, string>> = {};
   tipNames().then((names) => { elements = names.elements; draw(); }).catch((error: unknown) => console.warn("The names of the elements could not be read.", error));
   /** The server takes all dust from one pile. */
   const pile = (template: number): Owned | undefined => { const fits = (one: Owned): boolean => one.template === template; return chosenOf(dust, fits) ?? [...bagOf(session.things, fits)].sort((one, two) => two.count - one.count)[0]; };
-  const dustPlace = (title: string, template: number, thing: Owned | undefined, left: number, top: number): readonly HTMLElement[] =>
-    [label(title, left - 40, top - 23, 114), thingPlace(title, thing, left, top, (one) => one.template === template, (id) => { dust = id; })];
-  const against = (piece: Owned): string => (piece.sublime?.element ? elements[piece.sublime.element] : undefined) ?? "chưa chọn";
+  const dustPlace = (title: string, template: number, thing: Owned | undefined, top: number): HTMLElement => thingPlace(title, thing, 323, top, (one) => one.template === template, (id) => { dust = id; });
   const gift = (title: string, piece: Owned, level: number, left: number): HTMLElement => {
     const { all, share, attacks } = sublimeGift(piece, level, craft, pet);
-    return at(make("div", "work-note work-numbers", make("b", "", title), ...(level > 0 ? [...all.map((one) => make("span", "", bonusWords(one))), make("span", "", `${attacks ? "Tăng sát thương lên" : "Giảm sát thương từ"} hệ khắc chế ${share}%`)] : [make("span", "", "Chưa thăng hoa")])), left, 172, 160);
+    return at(make("p", "work-gift", [title, ...(level > 0 ? [...all.map(bonusWords), `${attacks ? "Sát thương" : "Giảm sát thương"} hệ khắc chế ${share}%`] : ["Không"])].join("\n")), left, 222 + drop, 165);
   };
 
   const raise: Draw = (piece) => {
-    const price = piece ? sublimePrice(piece, craft, pet) : "Đặt trang bị đủ điều kiện";
+    const price = piece ? sublimePrice(piece, craft, pet) : "Hãy đặt trang bị vào ô.";
     const cost = typeof price === "object" ? price : undefined;
     const thing = pile(SUBLIME_DUST);
     const level = piece?.sublime?.level ?? 0;
-    const words = typeof price === "string" ? price : (thing?.count ?? 0) < price.count ? `Không đủ Bụi Vô Hạn (cần ${price.count} trong một ô túi)` : `Cần ${price.count} Bụi Vô Hạn · Tỉ lệ thành công: ${price.rate}%`;
-    const ready = cost !== undefined && (thing?.count ?? 0) >= cost.count;
     const press = (): void => bench.run(async () => {
       const after = await refit.sublime(piece!.id, thing!.id, pet);
-      if (after > level) bench.tell(`Thăng hoa thành công lên cấp ${after}!`);
+      bench.tell(after > level ? `Thăng hoa thành công lên cấp ${after}!` : "Thăng hoa thất bại, tỉ lệ thành công lần sau sẽ cao hơn.");
     });
+    const terms = pet ? "Điều kiện:\n1.Trang bị pet phải khóa\n2.Phẩm chất trang bị tím trở lên" : "Điều kiện:\n1.Trang bị phải khóa\n2.Cấp độ trang bị>=50\n3.Phẩm chất trang bị là trác việt cam";
+    const shows = piece !== undefined && (cost !== undefined || level > 0);
     return [
-      bench.guide(up, 144, 10), middle(words, 48, ready ? "" : "short"), middle("Thất bại sẽ tăng tỉ lệ thành công cho lần sau.", 66, "soft"),
-      label(name, 90, 94, 94), gearPlace(piece, 120, 117), ...dustPlace("Bụi Vô Hạn", SUBLIME_DUST, thing, 213, 117),
-      ...(piece && !(typeof price === "string" && level === 0) ? [gift(`Hiện tại: cấp ${level}`, piece, level, 14), ...(level < TOP_SUBLIME ? [gift(`Cấp ${level + 1}`, piece, level + 1, 196)] : [])] : []),
-      at(bench.action("Thăng hoa", "main", ready, press), 143, 284, 84)];
+      guide(up, pet ? 100 : 80), label(pet ? "Đặt tr.bị Pet" : "Đặt trang bị", 215, 160 + drop, 71), gearPlace(piece, 230, 182 + drop), label("Bụi Vô Hạn", 314, 160 + drop, 67), dustPlace("Bụi Vô Hạn", SUBLIME_DUST, thing, 182 + drop),
+      ...(shows ? [gift(`Thuộc tính thêm (cấp ${level})`, piece, level, 135), ...(level < TOP_SUBLIME ? [at(make("i", "work-arrow"), 303, 246 + drop), gift("Thuộc tính sau thăng hoa", piece, level + 1, 330)] : [])] : [at(make("p", "work-gift yellow", terms), pet ? 207 : 191, pet ? 269 : 251, 208)]),
+      middle(cost ? `Bụi Vô Hạn cần: ${cost.count}   Tỉ lệ thành công: ${cost.rate}%` : level >= TOP_SUBLIME ? "Đã đạt cấp cao nhất, không thể thăng hoa" : "", 305 + drop, "cyan"),
+      bench.action("Thăng Hoa", typeof price === "string" ? price : (thing?.count ?? 0) >= price.count || `Cần ${price.count} Bụi Vô Hạn trong một ô túi.`, pet ? 262 : 270, 350, pet ? 71 : 50, press)];
   };
   const turn: Draw = (piece) => {
-    const problem = piece ? elementProblem(piece, craft, pet) : "Đặt trang bị đã thăng hoa";
+    const problem = piece ? elementProblem(piece, craft, pet) : "Hãy đặt trang bị vào ô.";
     const thing = pile(ELEMENT_DUST);
-    const other = element > 0 && element !== piece?.sublime?.element;
     const done = (): void => bench.tell(`Đã đổi hệ khắc chế thành ${elements[element] ?? ""}.`);
     const press = (): void => {
       if (thing) return bench.run(async () => { await refit.turn(piece!.id, thing.id, element, pet); done(); });
       bench.ask(`Không đủ Bụi Ma Pháp. Đổi nguyên tố sẽ mất ${ELEMENT_GOLD} vàng, xác nhận tiếp tục?`, "Đổi", () => bench.run(async () => { await refit.turnForGold(piece!.id, element, pet); done(); }));
     };
-    const choices = Object.entries(elements).filter(([id, words]) => Number(id) >= 1 && Number(id) <= 6 && words).map(([id, words]) => tick(words, element === Number(id), () => { element = Number(id); draw(); }));
+    const choice = choiceInput("Nguyên tố khắc chế", [["0", "Chọn"], ...Object.entries(elements).filter(([id, words]) => Number(id) >= 1 && Number(id) <= 6 && words)]);
+    choice.className = "work-class";
+    choice.value = String(element);
+    choice.addEventListener("change", () => { element = Number(choice.value); draw(); });
+    const down = pet ? 0 : 5;
+    const ready = problem ?? (element === 0 ? "Hãy chọn nguyên tố khắc chế." : element !== piece?.sublime?.element || "Trang bị đã khắc chế nguyên tố này.");
+    const share = piece && !problem ? sublimeGift(piece, piece.sublime?.level ?? 0, craft, pet) : undefined;
     return [
-      bench.guide(turning, 144, 10), middle(problem ?? `Đang khắc chế: ${against(piece!)}. Mỗi lần đổi cần 1 Bụi Ma Pháp.`, 60, problem ? "short" : ""),
-      label(name, 90, 98, 94), gearPlace(piece, 120, 121), ...dustPlace("Bụi Ma Pháp", ELEMENT_DUST, thing, 213, 121),
-      label("Nguyên tố muốn khắc chế", 100, 176, 170), at(make("div", "work-elements", ...choices), 50, 200, 280),
-      at(bench.action(thing ? "Đổi" : `Đổi (${ELEMENT_GOLD} vàng)`, "main", !problem && other, press), 130, 284, 110)];
+      guide(turning), label("Đổi trang bị", 215, 175 + down, 70), gearPlace(piece, 230, 197 + down), label("Bụi Ma Pháp", 314, 175 + down, 75), dustPlace("Bụi Ma Pháp", ELEMENT_DUST, thing, 197 + down),
+      ...(problem ? [middle(pet ? "Đặt trang bị pet thăng hoa" : "Đặt trang bị cần thăng hoa", 270, "yellow")] : [
+        label("Chọn Nguyên Tố khắc chế:", 180, 249), at(choice, 335, 244, 95, 27),
+        middle(element && share ? `Hiệu quả dự đoán: ${share.attacks ? "Sát thương" : "Giảm sát thương"} ${elements[element] ?? ""} ${share.share}%` : `Đang khắc chế: ${elements[piece?.sublime?.element ?? 0] ?? "chưa chọn"}`, 276), middle("Bụi Ma Pháp cần: 1", 305, "cyan")]),
+      bench.action("Đổi", ready, pet ? 273 : 270, 350, 50, press)];
   };
   return { raise, turn };
 }

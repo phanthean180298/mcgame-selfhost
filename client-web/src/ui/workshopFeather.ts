@@ -6,7 +6,7 @@ import { label, sample, stepper, type Bench } from "./bench.ts";
 import { itemRow, number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { at } from "./original.ts";
-import { middle, toolsOf, type Draw, type GearPlace } from "./workshopParts.ts";
+import { toolsOf, type Draw, type GearPlace } from "./workshopParts.ts";
 import type { Holes } from "./workshopWing.ts";
 
 const [MOST_LUCK_UP, MOST_LUCK_MIX] = [9, 7];
@@ -32,13 +32,13 @@ export function featherWorks(bench: Bench, wings: WingWorkshop, holes: Holes, dr
       const made = await wings.raise(thing!.id, lucky?.id ?? -1, count, all);
       bench.tell(made > 0 ? `Thành công thăng cấp ${made} Lông Vũ!` : "Thăng cấp lông vũ thất bại");
     }));
-    const words = !row ? `Đặt ô có từ ${FEATHERS_UP} lông vũ giống nhau.` : !enough ? "Không đủ Lông Vũ Chúc Phúc." : luckUp.value() > most ? `Chỉ cần ${most} Lông Vũ Chúc Phúc là đạt 100%.` : "Thất bại thì 5 lông vũ và Lông Vũ Chúc Phúc sẽ mất.";
+    const missing = !row ? `Hãy đặt ô có từ ${FEATHERS_UP} lông vũ giống nhau.` : enough || "Không đủ Lông Vũ Chúc Phúc.";
+    const next = row && sample(false, row[2]);
     return [
-      bench.guide("featherUp", 144, 10), middle(words, 90, row && enough ? "" : "short"), label("Lông Vũ", 45, 137, 94), thingPlace("Lông Vũ", thing, 75, 161, fits, (id) => { feather = id; }),
-      ...(row ? [at(make("p", "work-arrow", "→"), 118, 163, 30), bench.place("Thành phẩm", sample(false, row[2]), 155, 161, (from) => bench.show(sample(false, row[2]), from))] : []),
-      label("Lông Vũ Chúc Phúc", 215, 137, 124), thingPlace("Lông Vũ Chúc Phúc", lucky, 220, 161, only(WingStuff.luck), (id) => { luck = id; }), at(luckUp.view, 264, 165),
-      label("Tỷ lệ thành công", 95, 220, 110), at(make("p", "work-big", row ? `${raiseRate(row, count).rate}%` : "-"), 215, 217, 50),
-      at(bench.action("Thăng cấp", "main", row !== undefined && enough, press(false)), 80, 284, 90), at(bench.action("Thăng cấp toàn bộ", "plain", row !== undefined && enough, press(true)), 185, 284, 130)];
+      bench.guide("featherUp", 10, 7, 377, 95), label("Đặt Lông Vũ", 77, 144, 60), thingPlace("Lông Vũ", thing, 89, 170, fits, (id) => { feather = id; }), ...(next ? [at(make("i", "work-arrow"), 128, 180), bench.place("Thành phẩm", next, 146, 170, (from) => bench.show(next, from))] : []),
+      label("Lông Vũ Chúc Phúc", 182, 144, 90), thingPlace("Lông Vũ Chúc Phúc", lucky, 194, 170, only(WingStuff.luck), (id) => { luck = id; }), at(luckUp.view, 247, 183),
+      label("Tỷ lệ thành công", 205, 218, 65), label(row ? `${raiseRate(row, count).rate}%` : "", 278, 218, 40, "middle"),
+      bench.action("Thăng cấp toàn bộ", missing, 151, 265, 80, press(true)), bench.action("Thăng cấp", missing, 257, 265, 51, press(false))];
   };
 
   let put: { readonly wing: number; readonly all: ReadonlyMap<number, number> } = { wing: 0, all: new Map() };
@@ -52,7 +52,7 @@ export function featherWorks(bench: Bench, wings: WingWorkshop, holes: Holes, dr
     const fits = (hole: number) => (one: Owned): boolean => { const row = craft.feathers[one.template]; return row !== undefined && one.count > used(one.id, hole) && fitsHole(row, hole, inside, wing!, craft); };
     const set = (hole: number, id: number): void => { put = { ...put, all: new Map([...chosen].filter(([other]) => other !== hole).concat(id > 0 ? [[hole, id]] : [])) }; draw(); };
     const places = Array.from({ length: HOLES }, (_, index) => {
-      const [hole, now, x, y] = [index + 1, all?.[index] ?? -1, 78 + Math.floor(index / 2) * 52, 176 + (index % 2) * 44];
+      const [hole, now, x, y] = [index + 1, all?.[index] ?? -1, 70 + Math.floor(index / 2) * 56, 177 + (index % 2) * 43];
       const one = now > 0 ? bench.place(`Lỗ ${hole}`, sample(false, now), x, y, () => { marked = marked === hole ? 0 : hole; draw(); })
         : now < 0 ? bench.place(`Lỗ ${hole} chưa đục`, undefined, x, y) : bench.place(`Lỗ ${hole}`, bench.owned(chosen.get(hole) ?? 0), x, y, (from) => bench.pick("Lông Vũ", bagOf(session.things, fits(hole)), from, (thing) => set(hole, thing?.id ?? 0), chosen.has(hole)));
       one.classList.toggle("marked", now > 0 && marked === hole);
@@ -75,11 +75,10 @@ export function featherWorks(bench: Bench, wings: WingWorkshop, holes: Holes, dr
         bench.tell("Bỏ lông vũ thành công");
       }))).catch((error: unknown) => bench.tell(wordsOf(error)));
     };
-    const words = !wing ? "Đặt cánh vào ô." : !all ? "Đang xem số lỗ..." : all.every((one) => one < 0) ? "Cánh chưa có lỗ. Hãy đục lỗ trước." : "Bấm lỗ trống để đặt lông vũ, bấm lông đã khảm rồi bấm Bỏ để gỡ.";
+    const missing = !wing ? "Hãy đặt cánh vào ô." : !all ? "Đang xem số lỗ..." : all.every((one) => one < 0) ? "Cánh chưa có lỗ. Hãy đục lỗ trước." : undefined;
     return [
-      bench.guide("featherSet", 144, 10), middle("Màu của lông vũ không được cao hơn màu của cánh.", 60, "warm"), middle(words, 80), label("Cánh", 137, 105, 94), wingPlace(wing, 167, 128),
-      label("Nhân vật", 14, 186, 60), label("Pet", 14, 230, 60), ...places,
-      at(bench.action("Khảm nạm", "main", all !== undefined && chosen.size > 0, press), 90, 284, 86), at(bench.action("Bỏ", "plain", away > 0 && craft.feathers[away] !== undefined, remove), 196, 284, 64)];
+      bench.guide("featherSet", 10, 7, 377, 95), label("Đặt cánh", 172, 110, 60), wingPlace(wing, 182, 136), label("Đặt\nLông\nVũ\nVào", 36, 185, 28), label("Nhân vật", 333, 187, 50), label("Pet", 333, 229, 50), ...places,
+      bench.action("Bỏ chọn", missing ?? ((away > 0 && craft.feathers[away] !== undefined) || "Hãy bấm vào lông vũ muốn bỏ."), 280, 265, 51, remove), bench.action("Khảm nạm", missing ?? (chosen.size > 0 || "Hãy đặt lông vũ vào lỗ trống."), 336, 265, 48, press)];
   };
 
   const formulas = Object.entries(craft.formulas).map(([id, row]) => [Number(id), row] as const);
@@ -87,7 +86,7 @@ export function featherWorks(bench: Bench, wings: WingWorkshop, holes: Holes, dr
   let picks: readonly [number, number, number] = [0, 0, 0];
   const names = new Map<number, string>();
   Promise.all(formulas.map(async ([, [makes]]) => names.set(makes, (await itemRow(false, makes))?.[0] ?? ""))).then(draw, (error: unknown) => console.warn("The names of the feathers could not be read.", error));
-  const list = at(make("div", "work-list scroll"), 0, 42, 122, 262);
+  const list = at(make("div", "work-list scroll framed"), 7, 5, 115, 280);
   const drawMix: Draw = () => {
     const row = craft.formulas[formula];
     if (!row) return [];
@@ -104,17 +103,20 @@ export function featherWorks(bench: Bench, wings: WingWorkshop, holes: Holes, dr
     const count = Math.min(luckMix.value(), most);
     /** Both feathers may be of one kind, and then one pile needs two. */
     const twice = have[1] !== undefined && have[1] === have[2] && have[1].count < 2;
-    const ready = have.every((one) => one !== undefined) && !twice && (count === 0 || (lucky?.count ?? 0) >= count);
+    const ready = have.some((one) => one === undefined) || twice ? "Chưa đủ nguyên liệu trong túi." : count === 0 || (lucky?.count ?? 0) >= count || "Không đủ Lông Vũ Chúc Phúc Cao Cấp.";
     const pieces = [...have, ...(count > 0 ? [lucky] : [])] as readonly Owned[];
     const mix = (): void => bench.run(async () => { bench.tell((await wings.mix(have[0]!.id, [have[1]!.id, have[2]!.id], lucky?.id ?? -1, count)) ? "Dung hợp thành công" : "Dung hợp thất bại"); });
     const press = (): void => (pieces.some(({ bound }) => bound) && !pieces.every(({ bound }) => bound) ? bench.ask("Có nguyên liệu đã khóa nên lông vũ nhận được cũng sẽ khóa, có dung hợp không?", "Dung hợp", mix) : mix());
     const setPick = (index: number) => (id: number): void => { picks = picks.map((old, one) => (one === index ? id : old)) as unknown as typeof picks; };
+    const [LEFTS, x, y] = [[30, 110, 190], 130, 52] as const;
+    const made = sample(false, row[0]);
     return [
-      bench.guide("featherMix", 144, 10), list, label("Thành phẩm", 150, 44, 94), bench.place("Thành phẩm", sample(false, row[0]), 236, 38, (from) => bench.show(sample(false, row[0]), from)),
-      label("Nguyên liệu cần thiết", 136, 80), ...wanted.map((template, index) => bench.place("Cần", sample(false, template), 150 + index * 75, 98, (from) => bench.show(sample(false, template), from))),
-      label("Đặt nguyên liệu", 136, 138), ...wanted.map((template, index) => thingPlace(index === 0 ? "Công thức" : "Lông Vũ", have[index], 150 + index * 75, 156, only(template), setPick(index))),
-      label("Lông Vũ Chúc Phúc Cao Cấp", 136, 198), thingPlace("Lông Vũ Chúc Phúc Cao Cấp", lucky, 150, 216, only(WingStuff.mixLuck), (id) => { mixLuck = id; }), at(luckMix.view, 200, 220),
-      at(make("p", "work-label", `Tỷ lệ thành công: ${featherMixRate(craft, row, count).rate}%`), 136, 260), at(bench.action("Dung hợp", "main", ready, press), 200, 284, 84)];
+      list, bench.place("Thành phẩm", made, 233, 10, (from) => bench.show(made, from)), at(make("div", "area"), x, y, 250, 233),
+      label("Nguyên liệu cần thiết:", x + 10, y + 10), ...wanted.map((template, index) => bench.place("Cần", sample(false, template), x + LEFTS[index]!, y + 28, (from) => bench.show(sample(false, template), from))),
+      label("Đặt nguyên liệu:", x + 10, y + 70), ...wanted.map((template, index) => thingPlace(index === 0 ? "Công thức" : "Lông Vũ", have[index], x + LEFTS[index]!, y + 96, only(template), setPick(index))),
+      label("Lông Vũ Chúc Phúc Cao Cấp", x + 10, y + 138), at(luckMix.view, x + 12, y + 170), thingPlace("Lông Vũ Chúc Phúc Cao Cấp", lucky, x + 70, y + 164, only(WingStuff.mixLuck), (id) => { mixLuck = id; }),
+      bench.action("Tự động đặt Lông Vũ", true, x + 130, y + 164, 99, () => { picks = [0, 0, 0]; mixLuck = 0; draw(); }, "pay"),
+      label("Tỷ lệ thành công", x + 10, y + 205, 65), label(`${featherMixRate(craft, row, count).rate}%`, x + 75, y + 205, 40, "middle"), bench.action("Dung hợp", ready, x + 173, y + 203, 51, press)];
   };
   return { "Thăng cấp lông vũ": drawRaise, "Khảm nạm lông vũ": drawSet, "Dung hợp Lông Vũ": drawMix };
 }

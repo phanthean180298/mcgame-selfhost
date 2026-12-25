@@ -1,30 +1,32 @@
 /** Changing gear: the list of the original at the left, the chosen work at the right. The chosen piece stays when the work changes. */
 import type { Owned } from "../game/items.ts";
-import { bagOf, DIAMOND, diamondFor, gearOf, HOLE_COST, HOLES, isGem, levelOf, SOUL_COST, soulProblem, soulStoneFor, soulWords, type SoulChange } from "../game/workshop.ts";
-import { label, sample, type Bench, type Page } from "./bench.ts";
+import { bagOf, DIAMOND, diamondFor, gearOf, HOLES, isGem, levelOf, soulProblem, soulStoneFor, soulWords, type GuideName } from "../game/workshop.ts";
+import { cyan, label, sample, type Bench, type Page } from "./bench.ts";
 import { itemRow, number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { at, tick } from "./original.ts";
-import { middle, starWork, toolsOf, worksPage } from "./workshopParts.ts";
+import { GEAR_SHAPE, GEAR_STARS, middle, starWork, toolsOf, worksPage } from "./workshopParts.ts";
 import { refitWorks } from "./workshopRefit.ts";
 import { sublimeWorks } from "./workshopSublime.ts";
 
+const GEMS_LEFT = [176, 226.5, 276, 326.5, 376.5];
 const WORKS = ["Đục lỗ", "Thăng cấp", "Chữ ký", "Đổi ng.tố", "Đổi l.hồn", "Đổi khóa", "Phân giải", "Đổi chất lượng", "Thăng tinh", "Khảm nạm", "Thăng Hoa T.Bị", "Đổi khắc chế"];
 
-export function gearPage(bench: Bench, narrow: boolean): Page {
+/** The original opens the window for wings from the server only. Here the list has a line for it. */
+export function gearPage(bench: Bench, narrow: boolean, openWings: () => void): Page {
   const { craft, session, work } = bench;
   let gear = 0;
   let [diamond, soulStone] = [0, 0];
   let part = false;
-  let soul: SoulChange | undefined;
   /** The holes belong to one piece as it was when they were read. */
   let holes: { readonly key: string; readonly all?: readonly number[] } = { key: "" };
   let gems: ReadonlyMap<number, number> = new Map();
   let marked = 0;
   const draw = (): void => page.draw();
+  const guide = (name: GuideName): HTMLElement => bench.guide(name, 115, 75, 355, 100);
   const { chosenOf, thingPlace, binding } = toolsOf(bench, draw);
   const own = (): Owned | undefined => { const thing = bench.owned(gear); return thing && gearOf(session.things, craft).includes(thing) ? thing : undefined; };
-  const choose = (id: number): void => { [gear, gems, marked, soul, diamond, soulStone] = [id, new Map(), 0, undefined, 0, 0]; draw(); };
+  const choose = (id: number): void => { [gear, gems, marked, diamond, soulStone] = [id, new Map(), 0, 0, 0]; draw(); };
   const gearPlace = (piece: Owned | undefined, left: number, top: number): HTMLElement =>
     bench.place("Trang bị", piece, left, top, (from) => bench.pick("Trang bị", gearOf(session.things, craft), from, (one) => choose(one?.id ?? 0), piece !== undefined));
 
@@ -41,17 +43,16 @@ export function gearPage(bench: Bench, narrow: boolean): Page {
     const most = piece ? craft.gear[piece.template]![0] : HOLES;
     const isFit = (one: Owned): boolean => one.template === DIAMOND && (!all || levelOf(one) >= diamondFor(drilled));
     const thing = chosenOf(diamond, isFit);
-    const words = !piece ? "Đặt trang bị đã khóa vào ô." : !piece.bound ? "Chỉ có trang bị khóa mới có thể đục lỗ!" : !all ? "Đang xem số lỗ..."
-      : drilled >= most ? `Số lỗ hiện tại: ${drilled}, số lỗ đã đạt giới hạn` : `Số lỗ hiện tại: ${drilled}, cần: Kim cương cấp ${diamondFor(drilled)} trở lên`;
+    const words = !all ? "" : drilled >= most ? `Số lỗ hiện tại: ${drilled}, số lỗ đã đạt giới hạn` : `Số lỗ hiện tại: ${drilled}, cần: Kim cương cấp ${diamondFor(drilled)} trở lên`;
+    const missing = !piece ? "Hãy đặt trang bị vào ô." : !piece.bound ? "Chỉ có trang bị khóa mới có thể đục lỗ!" : !all ? "Đang xem số lỗ..." : drilled >= most ? "Số lỗ đã đạt giới hạn." : !thing ? `Hãy đặt Kim cương cấp ${diamondFor(drilled)} trở lên vào ô.` : undefined;
     const press = (): void => bench.run(async () => {
       await work.dig(piece!.id, thing!.id);
       holes = { key: "" };
       bench.tell("Đục lỗ thành công!");
     });
     return [
-      bench.guide("hole", 144, 10), label("Trang bị gốc", 20, 160, 94), gearPlace(piece, 50, 190), label("Kim Cương tương ứng", 236, 160, 120), thingPlace("Kim Cương", thing, 279, 190, isFit, (id) => { diamond = id; }),
-      middle(words, 234), middle(`Cần bạc: ${number.format(HOLE_COST)}`, 254, "soft"),
-      at(bench.action("Đục", "main", piece?.bound === true && all !== undefined && drilled < most && thing !== undefined, press), 155, 284, 60)];
+      guide("hole"), label("Trang bị gốc", 139, 217, 76), gearPlace(piece, 160, 255), label("Kim Cương tương ứng", 370, 217, 76), thingPlace("Kim Cương", thing, 389, 255, isFit, (id) => { diamond = id; }),
+      middle(words, 293, "cyan"), bench.action("Đục", missing ?? true, 269, 351, 50, press)];
   }
   function drawGems(piece: Owned | undefined): readonly HTMLElement[] {
     const all = piece && readHoles(piece);
@@ -67,7 +68,7 @@ export function gearPage(bench: Bench, narrow: boolean): Page {
       }))).catch((error: unknown) => bench.tell(wordsOf(error)));
     };
     const places = Array.from({ length: HOLES }, (_, index) => {
-      const [hole, inside, x, y] = [index + 1, all?.[index] ?? -1, 66 + (index % 5) * 50, 192 + Math.floor(index / 5) * 46];
+      const [hole, inside, x, y] = [index + 1, all?.[index] ?? -1, GEMS_LEFT[index % 5]!, index < 5 ? 257 : 306];
       if (inside > 0) {
         const one = bench.place(`Lỗ ${hole}`, sample(false, inside), x, y, () => { marked = marked === hole ? 0 : hole; draw(); });
         one.classList.toggle("marked", marked === hole);
@@ -85,11 +86,11 @@ export function gearPage(bench: Bench, narrow: boolean): Page {
       [holes, gems] = [{ key: `${piece!.id}`, all: after }, new Map()];
       bench.tell(`Khảm nạm thành công ${done} bảo thạch!`);
     }));
-    const words = !piece ? "Đặt trang bị vào ô." : !all ? "Đang xem số lỗ..." : all.every((one) => one < 0) ? "Trang bị chưa có lỗ. Hãy đục lỗ trước." : "Bấm lỗ trống để đặt ngọc, bấm viên đã khảm rồi bấm Tháo để gỡ.";
+    const missing = !piece ? "Hãy đặt trang bị vào ô." : !all ? "Đang xem số lỗ..." : all.every((one) => one < 0) ? "Trang bị chưa có lỗ. Hãy đục lỗ trước." : undefined;
     return [
-      bench.guide("gem", 144, 10), middle("Khảm ngọc đã khóa thì trang bị cũng sẽ khóa!", 70, "warm"), middle(words, 88),
-      label("Trang bị", 137, 113, 94), gearPlace(piece, 167, 137), at(make("p", "work-label", "Bảo thạch"), 9, 216, 56), ...places,
-      at(bench.action("Khảm", "main", all !== undefined && chosen.length > 0, press), 113, 284, 64), at(bench.action("Tháo", "plain", marked > 0 && (all?.[marked - 1] ?? 0) > 0, () => remove(marked)), 193, 284, 64)];
+      guide("gem"), label("Nếu khảm nạm bảo thạch đã khóa thì trang bị khảm nạm xong cũng sẽ khóa!", 120, 236, 360, "red middle"),
+      label("Trang bị", 266, 176, 54), gearPlace(piece, 277, 204), label("B\nT", 137, 257, 19), ...places,
+      bench.action("Khảm", missing ?? (chosen.length > 0 || "Hãy đặt bảo thạch vào lỗ trống."), 230, 351, 50, press), bench.action("Tháo", missing ?? ((marked > 0 && (all?.[marked - 1] ?? 0) > 0) || "Hãy bấm vào bảo thạch muốn tháo."), 310, 351, 50, () => remove(marked))];
   }
   const levels = new Map<number, number>();
   function drawSoul(piece: Owned | undefined): readonly HTMLElement[] {
@@ -100,29 +101,22 @@ export function gearPage(bench: Bench, narrow: boolean): Page {
     const thing = chosenOf(soulStone, isFit) ?? bagOf(session.things, isFit)[0];
     const [problem, stones] = [piece && soulProblem(piece, craft), part ? 2 : 1];
     const press = (): void => bench.run(async () => {
-      soul = await work.soul(piece!.id, thing!.id, part);
-      if (soul.kept) bench.tell(soul.better ? `Đổi linh hồn thành công thành: ${soulWords(soul.kind, soul.amount)}` : "Kết quả thấp hơn, thuộc tính linh hồn không đổi.");
+      const news = await work.soul(piece!.id, thing!.id, part);
+      const words = soulWords(news.kind, news.amount);
+      if (news.kept) bench.tell(news.better ? `Đổi linh hồn thành công thành: ${words}` : "Kết quả thấp hơn, thuộc tính linh hồn không đổi.");
+      else bench.offer("Kết quả đổi thuộc tính linh hồn:", [make("p", "", words)], (yes) => work.keepSoul(yes), `Đổi linh hồn thành công thành: ${words}`);
     });
-    const answer = (yes: boolean) => (): void => bench.run(async () => {
-      const news = soul!;
-      soul = undefined;
-      await work.keepSoul(yes);
-      if (yes) bench.tell(`Đổi linh hồn thành công thành: ${soulWords(news.kind, news.amount)}`);
-    });
-    const now = middle(piece ? (problem ?? `Hiện tại: ${piece.soul ? soulWords(...piece.soul) : "chưa rõ"}`) : "Đặt trang bị tím Trác Việt trở lên, đã khóa.", 108, problem ? "short" : "");
-    if (soul && !soul.kept && piece) return [
-      bench.guide("soul", 144, 10), now, gearPlace(piece, 167, 137), middle("Kết quả đổi thuộc tính linh hồn:", 190), middle(soulWords(soul.kind, soul.amount), 212, "work-big"),
-      at(bench.action("Áp dụng", "main", true, answer(true)), 85, 250, 90), at(bench.action("Không ứng dụng", "plain", true, answer(false)), 190, 250, 120)];
-    const ways = make("div", "work-ways", tick("Đổi hoàn toàn", !part, () => { part = false; draw(); }), tick("Đổi một phần", part, () => { part = true; draw(); }));
+    const missing = !piece ? "Hãy đặt trang bị vào ô." : problem ?? (!thing || thing.count < stones ? `Cần ${stones} Linh Hồn Thạch trong một ô túi.` : undefined);
     return [
-      bench.guide("soul", 144, 10), now, label("Trang bị gốc", 22, 173, 94), gearPlace(piece, 52, 196), label("Ng.liệu cần", 137, 173, 94),
-      bench.place("Nguyên liệu cần", wanted ? sample(false, wanted, 0, stones) : undefined, 167, 196, wanted ? (from) => bench.show(sample(false, wanted), from) : undefined),
-      label("Đặt ng.liệu", 249, 173, 94), thingPlace("Linh Hồn Thạch", thing, 279, 196, isFit, (id) => { soulStone = id; }),
-      at(ways, 20, 240, 120), at(make("p", "soft", `Cần bạc: ${number.format(SOUL_COST * stones)}`), 160, 249, 190),
-      at(bench.action("Đổi", "main", piece !== undefined && !problem && thing !== undefined && thing.count >= stones, press), 155, 284, 60)];
+      guide("soul"), cyan("(Trang bị trác việt tím trở lên đã khóa)", 122, 209, 235), cyan("(Linh Hồn Thạch)", 367, 209, 108),
+      label("Trang bị gốc", 139, 238, 76), gearPlace(piece, 162, 267), label("Ng.liệu cần", 261, 238, 76), bench.place("Nguyên liệu cần", wanted ? sample(false, wanted, 0, stones) : undefined, 277, 267, wanted ? (from) => bench.show(sample(false, wanted), from) : undefined),
+      label("Đặt ng.liệu", 376, 238, 76), thingPlace("Linh Hồn Thạch", thing, 389, 267, isFit, (id) => { soulStone = id; }),
+      at(tick("Đổi hết", !part, () => { part = false; draw(); }), 160, 303, 90, 22), at(tick("Đổi 1 phần", part, () => { part = true; draw(); }), 160, 327, 90, 22),
+      ...(piece && !problem ? [cyan(piece.soul ? soulWords(...piece.soul) : "", 262, 314, 218)] : []),
+      bench.action("Đổi", missing ?? true, 269, 351, 50, press)];
   }
 
   const sublime = sublimeWorks(bench, draw, gearPlace, false);
-  const page: Page = worksPage(bench, narrow, WORKS, { "Đục lỗ": drawHole, "Thăng tinh": starWork(bench, draw, "star", gearPlace), "Khảm nạm": drawGems, "Đổi l.hồn": drawSoul, ...refitWorks(bench, draw, gearPlace), "Thăng Hoa T.Bị": sublime.raise, "Đổi khắc chế": sublime.turn }, own);
+  const page: Page = worksPage(bench, narrow, WORKS, { "Đục lỗ": drawHole, "Thăng tinh": starWork(bench, draw, "star", gearPlace, GEAR_STARS), "Khảm nạm": drawGems, "Đổi l.hồn": drawSoul, ...refitWorks(bench, draw, gearPlace), "Thăng Hoa T.Bị": sublime.raise, "Đổi khắc chế": sublime.turn }, own, GEAR_SHAPE, { "Cải tạo cánh": openWings });
   return page;
 }

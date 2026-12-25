@@ -18,7 +18,7 @@ const MAIN_WEAPON = "800";
 const [WING_KIND, FEATHER_KIND, FORMULA] = ["13", "14", "1400"];
 const PET_KIND = "9";
 const TREASURES = new Set(["56", "57"]);
-const GUIDES = { star: 36, gem: 39, mix: 42, grow: 44, hole: 46, soul: 72, petStar: 87, petLevel: 88, petColor: 89, petBind: 98, magicLevel: 90, magicApart: 91, magicRepair: 92, magicRefine: 143, magicSkill: 93, magicMove: 96, magicReset: 112, magicRank: 144,
+const GUIDES = { star: 36, gem: 39, mix: 42, grow: 44, hole: 46, soul: 72, petStar: 87, petLevel: 88, petColor: 89, petBind: 98, petReset: 142, magicLevel: 90, magicApart: 91, magicRepair: 92, magicRefine: 143, magicSkill: 93, magicMove: 96, magicReset: 112, magicRank: 144,
   level: 48, quality: 73, name: 50, element: 51, bind: 57, apart: 63, sublime: 161, sublimeElement: 171, petSublime: 175, petElement: 176 } as const;
 const WING_GUIDES = { wingJoin: 20, wingRoll: 45, wingBind: 46, wingHole: 47, wingStar: 82, featherUp: 80, featherSet: 81, featherMix: 99 } as const;
 const count = (value: string | undefined): number => Number(value) || 0;
@@ -60,7 +60,7 @@ function guidesOf(): Craft["guides"] {
   const words = readFileSync(join(ROOT, "docs/client/config/Language.as"), "utf8");
   const read = (list: string, at: number): string => {
     const line = new RegExp(`${list}\\[${at}\\] = (["'])((?:(?!\\1)[^\\\\]|\\\\.)*)\\1`).exec(words)?.[2] ?? "";
-    return line.replace(/<[^>]*>/g, "").replace(/\\n/g, "\n").replace(/^Hướng dẫn:\s*/, "").trim();
+    return line.replace(/<font[^>]*color=\\?['"]?(#\w{6})[^>]*>(.*?)<\/font>/gi, "{$1|$2}").replace(/<[^>]*>/g, "").replace(/\\n/g, "\n").replace(/^(Hướng dẫn:)\s*/, "$1\n").trim();
   };
   const all = (list: string, guides: Readonly<Record<string, number>>) => Object.entries(guides).map(([name, at]) => [name, read(list, at)] as const);
   return Object.fromEntries([...all("EQUIPTFUNCPANEL_S", GUIDES), ...all("WING_PANEL_U", WING_GUIDES)]) as Craft["guides"];
