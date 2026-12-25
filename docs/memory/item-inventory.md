@@ -334,3 +334,15 @@ Phan, 2026-12-25: Linh Long 2255, 2260, 2537, 2538 and Linh Lung 4015 to 4018. T
 14 foods (`application/item/effect_pet_food.go`) go to the pet that is out. Strength: `domain/pet/food_buff.go`; storage: `player.pet_buffs` (one end for each row: a time or a number of battles; eating again adds to what is left). `enrichPet` adds them as skill bonuses, so the pet panel and every fight use them. Different foods count together, as for the character. "Điểm" of hit, dodge and critical resistance are points, as in both texts, although the buff rows have the percent flag.
 
 Not usable: 2663, 2671, 2678, 2679, 2680 (no length stated). 2665 works since fights read the resistance to paralysis (9493f6c9).
+
+## Trạng thái cửa sổ Kho, Thư, Giao dịch (25/12/2026)
+
+- **Kho**: `client-web/src/ui/chestPanel.ts`, mở khi máy chủ gửi `initViewBankPanel`. Mới qua kiểm kiểu và test trang kho, chưa thử trong game.
+  - Bản gốc hỏi trả vàng để mở trang khi kho đầy. Bản mới chỉ dùng Sách Mở Rộng Kho (324) có sẵn trong túi, vì `UseItemGold` với sách này báo thành công mà không làm gì.
+  - Cần `bagPanel.ts` gọi `session.onTwice` khi nhấp đôi, và nhận món kéo từ ô 301 đến 450.
+- **Thư**: máy chủ có sẵn (`mail.md`), client-web chưa có nút và cửa sổ. Thư giữa người chơi chỉ có chữ, đồ kèm chỉ từ hệ thống.
+- **Giao dịch**: máy chủ có sẵn, client-web chưa có nút và cửa sổ. Cần làm trước khi mở:
+  - So số lượng từng chồng lúc xác nhận với lúc khóa: hiện có thể tách bớt chồng đã khóa, đối phương nhận ít hơn số đã thấy.
+  - Đổi câu từ chối tiếng Anh sang tiếng Việt, kiểm tra giao dịch dừng khi mất kết nối. Giao dịch pet chưa có.
+- **Tách chồng**: món mới ghi ngay vào database, chồng cũ ghi sau tối đa khoảng 60 giây. Máy chủ sập giữa hai lần ghi có thể nhân đôi món. Chưa sửa.
+- Bố cục gốc: `cd client-web && node tools/original/look.mjs MailManagerPanel MailPanel TradePanel`.
