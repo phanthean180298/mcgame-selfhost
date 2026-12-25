@@ -461,11 +461,11 @@ func consumePetSlotCurrency(char *character.Character, cost int) (string, int64,
 	c := int64(cost)
 	if char.GoldBind >= c {
 		char.GoldBind -= c
-		return "goldBind", char.GoldBind, nil
+		return currencyGoldBind, char.GoldBind, nil
 	}
 	if char.Gold >= c {
 		char.Gold -= c
-		return "gold", char.Gold, nil
+		return currencyGold, char.Gold, nil
 	}
 	return "", 0, pkgerrors.ErrInsufficientFunds
 }

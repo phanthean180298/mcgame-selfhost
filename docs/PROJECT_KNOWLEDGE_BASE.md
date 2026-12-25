@@ -42,6 +42,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Crafting System](memory/crafting-system.md) — getMakeColor preview, quality tiers, custom material rates, prefix rules, maker signature, random elements, change-prefix, orange notice.
 - [Crafting panel, client side](memory/crafting-panel-client.md) — what every button of the panel "Tạo" sends and expects, and the faults found.
 - [Pet training panel, client side](memory/pet-training-panel-client.md) — what every button of the panel "Luyện pet" sends and expects, faults fixed, open rules.
+- [Locked and free pets](memory/pet-lock-rule.md) — a locked item or Kim Phiếu spent on a free pet locks it; the one check and every path that uses it.
 - [Bag/Bank Tab Routing](memory/bag-bank-tabs.md) — `moveItemToPage` for PAGE_TYPE_BAG / PAGE_TYPE_BANK.
 - [Magic Weapon (Thần Khí)](memory/magic-weapon.md) — main + sub MW, slots 15-20, properties JSONB, stage tier, skills, two-phase reset, succinct, trans, resolve, repair.
 - [HP/MP Bulk Recovery Targeting](memory/recovery-targeting.md) — fullHpRecoverByItem / fullMpRecoverByItem.

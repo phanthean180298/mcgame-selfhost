@@ -82,3 +82,32 @@ func TestFusionBonusFollowsTheVIPTable(t *testing.T) {
 		}
 	}
 }
+
+func TestStarPillsLockAFreePetOnlyWhenLocked(t *testing.T) {
+	for _, locked := range []bool{true, false} {
+		b := newPillBench(t, []*domainpet.Pet{fusionPet(1, false)}, map[int64]int{274: 1}, locked)
+		if _, err := b.handler.starPet(b.ctx, []interface{}{1.0, 274.0, nil}); err != nil {
+			t.Fatal(err)
+		}
+		if p := b.pets.pets[1]; p.IsBound() != locked || p.UpgradeNum != 1 || (b.sent.methods["onUpdatePet"] == 1) != locked {
+			t.Fatalf("locked pill %v: bound %v, stars %d, told %v", locked, p.IsBound(), p.UpgradeNum, b.sent.methods)
+		}
+	}
+}
+
+func TestSeniorFusionOfFreePets(t *testing.T) {
+	for _, lockedPill := range []bool{true, false} {
+		pets, ids := []*domainpet.Pet{}, []interface{}{}
+		for id := int64(1); id <= 17; id++ {
+			pets, ids = append(pets, fusionPet(id, false)), append(ids, float64(id))
+		}
+		b := newPillBench(t, pets, map[int64]int{3014: 32}, lockedPill)
+		answer, err := b.handler.fusePetsSenior(b.ctx, []interface{}{ids})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if fields, _ := answer.(map[string]interface{}); fields["flag"] != true || b.pets.pets[1].IsBound() != lockedPill {
+			t.Fatalf("locked pills %v: answer %v, bound %v", lockedPill, answer, b.pets.pets[1].IsBound())
+		}
+	}
+}

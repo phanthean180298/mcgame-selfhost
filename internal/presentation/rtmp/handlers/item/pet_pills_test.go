@@ -134,7 +134,6 @@ func TestPills_RefusedWithoutBeingUsed(t *testing.T) {
 		pill int64
 		call func(*Handler) infrartmp.HandlerFunc
 	}{
-		{"locked pill, free pet", fusionPet(1, false), 274, func(h *Handler) infrartmp.HandlerFunc { return h.starPet }},
 		{"pet at twelve stars", full, 274, func(h *Handler) infrartmp.HandlerFunc { return h.starPet }},
 		{"blessing in the pill slot", fusionPet(1, true), 2276, func(h *Handler) infrartmp.HandlerFunc { return h.starPet }},
 		{"clearing a pet without stars", fusionPet(1, true), 2245, func(h *Handler) infrartmp.HandlerFunc { return h.clearPetStars }},

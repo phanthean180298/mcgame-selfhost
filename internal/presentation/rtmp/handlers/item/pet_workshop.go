@@ -10,6 +10,8 @@ import (
 	domainitem "mcgame-server/internal/domain/item"
 	domainpet "mcgame-server/internal/domain/pet"
 	"mcgame-server/internal/infrastructure/rtmp"
+	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
+	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
 )
@@ -29,7 +31,6 @@ const (
 
 	noteWrongInput = "Vui lòng đặt pet và vật phẩm chính xác!"
 	noteNoStar     = "Đã đạt số sao tối đa!"
-	noteBoundPill  = "Nội đơn khóa chỉ có thể cường hóa pet đã khóa."
 	noteMaterial   = "Pet phụ phải cùng loại, cùng phẩm chất, đã gỡ trang bị và thú hồn, không ra trận."
 	noteNoGiven    = "Pet chưa cộng điểm thuộc tính nào."
 	noteStarClear  = "Số sao của pet đã về 0."
@@ -114,15 +115,12 @@ func (h *Handler) starPet(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 	if pill == nil {
 		return growthRefused(ctx, noteWrongInput)
 	}
-	if pill.IsBound && !p.IsBound() {
-		return growthRefused(ctx, noteBoundPill)
-	}
 	odds, ok := p.StarOdds(h.starBuffed(ctx, characterID))
 	if !ok {
 		return growthRefused(ctx, noteNoStar)
 	}
 	safeID, _ := parseFlexibleInt64(lastArg(args, 2))
-	safe, safeLeft := false, 0
+	safe, safeLeft, lockedSpent := false, 0, pill.IsBound
 	if safeID > 0 {
 		blessing, _ := h.workshopItem(ctx, characterID, safeID, pillBlessing)
 		if blessing == nil {
@@ -132,7 +130,7 @@ func (h *Handler) starPet(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 		if !taken {
 			return nil, nil
 		}
-		safe, safeLeft = true, left.StackCount
+		safe, safeLeft, lockedSpent = true, left.StackCount, lockedSpent || blessing.IsBound
 	}
 	left, taken := h.takeStack(ctx, characterID, pill, 1)
 	if !taken {
@@ -140,9 +138,11 @@ func (h *Handler) starPet(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 	}
 	won := domainpet.Roll()*100 < float64(odds)
 	p.StarResult(won, safe, float64(power))
+	lockedNow := p.LockBySpending(lockedSpent)
 	if err := h.saveWorked(ctx, p, "star"); err != nil {
 		return nil, err
 	}
+	rtmputils.SendPetLocked(ctx, p.ID, lockedNow)
 	return map[string]interface{}{
 		"petId": p.ID, "starNum": p.UpgradeNum, "growRateAdd": p.GrowRateAdd, "starSlotId": pill.ID,
 		"num": left.StackCount, "starSafeNum": safeLeft, "flag": won,
@@ -162,9 +162,11 @@ func (h *Handler) clearPetStars(ctx *rtmp.RPCContext, args []interface{}) (inter
 		return nil, nil
 	}
 	p.ClearStars()
+	lockedNow := p.LockBySpending(pill.IsBound)
 	if err := h.saveWorked(ctx, p, "star clear"); err != nil {
 		return nil, err
 	}
+	rtmputils.SendPetLocked(ctx, p.ID, lockedNow)
 	return map[string]interface{}{
 		"msg": noteStarClear, "flag": true, "petId": p.ID, "starNum": 0, "growRateAdd": 0, "starSlotId": pill.ID, "num": left.StackCount,
 	}, nil
@@ -291,9 +293,15 @@ func (h *Handler) fuse(ctx *rtmp.RPCContext, characterID int64, ids []int64, sen
 	}
 	if senior {
 		pills := domainpet.SeniorPills(color, len(materials))
-		if err := h.payStones(ctx, characterID, seniorPillID, pills, 0, fmt.Sprintf("Cần %d viên Nội Đơn Tinh Linh", pills), false); err != nil {
-			return nil, h.spiritFailure(err)
+		changes, lockedSpent, err := h.itemService.ConsumeCarriedItemsForPet(ctx.Context, characterID, seniorPillID, pills, bound)
+		if errors.Is(err, pkgerrors.ErrInsufficientFunds) {
+			return growthRefused(ctx, fmt.Sprintf("Cần %d viên Nội Đơn Tinh Linh", pills))
 		}
+		if err != nil {
+			return nil, err
+		}
+		h.sendInventoryChanges(ctx, changes)
+		bound = bound || lockedSpent
 	}
 	if err := h.petService.UseUp(ctx.Context, materials); err != nil {
 		h.logger.Error("pet fusion: materials not all taken", zap.Int64("character_id", characterID), zap.Error(err))
@@ -302,17 +310,15 @@ func (h *Handler) fuse(ctx *rtmp.RPCContext, characterID int64, ids []int64, sen
 	for _, material := range materials {
 		_ = ctx.Connection.SendCallback("onDelPet", material.ID)
 	}
-	won := domainpet.Roll()*100 < float64(odds)
+	won, lockedNow := domainpet.Roll()*100 < float64(odds), false
 	if won {
 		main.FuseUp(domainpet.Roll())
-		main.SetBinded(bound)
+		lockedNow = main.LockBySpending(bound)
 	}
 	if err := h.saveWorked(ctx, main, "fusion"); err != nil {
 		return nil, err
 	}
-	if bound && won {
-		_ = ctx.Connection.SendCallback("onUpdatePet", main.ID, "binded", 1)
-	}
+	rtmputils.SendPetLocked(ctx, main.ID, lockedNow)
 	h.logger.Info("pets fused", zap.Int64("character_id", characterID), zap.Int64("pet_id", main.ID), zap.Int("materials", len(materials)), zap.Bool("won", won))
 	return map[string]interface{}{"flag": won, "pid": main.ID, "grow": main.GrowRate}, nil
 }

@@ -7,6 +7,7 @@ import (
 
 	apppet "mcgame-server/internal/application/pet"
 	"mcgame-server/internal/infrastructure/rtmp"
+	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
 
 	"go.uber.org/zap"
 )
@@ -49,6 +50,7 @@ func (h *Handler) PetBook(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 
 	_ = ctx.Connection.SendCallback("onUpdatePet", float64(result.Pet.ID), result.SlotKey, float64(result.Pet.ShownSkill(result.Slot)))
 	sendPetPropRefresh(ctx, result.Pet)
+	rtmputils.SendPetLocked(ctx, result.Pet.ID, result.LockedNow)
 
 	h.logger.Info("Pet learned skill from book",
 		zap.Int64("character_id", characterID),

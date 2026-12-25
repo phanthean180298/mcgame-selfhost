@@ -45,4 +45,6 @@ After a result the panel changes `petList` itself, then asks `gdc(39, pet id)`. 
 
 ## Open, waits for Phan
 
-`PETFUNCPANEL_S[28]` also asks that fusion pets have the same element, and that locked materials go only into a locked main pet. The panel checks neither and the server allows both.
+`PETFUNCPANEL_S[28]` also asks that fusion pets have the same element. The panel does not check it and the server allows different ones.
+
+Locked items and pets: settled by Phan, see `pet-lock-rule.md`.

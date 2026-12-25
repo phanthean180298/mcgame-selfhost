@@ -179,7 +179,7 @@ The book decides who may read it, as the client's book panel does (`PetFuncPanel
   - default `0`
 - `bindedPetByPlayer(petId)` persists the lock state and emits `onUpdatePet(petId, "binded", 1)`
 - `petDelSkill(petId, slotIndex, passwordHash)` uses the real skill slot index `1..15`
-- `petDelSkill` requires the pet to be bound; when not bound, the server emits `onSystemSay("Phải khóa pet mới xóa được")`
+- `petDelSkill` works on free pets too; a locked potion locks the pet (`pet-lock-rule.md`)
 - the delete cost item is `ItemConfig.ITEM_PET_SKILL_DEL = 1364`
 - successful delete consumes one stack of that item and emits:
   - `onUpChaSlotStackNum(itemInstanceId, remainingStack, sid)` when the stack remains

@@ -52,10 +52,11 @@ func (s *Service) PlanPetSkillUpgrade(ctx context.Context, charID, petID int64, 
 	return &PetSkillUpgrade{Pet: p, SlotKey: petSkillSlotKey(slot), SkillID: int(next.ID), ItemID: itemID, Count: petSkillUpCost[int(current.Level)]}, nil
 }
 
-func (s *Service) ApplyPetSkillUpgrade(ctx context.Context, slot int, plan *PetSkillUpgrade) error {
+func (s *Service) ApplyPetSkillUpgrade(ctx context.Context, slot int, plan *PetSkillUpgrade, lockedSpent bool) (bool, error) {
+	lockedNow := plan.Pet.LockBySpending(lockedSpent)
 	setPetSkillSlotValue(plan.Pet, slot, plan.SkillID)
 	s.enrichPet(ctx, plan.Pet)
-	return s.petRepo.Save(ctx, plan.Pet)
+	return lockedNow, s.petRepo.Save(ctx, plan.Pet)
 }
 
 func sameSkillLine(a, b *models.SkillTemplate) bool {

@@ -1,5 +1,7 @@
 // Open-sourced by BaoLT
 
+// Opening a pet skill place. Kim Phiếu locks a free pet, so when the player has chosen to pay with gold a free pet
+// is never paid for with Kim Phiếu.
 package pet
 
 import (
@@ -7,6 +9,7 @@ import (
 	"fmt"
 	"strconv"
 
+	"mcgame-server/internal/domain/character"
 	domainpet "mcgame-server/internal/domain/pet"
 	pkgerrors "mcgame-server/pkg/errors"
 
@@ -17,6 +20,9 @@ const (
 	petSkillDefaultOpenSlots = 5
 	petSkillFirstOpenSlot    = 6
 	petSkillLastOpenSlot     = 15
+	selectedGold             = 4
+	currencyGold             = "gold"
+	currencyGoldBind         = "goldBind"
 )
 
 var (
@@ -46,6 +52,7 @@ type PetSkillOpenResult struct {
 	Cost         int
 	CurrencyType string
 	Remaining    int64
+	LockedNow    bool
 }
 
 func (s *Service) OpenPetSkill(ctx context.Context, charID int64, petID int64, slot int) (*PetSkillOpenResult, error) {
@@ -82,7 +89,7 @@ func (s *Service) OpenPetSkill(ctx context.Context, charID int64, petID int64, s
 	originalGold := char.Gold
 	originalGoldBind := char.GoldBind
 
-	currencyType, remaining, err := consumePetSlotCurrency(char, cost)
+	currencyType, remaining, err := payForPet(char, cost, p.IsBound())
 	if err != nil {
 		return nil, err
 	}
@@ -91,6 +98,7 @@ func (s *Service) OpenPetSkill(ctx context.Context, charID int64, petID int64, s
 	}
 
 	setPetSkillSlotValue(p, slot, 0)
+	lockedNow := p.LockBySpending(currencyType == currencyGoldBind)
 	if err := s.petRepo.Save(ctx, p); err != nil {
 		char.Gold = originalGold
 		char.GoldBind = originalGoldBind
@@ -111,6 +119,7 @@ func (s *Service) OpenPetSkill(ctx context.Context, charID int64, petID int64, s
 		Cost:         cost,
 		CurrencyType: currencyType,
 		Remaining:    remaining,
+		LockedNow:    lockedNow,
 	}
 
 	s.logger.Info("Pet skill slot opened",
@@ -122,6 +131,17 @@ func (s *Service) OpenPetSkill(ctx context.Context, charID int64, petID int64, s
 		zap.Int("quality_level", s.petSkillQualityLevel(p)))
 
 	return result, nil
+}
+
+func payForPet(char *character.Character, cost int, petBound bool) (string, int64, error) {
+	if petBound || char.SelectedGoldType != selectedGold {
+		return consumePetSlotCurrency(char, cost)
+	}
+	if char.Gold < int64(cost) {
+		return "", 0, pkgerrors.ErrInsufficientFunds
+	}
+	char.Gold -= int64(cost)
+	return currencyGold, char.Gold, nil
 }
 
 func ensurePetSkillSlots(p *domainpet.Pet) {

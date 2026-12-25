@@ -62,15 +62,6 @@ func (h *Handler) PetDelSkill(ctx *rtmp.RPCContext, args []interface{}) (interfa
 		return map[string]interface{}{"success": false}, nil
 	}
 
-	petData, err := h.petService.GetPetDetail(ctx.Context, characterID, petID)
-	if err != nil {
-		return rtmp.ErrorToResponse(err), nil
-	}
-	if !petData.IsBound() {
-		_ = ctx.Connection.SendCallback("onSystemSay", "Phải khóa pet mới xóa được")
-		return map[string]interface{}{"success": false}, nil
-	}
-
 	if err := rtmputils.VerifySecondaryPassword(ctx.Context, h.accountRepo, ctx.AccountID, passHash); err != nil {
 		if notifyErr := rtmputils.NotifySecondaryPasswordFailure(ctx.Connection); notifyErr != nil && h.logger != nil {
 			h.logger.Error("PetDelSkill: failed to notify client about secondary password failure", zap.Error(notifyErr))
@@ -80,10 +71,6 @@ func (h *Handler) PetDelSkill(ctx *rtmp.RPCContext, args []interface{}) (interfa
 
 	result, err := h.petService.DeletePetSkill(ctx.Context, characterID, petID, slot)
 	if err != nil {
-		if errors.Is(err, apppet.ErrPetMustBeBoundForSkillDelete) {
-			_ = ctx.Connection.SendCallback("onSystemSay", "Phải khóa pet mới xóa được")
-			return map[string]interface{}{"success": false}, nil
-		}
 		if errors.Is(err, apppet.ErrPetSkillDeleteItemRequired) {
 			_ = ctx.Connection.SendCallback("onSystemSay", "Cần 1 Thuốc Tẩy Kỹ Năng Pet trong túi đồ.")
 			return map[string]interface{}{"success": false}, nil
@@ -102,6 +89,7 @@ func (h *Handler) PetDelSkill(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	}
 	_ = ctx.Connection.SendCallback("onUpdatePet", float64(result.Pet.ID), result.SlotKey, float64(0))
 	sendPetPropRefresh(ctx, result.Pet)
+	rtmputils.SendPetLocked(ctx, result.Pet.ID, result.LockedNow)
 
 	return map[string]interface{}{"success": true}, nil
 }

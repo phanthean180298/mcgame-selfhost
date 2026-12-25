@@ -55,6 +55,7 @@ type PetSkillBookResult struct {
 	SlotKey        string
 	SkillID        int
 	RemainingStack int
+	LockedNow      bool
 }
 
 func (s *Service) LearnSkillFromBook(ctx context.Context, charID int64, petID int64, bookItemID int64) (*PetSkillBookResult, error) {
@@ -107,6 +108,7 @@ func (s *Service) LearnSkillFromBook(ctx context.Context, charID int64, petID in
 
 	originalPet := clonePetSnapshot(p)
 	setPetSkillSlotValue(p, slot, skillTemplate.GetID())
+	lockedNow := p.LockBySpending(bookItem.IsBound)
 	s.enrichPet(ctx, p)
 
 	if err := s.petRepo.Save(ctx, p); err != nil {
@@ -138,6 +140,7 @@ func (s *Service) LearnSkillFromBook(ctx context.Context, charID int64, petID in
 		SlotKey:        petSkillSlotKey(slot),
 		SkillID:        skillTemplate.GetID(),
 		RemainingStack: remainingStack,
+		LockedNow:      lockedNow,
 	}, nil
 }
 

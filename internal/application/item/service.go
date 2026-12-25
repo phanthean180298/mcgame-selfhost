@@ -407,13 +407,16 @@ func (s *Service) ConsumeCarriedItemsByTemplateID(ctx context.Context, charID in
 // ConsumeCarriedItemsByTemplate consumes `count` units of items matching the
 // supplied template id and optional Flash table id / colorCode filters.
 func (s *Service) ConsumeCarriedItemsByTemplate(ctx context.Context, charID int64, templateID int, count int, tableType int, colorCode int) ([]InventoryChange, error) {
-	if count <= 0 {
-		return nil, pkgerrors.ErrInvalidInput
-	}
-
 	items, err := s.findCarriedItemsByTemplate(ctx, charID, templateID, tableType, colorCode)
 	if err != nil {
 		return nil, err
+	}
+	return s.consumeStacks(ctx, items, count)
+}
+
+func (s *Service) consumeStacks(ctx context.Context, items []*item.Item, count int) ([]InventoryChange, error) {
+	if count <= 0 {
+		return nil, pkgerrors.ErrInvalidInput
 	}
 
 	available := 0

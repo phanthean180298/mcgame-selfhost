@@ -21,5 +21,8 @@ func sendUpdatedPetCallbacks(sender itemCallbackSender, pets []*domainpet.Pet) {
 			continue
 		}
 		_ = sender.SendCallback("onUpdatePet", float64(pet.ID), "life", strconv.Itoa(pet.Life))
+		if pet.IsBound() {
+			_ = sender.SendCallback("onUpdatePet", float64(pet.ID), "binded", float64(1))
+		}
 	}
 }

@@ -54,6 +54,7 @@ func (h *petFuncHandler) Apply(ctx context.Context, uctx *UseContext, char *char
 	if pet.Life > domainpet.MaxLife {
 		pet.Life = domainpet.MaxLife
 	}
+	pet.LockBySpending(it.IsBound)
 
 	if err := restorer.Save(ctx, pet); err != nil {
 		return nil, err

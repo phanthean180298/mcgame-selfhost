@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 
+	appitem "mcgame-server/internal/application/item"
 	domainitem "mcgame-server/internal/domain/item"
 	domainpet "mcgame-server/internal/domain/pet"
 	pkgerrors "mcgame-server/pkg/errors"
@@ -16,8 +17,7 @@ import (
 const petSkillDeleteItemTemplateID = 1364
 
 var (
-	ErrPetMustBeBoundForSkillDelete = errors.New("pet must be bound before deleting skill")
-	ErrPetSkillDeleteItemRequired   = errors.New("pet skill delete item required")
+	ErrPetSkillDeleteItemRequired = errors.New("pet skill delete item required")
 )
 
 type PetSkillDeleteResult struct {
@@ -29,6 +29,7 @@ type PetSkillDeleteResult struct {
 	ConsumedItemSID int
 	RemainingStack  int
 	ItemDeleted     bool
+	LockedNow       bool
 }
 
 func (s *Service) DeletePetSkill(ctx context.Context, charID int64, petID int64, slot int) (*PetSkillDeleteResult, error) {
@@ -43,9 +44,6 @@ func (s *Service) DeletePetSkill(ctx context.Context, charID int64, petID int64,
 	if err != nil {
 		return nil, err
 	}
-	if !p.IsBound() {
-		return nil, ErrPetMustBeBoundForSkillDelete
-	}
 
 	ensurePetSkillSlots(p)
 	skillID := petSkillSlotValue(p, slot)
@@ -53,16 +51,22 @@ func (s *Service) DeletePetSkill(ctx context.Context, charID int64, petID int64,
 		return nil, pkgerrors.ErrInvalidInput
 	}
 
+	consumedItem, err := s.petSkillDeleteItem(ctx, charID, p.IsBound())
+	if err != nil {
+		return nil, err
+	}
+
 	originalPet := clonePetSnapshot(p)
 
 	setPetSkillSlotValue(p, slot, 0)
+	lockedNow := p.LockBySpending(consumedItem.IsBound)
 	s.enrichPet(ctx, p)
 
 	if err := s.petRepo.Save(ctx, p); err != nil {
 		return nil, err
 	}
 
-	consumedItem, itemDeleted, err := s.consumePetSkillDeleteItem(ctx, charID)
+	itemDeleted, err := s.consumePetSkillDeleteItem(ctx, consumedItem)
 	if err != nil {
 		if rollbackErr := s.petRepo.Save(ctx, originalPet); rollbackErr != nil && s.logger != nil {
 			s.logger.Error("Failed to rollback pet after petDelSkill consume error",
@@ -83,6 +87,7 @@ func (s *Service) DeletePetSkill(ctx context.Context, charID int64, petID int64,
 		ConsumedItemSID: consumedItem.CalculateSID(),
 		RemainingStack:  consumedItem.StackCount,
 		ItemDeleted:     itemDeleted,
+		LockedNow:       lockedNow,
 	}
 
 	if s.logger != nil {
@@ -98,32 +103,29 @@ func (s *Service) DeletePetSkill(ctx context.Context, charID int64, petID int64,
 	return result, nil
 }
 
-func (s *Service) consumePetSkillDeleteItem(ctx context.Context, charID int64) (*domainitem.Item, bool, error) {
+func (s *Service) petSkillDeleteItem(ctx context.Context, charID int64, petBound bool) (*domainitem.Item, error) {
+	found := make([]*domainitem.Item, 0)
 	for _, slotType := range []domainitem.SlotType{domainitem.SlotTypeBag, domainitem.SlotTypePetItemBag} {
 		items, err := s.itemRepo.FindByCharacterAndSlotType(ctx, charID, slotType)
 		if err != nil {
-			return nil, false, err
+			return nil, err
 		}
-
 		for _, item := range items {
-			if item == nil || item.TemplateID != petSkillDeleteItemTemplateID || item.StackCount <= 0 {
-				continue
+			if item != nil && item.TemplateID == petSkillDeleteItemTemplateID && item.StackCount > 0 {
+				found = append(found, item)
 			}
-
-			item.StackCount--
-			if item.StackCount == 0 {
-				if err := s.itemRepo.Delete(ctx, item.ID); err != nil {
-					return nil, false, err
-				}
-				return item, true, nil
-			}
-
-			if err := s.itemRepo.UpdateStack(ctx, item.ID, item.StackCount); err != nil {
-				return nil, false, err
-			}
-			return item, false, nil
 		}
 	}
+	if len(found) == 0 {
+		return nil, ErrPetSkillDeleteItemRequired
+	}
+	return appitem.OrderForPet(found, 1, petBound)[0], nil
+}
 
-	return nil, false, ErrPetSkillDeleteItemRequired
+func (s *Service) consumePetSkillDeleteItem(ctx context.Context, item *domainitem.Item) (bool, error) {
+	item.StackCount--
+	if item.StackCount == 0 {
+		return true, s.itemRepo.Delete(ctx, item.ID)
+	}
+	return false, s.itemRepo.UpdateStack(ctx, item.ID, item.StackCount)
 }

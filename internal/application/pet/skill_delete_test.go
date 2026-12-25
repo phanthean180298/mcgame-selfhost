@@ -4,7 +4,6 @@ package pet
 
 import (
 	"context"
-	"errors"
 	"testing"
 
 	domainitem "mcgame-server/internal/domain/item"
@@ -137,63 +136,5 @@ func TestDeletePetSkillConsumesItemAndClearsSlot(t *testing.T) {
 	storedItem := itemRepo.items[133507520]
 	if storedItem.StackCount != 337 {
 		t.Fatalf("stored item stack = %d, want 337", storedItem.StackCount)
-	}
-}
-
-func TestDeletePetSkillRequiresBoundPet(t *testing.T) {
-	petRepo := &openSkillPetRepo{
-		pets: map[int64]*domainpet.Pet{
-			2484410: {
-				ID:              2484410,
-				CharacterID:     1,
-				TemplateID:      1001,
-				Level:           1,
-				AptStrength:     10,
-				AptAgility:      10,
-				AptStamina:      10,
-				AptIntelligence: 10,
-				AptEnergy:       10,
-				GrowRate:        1,
-				CreatureData: map[string]interface{}{
-					"classIds": 3,
-					"qLevel":   3,
-					"isBind":   0,
-				},
-				Property: map[string]interface{}{
-					"skill1": 5527,
-				},
-			},
-		},
-	}
-	itemRepo := &bookSkillItemRepo{
-		items: map[int64]*domainitem.Item{
-			133507520: {
-				ID:          133507520,
-				CharacterID: 1,
-				TemplateID:  petSkillDeleteItemTemplateID,
-				SlotType:    domainitem.SlotTypeBag,
-				SlotIndex:   152,
-				StackCount:  338,
-			},
-		},
-	}
-
-	service := NewService(petRepo, zap.NewNop())
-	service.SetItemRepository(itemRepo)
-	service.SetGameDataManager(newPetSkillBookGameData(t))
-
-	_, err := service.DeletePetSkill(context.Background(), 1, 2484410, 1)
-	if !errors.Is(err, ErrPetMustBeBoundForSkillDelete) {
-		t.Fatalf("DeletePetSkill() error = %v, want ErrPetMustBeBoundForSkillDelete", err)
-	}
-
-	storedPet := petRepo.pets[2484410]
-	if skillID := petSkillSlotValue(storedPet, 1); skillID != 5527 {
-		t.Fatalf("stored skill1 = %d, want 5527", skillID)
-	}
-
-	storedItem := itemRepo.items[133507520]
-	if storedItem.StackCount != 338 {
-		t.Fatalf("stored item stack = %d, want 338", storedItem.StackCount)
 	}
 }
