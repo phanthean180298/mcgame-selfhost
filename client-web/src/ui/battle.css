@@ -25,3 +25,5 @@
   .battle-bar .btn { padding: 0 10px; white-space: nowrap; }
   #ui > .clock { top: 4px; font-size: 30px; }
 }
+/* During a fight the notices move up, clear of the orders. */
+#ui:has(> .battle-bar) > .notice { position: absolute; top: calc(104px + env(safe-area-inset-top)); margin: 0; }

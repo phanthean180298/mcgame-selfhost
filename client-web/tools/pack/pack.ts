@@ -68,7 +68,7 @@ async function packSheet(page: Page, code: string, again: boolean): Promise<"mad
   if (!again && existsSync(join(OUT, `${name}.json`))) return "kept";
   const file = original(`resource/${path}`);
   if (!file) return "missing";
-  const read = shrink(readMovie(file));
+  const read = shrink(readMovie(file, path.includes("/effect/") || path.startsWith("effect/")));
   const { spots, files } = await drawPages(page, read.pictures);
   const at = new Map(read.pictures.map(({ id }, index) => [id, index]));
   files.forEach((data, index) => save(`${name}.${index}.webp`, data));
@@ -128,6 +128,35 @@ function packWords(): readonly string[] {
   save("data/states.json", JSON.stringify(Object.fromEntries(states)));
   return [...new Set([...skills, ...states].map(([, row]) => String(row[1])))].filter(Boolean);
 }
+const plain = (text: string | undefined): string => (text ?? "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").trim();
+/** What people on the maps say and offer, and the quests in small files of a hundred, so a talk loads only what it needs. */
+function packTalks(): readonly string[] {
+  const TRAVEL = "9";
+  const icon = (code: string | undefined): string => { const path = pathOf(code ?? ""); return path && fileOf(`icon/${path}`) ? path : ""; };
+  const npcs = rowsOf("TBL_NPC").map((row) => {
+    /** The place in this list is the number the server wants, so empty places count too. */
+    const ways = row.type === TRAVEL ? (row.funcInfo ?? "").split("|").map((way, index) => [index, ...way.split(",").slice(1, 3)] as const).filter((way) => way.length === 3).map(([index, name, cost]) => [index, name, Number(cost)]) : [];
+    return [row.id!, [icon(row.iconCode), plain(row.onServiceText), ways]] as const;
+  });
+  save("data/npcs.json", JSON.stringify(Object.fromEntries(npcs)));
+  const tables = new Map([["29", "TBL_ITEM_TEMPLATE"], ["19", "TBL_EQUIPT_TEMPLATE"], ["12", "TBL_CREATURE"]].map(([type, table]) => [type!, new Map(rowsOf(table!).map((row) => [row.id!, row]))]));
+  const things = (rows: readonly Row[]): ReadonlyMap<string, readonly (readonly [string, number, string, number])[]> => {
+    const all = new Map<string, (readonly [string, number, string, number])[]>();
+    for (const { qid, type, itemId, num, kind } of rows) {
+      const thing = tables.get(type ?? "")?.get(itemId ?? "");
+      if (qid && thing) all.set(qid, [...(all.get(qid) ?? []), [thing.name!, Number(num), icon(thing.iconCode), Number(kind)]]);
+    }
+    return all;
+  };
+  const [needs, gifts] = [things(rowsOf("TBL_QUEST_REQUIRE")), things(rowsOf("TBL_QUEST_AWARD"))];
+  const files = new Map<number, Record<string, unknown>>();
+  for (const row of rowsOf("TBL_QUEST")) {
+    const file = Math.floor(Number(row.id) / 100);
+    files.set(file, { ...files.get(file), [row.id!]: [row.name, plain(row.info), plain(row.startText), plain(row.completeText), Number(row.awardExp), Number(row.moneyNum), needs.get(row.id!) ?? [], gifts.get(row.id!) ?? []] });
+  }
+  for (const [file, quests] of files) save(`data/quests/${file}.json`, JSON.stringify(quests));
+  return [...new Set([...npcs.map(([, [path]]) => path as string), ...[...needs.values(), ...gifts.values()].flat().map(([, , path]) => path)])].filter(Boolean);
+}
 const sheetName = (code: string | undefined): string | undefined => {
   const path = code && pathOf(code);
   return path ? bare(path) : undefined;
@@ -136,6 +165,10 @@ const sheetName = (code: string | undefined): string | undefined => {
 export async function pack(args: readonly string[]): Promise<void> {
   const again = args.includes("--again");
   const only = args[0] === "map" ? args[1] : undefined;
+  if (args[0] === "words") {
+    for (const path of [...packWords(), ...packTalks()]) share(`icons/${path}`, fileOf(`icon/${path}`)!);
+    return;
+  }
   const maps = rowsOf("TBL_MAP").filter(({ id }) => !only || id === only);
   const ids = new Set(maps.map(({ id }) => id));
   const things = new Set(rowsOf("TBL_SCENEITEM_INSTANCE").filter(({ posMapId }) => ids.has(posMapId!)).map(({ tid }) => tid));
@@ -159,7 +192,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   }));
   await browser.close();
   const portraits = [...new Set([...codes].map((code) => pathOf(code.replace(/^2/, "3"))))].filter((path) => path?.endsWith(".jpg"));
-  for (const path of [...portraits, ...packWords()]) {
+  for (const path of [...portraits, ...packWords(), ...packTalks()]) {
     const picture = fileOf(`icon/${path}`);
     if (picture) share(`icons/${path}`, picture);
   }

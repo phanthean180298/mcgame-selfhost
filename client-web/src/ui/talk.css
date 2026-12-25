@@ -1,0 +1,18 @@
+.talk { display: flex; flex-direction: column; width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+.talk > header { flex: none; }
+.talk p, .talk h3 { margin: 0; }
+.talk-words { display: flex; flex: none; gap: 12px; align-items: flex-start; max-height: 32dvh; margin-bottom: 10px; overflow: auto; }
+.talk-words img { flex: none; border: 1.5px solid var(--panel-rim); border-radius: var(--r-box); background: var(--well); object-fit: contain; }
+.talk-words p { white-space: pre-line; }
+.talk-lines { display: grid; gap: 6px; overflow: auto; }
+.talk-line { display: flex; align-items: center; gap: 10px; min-height: var(--touch); padding: 6px 12px; border: 1.5px solid var(--slot-rim); border-radius: var(--r-box); background: var(--well); color: var(--words); font: inherit; text-align: left; cursor: pointer; }
+.talk-line:hover { border-color: var(--panel-rim); }
+.talk-line b { width: 14px; color: var(--words-title); font-size: 20px; font-weight: 900; line-height: 1; text-align: center; }
+.talk-line[data-state="103"] b { color: var(--words-soft); }
+.talk-line span { flex: 1; }
+.talk-line small { color: var(--words-soft); font-size: var(--t-small); }
+.talk h3 { color: var(--words-soft); font-size: var(--t-small); }
+.talk .thing { display: flex; align-items: center; gap: 8px; }
+.talk .row { display: flex; justify-content: center; gap: var(--gap); margin-top: 4px; }
+/* Windows float over the screen, so a notice never pushes them away. */
+#ui > .talk, #ui > .revive { position: absolute; inset: 0; height: fit-content; margin: auto; }

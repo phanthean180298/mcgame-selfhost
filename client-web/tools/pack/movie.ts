@@ -72,7 +72,8 @@ function clipOf(movie: Animation, id = WHOLE, x = 0, y = 0): { readonly id: numb
     return [{ id: placed.id, frames, ...at }, ...[clipOf(movie, placed.id, at.x, at.y) ?? []].flat()];
   }).sort((one, two) => two.frames - one.frames)[0];
 }
-export function readMovie(file: Buffer): Read {
+/** `nested` is for effects: scenery like a gate is built of several clips and must be drawn whole. */
+export function readMovie(file: Buffer, nested = false): Read {
   const movie = new Animation(file);
   const about = movie.describe() as Described;
   const starts = [...new Set(about.labels.map(({ frame }) => frame)), about.frames + 1];
@@ -87,7 +88,7 @@ export function readMovie(file: Buffer): Read {
     });
     return { ...base, frames: about.places, pictures };
   }
-  const clip = about.frames === 1 ? clipOf(movie) : undefined;
+  const clip = nested && about.frames === 1 ? clipOf(movie) : undefined;
   if (clip && clip.frames > 1) {
     const drawn = Array.from({ length: Math.min(clip.frames, MOST_DRAWN) }, (_, index) => movie.library.svg(clip.id, index + 1));
     const pictures = drawn.flatMap((one, id) => (one ? [{ id, width: one.box.x1 - one.box.x0, height: one.box.y1 - one.box.y0, url: dataUrl("image/svg+xml", Buffer.from(one.source)) }] : []));

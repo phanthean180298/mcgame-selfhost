@@ -5,6 +5,7 @@ import { showPlace } from "./ui/hud.ts";
 import { signInForm } from "./ui/signIn.ts";
 import { Fight } from "./fight.ts";
 import { Session } from "./game/session.ts";
+import { Conversation } from "./ui/talk.ts";
 import { Scene } from "./world/scene.ts";
 
 const host = document.querySelector<HTMLElement>("#world")!;
@@ -22,7 +23,7 @@ signInForm(ui, async (user, pass) => {
     scene.onMap = place.map;
     scene.onError = (error) => place.tell(error instanceof Error ? error.message : String(error));
     scene.onLost = () => place.stop("Mất kết nối với máy chủ. Hãy tải lại trang.");
-    await session.enter(hero, scene, new Fight(session, scene, ui, place.tell));
+    await session.enter(hero, scene, new Fight(session, scene, ui, place.tell), new Conversation(session, ui, place.tell));
   });
 });
 started.catch((error: unknown) => {

@@ -6,10 +6,12 @@ Bắt đầu ngày 25/12/2026 theo yêu cầu của Phan: làm theo cách của 
 
 - Đã viết: kết nối, đăng nhập, tự chọn kênh, chọn nhân vật, bản đồ, đi lại, cổng chuyển bản đồ, người chơi khác và NPC.
 - Đã kiểm tra (25/12, admin2, Chrome ẩn, bản đóng gói): đăng nhập, vào Vân Đài, đi vòng vật cản, qua cổng sang Thiện Tĩnh Địa. Chưa thử trên điện thoại và chưa thử với nhiều người chơi cùng lúc.
-- Trận đánh (25/12, thử hai trận thật với admin2 ở Thiện Tĩnh Địa): gặp quái khi đi, đánh thường, dùng chiêu, tự động, thắng, nhận thưởng. Đã viết nhưng chưa thử với server: pet cùng đánh, bắt pet, bỏ chạy, thua và hồi sinh, trùm trên bản đồ, đánh theo nhóm, đánh với người.
+- Trận đánh (25/12, thử hai trận thật với admin2 ở Thiện Tĩnh Địa): gặp quái khi đi, đánh thường, dùng chiêu, tự động, thắng, nhận thưởng. Pet cùng đánh, bắt pet, bỏ chạy, thua rồi về nơi an toàn cũng đã thử thật. Đã viết nhưng chưa thử với server: hồi sinh bằng Hình Nhân, trùm trên bản đồ, đánh theo nhóm, đánh với người.
+- Bấm NPC (25/12, thử thật): lời thoại, thực đơn, danh sách nhiệm vụ, nhận nhiệm vụ, dấu trên đầu, NPC 1287 đưa vào Vân Đài. Chưa thử: trả nhiệm vụ, hồi phục, dịch chuyển trả tiền, bái sư. Cửa hàng, rương và đấu giá báo "chưa có trong bản mới".
+- `hHp` trong lượt đánh là máu còn lại sau đòn, không phải lượng máu mất.
 - Thiếu dữ liệu: cả 4.914 dòng của `data.data_tbl_skill` có mã hiệu ứng bằng 0, nên mọi chiêu chỉ hiện vệt đánh thường. Bản gốc còn 328 hình hiệu ứng (`effect/EFF_PLAYER_*`) nhưng không có gì cho biết hình nào của chiêu nào.
-- Trong trận, server gửi mã hình của Test160 khác với mã trên bản đồ. Client dùng hình trên bản đồ, như bản gốc.
-- Chưa có: bấm NPC (cần cho NPC 1287 đưa vào Vân Đài), các bảng chức năng, tạo nhân vật, trang bị trên người, thú cưỡi, bay, bộ hình cho điện thoại.
+- Mã hình trong trận và trên bản đồ của Test160 đã giống nhau (sửa ở server 7edcc108).
+- Chưa có: vòng nhiệm vụ (loop) ở NPC, các bảng chức năng, tạo nhân vật, trang bị trên người, thú cưỡi, bay, bộ hình cho điện thoại.
 - Client gửi `cbom` sau mỗi 100 điểm đường đi, tối đa mỗi giây một lần. Chưa gửi `cb`.
 
 ## Ba thư mục client
@@ -69,6 +71,8 @@ Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh v
 
 - `art/sheets/<tên>.json`: `rate`, `foot` (điểm chân), `parts["hướng-động tác"] = [khung đầu, số khung]`, `pictures = [tấm, x, y, rộng, cao]`, `frames = [[hình, a, b, c, d, tx, ty, độ rõ]]`.
 - Hướng: 0 xuống, 2 phải, 4 lên, 6 trái. Động tác: 0 đứng, 1 chạy, 3 đánh, 4 ngã, 5 trúng đòn, 6 thủ, 7 dùng chiêu.
+- Lời NPC và nhiệm vụ: `pnpm pictures words`. `art/data/npcs.json`: `[icon, lời, các đường đi]`; `art/data/quests/<mã chia 100>.json` để mỗi lần nói chuyện chỉ tải một file nhỏ.
+- Chỉ hiệu ứng mới lấy khung từ đoạn hình lồng bên trong. Cổng và cảnh vật phải vẽ nguyên cả hình.
 - `art/data/skills.json`: `[tên, icon, loại, kiểu mục tiêu, mana]`; `art/data/states.json`: `[tên, icon]`.
 - `art/maps/<id>.json`, `.jpg`, và `.bin`: vùng đi được, nén zlib, mỗi điểm một bit, 1 là đi được. Bề rộng một dòng lấy ở `ground[0]`, có thể khác bề rộng bản đồ.
 - Tên file hình: xem [resource-hash-workflow.md](resource-hash-workflow.md).

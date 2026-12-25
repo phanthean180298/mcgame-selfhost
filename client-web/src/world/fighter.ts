@@ -74,6 +74,7 @@ export class FighterView extends Actor {
     this.mp = number("uMp") ?? this.mp;
     if (other && news.rtHp !== undefined) other.tell({ rHp: news.rtHp }, say, undefined);
     if (other && news.rtMp !== undefined) other.tell({ rMp: news.rtMp }, say, undefined);
+    if (news.catchF) this.float("Bắt hụt", Colors.said, false);
     if (typeof news.skill === "string") say(news.skill);
     this.tellStates(news);
     const { status } = news;

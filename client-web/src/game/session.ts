@@ -1,13 +1,16 @@
 /** Signs in, picks a line and a character, and turns what the server says about the map into plain events. */
 import { Channel, type Value } from "../net/channel.ts";
 import { md5 } from "../net/md5.ts";
-import { dict, listOf, openingOf, scriptOf, type Dict, type Opening, type Order, type Script } from "./battle.ts";
+import { menuOf, plain, talkOf, type Menu, type Talk } from "./talk.ts";
+import { dict, listOf, openingOf, scriptOf, type Opening, type Order, type Script } from "./battle.ts";
 
 /** Proof of the program version, the same fixed text for everyone. */
 const VERSION_PROOF = "d1689447018802dbd2879d29e888eae2";
 const STAY_AWAKE = 20_000;
 const PET_PLACES = 15;
 const OUR_SIDE = 0;
+const NOTICES = ["onSystemSay", "onBlueMsg", "a"];
+const WINDOWS = [["initViewBankPanel", "Rương"], ["onInitViewAuctionP", "Đấu giá"], ["onOpenShop", "Cửa hàng"]] as const;
 
 export interface Hero { readonly id: number; readonly name: string; readonly level: number; readonly portrait: string; readonly leaving: boolean }
 export interface Someone { readonly id: string; readonly name: string; readonly look: string; readonly x: number; readonly y: number; readonly dir: number; readonly level?: number }
@@ -17,10 +20,20 @@ export interface MapEvents {
   people(all: readonly Someone[]): void;
   npcs(all: readonly Someone[]): void;
   bosses(all: readonly Someone[]): void;
+  /** The quest state of an NPC, for the mark over its head. */
+  mark(id: string, state: number): void;
   leave(id: string): void;
   walk(id: string, x: number, y: number, route: Route): void;
   place(id: string, x: number, y: number): void;
   lost(): void;
+}
+export interface TalkEvents {
+  open(talk: Talk): void;
+  menu(menu: Menu): void;
+  say(npc: number, words: string): void;
+  tell(words: string): void;
+  /** The server wants a window the new client does not have yet. */
+  missing(name: string): void;
 }
 export interface FightEvents { start(opening: Opening): void; script(script: Script): void }
 export interface Learned { readonly id: number; readonly level: number }
@@ -37,7 +50,11 @@ const someone = (value: Value, id: string): Someone => {
 };
 const learnedOf = (all: Value | undefined): readonly Learned[] => listOf(all).map(dict).map(({ skillId, sid, level }) => ({ id: Number(skillId ?? sid), level: Number(level ?? 1) }));
 /** A pet keeps its skills in numbered places: 0 is empty and -1 is closed. */
-const petSkillsOf = (pet: Dict): readonly Learned[] => Array.from({ length: PET_PLACES }, (_, index) => Number(pet[`skill${index + 1}`] ?? 0)).filter((id) => id > 0).map((id) => ({ id, level: 1 }));
+function petSkillsOf(pet: Value | undefined): readonly Learned[] {
+  const about = dict(pet);
+  const skills = "data" in about ? dict(about.data) : about;
+  return Array.from({ length: PET_PLACES }, (_, index) => Number(skills[`skill${index + 1}`] ?? 0)).filter((id) => id > 0).map((id) => ({ id, level: 1 }));
+}
 /** Guild and auction lines are for other uses, and a full line refuses people. */
 export function bestLine(lines: readonly Line[]): Line | undefined {
   return lines.filter((line) => !line.auction && !line.guild && line.clients < line.max).sort((one, two) => one.clients - two.clients)[0];
@@ -74,7 +91,7 @@ export class Session {
     }));
   }
 
-  async enter(hero: Hero, events: MapEvents, fights: FightEvents): Promise<void> {
+  async enter(hero: Hero, events: MapEvents, fights: FightEvents, talks: TalkEvents): Promise<void> {
     const { line } = this;
     this.me = String(hero.id);
     const ask = (): void => ["createNpcs", "createBoss", "createChars", "createGuildBuildings"].forEach((call) => line.send(call));
@@ -84,11 +101,23 @@ export class Session {
     });
     line.on("onCreateChars", (all) => events.people(Object.entries(dict(all)).map(([id, value]) => someone(value, id))));
     line.on("onScenePlayerEntered", (value) => events.people([someone(value!, String(dict(value).id))]));
-    line.on("onCreateNpcs", (all) => events.npcs(Object.entries(dict(all)).map(([id, value]) => someone(value, `npc${id}`))));
+    line.on("onCreateNpcs", (all) => {
+      const ids = Object.keys(dict(all));
+      events.npcs(ids.map((id) => someone(dict(all)[id]!, `npc${id}`)));
+      for (const id of ids) line.send("setNpcState", Number(id));
+    });
+    line.on("onSetNpcState", (id, state) => events.mark(`npc${String(id)}`, Number(state)));
+    line.on("npcFuncInit", (value) => talks.open(talkOf(value!)));
+    line.on("onList", (...parts) => talks.menu(menuOf(parts)));
+    line.on("onNpcMsg", (id, words) => talks.say(Number(id), plain(words)));
+    for (const call of NOTICES) line.on(call, (words) => talks.tell(plain(words)));
+    line.on("onAddItem", (value) => { const { n, q } = dict(value); if (n) talks.tell(`Nhận ${String(n)}${Number(q) > 1 ? ` x${String(q)}` : ""}`); });
+    for (const [call, name] of WINDOWS) line.on(call, () => talks.missing(name));
     line.on("onCreateBoss", (all) => events.bosses(Object.entries(dict(all)).map(([id, value]) => someone(value, `boss${id}`))));
     line.on("onBattleStart", (value) => fights.start(openingOf(value!)));
     line.on("onBattlePlayList", (value) => fights.script(scriptOf(value!)));
     line.on("onSkillUpdate", (all) => { this.learned = learnedOf(all); });
+    line.on("updateActivatePetObj", (pet) => { this.petLearned = petSkillsOf(pet); });
     line.on("onCharLeaveScene", (id) => events.leave(String(id)));
     line.on("onCR", (value) => {
       const { id, x, y, route } = dict(value);
@@ -108,7 +137,7 @@ export class Session {
     line.send("chooseCharactor", hero.id);
     const about = dict((await chosen)[0]);
     this.learned = learnedOf(about.s);
-    this.petLearned = petSkillsOf(dict(about.activePetObject));
+    this.petLearned = petSkillsOf(about.activePetObject);
     const entered = line.next("onSceneLogin");
     const placed = line.next("onCreateCharactor");
     placed.catch(() => undefined);
@@ -131,5 +160,15 @@ export class Session {
   }
   revive(): Promise<Value> { return this.line.ask("reliveUseItem"); }
   goSafe(): Promise<Value> { return this.line.ask("toSafe"); }
+  clickNpc(id: string): Promise<Value> { return this.line.ask("clickNpc", Number(id.replace("npc", ""))); }
+  /** Chooses a line of a menu the server sent. */
+  choose(func: string): Promise<Value> { return this.line.ask("npcScript", func); }
+  service(npc: number, choice: number): Promise<Value> { return this.line.ask("npcFuncOther", npc, choice); }
+  openService(npc: number): Promise<Value> { return this.line.ask("npcFuncClick", npc); }
+  takeQuest(quest: number, npc: number): Promise<Value> { return this.line.ask("takeQuest", quest, npc); }
+  async finishQuest(quest: number, npc: number): Promise<void> {
+    const { flag, msg } = dict(await this.line.ask("finishQuest", { i: quest, s: -1, n: npc }));
+    if (!flag) throw new Error(String(msg ?? "Chưa trả được nhiệm vụ này."));
+  }
   useGate(id: number): Promise<Value> { return this.line.ask("sceneChange", id); }
 }

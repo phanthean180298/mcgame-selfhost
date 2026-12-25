@@ -15,11 +15,16 @@ const NAME_DOWN = 10;
 const NAME_COLOR = "#ffff00";
 /** How long an action lasts when its pictures are missing or late. */
 const NO_PICTURE_WAIT = 0.4;
+const HALF_WIDTH = 42;
+const NAME_ROOM = 28;
 const matrix = new Matrix();
 
 export class Actor extends Container {
   protected readonly body = new Container();
   private readonly tag: Text;
+  private badge: Text | undefined;
+  /** From the feet to the top of the figure. */
+  private tall = 90;
   protected sheet: Sheet | undefined;
   private speed = SPEED;
   private onPlayed: (() => void) | undefined;
@@ -42,6 +47,16 @@ export class Actor extends Container {
     if (name) loadSheet(name).then((sheet) => { this.sheet = sheet; this.draw(true); this.dressed(); }, (error: unknown) => console.warn(String(error)));
   }
 
+  /** A sign over the head, like the "!" of a quest. An empty text takes it away. */
+  sign(text: string, color: string): void {
+    this.badge?.destroy();
+    this.badge = undefined;
+    if (!text) return;
+    this.badge = new Text({ text, style: { fontFamily: "Nunito", fontSize: 34, fontWeight: "900", fill: color, stroke: { color: "#10222b", width: 5, join: "round" } }, resolution: 2 });
+    this.badge.anchor.set(0.5, 1);
+    this.badge.y = -this.tall;
+    this.addChild(this.badge);
+  }
   /** Runs when the pictures are there. */
   protected dressed(): void { /* nobody waits for it on a map */ }
   /** Plays an action once. A fallen fighter stays down, everybody else stands again. */
@@ -67,6 +82,8 @@ export class Actor extends Container {
     onPlayed?.();
   }
 
+  /** Whether a spot on the map lies on this figure. */
+  covers(x: number, y: number): boolean { return Math.abs(x - this.x) < HALF_WIDTH && y > this.y - this.tall && y < this.y + NAME_ROOM; }
   get walking(): boolean { return this.route.length > 0; }
   get at(): Point { return [this.x, this.y]; }
   go(route: readonly Point[]): void {
@@ -134,6 +151,8 @@ export class Actor extends Container {
       const { width = 0, height = 0 } = this.body.getLocalBounds();
       const [x, y] = sheet.foot ?? [width / 2, height];
       this.body.position.set(-x, -y);
+      this.tall = Math.max(y - this.body.getLocalBounds().y, 40);
+      if (this.badge) this.badge.y = -this.tall;
     }
   }
 }

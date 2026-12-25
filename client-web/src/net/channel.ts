@@ -68,8 +68,14 @@ export class Channel {
     else waiting?.fail(new Error(reasonOf(message.value)));
   }
 }
+const REASONS: Readonly<Record<string, string>> = {
+  ERR_LOGIN_FAILED: "Sai tài khoản hoặc mật khẩu.",
+  ERR_LOGIN_BANNED: "Tài khoản này đang bị khóa.",
+  ERR_IP_BAN: "Địa chỉ mạng này đang bị chặn.",
+  ERR_LOGINED: "Tài khoản này đang được dùng ở nơi khác.",
+};
 function reasonOf(value: Value): string {
   const { application, description } = (value && typeof value === "object" && !Array.isArray(value) ? value : {}) as Record<string, Value>;
   const text = [application, description].find((part) => typeof part === "string" && part.length > 0);
-  return text ? String(text) : "Máy chủ từ chối kết nối.";
+  return text ? REASONS[String(text)] ?? String(text) : "Máy chủ từ chối kết nối.";
 }

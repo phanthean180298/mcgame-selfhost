@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, test } from "vitest";
 import { anyEnemy, mayAim, openingOf, scriptOf } from "../src/game/battle.ts";
+import { menuOf, talkOf } from "../src/game/talk.ts";
 import { bestLine } from "../src/game/session.ts";
 import { md5 } from "../src/net/md5.ts";
 import { sheetOf } from "../src/world/look.ts";
@@ -86,5 +87,16 @@ describe("fights", () => {
     expect(anyEnemy(all, false)).toBe(5);
     expect(anyEnemy(all.map((one) => ({ ...one, alive: one.about.place !== 5 })), false)).toBe(0);
     expect(anyEnemy(all, true)).toBe(15);
+  });
+});
+
+describe("talks", () => {
+  test("quests to hand in come first and unknown states are dropped", () => {
+    const { quests, npc } = talkOf({ npcId: 5, npcName: "A", npcType: 0, npcQuest: { state: 104, list: { 1: { id: 1, name: "mới", state: 102 }, 2: { id: 2, name: "đang", state: 103 }, 3: { id: 3, name: "xong", state: 104 }, 4: { id: 4, name: "lạ", state: 7 } } } });
+    expect(npc).toBe(5);
+    expect(quests.map(({ name }) => name)).toEqual(["xong", "mới", "đang"]);
+  });
+  test("menus lose their markup but keep their function names", () => {
+    expect(menuOf([1, "B", "Giờ:<br><font color=\"#F00\">14:00</font>", [{ label: "<b>Vào</b>", func: "fishing_enter" }]])).toEqual({ npc: 1, name: "B", words: "Giờ:\n14:00", choices: [{ label: "Vào", func: "fishing_enter" }] });
   });
 });

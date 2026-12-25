@@ -17,8 +17,10 @@ const FARTHEST_JUMP = 160;
 /** As in the original: a look for monsters after every 100 dots, and at most one each second. */
 const LOOK_EVERY = 100;
 const LOOK_PAUSE = 1;
-/** Taps this near to a boss mean the boss. */
-const NEAR_BOSS = 70;
+/** From here the player talks without walking closer. */
+const TALKING = 110;
+/** Quest states of the original, and how they show over the head of an NPC. */
+const MARKS: Readonly<Record<number, readonly [string, string]>> = { 102: ["!", "#ffd83d"], 103: ["?", "#b9c6cc"], 104: ["?", "#ffd83d"] };
 
 async function readGround(map: MapFile): Promise<Ground> {
   if (!map.ground) return new Ground(undefined, map.width, map.width, map.height);
@@ -40,7 +42,7 @@ export class Scene implements MapEvents {
   private ground: Ground | undefined;
   private visit = 0;
   private gateAhead: Gate | undefined;
-  private bossAhead: string | undefined;
+  private someoneAhead: string | undefined;
   private arena: Arena | undefined;
   private lookedAt: Point = [0, 0];
   private sinceLook = 0;
@@ -64,17 +66,16 @@ export class Scene implements MapEvents {
   npcs(all: readonly Someone[]): void { for (const one of all) this.add(one); }
   bosses(all: readonly Someone[]): void { for (const one of all) this.add(one); }
 
+  mark(id: string, state: number): void { this.actors.get(id)?.sign(...(MARKS[state] ?? ["", ""] as const)); }
+
   /** The figure someone has on this map. */
   lookOf(id: string): string | undefined { return this.actors.get(id)?.about.look; }
   /** Covers the map with a fight until the arena is closed. */
   openArena(opening: Opening, stateIcon: (id: string) => string | undefined): Arena {
     this.closeArena();
     const { me } = this;
-    if (me?.walking) {
-      me.place(Math.round(me.x), Math.round(me.y));
-      this.session?.endWalk(me.x, me.y, me.dir);
-    }
-    [this.gateAhead, this.bossAhead] = [undefined, undefined];
+    if (me?.walking) this.halt(me);
+    [this.gateAhead, this.someoneAhead] = [undefined, undefined];
     this.arena = new Arena(opening, this.app.ticker, stateIcon);
     this.app.stage.addChild(this.arena);
     this.crowd.visible = false;
@@ -155,19 +156,35 @@ export class Scene implements MapEvents {
     const spot = this.world.toLocal({ x: event.clientX - box.left, y: event.clientY - box.top });
     const goal: Point = [Math.round(spot.x), Math.round(spot.y)];
     const start: Point = [Math.round(me.x), Math.round(me.y)];
-    const route = ground.route(start, goal);
+    const [id, other] = [...this.actors].filter(([key, actor]) => /^(npc|boss)/.test(key) && actor.covers(spot.x, spot.y)).sort(([, one], [, two]) => two.y - one.y)[0] ?? [];
+    if (id && other && Math.hypot(other.x - me.x, other.y - me.y) < TALKING) {
+      if (me.walking) this.halt(me);
+      this.meet(id);
+      return;
+    }
+    const route = ground.route(start, other ? [Math.round(other.x), Math.round(other.y)] : goal);
     if (route.length === 0) return;
     this.gateAhead = this.gates.find(({ view }) => view.getBounds().containsPoint(event.clientX - box.left, event.clientY - box.top));
-    this.bossAhead = [...this.actors].find(([id, { x, y }]) => id.startsWith("boss") && Math.hypot(x - spot.x, y - 40 - spot.y) < NEAR_BOSS)?.[0];
+    this.someoneAhead = id;
     session.startWalk(...start, route);
     me.onArrive = () => this.arrive(me);
     me.go(route);
   }
+  private halt(me: Actor): void {
+    me.place(Math.round(me.x), Math.round(me.y));
+    this.session?.endWalk(me.x, me.y, me.dir);
+    [this.gateAhead, this.someoneAhead] = [undefined, undefined];
+  }
+  private meet(id: string): void {
+    const { session } = this;
+    if (!session) return;
+    (id.startsWith("boss") ? session.clickBoss(id) : session.clickNpc(id)).catch((error: unknown) => this.onError(error));
+  }
   private arrive(me: Actor): void {
     this.session?.endWalk(Math.round(me.x), Math.round(me.y), me.dir);
-    const [gate, boss] = [this.gateAhead, this.bossAhead];
-    [this.gateAhead, this.bossAhead] = [undefined, undefined];
-    if (boss) this.session?.clickBoss(boss).catch((error: unknown) => this.onError(error));
+    const [gate, id] = [this.gateAhead, this.someoneAhead];
+    [this.gateAhead, this.someoneAhead] = [undefined, undefined];
+    if (id) this.meet(id);
     if (gate) this.session?.useGate(gate.thing.id).catch(() => this.onError(new Error(`Cổng đi ${gate.thing.name} hiện chưa đi được.`)));
   }
 
@@ -185,6 +202,12 @@ export class Scene implements MapEvents {
     for (const actor of this.actors.values()) actor.update(seconds);
     const { me, map } = this;
     if (!me || !map) return;
+    const ahead = this.someoneAhead && this.actors.get(this.someoneAhead);
+    if (ahead && me.walking && Math.hypot(ahead.x - me.x, ahead.y - me.y) < TALKING) {
+      const id = this.someoneAhead!;
+      this.halt(me);
+      this.meet(id);
+    }
     this.lookForMonsters(me, seconds);
     const { width, height } = this.app.screen;
     const scale = Math.max(1, width / map.width, height / map.height);
