@@ -1,6 +1,6 @@
 /** The stage of a fight: two sides on 20 places over the darkened map, and the rounds played one after the other. */
 import { Container, Graphics, Sprite, Text, type Ticker } from "pixi.js";
-import { isOurs, type Deed, type Fighter, type Opening, type Script, type Standing } from "../game/battle.ts";
+import { dict, isOurs, type Deed, type Fighter, type Opening, type Script, type Standing } from "../game/battle.ts";
 import { FighterView } from "./fighter.ts";
 import { facing } from "./ground.ts";
 import { sheetOf } from "./look.ts";
@@ -32,9 +32,9 @@ const Act = {
   caught: 10160, escaped: 10170, relive: 12000, position: 14000, recall: 15000, summon: 16000, recalled: 17000, summoned: 18000, defended: 19000,
 } as const;
 
-export interface Looked { readonly about: Fighter; readonly hp: number; readonly mp: number; readonly x: number; readonly y: number }
+export interface Looked { readonly about: Fighter; readonly hp: number; readonly mp: number; readonly sp: number; readonly x: number; readonly y: number }
 
-export interface Report { readonly about: Fighter; readonly hp: number; readonly mp: number; readonly states: readonly string[] }
+export interface Report { readonly about: Fighter; readonly hp: number; readonly mp: number; readonly sp: number; readonly states: readonly string[] }
 
 /** The green ground of a fight with its ring of square spirals. */
 const [CIRCLE, RING, FLAT, SPIRALS] = [290, 27, 0.5, 34];
@@ -83,8 +83,8 @@ export class Arena extends Container {
   get idle(): boolean { return this.waiting === 0; }
   get standing(): readonly Standing[] { return [...this.fighters.values()].map(({ fighter, alive }) => ({ about: fighter, alive })); }
   /** Everybody with what is left of them, for the information window. */
-  get report(): readonly Report[] { return [...this.fighters.values()].filter(({ gone }) => !gone).map(({ fighter, hp, mp, stateIds }) => ({ about: fighter, hp, mp, states: stateIds })); }
-  manaOf(place: number): number { return this.fighters.get(place)?.mp ?? 0; }
+  get report(): readonly Report[] { return [...this.fighters.values()].filter(({ gone }) => !gone).map(({ fighter, hp, mp, sp, stateIds }) => ({ about: fighter, hp, mp, sp, states: stateIds })); }
+  powerOf(place: number): { readonly mp: number; readonly sp: number } { const { mp, sp } = this.fighters.get(place) ?? { mp: 0, sp: 0 }; return { mp, sp }; }
   lifeOf(place: number): number { return this.fighters.get(place)?.hp ?? 0; }
   mark(places: readonly number[]): void { for (const [place, view] of this.fighters) view.marked = places.includes(place); }
 
@@ -106,7 +106,7 @@ export class Arena extends Container {
     const view = this.at(x, y);
     if (!view) return undefined;
     const { x: left, y: top } = view.getGlobalPosition();
-    return { about: view.fighter, hp: view.hp, mp: view.mp, x: left, y: top };
+    return { about: view.fighter, hp: view.hp, mp: view.mp, sp: view.sp, x: left, y: top };
   }
   private at(x: number, y: number): FighterView | undefined {
     return [...this.fighters.values()].filter((view) => view.visible && view.getBounds().containsPoint(x, y)).sort((one, two) => {
@@ -170,6 +170,9 @@ export class Arena extends Container {
     if (from && to && deed.source.bullet) void this.shoot(String(deed.source.bullet), from, to);
     const done = from ? this.act(from, deed.act, to) : Promise.resolve();
     to?.tell(deed.target, say, from);
+    /** Somebody else took a part of the blow. */
+    const shared = dict(deed.target.hSh);
+    if (shared.hp !== undefined) this.fighters.get(Number(shared.sid))?.tell({ hHp: shared.hp }, say, undefined);
     for (const one of deed.arrivals) void this.add(one).fade(0, 1, FADE);
     await done;
   }

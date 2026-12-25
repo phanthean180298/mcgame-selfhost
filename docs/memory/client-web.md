@@ -208,3 +208,4 @@ Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ,
 - Chọn chiêu hoặc đồ của pet thì lời giải thích hiện bên cạnh cửa sổ (`tipOf`), mỗi lúc một lời.
 - Trong CSS không viết `border-image: none`: bộ nén biến nó thành giá trị rỗng. Dùng `border-image-source: none`.
 - Máy chủ bỏ lệnh trùng tên trong 1,1 giây, nên thử tự động phải chờ giữa hai lần gọi.
+- SP trong trận: thanh vàng trong hộp thông tin (chỉ người chơi có), giá SP ở danh sách kỹ năng, thiếu SP thì ô bị khóa (`lackFor` trong `src/game/battle.ts`). `hSh` {sid, hp} trừ HP của người gánh đòn. Giá SP nằm ở cột thứ sáu của `data/skills.json`.

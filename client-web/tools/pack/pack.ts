@@ -143,7 +143,7 @@ const clean = (words: string | undefined): string => plain((words ?? "").replace
 function packWords(): readonly string[] {
   packSkillBook();
   const shown = (row: Row): string => { const path = pathOf(row.iconCode ?? ""); return path && fileOf(`icon/${path}`) ? path : ""; };
-  const skills = rowsOf("TBL_SKILL").map((row) => [row.id!, [row.name!, shown(row), Number(row.kind), Number(row.targetType), Number(row.useMp)]] as const);
+  const skills = rowsOf("TBL_SKILL").map((row) => [row.id!, [row.name!, shown(row), Number(row.kind), Number(row.targetType), Number(row.useMp), Number(row.useSp) || 0]] as const);
   const states = rowsOf("TBL_BUFF").map((row) => [row.id!, [row.name!, shown(row)]] as const);
   save("data/skills.json", JSON.stringify(Object.fromEntries(skills)));
   save("data/petSkills.json", JSON.stringify(Object.fromEntries(rowsOf("TBL_SKILL").filter(({ creKind }) => creKind && creKind !== "0" && creKind !== "-1").map((row) => [row.id!, clean(row.info || row.description)]))));

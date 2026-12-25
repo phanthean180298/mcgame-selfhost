@@ -107,8 +107,8 @@ export class BattleBar {
   look(who: Looked | undefined): void {
     this.looked.hidden = !who;
     if (!who) return;
-    const { about, hp, mp, x, y } = who;
-    this.looked.replaceChildren(make("b", "", `${about.name} · Cấp: ${about.level}`), meter("hp", hp, about.hpMax), ...(about.mpMax > 0 ? [meter("mp", mp, about.mpMax)] : []));
+    const { about, hp, mp, sp, x, y } = who;
+    this.looked.replaceChildren(make("b", "", `${about.name} · Cấp: ${about.level}`), meter("hp", hp, about.hpMax), ...(about.mpMax > 0 ? [meter("mp", mp, about.mpMax)] : []), ...(about.spMax > 0 ? [meter("sp", sp, about.spMax)] : []));
     const [width, height] = [this.looked.offsetWidth, this.looked.offsetHeight];
     this.looked.style.translate = `${Math.max(4, Math.min(innerWidth - width - 4, x - width / 2))}px ${Math.min(innerHeight - height - 4, y + LOOK_GAP)}px`;
   }
@@ -117,8 +117,8 @@ export class BattleBar {
     this.report?.remove();
     this.report = undefined;
     if (open) return;
-    const line = ({ about, hp, mp, effects }: Line): HTMLElement =>
-      make("div", "well fighter-line", make("b", "", `${about.name} · Cấp ${about.level}`), meter("hp", hp, about.hpMax), ...(about.mpMax > 0 ? [meter("mp", mp, about.mpMax)] : []), make("small", "soft", effects.join(", ") || "Không có hiệu ứng"));
+    const line = ({ about, hp, mp, sp, effects }: Line): HTMLElement =>
+      make("div", "well fighter-line", make("b", "", `${about.name} · Cấp ${about.level}`), meter("hp", hp, about.hpMax), ...(about.mpMax > 0 ? [meter("mp", mp, about.mpMax)] : []), ...(about.spMax > 0 ? [meter("sp", sp, about.spMax)] : []), make("small", "soft", effects.join(", ") || "Không có hiệu ứng"));
     this.report = panel("Thông tin", () => { this.report?.remove(); this.report = undefined; }, tabs(sides.map(({ name, lines }) => ({ name, body: make("div", "fighter-list", ...lines.map(line)) }))));
     this.report.classList.add("fight-report");
     this.ui.append(this.report);

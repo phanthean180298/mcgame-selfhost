@@ -10,7 +10,7 @@ import type { Quick } from "./game/quick.ts";
 import { idOf, looksOf, nameOf, skillPlaces, whyNotFight } from "./game/pets.ts";
 import type { Arena } from "./world/arena.ts";
 import type { Scene } from "./world/scene.ts";
-import { Action, anyEnemy, isOurs, mayAim, NOBODY, type Deed, type Fighter, type Opening, type Order, type Script, type Skill, type Standing } from "./game/battle.ts";
+import { Action, anyEnemy, isOurs, lackFor, mayAim, NOBODY, type Deed, type Fighter, type Opening, type Order, type Script, type Skill, type Standing } from "./game/battle.ts";
 import type { FightEvents, Learned, Session } from "./game/session.ts";
 
 /** The player has 25 seconds, as in the original; the server itself waits for 30. */
@@ -18,7 +18,7 @@ const THINKING = 25;
 const AUTO_PAUSE = 400;
 const FOR_SELF = new Set([1, 2, 3]);
 const USABLE = 1;
-type SkillRow = readonly [name: string, icon: string, kind: number, target: number, mp: number];
+type SkillRow = readonly [name: string, icon: string, kind: number, target: number, mp: number, sp: number];
 type StateRow = readonly [name: string, icon: string];
 interface Words { readonly skills: Readonly<Record<string, SkillRow>>; readonly states: Readonly<Record<string, StateRow>> }
 const NO_WORDS: Words = { skills: {}, states: {} };
@@ -116,7 +116,7 @@ export class Fight implements FightEvents {
     const learned: readonly Learned[] = actor.kind === "hero" ? this.session.learned : pet ? skillPlaces(pet).filter((id) => id > 0).map((id) => ({ id, level: 1 })) : this.session.petLearned;
     return learned.flatMap(({ id, level }) => {
       const row = this.words.skills[id];
-      return row && row[2] === USABLE ? [{ id, level, name: row[0], icon: row[1] ? `/art/icons/${row[1]}` : "", target: row[3], mp: row[4] }] : [];
+      return row && row[2] === USABLE ? [{ id, level, name: row[0], icon: row[1] ? `/art/icons/${row[1]}` : "", target: row[3], mp: row[4], sp: row[5] }] : [];
     });
   }
 
@@ -137,8 +137,8 @@ export class Fight implements FightEvents {
   private offerSkills(): void {
     const { actor } = this;
     if (!actor) return;
-    const mana = this.arena!.manaOf(actor.place);
-    const choices = this.skillsOf(actor).map((skill): Choice => ({ name: skill.name, note: `${skill.mp} MP`, picture: skill.icon, quality: "common", count: 1, barred: skill.mp > mana, choose: () => this.choose(skill) }));
+    const power = this.arena!.powerOf(actor.place);
+    const choices = this.skillsOf(actor).map((skill): Choice => ({ name: skill.name, note: skill.sp > 0 ? `${skill.sp} SP` : `${skill.mp} MP`, picture: skill.icon, quality: "common", count: 1, barred: lackFor(skill, power) !== undefined, choose: () => this.choose(skill) }));
     this.aiming = undefined;
     this.bar?.offer("skill", choices.length > 0 ? "Chọn kỹ năng" : "Chưa có kỹ năng dùng được", choices, () => this.ask(actor));
   }
@@ -149,7 +149,8 @@ export class Fight implements FightEvents {
     if (quick.kind === "skill") {
       const skill = this.skillsOf(actor).find(({ id }) => id === quick.id);
       if (!skill) return this.tell(actor.kind === "pet" ? "Đang là lượt của pet." : "Chưa học kỹ năng này.");
-      if (skill.mp > this.arena!.manaOf(actor.place)) return this.tell("Không đủ mana.");
+      const lack = lackFor(skill, this.arena!.powerOf(actor.place));
+      if (lack) return this.tell(lack);
       return this.choose(skill);
     }
     const level = numberOf(this.session.self, "level");
@@ -248,13 +249,13 @@ export class Fight implements FightEvents {
     if (isOurs(place, this.guest) || !other.alive) return;
     this.order({ tid: place, action: aiming ? Action.catch : Action.attack, id: NOBODY, level: NOBODY });
   }
-  /** Does the last thing again; a plain blow when the mana or the target is missing. */
+  /** Does the last thing again; a plain blow when the points or the target is missing. */
   private repeat(actor: Fighter): void {
     const habit = this.habits.get(actor.kind) ?? PLAIN_BLOW;
     const skill = this.skillsOf(actor).find(({ id }) => habit.action === Action.skill && id === habit.id);
     const goals = skill ? this.all.filter((other) => mayAim(skill.target, actor, other, this.guest)).map(({ about }) => about.place) : [];
     const enemy = anyEnemy(this.all, this.guest);
-    if (!skill || skill.mp > this.arena!.manaOf(actor.place) || goals.length === 0) return this.order({ ...PLAIN_BLOW, tid: enemy });
+    if (!skill || lackFor(skill, this.arena!.powerOf(actor.place)) || goals.length === 0) return this.order({ ...PLAIN_BLOW, tid: enemy });
     this.order({ ...habit, tid: goals.includes(enemy) ? enemy : goals.includes(actor.place) ? actor.place : goals[0]! });
   }
 

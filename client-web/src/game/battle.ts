@@ -10,13 +10,13 @@ export type Kind = "hero" | "pet" | "creature";
 const KINDS: Readonly<Record<number, Kind>> = { 2: "hero", 12: "creature", 39: "pet" };
 export interface Fighter {
   readonly place: number; readonly kind: Kind; readonly id: string; readonly owner: string; readonly name: string; readonly look: string; readonly hue: number; readonly level: number;
-  readonly hp: number; readonly hpMax: number; readonly mp: number; readonly mpMax: number; readonly boss: boolean;
+  readonly hp: number; readonly hpMax: number; readonly mp: number; readonly mpMax: number; /** Points for the skills of magic weapons. Only players have them. */ readonly sp: number; readonly spMax: number; readonly boss: boolean;
 }
 export interface Opening { readonly fighters: readonly Fighter[]; readonly guest: boolean; readonly sneak: number }
 export interface Deed { readonly from: number; readonly to: number; readonly act: number; readonly delay: number; readonly source: Dict; readonly target: Dict; readonly arrivals: readonly Fighter[]; readonly words: string }
 export interface Script { readonly rounds: readonly (readonly Deed[])[]; readonly ended: boolean }
 export interface Order { readonly tid: number; readonly action: number; readonly id: number; readonly level: number }
-export interface Skill { readonly id: number; readonly name: string; readonly icon: string; readonly target: number; readonly mp: number; readonly level: number }
+export interface Skill { readonly id: number; readonly name: string; readonly icon: string; readonly target: number; readonly mp: number; readonly sp: number; readonly level: number }
 
 export const Action = { attack: -10, defend: -20, escape: -30, timeout: -40, skill: -50, catch: -70, position: -80, item: -60, pet: -100 } as const;
 export const NOBODY = -1;
@@ -33,7 +33,7 @@ export function fighterOf(value: Value): Fighter | undefined {
   const number = (key: string): number => Number(about[key] ?? 0) || 0;
   return {
     place: number("battleId"), kind, id: String(about.id), owner: String(about.cid ?? ""), name: String(about.name ?? ""), look: String(about.resCode ?? ""), hue: number("colorCode"), level: number("level"),
-    hp: number("hp"), hpMax: Math.max(1, number("hpMax")), mp: number("mp"), mpMax: number("mpMax"), boss: number("bossFlag") > 0,
+    hp: number("hp"), hpMax: Math.max(1, number("hpMax")), mp: number("mp"), mpMax: number("mpMax"), sp: number("sp"), spMax: number("spMax"), boss: number("bossFlag") > 0,
   };
 }
 const fightersOf = (values: readonly Value[]): readonly Fighter[] => values.map(fighterOf).filter((one) => one !== undefined);
@@ -52,6 +52,12 @@ export function scriptOf(value: Value): Script {
     };
   })).filter((step) => step.length > 0);
   return { rounds, ended: steps.some((step) => step.some(({ end }) => Boolean(end))) };
+}
+
+/** What is missing for a skill, in words, or nothing when it can be paid. */
+export function lackFor({ mp, sp }: Pick<Skill, "mp" | "sp">, has: { readonly mp: number; readonly sp: number }): string | undefined {
+  if (mp > has.mp) return "Không đủ mana.";
+  return sp > has.sp ? `Không đủ SP (cần ${sp}, đang có ${has.sp}).` : undefined;
 }
 
 export const isOurs = (at: number, guest: boolean): boolean => (at >= FIRST_OF_OURS) !== guest;

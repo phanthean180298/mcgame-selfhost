@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, test } from "vitest";
-import { anyEnemy, mayAim, openingOf, scriptOf } from "../src/game/battle.ts";
+import { anyEnemy, lackFor, mayAim, openingOf, scriptOf } from "../src/game/battle.ts";
 import { menuOf, talkOf } from "../src/game/talk.ts";
 import { CHANGES, lying, Places, thingsOf } from "../src/game/items.ts";
 import { inOrder, PET_CHANGES, petsOf, skillPlaces } from "../src/game/pets.ts";
@@ -223,4 +223,12 @@ test("a way around a long wall is found, also through a gap narrower than the co
   for (let y = 0; y < high; y += 1) for (let x = 190; x < 210; x += 1) if (y < 351 || y > 357) block(x, y);
   const ground = new Ground(bits, wide, wide, high);
   expect(ground.route([20, 20], [380, 20]).at(-1)).toEqual([380, 20]);
+});
+
+test("a skill of a magic weapon needs its points", () => {
+  const skill = { mp: 0, sp: 80 };
+  expect(lackFor(skill, { mp: 0, sp: 80 })).toBeUndefined();
+  expect(lackFor(skill, { mp: 0, sp: 79 })).toContain("SP");
+  expect(lackFor({ mp: 5, sp: 0 }, { mp: 4, sp: 0 })).toContain("mana");
+  expect(openingOf({ cList: [{ type: 2, battleId: 15, hpMax: 9, sp: "80", spMax: 150 }] }).fighters[0]).toMatchObject({ sp: 80, spMax: 150 });
 });

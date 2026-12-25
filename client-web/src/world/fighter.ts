@@ -35,11 +35,12 @@ export class FighterView extends Actor {
   private high = HEAD_WHEN_UNKNOWN;
   hp: number;
   mp: number;
+  sp: number;
   gone = false;
 
   constructor(readonly fighter: About, readonly home: readonly [number, number], dir: number, private readonly stateIcon: (id: string) => string | undefined) {
     super({ id: fighter.id, name: `${fighter.name} (${fighter.level})`, look: fighter.look, x: home[0], y: home[1], dir, hue: fighter.hue, ...(fighter.kind === "creature" ? { creature: fighter.id } : {}) });
-    [this.hp, this.mp] = [fighter.hp, fighter.mp];
+    [this.hp, this.mp, this.sp] = [fighter.hp, fighter.mp, fighter.sp];
     const [lifeBar, life] = bar(0xe8423a, 0);
     const [manaBar, mana] = bar(0x3aa0e8, BAR_HEIGHT + 2);
     [this.life, this.mana] = [life, mana];
@@ -73,6 +74,7 @@ export class FighterView extends Actor {
     if (number("reborn") !== undefined) { this.hp = number("reborn")!; this.float("Miễn tử", Colors.said, true); }
     this.hp = number("uHp") ?? this.hp;
     this.mp = number("uMp") ?? this.mp;
+    this.sp = number("uSp") ?? number("rSp") ?? number("hSp") ?? this.sp;
     if (other && news.rtHp !== undefined) other.tell({ rHp: news.rtHp }, say, undefined);
     if (other && news.rtMp !== undefined) other.tell({ rMp: news.rtMp }, say, undefined);
     if (news.catchF) this.float("Bắt hụt", Colors.said, false);

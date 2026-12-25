@@ -33,7 +33,7 @@ export const questRow = async (id: number): Promise<QuestRow | undefined> => ((a
 const ITEMS_IN_FILE = 200;
 export const itemRow = async (equipment: boolean, id: number): Promise<ItemRow | undefined> =>
   ((await read(`items/${equipment ? "e" : "i"}${Math.floor(id / ITEMS_IN_FILE)}`)) as Record<string, ItemRow>)[id];
-export type SkillRow = readonly [name: string, icon: string, kind: number, target: number, mp: number];
+export type SkillRow = readonly [name: string, icon: string, kind: number, target: number, mp: number, sp: number];
 export const skillRow = async (id: number): Promise<SkillRow | undefined> => ((await read("skills")) as Record<string, SkillRow>)[id];
 export const stateRow = async (id: number): Promise<readonly [name: string, icon: string] | undefined> => ((await read("states")) as Record<string, readonly [string, string]>)[id];
 /** The explanation of a pet skill. */

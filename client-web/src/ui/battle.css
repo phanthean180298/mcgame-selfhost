@@ -13,6 +13,7 @@
 .meter { position: relative; height: 13px; overflow: hidden; border-radius: 3px; background: #0d2a40; box-shadow: 0 0 0 1px #4fa3b8; color: #fff; font: 800 10px/13px "Nunito", sans-serif; text-align: center; text-shadow: var(--outline); }
 .meter i { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(#ff8a7a, #ee2a18 50%, #c01005); }
 .meter.mp i { background: linear-gradient(#8fccff, #1592ee 50%, #0a6cc8); }
+.meter.sp i { background: linear-gradient(#ffe79a, #f0a81c 50%, #b87408); }
 .meter span { position: relative; }
 #ui > .offer { position: absolute; right: calc(112px + env(safe-area-inset-right)); top: 47%; translate: 0 -50%; width: 330px; min-height: 166px; }
 .offer-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: min(300px, calc(100dvh - 190px)); overflow-y: auto; scrollbar-width: thin; }
