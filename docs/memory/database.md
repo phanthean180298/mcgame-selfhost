@@ -34,3 +34,5 @@ One Postgres 17 in `docker/docker-compose.yml` (container `supabase-db`, host po
 ## Capturing migrations
 
 `supabase db diff` against the compose database adds a false `CREATE EXTENSION "pg_net"` and its comment, because `docker/volumes/db/webhooks.sql` creates it. Delete those lines, then run `supabase migration repair --status applied <version>`.
+
+Honor is a wallet column that `player.update_character_full` does not write: `CharacterRepository.Update` saves it with `player.save_character_honor` (migration `20261225030833`). Before that every change to honor was lost at the next login.
