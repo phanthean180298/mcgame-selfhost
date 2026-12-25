@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { NameTables, SkillFacts, StateFacts, SuitFacts, ThingFacts } from "../../src/game/tips.ts";
 import { ROOT, rowsOf, type Row } from "./names.ts";
+import { salesOf } from "./shops.ts";
 
 export const IN_FILE = 200;
 const PET_GEAR = "9";
@@ -36,6 +37,8 @@ const inFiles = <Facts>(rows: readonly Row[], factsOf: (row: Row) => Facts): Rea
   }
   return files;
 };
+/** What the server takes away after its time. Everything else with a time in the table lasts for ever here. */
+const TIMED: ReadonlySet<string> = new Set([...readFileSync(join(ROOT, "internal/domain/item/timed.go"), "utf8").matchAll(/(\d+): \d+/g)].map(([, id]) => id!));
 const listed = (words: string | undefined): readonly string[] => (words ?? "").split("|").filter(Boolean);
 
 export function packTips(save: (name: string, words: string) => void): void {
@@ -47,11 +50,14 @@ export function packTips(save: (name: string, words: string) => void): void {
     const classes = listed(row.reqClass);
     return single.length > 0 ? single.join(", ") : classes.length === MOST_CLASSES ? "Tất cả hệ" : classes.map((id) => names.petClasses[id] ?? "").filter(Boolean).join(", ");
   };
-  const thingOf = (row: Row): ThingFacts => ({
-    kind: count(row.kind), place: count(row.position), words: flat(row.description), info: flat(row.info), price: count(row.price), gold: count(row.gold), sold: count(row.tradable) > 0, endure: count(row.endureMax),
+  const sales = salesOf(new Map(rowsOf("TBL_ITEM_TEMPLATE").map((row) => [row.id!, row])), rowsOf("TBL_SHOP_SLOT"), false);
+  /** Some shops sell a thing for less than a quarter of its price, and then they buy it back for that. */
+  const priceOf = (row: Row, gearRow: boolean): number => (gearRow || !sales[row.id!] || count(row.gold) > 0 ? count(row.price) : Math.min(count(row.price), sales[row.id!]! * 4 + 3));
+  const thingOf = (row: Row, gearRow = false): ThingFacts => ({
+    kind: count(row.kind), place: count(row.position), words: flat(row.description), info: flat(row.info), price: priceOf(row, gearRow), gold: count(row.gold), sold: count(row.tradable) > 0, endure: count(row.endureMax),
     ...(count(row.propType) > 0 && count(row.proplNum) > 0 ? { gem: [count(row.propType), count(row.proplNum)] as const } : {}),
     ...(count(row.activeEquipId) > 0 ? { partner: [count(row.activeEquipId), (gear.get(row.activeEquipId!)?.name ?? "").trim()] as const } : {}),
-    ...(count(row.suitId) > 0 ? { suit: count(row.suitId) } : {}), ...(row.kind === PET_GEAR ? { pets: petsOf(row) } : {}), ...(count(row.t) > 0 ? { minutes: count(row.t) } : {}),
+    ...(count(row.suitId) > 0 ? { suit: count(row.suitId) } : {}), ...(row.kind === PET_GEAR ? { pets: petsOf(row) } : {}), ...(!gearRow && TIMED.has(row.id!) ? { minutes: count(row.t) } : {}),
   });
   const suitOf = (row: Row): SuitFacts => ({ name: (row.name ?? "").trim(), words: flat(row.skillDescription), bonuses: [1, 2, 3, 4, 5].map((at) => [count(row[`suitProp${at}`]), count(row[`suitPropNum${at}`])] as const) });
   const skillOf = (row: Row): SkillFacts => ({
@@ -61,6 +67,6 @@ export function packTips(save: (name: string, words: string) => void): void {
   const stateOf = (row: Row): StateFacts => ({ level: count(row.level), words: flat(row.description), good: count(row.buff) > 0, code: row.codeName ?? "" });
   save("data/tips/names.json", JSON.stringify(names));
   save("data/tips/suits.json", JSON.stringify(Object.fromEntries(rowsOf("TBL_EQUIPT_SUIT").map((row) => [row.id!, suitOf(row)]))));
-  for (const [letter, files] of [["i", inFiles(rowsOf("TBL_ITEM_TEMPLATE"), thingOf)], ["e", inFiles([...gear.values()], thingOf)], ["s", inFiles(rowsOf("TBL_SKILL"), skillOf)], ["b", inFiles(rowsOf("TBL_BUFF"), stateOf)]] as const)
+  for (const [letter, files] of [["i", inFiles(rowsOf("TBL_ITEM_TEMPLATE"), (row) => thingOf(row))], ["e", inFiles([...gear.values()], (row) => thingOf(row, true))], ["s", inFiles(rowsOf("TBL_SKILL"), skillOf)], ["b", inFiles(rowsOf("TBL_BUFF"), stateOf)]] as const)
     for (const [file, rows] of files) save(`data/tips/${letter}${file}.json`, JSON.stringify(rows));
 }

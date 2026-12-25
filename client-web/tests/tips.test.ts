@@ -1,7 +1,7 @@
 /** The tips under the mouse: the numbers of the original, and where they stand on a screen. */
 import { expect, test } from "vitest";
 import { ownedOf, type Owned } from "../src/game/items.ts";
-import { backLine, basics, costWords, gemLines, holeLine, locked, skillLines, soulAwake, type NameTables, type SkillFacts, type ThingFacts } from "../src/game/tips.ts";
+import { backLine, basics, costWords, gemLines, holeLine, locked, materialLine, skillLines, soulAwake, type NameTables, type SkillFacts, type ThingFacts } from "../src/game/tips.ts";
 import { spotFor } from "../src/ui/hoverSpot.ts";
 
 const names: NameTables = {
@@ -24,6 +24,10 @@ test("gems of one kind are added up, and holes tell what may be done", () => {
   expect(gemLines([[1, 10], [1, 15]], names)[1]!.value).toBe("25");
   expect(holeLine(gear({ gems: [5, 0] }), facts)!.words).toBe("Có thể khảm nạm bảo thạch, Có thể dùng kim cương để đục lỗ");
   expect(holeLine(gear({ gems: Array.from({ length: 10 }, () => 5) }), facts)).toBeUndefined();
+});
+test("only a gem adds its number to a fighter, a material of pets and a bag tell their own", () => {
+  const line = (type: number, prop: number, amount: number): string | undefined => { const one = materialLine(type, [prop, amount], names); return one && one.words + (one.value ?? ""); };
+  expect([line(503, 1, 12), line(507, 3, 5), line(507, 2, 2), line(507, 1, 1), line(517, 601, 30), line(521, 1, 1)]).toEqual(["Lực: 12", "Tăng hệ số: 0.05", "Tẩy tủy đan: Xảo", undefined, "Số ô: 30", undefined]);
 });
 test("a soul wakes with its worn partner of the same element", () => {
   const one = gear({ element: 2 });

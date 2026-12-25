@@ -29,4 +29,25 @@ export function original(path: string): Buffer | undefined {
   return name ? readFileSync(name) : undefined;
 }
 export type Row = Readonly<Record<string, string>>;
-export const rowsOf = (name: string): readonly Row[] => (JSON.parse(readFileSync(join(ROOT, `docs/database/game_data/${name}.json`), "utf8")) as { records: Row[] }).records;
+/** The tables of things whose rows the server has in a better state: the export cut texts at quotation marks and mixed up skill books. */
+const CORRECTED: Readonly<Record<string, string>> = { TBL_ITEM_TEMPLATE: "data_tbl_item_template", TBL_EQUIPT_TEMPLATE: "data_tbl_equipt_template" };
+const CORRECTIONS = ["description", "info", "reqLevel", "gold"] as const;
+const seen = new Map<string, readonly Row[]>();
+
+/** Rows of a seed file, by id, with only the columns that count. */
+function corrections(seed: string): ReadonlyMap<string, Row> {
+  const text = readFileSync(join(ROOT, `supabase/seeds/${seed}.sql`), "utf8");
+  const columns = [.../\(([^)]*)\) VALUES/.exec(text)![1]!.matchAll(/"(\w+)"/g)].map(([, name]) => name!.replace(/_(\w)/g, (_, letter: string) => letter.toUpperCase()));
+  const rows = [...text.matchAll(/^\t\(((?:'(?:[^']|'')*'|[^'()])*)\)[,;]$/gm)].map(([, row]) => [...row!.matchAll(/'((?:[^']|'')*)'|([^',\s][^',]*)/g)].map(([, words, plain]) => (words !== undefined ? words.replaceAll("''", "'").replaceAll('\\"', '"') : plain === "NULL" ? "" : plain!)));
+  return new Map(rows.map((row) => [row[0]!, Object.fromEntries(CORRECTIONS.map((name) => [name, row[columns.indexOf(name)] ?? ""]))]));
+}
+function read(name: string): readonly Row[] {
+  const rows = (JSON.parse(readFileSync(join(ROOT, `docs/database/game_data/${name}.json`), "utf8")) as { records: Row[] }).records;
+  const better = CORRECTED[name] ? corrections(CORRECTED[name]) : undefined;
+  return better ? rows.map((row) => ({ ...row, ...better.get(row.id!) })) : rows;
+}
+export function rowsOf(name: string): readonly Row[] {
+  const rows = seen.get(name) ?? read(name);
+  seen.set(name, rows);
+  return rows;
+}

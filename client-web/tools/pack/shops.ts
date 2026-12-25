@@ -34,7 +34,7 @@ function goodOf(slot: Row, items: Templates, equipment: Templates): Good | undef
   return [Number(slot.id), isEquipment ? 1 : 0, Number(slot.itemId), prices, slot.gt === "1" ? 1 : 0, Math.max(0, Math.ceil(count(slot.quality) / QUALITY_STEP)), bonuses];
 }
 /** A quarter of the price, or 1 for what costs gold, and never more than the cheapest silver price of any shop. */
-function salesOf(templates: Templates, slots: readonly Row[], isEquipment: boolean): Readonly<Record<string, number>> {
+export function salesOf(templates: Templates, slots: readonly Row[], isEquipment: boolean): Readonly<Record<string, number>> {
   const cheapest = new Map<string, number>();
   for (const slot of slots) {
     if ((slot.type === EQUIPMENT) !== isEquipment) continue;

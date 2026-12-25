@@ -287,9 +287,8 @@ Refused, item kept, because something is missing:
 |---|---|
 | Random bags, keys (509), hammers, VIP, event and wedding bags | contents or odds; `data_tbl_item_award` is empty |
 | Packages with "【Tốn Phí】" | the paid opening flow |
-| Treasure maps 41, 42, 313, 3388, 3389 (sold and dropped) | the treasure hunt: places and rewards |
+| Treasure maps 41, 42, 313, 3388, 3389 (sold and dropped) | the treasure hunt: places and rewards; built in a thread of its own since 2026-12-25 |
 | Food for pets | buffs on pets |
-| Linh Long 2255, 2260, 2537, 2538 and Linh Lung 4015 to 4018 | a store of HP and MP that heals over time |
 | Shape cards 1403, 1404, 2316, 2343, 2344, 2511, 4148 | changing the figure for others to see |
 | Roses, chocolate, divorce card 32, 122, 1302, 1303, 1315 | intimacy and divorce |
 | Hearts "Ma Tâm" 5375 and up | the heart bag |
@@ -299,3 +298,23 @@ Refused, item kept, because something is missing:
 | 6797, 6861, 6974 | pet with an extra whose odds are not given |
 | 3734, 5258, 6215, 7028 | a creature in the text that is not in the data |
 | 5854, 5911, 5929, 5995, 6598, 6766, 6767, 7008, 7011, 3692, 2854, 1327, 1339, 1461, 1462, 1498 | one named thing is not in the data or fits several |
+
+### Items with a time (71ccb22c)
+
+`internal/domain/item/timed.go` lists the charms and tools that are used as often as wanted until their time is over: transport 1363, 2946, 1515, 2948 to 2950, 3722, 4941, 4942; seek 1482; track 1483, 2052; radar 1484, 1615; revive 1479; catching tools 1480, 1481; shape cards 1524, 1525. The end is the item property `t` (milliseconds), written when the item is made. A timed charm goes before a plain one. One whose time is over stays in the bag and does nothing. Mail makes the item anew, so its time starts again. No other thing with a `t` in the table runs out.
+
+### Taken out of the game (e7ab1333)
+
+Phan, 2026-12-25: Linh Long 2255, 2260, 2537, 2538 and Linh Lung 4015 to 4018. The list is `internal/domain/item/retired.go`; shops, quest awards (5052, 31613), the sign-in and the packer of client-web leave them out. Database rows and what players hold stay. The Saturday surprise of the sign-in had only 4015 and gives nothing until Phan names another item.
+
+### Words under the mouse in client-web
+
+- The packer takes description, info, level and gold of items and gear from `supabase/seeds/`, not from the export: that one cuts texts at quotation marks (about 110 things) and has the old skill books.
+- "Thời hạn" is shown only for the items in `timed.go`. Fashion shows no end, because it never runs out here.
+- `materialLine` in `client-web/src/game/tips.ts`: the two number columns are a gem's number only for gems. Pet materials, handy bags and spirit books use them for other things.
+
+### Clues for the treasure hunt
+
+- 41 and 42 hold the identified maps 3388 and 3389. 313 is the super map, made of six pieces 314 at Thủ Thư Đông Huyền Thành.
+- `docs/client/config/Language.as`: `CALLBACK_S[94]` "Chúc mừng {name} trong lúc đào kho báu đã may mắn nhận được {item} {num} cái.", `TREASURE_PANEL_U[0]` "Đào Kho Báu" (about line 7325).
+- No list of rewards was found so far; `data_tbl_item_award` is empty.

@@ -56,6 +56,18 @@ export function gemLines(gems: readonly Bonus[], names: NameTables): readonly Li
   for (const [prop, amount] of gems) sums.set(prop, (sums.get(prop) ?? 0) + amount);
   return sums.size === 0 ? [] : [{ words: "Thuộc tính bảo thạch:", tone: "head" }, ...[...sums].map(([prop, amount]): Line => ({ words: `${names.gems[prop] ?? ""}: `, value: number.format(amount) }))];
 }
+const Type = { petBook: 506, petMaterial: 507, handyBag: 517, spiritBook: 521 } as const;
+const Material = { wash: 2, strengthen: 3 } as const;
+const WASHES = ["", "Lực", "Xảo", "Nhẫn", "Trí", "Thần"];
+/** What a thing in the bag adds. The two columns mean a number of a gem only for gems: for materials of pets, bags and books they mean something else. */
+export function materialLine(type: number, gem: Bonus | undefined, names: NameTables): Line | undefined {
+  if (!gem || type === Type.petBook || type === Type.spiritBook) return undefined;
+  const [prop, amount] = gem;
+  if (type === Type.handyBag) return { words: "Số ô: ", value: number.format(amount) };
+  if (type !== Type.petMaterial) return names.gems[prop] ? { words: `${names.gems[prop]}: `, value: number.format(amount) } : undefined;
+  if (prop === Material.strengthen) return { words: "Tăng hệ số: ", value: String(amount / 100) };
+  return prop === Material.wash && WASHES[amount] ? { words: `Tẩy tủy đan: ${WASHES[amount]}` } : undefined;
+}
 export function holeLine(thing: Owned, { kind }: ThingFacts): Line | undefined {
   if (kind === Kind.wing) return undefined;
   if (kind === Kind.petGear || kind === Kind.flyer || kind === Kind.dress || kind === Kind.artifact) return kind === Kind.petGear ? undefined : { words: "Không thể đục lỗ, không thể khảm nạm", tone: "soft" };

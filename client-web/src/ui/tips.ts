@@ -4,7 +4,7 @@ import { classOf } from "../game/classes.ts";
 import type { Bonus, Owned } from "../game/items.ts";
 import { growthRank, idOf, looksOf, nameOf, numbersOf, skillPlaces, talentsOf, type Pet } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
-import { backLine, basics, endsAt, gemLines, holeLine, Kind, lasts, locked, skillLines, soulLines, suitLines, type Line, type NameTables, type Reader, type ThingFacts } from "../game/tips.ts";
+import { backLine, basics, endsAt, gemLines, holeLine, Kind, lasts, locked, materialLine, skillLines, soulLines, suitLines, type Line, type NameTables, type Reader, type ThingFacts } from "../game/tips.ts";
 import { itemRow, number, skillFacts, skillRow, stateFacts, stateRow, suitFacts, thingFacts, tipNames, type ItemRow } from "./data.ts";
 import { make } from "./dom.ts";
 import star from "./original/star.webp";
@@ -75,12 +75,13 @@ export async function thingLines(thing: Owned, row: ItemRow): Promise<readonly H
   const mine = thing.id > 0;
   const type = names.types[row[7]];
   const soft = (words: string): readonly Line[] => (words ? [{ words, tone: "soft" }] : []);
+  const material = materialLine(row[7], facts.gem, names);
   const first = thing.equipment ? await gearLines(thing, row, facts, names, me) : [
     ...(mine ? [{ words: thing.bound ? "Đã khóa" : "Chưa khóa" }] : []), ...(type ? [{ words: `Loại: ${type}` }] : []), ...users(row, false, facts, names, me),
-    ...(facts.gem && names.gems[facts.gem[0]] && row[7] !== PET_BOOK ? [{ words: `${names.gems[facts.gem[0]]!}: `, value: number.format(facts.gem[1]) }] : []),
+    ...(material ? [material] : []),
   ].map(draw);
   return [...first, ...[...soft(facts.words), ...(facts.info === facts.words ? [] : soft(facts.info)), ...(thing.maker ? [{ words: `${thing.maker} chế tạo` }] : []),
-    ...(thing.until ? [{ words: endsAt(thing.until) }] : !mine && facts.minutes ? [{ words: lasts(facts.minutes) }] : []), ...(mine ? [backLine(facts, thing.bound)] : [])].map(draw)];
+    ...(thing.until && !thing.equipment ? [{ words: endsAt(thing.until) }] : !mine && facts.minutes ? [{ words: lasts(facts.minutes) }] : []), ...(mine ? [backLine(facts, thing.bound)] : [])].map(draw)];
 }
 export const thingTip = async (thing: Owned, row: ItemRow, name: string, quality: string): Promise<HTMLElement> => box(name, await thingLines(thing, row), quality);
 
