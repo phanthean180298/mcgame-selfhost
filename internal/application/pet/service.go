@@ -216,7 +216,7 @@ func (s *Service) ChangeState(ctx context.Context, charID int64, petID int64, ne
 		if p.Life <= 0 {
 			return nil, pkgerrors.ErrPetDead
 		}
-		if err := s.checkSummonLevel(ctx, p); err != nil {
+		if err := s.CheckSummonLevel(ctx, p); err != nil {
 			return nil, err
 		}
 		pets, err := s.petRepo.FindByCharacterID(ctx, charID)

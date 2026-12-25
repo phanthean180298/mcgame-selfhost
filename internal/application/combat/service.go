@@ -320,6 +320,11 @@ func (s *Service) ResolveBattlePetSelection(ctx context.Context, charID int64, p
 	if petEntity.Life <= 0 {
 		return nil, pkgerrors.ErrPetDead
 	}
+	if s.petService != nil {
+		if err := s.petService.CheckSummonLevel(ctx, petEntity); err != nil {
+			return nil, err
+		}
+	}
 	s.populateBattlePetCreatureData(petEntity)
 	return s.buildPetParticipantFromPet(s.readyPet(ctx, petEntity), charID, position), nil
 }

@@ -301,7 +301,7 @@ Closed, because the data gives no number or contradicts itself: Truyền Nhân N
 - The client shows the pet stats it last received. Every change must send `onRefreshPetProp`; `utils.SendPetProperty` and `utils.RefreshBattlePet` do it. Evolution, feather, skill upgrade, contract, handbook, talents and the pet guard now do.
 - A handbook entry also sends `onUPP {activePetObject}`, because `PetHandbook` and `PetEvolutionPanel` read it from the player. The client stores it (read in the compiled `CallBack`, see `pet-training-panel-client.md`).
 - Changing the battle pet refreshes both the new pet and the one it replaces, after the change, so the owner's bonuses show.
-- `internal/application/pet/summon.go`: a battle pet may be at most 5 levels above its owner, the owner needs the creature's `useLv`, a pet with souls cannot be deleted, and a deleted or fused pet leaves the pet guard.
+- `internal/application/pet/summon.go`: a battle pet may be at most 5 levels above its owner, the owner needs the creature's `useLv` (both also checked by `ResolveBattlePetSelection` when a pet is called in the middle of a fight, since 2026-12-25; recalling the standing pet is never refused), a pet with souls cannot be deleted, and a deleted or fused pet leaves the pet guard.
 - `delPetByClient` needs the protection password above growth 1.3 (`PET_GROWRATE_NUM[1]`).
 - Following a pet ignores the pet id the client says it followed before.
 - Talent bag answers: the client applies `d` after `a`, so a slot is never in both.

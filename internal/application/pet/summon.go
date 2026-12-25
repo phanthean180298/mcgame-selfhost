@@ -20,7 +20,7 @@ var (
 	ErrPetHasSouls  = pkgerrors.Refusal("Pet đã có Mệnh Hồn, không thể xóa")
 )
 
-func (s *Service) checkSummonLevel(ctx context.Context, p *domainpet.Pet) error {
+func (s *Service) CheckSummonLevel(ctx context.Context, p *domainpet.Pet) error {
 	if s.charRepo == nil {
 		return nil
 	}
