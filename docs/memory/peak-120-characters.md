@@ -1,10 +1,10 @@
 # Peak characters of level 120
 
-Built on 2026-12-25 by `bin/peakchar -set 120 -build` (`cmd/peakchar/plan120.go`). `-set 120 -fight` and `-set 120 -duel` only read. `-build` deletes and rebuilds the characters of the three accounts, so nobody may be signed in on them. The level 160 characters are not touched by `-set 120`.
+Built on 2026-12-25 by `bin/peakchar -set 120 -build` (`cmd/peakchar/plan120.go`). `-set 120 -fight` and `-set 120 -duel` only read. `-build` deletes and rebuilds the characters of all three accounts (`-only` does not narrow it), so nobody may be signed in on them. The level 160 characters are not touched by `-set 120`.
 
 | Account | Character | Class and pet | HP | Attack | Defence | Chain / counter |
 |---|---|---|---|---|---|---|
-| peak4 | PeakPhan120 | Chiến Binh, Hắc Nhân Mã | 5,022,402 | 678,502 | 1,302,737 | 0 / 25, pet 0 / 95.6 |
+| peak4 | PeakPhan120 | Chiến Binh, Hắc Nhân Mã | 5,022,402 | 678,502 | 1,302,737 | 0 / 25, pet 14 / 95.6 |
 | peak5 | PeakLien120 | Thợ Săn, Thỏ Baby | 4,223,346 | 790,560 | 951,808 | 0 / 0, pet 17.6 / 0 |
 | peak6 | PeakKiem120 | Hiệp Sĩ, Thỏ Baby | 4,154,967 | 794,922 | 944,033 | 43 / 0, pet 17.6 / 0 |
 
@@ -29,8 +29,10 @@ The level 160 characters without their rebirth skills win and lose against the s
 
 ## Limits of chain and counter
 
-Until 2026-12-25 the server stopped chain at 25% and counter at 30%. These limits came from its first commit and had no original source, and the client names none. They were removed and the chance now goes up to 100%. The coordinator decided this on the recommendation of this work; Phan has been asked and has not answered. To go back, revert the commit "fix: chain and counter use their whole chance".
+Until 2026-12-25 the server stopped chain at 25% and counter at 30%. These limits came from its first commit and had no original source, and the client names none. They were removed and the chance now goes up to 100%. Phan agreed the same day. To go back, revert the commit "fix: chain and counter use their whole chance".
 
 - It holds for bosses too: Mehdi Anh and Mehdi Em have 80 and 80, Rada 30 and 15. 78 creatures were above the chain limit and 34 above the counter limit.
-- The fights above ran with the old limits. The same fights and duels of the level 120 characters without the limits, bosses included, gave Mehdi 9, 4 and 10 of 10 alone and 10 together, and no win against Rada or floor 11. The level 160 characters were not tried without the limits.
+- Since the same day a counter blow and the skill of Phản Kích Pháp Thuật can chain once by the chain chance of the one who strikes back. Phan remembers it from the published game; the client says nothing. For this PeakPhan120 got the book Liên Tỏa Phản Ứng (+14) in place of Vẻ Ngoài Yếu Ớt.
+- The fights above ran with the old limits. With both changes, alone against Mehdi: PeakPhan120 8, PeakLien120 2, PeakKiem120 9 of 10, together 10; Rada and floor 11 still 0. The hunter gave 8, 4, 3 and 2 of 10 in different runs, so it is a close fight and not a clear change. The level 160 characters win and lose against the same bosses as before.
+- Open for Phan: `prop_combo` 35 of Hắc Nhân Mã and Thỏ Baby. The server uses this column as percent for bosses and not at all for pets.
 - Still self-made: one extra blow at 60% for chain, 50% for counter. Not built: the growing damage of Nhịp Đập Trái Tim when it chains.

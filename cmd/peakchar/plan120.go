@@ -29,7 +29,7 @@ var plans120 = []plan{
 		account: uuid.MustParse("7a1c0f52-3f0e-4c53-9d3b-1f6a5b0e1204"), name: "PeakPhan120", class: 1, level: levelOf120, lean: propCounter, attack: propAttack, spend: "strength",
 		gear:   []int{1079, 1097, 1067, 1085, 1091, 1120, 1073, 1116, 1118, 1109, 1122, 1103},
 		weapon: 1348, pet: petPlan{creature: 1677, kind: 4, magic: true, talisman: [2]int{1938, 1939}, suit: []int{1288, 1298, 1293, 1313, 1303, 1308},
-			books: []int{1672, 3216, 3219, 3220, 3221, 3225, 3226, 3471, 3612}},
+			books: []int{1672, 1621, 3216, 3219, 3220, 3225, 3226, 3471, 3612}},
 	},
 	{
 		account: uuid.MustParse("c2f7d1b8-6a94-4d0e-8b25-90e47c3a1205"), name: "PeakLien120", class: 5, level: levelOf120, lean: propCombo, attack: propAttack, spend: "strength",
