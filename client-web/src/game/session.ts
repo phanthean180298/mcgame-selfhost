@@ -174,7 +174,8 @@ export class Session {
   private events: readonly EventState[] = [];
   private level = 0;
   private extraExp = 0;
-  private constructor(private readonly line: Channel, readonly heroes: readonly Hero[]) {}
+  /** The number of the channel as players see it, from 1. */
+  private constructor(private readonly line: Channel, readonly heroes: readonly Hero[], readonly channel: number) {}
 
   /** With force the server first ends the other connection of this account, as the second button of the original does. */
   static async signIn(user: string, pass: string, force = false): Promise<Session> {
@@ -194,7 +195,14 @@ export class Session {
     heroes.catch(() => undefined);
     await channel.ready;
     const [all] = await heroes;
-    return new Session(channel, heroesOf(all));
+    return new Session(channel, heroesOf(all), Number(line.id) + 1);
+  }
+  /** How long a message takes one way, and how far the clock of the server is ahead. */
+  async clock(): Promise<{ readonly delay: number; readonly lag: number }> {
+    const start = Date.now();
+    const server = Number(await this.line.ask("checkNetDelay"));
+    const now = Date.now();
+    return { delay: Math.round((now - start) / 2), lag: server - now };
   }
   /** Makes a character and gives the new list. */
   async createHero(name: string, kind: number, isWoman: boolean): Promise<readonly Hero[]> {

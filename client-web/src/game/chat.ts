@@ -3,7 +3,7 @@ import type { Value } from "../net/channel.ts";
 import { dict } from "./battle.ts";
 import { plain } from "./talk.ts";
 
-export type Room = "local" | "world" | "guild" | "team" | "whisper" | "system" | "event";
+export type Room = "local" | "world" | "guild" | "team" | "whisper" | "system" | "personal" | "event";
 export interface Line { readonly room: Room; readonly who: string; readonly words: string }
 /** The numbers of the channels one can write in. */
 export const ROOMS = { local: 0, world: 1, guild: 2, team: 3 } as const;

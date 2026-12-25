@@ -18,6 +18,10 @@ export function showMapBar(ui: HTMLElement, session: PkSetting, presses: Partial
   };
   const bar = make("nav", "map-bar", ...BUTTONS.map(([icon, name, words]) => place(name, sign(icon, words, presses[name] ?? (() => tell(`${words} chưa có trong bản mới.`))))));
   bar.ariaLabel = "Quanh bản đồ";
+  const fold = make("button", "side-fold");
+  Object.assign(fold, { type: "button", ariaLabel: "Ẩn hoặc hiện các nút quanh bản đồ", ariaExpanded: "true" });
+  fold.addEventListener("click", () => { fold.ariaExpanded = String(!bar.classList.toggle("folded")); });
+  bar.append(fold);
   const change = (on: boolean): void => void attempt(session, tell, session.allowPk(on), "Chưa đổi được thiết lập PK.").then(draw);
   /** Switching it on asks first, because others may attack from then on. */
   const pressed = (): void => {

@@ -1,6 +1,22 @@
 /* Bottom right, above the main bar, and in a fight alone at the bottom. */
 #ui > .quick-bar { --slot-size: 36px; position: absolute; right: calc(6px + env(safe-area-inset-right)); bottom: calc(64px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 4px; pointer-events: none; }
 .quick-bar > * { pointer-events: auto; }
+/* Outside a fight the auto button is the square of the original at (1237, 671), its small buttons at (1216, 671) and (1216, 691). */
+.quick-bar .auto-square, .quick-bar .quick-lock { display: none; }
+@media (min-width: 960px) and (min-height: 481px) {
+  #ui:not(:has(> .battle-bar)) > .quick-bar { right: calc(66px + env(safe-area-inset-right)); bottom: calc(50px + env(safe-area-inset-bottom)); }
+  #ui:not(:has(> .battle-bar)) > .quick-bar > .quick-inside > .word-btn { display: none; }
+  #ui:not(:has(> .battle-bar)) > .quick-bar > .side-fold { position: fixed; right: calc(44px + env(safe-area-inset-right)); bottom: calc(69px + env(safe-area-inset-bottom)); width: 20px; height: 19px; margin: 0; background: linear-gradient(#ffb347, #ee7a12); }
+  #ui:not(:has(> .battle-bar)) > .quick-bar > .auto-square { position: fixed; right: calc(3px + env(safe-area-inset-right)); bottom: calc(49px + env(safe-area-inset-bottom)); display: block; }
+  #ui:not(:has(> .battle-bar)) > .quick-bar > .quick-lock { position: fixed; right: calc(44px + env(safe-area-inset-right)); bottom: calc(49px + env(safe-area-inset-bottom)); display: block; }
+}
+.quick-bar .auto-square { position: relative; width: 40px; height: 40px; padding: 0; border: 1.5px solid var(--cy); border-radius: 7px; background: linear-gradient(#d8478e, #8c1f5c); box-shadow: 0 0 0 1px var(--cy-dark); color: #fff3d2; font: 900 11px/1.15 "Nunito", sans-serif; white-space: pre-line; text-shadow: var(--outline); cursor: pointer; }
+.quick-bar .auto-square:not([aria-pressed="true"])::after { content: ""; position: absolute; inset: 4px; background: linear-gradient(45deg, transparent 46%, rgb(58 160 235 / 0.8) 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, rgb(58 160 235 / 0.8) 46% 54%, transparent 54%); }
+.quick-bar .quick-lock { position: relative; width: 20px; height: 19px; padding: 0; border: 1.5px solid var(--cy); border-radius: 5px; background: linear-gradient(#2f6fc4, #17407f); box-shadow: 0 0 0 1px var(--cy-dark); cursor: pointer; }
+.quick-lock::before { content: ""; position: absolute; left: 4px; top: 7px; width: 9px; height: 7px; border-radius: 1.5px; background: #fff; }
+.quick-lock::after { content: ""; position: absolute; left: 5px; top: 2px; width: 7px; height: 7px; border: 1.6px solid #fff; border-bottom: 0; border-radius: 4px 4px 0 0; }
+.quick-lock:not([aria-pressed="true"])::after { left: 9px; }
+.auto-square:hover, .quick-lock:hover { filter: brightness(1.15); }
 .quick-inside { display: flex; align-items: center; gap: 5px; }
 .quick-places { display: flex; gap: 3px; padding: 3px; border: 1px solid rgb(196 232 236 / 0.24); border-radius: 7px; background: rgb(9 22 30 / 0.6); }
 .quick-places .slot { position: relative; flex: none; width: var(--slot-size); height: var(--slot-size); touch-action: manipulation; -webkit-touch-callout: none; user-select: none; }

@@ -12,6 +12,8 @@ const EVENTS: Readonly<Record<number, readonly [icon: IconName, name: string]>> 
   65: ["signin", "Báo danh"], 66: ["crystal", "Pha lê"], 68: ["spirit", "Cầu hồn"], 71: ["gems", "Linh thạch"], 72: ["explorer", "H.chương"], 75: ["carving", "Điêu khắc"], 79: ["match3", "Tiêu trừ"],
   80: ["course", "Khóa học"], 81: ["phantom", "Ảo ma"], 82: ["imprint", "Bảng khắc"], [-1]: ["welfare", "Phúc lợi"],
 };
+/** Kính hỷ stands alone at the left, as in the original. */
+const TREAT = -2;
 /** Phúc lợi is no event of the server. The old program shows it at the end of the row. */
 const ALWAYS = [-1];
 const COLUMNS = 8;
@@ -24,13 +26,16 @@ export class EventBar {
   private readonly up = this.turner("▲", "Hàng trước", -1);
   private readonly down = this.turner("▼", "Hàng sau", 1);
   private readonly count = make("span");
-  private readonly fold = make("button", "event-turn", "›");
-  private readonly side = make("div", "event-side", this.up, this.count, this.down);
+  private readonly fold = make("button", "event-turn side-fold");
+  private readonly side = make("div", "event-side");
   private ids: readonly number[] = [];
   private page = 0;
   private folded = false;
 
   constructor(ui: HTMLElement, private readonly press: (id: number, name: string) => void) {
+    const treat = sign("chest", "Kính hỷ", () => press(TREAT, "Kính hỷ"));
+    treat.classList.add("event-treat");
+    this.side.append(treat, this.up, this.count, this.down);
     this.fold.type = "button";
     this.fold.addEventListener("click", () => { this.folded = !this.folded; this.draw(); });
     const bar = make("nav", "event-bar", this.side, this.grid, this.fold);
@@ -55,9 +60,11 @@ export class EventBar {
     const { page, pages, start } = pageStart(this.page, this.ids.length, columns, rows);
     this.page = page;
     this.grid.hidden = this.folded;
-    this.side.hidden = this.folded || pages === 1;
+    this.side.hidden = this.folded;
+    this.side.classList.toggle("one-page", pages === 1);
+    this.grid.parentElement!.classList.toggle("one-row", this.ids.length <= columns);
     this.fold.hidden = this.ids.length === 0;
-    this.fold.textContent = this.folded ? "‹" : "›";
+    this.fold.ariaExpanded = String(!this.folded);
     this.fold.ariaLabel = this.folded ? "Hiện sự kiện" : "Ẩn sự kiện";
     this.up.disabled = page === 0;
     this.down.disabled = page === pages - 1;

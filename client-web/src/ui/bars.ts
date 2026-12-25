@@ -13,5 +13,9 @@ export function showBars(ui: HTMLElement, presses: Presses, tell: (words: string
   const buttons = MAIN.map(([icon, name]) => sign(icon, name, presses[icon] ?? (() => tell(`${name} chưa có trong bản mới.`))));
   const bar = make("nav", "main-bar", ...buttons);
   bar.ariaLabel = "Thanh chính";
+  const fold = make("button", "side-fold");
+  Object.assign(fold, { type: "button", ariaLabel: "Ẩn hoặc hiện thanh chính", ariaExpanded: "true" });
+  fold.addEventListener("click", () => { fold.ariaExpanded = String(!bar.classList.toggle("folded")); });
+  bar.append(fold);
   ui.append(bar);
 }

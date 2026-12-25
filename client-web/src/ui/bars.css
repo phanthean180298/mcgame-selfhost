@@ -1,9 +1,13 @@
-#ui > .main-bar { position: absolute; right: calc(6px + env(safe-area-inset-right)); bottom: calc(4px + env(safe-area-inset-bottom)); display: flex; justify-content: flex-end; max-width: calc(100vw - 12px); pointer-events: none; }
+/* A picture of 45 dots every 45, and the fold at the edge, as in the original. */
+#ui > .main-bar { position: absolute; right: calc(18px + env(safe-area-inset-right)); bottom: calc(3px + env(safe-area-inset-bottom)); display: flex; justify-content: flex-end; max-width: calc(100vw - 12px); pointer-events: none; }
 /* One line, one size: cream words with a dark brown edge, as Phan asked on 25 Dec. */
-.main-bar .sign { min-width: 48px; padding-inline: 2px; min-height: var(--touch); color: #fff3d2; font: 900 11px/1.1 "Nunito", sans-serif; white-space: nowrap; text-shadow: 0 0 2px #4a2508, 0 0 2px #4a2508, 1px 1px 1px #4a2508, -1px 1px 1px #4a2508, 1px -1px 1px #4a2508, -1px -1px 1px #4a2508; pointer-events: auto; }
+.main-bar .sign { min-width: 45px; padding-inline: 0; min-height: var(--touch); color: #fff3d2; font: 900 11px/1.1 "Nunito", sans-serif; white-space: nowrap; text-shadow: 0 0 2px #4a2508, 0 0 2px #4a2508, 1px 1px 1px #4a2508, -1px 1px 1px #4a2508, 1px -1px 1px #4a2508, -1px -1px 1px #4a2508; pointer-events: auto; }
 #ui:has(> .battle-bar) > .main-bar { display: none; }
 #ui:has(> .main-bar) > .notice { margin-bottom: 76px; }
-.main-bar .icon { zoom: 0.88; }
+.main-bar .icon { zoom: 0.87; }
+#ui > .main-bar .side-fold { position: fixed; right: calc(5px + env(safe-area-inset-right)); bottom: calc(6px + env(safe-area-inset-bottom)); width: 12px; height: 36px; margin: 0; pointer-events: auto; }
+.main-bar.folded .sign { display: none; }
+@media (max-width: 959px), (max-height: 480px) { #ui > .main-bar { right: calc(6px + env(safe-area-inset-right)); } #ui > .main-bar .side-fold { display: none; } .main-bar.folded .sign { display: grid; } }
 @media (max-width: 740px) { #ui > .main-bar { flex-wrap: wrap; max-width: 330px; } }
 #ui > .event-bar { --event-size: 58px; position: absolute; top: calc(48px + env(safe-area-inset-top)); right: calc(4px + env(safe-area-inset-right)); display: flex; align-items: flex-start; gap: 2px; pointer-events: none; }
 .event-bar button { pointer-events: auto; }
@@ -11,13 +15,28 @@
 .event-grid { display: grid; gap: 4px 2px; direction: rtl; }
 .event-grid .sign { direction: ltr; min-width: 0; align-content: start; white-space: nowrap; font-size: 12px; }
 .event-side { display: grid; justify-items: center; color: #fff; font-size: var(--t-small); text-shadow: 0 0 3px #000, 0 1px 2px #000; }
-.event-turn { width: 32px; height: 36px; padding: 0; border: 1.5px solid var(--panel-rim); border-radius: var(--r-box); background: linear-gradient(var(--panel-top), var(--panel-bottom)); color: var(--words-btn); font: 900 16px/1 "Nunito", sans-serif; cursor: pointer; }
-.event-turn:hover { filter: brightness(1.15); }
-.event-turn:disabled { opacity: 0.4; cursor: default; filter: none; }
-@media (pointer: coarse) { .event-turn { width: var(--touch); height: var(--touch); } }
+.event-side .event-turn { width: 32px; height: 36px; padding: 0; border: 1.5px solid var(--panel-rim); border-radius: var(--r-box); background: linear-gradient(var(--panel-top), var(--panel-bottom)); color: var(--words-btn); font: 900 16px/1 "Nunito", sans-serif; cursor: pointer; }
+.event-side .event-turn:hover { filter: brightness(1.15); }
+.event-side .event-turn:disabled { opacity: 0.4; cursor: default; filter: none; }
+@media (pointer: coarse) { .event-side .event-turn { width: var(--touch); height: var(--touch); } }
 @media (max-width: 620px) { #ui > .event-bar { --event-size: 54px; } }
 /* Left of the buttons round the map where there is room, else below them. */
-@media (min-width: 960px) and (min-height: 481px) { #ui > .event-bar { top: calc(8px + env(safe-area-inset-top)); right: calc(250px + env(safe-area-inset-right)); } }
-@media (max-width: 959px) and (min-height: 481px) { #ui > .event-bar { top: calc(92px + env(safe-area-inset-top)); } }
+/* Pictures of 48 dots every 50 that end at the fold, 1078 dots from the left on a screen 1280 wide. Kính hỷ stands 100 dots left of them, the arrows below it. */
+@media (min-width: 960px) and (min-height: 481px) {
+  #ui > .event-bar { --event-size: 48px; top: env(safe-area-inset-top); right: calc(190px + env(safe-area-inset-right)); gap: 0; }
+  .event-grid { gap: 2px; margin-right: 13px; }
+  .event-bar .icon { zoom: 0.923; }
+  #ui > .event-bar > .side-fold { position: absolute; right: 0; top: 37px; width: 12px; height: 25px; margin: 0; }
+  #ui > .event-bar.one-row > .side-fold { top: 12px; }
+  .event-side { position: relative; display: block; width: 100px; height: 100px; pointer-events: none; }
+  .event-side .event-treat { position: absolute; left: 0; top: 0; min-width: 0; }
+  .event-side .event-turn { position: absolute; left: 22px; width: 25px; height: 25px; }
+  .event-side .event-turn:disabled { display: none; }
+  .event-side .event-treat + .event-turn { top: 49px; }
+  .event-side .event-turn:last-child { top: 75px; }
+  .event-side span:not(.icon) { position: absolute; left: 50px; top: 66px; }
+}
+.one-page .event-turn, .one-page span:not(.icon) { display: none; }
+@media (max-width: 959px), (max-height: 480px) { .event-treat { display: none; } .event-side.one-page { display: none; } .event-bar > .side-fold { flex: none; width: 24px; height: 36px; } }
 #ui:has(> .battle-bar) > .event-bar { display: none; }
 @media (max-width: 740px) { #ui:has(> .main-bar) > .notice { margin-bottom: 128px; } }

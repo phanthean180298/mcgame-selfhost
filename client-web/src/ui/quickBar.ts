@@ -18,6 +18,8 @@ import { sample } from "./bench.ts";
 /** Skills one can use in a fight have this kind. */
 const USABLE = 1;
 const LONG_PRESS = 500;
+/** The setting of the original that keeps the bar as it is. */
+const LOCK = "ubl";
 const PLAIN = new Set(["one", "many"]);
 
 export class QuickBar {
@@ -39,13 +41,26 @@ export class QuickBar {
     };
     this.auto.type = "button";
     this.auto.addEventListener("click", () => fight.setAuto(!fight.auto));
-    fight.onAuto = (on) => { this.auto.textContent = on ? "Auto bật" : "Auto tắt"; this.auto.ariaPressed = String(on); };
+    const square = hint(make("button", "auto-square"), "Tự động đánh trong trận");
+    const lock = hint(make("button", "quick-lock"), "Khóa thanh dùng nhanh để không đổi nhầm ô");
+    for (const element of [square, lock]) element.type = "button";
+    lock.ariaLabel = "Khóa thanh dùng nhanh";
+    const drawLock = (): void => { lock.ariaPressed = String(this.locked); };
+    lock.addEventListener("click", () => void attempt(session, tell, session.setOptions({ [LOCK]: !this.locked }), "Chưa khóa được thanh dùng nhanh."));
+    session.settingsChanged.add(drawLock);
+    drawLock();
+    square.addEventListener("click", () => fight.setAuto(!fight.auto));
+    fight.onAuto = (on) => {
+      this.auto.textContent = on ? "Auto bật" : "Auto tắt";
+      square.textContent = "Auto\nbật";
+      for (const element of [this.auto, square]) element.ariaPressed = String(on);
+    };
     fight.onAuto(fight.auto);
     const inside = make("div", "quick-inside", this.places, make("div", "quick-page", step("↑", "Hàng trước", -1), this.page, step("↓", "Hàng sau", 1)), this.auto);
     const fold = make("button", "side-fold");
     Object.assign(fold, { type: "button", ariaLabel: "Ẩn hoặc hiện thanh dùng nhanh", ariaExpanded: "true" });
     fold.addEventListener("click", () => { inside.hidden = !inside.hidden; fold.ariaExpanded = String(!inside.hidden); });
-    const bar = make("nav", "quick-bar", inside, fold);
+    const bar = make("nav", "quick-bar", inside, fold, lock, square);
     bar.ariaLabel = "Thanh dùng nhanh";
     ui.append(bar);
     for (const changed of [session.settingsChanged, session.thingsChanged, session.skillsChanged]) changed.add(this.draw);
@@ -116,8 +131,10 @@ export class QuickBar {
     await attempt(this.session, this.tell, this.session.use(thing.id, 1, false), "Chưa dùng được vật phẩm này.");
   }
 
+  private get locked(): boolean { return this.session.settings[LOCK] === true; }
   /** What may lie in a place: learned skills, and things that can be used. */
   private pick(index: number): void {
+    if (this.locked) return this.tell("Thanh dùng nhanh đang khóa. Bấm nút ổ khóa để mở.");
     this.closePicker();
     const place = this.row * ROW + index + 1;
     const [skills, things] = [make("div", "slots well"), make("div", "slots well")];

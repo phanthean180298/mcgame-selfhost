@@ -1,4 +1,4 @@
-/** The chat box, bottom left: channels on top, the lines, and below them the bar to write in. */
+/** The chat box of the original, bottom left: the lines lie on the map, below them the row of channels and the bar to write in. */
 import "./chatBox.css";
 import { FACES, type Line, type OpenRoom, type Room } from "../game/chat.ts";
 import type { Session } from "../game/session.ts";
@@ -6,13 +6,16 @@ import { attempt } from "./ask.ts";
 import { make } from "./dom.ts";
 
 type Shown = "all" | Room;
-const TABS: readonly (readonly [shown: Shown, name: string])[] = [["all", "Toàn Bộ"], ["world", "Thế Giới"], ["local", "Hiện tại"], ["guild", "Bang Hội"], ["team", "Nhóm"], ["whisper", "Mật Ngữ"], ["system", "Hệ thống"], ["event", "Sự việc"]];
+const TABS: readonly (readonly [shown: Shown, name: string])[] = [["all", "Toàn Bộ"], ["world", "Thế Giới"], ["local", "Hiện tại"], ["guild", "Bang Hội"], ["team", "Nhóm"], ["whisper", "Mật Ngữ"], ["personal", "Chỉ Thị"], ["system", "Hệ thống"], ["event", "Sự việc"]];
 const NAMES = new Map(TABS);
+/** These two are called otherwise in front of a line than on their button. */
+const SIGNS: Partial<Readonly<Record<Room, string>>> = { personal: "Thông báo", event: "Sự kiện" };
 const WRITE: readonly OpenRoom[] = ["local", "world", "guild", "team"];
 /** The server takes one line in this time. */
 const PAUSE = 1100;
 const LONGEST = 100;
-const HEIGHTS = [120, 190, 300] as const;
+/** Of the lines alone: the original has 21 dots more for the row of channels. */
+const [LOWEST, HIGHEST, HEIGHT_STEP] = [119, 479, 20];
 const NEAR_END = 24;
 const small = matchMedia("(max-width: 959px), (max-height: 480px)");
 
@@ -27,7 +30,7 @@ function tool(className: string, name: string, words: string, act: () => void): 
 export function showChat(ui: HTMLElement, session: Session, tell: (words: string) => void): (name: string) => void {
   let shown: Shown = "all";
   let room: OpenRoom = "local";
-  let size = 1;
+  let height = 219;
   let locked = false;
   let cleared: Line | undefined;
   let last = -PAUSE;
@@ -38,7 +41,7 @@ export function showChat(ui: HTMLElement, session: Session, tell: (words: string
     const atEnd = lines.scrollHeight - lines.scrollTop - lines.clientHeight < NEAR_END;
     const from = cleared ? session.said.indexOf(cleared) + 1 : 0;
     lines.replaceChildren(...session.said.slice(from).filter((line) => shown === "all" || line.room === shown).map(({ room: channel, who, words }) => {
-      const line = make("p", "", make("b", "", `[${NAMES.get(channel)}] `), ...(who ? [make("strong", "", `${who}: `)] : []), words);
+      const line = make("p", "", make("b", "", `[${SIGNS[channel] ?? NAMES.get(channel)}] `), ...(who ? [make("strong", "", `${who}: `)] : []), words);
       line.dataset.room = channel;
       return line;
     }));
@@ -55,18 +58,19 @@ export function showChat(ui: HTMLElement, session: Session, tell: (words: string
     return head;
   });
   const resize = (step: number): void => {
-    size = Math.min(HEIGHTS.length - 1, Math.max(0, size + step));
-    lines.style.height = `${HEIGHTS[size]}px`;
+    height = Math.min(HIGHEST, Math.max(LOWEST, height + step * HEIGHT_STEP));
+    lines.style.height = `${height}px`;
     lines.scrollTop = lines.scrollHeight;
   };
-  const lock = tool("chat-tool lock", "Ngừng cuộn", "", () => {
+  const lock = tool("chat-tool lock", "Khóa khung chat để cuộn xem lại", "", () => {
     locked = !locked;
     lock.ariaPressed = String(locked);
+    lines.classList.toggle("held", locked);
     if (!locked) lines.scrollTop = lines.scrollHeight;
   });
   lock.ariaPressed = "false";
-  const sheet = make("div", "chat-sheet", make("div", "chat-head", make("div", "chat-tabs", ...heads), tool("chat-tool", "Xóa khung chat", "×", () => { cleared = session.said.at(-1); draw(); }), lock), lines,
-    make("div", "chat-foot", tool("chat-tool", "Mở rộng khung chat", "+", () => resize(1)), tool("chat-tool", "Thu nhỏ khung chat", "−", () => resize(-1))));
+  const sheet = make("div", "chat-sheet", lines, make("div", "chat-head", make("div", "chat-tabs", ...heads),
+    tool("chat-tool wipe", "Xóa khung chat", "", () => { cleared = session.said.at(-1); draw(); }), tool("chat-tool", "Mở rộng khung chat", "+", () => resize(1)), tool("chat-tool", "Thu nhỏ khung chat", "−", () => resize(-1)), lock));
 
   const word = Object.assign(make("input"), { type: "text", maxLength: LONGEST, placeholder: "Nhập nội dung rồi bấm Enter", ariaLabel: "Nội dung chat", autocomplete: "off", enterKeyHint: "send" } as const);
   const rooms = make("div", "chat-rooms");

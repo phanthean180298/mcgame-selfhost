@@ -32,6 +32,7 @@ import { SkillPanel } from "./ui/skillPanel.ts";
 import { WorkshopPanel } from "./ui/workshopPanel.ts";
 import { QuestPanel } from "./ui/questPanel.ts";
 import { showPlace } from "./ui/hud.ts";
+import { showNet } from "./ui/netBox.ts";
 import { signInForm } from "./ui/signIn.ts";
 import { watchHover } from "./ui/hover.ts";
 import { readFor } from "./ui/tips.ts";
@@ -76,6 +77,7 @@ signInForm(ui, async (user, pass, force) => {
     await session.enter(hero, scene, fight, talk);
     const map = new MapPanel(scene, ui, place.tell);
     place.onMap = () => map.toggle();
+    showNet(ui.querySelector<HTMLElement>(".hud .place")!, session, scene, place.tell);
     const rank = new RankPanel(session, ui);
     const settings = new SettingsPanel(session, ui, (x, y) => scene.place(session.me, x, y), place.tell);
     const plays = new PlayPanel(session, ui, (goal) => scene.travel(goal), place.tell);

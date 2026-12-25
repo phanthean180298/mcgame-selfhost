@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { AURA_CHANGES, leftOf } from "../src/game/auras.ts";
 import { keep, saidOf, whisperIn, whisperOf } from "../src/game/chat.ts";
+import { netState } from "../src/game/net.ts";
 import { talentsOf } from "../src/game/pets.ts";
 import { flowing } from "../src/ui/itemView.ts";
 import { nextRow, quickAt, settingsFor } from "../src/game/quick.ts";
@@ -40,4 +41,7 @@ test("the talents of a pet count with their growth, as in the original", () => {
 });
 test("line breaks inside a sentence of the game are left out", () => {
   expect(flowing("giúp cho \\ncác xạ thủ.\\nHết")).toBe("giúp cho các xạ thủ.\nHết");
+});
+test("the delay has the limits and words of the original", () => {
+  expect([20, 100, 101, 500, 501].map((delay) => netState(delay).name)).toEqual(["Rất tốt", "Tốt", "Bình Thường", "Yếu", "Rất yếu"]);
 });

@@ -7,6 +7,7 @@ import type { Goal, Scene } from "../world/scene.ts";
 import { part, questRow, rewards, roads, thing, type Thing } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button, panel } from "./frame.ts";
+import { QuestGuide } from "./questGuide.ts";
 import { twice } from "./twice.ts";
 
 const BEFORE: Readonly<Record<number, string>> = { [Step.kill]: "Đánh bại ", [Step.pet]: "Giao pet " };
@@ -15,12 +16,15 @@ export class QuestPanel {
   private box: HTMLElement | undefined;
   private readonly list = make("nav", "quest-list");
   private readonly about = make("div", "quest-about");
+  private readonly guide: QuestGuide;
   private chosen = 0;
   private turn = 0;
 
   constructor(private readonly session: Session, private readonly scene: Scene, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
     this.list.ariaLabel = "Nhiệm vụ đang làm";
-    session.onQuests = () => { if (this.box) this.draw(); };
+    const guide = new QuestGuide(ui, session, (quest) => void this.go(quest), () => this.toggle());
+    session.onQuests = () => { guide.draw(); if (this.box) this.draw(); };
+    this.guide = guide;
   }
 
   toggle(): void {
@@ -28,6 +32,7 @@ export class QuestPanel {
     this.box = panel("Nhiệm vụ", () => this.close(), make("div", "quest-body", this.list, this.about));
     this.box.classList.add("quests", "window");
     this.ui.append(this.box);
+    this.guide.show();
     this.draw();
     this.box.querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });
     /** The count of things in the bag changes without a message, so it is asked for again. */
