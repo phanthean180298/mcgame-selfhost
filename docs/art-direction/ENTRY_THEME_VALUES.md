@@ -1,58 +1,33 @@
-# Số liệu theme của màn vào game
+# Theme của màn vào game
 
-Lấy từ ảnh mẫu đăng nhập ngày 25/12/2026. **Phan chưa duyệt.** Ảnh và file vẽ: `client-demo/proposals/nhan-dien/` (không nằm trong git). Khi có bảng giá trị chung cho cả client thì theo bảng chung.
+**Phan duyệt ngày 25/12/2026** (bản 2: chữ kim loại, quả cầu nước trong hoa sen, bảng kính có viền đôi). Bản đầu, phẳng và dùng font thường, đã bị loại vì "trông quá AI và đơn giản".
 
-Đơn vị là px trên khung 1440x900. Các màu nút lấy từ [COLOR_PALETTE.md](COLOR_PALETTE.md), trừ chỗ ghi "tự chọn".
+## Hình
 
-## Bảng
+Tất cả tự vẽ bằng công cụ riêng, nằm trong `client-web/src/ui/entry/`. File vẽ: `client-demo/proposals/nhan-dien/ban-2/nguon-ve.tgz` (không nằm trong git).
+
+| File | Dùng cho | Cách đặt |
+|---|---|---|
+| `logo.webp` | logo Vô Ưu Đại Lục, 900x606, nền trong | rộng tối đa 560 |
+| `icon.webp` | biểu tượng trên thẻ trình duyệt | |
+| `frame.webp` | khung bảng có hoa văn góc | `border-image` cắt 140, vẽ rộng 70 |
+| `button.webp` | nút chính | `border-image` cắt 40 60, vẽ rộng 20 30 |
+| `water.webp`, `left.webp`, `right.webp`, `tip.webp` | màn chuyển vào bản đồ | mỗi lớp trượt riêng |
+
+Tranh nền đăng nhập là hình gốc, không vào git. Lấy ra bằng `node tools/pack/entry.mjs`.
+
+## Màu
 
 | Phần | Giá trị |
 |---|---|
-| Nền | dọc `#2a7f90` → `#164f60`, độ đục 0.86 (tự chọn) |
-| Lớp lót và viền ngoài | `#14394E`, độ đục 0.9, rộng hơn bảng 2 mỗi phía |
-| Viền sáng | `#8fdbe0`, dày 2 |
-| Bo góc | 14, lớp lót 16 |
-| Khoảng đệm trong | 30 |
+| Kính của bảng, trên xuống | `#3aa3b4` → `#1c6f86` → `#114c64` → `#0c3550`, độ đục 0.9 |
+| Viền sáng của bảng | `#1a7f92` → `#d3fbf4`, nằm trong viền tối `#04222e` |
+| Hoa văn góc | `#0b3d50` → `#58c4cc` → `#f2fffc` |
+| Ô nhập, thẻ nhân vật | `#072c3a` → `#0d4558`, viền `#58b8c0`, ngoài cùng `#062531` |
+| Thân nút chính | `#005f60` → `#019c8c` → `#04cfb1` → `#0af0cf` |
+| Viền nút | `#1f93ad` → `#a6f3f2`, đinh vàng hai đầu |
+| Chữ nút | `#fffa7a`, viền chữ `#06323a` |
+| Chữ vàng của logo | `#5e1d08` → `#dd8a1e` → `#ffc845` → `#fffbe6` |
+| Chữ bạc của logo | `#4a5f8c` → `#8fb3cf` → `#fffdf2` |
 
-## Ô nhập và ô chọn
-
-| Phần | Giá trị |
-|---|---|
-| Nền | `#0b3f49`, ô nhập có độ đục 0.85 |
-| Viền | `#8fdbe0`, dày 1.5 |
-| Ô nhập | cao 52, bo góc 9, chữ cách lề trái 16 |
-| Ô chọn | 22x22, bo góc 5 |
-
-## Nút
-
-Từ ngoài vào: viền tối 2, viền sáng 2, thân nút.
-
-| Phần | Nút chính | Nút phụ |
-|---|---|---|
-| Viền tối | `#14394E` | `#14394E` |
-| Viền sáng | `#41BDD4` | `#41BDD4` |
-| Thân, trên xuống | `#006D6B` → `#01B49F` → `#01E0BE` | `#00605f` → `#0a9789` (tự chọn) |
-| Cao | 56 | 46 |
-| Bo góc ngoài / giữa / trong | 10 / 8 / 6.5 | 10 / 8 / 6.5 |
-| Cỡ chữ | 25 | 20 |
-
-- Màu cuối của nút chính dịu hơn bản gốc (`#01F5CF`).
-- Dải sáng: trắng, độ đục 0.2, cách hai bên 8, cách trên 7, cao 28% nút, bo góc 5.
-- Chữ nút: `#FFFA7A`, Nunito 900, viền chữ `#0a3a44` rộng 4 vẽ dưới chữ.
-- Khoảng cách giữa hai nút: 12.
-- Chưa vẽ trạng thái rê chuột, nhấn và tắt.
-
-## Chữ
-
-| Loại | Màu | Cỡ và độ đậm |
-|---|---|---|
-| Chữ thường trên bảng | `#f4fbf6` | 17, 700 |
-| Chữ gợi ý trong ô nhập | `#bfe3e1` | 19, 700 |
-
-## Icon tròn nhỏ
-
-Theo bộ icon tròn Phan đã duyệt: viền `#5b4232` và `#c9a669`, nền kem `#f8f0dc` → `#dfca9d`, nét `#46302a`. Màu điểm: `#3f9c98`, `#a2453a`, `#cfa968`, `#e6d0a0`, `#f6ecd4`, `#aab1ae`. Cỡ 50 cạnh ô nhập, 62 ở góc màn hình.
-
-## Nền
-
-Tranh gốc của màn đăng nhập, không phủ tối.
+Màu chữ thường, chữ tiêu đề và cỡ chữ theo [UI_VALUES.md](UI_VALUES.md).

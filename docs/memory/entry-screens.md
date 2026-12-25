@@ -1,6 +1,16 @@
 # Màn vào game: đăng nhập, chọn nhân vật, tải bản đồ
 
-Ghi lại những gì client mới (`client-web/`) nên dùng lại từ bản thử ngày 25/12/2026. Phan chưa duyệt bố cục.
+Ghi lại những gì client mới (`client-web/`) nên dùng lại từ bản thử ngày 25/12/2026. Phan duyệt logo và theme lúc 14:08 cùng ngày.
+
+## Trong `client-web/`
+
+- Hình, CSS và màn chuyển nằm ở `src/ui/entry/`. Màu và cách đặt hình: [ENTRY_THEME_VALUES](../art-direction/ENTRY_THEME_VALUES.md).
+- Máy mới phải chạy `node tools/pack/entry.mjs` một lần để có tranh nền đăng nhập.
+- `splash.ts`: `showSplash` khi bấm một nhân vật, `endSplash(true)` khi bản đồ hiện, `endSplash(false)` khi lỗi. Màn này không thêm thời gian chờ, và tự mở sau tối đa 25 giây.
+- Thanh tải đi theo ba file thật của bản đồ (`/art/maps/`). PixiJS có thể tải hình trong luồng riêng, khi đó file hình không được đếm, và thanh đầy khi bản đồ hiện.
+- "Lưu tài khoản" chỉ nhớ tên tài khoản trên máy, không nhớ mật khẩu.
+- Đã xem ở 1440x900, 390x844 và 844x390 bằng nhân vật giả. Chưa thử đăng nhập thật và chưa đo lại thời gian vào game.
+- Chưa có: đăng ký, tạo nhân vật, nhãn 16+, màn chuyển khi đi qua cổng.
 
 - Mã nguồn bản thử: `client-demo/proposals/vao-game-nguon.tgz` (chỉ các file đã đổi, không nằm trong git). Giải nén ra ngoài thư mục dự án.
 - Bản thử là một lớp HTML đặt trên chương trình gốc và bấm hộ các nút của nó. Client mới nên lấy thứ tự tải và bố cục, không lấy lớp bấm hộ này.
