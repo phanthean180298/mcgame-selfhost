@@ -262,3 +262,40 @@ Research: `docs/research/2026-04-08_01_USEITEM_HYBRID_ARCHITECTURE_RESEARCH.md`
 - Food 2424 and 3908 say "Hôn Mê", the client's name for sleep (property 19); 2422 and 3906 are the dizzy resistance (17).
 - Still refused, no length in the data: 2675, 2676, 2677, 4152, 4153. Text and buff disagree: 3914 (5% or 10%), 2708 (40% or 50%). No numbers: 6269, 6270, 3741, 7054, 1681 to 1683, 1861, 1862. Food for pets needs buffs on pets, which do not exist: 2663 to 2668, 2670 to 2674, 2678 to 2680, 2703, 2713, 2714, 3476, 5001.
 - Recipe scrolls 5042 to 5107 have no use, and no shop, quest or drop gives them.
+
+## What a player can use, and what not yet (2026-12-25)
+
+Counts come from the data; nothing here was tried in the running game. Server: c7e9400d and the commit "gem and diamond bags…" after it. Client: 0d7d1533.
+
+| Kind | Server | client-web | Where |
+|---|---|---|---|
+| Bags whose text names all contents (about 270) | yes | yes | `stated_bags_data.go` |
+| Pet bags with a stated quality (about 35) | yes | yes | `effect_stated_pets.go`, `effect_stated_choices.go` |
+| Medals that give a title (214) | yes | yes | `title_items_data.go`; timed titles end by themselves |
+| Money books and chests, experience chests | yes | yes | `effect_money_books.go`, `effect_exp_chest.go` |
+| Pet medicine, energy, point reset, encounter books | yes | yes, pet ones ask which pet | `effect_medicine.go`, `encounter_books.go` |
+| Transport, tracking, radar, rename, gender, cards on others | yes | yes, with a window for the name, map or yes | `client-web/src/game/special.ts` |
+
+Rules that are ours, not from the original:
+
+- 4190 gives the wings (4191) beside its pet in 5% of the openings: `extraChancePercent` in `effect_stated_choices.go`. The original gives no odds.
+- "Kim Cương cấp 1 to 5" is item 16 in colours 0 to 4, following the hole rules of the client text. Blue pets are quality 1.5, from the text of 4599.
+
+Refused, item kept, because something is missing:
+
+| Items | Missing |
+|---|---|
+| Random bags, keys (509), hammers, VIP, event and wedding bags | contents or odds; `data_tbl_item_award` is empty |
+| Packages with "【Tốn Phí】" | the paid opening flow |
+| Treasure maps 41, 42, 313, 3388, 3389 (sold and dropped) | the treasure hunt: places and rewards |
+| Food for pets | buffs on pets |
+| Linh Long 2255, 2260, 2537, 2538 and Linh Lung 4015 to 4018 | a store of HP and MP that heals over time |
+| Shape cards 1403, 1404, 2316, 2343, 2344, 2511, 4148 | changing the figure for others to see |
+| Roses, chocolate, divorce card 32, 122, 1302, 1303, 1315 | intimacy and divorce |
+| Hearts "Ma Tâm" 5375 and up | the heart bag |
+| Fairy fruit 3390 to 3392, fairy skill books (521), fishing baits (515) | their systems |
+| Foods that teach one pet a special skill (4191, 5938, 6584 and like) | "one of two skills" has no odds; belongs to the pet work |
+| Honour, merit, fashion and reward points: 133, 2142, 1083 to 1086, 1453, 4134, 4155, 2792, 6612, 7219, 7220 | no such balance, or its effect is not built |
+| 6797, 6861, 6974 | pet with an extra whose odds are not given |
+| 3734, 5258, 6215, 7028 | a creature in the text that is not in the data |
+| 5854, 5911, 5929, 5995, 6598, 6766, 6767, 7008, 7011, 3692, 2854, 1327, 1339, 1461, 1462, 1498 | one named thing is not in the data or fits several |
