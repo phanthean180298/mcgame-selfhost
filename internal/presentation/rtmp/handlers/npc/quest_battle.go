@@ -156,6 +156,11 @@ func isQuestBattleNPCType(npcType creature.NPCType) bool {
 }
 
 func (h *Handler) questBattleMatchesNPC(questID, npcID int, questIDs []int) bool {
+	if h.questService != nil {
+		if trialQuestID, ok := h.questService.LoopTrialNpcQuest(npcID); ok {
+			return trialQuestID == questID
+		}
+	}
 	if len(questIDs) > 0 {
 		return slices.Contains(questIDs, questID)
 	}

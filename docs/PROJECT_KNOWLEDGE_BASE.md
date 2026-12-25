@@ -253,3 +253,4 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Entry screens](memory/entry-screens.md) — sign-in, character selection and the loading order that cut the time to the map; what the new client should reuse.
 - [New client (client-web)](memory/client-web.md) — the PixiJS + HTML client: folders, UI rules, picture packing, and rules that keep the computer from freezing.
 - [Art direction](art-direction/NOSTALGIA_DNA.md) — remaster rules, colours, asset steps, checklist, and the shared panel values (`art-direction/UI_VALUES.md`).
+- [Automatic player (Tự động)](memory/auto-play.md) — client-web plays main and side quests, Trừ Ma, Trị An and Tu Luyện by itself: planner, runner, window, stop rules, limits.
