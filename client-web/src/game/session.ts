@@ -63,6 +63,7 @@ export interface Someone {
   readonly ride?: string;
 }
 export type Route = readonly (readonly [number, number])[];
+export interface OpenGate { readonly id: number; readonly name: string; readonly x: number; readonly y: number }
 export interface MapEvents {
   enter(map: number, x: number, y: number): void;
   people(all: readonly Someone[]): void;
@@ -80,6 +81,8 @@ export interface MapEvents {
   /** A leader brings a line of people who walk behind. */
   walk(id: string, x: number, y: number, route: Route, line?: readonly string[]): void;
   place(id: string, x: number, y: number): void;
+  /** Gates that stand on the map for this player alone, for example in the maze. */
+  gatesOpen(map: number, gates: readonly OpenGate[]): void;
   lost(): void;
 }
 export interface TalkEvents {
@@ -237,6 +240,10 @@ export class Session {
       const ids = Object.keys(dict(all));
       events.npcs(ids.map((id) => someone(dict(all)[id]!, `npc${id}`)));
       for (const id of ids) line.send("setNpcState", Number(id));
+    });
+    line.on("onCreateSceneItems", (all) => {
+      const gates = listOf(all).map((one) => dict(dict(one).iData));
+      events.gatesOpen(Number(gates[0]?.posMapId), gates.map(({ id, name, posX, posY }) => ({ id: Number(id), name: String(name ?? ""), x: Number(posX), y: Number(posY) })));
     });
     /** Bosses and people of an event come and go while one stands on the map. */
     line.on("onNpcOn", (value) => { const { id, nid } = dict(value); events.npcs([someone(value!, `npc${String(id ?? nid)}`)]); });

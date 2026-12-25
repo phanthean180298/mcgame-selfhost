@@ -233,6 +233,19 @@ func (h *Handler) mazeQuestions() []int {
 	return ids[:min(len(ids), maze.QuizLength)]
 }
 
+func (h *Handler) isRightInMaze(quiz *maze.Quiz, answer map[string]interface{}) bool {
+	picked, isPick := answer["picked"].(string)
+	if !isPick {
+		right, _ := parseIntArg(answer["rightNum"])
+		return right > quiz.Right
+	}
+	if h.gameData == nil || quiz.Answered >= len(quiz.Questions) {
+		return false
+	}
+	row := h.gameData.GetAnswer(quiz.Questions[quiz.Answered])
+	return row != nil && picked != "" && row.R == picked
+}
+
 func (h *Handler) AnswerMazeQuestion(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
 	characterID, err := h.mazePlayer(ctx, "AnswerMazeQuestion")
 	if err != nil {
@@ -246,13 +259,12 @@ func (h *Handler) AnswerMazeQuestion(ctx *rtmp.RPCContext, args []interface{}) (
 	if err != nil || before.Quiz == nil {
 		return nil, err
 	}
-	right, _ := parseIntArg(answer["rightNum"])
-	state, done, err := h.maze.Answer(ctx.Context, characterID, right > before.Quiz.Right)
+	state, done, err := h.maze.Answer(ctx.Context, characterID, h.isRightInMaze(before.Quiz, answer))
 	if err != nil {
 		return h.refuseMaze(ctx, characterID, err)
 	}
 	if done == nil {
-		return nil, nil
+		return map[string]interface{}{"answerNum": state.Quiz.Answered, "rightNum": state.Quiz.Right, "totalNum": len(state.Quiz.Questions)}, nil
 	}
 	h.giveMazeExp(ctx, characterID, float64(done.Right)*mazeQuizShare)
 	_ = ctx.Connection.SendCallback("updateMazeInfoData", mazeRunData(state))
@@ -314,6 +326,8 @@ func blessMazeTeam(battle *combatdomain.Battle, blessing int) {
 			raise(&fighter.MagicDefense)
 		case maze.BlessSpeed:
 			raise(&fighter.Speed)
+		case maze.BlessHealth:
+			raise(&fighter.MaxHP)
 		}
 	}
 }

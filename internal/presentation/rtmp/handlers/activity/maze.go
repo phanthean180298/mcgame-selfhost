@@ -1,7 +1,8 @@
 // Open-sourced by BaoLT
 
 // Maze panel calls. The panel's "level" is the colour of the final chest. Cells seen before are sent as
-// numbered keys, because the mini map reads them that way.
+// numbered keys, because the mini map reads them that way. The blessings are sent as the buffs of the original,
+// each once: the panel has four places for them.
 package activity
 
 import (
@@ -61,13 +62,28 @@ func mazePreData(state maze.State) map[string]interface{} {
 	}}
 }
 
+var mazeBuffIDs = map[int]int{maze.BlessAttack: 2688, maze.BlessDefence: 2691, maze.BlessSpeed: 2689, maze.BlessHealth: 2690}
+
+func mazeBlessings(blessings []int) interface{} {
+	seen := map[string]interface{}{}
+	for _, blessing := range blessings {
+		if id := mazeBuffIDs[blessing]; id > 0 {
+			seen[strconv.Itoa(blessing)] = id
+		}
+	}
+	if len(seen) == 0 {
+		return nil
+	}
+	return seen
+}
+
 func mazeRunData(state maze.State) map[string]interface{} {
 	if state.Run == nil {
 		return nil
 	}
 	data := map[string]interface{}{
 		"actNum": state.Run.Actions, "skipNum": state.Run.Skips, "recoverNum": state.Run.Heals,
-		"currentIndex": state.Run.Cell, "mazeBuff": nil,
+		"currentIndex": state.Run.Cell, "mazeBuff": mazeBlessings(state.Buffs),
 	}
 	for cell := range state.Run.Visited {
 		data[strconv.Itoa(cell)] = true

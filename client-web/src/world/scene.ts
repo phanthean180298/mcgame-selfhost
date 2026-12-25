@@ -1,7 +1,7 @@
 /** The map: ground picture, scenery, people and the camera. PixiJS draws all of it on the graphics card. */
 import { Application, Assets, Container, Sprite, Texture, UPDATE_PRIORITY } from "pixi.js";
 import { whileHidden } from "../clock.ts";
-import type { MapEvents, Route, Session, Someone } from "../game/session.ts";
+import type { MapEvents, OpenGate, Route, Session, Someone } from "../game/session.ts";
 import type { Opening } from "../game/battle.ts";
 import type { SkillKinds } from "../game/effects.ts";
 import { shownOf, viewOf } from "../game/options.ts";
@@ -33,6 +33,7 @@ const SORT_PAUSE = 0.25;
 /** How far behind its master a pet walks. */
 const PET_BEHIND = 55;
 const GATE = "SITEM_SPAWN";
+const OPEN_GATE = `item/${GATE}_000001`;
 const FARTHEST_JUMP = 160;
 /** As in the original: a look for monsters after every 100 dots, and at most one each second. */
 const LOOK_EVERY = 100;
@@ -58,6 +59,8 @@ export class Scene implements MapEvents {
   private readonly front = new Container();
   private readonly actors = new Map<string, Actor>();
   private gates: readonly Gate[] = [];
+  /** Gates for this player alone. They can be told of before the map is there. */
+  private opened: { readonly map: number; readonly things: readonly Thing[] } | undefined;
   /** Pets on the map with their masters. */
   private pets: ReadonlyMap<string, string> = new Map();
   private lines: Lines = [];
@@ -105,10 +108,16 @@ export class Scene implements MapEvents {
     });
   }
 
-  enter(id: number, x: number, y: number): void { this.open(id, x, y).catch((error: unknown) => this.onError(error)); }
+  enter(id: number, x: number, y: number): void { this.opened = undefined; this.open(id, x, y).catch((error: unknown) => this.onError(error)); }
   people(all: readonly Someone[]): void { for (const one of all) this.add(one); }
   npcs(all: readonly Someone[]): void { for (const one of all) this.add(one); }
   bosses(all: readonly Someone[]): void { for (const one of all) this.add(one); }
+
+  gatesOpen(map: number, gates: readonly OpenGate[]): void {
+    this.opened = { map, things: gates.map((gate) => ({ ...gate, sheet: OPEN_GATE, layer: 0 })) };
+    if (this.ground) this.showOpened();
+  }
+  private showOpened(): void { if (this.opened?.map === this.mapId) for (const thing of this.opened.things) void this.addThing(thing, this.visit); }
 
   mark(id: string, state: number): void { this.actors.get(id)?.sign(...(MARKS[state] ?? ["", ""] as const)); }
 
@@ -288,6 +297,7 @@ export class Scene implements MapEvents {
     /** A fight may still show anybody. */
     if (!this.arena) changeMap(new Set([...this.actors.values()].flatMap(({ worn }) => worn)));
     map.things.forEach((thing) => void (thing.cut ? this.addCut(thing, thing.cut, visit, picture, map.width) : this.addThing(thing, visit)));
+    this.showOpened();
     this.onMap(map.name);
     this.goOn();
   }

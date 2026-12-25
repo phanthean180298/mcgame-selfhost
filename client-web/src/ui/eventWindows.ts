@@ -11,6 +11,9 @@ import { ImprintPanel } from "./imprintPanel.ts";
 import { VipShopPanel } from "./vipShopPanel.ts";
 import { StarMapPanel } from "./starMapPanel.ts";
 import { QuizPanel } from "./quizPanel.ts";
+import { MazePanel } from "./mazePanel.ts";
+import { MazeRun } from "./mazeRun.ts";
+import { Maze } from "../game/maze.ts";
 
 export function eventWindows(session: Session, ui: HTMLElement, tell: (words: string) => void): (id: number, name: string) => void {
   const attendance = new AttendancePanel(session, ui, tell);
@@ -24,6 +27,9 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
   const palaces = new StarMapPanel(session, ui, tell);
   const medals = new MedalPanel(session, ui, tell);
   const talents = new TalentPanel(session, ui, tell);
+  const maze = new Maze(session);
+  const inside = new MazePanel(maze, session, ui, tell);
+  new MazeRun(maze, session, ui, tell);
   const windows: Readonly<Record<number, () => void>> = {
     29: () => evolution.show(0),
     19: () => vipShop.toggle(),
@@ -36,6 +42,7 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
     26: () => medals.toggle(),
     35: () => talents.toggle(),
     16: () => quiz.toggle(),
+    27: () => inside.toggle(),
   };
   return (id, name) => { const open = windows[id]; if (open) open(); else tell(`${name} chưa có trong bản mới.`); };
 }

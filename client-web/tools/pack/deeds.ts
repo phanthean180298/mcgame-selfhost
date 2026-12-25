@@ -60,8 +60,10 @@ function daily(share: (name: string, from: string) => void): DailyData {
 /** The original gives a team of pets a name by chance. Some of its names are broken words and stay out. */
 const [NAMES_OF_PEOPLE, SHORTEST, LONGEST, KEPT_NAMES] = ["10", 6, 12, 300];
 const teamNames = (): readonly string[] => rowsOf("TBL_NAME_LIB").filter(({ type, name }) => type === NAMES_OF_PEOPLE && /^[\p{L} ]+$/u.test(name!.trim()) && name!.trim().length >= SHORTEST && name!.trim().length <= LONGEST).map(({ name }) => name!.trim()).slice(0, KEPT_NAMES);
+/** Of the goddess in the maze. */
+const BLESSING = "4140200100255";
 /** The pictures of the quests that can be bought back, by the numbers in FindBackPanel.as. */
-const BACK = ["4130220000001", "4130220000004", "4130220000012", "4130220000002", "4130220000003", "4130220000006"];
+const BACK = ["4130220000001", "4130220000004", "4130220000012", "4130220000002", "4130220000003", "4130220000006", BLESSING];
 export function packDeeds(save: (name: string, data: string) => void, share: (name: string, from: string) => void): void {
   for (const code of BACK) { const path = pathOf(code); const file = path && fileOf(`icon/${path}`); if (file) share(`deed/${code}.png`, file); else console.warn(`No picture for ${code}`); }
   save("data/achievements.json", JSON.stringify(achievements()));

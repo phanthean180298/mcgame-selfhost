@@ -21,6 +21,7 @@ const (
 	BlessAttack = iota
 	BlessDefence
 	BlessSpeed
+	BlessHealth
 	blessings
 )
 

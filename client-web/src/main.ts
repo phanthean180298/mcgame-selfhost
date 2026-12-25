@@ -115,7 +115,7 @@ signInForm(ui, async (user, pass, force) => {
     const petArena = new PetArenaPanel(session, ui, teams, place.tell);
     const findBack = new FindBackPanel(session, ui, place.tell);
     const achieved = new AchievementPanel(deeds, session, ui, place.tell);
-    const daily = new DailyPanel(diary, session, ui, { travel: (goal) => scene.travel(goal), windows: { 801: () => farm.toggle(), 834: () => petArena.toggle(), 825: () => openEvent(16, "Đố vui") }, extras: { dayfind: () => findBack.toggle() } }, place.tell);
+    const daily = new DailyPanel(diary, session, ui, { travel: (goal) => scene.travel(goal), windows: { 801: () => farm.toggle(), 834: () => petArena.toggle(), 825: () => openEvent(16, "Đố vui"), 881: () => openEvent(27, "Mê Trận") }, extras: { dayfind: () => findBack.toggle() } }, place.tell);
     showBars(ui, { daily: () => daily.toggle(), achievement: () => achieved.toggle(), guild: () => guild.toggle(), friends: () => friends.toggle(), team: () => group.toggle(), bag: () => bag.toggle(), quest: () => quests.toggle(), person: () => person.toggle(), pet: () => pets.toggle(), skill: () => skills.toggle() }, place.tell);
     showPortraits(ui, session, hero.portrait, { person: () => person.toggle(), pet: () => pets.toggle(), bag: () => bag.toggle(), fairy: () => fairies.toggle(), vip: () => place.tell("VIP chưa có trong bản mới.") }, place.tell);
     const auto = new AutoPanel(new Auto(session, scene, fight, place.tell), ui);
