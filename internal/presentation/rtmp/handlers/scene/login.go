@@ -49,9 +49,11 @@ func (h *Handler) SceneLogin(ctx *rtmp.RPCContext, args []interface{}) (interfac
 	playerData := h.sceneService.GetCharacterForClient(char)
 	h.attachShowPetObject(ctx.Context, characterID, playerData)
 
-	mountOff := buildMountOffObject(characterID, playerData)
-	if err := h.sendCallback(ctx.Connection, "onMountOff", mountOff); err != nil {
-		h.logger.Error("Failed to send onMountOff callback", zap.Uint32("conn_id", ctx.ConnID), zap.Error(err))
+	if playerData["mountResCode"] == 0 {
+		mountOff := buildMountOffObject(characterID, playerData)
+		if err := h.sendCallback(ctx.Connection, "onMountOff", mountOff); err != nil {
+			h.logger.Error("Failed to send onMountOff callback", zap.Uint32("conn_id", ctx.ConnID), zap.Error(err))
+		}
 	}
 
 	if err := h.sendCallback(ctx.Connection, "onClearWbView", h.maze == nil || !h.maze.WorldBossOpen()); err != nil {

@@ -24,8 +24,13 @@ type FairyLook interface {
 	GuardLook(ctx context.Context, charID int64) (int64, bool)
 }
 
+type RideLook interface {
+	RideLook(ctx context.Context, charID int64) (int64, bool)
+}
+
 type Service struct {
 	fairies        FairyLook
+	rides          RideLook
 	charRepo       character.Repository
 	npcRepo        npc.Repository
 	sceneItemRepo  sceneitem.Repository
@@ -41,6 +46,10 @@ type Service struct {
 
 func (s *Service) SetFairyLook(fairies FairyLook) {
 	s.fairies = fairies
+}
+
+func (s *Service) SetRideLook(rides RideLook) {
+	s.rides = rides
 }
 
 func NewService(
@@ -416,6 +425,11 @@ func (s *Service) GetCharacterForClient(char *character.Character) map[string]in
 	}
 	if appearance.EquiptList != nil {
 		result["equiptList"] = appearance.EquiptList
+	}
+	if s.rides != nil {
+		if code, ok := s.rides.RideLook(context.Background(), char.ID); ok {
+			result["mountResCode"], result["wp"] = code, "0"
+		}
 	}
 
 	return result
