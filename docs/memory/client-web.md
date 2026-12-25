@@ -216,3 +216,4 @@ Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ,
 - Thêm bộ mới: thêm thư mục vào `FIGURES`, thêm bản đồ vào `GROUNDS`.
 - Nền là AVIF, máy không đọc được AVIF thì lấy WebP dự phòng (`mapPicture` trong `src/world/pictures.ts`). Điện thoại có tệp riêng `*.small.json` và `*.small.webp` cho hình vẽ lại.
 - Mỗi cây trên bản đồ 2 có lớp che riêng, vị trí lấy từ `che.json`. 12 hình quái và NPC cũng đổi ở mọi bản đồ dùng chung hình (Phan đã đồng ý).
+- Viền ngoài của mọi cửa sổ là khung B (`src/ui/rim.css`, `src/ui/original/rim.webp`); bên trong giữ nguyên `original.css`. Bỏ dòng `@import "./rim.css"` trong `style.css` là về viền gốc đã làm nét.
