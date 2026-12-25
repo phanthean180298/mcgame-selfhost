@@ -4,6 +4,8 @@ import { make } from "./dom.ts";
 const LARGEST = 1.35;
 /** Below this the words are too small, so windows lie over each other instead of side by side. */
 const READABLE = 1;
+/** A single window is not drawn smaller than this for the sake of its explanation. */
+const ROOMY = 1.15;
 const EDGE = 8;
 const GAP = 6;
 const TIP = 214;
@@ -18,11 +20,12 @@ export function placesFor(windows: readonly Size[], screen: Size): readonly Plac
   const across = windows.reduce((sum, { width }) => sum + width, 0) + GAP * (windows.length - 1);
   const together = fit(across, Math.max(...windows.map(({ height }) => height)));
   if (windows.length > 1 && together < READABLE) return windows.map(({ width, height }) => { const zoom = fit(width, height); return { zoom, left: (screen.width / zoom - width) / 2, top: middle(zoom, height) }; });
-  const room = screen.width / together - across;
-  /** One window leaves room for the explanation at its right, if there is any. */
-  let left = windows.length === 1 && room >= TIP + EDGE ? Math.min(room / 2, room - TIP) : room / 2;
+  /** One window stands in the middle as in the original. It is drawn a little smaller if the explanation then fits beside it. */
+  const besideTip = (screen.width - 2 * EDGE) / (across + 2 * TIP);
+  const zoom = windows.length === 1 && besideTip >= ROOMY ? Math.min(together, besideTip) : together;
+  let left = (screen.width / zoom - across) / 2;
   return windows.map(({ width, height }) => {
-    const place = { zoom: together, left, top: middle(together, height) };
+    const place = { zoom, left, top: middle(zoom, height) };
     left += width + GAP;
     return place;
   });

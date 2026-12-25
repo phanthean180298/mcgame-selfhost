@@ -11,6 +11,12 @@ describe("placesFor", () => {
     expect(bag!.zoom).toBe(1.35);
     expect((bag!.left + BAG.width / 2) * bag!.zoom).toBeCloseTo(800);
   });
+  test("the big shop stands in the middle, with room for the explanation beside it", () => {
+    const big = { width: 575, height: 405 };
+    const [shop] = placesFor([big], { width: 1280, height: 760 });
+    expect((shop!.left + big.width / 2) * shop!.zoom).toBeCloseTo(640);
+    expect(shop!.left).toBeGreaterThanOrEqual(214);
+  });
   test("two windows stand side by side where they stay readable", () => {
     const [shop, bag] = placesFor([SHOP, BAG], { width: 1100, height: 700 });
     expect(shop!.zoom).toBeGreaterThanOrEqual(1);
