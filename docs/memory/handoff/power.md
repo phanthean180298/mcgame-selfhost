@@ -15,7 +15,7 @@ Bản kế tiếp dựng từ HEAD, vẫn bỏ 13 boss:
 
 | Commit | Nội dung | Migration |
 | --- | --- | --- |
-| commit chứa file này | máu quái thường ở map, xem dưới | |
+| e24860ce | máu quái thường ở map, xem dưới | |
 | 15216c0b | nhiệm vụ chọn 1 phần thưởng | |
 | d9fcdb16 | ma pháp không bị né, chỉ liên kích khi chữ kỹ năng ghi | |
 | f82942e4 | bạo kích gấp 2 | |
@@ -113,6 +113,8 @@ docker tag mcgame-mcgame-server:$T mcgame-mcgame-server:latest
 - `peakchar -build` và `-parts` ghi đè nhân vật; Phan chơi PeakChienBinh. `-fight`, `-duel`, `-bosses` chỉ đọc.
 - Đăng nhập thử bằng một nhân vật sẽ đá phiên đang dùng nhân vật đó.
 - Chặn liên kích ở `turn_builder.go` làm hỏng phản kích; phép kiểm tra nằm ở `turn_executor.go`.
+
+- Commit e24860ce mang theo 3 dòng của một luồng khác trong `buildPlayerParticipant` (`encounter.go`): trận đấu dùng bản sao của nhân vật. Mã vẫn dựng được và test đạt. Test của phần đó, `internal/application/combat/fight_keeps_stats_test.go`, lúc 21:06 chưa được commit; chủ của nó cần commit nốt.
 
 ## File chưa commit của phần này
 
