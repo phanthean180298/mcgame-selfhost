@@ -77,7 +77,7 @@ func (s *Service) contractPetsWithGrowRate(ctx context.Context, charID int64, te
 			applyPetGrowRate(newPet, *growRate)
 		}
 		ensurePetSkillSlots(newPet)
-		s.seedDefaultPetSkills(newPet)
+		s.SeedDefaultSkills(newPet)
 		if err := s.petRepo.Save(ctx, newPet); err != nil {
 			for _, createdPet := range createdPets {
 				if createdPet == nil || createdPet.ID == 0 {
@@ -102,26 +102,6 @@ func (s *Service) contractPetsWithGrowRate(ctx context.Context, charID int64, te
 	}
 
 	return createdPets, nil
-}
-
-func (s *Service) seedDefaultPetSkills(p *domainpet.Pet) {
-	if p == nil || s.gameDataManager == nil {
-		return
-	}
-	creatureSkills := s.gameDataManager.GetCreatureSkills(int(p.TemplateID))
-	slot, seeded := 1, map[int]bool{}
-	for _, creatureSkill := range creatureSkills {
-		if slot > petSkillDefaultOpenSlots {
-			break
-		}
-		skillID := int(creatureSkill.Sid)
-		if skillID <= 0 || seeded[skillID] {
-			continue
-		}
-		seeded[skillID] = true
-		setPetSkillSlotValue(p, slot, skillID)
-		slot++
-	}
 }
 
 func applyPetGrowRate(pet *domainpet.Pet, growRate float64) {

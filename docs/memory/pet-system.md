@@ -282,3 +282,12 @@ Numbers come from the skill and buff texts. Table: `application/combat/pet_passi
 Readings the text leaves open: shields replace each other and do not add up; striking back and chasing cost no MP; some "Ma" texts say "vật lý", the name was followed; Kiên Bàn Tâm covers poison, dizzy, ice, stone, silence and broken defence.
 
 Closed, because the data gives no number or contradicts itself: Truyền Nhân Naga (how long its three states last: 0 or 9999999), Sinh Mệnh Luân Hồi (when it works: two different texts), Huyết Mê levels 1 and 2 (amount), Nhật Tiến Đấu Kim (amount), Di Hình Hoán Vị (chance and amount), Thần Hộ Thân (chance), the reflect part of Chiến Đấu Máu Lửa (amount), Sức Mạnh Phán Quyết (not done; battle has a taunt state since 2026-12-25), Kích Thích Tiềm Năng (its "hệ số phẩm chất" is defined nowhere), Cân Bằng Chi Thược (which attribute "tinh thần" is), Tự Hồi Phục and Kết Giới Tà Năng (amounts).
+
+## Skills a divine beast is born with (25 Dec 2026)
+
+- `internal/application/pet/default_skills.go`: the list of `data_tbl_creature_skill`, then the main skill, up to 5 slots. Not tried in the game yet.
+- The table leaves the main skill out for 11 beasts and Xích Luyện Phi Mã: Hắc Nhân Mã 6365, Đại Thánh Chí Tôn 6712, Moltres 6839, Võ Sĩ Shiba 6891, Burin 6920, Jery 6950, Long Tiểu Thanh 6969, Kim Tước 6984, Huyền Minh Linh Vũ 7002, Bạch Hổ Cuồng Nộ 7017, Lôi Lân Ảnh 7038. Sources: `spec_skill` in `GameIntroPanel.as` (the first six) and the exclusive suits (`si_code_name` with `req_class_id`, all of them). No book teaches these skills.
+- Evolution keeps the learned skills. A beast handed out already evolved gets the list of its first form (`relate_id` of the creature handbook).
+- Kim Hổ, Momo and Thần Long Viễn Cổ have exclusive suits for a skill that has a book (Tấn Công Cấp Tốc, Khóa Mục Tiêu, Tích Lực Trung Cấp), so it is not a birth skill.
+- Still empty, no source: Hổ Bì Dương and its evolved form, 4 Tân Niên Tiểu Ngưu, Tân Niên Kim Ngưu, Kim Ngưu evolved, Du Bảo, Chim Ưng, Nấm Điện (grown form), Hỏa Ngưu Vương, Ác Long Sơ Sinh.
+- `internal/application/combat/pet_areas.go`: 12 skill codes of divine beasts name several targets but have `area_attack` -1, so they hit one target. They now use `target_num`. About 30 skills of monsters and bosses have the same gap and were left alone.
