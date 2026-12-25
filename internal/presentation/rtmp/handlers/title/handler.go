@@ -8,6 +8,7 @@ import (
 
 	apptitle "mcgame-server/internal/application/title"
 	"mcgame-server/internal/infrastructure/rtmp"
+	"mcgame-server/internal/presentation/rtmp/utils"
 
 	"go.uber.org/zap"
 )
@@ -17,6 +18,7 @@ type Handler struct {
 	characters   CharacterStore
 	customMu     sync.Mutex
 	sceneManager *rtmp.SceneManager
+	stats        utils.StatRefreshService
 	logger       *zap.Logger
 }
 
@@ -35,4 +37,16 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("setCustomTitle", h.setCustomTitle)
 	dispatcher.Register("setActTitle", h.SetActTitle)
 	dispatcher.Register("delActiveTitle", h.DelActiveTitle)
+}
+
+func (h *Handler) SetStats(stats utils.StatRefreshService) {
+	h.stats = stats
+}
+
+func (h *Handler) sendNumbers(ctx *rtmp.RPCContext, characterID int64) {
+	char, err := h.characters.GetByID(ctx.Context, characterID)
+	if err != nil || h.stats == nil {
+		return
+	}
+	utils.SendStatRefreshUPP(ctx, h.stats, char)
 }

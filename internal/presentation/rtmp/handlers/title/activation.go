@@ -43,6 +43,7 @@ func (h *Handler) SetTitle(ctx *rtmp.RPCContext, args []interface{}) (interface{
 	}
 
 	h.broadcastTitleUpdate(ctx, charID, titleID, "onTitleUpdate", "Title update broadcasted to scene")
+	h.sendNumbers(ctx, charID)
 
 	return result, nil
 }

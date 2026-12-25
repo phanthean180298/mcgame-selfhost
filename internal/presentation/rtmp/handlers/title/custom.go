@@ -72,5 +72,6 @@ func (h *Handler) setCustomTitle(ctx *rtmp.RPCContext, args []interface{}) (inte
 	if _, err := h.SetActTitle(ctx, []interface{}{float64(domainchar.StarTitleID)}); err != nil {
 		return nil, err
 	}
+	h.sendNumbers(ctx, charID)
 	return true, nil
 }

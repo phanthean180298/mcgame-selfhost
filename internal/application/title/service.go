@@ -214,10 +214,10 @@ func (s *Service) buildTitleBuffPayload(titleID int) map[string]any {
 		return nil
 	}
 	tpl := s.gameData.GetTitle(titleID)
-	if tpl == nil || tpl.BuffID == nil || *tpl.BuffID <= 0 {
+	buffID := buffIDOf(tpl)
+	if buffID <= 0 {
 		return nil
 	}
-	buffID := int(*tpl.BuffID)
 	buff := s.gameData.GetBuff(buffID)
 	if buff == nil {
 		s.logger.Warn("Title references unknown buff",
@@ -226,7 +226,7 @@ func (s *Service) buildTitleBuffPayload(titleID int) map[string]any {
 		return nil
 	}
 	return map[string]any{
-		"id":           buff.ID,
+		"id":           0,
 		"bid":          buff.ID,
 		"type":         buff.Type,
 		"kind":         buff.Kind,
