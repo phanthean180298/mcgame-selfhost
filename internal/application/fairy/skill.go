@@ -7,7 +7,7 @@
 //	upFairySkill       upgrade a learned skill 1->2->3 via TBL_SKILL chain;
 //	                   consumes ITEM_FAIRY_SKILL_UP_ITEM=3583 (1 book lv1->2, 3 books lv2->3)
 //	fairySkillConfigChange store the active skill config (fire-and-forget, no push)
-//	changeFairyState   toggle guard(1)/rest(0) -> push onFairyOn/onFairyOff (+onUpdateFairy)
+//	changeFairyState   toggle guard(1)/rest(0), the first guard binds the fairy -> push onFairyOn/onFairyOff (+onUpdateFairy)
 //	delFairy           release a fairy -> push onDelFairy
 //
 // skillIndex (int, 1-based = tab*4 + N where N=button 1..4) maps to the persisted
@@ -207,6 +207,9 @@ func (s *Service) ChangeState(ctx context.Context, charID, fairyID int64, newSta
 		}
 	}
 	f.State = newState
+	if newState == fairyStateGuard {
+		f.Binded = 1
+	}
 	if err := s.saveState(ctx, charID, state); err != nil {
 		return nil, err
 	}

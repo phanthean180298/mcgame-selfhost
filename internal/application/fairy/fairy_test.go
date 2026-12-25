@@ -667,6 +667,10 @@ func TestChangeState_TogglesAndComputesResCode(t *testing.T) {
 	if off.State != 0 {
 		t.Fatalf("rest state = %d, want 0", off.State)
 	}
+	state := stateFromMap(repo.charStates[1][0].State)
+	if kept, ok := state.fairy(7); !ok || kept.Binded != 1 {
+		t.Fatalf("a fairy that stood guard should stay bound: %+v", kept)
+	}
 }
 
 func TestDelete_RemovesFairy(t *testing.T) {
