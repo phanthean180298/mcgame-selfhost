@@ -120,7 +120,7 @@ Both paths now read `battle.BossCtx`: "daily" from the handbook, "schedule" from
 
 ## What the original's texts say bosses give (searched 25 Dec 2026)
 
-The data has loot rows for the troops of 5 of the 79 handbook bosses and for none of the 71 bosses of the maps. The only source is the hint text of the Flash handbook (`BossDailyPanel.as`, field `award`), which names kinds of items, no items and no rates:
+The data has loot rows for the troops of 5 of the 79 handbook bosses and for none of the 71 bosses of the maps. The main source is the hint text of the Flash handbook (`BossDailyPanel.as`, field `award`), which names kinds of items, no items and no rates:
 
 | Handbook bosses | "Có cơ hội nhận" |
 | --- | --- |
@@ -132,5 +132,7 @@ The data has loot rows for the troops of 5 of the 79 handbook bosses and for non
 | super 2265, 2270, 2275, 2468, 2567, 2568 | Nguyên liệu, Bảo thạch, Item quý, Cánh Ánh Sáng, both Bụi |
 | super 2266-2268 | Item quý, Cánh Ánh Sáng, both Bụi |
 | super 2269, 2272-2274 | Nguyên liệu, Item quý, Thần khí phụ, Cánh Ánh Sáng, both Bụi |
+
+Panel texts in `Language.as` add things won in the handbook, without rates: Dũng Khí Thạch (by chance, from Avatar only), Chiến Thú Thủ Phù, Hắc Diệu Thạch, Lộ Thu Thập, and things for the Pha Lê Ma Pháp pool. They do not name the bosses, except Avatar.
 
 `activity.xml` and the item texts say nothing about the bosses of the maps. No loot was made up; the owner decides.

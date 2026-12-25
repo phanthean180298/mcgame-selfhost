@@ -68,3 +68,7 @@ whose world rows also live on `pos_map_id=200`.
 ## Super bosses: once every 8 hours
 
 Owner's rule of 25 Dec 2026: each of the 17 super bosses (`IsSuper: 1`) can be fought once every 8 hours per player, counted from the last fight (type 2, step 28800000). The original had 2 or 4 fights a day for 13 of them and one in 3 days for 2265-2268. Any new panel must use these values; the Flash panel has its own fixed table and still shows the old ones. All fights count towards the 16 of the day that the panel shows; the server does not refuse a 17th.
+
+## The 16 fights a day is not enforced (checked 25 Dec 2026)
+
+The panel shows `total` minus fights used ("Số lần còn lại"). `total` is sent by the server; 16 comes from the first Go code of this repo, the Flash client's own start value is 10, and no text names a number. At 0 the client still allows a fight: only the limit of each boss (`num` or `step`) greys out its button. So the real daily total is unknown and the server does not refuse a 17th fight.
