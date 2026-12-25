@@ -125,53 +125,8 @@ func (s *Service) SetGameDataManager(gm *gamedata.Manager) {
 	s.gamedataManager = gm
 }
 
-func (s *Service) SetScheduleBossService(sb *appsb.Service) {
-	s.scheduleBoss = sb
-}
-
 func (s *Service) SetBossLootService(bl *appbossloot.Service) {
 	s.bossLoot = bl
-}
-
-func (s *Service) dispatchScheduleBossKills(battle *combat.Battle) {
-	if s.scheduleBoss == nil || battle == nil || battle.ChannelID <= 0 {
-		return
-	}
-	var killerID int64
-	for _, p := range battle.GetParticipantsBySide(combat.SidePlayer) {
-		if p == nil || p.EntityType != combat.ParticipantTypeCharacter {
-			continue
-		}
-		killerID = p.EntityID
-		break
-	}
-	type killTarget struct {
-		nid int
-	}
-	targets := make([]killTarget, 0)
-	for _, e := range battle.GetParticipantsBySide(combat.SideEnemy) {
-		if e == nil || e.EntityType != combat.ParticipantTypeCreature {
-			continue
-		}
-		targets = append(targets, killTarget{nid: int(e.EntityID)})
-	}
-	if len(targets) == 0 {
-		return
-	}
-	channelID := battle.ChannelID
-	scheduleBoss := s.scheduleBoss
-	logger := s.logger
-	go func() {
-		bgCtx := context.Background()
-		for _, t := range targets {
-			if err := scheduleBoss.OnBossKilled(bgCtx, t.nid, channelID, killerID); err != nil {
-				logger.Warn("schedule boss kill hook failed",
-					zap.Int("nid", t.nid),
-					zap.Int("channel_id", channelID),
-					zap.Error(err))
-			}
-		}
-	}()
 }
 
 func (s *Service) getGameDataManager() *gamedata.Manager {
@@ -514,8 +469,8 @@ func (s *Service) EndBattle(ctx context.Context, battle *combat.Battle, winner c
 		result.MoneyReward = s.scaleGold(combat.CalculateMoneyReward(enemies))
 	}
 
-	if winner == combat.SidePlayer && s.scheduleBoss != nil && battle.ChannelID > 0 {
-		s.dispatchScheduleBossKills(battle)
+	if winner == combat.SidePlayer {
+		s.reportMapBossKill(battle)
 	}
 
 	s.applyCharacterRewards(ctx, battle, result)

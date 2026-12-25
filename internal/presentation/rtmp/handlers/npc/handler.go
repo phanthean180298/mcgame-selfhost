@@ -58,7 +58,16 @@ type Handler struct {
 	corridor            Corridor
 	wedding             Wedding
 	teamEvents          TeamEvents
+	mapBosses           MapBosses
 	logger              *zap.Logger
+}
+
+type MapBosses interface {
+	FightMapBoss(ctx *rtmp.RPCContext, characterID int64, npcID int) (bool, error)
+}
+
+func (h *Handler) SetMapBosses(bosses MapBosses) {
+	h.mapBosses = bosses
 }
 
 func NewHandler(sceneService *appscene.Service, charService *appchar.Service, questService *appquest.Service, sceneManager *rtmp.SceneManager, accountRepo auth.AccountRepository, logger *zap.Logger) *Handler {

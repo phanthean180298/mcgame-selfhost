@@ -136,6 +136,13 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 	if handled, response, err := h.tryHandleQuestBattleNPCClick(ctx, characterID, npcID); handled || err != nil {
 		return response, err
 	}
+	if h.mapBosses != nil {
+		if handled, err := h.mapBosses.FightMapBoss(ctx, characterID, npcID); err != nil {
+			return rtmp.ErrorToResponse(err), nil
+		} else if handled {
+			return nil, nil
+		}
+	}
 	if handled, err := h.tryHandleFishingNPCClick(ctx, characterID, npcID); handled || err != nil {
 		return nil, err
 	}

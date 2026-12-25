@@ -211,8 +211,20 @@ func TestGetBossConfig_Type2Cooldown(t *testing.T) {
 	if cfg.Type != 2 {
 		t.Fatalf("Type = %d, want 2", cfg.Type)
 	}
-	if cfg.Step != 259200000 {
-		t.Fatalf("Step = %d, want 259200000", cfg.Step)
+	if cfg.Step != 28800000 {
+		t.Fatalf("Step = %d, want 8 hours", cfg.Step)
+	}
+	supers := 0
+	for id, cfg := range BossDailyConfigs {
+		if cfg.IsSuper == 1 {
+			supers++
+			if cfg.Type != 2 || cfg.Step != 28800000 {
+				t.Errorf("super boss %d is not on the 8 hour rest", id)
+			}
+		}
+	}
+	if supers != 17 {
+		t.Fatalf("%d super bosses, want 17", supers)
 	}
 }
 

@@ -92,7 +92,7 @@ func TestOnBossKilled_AppliesCooldown(t *testing.T) {
 	if !ok {
 		t.Fatalf("expected MarkKilled to be called")
 	}
-	if !got.NextSpawnAt.Equal(now.Add(8 * time.Hour)) {
-		t.Fatalf("next_spawn_at = %s; want now+8h", got.NextSpawnAt)
+	if !got.NextSpawnAt.Equal(now.Add(time.Hour)) {
+		t.Fatalf("next_spawn_at = %s; want now+1h", got.NextSpawnAt)
 	}
 }

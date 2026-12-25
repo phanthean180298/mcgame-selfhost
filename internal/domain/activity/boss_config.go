@@ -1,7 +1,12 @@
 // Open-sourced by BaoLT
 
-// Embedded boss daily config extracted from client BOSS_DAILY_CONFIG.
+// Embedded boss daily config extracted from client BOSS_DAILY_CONFIG. The super bosses differ from it: the owner wants
+// each of them once every 8 hours, counted per player from the last fight.
 package activity
+
+import "time"
+
+const superBossRest = 8 * time.Hour
 
 type BossConfigEntry struct {
 	Type    int     `json:"type"`
@@ -44,29 +49,15 @@ func init() {
 		}
 	}
 
-	type1Super2 := []int{
-		2262, 2264, 2269, 2270, 2271, 2272, 2273, 2274, 2275, 2468, 2568,
+	super := []int{
+		2262, 2263, 2264, 2265, 2266, 2267, 2268, 2269, 2270, 2271, 2272, 2273, 2274, 2275, 2468, 2567, 2568,
 	}
-	for _, id := range type1Super2 {
+	for _, id := range super {
 		BossDailyConfigs[id] = &BossConfigEntry{
-			Type: 1, IsSuper: 1, Num: 2, S: 1.0, X: 1, Y: 0,
+			Type: 2, IsSuper: 1, Step: superBossRest.Milliseconds(), S: 1.0, X: 1, Y: 0,
 		}
 	}
-
-	BossDailyConfigs[2263] = &BossConfigEntry{
-		Type: 1, IsSuper: 1, Num: 2, S: 0.7, X: 1, Y: 0,
-	}
-
-	type2Super := []int{2265, 2266, 2267, 2268}
-	for _, id := range type2Super {
-		BossDailyConfigs[id] = &BossConfigEntry{
-			Type: 2, IsSuper: 1, Step: 259200000, S: 1.0, X: 1, Y: 0,
-		}
-	}
-
-	BossDailyConfigs[2567] = &BossConfigEntry{
-		Type: 1, IsSuper: 1, Num: 4, S: 1.0, X: 1, Y: 0,
-	}
+	BossDailyConfigs[2263].S = 0.7
 }
 
 func GetBossConfig(bossID int) *BossConfigEntry {

@@ -27,11 +27,9 @@ Every query in the two Postgres repos goes through schema-qualified functions de
 
 `InsertMissing` passes the row batch as a single JSONB array (`jsonb_to_recordset` expands it server-side). All functions use `security invoker` + `set search_path to ''` and schema-qualify every relation, per project convention.
 
-## Cooldown formula (`internal/domain/scheduleboss/cooldown.go`)
+## Respawn time (`internal/domain/scheduleboss/cooldown.go`)
 
-- Ground: `8h + floor(level/30) * 30min`
-- Flying: `4h + floor(level/10) * 30min`
-- Negative levels clamp to 0.
+One hour (`Respawn`) for every boss of a map, ground or flying, counted from the moment it is beaten, in each channel by itself. Owner's rule of 25 Dec 2026; the old rule was 8 h and more on the ground, 4 h and more in the air.
 
 **Flying classifier — canonical column found**: `data.data_tbl_npc.layer = 3` marks every flying NPC (vs `layer = 1` for ground). 53 NPCs ship with `layer=3` across the world (`type=10`) and daily (`type=19`) catalogs. Description-text heuristics (`bay lên`, `cánh`) are unreliable — use the layer column.
 
@@ -49,22 +47,17 @@ Layer-3 daily-encounter rows (`type=19, pos_map_id=200`: 2221, 2223, 2226, …, 
 
 `internal/application/scheduleboss/scheduler.go` — single goroutine started from `cmd/gameserver/main.go`, ticks every `cfg.ScheduleBoss.TickInterval` (default 30s), fetches due rows (`next_spawn_at <= now`, `not is_alive`), marks alive, broadcasts `onBossOn` via the injected `SceneBroadcaster` (the live `*rtmp.SceneManager`). Spawns are silent by design — only warning paths log. The DB state is the authoritative proof of spawn.
 
-## Kill hook
+## The fight and the kill (`application/combat/map_boss.go`, `handlers/combat/map_boss.go`)
 
-`internal/application/combat/service.go:EndBattle` — on PVE victory with `battle.ChannelID > 0` and `s.scheduleBoss != nil`, iterates enemy participants; for each `ParticipantTypeCreature` whose `EntityID` is a schedule boss, calls `Service.OnBossKilled`. `OnBossKilled` is idempotent (only `MarkKilled`s alive rows). Non-schedule-boss creature kills are no-ops at the service layer (the tier check rejects them).
+- `clickNpc` on a boss of a map opens the fight with its troop from `data_tbl_npc_creature`, for the player or the whole team of the leader. A quest that wants the same character goes first. Before 25 Dec 2026 a click without a quest opened no fight, so no boss had ever been beaten.
+- Refused when the boss belongs to another map or is beaten in this channel.
+- The fight carries `BossCtx{BossNID, Source: "schedule", Tier}`. A win marks only that boss, in the channel of the fight, channel 0 included. The numbers of the creatures are not used: 43 of them are also numbers of other bosses.
+- Two teams may fight the same boss at once. The first win starts the hour, the second changes nothing in it.
+- No boss of a map has loot: neither `data_tbl_creature_loot` nor `data_tbl_boss_loot` has rows for them. They give experience and money only.
 
-## Channel propagation
+## Client calls
 
-`combat.Battle.ChannelID int` (added in this PR) is set by the 5 RTMP handler call sites that create battles (`pvp_start.go`, `combat/battle.go` x2, `combat/encounters.go`, `npc/quest_battle.go`) right after `Start*Battle*` returns, using `ctx.Connection.GetChannelID()`. The handbook battle path (`activity/boss_daily.go:82`) uses `context.Background()` and leaves `ChannelID=0` — the kill hook is intentionally a no-op for those, since they are not schedule-boss kills.
-
-## Client callbacks
-
-Reuses existing client hooks in `CallBack.as`:
-
-- `onBossOn(Object)` — sprite appears on scene.
-- `onBossOff(int nid)` — sprite vanishes.
-
-No new RPC was added. Initial scene join continues to flow through `onCreateNpcs`. The scene handler (`internal/presentation/rtmp/handlers/scene/world.go`) filters out dead schedule bosses via `Service.IsAlive` before emitting the NPC list.
+`onNpcOn` {id, nid, x, y, name, resCode} and `onNpcOff` (nid), the calls other timed characters use, because the bosses reach the client in `onCreateNpcs`. Up to 25 Dec 2026 the server sent `onBossOn` and `onBossOff`. client-web handles neither pair yet, so there a boss comes or goes only when the map is entered again.
 
 ## Config
 
@@ -72,7 +65,7 @@ No new RPC was added. Initial scene join continues to flow through `onCreateNpcs
 
 ## Bootstrap
 
-`internal/application/scheduleboss/bootstrap.go:Bootstrap(ctx, state, configs, channelIDs, clock)` — runs once on server start. Iterates the explicit `channelIDs` slice (built in `cmd/gameserver/main.go` from `cfg.Gateway.Lines[].ID`). For every (TierNormal config × channelID) pair, if no state row exists, inserts `is_alive=false, next_spawn_at = boot_time + Cooldown(level, kind)`. Existing rows are left alone (idempotent across restarts). With a 3-line gateway and 35 normal bosses, expect 35 × 3 = 105 state rows; with 7 lines, 35 × 7 = 245.
+`internal/application/scheduleboss/bootstrap.go:Bootstrap(ctx, state, configs, channelIDs, clock)` — runs once on server start. Iterates the explicit `channelIDs` slice (built in `cmd/gameserver/main.go` from `cfg.Gateway.Lines[].ID`). For every (TierNormal config × channelID) pair, if no state row exists, inserts `is_alive=false, next_spawn_at = boot_time + 1 hour`. Existing rows are left alone (idempotent across restarts). With a 3-line gateway and 35 normal bosses, expect 35 × 3 = 105 state rows; with 7 lines, 35 × 7 = 245.
 
 ## Open follow-ups
 

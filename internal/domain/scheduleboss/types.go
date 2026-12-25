@@ -38,6 +38,10 @@ func (c BossConfig) Eligible() bool {
 	return c.IsActive && c.Tier == TierNormal
 }
 
+func (c BossConfig) StandsOnMap() bool {
+	return c.Eligible() && (c.Kind == Ground || c.Kind == Flying)
+}
+
 type BossState struct {
 	NID          int
 	ChannelID    int

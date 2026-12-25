@@ -44,7 +44,7 @@ func TestScheduler_TickSpawnsDueAndBroadcasts(t *testing.T) {
 		t.Fatalf("expected MarkAlive(706,3) to be called")
 	}
 	if len(bc.calls) != 1 || bc.calls[0] != CallbackBossOn {
-		t.Fatalf("expected single onBossOn broadcast, got %v", bc.calls)
+		t.Fatalf("expected single onNpcOn broadcast, got %v", bc.calls)
 	}
 }
 

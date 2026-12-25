@@ -1,7 +1,7 @@
 // Open-sourced by BaoLT
 
 // Scheduler ticks every TickInterval and spawns due boss rows.
-// Broadcasts onBossOn to (channel, map) for each spawn that actually flipped from dead to alive.
+// Broadcasts onNpcOn to (channel, map) for each spawn that actually flipped from dead to alive.
 package scheduleboss
 
 import (

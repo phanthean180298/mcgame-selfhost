@@ -31,7 +31,7 @@ func TestBootstrap_CreatesMissingRowsOnly(t *testing.T) {
 		t.Fatalf("expected insert for (706, 3)")
 	}
 	got := state.inserted[domain.BossKey{NID: 706, ChannelID: 2}].NextSpawnAt
-	if !got.Equal(now.Add(8 * time.Hour)) {
-		t.Fatalf("next_spawn_at(706,2)=%s want %s", got, now.Add(8*time.Hour))
+	if !got.Equal(now.Add(time.Hour)) {
+		t.Fatalf("next_spawn_at(706,2)=%s want %s", got, now.Add(time.Hour))
 	}
 }

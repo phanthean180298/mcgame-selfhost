@@ -127,34 +127,8 @@ func (h *Handler) BossDailyBattle(ctx *rtmp.RPCContext, args []interface{}) (int
 
 func (h *Handler) buildBossDailyEnemyTemplates(bossID int) []appcombat.NPCTemplateData {
 	if h.gameData != nil {
-		if rows := h.gameData.GetNpcCreaturesByNid(bossID); len(rows) > 0 {
-			templates := make([]appcombat.NPCTemplateData, 0, len(rows))
-			for _, row := range rows {
-				cid := int(row.Cid)
-				creature := h.gameData.GetCreature(cid)
-				if creature == nil {
-					continue
-				}
-				level := int(row.Level)
-				if level <= 0 {
-					level = int(creature.UseLv)
-				}
-				if level <= 0 {
-					level = 10
-				}
-				tpl := appcombat.CalculateCreatureStats(creature, level)
-				tpl.ID = cid
-				tpl.Exp = int(row.Exp)
-				tpl.ExpMulti = row.ExpMulti
-				tpl.BossFlag = int(row.BossFlag)
-				if tpl.Name == "" {
-					tpl.Name = fmt.Sprintf("Boss #%d", cid)
-				}
-				templates = append(templates, tpl)
-			}
-			if len(templates) > 0 {
-				return templates
-			}
+		if troop := appcombat.NPCTroop(h.gameData, bossID); len(troop) > 0 {
+			return troop
 		}
 	}
 

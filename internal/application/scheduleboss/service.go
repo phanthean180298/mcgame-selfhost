@@ -1,6 +1,7 @@
 // Open-sourced by BaoLT
 
 // Schedule Boss application service: kill hook, scene-filter snapshot, config lookup cache.
+// The bosses reach the client among the characters of the map, so they come and go with the calls for characters.
 package scheduleboss
 
 import (
@@ -13,8 +14,8 @@ import (
 )
 
 const (
-	CallbackBossOn  = "onBossOn"
-	CallbackBossOff = "onBossOff"
+	CallbackBossOn  = "onNpcOn"
+	CallbackBossOff = "onNpcOff"
 )
 
 type ConfigGetter interface {
@@ -58,7 +59,7 @@ func (s *Service) OnBossKilled(ctx context.Context, nid, channelID int, killerID
 		return nil
 	}
 	now := s.clock()
-	next := now.Add(domain.Cooldown(cfg.Level, cfg.Kind))
+	next := now.Add(domain.Respawn)
 	changed, err := s.state.MarkKilled(ctx, nid, channelID, killerID, next, now)
 	if err != nil {
 		return err
@@ -75,6 +76,15 @@ func (s *Service) OnBossKilled(ctx context.Context, nid, channelID int, killerID
 		zap.Int64("killer_id", killerID),
 		zap.Time("next_spawn_at", next))
 	return nil
+}
+
+func (s *Service) IsAlive(ctx context.Context, nid, channelID int) (bool, error) {
+	hidden, err := s.HiddenScheduleBosses(ctx, channelID, []int{nid})
+	if err != nil {
+		return false, err
+	}
+	_, gone := hidden[nid]
+	return !gone, nil
 }
 
 func (s *Service) HiddenScheduleBosses(ctx context.Context, channelID int, candidateNIDs []int) (map[int]struct{}, error) {
