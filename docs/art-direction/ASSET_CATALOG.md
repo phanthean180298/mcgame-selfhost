@@ -15,6 +15,7 @@ Ghi vào đây trước khi vẽ, để hai việc vẽ lại và làm nét khô
 | Bản đồ | Nền | Lớp cây che | Hình quái, NPC (`creature/`) | Chân dung (`icons/creature/`) | Từ |
 |---|---|---|---|---|---|
 | 3, Vân Đài | `maps/3` | `item/SITEM_TREE_030004`, `030007`, `030008`, `030009` | `NPC_FUNC_000010`, `NPC_FUNC_100002`, `NPC_FUNC_400011`, `NPC_CRE_000002`, `NPC_CRE_000004` | `NPC_FUNC_000010`, `NPC_CRE_000002`, `NPC_CRE_000004`, `NPC_CRE_100011` | 25/12/2026 |
+**Tình trạng Vân Đài (25/12/2026, 17:11):** đã vẽ và đóng gói xong, mọi file nhẹ hơn bản cũ, **chờ Phan duyệt, chưa vào client**. File nằm ở `~/Documents/mcgame-art/ban-do-3` (`dong-goi`, `chan-dung`, `ban-do/nhe`), ảnh so sánh ở `gui`. Khi Phan duyệt: thêm bản đồ 3 vào ba danh sách trong `client-web/tools/pack/redrawn.ts`, chạy `node tools/pack/run.mjs redrawn` trong `client-web`, xem lại bằng `view` của skill `redraw-map`.
 
 ## Nấm râu trắng
 
