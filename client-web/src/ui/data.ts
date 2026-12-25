@@ -34,6 +34,7 @@ export const itemRow = async (equipment: boolean, id: number): Promise<ItemRow |
   ((await read(`items/${equipment ? "e" : "i"}${Math.floor(id / ITEMS_IN_FILE)}`)) as Record<string, ItemRow>)[id];
 export type SkillRow = readonly [name: string, icon: string, kind: number, target: number, mp: number];
 export const skillRow = async (id: number): Promise<SkillRow | undefined> => ((await read("skills")) as Record<string, SkillRow>)[id];
+export const stateRow = async (id: number): Promise<readonly [name: string, icon: string] | undefined> => ((await read("states")) as Record<string, readonly [string, string]>)[id];
 /** The explanation of a pet skill. */
 export const petSkillWords = async (id: number): Promise<string> => ((await read("petSkills")) as Record<string, string>)[id] ?? "";
 /** Every skill a class can have. */
@@ -46,6 +47,12 @@ export const potions = async (): Promise<Potions> => (await read("potions")) as 
 export const shops = async (): Promise<Shops> => (await read("shops")) as Shops;
 export const sales = async (): Promise<Sales> => (await read("sales")) as Sales;
 export const roads = async (): Promise<Roads> => (await read("roads")) as Roads;
+
+export interface HelpPage { readonly name: string; readonly chapter: boolean; readonly lines: readonly (readonly [words: string, heading: number])[] }
+/** Something to do in the game. Where a person gives it, the player can be walked there. */
+export interface Play { readonly name: string; readonly level: number; readonly who: string; readonly time: string; readonly line: string; readonly info: string; readonly picture: string; readonly goal?: { readonly map: number; readonly at: readonly [number, number]; readonly npc: string } }
+export interface Guides { readonly help: readonly HelpPage[]; readonly plays: readonly (readonly [name: string, plays: readonly Play[]])[] }
+export const guides = async (): Promise<Guides> => (await read("guides")) as Guides;
 
 export const number = new Intl.NumberFormat("vi-VN");
 export const part = (title: string, ...inside: readonly Node[]): HTMLElement => make("section", "well", make("h3", "", title), ...inside);

@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { medicines, reserves, type Potions } from "../src/game/aids.ts";
+import { drinkerOf, drinkersOf, medicines, reserves, type Potions } from "../src/game/aids.ts";
+import type { Standing } from "../src/game/battle.ts";
 import type { Owned } from "../src/game/items.ts";
 import { whyNotFight, type Pet } from "../src/game/pets.ts";
 
@@ -18,4 +19,12 @@ test("a resting pet with life left can step in, within the level rules", () => {
   expect(whyNotFight(pet(1, { level: 16 })[1], 10)).toContain("5 cấp");
   expect(whyNotFight(pet(1, { creatureData: { useLv: 30 } })[1], 10)).toContain("30");
   expect(whyNotFight(pet(1, { level: 15 })[1], 10)).toBe("");
+});
+test("special items know whom they work on", () => {
+  const one = (place: number, kind: "hero" | "pet", alive: boolean) => ({ alive, about: { place, kind } }) as unknown as Standing;
+  const field = [one(12, "hero", true), one(17, "pet", true), one(13, "hero", false), one(2, "hero", true)];
+  expect(drinkersOf(drinkerOf(1037), field, false)).toEqual([13]);
+  expect(drinkersOf(drinkerOf(2427), field, false)).toEqual([12]);
+  expect(drinkersOf(drinkerOf(1), field, false)).toEqual([12, 17]);
+  expect(medicines(all(owned({ template: 1037 })), {}, 1)).toHaveLength(1);
 });

@@ -1,0 +1,25 @@
+/** Effects that last after a fight: food, experience books, blessings. */
+import type { Value } from "../net/channel.ts";
+import { dict, listOf } from "./battle.ts";
+
+const [BY_FIGHTS, BY_TIME] = [1, 2];
+export interface Aura { readonly id: number; readonly state: number; readonly fights?: number; readonly until?: number }
+export type Auras = ReadonlyMap<number, Aura>;
+const auraOf = (value: Value): Aura => {
+  const about = dict(value);
+  const kind = Number(about.type);
+  return { id: Number(about.id), state: Number(about.bid), ...(kind === BY_FIGHTS ? { fights: Number(about.battleLeft ?? 0) } : {}), ...(kind === BY_TIME ? { until: Number(about.ineffectiveTime ?? 0) } : {}) };
+};
+export const AURA_CHANGES: Readonly<Record<string, (all: Auras, value: Value | undefined) => Auras>> = {
+  initLongBuff: (_, all) => new Map(listOf(all).map(auraOf).map((one) => [one.id, one])),
+  upLongBuff: (all, value) => { const one = auraOf(value ?? null); return one.id > 0 ? new Map([...all, [one.id, one]]) : all; },
+  delBuff: (all, id) => new Map([...all].filter(([other]) => other !== Number(id))),
+};
+const MINUTE = 60_000;
+export function leftOf({ fights, until }: Aura, now: number): string {
+  if (fights !== undefined) return `còn ${fights} trận`;
+  if (until === undefined) return "";
+  const minutes = Math.max(0, Math.ceil((until - now) / MINUTE));
+  const [days, hours] = [Math.floor(minutes / 1440), Math.floor((minutes % 1440) / 60)];
+  return `còn ${[days && `${days} ngày`, hours && `${hours} giờ`, !days && minutes % 60 && `${minutes % 60} phút`].filter(Boolean).join(" ") || "dưới 1 phút"}`;
+}

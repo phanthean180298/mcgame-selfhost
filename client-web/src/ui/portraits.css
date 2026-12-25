@@ -1,0 +1,44 @@
+/* Same places and sizes as the drawings of the original (192 x 57 and 179 x 46 dots), drawn sharp by code. */
+#ui { --cy: #35dceb; --cy-dark: #1d3557; --cy-body: linear-gradient(#0f3f59, #18587a); --cy-edge: 0 0 0 1px var(--cy-dark), inset 0 0 0 1px rgb(29 53 87 / 0.7), inset 0 0 6px rgb(53 220 235 / 0.35); --cream: #fff27a; --outline: 0 0 2px #0a1c2c, 0 1px 2px #0a1c2c, 0 0 3px #0a1c2c; }
+#ui > .portraits { --zoom: 1.2; position: absolute; left: calc(8px + env(safe-area-inset-left)); top: calc(8px + env(safe-area-inset-top)); zoom: var(--zoom); display: grid; gap: 6px; justify-items: start; pointer-events: none; }
+.portraits > div:first-child { display: flex; gap: 6px; }
+.portraits button { pointer-events: auto; cursor: pointer; }
+.portrait { position: relative; width: 192px; height: 57px; pointer-events: auto; }
+.portrait .face { position: absolute; left: 0; top: 0; width: 58px; height: 57px; padding: 4px; border: 2px solid var(--cy); border-radius: 7px; background: var(--cy-body); box-shadow: var(--cy-edge); }
+.portrait .face img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 3px; }
+.portrait header { position: absolute; left: 61px; right: 0; top: 0; z-index: 1; display: grid; grid-template-columns: 24px 1fr 17px; align-items: center; height: 18px; padding: 0 3px 0 2px; border: 1.5px solid var(--cy); border-radius: 5px; background: linear-gradient(#2c7196, #1d5274); box-shadow: 0 0 0 1px var(--cy-dark); color: #fff; font: 800 11px/1 "Nunito", sans-serif; text-shadow: var(--outline); text-align: center; }
+.portrait strong { overflow: hidden; font-weight: 800; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.portrait .chest { width: 17px; height: 13px; padding: 0; border: 1px solid #5b3a08; border-radius: 2px; background: linear-gradient(#fff2a0 0 25%, #f0b52a 25% 45%, #6b420a 45% 52%, #ffd75a 52% 60%, #dc9512); box-shadow: inset 0 0 0 0.5px #fff3b0; }
+.portrait .gauges { position: absolute; left: 63px; right: 0; top: 18px; display: grid; grid-template-columns: 1fr 13px; align-items: center; row-gap: 1px; height: 39px; padding: 2px 4px 2px 3px; border-radius: 0 0 6px 6px; background: rgb(24 72 92 / 0.72); }
+.gauge { display: grid; grid-template-columns: 17px 1fr; align-items: center; height: 9px; color: var(--cream); font: 900 7px/1 "Nunito", sans-serif; text-shadow: var(--outline); }
+.gauge b { display: block; height: 6px; padding: 1px; border-radius: 3px; background: #0d2a40; box-shadow: 0 0 0 0.5px #4fa3b8; }
+.gauge i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(#ff9a8a, #ff2a17 45%, #d31205); transform-origin: left; scale: 0 1; transition: scale 200ms; }
+.gauge.mp i { background: linear-gradient(#a8d8ff, #17a8ff 45%, #0a7ae0); }
+.gauge.sp i { background: linear-gradient(#fff0b0, #ffc815 45%, #f0a000); }
+.gauge.exp i { background: linear-gradient(#d0ffb0, #4be01c 45%, #2cb008); }
+.gauge.sp, .gauge.exp { grid-column: 1 / -1; height: 7px; }
+.gauge.sp b, .gauge.exp b { height: 5px; }
+.portrait .cross { justify-self: end; position: relative; width: 11px; height: 9px; padding: 0; border: 0; border-radius: 1.5px; background: linear-gradient(#fff, #fff) center / 7px 2.6px no-repeat, linear-gradient(#fff, #fff) center / 2.6px 7px no-repeat, #e0170c; }
+.portrait .cross.mp { background-color: #1a86e8; }
+/* The small buttons are easier to hit than they look. */
+.portrait .cross::after, .portrait .chest::after { content: ""; position: absolute; inset: -1px -6px; }
+.portrait .cross:hover, .portrait .chest:hover, .portrait .face:hover, .tag:hover { filter: brightness(1.2); }
+.pet-box { width: 179px; height: 46px; }
+.pet-box .face { width: 46px; height: 46px; padding: 2px; }
+.pet-box header { left: 49px; }
+.pet-box .gauges { left: 51px; height: 26px; }
+.tags { display: grid; align-content: space-between; gap: 6px; }
+.tag { min-width: 46px; height: 22px; padding: 0 6px; border: 1.5px solid #7fe9f2; border-radius: 6px; background: linear-gradient(#ffc36a, #ff8a12 50%, #ffb52c); box-shadow: 0 0 0 1px var(--cy-dark); color: #fff8d8; font: 900 11px/1 "Nunito", sans-serif; text-shadow: 0 0 2px #7a2c00, 0 1px 1px #7a2c00; pointer-events: auto; }
+.auras { display: flex; flex-wrap: wrap; gap: 3px; max-width: 200px; }
+.aura { width: 18px; height: 18px; padding: 0; border: 1px solid var(--cy-dark); border-radius: 3px; background: #0d2a40; }
+.aura img { display: block; width: 100%; height: 100%; border-radius: 2px; }
+@media (max-width: 959px), (max-height: 480px) { #ui > .portraits { --zoom: 1; } }
+@media (max-width: 380px) { #ui > .portraits { --zoom: 0.92; } }
+#ui:has(> .battle-bar) > .portraits { display: none; }
+/* The name of the map stands above the buttons round the map, as in the original. */
+#ui > .hud { justify-content: flex-end; }
+.hud .place { height: 32px; padding: 0 10px; font-size: 13px; }
+@media (max-width: 959px), (max-height: 480px) { #ui > .hud { padding: calc(6px + env(safe-area-inset-top)) 6px 0; } .hud .place { padding: 2px 8px; font-size: 13px; } }
+/* An upright phone: the buttons round the map and the events stand below the two boxes. */
+@media (max-width: 959px) and (min-height: 481px) { #ui > .map-bar { top: calc(120px + env(safe-area-inset-top)); } #ui > .event-bar { top: calc(166px + env(safe-area-inset-top)); } }
+@media (max-height: 480px) { #ui > .event-bar { --event-size: 50px; } #ui:has(> .battle-bar) > .hud { display: none; } }

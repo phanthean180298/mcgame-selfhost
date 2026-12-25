@@ -1,15 +1,16 @@
 /** Runs a fight: asks the player for orders, sends them, plays the answer, and shows what the fight brought. */
-import { askRevive, BattleBar, type Choice, type Plain } from "./ui/battle.ts";
+import { askRevive, BattleBar, type Choice, type Command, type Plain, type Side } from "./ui/battle.ts";
 import { number, potions } from "./ui/data.ts";
 import { wordsOf } from "./ui/dom.ts";
 import { see } from "./ui/itemView.ts";
 import { portraitOf } from "./world/look.ts";
-import { medicines, reserves, type Potions } from "./game/aids.ts";
+import { drinkersOf, medicines, reserves, type Medicine, type Potions } from "./game/aids.ts";
 import { numberOf } from "./game/hero.ts";
+import type { Quick } from "./game/quick.ts";
 import { idOf, looksOf, nameOf, skillPlaces, whyNotFight } from "./game/pets.ts";
 import type { Arena } from "./world/arena.ts";
 import type { Scene } from "./world/scene.ts";
-import { Action, anyEnemy, isOurs, mayAim, NOBODY, type Fighter, type Opening, type Order, type Script, type Skill, type Standing } from "./game/battle.ts";
+import { Action, anyEnemy, isOurs, mayAim, NOBODY, type Deed, type Fighter, type Opening, type Order, type Script, type Skill, type Standing } from "./game/battle.ts";
 import type { FightEvents, Learned, Session } from "./game/session.ts";
 
 /** The player has 25 seconds, as in the original; the server itself waits for 30. */
@@ -25,7 +26,8 @@ const NO_WORDS: Words = { skills: {}, states: {} };
 type Habit = Pick<Order, "action" | "id" | "level">;
 const DRINK = 7;
 const STAY: Order = { tid: NOBODY, action: Action.defend, id: NOBODY, level: NOBODY };
-interface Drink { readonly place: number; readonly thing: number }
+interface Drink { readonly place: number; readonly target: number; readonly thing: number }
+type Aim = { readonly kind: "skill"; readonly skill: Skill } | { readonly kind: "item"; readonly thing: number; readonly goals: readonly number[] } | { readonly kind: "catch" };
 const PLAIN_BLOW: Habit = { action: Action.attack, id: NOBODY, level: NOBODY };
 
 export async function loadWords(): Promise<Words> {
@@ -44,8 +46,10 @@ export class Fight implements FightEvents {
   private guest = false;
   private orders: readonly Order[] = [];
   private actor: Fighter | undefined;
-  private aiming: Skill | "catch" | undefined;
-  private auto = false;
+  private aiming: Aim | undefined;
+  private isAuto = false;
+  /** Told when the automatic mode is switched, so every button shows it. */
+  onAuto: (on: boolean) => void = () => undefined;
   private medicine: Potions = {};
   private drinks: readonly Drink[] = [];
   private timer = 0;
@@ -67,8 +71,9 @@ export class Fight implements FightEvents {
     const arena = this.scene.openArena({ ...opening, fighters }, (id) => this.stateIcon(id));
     arena.onPick = (place) => this.pick(place);
     this.arena = arena;
-    this.bar = new BattleBar(this.ui, { skill: (skill) => this.choose(skill), plain: (action) => this.plain(action), auto: (on) => this.setAuto(on) });
+    this.bar = new BattleBar(this.ui, { command: (name) => this.command(name), auto: (on) => this.setAuto(on), report: () => this.report() });
     this.bar.setAuto(this.auto);
+    this.scene.onLook = (who) => this.bar?.look(who);
     this.newRound();
   }
   script(script: Script): void {
@@ -102,8 +107,7 @@ export class Fight implements FightEvents {
   private ask(actor: Fighter): void {
     this.actor = actor;
     this.aiming = undefined;
-    const mana = this.arena!.manaOf(actor.place);
-    this.bar!.turn({ who: actor.name, skills: this.skillsOf(actor), mana, hero: actor.kind === "hero" });
+    this.bar!.turn({ who: actor.name, hero: actor.kind === "hero" });
     this.arena!.mark(this.all.filter(({ about, alive }) => alive && !isOurs(about.place, this.guest)).map(({ about }) => about.place));
     if (this.auto) setTimeout(() => { if (this.auto && this.actor === actor) this.repeat(actor); }, AUTO_PAUSE);
   }
@@ -121,16 +125,51 @@ export class Fight implements FightEvents {
     if (!actor) return;
     const goals = this.all.filter((other) => mayAim(skill.target, actor, other, this.guest)).map(({ about }) => about.place);
     if (FOR_SELF.has(skill.target)) return this.order({ tid: goals[0] ?? actor.place, action: Action.skill, id: skill.id, level: skill.level });
-    this.aiming = skill;
+    this.aiming = { kind: "skill", skill };
     this.arena?.mark(goals);
-    this.bar?.ask(`${skill.name}: chọn mục tiêu`, skill.id);
+    this.bar?.ask("skill", `${skill.name}: chọn mục tiêu`);
+  }
+  private command(name: Command): void {
+    if (name === "skill") return this.offerSkills();
+    if (name === "position") return this.tell("Đổi vị trí chưa có trong bản mới.");
+    this.plain(name);
+  }
+  private offerSkills(): void {
+    const { actor } = this;
+    if (!actor) return;
+    const mana = this.arena!.manaOf(actor.place);
+    const choices = this.skillsOf(actor).map((skill): Choice => ({ name: skill.name, note: `${skill.mp} MP`, picture: skill.icon, quality: "common", count: 1, barred: skill.mp > mana, choose: () => this.choose(skill) }));
+    this.aiming = undefined;
+    this.bar?.offer("skill", choices.length > 0 ? "Chọn kỹ năng" : "Chưa có kỹ năng dùng được", choices, () => this.ask(actor));
+  }
+  /** A place of the quick bar was pressed. */
+  quick(quick: Quick): void {
+    const { actor } = this;
+    if (!actor) return this.tell("Chưa tới lượt.");
+    if (quick.kind === "skill") {
+      const skill = this.skillsOf(actor).find(({ id }) => id === quick.id);
+      if (!skill) return this.tell(actor.kind === "pet" ? "Đang là lượt của pet." : "Chưa học kỹ năng này.");
+      if (skill.mp > this.arena!.manaOf(actor.place)) return this.tell("Không đủ mana.");
+      return this.choose(skill);
+    }
+    const level = numberOf(this.session.self, "level");
+    const one = medicines(this.session.things, this.medicine, level).find(({ thing }) => thing.template === quick.id);
+    if (!one || this.leftOf(one) < 1) return this.tell(this.session.pileOf(quick.id).count > 0 ? "Vật phẩm này không dùng được trong trận." : "Đã hết vật phẩm này.");
+    see(one.thing).then(({ row }) => { if (this.actor !== actor) return; if (row[3] > level) this.tell(`Cần cấp ${row[3]}.`); else this.drink(one); }).catch((error: unknown) => this.tell(wordsOf(error)));
+  }
+  get fighting(): boolean { return this.arena !== undefined; }
+  private leftOf({ thing }: Medicine): number { return thing.count - this.drinks.filter((one) => one.thing === thing.id).length; }
+  private report(): readonly Side[] {
+    const all = (this.arena?.report ?? []).map((one) => ({ ...one, effects: one.states.map((id) => this.stateRow(id)?.[0] ?? "").filter(Boolean) }));
+    const side = (ours: boolean): Side["lines"] => all.filter(({ about }) => isOurs(about.place, this.guest) === ours);
+    return [{ name: "Phe ta", lines: side(true) }, { name: "Đối phương", lines: side(false) }];
   }
   private plain(action: Plain): void {
     if (action === "item") return void this.offerMedicines().catch((error: unknown) => this.tell(wordsOf(error)));
     if (action === "pet") return this.offerPets();
     if (action === "catch") {
-      this.aiming = "catch";
-      this.bar?.ask("Chọn quái muốn bắt");
+      this.aiming = { kind: "catch" };
+      this.bar?.ask("catch", "Chọn quái muốn bắt");
       return;
     }
     const tid = action === "attack" ? anyEnemy(this.all, this.guest) : NOBODY;
@@ -140,30 +179,38 @@ export class Fight implements FightEvents {
     const { actor, session } = this;
     if (!actor) return;
     const level = numberOf(session.self, "level");
-    const taken = this.orders.length > 0 ? this.drinks : [];
-    const all = await Promise.all(medicines(session.things, this.medicine, level).map(async ({ thing, life, mana }): Promise<Choice> => {
+    const all = await Promise.all(medicines(session.things, this.medicine, level).map(async (one): Promise<Choice> => {
+      const { thing, life, mana } = one;
       const { item, row } = await see(thing);
-      const left = thing.count - taken.filter((one) => one.thing === thing.id).length;
-      const note = row[3] > level ? `Cấp ${row[3]}` : life > 0 ? `+${number.format(life)} HP` : `+${number.format(mana)} MP`;
-      return { ...item, count: left, note, barred: row[3] > level || left < 1, choose: () => this.drink(thing.id) };
+      const left = this.leftOf(one);
+      const note = row[3] > level ? `Cấp ${row[3]}` : life > 0 ? `+${number.format(life)} HP` : mana > 0 ? `+${number.format(mana)} MP` : row[2];
+      return { ...item, count: left, note, barred: row[3] > level || left < 1, choose: () => this.drink(one) };
     }));
     if (this.actor !== actor) return;
     this.aiming = undefined;
     this.arena?.mark([]);
-    this.bar?.offer(all.length > 0 ? "Chọn thuốc để dùng" : "Trong túi không có thuốc dùng được trong trận", all, () => this.ask(actor));
+    this.bar?.offer("item", all.length > 0 ? "Chọn vật phẩm để dùng" : "Trong túi không có vật phẩm dùng được trong trận", all, () => this.ask(actor));
   }
-  private drink(thing: number): void {
+  /** With one possible drinker nothing is asked, as with only the character on the field. */
+  private drink({ thing, on }: Medicine): void {
+    if (!this.actor) return;
+    const goals = drinkersOf(on, this.all, this.guest);
+    if (goals.length === 0) return this.tell(on === "fallen" ? "Không có ai cần hồi sinh." : "Không có ai dùng được vật phẩm này.");
+    if (goals.length === 1) return this.give(thing.id, goals[0]!);
+    this.aiming = { kind: "item", thing: thing.id, goals };
+    this.arena?.mark(goals);
+    this.bar?.ask("item", "Chọn người dùng vật phẩm");
+  }
+  private give(thing: number, target: number): void {
     const { actor } = this;
     if (!actor) return;
-    this.drinks = [...this.drinks, { place: actor.place, thing }];
-    this.order({ tid: actor.place, action: Action.item, id: thing, level: NOBODY });
+    this.drinks = [...this.drinks, { place: actor.place, target, thing }];
+    this.order({ tid: target, action: Action.item, id: thing, level: NOBODY });
   }
-  /** The bag is counted down only when the medicine really worked. */
+  /** The bag is counted down only when the item really worked. A refused one shows an empty deed on its user. */
   private countDrinks({ rounds }: Script): void {
-    for (const { place, thing } of this.drinks) {
-      const worked = rounds.flat().some(({ from, to, act, target }) => act === DRINK && from === place && to === place && (Number(target.rHp ?? 0) > 0 || Number(target.rMp ?? 0) > 0));
-      if (worked) this.session.tookMedicine(thing);
-    }
+    const deeds = rounds.flat();
+    for (const { place, target, thing } of this.drinks) if (deeds.some((deed) => worked(deed, place, target))) this.session.tookMedicine(thing);
     this.drinks = [];
   }
   private offerPets(): void {
@@ -176,7 +223,7 @@ export class Fight implements FightEvents {
     }));
     this.aiming = undefined;
     this.arena?.mark([]);
-    this.bar?.offer(choices.length > 0 ? (now ? "Chọn pet vào thay" : "Chọn pet ra trận") : "Không có pet nào khác để ra trận", choices, () => this.ask(actor));
+    this.bar?.offer("pet", choices.length > 0 ? (now ? "Chọn pet vào thay" : "Chọn pet ra trận") : "Không có pet nào khác để ra trận", choices, () => this.ask(actor));
   }
   /** The pet on the field leaves in this round, so it only stands by. The server still waits for a word for it. */
   private swap(pet: number): void {
@@ -189,12 +236,17 @@ export class Fight implements FightEvents {
     const { actor, aiming } = this;
     const other = this.all.find(({ about }) => about.place === place);
     if (!actor || !other) return;
-    if (aiming && aiming !== "catch") {
-      if (mayAim(aiming.target, actor, other, this.guest)) this.order({ tid: place, action: Action.skill, id: aiming.id, level: aiming.level });
+    if (aiming?.kind === "skill") {
+      const { skill } = aiming;
+      if (mayAim(skill.target, actor, other, this.guest)) this.order({ tid: place, action: Action.skill, id: skill.id, level: skill.level });
+      return;
+    }
+    if (aiming?.kind === "item") {
+      if (aiming.goals.includes(place)) this.give(aiming.thing, place);
       return;
     }
     if (isOurs(place, this.guest) || !other.alive) return;
-    this.order({ tid: place, action: aiming === "catch" ? Action.catch : Action.attack, id: NOBODY, level: NOBODY });
+    this.order({ tid: place, action: aiming ? Action.catch : Action.attack, id: NOBODY, level: NOBODY });
   }
   /** Does the last thing again; a plain blow when the mana or the target is missing. */
   private repeat(actor: Fighter): void {
@@ -221,8 +273,11 @@ export class Fight implements FightEvents {
     this.rest();
     this.session.order(orders).catch((error: unknown) => { this.tell(wordsOf(error)); if (this.arena?.idle) this.newRound(); });
   }
-  private setAuto(on: boolean): void {
-    this.auto = on;
+  get auto(): boolean { return this.isAuto; }
+  setAuto(on: boolean): void {
+    this.isAuto = on;
+    this.bar?.setAuto(on);
+    this.onAuto(on);
     if (on && this.actor) this.repeat(this.actor);
   }
   private countDown(seconds: number): void {
@@ -260,16 +315,25 @@ export class Fight implements FightEvents {
   }
   private stop(goOn = false): void {
     this.rest();
+    this.scene.onLook = () => undefined;
     this.bar?.remove();
     this.bar = undefined;
     if (this.arena) this.scene.closeArena(goOn);
     this.arena = undefined;
   }
-  private stateIcon(id: string): string | undefined {
+  private stateRow(id: string): StateRow | undefined {
     const number = Number(id);
-    const icon = this.words.states[number > LONG_STATE ? Math.floor(number / 10_000) : number]?.[1];
+    return this.words.states[number > LONG_STATE ? Math.floor(number / 10_000) : number];
+  }
+  private stateIcon(id: string): string | undefined {
+    const icon = this.stateRow(id)?.[1];
     return icon ? `/art/icons/${icon}` : undefined;
   }
 }
 /** Larger numbers carry the turn in their last four digits. */
 const LONG_STATE = 10_000_000;
+const SIGNS = ["rSp", "buffAdd", "buffColDel", "hHp", "hMp"] as const;
+function worked({ from, to, act, target }: Deed, user: number, goal: number): boolean {
+  if (act !== DRINK || from !== user || to !== goal) return false;
+  return to !== user || Number(target.rHp ?? 0) > 0 || Number(target.rMp ?? 0) > 0 || SIGNS.some((sign) => Boolean(target[sign]));
+}

@@ -1,0 +1,107 @@
+/** The chat box, bottom left: channels on top, the lines, and below them the bar to write in. */
+import "./chatBox.css";
+import { FACES, type Line, type OpenRoom, type Room } from "../game/chat.ts";
+import type { Session } from "../game/session.ts";
+import { attempt } from "./ask.ts";
+import { make } from "./dom.ts";
+
+type Shown = "all" | Room;
+const TABS: readonly (readonly [shown: Shown, name: string])[] = [["all", "Toàn Bộ"], ["world", "Thế Giới"], ["local", "Hiện tại"], ["guild", "Bang Hội"], ["team", "Nhóm"], ["whisper", "Mật Ngữ"], ["system", "Hệ thống"], ["event", "Sự việc"]];
+const NAMES = new Map(TABS);
+const WRITE: readonly OpenRoom[] = ["local", "world", "guild", "team"];
+/** The server takes one line in this time. */
+const PAUSE = 1100;
+const LONGEST = 100;
+const HEIGHTS = [120, 190, 300] as const;
+const NEAR_END = 24;
+const small = matchMedia("(max-width: 959px), (max-height: 480px)");
+
+function tool(className: string, name: string, words: string, act: () => void): HTMLButtonElement {
+  const element = make("button", className, words);
+  Object.assign(element, { type: "button", ariaLabel: name, title: name });
+  element.addEventListener("click", act);
+  return element;
+}
+
+export function showChat(ui: HTMLElement, session: Session, tell: (words: string) => void): void {
+  let shown: Shown = "all";
+  let room: OpenRoom = "local";
+  let size = 1;
+  let locked = false;
+  let cleared: Line | undefined;
+  let last = -PAUSE;
+  const lines = make("div", "chat-lines");
+  lines.role = "log";
+  lines.tabIndex = 0;
+  const draw = (): void => {
+    const atEnd = lines.scrollHeight - lines.scrollTop - lines.clientHeight < NEAR_END;
+    const from = cleared ? session.said.indexOf(cleared) + 1 : 0;
+    lines.replaceChildren(...session.said.slice(from).filter((line) => shown === "all" || line.room === shown).map(({ room: channel, who, words }) => {
+      const line = make("p", "", make("b", "", `[${NAMES.get(channel)}] `), ...(who ? [make("strong", "", `${who}: `)] : []), words);
+      line.dataset.room = channel;
+      return line;
+    }));
+    if (!locked && atEnd) lines.scrollTop = lines.scrollHeight;
+  };
+  const heads = TABS.map(([name, words]) => {
+    const head = tool("", words, words, () => {
+      shown = name;
+      heads.forEach((other, index) => { other.ariaPressed = String(TABS[index]![0] === shown); });
+      draw();
+      lines.scrollTop = lines.scrollHeight;
+    });
+    head.ariaPressed = String(name === shown);
+    return head;
+  });
+  const resize = (step: number): void => {
+    size = Math.min(HEIGHTS.length - 1, Math.max(0, size + step));
+    lines.style.height = `${HEIGHTS[size]}px`;
+    lines.scrollTop = lines.scrollHeight;
+  };
+  const lock = tool("chat-tool lock", "Ngừng cuộn", "", () => {
+    locked = !locked;
+    lock.ariaPressed = String(locked);
+    if (!locked) lines.scrollTop = lines.scrollHeight;
+  });
+  lock.ariaPressed = "false";
+  const sheet = make("div", "chat-sheet", make("div", "chat-head", make("div", "chat-tabs", ...heads), tool("chat-tool", "Xóa khung chat", "×", () => { cleared = session.said.at(-1); draw(); }), lock), lines,
+    make("div", "chat-foot", tool("chat-tool", "Mở rộng khung chat", "+", () => resize(1)), tool("chat-tool", "Thu nhỏ khung chat", "−", () => resize(-1))));
+
+  const word = Object.assign(make("input"), { type: "text", maxLength: LONGEST, placeholder: "Nhập nội dung rồi bấm Enter", ariaLabel: "Nội dung chat", autocomplete: "off", enterKeyHint: "send" } as const);
+  const rooms = make("div", "chat-rooms");
+  rooms.hidden = true;
+  const channel = tool("chat-room", "Kênh đang nói", "", () => { rooms.hidden = !rooms.hidden; faces.hidden = true; });
+  const choose = (next: OpenRoom): void => { room = next; channel.textContent = `${NAMES.get(next)} ↑`; rooms.hidden = true; };
+  rooms.append(...WRITE.map((name) => tool("", NAMES.get(name)!, NAMES.get(name)!, () => { choose(name); word.focus(); })));
+  const faces = make("div", "chat-faces", ...Object.entries(FACES).map(([code, face]) => tool("", code, face, () => { word.setRangeText(`${code} `, word.selectionStart ?? word.value.length, word.selectionEnd ?? word.value.length, "end"); faces.hidden = true; word.focus(); })));
+  faces.hidden = true;
+  const send = Object.assign(make("button", "chat-send", "Gửi"), { type: "submit" } as const);
+  const form = make("form", "chat-bar", channel, word, send, tool("chat-face", "Biểu cảm", "🙂", () => { faces.hidden = !faces.hidden; rooms.hidden = true; }));
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const words = word.value.trim();
+    if (!words) return word.blur();
+    if (performance.now() - last < PAUSE) return tell("Bạn nói nhanh quá, đợi một giây nhé.");
+    last = performance.now();
+    word.value = "";
+    void attempt(session, tell, session.say(room, words), "Chưa gửi được lời nhắn.");
+  });
+  const body = make("div", "chat-body", sheet, form, rooms, faces);
+  const fold = tool("chat-fold", "Ẩn khung chat", "", () => open(body.hidden === true));
+  const open = (on: boolean): void => {
+    body.hidden = !on;
+    fold.ariaExpanded = String(on);
+    fold.ariaLabel = fold.title = on ? "Ẩn khung chat" : "Hiện khung chat";
+    if (on) { draw(); lines.scrollTop = lines.scrollHeight; }
+  };
+  const box = make("aside", "chat", body, fold);
+  box.ariaLabel = "Khung chat";
+  small.addEventListener("change", () => open(!small.matches));
+  session.chatChanged.add(draw);
+  /** Enter starts to write, as in the original. */
+  addEventListener("keydown", ({ key, target }) => { if (key === "Enter" && target === document.body && !body.hidden) word.focus(); });
+  ui.append(box);
+  choose(room);
+  resize(0);
+  open(!small.matches);
+}

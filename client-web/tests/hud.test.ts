@@ -1,0 +1,33 @@
+import { expect, test } from "vitest";
+import { AURA_CHANGES, leftOf } from "../src/game/auras.ts";
+import { keep, saidOf, whisperIn, whisperOf } from "../src/game/chat.ts";
+import { nextRow, quickAt, settingsFor } from "../src/game/quick.ts";
+
+test("a message shows its channel, its writer and no HTML", () => {
+  expect(saidOf({ name: "An", channelId: 1, msg: "<b>chào</b> /smile" })).toEqual({ room: "world", who: "An", words: "chào 🙂" });
+  expect(whisperOf({ text: "ê", sourceId: 5, sourceName: "An", targetName: "Bình" }, "5").who).toBe("Bạn nói với Bình");
+});
+test("empty lines are not kept and old lines go", () => {
+  const line = { room: "system", who: "", words: "x" } as const;
+  expect(keep([], { ...line, words: "" })).toEqual([]);
+  expect(keep(Array.from({ length: 200 }, () => line), line)).toHaveLength(200);
+});
+test("a whisper needs a name and words", () => {
+  expect(whisperIn("/w An chào bạn")).toBe("An chào bạn");
+  expect(whisperIn("/w An")).toBeUndefined();
+  expect(whisperIn("chào")).toBeUndefined();
+});
+test("effects come, change and go", () => {
+  const all = AURA_CHANGES.initLongBuff!(new Map(), { 3: { id: 3, bid: 40, type: 1, battleLeft: 9 } });
+  expect(leftOf(all.get(3)!, 0)).toBe("còn 9 trận");
+  const more = AURA_CHANGES.upLongBuff!(all, { id: 4, bid: 41, type: 2, ineffectiveTime: 5_400_000 });
+  expect(leftOf(more.get(4)!, 0)).toBe("còn 1 giờ 30 phút");
+  expect(AURA_CHANGES.delBuff!(more, 3).size).toBe(1);
+});
+test("quick places use the settings of the original", () => {
+  expect(quickAt({ st3: 52, sid3: 100 }, 3)).toEqual({ kind: "skill", id: 100 });
+  expect(quickAt({ st3: 29, sid3: 0 }, 3)).toBeUndefined();
+  expect(settingsFor(12, { kind: "item", id: 1 })).toEqual([["st12", 29], ["sid12", 1]]);
+  expect(settingsFor(12, undefined)).toEqual([["sid12", 0]]);
+  expect(nextRow(0, -1)).toBe(2);
+});

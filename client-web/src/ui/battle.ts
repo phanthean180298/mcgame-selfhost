@@ -1,78 +1,101 @@
-/** The orders of a fight: skills and plain actions, the time left, and the choice after a defeat. Plain HTML over the stage. */
-import type { Skill } from "../game/battle.ts";
-import { make } from "./dom.ts";
-import { button, panel, slot, type Quality } from "./frame.ts";
+/** The orders of a fight in the places of the original: a column at the right edge, the countdown in the middle, and a small window beside the column for skills, medicine and pets. */
 import "./battle.css";
+import type { Looked, Report } from "../world/arena.ts";
+import { number } from "./data.ts";
+import { make } from "./dom.ts";
+import { button, panel, slot, tabs, type Quality } from "./frame.ts";
 
 export type Plain = "attack" | "defend" | "item" | "pet" | "catch" | "escape";
-export interface Turn { readonly who: string; readonly skills: readonly Skill[]; readonly mana: number; readonly hero: boolean }
-/** A medicine or a pet that can be chosen instead of a skill. */
+export type Command = Plain | "skill" | "position";
+export interface Turn { readonly who: string; readonly hero: boolean }
+/** A skill, a medicine or a pet in the small window. */
 export interface Choice { readonly name: string; readonly note: string; readonly picture: string; readonly quality: Quality; readonly count: number; readonly barred: boolean; readonly choose: () => void }
-export interface BarEvents { skill(skill: Skill): void; plain(action: Plain): void; auto(on: boolean): void }
+export interface BarEvents { command(name: Command): void; auto(on: boolean): void; report(): readonly Side[] }
+export interface Line extends Report { readonly effects: readonly string[] }
+export interface Side { readonly name: string; readonly lines: readonly Line[] }
 
-const PLAIN: readonly (readonly [Plain, string])[] = [["attack", "Đánh"], ["defend", "Thủ"], ["item", "Vật phẩm"], ["pet", "Đổi pet"], ["catch", "Bắt pet"], ["escape", "Chạy"]];
-const FOR_PETS: ReadonlySet<Plain> = new Set(["attack", "defend", "item"]);
+const COMMANDS: readonly (readonly [Command, string])[] = [
+  ["attack", "Tấn công"], ["defend", "Phòng ngự"], ["skill", "Kỹ năng"], ["catch", "Bắt"], ["pet", "Pet"], ["position", "Vị trí"], ["item", "Vật phẩm"], ["escape", "Bỏ chạy"],
+];
+const HERO_ONLY: ReadonlySet<Command> = new Set(["catch", "pet"]);
 const LAST_SECONDS = 9;
+const LOOK_GAP = 14;
+
+function word(words: string, press: () => void): HTMLButtonElement {
+  const element = make("button", "word-btn", words);
+  element.type = "button";
+  element.addEventListener("click", press);
+  return element;
+}
+const meter = (kind: string, now: number, most: number): HTMLElement => {
+  const fill = make("i");
+  fill.style.scale = `${most > 0 ? Math.min(1, now / most) : 0} 1`;
+  return make("p", `meter ${kind}`, fill, make("span", "", `${number.format(now)}/${number.format(most)}`));
+};
 
 export class BattleBar {
   private readonly clock = make("output", "clock");
-  private readonly hint = make("p", "hint");
-  private readonly skills = make("div", "skills");
-  private readonly actions = make("div", "actions");
+  private readonly hint = make("p", "fight-hint");
+  private readonly head = make("h2", "", "Nhân vật");
+  private readonly looked = make("div", "looked");
+  private readonly buttons = new Map<Command, HTMLButtonElement>();
   private readonly auto: HTMLButtonElement;
-  readonly element: HTMLElement;
+  private readonly element: HTMLElement;
+  private offered: HTMLElement | undefined;
+  private report: HTMLElement | undefined;
 
-  constructor(ui: HTMLElement, private readonly events: BarEvents) {
-    this.auto = button("Tự động", "plain", () => {
-      const on = this.auto.ariaPressed !== "true";
-      this.auto.ariaPressed = String(on);
-      events.auto(on);
-    });
-    this.auto.ariaPressed = "false";
+  constructor(private readonly ui: HTMLElement, events: BarEvents) {
+    for (const [name, words] of COMMANDS) this.buttons.set(name, word(words, () => events.command(name)));
+    this.auto = word("Auto", () => events.auto(this.auto.ariaPressed !== "true"));
     this.hint.role = "status";
-    this.element = make("section", "battle-bar", this.hint, this.skills, make("div", "row", this.actions, this.auto));
+    this.element = make("section", "battle-bar", make("div", "orders", this.head, ...this.buttons.values(), this.auto), word("Thông tin", () => this.tellReport(events.report())));
     this.element.ariaLabel = "Lệnh chiến đấu";
-    ui.append(this.clock, this.element);
+    this.looked.hidden = true;
+    ui.append(this.clock, this.hint, this.looked, this.element);
+    this.setAuto(false);
     this.rest();
   }
 
   setAuto(on: boolean): void { this.auto.ariaPressed = String(on); }
-  turn({ who, skills, mana, hero }: Turn): void {
+  turn({ who, hero }: Turn): void {
+    this.closeOffer();
+    this.head.textContent = hero ? "Nhân vật" : "Pet";
     this.hint.textContent = `Lượt của ${who}`;
-    this.skills.replaceChildren(...skills.map((skill) => {
-      const place = slot({ name: `${skill.name}, tốn ${skill.mp} mana`, picture: skill.icon, quality: "common", count: 1 }, () => this.events.skill(skill));
-      place.title = `${skill.name} (${skill.mp} mana)`;
-      place.disabled = skill.mp > mana;
-      place.append(make("small", "", skill.name));
-      place.dataset.skill = String(skill.id);
-      return place;
-    }));
-    this.actions.replaceChildren(...PLAIN.filter(([name]) => hero || FOR_PETS.has(name)).map(([name, words]) => button(words, name === "attack" ? "main" : "plain", () => this.events.plain(name))));
-    this.skills.hidden = skills.length === 0;
+    for (const [name, element] of this.buttons) { element.disabled = false; element.hidden = !hero && HERO_ONLY.has(name); }
+    this.light("attack");
   }
-  /** Puts medicines or pets where the skills stand, with a way back. */
-  offer(words: string, choices: readonly Choice[], back: () => void): void {
+  /** The chosen order is orange. */
+  private light(name: Command | undefined): void { for (const [other, element] of this.buttons) element.ariaPressed = String(other === name); }
+  offer(name: Command, words: string, choices: readonly Choice[], back: () => void): void {
+    this.closeOffer();
+    this.light(name);
     this.hint.textContent = words;
-    this.skills.hidden = choices.length === 0;
-    this.skills.replaceChildren(...choices.map(({ name, note, picture, quality, count, barred, choose }) => {
-      const place = slot({ name: `${name}, ${note}`, picture, quality, count }, choose);
-      place.title = `${name} (${note})`;
+    const places = choices.map(({ name: what, note, picture, quality, count, barred, choose }) => {
+      const place = slot({ name: `${what}, ${note}`, picture, quality, count }, choose);
+      place.title = `${what} (${note})`;
       place.disabled = barred;
-      place.append(make("small", "", note));
-      return place;
-    }));
-    this.actions.replaceChildren(button("Quay lại", "plain", back));
-    (this.skills.querySelector<HTMLButtonElement>("button:enabled") ?? this.actions.querySelector("button"))?.focus();
+      return make("div", "offer-line", place, make("span", "", what, make("small", "", note)));
+    });
+    this.offered = panel(COMMANDS.find(([other]) => other === name)![1], back, ...(places.length > 0 ? [make("div", "offer-list", ...places)] : [make("p", "", words)]));
+    this.offered.classList.add("offer");
+    this.ui.append(this.offered);
+    (this.offered.querySelector<HTMLButtonElement>(".slot:enabled") ?? this.offered.querySelector<HTMLElement>(".close"))!.focus({ preventScroll: true });
   }
-  ask(words: string, chosen?: number): void {
+  private closeOffer(): void {
+    this.offered?.remove();
+    this.offered = undefined;
+  }
+  ask(name: Command, words: string): void {
+    this.closeOffer();
+    this.light(name);
     this.hint.textContent = words;
-    for (const place of this.skills.children) (place as HTMLElement).ariaPressed = String((place as HTMLElement).dataset.skill === String(chosen));
   }
-  /** While the round is played only the automatic button stays. */
+  /** While the round is played only the automatic button works. */
   rest(): void {
+    this.closeOffer();
     this.hint.textContent = "";
-    this.skills.hidden = true;
-    this.actions.replaceChildren();
+    this.light(undefined);
+    for (const element of this.buttons.values()) element.disabled = true;
     this.time(undefined);
   }
   time(seconds: number | undefined): void {
@@ -80,9 +103,29 @@ export class BattleBar {
     this.clock.textContent = String(seconds ?? "");
     this.clock.classList.toggle("last", (seconds ?? 0) <= LAST_SECONDS);
   }
+  /** The box below the fighter under the mouse. */
+  look(who: Looked | undefined): void {
+    this.looked.hidden = !who;
+    if (!who) return;
+    const { about, hp, mp, x, y } = who;
+    this.looked.replaceChildren(make("b", "", `${about.name} · Cấp: ${about.level}`), meter("hp", hp, about.hpMax), ...(about.mpMax > 0 ? [meter("mp", mp, about.mpMax)] : []));
+    const [width, height] = [this.looked.offsetWidth, this.looked.offsetHeight];
+    this.looked.style.translate = `${Math.max(4, Math.min(innerWidth - width - 4, x - width / 2))}px ${Math.min(innerHeight - height - 4, y + LOOK_GAP)}px`;
+  }
+  private tellReport(sides: readonly Side[]): void {
+    const open = this.report;
+    this.report?.remove();
+    this.report = undefined;
+    if (open) return;
+    const line = ({ about, hp, mp, effects }: Line): HTMLElement =>
+      make("div", "well fighter-line", make("b", "", `${about.name} · Cấp ${about.level}`), meter("hp", hp, about.hpMax), ...(about.mpMax > 0 ? [meter("mp", mp, about.mpMax)] : []), make("small", "soft", effects.join(", ") || "Không có hiệu ứng"));
+    this.report = panel("Thông tin", () => { this.report?.remove(); this.report = undefined; }, tabs(sides.map(({ name, lines }) => ({ name, body: make("div", "fighter-list", ...lines.map(line)) }))));
+    this.report.classList.add("fight-report");
+    this.ui.append(this.report);
+    this.report.querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });
+  }
   remove(): void {
-    this.element.remove();
-    this.clock.remove();
+    for (const element of [this.element, this.clock, this.hint, this.looked, this.offered, this.report]) element?.remove();
   }
 }
 

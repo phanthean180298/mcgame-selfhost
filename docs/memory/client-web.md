@@ -159,7 +159,7 @@ Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh v
 
 - Phan: ít người đọc cốt truyện, nên bảng NPC dạng dọc (rộng 330), lời kể 12 px và cắt còn 4 dòng, bấm vào để đọc hết. Hai nút luôn nằm dưới cùng.
 - Phan: hàng icon dưới quá rộng. Icon còn 73%, chữ 11 px; vùng bấm vẫn cao 44.
-- Trong trận: nút Vật phẩm và Đổi pet (`src/game/aids.ts`, `src/fight.ts`). Máy chủ chỉ hồi cho người dùng thuốc và không báo túi, nên client tự trừ khi hành động số 7 thật sự hồi HP hoặc MP. Số hồi lấy từ mã máy chủ vào `data/potions.json`.
+- Trong trận: nút Vật phẩm và Pet (`src/game/aids.ts`, `src/fight.ts`). Máy chủ không báo túi, nên client tự trừ khi hành động số 7 thật sự hồi HP hoặc MP. Số hồi lấy từ mã máy chủ vào `data/potions.json`.
 - Máy chủ cũng đã kiểm tra luật cấp khi gọi pet giữa trận (57cdf3d6).
 - Dung lượng: hình người và quái gốc 140 MB, bản đóng gói đủ nét 275 MB (WebP không mất nét). Thử `cwebp -m 6 -sharp_yuv -q 82 -alpha_q 90` trên một mẫu nhỏ còn khoảng 31%.
 
@@ -178,3 +178,21 @@ Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh v
 - Nút PK gọi `uif("apvp", bật, false)`; trạng thái lúc vào game nằm ở `interfaceData.apvp`. Bật thì hỏi lại một lần (bản gốc không hỏi). Cách chơi, Xếp hạng, Thiết lập và Trợ giúp chưa có bảng.
 - Hàng dưới: 11 nút gốc đã làm nét, chữ nằm trong hình; icon 88% để đọc được chữ.
 - `isExact` trong `lighter.ts` phải đi qua từng khối của tệp WebP, vì hình của ta có hồ sơ màu đứng trước.
+
+## Bố cục gốc trên màn hình chính và trong trận (25/12)
+
+Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ, theo hình mẫu gửi lúc 15:30. Mọi khung vẽ bằng CSS, không dùng thêm ảnh.
+
+| Tệp | Việc |
+| --- | --- |
+| `src/ui/portraits.ts` | Góc trái trên: nhân vật (192x57 điểm), pet (179x46), hiệu ứng kéo dài. Nút chữ thập gọi `fullHpRecoverByItem` / `fullMpRecoverByItem` |
+| `src/ui/sideMenu.ts` | Cột nút bên phải, gập được. Chỉ Auto chạy, các nút khác báo "chưa có trong bản mới" |
+| `src/ui/chatBox.ts`, `src/game/chat.ts` | Khung chat. Tin là chữ thuần, không dùng innerHTML. Biểu cảm gửi bằng mã gốc (`/smile`) |
+| `src/ui/quickBar.ts`, `src/game/quick.ts` | 3 hàng 10 ô, phím 1 đến 0. Lưu bằng `uif` với tên `st{n}` và `sid{n}` như bản gốc. Bấm ô trống để đặt, nhấn giữ hoặc bấm chuột phải để đổi |
+| `src/ui/battle.ts` | Cột lệnh, đếm giờ, ô máu khi chỉ chuột vào, bảng Thông tin |
+| `src/game/auras.ts` | `initLongBuff`, `upLongBuff`, `delBuff` |
+
+- `say`, `wisper`, `full…RecoverByItem`, `delBuffClient` không có câu trả lời khi thành công, nên `Session.hint` coi im lặng 2 giây là được.
+- Vật phẩm trong trận chọn được người dùng (`drinkersOf` trong `src/game/aids.ts`). Danh sách `SPECIAL` phải khớp với `battle_items.go`.
+- Lệnh Vị trí (-80): máy chủ chưa xử lý và sẽ đánh thường, nên client chỉ báo chưa có.
+- Màn hình nhỏ: chat và cột phải gập sẵn; điện thoại dọc để cột lệnh dưới sân đấu vì bên cạnh không còn chỗ.

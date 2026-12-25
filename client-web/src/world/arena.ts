@@ -22,6 +22,8 @@ const SHIFT = 375;
 const CLOSE = 60;
 const STEP_ASIDE = 30;
 const FADE = 1;
+/** On an upright phone the orders lie below, so the field stands higher. */
+const UPRIGHT = 0.4;
 const TITLE_TIME = 1000;
 const HURRY = 3;
 /** What a fighter does, by the numbers of the original. */
@@ -30,9 +32,35 @@ const Act = {
   caught: 10160, escaped: 10170, relive: 12000, position: 14000, recall: 15000, summon: 16000, recalled: 17000, summoned: 18000, defended: 19000,
 } as const;
 
+export interface Looked { readonly about: Fighter; readonly hp: number; readonly mp: number; readonly x: number; readonly y: number }
+
+export interface Report { readonly about: Fighter; readonly hp: number; readonly mp: number; readonly states: readonly string[] }
+
+/** The green ground of a fight with its ring of square spirals. */
+const [CIRCLE, RING, FLAT, SPIRALS] = [290, 27, 0.5, 34];
+function fightCircle(): Graphics {
+  const drawing = new Graphics().circle(0, 0, CIRCLE).fill({ color: "#0a7a5e", alpha: 0.42 });
+  /** One spiral in a square of side 1, from the inner edge outwards. */
+  const spiral = [[0, 0], [0, 1], [0.8, 1], [0.8, 0.25], [0.3, 0.25], [0.3, 0.65], [0.52, 0.65]] as const;
+  for (let index = 0; index < SPIRALS; index += 1) {
+    const at = (along: number, out: number): readonly [number, number] => {
+      const turn = ((index + along) / SPIRALS) * Math.PI * 2;
+      const far = CIRCLE + 6 + out * RING;
+      return [Math.cos(turn) * far, Math.sin(turn) * far];
+    };
+    spiral.forEach(([along, out], step) => (step === 0 ? drawing.moveTo(...at(along, out)) : drawing.lineTo(...at(along, out))));
+    drawing.moveTo(...at(0.8, 0)).lineTo(...at(1, 0));
+  }
+  drawing.stroke({ color: "#0b4a4a", alpha: 0.55, width: 6 });
+  drawing.scale.y = FLAT;
+  drawing.position.set(WIDTH / 2, HEIGHT * 0.56);
+  return drawing;
+}
+
 export class Arena extends Container {
-  private readonly dark = new Graphics().rect(0, 0, 1, 1).fill({ color: "#04141c", alpha: 0.62 });
+  private readonly dark = new Graphics().rect(0, 0, 1, 1).fill({ color: "#04141c", alpha: 0.28 });
   private readonly field = new Container({ sortableChildren: true });
+  private readonly circle = fightCircle();
   private readonly title = new Text({ text: "", style: { fontFamily: "Nunito", fontSize: 30, fontWeight: "900", fill: "#ffe98a", stroke: { color: "#0a3a44", width: 5, join: "round" } }, resolution: 2 });
   private readonly fighters = new Map<number, FighterView>();
   private titleLeft = 0;
@@ -45,6 +73,8 @@ export class Arena extends Container {
     super();
     this.title.anchor.set(0.5);
     this.title.position.set(WIDTH / 2, 70);
+    this.circle.zIndex = -1;
+    this.field.addChild(this.circle);
     this.addChild(this.dark, this.field, this.title);
     opening.fighters.forEach((one) => this.add(one));
     ticker.add(this.update, this);
@@ -52,6 +82,8 @@ export class Arena extends Container {
 
   get idle(): boolean { return this.waiting === 0; }
   get standing(): readonly Standing[] { return [...this.fighters.values()].map(({ fighter, alive }) => ({ about: fighter, alive })); }
+  /** Everybody with what is left of them, for the information window. */
+  get report(): readonly Report[] { return [...this.fighters.values()].filter(({ gone }) => !gone).map(({ fighter, hp, mp, stateIds }) => ({ about: fighter, hp, mp, states: stateIds })); }
   manaOf(place: number): number { return this.fighters.get(place)?.mp ?? 0; }
   lifeOf(place: number): number { return this.fighters.get(place)?.hp ?? 0; }
   mark(places: readonly number[]): void { for (const [place, view] of this.fighters) view.marked = places.includes(place); }
@@ -62,15 +94,25 @@ export class Arena extends Container {
     this.dark.setSize(width, height);
     this.field.scale.set(scale);
     this.title.scale.set(scale);
-    this.field.position.set((width - WIDTH * scale) / 2, (room - HEIGHT * scale) / 2);
+    this.field.position.set((width - WIDTH * scale) / 2, (room - HEIGHT * scale) * (height > width ? UPRIGHT : 0.5));
     this.title.position.set(width / 2, this.field.y + 70 * scale);
   }
   tap(x: number, y: number): void {
-    const hit = [...this.fighters.values()].filter((view) => view.visible && view.getBounds().containsPoint(x, y)).sort((one, two) => {
+    const hit = this.at(x, y);
+    if (hit) this.onPick(hit.fighter.place);
+  }
+  /** Who stands under the mouse, with the place of the feet on the screen. */
+  look(x: number, y: number): Looked | undefined {
+    const view = this.at(x, y);
+    if (!view) return undefined;
+    const { x: left, y: top } = view.getGlobalPosition();
+    return { about: view.fighter, hp: view.hp, mp: view.mp, x: left, y: top };
+  }
+  private at(x: number, y: number): FighterView | undefined {
+    return [...this.fighters.values()].filter((view) => view.visible && view.getBounds().containsPoint(x, y)).sort((one, two) => {
       const far = (view: FighterView): number => { const { x: left, y: top } = view.getGlobalPosition(); return Math.hypot(left - x, top - y); };
       return far(one) - far(two);
     })[0];
-    if (hit) this.onPick(hit.fighter.place);
   }
   /** Plays what the server decided. Rounds that arrive meanwhile wait, and then run faster. */
   run(script: Script): Promise<void> {

@@ -51,6 +51,7 @@ export class FighterView extends Actor {
     this.fill();
   }
 
+  get stateIds(): readonly string[] { return [...this.states.keys()]; }
   get alive(): boolean { return this.hp > 0 && !this.gone; }
   set marked(on: boolean) { this.ring.visible = on; }
 

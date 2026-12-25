@@ -1,0 +1,16 @@
+/* 84 dots wide, a button every 28, as in the original. */
+#ui > .side-menu { position: absolute; right: env(safe-area-inset-right); top: calc(158px + env(safe-area-inset-top)); display: flex; align-items: center; pointer-events: none; }
+.side-menu > * { pointer-events: auto; }
+.side-list { display: grid; gap: 7px; padding: 7px 7px 7px 6px; border: 1.5px solid var(--cy); border-right: 0; border-radius: 12px 0 0 12px; background: rgb(24 78 98 / 0.62); box-shadow: 0 0 0 1px var(--cy-dark); }
+.word-btn { min-width: 76px; height: 24px; padding: 0 6px; border: 1.5px solid #49c9dc; border-radius: 5px; background: linear-gradient(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.05) 45%, transparent 46%), linear-gradient(#00706c, #00b79f 70%, #00d8b8); box-shadow: 0 0 0 1px var(--cy-dark); color: #fffa9a; font: 800 12.5px/1 "Nunito", sans-serif; text-shadow: var(--outline); cursor: pointer; white-space: nowrap; }
+.word-btn:hover { filter: brightness(1.18); }
+.word-btn:active { filter: brightness(0.8); }
+.word-btn:disabled { filter: grayscale(1) brightness(0.85); cursor: default; }
+.side-fold { position: relative; width: 14px; height: 30px; margin-right: 2px; padding: 0; border: 1.5px solid #49c9dc; border-radius: 5px; background: linear-gradient(90deg, #0a5f66, #12a39c); box-shadow: 0 0 0 1px var(--cy-dark); cursor: pointer; }
+.side-fold::before { content: ""; position: absolute; left: 50%; top: 50%; border: solid transparent; border-width: 5px 0 5px 6px; border-left-color: #fff6a0; translate: -50% -50%; }
+.side-fold[aria-expanded="false"]::before { rotate: 180deg; }
+.side-fold::after { content: ""; position: absolute; inset: -9px -4px -9px -26px; }
+@media (max-width: 959px) and (min-height: 481px) { #ui > .side-menu { top: calc(292px + env(safe-area-inset-top)); } }
+@media (max-height: 480px) { #ui > .side-menu { top: calc(112px + env(safe-area-inset-top)); } .side-list { grid-template-columns: 1fr 1fr; } }
+@media (pointer: coarse) { .side-menu .word-btn { height: 34px; } }
+#ui:has(> .battle-bar) > .side-menu { display: none; }

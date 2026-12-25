@@ -3,7 +3,7 @@ import { Application, Assets, Container, Sprite, Texture } from "pixi.js";
 import type { MapEvents, Route, Session, Someone } from "../game/session.ts";
 import type { Opening } from "../game/battle.ts";
 import { Actor } from "./actor.ts";
-import { Arena } from "./arena.ts";
+import { Arena, type Looked } from "./arena.ts";
 import { Ground, type Point } from "./ground.ts";
 import { wayTo } from "../game/quests.ts";
 import { roads } from "../ui/data.ts";
@@ -56,6 +56,7 @@ export class Scene implements MapEvents {
   private goal: Goal | undefined;
   private someoneAhead: string | undefined;
   private arena: Arena | undefined;
+  onLook: (who: Looked | undefined) => void = () => undefined;
   private lookedAt: Point = [0, 0];
   private sinceLook = 0;
   session: Session | undefined;
@@ -71,6 +72,8 @@ export class Scene implements MapEvents {
     this.world.addChild(this.floor, this.back, this.crowd, this.front);
     this.app.stage.addChild(this.world);
     this.app.canvas.addEventListener("pointerdown", (event) => this.tap(event));
+    this.app.canvas.addEventListener("pointermove", (event) => { if (event.pointerType === "mouse") this.look(event); });
+    this.app.canvas.addEventListener("pointerleave", () => this.onLook(undefined));
     this.app.ticker.add(({ deltaMS }) => this.update(Math.min(deltaMS / 1000, LONGEST_STEP)));
   }
 
@@ -210,11 +213,20 @@ export class Scene implements MapEvents {
     if (thing.sheet.includes(GATE)) this.gates = [...this.gates, { thing, view }];
   }
 
+  /** Tells who stands under the mouse in a fight. */
+  private look(event: PointerEvent): void {
+    if (!this.arena) return;
+    const box = this.app.canvas.getBoundingClientRect();
+    this.onLook(this.arena.look(event.clientX - box.left, event.clientY - box.top));
+  }
   private tap(event: PointerEvent): void {
     const { me, ground, session } = this;
     if (!event.isPrimary) return;
     const box = this.app.canvas.getBoundingClientRect();
-    if (this.arena) return this.arena.tap(event.clientX - box.left, event.clientY - box.top);
+    if (this.arena) {
+      this.look(event);
+      return this.arena.tap(event.clientX - box.left, event.clientY - box.top);
+    }
     if (!me || !ground || !session) return;
     const spot = this.world.toLocal({ x: event.clientX - box.left, y: event.clientY - box.top });
     const goal: Point = [Math.round(spot.x), Math.round(spot.y)];

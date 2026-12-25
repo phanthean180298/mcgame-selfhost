@@ -1,0 +1,146 @@
+/** The bar for quick use of the original: ten places for skills and things, three rows of them, keys 1 to 0. It stays in a fight. */
+import "./quickBar.css";
+import { numberOf } from "../game/hero.ts";
+import { hindrance, useOf } from "../game/bag.ts";
+import { lying, Places } from "../game/items.ts";
+import { nextRow, quickAt, ROW, type Quick } from "../game/quick.ts";
+import type { Session } from "../game/session.ts";
+import type { Fight } from "../fight.ts";
+import { attempt } from "./ask.ts";
+import { itemRow, potions, skillBook, skillRow } from "./data.ts";
+import { make, wordsOf } from "./dom.ts";
+import { button, panel, slot, tabs, type Item } from "./frame.ts";
+import { see } from "./itemView.ts";
+
+/** Skills one can use in a fight have this kind. */
+const USABLE = 1;
+const LONG_PRESS = 500;
+const PLAIN = new Set(["one", "many"]);
+
+export class QuickBar {
+  private row = 0;
+  private turn = 0;
+  private picker: HTMLElement | undefined;
+  private shown: readonly (Quick | undefined)[] = [];
+  private readonly places = make("div", "quick-places");
+  private readonly page = make("output", "", "1");
+  private readonly auto = make("button", "word-btn");
+  private readonly draw = (): void => void this.redraw().catch((error: unknown) => console.warn(wordsOf(error)));
+
+  constructor(private readonly session: Session, private readonly fight: Fight, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
+    const step = (words: string, name: string, by: number): HTMLElement => {
+      const element = make("button", "quick-step", words);
+      Object.assign(element, { type: "button", ariaLabel: name });
+      element.addEventListener("click", () => { this.row = nextRow(this.row, by); this.draw(); });
+      return element;
+    };
+    this.auto.type = "button";
+    this.auto.addEventListener("click", () => fight.setAuto(!fight.auto));
+    fight.onAuto = (on) => { this.auto.textContent = on ? "Auto bật" : "Auto tắt"; this.auto.ariaPressed = String(on); };
+    fight.onAuto(fight.auto);
+    const inside = make("div", "quick-inside", this.places, make("div", "quick-page", step("↑", "Hàng trước", -1), this.page, step("↓", "Hàng sau", 1)), this.auto);
+    const fold = make("button", "side-fold");
+    Object.assign(fold, { type: "button", ariaLabel: "Ẩn hoặc hiện thanh dùng nhanh", ariaExpanded: "true" });
+    fold.addEventListener("click", () => { inside.hidden = !inside.hidden; fold.ariaExpanded = String(!inside.hidden); });
+    const bar = make("nav", "quick-bar", inside, fold);
+    bar.ariaLabel = "Thanh dùng nhanh";
+    ui.append(bar);
+    for (const changed of [session.settingsChanged, session.thingsChanged, session.skillsChanged]) changed.add(this.draw);
+    addEventListener("keydown", ({ key, target, repeat, ctrlKey, metaKey, altKey }) => {
+      if (repeat || ctrlKey || metaKey || altKey || !/^\d$/.test(key) || (target as Element).closest?.("input, textarea")) return;
+      this.press((Number(key) + ROW - 1) % ROW);
+    });
+    this.draw();
+  }
+
+  private async redraw(): Promise<void> {
+    const turn = ++this.turn;
+    this.page.textContent = String(this.row + 1);
+    const { session } = this;
+    const all = await Promise.all(Array.from({ length: ROW }, async (_, index): Promise<{ quick: Quick | undefined; item: Item | undefined }> => {
+      const saved = quickAt(session.settings, this.row * ROW + index + 1);
+      if (!saved) return { quick: undefined, item: undefined };
+      if (saved.kind === "item") {
+        const row = await itemRow(false, saved.id);
+        return { quick: saved, item: { name: row?.[0] ?? "", picture: row?.[1] ? `/art/icons/${row[1]}` : "", quality: "common", count: session.pileOf(saved.id).count } };
+      }
+      const id = await this.nowOf(saved.id);
+      const row = await skillRow(id);
+      return { quick: { kind: "skill", id }, item: { name: row?.[0] ?? "", picture: row?.[1] ? `/art/icons/${row[1]}` : "", quality: "common", count: 1 } };
+    }));
+    if (turn !== this.turn) return;
+    this.shown = all.map(({ quick }) => quick);
+    this.places.replaceChildren(...all.map(({ item }, index) => this.place(item, index)));
+  }
+  /** A skill that went up a level has another number. */
+  private async nowOf(id: number): Promise<number> {
+    const learned = new Set(this.session.learned.map((one) => one.id));
+    if (learned.has(id)) return id;
+    const family = (await skillBook(numberOf(this.session.self, "classId"))).find(([, , steps]) => steps.some(([step]) => step === id));
+    return family?.[2].findLast(([step]) => learned.has(step))?.[0] ?? id;
+  }
+  private place(item: Item | undefined, index: number): HTMLElement {
+    let held = 0;
+    let wasLong = false;
+    const long = (): void => { wasLong = true; this.pick(index); };
+    const element = slot(item, () => { if (!wasLong) this.press(index); wasLong = false; });
+    element.append(make("small", "", String((index + 1) % ROW)));
+    element.title = item ? `${item.name} (nhấn giữ hoặc bấm chuột phải để đổi)` : "Bấm để đặt chiêu hoặc vật phẩm";
+    element.classList.toggle("none", item?.count === 0);
+    element.addEventListener("contextmenu", (event) => { event.preventDefault(); if (!wasLong) this.pick(index); });
+    element.addEventListener("pointerdown", ({ pointerType }) => { wasLong = false; if (pointerType !== "mouse") held = window.setTimeout(long, LONG_PRESS); });
+    for (const end of ["pointerup", "pointerleave", "pointercancel"]) element.addEventListener(end, () => clearTimeout(held));
+    return element;
+  }
+
+  private press(index: number): void {
+    const quick = this.shown[index];
+    if (!quick) return this.pick(index);
+    if (this.fight.fighting) return this.fight.quick(quick);
+    if (quick.kind === "skill") return this.tell("Chiêu chỉ dùng được trong trận.");
+    void this.use(quick.id).catch((error: unknown) => this.tell(wordsOf(error)));
+  }
+  private async use(template: number): Promise<void> {
+    const { thing } = this.session.pileOf(template);
+    if (!thing) return this.tell("Đã hết vật phẩm này.");
+    const { row, item } = await see(thing);
+    const stop = hindrance(this.session.self, row[3], row[5]);
+    if (stop) return this.tell(stop);
+    if (!PLAIN.has(useOf(thing, row[6], row[7]) ?? "")) return this.tell(`Hãy mở túi để dùng ${item.name}.`);
+    await attempt(this.session, this.tell, this.session.use(thing.id, 1, false), "Chưa dùng được vật phẩm này.");
+  }
+
+  /** What may lie in a place: learned skills, and things that can be used. */
+  private pick(index: number): void {
+    this.closePicker();
+    const place = this.row * ROW + index + 1;
+    const [skills, things] = [make("div", "slots well"), make("div", "slots well")];
+    const put = (quick: Quick | undefined): void => {
+      this.closePicker();
+      void attempt(this.session, this.tell, this.session.setQuick(place, quick), "Chưa lưu được.");
+    };
+    const box = panel(`Ô nhanh ${(index + 1) % ROW}`, () => this.closePicker(), tabs([{ name: "Kỹ năng", body: skills }, { name: "Vật phẩm", body: things }]),
+      ...(this.shown[index] ? [make("div", "row", button("Bỏ trống", "plain", () => put(undefined)))] : []));
+    box.classList.add("quick-picker");
+    this.picker = box;
+    this.ui.append(box);
+    box.querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });
+    this.fill(skills, things, put).catch((error: unknown) => this.tell(wordsOf(error)));
+  }
+  private async fill(skills: HTMLElement, things: HTMLElement, put: (quick: Quick) => void): Promise<void> {
+    const { session } = this;
+    const named = (item: Item, quick: Quick): HTMLElement => { const element = slot(item, () => put(quick)); element.title = item.name; return element; };
+    const known = await Promise.all(session.learned.map(async ({ id }) => ({ id, row: await skillRow(id) })));
+    const usable = known.flatMap(({ id, row }) => (row?.[2] === USABLE ? [named({ name: row[0], picture: row[1] ? `/art/icons/${row[1]}` : "", quality: "common", count: 1 }, { kind: "skill", id })] : []));
+    skills.replaceChildren(...(usable.length > 0 ? usable : [make("p", "", "Chưa có chiêu chủ động nào.")]));
+    const drinks = await potions();
+    const kinds = new Map([...lying(session.things, Places.bag).values()].filter(({ equipment }) => !equipment).map((thing) => [thing.template, thing]));
+    const seen = await Promise.all([...kinds.values()].map(see));
+    const fit = seen.filter(({ thing, row }) => drinks[thing.template] || PLAIN.has(useOf(thing, row[6], row[7]) ?? ""));
+    things.replaceChildren(...(fit.length > 0 ? fit.map(({ thing, item }) => named({ ...item, count: session.pileOf(thing.template).count }, { kind: "item", id: thing.template })) : [make("p", "", "Trong túi không có vật phẩm dùng nhanh được.")]));
+  }
+  private closePicker(): void {
+    this.picker?.remove();
+    this.picker = undefined;
+  }
+}

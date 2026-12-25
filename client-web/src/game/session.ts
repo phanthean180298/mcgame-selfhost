@@ -4,9 +4,12 @@ import { md5 } from "../net/md5.ts";
 import { progressOf, type Progress } from "./quests.ts";
 import { choicesOf, type Choices } from "./bag.ts";
 import { PURSE_NUMBERS, type Pay, type Purse } from "./shop.ts";
-import { CHANGES, thingsOf, type Things } from "./items.ts";
+import { CHANGES, lying, Places, thingsOf, type Owned, type Things } from "./items.ts";
 import { numberOf, type Draft } from "./hero.ts";
 import { From } from "./skills.ts";
+import { AURA_CHANGES, type Auras } from "./auras.ts";
+import { keep, ROOMS, saidOf, whisperIn, whisperOf, type Line as Said, type OpenRoom } from "./chat.ts";
+import { settingsFor, type Quick } from "./quick.ts";
 import { PET_CHANGES, petsOf, type Pets } from "./pets.ts";
 import { eventsOf, shownEvents, withEvent, type EventState } from "./events.ts";
 import { menuOf, plain, talkOf, type Menu, type Talk } from "./talk.ts";
@@ -21,6 +24,14 @@ const NOTICES = ["onSystemSay", "onBlueMsg", "a", "onMidNote", "onSystemMidMsgOr
 const BAG_KIND = 1;
 /** Who a thing is used on. */
 const [ON_SELF, ON_PET, NOBODY] = [1, 2, -1];
+/** Silence for this long means yes. */
+const SILENCE = 2000;
+const PERSON = 2;
+/** The medicines of the two cross buttons, from weak to strong. */
+const REFILLS: Readonly<Record<"Hp" | "Mp", readonly (readonly [template: number, amount: number])[]>> = {
+  Hp: [[1, 300], [4, 600], [2, 600], [110, 1000], [113, 2000], [321, 3000], [371, 6000], [1975, 9000]],
+  Mp: [[158, 300], [125, 600], [126, 1000], [127, 2000], [322, 3000], [370, 5000], [1974, 7000]],
+};
 const WINDOWS = [["initViewBankPanel", "Rương"], ["onInitViewAuctionP", "Đấu giá"]] as const;
 
 export interface Hero { readonly id: number; readonly name: string; readonly level: number; readonly portrait: string; readonly leaving: boolean }
@@ -107,6 +118,13 @@ export class Session {
   pets: Pets = new Map();
   readonly petsChanged = new Set<() => void>();
   readonly skillsChanged = new Set<() => void>();
+  auras: Auras = new Map();
+  readonly aurasChanged = new Set<() => void>();
+  said: readonly Said[] = [];
+  readonly chatChanged = new Set<() => void>();
+  /** What the server keeps about the screen, under its own names. */
+  settings: Dict = {};
+  readonly settingsChanged = new Set<() => void>();
   /** Which event buttons are open now. */
   onEvents: (ids: readonly number[]) => void = () => undefined;
   /** A bag lets the player pick what comes out. */
@@ -166,9 +184,15 @@ export class Session {
     line.on("npcFuncInit", (value) => talks.open(talkOf(value!)));
     line.on("onList", (...parts) => talks.menu(menuOf(parts)));
     line.on("onNpcMsg", (id, words) => talks.say(Number(id), plain(words)));
-    for (const call of NOTICES) line.on(call, (words) => { this.notes += 1; talks.tell(plain(words)); });
+    for (const call of NOTICES) line.on(call, (words) => { this.notes += 1; talks.tell(plain(words)); this.hear({ room: "system", who: "", words: plain(words) }); });
+    line.on("onSay", (value) => this.hear(saidOf(value!)));
+    line.on("onWisper", (value) => this.hear(whisperOf(value!, this.me)));
+    for (const [call, change] of Object.entries(AURA_CHANGES)) line.on(call, (value) => {
+      this.auras = change(this.auras, value);
+      for (const draw of this.aurasChanged) draw();
+    });
     line.on("itemMultitoSel", (all, bag) => this.onChoices(choicesOf(dict(all), Number(bag))));
-    line.on("onAddItem", (value) => { const { n, q } = dict(value); if (n) talks.tell(`Nhận ${String(n)}${Number(q) > 1 ? ` x${String(q)}` : ""}`); });
+    line.on("onAddItem", (value) => { const { n, q } = dict(value); if (!n) return; const words = `Nhận ${plain(n)}${Number(q) > 1 ? ` x${String(q)}` : ""}`; talks.tell(words); this.hear({ room: "event", who: "", words }); });
     for (const [call, name] of WINDOWS) line.on(call, () => talks.missing(name));
     line.on("onCreateBoss", (all) => events.bosses(Object.entries(dict(all)).map(([id, value]) => someone(value, `boss${id}`))));
     line.on("onBattleStart", (value) => fights.start(openingOf(value!)));
@@ -221,7 +245,8 @@ export class Session {
     this.petLearned = petSkillsOf(about.activePetObject);
     this.pet = Number(dict(about.activePetObject).id ?? 0);
     this.self = { ...dict(about.cData), ...dict(about.cProp) };
-    const { apvp } = dict(about.interfaceData);
+    this.settings = dict(about.interfaceData);
+    const { apvp } = this.settings;
     this.allowsPk = apvp === true || Number(apvp) === 1 || apvp === "true";
     this.things = thingsOf(about.i);
     this.pets = petsOf(dict(about.cData).petList);
@@ -238,6 +263,10 @@ export class Session {
     this.loadQuests().catch((error: unknown) => console.warn("The quests could not be read.", error));
   }
 
+  private hear(line: Said): void {
+    this.said = keep(this.said, line);
+    for (const draw of this.chatChanged) draw();
+  }
   private learnSelf(news: Dict): void {
     this.self = { ...this.self, ...news };
     for (const draw of this.selfChanged) draw();
@@ -266,10 +295,39 @@ export class Session {
 
   /** For what a player does in a window: hears about a refusal and about silence. */
   private async act(call: string, ...args: readonly Value[]): Promise<void> { refused(await Promise.race([this.line.ask(call, ...args), late()])); }
+  /** For calls the server answers only when it refuses. */
+  private async hint(call: string, ...args: readonly Value[]): Promise<void> {
+    refused(await Promise.race([this.line.ask(call, ...args), new Promise<Value>((done) => { setTimeout(() => done(true), SILENCE); })]));
+  }
   async allowPk(on: boolean): Promise<void> {
     await this.act("uif", "apvp", on, false);
     this.allowsPk = on;
   }
+  async setQuick(place: number, quick: Quick | undefined): Promise<void> {
+    for (const [key, value] of settingsFor(place, quick)) {
+      await this.act("uif", key, value, false);
+      this.settings = { ...this.settings, [key]: value };
+    }
+    for (const draw of this.settingsChanged) draw();
+  }
+  say(room: OpenRoom, words: string): Promise<void> {
+    const whisper = whisperIn(words);
+    return whisper ? this.hint("wisper", 0, PERSON, ROOMS.world, whisper) : this.hint("say", Number(this.me), PERSON, ROOMS[room], words);
+  }
+  /** Medicine from the bag until life or mana is full. The weakest is used first, as in the original. */
+  async refill(what: "Hp" | "Mp", onPet: boolean): Promise<void> {
+    const rank = new Map(REFILLS[what]);
+    const piles = [...lying(this.things, Places.bag).values()].filter(({ template, equipment }) => !equipment && rank.has(template))
+      .map(({ id, template, bound }) => ({ sid: id, priority: rank.get(template)! - Number(bound) })).sort((one, two) => one.priority - two.priority);
+    if (piles.length === 0) throw new Error(`Trong túi không có thuốc hồi ${what === "Hp" ? "máu" : "mana"}.`);
+    return this.hint(`full${what}RecoverByItem`, onPet ? ON_PET : ON_SELF, onPet ? this.pet : NOBODY, piles);
+  }
+  /** One thing with this template, as the quick bar uses it. The smallest pile goes first. */
+  pileOf(template: number): { readonly thing: Owned | undefined; readonly count: number } {
+    const piles = [...lying(this.things, Places.bag).values()].filter((one) => !one.equipment && one.template === template).sort((one, two) => one.count - two.count);
+    return { thing: piles[0], count: piles.reduce((sum, { count }) => sum + count, 0) };
+  }
+  dropAura(id: number): Promise<void> { return this.hint("delBuffClient", id); }
   givePoints(draft: Draft): Promise<void> { return this.act("changeProperty", pointsOf(draft)); }
   /** The server wants the second password for this. */
   async levelUp(second: string): Promise<boolean> { return Boolean(await this.line.ask("lvUp", numberOf(this.self, "level"), md5(second))); }

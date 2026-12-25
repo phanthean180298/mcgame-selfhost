@@ -1,0 +1,30 @@
+/** The column of word buttons on the right edge of the original, with the arrow that folds it. */
+import "./sideMenu.css";
+import { make } from "./dom.ts";
+
+const BUTTONS = ["Nạp", "Chế tạo", "Luyện", "Sản xuất", "Auto", "Ủy thác", "Trang Viên", "Đấu Pet", "Bay"] as const;
+export type SideName = (typeof BUTTONS)[number];
+/** Small screens start with the column folded. */
+const small = matchMedia("(max-width: 959px), (max-height: 480px)");
+
+export function showSideMenu(ui: HTMLElement, presses: Partial<Readonly<Record<SideName, () => void>>>, tell: (words: string) => void): void {
+  const list = make("div", "side-list", ...BUTTONS.map((name) => {
+    const button = make("button", "word-btn", name);
+    button.type = "button";
+    button.addEventListener("click", presses[name] ?? (() => tell(`${name} chưa có trong bản mới.`)));
+    return button;
+  }));
+  const fold = make("button", "side-fold");
+  fold.type = "button";
+  const set = (open: boolean): void => {
+    list.hidden = !open;
+    fold.ariaExpanded = String(open);
+    fold.ariaLabel = open ? "Ẩn menu" : "Hiện menu";
+  };
+  fold.addEventListener("click", () => set(list.hidden === true));
+  small.addEventListener("change", () => set(!small.matches));
+  set(!small.matches);
+  const menu = make("nav", "side-menu", fold, list);
+  menu.ariaLabel = "Menu bên phải";
+  ui.append(menu);
+}

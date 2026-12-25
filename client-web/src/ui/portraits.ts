@@ -1,0 +1,106 @@
+/** Top left, as in the original: the character with life, mana, rage and experience, below it the fighting pet, then the effects that last. */
+import "./portraits.css";
+import { leftOf } from "../game/auras.ts";
+import type { Dict } from "../game/battle.ts";
+import { costOf, numberOf } from "../game/hero.ts";
+import { idOf, isFighting, looksOf, nameOf, numbersOf } from "../game/pets.ts";
+import type { Session } from "../game/session.ts";
+import { portraitOf } from "../world/look.ts";
+import { attempt } from "./ask.ts";
+import { levels, number, stateRow } from "./data.ts";
+import { make, wordsOf } from "./dom.ts";
+
+const AURA_REFRESH = 30_000;
+export interface Openers { readonly person: () => void; readonly pet: () => void; readonly bag: () => void; readonly vip: () => void }
+
+function press(className: string, name: string, act: () => void, ...inside: readonly (Node | string)[]): HTMLButtonElement {
+  const element = make("button", className, ...inside);
+  Object.assign(element, { type: "button", ariaLabel: name, title: name });
+  element.addEventListener("click", act);
+  return element;
+}
+/** One coloured line. Its number shows under the mouse, as in the original. */
+class Gauge {
+  private readonly fill = make("i");
+  readonly element: HTMLElement;
+  constructor(private readonly name: string, kind: string) {
+    this.element = make("p", `gauge ${kind}`, make("span", "", name), make("b", "", this.fill));
+  }
+  show(now: number, most: number): void {
+    this.fill.style.scale = `${most > 0 ? Math.min(1, now / most) : 0} 1`;
+    this.element.title = `${this.name}: ${number.format(now)}${most > 0 ? ` / ${number.format(most)}` : ""}`;
+  }
+}
+
+export function showPortraits(ui: HTMLElement, session: Session, portrait: string, open: Openers, tell: (words: string) => void): void {
+  const run = (asked: Promise<unknown>, failed: string): void => void attempt(session, tell, asked, failed);
+  const cross = (what: "Hp" | "Mp", onPet: boolean): HTMLElement =>
+    press(`cross ${what.toLowerCase()}`, what === "Hp" ? "Hồi đầy máu bằng thuốc trong túi" : "Hồi đầy mana bằng thuốc trong túi", () => run(session.refill(what, onPet), "Chưa hồi được."));
+  const face = (words: string, act: () => void): readonly [HTMLImageElement, HTMLElement] => {
+    const picture = Object.assign(make("img"), { alt: "" });
+    return [picture, press("face", words, act, picture)];
+  };
+
+  const [hp, mp, sp, exp] = [new Gauge("HP", "hp"), new Gauge("MP", "mp"), new Gauge("SP", "sp"), new Gauge("EXP", "exp")];
+  const [picture, heroFace] = face("Mở bảng nhân vật", open.person);
+  picture.src = portraitOf(portrait) ?? "";
+  const [level, name] = [make("span", "level"), make("strong")];
+  const up = press("tag up", "Thăng cấp", open.person, "Lên cấp");
+  const hero = make("section", "portrait hero-box", heroFace, make("header", "", level, name, press("chest", "Mở túi đồ", open.bag)),
+    make("div", "gauges", hp.element, cross("Hp", false), mp.element, cross("Mp", false), sp.element, exp.element));
+  hero.ariaLabel = "Nhân vật";
+
+  const [petHp, petMp] = [new Gauge("HP", "hp"), new Gauge("MP", "mp")];
+  const [petPicture, petFace] = face("Mở bảng pet", open.pet);
+  const [petLevel, petName] = [make("span", "level"), make("strong")];
+  const pet = make("section", "portrait pet-box", petFace, make("header", "", petLevel, petName, press("chest", "Mở túi đồ", open.bag)),
+    make("div", "gauges", petHp.element, cross("Hp", true), petMp.element, cross("Mp", true)));
+  pet.ariaLabel = "Pet đang ra trận";
+
+  const auras = make("div", "auras");
+  auras.ariaLabel = "Hiệu ứng";
+  const gauge = (one: Gauge, about: Dict, now: string, most: string): void => one.show(numberOf(about, now), numberOf(about, most));
+  const drawHero = (): void => {
+    const { self } = session;
+    level.textContent = String(numberOf(self, "level"));
+    name.textContent = name.title = String(self.name ?? "");
+    gauge(hp, self, "currentHp", "finalHp");
+    gauge(mp, self, "currentMp", "finalMp");
+    gauge(sp, self, "currentSp", "finalSp");
+    levels().then((all) => {
+      const [have, cost] = [numberOf(self, "expSkill"), costOf(all, numberOf(self, "level"))];
+      exp.show(have, cost ?? 0);
+      up.hidden = cost === undefined || have < cost;
+    }).catch((error: unknown) => console.warn(wordsOf(error)));
+  };
+  const drawPet = (): void => {
+    const one = [...session.pets.values()].find((other) => idOf(other) === session.pet) ?? [...session.pets.values()].find(isFighting);
+    pet.hidden = !one;
+    if (!one) return;
+    const about = numbersOf(one);
+    petPicture.src = portraitOf(String(looksOf(one).iconCode ?? "")) ?? "";
+    petLevel.textContent = String(numberOf(one, "level"));
+    petName.textContent = petName.title = nameOf(one);
+    gauge(petHp, about, "currentHp", "finalHp");
+    gauge(petMp, about, "currentMp", "finalMp");
+  };
+  let turn = 0;
+  const drawAuras = async (): Promise<void> => {
+    const now = ++turn;
+    const all = await Promise.all([...session.auras.values()].map(async (aura) => ({ aura, row: await stateRow(aura.state) })));
+    if (now !== turn) return;
+    auras.replaceChildren(...all.map(({ aura, row }) => {
+      const words = `${row?.[0] ?? `Hiệu ứng ${aura.state}`}${leftOf(aura, Date.now()) && `, ${leftOf(aura, Date.now())}`}`;
+      return press("aura", words, () => tell(words), Object.assign(make("img"), { src: row?.[1] ? `/art/icons/${row[1]}` : "", alt: "" }));
+    }));
+  };
+  const auraLater = (): void => void drawAuras().catch((error: unknown) => console.warn(wordsOf(error)));
+  session.selfChanged.add(drawHero);
+  session.petsChanged.add(drawPet);
+  session.aurasChanged.add(auraLater);
+  setInterval(auraLater, AURA_REFRESH);
+  drawHero();
+  drawPet();
+  auraLater();
+  ui.append(make("aside", "portraits", make("div", "", hero, make("div", "tags", up, press("tag", "VIP", open.vip, "VIP"))), pet, auras));
+}
