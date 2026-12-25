@@ -51,7 +51,8 @@ export class Fight implements FightEvents {
   private orders: readonly Order[] = [];
   private actor: Fighter | undefined;
   private aiming: Aim | undefined;
-  private isAuto = false;
+  /** Unknown until the character is chosen: it is kept for each one on this device. */
+  private isAuto: boolean | undefined;
   /** The creature the automatic player wants alive, by its number. */
   wanted: number | undefined;
   private throws = 0;
@@ -333,9 +334,12 @@ export class Fight implements FightEvents {
     this.rest();
     this.session.order(orders).catch((error: unknown) => { this.tell(wordsOf(error)); if (this.arena?.idle) this.newRound(); });
   }
-  get auto(): boolean { return this.isAuto; }
-  setAuto(on: boolean): void {
+  get auto(): boolean { return this.isAuto ??= localStorage.getItem(this.autoKey) === "1"; }
+  private get autoKey(): string { return `auto-fight-${this.session.me}`; }
+  /** Stays as it is through turns, fights and visits until it is switched again. The automatic player switches it only for now. */
+  setAuto(on: boolean, kept = true): void {
     this.isAuto = on;
+    if (kept) localStorage.setItem(this.autoKey, on ? "1" : "0");
     this.bar?.setAuto(on);
     this.onAuto(on);
     if (on && this.actor) this.repeat(this.actor);

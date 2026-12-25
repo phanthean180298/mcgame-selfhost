@@ -16,7 +16,7 @@ const data: AutoData = {
   rides: { [HOME]: [[GUIDE, ISLAND, 0, 100]] },
   people: { [GIVER]: [HOME, 5, 5, "A"], [GUIDE]: [HOME, 9, 9, "B"], [RIVAL]: [ISLAND, 3, 3, "C"], [HOST]: [HOME, 1, 1, "D"] },
   loops: { [DEMON]: [HOST, 10, 50, 160] }, rounds: { [ROUND]: DEMON }, bosses: { [ROUND]: [99, [FIELD], 0, 70, 80] },
-  prey: { [SIDE]: [55] }, needs: { [NOTE]: [[Step.kill, 55, 3]], [FAR]: [[Step.kill, 56, 3]] }, sellers: { 4: [HOST] }, handbook: { rest: 1000, bosses: [[900, 5, 2, "Gà"], [901, 4, 0, "Rồng"]] },
+  prey: { [SIDE]: [55] }, needs: { [NOTE]: [[Step.kill, 55, 3]], [FAR]: [[Step.kill, 56, 3]] }, sellers: { 4: [HOST] }, handbook: { rest: 1000, bosses: [[900, 5, 2, "Gà"], [901, 4, 0, "Rồng"]] }, flights: [],
 };
 const ways = { [HOME]: [[0, FIELD, 0, 0]], [FIELD]: [[0, HOME, 0, 0]] } as unknown as Parameters<typeof reachFrom>[0];
 const hunts = { 55: [FIELD] };
@@ -86,4 +86,10 @@ test("the board is asked last, and only playable quests are wanted from it", () 
   expect(nextJob(now({ programs: ["board"], closed: new Set([THE_BOARD]) }), data, hunts)).toBeUndefined();
   expect([NOTE, FAR].map((id) => canPlay(id, data, hunts, now()))).toEqual([true, false]);
   expect(canPlay(NOTE, data, hunts, now({ skipped: new Set([NOTE]) }))).toBe(false);
+});
+test("a scroll is used for a long way, not for the next map", () => {
+  const long = { 1: [[0, 2, 0, 0]], 2: [[0, 3, 0, 0]], 3: [[0, 4, 0, 0]] } as unknown as Parameters<typeof reachFrom>[0];
+  const reach = reachFrom(long, {}, 1, 0, [2, 3, 4]);
+  expect([2, 3, 4].map((map) => reach.get(map)?.first?.by)).toEqual(["foot", "foot", "scroll"]);
+  expect(reachFrom(long, {}, 1, 0).get(4)?.first?.by).toBe("foot");
 });

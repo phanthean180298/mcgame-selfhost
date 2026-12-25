@@ -69,6 +69,7 @@ signInForm(ui, async (user, pass, force) => {
     showPortraits(ui, session, hero.portrait, { person: () => person.toggle(), pet: () => pets.toggle(), bag: () => bag.toggle(), vip: () => place.tell("VIP chưa có trong bản mới.") }, place.tell);
     const auto = new AutoPanel(new Auto(session, scene, fight, place.tell), ui);
     host.addEventListener("pointerdown", () => { if (!fight.fighting) auto.held(); });
+    ui.addEventListener("pointerdown", () => auto.touched());
     const workshop = new WorkshopPanel(session, ui, place.tell);
     showSideMenu(ui, { "Chế tạo": () => workshop.toggle(), Auto: () => auto.toggle() }, place.tell);
     showChat(ui, session, place.tell);

@@ -103,7 +103,7 @@ export function packAuto(save: (name: string, data: string) => void): void {
   const guides = people.filter(({ type }) => type === TRAVEL);
   for (const { id } of guides) wanted.add(Number(id));
   const data: AutoData = {
-    quests: rules, foes, drops, loops, rounds, bosses, prey, sellers, handbook: handbookOf(everyone), needs: board, rides: ridesOf(guides, maps),
+    quests: rules, foes, drops, loops, rounds, bosses, prey, sellers, handbook: handbookOf(everyone), flights: rowsOf("TBL_MAP").filter(({ t }) => count(t) > 0).map(({ id }) => Number(id)), needs: board, rides: ridesOf(guides, maps),
     people: Object.fromEntries(people.filter(({ id }) => wanted.has(Number(id))).map(({ id, posMapId, posX, posY, name }) => [id!, [Number(posMapId), count(posX), count(posY), (name ?? "").trim()]])),
   };
   save("data/auto.json", JSON.stringify(data));

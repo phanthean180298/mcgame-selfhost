@@ -5,7 +5,7 @@ import { QuestState } from "../src/game/talk.ts";
 
 const [HOME, FIELD, GIVER, QUEST, CREATURE, NOTE] = [1, 2, 10, 100, 55, 300];
 const data: AutoData = {
-  quests: { [QUEST]: [2, 1, 0, 0, [], 0, [], [], GIVER, GIVER], [NOTE]: [9, 1, 0, 0, [], 0, [], [], -1, GIVER] }, foes: {}, drops: {}, rides: {}, people: { [GIVER]: [HOME, 400, 400, "A"] }, loops: {}, rounds: {}, bosses: {}, prey: { [QUEST]: [CREATURE] }, needs: { [NOTE]: [[Step.kill, CREATURE, 2]] }, sellers: {}, handbook: { rest: 1000, bosses: [[900, 5, 2, "Gà"], [901, 4, 0, "Rồng"]] },
+  quests: { [QUEST]: [2, 1, 0, 0, [], 0, [], [], GIVER, GIVER], [NOTE]: [9, 1, 0, 0, [], 0, [], [], -1, GIVER] }, foes: {}, drops: {}, rides: {}, people: { [GIVER]: [HOME, 400, 400, "A"] }, loops: {}, rounds: {}, bosses: {}, prey: { [QUEST]: [CREATURE] }, needs: { [NOTE]: [[Step.kill, CREATURE, 2]] }, sellers: {}, handbook: { rest: 1000, bosses: [[900, 5, 2, "Gà"], [901, 4, 0, "Rồng"]] }, flights: [],
 };
 vi.mock("../src/ui/data.ts", () => ({
   autoData: () => Promise.resolve(data), questRow: () => Promise.resolve(["Diệt nấm"]),
@@ -51,7 +51,7 @@ test("a quest is taken, fought for and handed in, then the run ends", async () =
   expect(fight.auto).toBe(true);
   await vi.advanceTimersByTimeAsync(120_000);
   expect(calls).toEqual(["take", "fight", "fight", "finish"]);
-  expect([auto.state, fight.auto]).toEqual(["off", false]);
+  expect([auto.state, fight.auto]).toEqual(["off", true]);
   expect(auto.words).toContain("Đã làm hết");
 });
 test("the player's own step holds the run, and it goes on when asked", async () => {
@@ -123,4 +123,31 @@ test("a boss that cannot be fought is left out instead of asked for ever", async
   auto.start({ ...settings, programs: ["strong", "handbook"] });
   await vi.advanceTimersByTimeAsync(60_000);
   expect([asked, auto.state]).toEqual([2, "off"]);
+});
+test("after a click of the player the run waits, then goes on by itself", async () => {
+  const { auto } = world();
+  auto.start(settings);
+  auto.stepAside();
+  expect(auto.state).toBe("held");
+  await vi.advanceTimersByTimeAsync(6000);
+  auto.touched();
+  await vi.advanceTimersByTimeAsync(6000);
+  expect(auto.state).toBe("held");
+  await vi.advanceTimersByTimeAsync(4100);
+  expect(auto.state).toBe("running");
+  auto.hold("Đã tạm dừng.");
+  auto.touched();
+  await vi.advanceTimersByTimeAsync(20_000);
+  expect(auto.state).toBe("held");
+  auto.stop();
+});
+test("automatic fighting outlives a pause, and only the player's stop ends it", async () => {
+  const { auto, fight } = world();
+  auto.start(settings);
+  auto.stepAside();
+  expect(fight.auto).toBe(true);
+  auto.stop();
+  expect(fight.auto).toBe(false);
+  await vi.advanceTimersByTimeAsync(20_000);
+  expect(auto.state).toBe("off");
 });

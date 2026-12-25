@@ -1,10 +1,11 @@
 /** Plays quests by itself: plans a step, walks or rides there, fights, hands in, and begins again. Every step is one the player could take by hand, and the server checks it in the same way. */
 import { Climbing } from "./climbing.ts";
 import { freePlace, pagesOf } from "./game/bag.ts";
-import { Bosses, canPlay, nextJob, reachFrom, THE_BOARD, waresOf, type AutoData, type Job, type Program, type Situation, type Wares } from "./game/auto.ts";
+import { Bosses, canPlay, nextJob, reachFrom, SCROLL, THE_BOARD, waresOf, type AutoData, type Job, type Program, type Situation, type Wares } from "./game/auto.ts";
 import type { Skill } from "./game/battle.ts";
 import { nextBoss } from "./game/handbook.ts";
 import { numberOf } from "./game/hero.ts";
+import { lying, Places } from "./game/items.ts";
 import { idOf, looksOf, numbersOf } from "./game/pets.ts";
 import { Step, type Ways } from "./game/quests.ts";
 import type { Session } from "./game/session.ts";
@@ -26,6 +27,8 @@ const STILL = 5;
 const LONGEST_WAY = 180_000;
 const LONGEST_HUNT = 300_000;
 const ARRIVAL = 15_000;
+/** So long nothing is touched before a run goes on. */
+const REST = 10_000;
 const TRIES = 3;
 const [STEP, SPREAD] = [250, 450];
 const LINES = 30;
@@ -52,6 +55,7 @@ export class Auto {
   private owned: ReadonlySet<number> = new Set();
   private turn = 0;
   private wasAuto = false;
+  private back: ReturnType<typeof setTimeout> | undefined;
   private skipped = new Set<number>();
   private closed = new Set<number>();
   /** Bosses of the handbook that could not be fought in this run. */
@@ -80,20 +84,38 @@ export class Auto {
     this.go("Đang lên kế hoạch…");
   }
   resume(): void { if (this.state === "held") this.go("Tiếp tục…"); }
+  /** The player acts by hand. The run goes on by itself once nothing was touched for a while. */
+  stepAside(): void {
+    if (this.state === "running") this.leave("held", `Nhường bạn điều khiển, sẽ tự chạy tiếp sau ${REST / 1000} giây.`);
+    else if (this.back === undefined) return;
+    this.wait();
+  }
+  /** Any other touch only makes the wait longer. */
+  touched(): void { if (this.back !== undefined) this.wait(); }
+  private wait(): void {
+    clearTimeout(this.back);
+    this.back = setTimeout(() => { if (this.fight.fighting) this.wait(); else this.resume(); }, REST);
+  }
+  /** The chosen skills count in every automatic fight. Medicine is only taken during a run. */
+  prefer(settings: Settings): void { if (this.state !== "running") this.fight.tactics = { skills: settings.skills, heal: 0 }; }
   hold(words: string): void {
     if (this.state !== "running") return;
     this.leave("held", words);
   }
-  stop(words = "Đã dừng tự động."): void {
+  /** Without words it is the player who stops, and the fights go back to what they were. */
+  stop(words?: string): void {
     if (this.state === "off") return;
-    this.leave("off", words);
+    this.leave("off", words ?? "Đã dừng tự động.");
+    if (words === undefined && this.fight.auto && !this.wasAuto) this.fight.setAuto(false, false);
   }
 
   private go(words: string): void {
     this.turn += 1;
     this.state = "running";
     this.fight.tactics = this.settings;
-    if (!this.fight.auto) this.fight.setAuto(true);
+    clearTimeout(this.back);
+    this.back = undefined;
+    if (!this.fight.auto) this.fight.setAuto(true, false);
     this.say(words);
     void this.run(this.turn);
   }
@@ -101,9 +123,10 @@ export class Auto {
     this.turn += 1;
     this.state = state;
     this.fight.wanted = undefined;
-    this.fight.tactics = undefined;
+    clearTimeout(this.back);
+    this.back = undefined;
+    this.prefer(this.settings);
     this.stopHunt();
-    if (this.fight.auto && !this.wasAuto) this.fight.setAuto(false);
     this.say(words);
     this.tell(words);
   }
@@ -180,13 +203,16 @@ export class Auto {
     const { session, scene } = this;
     return {
       map: scene.mapId, self: session.self, quests: session.quests.values(), done: session.done, skipped: this.skipped, closed: this.closed, programs: this.settings.programs,
-      countOf: (item) => [...session.things.values()].reduce((sum, { template, equipment, count }) => sum + (!equipment && template === item ? count : 0), 0),
+      countOf: (item) => this.countOf(item),
       reach: this.reach(data, ways), wares: this.wares, pay: session.pay,
     };
   }
+  /** Only the bag counts: with a scroll elsewhere the server would take gold. */
+  private get hasScroll(): boolean { return [...lying(this.session.things, Places.bag).values()].some(({ template, equipment }) => !equipment && template === SCROLL); }
+  private countOf(item: number): number { return [...this.session.things.values()].reduce((sum, { template, equipment, count }) => sum + (!equipment && template === item ? count : 0), 0); }
   private reach(data: AutoData, ways: Ways): ReturnType<typeof reachFrom> {
     const { self, pay } = this.session;
-    return reachFrom(ways, this.settings.rides ? data.rides : {}, this.scene.mapId, numberOf(self, pay.silver));
+    return reachFrom(ways, this.settings.rides ? data.rides : {}, this.scene.mapId, numberOf(self, pay.silver), this.settings.rides && this.hasScroll ? data.flights : []);
   }
 
   /** Leaves the server the time it wants between two calls of the same kind, and does not wait for ever. */
@@ -222,6 +248,7 @@ export class Auto {
     this.say(`Đang đến ${names[job.map] ?? "bản đồ khác"}…`);
     const from = this.scene.mapId;
     if (leg.by === "foot") await this.scene.travel({ map: leg.to });
+    else if (leg.by === "scroll") { this.say(`Dùng Tiêu Diêu Phù đến ${names[leg.to] ?? "bản đồ khác"}…`); await this.ask("scroll", () => this.session.fly(leg.to)); }
     else {
       await this.walkTo(data, leg.npc, turn);
       await this.ask("service", () => this.session.service(leg.npc, leg.choice));

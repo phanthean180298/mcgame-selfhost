@@ -30,7 +30,7 @@ Within a program: hand in, then go on with an open quest, then take a new one, t
 
 ## When it stops or waits
 - Stops: death, low HP without medicine, full bag, nothing left to do.
-- Waits: the player clicks on the map.
+- Waits: the player clicks on the map. The run goes on by itself after 10 seconds without a touch. Only the button Tạm dừng holds it until Tiếp tục.
 - Leaves a quest out for this run: three failures, or five minutes of hunting without progress.
 
 ## Limits
@@ -63,3 +63,9 @@ Within a program: hand in, then go on with an open quest, then take a new one, t
 - How far one came is read from the notes of the keepers ("Số tầng đã khiêu chiến: 12"), so those words must keep their form.
 - After the corridor the daily bag is taken at the gate. In the training grounds the first reward of every floor is taken; the weekly one is left to the player, because it pays by the highest floor of the week and only once.
 - Left out: the star palaces, which have a "Tự động" of their own on the server (`starinstance/auto_run.go`), and Phụ Bản Quỷ Hút Máu, which needs a group and whose quests are not built.
+
+## Staying on, and scrolls
+- Automatic fighting is kept for each character in localStorage (`auto-fight-<id>`), so it lasts through turns, fights and visits until the player switches it off. A run switches it on without keeping that, and only the player's Dừng puts it back.
+- The chosen skills count in every automatic fight, medicine only during a run.
+- With a Tiêu Diêu Phù (1036) in the bag and "Dùng dịch chuyển" ticked, a way of three gates or more, or one that needs a guide, begins with `useTransport`. It leads to the 55 maps with `t` above 0. Without a scroll in the bag the server takes 3 gold instead, so the client never calls it then.
+- The scroll costs 15,000 silver, 10 at a time, in the shops 5 to 10. The player buys it.

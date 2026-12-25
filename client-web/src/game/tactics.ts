@@ -6,7 +6,7 @@ export type Row = "hero" | "pet";
 /** Numbers of the skills to use, in order. An empty list leaves the fight to the last order given by hand. */
 export type Skills = Readonly<Record<Row, readonly number[]>>;
 export const NO_SKILLS: Skills = { hero: [], pet: [] };
-export interface Tactics { readonly skills: Skills; /** Part of the life below which medicine is taken. */ readonly heal: number }
+export interface Tactics { readonly skills: Skills; /** Part of the life below which medicine is taken. With 0 nothing is drunk at all. */ readonly heal: number }
 /** Mana is only refilled when it is nearly gone: a round spent on drinking is a round without a blow. */
 const LOW_MANA = 0.2;
 export const MOST_SKILLS = 8;
@@ -36,6 +36,7 @@ export function nextSkill(order: readonly number[], from: number, known: readonl
 }
 /** Medicine the character should use now, and who gets it. The life of the character comes first, then that of its pet. */
 export function nextMedicine(all: readonly Medicine[], heal: number, hero: Fighter, pet: Fighter | undefined, field: Pick<Field, "lifeOf" | "powerOf">): { readonly medicine: Medicine; readonly target: number } | undefined {
+  if (heal <= 0) return undefined;
   const usable = all.filter(({ on }) => on !== "fallen");
   const low = ({ place, hpMax }: Fighter): boolean => field.lifeOf(place) > 0 && field.lifeOf(place) / hpMax < heal;
   const strongest = (kind: "life" | "mana", on: readonly Medicine[]): Medicine | undefined => on.reduce<Medicine | undefined>((best, one) => (one[kind] > (best?.[kind] ?? 0) ? one : best), undefined);

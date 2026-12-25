@@ -39,6 +39,7 @@ export class AutoPanel {
 
   constructor(private readonly auto: Auto, private readonly ui: HTMLElement) {
     this.settings = kept(auto.me);
+    auto.prefer(this.settings);
     this.now.role = "status";
     auto.changed.add(() => { if (this.box) this.draw(); });
   }
@@ -55,13 +56,15 @@ export class AutoPanel {
     this.box = undefined;
   }
   /** The player walks by hand, so the automatic one steps aside. */
-  held(): void { this.auto.hold("Đã tạm dừng do bạn di chuyển."); }
+  held(): void { this.auto.stepAside(); }
+  touched(): void { this.auto.touched(); }
 
   private change(news: Partial<Settings>): void {
     this.settings = { ...this.settings, ...news };
     const { skills, ...rest } = this.settings;
     localStorage.setItem(KEPT, JSON.stringify(rest));
     localStorage.setItem(`${KEPT}-skills-${this.auto.me}`, JSON.stringify(skills));
+    this.auto.prefer(this.settings);
     this.draw();
   }
   private draw(): void {

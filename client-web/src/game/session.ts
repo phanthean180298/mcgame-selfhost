@@ -548,6 +548,8 @@ export class Session {
   async trials(): Promise<Trials> { return trialsOf(await this.line.ask("trialsPanelInit")); }
   async startTrial(floor: number): Promise<void> { await this.line.ask("trialsStart", floor); }
   async takeTrial(floor: number): Promise<void> { await this.line.ask("trialsFirstKillAwardTake", floor); }
+  /** Goes to any map with a scroll. Without one the server takes gold instead, so nobody may ask then. */
+  fly(map: number): Promise<Value> { return this.line.ask("useTransport", map); }
   service(npc: number, choice: number): Promise<Value> { return this.line.ask("npcFuncOther", npc, choice); }
   openService(npc: number): Promise<Value> { return this.line.ask("npcFuncClick", npc); }
   takeQuest(quest: number, npc: number): Promise<Value> { return this.line.ask("takeQuest", quest, npc); }
