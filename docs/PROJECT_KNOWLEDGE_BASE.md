@@ -253,6 +253,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Night of 24 Dec 2026: estimates, gaps, open questions](memory/night-2026-12-24-estimates.md)
 - [Entry screens](memory/entry-screens.md) — sign-in, character selection and the loading order that cut the time to the map; what the new client should reuse.
 - [New client (client-web)](memory/client-web.md) — the PixiJS + HTML client: folders, UI rules, picture packing, and rules that keep the computer from freezing.
+- [Acceptance of client-web](memory/acceptance.md) — every window, button, item kind and fight part of the original and its state in the new client.
 - [Workshop in client-web (Tạo)](memory/client-web-workshop.md) — making gear, materials, gems, holes, stars and souls in the new client; what is still missing.
 - [Hover in client-web](memory/client-web-hover.md) — the one tip for every window, how to use it, its data, the rim on the map, what it does not tell yet.
 - [Art direction](art-direction/NOSTALGIA_DNA.md) — remaster rules, colours, asset steps, checklist, and the shared panel values (`art-direction/UI_VALUES.md`).
