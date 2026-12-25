@@ -25,6 +25,9 @@ Rà ngày 25/12/2026 trên bảng `data.*` (136 dòng thần thú, khoảng 1.32
 | Thần Hộ Thân (6845-6847) | Moltres | tỉ lệ | đóng |
 | Sức Mạnh Phán Quyết (7047-7049, 7054-7056) | Lôi Lân Ảnh | mô tả không đủ rõ để tính | đóng |
 | Chiến Đấu Máu Lửa (702049), phần phản đòn | Bạch Hổ Cuồng Nộ | lượng phản đòn | chỉ chạy phần tăng công |
+| Trảm Linh (6903-6911) | Võ Sĩ Shiba | sát thương cố định theo cấp | không gây sát thương |
+| Tiếng Sét Phẫn Nộ (5417), Điện Từ Cực Mạnh (5461) | Nấm Điện | sức đánh, tỉ lệ trạng thái | đánh 100% công |
+| Nạp Năng Lượng Điện (5464) | Nấm Điện | lượng hồi máu | dùng được nhưng không hồi máu |
 
 ### Kĩ năng không nằm trong danh sách khởi đầu của thần thú nào
 
@@ -33,9 +36,20 @@ Rà ngày 25/12/2026 trên bảng `data.*` (136 dòng thần thú, khoảng 1.32
 - Không ghi sức đánh: Tấn Công Cấp Tốc, một số cấp (đánh 100% công).
 - Không ghi lượng hồi: Cung Chúc Tân Hỷ (3245), Tự Hồi Phục (3817-3819, chỉ có mức sàn 7%), Kết Giới Tà Năng (3422, phần hồi).
 - Cuồng Bạo Huyết (4052-4054): mức tăng công theo số trạng thái xấu và mức trần.
-- Bách Biến Trùng Kích (6712-6720), Trùng Kích Truy Kích (6724-6750): có sức đánh, không có tỉ lệ của từng trạng thái.
+- Bách Biến Trùng Kích (6712-6720), Trùng Kích Truy Kích (6724-6750): có sức đánh và tỉ lệ chung (ô `buff_rate`), không ghi trạng thái nào ra nhiều hay ít.
+- Nuốt Chửng (4021, 4033, 4034): lượng HP và MP hồi cho mỗi trạng thái nuốt được.
+- Linh Điểm Liệt Kích: chỉ cấp 2380 thiếu sức đánh trong mô tả (đánh 100% công).
 - Phá Toái (1098-1715), phần "debuff càng nhiều, sát thương càng cao" và phần hồi máu.
 - Không có mô tả: Thiên Hựu (4746), Ấn Ký Diệt Phách (6523), Yêu Lôi Long Quyển (6531, 6534).
+
+### Tỉ lệ và số lượt của trạng thái (mọi pet)
+
+- Đã rà các kĩ năng chủ động của pet có dòng trạng thái: không dòng nào thiếu tỉ lệ. Chữ "xác suất nhất định" đều có số ở ô `buff_rate`.
+- Pháo Kích (Dê Con II) không ghi số lượt, máy chủ dùng 1 lượt đúng như chữ "trong lượt đó".
+
+### Kĩ năng của quái, không phải của pet
+
+- Khoảng 150 kĩ năng quái không ghi sức đánh (nhiều dòng dùng chung câu "Hãy dùng cơn giận dữ của ta..."), máy chủ đánh 100% công. 14 kĩ năng hồi của quái chỉ ghi "hồi toàn bộ" hoặc không ghi lượng.
 
 ### Bảng của thần thú
 
@@ -63,6 +77,7 @@ Không phải chỗ trống, là việc code còn lại: Thánh Linh Duy Trì (5
 - Thiên phú: 84 dòng giá trị 0 là 36 dòng cấp 0 và 48 dòng "Thiên Phú Thạch" chưa có thuộc tính.
 - Hộ vệ: 4 dòng cấp 1 bằng 0, client cũng tính như vậy.
 - Trang bị: cả 572 món có dòng chính, cả 250 bộ có đủ hai chỉ số. 89 bộ không có chữ kĩ năng: 18 bộ thường (ô 1-6) và 71 bộ độc quyền (ô 7-8); máy chủ chỉ cộng chỉ số.
+- Phản Xạ (Nhím Xanh, 5142-5144): chữ không ghi số nhưng bảng trạng thái có 30 / 40 / 50%.
 - Khế ước, Thăng Hoa, kĩ năng Thức Tỉnh, đá pet: đủ số.
 - Pet gốc có tư chất, máu, trưởng thành và công thủ đầy đủ. Một số pet có tốc độ, chính xác, né, bạo, liên kích, phản kích bằng 0 (ví dụ Dứa Mật, Dê Con, Hổ Bì Dương); bản tiến hóa thường cũng bằng 0 nên nhiều khả năng là cố ý. `resi_defy` trống ở 86 dòng, `msg` và `aiid` là ô phụ.
 - Có nguồn trong client: tỉ lệ cường hóa sao, dung hợp thường, dung hợp cao cấp, ảo hóa, Đá May Mắn, lông vũ tiến hóa, giá mở ô kĩ năng, khoảng tẩy tủy tối đa 1,2 lần.
