@@ -316,3 +316,20 @@ func TestResolveKeepsGearWithoutARecipe(t *testing.T) {
 		t.Fatalf("gear without a recipe vanished: %v", answer)
 	}
 }
+
+func TestPetGearMustBeBound(t *testing.T) {
+	for _, bound := range []bool{false, true} {
+		gear := gearTestItem(6, 0)
+		gear.IsBound = bound
+		char := &domainchar.Character{ID: 1, Level: 90, BagSlotNum: 60, MoneyBind: 1000000}
+		handler, ctx := buildItemTestHandler(t, char, gear, gearTestStack(5, 2334, 50, 0, true), gearTestStack(6, 2333, 10, 0, true))
+		c := &gearCase{handler: handler, ctx: ctx, char: char}
+		next := models.EquiptTemplateTemplate{ID: gearTestNext, Kind: 9, ReqLevel: 60, MainProp1: 1, MainPropNum1: 200}
+		loadGearTable(t, c.handler, models.TableEquiptTemplate, models.EquiptTemplateTemplate{ID: gearTestTpl, Kind: 9, ReqLevel: 40, NextEquTid: gearTestNext, MainProp1: 1, MainPropNum1: 100}, next)
+		colour := c.call(t, c.handler.PetEquModColor, float64(gearTestID), float64(5))
+		level := c.call(t, c.handler.PetEquLevelUp, float64(gearTestID), float64(6))
+		if level["flag"] != bound || (colour["num"] != 0) != bound || (c.item(5).StackCount == 50) == bound {
+			t.Errorf("bound %v: level %v, colour %v, stones %d", bound, level, colour, c.item(5).StackCount)
+		}
+	}
+}

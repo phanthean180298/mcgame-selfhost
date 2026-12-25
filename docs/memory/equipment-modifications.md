@@ -17,6 +17,8 @@ Source: `Language.EQUIPTFUNCPANEL_S` (S37 to S101). The handlers share `handlers
 
 Which gear each tab takes (client `ItemSlotEquFunc`): player tabs kinds 1 to 4 and 12, magic weapon tabs kind 8, pet tabs kind 9. The server checks the same in `carriedGear`, `starGear` and `bagPetEquip`: no holes, gems or stars on costumes (11) and flyers (10), nothing from the bank. `equResolve` refuses gear without a recipe, because it would vanish for nothing.
 
+`petEquLevelUp` and `petEquModColor` need bound pet gear, as S[88] and S[89] say.
+
 Each level 5 gem, the highest level, gives 1% max HP on top of its own property. Crafted gear starts with 1 to 4 holes (odds 40/30/20/10, estimate).
 
 `magicWeaponResolve` also takes the gift bags of secondary magic weapons (3849 to 3858, 4905 to 4907): the whole stack turns into one Thâm Lam Tinh per bag, since one bag holds one weapon and one weapon gives one stone.

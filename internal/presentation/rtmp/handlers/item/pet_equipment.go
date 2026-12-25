@@ -1,5 +1,5 @@
 // Pet equipment calls of the equipment panel: level, colour, new properties and new bound properties.
-// Only equipment in the bag can be changed, and the price is taken before the result is rolled.
+// Only bound equipment in the bag can be changed, and the price is taken before the result is rolled.
 package item
 
 import (
@@ -15,7 +15,10 @@ import (
 	"go.uber.org/zap"
 )
 
-const petEquipLowMaterial = "Không đủ nguyên liệu hoặc bạc."
+const (
+	petEquipLowMaterial = "Không đủ nguyên liệu hoặc bạc."
+	petEquipNotBound    = "Trang bị pet phải khóa."
+)
 
 func (h *Handler) bagPetEquip(ctx *rtmp.RPCContext, characterID, itemID int64) (*domainitem.Item, *models.EquiptTemplateTemplate) {
 	it, err := h.itemService.GetItemByID(ctx.Context, characterID, itemID)
@@ -49,6 +52,10 @@ func (h *Handler) PetEquLevelUp(ctx *rtmp.RPCContext, args []interface{}) (inter
 	if it == nil {
 		return fail, nil
 	}
+	if !it.IsBound {
+		fail["msg"] = petEquipNotBound
+		return fail, nil
+	}
 	cost, nextID, ok := h.itemService.PetEquipLevelCost(tpl)
 	if !ok {
 		return fail, nil
@@ -62,7 +69,6 @@ func (h *Handler) PetEquLevelUp(ctx *rtmp.RPCContext, args []interface{}) (inter
 		fail["msg"] = petEquipLowMaterial
 		return fail, nil
 	}
-	raised.IsBound = raised.IsBound || left.IsBound
 	saved, ok := h.storePetEquip(ctx, characterID, raised)
 	if !ok {
 		return fail, nil
@@ -87,13 +93,16 @@ func (h *Handler) PetEquModColor(ctx *rtmp.RPCContext, args []interface{}) (inte
 	if it == nil {
 		return fail, nil
 	}
+	if !it.IsBound {
+		fail["msg"] = petEquipNotBound
+		return fail, nil
+	}
 	color := appitem.EquipmentColor(it)
 	cost, ok := appitem.PetEquipColorCost(tpl, color)
 	if !ok {
 		return fail, nil
 	}
-	left, ok := h.spend(ctx, characterID, ids[1], cost.ItemID, cost.Count, cost.Silver)
-	if !ok {
+	if _, ok := h.spend(ctx, characterID, ids[1], cost.ItemID, cost.Count, cost.Silver); !ok {
 		fail["msg"] = petEquipLowMaterial
 		return fail, nil
 	}
@@ -105,7 +114,6 @@ func (h *Handler) PetEquModColor(ctx *rtmp.RPCContext, args []interface{}) (inte
 	if rolled == nil {
 		return fail, nil
 	}
-	rolled.IsBound = rolled.IsBound || left.IsBound
 	saved, ok := h.storePetEquip(ctx, characterID, rolled)
 	if !ok {
 		return fail, nil
