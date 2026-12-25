@@ -50,7 +50,7 @@ export const roads = async (): Promise<Roads> => (await read("roads")) as Roads;
 
 export interface HelpPage { readonly name: string; readonly chapter: boolean; readonly lines: readonly (readonly [words: string, heading: number])[] }
 /** Something to do in the game. Where a person gives it, the player can be walked there. */
-export interface Play { readonly name: string; readonly level: number; readonly who: string; readonly time: string; readonly line: string; readonly info: string; readonly picture: string; readonly goal?: { readonly map: number; readonly at: readonly [number, number]; readonly npc: string } }
+export interface Play { readonly name: string; readonly level: number; readonly who: string; readonly time: string; readonly line: string; readonly info: string; readonly picture: string; readonly goal?: { readonly map: number; readonly at?: readonly [number, number]; readonly npc?: string } }
 export interface Guides { readonly help: readonly HelpPage[]; readonly plays: readonly (readonly [name: string, plays: readonly Play[]])[] }
 export const guides = async (): Promise<Guides> => (await read("guides")) as Guides;
 

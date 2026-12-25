@@ -8,8 +8,8 @@ import { button } from "./frame.ts";
 import { dropWindow, originalWindow, showWindow, tick } from "./original.ts";
 import { isUpright, tabRow, table } from "./tables.ts";
 
-const LATER = ["Pet", "Lợi ích", "Thông báo", "Độ năng nổ"];
-const BOSSES = "BOSS";
+const LATER = ["Lợi ích", "Thông báo", "Độ năng nổ"];
+const [EVENTS, BOSSES] = ["Sự kiện", "BOSS"];
 
 export class PlayPanel {
   private box: HTMLElement | undefined;
@@ -29,7 +29,9 @@ export class PlayPanel {
   private open(plays: Guides["plays"]): void {
     if (this.box) return;
     [this.all, this.tab] = [plays, 0];
-    const tabs = tabRow("Cách chơi", [...plays.map(([name]) => ({ name })), ...LATER.map((name) => ({ name, shut: () => this.tell(`${name} chưa có trong bản mới.`) }))], (index) => { this.tab = index; this.chosen = undefined; this.list.scrollTop = 0; this.draw(); });
+    const shut = (name: string) => ({ name, shut: () => this.tell(`${name} chưa có trong bản mới.`) });
+    /** The tab of the pets stands second, as in the original, and has no list here. */
+    const tabs = tabRow("Cách chơi", [{ name: plays[0]![0] }, shut("Pet"), ...plays.slice(1).map(([name]) => ({ name })), ...LATER.map(shut)], (index) => { this.tab = Math.max(0, index - 1); this.chosen = undefined; this.list.scrollTop = 0; this.draw(); });
     this.box = originalWindow("Cách chơi đề nghị", isUpright() ? { width: 340, height: 600 } : { width: 650, height: 450 }, () => this.close(), tabs, make("div", "well", make("div", "well left", this.filter, this.list), this.about));
     this.box.classList.add("play");
     this.draw();
@@ -47,15 +49,16 @@ export class PlayPanel {
     const choose = (on: boolean) => (): void => { this.onlyMine = on; this.draw(); };
     this.filter.replaceChildren(tick("Tất cả", !this.onlyMine, choose(false)), tick("Có thể tham gia", this.onlyMine, choose(true)));
     const isBoss = tab === BOSSES;
+    const hasLine = tab === EVENTS && !isUpright();
     const lines = shown.map((play) => {
       const name = make("button", "leaf", play.name);
       name.type = "button";
-      const line = make("tr", "", make("td", "", name), make("td", "", play.who), ...(isBoss ? [] : [make("td", "", play.time)]), make("td", play.level > level ? "far" : "", String(play.level)));
+      const line = make("tr", "", make("td", "", name), make("td", "", play.who), ...(isBoss ? [] : [make("td", "", play.time)]), ...(hasLine ? [make("td", "", play.line.replace(/^Kênh /, ""))] : []), make("td", play.level > level ? "far" : "", String(play.level)));
       if (play === this.chosen) line.ariaCurrent = "true";
       line.addEventListener("click", () => { this.chosen = play; this.draw(); });
       return line;
     });
-    this.list.replaceChildren(shown.length > 0 ? table(["Tên", isBoss ? "Bản đồ" : "NPC nhận", ...(isBoss ? [] : ["Thời gian"]), "Cấp"], lines) : make("p", "soft empty", "Chưa có việc nào hợp với cấp của bạn."));
+    this.list.replaceChildren(shown.length > 0 ? table(["Tên", isBoss ? "Bản đồ" : "NPC nhận", ...(isBoss ? [] : ["Thời gian"]), ...(hasLine ? ["Kênh"] : []), "Cấp"], lines) : make("p", "soft empty", "Chưa có việc nào hợp với cấp của bạn."));
     this.explain(isBoss);
   }
   private explain(isBoss: boolean): void {

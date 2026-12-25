@@ -36,6 +36,7 @@
 .help .tree .chapter[aria-expanded="true"]::before { content: "▾ "; }
 .help .area { min-height: 0; padding: 10px 8px 10px 12px; }
 .original .text { font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.original .text p { white-space: pre-line; }
 .original .text h3 { margin: 6px 0 3px; color: #ffdf71; font-size: 13px; }
 .original .text h3:first-child { margin-top: 0; }
 .original .text p + p { margin-top: 5px; }

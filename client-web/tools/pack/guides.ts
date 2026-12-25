@@ -23,6 +23,7 @@ function helpPages(): readonly HelpPage[] {
   return [...text.matchAll(new RegExp(`<node(${FIELDS})`, "g"))].map(([, words]) => fieldsOf(words!)).map(({ id, label, data }) => ({ name: label!.replace("Giớt thiệu", "Giới thiệu"), chapter: id!.length === 2, lines: linesOf(data ?? "") }));
 }
 
+/** Days count from Sunday, as on the server. The window of the original showed them one day late. */
 const [EVERY_DAY, SUNDAY] = ["-1", 0];
 const dayOf = (day: string): string => (Number(day) === SUNDAY ? "CN" : `T${Number(day) + 1}`);
 function timeOf(time: string): string {
@@ -35,24 +36,27 @@ function timeOf(time: string): string {
 function plays(share: (name: string, from: string) => void): Guides["plays"] {
   const people = new Map(rowsOf("TBL_NPC").map((row) => [row.id!, row]));
   const maps = new Map(rowsOf("TBL_MAP").map((row) => [row.id!, row]));
-  const creatures = new Map(rowsOf("TBL_CREATURE").map((row) => [row.id!, row]));
-  const text = readFileSync(join(FILES, "activity.xml"), "utf8").replace(/<!--[\s\S]*?-->/g, "");
+  /** The program carries a newer list than activity.xml, and shows only that one. */
+  const program = readFileSync(join(ROOT, "docs/client/view/view/compDragable/GameIntroPanel.as"), "utf8");
+  const start = program.indexOf('<Panel><Node name="Activity"');
+  if (start < 0) throw new Error("GameIntroPanel.as no longer holds the list of activities.");
+  const text = program.slice(start, program.indexOf("</Panel>", start));
   const playOf = (kind: string, row: Row): Play => {
     const [who, where] = [(row.nid ?? "").split(",").filter(Boolean), (row.mid ?? "").split(",").filter(Boolean)];
     const isBoss = kind === "Boss";
-    const person = isBoss ? undefined : people.get(who[0] ?? "");
+    const person = people.get(who[0] ?? "");
     const place = maps.get(where[0] ?? "")?.name ?? "";
     const info = (row.description ?? "").replace(/(?:nhấn (?:vào )?)?\|(npc|map|help)(\d*)\|/gi, (_, what: string, at: string) => {
       const index = Math.max(0, Number(at || 1) - 1);
       if (what === "help") return "xem Trợ giúp";
       return (what === "map" ? maps.get(where[index] ?? "")?.name : people.get(who[index] ?? "")?.name ?? row.npc) ?? "NPC";
     });
-    const path = pathOf((isBoss ? creatures.get(who[0] ?? "")?.iconCode : row.rescode) ?? "");
+    const path = pathOf((isBoss ? person?.iconCode : row.rescode) ?? "");
     const file = path && fileOf(`icon/${path}`);
     if (file) share(`guide/${basename(path)}`, file);
     return {
       name: row.name!, level: Number(row.level) || 0, who: isBoss ? place : person?.name ?? row.npc ?? "", time: timeOf(row.time ?? ""), line: row.line ?? "", info, picture: file ? basename(path) : "",
-      ...(person ? { goal: { map: Number(person.posMapId), at: [Number(person.posX), Number(person.posY)] as const, npc: `npc${person.id}` } } : {}),
+      ...(isBoss ? (maps.has(where[0] ?? "") ? { goal: { map: Number(where[0]) } } : {}) : person ? { goal: { map: Number(person.posMapId), at: [Number(person.posX), Number(person.posY)] as const, npc: `npc${person.id}` } } : {}),
     };
   };
   return KINDS.map(([kind, name]) => [name, [...text.matchAll(new RegExp(`<${kind}(${FIELDS})`, "g"))].map(([, words]) => fieldsOf(words!)).filter((row) => row.name).map((row) => playOf(kind, row))] as const);
