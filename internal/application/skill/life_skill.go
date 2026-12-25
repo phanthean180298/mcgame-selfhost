@@ -60,7 +60,7 @@ func (s *Service) LearnOrUpgradeLifeSkill(ctx context.Context, charID int64, req
 		if err != nil {
 			return nil, nil, nil, err
 		}
-		if existingSkill == nil && skillType != PlantSkillType {
+		if existingSkill == nil && (skillType == CookSkillType || skillType == MedicineSkillType) {
 			learnedSkill, template, learnErr := s.learnLifeSkillByBook(ctx, charID, skillType)
 			if learnErr != nil {
 				return nil, nil, nil, learnErr
@@ -81,7 +81,10 @@ func (s *Service) LearnRecipeSkillByFormulaName(ctx context.Context, charID int6
 	if recipeTemplate == nil {
 		return nil, nil, ErrLifeSkillRecipeNotFound
 	}
+	return s.learnRecipe(ctx, charID, recipeTemplate)
+}
 
+func (s *Service) learnRecipe(ctx context.Context, charID int64, recipeTemplate *models.SkillTemplate) (*domainskill.CharacterSkill, *models.SkillTemplate, error) {
 	hasSkill, err := s.skillRepo.HasSkill(ctx, charID, int(recipeTemplate.ID))
 	if err != nil {
 		return nil, nil, err
@@ -315,28 +318,13 @@ func (s *Service) upgradeLifeSkill(ctx context.Context, charID int64, requestedS
 	if requiredMastery := int(nextTemplate.DexSkill); requiredMastery > 0 && definition.getDex(char) < requiredMastery {
 		return nil, nil, nil, ErrLifeSkillMasteryNotEnough
 	}
-	if requiredExp := int64(nextTemplate.ExpSkill); requiredExp > 0 && char.Experience < requiredExp {
-		return nil, nil, nil, ErrLifeSkillExperienceNotEnough
-	}
-	if requiredMoney := int64(nextTemplate.Gold); requiredMoney > 0 && char.Money < requiredMoney {
-		return nil, nil, nil, pkgerrors.ErrInsufficientFunds
-	}
-	if requiredContrib := int(nextTemplate.CostGuildContrib); requiredContrib > 0 && char.GuildContrib+char.DonateContrib < requiredContrib {
-		return nil, nil, nil, ErrLifeSkillContributionMissing
-	}
 
-	char.Experience -= int64(nextTemplate.ExpSkill)
-	char.Money -= int64(nextTemplate.Gold)
-	deductLifeSkillContribution(char, int(nextTemplate.CostGuildContrib))
-
-	skillEntry.SkillID = int(nextTemplate.ID)
-	skillEntry.Level = int(nextTemplate.Level)
-	skillEntry.Exp = definition.getDex(char)
-
-	if err := s.skillRepo.Update(ctx, skillEntry); err != nil {
-		return nil, nil, nil, err
-	}
-	if err := s.charRepo.Update(ctx, char); err != nil {
+	if err := s.payAndSave(ctx, nextTemplate, char, func() error {
+		skillEntry.SkillID = int(nextTemplate.ID)
+		skillEntry.Level = int(nextTemplate.Level)
+		skillEntry.Exp = definition.getDex(char)
+		return s.skillRepo.Update(ctx, skillEntry)
+	}); err != nil {
 		return nil, nil, nil, err
 	}
 
@@ -499,7 +487,7 @@ func trackedLifeSkillTypes() []int {
 
 func isUpgradeableLifeSkillType(skillType int) bool {
 	switch skillType {
-	case PlantSkillType, CookSkillType, MedicineSkillType:
+	case FishSkillType, PlantSkillType, HerbSkillType, CookSkillType, MedicineSkillType:
 		return true
 	default:
 		return false

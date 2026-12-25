@@ -178,7 +178,7 @@ func loadItemSkillBookTemplate(t *testing.T, handler *Handler) {
 	raw := itemSkillRawJSON(t, map[string]interface{}{
 		"id":        appskill.PlantSkillBookTemplateID,
 		"kind":      1,
-		"type":      1,
+		"type":      505,
 		"use_type":  2,
 		"req_level": 50,
 	})

@@ -329,7 +329,7 @@ func newLifeSkillTestService(t *testing.T, char *domainchar.Character, repo doma
 			"req_level":          50,
 			"dex_skill":          0,
 			"exp_skill":          0,
-			"gold":               0,
+			"price":              0,
 			"cost_guild_contrib": 0,
 		}),
 		lifeSkillRawJSON(t, map[string]interface{}{
@@ -342,7 +342,7 @@ func newLifeSkillTestService(t *testing.T, char *domainchar.Character, repo doma
 			"req_level":          55,
 			"dex_skill":          560,
 			"exp_skill":          1000,
-			"gold":               2000,
+			"price":              2000,
 			"cost_guild_contrib": 300,
 		}),
 		lifeSkillRawJSON(t, map[string]interface{}{
@@ -355,7 +355,7 @@ func newLifeSkillTestService(t *testing.T, char *domainchar.Character, repo doma
 			"req_level":          60,
 			"dex_skill":          800,
 			"exp_skill":          2000,
-			"gold":               3000,
+			"price":              3000,
 			"cost_guild_contrib": 0,
 		}),
 	}

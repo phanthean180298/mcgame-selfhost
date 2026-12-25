@@ -16,9 +16,12 @@ import (
 )
 
 const (
+	FishSkillBookTemplateID     = 2400
+	HerbSkillBookTemplateID     = 2408
 	PlantSkillBookTemplateID    = 2409
 	CookSkillBookTemplateID     = 2410
 	MedicineSkillBookTemplateID = 2411
+	HiddenWeaponBookTemplateID  = 2412
 	FishSkillType               = 14
 	PlantSkillType              = 15
 	HerbSkillType               = 16
