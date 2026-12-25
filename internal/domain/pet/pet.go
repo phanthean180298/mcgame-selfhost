@@ -190,6 +190,14 @@ func NewPetFromCreature(characterID int64, template *models.CreatureTemplate) *P
 	return pet
 }
 
+var innateRates = map[string]string{
+	"finalCombo":      "propCombo",
+	"finalCounter":    "propCounter",
+	"finalDefy":       "propDefy",
+	"finalResiDefy":   "resiDefy",
+	"finalRebornRate": "propReborn",
+}
+
 func (p *Pet) RecalculateStats() {
 	if p.Property == nil {
 		p.Property = make(map[string]interface{})
@@ -230,6 +238,10 @@ func (p *Pet) RecalculateStats() {
 		AptStamina:      aptStam,
 		AptIntelligence: aptInt,
 		AptEnergy:       aptEng,
+		PropHit:         creatureDataFloat(p.CreatureData, "propHit"),
+		PropDodge:       creatureDataFloat(p.CreatureData, "propDodge"),
+		PropSpeed:       creatureDataFloat(p.CreatureData, "propSpeed"),
+		PropCritical:    creatureDataFloat(p.CreatureData, "propCritical"),
 	}
 	result := shiftBaseStats(stats.BuildBaseStats(profile), p.skillBonuses.Shift)
 
@@ -269,6 +281,9 @@ func (p *Pet) RecalculateStats() {
 	}
 	for _, k := range zeroKeys {
 		p.Property[k] = 0
+	}
+	for final, innate := range innateRates {
+		p.Property[final] = int(creatureDataFloat(p.CreatureData, innate))
 	}
 	p.Property["lastPoint"] = p.AttrPoints
 	if _, ok := p.Property["ee"]; !ok {

@@ -15,7 +15,7 @@ Cách làm: số có nguồn (bảng dữ liệu, chữ trong game, hướng d�
 | Độc theo cấp quái: Gai Hút Máu 2307, Phong Chi Phệ 3050 | không gây gì | vẫn trống | chữ chỉ ghi "tùy cấp độ quái" |
 | Độc không ghi số: Kỳ Dị Băng Xuyên 3190, Phệ Tâm Kịch Độc 3193, Băng Hoại 3207, Hắc Thủ Ấn 1359, Cổ Độc 1360, Minh Hỏa 1636 | không gây gì | vẫn trống | chữ của trạng thái và của chiêu |
 | Tà Hoả 868, chiêu của boss | không có tác dụng | vẫn trống: "giảm 180 điểm ma pháp" không rõ là MP hay công ma pháp | như trên |
-| Liên kích, phản kích gốc của pet (`prop_combo` 35 của Hắc Nhân Mã, Thỏ Baby) | không dùng | vẫn không dùng, vì không rõ đơn vị | bảng quái |
+| Liên kích, phản kích, bạo kích, né, chính xác, tốc độ, xuyên phòng, miễn tử bẩm sinh của pet (cột `prop_*` của bảng quái) | không dùng | dùng đúng số trong bảng, từ tối 25/12 | bảng gốc có số cho từng pet nhưng không ghi đơn vị; hiểu là phần trăm (tốc độ, chính xác, né là điểm), như máy chủ vẫn dùng cho boss |
 | Kỹ năng thần thú không có số | chưa đưa vào | chưa đưa vào | `divine-pet-blank-stats.md`, `divine-pet-proposed-stats.md` |
 
 ## 2. Trận đấu: tạm giữ vì bỏ đi thì không đánh được

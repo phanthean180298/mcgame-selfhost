@@ -11,7 +11,7 @@ Built on 2026-12-25 by `bin/peakchar -set 120 -build` (`cmd/peakchar/plan120.go`
 - Stopped at level 120: gear (115 to 120), medals (`clevel`), star palace 9, awakening 55, skills, pets 125 (5 above the owner), pet gear 120. Features whose table names no level are full. No rebirth skills (6047 to 6157).
 - Counter: the book Phản Kích is for dragon pets only, so Hắc Nhân Mã (class 1) cannot learn it. Its 95.6 comes from pet stones, talents, the soul Nghịch Tập, a carved medal, the suit Thanh Dạ and Ngưng Tụ. Phản Kích Pháp Thuật (50%, Sáng Thế Chi Phá) is a separate roll.
 - Chain: the data gives chain to the knight only (Liên Hoàn Quyết +29, sword +4). The hunter has no source apart from food (+10 or +15 for an hour) and monster hearts of about 0.2 each.
-- `prop_combo` and `prop_counter` of the creature table (35 and 10 for these pets) are not added to the totals; the unit is unknown.
+- `prop_combo` and `prop_counter` of the creature table (35 and 10 for these pets) are added to the pet as percent since the evening of 25 December 2026.
 
 ## Fights (10 each, no potions or food)
 
@@ -34,7 +34,6 @@ Until 2026-12-25 the server stopped chain at 25% and counter at 30%. These limit
 - It holds for bosses too: Mehdi Anh and Mehdi Em have 80 and 80, Rada 30 and 15. 78 creatures were above the chain limit and 34 above the counter limit.
 - Since the same day a counter blow and the skill of Phản Kích Pháp Thuật can chain once by the chain chance of the one who strikes back. Phan remembers it from the published game; the client says nothing. For this PeakPhan120 got the book Liên Tỏa Phản Ứng (+14) in place of Vẻ Ngoài Yếu Ớt.
 - The fights above ran with the old limits. With both changes, alone against Mehdi: PeakPhan120 8, PeakLien120 2, PeakKiem120 9 of 10, together 10; Rada and floor 11 still 0. The hunter gave 8, 4, 3 and 2 of 10 in different runs, so it is a close fight and not a clear change. The level 160 characters win and lose against the same bosses as before.
-- Open for Phan: `prop_combo` 35 of Hắc Nhân Mã and Thỏ Baby. The server uses this column as percent for bosses and not at all for pets.
 - Still self-made: one extra blow at 60% for chain, 50% for counter. Not built: the growing damage of Nhịp Đập Trái Tim when it chains.
 
 ## Mount level 19 (25 Dec 2026)
