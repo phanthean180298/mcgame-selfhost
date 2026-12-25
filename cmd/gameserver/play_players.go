@@ -46,7 +46,7 @@ func (p *playPlayers) State(ctx context.Context, characterID int64) (play.SelfSt
 	}
 	return play.SelfState{
 		Level: char.Level, Exp: char.Experience, ExpToNext: char.ExperienceForLevel(char.Level + 1),
-		HP: char.CurrentHP, HPMax: stat("hpMax"), MP: char.CurrentMP, MPMax: stat("mpMax"),
+		HP: min(char.CurrentHP, stat("hpMax")), HPMax: stat("hpMax"), MP: min(char.CurrentMP, stat("mpMax")), MPMax: stat("mpMax"),
 		Attack: stat("finalAttack"), Defense: stat("finalDefence"), MagicAttack: stat("finalMAttack"), MagicDefense: stat("finalMDefence"),
 		Money: char.Money, MoneyBound: char.MoneyBind, Gold: char.Gold, GoldBound: char.GoldBind,
 	}, nil

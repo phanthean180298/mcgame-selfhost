@@ -126,6 +126,10 @@ In `CalculateDamageWithAccuracy`, `C = max(300 + 5 × level, attack of the attac
 
 Mean blow of the bosses: Mehdi 16,000 to 37,000, Rada 44,000 to 92,000, Kiếm Thánh of floor 11 3,000 to 7,000. Nobody fell. With half the attack the team beats Rada 3 of 10 times.
 
+### Life was lost at sign-in, fixed 25 December
+
+Loading a character cut its current life, mana and energy to the maximum without gear and features (4,161 instead of 3.39 million for PeakChienBinh) and the next save kept that. Loading now leaves them as stored; battle, the H5 state and the sign-in data limit them by the maximum with gear. Revive with an item, revive at the safe point and the world boss start also use the maximum with gear (`item.Service.EffectiveMax`). Checked with unit tests, not yet on the running server. A character already cut stays low until it is healed once.
+
 ## Next
 
 1. Phan decides on the round limit and the damage formula. After a change run `peakchar -fight` again.

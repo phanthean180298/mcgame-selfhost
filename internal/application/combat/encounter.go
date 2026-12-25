@@ -42,11 +42,11 @@ func playerBattlePositions(playerInFront bool) ([]combat.BattlePosition, []comba
 func copyCharStatsToParticipant(p *combat.Participant, c *character.Character) {
 	p.Level = c.Level
 	p.MaxHP = c.MaxHP
-	p.CurrentHP = c.CurrentHP
+	p.CurrentHP = min(c.CurrentHP, c.MaxHP)
 	p.MaxMP = c.MaxMP
-	p.CurrentMP = c.CurrentMP
+	p.CurrentMP = min(c.CurrentMP, c.MaxMP)
 	p.MaxSP = c.MaxSP
-	p.CurrentSP = c.CurrentSP
+	p.CurrentSP = min(c.CurrentSP, c.MaxSP)
 	p.Attack = c.Attack
 	p.Defense = c.Defense
 	p.MagicAttack = c.MagicAttack

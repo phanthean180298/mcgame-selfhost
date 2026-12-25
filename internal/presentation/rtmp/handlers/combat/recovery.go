@@ -59,8 +59,7 @@ func (h *Handler) ReliveUseItem(ctx *rtmp.RPCContext, _ []interface{}) (interfac
 		_ = ctx.Connection.SendCallback("onDelCharactorSlot", float64(used.ID), float64(used.CalculateSID()))
 	}
 
-	char.CurrentHP = char.MaxHP
-	char.CurrentMP = char.MaxMP
+	char.CurrentHP, char.CurrentMP = h.itemService.EffectiveMax(ctx.Context, char)
 	if err := h.charService.Save(ctx.Context, char); err != nil {
 		return nil, err
 	}

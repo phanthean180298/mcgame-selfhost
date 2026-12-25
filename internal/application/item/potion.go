@@ -66,7 +66,7 @@ type ConsumedItemResult struct {
 	Item      *domainitem.Item
 }
 
-func (s *Service) computeEffectiveMax(ctx context.Context, char *character.Character) (int, int) {
+func (s *Service) EffectiveMax(ctx context.Context, char *character.Character) (int, int) {
 	computed := *char
 	computed.RecalculateStats()
 	bonuses := s.AggregateEquipmentStats(ctx, char.ID)
@@ -81,7 +81,7 @@ func (s *Service) FullRecoverByItem(
 	entries []RecoverItemEntry,
 	kind PotionHealKind,
 ) ([]ConsumedItemResult, error) {
-	effectiveMaxHP, effectiveMaxMP := s.computeEffectiveMax(ctx, char)
+	effectiveMaxHP, effectiveMaxMP := s.EffectiveMax(ctx, char)
 	targetLabel := "character"
 	targetID := char.ID
 	currentHP := &char.CurrentHP
@@ -198,8 +198,4 @@ func (s *Service) FullRecoverByItem(
 	}
 
 	return results, nil
-}
-
-func (s *Service) EffectiveMax(ctx context.Context, char *character.Character) (int, int) {
-	return s.computeEffectiveMax(ctx, char)
 }

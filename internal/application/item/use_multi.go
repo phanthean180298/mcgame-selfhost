@@ -21,7 +21,7 @@ func (s *Service) applyRepeated(ctx context.Context, char *character.Character, 
 		return merged, count, nil
 	}
 	uctx := &UseContext{}
-	uctx.EffectiveMaxHP, uctx.EffectiveMaxMP = s.computeEffectiveMax(ctx, char)
+	uctx.EffectiveMaxHP, uctx.EffectiveMaxMP = s.EffectiveMax(ctx, char)
 	for used := 0; used < count; used++ {
 		step, err := s.applyItemEffect(ctx, uctx, char, it, tpl)
 		if err == nil && step.GiftBox != nil {

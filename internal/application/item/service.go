@@ -1118,7 +1118,7 @@ func (s *Service) UseItem(ctx context.Context, char *character.Character, itemID
 			uctx = &UseContext{}
 		}
 		if uctx.EffectiveMaxHP == 0 && uctx.EffectiveMaxMP == 0 {
-			uctx.EffectiveMaxHP, uctx.EffectiveMaxMP = s.computeEffectiveMax(ctx, char)
+			uctx.EffectiveMaxHP, uctx.EffectiveMaxMP = s.EffectiveMax(ctx, char)
 		}
 		effectResult, err := s.applyItemEffect(ctx, uctx, char, it, tpl)
 		if err != nil {

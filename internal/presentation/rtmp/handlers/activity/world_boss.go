@@ -128,7 +128,7 @@ func (h *Handler) startBossFight(ctx *rtmp.RPCContext, character *domainchar.Cha
 
 func (h *Handler) openBossFight(ctx *rtmp.RPCContext, character *domainchar.Character, life, maxLife int64, attack float64) error {
 	if character.CurrentHP <= 0 {
-		character.CurrentHP = character.MaxHP
+		character.CurrentHP, _ = h.itemService.EffectiveMax(ctx.Context, character)
 		if err := h.characterRepo.Update(ctx.Context, character); err != nil {
 			return err
 		}

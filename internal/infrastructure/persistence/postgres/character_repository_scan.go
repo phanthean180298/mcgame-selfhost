@@ -2,6 +2,7 @@
 
 // Character select/scan helpers and JSONB marshalling.
 // Loads source character data and hydrates runtime combat stats in Go after scan.
+// Life, mana and energy stay as stored: their maximum counts the gear, which is not known here.
 package postgres
 
 import (
@@ -114,7 +115,7 @@ func hydrateCharacterState(char *character.Character, petGuardDataJSON []byte, b
 	}
 
 	char.NormalizeAttributePoints()
-	char.RefreshRuntimeStats()
+	char.RecalculateStats()
 }
 
 func marshalPetGuardData(data map[string]interface{}) []byte {
