@@ -142,7 +142,7 @@ func (h *Handler) consumeSpeaker(ctx *rtmp.RPCContext, char *domainchar.Characte
 		h.notice(ctx, missing)
 		return false, nil
 	}
-	used, _, err := h.itemService.UseItem(ctx.Context, char, speaker.ID, nil)
+	used, _, err := h.itemService.ConsumeItemStackByID(ctx.Context, char.ID, speaker.ID, 1)
 	if err != nil {
 		h.logger.Warn("Speaker not used", zap.Int64("character_id", char.ID), zap.Error(err))
 		h.notice(ctx, "Lỗi sử dụng Loa!")
