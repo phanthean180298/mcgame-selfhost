@@ -165,6 +165,11 @@ export class Scene implements MapEvents {
     this.goal = goal;
     return this.goAhead();
   }
+  /** Gives the goal up and stands still at once. */
+  stand(): void {
+    this.goal = undefined;
+    if (this.me?.walking) this.halt(this.me);
+  }
   private async goAhead(): Promise<void> {
     const { goal } = this;
     if (!goal) return;

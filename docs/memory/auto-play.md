@@ -29,9 +29,19 @@ The side button "Auto" of client-web opens a window that plays quests by itself.
 Within a program: hand in, then go on with an open quest, then take a new one, the nearest first.
 
 ## When it stops or waits
-- Stops: death, low HP without medicine, full bag, nothing left to do.
+- Stops: low HP without medicine, full bag, nothing left to do after a second look, five defeats without a quest handed in between them.
+- After a defeat it goes to the safe place of the map (`toSafe`, free) and goes on. It never uses a Hình Nhân. Without a run the player is asked as before.
 - Waits: the player clicks on the map. The run goes on by itself after 10 seconds without a touch. Only the button Tạm dừng holds it until Tiếp tục.
-- Leaves a quest out for this run: three failures, or five minutes of hunting without progress.
+- Leaves a quest out for this run: three failures, or five minutes of hunting without progress. The quests are read again before a failure is counted, so a late answer is none, and handing a quest in clears its failures, because the next round may bring the same one.
+- Tạm dừng and Dừng also stop the walk.
+
+## Orders without an answer
+- The server sends no answer when a handler returns nil (`connection_rpc.go`). That is so for `takeQuest`, `npcFuncOther`, `npcScript`, `bossDailyBattle`, `trialsStart` and `trialsFirstKillAwardTake`. `Auto.order` therefore only listens for a refusal and goes on once a fight or another map opens, the wanted thing happened, or 2 seconds passed. `Auto.ask` is for calls with an answer.
+- `onUpdateQuestKill` is not heard by the client, so the quests are read after every fight.
+
+## Pets after a battle
+- A pet keeps the health and mana it ended the battle with (`pet_after_battle.go`), so medicine counts and wounds have to be healed, by medicine or at an NPC. A fallen pet gets up with 1 point.
+- `activePetObject` of the sign-in is the handbook of pets, not the fighting pet. The client finds that one by its state in `petList`.
 
 ## Limits
 - The server drops a call repeated within 1.1 seconds, so calls of one kind are 1.3 seconds apart.

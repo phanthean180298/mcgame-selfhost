@@ -2,7 +2,7 @@
 // script does. Only a few running numbers are kept for each connection, never the calls themselves:
 // for up to four methods the last time, the usual pause and how many pauses were close to it.
 // Calls whose pace is set by the client itself (walking, asking for the time, a fight waiting for its
-// animation, cooking all dishes, harvesting all plots) say nothing about the hand and are left out.
+// animation, cooking all dishes, harvesting all plots, reading the quests after each fight) say nothing about the hand and are left out.
 package watch
 
 import "time"
@@ -26,6 +26,7 @@ var pacedByClient = map[string]bool{
 	"getRepeatSysMsg": true, "getHeadline": true, "getLineInfo": true, "fixFlyState": true,
 	"getCharDiaryData": true, "getLoopQuestStartTime": true, "taskSweepLeftTimeCheck": true,
 	"newCook": true, "newMedicine": true, "harvestMine": true, "getPetArenaData": true,
+	"initQuestManager": true, "autoCatch": true,
 }
 
 type beat struct {

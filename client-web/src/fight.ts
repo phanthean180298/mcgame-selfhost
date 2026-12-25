@@ -63,6 +63,8 @@ export class Fight implements FightEvents {
   /** The creature the automatic player wants alive, by its number. */
   wanted: number | undefined;
   private throws = 0;
+  /** Set while the automatic player sees to a fallen character by itself. */
+  standsUp = false;
   /** How the automatic player fights. Without it the last order given by hand is repeated. */
   tactics: Tactics | undefined;
   private turns: Readonly<Record<Row, number>> = { hero: 0, pet: 0 };
@@ -403,7 +405,9 @@ export class Fight implements FightEvents {
     this.arena?.say("Đang chờ...");
     this.session.order(orders).catch((error: unknown) => { this.tell(wordsOf(error)); if (this.arena?.idle) this.newRound(); });
   }
-  get auto(): boolean { return this.isAuto ??= localStorage.getItem(this.autoKey) === "1"; }
+  get auto(): boolean { return this.isAuto ??= this.keepsAuto; }
+  /** What the player chose, whatever the automatic player switched since. */
+  get keepsAuto(): boolean { return localStorage.getItem(this.autoKey) === "1"; }
   private get autoKey(): string { return `auto-fight-${this.session.me}`; }
   /** Stays as it is through turns, fights and visits until it is switched again. The automatic player switches it only for now. */
   setAuto(on: boolean, kept = true): void {
@@ -444,9 +448,17 @@ export class Fight implements FightEvents {
     const number = new Intl.NumberFormat("vi-VN");
     const parts = [prize.exp > 0 && `${number.format(prize.exp)} kinh nghiệm`, prize.money > 0 && `${number.format(prize.money)} tiền`, prize.things > 0 && `${prize.things} vật phẩm`].filter(Boolean);
     if (prize.won) this.tell(parts.length > 0 ? `Thắng trận. Nhận ${parts.join(", ")}.` : "Thắng trận.");
-    if (!fallen) return;
+    if (fallen && !this.standsUp) this.askRevive();
+  }
+  /** A character that fell can do nothing before it is on its feet again. */
+  askRevive(): void {
+    if (this.ui.querySelector(".revive")) return;
     const fail = (error: unknown): void => this.tell(wordsOf(error));
-    askRevive(this.ui, () => void this.session.revive().catch(fail), () => void this.session.goSafe().catch(fail));
+    askRevive(this.ui, () => void this.session.revive().catch(fail), () => void this.goSafe().catch(fail));
+  }
+  async goSafe(): Promise<void> {
+    this.ui.querySelector(".revive")?.remove();
+    this.scene.place(this.session.me, ...await this.session.goSafe());
   }
   private stop(goOn = false): void {
     this.rest();

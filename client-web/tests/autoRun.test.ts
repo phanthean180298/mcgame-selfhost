@@ -16,12 +16,16 @@ const { Auto } = await import("../src/auto.ts");
 /** A small world: walking takes no time, and every walk in the field meets a monster. */
 function world(over: Readonly<Record<string, unknown>> = {}) {
   const calls: string[] = [];
-  const scene = { mapId: HOME, overview: { me: [0, 0], width: 1000, height: 1000 }, travel: ({ map, at }: { map: number; at?: readonly [number, number] }) => {
+  const scene = { mapId: HOME, stand: () => { calls.push("stand"); }, overview: { me: [0, 0], width: 1000, height: 1000 }, travel: ({ map, at }: { map: number; at?: readonly [number, number] }) => {
     if (map !== scene.mapId) scene.mapId = map;
     else if (at) { scene.overview = { ...scene.overview, me: [...at] }; if (map === FIELD) meet(); }
     return Promise.resolve();
   } };
-  const fight: { auto: boolean; fighting: boolean; wanted?: number; setAuto(on: boolean): void } = { auto: false, fighting: false, setAuto: (on: boolean) => { fight.auto = on; } };
+  const fight = {
+    auto: false, keepsAuto: false, fighting: false, wanted: undefined as number | undefined, setAuto: (on: boolean): void => { fight.auto = on; },
+    askRevive: (): void => { calls.push("ask revive"); },
+    goSafe: (): Promise<void> => { calls.push("safe"); session.self = { ...session.self, currentHp: 60 }; return Promise.resolve(); },
+  };
   const session = {
     self: { level: 5, currentHp: 100, finalHp: 100, silver: 0 } as Record<string, number>, pay: { silver: "silver" }, quests: new Map<number, Progress>(), done: new Set<number>(), loops: new Map(), things: new Map(), pets: new Map(), pet: 0,
     loadQuests: () => Promise.resolve(),
@@ -50,7 +54,7 @@ test("a quest is taken, fought for and handed in, then the run ends", async () =
   auto.start(settings);
   expect(fight.auto).toBe(true);
   await vi.advanceTimersByTimeAsync(120_000);
-  expect(calls).toEqual(["take", "fight", "fight", "finish"]);
+  expect(calls).toEqual(["take", "fight", "fight", "finish", "stand"]);
   expect([auto.state, fight.auto]).toEqual(["off", true]);
   expect(auto.words).toContain("Đã làm hết");
 });
@@ -60,16 +64,16 @@ test("the player's own step holds the run, and it goes on when asked", async () 
   await vi.advanceTimersByTimeAsync(400);
   auto.hold("Đã tạm dừng.");
   await vi.advanceTimersByTimeAsync(60_000);
-  expect([auto.state, calls]).toEqual(["held", []]);
+  expect([auto.state, calls]).toEqual(["held", ["stand"]]);
   auto.resume();
   await vi.advanceTimersByTimeAsync(120_000);
-  expect(calls.at(-1)).toBe("finish");
+  expect(calls).toContain("finish");
 });
 test("little life and no medicine ends the run", async () => {
   const { auto, calls } = world({ self: { level: 5, currentHp: 10, finalHp: 100 } });
   auto.start(settings);
   await vi.advanceTimersByTimeAsync(10_000);
-  expect([auto.state, auto.words, calls]).toEqual(["off", "HP thấp và không còn thuốc, tự động đã dừng.", []]);
+  expect([auto.state, auto.words, calls]).toEqual(["off", "HP thấp và không còn thuốc, tự động đã dừng.", ["stand"]]);
 });
 test("a quest the giver refuses is left out after three tries", async () => {
   const take = vi.fn(() => Promise.reject(new Error("Chưa nhận được.")));
@@ -83,7 +87,7 @@ test("a quest from the board is chosen, played and handed in, and an empty board
   const { auto, calls } = world();
   auto.start({ ...settings, programs: ["board"] });
   await vi.advanceTimersByTimeAsync(240_000);
-  expect(calls).toEqual(["board", "take 1", "fight", "fight", "finish", "board", "board", "board", "board"]);
+  expect(calls).toEqual(["board", "take 1", "fight", "fight", "finish", "board", "board", "board", "board", "stand"]);
   expect(auto.state).toBe("off");
 });
 test("the server hears about a hunt for a pet, and that it is over", async () => {
@@ -150,4 +154,61 @@ test("automatic fighting outlives a pause, and only the player's stop ends it", 
   expect(fight.auto).toBe(false);
   await vi.advanceTimersByTimeAsync(20_000);
   expect(auto.state).toBe("off");
+});
+
+const NEVER = new Promise<never>(() => undefined);
+test("a server that says nothing after a good order costs no time and no quest", async () => {
+  const { auto, calls, keep } = world({ takeQuest: (id: number) => { calls.push("take"); setTimeout(() => keep(id, QuestState.taken, 0), 100); return NEVER; } });
+  auto.start(settings);
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(calls.slice(0, 2)).toEqual(["take", "fight"]);
+  auto.stop();
+});
+test("hunting ends once the server counts the quest as done, though nobody told", async () => {
+  let [kills, was] = [0, false];
+  const { auto, calls, fight, session, keep } = world({ loadQuests: () => { if (session.quests.has(QUEST)) keep(QUEST, kills >= 2 ? QuestState.done : QuestState.taken, Math.min(kills, 2)); return Promise.resolve(); } });
+  Object.defineProperty(fight, "fighting", { get: () => was, set: (on: boolean) => { if (was && !on) kills += 1; was = on; } });
+  auto.start(settings);
+  await vi.advanceTimersByTimeAsync(120_000);
+  expect(calls).toEqual(["take", "fight", "fight", "finish", "stand"]);
+});
+test("a thing that comes after its quest does not end the run", async () => {
+  let looks = 0;
+  const { auto, calls, session } = world({ takeQuest: (id: number) => {
+    session.quests.set(id, { id, state: QuestState.taken, npc: GIVER, steps: [{ kind: Step.collect, target: 1, done: 0, need: 1 }] } as unknown as Progress);
+    return NEVER;
+  }, loadQuests: () => {
+    const quest = session.quests.get(QUEST);
+    if (quest && (looks += 1) >= 2) session.quests.set(QUEST, { ...quest, state: QuestState.done });
+    return Promise.resolve();
+  } });
+  auto.start(settings);
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(calls).toContain("finish");
+});
+test("an answer that came too late is no failure when the quest was handed in all the same", async () => {
+  let tries = 0;
+  const { auto, session } = world({ finishQuest: (id: number) => { tries += 1; session.quests.delete(id); session.done.add(id); return NEVER; } });
+  session.quests.set(QUEST, { id: QUEST, state: QuestState.done, npc: GIVER, steps: [] } as unknown as Progress);
+  auto.start(settings);
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect([tries, auto.words]).toEqual([1, "Đã làm hết việc tự làm được. Nhiệm vụ còn lại cần tự tay làm."]);
+});
+test("after a defeat the run goes on from the safe place, but not for ever", async () => {
+  const { auto, calls, fight, session } = world();
+  let was = false;
+  Object.defineProperty(fight, "fighting", { get: () => was, set: (on: boolean) => { if (was && !on) session.self = { ...session.self, currentHp: 0 }; was = on; } });
+  session.loadQuests = () => { const quest = session.quests.get(QUEST); if (quest) session.quests.set(QUEST, { ...quest, state: QuestState.taken, steps: quest.steps.map((step) => ({ ...step, done: 0 })) }); return Promise.resolve(); };
+  auto.start(settings);
+  await vi.advanceTimersByTimeAsync(300_000);
+  expect(calls.filter((one) => one === "safe")).toHaveLength(5);
+  expect([auto.state, auto.words]).toEqual(["off", "Thua 5 trận mà chưa trả thêm được nhiệm vụ nào, tự động đã dừng."]);
+  expect(calls).not.toContain("ask revive");
+});
+test("a player who chose automatic fighting keeps it after the stop", async () => {
+  const { auto, fight } = world();
+  fight.keepsAuto = true;
+  auto.start(settings);
+  auto.stop();
+  expect(fight.auto).toBe(true);
 });

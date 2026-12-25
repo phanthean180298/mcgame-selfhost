@@ -20,7 +20,7 @@ import { reportOf, type Report } from "./starMap.ts";
 import { faceIn, keep, ROOMS, saidOf, whisperIn, whisperOf, type Line as Said, type OpenRoom } from "./chat.ts";
 import { isOn } from "./options.ts";
 import { settingsFor, type Quick } from "./quick.ts";
-import { PET_CHANGES, petsOf, type Pets } from "./pets.ts";
+import { idOf, isFighting, PET_CHANGES, petsOf, type Pets } from "./pets.ts";
 import { eventsOf, shownEvents, withEvent, type EventState } from "./events.ts";
 import { giftFor } from "./questGift.ts";
 import { EQUIPMENT } from "./questWords.ts";
@@ -139,7 +139,7 @@ function petSkillsOf(pet: Value | undefined): readonly Learned[] {
   return Array.from({ length: PET_PLACES }, (_, index) => Number(skills[`skill${index + 1}`] ?? 0)).filter((id) => id > 0).map((id) => ({ id, level: 1 }));
 }
 /** Some answers carry the reason of a refusal instead of an error. */
-function refused(answer: Value): void {
+export function refused(answer: Value): void {
   const { success, message, msg, error } = dict(answer);
   if (success === false || error) throw new Error(String(message ?? msg ?? dict(error).message ?? error ?? "Chưa làm được việc này."));
 }
@@ -327,6 +327,7 @@ export class Session {
     for (const [call, change] of Object.entries(CHANGES)) line.on(call, (...parts) => this.keepThings(change(this.things, ...parts)));
     for (const [call, change] of Object.entries(PET_CHANGES)) line.on(call, (...parts) => {
       this.pets = change(this.pets, ...parts);
+      this.findPet();
       for (const draw of this.petsChanged) draw();
     });
     line.on("onUPP", (value) => {
@@ -368,8 +369,6 @@ export class Session {
     line.send("chooseCharactor", hero.id);
     const about = dict((await chosen)[0]);
     this.learned = learnedOf(about.s);
-    this.petLearned = petSkillsOf(about.activePetObject);
-    this.pet = Number(dict(about.activePetObject).id ?? 0);
     this.self = { ...dict(about.cData), ...dict(about.cProp), ...Object.fromEntries(SOUL_NEWS.flatMap((key) => (about[key] === undefined ? [] : [[key, about[key]!]]))) };
     this.offline = Number(about.offlineTime ?? 0);
     this.settings = dict(about.interfaceData);
@@ -406,6 +405,11 @@ export class Session {
   /** Lets a pet walk behind the player, 0 for none. */
   async followPet(id: number): Promise<void> {
     await (id > 0 ? this.act("startPetFollow", id, Number(this.self.showPetId ?? 0)) : this.act("cancelPetFollow", Number(this.self.showPetId ?? 0)));
+  }
+  /** What the sign-in calls the active pet is the handbook of pets, so the fighting one is found by its state. */
+  private findPet(): void {
+    const fighting = [...this.pets.values()].find(isFighting);
+    this.pet = fighting ? idOf(fighting) : 0;
   }
   private keepThings(all: Things): void {
     this.things = all;
@@ -661,7 +665,12 @@ export class Session {
     return { won: Number(rewards.winner) === OUR_SIDE, exp: Number(rewards.exp ?? 0), money: Number(rewards.money ?? 0), things: listOf(rewards.items).length + listOf(rewards.pets).length };
   }
   revive(): Promise<Value> { return this.line.ask("reliveUseItem"); }
-  goSafe(): Promise<Value> { return this.line.ask("toSafe"); }
+  /** Back to the safe place of the map. The answer tells where that is. */
+  async goSafe(): Promise<readonly [x: number, y: number]> {
+    const answer = await Promise.race([this.line.ask("toSafe"), late()]);
+    refused(answer);
+    return [Number(dict(answer).posX), Number(dict(answer).posY)];
+  }
   clickNpc(id: string): Promise<Value> { return this.line.ask("clickNpc", Number(id.replace("npc", ""))); }
   /** Chooses a line of a menu the server sent. */
   choose(func: string): Promise<Value> { return this.line.ask("npcScript", func); }
@@ -669,8 +678,8 @@ export class Session {
   async askKeeper(func: string): Promise<string> {
     const note = this.line.next("a");
     note.catch(() => undefined);
-    await this.choose(func);
-    return plain((await note)[0]);
+    /** The server answers the choice itself only when it refuses. */
+    return plain((await Promise.race([note, this.choose(func).then(() => note)]))[0]);
   }
   async trials(): Promise<Trials> { return trialsOf(await this.line.ask("trialsPanelInit")); }
   async startTrial(floor: number): Promise<void> { await this.line.ask("trialsStart", floor); }

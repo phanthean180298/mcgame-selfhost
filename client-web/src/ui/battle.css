@@ -48,6 +48,8 @@
 .fight-report .tabs > * { flex: 0 0 84px; }
 .fight-report .again { position: absolute; right: 18px; top: 40px; }
 .row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); }
+/* Nobody can go on before this is answered, so no window may cover it. */
+#ui > .revive { z-index: 104; }
 .revive { width: min(380px, calc(100vw - 24px)); }
 .revive p { margin: 6px 0 14px; text-align: center; }
 /* An upright phone has no room beside the field, so the same buttons lie below it. */

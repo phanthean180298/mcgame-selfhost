@@ -4,7 +4,7 @@
 const LOWEST = 10;
 /** So much of a title always stays on the screen. */
 const HOLD = 60;
-const WINDOWS = ':scope > [role="dialog"]:not(.question, .choices, .quick-picker)';
+const WINDOWS = ':scope > [role="dialog"]:not(.question, .revive, .choices, .quick-picker)';
 let order: readonly HTMLElement[] = [];
 
 export function raise(element: HTMLElement): void {

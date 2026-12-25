@@ -36,7 +36,7 @@ function hands(level: number, state: { map: number; beaten: number; wins: number
       return Promise.resolve(null);
     },
   };
-  const all = { session, map: () => state.map, say: vi.fn(), ask: (_: string, call: () => Promise<unknown>) => call(), walkTo: () => Promise.resolve(), arrive: () => Promise.resolve(),
+  const all = { session, map: () => state.map, say: vi.fn(), ask: (_: string, call: () => Promise<unknown>) => call(), order: async (_: string, call: () => Promise<unknown>) => { await call(); }, walkTo: () => Promise.resolve(), arrive: () => Promise.resolve(),
     fight: () => { if (state.wins > 0) { state.wins -= 1; state.beaten += 1; } return Promise.resolve(); } } as unknown as Hands;
   return { all, calls };
 }
