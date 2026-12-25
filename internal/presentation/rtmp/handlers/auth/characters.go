@@ -141,6 +141,7 @@ func (h *Handler) BackToCharSelect(ctx *rtmp.RPCContext, args []interface{}) (in
 			channelID := ctx.Connection.GetChannelID()
 			h.sceneManager.RemoveFromScene(channelID, mapID, ctx.ConnID)
 			h.sceneManager.BroadcastToScene(channelID, mapID, ctx.ConnID, "onCharLeaveScene", charID)
+			RecordSignOut(ctx.Context, h.charService, ctx.Connection, charID, h.logger)
 			ctx.Connection.SetSceneInfo(0, 0)
 			h.logger.Debug("BackToCharSelect: removed player from scene",
 				zap.Int("map_id", mapID),

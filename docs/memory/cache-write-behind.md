@@ -28,3 +28,8 @@ The `delegate.Update` fallback inside a cached repo is reserved for the offline-
 References:
 - Plan: `docs/plans/2026-04-27_1_CACHE_WRITE_BEHIND_FIX.md`
 - Capacity design: `PRODUCTION_DESIGN.md` §5.1, §5.2, §5.5
+
+## Lúc rời trò chơi
+
+- `characters.last_active` là mốc bắt đầu tính vắng mặt. Ghi khi về màn hình chọn nhân vật và khi mất kết nối (`auth/sign_out.go`, `character/sign_out.go`), lùi lại đúng phần giờ vắng mặt chưa đổi kinh nghiệm.
+- Máy chủ tắt đột ngột thì mốc không được ghi, lần đó giờ đang chơi vẫn bị tính.

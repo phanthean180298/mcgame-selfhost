@@ -49,6 +49,7 @@ type Server struct {
 	chatLinkResolver        chatfmt.LinkResolver
 	disconnectNotifier      DisconnectNotifier
 	characterDisconnectFn   func(context.Context, *Connection, int64)
+	characterLeavingFn      func(context.Context, *Connection, int64)
 	sceneManager            *SceneManager
 	guard                   *connectionGuard
 	accountLeft             func(accountID string)
@@ -270,6 +271,10 @@ func (s *Server) RemoveConnection(connID uint32) {
 			channelID := conn.GetChannelID()
 			defer s.characters.CompareAndDelete(strconv.FormatInt(charID, 10), conn)
 
+			if s.characterLeavingFn != nil && charID > 0 {
+				s.characterLeavingFn(context.Background(), conn, charID)
+			}
+
 			if s.playerCache != nil && charID > 0 {
 				if err := s.playerCache.SaveAndEvict(context.Background(), charID); err != nil {
 					s.logger.Error("Failed to save player data on disconnect",
@@ -311,6 +316,10 @@ func (s *Server) RemoveConnection(connID uint32) {
 		}
 	}
 	s.sessions.Delete(connID)
+}
+
+func (s *Server) SetCharacterLeavingHandler(handler func(context.Context, *Connection, int64)) {
+	s.characterLeavingFn = handler
 }
 
 func (s *Server) SetCharacterDisconnectHandler(handler func(context.Context, *Connection, int64)) {

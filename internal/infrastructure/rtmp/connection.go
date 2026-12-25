@@ -58,6 +58,7 @@ type Connection struct {
 	expSkill                int64
 	randomEncounterUntil    time.Time
 	offlineSeconds          int64
+	offlineSecondsKnown     bool
 	playerInFront           bool
 	openedAt                time.Time
 	walk                    walkState
@@ -330,6 +331,15 @@ func (c *Connection) SetOfflineSeconds(seconds int64) {
 		seconds = 0
 	}
 	c.offlineSeconds = seconds
+	c.offlineSecondsKnown = true
+}
+
+func (c *Connection) TakeUnclaimedAway() (time.Duration, bool) {
+	c.mutex.Lock()
+	defer c.mutex.Unlock()
+	known := c.offlineSecondsKnown
+	c.offlineSecondsKnown = false
+	return time.Duration(c.offlineSeconds) * time.Second, known
 }
 
 func (c *Connection) GetOfflineSeconds() int64 {
