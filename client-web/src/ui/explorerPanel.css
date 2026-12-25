@@ -1,0 +1,2 @@
+.explorer-sky { background: radial-gradient(ellipse at 60% 20%, #29509a, #0e1f45 75%); }
+.explorer-arrow { background: linear-gradient(90deg, #7fb9c4, #f2fbff); clip-path: polygon(0 0, 45% 0, 100% 50%, 45% 100%, 0 100%, 55% 50%); }
