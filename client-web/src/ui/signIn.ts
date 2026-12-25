@@ -1,6 +1,7 @@
 import { StillPlaying } from "../net/channel.ts";
 import { wordsOf } from "./dom.ts";
 import { warmSplash } from "./entry/splash.ts";
+import { warmStage } from "./entry/stage.ts";
 
 const KEPT_NAME = "vudl.account";
 
@@ -33,6 +34,7 @@ export function signInForm(ui: HTMLElement, signIn: (user: string, pass: string,
   };
   field("user").addEventListener("input", () => offerForce(false));
   warmSplash();
+  warmStage();
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const user = field("user").value.trim();

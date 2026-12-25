@@ -1,4 +1,4 @@
-/* Sign-in and character choice. The frame, buttons and logo are our own drawings; the painting behind them is the original one and stays out of git (tools/pack/entry.ts). */
+/* Sign-in; the character choice is in choice.css. The frame, buttons and logo are our own drawings; the painting behind them is the original one and stays out of git (tools/pack/entry.ts). */
 .gate { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 4px; padding: 12px; overflow: auto; background: #7fd3df url("/art/entry/sign-in.jpg") 50% 50% / cover no-repeat; }
 .gate-logo { width: min(560px, 80vw, 62dvh); height: auto; }
 .gate-box { display: grid; gap: 12px; width: min(470px, calc(100vw - 16px)); padding: 40px 42px 34px; border: 0 solid transparent; border-image: url("./frame.webp") 140 fill / 70px / 14px; color: var(--words); font: 700 var(--t-body)/1.4 "Nunito", sans-serif; }
@@ -15,21 +15,10 @@
 .gate-btn:disabled { filter: grayscale(0.8) brightness(0.8); transform: none; cursor: default; }
 .gate-box [role="status"] { color: var(--words-title); text-align: center; }
 .gate-box [role="status"]:empty { display: none; }
-.gate.choice .gate-logo { width: min(330px, 60vw, 38dvh); }
-.gate.choice .gate-box { width: min(520px, calc(100vw - 16px)); }
-.heroes { display: grid; gap: 10px; padding: 0; list-style: none; }
-.hero { display: grid; grid-template-columns: 68px 1fr auto; align-items: center; gap: 14px; width: 100%; padding: 7px 14px 7px 7px; border: 2px solid #58b8c0; border-radius: 9px; background: linear-gradient(#072c3a, #0d4558 45%); box-shadow: 0 0 0 1.5px #062531; color: var(--words); font: inherit; text-align: left; cursor: pointer; }
-.hero:hover { border-color: #d3fbf4; background: linear-gradient(#0b4557, #11667a 45%); }
-.hero:active { transform: translateY(1px); }
-.hero:disabled { opacity: 0.55; cursor: default; }
-.hero img { width: 68px; height: 68px; border-radius: 6px; background: #0d4558; }
-.hero strong { display: block; font-size: 18px; font-weight: 900; }
-.hero small { color: var(--words-soft); font-size: 15px; }
-.hero em { color: var(--words-btn); font-style: normal; font-weight: 900; text-shadow: 0 0 2px #06323a, 0 1px 2px #06323a; }
 /* A phone on its side: logo on the left, form on the right. */
 @media (max-height: 520px) and (min-aspect-ratio: 1) {
-  .gate, .gate.choice { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; }
-  .gate .gate-logo, .gate.choice .gate-logo { width: min(100%, 78dvh); }
+  .gate { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; }
+  .gate .gate-logo { width: min(100%, 78dvh); }
   .gate-box { gap: 8px; padding: 26px 32px 22px; }
   .gate-box input:not([type="checkbox"]) { min-height: 44px; }
   .gate-btn { min-height: 52px; }

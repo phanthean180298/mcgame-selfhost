@@ -5,6 +5,7 @@ import { progressOf, type Progress } from "./quests.ts";
 import { choicesOf, type Choices } from "./bag.ts";
 import { PURSE_NUMBERS, type Pay, type Purse } from "./shop.ts";
 import { CHANGES, lying, Places, thingsOf, type Owned, type Things } from "./items.ts";
+import { refusalIn } from "./classes.ts";
 import { numberOf, type Draft } from "./hero.ts";
 import { From } from "./skills.ts";
 import { AURA_CHANGES, type Auras } from "./auras.ts";
@@ -177,7 +178,8 @@ export class Session {
   async createHero(name: string, kind: number, isWoman: boolean): Promise<readonly Hero[]> {
     const list = this.line.next("onIcl");
     list.catch(() => undefined);
-    await this.line.ask("newChar", { name, gender: isWoman ? 1 : 0, classId: kind, color: 1 });
+    const refused = refusalIn(await this.line.ask("newChar", { name, gender: isWoman ? 1 : 0, classId: kind, color: 1 }));
+    if (refused) throw new Error(refused);
     return heroesOf((await list)[0]);
   }
 

@@ -10,8 +10,11 @@ Ghi lại những gì client mới (`client-web/`) nên dùng lại từ bản t
 - Thanh tải đi theo ba file thật của bản đồ (`/art/maps/`). PixiJS có thể tải hình trong luồng riêng, khi đó file hình không được đếm, và thanh đầy khi bản đồ hiện.
 - "Lưu tài khoản" chỉ nhớ tên tài khoản trên máy, không nhớ mật khẩu.
 - Đã xem ở 1440x900, 390x844 và 844x390 bằng nhân vật giả. Chưa thử đăng nhập thật và chưa đo lại thời gian vào game.
-- Chưa có: đăng ký, tạo nhân vật, nhãn 16+, màn chuyển khi đi qua cổng.
+- Chưa có: đăng ký, nhãn 16+, màn chuyển khi đi qua cổng.
 
+- Màn chọn nhân vật (25/12, bố cục theo ảnh Phan gửi): `heroes.ts`, `newHero.ts` (tạo nhân vật), `entry/stage.ts` và `entry/choice.css` (cảnh hồ sen, chuyển động chỉ bằng CSS). Nền tự vẽ bằng ChatGPT, bản ngang và bản dọc, nguồn ở `~/Documents/mcgame-art/chon-nhan-vat/`. Nhân vật lớn là hình gốc `icon/creature/PC_*_20000n.png` đã làm nét, nằm ngoài git, lấy ra bằng `node tools/pack/entry.mjs`.
+- `newChar` trả lời từ chối như một giá trị thường (`Success: false`), không phải lỗi: xem `refusalIn` trong `src/game/classes.ts`. Mỗi tài khoản có tối đa 4 nhân vật.
+- Chưa có trong màn này: xóa nhân vật, đặt lại mật khẩu cấp hai.
 - Mã nguồn bản thử: `client-demo/proposals/vao-game-nguon.tgz` (chỉ các file đã đổi, không nằm trong git). Giải nén ra ngoài thư mục dự án.
 - Bản thử là một lớp HTML đặt trên chương trình gốc và bấm hộ các nút của nó. Client mới nên lấy thứ tự tải và bố cục, không lấy lớp bấm hộ này.
 

@@ -38,7 +38,7 @@ const started = scene.start(host);
 signInForm(ui, async (user, pass, force) => {
   const session = await Session.signIn(user, pass, force);
   scene.session = session;
-  showHeroes(ui, session.heroes, async (hero) => {
+  showHeroes(ui, session, async (hero) => {
     await started;
     const place = showPlace(ui);
     scene.onMap = place.map;
