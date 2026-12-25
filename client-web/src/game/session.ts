@@ -293,6 +293,7 @@ export class Session {
     this.petLearned = petSkillsOf(about.activePetObject);
     this.pet = Number(dict(about.activePetObject).id ?? 0);
     this.self = { ...dict(about.cData), ...dict(about.cProp) };
+    this.offline = Number(about.offlineTime ?? 0);
     this.settings = dict(about.interfaceData);
     const { apvp } = this.settings;
     this.allowsPk = apvp === true || Number(apvp) === 1 || apvp === "true";
@@ -363,6 +364,14 @@ export class Session {
     refused(answer);
     return dict(answer);
   }
+  /** For calls that are answered with nothing but a number. */
+  async askNumber(call: string, ...args: readonly Value[]): Promise<number> {
+    const answer = await Promise.race([this.line.ask(call, ...args), late()]);
+    refused(answer);
+    return Number(answer);
+  }
+  /** For the news of one window, which stand in a file of their own. */
+  listen(call: string, listener: (...parts: readonly Value[]) => void): void { this.line.on(call, listener); }
   /** For calls whose result comes as a call of the server just before the answer. */
   async askFor(news: string, call: string, ...args: readonly Value[]): Promise<Dict> {
     const heard = this.line.next(news);
@@ -398,6 +407,8 @@ export class Session {
       this.keepSettings({ [key]: hidden });
     }
   }
+  /** The seconds away from the game that were not turned into experience yet. */
+  offline = 0;
   /** In which row the character starts a fight with its pet. The server knows it until the connection ends. */
   inFront = false;
   async standInFront(on: boolean): Promise<void> {
