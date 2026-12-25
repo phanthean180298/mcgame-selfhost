@@ -17,7 +17,7 @@ const TOP = ["Pet", "Skill", "Quý", "Thời trang", "Vật phẩm bay", "Ng.li�
 const SEARCH = "Dò tìm";
 const SIDE = ["Hot", "Sale", "New", "Limit", SEARCH];
 interface Shape { readonly width: number; readonly height: number; readonly across: number; readonly down: number }
-const [BIG, SMALL]: readonly [Shape, Shape] = [{ width: 575, height: 405, across: 4, down: 5 }, { width: 460, height: 310, across: 3, down: 4 }];
+const [BIG, SMALL]: readonly [Shape, Shape] = [{ width: 575, height: 405, across: 4, down: 5 }, { width: 460, height: 324, across: 3, down: 4 }];
 /** On an upright phone the originals would be too small to read: the same parts, with two goods beside each other. */
 const [BIG_UPRIGHT, SMALL_UPRIGHT]: readonly [Shape, Shape] = [{ width: 320, height: 566, across: 2, down: 7 }, { width: 300, height: 362, across: 2, down: 4 }];
 const UPRIGHT = "(max-width: 560px)";
