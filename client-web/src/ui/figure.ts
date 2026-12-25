@@ -6,7 +6,8 @@ import { make } from "./dom.ts";
 
 const FRONT = "0-0";
 const SHARP = 2;
-const [FOOT, TALLEST] = [0.9, 0.78];
+export const FOOT = 0.9;
+const TALLEST = 0.78;
 /** How much larger than on the map a figure is at most. */
 const LARGEST = 1.2;
 

@@ -369,6 +369,10 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 - Vị trí, cỡ, màu và chữ trong các cửa sổ này lấy đúng số đo của bản gốc (`StarInstanceMap`, `TaskSweepPanel`, `StarAdditionPanel`, `StarSpeedUpPanel`, `StarEffectPanel`, `StarBattleReport`, `AstrologicPanel`), chỉ khung và phông chữ là mới. Bốn chỗ xê dịch vài chấm vì chữ Nunito rộng hơn: thời gian còn lại và tổng cấp ở tab Tinh Cung, cột số của Hiệu ứng quan sát, điểm ở bản đồ. Nút Thức tỉnh ở giữa tab Tinh Cung của bản gốc chưa có.
 - Hình và số liệu: `pnpm pictures stars` ghi `art/stars/`, `art/data/stars.json`, `art/data/fairies.json`.
 
+### Tinh Linh
+- Mở bằng nút tinh linh cạnh khung pet góc trên bên trái, từ cấp 80, như `PetCanvas` của bản gốc. `src/game/fairies.ts`, `src/ui/fairyPanel.ts` (bảng chính), `fairyCare.ts` (nuôi dưỡng, cho ăn, hiệu quả), `fairySkills.ts` (học skill, thiết lập thứ tự), `fairyLooks.ts` (hoán đổi).
+- Vị trí, cỡ, màu và chữ lấy từ số đo của `FairyManagerPanel` và các bảng con. Bản gốc kéo vật phẩm từ túi vào ô, ở đây bấm vào ô để đặt vật phẩm phù hợp kế tiếp. Bản gốc không có nút thả tinh linh nên ở đây cũng không có.
+- Trong dữ liệu `ste` là Lực, `sta` là Nhẫn.
 ### Đố vui
 - `src/game/quiz.ts` (giờ, đáp án, ba vật trợ giúp), `src/ui/quizPanel.ts`. Quy tắc và giờ mở (12:30, 20:00, ghi danh trước 5 phút) ở `internal/application/quizshow/show.go`.
 - Câu hỏi: `node tools/pack/answers.mjs` ghi `art/data/answers/`, phải chạy một lần trên máy mới. File cố ý không chứa đáp án đúng, vì ai cũng tải được. Mê trận dùng chung file này.

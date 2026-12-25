@@ -16,6 +16,7 @@ const DRAWN: Readonly<Record<string, string>> = {
   back: `${SHARED}IMG_STARS_BACKGROUND`, light: `${SHARED}IMG_STARS_INS_LIGHT`, dark: `${SHARED}IMG_STARS_INS_DARK`,
   star: "com.qeedoo.ui.view.comp.StarIcon_iconN", chosen: "com.qeedoo.ui.view.comp.StarIcon_iconC",
   fairy: "com.qeedoo.ui.view.comp.FairySkinCanvas_FAIRY_BACKGROUND", bound: "com.qeedoo.ui.view.comp.FairySkinCanvas_FAIRY_BINDED",
+  fairyButton: `${SHARED}FAIRY_PANEL_BUTTON`,
   ...Object.fromEntries(PALACES.map((name, index) => [`palace${index + 1}`, `${SHARED}STAR_BUILDER_${name}`])),
 };
 /** Kinds of items: what raises the quality of a star, what fairies eat, and their skill books. */

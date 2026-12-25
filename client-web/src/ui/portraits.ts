@@ -3,6 +3,7 @@ import "./portraits.css";
 import { leftOf } from "../game/auras.ts";
 import type { Dict } from "../game/battle.ts";
 import { costOf, numberOf } from "../game/hero.ts";
+import { LEAST_LEVEL } from "../game/fairies.ts";
 import { idOf, isFighting, looksOf, nameOf, numbersOf } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
 import { portraitOf } from "../world/look.ts";
@@ -13,7 +14,7 @@ import { hint } from "./hover.ts";
 import { stateTip } from "./tips.ts";
 
 const AURA_REFRESH = 30_000;
-export interface Openers { readonly person: () => void; readonly pet: () => void; readonly bag: () => void; readonly vip: () => void }
+export interface Openers { readonly person: () => void; readonly pet: () => void; readonly bag: () => void; readonly fairy: () => void; readonly vip: () => void }
 
 function press(className: string, name: string, act: () => void, ...inside: readonly (Node | string)[]): HTMLButtonElement {
   const element = make("button", className, ...inside);
@@ -59,11 +60,15 @@ export function showPortraits(ui: HTMLElement, session: Session, portrait: strin
     make("div", "gauges", petHp.element, cross("Hp", true), petMp.element, cross("Mp", true)));
   pet.ariaLabel = "Pet đang ra trận";
 
+  const fairy = press("fairy-open", "Mở/Ẩn bảng Tinh Linh", open.fairy, Object.assign(make("img"), { src: "/art/stars/fairyButton.svg", alt: "", width: 60, height: 60 }));
+  const petLine = make("div", "pet-line-box", pet, fairy);
   const auras = make("div", "auras");
   auras.ariaLabel = "Hiệu ứng";
   const gauge = (one: Gauge, about: Dict, now: string, most: string): void => one.show(numberOf(about, now), numberOf(about, most));
   const drawHero = (): void => {
     const { self } = session;
+    fairy.hidden = numberOf(self, "level") < LEAST_LEVEL;
+    petLine.hidden = pet.hidden && fairy.hidden;
     level.textContent = String(numberOf(self, "level"));
     name.textContent = name.title = String(self.name ?? "");
     gauge(hp, self, "currentHp", "finalHp");
@@ -78,6 +83,7 @@ export function showPortraits(ui: HTMLElement, session: Session, portrait: strin
   const drawPet = (): void => {
     const one = [...session.pets.values()].find((other) => idOf(other) === session.pet) ?? [...session.pets.values()].find(isFighting);
     pet.hidden = !one;
+    petLine.hidden = pet.hidden && fairy.hidden;
     if (!one) return;
     const about = numbersOf(one);
     petPicture.src = portraitOf(String(looksOf(one).iconCode ?? "")) ?? "";
@@ -104,5 +110,5 @@ export function showPortraits(ui: HTMLElement, session: Session, portrait: strin
   drawHero();
   drawPet();
   auraLater();
-  ui.append(make("aside", "portraits", make("div", "", hero, make("div", "tags", up, press("tag", "VIP", open.vip, "VIP"))), pet, auras));
+  ui.append(make("aside", "portraits", make("div", "", hero, make("div", "tags", up, press("tag", "VIP", open.vip, "VIP"))), petLine, auras));
 }

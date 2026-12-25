@@ -20,6 +20,7 @@ import { LifePanel } from "./ui/lifePanel.ts";
 import { MapPanel } from "./ui/mapPanel.ts";
 import { OfflinePanel } from "./ui/offlinePanel.ts";
 import { PetPanel } from "./ui/petPanel.ts";
+import { FairyPanel } from "./ui/fairyPanel.ts";
 import { showPortraits } from "./ui/portraits.ts";
 import { PlayPanel } from "./ui/playPanel.ts";
 import { QuickBar } from "./ui/quickBar.ts";
@@ -68,6 +69,7 @@ signInForm(ui, async (user, pass, force) => {
     session.onEvents = (ids) => events.show(ids);
     const talk = new Conversation(session, ui, place.tell, scene);
     session.onShop = (id) => { talk.close(); shop.open(id); };
+    const fairies = new FairyPanel(session, ui, place.tell);
     const pets = new PetPanel(session, ui, () => bag.show(), place.tell);
     const skills = new SkillPanel(session, ui, place.tell);
     const fight = new Fight(session, scene, ui, place.tell, { bag, skills, pets });
@@ -86,7 +88,7 @@ signInForm(ui, async (user, pass, force) => {
     const people = new Friends(session, { tell: place.tell, ask: (...question) => askBox(ui, ...question) });
     const friends = new FriendsPanel(people, session, { map: () => scene.mapId, whisper: (name) => whisper(name), join: (leader) => party.askIn(leader) }, ui, place.tell);
     showBars(ui, { guild: () => guild.toggle(), friends: () => friends.toggle(), team: () => group.toggle(), bag: () => bag.toggle(), quest: () => quests.toggle(), person: () => person.toggle(), pet: () => pets.toggle(), skill: () => skills.toggle() }, place.tell);
-    showPortraits(ui, session, hero.portrait, { person: () => person.toggle(), pet: () => pets.toggle(), bag: () => bag.toggle(), vip: () => place.tell("VIP chưa có trong bản mới.") }, place.tell);
+    showPortraits(ui, session, hero.portrait, { person: () => person.toggle(), pet: () => pets.toggle(), bag: () => bag.toggle(), fairy: () => fairies.toggle(), vip: () => place.tell("VIP chưa có trong bản mới.") }, place.tell);
     const auto = new AutoPanel(new Auto(session, scene, fight, place.tell), ui);
     host.addEventListener("pointerdown", () => { if (!fight.fighting) auto.held(); });
     ui.addEventListener("pointerdown", () => auto.touched());

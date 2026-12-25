@@ -1,0 +1,52 @@
+.fairy-box { position: static; color: #fff; font-size: 12px; font-weight: 700; }
+.fairy-box > * { position: absolute; }
+.original .fairy-box .btn, .original .fairy-box .btn.pay { height: 26px; padding: 0 2px; font-size: 12.5px; }
+.fairy-box em { color: #0f0; font-style: normal; }
+.fairy-box [data-quality="1"] { color: #0f0; }
+.fairy-box [data-quality="2"] { color: #0066ff; }
+.fairy-box [data-quality="3"] { color: #ff33ff; }
+.fairy-box [data-quality="4"] { color: #fa5b05; }
+.fairy-doll { overflow: hidden; pointer-events: none; }
+.fairy-label { overflow: hidden; font-size: 11px; line-height: 18px; text-align: center; white-space: nowrap; }
+.fairy-words { overflow: hidden; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; }
+.fairy-big { font-size: 14px; font-weight: 700; line-height: 20px; white-space: nowrap; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; }
+.fairy-count { overflow: hidden; color: #ffae17; font-size: 11.5px; line-height: 18px; text-align: center; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; }
+.original .fairy-box .field { justify-content: flex-start; padding: 0 4px; }
+.original .fairy-box .fairy-centre { justify-content: center; }
+.fairy-names { box-sizing: border-box; padding: 5px 2px; }
+.fairy-names button { display: flex; align-items: center; gap: 4px; width: 100%; height: 20px; padding: 0 4px; border: 0; background: none; color: #fff; font: 700 12px/1 "Nunito", sans-serif; text-align: left; white-space: nowrap; cursor: pointer; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; }
+.fairy-names button:hover { background: #ffffff1a; }
+.fairy-names [aria-pressed="true"] { background: #ffdf7140; }
+.fairy-names img { flex: none; width: 16px; height: 16px; }
+.fairy-names span { overflow: hidden; line-height: 16px; text-overflow: ellipsis; }
+.fairy-bar { overflow: hidden; border-radius: 4px; background: #06222e; box-shadow: inset 0 0 0 1px #35dceb66; }
+.fairy-bar i { position: absolute; inset: 1px; background: linear-gradient(#6fe3a0, #1f9a68); transform: scaleX(var(--part)); transform-origin: left; transition: transform 250ms; }
+.fairy-bar span { position: absolute; inset: 0; font-size: 12px; line-height: 17px; text-align: center; text-shadow: 0 0 3px #06222e, 0 1px 2px #06222e; font-variant-numeric: tabular-nums; }
+.original .fairy-box .btn.fairy-way { height: 50px; padding: 0 4px; font-size: 11.5px; line-height: 1.15; text-align: center; white-space: normal; }
+.original .fairy-box .tabs button { width: 45px; }
+.original .fairy-box .fairy-pages button { width: 16px; height: 22px; padding: 0; }
+.fairy-box .fairy-skill { display: flex; align-items: center; font-size: 11px; line-height: 1.1; white-space: normal; }
+.fairy-levels { display: flex; }
+.fairy-levels i { display: grid; place-items: center; width: 16px; height: 26px; color: #8aa3ab; font: 800 11px/1 "Nunito", sans-serif; }
+.fairy-levels .on { color: #ffdf71; text-shadow: 0 0 3px #a65200; }
+.fairy-guide { box-sizing: border-box; font-size: 12px; line-height: 1.3; white-space: pre-line; }
+.fairy-box .slot img { display: block; width: 32px; height: 32px; }
+.fairy-box .slot .fairy-turn { position: absolute; left: 3px; right: auto; bottom: 0; color: #fff; font-size: 12px; pointer-events: none; }
+.original .fairy-box .btn.fairy-used { color: #fff; filter: brightness(1.25); }
+.fairy-box .well.fairy-used { filter: brightness(1.5); }
+.fairy-box .fairy-none { color: #00b0f0; gap: 3px; font-size: 10.5px; white-space: nowrap; }
+.fairy-looks { overflow: hidden auto; }
+.fairy-box .fairy-look { overflow: hidden; }
+.fairy-dim { filter: grayscale(1); }
+.fairy-words.fairy-wrap, .fairy-count.fairy-wrap { line-height: 1.1; white-space: normal; }
+.fairy-box .pager { justify-content: space-between; }
+.fairy-box .pager button { flex: none; width: 32px; }
+.fairy-box .pager output { white-space: nowrap; }
+.fairy-box .fairy-turner { width: 86px; height: 16px; }
+.fairy-box .fairy-turner button { width: 13px; height: 14px; font-size: 10px; }
+/* The button beside the box of the pet, at the place of the original. */
+.pet-line-box { position: relative; min-width: 235px; height: 46px; }
+.pet-line-box[hidden] { display: none; }
+.fairy-open { position: absolute; left: 175px; top: -5px; width: 60px; height: 60px; padding: 0; border: 0; background: none; }
+.fairy-open[hidden] { display: none; }
+.fairy-open:hover { filter: brightness(1.2); }
