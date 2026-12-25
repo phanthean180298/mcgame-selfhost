@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { effectOf, EFFECTS, kindOf, plainName } from "../src/game/effects.ts";
+import { BY_NAME, effectOf, EFFECTS, kindOf, plainName } from "../src/game/effects.ts";
 
 const skill = (name: string, type: number, element = -1, target = 4) => kindOf({ name, type, element, target });
 test("ornaments around a name do not make another skill", () => {
@@ -22,9 +22,20 @@ test("short words are found as whole words only", () => {
 });
 test("help and harm look different", () => {
   expect(skill("Thần Chi Mệnh", 5, -1, 8)).toBe("heal");
-  expect(skill("Hộ Thân Pháp", 6, -1, 8)).toBe("bless");
+  expect(skill("Hộ Thân Pháp", 6, -1, 8)).toBe("shield");
+  expect(skill("Cuồng Nộ", 6, -1, 8)).toBe("rage");
+  expect(skill("Minh Nguyệt", 6, -1, 8)).toBe("bless");
+  expect(skill("Phục Sinh Thuật", 5, -1, 8)).toBe("revive");
   expect(skill("Thôi Miên Khúc", 6)).toBe("sleep");
-  expect(skill("Mê Mị Chi Âm", 6)).toBe("curse");
+  expect(skill("Mê Mị Chi Âm", 6)).toBe("daze");
+  expect(skill("Khiêu Khích", 6)).toBe("curse");
+});
+test("a correction by name wins over every rule", () => {
+  expect(skill("★Khổng Tước Linh★", 2)).toBe("phoenix");
+  for (const name of Object.keys(BY_NAME)) expect(plainName(name)).toBe(name);
+});
+test("a rush without an element is an impact", () => {
+  expect(skill("Dã Man Xung Kích", 1)).toBe("impact");
 });
 test("a name leads to its picture, an unknown one to none", () => {
   expect(effectOf({ "viêm bạo": "fire" }, "Viêm Bạo!")).toBe(EFFECTS.fire);

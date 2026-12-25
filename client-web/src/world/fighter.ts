@@ -23,6 +23,8 @@ const Rise = { plain: 20, big: 45 } as const;
 const Size = { plain: 24, big: 36, words: 18 } as const;
 const FLOAT_GAP = 22;
 const RUNG = 24;
+/** Seconds. The longest pictures run a little faster, so the next deed does not begin under them. */
+const LONGEST = 1.8;
 const Colors = { hurt: "#ff4a3d", heal: "#5dff5d", mana: "#5cc8ff", said: "#ffe98a" } as const;
 const NameColors = { plain: "#ffff00", creature: "#ffffff", boss: "#ff3b30", strong: "#00ff00" } as const;
 const matrix = new Matrix();
@@ -184,7 +186,7 @@ export class FighterView extends Actor {
         view.addChild(sprite);
       }
     };
-    this.moving = [...this.moving, { view, life: (length * times) / (sheet.rate || RUNG), age: 0, move }];
+    this.moving = [...this.moving, { view, life: Math.min(LONGEST, (length * times) / (sheet.rate || RUNG)), age: 0, move }];
   }
   /** Slides to a place without a step, as the original does for dodging and for changing places. */
   glide([x, y]: readonly [number, number], seconds: number): Promise<void> {

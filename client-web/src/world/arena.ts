@@ -33,6 +33,8 @@ const Rising = { from: 0.8, to: 0.4, seconds: 0.8 } as const;
 const CLOSE = 60;
 const STEP_ASIDE = 30;
 const FADE = 1;
+/** Pictures that hide their neighbours are smaller when several are struck together. */
+const CROWDED = 0.65;
 /** On an upright phone the orders lie below, so the field stands higher. */
 const UPRIGHT = 0.4;
 const TITLE_TIME = 1000;
@@ -210,7 +212,7 @@ export class Arena extends Container {
     /** A skill on several comes as one cast, and then as one blow for each who is hit, told by the one who suffers it. */
     const suffered = deed.source.skillEff ? this.casting.get(deed.to) : undefined;
     from?.tell(suffered ? { ...deed.source, skillEff: null } : deed.source, say, to);
-    if (suffered) void from?.show(suffered);
+    if (suffered) void from?.show(round.length > 1 && suffered.middle ? { ...suffered, size: suffered.size * CROWDED } : suffered);
     if (!from && typeof deed.source.skill === "string") say(deed.source.skill);
     if (from && to && deed.source.bullet) void this.shoot(String(deed.source.bullet), from, to);
     const cast = this.castOf(deed);
