@@ -1,7 +1,7 @@
 .window.person { width: min(720px, calc(100vw - 24px)); }
 .hero-body { display: flex; gap: 10px; min-height: 0; max-height: calc(100dvh - 90px); overflow: auto; }
 .hero-left { flex: 1; min-width: 0; }
-.hero-right { flex: none; width: 270px; display: grid; align-content: start; gap: 8px; }
+.hero-right { flex: none; width: 270px; }
 .hero-body p, .hero-body h3 { margin: 0; }
 .hero-body h3 { color: var(--words-soft); font-size: var(--t-small); }
 .hero-body .soft { color: var(--words-soft); font-size: var(--t-small); white-space: pre-line; }
@@ -24,11 +24,6 @@
 .about-item h3[data-quality="blue"] { color: var(--q-blue); }
 .about-item h3[data-quality="purple"] { color: var(--q-purple); }
 .about-item h3[data-quality="orange"] { color: var(--q-orange); }
-.hero-right p { display: flex; align-items: center; gap: 6px; }
-.hero-right p span { flex: 1; color: var(--words-soft); }
-.hero-right b { font-weight: 800; font-variant-numeric: tabular-nums; }
-.hero-right b.more { color: var(--good); }
-.hero-points .btn[data-change] { width: var(--touch); padding: 0; }
 @media (max-width: 660px) {
   .hero-body { display: block; }
   .hero-right { width: auto; margin-top: 8px; }

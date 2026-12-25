@@ -9,7 +9,7 @@ const worded: ReadonlySet<string> = new Set(sheet.worded);
 export type ButtonKind = "plain" | "main" | "pay";
 export type Quality = "common" | "green" | "blue" | "purple" | "orange";
 export interface Item { readonly name: string; readonly picture: string; readonly quality: Quality; readonly count: number }
-export interface Tab { readonly name: string; readonly body: HTMLElement }
+export interface Tab { readonly name: string; readonly body: HTMLElement; readonly shown?: () => void }
 
 export function button(words: string, kind: ButtonKind, press: () => void): HTMLButtonElement {
   const element = make("button", kind === "plain" ? "btn" : `btn ${kind}`, words);
@@ -43,11 +43,14 @@ export function tabs(list: readonly Tab[]): DocumentFragment {
     head.role = "tab";
     return head;
   });
-  const show = (chosen: number): void => list.forEach(({ body }, index) => {
-    body.hidden = index !== chosen;
-    heads[index]!.ariaSelected = String(index === chosen);
-    heads[index]!.tabIndex = index === chosen ? 0 : -1;
-  });
+  const show = (chosen: number): void => {
+    list.forEach(({ body }, index) => {
+      body.hidden = index !== chosen;
+      heads[index]!.ariaSelected = String(index === chosen);
+      heads[index]!.tabIndex = index === chosen ? 0 : -1;
+    });
+    list[chosen]!.shown?.();
+  };
   heads.forEach((head, index) => {
     head.addEventListener("click", () => show(index));
     head.addEventListener("keydown", ({ key }) => {

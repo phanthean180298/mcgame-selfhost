@@ -157,7 +157,7 @@ function packTalks(): readonly string[] {
   for (const [file, quests] of files) save(`data/quests/${file}.json`, JSON.stringify(quests));
   return [...new Set([...npcs.map(([, [path]]) => path as string), ...[...needs.values(), ...gifts.values()].flat().map(([, , path]) => path)])].filter(Boolean);
 }
-/** Names, pictures and rules of all items in small files, and the experience of every level. */
+/** Names, pictures and rules of all items in small files, and the experience of every level of people and pets. */
 function packItems(): readonly string[] {
   const IN_FILE = 200;
   const icon = (code: string | undefined): string => { const path = pathOf(code ?? ""); return path && fileOf(`icon/${path}`) ? path : ""; };
@@ -175,9 +175,13 @@ function packItems(): readonly string[] {
     for (const [file, items] of files) save(`data/items/${letter}${file}.json`, JSON.stringify(items));
   }
   const predef = readFileSync(join(ROOT, "docs/client/predef/GamePredef.as"), "utf8");
-  const levels: number[] = [];
-  for (const [, at, exp] of predef.matchAll(/\bPLAYER_LEVEL_EXP\[(\w+)\] = (\w+);/g)) levels[Number(at)] = Number(exp);
-  save("data/levels.json", JSON.stringify(levels));
+  const levelsOf = (name: string): readonly number[] => {
+    const levels: number[] = [];
+    for (const [, at, exp] of predef.matchAll(new RegExp(`\\b${name}\\[(\\w+)\\] = (\\w+);`, "g"))) levels[Number(at)] = Number(exp);
+    return levels;
+  };
+  save("data/levels.json", JSON.stringify(levelsOf("PLAYER_LEVEL_EXP")));
+  save("data/petLevels.json", JSON.stringify(levelsOf("PET_LEVEL_EXP")));
   return [...pictures];
 }
 /** The gates between maps and the maps of every monster, for walking to a quest. A gate carries the name of the map behind it. */

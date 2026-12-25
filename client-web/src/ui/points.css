@@ -1,0 +1,6 @@
+.numbers { display: grid; align-content: start; gap: 8px; }
+.numbers p { display: flex; align-items: center; gap: 6px; }
+.numbers p span { flex: 1; color: var(--words-soft); }
+.numbers b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.numbers b.more { color: var(--good); }
+.points .btn[data-change] { width: var(--touch); padding: 0; }

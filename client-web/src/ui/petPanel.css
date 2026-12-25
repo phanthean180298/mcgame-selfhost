@@ -1,0 +1,31 @@
+.window.pets { width: min(740px, calc(100vw - 24px)); }
+.pet-body { display: flex; gap: 10px; min-height: 0; height: 520px; max-height: calc(100dvh - 90px); }
+.pet-body p, .pet-body h3 { margin: 0; }
+.pet-body h3 { color: var(--words-soft); font-size: var(--t-small); }
+.pet-body .soft { color: var(--words-soft); font-size: var(--t-small); }
+.pet-list { flex: none; width: 210px; display: grid; align-content: start; gap: 5px; overflow: auto; }
+.pet-line { display: flex; align-items: center; gap: 8px; min-height: var(--touch); padding: 4px 8px; border: 1.5px solid var(--slot-rim); border-radius: var(--r-box); background: var(--well); color: var(--words); font: inherit; line-height: 1.2; text-align: left; cursor: pointer; }
+.pet-line:hover { border-color: var(--panel-rim); }
+.pet-line[aria-current="true"] { border-color: var(--words-title); }
+.pet-line b, .pet-line small { display: block; }
+.pet-line small { color: var(--words-soft); font-size: var(--t-small); }
+.pet-line img, .pet-who img { border-radius: var(--r-slot); object-fit: cover; }
+.pet-about { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.pet-about[hidden] { display: none; }
+.pet-about > * { flex: none; }
+.pet-about > [role="tabpanel"] { flex: 1; min-height: 0; margin-top: 8px; overflow: auto; }
+.pet-who { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 64px; margin-bottom: 8px; }
+.pet-who h3 { color: var(--words-title); font-size: 17px; }
+.pet-who > .btn { margin-left: auto; }
+.pet-who .field { width: 160px; min-height: var(--touch); color: var(--words); font: inherit; }
+.pet-body .row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); margin-top: 8px; }
+.pet-numbers { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 8px; }
+.pet-numbers[hidden], .pet-skills[hidden], .pets .numbers[hidden] { display: none; }
+.pet-skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); align-content: start; gap: 6px; }
+.pet-skills p { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.pet-skills .empty { justify-content: center; border: 1.5px dashed var(--slot-rim); border-radius: var(--r-box); color: var(--words-soft); font-size: var(--t-small); }
+@media (max-width: 620px) {
+  .pet-body { flex-direction: column; height: calc(100dvh - 120px); }
+  .pet-list { width: auto; max-height: 26%; }
+  .pet-numbers { grid-template-columns: 1fr; }
+}

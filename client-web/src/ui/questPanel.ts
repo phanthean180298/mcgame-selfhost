@@ -7,6 +7,7 @@ import type { Goal, Scene } from "../world/scene.ts";
 import { part, questRow, rewards, roads, thing, type Thing } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button, panel } from "./frame.ts";
+import { twice } from "./twice.ts";
 
 const BEFORE: Readonly<Record<number, string>> = { [Step.kill]: "Đánh bại ", [Step.pet]: "Giao pet " };
 
@@ -68,15 +69,8 @@ export class QuestPanel {
       make("div", "row", this.dropButton(quest), button(done ? "Đi trả" : "Đi làm", "main", () => void this.go(quest))),
     );
   }
-  /** Dropping loses the progress, so the button asks once more in its own place. */
   private dropButton(quest: Progress): HTMLElement {
-    const drop = button("Bỏ nhiệm vụ", "plain", () => {
-      if (drop.textContent !== "Bỏ thật?") { drop.textContent = "Bỏ thật?"; return; }
-      drop.disabled = true;
-      this.session.dropQuest(quest.id).then(() => this.tell(`Đã bỏ nhiệm vụ ${quest.name}.`)).catch((error: unknown) => { drop.disabled = false; this.tell(wordsOf(error)); });
-    });
-    drop.addEventListener("blur", () => { drop.textContent = "Bỏ nhiệm vụ"; });
-    return drop;
+    return twice("Bỏ nhiệm vụ", "Bỏ thật?", () => this.session.dropQuest(quest.id).then(() => this.tell(`Đã bỏ nhiệm vụ ${quest.name}.`)), (error) => this.tell(wordsOf(error)));
   }
   private async go(quest: Progress): Promise<void> {
     try {

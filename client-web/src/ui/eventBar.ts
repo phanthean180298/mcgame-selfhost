@@ -10,8 +10,10 @@ const EVENTS: Readonly<Record<number, readonly [icon: IconName, name: string]>> 
   29: ["evolve", "Tiến hóa"], 35: ["talent", "T.phú pet"], 39: ["seal", "Ấn thạch"], 43: ["trials", "R.luyện"], 48: ["dungeon", "Phụ bản"], 49: ["beasts", "Sổ ma thú"], 51: ["furnace", "Lò luyện"],
   57: ["obsidian", "Hắc diệu"], 58: ["petsoul", "Hồn pet"], 59: ["secret", "Bí cảnh"], 61: ["warsoul", "C.hồn"], 63: ["party", "Đại tiệc"], 64: ["heart", "Ma tâm"],
   65: ["signin", "Báo danh"], 66: ["crystal", "Pha lê"], 68: ["spirit", "Cầu hồn"], 71: ["gems", "Linh thạch"], 72: ["explorer", "H.chương"], 75: ["carving", "Điêu khắc"], 79: ["match3", "Tiêu trừ"],
-  80: ["course", "Khóa học"], 81: ["phantom", "Ảo ma"], 82: ["imprint", "Bảng khắc"],
+  80: ["course", "Khóa học"], 81: ["phantom", "Ảo ma"], 82: ["imprint", "Bảng khắc"], [-1]: ["welfare", "Phúc lợi"],
 };
+/** Phúc lợi is no event of the server. The old program shows it at the end of the row. */
+const ALWAYS = [-1];
 const COLUMNS = 8;
 const FEW_COLUMNS = 5;
 const narrow = matchMedia("(max-width: 620px)");
@@ -37,7 +39,7 @@ export class EventBar {
     for (const size of [narrow, low]) size.addEventListener("change", () => this.draw());
   }
   show(ids: readonly number[]): void {
-    this.ids = ids.filter((id) => id in EVENTS);
+    this.ids = [...ids, ...ALWAYS].filter((id) => id in EVENTS);
     this.draw();
   }
 

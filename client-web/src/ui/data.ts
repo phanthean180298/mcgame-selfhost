@@ -29,7 +29,10 @@ export const questRow = async (id: number): Promise<QuestRow | undefined> => ((a
 const ITEMS_IN_FILE = 200;
 export const itemRow = async (equipment: boolean, id: number): Promise<ItemRow | undefined> =>
   ((await read(`items/${equipment ? "e" : "i"}${Math.floor(id / ITEMS_IN_FILE)}`)) as Record<string, ItemRow>)[id];
+export type SkillRow = readonly [name: string, icon: string, kind: number, target: number, mp: number];
+export const skillRow = async (id: number): Promise<SkillRow | undefined> => ((await read("skills")) as Record<string, SkillRow>)[id];
 /** The experience of every level, added up. */
+export const petLevels = async (): Promise<readonly number[]> => (await read("petLevels")) as readonly number[];
 export const levels = async (): Promise<readonly number[]> => (await read("levels")) as readonly number[];
 export const roads = async (): Promise<Roads> => (await read("roads")) as Roads;
 

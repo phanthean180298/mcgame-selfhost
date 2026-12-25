@@ -92,7 +92,16 @@ Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh v
 
 - Mọi đồ đang có nằm ở `session.things` (`src/game/items.ts`): đọc từ `i` lúc vào game, đổi theo các lệnh trong `CHANGES`. Túi, cửa hàng và bảng nhân vật dùng chung phần này. Cửa sổ nào cần vẽ lại thì thêm hàm vào `session.thingsChanged` khi mở và bỏ ra khi đóng.
 - Vị trí đánh số liền: đang mặc 1 đến 22 (15 đến 20 là thần khí, 21 thời trang, 22 cánh), rương từ 301, túi từ 2101, đồ nhiệm vụ từ 2311, đồ pet từ 2341.
+- Túi đồ: `src/ui/bagPanel.ts`, luật ở `src/game/bag.ts` lấy từ `Player.useItem` và `Slot.as` của bản gốc (9 ngăn, dùng nhiều một lúc, khóa, tách, vứt bằng mật khẩu cấp 2, sắp xếp cách nhau 30 giây). Các món cần nhập tên hoặc chọn bản đồ nằm trong `MISSING` và chưa dùng được. Chưa có: mua thêm ngăn, sửa đồ, khóa tiền.
 - `see()` và `explain()` trong `src/ui/itemView.ts` cho hình, tên, màu và lời giải thích. Chỉ số của trang bị nằm trong chính món đồ; tên, hình, cấp nằm trong `art/data/items/` (`pnpm pictures words`).
 - Chỉ số nhân vật ở `session.self`, theo đúng tên của server. `onUPP` sau khi thay đồ để chỉ số trong `property`.
 - Server giới hạn nhịp gọi `equipOn`: hai lần cách nhau 0,7 giây thì lần sau bị bỏ, không có báo lỗi.
 - Đã thử thật bằng admin2: tháo súng, mặc lại, đội mũ, cộng 3 điểm. Chưa thử: lên cấp bằng mật khẩu cấp 2. Chưa có: đổi tên, danh hiệu, tinh cung, ẩn thời trang và cánh, đổi hàng trước/sau.
+
+## Bảng pet (25/12)
+
+- Pet ở `session.pets` (`src/game/pets.ts`), giữ nguyên tên của server, đổi theo `PET_CHANGES`; cửa sổ vẽ lại qua `session.petsChanged`. `onUpdatePet` có hai dạng: một giá trị, hoặc cả pet.
+- `src/ui/points.ts` là phần cộng điểm và các dòng chỉ số, dùng chung cho nhân vật và pet. `src/ui/twice.ts` là nút hỏi lại một lần nữa.
+- Kinh nghiệm của pet server gửi là số cộng dồn từ cấp 1; bảng trừ đi phần đã qua (`art/data/petLevels.json`).
+- Lệnh gọi quá nhanh bị server bỏ mà không trả lời. Trong `Session`, việc người chơi làm trong cửa sổ đi qua `act()`: chờ tối đa 6 giây rồi báo, để nút không bị kẹt.
+- Đã thử thật: cho đấu, cho nghỉ, đổi tên, cộng điểm, phóng sinh. Chưa thử: khóa pet, phóng sinh pet cần mật khẩu cấp 2. Chưa có: pet đi theo, trang bị pet, mở ô, xóa và nâng chiêu, hợp, tẩy, tiến hóa.

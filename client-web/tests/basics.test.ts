@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import { anyEnemy, mayAim, openingOf, scriptOf } from "../src/game/battle.ts";
 import { menuOf, talkOf } from "../src/game/talk.ts";
 import { CHANGES, lying, Places, thingsOf } from "../src/game/items.ts";
+import { inOrder, PET_CHANGES, petsOf, skillPlaces } from "../src/game/pets.ts";
 import { costOf, NO_DRAFT, plan, spent } from "../src/game/hero.ts";
 import { eventsOf, pageStart, shownEvents, withEvent } from "../src/game/events.ts";
 import { nearest, progressOf, wayTo, type Ways } from "../src/game/quests.ts";
@@ -158,4 +159,16 @@ describe("points to give out", () => {
     expect(plan(NO_DRAFT, "Energy", -1, 5)).toBe(NO_DRAFT);
   });
   test("the last level costs nothing", () => { expect(costOf([1, 73, 358], 2)).toBe(285); expect(costOf([1, 73, 358], 3)).toBeUndefined(); });
+});
+describe("pets", () => {
+  const all = petsOf({ 7: { id: 7, level: 3, state: 3, skill1: 12, skill2: 0, property: { finalHp: 9, lastPoint: 2 } }, 8: { id: 8, data: { level: 1, state: 1 } } });
+  test("the fighting pet stands first, wrapped or not", () => expect(inOrder(all).map(({ id }) => id)).toEqual([8, 7]));
+  test("closed, empty and filled skill places differ", () => expect(skillPlaces(all.get(7)!).slice(0, 3)).toEqual([12, 0, -1]));
+  test("updates come as one value, as a whole pet or as numbers", () => {
+    expect(PET_CHANGES.onUpdatePet!(all, 7, "level", "4").get(7)!.level).toBe("4");
+    expect(PET_CHANGES.onUpdatePet!(all, { id: 7, data: { level: 5 } }).get(7)!.level).toBe(5);
+    expect(PET_CHANGES.onRefreshPetProp!(all, { id: 7, s: { finalHp: 10 } }).get(7)!.property).toEqual({ finalHp: 10, lastPoint: 2 });
+    expect(PET_CHANGES.onDelPet!(all, 7).size).toBe(1);
+    expect(PET_CHANGES.onUpdatePet!(all, 99, "level", 1)).toBe(all);
+  });
 });

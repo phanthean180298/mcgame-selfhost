@@ -1,0 +1,68 @@
+/** The rules of the bag, as the original has them: its pages, and what may be done with a thing. */
+import type { Dict } from "./battle.ts";
+import { Places, type Owned, type Things } from "./items.ts";
+
+export interface Page { readonly name: string; readonly places: readonly number[]; readonly open: boolean }
+const PAGE_SIZE = 30;
+const BAG_PAGES = 7;
+const range = (first: number, count: number): readonly number[] => Array.from({ length: count }, (_, index) => first + index);
+
+/** Seven pages for everything, then one for quest things and one for pet things. Only the seven are opened bit by bit. */
+export function pagesOf(self: Dict): readonly Page[] {
+  const open = Math.min(BAG_PAGES, Math.max(1, Number(self.bagSlotNum ?? 1) || 1));
+  return [
+    ...range(0, BAG_PAGES).map((index) => ({ name: String(index + 1), places: range(Places.bag[0] + index * PAGE_SIZE, PAGE_SIZE), open: index < open })),
+    { name: "N.vụ", places: range(Places.quest[0], PAGE_SIZE), open: true },
+    { name: "Pet", places: range(Places.pet[0], PAGE_SIZE), open: true },
+  ];
+}
+/** The first empty place, on the page of the thing if it has one. */
+export function freePlace(things: Things, pages: readonly Page[], near: number): number | undefined {
+  const taken = new Set([...things.values()].map(({ place }) => place));
+  const open = pages.slice(0, BAG_PAGES).filter((page) => page.open);
+  const own = pages.filter(({ places }) => places.includes(near));
+  return [...own, ...open].flatMap(({ places }) => places).find((place) => !taken.has(place));
+}
+
+export type Use = "wear" | "one" | "many" | "ask" | "target" | "invitation" | "redPacket" | "missing";
+const TARGET_TYPE = 520;
+const RESET_POINTS = 995;
+/** Things the original uses several of at once: BATCH_ITEM_LIST and the list in Player.useItem. */
+const MANY = new Set([
+  6232, 6286, 2336, 5354, 4884, 6515, 6562, 6733, 643, 961, 962, 964, 1076, 1585, 1586, 1587, 1836, 2908, 3339, 3815, 3816, ...range(0, 17).map((step) => 4196 + step * 5),
+  4551, 4571, 4591, 4673, 4724, 4838, 4839, 4886, 4905, 4906, 5215, 5216, 5256, 5343, ...range(5375, 323), 5948, 5949, 5967, 5968,
+]);
+/** Things that ask for a name, a map or a yes in a window this client does not have yet. */
+const MISSING = new Set([122, 1033, 1482, 1397, 1484, 1615, 1034, 1483, 1036, 1405, 1406, 1363, 2946, 1515, 2947, 2948, 2949, 2950, 3722, 4942, 4941, 1303, 1302, 32, 1315, 2126, 2799, 3553, 3590, 2844, 3552]);
+const INVITATIONS = new Set([1691, 1692, 1693]);
+const RED_PACKET = 1710;
+
+/** How a thing is used by the character, or nothing if the original does not allow it. */
+export function useOf(thing: Owned, use: number, type: number): Use | undefined {
+  if (use !== 1 && use !== 3) return undefined;
+  if (thing.equipment) return "wear";
+  if (type === TARGET_TYPE) return "target";
+  if (thing.template === RESET_POINTS) return "ask";
+  if (MISSING.has(thing.template)) return "missing";
+  if (INVITATIONS.has(thing.template)) return "invitation";
+  if (thing.template === RED_PACKET) return "redPacket";
+  return thing.count > 1 && MANY.has(thing.template) ? "many" : "one";
+}
+export const forPet = (use: number): boolean => use === 2 || use === 3;
+
+/** Why the character may not use a thing yet, in the words of the original. */
+export function hindrance(self: Dict, level: number, classes: readonly number[]): string | undefined {
+  if (Number(self.level ?? 0) < level) return "Cấp độ bạn chưa đủ!";
+  return classes.length > 0 && !classes.includes(Number(self.classId)) ? "Nghề nghiệp bạn không phù hợp!" : undefined;
+}
+
+/** A bag that lets the player pick what comes out. */
+export interface Choice { readonly at: number; readonly equipment: boolean; readonly pet: boolean; readonly template: number; readonly count: number }
+export interface Choices { readonly bag: number; readonly picks: number; readonly list: readonly Choice[] }
+const [EQUIPMENT_KIND, PET_KIND] = [19, 12];
+export function choicesOf(all: Dict, bag: number): Choices {
+  const list = Object.entries((all.packItemList ?? {}) as Readonly<Record<string, Dict>>).map(([at, { ti, ii, n }]) => ({
+    at: Number(at), equipment: Number(ti) === EQUIPMENT_KIND, pet: Number(ti) === PET_KIND, template: Number(ii), count: Number(n) || 1,
+  }));
+  return { bag, picks: Number(all.packGetNum) || 1, list };
+}

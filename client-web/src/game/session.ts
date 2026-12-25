@@ -4,6 +4,7 @@ import { md5 } from "../net/md5.ts";
 import { progressOf, type Progress } from "./quests.ts";
 import { CHANGES, thingsOf, type Things } from "./items.ts";
 import { numberOf, type Draft } from "./hero.ts";
+import { PET_CHANGES, petsOf, type Pets } from "./pets.ts";
 import { eventsOf, shownEvents, withEvent, type EventState } from "./events.ts";
 import { menuOf, plain, talkOf, type Menu, type Talk } from "./talk.ts";
 import { dict, listOf, openingOf, scriptOf, type Dict, type Opening, type Order, type Script } from "./battle.ts";
@@ -62,8 +63,12 @@ function petSkillsOf(pet: Value | undefined): readonly Learned[] {
 /** Some answers carry the reason of a refusal instead of an error. */
 function refused(answer: Value): void {
   const { success, message, msg, error } = dict(answer);
-  if (success === false || error) throw new Error(String(message ?? msg ?? error ?? "Chưa làm được việc này."));
+  if (success === false || error) throw new Error(String(message ?? msg ?? dict(error).message ?? error ?? "Chưa làm được việc này."));
 }
+/** Calls that come too fast are dropped by the server without a word, so nobody waits for them for ever. */
+const LONGEST_ANSWER = 6000;
+const late = (): Promise<never> => new Promise((_, fail) => { setTimeout(() => fail(new Error("Máy chủ chưa trả lời. Hãy đợi một chút rồi bấm lại.")), LONGEST_ANSWER); });
+const pointsOf = (draft: Draft): Readonly<Record<string, number>> => Object.fromEntries(Object.entries(draft).map(([name, count]) => [`add${name}`, count]));
 /** Guild and auction lines are for other uses, and a full line refuses people. */
 export function bestLine(lines: readonly Line[]): Line | undefined {
   return lines.filter((line) => !line.auction && !line.guild && line.clients < line.max).sort((one, two) => one.clients - two.clients)[0];
@@ -84,6 +89,8 @@ export class Session {
   /** Windows add themselves here while they are open. */
   readonly selfChanged = new Set<() => void>();
   readonly thingsChanged = new Set<() => void>();
+  pets: Pets = new Map();
+  readonly petsChanged = new Set<() => void>();
   /** Which event buttons are open now. */
   onEvents: (ids: readonly number[]) => void = () => undefined;
   private events: readonly EventState[] = [];
@@ -149,6 +156,10 @@ export class Session {
       this.things = change(this.things, ...parts);
       for (const draw of this.thingsChanged) draw();
     });
+    for (const [call, change] of Object.entries(PET_CHANGES)) line.on(call, (...parts) => {
+      this.pets = change(this.pets, ...parts);
+      for (const draw of this.petsChanged) draw();
+    });
     line.on("onUPP", (value) => {
       /** After a change of clothes the numbers come one level deeper. */
       this.self = { ...this.self, ...dict(value), ...dict(dict(value).property) };
@@ -180,6 +191,7 @@ export class Session {
     this.petLearned = petSkillsOf(about.activePetObject);
     this.self = { ...dict(about.cData), ...dict(about.cProp) };
     this.things = thingsOf(about.i);
+    this.pets = petsOf(dict(about.cData).petList);
     this.level = hero.level;
     this.keepEvents(eventsOf(about.startedActList));
     const entered = line.next("onSceneLogin");
@@ -211,14 +223,20 @@ export class Session {
     this.forgetQuest(id);
   }
 
-  givePoints(draft: Draft): Promise<Value> {
-    return this.line.ask("changeProperty", Object.fromEntries(Object.entries(draft).map(([name, count]) => [`add${name}`, count])));
-  }
+  /** For what a player does in a window: hears about a refusal and about silence. */
+  private async act(call: string, ...args: readonly Value[]): Promise<void> { refused(await Promise.race([this.line.ask(call, ...args), late()])); }
+  givePoints(draft: Draft): Promise<void> { return this.act("changeProperty", pointsOf(draft)); }
   /** The server wants the second password for this. */
   async levelUp(second: string): Promise<boolean> { return Boolean(await this.line.ask("lvUp", numberOf(this.self, "level"), md5(second))); }
-  async wear(item: number): Promise<void> { refused(await this.line.ask("equipOn", item, -1)); }
+  wear(item: number): Promise<void> { return this.act("equipOn", item, -1); }
   /** Puts a worn thing into the first free place of the bag. */
-  async takeOff(item: number): Promise<void> { refused(await this.line.ask("equipOff", item, -1)); }
+  takeOff(item: number): Promise<void> { return this.act("equipOff", item, -1); }
+  givePetPoints(pet: number, draft: Draft): Promise<void> { return this.act("changePetProperty", pet, pointsOf(draft)); }
+  setPetState(pet: number, state: number): Promise<void> { return this.act("changePetState", pet, state); }
+  renamePet(pet: number, name: string): Promise<void> { return this.act("changePetName", pet, name); }
+  lockPet(pet: number): Promise<void> { return this.act("bindedPetByPlayer", pet); }
+  /** The pet is gone for good. Precious ones need the second password. */
+  freePet(pet: number, second = ""): Promise<void> { return this.act("delPetByClient", pet, ...(second ? [md5(second)] : [])); }
 
   startWalk(x: number, y: number, route: Route): void { this.line.send("udcr", { id: Number(this.me), route, x, y }); }
   endWalk(x: number, y: number, dir: number): void { this.line.send("udcp", x, y, x, y, dir, null); }

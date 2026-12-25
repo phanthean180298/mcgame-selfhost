@@ -24,3 +24,5 @@
   .quest-list { width: auto; max-height: 34%; }
 }
 #ui:has(> .battle-bar) > .window { display: none; }
+/* Notices stay readable while a window is open. */
+#ui > .notice { position: relative; }

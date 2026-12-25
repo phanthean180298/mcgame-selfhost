@@ -1,0 +1,46 @@
+/** The pets of the character and what the messages of the server do to them. */
+import type { Value } from "../net/channel.ts";
+import { dict, listOf, type Dict } from "./battle.ts";
+import { numberOf } from "./hero.ts";
+
+/** Pets keep the names of the server, because many windows and messages use them. */
+export type Pet = Dict;
+export type Pets = ReadonlyMap<number, Pet>;
+export const PetState = { fight: 1, rest: 3 } as const;
+export const PLACES = 15;
+export const CLOSED = -1;
+
+/** Some messages wrap a pet in "data", others do not. */
+export const petOf = (value: Value | undefined): Pet => {
+  const about = dict(value);
+  return "data" in about ? { ...about, ...dict(about.data) } : about;
+};
+export const idOf = (pet: Pet): number => numberOf(pet, "id");
+export const petsOf = (all: Value | undefined): Pets => new Map(listOf(all).map(petOf).map((pet) => [idOf(pet), pet]));
+
+const without = (all: Pets, id: number): Pets => new Map([...all].filter(([other]) => other !== id));
+const change = (all: Pets, id: number, news: (pet: Pet) => Dict): Pets => {
+  const pet = all.get(id);
+  return pet ? new Map([...all, [id, { ...pet, ...news(pet) }]]) : all;
+};
+export const PET_CHANGES: Readonly<Record<string, (all: Pets, ...parts: readonly Value[]) => Pets>> = {
+  onAddPet: (all, value) => { const pet = petOf(value); return idOf(pet) > 0 ? new Map([...all, [idOf(pet), pet]]) : all; },
+  onDelPet: (all, id) => without(all, Number(id)),
+  onDeletePet: (all, id) => without(all, Number(id)),
+  /** Either one named value or a whole pet. */
+  onUpdatePet: (all, id, key, value) => {
+    if (typeof key === "string") return change(all, Number(id), () => ({ [key]: value ?? null }));
+    const news = petOf(id);
+    return change(all, idOf(news), () => news);
+  },
+  onRefreshPetProp: (all, value) => { const { id, s } = dict(value); return change(all, Number(id), (pet) => ({ property: { ...dict(pet.property), ...dict(s) } })); },
+};
+/** The numbers of a pet lie one level deeper, and only some of them outside too. */
+export const numbersOf = (pet: Pet): Dict => ({ ...pet, ...dict(pet.property) });
+export const looksOf = (pet: Pet): Dict => dict(pet.creatureData);
+export const isFighting = (pet: Pet): boolean => numberOf(pet, "state") === PetState.fight;
+/** The fighting pet first, then the strongest. */
+export const inOrder = (all: Pets): readonly Pet[] =>
+  [...all.values()].sort((one, two) => Number(isFighting(two)) - Number(isFighting(one)) || numberOf(two, "level") - numberOf(one, "level") || idOf(one) - idOf(two));
+/** What stands in every skill place: a skill number, 0 for empty, or CLOSED. */
+export const skillPlaces = (pet: Pet): readonly number[] => Array.from({ length: PLACES }, (_, index) => Number(pet[`skill${index + 1}`] ?? CLOSED));
