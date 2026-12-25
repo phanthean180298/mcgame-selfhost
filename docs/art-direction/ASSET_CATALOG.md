@@ -6,6 +6,7 @@ Tra bảng này trước khi vẽ một quái hay NPC mới: cùng dáng thì đ
 - Client đổi màu bằng `hue-rotate(màu)` rồi `brightness(sáng%)`, nên một tệp dùng cho mọi màu. Sáng 0 nghĩa là giữ nguyên.
 - Trong ngoặc là bản đồ có quái đó trong bảng quái theo bản đồ; không có ngoặc là quái chỉ gọi từ nhiệm vụ, tháp, sự kiện hoặc NPC.
 - Hai tệp cùng dáng nhưng khác cỡ: chạy `ghep.mjs` để chuyển hình sang, `tim.mjs` để tìm bản trùng dáng.
+- Chân dung 100x100 của các dáng đã vẽ: `dxv-con-lai/chan-dung/art/icons/creature/`.
 
 ## Nấm râu trắng
 
