@@ -35,7 +35,11 @@ const REFILLS: Readonly<Record<"Hp" | "Mp", readonly (readonly [template: number
 };
 const WINDOWS = [["initViewBankPanel", "Rương"], ["onInitViewAuctionP", "Đấu giá"]] as const;
 
-export interface Hero { readonly id: number; readonly name: string; readonly level: number; readonly portrait: string; readonly leaving: boolean }
+export interface Hero { readonly id: number; readonly name: string; readonly level: number; readonly portrait: string; readonly leaving: boolean; readonly kind: number; readonly isWoman: boolean }
+const heroesOf = (all: Value | undefined): readonly Hero[] => (all as readonly Value[]).map((value) => {
+  const about = dict(value);
+  return { id: Number(about.id), name: String(about.name), level: Number(about.level), portrait: String(about.iconCode), leaving: Number(about.delTime) > 0, kind: Number(about.classId), isWoman: Number(about.gender) === 1 };
+});
 export interface Someone {
   readonly id: string; readonly name: string; readonly look: string; readonly x: number; readonly y: number; readonly dir: number; readonly level?: number;
   /** The hue the server tells, and the numbers in the tables of people and creatures, where the other colours stand. */
@@ -167,10 +171,14 @@ export class Session {
     heroes.catch(() => undefined);
     await channel.ready;
     const [all] = await heroes;
-    return new Session(channel, (all as readonly Value[]).map((value) => {
-      const about = dict(value);
-      return { id: Number(about.id), name: String(about.name), level: Number(about.level), portrait: String(about.iconCode), leaving: Number(about.delTime) > 0 };
-    }));
+    return new Session(channel, heroesOf(all));
+  }
+  /** Makes a character and gives the new list. */
+  async createHero(name: string, kind: number, isWoman: boolean): Promise<readonly Hero[]> {
+    const list = this.line.next("onIcl");
+    list.catch(() => undefined);
+    await this.line.ask("newChar", { name, gender: isWoman ? 1 : 0, classId: kind, color: 1 });
+    return heroesOf((await list)[0]);
   }
 
   async enter(hero: Hero, events: MapEvents, fights: FightEvents, talks: TalkEvents): Promise<void> {
@@ -323,12 +331,20 @@ export class Session {
   }
   /** Saves some of the settings of the screen. The clothes have their own call, because everybody sees them. */
   async setOptions(changes: Readonly<Record<string, boolean | number>>): Promise<void> {
-    const { dressHide, ...others } = changes;
+    const { dressHide, wingHide, ...others } = changes;
     if (Object.keys(others).length > 0) await this.act("us", others);
     this.keepSettings(others);
-    if (dressHide === undefined) return;
-    await this.act("setDressHide", dressHide);
-    this.keepSettings({ dressHide });
+    for (const [call, key, hidden] of [["setDressHide", "dressHide", dressHide], ["setWingHide", "wingHide", wingHide]] as const) {
+      if (hidden === undefined) continue;
+      await this.act(call, hidden);
+      this.keepSettings({ [key]: hidden });
+    }
+  }
+  /** In which row the character starts a fight with its pet. The server knows it until the connection ends. */
+  inFront = false;
+  async standInFront(on: boolean): Promise<void> {
+    await this.act("setBp", on);
+    this.inFront = on;
   }
   private keepSettings(changes: Dict): void {
     this.settings = { ...this.settings, ...changes };

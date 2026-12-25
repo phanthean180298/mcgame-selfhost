@@ -4,7 +4,7 @@ import { numberOf } from "./hero.ts";
 import { looksOf, type Pet } from "./pets.ts";
 
 /** The eight places in the order of the server, equ1 to equ8. The last two hold treasures made for one kind of pet. */
-export const GEAR = ["Sừng", "Dây chuyền", "Chuông", "Cánh", "Giáp", "Hộ vai", "Bảo vật 1", "Bảo vật 2"] as const;
+export const GEAR = ["Sừng", "Vòng", "Chuông", "Cánh", "Giáp", "Vai", "Thuộc tính I", "Thuộc tính II"] as const;
 const FIRST_GEAR = 900;
 const BOOK = 506;
 /** The first places are open from the start, the others cost gold, more for a better kind of pet. */

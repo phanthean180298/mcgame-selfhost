@@ -4,12 +4,13 @@ import { costOf, numberOf } from "../game/hero.ts";
 import { lying, Places } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
 import { portraitOf } from "../world/look.ts";
-import { secondPassword } from "./ask.ts";
 import { levels, number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { Figure } from "./figure.ts";
 import { button, slot, tabs } from "./frame.ts";
-import { at, dropWindow, originalWindow, showWindow, tipOf } from "./original.ts";
+import { isOn } from "../game/options.ts";
+import { attempt, secondPassword } from "./ask.ts";
+import { at, dropWindow, originalWindow, showWindow, tick, tipOf } from "./original.ts";
 import { details, fightNumbers, line, nowAndMost, Points, type PointPlaces } from "./points.ts";
 import { explain, see, type Seen } from "./itemView.ts";
 
@@ -27,6 +28,8 @@ const WOMAN = 1;
 /** The numbers stand below the worn things, outside of the well. */
 const [LEFT, TOP] = [23, 245];
 const RIGHT_ROWS = [8, 30, 52, 73, 95, 117, 139, 160].map((y) => TOP + y);
+/** What everybody sees of the clothes and the wings, with the small boxes beside their places. */
+const HIDDEN = [["dressHide", "Ẩn thời trang", 90], ["wingHide", "Ẩn cánh", 174]] as const;
 const POINT_PLACES: PointPlaces = { name: LEFT, value: [LEFT + 37, 60], more: LEFT + 99, add: LEFT + 101, less: LEFT + 124, rows: [51, 73, 95, 117, 139, 160].map((y) => TOP + y), ten: [LEFT + 75, TOP + 160], give: [LEFT + 111, TOP + 160] };
 /** What is won in the events, below the name in the original. */
 const COINS: readonly (readonly [key: string, name: string])[] = [["btPnt", "Giác đấu"], ["dogM", "HC giác đấu"], ["cbM", "HC Achilles"], ["paPnt", "Đấu pet"], ["soulPnt", "Pha lê"], ["threePvpPnt", "HC dũng sĩ"], ["stoneSealPoint", "Bụi ấn thạch"], ["elementPnt", "Nguyên tố"], ["pvePoint", "Anh linh"], ["wisdonCrystal", "Trí thạch"], ["npPnt", "Tự nhiên"], ["mysteryCrystal", "Thần bí"]];
@@ -56,7 +59,11 @@ export class HeroPanel {
     const pages = [{ name: "Tr.bị", body: this.worn, shown: shown(true) }, { name: "Th.khí", body: this.artifacts, shown: shown(true) }, { name: "Tinh Cung", body: missing("Tinh Cung"), shown: shown(false) }, { name: "T.tính", body: this.who, shown: shown(false) }, { name: "Thú cưỡi", body: missing("Thú cưỡi"), shown: shown(false) }];
     const heads = tabs(pages).firstElementChild as HTMLElement;
     for (const head of heads.children) (head as HTMLElement).style.width = "47px";
-    const row = button("Sau", "plain", () => this.tell("Đổi vị trí chưa có trong bản mới."));
+    const row = button(this.session.inFront ? "Trước" : "Sau", "plain", () => {
+      const front = !this.session.inFront;
+      row.disabled = true;
+      void attempt(this.session, this.tell, this.session.standInFront(front), "Chưa đổi được hàng đứng.").finally(() => { row.disabled = false; row.textContent = this.session.inFront ? "Trước" : "Sau"; });
+    });
     row.classList.add("small");
     row.title = "Đứng hàng trước hoặc hàng sau khi đấu";
     const fold = make("button", "fold", "▸");
@@ -69,6 +76,7 @@ export class HeroPanel {
     this.points.reset(this.session.self);
     this.session.selfChanged.add(this.drawSelf);
     this.session.thingsChanged.add(this.drawThings);
+    this.session.settingsChanged.add(this.drawThings);
     this.drawSelf();
     this.drawThings();
     showWindow(this.ui, this.box);
@@ -77,6 +85,7 @@ export class HeroPanel {
     this.turn += 1;
     this.session.selfChanged.delete(this.drawSelf);
     this.session.thingsChanged.delete(this.drawThings);
+    this.session.settingsChanged.delete(this.drawThings);
     dropWindow(this.box);
     this.box = undefined;
   }
@@ -87,7 +96,7 @@ export class HeroPanel {
   private tellNumbers(): void {
     const { self } = this.session;
     this.numbers.replaceChildren(...line("HP", nowAndMost(self, "currentHp", "finalHp"), [LEFT, TOP + 8], [LEFT + 37, 104]), ...line("MP", nowAndMost(self, "currentMp", "finalMp"), [LEFT, TOP + 30], [LEFT + 37, 104]),
-      ...fightNumbers(self, LEFT + 155, RIGHT_ROWS, [LEFT + 191, 74]));
+      ...fightNumbers(self, LEFT + 158, RIGHT_ROWS, [LEFT + 222, 46], true));
     this.points.draw(self);
   }
   private tellWho(): void {
@@ -133,7 +142,7 @@ export class HeroPanel {
     const turn = ++this.turn;
     const seen = new Map((await Promise.all([...lying(this.session.things, Places.worn).values()].map(see))).map((one) => [one.thing.place, one]));
     if (turn !== this.turn || !this.box) return;
-    this.worn.replaceChildren(at(this.figure.view, 101, 14), ...WORN.map((spot) => this.place(spot, seen)));
+    this.worn.replaceChildren(at(this.figure.view, 101, 14), ...WORN.map((spot) => this.place(spot, seen)), ...HIDDEN.map(([key, words, x]) => this.hider(key, words, x)), this.later("Tủ đồ", 92, 42), this.later("Hồn Khí", 137, 52));
     this.artifacts.replaceChildren(...ARTIFACTS.map((spot) => this.place(spot, seen)));
     const one = seen.get(this.chosen);
     if (one) this.explain(explain(one, this.offButton(one)), this.box.querySelector(`[data-place="${this.chosen}"]`));
@@ -146,6 +155,20 @@ export class HeroPanel {
     if (!one) { element.ariaLabel = `${name}: trống`; element.append(make("span", "", name)); }
     element.ariaPressed = one ? String(this.chosen === place) : null;
     return element;
+  }
+  private hider(key: "dressHide" | "wingHide", words: string, x: number): HTMLElement {
+    const hidden = isOn(this.session.settings[key]);
+    const box = tick("", hidden, () => {
+      box.disabled = true;
+      void attempt(this.session, this.tell, this.session.setOptions({ [key]: !hidden }), "Chưa đổi được. Hãy thử lại.").finally(() => { box.disabled = false; });
+    });
+    Object.assign(box, { title: words, ariaLabel: words });
+    return at(box, x, 81);
+  }
+  private later(name: string, x: number, width: number): HTMLElement {
+    const press = button(name, "plain", () => this.tell(`${name} chưa có trong bản mới.`));
+    press.classList.add("small");
+    return at(press, x, 175, width, 20);
   }
   private offButton({ thing, item }: Seen): HTMLElement {
     const off = button("Tháo ra", "plain", () => {

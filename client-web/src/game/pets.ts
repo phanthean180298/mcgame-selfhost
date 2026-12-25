@@ -42,6 +42,15 @@ export const isFighting = (pet: Pet): boolean => numberOf(pet, "state") === PetS
 /** The fighting pet first, then the strongest. */
 export const inOrder = (all: Pets): readonly Pet[] =>
   [...all.values()].sort((one, two) => Number(isFighting(two)) - Number(isFighting(one)) || numberOf(two, "level") - numberOf(one, "level") || idOf(one) - idOf(two));
+const GROWTHS = [1.1, 1.3, 1.6, 2, 2.5] as const;
+/** How good a pet is, from 0 to 4. Its name wears the colour of it. */
+export const growthRank = (growth: number): number => { const rank = GROWTHS.findIndex((most) => growth <= most); return rank < 0 ? GROWTHS.length - 1 : rank; };
+/** The list of the original: one kind or all, sorted by template or by growth, the largest first. */
+export function listedPets(all: readonly Pet[], kind: number, byGrowth: boolean): readonly Pet[] {
+  const keys = byGrowth ? ["growRate", "tid"] : ["tid", "growRate"];
+  const worth = (pet: Pet, key: string): number => Number(pet[key] ?? 0) || 0;
+  return all.filter((pet) => kind === 0 || numberOf(looksOf(pet), "classId") === kind).sort((one, two) => keys.reduce((found, key) => found || worth(two, key) - worth(one, key), 0));
+}
 const LEVELS_ABOVE = 5;
 /** Why a pet may not fight beside a character of this level, or nothing. The same two rules as in the original. */
 export function whyNotFight(pet: Pet, level: number): string {

@@ -63,14 +63,15 @@ export class PetSkills {
     if (this.place) this.explain(make("div", "choices-of", ...about), this.box.querySelector(`[data-place="${this.place}"]`));
   }
   private line(place: number, id: number, row: SkillRow | undefined, index: number): readonly HTMLElement[] {
-    const [name, icon] = row ?? [id > 0 ? `Chiêu ${id}` : id === CLOSED ? "Chưa mở" : "Trống", ""];
-    const press = make("button", id > 0 ? "plate" : "plate empty", ...(icon ? [Object.assign(make("img"), { src: `/art/icons/${icon}`, alt: "", width: 32, height: 32 })] : []), name);
+    const [name, icon] = row ?? [id > 0 ? `Chiêu ${id}` : id === CLOSED ? "Chưa mở" : "", ""];
+    const press = make("button", id > 0 ? "plate" : "plate empty", ...(icon ? [Object.assign(make("img"), { src: `/art/icons/${icon}`, alt: "", width: 32, height: 32 })] : [make("i", "slot")]), name);
     press.type = "button";
     press.ariaPressed = String(this.place === place);
+    if (id === 0) press.ariaLabel = `Ô ${place} trống, bấm để học chiêu`;
     press.dataset.place = String(place);
     press.addEventListener("click", () => this.press(place));
     const small = (words: string, y: number): HTMLElement => { const deed = button(words, "plain", () => { if (this.place !== place) this.press(place); }); deed.classList.add("small"); return at(deed, 183, y, 41, 19); };
-    const deeds = id > 0 ? [small("Xóa", 12 + index * STEP)] : [small(id === CLOSED ? "Mở" : "Học", 12 + index * STEP)];
+    const deeds = id > 0 ? [small("Xóa", 12 + index * STEP)] : id === CLOSED ? [small("Mở", 12 + index * STEP)] : [];
     return [at(press, 28, 2 + index * STEP, 152, 40), ...deeds];
   }
   private async about(pet: Pet, places: readonly number[]): Promise<readonly HTMLElement[]> {

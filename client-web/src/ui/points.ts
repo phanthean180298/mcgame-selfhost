@@ -2,7 +2,6 @@
 import "./points.css";
 import { NO_DRAFT, numberOf, plan, spent, type Draft, type Point } from "../game/hero.ts";
 import type { Dict } from "../game/battle.ts";
-import { number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button } from "./frame.ts";
 import { at, tick } from "./original.ts";
@@ -39,22 +38,22 @@ export class Points {
     /** The points may have changed while the plan was made. */
     if (spent(this.draft) > free) this.draft = NO_DRAFT;
     const left = free - spent(this.draft);
-    const give = button("OK", "plain", () => {
+    const give = button("OK", "pay", () => {
       give.disabled = true;
       this.give(this.draft).then(() => { this.draft = NO_DRAFT; this.draw(); }).catch((error: unknown) => { give.disabled = false; this.tell(wordsOf(error)); });
     });
     give.classList.add("small");
     Object.assign(give, { disabled: left === free, ariaLabel: "Cộng điểm" });
-    const ten = tick("x10", this.byTen, () => { this.byTen = !this.byTen; this.draw(); });
+    const ten = tick("*10", this.byTen, () => { this.byTen = !this.byTen; this.draw(); });
     ten.title = "Mỗi lần bấm cộng hoặc bớt 10 điểm";
     this.box.replaceChildren(...ORDER.flatMap((name, index) => this.line(name, places.rows[index]!, free, left)),
-      ...line("Điểm", String(left), [places.name, places.rows[ORDER.length]!], [places.value[0], 35]), ...(free > 0 ? [at(ten, ...places.ten), at(give, ...places.give, 40, 19)] : []));
+      ...line("Điểm", String(left), [places.name, places.rows[ORDER.length]!], [places.value[0], 35]), at(ten, ...places.ten), at(give, ...places.give, 40, 19));
   }
   private line(name: Point, y: number, free: number, left: number): readonly HTMLElement[] {
     const { places } = this;
     const more = this.draft[name];
-    return [...line(NAMES[name], number.format(numberOf(this.about, `final${name}`)), [places.name, y], places.value), ...(more > 0 ? [at(make("b", "more", `+${more}`), places.more, y, places.add - places.more, ROW)] : []),
-      ...(free > 0 ? [at(this.change(name, 1, left === 0, free), places.add, y - 1), at(this.change(name, -1, more === 0, free), places.less, y - 1)] : [])];
+    return [...line(NAMES[name], String(numberOf(this.about, `final${name}`)), [places.name, y], places.value), ...(more > 0 ? [at(make("b", "more", `+${more}`), places.more, y, places.add - places.more, ROW)] : []),
+      at(this.change(name, 1, left === 0, free), places.add, y - 1), at(this.change(name, -1, more === 0, free), places.less, y - 1)];
   }
   private change(name: Point, step: 1 | -1, off: boolean, free: number): HTMLElement {
     const key = `${name}${step}`;
@@ -69,14 +68,14 @@ export class Points {
   }
 }
 /** Now and at most, such as 90/120. */
-export const nowAndMost = (about: Dict, now: string, most: string): string => `${number.format(numberOf(about, now))}/${number.format(numberOf(about, most))}`;
+export const nowAndMost = (about: Dict, now: string, most: string): string => `${numberOf(about, now)}/${numberOf(about, most)}`;
 export const NUMBERS: readonly (readonly [key: string, name: string, long: string])[] = [
   ["finalAttack", "Công", "Công vật lý"], ["finalMAttack", "C.ma", "Công ma pháp"], ["finalDefence", "Thủ", "Thủ vật lý"], ["finalMDefence", "T.ma", "Thủ ma pháp"],
   ["finalHit", "C.xác", "Chính xác"], ["finalDodge", "Né", "Né tránh"], ["finalSpeed", "Tốc", "Tốc độ"], ["finalCritical", "Bạo", "Bạo kích"],
 ];
 /** The eight fighting numbers from top to bottom. */
-export const fightNumbers = (about: Dict, x: number, rows: readonly number[], value: readonly [number, number]): readonly HTMLElement[] =>
-  NUMBERS.flatMap(([key, name, long], index) => { const [head, field] = line(name, number.format(numberOf(about, key)), [x, rows[index]!], value); head!.title = long; field!.ariaLabel = long; return [head!, field!]; });
+export const fightNumbers = (about: Dict, x: number, rows: readonly number[], value: readonly [number, number], whole = false): readonly HTMLElement[] =>
+  NUMBERS.flatMap(([key, name, long], index) => { const [head, field] = line(whole ? long : name, String(numberOf(about, key)), [x, rows[index]!], value); head!.title = long; field!.ariaLabel = long; head!.classList.toggle("long", whole); return [head!, field!]; });
 
 /** The rare numbers, in the two columns of the original. */
 const DETAILS: readonly (readonly [key: string, name: string])[] = [
