@@ -6,6 +6,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { SHARP } from "../../folders.ts";
+import type { Cut } from "../../src/world/cover.ts";
 import type { Packed } from "../../src/world/sheet.ts";
 
 const ART = dirname(SHARP);
@@ -19,8 +20,8 @@ const [DESK, PHONE] = ["may-tinh", "dien-thoai"];
 /** Dots of the redrawn covers for each step on the map. */
 const DOTS = { [DESK!]: 1.6, [PHONE!]: 1 };
 
-interface Cover { readonly k: string; readonly x: number; readonly y: number; readonly w: number; readonly h: number }
-interface MapFile { readonly things: readonly { readonly id: number; readonly x: number; readonly y: number; readonly sheet?: string }[] }
+interface Cover { readonly k: string; readonly x: number; readonly y: number; readonly w: number; readonly h: number; readonly cut?: Cut }
+interface MapFile { readonly things: readonly { readonly id: number; readonly x: number; readonly y: number; readonly sheet?: string; readonly cut?: Cut }[] }
 export interface Redrawn { readonly maps: readonly number[]; readonly sheets: readonly string[] }
 
 /** One still picture as a sheet, placed so that it lies where the redrawn ground wants it. */
@@ -60,10 +61,13 @@ export function packRedrawn(out: string, off: boolean): void {
   for (const { map, from, item } of GROUNDS) {
     const about = JSON.parse(readFileSync(join(out, `maps/${map}.json`), "utf8")) as MapFile;
     const own = new Map<number, string>();
+    const cuts = new Map<number, Cut>();
     for (const cover of JSON.parse(readFileSync(join(from, "che.json"), "utf8")) as readonly Cover[]) {
       const id = Number(cover.k.split("-")[1]);
       const thing = about.things.find((one) => one.id === id);
       if (!thing) throw new Error(`map ${map} has nothing with the number ${id}`);
+      /** Newer maps cut the piece out of the ground when they are opened, so there is no file for it. */
+      if (cover.cut) { cuts.set(id, cover.cut); continue; }
       const name = `${item}${cover.k}`;
       for (const [kind, small] of [[DESK!, ""], [PHONE!, ".small"]] as const) {
         put(`sheets/${name}${small}.json`, JSON.stringify(coverSheet(cover, thing, DOTS[kind]!)));
@@ -72,7 +76,7 @@ export function packRedrawn(out: string, off: boolean): void {
       own.set(id, name);
       sheets.push(name);
     }
-    put(`maps/${map}.json`, JSON.stringify({ ...about, things: about.things.map((thing) => ({ ...thing, sheet: own.get(thing.id) ?? thing.sheet })) }));
+    put(`maps/${map}.json`, JSON.stringify({ ...about, things: about.things.map((thing) => ({ ...thing, sheet: own.get(thing.id) ?? thing.sheet, ...(cuts.has(thing.id) ? { cut: cuts.get(thing.id)! } : {}) })) }));
     put(`maps/${map}.avif`, readFileSync(join(from, "nhe", DESK!, `${map}.avif`)));
     put(`maps/${map}.small.avif`, readFileSync(join(from, "nhe", PHONE!, `${map}.avif`)));
     /** For browsers that cannot read AVIF. They look at the bytes, not at the ending of the name. */

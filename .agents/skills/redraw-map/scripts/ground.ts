@@ -5,19 +5,22 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { inflateSync } from "node:zlib";
 import { ART, IN_USE, openBrowser, readJson, sizeOf, urlOf, writeJson, writePicture, type Work } from "./shared.ts";
+import { realPlaces } from "./places.ts";
 
 /** New dots for each old one. */
 const FINER = 1.6;
 const [TILE_WIDE, TILE_HIGH] = [960, 640];
 const [LEAP_WIDE, LEAP_HIGH] = [780, 480];
-const GROUND_QUALITIES = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+const GROUND_QUALITIES = [10, 12, 14, 16, 18, 20, 22, 25, 27, 30, 32, 35, 40, 45, 50, 55];
+/** A very wide picture would fill the memory of a graphics card. */
+const WIDEST = 5000;
 const SIZES = [{ screen: "may-tinh", dots: FINER }, { screen: "dien-thoai", dots: 1 }];
 const start = promisify(execFile);
 const GATE = "SITEM_SPAWN";
 const BEHIND = 0;
 interface Thing { readonly id: number; readonly x: number; readonly y: number; readonly layer: number; readonly sheet?: string }
 interface MapFile { readonly width: number; readonly height: number; readonly ground?: readonly [number, number]; readonly things: readonly Thing[] }
-interface Cover { readonly k: string; readonly x: number; readonly y: number; readonly w: number; readonly h: number }
+interface Cover { readonly k: string; readonly x: number; readonly y: number; readonly w: number; readonly h: number; readonly cut: { readonly sheet: string; readonly box: readonly number[] } }
 
 /** The original stays readable after the new ground is in use. */
 const oldFile = (name: string): string => [join(ART, "ban-cu", name), join(IN_USE, name)].find((file) => existsSync(file))!;
@@ -111,11 +114,14 @@ export async function cutCovers(work: Work): Promise<void> {
     const [[place]] = about.frames;
     const [, left, top, width, height] = about.pictures[place[0]];
     if (about.frames.length > 1) console.warn(`${thing.sheet} moves: only its first picture is used, look at it`);
-    return [{ k: `${thing.sheet.replace("item/", "")}-${thing.id}`, x: thing.x + place[5], y: thing.y + place[6], w: width * place[1], h: height * place[4], cut: [left, top, width, height], url: urlOf(oldFile(`sheets/${thing.sheet}.0.webp`)) }];
+    return [{ k: `${thing.sheet.replace("item/", "")}-${thing.id}`, x: thing.x + place[5], y: thing.y + place[6], w: width * place[1], h: height * place[4], cut: [left, top, width, height], sheet: thing.sheet, url: urlOf(oldFile(`sheets/${thing.sheet}.0.webp`)) }];
   });
   const walk = map.ground ? [...inflateSync(readFileSync(oldFile(`maps/${work.map}.bin`)))] : [];
   const { page, browser } = await openBrowser();
-  const made = await page.evaluate(coverAll, { ground: urlOf(work.at("ban-do", "nen.png")), covers, walk, wide: map.ground?.[0] ?? 0, size: [map.width, map.height], finer: FINER });
+  const places = await realPlaces(page, urlOf(oldFile(`maps/${work.map}.jpg`)), covers, [map.width, map.height]);
+  const placed = covers.map((cover, index) => ({ ...cover, x: cover.x + places[index]![0], y: cover.y + places[index]![1] }));
+  places.forEach(([x, y], index) => { if (x || y) console.log(`${covers[index]!.k} is painted ${x} ${y} away from its place in the list; the cover goes there`); });
+  const made = await page.evaluate(coverAll, { ground: urlOf(work.at("ban-do", "nen.png")), covers: placed, walk, wide: map.ground?.[0] ?? 0, size: [map.width, map.height], finer: FINER });
   await browser.close();
   const list: Cover[] = made.covers.map(({ picture, ...cover }: any) => { writePicture(work.at("tam/che", `${cover.k}.png`), picture); return cover; });
   writeJson(work.at("ban-do", "che.json"), list);
@@ -167,7 +173,9 @@ async function coverAll({ ground, covers, walk, wide, size, finer }: any): Promi
     for (let at = 3; at < edge.length; at += 4) cut.data[at] = cut.data[at] ? Math.round(Math.min(255, Math.max(0, (edge[at]! - 128) * 2 + 128)) / 85) * 85 : 0;
     brush.putImageData(cut, 0, 0);
     fit.push(`${cover.k}: size ${sx} ${sy}, moved ${dx} ${dy}`);
-    made.push({ k: cover.k, x: left / finer, y: top / finer, w, h, picture: data(piece) });
+    /** The same outline once more, as a box on the map: the client cuts the piece out of the ground itself. */
+    const box = [(left + w / 2 + dx + (EDGE - w / 2) * sx) / finer, (top + h / 2 + dy + (EDGE - h / 2) * sy) / finer, cover.w * sx, cover.h * sy].map((side) => Number(side.toFixed(2)));
+    made.push({ k: cover.k, x: left / finer, y: top / finer, w, h, cut: { sheet: cover.sheet, box }, picture: data(piece) });
     const small = Math.min(390 / w, 290 / h);
     sheet.drawImage(piece, (index % 4) * 400, Math.floor(index / 4) * 300, w * small, h * small);
   }
@@ -179,35 +187,31 @@ async function coverAll({ ground, covers, walk, wide, size, finer }: any): Promi
   return { covers: made, fit, proof: data(proof), walk: area.toDataURL("image/jpeg", 0.88).split(",")[1] };
 }
 
-/** AVIF for the ground and WebP for the covers. Together they weigh no more than the old ground with its covers. */
+/** AVIF for the ground. What hides people is cut out of it by the client, so there are no files for that. */
 export async function lightenGround(work: Work): Promise<void> {
   const map = mapOf(work);
-  const covers = readJson<readonly Cover[]>(work.at("ban-do", "che.json"));
   const sheets = new Set(map.things.filter(({ layer, sheet }) => layer !== BEHIND && sheet && !sheet.includes(GATE)).map(({ sheet }) => sheet!));
-  const limit = sizeOf(oldFile(`maps/${work.map}.jpg`)) + [...sheets].reduce((sum, sheet) => sum + sizeOf(oldFile(`sheets/${sheet}.0.webp`)), 0);
+  /** The outlines of the original stay in use, so they count on both sides. */
+  const outlines = [...sheets].reduce((sum, sheet) => sum + sizeOf(oldFile(`sheets/${sheet}.0.webp`)), 0);
+  const limit = sizeOf(oldFile(`maps/${work.map}.jpg`)) + outlines;
   const made = await Promise.all(SIZES.map(async ({ screen, dots }) => {
-    let sum = 0;
-    for (const { k, w } of covers) {
-      const out = work.at("ban-do/nhe", screen, `${k}.webp`);
-      await start("cwebp", ["-quiet", "-m", "6", "-q", "35", "-alpha_q", "100", "-alpha_filter", "best", ...(dots === 1 ? ["-resize", String(Math.max(1, Math.round(w / FINER))), "0"] : []), work.at("tam/che", `${k}.png`), "-o", out]);
-      sum += sizeOf(out);
-    }
     /** sips ruins the colours of AVIF when a side is odd. */
-    const [wide, high] = [map.width, map.height].map((side) => Math.round((side * dots) / 2) * 2);
+    const share = Math.min(dots, WIDEST / map.width);
+    const [wide, high] = [map.width, map.height].map((side) => Math.round((side * share) / 2) * 2);
     const [scaled, out] = [work.at("tam", `nen-${screen}.png`), work.at("ban-do/nhe", screen, `${work.map}.avif`)];
     await start("sips", ["-z", String(high), String(wide), work.at("ban-do", "nen.png"), "--out", scaled]);
     const encode = async (quality: number): Promise<string> => { const file = work.at("tam", `nen-${screen}-${quality}.avif`); await start("sips", ["-s", "format", "avif", "-s", "formatOptions", String(quality), scaled, "--out", file]); return file; };
     /** Halving, because one large picture takes many seconds. */
     let [low, over] = [0, GROUND_QUALITIES.length];
-    while (over - low > 1) { const middle = (low + over) >> 1; if (sizeOf(await encode(GROUND_QUALITIES[middle]!)) + sum <= limit) low = middle; else over = middle; }
+    while (over - low > 1) { const middle = (low + over) >> 1; if (sizeOf(await encode(GROUND_QUALITIES[middle]!)) + outlines <= limit) low = middle; else over = middle; }
     copyFileSync(await encode(GROUND_QUALITIES[low]!), out);
-    console.log(screen, `${wide} x ${high}, quality ${GROUND_QUALITIES[low]}`, "old", limit, "new", sizeOf(out) + sum, sizeOf(out) + sum > limit ? "TOO HEAVY" : "");
+    console.log(screen, `${wide} x ${high}, quality ${GROUND_QUALITIES[low]}`, "old", limit, "new", sizeOf(out) + outlines, sizeOf(out) + outlines > limit ? "TOO HEAVY" : "");
     return out;
   }));
   const spare = work.at("ban-do/nhe", `${work.map}-du-phong.webp`);
   for (const quality of [75, 70, 65, 60, 55, 50, 45, 40, 35, 30, 25, 20]) {
     execFileSync("cwebp", ["-quiet", "-m", "6", "-sharp_yuv", "-q", String(quality), work.at("tam", "nen-dien-thoai.png"), "-o", spare]);
-    if (sizeOf(spare) <= limit) break;
+    if (sizeOf(spare) + outlines <= limit) break;
   }
   await findBlotches(work, [...made, spare]);
 }
@@ -229,8 +233,8 @@ async function findBlotches(work: Work, files: readonly string[]): Promise<void>
   }, urlOf(file));
   const drawn = await coloursOf(work.at("ban-do", "nen.png"));
   for (const file of files) {
-    const bad = (await coloursOf(file)).filter(([a, b], at) => Math.max(Math.abs(a! - drawn[at]![0]!), Math.abs(b! - drawn[at]![1]!)) > 25).length;
-    console.log(file.split("/").slice(-2).join("/"), sizeOf(file), "bad squares", bad, bad ? "BROKEN COLOURS" : "");
+    const bad = (await coloursOf(file)).flatMap(([a, b], at) => (Math.max(Math.abs(a! - drawn[at]![0]!), Math.abs(b! - drawn[at]![1]!)) > 25 ? [`${(((at % 240) + 0.5) / 2.4).toFixed(0)}% ${((Math.floor(at / 240) + 0.5) / 1.6).toFixed(0)}%`] : []));
+    console.log(file.split("/").slice(-2).join("/"), sizeOf(file), "bad squares", bad.length, bad.length ? `BROKEN COLOURS at ${bad.slice(0, 8).join(", ")}` : "");
   }
   await browser.close();
 }

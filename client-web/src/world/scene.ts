@@ -8,6 +8,7 @@ import { shownOf, viewOf } from "../game/options.ts";
 import { Actor } from "./actor.ts";
 import { followsIn, pairsOf, without, withLine, type Lines } from "./lines.ts";
 import { Arena, type Looked } from "./arena.ts";
+import { cutFrom, type Cut } from "./cover.ts";
 import { Ground, type Point } from "./ground.ts";
 import { wayTo } from "../game/quests.ts";
 import { roads } from "../ui/data.ts";
@@ -15,7 +16,7 @@ import { changeMap, loadSheet } from "./sheet.ts";
 import type { Trays } from "../ui/trays.ts";
 import { mapPicture } from "./pictures.ts";
 
-interface Thing { readonly id: number; readonly name: string; readonly x: number; readonly y: number; readonly layer: number; readonly sheet?: string }
+interface Thing { readonly id: number; readonly name: string; readonly x: number; readonly y: number; readonly layer: number; readonly sheet?: string; readonly cut?: Cut }
 interface MapFile { readonly id: number; readonly name: string; readonly width: number; readonly height: number; readonly ground?: readonly [number, number]; readonly things: readonly Thing[] }
 /** Where the player wants to go, over as many maps as it takes. Without a place it is enough to reach the map. */
 export interface Goal { readonly map: number; readonly at?: Point; readonly npc?: string; readonly gate?: Pick<Thing, "id" | "name">; readonly words?: string }
@@ -63,6 +64,8 @@ export class Scene implements MapEvents {
   private picking: ((id: string) => void) | undefined;
   private map: MapFile | undefined;
   private ground: Ground | undefined;
+  /** Cut out of the ground picture for this map only. */
+  private cuts: readonly Texture[] = [];
   /** How far one can look past the edges, so that the buttons of a narrow screen never cover the player. */
   trays: Trays = { top: 0, bottom: 0 };
   private visit = 0;
@@ -274,6 +277,8 @@ export class Scene implements MapEvents {
     const before = this.map;
     this.floor.removeChildren().forEach((child) => child.destroy());
     for (const layer of [this.back, this.front]) layer.removeChildren().forEach((child) => child.destroy({ children: true }));
+    this.cuts.forEach((texture) => texture.destroy(true));
+    this.cuts = [];
     if (before && before.id !== id) void mapPicture(before.id).then((url) => Assets.unload(url));
     /** A sharper picture has more dots but covers the same ground. */
     this.floor.addChild(new Sprite({ texture: picture, width: map.width, height: map.height }));
@@ -282,9 +287,18 @@ export class Scene implements MapEvents {
     this.gates = [];
     /** A fight may still show anybody. */
     if (!this.arena) changeMap(new Set([...this.actors.values()].flatMap(({ worn }) => worn)));
-    map.things.forEach((thing) => void this.addThing(thing, visit));
+    map.things.forEach((thing) => void (thing.cut ? this.addCut(thing, thing.cut, visit, picture, map.width) : this.addThing(thing, visit)));
     this.onMap(map.name);
     this.goOn();
+  }
+  private async addCut({ layer }: Thing, cut: Cut, visit: number, picture: Texture, width: number): Promise<void> {
+    const sheet = await loadSheet(cut.sheet).catch((error: unknown) => void console.warn(String(error)));
+    const outline = sheet?.textures[sheet.frames[0]?.[0]?.[0] ?? 0];
+    if (!outline || visit !== this.visit) return;
+    const share = picture.width / width;
+    const { texture, x, y } = cutFrom(picture, share, outline, cut.box);
+    this.cuts = [...this.cuts, texture];
+    (layer === 0 ? this.back : this.front).addChild(new Sprite({ texture, position: { x, y }, scale: 1 / share }));
   }
   private async addThing(thing: Thing, visit: number): Promise<void> {
     if (!thing.sheet) return;

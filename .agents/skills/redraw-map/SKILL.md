@@ -45,8 +45,8 @@ Tools: `node .agents/skills/redraw-map/scripts/run.mjs <map> <step>`; without a 
 - `tiles` cuts overlapping tiles (9 for a map of 2400 x 1600, 12 for 2500 x 1800) and writes `loi/o.txt`. Replace its `???` with what this map really has and its real colours.
 - Draw ONE tile first, the one with most in it. Style picture: an approved tile, `~/Documents/mcgame-art/thu-ai/ra/o-00.png`. When it is good, draw the others with it as style: `draw o-0-1=ra/o-1-1.png ...`.
 - `join`: a difference of up to 10 along a seam is good. Look at higher ones; draw that tile again if a thing is cut in two.
-- `covers`: takes every thing with a layer above 0 (the client draws layers 1 and 2 over people); look at `xem/che.png` (leaves whole, nothing foreign at the edges) and `xem/vung-di.jpg` (the pink line of the walkable area follows paths, water and walls all over the map). A cover that moves in the original is reported, because only its first picture is used.
-- `light`: AVIF for both screens, WebP as a spare. `bad squares` must be 0.
+- `covers`: takes every thing with a layer above 0 (the client draws layers 1 and 2 over people); look at `xem/che.png` (leaves whole, nothing foreign at the edges) and `xem/vung-di.jpg` (the pink line of the walkable area follows paths, water and walls all over the map). A cover that moves in the original is reported, because only its first picture is used. Some trees are painted elsewhere than the list says: the tool finds the real place in the original ground and says so. The covers are not files: the client cuts them out of the ground with the outline of the original (`client-web/src/world/cover.ts`), so only the ground weighs.
+- `light`: the ground as AVIF for both screens, WebP as a spare; at most 5000 dots wide. `bad squares` must be 0; look at the named place when there are one or two.
 
 ### 6. Approval
 Show the owner, on a phone-sized picture too: old and new ground, a scene with figures, all actions of the figures, weights old and new. Say how many pictures were drawn. Wait for the yes.
@@ -54,7 +54,7 @@ Show the owner, on a phone-sized picture too: old and new ground, a scene with f
 ### 7. Into the client
 1. In `client-web/tools/pack/redrawn.ts` add `ban-do-<map>/dong-goi` to `FIGURES`, `ban-do-<map>/chan-dung` to `PORTRAITS`, and `{ map: <map>, from: join(ART, "ban-do-<map>/ban-do"), item: "item/" }` to `GROUNDS`.
 2. `cd client-web && node tools/pack/run.mjs redrawn`. The pictures are live at once at port 5191 after a reload. Old files are kept in `~/Documents/mcgame-art/ban-cu`. Look there that the kept files are the originals and not sharpened ones; original icons are in `~/Documents/mcgame-art/lam-net-toan-bo/icon-goc-truoc-khi-thay`. Every other run of the packer lays the redrawn pictures on top again by itself.
-3. `view <x,y>... ` and again with `--phone`: the map through the real drawing code, without signing in. Errors must be `none`, the ground must be the `.avif`. Look at the pictures.
+3. `view <x,y>... ` and again with `--phone`: the map through the real drawing code, without signing in. Errors must be `none`, the ground must be the `.avif`. Look at the pictures. `SOURCE=$PWD` before the command tries drawing code of the working copy instead of the last build.
 4. Client tests, then commit only your own files by path. `make client-build` when code of the client changed.
 5. Update `docs/art-direction/ASSET_CATALOG.md`: add the new figures to `~/Documents/mcgame-art/dxv-con-lai/dung-lai/danh-muc.py` and run it (it needs the database). Then run `list` for other maps: figures with the new outline are now `twin`.
 

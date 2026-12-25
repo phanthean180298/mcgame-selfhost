@@ -10,7 +10,7 @@ function draftOf(work: Work): ReadonlyMap<string, { readonly body: Buffer | stri
   const found = new Map<string, { body: Buffer | string; type: string }>();
   const put = (name: string, body: Buffer | string): void => void found.set(name, { body, type: TYPES[name.split(".").pop()!]! });
   const list = readJson<{ maps: number[]; sheets: string[] }>(join(IN_USE, "redrawn.json"));
-  const about = readJson<{ things: { id: number; x: number; y: number; sheet?: string }[] }>(join(IN_USE, `maps/${work.map}.json`));
+  const about = readJson<{ things: { id: number; x: number; y: number; sheet?: string; cut?: unknown }[] }>(join(IN_USE, `maps/${work.map}.json`));
   const sheets: string[] = [];
   for (const [screen, small, dots] of [["may-tinh", "", 1.6], ["dien-thoai", ".small", 1]] as const) {
     const folder = work.at("dong-goi", screen, "sheets/creature", ".");
@@ -20,6 +20,7 @@ function draftOf(work: Work): ReadonlyMap<string, { readonly body: Buffer | stri
     }
     for (const cover of readJson<any[]>(work.at("ban-do", "che.json"))) {
       const thing = about.things.find(({ id }) => id === Number(cover.k.split("-")[1]))!;
+      if (cover.cut) { thing.cut = cover.cut; continue; }
       put(`sheets/item/${cover.k}${small}.json`, JSON.stringify(coverSheet(cover, thing, dots)));
       put(`sheets/item/${cover.k}.0${small}.webp`, readFileSync(work.at("ban-do/nhe", screen, `${cover.k}.webp`)));
       sheets.push(`item/${cover.k}`);
@@ -35,7 +36,8 @@ const NOBODY = "2060090000119";
 export async function viewMap(createServer: any, work: Work, spots: readonly (readonly number[])[], isPhone: boolean, isDraft: boolean): Promise<void> {
   const map = String(work.map);
   const sources = join(FILES, "source");
-  const newest = readdirSync(sources).map((name) => join(sources, name)).sort((one, two) => statSync(two).mtimeMs - statSync(one).mtimeMs)[0];
+  /** SOURCE names another copy of the repository, to try drawing code that has not been built yet. */
+  const newest = process.env.SOURCE ?? readdirSync(sources).map((name) => join(sources, name)).sort((one, two) => statSync(two).mtimeMs - statSync(one).mtimeMs)[0];
   if (!newest) throw new Error("run make client-build first");
   const npcs = rowsOf("TBL_NPC").filter(({ posMapId }) => posMapId === map).map((row) => ({ id: `npc${row.id}`, name: row.name, look: row.resCode, x: Number(row.posX), y: Number(row.posY), dir: Number(row.posDir) || 0, hue: Number(row.colorCode) || 0, person: row.id }));
   const kinds = new Set(rowsOf("TBL_MAP_CREATURE").filter(({ mid }) => mid === map).map(({ cid }) => cid));
