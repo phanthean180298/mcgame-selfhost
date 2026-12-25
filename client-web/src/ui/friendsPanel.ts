@@ -20,7 +20,7 @@ const WORDS: Readonly<Record<Kind, Words>> = {
   [BLACK]: { empty: "Danh sách đen đang trống.", add: "Thêm", addTitle: "Đưa vào danh sách đen", drop: ({ name }) => `Xác nhận xóa người chơi: ${name} ra khỏi danh sách đen?` },
   [ENEMY]: { empty: "Bạn chưa có kẻ thù nào.", add: "Thêm", addTitle: "Thêm kẻ thù", drop: ({ name }) => `Xác nhận xóa kẻ thù: ${name} ra khỏi danh sách kẻ thù?` },
 };
-export interface Meeting { readonly map: () => number; whisper(name: string): void; join(leader: string): void }
+export interface Meeting { readonly map: () => number; whisper(name: string): void; join(leader: string): void; marry(): void }
 
 export class FriendsPanel {
   private box: HTMLElement | undefined;
@@ -36,7 +36,7 @@ export class FriendsPanel {
     if (this.box) return this.close();
     const later = (name: string) => (): void => this.tell(`${name} chưa có trong bản mới.`);
     const tabs = tabRow("Giao lưu", [
-      { name: "Bạn bè" }, { name: "Xấu" }, { name: "Liên hệ" }, { name: "Sư đồ" }, { name: "H.nhân", shut: later("Hôn nhân") }, { name: "Kẻ thù" }, { name: "Nhóm" }, { name: "Kết bái", shut: later("Kết bái") },
+      { name: "Bạn bè" }, { name: "Xấu" }, { name: "Liên hệ" }, { name: "Sư đồ" }, { name: "H.nhân", opens: () => this.meeting.marry() }, { name: "Kẻ thù" }, { name: "Nhóm" }, { name: "Kết bái", shut: later("Kết bái") },
     ], (index) => { this.page = index; this.chosen = ""; this.draw(); this.load(); });
     this.page = FRIENDS!;
     this.chosen = "";

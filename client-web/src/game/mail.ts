@@ -80,7 +80,7 @@ export class Mails {
     if (!to) throw new Error("Điền tên người nhận!");
     if (to === String(this.session.self.name ?? "")) throw new Error("Không thể tự gửi thư cho mình!");
     if (!subject && !text) throw new Error("Thư đang trống.");
-    await this.session.ask("addMail", to, { subject, text }, md5(password));
+    await this.session.askQuiet("addMail", to, { subject, text }, md5(password));
   }
   private arrive(row: Dict): void {
     const id = Number(row.id);

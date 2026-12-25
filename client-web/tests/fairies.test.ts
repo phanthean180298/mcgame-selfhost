@@ -7,7 +7,7 @@ const TABLE = [1, 50, 250, 700];
 const raw = { id: 5, tid: 2, name: "", exp: 300, gexp: 700, doh: 6000, state: 0, binded: 0, ste: 12, steG: 1.4, sta: 10, staG: 1.1, agi: 9, agiG: 0.8, inte: 14, inteG: 1.9, ener: 8, enerG: 0.7, flag: { gnum: 17, en: 4 }, skillFlag: { s1: 40 }, skillConfig: { 0: { c0: 40 }, select: 0 } };
 function house(answers: Readonly<Record<string, unknown>>) {
   const [heard, asked]: [Record<string, (...args: readonly Value[]) => void>, unknown[][]] = [{}, []];
-  const session = { listen: (call: string, told: (...args: readonly Value[]) => void) => { heard[call] = told; }, ask: async (call: string, ...args: unknown[]) => { asked.push([call, ...args]); return answers[call] ?? {}; } };
+  const session = { listen: (call: string, told: (...args: readonly Value[]) => void) => { heard[call] = told; }, ask: async (call: string, ...args: unknown[]) => { asked.push([call, ...args]); return answers[call] ?? {}; }, askQuiet: async (...call: unknown[]) => void asked.push(call as [string, ...unknown[]]) };
   return { fairies: new Fairies(session as unknown as Session), heard, asked };
 }
 

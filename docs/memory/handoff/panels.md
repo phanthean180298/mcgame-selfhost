@@ -25,7 +25,7 @@ The button is "Đấu Pet" in `client-web/src/ui/sideMenu.ts`, wired in `src/mai
 3. Group search ("Mời nhóm", `openGroupPlatform`), 6 grey settings, missing tabs of Cách chơi and Trợ giúp (`../acceptance.md`).
 4. Exact layouts of the windows below.
 5. A proposal to Phan for guild prices and limits: none found in client texts, code or data.
-6. Hôn nhân, Kết bái: no server side.
+6. Kết bái: no server side. Hôn nhân is done, see `../marriage-system.md`.
 Nạp stays off on purpose.
 
 ## Measured in the original?

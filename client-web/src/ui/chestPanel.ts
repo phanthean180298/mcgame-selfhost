@@ -54,7 +54,7 @@ export class ChestPanel {
     session.onTwice = undefined;
     dropWindow(this.box);
     this.box = undefined;
-    session.ask("closeBank").catch((error: unknown) => console.warn("The chest was closed without an answer.", error));
+    session.sendOnly("closeBank");
   }
 
   private async redraw(): Promise<void> {

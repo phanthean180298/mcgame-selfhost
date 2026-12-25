@@ -125,7 +125,7 @@ export class BossPanel {
   private async call(name: string, { id }: Boss, failed: string): Promise<void> {
     if (this.isBusy) return;
     this.isBusy = true;
-    await attempt(this.session, this.tell, this.session.ask(name, id).then(() => this.close()), failed);
+    await attempt(this.session, this.tell, this.session.askQuiet(name, id).then(() => this.close()), failed);
     this.isBusy = false;
   }
 }

@@ -1,0 +1,15 @@
+/* Looking for a partner and the wedding hall. Every size is a dot of the original. */
+.original.marriage .well { overflow: auto; }
+.original.marriage tr[aria-current] td { background: #1b7f8a80; }
+.original.marriage tr.off td { opacity: .62; }
+.original.marriage td { white-space: nowrap; }
+.original.marriage td:first-child { min-width: 72px; white-space: normal; }
+.original.marriage.wedding td:first-child { min-width: 42px; white-space: nowrap; }
+.original.marriage.wedding td:nth-child(2) { white-space: normal; }
+.original.marriage .words.rules { padding: 4px 7px; font-size: 10.5px; line-height: 1.3; }
+.original.marriage .words { overflow: auto; box-sizing: border-box; margin: 0; padding: 6px 8px; font-size: 12px; line-height: 1.4; white-space: pre-line; }
+.original.marriage .answers { display: flex; gap: 3px; }
+.original.marriage .answers .btn { min-width: 0; height: 18px; padding: 0 5px; font-size: 10.5px; }
+.original.marriage textarea { box-sizing: border-box; padding: 6px 8px; border: 1px solid #7fc9ea; border-radius: 3px; background: #0b2a35b3; color: #fff; font: 700 12px/1.4 "Nunito", sans-serif; resize: none; }
+.original.marriage :is(th, td) { padding-inline: 4px; font-size: 11.5px; }
+.original.marriage select { border: 1px solid #2f7480; border-radius: 4px; background: #0b3a44; color: #fff; font: 700 12px "Nunito", sans-serif; }

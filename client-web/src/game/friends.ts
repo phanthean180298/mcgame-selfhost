@@ -77,8 +77,8 @@ export class Friends {
     });
     hear("onReportTS", ({ n }) => { events.tell(`Đồ đệ ${String(n)} đã hồi báo cho bạn!`); void this.loadStudents(); });
   }
-  async load(): Promise<void> { await this.session.ask("initViewImC"); }
-  async loadStudents(): Promise<void> { await this.session.ask("initTS"); }
+  async load(): Promise<void> { await this.session.askQuiet("initViewImC"); }
+  async loadStudents(): Promise<void> { await this.session.askQuiet("initTS"); }
   add(name: string, kind: Kind): void {
     const problem = problemOf(name, kind, this.relations);
     if (problem) return this.events.tell(problem);
@@ -100,7 +100,7 @@ export class Friends {
   }
   private act(call: string, ...args: readonly Value[]): void {
     const { notes } = this.session;
-    this.session.ask(call, ...args).catch(() => { if (this.session.notes === notes) this.events.tell("Chưa làm được việc này, hãy thử lại sau."); });
+    this.session.askQuiet(call, ...args).catch(() => { if (this.session.notes === notes) this.events.tell("Chưa làm được việc này, hãy thử lại sau."); });
   }
   private async answered(words: readonly string[], call: string, ...args: readonly Value[]): Promise<Dict> {
     try {

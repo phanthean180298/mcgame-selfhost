@@ -48,8 +48,8 @@ export const pickCost = ({ picks, bought }: Energy): number => (picks > 0 ? 0 : 
 export const refreshCost = ({ refreshes }: Energy): number => (refreshes > 0 ? 0 : STEP_COST);
 
 /** The server answers these three with news, see the listeners of the window. */
-export const askEnergy = (session: Session): Promise<unknown> => session.ask("getAstrologicData");
-export const refresh = (session: Session): Promise<unknown> => session.ask("refreshStars");
-export const pick = (session: Session, element: number): Promise<unknown> => session.ask("pickStar", element);
+export const askEnergy = (session: Session): Promise<unknown> => session.askQuiet("getAstrologicData");
+export const refresh = (session: Session): Promise<unknown> => session.askQuiet("refreshStars");
+export const pick = (session: Session, element: number): Promise<unknown> => session.askQuiet("pickStar", element);
 /** Answers the formula, or nothing when the server refused with a note. */
 export async function look(session: Session, formula: number): Promise<readonly number[]> { return numbers((await session.ask("lookFormula", formula)).formula); }

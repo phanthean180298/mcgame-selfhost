@@ -92,7 +92,7 @@ export class Guilds {
   private act(call: string, value?: Value, done?: string): void {
     const { notes } = this.session;
     const args = value === undefined ? [] : Array.isArray(value) ? value : [value];
-    this.session.ask(call, ...args)
+    this.session.askQuiet(call, ...args)
       .then(() => { if (done) this.events.tell(done); return this.changed.size > 0 ? this.load() : undefined; })
       .catch(() => { if (this.session.notes === notes) this.events.tell("Chưa làm được việc này. Bạn hãy xem lại quyền hạn rồi thử lại."); });
   }

@@ -481,3 +481,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 - Achievements (`game/achievements.ts`, `ui/achievementPanel.ts`): `Deeds` must exist before `session.enter`, because the log comes with `onChooseCharactor`. Finished ones first, then by points.
 - Daily events (`game/daily.ts`, `ui/dailyPanel.ts`): the list stands in the program of the original (`DailyActPanel.as`). Days count from Sunday as on the server; the original showed them one day late. "Mở giao diện" opens a window by the panel number of the original (`windows` in `main.ts`).
 - Data of both: `node tools/pack/run.mjs deeds`. Pictures at the bottom: `~/Documents/mcgame-art/khung-goc/lam-viec.mjs`.
+
+### Lệnh không có câu trả lời
+
+Hàm của máy chủ trả về `nil, nil` thì không gửi câu trả lời nào. Gọi bằng `ask` sẽ chờ 6 giây rồi báo "Máy chủ chưa trả lời" dù việc đã xong. Với các lệnh đó dùng `session.askQuiet` (im lặng 2 giây là xong, bị từ chối thì báo ngay) hoặc `sendOnly`. Ngày 26/12 đã rà hết: danh sách bạn, sư đồ, gửi thư, Năng Lượng Tự Nhiên, ký bù, Sổ Tay Ma Thú, chiêu của tinh linh, bang hội.

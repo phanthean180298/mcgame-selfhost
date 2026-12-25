@@ -13,7 +13,7 @@ function start(me: string, panel: Value = PANEL) {
   const heard = new Map<string, (value: Value) => void>();
   const asked: Value[][] = [];
   const answers: [() => void, (() => void) | undefined][] = [];
-  const session = { me, notes: 0, listen: (call: string, act: (value: Value) => void) => heard.set(call, act), ask: async (...parts: Value[]) => { asked.push(parts); return parts[0] === "initViewGuildP" ? panel : {}; } };
+  const session = { me, notes: 0, listen: (call: string, act: (value: Value) => void) => heard.set(call, act), ask: async (...parts: Value[]) => { asked.push(parts); return parts[0] === "initViewGuildP" ? panel : {}; }, askQuiet: async (...parts: Value[]) => void asked.push(parts) };
   const guilds = new Guilds(session as unknown as Session, { tell: () => undefined, ask: (_, __, ___, yes, no) => answers.push([yes, no]) });
   return { guilds, heard, asked, answers };
 }

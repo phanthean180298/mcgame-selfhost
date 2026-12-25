@@ -511,7 +511,7 @@ export class Session {
     for (const draw of this.petsChanged) draw();
   }
   /** For calls the server answers only when it refuses. */
-  private async hint(call: string, ...args: readonly Value[]): Promise<void> {
+  async askQuiet(call: string, ...args: readonly Value[]): Promise<void> {
     refused(await Promise.race([this.line.ask(call, ...args), new Promise<Value>((done) => { setTimeout(() => done(true), SILENCE); })]));
   }
   async allowPk(on: boolean): Promise<void> {
@@ -561,7 +561,7 @@ export class Session {
   }
   say(room: OpenRoom, words: string): Promise<void> {
     const whisper = whisperIn(words);
-    return whisper ? this.hint("wisper", 0, PERSON, ROOMS.world, whisper) : this.hint("say", Number(this.me), PERSON, ROOMS[room], words);
+    return whisper ? this.askQuiet("wisper", 0, PERSON, ROOMS.world, whisper) : this.askQuiet("say", Number(this.me), PERSON, ROOMS[room], words);
   }
   /** Medicine from the bag until life or mana is full. The weakest is used first, as in the original. */
   async refill(what: "Hp" | "Mp", onPet: boolean): Promise<void> {
@@ -569,15 +569,15 @@ export class Session {
     const piles = [...lying(this.things, Places.bag).values()].filter(({ template, equipment }) => !equipment && rank.has(template))
       .map(({ id, template, bound }) => ({ sid: id, priority: rank.get(template)! - Number(bound) })).sort((one, two) => one.priority - two.priority);
     if (piles.length === 0) throw new Error(`Trong túi không có thuốc hồi ${what === "Hp" ? "máu" : "mana"}.`);
-    return this.hint(`full${what}RecoverByItem`, onPet ? ON_PET : ON_SELF, onPet ? this.pet : NOBODY, piles);
+    return this.askQuiet(`full${what}RecoverByItem`, onPet ? ON_PET : ON_SELF, onPet ? this.pet : NOBODY, piles);
   }
   /** One thing with this template, as the quick bar uses it. The smallest pile goes first. */
   pileOf(template: number): { readonly thing: Owned | undefined; readonly count: number } {
     const piles = [...lying(this.things, Places.bag).values()].filter((one) => !one.equipment && one.template === template).sort((one, two) => one.count - two.count);
     return { thing: piles[0], count: piles.reduce((sum, { count }) => sum + count, 0) };
   }
-  dropAura(id: number): Promise<void> { return this.hint("delBuffClient", id); }
-  givePoints(draft: Draft): Promise<void> { return this.act("changeProperty", pointsOf(draft)); }
+  dropAura(id: number): Promise<void> { return this.askQuiet("delBuffClient", id); }
+  givePoints(draft: Draft): Promise<void> { return this.askQuiet("changeProperty", pointsOf(draft)); }
   /** The server wants the second password for this. */
   async levelUp(second: string): Promise<boolean> { return Boolean(await this.line.ask("lvUp", numberOf(this.self, "level"), md5(second))); }
   use(thing: number, count: number, onPet: boolean): Promise<void> {

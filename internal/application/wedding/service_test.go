@@ -94,6 +94,10 @@ func TestBookingIsRefusedWhenItMustBe(t *testing.T) {
 	w, ctx := newWorld(), context.Background()
 	_, err := w.service.Book(ctx, 5, 1, 11, 0, 0)
 	wantError(t, err, ErrNotMarried)
+	_, err = w.service.Book(ctx, 5, 0, 11, 0, 0)
+	wantError(t, err, ErrNotMarried)
+	_, err = w.service.Book(ctx, 1, -1, 11, 0, 0)
+	wantError(t, err, ErrInput)
 	_, err = w.service.Book(ctx, 1, 1, 10, 5, 0)
 	wantError(t, err, ErrTooSoon)
 	if _, err = w.service.Book(ctx, 1, 1, 11, 0, 0); err != nil {

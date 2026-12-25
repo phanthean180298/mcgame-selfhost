@@ -53,7 +53,7 @@ func (s *Service) Halls(ctx context.Context) ([]Hall, error) {
 func (s *Service) Book(ctx context.Context, characterID int64, line, hour, minute, flag int) (Hall, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if line <= 0 || (flag != FlagFree && flag != FlagInvited) {
+	if line < 0 || (flag != FlagFree && flag != FlagInvited) {
 		return Hall{}, ErrInput
 	}
 	record, err := s.marriages.FindByPartner(ctx, characterID)

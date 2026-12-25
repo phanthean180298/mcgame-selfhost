@@ -62,7 +62,7 @@ export class AttendancePanel {
     void this.draw();
     void this.drawRules(rules, all.gifts.extra);
     showWindow(this.ui, this.box);
-    void this.session.ask("initDailySignInActConsumeLimit").catch(() => undefined);
+    void this.session.sendOnly("initDailySignInActConsumeLimit");
   }
   private close(): void { dropWindow(this.box); this.box = undefined; }
   private learn(news: Partial<Attendance>): void {
@@ -74,7 +74,7 @@ export class AttendancePanel {
     if (this.isBusy) return;
     if (numberOf(this.session.self, "level") < attendance.LEAST_LEVEL) return this.tell("Cần đạt cấp 50 trở lên để tham gia.");
     this.isBusy = true;
-    await attempt(this.session, this.tell, this.session.ask(call), failed);
+    await attempt(this.session, this.tell, this.session.askQuiet(call), failed);
     this.isBusy = false;
   }
 

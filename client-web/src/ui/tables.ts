@@ -5,13 +5,14 @@ const UPRIGHT = "(max-width: 560px)";
 /** An upright phone gets a narrow shape, because the wide original would be too small to read. */
 export const isUpright = (): boolean => matchMedia(UPRIGHT).matches;
 
-/** Tabs whose content is drawn by the window. A shut one only tells why. */
-export function tabRow(name: string, all: readonly { readonly name: string; readonly shut?: () => void }[], show: (index: number) => void): HTMLElement {
-  const buttons = all.map(({ name: words, shut }, index) => {
+/** Tabs whose content is drawn by the window. A shut one only tells why, and one that opens another window leaves the page as it is. */
+export function tabRow(name: string, all: readonly { readonly name: string; readonly shut?: () => void; readonly opens?: () => void }[], show: (index: number) => void): HTMLElement {
+  const buttons = all.map(({ name: words, shut, opens }, index) => {
     const button = make("button", shut ? "shut" : "", words);
     Object.assign(button, { type: "button", role: "tab", ariaSelected: "false" });
     button.addEventListener("click", () => {
-      if (shut) return shut();
+      const other = shut ?? opens;
+      if (other) return other();
       choose(index);
       show(index);
     });

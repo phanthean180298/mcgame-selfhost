@@ -29,7 +29,7 @@ describe("the people one knows", () => {
   it("becomes a student only after saying yes", () => {
     const heard = new Map<string, (value: Value) => void>();
     const [asked, questions]: [Value[][], (() => void)[]] = [[], []];
-    const session = { self: {}, notes: 0, listen: (call: string, act: (value: Value) => void) => heard.set(call, act), ask: async (...parts: Value[]) => { asked.push(parts); return {}; } };
+    const session = { self: {}, notes: 0, listen: (call: string, act: (value: Value) => void) => heard.set(call, act), ask: async (...parts: Value[]) => { asked.push(parts); return {}; }, askQuiet: async (...parts: Value[]) => void asked.push(parts) };
     const friends = new Friends(session as unknown as Session, { tell: () => undefined, ask: (_, __, ___, done) => questions.push(done) });
     heard.get("onFindStudent")!({ t: 2, i: 7, n: "Thầy" });
     expect(asked).toEqual([]);

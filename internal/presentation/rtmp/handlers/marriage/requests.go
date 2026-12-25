@@ -23,26 +23,22 @@ func (h *Handler) MarriageSeeking(ctx *rtmp.RPCContext, args []interface{}) (int
 	}
 
 	introduce, _ := args[0].(string)
-	flag, err := parseIntArg(args[1])
-	if err != nil {
-		flag = 0
-	}
 
 	h.logger.Info("MarriageSeeking: registering marriage seeking",
 		zap.Uint32("conn_id", ctx.ConnID),
 		zap.String("character_id", ctx.CharacterID),
-		zap.String("introduce", introduce),
-		zap.Int("flag", flag))
+		zap.String("introduce", introduce))
 
 	characterID, err := currentCharacterID(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	if err := h.service.UpdateSeeking(ctx.Context, characterID, introduce, flag); err != nil {
-		h.logger.Error("MarriageSeeking: failed to update seeking",
-			zap.Int64("character_id", characterID),
-			zap.Error(err))
+	purse, err := h.service.UpdateSeeking(ctx.Context, characterID, introduce)
+	if err != nil {
+		return nil, h.refuse(ctx, characterID, err)
+	}
+	if err := ctx.Connection.SendCallback("onUPP", map[string]interface{}{"money": purse.Money, "moneyBind": purse.Bound}); err != nil {
 		return nil, err
 	}
 
@@ -89,11 +85,7 @@ func (h *Handler) MarriageRequest(ctx *rtmp.RPCContext, args []interface{}) (int
 	}
 
 	if err := h.service.CreateRequest(ctx.Context, characterID, targetCID, targetName, introduce); err != nil {
-		h.logger.Error("MarriageRequest: failed to create request",
-			zap.Int64("character_id", characterID),
-			zap.Int64("target_cid", targetCID),
-			zap.Error(err))
-		return nil, err
+		return nil, h.refuse(ctx, characterID, err)
 	}
 
 	if err := h.refreshPanel(ctx, characterID); err != nil {
@@ -150,11 +142,7 @@ func (h *Handler) MarriageReqFeedback(ctx *rtmp.RPCContext, args []interface{}) 
 	}
 
 	if err := h.service.RespondRequest(ctx.Context, characterID, requestID, response); err != nil {
-		h.logger.Error("MarriageReqFeedback: failed to respond",
-			zap.Int64("character_id", characterID),
-			zap.Int64("request_id", requestID),
-			zap.Error(err))
-		return nil, err
+		return nil, h.refuse(ctx, characterID, err)
 	}
 
 	if err := h.refreshPanel(ctx, characterID); err != nil {

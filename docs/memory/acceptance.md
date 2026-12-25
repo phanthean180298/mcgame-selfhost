@@ -38,7 +38,7 @@ Mẫu Phan gửi lúc 17:12: nút sự kiện hai hàng, mỗi hàng 8; cột n�
 | Pet | có | đo | có | Ma Hồn; khóa pet chưa thử |
 | Nhóm | có | cần đo lại | giả | bảng tìm nhóm (`GroupRecruitPanel`) |
 | Chiêu | có | sai cỡ: 760x568, bản gốc 372x358 | có (học, nâng) | luyện, bang hội, thần khí chưa thử |
-| Giao lưu | có | cần đo lại | giả | Hôn nhân, Kết bái |
+| Giao lưu | có | cần đo lại | giả | Kết bái |
 | N.vụ | có | ? | có một phần | nhiệm vụ đánh quái và bỏ nhiệm vụ chưa thử |
 | Bang | có | cần đo lại | giả | kho, xây dựng, kỹ năng bang của bản gốc cần đối chiếu |
 
@@ -81,7 +81,7 @@ Số được bật lấy từ `data.data_tbl_activity` (`enable`), 41 dòng.
 | Kho (`BankPanel`) | có, bố cục đo, chưa thử trong game | mở trang bằng vàng |
 | Đấu giá (`AuctionPanel`) | chưa | máy chủ cũng chưa có: `auctionSearch`, `closeAuction` chỉ là hàm rỗng |
 | Giao dịch (`TradePanel`) | chưa | máy chủ có sẵn, nhưng phải sửa trước: có thể tách bớt chồng đã khóa nên đối phương nhận ít hơn (xem item-inventory.md) |
-| Kết hôn (`MarriageManagerPanel`) | chưa | máy chủ có `initMarriage`, `marriageRequest` |
+| Kết hôn (`MarriageManagerPanel`, `WeddingBookPanel`) | có, bố cục đo, mới xem với dữ liệu giả | cầu hôn và đám cưới thật chưa thử |
 | Trị liệu, dịch chuyển, bái sư | có, chưa thử | |
 | Thú cưỡi | có, bố cục đo | |
 | Hộ Vệ | có | |

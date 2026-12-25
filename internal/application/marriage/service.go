@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"sync"
 	"time"
 
 	domainchar "mcgame-server/internal/domain/character"
@@ -33,6 +34,8 @@ type Service struct {
 	store         domainmarriage.Store
 	onlineCheck   OnlineChecker
 	logger        *zap.Logger
+	mu            sync.Mutex
+	now           func() time.Time
 }
 
 func NewService(
@@ -46,6 +49,7 @@ func NewService(
 		repo:          repo,
 		store:         store,
 		logger:        logger,
+		now:           time.Now,
 	}
 }
 
@@ -67,32 +71,50 @@ func (s *Service) InitPanel(ctx context.Context, characterID int64) ([]map[strin
 	return seekingList, charMarriageList, nil
 }
 
-func (s *Service) UpdateSeeking(ctx context.Context, characterID int64, introduce string, flag int) error {
+func (s *Service) UpdateSeeking(ctx context.Context, characterID int64, introduce string) (Purse, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := checkWords(introduce); err != nil {
+		return Purse{}, err
+	}
 	char, err := s.characterRepo.FindByID(ctx, characterID)
 	if err != nil {
-		return err
+		return Purse{}, err
 	}
 	if char == nil {
-		return pkgerrors.ErrCharacterNotFound
+		return Purse{}, pkgerrors.ErrCharacterNotFound
 	}
-
+	if char.Level < minLevel {
+		return Purse{}, ErrLevel
+	}
 	if err := s.ensureNotMarried(ctx, characterID); err != nil {
-		return err
+		return Purse{}, err
+	}
+	giveBack, err := s.payNotice(ctx, char)
+	if err != nil {
+		return Purse{}, err
 	}
 
 	entry := &domainmarriage.SeekingEntry{
 		CharacterID: characterID,
 		Content:     introduce,
-		Flag:        flag,
-		AddDate:     time.Now().UnixMilli(),
+		AddDate:     s.now().UnixMilli(),
 	}
 
-	return s.store.SaveSeeking(ctx, entry)
+	if err := s.store.SaveSeeking(ctx, entry); err != nil {
+		return Purse{}, errors.Join(err, giveBack())
+	}
+	return Purse{Money: char.Money, Bound: char.MoneyBind}, nil
 }
 
 func (s *Service) CreateRequest(ctx context.Context, characterID, targetID int64, targetName, introduce string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if characterID == targetID {
 		return pkgerrors.ErrInvalidInput
+	}
+	if err := checkWords(introduce); err != nil {
+		return err
 	}
 
 	requester, err := s.characterRepo.FindByID(ctx, characterID)
@@ -122,16 +144,21 @@ func (s *Service) CreateRequest(ctx context.Context, characterID, targetID int64
 		return err
 	}
 	if err := s.ensureNotMarried(ctx, targetID); err != nil {
-		return err
+		return taken(err)
+	}
+	if requester.Level < minLevel {
+		return ErrLevel
+	}
+	if requester.Gender == target.Gender {
+		return ErrSameSex
 	}
 
 	existing, err := s.store.ListRequestsForCharacter(ctx, characterID)
-	if err == nil {
-		for _, request := range existing {
-			if request.FromID == characterID && request.ToID == targetID && request.Flag == 0 {
-				return nil
-			}
-		}
+	if err != nil {
+		return err
+	}
+	if err := checkRequests(existing, characterID, targetID, s.now()); err != nil {
+		return err
 	}
 
 	requestID, err := s.store.NextRequestID(ctx)
@@ -145,13 +172,15 @@ func (s *Service) CreateRequest(ctx context.Context, characterID, targetID int64
 		ToID:    targetID,
 		Content: introduce,
 		Flag:    0,
-		AddDate: time.Now().UnixMilli(),
+		AddDate: s.now().UnixMilli(),
 	}
 
 	return s.store.SaveRequest(ctx, entry)
 }
 
 func (s *Service) RespondRequest(ctx context.Context, characterID, requestID int64, response int) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	request, err := s.store.GetRequest(ctx, requestID)
 	if err != nil {
 		return err
@@ -171,7 +200,7 @@ func (s *Service) RespondRequest(ctx context.Context, characterID, requestID int
 
 	if response == 1 {
 		if err := s.ensureNotMarried(ctx, request.FromID); err != nil {
-			return err
+			return taken(err)
 		}
 		if err := s.ensureNotMarried(ctx, request.ToID); err != nil {
 			return err
@@ -327,6 +356,7 @@ func (s *Service) seekingDTO(ctx context.Context, entry *domainmarriage.SeekingE
 		"classId": char.ClassID,
 		"gender":  char.Gender,
 		"exp":     char.CumulativeExpCapped(),
+		"level":   char.Level,
 		"online":  s.isOnline(char.ID),
 		"flag":    entry.Flag,
 		"content": entry.Content,
@@ -361,6 +391,7 @@ func (s *Service) requestDTO(ctx context.Context, entry *domainmarriage.RequestE
 		"classId":  fromChar.ClassID,
 		"gender":   fromChar.Gender,
 		"exp":      fromChar.CumulativeExpCapped(),
+		"level":    fromChar.Level,
 		"online":   s.isOnline(fromChar.ID),
 		"content":  entry.Content,
 		"addDate":  entry.AddDate,
@@ -371,10 +402,17 @@ func (s *Service) requestDTO(ctx context.Context, entry *domainmarriage.RequestE
 func (s *Service) ensureNotMarried(ctx context.Context, characterID int64) error {
 	_, err := s.repo.FindByPartner(ctx, characterID)
 	if err == nil {
-		return pkgerrors.ErrAlreadyExists
+		return ErrMarried
 	}
 	if errors.Is(err, pkgerrors.ErrNotFound) {
 		return nil
+	}
+	return err
+}
+
+func taken(err error) error {
+	if errors.Is(err, ErrMarried) {
+		return ErrTaken
 	}
 	return err
 }

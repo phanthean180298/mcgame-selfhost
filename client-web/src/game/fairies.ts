@@ -156,7 +156,7 @@ export class Fairies {
     if (old && place >= 0) this.learn(id, { skills: old.skills.map((one, index) => (index === place ? whole(skill) : one)) });
   }
   async arrange(id: number, order: Order): Promise<void> {
-    await this.session.ask("fairySkillConfigChange", id, orderValue(order));
+    await this.session.askQuiet("fairySkillConfigChange", id, orderValue(order));
     this.learn(id, { order });
   }
   async looks(): Promise<Looks> { return looksOf(await this.session.ask("getFairyResAndList")); }
