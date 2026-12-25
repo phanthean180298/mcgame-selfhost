@@ -5,6 +5,7 @@ package item
 
 import (
 	"context"
+	"math"
 
 	"mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
@@ -13,6 +14,7 @@ import (
 )
 
 const (
+	petTableType  = 12
 	gearTableType = 19
 )
 
@@ -24,9 +26,54 @@ var statedItemChoices = map[int][]int{
 	4787: {4770, 4772, 4773, 4774, 4767, 4768},
 	5282: {2584, 2583, 2582, 2576, 2577, 2574},
 	6575: {5289, 6284},
+	3639: {3577, 3578},
+	3942: {89, 90, 91, 92, 93, 2251},
+	3962: {3846, 3847},
+	4788: {4775, 4776},
+	4874: {2459, 2460, 2461, 2631, 2711, 2474, 2475},
+	5989: {5990, 5986, 5987, 1144},
+	6633: {6302},
+	6831: {434, 435, 436, 437, 802, 804},
 }
 
-var statedGearChoices = map[int][]int{3961: {1847, 1846}}
+var statedGearChoices = map[int][]int{
+	3961: {1847, 1846},
+	6633: {2226, 2225, 2224, 2274},
+	4970: {1959, 1846, 1847, 1805, 1628, 1627, 1633},
+}
+
+var wings = []int{1676, 1678, 1677}
+
+type colouredChoice struct {
+	gear  []int
+	color int
+}
+
+var statedWingChoices = map[int]colouredChoice{
+	3376: {wings, 2}, 3377: {wings, 3}, 3846: {wings, 4},
+}
+
+type petChoice struct {
+	creatures []int
+	quality   float64
+}
+
+var (
+	sevenPets = []int{903, 776, 876, 735, 722, 721, 1270}
+	ninePets  = append(append([]int{}, sevenPets...), 1672, 2145)
+)
+
+var statedPetChoices = map[int]petChoice{
+	2841: {[]int{903, 776, 876}, 1.9},
+	2842: {[]int{903, 776, 876, 2145}, 1.5},
+	3691: {append(append([]int{}, ninePets...), 2246, 2249), 1.9},
+	3847: {sevenPets, 2.5},
+	4786: {[]int{1122, 1120, 824, 1000, 1115}, 2.5},
+	4817: {ninePets, 1.4},
+	5266: {[]int{2073, 2075, 2076, 1671, 2074}, 2.5},
+	6081: {ninePets, 1.63}, 6082: {ninePets, 1.66}, 6083: {ninePets, 1.69}, 6084: {ninePets, 1.72},
+	6085: {ninePets, 1.75}, 6086: {ninePets, 1.78}, 6087: {ninePets, 1.81}, 6088: {ninePets, 1.84}, 6089: {ninePets, 1.87},
+}
 
 type statedPet struct{ creature, quality int }
 
@@ -45,7 +92,8 @@ func (h *statedChoiceEffectHandler) CanHandle(tpl *models.ItemTemplateTemplate) 
 		return false
 	}
 	id := int(tpl.ID)
-	return len(statedItemChoices[id]) > 0 || len(statedGearChoices[id]) > 0 || statedPets[id].creature > 0
+	return len(statedItemChoices[id]) > 0 || len(statedGearChoices[id]) > 0 || len(statedWingChoices[id].gear) > 0 ||
+		len(statedPetChoices[id].creatures) > 0 || statedPets[id].creature > 0
 }
 
 func (h *statedChoiceEffectHandler) Apply(ctx context.Context, _ *UseContext, char *character.Character, it *domainitem.Item, tpl *models.ItemTemplateTemplate) (*ItemEffectResult, error) {
@@ -64,6 +112,15 @@ func (h *statedChoiceEffectHandler) Apply(ctx context.Context, _ *UseContext, ch
 	}
 	for _, choice := range statedGearChoices[id] {
 		result.GiftBox.Choices = append(result.GiftBox.Choices, &GiftBoxChoice{TableType: gearTableType, ID: choice, StackNum: 1})
+	}
+	for _, choice := range statedWingChoices[id].gear {
+		result.GiftBox.Choices = append(result.GiftBox.Choices, &GiftBoxChoice{TableType: gearTableType, ID: choice, StackNum: 1, Quality: statedWingChoices[id].color})
+	}
+	pets := statedPetChoices[id]
+	for _, creature := range pets.creatures {
+		result.GiftBox.Choices = append(result.GiftBox.Choices, &GiftBoxChoice{
+			TableType: petTableType, ID: creature, StackNum: 1, Quality: int(math.Round(pets.quality * 10)), PetQuality: pets.quality,
+		})
 	}
 	return result, nil
 }

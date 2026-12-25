@@ -28,12 +28,16 @@ func (s *itemGiftTestPetService) ContractPetsWithQuality(ctx context.Context, ch
 	return s.ContractPets(ctx, charID, templateIDs)
 }
 
+func (s *itemGiftTestPetService) ContractPetsWithAwardQuality(ctx context.Context, charID int64, templateIDs []int, quality float64) ([]*domainpet.Pet, error) {
+	return s.ContractPets(ctx, charID, templateIDs)
+}
+
 func TestItemHandler_UseItem_SinglePetGiftDoesNotQueueMultiSelect(t *testing.T) {
 	char := &domainchar.Character{ID: 1, Name: "tester", Level: 10}
 	giftItem := &domainitem.Item{
 		ID:          301,
 		CharacterID: char.ID,
-		TemplateID:  990002,
+		TemplateID:  1806,
 		ItemType:    domainitem.ItemTypeConsumable,
 		SlotType:    domainitem.SlotTypeBag,
 		SlotIndex:   0,
@@ -42,7 +46,7 @@ func TestItemHandler_UseItem_SinglePetGiftDoesNotQueueMultiSelect(t *testing.T) 
 
 	handler, ctx := buildItemTestHandler(t, char, giftItem)
 	loadItemHandlerGiftTemplate(t, handler, models.ItemTemplateTemplate{
-		ID:          990002,
+		ID:          1806,
 		Name:        "Tui Qua Kim Nguu",
 		Type:        550,
 		UseType:     1,
@@ -76,8 +80,8 @@ func TestItemHandler_UseItem_SinglePetGiftDoesNotQueueMultiSelect(t *testing.T) 
 	if success, _ := result["success"].(bool); !success {
 		t.Fatalf("expected success=true, got %#v", result["success"])
 	}
-	if len(petService.templateIDs) != 1 || petService.templateIDs[0] != 702 {
-		t.Fatalf("ContractPets() templateIDs = %v, want [702]", petService.templateIDs)
+	if len(petService.templateIDs) != 1 || petService.templateIDs[0] != 455 {
+		t.Fatalf("ContractPets() templateIDs = %v, want [455]", petService.templateIDs)
 	}
 
 	handler.pendingGiftBoxesMu.Lock()

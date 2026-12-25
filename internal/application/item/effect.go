@@ -86,10 +86,11 @@ type GiftBoxData struct {
 }
 
 type GiftBoxChoice struct {
-	TableType int
-	ID        int
-	StackNum  int
-	Quality   int
+	TableType  int
+	ID         int
+	StackNum   int
+	Quality    int
+	PetQuality float64
 }
 
 type TempBagItemData struct {

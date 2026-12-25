@@ -7,6 +7,7 @@
 package item
 
 import (
+	"context"
 	"errors"
 	"strconv"
 
@@ -209,6 +210,10 @@ func (h *Handler) returnChoiceBag(ctx *rtmp.RPCContext, characterID int64, bag *
 	_ = ctx.Connection.SendCallback("onAddCharactorSlot", h.itemDTO(back))
 }
 
+type exactQualityPets interface {
+	ContractPetsWithAwardQuality(ctx context.Context, charID int64, templateIDs []int, quality float64) ([]*domainpet.Pet, error)
+}
+
 func (h *Handler) grantChoice(ctx *rtmp.RPCContext, characterID int64, choice *appitem.GiftBoxChoice, isBound bool) error {
 	if choice.TableType != choiceTablePet {
 		added, err := h.itemService.AddItemWithBindAndColor(ctx.Context, characterID, choice.ID, choiceItemType(choice), choice.StackNum, isBound, choice.Quality)
@@ -222,7 +227,10 @@ func (h *Handler) grantChoice(ctx *rtmp.RPCContext, characterID int64, choice *a
 	petCtx := domainpet.FromItem(ctx.Context, isBound)
 	var pets []*domainpet.Pet
 	var err error
-	if choice.Quality > 0 {
+	exact, hasExact := h.itemService.GetPetService().(exactQualityPets)
+	if choice.PetQuality > 0 && hasExact {
+		pets, err = exact.ContractPetsWithAwardQuality(petCtx, characterID, []int{choice.ID}, choice.PetQuality)
+	} else if choice.Quality > 0 {
 		pets, err = h.itemService.GetPetService().ContractPetsWithQuality(petCtx, characterID, []int{choice.ID}, choice.Quality)
 	} else {
 		pets, err = h.itemService.GetPetService().ContractPets(petCtx, characterID, []int{choice.ID})

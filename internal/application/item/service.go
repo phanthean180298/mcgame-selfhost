@@ -132,14 +132,9 @@ func (s *Service) initEffectHandlers() {
 	award := &awardEffectHandler{gameData: s.gameDataRec, itemService: s}
 	s.awardHandler = award
 
-	giftBox := &giftBoxEffectHandler{gameData: s.gameDataRec}
-	petBag := &petBagEffectHandler{service: s}
 	questItem := &questItemEffectHandler{
-		gameData:       s.gameDataRec,
-		giftBoxHandler: giftBox,
-		awardHandler:   award,
-		petBagHandler:  petBag,
-		service:        s,
+		awardHandler: award,
+		service:      s,
 	}
 
 	s.typeHandlers = map[int]ItemEffectHandler{

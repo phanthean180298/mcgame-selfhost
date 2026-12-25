@@ -89,11 +89,13 @@ func TestTitleItems(t *testing.T) {
 func TestStatedThings_NoItemHasTwoRules(t *testing.T) {
 	rules := map[int]int{}
 	add := func(id int) { rules[id]++ }
-	for id, things := range statedBags {
-		add(id)
-		for _, thing := range things {
-			if thing.count <= 0 || (thing.item > 0) == (thing.gear > 0) || thing.item == id {
-				t.Errorf("bag %d holds %+v", id, thing)
+	for _, bags := range []map[int][]statedThing{statedBags, statedGiftBags} {
+		for id, things := range bags {
+			add(id)
+			for _, thing := range things {
+				if thing.count <= 0 || (thing.item > 0) == (thing.gear > 0) || thing.item == id {
+					t.Errorf("bag %d holds %+v", id, thing)
+				}
 			}
 		}
 	}
@@ -104,6 +106,14 @@ func TestStatedThings_NoItemHasTwoRules(t *testing.T) {
 		add(id)
 	}
 	for id := range statedGearChoices {
+		if len(statedItemChoices[id]) == 0 {
+			add(id)
+		}
+	}
+	for id := range statedWingChoices {
+		add(id)
+	}
+	for id := range statedPetChoices {
 		add(id)
 	}
 	for id := range statedPets {
@@ -165,5 +175,31 @@ func TestStatedPetBag_GivesEveryPetAndThePill(t *testing.T) {
 	}
 	if len(result.GrantedItems) != 1 || result.GrantedItems[0].TemplateID != 3014 || !result.GrantedItems[0].IsBound {
 		t.Fatalf("items %+v", result.GrantedItems)
+	}
+}
+
+func TestStatedChoices_PetsKeepTheirExactQualityAndWingsTheirColour(t *testing.T) {
+	h := &statedChoiceEffectHandler{service: NewService(newItemServiceTestRepo(), zap.NewNop())}
+	for _, want := range []struct {
+		bag, choices, quality int
+		exact                 float64
+	}{{6081, 9, 16, 1.63}, {3691, 11, 19, 1.9}, {3847, 7, 25, 2.5}, {4817, 9, 14, 1.4}, {3377, 3, 3, 0}, {3846, 3, 4, 0}} {
+		result, err := h.Apply(context.Background(), nil, &character.Character{ID: 1}, &domainitem.Item{}, statedTpl(want.bag))
+		if err != nil || result.ConsumeItem || len(result.GiftBox.Choices) != want.choices {
+			t.Fatalf("bag %d: %+v, err %v", want.bag, result, err)
+		}
+		if got := result.GiftBox.Choices[0]; got.Quality != want.quality || got.PetQuality != want.exact {
+			t.Errorf("bag %d offers %+v", want.bag, got)
+		}
+	}
+}
+
+func TestQuestItems_ABagWithUnknownContentsStays(t *testing.T) {
+	h := &questItemEffectHandler{service: NewService(newItemServiceTestRepo(), zap.NewNop())}
+	tpl := statedTpl(6546)
+	tpl.Type, tpl.UseType = 550, 1
+	tpl.Description = "Mở ngẫu nhiên nhận: Túi Chân Hồn Tự Chọn, pet Kim Ngưu"
+	if _, err := h.Apply(context.Background(), nil, &character.Character{ID: 1}, &domainitem.Item{}, tpl); err == nil {
+		t.Fatal("a bag without known odds must be refused")
 	}
 }

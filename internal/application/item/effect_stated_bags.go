@@ -31,11 +31,11 @@ type statedBagEffectHandler struct {
 }
 
 func (h *statedBagEffectHandler) CanHandle(tpl *models.ItemTemplateTemplate) bool {
-	return tpl != nil && len(statedBags[int(tpl.ID)]) > 0
+	return tpl != nil && len(statedThingsIn(int(tpl.ID))) > 0
 }
 
 func (h *statedBagEffectHandler) Apply(ctx context.Context, _ *UseContext, char *character.Character, it *domainitem.Item, tpl *models.ItemTemplateTemplate) (*ItemEffectResult, error) {
-	things := statedBags[int(tpl.ID)]
+	things := statedThingsIn(int(tpl.ID))
 	specs := make([]bagRewardSpec, 0, len(things))
 	for _, thing := range things {
 		specs = append(specs, thing.spec(it.IsBound))

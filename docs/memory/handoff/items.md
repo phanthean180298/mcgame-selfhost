@@ -43,3 +43,9 @@ Points 1 to 4 are written and committed (25 Dec, 22:00), tests pass, not yet tri
 - Other threads leave open changes in the same files. Test in a copy of the last commit outside the project, and commit only your own lines by path.
 - Read `.claude/skills/asset-safety` before touching mail or trade.
 - Migrations come from `supabase db diff`. `add_intimacy` and `pet_buffs` were written by hand against that rule.
+
+## Bags (25 Dec, evening)
+
+- Pet bags and choice bags no longer guess creatures from the text. The guess gave the wrong quality and could give a monster for a bag of wings ("Ác Ma") or a box of stones. Everything is a table by item id: `effect_stated_pets.go`, `effect_stated_choices.go` (pets with exact quality, wings with colour), `stated_bags_data.go`, `stated_gift_bags_data.go`.
+- Rows in `data.data_tbl_item_award` win over every table. It is empty: the original data holds no odds at all.
+- Bags without contents or odds are refused and stay in the bag: list in `../bags-without-contents.md`.

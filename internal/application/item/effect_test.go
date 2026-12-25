@@ -310,20 +310,6 @@ func TestDefaultHandler_RejectsUnhandledBoxTypes(t *testing.T) {
 	}
 }
 
-func TestGiftBoxHandler_CanHandle(t *testing.T) {
-	h := &giftBoxEffectHandler{}
-
-	tpl := &models.ItemTemplateTemplate{UseType: 1, Type: 550, Name: "Túi Pet Tím", Description: "Chứa 3 pet. Có thể chọn nhận 1 trong 3"}
-	if !h.CanHandle(tpl) {
-		t.Fatal("expected to handle choose-one")
-	}
-
-	tpl2 := &models.ItemTemplateTemplate{UseType: 1, Type: 550, Name: "Túi Pet", Description: "Chứa pet Kim Ngưu"}
-	if h.CanHandle(tpl2) {
-		t.Fatal("expected to NOT handle regular pet bag")
-	}
-}
-
 func TestCurrencyName(t *testing.T) {
 	if currencyName(0) != "bạc" {
 		t.Fatalf("expected 'bạc', got %q", currencyName(0))
@@ -336,19 +322,5 @@ func TestCurrencyName(t *testing.T) {
 	}
 	if currencyName(99) != "tiền" {
 		t.Fatalf("expected 'tiền', got %q", currencyName(99))
-	}
-}
-
-func TestPetBagHandler_CanHandle(t *testing.T) {
-	h := &petBagEffectHandler{}
-
-	tpl := &models.ItemTemplateTemplate{UseType: 1, Type: 550, Name: "Túi Pet", Description: "Chứa pet Kim Ngưu"}
-	if !h.CanHandle(tpl) {
-		t.Fatal("expected to handle regular pet bag")
-	}
-
-	tpl2 := &models.ItemTemplateTemplate{UseType: 1, Type: 550, Name: "Túi", Description: "Có thể chọn nhận 1 trong 3 pet"}
-	if h.CanHandle(tpl2) {
-		t.Fatal("expected to NOT handle choose-one")
 	}
 }

@@ -279,7 +279,7 @@ Counts come from the data; nothing here was tried in the running game. Server: c
 
 Rules that are ours, not from the original:
 
-- 4190 gives the wings (4191) beside its pet in 5% of the openings: `extraChancePercent` in `effect_stated_choices.go`. The original gives no odds.
+- 4190 may hold the wings (4191) by its text, but the original gives no odds, so only the pet comes out (25 Dec, evening).
 - "Kim Cương cấp 1 to 5" is item 16 in colours 0 to 4, following the hole rules of the client text. Blue pets are quality 1.5, from the text of 4599.
 
 Refused, item kept, because something is missing:
