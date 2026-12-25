@@ -45,6 +45,7 @@ func (h *Handler) GetOfflineExp(ctx *rtmp.RPCContext, args []interface{}) (inter
 	if ctx.Connection != nil {
 		ctx.Connection.SetOfflineSeconds(result.RemainingSeconds)
 	}
+	h.sendOfflineCurrencyRefresh(ctx, characterID, result.CurrencyKey, result.CurrencyDelta, result.CurrencyTotal)
 	h.sendOfflineCharacterExpRefresh(ctx, result.Character, result.LeveledUp)
 	if result.LeveledUp && h.eventBus != nil && result.Character != nil {
 		h.eventBus.EmitLevelUp(ctx.Context, characterID, result.OldLevel, result.Character.Level)
