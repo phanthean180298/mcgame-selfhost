@@ -22,6 +22,14 @@ Game gốc tiếng Trung là 魔力学堂. Số dưới đây lấy từ phần 
 | Ác Ma Quấy Phá | Ác Ma Chi Kích (恶魔之击) | 121 / 143 / 176% công ma pháp | [lequ](http://www.lequ.com/mlxt/201008/6464.html), [Bahamut](https://forum.gamer.com.tw/Co.php?bsn=17359&sn=1006) | cao, hai nguồn |
 | Thiên Sứ Mít Ướt | Hào Quang Ái Thần (爱神光芒) | hồi 66 / 77 / 99% công ma pháp, 2 mục tiêu | [lequ](http://www.lequ.com/mlxt/201008/6464.html) | khá; 2 mục tiêu trùng dữ liệu |
 
+**Trạng thái 25/12:** 9 kĩ năng trong bảng đã có trong code (`internal/application/combat/sourced_skills.go`), đã kiểm thử ngoài game, chưa thử trong game. Điều phối quyết định đưa vào, Phan chưa trả lời. Muốn bỏ kĩ năng nào thì xóa dòng của nó trong file đó. Cách hiểu và chỗ còn nghi ngờ:
+
+- "∮" và "ㄨ" của Năng Lượng Oanh Tạc và Tự Nhiên Thuẫn Quần Thể dùng số bản xanh và tím; phần hồi 25% của hai bản này lấy theo bản thường.
+- "∮", "ㄨ" của Duy Trì Tín Ngưỡng và mọi bản "Bảo Thạch*" không có số nên giữ như cũ.
+- q của Duy Trì Tín Ngưỡng là hệ số phẩm chất của pet thi triển, gồm cả phần cường hóa và sao.
+- Tiếng Sét Phẫn Nộ và Lời Ngọt Ngào trừ thẳng số cố định, không tính phòng ngự. Cấp 2 của Tiếng Sét chỉ ghi "khoảng 2400".
+- Huyết Mê chỉ mở cấp 3, luôn có tác dụng; mô tả trạng thái gốc lại ghi "có xác suất".
+
 Số của kĩ năng không nằm trong danh sách khởi đầu:
 
 - Khóa Mục Tiêu (目标锁定): mục tiêu nhận thêm 20 / 30 / 45% sát thương. Tấn Công Cấp Tốc (急速攻击): 140 / 170 / 200% công, tốc độ +50 / 70 / 100% (lequ).

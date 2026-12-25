@@ -136,6 +136,7 @@ func isSupport(kind int, rule *combat.SkillRule) bool {
 func buildSkillRule(tpl *gamedatamodels.SkillTemplate) *combat.SkillRule {
 	kind := int(tpl.Type)
 	rule := parseSkillText(kind, tpl.Description)
+	addSourcedRule(&rule, tpl)
 	switch {
 	case kind == gamedataTypeMagicHeal || kind == gamedataTypeFuncRecover:
 		if !rule.Heals() && rule.Cleanse == 0 {

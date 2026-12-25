@@ -297,7 +297,7 @@ func (p *Pet) RecalculateStats() {
 }
 
 func (p *Pet) petGrowthScale() float64 {
-	baseGrowth := p.qualityFactor()
+	baseGrowth := p.QualityFactor()
 	if p.usesCreaturePetFormula() {
 		return baseGrowth
 	}

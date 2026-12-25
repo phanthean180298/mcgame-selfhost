@@ -1,7 +1,8 @@
 // The state a skill leaves on a fighter: a control status, damage or recovery every round,
 // changed stats, a shield. Stat sizes are percent of the stat for attack, defence, speed
 // and HP and plain points for the rates, unless Flat says so. Good marks a state that
-// helps its holder: a skill aimed at an enemy gives such a state to the caster.
+// helps its holder: a skill aimed at an enemy gives such a state to the caster. ByQuality
+// multiplies the stat sizes by the square of the caster's quality factor.
 package combat
 
 import "mcgame-server/internal/domain/stats"
@@ -19,6 +20,7 @@ type BuffRule struct {
 	Rounds     int
 	Good       bool
 	BossWeaker bool
+	ByQuality  bool
 
 	Status  StatusEffectType
 	Bleed   bool

@@ -41,25 +41,26 @@ var (
 )
 
 var petPassives = map[string]petPassive{
-	"SKILL490401": {combat.EffectCleanse, single, [3]float64{50, 75, 100}},
-	"SKILL542501": {combat.EffectCleanse, single, [3]float64{50, 75, 100}},
-	"SKILL542701": {combat.EffectCleanse, single, [3]float64{50, 75, 100}},
-	"SKILL543001": {combat.EffectCleanse, single, [3]float64{50, 75, 100}},
-	"SKILL492601": {combat.EffectShieldHits, [3]float64{50, 75, 100}, certain},
-	"SKILL702032": {combat.EffectCleanseBody, [3]float64{1, 2, 3}, certain},
-	"SKILL519001": {combat.EffectHealReceived, [3]float64{5, 10, 15}, certain},
-	"SKILL702027": {combat.EffectCutDamage, [3]float64{5, 10, 15}, certain},
-	"SKILL702049": {combat.EffectLostHPPhysical, [3]float64{0.6, 0.8, 1}, certain},
-	"SKILL702011": {combat.EffectGuardWeakest, [3]float64{10, 15, 20}, certain},
-	"SKILL536201": {combat.EffectShieldPhysical, soulShield, [3]float64{25, 35, 50}},
-	"SKILL545301": {combat.EffectShieldPhysical, soulShield, [3]float64{30, 40, 55}},
-	"SKILL545701": {combat.EffectShieldPhysical, soulShield, [3]float64{35, 45, 60}},
-	"SKILL537001": {combat.EffectShieldMagic, soulShield, [3]float64{25, 35, 50}},
-	"SKILL545601": {combat.EffectShieldMagic, soulShield, [3]float64{30, 40, 55}},
-	"SKILL546001": {combat.EffectShieldMagic, soulShield, [3]float64{35, 45, 60}},
-	"SKILL701788": {combat.EffectStrikeBack, single, [3]float64{40, 44, 50}},
-	"SKILL701900": {combat.EffectChaseOnKill, [3]float64{1, 2, 3}, certain},
-	"SKILL702020": {combat.EffectHealOnKill, [3]float64{15, 30, 45}, certain},
+	"SKILL490401":      {combat.EffectCleanse, single, [3]float64{50, 75, 100}},
+	"SKILL542501":      {combat.EffectCleanse, single, [3]float64{50, 75, 100}},
+	"SKILL542701":      {combat.EffectCleanse, single, [3]float64{50, 75, 100}},
+	"SKILL543001":      {combat.EffectCleanse, single, [3]float64{50, 75, 100}},
+	"SKILL492601":      {combat.EffectShieldHits, [3]float64{50, 75, 100}, certain},
+	"SKILL702032":      {combat.EffectCleanseBody, [3]float64{1, 2, 3}, certain},
+	"SKILL519001":      {combat.EffectHealReceived, [3]float64{5, 10, 15}, certain},
+	"SKILL702027":      {combat.EffectCutDamage, [3]float64{5, 10, 15}, certain},
+	"SKILL702049":      {combat.EffectLostHPPhysical, [3]float64{0.6, 0.8, 1}, certain},
+	"SKILL702011":      {combat.EffectGuardWeakest, [3]float64{10, 15, 20}, certain},
+	"SKILL536201":      {combat.EffectShieldPhysical, soulShield, [3]float64{25, 35, 50}},
+	"SKILL545301":      {combat.EffectShieldPhysical, soulShield, [3]float64{30, 40, 55}},
+	"SKILL545701":      {combat.EffectShieldPhysical, soulShield, [3]float64{35, 45, 60}},
+	"SKILL537001":      {combat.EffectShieldMagic, soulShield, [3]float64{25, 35, 50}},
+	"SKILL545601":      {combat.EffectShieldMagic, soulShield, [3]float64{30, 40, 55}},
+	"SKILL546001":      {combat.EffectShieldMagic, soulShield, [3]float64{35, 45, 60}},
+	"SKILL701788":      {combat.EffectStrikeBack, single, [3]float64{40, 44, 50}},
+	"SKILL701900":      {combat.EffectChaseOnKill, [3]float64{1, 2, 3}, certain},
+	thirstForBloodCode: {combat.EffectLifeSteal, [3]float64{0, 0, 30}, certain},
+	"SKILL702020":      {combat.EffectHealOnKill, [3]float64{15, 30, 45}, certain},
 }
 
 func petPassiveBuffs(pet *domainpet.Pet, data *gamedata.Manager) []combat.RoundBuff {
@@ -80,7 +81,7 @@ func passiveBuffsOf(known []*models.SkillTemplate) []combat.RoundBuff {
 	for _, skill := range known {
 		entry, ok := petPassives[skill.CodeName]
 		level := int(skill.Level)
-		if !ok || level < 1 || level > petPassiveLevels {
+		if !ok || level < 1 || level > petPassiveLevels || entry.size[level-1] == 0 {
 			continue
 		}
 		buff := combat.RoundBuff{

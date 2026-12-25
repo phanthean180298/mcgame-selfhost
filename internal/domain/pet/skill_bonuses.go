@@ -85,7 +85,7 @@ func (p *Pet) applySkillBonuses() {
 		p.Property = make(map[string]interface{})
 	}
 
-	bonuses := p.skillBonuses.sizedFor(p.qualityFactor(), petStatNumberValue(p.Property[spiritStatKey]))
+	bonuses := p.skillBonuses.sizedFor(p.QualityFactor(), petStatNumberValue(p.Property[spiritStatKey]))
 	p.MaxHP = applySkillScaledBonus(p.MaxHP, bonuses.Direct[1], bonuses.Scaled[1])
 	p.MaxMP = applySkillScaledBonus(p.MaxMP, bonuses.Direct[2], bonuses.Scaled[2])
 

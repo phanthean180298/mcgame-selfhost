@@ -133,6 +133,9 @@ func (tp *TurnProcessor) holdBuff(caster, holder *Participant, rule *BuffRule) m
 	if rule.BossWeaker && holder.BossFlag > 0 {
 		timed.share = weakShare
 	}
+	if rule.ByQuality {
+		timed.share *= caster.Quality * caster.Quality
+	}
 	timed.until = tp.battle.CurrentRound + rule.Rounds - 1
 	if holder.lastTurn == tp.battle.CurrentRound {
 		timed.until++

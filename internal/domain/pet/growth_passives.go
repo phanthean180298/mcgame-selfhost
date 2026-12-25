@@ -92,6 +92,6 @@ func (b SkillStatBonuses) sizedFor(growth, spirit float64) SkillStatBonuses {
 	return sized
 }
 
-func (p *Pet) qualityFactor() float64 {
+func (p *Pet) QualityFactor() float64 {
 	return p.GrowRate + p.GrowRateAdd + p.starGrowthBonus()
 }

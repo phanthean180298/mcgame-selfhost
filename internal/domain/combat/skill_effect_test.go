@@ -200,3 +200,16 @@ func TestGapSkillNeedsADefendingOrWeakenedTarget(t *testing.T) {
 		}
 	}
 }
+
+func TestStateByQualityGrowsWithItsSquare(t *testing.T) {
+	buff := &BuffRule{ID: 5, Rate: 100, Rounds: 5, Good: true, ByQuality: true, Props: []BuffProp{
+		{Prop: stats.PropSpeed, Size: 200, Flat: true}, {Prop: stats.PropCritRate, Size: 2}, {Prop: stats.PropPhysDmgCut, Size: 2.5},
+	}}
+	tp, caster, _ := skillBattle(strikeInfo(SkillRule{}, buff))
+	caster.Quality = 3
+	tp.holdBuff(caster, caster, buff)
+	view := caster.timedView()
+	if view.Speed != 1810 || view.Critical != 18 || view.ReduceHurt1 != 22 {
+		t.Errorf("speed %d, critical %d, cut %d", view.Speed, view.Critical, view.ReduceHurt1)
+	}
+}

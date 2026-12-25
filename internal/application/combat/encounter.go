@@ -139,6 +139,7 @@ func (s *Service) buildPetParticipantFromPet(battlePet *domainpet.Pet, charID in
 	petParticipant.Element = domainelement.NormalizeClientElementID(battlePet.Element)
 	petParticipant.Position = position
 	petParticipant.OwnerID = charID
+	petParticipant.Quality = battlePet.QualityFactor()
 	petParticipant.RoundBuffs = petPassiveBuffs(battlePet, s.getGameDataManager())
 	if s.itemService != nil && battlePet.HasEquippedItems() {
 		worn := make([]int64, 0, domainpet.TotalPetEquipmentSlots)

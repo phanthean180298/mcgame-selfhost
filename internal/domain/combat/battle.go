@@ -135,6 +135,7 @@ type Participant struct {
 
 	DebuffHit    float64
 	DebuffResist float64
+	Quality      float64
 
 	RoundBuffs    []RoundBuff
 	activeEffects []RoundBuff

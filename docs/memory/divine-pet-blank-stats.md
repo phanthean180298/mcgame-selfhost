@@ -1,5 +1,7 @@
 # Thần thú: các chỉ số bản gốc để trống
 
+**Cập nhật 25/12:** 9 kĩ năng dưới đây đã có số từ các trang web cũ và đã vào code: Duy Trì Tín Ngưỡng (bản thường), Tự Nhiên Thuẫn đơn và quần thể, Năng Lượng Oanh Tạc, Ác Ma Chi Kích, Lời Ngọt Ngào, Hào Quang Ái Thần, Huyết Mê cấp 3, Tiếng Sét Phẫn Nộ. Cột "đang chạy" của chúng là trạng thái trước đó. Số và nguồn: `divine-pet-proposed-stats.md`, mục 0.
+
 Rà ngày 25/12/2026 trên bảng `data.*` (136 dòng thần thú, khoảng 1.320 dòng kĩ năng có ghi loài pet, 572 món trang bị pet, 250 bộ), đối chiếu với client gốc và code máy chủ. Chỉ đọc dữ liệu, không thử trong game. Số đề xuất chờ Phan duyệt: `divine-pet-proposed-stats.md`.
 
 - **Trống** nghĩa là bảng, mô tả kĩ năng và client đều không có số. Kết luận này chỉ dựa trên các nguồn đang có trong repo.

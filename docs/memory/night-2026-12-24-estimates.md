@@ -97,7 +97,20 @@ Danh sách đầy đủ của hệ thống thần thú: `divine-pet-blank-stats.
 
 Suy luận: Cân Bằng Chi Thược đọc "tinh thần" là chỉ số Thần; HP cấp 2 và 3 của Kích Thích Tiềm Năng - Ngưng Tụ cũng nhân hệ số phẩm chất như cấp 1.
 
-Truyền Nhân Naga (Kỳ Kỳ), Sinh Mệnh Luân Hồi (Burin), Huyết Mê (Kim Hổ), Nhật Tiến Đấu Kim (Jery), Di Hình Hoán Vị (Đại Thánh Chí Tôn), Thần Hộ Thân (Moltres), Sức Mạnh Phán Quyết (Lôi Lân Ảnh), phần phản đòn của Chiến Đấu Máu Lửa (Bạch Hổ Cuồng Nộ). Lý do từng cái: `pet-system.md`, mục Special passives.
+Truyền Nhân Naga (Kỳ Kỳ), Sinh Mệnh Luân Hồi (Burin), Huyết Mê cấp 1 và 2 (Kim Hổ), Nhật Tiến Đấu Kim (Jery), Di Hình Hoán Vị (Đại Thánh Chí Tôn), Thần Hộ Thân (Moltres), Sức Mạnh Phán Quyết (Lôi Lân Ảnh), phần phản đòn của Chiến Đấu Máu Lửa (Bạch Hổ Cuồng Nộ). Lý do từng cái: `pet-system.md`, mục Special passives.
+
+## Kỹ năng thần thú lấy số từ web (25/12), chờ Phan xem
+
+Đã vào code, chưa thử trong game. Chỉ đọc được phần trích của công cụ tìm kiếm, bài viết từ 2009 đến 2013, nên có thể khác bản VTC cuối. Mức chắc chắn của từng số và chỗ tự hiểu: `divine-pet-proposed-stats.md`, mục 0.
+
+- Năng Lượng Oanh Tạc 40/60/80%, bản ∮ và ㄨ 50/70/90%: [mc.lezi 3493](https://mc.lezi.com/info.php?id=3493), [lequ 12225](http://www.lequ.com/mlxt/201103/12225.html). Việc ∮, ㄨ là bản xanh, tím là suy luận.
+- Tự Nhiên Thuẫn đơn 25/45/65%, quần thể 25% công ma pháp mỗi lượt: [mc.lezi hỏi đáp](https://mc.lezi.com/plan_list.php?tid=&curpage=14), [1688](http://mc.lezi.com/info.php?id=1688).
+- Duy Trì Tín Ngưỡng theo bình phương hệ số phẩm chất: [lequ 12225](http://www.lequ.com/mlxt/201103/12225.html), ví dụ ở [mc.lezi 2307](http://mc.lezi.com/info.php?id=2307).
+- Huyết Mê cấp 3 hút 30%: [trang VTC](http://vuaphapthuat.go.vn/bai-viet/pet-than-thu/3941.html), [Tieba](https://tieba.baidu.com/p/930958662). Cấp 1 và 2 vẫn đóng.
+- Tiếng Sét Phẫn Nộ 1200/2400/4500 cố định: [lequ 13651](http://www.lequ.com/mlxt/201104/13651.html), một nguồn, cấp 2 là số gần đúng.
+- Lời Ngọt Ngào 99/520/999 cố định: [4399](https://news.4399.com/molixuetang/gongluedaquan/200911-25-51632.html); diễn đàn Việt ghi cấp 2 là 500.
+- Ác Ma Chi Kích 121/143/176%: [lequ 6464](http://www.lequ.com/mlxt/201008/6464.html), [Bahamut](https://forum.gamer.com.tw/Co.php?bsn=17359&sn=1006).
+- Hào Quang Ái Thần hồi 66/77/99%: [lequ 6464](http://www.lequ.com/mlxt/201008/6464.html), một nguồn.
 
 ## Kỹ năng chủ động của pet: chỗ bản gốc không ghi số (25/12)
 

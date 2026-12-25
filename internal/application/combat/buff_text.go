@@ -104,6 +104,7 @@ func buildBuffRule(buff *models.BuffTemplate, skill *models.SkillTemplate) *comb
 		readDamagePerRound(rule, skillText)
 		rule.Rate = oddsOf(skillText)
 	}
+	addSourcedState(rule, skill)
 	if rule.Empty() {
 		return nil
 	}

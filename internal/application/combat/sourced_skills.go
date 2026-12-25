@@ -1,0 +1,101 @@
+// Numbers of divine pet skills that the original data leaves blank, found on old web pages of
+// the game (2009 to 2013) and keyed by code name with one value per skill level. The sources
+// and the doubts are in docs/memory/divine-pet-proposed-stats.md. A form or level without a
+// source is not listed and stays as it was. The state of "Duy Trì Tín Ngưỡng" grows with the
+// square of the caster's quality factor.
+package combat
+
+import (
+	"mcgame-server/internal/domain/combat"
+	"mcgame-server/internal/domain/stats"
+	"mcgame-server/internal/gamedata/models"
+)
+
+const (
+	energyBlastCode      = "SKILL501901"
+	energyBlastBlueCode  = "SKILL526901"
+	energyBlastViolet    = "SKILL527001"
+	demonStrikeCode      = "SKILL463301"
+	sweetWordsCode       = "SKILL463701"
+	angryThunderCode     = "SKILL540101"
+	cupidLightCode       = "SKILL463601"
+	shelterOneCode       = "SKILL475101"
+	shelterAllCode       = "SKILL475201"
+	shelterAllBlueCode   = "SKILL527501"
+	shelterAllVioletCode = "SKILL527601"
+	keepFaithCode        = "SKILL502001"
+	thirstForBloodCode   = "SKILL503201"
+
+	raisedShelterDefence = 3000
+)
+
+type levelSizes [petPassiveLevels]float64
+
+var (
+	sourcedHits = map[string]levelSizes{
+		energyBlastCode:     {40, 60, 80},
+		energyBlastBlueCode: {50, 70, 90},
+		energyBlastViolet:   {50, 70, 90},
+		demonStrikeCode:     {121, 143, 176},
+	}
+	sourcedFixedHits = map[string]levelSizes{
+		sweetWordsCode:   {99, 520, 999},
+		angryThunderCode: {1200, 2400, 4500},
+	}
+	sourcedHeals = map[string]levelSizes{
+		cupidLightCode: {66, 77, 99},
+	}
+	sourcedRegen = map[string]levelSizes{
+		shelterOneCode:       {25, 45, 65},
+		shelterAllCode:       {25, 25, 25},
+		shelterAllBlueCode:   {25, 25, 25},
+		shelterAllVioletCode: {25, 25, 25},
+	}
+
+	faithSpeed = levelSizes{100, 150, 200}
+	faithCrit  = levelSizes{1, 1.5, 2}
+	faithCut   = levelSizes{1.5, 2, 2.5}
+)
+
+func sourcedSize(table map[string]levelSizes, skill *models.SkillTemplate) float64 {
+	sizes, level := table[skill.CodeName], int(skill.Level)
+	if level < 1 || level > petPassiveLevels {
+		return 0
+	}
+	return sizes[level-1]
+}
+
+func addSourcedRule(rule *combat.SkillRule, skill *models.SkillTemplate) {
+	if size := sourcedSize(sourcedHits, skill); size > 0 {
+		rule.MinRate, rule.MaxRate = size/percentBase, size/percentBase
+	}
+	if size := sourcedSize(sourcedFixedHits, skill); size > 0 {
+		rule.MinRate, rule.MaxRate, rule.Flat = 0, 0, int(size)
+	}
+	if size := sourcedSize(sourcedHeals, skill); size > 0 {
+		rule.HealPower = size
+	}
+}
+
+func addSourcedState(rule *combat.BuffRule, skill *models.SkillTemplate) {
+	if size := sourcedSize(sourcedRegen, skill); size > 0 {
+		rule.Good = true
+		rule.Add(combat.EffectRegenPower, size)
+	}
+	level := int(skill.Level)
+	if level < 1 || level > petPassiveLevels {
+		return
+	}
+	switch skill.CodeName {
+	case shelterAllBlueCode, shelterAllVioletCode:
+		rule.Props = append(rule.Props, combat.BuffProp{Prop: stats.PropPhysDef, Size: raisedShelterDefence, Flat: true})
+	case keepFaithCode:
+		rule.Good, rule.ByQuality = true, true
+		rule.Props = []combat.BuffProp{
+			{Prop: stats.PropSpeed, Size: faithSpeed[level-1], Flat: true},
+			{Prop: stats.PropCritRate, Size: faithCrit[level-1]},
+			{Prop: stats.PropPhysDmgCut, Size: faithCut[level-1]},
+			{Prop: stats.PropMagDmgCut, Size: faithCut[level-1]},
+		}
+	}
+}
