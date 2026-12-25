@@ -49,6 +49,7 @@ Giữ kính xanh trong mờ, nút xanh ngọc chữ vàng, tab đang chọn màu
 Chỉ thay hai file `icons.webp` và `icons.json`, giữ nguyên tên icon. Không cần sửa code.
 
 - `icons.json`: `scale` (tấm gấp mấy lần cỡ hiển thị, hiện là 2), `width` và `height` của tấm, `icons["tên"] = [x, y, rộng, cao]` tính bằng điểm ảnh của tấm. Mỗi icon có thể rộng khác nhau.
-- Công cụ ghép: `node ~/Documents/mcgame-art/khung-client-web/pack-icons.mjs <dự án> <thư mục hình> client-web/src/ui <chiều cao hiển thị>`. Tên file hình là tên icon. Nhận svg, png, webp.
+- `worded`: tên các icon đã có chữ trong hình. Những icon này không hiện tên ở dưới; trình đọc màn hình vẫn đọc được tên.
+- Công cụ ghép: `node ~/Documents/mcgame-art/khung-client-web/pack-icons.mjs <dự án> <thư mục hình> client-web/src/ui <chiều cao hiển thị> <icon có sẵn chữ>`. Phần cuối là `all` hoặc các tên cách nhau bằng dấu phẩy. Tên file hình là tên icon. Nhận svg, png, webp.
 - Danh sách tên và hình gốc tương ứng: `client-demo/icons/list.ts`.
 - Bộ tạm có 65 icon, tấm nặng khoảng 220 KB. Bộ mới nên không nặng hơn nhiều.

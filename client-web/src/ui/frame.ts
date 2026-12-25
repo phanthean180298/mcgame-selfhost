@@ -4,6 +4,7 @@ import sheet from "./icons.json";
 import sheetPicture from "./icons.webp";
 
 export type IconName = keyof typeof sheet.icons;
+const worded: ReadonlySet<string> = new Set(sheet.worded);
 
 export type ButtonKind = "plain" | "main" | "pay";
 export type Quality = "common" | "green" | "blue" | "purple" | "orange";
@@ -87,7 +88,7 @@ export function slot(item: Item | "locked" | undefined, press?: () => void): HTM
   return element;
 }
 
-/** A picture button with its name below, for the main screen. All icons come from one sheet, so a new set only replaces icons.webp and icons.json. */
+/** A picture button for the main screen. Its name stands below, unless the picture carries its own words ("worded" in icons.json). All icons come from one sheet, so a new set only replaces icons.webp and icons.json. */
 export function sign(icon: IconName, name: string, press: () => void): HTMLButtonElement {
   const [x, y, width, height] = sheet.icons[icon].map((size) => size / sheet.scale) as [number, number, number, number];
   const picture = make("span", "icon");
@@ -98,8 +99,9 @@ export function sign(icon: IconName, name: string, press: () => void): HTMLButto
     backgroundPosition: `${-x}px ${-y}px`,
     backgroundSize: `${sheet.width / sheet.scale}px ${sheet.height / sheet.scale}px`,
   });
-  const element = make("button", "sign", picture, name);
+  const element = make("button", "sign", picture, ...(worded.has(icon) ? [] : [name]));
   element.type = "button";
+  element.ariaLabel = name;
   element.addEventListener("click", press);
   return element;
 }

@@ -2,6 +2,7 @@
   "scale": 2,
   "width": 1024,
   "height": 846,
+  "worded": [],
   "icons": {
     "achievement": [0, 0, 104, 104],
     "arena": [106, 0, 104, 104],
