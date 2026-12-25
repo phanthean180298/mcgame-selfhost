@@ -1,0 +1,12 @@
+.crystal-sky { border-radius: 6px; object-fit: fill; }
+.crystal-pool { background: rgb(8 14 34 / 72%); border-radius: 6px; }
+.crystal-pool img { object-fit: contain; }
+.crystal-bar { overflow: hidden; background: #050a14; border: 1px solid #3c7f8c; border-radius: 3px; }
+.crystal-bar i { display: block; width: 100%; height: 100%; background: linear-gradient(#7de9ff, #1c7fd0); transform-origin: left; transition: transform 200ms ease-out; }
+.crystal-amount { margin: 0; font-size: 12px; line-height: 18px; white-space: nowrap; }
+.crystal-amount b { color: #0f0; font-weight: 400; }
+.crystal-amount em { color: #ff5a5a; font-style: normal; }
+.crystal-gains { overflow-y: auto; padding: 4px 10px; }
+.crystal-gains p { margin: 0; font-size: 12px; line-height: 25px; }
+.crystal-rules { max-width: 440px; margin: 0; white-space: pre-line; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .crystal-bar i { transition: none; } }

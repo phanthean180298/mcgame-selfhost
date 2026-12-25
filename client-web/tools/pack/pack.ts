@@ -33,6 +33,7 @@ import { colorOf, prefixAt, PREFIXES } from "../../src/game/quality.ts";
 import { packShops } from "./shops.ts";
 import { packSmall } from "./small.ts";
 import { packStars } from "./stars.ts";
+import { packEventTables } from "./eventTables.ts";
 import { resize, sharpen, sharpOf, trim, writeSources, type Cut } from "./sharp.ts";
 import { layOut } from "./sheet.ts";
 import { paintIcons, plainOf, tinted } from "./tint.ts";
@@ -364,6 +365,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   }
   if (args[0] === "pets") return packPetData(save, share);
   if (args[0] === "stars") return packStars(save, share);
+  if (args[0] === "events") return packEventTables(save, share);
   if (args[0] === "lighter") return packLighter(OUT, args[1]);
   if (args[0] === "redrawn") return packRedrawn(OUT, args[1] === "off");
   if (args[0] === "small") return packSmall(OUT, args[1]);

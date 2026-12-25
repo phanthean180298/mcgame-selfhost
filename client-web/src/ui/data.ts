@@ -1,4 +1,6 @@
 /** The prepared texts of the game: people, quests and roads. */
+import type { ObsidianData } from "../game/obsidian.ts";
+import type { CrystalData } from "../game/crystals.ts";
 import type { Achievements } from "../game/achievements.ts";
 import type { DailyData } from "../game/daily.ts";
 import type { AutoData } from "../game/auto.ts";
@@ -64,6 +66,8 @@ export const skillFacts = (id: number): Promise<SkillFacts | undefined> => facts
 export const stateFacts = (id: number): Promise<StateFacts | undefined> => facts("b", id);
 export const medalData = async (): Promise<MedalData> => (await read("medals")) as MedalData;
 export const petTalents = async (): Promise<TalentData> => (await read("petTalents")) as TalentData;
+export const obsidianData = async (): Promise<ObsidianData> => (await read("obsidian")) as ObsidianData;
+export const crystalData = async (): Promise<CrystalData> => (await read("crystals")) as CrystalData;
 export const extraTables = async (): Promise<ExtraTables> => (await read("tips/extras")) as ExtraTables;
 export const suitFacts = async (id: number): Promise<SuitFacts | undefined> => ((await read("tips/suits")) as Record<string, SuitFacts>)[id];
 /** The explanation of a pet skill. */

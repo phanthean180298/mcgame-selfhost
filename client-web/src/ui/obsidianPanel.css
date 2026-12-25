@@ -1,0 +1,19 @@
+.obsidian-field { background: radial-gradient(circle at 50% 45%, #2b2350, #120f26 75%); }
+.obsidian-field svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.obsidian-field polygon, .obsidian-small polygon { fill: rgb(120 110 170 / 14%); }
+.obsidian-field polygon.lit, .obsidian-small polygon.lit { fill: rgb(116 88 255 / 62%); }
+.obsidian-field polyline, .obsidian-small polyline { fill: none; stroke: #59557a; stroke-width: 4; }
+.obsidian-field polyline.lit, .obsidian-small polyline.lit { stroke: #8fe6ff; }
+.obsidian-area { border-radius: 50%; }
+.obsidian-corner { padding: 0; border: 2px solid #8a86a8; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #6a668a, #23203a 70%); cursor: pointer; }
+.obsidian-corner:hover:not(.lit) { border-color: #ffd700; }
+.obsidian-corner.lit { border-color: #d8f8ff; background: radial-gradient(circle at 35% 30%, #fff, #52c9ff 45%, #4433b8); box-shadow: 0 0 10px #62cfff; cursor: default; }
+.obsidian-corner:focus-visible, .obsidian-small:focus-visible { outline: 2px solid #ffd700; outline-offset: 2px; }
+.obsidian-whole { display: grid; place-items: center; border: 1px solid #7d78a4; border-radius: 8px; background: #1c1836; color: #b9b5d6; font-size: 11px; line-height: 1.2; text-align: center; }
+.obsidian-whole.lit { border-color: #ffd700; color: #ffd700; }
+.obsidian-small { padding: 4px; border: 1px solid #3c7f8c; border-radius: 8px; background: #14112a; color: #fff; cursor: pointer; }
+.obsidian-small svg { display: block; width: 100%; height: 66px; }
+.obsidian-small polyline { stroke-width: 8; }
+.obsidian-small span { font-size: 12px; }
+.obsidian-small[aria-pressed="true"] { border-color: #ffd700; background: #2a2452; }
+.obsidian-small.shut { opacity: .55; }
