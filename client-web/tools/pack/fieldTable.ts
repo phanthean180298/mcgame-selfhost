@@ -2,10 +2,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { TripleData } from "../../src/game/triple.ts";
+import type { TulaData } from "../../src/game/tula.ts";
 import type { Kinds } from "../../src/game/field.ts";
 import { Library } from "../../../client-demo/tools/original/pictures.ts";
 import { readMainMovie, readMovie } from "../../../client-demo/tools/original/swf.ts";
-import { language, literal, wordsIn, type Save } from "./eventParts.ts";
+import { language, literal, picture, wordsIn, type Save, type Share } from "./eventParts.ts";
 import { original, ROOT, rowsOf } from "./names.ts";
 
 interface Spot { readonly x: number; readonly y: number }
@@ -21,7 +22,8 @@ export function kindsOf(first: number, last: number): Kinds {
 }
 export const panelOf = (name: string): string => readFileSync(join(ROOT, `docs/client/view/view/compDragable/${name}.as`), "utf8");
 
-export function packFields(save: Save): void {
+export function packFields(save: Save, share: Share): void {
+  packTula(save, share);
   const [panel, words] = [panelOf("TripleTownPanel"), language()];
   const places = (name: string): TripleData["inside"] => Object.values(literal<Record<string, readonly Spot[]>>(panel, name)).map((row) => row.map(({ x, y }) => [x, y] as const));
   save("data/triple.json", JSON.stringify({
@@ -45,4 +47,23 @@ function packSigns(save: Save): void {
   if (!tag) throw new Error(`${SIGNS.program} is not in the program`);
   const art = new Library(readMovie(tag.body.subarray(6)));
   SIGNS.names.forEach((name, index) => save(`field/sign-${index + 1}.svg`, art.svg([...art.names].find(([known]) => known.endsWith(name))![1], 1)!.source));
+}
+/** Lists of the program that hold numbers and small sums. */
+function numbersIn<Shape>(source: string, name: string): Shape {
+  const found = new RegExp(`\\b${name}:(?:Array|Object) = ([\\[{][\\s\\S]*?[\\]}]);`).exec(source)?.[1];
+  if (!found) throw new Error(`${name} is not in the window`);
+  return JSON.parse(found.replace(/\b0x[0-9A-F]+\b/gi, (hex) => String(Number(hex))).replace(/\((-?\d+) \+ (\d+)\)/g, (_, one, two) => String(Number(one) + Number(two)))) as Shape;
+}
+const TULA_KINDS = [2145, 2162] as const;
+const TULA_PICTURES = [4130220000394, 4130220000396, 4130220000395];
+const tulaFights = (): Readonly<Record<string, string>> => Object.fromEntries(Object.entries(numbersIn<Record<string, readonly [number, number]>>(panelOf("DotaPanel"), "resCodeConfig")).map(([kind, [, look]]) => [kind, String(look)]));
+/** Looks that no table of people names. */
+export const fieldLooks = (): readonly string[] => Object.values(tulaFights());
+
+export function packTula(save: Save, share: Share): void {
+  const panel = panelOf("DotaPanel");
+  const sides = (name: string): Readonly<Record<string, readonly (readonly [number, number])[]>> => ({ 1: numbersIn(panel, `pointsA${name}`), 2: numbersIn(panel, `pointsB${name}`) });
+  const rules = [.../DOTA_PANEL\[36\] = (.*);/.exec(language())![1]!.matchAll(/"([^"]*)"/g)].map(([, part]) => part).join("").replaceAll("\\n", "\n").replace(/\n +/g, "\n").replace("分", "");
+  const [battle, rank, gifts] = TULA_PICTURES.map((code) => picture(code, share));
+  save("data/tula.json", JSON.stringify({ kinds: kindsOf(...TULA_KINDS), soldiers: sides(""), towers: sides("_tower"), centers: sides("_center"), grounds: sides("_recover"), fighting: tulaFights(), rules, pictures: [battle!, rank!, gifts!] } satisfies TulaData));
 }

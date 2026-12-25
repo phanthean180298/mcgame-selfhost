@@ -115,7 +115,7 @@ export function packEventTables(save: Save, share: Share): void {
   packRealm(save, share);
   packSeals(save, share);
   packPrayers(save);
-  packFields(save);
+  packFields(save, share);
   packGameRules(save);
   packPointShops(save);
   packTrueSoul(save, share);

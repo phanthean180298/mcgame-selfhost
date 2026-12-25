@@ -35,6 +35,7 @@ import { colorOf, prefixAt, PREFIXES } from "../../src/game/quality.ts";
 import { packShops } from "./shops.ts";
 import { packSmall } from "./small.ts";
 import { packStars } from "./stars.ts";
+import { fieldLooks } from "./fieldTable.ts";
 import { packEventTables } from "./eventTables.ts";
 import { resize, sharpen, sharpOf, trim, writeSources, type Cut } from "./sharp.ts";
 import { layOut } from "./sheet.ts";
@@ -426,6 +427,7 @@ export async function pack(args: readonly string[]): Promise<void> {
     ...PLAYERS,
     ...EFFECT_CODES,
     ...SHAPES,
+    ...fieldLooks(),
     ...rowsOf("TBL_PRS_SHOW").map(({ resCode }) => resCode!),
     ...rowsOf("TBL_NPC").filter(({ posMapId }) => !only || ids.has(posMapId!)).map(({ resCode }) => resCode!),
     ...rowsOf("TBL_SCENEITEM_TEMPLATE").filter(({ id }) => things.has(id)).map(({ resCode }) => resCode!),

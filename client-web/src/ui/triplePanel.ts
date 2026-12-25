@@ -1,5 +1,5 @@
 /** "Tiêu trừ khoái lạc" in the places of the original (TripleTownPanel): how it is played, and which group is ahead. */
-import "./triplePanel.css";
+import "./placeRow.css";
 import { placedOf, type TripleData } from "../game/triple.ts";
 import type { Session } from "../game/session.ts";
 import { attempt } from "./ask.ts";
