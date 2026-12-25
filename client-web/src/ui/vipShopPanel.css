@@ -1,35 +1,30 @@
 /* The shop for VIP. Every size is a dot of the original (original.ts). */
 .vip-shop [hidden] { display: none; }
-.vip-today, .vip-every { position: absolute; left: 14px; right: 14px; top: 64px; bottom: 14px; }
-.vip-offers { display: grid; grid-template-columns: repeat(2, 172px); gap: 5px 6px; }
-.vip-offer { position: relative; height: 80px; }
-.vip-offer .slot { position: absolute; left: 9px; top: 9px; }
-.vip-offer b { position: absolute; left: 51px; right: 8px; top: 9px; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 11.5px; line-height: 1.2; }
-.vip-offer .price { position: absolute; left: 10px; bottom: 10px; color: #ffdf71; font-size: 11px; font-weight: 800; white-space: nowrap; }
-.vip-offer .price s { color: #cfd6cf; font-weight: 600; }
-.vip-offer .btn { position: absolute; right: 8px; bottom: 8px; }
-.vip-shop .vip-buyers { position: absolute; left: 358px; right: 0; top: 0; height: 250px; padding: 10px; }
-.vip-buyers h3 { margin: 0 0 6px; color: #ffdf71; font-size: 13px; text-align: center; }
-.vip-buyers .scroll { height: 205px; font-size: 11.5px; line-height: 1.35; }
-.vip-time { position: absolute; left: 4px; bottom: 5px; color: #ffdf71; font-size: 12px; }
-.vip-today > .btn { position: absolute; right: 0; bottom: 0; }
+.vip-shop > .well { left: 10px; top: 65px; width: 570px; height: 305px; }
+.vip-offers { position: absolute; left: 10px; top: 10px; }
+.vip-offer .slot.sold { filter: grayscale(1) opacity(0.6); }
+.vip-shop .vip-buyers { position: absolute; left: 365px; top: 10px; width: 200px; height: 285px; }
+.vip-buyers .scroll { position: absolute; left: 2px; top: 30px; width: 196px; height: 250px; padding: 2px; background: #0f3042; font-size: 12px; line-height: 16px; }
+.vip-buyers p { color: #fff4b4; }
+.vip-buyers p b:first-child { color: #ff9c00; }
+.vip-buyers [data-quality="green"] { color: var(--q-green); }
+.vip-buyers [data-quality="blue"] { color: var(--q-blue); }
+.vip-buyers [data-quality="purple"] { color: var(--q-purple); }
+.vip-buyers [data-quality="orange"] { color: var(--q-orange); }
 .vip-shop .vip-none { padding: 20px; font-size: 13px; line-height: 1.45; }
-.vip-list { position: relative; height: 235px; }
-.vip-good { cursor: default; }
-.vip-good .slot { position: absolute; left: 4px; top: 4.5px; }
-.vip-words { position: absolute; left: 42px; right: 4px; top: 3px; bottom: 3px; display: flex; flex-direction: column; justify-content: center; line-height: 1.12; }
-.vip-words b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 10.5px; }
-.vip-words .price { color: #ffdf71; font-size: 10.5px; font-weight: 800; }
-.vip-every .pager { position: absolute; left: 206px; top: 238px; }
-.vip-every > .soft { position: absolute; left: 4px; bottom: 6px; font-size: 11.5px; }
-.vip-every > .btn { position: absolute; right: 0; bottom: 0; }
+.vip-list { position: absolute; left: 10px; top: 10px; }
+.vip-every .pager { position: absolute; left: 210px; top: 242px; }
 
 @media (max-width: 560px) {
-  .vip-offers { grid-template-columns: repeat(2, 158px); }
-  .vip-shop .vip-buyers { left: 0; top: 262px; bottom: 34px; height: auto; }
-  .vip-buyers .scroll { height: calc(100% - 22px); }
-  .vip-list { left: 23px; height: 425px; }
-  .vip-every .pager { left: 86px; top: 427px; }
-  .vip-every > .soft { bottom: 32px; }
+  .vip-shop > .well { width: 330px; height: 525px; }
+  .vip-offers { left: 4px; transform: scale(0.92); transform-origin: 0 0; }
+  .vip-shop .vip-buyers { left: 10px; top: 244px; width: 310px; height: 238px; }
+  .vip-buyers .line { left: 103px !important; }
+  .vip-buyers .scroll { width: 306px; height: 200px; }
+  .vip-today > .line { top: 490px !important; }
+  .vip-today > .btn { left: 255px !important; top: 490px !important; }
+  .vip-list { left: 37px; }
+  .vip-every .pager { left: 90px; top: 438px; }
+  .vip-every > .line { left: 2px !important; top: 464px !important; width: 326px !important; font-size: 12px !important; }
+  .vip-every > .btn { left: 115px !important; top: 492px !important; }
 }
-.vip-shop .tabs button { width: auto; padding-inline: 10px; }

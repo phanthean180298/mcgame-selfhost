@@ -6,7 +6,8 @@ import { bossesOf } from "./bosses.ts";
 import { fileOf, pathOf } from "./names.ts";
 import { vipGoods } from "./shops.ts";
 
-const PICTURE_CODES = { "attendance-lucky": "4130220000880", "attendance-surprise": "4130220000881", "attendance-ring": "4130220000884", "bosses": "4130220000490" } as const;
+const PICTURE_CODES = { "attendance-lucky": "4130220000880", "attendance-surprise": "4130220000881", "attendance-ring": "4130220000884", "bosses": "4130220000490", "bosses-left": "4130220000491", "attendance-paper": "4130220000883", "attendance-back": "4130220000882",
+  ...Object.fromEntries(["885", "886", "887", "888", "889", "890", "891", "892", "896", "895"].map((code, digit) => [`day-${digit}`, `4130220000${code}`])) } as const;
 
 export function packEvents(): number {
   const folder = join(PICTURES, "art/events");

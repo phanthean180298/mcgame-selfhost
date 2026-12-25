@@ -4,10 +4,11 @@ import { bossesIn, chanceOf, handbookOf, waitWords, type Boss } from "../src/gam
 const HOUR = 3_600_000;
 const boss = (id: number, level: number, news: Partial<Boss> = {}): Boss => ({ id, name: `Boss ${id}`, level, look: "", hue: 0, times: 2, rest: 0, award: "", ...news });
 const high = boss(2262, 95, { times: 0, rest: 8 * HOUR });
-const book = handbookOf({ total: 16, t: 100 * HOUR, data: { n: 3, data: { 2204: { d: "11|25|5", n: 1 }, 2205: { d: "11|25|5", n: 2 }, 2262: { t: 95 * HOUR } } } });
+const book = handbookOf({ total: 16, t: 100 * HOUR, data: { n: 3, data: { 2204: { d: "11|25|5", n: 1 }, 2205: { d: "11|25|5", n: 2 }, 2262: { t: 95 * HOUR } }, dfd: { 2204: 2204 } } });
 
 test("the handbook tells how many fights are left, and never fewer than none", () => {
   expect(book.left).toBe(13);
+  expect([...book.quick]).toEqual([2204]);
   expect(handbookOf({ total: 16, t: 1, data: { n: 20, data: {} } }).left).toBe(0);
   expect(() => handbookOf({})).toThrow();
 });
@@ -30,5 +31,5 @@ test("groups follow the original", () => {
   expect(ids(8, 70)).toEqual([4]);
 });
 test("waiting is told in the largest unit", () => {
-  expect([waitWords(7.2 * HOUR), waitWords(90_000), waitWords(1500)]).toEqual(["8 giờ", "2 phút", "2 giây"]);
+  expect([waitWords(7.2 * HOUR), waitWords(90_000), waitWords(1500)]).toEqual(["8H", "2m", "2s"]);
 });

@@ -7,13 +7,15 @@ import { make } from "./dom.ts";
 const FRONT = "0-0";
 const SHARP = 2;
 const [FOOT, TALLEST] = [0.9, 0.78];
+/** How much larger than on the map a figure is at most. */
+const LARGEST = 1.2;
 
 async function load(src: string): Promise<HTMLImageElement> {
   const picture = Object.assign(new Image(), { src });
   await picture.decode();
   return picture;
 }
-async function draw(canvas: HTMLCanvasElement, name: string, isWanted: () => boolean): Promise<void> {
+async function draw(canvas: HTMLCanvasElement, name: string, largest: number, isWanted: () => boolean): Promise<void> {
   const answer = await fetch(await sheetFile(name));
   if (!answer.ok) throw new Error(`${name} has not been packed`);
   const { pictures, pages, frames, parts, foot } = (await answer.json()) as Packed;
@@ -27,7 +29,7 @@ async function draw(canvas: HTMLCanvasElement, name: string, isWanted: () => boo
   const [left, right] = [Math.min(...corners.map(([x]) => x)), Math.max(...corners.map(([x]) => x))];
   const [top, bottom] = [Math.min(...corners.map(([, y]) => y)), Math.max(...corners.map(([, y]) => y))];
   const [footX, footY] = foot ?? [(left + right) / 2, bottom];
-  const zoom = Math.min(SHARP * 1.2, (canvas.height * TALLEST) / (footY - top), canvas.width / (2 * Math.max(footX - left, right - footX)));
+  const zoom = Math.min(SHARP * largest, (canvas.height * TALLEST) / (footY - top), canvas.width / (2 * Math.max(footX - left, right - footX)));
   const pen = canvas.getContext("2d")!;
   pen.clearRect(0, 0, canvas.width, canvas.height);
   for (const [picture, a, b, c, d, x, y, alpha] of placed) {
@@ -45,7 +47,7 @@ async function draw(canvas: HTMLCanvasElement, name: string, isWanted: () => boo
 export class Figure {
   readonly view: HTMLCanvasElement;
   private shown = "";
-  constructor(width: number, height: number) {
+  constructor(width: number, height: number, private readonly largest = LARGEST) {
     this.view = Object.assign(make("canvas", "figure"), { width: width * SHARP, height: height * SHARP });
     Object.assign(this.view.style, { width: `${width}px`, height: `${height}px` });
     this.view.ariaHidden = "true";
@@ -57,6 +59,6 @@ export class Figure {
     this.view.getContext("2d")!.clearRect(0, 0, this.view.width, this.view.height);
     this.view.style.filter = hue ? `hue-rotate(${hue}deg)` : "";
     const name = sheetOf(look);
-    if (name) draw(this.view, name, () => this.shown === key).catch((error: unknown) => { if (this.shown === key) this.shown = ""; console.warn(String(error)); });
+    if (name) draw(this.view, name, this.largest, () => this.shown === key).catch((error: unknown) => { if (this.shown === key) this.shown = ""; console.warn(String(error)); });
   }
 }

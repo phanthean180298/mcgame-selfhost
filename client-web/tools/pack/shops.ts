@@ -31,7 +31,7 @@ function goodOf(slot: Row, items: Templates, equipment: Templates): Good | undef
   const prices = pricesOf(slot, isEquipment ? undefined : row);
   if (!row || prices.length === 0) return undefined;
   const bonuses = isEquipment ? BONUSES.map(([prop, amount]) => [count(row[prop]), count(row[amount])] as const).filter(([prop, amount]) => prop > 0 && amount > 0) : [];
-  return [Number(slot.id), isEquipment ? 1 : 0, Number(slot.itemId), prices, slot.gt === "1" ? 1 : 0, Math.max(0, Math.ceil(count(slot.quality) / QUALITY_STEP)), bonuses];
+  return [Number(slot.id), isEquipment ? 1 : 0, Number(slot.itemId), prices, slot.gt === "1" ? 1 : 0, Math.max(0, Math.ceil(count(slot.quality) / QUALITY_STEP), isEquipment ? count(row.color) : 0), bonuses];
 }
 /** A quarter of the price, or 1 for what costs gold, and never more than the cheapest silver price of any shop. */
 export function salesOf(templates: Templates, slots: readonly Row[], isEquipment: boolean): Readonly<Record<string, number>> {

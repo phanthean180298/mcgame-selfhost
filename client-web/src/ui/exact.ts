@@ -1,0 +1,77 @@
+/** Words and buttons exactly where the original has them. Words too long for their place are drawn smaller instead of being cut. */
+import "./exact.css";
+import { make } from "./dom.ts";
+import { button, slot, type ButtonKind, type Item } from "./frame.ts";
+import { at } from "./original.ts";
+
+/** Left, top, width and height, in dots of the original. */
+export type Spot = readonly [left: number, top: number, width: number, height: number];
+export interface Look { readonly size?: number; readonly color?: string; readonly align?: "left" | "center" | "right"; readonly tag?: "p" | "h3" | "b" | "span" }
+const SIZE = 12;
+const LEAST = 7;
+/** The empty rim of a text of the original at the left and at the right together. */
+const RIM = 4;
+const MEASURE = 100;
+
+let pen: CanvasRenderingContext2D | null | undefined;
+export const fitting = (size: number, wide: number, place: number): number => (wide <= 0 ? size : Math.max(LEAST, Math.min(size, Math.floor((size * place * 10) / wide) / 10)));
+function fit(words: string, size: number, place: number): number {
+  pen ??= document.createElement("canvas").getContext("2d");
+  if (!pen) return size;
+  pen.font = `700 ${MEASURE}px "Nunito", sans-serif`;
+  const wide = Math.max(0, ...words.split("\n").map((line) => pen!.measureText(line).width));
+  return fitting(size, (wide * size) / MEASURE, place - RIM);
+}
+export function fill(element: HTMLElement, words: string, width: number, size = SIZE): void {
+  element.textContent = words;
+  element.style.fontSize = `${fit(words, size, width)}px`;
+}
+/** One line of words. */
+export function line(words: string, [left, top, width, height]: Spot, { size = SIZE, color, align = "left", tag = "span" }: Look = {}): HTMLElement {
+  const element = at(make(tag, `line ${align}`), left, top, width, height);
+  if (color) element.style.color = color;
+  fill(element, words, width, size);
+  return element;
+}
+/** Words over several lines. */
+export function lines(words: string, [left, top, width, height]: Spot, color?: string): HTMLElement {
+  const element = at(make("p", "lines", words), left, top, width, height);
+  if (color) element.style.color = color;
+  return element;
+}
+export function press(words: string, [left, top, width, height]: Spot, kind: ButtonKind | "stone", done: () => void, size = SIZE): HTMLButtonElement {
+  const element = at(button("", kind === "stone" ? "plain" : kind, done), left, top, width, height);
+  element.classList.add("exact");
+  if (kind === "stone") element.classList.add("stone");
+  fill(element, words, width, size);
+  return element;
+}
+/** One of several, or on and off: the box with its name beside it. */
+export function box(words: string, [left, top, width, height]: Spot, isOn: boolean, done: () => void, size = SIZE): HTMLButtonElement {
+  const element = at(make("button", "tick exact"), left, top, width, height);
+  element.type = "button";
+  element.ariaPressed = String(isOn);
+  fill(element, words, width - 19, size);
+  element.addEventListener("click", done);
+  return element;
+}
+/** Makes a row of tabs stand where the original has it, each tab as wide as there. */
+export function tabsAt(row: HTMLElement, left: number, top: number, widths: readonly number[]): HTMLElement {
+  row.classList.add("exact");
+  [...row.querySelectorAll<HTMLElement>("button")].forEach((tab, index) => {
+    const width = widths[index]!;
+    tab.style.width = `${width}px`;
+    fill(tab, tab.textContent, width);
+  });
+  return at(row, left, top);
+}
+/** The small coins beside a price. Silver of both kinds together has a picture of its own. */
+export type Coin = "gold" | "goldBind" | "money" | "moneyBind" | "silver";
+export const price = (count: string, left: number, top: number, coin: Coin): readonly HTMLElement[] =>
+  [at(make("i", `cash ${coin}`), left, top + 1, 16, 14), line(count, [left + 17, top - 1, 70, 18], { size: 10 })];
+/** One thing on sale: its picture, its name in the colour of its worth, and the price below. */
+export function goodAt(item: Item, count: string, coin: Coin, left: number, top: number): HTMLElement {
+  const name = line(item.name, [36, 2, 83, 18]);
+  name.dataset.quality = item.quality;
+  return at(make("div", "plate good", at(slot(item), 4, 4, 34, 34), name, ...price(count, 32, 22, coin)), left, top, 120, 41);
+}

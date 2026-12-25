@@ -5,7 +5,7 @@ import type { Session } from "./session.ts";
 
 /** A common boss can be fought some times a day, a high one again after a rest. */
 export interface Boss { readonly id: number; readonly name: string; readonly level: number; readonly look: string; readonly hue: number; readonly times: number; readonly rest: number; readonly award: string }
-export interface Handbook { readonly left: number; readonly fought: Readonly<Record<string, number>>; readonly foughtAt: Readonly<Record<string, number>>; readonly now: number }
+export interface Handbook { readonly left: number; readonly fought: Readonly<Record<string, number>>; readonly foughtAt: Readonly<Record<string, number>>; readonly now: number; readonly quick: ReadonlySet<number> }
 export interface Chance { readonly isOpen: boolean; readonly times: number; readonly wait: number }
 
 /** Bosses farther below the player are left out of the first list, as in the original. */
@@ -15,10 +15,10 @@ const LEVELS: readonly (readonly [from: number, to: number])[] = [[0, 49], [50, 
 
 export function handbookOf(value: Value | undefined): Handbook {
   const { total, t, data } = dict(value);
-  const { n, data: each } = dict(data);
+  const { n, data: each, dfd } = dict(data);
   if (t === undefined) throw new Error("Chưa đọc được Sổ Tay Ma Thú.");
   const read = (key: string): Readonly<Record<string, number>> => Object.fromEntries(Object.entries(dict(each)).map(([id, one]) => [id, Number(dict(one)[key] ?? 0)]));
-  return { left: Math.max(0, Number(total ?? 0) - Number(n ?? 0)), fought: read("n"), foughtAt: read("t"), now: Number(t) };
+  return { left: Math.max(0, Number(total ?? 0) - Number(n ?? 0)), fought: read("n"), foughtAt: read("t"), now: Number(t), quick: new Set(Object.values(dict(dfd)).map(Number)) };
 }
 export const readHandbook = async (session: Session): Promise<Handbook> => handbookOf(await session.ask("bossDailyGetData"));
 
@@ -39,5 +39,6 @@ export function chanceOf(boss: Boss, { fought, foughtAt, now }: Handbook, passed
   return { isOpen: times > 0, times, wait: 0 };
 }
 const [SECOND, MINUTE, HOUR] = [1000, 60_000, 3_600_000];
+/** The short words of the original for how long a boss still rests. */
 export const waitWords = (wait: number): string =>
-  wait >= HOUR ? `${Math.ceil(wait / HOUR)} giờ` : wait >= MINUTE ? `${Math.ceil(wait / MINUTE)} phút` : `${Math.ceil(wait / SECOND)} giây`;
+  wait >= HOUR ? `${Math.ceil(wait / HOUR)}H` : wait >= MINUTE ? `${Math.ceil(wait / MINUTE)}m` : `${Math.ceil(wait / SECOND)}s`;
