@@ -167,3 +167,8 @@ Truyền Nhân Naga (Kỳ Kỳ), Sinh Mệnh Luân Hồi (Burin), Huyết Mê (K
 - Theo bản gốc: thứ 7, 19:00-20:00, cấp 50, bản đồ 42 (bảng gốc ghi cả bản đồ 14, nơi Ác Linh thoát ra).
 - Chưa có nguồn: 12 Ác Linh, hồi sau 1 phút, 5 quái 513 mỗi trận.
 - **Để trống:** kinh nghiệm thưởng thêm và nguyên liệu; hiện chỉ nhận phần của chính trận đánh.
+
+**Kĩ năng có chữ nhưng không có số (thử trong game 25/12)**
+
+- Phá Toái, Vô Song Chiến Quỷ: "debuff càng nhiều, sát thương càng cao" và phần hồi máu khi hạ mục tiêu không ghi số, nên chưa có tác dụng.
+- Tự Nhiên Thuẫn: phần hồi máu mỗi lượt không ghi số, nên chưa hồi; phần tăng phòng ngự vẫn chạy.

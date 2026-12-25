@@ -173,3 +173,30 @@ func TestGuardShieldStopsThreeHitsEachRound(t *testing.T) {
 		}
 	}
 }
+
+func TestGapSkillNeedsADefendingOrWeakenedTarget(t *testing.T) {
+	cases := map[string]struct {
+		open func(*TurnProcessor, *Participant)
+		hits bool
+	}{
+		"nothing": {func(*TurnProcessor, *Participant) {}, false},
+		"good state": {func(_ *TurnProcessor, p *Participant) {
+			p.timedBuffs = []timedBuff{{rule: &BuffRule{Good: true}, until: 9}}
+		}, false},
+		"bad state":  {func(_ *TurnProcessor, p *Participant) { p.timedBuffs = []timedBuff{{rule: &BuffRule{}, until: 9}} }, true},
+		"on defence": {func(tp *TurnProcessor, p *Participant) { tp.defendingIDs = map[string]bool{p.ID: true} }, true},
+		"cannot move": {func(tp *TurnProcessor, p *Participant) {
+			tp.statusManager.AddEffect(p.ID, NewStatusEffect(StatusDizzy, 2, 0, "a"))
+		}, true},
+	}
+	for name, tc := range cases {
+		tp, caster, target := skillBattle(strikeInfo(SkillRule{MinRate: 3.81, MaxRate: 3.81, NeedsGap: true}, nil))
+		tc.open(tp, target)
+		for range 20 {
+			cast(tp, caster, "b")
+		}
+		if hit := target.CurrentHP < testHP; hit != tc.hits {
+			t.Errorf("%s: hit %v, want %v", name, hit, tc.hits)
+		}
+	}
+}

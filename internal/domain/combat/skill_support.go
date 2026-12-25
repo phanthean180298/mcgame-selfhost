@@ -4,6 +4,7 @@ package combat
 
 import (
 	"math/rand"
+	"slices"
 
 	"mcgame-server/internal/domain/skill"
 )
@@ -138,4 +139,11 @@ func (tp *TurnProcessor) cleanse(p *Participant, count int, only map[StatusEffec
 	icons := p.loseBuff(func(b timedBuff) bool { return gone[b.rule.ID] })
 	tp.statusManager.cleanse(p.ID, count-len(bad), only, shown)
 	return icons
+}
+
+func (tp *TurnProcessor) hasGap(target *Participant) bool {
+	if tp.defendingIDs[target.ID] || !tp.statusManager.CanAct(target.ID) {
+		return true
+	}
+	return slices.ContainsFunc(target.timedBuffs, func(b timedBuff) bool { return !b.rule.Good })
 }

@@ -17,6 +17,7 @@ func TestParseSkillText(t *testing.T) {
 		"rate":            {gamedataTypeMagicBullet, "Khống chế không khí tạo thành 1 long quyển phong, tạo thành 150% sát thương ma pháp công kích cho 3 mục tiêu.", combat.SkillRule{MinRate: 1.5, MaxRate: 1.5}},
 		"life and a stun": {gamedataTypeClose, "Gây 45% tổng lượng HP sát thương lên kẻ địch,sau đó bị tê liệt 1 lượt", combat.SkillRule{TargetMaxHP: 45, TargetMaxHPLow: 45, SelfStun: 1}},
 		"heal":            {gamedataTypeMagicHeal, "Tăng 35% lượng HP", combat.SkillRule{HealHP: 35}},
+		"needs a gap":     {gamedataTypeClose, "Nếu mục tiêu đang phòng ngự hoặc ở trạng thái debuff thì sẽ tạo sát thương vật lý là 381%. Debuff càng nhiều, sát thương càng cao. Nếu mục tiêu không phòng ngự hoặc không có\n debuff thì kỹ năng vô hiệu, khi đánh mục tiêu gần chết sẽ khôi phục 1 lượng HP", combat.SkillRule{MinRate: 3.81, MaxRate: 3.81, NeedsGap: true}},
 		"kill":            {gamedataTypeMagic, "Có 80% xác suất tiêu diệt ngay mục tiêu", combat.SkillRule{KillChance: 80}},
 	}
 	for name, tc := range cases {

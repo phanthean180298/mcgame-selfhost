@@ -59,6 +59,7 @@ var (
 	stateCost    = regexp.MustCompile(`(?:tiêu hao|giảm) (\d+)% (?:điểm |giới hạn )?((?:mp và hp|hp|mp)) để`)
 	executeWords = regexp.MustCompile(`chí mạng đối với mục tiêu có lượng hp nhỏ hơn (\d+)%`)
 	floorLife    = regexp.MustCompile(`không đủ (\d+) thì sẽ bị trừ (\d+)`)
+	gapWords     = regexp.MustCompile(`không phòng ngự hoặc không (?:có debuff|bị khống chế),? (?:thì )?kỹ năng`)
 	bossWords    = regexp.MustCompile(`hiệu quả giảm[^.]{0,20}boss`)
 )
 
@@ -134,7 +135,7 @@ func onlyState(rule combat.SkillRule, text string) combat.SkillRule {
 
 func parseSkillText(kind int, description string) combat.SkillRule {
 	text := tidyText(description)
-	rule := combat.SkillRule{BossWeaker: bossWords.MatchString(text)}
+	rule := combat.SkillRule{BossWeaker: bossWords.MatchString(text), NeedsGap: gapWords.MatchString(text)}
 	heals := kind == gamedataTypeMagicHeal || kind == gamedataTypeFuncRecover
 	for _, p := range percentsOf(text) {
 		if heals {

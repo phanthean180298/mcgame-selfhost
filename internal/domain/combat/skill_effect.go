@@ -60,6 +60,9 @@ func (tp *TurnProcessor) strike(actor, target *Participant, sk *skill.SkillTempl
 	if rule == nil {
 		return CalculateDamageWithPosition(attacker, defender, sk, accuracy)
 	}
+	if rule.NeedsGap && !tp.hasGap(target) {
+		return &DamageResult{IsMiss: true}
+	}
 	rated := *sk
 	rated.Multiplier = tp.between(rule.MinRate, rule.MaxRate)
 	result := CalculateDamageWithPosition(attacker, defender, &rated, accuracy)

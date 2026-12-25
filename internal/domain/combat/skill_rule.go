@@ -41,6 +41,7 @@ type SkillRule struct {
 	HealSP     int
 	Revive     bool
 	BossWeaker bool
+	NeedsGap   bool
 }
 
 func (r SkillRule) Hurts() bool {

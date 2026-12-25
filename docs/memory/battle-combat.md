@@ -119,7 +119,11 @@ The data keeps the numbers of a skill only in its description and in its buff ro
 
 Assumptions where the texts are silent: a text without a number hits with 100% of the attack and heals 100% of the healing power; HP percent damage on a boss is capped by the caster's own HP; "giảm hiệu quả với boss" halves the effect.
 
-Check of every pet skill: `MCGAME_SKILL_DUMP=<folder with skill.json and buff.json> go test ./internal/application/combat` writes `matrix.txt` there. 1,484 active skills ran: 906 strike, and only 4 differ from the first percent of the text (all four speak of more than one share). Not tried in the game client yet.
+Check of every pet skill: `MCGAME_SKILL_DUMP=<folder with skill.json and buff.json> go test ./internal/application/combat` writes `matrix.txt` there. 1,484 active skills ran: 906 strike, and only 4 differ from the first percent of the text (all four speak of more than one share).
+
+Tried in the game on 2026-12-25 (commit 20776b2, five palace fights of admin2 with Loni, Y Tá MM and Kim Hổ): the strikes of 100%, 155% and 250%, the flat 180 of Cửu Thiên Huyền Lôi, sleep and stun, poison (1.5 times the magic attack, three turns), the 30% of Thanh Phong Phục Sinh, and Miễn Tử once per battle all matched the texts. Not tried: Ái Tâm shield against magic, and the healing of Tự Nhiên Thuẫn, which has no number in the original and does nothing yet.
+
+`SkillRule.NeedsGap`: Phá Toái (1098 to 1715, 10201 to 10210) and Vô Song Chiến Quỷ miss unless the target defends, cannot act, or holds a bad state. Open: "vô hiệu với BOSS" of Khóa Linh Hồn and Xích Thú is not read yet.
 
 ## Limits seen with peak characters (2026-12-25)
 
