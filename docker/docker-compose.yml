@@ -639,6 +639,8 @@ services:
       - SUPABASE_INTERNAL_URL=http://api-gw:8000
       - SUPABASE_SERVICE_ROLE_KEY=${SERVICE_ROLE_KEY}
       - ADMIN_SECRET=${ADMIN_DASHBOARD_SECRET:-}
+      - ADMIN_TWO_STEP=${ADMIN_TWO_STEP:-on}
+      - GAME_SERVER_ENVIRONMENT=${GAME_SERVER_ENVIRONMENT:-production}
 
   redis:
     container_name: mcgame-redis

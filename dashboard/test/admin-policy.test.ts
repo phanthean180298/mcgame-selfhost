@@ -7,6 +7,7 @@ import {
     getPlayerActionRule,
     hasRole,
     isSameOriginRequest,
+    isTwoStepOff,
     normalizeReason,
     parseAdminRole,
     roleRequiresMfa,
@@ -29,6 +30,18 @@ test("an unknown role is not a role", () => {
 
 test("only operator and owner need two-step verification", () => {
     assert.deepEqual(ADMIN_ROLES.filter(roleRequiresMfa), ["operator", "owner"])
+})
+
+test("two-step sign-in can only be turned off on a development stack", () => {
+    assert.equal(isTwoStepOff("off", "development"), true)
+    for (const [setting, environment] of [
+        [undefined, "development"],
+        ["on", "development"],
+        ["off", "production"],
+        ["off", undefined],
+    ]) {
+        assert.equal(isTwoStepOff(setting, environment), false)
+    }
 })
 
 test("dangerous actions need a reason and the right role", () => {

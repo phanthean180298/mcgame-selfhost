@@ -14,7 +14,7 @@ import {
     MIN_RANDOM_CODE_LENGTH,
 } from "@/lib/gift-code-format"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { createClient } from "@/lib/supabase/server"
+import { createOperatorClient } from "@/lib/server/operator-db"
 import { withAdmin } from "@/lib/server/with-admin"
 
 type GiftCodeGenerateSpec = {
@@ -139,7 +139,7 @@ type DbItemTemplateRow = {
     name: string
 }
 
-type SupabaseClient = Awaited<ReturnType<typeof createClient>>
+type SupabaseClient = Awaited<ReturnType<typeof createOperatorClient>>
 
 const defaultGiftCodeListLimit = 50
 const maxGiftCodeListLimit = 200
@@ -740,7 +740,7 @@ async function handleGet(request: NextRequest) {
     const limit = parseInteger(limitParam, defaultGiftCodeListLimit)
 
     try {
-        const supabase = await createClient()
+        const supabase = await createOperatorClient()
         const items = await listCampaigns(supabase, limit)
         return NextResponse.json({ ok: true, items })
     } catch (error) {
@@ -805,7 +805,7 @@ async function handlePatch(request: NextRequest) {
     }
 
     try {
-        const supabase = await createClient()
+        const supabase = await createOperatorClient()
         const now = new Date().toISOString()
         const nextStatus = active ? 1 : 0
 
@@ -933,7 +933,7 @@ async function handlePut(request: NextRequest) {
             ? resolveGiftCodeValues(explicitCodes, payload.generate)
             : []
 
-        const supabase = await createClient()
+        const supabase = await createOperatorClient()
         const rewards = await validateGiftCodeItemRewards(compiledRewards)
 
         const { data: existingCampaign, error: existingError } = await supabase
@@ -1157,7 +1157,7 @@ async function handleDelete(request: NextRequest) {
     }
 
     try {
-        const supabase = await createClient()
+        const supabase = await createOperatorClient()
 
         const { data: existingCampaign, error: existingError } = await supabase
             .from("giftcode_campaigns")
@@ -1310,7 +1310,7 @@ async function handlePost(request: NextRequest) {
             payload.generate
         )
 
-        const supabase = await createClient()
+        const supabase = await createOperatorClient()
         const rewards = await validateGiftCodeItemRewards(compiledRewards)
 
         const now = new Date().toISOString()

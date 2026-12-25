@@ -20,6 +20,14 @@ export function roleRequiresMfa(role: AdminRole): boolean {
     return MFA_ROLES.includes(role)
 }
 
+/** Two-step sign-in is on unless a development stack turns it off; any other environment ignores the setting. */
+export function isTwoStepOff(
+    setting: string | undefined,
+    environment: string | undefined
+): boolean {
+    return setting === "off" && environment === "development"
+}
+
 export function isSafeMethod(method: string): boolean {
     return SAFE_METHODS.includes(method.toUpperCase())
 }

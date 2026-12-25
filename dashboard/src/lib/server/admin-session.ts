@@ -2,6 +2,7 @@ import { createHash } from "crypto"
 
 import { type AdminSession, getAdminSecret } from "@/lib/admin-auth"
 import { parseAdminRole, roleRequiresMfa } from "@/lib/admin/policy"
+import { twoStepOff } from "@/lib/server/two-step"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 
@@ -63,7 +64,11 @@ async function lookUpAccess(
 
     const role = parseAdminRole(data?.role)
     if (!role) return { status: "forbidden" }
-    if (roleRequiresMfa(role) && readAssuranceLevel(token) !== "aal2") {
+    if (
+        roleRequiresMfa(role) &&
+        !twoStepOff() &&
+        readAssuranceLevel(token) !== "aal2"
+    ) {
         return { status: "mfa_required" }
     }
 
