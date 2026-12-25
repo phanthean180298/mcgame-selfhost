@@ -11,6 +11,8 @@ import { itemRow, potions, skillBook, skillRow } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button, panel, slot, tabs, type Item } from "./frame.ts";
 import { see } from "./itemView.ts";
+import { skillTip, thingTip } from "./tips.ts";
+import { sample } from "./bench.ts";
 
 /** Skills one can use in a fight have this kind. */
 const USABLE = 1;
@@ -62,11 +64,11 @@ export class QuickBar {
       if (!saved) return { quick: undefined, item: undefined };
       if (saved.kind === "item") {
         const row = await itemRow(false, saved.id);
-        return { quick: saved, item: { name: row?.[0] ?? "", picture: row?.[1] ? `/art/icons/${row[1]}` : "", quality: "common", count: session.pileOf(saved.id).count } };
+        return { quick: saved, item: { name: row?.[0] ?? "", picture: row?.[1] ? `/art/icons/${row[1]}` : "", quality: "common", count: session.pileOf(saved.id).count, ...(row ? { tip: () => thingTip(session.pileOf(saved.id).thing ?? sample(false, saved.id), row, row[0], "common") } : {}) } };
       }
       const id = await this.nowOf(saved.id);
       const row = await skillRow(id);
-      return { quick: { kind: "skill", id }, item: { name: row?.[0] ?? "", picture: row?.[1] ? `/art/icons/${row[1]}` : "", quality: "common", count: 1 } };
+      return { quick: { kind: "skill", id }, item: { name: row?.[0] ?? "", picture: row?.[1] ? `/art/icons/${row[1]}` : "", quality: "common", count: 1, tip: () => skillTip(id) } };
     }));
     if (turn !== this.turn) return;
     this.shown = all.map(({ quick }) => quick);
@@ -85,7 +87,9 @@ export class QuickBar {
     const long = (): void => { wasLong = true; this.pick(index); };
     const element = slot(item, () => { if (!wasLong) this.press(index); wasLong = false; });
     element.append(make("small", "", String((index + 1) % ROW)));
-    element.title = item ? `${item.name} (nhấn giữ hoặc bấm chuột phải để đổi)` : "Bấm để đặt chiêu hoặc vật phẩm";
+    /** A long press changes the place, so it shows no tip here. */
+    element.dataset.holds = "";
+    if (!item) element.title = "Bấm để đặt chiêu hoặc vật phẩm";
     element.classList.toggle("none", item?.count === 0);
     element.addEventListener("contextmenu", (event) => { event.preventDefault(); if (!wasLong) this.pick(index); });
     element.addEventListener("pointerdown", ({ pointerType }) => { wasLong = false; if (pointerType !== "mouse") held = window.setTimeout(long, LONG_PRESS); });
@@ -129,9 +133,9 @@ export class QuickBar {
   }
   private async fill(skills: HTMLElement, things: HTMLElement, put: (quick: Quick) => void): Promise<void> {
     const { session } = this;
-    const named = (item: Item, quick: Quick): HTMLElement => { const element = slot(item, () => put(quick)); element.title = item.name; return element; };
+    const named = (item: Item, quick: Quick): HTMLElement => slot(item, () => put(quick));
     const known = await Promise.all(session.learned.map(async ({ id }) => ({ id, row: await skillRow(id) })));
-    const usable = known.flatMap(({ id, row }) => (row?.[2] === USABLE ? [named({ name: row[0], picture: row[1] ? `/art/icons/${row[1]}` : "", quality: "common", count: 1 }, { kind: "skill", id })] : []));
+    const usable = known.flatMap(({ id, row }) => (row?.[2] === USABLE ? [named({ name: row[0], picture: row[1] ? `/art/icons/${row[1]}` : "", quality: "common", count: 1, tip: () => skillTip(id) }, { kind: "skill", id })] : []));
     skills.replaceChildren(...(usable.length > 0 ? usable : [make("p", "", "Chưa có chiêu chủ động nào.")]));
     const drinks = await potions();
     const kinds = new Map([...lying(session.things, Places.bag).values()].filter(({ equipment }) => !equipment).map((thing) => [thing.template, thing]));

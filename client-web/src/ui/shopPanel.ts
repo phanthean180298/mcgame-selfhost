@@ -7,6 +7,7 @@ import { attempt, countInput } from "./ask.ts";
 import { number, shops } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button } from "./frame.ts";
+import { hint } from "./hover.ts";
 import { explain, see, type Seen } from "./itemView.ts";
 import { at, dropWindow, originalWindow, pager, showWindow, tick, tipOf } from "./original.ts";
 
@@ -160,7 +161,7 @@ export class ShopPanel {
     plate.type = "button";
     plate.dataset.good = String(good[0]);
     plate.ariaPressed = "false";
-    plate.title = item.name;
+    if (item.tip) hint(plate, item.tip);
     plate.addEventListener("click", () => {
       [this.chosen, this.wanted] = [this.chosen === good[0] ? 0 : good[0], 1];
       for (const other of this.goods.querySelectorAll<HTMLElement>(".good")) other.ariaPressed = String(other === plate && this.chosen > 0);

@@ -3,6 +3,7 @@ import { askRevive, BattleBar, type Choice, type Command, type Plain, type Side 
 import { number, potions } from "./ui/data.ts";
 import { wordsOf } from "./ui/dom.ts";
 import { see } from "./ui/itemView.ts";
+import { petTip, skillTip } from "./ui/tips.ts";
 import { portraitOf } from "./world/look.ts";
 import { drinkersOf, medicines, reserves, type Medicine, type Potions } from "./game/aids.ts";
 import { numberOf } from "./game/hero.ts";
@@ -161,7 +162,7 @@ export class Fight implements FightEvents {
     const { actor } = this;
     if (!actor) return;
     const power = this.arena!.powerOf(actor.place);
-    const choices = this.skillsOf(actor).map((skill): Choice => ({ name: skill.name, note: skill.sp > 0 ? `${skill.sp} SP` : `${skill.mp} MP`, picture: skill.icon, quality: "common", count: 1, barred: lackFor(skill, power) !== undefined, choose: () => this.choose(skill) }));
+    const choices = this.skillsOf(actor).map((skill): Choice => ({ name: skill.name, tip: () => skillTip(skill.id, actor.kind === "pet"), note: skill.sp > 0 ? `${skill.sp} SP` : `${skill.mp} MP`, picture: skill.icon, quality: "common", count: 1, barred: lackFor(skill, power) !== undefined, choose: () => this.choose(skill) }));
     this.aiming = undefined;
     this.bar?.offer("skill", choices.length > 0 ? "Chọn kỹ năng" : "Chưa có kỹ năng dùng được", choices, () => this.ask(actor));
   }
@@ -242,7 +243,7 @@ export class Fight implements FightEvents {
     if (!actor) return;
     const [level, now] = [numberOf(session.self, "level"), this.mine("pet")];
     const choices = reserves(session.pets).map((pet): Choice => ({
-      name: nameOf(pet), note: `Cấp ${numberOf(pet, "level")}`, picture: portraitOf(String(looksOf(pet).iconCode ?? "")) ?? "", quality: "common", count: 1,
+      name: nameOf(pet), tip: () => petTip(pet), note: `Cấp ${numberOf(pet, "level")}`, picture: portraitOf(String(looksOf(pet).iconCode ?? "")) ?? "", quality: "common", count: 1,
       barred: whyNotFight(pet, level) !== "", choose: () => this.swap(idOf(pet)),
     }));
     this.aiming = undefined;

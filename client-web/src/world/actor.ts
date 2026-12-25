@@ -2,6 +2,7 @@
 import { Container, Graphics, Matrix, Sprite, Text } from "pixi.js";
 import type { Someone } from "../game/session.ts";
 import { facing, type Point } from "./ground.ts";
+import { glowFilter } from "./glow.ts";
 import { loadSheet, type Sheet } from "./sheet.ts";
 import { sheetOf } from "./look.ts";
 import { shadeKey, shadeOf } from "./shade.ts";
@@ -59,6 +60,8 @@ export class Actor extends Container {
     this.about = { ...this.about, look };
     this.dress();
   }
+  /** The figure under the mouse has a white rim. */
+  set lit(on: boolean) { this.body.filters = on ? [glowFilter()] : []; }
   set named(on: boolean) { this.tag.visible = on; }
 
   private async wear(name: string): Promise<Sheet> {

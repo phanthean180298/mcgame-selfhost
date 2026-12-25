@@ -1,0 +1,22 @@
+/* The tip under the mouse: the ground and the rim of the windows (rim.css), smaller. Explained in hover.ts. */
+.hover-tip { position: fixed; z-index: 50; left: 0; top: 0; width: max-content; max-width: min(280px, calc(100vw - 8px)); padding: 4px 10px; border: 1.5px solid var(--panel-rim); border-radius: 6px; background: rgb(18 58 82 / 0.96); color: var(--words); font: 700 13px/1.35 "Nunito", sans-serif; white-space: pre-line; overflow-wrap: anywhere; pointer-events: none; }
+.hover-tip.rich { --k: 5.4; min-width: 190px; padding: 11px 14px; border: 0; border-radius: 9px; font-size: 12px; }
+.hover-tip.rich::after { content: ""; position: absolute; inset: calc(-34px / var(--k)); border: calc(150px / var(--k)) solid transparent; border-image: url("./original/rim.webp") 150; }
+.about-item .facts { display: grid; gap: 2px; }
+.about-item .fact { white-space: pre-line; }
+.about-item .fact b { color: #6ff3f3; font-weight: 800; }
+.about-item .fact.head { margin-top: 3px; color: #56d3ff; }
+.about-item .fact.good { color: #9df08f; }
+.about-item .fact.bad { color: var(--bad); }
+.about-item .fact.off, .about-item .fact.off b { color: #93a9b1; }
+.about-item .fact.soft { color: var(--words-soft); }
+.about-item .tip-row { display: flex; flex-wrap: wrap; gap: 2px; }
+.about-item .tip-row img, .about-item .tip-row i { width: 14px; height: 14px; object-fit: contain; }
+.about-item .tip-row i { border-radius: 50%; border: 1.5px solid #7fa9b3; background: #0b2a35; }
+.hover-tip .about-item { display: grid; gap: 2px; margin: 0; padding: 0; border: 0; border-image-source: none; background: none; }
+.hover-tip h3 { margin: 0 0 2px; font-size: 14px; }
+/* A place under the mouse glows, as in the original. */
+@media (hover: hover) {
+  .slot:not(:disabled):hover, .good:hover .slot, .pick:hover .slot { filter: drop-shadow(0 0 3px rgb(0 255 255 / 0.75)) brightness(1.08); }
+}
+@media (hover: none) { button { -webkit-touch-callout: none; user-select: none; } }

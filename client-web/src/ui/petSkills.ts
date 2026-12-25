@@ -8,6 +8,8 @@ import { askIn, attempt, secondPassword } from "./ask.ts";
 import { number, petSkillWords, skillRow, type SkillRow } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button } from "./frame.ts";
+import { hint } from "./hover.ts";
+import { skillTip } from "./tips.ts";
 import { at } from "./original.ts";
 import type { Explain } from "./petGear.ts";
 import { explain, see } from "./itemView.ts";
@@ -69,6 +71,7 @@ export class PetSkills {
     press.ariaPressed = String(this.place === place);
     if (id === 0) press.ariaLabel = `Ô ${place} trống, bấm để học chiêu`;
     press.dataset.place = String(place);
+    if (id > 0) hint(press, () => skillTip(id, true));
     press.addEventListener("click", () => this.press(place));
     const small = (words: string, y: number): HTMLElement => { const deed = button(words, "plain", () => { if (this.place !== place) this.press(place); }); deed.classList.add("small"); return at(deed, 183, y, 41, 19); };
     const deeds = id > 0 ? [small("Xóa", 12 + index * STEP)] : id === CLOSED ? [small("Mở", 12 + index * STEP)] : [];

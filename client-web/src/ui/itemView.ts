@@ -3,6 +3,7 @@ import type { Bonus, Owned } from "../game/items.ts";
 import { itemRow, number, type ItemRow } from "./data.ts";
 import { make } from "./dom.ts";
 import type { Item, Quality } from "./frame.ts";
+import { thingLines, thingTip } from "./tips.ts";
 
 const QUALITIES: readonly Quality[] = ["common", "green", "blue", "purple", "orange", "orange"];
 const PREFIXES = ["", "Bình Thường ", "Cường Hóa ", "Tinh Xảo ", "Hoàn Mỹ ", "Trác Việt "];
@@ -24,15 +25,15 @@ export async function see(thing: Owned): Promise<Seen> {
   const color = thing.equipment || row[4] < 0 ? thing.color : row[4];
   const level = !thing.equipment && LEVELLED.has(row[7]) && thing.color >= 0 ? ` cấp ${thing.color + 1}` : "";
   const name = `${thing.equipment ? PREFIXES[thing.prefix] ?? "" : ""}${row[0]}${level}${thing.stars > 0 ? ` +${thing.stars}` : ""}`;
-  return { thing, row, item: { name, picture: row[1] && `/art/icons/${row[1]}`, quality: QUALITIES[color] ?? "common", count: thing.count } };
+  const quality = QUALITIES[color] ?? "common";
+  return { thing, row, item: { name, picture: row[1] && `/art/icons/${row[1]}`, quality, count: thing.count, tip: () => thingTip(thing, row, name, quality) } };
 }
 export const bonusWords = ([prop, amount]: Bonus): string => `${BONUSES[prop] ?? `Thuộc tính ${prop}`} +${number.format(amount)}${PERCENT.has(prop) ? "%" : ""}`;
-/** The explanation, with buttons for what can be done with the item. */
+/** The explanation, with buttons for what can be done with the item. It says the same as the tip under the mouse; the short form stands until that is read. */
 export function explain({ thing, row, item }: Seen, ...buttons: readonly HTMLElement[]): HTMLElement {
   const name = make("h3", "", item.name);
   name.dataset.quality = item.quality;
-  const facts = [...(row[3] > 0 ? [`Cấp ${row[3]}`] : []), ...(thing.bound ? ["Đã khóa"] : [])].join(" · ");
-  return make("section", "well about-item", name, ...(facts ? [make("p", "soft", facts)] : []),
-    ...thing.bonuses.map((one) => make("p", "", bonusWords(one))), ...(thing.fixed ?? []).map((one) => make("p", "", `Khi khóa: ${bonusWords(one)}`)),
-    ...(row[2] ? [make("p", "soft", flowing(row[2]))] : []), ...(buttons.length > 0 ? [make("div", "row", ...buttons)] : []));
+  const facts = make("div", "facts", ...thing.bonuses.map((one) => make("p", "", bonusWords(one))), ...(row[2] ? [make("p", "soft", flowing(row[2]))] : []));
+  thingLines(thing, row).then((lines) => { if (lines.length > 0) facts.replaceChildren(...lines); }).catch((error: unknown) => console.warn("The facts of an item could not be read.", error));
+  return make("section", "well about-item", name, facts, ...(buttons.length > 0 ? [make("div", "row", ...buttons)] : []));
 }

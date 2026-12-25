@@ -4,12 +4,13 @@ import type { Looked, Report } from "../world/arena.ts";
 import { number } from "./data.ts";
 import { make } from "./dom.ts";
 import { button, panel, slot, tabs, type Quality } from "./frame.ts";
+import { hint, type Tell } from "./hover.ts";
 
 export type Plain = "attack" | "defend" | "item" | "pet" | "catch" | "escape";
 export type Command = Plain | "skill" | "position";
 export interface Turn { readonly who: string; readonly hero: boolean }
 /** A skill, a medicine or a pet in the small window. */
-export interface Choice { readonly name: string; readonly note: string; readonly picture: string; readonly quality: Quality; readonly count: number; readonly barred: boolean; readonly choose: () => void }
+export interface Choice { readonly name: string; readonly note: string; readonly picture: string; readonly quality: Quality; readonly count: number; readonly barred: boolean; readonly choose: () => void; readonly tip?: Tell }
 export interface BarEvents { command(name: Command): void; auto(on: boolean): void; report(): readonly Side[] }
 export interface Line extends Report { readonly effects: readonly string[] }
 export interface Side { readonly name: string; readonly lines: readonly Line[] }
@@ -71,11 +72,10 @@ export class BattleBar {
     this.closeOffer();
     this.light(name);
     this.hint.textContent = words;
-    const places = choices.map(({ name: what, note, picture, quality, count, barred, choose }) => {
+    const places = choices.map(({ name: what, note, picture, quality, count, barred, choose, tip }) => {
       const place = slot({ name: `${what}, ${note}`, picture, quality, count }, choose);
-      place.title = `${what} (${note})`;
       place.disabled = barred;
-      return make("div", "offer-line", place, make("span", "", what, make("small", "", note)));
+      return hint(make("div", "offer-line", place, make("span", "", what, make("small", "", note))), tip ?? `${what} (${note})`);
     });
     this.offered = panel(COMMANDS.find(([other]) => other === name)![1], back, ...(places.length > 0 ? [make("div", "offer-list", ...places)] : [make("p", "", words)]));
     this.offered.classList.add("offer");
@@ -110,7 +110,7 @@ export class BattleBar {
     this.looked.hidden = !who;
     if (!who) return;
     const { about, hp, mp, sp, x, y } = who;
-    this.looked.replaceChildren(make("b", "", `${about.name} · Cấp: ${about.level}`), meter("hp", hp, about.hpMax), ...(about.mpMax > 0 ? [meter("mp", mp, about.mpMax)] : []), ...(about.spMax > 0 ? [meter("sp", sp, about.spMax)] : []));
+    this.looked.replaceChildren(make("b", "", `${about.name} · Cấp: ${about.level}${about.strong ? " · Mạnh" : about.boss ? " · Boss" : ""}`), meter("hp", hp, about.hpMax), ...(about.mpMax > 0 ? [meter("mp", mp, about.mpMax)] : []), ...(about.spMax > 1 ? [meter("sp", sp, about.spMax)] : []));
     const [width, height] = [this.looked.offsetWidth, this.looked.offsetHeight];
     this.looked.style.translate = `${Math.max(4, Math.min(innerWidth - width - 4, x - width / 2))}px ${Math.min(innerHeight - height - 4, y + LOOK_GAP)}px`;
   }

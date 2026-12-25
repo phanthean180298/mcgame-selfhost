@@ -64,6 +64,7 @@ export class Scene implements MapEvents {
   private goal: Goal | undefined;
   private someoneAhead: string | undefined;
   private arena: Arena | undefined;
+  private lit: Actor | undefined;
   onLook: (who: Looked | undefined) => void = () => undefined;
   private lookedAt: Point = [0, 0];
   private sinceLook = 0;
@@ -82,7 +83,7 @@ export class Scene implements MapEvents {
     this.app.stage.addChild(this.world);
     this.app.canvas.addEventListener("pointerdown", (event) => this.tap(event));
     this.app.canvas.addEventListener("pointermove", (event) => { if (event.pointerType === "mouse") this.look(event); });
-    this.app.canvas.addEventListener("pointerleave", () => this.onLook(undefined));
+    this.app.canvas.addEventListener("pointerleave", () => this.lookAway());
     this.app.ticker.add(({ deltaMS }) => this.update(Math.min(deltaMS / 1000, LONGEST_STEP)));
   }
 
@@ -137,6 +138,7 @@ export class Scene implements MapEvents {
   /** Covers the map with a fight until the arena is closed. */
   openArena(opening: Opening, stateIcon: (id: string) => string | undefined, kinds: SkillKinds): Arena {
     this.arena?.close();
+    this.light(undefined, false);
     const { me } = this;
     if (me?.walking) this.halt(me);
     [this.gateAhead, this.someoneAhead] = [undefined, undefined];
@@ -247,9 +249,31 @@ export class Scene implements MapEvents {
 
   /** Tells who stands under the mouse in a fight. */
   private look(event: PointerEvent): void {
-    if (!this.arena) return;
+    if (!this.arena) return this.lookAtMap(event);
     const box = this.app.canvas.getBoundingClientRect();
     this.onLook(this.arena.look(event.clientX - box.left, event.clientY - box.top));
+  }
+  private lookAway(): void {
+    this.arena?.lookAway();
+    this.light(undefined, false);
+    this.onLook(undefined);
+  }
+  /** Somebody to speak to, another player or a gate under the mouse: a hand, and a white rim round people, as in the original. */
+  private lookAtMap(event: PointerEvent): void {
+    const { me } = this;
+    if (!me || event.buttons > 0) return;
+    const box = this.app.canvas.getBoundingClientRect();
+    const [x, y] = [event.clientX - box.left, event.clientY - box.top];
+    const spot = this.world.toLocal({ x, y });
+    const [, one] = [...this.actors].filter(([, actor]) => actor !== me && actor.visible && actor.covers(spot.x, spot.y)).sort(([, one], [, two]) => two.y - one.y)[0] ?? [];
+    this.light(one, one !== undefined || this.gates.some(({ view }) => view.getBounds().containsPoint(x, y)));
+  }
+  private light(one: Actor | undefined, hand: boolean): void {
+    this.app.canvas.style.cursor = hand ? "pointer" : "";
+    if (one === this.lit) return;
+    if (this.lit && !this.lit.destroyed) this.lit.lit = false;
+    this.lit = one;
+    if (one) one.lit = true;
   }
   private tap(event: PointerEvent): void {
     const { me, ground, session } = this;

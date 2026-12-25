@@ -1,5 +1,6 @@
 /** The shared pieces of every panel. Their look is in frame.css. */
 import { make } from "./dom.ts";
+import { hint, type Tell } from "./hover.ts";
 import sheet from "./icons.json";
 import sheetPicture from "./icons.webp";
 
@@ -8,7 +9,7 @@ const worded: ReadonlySet<string> = new Set(sheet.worded);
 
 export type ButtonKind = "plain" | "main" | "pay";
 export type Quality = "common" | "green" | "blue" | "purple" | "orange";
-export interface Item { readonly name: string; readonly picture: string; readonly quality: Quality; readonly count: number }
+export interface Item { readonly name: string; readonly picture: string; readonly quality: Quality; readonly count: number; readonly tip?: Tell }
 export interface Tab { readonly name: string; readonly body: HTMLElement; readonly shown?: () => void }
 
 export function button(words: string, kind: ButtonKind, press: () => void): HTMLButtonElement {
@@ -73,7 +74,7 @@ export function tabs(list: readonly Tab[]): DocumentFragment {
   return all;
 }
 
-/** One place for an item: filled, empty (undefined) or locked. */
+/** One place for an item: filled, empty (undefined) or locked. Its tip shows under the mouse. */
 export function slot(item: Item | "locked" | undefined, press?: (event: MouseEvent) => void): HTMLButtonElement {
   const element = make("button", item === "locked" ? "slot locked" : "slot");
   element.type = "button";
@@ -88,6 +89,7 @@ export function slot(item: Item | "locked" | undefined, press?: (event: MouseEve
     element.append(picture, ...(item.count > 1 ? [make("b", "", String(item.count))] : []));
   }
   if (press) element.addEventListener("click", press);
+  if (typeof item === "object" && item.tip) hint(element, item.tip);
   return element;
 }
 

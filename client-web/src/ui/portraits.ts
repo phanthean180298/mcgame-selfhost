@@ -9,6 +9,8 @@ import { portraitOf } from "../world/look.ts";
 import { attempt } from "./ask.ts";
 import { levels, number, stateRow } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
+import { hint } from "./hover.ts";
+import { stateTip } from "./tips.ts";
 
 const AURA_REFRESH = 30_000;
 export interface Openers { readonly person: () => void; readonly pet: () => void; readonly bag: () => void; readonly vip: () => void }
@@ -91,7 +93,7 @@ export function showPortraits(ui: HTMLElement, session: Session, portrait: strin
     if (now !== turn) return;
     auras.replaceChildren(...all.map(({ aura, row }) => {
       const words = `${row?.[0] ?? `Hiệu ứng ${aura.state}`}${leftOf(aura, Date.now()) && `, ${leftOf(aura, Date.now())}`}`;
-      return press("aura", words, () => tell(words), Object.assign(make("img"), { src: row?.[1] ? `/art/icons/${row[1]}` : "", alt: "" }));
+      return hint(press("aura", words, () => tell(words), Object.assign(make("img"), { src: row?.[1] ? `/art/icons/${row[1]}` : "", alt: "" })), () => stateTip(aura.state, leftOf(aura, Date.now())));
     }));
   };
   const auraLater = (): void => void drawAuras().catch((error: unknown) => console.warn(wordsOf(error)));

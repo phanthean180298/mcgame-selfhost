@@ -5,6 +5,7 @@ import type { GuardData } from "../game/petGuard.ts";
 import type { Ways } from "../game/quests.ts";
 import type { Sales, Shops } from "../game/shop.ts";
 import type { Family } from "../game/skills.ts";
+import type { NameTables, SkillFacts, StateFacts, SuitFacts, ThingFacts } from "../game/tips.ts";
 import type { Craft } from "../game/workshop.ts";
 import { make } from "./dom.ts";
 
@@ -38,6 +39,13 @@ export const itemRow = async (equipment: boolean, id: number): Promise<ItemRow |
 export type SkillRow = readonly [name: string, icon: string, kind: number, target: number, mp: number, sp: number];
 export const skillRow = async (id: number): Promise<SkillRow | undefined> => ((await read("skills")) as Record<string, SkillRow>)[id];
 export const stateRow = async (id: number): Promise<readonly [name: string, icon: string] | undefined> => ((await read("states")) as Record<string, readonly [string, string]>)[id];
+/** What the explanations under the mouse say beyond names. */
+const facts = async <Facts>(letter: string, id: number): Promise<Facts | undefined> => ((await read(`tips/${letter}${Math.floor(id / ITEMS_IN_FILE)}`)) as Record<string, Facts>)[id];
+export const tipNames = async (): Promise<NameTables> => (await read("tips/names")) as NameTables;
+export const thingFacts = (equipment: boolean, id: number): Promise<ThingFacts | undefined> => facts(equipment ? "e" : "i", id);
+export const skillFacts = (id: number): Promise<SkillFacts | undefined> => facts("s", id);
+export const stateFacts = (id: number): Promise<StateFacts | undefined> => facts("b", id);
+export const suitFacts = async (id: number): Promise<SuitFacts | undefined> => ((await read("tips/suits")) as Record<string, SuitFacts>)[id];
 /** The explanation of a pet skill. */
 export const petSkillWords = async (id: number): Promise<string> => ((await read("petSkills")) as Record<string, string>)[id] ?? "";
 /** Every skill a class can have. */

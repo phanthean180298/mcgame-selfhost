@@ -18,6 +18,7 @@ import { packGear } from "./gear.ts";
 import { packGuides } from "./guides.ts";
 import { lighter, packLighter } from "./lighter.ts";
 import { packPetData } from "./petData.ts";
+import { packTips } from "./tips.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
 import { packAuto } from "./auto.ts";
 import { packRedrawn } from "./redrawn.ts";
@@ -235,6 +236,7 @@ function packItems(): readonly string[] {
     for (const [file, items] of files) save(`data/items/${letter}${file}.json`, JSON.stringify(items));
   }
   packPotions();
+  packTips(save);
   const predef = readFileSync(join(ROOT, "docs/client/predef/GamePredef.as"), "utf8");
   const levelsOf = (name: string): readonly number[] => {
     const levels: number[] = [];
@@ -297,6 +299,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   }
   if (args[0] === "guides") return packGuides(save, share);
   if (args[0] === "gear") return packGear(save);
+  if (args[0] === "tips") return packTips(save);
   if (args[0] === "pets") return packPetData(save, share);
   if (args[0] === "lighter") return packLighter(OUT, args[1]);
   if (args[0] === "redrawn") return packRedrawn(OUT, args[1] === "off");

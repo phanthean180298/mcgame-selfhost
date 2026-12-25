@@ -20,8 +20,17 @@ export interface Owned {
   readonly bonuses: readonly Bonus[];
   /** The locked talent of good equipment and its percent. */
   readonly soul?: Bonus;
-  /** What gear of pets and wings add only while they are locked. */
+  /** Shares of the main numbers in percent, which count only while the thing is locked. */
   readonly fixed?: readonly Bonus[];
+  /** How many of the bonuses, from the first, are main numbers. Those grow with the stars. */
+  readonly mains?: number;
+  /** The gem in every drilled hole, 0 where it is empty. */
+  readonly gems?: readonly number[];
+  readonly element?: number;
+  readonly endure?: readonly [left: number, most: number];
+  readonly maker?: string;
+  /** When it is gone, in milliseconds. */
+  readonly until?: number;
 }
 export type Things = ReadonlyMap<number, Owned>;
 
@@ -29,17 +38,22 @@ export type Things = ReadonlyMap<number, Owned>;
 export const Places = { worn: [1, 22], chest: [301, 450], bag: [2101, 2310], quest: [2311, 2340], pet: [2341, 2370] } as const;
 const EQUIPMENT_TABLE = 18;
 const FIXED = [["mainProp1", "bindMainPropNum1"], ["mainProp2", "bindMainPropNum2"]] as const;
-const BONUSES = [["mainProp1", "mainPropNum1"], ["mainProp2", "mainPropNum2"], ["prop1", "propNum1"], ["prop2", "propNum2"]] as const;
+const MAINS = [["mainProp1", "mainPropNum1"], ["mainProp2", "mainPropNum2"]] as const;
+const HOLES = Array.from({ length: 10 }, (_, index) => `t${index + 1}`);
+const BONUSES = [...MAINS, ["prop1", "propNum1"], ["prop2", "propNum2"]] as const;
 
 export function ownedOf(value: Value): Owned {
   const about = dict(value);
   const count = (key: string): number => Number(about[key] ?? 0) || 0;
   const pairs = (names: readonly (readonly [string, string])[]): readonly Bonus[] => names.map(([prop, amount]) => [count(prop), count(amount)] as const).filter(([prop, amount]) => prop > 0 && amount > 0);
   const fixed = pairs(FIXED);
+  const equipment = count("type") === EQUIPMENT_TABLE;
   return {
-    id: count("id"), equipment: count("type") === EQUIPMENT_TABLE, template: count("tid"), place: count("sid"), count: count("stackNum") || 1,
+    id: count("id"), equipment, template: count("tid"), place: count("sid"), count: count("stackNum") || 1,
     color: Math.max(0, count("color")), stars: count("upgradeNum"), prefix: Math.max(0, count("preNameType")), bound: about.binded === true || count("binded") > 0,
     bonuses: pairs(BONUSES), ...(fixed.length > 0 ? { fixed } : {}),
+    ...(equipment ? { mains: pairs(MAINS).length, gems: HOLES.map((hole) => Number(about[hole] ?? -1)).filter((gem) => gem >= 0), element: count("element"), endure: [count("endureLeft"), count("endureMax")] as const } : {}),
+    ...(about.maker ? { maker: String(about.maker) } : {}), ...(count("t") > 0 ? { until: count("t") } : {}),
     ...(count("activeProp") > 0 ? { soul: [count("activeProp"), count("activePropNum")] as const } : {}),
   };
 }

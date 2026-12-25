@@ -24,12 +24,15 @@ import { WorkshopPanel } from "./ui/workshopPanel.ts";
 import { QuestPanel } from "./ui/questPanel.ts";
 import { showPlace } from "./ui/hud.ts";
 import { signInForm } from "./ui/signIn.ts";
+import { watchHover } from "./ui/hover.ts";
+import { readFor } from "./ui/tips.ts";
 import { watchTrays } from "./ui/trays.ts";
 import { Fight } from "./fight.ts";
 import { Session } from "./game/session.ts";
 import { Conversation } from "./ui/talk.ts";
 import { Scene } from "./world/scene.ts";
 
+watchHover();
 const host = document.querySelector<HTMLElement>("#world")!;
 const ui = document.querySelector<HTMLElement>("#ui")!;
 const scene = new Scene();
@@ -46,6 +49,7 @@ signInForm(ui, async (user, pass, force) => {
     scene.onError = (error) => place.tell(error instanceof Error ? error.message : String(error));
     scene.onSay = place.tell;
     scene.onLost = () => place.stop("Mất kết nối với máy chủ. Hãy tải lại trang.");
+    readFor(session);
     const bag = new BagPanel(session, ui, place.tell);
     const shop = new ShopPanel(session, ui, place.tell, bag);
     const events = new EventBar(ui, (_, name) => place.tell(`${name} chưa có trong bản mới.`));

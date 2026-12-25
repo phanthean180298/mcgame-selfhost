@@ -64,6 +64,7 @@ export class Arena extends Container {
   private readonly circle = fightCircle();
   private readonly title = new Text({ text: "", style: { fontFamily: "Nunito", fontSize: 30, fontWeight: "900", fill: "#ffe98a", stroke: { color: "#0a3a44", width: 5, join: "round" } }, resolution: 2 });
   private readonly fighters = new Map<number, FighterView>();
+  private lit: FighterView | undefined;
   private titleLeft = 0;
   private queue: Promise<void> = Promise.resolve();
   private waiting = 0;
@@ -107,10 +108,19 @@ export class Arena extends Container {
   /** Who stands under the mouse, with the place of the feet on the screen. */
   look(x: number, y: number): Looked | undefined {
     const view = this.at(x, y);
+    this.light(view);
     if (!view) return undefined;
     const { x: left, y: top } = view.getGlobalPosition();
     return { about: view.fighter, hp: view.hp, mp: view.mp, sp: view.sp, x: left, y: top };
   }
+  private light(view: FighterView | undefined): void {
+    if (view === this.lit) return;
+    if (this.lit && !this.lit.destroyed) this.lit.lit = false;
+    this.lit = view;
+    if (view) view.lit = true;
+  }
+  /** Nobody is under the mouse any more. */
+  lookAway(): void { this.light(undefined); }
   private at(x: number, y: number): FighterView | undefined {
     return [...this.fighters.values()].filter((view) => view.visible && view.getBounds().containsPoint(x, y)).sort((one, two) => {
       const far = (view: FighterView): number => { const { x: left, y: top } = view.getGlobalPosition(); return Math.hypot(left - x, top - y); };

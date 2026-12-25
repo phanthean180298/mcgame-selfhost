@@ -11,6 +11,8 @@ import { askIn, attempt, choiceInput, countInput, nameInput, secondPassword } fr
 import { itemRow, number, roads, sales } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button, panel, slot, tabs } from "./frame.ts";
+import { hint } from "./hover.ts";
+import { petTip } from "./tips.ts";
 import { explain, see, type Seen } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow, tick, tipOf } from "./original.ts";
 
@@ -151,7 +153,6 @@ export class BagPanel {
     element.dataset.place = String(place);
     if (!here) { element.tabIndex = chosen ? 0 : -1; if (chosen) element.ariaLabel = "Chuyển vào ô trống này"; return element; }
     element.ariaPressed = String(here.thing.id === this.chosen);
-    element.title = here.item.name;
     element.classList.toggle("unwanted", this.selling && this.paid !== undefined && this.paidFor(here.thing) === 0);
     element.draggable = true;
     element.addEventListener("dragstart", (event) => event.dataTransfer?.setData("text/plain", String(place)));
@@ -195,7 +196,7 @@ export class BagPanel {
       });
       place.classList.add("pet");
       place.classList.toggle("fights", isFighting(pet));
-      place.title = nameOf(pet);
+      hint(place, () => petTip(pet));
       place.ariaPressed = String(idOf(pet) === this.chosenPet);
       return place;
     }));

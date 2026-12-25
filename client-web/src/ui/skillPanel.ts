@@ -7,6 +7,8 @@ import type { Session } from "../game/session.ts";
 import { itemRow, number, part, skillBook, skillRow } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button, panel, tabs } from "./frame.ts";
+import { hint } from "./hover.ts";
+import { skillTip } from "./tips.ts";
 
 const TABS: readonly (readonly [name: string, from: readonly number[], empty: string])[] = [
   ["Chủ động", [From.active], "Chưa có chiêu nào."], ["Bị động", [From.passive], "Chưa có kỹ năng bị động nào."], ["Luyện", [From.training], "Kỹ năng luyện mở từ cấp 45."],
@@ -71,7 +73,7 @@ export class SkillPanel {
     line.type = "button";
     line.ariaCurrent = String(current);
     line.addEventListener("click", () => { this.chosen = codeOf(known); this.draw(); });
-    return line;
+    return hint(line, () => skillTip(id));
   }
   private icon(path: string, size: number): HTMLElement {
     return path ? Object.assign(make("img"), { src: `/art/icons/${path}`, alt: "", width: size, height: size }) : make("i", "no-icon");

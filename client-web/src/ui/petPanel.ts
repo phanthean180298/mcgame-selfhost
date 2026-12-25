@@ -8,6 +8,8 @@ import { petLevels } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { Figure } from "./figure.ts";
 import { button, tabs } from "./frame.ts";
+import { hint } from "./hover.ts";
+import { petTip } from "./tips.ts";
 import { at, dropWindow, originalWindow, pager, showWindow, tick, tipOf } from "./original.ts";
 import { PetGear } from "./petGear.ts";
 import { PetSkills } from "./petSkills.ts";
@@ -159,7 +161,7 @@ export class PetPanel {
   private follows(pet: Pet): boolean { return numberOf(this.session.self, "showPetId") === idOf(pet); }
   private line(pet: Pet): HTMLElement {
     const one = make("button", "pet-line", mark(isFighting(pet) ? battle : this.follows(pet) ? follow : rest, isFighting(pet) ? "Đang đấu" : this.follows(pet) ? "Đang đi theo" : ""), make("b", "", nameOf(pet)));
-    one.title = `${nameOf(pet)}, cấp ${numberOf(pet, "level")}`;
+    hint(one, () => petTip(pet));
     one.dataset.growth = String(growthRank(numberOf(pet, "growRate")));
     one.type = "button";
     one.ariaCurrent = String(idOf(pet) === this.chosen);
