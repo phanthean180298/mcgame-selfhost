@@ -28,6 +28,7 @@ type Service struct {
 	gameDataManager      *gamedata.Manager
 	logger               *zap.Logger
 	ownerPassives        OwnerPassiveProvider
+	foodBuffs            domainpet.FoodBuffRepository
 }
 
 const (
