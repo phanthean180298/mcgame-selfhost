@@ -2,7 +2,8 @@
 // changed stats, a shield. Stat sizes are percent of the stat for attack, defence, speed
 // and HP and plain points for the rates, unless Flat says so. Good marks a state that
 // helps its holder: a skill aimed at an enemy gives such a state to the caster. ByQuality
-// multiplies the stat sizes by the square of the caster's quality factor.
+// multiplies the stat sizes by the square of the caster's quality factor. OneOf holds the
+// states of a skill that leaves one of several: each is as likely as the others.
 package combat
 
 import "mcgame-server/internal/domain/stats"
@@ -28,6 +29,7 @@ type BuffRule struct {
 	Boost   stats.PropID
 	Props   []BuffProp
 	Effects []RoundBuff
+	OneOf   []*BuffRule
 
 	DotMaxHP float64
 	DotHP    float64
@@ -53,5 +55,5 @@ func (r *BuffRule) HasDot() bool {
 }
 
 func (r *BuffRule) Empty() bool {
-	return r.Status == StatusNormal && len(r.Props) == 0 && len(r.Effects) == 0 && !r.HasDot() && r.ShieldMP == 0
+	return r.Status == StatusNormal && len(r.Props) == 0 && len(r.Effects) == 0 && !r.HasDot() && r.ShieldMP == 0 && len(r.OneOf) == 0
 }

@@ -41,6 +41,14 @@ var fairyEffects = map[string]fairyEffect{
 	"skill_elf_17": {combat.EffectSilence, certain, [3]float64{10, 20, 30}},
 }
 
+var fairyShown = map[string]int{
+	"skill_elf_7":  combat.ShownBreakDefence,
+	"skill_elf_8":  combat.ShownPoison,
+	"skill_elf_9":  combat.ShownBurnMana,
+	"skill_elf_15": combat.ShownSilence,
+	"skill_elf_17": combat.ShownSeal,
+}
+
 func fairyEffectBuff(skill *models.SkillTemplate, slot, classID int) (combat.RoundBuff, bool) {
 	entry, ok := fairyEffects[skill.CodeName]
 	level := int(skill.Level)
@@ -51,8 +59,13 @@ func fairyEffectBuff(skill *models.SkillTemplate, slot, classID int) (combat.Rou
 	if entry.effect == combat.EffectDebuffResist && classID == doctorClass {
 		size *= doctorBlessing
 	}
+	shown := fairyShown[skill.CodeName]
+	if shown > 0 {
+		shown += level - 1
+	}
 	return combat.RoundBuff{
-		Slot: slot, Cycle: fairySkillSlots, Rounds: int(skill.BuffRound),
+		Shown: shown,
+		Slot:  slot, Cycle: fairySkillSlots, Rounds: int(skill.BuffRound),
 		Effect: entry.effect, Percent: size, Chance: entry.chance[level-1],
 	}, true
 }

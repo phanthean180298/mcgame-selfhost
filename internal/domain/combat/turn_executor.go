@@ -169,6 +169,10 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 		actions = append(actions, buildTurnBackAction(tp.battle.CurrentRound, actor))
 	}
 
+	if info.Rule != nil && actor.IsAlive && targets[0].IsAlive && tp.lucky(info.Rule.RepeatOdds) {
+		actions = append(actions, tp.freeSkill(actor, targets[0], cmd.SkillID)...)
+	}
+
 	return actions
 }
 

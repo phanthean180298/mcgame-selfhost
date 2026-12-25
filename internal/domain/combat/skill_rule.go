@@ -2,6 +2,7 @@
 // Rates are factors of the attack, the other sizes are percent. TargetMaxHP and TargetHP
 // are cut from the target without looking at its defence; against a boss they never take
 // more than the same share of the caster's own HP. LifeCap is the most a blow takes, in percent of the target's HP.
+// RepeatOdds is the chance that the skill is cast once more on the same target for free.
 package combat
 
 type SkillRule struct {
@@ -43,6 +44,7 @@ type SkillRule struct {
 	Revive     bool
 	BossWeaker bool
 	NeedsGap   bool
+	RepeatOdds float64
 }
 
 func (r SkillRule) Hurts() bool {

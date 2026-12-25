@@ -61,6 +61,9 @@ func (a *GamedataSkillAdapter) GetSkillInfo(skillID int) *combat.SkillInfo {
 		return known.(*combat.SkillInfo)
 	}
 	info := buildSkillInfoFromGamedata(tpl, source.buff)
+	if mixed := a.mixedState(tpl); mixed != nil {
+		info.Buff = mixed
+	}
 	a.built.Store(source, info)
 	return info
 }
@@ -151,6 +154,7 @@ func buildSkillRule(tpl *gamedatamodels.SkillTemplate) *combat.SkillRule {
 	kind := int(tpl.Type)
 	rule := parseSkillText(kind, tpl.Description)
 	addSourcedRule(&rule, tpl)
+	rule.RepeatOdds = repeatOdds(tpl.Description)
 	switch {
 	case kind == summonSkill:
 		return &combat.SkillRule{Revive: revivesByText(tpl.Description)}

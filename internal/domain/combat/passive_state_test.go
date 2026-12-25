@@ -3,6 +3,7 @@ package combat
 import (
 	"testing"
 
+	"mcgame-server/internal/domain/skill"
 	"mcgame-server/internal/domain/stats"
 )
 
@@ -23,8 +24,10 @@ func TestTauntFollowsOnlyTheNamedSkillAndLastsTwoTurns(t *testing.T) {
 	if tp.statusManager.HasEffect(foe.ID, StatusTaunt) {
 		t.Fatal("another skill must not taunt")
 	}
-	if shown := tp.afterAttack(hero, skillStrike(hero, foe, 7038)); len(shown) != 1 || shown[0].TargetID != foe.ID {
-		t.Fatalf("shown = %+v", shown)
+	blow := skillStrike(hero, foe, 7038)
+	tp.afterAttack(hero, blow)
+	if blow[0].TargetState[stateBuffAdd] == nil {
+		t.Fatalf("the blow shows %+v", blow[0].TargetState)
 	}
 	for turn := 1; turn <= 3; turn++ {
 		tp.statusManager.ProcessTurnStart(foe.ID, foe)
@@ -67,5 +70,68 @@ func TestFreshStartRemovesEveryHarmfulStateAndResists(t *testing.T) {
 	tp.startRoundBuffs()
 	if rate := debuffRate(1, foe, hero); rate != 1 {
 		t.Fatalf("rate = %v after one round, want 1", rate)
+	}
+}
+
+func TestOneOfSeveralStatesIsLeftBehind(t *testing.T) {
+	tp, hero, foe := effectBattle(t, always(EffectReflect, 0))
+	mixed := &BuffRule{OneOf: []*BuffRule{
+		{ID: 1, Icon: true, Rate: 100, Rounds: 2, Status: StatusDizzy},
+		{ID: 2, Icon: true, Rate: 100, Rounds: 2, Status: StatusSilence},
+	}}
+	seen := map[int]bool{}
+	for range 200 {
+		foe.timedBuffs = nil
+		state := tp.rollBuff(hero, foe, mixed)
+		if len(foe.timedBuffs) != 1 {
+			t.Fatalf("%d states held", len(foe.timedBuffs))
+		}
+		seen[state[stateBuffAdd].(map[string]interface{})["id"].(int)] = true
+	}
+	if len(seen) != 2 {
+		t.Fatalf("seen = %v", seen)
+	}
+}
+
+func TestStateOfAnAttackProcIsShownAndKeepsItsPower(t *testing.T) {
+	buff := always(EffectBreakDefence, 20)
+	buff.Rounds, buff.Shown = 2, ShownBreakDefence
+	tp, hero, foe := effectBattle(t, buff)
+	hero.applyRoundBuffs(1)
+	blow := strike(hero, foe, 10)
+	tp.afterAttack(hero, blow)
+	if blow[0].TargetState[stateBuffAdd] == nil {
+		t.Fatalf("the blow shows %+v", blow[0].TargetState)
+	}
+	if power := tp.statusManager.powerOf(foe.ID, StatusBrokenDefence); power != 20 {
+		t.Fatalf("power = %d, want 20", power)
+	}
+	tp.battle.CurrentRound += 5
+	if gone := tp.dropTimedBuffs(foe); len(gone) != 1 {
+		t.Fatalf("icon still shown: %+v", gone)
+	}
+}
+
+func TestSkillIsCastOnceMoreByItsOdds(t *testing.T) {
+	for odds, want := range map[float64]int{0: 1, 100: 2} {
+		_, hero, foe := effectBattle(t)
+		battle := NewBattle(BattleTypePVE, 1)
+		battle.AddParticipant(hero)
+		battle.AddParticipant(foe)
+		hero.Hit, foe.MaxHP, foe.CurrentHP = 1000, 1_000_000, 1_000_000
+		tp := NewTurnProcessor(battle, oneSkill{&SkillInfo{
+			Template:     &skill.SkillTemplate{ID: 7046, SkillType: skill.SkillTypePhysical, AttackCount: 1, Multiplier: 1},
+			CombatTarget: TargetEnemy, AreaSize: 1,
+			Rule: &SkillRule{MinRate: 1, MaxRate: 1, RepeatOdds: odds},
+		}})
+		casts := 0
+		for _, action := range tp.executeSkill(hero, &BattleCommand{ActorID: hero.ID, TargetID: foe.ID, SkillID: 7046}) {
+			if action.ActionType == ActionTypeSkill && action.TargetID == foe.ID && (action.Damage > 0 || action.IsMiss) {
+				casts++
+			}
+		}
+		if casts != want {
+			t.Errorf("odds %v: %d casts, want %d", odds, casts, want)
+		}
 	}
 }

@@ -1,11 +1,10 @@
 // Passive pet skills that leave a state behind: one puts it on the enemies that a named skill hit,
-// one frees the holder of every harmful state at the start of a round and then protects it.
+// shown together with the last blow; one frees the holder of every harmful state at the start of a round and then protects it.
 package combat
 
-func (tp *TurnProcessor) stateAfterSkill(actor *Participant, skillID int, struck []*Participant) []*BattleAction {
-	actions := []*BattleAction{}
+func (tp *TurnProcessor) stateAfterSkill(actor *Participant, skillID int, struck []*Participant, last map[string]*BattleAction) {
 	if skillID <= 0 {
-		return actions
+		return
 	}
 	for _, buff := range actor.activeEffects {
 		if buff.Effect != EffectStateAfterSkill || buff.TriggerSkillID != skillID || buff.State == nil {
@@ -13,11 +12,10 @@ func (tp *TurnProcessor) stateAfterSkill(actor *Participant, skillID int, struck
 		}
 		for _, target := range struck {
 			if target.Side != actor.Side {
-				actions = append(actions, tp.stateAction(target, tp.rollBuff(actor, target, buff.State))...)
+				addState(last[target.ID], tp.rollBuff(actor, target, buff.State))
 			}
 		}
 	}
-	return actions
 }
 
 func (tp *TurnProcessor) freshStart(p *Participant, buff RoundBuff) []*BattleAction {

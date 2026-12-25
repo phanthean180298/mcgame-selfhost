@@ -105,14 +105,18 @@ func readProc(rule *combat.BuffRule, text string) {
 	switch {
 	case strings.Contains(text, "không thể thi triển"):
 		buff.Effect, buff.Percent = combat.EffectSilence, 1
+		buff.Shown = combat.ShownSilence
 	case size == nil:
 		return
 	case size[2] == "mp":
 		buff.Effect, buff.Percent = combat.EffectBurnMana, number(size[1])
+		buff.Shown = combat.ShownBurnMana
 	case size[2] == "phòng ngự":
 		buff.Effect, buff.Percent = combat.EffectBreakDefence, number(size[1])
+		buff.Shown = combat.ShownBreakDefence
 	default:
 		buff.Effect, buff.Percent = combat.EffectPoison, number(size[3])
+		buff.Shown = combat.ShownPoison
 	}
 	rule.Effects = append(rule.Effects, buff)
 }

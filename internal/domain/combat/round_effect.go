@@ -3,7 +3,8 @@
 // Effects of round buffs that are more than a stat. Percent is the size and Chance the
 // odds of 100; the amounts come from the buff texts of the original data. The attack
 // procs look at one attack as a whole: one enemy that was hit is drawn and rolled once,
-// as the skill text says for group attacks and combos.
+// as the skill text says for group attacks and combos. Shown is the buff row the client
+// draws on the enemy that caught the state.
 package combat
 
 import (
@@ -62,6 +63,12 @@ const (
 	effectNameHeal = "heal"
 	effectNameMana = "mana"
 	fullChance     = 100
+
+	ShownPoison       = 2774
+	ShownBreakDefence = 2777
+	ShownBurnMana     = 2780
+	ShownSilence      = 2783
+	ShownSeal         = 2789
 )
 
 func (p *Participant) effectPercent(effect RoundEffect) float64 {
@@ -171,6 +178,7 @@ func (tp *TurnProcessor) hurtAction(p *Participant, damage int) []*BattleAction 
 func (tp *TurnProcessor) afterAttack(actor *Participant, attack []*BattleAction) []*BattleAction {
 	struck := []*Participant{}
 	seen := map[string]bool{}
+	last := map[string]*BattleAction{}
 	dealt, reflected, kills, usedSkill := 0, 0, 0, 0
 	for _, action := range attack {
 		if action == nil || action.ActorID != actor.ID || action.IsMiss || action.Damage <= 0 {
@@ -198,10 +206,12 @@ func (tp *TurnProcessor) afterAttack(actor *Participant, attack []*BattleAction)
 			usedSkill = action.SkillID
 		}
 		seen[target.ID] = true
+		last[target.ID] = action
 	}
 	extra := []*BattleAction{}
 	if len(struck) > 0 {
-		tp.rollProcs(actor, struck[tp.rng.Intn(len(struck))], dealt/len(seen))
+		target := struck[tp.rng.Intn(len(struck))]
+		addState(last[target.ID], tp.rollProcs(actor, target, dealt/len(seen)))
 	}
 	if heal := tp.healAfterHit(actor, dealt); heal != nil {
 		extra = append(extra, heal)
@@ -209,7 +219,7 @@ func (tp *TurnProcessor) afterAttack(actor *Participant, attack []*BattleAction)
 	if reflected > 0 && actor.IsAlive {
 		extra = append(extra, tp.hurtAction(actor, reflected)...)
 	}
-	extra = append(extra, tp.stateAfterSkill(actor, usedSkill, struck)...)
+	tp.stateAfterSkill(actor, usedSkill, struck, last)
 	extra = append(extra, tp.afterKill(actor, usedSkill, kills)...)
 	extra = append(extra, tp.strikeBack(actor, struck)...)
 	return extra
@@ -222,7 +232,8 @@ func (tp *TurnProcessor) healAfterHit(actor *Participant, dealt int) *BattleActi
 	return tp.healAction(actor, shareOf(dealt, actor.effectPercent(EffectLifeSteal)))
 }
 
-func (tp *TurnProcessor) rollProcs(actor, target *Participant, damage int) {
+func (tp *TurnProcessor) rollProcs(actor, target *Participant, damage int) map[string]interface{} {
+	var shown map[string]interface{}
 	for _, buff := range actor.allEffects() {
 		status, power := StatusNormal, int(buff.Percent)
 		switch buff.Effect {
@@ -238,8 +249,12 @@ func (tp *TurnProcessor) rollProcs(actor, target *Participant, damage int) {
 		if status == StatusNormal || tp.rng.Float64()*fullChance >= buff.Chance {
 			continue
 		}
+		if buff.Shown > 0 {
+			shown = tp.holdBuff(actor, target, &BuffRule{ID: buff.Shown, Icon: true, Rounds: buff.Rounds, Status: status})
+		}
 		tp.statusManager.AddEffect(target.ID, NewStatusEffect(status, buff.Rounds, power, actor.ID))
 	}
+	return shown
 }
 
 func (tp *TurnProcessor) statusActions(actor *Participant, turn *TurnStartResult) []*BattleAction {

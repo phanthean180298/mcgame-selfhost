@@ -20,6 +20,7 @@ type RoundBuff struct {
 	SkillID        int
 	TriggerSkillID int
 	State          *BuffRule
+	Shown          int
 }
 
 func (b RoundBuff) activeIn(round int) bool {

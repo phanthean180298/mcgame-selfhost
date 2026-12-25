@@ -12,7 +12,7 @@ import (
 func TestFairyEffectUsesTheNumbersOfItsLevel(t *testing.T) {
 	skill := &models.SkillTemplate{CodeName: "skill_elf_7", Level: 2, BuffRound: 2}
 	buff, ok := fairyEffectBuff(skill, 3, 1)
-	want := combat.RoundBuff{Slot: 3, Cycle: 5, Rounds: 2, Effect: combat.EffectBreakDefence, Percent: 15, Chance: 70}
+	want := combat.RoundBuff{Slot: 3, Cycle: 5, Rounds: 2, Effect: combat.EffectBreakDefence, Percent: 15, Chance: 70, Shown: 2778}
 	if !ok || buff != want {
 		t.Fatalf("buff = %+v, want %+v", buff, want)
 	}

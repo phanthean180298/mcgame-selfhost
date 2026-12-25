@@ -218,6 +218,9 @@ func (tp *TurnProcessor) rollBuff(actor, target *Participant, rule *BuffRule) ma
 	if !target.IsAlive {
 		return nil
 	}
+	if len(rule.OneOf) > 0 {
+		rule = rule.OneOf[tp.rng.Intn(len(rule.OneOf))]
+	}
 	rate := rule.Rate / fullChance
 	if target.Side != actor.Side {
 		rate = debuffRate(rate, actor, target)
