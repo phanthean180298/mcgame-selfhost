@@ -3,6 +3,7 @@ import { Channel, type Value } from "../net/channel.ts";
 import { md5 } from "../net/md5.ts";
 import { progressOf, type Progress } from "./quests.ts";
 import { choicesOf, type Choices } from "./bag.ts";
+import { PURSE_NUMBERS, type Pay, type Purse } from "./shop.ts";
 import { CHANGES, thingsOf, type Things } from "./items.ts";
 import { numberOf, type Draft } from "./hero.ts";
 import { From } from "./skills.ts";
@@ -16,11 +17,11 @@ const VERSION_PROOF = "d1689447018802dbd2879d29e888eae2";
 const STAY_AWAKE = 20_000;
 const PET_PLACES = 15;
 const OUR_SIDE = 0;
-const NOTICES = ["onSystemSay", "onBlueMsg", "a", "onMidNote", "onSystemMidMsgOrNote"];
+const NOTICES = ["onSystemSay", "onBlueMsg", "a", "onMidNote", "onSystemMidMsgOrNote", "onRedMsg"];
 const BAG_KIND = 1;
 /** Who a thing is used on. */
 const [ON_SELF, ON_PET, NOBODY] = [1, 2, -1];
-const WINDOWS = [["initViewBankPanel", "Rương"], ["onInitViewAuctionP", "Đấu giá"], ["onOpenShop", "Cửa hàng"]] as const;
+const WINDOWS = [["initViewBankPanel", "Rương"], ["onInitViewAuctionP", "Đấu giá"]] as const;
 
 export interface Hero { readonly id: number; readonly name: string; readonly level: number; readonly portrait: string; readonly leaving: boolean }
 export interface Someone { readonly id: string; readonly name: string; readonly look: string; readonly x: number; readonly y: number; readonly dir: number; readonly level?: number }
@@ -101,6 +102,10 @@ export class Session {
   onEvents: (ids: readonly number[]) => void = () => undefined;
   /** A bag lets the player pick what comes out. */
   onChoices: (choices: Choices) => void = () => undefined;
+  /** A person opens a shop. */
+  onShop: (shop: number) => void = () => undefined;
+  /** Which money pays: the server keeps this choice for the character. */
+  pay: Pay = { silver: "moneyBind", gold: "goldBind" };
   /** How many notes the server sent. A refusal with its own note needs no second one. */
   notes = 0;
   /** The pet that fights along, 0 for none. */
@@ -175,13 +180,19 @@ export class Session {
     });
     line.on("onUPP", (value) => {
       /** After a change of clothes the numbers come one level deeper. */
-      this.self = { ...this.self, ...dict(value), ...dict(dict(value).property) };
-      for (const draw of this.selfChanged) draw();
+      this.learnSelf({ ...dict(value), ...dict(dict(value).property) });
       const { level, expRe } = dict(value);
       if (level === undefined && expRe === undefined) return;
       [this.level, this.extraExp] = [Number(level ?? this.level), Number(expRe ?? this.extraExp)];
       this.keepEvents(this.events);
     });
+    line.on("onOpenShop", (shop) => this.onShop(Number(shop)));
+    line.on("updateUserBar", (value) => {
+      const { defaultMoney, defaultGold } = dict(value);
+      if (defaultMoney !== undefined) this.pay = { silver: Number(defaultMoney) === 2 ? "money" : "moneyBind", gold: Number(defaultGold) === 2 ? "gold" : "goldBind" };
+    });
+    line.on("onAddMoney", (id, key, _, now) => { if (String(id) === this.me) this.learnSelf({ [String(key)]: now! }); });
+    line.on("onMinusMoneyNew", (id, all) => { if (String(id) === this.me) this.learnSelf(Object.fromEntries(listOf(all).map(dict).map(({ moneyType, currentNum }) => [String(moneyType), currentNum!]))); });
     line.on("onCharLeaveScene", (id) => events.leave(String(id)));
     line.on("onCR", (value) => {
       const { id, x, y, route } = dict(value);
@@ -219,6 +230,10 @@ export class Session {
     this.loadQuests().catch((error: unknown) => console.warn("The quests could not be read.", error));
   }
 
+  private learnSelf(news: Dict): void {
+    this.self = { ...this.self, ...news };
+    for (const draw of this.selfChanged) draw();
+  }
   private keepEvents(all: readonly EventState[]): void {
     this.events = all;
     this.onEvents(shownEvents(all, this.level, this.extraExp));
@@ -255,6 +270,14 @@ export class Session {
   /** The server wants the second password for this. */
   drop(thing: number, second: string): Promise<void> { return this.act("dropItem", thing, md5(second)); }
   sortBag(): Promise<void> { return this.act("bagSort"); }
+  async payWith(purse: Purse): Promise<void> {
+    await this.act("changeMoneyType", PURSE_NUMBERS[purse]);
+    this.pay = purse === "money" || purse === "moneyBind" ? { ...this.pay, silver: purse } : { ...this.pay, gold: purse };
+  }
+  /** The big shop has its own call. A refusal comes as a note. */
+  buy(good: number, count: number, big: boolean): Promise<void> { return this.act(big ? "buySystemItemClient" : "buyAmountItemClient", good, count); }
+  /** Sells all of a pile. Precious things want the second password. */
+  sell(thing: number, second = ""): Promise<void> { return this.act("sellItem", thing, second && md5(second)); }
   /** Picks from a bag with choices. True while there is more to pick. */
   async pick(bag: number, at: number): Promise<boolean> {
     const left = Number(await Promise.race([this.line.ask("selMultiItemByIdx", bag, at), late()]));

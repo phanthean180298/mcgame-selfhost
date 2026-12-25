@@ -11,6 +11,7 @@ import { Animation } from "../../../client-demo/tools/original/movies.ts";
 import { numbersOf, readMovie, type Read } from "./movie.ts";
 import { PICTURES } from "../../folders.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
+import { packShops } from "./shops.ts";
 import { resize, sharpen, sharpOf, writeSources } from "./sharp.ts";
 import { layOut } from "./sheet.ts";
 
@@ -256,6 +257,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   const again = args.includes("--again");
   const only = args[0] === "map" ? args[1] : undefined;
   packRoads();
+  packShops(save);
   if (args[0] === "words") {
     for (const path of [...packWords(), ...packTalks(), ...packItems()]) share(`icons/${path}`, sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`)!);
     return;

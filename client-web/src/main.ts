@@ -1,11 +1,12 @@
 import "../../client-demo/fonts/nunito.css";
 import "./ui/style.css";
 import { showHeroes } from "./ui/heroes.ts";
-import { EventBar } from "./ui/eventBar.ts";
+import { EventBar, SHOP } from "./ui/eventBar.ts";
 import { showBars } from "./ui/bars.ts";
 import { BagPanel } from "./ui/bagPanel.ts";
 import { HeroPanel } from "./ui/heroPanel.ts";
 import { PetPanel } from "./ui/petPanel.ts";
+import { ShopPanel } from "./ui/shopPanel.ts";
 import { SkillPanel } from "./ui/skillPanel.ts";
 import { QuestPanel } from "./ui/questPanel.ts";
 import { showPlace } from "./ui/hud.ts";
@@ -31,9 +32,12 @@ signInForm(ui, async (user, pass) => {
     scene.onError = (error) => place.tell(error instanceof Error ? error.message : String(error));
     scene.onSay = place.tell;
     scene.onLost = () => place.stop("Mất kết nối với máy chủ. Hãy tải lại trang.");
-    const events = new EventBar(ui, (_, name) => place.tell(`${name} chưa có trong bản mới.`));
+    const shop = new ShopPanel(session, ui, place.tell);
+    const events = new EventBar(ui, (id, name) => (id === SHOP ? shop.toggleBig() : place.tell(`${name} chưa có trong bản mới.`)));
     session.onEvents = (ids) => events.show(ids);
-    await session.enter(hero, scene, new Fight(session, scene, ui, place.tell), new Conversation(session, ui, place.tell));
+    const talk = new Conversation(session, ui, place.tell);
+    session.onShop = (id) => { talk.close(); shop.open(id); };
+    await session.enter(hero, scene, new Fight(session, scene, ui, place.tell), talk);
     const quests = new QuestPanel(session, scene, ui, place.tell);
     const pets = new PetPanel(session, ui, place.tell);
     const skills = new SkillPanel(session, ui, place.tell);

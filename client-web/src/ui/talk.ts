@@ -100,7 +100,7 @@ export class Conversation implements TalkEvents {
       (box.querySelector<HTMLElement>(".talk-lines button") ?? box.querySelector<HTMLElement>(".close"))?.focus({ preventScroll: true });
     } catch (error) { this.tell(wordsOf(error)); }
   }
-  private close(): void {
+  close(): void {
     this.turn += 1;
     this.box?.remove();
     this.box = undefined;

@@ -3,6 +3,7 @@ import "./bagPanel.css";
 import { forPet, freePlace, hindrance, pagesOf, useOf, type Choice, type Choices, type Page } from "../game/bag.ts";
 import type { Owned } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
+import { askIn, attempt, countInput, secondPassword } from "./ask.ts";
 import { itemRow, number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button, panel, slot, tabs } from "./frame.ts";
@@ -11,7 +12,6 @@ import { explain, see, type Seen } from "./itemView.ts";
 const MONEY = [["moneyBind", "N.phiếu"], ["money", "Bạc"], ["goldBind", "K.phiếu"], ["gold", "Vcoin"]] as const;
 const SORT_WAIT = 30_000;
 const TWICE = 400;
-const VIETNAMESE = /[^\x00-\x7f]/;
 
 export class BagPanel {
   private box: HTMLElement | undefined;
@@ -149,35 +149,18 @@ export class BagPanel {
     });
   }
 
-  /** Takes the place of the buttons until it is answered. */
-  private ask(yes: string, words: readonly HTMLElement[], done: () => void): void {
-    const row = this.about.querySelector(".row");
-    const form = make("form", "bag-ask", ...words, make("div", "row", button("Thôi", "plain", this.draw), Object.assign(button(yes, "main", () => undefined), { type: "submit" })));
-    form.addEventListener("submit", (event) => { event.preventDefault(); done(); });
-    row?.replaceWith(form);
-    form.scrollIntoView({ block: "nearest" });
-    (form.querySelector("input") ?? form.querySelector("button"))?.focus();
-  }
+  private ask(yes: string, words: readonly HTMLElement[], done: () => void): void { askIn(this.about, yes, words, this.draw, done); }
   private askYes(words: string, done: () => void): void { this.ask("Đồng ý", [make("p", "", words)], () => { this.draw(); done(); }); }
   private askCount(verb: string, first: number, most: number, done: (count: number) => void): void {
-    const count = Object.assign(make("input"), { type: "number", min: "1", max: String(most), value: String(first), required: true, inputMode: "numeric", ariaLabel: "Số lượng" });
+    const count = countInput(first, most);
     this.ask(verb, [make("p", "", `Số lượng (tối đa ${most})`), count], () => { this.draw(); done(count.valueAsNumber); });
   }
   /** Throwing away is asked for with the second password, as in the original. */
   private askDrop(thing: Owned): void {
-    const word = Object.assign(make("input"), { type: "password", required: true, placeholder: "Mật khẩu cấp 2", ariaLabel: "Mật khẩu cấp 2", autocomplete: "off" });
+    const word = secondPassword();
     this.ask("Vứt bỏ", [make("p", "", "Vứt rồi không lấy lại được."), word], () => this.run(this.session.drop(thing.id, word.value), "Chưa vứt được. Hãy xem lại mật khẩu cấp 2."));
   }
-
-  /** The server often sends its own note with a refusal, and some of its reasons are English. */
-  private run(asked: Promise<void>, failed: string): void {
-    const { notes } = this.session;
-    asked.catch((error: unknown) => {
-      if (this.session.notes !== notes) return;
-      const words = wordsOf(error);
-      this.tell(VIETNAMESE.test(words) ? words : failed);
-    });
-  }
+  private run(asked: Promise<void>, failed: string): void { void attempt(this.session, this.tell, asked, failed); }
 
   /** A bag with choices: one thing is picked at a time until nothing more may be taken. */
   private offer({ bag, picks, list }: Choices): void {

@@ -25,4 +25,4 @@
 }
 #ui:has(> .battle-bar) > .window { display: none; }
 /* Notices stay readable while a window is open. */
-#ui > .notice { position: relative; }
+#ui > .notice { position: relative; pointer-events: none; }
