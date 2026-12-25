@@ -4,14 +4,25 @@ import { classOf } from "../game/classes.ts";
 import type { Bonus, Owned } from "../game/items.ts";
 import { growthRank, idOf, looksOf, nameOf, numbersOf, skillPlaces, talentsOf, type Pet } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
+import { Workshop } from "../game/workshop.ts";
+import { WingWorkshop } from "../game/workshopWing.ts";
 import { backLine, basics, endsAt, gemLines, holeLine, Kind, lasts, locked, materialLine, skillLines, soulLines, suitLines, type Line, type NameTables, type Reader, type ThingFacts } from "../game/tips.ts";
 import { itemRow, number, skillFacts, skillRow, stateFacts, stateRow, suitFacts, thingFacts, tipNames, type ItemRow } from "./data.ts";
 import { make } from "./dom.ts";
+import { extraLines, featherRow, roundOf, type Feathers } from "./gearExtras.ts";
 import star from "./original/star.webp";
 
 let reader: (() => Reader) | undefined;
+let feathers: Feathers | undefined;
+const FEATHERS_LAST = 10_000;
 /** Needs that are not met turn red for this character. */
 export function readFor(session: Session): void {
+  /** One wing at a time is asked for, and what it wears is remembered for a while. */
+  let known = { wing: 0, at: 0, holes: Promise.resolve<readonly number[]>([]) };
+  feathers = (wing) => {
+    if (known.wing !== wing || Date.now() - known.at > FEATHERS_LAST) known = { wing, at: Date.now(), holes: new WingWorkshop(new Workshop(session)).holes(wing).catch(() => []) };
+    return known.holes;
+  };
   reader = () => ({ level: numberOf(session.self, "level"), hero: numberOf(session.self, "classId"), mana: numberOf(session.self, "currentMp"), things: session.things });
 }
 const draw = ({ words, value, tone, after }: Line): HTMLElement => make("p", tone ? `fact ${tone}` : "fact", words, ...(value ? [make("b", "", value)] : []), ...(after ? [after] : []));
@@ -23,6 +34,7 @@ const box = (name: string, lines: readonly HTMLElement[], quality?: string): HTM
 const icon = (path: string): HTMLElement => Object.assign(make("img"), { src: path, alt: "" });
 
 const PET_BOOK = 506;
+const MAIN_WEAPONS = new Set([800]);
 /** These two pieces of pet gear give all of a set at once. */
 const TREASURES = new Set([56, 57]);
 const ALL_CLASSES = 6;
@@ -53,17 +65,21 @@ async function holes(thing: Owned): Promise<{ readonly row: readonly HTMLElement
   return { row: row.length > 0 ? [make("div", "tip-row", ...row)] : [], gems: all.flatMap((gem) => (gem?.facts?.gem ? [gem.facts.gem] : [])) };
 }
 async function gearLines(thing: Owned, row: ItemRow, facts: ThingFacts, names: NameTables, me: Reader | undefined): Promise<readonly HTMLElement[]> {
-  const [{ row: drilled, gems }, suit] = await Promise.all([holes(thing), facts.suit ? suitFacts(facts.suit) : undefined]);
   const mine = thing.id > 0;
+  /** Magic weapons keep their skills where other gear has its gems, and wings are asked for their feathers. */
+  const inHoles = facts.kind === Kind.artifact ? { row: [], gems: [] } : facts.kind === Kind.wing ? { row: mine && feathers ? await featherRow(thing.id, feathers) : [], gems: [] } : await holes(thing);
+  const { row: drilled, gems } = inHoles;
+  const [suit, extras] = await Promise.all([facts.suit ? suitFacts(facts.suit) : undefined, extraLines(thing, facts, names, draw)]);
   const [left, most] = thing.endure ?? [facts.endure, facts.endure];
   const place = names.positions[facts.place];
   const empty = mine ? holeLine(thing, facts) : undefined;
   return [
-    ...(thing.stars > 0 && facts.kind !== Kind.artifact ? [make("div", "tip-row", ...Array.from({ length: thing.stars }, () => icon(star)))] : []),
+    ...(thing.stars > 0 && (facts.kind !== Kind.artifact || thing.extras?.grown) ? [make("div", "tip-row", ...Array.from({ length: thing.stars }, () => icon(star)))] : []),
     ...[...(mine ? [{ words: thing.bound ? "Đã khóa" : "Chưa khóa" }] : []), ...(place ? [{ words: `Vị trí trang bị: ${place}` }] : []), ...users(row, true, facts, names, me),
-      ...(facts.kind === Kind.artifact && mine ? [{ words: "Cấp độ thần khí: ", value: String(thing.stars) }] : []),
+      ...(facts.kind === Kind.artifact && mine && !thing.extras?.grown ? [{ words: "Cấp độ thần khí: ", value: String(thing.stars) }] : []),
       ...(facts.kind !== Kind.dress && most > 0 ? [mine ? red(`Độ bền: ${left}/${most}`, left > 0) : { words: `Độ bền tối đa: ${most}` }] : []),
-      ...basics(thing, facts, names), ...locked(thing, names)].map(draw),
+    ].map(draw),
+    ...extras.before, ...[...basics(thing, facts, names), ...locked(thing, names)].map(draw), ...extras.after,
     ...drilled, ...[...(facts.kind === Kind.wing ? [] : gemLines(gems, names)), ...(empty ? [empty] : []), ...soulLines(thing, facts, names, me?.things ?? new Map()), ...(suit ? suitLines(suit, names, TREASURES.has(facts.place)) : [])].map(draw),
   ];
 }
@@ -83,7 +99,10 @@ export async function thingLines(thing: Owned, row: ItemRow): Promise<readonly H
   return [...first, ...[...soft(facts.words), ...(facts.info === facts.words ? [] : soft(facts.info)), ...(thing.maker ? [{ words: `${thing.maker} chế tạo` }] : []),
     ...(thing.until && !thing.equipment ? [{ words: endsAt(thing.until) }] : !mine && facts.minutes ? [{ words: lasts(facts.minutes) }] : []), ...(mine ? [backLine(facts, thing.bound)] : [])].map(draw)];
 }
-export const thingTip = async (thing: Owned, row: ItemRow, name: string, quality: string): Promise<HTMLElement> => box(name, await thingLines(thing, row), quality);
+export const thingTip = async (thing: Owned, row: ItemRow, name: string, quality: string): Promise<HTMLElement> => {
+  const [lines, round] = await Promise.all([thingLines(thing, row), thing.equipment && MAIN_WEAPONS.has(row[7]) ? roundOf(thing) : ""]);
+  return box(name + round, lines, quality);
+};
 
 export async function skillTip(id: number, onPet = false): Promise<HTMLElement | undefined> {
   const [row, facts, names] = await Promise.all([skillRow(id), skillFacts(id), tipNames()]);

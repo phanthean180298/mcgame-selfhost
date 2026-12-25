@@ -1,6 +1,7 @@
 /** The things a character owns. The bag, the shop and the character window all read them from here. */
 import type { Value } from "../net/channel.ts";
 import { dict, listOf } from "./battle.ts";
+import { extrasOf, type Extras } from "./gearExtras.ts";
 
 /** One number an item adds, such as 1257 life. */
 export type Bonus = readonly [prop: number, amount: number];
@@ -29,6 +30,8 @@ export interface Owned {
   /** The gem in every drilled hole, 0 where it is empty. */
   readonly gems?: readonly number[];
   readonly element?: number;
+  /** Sublimation, Kỳ Linh and the like. */
+  readonly extras?: Extras;
   readonly endure?: readonly [left: number, most: number];
   readonly maker?: string;
   readonly sublime?: Sublimed;
@@ -64,7 +67,7 @@ export function ownedOf(value: Value): Owned {
     id: count("id"), equipment, template: count("tid"), place: count("sid"), count: count("stackNum") || 1,
     color: Math.max(0, count("color")), stars: count("upgradeNum"), prefix: Math.max(0, count("preNameType")), bound: about.binded === true || count("binded") > 0,
     bonuses: pairs(BONUSES), ...(fixed.length > 0 ? { fixed } : {}),
-    ...(equipment ? { mains: pairs(MAINS).length, gems: HOLES.map((hole) => Number(about[hole] ?? -1)).filter((gem) => gem >= 0), element: count("element"), endure: [count("endureLeft"), count("endureMax")] as const } : {}),
+    ...(equipment ? { mains: pairs(MAINS).length, gems: HOLES.map((hole) => Number(about[hole] ?? -1)).filter((gem) => gem >= 0), element: count("element"), extras: extrasOf(about), endure: [count("endureLeft"), count("endureMax")] as const } : {}),
     ...(sublime ? { sublime } : {}), ...(about.maker ? { maker: String(about.maker) } : {}), ...(count("t") > 0 ? { until: count("t") } : {}),
     ...(count("activeProp") > 0 ? { soul: [count("activeProp"), count("activePropNum")] as const } : {}),
   };

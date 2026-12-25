@@ -11,6 +11,7 @@ import { itemRow, potions, skillBook, skillRow } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button, panel, slot, tabs, type Item } from "./frame.ts";
 import { see } from "./itemView.ts";
+import { hint } from "./hover.ts";
 import { skillTip, thingTip } from "./tips.ts";
 import { sample } from "./bench.ts";
 
@@ -89,6 +90,7 @@ export class QuickBar {
     element.append(make("small", "", String((index + 1) % ROW)));
     /** A long press changes the place, so it shows no tip here. */
     element.dataset.holds = "";
+    if (item?.tip) { const { tip } = item; hint(element, async () => { const told = await tip(); if (told instanceof HTMLElement) told.append(make("p", "fact soft", "Bấm chuột phải để đổi")); return told; }); }
     if (!item) element.title = "Bấm để đặt chiêu hoặc vật phẩm";
     element.classList.toggle("none", item?.count === 0);
     element.addEventListener("contextmenu", (event) => { event.preventDefault(); if (!wasLong) this.pick(index); });

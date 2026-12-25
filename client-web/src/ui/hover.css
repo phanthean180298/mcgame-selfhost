@@ -5,6 +5,11 @@
 .about-item .facts { display: grid; gap: 2px; }
 .about-item .fact { white-space: pre-line; }
 .about-item .fact b { color: #6ff3f3; font-weight: 800; }
+.about-item .fact b[data-quality="common"] { color: var(--words); }
+.about-item .fact b[data-quality="green"] { color: #9df08f; }
+.about-item .fact b[data-quality="blue"] { color: #7fb4ff; }
+.about-item .fact b[data-quality="purple"] { color: #f08bff; }
+.about-item .fact b[data-quality="orange"] { color: #ffa565; }
 .about-item .fact.head { margin-top: 3px; color: #56d3ff; }
 .about-item .fact.good { color: #9df08f; }
 .about-item .fact.bad { color: var(--bad); }
