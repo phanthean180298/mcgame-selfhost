@@ -43,8 +43,8 @@ After a result the panel changes `petList` itself, then asks `gdc(39, pet id)`. 
 - The client defines `MAX_PET_COUNT` = 30 and never uses it. 180 (10 bag pages of 18) stays.
 - `onUPP` stores every key the player object declares, so `activePetObject` arrives (read in the compiled `CallBack`).
 
-## Open, waits for Phan
+## Settled by Phan
 
-`PETFUNCPANEL_S[28]` also asks that fusion pets have the same element. The panel does not check it and the server allows different ones.
+`PETFUNCPANEL_S[28]` also asks that fusion pets have the same element. The panel does not check it. Phan decided on 25 Dec 2026: different elements stay allowed, do not block them.
 
 Locked items and pets: settled by Phan, see `pet-lock-rule.md`.
