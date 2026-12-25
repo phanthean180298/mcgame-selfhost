@@ -1,0 +1,61 @@
+/* Shared look of every panel, approved by Phan on 25 Dec 2026. Explained in docs/art-direction/UI_VALUES.md. */
+:root {
+  /* glass panel */
+  --panel-top: rgb(42 127 144 / 0.88);
+  --panel-bottom: rgb(22 79 96 / 0.88);
+  --panel-dark: #14394e;
+  --panel-rim: #8fdbe0;
+  --head-top: #2f9fae;
+  --head-bottom: #17687a;
+  --well: rgb(11 63 73 / 0.72);
+  --slot: #0f3a47;
+  --slot-rim: #2c6f80;
+
+  /* buttons: rim, body from top to bottom */
+  --btn-rim: #41bdd4;
+  --btn-main: linear-gradient(#006d6b, #01b49f 60%, #01e0be);
+  --btn-plain: linear-gradient(#00605f, #0a9789);
+  --btn-pay: linear-gradient(#f26a00, #ffb400);
+  --btn-pay-rim: #56fffd;
+  --btn-off: linear-gradient(#4c4c4c, #717171);
+  --tab-on: linear-gradient(#ffd75a, #e09a12);
+  --tab-off: linear-gradient(#17596a, #0f4250);
+  --close: #c03a2e;
+
+  /* words */
+  --words: #f4fbf6;
+  --words-soft: #bfe3e1;
+  --words-title: #ffe98a;
+  --words-btn: #fffa7a;
+  --words-pay: #fff3c4;
+  --words-off: #d5d5d5;
+  --words-edge: #0a3a44;
+  --words-tab: #4a2a00;
+  --good: #7de87a;
+  --bad: #ff9a86;
+
+  /* quality of an item */
+  --q-common: #7fa9b3;
+  --q-green: #59d35c;
+  --q-blue: #4aa8ff;
+  --q-purple: #c07bff;
+  --q-orange: #ffa63d;
+
+  /* corners */
+  --r-panel: 12px;
+  --r-box: 8px;
+  --r-btn: 8px;
+  --r-slot: 5px;
+
+  /* sizes of words */
+  --t-title: 20px;
+  --t-btn: 16px;
+  --t-body: 15px;
+  --t-small: 13px;
+
+  /* room */
+  --gap: 8px;
+  --pad: 14px;
+  --touch: 44px;
+  --slot-size: 48px;
+}
