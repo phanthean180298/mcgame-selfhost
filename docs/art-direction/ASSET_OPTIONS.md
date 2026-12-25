@@ -182,7 +182,7 @@ Tài khoản ChatGPT trong Codex tạo được ảnh. 9 ảnh: A Vũ 3, Nấm X
 - **Độ nét bản đồ:** ảnh ra 1536 × 1024 cho vùng 1440 × 960, tức chỉ ngang cỡ gốc. Muốn gấp đôi phải vẽ theo ô hoặc phóng thêm.
 - **Chưa thử:** mặt sau, các tư thế khác, chuyển động, đổi màu theo mã, dung lượng.
 
-## Kết quả lượt 2 (25/12/2026, chờ Phan duyệt)
+## Kết quả lượt 2 (25/12/2026, Nấm Xanh và A Vũ đã duyệt 25/12 15:42)
 
 Phan chọn mẫu 1. Thêm 12 ảnh: Nấm Xanh đủ 20 hình, A Vũ đủ 3 hình, cả nền Đông Xuất Vân. Chưa vào game.
 
@@ -207,3 +207,11 @@ Phan chọn mẫu 1. Thêm 12 ảnh: Nấm Xanh đủ 20 hình, A Vũ đủ 3 h�
 - Số tín dụng của từng mô hình trên Scenario: chỉ có khung 2 đến 15.
 - Trang của Midjourney, Fiverr, VietGigs, Beelancer và CraftPix không mở được lúc tra.
 - Studio Việt Nam không công bố giá, muốn biết phải hỏi báo giá.
+
+## Kết quả lượt 3: quái và NPC còn lại của Đông Xuất Vân (25/12, chờ Phan duyệt)
+
+- 10 bộ hình: Thỏ Lưu Manh, Kẻ Lang Thang, Nấm Bướm Hồng (đủ tư thế trước và sau); Thương Nhân Đạo Cụ, Thợ Săn Edward, Nấm Vương, Bang Chủ Răng Cửa, Thỏ Điên Răng Vổ; Hoa Quả, Nấm Tươi. Đàn Cá trong suốt trong bản gốc, không có gì để vẽ.
+- Hết 13 ảnh ChatGPT, một ảnh phải vẽ lại vì mô tả sai hướng quay.
+- Tổng dung lượng giảm 12%: máy tính 543.610 xuống 476.382 byte, điện thoại 197.734 xuống 174.618 byte. Từng bộ đều không nặng hơn bản đang dùng.
+- Mỗi hình quái dùng chung cho nhiều quái khác màu (đã thử đủ màu trong bảng dữ liệu), nên thay một bộ là thay luôn các quái cùng dáng ở bản đồ khác.
+- Tệp và cách làm lại: `~/Documents/mcgame-art/dxv-con-lai/README.md`.
