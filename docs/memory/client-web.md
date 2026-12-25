@@ -296,9 +296,9 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 |---|---|---|---|---|---|
 | 65 | Báo danh | `DailySignInPanel` | có | thread kiểm tra chế tạo | xong |
 | 0 | Sự kiện | `DailyActPanel` | có | thread các bảng (là nút Hằng ngày ở hàng dưới) | chưa làm |
-| 2 | Tinh cung | `battleMap` | có | thread thần thú | xong (mở từ NPC và bảng nhân vật, nút này chưa nối) |
+| 2 | Tinh cung | `battleMap` | có | thread thần thú | xong |
 | 12 | Sao | `SendCombineActPanel` | có | thread thần thú | đang làm |
-| 28 | N.lượng | `AstrologicPanel` | có | thread thần thú (cùng cụm sao) | chưa làm |
+| 28 | N.lượng | `AstrologicPanel` | có | thread thần thú | xong |
 | 22 | C.trường | `PVPRoomListPanel` | có | thread các bảng (là nút PK ở hàng dưới) | chưa làm |
 | 16 | Đố vui | `QuestioningPanel` | có | thread kiểm tra trang bị | đang làm |
 | 27 | Mê trận | `MazePanel` | có | thread kiểm tra trang bị | chưa làm |
@@ -339,6 +339,10 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 - Chiến đấu nhanh bằng vé (vật phẩm 7012): `bossDailyFinishByCard` của máy chủ không trừ vé, không trừ lượt và không trao thưởng, nhưng vẫn ghi một lần vào nhật ký hoạt động. Vì vậy nút Nhanh chỉ báo chưa có.
 - `src/game/vipShop.ts`, `src/ui/vipShopPanel.ts`. Danh sách 71 món (`art/data/vipGoods.json`) cũng do `events.mjs` ghi. Giá đã giảm theo cấp VIP do máy chủ gửi, luôn trả bằng Vcoin.
 
+### Tinh cung và N.lượng
+- `src/game/stars.ts`, `src/game/starMap.ts`, `src/ui/starPage.ts` (tab của bảng nhân vật), `src/ui/starMapPanel.ts` (bản đồ 12 cung, kết quả trận), `src/ui/starRunPanel.ts` (tự động). Kết quả trận Tinh Cung nằm trong câu trả lời `battlePlayEnd`, không có `rewards`.
+- `src/game/energy.ts`, `src/ui/energyPanel.ts`: Năng Lượng Tự Nhiên. Máy chủ trả lời bằng tin (`onGetAstrologicData`, `onAstrologicStarsRefresh`, `onPickStar`), chỉ `lookFormula` trả lời trực tiếp. Kỷ lục của người khác luôn rỗng vì máy chủ không lưu, nên khung đó ghi công thức mình vừa hoàn thành.
+- Hình và số liệu: `pnpm pictures stars` ghi `art/stars/`, `art/data/stars.json`, `art/data/fairies.json`.
 ### Báo danh
 - `src/game/attendance.ts`, `src/ui/attendancePanel.ts`. Hình: `node tools/pack/events.mjs` ghi `art/events/`, chạy một lần trên máy mới. Lịch vẽ bằng HTML vì nền gốc có chữ Hán.
 - Chữ gốc ghi thưởng ngày cảm ơn theo tiền nạp, nhưng máy chủ tính theo vàng đã tiêu trong bảng này (ký bù, tăng tỉ lệ). Chữ mới nói đúng theo máy chủ.

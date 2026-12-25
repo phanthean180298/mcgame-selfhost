@@ -1,16 +1,22 @@
 /** Which window an event button opens, by the event number of the original. A new event window needs one line here. */
 import type { Session } from "../game/session.ts";
 import { AttendancePanel } from "./attendancePanel.ts";
+import { EnergyPanel } from "./energyPanel.ts";
 import { BossPanel } from "./bossPanel.ts";
 import { VipShopPanel } from "./vipShopPanel.ts";
+import { StarMapPanel } from "./starMapPanel.ts";
 
 export function eventWindows(session: Session, ui: HTMLElement, tell: (words: string) => void): (id: number, name: string) => void {
   const attendance = new AttendancePanel(session, ui, tell);
   const bosses = new BossPanel(session, ui, tell);
   const vipShop = new VipShopPanel(session, ui, tell);
+  const energy = new EnergyPanel(session, ui, tell);
+  const palaces = new StarMapPanel(session, ui, tell);
   const windows: Readonly<Record<number, () => void>> = {
     19: () => vipShop.toggle(),
     49: () => bosses.toggle(),
+    2: () => palaces.open(),
+    28: () => energy.toggle(),
     65: () => attendance.toggle(),
   };
   return (id, name) => { const open = windows[id]; if (open) open(); else tell(`${name} chưa có trong bản mới.`); };

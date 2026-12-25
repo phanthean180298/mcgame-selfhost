@@ -23,6 +23,11 @@ const FLOWER = 551;
 const FOOD = [601, 602, 603, 604, 605];
 const BOOK = 521;
 const itemsOf = (types: readonly number[]): readonly number[] => rowsOf("TBL_ITEM_TEMPLATE").filter(({ type }) => types.includes(Number(type))).map(({ id }) => Number(id));
+/** The window "Năng Lượng Tự Nhiên": its sky, its chest, and the twelve elements dark and chosen. */
+const ENERGY_SKY = "4130220000011";
+const ENERGY_CHEST = "4030200180555";
+const ELEMENTS = [87, 88, 86, 79, 78, 84, 77, 83, 80, 81, 82, 85];
+const CHOSEN_BEFORE = 12;
 const count = (value: string | undefined): number => Number(value) || 0;
 const plain = (words: string | undefined): string => (words ?? "").replace(/<[^>]*>/g, "").replace(/\\n|\\r|&#13;/g, "\n").trim();
 
@@ -43,6 +48,15 @@ export function packStars(save: (name: string, words: string) => void, share: (p
     save(`stars/${name}.svg`, drawing.source);
   }
   share("stars/sky.jpg", fileOf(`resource/${SKY}`)!);
+
+  const icon = (name: string, code: string): void => {
+    const file = fileOf(`icon/${pathOf(code)}`);
+    if (!file) throw new Error(`${code} has no picture`);
+    share(`stars/${name}.png`, file);
+  };
+  icon("energySky", ENERGY_SKY);
+  icon("energyChest", ENERGY_CHEST);
+  ELEMENTS.forEach((end, index) => { icon(`element${index + 1}`, `40302002000${end}`); icon(`chosen${index + 1}`, `40302002000${end - CHOSEN_BEFORE}`); });
 
   const steps = PALACES.map((_, index) => rowsOf("TBL_STARS_TEMPLATE").filter(({ type }) => type === String(index + 1)).toSorted((one, two) => count(one.level) - count(two.level))
     .map((row): StarStep => [count(row.id), count(row.addValue), count(row.reqStarLevel), count(row.reqMoney), count(row.reqLevel), count(row.reqSeconds)]));

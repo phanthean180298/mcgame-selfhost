@@ -28,7 +28,6 @@ import { SettingsPanel } from "./ui/settingsPanel.ts";
 import { ShopPanel } from "./ui/shopPanel.ts";
 import { showSideMenu } from "./ui/sideMenu.ts";
 import { SkillPanel } from "./ui/skillPanel.ts";
-import { StarMapPanel } from "./ui/starMapPanel.ts";
 import { WorkshopPanel } from "./ui/workshopPanel.ts";
 import { QuestPanel } from "./ui/questPanel.ts";
 import { showPlace } from "./ui/hud.ts";
@@ -97,7 +96,6 @@ signInForm(ui, async (user, pass, force) => {
     showSideMenu(ui, { "Luyện": () => pets.train(), "Chế tạo": () => workshop.toggle(), "Sản xuất": () => life.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => auto.toggle() }, place.tell);
     const whisper = showChat(ui, session, place.tell);
     new QuickBar(session, fight, ui, place.tell);
-    new StarMapPanel(session, ui, place.tell);
     watchTrays(ui, (trays) => { scene.trays = trays; });
   });
 });
