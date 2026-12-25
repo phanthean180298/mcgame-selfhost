@@ -43,6 +43,8 @@ func (tp *TurnProcessor) runCommand(actor *Participant, cmd *BattleCommand) []*B
 		return tp.executeReturn(actor)
 	case ClientActionPet:
 		return tp.executePet(actor, cmd)
+	case ClientActionPosition:
+		return tp.executeSwapPlace(actor)
 	default:
 		return tp.executeAttack(actor, cmd)
 	}
@@ -383,10 +385,10 @@ func petCommandPosition(actor *Participant, currentPet *Participant, fallback in
 	if fallback >= 0 {
 		return fallback
 	}
-	if actor != nil && actor.Position >= 10 && actor.Position <= 14 {
-		return actor.Position + 5
+	if actor != nil {
+		return FacingCell(actor.Position)
 	}
-	return 15
+	return int(PosPlayerPetCenter)
 }
 
 func skillRequiresApproach(sk *skill.SkillTemplate) bool {

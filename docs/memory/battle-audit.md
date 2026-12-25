@@ -47,6 +47,14 @@ Nguồn: trang hướng dẫn chính thức năm 2010, http://mc.lezi.com/info.p
 - Các kĩ năng pet ở mục 1 của `divine-pet-blank-stats.md`.
 - Vật phẩm: Thổ Tân Ma Hoàn (2684) ghi 1000 x cấp, công thức chế (2657) ghi 100 x cấp. Đang dùng 100 (lựa chọn của dự án). Túi Ô-xy (3328), Băng Tinh Thạch (2826), Túi Thù Du (6269) chỉ dùng cho một boss và không có số.
 
+## Lệnh Vị trí (-80)
+
+- Nguồn: client gửi `tid` -1 và phát hành vi 14000 bằng cách đổi chỗ hai người trong `sid` và `tid` (`BattleStage.swapView`, `BattleCreatureView.BH_POSITION`). Người và pet đều có nút này.
+- Máy chủ (`internal/domain/combat/swap_place.go`): người và pet đổi chỗ cho nhau, tốn lượt của người ra lệnh, có hiệu lực đến hết trận hoặc đến lần đổi sau.
+- Dự án chọn: không có pet còn sống thì chỉ mất lượt, vì client lỗi khi đổi với ô trống. Lệnh không có mô tả nào trong client và không tìm thấy hướng dẫn trên mạng.
+- Pet gọi ra giữa trận đứng ở ô đối diện chủ (`FacingCell`), cả khi chủ đứng hàng trước.
+- Gateway `play` chưa có lệnh này.
+
 ## Công thức sát thương
 
 Không có công thức gốc trong client hay dữ liệu. Phần tự đặt ghi ở đầu `internal/domain/combat/damage.go`: thang phòng ngự, đòn liên kích 60%, đòn phản kích 50%, trần né 50%, trần bạo 50%, trần giảm sát thương 75%.

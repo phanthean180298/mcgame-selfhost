@@ -352,8 +352,8 @@ func (h *Handler) parseCommands(ctx context.Context, cmdArray []interface{}, cha
 			petPosition := 15
 			if currentPet := battle.GetOwnerPet(characterID); currentPet != nil {
 				petPosition = currentPet.Position
-			} else if actor := battle.GetParticipant(command.ActorID); actor != nil && actor.Position >= 10 && actor.Position <= 14 {
-				petPosition = actor.Position + 5
+			} else if actor := battle.GetParticipant(command.ActorID); actor != nil {
+				petPosition = combatdomain.FacingCell(actor.Position)
 			}
 			replacementPet, resolveErr := h.combatService.ResolveBattlePetSelection(ctx, characterID, command.SelectedPetID, petPosition)
 			if resolveErr != nil {
