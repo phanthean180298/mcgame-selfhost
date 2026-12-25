@@ -175,11 +175,10 @@ func (h *Handler) CheckBattleOnMove(ctx *rtmp.RPCContext, args []interface{}) (i
 				if level <= 0 {
 					level = 10
 				}
-				template := appcombat.CalculateCreatureStats(creature, level)
+				template := appcombat.WildCreatureStats(creature, level, int(mc.BossFlag))
 				template = appcombat.NormalizeEncounterTemplateForPlayer(template, char.Level)
 				template.Exp = int(mc.Exp)
 				template.ExpMulti = mc.ExpMulti
-				template.BossFlag = int(mc.BossFlag)
 				template.WithCloud = int(mc.WithCloud)
 				creatureTemplates = append(creatureTemplates, template)
 			}

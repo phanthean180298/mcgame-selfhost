@@ -13,6 +13,8 @@ import (
 	"mcgame-server/internal/gamedata/models"
 )
 
+const creatureSeedHP = 50
+
 type NPCTemplateData struct {
 	ID           int
 	Name         string
@@ -79,7 +81,7 @@ func scaleTemplateToLevel(template NPCTemplateData, level int) NPCTemplateData {
 	ratio := float64(level) / float64(template.Level)
 	scaled := template
 	scaled.Level = level
-	scaled.Life = maxInt(100+level*20, scaleTemplateStat(template.Life, ratio))
+	scaled.Life = min(template.Life, maxInt(100+level*20, scaleTemplateStat(template.Life, ratio)))
 	scaled.Attack = maxInt(20+level*3, scaleTemplateStat(template.Attack, ratio))
 	scaled.Defense = maxInt(10+level*2, scaleTemplateStat(template.Defense, ratio))
 	scaled.MagicAttack = maxInt(15+level*2, scaleTemplateStat(template.MagicAttack, ratio))
@@ -115,7 +117,7 @@ func maxInt(a, b int) int {
 
 func CalculateCreatureStats(creature *models.CreatureTemplate, level int) NPCTemplateData {
 	profile := stats.Profile{
-		SeedHP:          50,
+		SeedHP:          creatureSeedHP,
 		SeedMP:          20,
 		SeedHit:         100,
 		SeedSpeed:       100,

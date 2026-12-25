@@ -258,10 +258,9 @@ func (s *Service) BuildNPCTemplateForCharacter(ctx context.Context, charID int64
 			if level <= 0 {
 				level = 10
 			}
-			npcTemplate = CalculateCreatureStats(creature, level)
+			npcTemplate = WildCreatureStats(creature, level, int(mc.BossFlag))
 			npcTemplate.Exp = int(mc.Exp)
 			npcTemplate.ExpMulti = mc.ExpMulti
-			npcTemplate.BossFlag = int(mc.BossFlag)
 			npcTemplate.WithCloud = int(mc.WithCloud)
 			break
 		}
@@ -449,10 +448,12 @@ func (s *Service) StartPVEBattleWithRoster(ctx context.Context, charIDs []int64,
 }
 
 func (s *Service) buildPlayerParticipant(ctx context.Context, charID int64, position int) (*combat.Participant, error) {
-	char, err := s.charRepo.FindByID(ctx, charID)
+	stored, err := s.charRepo.FindByID(ctx, charID)
 	if err != nil {
 		return nil, err
 	}
+	own := *stored
+	char := &own
 
 	gm := s.getGameDataManager()
 	if gm != nil {
