@@ -1,0 +1,21 @@
+.hud .place button { min-height: 28px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; pointer-events: auto; }
+.hud .place button::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 2px 3px 8px; border: solid var(--words-title); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.window.maps { width: min(860px, calc(100vw - 24px)); }
+.map-here { display: flex; gap: 10px; margin-top: 8px; height: 470px; max-height: calc(100dvh - 150px); }
+.map-here[hidden], .map-far[hidden] { display: none; }
+.map-small { --shape: 1.6; position: relative; flex: none; align-self: center; width: min(100% - 200px, 470px * var(--shape), (100dvh - 150px) * var(--shape)); border: 1.5px solid var(--slot-rim); border-radius: var(--r-box); overflow: hidden; cursor: pointer; }
+.map-small img { display: block; width: 100%; height: 100%; }
+.map-spot { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 0; border: 0; background: radial-gradient(circle, var(--words-title) 0 4px, var(--words-edge) 4.5px 6px, transparent 6.5px); cursor: pointer; }
+.map-spot.gate { background: radial-gradient(circle, var(--good) 0 4px, var(--words-edge) 4.5px 6px, transparent 6.5px); }
+.map-me { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 3px solid #fff; border-radius: 50%; background: var(--close); box-shadow: 0 0 0 2px var(--words-edge); pointer-events: none; }
+.map-people { flex: 1; min-width: 0; }
+.map-people, .map-far { display: grid; align-content: start; gap: 5px; overflow: auto; }
+.map-far { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin-top: 8px; height: 470px; max-height: calc(100dvh - 150px); }
+.map-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: var(--touch); padding: 4px 10px; border: 1.5px solid var(--slot-rim); border-radius: var(--r-box); background: var(--well); color: var(--words); font: inherit; line-height: 1.2; text-align: left; cursor: pointer; }
+.map-line:hover { border-color: var(--panel-rim); }
+.map-line small { flex: none; color: var(--words-soft); font-size: var(--t-small); }
+@media (max-width: 620px) {
+  .map-here, .map-far { height: calc(100dvh - 190px); max-height: none; }
+  .map-here { flex-direction: column; }
+  .map-small { width: min(100%, 45dvh * var(--shape)); }
+}

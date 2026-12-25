@@ -5,6 +5,7 @@ import { EventBar, SHOP } from "./ui/eventBar.ts";
 import { showBars } from "./ui/bars.ts";
 import { BagPanel } from "./ui/bagPanel.ts";
 import { HeroPanel } from "./ui/heroPanel.ts";
+import { MapPanel } from "./ui/mapPanel.ts";
 import { PetPanel } from "./ui/petPanel.ts";
 import { ShopPanel } from "./ui/shopPanel.ts";
 import { SkillPanel } from "./ui/skillPanel.ts";
@@ -38,6 +39,8 @@ signInForm(ui, async (user, pass) => {
     const talk = new Conversation(session, ui, place.tell);
     session.onShop = (id) => { talk.close(); shop.open(id); };
     await session.enter(hero, scene, new Fight(session, scene, ui, place.tell), talk);
+    const map = new MapPanel(scene, ui, place.tell);
+    place.onMap = () => map.toggle();
     const quests = new QuestPanel(session, scene, ui, place.tell);
     const pets = new PetPanel(session, ui, place.tell);
     const skills = new SkillPanel(session, ui, place.tell);

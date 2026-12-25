@@ -10,7 +10,7 @@ import { shareOf } from "../tools/pack/small.ts";
 import { wantsSmall } from "../src/world/pictures.ts";
 import { costOf, NO_DRAFT, plan, spent } from "../src/game/hero.ts";
 import { eventsOf, pageStart, shownEvents, withEvent } from "../src/game/events.ts";
-import { nearest, progressOf, wayTo, type Ways } from "../src/game/quests.ts";
+import { mapsAround, nearest, progressOf, wayTo, type Ways } from "../src/game/quests.ts";
 import { bestLine } from "../src/game/session.ts";
 import { md5 } from "../src/net/md5.ts";
 import { sheetOf } from "../src/world/look.ts";
@@ -214,3 +214,5 @@ test("cutting empty borders moves the frame by the same way", () => {
   const { pictures, frames } = cutTo(read, new Map([[5, [4, 6, 3, 3]]]));
   expect([pictures[0]!.width, pictures[0]!.whole, frames[0]![0]]).toEqual([3, [10, 20], [5, 2, 0, 0, 3, 9, 19, 1]]);
 });
+test("maps on foot are listed once, the nearest first", () =>
+  expect(mapsAround({ 1: [[9, 2, 0, 0, 0], [8, 3, 0, 0, 0]], 2: [[7, 1, 0, 0, 0], [6, 4, 0, 0, 0]], 3: [[5, 4, 0, 0, 0]] }, 1)).toEqual([{ map: 2, maps: 1 }, { map: 3, maps: 1 }, { map: 4, maps: 2 }]));

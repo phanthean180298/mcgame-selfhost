@@ -13,7 +13,10 @@ import { mapPicture } from "./pictures.ts";
 interface Thing { readonly id: number; readonly name: string; readonly x: number; readonly y: number; readonly layer: number; readonly sheet?: string }
 interface MapFile { readonly id: number; readonly name: string; readonly width: number; readonly height: number; readonly ground?: readonly [number, number]; readonly things: readonly Thing[] }
 /** Where the player wants to go, over as many maps as it takes. Without a place it is enough to reach the map. */
-export interface Goal { readonly map: number; readonly at?: Point; readonly npc?: string; readonly words?: string }
+export interface Goal { readonly map: number; readonly at?: Point; readonly npc?: string; readonly gate?: Pick<Thing, "id" | "name">; readonly words?: string }
+/** Someone to speak to or a gate, with the name of the map behind it. */
+export interface Landmark { readonly id: string; readonly name: string; readonly gate?: string; readonly x: number; readonly y: number }
+export interface Overview { readonly id: number; readonly name: string; readonly width: number; readonly height: number; readonly me: Point; readonly landmarks: readonly Landmark[] }
 interface Gate { readonly thing: Thing; readonly view: Container }
 
 const LONGEST_STEP = 0.1;
@@ -78,6 +81,17 @@ export class Scene implements MapEvents {
   /** The figure someone has on this map. */
   lookOf(id: string): string | undefined { return this.actors.get(id)?.about.look; }
   get mapId(): number { return this.map?.id ?? 0; }
+  /** What the map window shows. Nothing while a map loads. */
+  get overview(): Overview | undefined {
+    const { map, me, ground } = this;
+    if (!map || !me || !ground) return undefined;
+    const people = [...this.actors].filter(([id, { about }]) => /^(npc|boss)/.test(id) && about.name).map(([id, actor]) => ({ id, name: actor.about.name, x: actor.x, y: actor.y }));
+    const gates = this.gates.map(({ thing, view }) => {
+      const { x, y, width, height } = view.getLocalBounds();
+      return { id: String(thing.id), name: thing.name, gate: thing.name, x: thing.x + x + width / 2, y: thing.y + y + height / 2 };
+    });
+    return { id: map.id, name: map.name, width: map.width, height: map.height, me: me.at, landmarks: [...gates, ...people] };
+  }
   /** Walks to a goal. A fight or a new map only interrupts it; a tap on the ground ends it. */
   travel(goal: Goal): Promise<void> {
     this.goal = goal;
@@ -92,7 +106,7 @@ export class Scene implements MapEvents {
     if (map.id === goal.map) {
       this.goal = undefined;
       if (goal.words) this.onSay(goal.words);
-      if (goal.at) this.head(goal.at, undefined, goal.npc);
+      if (goal.at) this.head(goal.at, goal.gate, goal.npc);
       return;
     }
     const next = wayTo(ways, map.id, goal.map);

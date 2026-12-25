@@ -127,3 +127,14 @@ Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh v
 - Giới hạn: một tấm tối đa 2048 x 2048; hoạt hình cần quá 6 tấm sẽ bị thu còn một nửa, nên quái lớn làm gấp đôi có thể không được lợi. Bản đồ không quá 8192 điểm mỗi cạnh (bản đồ gốc lớn nhất là 6200 x 2900).
 - Chỉ cần giao một bộ lớn. Bộ cho điện thoại sẽ do bộ đóng gói tự thu nhỏ (chưa làm); bản đồ lớn cho điện thoại cũng phải cắt thành ô.
 - Đã thử với trang phục 2050070000005: 74 hình gấp đôi, chỗ đứng và cỡ hiện ra lệch 0 điểm, từ 1 tấm thành 4 tấm (1,0 MB thành 3,7 MB).
+
+## Bản đồ (25/12)
+
+- Bấm tên bản đồ ở góc phải để mở. `scene.overview` cho biết cỡ bản đồ, chỗ đứng, người và cổng; `src/ui/mapPanel.ts` vẽ. Bấm vào hình, chấm hoặc dòng tên thì nhân vật tự đi, qua `scene.travel()`.
+- Tab "Đi nơi khác" lấy từ `mapsAround()` trên `art/data/roads.json`. Từ Xuất Vân Thôn chỉ đi bộ được đến 5 bản đồ; các nơi khác cần NPC đưa đi.
+- Chưa có: các nút quanh bản đồ nhỏ (8 hình làm nét đang chờ Phan duyệt), chọn kênh, giờ server.
+
+## Hình không còn viền trống (25/12)
+
+- Bộ đóng gói cắt viền trống quanh từng hình (`trim` trong `tools/pack/sharp.ts`) và dời khung hình theo, nên chỗ hiện ra không đổi. Ví dụ NPC_CRE_200200 từ 10 tấm còn 1.
+- `pnpm pictures small` làm bộ nhẹ (`*.small.webp` và `small.json`). `src/world/pictures.ts` chọn bộ nhẹ cho điện thoại, máy có từ 4 GB bộ nhớ trở xuống và mạng chậm; thử bằng `?pictures=small` hoặc `?pictures=full`. Phải chạy lại lệnh này sau mỗi lần đóng gói hình.

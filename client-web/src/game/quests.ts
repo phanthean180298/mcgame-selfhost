@@ -27,6 +27,12 @@ export function progressOf(value: Value): Progress {
 /** Quests to hand in first, then by number. */
 export const sorted = (all: Iterable<Progress>): readonly Progress[] => [...all].sort((one, two) => two.state - one.state || one.id - two.id);
 
+/** Every map that can be reached on foot, the nearest first. */
+export function mapsAround(ways: Ways, from: number): readonly { readonly map: number; readonly maps: number }[] {
+  const seen = new Map([[from, 0]]);
+  for (const [map, maps] of seen) for (const [, to] of ways[map] ?? []) if (!seen.has(to)) seen.set(to, maps + 1);
+  return [...seen].slice(1).map(([map, maps]) => ({ map, maps }));
+}
 /** The first way to take, and how many maps lie ahead. Nothing if no road leads there. */
 export function wayTo(ways: Ways, from: number, to: number): { readonly way: Way; readonly maps: number } | undefined {
   const seen = new Set([from]);
