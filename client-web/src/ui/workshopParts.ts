@@ -35,7 +35,7 @@ export function worksPage(bench: Bench, narrow: boolean, works: readonly string[
       Object.assign(one, { type: "button", ariaPressed: String(name === shown), title: name });
       one.addEventListener("click", () => {
         if (doors[name]) return doors[name]();
-        if (!pages[name]) return bench.tell(`${name} chưa có trong bản mới.`);
+        if (!pages[name]) return bench.tell(`${name} chưa mở: còn thiếu số liệu của bản gốc.`);
         shown = name;
         bench.closeTip();
         draw();

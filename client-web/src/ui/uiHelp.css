@@ -1,0 +1,11 @@
+/* The words over the whole screen that tell what each part is for. */
+.ui-help { position: fixed; inset: 0; z-index: 110; padding: 0; border: 0; background: rgb(3 20 28 / .55); color: #fff; font: 700 13px/1.35 "Nunito", sans-serif; text-align: left; cursor: pointer; }
+.ui-help:focus-visible { outline: none; }
+.ui-help .ui-frame { position: absolute; box-sizing: border-box; border: 1.5px solid #ffe45c; border-radius: 5px; }
+.ui-help .ui-dot { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #ffe45c; color: #10333d; font-size: 11px; line-height: 18px; text-align: center; }
+.ui-help .ui-words { position: absolute; left: 50%; top: 50%; width: min(460px, 88vw); max-height: 86vh; display: flex; flex-direction: column; box-sizing: border-box; padding: 10px 14px; border: 1px solid #7fc9ea; border-radius: 8px; background: #0b3a44f2; transform: translate(-50%, -50%); }
+.ui-help h2 { margin: 0 0 6px; color: #ffe45c; font-size: 15px; text-align: center; }
+.ui-help ol { min-height: 0; overflow: auto; margin: 0; padding: 0 4px 0 28px; }
+.ui-help li { padding: 1px 0; }
+.ui-help li::marker { color: #ffe45c; }
+.ui-help p { margin: 6px 0 0; color: #b9dfe6; font-size: 11.5px; text-align: center; }

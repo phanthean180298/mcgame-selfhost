@@ -72,7 +72,7 @@ import { Party } from "./game/group.ts";
 import { FRIEND, Friends } from "./game/friends.ts";
 import { Guilds } from "./game/guild.ts";
 import { Session } from "./game/session.ts";
-import { Conversation } from "./ui/talk.ts";
+import { Conversation, QUIZ, SKILLS } from "./ui/talk.ts";
 import { PlazaField } from "./ui/plazaField.ts";
 import { PlazaPanel } from "./ui/plazaPanel.ts";
 import { TripleField } from "./ui/tripleField.ts";
@@ -153,6 +153,7 @@ signInForm(ui, async (user, pass, force) => {
     const rooms = new PvpRoomsPanel(session, ui, other, () => bag.toggle(), place.tell);
     const bounties = new BountyPanel(session, ui, place.tell);
     talk.onBounties = () => bounties.open();
+    talk.doors = { [SKILLS]: () => skills.toggle(), [QUIZ]: () => openEvent(16, "Đố vui") };
     const trade = new TradePanel(session, ui, bag, place.tell);
     scene.onPerson = (id, x, y) => {
       const about = scene.aboutOf(id);
@@ -166,6 +167,11 @@ signInForm(ui, async (user, pass, force) => {
       if (party.inGroup && !party.leads) return place.tell("Đã ở trong nhóm phải nghe lời nhóm trưởng.");
       place.tell("Chọn một người chơi trên bản đồ để PK.");
       scene.pick((id) => session.sendOnly("PVPStartClient", Number(id)));
+    };
+    /** The keys D and X ask for a player on the map too. */
+    const pickFor = (purpose: string, done: (id: string) => void) => (): void => {
+      place.tell(`Chọn một người chơi trên bản đồ để ${purpose}.`);
+      scene.pick(done);
     };
     const teams = new PetTeamPanel(session, ui, place.tell);
     const petArena = new PetArenaPanel(session, ui, teams, place.tell);
@@ -195,7 +201,9 @@ signInForm(ui, async (user, pass, force) => {
     watchLayers(ui);
     watchKeys(ui, () => fight.fighting, {
       KeyB: () => bag.toggle(), KeyC: () => person.toggle(), KeyE: () => guild.toggle(), KeyH: () => help.toggle(), KeyK: () => friends.toggle(), KeyM: () => map.toggle(true), Tab: () => map.toggle(true), Backquote: () => map.toggle(),
-      KeyN: () => shop.toggleBig(), KeyP: () => settings.toggle(), KeyQ: () => quests.toggle(), KeyS: () => skills.toggle(), KeyT: () => group.toggle(), KeyW: () => pets.toggle(), KeyZ: () => plays.toggle(),
+      KeyN: () => shop.toggleBig(), KeyP: () => settings.toggle(), KeyQ: () => quests.toggle(), KeyS: () => skills.toggle(), KeyW: () => pets.toggle(), KeyZ: () => plays.toggle(),
+      KeyA: duel, KeyD: pickFor("xem thông tin", (id) => other.show(id)), KeyX: pickFor("giao dịch", (id) => trade.ask(id, scene.aboutOf(id)?.name ?? "")), KeyT: () => group.toggle(),
+      KeyF: () => scene.changeFlight(), KeyG: () => workshop.toggle(), KeyI: () => rank.toggle(), KeyR: () => achieved.toggle(), KeyV: () => pets.train(),
     }, { KeyA: () => fight.setAuto(!fight.auto), KeyG: () => fight.press("catch"), KeyD: () => fight.press("defend"), KeyW: () => fight.press("skill"), KeyS: () => fight.press("skill"), KeyT: () => fight.press("pet"), KeyE: () => fight.press("item") });
     new QuickBar(session, fight, ui, place.tell);
     watchTrays(ui, (trays) => { scene.trays = trays; });

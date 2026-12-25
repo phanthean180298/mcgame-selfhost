@@ -8,9 +8,19 @@ export function deedOf({ code, ctrlKey, metaKey, altKey, repeat, writes }: Press
 }
 const WRITING = "input, textarea, select, [contenteditable]";
 
+/** Ctrl with an arrow rolls the lines of the chat, also while somebody writes there. */
+const CHAT_STEP = 60;
+function rollChat(ui: HTMLElement, down: number): void {
+  ui.querySelector(".chat-lines")?.scrollBy(0, down * CHAT_STEP);
+}
+
 export function watchKeys(ui: HTMLElement, inFight: () => boolean, world: Keys, fight: Keys): void {
   addEventListener("keydown", (event) => {
     const { code, key, ctrlKey, metaKey, altKey, repeat, target } = event;
+    if (ctrlKey && (key === "ArrowUp" || key === "ArrowDown")) {
+      event.preventDefault();
+      return rollChat(ui, key === "ArrowUp" ? -1 : 1);
+    }
     if (key === "Escape") {
       if (!closeAll(ui)) return;
       event.preventDefault();

@@ -3,13 +3,15 @@ import "./guidePanels.css";
 import { guides, type HelpPage } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { dropWindow, originalWindow, showWindow } from "./original.ts";
+import { showUiHelp } from "./uiHelp.ts";
 import { isUpright, tabRow, table } from "./tables.ts";
 
 /** Only the keys this client really has. */
 const KEYS: readonly (readonly [key: string, words: string])[] = [
   ["Enter", "Bắt đầu gõ lời chat"], ["Esc", "Đóng tất cả giao diện đang mở"],
   ["B", "Túi đồ"], ["C", "Nhân vật"], ["W", "Pet"], ["S", "Kỹ năng"], ["Q", "Nhiệm vụ"], ["T", "Nhóm"], ["K", "Bạn bè"], ["E", "Bang hội"], ["N", "Shop"],
-  ["M hoặc Tab", "Bản đồ thế giới"], ["`", "Bản đồ khu vực"], ["Z", "Cách chơi đề nghị"], ["P", "Thiết lập"], ["H", "Trợ giúp"], ["0 đến 9", "Dùng ô trên thanh phím tắt"],
+  ["M hoặc Tab", "Bản đồ thế giới"], ["`", "Bản đồ khu vực"], ["I", "Bảng xếp hạng"], ["R", "Thành tựu"], ["G", "Chế tạo"], ["V", "Luyện hóa"], ["F", "Bay hoặc xuống"],
+  ["A", "Chọn mục tiêu giao đấu"], ["D", "Chọn mục tiêu quan sát"], ["X", "Chọn mục tiêu giao dịch"], ["Ctrl + ↑ ↓", "Cuộn dòng chat lên, xuống"], ["Z", "Cách chơi đề nghị"], ["P", "Thiết lập"], ["H", "Trợ giúp"], ["0 đến 9", "Dùng ô trên thanh phím tắt"],
   ["A", "Trong trận: bật, tắt tự động đánh"], ["D", "Trong trận: phòng ngự"], ["G", "Trong trận: bắt pet"], ["W hoặc S", "Trong trận: kỹ năng"], ["T", "Trong trận: đổi pet"], ["E", "Trong trận: dùng vật phẩm"],
   ["← →", "Chuyển sang tab bên cạnh, khi đang chọn một tab"], ["Nhấp đúp", "Trong túi đồ: dùng hoặc mặc món đồ"], ["Ctrl + nhấp đúp", "Khi mở cửa hàng: bán món đồ trong túi"],
 ];
@@ -31,8 +33,9 @@ export class HelpPanel {
 
   toggle(): void {
     if (this.box) return this.close();
-    const shut = (name: string) => ({ name, shut: () => this.tell(`${name} chưa có trong bản mới.`) });
-    const tabs = tabRow("Trợ giúp", [{ name: "T.tin" }, { name: "Dò tìm" }, { name: "Ph.tắt" }, shut("GM"), shut("G.diện"), shut("Tân thủ")], (index) => this.show(index));
+    /** Both were pages on the web site of the old publisher. */
+    const shut = (name: string, page: string) => ({ name, shut: () => this.tell(`${page} là một trang web riêng, hiện chưa có.`) });
+    const tabs = tabRow("Trợ giúp", [{ name: "T.tin" }, { name: "Dò tìm" }, { name: "Ph.tắt" }, shut("GM", "Trung tâm hỗ trợ GM"), { name: "G.diện", opens: () => { this.close(); showUiHelp(this.ui); } }, shut("Tân thủ", "Hướng dẫn tân thủ")], (index) => this.show(index));
     this.box = originalWindow("Trợ giúp", isUpright() ? { width: 330, height: 560 } : { width: 600, height: 400 }, () => this.close(), tabs, this.body);
     this.box.classList.add("help");
     showWindow(this.ui, this.box);

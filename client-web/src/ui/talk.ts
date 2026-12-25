@@ -20,6 +20,8 @@ const [HEAL, TRAVEL, TUTOR] = [8, 9, 16];
 /** The server opens these itself: shop, mail box, auction and bank. */
 const OPENED: ReadonlySet<number> = new Set([2, 3, 5, 7]);
 const [CHEST, BOUNTIES] = [7, 13];
+/** People whose service is a window of this client: the head of a class teaches skills, the quiz master takes names. */
+export const [SKILLS, QUIZ] = [6, 14];
 const HEALINGS = ["Trị liệu nhân vật", "Trị liệu pet", "Trị liệu nhân vật và pet"];
 const UPRIGHT = "(max-width: 560px)";
 const SIZE = { width: 278, height: 398 };
@@ -38,6 +40,8 @@ export class Conversation implements TalkEvents {
   /** Grows with every window, so a slow answer never opens over a newer one. */
   private turn = 0;
   onBounties: () => void = () => undefined;
+  /** Windows of this client, by the kind of the person who opens them. */
+  doors: Readonly<Record<number, () => void>> = {};
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, readonly tell: (words: string) => void, private readonly world: { headOf(id: string): Spot | undefined; aboutOf(id: string): { readonly name: string } | undefined }) {}
 
@@ -61,7 +65,7 @@ export class Conversation implements TalkEvents {
   }
   missing(name: string): void {
     this.close();
-    this.tell(`${name} chưa có trong bản mới.`);
+    this.tell(`${name} hiện chưa mở.`);
   }
   close(): void {
     this.turn += 1;
@@ -72,13 +76,15 @@ export class Conversation implements TalkEvents {
   private speak(npc: number, name: string, words: string): void {
     if (words && !sayOver(this.ui, () => this.world.headOf(`npc${npc}`), words)) this.tell(name ? `${name}: ${words}` : words);
   }
-  private serves(type: number): boolean { return type === HEAL || type === TRAVEL || type === TUTOR || type === BOUNTIES || OPENED.has(type); }
+  private serves(type: number): boolean { return type === HEAL || type === TRAVEL || type === TUTOR || type === BOUNTIES || type in this.doors || OPENED.has(type); }
   private serve(talk: Talk): void {
     if (talk.type === CHEST) {
       this.close();
       return askPassword(this.ui, "Mở kho", "Nhập mật khẩu cấp 2 để mở kho.", "Mở", (word) => void this.run(() => this.session.openChest(talk.npc, word)));
     }
     if (talk.type === BOUNTIES) { this.close(); return this.onBounties(); }
+    const door = this.doors[talk.type];
+    if (door) { this.close(); return door(); }
     if (OPENED.has(talk.type)) return void this.run(() => this.session.openService(talk.npc));
     if (this.serves(talk.type)) return void this.show(() => this.serviceWindow(talk));
     this.missing(KINDS[talk.type] ?? talk.name);
