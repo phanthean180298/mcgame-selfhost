@@ -1,12 +1,11 @@
 .bag { --slot-size: 34px; }
-.bag .slots { grid-template-columns: repeat(6, 34px); gap: 5px 4px; justify-content: start; }
-.bag .pet-places { gap: 4px; }
+.bag .slots { grid-template-columns: repeat(6, 34px); gap: 4px; justify-content: start; }
+.bag .pet-places { gap: 6px 4px; }
 .bag > .tip.over:not(.high) { bottom: 108px; }
 .bag .tabs button { padding: 1px 0 0; }
 .bag .slot.unwanted img { opacity: .4; }
 .bag .slot.pet.fights { box-shadow: inset 0 0 0 1.5px #ffdf71; }
-.bag-tools { display: flex; justify-content: space-between; }
-.bag-tools button { width: 34px; height: 34px; padding: 0; border: 0; border-radius: 5px; background: center / contain no-repeat; cursor: pointer; }
+.bag-tools button { padding: 0; border: 0; border-radius: 5px; background: center / contain no-repeat; cursor: pointer; }
 .bag-tools button:hover { filter: brightness(1.2); }
 .bag-tools button:active { filter: brightness(.85); }
 .bag-tools button[aria-pressed="true"] { outline: 1.5px solid #ffdf71; background-color: #ffdf7133; }
@@ -16,8 +15,6 @@
 .bag-tools .repair { background-image: url("./original/repair.webp"); }
 .bag-tools .lock { background-image: url("./original/lock.webp"); }
 .bag-tools .sort { background-image: url("./original/sort.webp"); }
-.bag-money { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 6px; }
-.bag-money .purse .field { width: 74px; }
 /* Choosing what comes out of a bag. */
 .window.choices { z-index: 2; width: min(380px, calc(100vw - 24px)); }
 .choices .slots { grid-template-columns: 1fr; margin-top: 8px; overflow: auto; }

@@ -134,7 +134,7 @@ export function pager(turn: (step: number) => void): { readonly view: HTMLElemen
   return {
     view: make("div", "pager", back, words, on),
     show(page, pages) {
-      words.textContent = pages > 1 ? `${page + 1}/${pages}` : String(page + 1);
+      words.textContent = pages < 100 ? `${page + 1} / ${pages}` : `${page + 1}/${pages}`;
       back.disabled = page === 0;
       on.disabled = page >= pages - 1;
     },

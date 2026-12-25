@@ -21,6 +21,9 @@ import { at, dropWindow, originalWindow, showWindow, tick, tipOf } from "./origi
 const SIZE = { width: 278, height: 510 };
 const MONEY = ["moneyBind", "goldBind", "money", "gold"] as const;
 const TOOLS = [["use", "Dùng"], ["drop", "Vứt bỏ"], ["split", "Tách"], ["repair", "Sửa"], ["lock", "Khóa"], ["sort", "Sắp xếp"]] as const;
+const TOOL_PLACES = [21, 63, 104, 145, 184, 225];
+/** Left and top of each kind of money. */
+const MONEY_PLACES: readonly (readonly [number, number])[] = [[15, 0], [143, 0], [15, 25], [143, 25]];
 type Tool = (typeof TOOLS)[number][0];
 const [PET_TABS, PET_PLACES] = [10, 18];
 const SORT_WAIT = 30_000;
@@ -53,7 +56,7 @@ export class BagPanel {
   private turn = 0;
   private pressed = { id: 0, at: 0 };
   private sortedAt = -SORT_WAIT;
-  private readonly drawMoney = (): void => this.money.replaceChildren(...MONEY.map((key) => this.purse(key)));
+  private readonly drawMoney = (): void => this.money.replaceChildren(...MONEY.map((key, index) => at(this.purse(key), ...MONEY_PLACES[index]!, 120, 20)));
   private readonly draw = (): void => { void this.drawPage().catch((error: unknown) => this.tell(wordsOf(error))); };
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
@@ -66,14 +69,14 @@ export class BagPanel {
   show(): void {
     if (this.box) return showWindow(this.ui, this.box);
     this.pages = pagesOf(this.session.self);
-    this.grids = this.pages.map(({ name }) => { const grid = at(make("div", "slots"), 11, 5); grid.dataset.page = name; return grid; });
+    this.grids = this.pages.map(({ name }) => { const grid = at(make("div", "slots"), 11, 6); grid.dataset.page = name; return grid; });
     [this.page, this.chosen, this.petPage, this.chosenPet, this.tool] = [0, 0, 0, 0, undefined];
     const heads = tabs(this.pages.map(({ name }, index) => ({ name, body: this.grids[index]!, shown: () => { this.page = index; if (this.box) this.draw(); } })));
     this.takeDrops(heads);
     const row = heads.firstElementChild as HTMLElement;
-    [...row.children].forEach((head, index) => { (head as HTMLElement).style.width = index < 7 ? "25px" : "36px"; head.classList.toggle("shut", !this.pages[index]!.open); });
+    [...row.children].forEach((head, index) => { (head as HTMLElement).style.width = index < 7 ? "25px" : "38px"; head.classList.toggle("shut", !this.pages[index]!.open); });
     this.box = originalWindow("Túi đồ", SIZE, () => this.close(), at(row, 15, 40), at(make("div", "well", ...this.grids), 15, 60, 248, 200),
-      at(this.petHeads, 15, 263), at(make("div", "well", at(this.petPlaces, 11, 4)), 15, 283, 248, 120), at(this.tools, 18, 406, 242), at(this.money, 14, 446, 252));
+      at(this.petHeads, 16, 265), at(make("div", "well", at(this.petPlaces, 11, 3)), 15, 283, 248, 120), at(this.tools, 0, 407), at(this.money, 0, 445));
     this.box.classList.add("bag");
     this.box.classList.toggle("in-fight", this.choice !== undefined);
     this.session.thingsChanged.add(this.draw);
@@ -119,11 +122,11 @@ export class BagPanel {
     const name = PURSES[key]!;
     const one = tick("", session.pay.silver === key || session.pay.gold === key, () => void attempt(session, this.tell, session.payWith(key).then(this.drawMoney), "Chưa đổi được cách trả."));
     one.ariaLabel = one.title = `Trả bằng ${name}`;
-    return make("p", "purse", Object.assign(make("i", `coin ${key}`), { title: name }), Object.assign(make("b", "field", number.format(Number(session.self[key] ?? 0))), { title: name }), one);
+    return make("p", "", at(Object.assign(make("i", `coin ${key}`), { title: name }), 0, 3), at(Object.assign(make("b", "field", number.format(Number(session.self[key] ?? 0))), { title: name }), 22, 1, 85, 18), at(one, 106, 2));
   }
   /** A tool works on the chosen thing, or waits for the next one that is pressed. */
   private drawTools(): void {
-    this.tools.replaceChildren(...TOOLS.map(([tool, name]) => {
+    this.tools.replaceChildren(...TOOLS.map(([tool, name], index) => {
       const press = Object.assign(make("button", tool), { type: "button", title: name, ariaLabel: name, ariaPressed: String(this.tool === tool) } as const);
       press.disabled = this.choice !== undefined;
       press.addEventListener("click", () => {
@@ -135,7 +138,7 @@ export class BagPanel {
         if (thing) return this.work(tool, thing);
         if (this.tool) this.tell(`${name}: hãy chọn một món trong túi.`);
       });
-      return press;
+      return at(press, TOOL_PLACES[index]!, 0, 32, 32);
     }));
   }
   private work(tool: Tool, thing: Owned): void {
@@ -204,8 +207,8 @@ export class BagPanel {
     const all = inOrder(this.session.pets);
     const open = Math.max(all.length, Number(this.session.self.petMaxNum ?? 0) || 0);
     this.petHeads.replaceChildren(...Array.from({ length: PET_TABS }, (_, index) => {
-      const head = Object.assign(make("button", index * PET_PLACES < Math.max(1, open) ? "" : "shut", index === 0 ? "Pet" : String(index + 1)), { type: "button", ariaLabel: `Pet, trang ${index + 1}`, ariaSelected: String(index === this.petPage) } as const);
-      head.style.width = "24.8px";
+      const head = Object.assign(make("button", index * PET_PLACES < Math.max(1, open) ? "" : "shut", "Pet"), { type: "button", ariaLabel: `Pet, trang ${index + 1}`, ariaSelected: String(index === this.petPage) } as const);
+      head.style.width = "25px";
       head.addEventListener("click", () => { [this.petPage, this.chosenPet] = [index, 0]; this.draw(); });
       return head;
     }));
