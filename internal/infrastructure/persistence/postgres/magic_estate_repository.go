@@ -41,6 +41,10 @@ func (r *MagicEstateRepository) FindByCharacter(ctx context.Context, characterID
 		}
 		return nil, pkgerrors.Wrap(err, "failed to query magic estate profile")
 	}
+	const savedAt = `select "updated_at" from "player"."character_magic_estates" where "character_id" = $1`
+	if err := r.db.pool.QueryRow(ctx, savedAt, characterID).Scan(&profile.SavedAt); err != nil {
+		return nil, pkgerrors.Wrap(err, "failed to query magic estate save time")
+	}
 	profile.ID = profile.CharacterID
 	profile.Slots = map[int]*domainfarm.MagicEstateSlot{}
 	profile.Bag = map[int]*domainfarm.MagicEstateBagSlot{}

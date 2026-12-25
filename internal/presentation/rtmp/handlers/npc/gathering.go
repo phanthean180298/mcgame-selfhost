@@ -1,36 +1,51 @@
 // Open-sourced by BaoLT
 
-// Gathering npc handlers manage resource queries and temporary reward flows.
+// Fishing and herb gathering. The item and the skill point come after the wait, never before it, so
+// stopping early gives nothing. A rod sets how long a catch takes and how often it works; its time is
+// 19 s in the data for the rod the old server answered with 19500 ms, hence the half second on top.
+// A pool or herb needs the life skill at its own level.
 package npc
 
 import (
 	"fmt"
-	"strconv"
-	"strings"
+	"math/rand/v2"
 	"time"
 
+	appskill "mcgame-server/internal/application/skill"
 	domainitem "mcgame-server/internal/domain/item"
 	"mcgame-server/internal/gamedata/models"
 	"mcgame-server/internal/infrastructure/rtmp"
 	farmhandler "mcgame-server/internal/presentation/rtmp/handlers/farm"
 	pkgerrors "mcgame-server/pkg/errors"
+
+	"go.uber.org/zap"
 )
 
 const (
 	mushroomClosed = "Hái nấm và trái cây mở chủ nhật, thứ 3, thứ 5, thứ 7, 15:00-15:30"
 	mushroomPicked = "Hái thành công. Phần thưởng của hoạt động này chưa mở"
+
+	fishingNoRod      = "Cần trang bị Cần Câu mới có thể câu cá"
+	fishingMissed     = "Câu cá thất bại"
+	fishingClosed     = "Chưa đến giờ câu cá ở đây"
+	herbClosed        = "Chưa đến thời gian hái loại thảo dược này"
+	gatherSkillTooLow = "Cấp độ kỹ năng không đủ"
+	gatherBagFull     = "Không nhận được vật phẩm, vui lòng kiểm tra túi tạm"
+
+	rodEquipType     = 1201
+	fishingVigorCost = 1
+	fishingShortest  = 5 * time.Second
+	fishingPause     = 500 * time.Millisecond
+	herbDelay        = 5 * time.Second
+
+	charStateFishing = 26
+	charStateHerb    = 28
 )
 
-type fishingTask struct {
-	characterID int64
-	npcID       int
-	cancel      chan struct{}
-}
-
-type herbTask struct {
-	characterID int64
-	npcID       int
-	cancel      chan struct{}
+type gatherTask struct {
+	npcID  int
+	mapID  int
+	cancel chan struct{}
 }
 
 func (h *Handler) QueryFishPool(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -86,23 +101,6 @@ func (h *Handler) tryHandleFishingNPCClick(ctx *rtmp.RPCContext, characterID int
 	return true, h.startFishing(ctx, characterID, npc)
 }
 
-func (h *Handler) tryHandleProductNPCClick(ctx *rtmp.RPCContext, characterID int64, npcID int) (bool, error) {
-	if h.gameData == nil || h.charService == nil {
-		return false, nil
-	}
-
-	npc := h.gameData.GetNPC(npcID)
-	if npc == nil || !isProductNPC(npc) {
-		return false, nil
-	}
-	if !npc.IsActiveAt(time.Now()) {
-		return true, ctx.Connection.SendCallback("onSystemSay", mushroomClosed)
-	}
-
-	payload := map[string]interface{}{"nid": npc.GetID(), "iid": strconv.Itoa(productRewardTemplateIDForNPC(npc))}
-	return true, ctx.Connection.SendCallback("productInit", payload)
-}
-
 func (h *Handler) tryHandleHerbNPCClick(ctx *rtmp.RPCContext, characterID int64, npcID int) (bool, error) {
 	if h.gameData == nil || h.charService == nil {
 		return false, nil
@@ -116,140 +114,52 @@ func (h *Handler) tryHandleHerbNPCClick(ctx *rtmp.RPCContext, characterID int64,
 	return true, h.startHerbGathering(ctx, characterID, npc)
 }
 
-func (h *Handler) OnProductReady(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	if h.gameData == nil || h.charService == nil {
-		return nil, pkgerrors.ErrSystemError
-	}
-
-	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
-	if err != nil {
-		return nil, pkgerrors.ErrUnauthorized
-	}
-
-	var npcID int
-	var gloveID int
-	for _, arg := range args {
-		if npcID == 0 {
-			if parsed, ok := farmhandler.FindIntInMap(arg, "npcId", "nid"); ok {
-				npcID = parsed
-			}
-		}
-		if gloveID == 0 {
-			if parsed, ok := farmhandler.FindIntInMap(arg, "gloveId", "gid", "giid"); ok {
-				gloveID = parsed
-			}
-		}
-	}
-
-	if npcID == 0 {
-		return nil, pkgerrors.ErrInvalidArgs
-	}
-
-	npc := h.gameData.GetNPC(npcID)
-	if npc == nil || !isProductNPC(npc) || !npc.IsActiveAt(time.Now()) {
-		return "e", nil
-	}
-	if gloveID <= 0 {
-		return "eg", nil
-	}
-	if h.itemService != nil {
-		gloveItem, gloveErr := h.itemService.GetItemByID(ctx.Context, characterID, int64(gloveID))
-		if gloveErr != nil || gloveItem == nil || gloveItem.SlotType != domainitem.SlotTypeEquipped {
-			return "eg", nil
-		}
-	}
-
-	char, err := h.charService.GetByID(ctx.Context, characterID)
-	if err != nil {
-		return nil, err
-	}
-	if char == nil {
-		return nil, pkgerrors.ErrUnauthorized
-	}
-
-	const productMPCost = 30
-	if char.CurrentMP < productMPCost {
-		return "em", nil
-	}
-
-	char.CurrentMP -= productMPCost
-	if err := h.charService.Update(ctx.Context, char); err != nil {
-		return nil, err
-	}
-
-	if err := ctx.Connection.SendCallback("onSetCharState", map[string]interface{}{"cid": ctx.CharacterID, "state": 13}); err != nil {
-		return nil, err
-	}
-
-	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"currentMp": char.CurrentMP})
-	if npc.EventName() != "" {
-		_ = ctx.Connection.SendCallback("onSystemSay", mushroomPicked)
-	} else if err := h.sendProductTempReward(ctx, characterID, npc); err != nil {
-		return nil, err
-	}
-
-	remaining := productRemainingForNPC(npc)
-	_ = ctx.Connection.SendCallback("onProduct", remaining)
-	return remaining, nil
-}
-
-func (h *Handler) OnProductCancel(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	_ = ctx.Connection.SendCallback("onSetCharState", map[string]interface{}{"cid": ctx.CharacterID, "state": 1})
-	return map[string]interface{}{"success": true}, nil
-}
-
 func (h *Handler) startHerbGathering(ctx *rtmp.RPCContext, characterID int64, npc *models.NpcTemplate) error {
-	char, err := h.charService.GetByID(ctx.Context, characterID)
-	if err != nil {
-		return err
+	if !npc.IsActiveAt(time.Now()) {
+		return ctx.Connection.SendCallback("onSystemSay", herbClosed)
 	}
-	if char == nil {
-		return pkgerrors.ErrUnauthorized
+	if enough, err := h.gatherSkillEnough(ctx, characterID, appskill.HerbSkillType, npc); err != nil {
+		return err
+	} else if !enough {
+		return ctx.Connection.SendCallback("onSystemSay", gatherSkillTooLow)
 	}
 
-	char.HerbDex++
-	if err := h.charService.Update(ctx.Context, char); err != nil {
-		return err
-	}
-
-	if err := ctx.Connection.SendCallback("onSetCharState", map[string]interface{}{"cid": ctx.CharacterID, "state": 28}); err != nil {
-		return err
-	}
-	if err := h.sendHerbTempReward(ctx, characterID, npc); err != nil {
-		_ = ctx.Connection.SendCallback("onSetCharState", map[string]interface{}{"cid": ctx.CharacterID, "state": 1})
-		return err
-	}
-
-	task := &herbTask{characterID: characterID, npcID: npc.GetID(), cancel: make(chan struct{})}
-	if prev := h.replaceHerbTask(ctx.ConnID, task); prev != nil {
-		close(prev.cancel)
-	}
-
-	if err := ctx.Connection.SendCallback("onGathering", map[string]interface{}{"hint": " Dang hai duoc", "delay": 5000, "prop": map[string]interface{}{"herbDex": char.HerbDex}}); err != nil {
-		h.cancelHerbTask(ctx.ConnID)
-		_ = ctx.Connection.SendCallback("onSetCharState", map[string]interface{}{"cid": ctx.CharacterID, "state": 1})
-		return err
-	}
-
-	go func() {
-		timer := time.NewTimer(5 * time.Second)
-		defer timer.Stop()
-		select {
-		case <-task.cancel:
-			return
-		case <-timer.C:
+	return h.startGathering(ctx, npc, charStateHerb, " Đang hái thuốc", herbDelay, func() error {
+		char, err := h.charService.GetByID(ctx.Context, characterID)
+		if err != nil {
+			return err
 		}
-		if !h.completeHerbTask(ctx.ConnID, task) {
-			return
+		if err := h.sendTempBagReward(ctx, characterID, herbRewardTemplateIDForNPC(npc)); err != nil {
+			return err
 		}
-		_ = ctx.Connection.SendCallback("quitGathering", nil)
-		_ = ctx.Connection.SendCallback("onSetCharState", map[string]interface{}{"cid": ctx.CharacterID, "state": 1})
-	}()
-
-	return nil
+		char.HerbDex++
+		if err := h.charService.Update(ctx.Context, char); err != nil {
+			return err
+		}
+		return ctx.Connection.SendCallback("onUPP", map[string]interface{}{"herbDex": char.HerbDex})
+	})
 }
 
 func (h *Handler) startFishing(ctx *rtmp.RPCContext, characterID int64, npc *models.NpcTemplate) error {
+	if h.itemService == nil {
+		return pkgerrors.ErrSystemError
+	}
+	if !npc.IsActiveAt(time.Now()) {
+		return ctx.Connection.SendCallback("onSystemSay", fishingClosed)
+	}
+	if enough, err := h.gatherSkillEnough(ctx, characterID, appskill.FishSkillType, npc); err != nil {
+		return err
+	} else if !enough {
+		return ctx.Connection.SendCallback("onSystemSay", gatherSkillTooLow)
+	}
+	rod, rodTemplate, err := h.itemService.WornTool(ctx.Context, characterID, rodEquipType)
+	if err != nil {
+		return err
+	}
+	if rod == nil {
+		return ctx.Connection.SendCallback("onSystemSay", fishingNoRod)
+	}
+
 	char, err := h.charService.GetByID(ctx.Context, characterID)
 	if err != nil {
 		return err
@@ -257,66 +167,87 @@ func (h *Handler) startFishing(ctx *rtmp.RPCContext, characterID int64, npc *mod
 	if char == nil {
 		return pkgerrors.ErrUnauthorized
 	}
-
-	const fishingVigorCost = 1
 	if char.CurrentSP < fishingVigorCost {
-		_ = ctx.Connection.SendCallback("onSystemMsgCode", 20)
-		return nil
+		return ctx.Connection.SendCallback("onSystemMsgCode", 20)
 	}
-
 	char.CurrentSP -= fishingVigorCost
-	char.FishDex++
 	if err := h.charService.Update(ctx.Context, char); err != nil {
 		return err
 	}
+	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"vigor": char.CurrentSP})
 
-	if err := ctx.Connection.SendCallback("onSetCharState", map[string]interface{}{"cid": ctx.CharacterID, "state": 26}); err != nil {
-		return err
-	}
-	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"vigor": char.CurrentSP, "fishDex": char.FishDex})
-	if err := h.sendFishingTempReward(ctx, characterID, npc); err != nil {
-		return err
-	}
+	return h.startGathering(ctx, npc, charStateFishing, " Đang câu cá", fishingDelay(rodTemplate.ProTime), func() error {
+		if !gatherSucceeds(rodTemplate.SuccRate, rand.Float64()*100) {
+			return ctx.Connection.SendCallback("onSystemSay", fishingMissed)
+		}
+		char, err := h.charService.GetByID(ctx.Context, characterID)
+		if err != nil {
+			return err
+		}
+		if err := h.sendTempBagReward(ctx, characterID, fishingRewardTemplateIDForNPC(npc)); err != nil {
+			return err
+		}
+		char.FishDex++
+		if err := h.charService.Update(ctx.Context, char); err != nil {
+			return err
+		}
+		return ctx.Connection.SendCallback("onUPP", map[string]interface{}{"fishDex": char.FishDex})
+	})
+}
 
-	task := &fishingTask{characterID: characterID, npcID: npc.GetID(), cancel: make(chan struct{})}
-	if prev := h.replaceFishingTask(ctx.ConnID, task); prev != nil {
-		close(prev.cancel)
+func (h *Handler) gatherSkillEnough(ctx *rtmp.RPCContext, characterID int64, skillType int, npc *models.NpcTemplate) (bool, error) {
+	if h.skillService == nil {
+		return false, pkgerrors.ErrSystemError
 	}
+	level, err := h.skillService.GetLifeSkillLevel(ctx.Context, characterID, skillType)
+	return level >= max(int(npc.Lv), 1), err
+}
 
-	if err := ctx.Connection.SendCallback("onGathering", map[string]interface{}{"hint": " Dang cau ca", "delay": 19500, "prop": map[string]interface{}{"fishDex": char.FishDex}}); err != nil {
-		h.cancelFishingTask(ctx.ConnID)
-		_ = ctx.Connection.SendCallback("onSetCharState", map[string]interface{}{"cid": ctx.CharacterID, "state": 1})
+func fishingDelay(rodSeconds float64) time.Duration {
+	return max(time.Duration(rodSeconds*float64(time.Second)), fishingShortest) + fishingPause
+}
+
+func (h *Handler) startGathering(ctx *rtmp.RPCContext, npc *models.NpcTemplate, state int, hint string, delay time.Duration, reward func() error) error {
+	mapID, _ := ctx.Connection.GetSceneInfo()
+	task := &gatherTask{npcID: npc.GetID(), mapID: mapID, cancel: make(chan struct{})}
+	h.replaceGatherTask(ctx.ConnID, task)
+
+	err := h.sendCharState(ctx, state)
+	if err == nil {
+		err = ctx.Connection.SendCallback("onGathering", map[string]interface{}{"hint": hint, "delay": int(delay.Milliseconds())})
+	}
+	if err != nil {
+		h.completeGatherTask(ctx.ConnID, task)
 		return err
 	}
 
 	go func() {
-		timer := time.NewTimer(19500 * time.Millisecond)
+		timer := time.NewTimer(delay)
 		defer timer.Stop()
 		select {
 		case <-task.cancel:
 			return
 		case <-timer.C:
 		}
-		if !h.completeFishingTask(ctx.ConnID, task) {
+		if !h.completeGatherTask(ctx.ConnID, task) {
 			return
 		}
-		_ = ctx.Connection.SendCallback("quitGathering", nil)
-		_ = ctx.Connection.SendCallback("onSetCharState", map[string]interface{}{"cid": ctx.CharacterID, "state": 1})
+		if err := ctx.Connection.SendCallbackSync("quitGathering", nil); err != nil {
+			return
+		}
+		_ = h.sendCharState(ctx, charStateIdle)
+		if now, _ := ctx.Connection.GetSceneInfo(); now != task.mapID {
+			return
+		}
+		if err := reward(); err != nil {
+			h.logger.Warn("Gathering reward was not given", zap.String("character_id", ctx.CharacterID), zap.Int("npc_id", task.npcID), zap.Error(err))
+			_ = ctx.Connection.SendCallback("onSystemSay", gatherBagFull)
+		}
 	}()
-
 	return nil
 }
 
-func (h *Handler) sendFishingTempReward(ctx *rtmp.RPCContext, characterID int64, npc *models.NpcTemplate) error {
-	return h.sendTempBagReward(ctx, characterID, fishingRewardTemplateIDForNPC(npc), h.getItemTemplateName(fishingRewardTemplateIDForNPC(npc)))
-}
-
-func (h *Handler) sendHerbTempReward(ctx *rtmp.RPCContext, characterID int64, npc *models.NpcTemplate) error {
-	return h.sendTempBagReward(ctx, characterID, herbRewardTemplateIDForNPC(npc), h.getItemTemplateName(herbRewardTemplateIDForNPC(npc)))
-}
-
-func (h *Handler) sendProductTempReward(ctx *rtmp.RPCContext, characterID int64, npc *models.NpcTemplate) error {
-	rewardTemplateID := productRewardTemplateIDForNPC(npc)
+func (h *Handler) sendProductTempReward(ctx *rtmp.RPCContext, characterID int64, rewardTemplateID int) error {
 	rewardTemplate := h.getItemTemplate(rewardTemplateID)
 	rewardName := h.getItemTemplateName(rewardTemplateID)
 
@@ -340,7 +271,8 @@ func (h *Handler) sendProductTempReward(ctx *rtmp.RPCContext, characterID int64,
 	return ctx.Connection.SendCallback("onAddTempDirect", effectData, slotIndex, slotData, curNum)
 }
 
-func (h *Handler) sendTempBagReward(ctx *rtmp.RPCContext, characterID int64, rewardTemplateID int, rewardName string) error {
+func (h *Handler) sendTempBagReward(ctx *rtmp.RPCContext, characterID int64, rewardTemplateID int) error {
+	rewardName := h.getItemTemplateName(rewardTemplateID)
 	slotIndex := 1
 	curNum := 1
 	slotData := map[string]interface{}{"c": "0", "b": 0, "t": rewardTemplateID, "n": 1}
@@ -397,42 +329,6 @@ func (h *Handler) getItemTemplate(templateID int) *models.ItemTemplateTemplate {
 	return nil
 }
 
-func fishingRewardTemplateIDForNPC(npc *models.NpcTemplate) int {
-	if npc == nil {
-		return 2361
-	}
-	level := int(npc.Lv)
-	if level <= 1 {
-		return 2361
-	}
-	if level > 9 {
-		level = 9
-	}
-	return 2360 + level
-}
-
-func herbRewardTemplateIDForNPC(npc *models.NpcTemplate) int {
-	return 2492
-}
-
-func productRewardTemplateIDForNPC(npc *models.NpcTemplate) int {
-	if rewardTemplateID, ok := extractPositiveTemplateID(npc); ok {
-		return rewardTemplateID
-	}
-	return 18
-}
-
-func productRemainingForNPC(npc *models.NpcTemplate) int {
-	if npc == nil {
-		return 1
-	}
-	remain := int(npc.Num) - 1
-	if remain <= 0 {
-		return 1
-	}
-	return remain
-}
-
 func productBindValue(itemTemplate *models.ItemTemplateTemplate) int {
 	if itemTemplate == nil {
 		return 1
@@ -456,108 +352,33 @@ func productQualityValue(itemTemplate *models.ItemTemplateTemplate) int {
 	return 5
 }
 
-func isProductNPC(npc *models.NpcTemplate) bool {
-	if npc == nil {
+func (h *Handler) replaceGatherTask(connID uint32, task *gatherTask) {
+	h.gatherTaskMu.Lock()
+	defer h.gatherTaskMu.Unlock()
+	if previous := h.gatherTasks[connID]; previous != nil {
+		close(previous.cancel)
+	}
+	h.gatherTasks[connID] = task
+}
+
+func (h *Handler) completeGatherTask(connID uint32, task *gatherTask) bool {
+	h.gatherTaskMu.Lock()
+	defer h.gatherTaskMu.Unlock()
+	if h.gatherTasks[connID] != task {
 		return false
 	}
-	return int(npc.Type) == 24
-}
-
-func extractPositiveTemplateID(npc *models.NpcTemplate) (int, bool) {
-	if npc == nil {
-		return 0, false
-	}
-	for _, raw := range []string{npc.SubType, npc.Item} {
-		if raw == "" {
-			continue
-		}
-		for _, token := range strings.FieldsFunc(raw, func(r rune) bool {
-			return r == '|' || r == ',' || r == ';' || r == ':' || r == ' '
-		}) {
-			prefix := leadingPositiveDigits(token)
-			if prefix == "" {
-				continue
-			}
-			if parsed, err := strconv.Atoi(prefix); err == nil && parsed > 0 {
-				return parsed, true
-			}
-		}
-	}
-	return 0, false
-}
-
-func leadingPositiveDigits(value string) string {
-	if value == "" {
-		return ""
-	}
-	if value[0] < '0' || value[0] > '9' {
-		return ""
-	}
-	end := 0
-	for end < len(value) && value[end] >= '0' && value[end] <= '9' {
-		end++
-	}
-	return value[:end]
-}
-
-func (h *Handler) replaceFishingTask(connID uint32, task *fishingTask) *fishingTask {
-	h.fishingTaskMu.Lock()
-	defer h.fishingTaskMu.Unlock()
-	prev := h.fishingTasks[connID]
-	h.fishingTasks[connID] = task
-	return prev
-}
-
-func (h *Handler) completeFishingTask(connID uint32, task *fishingTask) bool {
-	h.fishingTaskMu.Lock()
-	defer h.fishingTaskMu.Unlock()
-	current, ok := h.fishingTasks[connID]
-	if !ok || current != task {
-		return false
-	}
-	delete(h.fishingTasks, connID)
+	delete(h.gatherTasks, connID)
 	return true
 }
 
-func (h *Handler) cancelFishingTask(connID uint32) *fishingTask {
-	h.fishingTaskMu.Lock()
-	defer h.fishingTaskMu.Unlock()
-	task, ok := h.fishingTasks[connID]
-	if !ok {
+func (h *Handler) cancelGatherTask(connID uint32) *gatherTask {
+	h.gatherTaskMu.Lock()
+	defer h.gatherTaskMu.Unlock()
+	task := h.gatherTasks[connID]
+	if task == nil {
 		return nil
 	}
-	delete(h.fishingTasks, connID)
-	close(task.cancel)
-	return task
-}
-
-func (h *Handler) replaceHerbTask(connID uint32, task *herbTask) *herbTask {
-	h.herbTaskMu.Lock()
-	defer h.herbTaskMu.Unlock()
-	prev := h.herbTasks[connID]
-	h.herbTasks[connID] = task
-	return prev
-}
-
-func (h *Handler) completeHerbTask(connID uint32, task *herbTask) bool {
-	h.herbTaskMu.Lock()
-	defer h.herbTaskMu.Unlock()
-	current, ok := h.herbTasks[connID]
-	if !ok || current != task {
-		return false
-	}
-	delete(h.herbTasks, connID)
-	return true
-}
-
-func (h *Handler) cancelHerbTask(connID uint32) *herbTask {
-	h.herbTaskMu.Lock()
-	defer h.herbTaskMu.Unlock()
-	task, ok := h.herbTasks[connID]
-	if !ok {
-		return nil
-	}
-	delete(h.herbTasks, connID)
+	delete(h.gatherTasks, connID)
 	close(task.cancel)
 	return task
 }

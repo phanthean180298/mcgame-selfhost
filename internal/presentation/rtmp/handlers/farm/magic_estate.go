@@ -110,8 +110,11 @@ func (h *Handler) AddMineral(ctx *rtmp.RPCContext, args []interface{}) (interfac
 
 	_ = ctx.Connection.SendCallback("onMinusMoney", float64(characterID), "moneyBind", float64(result.SpentMoney), float64(result.Character.MoneyBind))
 	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"actpoint": result.Profile.Actpoint})
-	_ = ctx.Connection.SendCallback("addFarmLog", "Đã mất 100 điểm Năng Lượng")
+	_ = ctx.Connection.SendCallback("addFarmLog", fmt.Sprintf("Đã mất %d điểm Năng Lượng", int(result.Mineral.ActPnt)))
 
+	if result.CappedExp {
+		_ = ctx.Connection.SendCallback("addFarmLog", "Đã đủ kinh nghiệm trang viên")
+	}
 	payload := map[string]interface{}{
 		"f":    true,
 		"mid":  result.Slot.MineralID,
@@ -305,10 +308,7 @@ func (h *Handler) SteelMine(ctx *rtmp.RPCContext, args []interface{}) (interface
 		payload["id"] = result.Log.ItemTemplateID
 		payload["num"] = result.Log.Num
 		if h.itemService != nil && result.Log.Num > 0 {
-			addedItem, addErr := h.itemService.AddItem(ctx.Context, characterID, result.Log.ItemTemplateID, resolveFarmBagItemType(h.itemService, result.Log.ItemTemplateID), result.Log.Num)
-			if addErr == nil && addedItem != nil {
-				_ = ctx.Connection.SendCallback("onAddCharactorSlot", h.itemService.BuildClientItemDTO(addedItem))
-			}
+			h.giveStolenMineral(ctx, characterID, result.Log.ItemTemplateID, result.Log.Num)
 		}
 	}
 	if characterID != ownerCharacterID {
@@ -331,101 +331,6 @@ func (h *Handler) GetFarmBag(ctx *rtmp.RPCContext, args []interface{}) (interfac
 	}
 
 	return h.magicEstateService.GetFarmBag(ctx.Context, characterID)
-}
-
-func (h *Handler) GetFromFarmBag(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	if h.magicEstateService == nil || h.itemService == nil {
-		return nil, pkgerrors.ErrSystemError
-	}
-	if len(args) < 1 {
-		return nil, pkgerrors.ErrInvalidArgs
-	}
-
-	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
-	if err != nil {
-		return nil, pkgerrors.ErrUnauthorized
-	}
-
-	slotIndex, ok := FindFirstIntArg(args[:1])
-	if !ok || slotIndex < 0 {
-		return nil, pkgerrors.ErrInvalidArgs
-	}
-
-	bagSlot, err := h.magicEstateService.GetFarmBagSlot(ctx.Context, characterID, slotIndex)
-	if err != nil {
-		return nil, err
-	}
-	if bagSlot == nil {
-		return nil, nil
-	}
-
-	addedItem, err := h.itemService.AddItem(ctx.Context, characterID, bagSlot.TemplateID, resolveFarmBagItemType(h.itemService, bagSlot.TemplateID), int(bagSlot.Num))
-	if err != nil {
-		return nil, nil
-	}
-
-	delta, err := h.magicEstateService.RemoveFarmBagSlots(ctx.Context, characterID, []int{slotIndex})
-	if err != nil {
-		return nil, err
-	}
-
-	if addedItem != nil {
-		_ = ctx.Connection.SendCallback("onAddCharactorSlot", h.itemService.BuildClientItemDTO(addedItem))
-	}
-	if len(delta) > 0 {
-		_ = ctx.Connection.SendCallback("onUpFarmBag", delta)
-	}
-
-	return nil, nil
-}
-
-func (h *Handler) GetFarmBagAll(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	if h.magicEstateService == nil || h.itemService == nil {
-		return nil, pkgerrors.ErrSystemError
-	}
-
-	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
-	if err != nil {
-		return nil, pkgerrors.ErrUnauthorized
-	}
-
-	bagSlots, err := h.magicEstateService.GetAllFarmBagSlots(ctx.Context, characterID)
-	if err != nil {
-		return nil, err
-	}
-	if len(bagSlots) == 0 {
-		return nil, nil
-	}
-
-	removed := make([]int, 0, len(bagSlots))
-	for _, bagSlot := range bagSlots {
-		if bagSlot == nil || bagSlot.Num <= 0 {
-			continue
-		}
-
-		addedItem, addErr := h.itemService.AddItem(ctx.Context, characterID, bagSlot.TemplateID, resolveFarmBagItemType(h.itemService, bagSlot.TemplateID), int(bagSlot.Num))
-		if addErr != nil {
-			break
-		}
-		removed = append(removed, bagSlot.SlotIndex)
-		if addedItem != nil {
-			_ = ctx.Connection.SendCallback("onAddCharactorSlot", h.itemService.BuildClientItemDTO(addedItem))
-		}
-	}
-
-	if len(removed) == 0 {
-		return nil, nil
-	}
-
-	delta, err := h.magicEstateService.RemoveFarmBagSlots(ctx.Context, characterID, removed)
-	if err != nil {
-		return nil, err
-	}
-	if len(delta) > 0 {
-		_ = ctx.Connection.SendCallback("onUpFarmBag", delta)
-	}
-
-	return nil, nil
 }
 
 func (h *Handler) GetFarmLog(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {

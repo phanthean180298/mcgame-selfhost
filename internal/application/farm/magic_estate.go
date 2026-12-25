@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"sync"
 	"time"
 
 	domainchar "mcgame-server/internal/domain/character"
@@ -32,6 +33,8 @@ var (
 	ErrMagicEstateFarmNumCapped      = errors.New("magic estate farm count capped")
 	ErrMagicEstateFrozen             = errors.New("magic estate slot frozen")
 	ErrMagicEstateInsufficientMove   = errors.New("not enough move point")
+	ErrMagicEstateLevelTooLow        = pkgerrors.Refusal("Người chơi cấp 20 trở lên mới có thể vào trang viên")
+	ErrMagicEstateNotFriend          = pkgerrors.Refusal("Chỉ có thể vào trang viên của bạn bè")
 )
 
 var magicEstateLevelConfigs = []struct {
@@ -135,6 +138,7 @@ type MagicEstateService struct {
 	friendRepo MagicEstateFriendRepository
 	gameData   *gamedata.Manager
 	logger     *zap.Logger
+	mu         sync.Mutex
 }
 
 func NewMagicEstateService(estateRepo domainfarm.MagicEstateRepository, charRepo MagicEstateCharacterRepository, friendRepo MagicEstateFriendRepository, gameData *gamedata.Manager, logger *zap.Logger) *MagicEstateService {
@@ -210,17 +214,6 @@ func (s *MagicEstateService) GetFarmBag(ctx context.Context, characterID int64) 
 	return domainfarm.BuildMagicEstateBagDTO(view.Profile), nil
 }
 
-func (s *MagicEstateService) GetFarmBagSlot(ctx context.Context, characterID int64, slotIndex int) (*domainfarm.MagicEstateBagSlot, error) {
-	view, err := s.GetEstateView(ctx, characterID)
-	if err != nil {
-		return nil, err
-	}
-	if view.Profile.Bag == nil {
-		return nil, nil
-	}
-	return view.Profile.Bag[slotIndex], nil
-}
-
 func (s *MagicEstateService) GetAllFarmBagSlots(ctx context.Context, characterID int64) ([]*domainfarm.MagicEstateBagSlot, error) {
 	view, err := s.GetEstateView(ctx, characterID)
 	if err != nil {
@@ -243,27 +236,6 @@ func (s *MagicEstateService) GetAllFarmBagSlots(ctx context.Context, characterID
 		}
 	}
 	return result, nil
-}
-
-func (s *MagicEstateService) RemoveFarmBagSlots(ctx context.Context, characterID int64, slotIndexes []int) (map[string]interface{}, error) {
-	view, err := s.GetEstateView(ctx, characterID)
-	if err != nil {
-		return nil, err
-	}
-	if len(slotIndexes) == 0 {
-		return map[string]interface{}{}, nil
-	}
-
-	delta := make(map[string]interface{}, len(slotIndexes))
-	for _, slotIndex := range slotIndexes {
-		delete(view.Profile.Bag, slotIndex)
-		delta[fmt.Sprintf("%d", slotIndex)] = nil
-	}
-
-	if err := s.persistView(ctx, view); err != nil {
-		return nil, err
-	}
-	return delta, nil
 }
 
 func (s *MagicEstateService) GetFarmLog(ctx context.Context, characterID int64) (map[string]interface{}, error) {
@@ -344,7 +316,9 @@ func (s *MagicEstateService) DeleteReplay(ctx context.Context, characterID int64
 }
 
 func (s *MagicEstateService) AddMineral(ctx context.Context, characterID int64, slotID int, mineralID int) (*AddMineralResult, error) {
-	view, err := s.GetEstateView(ctx, characterID)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	view, err := s.ownEstate(ctx, characterID)
 	if err != nil {
 		return nil, err
 	}
@@ -383,10 +357,9 @@ func (s *MagicEstateService) AddMineral(ctx context.Context, characterID int64, 
 		return nil, ErrMagicEstateInsufficientAction
 	}
 
-	view.Character.MoneyBind -= cost
 	view.Profile.Actpoint -= actCost
-
-	if view.Profile.Exp < domainfarm.MagicEstateMaxExp {
+	capped := magicEstateExpCapped(view.Profile.Exp)
+	if !capped {
 		view.Profile.Exp++
 	}
 
@@ -401,7 +374,7 @@ func (s *MagicEstateService) AddMineral(ctx context.Context, characterID int64, 
 	}
 	view.Profile.Slots[slotID] = slot
 
-	if err := s.persistView(ctx, view); err != nil {
+	if err := s.saveSpending(ctx, view, cost); err != nil {
 		return nil, err
 	}
 
@@ -411,11 +384,13 @@ func (s *MagicEstateService) AddMineral(ctx context.Context, characterID int64, 
 		Slot:       slot,
 		Mineral:    mineral,
 		SpentMoney: cost,
-		CappedExp:  view.Profile.Exp >= domainfarm.MagicEstateMaxExp,
+		CappedExp:  capped,
 	}, nil
 }
 
 func (s *MagicEstateService) HarvestMine(ctx context.Context, characterID int64, slotID int) (*HarvestMineResult, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	view, err := s.GetEstateView(ctx, characterID)
 	if err != nil {
 		return nil, err
@@ -443,7 +418,7 @@ func (s *MagicEstateService) HarvestMine(ctx context.Context, characterID int64,
 	slot.CooldownEndsAt = cooldownAt
 	view.Profile.Slots[slotID] = slot
 
-	if err := s.persistView(ctx, view); err != nil {
+	if err := s.saveProfile(ctx, view); err != nil {
 		return nil, err
 	}
 
@@ -460,7 +435,9 @@ func (s *MagicEstateService) HarvestMine(ctx context.Context, characterID int64,
 }
 
 func (s *MagicEstateService) AddFarmNum(ctx context.Context, characterID int64) (*AddFarmNumResult, error) {
-	view, err := s.GetEstateView(ctx, characterID)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	view, err := s.ownEstate(ctx, characterID)
 	if err != nil {
 		return nil, err
 	}
@@ -479,10 +456,9 @@ func (s *MagicEstateService) AddFarmNum(ctx context.Context, characterID int64) 
 		return nil, ErrMagicEstateInsufficientMoney
 	}
 
-	view.Character.MoneyBind -= cost
 	view.Profile.FarmNum++
 
-	if err := s.persistView(ctx, view); err != nil {
+	if err := s.saveSpending(ctx, view, cost); err != nil {
 		return nil, err
 	}
 
@@ -494,7 +470,9 @@ func (s *MagicEstateService) AddFarmNum(ctx context.Context, characterID int64) 
 }
 
 func (s *MagicEstateService) FarmLvUp(ctx context.Context, characterID int64) (*FarmLvUpResult, error) {
-	view, err := s.GetEstateView(ctx, characterID)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	view, err := s.ownEstate(ctx, characterID)
 	if err != nil {
 		return nil, err
 	}
@@ -514,11 +492,10 @@ func (s *MagicEstateService) FarmLvUp(ctx context.Context, characterID int64) (*
 		return nil, ErrMagicEstateInsufficientMoney
 	}
 
-	view.Character.MoneyBind -= cost
 	view.Profile.Exp++
 	view.Profile.Normalize(view.Character.Level, time.Now())
 
-	if err := s.persistView(ctx, view); err != nil {
+	if err := s.saveSpending(ctx, view, cost); err != nil {
 		return nil, err
 	}
 
@@ -558,11 +535,16 @@ func (s *MagicEstateService) GetMovePnt(ctx context.Context, characterID int64, 
 }
 
 func (s *MagicEstateService) SteelMine(ctx context.Context, harvesterCharacterID int64, ownerCharacterID int64, slotID int) (*SteelMineResult, error) {
-	if harvesterCharacterID <= 0 || ownerCharacterID <= 0 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if harvesterCharacterID <= 0 || ownerCharacterID <= 0 || harvesterCharacterID == ownerCharacterID {
 		return nil, ErrMagicEstateInvalidSlot
 	}
+	if err := s.requireFriend(ctx, harvesterCharacterID, ownerCharacterID); err != nil {
+		return nil, err
+	}
 
-	harvesterView, err := s.GetEstateView(ctx, harvesterCharacterID)
+	harvesterView, err := s.ownEstate(ctx, harvesterCharacterID)
 	if err != nil {
 		return nil, err
 	}
@@ -619,10 +601,10 @@ func (s *MagicEstateService) SteelMine(ctx context.Context, harvesterCharacterID
 		}
 	}
 
-	if err := s.persistView(ctx, harvesterView); err != nil {
+	if err := s.saveProfile(ctx, ownerView); err != nil {
 		return nil, err
 	}
-	if err := s.persistView(ctx, ownerView); err != nil {
+	if err := s.saveProfile(ctx, harvesterView); err != nil {
 		return nil, err
 	}
 	if err := s.estateRepo.SaveLog(ctx, log); err != nil {
@@ -746,17 +728,6 @@ func upsertFarmBagSlot(profile *domainfarm.MagicEstateProfile, templateID int, a
 	}
 	profile.Bag[nextIndex] = slot
 	return slot
-}
-
-func (s *MagicEstateService) persistView(ctx context.Context, view *MagicEstateView) error {
-	if view == nil || view.Character == nil || view.Profile == nil {
-		return ErrMagicEstateUnavailable
-	}
-	view.Profile.Normalize(view.Character.Level, time.Now())
-	if err := s.charRepo.Update(ctx, view.Character); err != nil {
-		return err
-	}
-	return s.estateRepo.Upsert(ctx, view.Profile)
 }
 
 func (s *MagicEstateService) getMineralTemplate(mineralID int) *models.MineralTemplateTemplate {

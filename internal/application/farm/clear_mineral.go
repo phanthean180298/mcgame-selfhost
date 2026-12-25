@@ -8,6 +8,8 @@ import (
 )
 
 func (s *MagicEstateService) ClearMineral(ctx context.Context, characterID int64, slotID int) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	view, err := s.GetEstateView(ctx, characterID)
 	if err != nil {
 		return err
@@ -20,5 +22,5 @@ func (s *MagicEstateService) ClearMineral(ctx context.Context, characterID int64
 		return ErrMagicEstateSlotCoolingDown
 	}
 	delete(view.Profile.Slots, slotID)
-	return s.persistView(ctx, view)
+	return s.saveProfile(ctx, view)
 }

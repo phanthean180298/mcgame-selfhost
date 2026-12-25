@@ -303,6 +303,7 @@ func (h *Handler) buildOnChooseCharactorPayload(ctx context.Context, char *chara
 		movePnt, maxMovePnt := h.magicEstateService.GetMovePnt(ctx, char.ID, char.Level)
 		cData["actpoint"] = actpoint
 		cData["maxActPoint"] = maxActpoint
+		cData["maxActpoint"] = maxActpoint
 		cData["movePnt"] = movePnt
 		cData["maxMovePnt"] = maxMovePnt
 	}

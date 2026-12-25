@@ -384,7 +384,7 @@ func TestSteelMineConsumesMovePointAndCreatesLogs(t *testing.T) {
 		},
 	}
 
-	service := NewMagicEstateService(estateRepo, charRepo, nil, gameData, zap.NewNop())
+	service := NewMagicEstateService(estateRepo, charRepo, stubEstateFriends{friends: []int64{35273}}, gameData, zap.NewNop())
 	result, err := service.SteelMine(context.Background(), 35644, 35273, 15)
 	if err != nil {
 		t.Fatalf("SteelMine() error = %v", err)

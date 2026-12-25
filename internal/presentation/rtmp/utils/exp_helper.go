@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	domainchar "mcgame-server/internal/domain/character"
+	domainfarm "mcgame-server/internal/domain/farm"
 	"mcgame-server/internal/infrastructure/rtmp"
 )
 
@@ -42,8 +43,8 @@ func SendExpAndLevelUpCallbacksWithEquipment(sender ExpCallbackSender, char *dom
 			"id":         strconv.FormatInt(char.ID, 10),
 			"exp":        char.CumulativeExpCapped(),
 			"lp":         strconv.Itoa(char.AttrPoints),
-			"maxMovePnt": 110,
-			"maxAct":     1160,
+			"maxMovePnt": domainfarm.DefaultMagicEstateMaxMovePnt(char.Level),
+			"maxAct":     domainfarm.DefaultMagicEstateMaxActpoint(char.Level),
 			"maxVigor":   110,
 			"level":      char.Level,
 		})

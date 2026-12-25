@@ -9,9 +9,10 @@ import (
 	"strconv"
 
 	appactivity "mcgame-server/internal/application/activity"
+	domainfarm "mcgame-server/internal/domain/farm"
 	domainpet "mcgame-server/internal/domain/pet"
-	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
 	"mcgame-server/internal/infrastructure/rtmp"
+	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
 )
 
 func (h *Handler) GetOfflineExp(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -136,8 +137,8 @@ func (h *Handler) sendOfflineCharacterExpRefresh(ctx *rtmp.RPCContext, char inte
 		"id":         id,
 		"exp":        dto["exp"],
 		"lp":         attrPoints,
-		"maxMovePnt": 110,
-		"maxAct":     1160,
+		"maxMovePnt": domainfarm.DefaultMagicEstateMaxMovePnt(level),
+		"maxAct":     domainfarm.DefaultMagicEstateMaxActpoint(level),
 		"maxVigor":   110,
 		"level":      level,
 	})

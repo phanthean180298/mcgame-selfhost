@@ -28,6 +28,7 @@ type MagicEstateProfile struct {
 	MovePnt     int
 	MaxMovePnt  int
 	FarmNum     int
+	SavedAt     time.Time
 	Slots       map[int]*MagicEstateSlot
 	Bag         map[int]*MagicEstateBagSlot
 }
@@ -96,12 +97,9 @@ func (p *MagicEstateProfile) Normalize(level int, now time.Time) {
 	if p.ID <= 0 {
 		p.ID = p.CharacterID
 	}
-	if p.MaxActpoint <= 0 {
-		p.MaxActpoint = DefaultMagicEstateMaxActpoint(level)
-	}
-	if p.MaxMovePnt <= 0 {
-		p.MaxMovePnt = DefaultMagicEstateMaxMovePnt(level)
-	}
+	p.MaxActpoint = max(p.MaxActpoint, DefaultMagicEstateMaxActpoint(level))
+	p.MaxMovePnt = max(p.MaxMovePnt, DefaultMagicEstateMaxMovePnt(level))
+	p.refillDaily(now)
 	if p.Actpoint < 0 {
 		p.Actpoint = 0
 	}

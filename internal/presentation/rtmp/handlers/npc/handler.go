@@ -47,10 +47,11 @@ type Handler struct {
 	farmHarvests        map[uint32]*farmHarvestTask
 	farmAchieveMu       sync.Mutex
 	farmAchieves        map[int64]int
-	fishingTaskMu       sync.Mutex
-	fishingTasks        map[uint32]*fishingTask
-	herbTaskMu          sync.Mutex
-	herbTasks           map[uint32]*herbTask
+	gatherTaskMu        sync.Mutex
+	gatherTasks         map[uint32]*gatherTask
+	productTaskMu       sync.Mutex
+	productTasks        map[uint32]*productTask
+	productPool         *productPool
 	groupStateRefresher func(ctx context.Context, groupID int64)
 	tower               Tower
 	corridor            Corridor
@@ -68,8 +69,9 @@ func NewHandler(sceneService *appscene.Service, charService *appchar.Service, qu
 		accountRepo:  accountRepo,
 		farmHarvests: make(map[uint32]*farmHarvestTask),
 		farmAchieves: make(map[int64]int),
-		fishingTasks: make(map[uint32]*fishingTask),
-		herbTasks:    make(map[uint32]*herbTask),
+		gatherTasks:  make(map[uint32]*gatherTask),
+		productTasks: make(map[uint32]*productTask),
+		productPool:  newProductPool(),
 		logger:       logger,
 	}
 }
