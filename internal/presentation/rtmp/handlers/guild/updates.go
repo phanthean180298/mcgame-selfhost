@@ -337,10 +337,11 @@ func (h *Handler) ContribMoney(ctx *rtmp.RPCContext, args []interface{}) (interf
 		return nil, pkgerrors.ErrInvalidInput
 	}
 
-	silverValue, _ := request["s"]
-	goldValue, _ := request["g"]
-	silver, _ := parseInt64Arg(silverValue)
-	gold, _ := parseInt64Arg(goldValue)
+	given, err := donationOf(request)
+	if err != nil {
+		return nil, err
+	}
+	silver, gold := given.silver, given.gold
 
 	char, err := h.charService.GetByID(ctx.Context, characterID)
 	if err != nil {
@@ -363,8 +364,8 @@ func (h *Handler) ContribMoney(ctx *rtmp.RPCContext, args []interface{}) (interf
 
 	char.Money -= silver
 	char.Gold -= gold
-	guildMoneyGain := silver + (gold * 2000)
-	donateContribGain := guildMoneyGain / 8
+	guildMoneyGain := given.guildFunds()
+	donateContribGain := given.points()
 	char.DonateContrib += int(donateContribGain)
 	if err := h.charService.Update(ctx.Context, char); err != nil {
 		return nil, pkgerrors.ErrSystemError
