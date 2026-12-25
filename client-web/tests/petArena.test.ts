@@ -1,0 +1,30 @@
+import { expect, test } from "vitest";
+import { chestWords, CHESTS, clashes, PetArena, placesAt, priceOfFight, priceOfWait, teamFor, teamOf } from "../src/game/petArena.ts";
+import type { Pet } from "../src/game/pets.ts";
+import type { Session } from "../src/game/session.ts";
+import type { Value } from "../src/net/channel.ts";
+
+test("opens as many places as the level allows", () => {
+  expect([35, 75, 95, 115, 160].map((level) => placesAt(level).length)).toEqual([2, 3, 4, 5, 5]);
+  expect(placesAt(35)).toEqual([6, 5]);
+});
+test("keeps a team as the server does, each kind of pet once", () => {
+  const team = teamOf({ 5: { pid: 7 }, 6: { pid: 0 } });
+  expect([...team]).toEqual([[5, 7]]);
+  expect(teamFor(team)).toEqual({ 5: { pid: 7, pos: 5 } });
+  const [one, same, other] = [{ id: 7, creatureData: { id: 3 } }, { id: 8, creatureData: { id: 3 } }, { id: 9, creatureData: { id: 4 } }] as unknown as Pet[];
+  const pets = new Map([[7, one!], [8, same!], [9, other!]]);
+  expect([clashes(team, pets, 6, same!), clashes(team, pets, 6, other!), clashes(team, pets, 5, same!)]).toEqual([true, false, false]);
+});
+test("asks the prices of the original", () => {
+  expect([priceOfFight(20), priceOfFight(21), priceOfWait(600), priceOfWait(1)]).toEqual([5, 10, 20, 1]);
+  expect(chestWords(5, CHESTS[3])).toContain("từ 1 đến 10");
+});
+test("shows itself among its rivals and remembers a fight", () => {
+  const heard = new Map<string, (...parts: Value[]) => void>();
+  const arena = new PetArena({ me: "1", listen: (call: string, act: (...parts: Value[]) => void) => heard.set(call, act) } as unknown as Session);
+  heard.get("onGetEnemies")!([{ cid: 2, rank: 0, tName: "A", name: "[90]B", win: 1, total: 3 }, { cid: 1, rank: 1, tName: "C", name: "[90]D", win: 0, total: 0, today: 2, max: 20, cd: 0, lrank: -1, rid: 1, maxCombo: 3 }]);
+  expect([arena.hasEntered, arena.own.rank, arena.own.today, arena.rivals[0]!.rate, arena.rivals[1]!.rate]).toEqual([true, 2, 2, "34%", "0"]);
+  heard.get("onPetArenaFight")!({ guest: false, g_cid: 2, g_name: "B", result: 1, pnt: 0, today: 3, cd: Date.now() + 9_000_000, maxCombo: 4 });
+  expect([arena.own.today, arena.log[0]!.words, arena.waitLeft() <= 600, arena.waitLeft() > 590]).toEqual([3, " thành công, nhận 0 điểm", true, true]);
+});

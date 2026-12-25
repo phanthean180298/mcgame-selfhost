@@ -14,6 +14,9 @@ import { Diary } from "./game/daily.ts";
 import { Mails } from "./game/mail.ts";
 import { AchievementPanel } from "./ui/achievementPanel.ts";
 import { DailyPanel } from "./ui/dailyPanel.ts";
+import { FindBackPanel } from "./ui/findBackPanel.ts";
+import { PetArenaPanel } from "./ui/petArenaPanel.ts";
+import { PetTeamPanel } from "./ui/petTeamPanel.ts";
 import { MailPanel } from "./ui/mailPanel.ts";
 import { ChestPanel } from "./ui/chestPanel.ts";
 import { FarmPanel } from "./ui/farmPanel.ts";
@@ -108,8 +111,11 @@ signInForm(ui, async (user, pass, force) => {
     const guild = new GuildPanel(new Guilds(session, { tell: place.tell, ask: (...question) => askBox(ui, ...question) }), session, (done) => scene.pick(done), ui, place.tell);
     const people = new Friends(session, { tell: place.tell, ask: (...question) => askBox(ui, ...question) });
     const friends = new FriendsPanel(people, session, { map: () => scene.mapId, whisper: (name) => whisper(name), join: (leader) => party.askIn(leader) }, ui, place.tell);
+    const teams = new PetTeamPanel(session, ui, place.tell);
+    const petArena = new PetArenaPanel(session, ui, teams, place.tell);
+    const findBack = new FindBackPanel(session, ui, place.tell);
     const achieved = new AchievementPanel(deeds, session, ui, place.tell);
-    const daily = new DailyPanel(diary, session, ui, { travel: (goal) => scene.travel(goal), windows: { 801: () => farm.toggle(), 825: () => openEvent(16, "Đố vui") }, extras: {} }, place.tell);
+    const daily = new DailyPanel(diary, session, ui, { travel: (goal) => scene.travel(goal), windows: { 801: () => farm.toggle(), 834: () => petArena.toggle(), 825: () => openEvent(16, "Đố vui") }, extras: { dayfind: () => findBack.toggle() } }, place.tell);
     showBars(ui, { daily: () => daily.toggle(), achievement: () => achieved.toggle(), guild: () => guild.toggle(), friends: () => friends.toggle(), team: () => group.toggle(), bag: () => bag.toggle(), quest: () => quests.toggle(), person: () => person.toggle(), pet: () => pets.toggle(), skill: () => skills.toggle() }, place.tell);
     showPortraits(ui, session, hero.portrait, { person: () => person.toggle(), pet: () => pets.toggle(), bag: () => bag.toggle(), fairy: () => fairies.toggle(), vip: () => place.tell("VIP chưa có trong bản mới.") }, place.tell);
     const auto = new AutoPanel(new Auto(session, scene, fight, place.tell), ui);
@@ -117,8 +123,8 @@ signInForm(ui, async (user, pass, force) => {
     ui.addEventListener("pointerdown", () => auto.touched());
     const workshop = new WorkshopPanel(session, ui, place.tell, () => shop.toggleBig());
     const life = new LifePanel(session, ui, place.tell);
-    const [farm, offline] = [new FarmPanel(session, ui, place.tell), new OfflinePanel(session, ui, place.tell)];
-    showSideMenu(ui, { "Luyện": () => pets.train(), "Chế tạo": () => workshop.toggle(), "Sản xuất": () => life.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => auto.toggle() }, place.tell);
+    const [farm, offline] = [new FarmPanel(session, ui, teams, place.tell), new OfflinePanel(session, ui, place.tell)];
+    showSideMenu(ui, { "Luyện": () => pets.train(), "Chế tạo": () => workshop.toggle(), "Sản xuất": () => life.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => auto.toggle(), "Đấu Pet": () => petArena.toggle() }, place.tell);
     const whisper = showChat(ui, session, place.tell);
     watchLayers(ui);
     watchKeys(ui, () => fight.fighting, {

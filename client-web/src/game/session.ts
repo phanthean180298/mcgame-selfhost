@@ -399,12 +399,20 @@ export class Session {
     refused(answer);
     return dict(answer);
   }
+  /** For calls that are answered with a list. */
+  async askList(call: string, ...args: readonly Value[]): Promise<readonly Value[]> {
+    const answer = await Promise.race([this.line.ask(call, ...args), late()]);
+    refused(answer);
+    return listOf(answer);
+  }
   /** For calls that are answered with nothing but a number. */
   async askNumber(call: string, ...args: readonly Value[]): Promise<number> {
     const answer = await Promise.race([this.line.ask(call, ...args), late()]);
     refused(answer);
     return Number(answer);
   }
+  /** For calls the server answers only with news or a note. */
+  sendOnly(call: string, ...args: readonly Value[]): void { this.line.send(call, ...args); }
   /** For the news of one window, which stand in a file of their own. */
   listen(call: string, listener: (...parts: readonly Value[]) => void): void { this.line.on(call, listener); }
   /** For calls whose result comes as a call of the server just before the answer. */

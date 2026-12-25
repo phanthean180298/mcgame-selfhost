@@ -1,5 +1,7 @@
 /** The manor in the places of the original: sixteen plots on the land, tools below, friends at the right. A tool is taken in hand first, then every press on a plot uses it. */
 import "./farmPanel.css";
+import { PLACES, teamFor, teamOf } from "../game/petArena.ts";
+import type { PetTeamPanel } from "./petTeamPanel.ts";
 import * as farms from "../game/farm.ts";
 import type { Farm, FarmData, Friend, Mineral, Store } from "../game/farm.ts";
 import { numberOf } from "../game/hero.ts";
@@ -26,6 +28,12 @@ const LINES = 20;
 const FRIENDS_ON_PAGE = 10;
 const clock = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit" });
 
+const GUARDS = `Hướng dẫn thiết lập:
+1. Pet xuất chiến phải khóa
+2. Chọn pet tham chiến từ danh sách và đặt vào bảng cấu hình xuất chiến bên phải, tối đa 5 con, mỗi loại chỉ được xuất hiện một lần.
+3. Vị trí pet trong bảng chính là vị trí khi chiến đấu (từ trái sang phải tương ứng chiến trường từ dưới lên, đối thủ ngược lại).
+4. Việc canh giữ pet ở bản đồ này không ảnh hưởng hoạt động ở nơi khác.`;
+
 export class FarmPanel {
   private box: HTMLElement | undefined;
   private data: FarmData | undefined;
@@ -47,7 +55,7 @@ export class FarmPanel {
   private page = 0;
   private readonly log = make("ul", "farm-news scroll");
 
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly teams: PetTeamPanel, private readonly tell: (words: string) => void) {
     this.log.role = "status";
     session.listen("addFarmLog", (words) => this.write(String(words ?? "").trim()));
     session.listen("onUpFarmBag", (news) => { this.store = farms.stored(this.store, news); this.storeWindow?.show(this.store); });
@@ -207,11 +215,19 @@ export class FarmPanel {
     if (seed) plant.append(portraitOf(seed));
     this.tools.replaceChildren(plant, this.tool("reap", "Thu hoạch", 66, () => hold("reap"), hand === "reap"), this.tool("all", "Nhận toàn bộ", 123, mine(() => void this.harvestAll())),
       this.tool("clear", "Làm đất", 181, mine(() => hold("clear")), hand === "clear"), this.tool("events", "Sự kiện trang viên", 239, () => void this.openRaids()));
-    const guard = this.tool("guard", "Canh giữ", 200, () => this.tell("Đặt pet canh giữ chưa có trong bản mới."));
+    const guard = this.tool("guard", "Canh giữ", 200, () => this.setGuards());
     const doors = [this.tool("manor", "Trang viên của tôi", 0, () => this.visit(this.session.me)), this.tool("shop", "Cửa hàng", 66, mine(() => this.openShop())), this.tool("store", "Nhà kho", 132, () => void this.openStore()), guard];
     (["manor", "shop", "store", "guard"] as const).forEach((name, index) => { doors[index]!.dataset.door = name; });
     (this.tools.lastElementChild as HTMLElement).dataset.door = "raids";
     this.doors.replaceChildren(...doors);
+  }
+  /** The same pets stand for their owner in a duel against a raider. */
+  private setGuards(): void {
+    this.teams.open({
+      title: "Thiết lập pet", guide: GUARDS, yes: "Lưu thiết lập", done: "Đã lưu đội pet canh giữ.", open: PLACES,
+      load: async () => teamOf((await this.session.askFor("onGetPetConf", "getPetConf")).conf1),
+      save: async (team) => { await this.session.ask("petFightConf", teamFor(team), 1, false); },
+    });
   }
   /** The friends at the right, with the tab that pushes them out of sight. */
   private side(): HTMLElement {

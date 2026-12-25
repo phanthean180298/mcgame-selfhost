@@ -11,6 +11,8 @@ import (
 	"mcgame-server/internal/domain/pet"
 	"mcgame-server/internal/domain/petarena"
 
+	pkgerrors "mcgame-server/pkg/errors"
+
 	"go.uber.org/zap"
 )
 
@@ -47,6 +49,21 @@ func (s *Service) RegisterArenaEntry(ctx context.Context, charID int64, teamName
 	entry.ConfData[entryTeam] = confData
 	entry.ConfData[entryGroup] = levelGroup(owner.Level)
 	return entry, s.arenaRepo.SaveEntry(ctx, entry)
+}
+
+func (s *Service) Team(ctx context.Context, charID int64) (map[string]interface{}, error) {
+	entry, err := s.arenaRepo.GetEntry(ctx, charID, s.config.Season)
+	if errors.Is(err, pkgerrors.ErrNotFound) || (err == nil && entry == nil) {
+		return map[string]interface{}{}, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("pet arena: read team: %w", err)
+	}
+	conf, _ := entry.ConfData[entryTeam].(map[string]interface{})
+	if conf == nil {
+		conf = map[string]interface{}{}
+	}
+	return conf, nil
 }
 
 type side struct {

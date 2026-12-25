@@ -80,6 +80,17 @@ func (h *Handler) GetPetArenaSysMsg(ctx *rtmp.RPCContext, args []interface{}) (i
 }
 
 func (h *Handler) GetPetArenaConf(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
+	characterID, err := currentCharacterID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	team, err := h.arenaService.Team(ctx.Context, characterID)
+	if err != nil {
+		return rtmp.ErrorToResponse(err), nil
+	}
+	if err := ctx.Connection.SendCallback("onGetPetConf", map[string]interface{}{petTeamKey: team}); err != nil {
+		h.logger.Warn("Failed to send onGetPetConf callback", zap.Error(err))
+	}
 	config := h.arenaService.GetConfig()
 	return map[string]interface{}{
 		"season":              config.Season,
