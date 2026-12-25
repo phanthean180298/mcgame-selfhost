@@ -37,7 +37,8 @@
 /* A window in the places of the original. Every size inside is a dot of the original; the window as a whole is drawn larger or smaller (original.ts). */
 .original { --d: 1px; position: absolute; z-index: 1; color: #fff; font: 700 12px/1.3 "Nunito", sans-serif; }
 #ui:has(> .battle-bar) > .original:not(.in-fight) { display: none; }
-.original.behind { visibility: hidden; }
+#ui > [role="dialog"]:focus { outline: none; }
+.original > header, #ui > .panel > header { cursor: move; touch-action: none; }
 .original > * { position: absolute; }
 .original > header { inset: 0 0 auto; height: 31px; }
 .original h2 { margin: 0; padding-top: 8px; font-size: 15px; font-weight: 900; line-height: 20px; text-align: center; white-space: nowrap; }

@@ -213,6 +213,7 @@ export class Fight implements FightEvents {
     const level = numberOf(this.session.self, "level");
     see(thing).then(({ row }) => { if (this.actor !== actor) return; if (row[3] > level) this.tell(`Cần cấp ${row[3]}.`); else this.drink(this.medicineOf(thing)!); }).catch((error: unknown) => this.tell(wordsOf(error)));
   }
+  press(name: Command): void { this.bar?.press(name); }
   get fighting(): boolean { return this.arena !== undefined; }
   private leftOf({ thing }: Medicine): number { return thing.count - this.drinks.filter((one) => one.thing === thing.id).length; }
   private report(): readonly Side[] {

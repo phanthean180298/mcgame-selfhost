@@ -27,6 +27,7 @@ export class ChestPanel {
   private readonly grown = (): void => { if (this.box && chestPages(this.session.self) !== this.opened) { this.close(); this.show(); } };
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {}
 
+  get window(): HTMLElement | undefined { return this.box; }
   show(): void {
     if (this.box) return showWindow(this.ui, this.box);
     const { session } = this;

@@ -4,7 +4,9 @@
 .panel { --bar: var(--head); }
 .original { --rim: 0.85; }
 /* The ground: the title strip and the body in the colours of the original, with the bitten corners of the rim. */
-.panel::before, .original::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(#5fd0cf, #5fd0cf) 0 var(--bar) / 100% 1px no-repeat, linear-gradient(#6fb3b8, #4f9fa6 42%, #0c7f88 46%, #0a7780) 0 0 / 100% var(--bar) no-repeat, linear-gradient(rgb(27 74 104 / 0.93), rgb(24 75 107 / 0.93)); --bite: #0000 var(--cut), #000 calc(var(--cut) + 0.5px); mask: radial-gradient(circle at 0 0, var(--bite)) 0 0, radial-gradient(circle at 100% 0, var(--bite)) 100% 0, radial-gradient(circle at 0 100%, var(--bite)) 0 100%, radial-gradient(circle at 100% 100%, var(--bite)) 100% 100%; mask-size: 51% 51%; mask-repeat: no-repeat; }
+.panel::before, .original::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(#5fd0cf, #5fd0cf) 0 var(--bar) / 100% 1px no-repeat, linear-gradient(#6fb3b8, #4f9fa6 42%, #0c7f88 46%, #0a7780) 0 0 / 100% var(--bar) no-repeat, linear-gradient(rgb(27 74 104 / var(--ground, 0.93)), rgb(24 75 107 / var(--ground, 0.93))); --bite: #0000 var(--cut), #000 calc(var(--cut) + 0.5px); mask: radial-gradient(circle at 0 0, var(--bite)) 0 0, radial-gradient(circle at 100% 0, var(--bite)) 100% 0, radial-gradient(circle at 0 100%, var(--bite)) 0 100%, radial-gradient(circle at 100% 100%, var(--bite)) 100% 100%; mask-size: 51% 51%; mask-repeat: no-repeat; }
 .panel::after, .original::after { content: ""; position: absolute; inset: calc(-34px / var(--k)); border: calc(150px / var(--k)) solid transparent; border-image: url("./original/rim.webp") 150; pointer-events: none; }
 /* The corner ornaments are larger than those of the original, so the close button stands a little further in, above them. */
 .panel .close, .original > header .close { z-index: 1; translate: -7px 2px; }
+/* Where windows lie over each other, the lower one does not shine through. */
+#ui:has(> [role="dialog"] ~ [role="dialog"]) > [role="dialog"] { --ground: 0.99; }

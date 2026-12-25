@@ -7,14 +7,11 @@ const EDGE = 6;
 /** Longer words get a wider box, so it does not grow into a tower. */
 const LONG = 80;
 
-export function sayOver(ui: HTMLElement, spot: () => Spot | undefined, words: string): boolean {
-  if (!spot()) return false;
-  ui.querySelector(":scope > .says")?.remove();
-  const box = make("p", words.length > LONG ? "says long" : "says", words);
-  box.role = "status";
+/** Keeps something over a head until its time is up or the figure leaves. */
+export function over(ui: HTMLElement, box: HTMLElement, spot: () => Spot | undefined, stays: number): void {
   ui.append(box);
   const [width, height] = [box.offsetWidth, box.offsetHeight];
-  const until = performance.now() + STAYS;
+  const until = performance.now() + stays;
   const follow = (): void => {
     const at = spot();
     if (!at || !box.isConnected || performance.now() > until) return box.remove();
@@ -24,5 +21,12 @@ export function sayOver(ui: HTMLElement, spot: () => Spot | undefined, words: st
     requestAnimationFrame(follow);
   };
   follow();
+}
+export function sayOver(ui: HTMLElement, spot: () => Spot | undefined, words: string): boolean {
+  if (!spot()) return false;
+  ui.querySelector(":scope > .says")?.remove();
+  const box = make("p", words.length > LONG ? "says long" : "says", words);
+  box.role = "status";
+  over(ui, box, spot, STAYS);
   return true;
 }

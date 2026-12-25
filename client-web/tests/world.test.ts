@@ -17,8 +17,13 @@ test("the window opens on the land of the player, and on the first one from a ma
   expect(landOf(9999)).toBe(1);
 });
 test("a scroll that is still good carries for nothing, an old one does not", () => {
-  expect(fareFor([scroll(1036), scroll(1515, NOW + 1)], false, NOW, "K.phiếu").free).toBe(true);
-  expect(fareFor([scroll(1515, NOW)], false, NOW, "K.phiếu")).toEqual({ free: false, words: "Bạn không có Tiêu Diêu Phù, sẽ tốn 3 K.phiếu." });
+  expect(fareFor([scroll(1036), scroll(1515, NOW + 1)], false, NOW, "K.phiếu").asks).toBe(false);
+  expect(fareFor([scroll(1515, NOW)], false, NOW, "K.phiếu")).toEqual({ asks: true, words: "Bạn không có Tiêu Diêu Phù, sẽ tốn 3 K.phiếu." });
+});
+test("only a journey for gold asks first", () => {
+  expect(fareFor([scroll(1036)], false, NOW, "Vcoin").asks).toBe(false);
+  expect(fareFor([scroll(2947)], true, NOW, "Vcoin").asks).toBe(false);
+  expect(fareFor([scroll(1036)], true, NOW, "Vcoin").asks).toBe(true);
 });
 test("a plain scroll goes before the one for groups, and never carries a group", () => {
   expect(fareFor([scroll(2947), scroll(1036)], false, NOW, "Vcoin").words).toBe("Tốn 1 Tiêu Diêu Phù.");

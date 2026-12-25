@@ -16,6 +16,11 @@ input { min-height: var(--touch); padding: 0 12px; border: 1.5px solid var(--pan
 #ui > .hud { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; gap: 12px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; pointer-events: none; }
 .hud p, .notice { padding: 4px 12px; border: 1.5px solid var(--panel-rim); border-radius: var(--r-box); background: linear-gradient(var(--panel-top), var(--panel-bottom)); }
 .who strong { color: var(--words-title); }
-.notice { z-index: 3; align-self: end; margin-bottom: 24px; padding: 8px 16px; }
+.notice { z-index: 103; align-self: end; margin-bottom: 24px; padding: 8px 16px; }
+#ui > .news { position: absolute; z-index: 103; left: 50%; top: calc(112px + env(safe-area-inset-top)); display: grid; justify-items: center; gap: 4px; width: min(560px, calc(100vw - 24px)); translate: -50% 0; pointer-events: none; text-align: center; text-wrap: balance; }
+.news p { color: #fff; font-size: 14px; text-shadow: var(--outline); }
+.news p:first-child { padding: 6px 20px; border: 1.5px solid #c8372d; border-radius: 18px; background: rgb(18 14 16 / 0.86); color: #ffe27a; font-size: 15px; animation: news-in 0.3s ease-out; }
+@keyframes news-in { from { transform: translateY(-10px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .news p:first-child { animation: none; } }
 [hidden] { display: none !important; }
-#ui > .question { position: absolute; z-index: 5; inset: 0; width: min(480px, calc(100vw - 24px)); height: fit-content; margin: auto; }
+#ui > .question { position: absolute; z-index: 105; inset: 0; width: min(480px, calc(100vw - 24px)); height: fit-content; margin: auto; }

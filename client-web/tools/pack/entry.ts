@@ -31,3 +31,10 @@ export function packPeople(): number {
   }
   return names.length;
 }
+/** The faces of the chat, made sharper beforehand. */
+export function packFaces(): number {
+  const from = sharpOf("faces");
+  if (!from) throw new Error("The faces were not found among the sharpened pictures.");
+  copyFileSync(from, join(PICTURES, "art/faces.webp"));
+  return 1;
+}

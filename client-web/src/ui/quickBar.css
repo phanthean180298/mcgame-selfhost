@@ -27,7 +27,7 @@
 .quick-bar .word-btn { min-width: 66px; }
 .quick-bar .word-btn[aria-pressed="true"] { background: linear-gradient(rgb(255 255 255 / 0.35), transparent 46%), linear-gradient(#ff9a1f, #ff7a00 50%, #ffb52c); }
 #ui:has(> .battle-bar) > .quick-bar { bottom: calc(8px + env(safe-area-inset-bottom)); }
-#ui > .quick-picker { z-index: 4; width: min(360px, calc(100vw - 16px)); }
+#ui > .quick-picker { z-index: 104; width: min(360px, calc(100vw - 16px)); }
 .quick-picker .slots { max-height: min(260px, calc(100dvh - 200px)); overflow-y: auto; }
 #ui:has(> .quick-bar):has(> .main-bar) > .notice { margin-bottom: 118px; }
 @media (max-width: 740px) {

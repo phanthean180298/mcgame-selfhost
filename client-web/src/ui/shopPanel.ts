@@ -15,7 +15,7 @@ import { askNumber, closeNumber } from "./numberBox.ts";
 import { at, dropWindow, originalWindow, pager, showWindow, tick } from "./original.ts";
 
 /** The bag, as far as the shop of a person needs it. */
-export interface Seller { sell(on: boolean): void; readonly isOpen: boolean; show(): void }
+export interface Seller { sell(on: boolean): void; readonly isOpen: boolean; show(partner?: HTMLElement): void }
 interface Offer { readonly good: Good; readonly seen: Seen }
 const TOP = ["Pet", "Skill", "Quý", "Thời trang", "Vật phẩm bay", "Ng.liệu", "B.thạch", "Sách", "Điểm"];
 const SEARCH = "Dò tìm";
@@ -96,7 +96,7 @@ export class ShopPanel {
       this.box = shop === 0 ? this.bigWindow() : this.smallWindow();
       this.box.classList.add("shop");
       showWindow(this.ui, this.box);
-      if (shop > 0) { this.bag.sell(true); if (matchMedia(ROOM_FOR_TWO).matches) this.bag.show(); }
+      if (shop > 0) { this.bag.sell(true); if (matchMedia(ROOM_FOR_TWO).matches) this.bag.show(this.box); }
       this.session.selfChanged.add(this.drawMoney);
       this.show(shop === 0 ? "Hot" : "");
     }).catch((error: unknown) => this.tell(wordsOf(error)));

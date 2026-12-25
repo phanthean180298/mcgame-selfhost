@@ -5,6 +5,7 @@ import { partsOf, shownAs, withCodes, type ChatLink } from "../game/chatLinks.ts
 import type { Session } from "../game/session.ts";
 import { attempt } from "./ask.ts";
 import { make } from "./dom.ts";
+import { face, withFaces } from "./faces.ts";
 import { hint } from "./hover.ts";
 import { see } from "./itemView.ts";
 
@@ -50,7 +51,7 @@ export function showChat(ui: HTMLElement, session: Session, tell: (words: string
     const atEnd = lines.scrollHeight - lines.scrollTop - lines.clientHeight < NEAR_END;
     const from = cleared ? session.said.indexOf(cleared) + 1 : 0;
     lines.replaceChildren(...session.said.slice(from).filter((line) => shown === "all" || line.room === shown).map(({ room: channel, who, words }) => {
-      const line = make("p", "", make("b", "", `[${SIGNS[channel] ?? NAMES.get(channel)}] `), ...(who ? [make("strong", "", `${who}: `)] : []), ...partsOf(words).map((part) => (typeof part === "string" ? part : linked(part))));
+      const line = make("p", "", make("b", "", `[${SIGNS[channel] ?? NAMES.get(channel)}] `), ...(who ? [make("strong", "", `${who}: `)] : []), ...partsOf(words).flatMap((part) => (typeof part === "string" ? withFaces(part) : [linked(part)])));
       line.dataset.room = channel;
       return line;
     }));
@@ -87,18 +88,24 @@ export function showChat(ui: HTMLElement, session: Session, tell: (words: string
   const channel = tool("chat-room", "Kênh đang nói", "", () => { rooms.hidden = !rooms.hidden; faces.hidden = true; });
   const choose = (next: OpenRoom): void => { room = next; channel.textContent = `${NAMES.get(next)} ↑`; rooms.hidden = true; };
   rooms.append(...WRITE.map((name) => tool("", NAMES.get(name)!, NAMES.get(name)!, () => { choose(name); word.focus(); })));
-  const faces = make("div", "chat-faces", ...Object.entries(FACES).map(([code, face]) => tool("", code, face, () => { word.setRangeText(`${code} `, word.selectionStart ?? word.value.length, word.selectionEnd ?? word.value.length, "end"); faces.hidden = true; word.focus(); })));
+  const faces = make("div", "chat-faces", ...FACES.map((code) => { const key = tool("", code, "", () => { faces.hidden = true; speak(`${code} `); }); key.append(face(code)); return key; }));
   faces.hidden = true;
+  const smile = tool("chat-face", "Biểu cảm", "", () => { faces.hidden = !faces.hidden; rooms.hidden = true; });
+  smile.append(face("/smile"));
   const send = Object.assign(make("button", "chat-send", "Gửi"), { type: "submit" } as const);
-  const form = make("form", "chat-bar", channel, word, send, tool("chat-face", "Biểu cảm", "🙂", () => { faces.hidden = !faces.hidden; rooms.hidden = true; }));
+  const form = make("form", "chat-bar", channel, word, send, smile);
+  const speak = (words: string): boolean => {
+    if (performance.now() - last < PAUSE) { tell("Bạn nói nhanh quá, đợi một giây nhé."); return false; }
+    last = performance.now();
+    void attempt(session, tell, session.say(room, words), "Chưa gửi được lời nhắn.");
+    return true;
+  };
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const words = word.value.trim();
     if (!words) return word.blur();
-    if (performance.now() - last < PAUSE) return tell("Bạn nói nhanh quá, đợi một giây nhé.");
-    last = performance.now();
+    if (!speak(withCodes(words, links))) return;
     word.value = "";
-    void attempt(session, tell, session.say(room, withCodes(words, links)), "Chưa gửi được lời nhắn.");
     links = [];
   });
   document.addEventListener("chat-link", (event) => {

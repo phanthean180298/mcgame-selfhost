@@ -1,12 +1,13 @@
 /** Windows in the places of the original. Inside, every size is a dot of the original; whole windows are drawn larger or smaller to fit the screen. */
 import { make } from "./dom.ts";
+import { bringUp } from "./layers.ts";
 
 /** On an upright phone a window may grow this much to fill the width. */
 const ON_A_PHONE = 1.35;
 const PHONE = 560;
 /** The original draws one dot as one dot, and grows only on a screen with more room than this. */
 const ROOMY = { width: 1440, height: 900 };
-/** Below this the words are too small, so windows lie over each other instead of side by side. */
+/** Below this the words are too small, so even a pair lies over each other. */
 const READABLE = 1;
 const EDGE = 8;
 const GAP = 6;
@@ -15,7 +16,7 @@ const TIP = 214;
 interface Size { readonly width: number; readonly height: number }
 export interface Place { readonly zoom: number; readonly left: number; readonly top: number }
 
-/** Where windows stand: side by side if they stay readable, otherwise each in the middle, the last one on top. */
+/** Where windows that belong together stand: side by side if they stay readable, otherwise each in the middle. */
 export function placesFor(windows: readonly Size[], screen: Size): readonly Place[] {
   const largest = screen.width <= PHONE ? ON_A_PHONE : Math.max(1, screen.width / ROOMY.width, screen.height / ROOMY.height);
   const fit = (width: number, height: number): number => Math.min(largest, (screen.width - 2 * EDGE) / width, (screen.height - 2 * EDGE) / height);
@@ -34,26 +35,29 @@ export function placesFor(windows: readonly Size[], screen: Size): readonly Plac
 
 const sizes = new WeakMap<HTMLElement, Size>();
 const open = new Map<HTMLElement, Size>();
-/** The window that was shown last. Where only one fits, the others wait behind it. */
-let front: HTMLElement | undefined;
+/** Windows that stand beside another one: a shop or the chest with the bag. All others lie over each other in the middle, as in the original. */
+const pairs = new Map<HTMLElement, HTMLElement>();
 function arrange(): void {
   for (const element of [...open.keys()]) if (!element.isConnected) open.delete(element);
+  for (const [one, other] of [...pairs]) if (!open.has(one) || !open.has(other)) pairs.delete(one);
   const screen = { width: innerWidth, height: innerHeight };
-  /** During a fight the windows opened before it are hidden, so they take no room. */
-  const forFight = [...open].filter(([element]) => element.classList.contains("in-fight"));
-  const all = forFight.length > 0 ? forFight : [...open];
-  if (all.length === 0) return;
-  if (!front || !all.some(([element]) => element === front)) front = all.at(-1)![0];
-  const places = placesFor(all.map(([, size]) => size), screen);
-  const beside = places.every(({ left }, index) => index === 0 || left >= places[index - 1]!.left + all[index - 1]![1].width);
-  for (const element of open.keys()) element.classList.toggle("behind", !beside && element !== front);
+  const seconds = new Set(pairs.values());
+  for (const element of open.keys()) {
+    if (seconds.has(element)) continue;
+    const other = pairs.get(element);
+    stand(other ? [element, other] : [element], screen);
+  }
+}
+function stand(group: readonly HTMLElement[], screen: Size): void {
+  const places = placesFor(group.map((element) => open.get(element)!), screen);
+  const beside = group.length > 1 && places[1]!.left >= places[0]!.left + open.get(group[0]!)!.width;
   places.forEach(({ zoom, left, top }, index) => {
-    const [element, { width }] = all[index]!;
+    const element = group[index]!;
     Object.assign(element.style, { zoom: String(zoom), left: `${left}px`, top: `${top}px` });
-    const right = screen.width / zoom - left - width;
-    element.dataset.tip = (all.length === 1 || !beside) && right >= TIP ? "after" : (all.length === 1 || !beside) && left >= TIP ? "before" : "over";
+    const right = screen.width / zoom - left - open.get(element)!.width;
+    element.dataset.tip = !beside && right >= TIP ? "after" : !beside && left >= TIP ? "before" : "over";
+    for (const tip of element.querySelectorAll<HTMLElement>(":scope > .tip")) besides(element, tip);
   });
-  for (const element of open.keys()) for (const tip of element.querySelectorAll<HTMLElement>(":scope > .tip")) besides(element, tip);
 }
 addEventListener("resize", arrange);
 
@@ -81,13 +85,17 @@ export function originalWindow(title: string, size: Size, close: () => void, ...
   sizes.set(element, size);
   return element;
 }
-/** Shows a window after it was made, and moves the others aside. */
-export function showWindow(ui: HTMLElement, element: HTMLElement): void {
-  ui.append(element);
+/** Shows a window over all others, or beside the one it belongs to. */
+export function showWindow(ui: HTMLElement, element: HTMLElement, partner?: HTMLElement): void {
+  if (!element.isConnected) ui.append(element);
   open.set(element, sizes.get(element)!);
-  front = element;
+  if (partner && open.has(partner) && partner !== element) {
+    pairs.delete(element);
+    pairs.set(partner, element);
+    for (const one of [partner, element]) one.style.translate = "";
+  }
   arrange();
-  element.querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });
+  bringUp(element);
 }
 /** A part folds out of a window or back in. */
 export function widenWindow(element: HTMLElement, width: number): void {

@@ -67,13 +67,13 @@ const TIMED = [1363, 2946, 1515];
 const GROUP_TIMED = [2948, 2949, 2950, 3722, 4941, 4942];
 const [PRICE, GROUP_PRICE] = [3, 5];
 export interface Scroll { readonly template: number; readonly equipment: boolean; readonly until?: number }
-/** What a journey costs. It is free only while a scroll with an end date is still good. */
-export function fareFor(bag: readonly Scroll[], group: boolean, now: number, gold: string): { readonly free: boolean; readonly words: string } {
+/** What a journey costs. Only a journey for gold asks first. */
+export function fareFor(bag: readonly Scroll[], group: boolean, now: number, gold: string): { readonly asks: boolean; readonly words: string } {
   const things = bag.filter(({ equipment }) => !equipment);
   const timed = group ? GROUP_TIMED : [...TIMED, ...GROUP_TIMED];
-  if (things.some(({ template, until }) => timed.includes(template) && until !== undefined && until > now)) return { free: true, words: "Tiêu Diêu Phù của bạn còn hạn, không tốn thêm." };
+  if (things.some(({ template, until }) => timed.includes(template) && until !== undefined && until > now)) return { asks: false, words: "Tiêu Diêu Phù của bạn còn hạn, không tốn thêm." };
   const has = (one: number): boolean => things.some(({ template }) => template === one);
-  if (!group && has(SCROLL)) return { free: false, words: "Tốn 1 Tiêu Diêu Phù." };
-  if (has(GROUP_SCROLL)) return { free: false, words: "Tốn 1 Tiêu Diêu Phù Cao Cấp." };
-  return { free: false, words: `Bạn không có Tiêu Diêu Phù${group ? " Cao Cấp" : ""}, sẽ tốn ${group ? GROUP_PRICE : PRICE} ${gold}.` };
+  if (!group && has(SCROLL)) return { asks: false, words: "Tốn 1 Tiêu Diêu Phù." };
+  if (has(GROUP_SCROLL)) return { asks: false, words: "Tốn 1 Tiêu Diêu Phù Cao Cấp." };
+  return { asks: true, words: `Bạn không có Tiêu Diêu Phù${group ? " Cao Cấp" : ""}, sẽ tốn ${group ? GROUP_PRICE : PRICE} ${gold}.` };
 }

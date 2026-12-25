@@ -434,3 +434,12 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 - Nhân vật, pet, luyện pet, Hộ Vệ: khung đã cùng kích thước với bản gốc, chưa so từng chi tiết bên trong. Kỹ năng còn sai: đang là 760x568, bản gốc `SkillManager.as` là 372x358. Thú cưỡi chưa so được, vì nhân vật thử chưa mở (cần Sơ Cấp). Tiến Hóa thiếu các tab và lưới pet của bản gốc.
 - Chưa làm: Kính Hỷ (nút đã có, chưa có bảng; `JXHD.as` gọi `getJXHDList` và `getJXHDAward`, máy chủ chỉ có cái đầu), VIP, xem người chơi khác, Tủ đồ, Hồn Khí, Danh hiệu, chữ đỏ "Đang báo danh" dưới nút sự kiện, đổi kênh, bản sửa Auto số 7 (`/mnt/project-files/auto/`).
 - Ma Hồn dở dang, chưa commit: `src/game/petSoul.ts`, `tests/petSoul.test.ts`, `learnSouls` trong `session.ts`, `soulData` trong `data.ts`, `packSouls` trong `tools/pack/petData.ts`. Còn thiếu bảng và hình ngọc.
+
+## Cửa sổ xếp lớp, phím tắt, tin sự kiện (25/12 tối)
+
+- `src/ui/layers.ts`: cửa sổ nằm đè lên nhau ở giữa như bản gốc; bấm vào cửa sổ nào thì nó lên trên, kéo thanh tiêu đề để dời. Chỉ Shop, Kho và nút "Túi" của Pet mới đứng cạnh Túi đồ (`showWindow(ui, box, partner)`).
+- `src/ui/keys.ts`: phím của bản gốc theo vị trí phím (gõ tiếng Việt không ảnh hưởng). ESC một lần đóng mọi cửa sổ. Chưa có phím A (tìm đối thủ), F (bay), R (thành tựu) vì các phần đó chưa có. Danh sách trong Trợ giúp phải khớp.
+- z-index: cửa sổ từ 10, câu hỏi và thông báo từ 102, ô thông tin 150.
+- Bản đồ thế giới: bấm địa danh là dịch chuyển ngay; chỉ hỏi khi không có phù và phải trả tiền (`fareFor().asks`). Trưởng nhóm có ô "Đưa cả nhóm đi".
+- Tin cho cả máy chủ đi qua `onSystemMidMsg`, client-web hiện ở giữa phía trên (`place.news`). Thông báo riêng vẫn là `onSystemSay`.
+- Biểu cảm: 23 hình của bản gốc trong `art/faces.webp` (ngoài git, làm nét bằng `~/Documents/mcgame-art/khung-goc/lam-bieu-cam.mjs`), bấm là gửi ngay, hiện trong khung chat và trên đầu 3 giây.

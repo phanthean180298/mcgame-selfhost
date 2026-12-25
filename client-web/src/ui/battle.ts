@@ -64,6 +64,8 @@ export class BattleBar {
     this.rest();
   }
 
+  /** A key does the same as the button, while the button is there. */
+  press(name: Command): void { const element = this.buttons.get(name)!; if (!element.hidden) element.click(); }
   setAuto(on: boolean): void { this.auto.ariaPressed = String(on); }
   turn({ hero }: Turn): void {
     this.isHero = hero;

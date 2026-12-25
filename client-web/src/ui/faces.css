@@ -1,0 +1,6 @@
+.face { --size: 30px; display: inline-block; width: var(--size); height: var(--size); background: url("/art/faces.webp") calc(var(--x) * -1 * var(--size)) calc(var(--y) * -1 * var(--size)) / calc(6 * var(--size)) calc(4 * var(--size)) no-repeat; vertical-align: middle; }
+.chat-lines .face { --size: 24px; margin: -3px 0; }
+.face-over { position: fixed; z-index: 1; left: 0; top: 0; pointer-events: none; }
+.face-over .face { --size: 48px; display: block; animation: face-in 0.25s ease-out; }
+@keyframes face-in { from { transform: translateY(10px) scale(0.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .face-over .face { animation: none; } }

@@ -65,9 +65,9 @@ export class BagPanel {
 
   get isOpen(): boolean { return this.box !== undefined; }
   toggle(): void { if (this.box) this.close(); else this.show(); }
-  /** Opens the bag, or brings it to the front. */
-  show(): void {
-    if (this.box) return showWindow(this.ui, this.box);
+  /** Opens the bag, or brings it to the front, beside the window it is used with. */
+  show(partner?: HTMLElement): void {
+    if (this.box) return showWindow(this.ui, this.box, partner);
     this.pages = pagesOf(this.session.self);
     this.grids = this.pages.map(({ name }) => { const grid = at(make("div", "slots"), 11, 6); grid.dataset.page = name; return grid; });
     [this.page, this.chosen, this.petPage, this.chosenPet, this.tool] = [0, 0, 0, 0, undefined];
@@ -85,7 +85,7 @@ export class BagPanel {
     this.drawMoney();
     this.drawTools();
     this.draw();
-    showWindow(this.ui, this.box);
+    showWindow(this.ui, this.box, partner);
   }
   close(): void {
     this.turn += 1;

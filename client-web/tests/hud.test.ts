@@ -7,7 +7,7 @@ import { flowing } from "../src/ui/itemView.ts";
 import { nextRow, quickAt, settingsFor } from "../src/game/quick.ts";
 
 test("a message shows its channel, its writer and no HTML", () => {
-  expect(saidOf({ name: "An", channelId: 1, msg: "<b>chào</b> /smile" })).toEqual({ room: "world", who: "An", words: "chào 🙂" });
+  expect(saidOf({ name: "An", channelId: 1, msg: "<b>chào</b> /smile" })).toEqual({ room: "world", who: "An", words: "chào /smile" });
   expect(whisperOf({ text: "ê", sourceId: 5, sourceName: "An", targetName: "Bình" }, "5").who).toBe("Bạn nói với Bình");
 });
 test("empty lines are not kept and old lines go", () => {

@@ -2,6 +2,7 @@
 import "./mapPanel.css";
 import type { Goal, Landmark, Scene } from "../world/scene.ts";
 import { mapPicture } from "../world/pictures.ts";
+import { bringUp } from "./layers.ts";
 import { make, wordsOf } from "./dom.ts";
 import { panel } from "./frame.ts";
 import { tick } from "./original.ts";
@@ -34,7 +35,7 @@ export class MapPanel {
   constructor(private readonly scene: Scene, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
     this.people.ariaLabel = "Người và cổng ở đây";
     this.me.title = "Bạn ở đây";
-    this.world = new WorldMap(scene, ui, (goal) => this.go(goal), () => this.close(), tell);
+    this.world = new WorldMap(scene, ui, () => this.close(), tell);
     this.heads = ["Khu vực", WORLD].map((name, index) => {
       const head = make("button", "", name);
       head.type = "button";
@@ -51,16 +52,18 @@ export class MapPanel {
     addEventListener("resize", () => { if (this.box) this.thin(); });
   }
 
-  toggle(): void {
+  /** The same key closes the window again, and the other one turns it to the other side. */
+  toggle(world = false): void {
+    if (this.box && this.onWorld !== world) return this.show(world);
     if (this.box) return this.close();
     if (!this.scene.overview) return this.tell("Bản đồ đang tải, hãy đợi một chút.");
     this.box = panel("Bản đồ", () => this.close(), make("div", "map-top", make("div", "tabs", ...this.heads), this.checks, this.world.lands), this.here, this.world.view);
     this.box.classList.add("maps", "window");
     this.ui.append(this.box);
     this.shown = 0;
-    this.show(false);
+    this.show(world);
     this.timer = window.setInterval(() => this.follow(), MOVES_EVERY);
-    this.box.querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });
+    bringUp(this.box);
   }
   close(): void {
     this.turn += 1;

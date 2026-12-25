@@ -5,6 +5,7 @@ import type { Session } from "../game/session.ts";
 import { QuestState } from "../game/talk.ts";
 import type { Goal, Scene } from "../world/scene.ts";
 import { part, questRow, rewards, roads, thing, type Thing } from "./data.ts";
+import { bringUp } from "./layers.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button, panel } from "./frame.ts";
 import { QuestGuide } from "./questGuide.ts";
@@ -34,7 +35,7 @@ export class QuestPanel {
     this.ui.append(this.box);
     this.guide.show();
     this.draw();
-    this.box.querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });
+    bringUp(this.box);
     /** The count of things in the bag changes without a message, so it is asked for again. */
     this.session.loadQuests().catch((error: unknown) => this.tell(wordsOf(error)));
   }

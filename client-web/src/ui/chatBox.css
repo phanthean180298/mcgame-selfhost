@@ -1,12 +1,12 @@
 /* 439 x 240 dots for the lines and the row of channels, 440 x 38 for the bar to write in, as in the original. */
 #ui { --chat-back: rgb(20 44 52 / 0.18); }
-#ui > .chat { position: absolute; z-index: 1; left: calc(1px + env(safe-area-inset-left)); bottom: env(safe-area-inset-bottom); width: 440px; pointer-events: none; font: 700 12.5px/1.45 "Nunito", sans-serif; }
+#ui > .chat { position: absolute; z-index: 1; left: calc(1px + env(safe-area-inset-left)); bottom: env(safe-area-inset-bottom); width: 440px; pointer-events: none; font: 600 12.5px/1.45 "Nunito", sans-serif; }
 .chat button { padding: 0; border: 0; background: none; color: #e6f6fa; font: inherit; cursor: pointer; pointer-events: auto; }
 .chat-sheet { background: var(--chat-back); }
 /* The map below stays free for walking. The lock holds the lines still and lets them be scrolled. */
 .chat-lines { height: 219px; padding: 4px 6px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; overflow-wrap: anywhere; color: #eee; text-shadow: var(--outline); }
 .chat-lines.held { pointer-events: auto; scrollbar-width: thin; scrollbar-color: rgb(120 220 235 / 0.7) transparent; background: rgb(9 22 30 / 0.45); }
-.chat-lines strong { font-weight: 800; }
+.chat-lines b, .chat-lines strong { font-weight: 700; }
 .chat-lines [data-room="world"] { color: #ffd84a; }
 .chat-lines [data-room="system"] { color: #eeee00; }
 .chat-lines [data-room="guild"] { color: #59d35c; }
@@ -30,12 +30,13 @@
 .chat-bar input { min-width: 0; min-height: 0; height: 21px; padding: 0 6px; border: 1.5px solid var(--cy); border-radius: 5px; background: #0d2a40; color: #fff; font-size: 12.5px; }
 .chat-bar input::placeholder { color: rgb(220 236 240 / 0.45); }
 .chat .chat-send { height: 22px; border: 1.5px solid #49c9dc; border-radius: 11px; background: linear-gradient(#0a7f7d, #11b5a4); color: var(--cream); font-weight: 900; text-shadow: var(--outline); }
-.chat .chat-face { width: 24px; height: 24px; font-size: 20px; line-height: 24px; }
+.chat .chat-face { width: 24px; height: 24px; }
+.chat-face .face { --size: 24px; display: block; }
 .chat-rooms, .chat-faces { position: absolute; left: 4px; bottom: 40px; display: grid; gap: 2px; padding: 4px; border: 1.5px solid var(--cy); border-radius: 8px; background: rgb(12 45 64 / 0.97); pointer-events: auto; }
 .chat-rooms button { height: 24px; padding: 0 12px; border-radius: 5px; text-align: left; }
 .chat-rooms button:hover, .chat-faces button:hover { background: rgb(52 118 142 / 0.96); }
-.chat-faces { left: auto; right: 0; grid-template-columns: repeat(5, 36px); }
-.chat-faces button { height: 34px; border-radius: 6px; font-size: 21px; }
+.chat-faces { left: auto; right: 0; grid-template-columns: repeat(6, 34px); }
+.chat-faces button { height: 34px; border-radius: 6px; }
 /* The original has no way to put the box away. A phone needs one. */
 .chat .chat-fold { display: none; }
 @media (max-width: 959px), (max-height: 480px) {

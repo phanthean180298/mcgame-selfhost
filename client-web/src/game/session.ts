@@ -15,7 +15,7 @@ import { From } from "./skills.ts";
 import { AURA_CHANGES, type Auras } from "./auras.ts";
 import { FIGHTS_WHILE_STILL, FINDINGS } from "./special.ts";
 import { reportOf, type Report } from "./starMap.ts";
-import { keep, ROOMS, saidOf, whisperIn, whisperOf, type Line as Said, type OpenRoom } from "./chat.ts";
+import { faceIn, keep, ROOMS, saidOf, whisperIn, whisperOf, type Line as Said, type OpenRoom } from "./chat.ts";
 import { isOn } from "./options.ts";
 import { settingsFor, type Quick } from "./quick.ts";
 import { PET_CHANGES, petsOf, type Pets } from "./pets.ts";
@@ -31,6 +31,8 @@ const VERSION_PROOF = "d1689447018802dbd2879d29e888eae2";
 const STAY_AWAKE = 20_000;
 const PET_PLACES = 15;
 const OUR_SIDE = 0;
+/** News for everybody, such as an event that starts. */
+const NEWS = "onSystemMidMsg";
 const NOTICES = ["onSystemSay", "onBlueMsg", "a", "onMidNote", "onSystemMidMsgOrNote", "onRedMsg", "onYellowMsg"];
 const BAG_KIND = 1;
 /** Who a thing is used on. */
@@ -156,6 +158,9 @@ export class Session {
   auras: Auras = new Map();
   readonly aurasChanged = new Set<() => void>();
   said: readonly Said[] = [];
+  onNews: (words: string) => void = () => undefined;
+  /** Somebody shows a face in the chat. */
+  onFace: (who: string, code: string) => void = () => undefined;
   readonly chatChanged = new Set<() => void>();
   /** What the server keeps about the screen, under its own names. */
   settings: Dict = {};
@@ -254,7 +259,8 @@ export class Session {
       talks.tell(words);
       this.hear({ room: "system", who: "", words });
     });
-    line.on("onSay", (value) => this.hear(saidOf(value!)));
+    line.on(NEWS, (words) => { this.onNews(plain(words)); this.hear({ room: "event", who: "", words: plain(words) }); });
+    line.on("onSay", (value) => { const line = saidOf(value!); this.hear(line); const code = faceIn(line.words); if (code) this.onFace(String(dict(value).id ?? ""), code); });
     line.on("onWisper", (value) => { if (isOn(this.settings.achat, true)) this.hear(whisperOf(value!, this.me)); });
     for (const [call, change] of Object.entries(AURA_CHANGES)) line.on(call, (value) => {
       this.auras = change(this.auras, value);

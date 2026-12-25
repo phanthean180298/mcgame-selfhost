@@ -35,6 +35,9 @@ import { QuestPanel } from "./ui/questPanel.ts";
 import { showPlace } from "./ui/hud.ts";
 import { showNet } from "./ui/netBox.ts";
 import { signInForm } from "./ui/signIn.ts";
+import { faceOver } from "./ui/faces.ts";
+import { watchKeys } from "./ui/keys.ts";
+import { watchLayers } from "./ui/layers.ts";
 import { watchHover } from "./ui/hover.ts";
 import { readFor } from "./ui/tips.ts";
 import { watchTrays } from "./ui/trays.ts";
@@ -63,6 +66,8 @@ signInForm(ui, async (user, pass, force) => {
     scene.onError = (error) => place.tell(error instanceof Error ? error.message : String(error));
     scene.onSay = place.tell;
     scene.onLost = () => place.stop("Mất kết nối với máy chủ. Hãy tải lại trang.");
+    session.onNews = place.news;
+    session.onFace = (who, code) => faceOver(ui, who, () => scene.headOf(who), code);
     readFor(session);
     const party = new Party(session, { tell: place.tell, ask: (...question) => askBox(ui, ...question), line: (ids) => scene.line(ids), scatter: (ids) => scene.scatter(ids) });
     const bag = new BagPanel(session, ui, place.tell);
@@ -72,9 +77,9 @@ signInForm(ui, async (user, pass, force) => {
     const talk = new Conversation(session, ui, place.tell, scene);
     session.onShop = (id) => { talk.close(); shop.open(id); };
     const chest = new ChestPanel(session, ui, place.tell);
-    session.onChest = () => { talk.close(); bag.show(); chest.show(); };
+    session.onChest = () => { talk.close(); chest.show(); bag.show(chest.window); };
     const fairies = new FairyPanel(session, ui, place.tell);
-    const pets = new PetPanel(session, ui, () => bag.show(), place.tell);
+    const pets = new PetPanel(session, ui, (partner) => bag.show(partner), place.tell);
     const skills = new SkillPanel(session, ui, place.tell);
     const fight = new Fight(session, scene, ui, place.tell, { bag, skills, pets });
     await session.enter(hero, scene, fight, talk);
@@ -85,7 +90,7 @@ signInForm(ui, async (user, pass, force) => {
     const settings = new SettingsPanel(session, ui, (x, y) => scene.place(session.me, x, y), place.tell);
     const plays = new PlayPanel(session, ui, (goal) => scene.travel(goal), place.tell);
     const help = new HelpPanel(ui, place.tell);
-    showMapBar(ui, session, { world: () => map.toggle(), shop: () => shop.toggleBig(), rank: () => rank.toggle(), gear: () => settings.toggle(), howto: () => plays.toggle(), help: () => help.toggle() }, place.tell);
+    showMapBar(ui, session, { world: () => map.toggle(true), shop: () => shop.toggleBig(), rank: () => rank.toggle(), gear: () => settings.toggle(), howto: () => plays.toggle(), help: () => help.toggle() }, place.tell);
     const quests = new QuestPanel(session, scene, ui, place.tell);
     const person = new HeroPanel(session, ui, hero.portrait, place.tell);
     const group = new GroupPanel(party, scene, ui, place.tell);
@@ -102,6 +107,11 @@ signInForm(ui, async (user, pass, force) => {
     const [farm, offline] = [new FarmPanel(session, ui, place.tell), new OfflinePanel(session, ui, place.tell)];
     showSideMenu(ui, { "Luyện": () => pets.train(), "Chế tạo": () => workshop.toggle(), "Sản xuất": () => life.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => auto.toggle() }, place.tell);
     const whisper = showChat(ui, session, place.tell);
+    watchLayers(ui);
+    watchKeys(ui, () => fight.fighting, {
+      KeyB: () => bag.toggle(), KeyC: () => person.toggle(), KeyE: () => guild.toggle(), KeyH: () => help.toggle(), KeyK: () => friends.toggle(), KeyM: () => map.toggle(true), Tab: () => map.toggle(true), Backquote: () => map.toggle(),
+      KeyN: () => shop.toggleBig(), KeyP: () => settings.toggle(), KeyQ: () => quests.toggle(), KeyS: () => skills.toggle(), KeyT: () => group.toggle(), KeyW: () => pets.toggle(), KeyZ: () => plays.toggle(),
+    }, { KeyA: () => fight.setAuto(!fight.auto), KeyG: () => fight.press("catch"), KeyD: () => fight.press("defend"), KeyW: () => fight.press("skill"), KeyS: () => fight.press("skill"), KeyT: () => fight.press("pet"), KeyE: () => fight.press("item") });
     new QuickBar(session, fight, ui, place.tell);
     watchTrays(ui, (trays) => { scene.trays = trays; });
   });

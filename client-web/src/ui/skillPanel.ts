@@ -5,6 +5,7 @@ import { lying, Places } from "../game/items.ts";
 import { From, has, needsOf, nextOf, skillsOf, stepOf, type Known, type Step } from "../game/skills.ts";
 import type { Session } from "../game/session.ts";
 import { itemRow, number, part, skillBook, skillRow } from "./data.ts";
+import { bringUp } from "./layers.ts";
 import { make, wordsOf } from "./dom.ts";
 import { choose, type FightChoice } from "./forFight.ts";
 import { button, panel, tabs } from "./frame.ts";
@@ -40,7 +41,7 @@ export class SkillPanel {
     this.ui.append(this.box);
     for (const changed of this.sources()) changed.add(this.draw);
     this.draw();
-    this.box.querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });
+    bringUp(this.box);
   }
   close(): void {
     this.turn += 1;

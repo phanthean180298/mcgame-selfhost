@@ -12,7 +12,7 @@
 #ui > .clock.last { color: #ff5a3a; }
 #ui > .fight-hint { position: absolute; top: calc(29% + 72px); left: 50%; translate: -50% 0; padding: 1px 12px; border-radius: 6px; background: rgb(9 22 30 / 0.6); color: #ffe98a; font-size: 14px; white-space: nowrap; pointer-events: none; }
 .fight-hint:empty { display: none; }
-#ui > .looked { position: absolute; left: 0; top: 0; z-index: 2; display: grid; gap: 2px; min-width: 130px; padding: 4px 7px 6px; border: 1.5px solid var(--cy); border-radius: 6px; background: rgb(9 40 54 / 0.88); color: #fff; font-size: 12px; text-align: center; pointer-events: none; }
+#ui > .looked { position: absolute; left: 0; top: 0; z-index: 102; display: grid; gap: 2px; min-width: 130px; padding: 4px 7px 6px; border: 1.5px solid var(--cy); border-radius: 6px; background: rgb(9 40 54 / 0.88); color: #fff; font-size: 12px; text-align: center; pointer-events: none; }
 .meter { position: relative; height: 13px; overflow: hidden; border-radius: 3px; background: #0d2a40; box-shadow: 0 0 0 1px #4fa3b8; color: #fff; font: 800 10px/13px "Nunito", sans-serif; text-align: center; text-shadow: var(--outline); }
 .meter i { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(#ff8a7a, #ee2a18 50%, #c01005); }
 .meter.mp i { background: linear-gradient(#8fccff, #1592ee 50%, #0a6cc8); }

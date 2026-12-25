@@ -7,8 +7,11 @@ import { isUpright, tabRow, table } from "./tables.ts";
 
 /** Only the keys this client really has. */
 const KEYS: readonly (readonly [key: string, words: string])[] = [
-  ["Enter", "Bắt đầu gõ lời chat"], ["Esc", "Đóng giao diện hiện tại"], ["← →", "Chuyển sang tab bên cạnh, khi đang chọn một tab"],
-  ["Nhấp đúp", "Trong túi đồ: dùng hoặc mặc món đồ"], ["Ctrl + nhấp đúp", "Khi mở cửa hàng: bán món đồ trong túi"],
+  ["Enter", "Bắt đầu gõ lời chat"], ["Esc", "Đóng tất cả giao diện đang mở"],
+  ["B", "Túi đồ"], ["C", "Nhân vật"], ["W", "Pet"], ["S", "Kỹ năng"], ["Q", "Nhiệm vụ"], ["T", "Nhóm"], ["K", "Bạn bè"], ["E", "Bang hội"], ["N", "Shop"],
+  ["M hoặc Tab", "Bản đồ thế giới"], ["`", "Bản đồ khu vực"], ["Z", "Cách chơi đề nghị"], ["P", "Thiết lập"], ["H", "Trợ giúp"], ["0 đến 9", "Dùng ô trên thanh phím tắt"],
+  ["A", "Trong trận: bật, tắt tự động đánh"], ["D", "Trong trận: phòng ngự"], ["G", "Trong trận: bắt pet"], ["W hoặc S", "Trong trận: kỹ năng"], ["T", "Trong trận: đổi pet"], ["E", "Trong trận: dùng vật phẩm"],
+  ["← →", "Chuyển sang tab bên cạnh, khi đang chọn một tab"], ["Nhấp đúp", "Trong túi đồ: dùng hoặc mặc món đồ"], ["Ctrl + nhấp đúp", "Khi mở cửa hàng: bán món đồ trong túi"],
 ];
 const plainOf = (words: string): string => words.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 
