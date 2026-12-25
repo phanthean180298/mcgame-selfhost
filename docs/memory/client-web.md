@@ -303,7 +303,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 16 | Đố vui | `QuestioningPanel` | có | trống | chưa làm |
 | 27 | Mê trận | `MazePanel` | có | trống | chưa làm |
 | 13 | Kiếp nạn | `NineBossPanel` | có | trống | chưa làm |
-| 49 | Sổ ma thú | `BossDailyPanel` | có | trống | chưa làm |
+| 49 | Sổ ma thú | `BossDailyPanel` | có | thread kiểm tra chế tạo | đang làm |
 | 14 | Thẻ bài | `CardGamePanel` | có | trống | chưa làm |
 | 79 | Tiêu trừ | `XiaochudasaiPanel` | có | trống | chưa làm |
 | 80 | Khóa học | `texunkecheng` | có | trống | chưa làm |
@@ -311,7 +311,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 59 | Bí cảnh | `SecretTreasureHuntPanel` | có | trống | chưa làm |
 | 63 | Đại tiệc | `AnniversaryPanel` | có | trống | chưa làm |
 | 25 | Lễ hội | `SmallGamePanel` | chỉ là danh sách trò chơi, xem từng trò | trống | chưa làm |
-| 19 | Shop VIP | `VipShopPanel` | có | trống | chưa làm |
+| 19 | Shop VIP | `VipShopPanel` | có | thread kiểm tra chế tạo | đang làm |
 | 51 | Lò luyện | `MysteryFurnace` | có | trống | chưa làm |
 | 26 | Ấn chương | `MedalPanel` | có | trống | chưa làm |
 | 72 | H.chương | `ExplorerMedalPanel` | có | trống | chưa làm |
