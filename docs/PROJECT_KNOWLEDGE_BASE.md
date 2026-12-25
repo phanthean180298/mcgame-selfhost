@@ -248,6 +248,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Pet stones and talents](memory/pet-stones-talents.md) — Tụ Linh Bảo Thạch, Thiên Phú Pet: rules, stats, stone bags.
 - [Runes](memory/runes.md) — Phù Văn: places, stats, exchange, rune bags.
 - [Real souls](memory/real-soul.md) — Chân Hồn Thần Thú: tree, forms, fragments, pet stats.
+- [Secret realm](memory/secret-realm.md) — Mạo Hiểm Bí Cảnh: board, dice, chests, automatic walk, guessed numbers.
 - [Mounts and magic crystals](memory/mounts-crystals.md) — mount stats, luck, forms, crystal panel pushes.
 - [Awakening](memory/awakening.md) — Giác Tỉnh: levels, talents, awakened skills in battle.
 - [Fairies](memory/fairies.md) — Tiểu tiên: guard, growth, skills in battle.

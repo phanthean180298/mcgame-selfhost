@@ -8,7 +8,6 @@ package activity
 import (
 	"context"
 	"errors"
-	"math/rand/v2"
 
 	appcombat "mcgame-server/internal/application/combat"
 	"mcgame-server/internal/application/maze"
@@ -24,12 +23,6 @@ const (
 	huntBills   = 2000
 	huntExpRate = 0.2
 )
-
-var huntChests = map[int][]int{
-	treasurehunt.KindSmall:  {275, 277, 279},
-	treasurehunt.KindMiddle: {2335},
-	treasurehunt.KindLarge:  {1652, 1653, 1654, 1655, 1656},
-}
 
 func (h *Handler) stopHunt(ctx *rtmp.RPCContext, character *domainchar.Character, _ []interface{}) (interface{}, error) {
 	stop, state, err := h.hunt.Arrive(ctx.Context, character.ID)
@@ -71,9 +64,11 @@ func (h *Handler) settleHunt(ctx *rtmp.RPCContext, character *domainchar.Charact
 	value := 0
 	switch stop.Kind {
 	case treasurehunt.KindSmall, treasurehunt.KindMiddle, treasurehunt.KindLarge:
-		choices := huntChests[stop.Kind]
-		value = choices[rand.IntN(len(choices))]
-		h.giveGameItem(ctx, character.ID, value, 1)
+		itemID, err := h.openHuntChest(ctx, character, stop.Kind)
+		if err != nil {
+			return err
+		}
+		value = itemID
 	case treasurehunt.KindFight, treasurehunt.KindElite:
 		if !stop.Auto {
 			return h.startHuntBattle(ctx, character, stop.Kind)

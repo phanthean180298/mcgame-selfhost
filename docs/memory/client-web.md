@@ -337,7 +337,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 79 | Tiêu trừ | `XiaochudasaiPanel` | có | thread kiểm tra trang bị | chưa làm |
 | 80 | Khóa học | `texunkecheng` | có | thread kiểm tra trang bị | chưa làm |
 | 81 | Ảo ma | `XiulianshiPanel` | có | thread kiểm tra chế tạo | chưa làm |
-| 59 | Bí cảnh | `SecretTreasureHuntPanel` | có | thread kiểm tra chế tạo | chưa làm |
+| 59 | Bí cảnh | `SecretTreasureHuntPanel` | có | thread kiểm tra chế tạo | xong, xem `secret-realm.md` |
 | 63 | Đại tiệc | `AnniversaryPanel` | có | thread kiểm tra chế tạo | chưa làm |
 | 25 | Lễ hội | `SmallGamePanel` | chỉ là danh sách trò chơi, xem từng trò | thread kiểm tra chế tạo | chưa làm |
 | 19 | Shop VIP | `VipShopPanel` | có | thread kiểm tra chế tạo | xong |
