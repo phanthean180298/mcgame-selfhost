@@ -21,7 +21,7 @@ Giữ kính xanh trong mờ, nút xanh ngọc chữ vàng, tab đang chọn màu
 
 | Phần | Quy tắc |
 |---|---|
-| Bảng | nền trong mờ độ đục 0.88; viền sáng 2, viền tối ngoài 2; bo góc 12 |
+| Bảng | nền trong mờ độ đục 0.88; viền và hoa văn góc từ `client-web/src/ui/frame.webp` (13 KB, dùng chung mọi bảng), cùng kiểu với màn đăng nhập; đầu bảng cao 50. Phan chọn lúc 14:27 ngày 25/12/2026 (phương án B) |
 | Nút chính | tối đa một nút trong một nhóm; còn lại là nút phụ |
 | Nút cam | chỉ cho mua, nạp, tiêu tiền |
 | Vùng chạm | nút, tab, nút đóng cao ít nhất 44 px; ô vật phẩm 46 đến 48 px |
@@ -40,7 +40,7 @@ Giữ kính xanh trong mờ, nút xanh ngọc chữ vàng, tab đang chọn màu
 
 ## Khác với theme màn vào game
 
-- Bảng bo góc 12 thay vì 14 và đệm 14 thay vì 30, vì bảng trong game cần chứa nhiều hơn. Màn vào game có thể giữ đệm 30.
+- Bảng đệm 18 thay vì 30, vì bảng trong game cần chứa nhiều hơn. Màn vào game có thể giữ đệm 30.
 - Nút trong game cao 44, chữ 16. Nút lớn ở màn vào game giữ cao 56 và 46.
 - Màu nền bảng, viền, nút, chữ: giống nhau.
 
