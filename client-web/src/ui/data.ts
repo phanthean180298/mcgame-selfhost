@@ -10,8 +10,8 @@ export type Thing = readonly [name: string, count: number, icon: string, kind: n
 export type QuestRow = readonly [name: string, info: string, start: string, complete: string, exp: number, money: number, needs: readonly Thing[], gifts: readonly Thing[]];
 export interface Roads { readonly ways: Ways; readonly names: Readonly<Record<string, string>>; readonly hunts: Readonly<Record<string, readonly number[]>> }
 
-/** Bonuses of equipment stand with the item itself, so only what never changes is here. A thing is used from the bag when its use is 1 or 3, and on a pet when it is 2 or 3. */
-export type ItemRow = readonly [name: string, icon: string, info: string, level: number, color: number, classes: readonly number[], use: number, type: number];
+/** The last two stand only with things for pets: which pets a piece of gear is made for, and how good a pet must be for a book. Bonuses of equipment stand with the item itself, so only what never changes is here. A thing is used from the bag when its use is 1 or 3, and on a pet when it is 2 or 3. */
+export type ItemRow = readonly [name: string, icon: string, info: string, level: number, color: number, classes: readonly number[], use: number, type: number, only?: readonly number[], quality?: number];
 
 const files = new Map<string, Promise<unknown>>();
 /** Every data file is read once. A failed one is asked for again next time. */
@@ -33,6 +33,8 @@ export const itemRow = async (equipment: boolean, id: number): Promise<ItemRow |
   ((await read(`items/${equipment ? "e" : "i"}${Math.floor(id / ITEMS_IN_FILE)}`)) as Record<string, ItemRow>)[id];
 export type SkillRow = readonly [name: string, icon: string, kind: number, target: number, mp: number];
 export const skillRow = async (id: number): Promise<SkillRow | undefined> => ((await read("skills")) as Record<string, SkillRow>)[id];
+/** The explanation of a pet skill. */
+export const petSkillWords = async (id: number): Promise<string> => ((await read("petSkills")) as Record<string, string>)[id] ?? "";
 /** Every skill a class can have. */
 export const skillBook = async (hero: number): Promise<readonly Family[]> => (await read(`skillBook/${hero}`)) as readonly Family[];
 /** The experience of every level, added up. */

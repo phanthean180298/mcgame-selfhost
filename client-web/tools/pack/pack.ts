@@ -128,6 +128,8 @@ function packMap(row: Row, again: boolean): "made" | "kept" | "missing" {
   save(`${name}.json`, JSON.stringify({ id: Number(row.id), name: row.name, width, height, ground: ground && [ground.width, ground.height], things }));
   return "made";
 }
+const listed = (words: string | undefined): readonly number[] => (words ?? "").split("|").filter(Boolean).map(Number);
+const clean = (words: string | undefined): string => plain((words ?? "").replace(/\\?\\r/g, "\n")).replace(/\s*\n\s*/g, "\n");
 /** The names, pictures and rules of skills and states, cut down to what the client shows. */
 function packWords(): readonly string[] {
   packSkillBook();
@@ -135,6 +137,7 @@ function packWords(): readonly string[] {
   const skills = rowsOf("TBL_SKILL").map((row) => [row.id!, [row.name!, shown(row), Number(row.kind), Number(row.targetType), Number(row.useMp)]] as const);
   const states = rowsOf("TBL_BUFF").map((row) => [row.id!, [row.name!, shown(row)]] as const);
   save("data/skills.json", JSON.stringify(Object.fromEntries(skills)));
+  save("data/petSkills.json", JSON.stringify(Object.fromEntries(rowsOf("TBL_SKILL").filter(({ creKind }) => creKind && creKind !== "0" && creKind !== "-1").map((row) => [row.id!, clean(row.info || row.description)]))));
   save("data/states.json", JSON.stringify(Object.fromEntries(states)));
   return [...new Set([...skills, ...states].map(([, row]) => String(row[1])))].filter(Boolean);
 }
@@ -199,9 +202,10 @@ function packItems(): readonly string[] {
       const file = Math.floor(Number(row.id) / IN_FILE);
       const picture = icon(row.iconCode);
       if (picture) pictures.add(picture);
-      const words = plain((row.info || row.description || "").replace(/\\?\\r/g, "\n")).replace(/\s*\n\s*/g, "\n");
-      const classes = (row.reqClass ?? "").split("|").filter(Boolean).map(Number);
-      files.set(file, { ...files.get(file), [row.id!]: [(row.name ?? "").trim(), picture, words, Number(row.reqLevel) || 0, Number(row.color) || 0, classes, Number(row.useType) || 0, Number(row.type) || 0] });
+      const words = clean(row.info || row.description);
+      const forPets = row.kind === "9" && letter === "e" ? [listed(row.reqClassId)] : row.type === "506" && letter === "i" ? [[], Number(row.proplNum) || 0] : [];
+      const classes = listed(row.reqClass);
+      files.set(file, { ...files.get(file), [row.id!]: [(row.name ?? "").trim(), picture, words, Number(row.reqLevel) || 0, Number(row.color) || 0, classes, Number(row.useType) || 0, Number(row.type) || 0, ...forPets] });
     }
     for (const [file, items] of files) save(`data/items/${letter}${file}.json`, JSON.stringify(items));
   }

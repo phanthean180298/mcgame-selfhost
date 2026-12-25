@@ -170,10 +170,7 @@ export class Session {
     line.on("onCancelQuest", (value) => { const { flag, qid } = dict(value); if (flag) this.forgetQuest(Number(qid)); });
     line.on("updateActivityList", (all) => this.keepEvents(eventsOf(all)));
     line.on("updateActivityState", (one) => this.keepEvents(eventsOf([one!]).reduce(withEvent, this.events)));
-    for (const [call, change] of Object.entries(CHANGES)) line.on(call, (...parts) => {
-      this.things = change(this.things, ...parts);
-      for (const draw of this.thingsChanged) draw();
-    });
+    for (const [call, change] of Object.entries(CHANGES)) line.on(call, (...parts) => this.keepThings(change(this.things, ...parts)));
     for (const [call, change] of Object.entries(PET_CHANGES)) line.on(call, (...parts) => {
       this.pets = change(this.pets, ...parts);
       for (const draw of this.petsChanged) draw();
@@ -233,6 +230,10 @@ export class Session {
   private learnSelf(news: Dict): void {
     this.self = { ...this.self, ...news };
     for (const draw of this.selfChanged) draw();
+  }
+  private keepThings(all: Things): void {
+    this.things = all;
+    for (const draw of this.thingsChanged) draw();
   }
   private keepEvents(all: readonly EventState[]): void {
     this.events = all;
@@ -296,6 +297,20 @@ export class Session {
   setPetState(pet: number, state: number): Promise<void> { return this.act("changePetState", pet, state); }
   renamePet(pet: number, name: string): Promise<void> { return this.act("changePetName", pet, name); }
   lockPet(pet: number): Promise<void> { return this.act("bindedPetByPlayer", pet); }
+  dressPet(pet: number, thing: number): Promise<void> { return this.act("petEquipOn", pet, thing); }
+  undressPet(pet: number, thing: number): Promise<void> { return this.act("petEquipOff", pet, thing); }
+  /** Skill places count from 1. */
+  openPetSkill(pet: number, place: number): Promise<void> { return this.act("petOpenSkill", pet, place); }
+  /** The server wants the second password for this. */
+  clearPetSkill(pet: number, place: number, second: string): Promise<void> { return this.act("petDelSkill", pet, place, md5(second)); }
+  /** The skill goes into the first empty place. The answer alone tells how many books are left. */
+  async readPetBook(pet: number, book: number): Promise<string> {
+    const { f, rf, n } = dict(await Promise.race([this.line.ask("petBook", pet, book), late()]));
+    if (Number(f) === 1 && rf !== true) throw new Error("Pet đã biết chiêu này hoặc chiêu cùng loại, hoặc không còn ô trống.");
+    if (Number(f) !== 1) throw new Error("Pet này không học được sách này.");
+    this.keepThings(n === undefined || Number(n) > 0 ? CHANGES.onUpChaSlotStackNum!(this.things, book, Number(n ?? 1)) : CHANGES.onDelCharactorSlot!(this.things, book));
+    return "Pet đã học chiêu mới.";
+  }
   /** The pet is gone for good. Precious ones need the second password. */
   freePet(pet: number, second = ""): Promise<void> { return this.act("delPetByClient", pet, ...(second ? [md5(second)] : [])); }
 

@@ -1,12 +1,14 @@
 /** The pet window: all pets, the numbers of the chosen one, and what can be done with it. */
 import "./petPanel.css";
 import { costOf, numberOf } from "../game/hero.ts";
-import { CLOSED, idOf, inOrder, isFighting, looksOf, numbersOf, PetState, skillPlaces, type Pet } from "../game/pets.ts";
+import { idOf, inOrder, isFighting, looksOf, numbersOf, PetState, type Pet } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
 import { portraitOf } from "../world/look.ts";
-import { number, petLevels, skillRow } from "./data.ts";
+import { number, petLevels } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button, panel, tabs } from "./frame.ts";
+import { PetGear } from "./petGear.ts";
+import { PetSkills } from "./petSkills.ts";
 import { fightNumbers, numbersPart, Points } from "./points.ts";
 import { twice } from "./twice.ts";
 
@@ -23,16 +25,20 @@ export class PetPanel {
   private readonly who = make("div", "pet-who");
   private readonly numbers = make("div", "numbers");
   private readonly talents = make("div", "numbers");
-  private readonly skills = make("div", "pet-skills well");
+  private readonly skills: PetSkills;
+  private readonly gear: PetGear;
   private readonly deeds = make("div", "row");
   private readonly side = make("div", "pet-about");
   private readonly points: Points;
   private chosen = 0;
   private naming = false;
-  private turn = 0;
   private readonly draw = (): void => this.redraw(false);
 
+  private readonly drawThings = (): void => { const pet = this.session.pets.get(this.chosen); if (pet) { this.gear.draw(pet); this.skills.draw(pet); } };
+
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
+    this.skills = new PetSkills(session, tell);
+    this.gear = new PetGear(session, tell);
     this.list.ariaLabel = "Các pet";
     this.points = new Points((draft) => session.givePetPoints(this.chosen, draft), tell);
   }
@@ -41,17 +47,18 @@ export class PetPanel {
     if (this.box) return this.close();
     const numbers = make("div", "pet-numbers", this.numbers, this.points.box);
     this.points.box.classList.add("numbers");
-    this.side.replaceChildren(this.who, tabs([{ name: "Thuộc tính", body: numbers }, { name: "Tư chất", body: this.talents }, { name: "Kỹ năng", body: this.skills }]), this.deeds);
+    this.side.replaceChildren(this.who, tabs([{ name: "Thuộc tính", body: numbers }, { name: "Tư chất", body: this.talents }, { name: "Kỹ năng", body: this.skills.box }, { name: "Trang bị", body: this.gear.box }]), this.deeds);
     this.box = panel("Pet", () => this.close(), make("div", "pet-body", this.list, this.side));
     this.box.classList.add("pets", "window");
     this.ui.append(this.box);
     this.session.petsChanged.add(this.draw);
+    this.session.thingsChanged.add(this.drawThings);
     this.redraw(true);
     this.box.querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });
   }
   close(): void {
-    this.turn += 1;
     this.session.petsChanged.delete(this.draw);
+    this.session.thingsChanged.delete(this.drawThings);
     this.box?.remove();
     this.box = undefined;
   }
@@ -72,7 +79,7 @@ export class PetPanel {
     if (fresh) this.points.reset(about); else this.points.draw(about);
     this.talents.replaceChildren(numbersPart("Tư chất", TALENTS.map(([key, name]) => [name, this.talent(about, key)])),
       numbersPart("Khác", [["Hệ số tăng trưởng", String(Math.round(Number(about.growRate ?? 0) * 100) / 100)], ["Cường hóa", `+${numberOf(about, "upgradeNum")}`], ["Tuổi thọ", number.format(numberOf(about, "life"))], ["Thân mật", number.format(numberOf(about, "close"))]]));
-    void this.tellSkills(pet).catch((error: unknown) => this.tell(wordsOf(error)));
+    this.drawThings();
     this.tellDeeds(pet);
   }
   private talent(about: Pet, key: string): string {
@@ -113,18 +120,6 @@ export class PetPanel {
     word.focus();
     word.select();
   }
-  private async tellSkills(pet: Pet): Promise<void> {
-    const turn = ++this.turn;
-    const places = skillPlaces(pet);
-    const rows = await Promise.all(places.map((id) => (id > 0 ? skillRow(id) : undefined)));
-    if (turn !== this.turn) return;
-    this.skills.replaceChildren(...places.map((id, index) => {
-      if (id <= 0) return make("p", "empty", id === CLOSED ? "Chưa mở" : "Trống");
-      const [name, icon] = rows[index] ?? [`Chiêu ${id}`, ""];
-      return make("p", "", ...(icon ? [Object.assign(make("img"), { src: `/art/icons/${icon}`, alt: "", width: 32, height: 32 })] : []), name);
-    }));
-  }
-
   private tellDeeds(pet: Pet): void {
     const [id, name] = [idOf(pet), nameOf(pet)];
     const failed = (error: unknown): void => this.tell(wordsOf(error));

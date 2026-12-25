@@ -146,3 +146,11 @@ Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh v
 - Máy tính giả lập chậm 4 lần và mạng 1,6 Mbit/s: từ mở trang đến vào bản đồ 18 giây, đổi bản đồ 6 giây, vẫn 60 hình một giây. Chưa thử trên điện thoại thật.
 - Tìm đường: chi phí phải lưu bằng `Float64Array`. Bản `Float32Array` làm tròn nên tìm lại mãi một ô rồi bỏ cuộc, nhân vật đứng yên. Đã kiểm 85 cặp cổng.
 - Còn lại: ở mép dưới bản đồ, thanh nút trên điện thoại che nhân vật.
+
+## Trang bị và kỹ năng của pet (25/12)
+
+- `src/game/petCare.ts` giữ luật (ô, cấp, hệ, pet dành riêng, giá mở ô), giống `internal/application/pet`. `src/ui/petGear.ts` và `src/ui/petSkills.ts` vẽ hai tab.
+- Lệnh: `petEquipOn`, `petEquipOff`, `petOpenSkill`, `petBook`, `petDelSkill`. `petBook` không gửi tin về số sách còn lại, client tự trừ theo `n` trong câu trả lời.
+- `itemRow` có thêm hai cột chỉ cho đồ của pet: pet được đeo và phẩm chất pet cần cho sách. `data/petSkills.json` là lời giải thích chiêu pet. Tạo lại bằng `pnpm pictures words`.
+- Mở ô trừ K.phiếu trước, thiếu thì trừ Vcoin, nên nút hỏi lại một lần.
+- Đã thử thật: đeo, tháo, đăng nhập lại vẫn còn, học sách, mở ô, sai mật khẩu, xóa chiêu. Chưa thử: bảo vật 7 và 8, đổi món đang đeo, túi đầy.
