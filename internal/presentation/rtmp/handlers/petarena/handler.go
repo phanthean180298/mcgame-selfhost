@@ -5,6 +5,7 @@ package petarena
 import (
 	"context"
 
+	appactivity "mcgame-server/internal/application/activity"
 	apppetarena "mcgame-server/internal/application/petarena"
 	"mcgame-server/internal/infrastructure/rtmp"
 
@@ -30,9 +31,12 @@ func NewHandler(arenaService *apppetarena.Service, logger *zap.Logger) *Handler 
 }
 
 func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
+	if appactivity.CrossServerOpen {
+		dispatcher.Register("getPetArenaActivityInfo", h.GetPetArenaActivityInfo)
+		dispatcher.Register("getPetArenaDataActivity", h.GetPetArenaDataActivity)
+		dispatcher.Register("petArenaFightActivity", h.PetArenaFightActivity)
+	}
 	dispatcher.Register("getPetArenaData", h.GetPetArenaData)
-	dispatcher.Register("getPetArenaActivityInfo", h.GetPetArenaActivityInfo)
-	dispatcher.Register("getPetArenaDataActivity", h.GetPetArenaDataActivity)
 	dispatcher.Register("getPetArenaRank", h.GetPetArenaRank)
 	dispatcher.Register("getPetRankAward", h.GetPetRankAward)
 	dispatcher.Register("getPetArenaSysMsg", h.GetPetArenaSysMsg)
@@ -40,7 +44,6 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("getPetConf", h.GetPetConf)
 	dispatcher.Register("petFightConf", h.PetFightConf)
 	dispatcher.Register("petArenaFight", h.PetArenaFight)
-	dispatcher.Register("petArenaFightActivity", h.PetArenaFightActivity)
 	dispatcher.Register("petArenaTicket", h.PetArenaTicket)
 	dispatcher.Register("petFightResult", h.PetFightResult)
 	dispatcher.Register("addPetFightNum", h.AddPetFightNum)

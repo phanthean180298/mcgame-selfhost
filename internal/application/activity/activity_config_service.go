@@ -28,6 +28,7 @@ func (s *StartedActivityService) SetHours(hours map[int]func(time.Time) bool) {
 func (s *StartedActivityService) inHours(configs []*domainactivity.ActivityConfig) []*domainactivity.ActivityConfig {
 	now, shown := time.Now(), make([]*domainactivity.ActivityConfig, len(configs))
 	for i, config := range configs {
+		config = hideCrossServer(config)
 		shown[i] = config
 		if config == nil {
 			continue
@@ -117,7 +118,7 @@ func (s *StartedActivityService) BuildChangeViewEntry(ctx context.Context, id in
 		return ChangeViewResult{}, err
 	}
 
-	entry, fallback := config.ChangeViewEntry()
+	entry, fallback := hideCrossServer(config).ChangeViewEntry()
 	return ChangeViewResult{
 		Entry:    entry,
 		Found:    true,
