@@ -28,6 +28,7 @@ const (
 
 var foodBuffStats = map[int]SkillStatBonuses{
 	1784:  {Named: map[string]float64{"finalResiCritical": 9}},
+	1785:  {Named: map[string]float64{"finalResiLight": 9}},
 	1786:  {Named: map[string]float64{"finalResiDizzy": 9}},
 	1787:  {Named: map[string]float64{"finalResiPoison": 9, "finalResiRage": 9}},
 	1788:  {Named: map[string]float64{"finalResiConfusion": 9, "finalResiSleep": 9}},

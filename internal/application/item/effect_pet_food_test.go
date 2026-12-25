@@ -40,8 +40,8 @@ func TestPetFood(t *testing.T) {
 	if _, err := eat(&fakeFeeder{}, 2670); !errors.Is(err, noteNoPetOut) {
 		t.Fatalf("without a pet: %v", err)
 	}
-	if _, err := eat(out, 2665); err == nil {
-		t.Fatal("food against paralysis must stay in the bag")
+	if _, err := eat(out, 2663); err == nil {
+		t.Fatal("food without a stated length must stay in the bag")
 	}
 	for id, food := range petFoods {
 		if _, ok := domainpet.FoodBuffStats(food.buffID); !ok {

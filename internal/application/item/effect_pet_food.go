@@ -1,6 +1,5 @@
 // Food for pets. It goes to the pet the player has out, because the client uses it like the character's own food and
-// names no pet. Lengths are those of the item texts. Left out: 2663, 2671, 2678, 2679 and 2680 state no length, and
-// 2665 raises the resistance against paralysis, which no fight reads yet, so it would be eaten for nothing.
+// names no pet. Lengths are those of the item texts. Left out: 2663, 2671, 2678, 2679 and 2680 state no length.
 package item
 
 import (
@@ -21,6 +20,7 @@ type petFeeder interface {
 
 var petFoods = map[int]longBuffRule{
 	2664: {buffID: 1784, length: halfHour},
+	2665: {buffID: 1785, length: halfHour},
 	2666: {buffID: 1786, length: halfHour},
 	2667: {buffID: 1787, length: halfHour},
 	2668: {buffID: 1788, length: halfHour},

@@ -47,7 +47,7 @@ func TestFoodRaisesTheStatsOfThePetThatIsOut(t *testing.T) {
 		"both critical foods":  {buffs: []int{1784, 1794}, following: true, crit: 21},
 		"confusion and sleep":  {buffs: []int{1788}, following: true, confusion: 9},
 		"a resting pet":        {buffs: []int{1790, 1871}},
-		"a buff without stats": {buffs: []int{1785}, following: true},
+		"a buff without stats": {buffs: []int{1}, following: true},
 	} {
 		t.Run(name, func(t *testing.T) {
 			pet := statsWith(test.following, test.buffs...)
@@ -71,7 +71,7 @@ func TestFeedActivePetWithoutAPet(t *testing.T) {
 	if pet, err := service.FeedActivePet(context.Background(), 1, 1790, time.Minute, 0, false); pet != nil || err != nil {
 		t.Fatalf("pet %v, err %v", pet, err)
 	}
-	if _, err := service.FeedActivePet(context.Background(), 1, 1785, time.Minute, 0, false); err == nil {
+	if _, err := service.FeedActivePet(context.Background(), 1, 1, time.Minute, 0, false); err == nil {
 		t.Fatal("a food without stats must be refused")
 	}
 }

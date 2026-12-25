@@ -331,6 +331,6 @@ Phan, 2026-12-25: Linh Long 2255, 2260, 2537, 2538 and Linh Lung 4015 to 4018. T
 
 ## Pet food
 
-13 foods (`application/item/effect_pet_food.go`) go to the pet that is out. Strength: `domain/pet/food_buff.go`; storage: `player.pet_buffs` (one end for each row: a time or a number of battles; eating again adds to what is left). `enrichPet` adds them as skill bonuses, so the pet panel and every fight use them. Different foods count together, as for the character. "Điểm" of hit, dodge and critical resistance are points, as in both texts, although the buff rows have the percent flag.
+14 foods (`application/item/effect_pet_food.go`) go to the pet that is out. Strength: `domain/pet/food_buff.go`; storage: `player.pet_buffs` (one end for each row: a time or a number of battles; eating again adds to what is left). `enrichPet` adds them as skill bonuses, so the pet panel and every fight use them. Different foods count together, as for the character. "Điểm" of hit, dodge and critical resistance are points, as in both texts, although the buff rows have the percent flag.
 
-Not usable: 2663, 2671, 2678, 2679, 2680 (no length stated) and 2665, because no fight reads the resistance against paralysis (`PropResistLight` is missing from `stateRates` and `petRateProps` in `application/combat`). The foods of the character with the same resistance (buffs 1700, 2700) do nothing in fights for the same reason.
+Not usable: 2663, 2671, 2678, 2679, 2680 (no length stated). 2665 works since fights read the resistance to paralysis (9493f6c9).
