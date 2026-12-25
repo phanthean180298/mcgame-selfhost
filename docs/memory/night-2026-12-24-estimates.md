@@ -6,7 +6,7 @@ Quy tắc của Phan (24/12/2026): mọi chỉ số phải giống bản gốc, 
 
 ## Đã đối chiếu và theo đúng bản gốc
 
-Nguồn: bảng số trong client gốc, lời hướng dẫn trong game, mô tả vật phẩm. Tìm trên mạng không có tài liệu nào của game này.
+Nguồn: bảng số trong client gốc, lời hướng dẫn trong game, mô tả vật phẩm. Trên mạng có tài liệu cũ của bản Trung (魔力学堂) và trang VTC; số pet tìm được ở `divine-pet-proposed-stats.md`, mục 0.
 
 - Sửa ngày 24/12: làm mới mê trận 5 vàng với tỉ lệ 40/20/12/6 theo màu rương; rương cam chắc chắn cho ấn chương mê trận; thu chân hồn ra mảnh 10% (miễn phí) và 20% (trả phí); công thức thời trang: lượt miễn phí luôn ra tím, lượt vàng 51,6/48,4, đổi 58,74/41,26; huy chương thám hiểm: điểm bị trừ để thành tiến độ của cấp sau, vàng cộng 50 hoặc 500 tiến độ.
 - Đã đúng từ trước: bảng tăng trưởng thần khí, dòng kích hoạt, sao trang bị và pet, tỉ lệ dung hợp, vật phẩm và kinh nghiệm rương mê trận, may mắn tọa kỵ, giờ và lượt của tháp, thử luyện, thẻ pha lê, đấu bảo thạch, giá các trò lễ hội, tiểu tiên, tìm kho báu, trận pháp tu luyện.
