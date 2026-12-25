@@ -2,6 +2,8 @@
 
 Chép từ project "Selfhost Vua Pháp Thuật (Magic Campus)" trên claude.ai ngày 2026-12-23. Đây là bản chụp, không tự cập nhật theo project.
 
+**Chuẩn bị lên online:** bắt đầu từ danh sách ghim ở đầu [kế hoạch máy chủ](../plans/2026-12-25_01_PRODUCTION_HOSTING.md).
+
 ## Mục tiêu
 
 Dựng server riêng của Vua Pháp Thuật (Magic Campus) và đưa lên mức vận hành kinh doanh được. Việc cần làm được chia thành 18 prompt trong 5 giai đoạn: [PRODUCTION_PROMPTS](../plans/2026-12-23_01_PRODUCTION_PROMPTS.md).

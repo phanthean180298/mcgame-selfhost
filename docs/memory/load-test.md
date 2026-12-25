@@ -69,6 +69,8 @@ make loadtest-down
 
 The stack (`mcgame-load-*`) is separate from the real one and holds no real players. After `create`, stop `mcgame-load-server`, run `spread.sql` in `mcgame-load-db`, empty Redis, start it again. The bot refuses every address except this machine. For the long run, `watch.sh` writes memory and goroutines every five minutes. `MCGAME_PROFILING=true` opens pprof on the metrics port; it is off in the real stack. The names for the garbage test come from `bin/methods.txt`, made with `rpccoverage -names`.
 
+For everybody on one map: the same, with `crowd.sql` in place of `spread.sql`, then `run.sh -mode play -bots 500,1000,1200 -joining 25 -for 1m`. `LOADTEST_VISIBLE=0` when the server container is created turns the limit of 60 off, for a comparison. If `docker compose` is missing, use `docker-compose`. Pause other heavy work on the computer first.
+
 ## Soak of 2026-12-23: stopped early by the owner
 
 500 bots, planned for 12 hours, stopped after about 2 (14:10 to 16:12). 25 samples: 0 faults, memory 183 to about

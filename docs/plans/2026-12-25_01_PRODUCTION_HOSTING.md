@@ -4,6 +4,25 @@ Ngày 25/12/2026. Đây là nghiên cứu và đề xuất. Chưa thuê, chưa m
 
 Giá lấy từ trang của chính nhà cung cấp ngày 25/12/2026, chưa gồm thuế. Quy đổi theo giá bán của Vietcombank cùng ngày: 1 USD = 26.080 đ, 1 SGD = 20.270 đ. Chỗ nào ghi "ước tính" là chưa đo.
 
+## GHIM: dùng lại khi chuẩn bị lên online
+
+Phan quyết định ngày 25/12/2026: chưa cần thử thêm bây giờ, giữ phần này để dùng lại khi chuẩn bị mở. Mục tiêu: 3.000 người mỗi ngày, tối đa 1.000 người cùng lúc, kể cả khi tất cả dồn vào một bản đồ sự kiện.
+
+**Đã xong**
+
+- [x] Mỗi người chỉ nhận tối đa 60 người khác trên bản đồ đông (`rtmp.max_visible_players`, mã `cb754c35`).
+- [x] Đo 1.000 và 1.200 bot đứng chung một bản đồ, đi lại và chat: vào đủ, không ai rớt. Số đo và cách chạy lại ở `docs/memory/load-test.md`.
+
+**Còn phải làm trước khi mở, theo thứ tự**
+
+- [ ] Viết phần nối client mới vào server (mục 3), có chuyển địa chỉ thật của người chơi.
+- [ ] Phan chốt nơi thuê và tên miền. Cỡ máy cho mục tiêu trên là VPS-4, khoảng 634.000 đ mỗi tháng (mục 2). Xem lại giá vì giá lấy ngày 25/12/2026.
+- [ ] Nâng các giới hạn kết nối và CPU ghi ở mục 2, rồi làm các việc bảo mật và sao lưu ở mục 8.
+- [ ] Thử tải trên máy thuê thật, báo Phan lộ trình trước: 1.000 người chung một bản đồ; 1.000 người cùng đánh trùm sự kiện (chưa thử bao giờ); chạy bền 12 giờ.
+- [ ] Thử bằng điện thoại thật khi bản đồ đông.
+- [ ] Xem lại tốc độ đăng nhập: hiện khoảng 16 lượt mỗi giây, 1.000 người vào cùng lúc mất hơn một phút và một số người phải bấm lại.
+- [ ] Chỉ khi thử thấy cần: gộp bước đi, hàng chờ vào bản đồ sự kiện.
+
 ## 1. Đề xuất
 
 Bắt đầu bằng một máy ảo ở Singapore, đứng sau Cloudflare, chỉ phục vụ client mới (`client-web`).
