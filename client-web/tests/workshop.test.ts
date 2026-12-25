@@ -5,7 +5,7 @@ import { bestFill, canGrow, canMix, diamondFor, gearOf, mixRate, soulProblem, so
 
 const owned = (news: Partial<Owned>): Owned => ({ id: 1, equipment: false, template: 7, place: 2101, count: 1, color: 0, stars: 0, prefix: 0, bound: false, bonuses: [], ...news });
 const all = (...list: readonly Owned[]) => new Map(list.map((one) => [one.id, one]));
-const craft: Craft = { recipes: [], gems: { 9: [14, 2], 60: [0, 1125] }, gear: { 8: [10, 1], 30: [4, 0] }, guides: { star: "", gem: "", mix: "", grow: "", hole: "", soul: "" } };
+const craft: Craft = { recipes: [], gems: { 9: [14, 2], 60: [0, 1125] }, gear: { 8: [10, 1], 30: [4, 0] }, pet: {}, guides: { star: "", gem: "", mix: "", grow: "", hole: "", soul: "", petStar: "", petLevel: "", petColor: "", petBind: "" } };
 const recipe = (level: number): Recipe => [8, "Viên Thuẫn", 200, level, [1], [[7, 2], [27, 1], [25, 1]]];
 
 test("only gear that is worn or in the bag comes to the workshop, worn first", () => {

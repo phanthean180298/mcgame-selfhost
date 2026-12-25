@@ -38,3 +38,5 @@
 .pick small { display: block; font-size: 10px; }
 .workshop[style*="width: 384px"] .tabs button { width: 59px; }
 .work-list:not(.scroll, .wrap) .work-line { min-height: 22px; padding-block: 0; line-height: 1.1; }
+.work-numbers { text-align: center; }
+.work-numbers b { color: #ffdf71; }

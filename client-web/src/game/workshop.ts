@@ -1,6 +1,7 @@
 /** The rules of the workshop and its calls. The server decides; the rules here only choose what is offered and which chance is shown. */
 import type { Value } from "../net/channel.ts";
 import { dict, type Dict } from "./battle.ts";
+import type { PetRow } from "./workshopPet.ts";
 import { Places, type Owned, type Things } from "./items.ts";
 
 export type Need = readonly [template: number, count: number];
@@ -8,11 +9,12 @@ export type Recipe = readonly [id: number, name: string, type: number, level: nu
 /** How many holes a piece can have, and whether its kind comes with a soul. */
 export type GearRow = readonly [holes: number, soul: 0 | 1];
 export type GemRow = readonly [next: number, gold: number];
-export type GuideName = "star" | "gem" | "mix" | "grow" | "hole" | "soul";
+export type GuideName = "star" | "gem" | "mix" | "grow" | "hole" | "soul" | "petStar" | "petLevel" | "petColor" | "petBind";
 export interface Craft {
   readonly recipes: readonly Recipe[];
   readonly gems: Readonly<Record<string, GemRow>>;
   readonly gear: Readonly<Record<string, GearRow>>;
+  readonly pet: Readonly<Record<string, PetRow>>;
   readonly guides: Readonly<Record<GuideName, string>>;
 }
 
@@ -86,13 +88,14 @@ export interface Mixed { readonly won: boolean; readonly made: number }
 export interface SoulChange { readonly kept: boolean; readonly kind: number; readonly amount: number; readonly better: boolean }
 /** The server drops the same call when it comes again within about a second. */
 const PAUSE = 1200;
-const REFUSED = "Máy chủ không nhận. Hãy kiểm tra lại đồ đã đặt, số lượng và tiền.";
+export const REFUSED = "Máy chủ không nhận. Hãy kiểm tra lại đồ đã đặt, số lượng và tiền.";
 
 export class Workshop {
   private readonly last = new Map<string, number>();
   constructor(private readonly session: Asker, private readonly now: () => number = Date.now) {}
 
-  private async ask(call: string, ...args: readonly Value[]): Promise<Dict> {
+  /** Every call goes through here. */
+  async ask(call: string, ...args: readonly Value[]): Promise<Dict> {
     const free = Math.max(this.now(), (this.last.get(call) ?? -PAUSE) + PAUSE);
     this.last.set(call, free);
     if (free > this.now()) await new Promise((done) => { setTimeout(done, free - this.now()); });

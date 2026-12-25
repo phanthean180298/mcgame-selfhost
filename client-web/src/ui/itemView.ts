@@ -1,5 +1,5 @@
 /** How an owned item looks: its picture for an item place, and the words that explain it. */
-import type { Owned } from "../game/items.ts";
+import type { Bonus, Owned } from "../game/items.ts";
 import { itemRow, number, type ItemRow } from "./data.ts";
 import { make } from "./dom.ts";
 import type { Item, Quality } from "./frame.ts";
@@ -26,12 +26,13 @@ export async function see(thing: Owned): Promise<Seen> {
   const name = `${thing.equipment ? PREFIXES[thing.prefix] ?? "" : ""}${row[0]}${level}${thing.stars > 0 ? ` +${thing.stars}` : ""}`;
   return { thing, row, item: { name, picture: row[1] && `/art/icons/${row[1]}`, quality: QUALITIES[color] ?? "common", count: thing.count } };
 }
+export const bonusWords = ([prop, amount]: Bonus): string => `${BONUSES[prop] ?? `Thuộc tính ${prop}`} +${number.format(amount)}${PERCENT.has(prop) ? "%" : ""}`;
 /** The explanation, with buttons for what can be done with the item. */
 export function explain({ thing, row, item }: Seen, ...buttons: readonly HTMLElement[]): HTMLElement {
   const name = make("h3", "", item.name);
   name.dataset.quality = item.quality;
   const facts = [...(row[3] > 0 ? [`Cấp ${row[3]}`] : []), ...(thing.bound ? ["Đã khóa"] : [])].join(" · ");
   return make("section", "well about-item", name, ...(facts ? [make("p", "soft", facts)] : []),
-    ...thing.bonuses.map(([prop, amount]) => make("p", "", `${BONUSES[prop] ?? `Thuộc tính ${prop}`} +${number.format(amount)}${PERCENT.has(prop) ? "%" : ""}`)),
+    ...thing.bonuses.map((one) => make("p", "", bonusWords(one))), ...(thing.fixed ?? []).map((one) => make("p", "", `Khi khóa: ${bonusWords(one)}`)),
     ...(row[2] ? [make("p", "soft", flowing(row[2]))] : []), ...(buttons.length > 0 ? [make("div", "row", ...buttons)] : []));
 }
