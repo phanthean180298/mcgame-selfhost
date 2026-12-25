@@ -3,6 +3,7 @@ import "./ui/style.css";
 import { askBox } from "./ui/ask.ts";
 import { showHeroes } from "./ui/heroes.ts";
 import { EventBar } from "./ui/eventBar.ts";
+import { eventWindows } from "./ui/eventWindows.ts";
 import { showChat } from "./ui/chatBox.ts";
 import { showBars } from "./ui/bars.ts";
 import { Auto } from "./auto.ts";
@@ -62,7 +63,7 @@ signInForm(ui, async (user, pass, force) => {
     const party = new Party(session, { tell: place.tell, ask: (...question) => askBox(ui, ...question), line: (ids) => scene.line(ids), scatter: (ids) => scene.scatter(ids) });
     const bag = new BagPanel(session, ui, place.tell);
     const shop = new ShopPanel(session, ui, place.tell, bag);
-    const events = new EventBar(ui, (_, name) => place.tell(`${name} chưa có trong bản mới.`));
+    const events = new EventBar(ui, eventWindows(session, ui, place.tell));
     session.onEvents = (ids) => events.show(ids);
     const talk = new Conversation(session, ui, place.tell);
     session.onShop = (id) => { talk.close(); shop.open(id); };

@@ -27,7 +27,7 @@ const VERSION_PROOF = "d1689447018802dbd2879d29e888eae2";
 const STAY_AWAKE = 20_000;
 const PET_PLACES = 15;
 const OUR_SIDE = 0;
-const NOTICES = ["onSystemSay", "onBlueMsg", "a", "onMidNote", "onSystemMidMsgOrNote", "onRedMsg"];
+const NOTICES = ["onSystemSay", "onBlueMsg", "a", "onMidNote", "onSystemMidMsgOrNote", "onRedMsg", "onYellowMsg"];
 const BAG_KIND = 1;
 /** Who a thing is used on. */
 const [ON_SELF, ON_PET, NOBODY] = [1, 2, -1];

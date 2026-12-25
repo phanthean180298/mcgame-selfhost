@@ -275,7 +275,7 @@ Mọi nút dưới đây hiện chỉ báo "chưa có trong bản mới". Cột 
 | Cách chơi | Pet, Lợi ích, Thông báo, Độ năng nổ | `GameIntroPanel` | |
 | Thiết lập | 6 ô (`LATER` trong `settingsPanel.ts`) | `UserSystemSetPanel` | |
 | Bản đồ | Thư, giao dịch, xem người khác, mời đấu | `MailPanel`, `TradePanel`, `CharactorInfoPanel` | `mail.md`; chưa có cả nút |
-| Nút sự kiện | Tất cả nút ở góc phải trên (`EVENTS` trong `eventBar.ts`) | xem tên từng nút | `activity-system.md` và tài liệu từng sự kiện |
+| Nút sự kiện | Xem bảng riêng ở mục "Hàng nút sự kiện" | | `activity-system.md` và tài liệu từng sự kiện |
 
 ## Thú cưỡi
 - `src/game/mount.ts` (luật), `src/ui/mountPanel.ts` (bảng 500x410 theo `MountPanel.as`; điện thoại dọc dùng bản 330x570), `tools/pack/mountData.ts` (số liệu, hình, lời hướng dẫn). Tab "Đổi Th.Cưỡi" của bản gốc không có vì dữ liệu không có hình thú nào loại 2.
@@ -288,3 +288,53 @@ Mọi nút dưới đây hiện chỉ báo "chưa có trong bản mới". Cột 
 - `src/game/farm.ts` (luật, giá, mọi lệnh), `src/ui/farmPanel.ts` (đất 16 ô, công cụ, bạn bè), `src/ui/farmWindows.ts` (shop, kho lương, sự kiện). Điện thoại dọc: đất ở trên, phần còn lại ở dưới.
 - Hình và số liệu khoáng: `node tools/pack/farm.mjs` ghi `art/farm/` và `art/data/farm.json`. Phải chạy một lần trên máy mới, `pnpm pictures` không làm việc này.
 - Giá mở đất và thăng cấp trừ ngân phiếu (`moneyBind`). Máy chủ báo trừ bằng `onMinusMoney`, `session.ts` nay nghe tin này.
+
+## Hàng nút sự kiện: ai làm nút nào
+Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột "Máy chủ" chỉ cho biết các lệnh của bảng gốc có hàm trả lời hay không, chưa thử từng lệnh. Nhận một dòng trống thì ghi tên thread vào cột "Ai làm" trước khi bắt đầu. Các dòng thiếu phần máy chủ nằm cuối.
+
+| Số | Nút | Bảng gốc | Máy chủ | Ai làm | Tình trạng |
+|---|---|---|---|---|---|
+| 65 | Báo danh | `DailySignInPanel` | có | thread kiểm tra chế tạo | xong |
+| 0 | Sự kiện | `DailyActPanel` | có | thread các bảng (là nút Hằng ngày ở hàng dưới) | chưa làm |
+| 2 | Tinh cung | `battleMap` | có | thread thần thú | xong (mở từ NPC và bảng nhân vật, nút này chưa nối) |
+| 12 | Sao | `SendCombineActPanel` | có | thread thần thú | đang làm |
+| 28 | N.lượng | `AstrologicPanel` | có | thread thần thú (cùng cụm sao) | chưa làm |
+| 22 | C.trường | `PVPRoomListPanel` | có | thread các bảng (là nút PK ở hàng dưới) | chưa làm |
+| 16 | Đố vui | `QuestioningPanel` | có | trống | chưa làm |
+| 27 | Mê trận | `MazePanel` | có | trống | chưa làm |
+| 13 | Kiếp nạn | `NineBossPanel` | có | trống | chưa làm |
+| 49 | Sổ ma thú | `BossDailyPanel` | có | trống | chưa làm |
+| 14 | Thẻ bài | `CardGamePanel` | có | trống | chưa làm |
+| 79 | Tiêu trừ | `XiaochudasaiPanel` | có | trống | chưa làm |
+| 80 | Khóa học | `texunkecheng` | có | trống | chưa làm |
+| 81 | Ảo ma | `XiulianshiPanel` | có | trống | chưa làm |
+| 59 | Bí cảnh | `SecretTreasureHuntPanel` | có | trống | chưa làm |
+| 63 | Đại tiệc | `AnniversaryPanel` | có | trống | chưa làm |
+| 25 | Lễ hội | `SmallGamePanel` | chỉ là danh sách trò chơi, xem từng trò | trống | chưa làm |
+| 19 | Shop VIP | `VipShopPanel` | có | trống | chưa làm |
+| 51 | Lò luyện | `MysteryFurnace` | có | trống | chưa làm |
+| 26 | Ấn chương | `MedalPanel` | có | trống | chưa làm |
+| 72 | H.chương | `ExplorerMedalPanel` | có | trống | chưa làm |
+| 39 | Ấn thạch | `StoneSealPanel` | có | trống | chưa làm |
+| 64 | Ma tâm | `MonsterHeartPanel` | có | trống | chưa làm |
+| 66 | Pha lê | `MagicCrystalPanel` | có | trống | chưa làm |
+| 68 | Cầu hồn | `QiLingPanel` | có | trống | chưa làm |
+| 82 | Bảng khắc | `Moyintuce` | có | trống | chưa làm |
+| 61 | C.hồn | `WarSpritePanel` | có | trống | chưa làm |
+| 57 | Hắc diệu | `HeiYaoShiPanel` | có gói heiyaoshi, chưa đối chiếu từng lệnh | trống | chưa làm |
+| 18 | Xủ quẻ | `PetSoulProductPanel` | có | trống | chưa làm |
+| 29 | Tiến hóa | `PetHandbook` | có | trống | chưa làm |
+| 35 | T.phú pet | `PetTalentPanel` | có | trống | chưa làm |
+| 58 | Hồn pet | `PRSPanel` | có | trống | chưa làm |
+| 71 | Linh thạch | `PetStonePanel` | có | trống | chưa làm |
+| 75 | Điêu khắc | `PetPVESystem` | có | trống | chưa làm |
+| 43 | R.luyện | `TrialsPassMainPanel` | gần đủ, thiếu `trialsTimerAward` | trống | chưa làm |
+| 48 | Phụ bản | `AutoTaskPanel` | gần đủ, thiếu `autoTaskSweepSure`, `autoTaskSweepCancel` | trống | chưa làm |
+| 9 | Sự kiện mới | `NewServerActPanel` | thiếu `getActAwardInfo`, `takeActRankAward`, `takeSectionAward` | thread kiểm tra chế tạo | chờ phần máy chủ |
+| 56 | Lợi tức mua sắm | `MonthWelfarePanel` | chỉ trả bảng rỗng; thiếu `getMonthWelfareZK`, `playMonthWelfareTurnTableOne`, `playMonthWelfareTurnTableAll` | trống | chờ phần máy chủ |
+| -1 | Phúc lợi | `WelfarePanel` | chỉ trả bảng rỗng; thiếu `getMonthlyWelfare`, `gainMonthlyWelfare`, `buyManagePlan`, `takeManagePlanAward`. Bản gốc là sự kiện Tết 2017 | thread kiểm tra chế tạo | chờ phần máy chủ |
+
+### Báo danh
+- `src/game/attendance.ts`, `src/ui/attendancePanel.ts`. Hình: `node tools/pack/events.mjs` ghi `art/events/`, chạy một lần trên máy mới. Lịch vẽ bằng HTML vì nền gốc có chữ Hán.
+- Chữ gốc ghi thưởng ngày cảm ơn theo tiền nạp, nhưng máy chủ tính theo vàng đã tiêu trong bảng này (ký bù, tăng tỉ lệ). Chữ mới nói đúng theo máy chủ.
+- `data.daily_signin_lucky_tiers` chỉ có mốc của tháng 5/2026, và danh sách ngày vui vẻ chỉ có vật phẩm 4015 đã bị bỏ. Hai ngày này hiện không có quà cho đến khi có số liệu mới.
