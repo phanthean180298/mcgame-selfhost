@@ -11,10 +11,10 @@ import type { Packed } from "../../src/world/sheet.ts";
 const ART = dirname(SHARP);
 const KEPT = join(ART, "ban-cu");
 const LIST = "redrawn.json";
-const FIGURES = ["thu-ai/dong-goi", "dxv-con-lai/dong-goi", "dxv-con-lai/dung-lai/dong-goi", "ban-do-3/dong-goi"].map((folder) => join(ART, folder));
+const FIGURES = ["thu-ai/dong-goi", "dxv-con-lai/dong-goi", "dxv-con-lai/dung-lai/dong-goi", "ban-do-3/dong-goi", "ban-do-1/dong-goi", "ban-do-1/chu"].map((folder) => join(ART, folder));
 /** Portraits have the names of the icons, one size for every screen. */
-const PORTRAITS = ["dxv-con-lai/chan-dung", "ban-do-3/chan-dung"].map((folder) => join(ART, folder, "art/icons/creature"));
-const GROUNDS = [{ map: 2, from: join(ART, "thu-ai/ban-do"), item: "item/SITEM_TREE_" }, { map: 3, from: join(ART, "ban-do-3/ban-do"), item: "item/" }] as const;
+const PORTRAITS = ["dxv-con-lai/chan-dung", "ban-do-3/chan-dung", "ban-do-1/chan-dung"].map((folder) => join(ART, folder, "art/icons/creature"));
+const GROUNDS = [{ map: 1, from: join(ART, "ban-do-1/ban-do"), item: "item/" }, { map: 2, from: join(ART, "thu-ai/ban-do"), item: "item/SITEM_TREE_" }, { map: 3, from: join(ART, "ban-do-3/ban-do"), item: "item/" }] as const;
 const [DESK, PHONE] = ["may-tinh", "dien-thoai"];
 /** Dots of the redrawn covers for each step on the map. */
 const DOTS = { [DESK!]: 1.6, [PHONE!]: 1 };

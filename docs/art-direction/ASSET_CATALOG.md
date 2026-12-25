@@ -14,7 +14,6 @@ Ghi vào đây trước khi vẽ, để hai việc vẽ lại và làm nét khô
 
 | Bản đồ | Nền và lớp cây che | Hình quái, NPC (`creature/`) | Từ |
 |---|---|---|---|
-| 1, Xuất Vân Thôn | cả bản đồ | `NPC_FUNC_000001`, `000013`, `000014`, `000059`, `000065`, `000067`, `000068`, `000069` và chân dung | 25/12/2026 |
 | 4, Thiện Tĩnh Địa | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
 | 5, Lê Dương Thôn | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
 | 6, Lê Dương Nam | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
@@ -240,3 +239,87 @@ Phan duyệt ngày 25/12/2026: vẽ tiếp theo số cho đến khi ChatGPT báo
 | Tệp | Màu / sáng | Tên (bản đồ) |
 |---|---|---|
 | `NPC_FUNC_400011` | 0 / 0 | NPC Chiêu Tài Mao (Vân Đài), NPC Sứ Giả Kháng Chiến (Đông Huyền Thành), NPC Sứ Giả Nguyên Tiêu (Đông Huyền Thành), NPC Thần Tài (Quyến Cố Thành) |
+
+## Tân Thủ Sứ tóc hồng
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000001` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-1/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000001` | 0 / 0 | NPC Chim Khách Tiên Tử (Đông Huyền Thành), NPC Chuyên Viên Phúc Lợi (Đông Huyền Thành), NPC Đại Sứ Ái Mộ (Đông Huyền Thành), NPC Đại Sứ May Mắn (Đông Huyền Thành), NPC Đổi Điểm Thưởng WorldCup (Đông Huyền Thành), NPC Đông Huyền Sứ (Đông Huyền Thành), NPC MC  Trả Lời Ăn Ý (Trả Lời Ăn Ý), NPC Người Tiến Cử (Xuất Vân Thôn), NPC Nhân Viên Bố Trí Hội Trường (Hội Trường Phân Chia), NPC Nhân Viên Dịch Chuyển Lễ Đường (?), NPC NPC Trừ Ma (Đông Huyền Thành), NPC Quản Lý Lễ Đường (Quyến Cố Thành), NPC Quản Lý Phúc Lợi Bang Hội (Bang Hội), NPC Sứ Giả Anh Linh (Đông Huyền Thành), NPC Sứ Giả Bỏ Phiếu (Đông Huyền Thành), NPC Sứ Giả Đại Chiến Phu Thê (Đông Huyền Thành), NPC Sứ Giả Đền Bù (Đông Huyền Thành), NPC Sứ Giả Đổi Điểm Tiềm Năng (Đông Huyền Thành), NPC Sứ Giả Đông Huyền (Đông Huyền Thành), NPC Sứ Giả Giáng Sinh (Đông Huyền Thành), NPC Sứ Giả Hồn Khí (Đông Huyền Thành), NPC Sứ Giả Lễ Tạ Ơn (Đông Huyền Thành), NPC Sứ Giả Long Tộc (Đông Huyền Thành), NPC Sứ Giả Môi Trường (Đông Huyền Thành), NPC Sứ Giả Năm Mới (Đông Huyền Thành), NPC Sứ Giả Phục Sinh (Đông Huyền Thành), NPC Sứ Giả Quốc Khánh (Đông Huyền Thành), NPC Sứ Giả Sinh Nhật (Đông Huyền Thành), NPC Sứ Giả Socola (Đông Huyền Thành), NPC Sứ Giả Sự Kiện (Đông Huyền Thành), NPC Sứ Giả Sự Kiện Halloween (Đông Huyền Thành), NPC Sứ Giả Sự Kiện Lễ Lao Động (Đông Huyền Thành), NPC Sứ Giả Sự Kiện Lễ Phục Sinh (Đông Huyền Thành), NPC Sứ Giả Sự Kiện Tết (Đông Huyền Thành), NPC Sứ Giả Sự Kiện Tết Nguyên Tiêu (Đông Huyền Thành), NPC Sứ Giả Sự Kiện Tết Thanh Minh (Đông Huyền Thành), NPC Sứ Giả Tề Tựu (Đông Huyền Thành), NPC Sứ Giả Thần Tu (Quyến Cố Thành), NPC Sứ Giả Thất Tịch (Đông Huyền Thành), NPC Sứ Giả Thi Đấu Dành Cho Cặp Đôi (Đông Huyền Thành), NPC Sứ Giả Thủ Hộ Jery (Đông Huyền Thành), NPC Sứ Giả Tình Nhân (Đông Huyền Thành), NPC Sứ Giả Valentine Trắng (Đông Huyền Thành), NPC Sứ Giả Vui Vẻ (Đông Huyền Thành), NPC Tân Thủ Sứ (Xuất Vân Thôn), NPC Thiên Sứ Sự Kiện (?), NPC Thợ Trồng Hoa (Anh Vũ Cảnh), NPC Thương Nhân Khánh Hỷ (Đông Huyền Thành), NPC Tiệm Trang Sức Khả Vi Nhi (Đông Huyền Thành) |
+
+## Thủ Kho
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000013` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-1/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000013` | 0 / 0 | NPC Nhân Viên Bảo Quản Vật Phẩm (Quyến Cố Thành, Xuất Vân Trong Mộng), NPC Thôn Trưởng Điêu Linh (Điêu Linh Thôn), NPC Thủ Kho (Bàng Bối Thành, Tiên Lạp Thành, Tinh Linh Thành, Xuất Vân Thôn) |
+
+## Trưởng Thôn Stoff
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000014` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-1/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000014` | 0 / 0 | NPC  Trưởng Thôn Stoff (Xuất Vân Trong Mộng), NPC Ký Hiệu 5 Phút (?), NPC Trưởng Thôn Stoff (Xuất Vân Thôn), NPC Xương Rồng Ma (?) |
+| `NPC_FUNC_000014` | 18 / 0 | NPC Thủ Thư (Đông Huyền Thành) |
+
+## Y Tá Loli
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000059` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-1/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000059` | 0 / 0 | NPC Bác Sĩ Lý (Đông Huyền Thành), NPC Y Sĩ Chiến Trường (Chiến Trường Bang Hội), NPC Y Tá Loli (Xuất Vân Thôn), NPC Y Tá Vương (Đông Huyền Thành) |
+
+## Ông Vương bán thuốc
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000067` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-1/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000067` | 0 / 0 | NPC Dược Sĩ (Tinh Linh Thành), NPC Quản Lý Đấu Trường (Cạnh Kỹ Trường), NPC Tiệm Thuốc Bác Sĩ Vương (Đông Huyền Thành), NPC Tiệm Thuốc Ông Vương  (Xuất Vân Trong Mộng), NPC Tiệm Thuốc Ông Vương (Xuất Vân Thôn), NPC Tiệm Thuốc Raul (Quyến Cố Thành) |
+| `NPC_FUNC_000067` | 25 / 0 | NPC Sứ Giả Hoán Đổi (Tầng 3 Lục Tiên Cảnh) |
+
+## Isla bán trang bị
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000068` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-1/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000068` | 0 / 0 | NPC Chủ Tiệm Tạp Hóa (Tinh Linh Thành), NPC Đại Sư Kỹ Năng Sống (Điêu Linh Thôn), NPC Tiệm Tạp Hóa Leni (Quyến Cố Thành), NPC Tiệm Trang Bị Isla (Xuất Vân Thôn) |
+
+## Mỹ Mỹ bán pet
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000069` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-1/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000069` | 0 / 0 | NPC Sứ Giả Đổi Thần Thú (Đông Huyền Thành), NPC Tiệm Pet Amy (Ký Ức Tinh Linh Thành, Tinh Linh Thành), NPC Tiệm Pet Mỹ Mỹ (Xuất Vân Thôn, Xuất Vân Trong Mộng), NPC Tiệm Pet Phiêu Phiêu (Quyến Cố Thành), NPC Tiệm Pet Tôn Lệ (Đông Huyền Thành) |
+
+## Thùng thư
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000065` | gốc | một ảnh | `ban-do-1/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000065` | 0 / 0 | NPC Thùng Thư Tiên Lạp (Tiên Lạp Thành), NPC Thùng Thư Tinh Linh (Tinh Linh Thành), NPC Thùng Thư Xuất Vân (Xuất Vân Thôn) |
+| `NPC_FUNC_000065` | 71 / 0 | NPC Thùng Thư Bàng Bối (Bàng Bối Thành) |
+| `NPC_FUNC_000065` | 83 / 0 | NPC Thùng Thư Đông Huyền (Đông Huyền Thành) |

@@ -37,7 +37,7 @@ Tools: `node .agents/skills/redraw-map/scripts/run.mjs <map> <step>`; without a 
 
 ### 4. Cut, pack, compare
 - `cut` puts the drawings into the boxes of the original: one size for a sheet, feet in one place for the breathing pictures. `LOOK AT IT` means more than 12% off in size, or outside the box.
-- `twin <source code> <folder with its xong/> <twin code>`; look at the proof picture, name wrong matches as `16:15` (twin picture 16 takes source picture 15, both counted from 0).
+- `twin <source code> <its work folder>/xong <twin code>`; look at the proof picture, name wrong matches as `16:15` (twin picture 16 takes source picture 15, both counted from 0).
 - `pack`, then `compare <code>`: all actions old above new, and every colour the game uses.
 - `portrait <code> <icon code> <middle> <top> <side>`: same crop as the old one, 100 x 100. Icon codes are in `TBL_CREATURE` and `TBL_NPC` (`iconCode`).
 

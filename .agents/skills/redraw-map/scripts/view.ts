@@ -62,6 +62,8 @@ export async function viewMap(createServer: any, work: Work, spots: readonly (re
   const { port } = server.httpServer!.address() as { port: number };
   await tab.goto(`http://127.0.0.1:${port}/xem${isPhone ? "?pictures=small" : ""}`);
   await tab.evaluate(`(async () => {
+    await import("/fonts/nunito.css");
+    await Promise.all(["700", "900"].map((weight) => document.fonts.load(weight + " 14px Nunito", "Aăđếơưạ")));
     const { Scene } = await import("/src/world/scene.ts");
     window.errors = []; window.scene = new Scene();
     scene.session = new Proxy({ me: "me", settings: {} }, { get: (own, key) => (key in own ? own[key] : () => Promise.resolve()) });
