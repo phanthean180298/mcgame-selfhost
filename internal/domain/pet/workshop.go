@@ -182,8 +182,12 @@ func (p *Pet) WashAptitude(kind int, senior bool, roll float64) (before, after i
 	return before, after, true
 }
 
+func (p *Pet) GivenPoints() int {
+	return p.AptStrengthEx + p.AptAgilityEx + p.AptStaminaEx + p.AptIntelligenceEx + p.AptEnergyEx
+}
+
 func (p *Pet) ResetPoints() {
-	p.AttrPoints += p.AptStrengthEx + p.AptAgilityEx + p.AptStaminaEx + p.AptIntelligenceEx + p.AptEnergyEx
+	p.AttrPoints += p.GivenPoints()
 	p.AptStrengthEx, p.AptAgilityEx, p.AptStaminaEx, p.AptIntelligenceEx, p.AptEnergyEx = 0, 0, 0, 0, 0
 	p.DistributedAttrPoints = 0
 	p.UpdatedAt = time.Now()

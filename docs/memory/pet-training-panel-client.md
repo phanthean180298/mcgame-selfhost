@@ -9,7 +9,7 @@ Ids are the pet id and the slot id of the bag item. An answer of `null` means re
 | Cường Hóa | `petStar(pet, pill, blessing or null)` | `{petId, starNum, growRateAdd, starSlotId, num, starSafeNum, flag}` |
 | Cường Hóa with Nội Đơn Phụng Hoàng | `petStarClear(pet, pill)` | `{msg, flag, petId, starNum, growRateAdd, starSlotId, num}` |
 | Dung Hợp | `petJoin(main, p1, p2, p3, p4)` | `{flag, pid, grow}`; `flag` false shows "Dung hợp thất bại!" |
-| Dung hợp cao cấp | `seniorPetJoin([main, 4 to 10 blue or 4 to 16 purple])` | same; needs Nội Đơn Tinh Linh: 1 a material for blue, 2 for purple |
+| Dung hợp cao cấp | `seniorPetJoin([main, 4 to 10 blue or 4 to 16 purple])` | same; needs Nội Đơn Tinh Linh: 1 in all for blue, 2 a material for purple |
 | Tẩy Luyện | `petXsd(pet, pill)` | `{p, t, type, num, i, n, f, aptHigh, before, after}` |
 | Phục Sinh | `petPzXsd(pet, pill)` | `{p, t: "growRate", num, i, n, f, before, after}` |
 | Tẩy Điểm (divine pets) | `petXd(pet, pill)` | `{f, pet: {attStrength, attAgility, attStamina, attIntelligence, attEnergy, attLastPoint}}` |
@@ -29,6 +29,13 @@ After a result the panel changes `petList` itself, then asks `gdc(39, pet id)`. 
 3. `petDelSkill` (pet details) without Thuốc Tẩy Kỹ Năng Pet refused in silence; it now says what is missing.
 4. Nguyên Tố did nothing, in silence, when the pet already had the chosen element; it now says so.
 5. Handbook contract (`PetEvolutionPanel`): one try without enough stones and without "tự mua" now sends `onEnsureBuyContract(gold)`. The client asks "Để tăng cần {money} vàng", and yes sends `ensureBuyContractPet(type)`. Ten tries still answer with a note.
+6. Quy Nguyên Đơn (Thần Thú) was used up on a divine pet with no point given out. It is now refused with a note.
+
+## Pet pills (type 507), checked 25 Dec 2026
+
+- Star pills add `proplNum / 100` growth a star, as the original tooltip shows (`TipItem`, `TIPITEM_S[7]`); this is no longer an estimate: Phi Điểu 0.02, Bách Luyện 0.05, Liệt Hỏa 0.06, Băng Thú 0.07, Tinh Quái 0.08, Nhiên Thiêu 0.09, Long Tâm 0.10, Tinh Thụ 0.11, Tử Cầm 0.12, Huyền Thú 0.13.
+- Nội Đơn Tinh Linh: 1 in all for a blue main pet, 2 for each material of a purple one (`PetAdvancedPanel.updateState`), not 1 for each blue material.
+- `handlers/item/pet_pills_test.go` puts every one of these pills, and Phụng Hoàng, Chúc Phúc, Quy Nguyên Đơn and Phẩm Chất Hồi Đơn, through its call. Not tried in the game.
 
 ## Checked, not a fault
 

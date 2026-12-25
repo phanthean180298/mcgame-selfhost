@@ -31,6 +31,7 @@ const (
 	noteNoStar     = "Đã đạt số sao tối đa!"
 	noteBoundPill  = "Nội đơn khóa chỉ có thể cường hóa pet đã khóa."
 	noteMaterial   = "Pet phụ phải cùng loại, cùng phẩm chất, đã gỡ trang bị và thú hồn, không ra trận."
+	noteNoGiven    = "Pet chưa cộng điểm thuộc tính nào."
 	noteStarClear  = "Số sao của pet đã về 0."
 )
 
@@ -224,6 +225,9 @@ func (h *Handler) resetPetPoints(ctx *rtmp.RPCContext, args []interface{}) (inte
 	}
 	if pill == nil || !p.IsBound() || !p.IsDivine() {
 		return map[string]interface{}{"f": false}, nil
+	}
+	if p.GivenPoints() == 0 {
+		return growthRefused(ctx, noteNoGiven)
 	}
 	if _, taken := h.takeStack(ctx, characterID, pill, 1); !taken {
 		return nil, nil
