@@ -4,16 +4,17 @@ import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
 import * as sky from "../game/starMap.ts";
 import type { Report, StarMap } from "../game/starMap.ts";
-import { LEAST_LEVEL, SHORT, STARS, starsNow } from "../game/stars.ts";
+import { LEAST_LEVEL, STARS, starsNow } from "../game/stars.ts";
 import { askBox, attempt, choiceInput } from "./ask.ts";
-import { number, starData } from "./data.ts";
+import { starData } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button } from "./frame.ts";
-import { dropWindow, originalWindow, showWindow, tipOf } from "./original.ts";
+import { at, dropWindow, originalWindow, showWindow, tipOf } from "./original.ts";
 import { art } from "./starParts.ts";
 import { StarRunPanel } from "./starRunPanel.ts";
 
-const [WIDE, TALL] = [{ width: 860, height: 606 }, { width: 412, height: 780 }];
+/** The original map, 900 to 570, has no frame of its own. */
+const [WIDE, TALL] = [{ width: 912, height: 612 }, { width: 412, height: 780 }];
 const REPORT = { width: 274, height: 330 };
 const LIGHTS = 5;
 const lights = (mark: number): HTMLElement => {
@@ -98,12 +99,12 @@ export class StarMapPanel {
     const { level } = this;
     const name = this.names[type - 1]!;
     const [mark, isOpen] = [sky.markOf(map, level, type), sky.isOpen(starsNow(this.session), type, level)];
-    const fight = button("Đấu", "main", () => askBox(this.ui, name, `Xác nhận khiêu chiến ${name} cấp ${level}?`, "Khiêu chiến", () => this.act(() => this.enter(type, level, map), "Chưa vào trận được.")));
+    const fight = button("Chiến đấu", "plain", () => askBox(this.ui, name, `Xác nhận khiêu chiến ${name}？`, "Khiêu chiến", () => this.act(() => this.enter(type, level, map), "Chưa vào trận được.")));
     const run = button("Tự động", "plain", () => this.act(() => this.run.open(type, level), "Chưa mở được phần tự động."));
     fight.disabled = !isOpen;
     run.disabled = !isOpen || mark === 0;
     run.title = mark === 0 ? "Cần thắng cung này một lần trước" : "Tự động hoàn thành";
-    const one = make("section", isOpen ? "star-palace" : "star-palace shut", art(`palace${type}`), make("h3", "", `${SHORT[type - 1]} LV${level}`), lights(mark), make("div", "star-deeds", fight, run));
+    const one = make("section", isOpen ? "star-palace" : "star-palace shut", art(`palace${type}`), make("h3", "", `${name} LV${level}`), lights(mark), make("div", "star-deeds", fight, run));
     one.title = isOpen ? `${name}: ${mark > 0 ? `${mark} điểm` : "chưa qua"}` : `Tu luyện ${name} đến cấp ${level} để mở`;
     return one;
   }
@@ -117,10 +118,10 @@ export class StarMapPanel {
     const title = button("Đổi Danh Hiệu", "pay", () => (points < sky.TITLE_COST ? this.tell(`Cần ${sky.TITLE_COST} điểm Tinh Cung để đổi danh hiệu.`) : this.askTitle()));
     const price = sky.priceOfMore(map.most);
     const more = button("Tăng thêm", "pay", () => {
-      if (price) askBox(this.ui, "Tăng số lần khiêu chiến", `Xác nhận tốn ${price} vàng để tăng 1 lần khiêu chiến?`, "Tăng", () => this.act(() => sky.buyFight(this.session, map.most), "Tăng thất bại."));
+      if (price) askBox(this.ui, "Tăng số lần khiêu chiến", `Xác nhận tốn ${price} vàng tăng 1 lần khiêu chiến？`, "Tăng", () => this.act(() => sky.buyFight(this.session, map.most), "Tăng thất bại."));
     });
     more.disabled = !price;
-    return make("div", "star-foot", make("p", "", "Điểm: ", make("b", "", `${number.format(points)}/${sky.TITLE_COST}`)), title, make("p", "soft", "Mỗi ngày 5 lần miễn phí, tối đa 10 lần"), make("p", "", "Đã đấu: ", make("b", "", `${map.used}/${map.most}`)), more);
+    return make("div", "star-foot", make("p", "", "Điểm hiện tại/Điểm cần"), make("b", "", `${points}/${sky.TITLE_COST}`), title, make("p", "", "Mỗi ngày miễn phí 5 lần,tối đa 10 lần 1 ngày"), make("b", "", `${map.used}/${map.most}`), more);
   }
   /** The title is put together from a palace, a word for how much, and a manner. */
   private askTitle(): void {
@@ -141,11 +142,13 @@ export class StarMapPanel {
   private tellReport(report: Report, won: boolean): void {
     dropWindow(this.report);
     const away = (): void => { dropWindow(this.report); this.report = undefined; this.open(); };
-    const time = `${Math.floor(report.seconds / 60)} phút ${report.seconds % 60} giây`;
-    const line = (name: string, words: string): readonly HTMLElement[] => [make("dt", "", name), make("dd", "", words)];
-    this.report = originalWindow(won ? "Khiêu chiến thành công" : "Khiêu chiến thất bại", REPORT, away, make("div", "star-report",
-      make("h3", "", `${SHORT[report.palace - 1] ?? "Tinh Cung"} LV${report.level}`), make("dl", "", ...line("Thời gian", time), ...line("Tử vong", String(report.deaths)), ...line("Điểm", `${report.mark}/100`)),
-      lights(report.mark), make("p", "star-praise", sky.praiseOf(report.mark)), button("Xác nhận", "main", away)));
+    const two = (value: number): string => String(value).padStart(2, "0");
+    const time = [Math.floor(report.seconds / 3600), Math.floor((report.seconds % 3600) / 60), report.seconds % 60].map(two).join(":");
+    const row = lights(report.mark);
+    this.report = originalWindow("Đánh giá", REPORT, away, make("div", won ? "star-report" : "star-report lost",
+      at(make("span", "", "Thời gian:"), 24, 53), at(make("b", "", time), 145, 52), at(make("span", "", "Tử vong:"), 24, 96), at(make("b", "", String(report.deaths)), 145, 96),
+      at(make("span", "mark", "Điểm:"), 24, 151), at(make("em", "", String(report.mark)), 98, 149), at(make("em", "", "/"), 158, 149), at(make("em", "", "100"), 179, 149),
+      at(row, 47, 205, 180, 20), at(make("p", "star-praise", sky.praiseOf(report.mark)), 0, 240, REPORT.width), at(button("Xác nhận", "pay", away), 107, 285, 61, 23)));
     showWindow(this.ui, this.report);
   }
 }

@@ -35,10 +35,10 @@ export const nextOf = (type: number, stars: Stars, { steps }: StarData): StarSte
 export interface Need { readonly words: string; readonly met: boolean }
 export function needsOf([, , total, money, level, seconds]: StarStep, stars: Stars, self: Dict): readonly Need[] {
   return [
-    { words: `Cần cấp độ Tinh Cung ${total}`, met: totalOf(stars) >= total },
-    { words: `Cần nhân vật cấp ${level}`, met: numberOf(self, "level") >= level },
-    { words: `Cần ${money.toLocaleString("vi-VN")} bạc`, met: Math.max(numberOf(self, "money"), numberOf(self, "moneyBind")) >= money },
-    { words: `Thời gian: ${clock(seconds)}`, met: true },
+    { words: `Cấp độ Tinh Cung yêu cầu：${total}`, met: totalOf(stars) >= total },
+    { words: `Cấp độ nhân vật yêu cầu：${level}`, met: numberOf(self, "level") >= level },
+    { words: `Số bạc thăng cấp yêu cầu：${money.toLocaleString("vi-VN")}`, met: Math.max(numberOf(self, "money"), numberOf(self, "moneyBind")) >= money },
+    { words: `Thời gian thăng cấp yêu cầu：${clock(seconds)}`, met: true },
   ];
 }
 /** Days stand before the hours, as in the original. */
@@ -48,6 +48,10 @@ export function clock(seconds: number): string {
   const day = Math.floor(left / 86_400);
   return `${day > 0 ? `${day} ngày ` : ""}${two((left % 86_400) / 3600)}:${two((left % 3600) / 60)}:${two(left % 60)}`;
 }
+/** Minutes as the window for speed writes them. */
+export const daysOf = (minutes: number): string => `${Math.floor(minutes / 1440)} ngày ${Math.floor((minutes % 1440) / 60)} giờ ${minutes % 60} phút`;
+/** What a star adds, in the words of the original. */
+export const gainWords = (type: number, adds: number): string => `${GAINS[type - 1]!} kích ${Math.round(adds * 100) / 100}${IN_PERCENT.has(type) ? "%" : ""}`;
 /** What every star adds now. */
 export function gainsOf(stars: Stars, { steps }: StarData): readonly (readonly [name: string, amount: string])[] {
   return stars.map(({ level, quality }, index) => {

@@ -13,9 +13,9 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
   const evolution = new EvolutionPanel(session, ui, tell);
   const bosses = new BossPanel(session, ui, tell);
   const vipShop = new VipShopPanel(session, ui, tell);
-  const energy = new EnergyPanel(session, ui, tell);
-  const palaces = new StarMapPanel(session, ui, tell);
+  const energy = new EnergyPanel(session, ui, tell, () => evolution.show(0));
   const quiz = new QuizPanel(session, ui, tell);
+  const palaces = new StarMapPanel(session, ui, tell);
   const windows: Readonly<Record<number, () => void>> = {
     29: () => evolution.show(0),
     19: () => vipShop.toggle(),

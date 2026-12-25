@@ -1,39 +1,33 @@
-.energy-box { position: absolute; inset: 39px 15px 12px; overflow: hidden; border-radius: 8px; background: #050a1e url("/art/stars/energySky.png") 0 0 / 726px 455px; color: #fff; font-size: 12px; text-shadow: 0 0 3px #06222e, 0 1px 2px #06222e; }
-.energy-side { position: absolute; left: 14px; top: 12px; width: 256px; height: 435px; }
-.energy-side h3 { color: #ffdf71; font-size: 14px; line-height: 20px; }
-.energy-side ol { display: grid; gap: 1px; margin: 2px 0 4px; padding: 0; list-style: none; }
-.energy-side li { display: grid; grid-template-columns: 14px 1fr 50px 38px; align-items: center; height: 25px; }
-.energy-side li b { color: #ffdf71; }
-.energy-side li .btn { height: 22px; padding: 0 4px; font-size: 11px; }
-.energy-formula { font-weight: 700; white-space: nowrap; }
-.energy-formula .done { color: #6df26d; }
-.energy-award { display: flex; align-items: center; gap: 2px; color: #ffdf71; font-variant-numeric: tabular-nums; }
-.energy-award img { width: 24px; height: 24px; }
-.energy-award .dim { filter: grayscale(1) brightness(0.75); }
-.energy-kept { margin-top: 7px; display: grid; grid-template-columns: repeat(4, 60px); gap: 5px; }
-.energy-cell { position: relative; width: 60px; height: 60px; }
-.tall .energy-cell.empty { border: 1px dashed #9fd8e455; border-radius: 50%; }
-.energy-cell.fresh { animation: energy-in 450ms cubic-bezier(0.16, 1, 0.3, 1); }
+.energy-box { position: absolute; left: 15px; top: 39px; width: 726px; height: 455px; overflow: hidden; background: url("/art/stars/energySky.png") 0 0 / 726px 455px no-repeat; color: #fff; font-size: 12px; font-weight: 700; line-height: 18px; text-shadow: 0 0 3px #06222e, 0 1px 2px #06222e; }
+.energy-side { position: absolute; left: 0; top: 0; width: 278px; height: 455px; }
+.energy-side p, .energy-side h3, .energy-sky p { margin: 0; white-space: nowrap; }
+.energy-side h3 { color: #ff0; font-size: 14px; font-weight: 700; line-height: 18px; }
+.energy-hint { color: #ff0; font-size: 11.5px; }
+.energy-formula .done { color: #8a0; }
+.energy-side img { display: block; width: 100%; height: 100%; }
+.energy-side .dim { filter: grayscale(1) brightness(0.9); }
+.energy-side .btn { padding: 0; font-size: 12px; }
+.energy-side .fresh { animation: energy-in 450ms cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes energy-in { from { opacity: 0; transform: translateX(120px) scale(1.4); } }
-.energy-soft { margin: 4px 0; color: #c9e6ea; font-size: 10px; white-space: nowrap; }
-.energy-side .energy-log { margin-top: 20px; }
-.energy-notes { height: 128px; margin: 4px 0 0; padding: 0 4px 0 0; line-height: 1.45; white-space: pre-line; }
+.energy-side .energy-notes { white-space: pre-line; }
 .energy-sky { position: absolute; left: 316px; top: 0; width: 410px; height: 455px; }
-.energy-sky > * { position: absolute; margin: 0; }
-.energy-star { padding: 0; border: 0; background: none; color: #fff; font-family: "Nunito", sans-serif; text-shadow: inherit; cursor: pointer; }
-.energy-star img { display: block; width: 60px; height: 60px; transition: scale 160ms; }
-.energy-star:hover img { scale: 1.1; }
-.energy-star[aria-pressed="true"]::before { content: ""; position: absolute; inset: 2px; border-radius: 50%; box-shadow: 0 0 14px 4px #ffdf71aa; }
-.energy-points b { color: #6df26d; font-size: 14px; font-variant-numeric: tabular-nums; }
-.energy-left { text-align: center; font-variant-numeric: tabular-nums; }
-.energy-sky .energy-rules { z-index: 2; margin: 0; padding: 14px 16px 14px 32px; background-color: #0b2f45f2; line-height: 1.45; }
-.energy-rules li + li { margin-top: 8px; }
+.energy-sky .energy-hint { overflow: hidden; }
+.energy-sky .btn { padding: 0; }
+.energy-star { padding: 0; border: 0; background: none; cursor: pointer; }
+.energy-star img { display: block; width: 60px; height: 60px; }
+.energy-star:hover img { filter: brightness(1.25); }
+.energy-total { color: #f6ff0d; }
+.energy-points { color: #0ff; font-variant-numeric: tabular-nums; }
+.energy-link { padding: 0; border: 0; background: none; color: #fff; font: inherit; text-decoration: underline; text-shadow: inherit; cursor: pointer; }
+.energy-link:hover { color: #ffdf71; }
+.energy-sky .energy-link:nth-last-child(6) { color: #ff0; }
+.energy-left { font-variant-numeric: tabular-nums; }
+.energy-rules { max-width: 420px; max-height: 60vh; text-align: left; }
 /* An upright phone: the sky above, the formulas below. */
-.energy-box.tall { inset: 39px 13px 12px; background-position: -316px 0; background-repeat: no-repeat; }
+.energy-box.tall { left: 13px; width: 410px; height: 900px; background-position: -316px 0; }
 .tall .energy-sky { left: 0; }
-.tall .energy-side { left: 0; right: 0; top: 455px; bottom: 0; width: auto; height: auto; padding: 4px 12px; background: #0a2036; }
-.tall .energy-side li { grid-template-columns: 16px 1fr 60px 60px; }
-.tall .energy-kept { justify-content: center; gap: 14px; }
-.tall .energy-soft, .tall .energy-side .energy-log { display: none; }
-.tall .energy-notes { height: 34px; margin-top: 8px; text-align: center; }
-@media (prefers-reduced-motion: reduce) { .energy-cell.fresh { animation: none; } .energy-star img { transition: none; } }
+.tall .energy-side { left: 66px; top: 455px; background: url("/art/stars/energySky.png") 0 0 / 726px 455px no-repeat; }
+.tall .energy-total { transform: translateX(28px); }
+.tall .energy-points { transform: translateX(28px); }
+.tall .energy-link { transform: translateX(14px); }
+@media (prefers-reduced-motion: reduce) { .energy-side .fresh { animation: none; } }

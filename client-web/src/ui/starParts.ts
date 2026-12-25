@@ -8,7 +8,7 @@ import { at } from "./original.ts";
 /** A picture that was cut out of the original client. */
 export const art = (name: string, kind = "svg"): HTMLImageElement => Object.assign(make("img"), { src: `/art/stars/${name}.${kind}`, alt: "" });
 
-/** A number to choose, with a button at each side. It keeps its value when the window is drawn again. */
+/** A number to choose, with an arrow up and one down. It keeps its value when the window is drawn again. */
 export interface CountBox { readonly view: HTMLElement; changed: () => void; value(): number; limit(most: number): void }
 export function countBox(first: number): CountBox {
   let most = 1;
@@ -23,7 +23,7 @@ export function countBox(first: number): CountBox {
   word.addEventListener("input", () => box.changed());
   word.addEventListener("change", () => set(value()));
   const box: CountBox = {
-    view: make("div", "count-box", press("−", -1, "Bớt"), word, press("+", 1, "Thêm")), changed: () => undefined, value,
+    view: make("div", "count-box", word, press("▲", 1, "Thêm"), press("▼", -1, "Bớt")), changed: () => undefined, value,
     limit(next) { most = Math.max(1, next); word.max = String(most); if (Number(word.value) > most) word.value = String(most); },
   };
   return box;

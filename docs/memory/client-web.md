@@ -361,6 +361,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 ### Tinh cung và N.lượng
 - `src/game/stars.ts`, `src/game/starMap.ts`, `src/ui/starPage.ts` (tab của bảng nhân vật), `src/ui/starMapPanel.ts` (bản đồ 12 cung, kết quả trận), `src/ui/starRunPanel.ts` (tự động). Kết quả trận Tinh Cung nằm trong câu trả lời `battlePlayEnd`, không có `rewards`.
 - `src/game/energy.ts`, `src/ui/energyPanel.ts`: Năng Lượng Tự Nhiên. Máy chủ trả lời bằng tin (`onGetAstrologicData`, `onAstrologicStarsRefresh`, `onPickStar`), chỉ `lookFormula` trả lời trực tiếp. Kỷ lục của người khác luôn rỗng vì máy chủ không lưu, nên khung đó ghi công thức mình vừa hoàn thành.
+- Vị trí, cỡ, màu và chữ trong các cửa sổ này lấy đúng số đo của bản gốc (`StarInstanceMap`, `TaskSweepPanel`, `StarAdditionPanel`, `StarSpeedUpPanel`, `StarEffectPanel`, `StarBattleReport`, `AstrologicPanel`), chỉ khung và phông chữ là mới. Bốn chỗ xê dịch vài chấm vì chữ Nunito rộng hơn: thời gian còn lại và tổng cấp ở tab Tinh Cung, cột số của Hiệu ứng quan sát, điểm ở bản đồ. Nút Thức tỉnh ở giữa tab Tinh Cung của bản gốc chưa có.
 - Hình và số liệu: `pnpm pictures stars` ghi `art/stars/`, `art/data/stars.json`, `art/data/fairies.json`.
 
 ### Đố vui

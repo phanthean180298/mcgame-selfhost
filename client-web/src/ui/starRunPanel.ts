@@ -12,7 +12,7 @@ import { button } from "./frame.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { countBox } from "./starParts.ts";
 
-const SIZE = { width: 500, height: 330 };
+const SIZE = { width: 500, height: 346 };
 const SECOND = 1000;
 
 export class StarRunPanel {
@@ -38,7 +38,7 @@ export class StarRunPanel {
     this.count = countBox(1);
     this.count.changed = () => this.tellTime();
     dropWindow(this.box);
-    this.box = originalWindow("Tự động hoàn thành Tinh Cung", SIZE, () => this.close(), make("div", "star-run"));
+    this.box = originalWindow("Tự động hoàn thành Tinh cung", SIZE, () => this.close(), make("div", "star-run"));
     this.timer ??= setInterval(() => this.passTime(), SECOND);
     this.draw();
     showWindow(this.ui, this.box);
@@ -114,14 +114,14 @@ export class StarRunPanel {
     const isRunning = this.ends > 0;
     this.count.limit(Math.max(1, run.left));
     const done = isRunning ? Math.min(run.fights - 1, Math.floor((run.fights * run.fightSeconds - this.left) / run.fightSeconds)) : 0;
-    const go = isRunning ? button("Dừng", "plain", () => askBox(this.ui, "Dừng tự động", `Xác nhận bỏ tự động hoàn thành ${run.name}?`, "Dừng", () => this.stop(run, () => undefined))) : button("Bắt đầu", "main", () => this.begin(run));
-    const fast = button("Hoàn thành ngay", "pay", () => this.pay(run));
+    const go = isRunning ? button("Hủy bỏ", "plain", () => askBox(this.ui, "Dừng tự động", `Xác nhận bỏ tự động hoàn thành ${run.name}?`, "Dừng", () => this.stop(run, () => undefined))) : button("Bắt đầu", "plain", () => this.begin(run));
+    const fast = button("Hoàn thành nhanh", "plain", () => this.pay(run));
     go.disabled = this.isBusy || (!isRunning && run.left === 0);
     fast.disabled = this.isBusy || (!isRunning && run.left === 0);
     this.tellTime();
     const words = this.results.length > 0 ? this.results.join("\n") : isRunning ? `Đang tự động hoàn thành ${run.name}.\nMỗi trận nhận ${number.format(run.exp)} kinh nghiệm.` : this.guide;
-    box.querySelector(".star-run")!.replaceChildren(at(make("div", "well scroll star-run-words", words), 16, 42, 236, 270), at(make("span", "", "Thời gian yêu cầu"), 268, 50), at(this.time, 268, 68, 214),
-      at(make("span", "", isRunning ? `Tiến độ: ${done}/${run.fights}` : "Số trận:"), 268, 134), ...(isRunning ? [] : [at(this.count.view, 330, 128)]), at(make("span", "", `Tinh cung: ${run.name}`), 268, 166),
-      at(make("span", "", `Hôm nay còn ${run.left} lần khiêu chiến`), 268, 192), at(make("span", "", `Hãy luôn giữ đủ ${run.room} chỗ trống trong túi`), 268, 218), at(go, 268, 270, 90), at(fast, 364, 272, 118));
+    box.querySelector(".star-run")!.replaceChildren(at(make("div", "well"), 20, 39, 459, 285), at(make("div", "area"), 30, 49, 242, 265), at(make("div", "scroll star-run-words", words), 40, 59, 222, 245), at(make("span", "", "Thời gian yêu cầu"), 280, 57), at(this.time, 281, 74, 194),
+      at(make("span", "", `Tiến độ: ${done}/${isRunning ? run.fights : ""}`), 280, 140), ...(isRunning ? [] : [at(this.count.view, 365, 137)]), at(make("span", "", "Tinh cung: "), 280, 172), at(make("span", "field star-run-name", run.name), 343, 168, 117, 27),
+      at(make("span", "", `Số lượng túi cần: ${run.room}`), 280, 204), at(make("span", "", "Hãy luôn giữ đủ chỗ trống"), 280, 236), at(go, 307, 286, 66, 28), at(fast, 376, 286, 112, 28));
   }
 }
