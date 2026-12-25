@@ -341,16 +341,16 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 63 | Đại tiệc | `AnniversaryPanel` | có | thread kiểm tra chế tạo | chưa làm |
 | 25 | Lễ hội | `SmallGamePanel` | chỉ là danh sách trò chơi, xem từng trò | thread kiểm tra chế tạo | chưa làm |
 | 19 | Shop VIP | `VipShopPanel` | có | thread kiểm tra chế tạo | xong |
-| 51 | Lò luyện | `MysteryFurnace` | có | thread làm nét hình | chưa làm |
+| 51 | Lò luyện | `MysteryFurnace` | có | thread hoàn thiện game | chưa làm |
 | 26 | Ấn chương | `MedalPanel` | có | thread hover | xong: `medalPanel.ts`, `game/medals.ts`; bảng số từ `node tools/pack/power.mjs` |
-| 72 | H.chương | `ExplorerMedalPanel` | có | thread làm nét hình | chưa làm |
+| 72 | H.chương | `ExplorerMedalPanel` | có | thread hoàn thiện game | chưa làm |
 | 39 | Ấn thạch | `StoneSealPanel` | có | thread hover | chưa làm |
 | 64 | Ma tâm | `MonsterHeartPanel` | có | thread hover | chưa làm |
 | 66 | Pha lê | `MagicCrystalPanel` | có | thread hover | chưa làm |
 | 68 | Cầu hồn | `QiLingPanel` | có | thread hover | chưa làm |
 | 82 | Bảng khắc | `Moyintuce` | có | thread làm nét hình | xong |
-| 61 | C.hồn | `WarSpritePanel` | có | thread làm nét hình | chưa làm |
-| 57 | Hắc diệu | `HeiYaoShiPanel` | có gói heiyaoshi, chưa đối chiếu từng lệnh | thread làm nét hình | chưa làm |
+| 61 | C.hồn | `WarSpritePanel` | có | thread hoàn thiện game | chưa làm |
+| 57 | Hắc diệu | `HeiYaoShiPanel` | có gói heiyaoshi, chưa đối chiếu từng lệnh | thread hoàn thiện game | chưa làm |
 | 18 | Xủ quẻ | `PetSoulProductPanel` | có | thread thần thú | chưa làm |
 | 29 | Tiến hóa | `PetEvolutionPanel` | có | thread client | xong trang Tiến Hóa; sổ pet (`PetHandbook`) để mở mục chưa làm |
 | 35 | T.phú pet | `PetTalentPanel` | có | thread hover | xong: `talentPanel.ts`, `talentBag.ts`; hình và bảng số từ `node tools/pack/power.mjs` |
