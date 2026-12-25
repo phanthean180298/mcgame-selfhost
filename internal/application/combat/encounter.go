@@ -490,13 +490,7 @@ func (s *Service) buildPlayerParticipant(ctx context.Context, charID int64, posi
 	if gm != nil {
 		classTemplate := gm.GetClass(char.ClassID)
 		if classTemplate != nil {
-			if char.Gender == 1 {
-				player.ResCode = int(classTemplate.ResCodeMale)
-				player.IconCode = int(classTemplate.IconCodeMale)
-			} else {
-				player.ResCode = int(classTemplate.ResCodeFemale)
-				player.IconCode = int(classTemplate.IconCodeFemale)
-			}
+			player.ResCode, player.IconCode = classFigure(classTemplate, char.Gender)
 		}
 	}
 
