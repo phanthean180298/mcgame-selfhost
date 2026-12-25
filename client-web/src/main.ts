@@ -94,7 +94,7 @@ signInForm(ui, async (user, pass, force) => {
     const workshop = new WorkshopPanel(session, ui, place.tell);
     const life = new LifePanel(session, ui, place.tell);
     const [farm, offline] = [new FarmPanel(session, ui, place.tell), new OfflinePanel(session, ui, place.tell)];
-    showSideMenu(ui, { "Chế tạo": () => workshop.toggle(), "Sản xuất": () => life.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => auto.toggle() }, place.tell);
+    showSideMenu(ui, { "Luyện": () => pets.train(), "Chế tạo": () => workshop.toggle(), "Sản xuất": () => life.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => auto.toggle() }, place.tell);
     const whisper = showChat(ui, session, place.tell);
     new QuickBar(session, fight, ui, place.tell);
     new StarMapPanel(session, ui, place.tell);

@@ -46,6 +46,7 @@ export class TrainPanel {
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {}
 
+  get isOpen(): boolean { return this.box !== undefined; }
   show(page: TrainPage, pet: number): void {
     if (this.main !== pet) this.empty();
     this.main = pet;

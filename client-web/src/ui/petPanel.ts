@@ -16,7 +16,7 @@ import { PetSkills } from "./petSkills.ts";
 import { details, fightNumbers, line, nowAndMost, Points, type PointPlaces } from "./points.ts";
 import { talentStar } from "./talentStar.ts";
 import { EvolutionPanel } from "./evolutionPanel.ts";
-import { TrainPanel, type TrainPage } from "./trainPanel.ts";
+import { PAGES, TrainPanel, type TrainPage } from "./trainPanel.ts";
 
 import battle from "./original/petfight.webp";
 import follow from "./original/petfollow.webp";
@@ -86,6 +86,12 @@ export class PetPanel {
     this.points = new Points(POINT_PLACES, (draft) => session.givePetPoints(this.chosen, draft), tell);
   }
 
+  /** The button "Luyện" of the right menu opens the training window without the window of the pets. */
+  train(): void {
+    if (this.training.isOpen) return this.training.close();
+    const pet = this.session.pets.get(this.chosen) ?? inOrder(this.session.pets)[0];
+    if (pet) this.training.show(PAGES[0], idOf(pet)); else this.tell("Bạn chưa có pet nào để luyện.");
+  }
   toggle(): void {
     if (this.box) return this.close();
     const upright = isUpright();
