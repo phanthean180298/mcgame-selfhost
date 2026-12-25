@@ -5,10 +5,10 @@
 //
 // fairyGrowUp adds growth exp (gexp); the result `exp` is the total gexp gained
 // this call, `cri` is the crit tier of the last cultivation (0 normal, 1 small,
-// 2 big) and `gnum` the remaining daily cultivations. type0 spends 50000 Money and
-// always rolls normal; type1 spends 5 Gold for one cultivation and may crit; type2
+// 2 big) and `gnum` the remaining daily cultivations. type0 spends GrowCostMoney and
+// may roll a small crit but never a big one; type1 spends GrowCostGold and may roll both; type2
 // is the 20x batch — it repeats the gold cultivation up to GrowBatchMultiple times,
-// charging 5 Gold per iteration actually run and stopping early on out-of-gold, no
+// charging GrowCostGold per iteration actually run and stopping early on out-of-gold, no
 // daily cultivations left, or the grow-level cap (only the first iteration's
 // shortfall is an error; a partial batch still commits what it ran). Gold is
 // deducted in-memory then persisted (Update) before the gexp grant (saveState) —

@@ -313,8 +313,8 @@ func TestGrowUp_MoneyPath_DeductsAndGrows(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GrowUp money: %v", err)
 	}
-	if !res.F || res.Cri != 0 {
-		t.Fatalf("money grow result: %+v (cri must be 0)", res)
+	if !res.F || res.Cri == critBig {
+		t.Fatalf("money grow result: %+v (money never rolls a big crit)", res)
 	}
 	if res.Exp <= 0 {
 		t.Fatalf("gexp gain = %d, want > 0", res.Exp)
