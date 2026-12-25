@@ -341,16 +341,16 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 63 | Đại tiệc | `AnniversaryPanel` | có | thread kiểm tra chế tạo | chưa làm |
 | 25 | Lễ hội | `SmallGamePanel` | chỉ là danh sách trò chơi, xem từng trò | thread kiểm tra chế tạo | chưa làm |
 | 19 | Shop VIP | `VipShopPanel` | có | thread kiểm tra chế tạo | xong |
-| 51 | Lò luyện | `MysteryFurnace` | có | thread hover | chưa làm |
+| 51 | Lò luyện | `MysteryFurnace` | có | thread làm nét hình | chưa làm |
 | 26 | Ấn chương | `MedalPanel` | có | thread hover | đang làm |
-| 72 | H.chương | `ExplorerMedalPanel` | có | thread hover | chưa làm |
+| 72 | H.chương | `ExplorerMedalPanel` | có | thread làm nét hình | chưa làm |
 | 39 | Ấn thạch | `StoneSealPanel` | có | thread hover | chưa làm |
 | 64 | Ma tâm | `MonsterHeartPanel` | có | thread hover | chưa làm |
 | 66 | Pha lê | `MagicCrystalPanel` | có | thread hover | chưa làm |
 | 68 | Cầu hồn | `QiLingPanel` | có | thread hover | chưa làm |
-| 82 | Bảng khắc | `Moyintuce` | có | thread hover | chưa làm |
-| 61 | C.hồn | `WarSpritePanel` | có | thread hover | chưa làm |
-| 57 | Hắc diệu | `HeiYaoShiPanel` | có gói heiyaoshi, chưa đối chiếu từng lệnh | thread hover | chưa làm |
+| 82 | Bảng khắc | `Moyintuce` | có | thread làm nét hình | xong |
+| 61 | C.hồn | `WarSpritePanel` | có | thread làm nét hình | chưa làm |
+| 57 | Hắc diệu | `HeiYaoShiPanel` | có gói heiyaoshi, chưa đối chiếu từng lệnh | thread làm nét hình | chưa làm |
 | 18 | Xủ quẻ | `PetSoulProductPanel` | có | thread thần thú | chưa làm |
 | 29 | Tiến hóa | `PetEvolutionPanel` | có | thread client | xong trang Tiến Hóa; sổ pet (`PetHandbook`) để mở mục chưa làm |
 | 35 | T.phú pet | `PetTalentPanel` | có | thread hover | đang làm |
@@ -374,6 +374,11 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 - Chiến đấu nhanh bằng vé (vật phẩm 7012): `bossDailyFinishByCard` của máy chủ không trừ vé, không trừ lượt và không trao thưởng, nhưng vẫn ghi một lần vào nhật ký hoạt động. Vì vậy nút Nhanh chỉ báo chưa có.
 - `src/game/vipShop.ts`, `src/ui/vipShopPanel.ts`. Danh sách 71 món (`art/data/vipGoods.json`) cũng do `events.mjs` ghi. Giá đã giảm theo cấp VIP do máy chủ gửi, luôn trả bằng Vcoin.
 
+### Bảng khắc
+- `src/game/imprint.ts`, `src/ui/imprintPanel.ts`, `tools/pack/imprint.ts` (8 trang, giá và thuộc tính từng cấp, ghi `art/data/imprints.json` khi chạy `events.mjs`). Máy chủ trả lời bằng tin `onMYTCData`.
+- Bản gốc thu tiền nạp (1299 Coin, 599 Go VPT); máy chủ mới thu vàng gấp 10 (12.990 và 5.990), nên bảng ghi đúng số vàng bị trừ.
+- Điện thoại dọc: tổng thuộc tính và trang đang chọn dùng chung một chỗ, dòng "Tổng cộng" ở đầu danh sách để quay lại.
+
 ### Tinh cung và N.lượng
 - `src/game/stars.ts`, `src/game/starMap.ts`, `src/ui/starPage.ts` (tab của bảng nhân vật), `src/ui/starMapPanel.ts` (bản đồ 12 cung, kết quả trận), `src/ui/starRunPanel.ts` (tự động). Kết quả trận Tinh Cung nằm trong câu trả lời `battlePlayEnd`, không có `rewards`.
 - `src/game/energy.ts`, `src/ui/energyPanel.ts`: Năng Lượng Tự Nhiên. Máy chủ trả lời bằng tin (`onGetAstrologicData`, `onAstrologicStarsRefresh`, `onPickStar`), chỉ `lookFormula` trả lời trực tiếp. Kỷ lục của người khác luôn rỗng vì máy chủ không lưu, nên khung đó ghi công thức mình vừa hoàn thành.
@@ -382,16 +387,19 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 
 ### Sao Lấp Lánh
 - `src/game/bundles.ts`, `src/ui/bundlePanel.ts`: vị trí theo `SendCombineActPanel` và `SendCombineItem`. Số lần mua máy chủ chỉ giữ trong bộ nhớ, khởi động lại là về 0. `BuySendCombine` đưa vật phẩm trước khi trừ tiền, túi đầy giữa chừng thì vật phẩm đã đưa không bị trừ tiền (cần sửa).
+
 ### Hồn pet (58, `PRSPanel`): đã đo, chưa viết
 - Cửa sổ 640x490, 4 thẻ: Cây Chân Hồn, Thăng Cấp, Thần Hóa, Đổi Thần Dụ. Đo lại bằng `node tools/original/look.mjs PRSPanel`.
 - Mở: `initPRSPanel(cid)` trả `{tid, actArr, actLimitObj, useSid, chipBag, excBag}`. Các lệnh khác không trả lời mà gửi về `updatePRSPanel`, `updatePRSChipBag`, `updatePRSExcBag`, `onReplacePRSShow {cid, prsUseId}`, `onGetPRSChip {t, id, num}`; số dư qua `onUPP` (`realSoulStone`, `realSoulCrystal`).
 - `movePRSChip(cid, từ, đến, 1)` đưa cả chồng mảnh từ túi vào ô đổi, `2` là ngược lại. Ô đổi có 3 ô, túi mỗi trang 10 ô.
 - Bảng: `TBL_PRS_TREE`, `TBL_PRS_SHOW`, `TBL_PRS_CHIP`. Hình: icon `4130220000603` đến `4130220000621`; dáng thần ở `sheets/creature/NPC_CRE_0012xx`.
 - Giá lên cấp khác nhau: bản gốc ghi `costStone` của cấp đang có, máy chủ trừ `costStone` của cấp kế. Cần xem lại khi viết.
+
 ### Tinh Linh
 - Mở bằng nút tinh linh cạnh khung pet góc trên bên trái, từ cấp 80, như `PetCanvas` của bản gốc. `src/game/fairies.ts`, `src/ui/fairyPanel.ts` (bảng chính), `fairyCare.ts` (nuôi dưỡng, cho ăn, hiệu quả), `fairySkills.ts` (học skill, thiết lập thứ tự), `fairyLooks.ts` (hoán đổi).
 - Vị trí, cỡ, màu và chữ lấy từ số đo của `FairyManagerPanel` và các bảng con. Bản gốc kéo vật phẩm từ túi vào ô, ở đây bấm vào ô để đặt vật phẩm phù hợp kế tiếp. Bản gốc không có nút thả tinh linh nên ở đây cũng không có.
 - Trong dữ liệu `ste` là Lực, `sta` là Nhẫn.
+
 ### Đố vui
 - `src/game/quiz.ts` (giờ, đáp án, ba vật trợ giúp), `src/ui/quizPanel.ts`. Quy tắc và giờ mở (12:30, 20:00, ghi danh trước 5 phút) ở `internal/application/quizshow/show.go`.
 - Câu hỏi: `node tools/pack/answers.mjs` ghi `art/data/answers/`, phải chạy một lần trên máy mới. File cố ý không chứa đáp án đúng, vì ai cũng tải được. Mê trận dùng chung file này.

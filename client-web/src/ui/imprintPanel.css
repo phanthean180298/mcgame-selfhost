@@ -1,0 +1,14 @@
+/* The imprint book. Every size is a dot of the original (original.ts). */
+.imprints [hidden] { display: none; }
+.imprint-back { background: url("/art/events/imprint.png") 0 0 / 100% 100% no-repeat; }
+.imprint-shop, .imprint-page, .imprints.tall .imprint-sums { background: 0 0 / 100% 100% no-repeat; }
+.imprint-page, .imprints.tall .imprint-sums { background-image: url("/art/events/imprint-page.png"); }
+.imprint-page .slot.missing { filter: grayscale(1) opacity(0.6); }
+.imprint-row { display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 100%; padding: 0 12px 0 13px; border: 0; background: none; font: 700 12px/1.3 "Nunito", sans-serif; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; cursor: pointer; }
+.imprint-row:hover { background: rgb(179 174 217 / 0.3); }
+.imprint-row[aria-pressed="true"] { background: rgb(83 75 204 / 0.65); }
+.imprint-row[data-quality="common"] { color: #fff; }
+.imprint-row[data-quality="green"] { color: var(--q-green); }
+.imprint-row[data-quality="blue"] { color: var(--q-blue); }
+.imprints .imprint-turn::after { content: ""; position: absolute; inset: -12px -8px; }
+.imprint-help { border: 0; background: none; color: #fff; font: 700 12px/22px "Nunito", sans-serif; text-decoration: underline; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; cursor: pointer; }

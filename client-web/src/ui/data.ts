@@ -2,6 +2,7 @@
 import type { AutoData } from "../game/auto.ts";
 import type { Potions } from "../game/aids.ts";
 import type { Boss } from "../game/bosses.ts";
+import type { Page } from "../game/imprint.ts";
 import type { MountData } from "../game/mount.ts";
 import type { EvolutionData } from "../game/petEvolution.ts";
 import type { GuardData } from "../game/petGuard.ts";
@@ -71,6 +72,7 @@ export const shops = async (): Promise<Shops> => (await read("shops")) as Shops;
 export const sales = async (): Promise<Sales> => (await read("sales")) as Sales;
 export const vipGoods = async (): Promise<readonly Good[]> => (await read("vipGoods")) as readonly Good[];
 export const bosses = async (): Promise<readonly Boss[]> => (await read("bosses")) as readonly Boss[];
+export const imprintPages = async (): Promise<readonly Page[]> => (await read("imprints")) as readonly Page[];
 export const autoData = async (): Promise<AutoData> => (await read("auto")) as AutoData;
 export const craftData = async (): Promise<Craft> => (await read("workshop")) as Craft;
 export const guardData = async (): Promise<GuardData> => (await read("petGuard")) as GuardData;
