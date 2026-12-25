@@ -353,7 +353,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 57 | Hắc diệu | `HeiYaoShiPanel` | có gói heiyaoshi, chưa đối chiếu từng lệnh | thread làm nét hình | chưa làm |
 | 18 | Xủ quẻ | `PetSoulProductPanel` | có | thread thần thú | chưa làm |
 | 29 | Tiến hóa | `PetEvolutionPanel` | có | thread client | xong trang Tiến Hóa; sổ pet (`PetHandbook`) để mở mục chưa làm |
-| 35 | T.phú pet | `PetTalentPanel` | có | thread hover | đang làm |
+| 35 | T.phú pet | `PetTalentPanel` | có | thread hover | xong: `talentPanel.ts`, `talentBag.ts`; hình và bảng số từ `node tools/pack/power.mjs` |
 | 58 | Hồn pet | `PRSPanel` | có | thread thần thú | chưa làm |
 | 71 | Linh thạch | `PetStonePanel` | có | thread thần thú | chưa làm |
 | 75 | Điêu khắc | `PetPVESystem` | có | thread thần thú | chưa làm |

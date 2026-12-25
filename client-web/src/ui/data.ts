@@ -6,6 +6,7 @@ import type { Page } from "../game/imprint.ts";
 import type { MountData } from "../game/mount.ts";
 import type { EvolutionData } from "../game/petEvolution.ts";
 import type { GuardData } from "../game/petGuard.ts";
+import type { TalentData } from "../game/petTalents.ts";
 import type { Ways } from "../game/quests.ts";
 import type { Good, Sales, Shops } from "../game/shop.ts";
 import type { Family } from "../game/skills.ts";
@@ -57,6 +58,7 @@ export const tipNames = async (): Promise<NameTables> => (await read("tips/names
 export const thingFacts = (equipment: boolean, id: number): Promise<ThingFacts | undefined> => facts(equipment ? "e" : "i", id);
 export const skillFacts = (id: number): Promise<SkillFacts | undefined> => facts("s", id);
 export const stateFacts = (id: number): Promise<StateFacts | undefined> => facts("b", id);
+export const petTalents = async (): Promise<TalentData> => (await read("petTalents")) as TalentData;
 export const extraTables = async (): Promise<ExtraTables> => (await read("tips/extras")) as ExtraTables;
 export const suitFacts = async (id: number): Promise<SuitFacts | undefined> => ((await read("tips/suits")) as Record<string, SuitFacts>)[id];
 /** The explanation of a pet skill. */

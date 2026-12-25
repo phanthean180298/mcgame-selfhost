@@ -1,0 +1,27 @@
+/* The talents of pets and their bag. Every size is a dot of the original (original.ts, exact.ts). */
+.original > .talent-board { inset: 0; pointer-events: none; }
+.talent-board > * { position: absolute; pointer-events: auto; }
+.talent-board [hidden] { display: none; }
+.talent-ground { border-radius: 0 0 9px 9px; }
+.talent-board > img { pointer-events: none; }
+.talent-board .line, .talent-window .line { pointer-events: auto; }
+.talent-up, .talent-back, .talent-next { padding: 0; border: 0; background: center / 100% 100% no-repeat; cursor: pointer; }
+.talent-up { background-image: url("/art/power/talent-up.svg"); }
+.talent-back { background-image: url("/art/power/talent-back.svg"); }
+.talent-next { background-image: url("/art/power/talent-next.svg"); }
+.talent-up:hover, .talent-back:hover, .talent-next:hover { filter: brightness(1.25); }
+.talent-up:active, .talent-back:active, .talent-next:active { filter: brightness(.85); }
+.talent-link { padding: 2px 0; border: 0; background: none; color: #fffa7a; font: 700 12px/16px "Nunito", sans-serif; text-decoration: underline; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; cursor: pointer; }
+.talent-link:hover { color: #fff; }
+.talent-board .slot.unwanted img { opacity: .4; }
+.question .talent-choice { display: grid; grid-template-columns: repeat(auto-fill, 44px); gap: 6px; max-height: 50vh; }
+.question .talent-guide { display: grid; gap: 7px; max-height: 60vh; white-space: pre-line; }
+
+.talent-window > .talent-bench { left: 15px; top: 60px; width: 235px; height: 170px; }
+.talent-bench::before { content: ""; position: absolute; left: 25px; top: 10px; width: 185px; height: 105px; background: url("/art/power/talent-bench.png") center / contain no-repeat; }
+.talent-bench > * { position: absolute; }
+.talent-window .slot.unwanted img { opacity: .35; }
+.talent-window > .talent-words { left: 15px; top: 238px; width: 233px; height: 135px; padding: 10px 12px; font-size: 12px; line-height: 16px; white-space: pre-line; }
+.talent-window > .talent-bag { left: 253px; top: 60px; width: 175px; height: 315px; }
+.talent-stones { position: absolute; left: 9.5px; top: 6px; display: grid; grid-template-columns: repeat(4, 34px); gap: 4px 3px; }
+.talent-bag .pager { position: absolute; left: 9.5px; top: 279px; width: 150px; }

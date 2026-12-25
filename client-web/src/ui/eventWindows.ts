@@ -2,6 +2,7 @@
 import type { Session } from "../game/session.ts";
 import { AttendancePanel } from "./attendancePanel.ts";
 import { EvolutionPanel } from "./evolutionPanel.ts";
+import { TalentPanel } from "./talentPanel.ts";
 import { BundlePanel } from "./bundlePanel.ts";
 import { EnergyPanel } from "./energyPanel.ts";
 import { BossPanel } from "./bossPanel.ts";
@@ -20,6 +21,7 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
   const bundles = new BundlePanel(session, ui, tell);
   const quiz = new QuizPanel(session, ui, tell);
   const palaces = new StarMapPanel(session, ui, tell);
+  const talents = new TalentPanel(session, ui, tell);
   const windows: Readonly<Record<number, () => void>> = {
     29: () => evolution.show(0),
     19: () => vipShop.toggle(),
@@ -29,6 +31,7 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
     12: () => bundles.toggle(),
     28: () => energy.toggle(),
     65: () => attendance.toggle(),
+    35: () => talents.toggle(),
     16: () => quiz.toggle(),
   };
   return (id, name) => { const open = windows[id]; if (open) open(); else tell(`${name} chưa có trong bản mới.`); };
