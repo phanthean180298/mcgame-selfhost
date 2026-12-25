@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"mcgame-server/internal/domain/watch"
 	"mcgame-server/internal/presentation/rtmp/chatfmt"
 
 	"go.uber.org/zap"
@@ -63,6 +64,7 @@ type Connection struct {
 	openedAt                time.Time
 	walk                    walkState
 	calls                   callBudget
+	rhythm                  watch.Rhythm
 }
 
 type SessionContext struct {

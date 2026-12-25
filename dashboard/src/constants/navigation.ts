@@ -38,6 +38,22 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         ],
     },
     {
+        title: "An ninh",
+        items: [
+            {
+                title: "Cảnh báo",
+                description:
+                    "Nghi dùng công cụ, nhiều tài khoản cùng IP, và thư nhắc nhở",
+                href: "/dashboard/alerts",
+            },
+            {
+                title: "Địa chỉ IP",
+                description: "Tài khoản theo IP, danh sách bỏ qua, khóa có hạn",
+                href: "/dashboard/addresses",
+            },
+        ],
+    },
+    {
         title: "Sự kiện",
         items: [
             {

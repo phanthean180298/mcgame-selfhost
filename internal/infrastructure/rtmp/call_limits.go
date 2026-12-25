@@ -86,6 +86,7 @@ func (d *RPCDispatcher) checkRateLimit(conn *Connection, method string) error {
 	defer conn.mutex.Unlock()
 
 	now := time.Now()
+	conn.rhythm.Note(method, now)
 	if !conn.calls.allow(method, now) {
 		return pkgerrors.ErrRateLimited
 	}

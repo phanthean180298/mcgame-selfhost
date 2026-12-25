@@ -75,6 +75,13 @@ export const DASHBOARD_API_ENDPOINTS = {
     support: "/support",
     economyReport: (day: string) => `/economy/report?day=${day}`,
     gmLog: "/gm-log",
+    addresses: "/addresses",
+    addressAccounts: (address: string) =>
+        `/addresses/accounts?address=${encodeURIComponent(address)}`,
+    addressRule: (id: number) => `/addresses/rules/${id}`,
+    alerts: "/alerts",
+    alert: (id: number) => `/alerts/${id}`,
+    alertMails: "/alerts/mails",
     backup: "/backup",
     events: "/events",
     eventBoosts: "/events/boosts",

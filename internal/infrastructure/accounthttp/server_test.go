@@ -57,6 +57,7 @@ func post(t *testing.T, accounts *fakeAccounts, path, site string, form url.Valu
 	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	request.Header.Set("Sec-Fetch-Site", site)
 	request.Header.Set("X-Real-IP", "203.0.113.9")
+	request.RemoteAddr = "172.18.0.5:40000"
 	response := httptest.NewRecorder()
 	server.http.Handler.ServeHTTP(response, request)
 	return response

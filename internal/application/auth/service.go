@@ -26,6 +26,7 @@ type Service struct {
 	sessionRepo auth.SessionRepository
 	guard       *LoginGuard
 	history     LoginHistory
+	addresses   AddressBook
 	logger      *zap.Logger
 	checks      chan struct{}
 	passwords   *passwordMemory
@@ -33,6 +34,14 @@ type Service struct {
 
 type LoginHistory interface {
 	RecordLogin(ctx context.Context, username, ip string, successful bool, reason string) error
+}
+
+type AddressBook interface {
+	IsBlocked(ctx context.Context, address string) (bool, error)
+}
+
+func (s *Service) SetAddressBook(addresses AddressBook) {
+	s.addresses = addresses
 }
 
 func (s *Service) SetLoginGuard(guard *LoginGuard) {
@@ -99,6 +108,16 @@ func (s *Service) Login(ctx context.Context, req *LoginRequest) (*LoginResponse,
 }
 
 func (s *Service) Authenticate(ctx context.Context, req *LoginRequest) (*auth.Account, error) {
+	if s.addresses != nil {
+		blocked, err := s.addresses.IsBlocked(ctx, req.IPAddress)
+		if err != nil {
+			return nil, err
+		}
+		if blocked {
+			s.recordLogin(ctx, req, false, "address_blocked")
+			return nil, pkgerrors.ErrAddressBlocked
+		}
+	}
 	if s.guard != nil {
 		locked, err := s.guard.Locked(ctx, req.Username, req.IPAddress)
 		if err != nil {

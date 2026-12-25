@@ -8,7 +8,9 @@ import (
 
 	appaccount "mcgame-server/internal/application/account"
 	appauth "mcgame-server/internal/application/auth"
+	appmail "mcgame-server/internal/application/mail"
 	"mcgame-server/internal/application/playtime"
+	appwatch "mcgame-server/internal/application/watch"
 	domainauth "mcgame-server/internal/domain/auth"
 	"mcgame-server/internal/domain/identity"
 	"mcgame-server/internal/infrastructure/accounthttp"
@@ -54,6 +56,12 @@ var gatedMethods = map[string]string{
 	"tradeSetMoney":   "gold_transfer",
 	"auctionSearch":   "auction",
 	"closeAuction":    "auction",
+}
+
+func newWatch(book *postgres.WatchRepository, players *rtmp.Server, mails *appmail.Service, settings *store.Store, log *zap.Logger) *appwatch.Service {
+	return appwatch.NewService(book, players, mails, func() appwatch.Settings {
+		return appwatch.Settings{AddressAccounts: settings.AlertAccounts(), LongHours: settings.AlertLongHours(), Score: settings.AlertBotScore()}
+	}, log)
 }
 
 func newPlayTime(accounts *postgres.AccountRepository, vault *identity.Vault, players *rtmp.Server, settings *store.Store, log *zap.Logger) *playtime.Tracker {

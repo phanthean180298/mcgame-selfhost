@@ -1,6 +1,6 @@
 // Public account pages: register, reset password, change password, sign out everywhere, read your
 // data, close the account, and the legal documents.
-// Plain HTML forms without scripts. Only the nginx edge reaches this port, so X-Real-IP is trusted.
+// Plain HTML forms without scripts. X-Real-IP is believed only from our own network (clientaddr).
 // Cross-site posts are refused by http.CrossOriginProtection.
 package accounthttp
 
@@ -9,7 +9,6 @@ import (
 	"embed"
 	"errors"
 	"html/template"
-	"net"
 	"net/http"
 	"time"
 
@@ -120,15 +119,4 @@ func secureHeaders(next http.Handler) http.Handler {
 		r.Body = http.MaxBytesReader(w, r.Body, maxFormBytes)
 		next.ServeHTTP(w, r)
 	})
-}
-
-func clientIP(r *http.Request) string {
-	if ip := net.ParseIP(r.Header.Get("X-Real-IP")); ip != nil {
-		return ip.String()
-	}
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return ""
-	}
-	return host
 }

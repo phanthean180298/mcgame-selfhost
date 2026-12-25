@@ -15,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"mcgame-server/pkg/clientaddr"
 	"mcgame-server/internal/infrastructure/config"
 	"mcgame-server/internal/infrastructure/metrics"
 	"mcgame-server/internal/presentation/rtmp/chatfmt"
@@ -155,9 +156,7 @@ func (s *Server) Start() error {
 		listener = &proxyproto.Listener{
 			Listener:          raw,
 			ReadHeaderTimeout: 5 * time.Second,
-			ConnPolicy: func(opts proxyproto.ConnPolicyOptions) (proxyproto.Policy, error) {
-				return proxyproto.REQUIRE, nil
-			},
+			ConnPolicy:        proxyPolicy,
 		}
 	}
 	s.listener = listener
@@ -171,6 +170,13 @@ func (s *Server) Start() error {
 	go s.runStaleConnectionCleanup()
 
 	return s.rtmpServer.Serve(listener)
+}
+
+func proxyPolicy(opts proxyproto.ConnPolicyOptions) (proxyproto.Policy, error) {
+	if clientaddr.IsOurs(opts.Upstream.String()) {
+		return proxyproto.REQUIRE, nil
+	}
+	return proxyproto.REJECT, nil
 }
 
 func (s *Server) Stop() error {

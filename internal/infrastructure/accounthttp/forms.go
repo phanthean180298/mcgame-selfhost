@@ -10,6 +10,7 @@ import (
 
 	"mcgame-server/internal/application/account"
 	"mcgame-server/internal/domain/identity"
+	"mcgame-server/pkg/clientaddr"
 	pkgerrors "mcgame-server/pkg/errors"
 )
 
@@ -128,6 +129,7 @@ var problems = []struct {
 	{pkgerrors.ErrInvalidCredentials, http.StatusUnauthorized, "Sai tên tài khoản hoặc mật khẩu."},
 	{pkgerrors.ErrTooManyAttempts, http.StatusTooManyRequests, "Nhập sai quá nhiều lần. Hãy thử lại sau ít phút."},
 	{pkgerrors.ErrAccountBanned, http.StatusForbidden, "Tài khoản đang bị khóa."},
+	{pkgerrors.ErrAddressBlocked, http.StatusForbidden, "Địa chỉ mạng này đang bị tạm khóa. Hãy liên hệ bộ phận hỗ trợ."},
 }
 
 func (s *Server) render(w http.ResponseWriter, status int, v view) {
@@ -176,7 +178,7 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, view{Form: registerForm}, errRepeat)
 		return
 	}
-	token, err := s.accounts.StartRegistration(r.Context(), input, clientIP(r))
+	token, err := s.accounts.StartRegistration(r.Context(), input, clientaddr.OfRequest(r, true))
 	if err != nil {
 		s.fail(w, r, view{Form: registerForm}, err)
 		return
@@ -195,7 +197,7 @@ func (s *Server) confirmRegister(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) forgot(w http.ResponseWriter, r *http.Request) {
-	token, err := s.accounts.StartReset(r.Context(), r.PostFormValue("username"), r.PostFormValue("phone"), clientIP(r))
+	token, err := s.accounts.StartReset(r.Context(), r.PostFormValue("username"), r.PostFormValue("phone"), clientaddr.OfRequest(r, true))
 	if err != nil {
 		s.fail(w, r, view{Form: forgotForm}, err)
 		return
@@ -216,18 +218,18 @@ func (s *Server) changePassword(w http.ResponseWriter, r *http.Request) {
 	password := r.PostFormValue("new_password")
 	err := errRepeat
 	if password == r.PostFormValue("repeat") {
-		err = s.accounts.ChangePassword(r.Context(), r.PostFormValue("username"), r.PostFormValue("password"), password, clientIP(r))
+		err = s.accounts.ChangePassword(r.Context(), r.PostFormValue("username"), r.PostFormValue("password"), password, clientaddr.OfRequest(r, true))
 	}
 	s.finish(w, r, view{Form: passwordForm, Done: "Đã đổi mật khẩu và đăng xuất mọi thiết bị."}, err)
 }
 
 func (s *Server) signOut(w http.ResponseWriter, r *http.Request) {
-	err := s.accounts.SignOutEverywhere(r.Context(), r.PostFormValue("username"), r.PostFormValue("password"), clientIP(r))
+	err := s.accounts.SignOutEverywhere(r.Context(), r.PostFormValue("username"), r.PostFormValue("password"), clientaddr.OfRequest(r, true))
 	s.finish(w, r, view{Form: signOutForm, Done: "Đã đăng xuất mọi thiết bị."}, err)
 }
 
 func (s *Server) personalData(w http.ResponseWriter, r *http.Request) {
-	data, err := s.accounts.PersonalData(r.Context(), r.PostFormValue("username"), r.PostFormValue("password"), clientIP(r))
+	data, err := s.accounts.PersonalData(r.Context(), r.PostFormValue("username"), r.PostFormValue("password"), clientaddr.OfRequest(r, true))
 	if err != nil {
 		s.fail(w, r, view{Form: dataForm}, err)
 		return
@@ -240,7 +242,7 @@ func (s *Server) personalData(w http.ResponseWriter, r *http.Request) {
 func (s *Server) closeAccount(w http.ResponseWriter, r *http.Request) {
 	err := errNotSure
 	if r.PostFormValue("sure") != "" {
-		err = s.accounts.Close(r.Context(), r.PostFormValue("username"), r.PostFormValue("password"), clientIP(r))
+		err = s.accounts.Close(r.Context(), r.PostFormValue("username"), r.PostFormValue("password"), clientaddr.OfRequest(r, true))
 	}
 	s.finish(w, r, view{Form: closeForm, Done: "Đã đóng tài khoản."}, err)
 }

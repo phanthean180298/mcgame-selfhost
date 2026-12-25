@@ -24,6 +24,6 @@ func (s *Server) EndPlayTime(accountID string) {
 }
 
 func isShutOut(err error) bool {
-	return errors.Is(err, pkgerrors.ErrAccountBanned) || errors.Is(err, pkgerrors.ErrTooManyAttempts) ||
+	return errors.Is(err, pkgerrors.ErrAccountBanned) || errors.Is(err, pkgerrors.ErrAddressBlocked) || errors.Is(err, pkgerrors.ErrTooManyAttempts) ||
 		errors.Is(err, pkgerrors.ErrPlayTimeOver) || errors.Is(err, pkgerrors.ErrIdentityRequired)
 }

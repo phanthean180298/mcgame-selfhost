@@ -24,7 +24,7 @@ Requirements, articles and open legal questions: [table](../research/2026-12-23_
 ## Data rights
 
 - `/account/data`: JSON of everything tied to the account, password needed. `/account/close`: closed at once.
-- Erased 180 days after closing by the daily cleanup (`public.erase_closed_accounts`): identity, play time, sign-ins, support, chat, names. Ledgers stay, ids only. Backups keep the old state for up to 14 days more.
+- Erased 180 days after closing by the daily cleanup (`public.erase_closed_accounts`): identity, play time, sign-ins, alerts and warning mails, support, chat, names. Ledgers stay, ids only. Backups keep the old state for up to 14 days more.
 - Not built: correcting an identity, withdrawing consent without closing. Both go through support by hand.
 - Documents: `internal/infrastructure/accounthttp/documents/*.md`, shown with a draft notice. After the lawyer's changes: new `DocumentsVersion` in `internal/application/account/personal_data.go`, and remove the notice in `document.html`.
 

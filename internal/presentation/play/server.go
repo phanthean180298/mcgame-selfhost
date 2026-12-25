@@ -17,6 +17,7 @@ import (
 	"go.uber.org/zap"
 
 	"mcgame-server/internal/domain/combat"
+	"mcgame-server/pkg/clientaddr"
 	"mcgame-server/internal/infrastructure/config"
 	"mcgame-server/internal/infrastructure/rtmp"
 )
@@ -97,7 +98,7 @@ func (s *Server) Stop() {
 }
 
 func (s *Server) accept(w http.ResponseWriter, r *http.Request) {
-	ip := s.clientIP(r)
+	ip := clientaddr.OfRequest(r, s.config.TrustProxy)
 	if !s.reserve(ip) {
 		http.Error(w, "too many connections", http.StatusServiceUnavailable)
 		return
@@ -163,19 +164,6 @@ func (s *Server) read(ctx context.Context, socket *websocket.Conn, current *sess
 		return json.RawMessage("null"), nil
 	}
 	return raw, err
-}
-
-func (s *Server) clientIP(r *http.Request) string {
-	if s.config.TrustProxy {
-		if ip := net.ParseIP(r.Header.Get("X-Real-IP")); ip != nil {
-			return ip.String()
-		}
-	}
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return ""
-	}
-	return host
 }
 
 func (s *Server) reserve(ip string) bool {

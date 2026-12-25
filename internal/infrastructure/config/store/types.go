@@ -34,6 +34,9 @@ type snapshot struct {
 	IdentityRequired   bool
 	MinorDailyMinutes  int
 	AgeRating          string
+	AlertAccounts      int
+	AlertLongHours     int
+	AlertBotScore      int
 
 	ExpMultiplier       float64
 	DropMultiplier      float64
@@ -59,6 +62,9 @@ func defaultSnapshot() snapshot {
 		GlobalMaxPlayers:     0,
 		MinorDailyMinutes:    60,
 		AgeRating:            "16+",
+		AlertAccounts:        5,
+		AlertLongHours:       16,
+		AlertBotScore:        60,
 		ExpMultiplier:        1.0,
 		DropMultiplier:       1.0,
 		GoldMultiplier:       1.0,

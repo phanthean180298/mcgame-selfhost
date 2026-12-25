@@ -147,6 +147,9 @@ func (s *Store) LoginEnabled() bool              { return s.read().LoginEnabled 
 func (s *Store) AnnouncementBanner() string      { return s.read().AnnouncementBanner }
 func (s *Store) GlobalMaxPlayers() int           { return s.read().GlobalMaxPlayers }
 func (s *Store) IdentityRequired() bool          { return s.read().IdentityRequired }
+func (s *Store) AlertAccounts() int              { return s.read().AlertAccounts }
+func (s *Store) AlertLongHours() int             { return s.read().AlertLongHours }
+func (s *Store) AlertBotScore() int              { return s.read().AlertBotScore }
 func (s *Store) MinorDailyMinutes() int          { return s.read().MinorDailyMinutes }
 func (s *Store) AgeRating() string               { return s.read().AgeRating }
 func (s *Store) ScheduleBossEnabled() bool       { return s.read().ScheduleBossEnabled }
@@ -314,6 +317,9 @@ func (s *Store) refreshKV(ctx context.Context, table string) error {
 			snap.GlobalMaxPlayers = decodeInt(values["global_max_players"], defaults.GlobalMaxPlayers)
 			snap.IdentityRequired = decodeBool(values["identity_required"], defaults.IdentityRequired)
 			snap.MinorDailyMinutes = decodeInt(values["minor_daily_minutes"], defaults.MinorDailyMinutes)
+			snap.AlertAccounts = decodeInt(values["alert_address_accounts"], defaults.AlertAccounts)
+			snap.AlertLongHours = decodeInt(values["alert_long_hours"], defaults.AlertLongHours)
+			snap.AlertBotScore = decodeInt(values["alert_bot_score"], defaults.AlertBotScore)
 			snap.AgeRating = decodeString(values["age_rating"], defaults.AgeRating)
 		case TableGameTuning:
 			snap.ExpMultiplier = decodeFloat(values["exp_multiplier"], defaults.ExpMultiplier)
