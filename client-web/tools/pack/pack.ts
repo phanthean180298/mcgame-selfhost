@@ -103,7 +103,7 @@ async function saveSheet(page: Page, name: string, found: Read, exact = false): 
   const read = await fit(page, await sharpen(page, name, found));
   const { spots, files } = await drawPages(page, read.pictures);
   const at = new Map(read.pictures.map(({ id }, index) => [id, index]));
-  files.forEach((data, index) => save(`${name}.${index}.webp`, exact ? data : lighter(data)));
+  files.forEach((data, index) => save(`${name}.${index}.webp`, exact ? data : lighter(data, name.startsWith("sheets/effect/"))));
   save(`${name}.json`, JSON.stringify({
     rate: read.rate,
     foot: read.foot,

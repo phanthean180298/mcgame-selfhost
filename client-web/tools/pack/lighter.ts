@@ -4,7 +4,10 @@ import { mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, u
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const HOW = ["-quiet", "-m", "6", "-sharp_yuv", "-q", "82", "-alpha_q", "90"];
+const HOW = ["-quiet", "-m", "6", "-sharp_yuv"];
+/** Figures keep nearly exact clear edges. Skill effects are mostly glow, whose clear part weighs more than its colours: 75 is the lowest without rings in the glow. */
+const FIGURE = ["-q", "82", "-alpha_q", "90"];
+const EFFECT = ["-q", "78", "-alpha_q", "75"];
 const [START, CHUNK_HEAD] = [12, 8];
 /** Only pictures without loss are packed again, so running this twice never harms one. */
 export function isExact(data: Buffer): boolean {
@@ -20,13 +23,13 @@ export function isExact(data: Buffer): boolean {
 }
 
 /** The tighter bytes, or the same ones where nothing is won. */
-export function lighter(data: Buffer): Buffer {
+export function lighter(data: Buffer, isEffect = false): Buffer {
   if (!isExact(data)) return data;
   const folder = mkdtempSync(join(tmpdir(), "sheet-"));
   try {
     const [from, to] = [join(folder, "a.webp"), join(folder, "b.webp")];
     writeFileSync(from, data);
-    execFileSync("cwebp", [...HOW, from, "-o", to]);
+    execFileSync("cwebp", [...HOW, ...(isEffect ? EFFECT : FIGURE), from, "-o", to]);
     const made = readFileSync(to);
     return made.length < data.length ? made : data;
   } finally { rmSync(folder, { recursive: true, force: true }); }
@@ -39,7 +42,7 @@ export function packLighter(out: string, only: string | undefined): void {
   for (const name of names) {
     const path = join(folder, name);
     const [data, { atime, mtime }] = [readFileSync(path), statSync(path)];
-    const made = lighter(data);
+    const made = lighter(data, name.startsWith("effect/"));
     bytes[0] += data.length;
     bytes[1] += made.length;
     if (made === data) continue;
