@@ -1,5 +1,6 @@
 /** Tables, words and pictures of the event windows, cut out of the settings of the original program. One window is one entry. */
 import { packCourse } from "./courseTable.ts";
+import { packTrueSoul } from "./trueSoulTable.ts";
 import { packPointShops } from "./pointShops.ts";
 import { packGameRules } from "./gameRules.ts";
 import { packSeals } from "./sealTable.ts";
@@ -109,6 +110,7 @@ export function packEventTables(save: Save, share: Share): void {
   packSeals(save, share);
   packGameRules(save);
   packPointShops(save);
+  packTrueSoul(save, share);
   packCourse(save, share);
   packPetStones(save, share);
   packHearts(save, share);

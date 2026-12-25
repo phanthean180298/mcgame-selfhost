@@ -403,6 +403,7 @@ export async function pack(args: readonly string[]): Promise<void> {
     ...PLAYERS,
     ...EFFECT_CODES,
     ...SHAPES,
+    ...rowsOf("TBL_PRS_SHOW").map(({ resCode }) => resCode!),
     ...rowsOf("TBL_NPC").filter(({ posMapId }) => !only || ids.has(posMapId!)).map(({ resCode }) => resCode!),
     ...rowsOf("TBL_SCENEITEM_TEMPLATE").filter(({ id }) => things.has(id)).map(({ resCode }) => resCode!),
     ...rowsOf("TBL_CREATURE").filter(({ id }) => !only || roaming.has(id)).map(({ resCode }) => resCode!),

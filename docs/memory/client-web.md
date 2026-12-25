@@ -333,7 +333,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 22 | C.trường | `PVPRoomListPanel` | có | thread các bảng (là nút PK ở hàng dưới) | chưa làm |
 | 16 | Đố vui | `QuestioningPanel` | có | thread kiểm tra trang bị | xong |
 | 27 | Mê trận | `MazePanel` | có | thread kiểm tra trang bị | đang làm |
-| 13 | Kiếp nạn | `NineBossPanel` | có | thread kiểm tra trang bị | chưa làm |
+| 13 | Kiếp nạn | `NineBossPanel` | có | thread kiểm tra trang bị | xong (`src/ui/nineBossPanel.ts`); chưa thử đánh vì cần cấp 130; phần thưởng và cấp quái do máy chủ tự đặt |
 | 49 | Sổ ma thú | `BossDailyPanel` | có, trừ chiến đấu nhanh | thread kiểm tra chế tạo | xong, thiếu chiến đấu nhanh |
 | 14 | Thẻ bài | `CardGamePanel` | có | thread kiểm tra trang bị | chưa làm |
 | 79 | Tiêu trừ | `XiaochudasaiPanel` | có | thread kiểm tra trang bị | xong; hình các khối nằm trong tệp không có ở bản này nên tự vẽ; nút Shop mở shop đổi điểm số 6 |
@@ -356,7 +356,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 18 | Xủ quẻ | `PetSoulProductPanel` | có | thread thần thú | chưa làm |
 | 29 | Tiến hóa | `PetEvolutionPanel` | có | thread client | xong trang Tiến Hóa; sổ pet (`PetHandbook`) để mở mục chưa làm |
 | 35 | T.phú pet | `PetTalentPanel` | có | thread hover | xong: `talentPanel.ts`, `talentBag.ts`; hình và bảng số từ `node tools/pack/power.mjs` |
-| 58 | Hồn pet | `PRSPanel` | có | thread thần thú | chưa làm |
+| 58 | Hồn pet | `PRSPanel` | có | thread thần thú | xong (`src/ui/trueSoulPanel.ts`); đã thử thu thập miễn phí, thăng cấp cây, kích hoạt, hóa thân, đổi 3 mảnh; chưa thử thu thập bằng vàng và hóa thần đặc biệt; tỉ lệ thu thập do máy chủ tự đặt |
 | 71 | Linh thạch | `PetStonePanel` | có | thread thần thú | chưa làm |
 | 75 | Điêu khắc | `PetPVESystem` | có | thread thần thú | chưa làm |
 | 43 | R.luyện | `TrialsPassMainPanel` | gần đủ, thiếu `trialsTimerAward` | thread kiểm tra chế tạo | chưa làm |
