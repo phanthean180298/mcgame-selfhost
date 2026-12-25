@@ -1,6 +1,6 @@
 # Art Bible
 
-Quy chuẩn mỹ thuật rút ra từ file gốc. Ký hiệu và mã ảnh: xem [ASSET_INVENTORY.md](ASSET_INVENTORY.md).
+Mô tả mỹ thuật của **bản gốc**, rút ra từ file gốc. Nét vẽ mới cho nhân vật, NPC và quái: xem [REMASTER_GUIDELINES](REMASTER_GUIDELINES.md). Ký hiệu và mã ảnh: xem [ASSET_INVENTORY.md](ASSET_INVENTORY.md).
 
 ## 1. Bản sắc chung
 

@@ -6,7 +6,7 @@ Mỗi asset phải đạt hết phần bắt buộc. Các ngưỡng số là đ�
 
 - [ ] Nhận ra ngay khi đặt cạnh bản gốc, không cần đọc tên.
 - [ ] Đường bao chồng lên bản gốc: phần lệch dưới 5% diện tích.
-- [ ] Đúng điểm đặt chân, đúng hướng nhìn, đúng tỷ lệ đầu và thân.
+- [ ] Đúng điểm đặt chân, đúng hướng nhìn, đúng kích thước hiển thị.
 - [ ] Màu đúng **sau khi** áp mã màu của game; S và V trung bình lệch không quá 8 điểm.
 - [ ] Đủ các đặc điểm riêng ghi trong phiếu asset; không có đặc điểm mới.
 - [ ] Rõ ở cỡ thật trong game (nhân vật cao khoảng 75 đến 115 px), không chỉ đẹp khi phóng to.
@@ -14,6 +14,17 @@ Mỗi asset phải đạt hết phần bắt buộc. Các ngưỡng số là đ�
 - [ ] Đứng cạnh asset khác trong cùng cảnh không bị lệch phong cách hay mật độ chi tiết.
 - [ ] File gốc còn nguyên; bật lại được bản gốc.
 - [ ] Phan đã duyệt hình mẫu và duyệt trong game.
+
+## Thêm cho nhân vật, NPC và quái
+
+Nhóm này vẽ lại từ đầu, nên thay mục "đường bao lệch dưới 5%" ở trên bằng "nhận ra đúng dáng khi nhìn cạnh bản gốc", và không áp ngưỡng 8 điểm màu.
+
+- [ ] Mắt có tròng, đồng tử và đốm sáng; mũi và miệng tối giản.
+- [ ] Viền mảnh, màu đậm hơn của chính vùng đó, không đen tuyền.
+- [ ] Bóng 2 đến 3 tông, mép rõ, không chuyển màu kiểu bóng nhựa.
+- [ ] Ánh sáng từ trên bên trái.
+- [ ] Mặt và phụ kiện giống nhau giữa các khung.
+- [ ] Rõ mặt ở cỡ trong game, xem trên bản đồ thật.
 
 ## Thêm cho hoạt hình
 

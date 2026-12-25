@@ -10,11 +10,36 @@ Triết lý: **Same soul, better execution.** Mã ảnh: xem [ASSET_INVENTORY.md
 4. Làm trọn một bản đồ (cảnh, quái, NPC) trước khi sang bản đồ khác, để không lẫn hai phong cách.
 5. Bản gốc luôn còn và bật lại được bằng `?icons=goc`.
 
+## Nhân vật, NPC và quái: hướng mới
+
+Phan quyết định lúc 14:16 ngày 25/12/2026, ở luồng "Vẽ lại quái và bản đồ". Phần này **thay** các quy tắc cũ cho nhân vật, NPC và quái. Bảng, nút, icon và bản đồ không đổi hướng. Chưa có hình nào được duyệt.
+
+> Đừng đồ lại hay làm nét ảnh cũ. Hãy vẽ lại từ đầu, ảnh cũ chỉ để tham chiếu dáng, màu và đặc điểm nhận dạng.
+>
+> PHONG CÁCH: anime cute, kiểu game JRPG chibi
+> - Mắt to, có tròng, đồng tử và đốm sáng. Mũi, miệng tối giản.
+> - Viền mảnh, dùng màu đậm hơn của chính vùng đó, không dùng đen tuyền.
+> - Tô cel-shading 2-3 tông, bóng có mép rõ, không gradient bóng nhựa.
+> - Màu tươi, trong. Ánh sáng từ trên bên trái.
+>
+> KỸ THUẬT: giữ kích thước, số frame, điểm neo. Mặt và phụ kiện đồng nhất giữa các frame. Phải rõ mặt ở cỡ trong game.
+
+Mô tả riêng của Phan:
+
+- **NPC tóc tím (A Vũ):** giữ tóc đuôi ngựa, lọn tóc che một mắt, khăn xanh ngọc, áo nâu, giày vàng. Thần thái lạnh, bí ẩn, không cười kiểu mẫu.
+- **Nấm Xanh:** giữ mũ xanh đốm kem, thân hồng, ria cong, miệng há màu xanh lá. Mắt tròn to, đơn giản, không lông mi. Ria nằm gọn dưới mũi. Biểu cảm ông cụ non, ngơ ngác.
+
+Lỗi của bản trước theo lời Phan: "mặt giống clipart, viền đen quá dày, bóng như nhựa, mất chất riêng".
+
+Cách làm: một khung mỗi hình trước, hai phương án, chờ Phan chọn rồi mới làm tiếp.
+
+**Cần để ý:** trong các bản đồ gốc đã xem, bóng đổ về phía dưới bên trái, tức ánh sáng đến từ bên phải. Nhân vật theo hướng mới được chiếu từ bên trái. Khi xem mẫu nên đặt hình lên bản đồ thật để biết có lệch không.
+
 ## Theo từng nhóm
 
 | Nhóm | Làm | Không làm |
 |---|---|---|
-| Nhân vật, quái | tăng độ nét, sạch viền, giữ khối dựng 3D mềm | đổi dáng, thêm vũ khí hay phụ kiện không có trong hình gốc |
+| Nhân vật, NPC, quái | vẽ lại từ đầu theo hướng mới ở trên | mất dáng, màu hay đặc điểm nhận dạng; thêm vũ khí hay phụ kiện không có trong hình gốc |
 | Cảnh | vẽ lại vật liệu, giữ bố cục và hướng bóng | dời nhà, đổi lối đi, đổi sông |
 | Giao diện | nét hơn, chữ rõ hơn | nền đục tối, dời các cụm chính |
 | Icon vật phẩm | tăng độ phân giải, giữ hình | đổi biểu tượng |
@@ -30,7 +55,7 @@ Triết lý: **Same soul, better execution.** Mã ảnh: xem [ASSET_INVENTORY.md
 
 ## Tuyệt đối tránh
 
-- Đổi phong cách: anime, tả thực, chibi hơn, vector phẳng, 3D thời gian thực.
+- Đổi phong cách: tả thực, vector phẳng, 3D thời gian thực. Anime và chibi chỉ dùng cho nhân vật, NPC và quái, không dùng cho cảnh, bảng hay icon.
 - Lạm dụng gradient, bloom, glow, hạt.
 - Thêm chi tiết chỉ để trông phức tạp.
 - Coi nhiễu JPEG và răng cưa là phong cách.

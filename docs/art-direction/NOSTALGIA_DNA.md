@@ -20,6 +20,8 @@ Nghĩa là: icon nút quay về bộ gốc và được làm nét; bảng biểu
 4. Nút Shop vàng tròn lớn ở góc phải (G03).
 5. Vòng hoa văn xanh khi vào trận (R20).
 
+Từ 14:16 ngày 25/12/2026, nhân vật, NPC và quái được vẽ lại từ đầu theo kiểu anime chibi, xem [REMASTER_GUIDELINES](REMASTER_GUIDELINES.md). Dáng, màu và đặc điểm nhận dạng vẫn phải giữ.
+
 ## LOCKED: bắt buộc giữ nguyên
 
 | Yếu tố | Vì sao | Ảnh |
@@ -27,7 +29,7 @@ Nghĩa là: icon nút quay về bộ gốc và được làm nét; bảng biểu
 | Bố cục từng bản đồ: lối đi, sông, vị trí nhà | người chơi nhớ đường; tọa độ và điểm NPC cũng dựa vào nó | G01, S01 |
 | Góc nhìn chéo từ trên xuống | đổi là thành game khác | G01 |
 | Dáng ngoài của từng nhân vật, quái | nhận ra ở cỡ dưới 100 px | G10, G11 |
-| Tỷ lệ khoảng 3 đến 3,5 đầu, giày to | nét riêng của nhân vật | G11 |
+| Kích thước hiển thị, điểm đặt chân, giày to | nét riêng của nhân vật; tỷ lệ đầu có thể đổi theo kiểu chibi nếu Phan chọn | G11 |
 | Màu của quái **sau khi áp mã màu** | Nấm Xanh là xanh dương | G12, R22 |
 | Đặc điểm riêng: áo sọc của Thỏ, chấm trắng của nấm | dấu hiệu nhận dạng | G11, R21 |
 | Màu tóc và màu áo chính của nhân vật | như trên | G04, G10 |
@@ -42,7 +44,6 @@ Nghĩa là: icon nút quay về bộ gốc và được làm nét; bảng biểu
 
 | Yếu tố | Nâng cấp | Không vượt quá |
 |---|---|---|
-| Độ nét nhân vật, quái | vẽ lại ở cỡ lớn hơn | giữ dáng, màu, khối sáng tối |
 | Mặt đất, nước, lá | thêm chi tiết, giảm lặp vân | không đổi bố cục, không tối đi |
 | Nhà cửa | rõ vật liệu và cạnh | giữ khối, vị trí, màu mái |
 | Nút và khung | vẽ lại nét, chữ rõ | giữ xanh ngọc, chữ vàng |
@@ -55,6 +56,7 @@ Nghĩa là: icon nút quay về bộ gốc và được làm nét; bảng biểu
 
 | Yếu tố | Tình trạng |
 |---|---|
+| Nét vẽ nhân vật, NPC, quái | anime chibi, vẽ lại từ đầu; chờ Phan chọn mẫu |
 | Khung bảng, nút, tab, ô vật phẩm | Phan đã duyệt kiểu mới: kính xanh, nút xanh ngọc chữ vàng |
 | Màn đăng nhập, chọn nhân vật | đang ở luồng việc riêng |
 | Tranh bản đồ thế giới | giữ vị trí địa danh, vẽ lại tranh |

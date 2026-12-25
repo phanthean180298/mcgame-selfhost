@@ -69,6 +69,8 @@ Cả hai xuất từ cùng một hình nguồn, cùng tên khung, chỉ khác t�
 
 ## Công cụ: cần quyết định
 
+Cách phóng to và làm sạch **không còn dùng** cho nhân vật, NPC và quái (Phan, 14:16 ngày 25/12/2026); vẫn dùng được cho icon.
+
 Tôi vẽ được hình bằng mã (khung, nút, icon). Tôi **không có** công cụ vẽ tranh chi tiết như cảnh vật hay nhân vật dựng khối. Hai cách khả thi:
 
 | Cách | Hợp với | Lưu ý |
