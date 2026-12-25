@@ -337,7 +337,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 49 | Sổ ma thú | `BossDailyPanel` | có, trừ chiến đấu nhanh | thread kiểm tra chế tạo | xong, thiếu chiến đấu nhanh |
 | 14 | Thẻ bài | `CardGamePanel` | có | thread kiểm tra trang bị | chưa làm |
 | 79 | Tiêu trừ | `XiaochudasaiPanel` | có | thread kiểm tra trang bị | xong; hình các khối nằm trong tệp không có ở bản này nên tự vẽ; nút Shop mở shop đổi điểm số 6 |
-| 80 | Khóa học | `texunkecheng` | có | thread kiểm tra trang bị | chưa làm |
+| 80 | Khóa học | `texunkecheng` | có | thread kiểm tra trang bị | xong (`src/ui/coursePanel.ts`), đã mua khóa cao cấp, mua exp và nhận thưởng thử |
 | 81 | Ảo ma | `XiulianshiPanel` | có | thread kiểm tra chế tạo | chưa làm |
 | 59 | Bí cảnh | `SecretTreasureHuntPanel` | có | thread kiểm tra chế tạo | xong, xem `secret-realm.md` |
 | 63 | Đại tiệc | `AnniversaryPanel` | có | thread kiểm tra chế tạo | chưa làm |

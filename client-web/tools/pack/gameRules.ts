@@ -3,7 +3,7 @@ import type { GameRules } from "../../src/game/gems.ts";
 import { language, type Save } from "./eventParts.ts";
 
 const PIECE = /"((?:[^"\\]|\\.)*)"/g;
-function rulesAt(source: string, name: string, at: number): string {
+export function rulesAt(source: string, name: string, at: number): string {
   const found = [...source.matchAll(new RegExp(`\\b${name}\\[${at}\\] = (.*);`, "g"))].at(-1)?.[1];
   if (!found) throw new Error(`${name}[${at}] is not in Language.as`);
   return [...found.matchAll(PIECE)].map(([, piece]) => piece).join("").replace(/<[^>]*>/g, "").replace(/\\n|\\r/g, "\n").replace(/\\(.)/g, "$1").trim();

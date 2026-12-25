@@ -1,0 +1,11 @@
+.course-rules { margin: 0; overflow-y: auto; white-space: pre-line; font-size: calc(11 * var(--d)); line-height: 1.4; }
+.course-banner, .course-lock, .course-step, .course-goal { background: center / 100% 100% no-repeat; }
+.course-row { display: flex; gap: calc(8 * var(--d)); overflow-x: auto; scrollbar-width: thin; }
+.course-step { position: relative; flex: none; width: calc(62 * var(--d)); height: calc(171 * var(--d)); }
+.course-step .line { text-shadow: var(--outline); }
+.course-step.now .line { color: #ffd700; }
+.course-step .slot.taken { opacity: .45; }
+.course-lock { pointer-events: auto; }
+.course-goal { border-radius: 6px; background-color: rgb(4 30 50 / .38); box-shadow: inset 0 0 0 1px rgb(120 210 230 / .4); }
+.course-goal.special { box-shadow: none; }
+.course-goals { overflow-y: auto; }

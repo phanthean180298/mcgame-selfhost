@@ -19,6 +19,7 @@ import { PetStonePanel } from "./petStonePanel.ts";
 import { ExplorerPanel } from "./explorerPanel.ts";
 import { KyLinhPanel } from "./kyLinhPanel.ts";
 import { SealPanel } from "./sealPanel.ts";
+import { CoursePanel } from "./coursePanel.ts";
 import { ContestPanel } from "./contestPanel.ts";
 import { RealmPanel } from "./realmPanel.ts";
 import { CarvingPanel } from "./carvingPanel.ts";
@@ -50,6 +51,7 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
   const spirits = new SpiritPanel(session, ui, tell);
   const kyLinh = new KyLinhPanel(session, ui, tell, openShop);
   const seals = new SealPanel(session, ui, tell, openShop);
+  const course = new CoursePanel(session, ui, tell);
   const contest = new ContestPanel(session, ui, tell);
   const realm = new RealmPanel(session, ui, tell);
   const carvings = new CarvingPanel(session, ui, tell);
@@ -82,6 +84,7 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
     68: () => kyLinh.toggle(),
     39: () => seals.toggle(),
     79: () => contest.toggle(),
+    80: () => course.toggle(),
     59: () => realm.toggle(),
     75: () => carvings.toggle(),
     14: () => cards.toggle(),
