@@ -42,18 +42,6 @@ func (h *Handler) UnlockMoney(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	return true, nil
 }
 
-func (h *Handler) UpdateLimit(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	h.logger.Info("UpdateLimit called", zap.Uint32("conn_id", ctx.ConnID))
-
-	charID, _ := strconv.ParseInt(ctx.CharacterID, 10, 64)
-	res, err := h.shopService.GetUpdateLimit(ctx.Context, charID)
-	if err != nil {
-		return nil, err
-	}
-
-	return res, nil
-}
-
 func (h *Handler) GetShopAwardStr(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
 	h.logger.Info("GetShopAwardStr called", zap.Uint32("conn_id", ctx.ConnID))
 

@@ -107,27 +107,6 @@ func (h *Handler) BuySystemItemClient(ctx *rtmp.RPCContext, args []interface{}) 
 	return nil, nil
 }
 
-func (h *Handler) ExchangeItem(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	h.logger.Info("ExchangeItem called", zap.Uint32("conn_id", ctx.ConnID), zap.Any("args", args))
-	if len(args) < 2 {
-		return nil, nil
-	}
-
-	creditID, _ := args[0].(string)
-	amount := parseIntVal(args[1])
-	charID, _ := strconv.ParseInt(ctx.CharacterID, 10, 64)
-
-	res, err := h.shopService.ExchangeItem(ctx.Context, charID, creditID, amount)
-	if err != nil {
-		return nil, err
-	}
-
-	_ = ctx.Connection.SendCallback("onAddItem", res.ItemData)
-	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"cbM": res.NewPoints})
-
-	return 1, nil
-}
-
 func (h *Handler) RepairAll(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
 	h.logger.Info("RepairAll called", zap.Uint32("conn_id", ctx.ConnID), zap.Any("args", args))
 	repairType := 2

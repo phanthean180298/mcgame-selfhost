@@ -1,4 +1,5 @@
 // Currency and items handed to one online player in a single step, by mail, gift code or reward.
+// PointCost is what the player pays for it, in points of the kind PointType; Points is what is left of them.
 package grant
 
 import (
@@ -19,12 +20,16 @@ type Assets struct {
 	Money       int64
 	Gold        int64
 	Items       []*item.Item
+	PointType   int
+	PointCost   int64
 }
 
 type Outcome struct {
 	Items []*item.Item
 	Money int64
 	Gold  int64
+
+	Points int64
 }
 
 type StoreFunc func(ctx context.Context, items []*item.Item) error

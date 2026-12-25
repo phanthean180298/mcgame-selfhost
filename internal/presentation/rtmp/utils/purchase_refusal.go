@@ -11,6 +11,7 @@ const purchaseFailed = "Mua thất bại"
 
 var purchaseReasons = [...]struct{ english, vietnamese string }{
 	{"inventory full", "túi đã đầy"},
+	{"the bag has no room", "túi đã đầy"},
 	{"not enough gold bind", "không đủ vàng khóa"},
 	{"not enough gold bound", "không đủ vàng khóa"},
 	{"not enough gold", "không đủ vàng"},

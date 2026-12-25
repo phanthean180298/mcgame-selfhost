@@ -106,3 +106,24 @@ func TestFreeBagSlots_StopsAtTheBagsThePlayerOwns(t *testing.T) {
 		t.Fatalf("free slots = %v, want 1 to 29", free)
 	}
 }
+
+func TestGrant_TakesPointsOnlyWhenTheDatabaseDid(t *testing.T) {
+	cache, data := newGrantPlayer(t, 1)
+	data.Character.Xcds2403p = 500
+	assets := grant.Assets{CharacterID: 1, Items: newStacks(1), PointType: character.CurrencyXcds2403p, PointCost: 120}
+	refused := errors.New("refused")
+	if _, err := cache.Grant(context.Background(), assets, func(context.Context, []*item.Item) error { return refused }); !errors.Is(err, refused) {
+		t.Fatalf("got %v", err)
+	}
+	if data.Character.Xcds2403p != 500 {
+		t.Fatalf("a refused purchase took points: %d", data.Character.Xcds2403p)
+	}
+	outcome, err := cache.Grant(context.Background(), assets, func(_ context.Context, items []*item.Item) error { items[0].ID = 100; return nil })
+	if err != nil || outcome.Points != 380 || data.Character.Xcds2403p != 380 {
+		t.Fatalf("outcome %+v, points %d, %v", outcome, data.Character.Xcds2403p, err)
+	}
+	assets.PointType = -1
+	if _, err := cache.Grant(context.Background(), assets, func(context.Context, []*item.Item) error { return nil }); !errors.Is(err, grant.ErrInvalid) {
+		t.Fatalf("unknown points: %v", err)
+	}
+}

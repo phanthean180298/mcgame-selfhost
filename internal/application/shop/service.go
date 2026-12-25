@@ -32,12 +32,13 @@ type ShopService interface {
 	SellItem(ctx context.Context, characterID int64, inventoryItemID int64, confirmed bool) (*SellResult, error)
 	Quote(it *pkgitem.Item) (SellQuote, error)
 	SetSales(keeper AssetKeeper, store grant.SaleStore)
-	ExchangeItem(ctx context.Context, characterID int64, creditID string, amount int) (*ExchangeResult, error)
+	ExchangeItem(ctx context.Context, characterID int64, creditID int, amount int) (*ExchangeResult, error)
 	RepairItems(ctx context.Context, characterID int64, repairType int) (*RepairResult, error)
 	GetUpdateLimit(ctx context.Context, characterID int64) (*UpdateLimitResult, error)
 	GetShopAwardStr(ctx context.Context, characterID int64) (string, error)
 	ChangeMoneyType(ctx context.Context, characterID int64, moneyType int) (*ChangeMoneyTypeResult, error)
 	SetCharacterRepository(repo character.Repository)
+	SetCredit(granter Granter, store CreditStore)
 	SetGameDataManager(mgr *gamedata.Manager)
 	SetItemService(svc *item.Service)
 	SetVIPShopRepository(repo VIPShopRepository)
@@ -54,6 +55,8 @@ type shopService struct {
 	vipDynamic  []vipShopDynamicEntry
 	keeper      AssetKeeper
 	saleStore   grant.SaleStore
+	granter     Granter
+	creditStore CreditStore
 	silverMu    sync.Mutex
 	silverAt    int64
 	silver      map[saleKey]int64
@@ -463,17 +466,6 @@ func (s *shopService) BuySystemItem(ctx context.Context, characterID int64, shop
 	}, nil
 }
 
-func (s *shopService) ExchangeItem(ctx context.Context, characterID int64, creditID string, amount int) (*ExchangeResult, error) {
-	// Mock: assume exchange is successful
-	return &ExchangeResult{
-		NewPoints: 500,
-		ItemData: map[string]interface{}{
-			"t": 19,   // TBL_EQUIPT_TEMPLATE
-			"i": 2001, // Mock equipment ID
-		},
-	}, nil
-}
-
 func (s *shopService) RepairItems(ctx context.Context, characterID int64, repairType int) (*RepairResult, error) {
 	if s.itemService == nil {
 		return nil, errors.New("item service not initialized")
@@ -489,33 +481,6 @@ func (s *shopService) RepairItems(ctx context.Context, characterID int64, repair
 	}, nil
 }
 
-func (s *shopService) GetUpdateLimit(ctx context.Context, characterID int64) (*UpdateLimitResult, error) {
-	// FLOW XỬ LÝ BUSINESS LOGIC:
-	// 1. Xác định các mốc thời gian:
-	//    - Hôm nay (00:00:00 đến hiện tại)
-	//    - Tuần này (Thứ 2 đến hiện tại)
-	//    - Tháng này (Ngày 1 đến hiện tại)
-	// 2. Truy vấn Database (bảng log giao dịch/mua sắm):
-	//    - SELECT credit_id, SUM(amount) FROM shop_logs
-	//      WHERE character_id = ? AND time >= [Mốc thời gian]
-	//      GROUP BY credit_id
-	// 3. Phân loại kết quả vào các Map (DayDict, WeekDict, MonthDict, TotalDict).
-	// 4. Client sẽ dùng dữ liệu này trừ đi giới hạn trong cấu hình TBL_CREDIT để hiển thị số lượng còn lại.
-
-	// Mock: Giả lập một vài dữ liệu để Client hiển thị
-	return &UpdateLimitResult{
-		// Ví dụ: Vật phẩm 'item_1' hôm nay đã mua 2 cái
-		DayDict: map[string]int{
-			"1": 2, // '1' là creditID (giả định)
-		},
-		// Ví dụ: Vật phẩm 'item_2' tuần này đã mua 5 cái
-		WeekDict: map[string]int{
-			"2": 5,
-		},
-		MonthDict: make(map[string]int),
-		TotalDict: make(map[string]int),
-	}, nil
-}
 func (s *shopService) GetShopAwardStr(ctx context.Context, characterID int64) (string, error) {
 	// GetShopAwardStr returns a string description of shop awards/rewards
 	// Used in SystemShopTrolleyPanel to display award information

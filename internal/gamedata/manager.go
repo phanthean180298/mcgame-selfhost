@@ -209,6 +209,10 @@ func (m *Manager) GetShop(id int) *models.ShopTemplate {
 	return m.cache.GetShop(id)
 }
 
+func (m *Manager) GetCredit(id int) *models.CreditTemplate {
+	return m.cache.GetCredit(id)
+}
+
 func (m *Manager) GetShopSlot(id int) *models.ShopSlotTemplate {
 	return m.cache.GetShopSlot(id)
 }

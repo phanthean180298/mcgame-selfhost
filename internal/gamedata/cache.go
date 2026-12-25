@@ -1232,6 +1232,12 @@ func (c *Cache) GetShop(id int) *models.ShopTemplate {
 	return c.shops[id]
 }
 
+func (c *Cache) GetCredit(id int) *models.CreditTemplate {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.credits[id]
+}
+
 func (c *Cache) GetShopSlot(id int) *models.ShopSlotTemplate {
 	c.mu.RLock()
 	defer c.mu.RUnlock()

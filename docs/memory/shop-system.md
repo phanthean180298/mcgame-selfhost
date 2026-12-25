@@ -47,3 +47,10 @@ This keeps immediate shop updates aligned with later `bagSort` results and prese
 - `shopPrices(shop)` or `shopPrices([slot, ...])` (at most 500) answers `{goods: {"<slot>": [[kind, amount], ...]}, closed: [slot, ...]}`. Kinds are those of `client-web/src/game/shop.ts`: -1 silver, -2 gold, above zero a special currency. `closed` also holds slots that nobody can buy, such as unknown ids. Shop 99 (VIP) answers empty; it has its own call with prices from the server.
 - `buyAmountItemClient`, `buyItemClient` and `buySystemItemClient` take that price list (price of one piece) as a third argument; a cart line is `[slot, amount, prices]`. An old price is refused before anything is paid: `onRedMsg` "Mua thất bại: giá vừa thay đổi, hãy xem lại giá mới.", the cart answers `{success: false, items: [], message}` with the same text. Without a list the purchase works as before.
 - Code: `internal/application/shop/live_price.go`.
+
+## Point shops, TBL_CREDIT (2026-12-26)
+
+- Nine shops where goods are taken for points (Kết Tinh Trí Thạch, Dũng Khí, Anh Hùng, Sinh Nhật, Kẹo Noel, Đại Tiêu Trừ, Khóa Học, Kho Báu Đại Mạc, Lễ Hội). Opened with `openShopById`. Until 26 December 2026 the server only pretended: every exchange gave nothing and set the Achilles medals to 500.
+- `exchangeItem(credit, amount)` calls `player.buy_credit_good`: price, points, limit and goods in one transaction, a row in `player.credit_purchases`, then memory follows (`PlayerCache.Grant` with `PointType` and `PointCost`). It answers the counts of the same kind of limit; a refusal is a red note without an answer. `updateLimit` answers the four counts.
+- Limits: 1 a day, 2 a week from Monday, 3 a calendar month, 4 for ever, all in Vietnamese time, for one character. Text of the original: "Giới hạn đổi mỗi người".
+- Which points a shop takes: `creditShopPoints` in `internal/application/shop/credit.go`. The server keeps no points `dmbk2509p` (shop 8) and `tkyyhpointV2` (shop 9), so both refuse.

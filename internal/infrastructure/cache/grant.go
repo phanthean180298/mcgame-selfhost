@@ -2,13 +2,14 @@
 //
 // The player's save is locked and flushed, bag slots are chosen, store writes everything in one
 // transaction and fills in the item ids, then memory gets the same change. When store refuses,
-// memory is untouched. The write does not stop halfway when the player disconnects.
+// memory is untouched. Points paid for the grant were taken by store too, so memory only follows. The write does not stop halfway when the player disconnects.
 package cache
 
 import (
 	"context"
 	"time"
 
+	"mcgame-server/internal/domain/character"
 	"mcgame-server/internal/domain/grant"
 	"mcgame-server/internal/domain/item"
 )
@@ -16,7 +17,8 @@ import (
 const grantTimeout = 10 * time.Second
 
 func (c *PlayerCache) Grant(ctx context.Context, assets grant.Assets, store grant.StoreFunc) (*grant.Outcome, error) {
-	if assets.Money < 0 || assets.Gold < 0 {
+	points, isPointKind := character.LookupGameKVAccessor(assets.PointType)
+	if assets.Money < 0 || assets.Gold < 0 || assets.PointCost < 0 || (assets.PointCost > 0 && !isPointKind) {
 		return nil, grant.ErrInvalid
 	}
 	data := c.GetPlayer(assets.CharacterID)
@@ -42,6 +44,7 @@ func (c *PlayerCache) Grant(ctx context.Context, assets grant.Assets, store gran
 		return nil, err
 	}
 
+	left := data.payPoints(points, assets.PointCost)
 	received := data.receiveGrant(placed, assets.Money, assets.Gold)
 	if c.warmLoader != nil {
 		for _, it := range received {
@@ -49,7 +52,7 @@ func (c *PlayerCache) Grant(ctx context.Context, assets grant.Assets, store gran
 		}
 	}
 	wallet := data.tradeCurrency()
-	return &grant.Outcome{Items: received, Money: wallet.Money, Gold: wallet.Gold}, nil
+	return &grant.Outcome{Items: received, Money: wallet.Money, Gold: wallet.Gold, Points: left}, nil
 }
 
 func (p *PlayerData) placeInBag(items []*item.Item) ([]*item.Item, error) {
@@ -80,4 +83,15 @@ func (p *PlayerData) receiveGrant(items []*item.Item, money int64, gold int64) [
 		moves = append(moves, TradeItemMove{ItemID: it.ID, Slot: it.SlotIndex})
 	}
 	return p.receiveTrade(items, moves, money, gold)
+}
+
+func (p *PlayerData) payPoints(points character.CurrencyAccessor, cost int64) int64 {
+	if cost == 0 {
+		return 0
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	left := max(points.Get(p.Character)-cost, 0)
+	points.Set(p.Character, left)
+	return left
 }

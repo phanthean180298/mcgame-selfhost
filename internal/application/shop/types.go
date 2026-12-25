@@ -24,12 +24,6 @@ type SellResult struct {
 	NewMoneyBind int64
 }
 
-// ExchangeResult contains the result of an item exchange
-type ExchangeResult struct {
-	NewPoints int                    `json:"newPoints"`
-	ItemData  map[string]interface{} `json:"itemData"`
-}
-
 // RepairResult contains the result of repairing items
 type RepairResult struct {
 	NewMoney int64 `json:"newMoney"`
