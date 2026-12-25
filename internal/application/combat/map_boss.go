@@ -75,11 +75,10 @@ func NPCTroop(data *gamedata.Manager, nid int) []NPCTemplateData {
 		if level <= 0 {
 			level = defaultTroopLevel
 		}
-		member := CalculateCreatureStats(creature, level)
+		member := WildCreatureStats(creature, level, int(row.BossFlag))
 		member.ID = cid
 		member.Exp = int(row.Exp)
 		member.ExpMulti = row.ExpMulti
-		member.BossFlag = int(row.BossFlag)
 		if member.Name == "" {
 			member.Name = fmt.Sprintf("Boss #%d", cid)
 		}

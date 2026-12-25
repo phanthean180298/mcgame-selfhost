@@ -312,10 +312,9 @@ func (s *Service) BuildCreatureTemplateForCharacter(ctx context.Context, charID 
 			level = 10
 		}
 
-		template := CalculateCreatureStats(creatureTemplate, level)
+		template := WildCreatureStats(creatureTemplate, level, int(mc.BossFlag))
 		template.Exp = int(mc.Exp)
 		template.ExpMulti = mc.ExpMulti
-		template.BossFlag = int(mc.BossFlag)
 		template.WithCloud = int(mc.WithCloud)
 		return template, nil
 	}

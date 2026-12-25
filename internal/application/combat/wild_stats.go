@@ -1,9 +1,12 @@
-// Health of the ordinary monsters of the maps. The data gives a creature its stamina and "life", a share of
-// 10000: 3500 for nearly all. The level counts as it does for a pet of the same kind, one point of every stat a
-// level, and life takes its share of that. The first Go server multiplied by level x level x level / 1000, a rule
-// of its own that gave 21,000 HP at level 60 and 270,000 at level 100. That a
-// monster grows as a pet does is a reading of the data, not a rule found in a source. Other stats stay, and no
-// monster gets more than it had. Bosses, quest fights, towers and mazes keep their numbers.
+// Health of the monsters of the maps, ordinary ones and strong ones (boss flag 2), the helpers of map bosses too. Bosses (flag 1),
+// towers and mazes keep the older rule of level x level x level / 1000.
+// Source: the list of wild bosses players of the original wrote down in January 2010, 22 names with level and
+// health (http://www.lequ.com/mlxt/201001/486.html, the same at forum.gamer.com.tw/Co.php?bsn=17359&sn=1448), and
+// the guide of the tree hole of December 2010, which gives its two strong monsters 9000 and 11000 and its boss
+// 100000 at any level (http://www.lequ.com/mlxt/201012/9994.html).
+// publishedLife holds those that are surely the same creature. For all others the stamina, its talent and "life"
+// of the data are multiplied by 0.4 for each level: up to level 65 most of the list lies within a factor of
+// two of that. No list of ordinary monsters was found, so for them the rule is a reading.
 package combat
 
 import (
@@ -11,21 +14,48 @@ import (
 	"mcgame-server/internal/gamedata/models"
 )
 
+const (
+	strongMonsterFlag   = 2
+	wildGrowthPerLevel  = 0.4
+	wildGrowthAtLowest  = 1.0
+	treeHoleBossID      = 344
+	treeHoleBossMapFlag = 1
+)
+
+var publishedLife = map[int]int{
+	181: 1484, 202: 2686, 203: 3874, 184: 6442, 200: 4953, 187: 7435, 185: 9614, 189: 14689, 193: 12275,
+	194: 21421, 195: 23935, 196: 38462, 270: 58600, 294: 66000, 340: 11000, 341: 9000, treeHoleBossID: 100000,
+}
+
 func WildCreatureStats(creature *models.CreatureTemplate, level, bossFlag int) NPCTemplateData {
 	template := CalculateCreatureStats(creature, level)
 	template.BossFlag = bossFlag
-	if bossFlag == 0 {
-		template.Life = min(template.Life, wildLife(creature, level))
+	isTreeHoleBoss := int(creature.ID) == treeHoleBossID && bossFlag == treeHoleBossMapFlag
+	if bossFlag != 0 && bossFlag != strongMonsterFlag && !isTreeHoleBoss {
+		return template
 	}
+	life, mana := wildPools(creature, level)
+	template.MaxMP = min(template.MaxMP, mana)
+	if published, ok := publishedLife[int(creature.ID)]; ok {
+		template.Life = published
+		return template
+	}
+	template.Life = min(template.Life, life)
 	return template
 }
 
-func wildLife(creature *models.CreatureTemplate, level int) int {
-	grown := stats.BuildBaseStats(stats.Profile{
-		SeedHP:      creatureSeedHP,
-		GrowthScale: max(1.0, creature.GrowBase),
-		Stamina:     creature.AttStamina + float64(max(0, level-1)),
-		AptStamina:  creature.AptStamina,
+func wildPools(creature *models.CreatureTemplate, level int) (life, mana int) {
+	base := stats.BuildBaseStats(stats.Profile{
+		SeedHP:          creatureSeedHP,
+		SeedMP:          creatureSeedMP,
+		GrowthScale:     max(1.0, creature.GrowBase),
+		Stamina:         creature.AttStamina,
+		AptStamina:      creature.AptStamina,
+		Intelligence:    creature.AttIntelligence,
+		AptIntelligence: creature.AptIntelligence,
+		Energy:          creature.AttEnergy,
+		AptEnergy:       creature.AptEnergy,
 	})
-	return stats.ApplyLifePercent(grown.MaxHP, creature.Life)
+	growth := max(wildGrowthAtLowest, wildGrowthPerLevel*float64(level))
+	return stats.ApplyLifePercent(int(float64(base.MaxHP)*growth), creature.Life), int(float64(base.MaxMP) * growth)
 }

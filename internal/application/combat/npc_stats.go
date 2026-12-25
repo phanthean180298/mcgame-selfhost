@@ -13,7 +13,10 @@ import (
 	"mcgame-server/internal/gamedata/models"
 )
 
-const creatureSeedHP = 50
+const (
+	creatureSeedHP = 50
+	creatureSeedMP = 20
+)
 
 type NPCTemplateData struct {
 	ID           int
@@ -118,7 +121,7 @@ func maxInt(a, b int) int {
 func CalculateCreatureStats(creature *models.CreatureTemplate, level int) NPCTemplateData {
 	profile := stats.Profile{
 		SeedHP:          creatureSeedHP,
-		SeedMP:          20,
+		SeedMP:          creatureSeedMP,
 		SeedHit:         100,
 		SeedSpeed:       100,
 		GrowthScale:     max(1.0, creature.GrowBase),

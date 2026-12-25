@@ -96,7 +96,7 @@ Tự đặt, không có nguồn:
 | Dao động | 90% đến 110% | `damage.go` |
 | Đòn liên kích, đòn phản kích | 60%, 50% | `damage.go` |
 | Trần né, bạo kích, giảm sát thương | 50%, 50%, 75% | `damage.go` |
-| Máu quái thường ở map | lớn theo cấp như pet cùng loại, nhân `life` của dữ liệu; suy luận, không có nguồn | `wild_stats.go` |
+| Máu quái thường và quái Mạnh ở map | 22 boss map theo bảng máu người chơi bản gốc ghi năm 2010 (lequ.com); các con khác: thể chất x tư chất x `life` x 0,4 mỗi cấp, chỉnh theo bảng đó. Quái thường không có bảng riêng nên vẫn là suy luận | `wild_stats.go` |
 | Hệ khắc nhau | x1,25 và x0,75 | `getElementModifier` |
 | SP | mang vào tối đa 80, +5 mỗi hiệp, +5 mỗi đòn | `spirit.go` |
 | Hồi máu | +1% mỗi cấp | chiêu hồi phục |

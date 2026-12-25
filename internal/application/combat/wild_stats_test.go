@@ -1,4 +1,4 @@
-// Health of ordinary monsters on the maps: a share of what a pet of the level has, never more than before.
+// Health of the monsters on the maps, held against the numbers players of the original wrote down in 2010.
 package combat
 
 import (
@@ -7,25 +7,55 @@ import (
 	"mcgame-server/internal/gamedata/models"
 )
 
-func desertGiant() *models.CreatureTemplate {
-	return &models.CreatureTemplate{AttStamina: 9, AptStamina: 2300, GrowBase: 0.8, Life: 3500, AttStrength: 10}
+func wildCreature(id int, stamina, talent float64) *models.CreatureTemplate {
+	creature := &models.CreatureTemplate{AttStamina: stamina, AptStamina: talent, GrowBase: 0.8, Life: 3500, AttStrength: 10}
+	creature.ID = int64(id)
+	return creature
 }
 
-func TestWildMonsterHealthGrowsLikeAPet(t *testing.T) {
-	creature := desertGiant()
-	wild, boss := WildCreatureStats(creature, 60, 0), WildCreatureStats(creature, 60, 2)
-	if want := 684; wild.Life != want {
-		t.Errorf("HP at level 60 = %d, want %d", wild.Life, want)
-	}
-	if plain := CalculateCreatureStats(creature, 60); boss.Life != plain.Life || wild.Attack != plain.Attack {
-		t.Errorf("a boss keeps %d HP, got %d; attack stays %d, got %d", plain.Life, boss.Life, plain.Attack, wild.Attack)
+func TestWildMonsterRuleStaysNearThePublishedList(t *testing.T) {
+	const unlisted, atMost = 0, 2.5
+	for _, listed := range []struct {
+		name            string
+		level           int
+		stamina, talent float64
+		life            int
+	}{
+		{"octopus", 20, 60, 2500, 6442},
+		{"snail", 30, 80, 3000, 9614},
+		{"tree", 30, 100, 3000, 14689},
+		{"flower", 40, 120, 2500, 21421},
+		{"bear", 45, 160, 3500, 23935},
+		{"yaksha", 50, 140, 3000, 38462},
+		{"giant", 60, 200, 3000, 65535},
+	} {
+		got := WildCreatureStats(wildCreature(unlisted, listed.stamina, listed.talent), listed.level, strongMonsterFlag).Life
+		if ratio := float64(got) / float64(listed.life); ratio > atMost || ratio < 1/atMost {
+			t.Errorf("%s at level %d: %d HP, the list has %d", listed.name, listed.level, got, listed.life)
+		}
 	}
 }
 
-func TestWildMonsterNeverGetsMoreHealth(t *testing.T) {
-	creature := desertGiant()
+func TestPublishedHealthIsUsedAsItIs(t *testing.T) {
+	if got := WildCreatureStats(wildCreature(181, 15, 2000), 5, strongMonsterFlag).Life; got != 1484 {
+		t.Errorf("the rainbow chicken has %d HP, want 1484", got)
+	}
+	if got := WildCreatureStats(wildCreature(treeHoleBossID, 250, 4000), 60, treeHoleBossMapFlag).Life; got != 100000 {
+		t.Errorf("the boss of the tree hole has %d HP, want 100000", got)
+	}
+}
+
+func TestBossKeepsTheOlderRule(t *testing.T) {
+	creature := wildCreature(0, 9, 2300)
+	if boss, plain := WildCreatureStats(creature, 60, 1), CalculateCreatureStats(creature, 60); boss.Life != plain.Life || boss.MaxMP != plain.MaxMP {
+		t.Errorf("a boss keeps %d HP, got %d", plain.Life, boss.Life)
+	}
+}
+
+func TestUnlistedMonsterNeverGetsMoreHealth(t *testing.T) {
+	creature := wildCreature(0, 9, 2300)
 	for level := 1; level <= 160; level++ {
-		if wild, old := WildCreatureStats(creature, level, 0), CalculateCreatureStats(creature, level); wild.Life > old.Life {
+		if wild, old := WildCreatureStats(creature, level, 0), CalculateCreatureStats(creature, level); wild.Life > old.Life || wild.Attack != old.Attack {
 			t.Fatalf("level %d: %d HP, had %d", level, wild.Life, old.Life)
 		}
 	}
