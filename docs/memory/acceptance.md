@@ -1,6 +1,6 @@
 # Nghiệm thu client mới (`client-web/`)
 
-Lập lúc 17:15 ngày 25/12/2026, cập nhật lúc 21:00 ở commit 0ea87ea9, bằng cách đọc code và tài liệu. Chưa chơi thử lại dòng nào: cột "Thử thật" chép từ `client-web.md` và các tài liệu liên quan. Các luồng khác vẫn đang sửa, nên đối chiếu lại trước khi tin một dòng.
+Lập lúc 17:15 ngày 25/12/2026, cập nhật lúc 03:05 ngày 26/12/2026 ở commit e2c6390a, bằng cách đọc code và tài liệu. Chưa chơi thử lại dòng nào: cột "Thử thật" chép từ `client-web.md` và các tài liệu liên quan. Bảng ghi theo code trên nhánh `dev`; client ở cổng 5191 và máy chủ đang chạy là bản cũ hơn, nên nhiều dòng "có" chưa thấy được ở đó.
 
 Cách ghi:
 - **Mở**: có = bấm vào thì có cửa sổ; chưa = chỉ báo "chưa có trong bản mới"; không hiện = nút bị giấu.
@@ -15,27 +15,27 @@ Mẫu Phan gửi lúc 17:12: nút sự kiện hai hàng, mỗi hàng 8; cột n�
 |---|---|---|---|---|
 | Đăng nhập, chọn nhân vật, vào game | có | bản mới riêng | có | |
 | Bản đồ, đi lại, cổng | có | | có | chưa thử điện thoại thật và cảnh đông người |
-| Khung nhân vật, pet góc trái | có | đo | ? | nút VIP chưa mở; nút tinh linh đã mở |
-| Nút Kính Hỷ (`JXHD`) | chưa | nút đã đặt đúng chỗ | | chưa có bảng; máy chủ có `getJXHDList`, thiếu `getJXHDAward` |
+| Khung nhân vật, pet góc trái | có | đo | ? | nút VIP và tinh linh đã mở |
+| Nút Kính Hỷ (`JXHD`) | có (`treatPanel.ts`) | đo | ? | máy chủ thiếu `getJXHDAward` |
 | Hàng nút sự kiện | có | đo | | xem bảng sự kiện; chữ đỏ "Đang báo danh" chưa có |
 | Nút quanh bản đồ: Shop, Cách chơi, Xếp hạng, PK, Thiết lập, Bản đồ, Trợ giúp | có | đo | ? | |
-| Mạng, độ trễ | có | đo | ? | đổi kênh |
+| Mạng, độ trễ, đổi kênh | có | đo | ? | đổi kênh cần máy chủ mới |
 | Khung chat | có | đo | ? | |
 | 3 hàng ô phím nhanh | có | đo | ? | |
 | Khung nhiệm vụ bên phải | có | đo | ? | |
-| Nhấp vào người chơi khác: xem, giao dịch, mời đấu | chưa | | | chưa có cả nút |
-| Thư | chưa | | | chưa có cả nút; máy chủ có `showMailP`, `takeMail`, `delMail` |
+| Nhấp vào người chơi khác: xem, giao dịch, mời đấu, xem trận | có | đo | ? | chat riêng đang mở ô nhắn tin |
+| Thư | có (`mailPanel.ts`) | đo | ? | |
 
 ## Hàng nút dưới
 
 | Nút | Mở | Bố cục | Thử thật | Còn thiếu |
 |---|---|---|---|---|
-| Hằng ngày (`DailyActPanel`) | chưa | | | |
-| Thành tựu (`AchievementPanel`) | chưa | | | phần máy chủ đã có (b9b2e8b9), còn thiếu cửa sổ |
-| PK (`PVPRoomListPanel`) | chưa | | | |
-| N.vật | có | đo | có (mặc, tháo, cộng điểm) | Tủ đồ, Hồn Khí, danh hiệu, đổi tên; lên cấp bằng mật khẩu cấp 2 chưa thử |
+| Hằng ngày (`DailyActPanel`) | có | đo | ? | |
+| Thành tựu (`AchievementPanel`) | có | đo | ? | |
+| PK (`PVPRoomListPanel`) | có | đo | ? | |
+| N.vật | có | đo | có (mặc, tháo, cộng điểm) | Tủ đồ, Hồn Khí, danh hiệu đã mở, chưa ghi thử thật; lên cấp bằng mật khẩu cấp 2 chưa thử |
 | Túi | có | đo | giả | khóa tiền, kéo đồ qua lại với bảng nhân vật; vật phẩm xem bảng dưới |
-| Pet | có | đo | có | Ma Hồn; khóa pet chưa thử |
+| Pet | có | đo | có | khóa pet chưa thử |
 | Nhóm | có | cần đo lại | giả | bảng tìm nhóm (`GroupRecruitPanel`) |
 | Chiêu | có | sai cỡ: 760x568, bản gốc 372x358 | có (học, nâng) | luyện, bang hội, thần khí chưa thử |
 | Giao lưu | có | cần đo lại | giả | Kết bái |
@@ -46,15 +46,15 @@ Mẫu Phan gửi lúc 17:12: nút sự kiện hai hàng, mỗi hàng 8; cột n�
 
 | Nút | Mở | Bố cục | Thử thật | Còn thiếu |
 |---|---|---|---|---|
-| Nạp | chưa | | | cố ý tắt đến khi Phan xác nhận quyền kinh doanh |
-| Chế tạo | có | đo | giả | thăng cấp cánh (máy chủ cũng chưa có) |
+| Nạp | có cửa sổ đổi coin ra vàng | bản mới | | tính năng tắt đến khi Phan xác nhận quyền kinh doanh |
+| Chế tạo | có | đo | giả | Thăng cấp cánh: thiếu số liệu gốc, máy chủ cũng chưa có |
 | Luyện | có | ? | có, trừ dung hợp cao cấp, tẩy điểm | |
 | Sản xuất | có | đo | ? | |
 | Auto | có | bản mới riêng | có một phần | |
 | Ủy thác | có | đo | ? | |
-| Trang Viên | có | đo | ? | đặt pet canh giữ, xem lại trận đã lưu |
-| Đấu Pet (`PetArenaPanel`) | chưa | | | |
-| Bay / Xuống | chưa | | | |
+| Trang Viên | có | đo | ? | xem lại trận đã lưu |
+| Đấu Pet (`PetArenaPanel`) | có | đo | ? | thiết lập kỹ năng pet: máy chủ không dùng |
+| Bay / Xuống | có | | ? | cần máy chủ mới |
 
 ## Nút sự kiện
 
@@ -62,12 +62,10 @@ Người làm từng nút: bảng "Hàng nút sự kiện" trong [client-web.md]
 
 | Tình trạng | Nút |
 |---|---|
-| Mở được, thử thật chưa ghi | Báo danh (65), Tinh cung (2), N.lượng (28), Sổ ma thú (49, thiếu chiến đấu nhanh), Shop VIP (19), Tiến hóa (29, chỉ một trang), Sao (12), Ấn chương (26), T.phú pet (35), Bảng khắc (82) |
-| Mở được, mới xem dữ liệu giả | Đố vui (16) |
-| Đang làm | Mê trận (27); Hồn pet (58) đã đo, chưa viết |
-| Chưa làm, có trong mẫu của Phan | Xủ quẻ (18), Thẻ bài (14), Kiếp nạn (13), Sự kiện hằng ngày (0), Ấn thạch (39), Lễ hội (25), C.trường (22) |
-| Chưa làm, còn lại | Tiêu trừ (79), Khóa học (80), Ảo ma (81), Bí cảnh (59), Đại tiệc (63), Lò luyện (51), H.chương (72), Ma tâm (64), Pha lê (66), Cầu hồn (68), C.hồn (61), Hắc diệu (57), Linh thạch (71), Điêu khắc (75), R.luyện (43), Phụ bản (48) |
-| Máy chủ đang bật nhưng client giấu nút vì chưa có icon, chưa ai nhận | 24 (`BtnZhenFaXiuLian`), 38 (`Huanjingxunbao`), 41 (`Zumaguangchang`), 44 (`Xiuluozhanchang`), 55 (`tripleTownBtn`) |
+| Mở được, tài liệu ghi đã thử một phần | Khóa học (80), Đại tiệc (63), Lễ hội (25), Hồn pet (58), Phụ bản (48) |
+| Mở được, chưa ghi thử thật | Sự kiện hằng ngày (0), Tinh cung (2), Sao (12), Kiếp nạn (13), Thẻ bài (14), Xủ quẻ (18), Shop VIP (19), C.trường (22), Bí trận (24), Ấn chương (26), Mê trận (27), N.lượng (28), Tiến hóa (29), T.phú pet (35), Ấn thạch (39), R.luyện (43), Sổ ma thú (49), Lò luyện (51), Hắc diệu (57), Bí cảnh (59), C.hồn (61), Ma tâm (64), Báo danh (65), Pha lê (66), Cầu hồn (68), Linh thạch (71), H.chương (72), Điêu khắc (75), Tiêu trừ (79), Ảo ma (81), Bảng khắc (82) |
+| Mở được, mới xem dữ liệu giả | Đố vui (16), Kỳ thạch (41), Tula (44), Hoan lạc (55); ba nút sau mở theo lịch |
+| Nút gọi thẳng máy chủ, chưa vào bản đồ thử | Ảo cảnh (38) |
 | Chờ phần máy chủ | Sự kiện mới (9), Lợi tức mua sắm (56), Phúc lợi (-1) |
 
 Số được bật lấy từ `data.data_tbl_activity` (`enable`), 41 dòng.
@@ -77,10 +75,10 @@ Số được bật lấy từ `data.data_tbl_activity` (`enable`), 41 dòng.
 | Phần | Mở | Còn thiếu |
 |---|---|---|
 | Nói chuyện, nhận và trả nhiệm vụ | có, thử thật | nhiệm vụ vòng |
-| Cửa hàng NPC, Shop lớn | có, bố cục đo; xe hàng mới xem dữ liệu giả | Nạp Vcoin, shop điểm |
+| Cửa hàng NPC, Shop lớn | có, bố cục đo; xe hàng mới xem dữ liệu giả | shop điểm đã mở, chưa ghi thử thật |
 | Kho (`BankPanel`) | có, bố cục đo, chưa thử trong game | mở trang bằng vàng |
 | Đấu giá (`AuctionPanel`) | chưa | máy chủ cũng chưa có: `auctionSearch`, `closeAuction` chỉ là hàm rỗng |
-| Giao dịch (`TradePanel`) | chưa | máy chủ có sẵn, nhưng phải sửa trước: có thể tách bớt chồng đã khóa nên đối phương nhận ít hơn (xem item-inventory.md) |
+| Giao dịch (`TradePanel`) | có, bố cục đo, chưa ghi thử thật | tính năng đang khóa trên máy chủ, chờ Phan quyết định |
 | Kết hôn (`MarriageManagerPanel`, `WeddingBookPanel`) | có, bố cục đo, mới xem với dữ liệu giả | cầu hôn và đám cưới thật chưa thử |
 | Trị liệu, dịch chuyển, bái sư | có, chưa thử | |
 | Thú cưỡi | có, bố cục đo | |
@@ -88,9 +86,9 @@ Số được bật lấy từ `data.data_tbl_activity` (`enable`), 41 dòng.
 | Tinh linh (`FairyManagerPanel`), mở từ góc trái trên, cấp 80 | có, bố cục đo | |
 | Bản đồ khu vực, thế giới | có, bố cục Phan chọn | dịch chuyển cả nhóm chưa thử |
 | Bảng kho báu | có | chưa mở thử trong game |
-| Cách chơi | có | Pet, Lợi ích, Thông báo, Độ năng nổ |
-| Trợ giúp | có | GM, G.diện, Tân thủ |
-| Thiết lập | có | 6 ô còn mờ |
+| Cách chơi | có | |
+| Trợ giúp | có, G.diện đã mở | GM, Tân thủ: bản gốc là trang web riêng |
+| Thiết lập | có | |
 
 ## Vật phẩm
 
@@ -98,7 +96,7 @@ Theo [item-inventory.md](item-inventory.md), mục "What a player can use, and w
 
 | Dùng được | Bị từ chối, món đồ vẫn còn |
 |---|---|
-| Túi ghi rõ đồ bên trong (khoảng 270), túi pet có phẩm chất (khoảng 35), 214 huy chương danh hiệu, sách tiền, rương kinh nghiệm, thuốc, bùa dịch chuyển và dò tìm, đổi tên, thẻ biến hình, 13 món ăn cho pet | Túi ngẫu nhiên và chìa khóa (thiếu tỉ lệ), gói "Tốn Phí", thẻ ly hôn 122, Ma Tâm, quả và sách tinh linh, mồi câu, điểm danh dự và công trạng |
+| 516 túi có ruột trong `data.bag_contents` (gồm túi tự chọn phù văn, đá thiên phú, thú thạch; cần máy chủ mới), túi Kết Tinh Thần Dụ, 214 huy chương danh hiệu, sách tiền, rương kinh nghiệm, thuốc, bùa dịch chuyển và dò tìm, đổi tên, thẻ biến hình, 13 món ăn cho pet | Túi ngẫu nhiên và chìa khóa (thiếu tỉ lệ), gói "Tốn Phí", thẻ ly hôn 122, Ma Tâm, quả và sách tinh linh, mồi câu, điểm danh dự và công trạng |
 
 ## Trận đánh
 
@@ -110,7 +108,7 @@ Theo [item-inventory.md](item-inventory.md), mục "What a player can use, and w
 | Hồi sinh bằng Hình Nhân, trùm trên bản đồ, đánh nhóm, đánh với người | có | chưa |
 | Né, đứng dậy, đổi chỗ, bạo kích, chiêu nhiều mục tiêu | có | ? |
 | Cài đặt trận (`BattleSettingPanel`), túi cứu thương (`BloodAddPanel`) | không thấy trong code | |
-| Xem trận của người khác (`startWatch`) | không thấy trong code | |
+| Xem trận của người khác (`startWatch`) | có | ? |
 
 Số liệu trận còn thiếu nguồn: [battle-audit.md](battle-audit.md).
 
@@ -122,16 +120,13 @@ Các nhóm trong 183 tên cần quyết định hoặc đối chiếu:
 - Thi đấu liên máy chủ (`Cross…`, `PKGamePanel`, `DotaPanel`): 17 cửa sổ trở lên. Chưa kiểm tra phần máy chủ.
 - Sự kiện theo mùa (`WorldCup…`, `VDAYPanel`, `DoubleElevenPanel`, `QxWishesPanel`, `SummerGames`, `RedEnvelopePanel`...): không nằm trong 41 sự kiện đang bật.
 - Quay thưởng và mua sắm (`LotteryPanel`, `LuckDrawPanel`, `LottoPanel`, `RebateEverydayPanel`...): không nằm trong 41 sự kiện đang bật.
-- Phần thường ngày dễ bị thiếu: `MailManagerPanel`, `MarriageManagerPanel`, `GroupRecruitPanel`, `GuildWarehousePanel`, `GuildSkillDevPanel`, `CallBoardPanel`, `TemporaryBagPanel`, `FindBackPanel`, `BattleSettingPanel`, `BloodAddPanel`, `DecoratePanel`.
+- Phần thường ngày dễ bị thiếu: `GroupRecruitPanel`, `GuildWarehousePanel`, `GuildSkillDevPanel`, `CallBoardPanel`, `TemporaryBagPanel`, `BattleSettingPanel`, `BloodAddPanel`. Đã có: thư, kết hôn, tìm lại nhiệm vụ, Hồn Khí.
 
-## Thứ tự nên làm, theo cái người chơi gặp trước
+## Còn lại, theo cái người chơi gặp trước
 
-1. Các nút trong mẫu của Phan còn chưa mở: Xủ quẻ, Thẻ bài, Kiếp nạn, Sự kiện hằng ngày, Ấn thạch, Mê trận, Lễ hội, C.trường, Kính Hỷ, Đấu Pet, Bay/Xuống.
-2. Hàng nút dưới: Hằng ngày, Thành tựu, PK. Góc trái: VIP.
-3. Thư, giao dịch, xem người chơi khác. Đấu giá cần làm máy chủ trước.
-4. Trang trong bảng đã có: Tủ đồ, Hồn Khí, danh hiệu, Ma Hồn, Hôn nhân, Kết bái, 6 ô Thiết lập.
-5. Các nút sự kiện còn lại, và 5 sự kiện đang bật mà bị giấu.
-6. Chơi thử thật: Chế tạo, Nhóm, Bang, Giao lưu, Trang Viên, đánh nhóm, đánh với người, hồi sinh, trùm trên bản đồ.
+1. Đưa client mới lên cổng 5191 và chạy máy chủ mới (chờ Phan đồng ý), rồi chơi thử thật các dòng còn "?" và "giả".
+2. Chưa có cửa sổ: đấu giá, bảng tìm nhóm, Kết bái, cài đặt trận, túi cứu thương.
+3. Chờ phần máy chủ hoặc số liệu gốc: ba nút sự kiện 9, 56, -1 và Thăng cấp cánh. Danh sách số liệu thiếu: [missing-original-numbers.md](missing-original-numbers.md).
 
 ## Ai làm phần còn thiếu (chia lại lúc 17:17 ngày 25/12)
 
@@ -145,4 +140,4 @@ Các nhóm trong 183 tên cần quyết định hoặc đối chiếu:
 | làm nét | C.hồn, Hắc diệu, H.chương, Lò luyện |
 | các bảng | Hằng ngày, Thành tựu, PK, Đấu Pet, Bay/Xuống, tìm nhóm, Thiết lập, các tab của Cách chơi và Trợ giúp |
 
-Nút sự kiện khác: theo bảng trong [client-web.md](client-web.md); chỗ nào khác nhau thì theo bảng này. Hiện mọi phần đều có người làm. Luồng hộp thoại NPC đã đóng.
+Nút sự kiện khác: theo bảng trong [client-web.md](client-web.md); chỗ nào khác nhau thì theo bảng này. Từ 21:02 ngày 25/12 Phan gom các phần sửa game về một luồng "Hoàn thiện game và sửa lỗi", nên bảng trên chỉ còn để tra lại. Luồng hộp thoại NPC đã đóng.
