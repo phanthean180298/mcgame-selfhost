@@ -1,6 +1,7 @@
 /** The shops in the places of the original: the big one with its tabs, and the one of a person, which stands beside the bag because things are sold from there. */
 import "./shopPanel.css";
 import type { Owned } from "../game/items.ts";
+import { leftOf, type DonateGood, type Donates } from "../game/donate.ts";
 import type { Session } from "../game/session.ts";
 import { costOf, GOLD, isSold, PURSES, purseOf, SILVER, type Good, type Purse, type Shops } from "../game/shop.ts";
 import { attempt } from "./ask.ts";
@@ -11,13 +12,17 @@ import { fill, line, press as pressAt } from "./exact.ts";
 import { button } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { see, type Seen } from "./itemView.ts";
+import { sampleOf as giftOf } from "./exchangePanel.ts";
 import { askNumber, closeNumber } from "./numberBox.ts";
 import { at, dropWindow, originalWindow, pager, showWindow, tick } from "./original.ts";
 
 /** The bag, as far as the shop of a person needs it. */
 export interface Seller { sell(on: boolean): void; readonly isOpen: boolean; show(partner?: HTMLElement): void }
 interface Offer { readonly good: Good; readonly seen: Seen }
-const TOP = ["Pet", "Skill", "Quý", "Thời trang", "Vật phẩm bay", "Ng.liệu", "B.thạch", "Sách", "Điểm"];
+interface Gift { readonly good: DonateGood; readonly seen: Seen }
+const TOP = ["Pet", "Skill", "Quý", "Thời trang", "Vật phẩm bay", "Ng.liệu", "B.thạch", "Sách"];
+/** The page of the donate shop, in the place of the old page of bonus points. It shows only while donate is open. */
+const DONATE = "Donate";
 const SEARCH = "Dò tìm";
 const SIDE = ["Hot", "Sale", "New", "Limit", SEARCH];
 /** The words of the original stand one letter below the other. */
@@ -49,6 +54,7 @@ export class ShopPanel {
   private tab = "";
   private page = 0;
   private chosen: Offer | undefined;
+  private chosenGift: Gift | undefined;
   private pressed = { good: 0, at: 0 };
   private turn = 0;
   private readonly goods = make("div", "goods");
@@ -61,7 +67,8 @@ export class ShopPanel {
   private readonly draw = (): void => { void this.drawPage().catch((error: unknown) => this.tell(wordsOf(error))); };
   private readonly drawMoney = (): void => { this.money.replaceChildren(...this.purses()); };
 
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly bag: Seller) {
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly bag: Seller, private readonly donates: Donates, private readonly exchange: () => void) {
+    donates.changed.add(() => { if (this.box && this.big) { this.drawDonate(); this.drawMoney(); if (this.tab === DONATE) this.draw(); } });
     this.word.addEventListener("input", () => this.show(SEARCH));
     this.cart = new CartPanel(session, ui, tell);
   }
@@ -100,16 +107,18 @@ export class ShopPanel {
       if (shop > 0) { this.bag.sell(true); if (matchMedia(ROOM_FOR_TWO).matches) this.bag.show(this.box); }
       this.session.selfChanged.add(this.drawMoney);
       this.show(shop === 0 ? "Hot" : "");
+      if (shop !== 0) return;
+      this.drawDonate();
+      this.donates.load().catch((error: unknown) => console.warn("The donate shop could not be asked for.", error));
     }).catch((error: unknown) => this.tell(wordsOf(error)));
   }
   private bigWindow(): HTMLElement {
-    const missing = (name: string) => (): void => this.tell(`${name} chưa có trong bản mới.`);
     const cart = make("div", "tabs", Object.assign(button("Xe hàng", "plain", () => this.cart.toggle()), { className: "" }));
     const find = button("Dò tìm", "main", () => { this.show(SEARCH); this.word.focus(); });
-    const load = button("Nạp", "main", missing("Nạp Vcoin"));
+    const load = button("Nạp", "main", this.exchange);
     if (this.shape === BIG_UPRIGHT) {
       const note = make("p", "soft", NOTES[0]!);
-      const heads = this.heads(TOP, "");
+      const heads = this.heads([...TOP, DONATE], "");
       heads.append(...cart.children);
       return originalWindow("Shop", BIG_UPRIGHT, () => this.close(), at(heads, 36, 38, 270), at(this.heads(SIDE, "side"), 8, 94), at(make("div", "well", at(this.goods, 12, 9), at(this.turner.view, 60, 341)), 35, 84, 272, 374),
         at(this.word, 14, 464, 82), at(find, 100, 464, 62), at(load, 14, 495, 62), at(this.buyButton("main"), 100, 495, 62), at(note, 30, 525, 262), at(this.money, 170, 465, 140));
@@ -117,7 +126,7 @@ export class ShopPanel {
     const note = line(NOTES[1]!, [128, 370, 290, 20], { align: "center" });
     let shown = 1;
     this.noteTurns = window.setInterval(() => { shown = 1 - shown; fill(note, NOTES[shown]!, 290); }, NOTE_TIME);
-    const top = this.heads(TOP, "exact");
+    const top = this.heads([...TOP, DONATE], "exact");
     for (const head of top.children) fill(head as HTMLElement, head.textContent!, TOP_WIDTH);
     cart.classList.add("exact");
     const side = this.heads(SIDE, "side letters");
@@ -141,7 +150,13 @@ export class ShopPanel {
   private buyButton(kind: "main" | "pay"): HTMLElement {
     return button("Mua", kind, () => this.buyChosen());
   }
+  private drawDonate(): void {
+    const head = this.box?.querySelector<HTMLElement>(`[data-tab="${DONATE}"]`);
+    if (head) head.hidden = !this.donates.state.enabled;
+    if (this.tab === DONATE && !this.donates.state.enabled) this.show("Hot");
+  }
   private buyChosen(): void {
+    if (this.chosenGift) return this.askGift(this.chosenGift);
     if (this.chosen) this.askHowMany(this.chosen); else this.tell("Hãy chọn món đồ muốn mua.");
   }
   private heads(names: readonly string[], kind: string): HTMLElement {
@@ -162,6 +177,7 @@ export class ShopPanel {
   }
 
   private async drawPage(): Promise<void> {
+    if (this.tab === DONATE) return this.drawGifts();
     const turn = ++this.turn;
     const { across, down } = this.shape;
     const all = this.pages.get(this.tab) ?? [];
@@ -176,23 +192,59 @@ export class ShopPanel {
     this.goods.replaceChildren(...(here.length > 0 ? here.map((one, index) => at(this.plate(one), (index % across) * STEP_X, Math.floor(index / across) * STEP_Y, 120, 41))
       : [make("p", "soft", searching && !word ? "Gõ tên vật phẩm ở ô bên dưới để tìm." : "Tạm thời không có")]));
     this.turner.show(this.page, Math.max(1, Math.ceil(count / (across * down))));
-    this.chosen = undefined;
+    [this.chosen, this.chosenGift] = [undefined, undefined];
   }
-  private plate({ good, seen }: Offer): HTMLElement {
-    const { item } = seen;
+  private async drawGifts(): Promise<void> {
+    const turn = ++this.turn;
+    const { across, down } = this.shape;
+    const { goods } = this.donates.state;
+    const here = await Promise.all(goods.slice(this.page * across * down, (this.page + 1) * across * down).map(async (good) => ({ good, seen: await see(giftOf(good)) })));
+    if (turn !== this.turn || !this.box) return;
+    this.goods.replaceChildren(...(here.length > 0 ? here.map((one, index) => at(this.gift(one), (index % across) * STEP_X, Math.floor(index / across) * STEP_Y, 120, 41)) : [make("p", "soft", "Tạm thời không có")]));
+    this.turner.show(this.page, Math.max(1, Math.ceil(goods.length / (across * down))));
+    [this.chosen, this.chosenGift] = [undefined, undefined];
+  }
+  private gift(one: Gift): HTMLElement {
+    const { good: { id, price, limit, bought }, seen } = one;
+    const words = `${number.format(price)} donate${limit > 0 ? ` (${bought}/${limit})` : ""}`;
+    const plate = this.plateOf(seen, [make("span", "price", words)], () => {
+      const isSecond = this.isSecond(-id);
+      [this.chosen, this.chosenGift] = [undefined, one];
+      this.mark(plate);
+      if (isSecond) this.askGift(one);
+    });
+    return plate;
+  }
+  private askGift({ good, seen }: Gift): void {
+    if (leftOf(good) < 1) return this.tell("Món này đã mua đủ số lần.");
+    askNumber(this.box!, seen.item, { buy: (count) => void attempt(this.session, this.tell, this.buyGift(good, count), "Chưa mua được.") });
+  }
+  private async buyGift(good: DonateGood, count: number): Promise<void> {
+    if (count > leftOf(good)) throw new Error(`Mỗi lần chỉ mua được tối đa ${leftOf(good)} món này.`);
+    if (good.price * count > this.donates.state.donate) throw new Error(`Không đủ donate, cần ${number.format(good.price * count)}.`);
+    const words = await this.donates.buy(good, count);
+    if (words) this.tell(words);
+  }
+  private plate(one: Offer): HTMLElement {
+    const { good, seen } = one;
+    const plate = this.plateOf(seen, good[3].map(([kind, each]) => this.price(kind, each, good[4] === 1)), () => this.press(one, plate));
+    plate.dataset.good = String(good[0]);
+    return plate;
+  }
+  private plateOf({ item }: Seen, prices: readonly HTMLElement[], pressed: () => void): HTMLButtonElement {
     const picture = at(make("span", "slot"), 4, 4);
     picture.dataset.quality = item.quality;
     if (item.picture) picture.append(Object.assign(make("img"), { src: item.picture, alt: "" }));
     const name = line(item.name, [36, 2, 83, 18]);
     name.dataset.quality = item.quality;
-    const plate = make("button", "plate good", picture, name, at(make("span", "prices", ...good[3].map(([kind, each]) => this.price(kind, each, good[4] === 1))), 37, 21, 82, 16));
+    const plate = make("button", "plate good", picture, name, at(make("span", "prices", ...prices), 37, 21, 82, 16));
     plate.type = "button";
-    plate.dataset.good = String(good[0]);
     plate.ariaPressed = "false";
     if (item.tip) hint(plate, item.tip);
-    plate.addEventListener("click", () => this.press({ good, seen }, plate));
+    plate.addEventListener("click", pressed);
     return plate;
   }
+  private mark(plate: HTMLElement): void { for (const other of this.goods.querySelectorAll<HTMLElement>(".good")) other.ariaPressed = String(other === plate); }
   private price(kind: number, each: number, onlyFree: boolean): HTMLElement {
     const [key, name] = purseOf(kind, onlyFree, this.session.pay, this.currencies);
     const words = number.format(each);
@@ -200,12 +252,16 @@ export class ShopPanel {
   }
   /** One press chooses, two quick ones ask how many to buy, as in the original. What a thing is stands under the mouse, or after a long press. */
   private press(one: Offer, plate: HTMLElement): void {
-    const now = performance.now();
-    const isSecond = this.pressed.good === one.good[0] && now - this.pressed.at < TWICE;
-    this.pressed = { good: one.good[0], at: isSecond ? 0 : now };
-    this.chosen = one;
-    for (const other of this.goods.querySelectorAll<HTMLElement>(".good")) other.ariaPressed = String(other === plate);
+    const isSecond = this.isSecond(one.good[0]);
+    [this.chosen, this.chosenGift] = [one, undefined];
+    this.mark(plate);
     if (isSecond) this.askHowMany(one);
+  }
+  private isSecond(good: number): boolean {
+    const now = performance.now();
+    const isSecond = this.pressed.good === good && now - this.pressed.at < TWICE;
+    this.pressed = { good, at: isSecond ? 0 : now };
+    return isSecond;
   }
   private askHowMany({ good, seen }: Offer): void {
     const paysWithGold = good[3].some(([kind]) => kind === GOLD);
@@ -225,11 +281,12 @@ export class ShopPanel {
   private purses(): readonly HTMLElement[] {
     const goods = this.pages.get(this.tab) ?? [];
     const kinds = [...new Set(goods.flatMap(([, , , prices]) => prices.map(([kind]) => kind)))];
-    if (this.big && this.shape === BIG) return [this.payRow("goldBind", "K.ph", 0), this.payRow("gold", "Vcoin", 25)];
+    if (this.big && this.shape === BIG) return [this.payRow("goldBind", "K.ph", 0), this.payRow("gold", "Vàng", 25), ...(this.donates.state.enabled ? [at(make("p", "", at(make("b", "field", number.format(this.donates.state.donate)), 22, 1, 45, 18), line("Donate", [70, 0, 55, 19])), 0, 50, 125, 20)] : [])];
     const rows: HTMLElement[] = [];
     if (this.big || kinds.includes(GOLD)) rows.push(this.purse("goldBind", true), this.purse("gold", true));
     if (kinds.includes(SILVER)) rows.push(this.purse("moneyBind", true), this.purse("money", true));
     const own = kinds.filter((kind) => kind > 0).map((kind) => purseOf(kind, true, this.session.pay, this.currencies));
+    if (this.big && this.donates.state.enabled) rows.push(make("p", "purse", make("b", "field", number.format(this.donates.state.donate)), make("span", "", "Donate")));
     if (own.length > 0) return [...rows, ...own.map(([key, name]) => this.purse(key, false, name))];
     return rows;
   }

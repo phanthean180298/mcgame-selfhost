@@ -19,7 +19,7 @@ const RULES = [
   "Khi báo danh đầy đủ, đến Ngày Cảm Ơn (màu hồng) sẽ nhận được vàng theo mốc của tuần. Nhận trước 24:00 cùng ngày.",
   "Mỗi ngày báo danh hoặc ký bù sẽ tăng 5% tỉ lệ Bạo kích. Khi phát sinh Bạo kích sẽ được nhận thưởng ngẫu nhiên thêm, sau đó tỉ lệ trở về 0.",
   "Ký bù tính từ ngày chưa báo danh sớm nhất trong tháng, chỉ nhận phần thưởng mỗi ngày và phần thưởng Bạo kích.",
-  "Dùng Vcoin để tăng tỉ lệ Bạo kích, tăng 5% mỗi lần. K.phiếu được trừ trước, sau đó mới đến Vcoin.",
+  "Dùng vàng để tăng tỉ lệ Bạo kích, tăng 5% mỗi lần. K.phiếu được trừ trước, sau đó mới đến vàng.",
 ];
 
 /** Where the days stand on the paper, and the gifts of the surprise day beside it. */
@@ -123,7 +123,7 @@ export class AttendancePanel {
     const sign = at(make("button", "attendance-sign"), 52.5, 317, 140, 53);
     Object.assign(sign, { type: "button", disabled: all.signed.days.has(all.today), ariaLabel: all.signed.days.has(all.today) ? "Hôm nay đã báo danh" : "Báo danh nhận thưởng" });
     sign.addEventListener("click", () => void this.act("dailySignInActDoSignin", "Chưa báo danh được."));
-    const offer = all.gold > 0 ? `tuần này tiêu đủ ${number.format(all.need)} vàng trong sự kiện nhận ${number.format(all.gold)} Vcoin.` : "tháng này chưa có mốc thưởng.";
+    const offer = all.gold > 0 ? `tuần này tiêu đủ ${number.format(all.need)} vàng trong sự kiện nhận ${number.format(all.gold)} vàng.` : "tháng này chưa có mốc thưởng.";
     const none = surprise.length > 0 ? [] : [line("Hiện chưa có phần thưởng.", [10, 114, 225, 20])];
     return make("section", "well attendance-awards",
       line("1. Mỗi ngày báo danh nhận thưởng", [10, 10, 160, 20]), ...daily.map((gift) => at(gift, 171, 10, 34, 34)),

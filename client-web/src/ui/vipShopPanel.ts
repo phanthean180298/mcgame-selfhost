@@ -102,7 +102,7 @@ export class VipShopPanel {
     return make("p", "", make("b", "", `[${who}]`), " mua ", item.tip ? hint(name, item.tip) : name);
   }
   private askChange(): void {
-    askBox(this.ui, "Làm mới shop", `Đổi sang 6 vật phẩm khác? Lần đầu trong ngày miễn phí, sau đó ${REFRESH_PRICE} Vcoin mỗi lần, nhiều nhất ${REFRESHES} lần một ngày.`, "Làm mới", () => void this.act(() => changeOffers(this.session), "Chưa làm mới được."));
+    askBox(this.ui, "Làm mới shop", `Đổi sang 6 vật phẩm khác? Lần đầu trong ngày miễn phí, sau đó ${REFRESH_PRICE} vàng mỗi lần, nhiều nhất ${REFRESHES} lần một ngày.`, "Làm mới", () => void this.act(() => changeOffers(this.session), "Chưa làm mới được."));
   }
   private async act(deed: (shop: VipShop) => Promise<VipShop | undefined>, failed: string): Promise<void> {
     const { shop } = this;

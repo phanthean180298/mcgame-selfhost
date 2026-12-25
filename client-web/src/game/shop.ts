@@ -13,7 +13,7 @@ export interface Sales { readonly i: Readonly<Record<string, number>>; readonly 
 
 /** What the player chose to pay with: bound money, which binds the thing, or free money. */
 export interface Pay { readonly silver: "moneyBind" | "money"; readonly gold: "goldBind" | "gold" }
-export const PURSES: Readonly<Record<string, string>> = { moneyBind: "N.phiếu", money: "Bạc", goldBind: "K.phiếu", gold: "Vcoin" };
+export const PURSES: Readonly<Record<string, string>> = { moneyBind: "N.phiếu", money: "Bạc", goldBind: "K.phiếu", gold: "Vàng" };
 /** The numbers changeMoneyType wants. */
 export const PURSE_NUMBERS = { moneyBind: 1, money: 2, goldBind: 3, gold: 4 } as const;
 export type Purse = keyof typeof PURSE_NUMBERS;

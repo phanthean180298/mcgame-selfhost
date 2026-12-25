@@ -36,6 +36,8 @@ import { showPortraits } from "./ui/portraits.ts";
 import { showPersonMenu } from "./ui/personMenu.ts";
 import { PersonWindow } from "./ui/personPanel.ts";
 import { PvpRoomsPanel } from "./ui/pvpRoomsPanel.ts";
+import { Donates } from "./game/donate.ts";
+import { ExchangePanel } from "./ui/exchangePanel.ts";
 import { BountyPanel } from "./ui/bountyPanel.ts";
 import { TradePanel } from "./ui/tradePanel.ts";
 import { PlayPanel } from "./ui/playPanel.ts";
@@ -86,7 +88,9 @@ signInForm(ui, async (user, pass, force) => {
     readFor(session);
     const party = new Party(session, { tell: place.tell, ask: (...question) => askBox(ui, ...question), line: (ids) => scene.line(ids), scatter: (ids) => scene.scatter(ids) });
     const bag = new BagPanel(session, ui, place.tell);
-    const shop = new ShopPanel(session, ui, place.tell, bag);
+    const donates = new Donates(session);
+    const exchange = new ExchangePanel(session, donates, ui, place.tell);
+    const shop = new ShopPanel(session, ui, place.tell, bag, donates, () => exchange.toggle());
     const openEvent = eventWindows(session, ui, place.tell, { 22: () => rooms.toggle() });
     const events = new EventBar(ui, openEvent);
     session.onEvents = (ids) => events.show(ids);
@@ -149,7 +153,7 @@ signInForm(ui, async (user, pass, force) => {
     const workshop = new WorkshopPanel(session, ui, place.tell, () => shop.toggleBig());
     const life = new LifePanel(session, ui, place.tell);
     const [farm, offline] = [new FarmPanel(session, ui, teams, place.tell), new OfflinePanel(session, ui, place.tell)];
-    showSideMenu(ui, { "Luyện": () => pets.train(), "Chế tạo": () => workshop.toggle(), "Sản xuất": () => life.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => auto.toggle(), "Đấu Pet": () => petArena.toggle() }, place.tell);
+    showSideMenu(ui, { "Nạp": () => exchange.toggle(), "Luyện": () => pets.train(), "Chế tạo": () => workshop.toggle(), "Sản xuất": () => life.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => auto.toggle(), "Đấu Pet": () => petArena.toggle() }, place.tell);
     const whisper = showChat(ui, session, place.tell);
     watchLayers(ui);
     watchKeys(ui, () => fight.fighting, {

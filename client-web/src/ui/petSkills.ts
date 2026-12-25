@@ -99,8 +99,8 @@ export class PetSkills {
     const cost = openingCost(pet, place);
     if (!cost) return make("p", "soft", "Ô này không mở được.");
     const [ticket, coin] = [numberOf(this.session.self, "goldBind"), numberOf(this.session.self, "gold")];
-    return make("section", "well about-item", make("h3", "", "Ô chưa mở"), make("p", "", `Mở ô này tốn ${number.format(cost)} K.phiếu. Không đủ K.phiếu thì trừ Vcoin.`), make("p", "soft", `Bạn có ${number.format(ticket)} K.phiếu và ${number.format(coin)} Vcoin.`),
-      make("div", "row", twice("Mở ô", `Trả ${number.format(cost)}?`, () => this.session.openPetSkill(idOf(pet), place), () => this.tell("Chưa mở được ô này. Hãy xem lại K.phiếu và Vcoin."))));
+    return make("section", "well about-item", make("h3", "", "Ô chưa mở"), make("p", "", `Mở ô này tốn ${number.format(cost)} K.phiếu. Không đủ K.phiếu thì trừ vàng.`), make("p", "soft", `Bạn có ${number.format(ticket)} K.phiếu và ${number.format(coin)} vàng.`),
+      make("div", "row", twice("Mở ô", `Trả ${number.format(cost)}?`, () => this.session.openPetSkill(idOf(pet), place), () => this.tell("Chưa mở được ô này. Hãy xem lại K.phiếu và vàng."))));
   }
   private async books(pet: Pet): Promise<readonly HTMLElement[]> {
     const { things } = this.session;

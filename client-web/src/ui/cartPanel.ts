@@ -65,7 +65,7 @@ export class CartPanel {
     if (this.cart.length === 0) return this.tell("Xe hàng đang trống.");
     const total = totalOf(this.cart);
     const isBound = this.session.pay.gold === "goldBind";
-    const words = `Bạn cần trả tổng cộng ${number.format(total)} ${isBound ? "K.phiếu" : "Vcoin"}, xác nhận mua?${isBound ? " Mua bằng K.phiếu thì vật phẩm bị khóa và không được tính vào sự kiện mua hàng đầy xe." : ""}`;
+    const words = `Bạn cần trả tổng cộng ${number.format(total)} ${isBound ? "K.phiếu" : "Vàng"}, xác nhận mua?${isBound ? " Mua bằng K.phiếu thì vật phẩm bị khóa và không được tính vào sự kiện mua hàng đầy xe." : ""}`;
     askBox(this.ui, "Nhắc nhở", words, "Mua", () => { void attempt(this.session, this.tell, this.send(total), "Chưa mua được xe hàng này."); });
   }
   private async send(total: number): Promise<void> {
