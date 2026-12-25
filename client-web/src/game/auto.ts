@@ -21,7 +21,7 @@ export interface AutoData {
   readonly rounds: Readonly<Record<string, number>>;
   /** Monsters of a round that show up only for the player: on some maps, or where their order is read. */
   readonly bosses: Readonly<Record<string, Boss>>;
-  /** Creatures to catch, by quest: only those that can be caught and that any quality will do for. */
+  /** Creatures to catch, by quest: only those that can be caught, and where any quality will do. */
   readonly prey: Readonly<Record<string, readonly number[]>>;
   /** What the quests of the board ask for, to know before taking one. */
   readonly needs: Readonly<Record<string, readonly Need[]>>;

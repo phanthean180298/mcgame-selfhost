@@ -18,7 +18,6 @@ const THINKING = 25;
 const AUTO_PAUSE = 400;
 /** After this many tries the fight is simply won, well before its last round. */
 const MOST_THROWS = 12;
-const CATCH_ABOVE = 5;
 const FOR_SELF = new Set([1, 2, 3]);
 const USABLE = 1;
 type SkillRow = readonly [name: string, icon: string, kind: number, target: number, mp: number, sp: number];
@@ -259,20 +258,16 @@ export class Fight implements FightEvents {
     if (isOurs(place, this.guest) || !other.alive) return;
     this.order({ tid: place, action: aiming ? Action.catch : Action.attack, id: NOBODY, level: NOBODY });
   }
-  /** Someone to catch, as long as it is worth trying. A creature far above the character never comes along. */
+  /** Someone to catch, as long as it is worth trying. */
   private get prey(): number | undefined {
     if (this.wanted === undefined || this.throws >= MOST_THROWS) return undefined;
-    const most = numberOf(this.session.self, "level") + CATCH_ABOVE;
-    return this.all.find(({ about, alive }) => alive && about.kind === "creature" && Number(about.id) === this.wanted && about.level <= most)?.about.place;
+    return this.all.find(({ about, alive }) => alive && about.kind === "creature" && Number(about.id) === this.wanted)?.about.place;
   }
-  /** The character catches, and the pet keeps the other creatures busy without hurting the wanted one. */
+  /** The character catches while the pet guards itself, so nobody hurts the wanted one. */
   private hunt(actor: Fighter, prey: number): void {
-    if (actor.kind === "hero") {
-      this.throws += 1;
-      return this.order({ tid: prey, action: Action.catch, id: NOBODY, level: NOBODY });
-    }
-    const other = anyEnemy(this.all.filter(({ about }) => !(about.kind === "creature" && Number(about.id) === this.wanted)), this.guest);
-    this.order(other === NOBODY ? STAY : { ...PLAIN_BLOW, tid: other });
+    if (actor.kind !== "hero") return this.order(STAY);
+    this.throws += 1;
+    this.order({ tid: prey, action: Action.catch, id: NOBODY, level: NOBODY });
   }
   /** Does the last thing again; a plain blow when the points or the target is missing. */
   private repeat(actor: Fighter): void {

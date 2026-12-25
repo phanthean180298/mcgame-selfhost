@@ -32,10 +32,12 @@ Within a program: hand in, then go on with an open quest, then take a new one, t
 - The server drops a call repeated within 1.1 seconds, so calls of one kind are 1.3 seconds apart.
 - On foot only 6 maps can be reached from map 1; with paid guides 51 of 209.
 - Quests that ask for a crafted thing, for equipment, for a pet of high quality or for a rebirth level are left to the player.
-- Of the 157 guild rounds that ask for a pet, 137 ask for one whose row says it cannot be caught, and so do 32 of the 52 in Rèn Luyện Pet. The run ends on such a round.
+- `catchable` in TBL_CREATURE is the difficulty the original shows ("Độ khó bắt pet"), 0 means never. By hand the server still lets only difficulty 1 be caught.
 - `takeQuest` and `finishQuest` do not check the distance to the NPC on the server.
 
 ## Pets and shopping
-- For a pet quest `Fight.wanted` holds the creature. The character throws up to 12 times a fight while the pet hits only the others.
+- For a pet quest the client calls `autoCatch(questId)` (0 ends it, and it ends by itself after 2 minutes). While the quest is active and still misses a pet of any quality, a character alone meets only that creature, no more of them than are missing, and the catch always succeeds, at every difficulty above 0 and every level. The server reads the need from the quest each time (`internal/application/quest/auto_catch.go`). A free pet place is still needed.
+- `Fight.wanted` holds the creature: the character catches and the pet guards.
+- Pets of a set quality (most of 200 Vòng) stay with the original odds and are left to the player.
 - The server hands in a pet of the wanted kind by itself. A quest that would take a pet the player had before the run is left out.
 - Missing things are bought only when the player ticks it, only for silver, and never twice for the same step.

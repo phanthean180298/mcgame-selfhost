@@ -25,6 +25,7 @@ const TRIES = 3;
 const [STEP, SPREAD] = [250, 450];
 const LINES = 30;
 const BOARD_LOOKS = 4;
+const HUNT_AGAIN = 45_000;
 /** The server drops the same call within 1.1 seconds. */
 const CALL_PAUSE = 1300;
 const LONGEST_CALL = 8000;
@@ -50,6 +51,7 @@ export class Auto {
   private closed = new Set<number>();
   private readonly called = new Map<string, number>();
   private readonly fails = new Map<string, number>();
+  private toldHunt: { readonly quest: number; readonly at: number } | undefined;
   private huntedSince: { readonly key: string; readonly at: number } | undefined;
 
   constructor(private readonly session: Session, private readonly scene: Scene, private readonly fight: Fight, private readonly tell: (words: string) => void) {}
@@ -86,6 +88,7 @@ export class Auto {
     this.turn += 1;
     this.state = state;
     this.fight.wanted = undefined;
+    this.stopHunt();
     if (this.fight.auto && !this.wasAuto) this.fight.setAuto(false);
     this.say(words);
     this.tell(words);
@@ -110,6 +113,7 @@ export class Auto {
         const job = nextJob(now, data, hunts);
         if (!job) throw new Finished(this.skipped.size > 0 ? `Đã làm hết việc tự làm được. Bỏ qua ${this.skipped.size} nhiệm vụ cần tự tay làm.` : "Đã làm hết việc tự làm được. Nhiệm vụ còn lại cần tự tay làm.");
         this.fight.wanted = job.act === "catch" ? job.target : undefined;
+        if (job.act !== "catch") this.stopHunt();
         if (job.act === "board") { await this.askBoard((id) => canPlay(id, data, hunts, now), turn); continue; }
         await this.attempt(job, data, ways, turn);
       }
@@ -241,6 +245,7 @@ export class Auto {
       }
       case "catch":
         if (session.pets.size >= numberOf(session.self, "petMaxNum")) throw new Finished("Hết chỗ nuôi pet, tự động đã dừng.");
+        await this.tellHunt(job.quest);
         await this.hunt(job, name, turn);
         return false;
       case "hunt":
@@ -269,6 +274,17 @@ export class Auto {
   private progress(quest: number): number {
     const one = this.session.quests.get(quest);
     return one ? one.state * 1000 + one.steps.reduce((sum, { done }) => sum + done, 0) : 0;
+  }
+  /** The server forgets the hunt after two minutes, so it is told again in time. */
+  private async tellHunt(quest: number): Promise<void> {
+    if (this.toldHunt?.quest === quest && Date.now() - this.toldHunt.at < HUNT_AGAIN) return;
+    await this.ask("hunt for", () => this.session.huntFor(quest));
+    this.toldHunt = { quest, at: Date.now() };
+  }
+  private stopHunt(): void {
+    if (!this.toldHunt) return;
+    this.toldHunt = undefined;
+    this.session.huntFor(0).catch(() => undefined);
   }
   private async hunt(job: Job, name: string, turn: number): Promise<void> {
     const key = `${job.quest} ${this.progress(job.quest)}`;

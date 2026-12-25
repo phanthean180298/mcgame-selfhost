@@ -86,6 +86,15 @@ test("a quest from the board is chosen, played and handed in, and an empty board
   expect(calls).toEqual(["board", "take 1", "fight", "fight", "finish", "board", "board", "board", "board"]);
   expect(auto.state).toBe("off");
 });
+test("the server hears about a hunt for a pet, and that it is over", async () => {
+  const [hunts, wanted]: [number[], (number | undefined)[]] = [[], []];
+  const { auto, session, fight } = world({ huntFor: (quest: number) => { hunts.push(quest); if (quest > 0) wanted.push(fight.wanted); return Promise.resolve(); }, self: { level: 5, currentHp: 100, finalHp: 100, petMaxNum: 5 } });
+  session.quests.set(QUEST, { id: QUEST, state: QuestState.taken, npc: GIVER, steps: [{ kind: Step.pet, target: CREATURE, done: 0, need: 1 }] } as unknown as Progress);
+  auto.start(settings);
+  await vi.advanceTimersByTimeAsync(6000);
+  auto.stop();
+  expect([hunts, wanted, fight.wanted]).toEqual([[QUEST, 0], [CREATURE], undefined]);
+});
 test("a pet from before the run is never handed in", async () => {
   const mine = { id: 7, creatureData: { id: CREATURE } };
   const { auto, calls, session } = world({ pets: new Map([[7, mine]]) });

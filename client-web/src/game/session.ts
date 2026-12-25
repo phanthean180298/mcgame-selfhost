@@ -490,6 +490,8 @@ export class Session {
     const { f, data } = dict(await this.line.ask("initCB"));
     return f ? listOf(data).map(dict).map(({ id }) => Number(id)) : [];
   }
+  /** Tells the server which quest the automatic player hunts a pet for, 0 for none. It then lets only that creature come, and the catch succeeds. */
+  async huntFor(quest: number): Promise<void> { await this.line.ask("autoCatch", quest); }
   /** Takes a quest by its place on the board. */
   async takeFromBoard(place: number): Promise<void> {
     if (!dict(await this.line.ask("takeCBQuest", place)).f) throw new Error("Bảng nhiệm vụ không giao nhiệm vụ này.");

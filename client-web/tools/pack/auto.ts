@@ -69,7 +69,8 @@ export function packAuto(save: (name: string, data: string) => void): void {
     const from = (loot.get(itemId!) ?? []).filter(({ qid }) => count(qid) <= 0 || qid === quest).map(({ cid }) => Number(cid));
     if (from.length > 0) drops[quest] = { ...drops[quest], [itemId!]: [...new Set(from)] };
   }
-  const catchable = new Set(rowsOf("TBL_CREATURE").filter((row) => row.catchable === "1" && roaming.has(row.id!)).map(({ id }) => id!));
+  /** The column holds how hard a creature is to catch, and 0 for those that never are. */
+  const catchable = new Set(rowsOf("TBL_CREATURE").filter((row) => count(row.catchable) > 0 && roaming.has(row.id!)).map(({ id }) => id!));
   const prey: Record<string, readonly number[]> = {};
   for (const [quest, rows] of needs) {
     const pets = rows.filter(({ kind, itemId, q }) => kind === PET && catchable.has(itemId!) && Number(q) <= ANY_QUALITY).map(({ itemId }) => Number(itemId));
