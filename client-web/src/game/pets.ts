@@ -64,6 +64,9 @@ export const skillPlaces = (pet: Pet): readonly number[] => Array.from({ length:
 
 export interface Talent { readonly name: string; readonly own: number; readonly more: number; readonly final: number }
 const TALENTS = [["Strength", "Lực"], ["Agility", "Xảo"], ["Stamina", "Nhẫn"], ["Intelligence", "Trí"], ["Energy", "Thần"]] as const;
+/** What the last four stars add to the growth, as the original and the server reckon. */
+const STAR_GROWTH: Readonly<Record<number, number>> = { 9: 0.1, 10: 0.3, 11: 0.35, 12: 0.4 };
+export const starGrowth = (stars: number): number => STAR_GROWTH[stars] ?? 0;
 /** The five talents. The last number is what counts: all of them times the growth, as the original reckons. */
 export function talentsOf(about: Pet): readonly Talent[] {
   const growth = (Number(about.growRate ?? 0) || 0) + (Number(about.growRateAdd ?? 0) || 0);

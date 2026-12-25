@@ -42,7 +42,7 @@ test("level and class are checked before the server is asked", () => {
   expect(hindrance({ level: 10, classId: 2 }, 10, [])).toBeUndefined();
 });
 test("a choice keeps its number when others are gone", () => {
-  expect(choicesOf({ packGetNum: 2, packItemList: { 1: { ti: 29, ii: 800, n: 3 }, 4: { ti: 19, ii: 7, n: 1 } } }, 2105)).toEqual({
-    bag: 2105, picks: 2, list: [{ at: 1, equipment: false, pet: false, template: 800, count: 3 }, { at: 4, equipment: true, pet: false, template: 7, count: 1 }],
+  expect(choicesOf({ packGetNum: 2, packItemList: { 1: { ti: 29, ii: 800, n: 3, q: 15 }, 4: { ti: 19, ii: 7, n: 1 } } }, 2105)).toEqual({
+    bag: 2105, picks: 2, list: [{ at: 1, equipment: false, pet: false, template: 800, count: 3, quality: 15 }, { at: 4, equipment: true, pet: false, template: 7, count: 1, quality: 0 }],
   });
 });

@@ -1,6 +1,6 @@
 /** The bag in the places of the original: its pages, the pets below, the six tools and the money. Beside the shop of a person it sells. */
 import "./bagPanel.css";
-import { BAG_PAGES, forPet, freePlace, hindrance, pagesOf, useOf, usesMany, type Choice, type Choices, type Page } from "../game/bag.ts";
+import { BAG_PAGES, forPet, freePlace, hindrance, pagesOf, useOf, usesMany, type Page } from "../game/bag.ts";
 import { isWithin, Places, type Owned } from "../game/items.ts";
 import { idOf, inOrder, isFighting, looksOf, nameOf, numbersOf, PetState, whyNotFight, type Pet } from "../game/pets.ts";
 import { PURSES, type Purse, type Sales } from "../game/shop.ts";
@@ -13,8 +13,9 @@ import { openPage } from "./bagPages.ts";
 import { itemRow, number, roads, sales } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { choose, type BagChoice } from "./forFight.ts";
-import { button, panel, slot, tabs } from "./frame.ts";
+import { button, slot, tabs } from "./frame.ts";
 import { hint } from "./hover.ts";
+import { GiftPick } from "./giftPick.ts";
 import { petTip } from "./tips.ts";
 import { explain, see, type Seen } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow, tick, tipOf } from "./original.ts";
@@ -62,7 +63,8 @@ export class BagPanel {
   private readonly draw = (): void => { void this.drawPage().catch((error: unknown) => this.tell(wordsOf(error))); };
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
-    session.onChoices = (choices) => this.offer(choices);
+    const gifts = new GiftPick(session, ui, tell);
+    session.onChoices = (choices) => void gifts.open(choices).catch((error: unknown) => tell(wordsOf(error)));
   }
 
   get isOpen(): boolean { return this.box !== undefined; }
@@ -386,29 +388,4 @@ export class BagPanel {
     this.ask("Vứt bỏ", [make("p", "", "Vứt rồi không lấy lại được."), word], () => this.run(this.session.drop(thing.id, word.value), "Chưa vứt được. Hãy xem lại mật khẩu cấp 2."));
   }
   private run(asked: Promise<unknown>, failed: string): void { void attempt(this.session, this.tell, asked, failed); }
-
-  /** A bag with choices: one thing is picked at a time until nothing more may be taken. */
-  private offer({ bag, picks, list }: Choices): void {
-    this.ui.querySelector(".choices")?.remove();
-    const places = make("div", "slots well");
-    const words = make("p", "", `Chọn ${picks} món.`);
-    const box = panel("Chọn quà", () => box.remove(), words, places);
-    box.classList.add("choices", "window");
-    const draw = async (left: readonly Choice[], more: number): Promise<void> => {
-      words.textContent = `Chọn ${more} món.`;
-      places.replaceChildren(...(await Promise.all(left.map(async (choice) => {
-        const row = choice.pet ? undefined : await itemRow(choice.equipment, choice.template);
-        const name = row?.[0] ?? `Pet ${choice.template}`;
-        const press = button("", "plain", () => {
-          places.inert = true;
-          this.session.pick(bag, choice.at).then((again) => (again ? draw(left.filter((other) => other !== choice), more - 1) : box.remove()))
-            .catch((error: unknown) => this.tell(wordsOf(error))).finally(() => { places.inert = false; });
-        });
-        const picture = Object.assign(make("img"), { src: row?.[1] ? `/art/icons/${row[1]}` : "", alt: "", width: 40, height: 40 });
-        press.append(...(row?.[1] ? [picture] : []), `${name}${choice.count > 1 ? ` x${choice.count}` : ""}`);
-        return press;
-      }))));
-    };
-    draw(list, picks).then(() => { this.ui.append(box); box.querySelector<HTMLElement>(".close")!.focus({ preventScroll: true }); }).catch((error: unknown) => this.tell(wordsOf(error)));
-  }
 }

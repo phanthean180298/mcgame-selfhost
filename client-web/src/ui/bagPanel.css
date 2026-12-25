@@ -16,6 +16,4 @@
 .bag-tools .lock { background-image: url("./original/lock.webp"); }
 .bag-tools .sort { background-image: url("./original/sort.webp"); }
 /* Choosing what comes out of a bag. */
-.window.choices { z-index: 102; width: min(380px, calc(100vw - 24px)); }
-.choices .slots { grid-template-columns: 1fr; margin-top: 8px; overflow: auto; }
-.choices .btn { display: flex; align-items: center; gap: 10px; min-height: 52px; font-size: var(--t-body); text-align: left; }
+.gift-pick .gift-words { display: grid; place-items: center; margin: 0; overflow: hidden; font-size: 11px; line-height: 1.1; text-align: center; }

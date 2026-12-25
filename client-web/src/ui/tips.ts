@@ -2,19 +2,23 @@
 import { numberOf } from "../game/hero.ts";
 import { classOf } from "../game/classes.ts";
 import type { Bonus, Owned } from "../game/items.ts";
-import { growthRank, idOf, looksOf, nameOf, numbersOf, skillPlaces, talentsOf, type Pet } from "../game/pets.ts";
+import { canGuard, readGuard, type Guard } from "../game/petGuard.ts";
+import type { Pet } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
 import { Workshop } from "../game/workshop.ts";
 import { WingWorkshop } from "../game/workshopWing.ts";
 import { backLine, basics, endsAt, gemLines, holeLine, Kind, lasts, locked, materialLine, skillLines, soulLines, suitLines, type Line, type NameTables, type Reader, type ThingFacts } from "../game/tips.ts";
-import { itemRow, number, skillFacts, skillRow, stateFacts, stateRow, suitFacts, thingFacts, tipNames, type ItemRow } from "./data.ts";
+import { itemRow, skillFacts, skillRow, stateFacts, stateRow, suitFacts, thingFacts, tipNames, type ItemRow } from "./data.ts";
 import { make } from "./dom.ts";
 import { extraLines, featherRow, roundOf, type Feathers } from "./gearExtras.ts";
-import star from "./original/star.webp";
+import { drawPetTip } from "./petTip.ts";
+import star from "./original/gearstar.webp";
 
 let reader: (() => Reader) | undefined;
 let feathers: Feathers | undefined;
 const FEATHERS_LAST = 10_000;
+let guards: (() => Promise<Guard | undefined>) | undefined;
+const GUARDS_LAST = 60_000;
 /** Needs that are not met turn red for this character. */
 export function readFor(session: Session): void {
   /** One wing at a time is asked for, and what it wears is remembered for a while. */
@@ -22,6 +26,11 @@ export function readFor(session: Session): void {
   feathers = (wing) => {
     if (known.wing !== wing || Date.now() - known.at > FEATHERS_LAST) known = { wing, at: Date.now(), holes: new WingWorkshop(new Workshop(session)).holes(wing).catch(() => []) };
     return known.holes;
+  };
+  let asked = { at: 0, guard: Promise.resolve<Guard | undefined>(undefined) };
+  guards = () => {
+    if (Date.now() - asked.at > GUARDS_LAST) asked = { at: Date.now(), guard: readGuard(session).catch(() => undefined) };
+    return asked.guard;
   };
   reader = () => ({ level: numberOf(session.self, "level"), hero: numberOf(session.self, "classId"), mana: numberOf(session.self, "currentMp"), things: session.things });
 }
@@ -117,21 +126,4 @@ export async function stateTip(id: number, left: string): Promise<HTMLElement> {
   const lines: readonly Line[] = [...(facts && facts.level > 0 ? [{ words: `Cấp: ${facts.level}` }] : []), ...(facts?.words ? [{ words: facts.words, tone: "soft" } as const] : []), { words: left || "Duy trì: Vĩnh viễn" }];
   return box(row?.[0] ?? `Hiệu ứng ${id}`, lines.map(draw));
 }
-const QUALITIES = ["common", "green", "blue", "purple", "orange"] as const;
-const hundredths = (value: unknown): string => String(Math.round((Number(value) || 0) * 100) / 100);
-export async function petTip(pet: Pet): Promise<HTMLElement> {
-  const names = await tipNames();
-  const about = numbersOf(pet);
-  const [kind, element, needed, stars] = [numberOf(looksOf(pet), "classId"), numberOf(pet, "element"), numberOf(looksOf(pet), "useLv"), numberOf(pet, "upgradeNum")];
-  const learned = (await Promise.all(skillPlaces(pet).filter((id) => id > 0).map(skillRow))).flatMap((row) => (row ? [row[0]] : []));
-  const lines: readonly Line[] = [
-    ...(names.petClasses[kind] ? [{ words: `Hệ: ${names.petClasses[kind]}` }] : []), { words: `Cấp: ${numberOf(pet, "level")}` }, { words: `Mệnh: ${numberOf(about, "life")}` }, { words: numberOf(pet, "binded") > 0 ? "Đã khóa" : "Chưa khóa" },
-    ...(needed > 0 ? [red(`Cấp độ mang theo: ${needed}`, (reader?.().level ?? needed) >= needed)] : []),
-    { words: "Phẩm chất: ", value: `${hundredths(about.growRate)}+${hundredths(about.growRateAdd)}` },
-    ...talentsOf(about).map(({ name, final }): Line => ({ words: `${name}: `, value: number.format(final) })),
-    ...(element > 0 ? [{ words: `Nguyên tố: ${names.elements[element] ?? ""}` }] : []),
-    ...(learned.length > 0 ? [{ words: "Kỹ năng:", tone: "head" } as const, { words: learned.join(", ") }] : []),
-  ];
-  const row = stars > 0 ? [make("div", "tip-row", ...Array.from({ length: stars }, () => icon(star)))] : [];
-  return box(nameOf(pet) || `Pet ${idOf(pet)}`, [...row, ...lines.map(draw)], QUALITIES[growthRank(numberOf(pet, "growRate"))]);
-}
+export const petTip = async (pet: Pet): Promise<HTMLElement> => drawPetTip(pet, reader?.().level ?? 0, canGuard(pet) ? await guards?.() : undefined);

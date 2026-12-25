@@ -1,5 +1,5 @@
 /** Windows in the places of the original. Inside, every size is a dot of the original; whole windows are drawn larger or smaller to fit the screen. */
-import { make } from "./dom.ts";
+import { at, make } from "./dom.ts";
 import { bringUp } from "./layers.ts";
 
 /** On an upright phone a window may grow this much to fill the width. */
@@ -61,11 +61,7 @@ function stand(group: readonly HTMLElement[], screen: Size): void {
 }
 addEventListener("resize", arrange);
 
-/** Puts something at a place of the original. */
-export function at<Kind extends HTMLElement>(element: Kind, left: number, top: number, width?: number, height?: number): Kind {
-  Object.assign(element.style, { position: "absolute", left: `${left}px`, top: `${top}px`, ...(width === undefined ? {} : { width: `${width}px` }), ...(height === undefined ? {} : { height: `${height}px` }) });
-  return element;
-}
+export { at };
 
 /** The frame of the original with its title and its close button. Escape closes it too. */
 export function originalWindow(title: string, size: Size, close: () => void, ...inside: readonly Node[]): HTMLElement {

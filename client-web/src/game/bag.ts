@@ -61,12 +61,12 @@ export function hindrance(self: Dict, level: number, classes: readonly number[])
 }
 
 /** A bag that lets the player pick what comes out. */
-export interface Choice { readonly at: number; readonly equipment: boolean; readonly pet: boolean; readonly template: number; readonly count: number }
+export interface Choice { readonly at: number; readonly equipment: boolean; readonly pet: boolean; readonly template: number; readonly count: number; readonly quality: number }
 export interface Choices { readonly bag: number; readonly picks: number; readonly list: readonly Choice[] }
 const [EQUIPMENT_KIND, PET_KIND] = [19, 12];
 export function choicesOf(all: Dict, bag: number): Choices {
-  const list = Object.entries((all.packItemList ?? {}) as Readonly<Record<string, Dict>>).map(([at, { ti, ii, n }]) => ({
-    at: Number(at), equipment: Number(ti) === EQUIPMENT_KIND, pet: Number(ti) === PET_KIND, template: Number(ii), count: Number(n) || 1,
+  const list = Object.entries((all.packItemList ?? {}) as Readonly<Record<string, Dict>>).map(([at, { ti, ii, n, q }]) => ({
+    at: Number(at), equipment: Number(ti) === EQUIPMENT_KIND, pet: Number(ti) === PET_KIND, template: Number(ii), count: Number(n) || 1, quality: Number(q) || 0,
   }));
   return { bag, picks: Number(all.packGetNum) || 1, list };
 }

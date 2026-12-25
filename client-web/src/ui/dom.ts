@@ -6,3 +6,8 @@ export function make<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, classNam
   return element;
 }
 export const wordsOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+/** Puts something at a place of the original. */
+export function at<Kind extends HTMLElement>(element: Kind, left: number, top: number, width?: number, height?: number): Kind {
+  Object.assign(element.style, { position: "absolute", left: `${left}px`, top: `${top}px`, ...(width === undefined ? {} : { width: `${width}px` }), ...(height === undefined ? {} : { height: `${height}px` }) });
+  return element;
+}

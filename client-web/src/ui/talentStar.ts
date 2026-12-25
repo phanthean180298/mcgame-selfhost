@@ -35,3 +35,22 @@ export function talentStar(talents: readonly Talent[]): HTMLElement {
   box.append(picture);
   return box;
 }
+
+/** The smaller one inside the tip of a pet: lines instead of a picture, 100 x 103 with a radius of 40 (PentagonCanvas.as). */
+export function talentPentagon(talents: readonly Talent[]): HTMLElement {
+  const [far, x, y] = [40, 49, 54.5];
+  const point = (index: number, share: number): string => { const turn = ((index * 2) / 5 - 0.5) * Math.PI; return `${(x + Math.cos(turn) * far * share).toFixed(1)},${(y + Math.sin(turn) * far * share).toFixed(1)}`; };
+  const area = (shares: readonly number[]): string => shares.map((share, index) => point(index, share)).join(" ");
+  const picture = shape("svg", { viewBox: "0 0 100 103", width: 100, height: 103, "aria-hidden": "true" });
+  const names = [[49, 11, "middle"], [88, 36, "middle"], [78, 98, "middle"], [20, 98, "middle"], [10, 36, "middle"]] as const;
+  picture.append(
+    shape("polygon", { points: area([1, 1, 1, 1, 1]), fill: "none", stroke: "#3388ff", "stroke-width": 2, "stroke-opacity": 0.9 }),
+    ...talents.map((_, index) => shape("path", { d: `M${x},${y}L${point(index, 1)}`, stroke: "#3388ff", "stroke-opacity": 0.6 })),
+    shape("polygon", { points: area(talents.map(({ final }) => shareOf(final))), fill: "#6600ff", "fill-opacity": 0.3 }),
+    shape("polygon", { points: area(talents.map(({ own }) => shareOf(own))), fill: "#00ff00", "fill-opacity": 0.5 }),
+    ...talents.map(({ name }, index) => { const [left, top, anchor] = names[index]!; return shape("text", { x: left, y: top, "text-anchor": anchor, fill: "currentColor", "font-size": 10 }, name); }),
+  );
+  const box = document.createElement("div");
+  box.append(picture);
+  return box;
+}

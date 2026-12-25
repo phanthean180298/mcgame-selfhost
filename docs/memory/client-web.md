@@ -452,3 +452,10 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 - Buff có `icon_code` 0 trong dữ liệu (171 trên 1.863) thì bản gốc cũng không vẽ gì.
 - Hình của chiêu là do ta chọn, vì bốn cột hiệu ứng trong bảng chiêu gốc đều bằng 0. Sửa trong `BY_NAME` của `effects.ts`, rồi chạy `pnpm pictures` hoặc sửa cùng tên trong `art/data/effects.json`.
 - Tìm đường: `Ground.nearestTo` tìm chỗ tới được gần điểm bấm nhất trước khi tìm đường. Trước đó mỗi lần bấm vào nước hay cây phải dò cả bản đồ hai lần.
+
+## Hộp pet, sao, cửa sổ chọn quà (25/12, 22 giờ)
+
+- `ui/petTip.ts`: hộp rê chuột của pet, chỗ nào cũng theo `TipCre.as`. Pet mang số 0 là pet chưa nhận (trong túi tự chọn): tư chất hiện "±20%".
+- `ui/petStars.ts`: 12 sao, hình `star.webp` (sáng) và `stardark.webp` (tắt); sao trang bị là `gearstar.webp`. Bộ lấy hình `client-demo/tools/original/pictures.ts` bỏ qua bộ lọc màu của PlaceObject3 và tô cả chỗ trong suốt khi có cộng alpha: hình có hai thứ đó phải làm tay.
+- Sao 9 đến 12 cộng thêm 0,1 / 0,3 / 0,35 / 0,4 vào phẩm chất trong hộp rê chuột (`starGrowth`), cửa sổ Pet thì không, đúng như bản gốc.
+- `ui/giftPick.ts`: túi tự chọn theo `MultiItemPanel.as` (204x244). Tên và hình pet lấy từ `data/petTemplates.json` (`node tools/pack/run.mjs pets`).

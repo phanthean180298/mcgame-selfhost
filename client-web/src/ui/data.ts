@@ -69,6 +69,7 @@ export const petSkillWords = async (id: number): Promise<string> => ((await read
 /** Every skill a class can have. */
 export const skillBook = async (hero: number): Promise<readonly Family[]> => (await read(`skillBook/${hero}`)) as readonly Family[];
 /** The experience of every level, added up. */
+export const petTemplate = async (id: number): Promise<Readonly<Record<string, string | number>> | undefined> => ((await read("petTemplates")) as Record<string, Readonly<Record<string, string | number>>>)[id];
 export const petLevels = async (): Promise<readonly number[]> => (await read("petLevels")) as readonly number[];
 export const levels = async (): Promise<readonly number[]> => (await read("levels")) as readonly number[];
 /** What every medicine gives back in a fight. */

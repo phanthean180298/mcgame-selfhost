@@ -23,8 +23,15 @@ export function packPetData(save: (name: string, words: string) => void, share: 
   const pictures = PICTURES.map((code) => pathOf(code)!);
   for (const path of pictures) { const file = fileOf(`icon/${path}`); if (file) share(`icons/${path}`, file); }
   save("data/petGuard.json", JSON.stringify({ rows: Object.fromEntries(rows), pictures, guides: [read("PANEL_PETGUARD", 21), read("PANEL_PETGUARDINSIDE", 22)] } satisfies GuardData));
+  packTemplates(save);
   packEvolutions(save, share);
   packSouls(save, share);
+}
+/** What a pet that has not been given yet looks like, for bags that let the player pick one. */
+const TOLD = ["useLv", "classId", "element", "catchable", "aptStrength", "aptAgility", "aptStamina", "aptIntelligence", "aptEnergy", "colorCode"] as const;
+function packTemplates(save: (name: string, words: string) => void): void {
+  const pets = rowsOf("TBL_CREATURE").filter(({ name, aptStrength }) => name?.trim() && count(aptStrength) > 0);
+  save("data/petTemplates.json", JSON.stringify(Object.fromEntries(pets.map((row) => [row.id!, { name: row.name!.trim(), resCode: row.resCode ?? "", iconCode: row.iconCode ?? "", ...Object.fromEntries(TOLD.map((key) => [key, count(row[key])])) }]))));
 }
 /** Which pets can become something greater, how that looks, and how far each talent can go with all its feathers. */
 function packEvolutions(save: (name: string, words: string) => void, share: (path: string, file: string) => void): void {

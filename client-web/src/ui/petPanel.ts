@@ -9,6 +9,7 @@ import { make, wordsOf } from "./dom.ts";
 import { Figure } from "./figure.ts";
 import { button, tabs } from "./frame.ts";
 import { hint } from "./hover.ts";
+import { petStars } from "./petStars.ts";
 import { petTip } from "./tips.ts";
 import { at, dropWindow, originalWindow, pager, showWindow, tick, tipOf } from "./original.ts";
 import { PetGear } from "./petGear.ts";
@@ -21,7 +22,6 @@ import { PAGES, TrainPanel, type TrainPage } from "./trainPanel.ts";
 import battle from "./original/petfight.webp";
 import follow from "./original/petfollow.webp";
 import rest from "./original/petrest.webp";
-import star from "./original/star.webp";
 import bound from "./original/bound.webp";
 
 const LONGEST_NAME = 12;
@@ -33,7 +33,7 @@ const [NAME, VALUE] = [10, 54];
 const POINT_PLACES: PointPlaces = { name: NAME, value: [VALUE, 38], more: 93, add: 122, less: 143, rows: [9, 31, 53, 75, 97, 119], ten: [92, 120], give: [123, 119] };
 const FIGHT_ROWS = [191, 213, 235, 257, 279, 301, 323, 345];
 const TALENT_ROWS = [245, 266, 288, 310, 332];
-const [STARS, SMALL] = [12, 19];
+const SMALL = 19;
 /** What the original does with a pet beside its talents, from top to bottom. */
 const DEEDS = [["Nâng", 11], ["Hợp", 47], ["Tẩy", 82], ["Học", 117], ["Ảo hóa", 153], ["Tiến Hóa", 189]] as const;
 const TRAINING: Readonly<Record<string, TrainPage>> = { "Nâng": "Cường Hóa", "Hợp": "Dung Hợp", "Tẩy": "Tẩy Luyện", "Ảo hóa": "Ảo Hóa" };
@@ -44,7 +44,7 @@ const TOP = [[154, 198, 145], [351, 388, 70], [464, 511, 54]] as const;
 const TOP_UPRIGHT = [[154, 180, 124], [307, 340, 44], [387, 434, 33]] as const;
 const isUpright = (): boolean => innerWidth < innerHeight && innerWidth < WIDE.width;
 const mark = (src: string, title: string): HTMLElement => Object.assign(make("img", "mark"), { src, alt: title, title });
-const ELEMENTS = ["", "Quang", "Ám", "Phong", "Lôi", "Thủy", "Hỏa"] as const;
+const ELEMENTS = ["", "Quang", "Ám", "Phong", "Địa", "Thủy", "Hỏa"] as const;
 const hundredths = (value: unknown): string => String(Math.round((Number(value ?? 0) || 0) * 100) / 100);
 
 export class PetPanel {
@@ -156,10 +156,9 @@ export class PetPanel {
     this.drawThings();
   }
   private tellTalents(about: Pet): void {
-    const stars = make("div", "pet-stars", ...Array.from({ length: STARS }, (_, index) => Object.assign(make("img", index < numberOf(about, "upgradeNum") ? "lit" : ""), { src: star, alt: "" })));
-    stars.title = `Cấp độ cường hóa: ${numberOf(about, "upgradeNum")}`;
+    const stars = petStars(numberOf(about, "upgradeNum"));
     const talents = talentsOf(about);
-    this.talents.replaceChildren(at(stars, 34, 36, 110), at(talentStar(talents), 24, 52, 140, 150),
+    this.talents.replaceChildren(at(stars, 28, 36, 131), at(talentStar(talents), 24, 52, 140, 150),
       ...line("Phẩm chất", `${hundredths(about.growRate)}  +  ${hundredths(about.growRateAdd)}`, [18, 223], [84, 134]),
       ...talents.flatMap(({ name, own, more, final }, index) => {
         const field = make("b", "field growth", make("span", "", String(own)), make("i", "", `+${more}`), make("em", "", `=> ${final}`));
