@@ -161,7 +161,8 @@ export class Scene implements MapEvents {
     this.floor.removeChildren().forEach((child) => child.destroy());
     for (const layer of [this.back, this.front]) layer.removeChildren().forEach((child) => child.destroy({ children: true }));
     if (before && before.id !== id) void Assets.unload(`/art/maps/${before.id}.jpg`);
-    this.floor.addChild(new Sprite(picture));
+    /** A sharper picture has more dots but covers the same ground. */
+    this.floor.addChild(new Sprite({ texture: picture, width: map.width, height: map.height }));
     this.map = map;
     this.ground = ground;
     this.gates = [];

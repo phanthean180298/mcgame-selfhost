@@ -114,3 +114,14 @@ Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh v
 - Server lấy tiền khóa trước nếu đủ cả giá, nếu không thì lấy tiền thường; không cộng hai loại.
 - Đã thử thật: nâng Phi Vũ lên cấp 2, học Viêm Bạo bằng sách. Chưa thử: luyện, bang hội, kỹ năng thần khí. Chưa có: đặt chiêu vào ô nhanh, làm mới kỹ năng thần khí.
 - Không có sách trong dữ liệu gốc (chưa học được): Chiến Thần Bảo Hộ, Hào Quang Chiến Thần (mọi lớp) và hai đến tám chiêu cần nghề cao hoặc chuyển sinh của từng lớp.
+
+## Giao hình đã làm nét cho game (25/12)
+
+- Đặt hình xong vào `~/Documents/mcgame-art/giao/`, đuôi webp, png hoặc jpg đều được. Bộ đóng gói dùng hình ở đó trước, không có thì lấy hình gốc.
+  - Hoạt hình: `sheets/<đường dẫn>/<số hình>.png`, ví dụ `sheets/creature/PC_MALE_000005/111.png`.
+  - Bản đồ: `maps/<số bản đồ>.jpg`. Hình nhỏ của vật phẩm, chiêu, chân dung: `icons/<đường dẫn không đuôi>.png`.
+- Lấy hình gốc để làm: `pnpm pictures source <mã>` ghi từng hình ra `~/Documents/mcgame-art/goc/sheets/...` với đúng số hình. Đóng gói lại: `pnpm pictures sheet <mã>` cho hoạt hình, `pnpm pictures map <số> --again` cho bản đồ, `pnpm pictures words` cho hình nhỏ. Chạy từng ít một.
+- Hình mới lớn bao nhiêu cũng được, từng hình có thể khác nhau; bộ đóng gói tự tính lại để chỗ đứng và cỡ hiện ra không đổi. Phải giữ nguyên khung hình: không cắt mép, không thêm mép, cùng tỉ lệ ngang dọc.
+- Giới hạn: một tấm tối đa 2048 x 2048; hoạt hình cần quá 6 tấm sẽ bị thu còn một nửa, nên quái lớn làm gấp đôi có thể không được lợi. Bản đồ không quá 8192 điểm mỗi cạnh (bản đồ gốc lớn nhất là 6200 x 2900).
+- Chỉ cần giao một bộ lớn. Bộ cho điện thoại sẽ do bộ đóng gói tự thu nhỏ (chưa làm); bản đồ lớn cho điện thoại cũng phải cắt thành ô.
+- Đã thử với trang phục 2050070000005: 74 hình gấp đôi, chỗ đứng và cỡ hiện ra lệch 0 điểm, từ 1 tấm thành 4 tấm (1,0 MB thành 3,7 MB).

@@ -1,6 +1,7 @@
 /**
  * Prepares the original pictures for the graphics card, once, before the game runs. Writes outside the project folder, and nothing of it goes into git.
  * `pnpm pictures` does everything that is missing; `pnpm pictures map 3` does one map with all that stands on it; add --again to redo files.
+ * `pnpm pictures source <codes>` writes the original pictures of animations out, and `pnpm pictures sheet <codes>` packs only those animations again.
  */
 import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -10,6 +11,7 @@ import { Animation } from "../../../client-demo/tools/original/movies.ts";
 import { numbersOf, readMovie, type Read } from "./movie.ts";
 import { PICTURES } from "../../folders.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
+import { resize, sharpen, sharpOf, writeSources } from "./sharp.ts";
 import { layOut } from "./sheet.ts";
 
 const OUT = join(PICTURES, "art");
@@ -54,12 +56,9 @@ async function drawPages(page: Page, pictures: readonly { url: string; width: nu
 function shrink(read: Read): Read {
   const dots = read.pictures.reduce((sum, { width, height }) => sum + width * height, 0);
   if (dots < MOST * MOST * MOST_PAGES) return read;
-  return {
-    ...read,
-    pictures: read.pictures.map((picture) => ({ ...picture, width: Math.ceil(picture.width / 2), height: Math.ceil(picture.height / 2) })),
-    frames: read.frames.map((frame) => frame.map(([id, a, b, c, d, tx, ty, alpha]) => [id, a * 2, b * 2, c * 2, d * 2, tx, ty, alpha] as const)),
-  };
+  return resize(read, new Map(read.pictures.map(({ id, width, height }) => [id, { width: Math.ceil(width / 2), height: Math.ceil(height / 2) }])));
 }
+const readSheet = (path: string, file: Buffer): Read => readMovie(file, path.includes("/effect/") || path.startsWith("effect/"));
 
 async function packSheet(page: Page, code: string, again: boolean): Promise<"made" | "kept" | "missing"> {
   const path = pathOf(code);
@@ -68,7 +67,7 @@ async function packSheet(page: Page, code: string, again: boolean): Promise<"mad
   if (!again && existsSync(join(OUT, `${name}.json`))) return "kept";
   const file = original(`resource/${path}`);
   if (!file) return "missing";
-  const read = shrink(readMovie(file, path.includes("/effect/") || path.startsWith("effect/")));
+  const read = shrink(await sharpen(page, name, readSheet(path, file)));
   const { spots, files } = await drawPages(page, read.pictures);
   const at = new Map(read.pictures.map(({ id }, index) => [id, index]));
   files.forEach((data, index) => save(`${name}.${index}.webp`, data));
@@ -110,7 +109,7 @@ function packMap(row: Row, again: boolean): "made" | "kept" | "missing" {
   const ground = walkable(path);
   const [width, height] = [Number(row.width), Number(row.height)];
   if (ground && Math.abs(ground.bits.length - (ground.width * ground.height) / 8) > 8) console.warn(`map ${row.id}: ${ground.bits.length} bytes of ground for ${ground.width} x ${ground.height}`);
-  share(`${name}.jpg`, picture);
+  share(`${name}.jpg`, sharpOf(name) ?? picture);
   if (ground) save(`${name}.bin`, deflateSync(ground.bits));
   const things = rowsOf("TBL_SCENEITEM_INSTANCE").filter(({ posMapId }) => posMapId === row.id).map((item) => {
     const kind = rowsOf("TBL_SCENEITEM_TEMPLATE").find(({ id }) => id === item.tid);
@@ -239,11 +238,26 @@ const sheetName = (code: string | undefined): string | undefined => {
 };
 
 export async function pack(args: readonly string[]): Promise<void> {
+  if (args[0] === "source") {
+    for (const code of args.slice(1)) {
+      const path = pathOf(code);
+      const file = path && original(`resource/${path}`);
+      console.log(code, file ? `${writeSources(`sheets/${bare(path)}`, readSheet(path, file))} pictures in sheets/${bare(path)}` : "missing");
+    }
+    return;
+  }
+  if (args[0] === "sheet") {
+    const browser = await chromium.launch({ channel: "chrome" });
+    const page = await browser.newPage();
+    for (const code of args.slice(1)) console.log(code, await packSheet(page, code, true));
+    await browser.close();
+    return;
+  }
   const again = args.includes("--again");
   const only = args[0] === "map" ? args[1] : undefined;
   packRoads();
   if (args[0] === "words") {
-    for (const path of [...packWords(), ...packTalks(), ...packItems()]) share(`icons/${path}`, fileOf(`icon/${path}`)!);
+    for (const path of [...packWords(), ...packTalks(), ...packItems()]) share(`icons/${path}`, sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`)!);
     return;
   }
   const maps = rowsOf("TBL_MAP").filter(({ id }) => !only || id === only);
@@ -270,7 +284,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   await browser.close();
   const portraits = [...new Set([...codes].map((code) => pathOf(code.replace(/^2/, "3"))))].filter((path) => path?.endsWith(".jpg"));
   for (const path of [...portraits, ...packWords(), ...packTalks(), ...packItems()]) {
-    const picture = fileOf(`icon/${path}`);
+    const picture = path && (sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`));
     if (picture) share(`icons/${path}`, picture);
   }
   const has = existsSync(join(OUT, "maps")) ? readdirSync(join(OUT, "maps")).filter((name) => name.endsWith(".json")).length : 0;

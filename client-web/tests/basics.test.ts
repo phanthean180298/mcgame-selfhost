@@ -5,6 +5,7 @@ import { menuOf, talkOf } from "../src/game/talk.ts";
 import { CHANGES, lying, Places, thingsOf } from "../src/game/items.ts";
 import { inOrder, PET_CHANGES, petsOf, skillPlaces } from "../src/game/pets.ts";
 import { needsOf, nextOf, skillsOf, type Family } from "../src/game/skills.ts";
+import { resize } from "../tools/pack/sharp.ts";
 import { costOf, NO_DRAFT, plan, spent } from "../src/game/hero.ts";
 import { eventsOf, pageStart, shownEvents, withEvent } from "../src/game/events.ts";
 import { nearest, progressOf, wayTo, type Ways } from "../src/game/quests.ts";
@@ -185,4 +186,9 @@ describe("skills", () => {
   test("an artifact skill shows once learned", () => expect(skillsOf(book, [{ id: 40 }], self)[0]!.at).toBe(0));
   test("locked money pays too, and a missing level is told", () =>
     expect(needsOf(book[0]![2][1]!, self).map(({ name, met }) => [name, met])).toEqual([["Cấp nhân vật", false], ["Kinh nghiệm", true], ["Tiền", true]]));
+});
+test("a picture with other dots is still shown as large as before", () => {
+  const read = { rate: 1, foot: undefined, head: undefined, parts: {}, pictures: [{ id: 5, width: 10, height: 20, url: "" }], frames: [[[5, 1, 0, 0, 1, 3, 4, 1] as const]] };
+  const { pictures, frames } = resize(read, new Map([[5, { width: 20, height: 80 }]]));
+  expect([pictures[0]!.width, frames[0]![0]]).toEqual([20, [5, 0.5, 0, 0, 0.25, 3, 4, 1]]);
 });
