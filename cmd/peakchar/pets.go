@@ -93,6 +93,13 @@ func (w *world) givePets(ctx context.Context, char *domainchar.Character, p plan
 	if err := w.teachPet(ctx, char.ID, pet.ID, p.pet); err != nil {
 		return err
 	}
+	taught, err := w.petRepo.FindByID(ctx, pet.ID)
+	if err != nil {
+		return err
+	}
+	if _, err := w.giveBirthSkills(ctx, taught); err != nil {
+		return err
+	}
 	return w.standGuard(ctx, char.ID, pet.ID)
 }
 
@@ -178,6 +185,13 @@ func (w *world) standGuard(ctx context.Context, charID, holyID int64) error {
 		}
 		if _, err := w.pets.MovePetToPetGuardSid(ctx, charID, guard.ID, place); err != nil {
 			return fmt.Errorf("guard %d: %w", place, err)
+		}
+		stored, err := w.petRepo.FindByID(ctx, guard.ID)
+		if err != nil {
+			return err
+		}
+		if _, err := w.giveBirthSkills(ctx, stored); err != nil {
+			return err
 		}
 	}
 	return nil

@@ -2,7 +2,8 @@
 // in mainSkills. The client's guide adds it for six of them from a list of its own (spec_skill in
 // GameIntroPanel.as), in the slot after the others. For all of them the exclusive gear that only
 // this beast can wear strengthens that very skill, and no book teaches it. An evolved beast
-// without a list of its own is born with the skills of the beast it comes from.
+// without a list of its own is born with the skills of the beast it comes from. The handbook does not
+// name the grown Nấm Điện (1432), so it is tied to Nấm Điện here.
 package pet
 
 import domainpet "mcgame-server/internal/domain/pet"
@@ -21,6 +22,8 @@ var mainSkills = map[int]int{
 	2290: 7017,
 	2292: 7038,
 }
+
+var grownFrom = map[int]int{1432: 953}
 
 func (s *Service) SeedDefaultSkills(p *domainpet.Pet) {
 	if p == nil || s.gameDataManager == nil {
@@ -69,5 +72,5 @@ func (s *Service) evolvedFrom(templateID int) int {
 			return int(entry.RelateID)
 		}
 	}
-	return 0
+	return grownFrom[templateID]
 }

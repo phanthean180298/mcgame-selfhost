@@ -31,6 +31,8 @@ func TestDivineBeastsAreBornWithTheirMainSkill(t *testing.T) {
 	loadRows(t, manager, models.TableCreatureSkill, []models.CreatureSkillTemplate{
 		{ID: 1, Cid: 2145, Sid: 6721}, {ID: 2, Cid: 2145, Sid: 6751},
 		{ID: 3, Cid: 19, Sid: 3309}, {ID: 4, Cid: 19, Sid: 3310}, {ID: 5, Cid: 19, Sid: 3309},
+		{ID: 6, Cid: 20, Sid: 3307}, {ID: 7, Cid: 20, Sid: 3308}, {ID: 8, Cid: 20, Sid: 3319}, {ID: 9, Cid: 20, Sid: 3308},
+		{ID: 10, Cid: 953, Sid: 5417}, {ID: 11, Cid: 953, Sid: 5461}, {ID: 12, Cid: 953, Sid: 5464},
 	})
 	loadRows(t, manager, models.TableSkill, []models.SkillTemplate{{ID: 6712}})
 	loadRows(t, manager, models.TableCreatureHandbook, []models.CreatureHandbookTemplate{
@@ -44,6 +46,9 @@ func TestDivineBeastsAreBornWithTheirMainSkill(t *testing.T) {
 		2146: {6721, 6751, 6712},
 		19:   {3309, 3310},
 		1407: {3309, 3310},
+		20:   {3307, 3308, 3319},
+		953:  {5417, 5461, 5464},
+		1432: {5417, 5461, 5464},
 		1672: {},
 		0:    {},
 	}

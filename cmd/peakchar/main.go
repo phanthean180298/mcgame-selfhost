@@ -1,6 +1,6 @@
 // Makes the three peak test characters (level 160, features at their highest level) on the accounts peak1 to peak3 and
 // prints their computed sheets. Only for these accounts and only while they are signed out: writes go past the cache of
-// the running server. "peakchar" prints the sheets, "peakchar -build" makes the characters again from nothing, "peakchar -fight" fights the great bosses, "peakchar -duel" each other.
+// the running server. "peakchar" prints the sheets, "peakchar -build" makes the characters again from nothing, "peakchar -birth" gives their pets the skills they are born with, "peakchar -fight" fights the great bosses, "peakchar -duel" each other.
 package main
 
 import (
@@ -9,6 +9,8 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"slices"
+	"strings"
 
 	"github.com/google/uuid"
 	"go.uber.org/zap"
@@ -19,17 +21,18 @@ func main() {
 	parts := flag.Bool("parts", false, "show what each feature adds")
 	fight := flag.Bool("fight", false, "fight Mehdi, Rada and floor 11 of the Endless Corridor, alone and together")
 	duel := flag.Bool("duel", false, "fight the peak characters against each other")
-	only := flag.String("only", "", "fight with these characters only, names separated by commas")
+	birth := flag.Bool("birth", false, "give the pets of the peak characters the skills they were born without")
+	only := flag.String("only", "", "fight with or repair these characters only, names separated by commas")
 	flag.Parse()
-	if err := run(context.Background(), options{*build, *parts, *fight, *duel, *only}); err != nil {
+	if err := run(context.Background(), options{*build, *parts, *fight, *duel, *birth, *only}); err != nil {
 		fmt.Fprintln(os.Stderr, "peakchar:", err)
 		os.Exit(1)
 	}
 }
 
 type options struct {
-	build, parts, fight, duel bool
-	only                      string
+	build, parts, fight, duel, birth bool
+	only                             string
 }
 
 func run(ctx context.Context, o options) error {
@@ -46,6 +49,12 @@ func run(ctx context.Context, o options) error {
 	}
 	var failures []error
 	for _, plan := range plans {
+		if o.birth {
+			if o.only == "" || slices.Contains(strings.Split(o.only, ","), plan.name) {
+				failures = append(failures, w.repairBirthSkills(ctx, plan))
+			}
+			continue
+		}
 		if o.build {
 			if err := w.build(ctx, plan); err != nil {
 				failures = append(failures, fmt.Errorf("%s: %w", plan.name, err))
