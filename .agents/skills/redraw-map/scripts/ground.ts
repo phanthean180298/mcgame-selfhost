@@ -18,6 +18,8 @@ const SIZES = [{ screen: "may-tinh", dots: FINER }, { screen: "dien-thoai", dots
 const start = promisify(execFile);
 const GATE = "SITEM_SPAWN";
 const BEHIND = 0;
+/** Lamps whose light is part of their own picture: cut out of the ground they would lose it. */
+const GLOWING = ["SITEM_HOUSE_000013"];
 interface Thing { readonly id: number; readonly x: number; readonly y: number; readonly layer: number; readonly sheet?: string }
 interface MapFile { readonly width: number; readonly height: number; readonly ground?: readonly [number, number]; readonly things: readonly Thing[] }
 interface Cover { readonly k: string; readonly x: number; readonly y: number; readonly w: number; readonly h: number; readonly cut: { readonly sheet: string; readonly box: readonly number[] } }
@@ -54,13 +56,16 @@ export async function cutTiles(work: Work, self: boolean): Promise<void> {
 export async function joinTiles(work: Work): Promise<void> {
   const { width, height, columns, lines } = readJson<{ width: number; height: number; columns: number[]; lines: number[] }>(work.at("o.json"));
   const { page, browser } = await openBrowser();
-  const urls = lines.map((_, line) => columns.map((_, column) => urlOf(work.at("ra", `o-${line}-${column}.png`))));
-  const made = await page.evaluate(joinAll, { urls, columns: columns.map((x) => x * FINER), lines: lines.map((y) => y * FINER), tile: [TILE_WIDE * FINER, TILE_HIGH * FINER], size: [width * FINER, height * FINER] });
+  /** One by one: all tiles of a big map in one message close the page. */
+  for (const line of lines.keys()) for (const column of columns.keys()) {
+    await page.evaluate(({ url, line }: any) => { const rows = ((window as any).tiles ??= []); (rows[line] ??= []).push(url); }, { url: urlOf(work.at("ra", `o-${line}-${column}.png`)), line });
+  }
+  const made = await page.evaluate(joinAll, { columns: columns.map((x) => x * FINER), lines: lines.map((y) => y * FINER), tile: [TILE_WIDE * FINER, TILE_HIGH * FINER], size: [width * FINER, height * FINER] });
   await browser.close();
   writePicture(work.at("ban-do", "nen.png"), made.picture);
   console.log("ground", made.size.join(" x "), "| difference along the seams, of 255:", made.costs.join(" "), "| up to 10 is good, look at the higher ones");
 }
-async function joinAll({ urls, columns, lines, tile, size }: any): Promise<any> {
+async function joinAll({ columns, lines, tile, size }: any): Promise<any> {
   const { load, canvas, data } = (window as any).kit;
   const [SOFT, FAR] = [8, 5000];
   const costs: number[] = [];
@@ -91,7 +96,7 @@ async function joinAll({ urls, columns, lines, tile, size }: any): Promise<any> 
     return { w: wide, h: high, d };
   };
   let whole: any;
-  for (const [line, row] of urls.entries()) {
+  for (const [line, row] of (window as any).tiles.entries()) {
     let strip = await read(row[0]);
     for (let column = 1; column < row.length; column++) strip = join(strip, await read(row[column]), Math.round(columns[column]));
     const turned = turn(strip);
@@ -109,7 +114,7 @@ async function joinAll({ urls, columns, lines, tile, size }: any): Promise<any> 
 export async function cutCovers(work: Work): Promise<void> {
   const map = mapOf(work);
   const covers = map.things.flatMap((thing) => {
-    if (thing.layer === BEHIND || !thing.sheet || thing.sheet.includes(GATE)) return [];
+    if (thing.layer === BEHIND || !thing.sheet || thing.sheet.includes(GATE) || GLOWING.some((lamp) => thing.sheet!.endsWith(lamp))) return [];
     const about = readJson<any>(oldFile(`sheets/${thing.sheet}.json`));
     const [[place]] = about.frames;
     const [, left, top, width, height] = about.pictures[place[0]];
