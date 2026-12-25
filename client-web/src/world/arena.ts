@@ -1,4 +1,5 @@
 /** The stage of a fight: two sides on 20 places over the darkened map, and the rounds played one after the other. */
+import { pause } from "../clock.ts";
 import { Container, Graphics, Sprite, Text, type Ticker } from "pixi.js";
 import { dict, isOurs, missed, spreads, type Deed, type Fighter, type Opening, type Script, type Standing } from "../game/battle.ts";
 import { effectOf, medicineEffect, type Effect, type SkillKinds } from "../game/effects.ts";
@@ -202,7 +203,7 @@ export class Arena extends Container {
   private async round(deeds: readonly Deed[], later: readonly (readonly Deed[])[]): Promise<void> {
     const ends = deeds.map((deed) => this.deed(deed, deeds, spreads(deed, later)));
     const wait = (deeds.at(-1)?.delay ?? 0) / (this.waiting > 1 ? HURRY : 1);
-    await Promise.all([...ends, Promise.race(ends).then(() => new Promise((done) => setTimeout(done, wait)))]);
+    await Promise.all([...ends, Promise.race(ends).then(() => pause(wait))]);
   }
   private async deed(deed: Deed, round: readonly Deed[], spread: boolean): Promise<void> {
     const [from, to] = [this.fighters.get(deed.from), this.fighters.get(deed.to)];
@@ -251,7 +252,7 @@ export class Arena extends Container {
   private async dodge(view: FighterView, cool = false): Promise<void> {
     if (cool) view.alpha = 0.3;
     await view.glide(this.aside(view), Dodge.out);
-    await new Promise((done) => setTimeout(done, Dodge.wait * 1000));
+    await pause(Dodge.wait * 1000);
     await view.glide(view.home, Dodge.back);
     view.alpha = 1;
   }

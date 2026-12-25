@@ -1,4 +1,5 @@
 /** Signs in, picks a line and a character, and turns what the server says about the map into plain events. */
+import { every } from "../clock.ts";
 import { Channel, type Value } from "../net/channel.ts";
 import { md5 } from "../net/md5.ts";
 import { namesIn } from "./group.ts";
@@ -311,8 +312,8 @@ export class Session {
       events.enter(Number(map), Number(x), Number(y));
       ask();
     });
-    const awake = setInterval(() => line.send("checkNetDelay"), STAY_AWAKE);
-    line.onClose = () => { clearInterval(awake); events.lost(); };
+    const stopAwake = every(() => line.send("checkNetDelay"), STAY_AWAKE);
+    line.onClose = () => { stopAwake(); events.lost(); };
     const chosen = line.next("onChooseCharactor");
     line.send("chooseCharactor", hero.id);
     const about = dict((await chosen)[0]);

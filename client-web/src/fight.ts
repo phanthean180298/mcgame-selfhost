@@ -1,5 +1,6 @@
 /** Runs a fight: asks the player for orders, sends them, plays the answer, and shows what the fight brought. */
 import { askRevive, BattleBar, type Command, type Plain, type Side } from "./ui/battle.ts";
+import { every, later } from "./clock.ts";
 import { potions } from "./ui/data.ts";
 import { wordsOf } from "./ui/dom.ts";
 import { see } from "./ui/itemView.ts";
@@ -67,7 +68,7 @@ export class Fight implements FightEvents {
   onAuto: (on: boolean) => void = () => undefined;
   private medicine: Potions = {};
   private drinks: readonly Drink[] = [];
-  private timer = 0;
+  private stopClock: () => void = () => undefined;
   private readonly habits = new Map<Fighter["kind"], Habit>();
 
   constructor(private readonly session: Session, private readonly scene: Scene, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly windows: FightWindows) {
@@ -130,7 +131,7 @@ export class Fight implements FightEvents {
     this.aiming = undefined;
     this.bar!.turn({ who: actor.name, hero: actor.kind === "hero" });
     this.arena!.mark(this.all.filter(({ about, alive }) => alive && !isOurs(about.place, this.guest) && reaches(actor.place, about.place, this.all)).map(({ about }) => about.place));
-    if (this.auto) setTimeout(() => { if (this.auto && this.actor === actor) this.repeat(actor); }, AUTO_PAUSE);
+    if (this.auto) later(() => { if (this.auto && this.actor === actor) this.repeat(actor); }, AUTO_PAUSE);
   }
   private skillsOf(actor: Fighter): readonly Skill[] {
     return this.usable(actor.kind === "hero" ? "hero" : "pet", Number(actor.id));
@@ -381,10 +382,10 @@ export class Fight implements FightEvents {
     if (on && this.actor) this.repeat(this.actor);
   }
   private countDown(seconds: number): void {
-    clearInterval(this.timer);
+    this.stopClock();
     let left = seconds;
     this.bar?.time(left);
-    this.timer = window.setInterval(() => {
+    this.stopClock = every(() => {
       left -= 1;
       this.bar?.time(left);
       if (left > 0) return;
@@ -395,7 +396,7 @@ export class Fight implements FightEvents {
   }
   private rest(): void {
     this.shut();
-    clearInterval(this.timer);
+    this.stopClock();
     this.actor = undefined;
     this.aiming = undefined;
     this.arena?.mark([]);

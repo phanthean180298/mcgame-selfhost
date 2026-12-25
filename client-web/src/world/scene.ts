@@ -1,5 +1,6 @@
 /** The map: ground picture, scenery, people and the camera. PixiJS draws all of it on the graphics card. */
-import { Application, Assets, Container, Sprite, Texture } from "pixi.js";
+import { Application, Assets, Container, Sprite, Texture, UPDATE_PRIORITY } from "pixi.js";
+import { whileHidden } from "../clock.ts";
 import type { MapEvents, Route, Session, Someone } from "../game/session.ts";
 import type { Opening } from "../game/battle.ts";
 import type { SkillKinds } from "../game/effects.ts";
@@ -24,6 +25,8 @@ export interface Overview { readonly id: number; readonly name: string; readonly
 interface Gate { readonly thing: Thing; readonly view: Container }
 
 const LONGEST_STEP = 0.1;
+/** Milliseconds between the steps of a hidden page. */
+const HIDDEN_STEP = 50;
 /** How often the crowd is looked over, in seconds. */
 const SORT_PAUSE = 0.25;
 /** How far behind its master a pet walks. */
@@ -87,7 +90,16 @@ export class Scene implements MapEvents {
     this.app.canvas.addEventListener("pointerdown", (event) => this.tap(event));
     this.app.canvas.addEventListener("pointermove", (event) => { if (event.pointerType === "mouse") this.look(event); });
     this.app.canvas.addEventListener("pointerleave", () => this.lookAway());
-    this.app.ticker.add(({ deltaMS }) => this.update(Math.min(deltaMS / 1000, LONGEST_STEP)));
+    const { app } = this;
+    app.ticker.add(({ deltaMS }) => this.update(Math.min(deltaMS / 1000, LONGEST_STEP)));
+    /** In another tab fights and walks go on, only nothing is drawn. */
+    let draws = true;
+    whileHidden(() => app.ticker.update(performance.now()), HIDDEN_STEP, (hidden) => {
+      if (draws !== hidden) return;
+      draws = !hidden;
+      if (hidden) app.ticker.remove(app.render, app);
+      else app.ticker.add(app.render, app, UPDATE_PRIORITY.LOW);
+    });
   }
 
   enter(id: number, x: number, y: number): void { this.open(id, x, y).catch((error: unknown) => this.onError(error)); }

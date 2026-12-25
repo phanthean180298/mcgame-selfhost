@@ -1,4 +1,5 @@
 /** Plays quests by itself: plans a step, walks or rides there, fights, hands in, and begins again. Every step is one the player could take by hand, and the server checks it in the same way. */
+import { later, pause } from "./clock.ts";
 import { Climbing } from "./climbing.ts";
 import { freePlace, pagesOf } from "./game/bag.ts";
 import { Bosses, canPlay, nextJob, reachFrom, SCROLL, THE_BOARD, waresOf, type AutoData, type Job, type Program, type Situation, type Wares } from "./game/auto.ts";
@@ -42,7 +43,6 @@ const NO_MEDICINE = /^Trong túi không có/;
 class Interrupted extends Error {}
 /** Ends the whole run. */
 class Finished extends Error {}
-const pause = (time: number): Promise<void> => new Promise((done) => { setTimeout(done, time); });
 
 export class Auto {
   state: AutoState = "off";
@@ -55,7 +55,7 @@ export class Auto {
   private owned: ReadonlySet<number> = new Set();
   private turn = 0;
   private wasAuto = false;
-  private back: ReturnType<typeof setTimeout> | undefined;
+  private back: (() => void) | undefined;
   private skipped = new Set<number>();
   private closed = new Set<number>();
   /** Bosses of the handbook that could not be fought in this run. */
@@ -93,8 +93,8 @@ export class Auto {
   /** Any other touch only makes the wait longer. */
   touched(): void { if (this.back !== undefined) this.wait(); }
   private wait(): void {
-    clearTimeout(this.back);
-    this.back = setTimeout(() => { if (this.fight.fighting) this.wait(); else this.resume(); }, REST);
+    this.back?.();
+    this.back = later(() => { if (this.fight.fighting) this.wait(); else this.resume(); }, REST);
   }
   /** The chosen skills count in every automatic fight. Medicine is only taken during a run. */
   prefer(settings: Settings): void { if (this.state !== "running") this.fight.tactics = { skills: settings.skills, heal: 0 }; }
@@ -113,7 +113,7 @@ export class Auto {
     this.turn += 1;
     this.state = "running";
     this.fight.tactics = this.settings;
-    clearTimeout(this.back);
+    this.back?.();
     this.back = undefined;
     if (!this.fight.auto) this.fight.setAuto(true, false);
     this.say(words);
@@ -123,7 +123,7 @@ export class Auto {
     this.turn += 1;
     this.state = state;
     this.fight.wanted = undefined;
-    clearTimeout(this.back);
+    this.back?.();
     this.back = undefined;
     this.prefer(this.settings);
     this.stopHunt();
