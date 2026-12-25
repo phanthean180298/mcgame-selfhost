@@ -239,6 +239,8 @@ Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ,
 - Phan báo một chiêu sai: ghi tên chiêu (chữ thường, không ký hiệu) với loại đúng vào `BY_NAME`, rồi ghi lại `data/effects.json`. Đổi hình hoặc cỡ của cả loại ở `EFFECTS`.
 - Đánh nhiều mục tiêu một lúc thì hình to thu còn 0,65 (`CROWDED` trong `arena.ts`). Hình dài nhất 1,8 giây (`LONGEST` trong `fighter.ts`).
 - `pnpm pictures words` ghi `data/effects.json` (tên chiêu, loại hình), vì máy chủ chỉ gửi tên chiêu trong trận. Hình `EFF_PLAYER_*` đóng gói bằng `pnpm pictures sheet <mã>`.
+- Luật hàng sau của bản gốc (`checkAttackValid` trong `BattleCreatureView.as`): ô 0-4, 10-14 là hàng sau, ô +5 là hàng trước. Bị che là đứng hàng sau và ngay trước mặt có đồng đội còn sống. Đánh thường và chiêu loại 1 (Cận chiến): người đang bị che không đánh được mục tiêu đang bị che. Vũ khí, loại chiêu khác, vật phẩm và bắt pet không bị xét. Trong client: `reaches`, `goalsOf`, `anyEnemy`.
+- Vị trí màn hình trận theo bản gốc: cột nhân vật cách phải 50, cách trên 100; cột pet cách trên 218; nút Thông tin ở 408; đếm giờ lệch phải 15; tên chiêu ở giữa sân.
 - `Arena.castOf` nhớ chiêu đang dùng của từng người và cho hiện hình ở mỗi đòn trúng, hoặc một lần với chiêu hỗ trợ.
 - Trong lúc diễn lượt, cột lệnh ẩn đi, chỉ còn nút Auto và Thông tin.
 - Chân dung có mã riêng (`iconCode`), nhiều con khác với mã hình đứng; `packPortraits` lấy cả hai.
