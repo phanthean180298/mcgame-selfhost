@@ -13,6 +13,9 @@ Persistent character buffs live in baseline table `player.character_buffs` (id, 
   - Client -> server `delBuffClient(id)` handled in `internal/presentation/rtmp/handlers/buff/handler.go` which calls `RemoveByClient`, sends `delBuff(id)` and refreshes stats via `onUPP`.
 - Payload schema (`BuildLongBuffPayload`): `{id, bid, type, ...}` plus `battleLeft` (type 1) or `addTime` (Unix seconds), `timeAll`, `timeLeft`, `ineffectiveTime` (Unix ms) for type 2.
 - PM right 3 (daily VIP buff) now uses this system: `pm_operation.go` calls `buffService.AddOrRefresh` with `BuffType=TypePermanent, Source="pm_daily"` and emits `upLongBuff` + `onUPP`. The old `statfeature.FeaturePMDailyBuff` path is removed.
+- `AddRequest.Extend` adds what is left of the same running buff (food, experience books).
+- `SpendBattle` takes one battle from every type 1 buff at the end of a battle; the combat handler sends `upLongBuff` or `delBuff` from `BattleResult.SpentBuffs`.
+- `ExpRates` gives the experience rate for the character and for the pet (`exp_rates.go`). `level_buffs.go` holds the food buffs worth a part of the level, whose table rows have no numbers.
 
 References:
 

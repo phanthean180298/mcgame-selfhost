@@ -92,6 +92,10 @@ func (h *Handler) UseItem(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 		return h.useHeartItem(ctx, characterID, it, 1)
 	}
 
+	if response, handled := h.useReturnCharm(ctx, char, it); handled {
+		return response, nil
+	}
+
 	oldSID := it.CalculateSID()
 
 	pendingBookUse, earlyResponse, handled := h.prepareBookUse(ctx, characterID, it)

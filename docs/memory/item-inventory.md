@@ -238,7 +238,7 @@ Research: `docs/research/2026-04-08_01_USEITEM_HYBRID_ARCHITECTURE_RESEARCH.md`
 - An item whose effect is not written is refused with `ErrCannotUseItem` and stays in the bag: scrolls (500), food (502), skill books (505) that taught nothing (`UseContext.BookLearned`), items used on another item (520), unknown types, and medicines (501) without a known amount. The player sees "Vật phẩm này chưa dùng được.". Write the effect in the type handler, never a handler that only consumes.
 - `i1`/`i2`/`i3` of `item_template` are recipe ingredients, `n1`/`n2`/`n3` their counts. They are never heal amounts.
 - Heal amounts: `potion.go` has the plain potions. `heal_amounts.go` has the brewed medicines that heal one target by level: 2425 (75 HP), 2426 (40 MP), 2428 (100 HP), 2429 (60 MP), 2681 (75 MP), each times the level, only in battle. The original does not say whose level; the owner's level is used.
-- Not written yet: medicines for three targets, for SP, with a percentage (2437, 2570) or with a buff, and the 48 foods, which are timed stat buffs.
+- Not written yet: medicines for three targets, for SP, with a percentage (2437, 2570) or with a buff.
 - `ConsumeItemsByTemplateID` refuses amounts below one. A negative amount used to add items.
 - `useIntimacyItem` and `useGoodCard` (item 122 is the divorce card) take nothing until their effects exist.
 - Choice bags (`choice_bag.go`): the bag is taken before the first reward and returned if the reward fails. The client keeps the place of every choice, so the server does too. The reward keeps the bind state of the bag.
@@ -249,3 +249,16 @@ Research: `docs/research/2026-04-08_01_USEITEM_HYBRID_ARCHITECTURE_RESEARCH.md`
 - Books 134 to 151 carried the description of the item before them. Each now names its own skill. The book names, classes and levels already matched `data_tbl_skill`.
 - The required level follows the skill: 80 for 1414 to 1419, 1 for the couple books 1317 and 1727 (both were 30).
 - Book 1415 "Tà Năng Kết Giới" teaches skill 3422, which is named "Kết Giới Tà Năng". Match it by id, not by name.
+
+## Skill books, return charms, experience books, expansion books and food (2026-12-25)
+
+- The original effect and length are in the `info` column of `item_template`; `description` is only flavour text.
+- Skill books: `internal/application/skill/skill_books.go` maps 68 books to their first level skill. The book is the whole price. It stays when the skill is known, or the class or level is wrong.
+- Return charms (`use_return_charm.go`): 11 charms, each to the town its text names. Refused in battle and when already there.
+- Food and experience books (`effect_long_buff.go`): item to buff and length. Food counted in battles loses one per finished battle, won or lost (`buff/battle_count.go`, `combat/long_buffs.go`).
+- Expansion books: 324 bank page (5 at most), 325 bag page (7 at most, six more than the first), 326 pet place (84 at most).
+- Choices without an original source: a second use of the same buff adds to what is left; different foods run together; of two experience buffs the higher rate counts. A buff running in battles refuses the same buff in time, and the other way round.
+- Books 2274 and 2275 raise pet experience only (name, description and buff agree; `info` says both).
+- Food 2424 and 3908 say "Hôn Mê", the client's name for sleep (property 19); 2422 and 3906 are the dizzy resistance (17).
+- Still refused, no length in the data: 2675, 2676, 2677, 4152, 4153. Text and buff disagree: 3914 (5% or 10%), 2708 (40% or 50%). No numbers: 6269, 6270, 3741, 7054, 1681 to 1683, 1861, 1862. Food for pets needs buffs on pets, which do not exist: 2663 to 2668, 2670 to 2674, 2678 to 2680, 2703, 2713, 2714, 3476, 5001.
+- Recipe scrolls 5042 to 5107 have no use, and no shop, quest or drop gives them.

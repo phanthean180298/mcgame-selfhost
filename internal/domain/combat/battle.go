@@ -11,6 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	domainbuff "mcgame-server/internal/domain/buff"
 	domainskill "mcgame-server/internal/domain/skill"
 	"mcgame-server/internal/domain/stats"
 
@@ -432,6 +433,7 @@ type BattleResult struct {
 	CurrencyRewards  []CurrencyDrop
 	PetRewards       []PetReward
 	CharacterRewards map[int64]*CharacterReward
+	SpentBuffs       map[int64][]*domainbuff.Buff
 	BattleTime       int
 }
 

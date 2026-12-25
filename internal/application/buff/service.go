@@ -9,6 +9,9 @@
 //   2. BuildLongBuffPayload / BuildInitLongBuffPayload produce the AMF objects
 //      expected by the Flash LongBuffCanvas (initLongBuff, onAddLongBuff,
 //      upLongBuff, delBuff).
+//
+// AddRequest.Extend adds the time or the battles left of the same running buff to the new one. A buff
+// counted in battles cannot be added to one counted in time.
 package buff
 
 import (
@@ -29,12 +32,15 @@ var (
 	ErrBuffNotRemovable  = errors.New("buff: not user-removable")
 	ErrBuffWrongOwner    = errors.New("buff: not owned by character")
 	ErrUnknownBuffID     = errors.New("buff: unknown template id")
+	ErrBuffOtherLength   = errors.New("buff: already running with another kind of length")
 )
 
 type Service struct {
 	repo     domainbuff.Repository
 	gameData *gamedata.Manager
 	logger   *zap.Logger
+
+	characters CharacterFinder
 }
 
 func NewService(repo domainbuff.Repository, gameData *gamedata.Manager, logger *zap.Logger) *Service {
@@ -52,6 +58,7 @@ type AddRequest struct {
 	BattlesLeft   *int
 	RoundsLeft    *int
 	StackCount    int
+	Extend        bool
 }
 
 func (s *Service) AddOrRefresh(ctx context.Context, characterID int64, req AddRequest) (*domainbuff.Buff, error) {
@@ -69,6 +76,13 @@ func (s *Service) AddOrRefresh(ctx context.Context, characterID int64, req AddRe
 	}
 
 	now := time.Now()
+	if req.Extend {
+		extended, err := s.withWhatIsLeft(ctx, characterID, req, now)
+		if err != nil {
+			return nil, err
+		}
+		req = extended
+	}
 	b := &domainbuff.Buff{
 		CharacterID: characterID,
 		BuffID:      req.BuffID,
@@ -93,6 +107,29 @@ func (s *Service) AddOrRefresh(ctx context.Context, characterID int64, req AddRe
 		return nil, err
 	}
 	return stored, nil
+}
+
+func (s *Service) withWhatIsLeft(ctx context.Context, characterID int64, req AddRequest, now time.Time) (AddRequest, error) {
+	active, err := s.ListActive(ctx, characterID)
+	if err != nil {
+		return req, err
+	}
+	for _, b := range active {
+		if b.BuffID != req.BuffID {
+			continue
+		}
+		if b.BuffType != req.BuffType {
+			return req, ErrBuffOtherLength
+		}
+		if b.ExpiresAt != nil {
+			req.Duration += b.ExpiresAt.Sub(now)
+		}
+		if b.BattlesLeft != nil && req.BattlesLeft != nil {
+			battles := *b.BattlesLeft + *req.BattlesLeft
+			req.BattlesLeft = &battles
+		}
+	}
+	return req, nil
 }
 
 func (s *Service) ListActive(ctx context.Context, characterID int64) ([]*domainbuff.Buff, error) {
@@ -173,6 +210,10 @@ func (s *Service) AggregateCharacterStatBonuses(ctx context.Context, characterID
 	for _, b := range active {
 		tpl := s.gameData.GetBuff(b.BuffID)
 		if tpl == nil {
+			continue
+		}
+		if part, ok := levelBuffs[b.BuffID]; ok {
+			part.apply(&bonuses, s.characterLevel(ctx, characterID))
 			continue
 		}
 		statfeatureapp.ApplyBuffTemplateBonus(&bonuses, tpl)

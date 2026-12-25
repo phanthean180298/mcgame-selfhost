@@ -20,6 +20,8 @@ import (
 const (
 	noteNotUsableYet   = "Vật phẩm này chưa dùng được."
 	noteOnlyInBattle   = "Vật phẩm này chỉ dùng được khi chiến đấu."
+	noteNotInBattle    = "Vật phẩm này không dùng được khi chiến đấu."
+	noteNoMore         = "Không thể dùng thêm vật phẩm này lúc này."
 	noteBagFull        = "Túi đã đầy."
 	choiceTablePet     = 12
 	choiceTableEquip   = 19
@@ -28,6 +30,10 @@ const (
 )
 
 func (h *Handler) noticeCannotUse(ctx *rtmp.RPCContext, err error, templateID int) {
+	if pkgerrors.Is(err, pkgerrors.ErrCannotStack) {
+		_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", noteNoMore)
+		return
+	}
 	if !pkgerrors.Is(err, pkgerrors.ErrCannotUseItem) {
 		return
 	}

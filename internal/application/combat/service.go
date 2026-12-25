@@ -53,6 +53,7 @@ type Service struct {
 	scheduleBoss       *appsb.Service
 	bossLoot           *appbossloot.Service
 	multipliers        RewardMultipliers
+	longBuffs          LongBuffs
 	logger             *zap.Logger
 	gamedataManager    *gamedata.Manager
 	gamedataManagerMu  sync.RWMutex
@@ -517,6 +518,7 @@ func (s *Service) EndBattle(ctx context.Context, battle *combat.Battle, winner c
 	s.ApplyItemDrops(ctx, battle, result)
 	s.ApplyBossLootDrops(ctx, battle, result)
 	s.applyCaughtPetRewards(ctx, battle, result)
+	s.spendBattleBuffs(ctx, battle, result)
 
 	battle.End(result)
 	s.cacheEndedBattle(battle)

@@ -468,6 +468,7 @@ func (h *Handler) EndBattle(ctx *rtmp.RPCContext, args []interface{}) (interface
 					bonusesPtr = &bonuses
 				}
 				sendBattleCharacterProgressCallbacks(ctx.Connection, char, expReward, leveledUp, bonusesPtr, skills)
+				h.sendSpentBuffs(ctx, char, result.SpentBuffs[characterID])
 				battlePet, hasBattlePet := playerBattlePetParticipantByOwner(battle.Participants, ctx.CharacterID)
 				if hasBattlePet && h.petService != nil {
 					refreshedPet, petErr := h.petService.GetPetDetail(ctx.Context, characterID, battlePet.EntityID)

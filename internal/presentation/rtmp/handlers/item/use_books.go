@@ -35,6 +35,10 @@ func (h *Handler) prepareBookUse(ctx *rtmp.RPCContext, characterID int64, item *
 		return nil, response, true
 	}
 
+	if _, ok := appskill.SkillOfBook(item.TemplateID); ok && !item.IsEquipment() {
+		return h.learnFromSkillBook(ctx, characterID, item)
+	}
+
 	pending := &pendingBookUse{}
 
 	if lifeSkillType, ok := lifeSkillTypeForBookTemplate(item.TemplateID); ok {
