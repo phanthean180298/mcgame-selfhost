@@ -68,6 +68,7 @@ type Service struct {
 	buffService         BuffAwardService
 	medalGranter        MedalGranter
 	charmUser           CharmUser
+	treasureNews        func(words string)
 	petStoneGranter     StoneGranter
 	talentStoneGranter  StoneGranter
 	runeGranter         RuneGranter

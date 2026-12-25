@@ -167,6 +167,9 @@ func (h *Handler) SetRTMPServer(server *rtmp.Server) {
 		return
 	}
 	h.broadcastToAllFn = server.BroadcastToAll
+	if h.itemService != nil {
+		h.itemService.SetTreasureNews(func(words string) { server.BroadcastToAll("onSystemSay", words) })
+	}
 	h.lookupConnFn = func(characterID string) *rtmp.Connection {
 		return server.GetConnectionByCharacterID(characterID)
 	}

@@ -31,6 +31,9 @@ func (h *scrollEffectHandler) CanHandle(tpl *models.ItemTemplateTemplate) bool {
 
 func (h *scrollEffectHandler) Apply(ctx context.Context, uctx *UseContext, char *character.Character, it *domainitem.Item, tpl *models.ItemTemplateTemplate) (*ItemEffectResult, error) {
 	templateID := int(tpl.ID)
+	if _, ok := treasureMaps[templateID]; ok {
+		return h.service.useTreasureMap(ctx, char, it, tpl)
+	}
 	if rule, ok := expBooks[templateID]; ok {
 		return h.service.startLongBuff(ctx, char.ID, "exp_book", rule)
 	}
