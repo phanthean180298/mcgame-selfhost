@@ -9,7 +9,6 @@ import type { Sales, Shops } from "../game/shop.ts";
 import type { Family } from "../game/skills.ts";
 import type { FairyData } from "../game/fairies.ts";
 import type { StarData } from "../game/stars.ts";
-import type { ExtraTables } from "../game/gearExtras.ts";
 import type { NameTables, SkillFacts, StateFacts, SuitFacts, ThingFacts } from "../game/tips.ts";
 import type { Craft } from "../game/workshop.ts";
 import { make } from "./dom.ts";
@@ -50,7 +49,6 @@ export const tipNames = async (): Promise<NameTables> => (await read("tips/names
 export const thingFacts = (equipment: boolean, id: number): Promise<ThingFacts | undefined> => facts(equipment ? "e" : "i", id);
 export const skillFacts = (id: number): Promise<SkillFacts | undefined> => facts("s", id);
 export const stateFacts = (id: number): Promise<StateFacts | undefined> => facts("b", id);
-export const extraTables = async (): Promise<ExtraTables> => (await read("tips/extras")) as ExtraTables;
 export const suitFacts = async (id: number): Promise<SuitFacts | undefined> => ((await read("tips/suits")) as Record<string, SuitFacts>)[id];
 /** The explanation of a pet skill. */
 export const petSkillWords = async (id: number): Promise<string> => ((await read("petSkills")) as Record<string, string>)[id] ?? "";
