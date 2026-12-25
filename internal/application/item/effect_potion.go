@@ -1,7 +1,6 @@
 // Open-sourced by BaoLT
 
-// Potion effect handler heals HP or MP based on template I1/I2 fields
-// or falls back to the hardcoded potion lookup table.
+// Potions heal the fixed amount of their original text. Any other medicine is refused and stays in the bag.
 package item
 
 import (
@@ -10,6 +9,7 @@ import (
 	"mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
 	"mcgame-server/internal/gamedata/models"
+	pkgerrors "mcgame-server/pkg/errors"
 )
 
 type potionEffectHandler struct{}
@@ -25,18 +25,9 @@ func (h *potionEffectHandler) CanHandle(tpl *models.ItemTemplateTemplate) bool {
 func (h *potionEffectHandler) Apply(ctx context.Context, uctx *UseContext, char *character.Character, it *domainitem.Item, tpl *models.ItemTemplateTemplate) (*ItemEffectResult, error) {
 	result := NewEffectResult()
 
-	hpAmount := int(tpl.I1)
-	mpAmount := int(tpl.I2)
-
+	hpAmount, mpAmount := potionAmounts(int(tpl.ID))
 	if hpAmount == 0 && mpAmount == 0 {
-		if amount, kind, ok := GetPotionHealAmount(int(tpl.ID)); ok {
-			switch kind {
-			case PotionHealHP:
-				hpAmount = amount
-			case PotionHealMP:
-				mpAmount = amount
-			}
-		}
+		return nil, pkgerrors.ErrCannotUseItem
 	}
 
 	if hpAmount > 0 {

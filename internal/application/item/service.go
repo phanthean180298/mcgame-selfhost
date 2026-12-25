@@ -1100,51 +1100,28 @@ func (s *Service) UseItem(ctx context.Context, char *character.Character, itemID
 	}
 
 	if tpl == nil {
-		// Fallback for logic without template, strictly check generic consumable flag
-		if !it.IsConsumable() {
-			return nil, nil, pkgerrors.ErrCannotUseItem
-		}
-	} else {
-		// strict check based on template
-		// Check Level Requirement
-		if char.Level < int(tpl.ReqLevel) {
-			return nil, nil, pkgerrors.ErrInsufficientLevel
-		}
+		return nil, nil, pkgerrors.ErrCannotUseItem
+	}
+	if char.Level < int(tpl.ReqLevel) {
+		return nil, nil, pkgerrors.ErrInsufficientLevel
 	}
 
-	result := make(map[string]interface{})
-	if tpl != nil {
-		if uctx == nil {
-			uctx = &UseContext{}
-		}
-		if uctx.EffectiveMaxHP == 0 && uctx.EffectiveMaxMP == 0 {
-			uctx.EffectiveMaxHP, uctx.EffectiveMaxMP = s.EffectiveMax(ctx, char)
-		}
-		effectResult, err := s.applyItemEffect(ctx, uctx, char, it, tpl)
-		if err != nil {
-			return nil, nil, err
-		}
+	if uctx == nil {
+		uctx = &UseContext{}
+	}
+	if uctx.EffectiveMaxHP == 0 && uctx.EffectiveMaxMP == 0 {
+		uctx.EffectiveMaxHP, uctx.EffectiveMaxMP = s.EffectiveMax(ctx, char)
+	}
+	effectResult, err := s.applyItemEffect(ctx, uctx, char, it, tpl)
+	if err != nil {
+		return nil, nil, err
+	}
+	result := s.effectResultToMap(effectResult)
+	if effectResult.GiftBox != nil {
+		return it, result, nil
+	}
 
-		if effectResult.GiftBox != nil {
-			result = s.effectResultToMap(effectResult)
-			return it, result, nil
-		}
-
-		if effectResult.ConsumeItem {
-			it.StackCount--
-			if it.StackCount <= 0 {
-				if err := s.itemRepo.Delete(ctx, itemID); err != nil {
-					return nil, nil, err
-				}
-			} else {
-				if err := s.itemRepo.UpdateStack(ctx, itemID, it.StackCount); err != nil {
-					return nil, nil, err
-				}
-			}
-		}
-
-		result = s.effectResultToMap(effectResult)
-	} else {
+	if effectResult.ConsumeItem {
 		it.StackCount--
 		if it.StackCount <= 0 {
 			if err := s.itemRepo.Delete(ctx, itemID); err != nil {
@@ -1189,7 +1166,7 @@ func (s *Service) applyItemEffect(ctx context.Context, uctx *UseContext, char *c
 		}
 	}
 
-	return NewEffectResult(), nil
+	return nil, pkgerrors.ErrCannotUseItem
 }
 
 func (s *Service) effectResultToMap(r *ItemEffectResult) map[string]interface{} {
@@ -1349,29 +1326,7 @@ func (s *Service) UseItemOnTarget(ctx context.Context, charID int64, slotID int6
 		return nil, pkgerrors.ErrItemNotOwned
 	}
 
-	// For target items (like identification scrolls), consume the item
-	// In real implementation, this would identify/upgrade the target item
-	it.StackCount--
-	if it.StackCount <= 0 {
-		if err := s.itemRepo.Delete(ctx, it.ID); err != nil {
-			return nil, err
-		}
-	} else {
-		if err := s.itemRepo.UpdateStack(ctx, it.ID, it.StackCount); err != nil {
-			return nil, err
-		}
-	}
-
-	s.logger.Info("Item used on target",
-		zap.Int64("character_id", charID),
-		zap.Int64("item_id", it.ID),
-		zap.Int("template_id", it.TemplateID))
-
-	// Return result (e.g., identified item data)
-	return map[string]interface{}{
-		"success": true,
-		"itemId":  it.ID,
-	}, nil
+	return nil, pkgerrors.ErrCannotUseItem
 }
 
 func (s *Service) SortBag(ctx context.Context, charID int64) ([]*item.Item, error) {
@@ -2538,6 +2493,9 @@ func (s *Service) randomEquipmentElementID() int {
 
 // DeleteItemByTemplateAndSlotType deletes all items with matching template ID from a specific slot type.
 func (s *Service) ConsumeItemsByTemplateID(ctx context.Context, charID int64, templateID int, count int) (bool, error) {
+	if count <= 0 {
+		return false, pkgerrors.ErrInvalidInput
+	}
 	items, err := s.itemRepo.FindByCharacterAndSlotType(ctx, charID, item.SlotTypeBag)
 	if err != nil {
 		return false, err

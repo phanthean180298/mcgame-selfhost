@@ -328,8 +328,9 @@ func TestItemHandler_CheckEquipEdit_AcceptsModeProbe(t *testing.T) {
 
 func TestItemHandler_UseItem_AcceptsNumericStringSlotID(t *testing.T) {
 	char := &domainchar.Character{ID: 1, Name: "tester", Level: 1, CurrentHP: 10, CurrentMP: 10, MaxHP: 100, MaxMP: 100}
-	it := &domainitem.Item{ID: 100, CharacterID: 1, TemplateID: 1001, ItemType: domainitem.ItemTypeConsumable, SlotType: domainitem.SlotTypeBag, SlotIndex: 0, StackCount: 2}
+	it := &domainitem.Item{ID: 100, CharacterID: 1, TemplateID: 1, ItemType: domainitem.ItemTypeConsumable, SlotType: domainitem.SlotTypeBag, SlotIndex: 0, StackCount: 2}
 	handler, ctx := buildItemTestHandler(t, char, it)
+	loadItemHandlerGiftTemplate(t, handler, models.ItemTemplateTemplate{ID: 1, Type: 501, UseType: 3})
 
 	resp, err := handler.UseItem(ctx, []interface{}{float64(1), float64(-1), "100"})
 	if err != nil {

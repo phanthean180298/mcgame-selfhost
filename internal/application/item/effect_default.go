@@ -1,5 +1,6 @@
 // Open-sourced by BaoLT
 
+// Every item that no other handler knows is refused, so that it is never used up for nothing.
 package item
 
 import (
@@ -18,9 +19,5 @@ func (h *defaultEffectHandler) CanHandle(tpl *models.ItemTemplateTemplate) bool 
 }
 
 func (h *defaultEffectHandler) Apply(ctx context.Context, uctx *UseContext, char *character.Character, it *domainitem.Item, tpl *models.ItemTemplateTemplate) (*ItemEffectResult, error) {
-	itemType := int(tpl.Type)
-	if itemType == 550 || itemType == 508 || itemType == 509 {
-		return nil, pkgerrors.ErrCannotUseItem
-	}
-	return NewEffectResult(), nil
+	return nil, pkgerrors.ErrCannotUseItem
 }

@@ -1,10 +1,10 @@
 // Open-sourced by BaoLT
 
+// Items used on another item have no effect yet, so their use is refused.
 package item
 
 import (
 	"context"
-	"fmt"
 
 	"mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
@@ -21,11 +21,5 @@ func (h *targetItemHandler) CanHandle(tpl *models.ItemTemplateTemplate) bool {
 }
 
 func (h *targetItemHandler) Apply(ctx context.Context, uctx *UseContext, char *character.Character, it *domainitem.Item, tpl *models.ItemTemplateTemplate) (*ItemEffectResult, error) {
-	if uctx == nil || uctx.TargetID <= 0 {
-		return nil, pkgerrors.ErrCannotUseItem
-	}
-
-	result := NewEffectResult()
-	result.Message = fmt.Sprintf("Đã sử dụng %s.", tpl.Name)
-	return result, nil
+	return nil, pkgerrors.ErrCannotUseItem
 }

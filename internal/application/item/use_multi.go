@@ -18,7 +18,7 @@ import (
 func (s *Service) applyRepeated(ctx context.Context, char *character.Character, it *item.Item, tpl *models.ItemTemplateTemplate, count int) (*ItemEffectResult, int, error) {
 	merged := NewEffectResult()
 	if tpl == nil {
-		return merged, count, nil
+		return nil, 0, pkgerrors.ErrCannotUseItem
 	}
 	uctx := &UseContext{}
 	uctx.EffectiveMaxHP, uctx.EffectiveMaxMP = s.EffectiveMax(ctx, char)

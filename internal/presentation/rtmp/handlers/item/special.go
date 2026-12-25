@@ -1,6 +1,8 @@
 // Open-sourced by BaoLT
 
-// Special item RPC handlers: rename card, sex change card, good card, wedding/red bags, intimacy items.
+// Special item RPC handlers: rename card, sex change card, wedding/red bags. The divorce card
+// (useGoodCard) and the intimacy gifts (useIntimacyItem) have no effect yet, so both are refused
+// without taking anything.
 package item
 
 import (
@@ -17,7 +19,6 @@ import (
 const (
 	renameCardTemplateID    = 2126
 	sexChangeCardTemplateID = 2844
-	goodCardTemplateID      = 122
 )
 
 func (h *Handler) ChangeNameByCard(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -44,6 +45,13 @@ func (h *Handler) ChangeNameByCard(ctx *rtmp.RPCContext, args []interface{}) (in
 
 	char, err := h.charService.GetByID(ctx.Context, characterID)
 	if err != nil {
+		return rtmp.ErrorToResponse(err), nil
+	}
+
+	if _, _, err := h.charService.GetCharacterIDByName(ctx.Context, newName); err == nil {
+		ctx.Connection.SendCallback("onSystemSay", "Tên này đã có người dùng.")
+		return nil, nil
+	} else if !pkgerrors.Is(err, pkgerrors.ErrCharacterNotFound) && !pkgerrors.Is(err, pkgerrors.ErrNotFound) {
 		return rtmp.ErrorToResponse(err), nil
 	}
 
@@ -118,27 +126,8 @@ func (h *Handler) ChangeCharSex(ctx *rtmp.RPCContext, args []interface{}) (inter
 }
 
 func (h *Handler) UseGoodCard(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
-	if err != nil {
-		return nil, pkgerrors.ErrUnauthorized
-	}
-
-	consumed, err := h.itemService.ConsumeItemsByTemplateID(ctx.Context, characterID, goodCardTemplateID, 1)
-	if err != nil {
-		h.logger.Error("UseGoodCard: failed to consume card", zap.Error(err))
-		return rtmp.ErrorToResponse(err), nil
-	}
-	if !consumed {
-		ctx.Connection.SendCallback("onSystemSay", "Bạn không có Thẻ May Mắn.")
-		return nil, nil
-	}
-
-	ctx.Connection.SendCallback("onSystemSay", "Đã sử dụng Thẻ May Mắn.")
-
-	h.logger.Info("UseGoodCard: card used",
-		zap.Int64("character_id", characterID))
-
-	return map[string]interface{}{"success": true}, nil
+	_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", noteNotUsableYet)
+	return nil, nil
 }
 
 func (h *Handler) UseWeddingBag(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -234,48 +223,6 @@ func (h *Handler) UseRedBag(ctx *rtmp.RPCContext, args []interface{}) (interface
 }
 
 func (h *Handler) UseIntimacyItem(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	if len(args) < 3 {
-		return nil, pkgerrors.ErrInvalidArgs
-	}
-
-	_, ok := args[0].(string)
-	if !ok {
-		return nil, pkgerrors.ErrInvalidArgs
-	}
-
-	quantityRaw, ok := parseFlexibleInt64(args[1])
-	if !ok {
-		return nil, pkgerrors.ErrInvalidArgs
-	}
-	quantity := int(quantityRaw)
-
-	itemIDRaw, ok := parseFlexibleInt64(args[2])
-	if !ok {
-		return nil, pkgerrors.ErrInvalidArgs
-	}
-	itemID := int(itemIDRaw)
-
-	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
-	if err != nil {
-		return nil, pkgerrors.ErrUnauthorized
-	}
-
-	consumed, err := h.itemService.ConsumeItemsByTemplateID(ctx.Context, characterID, itemID, quantity)
-	if err != nil {
-		h.logger.Error("UseIntimacyItem: failed to consume items", zap.Error(err))
-		return rtmp.ErrorToResponse(err), nil
-	}
-	if !consumed {
-		ctx.Connection.SendCallback("onSystemSay", "Không đủ vật phẩm.")
-		return nil, nil
-	}
-
-	ctx.Connection.SendCallback("onSystemSay", "Đã sử dụng vật phẩm thân mật.")
-
-	h.logger.Info("UseIntimacyItem: items consumed",
-		zap.Int64("character_id", characterID),
-		zap.Int("template_id", itemID),
-		zap.Int("quantity", quantity))
-
-	return map[string]interface{}{"success": true}, nil
+	_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", noteNotUsableYet)
+	return nil, nil
 }

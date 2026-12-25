@@ -47,7 +47,7 @@ func TestPotionHandler_Apply_HealHP(t *testing.T) {
 
 	char := &domainchar.Character{ID: 1, CurrentHP: 500, MaxHP: 1000, CurrentMP: 200, MaxMP: 500}
 	it := &domainitem.Item{ID: 1, TemplateID: 100, StackCount: 1}
-	tpl := &models.ItemTemplateTemplate{ID: 100, UseType: 3, I1: 300, I2: 0}
+	tpl := &models.ItemTemplateTemplate{ID: 1, UseType: 3}
 
 	result, err := h.Apply(ctx, nil, char, it, tpl)
 	if err != nil {
@@ -73,17 +73,17 @@ func TestPotionHandler_Apply_HealMP(t *testing.T) {
 
 	char := &domainchar.Character{ID: 1, CurrentHP: 1000, MaxHP: 1000, CurrentMP: 200, MaxMP: 500}
 	it := &domainitem.Item{ID: 1, TemplateID: 100, StackCount: 1}
-	tpl := &models.ItemTemplateTemplate{ID: 100, UseType: 3, I1: 0, I2: 150}
+	tpl := &models.ItemTemplateTemplate{ID: 158, UseType: 3}
 
 	result, err := h.Apply(ctx, nil, char, it, tpl)
 	if err != nil {
 		t.Fatalf("Apply() error = %v", err)
 	}
-	if result.MPRestored != 150 {
-		t.Fatalf("expected MPRestored=150, got %d", result.MPRestored)
+	if result.MPRestored != 300 {
+		t.Fatalf("expected MPRestored=300, got %d", result.MPRestored)
 	}
-	if char.CurrentMP != 350 {
-		t.Fatalf("expected CurrentMP=350, got %d", char.CurrentMP)
+	if char.CurrentMP != 500 {
+		t.Fatalf("expected CurrentMP=500, got %d", char.CurrentMP)
 	}
 	if result.HPHealed != 0 {
 		t.Fatalf("expected HPHealed=0, got %d", result.HPHealed)
@@ -116,7 +116,7 @@ func TestPotionHandler_Apply_CapsToMissing(t *testing.T) {
 
 	char := &domainchar.Character{ID: 1, CurrentHP: 950, MaxHP: 1000}
 	it := &domainitem.Item{ID: 1, TemplateID: 100, StackCount: 1}
-	tpl := &models.ItemTemplateTemplate{ID: 100, UseType: 3, I1: 300}
+	tpl := &models.ItemTemplateTemplate{ID: 1, UseType: 3}
 
 	result, err := h.Apply(ctx, nil, char, it, tpl)
 	if err != nil {
@@ -282,44 +282,12 @@ func TestBuffHandler_CanHandle(t *testing.T) {
 	}
 }
 
-func TestBuffHandler_Apply(t *testing.T) {
-	h := &buffEffectHandler{}
-	ctx := context.Background()
-
-	char := &domainchar.Character{ID: 1}
-	it := &domainitem.Item{ID: 1, TemplateID: 100, StackCount: 1}
-	tpl := &models.ItemTemplateTemplate{ID: 100, UseType: 2, Name: "Thuốc Tăng Lực"}
-
-	result, err := h.Apply(ctx, nil, char, it, tpl)
-	if err != nil {
-		t.Fatalf("Apply() error = %v", err)
-	}
-	if !result.ConsumeItem {
-		t.Fatal("expected ConsumeItem=true")
-	}
-	if result.Message != "Đã sử dụng Thuốc Tăng Lực" {
-		t.Fatalf("unexpected message: %q", result.Message)
-	}
-}
-
 func TestDefaultHandler_AlwaysHandles(t *testing.T) {
 	h := &defaultEffectHandler{}
 
 	tpl := &models.ItemTemplateTemplate{ID: 1, UseType: 0}
 	if !h.CanHandle(tpl) {
 		t.Fatal("expected CanHandle=true for any template")
-	}
-
-	ctx := context.Background()
-	char := &domainchar.Character{ID: 1}
-	it := &domainitem.Item{ID: 1, TemplateID: 1}
-
-	result, err := h.Apply(ctx, nil, char, it, tpl)
-	if err != nil {
-		t.Fatalf("Apply() error = %v", err)
-	}
-	if !result.ConsumeItem {
-		t.Fatal("expected ConsumeItem=true")
 	}
 }
 

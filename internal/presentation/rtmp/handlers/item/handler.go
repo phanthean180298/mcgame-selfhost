@@ -37,6 +37,8 @@ type pendingGiftBox struct {
 	SlotSID int
 	Choices []*appitem.GiftBoxChoice
 	GetNum  int
+	Paid    bool
+	IsBound bool
 }
 
 type MWSkillGranter interface {

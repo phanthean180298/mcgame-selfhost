@@ -232,3 +232,14 @@ Research: `docs/research/2026-04-08_01_USEITEM_HYBRID_ARCHITECTURE_RESEARCH.md`
 - `spirituality`, `soulExp` and `medalExp` are unknown to the client's `onAddMoney`, so they go out through `onUPP` plus a text note.
 - Not done: 3815, 5343, 2796 (text gives no amount), merit items 1083–1086, 1453, 4134 (no merit balance on the server), 5967, 5968, 6612, 4905, 4906 (target unclear).
 - `useMultiItem` (`use_multi.go`) merges every unit's grants and sends them; it used to drop everything but HP and MP. It stops at the first failure and consumes only the units that worked. Choice boxes are refused in bulk.
+
+## Items without an effect, choice bags and heal amounts (2026-12-25)
+
+- An item whose effect is not written is refused with `ErrCannotUseItem` and stays in the bag: scrolls (500), food (502), items used on another item (520), unknown types, and medicines (501) without a known amount. The player sees "Vật phẩm này chưa dùng được.". Write the effect in the type handler, never a handler that only consumes.
+- `i1`/`i2`/`i3` of `item_template` are recipe ingredients, `n1`/`n2`/`n3` their counts. They are never heal amounts.
+- Heal amounts: `potion.go` has the plain potions. `heal_amounts.go` has the brewed medicines that heal one target by level: 2425 (75 HP), 2426 (40 MP), 2428 (100 HP), 2429 (60 MP), 2681 (75 MP), each times the level, only in battle. The original does not say whose level; the owner's level is used.
+- Not written yet: medicines for three targets, for SP, with a percentage (2437, 2570) or with a buff, and the 48 foods, which are timed stat buffs.
+- `ConsumeItemsByTemplateID` refuses amounts below one. A negative amount used to add items.
+- `useIntimacyItem` and `useGoodCard` (item 122 is the divorce card) take nothing until their effects exist.
+- Choice bags (`choice_bag.go`): the bag is taken before the first reward and returned if the reward fails. The client keeps the place of every choice, so the server does too. The reward keeps the bind state of the bag.
+- The rename card is not taken when the name is already in use.

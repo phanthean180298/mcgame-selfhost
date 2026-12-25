@@ -92,6 +92,10 @@ func (p *playPlayers) Bag(ctx context.Context, characterID int64) ([]play.BagIte
 	if err != nil {
 		return nil, err
 	}
+	char, err := p.characters.GetByID(ctx, characterID)
+	if err != nil {
+		return nil, err
+	}
 	places := map[item.SlotType]string{
 		item.SlotTypeBag: play.PlaceBag, item.SlotTypeEquipped: play.PlaceWorn,
 		item.SlotTypeQuestBag: play.PlaceQuest, item.SlotTypePetItemBag: play.PlacePet,
@@ -104,7 +108,7 @@ func (p *playPlayers) Bag(ctx context.Context, characterID int64) ([]play.BagIte
 		}
 		hp, mp := 0, 0
 		if it.IsConsumable() {
-			hp, mp = appitem.HealAmounts(p.data, it.TemplateID)
+			hp, mp = appitem.HealAmounts(it.TemplateID, char.Level)
 		}
 		result = append(result, play.BagItem{
 			ID: strconv.FormatInt(it.ID, 10), ItemID: it.TemplateID, Kind: play.ItemKind(int(it.ItemType)), Place: place,

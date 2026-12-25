@@ -1,0 +1,214 @@
+// Bags that let the player pick their reward (itemMultitoSel, selMultiItemByIdx). The bag is taken
+// before the first reward is given, and comes back if that reward cannot be given. The client keeps
+// the position of every choice for the whole dialog, so a taken choice becomes an empty place instead
+// of moving the others. Picks that are paid for but not taken yet are offered again when the player
+// opens another choice bag. Items without an effect answer with a note from here too.
+package item
+
+import (
+	"strconv"
+
+	appitem "mcgame-server/internal/application/item"
+	domainitem "mcgame-server/internal/domain/item"
+	domainpet "mcgame-server/internal/domain/pet"
+	"mcgame-server/internal/infrastructure/rtmp"
+	pkgerrors "mcgame-server/pkg/errors"
+
+	"go.uber.org/zap"
+)
+
+const (
+	noteNotUsableYet   = "Vật phẩm này chưa dùng được."
+	noteOnlyInBattle   = "Vật phẩm này chỉ dùng được khi chiến đấu."
+	noteBagFull        = "Túi đã đầy."
+	choiceTablePet     = 12
+	choiceTableEquip   = 19
+	choiceRefused      = -1
+	choiceBagsFinished = 0
+)
+
+func (h *Handler) noticeCannotUse(ctx *rtmp.RPCContext, err error, templateID int) {
+	if !pkgerrors.Is(err, pkgerrors.ErrCannotUseItem) {
+		return
+	}
+	note := noteNotUsableYet
+	if appitem.IsBattleMedicine(templateID) {
+		note = noteOnlyInBattle
+	}
+	_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", note)
+}
+
+func (h *Handler) offerChoices(ctx *rtmp.RPCContext, characterID int64, bag *domainitem.Item, box *appitem.GiftBoxData) {
+	h.pendingGiftBoxesMu.Lock()
+	pending := h.pendingGiftBoxes[characterID]
+	if pending == nil || !pending.Paid {
+		pending = &pendingGiftBox{
+			ItemID:  bag.ID,
+			SlotSID: bag.CalculateSID(),
+			Choices: append([]*appitem.GiftBoxChoice(nil), box.Choices...),
+			GetNum:  box.GetNum,
+			IsBound: bag.IsBound,
+		}
+		h.pendingGiftBoxes[characterID] = pending
+	}
+	h.pendingGiftBoxesMu.Unlock()
+
+	list := map[string]interface{}{}
+	for i, choice := range pending.Choices {
+		if choice == nil {
+			continue
+		}
+		list[strconv.Itoa(i)] = map[string]interface{}{
+			"ti": choice.TableType, "ii": choice.ID, "n": choice.StackNum, "q": choice.Quality,
+		}
+	}
+	_ = ctx.Connection.SendCallback("itemMultitoSel", map[string]interface{}{
+		"packItemList": list, "packGetNum": pending.GetNum,
+	}, pending.SlotSID)
+}
+
+func (h *Handler) takePending(characterID int64) *pendingGiftBox {
+	h.pendingGiftBoxesMu.Lock()
+	defer h.pendingGiftBoxesMu.Unlock()
+	pending := h.pendingGiftBoxes[characterID]
+	delete(h.pendingGiftBoxes, characterID)
+	return pending
+}
+
+func (h *Handler) keepPending(characterID int64, pending *pendingGiftBox) {
+	h.pendingGiftBoxesMu.Lock()
+	defer h.pendingGiftBoxesMu.Unlock()
+	if current := h.pendingGiftBoxes[characterID]; current == nil || pending.Paid {
+		h.pendingGiftBoxes[characterID] = pending
+	}
+}
+
+func (h *Handler) SelMultiItemByIdx(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
+	if len(args) < 2 {
+		return choiceRefused, pkgerrors.ErrInvalidArgs
+	}
+	picked, ok := parseFlexibleInt64(args[1])
+	if !ok {
+		return choiceRefused, pkgerrors.ErrInvalidArgs
+	}
+	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
+	if err != nil {
+		return choiceRefused, pkgerrors.ErrUnauthorized
+	}
+
+	pending := h.takePending(characterID)
+	if pending == nil {
+		return choiceRefused, nil
+	}
+	if picked < 0 || picked >= int64(len(pending.Choices)) || pending.Choices[picked] == nil {
+		h.keepPending(characterID, pending)
+		return choiceRefused, nil
+	}
+	choice := pending.Choices[picked]
+
+	if !h.roomForChoice(ctx, characterID, choice, pending.IsBound) {
+		h.keepPending(characterID, pending)
+		_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", noteBagFull)
+		return choiceRefused, nil
+	}
+
+	var paid *domainitem.Item
+	if !pending.Paid {
+		if paid = h.payChoiceBag(ctx, characterID, pending); paid == nil {
+			return choiceRefused, nil
+		}
+	}
+	if err := h.grantChoice(ctx, characterID, choice, pending.IsBound); err != nil {
+		h.logger.Error("Choice bag: reward not given",
+			zap.Int64("character_id", characterID), zap.Int("reward_id", choice.ID), zap.Error(err))
+		if paid != nil {
+			h.returnChoiceBag(ctx, characterID, paid)
+		} else {
+			h.keepPending(characterID, pending)
+		}
+		return choiceRefused, nil
+	}
+
+	left := make([]*appitem.GiftBoxChoice, len(pending.Choices))
+	remaining := 0
+	for i, other := range pending.Choices {
+		if int64(i) != picked && other != nil {
+			left[i] = other
+			remaining++
+		}
+	}
+	picks := min(pending.GetNum-1, remaining)
+	if picks <= 0 {
+		return choiceBagsFinished, nil
+	}
+	h.keepPending(characterID, &pendingGiftBox{
+		ItemID: pending.ItemID, SlotSID: pending.SlotSID, Choices: left,
+		GetNum: picks, Paid: true, IsBound: pending.IsBound,
+	})
+	return picks, nil
+}
+
+func (h *Handler) roomForChoice(ctx *rtmp.RPCContext, characterID int64, choice *appitem.GiftBoxChoice, isBound bool) bool {
+	if choice.TableType != choiceTablePet {
+		return h.itemService.EnsureBagRoom(ctx.Context, characterID, choice.ID, choiceItemType(choice), choice.StackNum, isBound, choice.Quality) == nil
+	}
+	return h.itemService.GetPetService() != nil
+}
+
+func choiceItemType(choice *appitem.GiftBoxChoice) domainitem.ItemType {
+	if choice.TableType == choiceTableEquip {
+		return domainitem.ItemTypeEquipment
+	}
+	return domainitem.ItemTypeConsumable
+}
+
+func (h *Handler) payChoiceBag(ctx *rtmp.RPCContext, characterID int64, pending *pendingGiftBox) *domainitem.Item {
+	bag, err := h.itemService.GetItemByID(ctx.Context, characterID, pending.ItemID)
+	if err != nil || bag == nil || bag.SlotType != domainitem.SlotTypeBag {
+		return nil
+	}
+	left, _, err := h.itemService.ConsumeItemStackByID(ctx.Context, characterID, bag.ID, 1)
+	if err != nil {
+		h.logger.Warn("Choice bag: not consumed", zap.Int64("character_id", characterID), zap.Error(err))
+		return nil
+	}
+	h.sendConsumedItemCallback(ctx, left)
+	return left
+}
+
+func (h *Handler) returnChoiceBag(ctx *rtmp.RPCContext, characterID int64, bag *domainitem.Item) {
+	back, err := h.itemService.AddItemWithBindAndColor(ctx.Context, characterID, bag.TemplateID, bag.ItemType, 1, bag.IsBound, bag.ColorCode)
+	if err != nil {
+		h.logger.Error("Choice bag: not returned",
+			zap.Int64("character_id", characterID), zap.Int("template_id", bag.TemplateID), zap.Error(err))
+		return
+	}
+	_ = ctx.Connection.SendCallback("onAddCharactorSlot", h.itemDTO(back))
+}
+
+func (h *Handler) grantChoice(ctx *rtmp.RPCContext, characterID int64, choice *appitem.GiftBoxChoice, isBound bool) error {
+	if choice.TableType != choiceTablePet {
+		added, err := h.itemService.AddItemWithBindAndColor(ctx.Context, characterID, choice.ID, choiceItemType(choice), choice.StackNum, isBound, choice.Quality)
+		if err != nil {
+			return err
+		}
+		_ = ctx.Connection.SendCallback("onAddCharactorSlot", h.itemDTO(added))
+		return nil
+	}
+
+	var pets []*domainpet.Pet
+	var err error
+	if choice.Quality > 0 {
+		pets, err = h.itemService.GetPetService().ContractPetsWithQuality(ctx.Context, characterID, []int{choice.ID}, choice.Quality)
+	} else {
+		pets, err = h.itemService.GetPetService().ContractPets(ctx.Context, characterID, []int{choice.ID})
+	}
+	if err != nil {
+		return err
+	}
+	if len(pets) == 0 {
+		return pkgerrors.ErrSystemError
+	}
+	_ = ctx.Connection.SendCallback("onAddPet", pets[0].ToDTO())
+	return nil
+}
