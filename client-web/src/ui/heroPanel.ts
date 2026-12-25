@@ -3,8 +3,9 @@ import "./heroPanel.css";
 import { CLASSES, costOf, numberOf } from "../game/hero.ts";
 import { lying, Places } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
+import { TitlePanel } from "./titlePanel.ts";
 import { portraitOf } from "../world/look.ts";
-import { levels, number } from "./data.ts";
+import { levels, number, titleTable } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { Figure } from "./figure.ts";
 import { button, slot, tabs } from "./frame.ts";
@@ -25,7 +26,6 @@ const WORN: readonly Spot[] = [
   [8, "Dây chuyền", 232, 10], [10, "Hộ vai", 232, 46], [9, "Nhẫn", 232, 82], [12, "Giày", 232, 119], [11, "Trang sức", 232, 155],
 ];
 const ARTIFACTS: readonly Spot[] = [[15, "TK chính", 126, 84], [16, "TK phụ", 80, 22], [17, "TK phụ", 170, 22], [18, "TK phụ", 197, 107], [19, "TK phụ", 126, 153], [20, "TK phụ", 59, 107]];
-const WOMAN = 1;
 /** The numbers stand below the worn things, outside of the well. */
 const [LEFT, TOP] = [23, 245];
 const RIGHT_ROWS = [8, 30, 52, 73, 95, 117, 139, 160].map((y) => TOP + y);
@@ -44,6 +44,7 @@ export class HeroPanel {
   private readonly figure = new Figure(80, 175);
   private readonly points: Points;
   private readonly stars: StarPage;
+  private readonly titles: TitlePanel;
   private readonly mounts: MountPanel;
   private chosen = 0;
   private turn = 0;
@@ -51,6 +52,7 @@ export class HeroPanel {
   private readonly drawThings = (): void => { void this.tellWorn().catch((error: unknown) => this.tell(wordsOf(error))); };
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly portrait: string, private readonly tell: (words: string) => void) {
+    this.titles = new TitlePanel(session, ui, tell);
     this.mounts = new MountPanel(session, ui, tell);
     this.stars = new StarPage(session, ui, tell);
     this.points = new Points(POINT_PLACES, (draft) => session.givePoints(draft), tell);
@@ -121,10 +123,14 @@ export class HeroPanel {
     up.classList.add("small");
     up.ariaLabel = "Thăng cấp";
     up.hidden = true;
-    const rows: readonly (readonly [string, string])[] = [["Tên", String(self.name ?? "")], ["Nghề", CLASSES[numberOf(self, "classId")] ?? ""], ["Cấp", String(level)], ["Giới", numberOf(self, "gender") === WOMAN ? "Nữ" : "Nam"], ["C.tích", count("expBattle")], ["PK", count("pk")],
+    const change = button("D.hiệu", "plain", () => this.titles.toggle());
+    change.classList.add("small");
+    const title = line("", "", [125, 76], [169, 105])[1]!;
+    const rows: readonly (readonly [string, string])[] = [["Tên", String(self.name ?? "")], ["Nghề", CLASSES[numberOf(self, "classId")] ?? ""], ["Cấp", String(level)], ["", ""], ["C.tích", count("expBattle")], ["PK", count("pk")],
       ["N.khí", count("pop")], ["D.tiếng", count("chival")], ["N.lượng", both("actpoint", "maxActpoint")], ["Sức lực", both("vigor", "maxVigor")]];
-    this.who.replaceChildren(face, exp, ...rows.flatMap(([name, words], index) => line(name, words, [125, 10 + index * 22], [169, name === "Cấp" ? 50 : 105])), at(up, 224, 53, 40, 19),
+    this.who.replaceChildren(face, exp, ...rows.flatMap(([name, words], index) => name === "" ? [title] : line(name, words, [125, 10 + index * 22], [169, name === "Cấp" ? 50 : 105])), at(up, 224, 53, 40, 19), at(change, 122, 75, 44, 19),
       ...COINS.flatMap(([key, name], index) => line(name, count(key), [index < 6 ? 10 : 146, 238 + (index % 6) * 23], [index < 6 ? 77 : 213, 60])));
+    titleTable().then((all) => { title.textContent = all[numberOf(self, "t")]?.name ?? ""; }).catch((error: unknown) => console.warn("The titles could not be read.", error));
     levels().then((all) => {
       const [have, cost] = [numberOf(self, "expSkill"), costOf(all, level)];
       exp.textContent = `Kinh nghiệm\n${number.format(have)}${cost ? ` / ${number.format(cost)}` : ""}`;

@@ -1,6 +1,8 @@
 /** Someone on the map: draws the frames of a sheet, walks along a route and carries a name. */
 import { Container, Graphics, Matrix, Sprite, Text } from "pixi.js";
 import type { Someone } from "../game/session.ts";
+import { lineOf, type WornTitles } from "../game/titles.ts";
+import { titleTable } from "../ui/data.ts";
 import { facing, type Point } from "./ground.ts";
 import { glowFilter } from "./glow.ts";
 import { loadSheet, type Sheet } from "./sheet.ts";
@@ -17,6 +19,8 @@ const NAME_DOWN = 10;
 const NAME_COLOR = "#ffff00";
 /** How long an action lasts when its pictures are missing or late. */
 const NO_PICTURE_WAIT = 0.4;
+/** One line of words under the feet to the next, as in the original. */
+const LINE = 15;
 const HALF_WIDTH = 42;
 const NAME_ROOM = 28;
 /** Riders stand and run in pictures of their own, this many numbers further on. */
@@ -31,6 +35,7 @@ export class Actor extends Container {
   private mounted: Mounted | undefined;
   protected readonly tag: Text;
   private badge: Text | undefined;
+  private lines: readonly Text[] = [];
   /** From the feet to the top of the figure. */
   private tall = 90;
   protected sheet: Sheet | undefined;
@@ -55,6 +60,7 @@ export class Actor extends Container {
     this.tag.y = NAME_DOWN;
     this.addChild(new Graphics().ellipse(0, 0, 24, 9).fill({ color: "#000000", alpha: 0.28 }), this.under, this.body, this.tag);
     this.dress();
+    this.showTitles();
   }
   /** Loads the pictures of the look. The old ones stay until the new ones are there. */
   private dress(): void {
@@ -88,7 +94,31 @@ export class Actor extends Container {
   set lit(on: boolean) { this.body.filters = on ? [glowFilter()] : []; }
   /** The place above the head, on the screen. */
   get top(): { readonly x: number; readonly y: number } { return this.toGlobal({ x: 0, y: -this.tall }); }
-  set named(on: boolean) { this.tag.visible = on; }
+  set named(on: boolean) { this.tag.visible = on; for (const line of this.lines) line.visible = on; }
+  entitle(change: Partial<WornTitles>): void {
+    this.about = { ...this.about, titles: { lasting: 0, timed: 0, ...this.about.titles, ...change } };
+    this.showTitles();
+  }
+  /** The lasting title takes the place of the name, which goes one line down. */
+  private showTitles(): void {
+    const { titles } = this.about;
+    if (!titles) return;
+    titleTable().then((all) => {
+      if (this.destroyed || titles !== this.about.titles) return;
+      for (const line of this.lines) line.destroy();
+      const [over, under] = [all[titles.lasting], all[titles.timed]];
+      this.tag.y = NAME_DOWN + (over ? LINE : 0);
+      this.lines = [...(over ? [this.titleLine(lineOf(over), over.color, NAME_DOWN)] : []), ...(under ? [this.titleLine(lineOf(under, titles.own), under.color, this.tag.y + LINE)] : [])];
+      for (const line of this.lines) line.visible = this.tag.visible;
+      if (this.lines.length > 0) this.addChild(...this.lines);
+    }).catch((error: unknown) => console.warn("The titles could not be shown.", error));
+  }
+  private titleLine(text: string, fill: string, down: number): Text {
+    const words = new Text({ text, style: { fontFamily: "Nunito", fontSize: 12, fontWeight: "700", fill, stroke: { color: "#10222b", width: 3, join: "round" } }, resolution: 2 });
+    words.anchor.set(0.5, 0);
+    words.y = down;
+    return words;
+  }
 
   private async wear(name: string): Promise<Sheet> {
     this.wearing = name;

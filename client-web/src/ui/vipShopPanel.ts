@@ -38,7 +38,7 @@ export class VipShopPanel {
   private readonly every = make("div", "well vip-every");
   private readonly turner = pager((step) => { this.page += step; this.show(this.drawEvery()); });
 
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {}
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly openVip: () => void, private readonly tell: (words: string) => void) {}
 
   toggle(): void {
     if (this.box) return this.close();
@@ -51,7 +51,7 @@ export class VipShopPanel {
     [this.goods, this.shop] = await Promise.all([vipGoods(), isVip ? readVipShop(this.session) : undefined]);
     this.page = 0;
     this.shape = isUpright() ? TALL : WIDE;
-    this.every.replaceChildren(this.list, this.turner.view, line("Là thành viên VIP sẽ mua được ngay các vật phẩm này!", [20, 267, 367, 23], { size: 14, align: "center" }), press("Trở thành VIP", [410, 267, 100, 23], "plain", () => this.noVip()));
+    this.every.replaceChildren(this.list, this.turner.view, line("Là thành viên VIP sẽ mua được ngay các vật phẩm này!", [20, 267, 367, 23], { size: 14, align: "center" }), press("Trở thành VIP", [410, 267, 100, 23], "plain", () => this.openVip()));
     const tabs = tabRow("Shop VIP", [{ name: "Làm mới" }, { name: "Tất cả vật phẩm" }], (index) => this.turnTo(index));
     this.box = originalWindow("Shop VIP", this.shape, () => this.close(), tabsAt(tabs, 45, 40, [60, 60]), this.today, this.every);
     this.box.classList.add("vip-shop");
@@ -63,7 +63,6 @@ export class VipShopPanel {
   private close(): void { dropWindow(this.box); this.box = undefined; }
   private turnTo(index: number): void { [this.today.hidden, this.every.hidden] = [index !== 0, index === 0]; }
   private show(drawn: Promise<void>): void { drawn.catch((error: unknown) => this.tell(wordsOf(error))); }
-  private noVip(): void { this.tell("VIP chưa có trong bản mới."); }
 
   /** How a thing on sale looks. What only equipment has stands with the goods. */
   private sample({ equipment, template }: Kind): Owned {

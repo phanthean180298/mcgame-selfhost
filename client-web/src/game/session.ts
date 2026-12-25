@@ -12,6 +12,7 @@ import { trialsOf, type Trials } from "./climbs.ts";
 import { marksOf, type Marks } from "./handbook.ts";
 import { numberOf, type Draft } from "./hero.ts";
 import { From } from "./skills.ts";
+import { TitleKind, wornOf, type WornTitles } from "./titles.ts";
 import { AURA_CHANGES, type Auras } from "./auras.ts";
 import { FIGHTS_WHILE_STILL, FINDINGS } from "./special.ts";
 import { reportOf, type Report } from "./starMap.ts";
@@ -62,6 +63,7 @@ export interface Someone {
   /** The look of the animal a player rides. */
   readonly ride?: string;
   readonly grouped?: boolean;
+  readonly titles?: WornTitles;
 }
 export type Route = readonly (readonly [number, number])[];
 /** The first answer tells about soul gems beside the numbers of the character. */
@@ -81,6 +83,8 @@ export interface MapEvents {
   dress(id: string, look: string): void;
   /** Someone gets on an animal, or off again. */
   ride(id: string, animal?: string): void;
+  /** Somebody wears another title, or none any more. */
+  title(id: string, change: Partial<WornTitles>): void;
   /** A leader brings a line of people who walk behind. */
   walk(id: string, x: number, y: number, route: Route, line?: readonly string[]): void;
   place(id: string, x: number, y: number): void;
@@ -110,6 +114,7 @@ const someone = (value: Value, id: string): Someone => {
     /** Special clothes keep their own colours. */
     ...(about.colorCode === undefined ? {} : { hue: Number(about.dressResCode ?? 0) > 0 ? 0 : Number(about.colorCode) || 0 }),
     ...(Number(about.mountResCode ?? 0) > 0 ? { ride: String(about.mountResCode) } : {}),
+    ...(wornOf(value) ? { titles: wornOf(value)! } : {}),
     ...(about.inGroup === true ? { grouped: true } : {}),
     ...(about.nid === undefined ? {} : { person: String(about.nid) }),
     ...(dict(about.showPetObj).resCode === undefined ? {} : { pet: someone(about.showPetObj!, `pet${id}`) }),
@@ -260,6 +265,8 @@ export class Session {
     line.on("onCancelPet", (cid) => { events.follow(String(cid)); if (String(cid) === this.me) this.showsPet(0); });
     line.on("onMountOn", (value) => { const { cid, resCode } = dict(value); events.ride(String(cid), String(resCode)); });
     line.on("onMountOff", (value) => events.ride(String(dict(value).cid)));
+    line.on("onTitleUpdate", (value) => { const { cid, tid } = dict(value); events.title(String(cid), { lasting: Math.max(Number(tid) || 0, 0) }); });
+    line.on("onActTitleUpdate", (value) => { const { cid, tid, tname } = dict(value); events.title(String(cid), { timed: Math.max(Number(tid) || 0, 0), own: String(tname ?? "") }); });
     line.on("onSetNpcState", (id, state) => events.mark(`npc${String(id)}`, Number(state)));
     line.on("npcFuncInit", (value) => talks.open(talkOf(value!)));
     line.on("onList", (...parts) => talks.menu(menuOf(parts)));
@@ -369,6 +376,7 @@ export class Session {
     this.self = { ...this.self, ...news };
     for (const draw of this.selfChanged) draw();
   }
+  learnTitle(kind: number, id: number): void { this.learnSelf(kind === TitleKind.timed ? { actT: id } : { t: id }); }
   private showsPet(id: number): void {
     this.learnSelf({ showPetId: id });
     for (const draw of this.petsChanged) draw();

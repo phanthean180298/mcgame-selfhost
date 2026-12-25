@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { NameTables, SkillFacts, StateFacts, SuitFacts, ThingFacts } from "../../src/game/tips.ts";
+import type { Title } from "../../src/game/titles.ts";
 import { extraTables } from "./gearExtras.ts";
 import { ROOT, rowsOf, type Row } from "./names.ts";
 import { salesOf } from "./shops.ts";
@@ -66,6 +67,10 @@ export function packTips(save: (name: string, words: string) => void): void {
     words: flat(row.description), info: flat(row.info),
   });
   const stateOf = (row: Row): StateFacts => ({ level: count(row.level), words: flat(row.description), good: count(row.buff) > 0, code: row.codeName ?? "" });
+  save("data/titles.json", JSON.stringify(Object.fromEntries(rowsOf("TBL_TITLE").map((row) => {
+    const [color = "", before = "", after = ""] = (row.a ?? "").split("|");
+    return [row.id!, { name: (row.n ?? "").trim(), words: flat(row.i), state: count(row.b), kind: count(row.k), color: `#${color.replace(/^0x/i, "").padStart(6, "0")}`, before, after } satisfies Title] as const;
+  }))));
   save("data/tips/names.json", JSON.stringify(names));
   save("data/tips/extras.json", JSON.stringify(extraTables()));
   save("data/tips/suits.json", JSON.stringify(Object.fromEntries(rowsOf("TBL_EQUIPT_SUIT").map((row) => [row.id!, suitOf(row)]))));

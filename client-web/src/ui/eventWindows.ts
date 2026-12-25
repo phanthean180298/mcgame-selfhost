@@ -37,12 +37,14 @@ import { MazeRun } from "./mazeRun.ts";
 import { soulWindows } from "./soulWindows.ts";
 import { Maze } from "../game/maze.ts";
 
+/** The window of VIP has no button of its own in the bar. */
+export const VIP = -3;
 export function eventWindows(session: Session, ui: HTMLElement, tell: (words: string) => void, openShop: () => void, others: Readonly<Record<number, () => void>>): (id: number, name: string) => void {
   const attendance = new AttendancePanel(session, ui, tell);
   const evolution = new EvolutionPanel(session, ui, tell);
   const bosses = new BossPanel(session, ui, tell);
   const imprints = new ImprintPanel(session, ui, tell);
-  const vipShop = new VipShopPanel(session, ui, tell);
+  const vipShop = new VipShopPanel(session, ui, () => others[VIP]?.(), tell);
   const energy = new EnergyPanel(session, ui, tell, () => evolution.show(0));
   const bundles = new BundlePanel(session, ui, tell);
   const quiz = new QuizPanel(session, ui, tell);

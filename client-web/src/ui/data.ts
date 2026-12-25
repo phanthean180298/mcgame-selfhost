@@ -1,4 +1,5 @@
 /** The prepared texts of the game: people, quests and roads. */
+import type { Titles } from "../game/titles.ts";
 import type { VipData } from "../game/vip.ts";
 import type { ObsidianData } from "../game/obsidian.ts";
 import type { HeartData } from "../game/hearts.ts";
@@ -147,6 +148,7 @@ export interface Guides { readonly pets: readonly PetOnSale[]; readonly news: st
 export const achievements = async (): Promise<Achievements> => (await read("achievements")) as Achievements;
 export const teamNames = async (): Promise<readonly string[]> => (await read("teamNames")) as readonly string[];
 export const dailyData = async (): Promise<DailyData> => (await read("daily")) as DailyData;
+export const titleTable = async (): Promise<Titles> => (await read("titles")) as Titles;
 export const vipData = async (): Promise<VipData> => (await read("vip")) as VipData;
 export const guides = async (): Promise<Guides> => (await read("guides")) as Guides;
 

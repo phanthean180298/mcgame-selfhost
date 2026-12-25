@@ -1,6 +1,7 @@
 /** The map: ground picture, scenery, people and the camera. PixiJS draws all of it on the graphics card. */
 import { Application, Assets, Container, Sprite, Texture, UPDATE_PRIORITY } from "pixi.js";
 import { whileHidden } from "../clock.ts";
+import type { WornTitles } from "../game/titles.ts";
 import type { MapEvents, OpenGate, Route, Session, Someone } from "../game/session.ts";
 import type { Opening } from "../game/battle.ts";
 import type { SkillKinds } from "../game/effects.ts";
@@ -244,6 +245,7 @@ export class Scene implements MapEvents {
     }
   }
   dress(id: string, look: string): void { this.actors.get(id)?.change(look); }
+  title(id: string, change: Partial<WornTitles>): void { this.actors.get(id)?.entitle(change); }
   ride(id: string, animal?: string): void { this.actors.get(id)?.ride(animal); }
   walk(id: string, x: number, y: number, route: Route, line: readonly string[] = []): void {
     const actor = this.actors.get(id);

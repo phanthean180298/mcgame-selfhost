@@ -3,7 +3,7 @@ import "./ui/style.css";
 import { askBox } from "./ui/ask.ts";
 import { showHeroes } from "./ui/heroes.ts";
 import { EventBar } from "./ui/eventBar.ts";
-import { eventWindows } from "./ui/eventWindows.ts";
+import { eventWindows, VIP } from "./ui/eventWindows.ts";
 import { showChat } from "./ui/chatBox.ts";
 import { showBars } from "./ui/bars.ts";
 import { Auto } from "./auto.ts";
@@ -100,7 +100,7 @@ signInForm(ui, async (user, pass, force) => {
     const exchange = new ExchangePanel(session, donates, ui, place.tell);
     const shop = new ShopPanel(session, ui, place.tell, bag, donates, () => exchange.toggle());
     new PointShopPanel(session, ui, place.tell);
-    const openEvent = eventWindows(session, ui, place.tell, () => shop.toggleBig(), { 0: () => daily.toggle(), 22: () => rooms.toggle(), [-2]: () => treats.toggle(), [-1]: () => place.tell("Hiện chưa có chương trình Phúc Lợi.") });
+    const openEvent = eventWindows(session, ui, place.tell, () => shop.toggleBig(), { 0: () => daily.toggle(), 22: () => rooms.toggle(), [-2]: () => treats.toggle(), [VIP]: () => vip.toggle(), [-1]: () => place.tell("Hiện chưa có chương trình Phúc Lợi.") });
     const events = new EventBar(ui, openEvent);
     session.onEvents = (ids) => events.show(ids);
     const talk = new Conversation(session, ui, place.tell, scene);
