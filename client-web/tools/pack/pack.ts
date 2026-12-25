@@ -112,6 +112,11 @@ function walkable(path: string): { readonly width: number; readonly height: numb
   return undefined;
 }
 
+/** One thing on one map may have a redrawn sheet of its own, named after the shared one and the number of the thing. */
+function ownSheet(shared: string | undefined, thing: string): string | undefined {
+  const own = `${shared}-${thing}`;
+  return shared && existsSync(join(OUT, `sheets/${own}.json`)) ? own : shared;
+}
 function packMap(row: Row, again: boolean): "made" | "kept" | "missing" {
   const name = `maps/${row.id}`;
   if (!again && existsSync(join(OUT, `${name}.json`))) return "kept";
@@ -125,7 +130,7 @@ function packMap(row: Row, again: boolean): "made" | "kept" | "missing" {
   if (ground) save(`${name}.bin`, deflateSync(ground.bits));
   const things = rowsOf("TBL_SCENEITEM_INSTANCE").filter(({ posMapId }) => posMapId === row.id).map((item) => {
     const kind = rowsOf("TBL_SCENEITEM_TEMPLATE").find(({ id }) => id === item.tid);
-    return { id: Number(item.id), name: item.name, kind: Number(kind?.kind), x: Number(item.posX), y: Number(item.posY), layer: Number(item.layer), sheet: sheetName(kind?.resCode) };
+    return { id: Number(item.id), name: item.name, kind: Number(kind?.kind), x: Number(item.posX), y: Number(item.posY), layer: Number(item.layer), sheet: ownSheet(sheetName(kind?.resCode), item.id!) };
   });
   save(`${name}.json`, JSON.stringify({ id: Number(row.id), name: row.name, width, height, ground: ground && [ground.width, ground.height], things }));
   return "made";
@@ -140,6 +145,9 @@ function packWords(): readonly string[] {
   const states = rowsOf("TBL_BUFF").map((row) => [row.id!, [row.name!, shown(row)]] as const);
   save("data/skills.json", JSON.stringify(Object.fromEntries(skills)));
   save("data/petSkills.json", JSON.stringify(Object.fromEntries(rowsOf("TBL_SKILL").filter(({ creKind }) => creKind && creKind !== "0" && creKind !== "-1").map((row) => [row.id!, clean(row.info || row.description)]))));
+  const colored = (table: string): Readonly<Record<string, readonly [number, number]>> =>
+    Object.fromEntries(rowsOf(table).map((row) => [row.id!, [Number(row.colorCode) || 0, Number(row.brightCode) || 0]] as const).filter(([, [hue, light]]) => hue !== 0 || (light !== 0 && light !== 100)));
+  save("data/colors.json", JSON.stringify({ people: colored("TBL_NPC"), creatures: colored("TBL_CREATURE") }));
   save("data/states.json", JSON.stringify(Object.fromEntries(states)));
   return [...new Set([...skills, ...states].map(([, row]) => String(row[1])))].filter(Boolean);
 }

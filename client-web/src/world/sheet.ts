@@ -1,6 +1,7 @@
 /** A packed animation: textures on a few sheets, and for each frame where they go. Loaded once and shared by all who look the same. */
 import { Assets, Rectangle, Texture } from "pixi.js";
 import { sheetPictures } from "./pictures.ts";
+import { isPlain, painted, PLAIN, shadeKey, type Shade } from "./shade.ts";
 
 type Placing = readonly [picture: number, a: number, b: number, c: number, d: number, tx: number, ty: number, alpha: number];
 interface Packed {
@@ -20,13 +21,15 @@ const STAY = 2;
 const known = new Map<string, Known>();
 let changes = 0;
 
-export function loadSheet(name: string): Promise<Sheet> {
-  const made = known.get(name)?.sheet ?? read(name);
-  known.set(name, { sheet: made, asked: changes });
-  made.catch(() => known.delete(name));
+/** Figures in another colour get their own painted pages, shared by all of that colour. */
+export function loadSheet(name: string, shade: Shade = PLAIN): Promise<Sheet> {
+  const key = shadeKey(name, shade);
+  const made = known.get(key)?.sheet ?? (isPlain(shade) ? read(name) : loadSheet(name).then((sheet) => ({ ...sheet, textures: painted(sheet.textures, shade) })));
+  known.set(key, { sheet: made, asked: changes });
+  made.catch(() => known.delete(key));
   return made;
 }
-/** On a new map: gives back the memory of figures that have not been met for a while. */
+/** On a new map: gives back the memory of figures that have not been met for a while. The set holds the keys of what is still worn. */
 export function changeMap(inUse: ReadonlySet<string>): void {
   changes += 1;
   for (const [name, { sheet, asked }] of known) {
@@ -36,9 +39,11 @@ export function changeMap(inUse: ReadonlySet<string>): void {
   }
 }
 async function letGo(name: string, textures: readonly Texture[]): Promise<void> {
-  const pages = new Set(textures.map(({ source }) => source)).size;
+  const pages = new Set(textures.map(({ source }) => source));
+  const isPainted = name.includes("|");
   for (const texture of textures) texture.destroy();
-  await Assets.unload((await sheetPictures(name, pages)).map(({ src }) => src));
+  if (isPainted) for (const page of pages) page.destroy();
+  else await Assets.unload((await sheetPictures(name, pages.size)).map(({ src }) => src));
 }
 async function read(name: string): Promise<Sheet> {
   const answer = await fetch(`/art/sheets/${name}.json`);

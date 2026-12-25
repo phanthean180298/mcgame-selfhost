@@ -60,7 +60,10 @@ export class Fight implements FightEvents {
     this.stop();
     this.guest = opening.guest;
     /** As in the original, a character fights in the figure it has on the map. */
-    const fighters = opening.fighters.map((one) => (one.kind === "hero" ? { ...one, look: this.scene.lookOf(one.id) ?? one.look } : one));
+    const fighters = opening.fighters.map((one) => {
+      const known = one.kind === "hero" ? this.scene.aboutOf(one.id) : undefined;
+      return known ? { ...one, look: known.look, hue: known.hue ?? 0 } : one;
+    });
     const arena = this.scene.openArena({ ...opening, fighters }, (id) => this.stateIcon(id));
     arena.onPick = (place) => this.pick(place);
     this.arena = arena;

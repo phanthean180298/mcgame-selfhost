@@ -160,5 +160,14 @@ Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh v
 - Phan: ít người đọc cốt truyện, nên bảng NPC dạng dọc (rộng 330), lời kể 12 px và cắt còn 4 dòng, bấm vào để đọc hết. Hai nút luôn nằm dưới cùng.
 - Phan: hàng icon dưới quá rộng. Icon còn 73%, chữ 11 px; vùng bấm vẫn cao 44.
 - Trong trận: nút Vật phẩm và Đổi pet (`src/game/aids.ts`, `src/fight.ts`). Máy chủ chỉ hồi cho người dùng thuốc và không báo túi, nên client tự trừ khi hành động số 7 thật sự hồi HP hoặc MP. Số hồi lấy từ mã máy chủ vào `data/potions.json`.
-- Lỗ hổng máy chủ: `ResolveBattlePetSelection` không kiểm tra luật cấp của pet (client có chặn). Cần thêm trước khi mở cho người chơi.
+- Máy chủ cũng đã kiểm tra luật cấp khi gọi pet giữa trận (57cdf3d6).
 - Dung lượng: hình người và quái gốc 140 MB, bản đóng gói đủ nét 275 MB (WebP không mất nét). Thử `cwebp -m 6 -sharp_yuv -q 82 -alpha_q 90` trên một mẫu nhỏ còn khoảng 31%.
+
+## Đổi màu quái và NPC (25/12)
+
+- Bản gốc dùng một hình cho nhiều con: xoay màu theo `colorCode` (độ, từ -180 đến 180) rồi nhân độ sáng `brightCode` (phần trăm, 0 là giữ nguyên). Công thức đọc từ `ResManager.setColorCode` trong chương trình gốc, giống `hue-rotate()` của CSS.
+- `src/world/shade.ts` tô một bản của tấm hình cho mỗi màu, dùng chung cho mọi con cùng màu, nên vẽ không chậm thêm. Bộ nhớ được trả lại như các tấm hình khác.
+- Màu lấy từ máy chủ nếu có (người chơi, quái và pet trong trận), không thì từ bảng TBL_NPC và TBL_CREATURE qua `data/colors.json` (tạo bằng `pnpm pictures words`). Người chơi mặc đồ có `dressResCode` thì không đổi màu.
+- Hình của NPC_CRE_000016 vốn màu lục: Nấm Lục xoay 22, Nấm Xanh xoay 116 thành xanh dương, Nấm Đỏ xoay 173.
+- Một vật trên một bản đồ có thể có hình riêng: đặt `sheets/<tên hình chung>-<id vật>.json` rồi đóng gói lại bản đồ đó.
+- `pnpm pictures lighter [tên]` nén các tấm hình chặt hơn (chưa chạy trên cả bộ).

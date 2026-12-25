@@ -7,7 +7,6 @@ import { Arena } from "./arena.ts";
 import { Ground, type Point } from "./ground.ts";
 import { wayTo } from "../game/quests.ts";
 import { roads } from "../ui/data.ts";
-import { sheetOf } from "./look.ts";
 import { changeMap, loadSheet } from "./sheet.ts";
 import type { Trays } from "../ui/trays.ts";
 import { mapPicture } from "./pictures.ts";
@@ -83,7 +82,7 @@ export class Scene implements MapEvents {
   mark(id: string, state: number): void { this.actors.get(id)?.sign(...(MARKS[state] ?? ["", ""] as const)); }
 
   /** The figure someone has on this map. */
-  lookOf(id: string): string | undefined { return this.actors.get(id)?.about.look; }
+  aboutOf(id: string): Someone | undefined { return this.actors.get(id)?.about; }
   get mapId(): number { return this.map?.id ?? 0; }
   /** What the map window shows. Nothing while a map loads. */
   get overview(): Overview | undefined {
@@ -186,7 +185,7 @@ export class Scene implements MapEvents {
     this.ground = ground;
     this.gates = [];
     /** A fight may still show anybody. */
-    if (!this.arena) changeMap(new Set([...this.actors.values()].map(({ about }) => sheetOf(about.look)).filter((name) => name !== undefined)));
+    if (!this.arena) changeMap(new Set([...this.actors.values()].map(({ wearing }) => wearing)));
     map.things.forEach((thing) => void this.addThing(thing, visit));
     this.onMap(map.name);
     this.goOn();

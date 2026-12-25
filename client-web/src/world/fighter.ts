@@ -38,7 +38,7 @@ export class FighterView extends Actor {
   gone = false;
 
   constructor(readonly fighter: About, readonly home: readonly [number, number], dir: number, private readonly stateIcon: (id: string) => string | undefined) {
-    super({ id: fighter.id, name: `${fighter.name} (${fighter.level})`, look: fighter.look, x: home[0], y: home[1], dir });
+    super({ id: fighter.id, name: `${fighter.name} (${fighter.level})`, look: fighter.look, x: home[0], y: home[1], dir, hue: fighter.hue, ...(fighter.kind === "creature" ? { creature: fighter.id } : {}) });
     [this.hp, this.mp] = [fighter.hp, fighter.mp];
     const [lifeBar, life] = bar(0xe8423a, 0);
     const [manaBar, mana] = bar(0x3aa0e8, BAR_HEIGHT + 2);

@@ -24,7 +24,11 @@ const [ON_SELF, ON_PET, NOBODY] = [1, 2, -1];
 const WINDOWS = [["initViewBankPanel", "Rương"], ["onInitViewAuctionP", "Đấu giá"]] as const;
 
 export interface Hero { readonly id: number; readonly name: string; readonly level: number; readonly portrait: string; readonly leaving: boolean }
-export interface Someone { readonly id: string; readonly name: string; readonly look: string; readonly x: number; readonly y: number; readonly dir: number; readonly level?: number }
+export interface Someone {
+  readonly id: string; readonly name: string; readonly look: string; readonly x: number; readonly y: number; readonly dir: number; readonly level?: number;
+  /** The hue the server tells, and the numbers in the tables of people and creatures, where the other colours stand. */
+  readonly hue?: number; readonly person?: string; readonly creature?: string;
+}
 export type Route = readonly (readonly [number, number])[];
 export interface MapEvents {
   enter(map: number, x: number, y: number): void;
@@ -57,6 +61,9 @@ const someone = (value: Value, id: string): Someone => {
   return {
     id, name: String(about.name ?? ""), look: String(about.resCode ?? ""), x: Number(about.posX ?? about.x ?? 0), y: Number(about.posY ?? about.y ?? 0),
     dir: Number(about.posDir ?? 0), level: about.level === undefined ? undefined : Number(about.level),
+    /** Special clothes keep their own colours. */
+    ...(about.colorCode === undefined ? {} : { hue: Number(about.dressResCode ?? 0) > 0 ? 0 : Number(about.colorCode) || 0 }),
+    ...(about.nid === undefined ? {} : { person: String(about.nid) }),
   };
 };
 const learnedOf = (all: Value | undefined): readonly Learned[] => listOf(all).map(dict).map(({ skillId, sid, level }) => ({ id: Number(skillId ?? sid), level: Number(level ?? 1) }));

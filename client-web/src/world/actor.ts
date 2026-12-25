@@ -4,6 +4,7 @@ import type { Someone } from "../game/session.ts";
 import { facing, type Point } from "./ground.ts";
 import { loadSheet, type Sheet } from "./sheet.ts";
 import { sheetOf } from "./look.ts";
+import { shadeKey, shadeOf } from "./shade.ts";
 
 export const STAND = 0;
 const RUN = 1;
@@ -26,6 +27,8 @@ export class Actor extends Container {
   /** From the feet to the top of the figure. */
   private tall = 90;
   protected sheet: Sheet | undefined;
+  /** The key of the sheet this figure wears, for keeping it in memory. */
+  wearing = "";
   private speed = SPEED;
   private onPlayed: (() => void) | undefined;
   private route: readonly Point[] = [];
@@ -44,9 +47,15 @@ export class Actor extends Container {
     this.tag.y = NAME_DOWN;
     this.addChild(new Graphics().ellipse(0, 0, 24, 9).fill({ color: "#000000", alpha: 0.28 }), this.body, this.tag);
     const name = sheetOf(about.look);
-    if (name) loadSheet(name).then((sheet) => { this.sheet = sheet; this.draw(true); this.dressed(); }, (error: unknown) => console.warn(String(error)));
+    if (name) this.wear(name).then((sheet) => { if (this.destroyed) return; this.sheet = sheet; this.draw(true); this.dressed(); }, (error: unknown) => console.warn(String(error)));
   }
 
+  private async wear(name: string): Promise<Sheet> {
+    this.wearing = name;
+    const shade = await shadeOf(this.about);
+    this.wearing = shadeKey(name, shade);
+    return loadSheet(name, shade);
+  }
   /** A sign over the head, like the "!" of a quest. An empty text takes it away. */
   sign(text: string, color: string): void {
     this.badge?.destroy();
