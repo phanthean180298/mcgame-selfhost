@@ -686,6 +686,21 @@ func TestCraftQualityFromPreviewSelection_UsesRandomPrefixWhenOnlyOneBucketExist
 	}
 }
 
+func TestLevelFiveMaterialsGiveTracVietPurpleOrAnyOrange(t *testing.T) {
+	rates, ok := craftPreviewRatesForMaterialLevel(5)
+	if !ok || rates != (craftPreviewRates{0, 0, 95, 5}) {
+		t.Fatalf("rates = %v", rates)
+	}
+	for _, roll := range []float64{0, 0.5, 0.999999} {
+		if quality := craftQualityFromPreviewSelection(3, rates, roll); quality != 20 {
+			t.Fatalf("purple quality %d at roll %v, want Trác Việt (20)", quality, roll)
+		}
+	}
+	if low, high := craftQualityFromPreviewSelection(4, rates, 0), craftQualityFromPreviewSelection(4, rates, 0.999999); low != 21 || high != 25 {
+		t.Fatalf("orange qualities %d to %d, want 21 to 25", low, high)
+	}
+}
+
 func TestItemHandler_NewMake_AppliesSelectedCraftTierToResultItem(t *testing.T) {
 	char := &domainchar.Character{ID: 1, Name: "tester", Level: 1}
 	material := &domainitem.Item{ID: 501, CharacterID: 1, TemplateID: 4001, ItemType: domainitem.ItemTypeConsumable, SlotType: domainitem.SlotTypeBag, SlotIndex: 0, StackCount: 1}

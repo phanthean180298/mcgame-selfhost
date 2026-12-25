@@ -2,7 +2,7 @@
 
 // Login snapshot assembly for the cData.mysTreasure blob. BuildLoginBlob emits the
 // seven keys the Flash client parses, sourcing the persisted halves from real state:
-// mysBag + makeData (learnedRec/skiLvl/skiPt) + activeObj + addTimes + makeLimitTimes +
+// mysBag + makeData (every recipe open, see skill.go) + activeObj + addTimes + makeLimitTimes +
 // mysBook (all this feature's persisted state), plus chipBag from the rune chip store via
 // the injected ChipBagProvider (the panel shares that store — see the mysterytreasure
 // handler's onGetChipBagData delegation).
@@ -24,11 +24,6 @@ func (s *Service) BuildLoginBlob(ctx context.Context, charID int64) map[string]i
 		st = DefaultState()
 	}
 
-	learnedRec := make(map[string]interface{}, len(st.LearnedRec))
-	for k, v := range st.LearnedRec {
-		learnedRec[k] = float64(v)
-	}
-
 	chipBag := map[string]interface{}{}
 	if s.chipProvider != nil {
 		if wire := s.chipProvider.ChipBagLoginWire(ctx, charID); wire != nil {
@@ -37,13 +32,9 @@ func (s *Service) BuildLoginBlob(ctx context.Context, charID int64) map[string]i
 	}
 
 	return map[string]interface{}{
-		"mysBag":  BagToWire(st.Bag),
-		"chipBag": chipBag,
-		"makeData": map[string]interface{}{
-			"learnedRec": learnedRec,
-			"skiLvl":     float64(st.SkilLvl),
-			"skiPt":      float64(st.SkiPt),
-		},
+		"mysBag":         BagToWire(st.Bag),
+		"chipBag":        chipBag,
+		"makeData":       s.MakeDataWire(),
 		"activeObj":      ActiveObjToWire(st.ActiveObj),
 		"addTimes":       dailyCounterToWire(st.AddTimes),
 		"makeLimitTimes": dailyCounterToWire(st.MakeLimit),

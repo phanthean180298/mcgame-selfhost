@@ -32,9 +32,7 @@ import (
 
 var (
 	ErrNoRecipe        = errors.New("Không tìm thấy bí kíp chế tạo này")
-	ErrRecipeKnown     = errors.New("Bạn đã học bí kíp này rồi")
-	ErrRecipeNotLearnt = errors.New("Bạn chưa học bí kíp chế tạo này")
-	ErrSkillTooLow     = errors.New("Cấp kỹ năng chế tạo chưa đủ")
+	ErrRecipeKnown     = errors.New("Mọi bí kíp Mật Bảo đã được mở sẵn")
 	ErrMaterialMissing = errors.New("Nguyên liệu chế tạo không đủ hoặc không đúng phẩm chất")
 	ErrMakeCapReached  = errors.New("Hôm nay đã hết lượt chế tạo Mật Bảo")
 	ErrNoOutput        = errors.New("Bí kíp này chưa chế tạo được")
@@ -117,12 +115,6 @@ func (s *Service) MakeMysTre(
 	}
 	RefreshDailyCounters(st, today)
 
-	if _, learnt := st.LearnedRec[strconv.Itoa(recipeID)]; !learnt {
-		return nil, ErrRecipeNotLearnt
-	}
-	if int(recipe.Level) > st.SkilLvl {
-		return nil, ErrSkillTooLow
-	}
 	if st.MakeLimit.N <= 0 {
 		return nil, ErrMakeCapReached
 	}
@@ -163,7 +155,6 @@ func (s *Service) MakeMysTre(
 
 	res := s.applyCraftOutput(st, kind, output.GetID())
 	res.State, res.Spent = st, spent
-	st.gainSkill(craftSkillPoints)
 
 	st.MakeLimit.N--
 	st.MakeLimit.T = today

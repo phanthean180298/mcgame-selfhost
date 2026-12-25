@@ -42,18 +42,6 @@ func (h *Handler) refuse(ctx *rtmp.RPCContext, method string, charID int64, err 
 	return nil, nil
 }
 
-func makeDataWire(st *appmystre.MysteryTreasureState) map[string]interface{} {
-	learned := make(map[string]interface{}, len(st.LearnedRec))
-	for id, value := range st.LearnedRec {
-		learned[id] = float64(value)
-	}
-	return map[string]interface{}{
-		"learnedRec": learned,
-		"skiLvl":     float64(st.SkilLvl),
-		"skiPt":      float64(st.SkiPt),
-	}
-}
-
 func (h *Handler) bookSums(ctx *rtmp.RPCContext, charID int64, kind int) map[int]int {
 	st, err := h.mysService.Load(ctx.Context, charID)
 	if err != nil || h.templates == nil {
@@ -109,7 +97,7 @@ func (h *Handler) pushCraft(ctx *rtmp.RPCContext, charID int64, res *appmystre.M
 		}
 	}
 	SendUpdateMysTreBag(ctx.Connection, res.State.Bag, h.logger)
-	send("updateMysTreMakeData", makeDataWire(res.State))
+	send("updateMysTreMakeData", h.mysService.MakeDataWire())
 	send("updateMysTreMakeTimes", res.MakeLeft)
 	if !res.BookFirst {
 		return

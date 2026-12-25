@@ -58,20 +58,10 @@ func (h *Handler) GetMysMakeData(ctx *rtmp.RPCContext, args []interface{}) (inte
 		zap.Uint32("conn_id", ctx.ConnID),
 		zap.String("character_id", ctx.CharacterID))
 
-	charID, ok := charIDFromCtx(ctx)
-	if !ok {
+	if _, ok := charIDFromCtx(ctx); !ok {
 		return nil, pkgerrors.ErrUnauthorized
 	}
-
-	st, err := h.mysService.Load(ctx.Context, charID)
-	if err != nil {
-		h.logger.Error("onGetMysMakeData: load state failed",
-			zap.Int64("char_id", charID),
-			zap.Error(err))
-		st = appmystre.DefaultState()
-	}
-
-	return makeDataWire(st), nil
+	return h.mysService.MakeDataWire(), nil
 }
 
 func (h *Handler) GetMysBagData(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {

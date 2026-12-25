@@ -94,23 +94,10 @@ func seedMaterials(items *fakeItemBag, charID int64) {
 	items.items[200] = &domainitem.Item{ID: 200, CharacterID: charID, TemplateID: 18, ColorCode: 2, StackCount: 5}
 }
 
-func learnRecipe(t *testing.T, svc *Service, charID int64, recipeID int) {
-	t.Helper()
-	st, err := svc.Load(context.Background(), charID)
-	if err != nil {
-		t.Fatalf("load: %v", err)
-	}
-	st.LearnedRec["1"] = recipeID
-	if err := svc.Save(context.Background(), charID, st); err != nil {
-		t.Fatalf("save: %v", err)
-	}
-}
-
 func TestMakeMysTre_HappyPath(t *testing.T) {
 	svc, _, _, items := setupMakeSvc(t)
 	ctx := context.Background()
 	const cid = int64(1)
-	learnRecipe(t, svc, cid, 1)
 	seedMaterials(items, cid)
 
 	slotMap := map[int]int64{1: 100, 2: 200}
@@ -157,7 +144,6 @@ func TestMakeMysTre_RejectsWrongQuality_NoConsume(t *testing.T) {
 	svc, _, _, items := setupMakeSvc(t)
 	ctx := context.Background()
 	const cid = int64(1)
-	learnRecipe(t, svc, cid, 1)
 	seedMaterials(items, cid)
 	items.items[100].ColorCode = 1 // recipe wants quality 2
 
@@ -178,7 +164,6 @@ func TestMakeMysTre_RejectsWrongTemplate_NoConsume(t *testing.T) {
 	svc, _, _, items := setupMakeSvc(t)
 	ctx := context.Background()
 	const cid = int64(1)
-	learnRecipe(t, svc, cid, 1)
 	seedMaterials(items, cid)
 	items.items[200].TemplateID = 99 // recipe wants tid 18
 
@@ -195,7 +180,6 @@ func TestMakeMysTre_RejectsInsufficientStack_NoConsume(t *testing.T) {
 	svc, _, _, items := setupMakeSvc(t)
 	ctx := context.Background()
 	const cid = int64(1)
-	learnRecipe(t, svc, cid, 1)
 	seedMaterials(items, cid)
 	items.items[100].StackCount = 0
 
@@ -212,7 +196,6 @@ func TestMakeMysTre_RejectsForeignItem_NoConsume(t *testing.T) {
 	svc, _, _, items := setupMakeSvc(t)
 	ctx := context.Background()
 	const cid = int64(1)
-	learnRecipe(t, svc, cid, 1)
 	seedMaterials(items, cid)
 	items.items[100].CharacterID = 999 // owned by another character
 
@@ -229,7 +212,6 @@ func TestMakeMysTre_RejectsMissingSlotEntry(t *testing.T) {
 	svc, _, _, items := setupMakeSvc(t)
 	ctx := context.Background()
 	const cid = int64(1)
-	learnRecipe(t, svc, cid, 1)
 	seedMaterials(items, cid)
 
 	_, err := svc.MakeMysTre(ctx, cid, 1, map[int]int64{1: 100}, map[int]int{1: 1}, "5|10")
@@ -241,15 +223,16 @@ func TestMakeMysTre_RejectsMissingSlotEntry(t *testing.T) {
 	}
 }
 
-func TestMakeMysTre_RejectsUnlearnedRecipe(t *testing.T) {
-	svc, _, _, items := setupMakeSvc(t)
-	ctx := context.Background()
-	const cid = int64(1)
-	seedMaterials(items, cid)
+func TestMakeMysTre_NewCharacterMakesTopLevel(t *testing.T) {
+	svc, _, gd, items := setupMakeSvc(t)
+	recipe := recipeTwoMats()
+	recipe.Level, recipe.St = 6, "16-6-1"
+	gd.recipes[1], gd.mystres = recipe, map[int]*models.MystreTemplate{9: {ID: 9, Kind: 1, Level: 6, Star: 1}}
+	seedMaterials(items, 1)
 
-	_, err := svc.MakeMysTre(ctx, cid, 1, map[int]int64{1: 100, 2: 200}, map[int]int{1: 1, 2: 1}, "5|10")
-	if !errors.Is(err, ErrRecipeNotLearnt) {
-		t.Fatalf("expected ErrRecipeNotLearnt, got %v", err)
+	res, err := svc.MakeMysTre(context.Background(), 1, 1, map[int]int64{1: 100, 2: 200}, map[int]int{1: 1, 2: 1}, "5|10")
+	if err != nil || res.MysID != 9 || res.MakeLeft != 59 {
+		t.Fatalf("got %+v %v", res, err)
 	}
 }
 
@@ -265,7 +248,6 @@ func TestMakeMysTre_RejectsWhenCapReached(t *testing.T) {
 	svc, _, _, items := setupMakeSvc(t)
 	ctx := context.Background()
 	const cid = int64(1)
-	learnRecipe(t, svc, cid, 1)
 	seedMaterials(items, cid)
 
 	st, _ := svc.Load(ctx, cid)
@@ -287,7 +269,6 @@ func TestMakeMysTre_SecondCraftSameItem_NoDuplicateBook(t *testing.T) {
 	svc, _, _, items := setupMakeSvc(t)
 	ctx := context.Background()
 	const cid = int64(1)
-	learnRecipe(t, svc, cid, 1)
 	items.items[100] = &domainitem.Item{ID: 100, CharacterID: cid, TemplateID: 7, ColorCode: 2, StackCount: 99}
 	items.items[200] = &domainitem.Item{ID: 200, CharacterID: cid, TemplateID: 18, ColorCode: 2, StackCount: 99}
 

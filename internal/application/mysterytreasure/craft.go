@@ -11,7 +11,7 @@
 //
 //	cap = mysBaseDailyMakeCap + addTimes.n
 //
-// Both knobs are named constants below so calibration against a live-log is a one-line edit.
+// The base of 60 a day is the owner's decision (25 December 2026). Both knobs are named constants below so calibration against a live-log is a one-line edit.
 // The purchase-cost tiers (MysAddTimesGold) are NOT an assumption — they mirror the client's
 // MYS_TRE_ADD_TIMES_GOLD literal exactly (DecoratePanel.as:4117).
 // =====================================================================================
@@ -28,7 +28,7 @@ import "context"
 
 const (
 	// mysBaseDailyMakeCap is the per-day craft cap before any addTimes purchases.
-	mysBaseDailyMakeCap = 10
+	mysBaseDailyMakeCap = 60
 	// mysMakeCapPerAddTime is the extra daily crafts granted per purchased addTimes slot.
 	mysMakeCapPerAddTime = 1
 	// mysMaxAddTimesTier caps purchases at the highest tier the client knows about.

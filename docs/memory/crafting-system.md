@@ -91,5 +91,11 @@ Mixing takes only kind 6 materials and item 2039; orange materials cannot be mix
 ## Not in the original data
 
 - Level 8 recipes 5214-5219 and 5226-5228 have no ingredients; skill 6968 has no book; skills 19 and 20 have no recipes.
-- Guessed numbers: mastery +20 per dish, Mật Bảo skill points 10 per craft, star odds 70/25/5, 10 crafts a day.
+- Guessed numbers: mastery +20 per dish, Mật Bảo star odds 70/25/5.
 - `newWingAdvanced` (Linh Phiến and Linh Vũ growth) and `changeWingRes` are not built: no cost table.
+
+## Owner decisions (25 December 2026)
+
+- All level 5 materials: 95% purple, always "Trác Việt", and 5% orange with a random prefix.
+- Mật Bảo: 60 crafts a day, and every recipe of levels 1 to 6 is open without scroll or skill level (`mysterytreasure/skill.go`). Scrolls are refused and kept.
+- Cooking and medicine level 1 are learned without a book.

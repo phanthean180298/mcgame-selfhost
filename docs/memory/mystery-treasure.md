@@ -5,13 +5,13 @@
 Mystery Treasure is a crafting/collection panel that opens off the decorate/forge UI cluster (DecoratePanel.as page 4). It manages:
 - A mystery-item bag (slot-indexed, `{mid, num}`)
 - Learned recipes (`learnedRec` identity map)
-- Make-skill level (`skiLvl`) and points (`skiPt`)
+- Make-skill level (`skiLvl`) and points (`skiPt`), stored but unused
 - Per-kind learned-book buffs (`getMysTreBuffByKind`)
 - Aggregate stat totals (`getMysTreBuffSimpleData`)
 
 ## Current rules (24 Dec 2026, replaces older notes below where they differ)
 
-- **Recipes**: scrolls 5042-5107 teach recipes 1-66 in order. A known recipe is refused and the scroll stays. The skill level limits the recipe level; 10 points a craft is a guess, the points per level are the client's.
+- **Recipes**: all 66 are open to everyone and the client is told the skill is at its top level (owner decision, 25 December 2026). Scrolls 5042-5107 are refused and stay. 60 crafts a day plus one for each bought try.
 - **Craft**: even draw within the kind and level of the recipe, star odds 70/25/5 (guess). `handlers/mysterytreasure/refresh.go` pushes the spent items, bag, book, skill, tries and stats.
 - **Book**: each collected treasure gives `prop_num` of `prop_type` (HP, attack, magic attack, speed) to the character (`statfeature/mystery_bonus.go`); the panel calls return the same sums.
 - **Break up**: pays `mys_sil` × count in Bí Ngân, as the panel shows. No rune exp.

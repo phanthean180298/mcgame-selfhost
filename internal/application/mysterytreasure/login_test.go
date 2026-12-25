@@ -8,6 +8,8 @@ import (
 
 	domainfeature "mcgame-server/internal/domain/statfeature"
 
+	"mcgame-server/internal/gamedata/models"
+
 	"go.uber.org/zap"
 )
 
@@ -56,13 +58,11 @@ func (p *fakeChipProvider) ChipBagLoginWire(ctx context.Context, charID int64) m
 func TestBuildLoginBlob_RealStateAndChipBag(t *testing.T) {
 	repo := newFakeRepo()
 	svc := NewService(repo, zap.NewNop())
+	svc.SetGameData(&fakeGameData{recipes: map[int]*models.MystreRecipeTemplate{1: recipeTwoMats()}})
 	ctx := context.Background()
 
 	st := DefaultState()
 	st.Bag["3"] = BagSlot{Mid: 12301, Num: 4}
-	st.LearnedRec["501"] = 501
-	st.SkilLvl = 5
-	st.SkiPt = 120
 	if err := svc.Save(ctx, 1, st); err != nil {
 		t.Fatalf("Save: %v", err)
 	}
@@ -86,10 +86,10 @@ func TestBuildLoginBlob_RealStateAndChipBag(t *testing.T) {
 	}
 
 	makeData := blob["makeData"].(map[string]interface{})
-	if makeData["skiLvl"].(float64) != 5 || makeData["skiPt"].(float64) != 120 {
+	if makeData["skiLvl"].(float64) != maxSkillLevel || makeData["skiPt"].(float64) != 0 {
 		t.Fatalf("makeData scalars mismatch: %+v", makeData)
 	}
-	if makeData["learnedRec"].(map[string]interface{})["501"].(float64) != 501 {
+	if makeData["learnedRec"].(map[string]interface{})["1"].(float64) != 1 {
 		t.Fatalf("learnedRec mismatch: %+v", makeData["learnedRec"])
 	}
 
@@ -112,7 +112,7 @@ func TestBuildLoginBlob_NoChipProvider_EmptyChipBag(t *testing.T) {
 		t.Fatalf("chipBag with no provider should be empty map, got %#v", blob["chipBag"])
 	}
 	makeData := blob["makeData"].(map[string]interface{})
-	if makeData["skiLvl"].(float64) != 1 {
-		t.Fatalf("default skiLvl = %v, want 1", makeData["skiLvl"])
+	if makeData["skiLvl"].(float64) != maxSkillLevel {
+		t.Fatalf("default skiLvl = %v, want top level", makeData["skiLvl"])
 	}
 }
