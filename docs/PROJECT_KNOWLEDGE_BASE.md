@@ -44,6 +44,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 ## Pets
 
 - [Pet System](memory/pet-system.md) — leveling, attribute points, life meter, cache read order, client-state contract, slot opening, follow scene, skill slot opening, pet guard, skill book, eligibility, equipment, bind/skill-delete, bag summon.
+- [Divine pet blank stats](memory/divine-pet-blank-stats.md) — every number the original data leaves blank for divine pets, and what the server does now.
 - [Pet Guard](memory/pet-guard.md) — 5×5 slot grid, `upGuardSid` gold-cost upgrade flow, petguardout token follow-up.
 - [Passive skills of the character](memory/passive-skills.md)
 - [Pet PVE](memory/pet_ppve.md) — Không Gian Điêu Khắc tower: login wire (petPVEData/petTalentInfo/petStoneBag populated from state), 6 panel RPCs, tiered gold + KP exchanges, two-marker daily reset, deferrals.
