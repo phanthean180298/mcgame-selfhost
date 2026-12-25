@@ -27,6 +27,7 @@ import { packAuto } from "./auto.ts";
 import { packRedrawn } from "./redrawn.ts";
 import { packShops } from "./shops.ts";
 import { packSmall } from "./small.ts";
+import { packStars } from "./stars.ts";
 import { resize, sharpen, sharpOf, trim, writeSources, type Cut } from "./sharp.ts";
 import { layOut } from "./sheet.ts";
 
@@ -325,6 +326,7 @@ export async function pack(args: readonly string[]): Promise<void> {
     return;
   }
   if (args[0] === "pets") return packPetData(save, share);
+  if (args[0] === "stars") return packStars(save, share);
   if (args[0] === "lighter") return packLighter(OUT, args[1]);
   if (args[0] === "redrawn") return packRedrawn(OUT, args[1] === "off");
   if (args[0] === "small") return packSmall(OUT, args[1]);
@@ -343,6 +345,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   packGear(save);
   packGuides(save, share);
   packPetData(save, share);
+  packStars(save, share);
   packMountData(save, share);
   if (args[0] === "words") {
     for (const path of [...packPortraits(), ...packWords(), ...packTalks(), ...packItems()]) share(`icons/${path}`, sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`)!);

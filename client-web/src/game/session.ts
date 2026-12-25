@@ -13,6 +13,7 @@ import { numberOf, type Draft } from "./hero.ts";
 import { From } from "./skills.ts";
 import { AURA_CHANGES, type Auras } from "./auras.ts";
 import { FIGHTS_WHILE_STILL, FINDINGS } from "./special.ts";
+import { reportOf, type Report } from "./starMap.ts";
 import { keep, ROOMS, saidOf, whisperIn, whisperOf, type Line as Said, type OpenRoom } from "./chat.ts";
 import { isOn } from "./options.ts";
 import { settingsFor, type Quick } from "./quick.ts";
@@ -392,6 +393,9 @@ export class Session {
     if (result === undefined) throw new Error("Chưa làm được việc này.");
     return dict(result);
   }
+  onPalaceFight: (report: Report, won: boolean) => void = () => undefined;
+  /** Calls about the star palace answer with all stars. */
+  learnStars(all: Value): void { this.learnSelf({ starsData: all }); }
   /** Some answers alone tell what changed on a pet. */
   keepPet(id: number, news: Dict): void {
     const pet = this.pets.get(id);
@@ -541,7 +545,10 @@ export class Session {
   clickBoss(id: string): Promise<Value> { return this.line.ask("clickBoss", Number(id.replace("boss", ""))); }
   order(orders: readonly Order[]): Promise<Value> { return this.line.ask("battleUpdateCmd", orders as unknown as Value); }
   async endFight(): Promise<Prize> {
-    const rewards = dict(dict(await this.line.ask("battlePlayEnd")).rewards);
+    const answer = dict(await this.line.ask("battlePlayEnd"));
+    const palace = reportOf(answer.s);
+    if (palace) { const won = Number(answer.r) === 1; this.onPalaceFight(palace, won); return { won, exp: 0, money: 0, things: 0 }; }
+    const rewards = dict(answer.rewards);
     return { won: Number(rewards.winner) === OUR_SIDE, exp: Number(rewards.exp ?? 0), money: Number(rewards.money ?? 0), things: listOf(rewards.items).length + listOf(rewards.pets).length };
   }
   revive(): Promise<Value> { return this.line.ask("reliveUseItem"); }

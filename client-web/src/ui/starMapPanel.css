@@ -1,0 +1,36 @@
+.star-map { inset: 34px 9px 10px; display: grid; grid-template: 1fr 34px / 1fr 40px; border-radius: 10px; overflow: hidden; background: #050a1e url("/art/stars/sky.jpg") center / cover; }
+.star-palaces { display: grid; grid-template-columns: repeat(4, 1fr); align-content: space-around; }
+.star-palace { position: relative; display: grid; justify-items: center; width: 180px; height: 168px; margin: 0 auto; }
+.star-palace > img { width: 130px; height: 100px; margin-top: 10px; transition: filter 200ms; }
+.star-palace.shut > img { filter: grayscale(1) brightness(0.55); }
+.star-palace:not(.shut):hover > img { filter: brightness(1.2) drop-shadow(0 0 8px #7fe9f2); }
+.star-palace h3 { color: #ff8f7d; font-size: 14px; font-weight: 900; line-height: 20px; text-shadow: 0 0 3px #000, 0 1px 2px #000; }
+.star-palace.shut h3 { color: #a9b6c4; }
+.star-lights { display: flex; gap: 8px; height: 20px; }
+.star-lights img { width: 20px; height: 20px; }
+.star-deeds { position: absolute; left: 0; right: 0; top: 82px; display: flex; justify-content: center; gap: 4px; }
+.star-deeds .btn { height: 24px; padding: 0 7px; font-size: 11px; }
+.star-deeds .btn:disabled { visibility: hidden; }
+.star-levels { grid-area: 1 / 2; display: grid; align-content: space-between; justify-items: center; padding: 8px 0; }
+.star-levels button { width: 32px; height: 32px; padding: 0; border: 2px solid #35dceb; border-radius: 50%; background: linear-gradient(to top, #18a0b8 calc(var(--won) * 100%), #0f2f49 0); color: #fff; font: 900 13px/1 "Nunito", sans-serif; text-shadow: 0 1px 2px #000; cursor: pointer; }
+.star-levels button:hover { filter: brightness(1.25); }
+.star-levels .whole { background: #c98a12; }
+.star-levels [aria-pressed="true"] { border-color: #ffdf71; box-shadow: 0 0 8px #ffdf71; }
+.star-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-around; gap: 4px 10px; padding: 0 10px; background: rgb(6 34 46 / 0.75); font-size: 12px; }
+.star-foot b { color: #6df26d; font-variant-numeric: tabular-nums; }
+/* An upright phone: two palaces in a row, the levels above them. */
+.star-map.tall { grid-template: 92px 1fr 60px / 1fr; }
+.star-map.tall .star-levels { grid-area: 1 / 1; grid-template-columns: repeat(6, 1fr); padding: 4px 10px; }
+.star-map.tall .star-levels button { width: 40px; height: 40px; }
+.star-map.tall .star-palaces { grid-template-columns: repeat(2, 1fr); }
+.star-map.tall .star-deeds .btn { height: 32px; padding: 0 10px; font-size: 13px; }
+.star-title select { width: 100%; }
+.star-report { inset: 44px 24px 18px; display: grid; justify-items: center; align-content: space-between; text-align: center; }
+.star-report h3 { color: #ffdf71; font-size: 18px; }
+.star-report dl { display: grid; grid-template-columns: auto auto; gap: 6px 18px; margin: 0; font-size: 13px; text-align: left; }
+.star-report dd { margin: 0; color: #6df26d; font-variant-numeric: tabular-nums; }
+.star-praise { color: #ffdf71; font-size: 15px; font-weight: 900; }
+.star-run { position: static; font-size: 12px; }
+.star-run > * { position: absolute; }
+.star-run-words { padding: 14px 16px; line-height: 1.45; white-space: pre-line; }
+.star-run-time { color: #6df26d; font-size: 42px; font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums; }

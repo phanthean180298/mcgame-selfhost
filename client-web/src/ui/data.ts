@@ -6,6 +6,8 @@ import type { GuardData } from "../game/petGuard.ts";
 import type { Ways } from "../game/quests.ts";
 import type { Sales, Shops } from "../game/shop.ts";
 import type { Family } from "../game/skills.ts";
+import type { FairyData } from "../game/fairies.ts";
+import type { StarData } from "../game/stars.ts";
 import type { NameTables, SkillFacts, StateFacts, SuitFacts, ThingFacts } from "../game/tips.ts";
 import type { Craft } from "../game/workshop.ts";
 import { make } from "./dom.ts";
@@ -62,6 +64,8 @@ export const autoData = async (): Promise<AutoData> => (await read("auto")) as A
 export const craftData = async (): Promise<Craft> => (await read("workshop")) as Craft;
 export const guardData = async (): Promise<GuardData> => (await read("petGuard")) as GuardData;
 export const mountData = async (): Promise<MountData> => (await read("mounts")) as MountData;
+export const starData = async (): Promise<StarData> => (await read("stars")) as StarData;
+export const fairyData = async (): Promise<FairyData> => (await read("fairies")) as FairyData;
 export const roads = async (): Promise<Roads> => (await read("roads")) as Roads;
 
 export interface HelpPage { readonly name: string; readonly chapter: boolean; readonly lines: readonly (readonly [words: string, heading: number])[] }
