@@ -2,6 +2,7 @@
 import { Application, Assets, Container, Sprite, Texture } from "pixi.js";
 import type { MapEvents, Route, Session, Someone } from "../game/session.ts";
 import type { Opening } from "../game/battle.ts";
+import { shownOf, viewOf } from "../game/options.ts";
 import { Actor } from "./actor.ts";
 import { Arena, type Looked } from "./arena.ts";
 import { Ground, type Point } from "./ground.ts";
@@ -21,6 +22,8 @@ export interface Overview { readonly id: number; readonly name: string; readonly
 interface Gate { readonly thing: Thing; readonly view: Container }
 
 const LONGEST_STEP = 0.1;
+/** How often the crowd is looked over, in seconds. */
+const SORT_PAUSE = 0.25;
 const GATE = "SITEM_SPAWN";
 const FARTHEST_JUMP = 160;
 /** As in the original: a look for monsters after every 100 dots, and at most one each second. */
@@ -59,6 +62,7 @@ export class Scene implements MapEvents {
   onLook: (who: Looked | undefined) => void = () => undefined;
   private lookedAt: Point = [0, 0];
   private sinceLook = 0;
+  private sinceSort = 0;
   session: Session | undefined;
   onMap: (name: string) => void = () => undefined;
   onLost: () => void = () => undefined;
@@ -148,6 +152,7 @@ export class Scene implements MapEvents {
     this.actors.get(id)?.destroy({ children: true });
     this.actors.delete(id);
   }
+  dress(id: string, look: string): void { this.actors.get(id)?.change(look); }
   walk(id: string, x: number, y: number, route: Route): void {
     const actor = this.actors.get(id);
     if (!actor || id === this.session?.me) return;
@@ -272,6 +277,15 @@ export class Scene implements MapEvents {
     if (gate) this.session?.useGate(gate.id).catch(() => { this.goal = undefined; this.onError(new Error(`Cổng đi ${gate.name} hiện chưa đi được.`)); });
   }
 
+  /** Hides the people and names the player does not want to see. */
+  private sortOut(me: Actor): void {
+    this.sinceSort = 0;
+    const view = viewOf(this.session?.settings ?? {});
+    const others = [...this.actors].filter(([id, actor]) => actor !== me && !/^(npc|boss)/.test(id));
+    const shown = shownOf(others.map(([id, { x, y }]) => [id, Math.hypot(x - me.x, y - me.y)] as const), view);
+    for (const [id, actor] of others) [actor.visible, actor.named] = [shown.has(id), !view.hidesNames];
+    me.named = !view.hidesNames;
+  }
   private lookForMonsters(me: Actor, seconds: number): void {
     this.sinceLook += seconds;
     if (!me.walking || this.sinceLook < LOOK_PAUSE || Math.hypot(me.x - this.lookedAt[0], me.y - this.lookedAt[1]) < LOOK_EVERY) return;
@@ -293,6 +307,8 @@ export class Scene implements MapEvents {
       this.meet(id);
     }
     this.lookForMonsters(me, seconds);
+    this.sinceSort += seconds;
+    if (this.sinceSort > SORT_PAUSE) this.sortOut(me);
     const { width, height } = this.app.screen;
     const scale = Math.max(1, width / map.width, height / map.height);
     const inside = (middle: number, view: number, size: number, before = 0, after = 0): number => -Math.min(Math.max(middle * scale - view / 2, -before), size * scale - view + after);

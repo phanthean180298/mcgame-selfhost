@@ -12,6 +12,7 @@ import { chromium, type Page } from "@playwright/test";
 import { Animation } from "../../../client-demo/tools/original/movies.ts";
 import { numbersOf, readMovie, type Read } from "./movie.ts";
 import { PICTURES } from "../../folders.ts";
+import { packGuides } from "./guides.ts";
 import { lighter, packLighter } from "./lighter.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
 import { packShops } from "./shops.ts";
@@ -280,6 +281,7 @@ export async function pack(args: readonly string[]): Promise<void> {
     }
     return;
   }
+  if (args[0] === "guides") return packGuides(save, share);
   if (args[0] === "lighter") return packLighter(OUT, args[1]);
   if (args[0] === "small") return packSmall(OUT, args[1]);
   if (args[0] === "sheet") {
@@ -293,6 +295,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   const only = args[0] === "map" ? args[1] : undefined;
   packRoads();
   packShops(save);
+  packGuides(save, share);
   if (args[0] === "words") {
     for (const path of [...packWords(), ...packTalks(), ...packItems()]) share(`icons/${path}`, sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`)!);
     return;

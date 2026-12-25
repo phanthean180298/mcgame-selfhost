@@ -9,6 +9,7 @@ import { numberOf, type Draft } from "./hero.ts";
 import { From } from "./skills.ts";
 import { AURA_CHANGES, type Auras } from "./auras.ts";
 import { keep, ROOMS, saidOf, whisperIn, whisperOf, type Line as Said, type OpenRoom } from "./chat.ts";
+import { isOn } from "./options.ts";
 import { settingsFor, type Quick } from "./quick.ts";
 import { PET_CHANGES, petsOf, type Pets } from "./pets.ts";
 import { eventsOf, shownEvents, withEvent, type EventState } from "./events.ts";
@@ -49,6 +50,8 @@ export interface MapEvents {
   /** The quest state of an NPC, for the mark over its head. */
   mark(id: string, state: number): void;
   leave(id: string): void;
+  /** Someone changed clothes. */
+  dress(id: string, look: string): void;
   walk(id: string, x: number, y: number, route: Route): void;
   place(id: string, x: number, y: number): void;
   lost(): void;
@@ -186,7 +189,7 @@ export class Session {
     line.on("onNpcMsg", (id, words) => talks.say(Number(id), plain(words)));
     for (const call of NOTICES) line.on(call, (words) => { this.notes += 1; talks.tell(plain(words)); this.hear({ room: "system", who: "", words: plain(words) }); });
     line.on("onSay", (value) => this.hear(saidOf(value!)));
-    line.on("onWisper", (value) => this.hear(whisperOf(value!, this.me)));
+    line.on("onWisper", (value) => { if (isOn(this.settings.achat, true)) this.hear(whisperOf(value!, this.me)); });
     for (const [call, change] of Object.entries(AURA_CHANGES)) line.on(call, (value) => {
       this.auras = change(this.auras, value);
       for (const draw of this.aurasChanged) draw();
@@ -223,6 +226,7 @@ export class Session {
     });
     line.on("onAddMoney", (id, key, _, now) => { if (String(id) === this.me) this.learnSelf({ [String(key)]: now! }); });
     line.on("onMinusMoneyNew", (id, all) => { if (String(id) === this.me) this.learnSelf(Object.fromEntries(listOf(all).map(dict).map(({ moneyType, currentNum }) => [String(moneyType), currentNum!]))); });
+    line.on("onSetRes", (value) => { const { id, res } = dict(value); events.dress(String(id), String(res)); });
     line.on("onCharLeaveScene", (id) => events.leave(String(id)));
     line.on("onCR", (value) => {
       const { id, x, y, route } = dict(value);
@@ -302,6 +306,30 @@ export class Session {
   async allowPk(on: boolean): Promise<void> {
     await this.act("uif", "apvp", on, false);
     this.allowsPk = on;
+  }
+  /** Saves some of the settings of the screen. The clothes have their own call, because everybody sees them. */
+  async setOptions(changes: Readonly<Record<string, boolean | number>>): Promise<void> {
+    const { dressHide, ...others } = changes;
+    if (Object.keys(others).length > 0) await this.act("us", others);
+    this.keepSettings(others);
+    if (dressHide === undefined) return;
+    await this.act("setDressHide", dressHide);
+    this.keepSettings({ dressHide });
+  }
+  private keepSettings(changes: Dict): void {
+    this.settings = { ...this.settings, ...changes };
+    for (const draw of this.settingsChanged) draw();
+  }
+  /** Out of a place where one is stuck. The answer tells where to. */
+  async freeMe(): Promise<readonly [x: number, y: number]> {
+    const answer = await Promise.race([this.line.ask("toMovable"), late()]);
+    refused(answer);
+    return [Number(dict(answer).posX), Number(dict(answer).posY)];
+  }
+  async board(call: "rankGet" | "getCoupleRank", what: string | number): Promise<readonly Dict[]> {
+    const answer = await Promise.race([this.line.ask(call, what), late()]);
+    refused(answer);
+    return listOf(dict(answer).data).map(dict);
   }
   async setQuick(place: number, quick: Quick | undefined): Promise<void> {
     for (const [key, value] of settingsFor(place, quick)) {

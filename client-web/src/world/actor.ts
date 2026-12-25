@@ -38,7 +38,7 @@ export class Actor extends Container {
   dir: number;
   onArrive: () => void = () => undefined;
 
-  constructor(readonly about: Someone) {
+  constructor(public about: Someone) {
     super();
     this.dir = about.dir;
     this.position.set(about.x, about.y);
@@ -46,9 +46,20 @@ export class Actor extends Container {
     this.tag.anchor.set(0.5, 0);
     this.tag.y = NAME_DOWN;
     this.addChild(new Graphics().ellipse(0, 0, 24, 9).fill({ color: "#000000", alpha: 0.28 }), this.body, this.tag);
-    const name = sheetOf(about.look);
-    if (name) this.wear(name).then((sheet) => { if (this.destroyed) return; this.sheet = sheet; this.draw(true); this.dressed(); }, (error: unknown) => console.warn(String(error)));
+    this.dress();
   }
+  /** Loads the pictures of the look. The old ones stay until the new ones are there. */
+  private dress(): void {
+    const { look } = this.about;
+    const name = sheetOf(look);
+    if (name) this.wear(name).then((sheet) => { if (this.destroyed || look !== this.about.look) return; this.sheet = sheet; this.draw(true); this.dressed(); }, (error: unknown) => console.warn(String(error)));
+  }
+  change(look: string): void {
+    if (look === this.about.look) return;
+    this.about = { ...this.about, look };
+    this.dress();
+  }
+  set named(on: boolean) { this.tag.visible = on; }
 
   private async wear(name: string): Promise<Sheet> {
     this.wearing = name;
