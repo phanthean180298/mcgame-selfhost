@@ -306,6 +306,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	achievementRepo := postgres.NewAchievementRepository(gameDb)
 	achievementService := appachievement.NewService(achievementRepo, log)
 	achievementService.SetGameDataManager(gameDataManager)
+	achievementService.SetEventBus(eventBus)
 
 	sceneService := appscene.NewService(characterRepo, npcRepo, sceneItemRepo, titleRepo, log)
 	sceneService.SetGameDataManager(gameDataManager)
@@ -711,7 +712,6 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	prsHandler.RegisterHandlers(dispatcher)
 
 	medalService := appmedal.NewService(statFeatureRepo, gameDataManager, log)
-	achievementHandler.SetMedals(medalService)
 	medalHandler := medalhandler.NewHandler(medalService, log)
 	medalService.SetLevelFinder(func(ctx context.Context, charID int64) (int, error) {
 		char, err := characterRepo.FindByID(ctx, charID)
@@ -992,19 +992,16 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	itemService.SetMedicineSources(bloodBag, magicEstateService, postgres.NewDailyCountRepository(gameDb))
 	combatHandler.SetEventMonsters(activityHandler)
 	npcHandler.SetTeamEvents(activityHandler)
-	diary := achievementService.Listen(dailyActService)
-	questService.SetDiary(diary)
-	farmRPCHandler.SetDiary(diary)
-	petArenaHandler.SetDiary(diary)
-	lottoHandler.SetDiary(diary)
-	groupHandler.SetDiary(diary)
+	questService.SetDiary(dailyActService)
+	farmRPCHandler.SetDiary(dailyActService)
+	petArenaHandler.SetDiary(dailyActService)
+	lottoHandler.SetDiary(dailyActService)
+	groupHandler.SetDiary(dailyActService)
 	dispatcher.SetDaily(func(ctx context.Context, characterID string, task int) {
 		if id, err := strconv.ParseInt(characterID, 10, 64); err == nil {
-			diary.Record(ctx, id, task)
+			dailyActService.Record(ctx, id, task)
 		}
 	})
-	dispatcher.SetTally(achievementService)
-	go achievementHandler.Watch(ctx, rtmpServer)
 	activityHandler.SetTraining(training.NewService(activityStates, dailyActService))
 	eventBus.Register(appactivity.NewLevelUpActivityPusher(startedActivityService, rtmpServer, log))
 
@@ -1121,9 +1118,6 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	adminServer.Stop()
 
-	if err := achievementService.FlushAll(ctx); err != nil {
-		log.Error("Achievement counts not saved on shutdown", zap.Error(err))
-	}
 	if err := centerService.Stop(ctx); err != nil {
 		log.Error("PLAYER DATA NOT FULLY SAVED ON SHUTDOWN", zap.Error(err))
 	}
