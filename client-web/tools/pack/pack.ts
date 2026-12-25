@@ -32,6 +32,7 @@ import { packSmall } from "./small.ts";
 import { packStars } from "./stars.ts";
 import { resize, sharpen, sharpOf, trim, writeSources, type Cut } from "./sharp.ts";
 import { layOut } from "./sheet.ts";
+import { paintIcons, plainOf, tinted } from "./tint.ts";
 
 const OUT = join(PICTURES, "art");
 const MOST = 2048;
@@ -226,7 +227,7 @@ function packTalks(): readonly string[] {
     const all = new Map<string, Listed[]>();
     for (const { id, qid, type, itemId, num, kind } of rows) {
       const thing = tables.get(type ?? "")?.get(itemId ?? "");
-      if (qid && thing) all.set(qid, [...(all.get(qid) ?? []), [thing.name!, Number(num), icon(thing.iconCode), Number(kind), Number(itemId), Number(type), Number(id)]]);
+      if (qid && thing) all.set(qid, [...(all.get(qid) ?? []), [thing.name!, Number(num), tinted(icon(thing.iconCode), thing.colorCode), Number(kind), Number(itemId), Number(type), Number(id)]]);
     }
     return all;
   };
@@ -251,7 +252,7 @@ function packItems(): readonly string[] {
     const files = new Map<number, Record<string, unknown>>();
     for (const row of rowsOf(table)) {
       const file = Math.floor(Number(row.id) / IN_FILE);
-      const picture = icon(row.iconCode);
+      const picture = tinted(icon(row.iconCode), row.colorCode);
       if (picture) pictures.add(picture);
       const words = clean(row.info || row.description);
       const forPets = row.kind === "9" && letter === "e" ? [listed(row.reqClassId)] : row.type === "506" && letter === "i" ? [[], Number(row.proplNum) || 0] : [];
@@ -307,6 +308,18 @@ function packRoads(): void {
   for (const { cid, mid } of rowsOf("TBL_MAP_CREATURE")) if (names.has(mid!)) hunts[cid!] = [...new Set([...(hunts[cid!] ?? []), Number(mid)])];
   save("data/roads.json", JSON.stringify({ ways, names: Object.fromEntries(names), hunts }));
 }
+/** Copies icons, the sharper ones where there are some, and paints those that stand in another hue. */
+async function packIcons(paths: readonly string[]): Promise<void> {
+  const list = join(OUT, "redrawn.json");
+  const redrawn = new Set(existsSync(list) ? (JSON.parse(readFileSync(list, "utf8")) as { readonly files: readonly string[] }).files : []);
+  for (const path of new Set(paths.filter(Boolean).map(plainOf))) {
+    if (redrawn.has(`icons/${path}`)) continue;
+    const picture = sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`);
+    if (picture) share(`icons/${path}`, picture);
+  }
+  const browser = await chromium.launch({ channel: "chrome" });
+  try { console.log("icons in another hue:", await paintIcons(await browser.newPage(), join(OUT, "icons"), paths)); } finally { await browser.close(); }
+}
 type Listed = readonly [name: string, count: number, icon: string, kind: number, id: number, table: number, row: number];
 const sheetName = (code: string | undefined): string | undefined => {
   const path = code && pathOf(code);
@@ -344,8 +357,8 @@ export async function pack(args: readonly string[]): Promise<void> {
     await browser.close();
     return;
   }
-  if (args[0] === "talks") {
-    for (const path of packTalks()) share(`icons/${path}`, sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`)!);
+  if (args[0] === "talks" || args[0] === "icons") {
+    await packIcons([...packTalks(), ...(args[0] === "icons" ? packItems() : [])]);
     return;
   }
   const again = args.includes("--again");
@@ -359,7 +372,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   packStars(save, share);
   packMountData(save, share);
   if (args[0] === "words") {
-    for (const path of [...packPortraits(), ...packWords(), ...packTalks(), ...packItems()]) share(`icons/${path}`, sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`)!);
+    await packIcons([...packPortraits(), ...packWords(), ...packTalks(), ...packItems()]);
     return;
   }
   const maps = rowsOf("TBL_MAP").filter(({ id }) => !only || id === only);
@@ -386,10 +399,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   }));
   await packRiders(await browser.newPage(), again);
   await browser.close();
-  for (const path of [...packPortraits(), ...packWords(), ...packTalks(), ...packItems()]) {
-    const picture = path && (sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`));
-    if (picture) share(`icons/${path}`, picture);
-  }
+  await packIcons([...packPortraits(), ...packWords(), ...packTalks(), ...packItems()]);
   if (existsSync(join(OUT, "redrawn.json"))) packRedrawn(OUT, false);
   const has = existsSync(join(OUT, "maps")) ? readdirSync(join(OUT, "maps")).filter((name) => name.endsWith(".json")).length : 0;
   console.log("all", JSON.stringify(count), "maps ready", has);

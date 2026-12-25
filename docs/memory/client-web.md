@@ -119,6 +119,7 @@ Phan nhắn 16:51: chỉ thay khung, bố cục bên trong giữ nguyên bản g
 - Khi ai đó đổi quần áo, máy chủ gửi `onSetRes` và hình trên bản đồ đổi ngay.
 - `src/ui/ask.ts`: câu hỏi nhỏ trong bảng (số lượng, mật khẩu cấp 2) và `attempt()` báo lý do bị từ chối.
 - `see()` và `explain()` trong `src/ui/itemView.ts` cho hình, tên, màu và lời giải thích. Chỉ số của trang bị nằm trong chính món đồ; tên, hình, cấp nằm trong `art/data/items/` (`pnpm pictures words`).
+- Một hình icon dùng cho nhiều món: bản gốc xoay màu icon theo `colorCode` của từng món (`Slot.as` gọi `ResManager.setColorCode`). `tools/pack/tint.ts` vẽ sẵn mỗi cặp hình và màu thành file riêng (`icons/item/x~120.png`, 780 hình), đường dẫn nằm luôn trong `art/data/items/` và `quests/`, nên mọi cửa sổ tự có màu đúng. Sau khi thay icon phải chạy lại `pnpm pictures icons` (khoảng 30 giây).
 - Chỉ số nhân vật ở `session.self`, theo đúng tên của server. `onUPP` sau khi thay đồ để chỉ số trong `property`.
 - Server giới hạn nhịp gọi `equipOn`: hai lần cách nhau 0,7 giây thì lần sau bị bỏ, không có báo lỗi.
 - Đã thử thật bằng admin2: tháo súng, mặc lại, đội mũ, cộng 3 điểm. Chưa thử: lên cấp bằng mật khẩu cấp 2. Chưa có: đổi tên, danh hiệu, tinh cung, ẩn thời trang và cánh, đổi hàng trước/sau.
