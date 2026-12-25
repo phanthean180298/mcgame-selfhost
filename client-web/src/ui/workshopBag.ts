@@ -3,9 +3,10 @@ import { bagOf, canMix, inBag, isGem } from "../game/workshop.ts";
 import type { Owned } from "../game/items.ts";
 import type { Bench } from "./bench.ts";
 import { make } from "./dom.ts";
-import { slot } from "./frame.ts";
+import { slot, type Item } from "./frame.ts";
+import { hint } from "./hover.ts";
 import { see } from "./itemView.ts";
-import { at, pager } from "./original.ts";
+import { at, pager, widenWindow } from "./original.ts";
 
 /** What the two boxes show beside a page. The pages for materials and gems have no lower box in the original, only the shop. */
 export interface Shelf { readonly name: string; readonly upper: (thing: Owned, bench: Bench) => boolean; readonly lower: boolean }
@@ -20,10 +21,16 @@ export const SHELVES: Readonly<Record<"gear" | "material" | "gem" | "magic" | "p
 export const [BAG_LEFT, WITH_BAG] = [498, 750];
 const PER_PAGE = 18;
 
-export function sideBag(bench: Bench, openShop: () => void, height: number): { readonly view: HTMLElement; draw(shelf: Shelf): void } {
+/** One thing in the bag at the side: how it looks and what a press does. */
+export interface Cell { readonly item: Item; readonly press: () => void; readonly about?: () => HTMLElement | Promise<HTMLElement> }
+export type Later = () => Promise<Cell>;
+export interface FoldBag { readonly view: HTMLElement; draw(name: string, above: readonly Later[], below: readonly Later[]): void }
+
+/** The bag itself, with pages above and a long box below. */
+export function foldBag(left: number, height: number, openShop: () => void, renew: () => void): FoldBag {
   let page = 0;
-  let shelf = SHELVES.gear;
   let turn = 0;
+  let [first, second]: readonly (readonly Later[])[] = [[], []];
   const head = (words: string, press: () => void): HTMLButtonElement => {
     const one = make("button", "", words);
     one.type = "button";
@@ -31,34 +38,60 @@ export function sideBag(bench: Bench, openShop: () => void, height: number): { r
     return one;
   };
   const row = (...heads: readonly HTMLElement[]): HTMLElement => make("div", "tabs", ...heads);
-  const [name, goods] = [head("", () => { page = 0; fill(); }), head("Túi đồ", () => fill())];
+  const [name, goods] = [head("", () => { page = 0; renew(); }), head("Túi đồ", renew)];
   for (const one of [name, goods]) { one.ariaSelected = "true"; one.role = "tab"; }
   const [upper, lower] = [make("div", "side-slots"), make("div", "side-slots scroll")];
   const turner = pager((step) => { page += step; fill(); });
   const view = at(make("div", "side-bag",
-    at(row(name), 5, 4), at(row(head("Làm mới", () => fill())), 175, 4), at(make("div", "area", at(upper, 8, 8), at(turner.view, 45, 121)), 0, 21, 240, 146),
-    at(row(goods, head("Cửa hàng", openShop)), 5, 170), at(row(head("Làm mới", () => fill())), 175, 170), at(make("div", "area", at(lower, 8, 8, 226, height - 203)), 0, 187, 240, height - 187)), BAG_LEFT, 33, 240, height);
+    at(row(name), 5, 4), at(row(head("Làm mới", renew)), 175, 4), at(make("div", "area", at(upper, 8, 8), at(turner.view, 45, 121)), 0, 21, 240, 146),
+    at(row(goods, head("Cửa hàng", openShop)), 5, 170), at(row(head("Làm mới", renew)), 175, 170), at(make("div", "area", at(lower, 8, 8, 226, height - 203)), 0, 187, 240, height - 187)), left, 33, 240, height);
 
-  const slots = async (things: readonly Owned[], least: number): Promise<readonly HTMLElement[]> => {
-    const all = await Promise.all(things.map(see));
-    return [...all.map(({ thing, item }) => {
-      const one = slot(item, () => { if (!bench.put(thing)) bench.tell("Không có ô nào nhận món này."); });
-      [one.title, one.ariaLabel] = [item.name, item.name];
+  const slots = async (cells: readonly Later[]): Promise<readonly HTMLElement[]> => {
+    const all = await Promise.all(cells.map((cell) => cell()));
+    return [...all.map(({ item, press, about }) => {
+      const one = slot(item, press);
+      one.ariaLabel = item.name;
+      if (about) return hint(one, about);
+      one.title = item.name;
       return one;
-    }), ...Array.from({ length: Math.max(0, least - all.length) }, () => slot(undefined))];
+    }), ...Array.from({ length: Math.max(0, PER_PAGE - all.length) }, () => slot(undefined))];
   };
   function fill(): void {
     const mine = ++turn;
-    const above = [...bench.session.things.values()].filter((thing) => inBag(thing) && shelf.upper(thing, bench)).sort((one, two) => one.place - two.place);
-    const pages = Math.max(1, Math.ceil(above.length / PER_PAGE));
+    const pages = Math.max(1, Math.ceil(first!.length / PER_PAGE));
     page = Math.min(page, pages - 1);
     turner.show(page, pages);
-    const below = shelf.lower ? bagOf(bench.session.things, ({ equipment }) => !equipment) : [];
-    Promise.all([slots(above.slice(page * PER_PAGE, (page + 1) * PER_PAGE), PER_PAGE), slots(below, PER_PAGE)]).then(([first, second]) => {
+    Promise.all([slots(first!.slice(page * PER_PAGE, (page + 1) * PER_PAGE)), slots(second!)]).then(([above, below]) => {
       if (mine !== turn) return;
-      upper.replaceChildren(...first);
-      lower.replaceChildren(...second);
-    }).catch((error: unknown) => console.warn("The bag beside the workshop could not be drawn.", error));
+      upper.replaceChildren(...above);
+      lower.replaceChildren(...below);
+    }).catch((error: unknown) => console.warn("The bag at the side could not be drawn.", error));
   }
-  return { view, draw(next) { if (next !== shelf) page = 0; shelf = next; name.textContent = next.name; fill(); } };
+  return { view, draw(words, above, below) { if (words !== name.textContent) page = 0; name.textContent = words; [first, second] = [above, below]; fill(); } };
+}
+/** The handle at the right edge folds the bag out. */
+export function bagHandle(box: HTMLElement, view: HTMLElement, [left, top]: readonly [number, number], [folded, wide]: readonly [number, number], changed: (opens: boolean) => void): HTMLButtonElement {
+  const handle = at(make("button", "work-handle"), left, top, 12, 155);
+  Object.assign(handle, { type: "button", ariaLabel: "Mở túi đồ bên cạnh", ariaExpanded: "false" });
+  handle.addEventListener("click", () => {
+    const opens = !view.isConnected;
+    handle.ariaExpanded = String(opens);
+    if (opens) box.append(view); else view.remove();
+    widenWindow(box, opens ? wide : folded);
+    changed(opens);
+  });
+  return handle;
+}
+
+export function sideBag(bench: Bench, openShop: () => void, height: number): { readonly view: HTMLElement; draw(shelf: Shelf): void } {
+  let shelf = SHELVES.gear;
+  const cell = (thing: Owned): Later => async () => ({ item: (await see(thing)).item, press: () => { if (!bench.put(thing)) bench.tell("Không có ô nào nhận món này."); } });
+  const bag = foldBag(BAG_LEFT, height, openShop, () => draw(shelf));
+  function draw(next: Shelf): void {
+    shelf = next;
+    const above = [...bench.session.things.values()].filter((thing) => inBag(thing) && shelf.upper(thing, bench)).sort((one, two) => one.place - two.place);
+    const below = shelf.lower ? bagOf(bench.session.things, ({ equipment }) => !equipment) : [];
+    bag.draw(shelf.name, above.map(cell), below.map(cell));
+  }
+  return { view: bag.view, draw };
 }

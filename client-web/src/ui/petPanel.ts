@@ -73,11 +73,11 @@ export class PetPanel {
   private readonly draw = (): void => this.redraw(false);
   private readonly drawThings = (): void => { const pet = this.session.pets.get(this.chosen); if (pet && this.box) { this.gear.draw(pet); this.skills.draw(pet); } };
 
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly openBag: (partner?: HTMLElement) => void, private readonly tell: (words: string) => void) {
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly openBag: (partner?: HTMLElement) => void, private readonly tell: (words: string) => void, openShop: () => void) {
     const explain = (words: HTMLElement | undefined, chosen?: Element | null): void => this.explain(words, chosen);
     this.skills = new PetSkills(session, explain, () => this.gear.forget(), tell);
     this.gear = new PetGear(session, explain, () => this.skills.forget(), tell);
-    this.training = new TrainPanel(session, ui, tell);
+    this.training = new TrainPanel(session, ui, tell, openShop);
     this.evolution = new EvolutionPanel(session, ui, tell);
     this.guards = new GuardPanel(session, ui, tell);
     this.list.ariaLabel = "Các pet";

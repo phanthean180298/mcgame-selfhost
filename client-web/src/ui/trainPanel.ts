@@ -11,8 +11,9 @@ import { number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button, slot, tabs } from "./frame.ts";
 import { see, type Seen } from "./itemView.ts";
-import { at, dropWindow, originalWindow, showWindow, tick, tipOf } from "./original.ts";
+import { at, dropWindow, listUnder, originalWindow, showWindow, tick, tipOf } from "./original.ts";
 import { petItem, petLine } from "./petPick.ts";
+import { TrainBag } from "./trainBag.ts";
 import { GUIDES } from "./trainGuides.ts";
 
 const SIZE = { width: 459, height: 343 };
@@ -42,9 +43,10 @@ export class TrainPanel {
   private isBusy = false;
   private turn = 0;
   private seen: readonly Seen[] = [];
+  private readonly bag: TrainBag;
   private readonly draw = (): void => void this.redraw().catch((error: unknown) => this.tell(wordsOf(error)));
 
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {}
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, openShop: () => void) { this.bag = new TrainBag(tell, openShop, () => this.draw()); }
 
   get isOpen(): boolean { return this.box !== undefined; }
   show(page: TrainPage, pet: number): void {
@@ -58,6 +60,7 @@ export class TrainPanel {
     this.box.classList.add("train-box");
     this.page = page;
     showWindow(this.ui, this.box);
+    this.bag.join(this.box, SIZE);
     (row.children[PAGES.indexOf(page)] as HTMLElement).click();
     this.draw();
   }
@@ -69,6 +72,8 @@ export class TrainPanel {
   private empty(): void { [this.used, this.told] = [[], ""]; this.pills.clear(); }
   private get pet(): Pet | undefined { return this.session.pets.get(this.main); }
   private get all(): readonly Pet[] { return inOrder(this.session.pets); }
+  /** The list of what fits, right under its place. */
+  private list(words: HTMLElement, chosen: HTMLElement): void { if (this.box) listUnder(this.box, words, chosen, () => this.explain(undefined)); }
   private explain(words: HTMLElement | undefined, chosen?: Element | null): void { if (this.box) tipOf(this.box, words, chosen, () => this.explain(undefined)); }
 
   private async redraw(): Promise<void> {
@@ -82,8 +87,10 @@ export class TrainPanel {
     for (const [kind, id] of this.pills) if (!things.has(id)) this.pills.delete(kind);
     const body = this.bodies.get(this.page)!;
     const { scrollTop } = body.querySelector(".train-guide") ?? { scrollTop: 0 };
+    this.bag.clear();
     body.replaceChildren(at(make("div", "train-guide", GUIDES[this.page === "Dung Hợp" && this.senior ? "Dung hợp cao cấp" : this.page]), 10, 8, 414, 100), ...this.inside());
     body.querySelector(".train-guide")!.scrollTop = scrollTop;
+    this.bag.draw(this.all.filter((one) => idOf(one) !== this.main && !this.used.includes(idOf(one))), seen.filter(({ thing }) => ![...this.pills.values()].includes(thing.id)));
   }
   private inside(): readonly HTMLElement[] {
     switch (this.page) {
@@ -99,9 +106,10 @@ export class TrainPanel {
 
   /** A place for a pet with its name above. */
   private petPlace(head: string, x: number, y: number, pet: Pet | undefined, { pets, none }: PetPlace, put: (id: number) => void): readonly HTMLElement[] {
+    this.bag.pets.push({ isFull: pet !== undefined, pets, none, put });
     const press = slot(pet && petItem(pet), () => {
       const list = pets();
-      this.explain(make("div", "choices-of train-pick", make("h3", "", head), ...(list.length ? list.map((one) => petLine(one, idOf(one) === (pet && idOf(pet)), () => { put(idOf(one)); this.explain(undefined); this.draw(); })) : [make("p", "soft", none)]),
+      this.list(make("div", "choices-of train-pick", make("h3", "", head), ...(list.length ? list.map((one) => petLine(one, idOf(one) === (pet && idOf(pet)), () => { put(idOf(one)); this.explain(undefined); this.draw(); })) : [make("p", "soft", none)]),
         ...(pet && list.length ? [make("div", "row", button("Bỏ ra", "plain", () => { put(0); this.explain(undefined); this.draw(); }))] : [])), press);
     });
     if (!pet) press.ariaLabel = `${head}: trống`;
@@ -113,10 +121,12 @@ export class TrainPanel {
   /** A place for a pill of one of these kinds. */
   private pillPlace(head: string, x: number, kinds: readonly PillKind[], none: string, fits: (one: Seen) => boolean = () => true): readonly HTMLElement[] {
     const on = this.pill(...kinds);
+    const takes = (one: Seen): boolean => kinds.includes(train.pillOf(one.thing.template)![0]) && fits(one);
+    const choose = (one: Seen | undefined) => (): void => { for (const kind of kinds) this.pills.delete(kind); if (one) this.pills.set(train.pillOf(one.thing.template)![0], one.thing.id); this.explain(undefined); this.draw(); };
+    this.bag.pills.push({ takes, put: (one) => choose(one)() });
     const press = slot(on?.item, () => {
-      const list = this.seen.filter((one) => kinds.includes(train.pillOf(one.thing.template)![0]) && fits(one));
-      const choose = (one: Seen | undefined) => (): void => { for (const kind of kinds) this.pills.delete(kind); if (one) this.pills.set(train.pillOf(one.thing.template)![0], one.thing.id); this.explain(undefined); this.draw(); };
-      this.explain(make("div", "choices-of", make("h3", "", head), ...list.map((one) => {
+      const list = this.seen.filter(takes);
+      this.list(make("div", "choices-of", make("h3", "", head), ...list.map((one) => {
         const goods = make("button", "plate thing", Object.assign(make("img"), { src: one.item.picture, alt: "", width: 32, height: 32 }), `${one.item.name} x${one.thing.count}${one.thing.bound ? " (khóa)" : ""}`);
         goods.type = "button";
         goods.addEventListener("click", choose(one));
@@ -205,6 +215,7 @@ export class TrainPanel {
     const pills = train.seniorPills(rank, used.length);
     const owned = this.seen.filter(({ thing }) => train.pillOf(thing.template)![0] === Pill.spirit).reduce((sum, { thing }) => sum + thing.count, 0);
     const odds = train.seniorOdds(rank, used.length);
+    if (pet && most) this.bag.pets.push({ isFull: used.length >= most, pets: () => partners.filter((one) => !this.used.includes(idOf(one))), none: SAME, put: (id) => { this.used = [...this.used, id]; } });
     const list = make("div", "train-many", ...partners.map((one) => petLine(one, this.used.includes(idOf(one)), () => {
       const id = idOf(one);
       if (!this.used.includes(id) && this.used.length >= most) return this.tell(`Tối đa ${most} pet phụ.`);

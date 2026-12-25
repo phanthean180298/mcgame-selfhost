@@ -6,7 +6,7 @@ import { attempt, secondPassword } from "./ask.ts";
 import { make } from "./dom.ts";
 import { button, slot } from "./frame.ts";
 import { bonusWords, explain, see } from "./itemView.ts";
-import { at, tipOf } from "./original.ts";
+import { at, listUnder, tipOf } from "./original.ts";
 
 export interface Page { readonly view: HTMLElement; draw(): void }
 /** A thing that is only shown, such as what a recipe makes. */
@@ -110,7 +110,7 @@ export class Bench {
         return line;
       });
       const away = chosen ? [button("Lấy ra", "plain", () => { this.closeTip(); choose(undefined); })] : [];
-      this.tip(make("section", "picks", make("h3", "", title), ...(lines.length > 0 ? lines : [make("p", "soft", "Trong túi không có món nào phù hợp.")]), ...away), from);
+      listUnder(this.win, make("section", "picks", make("h3", "", title), ...(lines.length > 0 ? lines : [make("p", "soft", "Trong túi không có món nào phù hợp.")]), ...away), from, this.closeTip);
     }).catch((error: unknown) => console.warn("The items could not be listed.", error));
   }
   ask(words: string, yes: string, act: () => void): void {

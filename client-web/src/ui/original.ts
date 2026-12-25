@@ -13,7 +13,7 @@ const EDGE = 8;
 const GAP = 6;
 const TIP = 214;
 
-interface Size { readonly width: number; readonly height: number }
+export interface Size { readonly width: number; readonly height: number }
 export interface Place { readonly zoom: number; readonly left: number; readonly top: number }
 
 /** Where windows that belong together stand: side by side if they stay readable, otherwise each in the middle. */
@@ -131,6 +131,30 @@ export function tipOf(element: HTMLElement, words: HTMLElement | undefined, chos
   }
   element.append(tip);
   return tip;
+}
+
+const [LIST_WIDE, LIST_TALL, LIST_LEAST] = [214, 190, 90] as const;
+/** A list to choose from stands right under its place, or above it where the screen ends. A press elsewhere puts it away. */
+export function listUnder(element: HTMLElement, words: HTMLElement, chosen: Element, away: () => void): void {
+  const tip = tipOf(element, words, undefined, away)!;
+  const [own, whole] = [chosen.getBoundingClientRect(), element.getBoundingClientRect()];
+  const zoom = whole.width / element.offsetWidth || 1;
+  const [below, above] = [(innerHeight - own.bottom) / zoom - EDGE, own.top / zoom - EDGE];
+  const isAbove = below < LIST_LEAST && above > below;
+  tip.classList.add("under");
+  Object.assign(tip.style, {
+    left: `${Math.max(EDGE, Math.min((own.left - whole.left) / zoom - 6, element.offsetWidth - LIST_WIDE - EDGE))}px`,
+    top: isAbove ? "auto" : `${(own.bottom - whole.top) / zoom + 3}px`,
+    bottom: isAbove ? `${(whole.bottom - own.top) / zoom + 3}px` : "auto",
+    width: `${LIST_WIDE}px`,
+    maxHeight: `${Math.min(LIST_TALL, isAbove ? above : below)}px`,
+  });
+  const elsewhere = ({ target }: Event): void => {
+    if (tip.isConnected && target instanceof Node && (tip.contains(target) || chosen.contains(target))) return;
+    removeEventListener("pointerdown", elsewhere, true);
+    if (tip.isConnected) away();
+  };
+  addEventListener("pointerdown", elsewhere, true);
 }
 
 /** The row "<  2  >" below a list with several pages. */

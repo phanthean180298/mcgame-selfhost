@@ -5,13 +5,13 @@ import { Workshop } from "../game/workshop.ts";
 import { Bench, type Page } from "./bench.ts";
 import { craftData } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
-import { at, dropWindow, originalWindow, showWindow, widenWindow } from "./original.ts";
+import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { isUpright, tabRow } from "./tables.ts";
 import { gearPage } from "./workshopGear.ts";
 import { magicPage } from "./workshopMagic.ts";
 import { makePage } from "./workshopMake.ts";
 import { mixPage } from "./workshopMix.ts";
-import { sideBag, SHELVES, WITH_BAG, type Shelf } from "./workshopBag.ts";
+import { bagHandle, sideBag, SHELVES, WITH_BAG, type Shelf } from "./workshopBag.ts";
 import { BODY } from "./workshopParts.ts";
 import { petPage } from "./workshopPet.ts";
 import { wingPage } from "./workshopWing.ts";
@@ -71,20 +71,10 @@ abstract class CraftPanel {
       show(0);
     }).catch((error: unknown) => this.tell(wordsOf(error)));
   }
-  /** The handle at the right edge folds the bag out. */
   private addBag(box: HTMLElement, bench: Bench, size: Size, shelf: () => Shelf): void {
     const { view, draw } = sideBag(bench, this.openShop, Math.min(367, size.height - 41));
     this.bag = { view, draw: () => draw(shelf()) };
-    const handle = at(make("button", "work-handle"), 485, this.look.handle, 12, 155);
-    Object.assign(handle, { type: "button", ariaLabel: "Mở túi đồ bên cạnh", ariaExpanded: "false" });
-    handle.addEventListener("click", () => {
-      const opens = !view.isConnected;
-      handle.ariaExpanded = String(opens);
-      if (opens) box.append(view); else view.remove();
-      widenWindow(box, opens ? WITH_BAG : size.width);
-      if (opens) this.bag?.draw();
-    });
-    box.append(handle);
+    box.append(bagHandle(box, view, [485, this.look.handle], [size.width, WITH_BAG], (opens) => { if (opens) this.bag?.draw(); }));
   }
   close(): void {
     this.turn += 1;

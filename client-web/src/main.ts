@@ -80,7 +80,7 @@ signInForm(ui, async (user, pass, force) => {
     const chest = new ChestPanel(session, ui, place.tell);
     session.onChest = () => { talk.close(); chest.show(); bag.show(chest.window); };
     const fairies = new FairyPanel(session, ui, place.tell);
-    const pets = new PetPanel(session, ui, (partner) => bag.show(partner), place.tell);
+    const pets = new PetPanel(session, ui, (partner) => bag.show(partner), place.tell, () => shop.toggleBig());
     const skills = new SkillPanel(session, ui, place.tell);
     const fight = new Fight(session, scene, ui, place.tell, { bag, skills, pets: new PetOrders(ui, place.tell) });
     await session.enter(hero, scene, fight, talk);

@@ -84,6 +84,8 @@
 .original > .tip.before { left: auto; right: 100%; margin: 0 3px 0 0; }
 .original > .tip.over { left: 14px; right: 14px; top: auto; bottom: 76px; width: auto; max-height: 62%; margin: 0; }
 .original > .tip.over.high { top: 66px; bottom: auto; }
+.original > .tip.under.under { right: auto; margin: 0; }
+.tip.under > .close { display: block; }
 .tip > .close { display: none; position: sticky; float: right; z-index: 1; top: 0; right: 0; margin: -7px -8px 0 0; }
 .tip.over > .close { display: block; }
 .tip .about-item { display: grid; gap: 3px; padding: 0; border-image-source: none; }

@@ -459,3 +459,9 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 - `ui/petStars.ts`: 12 sao, hình `star.webp` (sáng) và `stardark.webp` (tắt); sao trang bị là `gearstar.webp`. Bộ lấy hình `client-demo/tools/original/pictures.ts` bỏ qua bộ lọc màu của PlaceObject3 và tô cả chỗ trong suốt khi có cộng alpha: hình có hai thứ đó phải làm tay.
 - Sao 9 đến 12 cộng thêm 0,1 / 0,3 / 0,35 / 0,4 vào phẩm chất trong hộp rê chuột (`starGrowth`), cửa sổ Pet thì không, đúng như bản gốc.
 - `ui/giftPick.ts`: túi tự chọn theo `MultiItemPanel.as` (204x244). Tên và hình pet lấy từ `data/petTemplates.json` (`node tools/pack/run.mjs pets`).
+
+## Bag at the side and lists under a place
+
+- `ui/workshopBag.ts`: `foldBag` is the bag that folds out at the right (pages above, long box below), `bagHandle` its handle. The workshop uses it through `sideBag`, "Luyện pet" through `ui/trainBag.ts` (pets above, pills below, open from the start, not on an upright phone).
+- A press puts the thing into the place that takes it: empty places first (`game/trainPlaces.ts`). On a page with several pet places the main pet is only changed at its own place.
+- Lists to choose from stand under the pressed place (`listUnder` in `ui/original.ts`), above it when the screen ends. Explanations of a thing still stand beside the window (`tipOf`).
