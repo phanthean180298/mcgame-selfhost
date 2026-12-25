@@ -1,6 +1,6 @@
 // Quests of the original with "at" 2 let the player take one of their rewards; experience and money come besides
 // (QuestPanel.as, finishQuest). The client sends the id of the chosen award row as "s", and the refusal is its own
-// text. rewardChoiceOpen stays false until the client that lets players choose is in use: until then all are given.
+// text. rewardChoiceOpen can be set to false to give all of them again.
 package quest
 
 import (
@@ -14,7 +14,7 @@ const (
 	noAwardChosen = -1
 )
 
-var rewardChoiceOpen = false
+var rewardChoiceOpen = true
 
 var ErrNoRewardChosen = errors.New("Vui lòng chọn 1 phần thưởng!")
 

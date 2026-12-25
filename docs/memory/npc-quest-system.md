@@ -105,4 +105,4 @@ See `quest-battle-rules.md`.
 
 - 134 nhiệm vụ có `at` = 2: bản gốc cho chọn đúng một món, kinh nghiệm và tiền vẫn nhận (`QuestPanel.as`, `finishQuest`). Client gửi `s` là id dòng trong `data_tbl_quest_award`.
 - Máy chủ: `internal/application/quest/reward_choice.go`. Chưa chọn thì trả "Vui lòng chọn 1 phần thưởng!" và nhiệm vụ vẫn mở.
-- `rewardChoiceOpen` đang tắt (vẫn phát hết như cũ) cho tới khi giao diện chọn quà của client-web và người chơi tự động dùng được.
+- `rewardChoiceOpen` bật từ 2026-12-25: client-web gửi `s` ở cửa sổ nhiệm vụ (`questOffer.ts`); tự động và khi không chọn thì `questGift.ts` lấy món đầu tiên hợp nghề và cấp.
