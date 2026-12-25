@@ -22,6 +22,9 @@ Ghi vào đây trước khi vẽ, để hai việc vẽ lại và làm nét khô
 | 13, Liêu Vân Tộc | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
 | 14, Hư Không Mạc | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
 | 15, Lê Dương Bắc | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
+| 16, Ngọc Phong Lâm | cả bản đồ | mọi quái, NPC trong bản đồ | 26/12/2026 |
+| 17, Lê Dương Đảo | cả bản đồ | mọi quái, NPC trong bản đồ | 26/12/2026 |
+| 18, Kỳ Thạch Địa | cả bản đồ | mọi quái, NPC trong bản đồ | 26/12/2026 |
 
 Phan duyệt ngày 25/12/2026: vẽ tiếp theo số cho đến khi ChatGPT báo giới hạn. Bản đồ xong vẫn chờ Phan xem rồi mới vào client.
 
