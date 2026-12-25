@@ -2,6 +2,7 @@
 import { Application, Assets, Container, Sprite, Texture } from "pixi.js";
 import type { MapEvents, Route, Session, Someone } from "../game/session.ts";
 import type { Opening } from "../game/battle.ts";
+import type { SkillKinds } from "../game/effects.ts";
 import { shownOf, viewOf } from "../game/options.ts";
 import { Actor } from "./actor.ts";
 import { Arena, type Looked } from "./arena.ts";
@@ -130,12 +131,12 @@ export class Scene implements MapEvents {
   }
   private goOn(): void { this.follow().catch((error: unknown) => this.onError(error)); }
   /** Covers the map with a fight until the arena is closed. */
-  openArena(opening: Opening, stateIcon: (id: string) => string | undefined): Arena {
+  openArena(opening: Opening, stateIcon: (id: string) => string | undefined, kinds: SkillKinds): Arena {
     this.arena?.close();
     const { me } = this;
     if (me?.walking) this.halt(me);
     [this.gateAhead, this.someoneAhead] = [undefined, undefined];
-    this.arena = new Arena(opening, this.app.ticker, stateIcon);
+    this.arena = new Arena(opening, this.app.ticker, stateIcon, kinds);
     this.app.stage.addChild(this.arena);
     this.crowd.visible = false;
     return this.arena;

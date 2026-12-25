@@ -1,10 +1,11 @@
 /** One fighter: the figure of a map, with bars, states, numbers that fly up, and effects. */
 import { Container, Graphics, Sprite, Text, Texture, Assets, Matrix } from "pixi.js";
 import type { Fighter as About } from "../game/battle.ts";
+import type { Effect } from "../game/effects.ts";
 import type { Value } from "../net/channel.ts";
 import { Actor } from "./actor.ts";
 import { sheetOf } from "./look.ts";
-import { loadSheet } from "./sheet.ts";
+import { loadSheet, middleOf } from "./sheet.ts";
 
 const BAR_WIDTH = 56;
 const BAR_HEIGHT = 5;
@@ -87,7 +88,7 @@ export class FighterView extends Actor {
     this.tellStates(news);
     const { status } = news;
     if (status) this.float(typeof status === "object" && !Array.isArray(status) ? String((status as Record<string, Value>).text ?? "") : String(status), Colors.said, false);
-    for (const key of ["frontEff", "attackEff", "skillEff"]) if (number(key)) void this.effect(String(news[key]));
+    for (const key of ["frontEff", "attackEff", "skillEff"]) if (number(key)) void this.show({ look: String(news[key]), size: 1 });
     this.fill();
   }
   private tellStates(news: Readonly<Record<string, Value>>): void {
@@ -129,15 +130,20 @@ export class FighterView extends Actor {
     this.moving = [...this.moving, { view, life: FLOAT_TIME, age: 0, move: (part) => { view.y = from - FLOAT_HEIGHT * Math.sqrt(part); view.alpha = Math.min(1, (1 - part) * 3); } }];
   }
   /** Effects are drawn around the feet, as in the original. */
-  private async effect(look: string): Promise<void> {
+  async show({ look, size, middle, times = 1 }: Effect): Promise<void> {
     const name = sheetOf(look);
     const sheet = name && await loadSheet(name).catch(() => undefined);
     if (!sheet || this.destroyed) return;
-    const view = new Container();
+    const view = new Container({ scale: size });
+    if (middle) {
+      const [x, y] = middleOf(sheet);
+      view.position.set(-x * size, this.high / 2 - y * size);
+    }
     this.addChild(view);
+    const { length } = sheet.frames;
     let drawn = -1;
     const move = (part: number): void => {
-      const frame = Math.min(sheet.frames.length - 1, Math.floor(part * sheet.frames.length));
+      const frame = Math.min(length * times - 1, Math.floor(part * length * times)) % length;
       if (frame === drawn) return;
       drawn = frame;
       view.removeChildren().forEach((child) => child.destroy());
@@ -148,7 +154,7 @@ export class FighterView extends Actor {
         view.addChild(sprite);
       }
     };
-    this.moving = [...this.moving, { view, life: sheet.frames.length / (sheet.rate || RUNG), age: 0, move }];
+    this.moving = [...this.moving, { view, life: (length * times) / (sheet.rate || RUNG), age: 0, move }];
   }
   /** Fades the figure in or out, and ends when it is done. */
   fade(from: number, to: number, seconds: number): Promise<void> {

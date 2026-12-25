@@ -6,6 +6,7 @@
  * `pnpm pictures redrawn` puts the approved new pictures in, `pnpm pictures redrawn off` takes them out again.
  * `pnpm pictures small` makes the lighter copy for phones, after everything else; `pnpm pictures small maps/3` does one.
  */
+import { EFFECTS, kindOf, plainName } from "../../src/game/effects.ts";
 import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { deflateSync, inflateSync } from "node:zlib";
@@ -13,6 +14,7 @@ import { chromium, type Page } from "@playwright/test";
 import { Animation } from "../../../client-demo/tools/original/movies.ts";
 import { numbersOf, readMovie, type Read } from "./movie.ts";
 import { PICTURES } from "../../folders.ts";
+import { packGear } from "./gear.ts";
 import { packGuides } from "./guides.ts";
 import { lighter, packLighter } from "./lighter.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
@@ -27,7 +29,7 @@ const OUT = join(PICTURES, "art");
 const MOST = 2048;
 const MOST_PAGES = 6;
 /** The mark of a plain blow. The skill table of this copy names no other effect. */
-const EFFECTS = ["2080130010008"];
+const EFFECT_CODES = [...new Set(Object.values(EFFECTS).map(({ look }) => look))];
 const PLAYERS = ["2050070", "2050080"].flatMap((kind) => Array.from({ length: 12 }, (_, index) => `${kind}${String(index + 1).padStart(6, "0")}`));
 const save = (name: string, data: string | Buffer): void => {
   mkdirSync(dirname(join(OUT, name)), { recursive: true });
@@ -141,12 +143,20 @@ function packMap(row: Row, again: boolean): "made" | "kept" | "missing" {
 }
 const listed = (words: string | undefined): readonly number[] => (words ?? "").split("|").filter(Boolean).map(Number);
 const clean = (words: string | undefined): string => plain((words ?? "").replace(/\\?\\r/g, "\n")).replace(/\s*\n\s*/g, "\n");
+/** The portraits of all monsters, pets and NPC. The portrait has a number of its own, often another one than the figure. */
+function packPortraits(): readonly string[] {
+  const codes = [...PLAYERS, ...["TBL_CREATURE", "TBL_NPC"].flatMap((name) => rowsOf(name).flatMap(({ iconCode, resCode }) => [iconCode ?? "", resCode ?? ""]))].map((code) => code.replace(/^2/, "3"));
+  return [...new Set(codes.map(pathOf))].filter((path) => path !== undefined && fileOf(`icon/${path}`) !== undefined) as string[];
+}
 /** The names, pictures and rules of skills and states, cut down to what the client shows. */
 function packWords(): readonly string[] {
   packSkillBook();
   const shown = (row: Row): string => { const path = pathOf(row.iconCode ?? ""); return path && fileOf(`icon/${path}`) ? path : ""; };
   const skills = rowsOf("TBL_SKILL").map((row) => [row.id!, [row.name!, shown(row), Number(row.kind), Number(row.targetType), Number(row.useMp), Number(row.useSp) || 0]] as const);
   const states = rowsOf("TBL_BUFF").map((row) => [row.id!, [row.name!, shown(row)]] as const);
+  /** Of skills with the same name the first one counts, because a fight tells only the name. */
+  const kinds = new Map(rowsOf("TBL_SKILL").toSorted((one, two) => Number(two.id) - Number(one.id)).map((row) => [plainName(row.name ?? ""), kindOf({ name: row.name ?? "", type: Number(row.type), element: Number(row.element), target: Number(row.targetType) })] as const));
+  save("data/effects.json", JSON.stringify(Object.fromEntries(kinds)));
   save("data/skills.json", JSON.stringify(Object.fromEntries(skills)));
   save("data/petSkills.json", JSON.stringify(Object.fromEntries(rowsOf("TBL_SKILL").filter(({ creKind }) => creKind && creKind !== "0" && creKind !== "-1").map((row) => [row.id!, clean(row.info || row.description)]))));
   const colored = (table: string): Readonly<Record<string, readonly [number, number]>> =>
@@ -285,6 +295,7 @@ export async function pack(args: readonly string[]): Promise<void> {
     return;
   }
   if (args[0] === "guides") return packGuides(save, share);
+  if (args[0] === "gear") return packGear(save);
   if (args[0] === "lighter") return packLighter(OUT, args[1]);
   if (args[0] === "redrawn") return packRedrawn(OUT, args[1] === "off");
   if (args[0] === "small") return packSmall(OUT, args[1]);
@@ -300,9 +311,10 @@ export async function pack(args: readonly string[]): Promise<void> {
   packRoads();
   packShops(save);
   packAuto(save);
+  packGear(save);
   packGuides(save, share);
   if (args[0] === "words") {
-    for (const path of [...packWords(), ...packTalks(), ...packItems()]) share(`icons/${path}`, sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`)!);
+    for (const path of [...packPortraits(), ...packWords(), ...packTalks(), ...packItems()]) share(`icons/${path}`, sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`)!);
     return;
   }
   const maps = rowsOf("TBL_MAP").filter(({ id }) => !only || id === only);
@@ -311,7 +323,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   const roaming = new Set(rowsOf("TBL_MAP_CREATURE").filter(({ mid }) => !only || ids.has(mid!)).map(({ cid }) => cid));
   const codes = new Set([
     ...PLAYERS,
-    ...EFFECTS,
+    ...EFFECT_CODES,
     ...rowsOf("TBL_NPC").filter(({ posMapId }) => !only || ids.has(posMapId!)).map(({ resCode }) => resCode!),
     ...rowsOf("TBL_SCENEITEM_TEMPLATE").filter(({ id }) => things.has(id)).map(({ resCode }) => resCode!),
     ...rowsOf("TBL_CREATURE").filter(({ id }) => !only || roaming.has(id)).map(({ resCode }) => resCode!),
@@ -327,8 +339,7 @@ export async function pack(args: readonly string[]): Promise<void> {
     for (let code = queue.pop(); code; code = queue.pop()) try { count[await packSheet(page, code, again, args.includes("--exact"))]++; } catch (error) { tell(code, error); }
   }));
   await browser.close();
-  const portraits = [...new Set([...codes].map((code) => pathOf(code.replace(/^2/, "3"))))].filter((path) => path?.endsWith(".jpg"));
-  for (const path of [...portraits, ...packWords(), ...packTalks(), ...packItems()]) {
+  for (const path of [...packPortraits(), ...packWords(), ...packTalks(), ...packItems()]) {
     const picture = path && (sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`));
     if (picture) share(`icons/${path}`, picture);
   }

@@ -1,0 +1,32 @@
+import { expect, test } from "vitest";
+import { effectOf, EFFECTS, kindOf, plainName } from "../src/game/effects.ts";
+
+const skill = (name: string, type: number, element = -1, target = 4) => kindOf({ name, type, element, target });
+test("ornaments around a name do not make another skill", () => {
+  expect(plainName(" ∮Lôi Đình Thần Phạt∮")).toBe("lôi đình thần phạt");
+  expect(plainName(" ㄨLôi Đình Thần Phạtㄨ")).toBe("lôi đình thần phạt");
+  expect(plainName("Bảo Thạch*ㄨTàn Tâmㄨ")).toBe("tàn tâm");
+  expect(plainName("★Phá Toái★")).toBe("phá toái");
+});
+test("the name decides before the element, and the element before the kind of blow", () => {
+  expect(skill("∮Lôi Đình Thần Phạt∮", 1)).toBe("thunder");
+  expect(skill("Viêm Bạo", 4, 6)).toBe("fire");
+  expect(skill("Băng Trùy", 4, 5)).toBe("ice");
+  expect(skill("Đại Địa Chi Nộ", 3, 4)).toBe("earth");
+  expect(skill("Nguyên Tố Xung Kích", 3, 6)).toBe("fire");
+  expect(skill("Khai Linh", 1)).toBe("slash");
+  expect(skill("Khai Linh", 3)).toBe("burst");
+});
+test("short words are found as whole words only", () => {
+  expect(skill("Mang Can", 1)).toBe("slash");
+});
+test("help and harm look different", () => {
+  expect(skill("Thần Chi Mệnh", 5, -1, 8)).toBe("heal");
+  expect(skill("Hộ Thân Pháp", 6, -1, 8)).toBe("bless");
+  expect(skill("Thôi Miên Khúc", 6)).toBe("sleep");
+  expect(skill("Mê Mị Chi Âm", 6)).toBe("curse");
+});
+test("a name leads to its picture, an unknown one to none", () => {
+  expect(effectOf({ "viêm bạo": "fire" }, "Viêm Bạo!")).toBe(EFFECTS.fire);
+  expect(effectOf({}, "Viêm Bạo")).toBeUndefined();
+});

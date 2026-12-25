@@ -6,6 +6,7 @@ import { see } from "./ui/itemView.ts";
 import { portraitOf } from "./world/look.ts";
 import { drinkersOf, medicines, reserves, type Medicine, type Potions } from "./game/aids.ts";
 import { numberOf } from "./game/hero.ts";
+import type { SkillKinds } from "./game/effects.ts";
 import type { Quick } from "./game/quick.ts";
 import { idOf, looksOf, nameOf, skillPlaces, whyNotFight } from "./game/pets.ts";
 import type { Arena } from "./world/arena.ts";
@@ -22,8 +23,8 @@ const FOR_SELF = new Set([1, 2, 3]);
 const USABLE = 1;
 type SkillRow = readonly [name: string, icon: string, kind: number, target: number, mp: number, sp: number];
 type StateRow = readonly [name: string, icon: string];
-interface Words { readonly skills: Readonly<Record<string, SkillRow>>; readonly states: Readonly<Record<string, StateRow>> }
-const NO_WORDS: Words = { skills: {}, states: {} };
+interface Words { readonly skills: Readonly<Record<string, SkillRow>>; readonly states: Readonly<Record<string, StateRow>>; readonly effects: SkillKinds }
+const NO_WORDS: Words = { skills: {}, states: {}, effects: {} };
 /** What an actor does when the automatic mode is on: the last order given by hand. */
 type Habit = Pick<Order, "action" | "id" | "level">;
 const DRINK = 7;
@@ -33,12 +34,12 @@ type Aim = { readonly kind: "skill"; readonly skill: Skill } | { readonly kind: 
 const PLAIN_BLOW: Habit = { action: Action.attack, id: NOBODY, level: NOBODY };
 
 export async function loadWords(): Promise<Words> {
-  const [skills, states] = await Promise.all(["skills", "states"].map(async (name) => {
+  const [skills, states, effects] = await Promise.all(["skills", "states", "effects"].map(async (name) => {
     const answer = await fetch(`/art/data/${name}.json`);
     if (!answer.ok) throw new Error(`Chưa có dữ liệu ${name}.`);
     return answer.json() as Promise<unknown>;
   }));
-  return { skills: skills as Words["skills"], states: states as Words["states"] };
+  return { skills: skills as Words["skills"], states: states as Words["states"], effects: effects as SkillKinds };
 }
 
 export class Fight implements FightEvents {
@@ -74,7 +75,7 @@ export class Fight implements FightEvents {
       const known = one.kind === "hero" ? this.scene.aboutOf(one.id) : undefined;
       return known ? { ...one, look: known.look, hue: known.hue ?? 0 } : one;
     });
-    const arena = this.scene.openArena({ ...opening, fighters }, (id) => this.stateIcon(id));
+    const arena = this.scene.openArena({ ...opening, fighters }, (id) => this.stateIcon(id), this.words.effects);
     arena.onPick = (place) => this.pick(place);
     this.arena = arena;
     this.bar = new BattleBar(this.ui, { command: (name) => this.command(name), auto: (on) => this.setAuto(on), report: () => this.report() });

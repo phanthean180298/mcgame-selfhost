@@ -1,6 +1,7 @@
 /** The stage of a fight: two sides on 20 places over the darkened map, and the rounds played one after the other. */
 import { Container, Graphics, Sprite, Text, type Ticker } from "pixi.js";
 import { dict, isOurs, type Deed, type Fighter, type Opening, type Script, type Standing } from "../game/battle.ts";
+import { effectOf, type Effect, type SkillKinds } from "../game/effects.ts";
 import { FighterView } from "./fighter.ts";
 import { facing } from "./ground.ts";
 import { sheetOf } from "./look.ts";
@@ -67,9 +68,11 @@ export class Arena extends Container {
   private queue: Promise<void> = Promise.resolve();
   private waiting = 0;
   private open = true;
+  /** What each fighter is casting. The hits of a skill come without its name. */
+  private readonly casting = new Map<number, Effect>();
   onPick: (place: number) => void = () => undefined;
 
-  constructor(private readonly opening: Opening, private readonly ticker: Ticker, private readonly stateIcon: (id: string) => string | undefined) {
+  constructor(private readonly opening: Opening, private readonly ticker: Ticker, private readonly stateIcon: (id: string) => string | undefined, private readonly kinds: SkillKinds) {
     super();
     this.title.anchor.set(0.5);
     this.title.position.set(WIDTH / 2, 70);
@@ -118,6 +121,7 @@ export class Arena extends Container {
   run(script: Script): Promise<void> {
     this.waiting += 1;
     this.queue = this.queue.then(async () => {
+      this.casting.clear();
       for (const round of script.rounds) if (this.open) await this.round(round);
       this.waiting -= 1;
     });
@@ -168,13 +172,26 @@ export class Arena extends Container {
     from?.tell(deed.source, say, to);
     if (!from && typeof deed.source.skill === "string") say(deed.source.skill);
     if (from && to && deed.source.bullet) void this.shoot(String(deed.source.bullet), from, to);
+    const shown = this.castOf(deed);
     const done = from ? this.act(from, deed.act, to) : Promise.resolve();
-    to?.tell(deed.target, say, from);
+    to?.tell(shown ? { ...deed.target, skillEff: null } : deed.target, say, from);
+    if (shown) void to?.show(shown);
     /** Somebody else took a part of the blow. */
     const shared = dict(deed.target.hSh);
     if (shared.hp !== undefined) this.fighters.get(Number(shared.sid))?.tell({ hHp: shared.hp }, say, undefined);
     for (const one of deed.arrivals) void this.add(one).fade(0, 1, FADE);
     await done;
+  }
+  /** The picture of a skill on the one it reaches: with every hit, and once for a skill without damage. */
+  private castOf({ from, act, source, target }: Deed): Effect | undefined {
+    if (typeof source.skill === "string" && source.skill) {
+      const effect = effectOf(this.kinds, source.skill);
+      if (effect) this.casting.set(from, effect);
+      else this.casting.delete(from);
+      const name = effect && sheetOf(effect.look);
+      if (name) loadSheet(name).catch((error: unknown) => console.warn(String(error)));
+    }
+    return target.skillEff || act === Act.magic ? this.casting.get(from) : undefined;
   }
   private act(view: FighterView, act: number, other: FighterView | undefined): Promise<void> {
     const aside = (): readonly [number, number] => {

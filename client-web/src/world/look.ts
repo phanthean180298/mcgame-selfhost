@@ -10,5 +10,5 @@ export function sheetOf(look: string): string | undefined {
 }
 export const portraitOf = (look: string): string | undefined => {
   const name = sheetOf(look);
-  return name && `/art/icons/${name}.jpg`;
+  return name && `/art/icons/${name}.${look.startsWith("4") ? "png" : "jpg"}`;
 };

@@ -38,6 +38,16 @@ export function changeMap(inUse: ReadonlySet<string>): void {
     sheet.then(({ textures }) => letGo(name, textures)).catch((error: unknown) => console.warn(String(error)));
   }
 }
+/** The middle of everything an animation draws in all its frames. */
+export function middleOf({ frames, textures }: Pick<Sheet, "frames" | "textures">): readonly [number, number] {
+  const corners = frames.flatMap((frame) => frame.flatMap(([picture, a, b, c, d, tx, ty]) => {
+    const { width, height } = textures[picture]!;
+    return [[0, 0], [width, 0], [0, height], [width, height]].map(([x, y]) => [a * x! + c * y! + tx, b * x! + d * y! + ty] as const);
+  }));
+  if (corners.length === 0) return [0, 0];
+  const half = (at: 0 | 1): number => (corners.reduce((least, one) => Math.min(least, one[at]), Infinity) + corners.reduce((most, one) => Math.max(most, one[at]), -Infinity)) / 2;
+  return [half(0), half(1)];
+}
 async function letGo(name: string, textures: readonly Texture[]): Promise<void> {
   const pages = new Set(textures.map(({ source }) => source));
   const isPainted = name.includes("|");

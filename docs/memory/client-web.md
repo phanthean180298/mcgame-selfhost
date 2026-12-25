@@ -18,7 +18,7 @@ Phan nhắn 16:11: "Client này đã oke nên apply vào luồng gốc đi".
 - Trận đánh (25/12, thử hai trận thật với admin2 ở Thiện Tĩnh Địa): gặp quái khi đi, đánh thường, dùng chiêu, tự động, thắng, nhận thưởng. Pet cùng đánh, bắt pet, bỏ chạy, thua rồi về nơi an toàn cũng đã thử thật. Đã viết nhưng chưa thử với server: hồi sinh bằng Hình Nhân, trùm trên bản đồ, đánh theo nhóm, đánh với người.
 - Bấm NPC (25/12, thử thật): lời thoại, thực đơn, danh sách nhiệm vụ, nhận nhiệm vụ, dấu trên đầu, NPC 1287 đưa vào Vân Đài. Chưa thử: hồi phục, dịch chuyển trả tiền, bái sư. Cửa hàng, rương và đấu giá báo "chưa có trong bản mới".
 - `hHp` trong lượt đánh là máu còn lại sau đòn, không phải lượng máu mất.
-- Thiếu dữ liệu: cả 4.914 dòng của `data.data_tbl_skill` có mã hiệu ứng bằng 0, nên mọi chiêu chỉ hiện vệt đánh thường. Bản gốc còn 328 hình hiệu ứng (`effect/EFF_PLAYER_*`) nhưng không có gì cho biết hình nào của chiêu nào.
+- Hình chiêu trong trận: dữ liệu gốc không ghi chiêu nào dùng hình nào (bốn cột hiệu ứng của `data.data_tbl_skill` đều bằng 0). Bản mới tự chọn, xem mục "Hiệu ứng chiêu".
 - Mã hình trong trận và trên bản đồ của Test160 đã giống nhau (sửa ở server 7edcc108).
 - Chưa có: vòng nhiệm vụ (loop) ở NPC, các bảng chức năng, tạo nhân vật, trang bị trên người, thú cưỡi, bay, bộ hình cho điện thoại.
 - Client gửi `cbom` sau mỗi 100 điểm đường đi, tối đa mỗi giây một lần. Chưa gửi `cb`.
@@ -229,3 +229,11 @@ Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ,
 - Bản dựng mới giữ tệp của bản trước thêm một ngày (`dropOldFiles` trong `vite.config.ts`), để trang đang mở không mất hình.
 - Lệnh Vị trí (-80, hành vi 14000): `Arena.swap` đổi chỗ người và pet, đổi luôn số ô. Chưa thử trong game, vì máy chủ đang chạy chưa có 384ad647.
 - Đăng nhập khi tài khoản còn trong game: máy chủ trả `ERR_LOGINED`, nút đăng nhập đổi thành "Vào và ngắt nơi kia" và gửi "F" thay cho "G", như nút thứ hai của bản gốc (`docs/memory/login-auth-flow.md`).
+
+## Hiệu ứng chiêu (25/12)
+
+- `src/game/effects.ts`: 18 loại hình gốc (lửa, băng, sét, kiếm, hồi máu...) và luật chọn theo tên, rồi hệ, rồi kiểu của chiêu. Đây là lựa chọn của mình, không phải số liệu gốc. Đổi hình hoặc cỡ ở `EFFECTS`, đổi luật ở `WORDS`.
+- `pnpm pictures words` ghi `data/effects.json` (tên chiêu, loại hình), vì máy chủ chỉ gửi tên chiêu trong trận. Hình `EFF_PLAYER_*` đóng gói bằng `pnpm pictures sheet <mã>`.
+- `Arena.castOf` nhớ chiêu đang dùng của từng người và cho hiện hình ở mỗi đòn trúng, hoặc một lần với chiêu hỗ trợ.
+- Trong lúc diễn lượt, cột lệnh ẩn đi, chỉ còn nút Auto và Thông tin.
+- Chân dung có mã riêng (`iconCode`), nhiều con khác với mã hình đứng; `packPortraits` lấy cả hai.

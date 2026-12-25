@@ -59,9 +59,10 @@ export class BattleBar {
   setAuto(on: boolean): void { this.auto.ariaPressed = String(on); }
   turn({ who, hero }: Turn): void {
     this.closeOffer();
+    this.head.hidden = false;
     this.head.textContent = hero ? "Nhân vật" : "Pet";
     this.hint.textContent = `Lượt của ${who}`;
-    for (const [name, element] of this.buttons) { element.disabled = false; element.hidden = !hero && HERO_ONLY.has(name); }
+    for (const [name, element] of this.buttons) element.hidden = !hero && HERO_ONLY.has(name);
     this.light("attack");
   }
   /** The chosen order is orange. */
@@ -90,12 +91,13 @@ export class BattleBar {
     this.light(name);
     this.hint.textContent = words;
   }
-  /** While the round is played only the automatic button works. */
+  /** While the round is played the orders are away, as in the original. Only the automatic button stays. */
   rest(): void {
     this.closeOffer();
     this.hint.textContent = "";
     this.light(undefined);
-    for (const element of this.buttons.values()) element.disabled = true;
+    this.head.hidden = true;
+    for (const element of this.buttons.values()) element.hidden = true;
     this.time(undefined);
   }
   time(seconds: number | undefined): void {
