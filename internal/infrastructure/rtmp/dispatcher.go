@@ -207,7 +207,6 @@ func (d *RPCDispatcher) setDefaultRateLimits() {
 	d.rateLimits["backToCharSelect"] = 2000 * time.Millisecond
 	d.rateLimits["useItem"] = 800 * time.Millisecond
 	d.rateLimits["initViewImC"] = 10000 * time.Millisecond
-	d.rateLimits["bagSort"] = 3000 * time.Millisecond
 	d.rateLimits["getLimitTimeShop"] = 60000 * time.Millisecond
 	d.rateLimits["fullHpRecoverByItem"] = 800 * time.Millisecond
 	d.rateLimits["fullMpRecoverByItem"] = 800 * time.Millisecond

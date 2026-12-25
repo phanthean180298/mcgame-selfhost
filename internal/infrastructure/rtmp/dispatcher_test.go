@@ -368,7 +368,6 @@ func TestDefaultRateLimits(t *testing.T) {
 		"cbom":            1000 * time.Millisecond,
 		"chooseCharactor": 2100 * time.Millisecond,
 		"useItem":         800 * time.Millisecond,
-		"bagSort":         3000 * time.Millisecond,
 	}
 
 	for method, expectedLimit := range expectedLimits {

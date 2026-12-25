@@ -13,7 +13,6 @@ import { tabRow } from "./tables.ts";
 const SIZE = { width: 270, height: 280 };
 const ACROSS = 6;
 const [STEP_X, STEP_Y] = [37, 38];
-const SORT_WAIT = 30_000;
 const TWICE = 400;
 
 export class ChestPanel {
@@ -23,7 +22,6 @@ export class ChestPanel {
   private turn = 0;
   private opened = 0;
   private pressed = { id: 0, at: 0 };
-  private sortedAt = -SORT_WAIT;
   private readonly places = make("div");
   private readonly draw = (): void => { void this.redraw().catch((error: unknown) => this.tell(wordsOf(error))); };
   private readonly grown = (): void => { if (this.box && chestPages(this.session.self) !== this.opened) { this.close(); this.show(); } };
@@ -92,9 +90,7 @@ export class ChestPanel {
     this.draw();
   }
   private sort(): void {
-    const left = Math.ceil((this.sortedAt + SORT_WAIT - performance.now()) / 1000);
-    if (left > 0) return this.tell(`Hãy đợi ${left} giây nữa rồi sắp xếp.`);
-    askBox(this.ui, "Xếp", "Xác nhận sắp xếp kho?", "Sắp xếp", () => { this.sortedAt = performance.now(); this.send("bankSort"); });
+    askBox(this.ui, "Xếp", "Xác nhận sắp xếp kho?", "Sắp xếp", () => this.send("bankSort"));
   }
   private grow(): void {
     const { thing } = this.session.pileOf(CHEST_BOOK);

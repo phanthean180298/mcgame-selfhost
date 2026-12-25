@@ -27,7 +27,6 @@ const TOOL_PLACES = [21, 63, 104, 145, 184, 225];
 const MONEY_PLACES: readonly (readonly [number, number])[] = [[15, 0], [143, 0], [15, 25], [143, 25]];
 type Tool = (typeof TOOLS)[number][0];
 const [PET_TABS, PET_PLACES] = [10, 18];
-const SORT_WAIT = 30_000;
 const TWICE = 400;
 /** Things of this quality and above are sold only with the second password. */
 const PRECIOUS = 3;
@@ -57,7 +56,6 @@ export class BagPanel {
   private side: import("./sideBag.ts").SideBagPanel | undefined;
   private turn = 0;
   private pressed = { id: 0, at: 0 };
-  private sortedAt = -SORT_WAIT;
   private readonly drawMoney = (): void => this.money.replaceChildren(...MONEY.map((key, index) => at(this.purse(key), ...MONEY_PLACES[index]!, 120, 20)));
   private readonly draw = (): void => { void this.drawPage().catch((error: unknown) => this.tell(wordsOf(error))); };
 
@@ -374,12 +372,7 @@ export class BagPanel {
     this.run(this.session.split(thing.place, to, count), "Chưa tách được.");
   }
   private sort(): void {
-    const left = Math.ceil((this.sortedAt + SORT_WAIT - performance.now()) / 1000);
-    if (left > 0) return this.tell(`Hãy đợi ${left} giây nữa rồi sắp xếp.`);
-    askBox(this.ui, "Sắp xếp", "Xác nhận sắp xếp túi đồ?", "Sắp xếp", () => {
-      this.sortedAt = performance.now();
-      this.run(this.session.sortBag(), "Chưa sắp xếp được.");
-    });
+    askBox(this.ui, "Sắp xếp", "Xác nhận sắp xếp túi đồ?", "Sắp xếp", () => this.run(this.session.sortBag(), "Chưa sắp xếp được."));
   }
 
   private ask(yes: string, words: readonly HTMLElement[], done: () => void): void { askIn(this.about, yes, words, this.draw, done); }
