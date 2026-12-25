@@ -1,0 +1,4 @@
+.bundles { overflow: hidden auto; }
+.bundle { position: relative; width: 605px; }
+.bundle em { color: #f90; font-style: normal; }
+.bundle-line { background: #b7babc; }

@@ -326,7 +326,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 65 | Báo danh | `DailySignInPanel` | có | thread kiểm tra chế tạo | xong |
 | 0 | Sự kiện | `DailyActPanel` | có | thread các bảng (là nút Hằng ngày ở hàng dưới) | chưa làm |
 | 2 | Tinh cung | `battleMap` | có | thread thần thú | xong |
-| 12 | Sao | `SendCombineActPanel` | có | thread thần thú | đang làm |
+| 12 | Sao | `SendCombineActPanel` | có | thread thần thú | xong |
 | 28 | N.lượng | `AstrologicPanel` | có | thread thần thú | xong |
 | 22 | C.trường | `PVPRoomListPanel` | có | thread các bảng (là nút PK ở hàng dưới) | chưa làm |
 | 16 | Đố vui | `QuestioningPanel` | có | thread kiểm tra trang bị | xong |
@@ -374,6 +374,8 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 - Vị trí, cỡ, màu và chữ trong các cửa sổ này lấy đúng số đo của bản gốc (`StarInstanceMap`, `TaskSweepPanel`, `StarAdditionPanel`, `StarSpeedUpPanel`, `StarEffectPanel`, `StarBattleReport`, `AstrologicPanel`), chỉ khung và phông chữ là mới. Bốn chỗ xê dịch vài chấm vì chữ Nunito rộng hơn: thời gian còn lại và tổng cấp ở tab Tinh Cung, cột số của Hiệu ứng quan sát, điểm ở bản đồ. Nút Thức tỉnh ở giữa tab Tinh Cung của bản gốc chưa có.
 - Hình và số liệu: `pnpm pictures stars` ghi `art/stars/`, `art/data/stars.json`, `art/data/fairies.json`.
 
+### Sao Lấp Lánh
+- `src/game/bundles.ts`, `src/ui/bundlePanel.ts`: vị trí theo `SendCombineActPanel` và `SendCombineItem`. Số lần mua máy chủ chỉ giữ trong bộ nhớ, khởi động lại là về 0. `BuySendCombine` đưa vật phẩm trước khi trừ tiền, túi đầy giữa chừng thì vật phẩm đã đưa không bị trừ tiền (cần sửa).
 ### Tinh Linh
 - Mở bằng nút tinh linh cạnh khung pet góc trên bên trái, từ cấp 80, như `PetCanvas` của bản gốc. `src/game/fairies.ts`, `src/ui/fairyPanel.ts` (bảng chính), `fairyCare.ts` (nuôi dưỡng, cho ăn, hiệu quả), `fairySkills.ts` (học skill, thiết lập thứ tự), `fairyLooks.ts` (hoán đổi).
 - Vị trí, cỡ, màu và chữ lấy từ số đo của `FairyManagerPanel` và các bảng con. Bản gốc kéo vật phẩm từ túi vào ô, ở đây bấm vào ô để đặt vật phẩm phù hợp kế tiếp. Bản gốc không có nút thả tinh linh nên ở đây cũng không có.
