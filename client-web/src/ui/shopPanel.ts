@@ -4,6 +4,7 @@ import type { Owned } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
 import { affordable, costOf, GOLD, MOST, POINT, PURSES, purseOf, SILVER, type Good, type Purse, type Shops } from "../game/shop.ts";
 import { attempt, countInput } from "./ask.ts";
+import { CartPanel } from "./cartPanel.ts";
 import { number, shops } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { fill, line, press as pressAt } from "./exact.ts";
@@ -54,6 +55,7 @@ export class ShopPanel {
   private readonly word = Object.assign(make("input"), { type: "search", ariaLabel: "Tên vật phẩm", placeholder: "Tên vật phẩm", autocomplete: "off" } as const);
   private shape = BIG;
   private noteTurns = 0;
+  private readonly cart: CartPanel;
   private form: HTMLFormElement | undefined;
   private readonly draw = (): void => { void this.drawPage().catch((error: unknown) => this.tell(wordsOf(error))); };
   private redrawCosts = (): void => undefined;
@@ -61,6 +63,7 @@ export class ShopPanel {
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly bag: Seller) {
     this.word.addEventListener("input", () => this.show(SEARCH));
+    this.cart = new CartPanel(session, ui, tell);
   }
 
   private get big(): boolean { return this.shop === 0; }
@@ -99,7 +102,7 @@ export class ShopPanel {
   }
   private bigWindow(): HTMLElement {
     const missing = (name: string) => (): void => this.tell(`${name} chưa có trong bản mới.`);
-    const cart = make("div", "tabs", Object.assign(button("Xe hàng", "plain", missing("Xe hàng")), { className: "" }));
+    const cart = make("div", "tabs", Object.assign(button("Xe hàng", "plain", () => this.cart.toggle()), { className: "" }));
     const find = button("Dò tìm", "main", () => { this.show(SEARCH); this.word.focus(); });
     const load = button("Nạp", "main", missing("Nạp Vcoin"));
     if (this.shape === BIG_UPRIGHT) {
@@ -198,14 +201,14 @@ export class ShopPanel {
     return make("span", "price", ...(key in PURSES || key === "point" ? [Object.assign(make("i", `coin ${key}`), { title: name }), words] : [`${words} ${name}`]));
   }
   private explainGood(one: Offer | undefined, plate?: HTMLElement): void {
-    this.form = one && this.buyForm(one.good);
+    this.form = one && this.buyForm(one);
     if (!one) this.redrawCosts = () => undefined;
     const words = one && explain(one.seen);
     if (words && this.form) words.append(this.form);
     tipOf(this.box!, words, plate, () => plate?.click());
   }
   /** How many, what it costs with the chosen money, and the button that buys. */
-  private buyForm(good: Good): HTMLFormElement {
+  private buyForm({ good, seen }: Offer): HTMLFormElement {
     const { session } = this;
     const count = countInput(this.wanted, MOST);
     const costs = make("div", "costs");
@@ -221,7 +224,7 @@ export class ShopPanel {
     const step = (words: string, name: string, press: () => void): HTMLElement => { const one = button(words, "plain", press); one.ariaLabel = name; return one; };
     count.addEventListener("input", drawCosts);
     const form = make("form", "ask", make("div", "count", step("−", "Bớt một", () => set(read() - 1)), count, step("+", "Thêm một", () => set(read() + 1)),
-      step("Tối đa", "Nhiều nhất có thể mua", () => set(affordable(good, session.self, session.pay, this.currencies)))), costs, make("div", "row", buy));
+      step("Tối đa", "Nhiều nhất có thể mua", () => set(affordable(good, session.self, session.pay, this.currencies)))), costs, make("div", "row", ...(this.big ? [button("Vào xe hàng", "plain", () => this.cart.add(good, seen, read() || 1))] : []), buy));
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       if (buy.disabled) return;

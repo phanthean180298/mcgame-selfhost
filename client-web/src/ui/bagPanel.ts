@@ -53,6 +53,7 @@ export class BagPanel {
   private selling = false;
   private choice: BagChoice | undefined;
   private treasure: import("./treasurePanel.ts").TreasurePanel | undefined;
+  private side: import("./sideBag.ts").SideBagPanel | undefined;
   private turn = 0;
   private pressed = { id: 0, at: 0 };
   private sortedAt = -SORT_WAIT;
@@ -76,7 +77,7 @@ export class BagPanel {
     const row = heads.firstElementChild as HTMLElement;
     [...row.children].forEach((head, index) => { (head as HTMLElement).style.width = index < 7 ? "25px" : "38px"; head.classList.toggle("shut", !this.pages[index]!.open); });
     this.box = originalWindow("Túi đồ", SIZE, () => this.close(), at(row, 15, 40), at(make("div", "well", ...this.grids), 15, 60, 248, 200),
-      at(this.petHeads, 16, 265), at(make("div", "well", at(this.petPlaces, 11, 3)), 15, 283, 248, 120), at(this.tools, 0, 407), at(this.money, 0, 445));
+      at(this.petHeads, 16, 265), at(make("div", "well", at(this.petPlaces, 11, 3)), 15, 283, 248, 120), at(this.tools, 0, 407), at(this.money, 0, 445), this.handle());
     this.box.classList.add("bag");
     this.box.classList.toggle("in-fight", this.choice !== undefined);
     this.session.thingsChanged.add(this.draw);
@@ -117,6 +118,18 @@ export class BagPanel {
     sales().then((paid) => { this.paid = paid; if (this.box) this.draw(); }).catch((error: unknown) => this.tell(wordsOf(error)));
   }
 
+  /** The bar at the right edge opens the side bag. */
+  private handle(): HTMLElement {
+    const element = Object.assign(make("button", "handle"), { type: "button", title: "Túi tiện dụng", ariaLabel: "Túi tiện dụng" } as const);
+    element.disabled = this.choice !== undefined;
+    element.addEventListener("click", () => { void this.openSide().catch((error: unknown) => this.tell(wordsOf(error))); });
+    return at(element, 262, 67, 12, 155);
+  }
+  private async openSide(): Promise<void> {
+    const { SideBagPanel } = await import("./sideBag.ts");
+    this.side ??= new SideBagPanel(this.session, this.ui, this.tell, () => this.session.things.get(this.chosen)?.place);
+    this.side.toggle();
+  }
   private purse(key: Purse): HTMLElement {
     const { session } = this;
     const name = PURSES[key]!;

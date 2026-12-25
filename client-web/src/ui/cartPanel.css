@@ -1,0 +1,4 @@
+/* The cart. Every size is a dot of the original (original.ts). */
+.original > .cart-head { border: 1px solid #4f9fae; background: #0d3547; }
+.original.cart > .cart-lines, .original.cart > div:not([class]) { position: static; }
+.original.cart .slot { width: 27px; height: 27px; }
