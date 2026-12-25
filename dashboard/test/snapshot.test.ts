@@ -5,9 +5,11 @@ import {
     canRestoreAlone,
     describeItem,
     formatBytes,
+    itemKey,
     isBackupLate,
     moneyAfter,
     parseId,
+    templateKey,
 } from "../src/lib/snapshot.ts"
 
 const item = (then: number, now: number, held_back = 0) => ({
@@ -55,6 +57,14 @@ test("the backup is late after five minutes, or when it never ran", () => {
     assert.equal(isBackupLate("2026-12-25T09:56:00Z", now), false)
     assert.equal(isBackupLate("2026-12-25T09:54:00Z", now), true)
     assert.equal(isBackupLate(null, now), true)
+})
+
+test("a sword and a potion with the same id keep their own names", () => {
+    assert.equal(itemKey(2, 7), templateKey(true, 7))
+    for (const type of [1, 3, 4]) {
+        assert.equal(itemKey(type, 7), templateKey(false, 7))
+    }
+    assert.notEqual(itemKey(1, 7), itemKey(2, 7))
 })
 
 test("ids and sizes", () => {

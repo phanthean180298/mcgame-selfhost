@@ -50,8 +50,16 @@ export function parseId(value: string): number | null {
     return /^\d+$/.test(value) && Number.isSafeInteger(id) && id > 0 ? id : null
 }
 
+/** In character_items 2 is equipment; every other type is a row of the item table. */
+const EQUIPMENT_TYPE = 2
+
+/** Equipment and items count their ids separately, so the same id can be both. */
+export function templateKey(isEquipment: boolean, templateId: number): string {
+    return `${isEquipment ? "equipment" : "item"}:${templateId}`
+}
+
 export function itemKey(itemType: number, templateId: number): string {
-    return `${itemType}:${templateId}`
+    return templateKey(itemType === EQUIPMENT_TYPE, templateId)
 }
 
 /** What a full restore does to one item. */

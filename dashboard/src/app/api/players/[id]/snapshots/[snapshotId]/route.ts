@@ -5,7 +5,7 @@ import { API_MESSAGES } from "@/constants/api-messages"
 import { HTTP_STATUS } from "@/constants/http-status"
 import { jsonError } from "@/lib/api/response"
 import { withAdmin } from "@/lib/server/with-admin"
-import { itemKey, parseId, type SnapshotDifference } from "@/lib/snapshot"
+import { parseId, type SnapshotDifference, templateKey } from "@/lib/snapshot"
 import { createAdminClient } from "@/lib/supabase/admin"
 
 export const dynamic = "force-dynamic"
@@ -13,7 +13,9 @@ export const dynamic = "force-dynamic"
 const NAMES_PER_REQUEST = 200
 
 type DbClient = ReturnType<typeof createAdminClient>
-type NameRow = { item_id: number; item_type: number; name: string }
+type NameRow = { item_id: number; template_table_name: string; name: string }
+
+const EQUIPMENT_TABLE = "equipt_template"
 
 /** Names only help reading; without them the page still shows the codes. */
 async function loadNames(
@@ -30,7 +32,7 @@ async function loadNames(
         groups.map(group =>
             db
                 .from("vw_item_source")
-                .select("item_id, item_type, name")
+                .select("item_id, template_table_name, name")
                 .in("item_id", group)
         )
     )
@@ -38,7 +40,13 @@ async function loadNames(
     if (failed) console.error("item names not loaded", failed.error?.message)
     const rows = answers.flatMap(answer => (answer.data ?? []) as NameRow[])
     return Object.fromEntries(
-        rows.map(row => [itemKey(row.item_type, row.item_id), row.name])
+        rows.map(row => [
+            templateKey(
+                row.template_table_name === EQUIPMENT_TABLE,
+                row.item_id
+            ),
+            row.name,
+        ])
     )
 }
 
