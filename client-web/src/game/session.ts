@@ -2,6 +2,7 @@
 import { Channel, type Value } from "../net/channel.ts";
 import { md5 } from "../net/md5.ts";
 import { progressOf, type Progress } from "./quests.ts";
+import { eventsOf, shownEvents, withEvent, type EventState } from "./events.ts";
 import { menuOf, plain, talkOf, type Menu, type Talk } from "./talk.ts";
 import { dict, listOf, openingOf, scriptOf, type Opening, type Order, type Script } from "./battle.ts";
 
@@ -70,6 +71,11 @@ export class Session {
   /** Quests in progress by number. */
   quests: ReadonlyMap<number, Progress> = new Map();
   onQuests: () => void = () => undefined;
+  /** Which event buttons are open now. */
+  onEvents: (ids: readonly number[]) => void = () => undefined;
+  private events: readonly EventState[] = [];
+  private level = 0;
+  private extraExp = 0;
   private constructor(private readonly line: Channel, readonly heroes: readonly Hero[]) {}
 
   static async signIn(user: string, pass: string): Promise<Session> {
@@ -124,6 +130,14 @@ export class Session {
     line.on("updateActivatePetObj", (pet) => { this.petLearned = petSkillsOf(pet); });
     line.on("onAddChaQuest", (value) => { const quest = progressOf(value!); this.keepQuests([...this.quests, [quest.id, quest]]); });
     line.on("onCancelQuest", (value) => { const { flag, qid } = dict(value); if (flag) this.forgetQuest(Number(qid)); });
+    line.on("updateActivityList", (all) => this.keepEvents(eventsOf(all)));
+    line.on("updateActivityState", (one) => this.keepEvents(eventsOf([one!]).reduce(withEvent, this.events)));
+    line.on("onUPP", (value) => {
+      const { level, expRe } = dict(value);
+      if (level === undefined && expRe === undefined) return;
+      [this.level, this.extraExp] = [Number(level ?? this.level), Number(expRe ?? this.extraExp)];
+      this.keepEvents(this.events);
+    });
     line.on("onCharLeaveScene", (id) => events.leave(String(id)));
     line.on("onCR", (value) => {
       const { id, x, y, route } = dict(value);
@@ -144,6 +158,8 @@ export class Session {
     const about = dict((await chosen)[0]);
     this.learned = learnedOf(about.s);
     this.petLearned = petSkillsOf(about.activePetObject);
+    this.level = hero.level;
+    this.keepEvents(eventsOf(about.startedActList));
     const entered = line.next("onSceneLogin");
     const placed = line.next("onCreateCharactor");
     placed.catch(() => undefined);
@@ -155,6 +171,10 @@ export class Session {
     this.loadQuests().catch((error: unknown) => console.warn("The quests could not be read.", error));
   }
 
+  private keepEvents(all: readonly EventState[]): void {
+    this.events = all;
+    this.onEvents(shownEvents(all, this.level, this.extraExp));
+  }
   private keepQuests(all: Iterable<readonly [number, Progress]>): void {
     this.quests = new Map(all);
     this.onQuests();

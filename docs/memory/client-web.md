@@ -86,3 +86,4 @@ Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh v
 - Đã thử thật: đi từ Vân Đài sang Xuất Vân Thôn và trả nhiệm vụ 175. Chưa thử: nhiệm vụ đánh quái, bỏ nhiệm vụ. Chưa có: nhiệm vụ vòng (`l` trong `initQuestManager`).
 - `src/ui/bars.ts`: thanh chính, đúng thứ tự gốc. Nút chưa có bảng thì báo khi bấm.
 - Đã đóng gói cả 209 bản đồ, khoảng 1,1 GB trên máy (ngoài git). Hai hình lớn hơn một tấm chưa đóng gói được: 2020020540001, 2020020710005.
+- `src/ui/eventBar.ts`: hàng nút sự kiện, bên phải phía trên, 8 nút một hàng, 2 hàng, lật từng hàng như gốc. Nút nào hiện là do server (`startedActList`, `updateActivityList`, `updateActivityState`). Số sự kiện và tên icon nối với nhau trong `EVENTS`; số lấy từ `ACTIVITY_STYLE_ARR` của bản gốc. Số chưa có icon làm nét thì tạm không hiện.

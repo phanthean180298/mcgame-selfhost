@@ -1,6 +1,7 @@
 import "../../client-demo/fonts/nunito.css";
 import "./ui/style.css";
 import { showHeroes } from "./ui/heroes.ts";
+import { EventBar } from "./ui/eventBar.ts";
 import { showBars } from "./ui/bars.ts";
 import { QuestPanel } from "./ui/questPanel.ts";
 import { showPlace } from "./ui/hud.ts";
@@ -26,6 +27,8 @@ signInForm(ui, async (user, pass) => {
     scene.onError = (error) => place.tell(error instanceof Error ? error.message : String(error));
     scene.onSay = place.tell;
     scene.onLost = () => place.stop("Mất kết nối với máy chủ. Hãy tải lại trang.");
+    const events = new EventBar(ui, (_, name) => place.tell(`${name} chưa có trong bản mới.`));
+    session.onEvents = (ids) => events.show(ids);
     await session.enter(hero, scene, new Fight(session, scene, ui, place.tell), new Conversation(session, ui, place.tell));
     const quests = new QuestPanel(session, scene, ui, place.tell);
     showBars(ui, { quest: () => quests.toggle() }, place.tell);

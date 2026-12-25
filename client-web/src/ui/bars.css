@@ -4,3 +4,16 @@
 #ui:has(> .battle-bar) > .main-bar { display: none; }
 #ui:has(> .main-bar) > .notice { margin-bottom: 92px; }
 @media (max-width: 740px) { #ui > .main-bar { flex-wrap: wrap; } }
+#ui > .event-bar { --event-size: 58px; position: absolute; top: calc(48px + env(safe-area-inset-top)); right: calc(4px + env(safe-area-inset-right)); display: flex; align-items: flex-start; gap: 2px; pointer-events: none; }
+.event-bar button { pointer-events: auto; }
+/* Filled from the right, like the original. */
+.event-grid { display: grid; gap: 4px 2px; direction: rtl; }
+.event-grid .sign { direction: ltr; min-width: 0; align-content: start; white-space: nowrap; font-size: 12px; }
+.event-side { display: grid; justify-items: center; color: #fff; font-size: var(--t-small); text-shadow: 0 0 3px #000, 0 1px 2px #000; }
+.event-turn { width: 32px; height: 36px; padding: 0; border: 1.5px solid var(--panel-rim); border-radius: var(--r-box); background: linear-gradient(var(--panel-top), var(--panel-bottom)); color: var(--words-btn); font: 900 16px/1 "Nunito", sans-serif; cursor: pointer; }
+.event-turn:hover { filter: brightness(1.15); }
+.event-turn:disabled { opacity: 0.4; cursor: default; filter: none; }
+@media (pointer: coarse) { .event-turn { width: var(--touch); height: var(--touch); } }
+@media (max-width: 620px) { #ui > .event-bar { --event-size: 54px; } }
+#ui:has(> .battle-bar) > .event-bar { display: none; }
+@media (max-width: 740px) { #ui:has(> .main-bar) > .notice { margin-bottom: 164px; } }

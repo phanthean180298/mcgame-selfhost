@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, test } from "vitest";
 import { anyEnemy, mayAim, openingOf, scriptOf } from "../src/game/battle.ts";
 import { menuOf, talkOf } from "../src/game/talk.ts";
+import { eventsOf, pageStart, shownEvents, withEvent } from "../src/game/events.ts";
 import { nearest, progressOf, wayTo, type Ways } from "../src/game/quests.ts";
 import { bestLine } from "../src/game/session.ts";
 import { md5 } from "../src/net/md5.ts";
@@ -117,4 +118,16 @@ describe("quests", () => {
     expect(progressOf({ ...about, qid: "7", st: 103, d: about })).toEqual(wanted);
   });
   test("the server's stand-in place is not taken for a real one", () => expect(progressOf({ qid: 7, pos: { map: 1, x: 1000, y: 1000 } }).spot).toBeUndefined());
+});
+describe("event buttons", () => {
+  const all = eventsOf([{ id: 3, flag: true, sortType: 9 }, { id: 1, flag: 50, type: 2, sortType: 2 }, { id: 2, flag: false }, { id: 4, type: 4, flag: true }]);
+  test("only open ones show, in the order of the server", () => {
+    expect(shownEvents(all, 60, 0)).toEqual([1, 3]);
+    expect(shownEvents(all, 10, 5)).toEqual([4, 3]);
+    expect(shownEvents(withEvent(all, eventsOf([{ id: 3, flag: 0 }])[0]!), 60, 0)).toEqual([1]);
+  });
+  test("pages move by one row and never past the end", () => {
+    expect(pageStart(0, 16, 8, 2)).toEqual({ page: 0, pages: 1, start: 0 });
+    expect(pageStart(9, 30, 8, 2)).toEqual({ page: 2, pages: 3, start: 16 });
+  });
 });
