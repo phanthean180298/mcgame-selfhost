@@ -160,6 +160,9 @@ func (d *RPCDispatcher) setDefaultRateLimits() {
 	d.rateLimits["ex"] = 1100 * time.Millisecond
 	d.rateLimits["gp"] = 1100 * time.Millisecond
 	d.rateLimits["gg"] = 1100 * time.Millisecond
+	d.rateLimits["donateBuy"] = 1100 * time.Millisecond
+	d.rateLimits["donateGift"] = 1100 * time.Millisecond
+	d.rateLimits["donateHistory"] = 1100 * time.Millisecond
 	d.rateLimits["initViewPetMngP"] = 1100 * time.Millisecond
 	d.rateLimits["bindedPetByPlayer"] = 1100 * time.Millisecond
 	d.rateLimits["petBook"] = 1100 * time.Millisecond

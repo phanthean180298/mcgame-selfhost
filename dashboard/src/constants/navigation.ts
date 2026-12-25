@@ -54,6 +54,31 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         ],
     },
     {
+        title: "Donate",
+        items: [
+            {
+                title: "Thêm donate",
+                description: "Cộng donate và coin cho tài khoản, đảo phiếu sai",
+                href: "/dashboard/donate",
+            },
+            {
+                title: "Quà mốc quy đổi",
+                description: "Quà theo tổng coin đã đổi ra vàng",
+                href: "/dashboard/coin-milestones",
+            },
+            {
+                title: "Shop donate",
+                description: "Vật phẩm bán bằng điểm donate",
+                href: "/dashboard/donate-shop",
+            },
+            {
+                title: "Báo cáo donate",
+                description: "Tổng theo ngày, số dư và đối chiếu sổ",
+                href: "/dashboard/donate-report",
+            },
+        ],
+    },
+    {
         title: "Vật phẩm",
         items: [
             {

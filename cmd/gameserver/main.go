@@ -34,6 +34,7 @@ import (
 	"mcgame-server/internal/application/corridor"
 	appdailysignin "mcgame-server/internal/application/dailysignin"
 	"mcgame-server/internal/application/demonhall"
+	appdonate "mcgame-server/internal/application/donate"
 	"mcgame-server/internal/application/dongxuan"
 	appdress "mcgame-server/internal/application/dress"
 	appevents "mcgame-server/internal/application/events"
@@ -124,6 +125,7 @@ import (
 	chathandler "mcgame-server/internal/presentation/rtmp/handlers/chat"
 	combathandler "mcgame-server/internal/presentation/rtmp/handlers/combat"
 	dailysigninhandler "mcgame-server/internal/presentation/rtmp/handlers/dailysignin"
+	donatehandler "mcgame-server/internal/presentation/rtmp/handlers/donate"
 	dresshandler "mcgame-server/internal/presentation/rtmp/handlers/dress"
 	exchangehandler "mcgame-server/internal/presentation/rtmp/handlers/exchange"
 	fairyhandler "mcgame-server/internal/presentation/rtmp/handlers/fairy"
@@ -1050,6 +1052,8 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	mailHandler.SetModeration(moderationService, supportService)
 	giftCodeService := appgiftcode.NewService(postgres.NewGiftCodeRepository(gameDb), expiringStore, itemService, mailService, log)
 	giftcodehandler.NewHandler(giftCodeService, log).RegisterHandlers(dispatcher)
+	donateService := appdonate.NewService(postgres.NewDonateRepository(gameDb), playerCache, itemService, mailService)
+	donatehandler.NewHandler(donateService, itemService, log).RegisterHandlers(dispatcher)
 
 	stubHandler := stubhandler.NewHandler(log)
 	stubHandler.RegisterHandlers(dispatcher)

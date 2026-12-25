@@ -22,6 +22,16 @@ export const API_MESSAGES = {
         gmLogUnavailable:
             "The change was not made because the GM log is unavailable. Try again",
         historyUnavailable: "Could not load the player history. Try again",
+        donateUnavailable: "Không đọc hoặc ghi được dữ liệu donate. Hãy thử lại",
+        donateOff: "Donate đang tắt. Bật công tắc trước khi thêm",
+        donateTestOnly:
+            "Đăng nhập hai bước đang tắt, nên chỉ được dùng kênh Thử nghiệm",
+        donateNoAccount: "Không tìm thấy tài khoản, hoặc tài khoản đã đóng",
+        donateDuplicate: "Mã giao dịch này đã được nhập. Không cộng thêm lần nữa",
+        donateNoOrder: "Không tìm thấy phiếu này",
+        donateAlreadyReversed: "Phiếu này đã được đảo trước đó",
+        donateItemUnknown: "Không có vật phẩm này trong dữ liệu game",
+        donateMilestoneTaken: "Đã có mốc với số coin này",
         snapshotsUnavailable: "Không tải được bản lưu. Hãy thử lại",
         snapshotNotFound: "Bản lưu này không còn",
         backupUnavailable: "Không tải được tình trạng sao lưu. Hãy thử lại",

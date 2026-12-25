@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 
 import { HTTP_STATUS } from "@/constants/http-status"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { DONATE_SWITCH_KEY } from "@/lib/server/donate-api"
 import { withAdmin } from "@/lib/server/with-admin"
 
 type GroupName = "server" | "tuning" | "gm"
@@ -72,6 +73,9 @@ function validateKey(raw: unknown): string {
     if (!key) throw new Error("key is required")
     if (key.length > KEY_MAX) throw new Error("key too long")
     if (!/^[a-z0-9_]+$/i.test(key)) throw new Error("key must match [a-z0-9_]+")
+    if (key === DONATE_SWITCH_KEY) {
+        throw new Error("Công tắc donate chỉ đổi được ở trang Thêm donate")
+    }
     return key
 }
 

@@ -174,7 +174,8 @@ export function SnapshotDifferenceView({
                 <h3 className="font-medium">Khôi phục cả nhân vật</h3>
                 <p className="text-sm">
                     Mọi thứ người chơi có sau bản lưu sẽ mất, kể cả quà đã nhận
-                    từ thư và gift code. Người chơi phải thoát game trước. Bản
+                    từ thư và gift code, vàng đã đổi từ coin và đồ đã mua bằng
+                    donate. Người chơi phải thoát game trước. Bản
                     hiện tại được chụp lại trước, nên có thể quay về.
                 </p>
                 <p className="text-sm">

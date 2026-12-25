@@ -72,6 +72,13 @@ export const DASHBOARD_API_ENDPOINTS = {
     economyReport: (day: string) => `/economy/report?day=${day}`,
     gmLog: "/gm-log",
     backup: "/backup",
+    donateAccounts: "/donate/accounts",
+    donateOrders: "/donate/orders",
+    donateReverse: (orderId: number) => `/donate/orders/${orderId}/reverse`,
+    donateSwitch: "/donate/switch",
+    donateMilestones: "/donate/milestones",
+    donateGoods: "/donate/goods",
+    donateReport: "/donate/report",
     playerSnapshots: (id: number) => `/players/${id}/snapshots`,
     playerSnapshot: (id: number, snapshotId: number) =>
         `/players/${id}/snapshots/${snapshotId}`,

@@ -36,6 +36,7 @@ ON CONFLICT ("key") DO NOTHING;
 
 INSERT INTO "public"."gm_settings" ("key","value","description") VALUES
     ('audit_retention_days',   '90'::jsonb, 'Days to keep GM audit rows'),
+    ('donate_enabled',          'false'::jsonb, 'Donate, coin exchange, milestone gifts and the donate shop'),
     ('character_snapshot_days', '2'::jsonb,  'Days to keep the two-hour copies of characters: 2 = today and yesterday'),
     ('login_lockout_attempts', '5'::jsonb,  'Failed-login lockout threshold'),
     ('login_lockout_minutes',  '15'::jsonb, 'Lockout window in minutes'),
