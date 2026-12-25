@@ -428,6 +428,14 @@ export class Session {
   sendOnly(call: string, ...args: readonly Value[]): void { this.line.send(call, ...args); }
   /** For the news of one window, which stand in a file of their own. */
   listen(call: string, listener: (...parts: readonly Value[]) => void): void { this.line.on(call, listener); }
+  /** For calls that get no answer when they are refused, only a note: the note ends the waiting. The player has read it already. */
+  async askUnless(note: string, call: string, ...args: readonly Value[]): Promise<Value> {
+    const told = this.line.next(note).then((): never => { throw new Error("Chưa thực hiện được."); });
+    told.catch(() => undefined);
+    const answer = await Promise.race([this.line.ask(call, ...args), told, late()]);
+    refused(answer);
+    return answer;
+  }
   /** For calls whose result comes as a call of the server just before the answer. Some of them are never answered: then the news alone is enough. */
   async askFor(news: string, call: string, ...args: readonly Value[]): Promise<Dict> {
     const heard = this.line.next(news);

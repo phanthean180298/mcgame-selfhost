@@ -15,6 +15,7 @@ import { MazePanel } from "./mazePanel.ts";
 import { CrystalPanel } from "./crystalPanel.ts";
 import { ObsidianPanel } from "./obsidianPanel.ts";
 import { HeartPanel } from "./heartPanel.ts";
+import { PetStonePanel } from "./petStonePanel.ts";
 import { MazeRun } from "./mazeRun.ts";
 import { soulWindows } from "./soulWindows.ts";
 import { Maze } from "../game/maze.ts";
@@ -33,6 +34,7 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
   const talents = new TalentPanel(session, ui, tell);
   const obsidian = new ObsidianPanel(session, ui, tell);
   const hearts = new HeartPanel(session, ui, tell);
+  const petStones = new PetStonePanel(session, ui, tell);
   const crystals = new CrystalPanel(session, ui, tell);
   const maze = new Maze(session);
   const inside = new MazePanel(maze, session, ui, tell);
@@ -52,6 +54,7 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
     27: () => inside.toggle(),
     57: () => obsidian.toggle(),
     64: () => hearts.toggle(),
+    71: () => petStones.toggle(),
     66: () => crystals.toggle(),
     ...others,
     18: () => soulWindows(session, ui, tell).oracle(),

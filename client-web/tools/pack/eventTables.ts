@@ -5,6 +5,7 @@ import type { CrystalData } from "../../src/game/crystals.ts";
 import type { FigureData, ObsidianData } from "../../src/game/obsidian.ts";
 import places from "./obsidianPlaces.json";
 import type { ComboData, HeartData, HeartFamily } from "../../src/game/hearts.ts";
+import type { StoneData } from "../../src/game/petStones.ts";
 import { fileOf, pathOf, ROOT, rowsOf } from "./names.ts";
 
 type Save = (name: string, words: string) => void;
@@ -98,7 +99,23 @@ function packHearts(save: Save, share: Share): void {
 /** The colour numbers of diamonds from level 1 to 5. */
 const DIAMOND_LEVELS = [0, 1, 6, 11, 16];
 
+/** The skills a stone can get: some make a skill of the pet stronger, the others always work. */
+const ALWAYS = { first: 60_901, last: 60_938 };
+function packPetStones(save: Save, share: Share): void {
+  const stones = Object.fromEntries(rowsOf("TBL_PET_STONE").map((row) => [row.id!, { name: row.name!, picture: picture(row.iconCode!, share), level: Number(row.level), next: Number(row.nextId), prop: Number(row.propType), amount: Number(row.propNum), silver: Number(row.costSil), melts: Number(row.resolveNum), isEnergy: Number(row.energyFlag) === 1 }]));
+  const all = new Map(rowsOf("TBL_SKILL").map((row) => [Number(row.id), row]));
+  const skills = Object.fromEntries([...all].flatMap(([id, row]) => {
+    const better = Number(row.exStoneSid) || 0;
+    if (better <= 0 && (id < ALWAYS.first || id > ALWAYS.last)) return [];
+    return [[id, { name: row.name!, words: (all.get(better)?.description ?? row.description ?? "").replace(/<[^>]*>/g, "").replace(/\\n/g, "\n"), isActive: better > 0 }]];
+  }));
+  const words = (at: number): string => { const [found] = [...language().matchAll(new RegExp(`PET_STONE_PANEL\\[${at}\\] = (.*);`, "g"))].slice(-1); return [...found![1]!.matchAll(/"([^"]*)"/g)].map(([, part]) => part).join("").replaceAll("\\n", "\n"); };
+  save("data/petStones.json", JSON.stringify({ stones, skills, rules: [38, 39, 40, 41, 42].map(words), guide: words(44) } satisfies StoneData));
+  console.log(Object.keys(stones).length, "pet stones,", Object.keys(skills).length, "skills of stones");
+}
+
 export function packEventTables(save: Save, share: Share): void {
+  packPetStones(save, share);
   packHearts(save, share);
   packObsidian(save);
   packCrystals(save, share);
