@@ -57,6 +57,7 @@ func TestItemsWithoutEffectStayInTheBag(t *testing.T) {
 		"scroll":           {ID: 9001, Type: 500, UseType: 1},
 		"brewed medicine":  {ID: 2425, Type: 501, UseType: 3, I1: 2400, I2: 2401},
 		"food":             {ID: 9003, Type: 502, UseType: 3, I1: 2400, I2: 2401},
+		"skill book":       {ID: 9002, Type: 505, UseType: 1},
 		"on another item":  {ID: 9004, Type: 520, UseType: 1},
 		"pet item":         {ID: 9005, Type: 999, UseType: 2},
 		"no known handler": {ID: 9006, Type: 999, UseType: 1},
@@ -79,6 +80,18 @@ func TestItemsWithoutEffectStayInTheBag(t *testing.T) {
 				t.Fatalf("stack = %d, hp = %d", left, char.CurrentHP)
 			}
 		})
+	}
+}
+
+func TestSkillBookIsUsedUpOnlyAfterItTaught(t *testing.T) {
+	service, repo := unfinishedItemsService(t, models.ItemTemplateTemplate{ID: 2409, Type: 505, UseType: 1})
+	it := bagStack(t, repo, 2409, 2)
+	char := &domainchar.Character{ID: 1, Level: 100}
+	if _, _, err := service.UseItem(context.Background(), char, it.ID, &UseContext{BookLearned: true}); err != nil {
+		t.Fatal(err)
+	}
+	if left := stackLeft(repo, it.ID); left != 1 {
+		t.Fatalf("stack = %d, want 1", left)
 	}
 }
 

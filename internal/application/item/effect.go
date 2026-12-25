@@ -20,6 +20,7 @@ type UseContext struct {
 	TargetID       int64
 	PetID          int64
 	Quantity       int
+	BookLearned    bool
 	EffectiveMaxHP int
 	EffectiveMaxMP int
 }

@@ -100,8 +100,9 @@ func (h *Handler) UseItem(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 	}
 
 	uctx := &appitem.UseContext{
-		TargetType: targetType,
-		TargetID:   targetID,
+		TargetType:  targetType,
+		TargetID:    targetID,
+		BookLearned: pendingBookUse != nil,
 	}
 	if targetID > 0 && h.gameData != nil {
 		if tpl := h.gameData.GetItem(it.TemplateID); tpl != nil && int(tpl.Type) == 507 {

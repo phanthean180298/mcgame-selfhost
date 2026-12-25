@@ -235,7 +235,7 @@ Research: `docs/research/2026-04-08_01_USEITEM_HYBRID_ARCHITECTURE_RESEARCH.md`
 
 ## Items without an effect, choice bags and heal amounts (2026-12-25)
 
-- An item whose effect is not written is refused with `ErrCannotUseItem` and stays in the bag: scrolls (500), food (502), items used on another item (520), unknown types, and medicines (501) without a known amount. The player sees "Vật phẩm này chưa dùng được.". Write the effect in the type handler, never a handler that only consumes.
+- An item whose effect is not written is refused with `ErrCannotUseItem` and stays in the bag: scrolls (500), food (502), skill books (505) that taught nothing (`UseContext.BookLearned`), items used on another item (520), unknown types, and medicines (501) without a known amount. The player sees "Vật phẩm này chưa dùng được.". Write the effect in the type handler, never a handler that only consumes.
 - `i1`/`i2`/`i3` of `item_template` are recipe ingredients, `n1`/`n2`/`n3` their counts. They are never heal amounts.
 - Heal amounts: `potion.go` has the plain potions. `heal_amounts.go` has the brewed medicines that heal one target by level: 2425 (75 HP), 2426 (40 MP), 2428 (100 HP), 2429 (60 MP), 2681 (75 MP), each times the level, only in battle. The original does not say whose level; the owner's level is used.
 - Not written yet: medicines for three targets, for SP, with a percentage (2437, 2570) or with a buff, and the 48 foods, which are timed stat buffs.
