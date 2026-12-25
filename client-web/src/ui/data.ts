@@ -85,6 +85,8 @@ export const autoData = async (): Promise<AutoData> => (await read("auto")) as A
 export const craftData = async (): Promise<Craft> => (await read("workshop")) as Craft;
 export const guardData = async (): Promise<GuardData> => (await read("petGuard")) as GuardData;
 export const soulData = async (): Promise<SoulData> => (await read("petSouls")) as SoulData;
+/** How many pictures the film of each gem has. */
+export const soulFilms = async (): Promise<Readonly<Record<string, number>>> => (await read("soulFilms")) as Readonly<Record<string, number>>;
 export const evolutionData = async (): Promise<EvolutionData> => (await read("petEvolution")) as EvolutionData;
 export const mountData = async (): Promise<MountData> => (await read("mounts")) as MountData;
 export const starData = async (): Promise<StarData> => (await read("stars")) as StarData;

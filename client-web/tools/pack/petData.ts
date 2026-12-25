@@ -25,7 +25,7 @@ export function packPetData(save: (name: string, words: string) => void, share: 
   save("data/petGuard.json", JSON.stringify({ rows: Object.fromEntries(rows), pictures, guides: [read("PANEL_PETGUARD", 21), read("PANEL_PETGUARDINSIDE", 22)] } satisfies GuardData));
   packTemplates(save);
   packEvolutions(save, share);
-  packSouls(save, share);
+  packSouls(save);
 }
 /** What a pet that has not been given yet looks like, for bags that let the player pick one. */
 const TOLD = ["useLv", "classId", "element", "catchable", "aptStrength", "aptAgility", "aptStamina", "aptIntelligence", "aptEnergy", "colorCode"] as const;
@@ -55,14 +55,11 @@ function packEvolutions(save: (name: string, words: string) => void, share: (pat
 const MAIN_MOVIE = "frontend/s/sv/6a41a5ba5c0006ab4e0c1321a2b05027";
 const SOUL_RING = "com.qeedoo.ui.view.compDragable.PetSoulPanel_bgImage";
 /** The soul gems with all their levels, and the ring they lie on. */
-function packSouls(save: (name: string, words: string) => void, share: (path: string, file: string) => void): void {
-  const icons = new Set<string>();
+function packSouls(save: (name: string, words: string) => void): void {
   const rows = rowsOf("TBL_PET_SOUL").map((row): readonly [string, SoulRow] => {
     const icon = pathOf(row.iconCode ?? "") ?? "";
-    icons.add(icon);
-    return [row.id!, { name: (row.name ?? "").trim(), kind: count(row.propType), colour: count(row.color), level: count(row.level), need: count(row.upExp), about: (row.desc ?? "").trim(), icon }];
+    return [row.id!, { name: (row.name ?? "").trim(), kind: count(row.propType), colour: count(row.color), level: count(row.level), need: count(row.upExp), about: (row.desc ?? "").trim(), icon, exp: count(row.exp), shards: count(row.type) === 1 ? count(row.reqChip) : 0 }];
   });
-  for (const icon of icons) { const file = icon && fileOf(`icon/${icon}`); if (file) share(`icons/${icon}`, file); }
   const art = new Library(readMainMovie(join(ROOT, MAIN_MOVIE)));
   const ring = art.svg(art.names.get(SOUL_RING) ?? 0);
   if (!ring) throw new Error(`${SOUL_RING} is not in the main movie`);

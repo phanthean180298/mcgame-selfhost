@@ -13,6 +13,7 @@ import { StarMapPanel } from "./starMapPanel.ts";
 import { QuizPanel } from "./quizPanel.ts";
 import { MazePanel } from "./mazePanel.ts";
 import { MazeRun } from "./mazeRun.ts";
+import { soulWindows } from "./soulWindows.ts";
 import { Maze } from "../game/maze.ts";
 
 export function eventWindows(session: Session, ui: HTMLElement, tell: (words: string) => void): (id: number, name: string) => void {
@@ -43,6 +44,7 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
     35: () => talents.toggle(),
     16: () => quiz.toggle(),
     27: () => inside.toggle(),
+    18: () => soulWindows(session, ui, tell).oracle(),
   };
   return (id, name) => { const open = windows[id]; if (open) open(); else tell(`${name} chưa có trong bản mới.`); };
 }

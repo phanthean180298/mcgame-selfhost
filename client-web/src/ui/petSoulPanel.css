@@ -1,0 +1,34 @@
+/* "Túi Mệnh Hồn", "Xủ quẻ" and the exchange of gems. Every size is a dot of the original (original.ts). */
+.soul-pets { box-sizing: border-box; padding: 5px 3px; overflow: hidden; }
+.soul-pets .pet-line { height: 23px; }
+.soul-pets .pet-line small { display: none; }
+.soul-ring { background: url("/art/souls/ring.svg") center / contain no-repeat; }
+.soul-place { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 8px; background: rgb(2 28 48 / 0.35); box-shadow: inset 0 0 0 1px rgb(120 220 235 / 0.35); overflow: hidden; cursor: pointer; }
+.soul-place:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 2px #ffe27a; }
+.soul-place.shut { background: rgb(2 16 30 / 0.6) url("./original/gemlock.webp") center / 14px no-repeat; }
+.soul-place .gem-film { position: absolute; left: 2px; top: -6px; }
+.soul-lock { position: absolute; left: 5px; top: 1px; width: 13px; height: 13px; background: url("./original/gemlock.webp") center / contain no-repeat; }
+.soul-up { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; padding: 0; border: 0; background: url("./original/soulup.webp") center / contain no-repeat; cursor: pointer; }
+.gem-option { padding: 0; border: 0; background: url("./original/soulup.webp") center / contain no-repeat; transform: scaleY(-1); cursor: pointer; }
+:is(.soul-up, .gem-option, .soul-ball):is(:hover, :focus-visible):enabled { filter: brightness(1.25); }
+.gem-menu { display: grid; gap: 4px; }
+.original .soul-tabs { display: flex; gap: 16px; }
+.original .btn.exact.stone.soul-link { border-image: none; background: none; box-shadow: none; color: #fffafa; text-decoration: underline; }
+.original .btn.exact.stone.soul-link:is(:hover, :focus-visible) { color: #ffe600; }
+.soul-offer { position: relative; }
+.soul-offer:nth-child(even) { background: rgb(255 255 255 / 0.05); }
+.original.oracle::before { background: #000 url("/art/souls/ground.jpg") center / 100% 100%; }
+.original.oracle > header h2 { display: none; }
+.soul-ball { padding: 0; border: 0; border-radius: 50%; background: center / 100% 100% no-repeat; cursor: pointer; }
+.soul-ball:disabled { filter: grayscale(0.7) brightness(0.45); cursor: default; }
+.soul-ball.green { background-image: url("./original/ballgreen.webp"); }
+.soul-ball.blue { background-image: url("./original/ballblue.webp"); }
+.soul-ball.purple { background-image: url("./original/ballpurple.webp"); }
+.soul-ball.orange { background-image: url("./original/ballorange.webp"); }
+.soul-ball.red { background-image: url("./original/ballred.webp"); }
+.soul-ball.back { background-image: url("./original/ballback.webp"); }
+.soul-card { background: url("./original/soulcard.webp") center / 100% 100% no-repeat; }
+.soul-rules { margin: 0; font-size: 12px; line-height: 1.45; white-space: pre-line; }
+.original .soul-tabs [aria-pressed="true"] { border-image-source: url("./original/gold.webp"); }
+.original.pour h2 { padding-right: 26px; font-size: 12px; }
+.original.pour h2::before, .original.pour h2::after { content: none; }

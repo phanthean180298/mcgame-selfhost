@@ -3,7 +3,7 @@ import { freeInBag, freePlace, hasKind, isPlaceOpen, nextRingPrice, ringsOf, bag
 import type { Dict } from "../src/game/battle.ts";
 import type { Pet } from "../src/game/pets.ts";
 
-const row = (kind: number, level: number) => ({ name: `Hồn ${kind}`, kind, colour: 0, level, need: 100 * level, about: "", icon: "" });
+const row = (kind: number, level: number) => ({ name: `Hồn ${kind}`, kind, colour: 0, level, need: 100 * level, about: "", icon: "", exp: 0, shards: 0 });
 const data: SoulData = { rows: { 1: row(1, 1), 2: row(1, 2), 3: row(2, 1), 10: row(5, 10), 11: row(6, 1) }, ring: "" };
 const wire = (sid: number, exp = 0): Dict => ({ sid, soulId: sid, exp, lock: false });
 const pet = (level: number, gems: Dict = {}, openNum2 = 0): Pet => ({ id: 9, level, soulInfo: { openNum: 0, openNum2, data: gems } });

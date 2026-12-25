@@ -21,6 +21,7 @@ import { packDeeds } from "./deeds.ts";
 import { packGuides } from "./guides.ts";
 import { lighter, packLighter } from "./lighter.ts";
 import { packPetData } from "./petData.ts";
+import { packSoulPictures } from "./souls.ts";
 import { packMountData } from "./mountData.ts";
 import { readNewer } from "./newer.ts";
 import { packTips } from "./tips.ts";
@@ -352,6 +353,12 @@ export async function pack(args: readonly string[]): Promise<void> {
     packMountData(save, share);
     const browser = await chromium.launch({ channel: "chrome" });
     await packRiders(await browser.newPage(), args.includes("--again"));
+    await browser.close();
+    return;
+  }
+  if (args[0] === "souls") {
+    const browser = await chromium.launch({ channel: "chrome" });
+    console.log(await packSoulPictures(await browser.newPage(), save, share), "soul gems");
     await browser.close();
     return;
   }

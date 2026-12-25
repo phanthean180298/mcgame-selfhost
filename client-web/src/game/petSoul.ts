@@ -5,7 +5,7 @@ import { numberOf } from "./hero.ts";
 import { idOf, type Pet } from "./pets.ts";
 import type { Session } from "./session.ts";
 
-export interface SoulRow { readonly name: string; readonly kind: number; readonly colour: number; readonly level: number; readonly need: number; readonly about: string; readonly icon: string }
+export interface SoulRow { readonly name: string; readonly kind: number; readonly colour: number; readonly level: number; readonly need: number; readonly about: string; readonly icon: string; readonly exp: number; /** Shards that buy it, or 0. */ readonly shards: number }
 export interface SoulData { readonly rows: Readonly<Record<string, SoulRow>>; readonly ring: string }
 export interface Gem { readonly id: number; readonly exp: number; readonly isLocked: boolean }
 export type Gems = ReadonlyMap<number, Gem>;

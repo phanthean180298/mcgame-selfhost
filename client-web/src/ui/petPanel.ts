@@ -15,6 +15,7 @@ import { at, dropWindow, originalWindow, pager, showWindow, tick, tipOf } from "
 import { PetGear } from "./petGear.ts";
 import { PetSkills } from "./petSkills.ts";
 import { details, fightNumbers, line, nowAndMost, Points, type PointPlaces } from "./points.ts";
+import { soulWindows } from "./soulWindows.ts";
 import { talentStar } from "./talentStar.ts";
 import { EvolutionPanel } from "./evolutionPanel.ts";
 import { PAGES, TrainPanel, type TrainPage } from "./trainPanel.ts";
@@ -213,7 +214,6 @@ export class PetPanel {
   }
   private tellDeeds(pet: Pet, locked: boolean): void {
     const [id, name] = [idOf(pet), nameOf(pet)];
-    const missing = (words: string, title: string): HTMLElement => { const press = button(words, "pay", () => this.tell(`${title} chưa có trong bản mới.`)); press.title = title; return press; };
     const free = button("Thả", "pay", () => (isFighting(pet) ? this.tell("Hãy cho pet nghỉ trước khi thả.")
       : this.ask(`Xác nhận phóng sinh ${name}? Pet này sẽ mất hẳn.`, "Phóng sinh", () => this.session.freePet(id).then(() => this.tell(`Đã phóng sinh ${name}.`)))));
     free.title = "Phóng sinh";
@@ -221,7 +221,7 @@ export class PetPanel {
     const shown = button(on ? "Ẩn" : "Hiển", "pay", () => { shown.disabled = true; this.session.followPet(on ? 0 : id).catch(this.failed).finally(() => { shown.disabled = false; }); });
     shown.title = on ? "Thôi cho pet đi theo" : "Cho pet đi theo";
     const lock = button("Khóa", "pay", () => this.ask(`Xác nhận khóa ${name}?`, "Khóa", () => this.session.lockPet(id)));
-    const all = [missing("M.Hồn", "Ma Hồn"), button("Tên", "pay", () => this.askName(pet)), free, button("Túi", "pay", () => this.openBag(this.box)), shown, ...(locked ? [] : [lock])];
+    const all = [Object.assign(button("M.Hồn", "pay", () => soulWindows(this.session, this.ui, this.tell).bag(pet)), { title: "Túi Mệnh Hồn" }), button("Tên", "pay", () => this.askName(pet)), free, button("Túi", "pay", () => this.openBag(this.box)), shown, ...(locked ? [] : [lock])];
     this.deeds.replaceChildren(...all.map((press, index) => this.small(press, 154 + index * (this.upright ? 53 : 70), 65, 50)));
   }
   /** Asks beside the window before something that cannot be taken back. */

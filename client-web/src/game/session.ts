@@ -63,6 +63,8 @@ export interface Someone {
   readonly ride?: string;
 }
 export type Route = readonly (readonly [number, number])[];
+/** The first answer tells about soul gems beside the numbers of the character. */
+const SOUL_NEWS = ["soulBagData", "tempSoulData", "crystalSid", "soulExp", "soulChip"] as const;
 export interface OpenGate { readonly id: number; readonly name: string; readonly x: number; readonly y: number }
 export interface MapEvents {
   enter(map: number, x: number, y: number): void;
@@ -334,7 +336,7 @@ export class Session {
     this.learned = learnedOf(about.s);
     this.petLearned = petSkillsOf(about.activePetObject);
     this.pet = Number(dict(about.activePetObject).id ?? 0);
-    this.self = { ...dict(about.cData), ...dict(about.cProp) };
+    this.self = { ...dict(about.cData), ...dict(about.cProp), ...Object.fromEntries(SOUL_NEWS.flatMap((key) => (about[key] === undefined ? [] : [[key, about[key]!]]))) };
     this.offline = Number(about.offlineTime ?? 0);
     this.settings = dict(about.interfaceData);
     const { apvp } = this.settings;
@@ -422,12 +424,13 @@ export class Session {
   sendOnly(call: string, ...args: readonly Value[]): void { this.line.send(call, ...args); }
   /** For the news of one window, which stand in a file of their own. */
   listen(call: string, listener: (...parts: readonly Value[]) => void): void { this.line.on(call, listener); }
-  /** For calls whose result comes as a call of the server just before the answer. */
+  /** For calls whose result comes as a call of the server just before the answer. Some of them are never answered: then the news alone is enough. */
   async askFor(news: string, call: string, ...args: readonly Value[]): Promise<Dict> {
     const heard = this.line.next(news);
     heard.catch(() => undefined);
-    await this.ask(call, ...args);
-    const [result] = await Promise.race([heard, new Promise<readonly Value[]>((done) => { setTimeout(() => done([]), NEWS_AFTER_ANSWER); })]);
+    const answered = this.ask(call, ...args).then(() => new Promise<readonly Value[]>((done) => { setTimeout(() => done([]), NEWS_AFTER_ANSWER); }));
+    answered.catch(() => undefined);
+    const [result] = await Promise.race([heard, answered]);
     if (result === undefined) throw new Error("Chưa làm được việc này.");
     return dict(result);
   }
