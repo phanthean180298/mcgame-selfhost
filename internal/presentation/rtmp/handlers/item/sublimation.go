@@ -100,7 +100,7 @@ func (h *Handler) restrainCall(pet bool) func(*rtmp.RPCContext, []interface{}) (
 		if pet {
 			ask = "validateRestrainPet"
 		}
-		_ = ctx.Connection.SendCallback(ask, float64(it.ID), element, appitem.RestrainGold)
+		_ = ctx.Connection.SendCallback(ask, float64(it.ID), element)
 		return nil, nil
 	}
 }

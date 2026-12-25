@@ -39,6 +39,11 @@ func (h *Handler) MagicWeaponResolve(ctx *rtmp.RPCContext, args []interface{}) (
 	res, material, oldEquip, oldSID, err := h.mwService.ResolveMagicWeapon(ctx.Context, charID, itemID)
 	if err != nil {
 		h.logger.Warn("MW resolve failed", zap.Error(err))
+		if oldEquip != nil {
+			h.pushItemDelete(ctx, oldEquip.ID, oldSID)
+			h.pushItemUpdate(ctx, material)
+			return map[string]interface{}{"succ": false}, nil
+		}
 		return nil, err
 	}
 	if !res.Success {

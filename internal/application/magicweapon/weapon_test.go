@@ -25,8 +25,9 @@ const (
 
 type fakeItems struct {
 	domainitem.Repository
-	items map[int64]*domainitem.Item
-	next  int64
+	items  map[int64]*domainitem.Item
+	next   int64
+	refuse int
 }
 
 func (r *fakeItems) FindByID(_ context.Context, id int64) (*domainitem.Item, error) {
@@ -62,6 +63,9 @@ func (r *fakeItems) FindFirstEmptySlot(_ context.Context, _ int64, slot domainit
 }
 
 func (r *fakeItems) Create(_ context.Context, it *domainitem.Item) error {
+	if it.TemplateID == r.refuse {
+		return pkgerrors.ErrInventoryFull
+	}
 	r.next++
 	it.ID = 1000 + r.next
 	r.items[it.ID] = it
@@ -253,5 +257,27 @@ func TestResolveTurnsAStackOfBagsIntoStones(t *testing.T) {
 	}
 	if _, kept := repo.items[stoneID]; kept {
 		t.Fatal("the bags are still there")
+	}
+}
+
+func TestBagsComeBackWhenTheStonesCannotBeAdded(t *testing.T) {
+	s, repo, _ := newWeaponCase(t, 0, 4906, 7)
+	repo.refuse = domainmw.StoneRepair
+	_, returned, old, _, err := s.ResolveMagicWeapon(context.Background(), 1, stoneID)
+	if err == nil || returned == nil || old == nil || old.ID != stoneID || len(repo.items) != 1 {
+		t.Fatalf("returned %+v, old %+v, err %v, items %d", returned, old, err, len(repo.items))
+	}
+	if kept := repo.items[returned.ID]; kept == nil || kept.TemplateID != 4906 || kept.StackCount != 7 {
+		t.Fatalf("the bags are lost: %+v", kept)
+	}
+}
+
+func TestAcceptedResetReportsTheNewNumbers(t *testing.T) {
+	weapon := mainWeapon(weaponID, weaponTpl, 1, 800, 20)
+	s, _, _ := newWeaponCase(t, 0, domainmw.StoneRepair, 1, weapon)
+	s.pendingReset[1] = &PendingPropReset{ItemID: weaponID, NewMainPropNum1: 900, NewMainPropNum2: 30}
+	res, it, err := s.ApplyMWResetProp(context.Background(), 1)
+	if err != nil || res.MainPropNum1 != 900 || res.MainPropNum2 != 30 || numbers(it) != [2]float64{900, 30} {
+		t.Fatalf("result %+v, err %v", res, err)
 	}
 }

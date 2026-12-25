@@ -91,7 +91,7 @@ func (h *Handler) ApplyMWResetProp(ctx *rtmp.RPCContext, args []interface{}) (in
 		h.pushItemUpdate(ctx, item)
 	}
 	ctx.Connection.SendCallback("updateMWResetView", map[string]interface{}{
-		"itemId": res.ItemID,
+		"itemId": res.ItemID, "mainPropNum1": res.MainPropNum1, "mainPropNum2": res.MainPropNum2,
 	})
 	if res.WasEquipped {
 		if char := h.reloadChar(ctx.Context, charID); char != nil {

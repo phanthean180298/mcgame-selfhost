@@ -60,9 +60,11 @@ type ResetPropPreviewResult struct {
 }
 
 type ResetPropApplyResult struct {
-	Applied     bool
-	ItemID      int64
-	WasEquipped bool
+	Applied      bool
+	ItemID       int64
+	MainPropNum1 float64
+	MainPropNum2 float64
+	WasEquipped  bool
 }
 
 type QueryResetMaxResult struct {

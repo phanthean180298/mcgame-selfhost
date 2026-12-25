@@ -2,11 +2,14 @@
 
 // Dismantling: a main weapon returns 40% of the spirit points put into its levels and one repair or skill stone,
 // a sub weapon returns one repair stone,
-// and so does each gift bag that holds one sub weapon: the whole stack goes at once, as the panel says. The odds between the two stones are not in any source: even chances.
+// and so does each gift bag that holds one sub weapon: the whole stack goes at once, as the panel says.
+// When the stones cannot be added the bags come back under a new id, given next to the old one with the error.
+// The odds between the two stones are not in any source: even chances.
 package magicweapon
 
 import (
 	"context"
+	"errors"
 	"math/rand"
 
 	domainitem "mcgame-server/internal/domain/item"
@@ -32,7 +35,13 @@ func (s *Service) resolveBags(ctx context.Context, charID int64, bags *domainite
 	}
 	stone, err := s.itemService.AddItem(ctx, charID, domainmw.StoneRepair, domainitem.ItemTypeConsumable, count)
 	if err != nil {
-		return nil, nil, nil, 0, err
+		returned := *bags
+		returned.ID = 0
+		if backErr := s.itemRepo.Create(ctx, &returned); backErr != nil {
+			s.logger.Error("MW bags lost", zap.Int64("char_id", charID), zap.Int("bag_tid", bags.TemplateID), zap.Int("count", count), zap.Error(backErr))
+			return nil, nil, bags, sid, errors.Join(err, backErr)
+		}
+		return nil, &returned, bags, sid, err
 	}
 	s.logger.Info("MW bags resolved", zap.Int64("char_id", charID), zap.Int("bag_tid", bags.TemplateID), zap.Int("count", count))
 	return &ResolveResult{Success: true, MaterialType: stoneTableType, MaterialTID: domainmw.StoneRepair, StackNum: count}, stone, bags, sid, nil

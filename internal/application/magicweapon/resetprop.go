@@ -87,9 +87,11 @@ func (s *Service) ApplyMWResetProp(ctx context.Context, charID int64) (*ResetPro
 		zap.Int64("item_id", equip.ID))
 
 	return &ResetPropApplyResult{
-		Applied:     true,
-		ItemID:      equip.ID,
-		WasEquipped: domainmw.IsMainEquipped(equip),
+		Applied:      true,
+		ItemID:       equip.ID,
+		MainPropNum1: preview.NewMainPropNum1,
+		MainPropNum2: preview.NewMainPropNum2,
+		WasEquipped:  domainmw.IsMainEquipped(equip),
 	}, equip, nil
 }
 

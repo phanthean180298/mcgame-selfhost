@@ -2,6 +2,7 @@
 
 // Equipment star upgrade handlers (starOne, starAll, getStarNum).
 // Thăng Tinh Thạch (template 5) raises the star from 0 to 10, for the player's gear and for pet gear.
+// Gear already at the wanted star is still answered, or the client leaves its star buttons grey.
 // The rate is the one of the star aimed at, as the client shows it. A bound stone binds the gear.
 package item
 
@@ -17,7 +18,10 @@ import (
 	"go.uber.org/zap"
 )
 
-const starStoneItemTID = 5
+const (
+	starStoneItemTID = 5
+	starReached      = "Trang bị đã đạt mức sao này, không tốn Thăng Tinh Thạch."
+)
 
 func (h *Handler) GetStarNum(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
 	if len(args) < 1 {
@@ -82,8 +86,12 @@ func (h *Handler) raiseStar(ctx *rtmp.RPCContext, characterID, gearID, stoneID i
 	}
 	gear := h.starGear(ctx, characterID, gearID)
 	stone := h.featherItem(ctx, characterID, craftMaterialRef{idx: stoneID})
-	if gear == nil || stone == nil || stone.TemplateID != starStoneItemTID || gear.StarLevel >= appitem.StarMax || (target > 0 && gear.StarLevel >= target) {
+	if gear == nil || stone == nil || stone.TemplateID != starStoneItemTID {
 		return nil, nil
+	}
+	if gear.StarLevel >= appitem.StarMax || (target > 0 && gear.StarLevel >= target) {
+		_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", starReached)
+		return starAnswer(gearID, stoneID, stone.StackCount, gear.StarLevel, false), nil
 	}
 	lucky, bound := h.hasStarLuck(ctx, characterID), stone.IsBound
 	star, used, won := gear.StarLevel, 0, false
@@ -112,7 +120,11 @@ func (h *Handler) raiseStar(ctx *rtmp.RPCContext, characterID, gearID, stoneID i
 	}
 	h.logger.Info("equipment star", zap.Int64("character_id", characterID), zap.Int64("equipment_id", gearID),
 		zap.Int("old_star", gear.StarLevel), zap.Int("star", star), zap.Int("used", used), zap.Bool("lucky", lucky))
+	return starAnswer(gearID, stoneID, left.StackCount, star, won), nil
+}
+
+func starAnswer(gearID, stoneID int64, stonesLeft, star int, won bool) map[string]interface{} {
 	return map[string]interface{}{
-		"equSlotId": float64(gearID), "starSlotId": float64(stoneID), "num": float64(left.StackCount), "starNum": star, "flag": won,
-	}, nil
+		"equSlotId": float64(gearID), "starSlotId": float64(stoneID), "num": float64(stonesLeft), "starNum": star, "flag": won,
+	}
 }

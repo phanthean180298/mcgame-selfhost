@@ -225,6 +225,14 @@ func TestStarAllStopsAtTheTarget(t *testing.T) {
 	}
 }
 
+func TestStarAtTheTargetIsAnsweredForFree(t *testing.T) {
+	c := newGearCase(t, gearTestItem(17, 4), 5)
+	answer := c.call(t, c.handler.StarAll, float64(5), float64(gearTestID), float64(4), float64(5))
+	if answer == nil || answer["starNum"] != 4 || answer["flag"] != false || answer["num"] != float64(50) || c.item(5).StackCount != 50 {
+		t.Fatalf("answer %+v, stones %d", answer, c.item(5).StackCount)
+	}
+}
+
 func TestGemBindsAndRemovalCostsGold(t *testing.T) {
 	gear := gearTestItem(17, 0)
 	gear.IsBound = false

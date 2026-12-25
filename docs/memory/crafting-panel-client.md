@@ -71,11 +71,13 @@ The shown rate is computed by the client: 20% a piece, 6% a piece for purple plu
 | Đổi chất lượng | `petEquModPre(gear, item)`, then `surePetEquModPre(1 or -1)` | `{f, i, ii, n, oldIns, newIns}`, then `{f: "sure", n: item object}` |
 | Th.hoa TB Pet, Đổi khắc chế | `sublimePetEquip`, `restrainPetEquip`, callback `validateRestrainPet`, then `onValidateRestrainPet` | as in Cải tạo |
 
-## Faults found (25 Dec 2026)
+## Faults found and fixed (25 Dec 2026)
 
-1. `updateMWResetView` is sent with `itemId` only (`handlers/magicweapon/resetprop.go`): after "Tái lập" is accepted, the current numbers show 0 until the weapon is put in again. The saved numbers are right.
-2. `validateRestrain` and `validateRestrainPet` are sent with three values, but the client functions take two (`handlers/item/sublimation.go`). A real Flash player refuses such a call, so the question to buy Bụi Ma Pháp for 5 gold would not open; the H5 demo runs on JavaScript, which should ignore the extra value.
-3. `starAll` answers null when the gear already has the chosen highest star (`handlers/item/star.go`). The client then leaves both star buttons grey until another item is put in. Applies to player and pet gear.
-4. "Tự mua" of Bụi Vô Hạn does nothing: `onValidateSublime` and `onValidateSublimePet` have no handler, because no source gives the price.
-5. Repairing a magic weapon never has anything to do, because no durability is lost (Phan's decision). The server refuses without a message and keeps the stone.
-6. `resolveBags` (`application/magicweapon/resolve.go`) deletes the bags before the stones are added; if adding fails, the bags are lost.
+1. `updateMWResetView` now carries `mainPropNum1` and `mainPropNum2`; without them the panel showed 0 after "Tái lập".
+2. `validateRestrain` and `validateRestrainPet` are sent with the two values the client functions take, not three.
+3. `starAll` answers with `flag` false and the current star when the gear already has the chosen star; null left the star buttons grey.
+4. Sub weapon bags come back, under a new id, when the repair stones cannot be added.
+
+Still open: "Tự mua" of Bụi Vô Hạn does nothing (`onValidateSublime`, `onValidateSublimePet` have no handler), because no source gives the price.
+
+Not a fault: repairing a magic weapon never has anything to do, because no durability is lost (Phan's decision).
