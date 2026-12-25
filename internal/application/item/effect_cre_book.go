@@ -1,7 +1,5 @@
 // Open-sourced by BaoLT
 
-// Books that give a pet. A locked book gives a locked pet.
-
 package item
 
 import (
@@ -10,14 +8,9 @@ import (
 
 	"mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
-	domainpet "mcgame-server/internal/domain/pet"
 	"mcgame-server/internal/gamedata/models"
 	pkgerrors "mcgame-server/pkg/errors"
 )
-
-type lockedPetContractService interface {
-	ContractLockedPets(ctx context.Context, charID int64, templateIDs []int) ([]*domainpet.Pet, error)
-}
 
 type creBookEffectHandler struct {
 	itemService *Service
@@ -36,15 +29,7 @@ func (h *creBookEffectHandler) Apply(ctx context.Context, uctx *UseContext, char
 	result := NewEffectResult()
 
 	if h.itemService != nil && h.itemService.petService != nil {
-		contract := h.itemService.petService.ContractPets
-		if it.IsBound {
-			locked, ok := h.itemService.petService.(lockedPetContractService)
-			if !ok {
-				return nil, pkgerrors.ErrSystemError
-			}
-			contract = locked.ContractLockedPets
-		}
-		pets, err := contract(ctx, char.ID, []int{creatureID})
+		pets, err := h.itemService.petService.ContractPets(ctx, char.ID, []int{creatureID})
 		if err != nil {
 			return nil, err
 		}

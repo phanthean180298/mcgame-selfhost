@@ -117,15 +117,11 @@ func TestLearnSkillFromBook_LockedBookLocksTheFreePet(t *testing.T) {
 	}
 }
 
-func TestContractLockedPets_SavesTheLock(t *testing.T) {
+func TestContractPets_TakesOverTheLockOfTheItem(t *testing.T) {
 	service, pets, _ := lockTestService(t, false, &character.Character{ID: 1, PetMaxNum: 10})
 	for _, locked := range []bool{true, false} {
-		contract := service.ContractPets
-		if locked {
-			contract = service.ContractLockedPets
-		}
 		delete(pets.pets, 0)
-		got, err := contract(context.Background(), 1, []int{1001})
+		got, err := service.ContractPets(domainpet.FromItem(context.Background(), locked), 1, []int{1001})
 		if err != nil {
 			t.Fatal(err)
 		}

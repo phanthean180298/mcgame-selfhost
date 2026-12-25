@@ -202,12 +202,13 @@ func (h *Handler) grantChoice(ctx *rtmp.RPCContext, characterID int64, choice *a
 		return nil
 	}
 
+	petCtx := domainpet.FromItem(ctx.Context, isBound)
 	var pets []*domainpet.Pet
 	var err error
 	if choice.Quality > 0 {
-		pets, err = h.itemService.GetPetService().ContractPetsWithQuality(ctx.Context, characterID, []int{choice.ID}, choice.Quality)
+		pets, err = h.itemService.GetPetService().ContractPetsWithQuality(petCtx, characterID, []int{choice.ID}, choice.Quality)
 	} else {
-		pets, err = h.itemService.GetPetService().ContractPets(ctx.Context, characterID, []int{choice.ID})
+		pets, err = h.itemService.GetPetService().ContractPets(petCtx, characterID, []int{choice.ID})
 	}
 	if err != nil {
 		return err

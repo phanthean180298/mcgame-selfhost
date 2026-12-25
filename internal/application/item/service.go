@@ -1145,6 +1145,7 @@ func (s *Service) applyItemEffect(ctx context.Context, uctx *UseContext, char *c
 		return nil, pkgerrors.ErrCannotUseItem
 	}
 
+	ctx = domainpet.FromItem(ctx, it != nil && it.IsBound)
 	itemType := int(tpl.Type)
 	if handler, ok := s.typeHandlers[itemType]; ok {
 		return handler.Apply(ctx, uctx, char, it, tpl)
