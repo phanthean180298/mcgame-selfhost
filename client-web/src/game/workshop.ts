@@ -2,6 +2,7 @@
 import type { Value } from "../net/channel.ts";
 import { dict, type Dict } from "./battle.ts";
 import type { Charge, MagicRow } from "./workshopMagic.ts";
+import type { LifeBook } from "./lifeSkill.ts";
 import type { PetRow } from "./workshopPet.ts";
 import type { FeatherRow, FormulaRow, WingRow } from "./workshopWing.ts";
 import { Places, type Owned, type Things } from "./items.ts";
@@ -23,6 +24,7 @@ export interface Craft {
   readonly wings: Readonly<Record<string, WingRow>>;
   readonly feathers: Readonly<Record<string, FeatherRow>>;
   readonly formulas: Readonly<Record<string, FormulaRow>>;
+  readonly life: LifeBook;
   readonly guides: Readonly<Record<GuideName, string>>;
 }
 

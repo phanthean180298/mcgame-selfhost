@@ -1,0 +1,11 @@
+.workshop.life[style*="width: 384px"] .tabs { width: auto; }
+.workshop.life[style*="width: 384px"] .tabs button { flex: none; width: 82px; font-size: 11px; }
+.life .work-page > .work-center { font-size: 11.5px; }
+.life .work-class { width: 100%; }
+.life .work-line:disabled { cursor: default; opacity: 0.7; }
+.work-unknown { font-size: 11.5px; line-height: 1.35; text-align: center; }
+.life .area > .soft { font-size: 10.5px; line-height: 1.2; }
+.work-bar { overflow: hidden; border-radius: 5px; background: #06222e99; text-align: center; }
+.work-bar i { position: absolute; inset: 0; background: linear-gradient(#ffdf71, #d98e1f); transform-origin: left; animation: work-bar 2s linear infinite; }
+.work-bar span { position: relative; color: #fff; font: 800 11.5px/26px "Nunito", sans-serif; text-shadow: 0 1px 2px #06222e, 0 0 3px #06222e; }
+@keyframes work-bar { from { transform: scaleX(0); } }

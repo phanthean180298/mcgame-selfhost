@@ -13,6 +13,7 @@ import { GroupPanel } from "./ui/groupPanel.ts";
 import { HeroPanel } from "./ui/heroPanel.ts";
 import { HelpPanel } from "./ui/helpPanel.ts";
 import { showMapBar } from "./ui/mapBar.ts";
+import { LifePanel } from "./ui/lifePanel.ts";
 import { MapPanel } from "./ui/mapPanel.ts";
 import { OfflinePanel } from "./ui/offlinePanel.ts";
 import { PetPanel } from "./ui/petPanel.ts";
@@ -82,8 +83,9 @@ signInForm(ui, async (user, pass, force) => {
     host.addEventListener("pointerdown", () => { if (!fight.fighting) auto.held(); });
     ui.addEventListener("pointerdown", () => auto.touched());
     const workshop = new WorkshopPanel(session, ui, place.tell);
+    const life = new LifePanel(session, ui, place.tell);
     const [farm, offline] = [new FarmPanel(session, ui, place.tell), new OfflinePanel(session, ui, place.tell)];
-    showSideMenu(ui, { "Chế tạo": () => workshop.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => auto.toggle() }, place.tell);
+    showSideMenu(ui, { "Chế tạo": () => workshop.toggle(), "Sản xuất": () => life.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => auto.toggle() }, place.tell);
     showChat(ui, session, place.tell);
     new QuickBar(session, fight, ui, place.tell);
     watchTrays(ui, (trays) => { scene.trays = trays; });

@@ -26,6 +26,8 @@ Thần khí: thăng cấp, phân giải (cả túi thần khí phụ), sửa ch�
 
 Cánh (bản gốc là cửa sổ riêng `WingFuncPanel`, ở đây là tab cuối): dung hợp thường và cao cấp, tái thiết lập thuộc tính, đổi khóa, đục lỗ, thăng tinh, thăng cấp lông vũ, khảm và bỏ lông vũ, dung hợp lông vũ.
 
+Kỹ năng sống (nút "Sản xuất" ở menu phải, `src/game/lifeSkill.ts`, `src/ui/lifePanel.ts`): nấu ăn và chế thuốc, cấp 1 đến 7, làm một hoặc làm hết. Công thức cấp 8 không có nguyên liệu trong dữ liệu, bản gốc cũng không hiện.
+
 ## Chưa có
 
 Thăng cấp cánh (Linh Vũ, đổi hình dạng): server cũng chưa có `newWingAdvanced`, `changeWingRes`, `buyCritItem`. Trong T.bị pet: thăng hoa, đổi khắc chế. Trong Cải tạo: thăng cấp, chữ ký, đổi nguyên tố, đổi khóa, phân giải, đổi chất lượng, thăng hoa, đổi khắc chế. Các mục này hiện mờ và báo "chưa có trong bản mới".
@@ -47,6 +49,8 @@ Thăng cấp cánh (Linh Vũ, đổi hình dạng): server cũng chưa có `newW
 
 - Số của cánh trong `src/game/workshopWing.ts` chép từ `internal/application/item/wing.go`, `feather.go` và `refine.go`. Lỗ lẻ dành cho nhân vật, lỗ chẵn cho pet.
 - `wingJoin` chỉ trả đúng/sai: nếu sai mà cánh phụ còn đủ thì là server từ chối, nếu cánh phụ mất thì là dung hợp thất bại.
+- `newCook` và `newMedicine` trả `true` hoặc `null`, client đọc cả hai thành rỗng. Thành công được nhận ra nhờ `onUpdateLifeDex` mà server gửi trước câu trả lời.
+- Nguyên liệu khóa làm thành phẩm khóa. "Tự đặt" chỉ lấy ô không khóa khi cả ba nguyên liệu đều có ô không khóa.
 
 ## Kiểm tra
 

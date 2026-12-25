@@ -4,6 +4,7 @@ import { join } from "node:path";
 import type { Craft, GearRow, Recipe } from "../../src/game/workshop.ts";
 import type { Charge, MagicRow } from "../../src/game/workshopMagic.ts";
 import type { PetRow } from "../../src/game/workshopPet.ts";
+import { TOP_LEVEL, type Dish } from "../../src/game/lifeSkill.ts";
 import type { FeatherRow, FormulaRow, WingRow } from "../../src/game/workshopWing.ts";
 import { ROOT, rowsOf, type Row } from "./names.ts";
 
@@ -37,6 +38,17 @@ const wingOf = (row: Row): WingRow => [count(row.mainPropNum1), count(row.mainPr
 const featherOf = (row: Row): FeatherRow => [count(row.type), count(row.color), Math.max(0, count(row.nextJewelTid)), [row.i1, row.i2, row.i3].map(count).filter((prop) => prop > 0)];
 const formulaOf = (row: Row): FormulaRow => [count(row.nextJewelTid), count(row.i1), count(row.i2)];
 
+const [COOK_BOOK, MEDICINE_BOOK] = ["21", "22"];
+/** The names say "how to cook" and "formula of" before every dish. */
+const TEACHES = /^(Sách Dạy Nấu|Công Thức) /;
+function dishesOf(book: string): readonly Dish[] {
+  const things = new Map(rowsOf("TBL_ITEM_TEMPLATE").map((row) => [row.id!, row]));
+  return rowsOf("TBL_SKILL").filter(({ type, level }) => type === book && count(level) <= TOP_LEVEL).map((row): Dish => {
+    const { i1, n1, i2, n2, i3, n3 } = things.get(row.useItemId!)!;
+    return [count(row.id), row.name!.replace(TEACHES, ""), count(row.level), count(row.useItemId), Math.max(0, count(row.useItemType)), [[count(i1), count(n1)], [count(i2), count(n2)], [count(i3), count(n3)]]];
+  }).sort((one, two) => one[0] - two[0]);
+}
+
 function guidesOf(): Craft["guides"] {
   const words = readFileSync(join(ROOT, "docs/client/config/Language.as"), "utf8");
   const read = (list: string, at: number): string => {
@@ -55,6 +67,6 @@ export function packGear(save: (name: string, words: string) => void): void {
   const all: Craft = { recipes: recipes.sort((one, two) => one[3] - two[3]), gems: Object.fromEntries(gems), gear: Object.fromEntries(gear.map((row) => [row.id!, rowOf(row)])), pet: Object.fromEntries(rowsOf("TBL_EQUIPT_TEMPLATE").filter(({ kind }) => kind === PET_KIND).map((row) => [row.id!, petOf(row)])),
     magic: Object.fromEntries(rowsOf("TBL_EQUIPT_TEMPLATE").filter(({ kind }) => kind === MAGIC_KIND).map((row) => [row.id!, magicOf(row)])), charges: chargesOf(),
     wings: Object.fromEntries(rowsOf("TBL_EQUIPT_TEMPLATE").filter(({ kind }) => kind === WING_KIND).map((row) => [row.id!, wingOf(row)])),
-    feathers: Object.fromEntries(feathers.filter(({ type }) => type !== FORMULA).map((row) => [row.id!, featherOf(row)])), formulas: Object.fromEntries(feathers.filter(({ type }) => type === FORMULA).map((row) => [row.id!, formulaOf(row)])), guides: guidesOf() };
+    feathers: Object.fromEntries(feathers.filter(({ type }) => type !== FORMULA).map((row) => [row.id!, featherOf(row)])), formulas: Object.fromEntries(feathers.filter(({ type }) => type === FORMULA).map((row) => [row.id!, formulaOf(row)])), life: { cook: dishesOf(COOK_BOOK), medicine: dishesOf(MEDICINE_BOOK) }, guides: guidesOf() };
   save("data/workshop.json", JSON.stringify(all));
 }
