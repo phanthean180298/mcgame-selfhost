@@ -37,6 +37,8 @@ const MOST_PAGES = 6;
 /** The mark of a plain blow. The skill table of this copy names no other effect. */
 const EFFECT_CODES = [...new Set(Object.values(EFFECTS).map(({ look }) => look))];
 const PLAYERS = ["2050070", "2050080"].flatMap((kind) => Array.from({ length: 12 }, (_, index) => `${kind}${String(index + 1).padStart(6, "0")}`));
+/** Figures of shape cards that no table names: lollipop, tablets, phones and students. The server has the same numbers in shape_cards.go. */
+const SHAPES = ["001000", "200046", "200047", "200048", "200049", "200042", "200043"].map((number) => `2060100${number}`);
 const save = (name: string, data: string | Buffer): void => {
   mkdirSync(dirname(join(OUT, name)), { recursive: true });
   writeFileSync(join(OUT, name), data);
@@ -358,6 +360,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   const codes = new Set([
     ...PLAYERS,
     ...EFFECT_CODES,
+    ...SHAPES,
     ...rowsOf("TBL_NPC").filter(({ posMapId }) => !only || ids.has(posMapId!)).map(({ resCode }) => resCode!),
     ...rowsOf("TBL_SCENEITEM_TEMPLATE").filter(({ id }) => things.has(id)).map(({ resCode }) => resCode!),
     ...rowsOf("TBL_CREATURE").filter(({ id }) => !only || roaming.has(id)).map(({ resCode }) => resCode!),

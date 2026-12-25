@@ -95,6 +95,9 @@ func (h *Handler) UseItem(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 	if response, handled := h.useReturnCharm(ctx, char, it); handled {
 		return response, nil
 	}
+	if response, handled := h.useShapeCard(ctx, char, it); handled {
+		return response, nil
+	}
 
 	oldSID := it.CalculateSID()
 
