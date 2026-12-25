@@ -308,8 +308,16 @@ export class Session {
     const { f, rf, n } = dict(await Promise.race([this.line.ask("petBook", pet, book), late()]));
     if (Number(f) === 1 && rf !== true) throw new Error("Pet đã biết chiêu này hoặc chiêu cùng loại, hoặc không còn ô trống.");
     if (Number(f) !== 1) throw new Error("Pet này không học được sách này.");
-    this.keepThings(n === undefined || Number(n) > 0 ? CHANGES.onUpChaSlotStackNum!(this.things, book, Number(n ?? 1)) : CHANGES.onDelCharactorSlot!(this.things, book));
+    this.left(book, Number(n ?? 1));
     return "Pet đã học chiêu mới.";
+  }
+  private left(thing: number, count: number): void {
+    this.keepThings(count > 0 ? CHANGES.onUpChaSlotStackNum!(this.things, thing, count) : CHANGES.onDelCharactorSlot!(this.things, thing));
+  }
+  /** The server takes a medicine in a fight without a word about the bag. */
+  tookMedicine(thing: number): void {
+    const pile = this.things.get(thing);
+    if (pile) this.left(thing, pile.count - 1);
   }
   /** The pet is gone for good. Precious ones need the second password. */
   freePet(pet: number, second = ""): Promise<void> { return this.act("delPetByClient", pet, ...(second ? [md5(second)] : [])); }

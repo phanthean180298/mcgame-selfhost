@@ -14,6 +14,15 @@ const HEALINGS = ["Hồi phục nhân vật", "Hồi phục pet", "Hồi phục 
 const KILL = 2;
 const MARKS: Readonly<Record<number, readonly [string, string]>> = { [QuestState.done]: ["?", "Trả"], [QuestState.open]: ["!", "Nhận"], [QuestState.taken]: ["…", "Đang làm"] };
 
+/** Few players read the story, so only its first lines show. A press shows the rest. */
+function story(words: string): HTMLElement {
+  const text = make("button", "story", words);
+  text.type = "button";
+  text.ariaExpanded = "false";
+  text.addEventListener("click", () => { text.ariaExpanded = String(text.ariaExpanded !== "true"); });
+  return text;
+}
+
 export class Conversation implements TalkEvents {
   private box: HTMLElement | undefined;
   /** Grows with every window, so a slow answer never opens over a newer one. */
@@ -65,7 +74,7 @@ export class Conversation implements TalkEvents {
           ...(info && quest.state !== QuestState.done ? [part("Việc cần làm", make("p", "", info))] : []),
           ...(needs.length > 0 ? [part("Cần có", ...needs.map((need) => thing(need, need[3] === KILL ? "Đánh bại " : "")))] : []),
           ...(row ? rewards(row) : []),
-          make("div", "row", button("Quay lại", "plain", () => this.open(talk)), ...(act ? [act] : [])),
+          make("div", "row deeds", button("Quay lại", "plain", () => this.open(talk)), ...(act ? [act] : [])),
         ],
       };
     });
@@ -93,7 +102,7 @@ export class Conversation implements TalkEvents {
       this.close();
       const face = make("img");
       Object.assign(face, { src: `/art/icons/${icon}`, alt: "", width: 64, height: 64 });
-      const box = panel(title || "Trò chuyện", () => this.close(), make("div", "talk-words", ...(icon ? [face] : []), make("p", "", words || "Ngươi cần gì?")), make("div", "talk-lines", ...lines));
+      const box = panel(title || "Trò chuyện", () => this.close(), make("div", "talk-words", ...(icon ? [face] : []), story(words || "Ngươi cần gì?")), make("div", "talk-lines", ...lines));
       box.classList.add("talk");
       this.box = box;
       this.ui.append(box);

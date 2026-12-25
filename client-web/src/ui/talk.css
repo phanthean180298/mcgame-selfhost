@@ -1,10 +1,19 @@
-.talk { display: flex; flex-direction: column; width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+.talk { display: flex; flex-direction: column; width: min(330px, calc(100vw - 24px)); min-height: min(400px, calc(100dvh - 24px)); max-height: calc(100dvh - 24px); }
 .talk > header { flex: none; }
 .talk p, .talk h3 { margin: 0; }
-.talk-words { display: flex; flex: none; gap: 12px; align-items: flex-start; max-height: 32dvh; margin-bottom: 10px; overflow: auto; }
+.talk-words { display: flex; flex: none; gap: 10px; align-items: flex-start; max-height: 40dvh; margin-bottom: 8px; overflow: auto; }
 .talk-words img { flex: none; border: 1.5px solid var(--panel-rim); border-radius: var(--r-box); background: var(--well); object-fit: contain; }
-.talk-words p { white-space: pre-line; }
-.talk-lines { display: grid; gap: 6px; overflow: auto; }
+.talk-words img { width: 48px; height: 48px; }
+/* The story is the least read part: small, soft, and cut after four lines until it is pressed. */
+.story { flex: 1; min-width: 0; display: -webkit-box; overflow: hidden; padding: 0; border: 0; background: none; color: var(--words-soft); font: 600 12px/1.4 "Nunito", sans-serif; text-align: left; white-space: pre-line; cursor: pointer; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.story[aria-expanded="true"] { -webkit-line-clamp: none; }
+.talk-lines { display: flex; flex: 1; flex-direction: column; gap: 6px; min-height: 0; overflow: auto; }
+.talk-line, .talk-lines > .well { flex: none; }
+/* The buttons stay in sight while a long list moves behind them. */
+.talk .deeds { position: sticky; bottom: 0; flex: none; margin-top: auto; padding-top: 6px; }
+.talk .deeds .btn { flex: 1; padding: 0 8px; white-space: nowrap; }
+.talk h2 { font-size: 17px; line-height: 1.15; }
+.talk h2::before, .talk h2::after { display: none; }
 .talk-line { display: flex; align-items: center; gap: 10px; min-height: var(--touch); padding: 6px 12px; border: 1.5px solid var(--slot-rim); border-radius: var(--r-box); background: var(--well); color: var(--words); font: inherit; text-align: left; cursor: pointer; }
 .talk-line:hover { border-color: var(--panel-rim); }
 .talk-line b { width: 14px; color: var(--words-title); font-size: 20px; font-weight: 900; line-height: 1; text-align: center; }

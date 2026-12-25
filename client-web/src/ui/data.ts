@@ -1,4 +1,5 @@
 /** The prepared texts of the game: people, quests and roads. */
+import type { Potions } from "../game/aids.ts";
 import type { Ways } from "../game/quests.ts";
 import type { Sales, Shops } from "../game/shop.ts";
 import type { Family } from "../game/skills.ts";
@@ -40,6 +41,8 @@ export const skillBook = async (hero: number): Promise<readonly Family[]> => (aw
 /** The experience of every level, added up. */
 export const petLevels = async (): Promise<readonly number[]> => (await read("petLevels")) as readonly number[];
 export const levels = async (): Promise<readonly number[]> => (await read("levels")) as readonly number[];
+/** What every medicine gives back in a fight. */
+export const potions = async (): Promise<Potions> => (await read("potions")) as Potions;
 export const shops = async (): Promise<Shops> => (await read("shops")) as Shops;
 export const sales = async (): Promise<Sales> => (await read("sales")) as Sales;
 export const roads = async (): Promise<Roads> => (await read("roads")) as Roads;

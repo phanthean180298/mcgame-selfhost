@@ -1,6 +1,12 @@
 /** Runs a fight: asks the player for orders, sends them, plays the answer, and shows what the fight brought. */
-import { askRevive, BattleBar, type Plain } from "./ui/battle.ts";
+import { askRevive, BattleBar, type Choice, type Plain } from "./ui/battle.ts";
+import { number, potions } from "./ui/data.ts";
 import { wordsOf } from "./ui/dom.ts";
+import { see } from "./ui/itemView.ts";
+import { portraitOf } from "./world/look.ts";
+import { medicines, reserves, type Potions } from "./game/aids.ts";
+import { numberOf } from "./game/hero.ts";
+import { idOf, looksOf, nameOf, skillPlaces, whyNotFight } from "./game/pets.ts";
 import type { Arena } from "./world/arena.ts";
 import type { Scene } from "./world/scene.ts";
 import { Action, anyEnemy, isOurs, mayAim, NOBODY, type Fighter, type Opening, type Order, type Script, type Skill, type Standing } from "./game/battle.ts";
@@ -17,6 +23,9 @@ interface Words { readonly skills: Readonly<Record<string, SkillRow>>; readonly 
 const NO_WORDS: Words = { skills: {}, states: {} };
 /** What an actor does when the automatic mode is on: the last order given by hand. */
 type Habit = Pick<Order, "action" | "id" | "level">;
+const DRINK = 7;
+const STAY: Order = { tid: NOBODY, action: Action.defend, id: NOBODY, level: NOBODY };
+interface Drink { readonly place: number; readonly thing: number }
 const PLAIN_BLOW: Habit = { action: Action.attack, id: NOBODY, level: NOBODY };
 
 export async function loadWords(): Promise<Words> {
@@ -37,11 +46,14 @@ export class Fight implements FightEvents {
   private actor: Fighter | undefined;
   private aiming: Skill | "catch" | undefined;
   private auto = false;
+  private medicine: Potions = {};
+  private drinks: readonly Drink[] = [];
   private timer = 0;
   private readonly habits = new Map<Fighter["kind"], Habit>();
 
   constructor(private readonly session: Session, private readonly scene: Scene, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
     loadWords().then((words) => { this.words = words; }, (error: unknown) => console.warn(wordsOf(error)));
+    potions().then((all) => { this.medicine = all; }, (error: unknown) => console.warn(wordsOf(error)));
   }
 
   start(opening: Opening): void {
@@ -60,6 +72,7 @@ export class Fight implements FightEvents {
     const { arena } = this;
     if (!arena) return;
     this.rest();
+    this.countDrinks(script);
     arena.run(script).then(() => {
       if (this.arena !== arena) return undefined;
       if (script.ended) return this.finish(arena);
@@ -75,11 +88,12 @@ export class Fight implements FightEvents {
   }
   private newRound(): void {
     this.orders = [];
+    this.drinks = [];
     const [hero, pet] = [this.mine("hero"), this.mine("pet")];
     if (!hero && !pet) return;
     this.countDown(THINKING);
     if (hero) return this.ask(hero.about);
-    this.orders = [{ tid: NOBODY, action: Action.defend, id: NOBODY, level: NOBODY }];
+    this.orders = [STAY];
     this.ask(pet!.about);
   }
   private ask(actor: Fighter): void {
@@ -91,7 +105,8 @@ export class Fight implements FightEvents {
     if (this.auto) setTimeout(() => { if (this.auto && this.actor === actor) this.repeat(actor); }, AUTO_PAUSE);
   }
   private skillsOf(actor: Fighter): readonly Skill[] {
-    const learned: readonly Learned[] = actor.kind === "hero" ? this.session.learned : this.session.petLearned;
+    const pet = actor.kind === "pet" ? this.session.pets.get(Number(actor.id)) : undefined;
+    const learned: readonly Learned[] = actor.kind === "hero" ? this.session.learned : pet ? skillPlaces(pet).filter((id) => id > 0).map((id) => ({ id, level: 1 })) : this.session.petLearned;
     return learned.flatMap(({ id, level }) => {
       const row = this.words.skills[id];
       return row && row[2] === USABLE ? [{ id, level, name: row[0], icon: row[1] ? `/art/icons/${row[1]}` : "", target: row[3], mp: row[4] }] : [];
@@ -108,6 +123,8 @@ export class Fight implements FightEvents {
     this.bar?.ask(`${skill.name}: chọn mục tiêu`, skill.id);
   }
   private plain(action: Plain): void {
+    if (action === "item") return void this.offerMedicines().catch((error: unknown) => this.tell(wordsOf(error)));
+    if (action === "pet") return this.offerPets();
     if (action === "catch") {
       this.aiming = "catch";
       this.bar?.ask("Chọn quái muốn bắt");
@@ -115,6 +132,55 @@ export class Fight implements FightEvents {
     }
     const tid = action === "attack" ? anyEnemy(this.all, this.guest) : NOBODY;
     this.order({ tid, action: Action[action], id: action === "escape" ? 0 : NOBODY, level: NOBODY });
+  }
+  private async offerMedicines(): Promise<void> {
+    const { actor, session } = this;
+    if (!actor) return;
+    const level = numberOf(session.self, "level");
+    const taken = this.orders.length > 0 ? this.drinks : [];
+    const all = await Promise.all(medicines(session.things, this.medicine, level).map(async ({ thing, life, mana }): Promise<Choice> => {
+      const { item, row } = await see(thing);
+      const left = thing.count - taken.filter((one) => one.thing === thing.id).length;
+      const note = row[3] > level ? `Cấp ${row[3]}` : life > 0 ? `+${number.format(life)} HP` : `+${number.format(mana)} MP`;
+      return { ...item, count: left, note, barred: row[3] > level || left < 1, choose: () => this.drink(thing.id) };
+    }));
+    if (this.actor !== actor) return;
+    this.aiming = undefined;
+    this.arena?.mark([]);
+    this.bar?.offer(all.length > 0 ? "Chọn thuốc để dùng" : "Trong túi không có thuốc dùng được trong trận", all, () => this.ask(actor));
+  }
+  private drink(thing: number): void {
+    const { actor } = this;
+    if (!actor) return;
+    this.drinks = [...this.drinks, { place: actor.place, thing }];
+    this.order({ tid: actor.place, action: Action.item, id: thing, level: NOBODY });
+  }
+  /** The bag is counted down only when the medicine really worked. */
+  private countDrinks({ rounds }: Script): void {
+    for (const { place, thing } of this.drinks) {
+      const worked = rounds.flat().some(({ from, to, act, target }) => act === DRINK && from === place && to === place && (Number(target.rHp ?? 0) > 0 || Number(target.rMp ?? 0) > 0));
+      if (worked) this.session.tookMedicine(thing);
+    }
+    this.drinks = [];
+  }
+  private offerPets(): void {
+    const { actor, session } = this;
+    if (!actor) return;
+    const [level, now] = [numberOf(session.self, "level"), this.mine("pet")];
+    const choices = reserves(session.pets).map((pet): Choice => ({
+      name: nameOf(pet), note: `Cấp ${numberOf(pet, "level")}`, picture: portraitOf(String(looksOf(pet).iconCode ?? "")) ?? "", quality: "common", count: 1,
+      barred: whyNotFight(pet, level) !== "", choose: () => this.swap(idOf(pet)),
+    }));
+    this.aiming = undefined;
+    this.arena?.mark([]);
+    this.bar?.offer(choices.length > 0 ? (now ? "Chọn pet vào thay" : "Chọn pet ra trận") : "Không có pet nào khác để ra trận", choices, () => this.ask(actor));
+  }
+  /** The pet on the field leaves in this round, so it only stands by. The server still waits for a word for it. */
+  private swap(pet: number): void {
+    if (!this.actor) return;
+    this.actor = undefined;
+    this.orders = [...this.orders, { tid: NOBODY, action: Action.pet, id: pet, level: NOBODY }, ...(this.mine("pet") ? [STAY] : [])];
+    this.send();
   }
   private pick(place: number): void {
     const { actor, aiming } = this;

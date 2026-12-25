@@ -42,5 +42,13 @@ export const isFighting = (pet: Pet): boolean => numberOf(pet, "state") === PetS
 /** The fighting pet first, then the strongest. */
 export const inOrder = (all: Pets): readonly Pet[] =>
   [...all.values()].sort((one, two) => Number(isFighting(two)) - Number(isFighting(one)) || numberOf(two, "level") - numberOf(one, "level") || idOf(one) - idOf(two));
+const LEVELS_ABOVE = 5;
+/** Why a pet may not fight beside a character of this level, or nothing. The same two rules as in the original. */
+export function whyNotFight(pet: Pet, level: number): string {
+  const needed = numberOf(looksOf(pet), "useLv");
+  if (needed > level) return `Bạn cần đạt cấp ${needed} để cho pet này đấu.`;
+  return numberOf(pet, "level") - LEVELS_ABOVE > level ? `Pet cao hơn bạn quá ${LEVELS_ABOVE} cấp nên chưa đấu được.` : "";
+}
+export const nameOf = (pet: Pet): string => String(pet.petName ?? looksOf(pet).name ?? "Pet");
 /** What stands in every skill place: a skill number, 0 for empty, or CLOSED. */
 export const skillPlaces = (pet: Pet): readonly number[] => Array.from({ length: PLACES }, (_, index) => Number(pet[`skill${index + 1}`] ?? CLOSED));

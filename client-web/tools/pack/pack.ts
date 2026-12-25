@@ -209,6 +209,7 @@ function packItems(): readonly string[] {
     }
     for (const [file, items] of files) save(`data/items/${letter}${file}.json`, JSON.stringify(items));
   }
+  packPotions();
   const predef = readFileSync(join(ROOT, "docs/client/predef/GamePredef.as"), "utf8");
   const levelsOf = (name: string): readonly number[] => {
     const levels: number[] = [];
@@ -218,6 +219,15 @@ function packItems(): readonly string[] {
   save("data/levels.json", JSON.stringify(levelsOf("PLAYER_LEVEL_EXP")));
   save("data/petLevels.json", JSON.stringify(levelsOf("PET_LEVEL_EXP")));
   return [...pictures];
+}
+/** What medicine gives back in a fight. The item table does not tell it, so the numbers come from the server. */
+function packPotions(): void {
+  const read = (name: string): string => readFileSync(join(ROOT, "internal/application/item", name), "utf8");
+  const plainOnes = (table: string): readonly (readonly [string, number])[] =>
+    [...(read("potion.go").split(`${table} = map[int]int{`)[1] ?? "").split("}")[0]!.matchAll(/(\d+):\s*(\d+),/g)].map(([, id, amount]) => [id!, Number(amount)]);
+  const brewed = [...read("heal_amounts.go").matchAll(/(\d+): \{(hp|mp): (\d+)\}/g)].map(([, id, kind, amount]) => [id!, kind === "hp" ? [Number(amount), 0, true] : [0, Number(amount), true]] as const);
+  const all = [...plainOnes("hpPotionHealAmounts").map(([id, amount]) => [id, [amount, 0, false]] as const), ...plainOnes("mpPotionHealAmounts").map(([id, amount]) => [id, [0, amount, false]] as const), ...brewed];
+  save("data/potions.json", JSON.stringify(Object.fromEntries(all)));
 }
 /** The gates between maps and the maps of every monster, for walking to a quest. A gate carries the name of the map behind it. */
 function packRoads(): void {

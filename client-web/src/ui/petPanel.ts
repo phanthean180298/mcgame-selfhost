@@ -1,7 +1,7 @@
 /** The pet window: all pets, the numbers of the chosen one, and what can be done with it. */
 import "./petPanel.css";
 import { costOf, numberOf } from "../game/hero.ts";
-import { idOf, inOrder, isFighting, looksOf, numbersOf, PetState, type Pet } from "../game/pets.ts";
+import { idOf, inOrder, isFighting, looksOf, nameOf, numbersOf, PetState, whyNotFight, type Pet } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
 import { portraitOf } from "../world/look.ts";
 import { number, petLevels } from "./data.ts";
@@ -14,9 +14,7 @@ import { twice } from "./twice.ts";
 
 const TALENTS = [["Strength", "Lực"], ["Agility", "Xảo"], ["Stamina", "Nhẫn"], ["Intelligence", "Trí"], ["Energy", "Thần"]] as const;
 /** The original lets a pet be at most this much above its owner. */
-const LEVELS_ABOVE = 5;
 const LONGEST_NAME = 12;
-const nameOf = (pet: Pet): string => String(pet.petName ?? looksOf(pet).name ?? "Pet");
 const face = (pet: Pet, size: number): HTMLElement => Object.assign(make("img"), { src: portraitOf(String(looksOf(pet).iconCode ?? "")) ?? "", alt: "", width: size, height: size });
 
 export class PetPanel {
@@ -131,11 +129,9 @@ export class PetPanel {
     this.deeds.replaceChildren(turnOut, ...(locked ? [] : [twice("Khóa", "Khóa thật?", () => this.session.lockPet(id), failed)]),
       ...(isFighting(pet) ? [] : [twice("Phóng sinh", "Mất hẳn pet này?", () => this.session.freePet(id).then(() => this.tell(`Đã phóng sinh ${name}.`)), failed)]));
   }
-  /** The same two rules as in the original, so the player hears the reason at once. */
   private async fight(pet: Pet): Promise<void> {
-    const [mine, needed] = [numberOf(this.session.self, "level"), numberOf(looksOf(pet), "useLv")];
-    if (needed > mine) throw new Error(`Bạn cần đạt cấp ${needed} để cho pet này đấu.`);
-    if (numberOf(pet, "level") - LEVELS_ABOVE > mine) throw new Error(`Pet cao hơn bạn quá ${LEVELS_ABOVE} cấp nên chưa đấu được.`);
+    const reason = whyNotFight(pet, numberOf(this.session.self, "level"));
+    if (reason) throw new Error(reason);
     await this.session.setPetState(idOf(pet), PetState.fight);
   }
 }

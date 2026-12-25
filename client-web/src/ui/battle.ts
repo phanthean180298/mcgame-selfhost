@@ -1,14 +1,17 @@
 /** The orders of a fight: skills and plain actions, the time left, and the choice after a defeat. Plain HTML over the stage. */
 import type { Skill } from "../game/battle.ts";
 import { make } from "./dom.ts";
-import { button, panel, slot } from "./frame.ts";
+import { button, panel, slot, type Quality } from "./frame.ts";
 import "./battle.css";
 
-export type Plain = "attack" | "defend" | "catch" | "escape";
+export type Plain = "attack" | "defend" | "item" | "pet" | "catch" | "escape";
 export interface Turn { readonly who: string; readonly skills: readonly Skill[]; readonly mana: number; readonly hero: boolean }
+/** A medicine or a pet that can be chosen instead of a skill. */
+export interface Choice { readonly name: string; readonly note: string; readonly picture: string; readonly quality: Quality; readonly count: number; readonly barred: boolean; readonly choose: () => void }
 export interface BarEvents { skill(skill: Skill): void; plain(action: Plain): void; auto(on: boolean): void }
 
-const PLAIN: readonly (readonly [Plain, string])[] = [["attack", "Đánh"], ["defend", "Thủ"], ["catch", "Bắt pet"], ["escape", "Chạy"]];
+const PLAIN: readonly (readonly [Plain, string])[] = [["attack", "Đánh"], ["defend", "Thủ"], ["item", "Vật phẩm"], ["pet", "Đổi pet"], ["catch", "Bắt pet"], ["escape", "Chạy"]];
+const FOR_PETS: ReadonlySet<Plain> = new Set(["attack", "defend", "item"]);
 const LAST_SECONDS = 9;
 
 export class BattleBar {
@@ -44,8 +47,22 @@ export class BattleBar {
       place.dataset.skill = String(skill.id);
       return place;
     }));
-    this.actions.replaceChildren(...PLAIN.filter(([name]) => hero || name === "attack" || name === "defend").map(([name, words]) => button(words, name === "attack" ? "main" : "plain", () => this.events.plain(name))));
+    this.actions.replaceChildren(...PLAIN.filter(([name]) => hero || FOR_PETS.has(name)).map(([name, words]) => button(words, name === "attack" ? "main" : "plain", () => this.events.plain(name))));
     this.skills.hidden = skills.length === 0;
+  }
+  /** Puts medicines or pets where the skills stand, with a way back. */
+  offer(words: string, choices: readonly Choice[], back: () => void): void {
+    this.hint.textContent = words;
+    this.skills.hidden = choices.length === 0;
+    this.skills.replaceChildren(...choices.map(({ name, note, picture, quality, count, barred, choose }) => {
+      const place = slot({ name: `${name}, ${note}`, picture, quality, count }, choose);
+      place.title = `${name} (${note})`;
+      place.disabled = barred;
+      place.append(make("small", "", note));
+      return place;
+    }));
+    this.actions.replaceChildren(button("Quay lại", "plain", back));
+    (this.skills.querySelector<HTMLButtonElement>("button:enabled") ?? this.actions.querySelector("button"))?.focus();
   }
   ask(words: string, chosen?: number): void {
     this.hint.textContent = words;

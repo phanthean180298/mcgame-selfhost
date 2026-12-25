@@ -154,3 +154,11 @@ Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh v
 - `itemRow` có thêm hai cột chỉ cho đồ của pet: pet được đeo và phẩm chất pet cần cho sách. `data/petSkills.json` là lời giải thích chiêu pet. Tạo lại bằng `pnpm pictures words`.
 - Mở ô trừ K.phiếu trước, thiếu thì trừ Vcoin, nên nút hỏi lại một lần.
 - Đã thử thật: đeo, tháo, đăng nhập lại vẫn còn, học sách, mở ô, sai mật khẩu, xóa chiêu. Chưa thử: bảo vật 7 và 8, đổi món đang đeo, túi đầy.
+
+## Bảng NPC, thanh dưới, đồ dùng trong trận (25/12)
+
+- Phan: ít người đọc cốt truyện, nên bảng NPC dạng dọc (rộng 330), lời kể 12 px và cắt còn 4 dòng, bấm vào để đọc hết. Hai nút luôn nằm dưới cùng.
+- Phan: hàng icon dưới quá rộng. Icon còn 73%, chữ 11 px; vùng bấm vẫn cao 44.
+- Trong trận: nút Vật phẩm và Đổi pet (`src/game/aids.ts`, `src/fight.ts`). Máy chủ chỉ hồi cho người dùng thuốc và không báo túi, nên client tự trừ khi hành động số 7 thật sự hồi HP hoặc MP. Số hồi lấy từ mã máy chủ vào `data/potions.json`.
+- Lỗ hổng máy chủ: `ResolveBattlePetSelection` không kiểm tra luật cấp của pet (client có chặn). Cần thêm trước khi mở cho người chơi.
+- Dung lượng: hình người và quái gốc 140 MB, bản đóng gói đủ nét 275 MB (WebP không mất nét). Thử `cwebp -m 6 -sharp_yuv -q 82 -alpha_q 90` trên một mẫu nhỏ còn khoảng 31%.

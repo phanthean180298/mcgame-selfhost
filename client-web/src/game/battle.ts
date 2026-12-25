@@ -18,7 +18,7 @@ export interface Script { readonly rounds: readonly (readonly Deed[])[]; readonl
 export interface Order { readonly tid: number; readonly action: number; readonly id: number; readonly level: number }
 export interface Skill { readonly id: number; readonly name: string; readonly icon: string; readonly target: number; readonly mp: number; readonly level: number }
 
-export const Action = { attack: -10, defend: -20, escape: -30, timeout: -40, skill: -50, catch: -70, position: -80 } as const;
+export const Action = { attack: -10, defend: -20, escape: -30, timeout: -40, skill: -50, catch: -70, position: -80, item: -60, pet: -100 } as const;
 export const NOBODY = -1;
 /** A new creature that walks in between two waves. */
 const NEWCOMER = 9_999_999_999;
