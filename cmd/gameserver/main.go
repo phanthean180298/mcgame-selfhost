@@ -396,6 +396,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 		if err != nil {
 			log.Fatal("load schedule boss configs", zap.Error(err))
 		}
+		appsb.PlaceBosses(sbConfigs, gameDataManager)
 		sbCache := appsb.NewConfigCache(sbConfigs)
 		sbPayloads := infrasb.NewPayloadBuilder(gameDataManager)
 		sbService = appsb.New(sbStateRepo, sbCache, rtmpServer.GetSceneManager(), sbPayloads, log)

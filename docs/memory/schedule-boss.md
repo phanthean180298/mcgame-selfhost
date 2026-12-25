@@ -47,6 +47,10 @@ Layer-3 daily-encounter rows (`type=19, pos_map_id=200`: 2221, 2223, 2226, …, 
 
 `internal/application/scheduleboss/scheduler.go` — single goroutine started from `cmd/gameserver/main.go`, ticks every `cfg.ScheduleBoss.TickInterval` (default 30s), fetches due rows (`next_spawn_at <= now`, `not is_alive`), marks alive, broadcasts `onBossOn` via the injected `SceneBroadcaster` (the live `*rtmp.SceneManager`). Spawns are silent by design — only warning paths log. The DB state is the authoritative proof of spawn.
 
+## The 13 bosses of channel 1 (`application/scheduleboss/places.go`)
+
+182-185, 169-171, 918, 920, 923, 1132, 1151, 1163 are kept on map 200, which does not exist, with real places. `activity.xml` names their maps, and they are brought there when the server starts. The original had them in channel 1 only; here they stand in every channel under the same one hour. This follows the owner's rule but was not confirmed by the owner for these 13. Tà Thần (184) stands 140 dots beside its place, which nobody can walk up to. To take them back: drop `|| c.Kind == Ground` in `Eligible`. New bosses first appear one hour after the first start. Mehdi, Rada, Buli and Bula have no map.
+
 ## The fight and the kill (`application/combat/map_boss.go`, `handlers/combat/map_boss.go`)
 
 - `clickNpc` on a boss of a map opens the fight with its troop from `data_tbl_npc_creature`, for the player or the whole team of the leader. A quest that wants the same character goes first. Before 25 Dec 2026 a click without a quest opened no fight, so no boss had ever been beaten.

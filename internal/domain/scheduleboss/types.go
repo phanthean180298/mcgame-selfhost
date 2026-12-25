@@ -35,7 +35,7 @@ type BossConfig struct {
 }
 
 func (c BossConfig) Eligible() bool {
-	return c.IsActive && c.Tier == TierNormal
+	return c.IsActive && (c.Tier == TierNormal || c.Kind == Ground)
 }
 
 func (c BossConfig) StandsOnMap() bool {
