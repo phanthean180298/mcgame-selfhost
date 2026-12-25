@@ -338,3 +338,8 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 - `src/game/attendance.ts`, `src/ui/attendancePanel.ts`. Hình: `node tools/pack/events.mjs` ghi `art/events/`, chạy một lần trên máy mới. Lịch vẽ bằng HTML vì nền gốc có chữ Hán.
 - Chữ gốc ghi thưởng ngày cảm ơn theo tiền nạp, nhưng máy chủ tính theo vàng đã tiêu trong bảng này (ký bù, tăng tỉ lệ). Chữ mới nói đúng theo máy chủ.
 - `data.daily_signin_lucky_tiers` chỉ có mốc của tháng 5/2026, và danh sách ngày vui vẻ chỉ có vật phẩm 4015 đã bị bỏ. Hai ngày này hiện không có quà cho đến khi có số liệu mới.
+
+## Tiến Hóa pet
+- `src/game/petEvolution.ts` (luật), `src/ui/evolutionPanel.ts` (540x445 theo trang đầu của `PetEvolutionPanel.as`; điện thoại dọc 330x580), dữ liệu `petEvolution.json` từ `packEvolutions` trong `tools/pack/petData.ts` (`pnpm pictures pets`).
+- Chỉ hiện pet lớp 10 có mục trong sổ pet đã kích hoạt (`self.activePetObject[mục].actived`) và chưa tiến hóa. Máy chủ đòi thêm nhân vật cấp 120 và pet đã khóa.
+- Hai trang Vũ Hóa và Khế Ước của cùng bảng gốc do thread thần thú làm.

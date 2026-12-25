@@ -1,0 +1,7 @@
+.evolve-box .evolve-circle { object-fit: contain; }
+.evolve-box .evolve-name { margin: 0; color: #fff3c4; font-size: 12px; font-weight: 800; text-align: center; white-space: nowrap; text-shadow: 0 0 3px #06222e; }
+.evolve-table { display: grid; grid-template-columns: 1fr 1fr 1fr; align-content: center; padding: 6px 10px; font-size: 12px; line-height: 23px; text-align: center; }
+.evolve-table b { color: #ffdf71; font-weight: 800; }
+.evolve-table i { color: #9df0a5; font-style: normal; }
+.evolve-list { display: grid; grid-template-columns: repeat(6, 36px); justify-content: center; align-content: start; gap: 5px 3px; padding: 34px 0 0; }
+.evolve-box .evolve-empty { margin: 0; font-size: 11.5px; line-height: 1.4; text-align: center; }

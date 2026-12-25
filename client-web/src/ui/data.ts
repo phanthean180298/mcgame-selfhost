@@ -2,12 +2,14 @@
 import type { AutoData } from "../game/auto.ts";
 import type { Potions } from "../game/aids.ts";
 import type { MountData } from "../game/mount.ts";
+import type { EvolutionData } from "../game/petEvolution.ts";
 import type { GuardData } from "../game/petGuard.ts";
 import type { Ways } from "../game/quests.ts";
 import type { Sales, Shops } from "../game/shop.ts";
 import type { Family } from "../game/skills.ts";
 import type { FairyData } from "../game/fairies.ts";
 import type { StarData } from "../game/stars.ts";
+import type { ExtraTables } from "../game/gearExtras.ts";
 import type { NameTables, SkillFacts, StateFacts, SuitFacts, ThingFacts } from "../game/tips.ts";
 import type { Craft } from "../game/workshop.ts";
 import { make } from "./dom.ts";
@@ -48,6 +50,7 @@ export const tipNames = async (): Promise<NameTables> => (await read("tips/names
 export const thingFacts = (equipment: boolean, id: number): Promise<ThingFacts | undefined> => facts(equipment ? "e" : "i", id);
 export const skillFacts = (id: number): Promise<SkillFacts | undefined> => facts("s", id);
 export const stateFacts = (id: number): Promise<StateFacts | undefined> => facts("b", id);
+export const extraTables = async (): Promise<ExtraTables> => (await read("tips/extras")) as ExtraTables;
 export const suitFacts = async (id: number): Promise<SuitFacts | undefined> => ((await read("tips/suits")) as Record<string, SuitFacts>)[id];
 /** The explanation of a pet skill. */
 export const petSkillWords = async (id: number): Promise<string> => ((await read("petSkills")) as Record<string, string>)[id] ?? "";
@@ -63,6 +66,7 @@ export const sales = async (): Promise<Sales> => (await read("sales")) as Sales;
 export const autoData = async (): Promise<AutoData> => (await read("auto")) as AutoData;
 export const craftData = async (): Promise<Craft> => (await read("workshop")) as Craft;
 export const guardData = async (): Promise<GuardData> => (await read("petGuard")) as GuardData;
+export const evolutionData = async (): Promise<EvolutionData> => (await read("petEvolution")) as EvolutionData;
 export const mountData = async (): Promise<MountData> => (await read("mounts")) as MountData;
 export const starData = async (): Promise<StarData> => (await read("stars")) as StarData;
 export const fairyData = async (): Promise<FairyData> => (await read("fairies")) as FairyData;

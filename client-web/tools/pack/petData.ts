@@ -1,11 +1,16 @@
 /** What the pet windows need from the original's tables: the war beasts of the guard, their pictures and the guide texts. */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { Evolution, EvolutionData } from "../../src/game/petEvolution.ts";
 import type { GuardData, GuardRow } from "../../src/game/petGuard.ts";
 import { fileOf, pathOf, ROOT, rowsOf } from "./names.ts";
 
 /** The board behind the beasts and the magic circle of every level, 1 to 5. */
 const PICTURES = Array.from({ length: 7 }, (_, index) => String(4130220000810 + index));
+/** The circle under a figure and the arrow between the two. */
+const [CIRCLE, ARROW] = ["4130220000215", "4130220000217"] as const;
+const EVOLVING = 10;
+const [LAST_ROUND, LAST_STAGE] = [2, 9] as const;
 const count = (value: string | undefined): number => Number(value) || 0;
 
 export function packPetData(save: (name: string, words: string) => void, share: (path: string, file: string) => void): void {
@@ -15,4 +20,24 @@ export function packPetData(save: (name: string, words: string) => void, share: 
   const pictures = PICTURES.map((code) => pathOf(code)!);
   for (const path of pictures) { const file = fileOf(`icon/${path}`); if (file) share(`icons/${path}`, file); }
   save("data/petGuard.json", JSON.stringify({ rows: Object.fromEntries(rows), pictures, guides: [read("PANEL_PETGUARD", 21), read("PANEL_PETGUARDINSIDE", 22)] } satisfies GuardData));
+  packEvolutions(save, share);
+}
+/** Which pets can become something greater, how that looks, and how far each talent can go with all its feathers. */
+function packEvolutions(save: (name: string, words: string) => void, share: (path: string, file: string) => void): void {
+  const predef = readFileSync(join(ROOT, "docs/client/predef/GamePredef.as"), "utf8");
+  /** Some numbers of the decompiled file are written in hexadecimal. */
+  const steps = new Map([...predef.matchAll(/PET_ENVOLUTION_FEATHER_STEP\[(\d+)\]\[(\d)\] = (\[\[.*\]\]);/g)].map(([, id, talent, rows]) => [`${id}-${talent}`, (JSON.parse(rows!.replace(/0x[0-9A-Fa-f]+/g, (hex) => String(Number(hex)))) as readonly (readonly number[])[])[LAST_ROUND]?.[LAST_STAGE] ?? 0]));
+  const creatures = new Map(rowsOf("TBL_CREATURE").map((row) => [row.id!, row]));
+  const all = rowsOf("TBL_CREATURE_HANDBOOK").flatMap((entry): readonly (readonly [string, Evolution])[] => {
+    const [before, after] = [creatures.get(entry.relateId ?? ""), creatures.get(entry.evolutionId ?? "")];
+    if (!before || !after || count(before.classIds) !== EVOLVING) return [];
+    const icon = after.iconCode && pathOf(after.iconCode);
+    const file = icon && fileOf(`icon/${icon}`);
+    if (icon && file) share(`icons/${icon}`, file);
+    const talents = ["Strength", "Stamina", "Agility", "Intelligence", "Energy"].map((name, index) => { const now = Math.round(count(before[`apt${name}`]) * 1.2); return [now, now + (steps.get(`${after.id}-${index}`) ?? 0)] as const; });
+    return [[before.id!, { entry: count(entry.id), to: count(after.id), looks: { ...Object.fromEntries(["id", "name", "resCode", "iconCode", "colorCode"].map((key) => [key, (after[key] ?? "").trim()])) }, talents }]];
+  });
+  const pictures = [CIRCLE, ARROW].map((code) => pathOf(code)!);
+  for (const path of pictures) { const file = fileOf(`icon/${path}`); if (file) share(`icons/${path}`, file); }
+  save("data/petEvolution.json", JSON.stringify({ pets: Object.fromEntries(all), pictures } satisfies EvolutionData));
 }

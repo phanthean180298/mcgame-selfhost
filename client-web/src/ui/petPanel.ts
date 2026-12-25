@@ -15,6 +15,7 @@ import { PetGear } from "./petGear.ts";
 import { PetSkills } from "./petSkills.ts";
 import { details, fightNumbers, line, nowAndMost, Points, type PointPlaces } from "./points.ts";
 import { talentStar } from "./talentStar.ts";
+import { EvolutionPanel } from "./evolutionPanel.ts";
 import { TrainPanel, type TrainPage } from "./trainPanel.ts";
 
 import battle from "./original/petfight.webp";
@@ -65,6 +66,7 @@ export class PetPanel {
   private readonly gear: PetGear;
   private readonly points: Points;
   private readonly training: TrainPanel;
+  private readonly evolution: EvolutionPanel;
   private readonly guards: GuardPanel;
   private chosen = 0;
   private upright = false;
@@ -76,6 +78,7 @@ export class PetPanel {
     this.skills = new PetSkills(session, explain, () => this.gear.forget(), tell);
     this.gear = new PetGear(session, explain, () => this.skills.forget(), tell);
     this.training = new TrainPanel(session, ui, tell);
+    this.evolution = new EvolutionPanel(session, ui, tell);
     this.guards = new GuardPanel(session, ui, tell);
     this.list.ariaLabel = "Các pet";
     this.byGrowth.title = "Xếp theo phẩm chất";
@@ -115,7 +118,7 @@ export class PetPanel {
   private deed(name: string, y: number): HTMLElement {
     const press = button(name, "plain", () => {
       const page = TRAINING[name];
-      if (page) this.training.show(page, this.chosen); else if (name === "Học") this.skills.read(); else this.tell(`${name} pet chưa có trong bản mới.`);
+      if (page) this.training.show(page, this.chosen); else if (name === "Học") this.skills.read(); else this.evolution.show(this.chosen);
     });
     press.classList.add("deed");
     return at(press, 164, y, 54);
