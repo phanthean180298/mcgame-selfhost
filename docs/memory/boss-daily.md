@@ -72,3 +72,7 @@ Owner's rule of 25 Dec 2026: each of the 17 super bosses (`IsSuper: 1`) can be f
 ## The 16 fights a day is not enforced (checked 25 Dec 2026)
 
 The panel shows `total` minus fights used ("Số lần còn lại"). `total` is sent by the server; 16 comes from the first Go code of this repo, the Flash client's own start value is 10, and no text names a number. At 0 the client still allows a fight: only the limit of each boss (`num` or `step`) greys out its button. So the real daily total is unknown and the server does not refuse a 17th fight.
+
+## The quick fight is closed (25 Dec 2026)
+
+`bossDailyFinishByCard` always refuses with "Chiến đấu nhanh hiện chưa mở." Before, it took no ticket (item 7012) and no turn and gave no reward, but filled the activity diary on every call. Writing it for real means: take one ticket, use one turn or start the 8 hours, and give the loot and experience of the fight.

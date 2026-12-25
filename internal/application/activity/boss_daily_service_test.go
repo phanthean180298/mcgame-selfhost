@@ -5,6 +5,7 @@ package activity
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -248,7 +249,7 @@ func TestBossDailyBattle_DailyResetOnBattle(t *testing.T) {
 	}
 }
 
-func TestBossDailyFinishByCard_BossDefeated(t *testing.T) {
+func TestBossDailyFinishByCard_IsClosed(t *testing.T) {
 	char := newTestChar(1)
 	char.BossDaily = map[string]interface{}{
 		"d": "3|13|1",
@@ -265,8 +266,8 @@ func TestBossDailyFinishByCard_BossDefeated(t *testing.T) {
 	svc := NewBossDailyService(repo, zap.NewNop())
 
 	err := svc.BossDailyFinishByCard(context.Background(), 1, 2204)
-	if err != nil {
-		t.Fatalf("BossDailyFinishByCard() error = %v", err)
+	if !errors.Is(err, ErrQuickFightClosed) {
+		t.Fatalf("BossDailyFinishByCard() error = %v, want ErrQuickFightClosed", err)
 	}
 }
 

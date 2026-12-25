@@ -1,6 +1,7 @@
 // Open-sourced by BaoLT
 
-// Boss daily application service for persistence and daily reset logic.
+// Boss daily application service for persistence and daily reset logic. The quick fight with a ticket always refuses:
+// it has no ticket, turn or reward yet, and saying yes would only fill the activity diary for free.
 package activity
 
 import (
@@ -17,6 +18,8 @@ import (
 )
 
 const bossDailyDefaultTotal = 16
+
+var ErrQuickFightClosed = errors.New("Chiến đấu nhanh hiện chưa mở.")
 
 type BossDailyBattleValidation struct {
 	State     *domainactivity.BossDailyState
@@ -234,7 +237,7 @@ func (s *BossDailyService) BossDailyFinishByCard(ctx context.Context, characterI
 		}
 	}
 
-	return nil
+	return ErrQuickFightClosed
 }
 
 func bossDailyCycleDay(now time.Time) string {

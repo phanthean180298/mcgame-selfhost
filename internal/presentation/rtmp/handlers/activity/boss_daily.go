@@ -5,9 +5,11 @@ package activity
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
+	appactivity "mcgame-server/internal/application/activity"
 	appcombat "mcgame-server/internal/application/combat"
 	combatdomain "mcgame-server/internal/domain/combat"
 	"mcgame-server/internal/infrastructure/rtmp"
@@ -208,6 +210,9 @@ func (h *Handler) BossDailyFinishByCard(ctx *rtmp.RPCContext, args []interface{}
 	}
 	err = h.bossDailyService.BossDailyFinishByCard(context.Background(), characterID, bossID)
 	if err != nil {
+		if errors.Is(err, appactivity.ErrQuickFightClosed) && ctx.Connection != nil {
+			_ = ctx.Connection.SendCallback("onRedMsg", err.Error())
+		}
 		return nil, err
 	}
 	h.recordBossBook(ctx.Context, characterID)
