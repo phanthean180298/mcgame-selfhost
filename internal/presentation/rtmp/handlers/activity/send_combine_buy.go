@@ -1,12 +1,17 @@
 // Open-sourced by BaoLT
 
-// Send Combine purchase handler: validates selection, deducts currency, grants items, and tracks buy counts.
+// Buying a bundle. Everything that can refuse it is checked before anything moves: the limit, room for all of its items
+// and the money. When giving fails with nothing given yet, the money and the count go back; once an item was given the
+// purchase stands, so no item is ever free.
 package activity
 
 import (
+	"errors"
 	"strconv"
 	"strings"
 
+	appitem "mcgame-server/internal/application/item"
+	"mcgame-server/internal/application/sendcombine"
 	domainchar "mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
 	"mcgame-server/internal/infrastructure/rtmp"
@@ -31,7 +36,7 @@ func (h *Handler) BuySendCombine(ctx *rtmp.RPCContext, args []interface{}) (inte
 	if len(args) < 1 {
 		return nil, pkgerrors.ErrInvalidArgs
 	}
-	if h.itemService == nil || h.characterRepo == nil {
+	if h.itemService == nil || h.characterRepo == nil || h.bundles == nil {
 		return nil, pkgerrors.ErrSystemError
 	}
 
@@ -45,65 +50,80 @@ func (h *Handler) BuySendCombine(ctx *rtmp.RPCContext, args []interface{}) (inte
 		return nil, pkgerrors.ErrInvalidInput
 	}
 
-	currentBuyNum := h.getSendCombineBuyCount(characterID, activityID)
+	bought, err := h.bundles.Counts(ctx.Context, characterID)
+	if err != nil {
+		return nil, err
+	}
+	currentBuyNum := bought[activityID]
 	if currentBuyNum >= activity.Limit {
 		h.sendSendCombineNotice(ctx, "onRedMsg", sendCombineMsgLimitReached)
 		return currentBuyNum, nil
 	}
 
 	selectedAwards := selectSendCombineAwards(activity, parseSendCombineSelectFlags(args))
-	if len(selectedAwards) == 0 {
+	grants, valid := h.sendCombineGrants(selectedAwards)
+	if !valid {
+		h.logger.Warn("BuySendCombine: bundle not usable", zap.String("activity_id", activityID))
 		h.sendSendCombineNotice(ctx, "onRedMsg", sendCombineMsgInvalidData)
 		return currentBuyNum, nil
 	}
+	if err := h.itemService.EnsureBagRoomForAll(ctx.Context, characterID, nil, grants); err != nil {
+		if !errors.Is(err, pkgerrors.ErrInventoryFull) {
+			return nil, err
+		}
+		h.sendSendCombineNotice(ctx, "onRedMsg", sendCombineMsgInventoryIssue)
+		return currentBuyNum, nil
+	}
 
-	totalCost := sendCombineDiscountTotal(selectedAwards)
 	character, err := h.characterRepo.FindByID(ctx.Context, characterID)
 	if err != nil {
 		return nil, err
 	}
-
+	totalCost := sendCombineDiscountTotal(selectedAwards)
+	refund := character.CurrencyCheckpoint()
 	currencyKey, currencyTotal, currencyTotalFloat, err := applySendCombineCost(character, activity.Currency, totalCost)
 	if err != nil {
 		h.sendSendCombineNotice(ctx, "onRedMsg", sendCombineMsgNotEnoughCurrency)
 		return currentBuyNum, nil
 	}
+	newBuyNum, err := h.bundles.Take(ctx.Context, characterID, activityID, activity.Limit)
+	if errors.Is(err, sendcombine.ErrLimit) {
+		refund()
+		h.sendSendCombineNotice(ctx, "onRedMsg", sendCombineMsgLimitReached)
+		return newBuyNum, nil
+	}
+	if err != nil {
+		refund()
+		return nil, err
+	}
 
-	addedItems := make([]interface{}, 0, len(selectedAwards))
-	for _, award := range selectedAwards {
-		templateID, parseErr := strconv.Atoi(award.ItemID)
-		if parseErr != nil || templateID <= 0 {
-			h.logger.Warn("BuySendCombine: invalid award template id",
-				zap.Uint32("conn_id", ctx.ConnID),
-				zap.Int64("character_id", characterID),
-				zap.String("activity_id", activityID),
-				zap.String("item_id", award.ItemID))
-			h.sendSendCombineNotice(ctx, "onRedMsg", sendCombineMsgInvalidData)
-			return currentBuyNum, nil
+	addedItems := make([]interface{}, 0, len(grants))
+	for _, grant := range grants {
+		addedItem, addErr := h.itemService.AddItemWithBind(ctx.Context, characterID, grant.TemplateID, grant.ItemType, grant.Count, grant.IsBound)
+		if addErr == nil {
+			addedItems = append(addedItems, addedItem)
+			continue
 		}
-
-		itemType := h.resolveSendCombineItemType(templateID, award.ItemType)
-		isBound := award.Binded == 1
-		addedItem, addErr := h.itemService.AddItemWithBind(ctx.Context, characterID, templateID, itemType, award.StackNum, isBound)
-		if addErr != nil {
-			h.logger.Warn("BuySendCombine: failed to add reward item",
-				zap.Uint32("conn_id", ctx.ConnID),
-				zap.Int64("character_id", characterID),
-				zap.String("activity_id", activityID),
-				zap.Int("template_id", templateID),
-				zap.Error(addErr))
-			h.sendSendCombineNotice(ctx, "onRedMsg", sendCombineMsgInventoryIssue)
-			return currentBuyNum, nil
+		h.logger.Error("BuySendCombine: reward not added",
+			zap.Int64("character_id", characterID),
+			zap.String("activity_id", activityID),
+			zap.Int("template_id", grant.TemplateID),
+			zap.Int("given_before", len(addedItems)),
+			zap.Error(addErr))
+		if len(addedItems) > 0 {
+			break
 		}
-
-		addedItems = append(addedItems, addedItem)
+		refund()
+		if err := h.bundles.GiveBack(ctx.Context, characterID, activityID); err != nil {
+			h.logger.Error("BuySendCombine: purchase not uncounted", zap.Int64("character_id", characterID), zap.Error(err))
+		}
+		h.sendSendCombineNotice(ctx, "onRedMsg", sendCombineMsgInventoryIssue)
+		return currentBuyNum, nil
 	}
 
 	if err := h.characterRepo.Update(ctx.Context, character); err != nil {
 		return nil, err
 	}
-
-	newBuyNum := h.incrementSendCombineBuyCount(characterID, activityID)
 
 	if ctx.Connection != nil {
 		for _, added := range addedItems {
@@ -125,6 +145,22 @@ func (h *Handler) BuySendCombine(ctx *rtmp.RPCContext, args []interface{}) (inte
 		zap.Int("award_count", len(selectedAwards)))
 
 	return newBuyNum, nil
+}
+
+func (h *Handler) SetBundlePurchases(bundles *sendcombine.Purchases) {
+	h.bundles = bundles
+}
+
+func (h *Handler) sendCombineGrants(awards []sendCombineAward) ([]appitem.BagGrant, bool) {
+	grants := make([]appitem.BagGrant, 0, len(awards))
+	for _, award := range awards {
+		templateID, err := strconv.Atoi(award.ItemID)
+		if err != nil || templateID <= 0 || award.StackNum <= 0 {
+			return nil, false
+		}
+		grants = append(grants, appitem.BagGrant{TemplateID: templateID, ItemType: h.resolveSendCombineItemType(templateID, award.ItemType), Count: award.StackNum, IsBound: award.Binded == 1})
+	}
+	return grants, len(grants) > 0
 }
 
 func (h *Handler) resolveSendCombineItemType(templateID int, awardItemType int) domainitem.ItemType {
@@ -262,49 +298,6 @@ func applySendCombineCost(characterState *domainchar.Character, currency string,
 	default:
 		return "", nil, 0, pkgerrors.ErrInvalidInput
 	}
-}
-
-func (h *Handler) getSendCombineBuyCounts(characterID int64) map[string]int {
-	h.sendCombineMu.Lock()
-	defer h.sendCombineMu.Unlock()
-
-	current := h.sendCombineBuy[characterID]
-	if len(current) == 0 {
-		return map[string]int{}
-	}
-
-	result := make(map[string]int, len(current))
-	for activityID, buyNum := range current {
-		result[activityID] = buyNum
-	}
-
-	return result
-}
-
-func (h *Handler) getSendCombineBuyCount(characterID int64, activityID string) int {
-	h.sendCombineMu.Lock()
-	defer h.sendCombineMu.Unlock()
-
-	perCharacter := h.sendCombineBuy[characterID]
-	if perCharacter == nil {
-		return 0
-	}
-
-	return perCharacter[activityID]
-}
-
-func (h *Handler) incrementSendCombineBuyCount(characterID int64, activityID string) int {
-	h.sendCombineMu.Lock()
-	defer h.sendCombineMu.Unlock()
-
-	perCharacter := h.sendCombineBuy[characterID]
-	if perCharacter == nil {
-		perCharacter = make(map[string]int)
-		h.sendCombineBuy[characterID] = perCharacter
-	}
-
-	perCharacter[activityID]++
-	return perCharacter[activityID]
 }
 
 func (h *Handler) sendSendCombineNotice(ctx *rtmp.RPCContext, callbackName string, message string) {

@@ -31,6 +31,7 @@ import (
 	apppet "mcgame-server/internal/application/pet"
 	"mcgame-server/internal/application/quizshow"
 	"mcgame-server/internal/application/scoreboard"
+	"mcgame-server/internal/application/sendcombine"
 	"mcgame-server/internal/application/teamevent"
 	"mcgame-server/internal/application/tower"
 	"mcgame-server/internal/application/training"
@@ -127,8 +128,7 @@ type Handler struct {
 	ppveService      *apppet.PPVEService
 	logger           *zap.Logger
 	rewardStates     sync.Map
-	sendCombineMu    sync.Mutex
-	sendCombineBuy   map[int64]map[string]int
+	bundles          *sendcombine.Purchases
 	rtmpServer       *rtmp.Server
 	startedActSvc    *appactivity.StartedActivityService
 	eventBus         *appevents.Bus
@@ -136,10 +136,9 @@ type Handler struct {
 
 func NewHandler(itemService *appitem.Service, logger *zap.Logger) *Handler {
 	return &Handler{
-		itemService:    itemService,
-		logger:         logger,
-		rewardStates:   sync.Map{},
-		sendCombineBuy: make(map[int64]map[string]int),
+		itemService:  itemService,
+		logger:       logger,
+		rewardStates: sync.Map{},
 	}
 }
 

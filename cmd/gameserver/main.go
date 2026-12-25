@@ -23,6 +23,7 @@ import (
 	appauth "mcgame-server/internal/application/auth"
 	"mcgame-server/internal/application/autotask"
 	appawaken "mcgame-server/internal/application/awaken"
+	"mcgame-server/internal/application/bandits"
 	appbattle "mcgame-server/internal/application/battle"
 	"mcgame-server/internal/application/bloodbag"
 	appbossloot "mcgame-server/internal/application/bossloot"
@@ -32,7 +33,6 @@ import (
 	appcombat "mcgame-server/internal/application/combat"
 	"mcgame-server/internal/application/corridor"
 	appdailysignin "mcgame-server/internal/application/dailysignin"
-	"mcgame-server/internal/application/bandits"
 	"mcgame-server/internal/application/demonhall"
 	"mcgame-server/internal/application/dongxuan"
 	appdress "mcgame-server/internal/application/dress"
@@ -76,6 +76,7 @@ import (
 	appscene "mcgame-server/internal/application/scene"
 	appsb "mcgame-server/internal/application/scheduleboss"
 	"mcgame-server/internal/application/scoreboard"
+	"mcgame-server/internal/application/sendcombine"
 	appshop "mcgame-server/internal/application/shop"
 	appskill "mcgame-server/internal/application/skill"
 	appsocial "mcgame-server/internal/application/social"
@@ -903,6 +904,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	activityHandler.SetOfflineDelegationService(offlineDelegationService)
 	activityHandler.SetBossDailyService(bossDailyService)
 	activityHandler.SetTrialsService(trials.NewService(activityStates))
+	activityHandler.SetBundlePurchases(sendcombine.NewPurchases(activityStates))
 	activityHandler.SetMaze(maze.NewService(activityStates, rand.IntN), sceneHandler, petService)
 	activityHandler.SetMazeBadges(medalService)
 	sceneHandler.SetMazeGates(activityHandler)

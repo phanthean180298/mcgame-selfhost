@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	appitem "mcgame-server/internal/application/item"
+	"mcgame-server/internal/application/sendcombine"
 	domainchar "mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
 	"mcgame-server/internal/infrastructure/rtmp"
@@ -30,6 +31,7 @@ func TestBuySendCombine_SuccessUpdatesBuyCountAndGold(t *testing.T) {
 	itemService := appitem.NewService(itemRepo, zap.NewNop())
 	handler := NewHandler(itemService, zap.NewNop())
 	handler.SetCharacterRepository(charRepo)
+	handler.SetBundlePurchases(sendcombine.NewPurchases(&bundleStates{}))
 
 	ctx := &rtmp.RPCContext{
 		Context:     context.Background(),
@@ -89,6 +91,7 @@ func TestBuySendCombine_InsufficientGoldDoesNotConsumeOrGrant(t *testing.T) {
 	itemService := appitem.NewService(itemRepo, zap.NewNop())
 	handler := NewHandler(itemService, zap.NewNop())
 	handler.SetCharacterRepository(charRepo)
+	handler.SetBundlePurchases(sendcombine.NewPurchases(&bundleStates{}))
 
 	result, err := handler.BuySendCombine(&rtmp.RPCContext{
 		Context:     context.Background(),
