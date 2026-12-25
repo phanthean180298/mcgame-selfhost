@@ -42,7 +42,7 @@ const REFILLS: Readonly<Record<"Hp" | "Mp", readonly (readonly [template: number
   Hp: [[1, 300], [4, 600], [2, 600], [110, 1000], [113, 2000], [321, 3000], [371, 6000], [1975, 9000]],
   Mp: [[158, 300], [125, 600], [126, 1000], [127, 2000], [322, 3000], [370, 5000], [1974, 7000]],
 };
-const WINDOWS = [["initViewBankPanel", "Rương"], ["onInitViewAuctionP", "Đấu giá"]] as const;
+const WINDOWS = [["onInitViewAuctionP", "Đấu giá"]] as const;
 
 export interface Hero { readonly id: number; readonly name: string; readonly level: number; readonly portrait: string; readonly leaving: boolean; readonly kind: number; readonly isWoman: boolean }
 const heroesOf = (all: Value | undefined): readonly Hero[] => (all as readonly Value[]).map((value) => {
@@ -165,6 +165,9 @@ export class Session {
   onChoices: (choices: Choices) => void = () => undefined;
   /** A person opens a shop. */
   onShop: (shop: number) => void = () => undefined;
+  onChest: () => void = () => undefined;
+  /** While a window takes things from the bag, two quick presses on a thing in the bag give it there. */
+  onTwice: ((thing: Owned) => void) | undefined;
   /** Which money pays: the server keeps this choice for the character. */
   pay: Pay = { silver: "moneyBind", gold: "goldBind" };
   /** How many notes the server sent. A refusal with its own note needs no second one. */
@@ -285,6 +288,7 @@ export class Session {
       this.keepEvents(this.events);
     });
     line.on("onOpenShop", (shop) => this.onShop(Number(shop)));
+    line.on("initViewBankPanel", () => this.onChest());
     line.on("updateUserBar", (value) => {
       const { defaultMoney, defaultGold } = dict(value);
       if (defaultMoney !== undefined) this.pay = { silver: Number(defaultMoney) === 2 ? "money" : "moneyBind", gold: Number(defaultGold) === 2 ? "gold" : "goldBind" };
