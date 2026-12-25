@@ -16,7 +16,7 @@ export interface Opening { readonly fighters: readonly Fighter[]; readonly guest
 export interface Deed { readonly from: number; readonly to: number; readonly act: number; readonly delay: number; readonly source: Dict; readonly target: Dict; readonly arrivals: readonly Fighter[]; readonly words: string }
 export interface Script { readonly rounds: readonly (readonly Deed[])[]; readonly ended: boolean }
 export interface Order { readonly tid: number; readonly action: number; readonly id: number; readonly level: number }
-export interface Skill { readonly id: number; readonly name: string; readonly icon: string; readonly target: number; readonly mp: number; readonly sp: number; readonly level: number }
+export interface Skill { readonly id: number; readonly name: string; readonly icon: string; readonly target: number; readonly mp: number; readonly sp: number; readonly level: number; /** A blow by hand, which somebody in front can block. */ readonly close?: boolean }
 
 export const Action = { attack: -10, defend: -20, escape: -30, timeout: -40, skill: -50, catch: -70, position: -80, item: -60, pet: -100 } as const;
 export const NOBODY = -1;
@@ -94,10 +94,17 @@ export function mayAim(target: number, actor: Fighter, other: Standing, guest: b
     default: return other.alive;
   }
 }
-/** A living enemy in the front row, or any other living one. */
-export function anyEnemy(all: readonly Standing[], guest: boolean, random: () => number = Math.random): number {
+const inFront = (place: number): boolean => place % FIRST_OF_OURS >= FRONT_FROM;
+/** Stands in the back row with somebody alive right before him. */
+export const isCovered = (place: number, all: readonly Standing[]): boolean => !inFront(place) && all.some(({ about, alive }) => alive && about.place === place + FRONT_FROM);
+/** The rule of the original for plain blows and close skills: one covered cannot strike another covered one. */
+export const reaches = (from: number, to: number, all: readonly Standing[]): boolean => !isCovered(to, all) || !isCovered(from, all);
+/** The places a skill may be aimed at now. */
+export const goalsOf = (skill: Skill, actor: Fighter, all: readonly Standing[], guest: boolean): readonly number[] =>
+  all.filter((other) => mayAim(skill.target, actor, other, guest) && (!skill.close || reaches(actor.place, other.about.place, all))).map(({ about }) => about.place);
+/** Whom the automatic player strikes: from the back row only one who is not covered, otherwise any living enemy. */
+export function anyEnemy(all: readonly Standing[], guest: boolean, from: number, close = true, random: () => number = Math.random): number {
   const enemies = all.filter(({ about, alive }) => alive && !isOurs(about.place, guest));
-  const front = enemies.filter(({ about }) => about.place % FIRST_OF_OURS >= FRONT_FROM);
-  const from = front.length > 0 ? front : enemies;
-  return from[Math.floor(random() * from.length)]?.about.place ?? NOBODY;
+  const open = close && !inFront(from) ? enemies.filter(({ about }) => !isCovered(about.place, all)) : enemies;
+  return open[Math.floor(random() * open.length)]?.about.place ?? NOBODY;
 }

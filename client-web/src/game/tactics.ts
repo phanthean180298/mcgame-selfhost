@@ -1,6 +1,6 @@
 /** What the automatic player orders in a fight: medicine when somebody is low, otherwise the chosen skills one after the other. */
 import type { Medicine } from "./aids.ts";
-import { anyEnemy, isOurs, lackFor, mayAim, type Fighter, type Skill, type Standing } from "./battle.ts";
+import { anyEnemy, goalsOf, isOurs, lackFor, type Fighter, type Skill, type Standing } from "./battle.ts";
 
 export type Row = "hero" | "pet";
 /** Numbers of the skills to use, in order. An empty list leaves the fight to the last order given by hand. */
@@ -24,9 +24,10 @@ export function nextSkill(order: readonly number[], from: number, known: readonl
     const at = (from + step) % order.length;
     const skill = known.find(({ id }) => id === order[at]);
     if (!skill || lackFor(skill, field.powerOf(actor.place))) continue;
-    const goals = all.filter((other) => other.alive && mayAim(skill.target, actor, other, guest)).map(({ about }) => about);
+    const places = goalsOf(skill, actor, all, guest);
+    const goals = all.filter(({ about, alive }) => alive && places.includes(about.place)).map(({ about }) => about);
     if (goals.length === 0) continue;
-    const enemy = anyEnemy(all, guest, random);
+    const enemy = anyEnemy(all, guest, actor.place, skill.close ?? false, random);
     const share = ({ place, hpMax }: Fighter): number => field.lifeOf(place) / hpMax;
     const friends = goals.filter(({ place }) => isOurs(place, guest)).sort((one, two) => share(one) - share(two));
     const target = goals.some(({ place }) => place === enemy) ? enemy : (friends[0] ?? goals[0]!).place;

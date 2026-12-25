@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, test } from "vitest";
-import { anyEnemy, lackFor, mayAim, openingOf, scriptOf } from "../src/game/battle.ts";
+import { anyEnemy, goalsOf, lackFor, mayAim, openingOf, scriptOf } from "../src/game/battle.ts";
 import { menuOf, talkOf } from "../src/game/talk.ts";
 import { CHANGES, lying, Places, thingsOf } from "../src/game/items.ts";
 import { inOrder, PET_CHANGES, petsOf, skillPlaces } from "../src/game/pets.ts";
@@ -94,9 +94,20 @@ describe("fights", () => {
     const all = openingOf({ cList: [fighter(0, 12, { bossFlag: 2 }), fighter(5, 12), fighter(10, 2), fighter(15, 39, { cid: 10 })] } as never).fighters.map((about) => ({ about, alive: true }));
     const aims = (target: number): readonly number[] => all.filter((other) => mayAim(target, all[2]!.about, other, false)).map(({ about }) => about.place);
     expect([1, 3, 4, 7, 8, 11].map(aims)).toEqual([[10], [15], [0, 5], [5], [10, 15], [0, 5, 10, 15]]);
-    expect(anyEnemy(all, false)).toBe(5);
-    expect(anyEnemy(all.map((one) => ({ ...one, alive: one.about.place !== 5 })), false)).toBe(0);
-    expect(anyEnemy(all, true)).toBe(15);
+  });
+  test("one behind a comrade cannot strike by hand at one behind another, as in the original", () => {
+    const all = openingOf({ cList: [fighter(0, 12), fighter(5, 12), fighter(1, 12), fighter(10, 2), fighter(15, 39, { cid: 10 })] } as never).fighters.map((about) => ({ about, alive: true }));
+    const at = (place: number, field = all) => field.find(({ about }) => about.place === place)!.about;
+    const skill = { id: 1, name: "", icon: "", target: 4, mp: 0, sp: 0, level: 1 };
+    const [hero, pet] = [at(10), at(15)];
+    expect(goalsOf({ ...skill, close: true }, hero, all, false)).toEqual([5, 1]);
+    expect(goalsOf({ ...skill, close: true }, pet, all, false)).toEqual([0, 5, 1]);
+    expect(goalsOf(skill, hero, all, false)).toEqual([0, 5, 1]);
+    const alone = all.map((one) => ({ ...one, alive: one.about.place !== 15 }));
+    expect(goalsOf({ ...skill, close: true }, hero, alone, false)).toEqual([0, 5, 1]);
+    const opened = all.map((one) => ({ ...one, alive: one.about.place !== 5 }));
+    expect(goalsOf({ ...skill, close: true }, hero, opened, false)).toEqual([0, 1]);
+    expect([anyEnemy(all, false, 10, true, () => 0), anyEnemy(all, false, 15, true, () => 0), anyEnemy(all, true, 0, true, () => 0)]).toEqual([5, 0, 15]);
   });
 });
 

@@ -13,7 +13,7 @@ import { nextMedicine, nextSkill, type Field, type Row, type Tactics } from "./g
 import { idOf, looksOf, nameOf, skillPlaces, whyNotFight } from "./game/pets.ts";
 import type { Arena } from "./world/arena.ts";
 import type { Scene } from "./world/scene.ts";
-import { Action, anyEnemy, dict, isOurs, lackFor, mayAim, NOBODY, type Deed, type Fighter, type Opening, type Order, type Script, type Skill, type Standing } from "./game/battle.ts";
+import { Action, anyEnemy, dict, goalsOf, isOurs, lackFor, NOBODY, reaches, type Deed, type Fighter, type Opening, type Order, type Script, type Skill, type Standing } from "./game/battle.ts";
 import type { FightEvents, Learned, Session } from "./game/session.ts";
 
 /** The player has 25 seconds, as in the original; the server itself waits for 30. */
@@ -23,7 +23,7 @@ const AUTO_PAUSE = 400;
 const MOST_THROWS = 12;
 const FOR_SELF = new Set([1, 2, 3]);
 const USABLE = 1;
-type SkillRow = readonly [name: string, icon: string, kind: number, target: number, mp: number, sp: number];
+type SkillRow = readonly [name: string, icon: string, kind: number, target: number, mp: number, sp: number, type?: number];
 type StateRow = readonly [name: string, icon: string];
 interface Words { readonly skills: Readonly<Record<string, SkillRow>>; readonly states: Readonly<Record<string, StateRow>>; readonly effects: SkillKinds }
 const NO_WORDS: Words = { skills: {}, states: {}, effects: {} };
@@ -127,7 +127,7 @@ export class Fight implements FightEvents {
     this.actor = actor;
     this.aiming = undefined;
     this.bar!.turn({ who: actor.name, hero: actor.kind === "hero" });
-    this.arena!.mark(this.all.filter(({ about, alive }) => alive && !isOurs(about.place, this.guest)).map(({ about }) => about.place));
+    this.arena!.mark(this.all.filter(({ about, alive }) => alive && !isOurs(about.place, this.guest) && reaches(actor.place, about.place, this.all)).map(({ about }) => about.place));
     if (this.auto) setTimeout(() => { if (this.auto && this.actor === actor) this.repeat(actor); }, AUTO_PAUSE);
   }
   private skillsOf(actor: Fighter): readonly Skill[] {
@@ -139,14 +139,14 @@ export class Fight implements FightEvents {
     const learned: readonly Learned[] = row === "hero" ? this.session.learned : pet ? skillPlaces(pet).filter((one) => one > 0).map((one) => ({ id: one, level: 1 })) : this.session.petLearned;
     return learned.flatMap(({ id, level }) => {
       const row = this.words.skills[id];
-      return row && row[2] === USABLE ? [{ id, level, name: row[0], icon: row[1] ? `/art/icons/${row[1]}` : "", target: row[3], mp: row[4], sp: row[5] }] : [];
+      return row && row[2] === USABLE ? [{ id, level, name: row[0], icon: row[1] ? `/art/icons/${row[1]}` : "", target: row[3], mp: row[4], sp: row[5], close: row[6] === CLOSE }] : [];
     });
   }
 
   private choose(skill: Skill): void {
     const { actor } = this;
     if (!actor) return;
-    const goals = this.all.filter((other) => mayAim(skill.target, actor, other, this.guest)).map(({ about }) => about.place);
+    const goals = goalsOf(skill, actor, this.all, this.guest);
     if (FOR_SELF.has(skill.target)) return this.order({ tid: goals[0] ?? actor.place, action: Action.skill, id: skill.id, level: skill.level });
     this.aiming = { kind: "skill", skill };
     this.arena?.mark(goals);
@@ -199,7 +199,7 @@ export class Fight implements FightEvents {
       this.bar?.ask("catch", "Chọn quái muốn bắt");
       return;
     }
-    const tid = action === "attack" ? anyEnemy(this.all, this.guest) : NOBODY;
+    const tid = action === "attack" ? anyEnemy(this.all, this.guest, this.actor?.place ?? NOBODY) : NOBODY;
     this.order({ tid, action: Action[action], id: action === "escape" ? 0 : NOBODY, level: NOBODY });
   }
   private async offerMedicines(): Promise<void> {
@@ -275,7 +275,8 @@ export class Fight implements FightEvents {
     if (!actor || !other) return;
     if (aiming?.kind === "skill") {
       const { skill } = aiming;
-      if (mayAim(skill.target, actor, other, this.guest)) this.order({ tid: place, action: Action.skill, id: skill.id, level: skill.level });
+      if (goalsOf(skill, actor, this.all, this.guest).includes(place)) return this.order({ tid: place, action: Action.skill, id: skill.id, level: skill.level });
+      if (skill.close && !isOurs(place, this.guest) && other.alive && !reaches(actor.place, place, this.all)) this.tell(COVERED);
       return;
     }
     if (aiming?.kind === "item") {
@@ -284,6 +285,7 @@ export class Fight implements FightEvents {
     }
     if (isOurs(place, this.guest) || !other.alive) return;
     if (aiming && other.about.level - CATCH_ABOVE >= numberOf(this.session.self, "level")) return this.tell("Pet cao hơn bạn 5 cấp, không thể bắt!");
+    if (!aiming && !reaches(actor.place, place, this.all)) return this.tell(COVERED);
     this.order({ tid: place, action: aiming ? Action.catch : Action.attack, id: NOBODY, level: NOBODY });
   }
   /** Someone to catch, as long as it is worth trying. */
@@ -326,9 +328,9 @@ export class Fight implements FightEvents {
     if (this.tactics && this.follow(actor, this.tactics)) return;
     const habit = this.habits.get(actor.kind) ?? PLAIN_BLOW;
     const skill = this.skillsOf(actor).find(({ id }) => habit.action === Action.skill && id === habit.id);
-    const goals = skill ? this.all.filter((other) => mayAim(skill.target, actor, other, this.guest)).map(({ about }) => about.place) : [];
-    const enemy = anyEnemy(this.all, this.guest);
-    if (!skill || lackFor(skill, this.arena!.powerOf(actor.place)) || goals.length === 0) return this.order({ ...PLAIN_BLOW, tid: enemy });
+    const goals = skill ? goalsOf(skill, actor, this.all, this.guest) : [];
+    const enemy = anyEnemy(this.all, this.guest, actor.place, skill?.close ?? !skill);
+    if (!skill || lackFor(skill, this.arena!.powerOf(actor.place)) || goals.length === 0) return this.order({ ...PLAIN_BLOW, tid: anyEnemy(this.all, this.guest, actor.place) });
     this.order({ ...habit, tid: goals.includes(enemy) ? enemy : goals.includes(actor.place) ? actor.place : goals[0]! });
   }
 
@@ -411,6 +413,9 @@ export class Fight implements FightEvents {
 /** A creature this many levels above the player cannot be caught. */
 const CATCH_ABOVE = 5;
 /** Larger numbers carry the turn in their last four digits. */
+/** The type of skills struck by hand. */
+const CLOSE = 1;
+const COVERED = "Mục tiêu đứng sau con khác, từ hàng sau không đánh tới được.";
 const LONG_STATE = 10_000_000;
 const SIGNS = ["rSp", "buffAdd", "buffColDel", "hHp", "hMp"] as const;
 function worked({ from, to, act, target }: Deed, user: number, goal: number): boolean {
