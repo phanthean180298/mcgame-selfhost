@@ -19,17 +19,17 @@ const LEVELS = [
 const PLOT_PRICES = [0, 0, 30_000, 60_000, 120_000, 210_000, 330_000, 480_000, 660_000, 960_000, 1_380_000, 1_920_000, 2_620_000, 3_480_000, 4_500_000, 5_680_000] as const;
 
 export interface Growth { readonly mineral: number; readonly count: number; readonly most: number; readonly time: number; readonly rests: boolean }
-export interface Farm { readonly owner: string; readonly name: string; readonly level: number; readonly exp: number; readonly plots: number; readonly growths: ReadonlyMap<number, Growth> }
+export interface Farm { readonly owner: string; readonly name: string; readonly level: number; readonly exp: number; readonly plots: number; readonly growths: ReadonlyMap<number, Growth>; readonly face: string }
 export type PlotState = "closed" | "next" | "open" | "ready" | "rests";
 
 export function farmOf(value: Value | undefined): Farm {
-  const { farm, mine, lv } = dict(value);
+  const { farm, mine, lv, icon } = dict(value);
   const { cid, name, exp, farmNum } = dict(farm);
   const growths = Object.entries(dict(mine)).map(([place, one]): readonly [number, Growth] => {
     const { id, num, maxNum, time, havestFlag } = dict(one);
     return [Number(place), { mineral: Number(id), count: Number(num), most: Number(maxNum), time: Number(time), rests: havestFlag === true }];
   });
-  return { owner: String(cid ?? ""), name: String(name ?? ""), level: Number(lv ?? 0), exp: Number(exp ?? 0), plots: Number(farmNum ?? 0), growths: new Map(growths) };
+  return { owner: String(cid ?? ""), name: String(name ?? ""), level: Number(lv ?? 0), exp: Number(exp ?? 0), plots: Number(farmNum ?? 0), growths: new Map(growths), face: String(icon ?? "") };
 }
 /** Ground that rests after a harvest is free again when its time is over. */
 export function stateOf({ plots, growths }: Farm, place: number, now: number): PlotState {
@@ -108,9 +108,13 @@ export async function take(session: Session, farm: Farm, place: number): Promise
 export async function readRaids(session: Session): Promise<readonly Raid[]> {
   return listOf(await session.ask("getFarmLog")).map(raidOf).sort((one, two) => two.time - one.time);
 }
-export interface Friend { readonly id: string; readonly name: string; readonly level: number }
+/** The fights a player kept, with their time and name. */
+export async function readReplays(session: Session): Promise<readonly string[]> {
+  return listOf(await session.ask("getReplayList")).map(dict).map(({ timestamp, name }) => `${String(timestamp ?? "").slice(0, 16)}: ${String(name ?? "")}`).sort().reverse();
+}
+export interface Friend { readonly id: string; readonly name: string; readonly level: number; readonly canTake: boolean }
 export async function readFriends(session: Session): Promise<readonly Friend[]> {
-  return Object.entries(await session.ask("getFriendFarm")).map(([id, one]) => ({ id, name: String(dict(dict(one).farm).name ?? ""), level: Number(dict(one).lv ?? 0) })).sort((one, two) => two.level - one.level);
+  return Object.entries(await session.ask("getFriendFarm")).map(([id, one]) => ({ id, name: String(dict(dict(one).farm).name ?? ""), level: Number(dict(one).lv ?? 0), canTake: dict(one).st === true })).sort((one, two) => two.level - one.level);
 }
 
 export interface Pile { readonly item: number; readonly count: number; readonly color: number }

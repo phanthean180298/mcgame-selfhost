@@ -7,7 +7,8 @@ import type { Session } from "../game/session.ts";
 import { askBox, attempt } from "./ask.ts";
 import { number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
-import { button } from "./frame.ts";
+import { fill, line, press } from "./exact.ts";
+import { portraitOf as faceOf } from "../world/look.ts";
 import { portraitOf, raidsWindow, shopWindow, StoreWindow } from "./farmWindows.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { isUpright } from "./tables.ts";
@@ -22,6 +23,7 @@ const LOOK_AGAIN = 10_000;
 const NEXT_PLOT = 500;
 const FRIENDS_AGAIN = 60_000;
 const LINES = 20;
+const FRIENDS_ON_PAGE = 10;
 const clock = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit" });
 
 export class FarmPanel {
@@ -40,8 +42,10 @@ export class FarmPanel {
   private readonly owner = make("div", "farm-owner");
   private readonly tools = make("div", "farm-tools");
   private readonly doors = make("div", "farm-doors");
-  private readonly people = make("div", "farm-friends scroll");
-  private readonly log = make("ul", "farm-news");
+  private readonly people = make("div", "farm-friends");
+  private own: Farm | undefined;
+  private page = 0;
+  private readonly log = make("ul", "farm-news scroll");
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
     this.log.role = "status";
@@ -56,9 +60,9 @@ export class FarmPanel {
   private async open(): Promise<void> {
     const [data, farm] = await Promise.all([this.data ?? readData(), farms.readFarm(this.session, this.session.me)]);
     if (this.box) return;
-    [this.data, this.farm, this.hand] = [data, farm, undefined];
+    [this.data, this.farm, this.own, this.hand, this.page] = [data, farm, farm, undefined, 0];
     const land = make("div", "farm-land", Object.assign(make("img", "farm-ground"), { src: "/art/farm/land.jpg", alt: "", width: 750, height: 460 }), this.plots);
-    this.box = originalWindow("Trang viên Pháp Thuật", isUpright() ? { width: 350, height: 610 } : { width: 770, height: 510 }, () => this.close(), land, this.owner, this.log, this.tools, this.doors, this.people);
+    this.box = originalWindow("Trang viên Pháp Thuật", isUpright() ? { width: 350, height: 640 } : { width: 770, height: 510 }, () => this.close(), land, this.owner, this.log, this.tools, this.doors, this.side());
     this.box.classList.add("farm");
     this.log.replaceChildren();
     this.draw();
@@ -88,15 +92,16 @@ export class FarmPanel {
   private get isMine(): boolean { return this.farm?.owner === this.session.me; }
   private write(words: string): void {
     if (!words) return;
-    this.log.prepend(make("li", "", words));
-    while (this.log.children.length > LINES) this.log.lastElementChild!.remove();
+    this.log.append(make("li", "", words));
+    while (this.log.children.length > LINES) this.log.firstElementChild!.remove();
+    this.log.scrollTop = this.log.scrollHeight;
   }
   /** One thing at a time, so that every answer changes the newest state. */
   private async act(asked: (farm: Farm) => Promise<Farm>, failed: string): Promise<void> {
     if (this.isBusy || !this.farm) return;
     this.isBusy = true;
     const { owner } = this.farm;
-    await attempt(this.session, this.tell, asked(this.farm).then((farm) => { if (this.farm?.owner === owner) this.farm = farm; }), failed);
+    await attempt(this.session, this.tell, asked(this.farm).then((farm) => { if (this.farm?.owner === owner) this.farm = farm; if (farm.owner === this.session.me) this.own = farm; }), failed);
     this.isBusy = false;
     this.draw();
   }
@@ -104,7 +109,7 @@ export class FarmPanel {
   private readonly draw = (): void => {
     if (!this.box || !this.farm || !this.data) return;
     this.plots.replaceChildren(...SPOTS.map(([left, top], index) => at(this.plot(this.farm!, index + 1), left - LAND.left, top - LAND.top)));
-    this.drawOwner(this.farm);
+    if (this.own) this.owner.replaceChildren(this.card(this.own, true), ...(this.isMine ? [] : [this.card(this.farm, false)]));
     this.drawTools();
   };
   private plot(farm: Farm, place: number): HTMLElement {
@@ -129,10 +134,10 @@ export class FarmPanel {
     } else if (state !== "open") words = `Ô ${place}: chưa mở`;
     press.title = words;
     press.ariaLabel = words;
-    press.addEventListener("click", () => this.press(place, state));
+    press.addEventListener("click", () => this.use(place, state));
     return press;
   }
-  private press(place: number, state: farms.PlotState): void {
+  private use(place: number, state: farms.PlotState): void {
     const { session, hand, isMine } = this;
     if (!isMine) {
       if (state !== "ready") return this.tell("Ô đất này không có gì để lấy.");
@@ -175,31 +180,52 @@ export class FarmPanel {
     }, "Chưa thu hoạch được hết.");
   }
 
-  private drawOwner({ name, level, exp, owner }: Farm): void {
+  private card({ name, level, exp, face: own }: Farm, isOwn: boolean): HTMLElement {
     const { self } = this.session;
-    const { level: own, most, price } = farms.standingOf(exp);
-    const bar = Object.assign(make("progress"), { max: most, value: Math.min(exp, most), title: `Kinh nghiệm trang viên: ${exp}/${most}`, ariaLabel: "Kinh nghiệm trang viên" });
-    const power = owner === this.session.me ? `Năng lượng: ${numberOf(self, "actpoint")}/${numberOf(self, "maxActpoint")}` : `Lực h.động: ${numberOf(self, "movePnt")}/${numberOf(self, "maxMovePnt")}`;
-    const raise = price !== undefined && this.isMine
-      ? [button("Up", "main", () => askBox(this.ui, "Thăng cấp trang viên", `Để thăng cấp trang viên cần tốn ${number.format(price)} ngân phiếu, xác nhận có thăng cấp không?`, "Đồng ý", () => void this.act((farm) => farms.raise(this.session, farm), "Chưa thăng cấp được trang viên.")))] : [];
-    this.owner.replaceChildren(Object.assign(make("img"), { src: "/art/farm/head.jpg", alt: "", width: 47, height: 47 }), make("div", "", make("p", "", make("b", "", name), ` Lv:${level}`), make("p", "", `Cấp độ trang viên: ${own}`), make("p", "", power), bar), ...raise);
+    const { level: size, most, price } = farms.standingOf(exp);
+    const bar = at(Object.assign(make("progress"), { max: most, value: Math.min(exp, most), title: `Kinh nghiệm trang viên: ${exp}/${most}`, ariaLabel: "Kinh nghiệm trang viên" }), 60, 49, 122, 6);
+    const strength = line(isOwn ? `Lực h.động:${numberOf(self, "movePnt")}/${numberOf(self, "maxMovePnt")}` : "Lực h.động:--/--", [60, 33, 125, 16]);
+    if (isOwn) strength.title = `Năng lượng: ${numberOf(self, "actpoint")}/${numberOf(self, "maxActpoint")}`;
+    const face = isOwn ? String(self.iconCode ?? "") : own;
+    const raise = isOwn && price !== undefined && this.isMine
+      ? [press("Up", [198, 0, 46, 22], "main", () => askBox(this.ui, "Thăng cấp trang viên", `Để thăng cấp trang viên cần tốn ${number.format(price)} ngân phiếu, xác nhận có thăng cấp không?`, "Đồng ý", () => void this.act((farm) => farms.raise(this.session, farm), "Chưa thăng cấp được trang viên.")))] : [];
+    return at(make("section", "farm-card", at(Object.assign(make("img"), { src: faceOf(face) ?? "/art/farm/head.jpg", alt: "" }), 5, 5, 49, 47), at(make("i", "farm-facts"), 60, 20, 127, 37),
+      line(`Lv:${level > 0 ? level : "--"}`, [60, 1, 45, 18], { align: "center" }), line(name, [101, 1, 86, 18], { align: "center" }), line(`Cấp độ trang viên:${size}`, [60, 18, 125, 16]), strength, bar, ...raise), 0, isOwn ? 0 : 61, 250, 57);
   }
-  private tool(picture: string, name: string, press: () => void, isHeld = false): HTMLButtonElement {
-    const element = make("button", "farm-tool", Object.assign(make("img"), { src: `/art/farm/${picture}.svg`, alt: "", width: 58, height: 59 }));
-    Object.assign(element, { type: "button", ariaLabel: name, title: name, ariaPressed: String(isHeld) });
-    element.addEventListener("click", press);
+  private tool(picture: string, name: string, left: number, press: (() => void) | undefined, isHeld = false): HTMLButtonElement {
+    const element = at(make("button", "farm-tool", Object.assign(make("img"), { src: `/art/farm/${picture}.svg`, alt: "", width: 58, height: 59 })), left, 0, 58, 59);
+    Object.assign(element, { type: "button", ariaLabel: name, title: name, ariaPressed: String(isHeld), disabled: !press });
+    if (press) element.addEventListener("click", press);
     return element;
   }
   private drawTools(): void {
     const { hand, isMine } = this;
     const hold = (next: Hand): void => { this.hand = this.hand === next ? undefined : next; this.draw(); };
+    const mine = (press: () => void): (() => void) | undefined => (isMine ? press : undefined);
     const seed = typeof hand === "object" ? hand : undefined;
-    const plant = this.tool("plant", "Nuôi trồng", () => void this.openShop(), seed !== undefined);
+    const plant = this.tool("plant", "Nuôi trồng", 10, mine(() => this.openShop()), seed !== undefined);
     if (seed) plant.append(portraitOf(seed));
-    this.tools.replaceChildren(...(isMine
-      ? [plant, this.tool("reap", "Thu hoạch", () => hold("reap"), hand === "reap"), this.tool("all", "Nhận toàn bộ", () => void this.harvestAll()), this.tool("clear", "Làm đất", () => hold("clear"), hand === "clear"), this.tool("events", "Sự kiện trang viên", () => void this.openRaids())]
-      : [make("p", "", `Bấm vào tinh quái đã lớn để khiêu chiến, mỗi lần tốn ${farms.TAKE_COST} điểm hành động.`)]));
-    this.doors.replaceChildren(this.tool("manor", "Trang viên của tôi", () => this.visit(this.session.me)), this.tool("store", "Nhà kho", () => void this.openStore()));
+    this.tools.replaceChildren(plant, this.tool("reap", "Thu hoạch", 66, () => hold("reap"), hand === "reap"), this.tool("all", "Nhận toàn bộ", 123, mine(() => void this.harvestAll())),
+      this.tool("clear", "Làm đất", 181, mine(() => hold("clear")), hand === "clear"), this.tool("events", "Sự kiện trang viên", 239, () => void this.openRaids()));
+    const guard = this.tool("guard", "Canh giữ", 200, () => this.tell("Đặt pet canh giữ chưa có trong bản mới."));
+    const doors = [this.tool("manor", "Trang viên của tôi", 0, () => this.visit(this.session.me)), this.tool("shop", "Cửa hàng", 66, mine(() => this.openShop())), this.tool("store", "Nhà kho", 132, () => void this.openStore()), guard];
+    (["manor", "shop", "store", "guard"] as const).forEach((name, index) => { doors[index]!.dataset.door = name; });
+    (this.tools.lastElementChild as HTMLElement).dataset.door = "raids";
+    this.doors.replaceChildren(...doors);
+  }
+  /** The friends at the right, with the tab that pushes them out of sight. */
+  private side(): HTMLElement {
+    const hide = at(make("button", "farm-hide"), 0, 96, 22, 78);
+    const board = make("div", "farm-board", hide, this.people);
+    const set = (isAway: boolean): void => {
+      board.classList.toggle("away", isAway);
+      this.people.toggleAttribute("inert", isAway);
+      hide.ariaExpanded = String(!isAway);
+    };
+    Object.assign(hide, { type: "button", ariaLabel: "Bạn bè" });
+    hide.addEventListener("click", () => set(!board.classList.contains("away")));
+    set(isUpright());
+    return make("div", "farm-side", board);
   }
 
   private openShop(): void {
@@ -219,10 +245,10 @@ export class FarmPanel {
   }
   private async openRaids(): Promise<void> {
     if (this.small.has("raids")) return this.shut("raids");
-    await attempt(this.session, this.tell, farms.readRaids(this.session).then((raids) => this.put("raids", raidsWindow(raids, this.data!, () => this.shut("raids")))), "Chưa đọc được sự kiện trang viên.");
+    await attempt(this.session, this.tell, Promise.all([farms.readRaids(this.session), farms.readReplays(this.session)]).then(([raids, replays]) => this.put("raids", raidsWindow(raids, replays, this.data!, () => this.shut("raids")))), "Chưa đọc được sự kiện trang viên.");
   }
   private visit(owner: string): void {
-    void this.act(() => farms.readFarm(this.session, owner).then((farm) => { this.farm = farm; this.hand = undefined; this.drawFriends(); return farm; }), "Chưa vào được trang viên này.");
+    void this.act(() => farms.readFarm(this.session, owner).then((farm) => { this.farm = farm; this.hand = undefined; this.drawFriends(); if (owner !== this.session.me) this.write(`Trang viên của ${farm.name}: bấm vào tinh quái đã lớn để khiêu chiến, mỗi lần tốn ${farms.TAKE_COST} điểm hành động.`); return farm; }), "Chưa vào được trang viên này.");
   }
   private async readFriends(): Promise<void> {
     if (Date.now() - this.friendsRead < FRIENDS_AGAIN) return this.drawFriends();
@@ -231,13 +257,26 @@ export class FarmPanel {
     this.drawFriends();
   }
   private drawFriends(): void {
-    const lines = this.friends.map(({ id, name, level }) => {
-      const line = make("button", "", make("b", "", name), make("span", "soft", `Cấp ${level}`));
-      Object.assign(line, { type: "button", ariaCurrent: String(id === this.farm?.owner) });
-      line.addEventListener("click", () => this.visit(id));
-      return line;
+    const pages = Math.max(1, Math.ceil(this.friends.length / FRIENDS_ON_PAGE));
+    this.page = Math.min(this.page, pages - 1);
+    const lines = this.friends.slice(this.page * FRIENDS_ON_PAGE, (this.page + 1) * FRIENDS_ON_PAGE).map(({ id, name, level, canTake }, index) => {
+      const row = at(make("button", canTake ? "farm-friend take" : "farm-friend"), 7, 12 + 22 * index, 128, 18);
+      fill(row, name, 100);
+      Object.assign(row, { type: "button", title: `${name}, cấp ${level}${canTake ? ", có thể khiêu chiến" : ""}`, ariaCurrent: String(id === this.farm?.owner) });
+      row.addEventListener("click", () => this.visit(id));
+      return row;
     });
-    this.people.replaceChildren(make("h3", "", "Bạn bè"), ...(lines.length > 0 ? lines : [make("p", "soft", "Chưa có bạn bè nào có trang viên.")]));
+    const turn = (name: string, className: string, left: number, step: number): HTMLElement => {
+      const element = at(make("button", className), left, 245, 13, 14);
+      Object.assign(element, { type: "button", ariaLabel: name, disabled: this.page + step < 0 || this.page + step >= pages });
+      element.addEventListener("click", () => { this.page += step; this.drawFriends(); });
+      return element;
+    };
+    const again = at(make("button", "farm-again"), 121, 239, 19, 21);
+    Object.assign(again, { type: "button", ariaLabel: "Tải lại danh sách bạn bè", title: "Tải lại danh sách bạn bè" });
+    again.addEventListener("click", () => { void this.readFriends(); });
+    const count = at(make("output", "", `${this.page + 1} / ${pages}`), 28, 244, 50, 16);
+    this.people.replaceChildren(...(lines.length > 0 ? lines : [line("Chưa có bạn bè nào.", [7, 12, 136, 18])]), turn("Trang trước", "farm-prev", 10, -1), count, turn("Trang sau", "farm-next", 83, 1), again);
   }
 }
 let reading: Promise<FarmData> | undefined;

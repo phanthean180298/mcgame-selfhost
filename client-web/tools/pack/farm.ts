@@ -9,8 +9,8 @@ import type { FarmData, Mineral } from "../../src/game/farm.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf } from "./names.ts";
 
 const MAIN = "frontend/s/sv/6a41a5ba5c0006ab4e0c1321a2b05027";
-/** Drawings of the main program: the open ground, the signs, and the buttons that carry their word. */
-const DRAWINGS = { ground: 1644, build: 3211, wait: 3618, plant: 1012, reap: 802, all: 816, clear: 2945, events: 857, manor: 706, store: 931, guard: 549 } as const;
+/** Drawings of the main program: the open and the closed ground, the signs, and the buttons that carry their word. */
+const DRAWINGS = { ground: 2582, closed: 1644, build: 3211, wait: 3618, plant: 1012, reap: 802, all: 816, clear: 2945, events: 857, manor: 706, store: 931, guard: 549, shop: 1577 } as const;
 const HEAD = "3050070000007";
 const words = (value: string | undefined): string => (value ?? "").replace(/\\r/g, "").trim();
 
