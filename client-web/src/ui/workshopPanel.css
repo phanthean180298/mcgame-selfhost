@@ -1,0 +1,40 @@
+.workshop .tabs button { width: 66px; }
+.workshop.original .btn { padding: 0 6px; }
+.work-page > *, .work-area > *, .work-page .area > * { position: absolute; }
+.work-list { display: flex; flex-direction: column; gap: 1px; padding: 3px; }
+.work-list.scroll { border: 0 solid transparent; background: #06222e66; border-radius: 5px; overflow-x: hidden; }
+.work-list.wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.work-line { flex: none; min-height: 24px; padding: 2px 5px; border: 0; border-radius: 4px; background: none; color: #fffcad; font: 700 11px/1.2 "Nunito", sans-serif; text-align: left; cursor: pointer; }
+.work-line.head { color: #ffdf71; font-weight: 900; }
+.work-line.inner { padding-left: 14px; color: #fff; }
+.work-line:hover { background: #ffffff1f; }
+.work-line[aria-pressed="true"]:not(.head) { background: #ffdf7140; color: #fff; }
+.work-line.later { color: #a9b6b9; }
+.wrap .work-line { min-height: 32px; background: #ffffff14; text-align: center; }
+.work-class { height: 24px; border: 1px solid #ffdf7180; border-radius: 5px; background: #0f3042; color: #fff; font: 700 11px/1 "Nunito", sans-serif; }
+.work-place { width: 34px; height: 34px; }
+.work-place.marked .slot { outline: 1.5px solid #ffdf71; }
+.work-place.shut { opacity: 0.4; }
+.work-label { color: #ffdf71; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.work-area .work-label[style*="width: 9"], .work-area .work-label[style*="width: 1"], .work-page > .work-label { text-align: center; }
+.work-note { display: grid; gap: 1px; font-size: 10.5px; line-height: 1.2; }
+.work-center { text-align: center; font-size: 11.5px; }
+.work-big { font-size: 14px; font-weight: 900; }
+.work-arrow { color: #ffdf71; font-size: 22px; line-height: 1.2; text-align: center; }
+.workshop .short { color: #ffb3a3; }
+.workshop .warm { color: #ffd79a; }
+.work-rate { font-size: 12px; font-weight: 800; white-space: nowrap; }
+.work-rate[data-quality="green"] { color: #7dea6d; }
+.work-rate[data-quality="blue"] { color: #7cc4ff; }
+.work-rate[data-quality="purple"] { color: #e2a2ff; }
+.work-rate[data-quality="orange"] { color: #ffb45c; }
+.work-ways { display: grid; gap: 6px; }
+.stepper { display: grid; grid-template-columns: 26px 1fr 26px; align-items: center; width: 84px; height: 26px; border-radius: 5px; background: #06222e99; text-align: center; }
+.stepper button { height: 26px; padding: 0; border: 0; border-radius: 5px; background: #ffdf7133; color: #ffdf71; font: 900 15px/1 "Nunito", sans-serif; cursor: pointer; }
+.stepper button:hover { background: #ffdf7159; }
+.picks { display: grid; gap: 4px; }
+.pick { display: grid; grid-template-columns: 36px 1fr; align-items: center; gap: 6px; width: 100%; padding: 1px; font-size: 11.5px; line-height: 1.2; }
+.pick .slot { pointer-events: none; }
+.pick small { display: block; font-size: 10px; }
+.workshop[style*="width: 384px"] .tabs button { width: 59px; }
+.work-list:not(.scroll, .wrap) .work-line { min-height: 22px; padding-block: 0; line-height: 1.1; }

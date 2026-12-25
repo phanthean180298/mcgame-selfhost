@@ -18,6 +18,8 @@ export interface Owned {
   readonly prefix: number;
   readonly bound: boolean;
   readonly bonuses: readonly Bonus[];
+  /** The locked talent of good equipment and its percent. */
+  readonly soul?: Bonus;
 }
 export type Things = ReadonlyMap<number, Owned>;
 
@@ -33,6 +35,7 @@ export function ownedOf(value: Value): Owned {
     id: count("id"), equipment: count("type") === EQUIPMENT_TABLE, template: count("tid"), place: count("sid"), count: count("stackNum") || 1,
     color: Math.max(0, count("color")), stars: count("upgradeNum"), prefix: Math.max(0, count("preNameType")), bound: about.binded === true || count("binded") > 0,
     bonuses: BONUSES.map(([prop, amount]) => [count(prop), count(amount)] as const).filter(([prop, amount]) => prop > 0 && amount > 0),
+    ...(count("activeProp") > 0 ? { soul: [count("activeProp"), count("activePropNum")] as const } : {}),
   };
 }
 export const thingsOf = (all: Value | undefined): Things => new Map(listOf(all).map(ownedOf).map((one) => [one.id, one]));

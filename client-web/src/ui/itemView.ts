@@ -12,6 +12,8 @@ const BONUSES: Readonly<Record<number, string>> = {
   11: "Tốc độ", 12: "Liên kích", 13: "Bạo kích", 14: "Xuyên phòng ngự", 20: "Lực", 21: "Nhẫn", 22: "Trí", 23: "Thần", 24: "Giới hạn HP", 25: "Giới hạn MP", 27: "Kháng bạo kích", 28: "Kháng debuff", 29: "Kháng xuyên",
 };
 const PERCENT = new Set([24, 25]);
+/** Diamonds and materials: one name for every level, and the colour tells which. */
+const LEVELLED = new Set([600, 601, 602, 603, 604, 605]);
 
 /** The texts of the game carry line breaks for narrow boxes. Only those after a sentence are kept. */
 export const flowing = (words: string): string => words.replace(/([.!?:;]?)\s*(?:\\n|\n)\s*/g, (_, end: string) => (end ? `${end}\n` : " ")).trim();
@@ -19,8 +21,9 @@ export const flowing = (words: string): string => words.replace(/([.!?:;]?)\s*(?
 export interface Seen { readonly thing: Owned; readonly row: ItemRow; readonly item: Item }
 export async function see(thing: Owned): Promise<Seen> {
   const row = (await itemRow(thing.equipment, thing.template)) ?? [`Vật phẩm ${thing.template}`, "", "", 0, 0, [], 0, 0] as const;
-  const color = thing.equipment ? thing.color : Math.max(0, row[4]);
-  const name = `${thing.equipment ? PREFIXES[thing.prefix] ?? "" : ""}${row[0]}${thing.stars > 0 ? ` +${thing.stars}` : ""}`;
+  const color = thing.equipment || row[4] < 0 ? thing.color : row[4];
+  const level = !thing.equipment && LEVELLED.has(row[7]) && thing.color >= 0 ? ` cấp ${thing.color + 1}` : "";
+  const name = `${thing.equipment ? PREFIXES[thing.prefix] ?? "" : ""}${row[0]}${level}${thing.stars > 0 ? ` +${thing.stars}` : ""}`;
   return { thing, row, item: { name, picture: row[1] && `/art/icons/${row[1]}`, quality: QUALITIES[color] ?? "common", count: thing.count } };
 }
 /** The explanation, with buttons for what can be done with the item. */

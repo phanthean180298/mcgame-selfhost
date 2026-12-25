@@ -20,6 +20,7 @@ import { SettingsPanel } from "./ui/settingsPanel.ts";
 import { ShopPanel } from "./ui/shopPanel.ts";
 import { showSideMenu } from "./ui/sideMenu.ts";
 import { SkillPanel } from "./ui/skillPanel.ts";
+import { WorkshopPanel } from "./ui/workshopPanel.ts";
 import { QuestPanel } from "./ui/questPanel.ts";
 import { showPlace } from "./ui/hud.ts";
 import { signInForm } from "./ui/signIn.ts";
@@ -68,7 +69,8 @@ signInForm(ui, async (user, pass, force) => {
     showPortraits(ui, session, hero.portrait, { person: () => person.toggle(), pet: () => pets.toggle(), bag: () => bag.toggle(), vip: () => place.tell("VIP chưa có trong bản mới.") }, place.tell);
     const auto = new AutoPanel(new Auto(session, scene, fight, place.tell), ui);
     host.addEventListener("pointerdown", () => { if (!fight.fighting) auto.held(); });
-    showSideMenu(ui, { Auto: () => auto.toggle() }, place.tell);
+    const workshop = new WorkshopPanel(session, ui, place.tell);
+    showSideMenu(ui, { "Chế tạo": () => workshop.toggle(), Auto: () => auto.toggle() }, place.tell);
     showChat(ui, session, place.tell);
     new QuickBar(session, fight, ui, place.tell);
     watchTrays(ui, (trays) => { scene.trays = trays; });

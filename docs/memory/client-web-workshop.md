@@ -1,0 +1,33 @@
+# Xưởng trang bị trong client mới (bảng "Tạo")
+
+Mở bằng nút "Chế tạo" ở menu phải. Bố cục theo bảng gốc `EquiptFuncPanel` và `EquipFunc`. Quy tắc của server: [equipment-modifications.md](equipment-modifications.md), bảng nút và lệnh: [crafting-panel-client.md](crafting-panel-client.md).
+
+## File
+
+| File | Việc |
+|---|---|
+| `tools/pack/gear.ts` | Ghi `data/workshop.json`: công thức, ngọc cấp sau, số lỗ, hướng dẫn. Chạy riêng: `pnpm pictures gear` |
+| `src/game/workshop.ts` | Quy tắc hiển thị (tỷ lệ, món nào đặt được) và các lệnh |
+| `src/ui/bench.ts` | Phần dùng chung: ô đặt đồ, danh sách chọn, hỏi lại, một việc mỗi lần |
+| `src/ui/workshopPanel.ts` | Cửa sổ và các tab |
+| `src/ui/workshopMake.ts`, `workshopMix.ts`, `workshopGear.ts` | Chế đồ; hợp nguyên liệu và thăng ngọc; cải tạo |
+
+## Đã có
+
+Chế đồ, hợp nguyên liệu, thăng bảo thạch, đục lỗ, thăng tinh, khảm và tháo ngọc, đổi linh hồn.
+
+## Chưa có
+
+Tab Thần khí và T.bị pet. Trong Cải tạo: thăng cấp, chữ ký, đổi nguyên tố, đổi khóa, phân giải, đổi chất lượng, thăng hoa, đổi khắc chế. Các mục này hiện mờ và báo "chưa có trong bản mới".
+
+## Cần nhớ
+
+- Đặt đồ bằng cách bấm ô rồi chọn trong danh sách, không kéo thả, để dùng được trên điện thoại.
+- `jewelSet` trả một số và `jewelDel` trả đúng/sai, nên client đọc lại `getJewelData` để biết kết quả.
+- Server bỏ qua cùng một lệnh gửi lại trong khoảng 1,1 giây. `Workshop.ask` tự chờ 1,2 giây.
+- Nguyên liệu và Kim Cương dùng chung một mã cho mọi cấp; màu của món đồ là cấp (màu 0 là cấp 1). Túi đồ cũng hiện cấp từ nay.
+- Tỷ lệ hợp nguyên liệu lên cấp 6 trên bảng chưa cộng phần thưởng VIP; server tự cộng.
+
+## Kiểm tra
+
+Test nhỏ `tests/workshop.test.ts` và xem hình bảng với dữ liệu giả, máy tính và điện thoại. Chưa thử với server trong game.

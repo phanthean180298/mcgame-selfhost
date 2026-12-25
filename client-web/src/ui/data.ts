@@ -4,6 +4,7 @@ import type { Potions } from "../game/aids.ts";
 import type { Ways } from "../game/quests.ts";
 import type { Sales, Shops } from "../game/shop.ts";
 import type { Family } from "../game/skills.ts";
+import type { Craft } from "../game/workshop.ts";
 import { make } from "./dom.ts";
 
 export type Service = readonly [choice: number, name: string, cost: number];
@@ -48,6 +49,7 @@ export const potions = async (): Promise<Potions> => (await read("potions")) as 
 export const shops = async (): Promise<Shops> => (await read("shops")) as Shops;
 export const sales = async (): Promise<Sales> => (await read("sales")) as Sales;
 export const autoData = async (): Promise<AutoData> => (await read("auto")) as AutoData;
+export const craftData = async (): Promise<Craft> => (await read("workshop")) as Craft;
 export const roads = async (): Promise<Roads> => (await read("roads")) as Roads;
 
 export interface HelpPage { readonly name: string; readonly chapter: boolean; readonly lines: readonly (readonly [words: string, heading: number])[] }
