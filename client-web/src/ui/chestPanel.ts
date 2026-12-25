@@ -1,4 +1,4 @@
-/** Kho: the chest in the places of the original, beside the bag. Five pages of thirty places, opened one by one. */
+/** Kho: the chest in the places of the original, beside the bag. Twenty pages of thirty places, opened one by one. */
 import type { Owned } from "../game/items.ts";
 import { CHEST_BOOK, CHEST_PAGES, chestPages, chestPlaces } from "../game/chest.ts";
 import type { Session } from "../game/session.ts";
@@ -9,11 +9,13 @@ import { button, slot } from "./frame.ts";
 import { explain, see, type Seen } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow, tipOf } from "./original.ts";
 import { tabRow } from "./tables.ts";
+import { tabStrip } from "./tabStrip.ts";
 
 const SIZE = { width: 270, height: 280 };
 const ACROSS = 6;
 const [STEP_X, STEP_Y] = [37, 38];
 const TWICE = 400;
+const TAB = 44;
 
 export class ChestPanel {
   private box: HTMLElement | undefined;
@@ -33,9 +35,9 @@ export class ChestPanel {
     const { session } = this;
     this.opened = chestPages(session.self);
     [this.page, this.chosen] = [0, 0];
-    const tabs = tabRow("Kho", Array.from({ length: CHEST_PAGES }, (_, index) => ({ name: "Kho", ...(index < this.opened ? {} : { shut: () => this.grow() }) })), (index) => { [this.page, this.chosen] = [index, 0]; this.draw(); });
+    const tabs = tabRow("Kho", Array.from({ length: CHEST_PAGES }, (_, index) => ({ name: `Kho ${index + 1}`, ...(index < this.opened ? {} : { shut: () => this.grow() }) })), (index) => { [this.page, this.chosen] = [index, 0]; this.draw(); });
     [...tabs.children].forEach((head, index) => this.takeDrop(head as HTMLElement, (from) => { if (index < this.opened) this.send("moveItemToPage", from, 2, index + 1); else this.grow(); }));
-    this.box = originalWindow("Kho", SIZE, () => this.close(), tabsAt(tabs, 25, 40, Array.from({ length: CHEST_PAGES }, () => 40)),
+    this.box = originalWindow("Kho", SIZE, () => this.close(), tabStrip(tabsAt(tabs, 25, 40, Array.from({ length: CHEST_PAGES }, () => TAB)), CHEST_PAGES, TAB, 4),
       press("Xếp", [230, 40, 26, 20], "plain", () => this.sort()), at(make("div", "well"), 15, 60, 240, 205), this.places);
     session.thingsChanged.add(this.draw);
     session.selfChanged.add(this.grown);

@@ -7,6 +7,7 @@ import (
 	"context"
 	"strconv"
 
+	"mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
@@ -216,9 +217,9 @@ func (h *Handler) MoveItemNum(ctx *rtmp.RPCContext, args []interface{}) (interfa
 const (
 	pageTypeBag   = 1
 	pageTypeBank  = 2
+	pageTypeWide  = 3
 	slotsPerPage  = 30
-	maxBagTab     = 9
-	maxBankTab    = 5
+	oldBagTabs    = 7
 	questTabIndex = 8
 	petTabIndex   = 9
 )
@@ -306,17 +307,13 @@ func (h *Handler) MoveItemToPage(ctx *rtmp.RPCContext, args []interface{}) (inte
 func (h *Handler) resolveMoveItemToPageTarget(ctx context.Context, charID int64, it *domainitem.Item, pageType int, tabNumber int) (domainitem.SlotType, int, int, string, error) {
 	switch pageType {
 	case pageTypeBag:
-		if tabNumber < 1 || tabNumber > maxBagTab {
+		if tabNumber < 1 || tabNumber > petTabIndex {
 			return 0, 0, 0, "", pkgerrors.ErrInvalidArgs
 		}
 
 		switch {
-		case tabNumber >= 1 && tabNumber <= 7:
-			if unlocked := h.unlockedBagTabs(ctx, charID); tabNumber > unlocked {
-				return 0, 0, 0, "Trang túi chưa mở.", nil
-			}
-			lo := (tabNumber - 1) * slotsPerPage
-			return domainitem.SlotTypeBag, lo, lo + slotsPerPage, "", nil
+		case tabNumber <= oldBagTabs:
+			return h.bagPage(ctx, charID, tabNumber)
 		case tabNumber == questTabIndex:
 			if err := h.itemService.FitsPage(it, domainitem.SlotTypeQuestBag); err != nil {
 				return 0, 0, 0, err.Error(), nil
@@ -330,8 +327,11 @@ func (h *Handler) resolveMoveItemToPageTarget(ctx context.Context, charID int64,
 		}
 		return 0, 0, 0, "", pkgerrors.ErrInvalidArgs
 
+	case pageTypeWide:
+		return h.bagPage(ctx, charID, tabNumber)
+
 	case pageTypeBank:
-		if tabNumber < 1 || tabNumber > maxBankTab {
+		if tabNumber < 1 || tabNumber > character.MaxBankTabs {
 			return 0, 0, 0, "", pkgerrors.ErrInvalidArgs
 		}
 		if unlocked := h.unlockedBankTabs(ctx, charID); tabNumber > unlocked {
@@ -341,6 +341,17 @@ func (h *Handler) resolveMoveItemToPageTarget(ctx context.Context, charID int64,
 		return domainitem.SlotTypeBank, lo, lo + slotsPerPage, "", nil
 	}
 	return 0, 0, 0, "", pkgerrors.ErrInvalidArgs
+}
+
+func (h *Handler) bagPage(ctx context.Context, charID int64, page int) (domainitem.SlotType, int, int, string, error) {
+	if page < 1 || page > character.MaxBagTabs {
+		return 0, 0, 0, "", pkgerrors.ErrInvalidArgs
+	}
+	if page > h.unlockedBagTabs(ctx, charID) {
+		return 0, 0, 0, "Trang túi chưa mở.", nil
+	}
+	first := (page - 1) * slotsPerPage
+	return domainitem.SlotTypeBag, first, first + slotsPerPage, "", nil
 }
 
 func (h *Handler) findFirstEmptyIndexInRange(ctx context.Context, charID int64, slotType domainitem.SlotType, lo, hi int) int {
@@ -355,38 +366,26 @@ func (h *Handler) findFirstEmptyIndexInRange(ctx context.Context, charID int64, 
 
 func (h *Handler) unlockedBagTabs(ctx context.Context, charID int64) int {
 	if h.charService == nil {
-		return maxBagTab
+		return character.MaxBagTabs
 	}
 	char, err := h.charService.GetCharacter(ctx, charID)
 	if err != nil || char == nil {
-		return maxBagTab
+		return character.MaxBagTabs
 	}
 	char.NormalizeSlotFields()
 	unlocked := char.BagSlotNum
-	if unlocked <= 0 {
-		unlocked = 1
-	}
-	if unlocked > 7 {
-		unlocked = 7
-	}
-	return unlocked
+	return min(max(unlocked, 1), character.MaxBagTabs)
 }
 
 func (h *Handler) unlockedBankTabs(ctx context.Context, charID int64) int {
 	if h.charService == nil {
-		return maxBankTab
+		return character.MaxBankTabs
 	}
 	char, err := h.charService.GetCharacter(ctx, charID)
 	if err != nil || char == nil {
-		return maxBankTab
+		return character.MaxBankTabs
 	}
 	char.NormalizeSlotFields()
 	unlocked := char.BankSlotNum
-	if unlocked <= 0 {
-		unlocked = 1
-	}
-	if unlocked > maxBankTab {
-		unlocked = maxBankTab
-	}
-	return unlocked
+	return min(max(unlocked, 1), character.MaxBankTabs)
 }

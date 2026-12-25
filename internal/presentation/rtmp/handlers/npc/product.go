@@ -174,7 +174,7 @@ func (h *Handler) productStep(ctx *rtmp.RPCContext, task *productTask) (interfac
 func (h *Handler) giveProduct(ctx *rtmp.RPCContext, characterID int64, itemID int) error {
 	template := h.getItemTemplate(itemID)
 	if template == nil || int(template.Type) != questItemType {
-		return h.sendProductTempReward(ctx, characterID, itemID)
+		return h.giveMaterial(ctx, characterID, itemID, productBindValue(template) > 0)
 	}
 	added, err := h.itemService.AddItemToSlot(ctx.Context, characterID, itemID, domainitem.ItemTypeQuest, 1, template.BindType > 0, domainitem.SlotTypeQuestBag)
 	if err != nil || added == nil {

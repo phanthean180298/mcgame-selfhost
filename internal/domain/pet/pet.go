@@ -836,7 +836,7 @@ const (
 	AttributePointsPerLevel = 5
 	MaxPetLevel             = 160
 	MaxPetStars             = 12
-	MaxPets                 = 180
+	MaxPets                 = 720
 	MaxPetSkillSlots        = 4
 	MaxLife                 = 10000
 )

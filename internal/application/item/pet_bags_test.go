@@ -385,7 +385,7 @@ func TestUseItem_AwardBackedItemBoxReturnsInventoryFullWithoutPartialGrants(t *t
 
 	svc.SetGameDataManager(manager)
 
-	for slot := 0; slot < 208; slot++ {
+	for slot := 0; slot < domainitem.DefaultBagSlots-2; slot++ {
 		repo.items[int64(slot+1)] = &domainitem.Item{
 			ID:          int64(slot + 1),
 			CharacterID: 1,
@@ -403,7 +403,7 @@ func TestUseItem_AwardBackedItemBoxReturnsInventoryFullWithoutPartialGrants(t *t
 		TemplateID:  7000,
 		ItemType:    domainitem.ItemTypeConsumable,
 		SlotType:    domainitem.SlotTypeBag,
-		SlotIndex:   208,
+		SlotIndex:   domainitem.DefaultBagSlots - 2,
 		StackCount:  1,
 	}
 	repo.items[boxItem.ID] = boxItem

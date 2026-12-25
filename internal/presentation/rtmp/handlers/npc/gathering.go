@@ -142,7 +142,7 @@ func (h *Handler) startHerbGathering(ctx *rtmp.RPCContext, characterID int64, np
 		if err != nil {
 			return err
 		}
-		if err := h.sendTempBagReward(ctx, characterID, herbRewardTemplateIDForNPC(npc)); err != nil {
+		if err := h.giveMaterial(ctx, characterID, herbRewardTemplateIDForNPC(npc), false); err != nil {
 			return err
 		}
 		ctx.Count("herb", int64(herbRewardTemplateIDForNPC(npc)), 1)
@@ -200,7 +200,7 @@ func (h *Handler) startFishing(ctx *rtmp.RPCContext, characterID int64, npc *mod
 		if err != nil {
 			return err
 		}
-		if err := h.sendTempBagReward(ctx, characterID, fishingRewardTemplateIDForNPC(npc)); err != nil {
+		if err := h.giveMaterial(ctx, characterID, fishingRewardTemplateIDForNPC(npc), false); err != nil {
 			return err
 		}
 		ctx.Count("fish", int64(fishingRewardTemplateIDForNPC(npc)), 1)
@@ -269,70 +269,15 @@ func (h *Handler) startGathering(ctx *rtmp.RPCContext, npc *models.NpcTemplate, 
 	return nil
 }
 
-func (h *Handler) sendProductTempReward(ctx *rtmp.RPCContext, characterID int64, rewardTemplateID int) error {
-	rewardTemplate := h.getItemTemplate(rewardTemplateID)
-	rewardName := h.getItemTemplateName(rewardTemplateID)
-
-	slotIndex := 1
-	curNum := 1
-	slotData := map[string]interface{}{"c": productBindValue(rewardTemplate), "b": productBindValue(rewardTemplate), "t": rewardTemplateID, "n": 1}
-
-	if h.itemService != nil {
-		addedItem, err := h.itemService.AddItemToSlot(ctx.Context, characterID, rewardTemplateID, domainitem.ItemTypeMaterial, 1, productBindValue(rewardTemplate) > 0, domainitem.SlotTypeTempBag)
-		if err != nil {
-			return err
-		}
-		if addedItem != nil {
-			slotIndex = addedItem.SlotIndex + 1
-			slotData = map[string]interface{}{"c": productBindValue(rewardTemplate), "b": productBindValue(rewardTemplate), "t": addedItem.TemplateID, "n": addedItem.StackCount}
-			curNum = addedItem.StackCount
-		}
-	}
-
-	effectData := map[string]interface{}{"s": 1, "tt": "6", "i": rewardTemplateID, "c": productBindValue(rewardTemplate), "t": 29, "n": rewardName, "q": productQualityValue(rewardTemplate)}
-	return ctx.Connection.SendCallback("onAddTempDirect", effectData, slotIndex, slotData, curNum)
-}
-
-func (h *Handler) sendTempBagReward(ctx *rtmp.RPCContext, characterID int64, rewardTemplateID int) error {
-	rewardName := h.getItemTemplateName(rewardTemplateID)
-	slotIndex := 1
-	curNum := 1
-	slotData := map[string]interface{}{"c": "0", "b": 0, "t": rewardTemplateID, "n": 1}
-
-	if h.itemService != nil {
-		addedItem, err := h.itemService.AddItemToSlot(ctx.Context, characterID, rewardTemplateID, domainitem.ItemTypeMaterial, 1, false, domainitem.SlotTypeTempBag)
-		if err != nil {
-			return err
-		}
-		if addedItem != nil {
-			slotIndex = addedItem.SlotIndex + 1
-			slotData = map[string]interface{}{"c": "0", "b": 0, "t": addedItem.TemplateID, "n": addedItem.StackCount}
-			curNum = h.countTempBagItems(ctx, characterID)
-		}
-	}
-
-	effectData := map[string]interface{}{"s": 1, "tt": "6", "i": rewardTemplateID, "c": "0", "t": 29, "n": rewardName, "q": 0}
-	return ctx.Connection.SendCallback("onAddTempDirect", effectData, slotIndex, slotData, curNum)
-}
-
-func (h *Handler) countTempBagItems(ctx *rtmp.RPCContext, characterID int64) int {
+func (h *Handler) giveMaterial(ctx *rtmp.RPCContext, characterID int64, templateID int, isBound bool) error {
 	if h.itemService == nil {
-		return 1
+		return nil
 	}
-	items, err := h.itemService.GetAllItems(ctx.Context, characterID)
-	if err != nil {
-		return 1
+	added, err := h.itemService.AddItemToSlot(ctx.Context, characterID, templateID, domainitem.ItemTypeMaterial, 1, isBound, domainitem.SlotTypeBag)
+	if err != nil || added == nil {
+		return err
 	}
-	count := 0
-	for _, item := range items {
-		if item != nil && item.SlotType == domainitem.SlotTypeTempBag {
-			count++
-		}
-	}
-	if count == 0 {
-		return 1
-	}
-	return count
+	return ctx.Connection.SendCallback("onAddCharactorSlot", h.itemService.BuildClientItemDTO(added))
 }
 
 func (h *Handler) getItemTemplateName(templateID int) string {

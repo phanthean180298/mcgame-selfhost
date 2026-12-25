@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	appitem "mcgame-server/internal/application/item"
+	domainitem "mcgame-server/internal/domain/item"
 	gamedatastore "mcgame-server/internal/gamedata"
 	"mcgame-server/internal/gamedata/models"
 	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
@@ -51,25 +52,6 @@ func snakeToCamel(s string) string {
 		}
 	}
 	return strings.Join(parts, "")
-}
-
-func calculateSID(slotType int, slotIndex int) int {
-	switch slotType {
-	case 1:
-		return 1 + slotIndex
-	case 0:
-		return 2100 + slotIndex + 1
-	case 4:
-		return 2300 + slotIndex + 1
-	case 5:
-		return 2340 + slotIndex + 1
-	case 2:
-		return 300 + slotIndex + 1
-	case 3:
-		return 80 + slotIndex
-	default:
-		return slotIndex
-	}
 }
 
 func isInstanceTable(tableType int) bool {
@@ -218,6 +200,6 @@ func enrichInstanceRecordData(rpcCtx context.Context, repo gamedatastore.Reposit
 	slotType, slotTypeOK := recordData["slotType"].(float64)
 	slotIndex, slotIndexOK := recordData["slotIndex"].(float64)
 	if slotTypeOK && slotIndexOK {
-		recordData["sid"] = calculateSID(int(slotType), int(slotIndex))
+		recordData["sid"] = domainitem.SIDOf(domainitem.SlotType(int(slotType)), int(slotIndex))
 	}
 }

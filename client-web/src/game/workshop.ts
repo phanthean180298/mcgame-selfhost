@@ -6,7 +6,7 @@ import type { LifeBook } from "./lifeSkill.ts";
 import type { PetRow } from "./workshopPet.ts";
 import type { RefitRow, SublimeRow } from "./workshopRefit.ts";
 import type { FeatherRow, FormulaRow, WingRow } from "./workshopWing.ts";
-import { Places, type Owned, type Things } from "./items.ts";
+import { isWithin, Places, type Owned, type Things } from "./items.ts";
 
 export type Need = readonly [template: number, count: number];
 export type Recipe = readonly [id: number, name: string, type: number, level: number, classes: readonly number[], needs: readonly Need[]];
@@ -56,9 +56,8 @@ const LUCKY = 3263;
 const STAR_RATES = [100, 100, 100, 90, 80, 70, 60, 50, 30, 30, 30];
 const LUCKY_RATES = [100, 100, 100, 100, 100, 95, 80, 70, 45, 45, 45];
 
-const within = (place: number, [first, last]: readonly [number, number]): boolean => place >= first && place <= last;
-export const inBag = ({ place }: Owned): boolean => within(place, Places.bag);
-const isWorn = ({ place }: Owned): boolean => within(place, Places.worn);
+export const inBag = ({ place }: Owned): boolean => isWithin(place, Places.bag);
+const isWorn = ({ place }: Owned): boolean => isWithin(place, Places.worn);
 /** Materials and diamonds: the colour is the level, counted from 1. */
 export const levelOf = ({ color }: Owned): number => color + 1;
 

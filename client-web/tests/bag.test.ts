@@ -5,10 +5,11 @@ import type { Owned } from "../src/game/items.ts";
 const owned = (news: Partial<Owned>): Owned => ({ id: 1, equipment: false, template: 800, place: 2101, count: 1, color: 0, stars: 0, prefix: 0, bound: false, bonuses: [], ...news });
 const all = (...list: readonly Owned[]) => new Map(list.map((one) => [one.id, one]));
 
-test("the bag has seven pages opened one by one, then quest and pet things", () => {
+test("the bag has twenty pages opened one by one, then quest and pet things", () => {
   const pages = pagesOf({ bagSlotNum: 2 });
-  expect(pages.map(({ open }) => open)).toEqual([true, true, false, false, false, false, false, true, true]);
-  expect(pages.map(({ places }) => places[0])).toEqual([2101, 2131, 2161, 2191, 2221, 2251, 2281, 2311, 2341]);
+  expect(pages.map(({ open }) => open)).toEqual([true, true, ...Array<boolean>(18).fill(false), true, true]);
+  expect(pages.map(({ places }) => places[0])).toEqual([2101, 2131, 2161, 2191, 2221, 2251, 2281, ...Array.from({ length: 13 }, (_, index) => 3001 + index * 30), 2311, 2341]);
+  expect(pages[19]!.places.at(-1)).toBe(3390);
   expect(pages.at(-1)!.places.at(-1)).toBe(2370);
   expect(pagesOf({})[0]!.open).toBe(true);
 });

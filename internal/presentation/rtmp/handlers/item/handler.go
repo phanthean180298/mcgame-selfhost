@@ -566,7 +566,7 @@ func (h *Handler) getMockEquipmentItems(characterID int64) []map[string]interfac
 
 func (h *Handler) getMockBagItems(characterID int64) []map[string]interface{} {
 	makeBagItem := func(id int64, templateID int, itemType int, slotIndex int, stackCount int, colorCode int) map[string]interface{} {
-		sid := 2100 + slotIndex + 1
+		sid := domainitem.SIDOf(domainitem.SlotTypeBag, slotIndex)
 		return map[string]interface{}{
 			"id":         id,
 			"sid":        sid,
@@ -587,7 +587,7 @@ func (h *Handler) getMockBagItems(characterID int64) []map[string]interface{} {
 	}
 
 	makeBagEquip := func(id int64, templateID int, slotIndex int, durability int, maxDurability int, enchantLv int, starLv int, colorCode int) map[string]interface{} {
-		sid := 2100 + slotIndex + 1
+		sid := domainitem.SIDOf(domainitem.SlotTypeBag, slotIndex)
 		return map[string]interface{}{
 			"id":            id,
 			"sid":           sid,

@@ -104,8 +104,8 @@ const (
 const (
 	SlotsPerBag  = 30
 	SlotsPerBank = 30
-	MaxBagTabs   = 7
-	MaxBankTabs  = 5
+	MaxBagTabs   = 20
+	MaxBankTabs  = 20
 )
 
 const BaseCriticalDamagePercent = 150

@@ -22,7 +22,7 @@ import (
 const (
 	adminSendItemMaxCount = 9_999
 	adminMinBagSlots      = 30
-	adminMaxBagSlots      = 210
+	adminMaxBagSlots      = item.DefaultBagSlots
 )
 
 type adminSendItemRequest struct {

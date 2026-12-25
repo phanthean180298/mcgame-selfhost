@@ -48,10 +48,10 @@ const (
 )
 
 const (
-	DefaultBagSlots        = 210 // 7 pages * 30 slots for regular items only
+	DefaultBagSlots        = 600
 	DefaultQuestBagSlots   = 30  // 1 page * 30 slots for quest items
 	DefaultPetItemBagSlots = 30  // 1 page * 30 slots for pet items
-	DefaultBankSlots       = 150 // 5 pages * 30 slots
+	DefaultBankSlots       = 600
 	DefaultTempBagSlots    = 30  // 1 page * 30 slots (20 actually used: 80-99)
 )
 
@@ -253,85 +253,8 @@ func (i *Item) ToDTO() map[string]interface{} {
 	return dto
 }
 
-// CalculateSID returns the global slot ID based on slot type and index
-// This matches the Flash client's SLOT_SID_* constants from GamePredef.as:
-// - SLOT_SID_EQUIP = [1, 22] → Equipment slots: 1-21
-// - SLOT_SID_BAG = [2101, 2310] → Bag: 7 pages for regular items (210 slots, each page has 30 slots)
-// - SLOT_SID_QUESTBAG = [2311, 2340] → Quest items bag: 1 page (30 slots)
-// - SLOT_SID_PETITEMBAG = [2341, 2370] → Pet items bag: 1 page (30 slots)
-// - SLOT_SID_BANK = [301, 450] → Bank: 5 pages (150 slots, each page has 30 slots)
-// - SLOT_SID_TEMPBAG = [80, 99] → Temp bag slots: 80-99 (20 slots)
 func (i *Item) CalculateSID() int {
-	switch i.SlotType {
-	case SlotTypeEquipped:
-		// Equipment slot: sid = 1 + slotIndex (range: 1-21)
-		return 1 + i.SlotIndex
-	case SlotTypeBag:
-		// Bag slot: sid = 2100 + slotIndex
-		// Structure: 7 pages for regular items only (210 slots)
-		// Each page has 30 slots
-		return 2100 + i.SlotIndex + 1
-	case SlotTypeQuestBag:
-		// Quest bag slot: sid = 2311 + slotIndex (range: 2311-2340)
-		// 1 page with 30 slots for quest items
-		return 2311 + i.SlotIndex
-	case SlotTypePetItemBag:
-		// Pet item bag slot: sid = 2341 + slotIndex (range: 2341-2370)
-		// 1 page with 30 slots for pet items
-		return 2341 + i.SlotIndex
-	case SlotTypePetEquipped:
-		// Pet equipment slot: sid = 1001 + slotIndex (range: 1001-1200)
-		return 1001 + i.SlotIndex
-	case SlotTypeBank:
-		// Bank slot: sid = 300 + slotIndex
-		// Structure: 5 pages, each with 30 slots
-		return 300 + i.SlotIndex + 1
-	case SlotTypeTempBag:
-		// Temp bag slot: sid = 80 + slotIndex (range: 80-99)
-		return 80 + i.SlotIndex
-	default:
-		return i.SlotIndex
-	}
-}
-
-// ParseSID decomposes a global slot ID (sid) back into SlotType and SlotIndex
-func ParseSID(sid int) (SlotType, int) {
-	if sid >= 1 && sid <= 22 {
-		return SlotTypeEquipped, sid - 1
-	}
-	// Bag: 7 pages regular items = 7 pages * 30 slots = 210 slots
-	if sid >= 2101 && sid <= 2310 { // 7 pages * 30 slots
-		return SlotTypeBag, sid - 2101
-	}
-	// Quest Bag: 1 page = 30 slots (SID 2311-2340)
-	if sid >= 2311 && sid <= 2340 {
-		return SlotTypeQuestBag, sid - 2311
-	}
-	// Pet Item Bag: 1 page = 30 slots (SID 2341-2370)
-	if sid >= 2341 && sid <= 2370 {
-		return SlotTypePetItemBag, sid - 2341
-	}
-	if sid >= 1001 && sid <= 1200 {
-		return SlotTypePetEquipped, sid - 1001
-	}
-	// Bank: 5 pages * 30 slots = 150 slots
-	if sid >= 301 && sid <= 450 { // 5 pages * 30 slots
-		return SlotTypeBank, sid - 301
-	}
-	if sid >= 80 && sid <= 99 {
-		return SlotTypeTempBag, sid - 80
-	}
-	if sid >= 100 && sid <= 299 {
-		// MX Temp Bag slots (SID 100+) allow direct mapping or specific logic
-		// Client sends SID 100 for MX items. We want this to map to SlotIndex 100.
-		// So we return sid directly as index.
-		return SlotTypeTempBag, sid
-	}
-	if sid >= 2800 {
-		return SlotTypeBag, sid - 2800
-	}
-	// Fallback/Default
-	return SlotTypeBag, sid
+	return SIDOf(i.SlotType, i.SlotIndex)
 }
 
 type SlotConfig struct {

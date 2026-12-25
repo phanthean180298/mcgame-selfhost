@@ -21,6 +21,18 @@ export function askBox(ui: HTMLElement, title: string, words: string, yes: strin
   ui.append(box);
   box.querySelector<HTMLButtonElement>(".btn")?.focus();
 }
+/** Asks for the second password in the middle of the screen. */
+export function askPassword(ui: HTMLElement, title: string, words: string, yes: string, done: (word: string) => void): void {
+  ui.querySelector(":scope > .question")?.remove();
+  const away = (): void => box.remove();
+  const word = secondPassword();
+  const form = make("form", "ask", word, make("div", "row", button("Thôi", "plain", away), Object.assign(button(yes, "main", () => undefined), { type: "submit" })));
+  const box = panel(title, away, make("p", "", words), form);
+  form.addEventListener("submit", (event) => { event.preventDefault(); away(); done(word.value); });
+  box.classList.add("question");
+  ui.append(box);
+  word.focus();
+}
 export const secondPassword = (): HTMLInputElement =>
   Object.assign(make("input"), { type: "password", required: true, placeholder: "Mật khẩu cấp 2", ariaLabel: "Mật khẩu cấp 2", autocomplete: "off" } as const);
 export const countInput = (first: number, most: number): HTMLInputElement =>

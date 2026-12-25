@@ -40,8 +40,12 @@ export interface Owned {
 }
 export type Things = ReadonlyMap<number, Owned>;
 
-/** Places are numbered through: worn, chest, bag, quest things, pet things. First and last of each. The artifacts are worn places 15 to 20. */
-export const Places = { worn: [1, 22], chest: [301, 450], bag: [2101, 2310], quest: [2311, 2340], pet: [2341, 2370] } as const;
+/** Places are numbered through: worn, chest, bag, quest things, pet things. First and last of each row of places: the bag and the chest have a second row for the pages the original did not have. The artifacts are worn places 15 to 20. */
+export const Places = { worn: [1, 22], chest: [301, 450, 4001, 4450], bag: [2101, 2310, 3001, 3390], quest: [2311, 2340], pet: [2341, 2370] } as const;
+export const isWithin = (place: number, range: readonly number[]): boolean => range.some((first, index) => index % 2 === 0 && place >= first && place <= range[index + 1]!);
+/** All places of a range, in order. */
+export const placesOf = (range: readonly number[]): readonly number[] =>
+  range.flatMap((first, index) => (index % 2 === 0 ? Array.from({ length: range[index + 1]! - first + 1 }, (_, step) => first + step) : []));
 const EQUIPMENT_TABLE = 18;
 const FIXED = [["mainProp1", "bindMainPropNum1"], ["mainProp2", "bindMainPropNum2"]] as const;
 const MAINS = [["mainProp1", "mainPropNum1"], ["mainProp2", "mainPropNum2"]] as const;
@@ -74,8 +78,8 @@ export function ownedOf(value: Value): Owned {
 }
 export const thingsOf = (all: Value | undefined): Things => new Map(listOf(all).map(ownedOf).map((one) => [one.id, one]));
 /** What lies in a range of places, by place. */
-export const lying = (all: Things, [first, last]: readonly [number, number]): ReadonlyMap<number, Owned> =>
-  new Map([...all.values()].filter(({ place }) => place >= first && place <= last).map((one) => [one.place, one]));
+export const lying = (all: Things, range: readonly number[]): ReadonlyMap<number, Owned> =>
+  new Map([...all.values()].filter(({ place }) => isWithin(place, range)).map((one) => [one.place, one]));
 
 const change = (all: Things, id: number, news: Partial<Owned>): Things => {
   const one = all.get(id);

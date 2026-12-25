@@ -6,7 +6,7 @@ import { healPrice, type Health, type Stock } from "../game/questWords.ts";
 import type { Dict } from "../game/battle.ts";
 import type { Session, TalkEvents } from "../game/session.ts";
 import { QuestState, type Menu, type QuestLine, type Talk } from "../game/talk.ts";
-import { askBox } from "./ask.ts";
+import { askBox, askPassword } from "./ask.ts";
 import { incomes, loopRow, npcRow, number, questRow } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button } from "./frame.ts";
@@ -19,6 +19,7 @@ const KINDS: Readonly<Record<number, string>> = { 1: "Nhiệm vụ", 2: "Shop", 
 const [HEAL, TRAVEL, TUTOR] = [8, 9, 16];
 /** The server opens these itself: shop, auction and bank. */
 const OPENED: ReadonlySet<number> = new Set([2, 5, 7]);
+const CHEST = 7;
 const HEALINGS = ["Trị liệu nhân vật", "Trị liệu pet", "Trị liệu nhân vật và pet"];
 const UPRIGHT = "(max-width: 560px)";
 const SIZE = { width: 278, height: 398 };
@@ -68,6 +69,10 @@ export class Conversation implements TalkEvents {
   }
   private serves(type: number): boolean { return type === HEAL || type === TRAVEL || type === TUTOR || OPENED.has(type); }
   private serve(talk: Talk): void {
+    if (talk.type === CHEST) {
+      this.close();
+      return askPassword(this.ui, "Mở kho", "Nhập mật khẩu cấp 2 để mở kho.", "Mở", (word) => void this.run(() => this.session.openChest(talk.npc, word)));
+    }
     if (OPENED.has(talk.type)) return void this.run(() => this.session.openService(talk.npc));
     if (this.serves(talk.type)) return void this.show(() => this.serviceWindow(talk));
     this.missing(KINDS[talk.type] ?? talk.name);

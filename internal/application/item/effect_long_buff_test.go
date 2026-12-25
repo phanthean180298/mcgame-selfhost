@@ -68,25 +68,25 @@ func TestExpansionBooksStopAtTheirLimit(t *testing.T) {
 		book, most int
 		places     func(*domainchar.Character) int
 	}{
-		{bankPageBook, 5, func(c *domainchar.Character) int { return c.BankSlotNum }},
-		{bagPageBook, 7, func(c *domainchar.Character) int { return c.BagSlotNum }},
-		{petPlaceBook, 84, func(c *domainchar.Character) int { return c.PetMaxNum }},
+		{bankPageBook, 20, func(c *domainchar.Character) int { return c.BankSlotNum }},
+		{bagPageBook, 20, func(c *domainchar.Character) int { return c.BagSlotNum }},
+		{petPlaceBook, 720, func(c *domainchar.Character) int { return c.PetMaxNum }},
 	}
 	for _, c := range cases {
 		service, repo := unfinishedItemsService(t, models.ItemTemplateTemplate{ID: int64(c.book), Type: 500, UseType: 1})
-		it := bagStack(t, repo, c.book, 200)
+		it := bagStack(t, repo, c.book, 800)
 		char := &domainchar.Character{ID: 1, Level: 100}
 		char.NormalizeSlotFields()
 		first := c.places(char)
 		var err error
 		uses := 0
-		for ; err == nil && uses < 200; uses++ {
+		for ; err == nil && uses < 800; uses++ {
 			_, _, err = service.UseItem(context.Background(), char, it.ID, &UseContext{})
 		}
 		if !pkgerrors.Is(err, pkgerrors.ErrCannotStack) || c.places(char) != c.most {
 			t.Fatalf("book %d: error = %v, places = %d, want %d", c.book, err, c.places(char), c.most)
 		}
-		if spent := 200 - stackLeft(repo, it.ID); spent != c.most-first {
+		if spent := 800 - stackLeft(repo, it.ID); spent != c.most-first {
 			t.Errorf("book %d: spent %d, want %d", c.book, spent, c.most-first)
 		}
 	}

@@ -1,18 +1,19 @@
 /** The rules of the bag, as the original has them: its pages, and what may be done with a thing. */
 import type { Dict } from "./battle.ts";
-import { Places, type Owned, type Things } from "./items.ts";
+import { Places, placesOf, type Owned, type Things } from "./items.ts";
 import { SPECIALS } from "./special.ts";
 
 export interface Page { readonly name: string; readonly places: readonly number[]; readonly open: boolean }
 const PAGE_SIZE = 30;
-const BAG_PAGES = 7;
+export const BAG_PAGES = 20;
+const BAG = placesOf(Places.bag);
 const range = (first: number, count: number): readonly number[] => Array.from({ length: count }, (_, index) => first + index);
 
-/** Seven pages for everything, then one for quest things and one for pet things. Only the seven are opened bit by bit. */
+/** Twenty pages for everything (the original had seven), then one for quest things and one for pet things. Only the twenty are opened bit by bit. */
 export function pagesOf(self: Dict): readonly Page[] {
   const open = Math.min(BAG_PAGES, Math.max(1, Number(self.bagSlotNum ?? 1) || 1));
   return [
-    ...range(0, BAG_PAGES).map((index) => ({ name: String(index + 1), places: range(Places.bag[0] + index * PAGE_SIZE, PAGE_SIZE), open: index < open })),
+    ...range(0, BAG_PAGES).map((index) => ({ name: String(index + 1), places: BAG.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE), open: index < open })),
     { name: "N.vụ", places: range(Places.quest[0], PAGE_SIZE), open: true },
     { name: "Pet", places: range(Places.pet[0], PAGE_SIZE), open: true },
   ];

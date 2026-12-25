@@ -206,7 +206,7 @@ func (s *Service) UnequipPetItem(ctx context.Context, charID int64, petID int64,
 		return nil, pkgerrors.ErrCannotUnequip
 	}
 
-	bagSlot, err := s.itemRepo.FindFirstEmptySlot(ctx, charID, domainitem.SlotTypeBag, domainitem.DefaultBagSlots)
+	bagSlot, err := s.itemRepo.FindFirstEmptySlot(ctx, charID, domainitem.SlotTypeBag, s.openBagPlaces(ctx, charID))
 	if err != nil {
 		return nil, err
 	}
@@ -216,7 +216,7 @@ func (s *Service) UnequipPetItem(ctx context.Context, charID int64, petID int64,
 	move := PetEquipMove{
 		ItemID:  item.ID,
 		FromSID: item.CalculateSID(),
-		ToSID:   2101 + bagSlot,
+		ToSID:   domainitem.SIDOf(domainitem.SlotTypeBag, bagSlot),
 	}
 
 	if err := s.itemRepo.MoveItem(ctx, item.ID, domainitem.SlotTypeBag, bagSlot); err != nil {
@@ -558,7 +558,8 @@ func (s *Service) movePetEquipmentToBag(ctx context.Context, p *domainpet.Pet) e
 	if err != nil {
 		return err
 	}
-	if (domainitem.DefaultBagSlots - len(bagItems)) < equippedCount {
+	places := s.openBagPlaces(ctx, p.CharacterID)
+	if places-len(bagItems) < equippedCount {
 		return pkgerrors.ErrInventoryFull
 	}
 
@@ -584,7 +585,7 @@ func (s *Service) movePetEquipmentToBag(ctx context.Context, p *domainpet.Pet) e
 			continue
 		}
 
-		bagSlot, err := s.itemRepo.FindFirstEmptySlot(ctx, p.CharacterID, domainitem.SlotTypeBag, domainitem.DefaultBagSlots)
+		bagSlot, err := s.itemRepo.FindFirstEmptySlot(ctx, p.CharacterID, domainitem.SlotTypeBag, places)
 		if err != nil {
 			return err
 		}

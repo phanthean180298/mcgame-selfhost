@@ -18,7 +18,7 @@ const (
 	bankPageBook     = 324
 	bagPageBook      = 325
 	petPlaceBook     = 326
-	petPlacesByBooks = 84
+	petPlacesByBooks = 720
 )
 
 type scrollEffectHandler struct {

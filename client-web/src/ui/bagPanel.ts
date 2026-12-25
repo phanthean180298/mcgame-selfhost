@@ -1,7 +1,7 @@
-/** The bag in the places of the original: nine pages, the pets below, the six tools and the money. Beside the shop of a person it sells. */
+/** The bag in the places of the original: its pages, the pets below, the six tools and the money. Beside the shop of a person it sells. */
 import "./bagPanel.css";
-import { forPet, freePlace, hindrance, pagesOf, useOf, usesMany, type Choice, type Choices, type Page } from "../game/bag.ts";
-import { Places, type Owned } from "../game/items.ts";
+import { BAG_PAGES, forPet, freePlace, hindrance, pagesOf, useOf, usesMany, type Choice, type Choices, type Page } from "../game/bag.ts";
+import { isWithin, Places, type Owned } from "../game/items.ts";
 import { idOf, inOrder, isFighting, looksOf, nameOf, numbersOf, PetState, whyNotFight, type Pet } from "../game/pets.ts";
 import { PURSES, type Purse, type Sales } from "../game/shop.ts";
 import { portraitOf } from "../world/look.ts";
@@ -18,6 +18,7 @@ import { hint } from "./hover.ts";
 import { petTip } from "./tips.ts";
 import { explain, see, type Seen } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow, tick, tipOf } from "./original.ts";
+import { tabStrip } from "./tabStrip.ts";
 
 const SIZE = { width: 278, height: 510 };
 const MONEY = ["moneyBind", "goldBind", "money", "gold"] as const;
@@ -26,7 +27,9 @@ const TOOL_PLACES = [21, 63, 104, 145, 184, 225];
 /** Left and top of each kind of money. */
 const MONEY_PLACES: readonly (readonly [number, number])[] = [[15, 0], [143, 0], [15, 25], [143, 25]];
 type Tool = (typeof TOOLS)[number][0];
-const [PET_TABS, PET_PLACES] = [10, 18];
+const [PET_TABS, PET_PLACES] = [40, 18];
+/** Widths of the heads of the pages. */
+const [HEAD, WORD] = [25, 38];
 const TWICE = 400;
 /** Things of this quality and above are sold only with the second password. */
 const PRECIOUS = 3;
@@ -53,7 +56,6 @@ export class BagPanel {
   private selling = false;
   private choice: BagChoice | undefined;
   private treasure: import("./treasurePanel.ts").TreasurePanel | undefined;
-  private side: import("./sideBag.ts").SideBagPanel | undefined;
   private turn = 0;
   private pressed = { id: 0, at: 0 };
   private readonly drawMoney = (): void => this.money.replaceChildren(...MONEY.map((key, index) => at(this.purse(key), ...MONEY_PLACES[index]!, 120, 20)));
@@ -74,9 +76,11 @@ export class BagPanel {
     const heads = tabs(this.pages.map(({ name }, index) => ({ name, body: this.grids[index]!, shown: () => { this.page = index; if (this.box) this.draw(); } })));
     this.takeDrops(heads);
     const row = heads.firstElementChild as HTMLElement;
-    [...row.children].forEach((head, index) => { (head as HTMLElement).style.width = index < 7 ? "25px" : "38px"; head.classList.toggle("shut", !this.pages[index]!.open); });
+    [...row.children].forEach((head, index) => { (head as HTMLElement).style.width = `${index < BAG_PAGES ? HEAD : WORD}px`; head.classList.toggle("shut", !this.pages[index]!.open); });
+    this.makePetHeads();
+    tabStrip(row, BAG_PAGES, HEAD, 6);
     this.box = originalWindow("Túi đồ", SIZE, () => this.close(), at(row, 15, 40), at(make("div", "well", ...this.grids), 15, 60, 248, 200),
-      at(this.petHeads, 16, 265), at(make("div", "well", at(this.petPlaces, 11, 3)), 15, 283, 248, 120), at(this.tools, 0, 407), at(this.money, 0, 445), this.handle());
+      at(tabStrip(this.petHeads, PET_TABS, HEAD, 9), 16, 265), at(make("div", "well", at(this.petPlaces, 11, 3)), 15, 283, 248, 120), at(this.tools, 0, 407), at(this.money, 0, 445));
     this.box.classList.add("bag");
     this.box.classList.toggle("in-fight", this.choice !== undefined);
     this.session.thingsChanged.add(this.draw);
@@ -117,18 +121,6 @@ export class BagPanel {
     sales().then((paid) => { this.paid = paid; if (this.box) this.draw(); }).catch((error: unknown) => this.tell(wordsOf(error)));
   }
 
-  /** The bar at the right edge opens the side bag. */
-  private handle(): HTMLElement {
-    const element = Object.assign(make("button", "handle"), { type: "button", title: "Túi tiện dụng", ariaLabel: "Túi tiện dụng" } as const);
-    element.disabled = this.choice !== undefined;
-    element.addEventListener("click", () => { void this.openSide().catch((error: unknown) => this.tell(wordsOf(error))); });
-    return at(element, 262, 67, 12, 155);
-  }
-  private async openSide(): Promise<void> {
-    const { SideBagPanel } = await import("./sideBag.ts");
-    this.side ??= new SideBagPanel(this.session, this.ui, this.tell, () => this.session.things.get(this.chosen)?.place);
-    this.side.toggle();
-  }
   private purse(key: Purse): HTMLElement {
     const { session } = this;
     const name = PURSES[key]!;
@@ -231,15 +223,22 @@ export class BagPanel {
     itemRow(equipment, template).then((row) => { if (row) document.dispatchEvent(new CustomEvent("chat-link", { detail: { equipment, template, name: row[0] } })); }).catch((error: unknown) => this.tell(wordsOf(error)));
   }
 
-  private drawPets(): void {
-    const all = inOrder(this.session.pets);
-    const open = Math.max(all.length, Number(this.session.self.petMaxNum ?? 0) || 0);
+  private makePetHeads(): void {
     this.petHeads.replaceChildren(...Array.from({ length: PET_TABS }, (_, index) => {
-      const head = Object.assign(make("button", index * PET_PLACES < Math.max(1, open) ? "" : "shut", "Pet"), { type: "button", ariaLabel: `Pet, trang ${index + 1}`, ariaSelected: String(index === this.petPage) } as const);
-      head.style.width = "25px";
+      const head = Object.assign(make("button", "", String(index + 1)), { type: "button", ariaLabel: `Pet, trang ${index + 1}` } as const);
+      head.dataset.pets = "";
+      head.style.width = `${HEAD}px`;
       head.addEventListener("click", () => { [this.petPage, this.chosenPet] = [index, 0]; this.draw(); });
       return head;
     }));
+  }
+  private drawPets(): void {
+    const all = inOrder(this.session.pets);
+    const open = Math.max(all.length, Number(this.session.self.petMaxNum ?? 0) || 0);
+    [...this.petHeads.querySelectorAll("[data-pets]")].forEach((head, index) => {
+      head.className = index * PET_PLACES < Math.max(1, open) ? "" : "shut";
+      head.ariaSelected = String(index === this.petPage);
+    });
     const first = this.petPage * PET_PLACES;
     this.petPlaces.replaceChildren(...Array.from({ length: PET_PLACES }, (_, index) => {
       const pet = all[first + index];
@@ -294,7 +293,7 @@ export class BagPanel {
       element.addEventListener("drop", (event) => {
         event.preventDefault();
         const from = Number(event.dataTransfer?.getData("text/plain"));
-        const isFrom = (kind: readonly [number, number]): boolean => from >= kind[0] && from <= kind[1];
+        const isFrom = (kind: readonly number[]): boolean => isWithin(from, kind);
         if (this.pages.some(({ places }) => places.includes(from)) || isFrom(Places.chest) || isFrom(Places.worn)) take(from, event);
       });
     };

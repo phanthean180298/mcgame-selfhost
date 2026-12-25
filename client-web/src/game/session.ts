@@ -4,7 +4,7 @@ import { Channel, type Value } from "../net/channel.ts";
 import { md5 } from "../net/md5.ts";
 import { namesIn } from "./group.ts";
 import { progressOf, type Progress } from "./quests.ts";
-import { choicesOf, type Choices } from "./bag.ts";
+import { BAG_PAGES, choicesOf, type Choices } from "./bag.ts";
 import { PURSE_NUMBERS, type Pay, type Purse } from "./shop.ts";
 import { CHANGES, lying, Places, thingsOf, type Owned, type Things } from "./items.ts";
 import { refusalIn } from "./classes.ts";
@@ -34,7 +34,8 @@ const OUR_SIDE = 0;
 /** News for everybody, such as an event that starts. */
 const NEWS = "onSystemMidMsg";
 const NOTICES = ["onSystemSay", "onBlueMsg", "a", "onMidNote", "onSystemMidMsgOrNote", "onRedMsg", "onYellowMsg"];
-const BAG_KIND = 1;
+/** Quest and pet page are 8 and 9 of kind 1, as in the original. All pages of the bag itself are of kind 3. */
+const [OWN_KIND, BAG_KIND, OWN_FIRST] = [1, 3, 8];
 /** Who a thing is used on. */
 const [ON_SELF, ON_PET, NOBODY] = [1, 2, -1];
 /** Silence for this long means yes. */
@@ -503,8 +504,10 @@ export class Session {
   }
   useSpecial(call: "itemToTarget" | "useWeddingBag" | "useRedBag", thing: number): Promise<void> { return this.act(call, thing); }
   moveThing(from: number, to: number): Promise<void> { return this.act("moveItem", from, to); }
-  /** Pages count from 1. */
-  moveToPage(from: number, page: number): Promise<void> { return this.act("moveItemToPage", from, BAG_KIND, page); }
+  /** Pages count from 1. After those of the bag come the one for quest things and the one for pet things. */
+  moveToPage(from: number, page: number): Promise<void> {
+    return page > BAG_PAGES ? this.act("moveItemToPage", from, OWN_KIND, page - BAG_PAGES - 1 + OWN_FIRST) : this.act("moveItemToPage", from, BAG_KIND, page);
+  }
   split(from: number, to: number, count: number): Promise<void> { return this.act("moveItemNum", from, to, count); }
   bind(thing: number): Promise<void> { return this.act("bindItem", thing); }
   /** The server wants the second password for this. */
@@ -594,6 +597,8 @@ export class Session {
   fly(map: number): Promise<Value> { return this.line.ask("useTransport", map); }
   service(npc: number, choice: number): Promise<Value> { return this.line.ask("npcFuncOther", npc, choice); }
   openService(npc: number): Promise<Value> { return this.line.ask("npcFuncClick", npc); }
+  /** The chest opens only with the second password. */
+  openChest(npc: number, password: string): Promise<Value> { return this.line.ask("npcFuncClick", npc, md5(password)); }
   takeQuest(quest: number, npc: number): Promise<Value> { return this.line.ask("takeQuest", quest, npc); }
   /** "gift" is the number of the gift the player chose, where the quest lets one choose. */
   async finishQuest(quest: number, npc: number, gift?: number): Promise<void> {

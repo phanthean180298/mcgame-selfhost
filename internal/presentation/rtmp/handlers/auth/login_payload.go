@@ -31,6 +31,9 @@ func (h *Handler) buildOnChooseCharactorPayload(ctx context.Context, char *chara
 	itemDTOs := make(map[string]interface{})
 	var allItems []*domainitem.Item
 	if h.itemService != nil {
+		if err := h.itemService.EmptySideBag(ctx, charID); err != nil {
+			h.logger.Warn("The side bag was not emptied", zap.Int64("character_id", charID), zap.Error(err))
+		}
 		items, err := h.itemService.GetAllItems(ctx, charID)
 		if err != nil {
 			h.logger.Warn("Failed to get items", zap.Error(err))

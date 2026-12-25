@@ -12,6 +12,11 @@ func TestParseSID_QuestAndPetBoundaries(t *testing.T) {
 		expectedIndex int
 	}{
 		{name: "bag upper boundary", sid: 2310, expectedType: SlotTypeBag, expectedIndex: 209},
+		{name: "bag page 8", sid: 3001, expectedType: SlotTypeBag, expectedIndex: 210},
+		{name: "bag page 20", sid: 3390, expectedType: SlotTypeBag, expectedIndex: 599},
+		{name: "chest page 5", sid: 450, expectedType: SlotTypeBank, expectedIndex: 149},
+		{name: "chest page 6", sid: 4001, expectedType: SlotTypeBank, expectedIndex: 150},
+		{name: "chest page 20", sid: 4450, expectedType: SlotTypeBank, expectedIndex: 599},
 		{name: "quest lower boundary", sid: 2311, expectedType: SlotTypeQuestBag, expectedIndex: 0},
 		{name: "quest upper boundary", sid: 2340, expectedType: SlotTypeQuestBag, expectedIndex: 29},
 		{name: "pet lower boundary", sid: 2341, expectedType: SlotTypePetItemBag, expectedIndex: 0},
@@ -41,6 +46,9 @@ func TestCalculateSID_ParseSID_RoundTrip(t *testing.T) {
 	}{
 		{name: "bag first", slotType: SlotTypeBag, slotIndex: 0},
 		{name: "bag last", slotType: SlotTypeBag, slotIndex: DefaultBagSlots - 1},
+		{name: "bag page 7", slotType: SlotTypeBag, slotIndex: 209},
+		{name: "bag page 8", slotType: SlotTypeBag, slotIndex: 210},
+		{name: "chest last", slotType: SlotTypeBank, slotIndex: DefaultBankSlots - 1},
 		{name: "quest first", slotType: SlotTypeQuestBag, slotIndex: 0},
 		{name: "quest last", slotType: SlotTypeQuestBag, slotIndex: DefaultQuestBagSlots - 1},
 		{name: "pet first", slotType: SlotTypePetItemBag, slotIndex: 0},

@@ -133,7 +133,7 @@ func (r *CachedItemRepository) Create(ctx context.Context, it *item.Item) error 
 		for attempt := 0; attempt < 5; attempt++ {
 			// AUTO-HEAL: If this is a Bag item, find a NEW empty slot using the updated cache
 			if it.SlotType == item.SlotTypeBag {
-				newSlot, slotErr := r.FindFirstEmptySlot(ctx, it.CharacterID, item.SlotTypeBag, item.DefaultBagSlots)
+				newSlot, slotErr := r.FindFirstEmptySlot(ctx, it.CharacterID, item.SlotTypeBag, r.openBagPlaces(it.CharacterID))
 				// If we can't find a slot, we can't proceed
 				if slotErr != nil {
 					return slotErr
@@ -267,6 +267,13 @@ func (r *CachedItemRepository) UpdateStack(ctx context.Context, id int64, stackC
 	}
 	r.cache.mu.RUnlock()
 	return r.delegate.UpdateStack(ctx, id, stackCount)
+}
+
+func (r *CachedItemRepository) openBagPlaces(charID int64) int {
+	if data := r.cache.GetPlayer(charID); data != nil && data.Character != nil && data.Character.BagSlotNum > 0 {
+		return data.Character.MaxBagSlots()
+	}
+	return item.DefaultBagSlots
 }
 
 func (r *CachedItemRepository) FindFirstEmptySlot(ctx context.Context, charID int64, slotType item.SlotType, maxSlots int) (int, error) {

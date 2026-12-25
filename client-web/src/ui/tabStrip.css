@@ -1,0 +1,8 @@
+.strip-heads { display: flex; flex: none; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
+.strip-heads::-webkit-scrollbar { display: none; }
+.original .tabs.strip .strip-heads > button { flex: none; scroll-snap-align: start; }
+.original .tabs.strip > .strip-back, .original .tabs.strip > .strip-on { flex: none; width: 12px; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.strip-back::before, .strip-on::before { content: ""; display: block; width: 0; height: 0; margin: auto; border: solid transparent; border-width: 5px 0; }
+.strip-back::before { border-right: 7px solid #ffe08a; }
+.strip-on::before { border-left: 7px solid #ffe08a; }
+.strip-back:disabled, .strip-on:disabled { opacity: .3; }

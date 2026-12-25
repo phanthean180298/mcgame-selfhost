@@ -1,5 +1,0 @@
-/* Túi tiện dụng. Every size is a dot of the original (original.ts). */
-.original > .side-bag-body { position: static; }
-.side-bag-body > .words { padding: 7px 9px; font-size: 10.5px; line-height: 1.35; white-space: pre-line; }
-.side-bag-body > .slot { place-items: center; }
-.side-bag-body .slot small { position: absolute; inset: 0; display: grid; place-content: center; color: #fff; font-size: 11px; font-weight: 700; pointer-events: none; }
