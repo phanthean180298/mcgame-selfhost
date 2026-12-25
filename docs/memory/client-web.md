@@ -376,6 +376,12 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 
 ### Sao Lấp Lánh
 - `src/game/bundles.ts`, `src/ui/bundlePanel.ts`: vị trí theo `SendCombineActPanel` và `SendCombineItem`. Số lần mua máy chủ chỉ giữ trong bộ nhớ, khởi động lại là về 0. `BuySendCombine` đưa vật phẩm trước khi trừ tiền, túi đầy giữa chừng thì vật phẩm đã đưa không bị trừ tiền (cần sửa).
+### Hồn pet (58, `PRSPanel`): đã đo, chưa viết
+- Cửa sổ 640x490, 4 thẻ: Cây Chân Hồn, Thăng Cấp, Thần Hóa, Đổi Thần Dụ. Đo lại bằng `node tools/original/look.mjs PRSPanel`.
+- Mở: `initPRSPanel(cid)` trả `{tid, actArr, actLimitObj, useSid, chipBag, excBag}`. Các lệnh khác không trả lời mà gửi về `updatePRSPanel`, `updatePRSChipBag`, `updatePRSExcBag`, `onReplacePRSShow {cid, prsUseId}`, `onGetPRSChip {t, id, num}`; số dư qua `onUPP` (`realSoulStone`, `realSoulCrystal`).
+- `movePRSChip(cid, từ, đến, 1)` đưa cả chồng mảnh từ túi vào ô đổi, `2` là ngược lại. Ô đổi có 3 ô, túi mỗi trang 10 ô.
+- Bảng: `TBL_PRS_TREE`, `TBL_PRS_SHOW`, `TBL_PRS_CHIP`. Hình: icon `4130220000603` đến `4130220000621`; dáng thần ở `sheets/creature/NPC_CRE_0012xx`.
+- Giá lên cấp khác nhau: bản gốc ghi `costStone` của cấp đang có, máy chủ trừ `costStone` của cấp kế. Cần xem lại khi viết.
 ### Tinh Linh
 - Mở bằng nút tinh linh cạnh khung pet góc trên bên trái, từ cấp 80, như `PetCanvas` của bản gốc. `src/game/fairies.ts`, `src/ui/fairyPanel.ts` (bảng chính), `fairyCare.ts` (nuôi dưỡng, cho ăn, hiệu quả), `fairySkills.ts` (học skill, thiết lập thứ tự), `fairyLooks.ts` (hoán đổi).
 - Vị trí, cỡ, màu và chữ lấy từ số đo của `FairyManagerPanel` và các bảng con. Bản gốc kéo vật phẩm từ túi vào ô, ở đây bấm vào ô để đặt vật phẩm phù hợp kế tiếp. Bản gốc không có nút thả tinh linh nên ở đây cũng không có.
