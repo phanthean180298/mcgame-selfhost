@@ -1,7 +1,9 @@
 /** The shared pieces of every panel. Their look is in frame.css. */
 import { make } from "./dom.ts";
+import sheet from "./icons.json";
+import sheetPicture from "./icons.webp";
 
-const pictures = import.meta.glob<string>("./icons/*.svg", { eager: true, query: "?url", import: "default" });
+export type IconName = keyof typeof sheet.icons;
 
 export type ButtonKind = "plain" | "main" | "pay";
 export type Quality = "common" | "green" | "blue" | "purple" | "orange";
@@ -85,12 +87,17 @@ export function slot(item: Item | "locked" | undefined, press?: () => void): HTM
   return element;
 }
 
-/** A round button with its name below, for the main screen. */
-export function sign(icon: string, name: string, press: () => void): HTMLButtonElement {
-  const source = pictures[`./icons/${icon}.svg`];
-  if (!source) throw new Error(`No icon named ${icon}`);
-  const picture = make("img", "round");
-  Object.assign(picture, { src: source, alt: "" });
+/** A picture button with its name below, for the main screen. All icons come from one sheet, so a new set only replaces icons.webp and icons.json. */
+export function sign(icon: IconName, name: string, press: () => void): HTMLButtonElement {
+  const [x, y, width, height] = sheet.icons[icon].map((size) => size / sheet.scale) as [number, number, number, number];
+  const picture = make("span", "icon");
+  Object.assign(picture.style, {
+    width: `${width}px`,
+    height: `${height}px`,
+    backgroundImage: `url("${sheetPicture}")`,
+    backgroundPosition: `${-x}px ${-y}px`,
+    backgroundSize: `${sheet.width / sheet.scale}px ${sheet.height / sheet.scale}px`,
+  });
   const element = make("button", "sign", picture, name);
   element.type = "button";
   element.addEventListener("click", press);

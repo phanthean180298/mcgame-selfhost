@@ -23,9 +23,10 @@ Mỗi asset phải đạt hết phần bắt buộc. Các ngưỡng số là đ�
 
 ## Thêm cho file giao
 
+- [ ] Đo dung lượng trước và sau; game không nặng lên nhiều. Ghi số cho từng bộ hình.
 - [ ] Có đủ bộ máy tính và bộ điện thoại, cùng tên khung.
 - [ ] Không lem màu giữa các hình trong tấm ghép.
-- [ ] Nút, khung và icon dùng được trong HTML, không có chữ nằm trong hình.
+- [ ] Nút, khung và icon dùng được trong HTML. Nút và khung không có chữ nằm trong hình; icon gốc có chữ thì giữ chữ.
 
 ## Thêm cho bản đồ
 

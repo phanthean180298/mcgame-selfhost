@@ -2,7 +2,15 @@
 
 Điều gì làm người chơi cũ nhận ra game trong vài giây. Mã ảnh: xem [ASSET_INVENTORY.md](ASSET_INVENTORY.md).
 
-Bảng phân loại là đề xuất, chờ Phan duyệt. Phần "người chơi nhớ gì" là [SUY LUẬN] từ hình ảnh, chưa hỏi người chơi thật.
+Phan duyệt bảng phân loại ngày 25/12/2026.
+
+Quyết định thêm của Phan lúc 14:02 ngày 25/12/2026:
+
+> "quay lại bộ gốc, làm nét lại hoàn toàn / bảng biểu thì làm theo phong cách mới / nhưng tôi muốn người chơi vào game nhìn phải thấy giống game ngày xưa nhưng đẹp hơn rất nhiều / vẫn đảm bảo việc game k bị nặng lên nhiều"
+
+Nghĩa là: icon nút quay về bộ gốc và được làm nét; bảng biểu theo kiểu mới trong [UI_VALUES.md](UI_VALUES.md); dung lượng là một tiêu chí nghiệm thu.
+
+ Phần "người chơi nhớ gì" là [SUY LUẬN] từ hình ảnh, chưa hỏi người chơi thật.
 
 ## Ba giây đầu tiên
 
@@ -38,6 +46,7 @@ Bảng phân loại là đề xuất, chờ Phan duyệt. Phần "người chơi
 | Mặt đất, nước, lá | thêm chi tiết, giảm lặp vân | không đổi bố cục, không tối đi |
 | Nhà cửa | rõ vật liệu và cạnh | giữ khối, vị trí, màu mái |
 | Nút và khung | vẽ lại nét, chữ rõ | giữ xanh ngọc, chữ vàng |
+| Icon nút và icon hoạt động | làm nét lại bộ gốc | giữ hình, màu, chữ trên hình; không vẽ kiểu khác |
 | Icon vật phẩm | sạch răng cưa, tăng độ phân giải | giữ hình và màu |
 | Hiệu ứng | mép mượt hơn | không thêm ánh sáng che nhân vật |
 | Chữ | Nunito, đã được Phan duyệt | giữ màu chữ theo ý nghĩa |
@@ -46,8 +55,7 @@ Bảng phân loại là đề xuất, chờ Phan duyệt. Phần "người chơi
 
 | Yếu tố | Tình trạng |
 |---|---|
-| Icon hoạt động nhiều màu có chữ đè lên | Phan đã duyệt bộ icon tròn ít màu |
-| Khung bảng cơ bản | Phan đã duyệt thay box cơ bản; cần quyết có quay về tông xanh ngọc hay không |
+| Khung bảng, nút, tab, ô vật phẩm | Phan đã duyệt kiểu mới: kính xanh, nút xanh ngọc chữ vàng |
 | Màn đăng nhập, chọn nhân vật | đang ở luồng việc riêng |
 | Tranh bản đồ thế giới | giữ vị trí địa danh, vẽ lại tranh |
 | Chi tiết văn hóa Việt Nam trên nhà cửa, NPC | hướng cốt truyện đã duyệt; hình phải duyệt từng món |

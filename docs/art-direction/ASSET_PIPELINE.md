@@ -48,7 +48,7 @@ Client mới đi theo hướng: cảnh và nhân vật vẽ bằng WebGL (PixiJS
 - Màu, bo góc, cỡ chữ và trạng thái nút: [UI_VALUES.md](UI_VALUES.md).
 - Nút và khung: SVG hoặc CSS co giãn được, có đủ trạng thái thường, rê chuột, nhấn, tắt. Không có chữ nằm trong hình.
 - Màu lấy từ biến CSS, giá trị theo [COLOR_PALETTE.md](COLOR_PALETTE.md).
-- Icon điều khiển: SVG. Icon vật phẩm: ảnh nền trong suốt, ghép thành tấm theo nhóm.
+- Icon nút: bộ gốc làm nét, ghép thành `icons.webp` và `icons.json`, xem [UI_VALUES.md](UI_VALUES.md). Icon vật phẩm: ảnh nền trong suốt, ghép thành tấm theo nhóm.
 - Không viết thêm code khung hay icon chỉ dùng được trong `client-demo/`.
 
 **Hai bộ kích thước**

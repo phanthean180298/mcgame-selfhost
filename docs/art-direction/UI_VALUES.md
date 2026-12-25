@@ -9,7 +9,7 @@ Phan duyệt ngày 25/12/2026. Giá trị nằm trong [values.css](../../client-
 | `values.css` | màu, bo góc, cỡ chữ |
 | `frame.css` | hình dáng bảng, nút, tab, ô vật phẩm, nút tròn |
 | `frame.ts` | `panel()`, `button()`, `tabs()`, `slot()`, `sign()` |
-| `icons/` | 64 icon tròn đã duyệt, gọi bằng tên file: `sign("bag", "Túi đồ", mở)` |
+| `icons.webp`, `icons.json` | tấm icon và danh sách vị trí, gọi bằng tên: `sign("bag", "Túi đồ", mở)` |
 
 Bảng mới ghép từ các hàm này, không viết màu riêng. Ảnh mẫu và công cụ vẽ ảnh: `~/Documents/mcgame-art/khung-client-web/`.
 
@@ -26,7 +26,7 @@ Giữ kính xanh trong mờ, nút xanh ngọc chữ vàng, tab đang chọn màu
 | Nút cam | chỉ cho mua, nạp, tiêu tiền |
 | Vùng chạm | nút, tab, nút đóng cao ít nhất 44 px; ô vật phẩm 46 đến 48 px |
 | Chữ | Nunito; tiêu đề 20, nút 16, thường 15, nhỏ nhất 13 (số lượng trong ô: 12) |
-| Icon chức năng | bộ icon tròn đã duyệt, cỡ 52, tên ở dưới |
+| Icon chức năng | bộ gốc được làm nét (đang làm). Bộ icon tròn chỉ là tạm, sẽ được thay |
 | Icon vật phẩm | hình gốc, viền theo phẩm chất |
 
 ## Trạng thái nút
@@ -43,3 +43,12 @@ Giữ kính xanh trong mờ, nút xanh ngọc chữ vàng, tab đang chọn màu
 - Bảng bo góc 12 thay vì 14 và đệm 14 thay vì 30, vì bảng trong game cần chứa nhiều hơn. Màn vào game có thể giữ đệm 30.
 - Nút trong game cao 44, chữ 16. Nút lớn ở màn vào game giữ cao 56 và 46.
 - Màu nền bảng, viền, nút, chữ: giống nhau.
+
+## Thay bộ icon
+
+Chỉ thay hai file `icons.webp` và `icons.json`, giữ nguyên tên icon. Không cần sửa code.
+
+- `icons.json`: `scale` (tấm gấp mấy lần cỡ hiển thị, hiện là 2), `width` và `height` của tấm, `icons["tên"] = [x, y, rộng, cao]` tính bằng điểm ảnh của tấm. Mỗi icon có thể rộng khác nhau.
+- Công cụ ghép: `node ~/Documents/mcgame-art/khung-client-web/pack-icons.mjs <dự án> <thư mục hình> client-web/src/ui <chiều cao hiển thị>`. Tên file hình là tên icon. Nhận svg, png, webp.
+- Danh sách tên và hình gốc tương ứng: `client-demo/icons/list.ts`.
+- Bộ tạm có 65 icon, tấm nặng khoảng 220 KB. Bộ mới nên không nặng hơn nhiều.
