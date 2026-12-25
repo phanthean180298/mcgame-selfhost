@@ -19,6 +19,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 
 ## Battle, Combat & Skills
 
+- [Boss skills](memory/boss-skills.md) — how bosses choose skills, sources, list per boss, what is inferred or missing.
 - [Battle & Combat System](memory/battle-combat.md) — turn flow, command handling, skill backend, animation effects, BattleService worker, damage formula, encounter balance, revive, solo-vs-pet, client protocol alignment.
 - [PvP / APVP Gating](memory/pvp-apvp.md) — minimap PK toggle, PVPStartClient, target opt-in, 25s deadline.
 - [Cross-Server Battle Flow](memory/cross-server-battle.md) — original-server vs battle-server routing.

@@ -1,7 +1,7 @@
 // What a skill does besides one plain hit, as its text in the original data tells it.
 // Rates are factors of the attack, the other sizes are percent. TargetMaxHP and TargetHP
 // are cut from the target without looking at its defence; against a boss they never take
-// more than the same share of the caster's own HP.
+// more than the same share of the caster's own HP. LifeCap is the most a blow takes, in percent of the target's HP.
 package combat
 
 type SkillRule struct {
@@ -17,6 +17,7 @@ type SkillRule struct {
 	OwnHP          float64
 	OwnHPOdds      float64
 	AttackCap      float64
+	LifeCap        float64
 	MinDamage      int
 	KillChance     float64
 	ExecuteBelow   float64

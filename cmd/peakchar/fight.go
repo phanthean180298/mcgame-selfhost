@@ -1,12 +1,13 @@
 // Fights the great bosses with the peak characters: the server's own combat service builds the fighters and its turn
 // processor plays every round, without the network. A fight is never settled, so nothing is paid and no life is saved.
-// The characters choose the way a sensible player does: raise the dead, heal below the limit, else the strongest blow.
+// The characters choose the way a sensible player does: raise the dead, heal below the limit, else the strongest blow, at a healer first.
 // Phá Toái is left out: its text says it does nothing to a target that neither defends nor has a debuff. The server ends
 // a fight at round 30 as a loss; the round counter is turned back here, so both "won by round 30" and the rounds a win
 // really takes are known. Each fight is repeated because misses, blows and pierced defences are rolled.
 package main
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"slices"
@@ -95,7 +96,9 @@ func (a *arena) learn(ctx context.Context, battle *combat.Battle) error {
 
 func (a *arena) choose(battle *combat.Battle, p *combat.Participant) *combat.BattleCommand {
 	enemies, friends := battle.GetAliveParticipants(combat.SideEnemy-p.Side), battle.GetAliveParticipants(p.Side)
-	target := slices.MinFunc(enemies, func(x, y *combat.Participant) int { return x.CurrentHP - y.CurrentHP })
+	target := slices.MinFunc(enemies, func(x, y *combat.Participant) int {
+		return cmp.Or(int(bit(a.mends(y))-bit(a.mends(x))), x.CurrentHP-y.CurrentHP)
+	})
 	weakest := slices.MinFunc(friends, func(x, y *combat.Participant) int {
 		return int(1000*share(x)) - int(1000*share(y))
 	})
@@ -129,6 +132,16 @@ func (a *arena) choose(battle *combat.Battle, p *combat.Participant) *combat.Bat
 		return use(p, target, s)
 	}
 	return &combat.BattleCommand{ActorID: p.ID, TargetID: target.ID, ActionType: combat.ClientActionAttack}
+}
+
+func (a *arena) mends(p *combat.Participant) bool {
+	if p.EntityType != combat.ParticipantTypeCreature {
+		return false
+	}
+	return slices.ContainsFunc(a.rules.GetCreatureSkillIDs(int(p.EntityID)), func(id int) bool {
+		info := a.rules.GetSkillInfo(id)
+		return info != nil && info.Rule != nil && info.Rule.Heals()
+	})
 }
 
 func (a *arena) pick(p *combat.Participant, worth func(fighterSkill) float64) int {

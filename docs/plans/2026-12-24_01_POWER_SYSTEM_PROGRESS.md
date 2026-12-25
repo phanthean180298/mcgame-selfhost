@@ -144,6 +144,10 @@ The new formula made duels between strong players very short, so it was left out
 
 Loading a character cut its current life, mana and energy to the maximum without gear and features (4,161 instead of 3.39 million for PeakChienBinh) and the next save kept that. Loading now leaves them as stored; battle, the H5 state and the sign-in data limit them by the maximum with gear. Revive with an item, revive at the safe point and the world boss start also use the maximum with gear (`item.Service.EffectiveMax`). Checked with unit tests, not yet on the running server. A character already cut stays low until it is healed once.
 
+### Bosses use their skills, 25 December
+
+The table above is from before. New results, sources and open points: `docs/memory/boss-skills.md`. Floor 11 is no longer won by the three together; its skill list is inferred.
+
 ## Next
 
 1. Not tried: the same fights through the game client.

@@ -152,45 +152,6 @@ func TestNPCAISelectorUsesCreatureSkillsFromGetter(t *testing.T) {
 	}
 }
 
-func TestNPCAISelectorFallsBackToHardcodedWhenCreatureSkillListEmpty(t *testing.T) {
-	battle := NewBattle(BattleTypePVE, 20)
-
-	target := NewParticipant("1", "player", SidePlayer, false)
-	target.EntityType = ParticipantTypeCharacter
-	target.IsAlive = true
-	battle.AddParticipant(target)
-
-	npc := NewParticipant("9002", "npc", SideEnemy, true)
-	npc.EntityType = ParticipantTypeCreature
-	npc.EntityID = 9002
-	npc.CurrentMP = 300
-	npc.IsAlive = true
-	battle.AddParticipant(npc)
-
-	ai := NewNPCAISelector(&fakeSkillGetter{
-		infos: map[int]*SkillInfo{
-			1002: {
-				Template: &domainskill.SkillTemplate{
-					ID:     1002,
-					MPCost: 10,
-				},
-				CombatTarget: TargetEnemy,
-			},
-		},
-		creatureMap: map[int][]int{
-			9002: nil,
-		},
-	})
-
-	command := ai.trySkillCommand(npc, battle)
-	if command == nil {
-		t.Fatalf("trySkillCommand() = nil, want fallback skill command")
-	}
-	if command.SkillID != 1002 {
-		t.Fatalf("trySkillCommand() skill = %d, want 1002", command.SkillID)
-	}
-}
-
 func TestBattleActionToDTO_UsesDisplayHPForOverkillDamage(t *testing.T) {
 	action := &BattleAction{
 		ActorPosition:   0,

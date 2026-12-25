@@ -1,6 +1,6 @@
 // Makes the three peak test characters (level 160, features at their highest level) on the accounts peak1 to peak3 and
 // prints their computed sheets. Only for these accounts and only while they are signed out: writes go past the cache of
-// the running server. "peakchar" prints the sheets, "peakchar -build" makes the characters again from nothing, "peakchar -birth" gives their pets the skills they are born with, "peakchar -fight" fights the great bosses, "peakchar -duel" each other.
+// the running server. "peakchar" prints the sheets, "peakchar -build" makes the characters again from nothing, "peakchar -birth" gives their pets the skills they are born with, "peakchar -fight" fights the great bosses, "peakchar -duel" each other, "peakchar -bosses" lists what every boss can use in a fight.
 package main
 
 import (
@@ -23,16 +23,17 @@ func main() {
 	duel := flag.Bool("duel", false, "fight the peak characters against each other")
 	birth := flag.Bool("birth", false, "give the pets of the peak characters the skills they were born without")
 	only := flag.String("only", "", "fight with or repair these characters only, names separated by commas")
+	bosses := flag.Bool("bosses", false, "list the skills of every boss as the server reads them")
 	flag.Parse()
-	if err := run(context.Background(), options{*build, *parts, *fight, *duel, *birth, *only}); err != nil {
+	if err := run(context.Background(), options{*build, *parts, *fight, *duel, *birth, *bosses, *only}); err != nil {
 		fmt.Fprintln(os.Stderr, "peakchar:", err)
 		os.Exit(1)
 	}
 }
 
 type options struct {
-	build, parts, fight, duel, birth bool
-	only                             string
+	build, parts, fight, duel, birth, bosses bool
+	only                                     string
 }
 
 func run(ctx context.Context, o options) error {
@@ -41,6 +42,9 @@ func run(ctx context.Context, o options) error {
 		return err
 	}
 	defer w.db.Close()
+	if o.bosses {
+		return w.listBossSkills()
+	}
 	if o.duel {
 		return w.duelAll(ctx)
 	}

@@ -2,7 +2,8 @@
 // the game (2009 to 2013) and keyed by code name with one value per skill level. The sources
 // and the doubts are in docs/memory/divine-pet-proposed-stats.md. A form or level without a
 // source is not listed and stays as it was. The state of "Duy Trì Tín Ngưỡng" grows with the
-// square of the caster's quality factor.
+// square of the caster's quality factor. The three "immune" states of the corridor bosses and
+// Rada say "Miễn sát thương" and "Vô địch" without a number: read as all of the damage.
 package combat
 
 import (
@@ -52,6 +53,12 @@ var (
 		shelterAllVioletCode: {25, 25, 25},
 	}
 
+	immuneStates = map[int][]stats.PropID{
+		70019: {stats.PropPhysDmgCut, stats.PropMagDmgCut},
+		70040: {stats.PropPhysDmgCut},
+		70041: {stats.PropMagDmgCut},
+	}
+
 	faithSpeed = levelSizes{100, 150, 200}
 	faithCrit  = levelSizes{1, 1.5, 2}
 	faithCut   = levelSizes{1.5, 2, 2.5}
@@ -81,6 +88,12 @@ func addSourcedState(rule *combat.BuffRule, skill *models.SkillTemplate) {
 	if size := sourcedSize(sourcedRegen, skill); size > 0 {
 		rule.Good = true
 		rule.Add(combat.EffectRegenPower, size)
+	}
+	if props := immuneStates[int(skill.BuffID)]; len(props) > 0 {
+		rule.Good = true
+		for _, prop := range props {
+			rule.Props = append(rule.Props, combat.BuffProp{Prop: prop, Size: fullCut})
+		}
 	}
 	level := int(skill.Level)
 	if level < 1 || level > petPassiveLevels {

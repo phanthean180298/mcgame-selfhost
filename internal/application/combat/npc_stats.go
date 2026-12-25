@@ -1,6 +1,7 @@
 // Open-sourced by BaoLT
 
 // NPC and creature stat calculation for battle encounters.
+// Combo, counter and pierce of the data go to bosses only; ordinary monsters stay without them.
 package combat
 
 import (
@@ -31,6 +32,10 @@ type NPCTemplateData struct {
 	Hit          int
 	Dodge        int
 	Critical     int
+	Combo        int
+	Counter      int
+	Defy         float64
+	ResiDefy     float64
 	Element      int
 	Exp          int
 	ExpMulti     float64
@@ -160,6 +165,10 @@ func CalculateCreatureStats(creature *models.CreatureTemplate, level int) NPCTem
 		Hit:          result.Hit,
 		Dodge:        result.Dodge,
 		Critical:     result.Critical,
+		Combo:        int(creature.PropCombo),
+		Counter:      int(creature.PropCounter),
+		Defy:         creature.PropDefy,
+		ResiDefy:     creature.ResiDefy,
 		Element:      domainelement.NormalizeClientElementValue(creature.Element),
 	}
 }
@@ -219,6 +228,10 @@ func applyTemplateStats(enemy *combat.Participant, t NPCTemplateData) {
 		enemy.Critical = 5
 	}
 	enemy.CriticalDmg = 150
+	if t.BossFlag > 0 {
+		enemy.Combo, enemy.Counter = t.Combo, t.Counter
+		enemy.Defy, enemy.ResiDefy = t.Defy, t.ResiDefy
+	}
 	if t.Exp > 0 {
 		expMulti := t.ExpMulti
 		if expMulti <= 0 {

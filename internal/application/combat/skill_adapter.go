@@ -103,16 +103,30 @@ func buildSkillInfoFromGamedata(tpl *gamedatamodels.SkillTemplate, buff *gamedat
 		Rule:         rule,
 		Buff:         buildBuffRule(buff, tpl),
 		Support:      support,
+		WhenAllyFell: strings.Contains(tidyText(tpl.Description), "chết đi"),
 	}
 }
 
 var magicWords = regexp.MustCompile(`% (?:sát thương |tấn công |công kích )?(?:ma pháp|pháp thuật|công mp)`)
+
+var outrightKill = regexp.MustCompile(`giết|tiêu diệt|trảm sát|hạ gục|tất sát|thích sát|đòn chí mạng`)
+
+func revivesByText(text string) bool {
+	return strings.Contains(tidyText(text), "hồi sinh")
+}
 
 func onlyDrains(rule combat.SkillRule, text string) bool {
 	return (rule.DrainMP > 0 || rule.DrainSP > 0) && !strings.Contains(tidyText(text), "sát thương")
 }
 
 func combatTarget(tpl *gamedatamodels.SkillTemplate) combat.TargetType {
+	kind := int(tpl.Type)
+	if kind == summonSkill && revivesByText(tpl.Description) {
+		return combat.TargetTeam
+	}
+	if int(tpl.TargetType) == othersTarget && (kind == gamedataTypeMagicHeal || kind == gamedataTypeStateAdd) {
+		return combat.TargetTeam
+	}
 	target := mapCombatTargetType(int(tpl.TargetType))
 	if target == combat.TargetSelfPlayer && tpl.CreKind != "" && !strings.Contains(tidyText(tpl.Description), "chủ nhân") {
 		return combat.TargetSelf
@@ -130,7 +144,7 @@ func isSupportKind(kind int) bool {
 }
 
 func isSupport(kind int, rule *combat.SkillRule) bool {
-	return isSupportKind(kind) && rule.MaxRate == 0
+	return (isSupportKind(kind) || kind == summonSkill) && rule.MaxRate == 0
 }
 
 func buildSkillRule(tpl *gamedatamodels.SkillTemplate) *combat.SkillRule {
@@ -138,6 +152,10 @@ func buildSkillRule(tpl *gamedatamodels.SkillTemplate) *combat.SkillRule {
 	rule := parseSkillText(kind, tpl.Description)
 	addSourcedRule(&rule, tpl)
 	switch {
+	case kind == summonSkill:
+		return &combat.SkillRule{Revive: revivesByText(tpl.Description)}
+	case kind == killSkill && rule.MaxRate == 0 && outrightKill.MatchString(tidyText(tpl.Description)):
+		rule.MinRate, rule.MaxRate, rule.KillChance = 1, 1, percentBase
 	case kind == gamedataTypeMagicHeal || kind == gamedataTypeFuncRecover:
 		if !rule.Heals() && rule.Cleanse == 0 {
 			rule.HealPower = percentBase
@@ -150,25 +168,6 @@ func buildSkillRule(tpl *gamedatamodels.SkillTemplate) *combat.SkillRule {
 		rule.MinRate, rule.MaxRate = 1, 1
 	}
 	return &rule
-}
-
-func (a *GamedataSkillAdapter) GetCreatureSkillIDs(creatureTemplateID int) []int {
-	if a.manager == nil || creatureTemplateID <= 0 {
-		return nil
-	}
-	entries := a.manager.GetCreatureSkills(creatureTemplateID)
-	if len(entries) == 0 {
-		return nil
-	}
-	ids := make([]int, 0, len(entries))
-	for _, entry := range entries {
-		skillID := int(entry.Sid)
-		if skillID <= 0 {
-			continue
-		}
-		ids = append(ids, skillID)
-	}
-	return ids
 }
 
 func (a *GamedataSkillAdapter) fallbackSkillInfo(skillID int) *combat.SkillInfo {

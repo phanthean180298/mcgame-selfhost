@@ -84,6 +84,7 @@ type SkillInfo struct {
 	Rule         *SkillRule
 	Buff         *BuffRule
 	Support      bool
+	WhenAllyFell bool
 }
 
 type SkillGetter interface {

@@ -255,6 +255,8 @@ func readAttackPercent(rule *combat.SkillRule, p percentInText) {
 	case killWords.MatchString(p.after) && len([]rune(p.after)) < contextLetters && (chanceAfter.MatchString(p.after) || strings.HasPrefix(p.after, "tạo")):
 		rule.KillChance = p.high
 	case eachRound.MatchString(p.before), chanceBefore.MatchString(p.before), conditional.MatchString(p.before):
+	case strings.Contains(p.before, "không vượt quá") && lifeAfter.MatchString(p.after):
+		rule.LifeCap = p.high
 	case strings.Contains(p.before, "không vượt quá"), eachRound.MatchString(firstLetters(p.after, 30)) && !hurtAfter.MatchString(p.after):
 	case chanceAfter.MatchString(p.after):
 	case defenceAfter.MatchString(p.after):
@@ -294,6 +296,9 @@ func readLifePercent(rule *combat.SkillRule, p percentInText) {
 	current := currentLife.MatchString(p.after)
 	self := selfWords.MatchString(p.before) || strings.HasPrefix(strings.TrimPrefix(p.after, "hp "), "bản thân")
 	switch {
+	case strings.HasSuffix(p.before, "hấp thu") && strings.Contains(p.whole, "stvl"):
+		rule.LifeSteal = p.high
+		return
 	case costBefore.MatchString(p.before) && !strings.Contains(p.before, "mất"):
 		rule.CostHP = p.high
 	case healBefore.MatchString(p.before):
@@ -305,6 +310,7 @@ func readLifePercent(rule *combat.SkillRule, p percentInText) {
 	case self && !strings.Contains(p.before, "mất"):
 		rule.OwnHP = p.high
 	case strings.Contains(p.before, "tối đa"):
+		rule.LifeCap = p.high
 	case current:
 		rule.TargetHP = p.high
 	default:

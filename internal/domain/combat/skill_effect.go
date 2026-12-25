@@ -73,6 +73,9 @@ func (tp *TurnProcessor) strike(actor, target *Participant, sk *skill.SkillTempl
 		result.Damage, result.IsCritical = 0, false
 	}
 	result.Damage = max(result.Damage+rule.Flat+tp.lifeDamage(attacker, defender, rule), rule.MinDamage)
+	if rule.LifeCap > 0 {
+		result.Damage = min(result.Damage, shareOf(target.MaxHP, rule.LifeCap))
+	}
 	if target.BossFlag > 0 {
 		return result
 	}
