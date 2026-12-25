@@ -37,6 +37,7 @@ type Service struct {
 	payloads PayloadBuilder
 	logger   *zap.Logger
 	clock    func() time.Time
+	enabled  func() bool
 }
 
 func New(state domain.StateRepo, configs ConfigGetter, scene SceneBroadcaster, payloads PayloadBuilder, logger *zap.Logger) *Service {
@@ -52,6 +53,10 @@ func New(state domain.StateRepo, configs ConfigGetter, scene SceneBroadcaster, p
 		clock:    time.Now,
 	}
 }
+
+func (s *Service) SetSwitch(enabled func() bool) { s.enabled = enabled }
+
+func (s *Service) isOn() bool { return s.enabled == nil || s.enabled() }
 
 func (s *Service) OnBossKilled(ctx context.Context, nid, channelID int, killerID int64) error {
 	cfg, ok := s.configs.LookupConfig(nid)
@@ -98,7 +103,7 @@ func (s *Service) HiddenScheduleBosses(ctx context.Context, channelID int, candi
 		tracked[nid] = struct{}{}
 		hidden[nid] = struct{}{}
 	}
-	if len(tracked) == 0 {
+	if len(tracked) == 0 || !s.isOn() {
 		return hidden, nil
 	}
 	alive, err := s.state.ListAliveByChannel(ctx, channelID)

@@ -9,6 +9,7 @@ import (
 	"mcgame-server/internal/application/trials"
 	"mcgame-server/internal/application/tripletown"
 	domainchar "mcgame-server/internal/domain/character"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/infrastructure/rtmp"
 )
 
@@ -38,12 +39,12 @@ func (s tripleStage) Phase(phase tripletown.Phase) {
 		s.rtmpServer.BroadcastToAll("updateActivityList", s.buildStartedActListPayload())
 	}
 	messages := map[tripletown.Phase]string{
-		tripletown.Entry:    "Sự kiện Tiêu trừ khoái lạc đã mở cửa, 13:00 bắt đầu",
+		tripletown.Entry:    "Sự kiện Tiêu trừ khoái lạc đã mở cửa, {+30} bắt đầu",
 		tripletown.Playing:  "Sự kiện Tiêu trừ khoái lạc bắt đầu",
 		tripletown.Finished: "Sự kiện Tiêu trừ khoái lạc đã kết thúc, hãy nhận thưởng trước 23:59",
 	}
 	if message, ok := messages[phase]; ok {
-		s.rtmpServer.BroadcastToAll("onSystemMidMsg", message)
+		s.rtmpServer.BroadcastToAll("onSystemMidMsg", eventplan.Fill(eventplan.TripleTown, message))
 	}
 }
 

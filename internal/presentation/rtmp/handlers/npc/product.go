@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"mcgame-server/internal/domain/eventplan"
 	domainitem "mcgame-server/internal/domain/item"
 	"mcgame-server/internal/gamedata/models"
 	"mcgame-server/internal/infrastructure/rtmp"
@@ -66,7 +67,7 @@ func (h *Handler) tryHandleProductNPCClick(ctx *rtmp.RPCContext, characterID int
 		return false, nil
 	}
 	if !npc.IsActiveAt(time.Now()) {
-		return true, ctx.Connection.SendCallback("onSystemSay", mushroomClosed)
+		return true, ctx.Connection.SendCallback("onSystemSay", eventplan.Fill(eventplan.Mushrooms, mushroomClosed))
 	}
 	payload := map[string]interface{}{"nid": npc.GetID(), "iid": strconv.Itoa(h.productIcon(npc))}
 	return true, ctx.Connection.SendCallback("productInit", payload)

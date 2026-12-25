@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/gamedata/models"
 )
 
@@ -18,6 +19,8 @@ const (
 	MinTeam    = 3
 	maxTeams   = 5
 	returnTime = 5 * time.Minute
+	entryTime  = 5 * time.Minute
+	quietTime  = 7 * time.Minute
 )
 
 type Phase int
@@ -64,14 +67,15 @@ func NewEvent(spots func() [][2]int) *Event {
 }
 
 func PhaseAt(now time.Time) Phase {
-	now = now.In(models.GameTimezone)
-	minutes := now.Hour()*60 + now.Minute() - 13*60
+	session, opened := eventplan.Last(eventplan.DemonHall, now)
 	switch {
-	case minutes < 0 || minutes >= 60:
+	case !opened:
 		return Closed
-	case minutes < 5:
+	case !now.Before(session.Close):
+		return Closed
+	case now.Before(session.Open.Add(entryTime)):
 		return Entry
-	case minutes < 7:
+	case now.Before(session.Open.Add(quietTime)):
 		return Waiting
 	default:
 		return Playing

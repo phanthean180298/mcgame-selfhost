@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"mcgame-server/internal/gamedata/models"
+	"mcgame-server/internal/domain/eventplan"
 )
 
 const (
@@ -20,14 +20,12 @@ const (
 	Chief    = 51
 	MinLevel = 30
 
-	chiefMap    = 15
-	chiefEvery  = 10
-	perMap      = 8
-	returnTime  = time.Minute
-	idRange     = 10000
-	raidIDs     = 850000
-	startHour   = 19
-	lastWeekday = time.Thursday
+	chiefMap   = 15
+	chiefEvery = 10
+	perMap     = 8
+	returnTime = time.Minute
+	idRange    = 10000
+	raidIDs    = 850000
 )
 
 var Maps = []int{11, 12, 13, 15, 25, 32, 39}
@@ -115,10 +113,7 @@ func newRaid(plan Plan, spots func(mapID int) [][2]int) *Raid {
 
 func (r *Raid) MinLevel() int { return r.plan.MinLevel }
 
-func OpenAt(now time.Time) bool {
-	now = now.In(models.GameTimezone)
-	return now.Weekday() <= lastWeekday && now.Hour() == startHour
-}
+func OpenAt(now time.Time) bool { return eventplan.Running(eventplan.Pirates, now) }
 
 func (r *Raid) Has(id int) bool { return id >= r.plan.FirstID && id < r.plan.FirstID+idRange }
 

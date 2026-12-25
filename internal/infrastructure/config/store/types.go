@@ -38,6 +38,7 @@ type snapshot struct {
 	ExpMultiplier       float64
 	DropMultiplier      float64
 	GoldMultiplier      float64
+	TimedMultipliers    []TimedMultiplier
 	ScheduleBossEnabled bool
 	ScheduleBossTick    time.Duration
 	FeaturesEnabled     map[string]bool
@@ -133,5 +134,7 @@ const (
 	TableServerSettings = "server_settings"
 	TableGameTuning     = "game_tuning"
 	TableGMSettings     = "gm_settings"
+	TableEventSchedule  = "event_schedule"
+	TableMultipliers    = "timed_multipliers"
 	NotifyChannel       = "config_change"
 )

@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"mcgame-server/internal/application/teamevent"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/gamedata/models"
 )
 
@@ -23,6 +24,7 @@ const (
 	MapID       = 78
 	MinLevel    = 80
 	maxPlayers  = 120
+	entryTime   = 30 * time.Minute
 	waveTime    = 3 * time.Minute
 	soldierGain = 1
 	towerGain   = 20
@@ -83,16 +85,16 @@ func clock(day time.Time, hour, minute int) time.Time {
 }
 
 func PhaseAt(now time.Time) Phase {
-	now = now.In(models.GameTimezone)
+	session, opened := eventplan.Last(eventplan.Tula, now)
 	switch {
-	case now.Weekday() != time.Saturday || now.Before(clock(now, 15, 30)):
+	case !opened:
 		return Closed
-	case now.Before(clock(now, 16, 0)):
-		return Entry
-	case now.Before(clock(now, 18, 0)):
-		return Playing
-	default:
+	case !now.Before(session.Close):
 		return Finished
+	case now.Before(session.Open.Add(entryTime)):
+		return Entry
+	default:
+		return Playing
 	}
 }
 

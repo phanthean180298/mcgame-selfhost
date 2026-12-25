@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
     CalendarCheck,
+    CalendarClock,
     CalendarDays,
     ChartColumn,
     ChartNoAxesColumn,
@@ -42,6 +43,7 @@ import { cn } from "@/lib/utils"
 const ICONS: Readonly<Record<string, LucideIcon>> = {
     "/dashboard": Network,
     "/dashboard/activities": CalendarDays,
+    "/dashboard/events": CalendarClock,
     "/dashboard/backup": DatabaseBackup,
     "/dashboard/donate": HandCoins,
     "/dashboard/coin-milestones": Trophy,

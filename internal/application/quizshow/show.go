@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"mcgame-server/internal/gamedata/models"
+	"mcgame-server/internal/domain/eventplan"
 
 	"go.uber.org/zap"
 )
@@ -33,10 +33,8 @@ const (
 	TooLate     = 3
 	Answered    = 4
 	choices     = "ABCD"
-	Hours       = "12:30 và 20:00 hằng ngày"
+	HoursText   = "Đố vui bắt đầu lúc {opens+5} {days}, ghi danh trong 5 phút trước đó"
 )
-
-var startTimes = [][2]int{{12, 30}, {20, 0}}
 
 type Question struct {
 	ID      int
@@ -99,14 +97,9 @@ func (s *Show) Run(ctx context.Context) {
 }
 
 func nextStart(now time.Time) (time.Time, bool) {
-	now = now.In(models.GameTimezone)
-	for _, at := range startTimes {
-		start := time.Date(now.Year(), now.Month(), now.Day(), at[0], at[1], 0, 0, models.GameTimezone)
-		if now.Before(start) && !now.Before(start.Add(-signUpTime)) {
-			return start, true
-		}
-	}
-	return time.Time{}, false
+	session, opened := eventplan.Last(eventplan.Quiz, now)
+	start := session.Open.Add(signUpTime)
+	return start, opened && now.Before(session.Close) && now.Before(start)
 }
 
 func (s *Show) tick() {
@@ -127,6 +120,12 @@ func (s *Show) step(now time.Time) func() {
 		s.start, s.questions, s.number, s.ranked = start, nil, -1, true
 		s.players = map[int64]*player{}
 		return func() { s.stage.SignUp(true) }
+	}
+	if stopped := eventplan.Of(eventplan.Quiz).StoppedAt; !stopped.IsZero() && !stopped.Before(s.start.Add(-signUpTime)) {
+		if s.number < 0 {
+			return s.close(nil)
+		}
+		return s.close(s.rows())
 	}
 	if now.Before(s.start) {
 		return nil

@@ -41,6 +41,12 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         title: "Sự kiện",
         items: [
             {
+                title: "Lịch sự kiện",
+                description:
+                    "Bật tắt, đổi giờ sự kiện và hẹn giờ hệ số thưởng. Có hiệu lực ngay",
+                href: "/dashboard/events",
+            },
+            {
                 title: "Nút sự kiện",
                 description:
                     "Ẩn hiện nút sự kiện trong game. Ẩn nút chưa chặn sự kiện ở server",

@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"mcgame-server/internal/application/teamevent"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/gamedata/models"
 )
 
@@ -27,7 +28,8 @@ const (
 	RoundTime    = 5 * time.Minute
 	rounds       = 12
 	changesRound = 3
-	fortnight    = 14 * 24 * time.Hour
+	hallTime     = 20 * time.Minute
+	entryTime    = 30 * time.Minute
 	StateOver    = 2
 	statePlaying = 1
 )
@@ -98,24 +100,19 @@ func clock(day time.Time, hour, minute int) time.Time {
 	return time.Date(day.Year(), day.Month(), day.Day(), hour, minute, 0, 0, models.GameTimezone)
 }
 
-func eventDay(now time.Time) bool {
-	first := time.Date(2026, 12, 27, 0, 0, 0, 0, models.GameTimezone)
-	return now.Weekday() == time.Sunday && clock(now, 0, 0).Sub(first)%fortnight == 0
-}
-
 func PhaseAt(now time.Time) Phase {
-	now = now.In(models.GameTimezone)
+	session, opened := eventplan.Last(eventplan.GemPlaza, now)
 	switch {
-	case !eventDay(now) || now.Before(clock(now, 14, 0)):
+	case !opened:
 		return Closed
-	case now.Before(clock(now, 14, 20)):
-		return Hall
-	case now.Before(clock(now, 14, 30)):
-		return Entry
-	case now.Before(clock(now, 15, 30)):
-		return Playing
-	default:
+	case !now.Before(session.Close):
 		return Finished
+	case now.Before(session.Open.Add(hallTime)):
+		return Hall
+	case now.Before(session.Open.Add(entryTime)):
+		return Entry
+	default:
+		return Playing
 	}
 }
 

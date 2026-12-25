@@ -10,6 +10,7 @@ import (
 	"mcgame-server/internal/application/worldboss"
 	domainchar "mcgame-server/internal/domain/character"
 	combatdomain "mcgame-server/internal/domain/combat"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
 
@@ -24,7 +25,7 @@ const (
 var errBossMoney = errors.New("not enough money for the world boss")
 
 var bossMessages = map[error]string{
-	worldboss.ErrClosed:   "Boss Thế Giới chưa mở. Boss xuất hiện thứ 2, thứ 4 và thứ 6, 14:30-15:00",
+	worldboss.ErrClosed:   "Boss Thế Giới chưa mở. Boss xuất hiện {days}, {open}-{close}",
 	worldboss.ErrLevel:    "Cần đạt cấp 50 trở lên",
 	worldboss.ErrOutside:  "Bạn chưa vào khu vực Boss Thế Giới",
 	worldboss.ErrResting:  "Hãy chờ hết thời gian nghỉ rồi chiến đấu tiếp",
@@ -58,7 +59,7 @@ func (h *Handler) bossPlayer(ctx *rtmp.RPCContext, method string) (*domainchar.C
 func (h *Handler) refuseBoss(ctx *rtmp.RPCContext, characterID int64, err error) (interface{}, error) {
 	for known, text := range bossMessages {
 		if errors.Is(err, known) {
-			return nil, ctx.Connection.SendCallback("onSystemSay", text)
+			return nil, ctx.Connection.SendCallback("onSystemSay", eventplan.Fill(eventplan.WorldBoss, text))
 		}
 	}
 	h.logger.Error("world boss call failed", zap.Int64("character_id", characterID), zap.Error(err))

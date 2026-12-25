@@ -5,12 +5,15 @@
 // the messengers of the mirage and the guards of the arena.
 package npc
 
-import "mcgame-server/internal/infrastructure/rtmp"
+import (
+	"mcgame-server/internal/domain/eventplan"
+	"mcgame-server/internal/infrastructure/rtmp"
+)
 
 const (
 	teamEventPrefix = "team_event_"
 	mirageNPC       = 2071
-	mirageGuide     = "Từ 14:00 hãy vào phòng chờ, 14:30 bắt đầu. Đánh quái lấy chìa khóa và bùa, mở rương, tìm cổng lên từng tầng. 10 người đến tầng 20 sớm nhất nhận quà xếp hạng."
+	mirageGuide     = "Từ {open} hãy vào phòng chờ, {+30} bắt đầu. Đánh quái lấy chìa khóa và bùa, mở rương, tìm cổng lên từng tầng. 10 người đến tầng 20 sớm nhất nhận quà xếp hạng."
 	tulaGuardText   = "Sau khi luyện tập, ta sẽ giúp ngươi trở về Đông Huyền Thành"
 )
 
@@ -37,31 +40,32 @@ type eventMenu struct {
 	name    string
 	text    string
 	options [][2]string
+	event   string
 }
 
-var mirageRoom = eventMenu{"Sứ Giả Dịch Chuyển Ảo Cảnh", "14:30 sự kiện sẽ bắt đầu, mọi người nhanh chóng chuẩn bị nhé!",
-	[][2]string{{"Vào Ảo Cảnh", "mirage_start"}, {"Rời khỏi", "mirage_leave"}}}
+var mirageRoom = eventMenu{"Sứ Giả Dịch Chuyển Ảo Cảnh", "{+30} sự kiện sẽ bắt đầu, mọi người nhanh chóng chuẩn bị nhé!",
+	[][2]string{{"Vào Ảo Cảnh", "mirage_start"}, {"Rời khỏi", "mirage_leave"}}, eventplan.Mirage}
 
-var arenaExit = eventMenu{"Vệ Sĩ Gia Tộc", "Ngươi muốn rời võ đài sao?", [][2]string{{"Rời khỏi", "arena_leave"}}}
+var arenaExit = eventMenu{"Vệ Sĩ Gia Tộc", "Ngươi muốn rời võ đài sao?", [][2]string{{"Rời khỏi", "arena_leave"}}, ""}
 
 var eventMenus = map[int]eventMenu{
 	2331: {"Sứ Giả Tiêu Trừ", "Chúc bạn chơi game vui vẻ. Nhớ đến gặp ta nhận thưởng sau khi kết thúc sự kiện nhé!",
-		[][2]string{{"Nhận thưởng", "triple_award"}, {"Rời khỏi", "triple_leave"}}},
+		[][2]string{{"Nhận thưởng", "triple_award"}, {"Rời khỏi", "triple_leave"}}, ""},
 	2091: {"Kỳ Thạch Đáng Yêu", "Chúc bạn chơi game, nhớ đến nhận thưởng sau khi kết thúc sự kiện nhé!",
-		[][2]string{{"Vào khu vực thi đấu", "plaza_enter"}, {"Nhận thưởng", "plaza_award"}, {"Rời khỏi", "plaza_leave"}}},
+		[][2]string{{"Vào khu vực thi đấu", "plaza_enter"}, {"Nhận thưởng", "plaza_award"}, {"Rời khỏi", "plaza_leave"}}, ""},
 	mirageNPC: {"Sứ Giả Ảo Cảnh", "Ngươi muốn gì?",
 		[][2]string{{"Vào phòng chờ 1", "mirage_room1"}, {"Vào phòng chờ 2", "mirage_room2"}, {"Vào phòng chờ 3", "mirage_room3"},
-			{"Nhận phần thưởng xếp hạng", "mirage_award"}, {"Hướng dẫn", "mirage_guide"}}},
+			{"Nhận phần thưởng xếp hạng", "mirage_award"}, {"Hướng dẫn", "mirage_guide"}}, ""},
 	2068: mirageRoom, 2069: mirageRoom, 2070: mirageRoom,
 	2075: {"Sứ Giả Dịch Chuyển", "Hãy tin ta, ta nhất định sẽ giúp ngươi!",
-		[][2]string{{"Nhận thưởng", "mirage_award"}, {"Rời khỏi", "mirage_leave"}}},
-	2164: {"Sứ Giả Dịch Chuyển", tulaGuardText, [][2]string{{"Về thành", "tula_leave"}}},
-	2165: {"Vệ Binh Dịch Chuyển", tulaGuardText, [][2]string{{"Về thành", "tula_leave"}}},
-	1778: {"Sứ Giả Ma Điện", "Rời khỏi rồi thì hôm nay không thể vào lại, ngươi chắc chứ?", [][2]string{{"Rời khỏi", "hall_leave"}}},
-	1799: {"Vệ Sĩ Gia Tộc", "Kẻ Xâm Lược tấn công võ đài vào 19:00 chủ nhật. Báo danh cần 300000 bạc, từ cấp 50.",
-		[][2]string{{"Báo danh", "arena_sign"}, {"Vào võ đài", "arena_enter"}}},
+		[][2]string{{"Nhận thưởng", "mirage_award"}, {"Rời khỏi", "mirage_leave"}}, ""},
+	2164: {"Sứ Giả Dịch Chuyển", tulaGuardText, [][2]string{{"Về thành", "tula_leave"}}, ""},
+	2165: {"Vệ Binh Dịch Chuyển", tulaGuardText, [][2]string{{"Về thành", "tula_leave"}}, ""},
+	1778: {"Sứ Giả Ma Điện", "Rời khỏi rồi thì hôm nay không thể vào lại, ngươi chắc chứ?", [][2]string{{"Rời khỏi", "hall_leave"}}, ""},
+	1799: {"Vệ Sĩ Gia Tộc", "Kẻ Xâm Lược tấn công võ đài vào {+10} {days}. Báo danh cần 300000 bạc, từ cấp 50.",
+		[][2]string{{"Báo danh", "arena_sign"}, {"Vào võ đài", "arena_enter"}}, eventplan.Arena},
 	1800: arenaExit, 1801: arenaExit,
-	2144: {"Kỳ Thạch Bảo Bảo", "Đừng để trái bóng đó đụng vào ta~", [][2]string{{"Rời khỏi", "plaza_leave"}}},
+	2144: {"Kỳ Thạch Bảo Bảo", "Đừng để trái bóng đó đụng vào ta~", [][2]string{{"Rời khỏi", "plaza_leave"}}, ""},
 }
 
 func (h *Handler) SetTeamEvents(events TeamEvents) {
@@ -73,7 +77,7 @@ func (h *Handler) showEventMenu(ctx *rtmp.RPCContext, npcID int, menu eventMenu)
 	for i, option := range menu.options {
 		options[i] = map[string]interface{}{"label": option[0], "func": teamEventPrefix + option[1]}
 	}
-	return ctx.Connection.SendCallbackSync("onList", npcID, menu.name, menu.text, options)
+	return ctx.Connection.SendCallbackSync("onList", npcID, menu.name, eventplan.Fill(menu.event, menu.text), options)
 }
 
 func (h *Handler) chooseEvent(ctx *rtmp.RPCContext, choice string) error {
@@ -88,7 +92,7 @@ func (h *Handler) chooseEvent(ctx *rtmp.RPCContext, choice string) error {
 		"mirage_room2": h.mirageRoom(2),
 		"mirage_room3": h.mirageRoom(3),
 		"mirage_guide": func(ctx *rtmp.RPCContext) error {
-			return ctx.Connection.SendCallback("onNpcMsg", mirageNPC, mirageGuide)
+			return ctx.Connection.SendCallback("onNpcMsg", mirageNPC, eventplan.Fill(eventplan.Mirage, mirageGuide))
 		},
 		"mirage_start": h.teamEvents.StartMirageRace,
 		"mirage_award": h.teamEvents.TakeMirageAward,

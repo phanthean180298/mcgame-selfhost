@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"mcgame-server/internal/application/gemplaza"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/infrastructure/rtmp"
 
 	"go.uber.org/zap"
@@ -33,13 +34,13 @@ func (s plazaStage) Phase(phase gemplaza.Phase) {
 		s.rtmpServer.BroadcastToAll("updateActivityList", s.buildStartedActListPayload())
 	}
 	messages := map[gemplaza.Phase]string{
-		gemplaza.Hall:     "Đại sảnh Quảng Trường Kỳ Thạch đã mở, 14:20 vào khu vực thi đấu",
-		gemplaza.Entry:    "Hãy gặp Kỳ Thạch Đáng Yêu ở đại sảnh để vào khu vực thi đấu, 14:30 bắt đầu",
+		gemplaza.Hall:     "Đại sảnh Quảng Trường Kỳ Thạch đã mở, {+20} vào khu vực thi đấu",
+		gemplaza.Entry:    "Hãy gặp Kỳ Thạch Đáng Yêu ở đại sảnh để vào khu vực thi đấu, {+30} bắt đầu",
 		gemplaza.Playing:  "Sự kiện Quảng Trường Kỳ Thạch bắt đầu",
 		gemplaza.Finished: "Sự kiện Quảng Trường Kỳ Thạch đã kết thúc, hãy nhận thưởng trước 23:59",
 	}
 	if message, ok := messages[phase]; ok {
-		s.rtmpServer.BroadcastToAll("onSystemMidMsg", message)
+		s.rtmpServer.BroadcastToAll("onSystemMidMsg", eventplan.Fill(eventplan.GemPlaza, message))
 	}
 }
 

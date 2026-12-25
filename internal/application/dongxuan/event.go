@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"mcgame-server/internal/application/outbreak"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/gamedata/models"
 )
 
@@ -27,9 +28,7 @@ const (
 	invaderIDs   = 880000
 	bossCount    = 10
 	chainLength  = 10
-	openMinute   = 18*60 + 50
-	startMinute  = 19 * 60
-	endMinute    = 20 * 60
+	signUpTime   = 10 * time.Minute
 	sideBuffTime = 0.084 * float64(time.Hour)
 	doubleTime   = 0.1 * float64(time.Hour)
 	attackShare  = 1.15
@@ -97,12 +96,13 @@ type Event struct {
 func NewEvent() *Event { return &Event{now: time.Now} }
 
 func PhaseAt(now time.Time) Phase {
-	now = now.In(models.GameTimezone)
-	minute := now.Hour()*60 + now.Minute()
+	session, opened := eventplan.Last(eventplan.Arena, now)
 	switch {
-	case now.Weekday() != time.Sunday || minute < openMinute || minute >= endMinute:
+	case !opened:
 		return Closed
-	case minute < startMinute:
+	case !now.Before(session.Close):
+		return Closed
+	case now.Before(session.Open.Add(signUpTime)):
 		return SignUp
 	default:
 		return Fighting
@@ -311,7 +311,6 @@ func (e *Event) Scores() (red, blue int, standings []Standing) {
 }
 
 func (e *Event) Left() time.Duration {
-	now := e.now().In(models.GameTimezone)
-	end := time.Date(now.Year(), now.Month(), now.Day(), endMinute/60, 0, 0, 0, models.GameTimezone)
-	return max(end.Sub(now), 0)
+	session, _ := eventplan.Last(eventplan.Arena, e.now())
+	return max(session.Close.Sub(e.now()), 0)
 }

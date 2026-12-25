@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"mcgame-server/internal/application/outbreak"
-	"mcgame-server/internal/gamedata/models"
+	"mcgame-server/internal/domain/eventplan"
 )
 
 const (
@@ -26,11 +26,7 @@ const (
 	Wins         = 10
 
 	banditIDs  = 890000
-	firstHour  = 12
-	lastHour   = 20
-	hourStep   = 2
-	startGrace = 5
-	siegeTime  = time.Hour
+	startGrace = 5 * time.Minute
 )
 
 var (
@@ -44,7 +40,7 @@ type Siege struct {
 	guild  int64
 	until  time.Time
 	beaten int
-	slot   time.Time
+	slot   eventplan.Session
 }
 
 func NewSiege() *Siege { return &Siege{now: time.Now} }
@@ -55,20 +51,16 @@ func NewRaid(spots func(mapID int) [][2]int) *outbreak.Raid {
 	}, spots)
 }
 
-func slotAt(now time.Time) (time.Time, bool) {
-	now = now.In(models.GameTimezone)
-	hour := now.Hour()
-	if hour < firstHour || hour > lastHour || (hour-firstHour)%hourStep != 0 || now.Minute() >= startGrace {
-		return time.Time{}, false
-	}
-	return now.Truncate(time.Hour), true
+func slotAt(now time.Time) (eventplan.Session, bool) {
+	slot, opened := eventplan.Last(eventplan.GuildRaid, now)
+	return slot, opened && now.Before(slot.Close) && now.Before(slot.Open.Add(startGrace))
 }
 
 func (s *Siege) Due() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	slot, ok := slotAt(s.now())
-	if !ok || s.guild != 0 || slot.Equal(s.slot) {
+	if !ok || s.guild != 0 || slot.Open.Equal(s.slot.Open) {
 		return false
 	}
 	s.slot = slot
@@ -78,7 +70,7 @@ func (s *Siege) Due() bool {
 func (s *Siege) Begin(guildID int64) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.guild, s.beaten, s.until = guildID, 0, s.now().Add(siegeTime)
+	s.guild, s.beaten, s.until = guildID, 0, s.slot.Close
 }
 
 func (s *Siege) Guild() int64 {
@@ -105,6 +97,17 @@ func (s *Siege) Lost() (guildID int64, lost bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.guild == 0 || s.now().Before(s.until) {
+		return 0, false
+	}
+	guildID, s.guild = s.guild, 0
+	return guildID, true
+}
+
+func (s *Siege) CalledOff() (guildID int64, calledOff bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	stopped := eventplan.Of(eventplan.GuildRaid).StoppedAt
+	if s.guild == 0 || stopped.IsZero() || !stopped.Before(s.until) {
 		return 0, false
 	}
 	guildID, s.guild = s.guild, 0

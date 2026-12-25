@@ -6,7 +6,7 @@ package outbreak
 import (
 	"time"
 
-	"mcgame-server/internal/gamedata/models"
+	"mcgame-server/internal/domain/eventplan"
 )
 
 const (
@@ -18,10 +18,7 @@ const (
 	spiritCount = 12
 )
 
-func SpiritsAt(now time.Time) bool {
-	now = now.In(models.GameTimezone)
-	return now.Weekday() == time.Saturday && now.Hour() == startHour
-}
+func SpiritsAt(now time.Time) bool { return eventplan.Running(eventplan.Spirits, now) }
 
 func NewSpirits(spots func(mapID int) [][2]int) *Raid {
 	return newRaid(Plan{

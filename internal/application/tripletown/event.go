@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"mcgame-server/internal/application/teamevent"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/gamedata/models"
 )
 
@@ -23,6 +24,7 @@ const (
 	ActivityID    = 55
 	MapID         = 87
 	RoundTime     = 5 * time.Minute
+	entryTime     = 30 * time.Minute
 	turnAfter     = 3
 	turnChances   = 10
 	swapChances   = 3
@@ -111,19 +113,16 @@ func NewEvent() *Event {
 }
 
 func PhaseAt(now time.Time) Phase {
-	now = now.In(models.GameTimezone)
-	if now.Weekday() != time.Saturday {
+	session, opened := eventplan.Last(eventplan.TripleTown, now)
+	switch {
+	case !opened:
 		return Closed
-	}
-	switch minute := now.Hour()*60 + now.Minute(); {
-	case minute < 12*60+30:
-		return Closed
-	case minute < 13*60:
-		return Entry
-	case minute < 14*60:
-		return Playing
-	default:
+	case !now.Before(session.Close):
 		return Finished
+	case now.Before(session.Open.Add(entryTime)):
+		return Entry
+	default:
+		return Playing
 	}
 }
 

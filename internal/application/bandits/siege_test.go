@@ -28,7 +28,7 @@ func TestSiege(t *testing.T) {
 			t.Fatal(left, counted)
 		}
 	}
-	now = now.Add(siegeTime)
+	now = now.Add(time.Hour)
 	if _, lost := siege.Lost(); lost || siege.Guild() != 0 {
 		t.Fatal("a guild that won loses nothing")
 	}
@@ -40,7 +40,7 @@ func TestSiege(t *testing.T) {
 	if _, lost := siege.Lost(); lost {
 		t.Fatal("the hour is not over")
 	}
-	now = now.Add(siegeTime)
+	now = now.Add(time.Hour)
 	if _, counted := siege.Won(9); counted {
 		t.Fatal("a win after the hour does not count")
 	}

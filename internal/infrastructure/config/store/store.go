@@ -124,9 +124,6 @@ func (s *Store) GlobalMaxPlayers() int           { return s.read().GlobalMaxPlay
 func (s *Store) IdentityRequired() bool          { return s.read().IdentityRequired }
 func (s *Store) MinorDailyMinutes() int          { return s.read().MinorDailyMinutes }
 func (s *Store) AgeRating() string               { return s.read().AgeRating }
-func (s *Store) ExpMultiplier() float64          { return s.read().ExpMultiplier }
-func (s *Store) DropMultiplier() float64         { return s.read().DropMultiplier }
-func (s *Store) GoldMultiplier() float64         { return s.read().GoldMultiplier }
 func (s *Store) ScheduleBossEnabled() bool       { return s.read().ScheduleBossEnabled }
 func (s *Store) ScheduleBossTick() time.Duration { return s.read().ScheduleBossTick }
 func (s *Store) AuditRetentionDays() int         { return s.read().AuditRetentionDays }
@@ -161,6 +158,12 @@ func (s *Store) refreshAll(ctx context.Context) error {
 	}
 	if err := s.refreshKV(ctx, TableGMSettings); err != nil {
 		return fmt.Errorf("gm_settings: %w", err)
+	}
+	if err := s.refreshEvents(ctx); err != nil {
+		return fmt.Errorf("event_schedule: %w", err)
+	}
+	if err := s.refreshTimedMultipliers(ctx); err != nil {
+		return fmt.Errorf("timed_multipliers: %w", err)
 	}
 	return nil
 }
@@ -337,6 +340,10 @@ func (s *Store) refreshByTable(ctx context.Context, table string) error {
 		return s.refreshGateway(ctx)
 	case TableServerSettings, TableGameTuning, TableGMSettings:
 		return s.refreshKV(ctx, table)
+	case TableEventSchedule:
+		return s.refreshEvents(ctx)
+	case TableMultipliers:
+		return s.refreshTimedMultipliers(ctx)
 	default:
 		return s.refreshAll(ctx)
 	}

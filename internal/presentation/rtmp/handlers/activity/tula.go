@@ -13,6 +13,7 @@ import (
 	"mcgame-server/internal/application/tula"
 	domainchar "mcgame-server/internal/domain/character"
 	combatdomain "mcgame-server/internal/domain/combat"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
 
@@ -26,11 +27,11 @@ var (
 	}
 	tulaHelpers  = [3]int{0, 1853, 1856}
 	tulaMessages = map[error]string{
-		tula.ErrClosed:        "Chiến trường mở lúc 15:30 đến 18:00 thứ 7 hàng tuần",
+		tula.ErrClosed:        "Chiến trường mở lúc {open} đến {close} {days}",
 		tula.ErrLevel:         "Cần đạt Lv80 trở lên",
 		tula.ErrFull:          "Chiến trường đã đủ người",
 		tula.ErrNotIn:         "Bạn chưa tham gia sự kiện",
-		tula.ErrNotYet:        "Trận chiến diễn ra từ 16:00 đến 18:00",
+		tula.ErrNotYet:        "Trận chiến diễn ra từ {+30} đến {close}",
 		tula.ErrGone:          "Mục tiêu này không còn nữa",
 		tula.ErrOwn:           "Không thể tấn công phe mình",
 		tula.ErrBusy:          "Mục tiêu này đang trong trận đấu",
@@ -71,7 +72,7 @@ func (h *Handler) refuseTula(ctx *rtmp.RPCContext, characterID int64, err error)
 	message := "Thao tác chưa thành công, hãy thử lại"
 	for known, text := range tulaMessages {
 		if errors.Is(err, known) {
-			message = text
+			message = eventplan.Fill(eventplan.Tula, text)
 		}
 	}
 	h.logger.Warn("battlefield request refused", zap.String("method", ctx.Method), zap.Int64("character_id", characterID), zap.Error(err))

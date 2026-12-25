@@ -11,6 +11,7 @@ import (
 
 	"mcgame-server/internal/application/quizshow"
 	domainchar "mcgame-server/internal/domain/character"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
 )
@@ -100,7 +101,7 @@ func (h *Handler) Finish(rows []quizshow.Row) {
 func (h *Handler) joinQuiz(ctx *rtmp.RPCContext, character *domainchar.Character, _ []interface{}) (interface{}, error) {
 	wait, already, ok := h.quiz.Join(quizshow.Row{ID: character.ID, Name: character.Name, Class: character.ClassID})
 	if !ok {
-		_ = ctx.Connection.SendCallback("onSystemSay", "Đố vui bắt đầu lúc "+quizshow.Hours+", ghi danh trong 5 phút trước đó")
+		_ = ctx.Connection.SendCallback("onSystemSay", eventplan.Fill(eventplan.Quiz, quizshow.HoursText))
 	}
 	return map[string]interface{}{
 		"f": ok, "apply": already, "qnum": quizshow.Questions, "sec": int(wait / time.Second),

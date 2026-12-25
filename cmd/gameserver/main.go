@@ -393,31 +393,29 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	rtmpServer.SetPlayerCache(playerCache)
 	rtmpServer.SetChatLinkResolver(chatfmt.NewGameDataLinkResolver(gameDataManager, itemRepo))
 
-	var sbService *appsb.Service
-	if configStore.ScheduleBossEnabled() {
-		sbConfigRepo := postgres.NewScheduleBossConfigRepository(gameDb)
-		sbStateRepo := postgres.NewScheduleBossStateRepository(gameDb)
-		sbConfigs, err := sbConfigRepo.List(ctx)
-		if err != nil {
-			log.Fatal("load schedule boss configs", zap.Error(err))
-		}
-		appsb.PlaceBosses(sbConfigs, gameDataManager)
-		sbCache := appsb.NewConfigCache(sbConfigs)
-		sbPayloads := infrasb.NewPayloadBuilder(gameDataManager)
-		sbService = appsb.New(sbStateRepo, sbCache, rtmpServer.GetSceneManager(), sbPayloads, log)
-		gatewayLines := configStore.GatewayLines()
-		sbChannelIDs := make([]int, 0, len(gatewayLines))
-		for _, line := range gatewayLines {
-			sbChannelIDs = append(sbChannelIDs, line.ID)
-		}
-		if err := appsb.Bootstrap(ctx, sbStateRepo, sbConfigs, sbChannelIDs, time.Now); err != nil {
-			log.Fatal("schedule boss bootstrap", zap.Error(err))
-		}
-		combatService.SetScheduleBossService(sbService)
-		sbSched := appsb.NewScheduler(sbService, sbStateRepo, log).WithInterval(configStore.ScheduleBossTick())
-		sbSched.Start(ctx)
-		defer sbSched.Stop()
+	sbConfigRepo := postgres.NewScheduleBossConfigRepository(gameDb)
+	sbStateRepo := postgres.NewScheduleBossStateRepository(gameDb)
+	sbConfigs, err := sbConfigRepo.List(ctx)
+	if err != nil {
+		log.Fatal("load schedule boss configs", zap.Error(err))
 	}
+	appsb.PlaceBosses(sbConfigs, gameDataManager)
+	sbCache := appsb.NewConfigCache(sbConfigs)
+	sbPayloads := infrasb.NewPayloadBuilder(gameDataManager)
+	sbService := appsb.New(sbStateRepo, sbCache, rtmpServer.GetSceneManager(), sbPayloads, log)
+	sbService.SetSwitch(configStore.ScheduleBossEnabled)
+	gatewayLines := configStore.GatewayLines()
+	sbChannelIDs := make([]int, 0, len(gatewayLines))
+	for _, line := range gatewayLines {
+		sbChannelIDs = append(sbChannelIDs, line.ID)
+	}
+	if err := appsb.Bootstrap(ctx, sbStateRepo, sbConfigs, sbChannelIDs, time.Now); err != nil {
+		log.Fatal("schedule boss bootstrap", zap.Error(err))
+	}
+	combatService.SetScheduleBossService(sbService)
+	sbSched := appsb.NewScheduler(sbService, sbStateRepo, log).WithInterval(configStore.ScheduleBossTick()).WithChannels(sbChannelIDs)
+	sbSched.Start(ctx)
+	defer sbSched.Stop()
 
 	bossLootRepo := postgres.NewBossLootConfigRepository(gameDb)
 	bossLootService := appbossloot.NewService(bossLootRepo, bossLootRepo, log)
@@ -913,6 +911,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	activityHandler := NewActivityHandler(itemService, log)
 	activityHandler.SetPremiumService(premiumService)
+	activityHandler.SetExtraExp(configStore.ExtraExpUntil)
 	activityHandler.SetOfflineDelegationService(offlineDelegationService)
 	activityHandler.SetBossDailyService(bossDailyService)
 	activityHandler.SetTrialsService(trials.NewService(activityStates))

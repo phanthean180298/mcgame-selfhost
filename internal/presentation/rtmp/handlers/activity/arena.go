@@ -12,6 +12,7 @@ import (
 	"mcgame-server/internal/application/outbreak"
 	domainchar "mcgame-server/internal/domain/character"
 	combatdomain "mcgame-server/internal/domain/combat"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/gamedata/predef"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
@@ -22,11 +23,11 @@ import (
 var errArenaMoney = errors.New("not enough silver for the arena")
 
 var arenaMessages = map[error]string{
-	dongxuan.ErrClosed:    "Võ Đài Đông Huyền mở chủ nhật hàng tuần, báo danh từ 18:50, thi đấu 19:00-20:00",
+	dongxuan.ErrClosed:    "Võ Đài Đông Huyền mở {days}, báo danh từ {open}, thi đấu {+10}-{close}",
 	dongxuan.ErrLevel:     "Cần đạt cấp 50 trở lên",
 	dongxuan.ErrSigned:    "Bạn đã báo danh rồi",
 	dongxuan.ErrNoSignUp:  "Bạn chưa báo danh Võ Đài Đông Huyền",
-	dongxuan.ErrNotYet:    "19:00 mới có thể vào võ đài",
+	dongxuan.ErrNotYet:    "{+10} mới có thể vào võ đài",
 	errArenaMoney:         "Không đủ 300000 bạc để báo danh",
 	pkgerrors.ErrInBattle: "Không thể thao tác khi đang chiến đấu",
 }
@@ -57,7 +58,7 @@ func (h *Handler) arenaPlayer(ctx *rtmp.RPCContext, method string) (*domainchar.
 func (h *Handler) refuseArena(ctx *rtmp.RPCContext, characterID int64, err error) error {
 	for known, text := range arenaMessages {
 		if errors.Is(err, known) {
-			return ctx.Connection.SendCallback("onSystemSay", text)
+			return ctx.Connection.SendCallback("onSystemSay", eventplan.Fill(eventplan.Arena, text))
 		}
 	}
 	h.logger.Error("arena call failed", zap.String("method", ctx.Method), zap.Int64("character_id", characterID), zap.Error(err))
@@ -100,7 +101,7 @@ func (h *Handler) signUpArena(ctx *rtmp.RPCContext, character *domainchar.Charac
 		h.logger.Error("arena sign-up not kept for a restart", zap.Int64("character_id", character.ID), zap.Int("side", joined), zap.Error(err))
 	}
 	h.showArenaIcon(ctx.Connection, character.ID)
-	return ctx.Connection.SendCallback("onSystemSay", "Báo danh thành công, bạn thuộc "+arenaSides[joined]+". Bấm lại nút Võ Đài Đông Huyền lúc 19:00 để vào.")
+	return ctx.Connection.SendCallback("onSystemSay", eventplan.Fill(eventplan.Arena, "Báo danh thành công, bạn thuộc "+arenaSides[joined]+". Bấm lại nút Võ Đài Đông Huyền lúc {+10} để vào."))
 }
 
 func (h *Handler) payArenaFee(ctx *rtmp.RPCContext, characterID int64) error {

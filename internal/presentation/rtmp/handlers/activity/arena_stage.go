@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"mcgame-server/internal/application/dongxuan"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/infrastructure/rtmp"
 
 	"go.uber.org/zap"
@@ -27,7 +28,7 @@ var arenaSides = [3]string{"", "đội đỏ", "đội xanh"}
 type arenaStage struct{ raidStage }
 
 func (s arenaStage) Opened() {
-	s.rtmpServer.BroadcastToAll("onSystemMidMsg", "Võ Đài Đông Huyền bắt đầu: Kẻ Xâm Lược đã đến, 19:00-20:00 hãy vào võ đài tiêu diệt chúng!")
+	s.rtmpServer.BroadcastToAll("onSystemMidMsg", eventplan.Fill(eventplan.Arena, "Võ Đài Đông Huyền bắt đầu: Kẻ Xâm Lược đã đến, {+10}-{close} hãy vào võ đài tiêu diệt chúng!"))
 }
 
 func (h *Handler) runArenaClock(ctx context.Context) {
@@ -40,6 +41,9 @@ func (h *Handler) runArenaClock(ctx context.Context) {
 			return
 		case now := <-ticker.C:
 			if phase := dongxuan.PhaseAt(now); phase != last {
+				if last == dongxuan.SignUp && phase == dongxuan.Closed {
+					h.returnArenaFees(ctx, dongxuan.Day(now))
+				}
 				h.arenaPhase(phase)
 				last = phase
 			}
@@ -58,7 +62,7 @@ func (h *Handler) arenaPhase(phase dongxuan.Phase) {
 	})
 	switch phase {
 	case dongxuan.SignUp:
-		h.rtmpServer.BroadcastToAll("onSystemMidMsg", "Võ Đài Đông Huyền đã mở báo danh, 19:00 bắt đầu, từ cấp 50")
+		h.rtmpServer.BroadcastToAll("onSystemMidMsg", eventplan.Fill(eventplan.Arena, "Võ Đài Đông Huyền đã mở báo danh, {+10} bắt đầu, từ cấp 50"))
 	case dongxuan.Closed:
 		h.endArena()
 	}

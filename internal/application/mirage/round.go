@@ -7,7 +7,7 @@ import (
 	"context"
 	"time"
 
-	"mcgame-server/internal/gamedata/models"
+	"mcgame-server/internal/domain/eventplan"
 )
 
 const sendHomeAfter = 2 * time.Minute
@@ -41,7 +41,8 @@ func (e *Event) tick(before time.Time, stage Stage) time.Time {
 	if phase == Playing {
 		e.bringBack(now, stage)
 	}
-	home := clock(now.In(models.GameTimezone), 15, 30).Add(sendHomeAfter)
+	session, _ := eventplan.Last(eventplan.Mirage, now)
+	home := session.Close.Add(sendHomeAfter)
 	if phase == Finished && before.Before(home) && !now.Before(home) {
 		stage.SendHome(e.everyone())
 	}

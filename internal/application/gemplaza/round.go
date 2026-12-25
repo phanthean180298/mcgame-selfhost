@@ -9,7 +9,7 @@ import (
 	"slices"
 	"time"
 
-	"mcgame-server/internal/gamedata/models"
+	"mcgame-server/internal/domain/eventplan"
 )
 
 type Standing struct {
@@ -107,15 +107,16 @@ func (e *Event) tick(before time.Time, stage Stage) time.Time {
 	if phase != last {
 		stage.Phase(phase)
 	}
-	if home := clock(now.In(models.GameTimezone), 15, 30).Add(sendHomeAfter); phase == Finished && before.Before(home) && !now.Before(home) {
+	session, _ := eventplan.Last(eventplan.GemPlaza, now)
+	if home := session.Close.Add(sendHomeAfter); phase == Finished && before.Before(home) && !now.Before(home) {
 		stage.SendHome()
 	}
 	return now
 }
 
 func (e *Event) roll(now time.Time, stage Stage) {
-	local := now.In(models.GameTimezone)
-	due := min(rounds, 1+int(local.Sub(clock(local, 14, 30))/RoundTime))
+	session, _ := eventplan.Last(eventplan.GemPlaza, now)
+	due := min(rounds, 1+int(now.Sub(session.Open.Add(entryTime))/RoundTime))
 	type show struct {
 		members []int64
 		pre     []interface{}

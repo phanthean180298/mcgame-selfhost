@@ -71,6 +71,7 @@ var onlineRewardSteps = []OnlineRewardConfig{
 }
 
 type Handler struct {
+	extraExpUntil    func() (time.Time, bool)
 	tally            rtmp.Counter
 	itemService      *appitem.Service
 	characterRepo    domainchar.Repository

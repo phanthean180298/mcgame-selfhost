@@ -22,6 +22,8 @@ export const API_MESSAGES = {
         gmLogUnavailable:
             "The change was not made because the GM log is unavailable. Try again",
         historyUnavailable: "Could not load the player history. Try again",
+        eventsUnavailable: "Không đọc hoặc ghi được lịch sự kiện. Hãy thử lại",
+        boostGone: "Hệ số này đã hết giờ hoặc đã bị hủy",
         donateUnavailable: "Không đọc hoặc ghi được dữ liệu donate. Hãy thử lại",
         donateOff: "Donate đang tắt. Bật công tắc trước khi thêm",
         donateTestOnly:

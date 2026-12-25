@@ -12,6 +12,7 @@ import (
 	"mcgame-server/internal/application/tripletown"
 	domainchar "mcgame-server/internal/domain/character"
 	combatdomain "mcgame-server/internal/domain/combat"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
 
@@ -24,12 +25,12 @@ const (
 )
 
 var tripleMessages = map[error]string{
-	tripletown.ErrClosed:    "Sự kiện mở lúc 12:30 đến 14:00 thứ 7 hàng tuần",
+	tripletown.ErrClosed:    "Sự kiện mở lúc {open} đến {close} {days}",
 	tripletown.ErrTeam:      "Cần nhóm từ 2 người trở lên mới có thể vào",
 	tripletown.ErrFull:      "Nhóm này đã đủ người tham gia",
 	tripletown.ErrOtherTeam: "Trong nhóm có người đã tham gia cùng nhóm khác",
 	tripletown.ErrNotIn:     "Bạn chưa tham gia sự kiện",
-	tripletown.ErrNotYet:    "Chỉ có thể thao tác từ 13:00 đến 14:00",
+	tripletown.ErrNotYet:    "Chỉ có thể thao tác từ {+30} đến {close}",
 	tripletown.ErrGone:      "Quái này không còn trên bản đồ",
 	tripletown.ErrBusy:      "Quái này đang trong trận đấu",
 	tripletown.ErrNotNear:   "Chỉ có thể đổi với quái liền kề",
@@ -71,7 +72,7 @@ func (h *Handler) refuseTriple(ctx *rtmp.RPCContext, characterID int64, err erro
 	message := "Thao tác chưa thành công, hãy thử lại"
 	for known, text := range tripleMessages {
 		if errors.Is(err, known) {
-			message = text
+			message = eventplan.Fill(eventplan.TripleTown, text)
 		}
 	}
 	h.logger.Warn("elimination event request refused", zap.String("method", ctx.Method), zap.Int64("character_id", characterID), zap.Error(err))

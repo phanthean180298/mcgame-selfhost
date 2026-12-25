@@ -8,6 +8,7 @@ import (
 
 	"mcgame-server/internal/application/trials"
 	"mcgame-server/internal/application/worldboss"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/gamedata/predef"
 	"mcgame-server/internal/infrastructure/rtmp"
 
@@ -70,7 +71,7 @@ func (h *Handler) sendBossView(connection *rtmp.Connection, characterID int64) {
 
 func (s bossStage) Opened() {
 	s.rtmpServer.BroadcastToAll("onClearWbView", false)
-	s.rtmpServer.BroadcastToAll("onSystemMidMsg", "Boss Thế Giới Hydra đã xuất hiện! Bấm nút Boss Thế Giới cạnh bản đồ nhỏ để tham gia, từ cấp 50, đến 15:00.")
+	s.rtmpServer.BroadcastToAll("onSystemMidMsg", eventplan.Fill(eventplan.WorldBoss, "Boss Thế Giới Hydra đã xuất hiện! Bấm nút Boss Thế Giới cạnh bản đồ nhỏ để tham gia, từ cấp 50, đến {close}."))
 }
 
 func (s bossStage) Closed(killed bool, results []worldboss.Result) {

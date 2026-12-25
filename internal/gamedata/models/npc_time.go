@@ -7,11 +7,13 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"mcgame-server/internal/domain/eventplan"
 )
 
 // GameTimezone is the timezone used for NPC time range calculations.
 // Vietnamese game servers use ICT (Indochina Time, UTC+7).
-var GameTimezone = time.FixedZone("ICT", 7*60*60)
+var GameTimezone = eventplan.Zone
 
 // IsActiveAt checks if the NPC should be visible at the given time based on the `at` field.
 // Returns true if the NPC should be displayed at the specified time.
@@ -97,7 +99,7 @@ func checkScheduleRange(parts []string, now time.Time) bool {
 	}
 
 	if len(parts) > npcEventField {
-		if window, known := npcEvents[parts[npcEventField]]; known && !window.contains(now) {
+		if code, known := npcEvents[parts[npcEventField]]; known && !eventplan.Running(code, now) {
 			return false
 		}
 	}

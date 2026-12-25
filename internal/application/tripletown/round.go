@@ -8,7 +8,7 @@ import (
 	"maps"
 	"time"
 
-	"mcgame-server/internal/gamedata/models"
+	"mcgame-server/internal/domain/eventplan"
 )
 
 type Stage interface {
@@ -72,9 +72,12 @@ func (e *Event) tick(before Phase, stage Stage) Phase {
 }
 
 func (e *Event) playRounds(now time.Time, stage Stage) {
-	local := now.In(models.GameTimezone)
-	start := time.Date(local.Year(), local.Month(), local.Day(), 13, 0, 0, 0, models.GameTimezone)
-	due := int(local.Sub(start) / RoundTime)
+	session, _ := eventplan.Last(eventplan.TripleTown, now)
+	until := now
+	if session.Close.Before(now) {
+		until = session.Close
+	}
+	due := int(until.Sub(session.Open.Add(entryTime)) / RoundTime)
 	e.mu.Lock()
 	if e.day != dayOf(now) || due <= e.round || len(e.plazas) == 0 {
 		e.mu.Unlock()

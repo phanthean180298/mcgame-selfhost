@@ -16,6 +16,7 @@ import (
 	"mcgame-server/internal/application/trials"
 	domainchar "mcgame-server/internal/domain/character"
 	combatdomain "mcgame-server/internal/domain/combat"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/gamedata/predef"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
@@ -39,10 +40,10 @@ var (
 		mirage.Elite: {1789, 1790, 1791, 1792, 1793},
 	}
 	mirageMessages = map[error]string{
-		mirage.ErrClosed:      "Ảo Cảnh Tầm Bảo mở lúc 14:00 chủ nhật, cách một tuần một lần",
+		mirage.ErrClosed:      "Ảo Cảnh Tầm Bảo mở lúc {open} {days}",
 		mirage.ErrLevel:       "Cần đạt Lv50 trở lên",
 		mirage.ErrNotIn:       "Bạn chưa tham gia sự kiện",
-		mirage.ErrNotYet:      "Sự kiện diễn ra từ 14:30 đến 15:30",
+		mirage.ErrNotYet:      "Sự kiện diễn ra từ {+30} đến {close}",
 		mirage.ErrGone:        "Mục tiêu này không còn nữa",
 		mirage.ErrBusy:        "Mục tiêu này đang có người khác",
 		errMirageFar:          "Mục tiêu quá xa",
@@ -61,7 +62,7 @@ func (h *Handler) refuseMirage(ctx *rtmp.RPCContext, characterID int64, err erro
 	message := "Thao tác chưa thành công, hãy thử lại"
 	for known, text := range mirageMessages {
 		if errors.Is(err, known) {
-			message = text
+			message = eventplan.Fill(eventplan.Mirage, text)
 		}
 	}
 	h.logger.Warn("mirage request refused", zap.String("method", ctx.Method), zap.Int64("character_id", characterID), zap.Error(err))

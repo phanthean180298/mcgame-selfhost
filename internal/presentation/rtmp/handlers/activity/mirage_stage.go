@@ -12,6 +12,7 @@ import (
 	appbuff "mcgame-server/internal/application/buff"
 	"mcgame-server/internal/application/mirage"
 	domainbuff "mcgame-server/internal/domain/buff"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
 
@@ -78,12 +79,12 @@ func (s mirageStage) Phase(phase mirage.Phase) {
 		s.rtmpServer.BroadcastToAll("updateActivityList", s.buildStartedActListPayload())
 	}
 	messages := map[mirage.Phase]string{
-		mirage.Entry:    "Ảo Cảnh Tầm Bảo đã mở, hãy gặp Sứ Giả Ảo Cảnh ở Đông Huyền Thành, 14:30 bắt đầu",
+		mirage.Entry:    "Ảo Cảnh Tầm Bảo đã mở, hãy gặp Sứ Giả Ảo Cảnh ở Đông Huyền Thành, {+30} bắt đầu",
 		mirage.Playing:  "Ảo Cảnh Tầm Bảo bắt đầu, hãy gặp Sứ Giả Dịch Chuyển Ảo Cảnh để vào tầng 1",
 		mirage.Finished: "Ảo Cảnh Tầm Bảo đã kết thúc, hãy nhận thưởng trước 23:59",
 	}
 	if message, ok := messages[phase]; ok {
-		s.rtmpServer.BroadcastToAll("onSystemMidMsg", message)
+		s.rtmpServer.BroadcastToAll("onSystemMidMsg", eventplan.Fill(eventplan.Mirage, message))
 	}
 }
 

@@ -5,31 +5,13 @@ package models
 
 import (
 	"strings"
-	"time"
-)
 
-type eventWindow struct {
-	days     []time.Weekday
-	from, to int
-}
+	"mcgame-server/internal/domain/eventplan"
+)
 
 const npcEventField = 4
 
-var npcEvents = map[string]eventWindow{
-	"MushroomFruit":  {[]time.Weekday{time.Sunday, time.Tuesday, time.Thursday, time.Saturday}, 15 * 60, 15*60 + 30},
-	"dongxuanfight1": {[]time.Weekday{time.Sunday}, 18*60 + 50, 20 * 60},
-}
-
-func (w eventWindow) contains(now time.Time) bool {
-	now = now.In(GameTimezone)
-	minute := now.Hour()*60 + now.Minute()
-	for _, day := range w.days {
-		if now.Weekday() == day {
-			return minute >= w.from && minute < w.to
-		}
-	}
-	return false
-}
+var npcEvents = map[string]string{"MushroomFruit": eventplan.Mushrooms, "dongxuanfight1": eventplan.Arena}
 
 func (t *NpcTemplate) EventName() string {
 	parts := strings.Split(t.At, "|")

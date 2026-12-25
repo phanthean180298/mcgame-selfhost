@@ -9,6 +9,7 @@ import (
 
 	"mcgame-server/internal/application/mirage"
 	"mcgame-server/internal/application/outbreak"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/infrastructure/rtmp"
 )
 
@@ -90,7 +91,7 @@ func (h *Handler) StartHorde(ctx context.Context, horde *outbreak.Raid, wins *ou
 }
 
 func (s raidStage) Opened() {
-	s.rtmpServer.BroadcastToAll("onSystemMidMsg", "Bảo Vệ Vô Ưu đã bắt đầu: hải tặc đang quấy phá, 19:00-20:00 hãy đến tiêu diệt chúng!")
+	s.rtmpServer.BroadcastToAll("onSystemMidMsg", eventplan.Fill(eventplan.Pirates, "Bảo Vệ Vô Ưu đã bắt đầu: hải tặc đang quấy phá, {open}-{close} hãy đến tiêu diệt chúng!"))
 }
 
 func (s raidStage) Appear(monsters []outbreak.Monster) {

@@ -72,6 +72,8 @@ export const DASHBOARD_API_ENDPOINTS = {
     economyReport: (day: string) => `/economy/report?day=${day}`,
     gmLog: "/gm-log",
     backup: "/backup",
+    events: "/events",
+    eventBoosts: "/events/boosts",
     donateAccounts: "/donate/accounts",
     donateOrders: "/donate/orders",
     donateReverse: (orderId: number) => `/donate/orders/${orderId}/reverse`,

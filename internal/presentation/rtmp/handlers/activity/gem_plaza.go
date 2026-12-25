@@ -15,6 +15,7 @@ import (
 	"mcgame-server/internal/application/trials"
 	domainchar "mcgame-server/internal/domain/character"
 	combatdomain "mcgame-server/internal/domain/combat"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
 
@@ -28,14 +29,14 @@ var (
 		gemplaza.Red: 1810, gemplaza.Yellow: 1811, gemplaza.Blue: 1812, gemplaza.Green: 1813, gemplaza.Mine: 1808,
 	}
 	plazaMessages = map[error]string{
-		gemplaza.ErrHall:      "Đại sảnh mở lúc 14:00 chủ nhật, cách tuần tổ chức",
-		gemplaza.ErrClosed:    "Khu vực thi đấu mở từ 14:20 đến 15:30",
+		gemplaza.ErrHall:      "Đại sảnh mở lúc {open} {days}",
+		gemplaza.ErrClosed:    "Khu vực thi đấu mở từ {+20} đến {close}",
 		gemplaza.ErrLevel:     "Cần đạt Lv50 trở lên",
 		gemplaza.ErrTeam:      "Cần nhóm ít nhất 2 người",
 		gemplaza.ErrFull:      "Nhóm này đã đủ người tham gia",
 		gemplaza.ErrOtherTeam: "Trong nhóm có người đã tham gia cùng nhóm khác",
 		gemplaza.ErrNotIn:     "Bạn chưa tham gia sự kiện",
-		gemplaza.ErrNotYet:    "Chỉ có thể thao tác từ 14:30 đến 15:30",
+		gemplaza.ErrNotYet:    "Chỉ có thể thao tác từ {+30} đến {close}",
 		gemplaza.ErrOver:      "Nhóm của bạn đã kết thúc sự kiện",
 		gemplaza.ErrGone:      "Quả bóng này không còn nữa",
 		gemplaza.ErrBusy:      "Quả bóng này đang trong trận đấu",
@@ -75,7 +76,7 @@ func (h *Handler) refusePlaza(ctx *rtmp.RPCContext, characterID int64, err error
 	message := "Thao tác chưa thành công, hãy thử lại"
 	for known, text := range plazaMessages {
 		if errors.Is(err, known) {
-			message = text
+			message = eventplan.Fill(eventplan.GemPlaza, text)
 		}
 	}
 	h.logger.Warn("stone event request refused", zap.String("method", ctx.Method), zap.Int64("character_id", characterID), zap.Error(err))

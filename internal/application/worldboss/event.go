@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"mcgame-server/internal/gamedata/models"
+	"mcgame-server/internal/domain/eventplan"
 )
 
 const (
@@ -27,10 +27,8 @@ const (
 	CheerGold = 2
 	CheerCoin = 250000
 
-	startMinute = 14*60 + 30
-	endMinute   = 15 * 60
-	cheerStep   = 20
-	shownRanks  = 10
+	cheerStep  = 20
+	shownRanks = 10
 )
 
 var cheerChance = [MaxCheer]int{100, 85, 65, 45, 25}
@@ -84,12 +82,7 @@ func NewEvent(life func() int64) *Event {
 	return &Event{now: time.Now, random: rand.IntN, life: life, guests: map[int64]*guest{}, inside: map[int64]bool{}}
 }
 
-func OpenAt(now time.Time) bool {
-	now = now.In(models.GameTimezone)
-	minute := now.Hour()*60 + now.Minute()
-	day := now.Weekday()
-	return (day == time.Monday || day == time.Wednesday || day == time.Friday) && minute >= startMinute && minute < endMinute
-}
+func OpenAt(now time.Time) bool { return eventplan.Running(eventplan.WorldBoss, now) }
 
 func (e *Event) Open() bool {
 	e.mu.Lock()
@@ -260,10 +253,9 @@ func (e *Event) ViewOf(id int64) (View, bool) {
 			class = append(class, score)
 		}
 	}
-	now := e.now().In(models.GameTimezone)
-	end := time.Date(now.Year(), now.Month(), now.Day(), endMinute/60, endMinute%60, 0, 0, models.GameTimezone)
+	session, _ := eventplan.Last(eventplan.WorldBoss, e.now())
 	return View{
-		Left: max(end.Sub(now), 0), Auto: member.auto, HP: e.hp, MaxHP: e.max, Cheer: member.cheer, Online: len(e.inside),
+		Left: max(session.Close.Sub(e.now()), 0), Auto: member.auto, HP: e.hp, MaxHP: e.max, Cheer: member.cheer, Online: len(e.inside),
 		Global: global[:min(len(global), shownRanks)], Class: class[:min(len(class), shownRanks)],
 		Rank: place(global, id), ClassRank: place(class, id), Hurt: member.Hurt,
 	}, true

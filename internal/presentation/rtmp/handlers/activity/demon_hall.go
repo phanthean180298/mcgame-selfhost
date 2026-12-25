@@ -11,6 +11,7 @@ import (
 	"mcgame-server/internal/application/trials"
 	domainchar "mcgame-server/internal/domain/character"
 	combatdomain "mcgame-server/internal/domain/combat"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/gamedata/predef"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
@@ -21,7 +22,7 @@ import (
 var (
 	errHallLeader = errors.New("only the leader starts a fight")
 	hallMessages  = map[error]string{
-		demonhall.ErrClosed:   "13:00-13:05 mỗi ngày mới có thể vào Chu Ma Điện!",
+		demonhall.ErrClosed:   "{open}-{+5} {days} mới có thể vào Chu Ma Điện!",
 		demonhall.ErrLevel:    "Cần đạt cấp 120 trở lên",
 		demonhall.ErrTeam:     "Cần có nhóm ít nhất 3 người",
 		demonhall.ErrFull:     "Chu Ma Điện đã đủ 5 nhóm",
@@ -39,7 +40,7 @@ func (h *Handler) refuseHall(ctx *rtmp.RPCContext, characterID int64, err error)
 	message := "Thao tác chưa thành công, hãy thử lại"
 	for known, text := range hallMessages {
 		if errors.Is(err, known) {
-			message = text
+			message = eventplan.Fill(eventplan.DemonHall, text)
 		}
 	}
 	h.logger.Warn("demon hall request refused", zap.String("method", ctx.Method), zap.Int64("character_id", characterID), zap.Error(err))

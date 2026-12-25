@@ -65,3 +65,35 @@ func TestScheduler_TickSkipsBroadcastWhenNoChange(t *testing.T) {
 		t.Fatalf("expected no broadcast when MarkAlive was a no-op, got %v", bc.calls)
 	}
 }
+
+func TestScheduler_FollowsTheSwitchWithoutARestart(t *testing.T) {
+	cfg := domain.BossConfig{NID: 706, MapID: 3, Level: 5, Kind: domain.Ground, Tier: domain.TierNormal, IsActive: true}
+	state := newMemStateRepo()
+	state.due, state.markAliveChanged = []domain.BossState{{NID: 706, ChannelID: 3}}, true
+	state.aliveList = map[int][]domain.BossState{3: state.due}
+	bc, on := &capturingBroadcaster{}, true
+	svc := New(state, mapConfigGetter{706: cfg}, bc, stubPayloads{}, nil)
+	svc.SetSwitch(func() bool { return on })
+	sched := NewScheduler(svc, state, nil).WithChannels([]int{3})
+	tick := func() {
+		if err := sched.tickOnce(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tick()
+	on = false
+	tick()
+	tick()
+	if alive, err := svc.IsAlive(context.Background(), 706, 3); err != nil || alive {
+		t.Fatalf("a boss can be fought while switched off: %v %v", alive, err)
+	}
+	on, state.due = true, nil
+	tick()
+	if alive, _ := svc.IsAlive(context.Background(), 706, 3); !alive {
+		t.Fatal("the boss did not return")
+	}
+	want := []string{CallbackBossOn, CallbackBossOff, CallbackBossOn}
+	if len(bc.calls) != len(want) || bc.calls[1] != want[1] || bc.calls[2] != want[2] {
+		t.Fatalf("calls %v, want %v", bc.calls, want)
+	}
+}

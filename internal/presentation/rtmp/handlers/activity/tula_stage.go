@@ -9,6 +9,7 @@ import (
 	"strconv"
 
 	"mcgame-server/internal/application/tula"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/infrastructure/rtmp"
 
 	"go.uber.org/zap"
@@ -50,11 +51,11 @@ func (s tulaStage) Phase(phase tula.Phase) {
 		s.rtmpServer.BroadcastToAll("updateActivityList", s.buildStartedActListPayload())
 	}
 	messages := map[tula.Phase]string{
-		tula.Entry:   "Chiến Trường Tula đã mở cửa, 16:00 chia phe và bắt đầu",
+		tula.Entry:   "Chiến Trường Tula đã mở cửa, {+30} chia phe và bắt đầu",
 		tula.Playing: "Chiến Trường Tula bắt đầu",
 	}
 	if message, ok := messages[phase]; ok {
-		s.rtmpServer.BroadcastToAll("onSystemMidMsg", message)
+		s.rtmpServer.BroadcastToAll("onSystemMidMsg", eventplan.Fill(eventplan.Tula, message))
 	}
 }
 

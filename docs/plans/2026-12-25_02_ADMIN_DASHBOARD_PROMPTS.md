@@ -98,7 +98,7 @@ Hai điều cần biết:
 
 ## 6. Bảy prompt
 
-**Tiến độ:** prompt 1 và 2 xong ngày 25/12/2026 (phần server của prompt 2 chạy từ lần build kế tiếp; xem `docs/memory/character-snapshots.md`). Prompt 3 xong phần database, server và trang quản trị ngày 25/12/2026, công tắc tắt; cửa sổ trong game do luồng game làm (`docs/memory/donate.md`). Prompt 4 đến 7 chưa làm.
+**Tiến độ:** prompt 1 và 2 xong ngày 25/12/2026 (phần server của prompt 2 chạy từ lần build kế tiếp; xem `docs/memory/character-snapshots.md`). Prompt 3 xong phần database, server và trang quản trị ngày 25/12/2026, công tắc tắt; cửa sổ trong game do luồng game làm (`docs/memory/donate.md`). Prompt 4 xong ngày 25/12/2026, chạy trong game từ lần build server kế tiếp (`docs/memory/events-schedule.md`). Prompt 5 đến 7 chưa làm.
 
 Chạy theo thứ tự. Prompt 1 làm trước vì các trang giả dễ gây hiểu nhầm; prompt 2 trước prompt 3 để có đường lùi khi đụng tới tiền.
 

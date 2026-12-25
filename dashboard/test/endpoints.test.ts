@@ -48,7 +48,7 @@ for (const [name, endpoint] of Object.entries(DASHBOARD_API_ENDPOINTS)) {
 }
 
 test("the check notices an address without a route", () => {
-    assert.equal(hasRoute("/events"), false)
+    assert.equal(hasRoute("/no-such-page"), false)
     assert.equal(hasRoute("/players/1/ban"), false)
 })
 

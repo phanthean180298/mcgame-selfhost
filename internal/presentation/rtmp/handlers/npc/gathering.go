@@ -22,7 +22,7 @@ import (
 )
 
 const (
-	mushroomClosed = "Hái nấm và trái cây mở chủ nhật, thứ 3, thứ 5, thứ 7, 15:00-15:30"
+	mushroomClosed = "Hái nấm và trái cây mở {days}, {open}-{close}"
 	mushroomPicked = "Hái thành công. Phần thưởng của hoạt động này chưa mở"
 
 	fishingNoRod      = "Cần trang bị Cần Câu mới có thể câu cá"

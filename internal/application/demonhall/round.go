@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"mcgame-server/internal/gamedata/models"
+	"mcgame-server/internal/domain/eventplan"
 )
 
 const (
@@ -56,8 +56,11 @@ func (e *Event) over(now time.Time) bool {
 	defer e.mu.Unlock()
 	home := e.won.Add(leaveAfter)
 	if e.won.IsZero() {
-		local := now.In(models.GameTimezone)
-		home = time.Date(local.Year(), local.Month(), local.Day(), 14, 0, 0, 0, models.GameTimezone)
+		session, opened := eventplan.Last(eventplan.DemonHall, now)
+		if !opened {
+			return false
+		}
+		home = session.Close
 	}
 	return len(e.been) > 0 && !now.Before(home) && now.Before(home.Add(clearTime))
 }

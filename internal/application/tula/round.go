@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"mcgame-server/internal/application/teamevent"
-	"mcgame-server/internal/gamedata/models"
+	"mcgame-server/internal/domain/eventplan"
 )
 
 const (
@@ -60,7 +60,8 @@ func (e *Event) tick(before time.Time, stage Stage) time.Time {
 	}
 	e.mu.Lock()
 	calls := e.advance(now, phase)
-	home := clock(now.In(models.GameTimezone), 18, 0).Add(sendHomeAfter)
+	session, _ := eventplan.Last(eventplan.Tula, now)
+	home := session.Close.Add(sendHomeAfter)
 	if phase == Finished && before.Before(home) && !now.Before(home) {
 		ids := e.ids(false)
 		calls = append(calls, func(stage Stage) { stage.SendHome(ids) })
@@ -88,7 +89,8 @@ func (e *Event) advance(now time.Time, phase Phase) (calls []func(Stage)) {
 		sides := e.sides()
 		calls = append(calls, func(stage Stage) { stage.Start(sides) })
 	}
-	seconds := int(now.Sub(clock(now.In(models.GameTimezone), 16, 0)).Seconds())
+	session, _ := eventplan.Last(eventplan.Tula, now)
+	seconds := int(now.Sub(session.Open.Add(entryTime)).Seconds())
 	ids := e.ids(true)
 	if due := 1 + seconds/int(waveTime.Seconds()); due > e.waves {
 		e.waves = due

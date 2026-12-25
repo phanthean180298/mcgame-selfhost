@@ -7,6 +7,7 @@ import (
 
 	"mcgame-server/internal/application/demonhall"
 	"mcgame-server/internal/application/mirage"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/infrastructure/rtmp"
 
 	"go.uber.org/zap"
@@ -63,7 +64,7 @@ func (h *Handler) showDemonHall(connection *rtmp.Connection, characterID int64, 
 
 func (s hallStage) Phase(phase demonhall.Phase) {
 	if phase == demonhall.Entry {
-		s.rtmpServer.BroadcastToAll("onSystemMidMsg", "Chu Ma Điện đã mở, 13:00-13:05 hãy gặp Sứ Giả Ma Điện để vào")
+		s.rtmpServer.BroadcastToAll("onSystemMidMsg", eventplan.Fill(eventplan.DemonHall, "Chu Ma Điện đã mở, {open}-{+5} hãy gặp Sứ Giả Ma Điện để vào"))
 	}
 }
 

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"mcgame-server/internal/application/teamevent"
+	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/gamedata/models"
 )
 
@@ -21,7 +22,7 @@ const (
 	MinLevel    = 50
 	firstRoom   = 535
 	rooms       = 3
-	fortnight   = 14 * 24 * time.Hour
+	entryTime   = 30 * time.Minute
 	charmFloors = 12
 )
 
@@ -71,17 +72,16 @@ func clock(day time.Time, hour, minute int) time.Time {
 }
 
 func PhaseAt(now time.Time) Phase {
-	now = now.In(models.GameTimezone)
-	first := time.Date(2026, 12, 20, 0, 0, 0, 0, models.GameTimezone)
+	session, opened := eventplan.Last(eventplan.Mirage, now)
 	switch {
-	case now.Weekday() != time.Sunday || clock(now, 0, 0).Sub(first)%fortnight != 0 || now.Before(clock(now, 14, 0)):
+	case !opened:
 		return Closed
-	case now.Before(clock(now, 14, 30)):
-		return Entry
-	case now.Before(clock(now, 15, 30)):
-		return Playing
-	default:
+	case !now.Before(session.Close):
 		return Finished
+	case now.Before(session.Open.Add(entryTime)):
+		return Entry
+	default:
+		return Playing
 	}
 }
 
@@ -92,8 +92,8 @@ func IsRoom(mapID int) bool { return mapID >= firstRoom && mapID < firstRoom+roo
 func dayOf(now time.Time) string { return now.In(models.GameTimezone).Format(time.DateOnly) }
 
 func (e *Event) Left() time.Duration {
-	now := e.now().In(models.GameTimezone)
-	return clock(now, 15, 30).Sub(now)
+	session, _ := eventplan.Last(eventplan.Mirage, e.now())
+	return max(session.Close.Sub(e.now()), 0)
 }
 
 func (e *Event) Room(room, level int) (mapID int, err error) {

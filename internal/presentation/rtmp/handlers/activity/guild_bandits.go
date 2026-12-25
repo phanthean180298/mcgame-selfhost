@@ -11,6 +11,7 @@ import (
 
 	"mcgame-server/internal/application/bandits"
 	"mcgame-server/internal/application/outbreak"
+	"mcgame-server/internal/domain/eventplan"
 	domainguild "mcgame-server/internal/domain/guild"
 	"mcgame-server/internal/infrastructure/rtmp"
 
@@ -40,6 +41,10 @@ func (h *Handler) runSiege(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
+			if guildID, calledOff := h.siege.CalledOff(); calledOff {
+				h.clearSiege(guildID)
+				h.tellSiegeGuild(guildID, "onSystemSay", "Sự kiện Cường Đạo đã dừng, bang hội không bị trừ bạc")
+			}
 			if guildID, lost := h.siege.Lost(); lost {
 				h.loseSiege(ctx, guildID)
 			}
@@ -70,7 +75,7 @@ func (h *Handler) beginSiege(ctx context.Context) {
 	raidStage{h, h.siegeRaid}.Appear(h.siegeRaid.Summon(bandits.Bandit, bandits.MapID, bandits.Wins))
 	h.logger.Info("guild bandits arrived", zap.Int64("guild_id", target.ID))
 	h.tellSiegeGuild(target.ID, "onMidWarSay", "")
-	h.tellSiegeGuild(target.ID, "onSystemSay", "Bang hội đang bị Cường Đạo xâm lấn! Trong 1 giờ, lập nhóm từ 3 thành viên và đánh đuổi 10 tên ở lãnh địa bang.")
+	h.tellSiegeGuild(target.ID, "onSystemSay", "Bang hội đang bị Cường Đạo xâm lấn! Trong "+strconv.Itoa(eventplan.Of(eventplan.GuildRaid).Length)+" phút, lập nhóm từ 3 thành viên và đánh đuổi 10 tên ở lãnh địa bang.")
 }
 
 func (h *Handler) loseSiege(ctx context.Context, guildID int64) {

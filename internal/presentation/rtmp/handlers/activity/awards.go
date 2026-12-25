@@ -170,6 +170,8 @@ func (h *Handler) GetShopAward(ctx *rtmp.RPCContext, args []interface{}) (interf
 	return response, nil
 }
 
+func (h *Handler) SetExtraExp(until func() (time.Time, bool)) { h.extraExpUntil = until }
+
 func (h *Handler) CheckDoubleExpTime(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
 	charIDStr := ctx.CharacterID
 	if charIDStr == "" {
@@ -177,14 +179,12 @@ func (h *Handler) CheckDoubleExpTime(ctx *rtmp.RPCContext, args []interface{}) (
 		return nil, pkgerrors.ErrUnauthorized
 	}
 
-	now := time.Now()
-	isDoubleExpActive := now.Hour() >= 18 && now.Hour() < 22
+	until, isDoubleExpActive := time.Time{}, false
+	if h.extraExpUntil != nil {
+		until, isDoubleExpActive = h.extraExpUntil()
+	}
 	if isDoubleExpActive {
-		endTime := time.Date(now.Year(), now.Month(), now.Day(), 22, 0, 0, 0, now.Location())
-		if now.After(endTime) {
-			endTime = endTime.Add(24 * time.Hour)
-		}
-		timeLeftSeconds := int64(endTime.Sub(now).Seconds())
+		timeLeftSeconds := int64(time.Until(until).Seconds())
 		buffData := map[string]interface{}{
 			"bid":      1001,
 			"id":       0,
