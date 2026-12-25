@@ -129,10 +129,6 @@ func (h *Handler) IncreaseChallengeTimeByGold(ctx *rtmp.RPCContext, args []inter
 			h.sendActivityCallback(ctx, "onMidNote", "Không đủ vàng")
 			return nil, nil
 		}
-		if errors.Is(err, apppet.ErrPPVEChallengeCapReached) {
-			h.sendActivityCallback(ctx, "onMidNote", "Đã đạt giới hạn mua lượt hôm nay")
-			return nil, nil
-		}
 		h.logger.Error("IncreaseChallengeTimeByGold: failed",
 			zap.Uint32("conn_id", ctx.ConnID),
 			zap.Int64("character_id", characterID),
@@ -186,6 +182,10 @@ func (h *Handler) ExchangeKPByGold(ctx *rtmp.RPCContext, args []interface{}) (in
 	if err != nil {
 		if errors.Is(err, apppet.ErrPPVEInsufficientGold) {
 			h.sendActivityCallback(ctx, "onMidNote", "Không đủ vàng")
+			return nil, nil
+		}
+		if errors.Is(err, apppet.ErrPPVENoGoldExchange) {
+			h.sendActivityCallback(ctx, "onMidNote", "Hết lượt dùng vàng để đổi. Vượt mỗi 5 tầng được thêm 1 lượt mỗi ngày")
 			return nil, nil
 		}
 		h.logger.Error("ExchangeKPByGold: failed",

@@ -245,6 +245,7 @@ Raw equipment-template attribute prop ids match the character canonical mapping 
 - Server immediately pushes `changePPLoadingState(charId)` then returns empty `_result`.
 - After bookkeeping, pushes `onSendReplayPPVEPanel(result, floorNum, replayId, rankList, myRank)`.
 - Live wire shape from catalog_in.md: arg1=-1 (result), arg2=140 (floor), arg3="ts_cid" (replayId), arg4=rankList array, arg5=-1 (myRank).
+- Carving tower, tries for gold (help text of the original): 10, then 20, then 50 for every further one, no daily limit. `freeTime` in the state counts free and bought tries together; the answer splits them (`freeTime` free, `goldClgTime` bought), bought ones are used last. Exchange for gold (25 gold, 50 KP): one a day for every 5 floors passed (`pay_exchange_time` of the floor passed); `gold4awardTimeDaily` in the answer is what is left.
 - PPVE state is persisted via `FeaturePetPVE` (domain/statfeature constant added in M8) into the generic character feature state store.
 - `PPVEService` lives at `internal/application/pet/ppve_service.go`.
 - Handler lives at `internal/presentation/rtmp/handlers/activity/ppve.go`.

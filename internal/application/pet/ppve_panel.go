@@ -44,10 +44,10 @@ const (
 var ppveAddtionCost = [3]int{10, 20, 50}
 
 var (
-	ErrPPVEInsufficientGold    = errors.New("ppve: not enough gold")
-	ErrPPVENoFreeExchange      = errors.New("ppve: no free exchange remaining")
-	ErrPPVEChallengeCapReached = errors.New("ppve: daily extra-challenge purchase cap reached")
-	ErrPPVEServiceConfig       = errors.New("ppve: service not configured")
+	ErrPPVEInsufficientGold = errors.New("ppve: not enough gold")
+	ErrPPVENoFreeExchange   = errors.New("ppve: no free exchange remaining")
+	ErrPPVENoGoldExchange   = errors.New("ppve: no exchange for gold left today")
+	ErrPPVEServiceConfig    = errors.New("ppve: service not configured")
 )
 
 func ppveToday() string {
@@ -83,6 +83,17 @@ func (s *PPVEService) freeKPAward(state *PPVEState) int {
 		return ppveFreeKPAward
 	}
 	return int(row.FreeExchagne)
+}
+
+func (s *PPVEService) goldExchangesLeft(state *PPVEState) int {
+	if s == nil || s.gameData == nil || state == nil || state.PPVEFloor < 1 {
+		return 0
+	}
+	row := s.gameData.GetCarveAward(min(state.PPVEFloor, PPVEMaxFloor))
+	if row == nil {
+		return 0
+	}
+	return max(int(row.PayExchangeTime)-state.Gold4AwardTimeDaily, 0)
 }
 
 func (s *PPVEService) saveState(ctx context.Context, charID int64, state *PPVEState) error {
@@ -126,14 +137,15 @@ func applyPPVEDailyReset(state *PPVEState, today string) bool {
 }
 
 func (s *PPVEService) KPData(state *PPVEState) map[string]interface{} {
+	bought := min(state.GoldClgTime, state.FreeTime)
 	return map[string]interface{}{
 		"ppvefloor":           state.PPVEFloor,
 		"kp":                  state.KP,
-		"freeTime":            state.FreeTime,
+		"freeTime":            state.FreeTime - bought,
 		"goldTime":            state.GoldTime,
-		"goldClgTime":         state.GoldClgTime,
+		"goldClgTime":         bought,
 		"awardTime":           state.AwardTime,
-		"gold4awardTimeDaily": state.Gold4AwardTimeDaily,
+		"gold4awardTimeDaily": s.goldExchangesLeft(state),
 	}
 }
 
@@ -204,10 +216,7 @@ func (s *PPVEService) IncreaseChallengeTime(ctx context.Context, charID int64) (
 	if state.GoldTime < 0 {
 		state.GoldTime = 0
 	}
-	if state.GoldTime >= len(ppveAddtionCost) {
-		return nil, ErrPPVEChallengeCapReached
-	}
-	cost := int64(ppveAddtionCost[state.GoldTime])
+	cost := int64(ppveAddtionCost[min(state.GoldTime, len(ppveAddtionCost)-1)])
 
 	char, err := s.chars.FindByID(ctx, charID)
 	if err != nil {
@@ -261,6 +270,9 @@ func (s *PPVEService) ExchangeKPByGold(ctx context.Context, charID int64) (*PPVE
 		return nil, err
 	}
 	applyPPVEDailyReset(state, ppveToday())
+	if s.goldExchangesLeft(state) == 0 {
+		return nil, ErrPPVENoGoldExchange
+	}
 
 	char, err := s.chars.FindByID(ctx, charID)
 	if err != nil {
