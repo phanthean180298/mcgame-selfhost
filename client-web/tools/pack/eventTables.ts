@@ -8,7 +8,7 @@ import type { ComboData, HeartData, HeartFamily } from "../../src/game/hearts.ts
 import type { StoneData } from "../../src/game/petStones.ts";
 import { language, literal, picture, predef, wordsIn, type Save, type Share } from "./eventParts.ts";
 import { ROOT, rowsOf } from "./names.ts";
-import { packExplorer, packSpirits } from "./spiritTables.ts";
+import { packExplorer, packKyLinh, packSpirits } from "./spiritTables.ts";
 
 const CRYSTAL_SKY = "4130220000897";
 interface CrystalStep { readonly max: number; readonly num: number; readonly t: number; readonly v: number }
@@ -93,6 +93,7 @@ function packPetStones(save: Save, share: Share): void {
 export function packEventTables(save: Save, share: Share): void {
   packExplorer(save, share);
   packSpirits(save, share);
+  packKyLinh(save);
   packPetStones(save, share);
   packHearts(save, share);
   packObsidian(save);

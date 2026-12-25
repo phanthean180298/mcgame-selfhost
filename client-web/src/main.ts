@@ -91,7 +91,7 @@ signInForm(ui, async (user, pass, force) => {
     const donates = new Donates(session);
     const exchange = new ExchangePanel(session, donates, ui, place.tell);
     const shop = new ShopPanel(session, ui, place.tell, bag, donates, () => exchange.toggle());
-    const openEvent = eventWindows(session, ui, place.tell, { 22: () => rooms.toggle() });
+    const openEvent = eventWindows(session, ui, place.tell, () => shop.toggleBig(), { 22: () => rooms.toggle() });
     const events = new EventBar(ui, openEvent);
     session.onEvents = (ids) => events.show(ids);
     const talk = new Conversation(session, ui, place.tell, scene);

@@ -17,12 +17,13 @@ import { ObsidianPanel } from "./obsidianPanel.ts";
 import { HeartPanel } from "./heartPanel.ts";
 import { PetStonePanel } from "./petStonePanel.ts";
 import { ExplorerPanel } from "./explorerPanel.ts";
+import { KyLinhPanel } from "./kyLinhPanel.ts";
 import { SpiritPanel } from "./spiritPanel.ts";
 import { MazeRun } from "./mazeRun.ts";
 import { soulWindows } from "./soulWindows.ts";
 import { Maze } from "../game/maze.ts";
 
-export function eventWindows(session: Session, ui: HTMLElement, tell: (words: string) => void, others: Readonly<Record<number, () => void>>): (id: number, name: string) => void {
+export function eventWindows(session: Session, ui: HTMLElement, tell: (words: string) => void, openShop: () => void, others: Readonly<Record<number, () => void>>): (id: number, name: string) => void {
   const attendance = new AttendancePanel(session, ui, tell);
   const evolution = new EvolutionPanel(session, ui, tell);
   const bosses = new BossPanel(session, ui, tell);
@@ -39,6 +40,7 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
   const petStones = new PetStonePanel(session, ui, tell);
   const explorer = new ExplorerPanel(session, ui, tell);
   const spirits = new SpiritPanel(session, ui, tell);
+  const kyLinh = new KyLinhPanel(session, ui, tell, openShop);
   const crystals = new CrystalPanel(session, ui, tell);
   const maze = new Maze(session);
   const inside = new MazePanel(maze, session, ui, tell);
@@ -61,6 +63,7 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
     71: () => petStones.toggle(),
     72: () => explorer.toggle(),
     61: () => spirits.toggle(),
+    68: () => kyLinh.toggle(),
     66: () => crystals.toggle(),
     ...others,
     18: () => soulWindows(session, ui, tell).oracle(),

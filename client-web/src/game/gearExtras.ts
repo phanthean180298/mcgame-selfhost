@@ -43,12 +43,15 @@ const SPIRIT_NAMES: Readonly<Record<number, string>> = {
 };
 const DECIMAL = new Set([8, 9, 10, 13, 14, 31, 32, 34, 58, 61, 71, 72]);
 const SHARE = new Set([59, 60, 62, 63]);
+export const spiritName = (prop: number): string => SPIRIT_NAMES[prop] ?? `Thuộc tính ${prop}`;
+/** Each line lies between a tenth of its most and all of it. */
+export const spiritRange = ({ prop, most }: SpiritLine): string => [most / 10, most].map((one) => (SHARE.has(prop) ? `${Number((one * 100).toFixed(3))}%` : String(Number(one.toFixed(3))))).join("-");
 /** From this share of the most on, a line is orange, purple, blue, green or white. */
 const COLORS = [[1, "orange"], [0.41, "purple"], [0.24, "blue"], [0.11, "green"], [0, "common"]] as const;
 export type SpiritColor = (typeof COLORS)[number][1];
 export function spiritWords({ prop, value, most }: SpiritLine): Line & { readonly color: SpiritColor } {
   const amount = DECIMAL.has(prop) ? value.toFixed(3) : SHARE.has(prop) ? `${(value * 100).toFixed(3)}%` : number.format(Math.ceil(value));
-  return { words: `${SPIRIT_NAMES[prop] ?? `Thuộc tính ${prop}`}: `, value: amount, color: COLORS.find(([from]) => value / most >= from)?.[1] ?? "common", ...(value === most ? { after: " (Đầy)" } : {}) };
+  return { words: `${spiritName(prop)}: `, value: amount, color: COLORS.find(([from]) => value / most >= from)?.[1] ?? "common", ...(value === most ? { after: " (Đầy)" } : {}) };
 }
 
 /** What the stars of a small magic weapon add to its numbers, in percent. */

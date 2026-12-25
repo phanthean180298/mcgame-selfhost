@@ -3,7 +3,10 @@ import type { ExplorerData } from "../../src/game/explorer.ts";
 import { KINDS, SPIRITS, type SpiritData } from "../../src/game/warSpirits.ts";
 import type { Bonus } from "../../src/game/items.ts";
 import { language, picture, wordsIn, type Save, type Share } from "./eventParts.ts";
-import { rowsOf } from "./names.ts";
+import type { KyLinhData } from "../../src/game/kyLinh.ts";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { ROOT, rowsOf } from "./names.ts";
 
 type Row = Readonly<Record<string, string | undefined>>;
 const PROPS = 8;
@@ -38,4 +41,14 @@ export function packSpirits(save: Save, share: Share): void {
   const all = language();
   const names = Object.fromEntries(wordsIn(all, "WAR_SPRITE_PROP").flatMap((name, prop) => (name ? [[prop, name.replace(/:.*$/, "")]] : [])));
   save("data/warSpirits.json", JSON.stringify({ spirits, names, icons: Object.fromEntries(Object.entries(ICONS).map(([prop, code]) => [prop, picture(code, share)])), sources: wordsIn(all, "PRS_PANEL").slice(45, 47) } satisfies SpiritData));
+}
+
+/** Which lines each kind of gear can get stands in the window itself. */
+export function packKyLinh(save: Save): void {
+  const source = readFileSync(join(ROOT, "docs/client/view/view/compDragable/QiLingPanel.as"), "utf8");
+  const found = /qiLingPlan:Object = (\{[\s\S]*?\});/.exec(source)?.[1];
+  if (!found) throw new Error("qiLingPlan is not in QiLingPanel.as");
+  const plans = Object.values(JSON.parse(found) as Record<string, Record<string, { readonly t: number }>>).map((plan) => Object.values(plan).map(({ t }) => t));
+  const words = wordsIn(language(), "QILING_PANEL");
+  save("data/kyLinh.json", JSON.stringify({ plans, rules: words[22]!, gains: words.slice(15, 21) } satisfies KyLinhData));
 }
