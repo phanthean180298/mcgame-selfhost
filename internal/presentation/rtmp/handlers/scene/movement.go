@@ -468,6 +468,7 @@ func (h *Handler) attachGroupMovementState(ctx context.Context, characterID int6
 	}
 
 	payload["mList"] = buildGroupMovementList(groupInfo)
+	payload["away"] = awayMembers(groupInfo)
 }
 
 func (h *Handler) syncGroupMemberPositions(ctx context.Context, leaderID int64, pos character.Position) {
@@ -495,6 +496,16 @@ func (h *Handler) syncGroupMemberPositions(ctx context.Context, leaderID int64, 
 				zap.Error(err))
 		}
 	}
+}
+
+func awayMembers(groupInfo *domaingroup.Group) []interface{} {
+	away := make([]interface{}, 0, len(groupInfo.Members))
+	for _, member := range groupInfo.Members {
+		if member.AFK {
+			away = append(away, member.CharID)
+		}
+	}
+	return away
 }
 
 func buildGroupMovementList(groupInfo *domaingroup.Group) map[string]interface{} {
