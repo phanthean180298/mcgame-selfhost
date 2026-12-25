@@ -16,6 +16,7 @@ func TestBattleItemEffects(t *testing.T) {
 		"plain potion":       {321, 1, combat.SkillRule{FixedHP: 3000}},
 		"medicine by level":  {2425, 1, combat.SkillRule{FixedHP: 7500}},
 		"three targets":      {2433, 3, combat.SkillRule{FixedMP: 3000}},
+		"three by level":     {2684, 3, combat.SkillRule{FixedHP: 10000}},
 		"level and share":    {2570, 1, combat.SkillRule{FixedHP: 10000, HealHP: 10}},
 		"revival":            {1037, 1, combat.SkillRule{Revive: true, HealHP: 20}},
 		"health and mana":    {1136, 1, combat.SkillRule{HealHP: 30, HealMP: 30}},

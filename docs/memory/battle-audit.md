@@ -45,7 +45,7 @@ Nguồn: trang hướng dẫn chính thức năm 2010, http://mc.lezi.com/info.p
 
 - Ôm Bom Cùng Chết (6057-6066), Thánh Thuẫn (6699), Tâm Tâm Tương Ấn (3304), Trúng Độc! (50701-50710), Minh Hỏa, Niệm Lực (5747-5750), đá Tự Nhiên Thuẫn Quần Thể (60763, 60764), Thiên Bích Chúc Phúc cấp cao (giới hạn 1500 MP).
 - Các kĩ năng pet ở mục 1 của `divine-pet-blank-stats.md`.
-- Vật phẩm: Thổ Tân Ma Hoàn (2684) ghi 1000 x cấp, công thức chế (2657) ghi 100 x cấp. Đang dùng 1000. Túi Ô-xy (3328), Băng Tinh Thạch (2826), Túi Thù Du (6269) chỉ dùng cho một boss và không có số.
+- Vật phẩm: Thổ Tân Ma Hoàn (2684) ghi 1000 x cấp, công thức chế (2657) ghi 100 x cấp. Đang dùng 100 (lựa chọn của dự án). Túi Ô-xy (3328), Băng Tinh Thạch (2826), Túi Thù Du (6269) chỉ dùng cho một boss và không có số.
 
 ## Công thức sát thương
 

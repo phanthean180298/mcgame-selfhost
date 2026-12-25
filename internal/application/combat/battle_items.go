@@ -4,7 +4,7 @@
 // state whose id and size are those of the buff table. An item that is not listed cannot be used in
 // a battle and stays in the bag. Where text and table disagree the text of the item counts: 2686
 // guards against physical and 2687 against magic damage, both cleansing waters clear every bad state.
-// 2684 says 1000 for each level. Trap 29 says 3 points, but its state both says and holds 10, which
+// 2684 says 1000 for each level but its recipe says 100, which fits its kind, so 100 counts. Trap 29 says 3 points, but its state both says and holds 10, which
 // is also what the player sees while it lasts. Linh Lung (4015 to 4018) have a store of their own and are left out.
 package combat
 
@@ -74,7 +74,7 @@ var battleItems = map[int]battleItem{
 	2433: {targets: 3, mpPerLevel: 30},
 	2434: {targets: 3, hpPerLevel: 75, buff: medicineState(1704, combat.EffectRegenFlat, 750)},
 	2567: {targets: 3, hpPerLevel: 90},
-	2684: {targets: 3, hpPerLevel: 1000},
+	2684: {targets: 3, hpPerLevel: 100},
 	2570: {hpPerLevel: 100, rule: combat.SkillRule{HealHP: 10}},
 	2437: {rule: combat.SkillRule{FixedHP: 5000, HealHP: 25}},
 	2685: {rule: combat.SkillRule{FixedHP: 7000, HealHP: 25}},

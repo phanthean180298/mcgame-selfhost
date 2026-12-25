@@ -15,7 +15,7 @@ Bảng số liệu nằm ở `internal/application/combat/battle_items.go` (`Bat
 - 29: lời vật phẩm ghi 3 điểm, trạng thái 571 ghi và chứa 10 điểm. Đang dùng 10.
 - 2686 và 2687: bảng trạng thái đảo loại vật lý và ma pháp so với lời mô tả. Đang theo lời mô tả.
 - 1890 và 3231: vật phẩm ghi xóa tất cả trạng thái xấu, chiêu đi kèm ghi 1. Đang xóa tất cả.
-- 2684: ghi 1000 x cấp độ, giữ đúng như vậy.
+- 2684: lời vật phẩm ghi 1000 x cấp độ, công thức chế 2657 ghi 100 x cấp độ. Từ 25/12/2026 dùng 100, vì thuốc cùng loại hồi 60 đến 90 x cấp độ. Đây là lựa chọn của dự án, Phan chưa duyệt; đổi lại ở `battle_items.go`. Lời vật phẩm người chơi đọc vẫn ghi 1000.
 
 ## Tự đặt
 
