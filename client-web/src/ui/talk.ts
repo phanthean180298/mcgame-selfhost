@@ -146,7 +146,7 @@ export class Conversation implements TalkEvents {
       at(faceOf(icon), 26, 37, 50, 50), at(make("strong", "who", name), ...places.name),
       ...(kind ? [at(button(kind.name, "pay", kind.press), 87, 61)] : []),
       at(make("div", "area words scroll", words), ...places.words), at(make("span", "asks", label), ...places.label),
-      at(make("div", "well scroll choices", ...lines), ...places.list, 213, 120), at(button("Rời khỏi", "plain", () => this.close()), 104, places.leave));
+      at(make("div", "thin scroll choices", ...lines), ...places.list, 213, 120), at(button("Rời khỏi", "plain", () => this.close()), 104, places.leave));
     box.classList.add("npc-box");
     return box;
   }

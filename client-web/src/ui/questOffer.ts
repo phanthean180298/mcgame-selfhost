@@ -19,9 +19,9 @@ const SMALLEST_NAME = 7;
 const COINS: Readonly<Record<number, readonly [coin: string, name: string]>> = { 1: ["moneyBind", "Ngân phiếu"], 2: ["money", "Bạc"], 3: ["goldBind", "Kim phiếu"], 4: ["gold", "Vàng"] };
 type Place = readonly [left: number, top: number, width: number, height: number];
 interface Shape { readonly width: number; readonly height: number; readonly face: readonly [number, number]; readonly name: Place; readonly story: Place; readonly deeds: Place; readonly about: Place; readonly labels: number; readonly rows: readonly [money: number, exp: number, gifts: number]; readonly fields: Place; readonly gifts: readonly number[] }
-const WIDE: Shape = { width: 480, height: 356, face: [17, 44], name: [75, 41, 87, 18], story: [10, 102, 149, 212], deeds: [10, 321, 149, 31], about: [237, 41, 233, 215], labels: 167, rows: [264, 287, 318], fields: [242, 0, 228, 18], gifts: [238, 278, 317, 357, 396, 436] };
+const WIDE: Shape = { width: 480, height: 356, face: [17, 44], name: [75, 41, 87, 18], story: [10, 102, 149, 212], deeds: [10, 321, 149, 31], about: [237, 41, 233, 215], labels: 167, rows: [264, 287, 318], fields: [237, 0, 233, 18], gifts: [238, 278, 317, 357, 396, 436] };
 /** On an upright phone the same parts stand below each other. */
-const UPRIGHT: Shape = { width: 320, height: 540, face: [17, 44], name: [75, 41, 180, 18], story: [10, 98, 300, 92], deeds: [10, 503, 300, 31], about: [75, 196, 235, 206], labels: 8, rows: [408, 431, 462], fields: [80, 0, 230, 18], gifts: [76, 116, 155, 195, 234, 274] };
+const UPRIGHT: Shape = { width: 320, height: 540, face: [17, 44], name: [75, 41, 180, 18], story: [10, 98, 300, 92], deeds: [10, 503, 300, 31], about: [75, 196, 235, 206], labels: 8, rows: [408, 431, 462], fields: [75, 0, 235, 18], gifts: [76, 116, 155, 195, 234, 274] };
 
 export interface Offer {
   readonly npc: { readonly name: string; readonly icon: string };
@@ -54,12 +54,12 @@ export async function offerWindow(offer: Offer, upright: boolean, close: () => v
   const field = (icon: string, name: string, sum: number, top: number): HTMLElement => {
     const picture = make("i", icon);
     picture.title = name;
-    return at(make("div", "field", picture, number.format(sum)), shape.fields[0], top, shape.fields[2], shape.fields[3]);
+    return at(make("div", "sum", picture, number.format(sum)), shape.fields[0], top, shape.fields[2], shape.fields[3]);
   };
   const window = originalWindow("NPC nhiệm vụ", shape, close,
     at(faceOf(offer.npc.icon), shape.face[0], shape.face[1], 48, 48), at(fitting(offer.npc.name, shape.name[2]), ...shape.name),
-    at(make("div", "area words scroll", story), ...shape.story),
-    label("Mô tả nvụ", shape.about[1] + 2), at(make("div", "well scroll about", title, ...lines), ...shape.about),
+    at(make("div", "well words scroll", story), ...shape.story),
+    label("Mô tả nvụ", shape.about[1] + 2), at(make("div", "thin scroll about", title, ...lines), ...shape.about),
     label("Tiền", moneyTop), field(`coin ${coin}`, coinName, money, moneyTop + 2), label("Exp", expTop), field("coin exp", "Kinh nghiệm", exp, expTop + 2), label("Quà", giftTop),
     ...shape.gifts.map((left, index) => at(all[index] ?? slot(undefined), left, giftTop - 7)),
     at(make("div", "deeds", ...deeds(offer, done)), ...shape.deeds));

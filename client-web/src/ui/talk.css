@@ -1,11 +1,13 @@
 /* The windows of people on the map. Every size is a dot of the original (original.ts). */
 .npc-box .face { border-radius: 5px; object-fit: contain; }
-.npc-box .who { overflow: hidden; font-size: 13px; font-weight: 700; line-height: 18px; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.npc-box .who { overflow: hidden; font-size: 13px; font-weight: 700; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
 .npc-box .btn.pay { min-width: 62px; height: 22px; }
 .npc-box > .btn:not(.pay) { min-width: 70px; }
 .npc-box .words { border-width: 5px; padding: 3px 1px 3px 5px; font-size: 12px; font-weight: 600; line-height: 1.35; white-space: pre-line; }
+/* Lists stand in a thin line, unlike the boxes with words. */
+.npc-box .thin { border: 1px solid #9ad4dc; border-radius: 3px; }
 .npc-box .asks { font-size: 12px; line-height: 18px; white-space: nowrap; }
-.npc-box .choices { display: flex; flex-direction: column; border-width: 3px; padding: 0; }
+.npc-box .choices { display: flex; flex-direction: column; padding: 2px; }
 .npc-box .choices span { overflow: hidden; line-height: 18px; text-overflow: ellipsis; }
 .npc-box .choices button { display: flex; flex: none; align-items: center; gap: 4px; height: 22px; padding: 0 4px; border: 0; border-radius: 3px; background: none; color: #fff; font: 700 12px/1 "Nunito", sans-serif; text-align: left; white-space: nowrap; cursor: pointer; }
 .npc-box .choices button:hover, .npc-box .choices button:focus-visible { background: rgb(95 208 207 / 0.28); outline: 0; }
@@ -16,7 +18,7 @@
 .quest-state.s103 { background-image: url("./original/queststate103.webp"); }
 .quest-state.s104 { background-image: url("./original/queststate104.webp"); }
 
-.offer .about { border-width: 5px; padding: 3px; font-size: 12px; font-weight: 600; line-height: 1.35; white-space: pre-line; overflow-wrap: anywhere; }
+.offer .about { padding: 8px; font-size: 12px; font-weight: 600; line-height: 1.35; white-space: pre-line; overflow-wrap: anywhere; }
 .offer .about h3 { margin: 0 0 5px; font-size: 13px; font-weight: 800; }
 .offer .about h3 i { color: #1e90ff; font-style: normal; text-shadow: 0 0 1px #06222e; }
 .offer [data-colour="1"] { color: #0f0; }
@@ -27,8 +29,8 @@
 .offer .red { color: #ff6b5e; }
 .offer .person { color: #fc0; }
 .offer .map { color: #3f6; }
-.offer .field { justify-content: center; }
-.offer .field .coin { position: absolute; left: -5px; width: 18px; height: 16px; }
+.offer .sum { display: flex; align-items: center; gap: 3px; font-size: 11px; font-variant-numeric: tabular-nums; }
+.offer .sum .coin { width: 16px; height: 16px; }
 .coin.exp { background-image: url("./original/exp.webp"); }
 .offer .deeds { display: flex; align-items: center; justify-content: center; gap: 3px; }
 .offer .deeds .btn { min-width: 52px; }
