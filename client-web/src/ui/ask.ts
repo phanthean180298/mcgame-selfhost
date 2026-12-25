@@ -21,6 +21,15 @@ export function askBox(ui: HTMLElement, title: string, words: string, yes: strin
   ui.append(box);
   box.querySelector<HTMLButtonElement>(".btn")?.focus();
 }
+/** The same with more than one way to say yes. */
+export function askChoice(ui: HTMLElement, title: string, words: string, choices: readonly (readonly [name: string, done: () => void])[]): void {
+  ui.querySelector(":scope > .question")?.remove();
+  const away = (): void => box.remove();
+  const box = panel(title, away, make("p", "", words), make("div", "row", button("Thôi", "plain", away), ...choices.map(([name, done]) => button(name, "main", () => { away(); done(); }))));
+  box.classList.add("question");
+  ui.append(box);
+  box.querySelector<HTMLButtonElement>(".btn")?.focus();
+}
 /** Asks for the second password in the middle of the screen. */
 export const askPassword = (ui: HTMLElement, title: string, words: string, yes: string, done: (word: string) => void): void => askWord(ui, title, words, secondPassword(), yes, done);
 /** Asks for a word or a number in the middle of the screen. */

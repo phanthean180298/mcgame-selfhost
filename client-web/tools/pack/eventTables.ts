@@ -4,7 +4,8 @@ import { join } from "node:path";
 import type { CrystalData } from "../../src/game/crystals.ts";
 import type { FigureData, ObsidianData } from "../../src/game/obsidian.ts";
 import places from "./obsidianPlaces.json";
-import { fileOf, pathOf, ROOT } from "./names.ts";
+import type { ComboData, HeartData, HeartFamily } from "../../src/game/hearts.ts";
+import { fileOf, pathOf, ROOT, rowsOf } from "./names.ts";
 
 type Save = (name: string, words: string) => void;
 type Share = (path: string, file: string) => void;
@@ -69,7 +70,36 @@ function packObsidian(save: Save): void {
   save("data/obsidian.json", JSON.stringify({ figures, rules: rules![1]!.replace(/<[^>]*>/g, "").replace(/\\n/g, "\n") } satisfies ObsidianData));
 }
 
+/** Hearts of one kind stand one after the other in the table, from the plainest colour to the best. */
+function packHearts(save: Save, share: Share): void {
+  const numbers = (words: string): readonly number[] => words.split("|").map(Number).filter((one) => one > 0);
+  const families: HeartFamily[] = [];
+  let last = -1;
+  for (const row of rowsOf("TBL_CREATUREH_HEART").toSorted((one, two) => Number(one.id) - Number(two.id))) {
+    const [id, color, amount, exp] = [row.id, row.color, row.propnum, row.exp].map(Number) as [number, number, number, number];
+    const family = families.at(-1);
+    if (family && id === last + 1 && family.first + color - family.color === id && family.name === row.name) families[families.length - 1] = { ...family, amounts: [...family.amounts, amount], melts: [...family.melts, exp] };
+    else families.push({ first: id, color, name: row.name!, picture: picture(row.iconCode!, share), kind: Number(row.type), prop: Number(row.propType), words: (row.desc ?? "").replace(/<[^>]*>/g, "").replace(/\\n/g, "\n").replace(/\\"/g, '"'), amounts: [amount], melts: [exp] });
+    last = id;
+  }
+  const combos: Record<string, ComboData> = {};
+  for (const row of rowsOf("TBL_CREATUREH_COMBINE").toSorted((one, two) => Number(one.id) - Number(two.id))) {
+    const [family, color] = [Math.floor(Number(row.id) / 10), Number(row.id) % 10];
+    const before = combos[family];
+    const amounts = [...(before?.amounts ?? [])];
+    amounts[color - 1] = Number(row.pNum1);
+    combos[family] = { name: row.name!, kinds: numbers(row.typeCombine!), lines: numbers(row.lineCombine!), prop: Number(row.propType1), amounts, most: Math.max(before?.most ?? 0, Number(row.maxNum)) };
+  }
+  const vessels = Object.fromEntries(rowsOf("TBL_CREATUREH_CONTAIN").map((row) => [row.id!, { name: row.name!, dust: Number(row.exp), gold: Number(row.goldNum), rate: Number(row.num) / 10_000, lines: numbers(row.line!) }]));
+  const holes = Object.fromEntries(rowsOf("TBL_CREATUREH_POINT").map((row) => [row.id!, { diamonds: Number(row.num), level: DIAMOND_LEVELS.indexOf(Number(row.quality)) + 1, gold: Number(row.goldnum), kind: Number(row.type) }]));
+  save("data/hearts.json", JSON.stringify({ families, combos, vessels, holes } satisfies HeartData));
+  console.log(families.length, "kinds of hearts,", Object.keys(combos).length, "combinations");
+}
+/** The colour numbers of diamonds from level 1 to 5. */
+const DIAMOND_LEVELS = [0, 1, 6, 11, 16];
+
 export function packEventTables(save: Save, share: Share): void {
+  packHearts(save, share);
   packObsidian(save);
   packCrystals(save, share);
 }
