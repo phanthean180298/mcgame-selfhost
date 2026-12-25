@@ -1,0 +1,95 @@
+/* The drawings of the original windows at twice their size, cut into rims that do not stretch. --d is the size of one dot of the original.
+   Made by ~/Documents/mcgame-art/khung-goc/lam.mjs. The numbers are the stretch lines of the original, doubled. */
+.panel, .original { border: 0 solid transparent; border-image: url("./original/panel.webp") 75 94 68 94 fill / calc(37.5 * var(--d)) calc(47 * var(--d)) calc(34 * var(--d)); }
+.panel h2, .original h2 { color: #ffdf71; text-shadow: 0 0 2px #06323a, 0 1px 2px #06323a, 0 0 3px #06323a; }
+.panel h2::before, .panel h2::after, .original h2::before, .original h2::after { content: ""; display: inline-block; width: calc(37 * var(--d)); height: calc(15 * var(--d)); margin: 0 calc(10 * var(--d)); vertical-align: calc(-2 * var(--d)); background: url("./original/title.webp") 0 0 / calc(85 * var(--d)) 100% no-repeat; }
+.panel h2::after, .original h2::after { background-position-x: 100%; }
+.close { border: 0; padding: 0; cursor: pointer; background: url("./original/close.webp") center / calc(19 * var(--d)) calc(18 * var(--d)) no-repeat; }
+.close:hover { background-image: url("./original/closeover.webp"); }
+.close:active { background-image: url("./original/closedown.webp"); }
+
+.btn { border: 0 solid transparent; border-image: url("./original/teal.webp") 18 18 14 18 fill / calc(9 * var(--d)) calc(9 * var(--d)) calc(7 * var(--d)); background: none; color: #fff3c4; text-shadow: 0 0 2px #06323a, 0 1px 2px #06323a, 0 0 3px #06323a; cursor: pointer; }
+.btn:hover { border-image-source: url("./original/tealover.webp"); }
+.btn:active { border-image-source: url("./original/tealdown.webp"); }
+.btn.main { border-image-source: url("./original/gold.webp"); text-shadow: 0 0 2px #5a2c00, 0 1px 2px #5a2c00, 0 0 3px #5a2c00; }
+.btn.main:hover { border-image-source: url("./original/goldover.webp"); }
+.btn.main:active { border-image-source: url("./original/golddown.webp"); }
+.btn.pay { border-image: url("./original/orange.webp") 16 20 14 20 fill / calc(6 * var(--d)) calc(7.5 * var(--d)) calc(5.25 * var(--d)); text-shadow: 0 0 2px #7a2c00, 0 1px 2px #7a2c00, 0 0 3px #7a2c00; }
+.btn.pay:hover { border-image-source: url("./original/orangeover.webp"); }
+.btn.pay:active { border-image-source: url("./original/orangedown.webp"); }
+.btn:disabled { border-image-source: url("./original/tealoff.webp"); color: #d4c7b7; cursor: default; }
+
+.tabs button { border: 0 solid transparent; border-image: url("./original/tab.webp") 14 18 8 18 fill / calc(5.25 * var(--d)) calc(6.75 * var(--d)) calc(3 * var(--d)); background: none; color: #ffd79a; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; cursor: pointer; }
+.tabs button:hover { border-image-source: url("./original/tabover.webp"); }
+.tabs [aria-selected="true"], .tabs [aria-selected="true"]:hover { border-image-source: url("./original/tabon.webp"); color: #fff; text-shadow: 0 0 2px #4a2a00, 0 1px 2px #4a2a00, 0 0 3px #4a2a00; }
+.tabs button.shut { border-image-source: url("./original/taboff.webp"); color: #d4c7b7; }
+.tabs.side button { border-image: url("./original/vtab.webp") 18 8 18 14 fill / calc(6.75 * var(--d)) calc(3 * var(--d)) calc(6.75 * var(--d)) calc(5.25 * var(--d)); }
+.tabs.side button:hover { border-image-source: url("./original/vtabover.webp"); }
+.tabs.side [aria-selected="true"], .tabs.side [aria-selected="true"]:hover { border-image-source: url("./original/vtabon.webp"); }
+
+.well { border: 0 solid transparent; border-image: url("./original/border.webp") 42 46 38 47 fill / calc(21 * var(--d)) calc(23 * var(--d)) calc(19 * var(--d)) calc(23.5 * var(--d)); background: none; }
+.area { border: 0 solid transparent; border-image: url("./original/area.webp") 76 83 69 85 fill / calc(38 * var(--d)) calc(41.5 * var(--d)) calc(34.5 * var(--d)) calc(42.5 * var(--d)); }
+.field, .original input:not([type="checkbox"], [type="radio"]) { border: 0 solid transparent; border-image: url("./original/input.webp") 19 28 18 28 fill / calc(9.5 * var(--d)) calc(14 * var(--d)) calc(9 * var(--d)); background: none; }
+.slot { border: 0;  border-radius: calc(3 * var(--d)); background: url("./original/slot.webp") center / 100% 100% no-repeat; }
+.slot[data-quality] { box-shadow: inset 0 0 0 calc(1.25 * var(--d)) var(--q); }
+.slot.locked { background-image: url("./original/slotoff.webp"); }
+
+/* A window in the places of the original. Every size inside is a dot of the original; the window as a whole is drawn larger or smaller (original.ts). */
+.original { --d: 1px; position: absolute; z-index: 1; color: #fff; font: 700 12px/1.3 "Nunito", sans-serif; }
+#ui:has(> .battle-bar) > .original { display: none; }
+.original > * { position: absolute; }
+.original > header { inset: 0 0 auto; height: 31px; }
+.original h2 { margin: 0; padding-top: 8px; font-size: 15px; font-weight: 900; line-height: 20px; text-align: center; white-space: nowrap; }
+.original .close { position: absolute; right: 7px; top: 4px; width: 29px; height: 28px; }
+.original .btn { display: grid; place-content: center; min-height: 0; height: 25px; padding: 0 9px; font: 800 13px/1 "Nunito", sans-serif; white-space: nowrap; }
+.original .btn.pay { height: 20px; font-size: 12px; }
+.original .tabs { display: flex; gap: 0; margin: 0; }
+.original .tabs button { flex: none; width: 51px; height: 23px; min-height: 0; padding: 1px 2px 0; overflow: hidden; font: 800 11px/1 "Nunito", sans-serif; white-space: nowrap; }
+.original .tabs.side { flex-direction: column; }
+.original .tabs.side button { width: 27px; height: 51px; padding: 0 0 0 2px; white-space: normal; }
+.original .slot { width: 34px; height: 34px; padding: 1px; overflow: hidden; cursor: pointer; }
+.original .slot:disabled { cursor: default; }
+.original .slot[aria-pressed="true"], .original .plate[aria-pressed="true"] { outline: 1.5px solid #ffdf71; }
+.original .slot b { right: 2px; bottom: 0; font-size: 10px; }
+.original .slot img { pointer-events: none; }
+.original .field { display: flex; align-items: center; min-height: 0; height: 18px; padding: 0 5px; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.original input:not([type="checkbox"], [type="radio"]) { min-height: 0; height: 26px; padding: 0 9px; border-radius: 0; color: #fff; font: 700 12px/1 "Nunito", sans-serif; }
+.original .soft { color: #c9e6ea; }
+.original p, .original h3 { margin: 0; }
+/* On and off, and one of several. */
+.tick { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: none; color: #fffcad; font: inherit; text-align: left; text-shadow: 0 1px 2px #06222e; cursor: pointer; }
+.tick::before { content: ""; flex: none; width: 14px; height: 14px; background: url("./original/box.webp") center / 100% 100% no-repeat; }
+.tick:hover::before { filter: brightness(1.25); }
+.tick[aria-pressed="true"]::before, .tick[aria-checked="true"]::before { background-image: url("./original/boxon.webp"); }
+/* Goods and other lines with a rim. */
+.plate { display: block; padding: 0; border: 0 solid transparent; border-image: url("./original/item.webp") 40 30 40 30 fill / 15px 11.25px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.plate:hover { filter: brightness(1.2); }
+.plate.off { border-image-source: url("./original/itemoff.webp"); }
+/* One page back or on. */
+.pager { display: flex; align-items: center; gap: 5px; width: 150px; height: 23px; }
+.pager button { width: 45px; height: 23px; padding: 0 0 2px; border: 0; background: url("./original/page.webp") center / 100% 100% no-repeat; color: #ffd79a; font: 900 14px/1 "Nunito", sans-serif; cursor: pointer; }
+.pager button:hover { filter: brightness(1.2); }
+.pager button:disabled { filter: grayscale(1) brightness(0.8); cursor: default; }
+.pager output { flex: 1; height: 16px; border: 0 solid transparent; border-image: url("./original/note.webp") 6 17 6 17 fill / 2.25px 6.25px; text-align: center; font-size: 11px; line-height: 16px; }
+.coin { display: inline-block; flex: none; width: 20px; height: 15px; background: center / contain no-repeat; vertical-align: -3px; }
+.coin.moneyBind { background-image: url("./original/nphieu.webp"); }
+.coin.money { background-image: url("./original/bac.webp"); }
+.coin.goldBind { background-image: url("./original/gphieu.webp"); }
+.coin.gold { background-image: url("./original/vcoin.webp"); }
+.coin.point { background-image: url("./original/diem.webp"); }
+/* What a chosen thing is. It stands beside the window, or over it where there is no room. */
+.original > .tip { z-index: 3; left: 100%; top: 31px; width: 210px; max-height: calc(100% - 31px); margin-left: 3px; padding: 11px 12px; overflow: auto; border: 0 solid transparent; border-image: url("./original/item.webp") 40 30 40 30 fill / 15px 11.25px; background: #0f3042f0 content-box; background-clip: padding-box; border-radius: 6px; }
+.original > .tip.before { left: auto; right: 100%; margin: 0 3px 0 0; }
+.original > .tip.over { left: 14px; right: 14px; top: auto; bottom: 76px; width: auto; max-height: 62%; margin: 0; }
+.original > .tip.over.high { top: 66px; bottom: auto; }
+.tip .about-item { display: grid; gap: 3px; padding: 0; border-image: none; }
+.tip h3 { font-size: 13px; }
+.tip .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 5px; }
+.tip .soft { font-size: 11px; white-space: pre-line; }
+.tip .ask { display: grid; gap: 6px; margin-top: 5px; }
+.tip .ask input { width: 100%; }
+/* Lists longer than their box have the bar of the original. */
+.scroll { overflow: auto; }
+.scroll::-webkit-scrollbar { width: 14px; height: 14px; }
+.scroll::-webkit-scrollbar-track { border: 0 solid transparent; border-image: url("./original/track.webp") 12 7 12 7 fill / 6px 3.5px; }
+.scroll::-webkit-scrollbar-thumb { border: 0 solid transparent; border-image: url("./original/thumb.webp") 9 0 13 0 fill / 4.5px 0 6.5px; }

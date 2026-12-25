@@ -1,0 +1,126 @@
+/** Windows in the places of the original. Inside, every size is a dot of the original; whole windows are drawn larger or smaller to fit the screen. */
+import { make } from "./dom.ts";
+
+const LARGEST = 1.35;
+/** Below this the words are too small, so windows lie over each other instead of side by side. */
+const READABLE = 1;
+const EDGE = 8;
+const GAP = 6;
+const TIP = 214;
+
+interface Size { readonly width: number; readonly height: number }
+export interface Place { readonly zoom: number; readonly left: number; readonly top: number }
+
+/** Where windows stand: side by side if they stay readable, otherwise each in the middle, the last one on top. */
+export function placesFor(windows: readonly Size[], screen: Size): readonly Place[] {
+  const fit = (width: number, height: number): number => Math.min(LARGEST, (screen.width - 2 * EDGE) / width, (screen.height - 2 * EDGE) / height);
+  const middle = (zoom: number, height: number): number => (screen.height / zoom - height) / 2;
+  const across = windows.reduce((sum, { width }) => sum + width, 0) + GAP * (windows.length - 1);
+  const together = fit(across, Math.max(...windows.map(({ height }) => height)));
+  if (windows.length > 1 && together < READABLE) return windows.map(({ width, height }) => { const zoom = fit(width, height); return { zoom, left: (screen.width / zoom - width) / 2, top: middle(zoom, height) }; });
+  let left = (screen.width / together - across) / 2;
+  return windows.map(({ width, height }) => {
+    const place = { zoom: together, left, top: middle(together, height) };
+    left += width + GAP;
+    return place;
+  });
+}
+
+const open = new Map<HTMLElement, Size>();
+function arrange(): void {
+  for (const element of [...open.keys()]) if (!element.isConnected) open.delete(element);
+  const screen = { width: innerWidth, height: innerHeight };
+  const all = [...open];
+  if (all.length === 0) return;
+  placesFor(all.map(([, size]) => size), screen).forEach(({ zoom, left, top }, index) => {
+    const [element, { width }] = all[index]!;
+    Object.assign(element.style, { zoom: String(zoom), left: `${left}px`, top: `${top}px` });
+    const right = screen.width / zoom - left - width;
+    element.dataset.tip = all.length === 1 && right >= TIP ? "after" : all.length === 1 && left >= TIP ? "before" : "over";
+  });
+  for (const element of open.keys()) for (const tip of element.querySelectorAll<HTMLElement>(":scope > .tip")) besides(element, tip);
+}
+addEventListener("resize", arrange);
+
+/** Puts something at a place of the original. */
+export function at<Kind extends HTMLElement>(element: Kind, left: number, top: number, width?: number, height?: number): Kind {
+  Object.assign(element.style, { position: "absolute", left: `${left}px`, top: `${top}px`, ...(width === undefined ? {} : { width: `${width}px` }), ...(height === undefined ? {} : { height: `${height}px` }) });
+  return element;
+}
+
+/** The frame of the original with its title and its close button. Escape closes it too. */
+export function originalWindow(title: string, size: Size, close: () => void, ...inside: readonly Node[]): HTMLElement {
+  const cross = make("button", "close");
+  cross.type = "button";
+  cross.ariaLabel = "Đóng";
+  cross.addEventListener("click", close);
+  const element = make("section", "original", make("header", "", make("h2", "", title), cross), ...inside);
+  Object.assign(element.style, { width: `${size.width}px`, height: `${size.height}px` });
+  element.role = "dialog";
+  element.ariaLabel = title;
+  element.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    event.stopPropagation();
+    close();
+  });
+  open.set(element, size);
+  return element;
+}
+/** Shows a window after it was made, and moves the others aside. */
+export function showWindow(ui: HTMLElement, element: HTMLElement): void {
+  ui.append(element);
+  arrange();
+  element.querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });
+}
+export function dropWindow(element: HTMLElement | undefined): void {
+  if (!element) return;
+  element.remove();
+  open.delete(element);
+  arrange();
+}
+
+function besides(element: HTMLElement, tip: HTMLElement): void {
+  tip.classList.toggle("before", element.dataset.tip === "before");
+  tip.classList.toggle("over", element.dataset.tip === "over");
+}
+/** Explains the chosen thing beside the window. Over the window it keeps away from the chosen thing. Nothing puts it away. */
+export function tipOf(element: HTMLElement, words: HTMLElement | undefined, chosen?: Element | null): HTMLElement | undefined {
+  element.querySelector(":scope > .tip")?.remove();
+  if (!words) return undefined;
+  const tip = make("div", "tip scroll", words);
+  besides(element, tip);
+  if (chosen) {
+    const [own, whole] = [chosen.getBoundingClientRect(), element.getBoundingClientRect()];
+    tip.classList.toggle("high", own.top + own.height / 2 > whole.top + whole.height / 2);
+  }
+  element.append(tip);
+  return tip;
+}
+
+/** The row "<  2  >" below a list with several pages. */
+export function pager(turn: (step: number) => void): { readonly view: HTMLElement; show(page: number, pages: number): void } {
+  const [back, on] = ([["<", "Trang trước", -1], [">", "Trang sau", 1]] as const).map(([sign, name, step]) => {
+    const button = make("button", "", sign);
+    button.type = "button";
+    button.ariaLabel = name;
+    button.addEventListener("click", () => turn(step));
+    return button;
+  }) as [HTMLButtonElement, HTMLButtonElement];
+  const words = make("output");
+  return {
+    view: make("div", "pager", back, words, on),
+    show(page, pages) {
+      words.textContent = pages > 1 ? `${page + 1}/${pages}` : String(page + 1);
+      back.disabled = page === 0;
+      on.disabled = page >= pages - 1;
+    },
+  };
+}
+/** A box that is on or off. */
+export function tick(words: string, on: boolean, press: () => void): HTMLButtonElement {
+  const element = make("button", "tick", words);
+  element.type = "button";
+  element.ariaPressed = String(on);
+  element.addEventListener("click", press);
+  return element;
+}

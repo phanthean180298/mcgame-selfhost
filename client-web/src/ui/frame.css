@@ -1,32 +1,15 @@
-/* Panels, buttons, tabs and item places in HTML. All colours and sizes come from values.css. */
-/* The rim and corner ornaments of the sign-in screen, approved by Phan on 25 Dec (B). frame.webp is 420 px square with 34 px of room around, drawn --k times smaller. */
-.panel { --k: 2.9; --cut: calc(26px / var(--k)); --head: 50px; position: relative; isolation: isolate; padding: 0 var(--pad) var(--pad); color: var(--words); font: 700 var(--t-body)/1.4 "Nunito", sans-serif; }
-.panel::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(var(--panel-rim), var(--panel-rim)) 0 var(--head) / 100% 1px no-repeat, linear-gradient(var(--head-top), var(--head-bottom)) 0 0 / 100% var(--head) no-repeat, linear-gradient(var(--panel-top), var(--panel-bottom)); --bite: #0000 var(--cut), #000 calc(var(--cut) + 0.5px); mask: radial-gradient(circle at 0 0, var(--bite)) 0 0, radial-gradient(circle at 100% 0, var(--bite)) 100% 0, radial-gradient(circle at 0 100%, var(--bite)) 0 100%, radial-gradient(circle at 100% 100%, var(--bite)) 100% 100%; mask-size: 51% 51%; mask-repeat: no-repeat; }
-.panel::after { content: ""; position: absolute; inset: calc(-34px / var(--k)); border: calc(150px / var(--k)) solid transparent; border-image: url("./frame.webp") 150; pointer-events: none; }
-.panel > header { display: grid; grid-template-columns: var(--touch) 1fr var(--touch); align-items: center; height: var(--head); margin: 0 calc(var(--pad) / -2) 12px; }
-.panel h2 { grid-column: 2; margin: 0; text-align: center; font-size: var(--t-title); font-weight: 900; color: var(--words-title); text-shadow: 0 1px 0 var(--words-edge), 0 0 3px var(--words-edge); }
-.panel h2::before, .panel h2::after { content: ""; display: inline-block; width: 44px; height: 14px; margin: 0 12px; vertical-align: 1px; background: var(--panel-rim); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 14'%3E%3Cpath d='M43 7H20C13 7 13 1.500 8.500 1.500C5 1.500 4 6 7.500 6.500M30 7C25 7 25 12 20.500 12C17.500 12 17 9 19.500 8.500' fill='none' stroke='%23000' stroke-width='1.800' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
-.panel h2::after { transform: scaleX(-1); }
-.close { position: relative; z-index: 1; left: -4px; top: 2px; display: grid; place-items: center; width: var(--touch); height: var(--touch); padding: 0; border: 0; background: none; cursor: pointer; }
-.close::before { content: ""; grid-area: 1 / 1; width: 28px; height: 28px; border: 2px solid var(--words); border-radius: 50%; background: var(--close); }
-.close::after { content: ""; grid-area: 1 / 1; z-index: 1; width: 12px; height: 12px; background: linear-gradient(45deg, transparent 42%, var(--words) 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, var(--words) 42% 58%, transparent 58%); }
-.close:focus-visible { outline: 0; }
-.close:focus-visible::before { outline: 3px solid var(--words-btn); outline-offset: 1px; }
-.btn { position: relative; isolation: isolate; min-height: var(--touch); padding: 0 16px; border: 2px solid var(--btn-rim); border-radius: var(--r-btn); outline: 2px solid var(--panel-dark); background: var(--btn-plain); color: var(--words-btn); font: 900 var(--t-btn)/1 "Nunito", sans-serif; text-shadow: 0 0 2px var(--words-edge), 0 1px 2px var(--words-edge), 0 0 3px var(--words-edge); cursor: pointer; }
-.btn::before { content: ""; position: absolute; z-index: -1; inset: 3px 5px auto; height: 28%; border-radius: 4px; background: rgb(255 255 255 / 0.18); }
-.btn.main { background: var(--btn-main); }
-.btn.pay { border-color: var(--btn-pay-rim); background: var(--btn-pay); color: var(--words-pay); text-shadow: 0 0 2px #7a2c00, 0 1px 2px #7a2c00, 0 0 3px #7a2c00; }
-.btn:hover { filter: brightness(1.15); }
-.btn:active { filter: brightness(0.82); transform: translateY(1px); }
-.btn:disabled { border-color: #8a9a9c; background: var(--btn-off); color: var(--words-off); text-shadow: 0 0 2px #222, 0 1px 2px #222; filter: none; transform: none; cursor: default; }
-.tabs { display: flex; gap: 3px; margin: 0; }
-.tabs button { flex: 1; min-width: 0; min-height: var(--touch); padding: 0 4px; border: 1px solid var(--slot-rim); border-bottom: 0; border-radius: 7px 7px 0 0; background: var(--tab-off); color: var(--words-soft); font: 800 var(--t-body)/1 "Nunito", sans-serif; cursor: pointer; }
+/* Places and sizes of panels, buttons, tabs and item places in HTML. Their pictures are in original.css, colours and sizes in values.css. */
+.panel { --d: 1.25px; --head: 40px; position: relative; padding: 0 var(--pad) var(--pad); color: var(--words); font: 700 var(--t-body)/1.4 "Nunito", sans-serif; }
+.panel > header { display: grid; grid-template-columns: var(--touch) 1fr var(--touch); align-items: center; height: var(--head); margin: 0 calc(var(--pad) / -2) 10px; }
+.panel h2 { grid-column: 2; margin: 0; padding-top: 4px; text-align: center; font-size: var(--t-title); font-weight: 900; }
+.panel .close { grid-column: 3; width: var(--touch); height: var(--touch); }
+.btn { min-height: var(--touch); padding: 0 16px; font: 900 var(--t-btn)/1 "Nunito", sans-serif; }
+.tabs { display: flex; gap: 0; margin: 0; }
+.tabs button { flex: 1; min-width: 0; min-height: var(--touch); padding: 0 4px; font: 800 var(--t-body)/1 "Nunito", sans-serif; }
 .tabs button.word { flex: 1.5; font-size: var(--t-small); }
-.tabs [aria-selected="true"] { border-color: #ffe9a0; background: var(--tab-on); color: var(--words-tab); }
-.well { padding: var(--gap); border: 1.5px solid var(--panel-rim); border-radius: var(--r-box); background: var(--well); }
-.tabs + .well { border-top-left-radius: 0; border-top-right-radius: 0; }
+.well { padding: calc(var(--gap) + 2px); }
 .slots { display: grid; grid-template-columns: repeat(6, var(--slot-size)); gap: 5px; justify-content: center; }
-.slot { --q: var(--slot-rim); position: relative; width: var(--slot-size); height: var(--slot-size); padding: 0; border: 2px solid var(--q); border-radius: var(--r-slot); background: var(--slot); box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.35); }
+.slot { --q: var(--slot-rim); position: relative; width: var(--slot-size); height: var(--slot-size); padding: 0; }
 .slot[data-quality="common"] { --q: var(--q-common); }
 .slot[data-quality="green"] { --q: var(--q-green); }
 .slot[data-quality="blue"] { --q: var(--q-blue); }
@@ -34,13 +17,9 @@
 .slot[data-quality="orange"] { --q: var(--q-orange); }
 .slot img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 3px; }
 .slot b { position: absolute; right: 2px; bottom: 0; color: #fff; font: 900 12px/1.2 "Nunito", sans-serif; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 2px #000; }
-.slot.locked { opacity: 0.55; }
-.slot.locked::after { content: ""; position: absolute; left: 50%; top: 45%; width: 16px; height: 13px; margin-left: -8px; border-radius: 3px; background: var(--slot-rim); }
-.slot.locked::before { content: ""; position: absolute; left: 50%; top: calc(45% - 9px); box-sizing: border-box; width: 12px; height: 10px; margin-left: -6px; border: 2px solid var(--slot-rim); border-bottom: 0; border-radius: 7px 7px 0 0; }
-.field { min-height: 32px; display: flex; align-items: center; justify-content: flex-end; padding: 0 10px; border: 1.5px solid var(--panel-rim); border-radius: 7px; background: var(--well); font-variant-numeric: tabular-nums; }
+.field { min-height: 32px; display: flex; align-items: center; justify-content: flex-end; padding: 0 10px; font-variant-numeric: tabular-nums; }
 .icon { display: block; background-repeat: no-repeat; }
 .sign { padding: 0; border: 0; background: none; cursor: pointer; display: grid; justify-items: center; gap: 1px; min-width: 64px; color: #fff; font: 800 var(--t-small)/1.1 "Nunito", sans-serif; text-shadow: 0 0 3px #000, 0 1px 2px #000; }
 
 .sign:hover .icon { filter: brightness(1.1); }
 .sign:active .icon { filter: brightness(0.85); }
-@media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }
