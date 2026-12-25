@@ -114,6 +114,11 @@ export class Actor extends Container {
     this.clock = 0;
     return new Promise((done) => { this.onPlayed = done; });
   }
+  /** Stands at once, whatever the figure was doing. */
+  stand(): void {
+    this.stopPlaying();
+    this.go([]);
+  }
   /** Runs straight to a place, for fights. */
   runTo(x: number, y: number, speed: number): Promise<void> {
     this.stopPlaying();
@@ -186,7 +191,7 @@ export class Actor extends Container {
     put(this.body, sheet, frame);
     this.under.visible = Boolean(rides);
     if (rides) put(this.under, rides.animal, this.frameOf(rides.animal, this.action + RIDER, passed)[0]);
-    if (isOther) this.stand(sheet, rides?.animal);
+    if (isOther) this.plant(sheet, rides?.animal);
   }
   private frameOf(sheet: Sheet, action: number, passed: number): readonly [frame: number, count: number] {
     const [first, count] = sheet.parts[`${this.dir}-${action}`] ?? sheet.parts[`${this.dir}-${STAND}`] ?? [0, 1];
@@ -194,7 +199,7 @@ export class Actor extends Container {
     return [first + (once ? Math.min(passed, count - 1) : passed % Math.max(count, 1)), count];
   }
   /** Puts the feet on the spot where the figure stands. */
-  private stand(sheet: Sheet, animal: Sheet | undefined): void {
+  private plant(sheet: Sheet, animal: Sheet | undefined): void {
     const { width = 0, height = 0 } = this.body.getLocalBounds();
     const [x, y] = sheet.foot ?? [width / 2, height];
     this.body.position.set(-x, -y);

@@ -65,5 +65,10 @@ export function kindOf({ name, type, element, target }: SkillTraits): Kind {
   if (type === Type.wound) return "nature";
   return ELEMENTS[element] ?? (type === Type.close || type === Type.remote ? "slash" : "burst");
 }
+/** Medicine and other things used in a fight come without a name: what they do decides. */
+export function medicineEffect(news: Readonly<Record<string, unknown>>): Effect | undefined {
+  if (news.rHp || news.rMp || news.rSp) return EFFECTS.heal;
+  return news.buffAdd || news.buffColDel ? EFFECTS.bless : undefined;
+}
 export type SkillKinds = Readonly<Record<string, Kind>>;
 export const effectOf = (kinds: SkillKinds, name: string): Effect | undefined => { const kind = kinds[plainName(name)]; return kind && EFFECTS[kind]; };

@@ -17,7 +17,7 @@ const round = (ended = false): Script => ({ rounds: [], ended });
 function game() {
   const sent: (readonly Order[])[] = [];
   const session = { me: "7", pet: 9, pets: new Map(), learned: [], petLearned: [], things: new Map(), self: { level: 5 }, order: (orders: readonly Order[]) => { sent.push(orders); return Promise.resolve(); }, endFight: () => Promise.resolve({ won: true, exp: 0, money: 0, things: 0 }) };
-  const scene = { aboutOf: () => undefined, closeArena: () => undefined, openArena: ({ fighters }: typeof opening) => ({ standing: fighters.map((about) => ({ about, alive: true })), idle: true, mark: () => undefined, run: () => Promise.resolve(), powerOf: () => ({ mp: 0, sp: 0 }), lifeOf: () => 10 }) };
+  const scene = { aboutOf: () => undefined, closeArena: () => undefined, openArena: ({ fighters }: typeof opening) => ({ standing: fighters.map((about) => ({ about, alive: true })), idle: true, settle: () => undefined, mark: () => undefined, run: () => Promise.resolve(), powerOf: () => ({ mp: 0, sp: 0 }), lifeOf: () => 10 }) };
   return { fight: new Fight(session as never, scene as never, {} as never, () => undefined), sent };
 }
 beforeEach(() => { kept.clear(); vi.useFakeTimers(); });

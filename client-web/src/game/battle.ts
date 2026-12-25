@@ -55,6 +55,17 @@ export function scriptOf(value: Value): Script {
   return { rounds, ended: steps.some((step) => step.some(({ end }) => Boolean(end))) };
 }
 
+const Blow = { strike: 3, magic: 7, dodge: 10140 } as const;
+/** A cast that hits several: the blows follow in one of the next two steps, each told by the one who suffers it. */
+export const spreads = (deed: Deed, later: readonly (readonly Deed[])[]): boolean =>
+  Boolean(deed.source.skill) && Object.keys(deed.target).length === 0 && later.slice(0, 2).some((round) => round.some((one) => one.to === deed.from && one.from !== deed.from && (one.source.hHp !== undefined || one.act === Blow.dodge)));
+/** The server tells a miss only by leaving everything out. A cast without a skill is a throw for a pet, or medicine. */
+export function missed({ from, to, act, source, target }: Deed, round: readonly Deed[], guest: boolean, casts: boolean): boolean {
+  if (from < 0 || to < 0 || isOurs(from, guest) === isOurs(to, guest)) return false;
+  if (act !== Blow.strike && !(act === Blow.magic && (casts || source.skill))) return false;
+  return !source.catchF && Object.keys(target).every((key) => key === "attackEff") && !round.some((one) => one.from === to);
+}
+
 /** What is missing for a skill, in words, or nothing when it can be paid. */
 export function lackFor({ mp, sp }: Pick<Skill, "mp" | "sp">, has: { readonly mp: number; readonly sp: number }): string | undefined {
   if (mp > has.mp) return "Không đủ mana.";

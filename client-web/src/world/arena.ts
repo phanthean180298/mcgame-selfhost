@@ -1,7 +1,7 @@
 /** The stage of a fight: two sides on 20 places over the darkened map, and the rounds played one after the other. */
 import { Container, Graphics, Sprite, Text, type Ticker } from "pixi.js";
-import { dict, isOurs, type Deed, type Fighter, type Opening, type Script, type Standing } from "../game/battle.ts";
-import { effectOf, type Effect, type SkillKinds } from "../game/effects.ts";
+import { dict, isOurs, missed, spreads, type Deed, type Fighter, type Opening, type Script, type Standing } from "../game/battle.ts";
+import { effectOf, medicineEffect, type Effect, type SkillKinds } from "../game/effects.ts";
 import { FighterView } from "./fighter.ts";
 import { facing } from "./ground.ts";
 import { sheetOf } from "./look.ts";
@@ -17,9 +17,19 @@ export const PLACES: readonly (readonly [number, number])[] = [
   [225, 245], [282, 187], [168, 302], [347, 133], [111, 359], [306, 283], [364, 225], [249, 347], [431, 166], [184, 410],
   [685, 406], [628, 458], [744, 347], [567, 518], [810, 292], [602, 370], [546, 424], [663, 313], [491, 474], [728, 259],
 ];
-const FAST = 1250;
-const WALK = 225;
-const SHIFT = 375;
+/** Dots a second: the steps of the original at its 24 pictures a second. */
+const FAST = 1392;
+const WALK = 240;
+const SHIFT = 360;
+const FLEE = 72;
+/** One step aside, a moment there, and back. The original takes one picture for each, which nobody can see. */
+const Dodge = { out: 0.1, wait: 0.16, back: 0.14 } as const;
+/** The whole field jumps with a critical hit, one of these for each picture. */
+const SHAKE = [3, -2, 1] as const;
+const SHAKE_STEP = 1 / 24;
+const START_TITLE = "Bắt Đầu";
+/** Somebody who stands up again: from this to that, in this time, then whole. */
+const Rising = { from: 0.8, to: 0.4, seconds: 0.8 } as const;
 const CLOSE = 60;
 const STEP_ASIDE = 30;
 const FADE = 1;
@@ -30,7 +40,7 @@ const HURRY = 3;
 /** What a fighter does, by the numbers of the original. */
 const Act = {
   stand: 0, runFast: 1, run: 2, attack: 3, dead: 4, hurt: 5, defend: 6, magic: 7, back: 10080, turnBack: 10100, turnTo: 10110, die: 10120, escape: 10130, dodge: 10140, dodgeCool: 10150,
-  caught: 10160, escaped: 10170, relive: 12000, position: 14000, recall: 15000, summon: 16000, recalled: 17000, summoned: 18000, defended: 19000,
+  caught: 10160, escaped: 10170, relive: 12000, position: 14000, recall: 15000, summon: 16000, recalled: 17000, summoned: 18000, defended: 19000, beside: 11500,
 } as const;
 
 export interface Looked { readonly about: Fighter; readonly hp: number; readonly mp: number; readonly sp: number; readonly x: number; readonly y: number }
@@ -66,6 +76,8 @@ export class Arena extends Container {
   private readonly fighters = new Map<number, FighterView>();
   private lit: FighterView | undefined;
   private titleLeft = 0;
+  private shaking = SHAKE.length * SHAKE_STEP;
+  private middle: readonly [number, number] = [0, 0];
   private queue: Promise<void> = Promise.resolve();
   private waiting = 0;
   private open = true;
@@ -82,6 +94,11 @@ export class Arena extends Container {
     this.addChild(this.dark, this.field, this.title);
     opening.fighters.forEach((one) => this.add(one));
     ticker.add(this.update, this);
+    this.say(START_TITLE);
+  }
+  /** Before the orders of a round everybody stands and looks at the other side. */
+  settle(): void {
+    for (const view of this.fighters.values()) if (view.alive) { view.stand(); view.dir = this.homeDir(view.fighter.place); }
   }
 
   get idle(): boolean { return this.waiting === 0; }
@@ -99,7 +116,8 @@ export class Arena extends Container {
     this.field.scale.set(scale);
     for (const view of this.fighters.values()) view.drawnAt = scale;
     this.title.scale.set(scale);
-    this.field.position.set((width - WIDTH * scale) / 2, (room - HEIGHT * scale) * (height > width ? UPRIGHT : 0.5));
+    this.middle = [(width - WIDTH * scale) / 2, (room - HEIGHT * scale) * (height > width ? UPRIGHT : 0.5)];
+    this.field.position.set(...this.middle);
     this.title.position.set(width / 2, this.field.y + 70 * scale);
   }
   tap(x: number, y: number): void {
@@ -133,7 +151,7 @@ export class Arena extends Container {
     this.waiting += 1;
     this.queue = this.queue.then(async () => {
       this.casting.clear();
-      for (const round of script.rounds) if (this.open) await this.round(round);
+      for (const [index, round] of script.rounds.entries()) if (this.open) await this.round(round, script.rounds.slice(index + 1));
       this.waiting -= 1;
     });
     return this.queue;
@@ -163,8 +181,15 @@ export class Arena extends Container {
   private update(): void {
     const seconds = Math.min(this.ticker.deltaMS / 1000, 0.1) * (this.waiting > 1 ? HURRY : 1);
     for (const view of this.fighters.values()) view.update(seconds);
+    this.shake(seconds);
     this.titleLeft = Math.max(0, this.titleLeft - seconds * 1000);
     this.title.alpha = Math.min(1, this.titleLeft / 250);
+  }
+  private shake(seconds: number): void {
+    if (this.shaking >= SHAKE.length * SHAKE_STEP) return;
+    this.shaking += seconds;
+    const off = SHAKE[Math.floor(this.shaking / SHAKE_STEP)] ?? 0;
+    this.field.position.set(this.middle[0] + off, this.middle[1] + off);
   }
   private say(words: string): void {
     this.title.text = words;
@@ -172,27 +197,35 @@ export class Arena extends Container {
   }
 
   /** Deeds of one round start together. The next round waits for all of them, and for the delay after the first to end. */
-  private async round(deeds: readonly Deed[]): Promise<void> {
-    const ends = deeds.map((deed) => this.deed(deed));
+  private async round(deeds: readonly Deed[], later: readonly (readonly Deed[])[]): Promise<void> {
+    const ends = deeds.map((deed) => this.deed(deed, deeds, spreads(deed, later)));
     const wait = (deeds.at(-1)?.delay ?? 0) / (this.waiting > 1 ? HURRY : 1);
     await Promise.all([...ends, Promise.race(ends).then(() => new Promise((done) => setTimeout(done, wait)))]);
   }
-  private async deed(deed: Deed): Promise<void> {
+  private async deed(deed: Deed, round: readonly Deed[], spread: boolean): Promise<void> {
     const [from, to] = [this.fighters.get(deed.from), this.fighters.get(deed.to)];
     if (deed.words) this.say(deed.words);
     const say = (words: string): void => this.say(words);
-    from?.tell(deed.source, say, to);
+    if (deed.source.cri || deed.target.cri) this.shaking = 0;
+    /** A skill on several comes as one cast, and then as one blow for each who is hit, told by the one who suffers it. */
+    const suffered = deed.source.skillEff ? this.casting.get(deed.to) : undefined;
+    from?.tell(suffered ? { ...deed.source, skillEff: null } : deed.source, say, to);
+    if (suffered) void from?.show(suffered);
     if (!from && typeof deed.source.skill === "string") say(deed.source.skill);
     if (from && to && deed.source.bullet) void this.shoot(String(deed.source.bullet), from, to);
-    const shown = this.castOf(deed);
-    const done = from ? this.act(from, deed.act, to) : Promise.resolve();
-    to?.tell(shown ? { ...deed.target, skillEff: null } : deed.target, say, from);
+    const cast = this.castOf(deed);
+    const shown = spread ? undefined : cast;
+    const miss = !spread && missed(deed, round, this.opening.guest, this.casting.has(deed.from));
+    const done = from ? this.act(from, deed, to) : Promise.resolve();
+    const dodged = miss && to?.alive ? this.dodge(to) : undefined;
+    to?.tell({ ...deed.target, ...(shown ? { skillEff: null } : {}), ...(miss ? { attackEff: null } : {}) }, say, from);
     if (shown) void to?.show(shown);
     /** Somebody else took a part of the blow. */
     const shared = dict(deed.target.hSh);
     if (shared.hp !== undefined) this.fighters.get(Number(shared.sid))?.tell({ hHp: shared.hp }, say, undefined);
     for (const one of deed.arrivals) void this.add(one).fade(0, 1, FADE);
     await done;
+    await dodged;
   }
   /** The picture of a skill on the one it reaches: with every hit, and once for a skill without damage. */
   private castOf({ from, act, source, target }: Deed): Effect | undefined {
@@ -203,25 +236,46 @@ export class Arena extends Container {
       const name = effect && sheetOf(effect.look);
       if (name) loadSheet(name).catch((error: unknown) => console.warn(String(error)));
     }
-    return target.skillEff || act === Act.magic ? this.casting.get(from) : undefined;
+    /** The other targets of a skill without blows are told beside its cast. */
+    const beside = act === Act.beside && !source.bullet;
+    if (!target.skillEff && act !== Act.magic && !beside) return undefined;
+    return this.casting.get(from) ?? (act === Act.magic ? medicineEffect(target) : undefined);
   }
-  private act(view: FighterView, act: number, other: FighterView | undefined): Promise<void> {
-    const aside = (): readonly [number, number] => {
-      const way = isOurs(view.fighter.place, this.opening.guest) ? STEP_ASIDE : -STEP_ASIDE;
-      return [view.x + way, view.y + way];
-    };
+  /** Away from the other side. */
+  private aside(view: FighterView): readonly [number, number] {
+    const way = isOurs(view.fighter.place, this.opening.guest) ? STEP_ASIDE : -STEP_ASIDE;
+    return [view.x + way, view.y + way];
+  }
+  private async dodge(view: FighterView, cool = false): Promise<void> {
+    if (cool) view.alpha = 0.3;
+    await view.glide(this.aside(view), Dodge.out);
+    await new Promise((done) => setTimeout(done, Dodge.wait * 1000));
+    await view.glide(view.home, Dodge.back);
+    view.alpha = 1;
+  }
+  private async rise(view: FighterView): Promise<void> {
+    view.gone = false;
+    view.visible = true;
+    await view.fade(Rising.from, Rising.to, Rising.seconds);
+    view.alpha = 1;
+    view.stand();
+  }
+  private act(view: FighterView, { act, source }: Deed, other: FighterView | undefined): Promise<void> {
+    /** The server tells points that come back as a blow at oneself, and an order whose target is gone as a blow at nobody. */
+    if (act === Act.attack && (!other || other === view) && !source.skill) { if (view.alive) view.stand(); return Promise.resolve(); }
     switch (act) {
+      case Act.stand: if (view.alive) view.stand(); return Promise.resolve();
       case Act.runFast: case Act.run: return this.approach(view, other, act === Act.run ? WALK : FAST);
       case Act.attack: case Act.hurt: case Act.magic: case Act.defend: case Act.dead: return view.play(act);
       case Act.recall: case Act.summon: return view.play(Act.magic);
       case Act.back: return view.runTo(...view.home, view.hp > 0 ? FAST : SHIFT);
-      case Act.turnBack: view.dir = this.homeDir(view.fighter.place); return Promise.resolve();
-      case Act.turnTo: if (other && other !== view) view.dir = facing(other.x - view.x, other.y - view.y, view.dir); return Promise.resolve();
+      case Act.turnBack: view.stand(); view.dir = this.homeDir(view.fighter.place); return Promise.resolve();
+      case Act.turnTo: view.stand(); if (other && other !== view) view.dir = facing(other.x - view.x, other.y - view.y, view.dir); return Promise.resolve();
       case Act.die: case Act.caught: case Act.escaped: case Act.recalled: void this.vanish(view); return Promise.resolve();
-      case Act.escape: return view.hp > 0 ? view.runTo(...aside(), WALK) : Promise.resolve();
-      case Act.dodge: case Act.dodgeCool: return view.runTo(...aside(), FAST);
-      case Act.defended: void view.runTo(...aside(), FAST); return Promise.resolve();
-      case Act.relive: view.gone = false; view.visible = true; void view.play(Act.stand); return view.fade(0.4, 1, FADE);
+      case Act.escape: return view.hp > 0 ? view.runTo(...this.aside(view), FLEE) : Promise.resolve();
+      case Act.dodge: case Act.dodgeCool: return this.dodge(view, act === Act.dodgeCool);
+      case Act.defended: void view.glide(this.aside(view), Dodge.out); return Promise.resolve();
+      case Act.relive: return this.rise(view);
       case Act.summoned: return view.fade(0, 1, FADE);
       case Act.position: return this.swap(view, other);
       default: return Promise.resolve();
@@ -234,7 +288,8 @@ export class Arena extends Container {
     one.settle(second.place, second.home);
     two.settle(first.place, first.home);
     this.fighters.set(second.place, one).set(first.place, two);
-    await Promise.all([one, two].map((view) => view.runTo(...view.home, FAST)));
+    const far = Math.hypot(one.x - two.x, one.y - two.y);
+    await Promise.all([one, two].map((view) => view.glide(view.home, far / SHIFT)));
     for (const view of [one, two]) view.dir = this.homeDir(view.fighter.place);
   }
   private async approach(view: FighterView, other: FighterView | undefined, speed: number): Promise<void> {

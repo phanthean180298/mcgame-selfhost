@@ -13,7 +13,7 @@ import { nextMedicine, nextSkill, type Field, type Row, type Tactics } from "./g
 import { idOf, looksOf, nameOf, skillPlaces, whyNotFight } from "./game/pets.ts";
 import type { Arena } from "./world/arena.ts";
 import type { Scene } from "./world/scene.ts";
-import { Action, anyEnemy, isOurs, lackFor, mayAim, NOBODY, type Deed, type Fighter, type Opening, type Order, type Script, type Skill, type Standing } from "./game/battle.ts";
+import { Action, anyEnemy, dict, isOurs, lackFor, mayAim, NOBODY, type Deed, type Fighter, type Opening, type Order, type Script, type Skill, type Standing } from "./game/battle.ts";
 import type { FightEvents, Learned, Session } from "./game/session.ts";
 
 /** The player has 25 seconds, as in the original; the server itself waits for 30. */
@@ -98,6 +98,7 @@ export class Fight implements FightEvents {
     if (!arena) return;
     this.rest();
     this.countDrinks(script);
+    this.tellCatch(script);
     arena.run(script).then(() => {
       if (this.arena !== arena) return undefined;
       if (script.ended) return this.finish(arena);
@@ -114,6 +115,7 @@ export class Fight implements FightEvents {
   private newRound(): void {
     this.orders = [];
     this.drinks = [];
+    this.arena?.settle();
     const [hero, pet] = [this.mine("hero"), this.mine("pet")];
     if (!hero && !pet) return;
     this.countDown(THINKING);
@@ -238,6 +240,16 @@ export class Fight implements FightEvents {
     for (const { place, target, thing } of this.drinks) if (deeds.some((deed) => worked(deed, place, target))) this.session.tookMedicine(thing);
     this.drinks = [];
   }
+  /** Only the one who threw is told how likely it was, in the words of the original. */
+  private tellCatch({ rounds }: Script): void {
+    for (const { source } of rounds.flat()) {
+      const failed = dict(source.catchF);
+      if (String(failed.cid) !== this.session.me) continue;
+      const rate = Math.floor(Number(failed.rate));
+      if (rate > 0) this.tell(`Bạn có ${rate}% xác suất bắt được pet này, tiếp tục cố gắng nào.`);
+      else if (rate === 0) this.tell(`Điểm bắt Pet của bạn là ${Math.floor(Number(failed.selfCatch))}, quá thấp nên không thể bắt Pet.`);
+    }
+  }
   private offerPets(): void {
     const { actor, session } = this;
     if (!actor) return;
@@ -271,6 +283,7 @@ export class Fight implements FightEvents {
       return;
     }
     if (isOurs(place, this.guest) || !other.alive) return;
+    if (aiming && other.about.level - CATCH_ABOVE >= numberOf(this.session.self, "level")) return this.tell("Pet cao hơn bạn 5 cấp, không thể bắt!");
     this.order({ tid: place, action: aiming ? Action.catch : Action.attack, id: NOBODY, level: NOBODY });
   }
   /** Someone to catch, as long as it is worth trying. */
@@ -395,6 +408,8 @@ export class Fight implements FightEvents {
     return icon ? `/art/icons/${icon}` : undefined;
   }
 }
+/** A creature this many levels above the player cannot be caught. */
+const CATCH_ABOVE = 5;
 /** Larger numbers carry the turn in their last four digits. */
 const LONG_STATE = 10_000_000;
 const SIGNS = ["rSp", "buffAdd", "buffColDel", "hHp", "hMp"] as const;

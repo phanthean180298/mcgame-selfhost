@@ -186,6 +186,13 @@ export class FighterView extends Actor {
     };
     this.moving = [...this.moving, { view, life: (length * times) / (sheet.rate || RUNG), age: 0, move }];
   }
+  /** Slides to a place without a step, as the original does for dodging and for changing places. */
+  glide([x, y]: readonly [number, number], seconds: number): Promise<void> {
+    const [left, top] = [this.x, this.y];
+    return new Promise((done) => {
+      this.moving = [...this.moving, { view: this.body, life: seconds, age: 0, move: (part) => { this.position.set(left + (x - left) * part, top + (y - top) * part); }, done }];
+    });
+  }
   /** Fades the figure in or out, and ends when it is done. */
   fade(from: number, to: number, seconds: number): Promise<void> {
     return new Promise((done) => {
