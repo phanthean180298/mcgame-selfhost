@@ -36,6 +36,7 @@ const (
 	gatherBagFull     = "Không nhận được vật phẩm, vui lòng kiểm tra túi tạm"
 
 	rodEquipType     = 1201
+	kitEquipType     = 1202
 	fishingVigorCost = 1
 	fishingShortest  = 5 * time.Second
 	fishingPause     = 500 * time.Millisecond
@@ -167,7 +168,7 @@ func (h *Handler) startFishing(ctx *rtmp.RPCContext, characterID int64, npc *mod
 	} else if !enough {
 		return ctx.Connection.SendCallback("onSystemSay", gatherSkillTooLow)
 	}
-	rod, rodTemplate, err := h.itemService.WornTool(ctx.Context, characterID, rodEquipType)
+	rod, rodTemplate, err := h.itemService.WornTool(ctx.Context, characterID, rodEquipType, kitEquipType)
 	if err != nil {
 		return err
 	}

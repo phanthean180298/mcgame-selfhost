@@ -1,5 +1,7 @@
 // Open-sourced by BaoLT
 
+// Giving materials to the guild store is closed for now (materialContribOpen) and is refused before anything is taken.
+// Before opening it, correct player.upsert_guild_warehouse_material as written in docs/memory/farm-life-skill.md.
 package guild
 
 import (
@@ -21,9 +23,14 @@ const (
 	guildMaterialSpecialTemplate = 2039
 	contribTypeDonate            = 1
 	guildWarehouseSIDBase        = 501
+	materialContribOpen          = false
+	materialContribClosed        = "Góp nguyên liệu vào kho bang đang tạm đóng"
 )
 
 func (h *Handler) ContribMaterial(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
+	if !materialContribOpen {
+		return 0, ctx.Connection.SendCallback("onSystemSay", materialContribClosed)
+	}
 	args = trimResponderArg(args)
 	characterID, err := currentCharacterID(ctx)
 	if err != nil {

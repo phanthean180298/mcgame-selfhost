@@ -186,7 +186,7 @@ func (h *Handler) giveProduct(ctx *rtmp.RPCContext, characterID int64, itemID in
 }
 
 func (h *Handler) checkProduct(ctx *rtmp.RPCContext, task *productTask) (gloveUse, string, error) {
-	glove, template, err := h.itemService.WornTool(ctx.Context, task.characterID, gloveEquipType)
+	glove, template, err := h.itemService.WornTool(ctx.Context, task.characterID, gloveEquipType, kitEquipType)
 	if err != nil {
 		return gloveUse{}, "", err
 	}
