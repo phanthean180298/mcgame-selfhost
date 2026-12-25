@@ -39,8 +39,6 @@ func newBountyService(t *testing.T) (*Service, *fakeBoards) {
 	return svc, boards
 }
 
-func noObjectives(int) []quest.Objective { return nil }
-
 func TestBounties_ATakenOneLeavesItsPlaceEmpty(t *testing.T) {
 	svc, _ := newBountyService(t)
 	ctx := context.Background()
@@ -48,7 +46,7 @@ func TestBounties_ATakenOneLeavesItsPlaceEmpty(t *testing.T) {
 	if err != nil || len(before) != boardPlaces {
 		t.Fatalf("board = %d places, %v", len(before), err)
 	}
-	qp, err := svc.TakeBounty(ctx, 1, 3, noObjectives)
+	qp, err := svc.TakeBounty(ctx, 1, 3)
 	if err != nil || int64(qp.QuestID) != before[3].Quest.ID {
 		t.Fatalf("took %+v, %v, want quest %d", qp, err, before[3].Quest.ID)
 	}
@@ -65,10 +63,10 @@ func TestBounties_ATakenOneLeavesItsPlaceEmpty(t *testing.T) {
 			t.Fatalf("place %d changed", place)
 		}
 	}
-	if _, err := svc.TakeBounty(ctx, 1, 3, noObjectives); !errors.Is(err, ErrBountyGone) {
+	if _, err := svc.TakeBounty(ctx, 1, 3); !errors.Is(err, ErrBountyGone) {
 		t.Fatalf("second take = %v", err)
 	}
-	if _, err := svc.TakeBounty(ctx, 1, boardPlaces, noObjectives); !errors.Is(err, ErrBountyGone) {
+	if _, err := svc.TakeBounty(ctx, 1, boardPlaces); !errors.Is(err, ErrBountyGone) {
 		t.Fatalf("take beyond the board = %v", err)
 	}
 }
@@ -80,7 +78,7 @@ func TestBounties_ColorStaysWithTheTakenQuest(t *testing.T) {
 		t.Fatal(err)
 	}
 	boards.board.Offers[0].Color = 4
-	qp, err := svc.TakeBounty(ctx, 1, 0, noObjectives)
+	qp, err := svc.TakeBounty(ctx, 1, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -110,5 +108,15 @@ func TestMixedColor_StaysInRange(t *testing.T) {
 		if color := mixedColor(); color < 0 || color >= len(predef.CallboardAwardNum) {
 			t.Fatalf("color %d", color)
 		}
+	}
+}
+
+func TestTokenOf_OnlyForBountiesThatPromiseOne(t *testing.T) {
+	with := &models.QuestTemplate{ID: 5, Type: predef.QuestTypeCallboard, AScriptText: "2 materials and a token"}
+	if awards := tokenOf(with); len(awards) != 1 || int(awards[0].ItemID) != bountyToken || int(awards[0].Num) != 1 {
+		t.Fatalf("awards = %+v", awards)
+	}
+	if tokenOf(&models.QuestTemplate{ID: 6, Type: predef.QuestTypeCallboard}) != nil || tokenOf(&models.QuestTemplate{ID: 7, Type: predef.QuestTypeLoop, AScriptText: "x"}) != nil {
+		t.Fatal("a token without a promise")
 	}
 }

@@ -1,7 +1,8 @@
 .bounties .bounty-list { overflow-y: auto; padding: 2px; }
-.bounties .bounty-list > button { display: block; width: 100%; padding: 2px 4px; border: 0; background: none; color: var(--name, #fff); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.bounties .bounty-list > button { display: block; width: 100%; padding: 2px 4px; border: 0; background: none; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
 .bounties .bounty-list > button:hover, .bounties .bounty-list > button:focus-visible { background: rgb(255 255 255 / 12%); }
 .bounties .bounty-list > button[aria-pressed="true"] { background: rgb(255 255 255 / 22%); }
 .bounties .bounty-flag { padding: 0; border: 0; background: none; cursor: pointer; }
 .bounties .bounty-flag > img { display: block; width: 29px; height: 29px; }
 .bounties .bounty-flag:hover { filter: brightness(1.2); }
+:where(.bounties .bounty-list > button) { color: #fff; }

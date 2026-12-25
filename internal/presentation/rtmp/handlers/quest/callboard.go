@@ -33,7 +33,7 @@ func (h *Handler) TakeCBQuest(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	if err != nil {
 		return nil, pkgerrors.ErrInvalidArgs
 	}
-	qp, err := h.questService.TakeBounty(ctx.Context, characterID, place, h.getDefaultObjectives)
+	qp, err := h.questService.TakeBounty(ctx.Context, characterID, place)
 	if err != nil {
 		h.logger.Warn("Bounty not taken", zap.Int64("character_id", characterID), zap.Int("place", place), zap.Error(err))
 		return map[string]interface{}{"f": false, "info": bountyWords(err)}, nil

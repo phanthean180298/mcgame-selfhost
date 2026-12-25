@@ -3,6 +3,8 @@
 // places never shift. The color of a bounty multiplies its experience and money.
 // The original does not tell the color of the daily bounties nor the odds of the plain banner:
 // the daily ones are white, and mixedColors is provisional (docs/memory/missing-original-numbers.md).
+// Most bounties promise a bounty token and two random materials in their text only. The token is given;
+// the materials are left out, because neither their list nor their odds are known.
 package quest
 
 import (
@@ -26,6 +28,8 @@ const (
 	boardPlaces  = 10
 	mixedBanner  = 0
 	maxOwnQuests = 25
+	bountyToken  = 1407
+	itemTable    = 29
 )
 
 var (
@@ -101,7 +105,7 @@ func (s *Service) RefreshBounties(ctx context.Context, charID int64, banner int)
 	return used, s.bountyLines(fresh), nil
 }
 
-func (s *Service) TakeBounty(ctx context.Context, charID int64, place int, objectives func(questID int) []quest.Objective) (*quest.QuestProgress, error) {
+func (s *Service) TakeBounty(ctx context.Context, charID int64, place int) (*quest.QuestProgress, error) {
 	if s.bountyBoards == nil {
 		return nil, pkgerrors.ErrSystemError
 	}
@@ -131,7 +135,7 @@ func (s *Service) TakeBounty(ctx context.Context, charID int64, place int, objec
 		return nil, err
 	}
 	s.forgetFinishedBounty(ctx, charID, offer.QuestID)
-	qp, err := s.AcceptQuest(ctx, charID, offer.QuestID, objectives(offer.QuestID))
+	qp, err := s.AcceptQuest(ctx, charID, offer.QuestID, s.GetInitialObjectives(offer.QuestID))
 	if err != nil {
 		if undo := s.bountyBoards.Save(ctx, charID, board); undo != nil {
 			s.logger.Error("Failed to hang a bounty up again", zap.Int64("character_id", charID), zap.Int("quest_id", offer.QuestID), zap.Error(undo))
@@ -258,4 +262,11 @@ func (s *Service) forgetFinishedBounty(ctx context.Context, charID int64, questI
 	if err := s.questRepo.Delete(ctx, old.ID); err != nil {
 		s.logger.Warn("Failed to clear a finished bounty", zap.Int64("character_id", charID), zap.Int("quest_id", questID), zap.Error(err))
 	}
+}
+
+func tokenOf(tpl *models.QuestTemplate) []*models.QuestAwardTemplate {
+	if tpl == nil || int(tpl.Type) != predef.QuestTypeCallboard || tpl.AScriptText == "" {
+		return nil
+	}
+	return []*models.QuestAwardTemplate{{ItemID: bountyToken, Type: itemTable, Kind: 1, Num: 1, B: 1, Qid: float64(tpl.ID)}}
 }

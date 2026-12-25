@@ -47,6 +47,7 @@ Danh sách theo tính năng: `night-2026-12-24-estimates.md`. Bỏ số thì tí
 - Hai chữ gốc không khớp nhau: Thổ Tân Ma Hoàn (2684) ghi 1000 x cấp, công thức chế (2657) ghi 100 x cấp. Đang dùng 100.
 
 - Số lỗ, nguyên tố, linh hồn của trang bị mới: bản gốc chỉ ghi "ngẫu nhiên" (0 đến 4 lỗ, 6 nguyên tố, 8 loại linh hồn). Đang chia đều.
+- Nhiệm vụ treo thưởng: 553 nhiệm vụ ghi "2 nguyên liệu trang bị ngẫu nhiên và 1 Lệnh Bài Treo Thưởng". Đang trả Lệnh Bài, **để trống 2 nguyên liệu** vì không có danh sách và tỉ lệ theo màu.
 - Nhiệm vụ treo thưởng: bản gốc không ghi màu của 10 nhiệm vụ mỗi ngày, đang để trắng. Lệnh kỳ thường (731) ra màu theo tỉ lệ tạm 40/30/20/8/2 (trắng, xanh, lam, tím, cam), vì giá 60 vàng nằm giữa lệnh kỳ xanh 50 và lam 90.
 - Tiền tố của cánh trong túi chọn cánh (3376, 3377, 3846): túi chỉ ghi màu. Đang chia đều 5 tiền tố.
 

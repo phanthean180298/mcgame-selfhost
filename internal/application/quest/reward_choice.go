@@ -22,8 +22,8 @@ func (s *Service) awardsOf(questID int, chosen int64) ([]*models.QuestAwardTempl
 	if s.gameDataManager == nil {
 		return nil, nil
 	}
-	awards := s.gameDataManager.GetQuestAwards(questID)
 	tpl := s.gameDataManager.GetQuest(questID)
+	awards := withBonus(s.gameDataManager.GetQuestAwards(questID), tokenOf(tpl))
 	if !rewardChoiceOpen || tpl == nil || int(tpl.At) != awardOneOfAll || len(awards) == 0 {
 		return awards, nil
 	}
