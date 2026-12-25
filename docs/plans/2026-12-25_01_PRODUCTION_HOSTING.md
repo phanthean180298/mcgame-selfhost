@@ -55,19 +55,20 @@ Khi nào lên cỡ tiếp theo (một dấu hiệu là đủ):
 
 Giới hạn người chơi `global_max_players` đang là 1.500. Khi mở lần đầu nên đặt 200, rồi tăng sau khi đo trên máy thật.
 
-### Mục tiêu của Phan: tối đa khoảng 3.000 người, chia kênh
+### Mục tiêu của Phan: 3.000 người mỗi ngày, tối đa 1.000 người cùng lúc
 
-Hỏi ngày 25/12/2026. Tôi hiểu là 3.000 người **cùng lúc**.
+Phan chốt ngày 25/12/2026.
 
-- **Máy:** vẫn là Advance-1 (6 nhân thật, 32 GB), khoảng 4,4 triệu đ mỗi tháng cả gói. Suy từ lần đo 1.600 người dùng 1,13 nhân: 3.000 người cần khoảng 2 đến 4 nhân, tùy mức chen nhau trên một bản đồ. Đây là ước tính, chưa đo.
-- **Lưu lượng:** nếu trung bình 1.500 người trực tuyến, khoảng 12 TB mỗi tháng theo mức 3 KB mỗi giây. Phải hỏi OVH điều khoản lưu lượng của máy riêng ở Singapore trước khi thuê.
-- **Nếu 3.000 là số người chơi trong ngày**, lúc đông nhất thường chỉ là một phần, giả định 10 đến 20%, tức 300 đến 600 người. Khi đó VPS-4 là đủ, khoảng 634.000 đ.
+- **Máy:** OVH VPS-4 (8 nhân, 24 GB), cả gói khoảng 634.000 đ mỗi tháng. Lần đo 1.000 người dùng 0,59 nhân của máy Mac và 259 MB, nên 8 nhân ảo còn dư nhiều, kể cả khi mỗi nhân yếu hơn vài lần. Vẫn phải đo lại trên máy thuê.
+- **Lưu lượng là chỗ sát nhất.** 3.000 người, mỗi người 2 giờ một ngày: khoảng 2 TB mỗi tháng. Mỗi người 3 giờ: khoảng 3 TB, vừa hết hạn mức. Hết hạn mức thì còn 10 Mbps, chỉ đủ cho khoảng 400 người cùng lúc theo mức 3 KB mỗi giây.
+- **Nếu vượt 3 TB:** nén dữ liệu WebSocket trước, hoặc chuyển sang DigitalOcean 8 nhân, 16 GB: 96 USD (2.504.000 đ), kèm 6.000 GiB.
+- Máy riêng khoảng 4,4 triệu đ chưa cần ở mức này.
 
 **Nhiều kênh không làm tăng tiền máy.** Các kênh chạy chung một server và một database; thêm kênh là thêm một dòng cấu hình. Người khác kênh không thấy nhau, nên server gửi ít bước đi hơn và nhẹ hơn khi đông. Ví dụ 300 người đứng ở một bản đồ: mỗi bước gửi cho 299 người; chia 3 kênh còn 99. Chat thế giới vẫn gửi cho mọi kênh.
 
 - Hiện có 3 kênh, mỗi kênh ghi tối đa 1.000 người. Con số này đang chỉ gửi cho client xem, chưa thấy chỗ nào trong server chặn khi đầy.
 - Tiền chỉ tăng nếu mỗi kênh chạy thành một server riêng. Không nên làm lúc này: phần liên lạc giữa các server đã bị gỡ khỏi mã, nên chat, bang hội và chống đăng nhập trùng giữa các kênh sẽ phải viết lại.
-- Trước khi nhận 3.000 người phải nâng: `global_max_players` (1.500), `GAME_RTMP_MAX_CONNECTIONS` (1.000), mức CPU của container server (2 nhân), và thử tải tới 3.000 bot chia 3 kênh.
+- Trước khi nhận 1.000 người cùng lúc: đặt `global_max_players` 1.000, nâng `GAME_RTMP_MAX_CONNECTIONS` lên trên 1.000 (đang đúng 1.000, không còn chỗ dư), nâng mức CPU của container server (đang 2 nhân) lên 4, và thử tải tới 1.200 bot chia 3 kênh.
 
 ## 3. Cổng và giao thức (đọc từ mã hôm nay)
 
@@ -213,7 +214,7 @@ Mục đích: biết máy thuê chịu bao nhiêu người và mỗi người t�
 
 - **Khi nào:** sau bước 7, trên chính VPS-2, trước khi có người chơi thật.
 - **Cách làm:** dùng bộ `docker/loadtest` có sẵn, chạy tách khỏi game thật. Bot chỉ chịu nối vào chính máy đó, nên chạy ngay trên VPS. Bot tranh CPU với server, nên kết quả thấp hơn thực tế một chút.
-- **Các mức:** 100, 200, 400, 800 bot, mỗi mức 3 phút. Dừng khi 99% lệnh vượt 200 ms hoặc có người bị rớt.
+- **Các mức:** 100, 200, 400, 800, 1.200 bot, mỗi mức 3 phút (từ 800 trở lên chạy trên VPS-4). Dừng khi 99% lệnh vượt 200 ms hoặc có người bị rớt.
 - **Ghi lại:** CPU, RAM, độ trễ, số byte mỗi bot.
 - **Cần sửa trước:** bot phải đi được qua `/remote`, vì hiện chỉ đo `/play`.
 - **Còn nợ:** lần chạy bền 12 giờ ngày 23/12 dừng sau 2 giờ.
