@@ -5,19 +5,24 @@ import { facing, type Point } from "./ground.ts";
 import { loadSheet, type Sheet } from "./sheet.ts";
 import { sheetOf } from "./look.ts";
 
-const STAND = 0;
+export const STAND = 0;
 const RUN = 1;
+const FALLEN = 4;
 /** The original moves 10 dots every 40 ms. */
 export const SPEED = 250;
 /** The original writes every name in yellow, 10 dots under the feet. */
 const NAME_DOWN = 10;
 const NAME_COLOR = "#ffff00";
+/** How long an action lasts when its pictures are missing or late. */
+const NO_PICTURE_WAIT = 0.4;
 const matrix = new Matrix();
 
 export class Actor extends Container {
-  private readonly body = new Container();
+  protected readonly body = new Container();
   private readonly tag: Text;
-  private sheet: Sheet | undefined;
+  protected sheet: Sheet | undefined;
+  private speed = SPEED;
+  private onPlayed: (() => void) | undefined;
   private route: readonly Point[] = [];
   private action = STAND;
   private clock = Math.random() * 1000;
@@ -34,7 +39,32 @@ export class Actor extends Container {
     this.tag.y = NAME_DOWN;
     this.addChild(new Graphics().ellipse(0, 0, 24, 9).fill({ color: "#000000", alpha: 0.28 }), this.body, this.tag);
     const name = sheetOf(about.look);
-    if (name) loadSheet(name).then((sheet) => { this.sheet = sheet; this.draw(true); }, (error: unknown) => console.warn(String(error)));
+    if (name) loadSheet(name).then((sheet) => { this.sheet = sheet; this.draw(true); this.dressed(); }, (error: unknown) => console.warn(String(error)));
+  }
+
+  /** Runs when the pictures are there. */
+  protected dressed(): void { /* nobody waits for it on a map */ }
+  /** Plays an action once. A fallen fighter stays down, everybody else stands again. */
+  play(action: number): Promise<void> {
+    this.route = [];
+    this.stopPlaying();
+    this.action = action;
+    this.clock = 0;
+    return new Promise((done) => { this.onPlayed = done; });
+  }
+  /** Runs straight to a place, for fights. */
+  runTo(x: number, y: number, speed: number): Promise<void> {
+    this.stopPlaying();
+    this.speed = speed;
+    return new Promise((done) => {
+      this.onArrive = () => { this.onArrive = () => undefined; done(); };
+      this.go([[x, y]]);
+    });
+  }
+  private stopPlaying(): void {
+    const { onPlayed } = this;
+    this.onPlayed = undefined;
+    onPlayed?.();
   }
 
   get walking(): boolean { return this.route.length > 0; }
@@ -50,7 +80,8 @@ export class Actor extends Container {
 
   update(seconds: number): void {
     this.clock += seconds;
-    if (this.route.length > 0) this.step(seconds * SPEED);
+    if (this.onPlayed && !this.sheet && this.clock > NO_PICTURE_WAIT) this.stopPlaying();
+    if (this.route.length > 0) this.step(seconds * this.speed);
     this.zIndex = this.y;
     this.draw(false);
   }
@@ -78,7 +109,13 @@ export class Actor extends Container {
     const { sheet } = this;
     if (!sheet) return;
     const [first, count] = sheet.parts[`${this.dir}-${this.action}`] ?? sheet.parts[`${this.dir}-${STAND}`] ?? [0, 1];
-    const frame = first + (Math.floor(this.clock * sheet.rate) % Math.max(count, 1));
+    const passed = Math.floor(this.clock * sheet.rate);
+    const once = this.onPlayed !== undefined || this.action === FALLEN;
+    const frame = first + (once ? Math.min(passed, count - 1) : passed % Math.max(count, 1));
+    if (this.onPlayed && passed >= count) {
+      if (this.action !== FALLEN) this.action = STAND;
+      this.stopPlaying();
+    }
     const key = String(frame);
     if (!fresh && key === this.drawn) return;
     this.drawn = key;

@@ -6,8 +6,11 @@ Bắt đầu ngày 25/12/2026 theo yêu cầu của Phan: làm theo cách của 
 
 - Đã viết: kết nối, đăng nhập, tự chọn kênh, chọn nhân vật, bản đồ, đi lại, cổng chuyển bản đồ, người chơi khác và NPC.
 - Đã kiểm tra (25/12, admin2, Chrome ẩn, bản đóng gói): đăng nhập, vào Vân Đài, đi vòng vật cản, qua cổng sang Thiện Tĩnh Địa. Chưa thử trên điện thoại và chưa thử với nhiều người chơi cùng lúc.
-- Chưa có: trận đánh, quái, các bảng chức năng, tạo nhân vật, trang bị trên người, thú cưỡi, bay, bộ hình cho điện thoại.
-- Client chưa gửi `cbom` và `cb`, nên đi lại không gặp trận ngẫu nhiên. Mở lại khi có màn đánh.
+- Trận đánh (25/12, thử hai trận thật với admin2 ở Thiện Tĩnh Địa): gặp quái khi đi, đánh thường, dùng chiêu, tự động, thắng, nhận thưởng. Đã viết nhưng chưa thử với server: pet cùng đánh, bắt pet, bỏ chạy, thua và hồi sinh, trùm trên bản đồ, đánh theo nhóm, đánh với người.
+- Thiếu dữ liệu: cả 4.914 dòng của `data.data_tbl_skill` có mã hiệu ứng bằng 0, nên mọi chiêu chỉ hiện vệt đánh thường. Bản gốc còn 328 hình hiệu ứng (`effect/EFF_PLAYER_*`) nhưng không có gì cho biết hình nào của chiêu nào.
+- Trong trận, server gửi mã hình của Test160 khác với mã trên bản đồ. Client dùng hình trên bản đồ, như bản gốc.
+- Chưa có: bấm NPC (cần cho NPC 1287 đưa vào Vân Đài), các bảng chức năng, tạo nhân vật, trang bị trên người, thú cưỡi, bay, bộ hình cho điện thoại.
+- Client gửi `cbom` sau mỗi 100 điểm đường đi, tối đa mỗi giây một lần. Chưa gửi `cb`.
 
 ## Ba thư mục client
 
@@ -27,6 +30,7 @@ Bắt đầu ngày 25/12/2026 theo yêu cầu của Phan: làm theo cách của 
 | `src/game/` | Trạng thái và lệnh theo chức năng. Không dùng PixiJS hay HTML |
 | `src/world/` | Bản đồ, nhân vật, hiệu ứng. Chỉ chỗ này dùng PixiJS |
 | `src/ui/` | Các bảng, nút, chữ bằng HTML và CSS. Không dùng PixiJS |
+| `src/fight.ts` | Nối ba phần trên trong một trận: hỏi lệnh, gửi, diễn lại lượt, báo phần thưởng |
 | `tests/` | Test nhỏ, không cần server |
 
 Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh và dữ liệu), `src/ui/bag.ts` và phần CSS của nó. Chỉ tải mã của bảng khi người chơi mở bảng (`import()`).
@@ -64,6 +68,7 @@ Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh v
 ## Dạng file đã ghép
 
 - `art/sheets/<tên>.json`: `rate`, `foot` (điểm chân), `parts["hướng-động tác"] = [khung đầu, số khung]`, `pictures = [tấm, x, y, rộng, cao]`, `frames = [[hình, a, b, c, d, tx, ty, độ rõ]]`.
-- Hướng: 0 xuống, 2 phải, 4 lên, 6 trái. Động tác: 0 đứng, 1 chạy.
+- Hướng: 0 xuống, 2 phải, 4 lên, 6 trái. Động tác: 0 đứng, 1 chạy, 3 đánh, 4 ngã, 5 trúng đòn, 6 thủ, 7 dùng chiêu.
+- `art/data/skills.json`: `[tên, icon, loại, kiểu mục tiêu, mana]`; `art/data/states.json`: `[tên, icon]`.
 - `art/maps/<id>.json`, `.jpg`, và `.bin`: vùng đi được, nén zlib, mỗi điểm một bit, 1 là đi được. Bề rộng một dòng lấy ở `ground[0]`, có thể khác bề rộng bản đồ.
 - Tên file hình: xem [resource-hash-workflow.md](resource-hash-workflow.md).

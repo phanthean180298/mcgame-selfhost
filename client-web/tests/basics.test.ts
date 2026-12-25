@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, test } from "vitest";
+import { anyEnemy, mayAim, openingOf, scriptOf } from "../src/game/battle.ts";
 import { bestLine } from "../src/game/session.ts";
 import { md5 } from "../src/net/md5.ts";
 import { sheetOf } from "../src/world/look.ts";
@@ -62,5 +63,28 @@ test("packed pictures never overlap and stay on their sheet", () => {
       const b = spots[one + 1 + rest]!;
       expect(a.page !== b.page || a.x + size.width <= b.x || b.x + other.width <= a.x || a.y + size.height <= b.y || b.y + other.height <= a.y).toBe(true);
     });
+  });
+});
+
+const fighter = (place: number, type: number, more: object = {}): object => ({ battleId: place, type, id: String(place), name: "x", resCode: "2060100000004", hp: 5, hpMax: 5, ...more });
+describe("fights", () => {
+  test("the opening keeps hero, pet and creature, and drops what is unknown", () => {
+    const { fighters, guest } = openingOf({ guest: false, cList: { 0: fighter(0, 12, { bossFlag: "1" }), 10: fighter(10, 2), 15: fighter(15, 39, { cid: 10 }), 3: fighter(3, 99) } } as never);
+    expect(fighters.map(({ kind, boss }) => `${kind}${boss ? "!" : ""}`)).toEqual(["creature!", "hero", "pet"]);
+    expect(guest).toBe(false);
+  });
+  test("the end mark is told apart from the deeds before it", () => {
+    const script = scriptOf([[{ sid: 10, tid: 0, bid: 3, delay: 400, sSObj: {}, tSObj: { hHp: 2 } }], [{ end: true, type: 0, result: 1 }]] as never);
+    expect(script.ended).toBe(true);
+    expect(script.rounds).toHaveLength(1);
+    expect(script.rounds[0]![0]).toMatchObject({ from: 10, to: 0, act: 3, delay: 400, target: { hHp: 2 } });
+  });
+  test("skills aim only at whom their target type allows", () => {
+    const all = openingOf({ cList: [fighter(0, 12, { bossFlag: 2 }), fighter(5, 12), fighter(10, 2), fighter(15, 39, { cid: 10 })] } as never).fighters.map((about) => ({ about, alive: true }));
+    const aims = (target: number): readonly number[] => all.filter((other) => mayAim(target, all[2]!.about, other, false)).map(({ about }) => about.place);
+    expect([1, 3, 4, 7, 8, 11].map(aims)).toEqual([[10], [15], [0, 5], [5], [10, 15], [0, 5, 10, 15]]);
+    expect(anyEnemy(all, false)).toBe(5);
+    expect(anyEnemy(all.map((one) => ({ ...one, alive: one.about.place !== 5 })), false)).toBe(0);
+    expect(anyEnemy(all, true)).toBe(15);
   });
 });

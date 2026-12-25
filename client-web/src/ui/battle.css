@@ -1,0 +1,27 @@
+/* The order bar of a fight. Colours and sizes come from values.css. */
+#ui > .battle-bar { position: absolute; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); translate: -50% 0; display: grid; justify-items: center; gap: var(--gap); max-width: calc(100vw - 16px); }
+.battle-bar .hint { padding: 2px 12px; border-radius: var(--r-box); background: var(--well); color: var(--words-title); }
+.battle-bar .hint:empty { visibility: hidden; }
+.battle-bar .skills { display: flex; gap: 6px; max-width: 100%; padding: 4px 4px 20px; overflow-x: auto; scrollbar-width: thin; }
+.battle-bar .slot { flex: none; padding: 0; }
+.battle-bar .slot:disabled { filter: grayscale(1) brightness(0.7); }
+.battle-bar .slot[aria-pressed="true"] { --q: var(--words-title); }
+.battle-bar .slot small { position: absolute; left: 50%; top: 100%; translate: -50% 1px; max-width: 58px; overflow: hidden; color: #fff; font-size: 12px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 0 2px #000, 0 1px 2px #000; }
+.row, .battle-bar .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); }
+.battle-bar .actions:empty { display: none; }
+.battle-bar .btn[aria-pressed="true"] { background: var(--tab-on); color: var(--words-tab); text-shadow: none; }
+#ui > .clock { position: absolute; top: calc(44px + env(safe-area-inset-top)); left: 50%; translate: -50% 0; color: var(--words-title); font-size: 44px; font-weight: 900; line-height: 1; text-shadow: 0 0 4px #000, 0 2px 3px #000; pointer-events: none; }
+#ui > .clock.last { color: var(--bad); }
+.revive { width: min(380px, calc(100vw - 24px)); }
+.revive p { margin: 6px 0 14px; text-align: center; }
+/* A phone on its side: everything in one row, so the fighters stay in sight. */
+@media (max-height: 480px) {
+  #ui > .battle-bar { display: flex; align-items: end; width: max-content; bottom: 4px; }
+  .battle-bar .hint { position: absolute; bottom: calc(100% + 2px); left: 50%; translate: -50% 0; white-space: nowrap; }
+  .battle-bar .skills { flex: 0 1 auto; min-width: 0; padding: 2px 2px 0; }
+  .battle-bar .row { flex: none; }
+  .battle-bar .slot small { display: none; }
+  .battle-bar .row, .battle-bar .actions { flex-wrap: nowrap; gap: 6px; }
+  .battle-bar .btn { padding: 0 10px; white-space: nowrap; }
+  #ui > .clock { top: 4px; font-size: 30px; }
+}

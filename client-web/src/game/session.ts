@@ -1,12 +1,14 @@
 /** Signs in, picks a line and a character, and turns what the server says about the map into plain events. */
 import { Channel, type Value } from "../net/channel.ts";
 import { md5 } from "../net/md5.ts";
+import { dict, listOf, openingOf, scriptOf, type Dict, type Opening, type Order, type Script } from "./battle.ts";
 
 /** Proof of the program version, the same fixed text for everyone. */
 const VERSION_PROOF = "d1689447018802dbd2879d29e888eae2";
 const STAY_AWAKE = 20_000;
+const PET_PLACES = 15;
+const OUR_SIDE = 0;
 
-type Dict = Readonly<Record<string, Value>>;
 export interface Hero { readonly id: number; readonly name: string; readonly level: number; readonly portrait: string; readonly leaving: boolean }
 export interface Someone { readonly id: string; readonly name: string; readonly look: string; readonly x: number; readonly y: number; readonly dir: number; readonly level?: number }
 export type Route = readonly (readonly [number, number])[];
@@ -14,14 +16,18 @@ export interface MapEvents {
   enter(map: number, x: number, y: number): void;
   people(all: readonly Someone[]): void;
   npcs(all: readonly Someone[]): void;
+  bosses(all: readonly Someone[]): void;
   leave(id: string): void;
   walk(id: string, x: number, y: number, route: Route): void;
   place(id: string, x: number, y: number): void;
   lost(): void;
 }
+export interface FightEvents { start(opening: Opening): void; script(script: Script): void }
+export interface Learned { readonly id: number; readonly level: number }
+/** What one fight brought. */
+export interface Prize { readonly won: boolean; readonly exp: number; readonly money: number; readonly things: number }
 interface Line { readonly id: number; readonly clients: number; readonly max: number; readonly status: number; readonly auction: boolean; readonly guild: boolean }
 
-const dict = (value: Value | undefined): Dict => (value && typeof value === "object" && !Array.isArray(value) ? (value as Dict) : {});
 const someone = (value: Value, id: string): Someone => {
   const about = dict(value);
   return {
@@ -29,6 +35,9 @@ const someone = (value: Value, id: string): Someone => {
     dir: Number(about.posDir ?? 0), level: about.level === undefined ? undefined : Number(about.level),
   };
 };
+const learnedOf = (all: Value | undefined): readonly Learned[] => listOf(all).map(dict).map(({ skillId, sid, level }) => ({ id: Number(skillId ?? sid), level: Number(level ?? 1) }));
+/** A pet keeps its skills in numbered places: 0 is empty and -1 is closed. */
+const petSkillsOf = (pet: Dict): readonly Learned[] => Array.from({ length: PET_PLACES }, (_, index) => Number(pet[`skill${index + 1}`] ?? 0)).filter((id) => id > 0).map((id) => ({ id, level: 1 }));
 /** Guild and auction lines are for other uses, and a full line refuses people. */
 export function bestLine(lines: readonly Line[]): Line | undefined {
   return lines.filter((line) => !line.auction && !line.guild && line.clients < line.max).sort((one, two) => one.clients - two.clients)[0];
@@ -36,6 +45,10 @@ export function bestLine(lines: readonly Line[]): Line | undefined {
 
 export class Session {
   me = "";
+  /** Skills of the character, in the order the server keeps them. */
+  learned: readonly Learned[] = [];
+  /** Skills of the pet that fights along. */
+  petLearned: readonly Learned[] = [];
   private constructor(private readonly line: Channel, readonly heroes: readonly Hero[]) {}
 
   static async signIn(user: string, pass: string): Promise<Session> {
@@ -61,7 +74,7 @@ export class Session {
     }));
   }
 
-  async enter(hero: Hero, events: MapEvents): Promise<void> {
+  async enter(hero: Hero, events: MapEvents, fights: FightEvents): Promise<void> {
     const { line } = this;
     this.me = String(hero.id);
     const ask = (): void => ["createNpcs", "createBoss", "createChars", "createGuildBuildings"].forEach((call) => line.send(call));
@@ -72,6 +85,10 @@ export class Session {
     line.on("onCreateChars", (all) => events.people(Object.entries(dict(all)).map(([id, value]) => someone(value, id))));
     line.on("onScenePlayerEntered", (value) => events.people([someone(value!, String(dict(value).id))]));
     line.on("onCreateNpcs", (all) => events.npcs(Object.entries(dict(all)).map(([id, value]) => someone(value, `npc${id}`))));
+    line.on("onCreateBoss", (all) => events.bosses(Object.entries(dict(all)).map(([id, value]) => someone(value, `boss${id}`))));
+    line.on("onBattleStart", (value) => fights.start(openingOf(value!)));
+    line.on("onBattlePlayList", (value) => fights.script(scriptOf(value!)));
+    line.on("onSkillUpdate", (all) => { this.learned = learnedOf(all); });
     line.on("onCharLeaveScene", (id) => events.leave(String(id)));
     line.on("onCR", (value) => {
       const { id, x, y, route } = dict(value);
@@ -89,7 +106,9 @@ export class Session {
     line.onClose = () => { clearInterval(awake); events.lost(); };
     const chosen = line.next("onChooseCharactor");
     line.send("chooseCharactor", hero.id);
-    await chosen;
+    const about = dict((await chosen)[0]);
+    this.learned = learnedOf(about.s);
+    this.petLearned = petSkillsOf(dict(about.activePetObject));
     const entered = line.next("onSceneLogin");
     const placed = line.next("onCreateCharactor");
     placed.catch(() => undefined);
@@ -102,5 +121,15 @@ export class Session {
 
   startWalk(x: number, y: number, route: Route): void { this.line.send("udcr", { id: Number(this.me), route, x, y }); }
   endWalk(x: number, y: number, dir: number): void { this.line.send("udcp", x, y, x, y, dir, null); }
+  /** Asks whether a monster waits here. The server decides, and starts the fight by itself. */
+  lookForMonsters(x: number, y: number): void { this.line.send("cbom", x, y); }
+  clickBoss(id: string): Promise<Value> { return this.line.ask("clickBoss", Number(id.replace("boss", ""))); }
+  order(orders: readonly Order[]): Promise<Value> { return this.line.ask("battleUpdateCmd", orders as unknown as Value); }
+  async endFight(): Promise<Prize> {
+    const rewards = dict(dict(await this.line.ask("battlePlayEnd")).rewards);
+    return { won: Number(rewards.winner) === OUR_SIDE, exp: Number(rewards.exp ?? 0), money: Number(rewards.money ?? 0), things: listOf(rewards.items).length + listOf(rewards.pets).length };
+  }
+  revive(): Promise<Value> { return this.line.ask("reliveUseItem"); }
+  goSafe(): Promise<Value> { return this.line.ask("toSafe"); }
   useGate(id: number): Promise<Value> { return this.line.ask("sceneChange", id); }
 }

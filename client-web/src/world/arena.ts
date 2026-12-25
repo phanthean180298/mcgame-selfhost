@@ -1,0 +1,186 @@
+/** The stage of a fight: two sides on 20 places over the darkened map, and the rounds played one after the other. */
+import { Container, Graphics, Sprite, Text, type Ticker } from "pixi.js";
+import { isOurs, type Deed, type Fighter, type Opening, type Script, type Standing } from "../game/battle.ts";
+import { FighterView } from "./fighter.ts";
+import { facing } from "./ground.ts";
+import { sheetOf } from "./look.ts";
+import { loadSheet } from "./sheet.ts";
+
+const [WIDTH, HEIGHT] = [900, 570];
+const BIGGEST = 1.5;
+/** On a screen this low the order bar gets its own strip below the fighters. */
+const LOW = 480;
+const BAR_ROOM = 60;
+/** The places of the original, in dots of its 900 by 570 stage: the other side first, then ours. */
+export const PLACES: readonly (readonly [number, number])[] = [
+  [225, 245], [282, 187], [168, 302], [347, 133], [111, 359], [306, 283], [364, 225], [249, 347], [431, 166], [184, 410],
+  [685, 406], [628, 458], [744, 347], [567, 518], [810, 292], [602, 370], [546, 424], [663, 313], [491, 474], [728, 259],
+];
+const FAST = 1250;
+const WALK = 225;
+const SHIFT = 375;
+const CLOSE = 60;
+const STEP_ASIDE = 30;
+const FADE = 1;
+const TITLE_TIME = 1000;
+const HURRY = 3;
+/** What a fighter does, by the numbers of the original. */
+const Act = {
+  stand: 0, runFast: 1, run: 2, attack: 3, dead: 4, hurt: 5, defend: 6, magic: 7, back: 10080, turnBack: 10100, turnTo: 10110, die: 10120, escape: 10130, dodge: 10140, dodgeCool: 10150,
+  caught: 10160, escaped: 10170, relive: 12000, position: 14000, recall: 15000, summon: 16000, recalled: 17000, summoned: 18000, defended: 19000,
+} as const;
+
+export class Arena extends Container {
+  private readonly dark = new Graphics().rect(0, 0, 1, 1).fill({ color: "#04141c", alpha: 0.62 });
+  private readonly field = new Container({ sortableChildren: true });
+  private readonly title = new Text({ text: "", style: { fontFamily: "Nunito", fontSize: 30, fontWeight: "900", fill: "#ffe98a", stroke: { color: "#0a3a44", width: 5, join: "round" } }, resolution: 2 });
+  private readonly fighters = new Map<number, FighterView>();
+  private titleLeft = 0;
+  private queue: Promise<void> = Promise.resolve();
+  private waiting = 0;
+  private open = true;
+  onPick: (place: number) => void = () => undefined;
+
+  constructor(private readonly opening: Opening, private readonly ticker: Ticker, private readonly stateIcon: (id: string) => string | undefined) {
+    super();
+    this.title.anchor.set(0.5);
+    this.title.position.set(WIDTH / 2, 70);
+    this.addChild(this.dark, this.field, this.title);
+    opening.fighters.forEach((one) => this.add(one));
+    ticker.add(this.update, this);
+  }
+
+  get idle(): boolean { return this.waiting === 0; }
+  get standing(): readonly Standing[] { return [...this.fighters.values()].map(({ fighter, alive }) => ({ about: fighter, alive })); }
+  manaOf(place: number): number { return this.fighters.get(place)?.mp ?? 0; }
+  lifeOf(place: number): number { return this.fighters.get(place)?.hp ?? 0; }
+  mark(places: readonly number[]): void { for (const [place, view] of this.fighters) view.marked = places.includes(place); }
+
+  fit(width: number, height: number): void {
+    const room = height <= LOW ? height - BAR_ROOM : height;
+    const scale = Math.min(width / WIDTH, room / HEIGHT, BIGGEST);
+    this.dark.setSize(width, height);
+    this.field.scale.set(scale);
+    this.title.scale.set(scale);
+    this.field.position.set((width - WIDTH * scale) / 2, (room - HEIGHT * scale) / 2);
+    this.title.position.set(width / 2, this.field.y + 70 * scale);
+  }
+  tap(x: number, y: number): void {
+    const hit = [...this.fighters.values()].filter((view) => view.visible && view.getBounds().containsPoint(x, y)).sort((one, two) => {
+      const far = (view: FighterView): number => { const { x: left, y: top } = view.getGlobalPosition(); return Math.hypot(left - x, top - y); };
+      return far(one) - far(two);
+    })[0];
+    if (hit) this.onPick(hit.fighter.place);
+  }
+  /** Plays what the server decided. Rounds that arrive meanwhile wait, and then run faster. */
+  run(script: Script): Promise<void> {
+    this.waiting += 1;
+    this.queue = this.queue.then(async () => {
+      for (const round of script.rounds) if (this.open) await this.round(round);
+      this.waiting -= 1;
+    });
+    return this.queue;
+  }
+  close(): void {
+    this.open = false;
+    this.ticker.remove(this.update, this);
+    this.destroy({ children: true });
+  }
+
+  private seat(place: number): number { return this.opening.guest ? (place + 10) % PLACES.length : place; }
+  private homeDir(place: number): number {
+    const ours = this.seat(place) >= PLACES.length / 2;
+    const { sneak } = this.opening;
+    if (sneak === 0) return ours ? 5 : 1;
+    return (sneak > 0) === this.opening.guest ? 1 : 5;
+  }
+  private add(one: Fighter): FighterView {
+    this.fighters.get(one.place)?.destroy({ children: true });
+    const view = new FighterView(one, PLACES[this.seat(one.place)] ?? PLACES[0]!, this.homeDir(one.place), this.stateIcon);
+    this.fighters.set(one.place, view);
+    this.field.addChild(view);
+    if (!view.alive) void view.play(Act.dead);
+    return view;
+  }
+  private update(): void {
+    const seconds = Math.min(this.ticker.deltaMS / 1000, 0.1) * (this.waiting > 1 ? HURRY : 1);
+    for (const view of this.fighters.values()) view.update(seconds);
+    this.titleLeft = Math.max(0, this.titleLeft - seconds * 1000);
+    this.title.alpha = Math.min(1, this.titleLeft / 250);
+  }
+  private say(words: string): void {
+    this.title.text = words;
+    this.titleLeft = TITLE_TIME;
+  }
+
+  /** Deeds of one round start together. The next round waits for all of them, and for the delay after the first to end. */
+  private async round(deeds: readonly Deed[]): Promise<void> {
+    const ends = deeds.map((deed) => this.deed(deed));
+    const wait = (deeds.at(-1)?.delay ?? 0) / (this.waiting > 1 ? HURRY : 1);
+    await Promise.all([...ends, Promise.race(ends).then(() => new Promise((done) => setTimeout(done, wait)))]);
+  }
+  private async deed(deed: Deed): Promise<void> {
+    const [from, to] = [this.fighters.get(deed.from), this.fighters.get(deed.to)];
+    if (deed.words) this.say(deed.words);
+    const say = (words: string): void => this.say(words);
+    from?.tell(deed.source, say, to);
+    if (!from && typeof deed.source.skill === "string") say(deed.source.skill);
+    if (from && to && deed.source.bullet) void this.shoot(String(deed.source.bullet), from, to);
+    const done = from ? this.act(from, deed.act, to) : Promise.resolve();
+    to?.tell(deed.target, say, from);
+    for (const one of deed.arrivals) void this.add(one).fade(0, 1, FADE);
+    await done;
+  }
+  private act(view: FighterView, act: number, other: FighterView | undefined): Promise<void> {
+    const aside = (): readonly [number, number] => {
+      const way = isOurs(view.fighter.place, this.opening.guest) ? STEP_ASIDE : -STEP_ASIDE;
+      return [view.x + way, view.y + way];
+    };
+    switch (act) {
+      case Act.runFast: case Act.run: return this.approach(view, other, act === Act.run ? WALK : FAST);
+      case Act.attack: case Act.hurt: case Act.magic: case Act.defend: case Act.dead: return view.play(act);
+      case Act.recall: case Act.summon: return view.play(Act.magic);
+      case Act.back: return view.runTo(...view.home, view.hp > 0 ? FAST : SHIFT);
+      case Act.turnBack: view.dir = this.homeDir(view.fighter.place); return Promise.resolve();
+      case Act.turnTo: if (other && other !== view) view.dir = facing(other.x - view.x, other.y - view.y, view.dir); return Promise.resolve();
+      case Act.die: case Act.caught: case Act.escaped: case Act.recalled: void this.vanish(view); return Promise.resolve();
+      case Act.escape: return view.hp > 0 ? view.runTo(...aside(), WALK) : Promise.resolve();
+      case Act.dodge: case Act.dodgeCool: return view.runTo(...aside(), FAST);
+      case Act.defended: void view.runTo(...aside(), FAST); return Promise.resolve();
+      case Act.relive: view.gone = false; view.visible = true; void view.play(Act.stand); return view.fade(0.4, 1, FADE);
+      case Act.summoned: return view.fade(0, 1, FADE);
+      default: return Promise.resolve();
+    }
+  }
+  private async approach(view: FighterView, other: FighterView | undefined, speed: number): Promise<void> {
+    if (!other || other === view) return;
+    const [dx, dy] = [other.x - view.x, other.y - view.y];
+    const far = Math.hypot(dx, dy);
+    if (far <= CLOSE) return;
+    const part = (far - CLOSE) / far;
+    await view.runTo(view.x + dx * part, view.y + dy * part, speed);
+  }
+  private async vanish(view: FighterView): Promise<void> {
+    view.gone = true;
+    await view.fade(1, 0, FADE);
+    view.visible = !view.gone;
+  }
+  private async shoot(look: string, from: FighterView, to: FighterView): Promise<void> {
+    const name = sheetOf(look);
+    const sheet = name && await loadSheet(name).catch(() => undefined);
+    const picture = sheet && sheet.textures[0];
+    if (!picture || !this.open) return;
+    const view = new Sprite({ texture: picture, anchor: 0.5, position: { x: from.x, y: from.y - 30 }, zIndex: HEIGHT });
+    this.field.addChild(view);
+    const goal = { x: to.x, y: to.y - 30 };
+    const fly = (): void => {
+      if (view.destroyed) { this.ticker.remove(fly); return; }
+      const [dx, dy] = [goal.x - view.x, goal.y - view.y];
+      const step = (FAST * this.ticker.deltaMS) / 1000;
+      const far = Math.hypot(dx, dy);
+      if (far <= step) { this.ticker.remove(fly); view.destroy(); return; }
+      view.position.set(view.x + (dx / far) * step, view.y + (dy / far) * step);
+    };
+    this.ticker.add(fly);
+  }
+}

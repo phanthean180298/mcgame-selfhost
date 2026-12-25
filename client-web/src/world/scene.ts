@@ -1,7 +1,9 @@
 /** The map: ground picture, scenery, people and the camera. PixiJS draws all of it on the graphics card. */
 import { Application, Assets, Container, Sprite, Texture } from "pixi.js";
 import type { MapEvents, Route, Session, Someone } from "../game/session.ts";
+import type { Opening } from "../game/battle.ts";
 import { Actor } from "./actor.ts";
+import { Arena } from "./arena.ts";
 import { Ground, type Point } from "./ground.ts";
 import { loadSheet } from "./sheet.ts";
 
@@ -12,6 +14,11 @@ interface Gate { readonly thing: Thing; readonly view: Container }
 const LONGEST_STEP = 0.1;
 const GATE = "SITEM_SPAWN";
 const FARTHEST_JUMP = 160;
+/** As in the original: a look for monsters after every 100 dots, and at most one each second. */
+const LOOK_EVERY = 100;
+const LOOK_PAUSE = 1;
+/** Taps this near to a boss mean the boss. */
+const NEAR_BOSS = 70;
 
 async function readGround(map: MapFile): Promise<Ground> {
   if (!map.ground) return new Ground(undefined, map.width, map.width, map.height);
@@ -33,6 +40,10 @@ export class Scene implements MapEvents {
   private ground: Ground | undefined;
   private visit = 0;
   private gateAhead: Gate | undefined;
+  private bossAhead: string | undefined;
+  private arena: Arena | undefined;
+  private lookedAt: Point = [0, 0];
+  private sinceLook = 0;
   session: Session | undefined;
   onMap: (name: string) => void = () => undefined;
   onLost: () => void = () => undefined;
@@ -51,6 +62,30 @@ export class Scene implements MapEvents {
   enter(id: number, x: number, y: number): void { this.open(id, x, y).catch((error: unknown) => this.onError(error)); }
   people(all: readonly Someone[]): void { for (const one of all) this.add(one); }
   npcs(all: readonly Someone[]): void { for (const one of all) this.add(one); }
+  bosses(all: readonly Someone[]): void { for (const one of all) this.add(one); }
+
+  /** The figure someone has on this map. */
+  lookOf(id: string): string | undefined { return this.actors.get(id)?.about.look; }
+  /** Covers the map with a fight until the arena is closed. */
+  openArena(opening: Opening, stateIcon: (id: string) => string | undefined): Arena {
+    this.closeArena();
+    const { me } = this;
+    if (me?.walking) {
+      me.place(Math.round(me.x), Math.round(me.y));
+      this.session?.endWalk(me.x, me.y, me.dir);
+    }
+    [this.gateAhead, this.bossAhead] = [undefined, undefined];
+    this.arena = new Arena(opening, this.app.ticker, stateIcon);
+    this.app.stage.addChild(this.arena);
+    this.crowd.visible = false;
+    return this.arena;
+  }
+  closeArena(): void {
+    this.arena?.close();
+    this.arena = undefined;
+    this.crowd.visible = true;
+    if (this.me) this.lookedAt = this.me.at;
+  }
   leave(id: string): void {
     this.actors.get(id)?.destroy({ children: true });
     this.actors.delete(id);
@@ -77,6 +112,7 @@ export class Scene implements MapEvents {
     const { visit } = this;
     for (const other of [...this.actors.keys()]) if (other !== this.session?.me) this.leave(other);
     this.me?.place(x, y);
+    this.lookedAt = [x, y];
     this.gateAhead = undefined;
     this.ground = undefined;
     const answer = await fetch(`/art/maps/${id}.json`);
@@ -112,29 +148,44 @@ export class Scene implements MapEvents {
 
   private tap(event: PointerEvent): void {
     const { me, ground, session } = this;
-    if (!me || !ground || !session || !event.isPrimary) return;
+    if (!event.isPrimary) return;
     const box = this.app.canvas.getBoundingClientRect();
+    if (this.arena) return this.arena.tap(event.clientX - box.left, event.clientY - box.top);
+    if (!me || !ground || !session) return;
     const spot = this.world.toLocal({ x: event.clientX - box.left, y: event.clientY - box.top });
     const goal: Point = [Math.round(spot.x), Math.round(spot.y)];
     const start: Point = [Math.round(me.x), Math.round(me.y)];
     const route = ground.route(start, goal);
     if (route.length === 0) return;
     this.gateAhead = this.gates.find(({ view }) => view.getBounds().containsPoint(event.clientX - box.left, event.clientY - box.top));
+    this.bossAhead = [...this.actors].find(([id, { x, y }]) => id.startsWith("boss") && Math.hypot(x - spot.x, y - 40 - spot.y) < NEAR_BOSS)?.[0];
     session.startWalk(...start, route);
     me.onArrive = () => this.arrive(me);
     me.go(route);
   }
   private arrive(me: Actor): void {
     this.session?.endWalk(Math.round(me.x), Math.round(me.y), me.dir);
-    const gate = this.gateAhead;
-    this.gateAhead = undefined;
+    const [gate, boss] = [this.gateAhead, this.bossAhead];
+    [this.gateAhead, this.bossAhead] = [undefined, undefined];
+    if (boss) this.session?.clickBoss(boss).catch((error: unknown) => this.onError(error));
     if (gate) this.session?.useGate(gate.thing.id).catch(() => this.onError(new Error(`Cổng đi ${gate.thing.name} hiện chưa đi được.`)));
   }
 
+  private lookForMonsters(me: Actor, seconds: number): void {
+    this.sinceLook += seconds;
+    if (!me.walking || this.sinceLook < LOOK_PAUSE || Math.hypot(me.x - this.lookedAt[0], me.y - this.lookedAt[1]) < LOOK_EVERY) return;
+    [this.sinceLook, this.lookedAt] = [0, me.at];
+    this.session?.lookForMonsters(Math.round(me.x), Math.round(me.y));
+  }
   private update(seconds: number): void {
+    if (this.arena) {
+      this.arena.fit(this.app.screen.width, this.app.screen.height);
+      return;
+    }
     for (const actor of this.actors.values()) actor.update(seconds);
     const { me, map } = this;
     if (!me || !map) return;
+    this.lookForMonsters(me, seconds);
     const { width, height } = this.app.screen;
     const scale = Math.max(1, width / map.width, height / map.height);
     const inside = (middle: number, view: number, size: number): number => -Math.min(Math.max(middle * scale - view / 2, 0), size * scale - view);

@@ -15,6 +15,8 @@ import { layOut } from "./sheet.ts";
 const OUT = join(PICTURES, "art");
 const MOST = 2048;
 const MOST_PAGES = 6;
+/** The mark of a plain blow. The skill table of this copy names no other effect. */
+const EFFECTS = ["2080130010008"];
 const PLAYERS = ["2050070", "2050080"].flatMap((kind) => Array.from({ length: 12 }, (_, index) => `${kind}${String(index + 1).padStart(6, "0")}`));
 const save = (name: string, data: string | Buffer): void => {
   mkdirSync(dirname(join(OUT, name)), { recursive: true });
@@ -117,6 +119,15 @@ function packMap(row: Row, again: boolean): "made" | "kept" | "missing" {
   save(`${name}.json`, JSON.stringify({ id: Number(row.id), name: row.name, width, height, ground: ground && [ground.width, ground.height], things }));
   return "made";
 }
+/** The names, pictures and rules of skills and states, cut down to what the client shows. */
+function packWords(): readonly string[] {
+  const shown = (row: Row): string => { const path = pathOf(row.iconCode ?? ""); return path && fileOf(`icon/${path}`) ? path : ""; };
+  const skills = rowsOf("TBL_SKILL").map((row) => [row.id!, [row.name!, shown(row), Number(row.kind), Number(row.targetType), Number(row.useMp)]] as const);
+  const states = rowsOf("TBL_BUFF").map((row) => [row.id!, [row.name!, shown(row)]] as const);
+  save("data/skills.json", JSON.stringify(Object.fromEntries(skills)));
+  save("data/states.json", JSON.stringify(Object.fromEntries(states)));
+  return [...new Set([...skills, ...states].map(([, row]) => String(row[1])))].filter(Boolean);
+}
 const sheetName = (code: string | undefined): string | undefined => {
   const path = code && pathOf(code);
   return path ? bare(path) : undefined;
@@ -128,11 +139,13 @@ export async function pack(args: readonly string[]): Promise<void> {
   const maps = rowsOf("TBL_MAP").filter(({ id }) => !only || id === only);
   const ids = new Set(maps.map(({ id }) => id));
   const things = new Set(rowsOf("TBL_SCENEITEM_INSTANCE").filter(({ posMapId }) => ids.has(posMapId!)).map(({ tid }) => tid));
+  const roaming = new Set(rowsOf("TBL_MAP_CREATURE").filter(({ mid }) => !only || ids.has(mid!)).map(({ cid }) => cid));
   const codes = new Set([
     ...PLAYERS,
+    ...EFFECTS,
     ...rowsOf("TBL_NPC").filter(({ posMapId }) => !only || ids.has(posMapId!)).map(({ resCode }) => resCode!),
     ...rowsOf("TBL_SCENEITEM_TEMPLATE").filter(({ id }) => things.has(id)).map(({ resCode }) => resCode!),
-    ...(only ? [] : rowsOf("TBL_CREATURE").map(({ resCode }) => resCode!)),
+    ...rowsOf("TBL_CREATURE").filter(({ id }) => !only || roaming.has(id)).map(({ resCode }) => resCode!),
   ]);
   const count = { made: 0, kept: 0, missing: 0, failed: 0 };
   const tell = (name: string, error: unknown): void => { count.failed++; console.error(`${name}: ${(error as Error).message.split("\n")[0]}`); };
@@ -146,7 +159,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   }));
   await browser.close();
   const portraits = [...new Set([...codes].map((code) => pathOf(code.replace(/^2/, "3"))))].filter((path) => path?.endsWith(".jpg"));
-  for (const path of portraits) {
+  for (const path of [...portraits, ...packWords()]) {
     const picture = fileOf(`icon/${path}`);
     if (picture) share(`icons/${path}`, picture);
   }
