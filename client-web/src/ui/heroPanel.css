@@ -1,30 +1,16 @@
-.window.person { width: min(720px, calc(100vw - 24px)); }
-.hero-body { display: flex; gap: 10px; min-height: 0; max-height: calc(100dvh - 90px); overflow: auto; }
-.hero-left { flex: 1; min-width: 0; }
-.hero-right { flex: none; width: 270px; }
-.hero-body p, .hero-body h3 { margin: 0; }
-.hero-body h3 { color: var(--words-soft); font-size: var(--t-small); }
-.hero-body .soft { color: var(--words-soft); font-size: var(--t-small); white-space: pre-line; }
-.hero-body .row { display: flex; justify-content: center; gap: var(--gap); margin-top: 6px; }
-.hero-who { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
-.hero-who h3 { color: var(--words-title); font-size: 17px; }
-.hero-who img { border: 2px solid var(--panel-rim); border-radius: var(--r-box); object-fit: cover; }
-.hero-up { margin-left: auto; }
-.hero-up .field { width: 150px; min-height: var(--touch); color: var(--words); font: inherit; }
-.worn { display: grid; grid-template: repeat(5, var(--slot-size)) / repeat(2, var(--slot-size)) minmax(48px, 110px) repeat(2, var(--slot-size)); gap: 5px; justify-content: center; }
-.worn[hidden] { display: none; }
-.worn .slot { justify-self: center; }
-.worn .slot span { display: grid; place-items: center; height: 100%; color: var(--words-soft); font: 700 11px/1.1 "Nunito", sans-serif; }
-.worn .slot:not(:disabled) { cursor: pointer; }
-.worn .slot[aria-pressed="true"] { outline: 2px solid var(--words-title); }
-.hero-face { grid-area: 1 / 2 / 3 / 5; place-self: center; width: 96px; height: 96px; border: 2px solid var(--panel-rim); border-radius: 50%; object-fit: cover; }
-.hero-item { margin-top: 8px; }
-.about-item h3[data-quality] { font-size: 16px; color: var(--words); }
+.person { --slot-size: 34px; }
+.original.person > .tabs button { padding: 1px 0 0; font-size: 10px; letter-spacing: -0.2px; }
+.original.person > .tip:not(.over):has(.details) { width: 272px; }
+.hero-page { position: absolute; inset: 0; }
+.hero-page[hidden] { display: none; }
+.hero-page img.hero-face { border: 2px solid #35dceb; border-radius: 6px; object-fit: cover; }
+.original .hero-page .field.wide { width: 94px; }
+.original .fold { width: 13px; padding: 0; border: 1px solid #35dceb; border-radius: 0 6px 6px 0; background: linear-gradient(90deg, #0f3f59, #18587a); color: #fff27a; font: 900 11px/1 "Nunito", sans-serif; cursor: pointer; }
+.original .fold:hover { filter: brightness(1.25); }
+.hero-page .missing { position: absolute; inset: 60px 20px auto; text-align: center; }
+/* What a thing is called, its colour tells how good it is. Other windows use it too. */
+.about-item h3[data-quality] { font-size: 14px; color: var(--words); }
 .about-item h3[data-quality="green"] { color: var(--q-green); }
 .about-item h3[data-quality="blue"] { color: var(--q-blue); }
 .about-item h3[data-quality="purple"] { color: var(--q-purple); }
 .about-item h3[data-quality="orange"] { color: var(--q-orange); }
-@media (max-width: 660px) {
-  .hero-body { display: block; }
-  .hero-right { width: auto; margin-top: 8px; }
-}

@@ -4,7 +4,7 @@ import { sheetPictures } from "./pictures.ts";
 import { isPlain, painted, PLAIN, shadeKey, type Shade } from "./shade.ts";
 
 type Placing = readonly [picture: number, a: number, b: number, c: number, d: number, tx: number, ty: number, alpha: number];
-interface Packed {
+export interface Packed {
   readonly rate: number;
   readonly foot?: readonly [number, number];
   readonly head?: number;

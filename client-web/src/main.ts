@@ -59,7 +59,7 @@ signInForm(ui, async (user, pass) => {
     const help = new HelpPanel(ui, place.tell);
     showMapBar(ui, session, { world: () => map.toggle(), shop: () => shop.toggleBig(), rank: () => rank.toggle(), gear: () => settings.toggle(), howto: () => plays.toggle(), help: () => help.toggle() }, place.tell);
     const quests = new QuestPanel(session, scene, ui, place.tell);
-    const pets = new PetPanel(session, ui, place.tell);
+    const pets = new PetPanel(session, ui, () => bag.show(), place.tell);
     const skills = new SkillPanel(session, ui, place.tell);
     const person = new HeroPanel(session, ui, hero.portrait, place.tell);
     showBars(ui, { bag: () => bag.toggle(), quest: () => quests.toggle(), person: () => person.toggle(), pet: () => pets.toggle(), skill: () => skills.toggle() }, place.tell);

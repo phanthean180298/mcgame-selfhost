@@ -1,6 +1,8 @@
 import { expect, test } from "vitest";
 import { AURA_CHANGES, leftOf } from "../src/game/auras.ts";
 import { keep, saidOf, whisperIn, whisperOf } from "../src/game/chat.ts";
+import { talentsOf } from "../src/game/pets.ts";
+import { flowing } from "../src/ui/itemView.ts";
 import { nextRow, quickAt, settingsFor } from "../src/game/quick.ts";
 
 test("a message shows its channel, its writer and no HTML", () => {
@@ -30,4 +32,12 @@ test("quick places use the settings of the original", () => {
   expect(settingsFor(12, { kind: "item", id: 1 })).toEqual([["st12", 29], ["sid12", 1]]);
   expect(settingsFor(12, undefined)).toEqual([["sid12", 0]]);
   expect(nextRow(0, -1)).toBe(2);
+});
+test("the talents of a pet count with their growth, as in the original", () => {
+  const [strength, agility] = talentsOf({ growRate: 1.5, growRateAdd: 0.5, aptStrength: 100, aptStrengthEvolution: 20, aptStrengthEx: 5 });
+  expect(strength).toEqual({ name: "Lực", own: 120, more: 5, final: 250 });
+  expect(agility!.final).toBe(0);
+});
+test("line breaks inside a sentence of the game are left out", () => {
+  expect(flowing("giúp cho \\ncác xạ thủ.\\nHết")).toBe("giúp cho các xạ thủ.\nHết");
 });

@@ -199,3 +199,12 @@ Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ,
 - Vật phẩm trong trận chọn được người dùng (`drinkersOf` trong `src/game/aids.ts`). Danh sách `SPECIAL` phải khớp với `battle_items.go`.
 - Lệnh Vị trí (-80): máy chủ chưa xử lý và sẽ đánh thường, nên client chỉ báo chưa có.
 - Màn hình nhỏ: chat và cột phải gập sẵn; điện thoại dọc để cột lệnh dưới sân đấu vì bên cạnh không còn chỗ.
+
+## Cửa sổ nhân vật và pet theo bố cục gốc (25/12)
+
+- `src/ui/heroPanel.ts`: 315x460 điểm, vị trí từ `CharactorPanel.as`. Tinh Cung, Thú cưỡi và đổi hàng trước/sau chỉ báo chưa có. Mũi tên bên phải mở chỉ số chi tiết.
+- `src/ui/petPanel.ts`: 626x488 điểm, vị trí từ `PetManagerPanel.as` (cửa sổ bản gốc mở từ khung pet). Điện thoại dọc dùng bản 474x622: danh sách nằm trên, bảng số nằm dưới.
+- `src/ui/figure.ts` vẽ nhân vật đứng yên từ cùng tệp hình với bản đồ. `src/ui/talentStar.ts` vẽ ngũ giác tư chất. Tư chất cuối = (gốc + vũ hóa + ảo hóa) x (phẩm chất + phần cộng), như bản gốc.
+- Chọn chiêu hoặc đồ của pet thì lời giải thích hiện bên cạnh cửa sổ (`tipOf`), mỗi lúc một lời.
+- Trong CSS không viết `border-image: none`: bộ nén biến nó thành giá trị rỗng. Dùng `border-image-source: none`.
+- Máy chủ bỏ lệnh trùng tên trong 1,1 giây, nên thử tự động phải chờ giữa hai lần gọi.

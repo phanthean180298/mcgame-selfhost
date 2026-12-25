@@ -13,6 +13,9 @@ const BONUSES: Readonly<Record<number, string>> = {
 };
 const PERCENT = new Set([24, 25]);
 
+/** The texts of the game carry line breaks for narrow boxes. Only those after a sentence are kept. */
+export const flowing = (words: string): string => words.replace(/([.!?:;]?)\s*(?:\\n|\n)\s*/g, (_, end: string) => (end ? `${end}\n` : " ")).trim();
+
 export interface Seen { readonly thing: Owned; readonly row: ItemRow; readonly item: Item }
 export async function see(thing: Owned): Promise<Seen> {
   const row = (await itemRow(thing.equipment, thing.template)) ?? [`Vật phẩm ${thing.template}`, "", "", 0, 0, [], 0, 0] as const;
@@ -27,5 +30,5 @@ export function explain({ thing, row, item }: Seen, ...buttons: readonly HTMLEle
   const facts = [...(row[3] > 0 ? [`Cấp ${row[3]}`] : []), ...(thing.bound ? ["Đã khóa"] : [])].join(" · ");
   return make("section", "well about-item", name, ...(facts ? [make("p", "soft", facts)] : []),
     ...thing.bonuses.map(([prop, amount]) => make("p", "", `${BONUSES[prop] ?? `Thuộc tính ${prop}`} +${number.format(amount)}${PERCENT.has(prop) ? "%" : ""}`)),
-    ...(row[2] ? [make("p", "soft", row[2])] : []), ...(buttons.length > 0 ? [make("div", "row", ...buttons)] : []));
+    ...(row[2] ? [make("p", "soft", flowing(row[2]))] : []), ...(buttons.length > 0 ? [make("div", "row", ...buttons)] : []));
 }

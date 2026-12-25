@@ -5,25 +5,43 @@ import { lying, Places } from "../game/items.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
 import { askIn, attempt, secondPassword } from "./ask.ts";
-import { number, petSkillWords, skillRow } from "./data.ts";
+import { number, petSkillWords, skillRow, type SkillRow } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button } from "./frame.ts";
+import { at } from "./original.ts";
+import type { Explain } from "./petGear.ts";
 import { explain, see } from "./itemView.ts";
 import { twice } from "./twice.ts";
 
 const PASSIVE = 2;
+/** The original shows five places at a time, each 42 dots high. */
+const [ON_PAGE, STEP] = [5, 42];
+const PAGES = ["Kỹ năng 1", "Kỹ năng 2", "Kỹ năng 3"];
 
 export class PetSkills {
   readonly box = make("div", "pet-learning");
   private place = 0;
   private shown = 0;
-  private pressed = false;
+  private page = 0;
   private turn = 0;
   private pet: Pet = {};
-  constructor(private readonly session: Session, private readonly tell: (words: string) => void) {}
+  constructor(private readonly session: Session, private readonly explain: Explain, private readonly choose: () => void, private readonly tell: (words: string) => void) {}
 
+  forget(): void { this.place = 0; this.draw(this.pet); }
+  /** Goes to the first empty place, for reading a book. */
+  read(): void {
+    const empty = skillPlaces(this.pet).indexOf(0);
+    if (empty < 0) return this.tell("Pet không còn ô kỹ năng trống. Hãy mở thêm ô hoặc xóa một chiêu.");
+    this.page = Math.floor(empty / ON_PAGE);
+    this.press(empty + 1);
+  }
+  private press(place: number): void {
+    this.place = this.place === place ? 0 : place;
+    if (this.place) this.choose(); else this.explain(undefined);
+    this.draw(this.pet);
+  }
   draw(pet: Pet): void {
-    if (idOf(pet) !== this.shown) [this.shown, this.place] = [idOf(pet), 0];
+    if (idOf(pet) !== this.shown) [this.shown, this.place, this.page] = [idOf(pet), 0, 0];
     this.pet = pet;
     this.fill(pet).catch((error: unknown) => this.tell(wordsOf(error)));
   }
@@ -32,22 +50,33 @@ export class PetSkills {
     const places = skillPlaces(pet);
     const [rows, about] = await Promise.all([Promise.all(places.map((id) => (id > 0 ? skillRow(id) : undefined))), this.about(pet, places)]);
     if (turn !== this.turn) return;
-    this.box.replaceChildren(make("div", "pet-skills well", ...places.map((id, index) => {
-      const [name, icon] = rows[index] ?? [id > 0 ? `Chiêu ${id}` : id === CLOSED ? "Chưa mở" : "Trống", ""];
-      const press = make("button", id > 0 ? "" : "empty", ...(icon ? [Object.assign(make("img"), { src: `/art/icons/${icon}`, alt: "", width: 32, height: 32 })] : []), name);
-      press.type = "button";
-      press.ariaPressed = String(this.place === index + 1);
-      press.addEventListener("click", () => { this.place = this.place === index + 1 ? 0 : index + 1; this.pressed = true; this.draw(this.pet); });
-      return press;
-    })), ...about);
-    /** The answer to a press may lie below the edge. */
-    if (this.pressed) about[0]?.scrollIntoView({ block: "nearest" });
-    this.pressed = false;
+    const heads = make("div", "tabs side", ...PAGES.map((name, index) => {
+      const head = make("button", "", String(index + 1));
+      Object.assign(head, { type: "button", title: name, ariaLabel: name, ariaPressed: String(index === this.page) });
+      head.ariaSelected = String(index === this.page);
+      head.addEventListener("click", () => { this.page = index; this.draw(this.pet); });
+      return head;
+    }));
+    const first = this.page * ON_PAGE;
+    const lines = places.slice(first, first + ON_PAGE).flatMap((id, row) => this.line(first + row + 1, id, rows[first + row], row));
+    this.box.replaceChildren(at(heads, 1, 3), ...lines);
+    if (this.place) this.explain(make("div", "choices-of", ...about), this.box.querySelector(`[data-place="${this.place}"]`));
+  }
+  private line(place: number, id: number, row: SkillRow | undefined, index: number): readonly HTMLElement[] {
+    const [name, icon] = row ?? [id > 0 ? `Chiêu ${id}` : id === CLOSED ? "Chưa mở" : "Trống", ""];
+    const press = make("button", id > 0 ? "plate" : "plate empty", ...(icon ? [Object.assign(make("img"), { src: `/art/icons/${icon}`, alt: "", width: 32, height: 32 })] : []), name);
+    press.type = "button";
+    press.ariaPressed = String(this.place === place);
+    press.dataset.place = String(place);
+    press.addEventListener("click", () => this.press(place));
+    const small = (words: string, y: number): HTMLElement => { const deed = button(words, "plain", () => { if (this.place !== place) this.press(place); }); deed.classList.add("small"); return at(deed, 183, y, 41, 19); };
+    const deeds = id > 0 ? [small("Xóa", 12 + index * STEP)] : [small(id === CLOSED ? "Mở" : "Học", 12 + index * STEP)];
+    return [at(press, 28, 2 + index * STEP, 152, 40), ...deeds];
   }
   private async about(pet: Pet, places: readonly number[]): Promise<readonly HTMLElement[]> {
     const { place } = this;
     const id = places[place - 1];
-    if (id === undefined) return [make("p", "soft", "Bấm vào một ô để xem chiêu, mở ô hoặc học sách.")];
+    if (id === undefined) return [];
     if (id > 0) return [await this.learned(pet, place, id)];
     return id === CLOSED ? [this.closed(pet, place)] : this.books(pet);
   }

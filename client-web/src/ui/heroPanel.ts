@@ -1,110 +1,150 @@
-/** The character window: what is worn, the numbers it gives, and the points still to give out. */
+/** The character window in the places of the original: what is worn, the numbers it gives, and the points still to give out. */
 import "./heroPanel.css";
 import { costOf, numberOf } from "../game/hero.ts";
 import { lying, Places } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
 import { portraitOf } from "../world/look.ts";
+import { secondPassword } from "./ask.ts";
 import { levels, number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
-import { button, panel, slot, tabs } from "./frame.ts";
-import { fightNumbers, Points } from "./points.ts";
+import { Figure } from "./figure.ts";
+import { button, slot, tabs } from "./frame.ts";
+import { at, dropWindow, originalWindow, showWindow, tipOf } from "./original.ts";
+import { details, fightNumbers, line, nowAndMost, Points, type PointPlaces } from "./points.ts";
 import { explain, see, type Seen } from "./itemView.ts";
 
-type Spot = readonly [place: number, name: string, column: number, row: number];
-/** The places stand around the figure as in the original window. */
+type Spot = readonly [place: number, name: string, x: number, y: number];
+const SIZE = { width: 315, height: 460 };
 const WORN: readonly Spot[] = [
-  [1, "Mũ", 1, 1], [4, "Áo", 1, 2], [2, "Đai", 1, 3], [5, "Quần", 1, 4], [6, "Trang sức", 1, 5],
-  [21, "Thời trang", 2, 3], [3, "Vũ khí", 2, 4], [14, "Phi hành", 2, 5],
-  [22, "Cánh", 4, 3], [7, "Hộ thủ", 4, 4], [13, "Găng thu thập", 4, 5],
-  [8, "Dây chuyền", 5, 1], [10, "Hộ vai", 5, 2], [9, "Nhẫn", 5, 3], [12, "Giày", 5, 4], [11, "Trang sức", 5, 5],
+  [1, "Mũ", 11, 10], [4, "Áo", 11, 46], [2, "Đai", 11, 82], [5, "Quần", 11, 119], [6, "Trang sức", 11, 155],
+  [21, "Thời trang", 57, 83], [3, "Vũ khí", 57, 119], [14, "Phi hành", 57, 155],
+  [22, "Cánh", 187, 83], [7, "Hộ thủ", 187, 119], [13, "Găng thu thập", 187, 155],
+  [8, "Dây chuyền", 232, 10], [10, "Hộ vai", 232, 46], [9, "Nhẫn", 232, 82], [12, "Giày", 232, 119], [11, "Trang sức", 232, 155],
 ];
-const ARTIFACTS: readonly Spot[] = [[16, "TK phụ", 2, 1], [17, "TK phụ", 4, 1], [15, "TK chính", 3, 3], [20, "TK phụ", 1, 4], [18, "TK phụ", 5, 4], [19, "TK phụ", 3, 5]];
+const ARTIFACTS: readonly Spot[] = [[15, "TK chính", 126, 84], [16, "TK phụ", 80, 22], [17, "TK phụ", 170, 22], [18, "TK phụ", 197, 107], [19, "TK phụ", 126, 153], [20, "TK phụ", 59, 107]];
 const CLASSES = ["", "Chiến Binh", "Nhạc Công", "Danh Y", "Xạ Thủ", "Thợ Săn", "Hiệp Sĩ"];
 const WOMAN = 1;
+/** The numbers stand below the worn things, outside of the well. */
+const [LEFT, TOP] = [23, 245];
+const RIGHT_ROWS = [8, 30, 52, 73, 95, 117, 139, 160].map((y) => TOP + y);
+const POINT_PLACES: PointPlaces = { name: LEFT, value: [LEFT + 37, 60], more: LEFT + 99, add: LEFT + 101, less: LEFT + 124, rows: [51, 73, 95, 117, 139, 160].map((y) => TOP + y), ten: [LEFT + 75, TOP + 160], give: [LEFT + 111, TOP + 160] };
+/** What is won in the events, below the name in the original. */
+const COINS: readonly (readonly [key: string, name: string])[] = [["btPnt", "Giác đấu"], ["dogM", "HC giác đấu"], ["cbM", "HC Achilles"], ["paPnt", "Đấu pet"], ["soulPnt", "Pha lê"], ["threePvpPnt", "HC dũng sĩ"], ["stoneSealPoint", "Bụi ấn thạch"], ["elementPnt", "Nguyên tố"], ["pvePoint", "Anh linh"], ["wisdonCrystal", "Trí thạch"], ["npPnt", "Tự nhiên"], ["mysteryCrystal", "Thần bí"]];
 
 export class HeroPanel {
   private box: HTMLElement | undefined;
-  private readonly who = make("div", "hero-who");
-  private readonly worn = make("div", "worn well");
-  private readonly artifacts = make("div", "worn well");
-  private readonly about = make("div", "hero-item");
+  private readonly worn = make("div", "hero-page worn-at");
+  private readonly artifacts = make("div", "hero-page worn-at");
+  private readonly who = make("div", "hero-page");
   private readonly numbers = make("div");
+  private readonly figure = new Figure(80, 175);
   private readonly points: Points;
   private chosen = 0;
   private turn = 0;
-  private readonly drawSelf = (): void => { this.tellWho(); this.numbers.replaceChildren(fightNumbers(this.session.self)); this.points.draw(this.session.self); };
+  private readonly drawSelf = (): void => { this.tellWho(); this.tellNumbers(); };
   private readonly drawThings = (): void => { void this.tellWorn().catch((error: unknown) => this.tell(wordsOf(error))); };
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly portrait: string, private readonly tell: (words: string) => void) {
-    this.points = new Points((draft) => session.givePoints(draft), tell);
+    this.points = new Points(POINT_PLACES, (draft) => session.givePoints(draft), tell);
   }
 
   toggle(): void {
     if (this.box) return this.close();
-    const left = make("div", "hero-left", this.who, tabs([{ name: "Trang bị", body: this.worn }, { name: "Thần khí", body: this.artifacts }]), this.about);
-    this.box = panel("Nhân vật", () => this.close(), make("div", "hero-body", left, make("div", "hero-right numbers", this.numbers, this.points.box)));
-    this.box.classList.add("person", "window");
-    this.ui.append(this.box);
+    const missing = (name: string): HTMLElement => make("div", "hero-page", make("p", "missing soft", `${name} chưa có trong bản mới.`));
+    const numbers = make("div", "", this.numbers, this.points.box);
+    const shown = (visible: boolean) => (): void => { numbers.hidden = !visible; };
+    const pages = [{ name: "Tr.bị", body: this.worn, shown: shown(true) }, { name: "Th.khí", body: this.artifacts, shown: shown(true) }, { name: "Tinh Cung", body: missing("Tinh Cung"), shown: shown(false) }, { name: "T.tính", body: this.who, shown: shown(false) }, { name: "Thú cưỡi", body: missing("Thú cưỡi"), shown: shown(false) }];
+    const heads = tabs(pages).firstElementChild as HTMLElement;
+    for (const head of heads.children) (head as HTMLElement).style.width = "47px";
+    const row = button("Sau", "plain", () => this.tell("Đổi vị trí chưa có trong bản mới."));
+    row.classList.add("small");
+    row.title = "Đứng hàng trước hoặc hàng sau khi đấu";
+    const fold = make("button", "fold", "▸");
+    Object.assign(fold, { type: "button", title: "Chỉ số chi tiết", ariaLabel: "Chỉ số chi tiết" });
+    this.box = originalWindow("Nhân vật", SIZE, () => this.close(), at(heads, 20, 38), at(row, 257, 39, 42), at(make("div", "well", ...pages.map(({ body }) => body)), 15, 60, 285, 386), numbers, at(fold, 301, 184, undefined, 120));
+    this.box.classList.add("person");
+    const { box } = this;
+    fold.addEventListener("click", () => this.explain(box.querySelector(".tip .details") ? undefined : make("section", "", make("h3", "", "Chỉ số chi tiết"), details(this.session.self))));
     this.chosen = 0;
     this.points.reset(this.session.self);
     this.session.selfChanged.add(this.drawSelf);
     this.session.thingsChanged.add(this.drawThings);
     this.drawSelf();
     this.drawThings();
-    this.box.querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });
+    showWindow(this.ui, this.box);
   }
   close(): void {
     this.turn += 1;
     this.session.selfChanged.delete(this.drawSelf);
     this.session.thingsChanged.delete(this.drawThings);
-    this.box?.remove();
+    dropWindow(this.box);
     this.box = undefined;
   }
+  private explain(words: HTMLElement | undefined, chosen?: Element | null): void {
+    if (this.box) tipOf(this.box, words, chosen, () => { this.chosen = 0; this.explain(undefined); this.drawThings(); });
+  }
 
+  private tellNumbers(): void {
+    const { self } = this.session;
+    this.numbers.replaceChildren(...line("HP", nowAndMost(self, "currentHp", "finalHp"), [LEFT, TOP + 8], [LEFT + 37, 104]), ...line("MP", nowAndMost(self, "currentMp", "finalMp"), [LEFT, TOP + 30], [LEFT + 37, 104]),
+      ...fightNumbers(self, LEFT + 155, RIGHT_ROWS, [LEFT + 191, 74]));
+    this.points.draw(self);
+  }
   private tellWho(): void {
     const { self } = this.session;
-    const face = Object.assign(make("img"), { src: portraitOf(this.portrait) ?? "", alt: "", width: 60, height: 60 });
-    const exp = make("p", "soft");
-    const up = make("div", "hero-up");
-    this.who.replaceChildren(face, make("div", "", make("h3", "", String(self.name ?? "")),
-      make("p", "", `Cấp ${numberOf(self, "level")} · ${CLASSES[numberOf(self, "classId")] ?? ""} · ${numberOf(self, "gender") === WOMAN ? "Nữ" : "Nam"}`), exp), up);
+    this.figure.show(String(self.resCode ?? ""), numberOf(self, "colorCode"));
+    const level = numberOf(self, "level");
+    const count = (key: string): string => number.format(numberOf(self, key));
+    const both = (key: string, most: string): string => `${count(key)}/${count(most)}`;
+    const face = at(Object.assign(make("img", "hero-face"), { src: portraitOf(this.portrait) ?? "", alt: "" }), 10, 10, 104, 104);
+    const exp = at(make("p", "soft"), 10, 122, 104);
+    const up = button("Up", "plain", () => this.askSecond());
+    up.classList.add("small");
+    up.ariaLabel = "Thăng cấp";
+    up.hidden = true;
+    const rows: readonly (readonly [string, string])[] = [["Tên", String(self.name ?? "")], ["Nghề", CLASSES[numberOf(self, "classId")] ?? ""], ["Cấp", String(level)], ["Giới", numberOf(self, "gender") === WOMAN ? "Nữ" : "Nam"], ["C.tích", count("expBattle")], ["PK", count("pk")],
+      ["N.khí", count("pop")], ["D.tiếng", count("chival")], ["N.lượng", both("actpoint", "maxActpoint")], ["Sức lực", both("vigor", "maxVigor")]];
+    this.who.replaceChildren(face, exp, ...rows.flatMap(([name, words], index) => line(name, words, [125, 10 + index * 22], [169, name === "Cấp" ? 50 : 105])), at(up, 224, 53, 40, 19),
+      ...COINS.flatMap(([key, name], index) => line(name, count(key), [index < 6 ? 10 : 146, 238 + (index % 6) * 23], [index < 6 ? 77 : 213, 60])));
     levels().then((all) => {
-      const [have, cost] = [numberOf(self, "expSkill"), costOf(all, numberOf(self, "level"))];
-      exp.textContent = `Kinh nghiệm: ${number.format(have)}${cost ? ` / ${number.format(cost)}` : ""}`;
-      if (cost && have >= cost) up.append(button("Thăng cấp", "plain", () => this.askSecond(up)));
+      const [have, cost] = [numberOf(self, "expSkill"), costOf(all, level)];
+      exp.textContent = `Kinh nghiệm\n${number.format(have)}${cost ? ` / ${number.format(cost)}` : ""}`;
+      up.hidden = !cost || have < cost;
     }).catch((error: unknown) => { exp.textContent = wordsOf(error); });
   }
   /** Going up a level is asked for with the second password, as in the original. */
-  private askSecond(up: HTMLElement): void {
-    const word = Object.assign(make("input", "field"), { type: "password", placeholder: "Mật khẩu cấp 2", ariaLabel: "Mật khẩu cấp 2", autocomplete: "off" });
-    const form = make("form", "row", word, Object.assign(button("Đồng ý", "main", () => undefined), { type: "submit" }));
+  private askSecond(): void {
+    const word = secondPassword();
+    const form = make("form", "ask", make("h3", "", "Xác nhận thăng cấp?"), word, make("div", "row", button("Thôi", "plain", () => this.explain(undefined)), Object.assign(button("Đồng ý", "main", () => undefined), { type: "submit" })));
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      if (!word.value) return;
       form.inert = true;
-      this.session.levelUp(word.value).then((done) => { this.tell(done ? "Đã thăng cấp." : "Chưa thăng cấp được. Hãy xem lại mật khẩu cấp 2."); form.inert = false; })
-        .catch((error: unknown) => { form.inert = false; this.tell(wordsOf(error)); });
+      this.session.levelUp(word.value).then((done) => {
+        this.tell(done ? "Đã thăng cấp." : "Chưa thăng cấp được. Hãy xem lại mật khẩu cấp 2.");
+        form.inert = false;
+        if (done) this.explain(undefined);
+      }).catch((error: unknown) => { form.inert = false; this.tell(wordsOf(error)); });
     });
-    up.replaceChildren(form);
+    this.explain(form);
     word.focus();
   }
 
   private async tellWorn(): Promise<void> {
     const turn = ++this.turn;
     const seen = new Map((await Promise.all([...lying(this.session.things, Places.worn).values()].map(see))).map((one) => [one.thing.place, one]));
-    if (turn !== this.turn) return;
-    const fill = (box: HTMLElement, spots: readonly Spot[], ...rest: readonly Node[]): void => box.replaceChildren(...rest, ...spots.map((spot) => this.place(spot, seen)));
-    fill(this.worn, WORN, Object.assign(make("img", "hero-face"), { src: portraitOf(this.portrait) ?? "", alt: "" }));
-    fill(this.artifacts, ARTIFACTS);
+    if (turn !== this.turn || !this.box) return;
+    this.worn.replaceChildren(at(this.figure.view, 101, 14), ...WORN.map((spot) => this.place(spot, seen)));
+    this.artifacts.replaceChildren(...ARTIFACTS.map((spot) => this.place(spot, seen)));
     const one = seen.get(this.chosen);
-    this.about.replaceChildren(...(one ? [explain(one, this.offButton(one))] : []));
+    if (one) this.explain(explain(one, this.offButton(one)), this.box.querySelector(`[data-place="${this.chosen}"]`));
+    else if (this.chosen) { this.chosen = 0; this.explain(undefined); }
   }
-  private place([place, name, column, row]: Spot, seen: ReadonlyMap<number, Seen>): HTMLElement {
+  private place([place, name, x, y]: Spot, seen: ReadonlyMap<number, Seen>): HTMLElement {
     const one = seen.get(place);
-    const element = slot(one?.item, one && (() => { this.chosen = this.chosen === place ? 0 : place; this.drawThings(); }));
+    const element = at(slot(one?.item, one && (() => { if (this.chosen === place) this.explain(undefined); this.chosen = this.chosen === place ? 0 : place; this.drawThings(); })), x, y);
+    element.dataset.place = String(place);
     if (!one) { element.ariaLabel = `${name}: trống`; element.append(make("span", "", name)); }
     element.ariaPressed = one ? String(this.chosen === place) : null;
-    element.style.gridArea = `${row} / ${column}`;
     return element;
   }
   private offButton({ thing, item }: Seen): HTMLElement {

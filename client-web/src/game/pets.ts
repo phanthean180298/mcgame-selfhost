@@ -52,3 +52,15 @@ export function whyNotFight(pet: Pet, level: number): string {
 export const nameOf = (pet: Pet): string => String(pet.petName ?? looksOf(pet).name ?? "Pet");
 /** What stands in every skill place: a skill number, 0 for empty, or CLOSED. */
 export const skillPlaces = (pet: Pet): readonly number[] => Array.from({ length: PLACES }, (_, index) => Number(pet[`skill${index + 1}`] ?? CLOSED));
+
+export interface Talent { readonly name: string; readonly own: number; readonly more: number; readonly final: number }
+const TALENTS = [["Strength", "Lực"], ["Agility", "Xảo"], ["Stamina", "Nhẫn"], ["Intelligence", "Trí"], ["Energy", "Thần"]] as const;
+/** The five talents. The last number is what counts: all of them times the growth, as the original reckons. */
+export function talentsOf(about: Pet): readonly Talent[] {
+  const growth = (Number(about.growRate ?? 0) || 0) + (Number(about.growRateAdd ?? 0) || 0);
+  return TALENTS.map(([key, name]) => {
+    const own = numberOf(about, `apt${key}`) + numberOf(about, `apt${key}Evolution`);
+    const more = numberOf(about, `apt${key}Ex`);
+    return { name, own, more, final: Math.round((own + more) * growth) };
+  });
+}
