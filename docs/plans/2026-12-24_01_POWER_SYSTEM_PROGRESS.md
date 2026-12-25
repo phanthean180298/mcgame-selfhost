@@ -111,6 +111,19 @@ Found, all without original data, so Phan decides:
 - **The bosses only use the plain attack.** They have no row in `data_tbl_creature_skill`; Rada and floor 11 name an AI script (196 to 200) that is not in the data. `NPCAISelector.SelectCommand` always attacks.
 - Pet skills with no effect outside battle: 3217, 3221, 4030, 2613.
 
+### Tried in a separate copy, not in the server
+
+In `CalculateDamageWithAccuracy`, `C = max(300 + 5 × level, attack of the attacker)` (magic attack for magic). Self-made, not original. Damage changes only for an attacker whose attack is above the old `C`, so beginners' fights stay as they are. Tests of both combat packages pass. Won by round 30, ten fights each:
+
+| | Mehdi | Rada | Floor 11 |
+|---|---|---|---|
+| ChienBinh | 10 | 0 (45 to 54 rounds needed) | 0 (34 to 37) |
+| XaThu | 10 | 0 (116 to 162) | 0 (59 to 65) |
+| DanhY | 10 | 0 (105 to 150) | 10 (24 to 26) |
+| Together | 10 | 8 (27 to 33) | 10 (13 to 14) |
+
+Mean blow of the bosses: Mehdi 16,000 to 37,000, Rada 44,000 to 92,000, Kiếm Thánh of floor 11 3,000 to 7,000. Nobody fell. With half the attack the team beats Rada 3 of 10 times.
+
 ## Next
 
 1. Phan decides on the round limit and the damage formula. After a change run `peakchar -fight` again.
