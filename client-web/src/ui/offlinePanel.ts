@@ -5,10 +5,9 @@ import { clockOf, dealOf, expPerHour, hoursOf, LEAST_LEVEL, MOST_HOURS, takeRest
 import { idOf, isFighting, type Pet } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
 import { attempt } from "./ask.ts";
-import { number } from "./data.ts";
 import { make } from "./dom.ts";
-import { button } from "./frame.ts";
-import { dropWindow, originalWindow, showWindow, tick } from "./original.ts";
+import { box, line, press, shown, stepper, tabsAt, type Spot } from "./exact.ts";
+import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { isUpright, tabRow } from "./tables.ts";
 
 const HELP: Readonly<Record<Rester, readonly string[]>> = {
@@ -32,8 +31,26 @@ const HELP: Readonly<Record<Rester, readonly string[]>> = {
     "Khi pet nhận kinh nghiệm, cấp độ của pet không được vượt quá nhân vật 5 cấp.",
   ],
 };
-const row = (name: string, ...inside: readonly (Node | string)[]): HTMLElement => make("div", "rest-row", make("span", "", name), ...inside);
-const field = (words: string): HTMLElement => make("output", "field", words);
+const PALE = "#fffcad";
+/** The two pages of the original differ by a few dots. */
+interface Places {
+  readonly fields: number; readonly title: Spot; readonly buttons: readonly [number, number];
+  readonly clock: readonly (readonly [field: Spot, words: string, place: Spot])[];
+  readonly time: Spot; readonly hours: Spot; readonly unit: Spot; readonly exp: Spot; readonly gold: Spot; readonly goldUnit: Spot; readonly pay: Spot;
+}
+const PLACES: Readonly<Record<Rester, Places>> = {
+  hero: {
+    fields: 168, title: [110, 148, 130, 21], buttons: [165, 275],
+    clock: [[[327, 167, 30, 19], "ngày", [357, 167, 26, 21]], [[383, 167, 32, 19], "giờ", [415, 167, 24, 21]], [[439, 167, 32, 19], "phút", [473, 167, 32, 21]]],
+    time: [329, 194, 65, 21], hours: [394, 193, 84, 22], unit: [478, 193, 26, 21], exp: [327.8, 220, 153.2, 21], gold: [328, 272, 120, 20], goldUnit: [450, 275, 34, 21], pay: [260, 247, 65, 21],
+  },
+  pet: {
+    fields: 168, title: [110, 150, 130, 21], buttons: [153, 263],
+    clock: [[[327, 167, 30, 19], "ngày", [357, 167, 24, 21]], [[379, 167, 32, 19], "giờ", [411, 167, 20, 21]], [[431, 167, 32, 19], "phút", [463, 167, 32, 21]]],
+    time: [260, 193, 65, 21], hours: [327, 189, 102, 22], unit: [431, 190, 26, 21], exp: [327, 219, 153.2, 21], gold: [327, 246, 120, 20], goldUnit: [447, 246, 34, 21], pay: [260, 246, 65, 21],
+  },
+};
+const STEP = 26;
 
 export class OfflinePanel {
   private box: HTMLElement | undefined;
@@ -47,9 +64,8 @@ export class OfflinePanel {
 
   toggle(): void {
     if (this.box) return this.close();
-    const noPet = (): void => this.tell("Chỉ pet đang chiến đấu và đã khóa mới ủy thác được.");
-    const tabs = tabRow("Ủy thác", [{ name: "Ủy thác nhân vật" }, { name: "Ủy thác pet hiện tại", ...(this.pet ? {} : { shut: noPet }) }], (index) => this.show(index === 0 ? "hero" : "pet"));
-    this.box = originalWindow("Ủy thác offline", isUpright() ? { width: 330, height: 560 } : { width: 540, height: 430 }, () => this.close(), tabs, this.page);
+    const tabs = tabRow("Ủy thác", [{ name: "Ủy thác nhân vật" }, ...(this.pet ? [{ name: "Ủy thác pet hiện tại" }] : [])], (index) => this.show(index === 0 ? "hero" : "pet"));
+    this.box = originalWindow("Ủy thác offline", isUpright() ? { width: 330, height: 545 } : { width: 540, height: 430 }, () => this.close(), tabsAt(tabs, 25, 40, [70, 90]), this.page);
     this.box.classList.add("rest");
     this.show("hero");
     showWindow(this.ui, this.box);
@@ -78,33 +94,43 @@ export class OfflinePanel {
     const { session, who, page } = this;
     const own = numberOf(session.self, "level");
     const level = who === "hero" ? own : numberOf(this.pet ?? {}, "level");
-    const ways = WAYS[who];
-    const list = make("div", "rest-ways", make("h3", "", "Exp nhận mỗi giờ"), ...ways.map((way, index) => {
-      const press = tick(way.name, index === this.chosen, () => { this.chosen = index; this.draw(); });
-      press.role = "radio";
-      press.ariaPressed = null;
-      press.ariaChecked = String(index === this.chosen);
-      return make("div", "rest-row", press, field(number.format(expPerHour(level, way))));
+    const [ways, places] = [WAYS[who], PLACES[who]];
+    const list = make("div", "rest-ways", line("Exp nhận mỗi giờ", places.title, { color: PALE, tag: "h3" }), ...ways.flatMap((way, index) => {
+      const choice = box(way.name, [22, 169 + STEP * index, 86, 18], index === this.chosen, () => { this.chosen = index; this.draw(); });
+      choice.role = "radio";
+      choice.ariaPressed = null;
+      choice.ariaChecked = String(index === this.chosen);
+      const exp = shown([111, places.fields + STEP * index, 130, 21]);
+      exp.textContent = String(expPerHour(level, way));
+      return [choice, exp];
     }));
     list.role = "radiogroup";
-    const deal = make("div", "rest-deal");
-    const [days, hours, minutes] = clockOf(session.offline);
-    const [exp, silver, gold] = [field(""), field(""), field("")];
+    const [exp, silver, gold] = [shown(places.exp), shown([328, 246, 120, 20], "left"), shown(places.gold, "left")];
     const count = (): void => {
       const now = dealOf(level, ways[this.chosen]!, this.time);
-      [exp.textContent, silver.textContent, gold.textContent] = [number.format(now.exp), number.format(now.silver), number.format(now.gold)];
+      [exp.textContent, silver.textContent, gold.textContent] = [String(now.exp), String(now.silver), String(now.gold)];
     };
     const most = who === "pet" ? Math.floor(hoursOf(session.offline)) : MOST_HOURS;
-    const input = Object.assign(make("input"), { type: "number", min: "0", max: String(most), value: String(this.hours), inputMode: "numeric", ariaLabel: "Số giờ muốn nhận", disabled: !this.isPart });
-    input.addEventListener("input", () => { this.hours = Math.min(most, Math.max(0, Math.floor(Number(input.value) || 0))); count(); });
-    input.addEventListener("change", () => { input.value = String(this.hours); });
-    deal.append(row("Thời gian offline", field(String(days)), "ngày", field(String(hours)), "giờ", field(String(minutes)), "phút"));
-    if (who === "hero") deal.append(tick("Nhận 1 phần", this.isPart, () => { this.isPart = !this.isPart; this.draw(); }));
-    deal.append(row("Thời gian", input, "giờ"), row("Exp sẽ nhận", exp), ...(who === "hero" ? [row("Số tiền trả", silver, "bạc")] : []), row(who === "hero" ? "" : "Số tiền trả", gold, "vàng"));
-    const take = button("Nhận", "main", () => this.take());
+    const hours = stepper(places.hours, "Số giờ muốn nhận", this.hours, most, (value) => { this.hours = value; count(); });
+    hours.classList.toggle("off", !this.isPart);
+    hours.toggleAttribute("inert", !this.isPart);
+    const clock = clockOf(session.offline).flatMap((amount, index) => {
+      const [place, words, after] = places.clock[index]!;
+      const field = shown(place);
+      field.textContent = String(amount);
+      return [field, line(words, after, { color: PALE })];
+    });
+    const deal = make("div", "rest-deal",
+      line("Thời gian offline", [260, 167, 65, 21], { color: PALE }), ...clock,
+      ...(who === "hero" ? [box("Nhận 1 phần", [248, 195, 80, 18], this.isPart, () => { this.isPart = !this.isPart; this.draw(); }), silver, line("bạc", [450, 247, 35, 21], { color: PALE })] : []),
+      line("Thời gian", places.time, { color: PALE }), hours, line("giờ", places.unit, { color: PALE }),
+      line("Exp sẽ nhận", [260, places.exp[1] + 1, 66, 21], { color: PALE }), exp, line("Số tiền trả", places.pay, { color: PALE }), gold, line("vàng", places.goldUnit, { color: PALE }));
+    const [takeAt, closeAt] = places.buttons;
+    const take = press("Nhận", [takeAt, 307, 68, 23], "plain", () => this.take());
     take.disabled = this.isBusy || own < LEAST_LEVEL || Math.round(session.offline / 60) <= 0;
     count();
-    page.replaceChildren(make("ol", "rest-help scroll", ...HELP[who].map((line) => make("li", "", line))), list, deal, make("div", "rest-deeds", take, button("Đóng", "plain", () => this.close())));
+    const help = at(make("div", "area rest-help", make("ol", "scroll", ...HELP[who].map((words) => make("li", "", words)))), 10, 10);
+    page.replaceChildren(help, list, deal, make("div", "rest-deeds", take, press("Đóng", [closeAt, 307, 68, 23], "plain", () => this.close())));
   };
   private take(): void {
     if (this.time <= 0) return this.tell("Thời gian nhận không thể là 0!");

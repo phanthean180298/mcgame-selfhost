@@ -55,6 +55,21 @@ export function box(words: string, [left, top, width, height]: Spot, isOn: boole
   element.addEventListener("click", done);
   return element;
 }
+/** A place that shows a number. */
+export const shown = ([left, top, width, height]: Spot, align: "left" | "center" = "center"): HTMLElement => at(make("output", `field exact ${align}`), left, top, width, height);
+/** A number one types or changes with the two arrows at its right. */
+export function stepper([left, top, width, height]: Spot, name: string, value: number, most: number, changed: (value: number) => void): HTMLElement {
+  const input = Object.assign(make("input"), { type: "number", min: "0", max: String(most), value: String(value), inputMode: "numeric", ariaLabel: name });
+  const read = (): number => Math.min(most, Math.max(0, Math.floor(Number(input.value) || 0)));
+  const arrow = (words: string, step: number): HTMLElement => {
+    const element = Object.assign(make("button", step > 0 ? "more" : "less"), { type: "button", ariaLabel: words });
+    element.addEventListener("click", () => { input.value = String(Math.min(most, Math.max(0, read() + step))); changed(read()); });
+    return element;
+  };
+  input.addEventListener("input", () => changed(read()));
+  input.addEventListener("change", () => { input.value = String(read()); });
+  return at(make("div", "stepper", input, arrow("Thêm 1", 1), arrow("Bớt 1", -1)), left, top, width, height);
+}
 /** Makes a row of tabs stand where the original has it, each tab as wide as there. */
 export function tabsAt(row: HTMLElement, left: number, top: number, widths: readonly number[]): HTMLElement {
   row.classList.add("exact");
