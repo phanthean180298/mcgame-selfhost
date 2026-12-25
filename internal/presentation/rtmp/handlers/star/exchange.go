@@ -7,6 +7,7 @@
 package star
 
 import (
+	appstar "mcgame-server/internal/application/star"
 	"mcgame-server/internal/infrastructure/rtmp"
 
 	"go.uber.org/zap"
@@ -47,10 +48,24 @@ func (h *Handler) PmStarExchage(ctx *rtmp.RPCContext, args []interface{}) (inter
 		return map[string]interface{}{"flag": false}, nil
 	}
 
+	h.sendExchanged(ctx, result)
 	return map[string]interface{}{
 		"flag":     true,
 		"finalNum": result.FinalNum,
 		"finalNme": result.FinalNme,
 		"slotId":   result.SlotID,
 	}, nil
+}
+
+func (h *Handler) sendExchanged(ctx *rtmp.RPCContext, result *appstar.ExchangeResult) {
+	if left := result.Left; left != nil {
+		if left.StackCount <= 0 {
+			_ = ctx.Connection.SendCallback("onDelCharactorSlot", float64(left.ID), float64(left.CalculateSID()))
+		} else {
+			_ = ctx.Connection.SendCallback("onUpChaSlotStackNum", float64(left.ID), float64(left.StackCount), float64(left.CalculateSID()))
+		}
+	}
+	if result.Made != nil && h.itemService != nil {
+		_ = ctx.Connection.SendCallback("onAddCharactorSlot", h.itemService.BuildClientItemDTO(result.Made))
+	}
 }

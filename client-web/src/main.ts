@@ -14,6 +14,8 @@ import { Diary } from "./game/daily.ts";
 import { Mails } from "./game/mail.ts";
 import { AchievementPanel } from "./ui/achievementPanel.ts";
 import { TreatPanel } from "./ui/treatPanel.ts";
+import { GEMS, STONES } from "./game/swap.ts";
+import { SwapPanel } from "./ui/swapPanel.ts";
 import { VipPanel } from "./ui/vipPanel.ts";
 import { DiaryPage, type Ways } from "./ui/diaryPage.ts";
 import { DailyPanel } from "./ui/dailyPanel.ts";
@@ -152,7 +154,8 @@ signInForm(ui, async (user, pass, force) => {
     const achieved = new AchievementPanel(deeds, session, ui, place.tell);
     const eventDoors = Object.fromEntries(DAILY_EVENTS.map(([panel, event, name]) => [panel, () => openEvent(event, name)]));
     const ways: Ways = { travel: (goal) => scene.travel(goal), windows: { 230: () => person.toggle(), 560: () => group.toggle(), 801: () => farm.toggle(), 834: () => petArena.toggle(), 838: () => fairies.toggle(), ...eventDoors } };
-    const vip = new VipPanel(session, ui, hero.portrait, {}, place.tell);
+    const [gems, stones] = [new SwapPanel(session, ui, GEMS, place.tell), new SwapPanel(session, ui, STONES, place.tell)];
+    const vip = new VipPanel(session, ui, hero.portrait, { 18: () => gems.toggle(), 25: () => stones.toggle() }, place.tell);
     const treats = new TreatPanel(session, ui, { shop: () => shop.toggleBig(), arena: () => petArena.toggle(), event: openEvent }, place.tell);
     const plays = new PlayPanel(session, ui, ways.travel, place.tell, diary, new DiaryPage(diary, session, { ...ways, left: () => plays.toggle() }, place.tell));
     const daily = new DailyPanel(diary, session, ui, { ...ways,

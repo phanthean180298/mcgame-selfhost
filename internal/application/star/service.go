@@ -52,6 +52,7 @@ type Service struct {
 	charRepo        domainchar.Repository
 	gameDataManager *gamedata.Manager
 	itemService     *appitem.Service
+	exchangeMu      sync.Mutex
 	logger          *zap.Logger
 	now             func() time.Time
 	rng             *rand.Rand
