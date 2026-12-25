@@ -11,6 +11,9 @@ import { realPlaces } from "./places.ts";
 const FINER = 1.6;
 const [TILE_WIDE, TILE_HIGH] = [960, 640];
 const [LEAP_WIDE, LEAP_HIGH] = [780, 480];
+/** Below this quality the ground is made smaller instead. */
+const LOWEST_GOOD = 27;
+const SMALLER = [1, 0.87, 0.77, 0.7];
 const GROUND_QUALITIES = [10, 12, 14, 16, 18, 20, 22, 25, 27, 30, 32, 35, 40, 45, 50, 55];
 /** A very wide picture would fill the memory of a graphics card. */
 const WIDEST = 5000;
@@ -200,17 +203,22 @@ export async function lightenGround(work: Work): Promise<void> {
   const outlines = [...sheets].reduce((sum, sheet) => sum + sizeOf(oldFile(`sheets/${sheet}.0.webp`)), 0);
   const limit = sizeOf(oldFile(`maps/${work.map}.jpg`)) + outlines;
   const made = await Promise.all(SIZES.map(async ({ screen, dots }) => {
-    /** sips ruins the colours of AVIF when a side is odd. */
-    const share = Math.min(dots, WIDEST / map.width);
-    const [wide, high] = [map.width, map.height].map((side) => Math.round((side * share) / 2) * 2);
-    const [scaled, out] = [work.at("tam", `nen-${screen}.png`), work.at("ban-do/nhe", screen, `${work.map}.avif`)];
-    await start("sips", ["-z", String(high), String(wide), work.at("ban-do", "nen.png"), "--out", scaled]);
-    const encode = async (quality: number): Promise<string> => { const file = work.at("tam", `nen-${screen}-${quality}.avif`); await start("sips", ["-s", "format", "avif", "-s", "formatOptions", String(quality), scaled, "--out", file]); return file; };
-    /** Halving, because one large picture takes many seconds. */
-    let [low, over] = [0, GROUND_QUALITIES.length];
-    while (over - low > 1) { const middle = (low + over) >> 1; if (sizeOf(await encode(GROUND_QUALITIES[middle]!)) + outlines <= limit) low = middle; else over = middle; }
-    copyFileSync(await encode(GROUND_QUALITIES[low]!), out);
-    console.log(screen, `${wide} x ${high}, quality ${GROUND_QUALITIES[low]}`, "old", limit, "new", sizeOf(out) + outlines, sizeOf(out) + outlines > limit ? "TOO HEAVY" : "");
+    const out = work.at("ban-do/nhe", screen, `${work.map}.avif`);
+    /** A drawing full of dust and cracks at a low quality breaks its colours: fewer dots at a better quality look finer. */
+    for (const smaller of SMALLER) {
+      /** sips ruins the colours of AVIF when a side is odd. */
+      const share = Math.min(dots, WIDEST / map.width) * smaller;
+      const [wide, high] = [map.width, map.height].map((side) => Math.round((side * share) / 2) * 2);
+      const scaled = work.at("tam", `nen-${screen}.png`);
+      await start("sips", ["-z", String(high), String(wide), work.at("ban-do", "nen.png"), "--out", scaled]);
+      const encode = async (quality: number): Promise<string> => { const file = work.at("tam", `nen-${screen}-${quality}.avif`); await start("sips", ["-s", "format", "avif", "-s", "formatOptions", String(quality), scaled, "--out", file]); return file; };
+      /** Halving, because one large picture takes many seconds. */
+      let [low, over] = [0, GROUND_QUALITIES.length];
+      while (over - low > 1) { const middle = (low + over) >> 1; if (sizeOf(await encode(GROUND_QUALITIES[middle]!)) + outlines <= limit) low = middle; else over = middle; }
+      copyFileSync(await encode(GROUND_QUALITIES[low]!), out);
+      console.log(screen, `${wide} x ${high}, quality ${GROUND_QUALITIES[low]}`, "old", limit, "new", sizeOf(out) + outlines, sizeOf(out) + outlines > limit ? "TOO HEAVY" : "");
+      if (GROUND_QUALITIES[low]! >= LOWEST_GOOD) break;
+    }
     return out;
   }));
   const spare = work.at("ban-do/nhe", `${work.map}-du-phong.webp`);

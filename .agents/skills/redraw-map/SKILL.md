@@ -46,7 +46,7 @@ Tools: `node .agents/skills/redraw-map/scripts/run.mjs <map> <step>`; without a 
 - Draw ONE tile first, the one with most in it. Style picture: an approved tile, `~/Documents/mcgame-art/thu-ai/ra/o-00.png`. When it is good, draw the others with it as style: `draw o-0-1=ra/o-1-1.png ...`.
 - `join`: a difference of up to 10 along a seam is good. Look at higher ones; draw that tile again if a thing is cut in two.
 - `covers`: takes every thing with a layer above 0 (the client draws layers 1 and 2 over people); look at `xem/che.png` (leaves whole, nothing foreign at the edges) and `xem/vung-di.jpg` (the pink line of the walkable area follows paths, water and walls all over the map). A cover that moves in the original is reported, because only its first picture is used. Some trees are painted elsewhere than the list says: the tool finds the real place in the original ground and says so. The covers are not files: the client cuts them out of the ground with the outline of the original (`client-web/src/world/cover.ts`), so only the ground weighs.
-- `light`: the ground as AVIF for both screens, WebP as a spare; at most 5000 dots wide. `bad squares` must be 0; look at the named place when there are one or two.
+- `light`: the ground as AVIF for both screens, WebP as a spare; at most 5000 dots wide. a drawing with much fine texture gets fewer dots instead of a quality below 27. `bad squares` must be 0; look at the named place when there are one or two.
 
 ### 6. Approval
 Show the owner, on a phone-sized picture too: old and new ground, a scene with figures, all actions of the figures, weights old and new. Say how many pictures were drawn. Wait for the yes.
@@ -62,6 +62,8 @@ Show the owner, on a phone-sized picture too: old and new ground, a scene with f
 
 ## Mistakes already made
 
+- Map 7 came back from the owner on 25/12/2026: the prompt asked for smooth, soft earth, so the dusty cracked road and the ancient look were gone. Put tile and original side by side at full size after the FIRST tile: dust, cracks, stains and moss must be there. Never ask for smooth or calm ground. Say the brightness too: words like olive, muted or ancient alone turn the whole tile dark and brown (maps 7 and 8).
+- A tree of the list that is missing in the new view may be a double of the original: `covers` prints "is painted … away from its place". Nothing to repair.
 - "Looks to the upper right" for views from behind gave a figure walking the wrong way. Figures from behind walk to the UPPER LEFT, toes left.
 - Pose sheets in the colours of the map: after the client turned them again, every colour was wrong.
 - One picture for each pose: the face changes from pose to pose. One picture for the whole sheet keeps it.
