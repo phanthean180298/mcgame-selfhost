@@ -19,7 +19,7 @@ const USE = `run.mjs <map> <step>
   compare <code>                           old and new: all actions, all colours
   portrait <code> <icon code> [middle top side]
   join | covers | light                    the ground: join, cut what hides people, make it light
-  view <x,y>... [--phone]                  look at the map in the real client
+  view <x,y>... [--phone] [--draft]        look at the map in the real client; --draft before it is put in
   --self after poses or tiles              stand-ins from the old pictures, to try the steps without drawing`;
 const prompt = (name: string): string => readFileSync(new URL(`../prompts/${name}.txt`, import.meta.url), "utf8");
 
@@ -44,7 +44,7 @@ export async function run([map, step, ...rest]: readonly string[], createServer:
     case "join": return joinTiles(work);
     case "covers": return cutCovers(work);
     case "light": return lightenGround(work);
-    case "view": return viewMap(createServer, work, words.map((word) => word.split(",").map(Number)), rest.includes("--phone"));
+    case "view": return viewMap(createServer, work, words.map((word) => word.split(",").map(Number)), rest.includes("--phone"), rest.includes("--draft"));
     default: console.log(USE);
   }
 }

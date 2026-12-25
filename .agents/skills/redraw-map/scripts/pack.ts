@@ -1,14 +1,16 @@
 /** Packs finished pictures into the sheets of client-web, never heavier than the sheets they replace, and shows old and new side by side. */
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { layOut } from "../../../../client-web/tools/pack/sheet.ts";
-import { ART, FILES, FINE, IN_USE, movieOf, nameOf, openBrowser, readJson, rowsOf, SCREENS, sizeOf, urlOf, writeJson, writePicture, type Work } from "./shared.ts";
+import { ART, FINE, IN_USE, movieOf, nameOf, openBrowser, readJson, rowsOf, SCREENS, sizeOf, urlOf, writeJson, writePicture, type Work } from "./shared.ts";
 
-const QUALITIES = [82, 77, 72, 67, 62, 57, 52, 47, 42];
+const BEST_QUALITY = 86;
+/** How far see-through is told apart: four steps weigh much less than a soft edge, and nobody sees it. */
+const CLEAR_STEP = 85;
 const LARGEST = 2048;
-/** The packed originals: the exact copies, or what was put aside when a figure was replaced, or what is in use. */
-const originalOf = (name: string, ending: string): string | undefined => [join(FILES, "sheets-exact", name + ending), join(ART, "ban-cu/sheets", name + ending), join(IN_USE, "sheets", name + ending)].find((file) => existsSync(file));
+/** The original as players load it: put aside when the figure was replaced, or still in use. Not `sheets-exact`, which is three times as heavy. */
+const originalOf = (name: string, ending: string): string | undefined => [join(ART, "ban-cu/sheets", name + ending), join(IN_USE, "sheets", name + ending)].find((file) => existsSync(file));
 
 export async function packFigures(work: Work, codes: readonly string[]): Promise<void> {
   const { page, browser } = await openBrowser();
@@ -16,7 +18,7 @@ export async function packFigures(work: Work, codes: readonly string[]): Promise
     const read = movieOf(code);
     const name = nameOf(code);
     await page.evaluate(async (urls: string[]) => { (window as any).fresh = await Promise.all(urls.map((window as any).kit.load)); }, read.pictures.map(({ id }) => urlOf(work.at("xong", code, `${id}.png`))));
-    for (const { name: screen, dots, old } of SCREENS) {
+    for (const { name: screen, dots } of SCREENS) {
       const box: number[][] = await page.evaluate(({ zoom }: any) => (window as any).fresh.map((image: any) => {
         const [made, pen] = (window as any).kit.canvas(image.width * zoom, image.height * zoom);
         pen.drawImage(image, 0, 0, made.width, made.height);
@@ -25,7 +27,7 @@ export async function packFigures(work: Work, codes: readonly string[]): Promise
       }), { zoom: dots / FINE });
       const { spots, pages } = layOut(box.map(([, , width, height]) => ({ width: width!, height: height! })), LARGEST);
       if (pages.length > 1) throw new Error(`${code} needs more than one page`);
-      writePicture(work.at("tam", "trang.png"), await page.evaluate(({ box, spots, size, zoom }: any) => {
+      writePicture(work.at("tam", "trang.png"), await page.evaluate(({ step, box, spots, size, zoom }: any) => {
         const { canvas, data } = (window as any).kit;
         const [made, pen] = canvas(...size);
         box.forEach(([x, y, width, height]: number[], at: number) => {
@@ -34,8 +36,11 @@ export async function packFigures(work: Work, codes: readonly string[]): Promise
           brush.drawImage(image, 0, 0, small.width, small.height);
           pen.drawImage(small, x, y, width, height, spots[at].x, spots[at].y, width, height);
         });
+        const all = pen.getImageData(0, 0, made.width, made.height);
+        for (let at = 3; at < all.data.length; at += 4) all.data[at] = Math.round(all.data[at] / step) * step;
+        pen.putImageData(all, 0, 0);
         return data(made);
-      }, { box, spots, size: pages[0], zoom: dots / FINE }));
+      }, { step: CLEAR_STEP, box, spots, size: pages[0], zoom: dots / FINE }));
       const place = new Map(read.pictures.map(({ id }, at) => [id, at]));
       const base = work.at("dong-goi", screen, "sheets", name);
       writeJson(`${base}.json`, {
@@ -47,13 +52,13 @@ export async function packFigures(work: Work, codes: readonly string[]): Promise
           return [at, a / dots, b / dots, c / dots, d / dots, tx + a * x + c * y, ty + b * x + d * y, alpha];
         })),
       });
-      const before = originalOf(name, old) ?? originalOf(name, ".0.webp");
+      const before = originalOf(name, ".0.webp");
       const limit = before ? statSync(before).size : Infinity;
-      for (const quality of QUALITIES) {
-        execFileSync("cwebp", ["-quiet", "-m", "6", "-sharp_yuv", "-q", String(quality), "-alpha_q", "90", work.at("tam", "trang.png"), "-o", `${base}.0.webp`]);
-        if (sizeOf(`${base}.0.webp`) <= limit) break;
-      }
-      console.log(name, screen, "old", limit, "new", sizeOf(`${base}.0.webp`), sizeOf(`${base}.0.webp`) > limit ? "TOO HEAVY" : "");
+      const encode = (quality: number): Buffer => execFileSync("cwebp", ["-quiet", "-m", "4", "-sharp_yuv", "-q", String(quality), "-alpha_q", "100", work.at("tam", "trang.png"), "-o", "-"], { maxBuffer: 1e8 });
+      let [low, over, best] = [0, BEST_QUALITY + 1, encode(BEST_QUALITY)];
+      if (best.length > limit) { while (over - low > 2) { const middle = (low + over) >> 1; const made = encode(middle); if (made.length <= limit) { low = middle; best = made; } else over = middle; } } else low = BEST_QUALITY;
+      writeFileSync(`${base}.0.webp`, best);
+      console.log(name, screen, "quality", low, "old", limit, "new", sizeOf(`${base}.0.webp`), sizeOf(`${base}.0.webp`) > limit ? "TOO HEAVY" : "");
     }
   }
   await browser.close();
@@ -102,13 +107,14 @@ export async function compareFigure(work: Work, code: string): Promise<void> {
   console.log("look at", work.at("xem", `tu-the-${code}.png`), "and", work.at("xem", `mau-${code}.png`));
 }
 
-/** Portraits of 100 x 100. The square is given by its middle, its top and its side, in parts of the width, height and width of the figure. */
+/** Portraits of 100 x 100. The square is given by its middle, its top and its side, in parts of the width, height and width of the figure. A portrait drawn for itself (`ra/chan-dung-<name>.png`) comes before the figure. */
 export async function cutPortrait(work: Work, code: string, icon: string, square: readonly number[]): Promise<void> {
   const [middle = 0.5, top = 0, side = 1] = square;
   const name = nameOf(icon).replace("creature/", "");
   const old = [join(ART, "ban-cu/icons/creature", `${name}.jpg`), join(IN_USE, "icons/creature", `${name}.jpg`)].find((file) => existsSync(file));
   const { page, browser } = await openBrowser();
   const [first] = movieOf(code).pictures;
+  const own = work.at("ra", `chan-dung-${name}.png`);
   const made = await page.evaluate(async ({ url, old, middle, top, side }: any) => {
     const { load, canvas, boxOf, data } = (window as any).kit;
     const image = await load(url);
@@ -125,7 +131,7 @@ export async function cutPortrait(work: Work, code: string, icon: string, square
     if (old) both.drawImage(await load(old), 0, 0, 200, 200);
     both.drawImage(made, 210, 0, 200, 200);
     return [data(made), data(proof)];
-  }, { url: urlOf(work.at("xong", code, `${first!.id}.png`)), old: old && urlOf(old), middle, top, side });
+  }, { url: urlOf(existsSync(own) ? own : work.at("xong", code, `${first!.id}.png`)), old: old && urlOf(old), middle, top, side });
   await browser.close();
   const [png, out] = [work.at("tam", "chan-dung.png"), work.at("chan-dung/art/icons/creature", `${name}.jpg`)];
   writePicture(png, made[0]);

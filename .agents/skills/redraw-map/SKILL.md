@@ -15,7 +15,7 @@ Tools: `node .agents/skills/redraw-map/scripts/run.mjs <map> <step>`; without a 
 
 1. ChatGPT pictures come from the owner's signed-in Codex. Draw only after the owner names the map and says yes to drawing it. Buy nothing, install nothing, create no account. At a usage limit: stop, tell the owner.
 2. Never write to `frontend/s/res`. New art stays out of git. No names, emails or project details in a prompt.
-3. Every new file weighs as much as the old one or less, for the computer and for the phone. The tools print old and new; `TOO HEAVY` is not finished.
+3. Every new file weighs as much as the old one or less, for the computer and for the phone. Old means the file players load now or loaded before (`ban-cu`, else the art in use), never the heavier `sheets-exact`. The tools print old and new; `TOO HEAVY` is not finished.
 4. Nothing goes into the client before the owner approved the pictures. Reuse of a figure that is already approved needs no new question.
 5. Before drawing, say how many pictures it takes: one for each pose sheet and one for each tile.
 
@@ -67,6 +67,10 @@ Show the owner, on a phone-sized picture too: old and new ground, a scene with f
 - One picture for each pose: the face changes from pose to pose. One picture for the whole sheet keeps it.
 - Trees cut by filling from a point: holes and ragged leaves. The old outline moved onto the dark lines works.
 - Soft edges on trees weigh several times more than four steps of see-through.
+- Before approval look at the map with `view <x,y>... --draft` (also with `--phone`): it shows the new pictures in the real client and changes nothing in use. `SHOW=1` lists the files asked for.
+- When hair or a tool hides the face in the figure, draw a face of its own as `ra/chan-dung-<NAME>.png`; `portrait` then uses it.
+- Scripts start the Playwright headless browser that is already on the Mac; Google Chrome hangs when the Mac is busy.
+- New sheets were first measured against `sheets-exact`, three times as heavy as what players load. At 1.5 dots for each old one they fit the real limit with no visible loss; at 2 dots they do not.
 - `sips` ruins AVIF with an odd width or height, only in places, so a quick look misses it.
 - Faint dust around a drawn figure made its box larger and the figure smaller. The cutting drops it.
 - A sheet laid out for the computer and shrunk for the phone does not fit its places. Each screen gets its own.

@@ -1,6 +1,6 @@
 /** Folders, files and the browser that all steps share. */
 import { createRequire } from "node:module";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileOf, pathOf, ROOT, rowsOf } from "../../../../client-web/tools/pack/names.ts";
@@ -10,7 +10,7 @@ export { ROOT, rowsOf };
 export const ART = process.env.CLIENT_WEB_ART ?? join(homedir(), "Documents/mcgame-art");
 export const FILES = process.env.CLIENT_WEB_FILES ?? join(homedir(), "Library/Caches/mcgame-client-web");
 export const IN_USE = join(FILES, "public/art");
-export const SCREENS = [{ name: "dien-thoai", dots: 1, old: ".0.small.webp" }, { name: "may-tinh", dots: 2, old: ".0.webp" }] as const;
+export const SCREENS = [{ name: "dien-thoai", dots: 1 }, { name: "may-tinh", dots: 1.5 }] as const;
 /** Finished pictures are kept at four times the size of the original. */
 export const FINE = 4;
 
@@ -39,9 +39,16 @@ export function movieOf(code: string): Read {
 }
 
 /** The browser does all the drawing. `kit` is what every page gets: loading a picture, a canvas, and the box around what is drawn. */
-export async function openBrowser(): Promise<{ page: any; browser: any }> {
+/** A browser that Playwright left on this computer, whatever its version. Chrome itself sometimes fails to start or hangs while many copies of it run, so it is only the second choice. */
+export async function launch(): Promise<any> {
   const { chromium } = createRequire(join(ROOT, "client-demo/"))("@playwright/test");
-  const browser = await chromium.launch({ channel: "chrome" });
+  const home = join(homedir(), "Library/Caches/ms-playwright");
+  const shell = (existsSync(home) ? readdirSync(home) : []).filter((name) => name.startsWith("chromium_headless_shell-")).sort().reverse()
+    .flatMap((name) => readdirSync(join(home, name)).map((folder) => join(home, name, folder, "chrome-headless-shell"))).find((file) => existsSync(file));
+  return chromium.launch({ timeout: 30_000, ...(shell ? { executablePath: shell } : { channel: "chrome" }) });
+}
+export async function openBrowser(): Promise<{ page: any; browser: any }> {
+  const browser = await launch();
   const page = await browser.newPage();
   await useKit(page);
   return { page, browser };
