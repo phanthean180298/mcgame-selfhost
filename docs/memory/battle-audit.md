@@ -83,17 +83,14 @@ Có nguồn và đã theo (`magic_blow.go`):
 - Né tránh chỉ tránh đòn vật lý. Trước 25/12/2026 ma pháp cũng bị né.
 - Liên kích chỉ theo đòn vật lý. Chiêu ma pháp chỉ liên kích khi chữ của nó ghi vậy (60711, 71051).
 - Khác hướng dẫn theo lời Phan (25/12): phản kích trả cả đòn ma pháp, và đòn phản cũng liên kích được. Hướng dẫn chỉ ghi phản kích khi bị đánh vật lý.
-
-Có nguồn nhưng chưa sửa, chờ Phan vì đổi sát thương:
-
-- Bạo kích: hướng dẫn 2009 ghi gấp 2 lần đòn thường. Máy chủ dùng 150% x (1 + thuộc tính sát thương bạo kích). Chữ của bùa 838 (sát thương do bạo kích tăng từ 1 lần đến 1,5 lần) cũng khớp với gấp 2. Đổi sang gấp 2 thì đòn bạo kích đau hơn 33%, đòn thường giữ nguyên.
+- Bạo kích: gấp 2 lần đòn thường, nhân với (1 + thuộc tính sát thương bạo kích). Nguồn: hướng dẫn 2009; chữ của bùa 838 (sát thương do bạo kích tăng từ 1 lần đến 1,5 lần) cũng khớp. Trước 25/12/2026 là 1,5 lần. Đổi lại ở một số: `CriticalBlow` trong `damage.go`.
 - Chữ của bùa 838 còn ghi sát thương do chuỗi nguyên tố từ 0,8 đến 1,2 lần; chưa rõ nó nói về phần nào.
 
 Tự đặt, không có nguồn:
 
 | Số | Giá trị | Chỗ |
 | --- | --- | --- |
-| Hệ số vị trí | đòn cận chiến vào hàng sau x0,7, đòn xa x0,9. Hệ số x1,1 cho hàng trước không bao giờ chạy. Bỏ đi thì đòn cận chiến vào hàng sau đau hơn 43%, đòn xa 11% | `getPositionModifier` |
+| Hệ số vị trí | đòn cận chiến vào hàng sau x0,7, đòn xa x0,9. Hệ số x1,1 cho hàng trước không bao giờ chạy. Bỏ đi thì đòn cận chiến vào hàng sau đau hơn 43%, đòn xa 11%. Chờ Phan | `getPositionModifier` |
 | Thang phòng ngự | 300 + 5 x cấp; với quái thì lấy số lớn hơn giữa nó và công của người đánh (Phan duyệt 25/12) | `defenseReduction` |
 | Theo cấp người đánh | +2% sát thương mỗi cấp | `damage.go` |
 | Dao động | 90% đến 110% | `damage.go` |

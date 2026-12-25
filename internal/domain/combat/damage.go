@@ -7,6 +7,7 @@
 // the attack of the attacker when that is more, else a defence above a million stops every blow. Both are self-made, not
 // the original's formula; the owner approved the second on 25 December 2026. Between players it ended duels in 1 to 7 rounds.
 // Chain and counter use their whole chance up to 100%: the client names no limit. The strength of the extra blow is self-made.
+// CriticalBlow is how many times a plain blow a critical one is: the guide of the original says twice (https://mc.lezi.com/info.php?id=1743).
 // Element advantage cycle (Wuxing): Metal(1)->Wood(4)->Earth(5)->Water(2)->Fire(3)->Metal(1).
 package combat
 
@@ -34,6 +35,7 @@ const (
 	ComboDamageMulti     = 0.6
 	CounterDamageMulti   = 0.5
 	BaseCriticalDamage   = 150
+	CriticalBlow         = 2.0
 
 	defenseBase     = 300.0
 	defensePerLevel = 5.0
@@ -62,7 +64,7 @@ func criticalDamageBonus(totalOrBonus int) int {
 }
 
 func criticalDamageMultiplier(totalOrBonus int) float64 {
-	return float64(BaseCriticalDamage) / 100.0 * (1.0 + float64(criticalDamageBonus(totalOrBonus))/100.0)
+	return CriticalBlow * (1.0 + float64(criticalDamageBonus(totalOrBonus))/100.0)
 }
 
 func CalculateDamage(attacker, defender *Participant, sk *skill.SkillTemplate) *DamageResult {
