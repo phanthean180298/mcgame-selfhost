@@ -1,4 +1,5 @@
 import { DASHBOARD_API_ENDPOINTS } from "@/lib/api/endpoints"
+import type { DataChange } from "@/lib/bag-contents"
 
 import { buildQueryString, fetchAPI } from "./api"
 
@@ -63,6 +64,9 @@ export type BossLootDetailResult = {
     level: number
     dailyBossId: number | null
     drops: BossLootDropRow[]
+    changes: DataChange[]
+    version: number
+    names: Record<string, string>
 }
 
 export type BossLootItemOption = {
@@ -85,10 +89,15 @@ export const bossLootService = {
             DASHBOARD_API_ENDPOINTS.bossLootDetail(nid)
         )
     },
-    async save(nid: number, drops: BossLootDropInput[]) {
-        return fetchAPI<{ ok: boolean; inserted: number; message?: string }>(
+    async save(
+        nid: number,
+        drops: BossLootDropInput[],
+        version: number,
+        reason: string
+    ) {
+        return fetchAPI<{ ok: boolean }>(
             DASHBOARD_API_ENDPOINTS.bossLootDetail(nid),
-            { method: "PUT", body: JSON.stringify({ drops }) }
+            { method: "PUT", body: JSON.stringify({ drops, version, reason }) }
         )
     },
     async itemOptions(search: string) {

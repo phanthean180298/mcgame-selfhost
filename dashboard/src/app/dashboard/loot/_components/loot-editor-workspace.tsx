@@ -20,6 +20,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
+import { LootHistory } from "@/components/game-data/loot-history"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -59,9 +60,6 @@ const CURRENCY_REWARD_TYPES = new Set([30, 31, 35])
 const LOOT_REWARD_TYPE_OPTIONS = [
     { value: 29, label: "Vật phẩm thường" },
     { value: 19, label: "Trang bị" },
-    { value: 508, label: "Vật phẩm nhiệm vụ (508)" },
-    { value: 509, label: "Vật phẩm nhiệm vụ (509)" },
-    { value: 550, label: "Pet item bag (550)" },
     { value: 30, label: "Tiền tệ cơ bản (money/gold/honor)" },
     { value: 31, label: "Kinh nghiệm" },
     { value: 35, label: "Tiền tệ wallet (warSprite, heiyaoshiPoint, …)" },
@@ -158,6 +156,8 @@ export function LootEditorWorkspace({ cid }: { cid: number }) {
     const [rows, setRows] = useState<DraftRow[]>([])
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
+    const [reason, setReason] = useState("")
+    const version = detail?.version ?? 0
     const [error, setError] = useState("")
     const [search, setSearch] = useState("")
     const [options, setOptions] = useState<LootItemOption[]>([])
@@ -261,19 +261,16 @@ export function LootEditorWorkspace({ cid }: { cid: number }) {
                 qtyMin: r.qtyMin,
                 qtyMax: Math.max(r.qtyMax, r.qtyMin),
             }))
-            const res = await lootService.save(cid, payload)
-            if (!res.ok) {
-                toast.error(res.message || "Lưu thất bại")
-                return
-            }
-            toast.success(`Đã lưu ${res.inserted} dòng`)
+            await lootService.save(cid, payload, version, reason)
+            toast.success("Đã lưu")
+            setReason("")
             await load()
         } catch (err) {
             toast.error(getErrorMessage(err))
         } finally {
             setSaving(false)
         }
-    }, [cid, rows, load])
+    }, [cid, rows, version, reason, load])
 
     const handleDragStart = useCallback((option: LootItemOption) => {
         return (event: DragEvent<HTMLDivElement>) => {
@@ -340,6 +337,7 @@ export function LootEditorWorkspace({ cid }: { cid: number }) {
     }
 
     return (
+        <div className="space-y-6">
         <section className="flex h-[calc(100vh-10rem)] min-h-[700px] flex-col gap-4 overflow-hidden">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                 <div className="space-y-3">
@@ -383,6 +381,14 @@ export function LootEditorWorkspace({ cid }: { cid: number }) {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
+                    <Input
+                        aria-label="Lý do sửa"
+                        placeholder="Lý do sửa"
+                        className="w-56"
+                        maxLength={300}
+                        value={reason}
+                        onChange={event => setReason(event.target.value)}
+                    />
                     <Button
                         type="button"
                         variant="outline"
@@ -876,5 +882,12 @@ export function LootEditorWorkspace({ cid }: { cid: number }) {
                 </Card>
             </div>
         </section>
+        <LootHistory
+            changes={detail.changes}
+            version={detail.version}
+            names={detail.names}
+            onDone={() => void load()}
+        />
+        </div>
     )
 }

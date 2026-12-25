@@ -78,8 +78,10 @@ type saleKey struct {
 }
 
 func (s *shopService) cheapestSilver(templateID int, isEquipment bool) int64 {
-	s.silverOnce.Do(func() {
-		s.silver = map[saleKey]int64{}
+	s.silverMu.Lock()
+	defer s.silverMu.Unlock()
+	if revision := s.gameDataRec.ShopRevision(); s.silver == nil || s.silverAt != revision {
+		s.silver, s.silverAt = map[saleKey]int64{}, revision
 		for _, slot := range s.gameDataRec.GetAllShopSlots() {
 			price := silverPrice(slot)
 			if price <= 0 {
@@ -90,7 +92,7 @@ func (s *shopService) cheapestSilver(templateID int, isEquipment bool) int64 {
 				s.silver[key] = price
 			}
 		}
-	})
+	}
 	if price, listed := s.silver[saleKey{templateID, isEquipment}]; listed {
 		return price
 	}

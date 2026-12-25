@@ -12,6 +12,7 @@ import Link from "next/link"
 import { ArrowLeft, ChevronLeft, RefreshCcw, Save, Search, Plus } from "lucide-react"
 import { toast } from "sonner"
 
+import { LootHistory } from "@/components/game-data/loot-history"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -152,6 +153,8 @@ export function BossLootEditorWorkspace({ nid }: { nid: number }) {
     const [rows, setRows] = useState<DraftRow[]>([])
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
+    const [reason, setReason] = useState("")
+    const version = detail?.version ?? 0
     const [error, setError] = useState("")
     const [search, setSearch] = useState("")
     const [options, setOptions] = useState<BossLootItemOption[]>([])
@@ -243,19 +246,16 @@ export function BossLootEditorWorkspace({ nid }: { nid: number }) {
                 sourceFilter: r.sourceFilter,
                 notes: r.notes,
             }))
-            const res = await bossLootService.save(nid, payload)
-            if (!res.ok) {
-                toast.error(res.message || "Lưu thất bại")
-                return
-            }
-            toast.success(`Đã lưu ${res.inserted} dòng loot`)
+            await bossLootService.save(nid, payload, version, reason)
+            toast.success("Đã lưu")
+            setReason("")
             await load()
         } catch (err) {
             toast.error(getErrorMessage(err))
         } finally {
             setSaving(false)
         }
-    }, [nid, rows, load])
+    }, [nid, rows, version, reason, load])
 
     if (loading) {
         return (
@@ -297,6 +297,7 @@ export function BossLootEditorWorkspace({ nid }: { nid: number }) {
     }
 
     return (
+        <div className="space-y-6">
         <section className="flex h-[calc(100vh-10rem)] min-h-[700px] flex-col gap-4 overflow-hidden">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                 <div className="space-y-3">
@@ -341,6 +342,14 @@ export function BossLootEditorWorkspace({ nid }: { nid: number }) {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
+                    <Input
+                        aria-label="Lý do sửa"
+                        placeholder="Lý do sửa"
+                        className="w-56"
+                        maxLength={300}
+                        value={reason}
+                        onChange={event => setReason(event.target.value)}
+                    />
                     <Button
                         type="button"
                         variant="outline"
@@ -536,6 +545,13 @@ export function BossLootEditorWorkspace({ nid }: { nid: number }) {
                 </Card>
             </div>
         </section>
+        <LootHistory
+            changes={detail.changes}
+            version={detail.version}
+            names={detail.names}
+            onDone={() => void load()}
+        />
+        </div>
     )
 }
 

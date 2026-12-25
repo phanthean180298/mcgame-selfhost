@@ -50,6 +50,7 @@ export const DATA_REFUSALS: Record<string, string> = {
     has_rule:
         "Túi này mở theo luật viết trong máy chủ, không sửa ruột ở đây được.",
     too_many: "Quá nhiều: tối đa 100 dòng, và 60 pet hoặc trang bị mỗi dòng.",
+    too_many_drops: "Quá nhiều: tối đa 200 dòng.",
     holds_itself: "Túi không được chứa chính nó.",
     unknown_award: "Có phần thưởng không tồn tại trong dữ liệu game.",
     mixed_choice:

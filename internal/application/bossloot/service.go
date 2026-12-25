@@ -1,7 +1,7 @@
 // Open-sourced by BaoLT
 
 // Application service for boss loot.
-// Loads rows from data.data_tbl_boss_loot at boot and serves filtered lookups
+// Loads rows from data.data_tbl_boss_loot at boot and again after every change, and serves filtered lookups
 // at battle-end time. Mirrors the scheduleboss.ConfigCache pattern.
 // Daily-id → schedule-nid resolution is cached lazily through MappingRepo so the
 // daily boss handler does not need a separate dependency on the canonical registry.
@@ -10,6 +10,7 @@ package bossloot
 import (
 	"context"
 	"sync"
+	"sync/atomic"
 
 	"go.uber.org/zap"
 
@@ -20,7 +21,7 @@ type Service struct {
 	logger    *zap.Logger
 	config    domain.ConfigRepo
 	mapping   domain.MappingRepo
-	byBoss    map[int][]domain.LootEntry
+	byBoss    atomic.Pointer[map[int][]domain.LootEntry]
 	dailyResolved sync.Map
 }
 
@@ -37,7 +38,6 @@ func NewService(config domain.ConfigRepo, mapping domain.MappingRepo, logger *za
 		logger:  logger,
 		config:  config,
 		mapping: mapping,
-		byBoss:  make(map[int][]domain.LootEntry),
 	}
 }
 
@@ -50,7 +50,7 @@ func (s *Service) Load(ctx context.Context) error {
 	for _, e := range entries {
 		byBoss[e.BossNID] = append(byBoss[e.BossNID], e)
 	}
-	s.byBoss = byBoss
+	s.byBoss.Store(&byBoss)
 	s.logger.Info("boss loot loaded",
 		zap.Int("entry_count", len(entries)),
 		zap.Int("boss_count", len(byBoss)))
@@ -58,7 +58,11 @@ func (s *Service) Load(ctx context.Context) error {
 }
 
 func (s *Service) EntriesForBoss(bossNID int, source domain.Source, tier string) []domain.LootEntry {
-	raw := s.byBoss[bossNID]
+	byBoss := s.byBoss.Load()
+	if byBoss == nil {
+		return nil
+	}
+	raw := (*byBoss)[bossNID]
 	if len(raw) == 0 {
 		return nil
 	}

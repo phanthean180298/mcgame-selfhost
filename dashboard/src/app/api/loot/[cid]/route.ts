@@ -8,8 +8,16 @@ import {
     resolveHashedIcon,
     resolveIconDirectory,
 } from "@/lib/icons/resolver"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { readAdminSessionFromRequest } from "@/lib/server/admin-session"
+import {
+    dataAnswer,
+    dataRefused,
+    parseReason,
+    parseVersion,
+} from "@/lib/server/game-data-api"
+import { readLootChanges } from "@/lib/server/loot-changes-api"
 import { withAdmin } from "@/lib/server/with-admin"
+import { createAdminClient } from "@/lib/supabase/admin"
 
 export const dynamic = "force-dynamic"
 
@@ -94,7 +102,7 @@ async function handleGet(
 
     try {
         const supabase = createAdminClient()
-        const [creatureRes, dropsRes] = await Promise.all([
+        const [creatureRes, dropsRes, history] = await Promise.all([
             supabase
                 .schema("data")
                 .from("data_tbl_creature")
@@ -109,6 +117,7 @@ async function handleGet(
                 )
                 .eq("cid", cid)
                 .order("id", { ascending: true }),
+            readLootChanges(supabase, "loot", cid),
         ])
 
         if (creatureRes.error) throw new Error(creatureRes.error.message)
@@ -195,6 +204,7 @@ async function handleGet(
             cid: Number((creatureRes.data as { id: number }).id),
             name: (creatureRes.data as { name: string }).name,
             drops,
+            ...history,
         })
     } catch (error) {
         const message = resolveErrorMessage(
@@ -208,108 +218,48 @@ async function handleGet(
     }
 }
 
+/** Replaces the whole drop list at once: `{drops, version, reason}`. */
 async function handlePut(
     request: NextRequest,
     context: { params: Promise<{ cid: string }> }
 ) {
-    const { cid: cidStr } = await context.params
-    const cid = parseCid(cidStr)
-    if (cid === null) {
+    const cid = parseCid((await context.params).cid)
+    const body = (await request.json().catch(() => null)) as Record<
+        string,
+        unknown
+    > | null
+    const drops = sanitizeDrops(body?.drops)
+    const version = parseVersion(body?.version)
+    const session = await readAdminSessionFromRequest(request)
+    if (cid === null || version === null || !session) {
+        return dataRefused("invalid")
+    }
+    if (!Array.isArray(drops)) {
         return NextResponse.json(
-            { ok: false, message: "invalid cid" },
+            { ok: false, message: drops.error },
             { status: HTTP_STATUS.BAD_REQUEST }
         )
     }
-
-    let body: { drops?: unknown }
-    try {
-        body = (await request.json()) as { drops?: unknown }
-    } catch {
-        return NextResponse.json(
-            { ok: false, message: "invalid JSON body" },
-            { status: HTTP_STATUS.BAD_REQUEST }
-        )
-    }
-
-    const parsed = sanitizeDrops(body.drops)
-    if (!Array.isArray(parsed)) {
-        return NextResponse.json(
-            { ok: false, message: parsed.error },
-            { status: HTTP_STATUS.BAD_REQUEST }
-        )
-    }
-
-    const insertable = parsed.filter(d => d.rate >= 1 && d.rate <= 50000)
-
-    try {
-        const supabase = createAdminClient()
-
-        const creatureCheck = await supabase
-            .schema("data")
-            .from("data_tbl_creature")
-            .select("id")
-            .eq("id", cid)
-            .maybeSingle()
-        if (creatureCheck.error) throw new Error(creatureCheck.error.message)
-        if (!creatureCheck.data) {
-            return NextResponse.json(
-                { ok: false, message: "creature not found" },
-                { status: HTTP_STATUS.NOT_FOUND }
-            )
-        }
-
-        const maxRes = await supabase
-            .schema("data")
-            .from("data_tbl_creature_loot")
-            .select("id")
-            .order("id", { ascending: false })
-            .limit(1)
-        if (maxRes.error) throw new Error(maxRes.error.message)
-        const currentMaxId = Number(
-            ((maxRes.data || [])[0] as { id?: number } | undefined)?.id || 0
-        )
-
-        const delRes = await supabase
-            .schema("data")
-            .from("data_tbl_creature_loot")
-            .delete()
-            .eq("cid", cid)
-        if (delRes.error) throw new Error(delRes.error.message)
-
-        if (insertable.length === 0) {
-            return NextResponse.json({ ok: true, inserted: 0 })
-        }
-
-        const rows = insertable.map((d, idx) => ({
-            id: currentMaxId + 1 + idx,
-            b: d.bind,
-            cid,
-            item_id: d.itemId,
-            qid: d.qid,
-            quality: d.quality,
-            rate: d.rate,
-            type: d.type,
-            qty_min: d.qtyMin,
-            qty_max: d.qtyMax,
-        }))
-
-        const insRes = await supabase
-            .schema("data")
-            .from("data_tbl_creature_loot")
-            .insert(rows)
-        if (insRes.error) throw new Error(insRes.error.message)
-
-        return NextResponse.json({ ok: true, inserted: rows.length })
-    } catch (error) {
-        const message = resolveErrorMessage(
-            error,
-            "Không lưu được cấu hình rớt vật phẩm"
-        )
-        return NextResponse.json(
-            { ok: false, message },
-            { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }
-        )
-    }
+    return dataAnswer(
+        "drops not saved",
+        await createAdminClient().rpc("save_game_data", {
+            p_subject: "loot",
+            p_record: cid,
+            p_state: drops.map(drop => ({
+                type: drop.type,
+                item_id: drop.itemId,
+                rate: drop.rate,
+                quality: drop.quality,
+                b: drop.bind,
+                qid: drop.qid,
+                qty_min: drop.qtyMin,
+                qty_max: drop.qtyMax,
+            })),
+            p_version: version,
+            p_actor: session.user || session.userId,
+            p_reason: parseReason(body?.reason),
+        })
+    )
 }
 
 export const GET = withAdmin("viewer", handleGet)

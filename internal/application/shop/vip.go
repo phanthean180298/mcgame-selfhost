@@ -180,6 +180,9 @@ func (s *shopService) BuyVIPShopItem(ctx context.Context, characterID int64, sho
 	if slot == nil {
 		return nil, fmt.Errorf("shop slot %d not found", shopSlotID)
 	}
+	if slot.Closed {
+		return nil, ErrVIPShopSlotNotAvailable
+	}
 
 	if err := s.checkVIPPurchase(ctx, char, slot, amount, now); err != nil {
 		return nil, err
@@ -270,7 +273,7 @@ func (s *shopService) vipShopPool() ([]*models.ShopSlotTemplate, error) {
 		if slot == nil {
 			continue
 		}
-		if int(slot.St) == shopSellTypeHide {
+		if slot.Closed || int(slot.St) == shopSellTypeHide {
 			continue
 		}
 		pool = append(pool, slot)
@@ -323,4 +326,3 @@ func vipShopDayBucket(now time.Time) time.Time {
 	local := now.In(models.GameTimezone)
 	return time.Date(local.Year(), local.Month(), local.Day(), 0, 0, 0, 0, models.GameTimezone)
 }
-

@@ -11,6 +11,7 @@ import (
 type ShopSlotTemplate struct {
 	ID int64 `json:"id" db:"id"`
 	Amount float64 `json:"amount" db:"amount"`
+	Closed bool `json:"closed" db:"closed"`
 	Gold float64 `json:"gold" db:"gold"`
 	Gt float64 `json:"gt" db:"gt"`
 	ItemID float64 `json:"item_id" db:"item_id"`

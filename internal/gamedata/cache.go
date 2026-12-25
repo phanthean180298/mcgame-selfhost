@@ -45,6 +45,7 @@ type Cache struct {
 	// Shops
 	shops     map[int]*models.ShopTemplate
 	shopSlots map[int]*models.ShopSlotTemplate
+	shopRevision int64
 
 	// Skills
 	skillKinds map[int]*models.SkillKindTemplate

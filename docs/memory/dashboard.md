@@ -59,6 +59,13 @@ Local env: `GM_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgr
 - `GET /api/box-items/award-options` searches items, equipment, pets, buffs, titles and skills by name or id; the names of saved rows come from `src/lib/server/award-names.ts`.
 - Award types: 12 pet, 19 equipment, 29 item, 30 silver/gold/honor, 31 experience, 32 buff (`count` is seconds), 33 title, 34 skill, 35 game points, 36 medal. Pet quality keeps its decimals (1.63).
 
+### Shops, drops and rates (2026-12-26)
+
+- `/dashboard/shops` and `/dashboard/shops/[id]`: rules in `src/lib/shop-slots.ts`, details in `shop-system.md`. Shops without an NPC have short names there, because the data only has Chinese ones.
+- `/dashboard/loot/[cid]` and `/dashboard/boss-loot/[nid]` save the whole list through `save_game_data` (`loot`, `boss_loot`) with version, reason, history and undo. Before, a save deleted and inserted in two steps and dropped rows with rate 0 silently. Types 508, 509 and 550 are no longer offered: things of these kinds are type 29.
+- `/dashboard/rates` shows the running multipliers and, to read only, the chances still written in Go (`src/lib/code-rates.ts`). `test/code-rates.test.ts` fails when the Go code and the page differ. The multipliers are edited in Cấu hình game and have no undo.
+- `data_tbl_shop_slot`, `data_tbl_creature_loot` and `data_tbl_boss_loot` reload in the running server on a change.
+
 ### Box award weighted-picker model (2026-04-25)
 
 The `rate` column in `data.bag_contents` is a **non-negative weight**, not a percent. The picker (`internal/application/item/award_picker.go`) uses v38-style semantics per box open:

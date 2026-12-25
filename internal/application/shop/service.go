@@ -52,7 +52,8 @@ type shopService struct {
 	vipDynamic  []vipShopDynamicEntry
 	keeper      AssetKeeper
 	saleStore   grant.SaleStore
-	silverOnce  sync.Once
+	silverMu    sync.Mutex
+	silverAt    int64
 	silver      map[saleKey]int64
 }
 
@@ -116,9 +117,6 @@ func (s *shopService) BuyItem(ctx context.Context, characterID int64, shopSlotID
 	shopSlot, err := s.resolveSystemShopSlot(shopSlotID)
 	if err != nil {
 		return nil, err
-	}
-	if isPointPricedOnly(shopSlot) {
-		return s.BuySystemItem(ctx, characterID, shopSlotID, amount)
 	}
 
 	// 2. Identify Item Type & Template
@@ -305,7 +303,7 @@ func (s *shopService) BuySystemItem(ctx context.Context, characterID int64, shop
 		return nil, ErrInvalidAmount
 	}
 	// BuySystemItem handles purchases from system shops (e.g., SystemShopPanel, ConsumPanel)
-	// Only supports: Gold (Vàng/Kim phiếu) and Points (Điểm thưởng)
+	// Only supports: Gold (Vàng/Kim phiếu)
 
 	if s.charRepo == nil {
 		return nil, errors.New("character repository not initialized")
@@ -332,7 +330,7 @@ func (s *shopService) BuySystemItem(ctx context.Context, characterID int64, shop
 	if err != nil {
 		return nil, err
 	}
-	if !isGoldOrPointPriced(shopSlot) {
+	if !isGoldPriced(shopSlot) {
 		return s.BuyItem(ctx, characterID, shopSlotID, amount)
 	}
 
@@ -368,56 +366,43 @@ func (s *shopService) BuySystemItem(ctx context.Context, characterID int64, shop
 	}
 
 	// 3. Calculate Cost and Currency Type
-	// System Shop ONLY supports: Gold (3,4) and Points special currencies
+	// System Shop ONLY supports: Gold (3,4)
 	var cost int64
 	var currencyType int
 	var newMoney int64
 
-	// Check if using Points (special currency)
-	if shopSlot.Point > 0 {
-		// Using Points system
-		currencyType = 0 // Special: Points (not a standard currency type)
-		cost = int64(shopSlot.Point) * int64(amount)
-
-		if char.Honor < int(cost) {
-			return nil, errors.New("not enough points")
-		}
-		char.Honor -= int(cost)
-		newMoney = int64(char.Honor)
+	// Using Gold (Kim phiếu/Vàng)
+	// System shop ONLY accepts Gold, not Silver
+	if int(shopSlot.Gt) == 1 {
+		currencyType = 4
 	} else {
-		// Using Gold (Kim phiếu/Vàng)
-		// System shop ONLY accepts Gold, not Silver
-		if int(shopSlot.Gt) == 1 {
-			currencyType = 4
-		} else {
-			currencyType = char.SelectedGoldType
-		}
+		currencyType = char.SelectedGoldType
+	}
 
-		// Force to Gold if not already set to Gold type
-		if currencyType != 3 && currencyType != 4 {
-			currencyType = 3
-		}
+	// Force to Gold if not already set to Gold type
+	if currencyType != 3 && currencyType != 4 {
+		currencyType = 3
+	}
 
-		costPerItem := int64(shopSlot.Gold)
-		cost = costPerItem * int64(amount)
+	costPerItem := int64(shopSlot.Gold)
+	cost = costPerItem * int64(amount)
 
-		// Deduct Gold
-		switch currencyType {
-		case 3: // GoldBind (Kim phiếu khóa)
-			if char.GoldBind < cost {
-				return nil, errors.New("not enough gold bind")
-			}
-			char.GoldBind -= cost
-			newMoney = char.GoldBind
-		case 4: // Gold (Kim phiếu)
-			if char.Gold < cost {
-				return nil, errors.New("not enough gold")
-			}
-			char.Gold -= cost
-			newMoney = char.Gold
-		default:
-			return nil, errors.New("system shop only accepts gold")
+	// Deduct Gold
+	switch currencyType {
+	case 3: // GoldBind (Kim phiếu khóa)
+		if char.GoldBind < cost {
+			return nil, errors.New("not enough gold bind")
 		}
+		char.GoldBind -= cost
+		newMoney = char.GoldBind
+	case 4: // Gold (Kim phiếu)
+		if char.Gold < cost {
+			return nil, errors.New("not enough gold")
+		}
+		char.Gold -= cost
+		newMoney = char.Gold
+	default:
+		return nil, errors.New("system shop only accepts gold")
 	}
 
 	// 4. Add Item to Inventory
@@ -578,12 +563,11 @@ func (s *shopService) BuySystemItemMulti(ctx context.Context, characterID int64,
 		ItemKind int
 		Amount   int
 		Cost     int64
-		PType    int // 0=Point, 3/4=Gold/GoldBind
+		PType    int // 3/4=Gold/GoldBind
 	}
 
 	totalGold := int64(0)
 	totalGoldBind := int64(0)
-	totalPoint := int64(0)
 
 	// Default Gold Currency Type preference
 	goldType := char.SelectedGoldType
@@ -603,7 +587,7 @@ func (s *shopService) BuySystemItemMulti(ctx context.Context, characterID int64,
 		if err != nil {
 			return nil, err
 		}
-		if !isGoldOrPointPriced(shopSlot) {
+		if !isGoldPriced(shopSlot) {
 			return nil, fmt.Errorf("shop slot %d in cart: %w", req.ShopSlotID, ErrNotForSale)
 		}
 
@@ -635,23 +619,16 @@ func (s *shopService) BuySystemItemMulti(ctx context.Context, characterID int64,
 		var cost int64
 		var pType int
 
-		if shopSlot.Point > 0 {
-			// Point Item
-			cost = int64(shopSlot.Point) * int64(req.Amount)
-			totalPoint += cost
-			pType = 0
+		// Gold Item
+		cost = int64(shopSlot.Gold) * int64(req.Amount)
+		pType = goldType
+		if int(shopSlot.Gt) == 1 {
+			pType = 4
+		}
+		if pType == 3 {
+			totalGoldBind += cost
 		} else {
-			// Gold Item
-			cost = int64(shopSlot.Gold) * int64(req.Amount)
-			pType = goldType
-			if int(shopSlot.Gt) == 1 {
-				pType = 4
-			}
-			if pType == 3 {
-				totalGoldBind += cost
-			} else {
-				totalGold += cost
-			}
+			totalGold += cost
 		}
 
 		itemsToAdd = append(itemsToAdd, struct {
@@ -667,9 +644,6 @@ func (s *shopService) BuySystemItemMulti(ctx context.Context, characterID int64,
 	}
 
 	// 4. Check Balances
-	if int64(char.Honor) < totalPoint {
-		return nil, errors.New("not enough points")
-	}
 	if char.GoldBind < totalGoldBind {
 		return nil, errors.New("not enough gold bind")
 	}
@@ -701,8 +675,6 @@ func (s *shopService) BuySystemItemMulti(ctx context.Context, characterID int64,
 			return nil, fmt.Errorf("failed to add item %d: %w", int(item.Slot.ItemID), err)
 		}
 		switch item.PType {
-		case 0:
-			char.Honor -= int(item.Cost)
 		case 3:
 			char.GoldBind -= item.Cost
 		default:

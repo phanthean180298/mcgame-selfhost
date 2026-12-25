@@ -5,7 +5,13 @@ import { DATA_REFUSALS, type DataChange } from "@/lib/bag-contents"
 import type { createAdminClient } from "@/lib/supabase/admin"
 
 type DbClient = ReturnType<typeof createAdminClient>
-export type DataSubject = "bag" | "item" | "gear"
+export type DataSubject =
+    | "bag"
+    | "item"
+    | "gear"
+    | "slot"
+    | "loot"
+    | "boss_loot"
 
 export function dataUnavailable(what: string, detail: string) {
     console.error(what, detail)

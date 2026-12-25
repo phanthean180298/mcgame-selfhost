@@ -98,9 +98,30 @@ export const NAV_GROUPS: readonly NavGroup[] = [
                 href: "/dashboard/box-items",
             },
             {
+                title: "Shop",
+                description: "Giá, loại tiền, ẩn hiện và ngừng bán từng món",
+                href: "/dashboard/shops",
+            },
+            {
                 title: "Quái vật",
                 description: "Tra cứu quái và boss",
                 href: "/dashboard/creatures",
+            },
+            {
+                title: "Vật phẩm trên bản đồ",
+                description: "Vị trí vật phẩm nhặt được trên bản đồ",
+                href: "/dashboard/scene-items",
+            },
+        ],
+    },
+    {
+        title: "Tỉ lệ",
+        items: [
+            {
+                title: "Tổng quan tỉ lệ",
+                description:
+                    "Hệ số đang chạy và các tỉ lệ còn nằm trong mã máy chủ",
+                href: "/dashboard/rates",
             },
             {
                 title: "Đồ rơi của quái",
@@ -111,11 +132,6 @@ export const NAV_GROUPS: readonly NavGroup[] = [
                 title: "Đồ rơi của boss",
                 description: "Tỉ lệ và số lượng đồ rơi của boss",
                 href: "/dashboard/boss-loot",
-            },
-            {
-                title: "Vật phẩm trên bản đồ",
-                description: "Vị trí vật phẩm nhặt được trên bản đồ",
-                href: "/dashboard/scene-items",
             },
         ],
     },

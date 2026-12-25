@@ -23,8 +23,8 @@ This keeps immediate shop updates aligned with later `bagSort` results and prese
 
 - Only `TBL_SHOP_SLOT` ids. An item or equipment template id is refused; before, a modified client could buy about 2,500 items no shop lists.
 - VIP slots (`sid = 99`) only through `BuyVIPShopItem`, which checks the rotation and the one-purchase limit.
-- Each slot is charged in its own currency: `BuySystemItem` hands silver and special-currency slots to `BuyItem`, and `BuyItem` hands point-only slots to `BuySystemItem`. Before, 1,858 of 2,543 slots cost 0 through the system shop calls.
-- The cart (`BuySystemItemMulti`) takes gold and point slots only.
+- Each slot is charged in its own currency: `BuySystemItem` hands silver and special-currency slots to `BuyItem`, and point-only slots are refused since bonus points buy nothing (25 December 2026). Before, 1,858 of 2,543 slots cost 0 through the system shop calls.
+- The cart (`BuySystemItemMulti`) takes gold slots only.
 - Items without a working feature (`internal/domain/item/unfinished.go`) are refused with a clear message.
 - Hidden slots (`st = 5`) are still sold at their listed price, because some client panels look prices up in them.
 
@@ -32,3 +32,12 @@ This keeps immediate shop updates aligned with later `bagSort` results and prese
 
 - `sellItem(itemId, "")` sells the whole stack through `player.sell_bag_item`: the item is removed and the silver paid in one statement, so an item pays once and only to its owner. Bound items pay bound silver.
 - A purchase in a point currency reports the balance left under that currency's client key (`BuyResult.PointBalances`). Point currency ids overlap silver and gold ids 1 to 4, so never map them with `getCurrencyKey`.
+
+## Prices edited from the dashboard (2026-12-26)
+
+- `/dashboard/shops` edits price, currency, mark and sale state of a slot through `public.save_game_data('slot', ...)`: one transaction, with a version, a history and an undo. Nothing is added or deleted. Migration `20261225171330_shop_and_loot_edits`.
+- `data.data_tbl_shop_slot.closed` takes a good off sale: every way of buying refuses it. Mark 5 only hides it, see above.
+- A trigger tells the server, which reloads the table at once (`cmd/gameserver/live_tables.go`, `internal/gamedata/reload.go`). The price **shown** comes from the client's own pack (`client-web/tools/pack/shops.ts`), so it changes with the next pack only.
+- A slot with both a gold price and a point price charges gold. Slots 3072 and 3084 used to charge the bonus points.
+- What a shop pays back is never more than the cheapest silver price of any slot, closed ones included, and is computed again after a reload. A price lowered for a while still lets people buy cheap and sell after it rises; the page warns when a price is below the buy-back price.
+- The columns `amount` and `sale` are read by nobody, so there is no stock and no struck-out old price. VIP slots (99) must keep a gold price: the function refuses 0.

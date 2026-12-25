@@ -8,8 +8,16 @@ import {
     resolveHashedIcon,
     resolveIconDirectory,
 } from "@/lib/icons/resolver"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { readAdminSessionFromRequest } from "@/lib/server/admin-session"
+import {
+    dataAnswer,
+    dataRefused,
+    parseReason,
+    parseVersion,
+} from "@/lib/server/game-data-api"
+import { readLootChanges } from "@/lib/server/loot-changes-api"
 import { withAdmin } from "@/lib/server/with-admin"
+import { createAdminClient } from "@/lib/supabase/admin"
 
 export const dynamic = "force-dynamic"
 
@@ -124,7 +132,7 @@ async function handleGet(
 
     try {
         const supabase = createAdminClient()
-        const [bossRes, dropsRes] = await Promise.all([
+        const [bossRes, dropsRes, history] = await Promise.all([
             supabase
                 .schema("data")
                 .from("data_tbl_schedule_boss")
@@ -141,6 +149,7 @@ async function handleGet(
                 )
                 .eq("boss_nid", nid)
                 .order("id", { ascending: true }),
+            readLootChanges(supabase, "boss_loot", nid),
         ])
 
         if (bossRes.error) throw new Error(bossRes.error.message)
@@ -252,6 +261,7 @@ async function handleGet(
             dailyBossId:
                 boss.daily_boss_id === null ? null : Number(boss.daily_boss_id),
             drops,
+            ...history,
         })
     } catch (error) {
         const message = resolveErrorMessage(
@@ -265,98 +275,52 @@ async function handleGet(
     }
 }
 
+/** Replaces the whole drop list at once: `{drops, version, reason}`. */
 async function handlePut(
     request: NextRequest,
     context: { params: Promise<{ nid: string }> }
 ) {
-    const { nid: nidStr } = await context.params
-    const nid = parseNid(nidStr)
-    if (nid === null) {
+    const nid = parseNid((await context.params).nid)
+    const body = (await request.json().catch(() => null)) as Record<
+        string,
+        unknown
+    > | null
+    const drops = sanitizeDrops(body?.drops)
+    const version = parseVersion(body?.version)
+    const session = await readAdminSessionFromRequest(request)
+    if (nid === null || version === null || !session) {
+        return dataRefused("invalid")
+    }
+    if (!Array.isArray(drops)) {
         return NextResponse.json(
-            { ok: false, message: "invalid nid" },
+            { ok: false, message: drops.error },
             { status: HTTP_STATUS.BAD_REQUEST }
         )
     }
-
-    let body: { drops?: unknown }
-    try {
-        body = (await request.json()) as { drops?: unknown }
-    } catch {
-        return NextResponse.json(
-            { ok: false, message: "invalid JSON body" },
-            { status: HTTP_STATUS.BAD_REQUEST }
-        )
-    }
-
-    const parsed = sanitizeDrops(body.drops)
-    if (!Array.isArray(parsed)) {
-        return NextResponse.json(
-            { ok: false, message: parsed.error },
-            { status: HTTP_STATUS.BAD_REQUEST }
-        )
-    }
-
-    try {
-        const supabase = createAdminClient()
-
-        const bossCheck = await supabase
-            .schema("data")
-            .from("data_tbl_schedule_boss")
-            .select("nid, is_active")
-            .eq("nid", nid)
-            .maybeSingle()
-        if (bossCheck.error) throw new Error(bossCheck.error.message)
-        if (!bossCheck.data) {
-            return NextResponse.json(
-                { ok: false, message: "boss not found" },
-                { status: HTTP_STATUS.NOT_FOUND }
-            )
-        }
-
-        const delRes = await supabase
-            .schema("data")
-            .from("data_tbl_boss_loot")
-            .delete()
-            .eq("boss_nid", nid)
-        if (delRes.error) throw new Error(delRes.error.message)
-
-        if (parsed.length === 0) {
-            return NextResponse.json({ ok: true, inserted: 0 })
-        }
-
-        const rows = parsed.map(d => ({
-            boss_nid: nid,
-            item_id: d.awardId,
-            quality: d.quality,
-            rate: d.rate,
-            qty_min: d.qtyMin,
-            qty_max: d.qtyMax,
-            bound: d.bound,
-            type: d.rewardType,
-            tier_filter: d.tierFilter,
-            source_filter: d.sourceFilter,
-            qid: d.qid,
-            notes: d.notes,
-            is_active: true,
-        }))
-
-        const insRes = await supabase
-            .schema("data")
-            .from("data_tbl_boss_loot")
-            .insert(rows)
-        if (insRes.error) throw new Error(insRes.error.message)
-
-        return NextResponse.json({ ok: true, inserted: rows.length })
-    } catch (error) {
-        const message = resolveErrorMessage(
-            error,
-            "Không lưu được cấu hình boss loot"
-        )
-        return NextResponse.json(
-            { ok: false, message },
-            { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }
-        )
-    }
+    return dataAnswer(
+        "drops not saved",
+        await createAdminClient().rpc("save_game_data", {
+            p_subject: "boss_loot",
+            p_record: nid,
+            p_state: drops.map(drop => ({
+                type: drop.rewardType,
+                item_id: drop.awardId,
+                rate: drop.rate,
+                quality: drop.quality,
+                bound: drop.bound,
+                qid: drop.qid,
+                qty_min: drop.qtyMin,
+                qty_max: drop.qtyMax,
+                tier_filter: drop.tierFilter,
+                source_filter: drop.sourceFilter,
+                notes: drop.notes,
+                is_active: true,
+            })),
+            p_version: version,
+            p_actor: session.user || session.userId,
+            p_reason: parseReason(body?.reason),
+        })
+    )
 }
 
 export const GET = withAdmin("viewer", handleGet)

@@ -1,4 +1,5 @@
 import { DASHBOARD_API_ENDPOINTS } from "@/lib/api/endpoints"
+import type { DataChange } from "@/lib/bag-contents"
 
 import { buildQueryString, fetchAPI } from "./api"
 
@@ -49,6 +50,9 @@ export type LootDetailResult = {
     cid: number
     name: string
     drops: LootDropRow[]
+    changes: DataChange[]
+    version: number
+    names: Record<string, string>
 }
 
 export type LootItemOption = {
@@ -69,10 +73,15 @@ export const lootService = {
     async detail(cid: number) {
         return fetchAPI<LootDetailResult>(DASHBOARD_API_ENDPOINTS.lootDetail(cid))
     },
-    async save(cid: number, drops: LootDropInput[]) {
-        return fetchAPI<{ ok: boolean; inserted: number; message?: string }>(
+    async save(
+        cid: number,
+        drops: LootDropInput[],
+        version: number,
+        reason: string
+    ) {
+        return fetchAPI<{ ok: boolean }>(
             DASHBOARD_API_ENDPOINTS.lootDetail(cid),
-            { method: "PUT", body: JSON.stringify({ drops }) }
+            { method: "PUT", body: JSON.stringify({ drops, version, reason }) }
         )
     },
     async itemOptions(search: string) {
