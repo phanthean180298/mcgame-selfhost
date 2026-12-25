@@ -24,7 +24,7 @@ import { lighter, packLighter } from "./lighter.ts";
 import { packPetData } from "./petData.ts";
 import { packSoulPictures } from "./souls.ts";
 import { packMountData } from "./mountData.ts";
-import { packWornData, wornCodes, WORN_ACTIONS } from "./worn.ts";
+import { decorationCodes, packWornData, wornCodes, WORN_ACTIONS } from "./worn.ts";
 import { readNewer } from "./newer.ts";
 import { packTips } from "./tips.ts";
 import { incomes, questFacts } from "./quests.ts";
@@ -141,6 +141,7 @@ async function packWorn(page: Page, again: boolean): Promise<void> {
     const file = original(`resource/${path}_NEW.swf`);
     if (file) await saveSheet(page, name, readNewer(file, WORN_ACTIONS)); else console.log(code, "has no pictures to wear");
   }
+  for (const code of decorationCodes()) if ((await packSheet(page, code, again)) === "missing") console.log(code, "has no pictures to show");
   packWornData(save);
 }
 

@@ -13,7 +13,7 @@ import { marksOf, type Marks } from "./handbook.ts";
 import { numberOf, type Draft } from "./hero.ts";
 import { From } from "./skills.ts";
 import { TitleKind, wornOf, type WornTitles } from "./titles.ts";
-import { gearChange, gearOf, type Gear, type GearChange } from "./worn.ts";
+import { decorationsOf, gearChange, gearOf, type Gear, type GearChange, type Shown } from "./worn.ts";
 import { AURA_CHANGES, type Auras } from "./auras.ts";
 import { FIGHTS_WHILE_STILL, FINDINGS } from "./special.ts";
 import { reportOf, type Report } from "./starMap.ts";
@@ -66,6 +66,7 @@ export interface Someone {
   readonly grouped?: boolean;
   readonly titles?: WornTitles;
   readonly gear?: Gear;
+  readonly shown?: readonly Shown[];
   readonly flies?: boolean;
 }
 export type Route = readonly (readonly [number, number])[];
@@ -88,6 +89,7 @@ export interface MapEvents {
   ride(id: string, animal?: string): void;
   /** Somebody puts on or takes off a weapon, wings or a flyer. */
   gear(id: string, change: GearChange): void;
+  decorate(id: string, shown: readonly Shown[]): void;
   /** Somebody takes off into the air or lands. */
   soar(id: string, up: boolean): void;
   /** Somebody wears another title, or none any more. */
@@ -122,7 +124,7 @@ const someone = (value: Value, id: string): Someone => {
     ...(about.colorCode === undefined ? {} : { hue: Number(about.dressResCode ?? 0) > 0 ? 0 : Number(about.colorCode) || 0 }),
     ...(Number(about.mountResCode ?? 0) > 0 ? { ride: String(about.mountResCode) } : {}),
     ...(wornOf(value) ? { titles: wornOf(value)! } : {}),
-    gear: gearOf(value), ...(about.isFlying === true ? { flies: true } : {}),
+    gear: gearOf(value), ...(about.decoInfo === undefined ? {} : { shown: decorationsOf(about.decoInfo) }), ...(about.isFlying === true ? { flies: true } : {}),
     ...(about.inGroup === true ? { grouped: true } : {}),
     ...(about.nid === undefined ? {} : { person: String(about.nid) }),
     ...(dict(about.showPetObj).resCode === undefined ? {} : { pet: someone(about.showPetObj!, `pet${id}`) }),
@@ -251,6 +253,7 @@ export class Session {
     line.on("onCreateCharactor", (value) => {
       const mine = someone(value!, this.me);
       events.people([mine]);
+      this.decorated = (shown) => events.decorate(this.me, shown);
     });
     line.on("onCreateChars", (all) => events.people(Object.entries(dict(all)).map(([id, value]) => someone(value, id))));
     line.on("onScenePlayerEntered", (value) => events.people([someone(value!, String(dict(value).id))]));
@@ -470,6 +473,21 @@ export class Session {
     refused(answer);
     return answer;
   }
+  /** For calls without any answer: the news tells that they are done, the note that they are refused. */
+  async sendFor(news: string, note: string, call: string, ...args: readonly Value[]): Promise<Value | undefined> {
+    const told = this.line.next(note).then((): never => { throw new Error("Chưa thực hiện được."); });
+    told.catch(() => undefined);
+    const heard = this.line.next(news);
+    heard.catch(() => undefined);
+    this.line.send(call, ...args);
+    return (await Promise.race([heard, told, late()]))[0];
+  }
+  /** The vessels of the player changed: the figure on the map shows it too. */
+  learnVessels(info: Dict): void {
+    this.learnSelf({ decoInfo: info });
+    this.decorated(decorationsOf(info));
+  }
+  private decorated: (shown: readonly Shown[]) => void = () => undefined;
   /** For calls whose result comes as a call of the server just before the answer. Some of them are never answered: then the news alone is enough. */
   async askFor(news: string, call: string, ...args: readonly Value[]): Promise<Dict> {
     const heard = this.line.next(news);

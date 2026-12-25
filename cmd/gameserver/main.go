@@ -776,6 +776,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	fairyHandler.RegisterHandlers(dispatcher)
 	authHandler.SetFairyLook(fairyService)
 	sceneService.SetFairyLook(fairyService)
+	sceneService.SetDecorationLook(decoHoleService)
 	combatService.SetRoundBuffProvider(statFeatureService)
 	npcHandler.SetFairyService(fairyService)
 

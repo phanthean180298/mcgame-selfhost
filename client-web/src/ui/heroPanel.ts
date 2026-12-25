@@ -4,6 +4,7 @@ import { CLASSES, costOf, numberOf } from "../game/hero.ts";
 import { lying, Places } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
 import { TitlePanel } from "./titlePanel.ts";
+import { DecoratePanel } from "./decoratePanel.ts";
 import { WardrobePanel } from "./wardrobePanel.ts";
 import { portraitOf } from "../world/look.ts";
 import { levels, number, titleTable } from "./data.ts";
@@ -47,6 +48,7 @@ export class HeroPanel {
   private readonly stars: StarPage;
   private readonly titles: TitlePanel;
   private readonly wardrobe: WardrobePanel;
+  private readonly decorate: DecoratePanel;
   private readonly mounts: MountPanel;
   private chosen = 0;
   private turn = 0;
@@ -56,6 +58,7 @@ export class HeroPanel {
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly portrait: string, private readonly tell: (words: string) => void) {
     this.titles = new TitlePanel(session, ui, tell);
     this.wardrobe = new WardrobePanel(session, ui, tell);
+    this.decorate = new DecoratePanel(session, ui, tell);
     this.mounts = new MountPanel(session, ui, tell);
     this.stars = new StarPage(session, ui, tell);
     this.points = new Points(POINT_PLACES, (draft) => session.givePoints(draft), tell);
@@ -161,7 +164,7 @@ export class HeroPanel {
     const turn = ++this.turn;
     const seen = new Map((await Promise.all([...lying(this.session.things, Places.worn).values()].map(see))).map((one) => [one.thing.place, one]));
     if (turn !== this.turn || !this.box) return;
-    this.worn.replaceChildren(at(this.figure.view, 101, 14), ...WORN.map((spot) => this.place(spot, seen)), ...HIDDEN.map(([key, words, x]) => this.hider(key, words, x)), this.opener("Tủ đồ", 92, 42, () => this.wardrobe.toggle()), this.later("Hồn Khí", 137, 52));
+    this.worn.replaceChildren(at(this.figure.view, 101, 14), ...WORN.map((spot) => this.place(spot, seen)), ...HIDDEN.map(([key, words, x]) => this.hider(key, words, x)), this.opener("Tủ đồ", 92, 42, () => this.wardrobe.toggle()), this.opener("Hồn Khí", 137, 52, () => this.decorate.toggle()));
     this.artifacts.replaceChildren(...ARTIFACTS.map((spot) => this.place(spot, seen)));
     const one = seen.get(this.chosen);
     if (one) this.explain(explain(one, this.offButton(one)), this.box.querySelector(`[data-place="${this.chosen}"]`));
@@ -184,7 +187,6 @@ export class HeroPanel {
     Object.assign(box, { title: words, ariaLabel: words });
     return at(box, x, 81);
   }
-  private later(name: string, x: number, width: number): HTMLElement { return this.opener(name, x, width, () => this.tell(`${name} chưa có trong bản mới.`)); }
   private opener(name: string, x: number, width: number, open: () => void): HTMLElement {
     const press = button(name, "plain", open);
     press.classList.add("small");

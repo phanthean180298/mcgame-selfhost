@@ -41,6 +41,26 @@ var (
 	shapeEntry = regexp.MustCompile(`["']?(\d+)["']?\s*:\s*["']?(\d+)["']?`)
 )
 
+func (s *DecoHoleService) ShownDecorations(ctx context.Context, charID int64) map[string]interface{} {
+	state, err := s.loadState(ctx, charID)
+	if err != nil || state == nil {
+		return nil
+	}
+	shown := map[string]interface{}{}
+	for position, hole := range state.Positions {
+		if hole == nil || hole.Did <= 0 || hole.IsShow == 0 {
+			continue
+		}
+		shown[strconv.Itoa(position)] = map[string]interface{}{
+			"position": strconv.Itoa(position),
+			"did":      strconv.FormatInt(hole.Did, 10),
+			"showLvl":  strconv.Itoa(max(hole.ShowLvl, firstLook)),
+			"isShow":   strconv.Itoa(hole.IsShow),
+		}
+	}
+	return shown
+}
+
 func ownedShapes(flag string) map[string]string {
 	owned := map[string]string{}
 	list := shapeList.FindStringSubmatch(flag)

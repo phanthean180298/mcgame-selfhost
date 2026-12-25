@@ -10,9 +10,22 @@ export interface WornData {
   readonly calm: readonly number[];
   /** Only the figures of the classes hold a weapon: costumes have hands of their own. */
   readonly figures: readonly string[];
+  /** The six pictures of each decoration, two for each look. */
+  readonly decorations: Readonly<Record<string, readonly string[]>>;
   /** How much higher the wings hang on each animal. */
   readonly heights: Readonly<Record<string, number>>;
   readonly wings: { readonly stand: WingPlaces; readonly run: WingPlaces; readonly rideStand: WingPlaces; readonly rideRun: WingPlaces };
+}
+/** Places of decorations on a figure. */
+export const Decoration = { crown: 1, light: 2, prints: 3, ring: 4 } as const;
+export interface Shown { readonly position: number; readonly show: number; readonly look: number }
+/** What is shown of the four vessels: hidden ones and empty ones are left out. */
+export const decorationsOf = (value: Value | undefined): readonly Shown[] => Object.values(dict(value ?? null)).map(dict).filter(({ did, isShow }) => Number(did ?? 0) > 0 && Number(isShow ?? 0) > 0)
+  .map(({ position, did, showLvl }) => ({ position: Number(position), show: Number(did), look: Math.max(1, Number(showLvl ?? 1)) }));
+/** Each look has two pictures: the light its front and its back, the ring one on foot and one for riders. */
+export function decorationLook({ decorations }: WornData, all: readonly Shown[], position: number, isSecond = false): string | undefined {
+  const one = all.find((shown) => shown.position === position);
+  return (one && decorations[one.show]?.[2 * (one.look - 1) + (isSecond ? 1 : 0)]) || undefined;
 }
 export type Part = "weapon" | "wings" | "flyer" | "flyerFront";
 /** The rim of a weapon is a colour: that of its element or, at the highest star, violet. */

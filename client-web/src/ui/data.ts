@@ -1,6 +1,7 @@
 /** The prepared texts of the game: people, quests and roads. */
 import type { Titles } from "../game/titles.ts";
 import type { VipData } from "../game/vip.ts";
+import type { DecoData } from "../game/deco.ts";
 import type { WardrobeData } from "../game/wardrobe.ts";
 import type { WornData } from "../game/worn.ts";
 import type { ObsidianData } from "../game/obsidian.ts";
@@ -135,6 +136,7 @@ export const evolutionData = async (): Promise<EvolutionData> => (await read("pe
 export const mountData = async (): Promise<MountData> => (await read("mounts")) as MountData;
 export const starData = async (): Promise<StarData> => (await read("stars")) as StarData;
 export const fairyData = async (): Promise<FairyData> => (await read("fairies")) as FairyData;
+export const decoData = async (): Promise<DecoData> => (await read("deco")) as DecoData;
 export const wardrobeData = async (): Promise<WardrobeData> => (await read("wardrobe")) as WardrobeData;
 export const wornData = async (): Promise<WornData> => (await read("worn")) as WornData;
 export const roads = async (): Promise<Roads> => (await read("roads")) as Roads;

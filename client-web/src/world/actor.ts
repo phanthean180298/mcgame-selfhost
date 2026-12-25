@@ -5,6 +5,7 @@ import { lineOf, type WornTitles } from "../game/titles.ts";
 import { areWingsBehind, wingSpot, type Gear, type GearChange, type Part, type WornData } from "../game/worn.ts";
 import { titleTable, wornData } from "../ui/data.ts";
 import { Attire } from "./attire.ts";
+import { Decorations } from "./decorations.ts";
 import { putFrame } from "./frames.ts";
 import { facing, type Point } from "./ground.ts";
 import { glowFilter, lightFilter } from "./glow.ts";
@@ -50,6 +51,7 @@ export class Actor extends Container {
   private readonly attire: Readonly<Record<Part, Attire>> = { weapon: new Attire(), wings: new Attire(), flyer: new Attire(), flyerFront: new Attire() };
   /** Pets have no flyers of their own: they stand on a cloud. */
   private readonly cloud: Sprite | undefined;
+  private readonly decorations: Decorations;
   private gearSheets: Partial<Record<Part, string>> = {};
   private places: WornData | undefined;
   private isAloft = false;
@@ -69,6 +71,8 @@ export class Actor extends Container {
   private route: readonly Point[] = [];
   private action = STAND;
   private clock = Math.random() * 1000;
+  /** The time of the decorations, which go on whatever the figure does. */
+  private steps = 0;
   private drawn = "";
   dir: number;
   onArrive: () => void = () => undefined;
@@ -83,6 +87,8 @@ export class Actor extends Container {
     this.addChild(new Graphics().ellipse(0, 0, 24, 9).fill({ color: "#000000", alpha: 0.28 }), this.figure, this.tag);
     this.under.zIndex = Depth.animal;
     this.figure.addChild(this.under, this.body, ...Object.values(this.attire).map(({ view }) => view));
+    this.decorations = new Decorations(this.figure);
+    this.decorate();
     this.dress();
     if (about.id.startsWith(PET)) this.cloud = new Sprite({ position: CLOUD_AT, zIndex: Depth.flyer, visible: false });
     if (this.cloud) this.figure.addChild(this.cloud);
@@ -96,7 +102,16 @@ export class Actor extends Container {
     this.dressGear();
     if (name) this.wear(name).then((sheet) => { if (this.destroyed || look !== this.about.look) return; this.sheet = sheet; this.draw(true); this.dressed(); if (this.about.ride) this.ride(this.about.ride); }, (error: unknown) => console.warn(String(error)));
   }
-  get worn(): readonly string[] { return [this.wearing, ...this.riding, ...Object.values(this.gearSheets)]; }
+  get worn(): readonly string[] { return [this.wearing, ...this.riding, ...Object.values(this.gearSheets), ...this.decorations.worn]; }
+  /** Crowns, lights and rings of the vessels. */
+  decorate(shown = this.about.shown): void {
+    this.about = { ...this.about, ...(shown ? { shown } : {}) };
+    if (shown) wornData().then((data) => { if (!this.destroyed && shown === this.about.shown) this.decorations.show(data, shown, this.mounted !== undefined); }).catch((error: unknown) => console.warn("The decorations could not be read.", error));
+  }
+  override destroy(options?: Parameters<Container["destroy"]>[0]): void {
+    this.decorations.destroy();
+    super.destroy(options);
+  }
   /** Puts on or takes off what is worn over the figure. */
   gear(change: GearChange): void {
     this.about = { ...this.about, gear: { ...this.about.gear, ...change } as Gear };
@@ -155,9 +170,9 @@ export class Actor extends Container {
     const { ride: _, ...rest } = this.about;
     this.about = animal ? { ...rest, ride: animal } : rest;
     const [own, name] = [sheetOf(this.about.look), animal && sheetOf(animal)];
-    if (!own || !name) { this.mounted = undefined; this.riding = []; this.draw(true); return; }
+    if (!own || !name) { this.mounted = undefined; this.riding = []; this.decorate(); this.draw(true); return; }
     const { look } = this.about;
-    this.saddle(own, name).then((mounted) => { if (this.destroyed || look !== this.about.look || animal !== this.about.ride) return; this.mounted = mounted; this.draw(true); }, () => { if (animal === this.about.ride) { this.mounted = undefined; this.draw(true); } });
+    this.saddle(own, name).then((mounted) => { if (this.destroyed || look !== this.about.look || animal !== this.about.ride) return; this.mounted = mounted; this.decorate(); this.draw(true); }, () => { if (animal === this.about.ride) { this.mounted = undefined; this.draw(true); } });
   }
   private async saddle(own: string, name: string): Promise<Mounted> {
     const shade = await shadeOf(this.about);
@@ -266,6 +281,9 @@ export class Actor extends Container {
     if (this.route.length > 0) this.step(seconds * this.speed);
     this.zIndex = this.y;
     this.rise(seconds);
+    this.steps += seconds;
+    this.decorations.draw(this.steps, this.mounted !== undefined && !this.isAloft);
+    this.decorations.walk(this.steps, this.walking && this.isDown, this.parent, this.x, this.y);
     this.draw(false);
   }
 

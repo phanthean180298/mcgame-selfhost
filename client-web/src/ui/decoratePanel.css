@@ -1,0 +1,18 @@
+/* "Hồn Khí Vương Tộc" (decoratePanel.ts). */
+.decorate .deco-art { pointer-events: none; }
+.decorate .deco-look { height: 20px; padding: 0 2px; border: 1px solid #4fb7c4; border-radius: 4px; background: #0b2430; color: #fff; font: 700 11px "Nunito", sans-serif; }
+.decorate .deco-card { border: 1px solid #4fb7c4; border-radius: 4px; background: #0b2430cc; }
+.decorate .deco-card.chosen { border-color: #ffd76a; box-shadow: 0 0 0 1px #ffd76a; }
+.decorate .deco-card.gray { filter: grayscale(1) brightness(0.8); }
+.decorate .slot[aria-pressed="true"] { outline: 2px solid #ffd76a; outline-offset: -1px; }
+.decorate .vessel { padding: 0; border: 1px solid transparent; border-radius: 8px; background: none; color: #fff; cursor: pointer; }
+.decorate .vessel:hover, .decorate .vessel:focus-visible { border-color: #9be9f2; }
+.decorate .vessel[aria-pressed="true"] { border-color: #ffd76a; box-shadow: 0 0 8px #ffd76a; }
+.decorate .deco-list .leaf { display: block; width: 100%; margin: 0 0 2px; padding: 4px 2px; font-size: 11px; text-align: center; }
+.decorate .deco-list.tight .leaf { padding: 3px 1px; font-size: 10.5px; }
+.decorate .deco-bar { border-radius: 3px; background: #06161e; box-shadow: inset 0 0 0 1px #2d7f8c; }
+.decorate .deco-bar i { position: absolute; inset: 1px auto 1px 1px; width: calc(var(--share) - 2px); min-width: 0; border-radius: 2px; background: linear-gradient(#7be0ff, #1f86c9); }
+.decorate .deco-tree summary { padding: 3px 4px; color: #ffdf71; cursor: pointer; }
+.decorate .deco-tree details details { padding-left: 16px; }
+.decorate .deco-tree p { margin: 0; padding: 2px 4px 2px 20px; }
+.decorate .deco-tree .ready { color: #00ff00; }

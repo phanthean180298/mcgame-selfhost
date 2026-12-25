@@ -3,7 +3,7 @@
 // addDecoHoleLevel handler — upgrades a decoration hole to the next level.
 // Request: [position:int] — hole position (1-4).
 // Reply: _result = full decoInfo map (position -> hole row), same shape as cData.decoInfo.
-// Spends DecoSilver (cost_sil from TBL_DECO_HOLE template). On max-level or RNG fail returns current state.
+// Spends DecoSilver and bound money (cost_num and cost_sil of TBL_DECO_HOLE). On max-level or RNG fail returns current state.
 // Security: position validated server-side against [1,4] enum; charID from session (never payload).
 package dress
 
@@ -42,8 +42,8 @@ func (h *Handler) AddDecoHoleLevel(ctx *rtmp.RPCContext, args []interface{}) (in
 			h.logger.Warn("addDecoHoleLevel: invalid position rejected by service", zap.Int64("character_id", charID), zap.Int64("position", position))
 			return nil, nil
 		}
-		if errors.Is(err, appdress.ErrDecoHoleInsufficientSil) {
-			h.logger.Debug("addDecoHoleLevel: insufficient deco silver", zap.Int64("character_id", charID))
+		if errors.Is(err, appdress.ErrDecoHoleInsufficientSil) || errors.Is(err, appdress.ErrDecoHoleInsufficientMoney) {
+			h.logger.Debug("addDecoHoleLevel: not enough to pay", zap.Int64("character_id", charID))
 			h.tellRefusal(ctx, err)
 			return nil, nil
 		}
@@ -51,11 +51,21 @@ func (h *Handler) AddDecoHoleLevel(ctx *rtmp.RPCContext, args []interface{}) (in
 		return nil, nil
 	}
 
-	if result.SpentDecoSilver > 0 && ctx.Connection != nil {
-		_ = ctx.Connection.SendCallback("onAddMoney", float64(charID), "decoSilver", float64(-result.SpentDecoSilver), float64(result.DecoSilverAfter))
-	}
+	tellDecoCost(ctx, charID, result)
 
 	h.refreshDecoStats(ctx, charID)
 	wire := appdress.DecoHoleStateToWire(charID, result.State)
 	return wire, nil
+}
+
+func tellDecoCost(ctx *rtmp.RPCContext, charID int64, paid *appdress.DecoHoleLevelResult) {
+	if ctx.Connection == nil {
+		return
+	}
+	if paid.SpentDecoSilver > 0 {
+		_ = ctx.Connection.SendCallback("onAddMoney", float64(charID), "decoSilver", float64(-paid.SpentDecoSilver), float64(paid.DecoSilverAfter))
+	}
+	if paid.SpentMoney > 0 {
+		_ = ctx.Connection.SendCallback("onAddMoney", float64(charID), "moneyBind", float64(-paid.SpentMoney), float64(paid.MoneyAfter))
+	}
 }

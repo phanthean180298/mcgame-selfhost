@@ -24,12 +24,17 @@ type FairyLook interface {
 	GuardLook(ctx context.Context, charID int64) (int64, bool)
 }
 
+type DecorationLook interface {
+	ShownDecorations(ctx context.Context, charID int64) map[string]interface{}
+}
+
 type RideLook interface {
 	RideLook(ctx context.Context, charID int64) (int64, bool)
 }
 
 type Service struct {
 	fairies        FairyLook
+	decorations    DecorationLook
 	rides          RideLook
 	charRepo       character.Repository
 	npcRepo        npc.Repository
@@ -42,6 +47,10 @@ type Service struct {
 	}
 	gameDataManager *gamedata.Manager
 	logger          *zap.Logger
+}
+
+func (s *Service) SetDecorationLook(decorations DecorationLook) {
+	s.decorations = decorations
 }
 
 func (s *Service) SetFairyLook(fairies FairyLook) {
@@ -406,6 +415,11 @@ func (s *Service) GetCharacterForClient(char *character.Character) map[string]in
 		"mountResCode":      0,
 	}
 
+	if s.decorations != nil {
+		if shown := s.decorations.ShownDecorations(context.Background(), char.ID); shown != nil {
+			result["decoInfo"] = shown
+		}
+	}
 	if s.fairies != nil {
 		if code, ok := s.fairies.GuardLook(context.Background(), char.ID); ok {
 			result["fairy"] = map[string]interface{}{"resCode": code}

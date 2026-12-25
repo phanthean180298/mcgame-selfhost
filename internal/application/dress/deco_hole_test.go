@@ -74,10 +74,10 @@ func newDecoHoleSvc(char *domainchar.Character, templates map[int]*models.DecoHo
 func TestDecoHoleService_SuccessfulUpgrade_DeductsCurrencyAndAdvancesState(t *testing.T) {
 	char := domainchar.NewCharacter(uuid.New(), "tester", 1, 0)
 	char.ID = 2001
-	char.DecoSilver = 100
+	char.DecoSilver, char.MoneyBind = 100, 50
 
 	templates := map[int]*models.DecoHoleTemplate{
-		1: {ID: 1, CostSil: 10, Rate: 80, NextID: 2, Level: 1},
+		1: {ID: 1, CostNum: 10, CostSil: 3, Rate: 80, NextID: 2, Level: 1},
 		2: {ID: 2, Level: 2},
 	}
 	svc, charRepo := newDecoHoleSvc(char, templates, nil, 0)
@@ -91,6 +91,9 @@ func TestDecoHoleService_SuccessfulUpgrade_DeductsCurrencyAndAdvancesState(t *te
 	}
 	if result.DecoSilverAfter != 90 {
 		t.Fatalf("DecoSilverAfter = %d, want 90", result.DecoSilverAfter)
+	}
+	if result.SpentMoney != 3 || char.MoneyBind != 47 {
+		t.Fatalf("bound money: spent %d, left %d, want 3 and 47", result.SpentMoney, char.MoneyBind)
 	}
 	if charRepo.updateCount != 1 {
 		t.Fatalf("charRepo.Update calls = %d, want 1", charRepo.updateCount)
@@ -107,10 +110,10 @@ func TestDecoHoleService_SuccessfulUpgrade_DeductsCurrencyAndAdvancesState(t *te
 func TestDecoHoleService_RngFail_DeductsCurrencyDoesNotChangeHid(t *testing.T) {
 	char := domainchar.NewCharacter(uuid.New(), "tester", 1, 0)
 	char.ID = 2002
-	char.DecoSilver = 100
+	char.DecoSilver, char.MoneyBind = 100, 50
 
 	templates := map[int]*models.DecoHoleTemplate{
-		1: {ID: 1, CostSil: 10, Rate: 80, NextID: 2, Level: 1},
+		1: {ID: 1, CostNum: 10, CostSil: 3, Rate: 80, NextID: 2, Level: 1},
 		2: {ID: 2, Level: 2},
 	}
 	svc, charRepo := newDecoHoleSvc(char, templates, nil, 1)
@@ -133,11 +136,11 @@ func TestDecoHoleService_RngFail_DeductsCurrencyDoesNotChangeHid(t *testing.T) {
 func TestDecoHoleService_RngFail_PropagatesUpdateError(t *testing.T) {
 	char := domainchar.NewCharacter(uuid.New(), "tester", 1, 0)
 	char.ID = 2003
-	char.DecoSilver = 100
+	char.DecoSilver, char.MoneyBind = 100, 50
 
 	dbErr := errors.New("db timeout")
 	templates := map[int]*models.DecoHoleTemplate{
-		1: {ID: 1, CostSil: 10, Rate: 80, NextID: 2, Level: 1},
+		1: {ID: 1, CostNum: 10, CostSil: 3, Rate: 80, NextID: 2, Level: 1},
 		2: {ID: 2, Level: 2},
 	}
 	svc, _ := newDecoHoleSvc(char, templates, dbErr, 1)
@@ -154,10 +157,10 @@ func TestDecoHoleService_RngFail_PropagatesUpdateError(t *testing.T) {
 func TestDecoHoleService_InsufficientBalance_ReturnsErrNoUpdate(t *testing.T) {
 	char := domainchar.NewCharacter(uuid.New(), "tester", 1, 0)
 	char.ID = 2004
-	char.DecoSilver = 5
+	char.DecoSilver, char.MoneyBind = 5, 50
 
 	templates := map[int]*models.DecoHoleTemplate{
-		1: {ID: 1, CostSil: 10, Rate: 80, NextID: 2, Level: 1},
+		1: {ID: 1, CostNum: 10, CostSil: 3, Rate: 80, NextID: 2, Level: 1},
 		2: {ID: 2, Level: 2},
 	}
 	svc, charRepo := newDecoHoleSvc(char, templates, nil, 0)
@@ -171,13 +174,31 @@ func TestDecoHoleService_InsufficientBalance_ReturnsErrNoUpdate(t *testing.T) {
 	}
 }
 
+func TestDecoHoleService_NoBoundMoney_SpendsNothing(t *testing.T) {
+	char := domainchar.NewCharacter(uuid.New(), "tester", 1, 0)
+	char.ID, char.DecoSilver, char.MoneyBind = 2006, 100, 2
+
+	svc, charRepo := newDecoHoleSvc(char, map[int]*models.DecoHoleTemplate{
+		1: {ID: 1, CostNum: 10, CostSil: 3, Rate: 100, NextID: 2, Level: 1},
+		2: {ID: 2, Level: 2},
+	}, nil, 0)
+
+	_, err := svc.AddDecoHoleLevel(context.Background(), char.ID, 1)
+	if !errors.Is(err, ErrDecoHoleInsufficientMoney) {
+		t.Fatalf("error = %v, want ErrDecoHoleInsufficientMoney", err)
+	}
+	if char.DecoSilver != 100 || char.MoneyBind != 2 || charRepo.updateCount != 0 {
+		t.Fatalf("something was spent: %d silver, %d money, %d saves", char.DecoSilver, char.MoneyBind, charRepo.updateCount)
+	}
+}
+
 func TestDecoHoleService_MaxLevel_ReturnsUnchangedNoDeduction(t *testing.T) {
 	char := domainchar.NewCharacter(uuid.New(), "tester", 1, 0)
 	char.ID = 2005
-	char.DecoSilver = 100
+	char.DecoSilver, char.MoneyBind = 100, 50
 
 	templates := map[int]*models.DecoHoleTemplate{
-		1: {ID: 1, CostSil: 10, Rate: 80, NextID: 0, Level: 99},
+		1: {ID: 1, CostNum: 10, CostSil: 3, Rate: 80, NextID: 0, Level: 99},
 	}
 	svc, charRepo := newDecoHoleSvc(char, templates, nil, 0)
 

@@ -256,6 +256,7 @@ export class Scene implements MapEvents {
   dress(id: string, look: string): void { this.actors.get(id)?.change(look); }
   title(id: string, change: Partial<WornTitles>): void { this.actors.get(id)?.entitle(change); }
   gear(id: string, change: Parameters<MapEvents["gear"]>[1]): void { this.actors.get(id)?.gear(change); }
+  decorate(id: string, shown: Parameters<MapEvents["decorate"]>[1]): void { this.actors.get(id)?.decorate(shown); }
   /** The pet comes along. */
   soar(id: string, up: boolean, now = false): void {
     for (const key of [id, `pet${id}`]) {

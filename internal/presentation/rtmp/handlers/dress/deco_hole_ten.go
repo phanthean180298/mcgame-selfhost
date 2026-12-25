@@ -2,6 +2,8 @@
 package dress
 
 import (
+	"errors"
+
 	appdress "mcgame-server/internal/application/dress"
 	"mcgame-server/internal/infrastructure/rtmp"
 
@@ -11,7 +13,7 @@ import (
 const (
 	decoTries       = 10
 	decoHoles       = 4
-	noteNoDecoMoney = "Không đủ Bạc Trang Trí"
+	noteNoDecoMoney = "Không đủ Bí Ngân"
 )
 
 func (h *Handler) AddDecoHoleLevelTenTimes(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -24,25 +26,32 @@ func (h *Handler) AddDecoHoleLevelTenTimes(ctx *rtmp.RPCContext, args []interfac
 		return nil, nil
 	}
 	var state *appdress.DecoHoleState
-	var spent, left int64
+	var paid appdress.DecoHoleLevelResult
+	refusal := noteNoDecoMoney
 	for range decoTries {
 		result, err := h.decoHoleService.AddDecoHoleLevel(ctx.Context, charID, int(position))
 		if err != nil {
+			if errors.Is(err, appdress.ErrDecoHoleInsufficientMoney) {
+				refusal = err.Error()
+			}
 			h.logger.Debug("addDecoHoleLevelTenTimes stopped", zap.Int64("character_id", charID), zap.Error(err))
 			break
 		}
 		state = result.State
-		if result.SpentDecoSilver == 0 {
+		if result.SpentDecoSilver == 0 && result.SpentMoney == 0 {
 			break
 		}
-		spent, left = spent+result.SpentDecoSilver, result.DecoSilverAfter
+		paid = appdress.DecoHoleLevelResult{
+			SpentDecoSilver: paid.SpentDecoSilver + result.SpentDecoSilver,
+			DecoSilverAfter: result.DecoSilverAfter,
+			SpentMoney:      paid.SpentMoney + result.SpentMoney,
+			MoneyAfter:      result.MoneyAfter,
+		}
 	}
 	if state == nil {
-		return nil, ctx.Connection.SendCallback("onMidNote", noteNoDecoMoney)
+		return nil, ctx.Connection.SendCallback("onMidNote", refusal)
 	}
-	if spent > 0 {
-		_ = ctx.Connection.SendCallback("onAddMoney", float64(charID), "decoSilver", float64(-spent), float64(left))
-	}
+	tellDecoCost(ctx, charID, &paid)
 	h.refreshDecoStats(ctx, charID)
 	return appdress.DecoHoleStateToWire(charID, state), nil
 }

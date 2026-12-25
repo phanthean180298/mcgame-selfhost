@@ -3,7 +3,8 @@
 // Decoration hole level-up service for the addDecoHoleLevel RPC.
 // State is persisted via the generic character feature-state store under FeatureDecoHole.
 // Each position (1-4) tracks the current hole template id, open level, and accumulated rune stats.
-// Currency deductions use the character's DecoSilver balance (CurrencyDecoSilver = 216).
+// As the client shows it, a level costs cost_num DecoSilver (CurrencyDecoSilver = 216) and cost_sil bound
+// money; both are spent whether the level succeeds or not.
 package dress
 
 import (
@@ -28,8 +29,9 @@ const (
 )
 
 var (
-	ErrDecoHoleInvalidPosition = errors.New("Vị trí ô không hợp lệ")
-	ErrDecoHoleInsufficientSil = errors.New("Không đủ Bí Ngân")
+	ErrDecoHoleInvalidPosition   = errors.New("Vị trí ô không hợp lệ")
+	ErrDecoHoleInsufficientSil   = errors.New("Không đủ Bí Ngân")
+	ErrDecoHoleInsufficientMoney = errors.New("Không đủ ngân phiếu")
 )
 
 type HolePosition struct {
@@ -126,6 +128,8 @@ type DecoHoleLevelResult struct {
 	State           *DecoHoleState
 	SpentDecoSilver int64
 	DecoSilverAfter int64
+	SpentMoney      int64
+	MoneyAfter      int64
 }
 
 func (s *DecoHoleService) AddDecoHoleLevel(ctx context.Context, charID int64, position int) (*DecoHoleLevelResult, error) {
@@ -165,43 +169,25 @@ func (s *DecoHoleService) AddDecoHoleLevel(ctx context.Context, charID int64, po
 		return &DecoHoleLevelResult{State: state}, nil
 	}
 
-	costSil := int(tpl.CostSil)
-	if costSil > 0 {
-		if char.DecoSilver < costSil {
-			return nil, ErrDecoHoleInsufficientSil
-		}
+	silver, money := int(tpl.CostNum), int(tpl.CostSil)
+	if char.DecoSilver < silver {
+		return nil, ErrDecoHoleInsufficientSil
 	}
-
-	rate := int(tpl.Rate)
-	if rate > 0 {
-		s.rngMu.Lock()
-		roll := s.rng.Intn(100)
-		s.rngMu.Unlock()
-		if roll >= rate {
-			var spent int64
-			if costSil > 0 {
-				if deductErr := char.DeductCurrency(domainchar.CurrencyDecoSilver, costSil); deductErr == nil {
-					if updateErr := s.charRepo.Update(ctx, char); updateErr != nil {
-						return nil, fmt.Errorf("deco_hole: persist character after rng-fail deduction: %w", updateErr)
-					}
-					spent = int64(costSil)
-				}
-			}
-			return &DecoHoleLevelResult{
-				State:           state,
-				SpentDecoSilver: spent,
-				DecoSilverAfter: int64(char.DecoSilver),
-			}, nil
-		}
+	if char.MoneyBind < int64(money) {
+		return nil, ErrDecoHoleInsufficientMoney
 	}
-
-	if costSil > 0 {
-		if deductErr := char.DeductCurrency(domainchar.CurrencyDecoSilver, costSil); deductErr != nil {
-			return nil, ErrDecoHoleInsufficientSil
-		}
-		if updateErr := s.charRepo.Update(ctx, char); updateErr != nil {
-			return nil, fmt.Errorf("deco_hole: persist character after deduction: %w", updateErr)
-		}
+	if err := s.payForLevel(ctx, char, silver, money); err != nil {
+		return nil, err
+	}
+	result := &DecoHoleLevelResult{
+		State:           state,
+		SpentDecoSilver: int64(silver),
+		DecoSilverAfter: int64(char.DecoSilver),
+		SpentMoney:      int64(money),
+		MoneyAfter:      char.MoneyBind,
+	}
+	if !s.levelSucceeds(int(tpl.Rate)) {
+		return result, nil
 	}
 
 	hole.Hid = int64(nextID)
@@ -211,12 +197,30 @@ func (s *DecoHoleService) AddDecoHoleLevel(ctx context.Context, charID int64, po
 	if saveErr := s.saveState(ctx, charID, state); saveErr != nil {
 		return nil, fmt.Errorf("deco_hole: persist state: %w", saveErr)
 	}
+	return result, nil
+}
 
-	return &DecoHoleLevelResult{
-		State:           state,
-		SpentDecoSilver: int64(costSil),
-		DecoSilverAfter: int64(char.DecoSilver),
-	}, nil
+func (s *DecoHoleService) payForLevel(ctx context.Context, char *domainchar.Character, silver, money int) error {
+	if silver <= 0 && money <= 0 {
+		return nil
+	}
+	if err := char.DeductCurrency(domainchar.CurrencyDecoSilver, max(silver, 0)); err != nil {
+		return ErrDecoHoleInsufficientSil
+	}
+	char.MoneyBind -= int64(max(money, 0))
+	if err := s.charRepo.Update(ctx, char); err != nil {
+		return fmt.Errorf("deco_hole: persist character after deduction: %w", err)
+	}
+	return nil
+}
+
+func (s *DecoHoleService) levelSucceeds(rate int) bool {
+	if rate <= 0 {
+		return true
+	}
+	s.rngMu.Lock()
+	defer s.rngMu.Unlock()
+	return s.rng.Intn(100) < rate
 }
 
 func (s *DecoHoleService) GetDecoHoleState(ctx context.Context, charID int64) (*DecoHoleState, error) {

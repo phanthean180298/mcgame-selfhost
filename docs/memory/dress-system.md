@@ -57,7 +57,7 @@ Trace-driven compatibility work established these protocol rules:
   - State persisted under `FeatureDecoHole = "deco_hole"` in `character_feature_states` JSONB.
   - `FeatureDecoHole` constant added to `internal/domain/statfeature/statfeature.go`.
   - `GetDecoHolesByPosition` added to `internal/gamedata/cache.go` and `manager.go` (not used currently, available for future queries).
-  - TBL_DECO_HOLE data: positions 1-4 use base template IDs 1, 2, 3, 4. `next_id` chains to the next level. `cost_sil` is DecoSilver (CurrencyDecoSilver=216). `rate` is success % (100=certain, 0=max-level stop).
+  - TBL_DECO_HOLE data: positions 1-4 use base template IDs 1, 2, 3, 4. `next_id` chains to the next level. `cost_num` is DecoSilver (CurrencyDecoSilver=216) and `cost_sil` is bound money, as the client shows them; both are spent also when the try fails. `rate` is success % (100=certain, 0=max-level stop).
   - Live account had `hid=54,104,154,204` for positions 1-4 (level 50 = max), hence no deduction visible in log.
   - Wire-shape: `{position: {activeFlag, cid, did, hid, id, isShow, n, position, r1..r16, showLvl}}` — all values are AMF strings.
   - `showLvl` = current template's `level` field from TBL_DECO_HOLE.
@@ -65,3 +65,9 @@ Trace-driven compatibility work established these protocol rules:
   - `DecoHoleService` wired in `cmd/gameserver/main.go` via `dressHandler.SetDecoHoleService(decoHoleService)`.
   - Currency callback: `onAddMoney(charID, "decoSilver", -spentAmount, newBalance)` emitted only if deduction > 0.
   - `addDecoHoleLevel` is NOT in `quietMethods` (leave verbose until user confirms E2E).
+
+## Windows in client-web (26 Dec 2026)
+
+- **Tủ Đồ** (`src/ui/wardrobePanel.ts`, calls in `src/game/wardrobe.ts`, data `run.mjs events` → `data/wardrobe.json`). "Điểm thời thượng" has no source on the server, so draws paid with it are always refused.
+- **Hồn Khí Vương Tộc** (`src/ui/decoratePanel.ts` with one file per page: `decoShapes`, `decoVessel`, `decoRunes`, `decoTreasure`; calls in `src/game/decoCalls.ts`; data `run.mjs events` → `data/deco.json`). Runes are set and taken with a click instead of dragging.
+- **On the map**: `src/world/decorations.ts` draws crown, light, ring and footprints; sheets come from `run.mjs worn`. `decoInfo` of other people is sent with the scene data (`ShownDecorations`), only what is shown. A change made while others stand near is seen by them after they load the map again: there is no push for it.

@@ -17,6 +17,9 @@ const DIRECTIONS = 8;
 /** What a figure can do in the original: stand, run, fight, fall and ride. */
 export const WORN_ACTIONS: readonly number[] = Array.from({ length: 20 }, (_, action) => action);
 
+/** Decorations of a figure: the crown, the light with the part of it behind the figure, the prints of the feet and the ring on the ground, each in three looks. */
+const SHOWN = ["resCode1", "resCode2", "resCode3", "resCode4", "resCode5", "resCode6"] as const;
+export const decorationCodes = (): readonly string[] => [...new Set(rowsOf("TBL_DECO_SHOW").flatMap((row) => SHOWN.map((name) => row[name] ?? "")).filter((code) => Number(code) > 0))];
 export const wornCodes = (): readonly string[] =>
   [...new Set(rowsOf("TBL_EQUIPT_TEMPLATE").filter(({ position }) => PLACES.has(position!)).flatMap((row) => CODES.map((name) => row[name] ?? "")).filter((code) => /^2070\d{9}$/.test(code)))];
 
@@ -35,7 +38,8 @@ export function packWornData(save: Save): void {
   const wings = Object.fromEntries(Object.entries(TABLES).map(([name, table]) => [name, placesOf(program, table)])) as unknown as WornData["wings"];
   const figures = rowsOf("TBL_CLASS").flatMap((row) => [row.resCodeMale, row.resCodeFemale, row.resCodeMale2, row.resCodeFemale2]).filter((code): code is string => Boolean(code));
   const heights = JSON.parse(/MOUNT_DRESS_HEIGHT:\* = (\{[^}]*\})/.exec(program)![1]!) as WornData["heights"];
-  save("data/worn.json", JSON.stringify({ heights, skies: idsWhere("flyable"), calm: idsWhere("airSafe"), figures, wings } satisfies WornData));
+  const decorations = Object.fromEntries(rowsOf("TBL_DECO_SHOW").map((row) => [row.id!, SHOWN.map((name) => (Number(row[name]) > 0 ? row[name]! : ""))]));
+  save("data/worn.json", JSON.stringify({ decorations, heights, skies: idsWhere("flyable"), calm: idsWhere("airSafe"), figures, wings } satisfies WornData));
   const main = new Library(readMainMovie(join(ROOT, MAIN_MOVIE)));
   for (const [name, end] of Object.entries(CLOUDS)) {
     const id = [...main.names].find(([symbol]) => symbol.endsWith(end))?.[1];
