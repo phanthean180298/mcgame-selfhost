@@ -419,3 +419,10 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 8. Khung: chương trình xin `/original/symbol/<số>/<trạng thái>.svg`; `tools/original/serve.ts` trả theo thứ tự `replacements/symbol-<số>.png`, `iconFor(số)`, `skinFor(số, hộp)` của `skins/index.ts`, rồi mới đến hình gốc. Hình mới phải cùng số và cùng kích thước hộp thì mọi bảng giữ nguyên chỗ; bốn góc được giữ khi kéo giãn.
 9. `/?goc` mở client cũ với khung và icon của mình; `/?goc&icons=goc` là hình gốc hoàn toàn. Muốn thêm một bộ khung thứ hai thì thêm một tham số như `ownIcons` trong `flash/pictures.ts` và một nhánh trong `skinFor`.
 10. Thư mục này chưa vào git, chỉ chạy bằng máy chủ dev ở 127.0.0.1, chưa có bản đóng gói, và cần cầu nối `tools/bridge`. Vite tải lại trang khi file đổi, nên người đang chơi phải đăng nhập lại. Đừng đổi `/?goc` thành khung mới khi tôi đang so layout.
+
+## Trạng thái lúc 17:30 ngày 25/12: layout về đúng bản gốc
+
+- Xong và đã lên 5191 (a75f3d8f): màn hình chính theo số đo gốc ở màn hình rộng từ 960 (`netBox`, `questGuide`, `eventBar`, `mapBar`, `sideMenu`, `chatBox`, `quickBar`, `bars`, `portraits`). Màn hình nhỏ giữ layout riêng.
+- Nhân vật, pet, luyện pet, Hộ Vệ: khung đã cùng kích thước với bản gốc, chưa so từng chi tiết bên trong. Kỹ năng còn sai: đang là 760x568, bản gốc `SkillManager.as` là 372x358. Thú cưỡi chưa so được, vì nhân vật thử chưa mở (cần Sơ Cấp). Tiến Hóa thiếu các tab và lưới pet của bản gốc.
+- Chưa làm: Kính Hỷ (nút đã có, chưa có bảng; `JXHD.as` gọi `getJXHDList` và `getJXHDAward`, máy chủ chỉ có cái đầu), VIP, xem người chơi khác, Tủ đồ, Hồn Khí, Danh hiệu, chữ đỏ "Đang báo danh" dưới nút sự kiện, đổi kênh, bản sửa Auto số 7 (`/mnt/project-files/auto/`).
+- Ma Hồn dở dang, chưa commit: `src/game/petSoul.ts`, `tests/petSoul.test.ts`, `learnSouls` trong `session.ts`, `soulData` trong `data.ts`, `packSouls` trong `tools/pack/petData.ts`. Còn thiếu bảng và hình ngọc.
