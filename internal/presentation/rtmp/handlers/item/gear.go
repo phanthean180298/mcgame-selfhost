@@ -1,5 +1,6 @@
 // Steps shared by the equipment panel calls. The gear must lie in the bag or be worn; wings and magic weapons have
-// their own panels. Silver and materials are taken before a result is rolled, and an offer the player accepts is
+// their own panels, and the client's slot (EQUIP_COMMON) takes kinds 1 to 4 and 12 only: costumes and flyers can
+// have no holes, gems or stars, and pet gear has its own tab, which shares only the stars. Silver and materials are taken before a result is rolled, and an offer the player accepts is
 // put on the item as it is at that moment, so changes made in between are kept.
 package item
 
@@ -9,14 +10,18 @@ import (
 	appitem "mcgame-server/internal/application/item"
 	"mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
-	domainmw "mcgame-server/internal/domain/magicweapon"
 	gamedatamodels "mcgame-server/internal/gamedata/models"
 	"mcgame-server/internal/infrastructure/rtmp"
 
 	"go.uber.org/zap"
 )
 
-const gearMaterialSlots = 3
+const (
+	gearMaterialSlots = 3
+	petGearKind       = 9
+)
+
+var panelGearKinds = map[int]bool{1: true, 2: true, 3: true, 4: true, 12: true}
 
 type gearMaterial struct {
 	item  *domainitem.Item
@@ -33,7 +38,7 @@ func (h *Handler) carriedGear(ctx *rtmp.RPCContext, characterID, itemID int64) (
 		return nil, nil
 	}
 	tpl := h.itemService.GetEquipmentTemplate(it.TemplateID)
-	if tpl == nil || domainmw.IsMWTemplate(tpl) {
+	if tpl == nil || !panelGearKinds[int(tpl.Kind)] {
 		return nil, nil
 	}
 	return it, tpl

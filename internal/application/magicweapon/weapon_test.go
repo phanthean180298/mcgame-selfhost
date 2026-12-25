@@ -244,3 +244,14 @@ func TestSkillResetDrawsFromThePoolOfItsPosition(t *testing.T) {
 		t.Fatalf("result %+v, err %v", res, err)
 	}
 }
+
+func TestResolveTurnsAStackOfBagsIntoStones(t *testing.T) {
+	s, repo, _ := newWeaponCase(t, 0, 4906, 7)
+	res, stone, old, _, err := s.ResolveMagicWeapon(context.Background(), 1, stoneID)
+	if err != nil || !res.Success || res.StackNum != 7 || stone.TemplateID != domainmw.StoneRepair || stone.StackCount != 7 || old.ID != stoneID {
+		t.Fatalf("result %+v, stone %+v, err %v", res, stone, err)
+	}
+	if _, kept := repo.items[stoneID]; kept {
+		t.Fatal("the bags are still there")
+	}
+}

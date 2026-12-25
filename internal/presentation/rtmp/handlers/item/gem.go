@@ -59,8 +59,8 @@ func (h *Handler) JewelSet(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		return 0, pkgerrors.ErrUnauthorized
 	}
 
-	equipItem, err := h.itemService.GetItemByID(ctx.Context, characterID, equSlotID)
-	if err != nil || equipItem == nil || !equipItem.IsEquipment() || h.itemService.IsWing(equipItem) {
+	equipItem, _ := h.carriedGear(ctx, characterID, equSlotID)
+	if equipItem == nil {
 		return 0, nil
 	}
 
@@ -120,7 +120,7 @@ func (h *Handler) JewelDel(ctx *rtmp.RPCContext, args []interface{}) (interface{
 	}
 
 	equipItem, err := h.itemService.GetItemByID(ctx.Context, characterID, equSlotID)
-	if err != nil || equipItem == nil || !equipItem.IsEquipment() || h.itemService.IsWing(equipItem) {
+	if err != nil || equipItem == nil || !equipItem.IsEquipment() || !isGearPlace(equipItem) || h.itemService.IsWing(equipItem) {
 		return false, nil
 	}
 

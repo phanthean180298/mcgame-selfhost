@@ -285,3 +285,34 @@ func TestChangeNameTakesTheChosenSilver(t *testing.T) {
 		}
 	}
 }
+
+func TestPanelRefusesGearTheClientDoesNotTake(t *testing.T) {
+	bank := gearTestItem(22, 0)
+	bank.SlotType = domainitem.SlotTypeBank
+	costume := models.EquiptTemplateTemplate{ID: gearTestTpl, Kind: 11, RequireItem1: 11, RequireNum1: 2}
+	flyer, common := costume, costume
+	flyer.Kind, common.Kind = 10, 3
+	for name, test := range map[string]struct {
+		gear *domainitem.Item
+		tpl  models.EquiptTemplateTemplate
+	}{"costume": {gearTestItem(22, 0), costume}, "flyer": {gearTestItem(22, 0), flyer}, "in the bank": {bank, common}} {
+		c := newGearCase(t, test.gear, 5)
+		loadGearTable(t, c.handler, models.TableEquiptTemplate, test.tpl)
+		loadGearTable(t, c.handler, models.TableItemTemplate, models.ItemTemplateTemplate{ID: gearTestGem, Type: jewelItemType}, models.ItemTemplateTemplate{ID: 5, Type: 600})
+		set, _ := c.handler.JewelSet(c.ctx, []interface{}{float64(gearTestID), map[string]interface{}{"2": map[string]interface{}{"idx": float64(7), "tempBagFlag": false}}})
+		star, _ := c.handler.StarOne(c.ctx, []interface{}{float64(5), float64(gearTestID), float64(5)})
+		dug := c.call(t, c.handler.HoleDig, float64(5), float64(gearTestID))
+		apart, _ := c.handler.EquResolve(c.ctx, []interface{}{float64(gearTestID), testSecondaryPasswordMD5})
+		if set != 0 || star != nil || dug["flag"] != false || apart != nil || c.item(gearTestID) == nil || c.item(5).StackCount != 50 || c.item(7) == nil {
+			t.Errorf("%s: gem %v, star %v, hole %v, apart %v", name, set, star, dug, apart)
+		}
+	}
+}
+
+func TestResolveKeepsGearWithoutARecipe(t *testing.T) {
+	c := newGearCase(t, gearTestItem(17, 0), 5)
+	loadGearTable(t, c.handler, models.TableEquiptTemplate, models.EquiptTemplateTemplate{ID: gearTestTpl, Kind: 12})
+	if answer, _ := c.handler.EquResolve(c.ctx, []interface{}{float64(gearTestID), testSecondaryPasswordMD5}); answer != nil || c.item(gearTestID) == nil {
+		t.Fatalf("gear without a recipe vanished: %v", answer)
+	}
+}

@@ -37,11 +37,11 @@ func (s *Service) refine(ctx context.Context, charID, equipItemID int64, lockArr
 	s.refineMu.Lock()
 	defer s.refineMu.Unlock()
 
-	equip, err := s.loadOwnedItem(ctx, charID, equipItemID)
+	equip, tpl, err := s.loadWeapon(ctx, charID, equipItemID)
 	if err != nil {
 		return nil, err
 	}
-	if !refinable(equip, s.gameData.GetEquipment(equip.TemplateID)) {
+	if !refinable(equip, tpl) {
 		return nil, errNotRefinable
 	}
 	current := domainmw.ParseSubFlag(domainmw.PropString(equip, domainmw.PropKeyFlag))
@@ -132,7 +132,7 @@ func (s *Service) OnSureSuccinctMW(ctx context.Context, charID int64, confirm, o
 		}, nil, nil
 	}
 
-	equip, err := s.loadOwnedItem(ctx, charID, pending.ItemID)
+	equip, _, err := s.loadWeapon(ctx, charID, pending.ItemID)
 	if err != nil {
 		return nil, nil, err
 	}

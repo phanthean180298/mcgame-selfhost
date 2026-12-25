@@ -11,7 +11,6 @@ import (
 
 	appitem "mcgame-server/internal/application/item"
 	domainitem "mcgame-server/internal/domain/item"
-	domainmw "mcgame-server/internal/domain/magicweapon"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
 
@@ -64,7 +63,11 @@ func (h *Handler) StarAll(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 
 func (h *Handler) starGear(ctx *rtmp.RPCContext, characterID, itemID int64) *domainitem.Item {
 	it, err := h.itemService.GetItemByID(ctx.Context, characterID, itemID)
-	if err != nil || it == nil || !it.IsEquipment() || h.itemService.IsWing(it) || domainmw.IsMWTemplate(h.itemService.GetEquipmentTemplate(it.TemplateID)) {
+	if err != nil || it == nil || !it.IsEquipment() {
+		return nil
+	}
+	tpl := h.itemService.GetEquipmentTemplate(it.TemplateID)
+	if tpl == nil || (!panelGearKinds[int(tpl.Kind)] && int(tpl.Kind) != petGearKind) {
 		return nil
 	}
 	if !isGearPlace(it) && it.SlotType != domainitem.SlotTypePetEquipped {

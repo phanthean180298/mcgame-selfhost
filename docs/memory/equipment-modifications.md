@@ -15,6 +15,14 @@ Source: `Language.EQUIPTFUNCPANEL_S` (S37 to S101). The handlers share `handlers
 | `jewelSet`, `jewelDel` | | a bound gem binds the gear; removal costs 20% of the gem price in gold and needs a free bag place |
 | `equResolve` | green or better, in the bag | recipe materials, bound, one level below the ones that make it: green 1, blue 2, purple 3, best purple 4, orange 5, never 6 (Phan, 25 Dec 2026) |
 
+Which gear each tab takes (client `ItemSlotEquFunc`): player tabs kinds 1 to 4 and 12, magic weapon tabs kind 8, pet tabs kind 9. The server checks the same in `carriedGear`, `starGear` and `bagPetEquip`: no holes, gems or stars on costumes (11) and flyers (10), nothing from the bank. `equResolve` refuses gear without a recipe, because it would vanish for nothing.
+
+Each level 5 gem, the highest level, gives 1% max HP on top of its own property. Crafted gear starts with 1 to 4 holes (odds 40/30/20/10, estimate).
+
+`magicWeaponResolve` also takes the gift bags of secondary magic weapons (3849 to 3858, 4905 to 4907): the whole stack turns into one Thâm Lam Tinh per bag, since one bag holds one weapon and one weapon gives one stone.
+
+Still missing: buying Bụi Vô Hạn (4841) with gold during sublimation (`onValidateSublime`, `onValidateSublimePet`), because no source gives its price.
+
 `equipOn` changes places with the worn item, so a full bag does not stop it; gear in the bank cannot be worn.
 
 Decided by Phan on 25 Dec 2026: durability stays as it is and never goes down (`ReduceDurability` has no caller). Timed gear, mostly costumes and flyers, never expires: unlocked fashion is for ever, although the item tip shows a date.

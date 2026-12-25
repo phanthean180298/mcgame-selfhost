@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	appitem "mcgame-server/internal/application/item"
+	domainitem "mcgame-server/internal/domain/item"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
 
@@ -64,21 +65,8 @@ func (h *Handler) HoleDig(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 		return nil, pkgerrors.ErrUnauthorized
 	}
 
-	equipItem, err := h.itemService.GetItemByID(ctx.Context, characterID, equSlotID)
-	if err != nil || equipItem == nil || !equipItem.IsEquipment() {
-		h.logger.Debug("HoleDig: invalid equipment",
-			zap.Int64("char_id", characterID),
-			zap.Int64("equip_id", equSlotID),
-			zap.Error(err))
-		return map[string]interface{}{"flag": false}, nil
-	}
-
-	if !equipItem.IsBound || h.itemService.IsWing(equipItem) {
-		return map[string]interface{}{"flag": false}, nil
-	}
-
-	equipTpl := h.itemService.GetEquipmentTemplate(equipItem.TemplateID)
-	if equipTpl == nil {
+	equipItem, equipTpl := h.carriedGear(ctx, characterID, equSlotID)
+	if equipItem == nil || !equipItem.IsBound {
 		return map[string]interface{}{"flag": false}, nil
 	}
 
@@ -96,7 +84,7 @@ func (h *Handler) HoleDig(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 	}
 
 	diamondItem, err := h.itemService.GetItemByID(ctx.Context, characterID, diamondSlotID)
-	if err != nil || diamondItem == nil {
+	if err != nil || diamondItem == nil || diamondItem.SlotType != domainitem.SlotTypeBag {
 		return map[string]interface{}{"flag": false}, nil
 	}
 

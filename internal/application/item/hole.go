@@ -1,5 +1,6 @@
 // Open-sourced by BaoLT
 
+// Holes and gems of equipment. Crafted gear starts with 1 to 4 holes, as the panel text says; the odds are an estimate.
 package item
 
 import (
@@ -119,10 +120,12 @@ func RollCraftedHoleCount() int {
 	switch {
 	case roll < 40:
 		return 1
-	case roll < 75:
+	case roll < 70:
 		return 2
-	default:
+	case roll < 90:
 		return 3
+	default:
+		return 4
 	}
 }
 

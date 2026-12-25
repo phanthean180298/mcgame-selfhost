@@ -19,11 +19,10 @@ func (s *Service) ActivateMWPro(ctx context.Context, charID, equipItemID int64, 
 	s.refineMu.Lock()
 	defer s.refineMu.Unlock()
 
-	equip, err := s.loadOwnedItem(ctx, charID, equipItemID)
+	equip, tpl, err := s.loadWeapon(ctx, charID, equipItemID)
 	if err != nil {
 		return nil, nil, err
 	}
-	tpl := s.gameData.GetEquipment(equip.TemplateID)
 	if !refinable(equip, tpl) {
 		return nil, nil, errNotRefinable
 	}

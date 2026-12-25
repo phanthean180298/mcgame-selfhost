@@ -25,7 +25,6 @@ Còn thiếu:
 - Thưởng khi đủ bộ trang trí Hồn Khí và thưởng liên kết hai bộ: dữ liệu không có con số. Bảng hiện tổng của từng món, và server chỉ cộng từng món.
 - Thần khí chính không học được kỹ năng tăng trưởng thứ 2 đến 4, nên nút tẩy kỹ năng không có gì để tẩy ở thần khí mới.
 - Kỹ năng của thần khí phụ (nhóm 7-11 đến 7-25) chưa có tác dụng và không được phát.
-- Phân giải túi quà thần khí phụ chưa hỗ trợ.
 - Sự kiện sao `MC_BIRTH` chưa hỗ trợ; không vật phẩm nào cho buff 3263.
 
 ## C. Số liệu đang ước lượng vì dữ liệu gốc không có

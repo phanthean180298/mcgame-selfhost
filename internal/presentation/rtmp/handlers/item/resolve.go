@@ -3,14 +3,13 @@
 // Equipment disassemble (phân giải) handler.
 // Green or better gear in the bag turns into the materials of its recipe, all bound and one level below the ones
 // that make its quality: green 1, blue 2, purple 3, best purple 4 (as the client text says), orange 5. Never level 6.
-// Material colour 0 is level 1.
+// Material colour 0 is level 1. Gear without a recipe is refused, as it would vanish for nothing.
 package item
 
 import (
 	"strconv"
 
 	domainitem "mcgame-server/internal/domain/item"
-	domainmw "mcgame-server/internal/domain/magicweapon"
 	"mcgame-server/internal/infrastructure/rtmp"
 	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
 	pkgerrors "mcgame-server/pkg/errors"
@@ -23,6 +22,7 @@ const (
 	resolveBestPurple  = 20
 	resolveBlueFrom    = 11
 	resolvePurpleFrom  = 16
+	resolveNoRecipe    = "Trang bị này không có công thức chế tạo nên không thể phân giải."
 )
 
 func resolveMaterialColor(quality int) int {
@@ -67,17 +67,12 @@ func (h *Handler) EquResolve(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		return nil, nil
 	}
 
-	equipment, err := h.itemService.GetItemByID(ctx.Context, characterID, equipmentID)
-	if err != nil || equipment == nil || equipment.ItemType != domainitem.ItemTypeEquipment {
+	equipment, equipTpl := h.carriedGear(ctx, characterID, equipmentID)
+	if equipment == nil || equipment.SlotType != domainitem.SlotTypeBag || changePrefixCurrentColorCode(equipment) < resolveLowestColor {
 		return nil, nil
 	}
-
-	if changePrefixCurrentColorCode(equipment) < resolveLowestColor || equipment.SlotType != domainitem.SlotTypeBag || h.itemService.IsWing(equipment) {
-		return nil, nil
-	}
-
-	equipTpl := h.itemService.GetEquipmentTemplate(equipment.TemplateID)
-	if equipTpl == nil || domainmw.IsMWTemplate(equipTpl) {
+	if len(buildCraftRequirements(equipTpl)) == 0 {
+		_ = ctx.Connection.SendCallback("onMidNote", resolveNoRecipe)
 		return nil, nil
 	}
 
