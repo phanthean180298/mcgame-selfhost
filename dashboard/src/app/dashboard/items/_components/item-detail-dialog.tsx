@@ -17,6 +17,10 @@ import { fetchAPI } from "@/services/api"
 import { DASHBOARD_API_ENDPOINTS } from "@/lib/api/endpoints"
 import type { ItemBrowserRow } from "@/services/item.service"
 
+import type { ItemUsage } from "@/components/game-data/usage-list"
+import type { DataChange } from "@/lib/bag-contents"
+
+import { ItemEditor } from "./item-editor"
 import {
     ITEM_TYPE_LABELS,
     KIND_LABELS,
@@ -34,6 +38,9 @@ type TemplateDetailResponse = {
     templateTableId: number
     templateTableName: string
     rawTemplate: Record<string, unknown> | null
+    usage: ItemUsage
+    changes: DataChange[]
+    version: number
     message?: string
 }
 
@@ -70,16 +77,18 @@ type ItemDetailDialogProps = {
     open: boolean
     onOpenChange: (open: boolean) => void
     item: ItemBrowserRow | null
+    onSaved: () => void
 }
 
-export function ItemDetailDialog({ open, onOpenChange, item }: ItemDetailDialogProps) {
+export function ItemDetailDialog({ open, onOpenChange, item, onSaved }: ItemDetailDialogProps) {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
-    const [template, setTemplate] = useState<Record<string, unknown> | null>(null)
+    const [detail, setDetail] = useState<TemplateDetailResponse | null>(null)
+    const [round, setRound] = useState(0)
 
     useEffect(() => {
         if (!open || !item) {
-            setTemplate(null)
+            setDetail(null)
             setError("")
             return
         }
@@ -93,7 +102,7 @@ export function ItemDetailDialog({ open, onOpenChange, item }: ItemDetailDialogP
                     DASHBOARD_API_ENDPOINTS.itemDetail(item.itemId, item.templateTableId)
                 )
                 if (!cancelled) {
-                    setTemplate(res.rawTemplate)
+                    setDetail(res)
                 }
             } catch (err) {
                 if (!cancelled) {
@@ -107,11 +116,12 @@ export function ItemDetailDialog({ open, onOpenChange, item }: ItemDetailDialogP
         }
         void load()
         return () => { cancelled = true }
-    }, [open, item])
+    }, [open, item, round])
 
     if (!item) return null
 
-    const t = template
+    const t = detail?.rawTemplate ?? null
+    const shownName = t ? val(t, "name") : item.name
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -128,11 +138,11 @@ export function ItemDetailDialog({ open, onOpenChange, item }: ItemDetailDialogP
                                 unoptimized
                             />
                         ) : null}
-                        <span>{item.name}</span>
+                        <span>{shownName}</span>
                         <Badge variant="outline" className="font-mono">#{item.itemId}</Badge>
                     </DialogTitle>
                     <DialogDescription>
-                        {item.description || "Không có mô tả."}
+                        {(t ? t.description as string | null : item.description) || "Không có mô tả."}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -146,8 +156,21 @@ export function ItemDetailDialog({ open, onOpenChange, item }: ItemDetailDialogP
                     <p className="text-sm text-destructive py-2">{error}</p>
                 )}
 
-                {!loading && t ? (
+                {!loading && t && detail ? (
                     <div className="flex flex-col gap-4">
+                        <ItemEditor
+                            key={`${item.templateTableId}:${item.itemId}:${detail.version}`}
+                            itemId={item.itemId}
+                            tableId={detail.templateTableId}
+                            template={t}
+                            usage={detail.usage}
+                            changes={detail.changes}
+                            version={detail.version}
+                            onSaved={() => {
+                                setRound(round + 1)
+                                onSaved()
+                            }}
+                        />
                         <Separator />
 
                         <div>

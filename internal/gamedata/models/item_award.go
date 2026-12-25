@@ -51,13 +51,29 @@ func (t *ItemAwardTemplate) ToDTO() map[string]interface{} {
 	}
 }
 
-const AwardPayloadGuaranteedKey = "guaranteed"
+const (
+	AwardPayloadGuaranteedKey = "guaranteed"
+	AwardPayloadChoiceKey     = "choice"
+	AwardPayloadColorKey      = "color"
+)
 
-func (t *ItemAwardTemplate) IsGuaranteed() bool {
+func (t *ItemAwardTemplate) IsGuaranteed() bool { return t.isMarked(AwardPayloadGuaranteedKey) }
+
+func (t *ItemAwardTemplate) IsChoice() bool { return t.isMarked(AwardPayloadChoiceKey) }
+
+func (t *ItemAwardTemplate) Color() int {
+	if t == nil {
+		return 0
+	}
+	color, _ := t.Payload[AwardPayloadColorKey].(float64)
+	return max(0, int(color))
+}
+
+func (t *ItemAwardTemplate) isMarked(key string) bool {
 	if t == nil || t.Payload == nil {
 		return false
 	}
-	switch x := t.Payload[AwardPayloadGuaranteedKey].(type) {
+	switch x := t.Payload[key].(type) {
 	case bool:
 		return x
 	case float64:

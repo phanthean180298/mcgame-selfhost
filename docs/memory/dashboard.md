@@ -50,32 +50,18 @@ Source mapping: `player.characters` for base player data. `public.accounts` for 
 
 Local env: `GM_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres?sslmode=disable`, `GM_REDIS_URL=redis://localhost:6379/0`.
 
-## Box Items Management
+## Bags and items (2026-12-26)
 
-Dashboard route `/dashboard/box-items` displays items that when opened/used grant other items. Three box types are identified:
-
-- **Simple Box**: `use_type=1` and `I1>0` in `data_tbl_item_template` (grants item I1 with count I2)
-- **Award Box**: Has entries in `data.data_tbl_item_award` (probability-based multi-rewards)
-- **Gift Box**: Type 508/550, `use_type=1`, Vietnamese keywords in description (choose-one pet)
-
-API route: `GET /api/box-items` runs 3 parallel Supabase queries (`vw_item_source`, `data_tbl_item_award`, `data_tbl_item_template`) and joins server-side. Supports search, type filter, sort direction, and pagination. Shared icon resolver extracted to `dashboard/src/lib/icons/resolver.ts`.
-
-Current dashboard behavior: `/dashboard/box-items` no longer exposes the source-filter or sort-by dropdowns. It does expose a Type selector, and the API hard-restricts the list to `template_table_id = 29`, `kind = 5`, and item `template_type` in `{500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 527, 550, 551, 552}`. Selecting a type narrows within that same allowlist through the `templateType` query param.
-
-Award editor lookup is type-aware:
-
-- `GET /api/box-items/award-options` now searches `vw_item_source` for `type=19/29`, `data.data_tbl_creature` for `type=12`, `data.data_tbl_buff` for `type=32`, `data.data_tbl_title` for `type=33`, and `data.data_tbl_skill` for `type=34`
-- `/api/box-items/awards` resolves persisted `awardName` with the same source mapping, while legacy money/honor awards (`type=30`) and game-point awards (`type=35`) stay static-option based
-- `data.data_tbl_item_award` now stores `quality`, `pre_name_type`, and `payload jsonb`; legacy `bound` was removed earlier and the new `payload` column keeps the row model extensible without replacing the table
-- Admin box-item awards now support `12=pet`, `19=equipment`, `29=item`, `30=silver/gold/honor`, `31=experience`, `32=buff`, `33=title`, `34=skill`, and `35=game point/currency`, and each row exposes optional JSON `payload`
-- Admin box-item awards allow `quality` for pet/item/equipment (`12`, `19`, `29`) and `preNameType` only for equipment (`19`); title and skill rewards are fixed-count rows
-- `type 550` quest/gift items still prefer `data.data_tbl_item_award` rows before the description-based choose-one parser, so award-backed 550 boxes can now grant titles, skills, real timed buffs, and broader game-point currencies while the old description parser remains the fallback for pet-choice gift boxes with no award rows
-- Server reward application maps description-based pet gift quality to `growBase * 10`, but `data.data_tbl_item_award` pet quality directly to the awarded pet grow rate. Award-backed item and pet boxes must pass slot-capacity checks before consumption so `ErrInventoryFull` leaves the box unchanged.
-- Currency rewards from item awards (type `30` basic and type `35` game point) now flow through the structured-reward pipeline as `granted_currencies`. `internal/domain/character/currency_keys.go` is the single source of truth for currency type ID -> client `_arg_2` field key (e.g. `1 -> btPnt`, `15 -> fishPnt`, `26 -> petChip`) and Vietnamese label. `reward_callbacks.go` then emits `onAddMoney(charID, clientKey, delta, newTotal)` so the Flash client updates `_core.player[fieldKey]` and shows its built-in `sysBlueMsg` itself; the server no longer sends a separate `onSystemMidMsgOrNote` for those rewards. `onAddMoney` / `onMinusMoney` `_arg_2` value reference: [docs/research/2026-04-22_01_ON_ADD_MONEY_CALLBACK_RESEARCH.md](../research/2026-04-22_01_ON_ADD_MONEY_CALLBACK_RESEARCH.md).
+- `/dashboard/box-items` lists every usable item of type 508, 509 and 550 that is a bag, from `public.bag_overview()`: opened by rows (`data.bag_contents`), by a rule in the server (`data.item_rules`) or without contents. The filter "người chơi gặp được" means a shop, quest, monster or another bag gives it, or somebody holds it.
+- `/dashboard/box-items/[id]` replaces all rows of a bag in one save. Shares and the trial of 10,000 openings are computed in `src/lib/bag-contents.ts` as the server draws; the trial gives nothing to anybody. Bags with a rule in code are read only.
+- The item window of `/dashboard/items` edits the safe fields and shows where the item is used. There is no delete.
+- Both keep a history with undo through `POST /api/game-data/undo`. Database functions: see `item-inventory.md`, "Item data edited from the dashboard".
+- `GET /api/box-items/award-options` searches items, equipment, pets, buffs, titles and skills by name or id; the names of saved rows come from `src/lib/server/award-names.ts`.
+- Award types: 12 pet, 19 equipment, 29 item, 30 silver/gold/honor, 31 experience, 32 buff (`count` is seconds), 33 title, 34 skill, 35 game points, 36 medal. Pet quality keeps its decimals (1.63).
 
 ### Box award weighted-picker model (2026-04-25)
 
-The `rate` column in `data.data_tbl_item_award` is a **non-negative weight**, not a percent. The picker (`internal/application/item/award_picker.go`) uses v38-style semantics per box open:
+The `rate` column in `data.bag_contents` is a **non-negative weight**, not a percent. The picker (`internal/application/item/award_picker.go`) uses v38-style semantics per box open:
 
 1. Rows with `payload.guaranteed = true` are **always granted** (guaranteed bucket).
 2. Remaining rows with `rate > 0` form the **pool bucket**. Exactly one pool row is selected per open:

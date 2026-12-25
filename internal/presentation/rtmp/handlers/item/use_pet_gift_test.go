@@ -57,6 +57,11 @@ func TestItemHandler_UseItem_SinglePetGiftDoesNotQueueMultiSelect(t *testing.T) 
 		Name: "Kim Nguu",
 	})
 
+	loadItemHandlerAward(t, handler, models.ItemAwardTemplate{
+		ID: 1, ItemID: 1806, AwardID: 455, Type: 12, Count: 1, Rate: 100, Quality: 2.3,
+		Payload: map[string]interface{}{models.AwardPayloadGuaranteedKey: true},
+	})
+
 	petService := &itemGiftTestPetService{
 		pets: []*domainpet.Pet{{
 			ID:          9002,
@@ -105,6 +110,18 @@ func loadItemHandlerGiftTemplate(t *testing.T, handler *Handler, template models
 	}
 	if err := handler.gameData.GetCache().LoadTable(models.TableItemTemplate, []json.RawMessage{raw}); err != nil {
 		t.Fatalf("load item template: %v", err)
+	}
+}
+
+func loadItemHandlerAward(t *testing.T, handler *Handler, template models.ItemAwardTemplate) {
+	t.Helper()
+
+	raw, err := json.Marshal(template)
+	if err != nil {
+		t.Fatalf("marshal item award: %v", err)
+	}
+	if err := handler.gameData.GetCache().LoadTable(models.TableItemAward, []json.RawMessage{raw}); err != nil {
+		t.Fatalf("load item award: %v", err)
 	}
 }
 

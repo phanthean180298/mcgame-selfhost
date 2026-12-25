@@ -1,7 +1,7 @@
 // Open-sourced by BaoLT
 
-// Boxes for the fairies whose contents the item text states: one named fairy, a random fairy card, three fairy fruits with odds 20, 30 and 50, and the bag
-// that lets the player choose one of two fairy skill books.
+// Boxes for the fairies whose contents the item text states: one named fairy, a random fairy card, and three fairy
+// fruits with odds 20, 30 and 50.
 package item
 
 import (
@@ -15,10 +15,8 @@ import (
 )
 
 const (
-	fairyBoxLevel      = 80
-	fairyBookChoiceBag = 3639
-	itemTableType      = 29
-	oddsTotal          = 100
+	fairyBoxLevel = 80
+	oddsTotal     = 100
 )
 
 const ErrFairyBoxLevel = UseRefusal("Cần đạt cấp 80 để mở túi quà này")
@@ -34,8 +32,6 @@ var fairyItemBoxes = map[int][]oddsRow{
 	3990: {{4011, 1, 25}, {4012, 1, 25}, {4013, 1, 25}, {4014, 1, 25}},
 	7247: {{3392, 3, 20}, {3391, 3, 30}, {3390, 3, 50}},
 }
-
-var fairyBookChoices = []int{3577, 3578}
 
 type FairyGranter interface {
 	Adopt(ctx context.Context, charID int64, tid int) (map[string]interface{}, error)
@@ -54,7 +50,7 @@ func (h *fairyBoxEffectHandler) CanHandle(tpl *models.ItemTemplateTemplate) bool
 		return false
 	}
 	id := int(tpl.ID)
-	return fairyBoxes[id] > 0 || len(fairyItemBoxes[id]) > 0 || id == fairyBookChoiceBag
+	return fairyBoxes[id] > 0 || len(fairyItemBoxes[id]) > 0
 }
 
 func (h *fairyBoxEffectHandler) Apply(ctx context.Context, uctx *UseContext, char *character.Character, it *domainitem.Item, tpl *models.ItemTemplateTemplate) (*ItemEffectResult, error) {
@@ -62,16 +58,7 @@ func (h *fairyBoxEffectHandler) Apply(ctx context.Context, uctx *UseContext, cha
 	if tid := fairyBoxes[id]; tid > 0 {
 		return h.openFairy(ctx, char, tid, tpl.Name)
 	}
-	if rows := fairyItemBoxes[id]; len(rows) > 0 {
-		return h.openItems(ctx, char, rows, it.IsBound, tpl.Name)
-	}
-	result := NewEffectResult()
-	result.ConsumeItem = false
-	result.GiftBox = &GiftBoxData{GetNum: 1}
-	for _, book := range fairyBookChoices {
-		result.GiftBox.Choices = append(result.GiftBox.Choices, &GiftBoxChoice{TableType: itemTableType, ID: book, StackNum: 1})
-	}
-	return result, nil
+	return h.openItems(ctx, char, fairyItemBoxes[id], it.IsBound, tpl.Name)
 }
 
 func (h *fairyBoxEffectHandler) openFairy(ctx context.Context, char *character.Character, tid int, name string) (*ItemEffectResult, error) {

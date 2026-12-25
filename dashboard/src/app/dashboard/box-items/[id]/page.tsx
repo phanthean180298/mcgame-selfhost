@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 
-import { BoxItemAwardWorkspace } from "../_components/box-item-award-workspace"
+import { BagEditor } from "./bag-editor"
 
 type BoxItemDetailPageProps = {
     params: Promise<{
@@ -18,5 +18,5 @@ export default async function BoxItemDetailPage({
         notFound()
     }
 
-    return <BoxItemAwardWorkspace itemId={itemId} />
+    return <BagEditor itemId={itemId} />
 }

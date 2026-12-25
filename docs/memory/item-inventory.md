@@ -183,7 +183,7 @@ Item use effects are dispatched through a two-tier system in `internal/applicati
 Dispatch tiers:
 
 1. **Type registry** (`typeHandlers[tpl.Type]`) — deterministic lookup by item template Type field
-2. **Award table** (`awardEffectHandler`) — items with `data_tbl_item_award` entries
+2. **Award table** (`awardEffectHandler`) — items with rows in `data.bag_contents`
 3. **Fallback chain** — `boxEffectHandler` (UseType 1), `walletEffectHandler`, `buffEffectHandler`, `defaultEffectHandler`
 
 ### ItemTemplate `use_type` semantics
@@ -270,8 +270,8 @@ Counts come from the data; nothing here was tried in the running game. Server: c
 
 | Kind | Server | client-web | Where |
 |---|---|---|---|
-| Bags whose text names all contents (about 270) | yes | yes | `stated_bags_data.go` |
-| Pet bags with a stated quality (about 35) | yes | yes | `effect_stated_pets.go`, `effect_stated_choices.go` |
+| Bags whose text names all contents (about 270) | yes | yes | `data.bag_contents` |
+| Pet bags with a stated quality (about 35) | yes | yes | `data.bag_contents` |
 | Medals that give a title (214) | yes | yes | `title_items_data.go`; timed titles end by themselves |
 | Money books and chests, experience chests | yes | yes | `effect_money_books.go`, `effect_exp_chest.go` |
 | Pet medicine, energy, point reset, encounter books | yes | yes, pet ones ask which pet | `effect_medicine.go`, `encounter_books.go` |
@@ -286,7 +286,7 @@ Refused, item kept, because something is missing:
 
 | Items | Missing |
 |---|---|
-| Random bags, keys (509), hammers, VIP, event and wedding bags | contents or odds; `data_tbl_item_award` is empty |
+| Random bags, keys (509), hammers, VIP, event and wedding bags | contents or odds, see `bags-without-contents.md` |
 | Packages with "【Tốn Phí】" | the paid opening flow |
 | Treasure map 313 | nothing gives it; the other maps: treasure-map.md |
 | Food for pets | buffs on pets |
@@ -346,3 +346,12 @@ Not usable: 2663, 2671, 2678, 2679, 2680 (no length stated). 2665 works since fi
   - Đổi câu từ chối tiếng Anh sang tiếng Việt, kiểm tra giao dịch dừng khi mất kết nối. Giao dịch pet chưa có.
 - **Tách chồng**: món mới ghi ngay vào database, chồng cũ ghi sau tối đa khoảng 60 giây. Máy chủ sập giữa hai lần ghi có thể nhân đôi món. Chưa sửa.
 - Bố cục gốc: `cd client-web && node tools/original/look.mjs MailManagerPanel MailPanel TradePanel`.
+
+## Item data edited from the dashboard (2026-12-26)
+
+- `public.save_game_data(subject, record, state, version, actor, reason)` writes a bag (`bag`), an item (`item`) or a piece of equipment (`gear`), checks it, and keeps the old and the new state in `public.game_data_history`. `undo_game_data` puts the state before one change back as a new change. A save names the newest change it has seen; an older one is refused as `stale`.
+- Safe fields: name, description, info, price, stack, lock, sellable, level. `tradable` means the shop buys it, and the shop pays a quarter of `price`, never more than the cheapest silver price (`shop/sell.go`; that cheapest price is read once per server start).
+- `bag_contents`, `data_tbl_item_template` and `data_tbl_equipt_template` notify the server on every change and are swapped whole (`internal/gamedata/reload.go`). To make another table live, check first that no service copies or indexes it at start, then add it to `liveTables` and give it the trigger `notify_table_change`.
+- Names and descriptions in the client come from its packed files and change with the next pack.
+- A bag whose reward fails after the first one was given is used up and logged ("bag opened only in part"); before, it stayed and could be opened again.
+- 105 items and 3 pieces of equipment got readable text: broken letters, Chinese and Japanese rests, double spaces.

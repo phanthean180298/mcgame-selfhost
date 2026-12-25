@@ -104,7 +104,7 @@ var tableNameMapping = map[string]string{
 	"TBL_CARVE_MASTER":        "data.data_tbl_carve_master",
 	"TBL_MYTC_SUIT":               "data.data_tbl_mytc_suit",
 	"TBL_MYTC_DETAIL":             "data.data_tbl_mytc_detail",
-	"TBL_ITEM_AWARD":              "data.data_tbl_item_award",
+	"TBL_ITEM_AWARD":              "data.bag_contents",
 	"TBL_HEIYAOSHI_POINT":         "data.data_tbl_heiyaoshi_point",
 	"TBL_HEIYAOSHI_POINT_LINK":    "data.data_tbl_heiyaoshi_point_link",
 	"TBL_HEIYAOSHI_AREA":          "data.data_tbl_heiyaoshi_area",

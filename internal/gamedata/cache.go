@@ -4,6 +4,7 @@ package gamedata
 
 import (
 	"encoding/json"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -1214,6 +1215,7 @@ func (c *Cache) GetItemAwardsByItemID(itemID int) []*models.ItemAwardTemplate {
 			result = append(result, award)
 		}
 	}
+	slices.SortFunc(result, func(a, b *models.ItemAwardTemplate) int { return int(a.ID - b.ID) })
 	return result
 }
 

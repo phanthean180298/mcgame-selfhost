@@ -1,8 +1,14 @@
 # Túi quà thiếu ruột hoặc thiếu tỉ lệ
 
-Kết quả rà ngày 2026-12-25 trên mọi món tên là túi, rương, hộp, gói, quà. Bản gốc để lại chữ mô tả của từng túi, nhưng **bảng phần thưởng và tỉ lệ (`data.data_tbl_item_award`) trống hoàn toàn**: không túi nào có tỉ lệ trong nguồn. Túi nào chữ mô tả ghi đủ tên và số lượng thì mở đúng như chữ. Túi nào thiếu thì chưa mở được, túi vẫn nằm trong người, không mất gì.
+Bản gốc để lại chữ mô tả của từng túi, nhưng bảng phần thưởng và tỉ lệ trống hoàn toàn: không túi nào có tỉ lệ trong nguồn. Túi nào chữ ghi đủ tên và số lượng thì mở đúng như chữ. Túi nào thiếu thì chưa mở được, vẫn nằm trong người, không mất gì.
 
-Cách bổ sung: thêm dòng vào `data.data_tbl_item_award` (`item_id` là túi, `award_id` là món nhận, `count`, `rate`, `quality`). Bảng này được đọc trước mọi luật khác, nên thêm vào là túi mở theo đó.
+**Ruột túi nằm trong database từ ngày 26/12/2026:** bảng `data.bag_contents` (508 túi, 1.098 dòng, seed `data_bag_contents.sql`), không còn trong mã Go. Bảng `data_tbl_item_award` cũ vẫn trống và không ai đọc nữa. Món mở theo luật trong mã (tiền, danh hiệu, điểm, phù văn, tinh linh, thạch: 836 món) được ghi ở `data.item_rules` để trang quản trị hiện ra; test `bag_contents_test.go` báo lỗi khi bảng này lệch với mã.
+
+Cách bổ sung: trang quản trị, mục Túi quà, chọn túi rồi thêm phần thưởng. Có mở thử 10.000 lần, lịch sử sửa và hoàn lại. Server có bản mới tự nạp lại, không cần khởi động lại. Sửa xong muốn giữ khi dựng lại database thì xuất lại seed.
+
+Một dòng trong `payload`: `guaranteed` là luôn có, `choice` là người chơi tự chọn, `color` là mã màu chính xác, không ghi gì là rút 1 dòng theo trọng số. Cách rút: máy chủ lấy một số từ 1 tới trọng số lớn nhất rồi chọn đều trong các dòng có trọng số từ số đó trở lên, nên khả năng ra không bằng trọng số chia tổng. Đồ ra khóa theo túi.
+
+Thêm ngày 26/12/2026 vì chữ đã đủ: 3248, 3249, 3250, 6149, 6150, 6151, 6152, 5995, 6277, 4855, 5119, 5120, 2512, 5331, 6511, 6996. Chữ ghi đủ món nhưng còn vướng nên để trống: 5854 (chữ ghi chứa chính nó), 6778 (phải trả phí để mở).
 
 Các túi đang rút đều nhau vì chữ chỉ nói "ngẫu nhiên 1 món" (túi thiên phú thạch, thú thạch, phù văn, tinh linh): tỉ lệ đều nhau là tạm, không phải số gốc.
 
@@ -73,8 +79,6 @@ Túi thú cưỡi (4803, 4804, 4805, 4888, 6492, 6635, 6636): không có thú c�
 | 4922 | Túi Quà Vĩnh Kết Đồng Tâm | Tiệm | ruột | Túi quà đặc biệt |
 | 4965 | Túi Quà Thánh Thú Viễn Cổ | Tiệm | danh sách chọn | Mở chọn 1 túi quà Bao gồm: Túi Quà Thánh Thú Hủy Diệt Túi Quà Thánh Thú Thủ Hộ |
 | 4996 | Túi Quà Vui Vẻ Cuồng Nhiệt | Tiệm | ruột | Túi quà đặc biệt |
-| 5119 | Bảo Rương Bí Kíp Mật Bảo Cấp 5 | Tiệm | danh sách chọn | Mở chọn nhận 1 Bí Kíp Chế Tạo Thái Cổ Thần Binh, Thái Cổ Chiến Trang, Thái Cổ Pháp Sức, Cổ Tịch Vô Ưu, Di Vật Thánh Điện Cấp 5 |
-| 5120 | Bảo Rương Bí Kíp Mật Bảo Cấp 6 | Tiệm | danh sách chọn | Mở chọn nhận 1 Bí Kíp Chế Tạo Thái Cổ Thần Binh, Thái Cổ Chiến Trang, Thái Cổ Pháp Sức, Cổ Tịch Vô Ưu, Di Vật Thánh Điện Cấp 6 |
 | 5236 | Túi Quà Tình Yêu Thiên Thu | Tiệm | ruột | Túi quà đặc biệt |
 | 5237 | Túi Quà Băng Thanh Ngọc Khiết | Tiệm | ruột | Túi quà đặc biệt |
 | 5281 | Túi Tự Chọn Lông Vũ Cấp 5 | Tiệm | danh sách chọn | Tự chọn lông vũ yêu thích |
@@ -271,7 +275,6 @@ Túi thú cưỡi (4803, 4804, 4805, 4888, 6492, 6635, 6636): không có thú c�
 | 5917 | Túi Đá Thiên Phú Cam Cấp 2 | Nhận Đá Thiên Phú Cam cấp 1, 2 thuộc tính tự chọn. Thuộc tính nhận: HP, Tốc Độ, Bạo Kích, Tăng Giảm ST VL, Tăng Giảm ST MP, Kháng Xuyên |
 | 5978 | Túi Hộ Thú | Tự chọn 1 Camy / Dê Con II / Loni/ Pony Cam |
 | 6050 | Túi Quà Pet Siêu Cấp | Chứa 12 pet lam (tự chọn 1 loại) và 1 Nội Đơn Tinh Linh |
-| 6277 | Túi Quà Cả Đời Viên Mãn | Chứa Quả Linh Tê*2, Túi Thiên Phú Thạch Cam Cấp 4*1, Túi Quà Dược Thủy Tiến Hóa Thú Cưỡi Cao Cấp *5, Bảo Rương Phù Văn Hy Hữu Cam*1, Túi Quà EXP Mệnh Hồn Cao Cấp*2, Túi Quà Tự Chọn Lông Vũ Cấp 4*2, Túi Quà Tự Chọn Pet Ảo Hóa Cam*3. |
 | 6294 | Túi Tự Chọn Chân Hồn | Có thể kích hoạt 1 Chân Hồn 15 ngày bất kỳ |
 | 6514 | Túi Quà Như Mưa Đầu Hạ | Mở có thể nhận: Bảo Rương Phù Văn Hy Hữu Cam*1、Ấn Chương Đấu Pet*1、 Thời Trang Sơ Hạ*1、Túi Quà Mộng Mơ*1, Đá May Mắn Cam*3、 Túi Quà Lông Vũ Cấp 5 Hiếm Tự Chọn*1、Túi Quà Dược Thủy Tiến Hóa Thú Cưỡi*5、 Lông Vũ Chúc Phúc Cao Cấp*1、Túi Quà Tự Chọn Pet Ảo Hóa Cam*1 |
 | 6630 | Túi Quà Gặp Gỡ Cầu Ô Thước | Mở có thể nhận: Tinh Hồn Linh Giáp*24,Ấn Chương Đấu Pet*1,Túi Quà Mộng Mơ*2, Bảo Rương Hắc Diệu Thạch Tự Chọn*2,Hoàng Kim Lễ (Lớn)(500 Kim Phiếu)*4, Túi Quà Phi Hành Cốt Lôi Long*1 |
@@ -311,7 +314,6 @@ Túi thú cưỡi (4803, 4804, 4805, 4888, 6492, 6635, 6636): không có thú c�
 | 3985 | Túi Quà Hoàng Kim Thánh Y | Nhận 1 Thời trang hoàng kim 30 ngày theo gia tộc |
 | 4180 | Túi Quà Tộc Navi | Mở túi quà sẽ nhận được 1 Tộc Na Vi Cam |
 | 4606 | Túi Quà Cánh Chiến Thần Hoàng Kim | Mở nhận 1 Chứng Nhận Cánh Chiến Thần Hoàng Kim |
-| 4855 | Túi Quà Lôi Điểu | Mở nhận: Túi Quà EXP Mệnh Hồn Cao Cấp (15000 điểm)*1, Nội Đơn Huyền Thú*3, Nội Đơn Chúc Phúc*3, Ấn Chương Đấu Pet*2, Đá May Mắn Cam*3, Tinh Hồn Chi Thực*3 |
 | 4881 | Túi Quà Đối Tửu Đương Ca | Mở nhận: Túi Quà Pet Ảo Hóa Cam*1, Ấn Chương Đấu Pet*1, Túi Quà EXP Mệnh Hồn Cao Cấp*1, Bụi Vô Hạn (50)*2, Nội Đơn Huyền Thú*2, Nội Đơn Chúc Phúc*2, Lông Vũ Bạo Kích Cấp 4*1, Túi Quà Mộng Mơ*1" |
 | 4888 | Túi Quà Xích Luyện Phi Mã | Khi sử dụng sẽ nhận được 1 Xích Luyện Phi Mã |
 | 4905 | Túi Quà Thần Khí Phụ Trắng | Mở nhận 1 Thần Khí Phụ Trắng |
@@ -331,7 +333,6 @@ Túi thú cưỡi (4803, 4804, 4805, 4888, 6492, 6635, 6636): không có thú c�
 | 5928 | Túi Quà Tình Nghĩa Chân Thành | Túi quà đặc biệt, chứa Lệnh Bài Trung Thành*3000, Nội Đơn Huyền Thú*1 Túi Quà Thần Thú Tím*1, Kết Tinh Thần Dụ (500)*1, Tinh Hoa Tự Nhiên*10 Định Hướng Phù*50, Ấn Chương Đấu Pet*1, Linh Phiến Bạo Kích Phù*10, Dược Thủy Hoạt Lực Siêu Cấp*11 |
 | 5929 | Túi Quà Bài Ca Mùa Đông | Túi quà đặc biệt, chứa Thủ Phù Chiến Thú*75, Ma Năng Thạch(5000)*4 Đá Khế Ước*500, Bụi Vô Hạn (180)*3, Túi Quà EXP Ấn Chương Cao Cấp*2 Túi Quà Tẩy Tủy Đan Cao Cấp*2, Túi Quà EXP Mệnh Hồn Cao Cấp*2, Tinh Hoa Tự Nhiên*6 |
 | 5931 | Túi Quà Lệnh Bài Trung Thành | Mở nhận 3000 Lệnh Bài Trung Thành |
-| 5995 | Túi Quà Thận Trọng | Mở nhận: Túi Pha Lê Vĩnh Hằng (100)*6, Ngọc Vinh Quang*10, Đá May Mắn Cam*1, Linh Phiến Bạo Kích Phù*100, Lông Vũ Chúc Phúc*1, Túi Quà Dược Thủy Tiến Hóa Thú Cưỡi*10, Túi Quà EXP Mệnh Hồn Xa hoa*1 |
 | 6143 | Túi Quà Tích Lũy Nạp 5 | Chứa Viễn Cổ Thần Binh (Trợ Thủ Trác Việt)*1, Thời Trang Baymax (30 Ngày)*1, Túi Quà Cánh Tím*1, Sách Huấn Luyện Pet Cao Cấp*4, Huy Chương Tôi Yêu Vua Pháp Thuật*1 |
 | 6144 | Túi Quà Tích Lũy Nạp 6 | Chứa Viễn Cổ Thần Binh (Trác Việt)*1, Thời Trang Baymax (30 Ngày)*1, Baymax (30 Ngày)*1, Túi Quà Cánh Tím*2, Ấn Chương Đấu Pet*1, Túi Bảo Thạch Cấp 4*1, Huy Chương Tôi Yêu Vua Pháp Thuật*1 |
 | 6145 | Túi Quà Tích Lũy Nạp 7 | Chứa Viễn Cổ Thần Binh (Trác Việt)*1, Thời Trang Baymax (30 Ngày)*1, Baymax (30 Ngày)*1, Túi Quà Cánh Tím*3, Ấn Chương Đấu Pet*1, Túi Bảo Thạch Cấp 4*2, Huy Chương Tôi Yêu Vua Pháp Thuật*1, Túi Quà Sách Kỹ Năng Trung Cấp Kinh Điển*1 |

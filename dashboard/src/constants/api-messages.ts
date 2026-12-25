@@ -22,6 +22,8 @@ export const API_MESSAGES = {
         gmLogUnavailable:
             "The change was not made because the GM log is unavailable. Try again",
         historyUnavailable: "Could not load the player history. Try again",
+        gameDataUnavailable:
+            "Không đọc hoặc ghi được dữ liệu game. Xem nhật ký của trang quản trị.",
         eventsUnavailable: "Không đọc hoặc ghi được lịch sự kiện. Hãy thử lại",
         boostGone: "Hệ số này đã hết giờ hoặc đã bị hủy",
         donateUnavailable: "Không đọc hoặc ghi được dữ liệu donate. Hãy thử lại",
@@ -51,14 +53,7 @@ export const API_MESSAGES = {
         imageDirectoryScanFailed: "failed to scan image directory",
     },
     boxItems: {
-        loadFailed: "Failed to load box items",
-        awardsLoadFailed: "Failed to load item awards",
-        awardSaveFailed: "Failed to save item award",
-        awardDeleteFailed: "Failed to delete item award",
         awardOptionsLoadFailed: "Failed to load award options",
-        invalidItemId: "itemId must be a positive integer",
-        invalidAwardId: "award id must be a positive integer",
-        invalidAwardData: "invalid award data",
         invalidAwardType: "award type is not supported",
     },
     dailySigninRewards: {

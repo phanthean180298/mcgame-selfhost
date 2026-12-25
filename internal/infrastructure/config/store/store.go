@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -19,6 +20,7 @@ import (
 
 type GatewayLineStatusHandler func(line GatewayLine, oldStatus, newStatus string)
 type MaintenanceModeHandler func(oldEnabled, newEnabled bool)
+type DataTableHandler func(ctx context.Context, table string) error
 
 type Store struct {
 	pool *pgxpool.Pool
@@ -30,6 +32,8 @@ type Store struct {
 	handlerMu                sync.Mutex
 	gatewayLineStatusHandler GatewayLineStatusHandler
 	maintenanceModeHandler   MaintenanceModeHandler
+	dataTables               []string
+	dataTableHandler         DataTableHandler
 
 	cancel context.CancelFunc
 	done   chan struct{}
@@ -92,6 +96,27 @@ func (s *Store) SetMaintenanceModeHandler(h MaintenanceModeHandler) {
 	s.handlerMu.Lock()
 	s.maintenanceModeHandler = h
 	s.handlerMu.Unlock()
+}
+
+func (s *Store) SetDataTableHandler(tables []string, h DataTableHandler) {
+	s.handlerMu.Lock()
+	s.dataTables, s.dataTableHandler = tables, h
+	s.handlerMu.Unlock()
+}
+
+func (s *Store) dataTableHandlerFn() ([]string, DataTableHandler) {
+	s.handlerMu.Lock()
+	defer s.handlerMu.Unlock()
+	return s.dataTables, s.dataTableHandler
+}
+
+func (s *Store) reloadDataTables(ctx context.Context) {
+	tables, reload := s.dataTableHandlerFn()
+	for _, table := range tables {
+		if err := reload(ctx, table); err != nil {
+			s.log.Warn("game data reload failed", zap.String("table", table), zap.Error(err))
+		}
+	}
 }
 
 func (s *Store) maintenanceModeHandlerFn() MaintenanceModeHandler {
@@ -335,6 +360,9 @@ func (s *Store) refreshKV(ctx context.Context, table string) error {
 }
 
 func (s *Store) refreshByTable(ctx context.Context, table string) error {
+	if tables, reload := s.dataTableHandlerFn(); slices.Contains(tables, table) {
+		return reload(ctx, table)
+	}
 	switch table {
 	case TableGateway:
 		return s.refreshGateway(ctx)

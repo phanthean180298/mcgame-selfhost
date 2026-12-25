@@ -69,6 +69,7 @@ func (s *Store) listenLoop(ctx context.Context) error {
 	if err := s.refreshAll(ctx); err != nil {
 		s.log.Warn("config store post-listen refresh failed", zap.Error(err))
 	}
+	s.reloadDataTables(ctx)
 	s.log.Info("config store listener ready", zap.String("channel", NotifyChannel))
 
 	for {

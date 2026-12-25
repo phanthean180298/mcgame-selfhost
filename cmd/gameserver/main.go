@@ -246,6 +246,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 		stats := gameDataManager.Stats()
 		log.Info("Game data loaded", zap.Any("stats", stats))
 	}
+	configStore.SetDataTableHandler(gamedata.LiveTables(), gameDataManager.Reload)
 
 	if err := appheiyaoshi.InitFromGameData(gameDataManager); err != nil {
 		log.Warn("failed to initialize heiyaoshi config", zap.Error(err))

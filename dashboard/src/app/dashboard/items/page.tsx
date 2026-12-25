@@ -209,6 +209,7 @@ export default function ItemsPage() {
                 open={detailOpen}
                 onOpenChange={setDetailOpen}
                 item={detailItem}
+                onSaved={refreshData}
             />
 
             <ItemBrowserTable

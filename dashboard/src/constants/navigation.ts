@@ -89,12 +89,12 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         items: [
             {
                 title: "Vật phẩm",
-                description: "Tra cứu và gửi vật phẩm",
+                description: "Tra cứu, sửa và gửi vật phẩm",
                 href: "/dashboard/items",
             },
             {
                 title: "Túi quà",
-                description: "Phần thưởng và trọng số của từng túi",
+                description: "Ruột túi, tỉ lệ thật, mở thử và hoàn lại",
                 href: "/dashboard/box-items",
             },
             {
