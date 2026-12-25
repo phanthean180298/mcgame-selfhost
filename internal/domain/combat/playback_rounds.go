@@ -1,6 +1,8 @@
 // Open-sourced by BaoLT
 
 // Playback round builders align battle actions with the Flash client's batched onBattlePlayList flow.
+// A skill on several targets is one cast followed by one shared step of blows. A target that was missed steps aside
+// in that step, and a skill without blows (healing, states) tells what it did to each target in the step of its cast.
 package combat
 
 func BuildPlaybackRounds(actions []*BattleAction) [][]map[string]interface{} {
@@ -47,6 +49,11 @@ func FlattenPlaybackRounds(rounds [][]map[string]interface{}) []map[string]inter
 	}
 	return flat
 }
+
+const (
+	behaviorDodge   = 10140
+	behaviorNothing = 11500
+)
 
 type multiTargetSkillSegment struct {
 	opener *BattleAction
@@ -132,6 +139,10 @@ func isClusterFollowAction(opener *BattleAction, candidate *BattleAction) bool {
 }
 
 func buildMultiTargetSkillRounds(segments []multiTargetSkillSegment) [][]map[string]interface{} {
+	if isSupportCluster(segments) {
+		return buildSupportRound(segments)
+	}
+
 	rounds := make([][]map[string]interface{}, 0, len(segments)+2)
 
 	openerDTO, ok := playbackDTO(segments[0].opener)
@@ -158,6 +169,9 @@ func buildMultiTargetSkillRounds(segments []multiTargetSkillSegment) [][]map[str
 	hurtRound := make([]map[string]interface{}, 0, len(segments))
 	for _, segment := range segments {
 		if segment.hurt == nil {
+			if segment.opener.IsMiss {
+				hurtRound = append(hurtRound, dodgeDTO(segment.opener))
+			}
 			continue
 		}
 
@@ -200,6 +214,53 @@ func buildMultiTargetSkillRounds(segments []multiTargetSkillSegment) [][]map[str
 	return rounds
 }
 
+func isSupportCluster(segments []multiTargetSkillSegment) bool {
+	for _, segment := range segments {
+		if segment.hurt != nil || segment.opener.IsMiss {
+			return false
+		}
+	}
+	return true
+}
+
+func buildSupportRound(segments []multiTargetSkillSegment) [][]map[string]interface{} {
+	cast := make([]map[string]interface{}, 0, len(segments))
+	follow := make([]map[string]interface{}, 0, len(segments))
+	for index, segment := range segments {
+		if dto, ok := playbackDTO(segment.opener); ok {
+			if index > 0 {
+				dto["bid"] = behaviorNothing
+				dto["delay"] = 0
+			}
+			cast = append(cast, dto)
+		}
+		if segment.follow == nil {
+			continue
+		}
+		if dto, ok := playbackDTO(segment.follow); ok {
+			follow = append(follow, dto)
+		}
+	}
+	rounds := make([][]map[string]interface{}, 0, 2)
+	for _, round := range [][]map[string]interface{}{cast, follow} {
+		if len(round) > 0 {
+			rounds = append(rounds, round)
+		}
+	}
+	return rounds
+}
+
+func dodgeDTO(opener *BattleAction) map[string]interface{} {
+	return map[string]interface{}{
+		"sid":   opener.TargetPosition,
+		"tid":   opener.ActorPosition,
+		"bid":   behaviorDodge,
+		"sSObj": map[string]interface{}{},
+		"tSObj": map[string]interface{}{},
+		"delay": 0,
+	}
+}
+
 func buildProjectilePlaybackDTO(opener *BattleAction) (map[string]interface{}, bool) {
 	openerDTO, ok := playbackDTO(opener)
 	if !ok {
@@ -215,7 +276,7 @@ func buildProjectilePlaybackDTO(opener *BattleAction) (map[string]interface{}, b
 	return map[string]interface{}{
 		"sid":   openerDTO["sid"],
 		"tid":   openerDTO["tid"],
-		"bid":   11500,
+		"bid":   behaviorNothing,
 		"sSObj": map[string]interface{}{"bullet": bullet},
 		"tSObj": map[string]interface{}{},
 		"delay": 0,
