@@ -4,6 +4,7 @@
 package stoneseal
 
 import (
+	appstoneseal "mcgame-server/internal/application/stoneseal"
 	"mcgame-server/internal/infrastructure/rtmp"
 
 	"go.uber.org/zap"
@@ -33,7 +34,9 @@ func (h *Handler) SetStone(ctx *rtmp.RPCContext, args []interface{}) (interface{
 	if !ok1 || !ok2 || !ok3 {
 		return failResp(), nil
 	}
-	data, err := h.service.SetStone(ctx.Context, charID, equipSid, sealIndex, stoneItemID)
+	called, changes := appstoneseal.WithChanges(ctx.Context)
+	data, err := h.service.SetStone(called, charID, equipSid, sealIndex, stoneItemID)
+	h.pushBag(ctx, *changes)
 	if err != nil {
 		return h.refuse(ctx, "stoneSealSetStone", charID, err)
 	}
@@ -50,7 +53,9 @@ func (h *Handler) RemoveStone(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	if !ok1 || !ok2 {
 		return failResp(), nil
 	}
-	data, err := h.service.RemoveStone(ctx.Context, charID, equipSid, sealIndex)
+	called, changes := appstoneseal.WithChanges(ctx.Context)
+	data, err := h.service.RemoveStone(called, charID, equipSid, sealIndex)
+	h.pushBag(ctx, *changes)
 	if err != nil {
 		return h.refuse(ctx, "stoneSealRemoveStone", charID, err)
 	}
@@ -66,7 +71,9 @@ func (h *Handler) RemoveAllStone(ctx *rtmp.RPCContext, args []interface{}) (inte
 	if !ok1 {
 		return failResp(), nil
 	}
-	data, err := h.service.RemoveAllStone(ctx.Context, charID, equipSid)
+	called, changes := appstoneseal.WithChanges(ctx.Context)
+	data, err := h.service.RemoveAllStone(called, charID, equipSid)
+	h.pushBag(ctx, *changes)
 	if err != nil {
 		return h.refuse(ctx, "stoneSealRemoveAllStone", charID, err)
 	}
@@ -103,7 +110,9 @@ func (h *Handler) Bore(ctx *rtmp.RPCContext, args []interface{}) (interface{}, e
 	if !ok1 || !ok2 || !ok3 {
 		return failResp(), nil
 	}
-	data, err := h.service.Bore(ctx.Context, charID, equipSid, sealIndex, payMode, materialItemID)
+	called, changes := appstoneseal.WithChanges(ctx.Context)
+	data, err := h.service.Bore(called, charID, equipSid, sealIndex, payMode, materialItemID)
+	h.pushBag(ctx, *changes)
 	if err != nil {
 		return h.refuse(ctx, "stoneSealBore", charID, err)
 	}

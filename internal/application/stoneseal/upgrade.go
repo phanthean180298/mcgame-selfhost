@@ -7,7 +7,7 @@
 //	bore  payMode 1 = gold (boreGoldCost),  payMode 2 = dust + 1 diamond (boreDustCost)
 //	succ. payMode 1 = gold (succinctGoldCost), payMode 3 = dust (succinctDustCost)
 //
-// Bore cost is indexed by the count of FILLED holes (client getHoleNumber), seal
+// Bore cost is indexed by the count of bored holes (client getHoleNumber), seal
 // level cost by the current level. The diamond color requirement (per hole) is
 // enforced client-side; the server consumes the passed material and only verifies
 // it is a diamond.
@@ -42,7 +42,7 @@ func (s *Service) Bore(ctx context.Context, charID int64, equipSid, sealIndex, p
 		return nil, ErrAllHolesBored
 	}
 
-	holeNum := entry.filledHoleCount()
+	holeNum := entry.boredHoleCount()
 	char, err := s.loadChar(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -68,7 +68,7 @@ func (s *Service) Bore(ctx context.Context, charID int64, equipSid, sealIndex, p
 		return nil, fmt.Errorf("stoneseal: deduct bore cost: %w", err)
 	}
 	if payMode == PayModeBoreDust {
-		if _, _, err := s.items.ConsumeItemStackByID(ctx, charID, materialItemID, 1); err != nil {
+		if err := s.consumeOne(ctx, charID, materialItemID); err != nil {
 			char.StoneSealPoint += costAt(boreDustCost, holeNum)
 			return nil, errors.Join(fmt.Errorf("stoneseal: consume diamond: %w", err), s.charRepo.Update(ctx, char))
 		}

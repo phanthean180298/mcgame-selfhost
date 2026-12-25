@@ -160,7 +160,7 @@ func TestState_RoundTripThroughJSON(t *testing.T) {
 		t.Fatalf("equip 3 hole 1 = %d, want 5001", g3.Data[1])
 	}
 	if v, ok := g3.Data[2]; !ok || v != EmptyHole {
-		t.Fatalf("equip 3 hole 2 = %d ok=%v, want -1 present (bored-empty survives JSON float64)", v, ok)
+		t.Fatalf("equip 3 hole 2 = %d ok=%v, want 0 present (bored-empty survives JSON float64)", v, ok)
 	}
 	if got.Slots[7].Data[1] != 6002 {
 		t.Fatalf("equip 7 hole 1 = %d, want 6002", got.Slots[7].Data[1])
@@ -205,7 +205,7 @@ func TestBore_DustPath_OpensHoleAndDeducts(t *testing.T) {
 	entry := data["3"].(map[string]interface{})
 	holes := entry["data"].(map[string]interface{})
 	if holes["s1"] != EmptyHole {
-		t.Fatalf("bored hole s1 = %v, want -1", holes["s1"])
+		t.Fatalf("bored hole s1 = %v, want 0", holes["s1"])
 	}
 }
 
@@ -248,33 +248,29 @@ func TestBore_InsufficientDust(t *testing.T) {
 	}
 }
 
-func TestBore_CostIndexedByFilledHoleCount(t *testing.T) {
+func TestBore_CostIndexedByBoredHoleCount(t *testing.T) {
 	char := &domainchar.Character{ID: 1, StoneSealPoint: 100000}
 	svc, charRepo, items := newTestService(char)
 	ctx := context.Background()
 	items.diamonds[16] = true
-	stoneItem := func(id int64) { items.items[id] = &domainitem.Item{ID: id, TemplateID: 16} }
-
-	stoneItem(901)
-	mustBore(t, svc, ctx, 3, 1, 901) // filled=0 -> cost[0]=50
-	stoneItem(902)
-	mustBore(t, svc, ctx, 3, 2, 902) // hole1 still empty(-1), filled=0 -> cost[0]=50 again
-
-	spentTwoBores := 100000 - charRepo.chars[1].StoneSealPoint
-	if spentTwoBores != 100 {
-		t.Fatalf("two bores on empty holes spent %d, want 100 (50+50; bored-empty not counted)", spentTwoBores)
+	for hole, want := range boreDustCost[:2] {
+		itemID := int64(901 + hole)
+		items.items[itemID] = &domainitem.Item{ID: itemID, TemplateID: 16}
+		before := charRepo.chars[1].StoneSealPoint
+		mustBore(t, svc, ctx, 3, hole+1, itemID)
+		if spent := before - charRepo.chars[1].StoneSealPoint; spent != want {
+			t.Fatalf("hole %d spent %d, want %d", hole+1, spent, want)
+		}
 	}
+}
 
-	// fill hole 1, then bore a third hole -> filled=1 -> cost[1]=60
-	items.items[950] = &domainitem.Item{ID: 950, TemplateID: 5001}
-	if _, err := svc.SetStone(ctx, 1, 3, 1, 950); err != nil {
-		t.Fatalf("SetStone: %v", err)
-	}
-	before := charRepo.chars[1].StoneSealPoint
-	stoneItem(903)
-	mustBore(t, svc, ctx, 3, 3, 903)
-	if before-charRepo.chars[1].StoneSealPoint != 60 {
-		t.Fatalf("third bore (1 filled hole) spent %d, want 60 (cost[1])", before-charRepo.chars[1].StoneSealPoint)
+func TestState_ReadsRowsOfTheOldEncoding(t *testing.T) {
+	state := stateFromMap(map[string]interface{}{"stone": map[string]interface{}{
+		"3": map[string]interface{}{"lvl": float64(0), "data": map[string]interface{}{"s1": float64(-1), "s2": float64(64)}},
+	}})
+	entry := state.entry(3)
+	if entry.Lvl != FirstSealLevel || entry.Data[1] != EmptyHole || entry.Data[2] != 64 {
+		t.Fatalf("old row read as %+v", entry)
 	}
 }
 
@@ -320,7 +316,7 @@ func TestSetThenRemoveStone_ConsumesAndReturns(t *testing.T) {
 	}
 	holes := data["3"].(map[string]interface{})["data"].(map[string]interface{})
 	if holes["s1"] != EmptyHole {
-		t.Fatalf("hole after remove = %v, want -1 (still bored)", holes["s1"])
+		t.Fatalf("hole after remove = %v, want 0 (still bored)", holes["s1"])
 	}
 }
 
@@ -357,11 +353,11 @@ func TestSuccinct_LevelsUpAndCaps(t *testing.T) {
 	if charRepo.chars[1].StoneSealPoint != 100000-110 {
 		t.Fatalf("dust after succinct = %d, want %d (cost[0]=110)", charRepo.chars[1].StoneSealPoint, 100000-110)
 	}
-	if int(data["3"].(map[string]interface{})["lvl"].(int)) != 1 {
-		t.Fatalf("lvl after succinct = %v, want 1", data["3"].(map[string]interface{})["lvl"])
+	if int(data["3"].(map[string]interface{})["lvl"].(int)) != 2 {
+		t.Fatalf("lvl after succinct = %v, want 2", data["3"].(map[string]interface{})["lvl"])
 	}
 
-	for i := 0; i < MaxSealLevel-1; i++ {
+	for i := 0; i < MaxSealLevel-2; i++ {
 		if _, err := svc.Succinct(ctx, 1, 3, PayModeSuccDust); err != nil {
 			t.Fatalf("succinct step %d: %v", i, err)
 		}
@@ -443,5 +439,25 @@ func TestBoundGemComesBackBoundAfterASwap(t *testing.T) {
 	want := []addedItem{{templateID: 5002, count: 1}, {templateID: 5001, count: 1, bound: true}}
 	if len(items.added) != 2 || items.added[0] != want[0] || items.added[1] != want[1] {
 		t.Fatalf("gems came back as %+v, want %+v", items.added, want)
+	}
+}
+
+func TestChanges_TellWhatWentAndCame(t *testing.T) {
+	char := &domainchar.Character{ID: 1, Gold: 100000}
+	svc, _, items := newTestService(char)
+	mustBoreGold(t, svc, context.Background(), 3, 1)
+	items.items[950] = &domainitem.Item{ID: 950, TemplateID: 5001}
+
+	ctx, spent := WithChanges(context.Background())
+	mustSet(t, svc, ctx, 3, 1, 950)
+	if len(*spent) != 1 || !(*spent)[0].Deleted || (*spent)[0].Item.ID != 950 {
+		t.Fatalf("placing told %+v", *spent)
+	}
+	ctx, gained := WithChanges(context.Background())
+	if _, err := svc.RemoveAllStone(ctx, 1, 3); err != nil {
+		t.Fatalf("RemoveAllStone: %v", err)
+	}
+	if len(*gained) != 1 || (*gained)[0].Deleted || (*gained)[0].Item.TemplateID != 5001 {
+		t.Fatalf("taking out told %+v", *gained)
 	}
 }

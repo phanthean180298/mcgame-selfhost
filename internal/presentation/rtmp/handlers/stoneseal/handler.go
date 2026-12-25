@@ -22,6 +22,7 @@ type Handler struct {
 
 	stats      utils.StatRefreshService
 	characters CharacterProvider
+	itemView   ItemView
 }
 
 func NewHandler(service *appstoneseal.Service, logger *zap.Logger) *Handler {

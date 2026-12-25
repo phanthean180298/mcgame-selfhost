@@ -136,7 +136,7 @@ func (s *Service) SetStone(ctx context.Context, charID int64, equipSid, sealInde
 	if s.isGem != nil && !s.isGem(templateID) {
 		return nil, ErrNotGem
 	}
-	if _, _, err := s.items.ConsumeItemStackByID(ctx, charID, stoneItemID, 1); err != nil {
+	if err := s.consumeOne(ctx, charID, stoneItemID); err != nil {
 		return nil, fmt.Errorf("stoneseal: consume stone: %w", err)
 	}
 
@@ -239,12 +239,14 @@ func (s *Service) SwapStone(ctx context.Context, charID int64, equipSid, idx1, i
 }
 
 func (s *Service) returnStone(ctx context.Context, charID int64, templateID int, isBound bool) error {
-	_, err := s.items.AddItemWithBind(ctx, charID, templateID, domainitem.ItemTypeMaterial, 1, isBound)
+	item, err := s.items.AddItemWithBind(ctx, charID, templateID, domainitem.ItemTypeMaterial, 1, isBound)
 	if err != nil {
 		s.logger.Warn("stoneseal: return stone to bag failed",
 			zap.Int64("char_id", charID), zap.Int("template_id", templateID), zap.Error(err))
+		return err
 	}
-	return err
+	noteChange(ctx, item, false)
+	return nil
 }
 
 func validateEquip(equipSid int) error {

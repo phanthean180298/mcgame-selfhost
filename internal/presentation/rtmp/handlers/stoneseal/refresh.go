@@ -8,12 +8,18 @@ import (
 	"context"
 	"strings"
 
+	appstoneseal "mcgame-server/internal/application/stoneseal"
 	domainchar "mcgame-server/internal/domain/character"
+	domainitem "mcgame-server/internal/domain/item"
 	"mcgame-server/internal/infrastructure/rtmp"
 	"mcgame-server/internal/presentation/rtmp/utils"
 
 	"go.uber.org/zap"
 )
+
+type ItemView interface {
+	BuildClientItemDTO(it *domainitem.Item) map[string]interface{}
+}
 
 type CharacterProvider interface {
 	GetCharacter(ctx context.Context, charID int64) (*domainchar.Character, error)
@@ -57,5 +63,22 @@ func (h *Handler) pushBalances(ctx *rtmp.RPCContext, charID int64) {
 	}
 	if ctx.Connection != nil {
 		_ = ctx.Connection.SendCallback("onUPP", balances)
+	}
+}
+
+func (h *Handler) SetItemView(view ItemView) {
+	h.itemView = view
+}
+
+func (h *Handler) pushBag(ctx *rtmp.RPCContext, changes []appstoneseal.BagChange) {
+	if ctx.Connection == nil || h.itemView == nil {
+		return
+	}
+	for _, change := range changes {
+		if change.Deleted {
+			_ = ctx.Connection.SendCallback("onDelCharactorSlot", float64(change.Item.ID), float64(change.Item.CalculateSID()))
+			continue
+		}
+		_ = ctx.Connection.SendCallback("onAddCharactorSlot", h.itemView.BuildClientItemDTO(change.Item))
 	}
 }

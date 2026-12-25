@@ -11,14 +11,18 @@
 // bound when they were placed, so they come back bound. The client is never sent it.
 //
 // Hole value encoding (mirrors the Flash client StoneSealPanel.charFlag):
-//   absent key   -> hole not yet bored (locked)
-//   EmptyHole(-1)-> hole bored, no stone placed
-//   > 0          -> item template id of the seal stone in the hole
+//
+//	absent key, -1 -> hole not yet bored ("Chưa khai ấn")
+//	EmptyHole (0)  -> hole bored, no stone placed ("Không có bảo thạch")
+//	> 0            -> item template id of the seal stone in the hole
+//
+// Rows written before 26 Dec 2026 hold -1 for a bored hole. They are read as EmptyHole.
+//
+// A seal starts at level 1, as the client reads a piece without a row. Rows with level 0
+// are read as 1: both have the same multiplier and the same price for the next level.
 //
 // Cost tables are copied verbatim from StoneSealBoreCanvas.as. Bore cost is
-// indexed by getHoleNumber() = the count of FILLED holes (value > -1), NOT the
-// count of bored holes — this is a client quirk faithfully reproduced so the
-// server's deducted cost matches the cost the player saw in the bore preview.
+// indexed by getHoleNumber() = the count of holes with a value above -1: the bored ones.
 // Diamond material: item 16 of the colour the client table asks for, by the same
 // count [0,0,1,1,2,2,3,3,4,4]. The client picks the stack; another colour is refused.
 package stoneseal
@@ -26,21 +30,22 @@ package stoneseal
 import "strconv"
 
 const (
-	MinEquipSid  = 1
-	MaxEquipSid  = 12
-	MinSealIndex = 1
-	MaxSealIndex = 10
-	MaxSealLevel = 5
-	EmptyHole    = -1
+	MinEquipSid    = 1
+	MaxEquipSid    = 12
+	MinSealIndex   = 1
+	MaxSealIndex   = 10
+	FirstSealLevel = 1
+	MaxSealLevel   = 5
+	EmptyHole      = 0
 
 	boreDiamondItemID = 16
 
 	stoneStateKey = "stone"
 	boundStateKey = "bound"
 
-	PayModeGold      = 1
-	PayModeBoreDust  = 2
-	PayModeSuccDust  = 3
+	PayModeGold     = 1
+	PayModeBoreDust = 2
+	PayModeSuccDust = 3
 )
 
 var (
@@ -70,17 +75,11 @@ type StoneEntry struct {
 }
 
 func newStoneEntry() *StoneEntry {
-	return &StoneEntry{Lvl: 0, Data: map[int]int{}, Bound: map[int]bool{}}
+	return &StoneEntry{Lvl: FirstSealLevel, Data: map[int]int{}, Bound: map[int]bool{}}
 }
 
-func (e *StoneEntry) filledHoleCount() int {
-	n := 0
-	for _, v := range e.Data {
-		if v > EmptyHole {
-			n++
-		}
-	}
-	return n
+func (e *StoneEntry) boredHoleCount() int {
+	return len(e.Data)
 }
 
 type State struct {
@@ -121,7 +120,7 @@ func stateFromMap(raw map[string]interface{}) *State {
 		}
 		entry := newStoneEntry()
 		if lvl, ok := intFrom(entryMap["lvl"]); ok {
-			entry.Lvl = lvl
+			entry.Lvl = max(lvl, FirstSealLevel)
 		}
 		if dataRaw, ok := entryMap["data"].(map[string]interface{}); ok {
 			for holeKey, holeVal := range dataRaw {
@@ -130,7 +129,7 @@ func stateFromMap(raw map[string]interface{}) *State {
 					continue
 				}
 				if v, ok := intFrom(holeVal); ok {
-					entry.Data[idx] = v
+					entry.Data[idx] = max(v, EmptyHole)
 				}
 			}
 		}

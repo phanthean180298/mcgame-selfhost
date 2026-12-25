@@ -716,6 +716,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 		return template != nil && int(template.Type) == 503 && template.PropType > 0
 	})
 	stoneSealHandler.SetStatSources(itemService, charService)
+	stoneSealHandler.SetItemView(itemService)
 	stoneSealHandler.RegisterHandlers(dispatcher)
 
 	prsService := appprs.NewService(statFeatureRepo, characterRepo, gameDataManager, log)
