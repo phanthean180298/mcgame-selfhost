@@ -6,6 +6,8 @@ import { GOLD, POINT, SILVER } from "../../src/game/shop.ts";
 import { ROOT, rowsOf, type Row } from "./names.ts";
 
 const [EQUIPMENT, HIDDEN, VIP_SHOP] = ["19", "5", "99"];
+/** Items taken out of the game: internal/domain/item/retired.go. */
+const RETIRED = new Set([...readFileSync(join(ROOT, "internal/domain/item/retired.go"), "utf8").matchAll(/(\d+): true/g)].map(([, id]) => id!));
 const QUALITY_STEP = 20;
 /** Tabs of the big shop in the order of the original, each with the shop it shows. */
 const TABS = [["Pet", "67"], ["Quý", "65"], ["Ng.liệu", "66"], ["B.thạch", "36"], ["Sách", "35"], ["Skill", "81"], ["Điểm", "70"], ["Thời trang", "88"], ["Vật phẩm bay", "89"]] as const;
@@ -54,7 +56,7 @@ export function packShops(save: (name: string, data: string) => void): void {
   const byId = (table: string): Templates => new Map(rowsOf(table).map((row) => [row.id!, row]));
   const [items, equipment] = [byId("TBL_ITEM_TEMPLATE"), byId("TBL_EQUIPT_TEMPLATE")];
   const currencies = currenciesOf();
-  const slots = rowsOf("TBL_SHOP_SLOT").toSorted((one, two) => count(one.position) - count(two.position));
+  const slots = rowsOf("TBL_SHOP_SLOT").filter(({ type, itemId }) => type === EQUIPMENT || !RETIRED.has(itemId!)).toSorted((one, two) => count(one.position) - count(two.position));
   const goods = (fits: (slot: Row) => boolean): readonly Good[] => slots.filter((slot) => slot.sid !== VIP_SHOP && slot.st !== HIDDEN && fits(slot)).map((slot) => goodOf(slot, items, equipment)).filter((good) => good !== undefined && good[3].every(([kind]) => kind <= 0 || kind in currencies)) as readonly Good[];
   const people = Object.fromEntries([...new Set(rowsOf("TBL_NPC").map(({ shopId }) => shopId!))].filter((id) => count(id) > 0).map((id) => [id, goods(({ sid }) => sid === id)]));
   const system = new Set<string>(TABS.map(([, sid]) => sid));

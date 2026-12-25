@@ -383,7 +383,9 @@ func (c *Cache) loadRecord(tableName string, data json.RawMessage) error {
 		if err := json.Unmarshal(data, &t); err != nil {
 			return err
 		}
-		c.questAwards[t.GetID()] = &t
+		if !isRetired(t.ItemID, t.Type) {
+			c.questAwards[t.GetID()] = &t
+		}
 	case models.TableItemAward:
 		var t models.ItemAwardTemplate
 		if err := json.Unmarshal(data, &t); err != nil {
@@ -431,7 +433,9 @@ func (c *Cache) loadRecord(tableName string, data json.RawMessage) error {
 		if err := json.Unmarshal(data, &t); err != nil {
 			return err
 		}
-		c.shopSlots[t.GetID()] = &t
+		if !isRetired(t.ItemID, t.Type) {
+			c.shopSlots[t.GetID()] = &t
+		}
 	case models.TableSkillKind:
 		var t models.SkillKindTemplate
 		if err := json.Unmarshal(data, &t); err != nil {

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"mcgame-server/internal/domain/dailysignin"
+	domainitem "mcgame-server/internal/domain/item"
 	pkgerrors "mcgame-server/pkg/errors"
 )
 
@@ -177,6 +178,9 @@ func (r *DailySigninRewardRepository) List(ctx context.Context, inc *int) ([]*da
 		var incVal int16
 		if scanErr := rows.Scan(&rw.RewardID, &incVal, &rw.ItemID, &rw.Quantity, &rw.Weight, &note); scanErr != nil {
 			return nil, pkgerrors.Wrap(scanErr, "failed to scan daily signin reward")
+		}
+		if domainitem.IsRetired(rw.ItemID, domainitem.ItemTypeConsumable) {
+			continue
 		}
 		rw.Inc = int(incVal)
 		if note != nil {

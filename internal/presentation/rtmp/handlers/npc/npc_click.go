@@ -266,7 +266,6 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 			{"label": "Nhận x2 thần tu", "func": "receive_x2_spirit"},
 			{"label": "Nhận exp gấp đôi", "func": "receive_double_exp"},
 			{"label": "Đổi chứng chiến thần", "func": "exchange_war_god_token"},
-			{"label": "Nhận ma huyết linh lung", "func": "receive_ma_huyet"},
 			{"label": "Xem tổng điểm năng nổ", "func": "view_activity_points"},
 		}
 
