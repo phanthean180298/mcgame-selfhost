@@ -46,6 +46,17 @@ Phan nhắn 16:11: "Client này đã oke nên apply vào luồng gốc đi".
 
 Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh và dữ liệu), `src/ui/bag.ts` và phần CSS của nó. Chỉ tải mã của bảng khi người chơi mở bảng (`import()`).
 
+## Xem cửa sổ gốc: hình và vị trí từng ô
+
+Phan nhắn 16:51: chỉ thay khung, bố cục bên trong giữ nguyên bản gốc. Đừng ước lượng bằng mắt, lấy số từ chương trình gốc:
+
+- `cd client-web && node tools/original/look.mjs EquiptFuncPanel LifeSkillPanel` (tên lớp trong `docs/client/view/view/compDragable/`). Cần `client-demo` đang chạy ở 5174. Không đăng nhập, không gọi game server, nên cửa sổ không có dữ liệu người chơi và đây không phải là chạy thử game.
+- Kết quả ở `~/Library/Caches/mcgame-client-web/original/<tên>/`: `1.png`, `2.png`... (mỗi tab, mỗi mục một hình), `layout.json` (tên, loại, x, y, rộng, cao, `style`, chữ, cỡ chữ, màu, canh lề của từng ô) và `index.html` (hình gốc cạnh bản dựng lại bằng ô HTML).
+- Số đo tính từ góc trên trái của cửa sổ, đúng đơn vị của `at()` và `originalWindow()` trong `src/ui/original.ts`, nên chép thẳng được.
+- `node tools/original/look.mjs --list` thử mở mọi cửa sổ và ghi `original/windows.json`: kích thước, hoặc lý do không mở được.
+- Phần chỉ hiện khi có dữ liệu (dòng trong danh sách, nút ẩn) không có trong hình. Đọc thêm file `.as`.
+- Mỗi lần chỉ chạy một lệnh, vì nó mở một Chrome ẩn.
+
 ## Quy ước giao diện
 
 - Mọi bảng, nút, chữ là HTML. Không vẽ chữ hoặc bảng trong PixiJS, trừ tên trên đầu nhân vật.

@@ -13,3 +13,5 @@ const ART = process.env.CLIENT_WEB_ART ?? join(homedir(), "Documents/mcgame-art"
 export const SOURCES = join(ART, "goc");
 export const SHARP = join(ART, "giao");
 export const BUILT = join(HOME, "dist");
+/** Pictures and places of the windows of the original (tools/original). */
+export const ORIGINALS = join(HOME, "original");
