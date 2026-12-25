@@ -1,6 +1,6 @@
 # Cách làm lại hình ảnh game: so sánh và đề xuất
 
-Ngày tra: 25/12/2026. Chưa mua, chưa cài, chưa tạo ảnh thử nào. Chỗ ghi **[ước tính]** là tính từ giả định nêu ngay cạnh, chưa đo.
+Ngày tra: 25/12/2026. Chưa mua, chưa cài gì. Đã thử 9 ảnh bằng ChatGPT, xem mục "Kết quả lượt 1". Chỗ ghi **[ước tính]** là tính từ giả định nêu ngay cạnh, chưa đo.
 
 ## Đề xuất
 
@@ -172,6 +172,16 @@ Xem ở đúng cỡ trong game, trên nền thật, cạnh hình gốc:
 
 Cả năm câu "có" thì làm tiếp trọn Đông Xuất Vân. Câu 1, 2 hoặc 3 "không" thì đổi công cụ. Chỉ câu 4 "không" thì đổi cách làm chuyển động. Hai công cụ đều trượt thì thuê họa sĩ vẽ thử đúng hai con này.
 
+## Kết quả lượt 1 (25/12/2026, chờ Phan chọn)
+
+Tài khoản ChatGPT trong Codex tạo được ảnh. 9 ảnh: A Vũ 3, Nấm Xanh 3, góc Đông Xuất Vân 3. Không ảnh nào hỏng. File ở `~/Documents/mcgame-art/thu-ai/`.
+
+- **Nhân vật:** giữ đúng dáng, hướng nhìn, màu và trang phục của hình gốc. Nền trong suốt sẵn, cỡ 1254 × 1254.
+- **Nấm Xanh:** bản 2 và 3 có bóng ở bên trái, ngược hướng sáng đã định; bản 1 đúng.
+- **Bản đồ:** chồng vùng đi được lên bản 1 thì đường bao vẫn khớp bằng mắt ở bến, thuyền, bờ nước, bụi cây. Chưa kiểm bản 2, 3 và các bản đồ khác. Đường đất ở vài chỗ bị đổi thành đường đá; bản 1 mất đàn cá.
+- **Độ nét bản đồ:** ảnh ra 1536 × 1024 cho vùng 1440 × 960, tức chỉ ngang cỡ gốc. Muốn gấp đôi phải vẽ theo ô hoặc phóng thêm.
+- **Chưa thử:** mặt sau, các tư thế khác, chuyển động, đổi màu theo mã, dung lượng.
+
 ## Claude vẫn tự làm
 
 - Làm nét bản đồ, icon, vật nhỏ.
@@ -182,8 +192,8 @@ Cả năm câu "có" thì làm tiếp trọn Đông Xuất Vân. Câu 1, 2 hoặ
 
 ## Chưa xác nhận được
 
-- Chưa tạo ảnh nào, nên chất lượng với chính quái của game này vẫn là dự đoán.
-- Gói của tài khoản ChatGPT trên máy.
+- Chuyển động và độ đồng nhất giữa các tư thế với hình AI vẽ.
+- Tên gói ChatGPT trên máy và hạn mức còn lại.
 - Số tín dụng của từng mô hình trên Scenario: chỉ có khung 2 đến 15.
 - Trang của Midjourney, Fiverr, VietGigs, Beelancer và CraftPix không mở được lúc tra.
 - Studio Việt Nam không công bố giá, muốn biết phải hỏi báo giá.
