@@ -7,6 +7,9 @@
 // The login read-path (statfeature.buildStoneSealInfoJSON) emits state["stone"]
 // verbatim, so persisting in this shape gives automatic login parity.
 //
+// Beside "stone" the row keeps "bound" as {"<equipSid>": {"s1": 1}} for gems that were
+// bound when they were placed, so they come back bound. The client is never sent it.
+//
 // Hole value encoding (mirrors the Flash client StoneSealPanel.charFlag):
 //   absent key   -> hole not yet bored (locked)
 //   EmptyHole(-1)-> hole bored, no stone placed
@@ -16,9 +19,8 @@
 // indexed by getHoleNumber() = the count of FILLED holes (value > -1), NOT the
 // count of bored holes — this is a client quirk faithfully reproduced so the
 // server's deducted cost matches the cost the player saw in the bore preview.
-// Diamond material (BORE_ITEM_ID=16, color by hole [0,0,1,1,2,2,3,3,4,4]) is
-// selected client-side; the server consumes the passed material slot and only
-// re-checks it is a diamond.
+// Diamond material: item 16 of the colour the client table asks for, by the same
+// count [0,0,1,1,2,2,3,3,4,4]. The client picks the stack; another colour is refused.
 package stoneseal
 
 import "strconv"
@@ -31,7 +33,10 @@ const (
 	MaxSealLevel = 5
 	EmptyHole    = -1
 
+	boreDiamondItemID = 16
+
 	stoneStateKey = "stone"
+	boundStateKey = "bound"
 
 	PayModeGold      = 1
 	PayModeBoreDust  = 2
@@ -59,12 +64,13 @@ func costAt(table []int, idx int) int {
 }
 
 type StoneEntry struct {
-	Lvl  int
-	Data map[int]int
+	Lvl   int
+	Data  map[int]int
+	Bound map[int]bool
 }
 
 func newStoneEntry() *StoneEntry {
-	return &StoneEntry{Lvl: 0, Data: map[int]int{}}
+	return &StoneEntry{Lvl: 0, Data: map[int]int{}, Bound: map[int]bool{}}
 }
 
 func (e *StoneEntry) filledHoleCount() int {
@@ -103,6 +109,7 @@ func stateFromMap(raw map[string]interface{}) *State {
 	if !ok {
 		return state
 	}
+	boundRaw, _ := raw[boundStateKey].(map[string]interface{})
 	for sidKey, entryRaw := range stoneRaw {
 		sid, err := strconv.Atoi(sidKey)
 		if err != nil {
@@ -124,6 +131,13 @@ func stateFromMap(raw map[string]interface{}) *State {
 				}
 				if v, ok := intFrom(holeVal); ok {
 					entry.Data[idx] = v
+				}
+			}
+		}
+		if holes, ok := boundRaw[sidKey].(map[string]interface{}); ok {
+			for holeKey := range holes {
+				if idx, ok := sealIndexFromKey(holeKey); ok {
+					entry.Bound[idx] = true
 				}
 			}
 		}
@@ -151,7 +165,19 @@ func (s *State) toStone() map[string]interface{} {
 }
 
 func (s *State) toPersist() map[string]interface{} {
-	return map[string]interface{}{stoneStateKey: s.toStone()}
+	bound := map[string]interface{}{}
+	for sid, entry := range s.Slots {
+		holes := map[string]interface{}{}
+		for idx, isBound := range entry.Bound {
+			if isBound && entry.Data[idx] > EmptyHole {
+				holes["s"+strconv.Itoa(idx)] = 1
+			}
+		}
+		if len(holes) > 0 {
+			bound[strconv.Itoa(sid)] = holes
+		}
+	}
+	return map[string]interface{}{stoneStateKey: s.toStone(), boundStateKey: bound}
 }
 
 func sealIndexFromKey(key string) (int, bool) {

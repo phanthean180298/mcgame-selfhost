@@ -132,7 +132,7 @@ func (s *Service) SetStone(ctx context.Context, charID int64, equipSid, sealInde
 	if item == nil {
 		return nil, ErrItemNotFound
 	}
-	templateID := item.TemplateID
+	templateID, isBound := item.TemplateID, item.IsBound
 	if s.isGem != nil && !s.isGem(templateID) {
 		return nil, ErrNotGem
 	}
@@ -140,8 +140,11 @@ func (s *Service) SetStone(ctx context.Context, charID int64, equipSid, sealInde
 		return nil, fmt.Errorf("stoneseal: consume stone: %w", err)
 	}
 
-	entry.Data[sealIndex] = templateID
+	entry.Data[sealIndex], entry.Bound[sealIndex] = templateID, isBound
 	if err := s.saveState(ctx, charID, state); err != nil {
+		if backErr := s.returnStone(ctx, charID, templateID, isBound); backErr != nil {
+			return nil, errors.Join(err, backErr)
+		}
 		return nil, err
 	}
 	return state.toStone(), nil
@@ -170,7 +173,7 @@ func (s *Service) RemoveStone(ctx context.Context, charID int64, equipSid, sealI
 	if err := s.saveState(ctx, charID, state); err != nil {
 		return nil, err
 	}
-	if err := s.returnStone(ctx, charID, templateID); err != nil {
+	if err := s.returnStone(ctx, charID, templateID, entry.Bound[sealIndex]); err != nil {
 		entry.Data[sealIndex] = templateID
 		return nil, errors.Join(ErrBagFull, s.saveState(ctx, charID, state))
 	}
@@ -197,7 +200,7 @@ func (s *Service) RemoveAllStone(ctx context.Context, charID int64, equipSid int
 		if err := s.saveState(ctx, charID, state); err != nil {
 			return nil, err
 		}
-		if err := s.returnStone(ctx, charID, templateID); err != nil {
+		if err := s.returnStone(ctx, charID, templateID, entry.Bound[idx]); err != nil {
 			entry.Data[idx] = templateID
 			return nil, errors.Join(ErrBagFull, s.saveState(ctx, charID, state))
 		}
@@ -228,14 +231,15 @@ func (s *Service) SwapStone(ctx context.Context, charID int64, equipSid, idx1, i
 		return nil, ErrHoleNotBored
 	}
 	entry.Data[idx1], entry.Data[idx2] = v2, v1
+	entry.Bound[idx1], entry.Bound[idx2] = entry.Bound[idx2], entry.Bound[idx1]
 	if err := s.saveState(ctx, charID, state); err != nil {
 		return nil, err
 	}
 	return state.toStone(), nil
 }
 
-func (s *Service) returnStone(ctx context.Context, charID int64, templateID int) error {
-	_, err := s.items.AddItemWithBind(ctx, charID, templateID, domainitem.ItemTypeMaterial, 1, false)
+func (s *Service) returnStone(ctx context.Context, charID int64, templateID int, isBound bool) error {
+	_, err := s.items.AddItemWithBind(ctx, charID, templateID, domainitem.ItemTypeMaterial, 1, isBound)
 	if err != nil {
 		s.logger.Warn("stoneseal: return stone to bag failed",
 			zap.Int64("char_id", charID), zap.Int("template_id", templateID), zap.Error(err))

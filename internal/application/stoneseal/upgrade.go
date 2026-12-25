@@ -15,6 +15,7 @@ package stoneseal
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	domainchar "mcgame-server/internal/domain/character"
@@ -53,10 +54,10 @@ func (s *Service) Bore(ctx context.Context, charID int64, equipSid, sealIndex, p
 			return nil, err
 		}
 	case PayModeBoreDust:
-		if err := deductDust(char, costAt(boreDustCost, holeNum)); err != nil {
+		if err := s.checkDiamond(ctx, charID, materialItemID, boreDiamondColor(holeNum)); err != nil {
 			return nil, err
 		}
-		if err := s.consumeDiamond(ctx, charID, materialItemID); err != nil {
+		if err := deductDust(char, costAt(boreDustCost, holeNum)); err != nil {
 			return nil, err
 		}
 	default:
@@ -65,6 +66,12 @@ func (s *Service) Bore(ctx context.Context, charID int64, equipSid, sealIndex, p
 
 	if err := s.charRepo.Update(ctx, char); err != nil {
 		return nil, fmt.Errorf("stoneseal: deduct bore cost: %w", err)
+	}
+	if payMode == PayModeBoreDust {
+		if _, _, err := s.items.ConsumeItemStackByID(ctx, charID, materialItemID, 1); err != nil {
+			char.StoneSealPoint += costAt(boreDustCost, holeNum)
+			return nil, errors.Join(fmt.Errorf("stoneseal: consume diamond: %w", err), s.charRepo.Update(ctx, char))
+		}
 	}
 	entry.Data[sealIndex] = EmptyHole
 	if err := s.saveState(ctx, charID, state); err != nil {
@@ -135,19 +142,20 @@ func (s *Service) loadChar(ctx context.Context, charID int64) (*domainchar.Chara
 	return char, nil
 }
 
-func (s *Service) consumeDiamond(ctx context.Context, charID int64, materialItemID int64) error {
-	item, err := s.items.GetItemByID(ctx, charID, materialItemID)
+func boreDiamondColor(filledHoles int) int {
+	return min(max(filledHoles, 0), MaxSealIndex-1) / 2
+}
+
+func (s *Service) checkDiamond(ctx context.Context, charID int64, materialItemID int64, color int) error {
+	diamond, err := s.items.GetItemByID(ctx, charID, materialItemID)
 	if err != nil {
 		return fmt.Errorf("stoneseal: lookup diamond: %w", err)
 	}
-	if item == nil {
+	if diamond == nil {
 		return ErrItemNotFound
 	}
-	if !s.items.IsDiamondItem(item.TemplateID) {
+	if diamond.TemplateID != boreDiamondItemID || !s.items.IsDiamondItem(diamond.TemplateID) || diamond.ColorCode != color {
 		return ErrNotDiamond
-	}
-	if _, _, err := s.items.ConsumeItemStackByID(ctx, charID, materialItemID, 1); err != nil {
-		return fmt.Errorf("stoneseal: consume diamond: %w", err)
 	}
 	return nil
 }

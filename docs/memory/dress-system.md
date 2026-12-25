@@ -11,6 +11,7 @@ Trace-driven compatibility work established these protocol rules:
 - The internal dress reset-tracking field `day` must stay server-side: `JSONUtil.JSONfy` rewrites hyphenated date strings and can corrupt the client-decoded `dressInfo` object so `book` becomes unusable.
 - Admin player management now uses `set_dress_panel` to edit DRESS_PANEL state, and online updates should push the exact callback `onUpdateDressInto` after persisting the new `dressInfo`.
 - `setFakeDress`, `unsetFakeDress`, and `setDressHide` should refresh the player model through a shared `resCode` resolver and `onSetRes({id,res})`. Priority is: active transform buff `resCode` first, then `dressHide`, then no-costume fallback to class/base `resCode`, then fake dress `resCode`, then the equipped costume item `resCode`.
+- `setFakeDress` takes only an activated costume (type 1) and `setFakeFlyerDress` only an activated flyer (type 2), as the panel offers them.
 - Flyer appearance should use one shared resolver too: no equipped flyer means no flyer visual, otherwise `fakeFlyDressId` overrides the equipped flyer's `resCode` / `wavCode`, and login, scene, and live `onFlyerOn` refreshes should all use that same result.
 - `dressHide` should stay persisted in interface settings, be merged back on login, and be rate-limited like other character-panel toggles (`setDressHide = 1100ms`).
 - While a transform buff is active, login and scene payloads should suppress `dressResCode` so the transform appearance wins over costume/fake dress visuals.
@@ -46,7 +47,7 @@ Trace-driven compatibility work established these protocol rules:
   - Handler in `internal/presentation/rtmp/handlers/dress/deco_suit.go`.
   - Service logic in `internal/application/dress/deco_suit.go` using `GetDecoShowsBySuitID` added to `internal/gamedata/cache.go` and `manager.go`.
   - Reply shape: `{actName, suitIdObj, suitProp, actArr, actFlag, linkProp, actLinkSuitFlag, actLinkSuitName}`.
-  - `actArr` and `actFlag` are stubbed empty/false — player activation state comes from `player.character_decorations` which is not yet read by the Go character load path.
+  - `actArr` lists the decoration shapes the player owns (from the spirit vessel state). `actFlag` stays false: what a whole set adds on top of its shapes is not in the client data, and the server gives nothing for it.
   - `suitProp` aggregates PropType1-4/PropNum1-4 across all `TBL_DECO_SHOW` items sharing the same `suit_id`.
   - `linkProp` is populated when `linkSuitId != suitId` and `linkSuitId > 0`; otherwise `"null"` string.
   - `actName` / `actLinkSuitName` comes from the lowest-ID DecoShow entry's `name` in the respective suit.

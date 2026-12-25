@@ -3,11 +3,13 @@
 // getDecoSuitProp handler — returns decoration suit set-bonus properties.
 // Args: [suitId:int, linkSuitId:int, linkId:int]
 // Reply: {actName, suitIdObj, suitProp, actArr, actFlag, linkProp, actLinkSuitFlag, actLinkSuitName}
-// actArr and actFlag are stubbed empty/false until character_decorations is
-// wired into the character load path (player activation state not tracked yet).
+// actArr lists the shapes the player owns, so the panel lights those lines. actFlag stays false: what a
+// whole set adds on top of its shapes is not in the client data and the server gives nothing for it.
 package dress
 
 import (
+	"go.uber.org/zap"
+
 	"mcgame-server/internal/infrastructure/rtmp"
 )
 
@@ -25,6 +27,15 @@ func (h *Handler) GetDecoSuitProp(ctx *rtmp.RPCContext, args []interface{}) (int
 	result := h.service.GetDecoSuitProp(int(suitID), int(linkSuitID), int(linkID))
 	if result == nil {
 		return nil, nil
+	}
+
+	if charID, ok := h.characterID(ctx); ok && h.decoHoleService != nil {
+		state, err := h.decoHoleService.GetDecoHoleState(ctx.Context, charID)
+		if err != nil {
+			h.logger.Warn("owned decoration shapes not read", zap.Int64("character_id", charID), zap.Error(err))
+		} else {
+			result.ActArr = state.OwnedShapes()
+		}
 	}
 
 	reply := map[string]interface{}{

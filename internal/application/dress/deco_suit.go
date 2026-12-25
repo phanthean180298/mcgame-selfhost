@@ -2,8 +2,7 @@
 
 // Decoration suit property query logic for the getDecoSuitProp RPC.
 // Reads TBL_DECO_SHOW game-data to build the suit metadata reply.
-// Player-activation state (actArr / actFlag) is stubbed empty until
-// character_decorations is wired into the character load path.
+// The handler fills actArr with the shapes the player owns.
 package dress
 
 import (

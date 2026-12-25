@@ -37,6 +37,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Item & Inventory System](memory/item-inventory.md) — item kinds, SID boundaries, flag fields, mixing, quality/prefix, display contract, item handler RPCs, potion healing, UseItem registry.
 - [Equipment Tooltip Subsystems](memory/equipment-tooltip.md) — TipEquip, soul activation, stat bonuses, signature set, suit/jewels/sublimation/Ky Linh/pet stones, hole sockets, equip/unequip flow.
 - [Equipment Modifications](memory/equipment-modifications.md) — change soul, change bind, disassemble (equResolve), star upgrade, change-level tier upgrade.
+- [Equipment gaps](research/2026-12-25_01_EQUIPMENT_GAPS_RESEARCH.md) — what the equipment code still lacks and which numbers are estimates.
 - [Crafting System](memory/crafting-system.md) — getMakeColor preview, quality tiers, custom material rates, prefix rules, maker signature, random elements, change-prefix, orange notice.
 - [Bag/Bank Tab Routing](memory/bag-bank-tabs.md) — `moveItemToPage` for PAGE_TYPE_BAG / PAGE_TYPE_BANK.
 - [Magic Weapon (Thần Khí)](memory/magic-weapon.md) — main + sub MW, slots 15-20, properties JSONB, stage tier, skills, two-phase reset, succinct, trans, resolve, repair.

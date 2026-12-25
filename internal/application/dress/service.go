@@ -41,6 +41,9 @@ const (
 	recipeTypeChip   = 2
 
 	transformInputCount = 3
+
+	dressKindCostume = 1
+	dressKindFlyer   = 2
 )
 
 var (
@@ -310,9 +313,23 @@ func (s *Service) ExchangeRecipe(ctx context.Context, charID, recipeID int64) (s
 	return encoded, spend, nil
 }
 
+func (s *Service) checkLook(info *domaindress.Info, dressID int64, kind int) error {
+	tpl := s.gameData.GetDress(int(dressID))
+	if tpl == nil || int(tpl.Type) != kind {
+		return ErrInvalidDress
+	}
+	if !info.HasActivated(dressID) {
+		return ErrNotActivated
+	}
+	return nil
+}
+
 func (s *Service) SetFakeDress(ctx context.Context, charID, dressID int64) (string, error) {
 	char, info, _, err := s.loadChar(ctx, charID)
 	if err != nil {
+		return "", err
+	}
+	if err := s.checkLook(info, dressID, dressKindCostume); err != nil {
 		return "", err
 	}
 	info.FakeDressID = dressID
@@ -331,6 +348,9 @@ func (s *Service) UnsetFakeDress(ctx context.Context, charID int64) (string, err
 func (s *Service) SetFakeFlyerDress(ctx context.Context, charID, dressID int64) (string, error) {
 	char, info, _, err := s.loadChar(ctx, charID)
 	if err != nil {
+		return "", err
+	}
+	if err := s.checkLook(info, dressID, dressKindFlyer); err != nil {
 		return "", err
 	}
 	info.FakeFlyDressID = dressID

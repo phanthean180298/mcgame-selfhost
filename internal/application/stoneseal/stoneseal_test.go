@@ -93,6 +93,7 @@ func (r *fakeCharRepo) UpdateStats(ctx context.Context, id int64, hp, mp, sp int
 type addedItem struct {
 	templateID int
 	count      int
+	bound      bool
 }
 
 type fakeItemPort struct {
@@ -119,7 +120,7 @@ func (p *fakeItemPort) ConsumeItemStackByID(ctx context.Context, charID int64, i
 	return it, true, nil
 }
 func (p *fakeItemPort) AddItemWithBind(ctx context.Context, charID int64, templateID int, itemType domainitem.ItemType, stackCount int, isBound bool) (*domainitem.Item, error) {
-	p.added = append(p.added, addedItem{templateID: templateID, count: stackCount})
+	p.added = append(p.added, addedItem{templateID: templateID, count: stackCount, bound: isBound})
 	return &domainitem.Item{TemplateID: templateID}, nil
 }
 func (p *fakeItemPort) IsDiamondItem(templateID int) bool { return p.diamonds[templateID] }
@@ -399,5 +400,48 @@ func mustSet(t *testing.T, svc *Service, ctx context.Context, equip, seal int, i
 	t.Helper()
 	if _, err := svc.SetStone(ctx, 1, equip, seal, itemID); err != nil {
 		t.Fatalf("SetStone(%d,%d): %v", equip, seal, err)
+	}
+}
+
+func TestBoreWantsTheDiamondColourOfTheTable(t *testing.T) {
+	for filled, want := range []int{0, 0, 1, 1, 2, 2, 3, 3, 4, 4} {
+		if got := boreDiamondColor(filled); got != want {
+			t.Fatalf("%d filled holes ask for colour %d, want %d", filled, got, want)
+		}
+	}
+	char := &domainchar.Character{ID: 1, StoneSealPoint: 1000}
+	svc, _, items := newTestService(char)
+	items.diamonds[16], items.diamonds[17] = true, true
+	items.items[900] = &domainitem.Item{ID: 900, TemplateID: 16, ColorCode: 3}
+	items.items[901] = &domainitem.Item{ID: 901, TemplateID: 17}
+	for _, id := range []int64{900, 901} {
+		if _, err := svc.Bore(context.Background(), 1, 3, 1, PayModeBoreDust, id); !errors.Is(err, ErrNotDiamond) {
+			t.Fatalf("diamond %d: want ErrNotDiamond, got %v", id, err)
+		}
+	}
+	if char.StoneSealPoint != 1000 || len(items.consumed) != 0 {
+		t.Fatalf("a refused hole cost something: dust %d, items %v", char.StoneSealPoint, items.consumed)
+	}
+}
+
+func TestBoundGemComesBackBoundAfterASwap(t *testing.T) {
+	char := &domainchar.Character{ID: 1, Gold: 10000}
+	svc, _, items := newTestService(char)
+	ctx := context.Background()
+	mustBoreGold(t, svc, ctx, 3, 1)
+	mustBoreGold(t, svc, ctx, 3, 2)
+	items.items[950] = &domainitem.Item{ID: 950, TemplateID: 5001, IsBound: true}
+	items.items[951] = &domainitem.Item{ID: 951, TemplateID: 5002}
+	mustSet(t, svc, ctx, 3, 1, 950)
+	mustSet(t, svc, ctx, 3, 2, 951)
+	if _, err := svc.SwapStone(ctx, 1, 3, 1, 2); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.RemoveAllStone(ctx, 1, 3); err != nil {
+		t.Fatal(err)
+	}
+	want := []addedItem{{templateID: 5002, count: 1}, {templateID: 5001, count: 1, bound: true}}
+	if len(items.added) != 2 || items.added[0] != want[0] || items.added[1] != want[1] {
+		t.Fatalf("gems came back as %+v, want %+v", items.added, want)
 	}
 }

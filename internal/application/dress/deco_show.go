@@ -219,6 +219,18 @@ func (s *DecoHoleService) AggregateCharacterStatBonuses(ctx context.Context, cha
 	return bonuses
 }
 
+func (state *DecoHoleState) OwnedShapes() map[string]interface{} {
+	owned := map[string]interface{}{}
+	for _, hole := range state.Positions {
+		for key := range ownedShapes(hole.ActiveFlag) {
+			if id, err := strconv.Atoi(key); err == nil {
+				owned[key] = id
+			}
+		}
+	}
+	return owned
+}
+
 func addDecoProps(bonuses *domainchar.EquipmentStatBonuses, per float64, types, amounts [4]float64) {
 	for i, propType := range types {
 		amount := amounts[i]

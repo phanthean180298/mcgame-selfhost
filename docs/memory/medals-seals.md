@@ -5,3 +5,9 @@
 - **Socket gems**: `domain/character/gem_stats.go` is the one table from gem property to stat. 3 is Stamina, not HP. Luck, fire and ice gems have no server stat.
 - **Ma Pháp Bí Trận**: pet tracks help the battle pet (`PracticeBonuses`).
 - **"Giảm sát thương cuối"** is `finalPraDef` / `finalPraMagDef` and lowers damage taken (`PropFinalPhysDmgDown`, `PropFinalMagDmgDown`). Armor bypass is only `finalDefy` (`PropDefy`, `PropMagDefy`). Do not swap them again.
+
+## Stone seal panel
+
+- Opening a hole with dust also takes one diamond (item 16) whose colour follows the number of filled holes: 0, 0, 1, 1, 2, 2, 3, 3, 4, 4. Another colour or another diamond is refused before anything is paid.
+- A gem that was bound when it was placed comes back bound. The flag is kept in the state row under `bound`, beside `stone`; the client never gets it. Gems placed before this change come back unbound.
+- A gem whose placing cannot be saved goes back to the bag.
