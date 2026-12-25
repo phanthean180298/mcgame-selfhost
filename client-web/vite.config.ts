@@ -1,0 +1,30 @@
+/** Dev and preview both run on this computer only. Generated files live outside the project, see folders.ts. */
+import { mkdirSync, symlinkSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { defineConfig, type Plugin } from "vite";
+import { bridge } from "../client-demo/tools/bridge/plugin.ts";
+import { BUILT, CACHE, PICTURES } from "./folders.ts";
+
+const pathOf = (relative: string): string => fileURLToPath(new URL(relative, import.meta.url));
+mkdirSync(PICTURES, { recursive: true });
+
+/** The packed version needs the same road to the game server as the dev version. */
+function bridgeBoth(): Plugin {
+  const { configureServer } = bridge();
+  const attach = configureServer as unknown as (server: { httpServer: unknown }) => void;
+  return { name: "game-server-bridge", configureServer: attach as never, configurePreviewServer: attach as never };
+}
+
+/** The packed version shows the same prepared pictures without a second copy on the disk. */
+const linkPictures = (): Plugin => ({ name: "link-pictures", apply: "build", closeBundle: () => symlinkSync(join(PICTURES, "art"), join(BUILT, "art")) });
+
+export default defineConfig({
+  appType: "mpa",
+  cacheDir: CACHE,
+  publicDir: PICTURES,
+  build: { outDir: BUILT, emptyOutDir: true, copyPublicDir: false },
+  server: { host: "127.0.0.1", port: 5190, strictPort: true, fs: { allow: [pathOf("."), pathOf("../client-demo/fonts"), PICTURES, CACHE] } },
+  preview: { host: "127.0.0.1", port: 5191, strictPort: true },
+  plugins: [bridgeBoth(), linkPictures()],
+});

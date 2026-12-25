@@ -1,0 +1,69 @@
+# Client mới (`client-web/`): cấu trúc và quy ước
+
+Bắt đầu ngày 25/12/2026 theo yêu cầu của Phan: làm theo cách của mafapthuat, bằng mã nguồn của mình và hình của game mình.
+
+## Trạng thái
+
+- Đã viết: kết nối, đăng nhập, tự chọn kênh, chọn nhân vật, bản đồ, đi lại, cổng chuyển bản đồ, người chơi khác và NPC.
+- Đã kiểm tra (25/12, admin2, Chrome ẩn, bản đóng gói): đăng nhập, vào Vân Đài, đi vòng vật cản, qua cổng sang Thiện Tĩnh Địa. Chưa thử trên điện thoại và chưa thử với nhiều người chơi cùng lúc.
+- Chưa có: trận đánh, quái, các bảng chức năng, tạo nhân vật, trang bị trên người, thú cưỡi, bay, bộ hình cho điện thoại.
+- Client chưa gửi `cbom` và `cb`, nên đi lại không gặp trận ngẫu nhiên. Mở lại khi có màn đánh.
+
+## Ba thư mục client
+
+| Thư mục | Vai trò |
+|---|---|
+| `client-web/` | Client chính từ nay. Đọc được mã gốc trong `docs/client`. |
+| `client-demo/` | Chạy chương trình gốc, dùng để so sánh và thử. Giữ đến khi client mới đủ chức năng. |
+| `client/` | Viết tách hẳn, chỉ dựa vào `docs/protocol`. Phiên nào đã đọc mã gốc thì không sửa ở đây. |
+
+## Cấu trúc
+
+| Chỗ | Việc |
+|---|---|
+| `folders.ts` | Nơi đặt mọi file do công cụ sinh ra (ngoài dự án) |
+| `tools/pack/` | Ghép hình gốc thành tấm lớn, chép bản đồ và vùng đi được |
+| `src/net/` | Kết nối và gọi lệnh. Không biết gì về màn hình |
+| `src/game/` | Trạng thái và lệnh theo chức năng. Không dùng PixiJS hay HTML |
+| `src/world/` | Bản đồ, nhân vật, hiệu ứng. Chỉ chỗ này dùng PixiJS |
+| `src/ui/` | Các bảng, nút, chữ bằng HTML và CSS. Không dùng PixiJS |
+| `tests/` | Test nhỏ, không cần server |
+
+Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh và dữ liệu), `src/ui/bag.ts` và phần CSS của nó. Chỉ tải mã của bảng khi người chơi mở bảng (`import()`).
+
+## Quy ước giao diện
+
+- Mọi bảng, nút, chữ là HTML. Không vẽ chữ hoặc bảng trong PixiJS, trừ tên trên đầu nhân vật.
+- Chữ từ server hoặc người chơi luôn đặt bằng `textContent` hoặc `make()` trong `src/ui/dom.ts`. Không dùng `innerHTML`.
+- Màu, khoảng cách, cỡ chạm lấy từ biến trong `src/ui/style.css`, không ghi màu rời trong từng bảng.
+- Một font Nunito. Nút chạm cao ít nhất 44 px. Dùng được bằng bàn phím và thấy rõ ô đang chọn.
+- Hình khung và nút hiện là ô CSS đơn giản. Hình mới hoặc hình sửa phải chờ Phan duyệt. Ghép nguyên hình gốc thì không cần chờ.
+- Tên lệnh và thứ tự tham số giữ đúng như client gốc, kể cả chỗ viết sai chính tả.
+
+## Quy ước để chạy mượt
+
+- Hình động nạp từ tấm đã ghép, mỗi loại nhân vật chỉ nạp một lần rồi dùng chung.
+- Chuyển động tính theo thời gian, không theo số khung hình.
+- Chỉ di chuyển và làm mờ bằng `transform` và `opacity` trong CSS.
+- Tải bản đồ và nhân vật mình trước, phần còn lại sau. Thứ tự tải của màn vào game: [entry-screens.md](entry-screens.md).
+
+## Quy ước để không treo máy
+
+- Không chạy `pnpm install` và không chép một client khác vào trong dự án khi VS Code đang mở. Ngày 25/12 việc này làm VS Code chạy khoảng 2.170 lượt tìm file cùng lúc.
+- File sinh ra nằm ở `~/Library/Caches/mcgame-client-web` (đổi bằng biến `CLIENT_WEB_FILES`). Hình gốc và bản ghép không bao giờ vào git.
+- Công cụ ghép chạy một luồng. Ghép từng bản đồ: `pnpm pictures map 3`. Thêm `--again` để làm lại.
+- Ước tính cả bộ hình cần khoảng 250 MB, chưa đo.
+
+## Chạy
+
+- `pnpm dev`: http://127.0.0.1:5190
+- `pnpm build` rồi `pnpm preview`: bản đóng gói ở http://127.0.0.1:5191
+- `pnpm typecheck`, `pnpm test`
+- Hai địa chỉ trên chỉ mở trên máy này. Bản đưa ra ngoài còn cần một cổng kết nối riêng ở server, và chờ xác nhận quyền dùng hình.
+
+## Dạng file đã ghép
+
+- `art/sheets/<tên>.json`: `rate`, `foot` (điểm chân), `parts["hướng-động tác"] = [khung đầu, số khung]`, `pictures = [tấm, x, y, rộng, cao]`, `frames = [[hình, a, b, c, d, tx, ty, độ rõ]]`.
+- Hướng: 0 xuống, 2 phải, 4 lên, 6 trái. Động tác: 0 đứng, 1 chạy.
+- `art/maps/<id>.json`, `.jpg`, và `.bin`: vùng đi được, nén zlib, mỗi điểm một bit, 1 là đi được. Bề rộng một dòng lấy ở `ground[0]`, có thể khác bề rộng bản đồ.
+- Tên file hình: xem [resource-hash-workflow.md](resource-hash-workflow.md).

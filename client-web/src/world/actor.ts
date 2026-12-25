@@ -1,0 +1,102 @@
+/** Someone on the map: draws the frames of a sheet, walks along a route and carries a name. */
+import { Container, Graphics, Matrix, Sprite, Text } from "pixi.js";
+import type { Someone } from "../game/session.ts";
+import { facing, type Point } from "./ground.ts";
+import { loadSheet, type Sheet } from "./sheet.ts";
+import { sheetOf } from "./look.ts";
+
+const STAND = 0;
+const RUN = 1;
+/** The original moves 10 dots every 40 ms. */
+export const SPEED = 250;
+/** The original writes every name in yellow, 10 dots under the feet. */
+const NAME_DOWN = 10;
+const NAME_COLOR = "#ffff00";
+const matrix = new Matrix();
+
+export class Actor extends Container {
+  private readonly body = new Container();
+  private readonly tag: Text;
+  private sheet: Sheet | undefined;
+  private route: readonly Point[] = [];
+  private action = STAND;
+  private clock = Math.random() * 1000;
+  private drawn = "";
+  dir: number;
+  onArrive: () => void = () => undefined;
+
+  constructor(readonly about: Someone) {
+    super();
+    this.dir = about.dir;
+    this.position.set(about.x, about.y);
+    this.tag = new Text({ text: about.name, style: { fontFamily: "Nunito", fontSize: 14, fontWeight: "700", fill: NAME_COLOR, stroke: { color: "#10222b", width: 3, join: "round" } }, resolution: 2 });
+    this.tag.anchor.set(0.5, 0);
+    this.tag.y = NAME_DOWN;
+    this.addChild(new Graphics().ellipse(0, 0, 24, 9).fill({ color: "#000000", alpha: 0.28 }), this.body, this.tag);
+    const name = sheetOf(about.look);
+    if (name) loadSheet(name).then((sheet) => { this.sheet = sheet; this.draw(true); }, (error: unknown) => console.warn(String(error)));
+  }
+
+  get walking(): boolean { return this.route.length > 0; }
+  get at(): Point { return [this.x, this.y]; }
+  go(route: readonly Point[]): void {
+    this.route = route;
+    this.action = route.length > 0 ? RUN : STAND;
+  }
+  place(x: number, y: number): void {
+    this.go([]);
+    this.position.set(x, y);
+  }
+
+  update(seconds: number): void {
+    this.clock += seconds;
+    if (this.route.length > 0) this.step(seconds * SPEED);
+    this.zIndex = this.y;
+    this.draw(false);
+  }
+
+  private step(length: number): void {
+    let left = length;
+    while (left > 0 && this.route.length > 0) {
+      const [x, y] = this.route[0]!;
+      const [dx, dy] = [x - this.x, y - this.y];
+      const far = Math.hypot(dx, dy);
+      this.dir = facing(dx, dy, this.dir);
+      if (far > left) {
+        this.position.set(this.x + (dx / far) * left, this.y + (dy / far) * left);
+        return;
+      }
+      this.position.set(x, y);
+      this.route = this.route.slice(1);
+      left -= far;
+    }
+    this.action = STAND;
+    this.onArrive();
+  }
+
+  private draw(fresh: boolean): void {
+    const { sheet } = this;
+    if (!sheet) return;
+    const [first, count] = sheet.parts[`${this.dir}-${this.action}`] ?? sheet.parts[`${this.dir}-${STAND}`] ?? [0, 1];
+    const frame = first + (Math.floor(this.clock * sheet.rate) % Math.max(count, 1));
+    const key = String(frame);
+    if (!fresh && key === this.drawn) return;
+    this.drawn = key;
+    const placed = sheet.frames[frame] ?? [];
+    while (this.body.children.length < placed.length) this.body.addChild(new Sprite());
+    this.body.children.forEach((child, index) => {
+      const placing = placed[index];
+      child.visible = Boolean(placing);
+      if (!placing) return;
+      const [picture, a, b, c, d, tx, ty, alpha] = placing;
+      (child as Sprite).texture = sheet.textures[picture]!;
+      child.setFromMatrix(matrix.set(a, b, c, d, tx, ty));
+      child.alpha = alpha;
+    });
+    if (fresh) {
+      const { width = 0, height = 0 } = this.body.getLocalBounds();
+      const [x, y] = sheet.foot ?? [width / 2, height];
+      this.body.position.set(-x, -y);
+    }
+  }
+}

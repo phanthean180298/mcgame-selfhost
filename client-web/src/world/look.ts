@@ -1,0 +1,14 @@
+/** Finds the packed file of a picture number. The tables are those of the original program, cut down to what stands on a map. */
+const KINDS: Readonly<Record<string, string>> = { "020": "item/SITEM_", "050": "creature/PC_", "060": "creature/NPC_" };
+const GROUPS: Readonly<Record<string, string>> = {
+  "010": "", "016": "FLOWER_", "020": "TREE_", "030": "HOUSE_", "040": "SPAWN_", "050": "DESERT_", "060": "FOREST_", "070": "MALE_", "080": "FEMALE_", "090": "FUNC_", "100": "CRE_",
+};
+export function sheetOf(look: string): string | undefined {
+  const [, kind, group, number] = /^\d(\d{3})(\d{3})(\d{6})$/.exec(look) ?? [];
+  if (!kind || !group || !(kind in KINDS) || !(group in GROUPS)) return undefined;
+  return `${KINDS[kind]}${GROUPS[group]}${number}`;
+}
+export const portraitOf = (look: string): string | undefined => {
+  const name = sheetOf(look);
+  return name && `/art/icons/${name}.jpg`;
+};

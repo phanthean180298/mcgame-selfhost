@@ -1,0 +1,30 @@
+import "../../client-demo/fonts/nunito.css";
+import "./ui/style.css";
+import { showHeroes } from "./ui/heroes.ts";
+import { showPlace } from "./ui/hud.ts";
+import { signInForm } from "./ui/signIn.ts";
+import { Session } from "./game/session.ts";
+import { Scene } from "./world/scene.ts";
+
+const host = document.querySelector<HTMLElement>("#world")!;
+const ui = document.querySelector<HTMLElement>("#ui")!;
+const scene = new Scene();
+/** The graphics start while the player types. */
+const started = scene.start(host);
+
+signInForm(ui, async (user, pass) => {
+  const session = await Session.signIn(user, pass);
+  scene.session = session;
+  showHeroes(ui, session.heroes, async (hero) => {
+    await started;
+    const place = showPlace(ui, hero);
+    scene.onMap = place.map;
+    scene.onError = (error) => place.tell(error instanceof Error ? error.message : String(error));
+    scene.onLost = () => place.stop("Mất kết nối với máy chủ. Hãy tải lại trang.");
+    await session.enter(hero, scene);
+  });
+});
+started.catch((error: unknown) => {
+  console.error(error);
+  ui.textContent = "Trình duyệt này không mở được đồ họa WebGL 2.";
+});

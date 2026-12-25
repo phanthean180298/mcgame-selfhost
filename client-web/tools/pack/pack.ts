@@ -1,0 +1,155 @@
+/**
+ * Prepares the original pictures for the graphics card, once, before the game runs. Writes outside the project folder, and nothing of it goes into git.
+ * `pnpm pictures` does everything that is missing; `pnpm pictures map 3` does one map with all that stands on it; add --again to redo files.
+ */
+import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { deflateSync, inflateSync } from "node:zlib";
+import { chromium, type Page } from "@playwright/test";
+import { Animation } from "../../../client-demo/tools/original/movies.ts";
+import { numbersOf, readMovie, type Read } from "./movie.ts";
+import { PICTURES } from "../../folders.ts";
+import { fileOf, original, pathOf, rowsOf, type Row } from "./names.ts";
+import { layOut } from "./sheet.ts";
+
+const OUT = join(PICTURES, "art");
+const MOST = 2048;
+const MOST_PAGES = 6;
+const PLAYERS = ["2050070", "2050080"].flatMap((kind) => Array.from({ length: 12 }, (_, index) => `${kind}${String(index + 1).padStart(6, "0")}`));
+const save = (name: string, data: string | Buffer): void => {
+  mkdirSync(dirname(join(OUT, name)), { recursive: true });
+  writeFileSync(join(OUT, name), data);
+};
+/** Shares the bytes with the original file where the disk can do that, so unchanged pictures take no extra room. */
+const share = (name: string, from: string): void => {
+  mkdirSync(dirname(join(OUT, name)), { recursive: true });
+  copyFileSync(from, join(OUT, name), constants.COPYFILE_FICLONE);
+};
+const bare = (path: string): string => path.replace(/\.\w+$/, "");
+
+async function drawPages(page: Page, pictures: readonly { url: string; width: number; height: number }[]): Promise<{ readonly spots: ReturnType<typeof layOut>["spots"]; readonly files: readonly Buffer[] }> {
+  const { spots, pages } = layOut(pictures.map(({ width, height }) => ({ width: Math.ceil(width), height: Math.ceil(height) })), MOST);
+  const made = await page.evaluate(async ({ pictures, spots, pages }) => {
+    const canvases = pages.map(([width, height]) => Object.assign(document.createElement("canvas"), { width, height }));
+    await Promise.all(pictures.map(async ({ url, width, height }, index) => {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const { page, x, y } = spots[index]!;
+      canvases[page]!.getContext("2d")!.drawImage(image, x, y, width, height);
+    }));
+    return Promise.all(canvases.map(async (canvas) => {
+      const blob = await new Promise<Blob>((done, fail) => canvas.toBlob((made) => (made ? done(made) : fail(new Error("no picture"))), "image/webp", 1));
+      const reader = new FileReader();
+      await new Promise((done) => { reader.onload = done; reader.readAsDataURL(blob); });
+      return (reader.result as string).split(",")[1]!;
+    }));
+  }, { pictures: [...pictures], spots: [...spots], pages: pages.map(([width, height]) => [width, height] as const) });
+  return { spots, files: made.map((text) => Buffer.from(text, "base64")) };
+}
+
+/** A few costumes hold so many large pictures that they would fill the memory of the graphics card: those are packed at half size. */
+function shrink(read: Read): Read {
+  const dots = read.pictures.reduce((sum, { width, height }) => sum + width * height, 0);
+  if (dots < MOST * MOST * MOST_PAGES) return read;
+  return {
+    ...read,
+    pictures: read.pictures.map((picture) => ({ ...picture, width: Math.ceil(picture.width / 2), height: Math.ceil(picture.height / 2) })),
+    frames: read.frames.map((frame) => frame.map(([id, a, b, c, d, tx, ty, alpha]) => [id, a * 2, b * 2, c * 2, d * 2, tx, ty, alpha] as const)),
+  };
+}
+
+async function packSheet(page: Page, code: string, again: boolean): Promise<"made" | "kept" | "missing"> {
+  const path = pathOf(code);
+  if (!path?.endsWith(".swf")) return "missing";
+  const name = `sheets/${bare(path)}`;
+  if (!again && existsSync(join(OUT, `${name}.json`))) return "kept";
+  const file = original(`resource/${path}`);
+  if (!file) return "missing";
+  const read = shrink(readMovie(file));
+  const { spots, files } = await drawPages(page, read.pictures);
+  const at = new Map(read.pictures.map(({ id }, index) => [id, index]));
+  files.forEach((data, index) => save(`${name}.${index}.webp`, data));
+  save(`${name}.json`, JSON.stringify({
+    rate: read.rate,
+    foot: read.foot,
+    head: read.head,
+    pages: files.length,
+    parts: read.parts,
+    pictures: read.pictures.map(({ width, height }, index) => [spots[index]!.page, spots[index]!.x, spots[index]!.y, Math.ceil(width), Math.ceil(height)]),
+    frames: read.frames.map((frame) => frame.map(([id, ...rest]) => [at.get(id), ...rest])),
+  }));
+  return "made";
+}
+
+/** The ground a player can walk on: one bit for each dot, already stored that way in the original. */
+function walkable(path: string): { readonly width: number; readonly height: number; readonly bits: Buffer } | undefined {
+  const file = original(`resource/${path}/MAP_HIT_NEW.swf`);
+  if (!file) return undefined;
+  const animation = new Animation(file);
+  const { library, movie } = animation;
+  const numbers = numbersOf(animation);
+  for (const tag of movie.tags) {
+    if (tag.code !== 87) continue;
+    const packed = library.binary(tag.body.readUInt16LE(0));
+    const bits = packed[0] === 0x78 ? inflateSync(packed) : packed;
+    /** The original keeps whole numbers only, so a width of 2628.85 means rows of 2628 dots. */
+    return { width: Math.floor(numbers.get("width") ?? 0), height: Math.ceil(numbers.get("height") ?? 0), bits };
+  }
+  return undefined;
+}
+
+function packMap(row: Row, again: boolean): "made" | "kept" | "missing" {
+  const name = `maps/${row.id}`;
+  if (!again && existsSync(join(OUT, `${name}.json`))) return "kept";
+  const path = pathOf(row.resCode ?? "");
+  const picture = path && fileOf(`resource/${path}/MAP_0_0.jpg`);
+  if (!picture) return "missing";
+  const ground = walkable(path);
+  const [width, height] = [Number(row.width), Number(row.height)];
+  if (ground && Math.abs(ground.bits.length - (ground.width * ground.height) / 8) > 8) console.warn(`map ${row.id}: ${ground.bits.length} bytes of ground for ${ground.width} x ${ground.height}`);
+  share(`${name}.jpg`, picture);
+  if (ground) save(`${name}.bin`, deflateSync(ground.bits));
+  const things = rowsOf("TBL_SCENEITEM_INSTANCE").filter(({ posMapId }) => posMapId === row.id).map((item) => {
+    const kind = rowsOf("TBL_SCENEITEM_TEMPLATE").find(({ id }) => id === item.tid);
+    return { id: Number(item.id), name: item.name, kind: Number(kind?.kind), x: Number(item.posX), y: Number(item.posY), layer: Number(item.layer), sheet: sheetName(kind?.resCode) };
+  });
+  save(`${name}.json`, JSON.stringify({ id: Number(row.id), name: row.name, width, height, ground: ground && [ground.width, ground.height], things }));
+  return "made";
+}
+const sheetName = (code: string | undefined): string | undefined => {
+  const path = code && pathOf(code);
+  return path ? bare(path) : undefined;
+};
+
+export async function pack(args: readonly string[]): Promise<void> {
+  const again = args.includes("--again");
+  const only = args[0] === "map" ? args[1] : undefined;
+  const maps = rowsOf("TBL_MAP").filter(({ id }) => !only || id === only);
+  const ids = new Set(maps.map(({ id }) => id));
+  const things = new Set(rowsOf("TBL_SCENEITEM_INSTANCE").filter(({ posMapId }) => ids.has(posMapId!)).map(({ tid }) => tid));
+  const codes = new Set([
+    ...PLAYERS,
+    ...rowsOf("TBL_NPC").filter(({ posMapId }) => !only || ids.has(posMapId!)).map(({ resCode }) => resCode!),
+    ...rowsOf("TBL_SCENEITEM_TEMPLATE").filter(({ id }) => things.has(id)).map(({ resCode }) => resCode!),
+    ...(only ? [] : rowsOf("TBL_CREATURE").map(({ resCode }) => resCode!)),
+  ]);
+  const count = { made: 0, kept: 0, missing: 0, failed: 0 };
+  const tell = (name: string, error: unknown): void => { count.failed++; console.error(`${name}: ${(error as Error).message.split("\n")[0]}`); };
+  for (const row of maps) try { count[packMap(row, again)]++; } catch (error) { tell(`map ${row.id}`, error); }
+  console.log("maps", JSON.stringify(count));
+  const browser = await chromium.launch({ channel: "chrome" });
+  const queue = [...codes];
+  await Promise.all(Array.from({ length: 1 }, async () => {
+    const page = await browser.newPage();
+    for (let code = queue.pop(); code; code = queue.pop()) try { count[await packSheet(page, code, again)]++; } catch (error) { tell(code, error); }
+  }));
+  await browser.close();
+  const portraits = [...new Set([...codes].map((code) => pathOf(code.replace(/^2/, "3"))))].filter((path) => path?.endsWith(".jpg"));
+  for (const path of portraits) {
+    const picture = fileOf(`icon/${path}`);
+    if (picture) share(`icons/${path}`, picture);
+  }
+  const has = existsSync(join(OUT, "maps")) ? readdirSync(join(OUT, "maps")).filter((name) => name.endsWith(".json")).length : 0;
+  console.log("all", JSON.stringify(count), "maps ready", has);
+}
