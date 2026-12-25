@@ -186,7 +186,9 @@ func (c *Connection) OnUnknownCommandMessage(timestamp uint32, cmd *rtmpmsg.Comm
 			if shouldSuppressDispatchError(err) {
 				return nil
 			}
-			notifyConnectionError(c.SendCallback, c.GetSession(), PublicMessage(err))
+			if !pkgerrors.Is(err, pkgerrors.ErrMethodNotFound) {
+				notifyConnectionError(c.SendCallback, c.GetSession(), PublicMessage(err))
+			}
 			c.logger.Error("RPC dispatch error",
 				zap.Uint32("conn_id", c.ID),
 				zap.String("method", cmd.CommandName),
