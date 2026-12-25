@@ -327,7 +327,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 35 | T.phú pet | `PetTalentPanel` | có | trống | chưa làm |
 | 58 | Hồn pet | `PRSPanel` | có | trống | chưa làm |
 | 71 | Linh thạch | `PetStonePanel` | có | trống | chưa làm |
-| 75 | Điêu khắc | `PetPVESystem` | có | trống | chưa làm |
+| 75 | Điêu khắc | `PetPVESystem` | có | thread kiểm tra trang bị | đang làm |
 | 43 | R.luyện | `TrialsPassMainPanel` | gần đủ, thiếu `trialsTimerAward` | trống | chưa làm |
 | 48 | Phụ bản | `AutoTaskPanel` | gần đủ, thiếu `autoTaskSweepSure`, `autoTaskSweepCancel` | trống | chưa làm |
 | 9 | Sự kiện mới | `NewServerActPanel` | thiếu `getActAwardInfo`, `takeActRankAward`, `takeSectionAward` | thread kiểm tra chế tạo | chờ phần máy chủ |
