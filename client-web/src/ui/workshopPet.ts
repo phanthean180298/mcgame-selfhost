@@ -6,6 +6,7 @@ import { label, numbers, sample, type Bench, type Page } from "./bench.ts";
 import { number } from "./data.ts";
 import { at } from "./original.ts";
 import { middle, starWork, toolsOf, worksPage, type Draw, type GearPlace } from "./workshopParts.ts";
+import { sublimeWorks } from "./workshopSublime.ts";
 
 const WORKS = ["Thăng tinh", "Thăng cấp", "Đổi màu", "Đổi khóa", "Tái thiết lập thuộc tính", "Th.hoa TB Pet", "Đổi khắc chế"];
 const COLORS = ["trắng", "lục", "lam", "tím", "cam"];
@@ -75,6 +76,7 @@ export function petPage(bench: Bench, narrow: boolean): Page {
       label("Trang bị gốc", 43, 152, 94), gearPlace(chosen, 73, 175), ...places(171, 268, 175), middle(silver, 236, "soft"),
       at(bench.action("Đổi", "main", cost !== undefined && !problem, () => bench.run(async () => { rolled = { what, gear: piece!.id, news: await pets.roll(what, piece!.id, thing!.id) }; })), 155, 284, 60)];
   };
-  const page: Page = worksPage(bench, narrow, WORKS, { "Thăng tinh": stars, "Thăng cấp": drawLevel, "Đổi màu": drawColor, "Đổi khóa": drawRoll("bind"), "Tái thiết lập thuộc tính": drawRoll("reroll") }, own);
+  const sublime = sublimeWorks(bench, draw, gearPlace, true);
+  const page: Page = worksPage(bench, narrow, WORKS, { "Thăng tinh": stars, "Thăng cấp": drawLevel, "Đổi màu": drawColor, "Đổi khóa": drawRoll("bind"), "Tái thiết lập thuộc tính": drawRoll("reroll"), "Th.hoa TB Pet": sublime.raise, "Đổi khắc chế": sublime.turn }, own);
   return page;
 }

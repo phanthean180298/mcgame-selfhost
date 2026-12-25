@@ -6,6 +6,8 @@ import { itemRow, number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { at, tick } from "./original.ts";
 import { middle, starWork, toolsOf, worksPage } from "./workshopParts.ts";
+import { refitWorks } from "./workshopRefit.ts";
+import { sublimeWorks } from "./workshopSublime.ts";
 
 const WORKS = ["Đục lỗ", "Thăng cấp", "Chữ ký", "Đổi ng.tố", "Đổi l.hồn", "Đổi khóa", "Phân giải", "Đổi chất lượng", "Thăng tinh", "Khảm nạm", "Thăng Hoa T.Bị", "Đổi khắc chế"];
 
@@ -120,6 +122,7 @@ export function gearPage(bench: Bench, narrow: boolean): Page {
       at(bench.action("Đổi", "main", piece !== undefined && !problem && thing !== undefined && thing.count >= stones, press), 155, 284, 60)];
   }
 
-  const page: Page = worksPage(bench, narrow, WORKS, { "Đục lỗ": drawHole, "Thăng tinh": starWork(bench, draw, "star", gearPlace), "Khảm nạm": drawGems, "Đổi l.hồn": drawSoul }, own);
+  const sublime = sublimeWorks(bench, draw, gearPlace, false);
+  const page: Page = worksPage(bench, narrow, WORKS, { "Đục lỗ": drawHole, "Thăng tinh": starWork(bench, draw, "star", gearPlace), "Khảm nạm": drawGems, "Đổi l.hồn": drawSoul, ...refitWorks(bench, draw, gearPlace), "Thăng Hoa T.Bị": sublime.raise, "Đổi khắc chế": sublime.turn }, own);
   return page;
 }

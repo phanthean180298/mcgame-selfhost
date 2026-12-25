@@ -4,6 +4,7 @@ import { dict, type Dict } from "./battle.ts";
 import type { Charge, MagicRow } from "./workshopMagic.ts";
 import type { LifeBook } from "./lifeSkill.ts";
 import type { PetRow } from "./workshopPet.ts";
+import type { RefitRow, SublimeRow } from "./workshopRefit.ts";
 import type { FeatherRow, FormulaRow, WingRow } from "./workshopWing.ts";
 import { Places, type Owned, type Things } from "./items.ts";
 
@@ -12,7 +13,8 @@ export type Recipe = readonly [id: number, name: string, type: number, level: nu
 /** How many holes a piece can have, and whether its kind comes with a soul. */
 export type GearRow = readonly [holes: number, soul: 0 | 1];
 export type GemRow = readonly [next: number, gold: number];
-export type GuideName = "star" | "gem" | "mix" | "grow" | "hole" | "soul" | "petStar" | "petLevel" | "petColor" | "petBind" | "magicLevel" | "magicApart" | "magicRepair" | "magicRefine" | "magicSkill" | "magicMove" | "magicReset" | "magicRank" | WingGuide;
+export type GuideName = "star" | "gem" | "mix" | "grow" | "hole" | "soul" | "petStar" | "petLevel" | "petColor" | "petBind" | "magicLevel" | "magicApart" | "magicRepair" | "magicRefine" | "magicSkill" | "magicMove" | "magicReset" | "magicRank" | WingGuide | RefitGuide;
+export type RefitGuide = "level" | "quality" | "name" | "element" | "bind" | "apart" | "sublime" | "sublimeElement" | "petSublime" | "petElement";
 export type WingGuide = "wingJoin" | "wingRoll" | "wingBind" | "wingHole" | "wingStar" | "featherUp" | "featherSet" | "featherMix";
 export interface Craft {
   readonly recipes: readonly Recipe[];
@@ -24,6 +26,9 @@ export interface Craft {
   readonly wings: Readonly<Record<string, WingRow>>;
   readonly feathers: Readonly<Record<string, FeatherRow>>;
   readonly formulas: Readonly<Record<string, FormulaRow>>;
+  readonly refits: Readonly<Record<string, RefitRow>>;
+  /** By level, from the first. */
+  readonly sublime: { readonly gear: readonly SublimeRow[]; readonly pet: readonly SublimeRow[] };
   readonly life: LifeBook;
   readonly guides: Readonly<Record<GuideName, string>>;
 }

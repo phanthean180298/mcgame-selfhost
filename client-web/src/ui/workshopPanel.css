@@ -48,3 +48,5 @@
 .work-refined[data-quality="purple"] { color: #e2a2ff; }
 .work-refined[data-quality="orange"] { color: #ffb45c; }
 .work-result { display: block; width: 100%; padding: 4px 8px; text-align: left; }
+.work-levels { display: flex; justify-content: center; gap: 14px; }
+.work-elements { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 10px; }

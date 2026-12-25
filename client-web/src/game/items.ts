@@ -4,6 +4,8 @@ import { dict, listOf } from "./battle.ts";
 
 /** One number an item adds, such as 1257 life. */
 export type Bonus = readonly [prop: number, amount: number];
+/** The state of sublimation: its level, what failed tries added to the next chance, and the element it works against (0 for none). */
+export interface Sublimed { readonly level: number; readonly bonus: number; readonly element: number }
 export interface Owned {
   readonly id: number;
   readonly equipment: boolean;
@@ -29,6 +31,7 @@ export interface Owned {
   readonly element?: number;
   readonly endure?: readonly [left: number, most: number];
   readonly maker?: string;
+  readonly sublime?: Sublimed;
   /** When it is gone, in milliseconds. */
   readonly until?: number;
 }
@@ -42,18 +45,27 @@ const MAINS = [["mainProp1", "mainPropNum1"], ["mainProp2", "mainPropNum2"]] as 
 const HOLES = Array.from({ length: 10 }, (_, index) => `t${index + 1}`);
 const BONUSES = [...MAINS, ["prop1", "propNum1"], ["prop2", "propNum2"]] as const;
 
+/** The server keeps this state as JSON text. */
+export function sublimedOf(text: Value | undefined): Sublimed | undefined {
+  if (typeof text !== "string" || !text.startsWith("{")) return undefined;
+  try {
+    const { sublimeId, sublimeAdd, sublimeElement } = JSON.parse(text) as Readonly<Record<string, unknown>>;
+    return { level: Number(sublimeId) || 0, bonus: Number(sublimeAdd) || 0, element: Number(sublimeElement) || 0 };
+  } catch { return undefined; }
+}
 export function ownedOf(value: Value): Owned {
   const about = dict(value);
   const count = (key: string): number => Number(about[key] ?? 0) || 0;
   const pairs = (names: readonly (readonly [string, string])[]): readonly Bonus[] => names.map(([prop, amount]) => [count(prop), count(amount)] as const).filter(([prop, amount]) => prop > 0 && amount > 0);
   const fixed = pairs(FIXED);
   const equipment = count("type") === EQUIPMENT_TABLE;
+  const sublime = equipment ? sublimedOf(about.flag) : undefined;
   return {
     id: count("id"), equipment, template: count("tid"), place: count("sid"), count: count("stackNum") || 1,
     color: Math.max(0, count("color")), stars: count("upgradeNum"), prefix: Math.max(0, count("preNameType")), bound: about.binded === true || count("binded") > 0,
     bonuses: pairs(BONUSES), ...(fixed.length > 0 ? { fixed } : {}),
     ...(equipment ? { mains: pairs(MAINS).length, gems: HOLES.map((hole) => Number(about[hole] ?? -1)).filter((gem) => gem >= 0), element: count("element"), endure: [count("endureLeft"), count("endureMax")] as const } : {}),
-    ...(about.maker ? { maker: String(about.maker) } : {}), ...(count("t") > 0 ? { until: count("t") } : {}),
+    ...(sublime ? { sublime } : {}), ...(about.maker ? { maker: String(about.maker) } : {}), ...(count("t") > 0 ? { until: count("t") } : {}),
     ...(count("activeProp") > 0 ? { soul: [count("activeProp"), count("activePropNum")] as const } : {}),
   };
 }

@@ -14,13 +14,14 @@ Mở bằng nút "Chế tạo" ở menu phải. Bố cục theo bảng gốc `Eq
 | `src/game/workshopPet.ts`, `src/ui/workshopPet.ts` | Giá, lệnh và trang T.bị pet |
 | `src/game/workshopMagic.ts`, `src/ui/workshopMagic.ts`, `workshopRefine.ts` | Giá, điều kiện, lệnh và trang Thần khí; tẩy luyện ở file riêng |
 | `src/game/workshopWing.ts`, `src/ui/workshopWing.ts`, `workshopFeather.ts` | Giá, điều kiện, lệnh và trang Cánh; lông vũ ở file riêng |
+| `src/game/workshopRefit.ts`, `src/ui/workshopRefit.ts`, `workshopSublime.ts` | Các việc Cải tạo còn lại; thăng hoa và đổi khắc chế dùng chung cho người và pet |
 | `src/ui/workshopMake.ts`, `workshopMix.ts`, `workshopGear.ts` | Chế đồ; hợp nguyên liệu và thăng ngọc; cải tạo |
 
 ## Đã có
 
-Chế đồ, hợp nguyên liệu, thăng bảo thạch, đục lỗ, thăng tinh, khảm và tháo ngọc, đổi linh hồn.
+Chế đồ, hợp nguyên liệu, thăng bảo thạch, đục lỗ, thăng tinh, khảm và tháo ngọc, đổi linh hồn, thăng cấp, đổi chất lượng, chữ ký, đổi nguyên tố, đổi khóa, phân giải, thăng hoa, đổi khắc chế.
 
-T.bị pet: thăng tinh, thăng cấp, đổi màu, đổi khóa, tái thiết lập thuộc tính.
+T.bị pet: thăng tinh, thăng cấp, đổi màu, đổi khóa, tái thiết lập thuộc tính, thăng hoa, đổi khắc chế.
 
 Thần khí: thăng cấp, phân giải (cả túi thần khí phụ), sửa chữa, tẩy luyện, tái thiết kỹ năng, chuyển thuộc tính, tái lập thuộc tính, tăng vòng.
 
@@ -30,7 +31,7 @@ Kỹ năng sống (nút "Sản xuất" ở menu phải, `src/game/lifeSkill.ts`,
 
 ## Chưa có
 
-Thăng cấp cánh (Linh Vũ, đổi hình dạng): server cũng chưa có `newWingAdvanced`, `changeWingRes`, `buyCritItem`. Trong T.bị pet: thăng hoa, đổi khắc chế. Trong Cải tạo: thăng cấp, chữ ký, đổi nguyên tố, đổi khóa, phân giải, đổi chất lượng, thăng hoa, đổi khắc chế. Các mục này hiện mờ và báo "chưa có trong bản mới".
+Thăng cấp cánh (Linh Vũ, đổi hình dạng): server cũng chưa có `newWingAdvanced`, `changeWingRes`, `buyCritItem`. Mục này hiện mờ và báo "chưa có trong bản mới".
 
 ## Cần nhớ
 
@@ -51,7 +52,10 @@ Thăng cấp cánh (Linh Vũ, đổi hình dạng): server cũng chưa có `newW
 - `wingJoin` chỉ trả đúng/sai: nếu sai mà cánh phụ còn đủ thì là server từ chối, nếu cánh phụ mất thì là dung hợp thất bại.
 - `newCook` và `newMedicine` trả `true` hoặc `null`, client đọc cả hai thành rỗng. Thành công được nhận ra nhờ `onUpdateLifeDex` mà server gửi trước câu trả lời.
 - Nguyên liệu khóa làm thành phẩm khóa. "Tự đặt" chỉ lấy ô không khóa khi cả ba nguyên liệu đều có ô không khóa.
+- Giá và điều kiện trong `src/game/workshopRefit.ts` chép từ `internal/application/item/refine.go`, `sublimation.go` và các handler `change_*.go`, `resolve.go`. Vật liệu cấp 4 chỉ dùng để thăng cấp đồ tím; cấp 6 cần trang bị (bản sau khi thăng) từ cấp 61.
+- Đổi chất lượng, nguyên tố, khóa: server thu phí ngay khi quay, người chơi chỉ chọn nhận hay bỏ kết quả.
+- Thăng hoa: thiếu Bụi Vô Hạn thì không mua tự động vì chưa biết giá gốc. Đổi khắc chế: thiếu Bụi Ma Pháp thì hỏi trước rồi trả 5 vàng qua `onValidateRestrain`.
 
 ## Kiểm tra
 
-Test nhỏ `tests/workshop.test.ts`, `tests/workshopPet.test.ts`, `tests/workshopMagic.test.ts`, `tests/workshopWing.test.ts` và xem hình bảng với dữ liệu giả, máy tính và điện thoại. Chưa thử với server trong game.
+Test nhỏ `tests/workshop.test.ts`, `tests/workshopPet.test.ts`, `tests/workshopMagic.test.ts`, `tests/workshopWing.test.ts`, `tests/workshopRefit.test.ts` và xem hình bảng với dữ liệu giả, máy tính và điện thoại. Chưa thử với server trong game.
