@@ -131,3 +131,16 @@ Các nhóm trong 183 tên cần quyết định hoặc đối chiếu:
 4. Trang trong bảng đã có: Tủ đồ, Hồn Khí, danh hiệu, Ma Hồn, Hôn nhân, Kết bái, xe hàng, 6 ô Thiết lập.
 5. Các nút sự kiện còn lại, và 5 sự kiện đang bật mà bị giấu.
 6. Chơi thử thật: Chế tạo, Nhóm, Bang, Giao lưu, Trang Viên, đánh nhóm, đánh với người, hồi sinh, trùm trên bản đồ.
+
+## Ai làm phần còn thiếu (chia lúc 17:15 ngày 25/12)
+
+| Luồng | Phần |
+|---|---|
+| client | Kính Hỷ, VIP, xem người chơi khác, Tủ đồ, danh hiệu, Ma Hồn |
+| vật phẩm | kho, thư, giao dịch |
+| chế tạo | đấu giá, cả phần máy chủ |
+| trận đánh | túi cứu thương, cài đặt trận, xem trận, mời đấu |
+| bảng NPC | sự kiện 24, 38, 41, 44, 55; kết hôn, kết bái |
+| các bảng | Hằng ngày, Thành tựu, PK, Đấu Pet, Bay/Xuống, tìm nhóm, Thiết lập, các tab của Cách chơi và Trợ giúp |
+
+Nút sự kiện khác: theo bảng trong [client-web.md](client-web.md). Chỉ nút 56 (Lợi tức mua sắm) chưa có người làm, đang chờ phần máy chủ. Hồn Khí và xe hàng cũng chưa có người nhận.
