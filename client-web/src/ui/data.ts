@@ -8,8 +8,8 @@ export type Thing = readonly [name: string, count: number, icon: string, kind: n
 export type QuestRow = readonly [name: string, info: string, start: string, complete: string, exp: number, money: number, needs: readonly Thing[], gifts: readonly Thing[]];
 export interface Roads { readonly ways: Ways; readonly names: Readonly<Record<string, string>>; readonly hunts: Readonly<Record<string, readonly number[]>> }
 
-/** Bonuses of equipment stand with the item itself, so only what never changes is here. */
-export type ItemRow = readonly [name: string, icon: string, info: string, level: number, color: number, classes: readonly number[]];
+/** Bonuses of equipment stand with the item itself, so only what never changes is here. A thing is used from the bag when its use is 1 or 3, and on a pet when it is 2 or 3. */
+export type ItemRow = readonly [name: string, icon: string, info: string, level: number, color: number, classes: readonly number[], use: number, type: number];
 
 const files = new Map<string, Promise<unknown>>();
 /** Every data file is read once. A failed one is asked for again next time. */

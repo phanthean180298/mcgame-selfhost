@@ -170,7 +170,7 @@ function packItems(): readonly string[] {
       if (picture) pictures.add(picture);
       const words = plain((row.info || row.description || "").replace(/\\?\\r/g, "\n")).replace(/\s*\n\s*/g, "\n");
       const classes = (row.reqClass ?? "").split("|").filter(Boolean).map(Number);
-      files.set(file, { ...files.get(file), [row.id!]: [(row.name ?? "").trim(), picture, words, Number(row.reqLevel) || 0, Number(row.color) || 0, classes] });
+      files.set(file, { ...files.get(file), [row.id!]: [(row.name ?? "").trim(), picture, words, Number(row.reqLevel) || 0, Number(row.color) || 0, classes, Number(row.useType) || 0, Number(row.type) || 0] });
     }
     for (const [file, items] of files) save(`data/items/${letter}${file}.json`, JSON.stringify(items));
   }

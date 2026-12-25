@@ -15,7 +15,7 @@ const PERCENT = new Set([24, 25]);
 
 export interface Seen { readonly thing: Owned; readonly row: ItemRow; readonly item: Item }
 export async function see(thing: Owned): Promise<Seen> {
-  const row = (await itemRow(thing.equipment, thing.template)) ?? [`Vật phẩm ${thing.template}`, "", "", 0, 0, []] as const;
+  const row = (await itemRow(thing.equipment, thing.template)) ?? [`Vật phẩm ${thing.template}`, "", "", 0, 0, [], 0, 0] as const;
   const color = thing.equipment ? thing.color : Math.max(0, row[4]);
   const name = `${thing.equipment ? PREFIXES[thing.prefix] ?? "" : ""}${row[0]}${thing.stars > 0 ? ` +${thing.stars}` : ""}`;
   return { thing, row, item: { name, picture: row[1] && `/art/icons/${row[1]}`, quality: QUALITIES[color] ?? "common", count: thing.count } };
