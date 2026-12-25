@@ -12,6 +12,7 @@
 //	5 = Thần (Spirit)       → PropSpirit (23)
 //
 // The locked line of a bound piece (bindMainPropNum) is a percentage of its main line, as the item tip shows it.
+// Each level 5 gem, the highest there is, also gives 1% max HP (Language.EQUIPTFUNCPANEL_S[39]).
 // The tip does not say if the stars count in it, so it is taken from the line without stars.
 package item
 
@@ -25,6 +26,12 @@ import (
 	domainmw "mcgame-server/internal/domain/magicweapon"
 
 	"go.uber.org/zap"
+)
+
+const (
+	gemItemType     = 503
+	topGemLevel     = 5
+	topGemHPPercent = 1
 )
 
 func (s *Service) AggregateEquipmentStats(ctx context.Context, charID int64) character.EquipmentStatBonuses {
@@ -182,6 +189,9 @@ func (s *Service) aggregateGemStats(eq *domainitem.Item, bonuses *character.Equi
 			continue
 		}
 		bonuses.AddGem(int(gemTpl.PropType), gemTpl.ProplNum)
+		if int(gemTpl.Type) == gemItemType && int(gemTpl.ItemLevel) >= topGemLevel {
+			bonuses.AddPercent(character.PropMaxHP, topGemHPPercent)
+		}
 	}
 }
 
