@@ -62,6 +62,8 @@ Commit `56a73d7` (pet thread) reads penetration, death immunity, fractions and a
 
 ## Peak characters
 
+**Do not run `peakchar -build` or `-parts` without asking Phan (25 December).** Phan plays PeakChienBinh (peak1), which was given 1 billion of each of the 72 currencies; `-build` deletes the characters of all three accounts. `-fight` only reads.
+
 `cmd/peakchar` deletes and rebuilds one level 160 character on each of `peak1` to `peak3` (`-build`), prints their sheets (no flag), or shows what each feature adds (`-parts`). The server code computes the stats; the tool only writes levels, items and feature states. It needs the `HOST_RUN_ENV` variables of the Makefile and the accounts must be signed out.
 
 `-parts` changes one feature at a time in the database (about 100 for each character: gear, magic weapons, wings, passives, features, pet), prints every number that moves and puts it back; about 70 seconds. Every one moves a number, except Phóng Thích Năng Lượng, Suy Tiến Trang Trí, Suy Yếu Linh Hồn and Phong Thần Bạo Nộ, which only work in battle. Let it finish: do not pipe it into `head`. If it is cut off, run `-build` again.
