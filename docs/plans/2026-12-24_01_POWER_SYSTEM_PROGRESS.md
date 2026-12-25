@@ -62,6 +62,10 @@ Commit `56a73d7` (pet thread) reads penetration, death immunity, fractions and a
 
 ## Peak characters
 
+**Pet skills changed after the measurements (25 December).** The pet thread gave the peak pets the skills they are born with. According to it Momo lost Tỉnh Thần, Đại Thánh Chí Tôn lost Tỉnh Thần and Cổ Long Chi Hồn Siêu Cấp, and Lôi Lân Ảnh loses Tỉnh Thần at the next restart. The sheets, boss fights and duels in this file are from before that, so they are slightly off; not measured again.
+
+Other threads now check equipment, crafting and pet training, and all items. Stat totals, the damage formula and the fights stay with this file's thread.
+
 **Do not run `peakchar -build` or `-parts` without asking Phan (25 December).** Phan plays PeakChienBinh (peak1), which was given 1 billion of each of the 72 currencies; `-build` deletes the characters of all three accounts. `-fight` only reads.
 
 `cmd/peakchar` deletes and rebuilds one level 160 character on each of `peak1` to `peak3` (`-build`), prints their sheets (no flag), or shows what each feature adds (`-parts`). The server code computes the stats; the tool only writes levels, items and feature states. It needs the `HOST_RUN_ENV` variables of the Makefile and the accounts must be signed out.
