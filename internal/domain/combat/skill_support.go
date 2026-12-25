@@ -89,7 +89,8 @@ func (tp *TurnProcessor) supportAction(actor, target *Participant, sk *skill.Ski
 
 func (tp *TurnProcessor) mend(actor, target *Participant, rule *SkillRule, action *BattleAction) {
 	caster := actor.timedView()
-	amount := shareOf(target.MaxHP, rule.HealHP) + shareOf(actor.MaxMP, rule.HealFromMP)
+	mana := shareOf(target.MaxMP, rule.HealMP) + rule.FixedMP
+	amount := shareOf(target.MaxHP, rule.HealHP) + shareOf(actor.MaxMP, rule.HealFromMP) + rule.FixedHP
 	if rule.HealPower > 0 || rule.Flat > 0 {
 		amount += CalculateHealing(caster, &skill.SkillTemplate{
 			SkillType: skill.SkillTypeHeal, BaseDamage: rule.Flat, Multiplier: rule.HealPower / fullChance,
@@ -100,7 +101,8 @@ func (tp *TurnProcessor) mend(actor, target *Participant, rule *SkillRule, actio
 		target.Heal(amount)
 		action.Damage, action.TargetNewHP = -amount, target.CurrentHP
 	}
-	addState(action, target.refill(shareOf(target.MaxMP, rule.HealMP), rule.HealSP))
+	addState(action, target.refill(mana, rule.HealSP))
+	tp.turnOver(target, rule, action)
 }
 
 func (tp *TurnProcessor) revive(target *Participant, rule *SkillRule) *BattleAction {

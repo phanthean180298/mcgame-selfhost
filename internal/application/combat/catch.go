@@ -1,5 +1,9 @@
 // Open-sourced by BaoLT
 
+// Catching a creature. The original formula is unknown, so the rate is this server's own: it rises
+// with the lost health of the creature. Every point of a trap adds one percentage point and a bait
+// multiplies the rate by its percent, up to the limit.
+
 package combat
 
 import (
@@ -13,6 +17,8 @@ import (
 	"go.uber.org/zap"
 )
 
+const maxCatchRate = 95
+
 type combatCatchHandler struct {
 	service *Service
 }
@@ -21,7 +27,7 @@ func newCombatCatchHandler(service *Service) domaincombat.CatchHandler {
 	return &combatCatchHandler{service: service}
 }
 
-func (h *combatCatchHandler) AttemptCatch(actorID string, creatureEntityID int64, creatureLevel int, currentHP int, maxHP int) domaincombat.CatchResult {
+func (h *combatCatchHandler) AttemptCatch(actorID string, creatureEntityID int64, creatureLevel int, currentHP int, maxHP int, help domaincombat.CatchHelp) domaincombat.CatchResult {
 	if h == nil || h.service == nil || h.service.petService == nil || h.service.charRepo == nil {
 		return domaincombat.CatchResult{}
 	}
@@ -66,7 +72,7 @@ func (h *combatCatchHandler) AttemptCatch(actorID string, creatureEntityID int64
 		return baseResult
 	}
 
-	rate := calculateCatchRate(char.Level, creatureLevel, currentHP, maxHP)
+	rate := helpedCatchRate(calculateCatchRate(char.Level, creatureLevel, currentHP, maxHP), help)
 	baseResult.Rate = rate
 	if rate <= 0 {
 		return baseResult
@@ -118,10 +124,18 @@ func calculateCatchRate(characterLevel int, creatureLevel int, currentHP int, ma
 	if baseRate < 5 {
 		return 5
 	}
-	if baseRate > 95 {
-		return 95
+	if baseRate > maxCatchRate {
+		return maxCatchRate
 	}
 	return baseRate
+}
+
+func helpedCatchRate(rate int, help domaincombat.CatchHelp) int {
+	if rate <= 0 {
+		return rate
+	}
+	helped := (float64(rate) + help.Points) * (1 + help.Percent/percentBase)
+	return min(maxCatchRate, int(math.Round(helped)))
 }
 
 func minCatchRateBonus(delta int) int {

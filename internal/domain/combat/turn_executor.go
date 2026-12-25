@@ -235,44 +235,6 @@ func (tp *TurnProcessor) executeEscape(actor *Participant, queuedLeave bool) []*
 	return actions
 }
 
-func (tp *TurnProcessor) executeItem(actor *Participant, cmd *BattleCommand) []*BattleAction {
-	hpRestored, mpRestored, consumed := 0, 0, false
-	if tp.itemHandler != nil {
-		hpRestored, mpRestored, consumed = tp.itemHandler.ExecuteItemUse(actor.ID, cmd.ItemSlot)
-	}
-
-	if consumed {
-		actor.Heal(hpRestored)
-		actor.CurrentMP += mpRestored
-		if actor.CurrentMP > actor.MaxMP {
-			actor.CurrentMP = actor.MaxMP
-		}
-		tp.logger.Debug("Item used",
-			zap.String("actor_id", actor.ID),
-			zap.Int("item_id", cmd.ItemSlot),
-			zap.Int("hp_restored", hpRestored),
-			zap.Int("mp_restored", mpRestored))
-	}
-
-	action := &BattleAction{
-		Round:          tp.battle.CurrentRound,
-		ActorID:        actor.ID,
-		ActorPosition:  actor.Position,
-		TargetID:       actor.ID,
-		TargetPosition: actor.Position,
-		ActionType:     ActionTypeItem,
-		SkillID:        cmd.ItemSlot,
-	}
-
-	if consumed {
-		action.TargetNewHP = actor.CurrentHP
-		action.TargetNewMP = actor.CurrentMP
-		action.Damage = -hpRestored
-	}
-
-	return []*BattleAction{action}
-}
-
 func (tp *TurnProcessor) executeTimeout(actor *Participant) []*BattleAction {
 	return []*BattleAction{
 		{
@@ -327,7 +289,7 @@ func (tp *TurnProcessor) executeCatch(actor *Participant, cmd *BattleCommand) []
 
 	catchResult := CatchResult{}
 	if tp.catchHandler != nil {
-		catchResult = tp.catchHandler.AttemptCatch(actor.ID, target.EntityID, target.Level, target.CurrentHP, target.MaxHP)
+		catchResult = tp.catchHandler.AttemptCatch(actor.ID, target.EntityID, target.Level, target.CurrentHP, target.MaxHP, actor.catchHelp())
 	}
 
 	if catchResult.Success && catchResult.PetID > 0 {

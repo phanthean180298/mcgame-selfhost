@@ -4,6 +4,7 @@
 package combat
 
 import (
+	"context"
 	appbattle "mcgame-server/internal/application/battle"
 	appchar "mcgame-server/internal/application/character"
 	appcombat "mcgame-server/internal/application/combat"
@@ -102,7 +103,16 @@ func (h *Handler) SetStarInstanceService(svc *appstarinstance.Service) {
 	h.starInstanceService = svc
 }
 
+func (h *Handler) shareCommandHandlers() {
+	if h.battleService == nil || h.itemService == nil || h.combatService == nil {
+		return
+	}
+	items := newBattleItemHandler(context.Background(), h.itemService, h.charService, h.gameData, h.logger)
+	h.battleService.SetCommandHandlers(items, h.combatService.GetCatchHandler())
+}
+
 func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
+	h.shareCommandHandlers()
 	dispatcher.Register("hitNpc", h.HitNpc)
 	dispatcher.Register("clickBoss", h.HitNpc)
 	dispatcher.Register("clickNpc", h.HitNpc)

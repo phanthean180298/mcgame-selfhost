@@ -5,6 +5,8 @@
 // ShareHP and ShareMP are the cost that only the table gives, as a share of the maximum. Creatures do not
 // pay it: at 5 to 90 percent a cast they would soon have no skill left, and the filmed fights show no such end.
 // NeedHP is the share of HP a player or pet must still have to cast, also where the text names the cost.
+// FixedHP and FixedMP are plain amounts, given after no other reckoning. LifeToMana and ManaToLife turn a
+// share of what the target has now into the other, never the last point of HP.
 // RepeatOdds is the chance that the skill is cast once more on the same target for free.
 package combat
 
@@ -47,6 +49,10 @@ type SkillRule struct {
 	HealFromMP float64
 	HealMP     float64
 	HealSP     int
+	FixedHP    int
+	FixedMP    int
+	LifeToMana float64
+	ManaToLife float64
 	Revive     bool
 	BossWeaker bool
 	NeedsGap   bool
@@ -58,7 +64,7 @@ func (r SkillRule) Hurts() bool {
 }
 
 func (r SkillRule) Heals() bool {
-	return r.HealHP > 0 || r.HealPower > 0 || r.HealFromMP > 0 || r.HealMP > 0 || r.HealSP > 0 || r.Revive
+	return r.HealHP > 0 || r.HealPower > 0 || r.HealFromMP > 0 || r.HealMP > 0 || r.HealSP > 0 || r.FixedHP > 0 || r.FixedMP > 0 || r.LifeToMana > 0 || r.ManaToLife > 0 || r.Revive
 }
 
 func (r SkillRule) Empty() bool {

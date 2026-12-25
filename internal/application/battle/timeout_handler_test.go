@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"mcgame-server/internal/domain/combat"
+	"mcgame-server/internal/domain/skill"
 
 	"go.uber.org/zap/zaptest"
 )
@@ -118,4 +119,44 @@ func TestTimeoutHandler_UsesExistingPendingCommandsWhenNoActorsAreMissing(t *tes
 	if !foundAttack {
 		t.Fatalf("result.Actions = %#v, want submitted attack command to be processed", result.Actions)
 	}
+}
+
+type usedItems struct{ taken int }
+
+func (u *usedItems) PrepareItem(string, int) *combat.ItemUse {
+	return &combat.ItemUse{
+		Effect: &combat.SkillInfo{
+			Template: &skill.SkillTemplate{SkillType: skill.SkillTypeHeal}, CombatTarget: combat.TargetTeam,
+			AreaSize: 1, Rule: &combat.SkillRule{FixedHP: 30}, Support: true,
+		},
+		Take: func() bool { u.taken++; return true },
+	}
+}
+
+func TestTimeoutHandler_CarriesOutTheItemOfWhoWasInTime(t *testing.T) {
+	handler, items := NewTimeoutHandler(zaptest.NewLogger(t)), &usedItems{}
+	handler.SetCommandHandlers(items, nil)
+	battle := combat.NewBattle(combat.BattleTypePVE, 1)
+	battle.Start()
+	for id, position := range map[string]int{"1": 10, "2": 11} {
+		p := combat.NewParticipant(id, id, combat.SidePlayer, false)
+		p.EntityType, p.Position, p.MaxHP, p.CurrentHP = combat.ParticipantTypeCharacter, position, 100, 50
+		battle.AddParticipant(p)
+	}
+	enemy := combat.NewParticipant("enemy", "Enemy", combat.SideEnemy, true)
+	enemy.EntityType, enemy.MaxHP, enemy.CurrentHP = combat.ParticipantTypeCreature, 100, 100
+	battle.AddParticipant(enemy)
+	battle.SetPendingCommands(map[string]*combat.BattleCommand{
+		"1": {ActorID: "1", ActionType: combat.ClientActionItem, TargetID: "2", ItemSlot: 5},
+	})
+	result, err := handler.HandleTurnTimeout(context.Background(), battle, "2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, action := range result.Actions {
+		if action.ActionType == combat.ActionTypeItem && action.TargetID == "2" && action.Damage == -30 && items.taken == 1 {
+			return
+		}
+	}
+	t.Fatalf("item not used, taken %d", items.taken)
 }

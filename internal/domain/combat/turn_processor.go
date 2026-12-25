@@ -94,7 +94,7 @@ type SkillGetter interface {
 }
 
 type ItemHandler interface {
-	ExecuteItemUse(actorID string, itemID int) (hpRestored int, mpRestored int, consumed bool)
+	PrepareItem(actorID string, itemID int) *ItemUse
 }
 
 func NewTurnProcessor(battle *Battle, skillGetter SkillGetter) *TurnProcessor {

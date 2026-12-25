@@ -165,7 +165,7 @@ func (h *Handler) BattleUpdateCmd(ctx *rtmp.RPCContext, args []interface{}) (int
 
 	processor := combatdomain.NewTurnProcessor(battle, h.skillAdapter)
 	if h.itemService != nil {
-		processor.SetItemHandler(newBattleItemHandler(ctx.Context, characterID, h.itemService, h.charService, h.gameData, h.logger))
+		processor.SetItemHandler(newBattleItemHandler(ctx.Context, h.itemService, h.charService, h.gameData, h.logger))
 	}
 	if h.combatService != nil {
 		if catchHandler := h.combatService.GetCatchHandler(); catchHandler != nil {

@@ -108,6 +108,16 @@ func (s *Service) SetBattleFinisher(finisher BattleFinisher) {
 	s.battleFinisher = finisher
 }
 
+type commandHandlerSetter interface {
+	SetCommandHandlers(items combat.ItemHandler, catches combat.CatchHandler)
+}
+
+func (s *Service) SetCommandHandlers(items combat.ItemHandler, catches combat.CatchHandler) {
+	if setter, ok := s.timeoutHandler.(commandHandlerSetter); ok {
+		setter.SetCommandHandlers(items, catches)
+	}
+}
+
 func (s *Service) Start(ctx context.Context) {
 	checkTicker := time.NewTicker(s.config.CheckInterval)
 	cleanupTicker := time.NewTicker(s.config.CleanupInterval)

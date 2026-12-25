@@ -9,7 +9,9 @@ import (
 	"strconv"
 
 	appchar "mcgame-server/internal/application/character"
+	appcombat "mcgame-server/internal/application/combat"
 	appitem "mcgame-server/internal/application/item"
+	combatdomain "mcgame-server/internal/domain/combat"
 	"mcgame-server/internal/gamedata"
 
 	"go.uber.org/zap"
@@ -17,7 +19,6 @@ import (
 
 type battleItemHandler struct {
 	ctx         context.Context
-	charID      int64
 	itemService *appitem.Service
 	charService *appchar.Service
 	gameData    *gamedata.Manager
@@ -26,7 +27,6 @@ type battleItemHandler struct {
 
 func newBattleItemHandler(
 	ctx context.Context,
-	charID int64,
 	itemService *appitem.Service,
 	charService *appchar.Service,
 	gameData *gamedata.Manager,
@@ -34,7 +34,6 @@ func newBattleItemHandler(
 ) *battleItemHandler {
 	return &battleItemHandler{
 		ctx:         ctx,
-		charID:      charID,
 		itemService: itemService,
 		charService: charService,
 		gameData:    gameData,
@@ -42,13 +41,13 @@ func newBattleItemHandler(
 	}
 }
 
-func (h *battleItemHandler) ExecuteItemUse(actorID string, itemID int) (int, int, bool) {
+func (h *battleItemHandler) PrepareItem(actorID string, itemID int) *combatdomain.ItemUse {
 	ownerID := h.resolveOwnerID(actorID)
 	if ownerID <= 0 {
 		h.logger.Warn("Battle item use: could not resolve owner",
 			zap.String("actor_id", actorID),
 			zap.Int("item_id", itemID))
-		return 0, 0, false
+		return nil
 	}
 
 	it, err := h.itemService.GetItemByID(h.ctx, ownerID, int64(itemID))
@@ -57,48 +56,43 @@ func (h *battleItemHandler) ExecuteItemUse(actorID string, itemID int) (int, int
 			zap.Int64("owner_id", ownerID),
 			zap.Int("item_id", itemID),
 			zap.Error(err))
-		return 0, 0, false
+		return nil
 	}
 
 	if !it.IsConsumable() {
 		h.logger.Debug("Battle item use: item not consumable",
 			zap.Int("item_id", itemID),
 			zap.Int("template_id", it.TemplateID))
-		return 0, 0, false
+		return nil
 	}
 
 	level, allowed := h.ownerLevel(ownerID, it.TemplateID)
 	if !allowed {
-		return 0, 0, false
+		return nil
 	}
-	hpAmount, mpAmount := appitem.HealAmounts(it.TemplateID, level)
-	if hpAmount == 0 && mpAmount == 0 {
-		h.logger.Debug("Battle item use: no heal effect",
+	effect := appcombat.BattleItemEffect(it.TemplateID, level)
+	if effect == nil {
+		h.logger.Debug("Battle item use: no effect in a battle",
 			zap.Int("item_id", itemID),
 			zap.Int("template_id", it.TemplateID))
-		return 0, 0, false
+		return nil
 	}
-
-	if err := h.itemService.ConsumeItemByID(h.ctx, ownerID, int64(itemID)); err != nil {
-		h.logger.Warn("Battle item use: failed to consume",
+	return &combatdomain.ItemUse{Effect: effect, Take: func() bool {
+		if err := h.itemService.ConsumeItemByID(h.ctx, ownerID, int64(itemID)); err != nil {
+			h.logger.Warn("Battle item use: failed to consume",
+				zap.Int("item_id", itemID),
+				zap.Error(err))
+			return false
+		}
+		h.logger.Info("Battle item used",
+			zap.String("actor_id", actorID),
 			zap.Int("item_id", itemID),
-			zap.Error(err))
-		return 0, 0, false
-	}
-
-	h.logger.Info("Battle item used",
-		zap.String("actor_id", actorID),
-		zap.Int("item_id", itemID),
-		zap.Int("hp_amount", hpAmount),
-		zap.Int("mp_amount", mpAmount))
-
-	return hpAmount, mpAmount, true
+			zap.Int("template_id", it.TemplateID))
+		return true
+	}}
 }
 
 func (h *battleItemHandler) ownerLevel(ownerID int64, templateID int) (int, bool) {
-	if !appitem.IsBattleMedicine(templateID) {
-		return 0, true
-	}
 	if h.charService == nil {
 		return 0, false
 	}

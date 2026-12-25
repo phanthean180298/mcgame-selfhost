@@ -33,10 +33,12 @@ const (
 	PropResistSleep   PropID = 19
 	PropResistPoison  PropID = 20
 	PropResistLight   PropID = 23
+	PropCatchPoints   PropID = 27
 	PropResistRage    PropID = 30
 	PropResistCrit    PropID = 31
 	PropDebuffHit     PropID = 32
 	PropDeathImmune   PropID = 34
+	PropCatchRate     PropID = 39
 	PropConfuseAcc PropID = 52
 	PropStunAcc    PropID = 53
 	PropPoisonAcc  PropID = 54

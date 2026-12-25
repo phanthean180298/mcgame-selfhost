@@ -1,11 +1,23 @@
 // Open-sourced by BaoLT
 
 // Pet battle action handlers for catch, return, and switch operations.
+// CatchHelp is what traps and baits add while their state lasts.
 // CatchHandler interface bridges domain catch logic with application-level pet persistence.
 package combat
 
+import "mcgame-server/internal/domain/stats"
+
 type CatchHandler interface {
-	AttemptCatch(actorID string, creatureEntityID int64, creatureLevel int, currentHP int, maxHP int) CatchResult
+	AttemptCatch(actorID string, creatureEntityID int64, creatureLevel int, currentHP int, maxHP int, help CatchHelp) CatchResult
+}
+
+type CatchHelp struct {
+	Points  float64
+	Percent float64
+}
+
+func (p *Participant) catchHelp() CatchHelp {
+	return CatchHelp{Points: p.timedPoints(stats.PropCatchPoints), Percent: p.timedPoints(stats.PropCatchRate)}
 }
 
 type CatchResult struct {

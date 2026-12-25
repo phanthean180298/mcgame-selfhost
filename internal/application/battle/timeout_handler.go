@@ -2,12 +2,14 @@
 
 // TurnTimeoutHandler processes battles when players fail to submit commands in time.
 // Submits a timeout action and processes the round automatically.
+// The commands the others already gave are carried out as usual, items and catching included.
 // Returns the RoundResult so callers can send battle callbacks.
 package battle
 
 import (
 	"context"
 	"errors"
+	"sync"
 
 	"mcgame-server/internal/domain/combat"
 
@@ -17,6 +19,10 @@ import (
 type TimeoutHandler struct {
 	skillGetter combat.SkillGetter
 	logger      *zap.Logger
+
+	mu      sync.RWMutex
+	items   combat.ItemHandler
+	catches combat.CatchHandler
 }
 
 func NewTimeoutHandler(logger *zap.Logger) *TimeoutHandler {
@@ -25,6 +31,18 @@ func NewTimeoutHandler(logger *zap.Logger) *TimeoutHandler {
 
 func (h *TimeoutHandler) SetSkillGetter(sg combat.SkillGetter) {
 	h.skillGetter = sg
+}
+
+func (h *TimeoutHandler) SetCommandHandlers(items combat.ItemHandler, catches combat.CatchHandler) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.items, h.catches = items, catches
+}
+
+func (h *TimeoutHandler) commandHandlers() (combat.ItemHandler, combat.CatchHandler) {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	return h.items, h.catches
 }
 
 func (h *TimeoutHandler) HandleTurnTimeout(
@@ -40,6 +58,13 @@ func (h *TimeoutHandler) HandleTurnTimeout(
 	}
 
 	processor := combat.NewTurnProcessor(battle, h.skillGetter)
+	items, catches := h.commandHandlers()
+	if items != nil {
+		processor.SetItemHandler(items)
+	}
+	if catches != nil {
+		processor.SetCatchHandler(catches)
+	}
 	for _, command := range battle.GetPendingCommands() {
 		processor.SetCommand(command)
 	}
