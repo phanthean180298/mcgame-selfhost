@@ -6,6 +6,7 @@
 // Defence is weighed against 300 + 5 x level between players and their pets. In fights with monsters it is weighed against
 // the attack of the attacker when that is more, else a defence above a million stops every blow. Both are self-made, not
 // the original's formula; the owner approved the second on 25 December 2026. Between players it ended duels in 1 to 7 rounds.
+// Chain and counter use their whole chance up to 100%: the client names no limit. The strength of the extra blow is self-made.
 // Element advantage cycle (Wuxing): Metal(1)->Wood(4)->Earth(5)->Water(2)->Fire(3)->Metal(1).
 package combat
 
@@ -29,8 +30,7 @@ const (
 	MaxDodgeChance       = 0.5
 	MaxCritChance        = 0.5
 	MaxReduceHurtPercent = 0.75
-	MaxComboChance       = 0.25
-	MaxCounterChance     = 0.30
+	MaxTriggerChance     = 1.0
 	ComboDamageMulti     = 0.6
 	CounterDamageMulti   = 0.5
 	BaseCriticalDamage   = 150
@@ -82,12 +82,12 @@ func CalculateCounterDamage(defender, attacker *Participant) *DamageResult {
 }
 
 func CheckCombo(attacker *Participant) bool {
-	comboChance := clampFloat(float64(attacker.Combo)/100.0, 0, MaxComboChance)
+	comboChance := clampFloat(float64(attacker.Combo)/100.0, 0, MaxTriggerChance)
 	return rand.Float64() < comboChance
 }
 
 func CheckCounter(defender *Participant) bool {
-	counterChance := clampFloat(float64(defender.Counter)/100.0, 0, MaxCounterChance)
+	counterChance := clampFloat(float64(defender.Counter)/100.0, 0, MaxTriggerChance)
 	return rand.Float64() < counterChance
 }
 

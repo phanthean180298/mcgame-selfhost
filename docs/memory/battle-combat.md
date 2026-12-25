@@ -100,9 +100,9 @@ Damage calculation in `internal/domain/combat/damage.go` uses all character comb
 7. **Critical**: `clamp((crit - resiCrit) / 100, 0, 0.5)` -> `damage * (1 + critDmg/100)`
 8. **Variance**: `* [0.9, 1.1]`, floor 1
 
-**Combo**: After primary hit, chance = `min(attacker.Combo / 100, 25%)` for a second strike at 60% damage. Cannot chain.
+**Combo**: After primary hit, chance = `min(attacker.Combo / 100, 100%)` for a second strike at 60% damage. Cannot chain.
 
-**Counter-attack**: After all damage, chance = `min(defender.Counter / 100, 30%)` for defender to strike back at 50% multiplier. Cannot chain.
+**Counter-attack**: After all damage, chance = `min(defender.Counter / 100, 100%)` for defender to strike back at 50% multiplier. Cannot chain.
 
 Participant struct carries 10 additional combat stats from equipment: Counter, Combo, PraDef, PraMagDef, ReduceHurt1, ReduceHurt2, ResiCritical, ResiDefy, EnhPhyHurt, EnhMagicHurt.
 

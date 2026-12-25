@@ -40,3 +40,23 @@ func TestDefenseReduction(t *testing.T) {
 		})
 	}
 }
+
+func TestChainAndCounterUseTheirWholeChance(t *testing.T) {
+	const rolls = 2000
+	chains, counters := 0, 0
+	sure, half := &Participant{Combo: 150, Counter: 100}, &Participant{Combo: 60, Counter: 60}
+	for range rolls {
+		if !CheckCombo(sure) || !CheckCounter(sure) {
+			t.Fatal("a chance of 100 or more must always succeed")
+		}
+		if CheckCombo(half) {
+			chains++
+		}
+		if CheckCounter(half) {
+			counters++
+		}
+	}
+	if chains < rolls/2 || chains > rolls*7/10 || counters < rolls/2 || counters > rolls*7/10 {
+		t.Fatalf("60%% gave %d chains and %d counters in %d rolls", chains, counters, rolls)
+	}
+}

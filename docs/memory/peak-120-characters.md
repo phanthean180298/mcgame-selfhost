@@ -27,6 +27,10 @@ In 40 duels each: counter against hunter 18, counter against knight 17, hunter a
 
 The level 160 characters without their rebirth skills win and lose against the same bosses as before (PeakDanhY alone against Mehdi 1 of 10 in time instead of 3).
 
-## Open: the limits of chain and counter
+## Limits of chain and counter
 
-`MaxComboChance` 25% with one extra hit at 60%, `MaxCounterChance` 30% at 50% (`internal/domain/combat/damage.go`) come from the first commit of this server and have no original source. The client names no limit. Everything above 25 and 30 does nothing today. Raising both limits to 100% changed no result beyond chance, because the extra blow stays one weak blow. Phan decides whether to change the rule. Also not built: the growing damage of Nhịp Đập Trái Tim when it chains.
+Until 2026-12-25 the server stopped chain at 25% and counter at 30%. These limits came from its first commit and had no original source, and the client names none. They were removed and the chance now goes up to 100%. The coordinator decided this on the recommendation of this work; Phan has been asked and has not answered. To go back, revert the commit "fix: chain and counter use their whole chance".
+
+- It holds for bosses too: Mehdi Anh and Mehdi Em have 80 and 80, Rada 30 and 15. 78 creatures were above the chain limit and 34 above the counter limit.
+- The fights above ran with the old limits. The same fights and duels of the level 120 characters without the limits, bosses included, gave Mehdi 9, 4 and 10 of 10 alone and 10 together, and no win against Rada or floor 11. The level 160 characters were not tried without the limits.
+- Still self-made: one extra blow at 60% for chain, 50% for counter. Not built: the growing damage of Nhịp Đập Trái Tim when it chains.
