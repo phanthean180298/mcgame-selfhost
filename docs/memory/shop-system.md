@@ -41,3 +41,9 @@ This keeps immediate shop updates aligned with later `bagSort` results and prese
 - A slot with both a gold price and a point price charges gold. Slots 3072 and 3084 used to charge the bonus points.
 - What a shop pays back is never more than the cheapest silver price of any slot, closed ones included, and is computed again after a reload. A price lowered for a while still lets people buy cheap and sell after it rises; the page warns when a price is below the buy-back price.
 - The columns `amount` and `sale` are read by nobody, so there is no stock and no struck-out old price. VIP slots (99) must keep a gold price: the function refuses 0.
+
+## The price shown is the price paid (2026-12-26)
+
+- `shopPrices(shop)` or `shopPrices([slot, ...])` (at most 500) answers `{goods: {"<slot>": [[kind, amount], ...]}, closed: [slot, ...]}`. Kinds are those of `client-web/src/game/shop.ts`: -1 silver, -2 gold, above zero a special currency. `closed` also holds slots that nobody can buy, such as unknown ids. Shop 99 (VIP) answers empty; it has its own call with prices from the server.
+- `buyAmountItemClient`, `buyItemClient` and `buySystemItemClient` take that price list (price of one piece) as a third argument; a cart line is `[slot, amount, prices]`. An old price is refused before anything is paid: `onRedMsg` "Mua thất bại: giá vừa thay đổi, hãy xem lại giá mới.", the cart answers `{success: false, items: [], message}` with the same text. Without a list the purchase works as before.
+- Code: `internal/application/shop/live_price.go`.

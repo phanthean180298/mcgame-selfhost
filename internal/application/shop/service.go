@@ -21,9 +21,11 @@ import (
 
 // ShopService handles business logic for NPC and system shops.
 type ShopService interface {
-	BuyItem(ctx context.Context, characterID int64, shopSlotID int, amount int) (*BuyResult, error)
-	BuySystemItem(ctx context.Context, characterID int64, shopSlotID int, amount int) (*BuyResult, error)
+	BuyItem(ctx context.Context, characterID int64, shopSlotID int, amount int, shown ...Price) (*BuyResult, error)
+	BuySystemItem(ctx context.Context, characterID int64, shopSlotID int, amount int, shown ...Price) (*BuyResult, error)
 	BuySystemItemMulti(ctx context.Context, characterID int64, purchases []PurchaseRequest) (*BuySystemItemMultiResult, error)
+	LivePricesOf(shopID int) LivePrices
+	LivePrices(slotIDs []int) LivePrices
 	GetVIPShopConfig(ctx context.Context, characterID int64) (*VIPShopConfigResult, error)
 	RefreshVIPShopConfig(ctx context.Context, characterID int64) (*VIPShopConfigResult, error)
 	BuyVIPShopItem(ctx context.Context, characterID int64, shopSlotID int, amount int) (*VIPShopPurchaseResult, error)
@@ -89,7 +91,7 @@ func (s *shopService) SetItemService(svc *item.Service) {
 
 // BuyItem is the main entry point for buying items from NPC shops.
 // It supports basic currencies (Money, Gold) AND special currencies via PType1/PType2.
-func (s *shopService) BuyItem(ctx context.Context, characterID int64, shopSlotID int, amount int) (result *BuyResult, err error) {
+func (s *shopService) BuyItem(ctx context.Context, characterID int64, shopSlotID int, amount int, shown ...Price) (result *BuyResult, err error) {
 	if amount < 1 || amount > maxPurchaseAmount {
 		return nil, ErrInvalidAmount
 	}
@@ -116,6 +118,9 @@ func (s *shopService) BuyItem(ctx context.Context, characterID int64, shopSlotID
 
 	shopSlot, err := s.resolveSystemShopSlot(shopSlotID)
 	if err != nil {
+		return nil, err
+	}
+	if err := s.checkShown(shopSlot, shown); err != nil {
 		return nil, err
 	}
 
@@ -298,7 +303,7 @@ func (s *shopService) BuyItem(ctx context.Context, characterID int64, shopSlotID
 	return bought, nil
 }
 
-func (s *shopService) BuySystemItem(ctx context.Context, characterID int64, shopSlotID int, amount int) (result *BuyResult, err error) {
+func (s *shopService) BuySystemItem(ctx context.Context, characterID int64, shopSlotID int, amount int, shown ...Price) (result *BuyResult, err error) {
 	if amount < 1 || amount > maxPurchaseAmount {
 		return nil, ErrInvalidAmount
 	}
@@ -330,8 +335,11 @@ func (s *shopService) BuySystemItem(ctx context.Context, characterID int64, shop
 	if err != nil {
 		return nil, err
 	}
+	if err := s.checkShown(shopSlot, shown); err != nil {
+		return nil, err
+	}
 	if !isGoldPriced(shopSlot) {
-		return s.BuyItem(ctx, characterID, shopSlotID, amount)
+		return s.BuyItem(ctx, characterID, shopSlotID, amount, shown...)
 	}
 
 	// 2. Identify Item Type & Template
@@ -589,6 +597,9 @@ func (s *shopService) BuySystemItemMulti(ctx context.Context, characterID int64,
 		}
 		if !isGoldPriced(shopSlot) {
 			return nil, fmt.Errorf("shop slot %d in cart: %w", req.ShopSlotID, ErrNotForSale)
+		}
+		if err := s.checkShown(shopSlot, req.Shown); err != nil {
+			return nil, err
 		}
 
 		// Get template based on shopSlot.Type

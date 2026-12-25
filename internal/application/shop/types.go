@@ -51,8 +51,9 @@ type ChangeMoneyTypeResult struct {
 
 // PurchaseRequest represents a single purchase item in batch purchases
 type PurchaseRequest struct {
-	ShopSlotID int `json:"shopSlotId"`
-	Amount     int `json:"amount"`
+	ShopSlotID int     `json:"shopSlotId"`
+	Amount     int     `json:"amount"`
+	Shown      []Price `json:"-"`
 }
 
 // BuySystemItemMultiResult contains the result of buying multiple system shop items

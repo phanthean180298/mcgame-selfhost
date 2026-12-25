@@ -24,7 +24,7 @@ func (h *Handler) BuyAmountItemClient(ctx *rtmp.RPCContext, args []interface{}) 
 	amount := parseIntVal(args[1])
 	charID, _ := strconv.ParseInt(ctx.CharacterID, 10, 64)
 
-	res, err := h.shopService.BuyItem(ctx.Context, charID, shopSlotID, amount)
+	res, err := h.shopService.BuyItem(ctx.Context, charID, shopSlotID, amount, shownPrice(args, 2)...)
 	if err != nil {
 		h.logger.Warn("purchase refused", zap.Int64("char_id", charID), zap.Int("shop_slot", shopSlotID), zap.Error(err))
 		_ = ctx.Connection.SendCallback("onRedMsg", rtmputils.PurchaseRefusal(err))
@@ -55,7 +55,7 @@ func (h *Handler) BuyItemClient(ctx *rtmp.RPCContext, args []interface{}) (inter
 	amount := parseIntVal(args[1])
 	charID, _ := strconv.ParseInt(ctx.CharacterID, 10, 64)
 
-	res, err := h.shopService.BuyItem(ctx.Context, charID, shopSlotID, amount)
+	res, err := h.shopService.BuyItem(ctx.Context, charID, shopSlotID, amount, shownPrice(args, 2)...)
 	if err != nil {
 		h.logger.Warn("purchase refused", zap.Int64("char_id", charID), zap.Int("shop_slot", shopSlotID), zap.Error(err))
 		_ = ctx.Connection.SendCallback("onRedMsg", rtmputils.PurchaseRefusal(err))
@@ -86,7 +86,7 @@ func (h *Handler) BuySystemItemClient(ctx *rtmp.RPCContext, args []interface{}) 
 	amount := parseIntVal(args[1])
 	charID, _ := strconv.ParseInt(ctx.CharacterID, 10, 64)
 
-	res, err := h.shopService.BuySystemItem(ctx.Context, charID, shopSlotID, amount)
+	res, err := h.shopService.BuySystemItem(ctx.Context, charID, shopSlotID, amount, shownPrice(args, 2)...)
 	if err != nil {
 		h.logger.Warn("purchase refused", zap.Int64("char_id", charID), zap.Int("shop_slot", shopSlotID), zap.Error(err))
 		_ = ctx.Connection.SendCallback("onRedMsg", rtmputils.PurchaseRefusal(err))
@@ -174,40 +174,40 @@ func (h *Handler) BuySystemItemMulti(ctx *rtmp.RPCContext, args []interface{}) (
 	charID, _ := strconv.ParseInt(ctx.CharacterID, 10, 64)
 	var purchases []appshop.PurchaseRequest
 
-	addPurchase := func(list *[]appshop.PurchaseRequest, shopSlotIDVal interface{}, amountVal interface{}) {
+	addPurchase := func(list *[]appshop.PurchaseRequest, shopSlotIDVal interface{}, amountVal interface{}, shown []appshop.Price) {
 		shopSlotID := parseIntVal(shopSlotIDVal)
 		amount := parseIntVal(amountVal)
 		if shopSlotID > 0 && amount > 0 {
-			*list = append(*list, appshop.PurchaseRequest{ShopSlotID: shopSlotID, Amount: amount})
+			*list = append(*list, appshop.PurchaseRequest{ShopSlotID: shopSlotID, Amount: amount, Shown: shown})
 		}
 	}
 
 	if purchaseMap, ok := args[0].(map[string]interface{}); ok {
 		for key, value := range purchaseMap {
-			addPurchase(&purchases, key, value)
+			addPurchase(&purchases, key, value, nil)
 		}
 	} else if list, ok := args[0].([]interface{}); ok {
 		for _, item := range list {
 			if purchaseMap, ok := item.(map[string]interface{}); ok {
 				if value, ok := purchaseMap["shopSlotId"]; ok {
 					if amount, ok := purchaseMap["amount"]; ok {
-						addPurchase(&purchases, value, amount)
+						addPurchase(&purchases, value, amount, nil)
 						continue
 					}
 				}
 				if value, ok := purchaseMap["id"]; ok {
 					if amount, ok := purchaseMap["count"]; ok {
-						addPurchase(&purchases, value, amount)
+						addPurchase(&purchases, value, amount, nil)
 						continue
 					}
 				}
 				for key, value := range purchaseMap {
-					addPurchase(&purchases, key, value)
+					addPurchase(&purchases, key, value, nil)
 				}
 				continue
 			}
 			if pair, ok := item.([]interface{}); ok && len(pair) >= 2 {
-				addPurchase(&purchases, pair[0], pair[1])
+				addPurchase(&purchases, pair[0], pair[1], shownPrice(pair, 2))
 			}
 		}
 	}
@@ -220,7 +220,7 @@ func (h *Handler) BuySystemItemMulti(ctx *rtmp.RPCContext, args []interface{}) (
 	res, err := h.shopService.BuySystemItemMulti(ctx.Context, charID, purchases)
 	if err != nil {
 		h.logger.Error("BuySystemItemMulti failed", zap.Uint32("conn_id", ctx.ConnID), zap.Error(err))
-		return map[string]interface{}{"success": false, "items": []interface{}{}}, nil
+		return map[string]interface{}{"success": false, "items": []interface{}{}, "message": rtmputils.PurchaseRefusal(err)}, nil
 	}
 
 	for _, itemData := range res.Items {
