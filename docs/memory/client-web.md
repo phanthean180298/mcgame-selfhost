@@ -260,8 +260,7 @@ Mọi nút dưới đây hiện chỉ báo "chưa có trong bản mới". Cột 
 | Menu phải | Nạp | `ChargeNoticePanel` | để tắt đến khi Phan xác nhận quyền kinh doanh |
 | Menu phải | Luyện | `XiulianshiPanel` | `passive-skills.md` |
 | Menu phải | Sản xuất | `LifeSkillPanel` | `farm-life-skill.md` |
-| Menu phải | Ủy thác | `AutoExpPanel` | `activity-system.md` |
-| Menu phải | Trang Viên | `FazendaPanel` | `farm-life-skill.md` |
+| Trang Viên | Canh giữ (đội pet giữ trang viên), Báo danh thi đấu (xem lại trận) | `PetFightConf`, `FazendaLogPanel` | `farm-life-skill.md` |
 | Menu phải | Đấu Pet | `PetArenaPanel`, `PetPVESystem` | `pet_ppve.md` |
 | Menu phải | Bay | (trong `MapPanel`) | `movement-position.md` |
 | Hàng nút dưới | Hằng ngày | `DailyActPanel` | `daily-act.md` |
@@ -283,3 +282,9 @@ Mọi nút dưới đây hiện chỉ báo "chưa có trong bản mới". Cột 
 - Hình: `pnpm pictures mounts [--again]`. `tools/pack/newer.ts` đọc `resource/creature/<tên>.swf_NEW.swf`, chỉ lấy động tác 8 (đứng) và 9 (chạy). Người cưỡi có bảng hình riêng `<tên>-ride`. Áo thời trang không có hình cưỡi nên vẫn đi bộ, như bản gốc.
 - `src/world/actor.ts` vẽ thú dưới người, mỗi hình đặt theo chân của nó.
 - Máy chủ luôn gửi `mountResCode` là 0 khi vào bản đồ (`internal/application/item/appearance.go`, `internal/application/scene/service.go`), nên người đến sau chưa thấy ai đang cưỡi.
+
+## Ủy thác và Trang Viên
+- `src/game/offline.ts`, `src/ui/offlinePanel.ts`: kinh nghiệm cho thời gian vắng mặt, tab nhân vật và tab pet đang ra trận.
+- `src/game/farm.ts` (luật, giá, mọi lệnh), `src/ui/farmPanel.ts` (đất 16 ô, công cụ, bạn bè), `src/ui/farmWindows.ts` (shop, kho lương, sự kiện). Điện thoại dọc: đất ở trên, phần còn lại ở dưới.
+- Hình và số liệu khoáng: `node tools/pack/farm.mjs` ghi `art/farm/` và `art/data/farm.json`. Phải chạy một lần trên máy mới, `pnpm pictures` không làm việc này.
+- Giá mở đất và thăng cấp trừ ngân phiếu (`moneyBind`). Máy chủ báo trừ bằng `onMinusMoney`, `session.ts` nay nghe tin này.

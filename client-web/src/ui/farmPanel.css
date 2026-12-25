@@ -1,0 +1,59 @@
+/* The manor and its small windows. Every size is a dot of the original (original.ts). */
+.farm-land { left: 10px; top: 35px; width: 750px; height: 460px; overflow: hidden; border-radius: 8px; }
+.farm-ground { display: block; width: 750px; height: 460px; }
+.farm-plots { position: absolute; inset: 0; pointer-events: none; }
+.farm-plot { width: 106px; height: 64px; padding: 0; border: 0; background: none; clip-path: polygon(50% -60%, 100% 50%, 50% 100%, 0 50%); cursor: pointer; pointer-events: auto; }
+.farm-plot.open, .farm-plot.ready { background: url("/art/farm/ground.svg") center / 105px 59px no-repeat; }
+.farm-plot.closed { cursor: default; }
+.farm-plot:not(.closed):hover { filter: brightness(1.25); }
+.farm-plot:focus-visible { background-color: #ffdf7155; outline: none; }
+.farm-plot img { position: absolute; left: 50%; top: 50%; max-height: 58px; transform: translate(-50%, -50%); pointer-events: none; }
+.farm-plot img.grown { width: 550px; height: 400px; max-width: none; max-height: none; }
+.farm-owner { display: flex; align-items: flex-start; gap: 6px; left: 16px; top: 41px; padding: 5px 9px 5px 5px; border-radius: 8px; background: rgb(8 42 58 / 0.72); font-size: 11px; line-height: 14px; }
+.farm-owner img { border-radius: 5px; }
+.farm-owner b { color: #ffdf71; }
+.farm-owner progress { display: block; width: 132px; height: 5px; margin-top: 2px; accent-color: #ffb84f; }
+.farm-news { left: 16px; bottom: 20px; width: 280px; max-height: 96px; margin: 0; padding: 0; overflow: hidden; list-style: none; color: #fff3b4; font-size: 11.5px; text-shadow: 0 0 3px #06222e, 0 1px 2px #06222e; pointer-events: none; }
+.farm-tools, .farm-doors { display: flex; align-items: center; border-radius: 10px; background: rgb(8 42 58 / 0.6); }
+.farm-tools { left: 307px; top: 430px; min-width: 60px; height: 65px; padding: 0 6px; }
+.farm-tools p { max-width: 260px; font-size: 11.5px; }
+.farm-doors { left: 627px; top: 430px; height: 65px; padding: 0 6px; }
+.farm-tool { position: relative; width: 58px; height: 59px; padding: 0; border: 0; background: none; cursor: pointer; }
+.farm-tool:hover { filter: brightness(1.2); }
+.farm-tool[aria-pressed="true"] { border-radius: 8px; background: #ffdf7155; box-shadow: inset 0 0 0 1.5px #ffdf71; }
+.farm-tool img + img { position: absolute; right: 0; top: 0; width: 24px; height: 24px; border-radius: 4px; }
+.farm-friends { right: 16px; top: 147px; width: 140px; height: 262px; padding: 6px; border-radius: 8px; background: rgb(8 42 58 / 0.72); }
+.farm-friends h3 { margin-bottom: 4px; color: #ffdf71; font-size: 12px; text-align: center; }
+.farm-friends button { display: flex; justify-content: space-between; gap: 4px; width: 100%; min-height: 26px; align-items: center; padding: 2px 5px; border: 0; border-radius: 4px; background: none; color: #fff; font: 700 11px/1.2 "Nunito", sans-serif; text-align: left; cursor: pointer; }
+.farm-friends button b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.farm-friends button .soft { flex: none; }
+.farm-friends button:hover, .farm-friends button[aria-current="true"] { background: #ffffff26; }
+
+.farm-shop > .well { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 5px; inset: 38px 12px 15px; padding: 10px; }
+.farm-good { display: flex; align-items: center; gap: 6px; min-height: 68px; padding: 5px 8px; }
+.farm-good img { flex: none; border-radius: 5px; }
+.farm-good b, .farm-good small { display: block; }
+.farm-good b { font-size: 12px; }
+.farm-good b.rare { color: #8fd0ff; }
+.farm-good small { font-size: 10px; line-height: 1.25; }
+.farm-good .price { color: #ffdf71; }
+.farm-store > .farm-slots { display: grid; grid-template-columns: repeat(4, 34px); justify-content: center; gap: 4px; left: 0; right: 0; top: 44px; }
+.farm-store > .pager { left: 30px; top: 203px; }
+.farm-store > .btn { left: 50%; top: 231px; transform: translateX(-50%); }
+.farm-store > p { left: 0; right: 0; top: 260px; font-size: 10.5px; text-align: center; }
+.farm-log > .well { inset: 38px 12px 15px; padding: 10px; }
+.farm-raids { height: 100%; margin: 0; padding: 0; list-style: none; font-size: 11.5px; }
+.farm-raids li { padding: 4px 0; border-bottom: 1px solid #ffffff1f; }
+
+/* Upright phones see the part of the land with the plots, and everything else below it. */
+@media (max-width: 560px) {
+  .farm-land { width: 330px; height: 262px; }
+  .farm-ground, .farm-plots { position: absolute; inset: auto; left: -78px; top: -62px; width: 750px; height: 460px; zoom: 0.74; }
+  .farm-owner { top: 303px; left: 10px; right: 10px; }
+  .farm-owner progress { width: 190px; }
+  .farm-tools { left: 10px; right: 10px; top: 369px; justify-content: center; }
+  .farm-doors { left: 10px; top: 440px; height: 65px; }
+  .farm-friends { left: 144px; right: 10px; top: 440px; width: auto; height: 154px; }
+  .farm-news { left: 12px; bottom: 18px; width: 126px; max-height: 82px; font-size: 10px; }
+  .farm-shop > .well { grid-template-columns: 1fr; }
+}

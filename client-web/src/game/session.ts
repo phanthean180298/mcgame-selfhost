@@ -278,6 +278,7 @@ export class Session {
       if (defaultMoney !== undefined) this.pay = { silver: Number(defaultMoney) === 2 ? "money" : "moneyBind", gold: Number(defaultGold) === 2 ? "gold" : "goldBind" };
     });
     line.on("onAddMoney", (id, key, _, now) => { if (String(id) === this.me) this.learnSelf({ [String(key)]: now! }); });
+    line.on("onMinusMoney", (id, key, _, now) => { if (String(id) === this.me) this.learnSelf({ [String(key)]: now! }); });
     line.on("onMinusMoneyNew", (id, all) => { if (String(id) === this.me) this.learnSelf(Object.fromEntries(listOf(all).map(dict).map(({ moneyType, currentNum }) => [String(moneyType), currentNum!]))); });
     line.on("onSetRes", (value) => { const { id, res } = dict(value); events.dress(String(id), String(res)); });
     line.on("onCharLeaveScene", (id) => events.leave(String(id)));
