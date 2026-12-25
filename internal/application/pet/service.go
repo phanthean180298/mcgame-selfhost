@@ -530,6 +530,7 @@ func (s *Service) enrichPet(ctx context.Context, p *domainpet.Pet) {
 			}
 		}
 	}
+	p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.foodBonuses(ctx, p)))
 	p.RecalculateStats()
 }
 
