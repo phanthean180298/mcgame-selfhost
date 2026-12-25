@@ -70,6 +70,28 @@ Phan chốt ngày 25/12/2026.
 - Tiền chỉ tăng nếu mỗi kênh chạy thành một server riêng. Không nên làm lúc này: phần liên lạc giữa các server đã bị gỡ khỏi mã, nên chat, bang hội và chống đăng nhập trùng giữa các kênh sẽ phải viết lại.
 - Trước khi nhận 1.000 người cùng lúc: đặt `global_max_players` 1.000, nâng `GAME_RTMP_MAX_CONNECTIONS` lên trên 1.000 (đang đúng 1.000, không còn chỗ dư), nâng mức CPU của container server (đang 2 nhân) lên 4, và thử tải tới 1.200 bot chia 3 kênh.
 
+### Khi cả 1.000 người dồn vào một kênh sự kiện
+
+Yêu cầu của Phan ngày 25/12/2026. Có hai trường hợp khác nhau:
+
+- **Một kênh, nhiều bản đồ: đã đo, ổn.** Lần thử tải 1.600 người chạy trong đúng một kênh, trải trên 15 bản đồ, đông nhất khoảng 160 người một bản đồ.
+- **Một kênh, một bản đồ: chưa đo, và mã hiện tại sẽ không chịu được.** Mỗi bước đi được gửi cho tất cả người cùng bản đồ và kênh (`SceneManager.BroadcastToScene`), không giới hạn số người nhận.
+
+Ước tính khi 1.000 người cùng đi trên một bản đồ, mỗi giây một bước, khoảng 100 byte mỗi tin: 1 triệu tin mỗi giây, khoảng 800 Mbps, mỗi người nhận 100 KB mỗi giây. Lần đo 1.600 người chỉ khoảng 170.000 tin mỗi giây. Ngoài ra:
+
+- Người vào bản đồ nhận danh sách đủ 1.000 người, kèm hình nhân vật và pet. Cả nghìn người vào cùng phút thì phần này rất nặng.
+- Ai có mạng chậm sẽ bị server ngắt khi hàng đợi đầy (1.024 tin), rồi vào lại và làm nặng thêm.
+- Điện thoại khó vẽ 1.000 nhân vật.
+
+Máy lớn hơn không giải quyết được, vì điện thoại và mạng của người chơi cũng quá tải. Cần sửa server, theo thứ tự:
+
+1. **Mỗi người chỉ nhận khoảng 60 người khác:** cùng nhóm trước, rồi bạn bè và bang hội, rồi người đứng gần nhất. Danh sách lúc vào bản đồ cũng theo mức này. Mọi người vẫn ở chung bản đồ, chat và sự kiện vẫn chung. Số tin còn khoảng 60.000 mỗi giây, thấp hơn mức đã đo. Con số 60 nằm trong cấu hình để chỉnh.
+2. **Gộp bước đi khi đông:** bản đồ trên 150 người thì gửi vị trí mỗi 0,5 giây, chỉ lấy vị trí cuối.
+3. **Hàng chờ vào bản đồ sự kiện:** cho vào khoảng 50 người mỗi giây.
+4. **Dự phòng:** tách bản đồ sự kiện thành nhiều bản sao khi quá đông. Chỉ dùng nếu ba bước trên chưa đủ, vì bạn bè có thể rơi vào hai bản khác nhau.
+
+Sau khi sửa, tiền máy giữ ở khoảng 634.000 đ (ước tính, chờ đo). Thử tải phải thêm bài: 1.000 rồi 1.200 bot trong một kênh, một bản đồ, vào trong vòng một phút, cùng đi, chat và đánh trùm.
+
 ## 3. Cổng và giao thức (đọc từ mã hôm nay)
 
 | Cổng | Dùng cho | Ra internet? |
@@ -193,6 +215,7 @@ Làm trước, chưa tốn tiền:
 2. Đóng gói bản chạy thật của `client-web`: nginx phát trang, hình lấy từ địa chỉ R2, địa chỉ server đặt được trong cấu hình.
 3. Cấu hình nginx đọc địa chỉ thật từ Cloudflare.
 4. Thêm bước chép bản sao lưu ra ngoài.
+   Cùng đợt này: giới hạn số người mỗi người chơi nhận được trên một bản đồ đông (mục 2).
 
 Phan cần làm:
 
@@ -214,6 +237,7 @@ Mục đích: biết máy thuê chịu bao nhiêu người và mỗi người t�
 
 - **Khi nào:** sau bước 7, trên chính VPS-2, trước khi có người chơi thật.
 - **Cách làm:** dùng bộ `docker/loadtest` có sẵn, chạy tách khỏi game thật. Bot chỉ chịu nối vào chính máy đó, nên chạy ngay trên VPS. Bot tranh CPU với server, nên kết quả thấp hơn thực tế một chút.
+- **Bài đông nhất:** toàn bộ bot trong một kênh, một bản đồ (mục 2).
 - **Các mức:** 100, 200, 400, 800, 1.200 bot, mỗi mức 3 phút (từ 800 trở lên chạy trên VPS-4). Dừng khi 99% lệnh vượt 200 ms hoặc có người bị rớt.
 - **Ghi lại:** CPU, RAM, độ trễ, số byte mỗi bot.
 - **Cần sửa trước:** bot phải đi được qua `/remote`, vì hiện chỉ đo `/play`.
