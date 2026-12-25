@@ -35,7 +35,8 @@ After a result the panel changes `petList` itself, then asks `gdc(39, pet id)`. 
 
 - Star pills add `proplNum / 100` growth a star, as the original tooltip shows (`TipItem`, `TIPITEM_S[7]`); this is no longer an estimate: Phi Điểu 0.02, Bách Luyện 0.05, Liệt Hỏa 0.06, Băng Thú 0.07, Tinh Quái 0.08, Nhiên Thiêu 0.09, Long Tâm 0.10, Tinh Thụ 0.11, Tử Cầm 0.12, Huyền Thú 0.13.
 - Nội Đơn Tinh Linh: 1 in all for a blue main pet, 2 for each material of a purple one (`PetAdvancedPanel.updateState`), not 1 for each blue material.
-- `handlers/item/pet_pills_test.go` puts every one of these pills, and Phụng Hoàng, Chúc Phúc, Quy Nguyên Đơn and Phẩm Chất Hồi Đơn, through its call. Not tried in the game.
+- `handlers/item/pet_pills_test.go` puts every one of these pills, and Phụng Hoàng, Chúc Phúc, Quy Nguyên Đơn and Phẩm Chất Hồi Đơn, through its call.
+- Tried on the main server (8f8e46a4) on 25 Dec 2026 with a bot on client1's character Mai (99): all 15 right, still saved after signing in again. A locked Bách Luyện locked a free pet; free pills left it free. Not seen there: a purple senior fusion that succeeds. Not tried: Tẩy Tủy Đan, and the Flash panel itself. Test pets left on Mai: 1920 to 1924 and 1929.
 
 ## Checked, not a fault
 
