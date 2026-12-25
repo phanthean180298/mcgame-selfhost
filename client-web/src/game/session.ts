@@ -98,6 +98,8 @@ export class Session {
   onQuests: () => void = () => undefined;
   /** Everything the server told about the own character, under the names it uses. */
   self: Dict = {};
+  /** Whether other players may attack this one outside the towns. */
+  allowsPk = false;
   things: Things = new Map();
   /** Windows add themselves here while they are open. */
   readonly selfChanged = new Set<() => void>();
@@ -219,6 +221,8 @@ export class Session {
     this.petLearned = petSkillsOf(about.activePetObject);
     this.pet = Number(dict(about.activePetObject).id ?? 0);
     this.self = { ...dict(about.cData), ...dict(about.cProp) };
+    const { apvp } = dict(about.interfaceData);
+    this.allowsPk = apvp === true || Number(apvp) === 1 || apvp === "true";
     this.things = thingsOf(about.i);
     this.pets = petsOf(dict(about.cData).petList);
     this.level = hero.level;
@@ -262,6 +266,10 @@ export class Session {
 
   /** For what a player does in a window: hears about a refusal and about silence. */
   private async act(call: string, ...args: readonly Value[]): Promise<void> { refused(await Promise.race([this.line.ask(call, ...args), late()])); }
+  async allowPk(on: boolean): Promise<void> {
+    await this.act("uif", "apvp", on, false);
+    this.allowsPk = on;
+  }
   givePoints(draft: Draft): Promise<void> { return this.act("changeProperty", pointsOf(draft)); }
   /** The server wants the second password for this. */
   async levelUp(second: string): Promise<boolean> { return Boolean(await this.line.ask("lvUp", numberOf(this.self, "level"), md5(second))); }

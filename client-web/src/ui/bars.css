@@ -3,7 +3,7 @@
 .main-bar .sign { min-width: 48px; padding-inline: 2px; min-height: var(--touch); color: #fff3d2; font: 900 11px/1.1 "Nunito", sans-serif; white-space: nowrap; text-shadow: 0 0 2px #4a2508, 0 0 2px #4a2508, 1px 1px 1px #4a2508, -1px 1px 1px #4a2508, 1px -1px 1px #4a2508, -1px -1px 1px #4a2508; pointer-events: auto; }
 #ui:has(> .battle-bar) > .main-bar { display: none; }
 #ui:has(> .main-bar) > .notice { margin-bottom: 76px; }
-.main-bar .icon { zoom: 0.73; }
+.main-bar .icon { zoom: 0.88; }
 @media (max-width: 740px) { #ui > .main-bar { flex-wrap: wrap; max-width: 330px; } }
 #ui > .event-bar { --event-size: 58px; position: absolute; top: calc(48px + env(safe-area-inset-top)); right: calc(4px + env(safe-area-inset-right)); display: flex; align-items: flex-start; gap: 2px; pointer-events: none; }
 .event-bar button { pointer-events: auto; }
@@ -16,5 +16,8 @@
 .event-turn:disabled { opacity: 0.4; cursor: default; filter: none; }
 @media (pointer: coarse) { .event-turn { width: var(--touch); height: var(--touch); } }
 @media (max-width: 620px) { #ui > .event-bar { --event-size: 54px; } }
+/* Left of the buttons round the map where there is room, else below them. */
+@media (min-width: 960px) and (min-height: 481px) { #ui > .event-bar { top: calc(8px + env(safe-area-inset-top)); right: calc(250px + env(safe-area-inset-right)); } }
+@media (max-width: 959px) and (min-height: 481px) { #ui > .event-bar { top: calc(92px + env(safe-area-inset-top)); } }
 #ui:has(> .battle-bar) > .event-bar { display: none; }
 @media (max-width: 740px) { #ui:has(> .main-bar) > .notice { margin-bottom: 128px; } }

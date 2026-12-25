@@ -1,10 +1,11 @@
 import "../../client-demo/fonts/nunito.css";
 import "./ui/style.css";
 import { showHeroes } from "./ui/heroes.ts";
-import { EventBar, SHOP } from "./ui/eventBar.ts";
+import { EventBar } from "./ui/eventBar.ts";
 import { showBars } from "./ui/bars.ts";
 import { BagPanel } from "./ui/bagPanel.ts";
 import { HeroPanel } from "./ui/heroPanel.ts";
+import { showMapBar } from "./ui/mapBar.ts";
 import { MapPanel } from "./ui/mapPanel.ts";
 import { PetPanel } from "./ui/petPanel.ts";
 import { ShopPanel } from "./ui/shopPanel.ts";
@@ -35,13 +36,14 @@ signInForm(ui, async (user, pass) => {
     scene.onSay = place.tell;
     scene.onLost = () => place.stop("Mất kết nối với máy chủ. Hãy tải lại trang.");
     const shop = new ShopPanel(session, ui, place.tell);
-    const events = new EventBar(ui, (id, name) => (id === SHOP ? shop.toggleBig() : place.tell(`${name} chưa có trong bản mới.`)));
+    const events = new EventBar(ui, (_, name) => place.tell(`${name} chưa có trong bản mới.`));
     session.onEvents = (ids) => events.show(ids);
     const talk = new Conversation(session, ui, place.tell);
     session.onShop = (id) => { talk.close(); shop.open(id); };
     await session.enter(hero, scene, new Fight(session, scene, ui, place.tell), talk);
     const map = new MapPanel(scene, ui, place.tell);
     place.onMap = () => map.toggle();
+    showMapBar(ui, session, { world: () => map.toggle(), shop: () => shop.toggleBig() }, place.tell);
     const quests = new QuestPanel(session, scene, ui, place.tell);
     const pets = new PetPanel(session, ui, place.tell);
     const skills = new SkillPanel(session, ui, place.tell);

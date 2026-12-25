@@ -171,3 +171,10 @@ Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh v
 - Hình của NPC_CRE_000016 vốn màu lục: Nấm Lục xoay 22, Nấm Xanh xoay 116 thành xanh dương, Nấm Đỏ xoay 173.
 - Một vật trên một bản đồ có thể có hình riêng: đặt `sheets/<tên hình chung>-<id vật>.json` rồi đóng gói lại bản đồ đó.
 - `pnpm pictures lighter [tên]` nén các tấm hình chặt hơn (chưa chạy trên cả bộ).
+
+## Nút quanh bản đồ (25/12)
+
+- `src/ui/mapBar.ts`: Shop, Cách chơi, Xếp hạng, PK, Thiết lập, Bản đồ, Trợ giúp, vị trí theo `MiniMapCanvas.as`, to gấp rưỡi. Màn dưới 960 điểm hoặc thấp thì thành một hàng.
+- Nút PK gọi `uif("apvp", bật, false)`; trạng thái lúc vào game nằm ở `interfaceData.apvp`. Bật thì hỏi lại một lần (bản gốc không hỏi). Cách chơi, Xếp hạng, Thiết lập và Trợ giúp chưa có bảng.
+- Hàng dưới: 11 nút gốc đã làm nét, chữ nằm trong hình; icon 88% để đọc được chữ.
+- `isExact` trong `lighter.ts` phải đi qua từng khối của tệp WebP, vì hình của ta có hồ sơ màu đứng trước.

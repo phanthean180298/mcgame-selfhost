@@ -1,0 +1,20 @@
+/* Wide screens keep the places of the original, one and a half times as large. */
+#ui > .map-bar { position: absolute; top: calc(44px + env(safe-area-inset-top)); right: calc(6px + env(safe-area-inset-right)); width: 236px; height: 102px; pointer-events: none; }
+.map-bar .sign { position: absolute; min-width: 0; min-height: 0; padding: 0; pointer-events: auto; }
+.map-bar .icon { zoom: 0.76; }
+.map-bar [data-name="shop"] { left: 0; top: 18px; }
+.map-bar [data-name="shop"] .icon { zoom: 1; }
+.map-bar [data-name="howto"] { left: 56px; top: 34px; }
+.map-bar [data-name="rank"] { left: 92px; top: 0; }
+.map-bar [data-name="pk"] { left: 143px; top: 14px; }
+.map-bar [data-name="gear"] { left: 188px; top: 0; }
+.map-bar [data-name="world"] { left: 112px; top: 60px; }
+.map-bar [data-name="help"] { left: 170px; top: 60px; }
+#ui:has(> .battle-bar) > .map-bar { display: none; }
+/* Smaller screens have one row, easy to press. */
+@media (max-width: 959px), (max-height: 480px) {
+  #ui > .map-bar { display: flex; justify-content: flex-end; width: auto; height: auto; }
+  .map-bar .sign[data-name] { position: static; min-width: 42px; min-height: var(--touch); }
+  .map-bar .sign[data-name] .icon { zoom: 0.68; }
+}
+@media (max-height: 480px) { #ui > .map-bar { top: env(safe-area-inset-top); right: calc(190px + env(safe-area-inset-right)); } }

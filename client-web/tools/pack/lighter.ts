@@ -5,9 +5,19 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const HOW = ["-quiet", "-m", "6", "-sharp_yuv", "-q", "82", "-alpha_q", "90"];
-const HEAD = 64;
+const [START, CHUNK_HEAD] = [12, 8];
 /** Only pictures without loss are packed again, so running this twice never harms one. */
-export const isExact = (data: Buffer): boolean => data.subarray(0, 4).toString("latin1") === "RIFF" && data.subarray(0, HEAD).includes("VP8L");
+export function isExact(data: Buffer): boolean {
+  if (data.toString("latin1", 0, 4) !== "RIFF") return false;
+  /** A colour profile may stand before the picture. */
+  for (let at = START; at + CHUNK_HEAD <= data.length;) {
+    const [kind, size] = [data.toString("latin1", at, at + 4), data.readUInt32LE(at + 4)];
+    if (kind === "VP8L") return true;
+    if (kind === "VP8 ") return false;
+    at += CHUNK_HEAD + size + (size % 2);
+  }
+  return false;
+}
 
 /** The tighter bytes, or the same ones where nothing is won. */
 export function lighter(data: Buffer): Buffer {
