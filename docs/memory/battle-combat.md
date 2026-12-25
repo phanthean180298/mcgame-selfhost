@@ -121,6 +121,10 @@ Assumptions where the texts are silent: a text without a number hits with 100% o
 
 Check of every pet skill: `MCGAME_SKILL_DUMP=<folder with skill.json and buff.json> go test ./internal/application/combat` writes `matrix.txt` there. 1,484 active skills ran: 906 strike, and only 4 differ from the first percent of the text (all four speak of more than one share). Not tried in the game client yet.
 
+## Limits seen with peak characters (2026-12-25)
+
+`bin/peakchar -fight` plays Mehdi, Rada and corridor floor 11 with the three peak characters. Results and open questions (30 round limit, defence reduction made for small numbers, bosses without skills): `docs/plans/2026-12-24_01_POWER_SYSTEM_PROGRESS.md`.
+
 ## Combat Encounter Balance
 
 `basicBattleRate` interpretation: Client stores values like `50` for normal field maps. Server treats whole-number map rates as per-thousand values, so `50` becomes `5%` (previously treated as 50%). Standard `50` rate maps tuned to approximately 6%.

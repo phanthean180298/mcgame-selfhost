@@ -1,6 +1,6 @@
 // Makes the three peak test characters (level 160, features at their highest level) on the accounts peak1 to peak3 and
 // prints their computed sheets. Only for these accounts and only while they are signed out: writes go past the cache of
-// the running server. "peakchar" prints the sheets, "peakchar -build" makes the characters again from nothing.
+// the running server. "peakchar" prints the sheets, "peakchar -build" makes the characters again from nothing, "peakchar -fight" fights the great bosses.
 package main
 
 import (
@@ -17,28 +17,38 @@ import (
 func main() {
 	build := flag.Bool("build", false, "delete the characters of the three test accounts and make them again")
 	parts := flag.Bool("parts", false, "show what each feature adds")
+	fight := flag.Bool("fight", false, "fight Mehdi, Rada and floor 11 of the Endless Corridor, alone and together")
+	only := flag.String("only", "", "fight with these characters only, names separated by commas")
 	flag.Parse()
-	if err := run(context.Background(), *build, *parts); err != nil {
+	if err := run(context.Background(), options{*build, *parts, *fight, *only}); err != nil {
 		fmt.Fprintln(os.Stderr, "peakchar:", err)
 		os.Exit(1)
 	}
 }
 
-func run(ctx context.Context, build, parts bool) error {
+type options struct {
+	build, parts, fight bool
+	only                string
+}
+
+func run(ctx context.Context, o options) error {
 	w, err := openWorld(ctx, zap.NewNop())
 	if err != nil {
 		return err
 	}
 	defer w.db.Close()
+	if o.fight {
+		return w.fightAll(ctx, o.only)
+	}
 	var failures []error
 	for _, plan := range plans {
-		if build {
+		if o.build {
 			if err := w.build(ctx, plan); err != nil {
 				failures = append(failures, fmt.Errorf("%s: %w", plan.name, err))
 				continue
 			}
 		}
-		if parts {
+		if o.parts {
 			if err := w.printProbes(ctx, plan); err != nil {
 				failures = append(failures, fmt.Errorf("%s: %w", plan.name, err))
 			}

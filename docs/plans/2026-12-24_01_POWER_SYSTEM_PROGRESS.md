@@ -2,7 +2,7 @@
 
 Read `2026-12-24_POWER_SYSTEM_HANDOFF.md` first (accounts, template ids, state shapes, caps).
 Rule: numbers come from the client or the data tables. Anything else is listed under "No original data" for Phan.
-"Checked" below means compared by reading the client code and tables. No fight has been run yet.
+"Checked" below means compared by reading the client code and tables.
 
 ## Fixed
 
@@ -66,7 +66,7 @@ Commit `56a73d7` (pet thread) reads penetration, death immunity, fractions and a
 
 `-parts` changes one feature at a time in the database (about 100 for each character: gear, magic weapons, wings, passives, features, pet), prints every number that moves and puts it back; about 70 seconds. Every one moves a number, except Phóng Thích Năng Lượng, Suy Tiến Trang Trí, Suy Yếu Linh Hồn and Phong Thần Bạo Nộ, which only work in battle. Let it finish: do not pipe it into `head`. If it is cut off, run `-build` again.
 
-Sheets with 10 star gear, awakening 77 and the right gems, 25 December:
+Sheets with 10 star gear, awakening 77 and the right gems, 25 December (built again after the critical damage fix: same numbers, critical damage of every pet now +53.16%):
 
 | | HP | attack | magic | defence | speed |
 |---|---|---|---|---|---|
@@ -78,14 +78,40 @@ Earlier builds differed because the crafting roll swapped the HP and speed lines
 
 Not checked yet:
 
-- The sheets were printed before the critical damage fix; run `-build` again.
 - Phong Thần Bạo Nộ on the pet of PeakDanhY is set by hand, because no book teaches it.
 - The maker set and the shining set look at gear places 0 to 10. Place 11 is also worn but not looked at; the client does not say whether it should be.
 - The admin page writes the awakening level on the character, where it is not saved.
 - Left out: Kỳ Linh (guessed maxima), titles, VIP daily buff, growth from star pills.
 
+## Boss fights, 25 December
+
+`peakchar -fight` (`-only <names>` for some of them) starts the fight with the server's combat service and plays the rounds with its turn processor, each fight ten times. It does not go through the network, so the client was not tried. Battle code of commit `20776b2`; Phá Toái was not used, because its text says it does nothing here (the pet thread checks that skill).
+
+| Fight | Won by round 30 | Rounds needed without the limit | Boss life left at round 30 |
+|---|---|---|---|
+| ChienBinh, Mehdi | 10/10 | 10 to 15 | 0% |
+| XaThu, Mehdi | 9/10 | 19 to 38 | 3% |
+| DanhY, Mehdi | 8/10 | 17 to 45 | 3% |
+| Together, Mehdi | 10/10 | 4 to 10 | 0% |
+| ChienBinh, Rada | 0/10 | 72 to 103 | 63% |
+| XaThu, Rada | 0/10 | 214 to 307 | 88% |
+| DanhY, Rada | 0/10 | 119 to 186 | 80% |
+| Together, Rada | 0/10 | 41 to 62 | 37% |
+| ChienBinh, floor 11 | 0/10 | 64 to 90 | 60% |
+| XaThu, floor 11 | 0/10 | 136 to 270 | 81% |
+| DanhY, floor 11 | 0/10 | 62 to 81 | 52% |
+| Together, floor 11 | 3/10 | 25 to 37 | 7% |
+
+Life of the bosses: Mehdi two of 48,254,062; Rada 835,993,600; floor 11 four of 160,563,200.
+
+Found, all without original data, so Phan decides:
+
+- **A fight ends at round 30 as a loss** (`combat.MaxRounds`). No such limit was found in the client. It is the only reason Rada is never beaten.
+- **The bosses cannot hurt these characters:** the mean blow is 40 to 340 against 2.6 to 3.4 million HP, nobody ever fell. Damage is multiplied by `C / (C + defence)` with `C = 300 + 5 × level` = 1,100, which was made for small numbers; a defence of 1.4 million lets 0.08% through. The same formula makes the characters' own damage all or nothing: a blow that pierces the defence does up to 30 million, one that does not about 0.1 million.
+- **The bosses only use the plain attack.** They have no row in `data_tbl_creature_skill`; Rada and floor 11 name an AI script (196 to 200) that is not in the data. `NPCAISelector.SelectCommand` always attacks.
+- Pet skills with no effect outside battle: 3217, 3221, 4030, 2613.
+
 ## Next
 
-1. 25 December 03:17: Postgres refuses connections because macOS denies Colima the Documents folder. Phan was asked to allow a restart of Colima and the main server; nothing may be restarted before that.
-2. When the server runs a build with the shining set commit or later: about 12 fights, each character alone and then all three together, against Mehdi, Rada and Hành Lang 11. The coordinator says when.
-3. Report to Phan in Vietnamese: stats, win or loss, rounds, pets and skills, each feature right, wrong or without original data.
+1. Phan decides on the round limit and the damage formula. After a change run `peakchar -fight` again.
+2. Not tried: the same fights through the game client.
