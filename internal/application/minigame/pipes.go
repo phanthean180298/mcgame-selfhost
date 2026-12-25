@@ -1,7 +1,9 @@
 // Open-sourced by BaoLT
 
-// Water pipes: fill a 6 by 6 field with the pipe that comes next, then let the water in from above the
-// first cell. Every cell the water reaches counts. The last pipe kind joins all four sides.
+// Water pipes: fill a 6 by 6 field with the pipe that comes next, then let the water in from the
+// tap above the fourth cell. Every cell the water reaches counts. The last pipe kind joins all four sides.
+// The client never lets a player lay or change the pipe under the tap, so it lies there from the start. Its
+// kind is not in the client: a straight one is our choice.
 package minigame
 
 import (
@@ -21,7 +23,8 @@ const (
 	sideRight      = 2
 	sideBottom     = 4
 	sideLeft       = 8
-	pipesFirstCell = 0
+	pipesFirstCell = 3
+	pipeUnderTap   = 0
 )
 
 var pipeSides = [...]int{
@@ -76,6 +79,9 @@ func (s *Service) changePipes(ctx context.Context, charID int64, edit func(*Pipe
 			p.Cells = slices.Repeat([]int{pipeEmpty}, pipesCells)
 			p.Next = s.roll(pipeCross)
 		}
+		if p.Cells[pipesFirstCell] == pipeEmpty {
+			p.Cells[pipesFirstCell] = pipeUnderTap
+		}
 		if p.Done {
 			return ErrFinished
 		}
@@ -104,7 +110,7 @@ func (s *Service) LayPipe(ctx context.Context, charID int64, cell int) (Pipes, e
 
 func (s *Service) SwapPipe(ctx context.Context, charID int64, cell int) (Pipes, error) {
 	return s.changePipes(ctx, charID, func(p *Pipes) error {
-		if cell < 0 || cell >= pipesCells || p.Cells[cell] == pipeEmpty || p.Cells[cell] == pipeCross {
+		if cell < 0 || cell >= pipesCells || cell == pipesFirstCell || p.Cells[cell] == pipeEmpty || p.Cells[cell] == pipeCross {
 			return ErrMove
 		}
 		p.Cells[cell] = pipeCross

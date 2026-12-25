@@ -118,9 +118,9 @@ func TestHorseObstacles(t *testing.T) {
 func TestPipesCarryWater(t *testing.T) {
 	cells := slices.Repeat([]int{1}, pipesCells)
 	if len(wetCells(cells)) != 0 {
-		t.Error("a closed first cell lets water in")
+		t.Error("a closed cell under the tap lets water in")
 	}
-	cells[0] = 2
+	cells[pipesFirstCell] = 7
 	if got := len(wetCells(cells)); got != pipesSide {
 		t.Errorf("one row is %d cells", got)
 	}
@@ -132,9 +132,13 @@ func TestPipesCarryWater(t *testing.T) {
 		t.Fatalf("finished with empty cells: %v", err)
 	}
 	for cell := range pipesCells {
-		if _, err := s.LayPipe(ctx, 1, cell); err != nil {
-			t.Fatal(err)
+		_, err := s.LayPipe(ctx, 1, cell)
+		if laid := err == nil; laid == (cell == pipesFirstCell) {
+			t.Fatalf("cell %d: %v", cell, err)
 		}
+	}
+	if _, err := s.SwapPipe(ctx, 1, pipesFirstCell); !errors.Is(err, ErrMove) {
+		t.Fatalf("changed the pipe under the tap: %v", err)
 	}
 	if _, err := s.FinishPipes(ctx, 1); err != nil {
 		t.Fatal(err)
