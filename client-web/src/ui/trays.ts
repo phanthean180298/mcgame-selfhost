@@ -5,10 +5,11 @@ const NARROW = 740;
 
 export function watchTrays(ui: HTMLElement, tell: (trays: Trays) => void): void {
   const [above, below] = [ui.querySelector<HTMLElement>(".event-bar"), ui.querySelector<HTMLElement>(".main-bar")];
-  const measure = (): void => tell(ui.clientWidth > NARROW ? { top: 0, bottom: 0 } : {
-    top: above?.offsetHeight ? above.offsetTop + above.offsetHeight : 0,
-    bottom: below?.offsetHeight ? ui.clientHeight - below.offsetTop : 0,
-  });
+  const measure = (): void => {
+    if (ui.clientWidth > NARROW) return tell({ top: 0, bottom: 0 });
+    const [all, top, bottom] = [ui.getBoundingClientRect(), above?.getBoundingClientRect(), below?.getBoundingClientRect()];
+    tell({ top: top?.height ? top.bottom - all.top : 0, bottom: bottom?.height ? all.bottom - bottom.top : 0 });
+  };
   const watch = new ResizeObserver(measure);
   for (const part of [ui, above, below]) if (part) watch.observe(part);
 }

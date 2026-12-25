@@ -311,7 +311,8 @@ export class Scene implements MapEvents {
     if (this.sinceSort > SORT_PAUSE) this.sortOut(me);
     const { width, height } = this.app.screen;
     const scale = Math.max(1, width / map.width, height / map.height);
-    const inside = (middle: number, view: number, size: number, before = 0, after = 0): number => -Math.min(Math.max(middle * scale - view / 2, -before), size * scale - view + after);
+    /** The player stands in the middle of what the button rows leave free. */
+    const inside = (middle: number, view: number, size: number, before = 0, after = 0): number => -Math.min(Math.max(middle * scale - (before + view - after) / 2, -before), size * scale - view + after);
     this.world.scale.set(scale);
     this.world.position.set(Math.round(inside(me.x, width, map.width)), Math.round(inside(me.y, height, map.height, this.trays.top, this.trays.bottom)));
   }
