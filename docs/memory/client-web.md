@@ -363,6 +363,12 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 56 | Lợi tức mua sắm | `MonthWelfarePanel` | chỉ trả bảng rỗng; thiếu `getMonthWelfareZK`, `playMonthWelfareTurnTableOne`, `playMonthWelfareTurnTableAll` | trống | chờ phần máy chủ |
 | -1 | Phúc lợi | `WelfarePanel` | chỉ trả bảng rỗng; thiếu `getMonthlyWelfare`, `gainMonthlyWelfare`, `buyManagePlan`, `takeManagePlanAward`. Bản gốc là sự kiện Tết 2017 | thread kiểm tra chế tạo | chờ phần máy chủ |
 
+### Các cửa sổ đúng từng điểm như bản gốc (25/12)
+
+- Sổ ma thú, Shop VIP, Báo danh, Ủy thác, Trang Viên và ba bảng nhỏ của nó đặt chữ, nút, ô theo số đo lấy từ client cũ đang chạy. Công cụ: `src/ui/exact.ts` (`line`, `lines`, `press`, `box`, `shown`, `stepper`, `tabsAt`, `goodAt`, `price`), chữ quá dài thì nhỏ lại. Bảng mới nên dùng lại.
+- Còn thiếu ở Trang Viên: bảng đặt pet canh giữ (`PetFightConf`), xem lại trận đã lưu (`replayPetFight`), máy chủ luôn gửi `st: false` trong `getFriendFarm` nên biểu tượng bàn tay cạnh tên bạn bè chưa hiện.
+- Việc tiếp theo theo thứ tự: Ảo ma (`XiulianshiPanel`, 730x500; máy chủ ở `handlers/activity/tower_rooms.go`, cần `PetFightConf` trước), Bí cảnh, Đại tiệc, Lễ hội, R.luyện, Phụ bản, chiến đấu nhanh bằng thẻ (`bossDailyFinishByCard`, đang luôn từ chối), Đấu giá (`auctionSearch`, `closeAuction` còn rỗng).
+
 ### Sổ ma thú và Shop VIP
 - `src/game/bosses.ts`, `src/ui/bossPanel.ts`. Số lần đánh và 8 giờ nghỉ của trùm cao cấp đọc từ `internal/domain/activity/boss_config.go` khi đóng gói (`tools/pack/bosses.ts`), nên đổi ở máy chủ thì chạy lại `node tools/pack/events.mjs`.
 - Chiến đấu nhanh bằng vé (vật phẩm 7012): `bossDailyFinishByCard` của máy chủ không trừ vé, không trừ lượt và không trao thưởng, nhưng vẫn ghi một lần vào nhật ký hoạt động. Vì vậy nút Nhanh chỉ báo chưa có.
