@@ -14,7 +14,11 @@ Ghi vào đây trước khi vẽ, để hai việc vẽ lại và làm nét khô
 
 | Bản đồ | Nền và lớp cây che | Hình quái, NPC (`creature/`) | Từ |
 |---|---|---|---|
-| 7, Quân Cổ Đạo | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
+| 8, Tháp Khắc Nguyên | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
+| 9, Đông Huyền Thành | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
+| 10, Tinh Linh Thành | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
+| 11, Linh Vũ Tộc | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
+| 12, Bàn Địa Tộc | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
 
 Phan duyệt ngày 25/12/2026: vẽ tiếp theo số cho đến khi ChatGPT báo giới hạn. Bản đồ xong vẫn chờ Phan xem rồi mới vào client.
 
@@ -106,7 +110,7 @@ Còn lại: Quái Nhân `NPC_CRE_001065` (bản đồ 4 và 6) vẫn dùng hình
 | Tệp | Trạng thái | Tư thế | Nơi để |
 |---|---|---|---|
 | `NPC_FUNC_100060` | gốc | chỉ đứng thở (3 ảnh) | `dxv-con-lai/dong-goi` |
-| `NPC_CRE_001060` | CHƯA VẼ: cần thêm tư thế đánh, chạy, mặt sau | bản cũ |  |
+| `NPC_CRE_001060` | gốc | đủ tư thế, trước và sau (20 ảnh) | `ban-do-7/dong-goi` |
 
 | Tệp | Màu / sáng | Tên (bản đồ) |
 |---|---|---|
@@ -651,3 +655,124 @@ Còn lại: Quái Nhân `NPC_CRE_001065` (bản đồ 4 và 6) vẫn dùng hình
 | Tệp | Màu / sáng | Tên (bản đồ) |
 |---|---|---|
 | `NPC_FUNC_300009` | 0 / 0 | NPC Chuyển Dịch Mark (Đông Huyền Thành), NPC Chuyển Dịch Terry (Trầm Thụy Lâm), NPC Tiêu Khắc (Lê Dương Nam) |
+
+## Gấm Vóc
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000038` | gốc | một ảnh | `ban-do-7/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000038` | 0 / 0 | NPC Gấm Vóc (Ngọc Phong Lâm, Quân Cổ Đạo, Vân Lộc Sơn), NPC Vải (Lê Dương Đảo, Quang Bình Nguyên, Thiên Lục Châu) |
+
+## Thợ Làm Trúc
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000045` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-7/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000045` | 0 / 0 | NPC Lão Âu (Vân Lộc Sơn), NPC Thợ Làm Trúc (Quân Cổ Đạo), NPC Y Tiên (Linh Lan) |
+
+## Du Khách
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000053` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-7/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000053` | 0 / 0 | NPC Chủ Tiệm Pet (Tiên Lạp Thành), NPC Du Khách (Quân Cổ Đạo), NPC Thợ Nhuộm (Quyến Cố Thành) |
+
+## Trúc Lâm Hiền Triết
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000061` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-7/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000061` | 0 / 0 | NPC Ảo Địa Ẩn Giả (Kỳ Thạch Địa), NPC Đạo Sư Luyện Sinh Mệnh (?), NPC Đạo Sư Tu Luyện Phòng Ngự Ma Pháp (?), NPC Đạo Sư Tu Luyện Phòng Ngự Vật Lý (?), NPC Đạo Sư Tu Luyện Tốc Độ (?), NPC Khảo Quan (?), NPC Khảo Quan Chuyên Gia (?), NPC Sứ Giả Dịch Chuyển Đại Mạc (Hư Không Mạc), NPC Sứ Giả Dịch Chuyển Lang Huyệt (Vân Lộc Sơn), NPC Sử Giả Mở Phụ Bản (Tiên Lạp Thành), NPC Sứ Giả Quản Lý Phụ Bản (Tiên Lạp Thành), NPC Thủ Cốc Nhân (Cổ Đạo), NPC Trúc Lâm Hiền Triết (Quân Cổ Đạo) |
+| `NPC_FUNC_000061` | 0 / 55 | Hiền Triết Trúc Lâm, Phân Thân Hiền Triết |
+
+## Trúc Lâm Tiên Tử
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000064` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-7/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000064` | 0 / 0 | NPC Trúc Lâm Tiên Tử (Quân Cổ Đạo) |
+| `NPC_FUNC_000064` | 180 / 96 | NPC Briget (Không Gian Tĩnh Mịch) |
+
+## Trúc Lâm Mãnh Thú
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_100079` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-7/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_100079` | 0 / 0 | NPC Chiến Tướng Hắc Lĩnh (?), NPC Trúc Lâm Mãnh Thú (Quân Cổ Đạo) |
+
+## Hồn Ma
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_200018` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-7/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_200018` | 0 / 0 | NPC Ám Dạ Ma Ảnh (?), NPC Địa Sát Ma Ảnh (?), NPC Hỏa Dực Ma Ảnh (?), NPC Hồn Ma (Quân Cổ Đạo), NPC Phong Hồn Ma Ảnh (?), NPC Quang Diêu Ma Ảnh (?), NPC Thần Tướng (?), NPC Thủy Nguyệt Ma Ảnh (?) |
+| `NPC_FUNC_200018` | 180 / 96 | NPC A Tây (Tháp Trí Tuệ) |
+
+## Búp Bê Đầu To
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_CRE_001075` | gốc | đủ tư thế, trước và sau (20 ảnh) | `ban-do-7/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_CRE_001075` | 0 / 0 | Búp Bê Đầu To (Quân Cổ Đạo), Ếch Sen Chiến Sĩ, NPC Bảo Bảo Lạc Đường (Đông Huyền Thành), NPC Đồng Đồng (Anh Vũ Cảnh), NPC Tiệm Vật Phẩm Nhiệm Vụ (Tiên Lạp Thành) |
+| `NPC_CRE_001075` | 151 / 0 | Búp Bê Máy (Quân Cổ Đạo) |
+
+## Trúc Yêu
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_CRE_001081` | gốc | đủ tư thế (18 ảnh) | `ban-do-7/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_CRE_001081` | -165 / 96 | Yêu Quái Ẩn Trúc, Yêu Quái Ẩn Trúc【Sổ Tay Ma Thú】 |
+| `NPC_CRE_001081` | 0 / 0 | Quái Vật Giáng Sinh 【Quái Vật Giáng Sinh 6】, Tiểu Quái Tết  【Quái Sự Kiện Tết 6】, Tiểu Yêu Bánh Kem6, Trúc Tinh |
+| `NPC_CRE_001081` | 1 / 0 | Thanh Trúc Tiểu Ma【Tiểu Binh Ma Thần】, Thanh Trúc Tiểu Yêu 【Yêu Vương Viễn Cổ】, Tiểu Quái Ẩn Trúc, Tiểu Quái Ẩn Trúc【Sổ Tay Ma Thú】, Trúc Yêu (Quân Cổ Đạo) |
+| `NPC_CRE_001081` | 180 / 96 | NPC Yêu Quái Ẩn Trúc (lv90) (Quân Cổ Đạo) |
+
+## Cây Nắp Ấm
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_CRE_001082` | gốc | đủ tư thế, trước và sau (20 ảnh) | `ban-do-7/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_CRE_001082` | 0 / 100 | Cây Nắp Ấm (Quân Cổ Đạo), Nắp Ấm Tinh, Nắp Ấm Tinh【Sổ Tay Ma Thú】 |
+| `NPC_CRE_001082` | 71 / 0 | Thảo Tinh Linh 【Lục Tiên Cảnh】 (Tầng 3 Lục Tiên Cảnh, Tầng 4 Lục Tiên Cảnh) |
+
+## Thần Chết (lv95)
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_CRE_001129` | gốc | đủ tư thế (18 ảnh) | `ban-do-7/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_CRE_001129` | -40 / 94 | Thân Tín Của Phù Thủy |
+| `NPC_CRE_001129` | 0 / 0 | Bang Hung【Tiểu Quái Bang Hội 7】, Lâu La 【Tiểu Quái Niên Thú 7】, Lâu La 【Tiểu Quái Sự Kiện Bắt Cua 2】, Phù Thủy Đen (Tử Tức Đảo), Tiểu Cương Thi Ham Tiền |
+| `NPC_CRE_001129` | 0 / 100 | Đồng Bọn Kẻ Xâm Lược【Quái x2 Điểm Thưởng Võ Đài Đô |
+| `NPC_CRE_001129` | 180 / 96 | NPC Thần Chết (lv95) (Quân Cổ Đạo), Thần Chết 【BOSS Phi Hành lv95】, Thần Chết 【Sổ Tay Ma Thú】 |
