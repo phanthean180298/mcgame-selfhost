@@ -1,18 +1,14 @@
 /** Changing the gear of pets, with the list of the original: stars, level, colour, bound numbers and new numbers. */
-import type { Bonus, Owned } from "../game/items.ts";
+import type { Owned } from "../game/items.ts";
 import { bagOf } from "../game/workshop.ts";
 import { petGearOf, petPrice, PetWorkshop, type PetWork, type Price, type Reroll } from "../game/workshopPet.ts";
-import { label, sample, type Bench, type Page } from "./bench.ts";
+import { label, numbers, sample, type Bench, type Page } from "./bench.ts";
 import { number } from "./data.ts";
-import { make } from "./dom.ts";
-import { bonusWords } from "./itemView.ts";
 import { at } from "./original.ts";
 import { middle, starWork, toolsOf, worksPage, type Draw, type GearPlace } from "./workshopParts.ts";
 
 const WORKS = ["Thăng tinh", "Thăng cấp", "Đổi màu", "Đổi khóa", "Tái thiết lập thuộc tính", "Th.hoa TB Pet", "Đổi khắc chế"];
 const COLORS = ["trắng", "lục", "lam", "tím", "cam"];
-const numbers = (title: string, all: readonly Bonus[], left: number, top: number): HTMLElement =>
-  at(make("div", "work-note work-numbers", make("b", "", title), ...all.filter(([, amount]) => amount > 0).map((one) => make("span", "", bonusWords(one)))), left, top, 116);
 
 export function petPage(bench: Bench, narrow: boolean): Page {
   const { craft, session } = bench;

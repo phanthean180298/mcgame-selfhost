@@ -1,6 +1,7 @@
 /** The rules of the workshop and its calls. The server decides; the rules here only choose what is offered and which chance is shown. */
 import type { Value } from "../net/channel.ts";
 import { dict, type Dict } from "./battle.ts";
+import type { Charge, MagicRow } from "./workshopMagic.ts";
 import type { PetRow } from "./workshopPet.ts";
 import { Places, type Owned, type Things } from "./items.ts";
 
@@ -9,12 +10,14 @@ export type Recipe = readonly [id: number, name: string, type: number, level: nu
 /** How many holes a piece can have, and whether its kind comes with a soul. */
 export type GearRow = readonly [holes: number, soul: 0 | 1];
 export type GemRow = readonly [next: number, gold: number];
-export type GuideName = "star" | "gem" | "mix" | "grow" | "hole" | "soul" | "petStar" | "petLevel" | "petColor" | "petBind";
+export type GuideName = "star" | "gem" | "mix" | "grow" | "hole" | "soul" | "petStar" | "petLevel" | "petColor" | "petBind" | "magicLevel" | "magicApart" | "magicRepair" | "magicRefine" | "magicSkill" | "magicMove" | "magicReset" | "magicRank";
 export interface Craft {
   readonly recipes: readonly Recipe[];
   readonly gems: Readonly<Record<string, GemRow>>;
   readonly gear: Readonly<Record<string, GearRow>>;
   readonly pet: Readonly<Record<string, PetRow>>;
+  readonly magic: Readonly<Record<string, MagicRow>>;
+  readonly charges: Readonly<Record<string, readonly Charge[]>>;
   readonly guides: Readonly<Record<GuideName, string>>;
 }
 
@@ -94,11 +97,14 @@ export class Workshop {
   private readonly last = new Map<string, number>();
   constructor(private readonly session: Asker, private readonly now: () => number = Date.now) {}
 
-  /** Every call goes through here. */
-  async ask(call: string, ...args: readonly Value[]): Promise<Dict> {
+  /** Waits until the server listens to this call again. */
+  async pause(call: string): Promise<void> {
     const free = Math.max(this.now(), (this.last.get(call) ?? -PAUSE) + PAUSE);
     this.last.set(call, free);
     if (free > this.now()) await new Promise((done) => { setTimeout(done, free - this.now()); });
+  }
+  async ask(call: string, ...args: readonly Value[]): Promise<Dict> {
+    await this.pause(call);
     return this.session.ask(call, ...args);
   }
   private static check(answer: Dict): Dict {

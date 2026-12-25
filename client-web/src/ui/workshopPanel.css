@@ -40,3 +40,10 @@
 .work-list:not(.scroll, .wrap) .work-line { min-height: 22px; padding-block: 0; line-height: 1.1; }
 .work-numbers { text-align: center; }
 .work-numbers b { color: #ffdf71; }
+.work-refined { font-size: 11.5px; font-weight: 700; line-height: 18px; white-space: nowrap; }
+.work-refined small { font-weight: 400; }
+.work-refined[data-quality="green"] { color: #7dea6d; }
+.work-refined[data-quality="blue"] { color: #7cc4ff; }
+.work-refined[data-quality="purple"] { color: #e2a2ff; }
+.work-refined[data-quality="orange"] { color: #ffb45c; }
+.work-result { display: block; width: 100%; padding: 4px 8px; text-align: left; }

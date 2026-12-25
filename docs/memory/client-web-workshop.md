@@ -12,6 +12,7 @@ Mở bằng nút "Chế tạo" ở menu phải. Bố cục theo bảng gốc `Eq
 | `src/ui/workshopPanel.ts` | Cửa sổ và các tab |
 | `src/ui/workshopParts.ts` | Danh sách việc bên trái, thăng tinh: dùng chung cho Cải tạo và T.bị pet |
 | `src/game/workshopPet.ts`, `src/ui/workshopPet.ts` | Giá, lệnh và trang T.bị pet |
+| `src/game/workshopMagic.ts`, `src/ui/workshopMagic.ts`, `workshopRefine.ts` | Giá, điều kiện, lệnh và trang Thần khí; tẩy luyện ở file riêng |
 | `src/ui/workshopMake.ts`, `workshopMix.ts`, `workshopGear.ts` | Chế đồ; hợp nguyên liệu và thăng ngọc; cải tạo |
 
 ## Đã có
@@ -20,9 +21,11 @@ Chế đồ, hợp nguyên liệu, thăng bảo thạch, đục lỗ, thăng tin
 
 T.bị pet: thăng tinh, thăng cấp, đổi màu, đổi khóa, tái thiết lập thuộc tính.
 
+Thần khí: thăng cấp, phân giải (cả túi thần khí phụ), sửa chữa, tẩy luyện, tái thiết kỹ năng, chuyển thuộc tính, tái lập thuộc tính, tăng vòng.
+
 ## Chưa có
 
-Tab Thần khí. Trong T.bị pet: thăng hoa, đổi khắc chế. Trong Cải tạo: thăng cấp, chữ ký, đổi nguyên tố, đổi khóa, phân giải, đổi chất lượng, thăng hoa, đổi khắc chế. Các mục này hiện mờ và báo "chưa có trong bản mới".
+Trong T.bị pet: thăng hoa, đổi khắc chế. Trong Cải tạo: thăng cấp, chữ ký, đổi nguyên tố, đổi khóa, phân giải, đổi chất lượng, thăng hoa, đổi khắc chế. Các mục này hiện mờ và báo "chưa có trong bản mới".
 
 ## Cần nhớ
 
@@ -35,6 +38,10 @@ Tab Thần khí. Trong T.bị pet: thăng hoa, đổi khắc chế. Trong Cải 
 - Giá của T.bị pet trong `workshopPet.ts` chép từ `internal/application/item/pet_equipment.go`; đổi một bên thì đổi cả hai.
 - Đồ pet đang đeo chỉ thăng tinh được; các việc khác server chỉ nhận đồ nằm trong túi.
 
+- Giá thần tu, giới hạn vòng và màu dòng tẩy luyện trong `src/game/workshopMagic.ts` chép từ `internal/domain/magicweapon` và `internal/application/magicweapon`; bảng Pha Lê lấy từ `TBL_ARTIFACT`.
+- Tái lập thuộc tính và tẩy hàng loạt trả kết quả bằng lệnh gọi riêng của server, nên dùng `Session.askFor`.
+- Phân giải và chuyển thuộc tính cần mật khẩu cấp 2 (`Bench.askSecond`).
+
 ## Kiểm tra
 
-Test nhỏ `tests/workshop.test.ts`, `tests/workshopPet.test.ts` và xem hình bảng với dữ liệu giả, máy tính và điện thoại. Chưa thử với server trong game.
+Test nhỏ `tests/workshop.test.ts`, `tests/workshopPet.test.ts`, `tests/workshopMagic.test.ts` và xem hình bảng với dữ liệu giả, máy tính và điện thoại. Chưa thử với server trong game.

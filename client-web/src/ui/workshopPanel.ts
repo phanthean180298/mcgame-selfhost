@@ -8,6 +8,7 @@ import { make, wordsOf } from "./dom.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { isUpright, tabRow } from "./tables.ts";
 import { gearPage } from "./workshopGear.ts";
+import { magicPage } from "./workshopMagic.ts";
 import { makePage } from "./workshopMake.ts";
 import { mixPage } from "./workshopMix.ts";
 import { petPage } from "./workshopPet.ts";
@@ -33,14 +34,14 @@ export class WorkshopPanel {
       const box = originalWindow("Tạo", narrow ? NARROW : WIDE, () => this.close());
       box.classList.add("workshop");
       const bench = new Bench(this.session, craft, this.work, box, this.tell, this.draw);
-      const pages = [makePage(bench, narrow), mixPage(bench, narrow, "material"), mixPage(bench, narrow, "gem"), gearPage(bench, narrow), undefined, petPage(bench, narrow)];
+      const pages = [makePage(bench, narrow), mixPage(bench, narrow, "material"), mixPage(bench, narrow, "gem"), gearPage(bench, narrow), magicPage(bench, narrow), petPage(bench, narrow)];
       const show = (index: number): void => {
         bench.closeTip();
         this.page = pages[index];
         body.replaceChildren(this.page!.view);
         this.draw();
       };
-      const heads = tabRow("Tạo", [{ name: "Trang bị" }, { name: "Ng.liệu" }, { name: "Bảo thạch" }, { name: "Cải tạo" }, { name: "Thần khí", shut: () => this.tell("Thần khí chưa có trong bản mới.") }, { name: "T.bị pet" }], show);
+      const heads = tabRow("Tạo", [{ name: "Trang bị" }, { name: "Ng.liệu" }, { name: "Bảo thạch" }, { name: "Cải tạo" }, { name: "Thần khí" }, { name: "T.bị pet" }], show);
       box.append(at(heads, narrow ? 13 : 25, 40), body);
       this.box = box;
       showWindow(this.ui, box);

@@ -108,6 +108,8 @@ function refused(answer: Value): void {
 }
 /** Calls that come too fast are dropped by the server without a word, so nobody waits for them for ever. */
 const LONGEST_ANSWER = 6000;
+/** How long after an answer its news may still come. */
+const NEWS_AFTER_ANSWER = 500;
 const late = (): Promise<never> => new Promise((_, fail) => { setTimeout(() => fail(new Error("Máy chủ chưa trả lời. Hãy đợi một chút rồi bấm lại.")), LONGEST_ANSWER); });
 const pointsOf = (draft: Draft): Readonly<Record<string, number>> => Object.fromEntries(Object.entries(draft).map(([name, count]) => [`add${name}`, count]));
 /** Guild and auction lines are for other uses, and a full line refuses people. */
@@ -360,6 +362,15 @@ export class Session {
     const answer = await Promise.race([this.line.ask(call, ...args), late()]);
     refused(answer);
     return dict(answer);
+  }
+  /** For calls whose result comes as a call of the server just before the answer. */
+  async askFor(news: string, call: string, ...args: readonly Value[]): Promise<Dict> {
+    const heard = this.line.next(news);
+    heard.catch(() => undefined);
+    await this.ask(call, ...args);
+    const [result] = await Promise.race([heard, new Promise<readonly Value[]>((done) => { setTimeout(() => done([]), NEWS_AFTER_ANSWER); })]);
+    if (result === undefined) throw new Error("Chưa làm được việc này.");
+    return dict(result);
   }
   /** Some answers alone tell what changed on a pet. */
   keepPet(id: number, news: Dict): void {

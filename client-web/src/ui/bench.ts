@@ -1,11 +1,11 @@
 /** What the pages of the workshop share: places for things, the list to choose from, and one task at a time. */
-import type { Owned } from "../game/items.ts";
+import type { Bonus, Owned } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
 import type { Craft, GuideName, Workshop } from "../game/workshop.ts";
-import { attempt } from "./ask.ts";
+import { attempt, secondPassword } from "./ask.ts";
 import { make } from "./dom.ts";
 import { button, slot } from "./frame.ts";
-import { explain, flowing, see } from "./itemView.ts";
+import { bonusWords, explain, flowing, see } from "./itemView.ts";
 import { at, tipOf } from "./original.ts";
 
 export interface Page { readonly view: HTMLElement; draw(): void }
@@ -13,6 +13,8 @@ export interface Page { readonly view: HTMLElement; draw(): void }
 export const sample = (equipment: boolean, template: number, color = 0, count = 1): Owned => ({ id: 0, equipment, template, place: 0, count, color, stars: 0, prefix: 0, bound: false, bonuses: [] });
 export const label = (words: string, left: number, top: number, width?: number): HTMLElement => at(make("p", "work-label", words), left, top, width);
 export const note = (left: number, top: number, width: number): HTMLElement => at(make("p", "work-note"), left, top, width);
+export const numbers = (title: string, all: readonly Bonus[], left: number, top: number): HTMLElement =>
+  at(make("div", "work-note work-numbers", make("b", "", title), ...all.filter(([, amount]) => amount > 0).map((one) => make("span", "", bonusWords(one)))), left, top, 116);
 
 /** A number with a button at each side. */
 export function stepper(name: string, first: number, least: number, most: number, changed: () => void): { readonly view: HTMLElement; readonly value: () => number } {
@@ -65,6 +67,14 @@ export class Bench {
   }
   ask(words: string, yes: string, act: () => void): void {
     this.tip(make("section", "picks", make("p", "", words), make("div", "row", button("Thôi", "plain", this.closeTip), button(yes, "main", () => { this.closeTip(); act(); }))));
+  }
+  /** For what cannot be undone the server wants the second password. */
+  askSecond(words: string, yes: string, act: (second: string) => void): void {
+    const word = secondPassword();
+    const form = make("form", "picks", make("p", "", words), word, make("div", "row", button("Thôi", "plain", this.closeTip), Object.assign(button(yes, "main", () => undefined), { type: "submit" })));
+    form.addEventListener("submit", (event) => { event.preventDefault(); this.closeTip(); act(word.value); });
+    this.tip(form);
+    word.focus();
   }
   guide(name: GuideName, left: number, top: number): HTMLButtonElement {
     return at(button("Hướng dẫn", "pay", () => this.tip(make("section", "picks", make("h3", "", "Hướng dẫn"), make("p", "soft", flowing(this.craft.guides[name]))))), left, top, 82);
