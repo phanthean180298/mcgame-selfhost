@@ -2,6 +2,7 @@
  * Prepares the original pictures for the graphics card, once, before the game runs. Writes outside the project folder, and nothing of it goes into git.
  * `pnpm pictures` does everything that is missing; `pnpm pictures map 3` does one map with all that stands on it; add --again to redo files.
  * `pnpm pictures source <codes>` writes the original pictures of animations out, and `pnpm pictures sheet <codes>` packs only those animations again.
+ * `pnpm pictures lighter` packs finished sheets tighter; new ones are packed so from the start, except with --exact.
  * `pnpm pictures small` makes the lighter copy for phones, after everything else; `pnpm pictures small maps/3` does one.
  */
 import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -11,6 +12,7 @@ import { chromium, type Page } from "@playwright/test";
 import { Animation } from "../../../client-demo/tools/original/movies.ts";
 import { numbersOf, readMovie, type Read } from "./movie.ts";
 import { PICTURES } from "../../folders.ts";
+import { lighter, packLighter } from "./lighter.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
 import { packShops } from "./shops.ts";
 import { packSmall } from "./small.ts";
@@ -70,7 +72,7 @@ async function fit(page: Page, read: Read): Promise<Awaited<ReturnType<typeof tr
 }
 const readSheet = (path: string, file: Buffer): Read => readMovie(file, path.includes("/effect/") || path.startsWith("effect/"));
 
-async function packSheet(page: Page, code: string, again: boolean): Promise<"made" | "kept" | "missing"> {
+async function packSheet(page: Page, code: string, again: boolean, exact = false): Promise<"made" | "kept" | "missing"> {
   const path = pathOf(code);
   if (!path?.endsWith(".swf")) return "missing";
   const name = `sheets/${bare(path)}`;
@@ -80,7 +82,7 @@ async function packSheet(page: Page, code: string, again: boolean): Promise<"mad
   const read = await fit(page, await sharpen(page, name, readSheet(path, file)));
   const { spots, files } = await drawPages(page, read.pictures);
   const at = new Map(read.pictures.map(({ id }, index) => [id, index]));
-  files.forEach((data, index) => save(`${name}.${index}.webp`, data));
+  files.forEach((data, index) => save(`${name}.${index}.webp`, exact ? data : lighter(data)));
   save(`${name}.json`, JSON.stringify({
     rate: read.rate,
     foot: read.foot,
@@ -270,11 +272,12 @@ export async function pack(args: readonly string[]): Promise<void> {
     }
     return;
   }
+  if (args[0] === "lighter") return packLighter(OUT, args[1]);
   if (args[0] === "small") return packSmall(OUT, args[1]);
   if (args[0] === "sheet") {
     const browser = await chromium.launch({ channel: "chrome" });
     const page = await browser.newPage();
-    for (const code of args.slice(1)) console.log(code, await packSheet(page, code, true));
+    for (const code of args.slice(1).filter((one) => !one.startsWith("--"))) console.log(code, await packSheet(page, code, true, args.includes("--exact")));
     await browser.close();
     return;
   }
@@ -305,7 +308,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   const queue = [...codes];
   await Promise.all(Array.from({ length: 1 }, async () => {
     const page = await browser.newPage();
-    for (let code = queue.pop(); code; code = queue.pop()) try { count[await packSheet(page, code, again)]++; } catch (error) { tell(code, error); }
+    for (let code = queue.pop(); code; code = queue.pop()) try { count[await packSheet(page, code, again, args.includes("--exact"))]++; } catch (error) { tell(code, error); }
   }));
   await browser.close();
   const portraits = [...new Set([...codes].map((code) => pathOf(code.replace(/^2/, "3"))))].filter((path) => path?.endsWith(".jpg"));
