@@ -3,6 +3,7 @@ import "./ui/style.css";
 import { showHeroes } from "./ui/heroes.ts";
 import { EventBar } from "./ui/eventBar.ts";
 import { showBars } from "./ui/bars.ts";
+import { HeroPanel } from "./ui/heroPanel.ts";
 import { QuestPanel } from "./ui/questPanel.ts";
 import { showPlace } from "./ui/hud.ts";
 import { signInForm } from "./ui/signIn.ts";
@@ -31,7 +32,8 @@ signInForm(ui, async (user, pass) => {
     session.onEvents = (ids) => events.show(ids);
     await session.enter(hero, scene, new Fight(session, scene, ui, place.tell), new Conversation(session, ui, place.tell));
     const quests = new QuestPanel(session, scene, ui, place.tell);
-    showBars(ui, { quest: () => quests.toggle() }, place.tell);
+    const person = new HeroPanel(session, ui, hero.portrait, place.tell);
+    showBars(ui, { quest: () => quests.toggle(), person: () => person.toggle() }, place.tell);
   });
 });
 started.catch((error: unknown) => {

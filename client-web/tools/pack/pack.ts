@@ -2,14 +2,14 @@
  * Prepares the original pictures for the graphics card, once, before the game runs. Writes outside the project folder, and nothing of it goes into git.
  * `pnpm pictures` does everything that is missing; `pnpm pictures map 3` does one map with all that stands on it; add --again to redo files.
  */
-import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { deflateSync, inflateSync } from "node:zlib";
 import { chromium, type Page } from "@playwright/test";
 import { Animation } from "../../../client-demo/tools/original/movies.ts";
 import { numbersOf, readMovie, type Read } from "./movie.ts";
 import { PICTURES } from "../../folders.ts";
-import { fileOf, original, pathOf, rowsOf, type Row } from "./names.ts";
+import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
 import { layOut } from "./sheet.ts";
 
 const OUT = join(PICTURES, "art");
@@ -157,6 +157,29 @@ function packTalks(): readonly string[] {
   for (const [file, quests] of files) save(`data/quests/${file}.json`, JSON.stringify(quests));
   return [...new Set([...npcs.map(([, [path]]) => path as string), ...[...needs.values(), ...gifts.values()].flat().map(([, , path]) => path)])].filter(Boolean);
 }
+/** Names, pictures and rules of all items in small files, and the experience of every level. */
+function packItems(): readonly string[] {
+  const IN_FILE = 200;
+  const icon = (code: string | undefined): string => { const path = pathOf(code ?? ""); return path && fileOf(`icon/${path}`) ? path : ""; };
+  const pictures = new Set<string>();
+  for (const [letter, table] of [["i", "TBL_ITEM_TEMPLATE"], ["e", "TBL_EQUIPT_TEMPLATE"]] as const) {
+    const files = new Map<number, Record<string, unknown>>();
+    for (const row of rowsOf(table)) {
+      const file = Math.floor(Number(row.id) / IN_FILE);
+      const picture = icon(row.iconCode);
+      if (picture) pictures.add(picture);
+      const words = plain((row.info || row.description || "").replace(/\\?\\r/g, "\n")).replace(/\s*\n\s*/g, "\n");
+      const classes = (row.reqClass ?? "").split("|").filter(Boolean).map(Number);
+      files.set(file, { ...files.get(file), [row.id!]: [(row.name ?? "").trim(), picture, words, Number(row.reqLevel) || 0, Number(row.color) || 0, classes] });
+    }
+    for (const [file, items] of files) save(`data/items/${letter}${file}.json`, JSON.stringify(items));
+  }
+  const predef = readFileSync(join(ROOT, "docs/client/predef/GamePredef.as"), "utf8");
+  const levels: number[] = [];
+  for (const [, at, exp] of predef.matchAll(/\bPLAYER_LEVEL_EXP\[(\w+)\] = (\w+);/g)) levels[Number(at)] = Number(exp);
+  save("data/levels.json", JSON.stringify(levels));
+  return [...pictures];
+}
 /** The gates between maps and the maps of every monster, for walking to a quest. A gate carries the name of the map behind it. */
 function packRoads(): void {
   const GATES = "38";
@@ -194,7 +217,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   const only = args[0] === "map" ? args[1] : undefined;
   packRoads();
   if (args[0] === "words") {
-    for (const path of [...packWords(), ...packTalks()]) share(`icons/${path}`, fileOf(`icon/${path}`)!);
+    for (const path of [...packWords(), ...packTalks(), ...packItems()]) share(`icons/${path}`, fileOf(`icon/${path}`)!);
     return;
   }
   const maps = rowsOf("TBL_MAP").filter(({ id }) => !only || id === only);
@@ -220,7 +243,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   }));
   await browser.close();
   const portraits = [...new Set([...codes].map((code) => pathOf(code.replace(/^2/, "3"))))].filter((path) => path?.endsWith(".jpg"));
-  for (const path of [...portraits, ...packWords(), ...packTalks()]) {
+  for (const path of [...portraits, ...packWords(), ...packTalks(), ...packItems()]) {
     const picture = fileOf(`icon/${path}`);
     if (picture) share(`icons/${path}`, picture);
   }

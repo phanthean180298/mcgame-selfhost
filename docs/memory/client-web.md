@@ -87,3 +87,12 @@ Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh v
 - `src/ui/bars.ts`: thanh chính, đúng thứ tự gốc. Nút chưa có bảng thì báo khi bấm.
 - Đã đóng gói cả 209 bản đồ, khoảng 1,1 GB trên máy (ngoài git). Hai hình lớn hơn một tấm chưa đóng gói được: 2020020540001, 2020020710005.
 - `src/ui/eventBar.ts`: hàng nút sự kiện, bên phải phía trên, 8 nút một hàng, 2 hàng, lật từng hàng như gốc. Nút nào hiện là do server (`startedActList`, `updateActivityList`, `updateActivityState`). Số sự kiện và tên icon nối với nhau trong `EVENTS`; số lấy từ `ACTIVITY_STYLE_ARR` của bản gốc. Số chưa có icon làm nét thì tạm không hiện.
+
+## Vật phẩm và bảng nhân vật (25/12)
+
+- Mọi đồ đang có nằm ở `session.things` (`src/game/items.ts`): đọc từ `i` lúc vào game, đổi theo các lệnh trong `CHANGES`. Túi, cửa hàng và bảng nhân vật dùng chung phần này. Cửa sổ nào cần vẽ lại thì thêm hàm vào `session.thingsChanged` khi mở và bỏ ra khi đóng.
+- Vị trí đánh số liền: đang mặc 1 đến 22 (15 đến 20 là thần khí, 21 thời trang, 22 cánh), rương từ 301, túi từ 2101, đồ nhiệm vụ từ 2311, đồ pet từ 2341.
+- `see()` và `explain()` trong `src/ui/itemView.ts` cho hình, tên, màu và lời giải thích. Chỉ số của trang bị nằm trong chính món đồ; tên, hình, cấp nằm trong `art/data/items/` (`pnpm pictures words`).
+- Chỉ số nhân vật ở `session.self`, theo đúng tên của server. `onUPP` sau khi thay đồ để chỉ số trong `property`.
+- Server giới hạn nhịp gọi `equipOn`: hai lần cách nhau 0,7 giây thì lần sau bị bỏ, không có báo lỗi.
+- Đã thử thật bằng admin2: tháo súng, mặc lại, đội mũ, cộng 3 điểm. Chưa thử: lên cấp bằng mật khẩu cấp 2. Chưa có: đổi tên, danh hiệu, tinh cung, ẩn thời trang và cánh, đổi hàng trước/sau.

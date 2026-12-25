@@ -1,0 +1,31 @@
+/** How an owned item looks: its picture for an item place, and the words that explain it. */
+import type { Owned } from "../game/items.ts";
+import { itemRow, number, type ItemRow } from "./data.ts";
+import { make } from "./dom.ts";
+import type { Item, Quality } from "./frame.ts";
+
+const QUALITIES: readonly Quality[] = ["common", "green", "blue", "purple", "orange", "orange"];
+const PREFIXES = ["", "Bình Thường ", "Cường Hóa ", "Tinh Xảo ", "Hoàn Mỹ ", "Trác Việt "];
+/** Names of the numbers equipment adds. The two in percent have their own numbers. */
+const BONUSES: Readonly<Record<number, string>> = {
+  1: "Giới hạn HP", 2: "Giới hạn MP", 3: "Năng lượng", 4: "Công vật lý", 5: "Công ma pháp", 6: "Phòng vật lý", 7: "Phòng ma pháp", 8: "Chính xác", 9: "Né tránh", 10: "Phản kích",
+  11: "Tốc độ", 12: "Liên kích", 13: "Bạo kích", 14: "Xuyên phòng ngự", 20: "Lực", 21: "Nhẫn", 22: "Trí", 23: "Thần", 24: "Giới hạn HP", 25: "Giới hạn MP", 27: "Kháng bạo kích", 28: "Kháng debuff", 29: "Kháng xuyên",
+};
+const PERCENT = new Set([24, 25]);
+
+export interface Seen { readonly thing: Owned; readonly row: ItemRow; readonly item: Item }
+export async function see(thing: Owned): Promise<Seen> {
+  const row = (await itemRow(thing.equipment, thing.template)) ?? [`Vật phẩm ${thing.template}`, "", "", 0, 0, []] as const;
+  const color = thing.equipment ? thing.color : Math.max(0, row[4]);
+  const name = `${thing.equipment ? PREFIXES[thing.prefix] ?? "" : ""}${row[0]}${thing.stars > 0 ? ` +${thing.stars}` : ""}`;
+  return { thing, row, item: { name, picture: row[1] && `/art/icons/${row[1]}`, quality: QUALITIES[color] ?? "common", count: thing.count } };
+}
+/** The explanation, with buttons for what can be done with the item. */
+export function explain({ thing, row, item }: Seen, ...buttons: readonly HTMLElement[]): HTMLElement {
+  const name = make("h3", "", item.name);
+  name.dataset.quality = item.quality;
+  const facts = [...(row[3] > 0 ? [`Cấp ${row[3]}`] : []), ...(thing.bound ? ["Đã khóa"] : [])].join(" · ");
+  return make("section", "well about-item", name, ...(facts ? [make("p", "soft", facts)] : []),
+    ...thing.bonuses.map(([prop, amount]) => make("p", "", `${BONUSES[prop] ?? `Thuộc tính ${prop}`} +${number.format(amount)}${PERCENT.has(prop) ? "%" : ""}`)),
+    ...(row[2] ? [make("p", "soft", row[2])] : []), ...(buttons.length > 0 ? [make("div", "row", ...buttons)] : []));
+}

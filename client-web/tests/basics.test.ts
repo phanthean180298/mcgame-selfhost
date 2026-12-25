@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { describe, expect, test } from "vitest";
 import { anyEnemy, mayAim, openingOf, scriptOf } from "../src/game/battle.ts";
 import { menuOf, talkOf } from "../src/game/talk.ts";
+import { CHANGES, lying, Places, thingsOf } from "../src/game/items.ts";
+import { costOf, NO_DRAFT, plan, spent } from "../src/game/hero.ts";
 import { eventsOf, pageStart, shownEvents, withEvent } from "../src/game/events.ts";
 import { nearest, progressOf, wayTo, type Ways } from "../src/game/quests.ts";
 import { bestLine } from "../src/game/session.ts";
@@ -130,4 +132,30 @@ describe("event buttons", () => {
     expect(pageStart(0, 16, 8, 2)).toEqual({ page: 0, pages: 1, start: 0 });
     expect(pageStart(9, 30, 8, 2)).toEqual({ page: 2, pages: 3, start: 16 });
   });
+});
+describe("own things", () => {
+  const all = thingsOf({ 5: { id: 5, type: 18, tid: 9, sid: 1, stackNum: 1, color: 2, mainProp1: 1, mainPropNum1: 40, prop1: 0, propNum1: 0 }, 6: { id: 6, type: 28, tid: 22, sid: 2101, stackNum: 3 } });
+  const placeOf = (things: typeof all): readonly number[] => [...things.values()].map(({ place }) => place);
+  test("worn things are read with their numbers", () => {
+    const worn = lying(all, Places.worn).get(1)!;
+    expect([worn.id, worn.equipment, worn.color, worn.bonuses]).toEqual([5, true, 2, [[1, 40]]]);
+    expect(lying(all, Places.bag).size).toBe(1);
+  });
+  test("the messages of the server move, count and remove", () => {
+    expect(placeOf(CHANGES.onMoveItem!(all, 1, 2102, 5))).toEqual([2102, 2101]);
+    expect(placeOf(CHANGES.onSwapItem!(all, 1, 2101))).toEqual([2101, 1]);
+    expect(placeOf(CHANGES.onItemSort!(all, [{ oldId: 1, newId: 2101, stackNum: 1 }, { oldId: 2101, newId: 1, stackNum: 2 }]))).toEqual([2101, 1]);
+    expect(CHANGES.onStackItemInto!(all, 1, 2101, 5, 6, 4)).toEqual(new Map([[6, { ...all.get(6)!, count: 4 }]]));
+    expect(CHANGES.onDelCharactorSlot!(all, 5).size).toBe(1);
+    expect(CHANGES.onUpChaSlotStackNum!(all, 77, 4)).toEqual(all);
+  });
+});
+describe("points to give out", () => {
+  test("a plan never uses more points than there are", () => {
+    const one = plan(NO_DRAFT, "Strength", 1, 1);
+    expect(spent(one)).toBe(1);
+    expect(plan(one, "Energy", 1, 1)).toBe(one);
+    expect(plan(NO_DRAFT, "Energy", -1, 5)).toBe(NO_DRAFT);
+  });
+  test("the last level costs nothing", () => { expect(costOf([1, 73, 358], 2)).toBe(285); expect(costOf([1, 73, 358], 3)).toBeUndefined(); });
 });

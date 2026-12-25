@@ -2,9 +2,11 @@
 import { Channel, type Value } from "../net/channel.ts";
 import { md5 } from "../net/md5.ts";
 import { progressOf, type Progress } from "./quests.ts";
+import { CHANGES, thingsOf, type Things } from "./items.ts";
+import { numberOf, type Draft } from "./hero.ts";
 import { eventsOf, shownEvents, withEvent, type EventState } from "./events.ts";
 import { menuOf, plain, talkOf, type Menu, type Talk } from "./talk.ts";
-import { dict, listOf, openingOf, scriptOf, type Opening, type Order, type Script } from "./battle.ts";
+import { dict, listOf, openingOf, scriptOf, type Dict, type Opening, type Order, type Script } from "./battle.ts";
 
 /** Proof of the program version, the same fixed text for everyone. */
 const VERSION_PROOF = "d1689447018802dbd2879d29e888eae2";
@@ -57,6 +59,11 @@ function petSkillsOf(pet: Value | undefined): readonly Learned[] {
   const skills = "data" in about ? dict(about.data) : about;
   return Array.from({ length: PET_PLACES }, (_, index) => Number(skills[`skill${index + 1}`] ?? 0)).filter((id) => id > 0).map((id) => ({ id, level: 1 }));
 }
+/** Some answers carry the reason of a refusal instead of an error. */
+function refused(answer: Value): void {
+  const { success, message, msg, error } = dict(answer);
+  if (success === false || error) throw new Error(String(message ?? msg ?? error ?? "Chưa làm được việc này."));
+}
 /** Guild and auction lines are for other uses, and a full line refuses people. */
 export function bestLine(lines: readonly Line[]): Line | undefined {
   return lines.filter((line) => !line.auction && !line.guild && line.clients < line.max).sort((one, two) => one.clients - two.clients)[0];
@@ -71,6 +78,12 @@ export class Session {
   /** Quests in progress by number. */
   quests: ReadonlyMap<number, Progress> = new Map();
   onQuests: () => void = () => undefined;
+  /** Everything the server told about the own character, under the names it uses. */
+  self: Dict = {};
+  things: Things = new Map();
+  /** Windows add themselves here while they are open. */
+  readonly selfChanged = new Set<() => void>();
+  readonly thingsChanged = new Set<() => void>();
   /** Which event buttons are open now. */
   onEvents: (ids: readonly number[]) => void = () => undefined;
   private events: readonly EventState[] = [];
@@ -132,7 +145,14 @@ export class Session {
     line.on("onCancelQuest", (value) => { const { flag, qid } = dict(value); if (flag) this.forgetQuest(Number(qid)); });
     line.on("updateActivityList", (all) => this.keepEvents(eventsOf(all)));
     line.on("updateActivityState", (one) => this.keepEvents(eventsOf([one!]).reduce(withEvent, this.events)));
+    for (const [call, change] of Object.entries(CHANGES)) line.on(call, (...parts) => {
+      this.things = change(this.things, ...parts);
+      for (const draw of this.thingsChanged) draw();
+    });
     line.on("onUPP", (value) => {
+      /** After a change of clothes the numbers come one level deeper. */
+      this.self = { ...this.self, ...dict(value), ...dict(dict(value).property) };
+      for (const draw of this.selfChanged) draw();
       const { level, expRe } = dict(value);
       if (level === undefined && expRe === undefined) return;
       [this.level, this.extraExp] = [Number(level ?? this.level), Number(expRe ?? this.extraExp)];
@@ -158,6 +178,8 @@ export class Session {
     const about = dict((await chosen)[0]);
     this.learned = learnedOf(about.s);
     this.petLearned = petSkillsOf(about.activePetObject);
+    this.self = { ...dict(about.cData), ...dict(about.cProp) };
+    this.things = thingsOf(about.i);
     this.level = hero.level;
     this.keepEvents(eventsOf(about.startedActList));
     const entered = line.next("onSceneLogin");
@@ -188,6 +210,15 @@ export class Session {
     if (!dict(await this.line.ask("cancelQuest", id)).flag) throw new Error("Chưa bỏ được nhiệm vụ này.");
     this.forgetQuest(id);
   }
+
+  givePoints(draft: Draft): Promise<Value> {
+    return this.line.ask("changeProperty", Object.fromEntries(Object.entries(draft).map(([name, count]) => [`add${name}`, count])));
+  }
+  /** The server wants the second password for this. */
+  async levelUp(second: string): Promise<boolean> { return Boolean(await this.line.ask("lvUp", numberOf(this.self, "level"), md5(second))); }
+  async wear(item: number): Promise<void> { refused(await this.line.ask("equipOn", item, -1)); }
+  /** Puts a worn thing into the first free place of the bag. */
+  async takeOff(item: number): Promise<void> { refused(await this.line.ask("equipOff", item, -1)); }
 
   startWalk(x: number, y: number, route: Route): void { this.line.send("udcr", { id: Number(this.me), route, x, y }); }
   endWalk(x: number, y: number, dir: number): void { this.line.send("udcp", x, y, x, y, dir, null); }

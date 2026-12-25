@@ -8,6 +8,9 @@ export type Thing = readonly [name: string, count: number, icon: string, kind: n
 export type QuestRow = readonly [name: string, info: string, start: string, complete: string, exp: number, money: number, needs: readonly Thing[], gifts: readonly Thing[]];
 export interface Roads { readonly ways: Ways; readonly names: Readonly<Record<string, string>>; readonly hunts: Readonly<Record<string, readonly number[]>> }
 
+/** Bonuses of equipment stand with the item itself, so only what never changes is here. */
+export type ItemRow = readonly [name: string, icon: string, info: string, level: number, color: number, classes: readonly number[]];
+
 const files = new Map<string, Promise<unknown>>();
 /** Every data file is read once. A failed one is asked for again next time. */
 function read(name: string): Promise<unknown> {
@@ -23,6 +26,11 @@ function read(name: string): Promise<unknown> {
 }
 export const npcRow = async (id: number): Promise<NpcRow> => ((await read("npcs")) as Record<string, NpcRow>)[id] ?? ["", "", []];
 export const questRow = async (id: number): Promise<QuestRow | undefined> => ((await read(`quests/${Math.floor(id / 100)}`)) as Record<string, QuestRow>)[id];
+const ITEMS_IN_FILE = 200;
+export const itemRow = async (equipment: boolean, id: number): Promise<ItemRow | undefined> =>
+  ((await read(`items/${equipment ? "e" : "i"}${Math.floor(id / ITEMS_IN_FILE)}`)) as Record<string, ItemRow>)[id];
+/** The experience of every level, added up. */
+export const levels = async (): Promise<readonly number[]> => (await read("levels")) as readonly number[];
 export const roads = async (): Promise<Roads> => (await read("roads")) as Roads;
 
 export const number = new Intl.NumberFormat("vi-VN");

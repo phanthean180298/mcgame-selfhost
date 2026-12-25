@@ -1,0 +1,66 @@
+/** The things a character owns. The bag, the shop and the character window all read them from here. */
+import type { Value } from "../net/channel.ts";
+import { dict, listOf } from "./battle.ts";
+
+/** One number an item adds, such as 1257 life. */
+export type Bonus = readonly [prop: number, amount: number];
+export interface Owned {
+  readonly id: number;
+  readonly equipment: boolean;
+  /** The number in the item table or, for equipment, in the equipment table. */
+  readonly template: number;
+  readonly place: number;
+  readonly count: number;
+  /** Colour of a piece of equipment: 0 white to 5 red. Other items have theirs in the item table. */
+  readonly color: number;
+  readonly stars: number;
+  /** Which word stands before the name of equipment, 0 for none. */
+  readonly prefix: number;
+  readonly bound: boolean;
+  readonly bonuses: readonly Bonus[];
+}
+export type Things = ReadonlyMap<number, Owned>;
+
+/** Places are numbered through: worn, chest, bag, quest things, pet things. First and last of each. The artifacts are worn places 15 to 20. */
+export const Places = { worn: [1, 22], chest: [301, 450], bag: [2101, 2310], quest: [2311, 2340], pet: [2341, 2370] } as const;
+const EQUIPMENT_TABLE = 18;
+const BONUSES = [["mainProp1", "mainPropNum1"], ["mainProp2", "mainPropNum2"], ["prop1", "propNum1"], ["prop2", "propNum2"]] as const;
+
+export function ownedOf(value: Value): Owned {
+  const about = dict(value);
+  const count = (key: string): number => Number(about[key] ?? 0) || 0;
+  return {
+    id: count("id"), equipment: count("type") === EQUIPMENT_TABLE, template: count("tid"), place: count("sid"), count: count("stackNum") || 1,
+    color: Math.max(0, count("color")), stars: count("upgradeNum"), prefix: Math.max(0, count("preNameType")), bound: about.binded === true || count("binded") > 0,
+    bonuses: BONUSES.map(([prop, amount]) => [count(prop), count(amount)] as const).filter(([prop, amount]) => prop > 0 && amount > 0),
+  };
+}
+export const thingsOf = (all: Value | undefined): Things => new Map(listOf(all).map(ownedOf).map((one) => [one.id, one]));
+/** What lies in a range of places, by place. */
+export const lying = (all: Things, [first, last]: readonly [number, number]): ReadonlyMap<number, Owned> =>
+  new Map([...all.values()].filter(({ place }) => place >= first && place <= last).map((one) => [one.place, one]));
+
+const change = (all: Things, id: number, news: Partial<Owned>): Things => {
+  const one = all.get(id);
+  return one ? new Map([...all, [id, { ...one, ...news }]]) : all;
+};
+const without = (all: Things, id: number): Things => new Map([...all].filter(([other]) => other !== id));
+
+/** What each message of the server does to the things. */
+export const CHANGES: Readonly<Record<string, (all: Things, ...parts: readonly Value[]) => Things>> = {
+  onInitSlot: (_, every) => thingsOf(every),
+  onAddCharactorSlot: (all, value) => { const one = ownedOf(value!); return one.id > 0 ? new Map([...all, [one.id, one]]) : all; },
+  onDelCharactorSlot: (all, id) => without(all, Number(id)),
+  onUpChaSlotStackNum: (all, id, count) => change(all, Number(id), { count: Number(count) }),
+  onMoveItem: (all, _, to, id) => change(all, Number(id), { place: Number(to) }),
+  onMoveItemNum: (all, _, id, count) => change(all, Number(id), { count: Number(count) }),
+  onStackItemInto: (all, _from, _to, id, into, count) => change(without(all, Number(id)), Number(into), { count: Number(count) }),
+  onSwapItem: (all, from, to) => {
+    const [one, two] = [Number(from), Number(to)];
+    return new Map([...all].map(([id, thing]) => [id, thing.place === one ? { ...thing, place: two } : thing.place === two ? { ...thing, place: one } : thing]));
+  },
+  onItemSort: (all, moves) => {
+    const news = new Map(listOf(moves).map(dict).map(({ oldId, newId, stackNum }) => [Number(oldId), { place: Number(newId), count: Number(stackNum) }]));
+    return new Map([...all].map(([id, thing]) => [id, { ...thing, ...news.get(thing.place) }]));
+  },
+};
