@@ -1,4 +1,5 @@
 /** Tables, words and pictures of the event windows, cut out of the settings of the original program. One window is one entry. */
+import { packCarvings } from "./carvingTable.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { CrystalData } from "../../src/game/crystals.ts";
@@ -98,6 +99,7 @@ export function packEventTables(save: Save, share: Share): void {
   packFurnace(save);
   packTrials(save, share);
   packCards(save, share);
+  packCarvings(save, share);
   packPetStones(save, share);
   packHearts(save, share);
   packObsidian(save);

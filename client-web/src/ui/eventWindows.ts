@@ -18,6 +18,7 @@ import { HeartPanel } from "./heartPanel.ts";
 import { PetStonePanel } from "./petStonePanel.ts";
 import { ExplorerPanel } from "./explorerPanel.ts";
 import { KyLinhPanel } from "./kyLinhPanel.ts";
+import { CarvingPanel } from "./carvingPanel.ts";
 import { CardPanel } from "./cardPanel.ts";
 import { FurnacePanel } from "./furnacePanel.ts";
 import { GhostPanel } from "./ghostPanel.ts";
@@ -45,6 +46,7 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
   const explorer = new ExplorerPanel(session, ui, tell);
   const spirits = new SpiritPanel(session, ui, tell);
   const kyLinh = new KyLinhPanel(session, ui, tell, openShop);
+  const carvings = new CarvingPanel(session, ui, tell);
   const cards = new CardPanel(session, ui, tell, () => soulWindows(session, ui, tell).oracle());
   const furnace = new FurnacePanel(session, ui, tell);
   const ghosts = new GhostPanel(session, ui, tell);
@@ -72,6 +74,7 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
     72: () => explorer.toggle(),
     61: () => spirits.toggle(),
     68: () => kyLinh.toggle(),
+    75: () => carvings.toggle(),
     14: () => cards.toggle(),
     51: () => furnace.toggle(),
     81: () => ghosts.toggle(),
