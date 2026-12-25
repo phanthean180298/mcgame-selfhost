@@ -47,3 +47,14 @@ func TestShapeCard_ChangesTheFigureAndIsTaken(t *testing.T) {
 		})
 	}
 }
+
+func TestCostumeChange_KeepsTheShape(t *testing.T) {
+	char := &domainchar.Character{ID: 1}
+	if itemDressNeedsResolvedRefresh(char) {
+		t.Fatal("a plain figure shows its new costume")
+	}
+	char.SetPMTransform(2060100000027, time.Now().Add(time.Hour))
+	if !itemDressNeedsResolvedRefresh(char) {
+		t.Fatal("the costume would cover the shape")
+	}
+}

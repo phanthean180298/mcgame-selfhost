@@ -5,6 +5,8 @@ package item
 // Item appearance callbacks keep client visuals aligned with equipped gear.
 
 import (
+	"time"
+
 	appitem "mcgame-server/internal/application/item"
 	"mcgame-server/internal/domain/character"
 	domaindress "mcgame-server/internal/domain/dress"
@@ -128,6 +130,10 @@ func itemDressNeedsResolvedRefresh(char *character.Character) bool {
 
 	if char == nil {
 		return false
+	}
+
+	if _, changed := char.ActivePMTransformResCode(time.Now()); changed {
+		return true
 	}
 
 	info, err := domaindress.Decode(char.DressInfo)
