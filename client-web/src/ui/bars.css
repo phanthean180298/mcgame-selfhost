@@ -2,7 +2,7 @@
 #ui > .main-bar { position: absolute; right: calc(18px + env(safe-area-inset-right)); bottom: calc(3px + env(safe-area-inset-bottom)); display: flex; justify-content: flex-end; max-width: calc(100vw - 12px); pointer-events: none; }
 /* One line, one size: cream words with a dark brown edge, as Phan asked on 25 Dec. */
 .main-bar .sign { min-width: 45px; padding-inline: 0; min-height: var(--touch); color: #fff3d2; font: 900 11px/1.1 "Nunito", sans-serif; white-space: nowrap; text-shadow: 0 0 2px #4a2508, 0 0 2px #4a2508, 1px 1px 1px #4a2508, -1px 1px 1px #4a2508, 1px -1px 1px #4a2508, -1px -1px 1px #4a2508; pointer-events: auto; }
-#ui:has(> .battle-bar) > .main-bar { display: none; }
+#ui:has(> .battle-bar, > .quit-watch) > .main-bar { display: none; }
 #ui:has(> .main-bar) > .notice { margin-bottom: 76px; }
 .main-bar .icon { zoom: 0.87; }
 #ui > .main-bar .side-fold { position: fixed; right: calc(5px + env(safe-area-inset-right)); bottom: calc(6px + env(safe-area-inset-bottom)); width: 12px; height: 36px; margin: 0; pointer-events: auto; }
@@ -38,5 +38,5 @@
 }
 .one-page .event-turn, .one-page span:not(.icon) { display: none; }
 @media (max-width: 959px), (max-height: 480px) { .event-treat { display: none; } .event-side.one-page { display: none; } .event-bar > .side-fold { flex: none; width: 24px; height: 36px; } }
-#ui:has(> .battle-bar) > .event-bar { display: none; }
+#ui:has(> .battle-bar, > .quit-watch) > .event-bar { display: none; }
 @media (max-width: 740px) { #ui:has(> .main-bar) > .notice { margin-bottom: 128px; } }

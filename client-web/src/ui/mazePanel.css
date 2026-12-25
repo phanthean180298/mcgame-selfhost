@@ -10,7 +10,7 @@
 #ui.in-maze > :is(.event-bar, .map-bar, .side-menu, .quest-guide, .guide) { display: none; }
 #ui > .original.maze-board { position: absolute; top: calc(52px + env(safe-area-inset-top)); right: env(safe-area-inset-right); left: auto; width: 200px; height: 556px; border: 0; background: none; box-shadow: none; }
 #ui > .original.maze-board.folded { width: 0; }
-#ui:has(> .battle-bar) > .maze-board { display: none; }
+#ui:has(> .battle-bar, > .quit-watch) > .maze-board { display: none; }
 .maze-board::before, .maze-board::after { content: none; }
 .maze-fold { padding: 0; border: 0; background: url("./original/hide.webp") center / 100% 100%; cursor: pointer; }
 .maze-fold.shut { transform: scaleX(-1); }

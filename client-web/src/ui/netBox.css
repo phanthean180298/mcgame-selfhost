@@ -14,4 +14,4 @@
 }
 @media (max-width: 959px), (max-height: 480px) { .hud .round, .hud .net, .hud .spot { display: none; } }
 /* No room for a name in the corner during a fight. */
-#ui:has(> .battle-bar) > .hud .round, #ui:has(> .battle-bar) > .hud .net { visibility: hidden; }
+#ui:has(> .battle-bar, > .quit-watch) > .hud .round, #ui:has(> .battle-bar, > .quit-watch) > .hud .net { visibility: hidden; }

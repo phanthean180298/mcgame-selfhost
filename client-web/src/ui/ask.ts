@@ -22,10 +22,11 @@ export function askBox(ui: HTMLElement, title: string, words: string, yes: strin
   box.querySelector<HTMLButtonElement>(".btn")?.focus();
 }
 /** Asks for the second password in the middle of the screen. */
-export function askPassword(ui: HTMLElement, title: string, words: string, yes: string, done: (word: string) => void): void {
+export const askPassword = (ui: HTMLElement, title: string, words: string, yes: string, done: (word: string) => void): void => askWord(ui, title, words, secondPassword(), yes, done);
+/** Asks for a word or a number in the middle of the screen. */
+export function askWord(ui: HTMLElement, title: string, words: string, word: HTMLInputElement, yes: string, done: (word: string) => void): void {
   ui.querySelector(":scope > .question")?.remove();
   const away = (): void => box.remove();
-  const word = secondPassword();
   const form = make("form", "ask", word, make("div", "row", button("Thôi", "plain", away), Object.assign(button(yes, "main", () => undefined), { type: "submit" })));
   const box = panel(title, away, make("p", "", words), form);
   form.addEventListener("submit", (event) => { event.preventDefault(); away(); done(word.value); });
@@ -38,6 +39,9 @@ export const secondPassword = (): HTMLInputElement =>
 export const countInput = (first: number, most: number): HTMLInputElement =>
   Object.assign(make("input"), { type: "number", min: "1", max: String(most), value: String(first), required: true, inputMode: "numeric", ariaLabel: "Số lượng" });
 
+/** The short numbers that shut a room. */
+export const codeInput = (label: string, longest: number): HTMLInputElement =>
+  Object.assign(make("input"), { type: "text", required: true, maxLength: longest, pattern: `[0-9]{1,${longest}}`, inputMode: "numeric", ariaLabel: label, autocomplete: "off" } as const);
 export const nameInput = (longest: number): HTMLInputElement =>
   Object.assign(make("input"), { type: "text", required: true, maxLength: longest, ariaLabel: "Tên", autocomplete: "off" } as const);
 export function choiceInput(label: string, choices: readonly (readonly [value: string, name: string])[]): HTMLSelectElement {

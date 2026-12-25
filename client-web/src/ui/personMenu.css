@@ -1,0 +1,12 @@
+.person-ring { position: absolute; z-index: 5; pointer-events: none; }
+.person-ring > * { pointer-events: auto; }
+.person-ring .target { position: absolute; width: var(--side); height: var(--side); padding: 0; border: 0; background: center / 100% 100% no-repeat; cursor: pointer; }
+.person-ring .target:hover { filter: brightness(1.25); }
+.person-ring .join { position: absolute; left: 50%; padding: 2px 8px; font-size: 12px; white-space: nowrap; transform: translateX(-50%); }
+.person-ring .target1 { background-image: url("./original/target1.webp"); }
+.person-ring .target2 { background-image: url("./original/target2.webp"); }
+.person-ring .target3 { background-image: url("./original/target3.webp"); }
+.person-ring .target4 { background-image: url("./original/target4.webp"); }
+.person-ring .target5 { background-image: url("./original/target5.webp"); }
+.person-ring .target6 { background-image: url("./original/target6.webp"); }
+.person-ring .target7 { background-image: url("./original/target7.webp"); }

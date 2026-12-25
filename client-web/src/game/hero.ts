@@ -1,6 +1,9 @@
 /** The numbers of the own character and the points still to give out. */
 import type { Dict } from "./battle.ts";
 
+export const CLASSES: readonly string[] = ["", "Chiến Binh", "Nhạc Công", "Danh Y", "Xạ Thủ", "Thợ Săn", "Hiệp Sĩ"];
+/** Stands before the name of a class. */
+export const CLASS_RANKS: Readonly<Record<number, string>> = { 0: "Kiến Tập", 1: "Sơ Cấp", 2: "Trung Cấp", 3: "Cao Cấp", 4: "Chuyên Gia", 5: "Tông Sư", 10: "Chuyển Sinh" };
 export const POINTS = ["Strength", "Agility", "Stamina", "Intelligence", "Energy"] as const;
 export type Point = (typeof POINTS)[number];
 export type Draft = Readonly<Record<Point, number>>;

@@ -13,7 +13,7 @@
 .map-bar [data-name="help"] { left: 72px; top: 38px; }
 #ui > .map-bar .side-fold { position: absolute; left: 112px; top: 25px; width: 13px; height: 28px; margin: 0; pointer-events: auto; }
 .map-bar.folded .sign:not([data-name="shop"]) { display: none; }
-#ui:has(> .battle-bar) > .map-bar { display: none; }
+#ui:has(> .battle-bar, > .quit-watch) > .map-bar { display: none; }
 /* Smaller screens have one row, easy to press. */
 @media (max-width: 959px), (max-height: 480px) {
   #ui > .map-bar { display: flex; justify-content: flex-end; width: auto; height: auto; }

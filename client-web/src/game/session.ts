@@ -61,6 +61,7 @@ export interface Someone {
   readonly pet?: Someone;
   /** The look of the animal a player rides. */
   readonly ride?: string;
+  readonly grouped?: boolean;
 }
 export type Route = readonly (readonly [number, number])[];
 /** The first answer tells about soul gems beside the numbers of the character. */
@@ -95,7 +96,7 @@ export interface TalkEvents {
   /** The server wants a window the new client does not have yet. */
   missing(name: string): void;
 }
-export interface FightEvents { start(opening: Opening): void; script(script: Script): void }
+export interface FightEvents { start(opening: Opening): void; watch(opening: Opening): void; watched(): void; script(script: Script): void }
 export interface Learned { readonly id: number; readonly level: number }
 /** What one fight brought. */
 export interface Prize { readonly won: boolean; readonly exp: number; readonly money: number; readonly things: number }
@@ -109,6 +110,7 @@ const someone = (value: Value, id: string): Someone => {
     /** Special clothes keep their own colours. */
     ...(about.colorCode === undefined ? {} : { hue: Number(about.dressResCode ?? 0) > 0 ? 0 : Number(about.colorCode) || 0 }),
     ...(Number(about.mountResCode ?? 0) > 0 ? { ride: String(about.mountResCode) } : {}),
+    ...(about.inGroup === true ? { grouped: true } : {}),
     ...(about.nid === undefined ? {} : { person: String(about.nid) }),
     ...(dict(about.showPetObj).resCode === undefined ? {} : { pet: someone(about.showPetObj!, `pet${id}`) }),
   };
@@ -281,6 +283,8 @@ export class Session {
     for (const [call, name] of WINDOWS) line.on(call, () => talks.missing(name));
     line.on("onCreateBoss", (all) => events.bosses(Object.entries(dict(all)).map(([id, value]) => someone(value, `boss${id}`))));
     line.on("onBattleStart", (value) => fights.start(openingOf(value!)));
+    line.on("onWatch", (value) => fights.watch(openingOf(value!)));
+    line.on("onWatchEnd", () => fights.watched());
     line.on("onBattlePlayList", (value) => fights.script(scriptOf(value!)));
     line.on("onSkillUpdate", (all) => { this.learned = learnedOf(all); for (const draw of this.skillsChanged) draw(); });
     line.on("updateActivatePetObj", (pet) => { this.petLearned = petSkillsOf(pet); this.pet = Number(dict(pet).id ?? 0); });

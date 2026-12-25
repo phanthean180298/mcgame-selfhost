@@ -4,11 +4,11 @@
 /* Outside a fight the auto button is the square of the original at (1237, 671), its small buttons at (1216, 671) and (1216, 691). */
 .quick-bar .auto-square, .quick-bar .quick-lock { display: none; }
 @media (min-width: 960px) and (min-height: 481px) {
-  #ui:not(:has(> .battle-bar)) > .quick-bar { right: calc(66px + env(safe-area-inset-right)); bottom: calc(50px + env(safe-area-inset-bottom)); }
-  #ui:not(:has(> .battle-bar)) > .quick-bar > .quick-inside > .word-btn { display: none; }
-  #ui:not(:has(> .battle-bar)) > .quick-bar > .side-fold { position: fixed; right: calc(44px + env(safe-area-inset-right)); bottom: calc(69px + env(safe-area-inset-bottom)); width: 20px; height: 19px; margin: 0; background: linear-gradient(#ffb347, #ee7a12); }
-  #ui:not(:has(> .battle-bar)) > .quick-bar > .auto-square { position: fixed; right: calc(3px + env(safe-area-inset-right)); bottom: calc(49px + env(safe-area-inset-bottom)); display: block; }
-  #ui:not(:has(> .battle-bar)) > .quick-bar > .quick-lock { position: fixed; right: calc(44px + env(safe-area-inset-right)); bottom: calc(49px + env(safe-area-inset-bottom)); display: block; }
+  #ui:not(:has(> .battle-bar, > .quit-watch)) > .quick-bar { right: calc(66px + env(safe-area-inset-right)); bottom: calc(50px + env(safe-area-inset-bottom)); }
+  #ui:not(:has(> .battle-bar, > .quit-watch)) > .quick-bar > .quick-inside > .word-btn { display: none; }
+  #ui:not(:has(> .battle-bar, > .quit-watch)) > .quick-bar > .side-fold { position: fixed; right: calc(44px + env(safe-area-inset-right)); bottom: calc(69px + env(safe-area-inset-bottom)); width: 20px; height: 19px; margin: 0; background: linear-gradient(#ffb347, #ee7a12); }
+  #ui:not(:has(> .battle-bar, > .quit-watch)) > .quick-bar > .auto-square { position: fixed; right: calc(3px + env(safe-area-inset-right)); bottom: calc(49px + env(safe-area-inset-bottom)); display: block; }
+  #ui:not(:has(> .battle-bar, > .quit-watch)) > .quick-bar > .quick-lock { position: fixed; right: calc(44px + env(safe-area-inset-right)); bottom: calc(49px + env(safe-area-inset-bottom)); display: block; }
 }
 .quick-bar .auto-square { position: relative; width: 40px; height: 40px; padding: 0; border: 1.5px solid var(--cy); border-radius: 7px; background: linear-gradient(#d8478e, #8c1f5c); box-shadow: 0 0 0 1px var(--cy-dark); color: #fff3d2; font: 900 11px/1.15 "Nunito", sans-serif; white-space: pre-line; text-shadow: var(--outline); cursor: pointer; }
 .quick-bar .auto-square:not([aria-pressed="true"])::after { content: ""; position: absolute; inset: 4px; background: linear-gradient(45deg, transparent 46%, rgb(58 160 235 / 0.8) 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, rgb(58 160 235 / 0.8) 46% 54%, transparent 54%); }
@@ -26,7 +26,7 @@
 .quick-step { width: 20px; height: 15px; padding: 0; border: 0; background: none; color: #ffe98a; font: 900 13px/1 "Nunito", sans-serif; cursor: pointer; }
 .quick-bar .word-btn { min-width: 66px; }
 .quick-bar .word-btn[aria-pressed="true"] { background: linear-gradient(rgb(255 255 255 / 0.35), transparent 46%), linear-gradient(#ff9a1f, #ff7a00 50%, #ffb52c); }
-#ui:has(> .battle-bar) > .quick-bar { bottom: calc(8px + env(safe-area-inset-bottom)); }
+#ui:has(> .battle-bar, > .quit-watch) > .quick-bar { bottom: calc(8px + env(safe-area-inset-bottom)); }
 #ui > .quick-picker { z-index: 104; width: min(360px, calc(100vw - 16px)); }
 .quick-picker .slots { max-height: min(260px, calc(100dvh - 200px)); overflow-y: auto; }
 #ui:has(> .quick-bar):has(> .main-bar) > .notice { margin-bottom: 118px; }

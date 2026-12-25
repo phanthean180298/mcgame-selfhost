@@ -270,7 +270,13 @@ func (h *Handler) buildShowCharacterInfoPayload(ctx *rtmp.RPCContext, char *char
 	data["questLog"] = buildQuestLogString(h.questService, ctx, char.ID)
 
 	if h.charService != nil {
-		if _, imgCodeStr, _, _ := h.charService.GetAppearanceCodesByClassAndGender(char.ClassID, char.Gender); imgCodeStr != "" {
+		resCodeStr, imgCodeStr, _, colorCodeStr := h.charService.GetAppearanceCodesByClassAndGender(char.ClassID, char.Gender)
+		for key, code := range map[string]string{"resCode": resCodeStr, "colorCode": colorCodeStr} {
+			if value, err := strconv.ParseInt(code, 10, 64); err == nil {
+				data[key] = value
+			}
+		}
+		if imgCodeStr != "" {
 			if imgCode, err := strconv.ParseInt(imgCodeStr, 10, 64); err == nil {
 				data["imgCode"] = imgCode
 			}

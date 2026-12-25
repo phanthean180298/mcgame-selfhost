@@ -33,9 +33,9 @@
 .aura { width: 18px; height: 18px; padding: 0; border: 1px solid var(--cy-dark); border-radius: 3px; background: #0d2a40; }
 .aura img { display: block; width: 100%; height: 100%; border-radius: 2px; }
 @media (max-width: 380px) { #ui > .portraits { --zoom: 0.92; } }
-#ui:has(> .battle-bar) > .portraits { display: none; }
+#ui:has(> .battle-bar, > .quit-watch) > .portraits { display: none; }
 #ui > .hud { justify-content: flex-end; }
 @media (max-width: 959px), (max-height: 480px) { #ui > .hud { padding: calc(6px + env(safe-area-inset-top)) 6px 0; } .hud .place { padding: 2px 8px; font-size: 13px; } }
 /* An upright phone: the buttons round the map and the events stand below the two boxes. */
 @media (max-width: 959px) and (min-height: 481px) { #ui > .map-bar { top: calc(120px + env(safe-area-inset-top)); } #ui > .event-bar { top: calc(166px + env(safe-area-inset-top)); } }
-@media (max-height: 480px) { #ui > .event-bar { --event-size: 50px; } #ui:has(> .battle-bar) > .hud { display: none; } }
+@media (max-height: 480px) { #ui > .event-bar { --event-size: 50px; } #ui:has(> .battle-bar, > .quit-watch) > .hud { display: none; } }

@@ -1,6 +1,6 @@
 /** The character window in the places of the original: what is worn, the numbers it gives, and the points still to give out. */
 import "./heroPanel.css";
-import { costOf, numberOf } from "../game/hero.ts";
+import { CLASSES, costOf, numberOf } from "../game/hero.ts";
 import { lying, Places } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
 import { portraitOf } from "../world/look.ts";
@@ -25,7 +25,6 @@ const WORN: readonly Spot[] = [
   [8, "Dây chuyền", 232, 10], [10, "Hộ vai", 232, 46], [9, "Nhẫn", 232, 82], [12, "Giày", 232, 119], [11, "Trang sức", 232, 155],
 ];
 const ARTIFACTS: readonly Spot[] = [[15, "TK chính", 126, 84], [16, "TK phụ", 80, 22], [17, "TK phụ", 170, 22], [18, "TK phụ", 197, 107], [19, "TK phụ", 126, 153], [20, "TK phụ", 59, 107]];
-const CLASSES = ["", "Chiến Binh", "Nhạc Công", "Danh Y", "Xạ Thủ", "Thợ Săn", "Hiệp Sĩ"];
 const WOMAN = 1;
 /** The numbers stand below the worn things, outside of the well. */
 const [LEFT, TOP] = [23, 245];

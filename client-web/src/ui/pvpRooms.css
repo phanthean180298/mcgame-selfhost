@@ -1,0 +1,14 @@
+.rooms .room-about { cursor: help; pointer-events: auto; text-decoration: underline; }
+.room-ranks h3 { margin: 8px 0 6px; font-size: 14px; text-align: center; color: #ffdf71; }
+.room-ranks table { width: calc(100% - 12px); margin: 0 6px; font-size: 12px; }
+.original.duel-room::before { background: #000 url("/art/guide/duelroom.jpg") center / 1050px 665px no-repeat; }
+.duel-room > .close, .duel-room > header .close { display: none; }
+.duel-room .well { background-color: #164763; }
+.original.duel-room .line[style*="60px"] { line-height: 68px; }
+.original.duel-room > header h2 { display: none; }
+.duel-room .room-leader { background: url("./original/roomleader.webp") center / contain no-repeat; }
+.room-news { font-size: 12px; line-height: 16px; }
+.room-news p { margin: 0 0 4px; }
+.room-news .won { color: #7fff00; }
+.in-fight > .rooms, .in-fight > .duel-room { visibility: hidden; }
+.quit-watch { position: absolute; right: 60px; bottom: 60px; z-index: 5; }

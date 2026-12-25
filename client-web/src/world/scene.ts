@@ -64,6 +64,8 @@ export class Scene implements MapEvents {
   /** Pets on the map with their masters. */
   private pets: ReadonlyMap<string, string> = new Map();
   private lines: Lines = [];
+  /** Another player was tapped, at this point of the screen. */
+  onPerson: (id: string, x: number, y: number) => void = () => undefined;
   private picking: ((id: string) => void) | undefined;
   private map: MapFile | undefined;
   private ground: Ground | undefined;
@@ -366,6 +368,8 @@ export class Scene implements MapEvents {
     if (this.pickAt(spot.x, spot.y)) return;
     const goal: Point = [Math.round(spot.x), Math.round(spot.y)];
     const [id, other] = [...this.actors].filter(([key, actor]) => /^(npc|boss)/.test(key) && actor.covers(spot.x, spot.y)).sort(([, one], [, two]) => two.y - one.y)[0] ?? [];
+    const person = id ? undefined : this.personAt(spot.x, spot.y);
+    if (person) return this.onPerson(person, event.clientX, event.clientY);
     this.goal = undefined;
     if (id && other && Math.hypot(other.x - me.x, other.y - me.y) < TALKING) {
       if (me.walking) this.halt(me);
@@ -379,10 +383,13 @@ export class Scene implements MapEvents {
   private pickAt(x: number, y: number): boolean {
     const { picking } = this;
     if (!picking) return false;
-    const [id] = [...this.actors].filter(([key, actor]) => actor !== this.me && !/^(npc|boss|pet)/.test(key) && actor.visible && actor.covers(x, y)).sort(([, one], [, two]) => two.y - one.y)[0] ?? [];
+    const id = this.personAt(x, y);
     this.picking = undefined;
     if (id) picking(id);
     return id !== undefined;
+  }
+  private personAt(x: number, y: number): string | undefined {
+    return [...this.actors].filter(([key, actor]) => actor !== this.me && !/^(npc|boss|pet)/.test(key) && actor.visible && actor.covers(x, y)).sort(([, one], [, two]) => two.y - one.y)[0]?.[0];
   }
   /** Starts a walk. At its end the gate is used or the NPC spoken to. */
   private head(to: Point, gate: Pick<Thing, "id" | "name"> | undefined, someone: string | undefined): void {

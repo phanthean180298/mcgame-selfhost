@@ -1,6 +1,7 @@
 /** Runs a fight: asks the player for orders, sends them, plays the answer, and shows what the fight brought. */
 import { stateTip } from "./ui/tips.ts";
 import { askRevive, BattleBar, type Command, type Plain, type Side } from "./ui/battle.ts";
+import { button } from "./ui/frame.ts";
 import { every, later } from "./clock.ts";
 import { potions } from "./ui/data.ts";
 import { wordsOf } from "./ui/dom.ts";
@@ -52,6 +53,7 @@ export class Fight implements FightEvents {
   private words = NO_WORDS;
   private arena: Arena | undefined;
   private bar: BattleBar | undefined;
+  private watching: HTMLButtonElement | undefined;
   private guest = false;
   private orders: readonly Order[] = [];
   private actor: Fighter | undefined;
@@ -79,6 +81,17 @@ export class Fight implements FightEvents {
     potions().then((all) => { this.medicine = all; }, (error: unknown) => console.warn(wordsOf(error)));
   }
 
+  /** A fight of others: nobody here gives orders, and it can be left at any time. */
+  watch(opening: Opening): void {
+    this.start(opening);
+    this.bar?.remove();
+    this.bar = undefined;
+    this.scene.onLook = () => undefined;
+    this.watching = button("Thoát xem chiến đấu", "main", () => { this.session.sendOnly("quitWatch"); this.stop(true); });
+    this.watching.classList.add("quit-watch");
+    this.ui.append(this.watching);
+  }
+  watched(): void { if (this.watching) this.stop(true); }
   start(opening: Opening): void {
     this.stop();
     this.throws = 0;
@@ -93,6 +106,7 @@ export class Fight implements FightEvents {
     const arena = this.scene.openArena({ ...opening, fighters }, (id) => this.stateIcon(id), this.words.effects);
     arena.onPick = (place) => this.pick(place);
     this.arena = arena;
+    this.ui.classList.add("in-fight");
     this.bar = new BattleBar(this.ui, { command: (name) => this.command(name), auto: (on) => this.setAuto(on), report: () => this.report() });
     this.bar.setAuto(this.auto);
     arena.onStates = (who, states) => {
@@ -422,6 +436,7 @@ export class Fight implements FightEvents {
   }
 
   private async finish(arena: Arena): Promise<void> {
+    if (this.watching) return this.stop(true);
     const hero = this.all.find(({ about }) => about.kind === "hero" && about.id === this.session.me);
     const fallen = hero !== undefined && arena.lifeOf(hero.about.place) <= 0;
     const prize = await this.session.endFight();
@@ -440,6 +455,9 @@ export class Fight implements FightEvents {
     this.bar = undefined;
     if (this.arena) this.scene.closeArena(goOn);
     this.arena = undefined;
+    this.watching?.remove();
+    this.watching = undefined;
+    this.ui.classList.remove("in-fight");
   }
   private stateNumber(id: string): number { const number = Number(id); return number > LONG_STATE ? Math.floor(number / 10_000) : number; }
   private stateRow(id: string): StateRow | undefined {

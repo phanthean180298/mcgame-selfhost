@@ -61,6 +61,16 @@ function plays(share: (name: string, from: string) => void): Guides["plays"] {
   };
   return KINDS.map(([kind, name]) => [name, [...text.matchAll(new RegExp(`<${kind}(${FIELDS})`, "g"))].map(([, words]) => fieldsOf(words!)).filter((row) => row.name).map((row) => playOf(kind, row))] as const);
 }
+/** The pictures of the six classes that stand in the window of another player. */
+const BODIES = 6;
+/** The ground of the rooms of "Chiến Trường Dũng Sĩ". */
+const DUEL_ROOM = "3130090000057";
 export function packGuides(save: (name: string, data: string) => void, share: (name: string, from: string) => void): void {
+  share("guide/duelroom.jpg", fileOf(`icon/${pathOf(DUEL_ROOM)}`)!);
+  for (const sex of ["070", "080"]) for (let body = 1; body <= BODIES; body += 1) {
+    const path = pathOf(`3050${sex}30000${body}`);
+    const file = path && fileOf(`icon/${path}`);
+    if (file) share(`guide/person${sex}30000${body}.jpg`, file);
+  }
   save("data/guides.json", JSON.stringify({ help: helpPages(), plays: plays(share) } satisfies Guides));
 }

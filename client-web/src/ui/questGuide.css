@@ -16,6 +16,6 @@
 .guide-step { color: #fff; }
 .guide-step[data-kind="kill"] { color: #ffb0a4; }
 .guide-step.npc { color: #7df07a; }
-#ui:has(> .battle-bar) > .quest-guide { display: none; }
+#ui:has(> .battle-bar, > .quit-watch) > .quest-guide { display: none; }
 /* A phone keeps the map free. The quest window tells the same. */
 @media (max-width: 959px), (max-height: 480px) { #ui > .quest-guide { display: none; } }
