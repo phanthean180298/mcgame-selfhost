@@ -38,6 +38,9 @@ function read(name: string): Promise<unknown> {
   return asked;
 }
 export const npcRow = async (id: number): Promise<NpcRow> => ((await read("npcs")) as Record<string, NpcRow>)[id] ?? ["", "", []];
+/** A question and its choices. The right one is known to the server alone. */
+export type AnswerRow = readonly [question: string, a: string, b: string, c: string, d: string];
+export const answerRow = async (id: number): Promise<AnswerRow | undefined> => ((await read(`answers/${Math.floor(id / 100)}`)) as Record<string, AnswerRow>)[id];
 export const questRow = async (id: number): Promise<QuestRow | undefined> => ((await read(`quests/${Math.floor(id / 100)}`)) as Record<string, QuestRow>)[id];
 const ITEMS_IN_FILE = 200;
 export const itemRow = async (equipment: boolean, id: number): Promise<ItemRow | undefined> =>

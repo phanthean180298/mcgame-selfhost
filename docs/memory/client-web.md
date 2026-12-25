@@ -304,8 +304,8 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 12 | Sao | `SendCombineActPanel` | có | thread thần thú | đang làm |
 | 28 | N.lượng | `AstrologicPanel` | có | thread thần thú | xong |
 | 22 | C.trường | `PVPRoomListPanel` | có | thread các bảng (là nút PK ở hàng dưới) | chưa làm |
-| 16 | Đố vui | `QuestioningPanel` | có | thread kiểm tra trang bị | đang làm |
-| 27 | Mê trận | `MazePanel` | có | thread kiểm tra trang bị | chưa làm |
+| 16 | Đố vui | `QuestioningPanel` | có | thread kiểm tra trang bị | xong |
+| 27 | Mê trận | `MazePanel` | có | thread kiểm tra trang bị | đang làm |
 | 13 | Kiếp nạn | `NineBossPanel` | có | thread kiểm tra trang bị | chưa làm |
 | 49 | Sổ ma thú | `BossDailyPanel` | có, trừ chiến đấu nhanh | thread kiểm tra chế tạo | xong, thiếu chiến đấu nhanh |
 | 14 | Thẻ bài | `CardGamePanel` | có | thread kiểm tra trang bị | chưa làm |
@@ -347,6 +347,12 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 - `src/game/stars.ts`, `src/game/starMap.ts`, `src/ui/starPage.ts` (tab của bảng nhân vật), `src/ui/starMapPanel.ts` (bản đồ 12 cung, kết quả trận), `src/ui/starRunPanel.ts` (tự động). Kết quả trận Tinh Cung nằm trong câu trả lời `battlePlayEnd`, không có `rewards`.
 - `src/game/energy.ts`, `src/ui/energyPanel.ts`: Năng Lượng Tự Nhiên. Máy chủ trả lời bằng tin (`onGetAstrologicData`, `onAstrologicStarsRefresh`, `onPickStar`), chỉ `lookFormula` trả lời trực tiếp. Kỷ lục của người khác luôn rỗng vì máy chủ không lưu, nên khung đó ghi công thức mình vừa hoàn thành.
 - Hình và số liệu: `pnpm pictures stars` ghi `art/stars/`, `art/data/stars.json`, `art/data/fairies.json`.
+
+### Đố vui
+- `src/game/quiz.ts` (giờ, đáp án, ba vật trợ giúp), `src/ui/quizPanel.ts`. Quy tắc và giờ mở (12:30, 20:00, ghi danh trước 5 phút) ở `internal/application/quizshow/show.go`.
+- Câu hỏi: `node tools/pack/answers.mjs` ghi `art/data/answers/`, phải chạy một lần trên máy mới. File cố ý không chứa đáp án đúng, vì ai cũng tải được. Mê trận dùng chung file này.
+- Đóng cửa sổ thì cuộc thi vẫn chạy, bấm nút để mở lại. `subAnswer` trả một số nên dùng `Session.askNumber`.
+- Mới xem bằng dữ liệu giả, chưa chơi một vòng thật.
 
 ### Báo danh
 - `src/game/attendance.ts`, `src/ui/attendancePanel.ts`. Hình: `node tools/pack/events.mjs` ghi `art/events/`, chạy một lần trên máy mới. Lịch vẽ bằng HTML vì nền gốc có chữ Hán.

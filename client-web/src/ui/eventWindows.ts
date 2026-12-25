@@ -5,6 +5,7 @@ import { EnergyPanel } from "./energyPanel.ts";
 import { BossPanel } from "./bossPanel.ts";
 import { VipShopPanel } from "./vipShopPanel.ts";
 import { StarMapPanel } from "./starMapPanel.ts";
+import { QuizPanel } from "./quizPanel.ts";
 
 export function eventWindows(session: Session, ui: HTMLElement, tell: (words: string) => void): (id: number, name: string) => void {
   const attendance = new AttendancePanel(session, ui, tell);
@@ -12,12 +13,14 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
   const vipShop = new VipShopPanel(session, ui, tell);
   const energy = new EnergyPanel(session, ui, tell);
   const palaces = new StarMapPanel(session, ui, tell);
+  const quiz = new QuizPanel(session, ui, tell);
   const windows: Readonly<Record<number, () => void>> = {
     19: () => vipShop.toggle(),
     49: () => bosses.toggle(),
     2: () => palaces.open(),
     28: () => energy.toggle(),
     65: () => attendance.toggle(),
+    16: () => quiz.toggle(),
   };
   return (id, name) => { const open = windows[id]; if (open) open(); else tell(`${name} chưa có trong bản mới.`); };
 }
