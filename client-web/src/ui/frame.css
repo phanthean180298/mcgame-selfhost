@@ -8,13 +8,15 @@
 .close { display: grid; place-items: center; width: var(--touch); height: var(--touch); padding: 0; border: 0; background: none; cursor: pointer; }
 .close::before { content: ""; grid-area: 1 / 1; width: 28px; height: 28px; border: 2px solid var(--words); border-radius: 50%; background: var(--close); }
 .close::after { content: ""; grid-area: 1 / 1; z-index: 1; width: 12px; height: 12px; background: linear-gradient(45deg, transparent 42%, var(--words) 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, var(--words) 42% 58%, transparent 58%); }
-.btn, .entry > button { position: relative; isolation: isolate; min-height: var(--touch); padding: 0 16px; border: 2px solid var(--btn-rim); border-radius: var(--r-btn); outline: 2px solid var(--panel-dark); background: var(--btn-plain); color: var(--words-btn); font: 900 var(--t-btn)/1 "Nunito", sans-serif; text-shadow: 0 0 2px var(--words-edge), 0 1px 2px var(--words-edge), 0 0 3px var(--words-edge); cursor: pointer; }
-.btn::before, .entry > button::before { content: ""; position: absolute; z-index: -1; inset: 3px 5px auto; height: 28%; border-radius: 4px; background: rgb(255 255 255 / 0.18); }
-.btn.main, .entry > button { background: var(--btn-main); }
+.close:focus-visible { outline: 0; }
+.close:focus-visible::before { outline: 3px solid var(--words-btn); outline-offset: 1px; }
+.btn { position: relative; isolation: isolate; min-height: var(--touch); padding: 0 16px; border: 2px solid var(--btn-rim); border-radius: var(--r-btn); outline: 2px solid var(--panel-dark); background: var(--btn-plain); color: var(--words-btn); font: 900 var(--t-btn)/1 "Nunito", sans-serif; text-shadow: 0 0 2px var(--words-edge), 0 1px 2px var(--words-edge), 0 0 3px var(--words-edge); cursor: pointer; }
+.btn::before { content: ""; position: absolute; z-index: -1; inset: 3px 5px auto; height: 28%; border-radius: 4px; background: rgb(255 255 255 / 0.18); }
+.btn.main { background: var(--btn-main); }
 .btn.pay { border-color: var(--btn-pay-rim); background: var(--btn-pay); color: var(--words-pay); text-shadow: 0 0 2px #7a2c00, 0 1px 2px #7a2c00, 0 0 3px #7a2c00; }
-:is(.btn, .entry > button):hover { filter: brightness(1.15); }
-:is(.btn, .entry > button):active { filter: brightness(0.82); transform: translateY(1px); }
-:is(.btn, .entry > button):disabled { border-color: #8a9a9c; background: var(--btn-off); color: var(--words-off); text-shadow: 0 0 2px #222, 0 1px 2px #222; filter: none; transform: none; cursor: default; }
+.btn:hover { filter: brightness(1.15); }
+.btn:active { filter: brightness(0.82); transform: translateY(1px); }
+.btn:disabled { border-color: #8a9a9c; background: var(--btn-off); color: var(--words-off); text-shadow: 0 0 2px #222, 0 1px 2px #222; filter: none; transform: none; cursor: default; }
 .tabs { display: flex; gap: 3px; margin: 0; }
 .tabs button { flex: 1; min-width: 0; min-height: var(--touch); padding: 0 4px; border: 1px solid var(--slot-rim); border-bottom: 0; border-radius: 7px 7px 0 0; background: var(--tab-off); color: var(--words-soft); font: 800 var(--t-body)/1 "Nunito", sans-serif; cursor: pointer; }
 .tabs button.word { flex: 1.5; font-size: var(--t-small); }
@@ -39,4 +41,4 @@
 
 .sign:hover .icon { filter: brightness(1.1); }
 .sign:active .icon { filter: brightness(0.85); }
-@media (prefers-reduced-motion: reduce) { :is(.btn, .entry > button):active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }
