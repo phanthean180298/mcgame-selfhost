@@ -2,6 +2,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Evolution, EvolutionData } from "../../src/game/petEvolution.ts";
+import { Library } from "../../../client-demo/tools/original/pictures.ts";
+import { readMainMovie } from "../../../client-demo/tools/original/swf.ts";
+import type { SoulData, SoulRow } from "../../src/game/petSoul.ts";
 import type { GuardData, GuardRow } from "../../src/game/petGuard.ts";
 import { fileOf, pathOf, ROOT, rowsOf } from "./names.ts";
 
@@ -21,6 +24,7 @@ export function packPetData(save: (name: string, words: string) => void, share: 
   for (const path of pictures) { const file = fileOf(`icon/${path}`); if (file) share(`icons/${path}`, file); }
   save("data/petGuard.json", JSON.stringify({ rows: Object.fromEntries(rows), pictures, guides: [read("PANEL_PETGUARD", 21), read("PANEL_PETGUARDINSIDE", 22)] } satisfies GuardData));
   packEvolutions(save, share);
+  packSouls(save, share);
 }
 /** Which pets can become something greater, how that looks, and how far each talent can go with all its feathers. */
 function packEvolutions(save: (name: string, words: string) => void, share: (path: string, file: string) => void): void {
@@ -40,4 +44,21 @@ function packEvolutions(save: (name: string, words: string) => void, share: (pat
   const pictures = [CIRCLE, ARROW].map((code) => pathOf(code)!);
   for (const path of pictures) { const file = fileOf(`icon/${path}`); if (file) share(`icons/${path}`, file); }
   save("data/petEvolution.json", JSON.stringify({ pets: Object.fromEntries(all), pictures } satisfies EvolutionData));
+}
+const MAIN_MOVIE = "frontend/s/sv/6a41a5ba5c0006ab4e0c1321a2b05027";
+const SOUL_RING = "com.qeedoo.ui.view.compDragable.PetSoulPanel_bgImage";
+/** The soul gems with all their levels, and the ring they lie on. */
+function packSouls(save: (name: string, words: string) => void, share: (path: string, file: string) => void): void {
+  const icons = new Set<string>();
+  const rows = rowsOf("TBL_PET_SOUL").map((row): readonly [string, SoulRow] => {
+    const icon = pathOf(row.iconCode ?? "") ?? "";
+    icons.add(icon);
+    return [row.id!, { name: (row.name ?? "").trim(), kind: count(row.propType), colour: count(row.color), level: count(row.level), need: count(row.upExp), about: (row.desc ?? "").trim(), icon }];
+  });
+  for (const icon of icons) { const file = icon && fileOf(`icon/${icon}`); if (file) share(`icons/${icon}`, file); }
+  const art = new Library(readMainMovie(join(ROOT, MAIN_MOVIE)));
+  const ring = art.svg(art.names.get(SOUL_RING) ?? 0);
+  if (!ring) throw new Error(`${SOUL_RING} is not in the main movie`);
+  save("souls/ring.svg", ring.source);
+  save("data/petSouls.json", JSON.stringify({ rows: Object.fromEntries(rows), ring: "souls/ring.svg" } satisfies SoulData));
 }

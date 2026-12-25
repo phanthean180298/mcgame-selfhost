@@ -412,6 +412,8 @@ export class Session {
   onPalaceFight: (report: Report, won: boolean) => void = () => undefined;
   /** Calls about the star palace answer with all stars. */
   learnStars(all: Value): void { this.learnSelf({ starsData: all }); }
+  /** Calls about soul gems tell only what changed. */
+  learnSouls(news: Dict): void { this.learnSelf(news); }
   /** Some answers alone tell what changed on a pet. */
   keepPet(id: number, news: Dict): void {
     const pet = this.pets.get(id);

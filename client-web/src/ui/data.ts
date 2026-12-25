@@ -5,6 +5,7 @@ import type { Boss } from "../game/bosses.ts";
 import type { Page } from "../game/imprint.ts";
 import type { MountData } from "../game/mount.ts";
 import type { EvolutionData } from "../game/petEvolution.ts";
+import type { SoulData } from "../game/petSoul.ts";
 import type { GuardData } from "../game/petGuard.ts";
 import type { MedalData } from "../game/medals.ts";
 import type { TalentData } from "../game/petTalents.ts";
@@ -80,6 +81,7 @@ export const imprintPages = async (): Promise<readonly Page[]> => (await read("i
 export const autoData = async (): Promise<AutoData> => (await read("auto")) as AutoData;
 export const craftData = async (): Promise<Craft> => (await read("workshop")) as Craft;
 export const guardData = async (): Promise<GuardData> => (await read("petGuard")) as GuardData;
+export const soulData = async (): Promise<SoulData> => (await read("petSouls")) as SoulData;
 export const evolutionData = async (): Promise<EvolutionData> => (await read("petEvolution")) as EvolutionData;
 export const mountData = async (): Promise<MountData> => (await read("mounts")) as MountData;
 export const starData = async (): Promise<StarData> => (await read("stars")) as StarData;
