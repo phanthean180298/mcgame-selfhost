@@ -70,8 +70,8 @@ Rà ngày 25/12/2026 trên bảng `data.*` (136 dòng thần thú, khoảng 1.32
 - **Kích Thích Tiềm Năng** (3744-3755, đủ 4 loại x 3 cấp): "hệ số phẩm chất" gồm phẩm chất cơ bản cộng phẩm chất cường hóa, tức `growRate + growRateAdd` (`Language.as:1702`, `PetManagerPanel.as:4215`). Đã có code (`internal/domain/pet/growth_passives.go`), chưa thử trong game. Cấp 2 và 3 của loại Ngưng Tụ ghi HP 220 và 290 không kèm "x hệ số phẩm chất"; máy chủ vẫn nhân như cấp 1, vì nếu không cấp cao lại cho ít HP hơn. Đây là suy luận.
 - **Cân Bằng Chi Thược** (3763, 3771, 3772): mỗi điểm tinh thần tăng 0,05 / 0,1 / 0,15% công ma pháp. "Tinh thần" nhiều khả năng là chỉ số Thần của client; đây là suy luận từ tên. Đã có code cùng file, chưa thử trong game.
 
-- **Di Hình Hoán Vị** (6751-6753): số ở kĩ năng đi kèm 6754-6756, giải trạng thái 20 / 30 / 40%, kháng +80 / 120 / 150 trong 1 lượt. Chưa có code.
-- **Sức Mạnh Phán Quyết** (7047-7049): 110 / 130 / 150% gây Trào Phúng, 2 lượt. Chưa có code.
+- **Di Hình Hoán Vị** (6751-6753): số ở kĩ năng đi kèm 6754-6756, giải trạng thái 20 / 30 / 40%, kháng +80 / 120 / 150 trong 1 lượt. Đã có code (25/12): "giải trừ tất cả Buff" được hiểu là các trạng thái có hại.
+- **Sức Mạnh Phán Quyết** (7047-7049): 110 / 130 / 150% gây Trào Phúng, 2 lượt. Đã có code (25/12), tính trên mục tiêu bị Lôi Đình Thần Phạt đánh trúng và còn sống.
 
 ## 3. Có số trong chữ, bộ đọc kĩ năng chưa dùng
 

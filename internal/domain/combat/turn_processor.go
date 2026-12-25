@@ -277,6 +277,7 @@ func (tp *TurnProcessor) ProcessRound() *RoundResult {
 		}
 
 		if !turnResult.CanAct {
+			tp.statusManager.endTurn(currentActor.ID)
 			skipAction := &BattleAction{
 				Round:          tp.battle.CurrentRound,
 				ActorID:        currentActor.ID,
@@ -299,6 +300,7 @@ func (tp *TurnProcessor) ProcessRound() *RoundResult {
 		}
 
 		actions := tp.executeCommand(currentActor, cmd)
+		tp.statusManager.endTurn(currentActor.ID)
 		for _, action := range actions {
 			if action != nil {
 				result.Actions = append(result.Actions, action)
@@ -428,6 +430,7 @@ func (tp *TurnProcessor) ProcessNextActor() *RoundResult {
 		}
 
 		if !turnResult.CanAct {
+			tp.statusManager.endTurn(currentActor.ID)
 			skipAction := &BattleAction{
 				Round:          tp.battle.CurrentRound,
 				ActorID:        currentActor.ID,
@@ -450,6 +453,7 @@ func (tp *TurnProcessor) ProcessNextActor() *RoundResult {
 		}
 
 		actions := tp.executeCommand(currentActor, cmd)
+		tp.statusManager.endTurn(currentActor.ID)
 		for _, action := range actions {
 			if action != nil {
 				result.Actions = append(result.Actions, action)

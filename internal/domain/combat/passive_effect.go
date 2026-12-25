@@ -81,6 +81,8 @@ func (tp *TurnProcessor) startRoundPassives(p *Participant) []*BattleAction {
 			if tp.lucky(buff.Chance) {
 				actions = append(actions, tp.dropAction(p, tp.cleanse(p, int(buff.Percent), bodyStatuses))...)
 			}
+		case EffectFreshStart:
+			actions = append(actions, tp.freshStart(p, buff)...)
 		case EffectShieldHits:
 			amount := shareOf(p.MaxMP, buff.Percent)
 			p.shield = damageShield{Physical: amount, Magic: amount, Until: tp.battle.CurrentRound, Hits: guardShieldHits, Limited: true}

@@ -49,6 +49,8 @@ const (
 	EffectRegenSP
 	EffectRegenPower
 	EffectShieldHits
+	EffectStateAfterSkill
+	EffectFreshStart
 )
 
 const (
@@ -207,6 +209,7 @@ func (tp *TurnProcessor) afterAttack(actor *Participant, attack []*BattleAction)
 	if reflected > 0 && actor.IsAlive {
 		extra = append(extra, tp.hurtAction(actor, reflected)...)
 	}
+	extra = append(extra, tp.stateAfterSkill(actor, usedSkill, struck)...)
 	extra = append(extra, tp.afterKill(actor, usedSkill, kills)...)
 	extra = append(extra, tp.strikeBack(actor, struck)...)
 	return extra

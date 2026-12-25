@@ -281,7 +281,7 @@ Numbers come from the skill and buff texts. Table: `application/combat/pet_passi
 
 Readings the text leaves open: shields replace each other and do not add up; striking back and chasing cost no MP; some "Ma" texts say "vật lý", the name was followed; Kiên Bàn Tâm covers poison, dizzy, ice, stone, silence and broken defence.
 
-Closed, because the data gives no number or contradicts itself: Truyền Nhân Naga (how long its three states last: 0 or 9999999), Sinh Mệnh Luân Hồi (when it works: two different texts), Huyết Mê levels 1 and 2 (amount), Nhật Tiến Đấu Kim (amount), Di Hình Hoán Vị (chance and amount), Thần Hộ Thân (chance), the reflect part of Chiến Đấu Máu Lửa (amount), Sức Mạnh Phán Quyết (not done; battle has a taunt state since 2026-12-25), Kích Thích Tiềm Năng (its "hệ số phẩm chất" is defined nowhere), Cân Bằng Chi Thược (which attribute "tinh thần" is), Tự Hồi Phục and Kết Giới Tà Năng (amounts).
+Closed, because the data gives no number or contradicts itself: Truyền Nhân Naga (how long its three states last: 0 or 9999999), Sinh Mệnh Luân Hồi (when it works: two different texts), Huyết Mê levels 1 and 2 (amount), Nhật Tiến Đấu Kim (amount), Thần Hộ Thân (chance), the reflect part of Chiến Đấu Máu Lửa (amount), Kích Thích Tiềm Năng (its "hệ số phẩm chất" is defined nowhere), Cân Bằng Chi Thược (which attribute "tinh thần" is), Tự Hồi Phục and Kết Giới Tà Năng (amounts).
 
 ## Skills a divine beast is born with (25 Dec 2026)
 
@@ -293,3 +293,4 @@ Closed, because the data gives no number or contradicts itself: Truyền Nhân N
 - `internal/application/combat/pet_areas.go`: 12 skill codes of divine beasts name several targets but have `area_attack` -1, so they hit one target. They now use `target_num`. About 30 skills of monsters and bosses have the same gap and were left alone.
 - Owner's rule (25 Dec): a pet that has birth skills in the data gets all of them whenever it is made, never a random one; a pet without any stays empty. Ác Ma Quấy Phá and Nấm Điện get 3, Công Chúa Ác Ma and Hoàng Tử Thiên Sứ get 1 (all the data and the handbook give them). The grown Nấm Điện (1432) takes the 3 of Nấm Điện; that link is ours, by the name.
 - `bin/peakchar -birth [-only names]` adds missing birth skills at level 3 to the pets of the peak characters. Signed-out characters only, then delete `player:cold:pets:<id>` in Redis, or the old pets come back at the next sign-in.
+- 25 Dec: Di Hình Hoán Vị and Sức Mạnh Phán Quyết work (`pet_states.go`, `passive_state.go`). Silence, taunt, rebellion and confusion used to end one turn early, because the last turn was counted off before the holder acted; they now last through it (`endTurn` in `status_effect.go`), for every fighter.

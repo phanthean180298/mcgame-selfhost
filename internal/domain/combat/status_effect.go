@@ -237,6 +237,9 @@ func (m *StatusEffectManager) ProcessTurnStart(participantID string, p *Particip
 	remaining := make([]*StatusEffect, 0)
 
 	for _, e := range effects {
+		if e.IsExpired() {
+			continue
+		}
 		if !e.CanAct() {
 			result.CanAct = false
 			result.BlockingEffect = e.Type
@@ -257,13 +260,27 @@ func (m *StatusEffectManager) ProcessTurnStart(participantID string, p *Particip
 		result.SpeedModifier *= e.GetSpeedModifier()
 		result.AccuracyModifier *= e.GetAccuracyModifier()
 
-		if !e.Tick() {
+		if !e.Tick() || e.steersTheTurn() {
 			remaining = append(remaining, e)
 		}
 	}
 
 	m.effects[participantID] = remaining
 	return result
+}
+
+func (e *StatusEffect) steersTheTurn() bool {
+	return e.CanAct() && (!e.CanUseSkill() || e.Type == StatusConfusion)
+}
+
+func (m *StatusEffectManager) endTurn(participantID string) {
+	kept := []*StatusEffect{}
+	for _, e := range m.effects[participantID] {
+		if !e.IsExpired() {
+			kept = append(kept, e)
+		}
+	}
+	m.effects[participantID] = kept
 }
 
 func (m *StatusEffectManager) OnDamageTaken(participantID string, damage int) bool {

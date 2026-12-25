@@ -37,6 +37,7 @@ var (
 
 	strikeBackCodes = [skillFormCount]string{"SKILL701790", "SKILL701791", "SKILL701792"}
 	chaseCodes      = [skillFormCount]string{"SKILL701897", "SKILL701898", "SKILL701899"}
+	thunderCodes    = [skillFormCount]string{"SKILL702054", "SKILL702055", "SKILL702056"}
 	treasureCodes   = [skillFormCount]string{"SKILL702016", "SKILL702017", "SKILL702018"}
 )
 
@@ -60,6 +61,8 @@ var petPassives = map[string]petPassive{
 	"SKILL701788":      {combat.EffectStrikeBack, single, [3]float64{40, 44, 50}},
 	"SKILL701900":      {combat.EffectChaseOnKill, [3]float64{1, 2, 3}, certain},
 	thirstForBloodCode: {combat.EffectLifeSteal, [3]float64{0, 0, 30}, certain},
+	judgementCode:      {combat.EffectStateAfterSkill, [3]float64{110, 130, 150}, certain},
+	freshStartCode:     {combat.EffectFreshStart, [3]float64{80, 120, 150}, [3]float64{20, 30, 40}},
 	"SKILL702020":      {combat.EffectHealOnKill, [3]float64{15, 30, 45}, certain},
 }
 
@@ -96,6 +99,15 @@ func passiveBuffsOf(known []*models.SkillTemplate) []combat.RoundBuff {
 			if own, _ := formOf(known, strikeBackCodes); own != nil {
 				buff.SkillID = own.GetID()
 			}
+		case combat.EffectStateAfterSkill:
+			own, _ := formOf(known, thunderCodes)
+			if own == nil {
+				continue
+			}
+			buff.TriggerSkillID = own.GetID()
+			buff.State = tauntState(level, entry.size[level-1])
+		case combat.EffectFreshStart:
+			buff.State = freshState(level, entry.size[level-1])
 		case combat.EffectHealOnKill:
 			own, _ := formOf(known, treasureCodes)
 			if own == nil {

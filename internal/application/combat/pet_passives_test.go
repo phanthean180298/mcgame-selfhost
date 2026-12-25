@@ -39,3 +39,20 @@ func TestGuardWorksInTheFirstRoundOnlyAndUnknownPassivesStayClosed(t *testing.T)
 		t.Fatalf("got %+v", buffs)
 	}
 }
+
+func TestJudgementNeedsTheThunderSkillAndFreshStartHasItsNumbers(t *testing.T) {
+	judgement := passiveSkill(7049, judgementCode, 3)
+	if got := passiveBuffsOf([]*models.SkillTemplate{judgement}); len(got) != 0 {
+		t.Fatalf("without the thunder skill: %+v", got)
+	}
+	got := passiveBuffsOf([]*models.SkillTemplate{judgement, passiveSkill(7044, "SKILL702056", 1), passiveSkill(6752, freshStartCode, 2)})
+	if len(got) != 2 {
+		t.Fatalf("got %+v", got)
+	}
+	if got[0].TriggerSkillID != 7044 || got[0].State.ID != 80137 || got[0].State.Rate != 150 || got[0].State.Rounds != 2 {
+		t.Errorf("taunt %+v", got[0].State)
+	}
+	if got[1].Chance != 30 || got[1].State.Props[0].Size != 120 {
+		t.Errorf("fresh start %+v", got[1])
+	}
+}

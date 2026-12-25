@@ -93,11 +93,11 @@ Giờ, cấp tối thiểu và cách chơi lấy từ lời hướng dẫn trong
 
 ## Kỹ năng bị động của pet: còn đóng vì thiếu số liệu gốc
 
-Danh sách đầy đủ của hệ thống thần thú: `divine-pet-blank-stats.md`. Số đề xuất chờ duyệt: `divine-pet-proposed-stats.md`. Di Hình Hoán Vị và Sức Mạnh Phán Quyết thật ra có số gốc, chỉ chưa có code.
+Danh sách đầy đủ của hệ thống thần thú: `divine-pet-blank-stats.md`. Số đề xuất chờ duyệt: `divine-pet-proposed-stats.md`. Di Hình Hoán Vị và Sức Mạnh Phán Quyết có số gốc và đã có code từ 25/12.
 
 Suy luận: Cân Bằng Chi Thược đọc "tinh thần" là chỉ số Thần; HP cấp 2 và 3 của Kích Thích Tiềm Năng - Ngưng Tụ cũng nhân hệ số phẩm chất như cấp 1.
 
-Truyền Nhân Naga (Kỳ Kỳ), Sinh Mệnh Luân Hồi (Burin), Huyết Mê cấp 1 và 2 (Kim Hổ), Nhật Tiến Đấu Kim (Jery), Di Hình Hoán Vị (Đại Thánh Chí Tôn), Thần Hộ Thân (Moltres), Sức Mạnh Phán Quyết (Lôi Lân Ảnh), phần phản đòn của Chiến Đấu Máu Lửa (Bạch Hổ Cuồng Nộ). Lý do từng cái: `pet-system.md`, mục Special passives.
+Truyền Nhân Naga (Kỳ Kỳ), Sinh Mệnh Luân Hồi (Burin), Huyết Mê cấp 1 và 2 (Kim Hổ), Nhật Tiến Đấu Kim (Jery), Thần Hộ Thân (Moltres), phần phản đòn của Chiến Đấu Máu Lửa (Bạch Hổ Cuồng Nộ). Lý do từng cái: `pet-system.md`, mục Special passives.
 
 ## Kỹ năng thần thú lấy số từ web (25/12), chờ Phan xem
 
