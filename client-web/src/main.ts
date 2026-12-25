@@ -71,6 +71,7 @@ import { FRIEND, Friends } from "./game/friends.ts";
 import { Guilds } from "./game/guild.ts";
 import { Session } from "./game/session.ts";
 import { Conversation } from "./ui/talk.ts";
+import { TripleField } from "./ui/tripleField.ts";
 import { Scene } from "./world/scene.ts";
 
 watchHover();
@@ -106,6 +107,9 @@ signInForm(ui, async (user, pass, force) => {
     session.onEvents = (ids) => events.show(ids);
     const talk = new Conversation(session, ui, place.tell, scene);
     session.onShop = (id) => { talk.close(); shop.open(id); };
+    const triple = new TripleField(session, scene.pieces, talk, ui, place.tell);
+    scene.pieces.onMeet = (id) => triple.meet(id);
+    scene.pieces.onCleared = () => triple.end();
     const mail = new MailPanel(new Mails(session, place.tell), session, ui, place.tell);
     session.listen("initViewMailManagerPanel", () => { talk.close(); mail.show(); });
     const chest = new ChestPanel(session, ui, place.tell);

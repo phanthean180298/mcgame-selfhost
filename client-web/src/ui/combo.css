@@ -1,0 +1,3 @@
+#ui > .combo-word { position: absolute; left: 50%; top: 30%; width: min(230px, 60vw); translate: -50% -50%; pointer-events: none; animation: combo-grow 0.42s ease-out; }
+@keyframes combo-grow { from { scale: 0.14; } }
+@media (prefers-reduced-motion: reduce) { #ui > .combo-word { animation: none; } }

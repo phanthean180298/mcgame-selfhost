@@ -244,7 +244,7 @@ function packTalks(): readonly string[] {
   const npcs = rowsOf("TBL_NPC").map((row) => {
     /** The place in this list is the number the server wants, so empty places count too. */
     const ways = row.type === TRAVEL ? (row.funcInfo ?? "").split("|").map((way, index) => [index, ...way.split(",").slice(1, 3)] as const).filter((way) => way.length === 3).map(([index, name, cost]) => [index, name, Number(cost)]) : [];
-    return [row.id!, [icon(row.iconCode), plain(row.onServiceText), ways]] as const;
+    return [row.id!, [icon(row.iconCode), plain(row.onServiceText).replace(/\\[nr]/g, " ").replace(/ {2,}/g, " "), ways]] as const;
   });
   save("data/npcs.json", JSON.stringify(Object.fromEntries(npcs)));
   const tables = new Map([["29", "TBL_ITEM_TEMPLATE"], ["19", "TBL_EQUIPT_TEMPLATE"], ["12", "TBL_CREATURE"], ["52", "TBL_SKILL"]].map(([type, table]) => [type!, new Map(rowsOf(table!).map((row) => [row.id!, row]))]));

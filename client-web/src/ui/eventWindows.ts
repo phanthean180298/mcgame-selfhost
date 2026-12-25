@@ -9,6 +9,7 @@ import { EnergyPanel } from "./energyPanel.ts";
 import { BossPanel } from "./bossPanel.ts";
 import { ImprintPanel } from "./imprintPanel.ts";
 import { PrayerPanel } from "./prayerPanel.ts";
+import { TriplePanel } from "./triplePanel.ts";
 import { VipShopPanel } from "./vipShopPanel.ts";
 import { StarMapPanel } from "./starMapPanel.ts";
 import { QuizPanel } from "./quizPanel.ts";
@@ -45,6 +46,7 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
   const evolution = new EvolutionPanel(session, ui, tell);
   const bosses = new BossPanel(session, ui, tell);
   const imprints = new ImprintPanel(session, ui, tell);
+  const triple = new TriplePanel(session, ui, tell);
   const prayers = new PrayerPanel(session, ui, tell);
   const vipShop = new VipShopPanel(session, ui, () => others[VIP]?.(), tell);
   const energy = new EnergyPanel(session, ui, tell, () => evolution.show(0));
@@ -81,6 +83,7 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
     29: () => evolution.show(0),
     19: () => vipShop.toggle(),
     24: () => prayers.toggle(),
+    55: () => triple.toggle(),
     38: () => session.sendOnly("canEnterTreasureHunt"),
     82: () => imprints.toggle(),
     49: () => bosses.toggle(),

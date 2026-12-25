@@ -7,6 +7,7 @@ import type { Opening } from "../game/battle.ts";
 import type { SkillKinds } from "../game/effects.ts";
 import { isOn, shownOf, viewOf } from "../game/options.ts";
 import { Actor } from "./actor.ts";
+import { Pieces } from "./pieces.ts";
 import { followsIn, pairsOf, without, withLine, type Lines } from "./lines.ts";
 import { Arena, type Looked } from "./arena.ts";
 import { cutFrom, type Cut } from "./cover.ts";
@@ -67,6 +68,8 @@ export class Scene implements MapEvents {
   private isLanding = false;
   onFlight: (up: boolean) => void = () => undefined;
   private readonly actors = new Map<string, Actor>();
+  /** Creatures of the event that is played on this map. */
+  readonly pieces = new Pieces(this.crowd, this.actors);
   private gates: readonly Gate[] = [];
   /** Gates for this player alone. They can be told of before the map is there. */
   private opened: { readonly map: number; readonly things: readonly Thing[] } | undefined;
@@ -150,7 +153,7 @@ export class Scene implements MapEvents {
   get overview(): Overview | undefined {
     const { map, me, ground } = this;
     if (!map || !me || !ground) return undefined;
-    const people = [...this.actors].filter(([id, { about }]) => /^(npc|boss)/.test(id) && about.name).map(([id, actor]) => ({ id, name: actor.about.name, x: actor.x, y: actor.y }));
+    const people = [...this.actors].filter(([id, { about }]) => /^(npc|boss)/.test(id) && about.name && !this.pieces.has(id)).map(([id, actor]) => ({ id, name: actor.about.name, x: actor.x, y: actor.y }));
     const gates = this.gates.map(({ thing, view }) => {
       const { x, y, width, height } = view.getLocalBounds();
       return { id: String(thing.id), name: thing.name, gate: thing.name, x: thing.x + x + width / 2, y: thing.y + y + height / 2 };
@@ -319,6 +322,7 @@ export class Scene implements MapEvents {
   private async open(id: number, x: number, y: number): Promise<void> {
     this.visit += 1;
     const { visit } = this;
+    this.pieces.clear();
     for (const other of [...this.actors.keys()]) if (other !== this.session?.me && other !== `pet${this.session?.me}`) this.leave(other);
     this.me?.place(x, y);
     this.lookedAt = [x, y];
@@ -463,6 +467,7 @@ export class Scene implements MapEvents {
   private meet(id: string): void {
     const { session } = this;
     if (!session) return;
+    if (this.pieces.has(id)) return this.pieces.meet(id);
     (id.startsWith("boss") ? session.clickBoss(id) : session.clickNpc(id)).catch((error: unknown) => this.onError(error));
   }
   private arrive(me: Actor): void {
@@ -504,6 +509,7 @@ export class Scene implements MapEvents {
     }
     this.herd();
     for (const actor of this.actors.values()) actor.update(seconds);
+    this.pieces.update(seconds);
     const { me, map } = this;
     if (!me || !map) return;
     const ahead = this.someoneAhead && this.actors.get(this.someoneAhead);

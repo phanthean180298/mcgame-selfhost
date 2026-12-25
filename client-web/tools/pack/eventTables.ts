@@ -10,6 +10,7 @@ import { packGameRules } from "./gameRules.ts";
 import { packSeals } from "./sealTable.ts";
 import { packRealm } from "./realmTable.ts";
 import { packPrayers } from "./prayerTable.ts";
+import { packFields } from "./fieldTable.ts";
 import { packCarvings } from "./carvingTable.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -114,6 +115,7 @@ export function packEventTables(save: Save, share: Share): void {
   packRealm(save, share);
   packSeals(save, share);
   packPrayers(save);
+  packFields(save);
   packGameRules(save);
   packPointShops(save);
   packTrueSoul(save, share);

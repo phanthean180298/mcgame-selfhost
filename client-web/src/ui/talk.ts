@@ -51,6 +51,10 @@ export class Conversation implements TalkEvents {
   menu({ npc, name, words, choices }: Menu): void {
     void this.show(async () => this.form("menu", { title: name, label: name, name: this.world.aboutOf(`npc${npc}`)?.name || name, npc, words, rows: choices.map(({ label, func }) => ({ words: label, press: () => void this.run(() => this.session.choose(func)) })) }));
   }
+  /** A menu that the game itself makes. The person may be a creature of an event, with the face and words of a kind. */
+  offer({ npc, name, words, rows }: Omit<Form, "title" | "label" | "kind">): void {
+    void this.show(async () => this.form("menu", { title: name, label: name, name, npc, words: words || (await npcRow(npc))[1], rows: rows.map(({ words: line, press }) => ({ words: line, press: () => { this.close(); press(); } })) }));
+  }
   say(npc: number, words: string): void {
     this.close();
     this.speak(npc, "", words);

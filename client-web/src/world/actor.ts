@@ -58,7 +58,8 @@ export class Actor extends Container {
   private lift = 0;
   private mounted: Mounted | undefined;
   protected readonly tag: Text;
-  private badge: Text | undefined;
+  private badge: Container | undefined;
+  private bar: Container | undefined;
   private lines: readonly Text[] = [];
   /** From the feet to the top of the figure. */
   private tall = 90;
@@ -224,14 +225,27 @@ export class Actor extends Container {
   }
   /** A sign over the head, like the "!" of a quest. An empty text takes it away. */
   sign(text: string, color: string): void {
-    this.badge?.destroy();
-    this.badge = undefined;
-    if (!text) return;
-    this.badge = new Text({ text, style: { fontFamily: "Nunito", fontSize: 34, fontWeight: "900", fill: color, stroke: { color: "#10222b", width: 5, join: "round" } }, resolution: 2 });
-    this.badge.anchor.set(0.5, 1);
-    this.badge.y = -this.tall;
-    this.addChild(this.badge);
+    if (!text) return this.carry(undefined);
+    const words = new Text({ text, style: { fontFamily: "Nunito", fontSize: 34, fontWeight: "900", fill: color, stroke: { color: "#10222b", width: 5, join: "round" } }, resolution: 2 });
+    words.anchor.set(0.5, 1);
+    this.carry(words);
   }
+  /** Something drawn over the head. */
+  carry(view: Container | undefined): void {
+    this.badge?.destroy();
+    this.badge = view;
+    if (!view) return;
+    view.y = -this.tall;
+    this.addChild(view);
+  }
+  /** A bar of life at its own height. */
+  crown(view: Container): void {
+    this.bar?.destroy();
+    this.bar = view;
+    this.addChild(view);
+  }
+  /** How many dots it walks in a second. */
+  set pace(speed: number) { this.speed = speed; }
   /** Runs when the pictures are there. */
   protected dressed(): void { /* nobody waits for it on a map */ }
   /** Plays an action once. A fallen fighter stays down, everybody else stands again. */
