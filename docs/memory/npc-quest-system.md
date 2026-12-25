@@ -93,3 +93,10 @@ Flash source: `Player.canTakeQuest:1824–1911`. Constants: `QUEST_PRE_ITEM=1`, 
 ## Quest-Battle, Tracker, and Accept-Time Handoff Rules
 
 See `quest-battle-rules.md`.
+
+## Room for the reward (2026-12-25)
+
+- `internal/application/quest/reward_room.go`: before anything is handed over, the server checks that the bag and the pet places can hold the whole reward, for normal and loop quests. No room refuses the hand-in with the original texts (`QUESTPANEL_S[13]`, `MAILPANEL_S[101]`) and the quest stays open. Before, the reward was lost with only a line in the log.
+- Items and pets that are handed over are counted as places that become free.
+- The refusal carries `msg` (client-web) and `info` (the field the original client shows).
+- **Open:** 134 quests have `at = 2`, "choose one reward" in the original (`QuestPanel.as`, the choice comes as `s`). The server gives all of their rewards.

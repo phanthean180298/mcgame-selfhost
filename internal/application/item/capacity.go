@@ -1,4 +1,5 @@
-// Capacity check used before adding items, so a grant is stored whole or refused whole.
+// Capacity check used before adding items, so a grant is stored whole or refused whole. EnsureBagRoomForAll looks at
+// several grants together and counts the places that items handed over first will leave free.
 package item
 
 import (
@@ -69,4 +70,91 @@ func (s *Service) ensureRoom(ctx context.Context, charID int64, req stackRequest
 		return pkgerrors.ErrInventoryFull
 	}
 	return nil
+}
+
+type BagGrant struct {
+	TemplateID int
+	ItemType   item.ItemType
+	Count      int
+	IsBound    bool
+	ColorCode  int
+}
+
+type CarriedUse struct {
+	TemplateID int
+	Count      int
+	TableType  int
+	ColorCode  int
+}
+
+type heldStack struct {
+	templateID int
+	isBound    bool
+	colorCode  int
+	count      int
+}
+
+func (s *Service) EnsureBagRoomForAll(ctx context.Context, charID int64, leaving []CarriedUse, arriving []BagGrant) error {
+	stacks, free, err := s.bagAfter(ctx, charID, leaving)
+	if err != nil {
+		return err
+	}
+	for _, grant := range arriving {
+		grant.ColorCode = s.resolveItemColorCode(grant.TemplateID, grant.ItemType, grant.ColorCode)
+		maxStack := s.maxStackSize(grant.TemplateID, grant.ItemType)
+		left := grant.Count
+		for i := range stacks {
+			if left <= 0 {
+				break
+			}
+			if !stacks[i].takes(grant) || stacks[i].count >= maxStack {
+				continue
+			}
+			added := min(left, maxStack-stacks[i].count)
+			stacks[i].count += added
+			left -= added
+		}
+		for ; left > 0; left -= maxStack {
+			if free <= 0 {
+				return pkgerrors.ErrInventoryFull
+			}
+			free--
+			stacks = append(stacks, heldStack{grant.TemplateID, grant.IsBound, grant.ColorCode, min(left, maxStack)})
+		}
+	}
+	return nil
+}
+
+func (b heldStack) takes(grant BagGrant) bool {
+	return b.templateID == grant.TemplateID && b.isBound == grant.IsBound && b.colorCode == grant.ColorCode
+}
+
+func (s *Service) bagAfter(ctx context.Context, charID int64, leaving []CarriedUse) ([]heldStack, int, error) {
+	taken := make(map[int64]int)
+	for _, use := range leaving {
+		carried, err := s.findCarriedItemsByTemplate(ctx, charID, use.TemplateID, use.TableType, use.ColorCode)
+		if err != nil {
+			return nil, 0, err
+		}
+		left := use.Count
+		for _, it := range carried {
+			gone := min(left, it.StackCount-taken[it.ID])
+			taken[it.ID] += gone
+			left -= gone
+		}
+	}
+
+	stored, err := s.itemRepo.FindByCharacterAndSlotType(ctx, charID, item.SlotTypeBag)
+	if err != nil {
+		return nil, 0, err
+	}
+	free := s.getMaxSlots(ctx, charID, item.SlotTypeBag)
+	stacks := make([]heldStack, 0, len(stored))
+	for _, it := range stored {
+		if count := it.StackCount - taken[it.ID]; count > 0 || taken[it.ID] == 0 {
+			free--
+			stacks = append(stacks, heldStack{it.TemplateID, it.IsBound, it.ColorCode, count})
+		}
+	}
+	return stacks, free, nil
 }

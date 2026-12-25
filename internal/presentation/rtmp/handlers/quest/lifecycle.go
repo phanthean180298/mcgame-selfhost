@@ -243,7 +243,8 @@ func (h *Handler) FinishQuest(ctx *rtmp.RPCContext, args []interface{}) (interfa
 
 	_, rewards, err := h.questService.CompleteQuest(ctx.Context, characterID, questID)
 	if err != nil {
-		return map[string]interface{}{"flag": false, "msg": err.Error()}, nil
+		note := rtmp.PublicMessage(err)
+		return map[string]interface{}{"flag": false, "msg": note, "info": note}, nil
 	}
 
 	h.logger.Info("Quest completed", zap.Int64("character_id", characterID), zap.Int("quest_id", questID), zap.Any("rewards", rewards))

@@ -166,12 +166,17 @@ func (s *Service) completeLoopChildQuest(ctx context.Context, charID int64, ques
 		return nil, nil, pkgerrors.ErrInvalidInput
 	}
 
+	bonus := loopBonusFor(state.LoopID, state.Ft+1)
+	if err := s.ensureRewardRoom(ctx, qp, bonus.items); err != nil {
+		return nil, nil, err
+	}
+
 	consumedItems, deletedPetIDs, err := s.consumeCollectObjectiveItems(ctx, qp)
 	if err != nil {
 		return nil, nil, pkgerrors.ErrInvalidInput
 	}
 
-	rewards, err := s.applyRewardsWith(ctx, charID, questID, qp.CompletionCount, loopBonusFor(state.LoopID, state.Ft+1))
+	rewards, err := s.applyRewardsWith(ctx, charID, questID, qp.CompletionCount, bonus)
 	if err != nil {
 		s.logger.Error("Failed to apply loop child rewards", zap.Error(err))
 	}

@@ -682,6 +682,10 @@ func (s *Service) CompleteQuest(ctx context.Context, charID int64, questID int) 
 		return nil, nil, pkgerrors.ErrInvalidInput
 	}
 
+	if err := s.ensureRewardRoom(ctx, qp, nil); err != nil {
+		return nil, nil, err
+	}
+
 	consumedItems, deletedPetIDs, err := s.consumeCollectObjectiveItems(ctx, qp)
 	if err != nil {
 		return nil, nil, pkgerrors.ErrInvalidInput
