@@ -1,4 +1,5 @@
 /** Plays quests by itself: plans a step, walks or rides there, fights, hands in, and begins again. Every step is one the player could take by hand, and the server checks it in the same way. */
+import { Climbing } from "./climbing.ts";
 import { freePlace, pagesOf } from "./game/bag.ts";
 import { Bosses, canPlay, nextJob, reachFrom, THE_BOARD, waresOf, type AutoData, type Job, type Program, type Situation, type Wares } from "./game/auto.ts";
 import type { Skill } from "./game/battle.ts";
@@ -24,6 +25,7 @@ const CLOSE_ENOUGH = 260;
 const STILL = 5;
 const LONGEST_WAY = 180_000;
 const LONGEST_HUNT = 300_000;
+const ARRIVAL = 15_000;
 const TRIES = 3;
 const [STEP, SPREAD] = [250, 450];
 const LINES = 30;
@@ -54,6 +56,7 @@ export class Auto {
   private closed = new Set<number>();
   /** Bosses of the handbook that could not be fought in this run. */
   private barred = new Set<number>();
+  private climbing = new Climbing();
   private readonly called = new Map<string, number>();
   private readonly fails = new Map<string, number>();
   private toldHunt: { readonly quest: number; readonly at: number } | undefined;
@@ -69,6 +72,7 @@ export class Auto {
     this.skipped = new Set();
     this.closed = new Set();
     this.barred = new Set();
+    this.climbing = new Climbing();
     this.fails.clear();
     this.owned = new Set(this.session.pets.keys());
     this.huntedSince = undefined;
@@ -207,7 +211,7 @@ export class Auto {
       this.fails.set(key, fails);
       this.say(`${wordsOf(error)} (lần ${fails}/${TRIES})`);
       if (fails < TRIES) return pause(1000);
-      if (job.act === "loop") this.closed.add(job.quest);
+      if (job.act === "loop" || job.act === "climb") this.closed.add(job.quest);
       else this.skipped.add(job.quest);
     }
   }
@@ -228,7 +232,7 @@ export class Auto {
   private async work(job: Job, data: AutoData, turn: number): Promise<boolean> {
     const { session } = this;
     if (job.act !== "hunt" && job.act !== "catch") this.huntedSince = undefined;
-    const name = job.act === "loop" ? "" : (await questRow(job.quest))?.[0] ?? "nhiệm vụ";
+    const name = job.act === "loop" || job.act === "climb" ? "" : (await questRow(job.quest))?.[0] ?? "nhiệm vụ";
     switch (job.act) {
       case "take":
         this.say(`Đi nhận: ${name}`);
@@ -283,6 +287,16 @@ export class Auto {
       case "hunt":
         await this.hunt(job, name, turn);
         return false;
+      case "climb": {
+        const scene = this.scene;
+        const more = await this.climbing.step(job.climb, {
+          session, map: () => scene.mapId, say: (words) => this.say(words), ask: (call, run) => this.ask(call, run), walkTo: (npc) => this.walkTo(data, npc, turn),
+          arrive: (from) => this.until(() => scene.mapId !== from && scene.overview !== undefined, ARRIVAL, turn, false),
+          fight: async (late) => { await this.until(() => this.fight.fighting, 5000, turn, false, late, true); await this.afterFight(turn); },
+        });
+        if (!more) this.closed.add(job.quest);
+        return true;
+      }
       case "board":
       case "handbook":
         return true;

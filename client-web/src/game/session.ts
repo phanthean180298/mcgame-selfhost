@@ -6,6 +6,7 @@ import { choicesOf, type Choices } from "./bag.ts";
 import { PURSE_NUMBERS, type Pay, type Purse } from "./shop.ts";
 import { CHANGES, lying, Places, thingsOf, type Owned, type Things } from "./items.ts";
 import { refusalIn } from "./classes.ts";
+import { trialsOf, type Trials } from "./climbs.ts";
 import { marksOf, type Marks } from "./handbook.ts";
 import { numberOf, type Draft } from "./hero.ts";
 import { From } from "./skills.ts";
@@ -515,6 +516,16 @@ export class Session {
   clickNpc(id: string): Promise<Value> { return this.line.ask("clickNpc", Number(id.replace("npc", ""))); }
   /** Chooses a line of a menu the server sent. */
   choose(func: string): Promise<Value> { return this.line.ask("npcScript", func); }
+  /** For lines of a menu that are answered with a note. The note is what it says. */
+  async askKeeper(func: string): Promise<string> {
+    const note = this.line.next("a");
+    note.catch(() => undefined);
+    await this.choose(func);
+    return plain((await note)[0]);
+  }
+  async trials(): Promise<Trials> { return trialsOf(await this.line.ask("trialsPanelInit")); }
+  async startTrial(floor: number): Promise<void> { await this.line.ask("trialsStart", floor); }
+  async takeTrial(floor: number): Promise<void> { await this.line.ask("trialsFirstKillAwardTake", floor); }
   service(npc: number, choice: number): Promise<Value> { return this.line.ask("npcFuncOther", npc, choice); }
   openService(npc: number): Promise<Value> { return this.line.ask("npcFuncClick", npc); }
   takeQuest(quest: number, npc: number): Promise<Value> { return this.line.ask("takeQuest", quest, npc); }

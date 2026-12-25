@@ -22,6 +22,9 @@ The side button "Auto" of client-web opens a window that plays quests by itself.
 | 200 Vòng | loop 9, NPC 48, 200 rounds | 70 |
 | Boss cao cấp | handbook, strong bosses, 8 hours of rest each | by boss |
 | Boss Sổ Tay | handbook, 2 or 4 tries a day each | by boss |
+| Ảo Ma Tháp | 400 floors, keeper 1135 on map 38, then 1136 on map 515 | 60 |
+| Hành Lang | Hành Lang Vô Tận, 11 floors, gate 2309 on map 30, rooms 79 to 86 | 80 |
+| Đất Rèn Luyện | Vùng Đất Rèn Luyện, 5 floors, 5 tries a day (`trialsStart`) | 130 |
 
 Within a program: hand in, then go on with an open quest, then take a new one, the nearest first.
 
@@ -53,3 +56,10 @@ Within a program: hand in, then go on with an open quest, then take a new one, t
 - `src/game/handbook.ts` picks, `bossDailyGetData` is read before each fight and `bossDailyBattle` starts it. Bosses, tries and the rest of the strong ones are packed from `internal/domain/activity/boss_config.go`, so `pnpm pictures words` has to run after a change there.
 - Only bosses up to the player's level and at most 10 levels below it (the original lists those as "Có thưởng"), the highest first. It stops at the 16 fights a day the window shows; the server itself does not stop there. The strong ones come first because they share that number.
 - Chiến Thần, Ma Thần, Tà Thần and Tử Thần have no level in the data and are left to the player.
+
+## Climbs
+- `src/game/climbs.ts` knows the floors and the menu lines of the keepers, `src/climbing.ts` takes one step at a time. The levels of the floors repeat those of the server (`tower.go`, `corridor.go`, `rewards.go`) and have to change with them.
+- A floor is only fought when its monsters are not above the player's level, and a floor that was not won ends that climb for the run.
+- How far one came is read from the notes of the keepers ("Số tầng đã khiêu chiến: 12"), so those words must keep their form.
+- After the corridor the daily bag is taken at the gate. In the training grounds the first reward of every floor is taken; the weekly one is left to the player, because it pays by the highest floor of the week and only once.
+- Left out: the star palaces, which have a "Tự động" of their own on the server (`starinstance/auto_run.go`), and Phụ Bản Quỷ Hút Máu, which needs a group and whose quests are not built.

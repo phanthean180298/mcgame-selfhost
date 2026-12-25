@@ -1,5 +1,6 @@
 /** Decides what the automatic player does next: which quest, at which place, and which way leads there. It only plans; the server checks every step as if the player had pressed the buttons. */
 import type { Dict } from "./battle.ts";
+import { Corridor, isRoom, mayClimb, Tower, type Climb } from "./climbs.ts";
 import type { Handbook } from "./handbook.ts";
 import { numberOf } from "./hero.ts";
 import { Step, type Progress, type QuestStep, type Ways } from "./quests.ts";
@@ -50,8 +51,11 @@ export type Hunts = Readonly<Record<string, readonly number[]>>;
 const [NEWCOMER, MAIN, WORLD, BOARD] = [1, 2, 4, 9];
 const STORIES: Readonly<Partial<Record<Program, readonly number[]>>> = { main: [NEWCOMER, MAIN], side: [WORLD], board: [BOARD] };
 export const Loops: Readonly<Partial<Record<Program, number>>> = { demon: 16, order: 4, training: 6, pets: 5, guild: 2, long: 9 };
-export const PROGRAMS = ["main", "side", "board", "demon", "order", "training", "pets", "guild", "long", "strong", "handbook"] as const;
+export const PROGRAMS = ["main", "side", "board", "demon", "order", "training", "pets", "guild", "long", "strong", "handbook", "tower", "corridor", "trials"] as const;
 export type Program = (typeof PROGRAMS)[number];
+/** Numbers of the climbs among the loops that are closed. */
+export const Climbs: Readonly<Partial<Record<Program, number>>> = { tower: -3, corridor: -4, trials: -5 };
+const doorOf = (climb: Climb, map: number): number => (climb === "tower" ? (map === Tower.hall ? map : Tower.city) : climb === "corridor" ? (isRoom(map) ? map : Corridor.city) : map);
 /** Stands for the board among the loops that are closed. */
 export const THE_BOARD = 0;
 /** The same for the bosses of the handbook, strong ones first: both share the fights of a day. */
@@ -108,7 +112,8 @@ export type Job = { readonly quest: number; readonly map: number } & (
   | { readonly act: "catch"; readonly target: number }
   | { readonly act: "buy"; readonly npc: number; readonly good: Good; readonly count: number }
   | { readonly act: "board" }
-  | { readonly act: "handbook" });
+  | { readonly act: "handbook" }
+  | { readonly act: "climb"; readonly climb: Climb });
 export interface Situation {
   readonly map: number;
   readonly self: Dict;
@@ -186,6 +191,13 @@ export function nextJob(now: Situation, data: AutoData, hunts: Hunts): Job | und
     if (bosses !== undefined) {
       if (closed.has(bosses)) continue;
       return { act: "handbook", quest: bosses, map: now.map };
+    }
+    const height = Climbs[program];
+    if (height !== undefined) {
+      const climb = program as Climb;
+      const door = doorOf(climb, now.map);
+      if (closed.has(height) || !mayClimb(climb, numberOf(self, "level")) || !reach.has(door)) continue;
+      return { act: "climb", climb, quest: height, map: door };
     }
     const [loop, types] = [Loops[program], STORIES[program]];
     const belongs = (id: number): boolean => (loop === undefined ? types!.includes(data.quests[id]?.[0] ?? 0) : data.rounds[id] === loop);

@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AutoData, Boss, Need, QuestRule, Ride } from "../../src/game/auto.ts";
+import { Corridor, guardOf, isRoom, Tower } from "../../src/game/climbs.ts";
 import type { Handbook } from "../../src/game/handbook.ts";
 import { Step } from "../../src/game/quests.ts";
 import { ROOT, rowsOf, type Row } from "./names.ts";
@@ -97,6 +98,8 @@ export function packAuto(save: (name: string, data: string) => void): void {
   const LOOP = /^7-(\d+)$/;
   const rounds = Object.fromEntries(quests.flatMap(({ id, subType }) => { const loop = LOOP.exec(subType ?? "")?.[1]; return loop && loop in loops ? [[id!, Number(loop)]] : []; }));
   const wanted = new Set([...Object.values(loops).map(([npc]) => npc), ...Object.values(rules).flatMap((rule) => [rule[8], rule[9]]), ...Object.values(foes).flat(), ...Object.values(sellers).flat()]);
+  for (const keeper of [Tower.porter, Tower.keeper, Corridor.gate]) wanted.add(keeper);
+  for (const { id, posMapId } of people) if (isRoom(Number(posMapId)) && guardOf(Number(posMapId)) === Number(id)) wanted.add(Number(id));
   const guides = people.filter(({ type }) => type === TRAVEL);
   for (const { id } of guides) wanted.add(Number(id));
   const data: AutoData = {
