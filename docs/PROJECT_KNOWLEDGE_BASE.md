@@ -52,6 +52,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Divine pet proposed stats](memory/divine-pet-proposed-stats.md) — draft numbers for those blanks, each with the original skill it is based on; not approved, not in code.
 - [Pet Guard](memory/pet-guard.md) — 5×5 slot grid, `upGuardSid` gold-cost upgrade flow, petguardout token follow-up.
 - [Passive skills of the character](memory/passive-skills.md)
+- [Skill costs and couple skills](memory/skill-costs.md) — shares of MP and HP, who pays, and the partner check
 - [Pet PVE](memory/pet_ppve.md) — Không Gian Điêu Khắc tower: login wire (petPVEData/petTalentInfo/petStoneBag populated from state), 6 panel RPCs, tiered gold + KP exchanges, two-marker daily reset, deferrals.
 
 ## Progression & Systems

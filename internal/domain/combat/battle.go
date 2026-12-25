@@ -123,6 +123,7 @@ type Participant struct {
 	ElementDef   [7]float64
 	ExpReward    int
 	OwnerID      int64
+	PartnerID    int64
 
 	Star          int
 	WeaponResCode int64

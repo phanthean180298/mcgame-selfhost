@@ -116,6 +116,10 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 	if tp.isSkillOnCooldown(actor.ID, cmd.SkillID) {
 		return tp.executeAttack(actor, cmd)
 	}
+	partner := tp.partnerTarget(actor, cmd.TargetID, info)
+	if info.OnlyPartner && partner == nil {
+		return tp.executeAttack(actor, cmd)
+	}
 	if !actor.canPay(info.Rule) || !actor.UseMP(sk.MPCost) {
 		return tp.executeAttack(actor, cmd)
 	}
@@ -131,6 +135,9 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 		if fallen := tp.fallenAllies(actor, cmd.TargetID, info.AreaSize); len(fallen) > 0 {
 			targets = fallen
 		}
+	}
+	if partner != nil {
+		targets = []*Participant{partner}
 	}
 	if len(targets) == 0 {
 		actions := []*BattleAction{

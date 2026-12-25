@@ -92,6 +92,7 @@ func buildSkillInfoFromGamedata(tpl *gamedatamodels.SkillTemplate, buff *gamedat
 	}
 
 	rule := buildSkillRule(tpl)
+	addTableCost(rule, tpl)
 	support := isSupport(int(tpl.Type), rule)
 	if !support && isSupportKind(int(tpl.Type)) && magicWords.MatchString(tidyText(tpl.Description)) {
 		st.SkillType = skill.SkillTypeMagic
@@ -107,6 +108,7 @@ func buildSkillInfoFromGamedata(tpl *gamedatamodels.SkillTemplate, buff *gamedat
 		Buff:         buildBuffRule(buff, tpl),
 		Support:      support,
 		WhenAllyFell: strings.Contains(tidyText(tpl.Description), "chết đi"),
+		OnlyPartner:  coupleSkills[tpl.CodeName],
 	}
 }
 

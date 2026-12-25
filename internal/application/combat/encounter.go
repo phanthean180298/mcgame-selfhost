@@ -478,6 +478,7 @@ func (s *Service) buildPlayerParticipant(ctx context.Context, charID int64, posi
 	addCharacterRates(player, char)
 	player.EntityType = combat.ParticipantTypeCharacter
 	player.EntityID = charID
+	player.PartnerID = s.partnerOf(ctx, charID)
 	player.Position = position
 	if s.roundBuffs != nil {
 		player.RoundBuffs = s.roundBuffs.BattleRoundBuffs(ctx, charID)

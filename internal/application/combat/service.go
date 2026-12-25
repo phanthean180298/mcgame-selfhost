@@ -54,6 +54,7 @@ type Service struct {
 	bossLoot           *appbossloot.Service
 	multipliers        RewardMultipliers
 	longBuffs          LongBuffs
+	marriages          Marriages
 	logger             *zap.Logger
 	gamedataManager    *gamedata.Manager
 	gamedataManagerMu  sync.RWMutex

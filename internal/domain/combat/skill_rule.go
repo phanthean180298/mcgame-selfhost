@@ -2,6 +2,8 @@
 // Rates are factors of the attack, the other sizes are percent. TargetMaxHP and TargetHP
 // are cut from the target without looking at its defence; against a boss they never take
 // more than the same share of the caster's own HP. LifeCap is the most a blow takes, in percent of the target's HP.
+// ShareHP and ShareMP are the cost that only the table gives, as a share of the maximum. Creatures do not
+// pay it: at 5 to 90 percent a cast they would soon have no skill left, and the filmed fights show no such end.
 // RepeatOdds is the chance that the skill is cast once more on the same target for free.
 package combat
 
@@ -31,6 +33,8 @@ type SkillRule struct {
 	DrainSP    int
 	CostHP     float64
 	CostMP     float64
+	ShareHP    float64
+	ShareMP    float64
 	SelfStun   int
 	Sacrifice  bool
 	Cleanse    int
