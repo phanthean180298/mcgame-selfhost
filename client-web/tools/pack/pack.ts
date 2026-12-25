@@ -17,6 +17,7 @@ import { PICTURES } from "../../folders.ts";
 import { packGear } from "./gear.ts";
 import { packGuides } from "./guides.ts";
 import { lighter, packLighter } from "./lighter.ts";
+import { packPetData } from "./petData.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
 import { packAuto } from "./auto.ts";
 import { packRedrawn } from "./redrawn.ts";
@@ -296,6 +297,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   }
   if (args[0] === "guides") return packGuides(save, share);
   if (args[0] === "gear") return packGear(save);
+  if (args[0] === "pets") return packPetData(save, share);
   if (args[0] === "lighter") return packLighter(OUT, args[1]);
   if (args[0] === "redrawn") return packRedrawn(OUT, args[1] === "off");
   if (args[0] === "small") return packSmall(OUT, args[1]);
@@ -313,6 +315,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   packAuto(save);
   packGear(save);
   packGuides(save, share);
+  packPetData(save, share);
   if (args[0] === "words") {
     for (const path of [...packPortraits(), ...packWords(), ...packTalks(), ...packItems()]) share(`icons/${path}`, sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`)!);
     return;

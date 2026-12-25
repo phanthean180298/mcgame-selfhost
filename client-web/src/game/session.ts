@@ -45,6 +45,8 @@ export interface Someone {
   readonly id: string; readonly name: string; readonly look: string; readonly x: number; readonly y: number; readonly dir: number; readonly level?: number;
   /** The hue the server tells, and the numbers in the tables of people and creatures, where the other colours stand. */
   readonly hue?: number; readonly person?: string; readonly creature?: string;
+  /** The pet that walks behind a player. */
+  readonly pet?: Someone;
 }
 export type Route = readonly (readonly [number, number])[];
 export interface MapEvents {
@@ -55,6 +57,8 @@ export interface MapEvents {
   /** The quest state of an NPC, for the mark over its head. */
   mark(id: string, state: number): void;
   leave(id: string): void;
+  /** The pet behind a player, or none any more. */
+  follow(owner: string, pet?: Someone): void;
   /** Someone changed clothes. */
   dress(id: string, look: string): void;
   walk(id: string, x: number, y: number, route: Route): void;
@@ -83,8 +87,10 @@ const someone = (value: Value, id: string): Someone => {
     /** Special clothes keep their own colours. */
     ...(about.colorCode === undefined ? {} : { hue: Number(about.dressResCode ?? 0) > 0 ? 0 : Number(about.colorCode) || 0 }),
     ...(about.nid === undefined ? {} : { person: String(about.nid) }),
+    ...(dict(about.showPetObj).resCode === undefined ? {} : { pet: someone(about.showPetObj!, `pet${id}`) }),
   };
 };
+const someonesPet = (value: Value | undefined, owner: string): Someone | undefined => (dict(value).resCode === undefined ? undefined : someone(value!, `pet${owner}`));
 const learnedOf = (all: Value | undefined): readonly Learned[] => listOf(all).map(dict).map(({ skillId, sid, level }) => ({ id: Number(skillId ?? sid), level: Number(level ?? 1) }));
 /** A pet keeps its skills in numbered places: 0 is empty and -1 is closed. */
 function petSkillsOf(pet: Value | undefined): readonly Learned[] {
@@ -201,6 +207,12 @@ export class Session {
     /** Bosses and people of an event come and go while one stands on the map. */
     line.on("onNpcOn", (value) => { const { id, nid } = dict(value); events.npcs([someone(value!, `npc${String(id ?? nid)}`)]); });
     line.on("onNpcOff", (id) => events.leave(`npc${String(id)}`));
+    line.on("onCreatePet", (value) => {
+      const { cid, petData } = dict(value);
+      events.follow(String(cid), someonesPet(petData, String(cid)));
+      if (String(cid) === this.me) this.showsPet(Number(dict(petData).id ?? 0));
+    });
+    line.on("onCancelPet", (cid) => { events.follow(String(cid)); if (String(cid) === this.me) this.showsPet(0); });
     line.on("onSetNpcState", (id, state) => events.mark(`npc${String(id)}`, Number(state)));
     line.on("npcFuncInit", (value) => talks.open(talkOf(value!)));
     line.on("onList", (...parts) => talks.menu(menuOf(parts)));
@@ -295,6 +307,14 @@ export class Session {
   private learnSelf(news: Dict): void {
     this.self = { ...this.self, ...news };
     for (const draw of this.selfChanged) draw();
+  }
+  private showsPet(id: number): void {
+    this.learnSelf({ showPetId: id });
+    for (const draw of this.petsChanged) draw();
+  }
+  /** Lets a pet walk behind the player, 0 for none. */
+  async followPet(id: number): Promise<void> {
+    await (id > 0 ? this.act("startPetFollow", id, Number(this.self.showPetId ?? 0)) : this.act("cancelPetFollow", Number(this.self.showPetId ?? 0)));
   }
   private keepThings(all: Things): void {
     this.things = all;

@@ -25,6 +25,8 @@ interface Gate { readonly thing: Thing; readonly view: Container }
 const LONGEST_STEP = 0.1;
 /** How often the crowd is looked over, in seconds. */
 const SORT_PAUSE = 0.25;
+/** How far behind its master a pet walks. */
+const PET_BEHIND = 55;
 const GATE = "SITEM_SPAWN";
 const FARTHEST_JUMP = 160;
 /** As in the original: a look for monsters after every 100 dots, and at most one each second. */
@@ -51,6 +53,8 @@ export class Scene implements MapEvents {
   private readonly front = new Container();
   private readonly actors = new Map<string, Actor>();
   private gates: readonly Gate[] = [];
+  /** Pets on the map with their masters. */
+  private pets: ReadonlyMap<string, string> = new Map();
   private map: MapFile | undefined;
   private ground: Ground | undefined;
   /** How far one can look past the edges, so that the buttons of a narrow screen never cover the player. */
@@ -106,9 +110,9 @@ export class Scene implements MapEvents {
   /** Walks to a goal. A fight or a new map only interrupts it; a tap on the ground ends it. */
   travel(goal: Goal): Promise<void> {
     this.goal = goal;
-    return this.follow();
+    return this.goAhead();
   }
-  private async follow(): Promise<void> {
+  private async goAhead(): Promise<void> {
     const { goal } = this;
     if (!goal) return;
     const { ways, names } = await roads();
@@ -129,7 +133,7 @@ export class Scene implements MapEvents {
     if (npc) this.head([x, y], undefined, `npc${id}`);
     else this.head([x, y], { id, name: names[to] ?? "" }, undefined);
   }
-  private goOn(): void { this.follow().catch((error: unknown) => this.onError(error)); }
+  private goOn(): void { this.goAhead().catch((error: unknown) => this.onError(error)); }
   /** Covers the map with a fight until the arena is closed. */
   openArena(opening: Opening, stateIcon: (id: string) => string | undefined, kinds: SkillKinds): Arena {
     this.arena?.close();
@@ -152,6 +156,27 @@ export class Scene implements MapEvents {
   leave(id: string): void {
     this.actors.get(id)?.destroy({ children: true });
     this.actors.delete(id);
+    if (this.pets.has(id)) this.pets = new Map([...this.pets].filter(([pet]) => pet !== id));
+    if (this.actors.has(`pet${id}`)) this.leave(`pet${id}`);
+  }
+  follow(owner: string, pet?: Someone): void {
+    const id = `pet${owner}`;
+    this.leave(id);
+    const master = this.actors.get(owner);
+    if (!master || !pet) return;
+    this.add({ ...pet, id, x: master.x - PET_BEHIND, y: master.y });
+    this.pets = new Map([...this.pets, [id, owner]]);
+  }
+  /** Pets run after their masters and stand still when they are close. */
+  private herd(): void {
+    for (const [id, owner] of this.pets) {
+      const [pet, master] = [this.actors.get(id), this.actors.get(owner)];
+      if (!pet || !master) continue;
+      const [dx, dy] = [master.x - pet.x, master.y - pet.y];
+      const far = Math.hypot(dx, dy);
+      if (far > FARTHEST_JUMP) pet.place(master.x - PET_BEHIND, master.y);
+      else if (far > PET_BEHIND * 1.2) pet.go([[master.x - (dx / far) * PET_BEHIND, master.y - (dy / far) * PET_BEHIND]]);
+    }
   }
   dress(id: string, look: string): void { this.actors.get(id)?.change(look); }
   walk(id: string, x: number, y: number, route: Route): void {
@@ -174,12 +199,13 @@ export class Scene implements MapEvents {
     const actor = new Actor(one);
     this.actors.set(one.id, actor);
     this.crowd.addChild(actor);
+    if (one.pet) this.follow(one.id, one.pet);
   }
 
   private async open(id: number, x: number, y: number): Promise<void> {
     this.visit += 1;
     const { visit } = this;
-    for (const other of [...this.actors.keys()]) if (other !== this.session?.me) this.leave(other);
+    for (const other of [...this.actors.keys()]) if (other !== this.session?.me && other !== `pet${this.session?.me}`) this.leave(other);
     this.me?.place(x, y);
     this.lookedAt = [x, y];
     this.gateAhead = undefined;
@@ -282,10 +308,11 @@ export class Scene implements MapEvents {
   private sortOut(me: Actor): void {
     this.sinceSort = 0;
     const view = viewOf(this.session?.settings ?? {});
-    const others = [...this.actors].filter(([id, actor]) => actor !== me && !/^(npc|boss)/.test(id));
+    const others = [...this.actors].filter(([id, actor]) => actor !== me && !/^(npc|boss|pet)/.test(id));
     const shown = shownOf(others.map(([id, { x, y }]) => [id, Math.hypot(x - me.x, y - me.y)] as const), view);
     for (const [id, actor] of others) [actor.visible, actor.named] = [shown.has(id), !view.hidesNames];
     me.named = !view.hidesNames;
+    for (const [id, owner] of this.pets) { const pet = this.actors.get(id); if (pet) [pet.visible, pet.named] = [this.actors.get(owner)?.visible ?? false, !view.hidesNames]; }
   }
   private lookForMonsters(me: Actor, seconds: number): void {
     this.sinceLook += seconds;
@@ -298,6 +325,7 @@ export class Scene implements MapEvents {
       this.arena.fit(this.app.screen.width, this.app.screen.height);
       return;
     }
+    this.herd();
     for (const actor of this.actors.values()) actor.update(seconds);
     const { me, map } = this;
     if (!me || !map) return;

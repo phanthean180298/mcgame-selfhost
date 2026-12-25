@@ -1,0 +1,10 @@
+.guard-board, .guard-beast { position: static; }
+.guard-box .guard-back { border-radius: 10px; object-fit: cover; }
+.guard-box .guard-name { color: #fff3c4; font-size: 11.5px; font-weight: 800; text-align: center; text-shadow: 0 0 3px #06222e, 0 1px 2px #06222e; white-space: nowrap; }
+.guard-box .guard-lines { font-size: 11.5px; line-height: 18px; white-space: pre-line; text-shadow: 0 0 3px #06222e, 0 1px 2px #06222e; }
+.guard-box .guard-level { color: #ffdf71; font-size: 26px; text-align: center; text-shadow: 0 0 4px #06222e; }
+.guard-gains { overflow: auto; padding: 10px 14px; background: rgb(8 42 58 / 0.55); scrollbar-width: thin; }
+.guard-gains h3 { margin-bottom: 4px; color: #ffdf71; font-size: 12.5px; text-align: center; }
+.guard-gains p { font-size: 11.5px; line-height: 1.22; }
+.guard-bag { display: grid; grid-template-columns: repeat(5, 34px); justify-content: center; align-content: start; gap: 5px 4px; padding: 12px 0 0; background: rgb(8 42 58 / 0.55); }
+.guard-guide p { font-size: 11.5px; line-height: 1.4; white-space: pre-line; }

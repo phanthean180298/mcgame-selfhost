@@ -2,21 +2,20 @@
 import "./trainPanel.css";
 import { numberOf } from "../game/hero.ts";
 import { lying, Places } from "../game/items.ts";
-import { idOf, inOrder, looksOf, nameOf, type Pet } from "../game/pets.ts";
+import { idOf, inOrder, nameOf, type Pet } from "../game/pets.ts";
 import * as train from "../game/petTraining.ts";
 import { Pill, type PillKind } from "../game/petTraining.ts";
 import type { Session } from "../game/session.ts";
-import { portraitOf } from "../world/look.ts";
 import { attempt, countInput, secondPassword } from "./ask.ts";
 import { number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
-import { button, slot, tabs, type Quality } from "./frame.ts";
+import { button, slot, tabs } from "./frame.ts";
 import { see, type Seen } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow, tick, tipOf } from "./original.ts";
+import { petItem, petLine } from "./petPick.ts";
 import { GUIDES } from "./trainGuides.ts";
 
 const SIZE = { width: 459, height: 343 };
-const QUALITIES: readonly Quality[] = ["common", "green", "blue", "purple", "orange"];
 const ELEMENTS = ["Quang", "Ám", "Phong", "Lôi", "Thủy", "Hỏa"] as const;
 export const PAGES = ["Cường Hóa", "Dung Hợp", "Tẩy Luyện", "Phục Sinh", "Tẩy Điểm", "Ảo Hóa", "Nguyên Tố"] as const;
 export type TrainPage = (typeof PAGES)[number];
@@ -99,22 +98,13 @@ export class TrainPanel {
 
   /** A place for a pet with its name above. */
   private petPlace(head: string, x: number, y: number, pet: Pet | undefined, { pets, none }: PetPlace, put: (id: number) => void): readonly HTMLElement[] {
-    const press = slot(pet && { name: nameOf(pet), picture: portraitOf(String(looksOf(pet).iconCode ?? "")) ?? "", quality: QUALITIES[train.rankOf(pet)]!, count: 1 }, () => {
+    const press = slot(pet && petItem(pet), () => {
       const list = pets();
-      this.explain(make("div", "choices-of train-pick", make("h3", "", head), ...(list.length ? list.map((one) => this.line(one, idOf(one) === (pet && idOf(pet)), () => { put(idOf(one)); this.explain(undefined); this.draw(); })) : [make("p", "soft", none)]),
+      this.explain(make("div", "choices-of train-pick", make("h3", "", head), ...(list.length ? list.map((one) => petLine(one, idOf(one) === (pet && idOf(pet)), () => { put(idOf(one)); this.explain(undefined); this.draw(); })) : [make("p", "soft", none)]),
         ...(pet && list.length ? [make("div", "row", button("Bỏ ra", "plain", () => { put(0); this.explain(undefined); this.draw(); }))] : [])), press);
     });
     if (!pet) press.ariaLabel = `${head}: trống`;
     return [...(head ? [at(make("span", "head", head), x - 23, y - 20, 80)] : []), at(press, x, y)];
-  }
-  private line(pet: Pet, on: boolean, press: () => void): HTMLElement {
-    const one = make("button", "pet-line", make("b", "", nameOf(pet)), make("small", "", `Cấp ${numberOf(pet, "level")} · ${hundredths(train.growthOf(pet))}${train.isLocked(pet) ? " · khóa" : ""}`));
-    one.type = "button";
-    one.dataset.growth = String(train.rankOf(pet));
-    one.ariaPressed = String(on);
-    one.ariaCurrent = String(on);
-    one.addEventListener("click", press);
-    return one;
   }
   private mainPlace(head: string, x: number, fits: (pet: Pet) => boolean, none: string): readonly HTMLElement[] {
     return this.petPlace(head, x, SLOT, this.pet, { pets: () => this.all.filter(fits), none }, (id) => { this.empty(); this.main = id; });
@@ -214,7 +204,7 @@ export class TrainPanel {
     const pills = train.seniorPills(rank, used.length);
     const owned = this.seen.filter(({ thing }) => train.pillOf(thing.template)![0] === Pill.spirit).reduce((sum, { thing }) => sum + thing.count, 0);
     const odds = train.seniorOdds(rank, used.length);
-    const list = make("div", "train-many", ...partners.map((one) => this.line(one, this.used.includes(idOf(one)), () => {
+    const list = make("div", "train-many", ...partners.map((one) => petLine(one, this.used.includes(idOf(one)), () => {
       const id = idOf(one);
       if (!this.used.includes(id) && this.used.length >= most) return this.tell(`Tối đa ${most} pet phụ.`);
       this.used = this.used.includes(id) ? this.used.filter((other) => other !== id) : [...this.used, id];

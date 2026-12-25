@@ -3,6 +3,7 @@ import "./petPanel.css";
 import { costOf, numberOf } from "../game/hero.ts";
 import { growthRank, idOf, inOrder, isFighting, listedPets, looksOf, nameOf, numbersOf, PetState, talentsOf, whyNotFight, type Pet } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
+import { GuardPanel } from "./guardPanel.ts";
 import { petLevels } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { Figure } from "./figure.ts";
@@ -39,7 +40,6 @@ const [WIDE, TALL] = [{ width: 626, height: 488 }, { width: 474, height: 622 }];
 const TOP = [[154, 198, 145], [351, 388, 70], [464, 511, 54]] as const;
 const TOP_UPRIGHT = [[154, 180, 124], [307, 340, 44], [387, 434, 33]] as const;
 const isUpright = (): boolean => innerWidth < innerHeight && innerWidth < WIDE.width;
-const FOLLOWS = 2;
 const mark = (src: string, title: string): HTMLElement => Object.assign(make("img", "mark"), { src, alt: title, title });
 const ELEMENTS = ["", "Quang", "Ám", "Phong", "Lôi", "Thủy", "Hỏa"] as const;
 const hundredths = (value: unknown): string => String(Math.round((Number(value ?? 0) || 0) * 100) / 100);
@@ -63,6 +63,7 @@ export class PetPanel {
   private readonly gear: PetGear;
   private readonly points: Points;
   private readonly training: TrainPanel;
+  private readonly guards: GuardPanel;
   private chosen = 0;
   private upright = false;
   private readonly draw = (): void => this.redraw(false);
@@ -73,6 +74,7 @@ export class PetPanel {
     this.skills = new PetSkills(session, explain, () => this.gear.forget(), tell);
     this.gear = new PetGear(session, explain, () => this.skills.forget(), tell);
     this.training = new TrainPanel(session, ui, tell);
+    this.guards = new GuardPanel(session, ui, tell);
     this.list.ariaLabel = "Các pet";
     this.byGrowth.title = "Xếp theo phẩm chất";
     this.kinds.addEventListener("change", () => { this.page = 0; this.redraw(false); });
@@ -154,8 +156,9 @@ export class PetPanel {
         return [at(make("span", "name", name), 18, TALENT_ROWS[index]!, 64, 18), at(field, 84, TALENT_ROWS[index]!, 134, 18)];
       }));
   }
+  private follows(pet: Pet): boolean { return numberOf(this.session.self, "showPetId") === idOf(pet); }
   private line(pet: Pet): HTMLElement {
-    const one = make("button", "pet-line", mark(isFighting(pet) ? battle : numberOf(pet, "state") === FOLLOWS ? follow : rest, isFighting(pet) ? "Đang đấu" : ""), make("b", "", nameOf(pet)));
+    const one = make("button", "pet-line", mark(isFighting(pet) ? battle : this.follows(pet) ? follow : rest, isFighting(pet) ? "Đang đấu" : this.follows(pet) ? "Đang đi theo" : ""), make("b", "", nameOf(pet)));
     one.title = `${nameOf(pet)}, cấp ${numberOf(pet, "level")}`;
     one.dataset.growth = String(growthRank(numberOf(pet, "growRate")));
     one.type = "button";
@@ -172,7 +175,7 @@ export class PetPanel {
     const level = numberOf(pet, "level");
     const locked = numberOf(pet, "binded") > 0;
     this.figure.show(String(looksOf(pet).resCode ?? ""), numberOf(pet, "colorCode") || numberOf(looksOf(pet), "colorCode"));
-    const guard = button("Hộ Vệ", "pay", () => this.tell("Hộ Vệ chưa có trong bản mới."));
+    const guard = button("Hộ Vệ", "pay", () => this.guards.toggle());
     const [kind, element] = [numberOf(looksOf(pet), "classId"), numberOf(pet, "element")];
     const signs = [[MARKS[`./original/petclass${kind}.webp`], KINDS[kind] ?? ""], [locked ? bound : undefined, "Đã khóa"], [MARKS[`./original/element${element}.webp`], ELEMENTS[element] ?? ""]] as const;
     const marks = signs.flatMap(([src, title], index) => (src ? [at(mark(src, title), 7 + index * 17, 6, 16, 16)] : []));
@@ -204,8 +207,11 @@ export class PetPanel {
     const free = button("Thả", "pay", () => (isFighting(pet) ? this.tell("Hãy cho pet nghỉ trước khi thả.")
       : this.ask(`Xác nhận phóng sinh ${name}? Pet này sẽ mất hẳn.`, "Phóng sinh", () => this.session.freePet(id).then(() => this.tell(`Đã phóng sinh ${name}.`)))));
     free.title = "Phóng sinh";
+    const on = this.follows(pet);
+    const shown = button(on ? "Ẩn" : "Hiển", "pay", () => { shown.disabled = true; this.session.followPet(on ? 0 : id).catch(this.failed).finally(() => { shown.disabled = false; }); });
+    shown.title = on ? "Thôi cho pet đi theo" : "Cho pet đi theo";
     const lock = button("Khóa", "pay", () => this.ask(`Xác nhận khóa ${name}?`, "Khóa", () => this.session.lockPet(id)));
-    const all = [missing("M.Hồn", "Ma Hồn"), button("Tên", "pay", () => this.askName(pet)), free, button("Túi", "pay", this.openBag), missing("Hiển", "Cho pet đi theo"), ...(locked ? [] : [lock])];
+    const all = [missing("M.Hồn", "Ma Hồn"), button("Tên", "pay", () => this.askName(pet)), free, button("Túi", "pay", this.openBag), shown, ...(locked ? [] : [lock])];
     this.deeds.replaceChildren(...all.map((press, index) => this.small(press, 154 + index * (this.upright ? 53 : 70), 65, 50)));
   }
   /** Asks beside the window before something that cannot be taken back. */
