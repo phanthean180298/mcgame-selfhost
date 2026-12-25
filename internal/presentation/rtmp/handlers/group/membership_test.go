@@ -205,3 +205,23 @@ func TestUnGroupAFKRemoteMissingItemShowsNotice(t *testing.T) {
 		t.Fatalf("did not expect unSetCharactorAfk without item")
 	}
 }
+
+func TestGroupListOfMapNamesTheLeadersOnThatMap(t *testing.T) {
+	env := newMembershipHandlerTestEnv(t)
+	if _, err := invited(env.service, 1001, 1002); err != nil {
+		t.Fatalf("invited returned error: %v", err)
+	}
+	for mapID, want := range map[float64]int{25: 1, 77: 0} {
+		answer, err := env.handler.GroupListOfMap(env.ctxByChar[1003], []interface{}{mapID})
+		if err != nil {
+			t.Fatalf("GroupListOfMap returned error: %v", err)
+		}
+		groups := answer.(map[string]interface{})["groups"].([]interface{})
+		if len(groups) != want {
+			t.Fatalf("map %v: %d groups, want %d", mapID, len(groups), want)
+		}
+		if want == 1 && groups[0].(map[string]interface{})["leaderName"] != "Leader" {
+			t.Fatalf("leaderName = %v, want Leader", groups[0].(map[string]interface{})["leaderName"])
+		}
+	}
+}

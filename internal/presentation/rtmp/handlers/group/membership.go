@@ -136,14 +136,22 @@ func (h *Handler) GroupListOfMap(ctx *rtmp.RPCContext, args []interface{}) (inte
 		mapID = int(mapIDValue)
 	}
 
-	groups, err := h.groupService.ListByMap(ctx.Context, mapID)
+	groups, err := h.groupService.ListByMap(ctx.Context, 0)
 	if err != nil {
 		return map[string]interface{}{"success": false, "error": err.Error()}, nil
 	}
 
 	groupDTOs := make([]interface{}, 0, len(groups))
 	for _, g := range groups {
-		groupDTOs = append(groupDTOs, g.ToDTO())
+		leader, err := h.charService.GetByID(ctx.Context, g.LeaderID)
+		if err != nil || (mapID != 0 && leader.MapID != mapID) {
+			continue
+		}
+		dto := g.ToDTO()
+		dto["leaderName"] = leader.Name
+		dto["leaderLevel"] = leader.Level
+		dto["mapId"] = leader.MapID
+		groupDTOs = append(groupDTOs, dto)
 	}
 
 	return map[string]interface{}{
