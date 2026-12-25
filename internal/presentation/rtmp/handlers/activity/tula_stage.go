@@ -54,7 +54,7 @@ func (s tulaStage) Phase(phase tula.Phase) {
 		tula.Playing: "Chiến Trường Tula bắt đầu",
 	}
 	if message, ok := messages[phase]; ok {
-		s.rtmpServer.BroadcastToAll("onSystemSay", message)
+		s.rtmpServer.BroadcastToAll("onSystemMidMsg", message)
 	}
 }
 
@@ -120,7 +120,7 @@ func (s tulaStage) Finish(day string, winner int, standings []tula.Standing) {
 		s.saveTeamAward(side, standing.ID, day, i+1, standing.Score)
 		s.saveTeamAward(s.tulaAwards.Rank, standing.ID, day, i+1, standing.Score)
 	}
-	s.rtmpServer.BroadcastToAll("onSystemSay", "Chiến Trường Tula đã kết thúc, hãy nhận thưởng trong bảng sự kiện trước 23:59")
+	s.rtmpServer.BroadcastToAll("onSystemMidMsg", "Chiến Trường Tula đã kết thúc, hãy nhận thưởng trong bảng sự kiện trước 23:59")
 }
 
 func (s tulaStage) SendHome(players []int64) {

@@ -63,7 +63,7 @@ func (h *Handler) showDemonHall(connection *rtmp.Connection, characterID int64, 
 
 func (s hallStage) Phase(phase demonhall.Phase) {
 	if phase == demonhall.Entry {
-		s.rtmpServer.BroadcastToAll("onSystemSay", "Chu Ma Điện đã mở, 13:00-13:05 hãy gặp Sứ Giả Ma Điện để vào")
+		s.rtmpServer.BroadcastToAll("onSystemMidMsg", "Chu Ma Điện đã mở, 13:00-13:05 hãy gặp Sứ Giả Ma Điện để vào")
 	}
 }
 

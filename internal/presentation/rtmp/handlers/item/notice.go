@@ -64,7 +64,7 @@ func (h *Handler) broadcastOrangeEquipmentNotice(characterName string, it *domai
 	}
 
 	message := fmt.Sprintf("Chúc mừng %s đã nhận được %s!", characterName, itemName)
-	h.broadcastToAllFn("onSystemSay", message)
+	h.broadcastToAllFn("onSystemMidMsg", message)
 	if h.logger != nil {
 		h.logger.Info("broadcasted orange equipment notice",
 			zap.String("character_name", characterName),

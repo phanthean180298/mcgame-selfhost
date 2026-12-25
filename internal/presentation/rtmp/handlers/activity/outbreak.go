@@ -179,7 +179,7 @@ func (h *Handler) endPirateFight(raid *outbreak.Raid, monster outbreak.Monster, 
 	}
 	if chief != nil {
 		raidStage{h, raid}.Appear([]outbreak.Monster{*chief})
-		h.rtmpServer.BroadcastToAll("onSystemSay", "Thủ Lĩnh Hải Tặc đã xuất hiện tại Lê Dương Bắc!")
+		h.rtmpServer.BroadcastToAll("onSystemMidMsg", "Thủ Lĩnh Hải Tặc đã xuất hiện tại Lê Dương Bắc!")
 	}
 	if !won {
 		return

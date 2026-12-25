@@ -83,7 +83,7 @@ func (s mirageStage) Phase(phase mirage.Phase) {
 		mirage.Finished: "Ảo Cảnh Tầm Bảo đã kết thúc, hãy nhận thưởng trước 23:59",
 	}
 	if message, ok := messages[phase]; ok {
-		s.rtmpServer.BroadcastToAll("onSystemSay", message)
+		s.rtmpServer.BroadcastToAll("onSystemMidMsg", message)
 	}
 }
 

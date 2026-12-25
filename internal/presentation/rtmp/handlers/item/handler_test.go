@@ -1789,8 +1789,8 @@ func TestItemHandler_NewMake_BroadcastsOrangeEquipmentNotice(t *testing.T) {
 	if flag, ok := result["flag"].(bool); !ok || !flag {
 		t.Fatalf("expected flag=true, got %#v", result["flag"])
 	}
-	if broadcastMethod != "onSystemSay" {
-		t.Fatalf("expected onSystemSay broadcast, got %q", broadcastMethod)
+	if broadcastMethod != "onSystemMidMsg" {
+		t.Fatalf("expected onSystemMidMsg broadcast, got %q", broadcastMethod)
 	}
 	msg, ok := broadcastPayload.(string)
 	if !ok {

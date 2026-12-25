@@ -11,7 +11,7 @@ import (
 type spiritStage struct{ raidStage }
 
 func (s spiritStage) Opened() {
-	s.rtmpServer.BroadcastToAll("onSystemSay", "Ác Linh Hiện Thế: Ác Linh đã phá phong ấn và chạy đến Cổ Đạo, 19:00-20:00 hãy thu phục chúng!")
+	s.rtmpServer.BroadcastToAll("onSystemMidMsg", "Ác Linh Hiện Thế: Ác Linh đã phá phong ấn và chạy đến Cổ Đạo, 19:00-20:00 hãy thu phục chúng!")
 }
 
 func (h *Handler) StartSpirits(ctx context.Context, spirits *outbreak.Raid) {

@@ -70,7 +70,7 @@ func (h *Handler) sendBossView(connection *rtmp.Connection, characterID int64) {
 
 func (s bossStage) Opened() {
 	s.rtmpServer.BroadcastToAll("onClearWbView", false)
-	s.rtmpServer.BroadcastToAll("onSystemSay", "Boss Thế Giới Hydra đã xuất hiện! Bấm nút Boss Thế Giới cạnh bản đồ nhỏ để tham gia, từ cấp 50, đến 15:00.")
+	s.rtmpServer.BroadcastToAll("onSystemMidMsg", "Boss Thế Giới Hydra đã xuất hiện! Bấm nút Boss Thế Giới cạnh bản đồ nhỏ để tham gia, từ cấp 50, đến 15:00.")
 }
 
 func (s bossStage) Closed(killed bool, results []worldboss.Result) {
@@ -78,7 +78,7 @@ func (s bossStage) Closed(killed bool, results []worldboss.Result) {
 	if killed {
 		message = "Boss Thế Giới Hydra đã bị đánh bại!"
 	}
-	s.rtmpServer.BroadcastToAll("onSystemSay", message)
+	s.rtmpServer.BroadcastToAll("onSystemMidMsg", message)
 	s.rtmpServer.BroadcastToAll("onClearWbView", true)
 	first := ""
 	if len(results) > 0 {

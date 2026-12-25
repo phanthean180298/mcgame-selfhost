@@ -27,7 +27,7 @@ var arenaSides = [3]string{"", "đội đỏ", "đội xanh"}
 type arenaStage struct{ raidStage }
 
 func (s arenaStage) Opened() {
-	s.rtmpServer.BroadcastToAll("onSystemSay", "Võ Đài Đông Huyền bắt đầu: Kẻ Xâm Lược đã đến, 19:00-20:00 hãy vào võ đài tiêu diệt chúng!")
+	s.rtmpServer.BroadcastToAll("onSystemMidMsg", "Võ Đài Đông Huyền bắt đầu: Kẻ Xâm Lược đã đến, 19:00-20:00 hãy vào võ đài tiêu diệt chúng!")
 }
 
 func (h *Handler) runArenaClock(ctx context.Context) {
@@ -58,7 +58,7 @@ func (h *Handler) arenaPhase(phase dongxuan.Phase) {
 	})
 	switch phase {
 	case dongxuan.SignUp:
-		h.rtmpServer.BroadcastToAll("onSystemSay", "Võ Đài Đông Huyền đã mở báo danh, 19:00 bắt đầu, từ cấp 50")
+		h.rtmpServer.BroadcastToAll("onSystemMidMsg", "Võ Đài Đông Huyền đã mở báo danh, 19:00 bắt đầu, từ cấp 50")
 	case dongxuan.Closed:
 		h.endArena()
 	}
@@ -163,7 +163,7 @@ func (h *Handler) endArena() {
 		}
 		verdict = arenaSides[winner] + " chiến thắng"
 	}
-	h.rtmpServer.BroadcastToAll("onSystemSay", fmt.Sprintf("Võ Đài Đông Huyền kết thúc, %s (%d - %d)", verdict, red, blue))
+	h.rtmpServer.BroadcastToAll("onSystemMidMsg", fmt.Sprintf("Võ Đài Đông Huyền kết thúc, %s (%d - %d)", verdict, red, blue))
 	for i, standing := range standings {
 		h.tally.Count(standing.ID, "best.arena", 0, int64(standing.Score))
 		caller := h.callerOf(standing.ID)

@@ -39,7 +39,7 @@ func (s plazaStage) Phase(phase gemplaza.Phase) {
 		gemplaza.Finished: "Sự kiện Quảng Trường Kỳ Thạch đã kết thúc, hãy nhận thưởng trước 23:59",
 	}
 	if message, ok := messages[phase]; ok {
-		s.rtmpServer.BroadcastToAll("onSystemSay", message)
+		s.rtmpServer.BroadcastToAll("onSystemMidMsg", message)
 	}
 }
 
