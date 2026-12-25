@@ -1,8 +1,8 @@
 /** The buttons that stood round the small map of the original, in the same places: ranking, PK, settings, how to play, map, help and the big shop. */
 import "./mapBar.css";
-import { attempt } from "./ask.ts";
+import { askBox, attempt } from "./ask.ts";
 import { make } from "./dom.ts";
-import { button, panel, sign, type IconName } from "./frame.ts";
+import { sign, type IconName } from "./frame.ts";
 
 type Name = "shop" | "howto" | "rank" | "pk" | "gear" | "world" | "help";
 const BUTTONS: readonly (readonly [icon: IconName, name: Name, words: string])[] = [
@@ -22,10 +22,7 @@ export function showMapBar(ui: HTMLElement, session: PkSetting, presses: Partial
   /** Switching it on asks first, because others may attack from then on. */
   const pressed = (): void => {
     if (session.allowsPk) return change(false);
-    const box = panel("Cho phép PK?", () => box.remove(), make("p", "", "Khi ra khỏi thành, người chơi khác có thể tấn công bạn bất cứ lúc nào. Thua thì nhân vật gục ngã, có thể dùng Hình Nhân để hồi sinh tại chỗ."),
-      make("div", "row", button("Thôi", "plain", () => box.remove()), button("Cho phép", "main", () => { box.remove(); change(true); })));
-    ui.append(box);
-    box.querySelector<HTMLButtonElement>(".btn")?.focus();
+    askBox(ui, "Cho phép PK?", "Khi ra khỏi thành, người chơi khác có thể tấn công bạn bất cứ lúc nào. Thua thì nhân vật gục ngã, có thể dùng Hình Nhân để hồi sinh tại chỗ.", "Cho phép", () => change(true));
   };
   const draw = (): void => {
     const next = place("pk", session.allowsPk ? sign("pkon", "Đang cho phép PK", pressed) : sign("pkoff", "Đang tắt PK", pressed));

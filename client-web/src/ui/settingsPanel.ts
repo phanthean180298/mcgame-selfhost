@@ -2,9 +2,9 @@
 import "./guidePanels.css";
 import { isOn, MOST_PEOPLE, viewOf } from "../game/options.ts";
 import type { Session } from "../game/session.ts";
-import { attempt } from "./ask.ts";
+import { askBox, attempt } from "./ask.ts";
 import { make } from "./dom.ts";
-import { button, panel } from "./frame.ts";
+import { button } from "./frame.ts";
 import { at, dropWindow, originalWindow, showWindow, tick } from "./original.ts";
 import { isUpright } from "./tables.ts";
 
@@ -68,20 +68,15 @@ export class SettingsPanel {
     return saved;
   }
   private leave(): void {
-    this.ask("Về màn hình đăng nhập?", "Bạn sẽ rời khỏi game và cần đăng nhập lại.", "Rời đi", () => location.reload());
+    askBox(this.ui, "Về màn hình đăng nhập?", "Bạn sẽ rời khỏi game và cần đăng nhập lại.", "Rời đi", () => location.reload());
   }
   private help(): void {
     if (this.waiting) return this.tell("Hãy đợi một chút, bạn sắp được đưa ra.");
-    this.ask("Tự cứu", "Dùng khi bị kẹt không đi được trên bản đồ. Sau 20 giây bạn sẽ được đưa đến chỗ đi được. Không dùng được khi đang chiến đấu.", "Đồng ý", () => {
+    askBox(this.ui, "Tự cứu", "Dùng khi bị kẹt không đi được trên bản đồ. Sau 20 giây bạn sẽ được đưa đến chỗ đi được. Không dùng được khi đang chiến đấu.", "Đồng ý", () => {
       this.waiting = true;
       this.close();
       this.tell("Sau 20 giây sẽ chuyển bạn đến vị trí có thể di chuyển, vui lòng chờ.");
       setTimeout(() => void attempt(this.session, this.tell, this.session.freeMe().then(([x, y]) => this.place(x, y)), "Chưa tự cứu được. Hãy thử lại khi không chiến đấu.").then(() => { this.waiting = false; }), HELP_WAIT);
     });
-  }
-  private ask(title: string, words: string, yes: string, done: () => void): void {
-    const box = panel(title, () => box.remove(), make("p", "", words), make("div", "row", button("Thôi", "plain", () => box.remove()), button(yes, "main", () => { box.remove(); done(); })));
-    this.ui.append(box);
-    box.querySelector<HTMLButtonElement>(".btn")?.focus();
   }
 }

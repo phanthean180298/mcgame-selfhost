@@ -18,3 +18,4 @@ input { min-height: var(--touch); padding: 0 12px; border: 1.5px solid var(--pan
 .who strong { color: var(--words-title); }
 .notice { z-index: 3; align-self: end; margin-bottom: 24px; padding: 8px 16px; }
 [hidden] { display: none !important; }
+#ui > .question { position: absolute; z-index: 5; inset: 0; width: min(480px, calc(100vw - 24px)); height: fit-content; margin: auto; }

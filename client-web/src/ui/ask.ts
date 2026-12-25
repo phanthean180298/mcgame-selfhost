@@ -1,6 +1,6 @@
 /** Small questions inside a window, and one way to tell why the server refused. */
 import { make, wordsOf } from "./dom.ts";
-import { button } from "./frame.ts";
+import { button, panel } from "./frame.ts";
 
 const VIETNAMESE = /[^\x00-\x7f]/;
 
@@ -11,6 +11,14 @@ export function askIn(about: HTMLElement, yes: string, words: readonly HTMLEleme
   about.querySelector(".row")?.replaceWith(form);
   form.scrollIntoView({ block: "nearest" });
   (form.querySelector<HTMLElement>("input, select") ?? form.querySelector("button"))?.focus();
+}
+/** A question in the middle of the screen. There is only one at a time: a new one takes the place of the old one. */
+export function askBox(ui: HTMLElement, title: string, words: string, yes: string, done: () => void): void {
+  ui.querySelector(":scope > .question")?.remove();
+  const box = panel(title, () => box.remove(), make("p", "", words), make("div", "row", button("Thôi", "plain", () => box.remove()), button(yes, "main", () => { box.remove(); done(); })));
+  box.classList.add("question");
+  ui.append(box);
+  box.querySelector<HTMLButtonElement>(".btn")?.focus();
 }
 export const secondPassword = (): HTMLInputElement =>
   Object.assign(make("input"), { type: "password", required: true, placeholder: "Mật khẩu cấp 2", ariaLabel: "Mật khẩu cấp 2", autocomplete: "off" } as const);
