@@ -1,13 +1,14 @@
 /** The bag in the places of the original: nine pages, the pets below, the six tools and the money. Beside the shop of a person it sells. */
 import "./bagPanel.css";
-import { forPet, freePlace, hindrance, pagesOf, useOf, type Choice, type Choices, type Page } from "../game/bag.ts";
+import { forPet, freePlace, hindrance, pagesOf, useOf, usesMany, type Choice, type Choices, type Page } from "../game/bag.ts";
 import type { Owned } from "../game/items.ts";
 import { idOf, inOrder, isFighting, looksOf, nameOf, numbersOf, PetState, whyNotFight, type Pet } from "../game/pets.ts";
 import { PURSES, type Purse, type Sales } from "../game/shop.ts";
 import { portraitOf } from "../world/look.ts";
 import type { Session } from "../game/session.ts";
-import { askIn, attempt, countInput, secondPassword } from "./ask.ts";
-import { itemRow, number, sales } from "./data.ts";
+import { LONGEST_NAME, REACHED, SPECIALS, type Special } from "../game/special.ts";
+import { askIn, attempt, choiceInput, countInput, nameInput, secondPassword } from "./ask.ts";
+import { itemRow, number, roads, sales } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button, panel, slot, tabs } from "./frame.ts";
 import { explain, see, type Seen } from "./itemView.ts";
@@ -257,17 +258,35 @@ export class BagPanel {
       if (use === "wear") return this.run(session.wear(thing.id), "Chưa mặc được.");
       if (use === "missing") return this.tell("Cách dùng món này chưa có trong bản mới.");
       if (use === "many") return this.askCount("Dùng", thing.count, thing.count, (count) => using(count, false));
+      if (use === "special") return void this.askSpecial(SPECIALS.get(thing.template)!).catch((error: unknown) => this.tell(wordsOf(error)));
       if (use === "ask") return this.askYes("Tẩy điểm?", () => using(1, false));
       if (use === "one") return using(1, false);
       this.run(session.useSpecial(use === "target" ? "itemToTarget" : use === "invitation" ? "useWeddingBag" : "useRedBag", thing.id), "Chưa dùng được vật phẩm này.");
     };
+    const forThePet = (): void => {
+      if (row[9] !== undefined) return this.tell("Sách này được học trong cửa sổ Pet, trang kỹ năng.");
+      if (!session.pet) return this.tell("Hiện không có pet đang trong trạng thái chiến đấu.");
+      if (usesMany(thing)) return this.askCount("Dùng cho pet", 1, thing.count, (count) => using(count, true));
+      using(1, true);
+    };
     return [
       ...(use ? [marked(button(use === "wear" ? "Mặc" : "Dùng", "main", press))] : []),
-      ...(forPet(row[6]) ? [marked(button("Dùng cho pet", use ? "plain" : "main", () => (session.pet ? using(1, true) : this.tell("Hiện không có pet đang trong trạng thái chiến đấu."))))] : []),
+      ...(forPet(row[6]) ? [marked(button("Dùng cho pet", use ? "plain" : "main", forThePet))] : []),
       ...(thing.count > 1 ? [button("Tách", "plain", () => this.askSplit(thing))] : []),
       ...(thing.bound ? [] : [button("Khóa", "plain", () => this.askLock(thing))]),
       button("Vứt bỏ", "plain", () => this.askDrop(thing)),
     ];
+  }
+  /** The things that want a name, a map or a yes first. */
+  private async askSpecial({ asks, call, words, args }: Special): Promise<void> {
+    const failed = "Chưa dùng được vật phẩm này.";
+    if (asks === "sure") return this.askYes(words, () => this.run(this.session.ask(call, ...args("")), failed));
+    const answer = asks === "name" ? nameInput(LONGEST_NAME) : choiceInput(words, await this.reached());
+    this.ask("Dùng", [make("p", "", words), answer], () => { this.draw(); this.run(this.session.ask(call, ...args(answer.value)), failed); });
+  }
+  private async reached(): Promise<readonly (readonly [string, string])[]> {
+    const { names } = await roads();
+    return REACHED.flatMap((id) => (names[id] ? [[String(id), names[id]] as const] : []));
   }
   private askSplit(thing: Owned): void { this.askCount("Tách", 1, thing.count - 1, (count) => this.split(thing, count)); }
   private askLock(thing: Owned): void { this.askYes("Khóa rồi không giao dịch được.", () => this.run(this.session.bind(thing.id), "Chưa khóa được.")); }
@@ -294,7 +313,7 @@ export class BagPanel {
     const word = secondPassword();
     this.ask("Vứt bỏ", [make("p", "", "Vứt rồi không lấy lại được."), word], () => this.run(this.session.drop(thing.id, word.value), "Chưa vứt được. Hãy xem lại mật khẩu cấp 2."));
   }
-  private run(asked: Promise<void>, failed: string): void { void attempt(this.session, this.tell, asked, failed); }
+  private run(asked: Promise<unknown>, failed: string): void { void attempt(this.session, this.tell, asked, failed); }
 
   /** A bag with choices: one thing is picked at a time until nothing more may be taken. */
   private offer({ bag, picks, list }: Choices): void {

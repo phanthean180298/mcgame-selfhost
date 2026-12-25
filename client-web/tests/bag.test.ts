@@ -27,7 +27,9 @@ test("a thing is used the way the original does", () => {
   expect(useOf(owned({ count: 5, template: 4276 }), 1, 0)).toBe("many");
   expect(useOf(owned({ count: 1, template: 5697 }), 1, 0)).toBe("one");
   expect(useOf(owned({ template: 995 }), 1, 0)).toBe("ask");
-  expect(useOf(owned({ template: 1036 }), 1, 0)).toBe("missing");
+  expect(useOf(owned({ template: 1475 }), 1, 0)).toBe("ask");
+  expect(useOf(owned({ template: 1036 }), 1, 0)).toBe("special");
+  expect(useOf(owned({ template: 122 }), 1, 0)).toBe("missing");
   expect(useOf(owned({}), 1, 520)).toBe("target");
   expect(useOf(owned({ equipment: true }), 1, 0)).toBe("wear");
   expect([1, 2, 3, 4].map(forPet)).toEqual([false, true, true, false]);

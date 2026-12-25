@@ -10,12 +10,22 @@ export function askIn(about: HTMLElement, yes: string, words: readonly HTMLEleme
   form.addEventListener("submit", (event) => { event.preventDefault(); done(); });
   about.querySelector(".row")?.replaceWith(form);
   form.scrollIntoView({ block: "nearest" });
-  (form.querySelector("input") ?? form.querySelector("button"))?.focus();
+  (form.querySelector<HTMLElement>("input, select") ?? form.querySelector("button"))?.focus();
 }
 export const secondPassword = (): HTMLInputElement =>
   Object.assign(make("input"), { type: "password", required: true, placeholder: "Mật khẩu cấp 2", ariaLabel: "Mật khẩu cấp 2", autocomplete: "off" } as const);
 export const countInput = (first: number, most: number): HTMLInputElement =>
   Object.assign(make("input"), { type: "number", min: "1", max: String(most), value: String(first), required: true, inputMode: "numeric", ariaLabel: "Số lượng" });
+
+export const nameInput = (longest: number): HTMLInputElement =>
+  Object.assign(make("input"), { type: "text", required: true, maxLength: longest, ariaLabel: "Tên", autocomplete: "off" } as const);
+export function choiceInput(label: string, choices: readonly (readonly [value: string, name: string])[]): HTMLSelectElement {
+  const all = choices.map(([value, name]) => Object.assign(make("option", "", name), { value }));
+  const input = make("select");
+  input.append(...all);
+  input.ariaLabel = label;
+  return input;
+}
 
 /** The server often sends its own note with a refusal, and some of its reasons are English. */
 export async function attempt(session: { readonly notes: number }, tell: (words: string) => void, asked: Promise<unknown>, failed: string): Promise<void> {

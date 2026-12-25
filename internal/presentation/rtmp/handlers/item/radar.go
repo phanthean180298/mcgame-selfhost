@@ -68,6 +68,7 @@ func (h *Handler) UseRadar(ctx *rtmp.RPCContext, args []interface{}) (interface{
 	payload := []map[string]interface{}{
 		{
 			"name":     chosen.Name,
+			"mName":    h.gameData.GetMap(int(chosen.PosMapID)).Name,
 			"posMapId": int(chosen.PosMapID),
 			"posX":     int(chosen.PosX),
 			"posY":     int(chosen.PosY),

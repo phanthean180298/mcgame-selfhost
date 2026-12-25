@@ -1,6 +1,7 @@
 /** The rules of the bag, as the original has them: its pages, and what may be done with a thing. */
 import type { Dict } from "./battle.ts";
 import { Places, type Owned, type Things } from "./items.ts";
+import { SPECIALS } from "./special.ts";
 
 export interface Page { readonly name: string; readonly places: readonly number[]; readonly open: boolean }
 const PAGE_SIZE = 30;
@@ -24,16 +25,16 @@ export function freePlace(things: Things, pages: readonly Page[], near: number):
   return [...own, ...open].flatMap(({ places }) => places).find((place) => !taken.has(place));
 }
 
-export type Use = "wear" | "one" | "many" | "ask" | "target" | "invitation" | "redPacket" | "missing";
+export type Use = "wear" | "one" | "many" | "ask" | "target" | "invitation" | "redPacket" | "special" | "missing";
 const TARGET_TYPE = 520;
-const RESET_POINTS = 995;
+const RESET_POINTS = new Set([995, 1475]);
 /** Things the original uses several of at once: BATCH_ITEM_LIST and the list in Player.useItem. */
 const MANY = new Set([
   6232, 6286, 2336, 5354, 4884, 6515, 6562, 6733, 643, 961, 962, 964, 1076, 1585, 1586, 1587, 1836, 2908, 3339, 3815, 3816, ...range(0, 17).map((step) => 4196 + step * 5),
   4551, 4571, 4591, 4673, 4724, 4838, 4839, 4886, 4905, 4906, 5215, 5216, 5256, 5343, ...range(5375, 323), 5948, 5949, 5967, 5968,
 ]);
-/** Things that ask for a name, a map or a yes in a window this client does not have yet. */
-const MISSING = new Set([122, 1033, 1482, 1397, 1484, 1615, 1034, 1483, 1036, 1405, 1406, 1363, 2946, 1515, 2947, 2948, 2949, 2950, 3722, 4942, 4941, 1303, 1302, 32, 1315, 2126, 2799, 3553, 3590, 2844, 3552]);
+/** The divorce card, roses and chocolate: the server cannot do these yet. */
+const MISSING = new Set([122, 1303, 1302, 32, 1315]);
 const INVITATIONS = new Set([1691, 1692, 1693]);
 const RED_PACKET = 1710;
 
@@ -42,12 +43,14 @@ export function useOf(thing: Owned, use: number, type: number): Use | undefined 
   if (use !== 1 && use !== 3) return undefined;
   if (thing.equipment) return "wear";
   if (type === TARGET_TYPE) return "target";
-  if (thing.template === RESET_POINTS) return "ask";
+  if (RESET_POINTS.has(thing.template)) return "ask";
   if (MISSING.has(thing.template)) return "missing";
+  if (SPECIALS.has(thing.template)) return "special";
   if (INVITATIONS.has(thing.template)) return "invitation";
   if (thing.template === RED_PACKET) return "redPacket";
-  return thing.count > 1 && MANY.has(thing.template) ? "many" : "one";
+  return usesMany(thing) ? "many" : "one";
 }
+export const usesMany = ({ count, template }: Owned): boolean => count > 1 && MANY.has(template);
 export const forPet = (use: number): boolean => use === 2 || use === 3;
 
 /** Why the character may not use a thing yet, in the words of the original. */

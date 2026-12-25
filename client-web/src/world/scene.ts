@@ -316,7 +316,9 @@ export class Scene implements MapEvents {
   }
   private lookForMonsters(me: Actor, seconds: number): void {
     this.sinceLook += seconds;
-    if (!me.walking || this.sinceLook < LOOK_PAUSE || Math.hypot(me.x - this.lookedAt[0], me.y - this.lookedAt[1]) < LOOK_EVERY) return;
+    if (this.sinceLook < LOOK_PAUSE) return;
+    const isFar = me.walking && Math.hypot(me.x - this.lookedAt[0], me.y - this.lookedAt[1]) >= LOOK_EVERY;
+    if (!isFar && (me.walking || !this.session?.fightsWhileStill)) return;
     [this.sinceLook, this.lookedAt] = [0, me.at];
     this.session?.lookForMonsters(Math.round(me.x), Math.round(me.y));
   }
