@@ -34,6 +34,9 @@ func (p *Participant) canPay(rule *SkillRule) bool {
 	if rule == nil {
 		return true
 	}
+	if p.EntityType != ParticipantTypeCreature && p.CurrentHP < shareOf(p.MaxHP, rule.NeedHP) {
+		return false
+	}
 	life, mana := p.tableCost(rule)
 	return p.CurrentMP >= shareOf(p.MaxMP, rule.CostMP)+mana && p.CurrentHP >= life && (rule.CostHP == 0 || p.CurrentHP > leastLifeLeft)
 }

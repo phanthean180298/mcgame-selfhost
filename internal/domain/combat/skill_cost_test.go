@@ -50,6 +50,29 @@ func TestTableShareIsPaidByPlayersAndPets(t *testing.T) {
 	}
 }
 
+func TestCostNamedInTheTextNeedsTheWholeShareOfHP(t *testing.T) {
+	rule := &SkillRule{CostHP: 90, NeedHP: 90}
+	cases := map[string]struct {
+		kind ParticipantType
+		hp   int
+		can  bool
+	}{
+		"pet with enough":    {ParticipantTypePet, 900, true},
+		"pet short of HP":    {ParticipantTypePet, 899, false},
+		"player short":       {ParticipantTypeCharacter, 2, false},
+		"creature as before": {ParticipantTypeCreature, 2, true},
+	}
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			p := fighter("a", 1, c.kind, SidePlayer, 1)
+			p.CurrentHP = c.hp
+			if p.canPay(rule) != c.can {
+				t.Fatalf("canPay = %v", !c.can)
+			}
+		})
+	}
+}
+
 func TestCoupleSkillReachesOnlyThePartner(t *testing.T) {
 	cases := map[string]struct {
 		partnerID int64

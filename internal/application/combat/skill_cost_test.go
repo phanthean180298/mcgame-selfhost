@@ -13,6 +13,27 @@ import (
 	"go.uber.org/zap"
 )
 
+func TestSkillWithoutEffectCostsNoShare(t *testing.T) {
+	cases := map[string]struct {
+		skill models.SkillTemplate
+		buff  *models.BuffTemplate
+		share float64
+	}{
+		"no size in the data": {models.SkillTemplate{Type: 6, UseHP: 0.6, UseMP: 0.6, Description: "Tăng cao tốc độ cho mục tiêu."}, nil, 0},
+		"a state": {models.SkillTemplate{Type: 6, UseHP: 0.6, UseMP: 0.6, BuffRound: 2, Description: "Tăng tốc độ."},
+			&models.BuffTemplate{Kind: 3, Prop1: 11, PropNum1: 10, PercentFlag: 1, Description: "Tăng 10% tốc độ"}, 60},
+		"an attack": {models.SkillTemplate{Type: 1, UseHP: 0.6, UseMP: 0.6, Description: "Hãy dùng cơn giận dữ của ta"}, nil, 60},
+	}
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			rule := buildSkillInfoFromGamedata(&c.skill, c.buff).Rule
+			if rule.ShareHP != c.share || rule.ShareMP != c.share || rule.NeedHP != c.share {
+				t.Fatalf("rule = %+v, want share %v", *rule, c.share)
+			}
+		})
+	}
+}
+
 func TestTableCosts(t *testing.T) {
 	cases := map[string]struct {
 		skill                            models.SkillTemplate

@@ -92,12 +92,16 @@ func buildSkillInfoFromGamedata(tpl *gamedatamodels.SkillTemplate, buff *gamedat
 	}
 
 	rule := buildSkillRule(tpl)
-	addTableCost(rule, tpl)
 	support := isSupport(int(tpl.Type), rule)
 	if !support && isSupportKind(int(tpl.Type)) && magicWords.MatchString(tidyText(tpl.Description)) {
 		st.SkillType = skill.SkillTypeMagic
 	}
 	st.Multiplier = (rule.MinRate + rule.MaxRate) / 2
+
+	state := buildBuffRule(buff, tpl)
+	if !support || state != nil || hasEffect(rule) {
+		addTableCost(rule, tpl)
+	}
 
 	return &combat.SkillInfo{
 		Template:     st,
@@ -105,7 +109,7 @@ func buildSkillInfoFromGamedata(tpl *gamedatamodels.SkillTemplate, buff *gamedat
 		AreaType:     areaTypeOf(tpl),
 		AreaSize:     resolveAreaSize(int(tpl.TargetNum)),
 		Rule:         rule,
-		Buff:         buildBuffRule(buff, tpl),
+		Buff:         state,
 		Support:      support,
 		WhenAllyFell: strings.Contains(tidyText(tpl.Description), "chết đi"),
 		OnlyPartner:  coupleSkills[tpl.CodeName],

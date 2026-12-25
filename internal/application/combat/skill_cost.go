@@ -1,6 +1,7 @@
 // Costs of a skill that its text does not tell. In the skill table a "use_mp" or "use_hp" below 1 is a share
 // of the caster's maximum, as the original client reads it; from 1 up it is a number of points. Where the text
-// names the same cost, the text counts and nothing is added. The couple skills are those the client lists.
+// names the same cost, the text counts and nothing is added. A support skill whose effect the data gives no
+// size for does nothing yet and costs no share until it does. The couple skills are those the client lists.
 package combat
 
 import (
@@ -10,7 +11,12 @@ import (
 
 var coupleSkills = map[string]bool{"SKILL487901": true, "SKILL463101": true}
 
+func hasEffect(rule *combat.SkillRule) bool {
+	return !rule.Empty() || rule.SelfHeal > 0
+}
+
 func addTableCost(rule *combat.SkillRule, skill *models.SkillTemplate) {
+	rule.NeedHP = tableShare(skill.UseHP)
 	if rule.CostMP == 0 {
 		rule.ShareMP = tableShare(skill.UseMP)
 	}

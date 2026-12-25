@@ -4,6 +4,7 @@
 // more than the same share of the caster's own HP. LifeCap is the most a blow takes, in percent of the target's HP.
 // ShareHP and ShareMP are the cost that only the table gives, as a share of the maximum. Creatures do not
 // pay it: at 5 to 90 percent a cast they would soon have no skill left, and the filmed fights show no such end.
+// NeedHP is the share of HP a player or pet must still have to cast, also where the text names the cost.
 // RepeatOdds is the chance that the skill is cast once more on the same target for free.
 package combat
 
@@ -34,6 +35,7 @@ type SkillRule struct {
 	CostHP     float64
 	CostMP     float64
 	ShareHP    float64
+	NeedHP     float64
 	ShareMP    float64
 	SelfStun   int
 	Sacrifice  bool
