@@ -1,0 +1,12 @@
+.cards-ground { object-fit: fill; border-radius: calc(6 * var(--d)); }
+.card { all: unset; box-sizing: border-box; border-radius: calc(6 * var(--d)); transition: transform 0.15s ease-out; }
+.card img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.card:not(:disabled) { cursor: pointer; }
+.card:not(:disabled):hover { transform: translateY(calc(-3 * var(--d))); }
+.card[aria-pressed="true"] { transform: translateY(calc(-10 * var(--d))); outline: 2px solid #ffdf71; box-shadow: 0 0 calc(10 * var(--d)) #ffdf71; }
+.card:focus-visible { outline: 2px solid #fff; }
+.card.fresh { animation: card-turn 0.35s ease-out; }
+.cards-kind { white-space: pre-line; text-align: center; font-size: calc(11 * var(--d)); line-height: 1.35; display: grid; place-items: center; border-bottom: 1px solid rgb(127 205 254 / 40%); }
+.cards-kind.on { background: #7fcdfe; color: #2b333c; text-shadow: none; font-weight: 700; }
+@keyframes card-turn { from { transform: rotateY(90deg); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .card, .card.fresh { transition: none; animation: none; } }

@@ -1,4 +1,5 @@
-/** Tables of the furnace, of the soul training and of the land of trials. */
+/** Tables of the furnace, of the soul training, of the land of trials and of the crystal cards. */
+import type { CardData } from "../../src/game/cards.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { FurnaceData, SoulStep } from "../../src/game/furnace.ts";
@@ -47,4 +48,12 @@ export function packTrials(save: Save, share: Share): void {
   const first = listIn<readonly (readonly Given[])[]>("TrialsPassMainPanel", "_firstAwardArr");
   const weekly = listIn<readonly { readonly award: readonly Given[] }[]>("TrialsPassAwardPanel", "_floorAwardArr");
   save("data/trials.json", JSON.stringify({ ground: picture(GROUND, share), rules: words[20]!, floors: first.map((each, floor) => ({ words: words[FIRST_TEXT + floor]!, first: prizes(each), weekly: prizes(weekly[floor]!.award) })) } satisfies TrialsData));
+}
+
+const CARD_GROUND = 4130090100019;
+const FIRST_CARD = 3130090000047;
+const FACES = 6;
+export function packCards(save: Save, share: Share): void {
+  const cards = Array.from({ length: FACES + 1 }, (_, at) => picture(FIRST_CARD + at, share));
+  save("data/cards.json", JSON.stringify({ ground: picture(CARD_GROUND, share), back: cards[0]!, faces: cards.slice(1), rules: wordsIn(language(), "CARD_GAME_P")[20]! } satisfies CardData));
 }
