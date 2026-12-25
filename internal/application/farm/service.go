@@ -7,8 +7,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
+	"sync"
 	"time"
 
 	appitem "mcgame-server/internal/application/item"
@@ -73,6 +75,7 @@ type PlantQueryResult struct {
 }
 
 type Service struct {
+	harvestMu           sync.Mutex
 	repo                domainfarm.Repository
 	charRepo            CharacterRepository
 	itemService         *appitem.Service
@@ -249,6 +252,8 @@ func (s *Service) HarvestPlot(ctx context.Context, ownerCharacterID int64, harve
 	if s.itemService == nil {
 		return nil, ErrFarmUnavailable
 	}
+	s.harvestMu.Lock()
+	defer s.harvestMu.Unlock()
 
 	plot, err := s.GetPlot(ctx, ownerCharacterID, plotNPCID)
 	if err != nil {
@@ -279,21 +284,22 @@ func (s *Service) HarvestPlot(ctx context.Context, ownerCharacterID int64, harve
 		}
 	}
 
-	addedItem, err := s.itemService.AddItem(ctx, harvesterCharacterID, plot.HarvestItemTemplateID, domainitem.ItemTypeMaterial, rewardCount)
+	before := *plot
+	before.SharedHarvesterIDs = slices.Clone(plot.SharedHarvesterIDs)
+	if isSharedHarvest {
+		plot.HarvestCount -= rewardCount
+		plot.SharedHarvesterIDs = append(plot.SharedHarvesterIDs, harvesterCharacterID)
+		err = s.repo.Upsert(ctx, plot)
+	} else {
+		err = s.repo.Delete(ctx, ownerCharacterID, plotNPCID)
+	}
 	if err != nil {
 		return nil, err
 	}
 
-	if isSharedHarvest {
-		plot.HarvestCount -= rewardCount
-		plot.SharedHarvesterIDs = append(plot.SharedHarvesterIDs, harvesterCharacterID)
-		if err := s.repo.Upsert(ctx, plot); err != nil {
-			return nil, err
-		}
-	} else {
-		if err := s.repo.Delete(ctx, ownerCharacterID, plotNPCID); err != nil {
-			return nil, err
-		}
+	addedItem, err := s.itemService.AddItem(ctx, harvesterCharacterID, plot.HarvestItemTemplateID, domainitem.ItemTypeMaterial, rewardCount)
+	if err != nil {
+		return nil, errors.Join(err, s.repo.Upsert(ctx, &before))
 	}
 
 	rewardName := s.getItemName(plot.HarvestItemTemplateID)

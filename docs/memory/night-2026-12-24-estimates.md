@@ -189,3 +189,21 @@ Truyền Nhân Naga (Kỳ Kỳ), Sinh Mệnh Luân Hồi (Burin), Huyết Mê c�
 
 - Phá Toái, Vô Song Chiến Quỷ: "debuff càng nhiều, sát thương càng cao" và phần hồi máu khi hạ mục tiêu không ghi số, nên chưa có tác dụng.
 - Tự Nhiên Thuẫn: phần hồi máu mỗi lượt không ghi số, nên chưa hồi; phần tăng phòng ngự vẫn chạy.
+
+## Đào khoáng, câu cá, hái thuốc, trang viên (25/12)
+
+Số tự đặt hoặc suy ra:
+
+- Cá và thảo dược cùng cấp có tỉ lệ ra như nhau. Bản gốc không ghi tỉ lệ.
+- Thời gian câu = thời gian của cần + 0,5 giây, suy từ số 19,5 giây trong code cũ và cần 19 giây.
+- `num` của điểm thu thập là số lượng còn lại, `rf` là số giây để hồi lại.
+- Bắt buộc đeo cần câu, và kỹ năng phải đủ cấp của đàn cá hoặc thảo dược: suy từ dữ liệu cần câu và mô tả kỹ năng.
+
+Còn thiếu:
+
+- Sức lực: code trừ nhầm vào thanh SP chiến đấu, cột `vigor` trong database chưa được lưu. Cần thêm hàm database. Đào bằng găng vì vậy chưa trừ sức lực (client ghi 1 điểm, đồ hiếm 2 điểm). Tốc độ hồi khi online không có số.
+- Thảo dược (13 loại) đều nằm ở bản đồ 200, là chỗ chưa đặt, nên không có trên bản đồ nào. Mô tả kỹ năng có tên bản đồ nhưng không có tọa độ.
+- Thuốc Tăng Trưởng: client ghi "trả một ít vàng" nhưng không ghi giá. Hiện miễn phí và gấp đôi sản lượng.
+- Trộm mỏ: thắng thua đang so cấp, bản gốc đánh với pet canh. Mức lấy 10% không rõ nguồn.
+- Hoạt Lực Dược Thủy 2021 (38 vàng, +100 năng lượng) và 2077 (+50%) chưa có code hiệu ứng.
+- Mồi câu và đồ câu loại 515, độ bền cần câu, Bosk 2526, thưởng Vị Trí Kho Báu 138, cây trồng 1530-1539, cây kim tiền cấp 2-10.

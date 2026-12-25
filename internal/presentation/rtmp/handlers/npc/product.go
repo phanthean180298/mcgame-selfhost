@@ -2,6 +2,7 @@
 // onProductReady; from then on the server answers with onProduct after every wait (the one second
 // pause of the panel plus the time of the gloves) until the player stops or the spot is empty. Each
 // try costs MP and a tenth of a point of glove durability, and succeeds at the rate of the gloves.
+// Quest items go to the quest bag, where the quest counts them, the same as items dropped in battle.
 package npc
 
 import (
@@ -25,6 +26,7 @@ const (
 	productGloveTenths = 1
 	productPause       = time.Second
 	itemTemplateTable  = 29
+	questItemType      = 508
 	eventProductIcon   = 1
 
 	productFailed     = "f"
@@ -159,7 +161,7 @@ func (h *Handler) productStep(ctx *rtmp.RPCContext, task *productTask) (interfac
 	}
 	if task.npc.EventName() != "" {
 		_ = ctx.Connection.SendCallback("onSystemSay", mushroomPicked)
-	} else if err := h.sendProductTempReward(ctx, task.characterID, h.productItem(task.npc)); err != nil {
+	} else if err := h.giveProduct(ctx, task.characterID, h.productItem(task.npc)); err != nil {
 		h.productPool.putBack(task.npc, time.Now())
 		return productBagFull, 0, nil
 	}
@@ -167,6 +169,18 @@ func (h *Handler) productStep(ctx *rtmp.RPCContext, task *productTask) (interfac
 		wait = 0
 	}
 	return left, wait, nil
+}
+
+func (h *Handler) giveProduct(ctx *rtmp.RPCContext, characterID int64, itemID int) error {
+	template := h.getItemTemplate(itemID)
+	if template == nil || int(template.Type) != questItemType {
+		return h.sendProductTempReward(ctx, characterID, itemID)
+	}
+	added, err := h.itemService.AddItemToSlot(ctx.Context, characterID, itemID, domainitem.ItemTypeQuest, 1, template.BindType > 0, domainitem.SlotTypeQuestBag)
+	if err != nil || added == nil {
+		return err
+	}
+	return ctx.Connection.SendCallback("onAddCharactorSlot", h.itemService.BuildClientItemDTO(added))
 }
 
 func (h *Handler) checkProduct(ctx *rtmp.RPCContext, task *productTask) (gloveUse, string, error) {

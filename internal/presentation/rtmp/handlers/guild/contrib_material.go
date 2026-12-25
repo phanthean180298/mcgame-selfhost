@@ -3,6 +3,7 @@
 package guild
 
 import (
+	"errors"
 	"math"
 	"strconv"
 
@@ -94,6 +95,9 @@ func (h *Handler) ContribMaterial(ctx *rtmp.RPCContext, args []interface{}) (int
 
 	warehouseSlot, err := h.guildService.AddWarehouseMaterial(ctx.Context, guildItem.ID, materialTemplateID, guildMaterialCount)
 	if err != nil {
+		if _, backErr := h.itemService.AddItemWithBindAndColor(ctx.Context, characterID, itemData.TemplateID, itemData.ItemType, countValue, itemData.IsBound, itemData.ColorCode); backErr != nil {
+			err = errors.Join(err, backErr)
+		}
 		return nil, guildError(err)
 	}
 

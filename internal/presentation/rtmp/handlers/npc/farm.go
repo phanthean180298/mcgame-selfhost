@@ -89,7 +89,7 @@ func (h *Handler) handleFarmScriptAction(ctx *rtmp.RPCContext, characterID int64
 			if parts[2] == "long" {
 				growDuration = 40 * time.Minute
 			} else {
-				growDuration = 4 * time.Minute
+				growDuration = 5 * time.Minute
 			}
 		default:
 			cropID, err = strconv.Atoi(parts[2])

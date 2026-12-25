@@ -77,3 +77,27 @@ Client uses `useItem` with skill book item template 2409. Item handler checks `i
 `player.character_skills` table: `id`, `character_id`, `skill_id`, `level` (default 1), `exp` (synced with PlantDex), `slot_position`, `is_auto`, `cooldown_end`, `created_at`.
 
 Domain entity `CharacterSkill` in `internal/domain/skill/skill.go` with `ToDTO()` producing camelCase aliases (`id`, `sid`, `skillId`).
+
+## Gathering, fishing and the manor (25 Dec 2026)
+
+Unit tested only, not tried in the game yet.
+
+### Objects gathered with gloves (NPC type 24), `handlers/npc/product.go`
+
+- The client calls `onProductReady` once. The server then sends `onProduct` after every wait (1 s pause of the panel + `pro_time` of the gloves) until the player stops, moves to another map or fights. A number is what is left (0 closes the panel), `f` is a failed try, `e*` codes end the loop.
+- Gloves are equipment type 1200. Each try costs 30 MP and 0.1 durability and succeeds at `succ_rate`. Tenths of durability are in the `endureLeft` property (`domain/item/tool_wear.go`).
+- `num` is taken as the amount and `rf` as the seconds until it is back (`product_pool.go`, memory of one server only). `rf` -1 never runs out.
+- Quest objects give the item their quest needs (`qid` + `TBL_QUEST_REQUIRE`), only while that quest is active, into the quest bag.
+
+### Fishing and herbs, `handlers/npc/gathering.go`
+
+- Item and skill point come after the wait. The pool or herb needs the life skill at its own level.
+- Fishing needs a rod (equipment type 1201): its `pro_time` + 0.5 s is the wait, `succ_rate` the chance.
+
+### Manor, `application/farm/magic_estate*.go`
+
+- Experience stops at 60 / 240 / 640 / 1920 until the level is paid for.
+- `actpoint` and `movePnt` are full again on a new day (Vietnam time), by `updated_at` of the manor row. Their maximums follow the level.
+- Level 20 to act, only friends can be robbed, changes run one at a time per server process, money returns when saving fails.
+- Minerals leave the manor store before they enter the bag and go back when there is no room (`handlers/farm/farm_bag.go`).
+- Field harvest takes the crop first and puts it back when the bag is full. Short crops take 5 minutes.
