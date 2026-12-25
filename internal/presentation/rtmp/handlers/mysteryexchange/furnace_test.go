@@ -24,6 +24,8 @@ func furnace() *Handler {
 	h.SetRates(fakeRates{
 		{Type: 1, ItemID: 3315, Color: 1, Value: 20},
 		{Type: 2, ItemID: -1, Color: -1, Value: 200},
+		{Type: 3, ItemID: -1, Color: -1, Value: 10},
+		{Type: 5, ItemID: -1, Color: -1, Value: 1},
 	}, nil)
 	return h
 }
@@ -58,5 +60,26 @@ func TestMeltScoresTakesBalanceAtTableRate(t *testing.T) {
 	left, crystals, err := h.meltScores(ctx, char, []scoreEntry{{2, 3}, {3, 0}})
 	if err != nil || crystals != 600 || left["stoneSealPoint"] != 2 {
 		t.Fatalf("got left %v crystals %d err %v", left, crystals, err)
+	}
+}
+
+func TestMeltScoresRefusalTakesNothing(t *testing.T) {
+	h := furnace()
+	char := &domainchar.Character{ID: 1}
+	if err := char.AddCurrency(domainchar.CurrencyStoneSealPoint, 5); err != nil {
+		t.Fatal(err)
+	}
+	ctx := &rtmp.RPCContext{Context: context.Background()}
+	for name, entries := range map[string][]scoreEntry{
+		"second balance short":     {{2, 3}, {3, 1}},
+		"same balance named twice": {{2, 3}, {2, 3}},
+		"medals not ready":         {{2, 3}, {5, 1}},
+	} {
+		if _, _, err := h.meltScores(ctx, char, entries); err == nil {
+			t.Fatalf("%s: must be refused", name)
+		}
+		if owned, _ := char.GetGameCurrencyTotal(domainchar.CurrencyStoneSealPoint); owned != 5 {
+			t.Fatalf("%s: balance %d, want 5", name, owned)
+		}
 	}
 }

@@ -288,7 +288,7 @@ func (s *Service) ReceiveGoods(ctx context.Context, charID, dressID int64) (*Rec
 
 func (s *Service) ExchangeRecipe(ctx context.Context, charID, recipeID int64) (string, SpendSummary, error) {
 	tpl := s.gameData.GetRecipe(int(recipeID))
-	if tpl == nil {
+	if tpl == nil || int(tpl.Type) != recipeTypeRecipe || tpl.IsOpen <= 0 || tpl.Money <= 0 {
 		return "", SpendSummary{}, ErrInvalidRecipe
 	}
 	char, info, _, err := s.loadChar(ctx, charID)

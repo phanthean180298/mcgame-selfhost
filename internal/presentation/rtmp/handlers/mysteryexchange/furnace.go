@@ -5,6 +5,7 @@
 // Whole stacks are melted, as the panel has no amount for items.
 //
 // Balances live on the character, so taking them and adding the crystals is one save.
+// Every balance is checked before the first one is taken, so a refusal costs nothing.
 // Medal experience (type 5) lives in the medal state and is taken first.
 package mysteryexchange
 
@@ -83,6 +84,7 @@ func (h *Handler) meltable(inventory []*domainitem.Item, ids []int64) ([]*domain
 		if it == nil || h.itemRates[meltKey{it.TemplateID, it.ColorCode}] <= 0 {
 			return nil, errNotMeltable
 		}
+		delete(owned, id)
 		chosen = append(chosen, it)
 	}
 	if len(chosen) == 0 {
@@ -109,36 +111,29 @@ func (h *Handler) meltItems(ctx *rtmp.RPCContext, charID int64, items []*domaini
 }
 
 func (h *Handler) meltScores(ctx *rtmp.RPCContext, char *domainchar.Character, entries []scoreEntry) (map[string]interface{}, int, error) {
-	left, crystals, medalExp := map[string]interface{}{}, 0, 0
+	wanted, crystals := map[int64]int64{}, 0
 	for _, e := range entries {
 		if e.count == 0 {
 			continue
 		}
+		wanted[e.scoreType] += e.count
 		rate := h.scoreRates[e.scoreType]
-		if rate <= 0 || e.count > maxScoreCount {
+		if rate <= 0 || wanted[e.scoreType] > maxScoreCount {
 			return nil, 0, errNotMeltable
 		}
 		crystals += int(e.count) * rate
 		if e.scoreType == recycleMedal {
-			medalExp = int(e.count)
 			continue
 		}
-		currency := scoreCurrencies[e.scoreType]
-		if owned, ok := char.GetGameCurrencyTotal(currency); !ok || int64(owned) < e.count {
+		if owned, ok := char.GetGameCurrencyTotal(scoreCurrencies[e.scoreType]); !ok || int64(owned) < wanted[e.scoreType] {
 			return nil, 0, errScoreShort
-		}
-		if err := char.DeductCurrency(currency, int(e.count)); err != nil {
-			return nil, 0, errScoreShort
-		}
-		total, _ := char.GetGameCurrencyTotal(currency)
-		if descriptor, ok := domainchar.GameCurrencyDescriptor(currency); ok {
-			left[descriptor.ClientKey] = total
 		}
 	}
 	if crystals == 0 {
 		return nil, 0, errNothingToMelt
 	}
-	if medalExp > 0 {
+	left := map[string]interface{}{}
+	if medalExp := int(wanted[recycleMedal]); medalExp > 0 {
 		if h.medals == nil {
 			return nil, 0, errNotReady
 		}
@@ -147,6 +142,19 @@ func (h *Handler) meltScores(ctx *rtmp.RPCContext, char *domainchar.Character, e
 			return nil, 0, err
 		}
 		left["medalExp"] = rest
+	}
+	for scoreType, count := range wanted {
+		if scoreType == recycleMedal {
+			continue
+		}
+		currency := scoreCurrencies[scoreType]
+		if err := char.DeductCurrency(currency, int(count)); err != nil {
+			return nil, 0, errScoreShort
+		}
+		total, _ := char.GetGameCurrencyTotal(currency)
+		if descriptor, ok := domainchar.GameCurrencyDescriptor(currency); ok {
+			left[descriptor.ClientKey] = total
+		}
 	}
 	return left, crystals, nil
 }

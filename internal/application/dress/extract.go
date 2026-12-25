@@ -1,6 +1,7 @@
 // Open-sourced by BaoLT
 
 // Recipe extract & transform logic for the Dress Panel. The odds are those of the panel text (see draw.go).
+// Only whole sets can be traded three for one; their pieces are joined with MakeAllChips.
 package dress
 
 import (
@@ -160,6 +161,9 @@ func (s *Service) TransformRecipe(ctx context.Context, charID int64, recipeIDs [
 	if len(recipeIDs) < transformInputCount {
 		return "", RecipeDrop{}, ErrInsufficientRecipes
 	}
+	if !s.areSets(recipeIDs[:transformInputCount]) {
+		return "", RecipeDrop{}, ErrInvalidRecipe
+	}
 	char, info, _, err := s.loadChar(ctx, charID)
 	if err != nil {
 		return "", RecipeDrop{}, err
@@ -185,6 +189,9 @@ func (s *Service) TransformAllRecipe(ctx context.Context, charID int64, recipeID
 	if len(recipeIDs) < transformInputCount {
 		return "", nil, ErrInsufficientRecipes
 	}
+	if !s.areSets(recipeIDs[:transformInputCount]) {
+		return "", nil, ErrInvalidRecipe
+	}
 	char, info, _, err := s.loadChar(ctx, charID)
 	if err != nil {
 		return "", nil, err
@@ -207,6 +214,15 @@ func (s *Service) TransformAllRecipe(ctx context.Context, charID int64, recipeID
 		return "", nil, err
 	}
 	return encoded, drops, nil
+}
+
+func (s *Service) areSets(ids []int64) bool {
+	for _, id := range ids {
+		if tpl := s.gameData.GetRecipe(int(id)); tpl == nil || int(tpl.Type) != recipeTypeRecipe {
+			return false
+		}
+	}
+	return true
 }
 
 func (s *Service) consumeRecipes(info infoConsumer, ids []int64) bool {

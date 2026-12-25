@@ -12,9 +12,7 @@ Preview bucket mapping: `makePer1`=green (color code 2), `makePer2`=blue (3), `m
 
 ## Quality Tier Determination
 
-`TBL_RECIPE_PLAN` rows contain per-star-level success rates. `rate` values treated as tier weights. Total < 100 means deficit = failure region. Total > 100 triggers normalization.
-
-No plan rows: Derive fallback tier from selected material instances. Mixed tiers use lowest visible tier. Falls back to template visible band, then defaults `makePer1 = 100`.
+The tier comes from the level of the chosen materials (next section). `TBL_RECIPE_PLAN` is not used for equipment: its ids are fashion recipe ids (`TBL_RECIPE`), and 86 of them equal equipment ids only by accident.
 
 ## Custom Material Level Craft Rates
 
@@ -28,7 +26,7 @@ Equipment crafting supports custom probability model based on material levels (2
 | 5 | makePer3=95, makePer4=5 (95% purple, 5% orange) |
 | 6 | makePer4=100 (100% orange) |
 
-Mixed-level selections use lowest supported material level as cap profile. Level 6 materials only accepted for equipment with required level >= 60. Materials outside levels 2-6 fall back to recipe-plan/template behavior. Material levels resolved from item-template `level`/`itemLevel`; when `0`, derives from color band (colorCode 1..5 => levels 2..6).
+Mixed-level selections use lowest supported material level as cap profile. Level 6 materials are only accepted for equipment of level 61 and up (client text). These odds, the result of level 1 materials and the prefix rules below are our own: no original source. Material levels resolved from item-template `level`/`itemLevel`; when `0`, derives from color band (colorCode 1..5 => levels 2..6).
 
 Craft Result Quality Ranges: makePer1=green q6..10, makePer2=blue q11..15, makePer3=purple q16..20, makePer4=orange q21..25.
 
@@ -72,3 +70,26 @@ Pending preview stored per character between `changePrefix` and `sureChangePrefi
 ## Orange Equipment System Notice
 
 Broadcasts `onSystemSay` when crafting (`newMake`) or change-prefix (`sureChangePrefix`) produces orange-quality equipment. `changePrefix` preview DTO forced to `binded = "1"`. `sureChangePrefix` persists `IsBound = true`.
+
+## Exchange rule (all making)
+
+`ExchangeForCraft` (`internal/application/item/craft_exchange.go`) checks owner, bag, counts and free room, then spends and grants together. A refusal costs nothing. Used by `newMake`, material mixing, gem composing, cooking and medicine. Only equipment marked `makable` with listed materials can be made; bank and worn items cannot be spent.
+
+Mixing takes only kind 6 materials and item 2039; orange materials cannot be mixed further. VIP right 8 adds its bonus for purple materials.
+
+## Recipe and life skill books
+
+- Books teach the recipe of the same name; six renamed ones are mapped by id in `internal/application/skill/recipe_books.go` (2716 to 5305 is by elimination).
+- 2400 teaches fishing, 2408 herb gathering. 2412 (Ám Khí) is refused and kept, as that skill has no recipes.
+- Level upgrades cost the `Price` of the skill row, bound silver first.
+
+## Fashion recipes and furnace
+
+- Only whole sets (`TBL_RECIPE` type 1) can be bought with points or traded three for one. Pieces (type 2, price -1) are joined ten for one with `makeAllChips`.
+- The furnace checks every balance before it takes the first one.
+
+## Not in the original data
+
+- Level 8 recipes 5214-5219 and 5226-5228 have no ingredients; skill 6968 has no book; skills 19 and 20 have no recipes.
+- Guessed numbers: mastery +20 per dish, Mật Bảo skill points 10 per craft, star odds 70/25/5, 10 crafts a day.
+- `newWingAdvanced` (Linh Phiến and Linh Vũ growth) and `changeWingRes` are not built: no cost table.

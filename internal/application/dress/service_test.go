@@ -325,6 +325,7 @@ func TestTransformRecipe_ConsumesInputsAndStacksExistingDrop(t *testing.T) {
 	service := newDressTestService(t, char)
 	if err := service.gameData.GetCache().LoadTable(models.TableRecipe, []json.RawMessage{
 		json.RawMessage(`{"id":2001,"type":1,"is_open":1}`),
+		json.RawMessage(`{"id":1001,"type":1}`), json.RawMessage(`{"id":1005,"type":1}`), json.RawMessage(`{"id":1021,"type":1}`),
 	}); err != nil {
 		t.Fatalf("LoadTable(TBL_RECIPE) error = %v", err)
 	}
@@ -359,6 +360,7 @@ func TestTransformAllRecipe_ConsumesAllRoundsAndStacksDrops(t *testing.T) {
 	service := newDressTestService(t, char)
 	if err := service.gameData.GetCache().LoadTable(models.TableRecipe, []json.RawMessage{
 		json.RawMessage(`{"id":2001,"type":1,"is_open":1}`),
+		json.RawMessage(`{"id":1001,"type":1}`), json.RawMessage(`{"id":1005,"type":1}`), json.RawMessage(`{"id":1021,"type":1}`),
 	}); err != nil {
 		t.Fatalf("LoadTable(TBL_RECIPE) error = %v", err)
 	}
