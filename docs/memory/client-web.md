@@ -300,13 +300,13 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 12 | Sao | `SendCombineActPanel` | có | thread thần thú | đang làm |
 | 28 | N.lượng | `AstrologicPanel` | có | thread thần thú (cùng cụm sao) | chưa làm |
 | 22 | C.trường | `PVPRoomListPanel` | có | thread các bảng (là nút PK ở hàng dưới) | chưa làm |
-| 16 | Đố vui | `QuestioningPanel` | có | trống | chưa làm |
-| 27 | Mê trận | `MazePanel` | có | trống | chưa làm |
-| 13 | Kiếp nạn | `NineBossPanel` | có | trống | chưa làm |
+| 16 | Đố vui | `QuestioningPanel` | có | thread kiểm tra trang bị | đang làm |
+| 27 | Mê trận | `MazePanel` | có | thread kiểm tra trang bị | chưa làm |
+| 13 | Kiếp nạn | `NineBossPanel` | có | thread kiểm tra trang bị | chưa làm |
 | 49 | Sổ ma thú | `BossDailyPanel` | có | thread kiểm tra chế tạo | đang làm |
-| 14 | Thẻ bài | `CardGamePanel` | có | trống | chưa làm |
-| 79 | Tiêu trừ | `XiaochudasaiPanel` | có | trống | chưa làm |
-| 80 | Khóa học | `texunkecheng` | có | trống | chưa làm |
+| 14 | Thẻ bài | `CardGamePanel` | có | thread kiểm tra trang bị | chưa làm |
+| 79 | Tiêu trừ | `XiaochudasaiPanel` | có | thread kiểm tra trang bị | chưa làm |
+| 80 | Khóa học | `texunkecheng` | có | thread kiểm tra trang bị | chưa làm |
 | 81 | Ảo ma | `XiulianshiPanel` | có | trống | chưa làm |
 | 59 | Bí cảnh | `SecretTreasureHuntPanel` | có | trống | chưa làm |
 | 63 | Đại tiệc | `AnniversaryPanel` | có | trống | chưa làm |
@@ -327,7 +327,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 35 | T.phú pet | `PetTalentPanel` | có | trống | chưa làm |
 | 58 | Hồn pet | `PRSPanel` | có | trống | chưa làm |
 | 71 | Linh thạch | `PetStonePanel` | có | trống | chưa làm |
-| 75 | Điêu khắc | `PetPVESystem` | có | thread kiểm tra trang bị | đang làm |
+| 75 | Điêu khắc | `PetPVESystem` | có | trống | chưa làm |
 | 43 | R.luyện | `TrialsPassMainPanel` | gần đủ, thiếu `trialsTimerAward` | trống | chưa làm |
 | 48 | Phụ bản | `AutoTaskPanel` | gần đủ, thiếu `autoTaskSweepSure`, `autoTaskSweepCancel` | trống | chưa làm |
 | 9 | Sự kiện mới | `NewServerActPanel` | thiếu `getActAwardInfo`, `takeActRankAward`, `takeSectionAward` | thread kiểm tra chế tạo | chờ phần máy chủ |
