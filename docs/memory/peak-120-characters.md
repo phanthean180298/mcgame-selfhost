@@ -36,3 +36,7 @@ Until 2026-12-25 the server stopped chain at 25% and counter at 30%. These limit
 - The fights above ran with the old limits. With both changes, alone against Mehdi: PeakPhan120 8, PeakLien120 2, PeakKiem120 9 of 10, together 10; Rada and floor 11 still 0. The hunter gave 8, 4, 3 and 2 of 10 in different runs, so it is a close fight and not a clear change. The level 160 characters win and lose against the same bosses as before.
 - Open for Phan: `prop_combo` 35 of Hắc Nhân Mã and Thỏ Baby. The server uses this column as percent for bosses and not at all for pets.
 - Still self-made: one extra blow at 60% for chain, 50% for counter. Not built: the growing damage of Nhịp Đập Trái Tim when it chains.
+
+## Mount level 19 (25 Dec 2026)
+
+`peakchar` had stored mount level 19 without its experience, so the first feeding would have dropped the mount to level 0. It now stores 74540, the experience of level 19. The server also counts a stored level for at least the experience it takes (`expOfLevel` in `application/mount/progress.go`). The rows of 175, 177, 185, 186 and 187 were filled the same day; 176 was online then and is covered by the server's rule.

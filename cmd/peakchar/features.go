@@ -78,7 +78,7 @@ func (w *world) features160(ctx context.Context, char *domainchar.Character, p p
 			"charBuff": state{"t": w.medalAt(pick(521, 531), p.level)}, "petBuff": state{"t": w.medalAt(p.leaning(215, 245, 255), p.level)},
 		},
 		domainfeature.FeaturePRS:             {"tid": 50, "actArr": count(1, 22, func(i int) interface{} { return i })},
-		domainfeature.FeatureMount:           {"lv": 19, "upLv": 12, "extraDresses": mountForms()},
+		domainfeature.FeatureMount:           {"lv": 19, "exp": 74540, "upLv": 12, "extraDresses": mountForms()},
 		domainfeature.FeatureMysteryTreasure: {"mysBook": w.mysteries()},
 		domainfeature.FeatureActivePet:       w.handbook(),
 		domainfeature.FeaturePetTalent:       w.talents(p),

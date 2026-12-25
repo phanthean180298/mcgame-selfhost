@@ -83,7 +83,9 @@ func (s *Service) loadState(ctx context.Context, charID int64) (*MountState, err
 	}
 	for _, st := range states {
 		if st != nil && st.FeatureKey == featureKeyMount {
-			return mountStateFromMap(st.State), nil
+			state := mountStateFromMap(st.State)
+			state.Exp = max(state.Exp, s.expOfLevel(state.Lv))
+			return state, nil
 		}
 	}
 	return defaultMountState(), nil

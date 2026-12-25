@@ -8,6 +8,8 @@
 // client rules text and TBL_MOUNT columns; calibrate against the live server if needed.
 // addMountExp carries a feed MODE, not a literal count: the client (MountPanel.feedMount)
 // sends 1 for a single feed and 2 for the x10 batch, mirrored here as "anything != 1 -> 10".
+// A stored level counts for at least the exp it takes (expOfLevel), so a mount saved with a level but
+// without its exp does not fall back to level 0 when it is fed or evolved.
 package mount
 
 import (
@@ -33,6 +35,16 @@ func (s *Service) computeLevel(exp int, upLv int) int {
 		level = cap
 	}
 	return level
+}
+
+func (s *Service) expOfLevel(level int) int {
+	if s.gameData == nil || level <= 0 {
+		return 0
+	}
+	if row := s.gameData.FindMountByTypeAndLevel(1, level-1); row != nil {
+		return int(row.Exp)
+	}
+	return 0
 }
 
 func rollMountExp(count int) int {
