@@ -39,6 +39,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Equipment Modifications](memory/equipment-modifications.md) — change soul, change bind, disassemble (equResolve), star upgrade, change-level tier upgrade.
 - [Equipment gaps](research/2026-12-25_01_EQUIPMENT_GAPS_RESEARCH.md) — what the equipment code still lacks and which numbers are estimates.
 - [Crafting System](memory/crafting-system.md) — getMakeColor preview, quality tiers, custom material rates, prefix rules, maker signature, random elements, change-prefix, orange notice.
+- [Crafting panel, client side](memory/crafting-panel-client.md) — what every button of the panel "Tạo" sends and expects, and the faults found.
 - [Bag/Bank Tab Routing](memory/bag-bank-tabs.md) — `moveItemToPage` for PAGE_TYPE_BAG / PAGE_TYPE_BANK.
 - [Magic Weapon (Thần Khí)](memory/magic-weapon.md) — main + sub MW, slots 15-20, properties JSONB, stage tier, skills, two-phase reset, succinct, trans, resolve, repair.
 - [HP/MP Bulk Recovery Targeting](memory/recovery-targeting.md) — fullHpRecoverByItem / fullMpRecoverByItem.
