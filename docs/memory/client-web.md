@@ -342,7 +342,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 25 | Lễ hội | `SmallGamePanel` | chỉ là danh sách trò chơi, xem từng trò | thread kiểm tra chế tạo | chưa làm |
 | 19 | Shop VIP | `VipShopPanel` | có | thread kiểm tra chế tạo | xong |
 | 51 | Lò luyện | `MysteryFurnace` | có | thread làm nét hình | chưa làm |
-| 26 | Ấn chương | `MedalPanel` | có | thread hover | đang làm |
+| 26 | Ấn chương | `MedalPanel` | có | thread hover | xong: `medalPanel.ts`, `game/medals.ts`; bảng số từ `node tools/pack/power.mjs` |
 | 72 | H.chương | `ExplorerMedalPanel` | có | thread làm nét hình | chưa làm |
 | 39 | Ấn thạch | `StoneSealPanel` | có | thread hover | chưa làm |
 | 64 | Ma tâm | `MonsterHeartPanel` | có | thread hover | chưa làm |

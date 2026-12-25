@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { Library } from "../../../client-demo/tools/original/pictures.ts";
 import { readMainMovie } from "../../../client-demo/tools/original/swf.ts";
 import { PICTURES } from "../../folders.ts";
+import type { MedalData, MedalRow } from "../../src/game/medals.ts";
 import type { TalentData, TalentRow } from "../../src/game/petTalents.ts";
 import { fileOf, pathOf, ROOT, rowsOf } from "./names.ts";
 import { sharpOf } from "./sharp.ts";
@@ -16,7 +17,7 @@ const save = (name: string, data: unknown): void => { mkdirSync(join(OUT, "data"
 const plain = (words: string): string => words.replace(/<[^>]*>/g, "").replace(/\s*\\?\\n\s*/g, "\n").trim();
 const language = readFileSync(join(ROOT, "docs/client/config/Language.as"), "utf8");
 /** The last of several texts with the same number is the one the original shows. */
-const wordsAt = (name: string, at: number): string => plain([...language.matchAll(new RegExp(`\\b${name}\\[${at}\\] = "((?:[^"\\\\]|\\\\.)*)"`, "g"))].at(-1)?.[1] ?? "");
+const wordsAt = (name: string, at: number | string): string => plain([...language.matchAll(new RegExp(`\\b${name}\\[${at}\\] = "((?:[^"\\\\]|\\\\.)*)"`, "g"))].at(-1)?.[1] ?? "");
 
 /** Copies a picture under its own path, sharpened if there is one, and gives the path. */
 function iconOf(code: string | undefined): string {
@@ -52,6 +53,23 @@ function packTalents(): void {
   for (const [name, id] of Object.entries(TALENT_SIGNS)) writeFileSync(join(OUT, `power/${name}.svg`), program.svg(id, 1)?.source ?? "");
   save("petTalents", { rows: Object.fromEntries(rows), guides: [wordsAt("TALENT_PANEL_U", 15), wordsAt("TALENT_PANEL_FUNC_U", 24)], order: TALENT_PROPERTIES.map(propertyName) } satisfies TalentData);
 }
+/** The names of the properties by their number in the table of medals, as numbers of the texts. */
+const MEDAL_PROPERTIES: Readonly<Record<number, number | string>> = {
+  1: "0xFF", 2: "0x0100", 3: "0x0101", 4: 258, 5: 259, 6: 260, 7: 261, 8: 262, 9: 263, 10: 264, 11: 265, 12: 266, 13: 267, 14: 268, 15: 564, 16: 565, 17: 566, 18: 567, 19: 568, 20: 569, 21: 570, 22: 571, 23: 572,
+  31: 558, 32: 563, 34: 477, 58: 562, 59: 573, 60: 574, 61: 578, 62: 579, 63: 580,
+};
+const medalProperty = (kind: number): string => { const at = MEDAL_PROPERTIES[kind]; return at === undefined ? "" : wordsAt("GAMEPREDEF_S", at); };
+const [MEDAL_RING, MEDAL_RING_LIT] = [4130220000207, 4130220000208];
+function packMedals(): void {
+  const rows = rowsOf("TBL_MEDAL").map((row): readonly [string, MedalRow] => [row.id!, [
+    (row.name ?? "").trim(), iconOf(row.iconCode), count(row.level), plain((row.desc ?? "").replace(/\n/g, "\\n")), count(row.q), count(row.sid), count(row.clevel), count(row.exp), count(row.upExp), count(row.basicTid),
+    medalProperty(count(row.propType)), count(row.propVal), row.preflag === "1" ? "%" : "", (row.joinTid ?? "").split("|").map(Number).filter((one) => one > 0)]]);
+  pictureOf("medal-ring", MEDAL_RING);
+  pictureOf("medal-ring-lit", MEDAL_RING_LIT);
+  const guide = (at: number): string => wordsAt("MEDAL_P", at);
+  save("medals", { rows: Object.fromEntries(rows), guides: { play: guide(46), pet: guide(47), hero: guide(53), breakUp: guide(49), raise: guide(48) } } satisfies MedalData);
+}
 export function packPower(): void {
+  packMedals();
   packTalents();
 }
