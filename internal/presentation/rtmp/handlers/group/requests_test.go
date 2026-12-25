@@ -62,5 +62,5 @@ func invited(service *appgroup.Service, leaderID, targetID int64) (*domaingroup.
 	if g, err := service.Invite(context.Background(), leaderID, targetID); err != nil {
 		return g, err
 	}
-	return service.Join(context.Background(), leaderID, targetID)
+	return service.AcceptInvite(context.Background(), leaderID, targetID)
 }

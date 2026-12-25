@@ -33,7 +33,7 @@ type Service struct {
 	repo               group.Repository
 	mutex              sync.Mutex
 	lastRoomCreateByID map[int64]time.Time
-	requests           map[joinRequest]time.Time
+	pending            map[pendingJoin]time.Time
 	nowFn              func() time.Time
 }
 
@@ -41,7 +41,7 @@ func NewService(repo group.Repository) *Service {
 	return &Service{
 		repo:               repo,
 		lastRoomCreateByID: make(map[int64]time.Time),
-		requests:           make(map[joinRequest]time.Time),
+		pending:            make(map[pendingJoin]time.Time),
 		nowFn:              time.Now,
 	}
 }
@@ -78,30 +78,6 @@ func (s *Service) DisbandByLeader(ctx context.Context, leaderID int64) (*group.G
 	}
 
 	return oldGroup, nil
-}
-
-func (s *Service) Invite(ctx context.Context, leaderID int64, targetID int64) (*group.Group, error) {
-	g, _ := s.repo.FindByMember(ctx, leaderID)
-	if g == nil {
-		g = &group.Group{
-			LeaderID: leaderID,
-			Members: []group.Member{
-				{CharID: leaderID, IsLeader: true},
-			},
-		}
-		var err error
-		g, err = s.repo.Create(ctx, g)
-		if err != nil {
-			return nil, err
-		}
-	}
-	if existing, _ := s.repo.FindByMember(ctx, targetID); existing != nil {
-		return g, ErrAlreadyInGroup
-	}
-	if len(g.Members) >= MaxGroupMembers {
-		return g, ErrGroupFull
-	}
-	return g, nil
 }
 
 func (s *Service) Join(ctx context.Context, leaderID int64, joinerID int64) (*group.Group, error) {

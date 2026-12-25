@@ -101,22 +101,34 @@ func invited(service *Service, leaderID, targetID int64) (*domaingroup.Group, er
 	if g, err := service.Invite(context.Background(), leaderID, targetID); err != nil {
 		return g, err
 	}
-	return service.Join(context.Background(), leaderID, targetID)
+	return service.AcceptInvite(context.Background(), leaderID, targetID)
 }
 
 func TestInvite_WaitsForTheAnswer(t *testing.T) {
 	repo := memorygroup.NewGroupRepository()
 	service := NewService(repo)
 
-	groupInfo, err := service.Invite(context.Background(), 1, 2)
-	if err != nil {
+	if _, err := service.Invite(context.Background(), 1, 2); err != nil {
 		t.Fatalf("Invite() error = %v", err)
 	}
-	if len(groupInfo.Members) != 1 || groupInfo.Members[0].CharID != 1 {
-		t.Fatalf("Invite() members = %#v, want only the leader", groupInfo.Members)
+	for _, id := range []int64{1, 2} {
+		if g, _ := repo.FindByMember(context.Background(), id); g != nil {
+			t.Fatalf("%d is in a group before the answer", id)
+		}
 	}
-	if target, _ := repo.FindByMember(context.Background(), 2); target != nil {
-		t.Fatal("the invited player is in a group before the answer")
+	joined, err := service.AcceptInvite(context.Background(), 1, 2)
+	if err != nil {
+		t.Fatalf("AcceptInvite() error = %v", err)
+	}
+	if joined.LeaderID != 1 || len(joined.Members) != 2 {
+		t.Fatalf("AcceptInvite() group = %#v, want 1 leading 2", joined)
+	}
+}
+
+func TestAcceptInvite_NeedsAnInvitation(t *testing.T) {
+	service := NewService(memorygroup.NewGroupRepository())
+	if _, err := service.AcceptInvite(context.Background(), 1, 2); !errors.Is(err, ErrNoInvitation) {
+		t.Fatalf("AcceptInvite() error = %v, want %v", err, ErrNoInvitation)
 	}
 }
 
@@ -132,19 +144,18 @@ func TestInvite_RefusesSomeoneWithAGroup(t *testing.T) {
 
 func TestAcceptRequest_NeedsARequest(t *testing.T) {
 	service := NewService(memorygroup.NewGroupRepository())
-	g, err := service.Invite(context.Background(), 1, 9)
-	if err != nil {
-		t.Fatalf("Invite() error = %v", err)
+	if _, err := invited(service, 1, 9); err != nil {
+		t.Fatalf("invited() error = %v", err)
 	}
 	if _, err := service.AcceptRequest(context.Background(), 1, 2); !errors.Is(err, ErrNoRequest) {
 		t.Fatalf("AcceptRequest() error = %v, want %v", err, ErrNoRequest)
 	}
-	service.Request(g.ID, 2)
+	service.Request(1, 2)
 	joined, err := service.AcceptRequest(context.Background(), 1, 2)
 	if err != nil {
 		t.Fatalf("AcceptRequest() error = %v", err)
 	}
-	if len(joined.Members) != 2 {
-		t.Fatalf("AcceptRequest() members = %d, want 2", len(joined.Members))
+	if len(joined.Members) != 3 {
+		t.Fatalf("AcceptRequest() members = %d, want 3", len(joined.Members))
 	}
 }

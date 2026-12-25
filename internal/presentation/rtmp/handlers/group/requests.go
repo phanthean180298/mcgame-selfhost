@@ -145,7 +145,7 @@ func (h *Handler) GroupJoin(ctx *rtmp.RPCContext, args []interface{}) (interface
 		zap.Int64("joiner_id", joinerID),
 		zap.Int64("leader_id", leaderID))
 
-	g, err := h.groupService.Join(ctx.Context, leaderID, joinerID)
+	g, err := h.groupService.AcceptInvite(ctx.Context, leaderID, joinerID)
 	if err != nil {
 		h.logger.Warn("GroupJoin: failed to join group",
 			zap.Int64("joiner_id", joinerID),
@@ -286,13 +286,15 @@ func (h *Handler) GroupRequest(ctx *rtmp.RPCContext, args []interface{}) (interf
 		return map[string]interface{}{"success": false, "error": "character not found"}, nil
 	}
 
-	h.groupService.Request(g.ID, joinerID)
+	leaderID = g.LeaderID
+	h.groupService.Request(leaderID, joinerID)
 
 	if leaderConn := h.lookupConnection(leaderID); leaderConn != nil {
 		requestData := map[string]interface{}{
 			"id":      joinerID,
 			"name":    joinerChar.Name,
 			"exp":     joinerChar.Experience,
+			"level":   joinerChar.Level,
 			"classId": joinerChar.ClassID,
 		}
 

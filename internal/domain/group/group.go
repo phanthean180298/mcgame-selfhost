@@ -33,6 +33,9 @@ type Group struct {
 }
 
 func (g *Group) HasMember(charID int64) bool {
+	if g == nil {
+		return false
+	}
 	for _, member := range g.Members {
 		if member.CharID == charID {
 			return true
