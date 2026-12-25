@@ -51,26 +51,33 @@ export function toolsOf(bench: Bench, draw: () => void): Tools {
   };
 }
 
-export function starWork(bench: Bench, draw: () => void, guide: GuideName, gearPlace: GearPlace): Draw {
-  const { session, work } = bench;
+/** Which stone raises the stars of what, and by which call. Some stones always lock the thing. */
+export interface StarWay {
+  readonly stone: number; readonly name: string; readonly piece: string; readonly always: boolean; readonly warning: string;
+  raise(id: number, stone: number, count: number, upTo?: number): Promise<{ readonly won: boolean; readonly stars: number }>;
+}
+export function starWork(bench: Bench, draw: () => void, guide: GuideName, gearPlace: GearPlace, way: StarWay = {
+  stone: STAR_STONE, name: "Thăng Tinh Thạch", piece: "Trang bị", always: false, warning: "Dùng Thăng Tinh Thạch khóa thì trang bị thăng cấp sao xong cũng sẽ khóa!", raise: (id, stone, count, upTo) => bench.work.star(id, stone, count, upTo),
+}): Draw {
+  const { session } = bench;
   const { chosenOf, thingPlace, binding } = toolsOf(bench, draw);
   const pieces = stepper("Số nguyên liệu", 5, 1, 5, draw);
   const upTo = stepper("Sao thăng tối đa", 1, 1, MOST_STARS, draw);
   let stone = 0;
-  const isFit = (one: Owned): boolean => one.template === STAR_STONE;
+  const isFit = (one: Owned): boolean => one.template === way.stone;
   return (piece) => {
     const thing = chosenOf(stone, isFit) ?? bagOf(session.things, isFit)[0];
     const [stars, count] = [piece?.stars ?? 0, pieces.value()];
     const ready = piece !== undefined && thing !== undefined && stars < MOST_STARS && thing.count >= count;
     const rate = starRate(stars, count, isLucky(session.auras));
-    const press = (target?: number) => (): void => binding(piece!, [thing!], "Dùng Thăng Tinh Thạch khóa thì trang bị thăng cấp sao xong cũng sẽ khóa!", () => bench.run(async () => {
-      const answer = await work.star(piece!.id, thing!.id, count, target);
+    const press = (target?: number) => (): void => binding(piece!, [way.always ? { ...thing!, bound: true } : thing!], way.warning, () => bench.run(async () => {
+      const answer = await way.raise(piece!.id, thing!.id, count, target);
       bench.tell(answer.won ? `Thăng tinh thành công lên ${answer.stars} sao!` : `Thăng tinh thất bại! Hiện còn ${answer.stars} sao.`);
     }));
-    const words = piece && stars >= MOST_STARS ? "Trang bị đã đạt số sao cao nhất." : thing && thing.count < count ? "Số lượng nguyên liệu không đủ!" : piece && stars >= 7 ? "Từ 8 sao trở lên, thất bại sẽ về 0 sao." : "";
+    const words = piece && stars >= MOST_STARS ? `${way.piece} đã đạt số sao cao nhất.` : thing && thing.count < count ? "Số lượng nguyên liệu không đủ!" : piece && stars >= 7 ? "Từ 8 sao trở lên, thất bại sẽ về 0 sao." : "";
     return [
-      bench.guide(guide, 144, 10), middle("Dùng Thăng Tinh Thạch khóa thì trang bị cũng sẽ khóa!", 87, "warm"), middle(words, 106, "short"),
-      label("Trang bị", 23, 132, 94), gearPlace(piece, 53, 156), label("Bảo thạch", 250, 132, 94), thingPlace("Thăng Tinh Thạch", thing, 280, 156, isFit, (id) => { stone = id; }),
+      bench.guide(guide, 144, 10), middle(way.warning, 87, "warm"), middle(words, 106, "short"),
+      label(way.piece, 23, 132, 94), gearPlace(piece, 53, 156), label(way.always ? way.name : "Bảo thạch", 240, 132, 114), thingPlace(way.name, thing, 280, 156, isFit, (id) => { stone = id; }),
       label("Số sao hiện tại", 20, 202, 96), at(make("p", "work-big", piece ? String(stars) : "-"), 122, 200, 30),
       label("Tỷ lệ thành công", 232, 202, 100), at(make("p", "work-big", piece && stars < MOST_STARS ? `${rate}%` : "-"), 336, 200, 34),
       label("Số n.liệu", 20, 230, 94), at(pieces.view, 25, 251), label("Sao thăng t.đa", 250, 230, 94), at(upTo.view, 255, 251),

@@ -13,6 +13,7 @@ Mở bằng nút "Chế tạo" ở menu phải. Bố cục theo bảng gốc `Eq
 | `src/ui/workshopParts.ts` | Danh sách việc bên trái, thăng tinh: dùng chung cho Cải tạo và T.bị pet |
 | `src/game/workshopPet.ts`, `src/ui/workshopPet.ts` | Giá, lệnh và trang T.bị pet |
 | `src/game/workshopMagic.ts`, `src/ui/workshopMagic.ts`, `workshopRefine.ts` | Giá, điều kiện, lệnh và trang Thần khí; tẩy luyện ở file riêng |
+| `src/game/workshopWing.ts`, `src/ui/workshopWing.ts`, `workshopFeather.ts` | Giá, điều kiện, lệnh và trang Cánh; lông vũ ở file riêng |
 | `src/ui/workshopMake.ts`, `workshopMix.ts`, `workshopGear.ts` | Chế đồ; hợp nguyên liệu và thăng ngọc; cải tạo |
 
 ## Đã có
@@ -23,9 +24,11 @@ T.bị pet: thăng tinh, thăng cấp, đổi màu, đổi khóa, tái thiết l
 
 Thần khí: thăng cấp, phân giải (cả túi thần khí phụ), sửa chữa, tẩy luyện, tái thiết kỹ năng, chuyển thuộc tính, tái lập thuộc tính, tăng vòng.
 
+Cánh (bản gốc là cửa sổ riêng `WingFuncPanel`, ở đây là tab cuối): dung hợp thường và cao cấp, tái thiết lập thuộc tính, đổi khóa, đục lỗ, thăng tinh, thăng cấp lông vũ, khảm và bỏ lông vũ, dung hợp lông vũ.
+
 ## Chưa có
 
-Trong T.bị pet: thăng hoa, đổi khắc chế. Trong Cải tạo: thăng cấp, chữ ký, đổi nguyên tố, đổi khóa, phân giải, đổi chất lượng, thăng hoa, đổi khắc chế. Các mục này hiện mờ và báo "chưa có trong bản mới".
+Thăng cấp cánh (Linh Vũ, đổi hình dạng): server cũng chưa có `newWingAdvanced`, `changeWingRes`, `buyCritItem`. Trong T.bị pet: thăng hoa, đổi khắc chế. Trong Cải tạo: thăng cấp, chữ ký, đổi nguyên tố, đổi khóa, phân giải, đổi chất lượng, thăng hoa, đổi khắc chế. Các mục này hiện mờ và báo "chưa có trong bản mới".
 
 ## Cần nhớ
 
@@ -42,6 +45,9 @@ Trong T.bị pet: thăng hoa, đổi khắc chế. Trong Cải tạo: thăng c�
 - Tái lập thuộc tính và tẩy hàng loạt trả kết quả bằng lệnh gọi riêng của server, nên dùng `Session.askFor`.
 - Phân giải và chuyển thuộc tính cần mật khẩu cấp 2 (`Bench.askSecond`).
 
+- Số của cánh trong `src/game/workshopWing.ts` chép từ `internal/application/item/wing.go`, `feather.go` và `refine.go`. Lỗ lẻ dành cho nhân vật, lỗ chẵn cho pet.
+- `wingJoin` chỉ trả đúng/sai: nếu sai mà cánh phụ còn đủ thì là server từ chối, nếu cánh phụ mất thì là dung hợp thất bại.
+
 ## Kiểm tra
 
-Test nhỏ `tests/workshop.test.ts`, `tests/workshopPet.test.ts`, `tests/workshopMagic.test.ts` và xem hình bảng với dữ liệu giả, máy tính và điện thoại. Chưa thử với server trong game.
+Test nhỏ `tests/workshop.test.ts`, `tests/workshopPet.test.ts`, `tests/workshopMagic.test.ts`, `tests/workshopWing.test.ts` và xem hình bảng với dữ liệu giả, máy tính và điện thoại. Chưa thử với server trong game.

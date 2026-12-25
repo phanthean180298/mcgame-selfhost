@@ -3,6 +3,7 @@ import type { Value } from "../net/channel.ts";
 import { dict, type Dict } from "./battle.ts";
 import type { Charge, MagicRow } from "./workshopMagic.ts";
 import type { PetRow } from "./workshopPet.ts";
+import type { FeatherRow, FormulaRow, WingRow } from "./workshopWing.ts";
 import { Places, type Owned, type Things } from "./items.ts";
 
 export type Need = readonly [template: number, count: number];
@@ -10,7 +11,8 @@ export type Recipe = readonly [id: number, name: string, type: number, level: nu
 /** How many holes a piece can have, and whether its kind comes with a soul. */
 export type GearRow = readonly [holes: number, soul: 0 | 1];
 export type GemRow = readonly [next: number, gold: number];
-export type GuideName = "star" | "gem" | "mix" | "grow" | "hole" | "soul" | "petStar" | "petLevel" | "petColor" | "petBind" | "magicLevel" | "magicApart" | "magicRepair" | "magicRefine" | "magicSkill" | "magicMove" | "magicReset" | "magicRank";
+export type GuideName = "star" | "gem" | "mix" | "grow" | "hole" | "soul" | "petStar" | "petLevel" | "petColor" | "petBind" | "magicLevel" | "magicApart" | "magicRepair" | "magicRefine" | "magicSkill" | "magicMove" | "magicReset" | "magicRank" | WingGuide;
+export type WingGuide = "wingJoin" | "wingRoll" | "wingBind" | "wingHole" | "wingStar" | "featherUp" | "featherSet" | "featherMix";
 export interface Craft {
   readonly recipes: readonly Recipe[];
   readonly gems: Readonly<Record<string, GemRow>>;
@@ -18,6 +20,9 @@ export interface Craft {
   readonly pet: Readonly<Record<string, PetRow>>;
   readonly magic: Readonly<Record<string, MagicRow>>;
   readonly charges: Readonly<Record<string, readonly Charge[]>>;
+  readonly wings: Readonly<Record<string, WingRow>>;
+  readonly feathers: Readonly<Record<string, FeatherRow>>;
+  readonly formulas: Readonly<Record<string, FormulaRow>>;
   readonly guides: Readonly<Record<GuideName, string>>;
 }
 
