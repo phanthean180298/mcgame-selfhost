@@ -8,7 +8,7 @@ Work goes on in the thread "Hoàn thiện game và đẩy lên git". This was th
 - Cause: `buildPlayerParticipant` in `internal/application/combat/encounter.go` added the bonuses to the character in the cache, which every part of the server shares. Each fight since signing in added them once more. Test160 signed in at 17:52 and had begun 33 fights when Phan wrote: 10 + 33 x 10 = 340.
 - It was not only the window. From the second fight on, the fight itself used the grown numbers, so damage given and damage held off were both too high. Numbers of fights from the running server, such as the lag or balance checks of today, may be wrong for this reason.
 - Signing out removes these four. The five attributes (strength and so on) from gear and features were added to the stored attributes in the same way, and those are **saved**.
-- Repair: the fight works on a copy. Test `fight_keeps_stats_test.go` failed before (20 in the second fight) and passes now. The server needs a build and a restart.
+- Repair: the fight works on a copy. The code is in `e24860ce` (committed together with the work on monsters), the test in `eb9707f3`. Test `fight_keeps_stats_test.go` failed before (20 in the second fight) and passes now. The server needs a build and a restart.
 - Test160 has no gear with attributes, so its saved numbers are clean.
 
 **Saved numbers still wrong in the database (nothing changed by this thread):**
@@ -54,4 +54,4 @@ Waits for Phan: the plan for trying the workshop on the real server (new charact
 
 ## Uncommitted files
 
-None of this thread. `encounter.go` still has lines of the thread on monsters (`WildCreatureStats`).
+None of this thread.
