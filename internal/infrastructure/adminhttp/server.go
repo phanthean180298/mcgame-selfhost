@@ -77,6 +77,12 @@ type PetProvider interface {
 	Delete(ctx context.Context, id int64) error
 }
 
+type StatService interface {
+	ApplyCharacterElementState(ctx context.Context, char *character.Character)
+	ApplyCharacterMakerSetState(ctx context.Context, char *character.Character)
+	AggregateEquipmentStats(ctx context.Context, charID int64) character.EquipmentStatBonuses
+}
+
 type PlayerDataSaver interface {
 	SavePlayer(ctx context.Context, charID int64) error
 }
@@ -124,6 +130,7 @@ type Server struct {
 	statFeatureStore      StatFeatureStore
 	relationshipStore     RelationshipStore
 	activityService       *appactivity.StartedActivityService
+	stats                 StatService
 	server                *http.Server
 }
 

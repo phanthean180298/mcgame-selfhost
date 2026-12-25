@@ -202,12 +202,26 @@ func (s *Server) pushUPPToConnection(conn *rtmp.Connection, char *character.Char
 	if conn == nil || char == nil {
 		return
 	}
-	payload := character.BuildUPPPayload(char)
-	if err := conn.SendCallback("onUPP", payload); err != nil {
+	if err := conn.SendCallback("onUPP", s.uppPayload(char)); err != nil {
 		s.logger.Warn("admin action: failed to push onUPP",
 			zap.Int64("character_id", char.ID),
 			zap.Error(err))
 	}
+}
+
+func (s *Server) SetStatService(stats StatService) {
+	s.stats = stats
+}
+
+func (s *Server) uppPayload(char *character.Character) map[string]interface{} {
+	if s.stats == nil {
+		return character.BuildUPPPayload(char)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	s.stats.ApplyCharacterElementState(ctx, char)
+	s.stats.ApplyCharacterMakerSetState(ctx, char)
+	return character.BuildUPPPayloadWithEquipment(char, s.stats.AggregateEquipmentStats(ctx, char.ID))
 }
 
 func (s *Server) saveAndFlush(parent context.Context, charID int64) {

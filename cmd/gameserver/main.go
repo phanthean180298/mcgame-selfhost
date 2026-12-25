@@ -1038,6 +1038,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	adminServer.SetHealth(startMonitoring(ctx, gameDb, redisClient, centerService, playerCache, rtmpServer, log))
 	adminServer.SetAccountTools(accountRepo, rtmpServer, playerLogs)
 	adminServer.SetMailSender(mailService)
+	adminServer.SetStatService(itemService)
 	adminServer.SetChatTools(moderationService, supportService)
 	adminErr := make(chan error, 1)
 	go func() {
