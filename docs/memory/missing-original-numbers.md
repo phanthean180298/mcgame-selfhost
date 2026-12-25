@@ -66,3 +66,47 @@ Cách đọc do dự án chọn: Trúng Độc 2774 đến 2776 ("mỗi lượt 
 ## 5. Khác bản gốc theo lời Phan, giữ nguyên
 
 Giờ boss, tỉ lệ chế đồ, quy tắc trang bị (thời trang vĩnh viễn, không mất độ bền, phân giải thấp hơn một cấp), 20 trang túi và kho, 40 ô túi pet, pet luôn trung thành 100 và thọ mệnh đầy, bản đồ kho báu mở tại chỗ, khóa pet, phản kích trả cả ma pháp và liên kích được, bỏ điểm thưởng (điểm cũ của nhân vật vẫn còn trong dữ liệu).
+
+## 6. Các bảng làm trong client-web, 25 và 26/12
+
+Số dưới đây là của máy chủ tự đặt vì chưa tìm được nguồn. Tính năng vẫn chạy với số này, chờ Phan quyết.
+
+| Phần | Số đang dùng, chưa có nguồn |
+| --- | --- |
+| Ma Pháp Bí Trận | bạo kích 10%, nhân đôi kinh nghiệm; cần chuyển sinh, mà chuyển sinh chưa làm |
+| Kỳ Thạch | rương 3%, mìn 5%, số lần đổi màu mỗi vòng |
+| Tula | HP, sát thương, tốc độ đi của lính và tháp (`tula/field.go`) |
+| Tiêu trừ khoái lạc | 1 điểm mỗi quái nhân độ dài chuỗi, 12% ra dấu đặc biệt |
+| Đại Tiêu Trừ | 5 điểm mỗi viên |
+| Mạo Hiểm Bí Cảnh | tỉ lệ rương đều nhau, 10 điểm mỗi ô, 2.000 ngân phiếu, exp 0,2, 10/2 lượt xúc xắc mỗi ngày, cứu 5 vàng mỗi phút, "lượng lớn" lấy 300 |
+| Lễ hội | exp gấp 2, 2.000 ngân phiếu, exp 0,2 mỗi ô |
+| Đại Tiệc | trò chơi trả exp theo điểm, thay cho quà hạng chưa rõ |
+| Kiếp Nạn Vô Ưu | quà và cấp quái (130 + 2 mỗi tầng) |
+| Kỳ Linh | trị cao nhất, tỉ lệ 2% ra dòng đầy (`spirit_forge.go`); nhận đồ cấp 150, bản gốc chỉ nhận trên 150 |
+| Mật Bảo | tỉ lệ sao 70/25/5, 60 lần chế mỗi ngày |
+| Hồn pet thật | tỉ lệ 10%/20%, 60 đá, 5 lượt miễn phí mỗi ngày |
+| Linh thạch pet | mọi kỹ năng có tỉ lệ như nhau |
+| Bay | cần cấp 50 |
+| Lễ đường | mở một giờ |
+| Treo thưởng | màu của nhiệm vụ ngày, tỉ lệ của cờ thường |
+
+## 7. Để trống hoặc chưa mở
+
+| Phần | Còn thiếu gì |
+| --- | --- |
+| Thăng cấp cánh | lệnh `newWingAdvanced`: exp cần mỗi cấp, % cộng mỗi cấp, tỉ lệ x2, x5, x10 của Linh Phiến Bạo Kích Phù. Đã biết: 1 Linh Vũ (3627) cho 10 exp, cao nhất cấp 10, cánh khóa màu tím trở lên |
+| Hôn nhân | "Nhân khí", cột "Vật phẩm", giá chỗ đầu danh sách; ly hôn (thẻ 122) |
+| Kết bái, tìm nhóm (GroupRecruit), liên hệ GM | máy chủ chưa có |
+| Đạo Sư (nhiệm vụ gia tộc), Quản lý Chuyển Dịch Bang Hội | nút dịch vụ của NPC, máy chủ chưa có |
+| Phúc lợi, quà ngày, hàng giảm giá, quà điểm danh liên tục, sự kiện nạp và tiêu vàng | bảng quà |
+| Kính Hỷ | ngày và hình quà |
+| Shop đổi điểm 8 và 9 | nguồn điểm |
+| Điểm thời thượng của Tủ đồ, "điểm thưởng" của Lễ hội | nguồn điểm |
+| Phụ bản 16 (Thám Hiểm) | bảng quà để tự động hoàn thành |
+| Quà hạng của Đại Tiêu Trừ (6637 đến 6642) và Đại Tiệc | chưa phát |
+| Túi 5298 đến 5302, rương 5211 đến 5214, túi đá pet 6028, 6667, 4597, 5916, 5917, 5865, 6671, 5863, 4998 | chưa mở được |
+| Mê Trận | sự kiện Giảm Giá Tinh Phẩm, Khai Mở Bảo Rương |
+| Chiến Trường Dũng Sĩ | hạng và điểm tuần trước |
+| Pet | thiết lập kỹ năng cho từng pet, xem lại trận Đấu Pet, điểm mỗi trận đơn |
+| Pha Lê Cực Hạn | đặt lại vào 24:00 Chủ nhật |
+| 17 quái Sổ Tay Ma Thú (loại 12) | `grow_base` trong dữ liệu là 2,5, bản gốc 1,00 |

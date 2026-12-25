@@ -485,3 +485,6 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 ### Lệnh không có câu trả lời
 
 Hàm của máy chủ trả về `nil, nil` thì không gửi câu trả lời nào. Gọi bằng `ask` sẽ chờ 6 giây rồi báo "Máy chủ chưa trả lời" dù việc đã xong. Với các lệnh đó dùng `session.askQuiet` (im lặng 2 giây là xong, bị từ chối thì báo ngay) hoặc `sendOnly`. Ngày 26/12 đã rà hết: danh sách bạn, sư đồ, gửi thư, Năng Lượng Tự Nhiên, ký bù, Sổ Tay Ma Thú, chiêu của tinh linh, bang hội.
+
+## Phím tắt và hướng dẫn giao diện (26/12)
+Phím theo đúng bảng HelpPanel của bản gốc (`main.ts`, `ui/keys.ts`). Thiếu O vì túi tiện dụng đã bỏ, và CapsLock. "G.diện" trong Trợ giúp mở `ui/uiHelp.ts`: đánh số từng phần của màn hình; đổi tên lớp hoặc `aria-label` của một thanh thì sửa danh sách `PARTS`. NPC loại 6 mở kỹ năng, loại 14 mở đố vui (`Conversation.doors`).
