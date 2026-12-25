@@ -189,7 +189,7 @@ Phan chọn mẫu 1. Thêm 12 ảnh: Nấm Xanh đủ 20 hình, A Vũ đủ 3 h�
 - **Tư thế:** một ảnh chứa cả bảng 10 tư thế giữ mặt và màu đồng nhất hơn vẽ từng hình. Khớp khung gốc, co giãn dưới 10%.
 - **Màu:** 5 màu nấm trong game đều ra từ một bộ hình, xoay màu như bản gốc.
 - **Bản đồ:** 9 ô chồng mép, ghép ra 3840 × 2560, gấp 1,6 lần gốc. Vùng đi được khớp bằng mắt trên cả bản đồ.
-- **Dung lượng:** nền máy tính 2,07 MB (gốc 0,73), điện thoại 0,89 MB (gốc 0,73). Nấm bản máy tính 100 KB (đang dùng 149).
+- **Dung lượng:** Phan chỉ duyệt khi không nặng hơn bản cũ. Nén AVIF, tính cả lớp che: máy tính 730 KB, điện thoại 662 KB, bản cũ 749 KB. Không cần vẽ lại. Khi chạy, nền 3840 × 2560 chiếm khoảng 39 MB bộ nhớ hình, bản cũ 15 MB; bản điện thoại giữ 15 MB. Nấm bản máy tính 100 KB (đang dùng 149).
 - **Còn lại:** hai cảnh thử là cảnh dựng, chưa chạy trong client-web.
 
 ## Claude vẫn tự làm
