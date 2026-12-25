@@ -14,7 +14,7 @@ const GROUND_QUALITIES = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
 const SIZES = [{ screen: "may-tinh", dots: FINER }, { screen: "dien-thoai", dots: 1 }];
 const start = promisify(execFile);
 const GATE = "SITEM_SPAWN";
-const FRONT = 2;
+const BEHIND = 0;
 interface Thing { readonly id: number; readonly x: number; readonly y: number; readonly layer: number; readonly sheet?: string }
 interface MapFile { readonly width: number; readonly height: number; readonly ground?: readonly [number, number]; readonly things: readonly Thing[] }
 interface Cover { readonly k: string; readonly x: number; readonly y: number; readonly w: number; readonly h: number }
@@ -106,7 +106,7 @@ async function joinAll({ urls, columns, lines, tile, size }: any): Promise<any> 
 export async function cutCovers(work: Work): Promise<void> {
   const map = mapOf(work);
   const covers = map.things.flatMap((thing) => {
-    if (thing.layer !== FRONT || !thing.sheet || thing.sheet.includes(GATE)) return [];
+    if (thing.layer === BEHIND || !thing.sheet || thing.sheet.includes(GATE)) return [];
     const about = readJson<any>(oldFile(`sheets/${thing.sheet}.json`));
     const [[place]] = about.frames;
     const [, left, top, width, height] = about.pictures[place[0]];
@@ -183,7 +183,7 @@ async function coverAll({ ground, covers, walk, wide, size, finer }: any): Promi
 export async function lightenGround(work: Work): Promise<void> {
   const map = mapOf(work);
   const covers = readJson<readonly Cover[]>(work.at("ban-do", "che.json"));
-  const sheets = new Set(map.things.filter(({ layer, sheet }) => layer === FRONT && sheet && !sheet.includes(GATE)).map(({ sheet }) => sheet!));
+  const sheets = new Set(map.things.filter(({ layer, sheet }) => layer !== BEHIND && sheet && !sheet.includes(GATE)).map(({ sheet }) => sheet!));
   const limit = sizeOf(oldFile(`maps/${work.map}.jpg`)) + [...sheets].reduce((sum, sheet) => sum + sizeOf(oldFile(`sheets/${sheet}.0.webp`)), 0);
   const made = await Promise.all(SIZES.map(async ({ screen, dots }) => {
     let sum = 0;
@@ -205,7 +205,7 @@ export async function lightenGround(work: Work): Promise<void> {
     return out;
   }));
   const spare = work.at("ban-do/nhe", `${work.map}-du-phong.webp`);
-  for (const quality of [75, 70, 65, 60, 55, 50, 45, 40]) {
+  for (const quality of [75, 70, 65, 60, 55, 50, 45, 40, 35, 30, 25, 20]) {
     execFileSync("cwebp", ["-quiet", "-m", "6", "-sharp_yuv", "-q", String(quality), work.at("tam", "nen-dien-thoai.png"), "-o", spare]);
     if (sizeOf(spare) <= limit) break;
   }

@@ -45,7 +45,7 @@ Tools: `node .agents/skills/redraw-map/scripts/run.mjs <map> <step>`; without a 
 - `tiles` cuts overlapping tiles (9 for a map of 2400 x 1600, 12 for 2500 x 1800) and writes `loi/o.txt`. Replace its `???` with what this map really has and its real colours.
 - Draw ONE tile first, the one with most in it. Style picture: an approved tile, `~/Documents/mcgame-art/thu-ai/ra/o-00.png`. When it is good, draw the others with it as style: `draw o-0-1=ra/o-1-1.png ...`.
 - `join`: a difference of up to 10 along a seam is good. Look at higher ones; draw that tile again if a thing is cut in two.
-- `covers`: look at `xem/che.png` (leaves whole, nothing foreign at the edges) and `xem/vung-di.jpg` (the pink line of the walkable area follows paths, water and walls all over the map). A cover that moves in the original is reported, because only its first picture is used.
+- `covers`: takes every thing with a layer above 0 (the client draws layers 1 and 2 over people); look at `xem/che.png` (leaves whole, nothing foreign at the edges) and `xem/vung-di.jpg` (the pink line of the walkable area follows paths, water and walls all over the map). A cover that moves in the original is reported, because only its first picture is used.
 - `light`: AVIF for both screens, WebP as a spare. `bad squares` must be 0.
 
 ### 6. Approval
