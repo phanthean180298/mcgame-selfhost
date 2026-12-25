@@ -36,7 +36,6 @@ var (
 	wingMaxHoles         = [5]int{4, 4, 4, 6, 10}
 	wingPrefixItemCounts = map[int]int{3: 5, 4: 15}
 	wingJoinRates        = [4]int{100, 80, 50, 30}
-	wingStarRates        = [11]int{100, 100, 100, 90, 80, 70, 60, 50, 30, 30, 30}
 	wingSeniorRates      = map[int][]int{
 		2: {50, 53, 58, 65, 74, 85, 100},
 		3: {30, 33, 36, 40, 44, 49, 54, 60, 66, 73, 81, 90, 100},
@@ -77,10 +76,7 @@ func WingCanChangeBind(it *item.Item) bool {
 }
 
 func WingStarRate(star, count int) int {
-	if star < 0 || star >= WingStarMax {
-		return 0
-	}
-	return min(100, wingStarRates[star+1]*count/5)
+	return StarRate(star, count, false)
 }
 
 func WingHasFeathers(it *item.Item) bool {

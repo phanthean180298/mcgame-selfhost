@@ -157,15 +157,11 @@ func (h *Handler) AddWingStar(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	if err != nil || material == nil || material.TemplateID != appitem.WingStarItemID || material.SlotType != domainitem.SlotTypeBag {
 		return nil, nil
 	}
-	star, used, won := wing.StarLevel, 0, false
+	star, used, won, lucky := wing.StarLevel, 0, false, h.hasStarLuck(ctx, characterID)
 	for used+stones <= material.StackCount && star < appitem.WingStarMax {
 		used += stones
-		won = rand.Intn(100) < appitem.WingStarRate(star, stones)
-		if won {
-			star++
-		} else if star >= 8 {
-			star = 0
-		}
+		won = rand.Intn(100) < appitem.StarRate(star, stones, lucky)
+		star = appitem.StarAfterTry(star, won)
 		if target == 0 || star >= target || star == 0 {
 			break
 		}

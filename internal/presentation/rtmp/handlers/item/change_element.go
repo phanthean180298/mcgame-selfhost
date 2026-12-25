@@ -1,11 +1,10 @@
 // Open-sourced by BaoLT
 
-// Equipment element change handlers implement the changeElement preview-confirm flow.
+// New element (changeElement, sureChangeElement) for bound gear: one material of level 5 or more and 30000 silver.
 package item
 
 import (
 	"math/rand"
-	"strconv"
 
 	domainitem "mcgame-server/internal/domain/item"
 	"mcgame-server/internal/infrastructure/rtmp"
@@ -14,7 +13,10 @@ import (
 	"go.uber.org/zap"
 )
 
-const changeElementMoneyCost int64 = 30000
+const (
+	changeElementMoneyCost     int64 = 30000
+	changeElementMaterialLevel       = 5
+)
 
 type pendingChangeElement struct {
 	equipmentID int64
@@ -60,160 +62,69 @@ func (h *Handler) clearPendingChangeElement(characterID int64) {
 	h.setPendingChangeElement(characterID, nil)
 }
 
+func (h *Handler) refineMaterial(ctx *rtmp.RPCContext, characterID, idx int64, rawTemp interface{}, templateID int) *domainitem.Item {
+	temp, _ := parseFlexibleBool(rawTemp)
+	it := h.featherItem(ctx, characterID, craftMaterialRef{idx: idx, tempBagFlag: temp})
+	if it == nil || templateID <= 0 || it.TemplateID != templateID || craftMaterialLevel(h.gameData, it) < changeElementMaterialLevel {
+		return nil
+	}
+	return it
+}
+
 func (h *Handler) ChangeElement(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
+	characterID, n, err := wingCaller(ctx, args, 2)
+	if err != nil {
+		return nil, err
+	}
 	if len(args) < 3 {
 		return nil, pkgerrors.ErrInvalidArgs
 	}
-
-	equipmentID, ok := parseFlexibleInt64(args[0])
-	if !ok {
-		return nil, pkgerrors.ErrInvalidArgs
-	}
-	materialIdx, ok := parseFlexibleInt64(args[1])
-	if !ok {
-		return nil, pkgerrors.ErrInvalidArgs
-	}
-	tempBagFlag, _ := parseFlexibleBool(args[2])
-
-	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
-	if err != nil {
-		return nil, pkgerrors.ErrUnauthorized
-	}
-
 	fail := map[string]interface{}{"f": false}
-
-	char, err := h.charService.GetByID(ctx.Context, characterID)
-	if err != nil || char == nil {
+	gear, tpl := h.carriedGear(ctx, characterID, n[0])
+	if gear == nil || !gear.IsBound {
 		return fail, nil
 	}
-	if !charHasMoney(char, changeElementMoneyCost) {
+	material := h.refineMaterial(ctx, characterID, n[1], args[2], int(tpl.RequireItem1))
+	if material == nil || !h.payForGear(ctx, characterID, changeElementMoneyCost, []gearMaterial{{item: material, count: 1}}) {
 		return fail, nil
 	}
-
-	equipment, err := h.itemService.GetItemByID(ctx.Context, characterID, equipmentID)
-	if err != nil || equipment == nil || equipment.ItemType != domainitem.ItemTypeEquipment {
-		return fail, nil
-	}
-
-	equipTpl := h.itemService.GetEquipmentTemplate(equipment.TemplateID)
-	if equipTpl == nil {
-		return fail, nil
-	}
-
-	requiredMaterialTID := int(equipTpl.RequireItem1)
-	if requiredMaterialTID <= 0 {
-		return fail, nil
-	}
-
-	materialRef := craftMaterialRef{idx: materialIdx, tempBagFlag: tempBagFlag}
-	materialItem, err := h.getCraftMaterialItem(ctx, characterID, materialRef)
-	if err != nil || materialItem == nil {
-		return fail, nil
-	}
-	if materialItem.TemplateID != requiredMaterialTID {
-		return fail, nil
-	}
-
-	currentElement := changeSoulPropertyInt(equipment.Properties["element"])
-	newElement := changeElementRoll(currentElement)
-
-	consumedItem, deleted, consumeErr := h.itemService.ConsumeItemStack(ctx.Context, characterID, materialItem.ID, 1)
-	if consumeErr != nil {
-		return rtmp.ErrorToResponse(consumeErr), nil
-	}
-	if deleted {
-		ctx.Connection.SendCallback("onDelCharactorSlot", float64(consumedItem.ID), float64(consumedItem.CalculateSID()))
-	} else {
-		ctx.Connection.SendCallback("onAddCharactorSlot", h.itemDTO(consumedItem))
-	}
-
-	charDeductMoney(char, changeElementMoneyCost)
-	if err := h.charService.Update(ctx.Context, char); err != nil {
-		return rtmp.ErrorToResponse(err), nil
-	}
-	ctx.Connection.SendCallback("onUPP", charMoneyUpdatePayload(char))
-
-	h.setPendingChangeElement(characterID, &pendingChangeElement{
-		equipmentID: equipmentID,
-		newElement:  newElement,
-	})
-
-	remainingStack := 0
-	if !deleted {
-		remainingStack = consumedItem.StackCount
-	}
-
-	h.logger.Info("ChangeElement: preview generated",
-		zap.Uint32("conn_id", ctx.ConnID),
-		zap.Int64("character_id", characterID),
-		zap.Int64("equipment_id", equipmentID),
-		zap.Int("current_element", currentElement),
-		zap.Int("new_element", newElement))
-
+	current := changeSoulPropertyInt(gear.Properties["element"])
+	element := changeElementRoll(current)
+	h.setPendingChangeElement(characterID, &pendingChangeElement{equipmentID: gear.ID, newElement: element})
+	h.logger.Info("ChangeElement: offer made", zap.Int64("character_id", characterID), zap.Int64("equipment_id", gear.ID), zap.Int("old", current), zap.Int("new", element))
 	return map[string]interface{}{
-		"f":  true,
-		"ii": float64(materialItem.ID),
-		"n":  float64(remainingStack),
-		"e":  newElement,
-		"b":  currentElement,
-		"ei": newElement,
+		"f": true, "ii": float64(material.ID), "n": float64(h.stackLeft(ctx, characterID, material.ID)),
+		"e": element, "b": current, "ei": element,
 	}, nil
 }
 
+func (h *Handler) stackLeft(ctx *rtmp.RPCContext, characterID, itemID int64) int {
+	it, err := h.itemService.GetItemByID(ctx.Context, characterID, itemID)
+	if err != nil || it == nil {
+		return 0
+	}
+	return it.StackCount
+}
+
 func (h *Handler) SureChangeElement(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	if len(args) < 1 {
-		return nil, pkgerrors.ErrInvalidArgs
-	}
-
-	decision, ok := parseFlexibleInt64(args[0])
-	if !ok {
-		return nil, pkgerrors.ErrInvalidArgs
-	}
-
-	characterID, err := strconv.ParseInt(ctx.CharacterID, 10, 64)
+	characterID, decision, err := wingCaller(ctx, args, 1)
 	if err != nil {
-		return nil, pkgerrors.ErrUnauthorized
+		return nil, err
 	}
-
+	refused := map[string]interface{}{"f": "false"}
 	pending, ok := h.getPendingChangeElement(characterID)
-	if !ok {
-		return map[string]interface{}{"f": "false"}, nil
-	}
-
 	h.clearPendingChangeElement(characterID)
-
-	if decision <= 0 {
-		h.logger.Info("SureChangeElement: rejected",
-			zap.Uint32("conn_id", ctx.ConnID),
-			zap.Int64("character_id", characterID),
-			zap.Int64("equipment_id", pending.equipmentID))
-		return map[string]interface{}{"f": "false"}, nil
+	if !ok || decision[0] <= 0 {
+		return refused, nil
 	}
-
-	updatedEquipment, updateErr := h.itemService.UpdateEquipmentElement(ctx.Context, pending.equipmentID, pending.newElement)
-	if updateErr != nil {
-		return map[string]interface{}{"f": "false"}, nil
+	gear, _ := h.carriedGear(ctx, characterID, pending.equipmentID)
+	if gear == nil {
+		return refused, nil
 	}
-
-	ctx.Connection.SendCallback("onAddCharactorSlot", h.itemDTO(updatedEquipment))
-
-	if updatedEquipment.IsEquipped() {
-		if updatedChar, charErr := h.charService.GetByID(ctx.Context, characterID); charErr == nil && updatedChar != nil {
-			h.itemService.ApplyCharacterElementState(ctx.Context, updatedChar)
-			h.sendCharacterElementUpdate(ctx, updatedChar)
-			ctx.Connection.SendCallback("onInitViewProp", h.getCharacterViewProps(ctx.Context, updatedChar))
-		}
-		ctx.Connection.SendCallback("onEquipActiveList", h.itemService.BuildEquipActiveList(ctx.Context, characterID))
+	changed := copyWing(gear)
+	changed.Properties["element"] = pending.newElement
+	if _, ok := h.storeGear(ctx, characterID, changed); !ok {
+		return refused, nil
 	}
-
-	h.logger.Info("SureChangeElement: accepted",
-		zap.Uint32("conn_id", ctx.ConnID),
-		zap.Int64("character_id", characterID),
-		zap.Int64("equipment_id", pending.equipmentID),
-		zap.Int("new_element", pending.newElement))
-
-	return map[string]interface{}{
-		"f": "true",
-		"e": pending.newElement,
-	}, nil
+	return map[string]interface{}{"f": "true", "e": pending.newElement}, nil
 }

@@ -13,6 +13,8 @@ import (
 	"go.uber.org/zap"
 )
 
+const changeNameMaterialLevel = 4
+
 func (h *Handler) ChangeName(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
 	if len(args) < 3 {
 		return nil, pkgerrors.ErrInvalidArgs
@@ -46,6 +48,11 @@ func (h *Handler) ChangeName(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		return nil, pkgerrors.ErrUnauthorized
 	}
 
+	material := h.featherItem(ctx, characterID, craftMaterialRef{idx: materialRef, tempBagFlag: tempBagFlag})
+	if gear, _ := h.carriedGear(ctx, characterID, equipmentID); gear == nil || material == nil || craftMaterialLevel(h.gameData, material) < changeNameMaterialLevel {
+		return map[string]interface{}{"f": false}, nil
+	}
+
 	result, err := h.itemService.ChangeEquipmentMaker(ctx.Context, characterID, equipmentID, materialRef, tempBagFlag)
 	if err != nil {
 		if errors.Is(err, pkgerrors.ErrInvalidInput) || errors.Is(err, pkgerrors.ErrItemNotFound) || errors.Is(err, pkgerrors.ErrItemNotOwned) {
@@ -67,7 +74,7 @@ func (h *Handler) ChangeName(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		ctx.Connection.SendCallback("onAddCharactorSlot", h.itemDTO(result.ConsumedItem))
 	}
 	ctx.Connection.SendCallback("onAddCharactorSlot", h.itemDTO(result.Equipment))
-	ctx.Connection.SendCallback("onUPP", map[string]interface{}{"money": result.NewMoney})
+	ctx.Connection.SendCallback("onUPP", charMoneyUpdatePayload(result.Character))
 
 	if result.Equipment.IsEquipped() {
 		if ch, chErr := h.charService.GetByID(ctx.Context, characterID); chErr == nil && ch != nil {
@@ -80,8 +87,7 @@ func (h *Handler) ChangeName(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		zap.Int64("character_id", characterID),
 		zap.Int64("equipment_id", equipmentID),
 		zap.String("maker", result.Equipment.Properties["maker"].(string)),
-		zap.Int("remaining_material", result.RemainingMaterialCount),
-		zap.Int64("new_money", result.NewMoney))
+		zap.Int("remaining_material", result.RemainingMaterialCount))
 
 	return map[string]interface{}{
 		"f":  true,

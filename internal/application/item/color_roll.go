@@ -63,6 +63,7 @@ func (s *Service) saveEquipment(ctx context.Context, charID int64, changed *item
 	}
 	it.TemplateID, it.ColorCode = changed.TemplateID, changed.ColorCode
 	it.StarLevel, it.IsBound = changed.StarLevel, changed.IsBound
+	it.Durability, it.MaxDurability = changed.Durability, changed.MaxDurability
 	it.Properties = changed.Properties
 	if it.IsBound {
 		it.Properties["binded"] = "1"

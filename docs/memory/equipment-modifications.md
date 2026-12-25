@@ -1,5 +1,24 @@
 # Equipment Modifications
 
+## Rules since 25 Dec 2026 (replaces the older notes below where they differ)
+
+Source: `Language.EQUIPTFUNCPANEL_S` (S37 to S101). The handlers share `handlers/item/gear.go`; the rules are in `application/item/refine.go`. Every call takes gear from the bag or worn, never from the bank; wings and magic weapons are refused. Silver and materials are taken before the roll, nothing is taken on a refusal, and worn gear refreshes stats at once.
+
+| Call | Needs | Result |
+| --- | --- | --- |
+| `changeLevel` | bound, purple or better, three materials of one level, `reqLevel² × 10` silver of the next item | same item id and place; gems, holes, signature and stars stay. Level 4: purple, star -1. Level 5: best purple, orange keeps its quality. Level 6 (item level 61 up): orange, best orange stays. Worn gear is refused when the player cannot wear the next level |
+| `changePrefix` | bound, purple or better, level 5 or 6 | paid at the offer; level 5 costs one star, level 6 none; `sureChangePrefix` puts on exactly what was shown |
+| `changeSoul` | bound, best purple or better, a template with a soul | a part change never lowers the value |
+| `changeElement`, `changeBind` | bound, one material of level 5 or 6, 30000 silver | bind values go from 0 to `BindPropNum × quality factor` |
+| `changeName` | bound, purple or better, one level 4 material or better | 10000 silver of the chosen kind |
+| `starOne`, `starAll` | star stones | the rate is that of the star aimed at (`EQUIPT_STAR_SUCCESS[star + 1]`); buff 3263 uses the luckier table of the client; a bound stone binds the gear |
+| `jewelSet`, `jewelDel` | | a bound gem binds the gear; removal costs 20% of the gem price in gold and needs a free bag place |
+| `equResolve` | green or better, in the bag | recipe materials, bound: plain ones, or level 4 from the best purple up |
+
+`equipOn` changes places with the worn item, so a full bag does not stop it; gear in the bank cannot be worn.
+
+Not in the old code: durability never goes down (`ReduceDurability` has no caller), so repairs are never needed.
+
 ## Change Soul Modes (Full vs Partial)
 
 Research: `docs/research/2026-04-03_01_CHANGE_SOUL_FEATURE_RESEARCH.md`

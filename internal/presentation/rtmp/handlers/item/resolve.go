@@ -1,18 +1,26 @@
 // Open-sourced by BaoLT
 
 // Equipment disassemble (phân giải) handler.
-// Destroys equipment and returns crafting materials (all bound).
+// Green or better gear in the bag turns into the materials of its recipe, all bound: plain ones,
+// or level 4 ones for the best purple and everything above it.
 package item
 
 import (
 	"strconv"
 
 	domainitem "mcgame-server/internal/domain/item"
+	domainmw "mcgame-server/internal/domain/magicweapon"
 	"mcgame-server/internal/infrastructure/rtmp"
 	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
 	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
+)
+
+const (
+	resolveLowestColor       = 2
+	resolveBestPurple        = 20
+	resolveBestMaterialColor = 3
 )
 
 func (h *Handler) EquResolve(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -47,34 +55,20 @@ func (h *Handler) EquResolve(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		return nil, nil
 	}
 
-	if equipment.ColorCode < 1 {
-		return nil, nil
-	}
-
-	if equipment.IsEquipped() {
+	if changePrefixCurrentColorCode(equipment) < resolveLowestColor || equipment.SlotType != domainitem.SlotTypeBag || h.itemService.IsWing(equipment) {
 		return nil, nil
 	}
 
 	equipTpl := h.itemService.GetEquipmentTemplate(equipment.TemplateID)
-	if equipTpl == nil {
+	if equipTpl == nil || domainmw.IsMWTemplate(equipTpl) {
 		return nil, nil
 	}
 
 	oldSID := equipment.CalculateSID()
 
-	preNameType := domainitem.ResolveEquipmentPrefixType(
-		equipment.Properties["preNameType"],
-		equipment.ColorCode,
-	)
-	materialColor := equipment.ColorCode
-	if preNameType != 5 {
-		materialColor = equipment.ColorCode - 1
-	}
-	if materialColor < 0 {
-		materialColor = 0
-	}
-	if materialColor > 5 {
-		materialColor = 5
+	materialColor := 0
+	if gearQuality(equipment) >= resolveBestPurple {
+		materialColor = resolveBestMaterialColor
 	}
 
 	materials := []struct {
@@ -85,6 +79,19 @@ func (h *Handler) EquResolve(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		{int(equipTpl.RequireItem2), int(equipTpl.RequireNum2)},
 		{int(equipTpl.RequireItem3), int(equipTpl.RequireNum3)},
 	}
+
+	free, err := h.itemService.GetBagRemainingSlots(ctx.Context, characterID)
+	if err != nil || free+1 < len(materials) {
+		_ = ctx.Connection.SendCallback("onMidNote", "Túi đồ đã đầy.")
+		return nil, nil
+	}
+
+	if _, err := h.itemService.DropItem(ctx.Context, characterID, equipmentID); err != nil {
+		h.logger.Error("EquResolve: failed to delete equipment", zap.Error(err))
+		return nil, nil
+	}
+
+	ctx.Connection.SendCallback("onDelCharactorSlot", float64(equipmentID), float64(oldSID))
 
 	for _, mat := range materials {
 		if mat.templateID <= 0 || mat.num <= 0 {
@@ -99,13 +106,6 @@ func (h *Handler) EquResolve(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		}
 		ctx.Connection.SendCallback("onAddCharactorSlot", h.itemDTO(addedItem))
 	}
-
-	if _, err := h.itemService.DropItem(ctx.Context, characterID, equipmentID); err != nil {
-		h.logger.Error("EquResolve: failed to delete equipment", zap.Error(err))
-		return nil, nil
-	}
-
-	ctx.Connection.SendCallback("onDelCharactorSlot", float64(equipmentID), float64(oldSID))
 
 	h.logger.Info("EquResolve: equipment disassembled",
 		zap.Uint32("conn_id", ctx.ConnID),

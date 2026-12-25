@@ -1,10 +1,12 @@
 // Rules for putting an item into a slot. Each kind of equipment has one slot, numbered by the
 // position in its template; level and profession come from the template too. Items go in and out of
 // worn slots only through EquipItem and UnequipItem, which keep skills and stats in step.
+// The item taken off goes to the place the new one came from, so a full bag does not stop the change.
 package item
 
 import (
 	"context"
+	"errors"
 	"slices"
 
 	"mcgame-server/internal/domain/item"
@@ -14,6 +16,7 @@ import (
 const (
 	lastWearPosition = 22
 	lastTempBagIndex = 299
+	swapParkingSlot  = -1
 )
 
 func (s *Service) wearSlot(ctx context.Context, charID int64, it *item.Item) (item.EquipSlot, error) {
@@ -39,6 +42,26 @@ func (s *Service) wearSlot(ctx context.Context, charID int64, it *item.Item) (it
 		return 0, pkgerrors.ErrCannotEquip
 	}
 	return slot, nil
+}
+
+func (s *Service) swapWorn(ctx context.Context, it, worn *item.Item, equipSlot int) error {
+	bagSlot := it.SlotIndex
+	if worn == nil {
+		return s.itemRepo.MoveItem(ctx, it.ID, item.SlotTypeEquipped, equipSlot)
+	}
+	if err := s.itemRepo.MoveItem(ctx, it.ID, item.SlotTypeBag, swapParkingSlot); err != nil {
+		return err
+	}
+	if err := s.itemRepo.MoveItem(ctx, worn.ID, item.SlotTypeBag, bagSlot); err != nil {
+		return errors.Join(err, s.itemRepo.MoveItem(ctx, it.ID, item.SlotTypeBag, bagSlot))
+	}
+	if err := s.itemRepo.MoveItem(ctx, it.ID, item.SlotTypeEquipped, equipSlot); err != nil {
+		return errors.Join(err,
+			s.itemRepo.MoveItem(ctx, worn.ID, item.SlotTypeEquipped, equipSlot),
+			s.itemRepo.MoveItem(ctx, it.ID, item.SlotTypeBag, bagSlot))
+	}
+	worn.SlotType, worn.SlotIndex = item.SlotTypeBag, bagSlot
+	return nil
 }
 
 func isWornSlot(slotType item.SlotType) bool {

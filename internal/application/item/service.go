@@ -677,6 +677,10 @@ func (s *Service) EquipItem(ctx context.Context, charID int64, itemID int64, equ
 		return nil, pkgerrors.ErrCannotEquip
 	}
 
+	if it.SlotType != item.SlotTypeBag {
+		return nil, pkgerrors.ErrInvalidSlot
+	}
+
 	if it.IsBroken() {
 		return nil, pkgerrors.ErrItemBroken
 	}
@@ -695,21 +699,7 @@ func (s *Service) EquipItem(ctx context.Context, charID int64, itemID int64, equ
 		return nil, err
 	}
 
-	if existing != nil {
-		maxBag := s.getMaxSlots(ctx, charID, item.SlotTypeBag)
-		emptySlot, err := s.itemRepo.FindFirstEmptySlot(ctx, charID, item.SlotTypeBag, maxBag)
-		if err != nil {
-			return nil, err
-		}
-
-		if err := s.itemRepo.MoveItem(ctx, existing.ID, item.SlotTypeBag, emptySlot); err != nil {
-			return nil, err
-		}
-		existing.SlotType = item.SlotTypeBag
-		existing.SlotIndex = emptySlot
-	}
-
-	if err := s.itemRepo.MoveItem(ctx, itemID, item.SlotTypeEquipped, int(equipSlot)); err != nil {
+	if err := s.swapWorn(ctx, it, existing, int(equipSlot)); err != nil {
 		return nil, err
 	}
 

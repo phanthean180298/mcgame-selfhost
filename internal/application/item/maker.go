@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"strconv"
 
+	"mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
 	pkgerrors "mcgame-server/pkg/errors"
 )
@@ -20,7 +21,7 @@ type ChangeEquipmentMakerResult struct {
 	ConsumedItemDeleted    bool
 	RemainingMaterialCount int
 	MaterialResponseID     int64
-	NewMoney               int64
+	Character              *character.Character
 }
 
 func (s *Service) UpdateEquipmentMaker(ctx context.Context, itemID int64, maker string) (*domainitem.Item, error) {
@@ -158,7 +159,11 @@ func (s *Service) ChangeEquipmentMaker(ctx context.Context, charID, equipmentID,
 	if material.TemplateID != requiredMaterialID || material.StackCount <= 0 {
 		return nil, pkgerrors.ErrInvalidInput
 	}
-	if char.Money < equipmentMakerSilverCost {
+	purse := &char.MoneyBind
+	if char.SelectedMoneyType == 2 {
+		purse = &char.Money
+	}
+	if *purse < equipmentMakerSilverCost {
 		return nil, pkgerrors.ErrInvalidInput
 	}
 
@@ -185,7 +190,7 @@ func (s *Service) ChangeEquipmentMaker(ctx context.Context, charID, equipmentID,
 		}
 	}
 
-	char.Money -= equipmentMakerSilverCost
+	*purse -= equipmentMakerSilverCost
 	if err := s.charRepo.Update(ctx, char); err != nil {
 		return nil, err
 	}
@@ -196,6 +201,6 @@ func (s *Service) ChangeEquipmentMaker(ctx context.Context, charID, equipmentID,
 		ConsumedItemDeleted:    deleted,
 		RemainingMaterialCount: material.StackCount,
 		MaterialResponseID:     materialRef,
-		NewMoney:               char.Money,
+		Character:              char,
 	}, nil
 }

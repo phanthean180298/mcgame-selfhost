@@ -137,6 +137,11 @@ func (h *Handler) EquipOn(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 	}
 
 	if itAfter != nil && domainmw.IsMainPosition(itAfter.SlotIndex) && h.mwSkillGranter != nil {
+		if displaced != nil {
+			if err := h.mwSkillGranter.RevokeOnUnequip(ctx.Context, characterID, displaced); err != nil {
+				h.logger.Warn("MW revoke skills on change failed", zap.Error(err))
+			}
+		}
 		if err := h.mwSkillGranter.GrantOnEquip(ctx.Context, characterID, itAfter); err != nil {
 			h.logger.Warn("MW grant skills on equip failed", zap.Error(err))
 		}
