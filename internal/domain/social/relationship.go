@@ -43,6 +43,7 @@ type RelationshipDTO struct {
 
 type CharacterOnlineData struct {
 	Exp     int64 `json:"exp"`
+	Level   int   `json:"level"`
 	ClassID int   `json:"classId"`
 }
 
@@ -58,6 +59,7 @@ func (r *Relationship) ToDTO(onlineData *CharacterOnlineData) map[string]interfa
 	if onlineData != nil {
 		dto["data"] = map[string]interface{}{
 			"exp":     onlineData.Exp,
+			"level":   onlineData.Level,
 			"classId": onlineData.ClassID,
 		}
 	} else {

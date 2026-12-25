@@ -35,8 +35,13 @@ func (r *RelationshipRepository) FindByCharacterID(ctx context.Context, characte
 		return nil, err
 	}
 
+	enemies, err := r.FindByCharacterAndType(ctx, characterID, social.RelationshipTypeEnemy)
+	if err != nil {
+		return nil, err
+	}
+
 	result := append(friends, blacklist...)
-	return result, nil
+	return append(result, enemies...), nil
 }
 
 func (r *RelationshipRepository) FindByCharacterAndType(ctx context.Context, characterID int64, relationshipType int) ([]*social.Relationship, error) {
@@ -133,6 +138,8 @@ func (r *RelationshipRepository) Create(ctx context.Context, rel *social.Relatio
 		return r.createFriend(ctx, rel)
 	case social.RelationshipTypeBlack:
 		return r.createBlock(ctx, rel)
+	case social.RelationshipTypeEnemy:
+		return r.CreateTyped(ctx, rel)
 	default:
 		return pkgerrors.ErrInvalidInput
 	}
@@ -303,9 +310,29 @@ func (r *RelationshipRepository) DeleteByID(ctx context.Context, characterID int
 	return nil
 }
 
+func (r *RelationshipRepository) hasAnyBond(ctx context.Context, characterID, otherID int64) (bool, error) {
+	for _, relationshipType := range []int{
+		social.RelationshipTypeFriend, social.RelationshipTypeEnemy, social.RelationshipTypeCouple,
+		social.RelationshipTypeTutor, social.RelationshipTypeBrother,
+	} {
+		bonds, err := r.FindByCharacterAndType(ctx, characterID, relationshipType)
+		if err != nil {
+			return false, err
+		}
+		for _, bond := range bonds {
+			if bond.OtherID == otherID {
+				return true, nil
+			}
+		}
+	}
+	return false, nil
+}
+
 func (r *RelationshipRepository) Exists(ctx context.Context, characterID, otherID int64, relationshipType int) (bool, error) {
 	switch relationshipType {
 	case social.RelationshipTypeFriend, social.RelationshipTypeBlack:
+	case social.RelationshipTypeEnemy:
+		return r.hasAnyBond(ctx, characterID, otherID)
 	default:
 		return false, pkgerrors.ErrInvalidInput
 	}
@@ -337,6 +364,7 @@ func (r *RelationshipRepository) GetCharacterBasicInfo(ctx context.Context, char
 
 	return &social.CharacterOnlineData{
 		Exp:     character.PlayerLevelCumulativeExp(level),
+		Level:   level,
 		ClassID: classID,
 	}, nil
 }

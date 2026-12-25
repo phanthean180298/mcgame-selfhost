@@ -341,6 +341,7 @@ func (s *Service) GetCharacterBasicInfo(ctx context.Context, characterID int64) 
 
 	return &social.CharacterOnlineData{
 		Exp:     char.CumulativeExp(),
+		Level:   char.Level,
 		ClassID: char.ClassID,
 	}, nil
 }
