@@ -1,9 +1,9 @@
 // Treasure maps. Using an unidentified map turns it into the identified one, and that one is opened on the spot: the
 // owner decided on 2026-12-25 that nobody has to travel to the place. The prizes and their shares are the original
 // drop table of the dig spot (NPC 138, plan 5-2), so they are changed in data_tbl_plan. How many prizes a map gives is
-// ours, in treasureMaps. treasureOpen stays false until the owner approves the prizes. Free places for the most a map
-// can give are asked for before the draw, so a refused map never tells what it holds. A quality of 1, 6, 11 or 16 is
-// level 1 to 4 of a material, a colour for equipment, and ten times the growth of a pet.
+// ours, in treasureMaps. The owner approved the prizes on 2026-12-25; treasureOpen = false closes the maps. Free places
+// for the most a map can give are asked for before the draw, so a refused map never tells what it holds. A quality of
+// 1, 6, 11 or 16 is level 1 to 4 of a material, a colour for equipment, and ten times the growth of a pet.
 package item
 
 import (
@@ -35,7 +35,7 @@ const (
 	treasureNews     = "Chúc mừng %s trong lúc đào kho báu đã may mắn nhận được %s %d cái."
 )
 
-var treasureOpen = false
+var treasureOpen = true
 
 type treasureMap struct {
 	identified int

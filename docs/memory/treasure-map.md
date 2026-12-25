@@ -4,7 +4,7 @@
 - An identified map is opened on the spot: Phan's decision of 2026-12-25. In the original the player travels to the place and digs.
 - The prizes are original: NPC 138 "Vị Trí Kho Báu" names the drop table `5-2`, 55 rows in `data.data_tbl_plan`. The shares are weights, one row per draw. Rows of retired items (`internal/domain/item/retired.go`) are left out and their share goes to the rest. Change prizes in that table and its seed.
 - Ours, no source: one draw for 3388, three for 3389 (`treasureMaps`), and news to everybody for rows with a rate of 0.001 or less. The words of the news are the original `CALLBACK_S[94]`.
-- `treasureOpen` in `internal/application/item/effect_treasure_map.go` is false until Phan approves the prizes. Until then an identified map is refused and stays in the bag.
+- Phan approved the prizes on 2026-12-25, so `treasureOpen` in `internal/application/item/effect_treasure_map.go` is true. Set it to false to close the maps: an identified map is then refused and stays in the bag.
 - As many free bag places and pet places as there are draws are asked for before the draw. Otherwise a refusal would tell what the map holds.
 - A locked map gives locked prizes; otherwise column `b` decides.
 - Client: `client-web/src/game/treasure.ts`, `src/ui/treasurePanel.ts`. The prizes are found by comparing the bag and the pets before and after, so there is no call of its own.

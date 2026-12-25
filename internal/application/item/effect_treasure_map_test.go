@@ -76,13 +76,15 @@ func TestTreasureMapIsIdentifiedAndKeepsItsLock(t *testing.T) {
 	}
 }
 
-func TestTreasureStaysClosedUntilApproved(t *testing.T) {
+func TestClosedTreasureKeepsTheMap(t *testing.T) {
+	treasureOpen = false
+	t.Cleanup(func() { treasureOpen = true })
 	svc, repo, _ := treasureTestService(t)
 	it := treasureTestMap(repo, 3388, 1, false)
 	_, _, err := svc.UseItem(context.Background(), &domainchar.Character{ID: 1, Level: 50}, it.ID, nil)
 	var refusal UseRefusal
-	if treasureOpen || !errors.As(err, &refusal) {
-		t.Fatalf("open %v, error %v", treasureOpen, err)
+	if !errors.As(err, &refusal) {
+		t.Fatalf("error %v", err)
 	}
 	if kept, err := repo.FindByID(context.Background(), it.ID); err != nil || kept.StackCount != 1 {
 		t.Fatal("the map must stay in the bag")
