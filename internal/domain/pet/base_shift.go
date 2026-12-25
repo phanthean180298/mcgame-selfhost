@@ -44,6 +44,8 @@ func (b *SkillStatBonuses) AddTextPassive(codeName string, level int) {
 		b.AddNamed("finalResiDebuff", blessingResist[level-1])
 	case calmSoulCode:
 		b.AddNamed("finalResiRage", calmSoulResist[level-1])
+	default:
+		b.addGrowthPassive(codeName, level)
 	}
 }
 

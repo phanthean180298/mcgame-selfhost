@@ -95,6 +95,8 @@ Giờ, cấp tối thiểu và cách chơi lấy từ lời hướng dẫn trong
 
 Danh sách đầy đủ của hệ thống thần thú: `divine-pet-blank-stats.md`.
 
+Suy luận: Cân Bằng Chi Thược đọc "tinh thần" là chỉ số Thần; HP cấp 2 và 3 của Kích Thích Tiềm Năng - Ngưng Tụ cũng nhân hệ số phẩm chất như cấp 1.
+
 Truyền Nhân Naga (Kỳ Kỳ), Sinh Mệnh Luân Hồi (Burin), Huyết Mê (Kim Hổ), Nhật Tiến Đấu Kim (Jery), Di Hình Hoán Vị (Đại Thánh Chí Tôn), Thần Hộ Thân (Moltres), Sức Mạnh Phán Quyết (Lôi Lân Ảnh), phần phản đòn của Chiến Đấu Máu Lửa (Bạch Hổ Cuồng Nộ). Lý do từng cái: `pet-system.md`, mục Special passives.
 
 ## Kỹ năng chủ động của pet: chỗ bản gốc không ghi số (25/12)
@@ -103,7 +105,7 @@ Truyền Nhân Naga (Kỳ Kỳ), Sinh Mệnh Luân Hồi (Burin), Huyết Mê (K
 - 4022, 4035, 4036 chỉ giảm mục tiêu, chưa cộng phần lấy được cho pet. 3814, 5782 (đổi HP và MP) chưa làm.
 - Phóng Thích Năng Lượng (3184, 3216, 3217): "30/45/60% tổng lượng HP" đang hiểu là HP của mục tiêu; với boss không vượt quá HP của pet.
 - Tự chọn: mô tả không ghi số thì đánh 100% công; "giảm hiệu quả với boss" là còn một nửa.
-- Bị động chưa có tác dụng: Kích Thích Tiềm Năng và Cân Bằng Chi Thược (đã tìm ra nguồn, còn thiếu code: `divine-pet-blank-stats.md`), Tự Hồi Phục, Kết Giới Tà Năng; các kỹ năng tăng kinh nghiệm, ngân phiếu, bắt pet, bỏ chạy.
+- Bị động chưa có tác dụng: Tự Hồi Phục, Kết Giới Tà Năng; các kỹ năng tăng kinh nghiệm, ngân phiếu, bắt pet, bỏ chạy.
 
 ## Tự động tu hành và Tự động thần tu
 

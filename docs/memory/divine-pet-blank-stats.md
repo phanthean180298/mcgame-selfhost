@@ -51,8 +51,8 @@ Rà ngày 25/12/2026 trên bảng `data.*` (136 dòng thần thú, khoảng 1.32
 
 ## 2. Trước ghi là thiếu, nay đã tìm ra nguồn
 
-- **Kích Thích Tiềm Năng** (3744-3755, đủ 4 loại x 3 cấp): "hệ số phẩm chất" gồm phẩm chất cơ bản cộng phẩm chất cường hóa, tức `growRate + growRateAdd` (`Language.as:1702`, `PetManagerPanel.as:4215`). Số đã đủ, còn thiếu code. Hai cấp của loại Ngưng Tụ ghi HP 220 và 290 không kèm "x hệ số phẩm chất", cấp đầu thì có.
-- **Cân Bằng Chi Thược** (3763, 3771, 3772): mỗi điểm tinh thần tăng 0,05 / 0,1 / 0,15% công ma pháp. "Tinh thần" nhiều khả năng là chỉ số Thần của client; đây là suy luận từ tên.
+- **Kích Thích Tiềm Năng** (3744-3755, đủ 4 loại x 3 cấp): "hệ số phẩm chất" gồm phẩm chất cơ bản cộng phẩm chất cường hóa, tức `growRate + growRateAdd` (`Language.as:1702`, `PetManagerPanel.as:4215`). Đã có code (`internal/domain/pet/growth_passives.go`), chưa thử trong game. Cấp 2 và 3 của loại Ngưng Tụ ghi HP 220 và 290 không kèm "x hệ số phẩm chất"; máy chủ vẫn nhân như cấp 1, vì nếu không cấp cao lại cho ít HP hơn. Đây là suy luận.
+- **Cân Bằng Chi Thược** (3763, 3771, 3772): mỗi điểm tinh thần tăng 0,05 / 0,1 / 0,15% công ma pháp. "Tinh thần" nhiều khả năng là chỉ số Thần của client; đây là suy luận từ tên. Đã có code cùng file, chưa thử trong game.
 
 ## 3. Có số trong chữ, bộ đọc kĩ năng chưa dùng
 

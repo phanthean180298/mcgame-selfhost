@@ -20,6 +20,9 @@ type SkillStatBonuses struct {
 	Direct map[int]float64
 	Named  map[string]float64
 	Shift  float64
+
+	Growth         map[int]float64
+	SpellPerSpirit float64
 }
 
 func NewSkillStatBonuses() SkillStatBonuses {
@@ -60,7 +63,7 @@ func (b *SkillStatBonuses) AddNamed(property string, value float64) {
 }
 
 func (b SkillStatBonuses) IsZero() bool {
-	return len(b.Scaled) == 0 && len(b.Direct) == 0 && len(b.Named) == 0
+	return len(b.Scaled) == 0 && len(b.Direct) == 0 && len(b.Named) == 0 && len(b.Growth) == 0 && b.SpellPerSpirit == 0
 }
 
 func (p *Pet) SetSkillBonuses(bonuses SkillStatBonuses) {
@@ -82,34 +85,35 @@ func (p *Pet) applySkillBonuses() {
 		p.Property = make(map[string]interface{})
 	}
 
-	p.MaxHP = applySkillScaledBonus(p.MaxHP, p.skillBonuses.Direct[1], p.skillBonuses.Scaled[1])
-	p.MaxMP = applySkillScaledBonus(p.MaxMP, p.skillBonuses.Direct[2], p.skillBonuses.Scaled[2])
+	bonuses := p.skillBonuses.sizedFor(p.qualityFactor(), petStatNumberValue(p.Property[spiritStatKey]))
+	p.MaxHP = applySkillScaledBonus(p.MaxHP, bonuses.Direct[1], bonuses.Scaled[1])
+	p.MaxMP = applySkillScaledBonus(p.MaxMP, bonuses.Direct[2], bonuses.Scaled[2])
 
 	p.Property["finalHp"] = p.MaxHP
 	p.Property["finalMp"] = p.MaxMP
-	p.Property["finalAttack"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalAttack"), p.skillBonuses.Direct[4], p.skillBonuses.Scaled[4])
-	p.Property["finalMAttack"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalMAttack"), p.skillBonuses.Direct[5], p.skillBonuses.Scaled[5])
-	p.Property["finalDefence"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalDefence"), p.skillBonuses.Direct[6], p.skillBonuses.Scaled[6])
-	p.Property["finalMDefence"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalMDefence"), p.skillBonuses.Direct[7], p.skillBonuses.Scaled[7])
-	p.Property["finalHit"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalHit"), p.skillBonuses.Direct[8], p.skillBonuses.Scaled[8])
-	p.Property["finalDodge"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalDodge"), p.skillBonuses.Direct[9], p.skillBonuses.Scaled[9])
-	p.Property["finalSpeed"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalSpeed"), p.skillBonuses.Direct[11], p.skillBonuses.Scaled[11])
-	p.Property["finalCounter"] = shownRateValue(petStatNumberValue(p.Property["finalCounter"]) + p.skillBonuses.Direct[10])
-	p.Property["finalCombo"] = shownRateValue(petStatNumberValue(p.Property["finalCombo"]) + p.skillBonuses.Direct[12])
-	p.Property["finalCritical"] = shownRateValue(petStatNumberValue(p.Property["finalCritical"]) + p.skillBonuses.Direct[13])
-	p.Property["finalDefy"] = shownRateValue(petStatNumberValue(p.Property["finalDefy"]) + p.skillBonuses.Direct[14])
-	p.Property["finalReduceHurt1"] = roundedIntValue(petStatNumberValue(p.Property["finalReduceHurt1"]) + p.skillBonuses.Direct[15])
-	p.Property["finalReduceHurt2"] = roundedIntValue(petStatNumberValue(p.Property["finalReduceHurt2"]) + p.skillBonuses.Direct[16])
-	p.Property["finalResiDizzy"] = roundedIntValue(petStatNumberValue(p.Property["finalResiDizzy"]) + p.skillBonuses.Direct[17])
-	p.Property["finalResiConfusion"] = roundedIntValue(petStatNumberValue(p.Property["finalResiConfusion"]) + p.skillBonuses.Direct[18])
-	p.Property["finalResiSleep"] = roundedIntValue(petStatNumberValue(p.Property["finalResiSleep"]) + p.skillBonuses.Direct[19])
-	p.Property["finalRebornRate"] = shownRateValue(petStatNumberValue(p.Property["finalRebornRate"]) + p.skillBonuses.Direct[34])
+	p.Property["finalAttack"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalAttack"), bonuses.Direct[4], bonuses.Scaled[4])
+	p.Property["finalMAttack"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalMAttack"), bonuses.Direct[5], bonuses.Scaled[5])
+	p.Property["finalDefence"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalDefence"), bonuses.Direct[6], bonuses.Scaled[6])
+	p.Property["finalMDefence"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalMDefence"), bonuses.Direct[7], bonuses.Scaled[7])
+	p.Property["finalHit"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalHit"), bonuses.Direct[8], bonuses.Scaled[8])
+	p.Property["finalDodge"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalDodge"), bonuses.Direct[9], bonuses.Scaled[9])
+	p.Property["finalSpeed"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalSpeed"), bonuses.Direct[11], bonuses.Scaled[11])
+	p.Property["finalCounter"] = shownRateValue(petStatNumberValue(p.Property["finalCounter"]) + bonuses.Direct[10])
+	p.Property["finalCombo"] = shownRateValue(petStatNumberValue(p.Property["finalCombo"]) + bonuses.Direct[12])
+	p.Property["finalCritical"] = shownRateValue(petStatNumberValue(p.Property["finalCritical"]) + bonuses.Direct[13])
+	p.Property["finalDefy"] = shownRateValue(petStatNumberValue(p.Property["finalDefy"]) + bonuses.Direct[14])
+	p.Property["finalReduceHurt1"] = roundedIntValue(petStatNumberValue(p.Property["finalReduceHurt1"]) + bonuses.Direct[15])
+	p.Property["finalReduceHurt2"] = roundedIntValue(petStatNumberValue(p.Property["finalReduceHurt2"]) + bonuses.Direct[16])
+	p.Property["finalResiDizzy"] = roundedIntValue(petStatNumberValue(p.Property["finalResiDizzy"]) + bonuses.Direct[17])
+	p.Property["finalResiConfusion"] = roundedIntValue(petStatNumberValue(p.Property["finalResiConfusion"]) + bonuses.Direct[18])
+	p.Property["finalResiSleep"] = roundedIntValue(petStatNumberValue(p.Property["finalResiSleep"]) + bonuses.Direct[19])
+	p.Property["finalRebornRate"] = shownRateValue(petStatNumberValue(p.Property["finalRebornRate"]) + bonuses.Direct[34])
 
-	for property, value := range p.skillBonuses.Named {
+	for property, value := range bonuses.Named {
 		p.Property[property] = petStatNumberValue(p.Property[property]) + value
 	}
 
-	if expBonus := p.skillBonuses.Direct[25]; expBonus != 0 {
+	if expBonus := bonuses.Direct[25]; expBonus != 0 {
 		p.Property["petBattleExpPct"] = roundedIntValue(expBonus)
 	} else {
 		delete(p.Property, "petBattleExpPct")
