@@ -61,22 +61,19 @@ func (f *SubFlag) Encode() (string, error) {
 }
 
 type MainFlag struct {
-	FlagStr string `json:"flagStr,omitempty"`
+	StageAdd float64 `json:"stageAdd,omitempty"`
 }
 
 func ParseMainFlag(raw string) *MainFlag {
-	if raw == "" {
-		return &MainFlag{}
-	}
 	var f MainFlag
 	if err := json.Unmarshal([]byte(raw), &f); err != nil {
-		return &MainFlag{FlagStr: raw}
+		return &MainFlag{}
 	}
 	return &f
 }
 
 func (f *MainFlag) Encode() (string, error) {
-	if f == nil {
+	if f == nil || f.StageAdd == 0 {
 		return "", nil
 	}
 	b, err := json.Marshal(f)

@@ -2,28 +2,6 @@
 
 package magicweapon
 
-var artifactQualityArr = []float64{0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0}
-
-const (
-	StageEightMin    = 0.9
-	StageEightMax    = 2.0
-	StageEightItemID = 4758
-)
-
-func ComputeStageVong(instMainPropNum1, templateMainPropNum1 float64) int {
-	if templateMainPropNum1 <= 0 {
-		return 0
-	}
-	ratio := instMainPropNum1 / templateMainPropNum1
-	stage := 0
-	for i, threshold := range artifactQualityArr {
-		if ratio >= threshold {
-			stage = i + 1
-		}
-	}
-	return stage
-}
-
 type ActivateMWProRange struct {
 	PropType int
 	ValMax   float64

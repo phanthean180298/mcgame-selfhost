@@ -3,6 +3,7 @@
 package magicweapon
 
 import (
+	domainitem "mcgame-server/internal/domain/item"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
 
@@ -60,7 +61,7 @@ func (h *Handler) MWeaponUpgrade(ctx *rtmp.RPCContext, args []interface{}) (inte
 	resp := map[string]interface{}{
 		"succ":  true,
 		"level": result.NewLevel,
-		"color": result.ColorCode,
+		"color": domainitem.EquipmentDisplayColorFromColorCode(result.ColorCode),
 	}
 	if result.NextRequire > 0 {
 		resp["require"] = result.NextRequire

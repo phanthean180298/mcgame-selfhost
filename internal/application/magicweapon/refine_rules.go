@@ -25,12 +25,17 @@ var (
 	errNoRefineStones  = errors.New("Không đủ Đá Tẩy Luyện")
 	errVipOnly         = errors.New("Chỉ có VIP mới sử dụng được chức năng Tẩy Luyện Hàng Loạt")
 	errNoGold          = errors.New("Không đủ vàng")
+	errNotWeapon       = errors.New("Không tồn tại thần khí này")
+	errNotResettable   = errors.New("Thần khí chính phải khóa và đạt cấp 5 mới khôi phục được thuộc tính")
+	errNoGrowingSkill  = errors.New("Vui lòng chọn kỹ năng thần khí cần thiết lập lại!")
+	errNoStones        = errors.New("Không đủ nguyên liệu")
+	errNoSpirit        = errors.New("Điểm thần tu không đủ！")
 )
 
 var lineColorOdds = [4]int{50, 30, 18, 2}
 
 func refinable(it *domainitem.Item, tpl *models.EquiptTemplateTemplate) bool {
-	return domainmw.IsSubTemplate(tpl) && it.IsBound && it.ColorCode == domainmw.RefineColor
+	return domainmw.IsSubTemplate(tpl) && it.IsBound && int(tpl.Color) == domainmw.RefineColor
 }
 
 func refineStones(current *domainmw.SubFlag, locks [3]bool) int {

@@ -56,7 +56,8 @@ func ApplyEquipmentDisplayContract(recordData map[string]interface{}, templateDa
 	}
 
 	if isMWTemplateData(templateData) {
-		recordData["q"] = mwVongFromUpgradeNum(displayContractInt(recordData["upgradeNum"]))
+		showMagicWeapon(recordData, displayContractInt(templateData["type"]), displayContractInt(templateData["color"]),
+			displayContractFloat(templateData["mainPropNum1"]), displayContractInt(recordData["upgradeNum"]))
 	} else {
 		prefixType := equipmentContractPrefixType(recordData, colorCode)
 		if prefixType > 0 {
@@ -86,7 +87,7 @@ func applyEquipmentDTOContract(dto map[string]interface{}, it *domainitem.Item, 
 	}
 
 	if domainmw.IsMWTemplate(equipTpl) {
-		dto["q"] = mwVongFromUpgradeNum(it.StarLevel)
+		showMagicWeapon(dto, int(equipTpl.Type), int(equipTpl.Color), equipTpl.MainPropNum1, it.StarLevel)
 	} else {
 		prefixType := equipmentContractPrefixType(dto, colorCode)
 		if prefixType > 0 {
@@ -98,14 +99,19 @@ func applyEquipmentDTOContract(dto map[string]interface{}, it *domainitem.Item, 
 	applyEquipmentDTODefaults(dto, it, equipTpl)
 }
 
-func mwVongFromUpgradeNum(upgradeNum int) int {
-	if upgradeNum <= 0 {
-		return 0
+func showMagicWeapon(record map[string]interface{}, weaponType, templateColor int, templateNum float64, level int) {
+	color := domainitem.EquipmentColorCodeFromDisplayColor(templateColor)
+	record["q"] = 0
+	if domainmw.IsMainItemType(weaponType) {
+		color = domainmw.LevelColorCode(level)
+		num := displayContractFloat(record[domainmw.PropKeyMainPropNum1])
+		if num <= 0 {
+			num = templateNum
+		}
+		record["q"] = domainmw.Rank(num, templateNum)
 	}
-	if upgradeNum > 8 {
-		return 8
-	}
-	return upgradeNum
+	record["colorCode"] = color
+	record["color"] = domainitem.EquipmentDisplayColorFromColorCode(color)
 }
 
 func isMWTemplateData(templateData map[string]interface{}) bool {
@@ -384,5 +390,22 @@ func displayContractInt(value interface{}) int {
 		return parsed
 	default:
 		return 0
+	}
+}
+
+func displayContractFloat(value interface{}) float64 {
+	switch typed := value.(type) {
+	case float64:
+		return typed
+	case float32:
+		return float64(typed)
+	case string:
+		number, err := strconv.ParseFloat(strings.TrimSpace(typed), 64)
+		if err != nil {
+			return 0
+		}
+		return number
+	default:
+		return float64(displayContractInt(value))
 	}
 }

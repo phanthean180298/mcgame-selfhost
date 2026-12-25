@@ -6,7 +6,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"math"
 	"sync"
 
 	"mcgame-server/internal/application/item"
@@ -253,16 +252,13 @@ func (s *shopService) BuyItem(ctx context.Context, characterID int64, shopSlotID
 		}
 	}
 
-	// Calculate ColorCode from Quality: color = quality / 5 (round up)
-	colorCode := int(math.Ceil(shopSlot.Quality / 5))
-
 	// Bind item if purchased with GoldBind (currencyType = 3 || currencyType == 1)
 	binded := (currencyType == 3 || currencyType == 1)
 	beforeStacks, err := s.snapshotPurchaseBagStacks(ctx, characterID, int(shopSlot.ItemID), itType, binded)
 	if err != nil {
 		return nil, err
 	}
-	addedItem, err := s.itemService.AddItemWithBindAndColor(ctx, characterID, int(shopSlot.ItemID), itType, amount, binded, colorCode)
+	addedItem, err := s.itemService.AddBoughtItem(ctx, characterID, int(shopSlot.ItemID), itType, amount, binded, shopSlot.Quality)
 	if err != nil {
 		return nil, err
 	}
@@ -427,16 +423,13 @@ func (s *shopService) BuySystemItem(ctx context.Context, characterID int64, shop
 	// 4. Add Item to Inventory
 	// itType is already determined above based on shopSlot.Type
 
-	// Calculate ColorCode from Quality: color = quality / 5 (round up)
-	colorCode := int(math.Ceil(shopSlot.Quality / 5))
-
 	// Bind item if purchased with GoldBind (currencyType = 3)
 	binded := (currencyType == 3)
 	beforeStacks, err := s.snapshotPurchaseBagStacks(ctx, characterID, int(shopSlot.ItemID), itType, binded)
 	if err != nil {
 		return nil, err
 	}
-	addedItem, err := s.itemService.AddItemWithBindAndColor(ctx, characterID, int(shopSlot.ItemID), itType, amount, binded, colorCode)
+	addedItem, err := s.itemService.AddBoughtItem(ctx, characterID, int(shopSlot.ItemID), itType, amount, binded, shopSlot.Quality)
 	if err != nil {
 		return nil, err
 	}
@@ -691,16 +684,13 @@ func (s *shopService) BuySystemItemMulti(ctx context.Context, characterID int64,
 			itType = pkgitem.ItemTypeEquipment
 		}
 
-		// Calculate ColorCode from Quality: color = quality / 5 (round up)
-		colorCode := int(math.Ceil(item.Slot.Quality / 5))
-
 		// Bind item if purchased with GoldBind (currencyType = 3)
 		binded := (item.PType == 3)
 		beforeStacks, err := s.snapshotPurchaseBagStacks(ctx, char.ID, int(item.Slot.ItemID), itType, binded)
 		if err != nil {
 			return nil, err
 		}
-		addedItem, err := s.itemService.AddItemWithBindAndColor(ctx, char.ID, int(item.Slot.ItemID), itType, item.Amount, binded, colorCode)
+		addedItem, err := s.itemService.AddBoughtItem(ctx, char.ID, int(item.Slot.ItemID), itType, item.Amount, binded, item.Slot.Quality)
 		if err != nil {
 			if len(resultItems) > 0 {
 				break

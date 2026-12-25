@@ -7,34 +7,22 @@ import (
 
 	domainitem "mcgame-server/internal/domain/item"
 	domainmw "mcgame-server/internal/domain/magicweapon"
-	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
 )
 
 func (s *Service) RepairMagicWeapon(ctx context.Context, charID, equipItemID, stoneItemID int64) (*RepairResult, *domainitem.Item, error) {
-	equip, err := s.loadOwnedItem(ctx, charID, equipItemID)
+	equip, _, err := s.loadWeapon(ctx, charID, equipItemID)
 	if err != nil {
 		return nil, nil, err
-	}
-	tpl := s.gameData.GetEquipment(equip.TemplateID)
-	if !domainmw.IsMWTemplate(tpl) {
-		return &RepairResult{Success: false}, nil, nil
 	}
 	if !equip.NeedsRepair() {
 		return &RepairResult{Success: false}, equip, nil
 	}
 
-	stone, err := s.loadOwnedItem(ctx, charID, stoneItemID)
+	stone, err := s.loadStone(ctx, charID, stoneItemID, domainmw.StoneRepair, 1)
 	if err != nil {
 		return nil, nil, err
-	}
-	stoneTpl := s.gameData.GetItem(stone.TemplateID)
-	if stoneTpl == nil || stone.TemplateID != domainmw.StoneRepair {
-		return nil, nil, pkgerrors.ErrInvalidArgs
-	}
-	if stone.StackCount < 1 {
-		return nil, nil, pkgerrors.ErrInsufficientFunds
 	}
 
 	if _, _, err := s.itemService.ConsumeItemStackByID(ctx, charID, stoneItemID, 1); err != nil {
@@ -69,8 +57,8 @@ func (s *Service) AllRepairMagicWeapon(ctx context.Context, charID int64, equipI
 	stoneCounts := make([]int, 0, len(stoneIDs))
 	totalStoneRemaining := 0
 	for _, sid := range stoneIDs {
-		cand, err := s.loadOwnedItem(ctx, charID, sid)
-		if err != nil || cand == nil || cand.TemplateID != domainmw.StoneRepair {
+		cand, err := s.loadStone(ctx, charID, sid, domainmw.StoneRepair, 1)
+		if err != nil {
 			continue
 		}
 		stones = append(stones, cand)
@@ -83,12 +71,8 @@ func (s *Service) AllRepairMagicWeapon(ctx context.Context, charID int64, equipI
 	anyEquippedRepaired := false
 
 	for _, equipID := range equipIDs {
-		equip, err := s.loadOwnedItem(ctx, charID, equipID)
-		if err != nil || equip == nil {
-			continue
-		}
-		tpl := s.gameData.GetEquipment(equip.TemplateID)
-		if !domainmw.IsMWTemplate(tpl) {
+		equip, _, err := s.loadWeapon(ctx, charID, equipID)
+		if err != nil {
 			continue
 		}
 		if !equip.NeedsRepair() {

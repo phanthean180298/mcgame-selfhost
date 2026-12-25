@@ -49,6 +49,9 @@ func (h *Handler) MWTrans(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 	if src != nil {
 		h.pushItemDelete(ctx, src.ID, srcSID)
 	}
+	if res.SkillsLost {
+		h.pushMWSkillUpdate(ctx, charID)
+	}
 	h.finalizeItemMutation(ctx, charID, tgt, res.WasEquipped)
 
 	return map[string]interface{}{

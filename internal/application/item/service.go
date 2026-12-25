@@ -21,6 +21,7 @@ import (
 	"mcgame-server/internal/domain/character"
 	domainelement "mcgame-server/internal/domain/element"
 	"mcgame-server/internal/domain/item"
+	domainmw "mcgame-server/internal/domain/magicweapon"
 	domainpet "mcgame-server/internal/domain/pet"
 	"mcgame-server/internal/domain/quest"
 	domainskill "mcgame-server/internal/domain/skill"
@@ -2153,6 +2154,9 @@ func (s *Service) updateEquipmentQuality(ctx context.Context, itemID int64, qual
 
 	if it.ItemType != item.ItemTypeEquipment {
 		return it, nil
+	}
+	if tpl := s.GetEquipmentTemplate(it.TemplateID); domainmw.IsMWTemplate(tpl) {
+		return s.rankWeapon(ctx, it, tpl, quality)
 	}
 
 	colorCode := requestedColorCode

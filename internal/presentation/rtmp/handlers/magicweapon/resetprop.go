@@ -59,12 +59,12 @@ func (h *Handler) MagicWeaponResetProp(ctx *rtmp.RPCContext, args []interface{})
 
 	preview := res.Preview
 	ctx.Connection.SendCallback("onMagicWeaponResetProp", map[string]interface{}{
-		"type":             tableEquiptInstance,
-		"itemId":           preview.ItemID,
-		"newMainPropNum1":  preview.NewMainPropNum1,
-		"oldMainPropNum1":  preview.OldMainPropNum1,
-		"newMainPropNum2":  preview.NewMainPropNum2,
-		"oldMainPropNum2":  preview.OldMainPropNum2,
+		"type":            tableEquiptInstance,
+		"itemId":          preview.ItemID,
+		"newMainPropNum1": preview.NewMainPropNum1,
+		"oldMainPropNum1": preview.OldMainPropNum1,
+		"newMainPropNum2": preview.NewMainPropNum2,
+		"oldMainPropNum2": preview.OldMainPropNum2,
 	})
 
 	return map[string]interface{}{

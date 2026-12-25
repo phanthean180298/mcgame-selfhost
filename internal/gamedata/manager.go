@@ -123,14 +123,6 @@ func (m *Manager) GetArtifactUpgradesByTid(tid int) []*models.ArtifactTemplate {
 	return m.cache.GetArtifactUpgradesByTid(tid)
 }
 
-func (m *Manager) ArtifactCumulativeSpirit(tid, throughLevel int) int64 {
-	return m.cache.ArtifactCumulativeSpirit(tid, throughLevel)
-}
-
-func (m *Manager) GetSkillIDsByUseEnv(useEnv int) []int {
-	return m.cache.GetSkillIDsByUseEnv(useEnv)
-}
-
 func (m *Manager) GetMineralTemplate(id int) *models.MineralTemplateTemplate {
 	return m.cache.GetMineralTemplate(id)
 }

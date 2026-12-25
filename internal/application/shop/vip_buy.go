@@ -74,8 +74,7 @@ func (s *shopService) buyVIPSlotItem(
 	if err != nil {
 		return nil, err
 	}
-	colorCode := int(math.Ceil(slot.Quality / 5))
-	addedItem, err := s.itemService.AddItemWithBindAndColor(ctx, char.ID, templateID, itType, amount, false, colorCode)
+	addedItem, err := s.itemService.AddBoughtItem(ctx, char.ID, templateID, itType, amount, false, slot.Quality)
 	if err != nil {
 		return nil, err
 	}

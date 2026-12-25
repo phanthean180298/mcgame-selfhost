@@ -1,5 +1,7 @@
 // Open-sourced by BaoLT
 
+// Moves the two numbers of a main weapon to a weaker one of the same kind; the first is gone, the second keeps its
+// level and skills. It costs one stone and a tenth of the spirit price of the level of the first weapon.
 package magicweapon
 
 import (
@@ -7,72 +9,38 @@ import (
 
 	domainitem "mcgame-server/internal/domain/item"
 	domainmw "mcgame-server/internal/domain/magicweapon"
-	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
 )
 
 func (s *Service) TransMagicWeapon(ctx context.Context, charID, srcID, tgtID, stoneID int64) (*TransResult, *domainitem.Item, *domainitem.Item, int, error) {
-	src, err := s.loadOwnedItem(ctx, charID, srcID)
+	src, srcTpl, err := s.loadWeapon(ctx, charID, srcID)
 	if err != nil {
 		return nil, nil, nil, 0, err
 	}
-	tgt, err := s.loadOwnedItem(ctx, charID, tgtID)
+	tgt, _, err := s.loadWeapon(ctx, charID, tgtID)
 	if err != nil {
 		return nil, nil, nil, 0, err
 	}
-	srcTpl := s.gameData.GetEquipment(src.TemplateID)
-	tgtTpl := s.gameData.GetEquipment(tgt.TemplateID)
-	if srcTpl == nil || tgtTpl == nil {
-		return nil, nil, nil, 0, pkgerrors.ErrInvalidArgs
+	if src.ID == tgt.ID || src.TemplateID != tgt.TemplateID || !domainmw.IsMainTemplate(srcTpl) {
+		return &TransResult{Message: "Chỉ chuyển được giữa hai thần khí chính cùng loại"}, nil, nil, 0, nil
 	}
-	if int(srcTpl.Kind) != domainmw.ItemKind || int(srcTpl.Type) != domainmw.ItemTypeMain {
-		return &TransResult{Success: false, Message: "Nguồn không phải thần khí chính"}, nil, nil, 0, nil
+	first := domainmw.PropFloat(src, domainmw.PropKeyMainPropNum1)
+	if domainmw.PropFloat(tgt, domainmw.PropKeyMainPropNum1) >= first {
+		return &TransResult{Message: "Thần khí mục tiêu phải có điểm thuộc tính thấp hơn"}, nil, nil, 0, nil
 	}
-	if int(tgtTpl.Kind) != domainmw.ItemKind || int(tgtTpl.Type) != domainmw.ItemTypeMain {
-		return &TransResult{Success: false, Message: "Đích không phải thần khí chính"}, nil, nil, 0, nil
-	}
-	if srcTpl.ID == tgtTpl.ID && src.ID == tgt.ID {
-		return nil, nil, nil, 0, pkgerrors.ErrInvalidArgs
-	}
-
-	srcP1 := domainmw.PropFloat(src, domainmw.PropKeyMainPropNum1)
-	tgtP1 := domainmw.PropFloat(tgt, domainmw.PropKeyMainPropNum1)
-	if tgtP1 >= srcP1 {
-		return &TransResult{Success: false, Message: "Thuộc tính đích cao hơn hoặc bằng nguồn"}, nil, nil, 0, nil
-	}
-
-	stone, err := s.loadOwnedItem(ctx, charID, stoneID)
+	stone, err := s.loadStone(ctx, charID, stoneID, domainmw.StoneTrans, 1)
 	if err != nil {
 		return nil, nil, nil, 0, err
 	}
-	if stone.TemplateID != domainmw.StoneTrans {
-		return nil, nil, nil, 0, pkgerrors.ErrInvalidArgs
-	}
-	if stone.StackCount < 1 {
-		return nil, nil, nil, 0, pkgerrors.ErrInsufficientFunds
-	}
-
-	srcSID := src.CalculateSID()
-
-	if src.IsEquipped() && s.skillGranter != nil {
-		if err := s.skillGranter.RevokeOnUnequip(ctx, charID, src); err != nil {
-			s.logger.Warn("MW trans: revoke src skills failed", zap.Error(err))
-		}
-	}
-
-	if _, _, err := s.itemService.ConsumeItemStackByID(ctx, charID, stoneID, 1); err != nil {
+	left, err := s.payStonesAndSpirit(ctx, charID, stone, 1, domainmw.TransferPrice(src.StarLevel))
+	if err != nil {
 		return nil, nil, nil, 0, err
 	}
 
-	domainmw.SetPropFloat(tgt, domainmw.PropKeyMainPropNum1, srcP1)
+	srcSID, srcWorn := src.CalculateSID(), src.IsEquipped()
+	domainmw.SetPropFloat(tgt, domainmw.PropKeyMainPropNum1, first)
 	domainmw.SetPropFloat(tgt, domainmw.PropKeyMainPropNum2, domainmw.PropFloat(src, domainmw.PropKeyMainPropNum2))
-	if mp1 := domainmw.PropInt(src, domainmw.PropKeyMainProp1); mp1 > 0 {
-		domainmw.SetPropInt(tgt, domainmw.PropKeyMainProp1, mp1)
-	}
-	if mp2 := domainmw.PropInt(src, domainmw.PropKeyMainProp2); mp2 > 0 {
-		domainmw.SetPropInt(tgt, domainmw.PropKeyMainProp2, mp2)
-	}
 	tgt.IsBound = true
 	if err := s.persistItem(ctx, tgt); err != nil {
 		return nil, nil, nil, 0, err
@@ -80,20 +48,20 @@ func (s *Service) TransMagicWeapon(ctx context.Context, charID, srcID, tgtID, st
 	if err := s.itemRepo.Delete(ctx, src.ID); err != nil {
 		return nil, nil, nil, 0, err
 	}
+	s.revokeSkills(ctx, charID, src, srcWorn)
 
-	remaining := max(stone.StackCount-1, 0)
-
-	wasEquipped := domainmw.IsMainEquipped(tgt) || src.IsEquipped()
-
-	s.logger.Info("MW trans",
-		zap.Int64("char_id", charID),
-		zap.Int64("src", src.ID),
-		zap.Int64("tgt", tgt.ID))
-
+	s.logger.Info("MW trans", zap.Int64("char_id", charID), zap.Int64("src", src.ID), zap.Int64("tgt", tgt.ID))
 	return &TransResult{
-		Success:        true,
-		Message:        "Hoán chuyển thành công",
-		StoneRemaining: remaining,
-		WasEquipped:    wasEquipped,
+		Success: true, Message: "Hoán chuyển thành công", StoneRemaining: left,
+		WasEquipped: srcWorn || domainmw.IsMainEquipped(tgt), SkillsLost: srcWorn,
 	}, tgt, src, srcSID, nil
+}
+
+func (s *Service) revokeSkills(ctx context.Context, charID int64, weapon *domainitem.Item, worn bool) {
+	if !worn || s.skillGranter == nil {
+		return
+	}
+	if err := s.skillGranter.RevokeOnUnequip(ctx, charID, weapon); err != nil {
+		s.logger.Warn("MW skills not revoked", zap.Int64("char_id", charID), zap.Int64("item_id", weapon.ID), zap.Error(err))
+	}
 }

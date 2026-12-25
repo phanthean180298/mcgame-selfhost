@@ -1,9 +1,12 @@
 // Open-sourced by BaoLT
 
+// Dismantling: a main weapon returns 40% of the spirit points put into its levels and one repair or skill stone,
+// a sub weapon returns one repair stone. The odds between the two stones are not in any source: even chances.
 package magicweapon
 
 import (
 	"context"
+	"math/rand"
 
 	domainitem "mcgame-server/internal/domain/item"
 	domainmw "mcgame-server/internal/domain/magicweapon"
@@ -11,74 +14,48 @@ import (
 	"go.uber.org/zap"
 )
 
+const stoneTableType = 28
+
 func (s *Service) ResolveMagicWeapon(ctx context.Context, charID, equipItemID int64) (*ResolveResult, *domainitem.Item, *domainitem.Item, int, error) {
-	equip, err := s.loadOwnedItem(ctx, charID, equipItemID)
+	equip, tpl, err := s.loadWeapon(ctx, charID, equipItemID)
 	if err != nil {
 		return nil, nil, nil, 0, err
 	}
-	tpl := s.gameData.GetEquipment(equip.TemplateID)
-	if !domainmw.IsMWTemplate(tpl) {
-		return &ResolveResult{Success: false}, nil, nil, 0, nil
-	}
-
-	wasEquipped := domainmw.IsEquipped(equip)
-	oldSID := equip.CalculateSID()
-	isMain := int(tpl.Type) == domainmw.ItemTypeMain
-
+	worn, oldSID := equip.IsEquipped(), equip.CalculateSID()
+	isMain := domainmw.IsMainTemplate(tpl)
+	stoneID, refund := domainmw.StoneRepair, int64(0)
 	if isMain {
-		char, err := s.charRepo.FindByID(ctx, charID)
-		if err == nil && char != nil {
-			refund := s.estimateSpiritRefund(equip)
-			if refund > 0 {
-				s.SetSpirituality(char, s.GetSpirituality(char)+refund)
-				if err := s.persistChar(ctx, char); err != nil {
-					s.logger.Warn("MW resolve: failed to persist spirit refund", zap.Error(err))
-				}
-			}
-		}
-		if wasEquipped && s.skillGranter != nil {
-			if err := s.skillGranter.RevokeOnUnequip(ctx, charID, equip); err != nil {
-				s.logger.Warn("MW resolve: revoke skills failed", zap.Error(err))
-			}
+		stoneID = [2]int{domainmw.StoneRepair, domainmw.StoneSkill}[rand.Intn(2)]
+		refund = domainmw.SpiritRefund(equip.StarLevel)
+	}
+	if worn {
+		if err := s.itemService.EnsureBagRoom(ctx, charID, stoneID, domainitem.ItemTypeConsumable, 1, false, 0); err != nil {
+			return nil, nil, nil, 0, err
 		}
 	}
-
-	materialTID := domainmw.StoneRepair
-	stackNum := 1
+	char, err := s.payer(ctx, charID, 0)
+	if err != nil {
+		return nil, nil, nil, 0, err
+	}
 
 	if err := s.itemRepo.Delete(ctx, equip.ID); err != nil {
 		return nil, nil, nil, 0, err
 	}
-
-	material, err := s.itemService.AddItem(ctx, charID, materialTID, domainitem.ItemTypeConsumable, stackNum)
+	if isMain {
+		s.revokeSkills(ctx, charID, equip, worn)
+	}
+	if err := s.addSpirit(ctx, char, refund); err != nil {
+		return nil, nil, nil, 0, err
+	}
+	stone, err := s.itemService.AddItem(ctx, charID, stoneID, domainitem.ItemTypeConsumable, 1)
 	if err != nil {
-		s.logger.Warn("MW resolve: failed to add material", zap.Error(err))
+		return nil, nil, nil, 0, err
 	}
 
-	s.logger.Info("MW resolved",
-		zap.Int64("char_id", charID),
-		zap.Int64("item_id", equip.ID),
-		zap.Bool("is_main", isMain),
-		zap.Int("material_tid", materialTID),
-		zap.Int("stack_num", stackNum))
-
+	s.logger.Info("MW resolved", zap.Int64("char_id", charID), zap.Int64("item_id", equip.ID),
+		zap.Int("material_tid", stoneID), zap.Int64("spirit_refund", refund))
 	return &ResolveResult{
-		Success:      true,
-		MaterialType: 28,
-		MaterialTID:  materialTID,
-		StackNum:     stackNum,
-		TempQuality:  0,
-		WasEquipped:  wasEquipped,
-	}, material, equip, oldSID, nil
-}
-
-func (s *Service) estimateSpiritRefund(equip *domainitem.Item) int64 {
-	if equip == nil || s.gameData == nil {
-		return 0
-	}
-	if equip.StarLevel <= 0 {
-		return 0
-	}
-	totalSpent := s.gameData.ArtifactCumulativeSpirit(equip.TemplateID, equip.StarLevel)
-	return (totalSpent * 40) / 100
+		Success: true, MaterialType: stoneTableType, MaterialTID: stoneID, StackNum: 1,
+		WasEquipped: worn, SkillsLost: worn && isMain,
+	}, stone, equip, oldSID, nil
 }

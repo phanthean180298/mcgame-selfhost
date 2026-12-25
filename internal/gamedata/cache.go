@@ -1019,20 +1019,6 @@ func (c *Cache) GetArtifactUpgradesByTid(tid int) []*models.ArtifactTemplate {
 	return out
 }
 
-func (c *Cache) ArtifactCumulativeSpirit(tid, throughLevel int) int64 {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
-	total := int64(0)
-	for level := 1; level <= throughLevel; level++ {
-		row, ok := c.artifactsByTidLevel[(int64(tid)<<32)|int64(level)]
-		if !ok {
-			continue
-		}
-		total += int64(row.SpiritNum)
-	}
-	return total
-}
-
 func (c *Cache) GetMineralTemplate(id int) *models.MineralTemplateTemplate {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
@@ -1135,18 +1121,6 @@ func (c *Cache) GetAllSkills() []*models.SkillTemplate {
 		result = append(result, skill)
 	}
 	return result
-}
-
-func (c *Cache) GetSkillIDsByUseEnv(useEnv int) []int {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
-	src := c.skillsByUseEnv[useEnv]
-	if len(src) == 0 {
-		return nil
-	}
-	out := make([]int, len(src))
-	copy(out, src)
-	return out
 }
 
 func (c *Cache) GetEquipSuit(id int) *models.EquiptSuitTemplate {

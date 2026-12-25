@@ -12,19 +12,11 @@ A parallel equipment layer at slot positions 15–20: **1 Main MW** (position 15
 - `522` Pha Lê Thần Giới — Vòng 7 → Vòng 8 stage promotion
 - `3740` Đá Tẩy Luyện — sub-MW succinct refinement
 
-**Stat formulas (`internal/application/magicweapon/formulas.go`):** main MW HP and Speed scaling come from per-level `MW_HP_GROW_MAP` (1× → 115.8× over upgradeNum 0–20) and `MW_SPEED_GROW_MAP` (1× → 54.5×). Other prop types use a flat 1× multiplier. Sub-MW succinct slots add a flat per-tier bonus from `SUB_MW_*_GROW_MAP` (0/4/12/24%). Stage tier (Vòng 1–8) is computed from `mainPropNum1 / template.mainPropNum1` against `ARTIFACT_QUALITY_ARR = [0.3..1.0]`. Vòng 7→8 promotion requires `upgrade_num >= 20`, ratio ≥ 0.9, and consumes 1 Pha Lê Thần Giới; the resulting props are clamped to `template * STAGE_EIGHT_MAX (= 2.0)`.
-
-**Upgrade table:** `data.data_tbl_artifact` rows keyed by `(tid, level)` carry per-level `prop_num1`, `prop_num2`, `spirit_num` (the spirituality cost), `item_num`, `rate`. Spirituality lives on `Character.Spirituality` as a string; the MW service parses/serializes via `GetSpirituality` / `SetSpirituality`. Levels ≥ 16 require the player to be at character level 100.
+**Stat formulas (`internal/application/magicweapon/formulas.go`):** main MW HP and Speed scaling come from per-level `MW_HP_GROW_MAP` (1× → 115.8× over upgradeNum 0–20) and `MW_SPEED_GROW_MAP` (1× → 54.5×). Other prop types use a flat 1× multiplier. Sub-MW succinct slots add a flat per-tier bonus from `SUB_MW_*_GROW_MAP` (0/4/12/24%).
 
 **Skills (`useEnv = 5` on TBL_SKILL):** only the main MW (slot position 15) carries skills. Up to 10 t-slot skills (`t1`–`t10`) plus a base skill from the template's `artifact_skill` field (pipe-delimited; index 0 is the always-present base). When a main MW is equipped (`internal/presentation/rtmp/handlers/item/equip.go:EquipOn`), `MWSkillGranter.GrantOnEquip` reads the t-slots + base skill and calls `skillService.GrantSkillUnchecked` for each. On unequip / resolve / trans, `RevokeOnUnequip` removes them via `skillService.RevokeSkillBySID` (filtered by `useEnv=5` to avoid stripping unrelated skills sharing an ID). The handler then pushes `onMWeaponSkillUpdate(skillList, true)` so the Flash SkillManager rebuilds its MW tab. Skill reset (`magicWeaponResetSkill`) revokes the old slot's skill and grants the newly rolled one in-place.
 
-**Two-phase prop reset:** `magicWeaponResetProp` consumes 5 Tinh Hồn Thạch + validates spirituality ≥ 40000 + bound + upgrade_num ≥ 5, then rolls new prop values, stores them in `Service.pendingReset[charID]` (in-process map, cleared on apply / new roll / disconnect), and pushes `onMagicWeaponResetProp` (preview). Client either accepts (calls `applyMWResetProp` — server commits, pushes `updateMWResetView`, triggers stat refresh) or starts a fresh roll (overwrites pending). `queryMWResetPropMax` returns `(template.mainPropNum1 * 2, template.mainPropNum2 * 2)` as the upper bound.
-
 **Sub-MW succinct (tẩy luyện):** `succinctMW(equipID, lockArr[3], autoBuy)` rolls new props for unlocked slots from `ACTIVATE_MW_PRO` (per-prop value range), keeping locked slots intact. Result is held in `pendingSuccinct[charID]` (not persisted) and returned for client preview. `onSureSuccinctMW(confirm=1)` applies → writes `flag` JSON. `confirm=-1` discards. Each roll consumes 1 Đá Tẩy Luyện (item 3740). `activateMWPro(equipID, propIndex 0..2)` activates a fresh succinct slot for 20 gold; sequential gating (slot 1 requires slot 0 first).
-
-**Trans (`MWTrans`):** copies main-prop fields from source main MW to target main MW, deletes source, locks target (`is_bound=1`), consumes 1 Hoán Thần Thạch (514). Both args must point to main MW items; target's `mainPropNum1` must be lower than source's. Requires storage password (MD5 verified via `utils.VerifySecondaryPassword`).
-
-**Resolve (`magicWeaponResolve`):** destroys an MW. Main MW: refunds 40% of cumulative `spirit_num` to player Spirituality + adds 1 Thâm Lam Tinh material. Sub MW: 1 Thâm Lam Tinh only. Revokes equipped main-MW skills before deletion via `MWSkillGranter`. Requires storage password.
 
 **Repair (`magicWeaponRepair`, `magicWeaponAllRepair`):** restores `Durability` to `MaxDurability` per equipped MW, consuming 1 Thâm Lam Tinh per item. All-repair pushes `onAddCharactorSlot` per repaired item but only one `SendStatRefreshUPP` after the batch.
 
@@ -35,8 +27,6 @@ A parallel equipment layer at slot positions 15–20: **1 Main MW** (position 15
 - Application: `internal/application/magicweapon/` — `service.go` core + per-RPC files (`upgrade.go`, `repair.go`, `skill.go`, `stage.go`, `resetprop.go`, `resolve.go`, `trans.go`, `succinct.go`, `activate.go`), `formulas.go` (grow maps, thresholds), `skill_grant.go` (MWSkillGranter wired into item handler)
 - Presentation: `internal/presentation/rtmp/handlers/magicweapon/` — one file per RPC slice, plus shared `handler.go` with `pushItemUpdate`, `pushItemDelete`, `pushMWSkillUpdate`, `refreshStats`, `reloadChar` helpers
 - Wiring: `cmd/gameserver/main.go` instantiates `appmagicweapon.Service` + `SkillGranter`, wires `mwHandler` into the dispatcher and `itemHandler.SetMWSkillGranter` + `SetMWSkillUpdatePusher` so the equip/unequip RPC fires the grant/revoke hook.
-
-**Vòng tier label (`slotData.q`):** the Flash client's MW tooltip appends `[Vòng N]` (where N = 1..8) by reading `slotData.q` directly — `TipEquip.as:1174` does `vo.name += GamePredef.ARTIFACT_QUALITY_NAME_ARR[q-1]` gated on `temp.kind == ITEM_KIND_MAGICWEAPON`. The same `q` field has dual semantics (it is the 1–25 quality scale on non-MW equipment). For MW items, `applyEquipmentDTOContract` and `ApplyEquipmentDisplayContract` in `internal/application/item/display_contract.go` inject `q = clamp(StarLevel, 0, 8)` at DTO build time (purely derived — not persisted) and skip `equipmentContractPrefixType` so the 1–25 quality prefix logic doesn't corrupt the MW name. MW detection uses `domainmw.IsMWTemplate(equipTpl)` for the DTO path and `templateData["kind"] == 8` for the recordData path. Vòng 8 unlock requires `upgradeNum >= 20` (`STAGE_EIGHT_LEVEL`, confirmed at `EquiptFuncPanel.as:8502`).
 
 References:
 - Research: `docs/research/2026-04-27_01_MW_DIVINE_ARTIFACT_RESEARCH.md`, `docs/research/2026-04-27_03_MW_VONG_FIELD_RESEARCH.md`
@@ -54,3 +44,23 @@ References:
 - **Rules**: `application/magicweapon/refine_rules.go`. Color odds 50/30/18/2 are a guess. Every line at its maximum gives the weapon one star (`star_level`), which adds 4/12/24% to its lines.
 - **Stats**: `application/item/magic_weapon_stats.go` counts what the tooltip shows (`domain/magicweapon/grow.go`). Before, the main weapon used the equipment star factor and refined lines gave nothing.
 - Every changing call runs alone and pushes the used stone stack and the spirit points.
+
+## Actions on the main weapon (25 Dec 2026)
+
+Sources: client `GamePredef` (`SPIRITUALITY_COST`, `ARTIFACT_QUALITY`), `EquiptFuncPanel.as`, `TipEquip.as`, `Language.as` `EQUIPTFUNCPANEL_S` 90 to 96, 112, 144, and `TBL_ARTIFACT`, `TBL_PLAN`. Rules: `domain/magicweapon/rank.go`.
+
+| Action | Rule |
+|---|---|
+| Rank (Vòng) | Share of the template numbers: rank 1 = 30% to rank 7 = 90%, rank 8 = 200%. Shops, gifts and quests give the rank as `quality`; new weapons roll numbers inside it (`item/weapon_rank.go`). A grant without a quality still gets the full template numbers. |
+| Level up | Main and bound only, `SPIRITUALITY_COST[next level]`, character level 100 from level 16. Changes level and color only. Color: 0-3 white, 4-6 green, 7-9 blue, 10-12 purple, then orange. |
+| Rank 8 | `TBL_ARTIFACT` is the table of the 50 charges, **not** of the levels. Needs bound, level 20 and both numbers at the top of rank 7. Each charge pays its row (Pha Lê Thần Giới and spirit) and succeeds at `rate`%. |
+| Reset | 5 Tinh Hồn Thạch and 40000 spirit; rolls between rank 1 and the top of rank 7, then the player accepts or not. |
+| Transfer | Same template, target lower; 1 Hoán Thần Thạch and 10% of the spirit price of the source level. |
+| Dismantle | Main: 40% of the spirit spent on levels and one Thâm Lam or Thâm Hồng Tinh. Sub: one Thâm Lam Tinh. A worn weapon needs a free bag slot. |
+| Skill reset | Positions 2 to 4 draw a level 1 skill from pools `7-2`, `7-3`, `7-4` of `TBL_PLAN` (type 7), only over a growing skill that is already there. |
+
+**No source, estimated:** reset odds (even over the range), stone of a main dismantle (half and half).
+
+**No source, not done:** how much a failed charge adds to the next chance (`stageAdd` is read, never raised); when a weapon learns its growing skills and how they level; skills of sub weapons (pools `7-11` to `7-25`) have no effect; dismantling gift bags of sub weapons (third argument 1); the birthday event chances.
+
+Weapons changed before this date keep their numbers, which may be too high: every level used to copy a row of the rank 8 table.

@@ -78,6 +78,7 @@ type ResolveResult struct {
 	StackNum     int
 	TempQuality  int
 	WasEquipped  bool
+	SkillsLost   bool
 }
 
 type TransResult struct {
@@ -85,6 +86,7 @@ type TransResult struct {
 	Message        string
 	StoneRemaining int
 	WasEquipped    bool
+	SkillsLost     bool
 }
 
 type SuccinctRollResult struct {
