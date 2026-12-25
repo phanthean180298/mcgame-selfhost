@@ -362,10 +362,15 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 43 | R.luyện | `TrialsPassMainPanel` | gần đủ, thiếu `trialsTimerAward` | thread kiểm tra chế tạo | xong |
 | 24 | Bí trận | `MagicArrayPanel` | có | thread hoàn thiện game | xong: `prayerPanel.ts`, `game/prayers.ts`; chỉ hiện khi nhân vật có exp chuyển sinh; mỗi cấp cần quân hàm chuyển sinh như bảng gốc (máy chủ kiểm tra) |
 | 38 | Ảo cảnh | không có bảng, nút gọi `canEnterTreasureHunt` | có | thread hoàn thiện game | nút xong; chưa vào bản đồ thử vì sự kiện mở theo lịch |
+| 41 | Kỳ thạch | `HulaPanel` | có | thread hoàn thiện game | xong với dữ liệu giả: `game/plaza.ts` (đếm điểm y như `gemplaza/queue.go`, sửa một bên phải sửa cả hai), `plazaField.ts`, `plazaPanel.ts`; chưa chơi thật (chủ nhật 14:00, cách tuần, nhóm từ 2 người) |
+| 44 | Tula | `DotaPanel` | có | thread hoàn thiện game | xong với dữ liệu giả: `game/tula.ts`, `tulaField.ts`, `tulaPanel.ts`; chưa chơi thật (thứ bảy 15:30, cấp 80) |
+| 55 | Hoan lạc | `TripleTownPanel` | có | thread hoàn thiện game | xong với dữ liệu giả: `game/triple.ts`, `tripleField.ts`, `triplePanel.ts`, `turnBox.ts`, `combo.ts`; chưa chơi thật (thứ bảy 12:30, nhóm từ 2 người) |
 | 48 | Phụ bản | `AutoTaskPanel` | có (`autoTaskSweepSure/Cancel` chỉ là hàm cũ không nút nào gọi) | thread kiểm tra chế tạo | xong (`src/ui/sweepPanel.ts`); đã thử chạy, xếp hàng, hoàn thành bằng vàng, nhận thưởng, dừng; phụ bản 16 máy chủ còn đóng vì bản gốc không có bảng thưởng |
 | 9 | Sự kiện mới | `NewServerActPanel` | thiếu `getActAwardInfo`, `takeActRankAward`, `takeSectionAward` | thread kiểm tra chế tạo | chờ phần máy chủ |
 | 56 | Lợi tức mua sắm | `MonthWelfarePanel` | chỉ trả bảng rỗng; thiếu `getMonthWelfareZK`, `playMonthWelfareTurnTableOne`, `playMonthWelfareTurnTableAll` | trống | chờ phần máy chủ |
 | -1 | Phúc lợi | `WelfarePanel` | chỉ trả bảng rỗng; thiếu `getMonthlyWelfare`, `gainMonthlyWelfare`, `buyManagePlan`, `takeManagePlanAward`. Bản gốc là sự kiện Tết 2017 | thread kiểm tra chế tạo | chờ phần máy chủ |
+
+**Sự kiện chơi trên bản đồ** (41, 44, 55): sinh vật của sự kiện đặt qua `scene.pieces` (`world/pieces.ts`: `put, walk, face, change, life, sign, burst, take`), không phải NPC của máy chủ; rời bản đồ thì `onCleared` dọn hết. Vị trí, lời và hình lấy từ mã gốc bằng `tools/pack/fieldTable.ts` (`node tools/pack/run.mjs events`), ra `data/{triple,tula,plaza}.json` và `field/*.svg`.
 
 ### Các cửa sổ đúng từng điểm như bản gốc (25/12)
 

@@ -16,6 +16,7 @@ import type { SmallGamesData } from "../game/smallGames.ts";
 import type { SoulTreeData } from "../game/trueSoul.ts";
 import type { PointShop } from "../game/pointShop.ts";
 import type { TripleData } from "../game/triple.ts";
+import type { PlazaData } from "../game/plaza.ts";
 import type { TulaData } from "../game/tula.ts";
 import type { PrayerData } from "../game/prayers.ts";
 import type { SealData } from "../game/seals.ts";
@@ -106,6 +107,7 @@ export const smallGamesData = async (): Promise<SmallGamesData> => (await read("
 export const nineBossData = async (): Promise<NineBossData> => (await read("nineBoss")) as NineBossData;
 export const trueSoulData = async (): Promise<SoulTreeData> => (await read("trueSoul")) as SoulTreeData;
 export const pointShops = async (): Promise<Readonly<Record<string, PointShop>>> => (await read("pointShops")) as Record<string, PointShop>;
+export const plazaData = async (): Promise<PlazaData> => (await read("plaza")) as PlazaData;
 export const tulaData = async (): Promise<TulaData> => (await read("tula")) as TulaData;
 export const tripleData = async (): Promise<TripleData> => (await read("triple")) as TripleData;
 export const prayerData = async (): Promise<PrayerData> => (await read("prayers")) as PrayerData;

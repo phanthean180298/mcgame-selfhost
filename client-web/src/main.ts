@@ -71,13 +71,15 @@ import { FRIEND, Friends } from "./game/friends.ts";
 import { Guilds } from "./game/guild.ts";
 import { Session } from "./game/session.ts";
 import { Conversation } from "./ui/talk.ts";
+import { PlazaField } from "./ui/plazaField.ts";
+import { PlazaPanel } from "./ui/plazaPanel.ts";
 import { TripleField } from "./ui/tripleField.ts";
 import { TulaField } from "./ui/tulaField.ts";
 import { TulaPanel } from "./ui/tulaPanel.ts";
 import { Scene } from "./world/scene.ts";
 
 watchHover();
-const TULA_MAP = 78;
+const [PLAZA_MAP, TULA_MAP] = [76, 78];
 /** Windows of events that the list of the day names by the window number of the original. */
 const DAILY_EVENTS = [[825, 16, "Đố vui"], [849, 14, "Thẻ bài"], [861, 22, "C.trường"], [881, 27, "Mê Trận"], [883, 28, "N.lượng"], [931, 49, "Sổ ma thú"], [979, 75, "Điêu khắc"], [993, 81, "Ảo ma"]] as const;
 const host = document.querySelector<HTMLElement>("#world")!;
@@ -105,7 +107,7 @@ signInForm(ui, async (user, pass, force) => {
     const exchange = new ExchangePanel(session, donates, ui, place.tell);
     const shop = new ShopPanel(session, ui, place.tell, bag, donates, () => exchange.toggle());
     new PointShopPanel(session, ui, place.tell);
-    const openEvent = eventWindows(session, ui, place.tell, () => shop.toggleBig(), { 0: () => daily.toggle(), 44: () => tulaWindow.toggle(), 22: () => rooms.toggle(), [-2]: () => treats.toggle(), [VIP]: () => vip.toggle(), [-1]: () => place.tell("Hiện chưa có chương trình Phúc Lợi.") });
+    const openEvent = eventWindows(session, ui, place.tell, () => shop.toggleBig(), { 0: () => daily.toggle(), 44: () => tulaWindow.toggle(), 41: () => plazaWindow.toggle(), 22: () => rooms.toggle(), [-2]: () => treats.toggle(), [VIP]: () => vip.toggle(), [-1]: () => place.tell("Hiện chưa có chương trình Phúc Lợi.") });
     const events = new EventBar(ui, openEvent);
     session.onEvents = (ids) => events.show(ids);
     const talk = new Conversation(session, ui, place.tell, scene);
@@ -113,8 +115,10 @@ signInForm(ui, async (user, pass, force) => {
     const triple = new TripleField(session, scene.pieces, talk, ui, place.tell);
     const tula = new TulaField(session, scene.pieces, place.tell);
     const tulaWindow = new TulaPanel(session, ui, () => scene.mapId === TULA_MAP, place.tell);
-    scene.pieces.onMeet = (id) => void (triple.meet(id) || tula.meet(id));
-    scene.pieces.onCleared = () => { triple.end(); tula.end(); };
+    const plaza = new PlazaField(session, scene.pieces, talk, place.tell);
+    const plazaWindow = new PlazaPanel(session, ui, plaza, () => scene.mapId === PLAZA_MAP, place.tell);
+    scene.pieces.onMeet = (id) => void (triple.meet(id) || tula.meet(id) || plaza.meet(id));
+    scene.pieces.onCleared = () => { triple.end(); tula.end(); plaza.end(); };
     const mail = new MailPanel(new Mails(session, place.tell), session, ui, place.tell);
     session.listen("initViewMailManagerPanel", () => { talk.close(); mail.show(); });
     const chest = new ChestPanel(session, ui, place.tell);

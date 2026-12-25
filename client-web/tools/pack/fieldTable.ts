@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { TripleData } from "../../src/game/triple.ts";
+import type { PlazaData } from "../../src/game/plaza.ts";
 import type { TulaData } from "../../src/game/tula.ts";
 import type { Kinds } from "../../src/game/field.ts";
 import { Library } from "../../../client-demo/tools/original/pictures.ts";
@@ -24,6 +25,7 @@ export const panelOf = (name: string): string => readFileSync(join(ROOT, `docs/c
 
 export function packFields(save: Save, share: Share): void {
   packTula(save, share);
+  packPlaza(save, share);
   const [panel, words] = [panelOf("TripleTownPanel"), language()];
   const places = (name: string): TripleData["inside"] => Object.values(literal<Record<string, readonly Spot[]>>(panel, name)).map((row) => row.map(({ x, y }) => [x, y] as const));
   save("data/triple.json", JSON.stringify({
@@ -54,6 +56,8 @@ function numbersIn<Shape>(source: string, name: string): Shape {
   if (!found) throw new Error(`${name} is not in the window`);
   return JSON.parse(found.replace(/\b0x[0-9A-F]+\b/gi, (hex) => String(Number(hex))).replace(/\((-?\d+) \+ (\d+)\)/g, (_, one, two) => String(Number(one) + Number(two)))) as Shape;
 }
+/** Rules of a game, which the program puts together from many parts. */
+const rulesIn = (name: string): string => [...new RegExp(`${name} = (.*);`).exec(language())![1]!.matchAll(/"([^"]*)"/g)].map(([, part]) => part).join("").replaceAll("\\n", "\n").replace(/\n +/g, "\n");
 const TULA_KINDS = [2145, 2162] as const;
 const TULA_PICTURES = [4130220000394, 4130220000396, 4130220000395];
 const tulaFights = (): Readonly<Record<string, string>> => Object.fromEntries(Object.entries(numbersIn<Record<string, readonly [number, number]>>(panelOf("DotaPanel"), "resCodeConfig")).map(([kind, [, look]]) => [kind, String(look)]));
@@ -63,7 +67,12 @@ export const fieldLooks = (): readonly string[] => Object.values(tulaFights());
 export function packTula(save: Save, share: Share): void {
   const panel = panelOf("DotaPanel");
   const sides = (name: string): Readonly<Record<string, readonly (readonly [number, number])[]>> => ({ 1: numbersIn(panel, `pointsA${name}`), 2: numbersIn(panel, `pointsB${name}`) });
-  const rules = [.../DOTA_PANEL\[36\] = (.*);/.exec(language())![1]!.matchAll(/"([^"]*)"/g)].map(([, part]) => part).join("").replaceAll("\\n", "\n").replace(/\n +/g, "\n").replace("分", "");
+  const rules = rulesIn("DOTA_PANEL\\[36\\]").replace("分", "");
   const [battle, rank, gifts] = TULA_PICTURES.map((code) => picture(code, share));
   save("data/tula.json", JSON.stringify({ kinds: kindsOf(...TULA_KINDS), soldiers: sides(""), towers: sides("_tower"), centers: sides("_center"), grounds: sides("_recover"), fighting: tulaFights(), rules, pictures: [battle!, rank!, gifts!] } satisfies TulaData));
+}
+const PLAZA_KINDS = [2092, 2097] as const;
+const PLAZA_PICTURE = 4130220000390;
+export function packPlaza(save: Save, share: Share): void {
+  save("data/plaza.json", JSON.stringify({ points: numbersIn(panelOf("HulaPanel"), "MOVE_POINT"), kinds: kindsOf(...PLAZA_KINDS), rules: rulesIn("HULA_PANEL\\[2\\]"), picture: picture(PLAZA_PICTURE, share)! } satisfies PlazaData));
 }
