@@ -13,6 +13,7 @@ import (
 const (
 	starRiskFrom     = 8
 	divineClass      = 10
+	freeDeleteGrowth = 1.3
 	purpleGrowth     = 3
 	orangeGrowth     = 4
 	growthStep       = 100
@@ -63,13 +64,21 @@ func (p *Pet) CanBeMaterial() bool {
 			return false
 		}
 	}
+	return !p.HasSouls()
+}
+
+func (p *Pet) HasSouls() bool {
 	souls, _ := p.SoulInfo["data"].(map[string]interface{})
 	for _, soul := range souls {
 		if soul != nil && soul != false && soul != 0 {
-			return false
+			return true
 		}
 	}
-	return true
+	return false
+}
+
+func (p *Pet) DeleteNeedsPassword() bool {
+	return p.GrowRate > freeDeleteGrowth
 }
 
 func (p *Pet) StarOdds(buffed bool) (int, bool) {

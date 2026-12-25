@@ -106,14 +106,7 @@ func (h *Handler) StartPetFollow(ctx *rtmp.RPCContext, args []interface{}) (inte
 		return nil, err
 	}
 
-	currentFollowID := int64(0)
-	if len(args) >= 2 {
-		if value, err := parseInt64Arg(args[1]); err == nil {
-			currentFollowID = value
-		}
-	}
-
-	p, err := h.petService.StartFollow(ctx.Context, characterID, petID, currentFollowID)
+	p, err := h.petService.StartFollow(ctx.Context, characterID, petID)
 	if err != nil {
 		return rtmp.ErrorToResponse(err), nil
 	}
@@ -295,6 +288,7 @@ func (h *Handler) ChangePetState(ctx *rtmp.RPCContext, args []interface{}) (inte
 		return nil, pkgerrors.ErrInvalidArgs
 	}
 
+	before, _ := h.petService.GetActivePet(ctx.Context, characterID)
 	p, err := h.petService.ChangeState(ctx.Context, characterID, petID, newState)
 	if err != nil {
 		h.logger.Error("Failed to change pet state", zap.Error(err))
@@ -311,7 +305,11 @@ func (h *Handler) ChangePetState(ctx *rtmp.RPCContext, args []interface{}) (inte
 		}
 
 		h.sendPetUpdates(ctx, buildPetStateUpdatesForChange(pets, p.ID))
-		sendPetPropRefresh(ctx, p)
+		for _, candidate := range pets {
+			if candidate != nil && (candidate.ID == p.ID || before != nil && candidate.ID == before.ID) {
+				sendPetPropRefresh(ctx, candidate)
+			}
+		}
 	}
 
 	return nil, nil

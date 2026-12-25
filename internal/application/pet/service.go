@@ -164,24 +164,14 @@ func (s *Service) Save(ctx context.Context, pet *domainpet.Pet) error {
 	return s.petRepo.Save(ctx, pet)
 }
 
-func (s *Service) StartFollow(ctx context.Context, charID int64, petID int64, currentFollowID int64) (*domainpet.Pet, error) {
+func (s *Service) StartFollow(ctx context.Context, charID int64, petID int64) (*domainpet.Pet, error) {
 	p, err := s.getPetAndValidate(ctx, charID, petID)
 	if err != nil {
 		return nil, err
 	}
 
-	if currentFollowID > 0 {
-		if err := s.petRepo.UpdateFollowState(ctx, currentFollowID, false); err != nil {
-			s.logger.Warn("Failed to clear previous following pet",
-				zap.Int64("pet_id", currentFollowID),
-				zap.Error(err))
-		}
-	} else {
-		if err := s.petRepo.ClearFollowing(ctx, charID); err != nil {
-			s.logger.Warn("Failed to clear following pets",
-				zap.Int64("character_id", charID),
-				zap.Error(err))
-		}
+	if err := s.petRepo.ClearFollowing(ctx, charID); err != nil {
+		return nil, err
 	}
 
 	if err := s.petRepo.UpdateFollowState(ctx, petID, true); err != nil {
@@ -225,6 +215,9 @@ func (s *Service) ChangeState(ctx context.Context, charID int64, petID int64, ne
 	case int(domainpet.PetStateBattle):
 		if p.Life <= 0 {
 			return nil, pkgerrors.ErrPetDead
+		}
+		if err := s.checkSummonLevel(ctx, p); err != nil {
+			return nil, err
 		}
 		pets, err := s.petRepo.FindByCharacterID(ctx, charID)
 		if err != nil {
@@ -354,6 +347,10 @@ func (s *Service) DeletePet(ctx context.Context, charID int64, petID int64) erro
 		return err
 	}
 
+	if p.HasSouls() {
+		return ErrPetHasSouls
+	}
+
 	if err := s.movePetEquipmentToBag(ctx, p); err != nil {
 		return err
 	}
@@ -361,6 +358,8 @@ func (s *Service) DeletePet(ctx context.Context, charID int64, petID int64) erro
 	if err := s.petRepo.Delete(ctx, petID); err != nil {
 		return err
 	}
+
+	s.leaveGuards(ctx, charID, petID)
 
 	s.logger.Info("Pet deleted",
 		zap.Int64("character_id", charID),

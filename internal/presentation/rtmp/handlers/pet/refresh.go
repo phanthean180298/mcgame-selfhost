@@ -5,6 +5,7 @@ package pet
 import (
 	"fmt"
 
+	apppet "mcgame-server/internal/application/pet"
 	domainpet "mcgame-server/internal/domain/pet"
 	"mcgame-server/internal/infrastructure/rtmp"
 	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
@@ -166,22 +167,34 @@ func (h *Handler) DelPetByClient(ctx *rtmp.RPCContext, args []interface{}) (inte
 		return nil, pkgerrors.ErrInvalidArgs
 	}
 
-	if argIndex+1 < len(args) {
-		if password, ok := args[argIndex+1].(string); ok {
-			if err := rtmputils.VerifySecondaryPassword(ctx.Context, h.accountRepo, ctx.AccountID, password); err != nil {
-				h.logger.Warn("DelPetByClient: secondary password verification failed", zap.String("accountID", ctx.AccountID), zap.Error(err))
-				if notifyErr := rtmputils.NotifySecondaryPasswordFailure(ctx.Connection); notifyErr != nil {
-					h.logger.Error("DelPetByClient: failed to notify client about secondary password failure", zap.Error(notifyErr))
-				}
-				return nil, pkgerrors.Refusal("Incorrect secondary password")
-			}
+	target, err := h.petService.FindOwnedPet(ctx.Context, characterID, petID)
+	if err != nil {
+		return rtmp.ErrorToResponse(err), nil
+	}
+	if target.HasSouls() {
+		_ = ctx.Connection.SendCallback("onMidNote", apppet.ErrPetHasSouls.Error())
+		return nil, nil
+	}
 
-			if err := rtmputils.CacheSecondaryPassword(ctx.Connection, password); err != nil {
-				h.logger.Error("DelPetByClient: failed to sync client password", zap.Error(err))
+	password, given := "", false
+	if argIndex+1 < len(args) {
+		password, given = args[argIndex+1].(string)
+	}
+	if given || target.DeleteNeedsPassword() {
+		if err := rtmputils.VerifySecondaryPassword(ctx.Context, h.accountRepo, ctx.AccountID, password); err != nil {
+			h.logger.Warn("DelPetByClient: secondary password verification failed", zap.String("accountID", ctx.AccountID), zap.Error(err))
+			if notifyErr := rtmputils.NotifySecondaryPasswordFailure(ctx.Connection); notifyErr != nil {
+				h.logger.Error("DelPetByClient: failed to notify client about secondary password failure", zap.Error(notifyErr))
 			}
+			return nil, pkgerrors.Refusal("Incorrect secondary password")
+		}
+
+		if err := rtmputils.CacheSecondaryPassword(ctx.Connection, password); err != nil {
+			h.logger.Error("DelPetByClient: failed to sync client password", zap.Error(err))
 		}
 	}
 
+	before := h.petService.StandingPets(ctx.Context, characterID)
 	h.logger.Info("Deleting pet",
 		zap.Int64("character_id", characterID),
 		zap.Int64("pet_id", petID))
@@ -193,6 +206,12 @@ func (h *Handler) DelPetByClient(ctx *rtmp.RPCContext, args []interface{}) (inte
 
 	if err := ctx.Connection.SendCallback("onDelPet", petID); err != nil {
 		h.logger.Warn("Failed to send onDelPet callback", zap.Error(err))
+	}
+	if target.IsFollowing {
+		h.notifyPetHidden(ctx, characterID)
+	}
+	if len(before) > 0 {
+		h.refreshStanding(ctx, characterID, before)
 	}
 
 	return map[string]interface{}{"success": true}, nil

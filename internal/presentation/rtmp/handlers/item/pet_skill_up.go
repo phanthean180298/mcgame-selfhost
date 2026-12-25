@@ -5,6 +5,7 @@ import (
 	"strconv"
 
 	"mcgame-server/internal/infrastructure/rtmp"
+	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
 	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
@@ -44,5 +45,6 @@ func (h *Handler) PetUpSkill(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		return nil, err
 	}
 	_ = ctx.Connection.SendCallback("onUpdatePet", float64(petID), plan.SlotKey, float64(plan.Pet.ShownSkill(int(slot))))
+	rtmputils.SendPetProperty(ctx, plan.Pet)
 	return true, nil
 }

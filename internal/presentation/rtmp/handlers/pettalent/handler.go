@@ -13,6 +13,7 @@
 // Push RPCs use a null responder and emit a named CallBack carrying the delta:
 // fillTalentStone / takeOffTalentStone -> onFillOrTakeTalentStone; moveStoneBagToBag
 // -> onMoveStoneBagToBag. Push actions return (nil, nil) and call push().
+// A talent or an inlaid stone changes the battle pet, so its new stats are sent too.
 package pettalent
 
 import (
@@ -20,12 +21,14 @@ import (
 
 	apppettalent "mcgame-server/internal/application/pettalent"
 	"mcgame-server/internal/infrastructure/rtmp"
+	"mcgame-server/internal/presentation/rtmp/utils"
 
 	"go.uber.org/zap"
 )
 
 type Handler struct {
 	service *apppettalent.Service
+	pets    utils.BattlePetFinder
 	logger  *zap.Logger
 }
 
@@ -34,6 +37,10 @@ func NewHandler(service *apppettalent.Service, logger *zap.Logger) *Handler {
 		logger = zap.NewNop()
 	}
 	return &Handler{service: service, logger: logger}
+}
+
+func (h *Handler) SetPets(pets utils.BattlePetFinder) {
+	h.pets = pets
 }
 
 func (h *Handler) RegisterHandlers(d *rtmp.RPCDispatcher) {

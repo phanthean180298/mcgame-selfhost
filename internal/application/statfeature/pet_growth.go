@@ -177,6 +177,10 @@ func handbookProgress(state map[string]interface{}, id int) (int, bool) {
 	return filled, active
 }
 
+func (s *Service) HandbookState(ctx context.Context, charID int64) (map[string]interface{}, error) {
+	return s.growthState(ctx, charID, domainfeature.FeatureActivePet)
+}
+
 func (s *Service) HandbookLeft(ctx context.Context, charID int64, id int) (int, error) {
 	entry := s.HandbookEntry(id)
 	if entry == nil || entry.ActiveNum1 <= 0 {

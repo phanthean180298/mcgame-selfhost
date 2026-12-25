@@ -294,3 +294,15 @@ Closed, because the data gives no number or contradicts itself: Truyền Nhân N
 - Owner's rule (25 Dec): a pet that has birth skills in the data gets all of them whenever it is made, never a random one; a pet without any stays empty. Ác Ma Quấy Phá and Nấm Điện get 3, Công Chúa Ác Ma and Hoàng Tử Thiên Sứ get 1 (all the data and the handbook give them). The grown Nấm Điện (1432) takes the 3 of Nấm Điện; that link is ours, by the name.
 - `bin/peakchar -birth [-only names]` adds missing birth skills at level 3 to the pets of the peak characters. Signed-out characters only, then delete `player:cold:pets:<id>` in Redis, or the old pets come back at the next sign-in.
 - 25 Dec: Di Hình Hoán Vị and Sức Mạnh Phán Quyết work (`pet_states.go`, `passive_state.go`). Silence, taunt, rebellion and confusion used to end one turn early, because the last turn was counted off before the holder acted; they now last through it (`endTurn` in `status_effect.go`), for every fighter.
+
+## Training check, 25 Dec 2026
+
+- The client shows the pet stats it last received. Every change must send `onRefreshPetProp`; `utils.SendPetProperty` and `utils.RefreshBattlePet` do it. Evolution, feather, skill upgrade, contract, handbook, talents and the pet guard now do.
+- A handbook entry also sends `onUPP {activePetObject}`, because `PetHandbook` and `PetEvolutionPanel` read it from the player. That the client stores this key from `onUPP` is not proven: the decompiled `CallBack.as` is only a stub.
+- Changing the battle pet refreshes both the new pet and the one it replaces, after the change, so the owner's bonuses show.
+- `internal/application/pet/summon.go`: a battle pet may be at most 5 levels above its owner, the owner needs the creature's `useLv`, a pet with souls cannot be deleted, and a deleted or fused pet leaves the pet guard.
+- `delPetByClient` needs the protection password above growth 1.3 (`PET_GROWRATE_NUM[1]`).
+- Following a pet ignores the pet id the client says it followed before.
+- Talent bag answers: the client applies `d` after `a`, so a slot is never in both.
+- Pet arena and carve space fights work the stats out again (`cmd/gameserver/fresh_pets.go`) instead of using the saved ones.
+- Not tried in the game yet. No server check for the level 50 the client asks before opening the pet guard.

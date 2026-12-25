@@ -7,7 +7,8 @@
 //	d[slot] = {ln}        removed/decremented entry (ln = remaining count, 0 = gone)
 //
 // reduceBag/addStone mutate State.Bag and record the corresponding delta cell so
-// the persisted state and the wire reply stay consistent.
+// the persisted state and the wire reply stay consistent. The client applies d after a,
+// so a slot that gets a stone is taken out of d.
 package pettalent
 
 type delta struct {
@@ -17,6 +18,11 @@ type delta struct {
 
 func newDelta() *delta {
 	return &delta{add: map[int]BagEntry{}, del: map[int]int{}}
+}
+
+func (d *delta) put(slot int, entry BagEntry) {
+	d.add[slot] = entry
+	delete(d.del, slot)
 }
 
 func (d *delta) toMap() map[string]interface{} {
@@ -54,7 +60,7 @@ func (s *Service) addStone(state *State, d *delta, tid, count int) error {
 		if entry.T == tid {
 			entry.N += count
 			state.Bag[slot] = entry
-			d.add[slot] = entry
+			d.put(slot, entry)
 			return nil
 		}
 	}
@@ -64,7 +70,7 @@ func (s *Service) addStone(state *State, d *delta, tid, count int) error {
 	}
 	entry := BagEntry{T: tid, N: count}
 	state.Bag[slot] = entry
-	d.add[slot] = entry
+	d.put(slot, entry)
 	return nil
 }
 

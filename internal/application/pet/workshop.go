@@ -39,6 +39,7 @@ func (s *Service) UseUp(ctx context.Context, materials []*domainpet.Pet) error {
 		if err := s.petRepo.Delete(ctx, material.ID); err != nil {
 			return err
 		}
+		s.leaveGuards(ctx, material.CharacterID, material.ID)
 	}
 	return nil
 }

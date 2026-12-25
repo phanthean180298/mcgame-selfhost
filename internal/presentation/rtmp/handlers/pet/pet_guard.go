@@ -40,6 +40,7 @@ func (h *Handler) PutDownPet(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		return nil, err
 	}
 
+	before := h.petService.StandingPets(ctx.Context, characterID)
 	payload, err := h.petService.PutDownPet(ctx.Context, characterID, sid)
 	if err != nil {
 		return rtmp.ErrorToResponse(err), nil
@@ -48,6 +49,7 @@ func (h *Handler) PutDownPet(ctx *rtmp.RPCContext, args []interface{}) (interfac
 	if err := ctx.Connection.SendCallback("onUpdatePetGuardData", payload); err != nil {
 		h.logger.Warn("Failed to send onUpdatePetGuardData callback", zap.Error(err))
 	}
+	h.refreshStanding(ctx, characterID, before)
 
 	return payload, nil
 }
@@ -82,6 +84,8 @@ func (h *Handler) UpGuardSid(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		h.logger.Warn("Failed to send onAddMoney callback after pet guard upgrade", zap.Error(err))
 	}
 
+	h.refreshStanding(ctx, characterID, nil)
+
 	return result.Payload, nil
 }
 
@@ -103,6 +107,7 @@ func (h *Handler) MovePetToPetGuardSid(ctx *rtmp.RPCContext, args []interface{})
 		return nil, err
 	}
 
+	before := h.petService.StandingPets(ctx.Context, characterID)
 	payload, err := h.petService.MovePetToPetGuardSid(ctx.Context, characterID, petID, sid)
 	if err != nil {
 		return rtmp.ErrorToResponse(err), nil
@@ -111,6 +116,21 @@ func (h *Handler) MovePetToPetGuardSid(ctx *rtmp.RPCContext, args []interface{})
 	if err := ctx.Connection.SendCallback("onUpdatePetGuardData", payload); err != nil {
 		h.logger.Warn("Failed to send onUpdatePetGuardData callback", zap.Error(err))
 	}
+	h.refreshStanding(ctx, characterID, before)
 
 	return payload, nil
+}
+
+func (h *Handler) refreshStanding(ctx *rtmp.RPCContext, characterID int64, before map[int64]bool) {
+	pets, err := h.petService.GetPetList(ctx.Context, characterID)
+	if err != nil {
+		h.logger.Warn("Pet stats not refreshed after a guard change", zap.Int64("character_id", characterID), zap.Error(err))
+		return
+	}
+	now := h.petService.StandingPets(ctx.Context, characterID)
+	for _, p := range pets {
+		if p != nil && (now[p.ID] || before[p.ID]) {
+			sendPetPropRefresh(ctx, p)
+		}
+	}
 }

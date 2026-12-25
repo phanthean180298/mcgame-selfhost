@@ -5,6 +5,7 @@ package pettalent
 
 import (
 	"mcgame-server/internal/infrastructure/rtmp"
+	"mcgame-server/internal/presentation/rtmp/utils"
 
 	"go.uber.org/zap"
 )
@@ -37,6 +38,7 @@ func (h *Handler) UpTalentSlotLv(ctx *rtmp.RPCContext, args []interface{}) (inte
 		return h.refuse(ctx, "upTalentSlotLv", charID, err)
 	}
 	h.pushWallet(ctx, charID)
+	utils.RefreshBattlePet(ctx, h.pets, charID)
 	return data, nil
 }
 
@@ -104,6 +106,7 @@ func (h *Handler) FillTalentStone(ctx *rtmp.RPCContext, args []interface{}) (int
 		return h.refuse(ctx, "fillTalentStone", charID, err)
 	}
 	h.push(ctx, "onFillOrTakeTalentStone", data)
+	utils.RefreshBattlePet(ctx, h.pets, charID)
 	return nil, nil
 }
 
@@ -123,6 +126,7 @@ func (h *Handler) TakeOffTalentStone(ctx *rtmp.RPCContext, args []interface{}) (
 		return h.refuse(ctx, "takeOffTalentStone", charID, err)
 	}
 	h.push(ctx, "onFillOrTakeTalentStone", data)
+	utils.RefreshBattlePet(ctx, h.pets, charID)
 	return nil, nil
 }
 

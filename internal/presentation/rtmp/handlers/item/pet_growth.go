@@ -101,6 +101,7 @@ func (h *Handler) contract(ctx *rtmp.RPCContext, args []interface{}, tries int, 
 			return nil, err
 		}
 		h.showStats(ctx, characterID)
+		rtmputils.RefreshBattlePet(ctx, h.petService, characterID)
 	}
 	return map[string]interface{}{"type": ids[0], "newLvl": step.Level, "newExp": step.Exp}, nil
 }
@@ -179,8 +180,17 @@ func (h *Handler) fill(ctx *rtmp.RPCContext, args []interface{}, byGold bool) (i
 	progress, err := h.petGrowth.FillHandbook(ctx.Context, characterID, id, points)
 	if err != nil {
 		h.logger.Error("handbook paid but not saved", zap.Int64("character_id", characterID), zap.Int("entry", id), zap.Int("points", points), zap.Error(err))
+		return nil, err
 	}
-	return progress, err
+	h.showHandbook(ctx, characterID)
+	return progress, nil
+}
+
+func (h *Handler) showHandbook(ctx *rtmp.RPCContext, characterID int64) {
+	if state, err := h.petGrowth.HandbookState(ctx.Context, characterID); err == nil {
+		_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"activePetObject": state})
+	}
+	rtmputils.RefreshBattlePet(ctx, h.petService, characterID)
 }
 
 func (h *Handler) ownPet(ctx *rtmp.RPCContext, args []interface{}) (int64, *domainpet.Pet, error) {
@@ -215,6 +225,7 @@ func (h *Handler) evolvePet(ctx *rtmp.RPCContext, args []interface{}) (interface
 		return nil, err
 	}
 	h.logger.Info("pet evolved", zap.Int64("character_id", characterID), zap.Int64("pet_id", p.ID), zap.Int("template_id", target))
+	rtmputils.SendPetProperty(ctx, p)
 	return map[string]interface{}{"pid": p.ID, "tid": target, "envo": domainpet.FeatherStage{}.Wire()}, nil
 }
 
@@ -275,6 +286,7 @@ func (h *Handler) saveFeather(ctx *rtmp.RPCContext, p *domainpet.Pet, stage doma
 		h.logger.Error("feather paid but not saved", zap.Int64("pet_id", p.ID), zap.Int("round", stage.Round), zap.Int("stage", stage.Stage), zap.Error(err))
 		return nil, err
 	}
+	rtmputils.SendPetProperty(ctx, p)
 	return map[string]interface{}{
 		"num": kind, "pid": p.ID, "success": won, "round": stage.Round, "stage": stage.Stage, "protect": protect,
 	}, nil
