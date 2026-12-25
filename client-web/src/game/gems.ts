@@ -2,7 +2,7 @@
 import type { Value } from "../net/channel.ts";
 import { dict, listOf } from "./battle.ts";
 
-export interface GameRules { readonly contest: string }
+export interface GameRules { readonly contest: string; readonly sweeps: string }
 export interface Gem { readonly kind: number; readonly isBomb: boolean; readonly isTwice: boolean }
 export type Board = readonly Gem[];
 export interface Burst { readonly board: Board; readonly score: number; readonly removed: readonly number[] }

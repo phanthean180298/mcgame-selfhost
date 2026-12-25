@@ -360,7 +360,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 71 | Linh thạch | `PetStonePanel` | có | thread thần thú | chưa làm |
 | 75 | Điêu khắc | `PetPVESystem` | có | thread thần thú | chưa làm |
 | 43 | R.luyện | `TrialsPassMainPanel` | gần đủ, thiếu `trialsTimerAward` | thread kiểm tra chế tạo | chưa làm |
-| 48 | Phụ bản | `AutoTaskPanel` | gần đủ, thiếu `autoTaskSweepSure`, `autoTaskSweepCancel` | thread kiểm tra chế tạo | chưa làm |
+| 48 | Phụ bản | `AutoTaskPanel` | có (`autoTaskSweepSure/Cancel` chỉ là hàm cũ không nút nào gọi) | thread kiểm tra chế tạo | xong (`src/ui/sweepPanel.ts`); đã thử chạy, xếp hàng, hoàn thành bằng vàng, nhận thưởng, dừng; phụ bản 16 máy chủ còn đóng vì bản gốc không có bảng thưởng |
 | 9 | Sự kiện mới | `NewServerActPanel` | thiếu `getActAwardInfo`, `takeActRankAward`, `takeSectionAward` | thread kiểm tra chế tạo | chờ phần máy chủ |
 | 56 | Lợi tức mua sắm | `MonthWelfarePanel` | chỉ trả bảng rỗng; thiếu `getMonthWelfareZK`, `playMonthWelfareTurnTableOne`, `playMonthWelfareTurnTableAll` | trống | chờ phần máy chủ |
 | -1 | Phúc lợi | `WelfarePanel` | chỉ trả bảng rỗng; thiếu `getMonthlyWelfare`, `gainMonthlyWelfare`, `buyManagePlan`, `takeManagePlanAward`. Bản gốc là sự kiện Tết 2017 | thread kiểm tra chế tạo | chờ phần máy chủ |

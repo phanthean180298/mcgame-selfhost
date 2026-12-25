@@ -10,5 +10,5 @@ export function rulesAt(source: string, name: string, at: number): string {
 }
 export function packGameRules(save: Save): void {
   const source = language();
-  save("data/gameRules.json", JSON.stringify({ contest: rulesAt(source, "XCDS_PANEL", 5) } satisfies GameRules));
+  save("data/gameRules.json", JSON.stringify({ contest: rulesAt(source, "XCDS_PANEL", 5), sweeps: rulesAt(source, "TASKSWEEPPANEL_U", 21) } satisfies GameRules));
 }

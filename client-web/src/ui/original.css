@@ -17,7 +17,7 @@
 .btn.pay { border-image: url("./original/orange.webp") 16 20 14 20 fill / calc(6 * var(--d)) calc(7.5 * var(--d)) calc(5.25 * var(--d)); text-shadow: 0 0 2px #7a2c00, 0 1px 2px #7a2c00, 0 0 3px #7a2c00; }
 .btn.pay:hover { border-image-source: url("./original/orangeover.webp"); }
 .btn.pay:active { border-image-source: url("./original/orangedown.webp"); }
-.btn:disabled { border-image-source: url("./original/tealoff.webp"); color: #d4c7b7; cursor: default; }
+.btn:disabled, .btn:disabled:hover { border-image-source: url("./original/tealoff.webp"); color: #d4c7b7; cursor: default; }
 
 .tabs button { border: 0 solid transparent; border-image: url("./original/tab.webp") 14 18 8 18 fill / calc(5.25 * var(--d)) calc(6.75 * var(--d)) calc(3 * var(--d)); background: none; color: #ffd79a; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; cursor: pointer; }
 .tabs button:hover { border-image-source: url("./original/tabover.webp"); }
