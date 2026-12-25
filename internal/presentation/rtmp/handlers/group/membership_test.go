@@ -102,6 +102,14 @@ func TestGroupAFKUsesClientCallbackNames(t *testing.T) {
 	if _, err := env.handler.UnGroupAFK(env.ctxByChar[1003], []interface{}{true}); err != nil {
 		t.Fatalf("UnGroupAFK returned error: %v", err)
 	}
+	if _, ok := findRoomCallback(*env.calls, 1003, "unSetCharactorAfk"); ok {
+		t.Fatalf("a member on another map must not come back for free")
+	}
+
+	env.ctxByChar[1003].Connection.SetSceneInfo(25, 1003)
+	if _, err := env.handler.UnGroupAFK(env.ctxByChar[1003], []interface{}{true}); err != nil {
+		t.Fatalf("UnGroupAFK returned error: %v", err)
+	}
 
 	for _, recipientID := range []int64{1001, 1002, 1003} {
 		call, ok := findRoomCallback(*env.calls, recipientID, "unSetCharactorAfk")

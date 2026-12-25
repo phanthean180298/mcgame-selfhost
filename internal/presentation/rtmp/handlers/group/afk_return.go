@@ -1,4 +1,7 @@
 // Open-sourced by BaoLT
+//
+// Coming back to a group after stepping aside. The free way needs the member and the leader on the same map and channel;
+// the client measures the exact distance, because positions between two saves are only known there. The other way uses up a Sách Hồi Nhóm.
 
 package group
 
@@ -26,6 +29,46 @@ func shouldUseNearbyReturn(args []interface{}) bool {
 	}
 
 	return flag
+}
+
+func (h *Handler) returnFromAFKNearby(ctx *rtmp.RPCContext) (interface{}, error) {
+	charID, err := currentCharacterID(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	g, err := h.groupService.GetGroupByMember(ctx.Context, charID)
+	if err != nil {
+		return map[string]interface{}{"success": false, "error": err.Error()}, nil
+	}
+	if g == nil {
+		return map[string]interface{}{"success": false, "error": "group not found"}, nil
+	}
+	if !h.isWithLeader(ctx, charID, g.LeaderID) {
+		_ = h.sendCallback(ctx.Connection, "onMidNote", "Nhóm trưởng không ở gần đây")
+		return map[string]interface{}{"success": false, "error": "leader is not on this map"}, nil
+	}
+
+	return h.setAFK(ctx, false, nil)
+}
+
+func (h *Handler) isWithLeader(ctx *rtmp.RPCContext, charID, leaderID int64) bool {
+	if charID == leaderID {
+		return true
+	}
+	leaderMap, _, _, leaderLine, err := h.resolveGroupLeaderReturnPoint(ctx, leaderID)
+	if err != nil {
+		return false
+	}
+	ownMap, _ := ctx.Connection.GetSceneInfo()
+	if ownMap <= 0 {
+		char, err := h.charService.GetByID(ctx.Context, charID)
+		if err != nil {
+			return false
+		}
+		ownMap = char.MapID
+	}
+	return ownMap == leaderMap && ctx.Connection.GetChannelID() == leaderLine
 }
 
 func (h *Handler) returnFromAFKRemote(ctx *rtmp.RPCContext) (interface{}, error) {

@@ -120,7 +120,7 @@ func (h *Handler) GroupAFK(ctx *rtmp.RPCContext, args []interface{}) (interface{
 func (h *Handler) UnGroupAFK(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
 	h.logger.Info("UnGroupAFK called", zap.Uint32("conn_id", ctx.ConnID), zap.Any("args", args))
 	if shouldUseNearbyReturn(args) {
-		return h.setAFK(ctx, false, nil)
+		return h.returnFromAFKNearby(ctx)
 	}
 	return h.returnFromAFKRemote(ctx)
 }
