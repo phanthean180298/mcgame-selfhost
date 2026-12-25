@@ -243,3 +243,9 @@ Research: `docs/research/2026-04-08_01_USEITEM_HYBRID_ARCHITECTURE_RESEARCH.md`
 - `useIntimacyItem` and `useGoodCard` (item 122 is the divorce card) take nothing until their effects exist.
 - Choice bags (`choice_bag.go`): the bag is taken before the first reward and returned if the reward fails. The client keeps the place of every choice, so the server does too. The reward keeps the bind state of the bag.
 - The rename card is not taken when the name is already in use.
+
+## Skill book data corrected (2026-12-25, Phan's decision)
+
+- Books 134 to 151 carried the description of the item before them. Each now names its own skill. The book names, classes and levels already matched `data_tbl_skill`.
+- The required level follows the skill: 80 for 1414 to 1419, 1 for the couple books 1317 and 1727 (both were 30).
+- Book 1415 "Tà Năng Kết Giới" teaches skill 3422, which is named "Kết Giới Tà Năng". Match it by id, not by name.
