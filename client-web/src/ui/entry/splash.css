@@ -1,4 +1,4 @@
-/* The pond between the character choice and the map. Only transform and opacity move. */
+/* The river between the character choice and the map. Only transform and opacity move. */
 .splash { --part: 0; position: fixed; inset: 0; z-index: 10; overflow: hidden; animation: splash-in 220ms ease-out; }
 .splash img { user-select: none; }
 .splash-water { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; animation: splash-drift 9s ease-in-out infinite alternate; }
@@ -8,11 +8,10 @@
 .splash-side.right { right: 0; transform-origin: 100% 100%; animation-name: splash-from-right; }
 .splash-middle { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 0 20px 3vh; text-align: center; }
 .splash-logo { width: min(560px, 74vw, 88dvh); height: auto; }
-.splash-motto { color: var(--words-title); font-size: clamp(16px, 2.4vmin, 22px); font-weight: 900; text-shadow: 0 0 3px var(--words-edge), 0 1px 3px var(--words-edge), 0 0 8px var(--words-edge); }
 .splash-bar { position: relative; width: min(440px, 72vw); height: 26px; margin-top: 14px; }
-.splash-tube { position: absolute; inset: 0; overflow: hidden; border: 2px solid #a6f3f2; border-radius: 13px; outline: 2px solid #07202f; background: linear-gradient(#062531, #0d4558); box-shadow: 0 4px 10px rgb(3 24 40 / 0.55); }
+.splash-tube { position: absolute; inset: 0; overflow: hidden; border: 2px solid #ffdf94; border-radius: 13px; outline: 2px solid #1a0f06; background: linear-gradient(#20130a, #3b2513); box-shadow: 0 4px 10px rgb(3 24 40 / 0.55); }
 .splash-tube::after { content: ""; position: absolute; inset: 3px 9px auto; height: 5px; border-radius: 4px; background: rgb(255 255 255 / 0.35); }
-.splash-fill { position: absolute; inset: 0; background: linear-gradient(rgb(160 255 244 / 0.55), rgb(4 150 160 / 0.15) 55%, rgb(190 255 245 / 0.5)), url("./water.webp") 50% 40% / 520px auto; }
+.splash-fill { position: absolute; inset: 0; background: linear-gradient(#ffd766, #e08a12 55%, #ffc24a); }
 .splash-tip { position: absolute; inset: 0 0 0 0; pointer-events: none; }
 .splash-tip img { position: absolute; right: -27px; bottom: -6px; width: 54px; height: 54px; }
 .splash-fill, .splash-tip { transform: translateX(calc((var(--part) - 1) * 100%)); transition: transform 700ms cubic-bezier(0.2, 0.7, 0.3, 1); }

@@ -1,4 +1,4 @@
-/** The lotus pond between the choice of a character and the map. It covers real loading only and never adds waiting: the map shows as soon as it is ready. */
+/** The dark river with lotus and weapons between the choice of a character and the map. It covers real loading only and never adds waiting: the map shows as soon as it is ready. */
 import { make } from "../dom.ts";
 import "./splash.css";
 import left from "./left.webp";
@@ -18,7 +18,7 @@ let current: Splash | undefined;
 
 const picture = (src: string, className: string): HTMLImageElement => Object.assign(make("img", className), { src, alt: "", draggable: false });
 
-/** Fetches the pictures while the player types, so the pond is there at once. */
+/** Fetches the pictures while the player types, so the river is there at once. */
 export function warmSplash(): void {
   const fetchAll = (): void => [water, left, right, tip].forEach((src) => { new Image().src = src; });
   if ("requestIdleCallback" in window) requestIdleCallback(fetchAll, { timeout: 3000 });
@@ -35,7 +35,7 @@ export function showSplash(name: string): void {
   const view = make("div", "splash",
     picture(water, "splash-water"), picture(water, "splash-water back"),
     picture(left, "splash-side left"), picture(right, "splash-side right"),
-    make("div", "splash-middle", Object.assign(picture(logo, "splash-logo"), { alt: "Vô Ưu Đại Lục" }), make("p", "splash-motto", "Uống nước nhớ nguồn"), bar, words));
+    make("div", "splash-middle", Object.assign(picture(logo, "splash-logo"), { alt: "Vô Ưu Đại Lục" }), bar, words));
 
   const fill = (part: number): void => {
     view.style.setProperty("--part", String(part));
@@ -67,10 +67,10 @@ export function showSplash(name: string): void {
   };
 }
 
-/** Messages that come while the pond covers the screen are shown on it. */
+/** Messages that come while the river covers the screen are shown on it. */
 export const tellSplash = (words: string): void => current?.tell(words);
 
-/** With `shown`, the leaves part and the map appears. Without it, the pond goes away at once, for a failure. */
+/** With `shown`, both sides part and the map appears. Without it, the river goes away at once, for a failure. */
 export function endSplash(shown: boolean): void {
   const ending = current;
   current = undefined;

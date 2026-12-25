@@ -14,11 +14,11 @@ Ghi vào đây trước khi vẽ, để hai việc vẽ lại và làm nét khô
 
 | Bản đồ | Nền và lớp cây che | Hình quái, NPC (`creature/`) | Từ |
 |---|---|---|---|
-| 4, Thiện Tĩnh Địa | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
-| 5, Lê Dương Thôn | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
-| 6, Lê Dương Nam | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
+| 7, Quân Cổ Đạo | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
 
 Phan duyệt ngày 25/12/2026: vẽ tiếp theo số cho đến khi ChatGPT báo giới hạn. Bản đồ xong vẫn chờ Phan xem rồi mới vào client.
+
+Còn lại: Quái Nhân `NPC_CRE_001065` (bản đồ 4 và 6) vẫn dùng hình cũ, chờ vẽ riêng.
 
 ## Nấm râu trắng
 
@@ -323,3 +323,331 @@ Phan duyệt ngày 25/12/2026: vẽ tiếp theo số cho đến khi ChatGPT báo
 | `NPC_FUNC_000065` | 0 / 0 | NPC Thùng Thư Tiên Lạp (Tiên Lạp Thành), NPC Thùng Thư Tinh Linh (Tinh Linh Thành), NPC Thùng Thư Xuất Vân (Xuất Vân Thôn) |
 | `NPC_FUNC_000065` | 71 / 0 | NPC Thùng Thư Bàng Bối (Bàng Bối Thành) |
 | `NPC_FUNC_000065` | 83 / 0 | NPC Thùng Thư Đông Huyền (Đông Huyền Thành) |
+
+## Tiểu Sơn Quái
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_CRE_000018` | gốc | đủ tư thế, trước và sau (20 ảnh) | `ban-do-4/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_CRE_000018` | -152 / 116 | Sơn Quái Hoang Mạc (Kỵ Bình Nguyên) |
+| `NPC_CRE_000018` | -71 / 116 | Tiểu Sơn Quái (Thiện Tĩnh Địa) |
+| `NPC_CRE_000018` | 0 / 0 | Du Giả Bí Cảnh, Quái Độc Bí Cảnh |
+| `NPC_CRE_000018` | 95 / 107 | Sơn Quái Hộ Vệ 【Vòng】 |
+
+## Thủ Lĩnh Sơn Quái
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_CRE_000019` | dùng lại | đủ tư thế, trước và sau (20 ảnh) | `ban-do-4/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_CRE_000019` | -139 / 129 | Khâu Lăng Sơn Quái Lâu La |
+| `NPC_CRE_000019` | -91 / 134 | Độc Nhãn Đào Quặng Thủ Lĩnh |
+| `NPC_CRE_000019` | 0 / 0 |  Vận Xui Hôm Nay, Độc Nhãn Đào Quặng 【Vòng】, Ma Toái |
+| `NPC_CRE_000019` | 51 / 135 | Thủ Lĩnh Độc Nhãn |
+| `NPC_CRE_000019` | 53 / 125 | Độc Nhãn Ốc Đảo (Thiên Lục Châu) |
+| `NPC_CRE_000019` | 83 / 132 | Độc Nhãn Xanh Đội Trưởng, Độc Nhãn Xanh Tiểu Binh |
+| `NPC_CRE_000019` | 97 / 132 | Độc Nhãn Da Xanh (Lạp Tuyết Địa) |
+| `NPC_CRE_000019` | 101 / 107 | Độc Nhãn Đào Khoáng Quấy Nhiễu Bang Hội |
+| `NPC_CRE_000019` | 101 / 134 | Độc Nhãn Đào Quặng, Thủ Lĩnh Sơn Quái (Thiện Tĩnh Địa), Trưởng Lão Sơn Quái, Trưởng Lão Sơn Quái【Sổ Tay Ma Thú】 |
+| `NPC_CRE_000019` | 126 / 86 | Khâu Lăng Sơn Quái (Trầm Thụy Lâm) |
+| `NPC_CRE_000019` | 179 / 116 | Độc Nhãn Tinh (Quang Bình Nguyên) |
+
+## Trưởng Lão Vô Ưu Tộc
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000009` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-4/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000009` | 0 / 0 | NPC Đại Hiền Triết Fetocci (Ký Ức Tinh Linh Thành, Tinh Linh Thành), NPC Đạo Sư Lưu Hỏa (Lưu Hỏa Tộc), NPC Khảo Quan Đánh Giá Xếp Loại Nghề (Đông Huyền Thành), NPC Long Bối Tế Tự (Bàng Bối Thành), NPC Trưởng Lão Vô Ưu Tộc (Thiện Tĩnh Địa), NPC Tướng Quân Cô Thôn (Điêu Linh Thôn), NPC Võ Sĩ Thượng Cổ (Cạnh Kỹ Trường) |
+
+## Bia Kỉ Niệm
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000042` | gốc | một ảnh | `ban-do-4/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000042` | 107 / 0 | NPC Bia Kỉ Niệm (Thiện Tĩnh Địa) |
+| `NPC_FUNC_000042` | 180 / 0 | NPC Bia Mộ Orca (Trầm Thụy Lâm) |
+
+## Trưởng Lão Sơn Quái
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_100019` | dùng lại | chỉ đứng thở (3 ảnh) | `ban-do-4/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_100019` | 0 / 0 | NPC Độc Nhãn Đào Quặng (Lạp Tuyết Địa), NPC Trưởng Lão Sơn Quái (lv15) (Thiện Tĩnh Địa) |
+
+## Ám Dạ Long
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_100036` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-4/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_100036` | 180 / 0 | NPC Ám Dạ Long (Anh Vũ Cảnh, Thiên Lục Châu, Thiện Tĩnh Địa) |
+
+## Tinh Hỏa Long
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_100090` | dùng lại | chỉ đứng thở (3 ảnh) | `ban-do-4/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_100090` | 12 / 0 | NPC Tinh Hỏa Long (Anh Vũ Cảnh, Lê Dương Đảo, Thiện Tĩnh Địa) |
+
+## Ẩn Phong Long
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_100092` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-4/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_100092` | -131 / 0 | NPC Ẩn Phong Long (Anh Vũ Cảnh, Lê Dương Đảo, Thiện Tĩnh Địa) |
+
+## Trưởng Lão Cảnh Địa
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_100100` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-4/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_100100` | 0 / 0 | NPC Bác Học Vô Ưu (?), NPC Chuyển Dịch Thánh Đường (Thiên Đường Thần Thánh), NPC Chuyển Dịch Thiên Không (Thiên Không Thành), NPC Đại Sứ Lao Động (?), NPC Đại Sứ Lễ Hội May Mắn (Đông Huyền Thành), NPC Huyền Nội Lão Nhân (Ác Ma Đảo, Rừng Rậm Số, Thế Giới Chân Lý), NPC Kẻ Gác Cổng Địa Ngục (Đông Huyền Thành), NPC MC  Hộp Quà Bí Ẩn (Hộp Quà Bí Ẩn), NPC Người Thần Bí (Tầng 3 Kho Báu Đại Mạc), NPC Nguyệt Lão (?), NPC Nhân Viên Gương Mẫu (?), NPC Pháp Sư (Chiến Trường Vĩnh Dạ), NPC Sơn Thần Vân Lộc Sơn (Tầng 4 Lang Huyệt Động), NPC Sứ Giả Câu Đố Đèn (?), NPC Sứ Giả Câu Hỏi Quốc Khánh (?), NPC Sứ Giả Đổi Bánh (Đông Huyền Thành), NPC Sứ Giả Mở Lễ Vu Lan (Đông Huyền Thành), NPC Sứ Giả Sự Kiện Vong Hồn (?), NPC Sứ Giả Tài Thần (?), NPC Sứ Giả Tết Đoan Ngọ (Đông Huyền Thành), NPC Sứ Giả Trung Thu (Đông Huyền Thành), NPC Thần Tình Yêu (?), NPC Trưởng Lão Cảnh Địa (Thiện Tĩnh Địa), NPC Trưởng Lão Câu Đố Đèn (?), NPC Trưởng Lão Hồng Bao (?), NPC Trưởng Lão Quyến Cố (Quyến Cố Thành) |
+| `NPC_FUNC_100100` | 38 / 90 | NPC Sứ Giả Thần Thánh (Thần Di Cảnh) |
+| `NPC_FUNC_100100` | 47 / 121 | NPC Ác Ma Thần Quan (Thánh Ước Địa) |
+
+## Hải Tinh Vương
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_CRE_000008` | gốc | đủ tư thế, trước và sau (20 ảnh) | `ban-do-5/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_CRE_000008` | -51 / 121 | Hải Tinh Vương (Lê Dương Thôn), Hấp Huyết Hải Tinh (Lê Dương Thôn) |
+| `NPC_CRE_000008` | 0 / 90 | Hải Tinh Phệ Hồn, Hải Tinh Phệ Hồn【Sổ Tay Ma Thú】 |
+| `NPC_CRE_000008` | 41 / 0 | Hải Tinh Lấp Lánh 【Trấn Ma Tháp】 (Trấn Ma Tháp) |
+| `NPC_CRE_000008` | 91 / 130 | Cát Hải Tinh (Thiên Lục Châu) |
+| `NPC_CRE_000008` | 97 / 101 | Cầu Gai Sần Sùi |
+| `NPC_CRE_000008` | 109 / 131 | Thạch Hải Tinh (Lê Dương Nam) |
+| `NPC_CRE_000008` | 156 / 130 | Bá Vương Hải Tinh (Lê Dương Đảo), Hải Tinh Bềnh Bồng 【Phụ Quái Phi Hành lv65】, Hải Tinh Bềnh Bồng 【Sổ Tay Ma Thú】 |
+| `NPC_CRE_000008` | 180 / 101 | Ngũ Giác Thạch |
+
+## Mã Não Tinh
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_CRE_000017` | gốc | đủ tư thế (18 ảnh) | `ban-do-5/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_CRE_000017` | -103 / 117 | Phỉ Thúy Hư Không 【Phụ Quái Phi Hành lv65】, Phỉ Thúy Hư Không 【Sổ Tay Ma Thú】, Phỉ Thúy Tinh (Lê Dương Đảo) |
+| `NPC_CRE_000017` | -19 / 0 | Quái Vật Làm Loạn【Quái Vật Gia Tộc 50】 |
+| `NPC_CRE_000017` | 0 / 0 | Bang Hung【Tiểu Quái Bang Hội 1】, Cận Vệ【Tiểu Quái 2 Sự Kiện Lễ Lao Động】, Lâu La 【Tiểu Quái Niên Thú 1】, Lâu La【Tiểu Quái Gia Tộc 1】, NPC Tinh Linh Nước (?), Quái Vật Làm Loạn【Quái Nhiệm Vụ Bang Hội 50】, Thủy Lam Bọt Lâu La, Tiểu Thủy Bào, Tinh Linh Nước, Tinh Linh Nước【Ngày Môi Trường】 |
+| `NPC_CRE_000017` | 39 / 0 | Thủy Bào Đạo Tặc, Thủy Bào Làm Loạn, Thủy Lam Bọt (Lê Dương Bắc) |
+| `NPC_CRE_000017` | 132 / 173 | Bọt Thủy Tinh, Bọt Thủy Tinh【Sổ Tay Ma Thú】 |
+| `NPC_CRE_000017` | 180 / 111 | Mã Não Tinh (Lê Dương Thôn), Nô Bọc Hỗn Loạn  【Phụ Quái Phi Hành lv75】, Nô Bọc Hỗn Loạn【Sổ Tay Ma Thú】 |
+
+## Mammon
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_CRE_001090` | gốc | đủ tư thế (18 ảnh) | `ban-do-5/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_CRE_001090` | 0 / 0 | Mammon (Lê Dương Thôn) |
+| `NPC_CRE_001090` | 12 / 0 | Tinh Hoả Long |
+
+## Lan Lan
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000016` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-5/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000016` | 0 / 0 | NPC A Linh (Ngọc Phong Lâm), NPC Cậu Bé Thôn Làng (Đông Huyền Thành), NPC Lan Lan (Lê Dương Thôn), NPC Nhân Viên Ngân Hàng (Đông Huyền Thành), NPC Tiệm Trang Bị Lisa (Tinh Linh Thành), NPC Tiểu Hoa (Lê Dương Bắc), NPC Tiểu Phương (Đông Huyền Thành) |
+| `NPC_FUNC_000016` | 0 / 89 | NPC Michi Lạc Đường (Mị Hoặc Lâm) |
+| `NPC_FUNC_000016` | 153 / 108 | NPC Hoar (Thánh Ước Địa) |
+
+## Thủy Tinh Bào
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_100017` | dùng lại | chỉ đứng thở (3 ảnh) | `ban-do-5/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_100017` | 0 / 0 | NPC Lâu La Hắc Lĩnh (?) |
+| `NPC_FUNC_100017` | 132 / 173 | NPC Thủy Tinh Bào (lv55) (?), NPC Thủy Tinh Bào (lv56) (Lê Dương Thôn) |
+
+## Gấu Bảo Thạch
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_100025` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-5/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_100025` | 0 / 0 | NPC Thảo Nguyên Gấu Vương (Tháp Khắc Nguyên), NPC Tiểu Hùng Ham Ăn (?), NPC Trị Liệu Sư (Ngọc Phong Lâm) |
+| `NPC_FUNC_100025` | 180 / 0 | NPC Gấu Bảo Thạch (Lê Dương Thôn) |
+
+## Bạch Tuộc Độc
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_CRE_000009` | gốc | đủ tư thế, trước và sau (20 ảnh) | `ban-do-6/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_CRE_000009` | -180 / 180 | Bạch Tuộc Độc (Lê Dương Nam), Lão Bạch Tuột |
+| `NPC_CRE_000009` | -117 / 0 | Hải Tặc Vương 【Trấn Ma Tháp】 |
+| `NPC_CRE_000009` | 0 / 0 | Bạch Tuộc Độc Lâu La, Bạch Tuộc Kịch Độc, Bang Hung【Tiểu Quái Bang Hội 4】, Lâu La 【Tiểu Quái Niên Thú 4】, Lâu La【Tiểu Quái Gia Tộc 4】 |
+| `NPC_CRE_000009` | 70 / 0 | Ma Chương Song Sinh Quang Ám 【Trấn Ma Tháp】 |
+| `NPC_CRE_000009` | 85 / 0 | Bạch Tuộc Nóng 【Trấn Ma Tháp】 (Trấn Ma Tháp) |
+
+## Ốc Đội Trưởng
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_CRE_000013` | gốc | đủ tư thế, trước và sau (20 ảnh) | `ban-do-6/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_CRE_000013` | -140 / 101 | Ốc Đội Trưởng (Lê Dương Nam) |
+| `NPC_CRE_000013` | -19 / 0 | Quái Vật Làm Loạn【Quái Vật Gia Tộc 60】 |
+| `NPC_CRE_000013` | 0 / 0 | Quái Vật Làm Loạn【Quái Nhiệm Vụ Bang Hội 60】 |
+
+## Gấu Siêu Mập
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_CRE_000035` | gốc | đủ tư thế, trước và sau (20 ảnh) | `ban-do-6/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_CRE_000035` | -180 / 0 | Lâu La Phù Thủy |
+| `NPC_CRE_000035` | 0 / 0 | Gấu Trúc (Trầm Thụy Lâm), Sa Trần Mục Sư |
+| `NPC_CRE_000035` | 113 / 0 | Gấu Trúc Vương |
+| `NPC_CRE_000035` | 180 / 96 | Gấu Siêu Mập 【BOSS Phi Hành lv65】, Gấu Siêu Mập【Sổ Tay Ma Thú】, NPC Gấu Siêu Mập (lv65) (Lê Dương Nam), NPC Siêu Nhân Gấu Trúc (lv100) (Linh Lan), Siêu Nhân Gấu Trúc, Siêu Nhân Gấu Trúc【Sổ Tay Ma Thú】 |
+
+## Hoàng Tử Ếch
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_CRE_001064` | gốc | đủ tư thế, trước và sau (20 ảnh) | `ban-do-6/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_CRE_001064` | 0 / 0 | Ếch Xanh Chiến Sĩ, Ếch Xanh Tiểu Ma【Tiểu Binh Ma Thần】, Ếch Xanh Tiểu Yêu, Quái Vật Giáng Sinh 【Quái Vật Giáng Sinh 4】, Thần Chết, Tiểu Quái Tết  【Quái Sự Kiện Tết 4】, Tiểu Yêu Bánh Kem4 |
+| `NPC_CRE_001064` | 77 / 0 | Hoàng Tử Ếch (Lê Dương Nam) |
+| `NPC_CRE_001064` | 91 / 0 | Kỵ Sĩ Ếch |
+| `NPC_CRE_001064` | 174 / 0 | Ếch Xanh Medusa (Lê Dương Nam) |
+
+## Beelzebub
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_CRE_001093` | gốc | đủ tư thế (18 ảnh) | `ban-do-6/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_CRE_001093` | -180 / 106 | Asmodeus (Hư Không Mạc) |
+| `NPC_CRE_001093` | 0 / 0 | Beelzebub (Lê Dương Nam) |
+| `NPC_CRE_001093` | 82 / 0 | Đinh Thủy Long |
+
+## Pha Lê
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000034` | gốc | một ảnh | `ban-do-6/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000034` | 0 / 0 | NPC Khoáng Ngọc (Kỵ Bình Nguyên, Thiên Lục Châu), NPC Năng Lượng Bảo Thạch (?), NPC Pha Lê (Cổ Đạo, Lê Dương Nam, Phục Ma Cốc, Vân Lộc Sơn), NPC Pha Lê Ma Hóa (?) |
+
+## Tượng Đá
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000047` | gốc | một ảnh | `ban-do-6/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000047` | 0 / 0 | NPC Càn (Vùng Đất Cạm Bẫy), NPC Cấn (Vùng Đất Cạm Bẫy), NPC Chấn (Vùng Đất Cạm Bẫy), NPC Khảm (Vùng Đất Cạm Bẫy), NPC Ly (Vùng Đất Cạm Bẫy), NPC Tượng Đá (Lê Dương Nam), NPC Tượng Người Thủ Hộ (Thiên Đường Thần Thánh) |
+
+## Hải Tinh Hút Hồn
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_100008` | dùng lại | chỉ đứng thở (3 ảnh) | `ban-do-6/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_100008` | 180 / 28 | NPC Hải Tinh Hút Hồn (lv65) (Lê Dương Nam) |
+
+## Ốc Đại Đội Trưởng
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_100011` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-6/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_100011` | 0 / 0 | NPC Lâu La Hắc Lĩnh (?) |
+| `NPC_FUNC_100011` | 180 / 0 | NPC Ốc Đại Đội Trưởng (Lê Dương Nam) |
+
+## Thần Chết
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_100064` | dùng lại | chỉ đứng thở (3 ảnh) | `ban-do-6/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_100064` | 0 / 0 | NPC Chiến Sĩ Hắc Lĩnh (?), NPC Thần Chết (Lê Dương Nam) |
+
+## Misalu
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_100066` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-6/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_100066` | 180 / 0 | NPC Misalu (Lê Dương Nam) |
+
+## Võ Sĩ
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_300001` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-6/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_300001` | 0 / 0 | NPC Điều Tra Viên Kho Báu Sa Mạc (Hư Không Mạc), NPC Đội Nghiên Cứu (Tầng 4 Sự kiện Kho Báu Đại Mạc, Tầng 5 Sự kiện Kho Báu Đại Mạc), NPC Kho Sách Bàn Địa (Bàn Địa Tộc), NPC Nhà Nghiên Cứu (Tầng 2 Sự kiện Kho Báu Đại Mạc), NPC Nhà Thám Hiểm (Kỵ Bình Nguyên), NPC Thành Viên Đội Nghiên Cứu (Tầng 3 Sự kiện Kho Báu Đại Mạc), NPC Võ Sĩ (Lê Dương Nam) |
+
+## Tiêu Khắc
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_300009` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-6/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_300009` | 0 / 0 | NPC Chuyển Dịch Mark (Đông Huyền Thành), NPC Chuyển Dịch Terry (Trầm Thụy Lâm), NPC Tiêu Khắc (Lê Dương Nam) |
