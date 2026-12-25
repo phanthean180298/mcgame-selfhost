@@ -35,6 +35,7 @@ func (h *questItemEffectHandler) Apply(ctx context.Context, uctx *UseContext, ch
 	for _, stated := range []ItemEffectHandler{
 		&moneyBookEffectHandler{service: h.service}, &titleItemEffectHandler{service: h.service},
 		&statedBagEffectHandler{service: h.service}, &statedChoiceEffectHandler{service: h.service},
+		&statedPetBagEffectHandler{service: h.service}, &expChestEffectHandler{},
 	} {
 		if stated.CanHandle(tpl) {
 			return stated.Apply(ctx, uctx, char, it, tpl)

@@ -59,6 +59,8 @@ func (r *ItemEffectResult) absorb(step *ItemEffectResult) {
 	r.GrantedMedals = append(r.GrantedMedals, step.GrantedMedals...)
 	r.ClientPushes = append(r.ClientPushes, step.ClientPushes...)
 	r.RefreshCharacterView = r.RefreshCharacterView || step.RefreshCharacterView
+	r.ExpGained += step.ExpGained
+	r.LeveledUp = r.LeveledUp || step.LeveledUp
 	for _, grant := range step.GrantedCurrencies {
 		r.absorbCurrency(grant)
 	}

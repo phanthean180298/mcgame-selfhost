@@ -100,6 +100,14 @@ func (h *Handler) sendStructuredRewardCallbacks(ctx *rtmp.RPCContext, result map
 		}
 	}
 
+	if gained, _ := result["exp_gained"].(int64); gained > 0 {
+		leveled, _ := result["leveled_up"].(bool)
+		rtmputils.SendExpAndLevelUpCallbacks(ctx.Connection, char, gained, leveled)
+		if leveled {
+			rtmputils.SendStatRefreshUPP(ctx, h.itemService, char)
+		}
+	}
+
 	if refreshView, _ := result["refresh_character_view"].(bool); refreshView {
 		rtmputils.SendStatRefreshUPP(ctx, h.itemService, char)
 	}

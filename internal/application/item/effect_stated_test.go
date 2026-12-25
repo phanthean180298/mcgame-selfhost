@@ -109,6 +109,12 @@ func TestStatedThings_NoItemHasTwoRules(t *testing.T) {
 	for id := range statedPets {
 		add(id)
 	}
+	for id := range statedPetBags {
+		add(id)
+	}
+	for id := range expChests {
+		add(id)
+	}
 	for id := range moneyBooks {
 		add(id)
 	}
@@ -147,5 +153,30 @@ func TestPetBag_GivesThePetAndSometimesTheExtra(t *testing.T) {
 	}
 	if won == 0 || won > 100 {
 		t.Fatalf("extra came %d times in 400", won)
+	}
+}
+
+func TestExpChest_GivesItsAmountAndLevels(t *testing.T) {
+	char := &character.Character{ID: 1, Level: 1}
+	result, err := (&expChestEffectHandler{}).Apply(context.Background(), nil, char, &domainitem.Item{}, statedTpl(5958))
+	if err != nil || result.ExpGained != 1000000 || !result.LeveledUp || char.Level <= 1 || !result.ConsumeItem {
+		t.Fatalf("result %+v, level %d, err %v", result, char.Level, err)
+	}
+}
+
+func TestStatedPetBag_GivesEveryPetAndThePill(t *testing.T) {
+	svc := NewService(newItemServiceTestRepo(), zap.NewNop())
+	pets := &awardEffectTestPetService{}
+	svc.SetPetService(pets)
+	h := &statedPetBagEffectHandler{service: svc}
+	result, err := h.Apply(context.Background(), nil, &character.Character{ID: 1}, &domainitem.Item{IsBound: true}, statedTpl(4599))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pets.templateIDs) != 12 || pets.templateIDs[0] != 1672 || pets.awardQuality != 1.5 {
+		t.Fatalf("pets %v of %v", pets.templateIDs, pets.awardQuality)
+	}
+	if len(result.GrantedItems) != 1 || result.GrantedItems[0].TemplateID != 3014 || !result.GrantedItems[0].IsBound {
+		t.Fatalf("items %+v", result.GrantedItems)
 	}
 }

@@ -1216,6 +1216,9 @@ func (s *Service) effectResultToMap(r *ItemEffectResult) map[string]interface{} 
 	if r.Message != "" {
 		result["message"] = r.Message
 	}
+	if r.ExpGained > 0 {
+		result["exp_gained"], result["leveled_up"] = r.ExpGained, r.LeveledUp
+	}
 	if r.RefreshCharacterView {
 		result["refresh_character_view"] = true
 	}

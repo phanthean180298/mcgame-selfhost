@@ -48,6 +48,8 @@ type ItemEffectResult struct {
 	Message              string
 	ConsumeItem          bool
 	RefreshCharacterView bool
+	ExpGained            int64
+	LeveledUp            bool
 }
 
 type GrantedMedalResult struct {
