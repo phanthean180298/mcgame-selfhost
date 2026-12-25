@@ -1,11 +1,12 @@
 /** The prepared texts of the game: people, quests and roads. */
 import type { AutoData } from "../game/auto.ts";
 import type { Potions } from "../game/aids.ts";
+import type { Boss } from "../game/bosses.ts";
 import type { MountData } from "../game/mount.ts";
 import type { EvolutionData } from "../game/petEvolution.ts";
 import type { GuardData } from "../game/petGuard.ts";
 import type { Ways } from "../game/quests.ts";
-import type { Sales, Shops } from "../game/shop.ts";
+import type { Good, Sales, Shops } from "../game/shop.ts";
 import type { Family } from "../game/skills.ts";
 import type { FairyData } from "../game/fairies.ts";
 import type { StarData } from "../game/stars.ts";
@@ -63,6 +64,8 @@ export const levels = async (): Promise<readonly number[]> => (await read("level
 export const potions = async (): Promise<Potions> => (await read("potions")) as Potions;
 export const shops = async (): Promise<Shops> => (await read("shops")) as Shops;
 export const sales = async (): Promise<Sales> => (await read("sales")) as Sales;
+export const vipGoods = async (): Promise<readonly Good[]> => (await read("vipGoods")) as readonly Good[];
+export const bosses = async (): Promise<readonly Boss[]> => (await read("bosses")) as readonly Boss[];
 export const autoData = async (): Promise<AutoData> => (await read("auto")) as AutoData;
 export const craftData = async (): Promise<Craft> => (await read("workshop")) as Craft;
 export const guardData = async (): Promise<GuardData> => (await read("petGuard")) as GuardData;

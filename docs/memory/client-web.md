@@ -303,7 +303,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 16 | Đố vui | `QuestioningPanel` | có | thread kiểm tra trang bị | đang làm |
 | 27 | Mê trận | `MazePanel` | có | thread kiểm tra trang bị | chưa làm |
 | 13 | Kiếp nạn | `NineBossPanel` | có | thread kiểm tra trang bị | chưa làm |
-| 49 | Sổ ma thú | `BossDailyPanel` | có | thread kiểm tra chế tạo | đang làm |
+| 49 | Sổ ma thú | `BossDailyPanel` | có, trừ chiến đấu nhanh | thread kiểm tra chế tạo | xong, thiếu chiến đấu nhanh |
 | 14 | Thẻ bài | `CardGamePanel` | có | thread kiểm tra trang bị | chưa làm |
 | 79 | Tiêu trừ | `XiaochudasaiPanel` | có | thread kiểm tra trang bị | chưa làm |
 | 80 | Khóa học | `texunkecheng` | có | thread kiểm tra trang bị | chưa làm |
@@ -311,7 +311,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 59 | Bí cảnh | `SecretTreasureHuntPanel` | có | thread kiểm tra chế tạo | chưa làm |
 | 63 | Đại tiệc | `AnniversaryPanel` | có | thread kiểm tra chế tạo | chưa làm |
 | 25 | Lễ hội | `SmallGamePanel` | chỉ là danh sách trò chơi, xem từng trò | thread kiểm tra chế tạo | chưa làm |
-| 19 | Shop VIP | `VipShopPanel` | có | thread kiểm tra chế tạo | đang làm |
+| 19 | Shop VIP | `VipShopPanel` | có | thread kiểm tra chế tạo | xong |
 | 51 | Lò luyện | `MysteryFurnace` | có | thread hover | chưa làm |
 | 26 | Ấn chương | `MedalPanel` | có | thread hover | đang làm |
 | 72 | H.chương | `ExplorerMedalPanel` | có | thread hover | chưa làm |
@@ -333,6 +333,11 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 9 | Sự kiện mới | `NewServerActPanel` | thiếu `getActAwardInfo`, `takeActRankAward`, `takeSectionAward` | thread kiểm tra chế tạo | chờ phần máy chủ |
 | 56 | Lợi tức mua sắm | `MonthWelfarePanel` | chỉ trả bảng rỗng; thiếu `getMonthWelfareZK`, `playMonthWelfareTurnTableOne`, `playMonthWelfareTurnTableAll` | trống | chờ phần máy chủ |
 | -1 | Phúc lợi | `WelfarePanel` | chỉ trả bảng rỗng; thiếu `getMonthlyWelfare`, `gainMonthlyWelfare`, `buyManagePlan`, `takeManagePlanAward`. Bản gốc là sự kiện Tết 2017 | thread kiểm tra chế tạo | chờ phần máy chủ |
+
+### Sổ ma thú và Shop VIP
+- `src/game/bosses.ts`, `src/ui/bossPanel.ts`. Số lần đánh và 8 giờ nghỉ của trùm cao cấp đọc từ `internal/domain/activity/boss_config.go` khi đóng gói (`tools/pack/bosses.ts`), nên đổi ở máy chủ thì chạy lại `node tools/pack/events.mjs`.
+- Chiến đấu nhanh bằng vé (vật phẩm 7012): `bossDailyFinishByCard` của máy chủ không trừ vé, không trừ lượt và không trao thưởng, nhưng vẫn ghi một lần vào nhật ký hoạt động. Vì vậy nút Nhanh chỉ báo chưa có.
+- `src/game/vipShop.ts`, `src/ui/vipShopPanel.ts`. Danh sách 71 món (`art/data/vipGoods.json`) cũng do `events.mjs` ghi. Giá đã giảm theo cấp VIP do máy chủ gửi, luôn trả bằng Vcoin.
 
 ### Báo danh
 - `src/game/attendance.ts`, `src/ui/attendancePanel.ts`. Hình: `node tools/pack/events.mjs` ghi `art/events/`, chạy một lần trên máy mới. Lịch vẽ bằng HTML vì nền gốc có chữ Hán.

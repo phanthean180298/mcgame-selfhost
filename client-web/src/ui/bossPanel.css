@@ -1,0 +1,22 @@
+/* The handbook of monsters. Every size is a dot of the original (original.ts). */
+.boss-back { background: url("/art/events/bosses.png") 0 0 / 637px 442px no-repeat; }
+.boss-cells { margin: 0; padding: 0; list-style: none; }
+.boss-cell { width: 117px; }
+.boss-stage { position: relative; height: 158px; }
+.boss-stage .figure { position: absolute; left: 2.5px; top: 20px; }
+.boss-stage h3 { position: absolute; left: 3px; right: 3px; top: 5px; margin: 0; color: #fff3c4; font-size: 11px; line-height: 1.15; text-align: center; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; }
+.boss-deeds { position: absolute; left: 0; right: 0; top: 141px; display: flex; justify-content: center; gap: 2px; }
+.original .boss-deeds .btn { height: 22px; padding: 0 4px; font-size: 9.5px; }
+.original .boss-deeds .btn.main { flex: 1; }
+.boss-left { color: #ffdf71; font-size: 12px; font-weight: 700; }
+.boss-none { width: 300px; padding: 20px; color: #fff3c4; font-size: 13px; }
+.boss-groups { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; }
+.boss-groups label { display: flex; align-items: center; gap: 6px; height: 18px; color: #4a2a08; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.boss-groups input { width: 14px; height: 14px; margin: 0; accent-color: #b3480c; }
+
+@media (max-width: 560px) {
+  .bosses .boss-cell { width: 160px; }
+  .bosses .boss-stage { width: 117px; margin: 0 auto; background: url("/art/events/bosses.png") -4px -56px / 637px 442px no-repeat; }
+  .bosses .boss-deeds { left: 8px; right: 8px; top: 146px; }
+  .original.bosses .boss-deeds .btn { height: 26px; font-size: 11px; }
+}

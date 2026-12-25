@@ -52,6 +52,14 @@ function currenciesOf(): Readonly<Record<string, Currency>> {
   return Object.fromEntries([...code("currency_keys.go").matchAll(/^\s*(Currency\w+):\s*\{.*ClientKey: "([^"]+)", Label: "([^"]+)"/gm)].map(([, name, key, label]) => [ids.get(name!), [key!, label!]] as const).filter(([id]) => id !== undefined));
 }
 
+/** Everything the VIP shop picks its goods from. The server always takes free gold for them. */
+export function vipGoods(): readonly Good[] {
+  const byId = (table: string): Templates => new Map(rowsOf(table).map((row) => [row.id!, row]));
+  const [items, equipment] = [byId("TBL_ITEM_TEMPLATE"), byId("TBL_EQUIPT_TEMPLATE")];
+  return rowsOf("TBL_SHOP_SLOT").filter(({ sid, st, type, itemId }) => sid === VIP_SHOP && st !== HIDDEN && (type === EQUIPMENT || !RETIRED.has(itemId!)))
+    .toSorted((one, two) => count(one.position) - count(two.position)).map((slot) => goodOf(slot, items, equipment)).filter((good) => good !== undefined);
+}
+
 export function packShops(save: (name: string, data: string) => void): void {
   const byId = (table: string): Templates => new Map(rowsOf(table).map((row) => [row.id!, row]));
   const [items, equipment] = [byId("TBL_ITEM_TEMPLATE"), byId("TBL_EQUIPT_TEMPLATE")];
