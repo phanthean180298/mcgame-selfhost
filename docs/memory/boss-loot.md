@@ -117,3 +117,20 @@ API: `GET/PUT /api/boss-loot/[nid]`, `GET /api/boss-loot` (listing), `GET /api/b
 ## Kills on the map
 
 Both paths now read `battle.BossCtx`: "daily" from the handbook, "schedule" from a fight with a boss of a map (see `schedule-boss.md`). The number of a creature is never taken for the number of a boss.
+
+## What the original's texts say bosses give (searched 25 Dec 2026)
+
+The data has loot rows for the troops of 5 of the 79 handbook bosses and for none of the 71 bosses of the maps. The only source is the hint text of the Flash handbook (`BossDailyPanel.as`, field `award`), which names kinds of items, no items and no rates:
+
+| Handbook bosses | "Có cơ hội nhận" |
+| --- | --- |
+| 2204-2209 | Nguyên liệu, Bảo thạch, Item quý |
+| 2210-2217 | the same and Thần khí phụ |
+| 2218-2260, ground | the same and Bụi Vô Hạn, Bụi Ma Pháp |
+| 2221-2261, flying, and 2455-2458 | Nguyên liệu, Lông vũ, Thần khí phụ, Item quý, Bụi Vô Hạn, Bụi Ma Pháp |
+| super 2262-2264, 2271 | Nguyên liệu, Item quý, Cánh Ánh Sáng, both Bụi |
+| super 2265, 2270, 2275, 2468, 2567, 2568 | Nguyên liệu, Bảo thạch, Item quý, Cánh Ánh Sáng, both Bụi |
+| super 2266-2268 | Item quý, Cánh Ánh Sáng, both Bụi |
+| super 2269, 2272-2274 | Nguyên liệu, Item quý, Thần khí phụ, Cánh Ánh Sáng, both Bụi |
+
+`activity.xml` and the item texts say nothing about the bosses of the maps. No loot was made up; the owner decides.
