@@ -149,7 +149,7 @@ Mỗi chiêu nằm trong bảng kỹ năng gốc và không quái nào khác dù
 | 2329 |  Đơn Vị Mạnh Mẽ | Quét Sạch Cường Lực (71073) |
 | 2330 |  Đơn Vị Trị Liệu | Hồi Phục Tại Chỗ (71074) |
 
-## Chưa tìm thấy kỹ năng, boss chỉ đánh thường (151 boss)
+## Chưa tìm thấy kỹ năng, boss chỉ đánh thường (150 boss)
 
 | Mã | Tên | Cấp |
 |---|---|---|
