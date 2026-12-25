@@ -365,3 +365,15 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 - `src/game/petEvolution.ts` (luật), `src/ui/evolutionPanel.ts` (540x445 theo trang đầu của `PetEvolutionPanel.as`; điện thoại dọc 330x580), dữ liệu `petEvolution.json` từ `packEvolutions` trong `tools/pack/petData.ts` (`pnpm pictures pets`).
 - Chỉ hiện pet lớp 10 có mục trong sổ pet đã kích hoạt (`self.activePetObject[mục].actived`) và chưa tiến hóa. Máy chủ đòi thêm nhân vật cấp 120 và pet đã khóa.
 - Hai trang Vũ Hóa và Khế Ước của cùng bảng gốc do thread thần thú làm.
+
+## Client cũ (`client-demo`): vì sao chậm, đã sửa gì, khung nạp ở đâu
+1. Nó chạy chính chương trình gốc: mã được dịch sang JavaScript khi một hàm được gọi lần đầu (`src/player/avm`), và mỗi khung hình vẽ lại cả màn hình bằng Canvas 2D trên một canvas (`flash/stage.ts`, `loop`).
+2. Số đo ngày 25/12 trên máy Mac: đứng yên, đi lại, đánh quái và mở bảng đều 59 đến 60 hình/giây, mỗi lần vẽ 1 đến 2 ms. CPU giả lập chậm 4 lần: 47 hình/giây khi mở bảng, mỗi lần vẽ 13,6 ms, đi lại khoảng 24 hình/giây. Chưa đo cảnh đông người và điện thoại thật.
+3. Các nhịp khựng đo được: vào trận 0,53 giây (mới giải thích được một phần), bấm chuột trong trận 0,2 giây, mở bảng 0,12 giây (0,65 giây ở CPU chậm).
+4. Đợt lag nặng lúc 10:14 không do client: máy hết CPU vì một bản sao 2.000 file nằm trong thư mục dự án.
+5. Đã sửa: đọc điểm ảnh khi bấm (từ khoảng 33 xuống dưới 1 ms khi card đồ họa bận). Phóng to hình chạy ở worker (`finerWorker.ts`).
+6. Đã đo và bỏ: dịch trước mã của trận đấu và bảng, vì chỉ tốn 0,02 đến 0,04 giây trong cả cảnh.
+7. Chưa làm, có ích nhất cho máy yếu: vẽ nền bản đồ và giao diện trên canvas riêng; giữ lại hiệu ứng phát sáng, đổi màu và hình cắt theo khuôn thay vì tính lại.
+8. Khung: chương trình xin `/original/symbol/<số>/<trạng thái>.svg`; `tools/original/serve.ts` trả theo thứ tự `replacements/symbol-<số>.png`, `iconFor(số)`, `skinFor(số, hộp)` của `skins/index.ts`, rồi mới đến hình gốc. Hình mới phải cùng số và cùng kích thước hộp thì mọi bảng giữ nguyên chỗ; bốn góc được giữ khi kéo giãn.
+9. `/?goc` mở client cũ với khung và icon của mình; `/?goc&icons=goc` là hình gốc hoàn toàn. Muốn thêm một bộ khung thứ hai thì thêm một tham số như `ownIcons` trong `flash/pictures.ts` và một nhánh trong `skinFor`.
+10. Thư mục này chưa vào git, chỉ chạy bằng máy chủ dev ở 127.0.0.1, chưa có bản đóng gói, và cần cầu nối `tools/bridge`. Vite tải lại trang khi file đổi, nên người đang chơi phải đăng nhập lại. Đừng đổi `/?goc` thành khung mới khi tôi đang so layout.
