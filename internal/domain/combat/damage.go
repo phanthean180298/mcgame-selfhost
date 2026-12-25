@@ -3,8 +3,9 @@
 // Damage calculation utilities for combat system.
 // Implements dodge, defense penetration, damage enhancement/reduction, critical hits.
 // Supports counter-attack checks, EXP/money rewards, turn ordering, and target selection.
-// Defence is weighed against the attack of the attacker, never less than 300 + 5 x level. Self-made, not the original's
-// formula: the owner approved it on 25 December 2026, because a fixed scale let defences above a million stop every blow.
+// Defence is weighed against 300 + 5 x level between players and their pets. In fights with monsters it is weighed against
+// the attack of the attacker when that is more, else a defence above a million stops every blow. Both are self-made, not
+// the original's formula; the owner approved the second on 25 December 2026. Between players it ended duels in 1 to 7 rounds.
 // Element advantage cycle (Wuxing): Metal(1)->Wood(4)->Earth(5)->Water(2)->Fire(3)->Metal(1).
 package combat
 
@@ -254,7 +255,7 @@ func CalculateDamageWithAccuracy(attacker, defender *Participant, sk *skill.Skil
 		defense = 0
 	}
 
-	damage := baseDamage * defenseReduction(attacker, defense, isMagic)
+	damage := baseDamage * defenseReduction(attacker, defender, defense, isMagic)
 
 	raised, finalCut, cut := attacker.EnhPhyHurt, defender.PraDef, defender.ReduceHurt1
 	if isMagic {
@@ -287,12 +288,16 @@ func CalculateDamageWithAccuracy(attacker, defender *Participant, sk *skill.Skil
 	return result
 }
 
-func defenseReduction(attacker *Participant, defense float64, isMagic bool) float64 {
+func defenseReduction(attacker, defender *Participant, defense float64, isMagic bool) float64 {
+	scale := defenseBase + defensePerLevel*float64(attacker.Level)
+	if attacker.EntityType != ParticipantTypeCreature && defender.EntityType != ParticipantTypeCreature {
+		return scale / (scale + defense)
+	}
 	own := attacker.Attack
 	if isMagic {
 		own = attacker.MagicAttack
 	}
-	scale := max(defenseBase+defensePerLevel*float64(attacker.Level), float64(own))
+	scale = max(scale, float64(own))
 	return scale / (scale + defense)
 }
 

@@ -115,7 +115,7 @@ Found, all without original data, so Phan decides:
 
 ### New damage formula, approved by Phan on 25 December
 
-**Self-made, not from the original.** The share of a blow that passes the defence is `C / (C + defence)` with `C = max(300 + 5 × level, attack of the attacker)`, magic attack for magic (`defenseReduction` in `internal/domain/combat/damage.go`). Damage changes only for an attacker whose attack is above the old `C`. The limit of 30 rounds stays. The two bullets above on the round limit and the damage describe the old formula.
+**Self-made, not from the original.** The share of a blow that passes the defence is `C / (C + defence)` with `C = max(300 + 5 × level, attack of the attacker)`, magic attack for magic (`defenseReduction` in `internal/domain/combat/damage.go`). It counts only when a monster is on one of the two sides; between players and their pets `C` stays `300 + 5 × level`. Damage changes only for an attacker whose attack is above the old `C`. The limit of 30 rounds stays. The two bullets above on the round limit and the damage describe the old formula.
 
 Won by round 30, ten fights each, with the code of the server (rounds a win needs):
 
@@ -124,17 +124,17 @@ Won by round 30, ten fights each, with the code of the server (rounds a win need
 | ChienBinh | 10 (5 to 7) | 0 (46 to 57) | 0 (32 to 36) |
 | XaThu | 10 (11 to 17) | 0 (127 to 153) | 0 (58 to 62) |
 | DanhY | 10 (10 to 23) | 0 (122 to 149) | 10 (24 to 26) |
-| Together | 10 (3 to 4) | 7 (25 to 37) | 10 (13 to 14) |
+| Together | 10 (3 to 4) | 7 (25 to 37), 6 in a second run | 10 (13 to 14) |
 
 Peak characters against each other with their pets, 40 duels each (`peakchar -duel`), the first name always on the attacking side:
 
-| | Before: first won, rounds (middle) | After: first won, rounds (middle) |
+| | Old formula: first won, rounds (middle) | New formula between players too, not used |
 |---|---|---|
 | ChienBinh, XaThu | 31, 1 to 24 (6) | 40, 1 to 4 (1) |
 | ChienBinh, DanhY | 30, 2 to 75 (12) | 38, 1 to 5 (2) |
 | XaThu, DanhY | 17, 2 to 86 (17) | 34, 2 to 7 (4) |
 
-So duels between strong players become very short and the stronger attack decides. The sides were not swapped.
+The new formula made duels between strong players very short, so it was left out there. Measured again with the final code: 29, 25 and 15 of 40 won by the first, middle 6, 11 and 20 rounds, like before. The sides were not swapped. Limiting it to monsters was not Phan's own choice; Phan was told and can widen it.
 
 ### Life was lost at sign-in, fixed 25 December
 
@@ -142,5 +142,4 @@ Loading a character cut its current life, mana and energy to the maximum without
 
 ## Next
 
-1. Phan decides whether the new formula also counts between players or only in fights with monsters.
-2. Not tried: the same fights through the game client.
+1. Not tried: the same fights through the game client.
