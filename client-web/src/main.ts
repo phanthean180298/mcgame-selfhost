@@ -35,8 +35,8 @@ const scene = new Scene();
 /** The graphics start while the player types. */
 const started = scene.start(host);
 
-signInForm(ui, async (user, pass) => {
-  const session = await Session.signIn(user, pass);
+signInForm(ui, async (user, pass, force) => {
+  const session = await Session.signIn(user, pass, force);
   scene.session = session;
   showHeroes(ui, session.heroes, async (hero) => {
     await started;

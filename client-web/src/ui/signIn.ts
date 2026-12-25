@@ -1,3 +1,4 @@
+import { StillPlaying } from "../net/channel.ts";
 import { wordsOf } from "./dom.ts";
 import { warmSplash } from "./entry/splash.ts";
 
@@ -14,7 +15,7 @@ function kept(): string {
   try { return localStorage.getItem(KEPT_NAME) ?? ""; } catch { return ""; }
 }
 
-export function signInForm(ui: HTMLElement, signIn: (user: string, pass: string) => Promise<void>): void {
+export function signInForm(ui: HTMLElement, signIn: (user: string, pass: string, force: boolean) => Promise<void>): void {
   const form = ui.querySelector<HTMLFormElement>("#sign-in")!;
   const field = (name: string): HTMLInputElement => form.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
   const status = form.querySelector("p")!;
@@ -24,14 +25,22 @@ export function signInForm(ui: HTMLElement, signIn: (user: string, pass: string)
     field("user").value = before;
     field("keep").checked = true;
   }
+  const usual = button.textContent;
+  let taken = false;
+  const offerForce = (on: boolean): void => {
+    taken = on;
+    button.textContent = on ? "Vào và ngắt nơi kia" : usual;
+  };
+  field("user").addEventListener("input", () => offerForce(false));
   warmSplash();
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const user = field("user").value.trim();
     button.disabled = true;
     status.textContent = "Đang đăng nhập…";
-    signIn(user, field("pass").value).then(() => keep(field("keep").checked ? user : undefined)).catch((error: unknown) => {
+    signIn(user, field("pass").value, taken).then(() => keep(field("keep").checked ? user : undefined)).catch((error: unknown) => {
       status.textContent = wordsOf(error);
+      offerForce(error instanceof StillPlaying);
       button.disabled = false;
     });
   });

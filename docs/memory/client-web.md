@@ -219,3 +219,4 @@ Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ,
 - Viền ngoài của mọi cửa sổ là khung B (`src/ui/rim.css`, `src/ui/original/rim.webp`); bên trong giữ nguyên `original.css`. Bỏ dòng `@import "./rim.css"` trong `style.css` là về viền gốc đã làm nét.
 - Bản dựng mới giữ tệp của bản trước thêm một ngày (`dropOldFiles` trong `vite.config.ts`), để trang đang mở không mất hình.
 - Lệnh Vị trí (-80, hành vi 14000): `Arena.swap` đổi chỗ người và pet, đổi luôn số ô. Chưa thử trong game, vì máy chủ đang chạy chưa có 384ad647.
+- Đăng nhập khi tài khoản còn trong game: máy chủ trả `ERR_LOGINED`, nút đăng nhập đổi thành "Vào và ngắt nơi kia" và gửi "F" thay cho "G", như nút thứ hai của bản gốc (`docs/memory/login-auth-flow.md`).

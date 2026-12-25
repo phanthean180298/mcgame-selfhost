@@ -65,17 +65,21 @@ export class Channel {
     const waiting = this.waiting.get(message.id);
     this.waiting.delete(message.id);
     if (message.ok) waiting?.done(message.value);
-    else waiting?.fail(new Error(reasonOf(message.value)));
+    else waiting?.fail(refusalOf(message.value));
   }
 }
 const REASONS: Readonly<Record<string, string>> = {
   ERR_LOGIN_FAILED: "Sai tài khoản hoặc mật khẩu.",
   ERR_LOGIN_BANNED: "Tài khoản này đang bị khóa.",
   ERR_IP_BAN: "Địa chỉ mạng này đang bị chặn.",
+  SERVER_NOT_READY: "Máy chủ đang khởi động lại, hãy thử lại sau ít phút.",
   ERR_LOGINED: "Tài khoản này đang được dùng ở nơi khác.",
 };
-function reasonOf(value: Value): string {
+/** The account is still in the game somewhere, or its last connection has not ended yet. */
+export class StillPlaying extends Error {}
+export function refusalOf(value: Value): Error {
   const { application, description } = (value && typeof value === "object" && !Array.isArray(value) ? value : {}) as Record<string, Value>;
   const text = [application, description].find((part) => typeof part === "string" && part.length > 0);
-  return text ? REASONS[String(text)] ?? String(text) : "Máy chủ từ chối kết nối.";
+  const words = text ? REASONS[String(text)] ?? String(text) : "Máy chủ từ chối kết nối.";
+  return text === "ERR_LOGINED" ? new StillPlaying(words) : new Error(words);
 }

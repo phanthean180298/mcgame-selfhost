@@ -149,9 +149,10 @@ export class Session {
   private extraExp = 0;
   private constructor(private readonly line: Channel, readonly heroes: readonly Hero[]) {}
 
-  static async signIn(user: string, pass: string): Promise<Session> {
+  /** With force the server first ends the other connection of this account, as the second button of the original does. */
+  static async signIn(user: string, pass: string, force = false): Promise<Session> {
     const proof = md5(pass);
-    const master = new Channel("master/test/", ["G", user, proof, null, "false", VERSION_PROOF]);
+    const master = new Channel("master/test/", [force ? "F" : "G", user, proof, null, "false", VERSION_PROOF]);
     const list = master.next("onLineList");
     list.catch(() => undefined);
     await master.ready;
