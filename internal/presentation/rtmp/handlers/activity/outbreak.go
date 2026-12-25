@@ -7,6 +7,8 @@ import (
 	"errors"
 	"math/rand/v2"
 
+	"mcgame-server/internal/application/bandits"
+	"mcgame-server/internal/application/dongxuan"
 	"mcgame-server/internal/application/outbreak"
 	"mcgame-server/internal/application/trials"
 	domainchar "mcgame-server/internal/domain/character"
@@ -22,10 +24,28 @@ var raidMessages = map[error]string{
 	outbreak.ErrLevel:     "Chưa đủ cấp để tham gia sự kiện này",
 	outbreak.ErrGone:      "Mục tiêu này không còn nữa",
 	outbreak.ErrBusy:      "Mục tiêu này đang có người khác",
+	bandits.ErrTeam:       "Cần nhóm từ 3 thành viên bang trở lên",
+	bandits.ErrGuild:      "Chỉ thành viên của bang bị xâm lấn mới có thể tham gia",
+	dongxuan.ErrNoSignUp:  "Có người trong nhóm chưa báo danh hoặc khác đội",
+	dongxuan.ErrLocked:    "Đội của bạn tạm thời không thể tấn công Kẻ Xâm Lược Tím và Cam",
 	errHallLeader:         "Chỉ trưởng nhóm mới có thể bắt đầu trận đấu",
 	errMirageFar:          "Mục tiêu quá xa",
 	errMirageDead:         "Hãy hồi phục HP trước khi chiến đấu",
 	pkgerrors.ErrInBattle: "Không thể thao tác khi đang chiến đấu",
+}
+
+type raidRule struct {
+	sees    func(characterID int64) bool
+	allow   func(roster []int64, monster outbreak.Monster) error
+	prepare func(battle *combatdomain.Battle, roster []int64, monster outbreak.Monster)
+	won     func(roster []int64, monster outbreak.Monster)
+}
+
+func (h *Handler) addRaid(raid *outbreak.Raid, rule raidRule) {
+	if h.raidRules == nil {
+		h.raidRules = map[*outbreak.Raid]raidRule{}
+	}
+	h.raids, h.raidRules[raid] = append(h.raids, raid), rule
 }
 
 func (h *Handler) raidOf(id int) *outbreak.Raid {
@@ -113,7 +133,10 @@ func (h *Handler) startPirateFight(ctx *rtmp.RPCContext, raid *outbreak.Raid, ch
 	}
 	if !h.mazeTravel.NearWanderer(ctx, character.ID, monster.X, monster.Y, mirageRoam) {
 		err = errMirageFar
-	} else {
+	} else if allow := h.raidRules[raid].allow; allow != nil {
+		err = allow(roster, monster)
+	}
+	if err == nil {
 		err = h.openPirateFight(ctx, raid, character, monster, roster)
 	}
 	if err != nil {
@@ -127,6 +150,9 @@ func (h *Handler) openPirateFight(ctx *rtmp.RPCContext, raid *outbreak.Raid, cha
 	battle, err := h.combatService.StartPVEBattleWithRoster(context.Background(), roster, monster.MapID, ctx.Connection.GetChannelID(), enemies, ctx.Connection.IsPlayerInFront())
 	if err != nil {
 		return err
+	}
+	if prepare := h.raidRules[raid].prepare; prepare != nil {
+		prepare(battle, roster, monster)
 	}
 	battleExp := 0
 	for _, participant := range battle.Participants {
@@ -149,17 +175,17 @@ func (h *Handler) openPirateFight(ctx *rtmp.RPCContext, raid *outbreak.Raid, cha
 func (h *Handler) endPirateFight(raid *outbreak.Raid, monster outbreak.Monster, roster []int64, battleExp int, won bool) {
 	gone, chief := raid.Settle(monster.ID, won)
 	if gone {
-		h.tellRaidMap(monster.MapID, "onNpcOff", monster.ID)
+		h.tellRaid(raid, monster.MapID, "onNpcOff", monster.ID)
 	}
 	if chief != nil {
-		raidStage{h}.Appear([]outbreak.Monster{*chief})
+		raidStage{h, raid}.Appear([]outbreak.Monster{*chief})
 		h.rtmpServer.BroadcastToAll("onSystemSay", "Thủ Lĩnh Hải Tặc đã xuất hiện tại Lê Dương Bắc!")
 	}
 	if !won {
 		return
 	}
-	if outbreak.IsSoldier(monster.NPC) {
-		h.payHorde(monster.NPC, roster)
+	if pay := h.raidRules[raid].won; pay != nil {
+		pay(roster, monster)
 		return
 	}
 	reward := outbreak.RewardOf(monster.NPC)

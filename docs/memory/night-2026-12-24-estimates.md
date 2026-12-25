@@ -121,7 +121,7 @@ Truyền Nhân Naga (Kỳ Kỳ), Sinh Mệnh Luân Hồi (Burin), Huyết Mê (K
 
 - Nguồn: `docs/client/view/view/compDragable/DailyActPanel.as:1345-1424`, ghi giờ, kênh, bản đồ, cấp và loại thưởng của từng hoạt động.
 - Boss Thế Giới: Hydra, bản đồ 3, kênh 3, thứ 2, 4, 6 lúc 14:30-15:00, cấp 50. Cổ vũ 2 vàng hoặc 250.000 bạc, tăng 20 đến 100% tấn công, tỉ lệ 100/85/65/45/25%; hồi sinh ngay 10 vàng. Chưa có nguồn: máu tối đa, số lượng thưởng.
-- Chưa làm vì thiếu dữ liệu thưởng (chỉ có giờ, bản đồ, cấp và tên loại thưởng): Ác Linh Hiện Thế (npc 2525, không có script), Võ Đài Đông Huyền (npc 1799, không có script), Cường đạo bang hội (không có npc cường đạo hay mức cống hiến, mức phạt), Hái nấm và trái cây (có 20 điểm nấm MushroomFruit trên bản đồ, chưa thấy mã vật phẩm nhận được và giá thu mua của npc 376).
+- Đính chính 25/12: ghi chú trước nói bốn hoạt động Ác Linh, Võ Đài, Cường đạo, Hái nấm không có script là sai. Võ Đài (npc 1791-1798) và Cường đạo (npc 1679) có script gốc ghi rõ mức thưởng. Cả bốn đã làm, xem bên dưới.
 
 ## Bảo Vệ Vô Ưu (hải tặc)
 
@@ -142,3 +142,28 @@ Truyền Nhân Naga (Kỳ Kỳ), Sinh Mệnh Luân Hồi (Burin), Huyết Mê (K
 - Chưa có nguồn: boss cấp 100, máu chung bằng 20 lần máu Hydra; thưởng theo hạng 1 / 2-3 / 4-10 / còn lại là 10 / 8 / 6 / 4 lần kinh nghiệm và ngân phiếu cơ bản của cấp.
 - **Chưa trả:** Chiến tích và vật phẩm (Thẻ Biến Hình, Bảo Thạch, Nội Đơn), hạng may mắn: bản gốc có nhắc nhưng không ghi mã hay số lượng.
 - Mỗi người đánh một mình; hết máu thì được hồi đầy trước trận sau. Mở ở mọi kênh, bảng gốc ghi kênh 3. Ai thoát game trước khi kết thúc thì không nhận thưởng. Nút tự động đánh mới chỉ lưu trạng thái.
+
+## Bốn hoạt động làm ngày 25/12 (thưởng để trống chỗ bản gốc không ghi)
+
+**Võ Đài Đông Huyền**
+
+- Theo bản gốc: chủ nhật 19:00-20:00, cấp 50, báo danh 300.000 bạc, bản đồ 529 và 530. Theo script: kinh nghiệm 1,2 / 2,4 / 4,8 và ngân phiếu 0,4 / 1 / 2 lần mức cơ bản; điểm cá nhân 1 / 2 / 4; điểm đội 1 / 3 / 5; mỗi 10 Lam gọi 10 Tím, mỗi 10 Tím gọi 10 Cam; hiệu ứng của 5 loại Lam đặc biệt.
+- Chưa có nguồn: báo danh từ 18:50, chia đội lần lượt, mỗi bản đồ 10 Lam thường và 2 con mỗi loại đặc biệt, hồi sau 1 phút, 2 đến 4 quái đi kèm. Buff nhân đôi điểm và các hiệu ứng đội chỉ có trong sự kiện, không hiện biểu tượng buff.
+- **Để trống:** thưởng cuối trận theo đội thắng và thứ hạng. Báo danh rồi không vào thì không hoàn bạc.
+
+**Cường đạo bang hội**
+
+- Theo bản gốc: 12:00-22:00, cấp 30, cần 5 bang từ cấp 3, nhóm từ 3 người, 1 giờ. Theo script: 10 trận thắng, mỗi người 1500 cống hiến mỗi trận, thất bại bang mất 5000 bạc.
+- Chưa có nguồn: 2 giờ chọn một bang (12, 14, 16, 18, 20 giờ), 4 quái đi kèm. Khởi động lại máy chủ thì đợt đang diễn ra bị hủy, bang không bị phạt.
+- **Để trống:** kinh nghiệm thưởng thêm (bảng có nhắc, không ghi số).
+
+**Hái nấm và trái cây**
+
+- Theo bản gốc: chủ nhật, thứ 3, 5, 7, 15:00-15:30. Trước đây nấm đứng cả ngày và cho nhầm Thuốc Viên Bổ Máu vì đọc sai `sub_type`; nay chỉ hiện đúng giờ.
+- **Để trống:** vật phẩm hái được và giá thu mua của npc 376. Hái vẫn tốn 30 MP và cần găng tay. Bọn cướp của hoạt động này chưa làm (npc 1788, 1789 thuộc sự kiện Quốc Khánh).
+
+**Ác Linh Hiện Thế**
+
+- Theo bản gốc: thứ 7, 19:00-20:00, cấp 50, bản đồ 42 (bảng gốc ghi cả bản đồ 14, nơi Ác Linh thoát ra).
+- Chưa có nguồn: 12 Ác Linh, hồi sau 1 phút, 5 quái 513 mỗi trận.
+- **Để trống:** kinh nghiệm thưởng thêm và nguyên liệu; hiện chỉ nhận phần của chính trận đánh.

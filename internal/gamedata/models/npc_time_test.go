@@ -84,8 +84,8 @@ func TestIsActiveAt_EventDateRange_ChristmasNPC(t *testing.T) {
 }
 
 func TestIsActiveAt_ScheduleRange_AllDay(t *testing.T) {
-	// "0-23|0-6|1-31|0-11|MushroomFruit" = always active
-	npc := &NpcTemplate{At: "0-23|0-6|1-31|0-11|MushroomFruit"}
+	// the whole day, without an event name of its own hours
+	npc := &NpcTemplate{At: "0-23|0-6|1-31|0-11|AllDay"}
 	now := time.Date(2024, 6, 15, 14, 30, 0, 0, GameTimezone)
 	if !npc.IsActiveAt(now) {
 		t.Error("NPC with full schedule range should always be active")
@@ -235,6 +235,23 @@ func TestIsInRange(t *testing.T) {
 		result := isInRange(tt.rangeStr, tt.value)
 		if result != tt.expected {
 			t.Errorf("isInRange(%q, %d) = %v, want %v", tt.rangeStr, tt.value, result, tt.expected)
+		}
+	}
+}
+
+func TestIsActiveAt_EventHours(t *testing.T) {
+	for _, tc := range []struct {
+		event             string
+		day, hour, minute int
+		want              bool
+	}{
+		{"MushroomFruit", 27, 15, 0, true}, {"MushroomFruit", 27, 15, 30, false}, {"MushroomFruit", 28, 15, 10, false},
+		{"MushroomFruit", 29, 15, 29, true}, {"dongxuanfight1", 27, 18, 50, true}, {"dongxuanfight1", 27, 20, 0, false},
+		{"dongxuanfight1", 26, 19, 0, false},
+	} {
+		npc := &NpcTemplate{At: "0-23|0-6|1-31|0-11|" + tc.event}
+		if got := npc.IsActiveAt(time.Date(2026, 12, tc.day, tc.hour, tc.minute, 0, 0, GameTimezone)); got != tc.want {
+			t.Errorf("%+v: got %v", tc, got)
 		}
 	}
 }

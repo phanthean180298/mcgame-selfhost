@@ -3,6 +3,7 @@ package activity
 
 import (
 	"context"
+	"slices"
 	"strconv"
 	"sync"
 
@@ -11,7 +12,10 @@ import (
 	"mcgame-server/internal/infrastructure/rtmp"
 )
 
-type raidStage struct{ *Handler }
+type raidStage struct {
+	*Handler
+	raid *outbreak.Raid
+}
 
 type raidViewers struct {
 	mu  sync.Mutex
@@ -42,12 +46,15 @@ func (v *raidViewers) online(connected func(string) bool) []int64 {
 }
 
 func (h *Handler) StartRaid(ctx context.Context, raid *outbreak.Raid) {
-	h.raids = append(h.raids, raid)
-	go raid.Run(ctx, raidStage{h})
+	h.addRaid(raid, raidRule{})
+	go raid.Run(ctx, raidStage{h, raid})
 }
 
-func (h *Handler) tellRaidMap(mapID int, method string, payload interface{}) {
+func (h *Handler) tellRaid(raid *outbreak.Raid, mapID int, method string, payload interface{}) {
 	viewers := h.raidViewers.online(func(id string) bool { return h.rtmpServer.GetConnectionByCharacterID(id) != nil })
+	if sees := h.raidRules[raid].sees; sees != nil {
+		viewers = slices.DeleteFunc(viewers, func(id int64) bool { return !sees(id) })
+	}
 	h.tellOnMap(viewers, mapID, method, payload)
 }
 
@@ -61,6 +68,9 @@ func (h *Handler) showRaid(connection *rtmp.Connection, characterID int64, mapID
 	}
 	h.raidViewers.add(characterID)
 	for _, raid := range h.raids {
+		if sees := h.raidRules[raid].sees; sees != nil && len(raid.On(mapID)) > 0 && !sees(characterID) {
+			continue
+		}
 		for _, monster := range raid.On(mapID) {
 			if view := h.raidView(monster); view != nil {
 				_ = connection.SendCallback("onNpcOn", view)
@@ -69,13 +79,14 @@ func (h *Handler) showRaid(connection *rtmp.Connection, characterID int64, mapID
 	}
 }
 
-type hordeStage struct{ raidStage }
+type quietStage struct{ raidStage }
 
-func (hordeStage) Opened() {}
+func (quietStage) Opened() {}
 
 func (h *Handler) StartHorde(ctx context.Context, horde *outbreak.Raid, wins *outbreak.HordeWins) {
-	h.raids, h.hordeWins = append(h.raids, horde), wins
-	go horde.Run(ctx, hordeStage{raidStage{h}})
+	h.hordeWins = wins
+	h.addRaid(horde, raidRule{won: func(roster []int64, monster outbreak.Monster) { h.payHorde(monster.NPC, roster) }})
+	go horde.Run(ctx, quietStage{raidStage{h, horde}})
 }
 
 func (s raidStage) Opened() {
@@ -85,13 +96,13 @@ func (s raidStage) Opened() {
 func (s raidStage) Appear(monsters []outbreak.Monster) {
 	for _, monster := range monsters {
 		if view := s.raidView(monster); view != nil {
-			s.tellRaidMap(monster.MapID, "onNpcOn", view)
+			s.tellRaid(s.raid, monster.MapID, "onNpcOn", view)
 		}
 	}
 }
 
 func (s raidStage) Leave(monsters []outbreak.Monster) {
 	for _, monster := range monsters {
-		s.tellRaidMap(monster.MapID, "onNpcOff", monster.ID)
+		s.tellRaid(s.raid, monster.MapID, "onNpcOff", monster.ID)
 	}
 }

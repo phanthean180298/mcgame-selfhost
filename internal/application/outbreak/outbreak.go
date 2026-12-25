@@ -1,8 +1,8 @@
 // "Bảo Vệ Vô Ưu": pirates raid seven maps from Sunday to Thursday, 19:00-20:00, for players of level 30 or more
 // (hours, maps and level from the activity table of the client). The scripts of npc 50 and 51 set what a win pays and
 // that every tenth pirate beaten brings their chief to map 15. How many pirates stand on a map, how soon a beaten one
-// is replaced and how long the chief stays are set here. The same rules move the soldiers of horde.go, so what differs
-// between the two events is kept in a Plan.
+// is replaced and how long the chief stays are set here. The other events with monsters on open maps move by the same
+// rules, so what differs between them is kept in a Plan; the monsters named in Once are not replaced.
 package outbreak
 
 import (
@@ -54,6 +54,11 @@ var squads = map[int][]int{
 	Soldier: {1363, 1364, 1365, 1368, 1370},
 	Veteran: {1366, 1372, 1373, 1374, 1375},
 	Elite:   {1454, 1455, 1456, 1457, 1459, 1460},
+	Spirit:  {513, 513, 513, 513, 513},
+	1679:    {1086, 1087, 1087, 1087, 1087},
+	1791:    {1220, 1223, 1223}, 1792: {1220, 1223, 1223}, 1793: {1220, 1223, 1223},
+	1794: {1220, 1223, 1223}, 1795: {1220, 1223, 1223}, 1796: {1220, 1223, 1223},
+	1797: {1221, 1227, 1227, 1227}, 1798: {1222, 1231, 1231, 1231, 1231},
 }
 
 func RewardOf(npc int) Reward { return rewards[npc] }
@@ -79,6 +84,7 @@ type Plan struct {
 	Groups   []Group
 	MinLevel int
 	FirstID  int
+	Once     []int
 	OpenAt   func(time.Time) bool
 }
 
@@ -98,8 +104,10 @@ func NewRaid(spots func(mapID int) [][2]int) *Raid {
 	for _, mapID := range Maps {
 		groups = append(groups, Group{NPC: Pirate, MapID: mapID, Count: perMap})
 	}
-	return newRaid(Plan{Groups: groups, MinLevel: MinLevel, FirstID: raidIDs, OpenAt: OpenAt}, spots)
+	return newRaid(Plan{Groups: groups, MinLevel: MinLevel, FirstID: raidIDs, Once: []int{Chief}, OpenAt: OpenAt}, spots)
 }
+
+func NewPlanned(plan Plan, spots func(mapID int) [][2]int) *Raid { return newRaid(plan, spots) }
 
 func newRaid(plan Plan, spots func(mapID int) [][2]int) *Raid {
 	return &Raid{plan: plan, now: time.Now, random: rand.IntN, spots: spots}
@@ -160,7 +168,7 @@ func (r *Raid) Settle(id int, beaten bool) (gone bool, chief *Monster) {
 	if !beaten {
 		return false, nil
 	}
-	if monster.NPC == Chief {
+	if slices.Contains(r.plan.Once, monster.NPC) {
 		r.monsters = slices.Delete(r.monsters, at, at+1)
 		return true, nil
 	}
@@ -179,6 +187,20 @@ func (r *Raid) Settle(id int, beaten bool) (gone bool, chief *Monster) {
 	}
 	return true, nil
 }
+
+func (r *Raid) Summon(npc, mapID, count int) []Monster {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	arrived := []Monster{}
+	for range count {
+		if monster := r.add(npc, mapID); monster != nil {
+			arrived = append(arrived, *monster)
+		}
+	}
+	return arrived
+}
+
+func (r *Raid) Clear() []Monster { return r.clear() }
 
 func (r *Raid) place(monster *Monster) bool {
 	free := [][2]int{}

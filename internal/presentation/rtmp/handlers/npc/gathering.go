@@ -16,6 +16,11 @@ import (
 	pkgerrors "mcgame-server/pkg/errors"
 )
 
+const (
+	mushroomClosed = "Hái nấm và trái cây mở chủ nhật, thứ 3, thứ 5, thứ 7, 15:00-15:30"
+	mushroomPicked = "Hái thành công. Phần thưởng của hoạt động này chưa mở"
+)
+
 type fishingTask struct {
 	characterID int64
 	npcID       int
@@ -90,6 +95,9 @@ func (h *Handler) tryHandleProductNPCClick(ctx *rtmp.RPCContext, characterID int
 	if npc == nil || !isProductNPC(npc) {
 		return false, nil
 	}
+	if !npc.IsActiveAt(time.Now()) {
+		return true, ctx.Connection.SendCallback("onSystemSay", mushroomClosed)
+	}
 
 	payload := map[string]interface{}{"nid": npc.GetID(), "iid": strconv.Itoa(productRewardTemplateIDForNPC(npc))}
 	return true, ctx.Connection.SendCallback("productInit", payload)
@@ -138,7 +146,7 @@ func (h *Handler) OnProductReady(ctx *rtmp.RPCContext, args []interface{}) (inte
 	}
 
 	npc := h.gameData.GetNPC(npcID)
-	if npc == nil || !isProductNPC(npc) {
+	if npc == nil || !isProductNPC(npc) || !npc.IsActiveAt(time.Now()) {
 		return "e", nil
 	}
 	if gloveID <= 0 {
@@ -174,7 +182,9 @@ func (h *Handler) OnProductReady(ctx *rtmp.RPCContext, args []interface{}) (inte
 	}
 
 	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"currentMp": char.CurrentMP})
-	if err := h.sendProductTempReward(ctx, characterID, npc); err != nil {
+	if npc.EventName() != "" {
+		_ = ctx.Connection.SendCallback("onSystemSay", mushroomPicked)
+	} else if err := h.sendProductTempReward(ctx, characterID, npc); err != nil {
 		return nil, err
 	}
 

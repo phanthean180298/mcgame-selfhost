@@ -11,11 +11,13 @@ import (
 	"time"
 
 	appactivity "mcgame-server/internal/application/activity"
+	"mcgame-server/internal/application/bandits"
 	appbattle "mcgame-server/internal/application/battle"
 	appbuff "mcgame-server/internal/application/buff"
 	appcombat "mcgame-server/internal/application/combat"
 	"mcgame-server/internal/application/corridor"
 	"mcgame-server/internal/application/demonhall"
+	"mcgame-server/internal/application/dongxuan"
 	appevents "mcgame-server/internal/application/events"
 	appexplorermedal "mcgame-server/internal/application/explorermedal"
 	"mcgame-server/internal/application/gemplaza"
@@ -104,7 +106,14 @@ type Handler struct {
 	raids            []*outbreak.Raid
 	worldBoss        *worldboss.Event
 	hordeWins        *outbreak.HordeWins
+	raidRules        map[*outbreak.Raid]raidRule
 	raidViewers      raidViewers
+	arena            *dongxuan.Event
+	arenaRaid        *outbreak.Raid
+	arenaTickets     *dongxuan.Tickets
+	siege            *bandits.Siege
+	siegeRaid        *outbreak.Raid
+	siegeGuilds      siegeGuilds
 	mirageAwards     *teamevent.Awards
 	tula             *tula.Event
 	tulaAwards       *tula.Awards
@@ -197,6 +206,7 @@ func (h *Handler) SetPPVEService(service *apppet.PPVEService) {
 func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	h.registerTrials(dispatcher)
 	h.registerWorldBoss(dispatcher)
+	h.registerArena(dispatcher)
 	h.registerMaze(dispatcher)
 	h.registerMinigames(dispatcher)
 	dispatcher.Register("bossDailyGetData", h.BossDailyGetData)

@@ -2,7 +2,7 @@
 
 // The menus of the weekly team events: "Sứ Giả Tiêu Trừ" on the elimination map, "Kỳ Thạch Đáng Yêu" in the
 // hall of the stone event, "Kỳ Thạch Bảo Bảo" at the end of the row the two guards of the battlefield
-// and the messengers of the mirage.
+// the messengers of the mirage and the guards of the arena.
 package npc
 
 import "mcgame-server/internal/infrastructure/rtmp"
@@ -27,6 +27,9 @@ type TeamEvents interface {
 	LeaveMirage(ctx *rtmp.RPCContext) error
 	EnterDemonHall(ctx *rtmp.RPCContext) error
 	LeaveDemonHall(ctx *rtmp.RPCContext) error
+	SignUpArenaAtGuard(ctx *rtmp.RPCContext) error
+	EnterArenaAtGuard(ctx *rtmp.RPCContext) error
+	LeaveArena(ctx *rtmp.RPCContext) error
 	ClickEventMonster(ctx *rtmp.RPCContext, characterID int64, id int) (bool, error)
 }
 
@@ -38,6 +41,8 @@ type eventMenu struct {
 
 var mirageRoom = eventMenu{"Sứ Giả Dịch Chuyển Ảo Cảnh", "14:30 sự kiện sẽ bắt đầu, mọi người nhanh chóng chuẩn bị nhé!",
 	[][2]string{{"Vào Ảo Cảnh", "mirage_start"}, {"Rời khỏi", "mirage_leave"}}}
+
+var arenaExit = eventMenu{"Vệ Sĩ Gia Tộc", "Ngươi muốn rời võ đài sao?", [][2]string{{"Rời khỏi", "arena_leave"}}}
 
 var eventMenus = map[int]eventMenu{
 	2331: {"Sứ Giả Tiêu Trừ", "Chúc bạn chơi game vui vẻ. Nhớ đến gặp ta nhận thưởng sau khi kết thúc sự kiện nhé!",
@@ -53,6 +58,9 @@ var eventMenus = map[int]eventMenu{
 	2164: {"Sứ Giả Dịch Chuyển", tulaGuardText, [][2]string{{"Về thành", "tula_leave"}}},
 	2165: {"Vệ Binh Dịch Chuyển", tulaGuardText, [][2]string{{"Về thành", "tula_leave"}}},
 	1778: {"Sứ Giả Ma Điện", "Rời khỏi rồi thì hôm nay không thể vào lại, ngươi chắc chứ?", [][2]string{{"Rời khỏi", "hall_leave"}}},
+	1799: {"Vệ Sĩ Gia Tộc", "Kẻ Xâm Lược tấn công võ đài vào 19:00 chủ nhật. Báo danh cần 300000 bạc, từ cấp 50.",
+		[][2]string{{"Báo danh", "arena_sign"}, {"Vào võ đài", "arena_enter"}}},
+	1800: arenaExit, 1801: arenaExit,
 	2144: {"Kỳ Thạch Bảo Bảo", "Đừng để trái bóng đó đụng vào ta~", [][2]string{{"Rời khỏi", "plaza_leave"}}},
 }
 
@@ -86,6 +94,9 @@ func (h *Handler) chooseEvent(ctx *rtmp.RPCContext, choice string) error {
 		"mirage_award": h.teamEvents.TakeMirageAward,
 		"mirage_leave": h.teamEvents.LeaveMirage,
 		"hall_leave":   h.teamEvents.LeaveDemonHall,
+		"arena_sign":   h.teamEvents.SignUpArenaAtGuard,
+		"arena_enter":  h.teamEvents.EnterArenaAtGuard,
+		"arena_leave":  h.teamEvents.LeaveArena,
 	}
 	if action, ok := actions[choice]; ok {
 		return action(ctx)

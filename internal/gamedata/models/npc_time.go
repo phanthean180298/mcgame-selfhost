@@ -96,6 +96,12 @@ func checkScheduleRange(parts []string, now time.Time) bool {
 		return false
 	}
 
+	if len(parts) > npcEventField {
+		if window, known := npcEvents[parts[npcEventField]]; known && !window.contains(now) {
+			return false
+		}
+	}
+
 	// Check month range (parts[3]): e.g., "0-11" (0-based: 0=Jan, 11=Dec)
 	// Go's time.Month(): January=1, ..., December=12 → convert to 0-based
 	month0Based := int(nowInZone.Month()) - 1

@@ -1098,6 +1098,16 @@ func (c *Cache) GetNPCsByMapID(mapID int) []*models.NpcTemplate {
 	return result
 }
 
+func (c *Cache) GetAllNPCs() []*models.NpcTemplate {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	result := make([]*models.NpcTemplate, 0, len(c.npcs))
+	for _, npc := range c.npcs {
+		result = append(result, npc)
+	}
+	return result
+}
+
 // GetNPCsByName returns all NPCs whose name matches exactly and have fd > 0.
 func (c *Cache) GetNPCsByName(name string) []*models.NpcTemplate {
 	c.mu.RLock()

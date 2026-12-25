@@ -32,7 +32,9 @@ import (
 	appcombat "mcgame-server/internal/application/combat"
 	"mcgame-server/internal/application/corridor"
 	appdailysignin "mcgame-server/internal/application/dailysignin"
+	"mcgame-server/internal/application/bandits"
 	"mcgame-server/internal/application/demonhall"
+	"mcgame-server/internal/application/dongxuan"
 	appdress "mcgame-server/internal/application/dress"
 	appevents "mcgame-server/internal/application/events"
 	appexplorermedal "mcgame-server/internal/application/explorermedal"
@@ -966,6 +968,10 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	activityHandler.StartRaid(ctx, outbreak.NewRaid(battleSpots))
 	activityHandler.StartWorldBoss(ctx)
 	activityHandler.StartHorde(ctx, outbreak.NewHorde(battleSpots), outbreak.NewHordeWins(activityStates))
+	activityHandler.StartSpirits(ctx, outbreak.NewSpirits(battleSpots))
+	activityHandler.StartArena(ctx, dongxuan.NewEvent(), dongxuan.NewInvaders(battleSpots), dongxuan.NewTickets(activityStates))
+	activityHandler.StartGuildBandits(ctx, bandits.NewSiege(), bandits.NewRaid(battleSpots), guildService)
+	activityHandler.StartTimedNPCs(ctx, gameDataManager.GetAllNPCs())
 	itemService.SetCharmUser(activityHandler)
 	combatHandler.SetEventMonsters(activityHandler)
 	npcHandler.SetTeamEvents(activityHandler)
