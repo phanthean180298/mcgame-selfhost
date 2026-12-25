@@ -33,8 +33,8 @@ const MANY = new Set([
   6232, 6286, 2336, 5354, 4884, 6515, 6562, 6733, 643, 961, 962, 964, 1076, 1585, 1586, 1587, 1836, 2908, 3339, 3815, 3816, ...range(0, 17).map((step) => 4196 + step * 5),
   4551, 4571, 4591, 4673, 4724, 4838, 4839, 4886, 4905, 4906, 5215, 5216, 5256, 5343, ...range(5375, 323), 5948, 5949, 5967, 5968,
 ]);
-/** The divorce card, roses and chocolate: the server cannot do these yet. */
-const MISSING = new Set([122, 1303, 1302, 32, 1315]);
+/** The divorce card: the server cannot do this yet. */
+const MISSING = new Set([122]);
 const INVITATIONS = new Set([1691, 1692, 1693]);
 const RED_PACKET = 1710;
 

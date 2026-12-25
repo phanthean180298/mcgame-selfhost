@@ -3,7 +3,7 @@ import type { Value } from "../net/channel.ts";
 import { dict, listOf } from "./battle.ts";
 
 export type Question = "name" | "map" | "sure";
-export interface Special { readonly asks: Question; readonly call: string; readonly words: string; readonly args: (answer: string) => readonly Value[] }
+export interface Special { readonly asks: Question; readonly call: string; readonly words: string; readonly args: (answer: string, count: number) => readonly Value[]; /** Asks how many to give, too. */ readonly many?: true }
 
 const byName = (call: string, words: string): Special => ({ asks: "name", call, words, args: (name) => [name.trim()] });
 const TARGET = "Đối tượng dùng";
@@ -14,12 +14,15 @@ const transport: Special = { asks: "map", call: "useTransport", words: "Chọn b
 /** The server lets a leader take the whole group along, and anybody else goes alone. */
 const groupTransport: Special = { asks: "map", call: "useTransportGroup", words: "Chọn bản đồ", args: (map) => [Number(map)] };
 
+const gift = (id: number): Special => ({ asks: "name", call: "useIntimacyItem", words: "Tặng cho bạn bè", many: true, args: (name, count) => [name.trim(), count, id] });
+
 const every = (special: Special, ...ids: readonly number[]): readonly (readonly [number, Special])[] => ids.map((id) => [id, special]);
 export const SPECIALS: ReadonlyMap<number, Special> = new Map([
   ...every(seek, 1033, 1482), ...every(track, 1034, 1483, 2052), ...every(radar, 1397, 1484, 1615),
   ...every(transport, 1036, 1363, 2946, 1515), ...every(groupTransport, 2947, 2948, 2949, 2950, 3722, 4942, 4941),
   ...every(byName("useFootle", TARGET), 1405), ...every(byName("useAntiFootle", TARGET), 1406), ...every(byName("useFestFootle", TARGET), 2799),
   ...every(byName("useHalloweenCard", TARGET), 3553), ...every(byName("useSnowBall", TARGET), 3590),
+  ...[1302, 1303, 1315, 32].map((id) => [id, gift(id)] as const),
   ...every(byName("changeNameByCard", "Tên mới (2 đến 12 ký tự)"), 2126),
   ...every({ asks: "sure", call: "changeCharSex", words: "Xác nhận đổi giới tính?", args: () => [] }, 2844),
   ...every({ asks: "sure", call: "unGroupAFK", words: "Xác nhận muốn dùng Sách Hồi Nhóm?", args: () => [null, false] }, 3552),

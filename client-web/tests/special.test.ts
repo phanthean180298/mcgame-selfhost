@@ -2,11 +2,12 @@ import { expect, test } from "vitest";
 import { FINDINGS, REACHED, SPECIALS } from "../src/game/special.ts";
 
 test("each thing asks its own question and sends the arguments of the original", () => {
-  const sent = (id: number, answer = ""): readonly unknown[] => { const { call, args } = SPECIALS.get(id)!; return [call, ...args(answer)]; };
+  const sent = (id: number, answer = "", count = 1): readonly unknown[] => { const { call, args } = SPECIALS.get(id)!; return [call, ...args(answer, count)]; };
   expect(sent(1033, " An ")).toEqual(["useSeek", "An"]);
   expect(sent(1036, "5")).toEqual(["useTransport", 5, true]);
   expect(sent(2947, "5")).toEqual(["useTransportGroup", 5]);
   expect(sent(2126, "Tên mới")).toEqual(["changeNameByCard", "Tên mới"]);
+  expect(sent(32, " An ", 3)).toEqual(["useIntimacyItem", "An", 3, 32]);
   expect(sent(2844)).toEqual(["changeCharSex"]);
   expect(sent(3552)).toEqual(["unGroupAFK", null, false]);
 });

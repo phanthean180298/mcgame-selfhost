@@ -240,7 +240,8 @@ Research: `docs/research/2026-04-08_01_USEITEM_HYBRID_ARCHITECTURE_RESEARCH.md`
 - Heal amounts: `potion.go` has the plain potions. `heal_amounts.go` has the brewed medicines that heal one target by level: 2425 (75 HP), 2426 (40 MP), 2428 (100 HP), 2429 (60 MP), 2681 (75 MP), each times the level, only in battle. The original does not say whose level; the owner's level is used. Everything else that works in a battle is in `battle-items.md`.
 - Not written yet: medicines for three targets, for SP, with a percentage (2437, 2570) or with a buff.
 - `ConsumeItemsByTemplateID` refuses amounts below one. A negative amount used to add items.
-- `useIntimacyItem` and `useGoodCard` (item 122 is the divorce card) take nothing until their effects exist.
+- `useGoodCard` (item 122 is the divorce card) takes nothing until its effect exists.
+- `useIntimacyItem` (`intimacy.go`): 1302 and 1303 give 60 intimacy, 32 and 1315 give 660; roses (1303, 32) only to the other sex. `player.add_intimacy` raises the friend rows of both and the number of their marriage. Our rule: the receiver must be in the giver's friend list, because the number is kept there; the receiver need not be online.
 - Choice bags (`choice_bag.go`): the bag is taken before the first reward and returned if the reward fails. The client keeps the place of every choice, so the server does too. The reward keeps the bind state of the bag.
 - The rename card is not taken when the name is already in use.
 
@@ -290,7 +291,7 @@ Refused, item kept, because something is missing:
 | Treasure maps 41, 42, 313, 3388, 3389 (sold and dropped) | the treasure hunt: places and rewards; built in a thread of its own since 2026-12-25 |
 | Food for pets | buffs on pets |
 | Shape cards 1403, 1404, 2316, 2343, 2344, 2511, 4148 | changing the figure for others to see |
-| Roses, chocolate, divorce card 32, 122, 1302, 1303, 1315 | intimacy and divorce |
+| Divorce card 122 | divorce |
 | Hearts "Ma Tâm" 5375 and up | the heart bag |
 | Fairy fruit 3390 to 3392, fairy skill books (521), fishing baits (515) | their systems |
 | Foods that teach one pet a special skill (4191, 5938, 6584 and like) | "one of two skills" has no odds; belongs to the pet work |

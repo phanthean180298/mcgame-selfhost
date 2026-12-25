@@ -85,6 +85,7 @@ type Handler struct {
 	groupStateRefresher     func(ctx context.Context, groupID int64)
 	groupPersonalLeave      func(ctx context.Context, charID int64)
 	mwSkillGranter          MWSkillGranter
+	intimacy                IntimacyStore
 	mwSkillUpdatePusher     func(ctx context.Context, conn *rtmp.Connection, charID int64)
 }
 

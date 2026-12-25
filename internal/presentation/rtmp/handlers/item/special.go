@@ -1,8 +1,7 @@
 // Open-sourced by BaoLT
 
 // Special item RPC handlers: rename card, sex change card, wedding/red bags. The divorce card
-// (useGoodCard) and the intimacy gifts (useIntimacyItem) have no effect yet, so both are refused
-// without taking anything.
+// (useGoodCard) has no effect yet, so it is refused without taking anything.
 package item
 
 import (
@@ -220,9 +219,4 @@ func (h *Handler) UseRedBag(ctx *rtmp.RPCContext, args []interface{}) (interface
 	h.sendEffectCallbacks(ctx, result, char)
 
 	return map[string]interface{}{"success": true}, nil
-}
-
-func (h *Handler) UseIntimacyItem(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", noteNotUsableYet)
-	return nil, nil
 }

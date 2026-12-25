@@ -535,6 +535,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	itemHandler.SetSkillService(skillService)
 	itemHandler.SetBuffService(buffService)
 	itemHandler.SetQuestService(questService)
+	itemHandler.SetIntimacyStore(relationshipRepo)
 	itemHandler.SetBloodBag(bloodBag)
 	itemHandler.RegisterHandlers(dispatcher)
 

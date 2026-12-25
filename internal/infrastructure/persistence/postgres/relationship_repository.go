@@ -210,6 +210,17 @@ func (r *RelationshipRepository) CreateTyped(ctx context.Context, rel *social.Re
 	return nil
 }
 
+func (r *RelationshipRepository) AddIntimacy(ctx context.Context, fromID, toID int64, amount int) (int, bool, error) {
+	var total *int
+	if err := r.db.pool.QueryRow(ctx, "select player.add_intimacy($1, $2, $3)", fromID, toID, amount).Scan(&total); err != nil {
+		return 0, false, pkgerrors.Wrap(err, "failed to add intimacy")
+	}
+	if total == nil {
+		return 0, false, nil
+	}
+	return *total, true, nil
+}
+
 func (r *RelationshipRepository) UpdateIntimacy(ctx context.Context, id int64, intimacy int) error {
 	return r.updateBool(ctx, "select player.update_relationship_intimacy($1, $2)", "failed to update relationship intimacy", id, intimacy)
 }

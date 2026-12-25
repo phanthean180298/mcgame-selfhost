@@ -259,7 +259,7 @@ export class BagPanel {
       if (use === "wear") return this.run(session.wear(thing.id), "Chưa mặc được.");
       if (use === "missing") return this.tell("Cách dùng món này chưa có trong bản mới.");
       if (use === "many") return this.askCount("Dùng", thing.count, thing.count, (count) => using(count, false));
-      if (use === "special") return void this.askSpecial(SPECIALS.get(thing.template)!).catch((error: unknown) => this.tell(wordsOf(error)));
+      if (use === "special") return void this.askSpecial(SPECIALS.get(thing.template)!, thing.count).catch((error: unknown) => this.tell(wordsOf(error)));
       if (use === "ask") return this.askYes("Tẩy điểm?", () => using(1, false));
       if (use === "one") return using(1, false);
       this.run(session.useSpecial(use === "target" ? "itemToTarget" : use === "invitation" ? "useWeddingBag" : "useRedBag", thing.id), "Chưa dùng được vật phẩm này.");
@@ -279,11 +279,13 @@ export class BagPanel {
     ];
   }
   /** The things that want a name, a map or a yes first. */
-  private async askSpecial({ asks, call, words, args }: Special): Promise<void> {
+  private async askSpecial({ asks, call, words, args, many }: Special, most: number): Promise<void> {
     const failed = "Chưa dùng được vật phẩm này.";
-    if (asks === "sure") return this.askYes(words, () => this.run(this.session.ask(call, ...args("")), failed));
+    if (asks === "sure") return this.askYes(words, () => this.run(this.session.ask(call, ...args("", 1)), failed));
     const answer = asks === "name" ? nameInput(LONGEST_NAME) : choiceInput(words, await this.reached());
-    this.ask("Dùng", [make("p", "", words), answer], () => { this.draw(); this.run(this.session.ask(call, ...args(answer.value)), failed); });
+    const count = countInput(1, most);
+    const more = many && most > 1 ? [make("p", "", `Số lượng (tối đa ${most})`), count] : [];
+    this.ask("Dùng", [make("p", "", words), answer, ...more], () => { this.draw(); this.run(this.session.ask(call, ...args(answer.value, more.length > 0 ? count.valueAsNumber : 1)), failed); });
   }
   private async reached(): Promise<readonly (readonly [string, string])[]> {
     const { names } = await roads();
