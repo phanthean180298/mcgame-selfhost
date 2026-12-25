@@ -1,0 +1,19 @@
+/* "Đặc quyền VIP". Every size is a dot of the original (original.ts). */
+.vip img.off, .vip-bar.off { filter: grayscale(1); opacity: .7; }
+.vip-face { border-radius: 50%; object-fit: cover; }
+.vip-bar { overflow: hidden; border: 1px solid #5fd4d4; background: repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 1px), #8ef0b0 calc(12.5% - 1px) 12.5%) #0b2f44; }
+.vip-bar i { display: block; height: 100%; background: linear-gradient(#ffe58a, #e09a1f); }
+.vip-card { cursor: pointer; }
+.original .vip-card.chosen { box-shadow: 0 0 0 2px #ffd700; }
+.vip-look { pointer-events: none; }
+.vip-gold { background: url("./original/cashgold.webp") center / contain no-repeat; }
+.vip-rights { margin: 0; padding: 0 4px 0 24px; overflow-y: auto; font-size: 11.5px; line-height: 18px; }
+.vip-rights li span { display: inline-block; width: 330px; vertical-align: top; }
+.vip-act { padding: 0; border: 0; background: none; color: #4dff4d; font: inherit; text-decoration: underline; cursor: pointer; }
+.vip-act:disabled { color: #ff7d6b; text-decoration: none; cursor: default; }
+.vip-rules { margin: 0; overflow-y: auto; font-size: 11.5px; line-height: 1.45; white-space: pre-line; }
+.vip-table { overflow-y: auto; }
+.original .vip-table table { font-size: 10.5px; }
+.original .vip-table :is(td, th) { padding: 2px 3px; text-align: center; }
+.original .vip-table :is(td, th):first-child { width: 190px; text-align: left; }
+.vip-table .off { opacity: .5; }

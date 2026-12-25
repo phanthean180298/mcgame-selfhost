@@ -1,4 +1,5 @@
 /** The prepared texts of the game: people, quests and roads. */
+import type { VipData } from "../game/vip.ts";
 import type { ObsidianData } from "../game/obsidian.ts";
 import type { HeartData } from "../game/hearts.ts";
 import type { StoneData } from "../game/petStones.ts";
@@ -140,10 +141,13 @@ export const loopRow = async (id: number): Promise<readonly [name: string, count
 /** What healing costs by level: the income of that level. */
 export const incomes = async (): Promise<readonly number[]> => (await read("incomes")) as readonly number[];
 export interface Play { readonly name: string; readonly level: number; readonly who: string; readonly time: string; readonly line: string; readonly info: string; readonly picture: string; readonly goal?: { readonly map: number; readonly at?: readonly [number, number]; readonly npc?: string } }
-export interface Guides { readonly help: readonly HelpPage[]; readonly plays: readonly (readonly [name: string, plays: readonly Play[]])[] }
+/** A pet that the shop sells for gold: its talents are those written for its kind. */
+export interface PetOnSale { readonly name: string; readonly info: string; readonly look: string; readonly color: number; readonly level: number; readonly kind: number; readonly element: number; readonly talents: readonly number[]; readonly skills: readonly number[]; readonly good: number; readonly gold: number }
+export interface Guides { readonly pets: readonly PetOnSale[]; readonly news: string; readonly help: readonly HelpPage[]; readonly plays: readonly (readonly [name: string, plays: readonly Play[]])[] }
 export const achievements = async (): Promise<Achievements> => (await read("achievements")) as Achievements;
 export const teamNames = async (): Promise<readonly string[]> => (await read("teamNames")) as readonly string[];
 export const dailyData = async (): Promise<DailyData> => (await read("daily")) as DailyData;
+export const vipData = async (): Promise<VipData> => (await read("vip")) as VipData;
 export const guides = async (): Promise<Guides> => (await read("guides")) as Guides;
 
 export const number = new Intl.NumberFormat("vi-VN");

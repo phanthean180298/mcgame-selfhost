@@ -1,14 +1,23 @@
 /** "How to play" in the places of the original: what there is to do, who gives it, and when. */
 import "./guidePanels.css";
+import type { Diary } from "../game/daily.ts";
 import type { Session } from "../game/session.ts";
 import type { Goal } from "../world/scene.ts";
-import { guides, type Guides, type Play } from "./data.ts";
+import { dailyData, guides, type Guides, type Play } from "./data.ts";
+import type { DiaryPage } from "./diaryPage.ts";
 import { make, wordsOf } from "./dom.ts";
+import { press } from "./exact.ts";
 import { button } from "./frame.ts";
-import { dropWindow, originalWindow, showWindow, tick } from "./original.ts";
+import { at, dropWindow, originalWindow, showWindow, tick } from "./original.ts";
+import { PlayGains } from "./playGains.ts";
+import { PlayPets } from "./playPets.ts";
 import { isUpright, tabRow, table } from "./tables.ts";
 
-const LATER = ["Lợi ích", "Thông báo", "Độ năng nổ"];
+/** The pages behind the lists, in the places of the original. */
+const PETS = 1;
+const [GAINS, NEWS, POINTS] = ["Lợi ích", "Thông báo", "Độ năng nổ"];
+const HELPS = [GAINS!, NEWS!, POINTS!];
+const NO_NEWS = "Hiện chưa có thông báo sự kiện.";
 const [EVENTS, BOSSES] = ["Sự kiện", "BOSS"];
 
 export class PlayPanel {
@@ -20,24 +29,65 @@ export class PlayPanel {
   private readonly filter = make("div", "filter");
   private readonly list = make("div", "scroll list");
   private readonly about = make("div", "well about");
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly travel: (goal: Goal) => Promise<void>, private readonly tell: (words: string) => void) {}
+  /** The name of the page on show, or nothing while a list is. */
+  private page = "";
+  private news = "";
+  private isOld = true;
+  private readonly sheet = make("div", "play-page");
+  private readonly pets: PlayPets;
+  private readonly gains: PlayGains;
+  private readonly redraw = (): void => { if (this.page === POINTS) this.points(); };
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly travel: (goal: Goal) => Promise<void>, private readonly tell: (words: string) => void, private readonly diary: Diary, private readonly doing: DiaryPage) {
+    this.pets = new PlayPets(session, ui, tell, (inside) => { if (this.page === "Pet") this.sheet.replaceChildren(...inside); });
+    this.gains = new PlayGains(session, tell, (inside) => this.sheet.replaceChildren(...inside));
+  }
 
   toggle(): void {
     if (this.box) return this.close();
-    guides().then(({ plays }) => this.open(plays)).catch((error: unknown) => this.tell(wordsOf(error)));
+    this.show();
+  }
+  /** Opens at "Lợi ích", where "Phúc lợi mỗi ngày" leads. */
+  showGains(): void { this.close(); this.show(GAINS); }
+  private show(page = ""): void {
+    Promise.all([guides(), dailyData()]).then(([{ plays, news }, { tasks }]) => {
+      [this.news, this.doing.tasks] = [news, tasks];
+      this.open(plays);
+      if (page) [...this.box!.querySelectorAll<HTMLButtonElement>(".tabs button")].find(({ textContent }) => textContent === page)?.click();
+    }).catch((error: unknown) => this.tell(wordsOf(error)));
   }
   private open(plays: Guides["plays"]): void {
     if (this.box) return;
     [this.all, this.tab] = [plays, 0];
-    const shut = (name: string) => ({ name, shut: () => this.tell(`${name} chưa có trong bản mới.`) });
-    /** The tab of the pets stands second, as in the original, and has no list here. */
-    const tabs = tabRow("Cách chơi", [{ name: plays[0]![0] }, shut("Pet"), ...plays.slice(1).map(([name]) => ({ name })), ...LATER.map(shut)], (index) => { this.tab = Math.max(0, index - 1); this.chosen = undefined; this.list.scrollTop = 0; this.draw(); });
-    this.box = originalWindow("Cách chơi đề nghị", isUpright() ? { width: 340, height: 600 } : { width: 650, height: 450 }, () => this.close(), tabs, make("div", "well", make("div", "well left", this.filter, this.list), this.about));
+    const names = plays.map(([name]) => name);
+    /** The tab of the pets stands second, as in the original. */
+    const all = [...names.slice(0, PETS), "Pet", ...names.slice(PETS), ...HELPS];
+    const tabs = tabRow("Cách chơi", all.map((name) => ({ name })), (index) => this.choose(all[index]!, names.indexOf(all[index]!)));
+    this.box = originalWindow("Cách chơi đề nghị", isUpright() ? { width: 340, height: 600 } : { width: 650, height: 450 }, () => this.close(), tabs, make("div", "well", make("div", "well left", this.filter, this.list), this.about), this.sheet);
     this.box.classList.add("play");
-    this.draw();
+    this.choose(names[0]!, 0);
+    this.diary.changed.add(this.redraw);
     showWindow(this.ui, this.box);
   }
+  private choose(name: string, list: number): void {
+    this.page = list < 0 ? name : "";
+    this.box!.classList.toggle("paged", list < 0);
+    this.sheet.replaceChildren();
+    if (list >= 0) {
+      [this.tab, this.chosen, this.list.scrollTop] = [list, undefined, 0];
+      this.draw();
+    } else if (name === GAINS) this.gains.draw();
+    else if (name === NEWS) this.tidings();
+    else if (name === POINTS) { this.points(); this.doing.load(); }
+    else this.pets.draw().catch((error: unknown) => this.tell(wordsOf(error)));
+  }
+  private points(): void { this.sheet.replaceChildren(at(make("div", "well"), 10, 65, 630, 365), ...this.doing.draw(420, 345, 445)); }
+  private tidings(): void {
+    const turn = (isOld: boolean) => (): void => { this.isOld = isOld; this.tidings(); };
+    const [old, fresh] = [press("Cập nhật", [240, 395, 75, 25], this.isOld ? "main" : "plain", turn(true)), press("Sự kiện", [335, 395, 75, 25], this.isOld ? "plain" : "main", turn(false))];
+    this.sheet.replaceChildren(at(make("div", "well"), 10, 65, 630, 365), at(make("p", "scroll play-words", this.isOld ? this.news : NO_NEWS), 50, 85, 550, 300), old, fresh);
+  }
   private close(): void {
+    this.diary.changed.delete(this.redraw);
     dropWindow(this.box);
     this.box = undefined;
   }

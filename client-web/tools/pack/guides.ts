@@ -1,7 +1,7 @@
 /** The help pages and the lists of things to do, from the texts of the original. Only words are kept, never its HTML. */
 import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import type { Guides, HelpPage, Play } from "../../src/ui/data.ts";
+import type { Guides, HelpPage, PetOnSale, Play } from "../../src/ui/data.ts";
 import { fileOf, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
 
 const FILES = join(ROOT, "frontend/s/sv/profile");
@@ -61,6 +61,22 @@ function plays(share: (name: string, from: string) => void): Guides["plays"] {
   };
   return KINDS.map(([kind, name]) => [name, [...text.matchAll(new RegExp(`<${kind}(${FIELDS})`, "g"))].map(([, words]) => fieldsOf(words!)).filter((row) => row.name).map((row) => playOf(kind, row))] as const);
 }
+/** The pets of the page "Pet" that the pet shop sells for gold, in the order of the original. A few kinds have one more skill that only the program knows. */
+const [PET_SHOP, NOT_SHOWN, GOODS] = ["67", "5", "29"];
+function petsOnSale(): Guides["pets"] {
+  const program = readFileSync(join(ROOT, "docs/client/view/view/compDragable/GameIntroPanel.as"), "utf8");
+  const more = Object.fromEntries([.../spec_skill:Object = \{(.*?)\}/s.exec(program)![1]!.matchAll(/"(\d+)":(\d+)/g)].map(([, kind, skill]) => [kind!, Number(skill)]));
+  const kinds = new Map(rowsOf("TBL_CREATURE").map((row) => [row.id!, row]));
+  const slots = rowsOf("TBL_SHOP_SLOT").filter(({ sid, st, type }) => sid === PET_SHOP && st !== NOT_SHOWN && type === GOODS);
+  const taught = rowsOf("TBL_CREATURE_SKILL");
+  const list = program.slice(program.indexOf("<PetList>"), program.indexOf("</PetList>"));
+  return [...list.matchAll(new RegExp(`<Pet(${FIELDS})`, "g"))].map(([, words]) => fieldsOf(words!)).flatMap((row): readonly PetOnSale[] => {
+    const [kind, good] = [kinds.get(row.cid!), slots.find(({ itemId }) => itemId === row.id)];
+    if (!kind || !good || !(Number(good.gold) > 0)) return [];
+    return [{ name: row.name!, info: row.description!, look: kind.resCode!, color: Number(kind.colorCode) || 0, level: Number(kind.useLv) || 0, kind: Number(kind.classId), element: Number(kind.element), talents: ["Strength", "Agility", "Stamina", "Intelligence", "Energy"].map((name) => Number(kind[`apt${name}`])),
+      skills: [...taught.filter(({ cid }) => cid === row.cid).map(({ sid }) => Number(sid)), ...(more[row.cid!] ? [more[row.cid!]!] : [])].slice(0, 4), good: Number(good.id), gold: Number(good.gold) }];
+  });
+}
 /** The pictures of the six classes that stand in the window of another player. */
 const BODIES = 6;
 /** The ground of the rooms of "Chiến Trường Dũng Sĩ". */
@@ -72,5 +88,5 @@ export function packGuides(save: (name: string, data: string) => void, share: (n
     const file = path && fileOf(`icon/${path}`);
     if (file) share(`guide/person${sex}30000${body}.jpg`, file);
   }
-  save("data/guides.json", JSON.stringify({ help: helpPages(), plays: plays(share) } satisfies Guides));
+  save("data/guides.json", JSON.stringify({ help: helpPages(), plays: plays(share), pets: petsOnSale(), news: readFileSync(join(FILES, "info.html"), "utf8").trim() } satisfies Guides));
 }

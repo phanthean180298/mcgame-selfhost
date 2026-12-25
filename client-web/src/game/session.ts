@@ -308,6 +308,7 @@ export class Session {
       [this.level, this.extraExp] = [Number(level ?? this.level), Number(expRe ?? this.extraExp)];
       this.keepEvents(this.events);
     });
+    line.on("updateScenePmLevel", (value) => { const { cid, pmLevel } = dict(value); if (Number(cid) === Number(this.self.id)) this.learnSelf({ pmLevel: Number(pmLevel) }); });
     line.on("onOpenShop", (shop) => this.onShop(Number(shop)));
     line.on("initViewBankPanel", () => this.onChest());
     line.on("updateUserBar", (value) => {
