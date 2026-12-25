@@ -8,7 +8,7 @@ describe("cart", () => {
   test("adds up what everything costs and orders by the place in the shop", () => {
     const cart = [{ good: good(7), count: 3 }, { good: good(9, GOLD, 25), count: 2 }];
     expect(totalOf(cart)).toBe(80);
-    expect(orderOf(cart)).toEqual({ 7: 3, 9: 2 });
+    expect(orderOf(cart)).toEqual([[7, 3], [9, 2]]);
   });
   test("refuses other money, goods for free gold only, the same thing twice and a full cart", () => {
     const cart = [{ good: good(7), count: 1 }];

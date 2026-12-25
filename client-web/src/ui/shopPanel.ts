@@ -2,6 +2,7 @@
 import "./shopPanel.css";
 import type { Owned } from "../game/items.ts";
 import { leftOf, type DonateGood, type Donates } from "../game/donate.ts";
+import { LivePrices } from "../game/livePrices.ts";
 import type { Session } from "../game/session.ts";
 import { costOf, GOLD, isSold, PURSES, purseOf, SILVER, type Good, type Purse, type Shops } from "../game/shop.ts";
 import { attempt } from "./ask.ts";
@@ -39,6 +40,8 @@ const [BIG_UPRIGHT, SMALL_UPRIGHT]: readonly [Shape, Shape] = [{ width: 320, hei
 const UPRIGHT = "(max-width: 560px)";
 const [STEP_X, STEP_Y] = [128, 47];
 const TWICE = 400;
+/** Part of what the server says when a price is no longer the one shown. */
+const CHANGED = "giá vừa thay đổi";
 /** Where both windows fit side by side, the bag opens together with the shop, as in the original. */
 const ROOM_FOR_TWO = "(min-width: 780px) and (min-height: 526px)";
 /** A thing on sale looks like an owned one that lies nowhere. */
@@ -64,13 +67,16 @@ export class ShopPanel {
   private shape = BIG;
   private noteTurns = 0;
   private readonly cart: CartPanel;
+  private readonly live: LivePrices;
   private readonly draw = (): void => { void this.drawPage().catch((error: unknown) => this.tell(wordsOf(error))); };
   private readonly drawMoney = (): void => { this.money.replaceChildren(...this.purses()); };
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly bag: Seller, private readonly donates: Donates, private readonly exchange: () => void) {
     donates.changed.add(() => { if (this.box && this.big) { this.drawDonate(); this.drawMoney(); if (this.tab === DONATE) this.draw(); } });
     this.word.addEventListener("input", () => this.show(SEARCH));
-    this.cart = new CartPanel(session, ui, tell);
+    this.live = new LivePrices(session);
+    this.cart = new CartPanel(session, ui, tell, this.live);
+    session.listen("onRedMsg", (words) => { if (this.box && String(words).includes(CHANGED)) { this.live.forget(); this.draw(); } });
   }
 
   private get big(): boolean { return this.shop === 0; }
@@ -180,14 +186,16 @@ export class ShopPanel {
     if (this.tab === DONATE) return this.drawGifts();
     const turn = ++this.turn;
     const { across, down } = this.shape;
-    const all = this.pages.get(this.tab) ?? [];
+    const packed = this.pages.get(this.tab) ?? [];
+    const all = this.tab === SEARCH ? packed : await this.live.of(packed);
     const word = this.tab === SEARCH ? plainOf(this.word.value.trim()) : "";
     const seeAll = (goods: readonly Good[]): Promise<readonly Offer[]> => Promise.all(goods.map(async (good) => ({ good, seen: await see(sampleOf(good)) })));
     const searching = this.tab === SEARCH;
     const first = this.page * across * down;
     const found = searching ? (word ? (await seeAll(all)).filter(({ seen }) => plainOf(seen.item.name).includes(word)) : []) : [];
     const count = searching ? found.length : all.length;
-    const here = searching ? found.slice(first, first + across * down) : await seeAll(all.slice(first, first + across * down));
+    const priced = searching ? new Map((await this.live.of(found.slice(first, first + across * down).map(({ good }) => good))).map((good) => [good[0], good])) : undefined;
+    const here = priced ? found.slice(first, first + across * down).flatMap((one) => { const good = priced.get(one.good[0]); return good ? [{ ...one, good }] : []; }) : await seeAll(all.slice(first, first + across * down));
     if (turn !== this.turn || !this.box) return;
     this.goods.replaceChildren(...(here.length > 0 ? here.map((one, index) => at(this.plate(one), (index % across) * STEP_X, Math.floor(index / across) * STEP_Y, 120, 41))
       : [make("p", "soft", searching && !word ? "Gõ tên vật phẩm ở ô bên dưới để tìm." : "Tạm thời không có")]));
@@ -274,7 +282,7 @@ export class ShopPanel {
     const { session } = this;
     const short = costOf(good, count, session.self, session.pay, this.currencies).find(({ enough }) => !enough);
     if (short) throw new Error(`Không đủ ${short.name}, cần ${number.format(short.amount)}.`);
-    await session.buy(good[0], count, this.big);
+    await session.buy(good[0], count, this.big, this.live.shown(good[0]) && good[3]);
   }
 
   /** The money of this page. Bound or free money is a choice where both are taken. */

@@ -1,5 +1,5 @@
 /** The cart of the big shop: goods paid with gold, bought all at once. */
-import { GOLD, type Good } from "./shop.ts";
+import { GOLD, type Good, type Price } from "./shop.ts";
 
 export interface InCart { readonly good: Good; readonly count: number }
 export const MOST_GOODS = 20;
@@ -13,5 +13,6 @@ export function whyNotInCart(cart: readonly InCart[], good: Good): string | unde
   if (cart.length >= MOST_GOODS) return "Xe hàng đã đầy";
   return cart.some((line) => line.good[0] === good[0]) ? "Trong xe hàng đã có vật phẩm cùng loại" : undefined;
 }
-/** What the server wants: how many of every place of the shop. */
-export const orderOf = (cart: readonly InCart[]): Readonly<Record<string, number>> => Object.fromEntries(cart.map(({ good, count }) => [String(good[0]), count]));
+/** What the server wants: the place in the shop, how many, and the price the player read if the server told it. */
+export const orderOf = (cart: readonly InCart[], shown: (id: number) => readonly Price[] | undefined = () => undefined): readonly (readonly (number | readonly Price[])[])[] =>
+  cart.map(({ good, count }) => { const prices = shown(good[0]) && good[3]; return prices ? [good[0], count, prices] : [good[0], count]; });

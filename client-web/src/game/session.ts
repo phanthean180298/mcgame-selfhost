@@ -5,7 +5,7 @@ import { md5 } from "../net/md5.ts";
 import { namesIn } from "./group.ts";
 import { progressOf, type Progress } from "./quests.ts";
 import { BAG_PAGES, choicesOf, type Choices } from "./bag.ts";
-import { PURSE_NUMBERS, type Pay, type Purse } from "./shop.ts";
+import { PURSE_NUMBERS, type Pay, type Price, type Purse } from "./shop.ts";
 import { CHANGES, lying, Places, thingsOf, type Owned, type Things } from "./items.ts";
 import { refusalIn } from "./classes.ts";
 import { trialsOf, type Trials } from "./climbs.ts";
@@ -548,7 +548,7 @@ export class Session {
     this.pay = purse === "money" || purse === "moneyBind" ? { ...this.pay, silver: purse } : { ...this.pay, gold: purse };
   }
   /** The big shop has its own call. A refusal comes as a note. */
-  buy(good: number, count: number, big: boolean): Promise<void> { return this.act(big ? "buySystemItemClient" : "buyAmountItemClient", good, count); }
+  buy(good: number, count: number, big: boolean, shown?: readonly Price[]): Promise<void> { return this.act(big ? "buySystemItemClient" : "buyAmountItemClient", good, count, ...(shown ? [shown] : [])); }
   /** Sells all of a pile. Precious things want the second password. */
   sell(thing: number, second = ""): Promise<void> { return this.act("sellItem", thing, second && md5(second)); }
   /** Picks from a bag with choices. True while there is more to pick. */

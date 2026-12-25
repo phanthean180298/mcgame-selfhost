@@ -2,6 +2,7 @@
 import "./cartPanel.css";
 import { costOfLine, orderOf, totalOf, whyNotInCart, type InCart } from "../game/cart.ts";
 import type { Session } from "../game/session.ts";
+import type { LivePrices } from "../game/livePrices.ts";
 import type { Good } from "../game/shop.ts";
 import { askBox, attempt } from "./ask.ts";
 import { number, tipNames } from "./data.ts";
@@ -24,7 +25,7 @@ export class CartPanel {
   private readonly lines = make("div", "cart-lines");
   private readonly sums = make("div");
   private readonly turner = pager((step) => { this.page += step; this.draw(); });
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {}
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly live: LivePrices) {}
 
   add(good: Good, seen: Seen, count: number): void {
     const problem = whyNotInCart(this.cart, good);
@@ -68,11 +69,20 @@ export class CartPanel {
     const words = `Bạn cần trả tổng cộng ${number.format(total)} ${isBound ? "K.phiếu" : "Vàng"}, xác nhận mua?${isBound ? " Mua bằng K.phiếu thì vật phẩm bị khóa và không được tính vào sự kiện mua hàng đầy xe." : ""}`;
     askBox(this.ui, "Nhắc nhở", words, "Mua", () => { void attempt(this.session, this.tell, this.send(total), "Chưa mua được xe hàng này."); });
   }
+  /** After a refusal the prices may be others: the cart shows them again. */
+  private renew(): void {
+    this.live.forget();
+    this.live.of(this.cart.map(({ good }) => good)).then((goods) => {
+      const now = new Map(goods.map((good) => [good[0], good]));
+      this.cart = this.cart.flatMap((one) => { const good = now.get(one.good[0]); return good ? [{ ...one, good }] : []; });
+      this.draw();
+    }).catch((error: unknown) => this.tell(wordsOf(error)));
+  }
   private async send(total: number): Promise<void> {
     const { session } = this;
     if (Number(session.self[session.pay.gold] ?? 0) < total) throw new Error("Không đủ tiền để mua cả xe hàng.");
-    const { success } = await session.ask("buySystemItemMulti", orderOf(this.cart));
-    if (success !== true) throw new Error("Chưa mua được xe hàng này. Hãy xem lại số tiền và chỗ trống trong túi đồ.");
+    const { success, message } = await session.ask("buySystemItemMulti", orderOf(this.cart, (id) => this.live.shown(id))).catch((error: unknown) => { this.renew(); throw error; });
+    if (success !== true) throw new Error(message ? String(message) : "Chưa mua được xe hàng này. Hãy xem lại số tiền và chỗ trống trong túi đồ.");
     this.cart = [];
     this.close();
   }

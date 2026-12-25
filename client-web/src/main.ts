@@ -44,6 +44,7 @@ import { PlayPanel } from "./ui/playPanel.ts";
 import { QuickBar } from "./ui/quickBar.ts";
 import { RankPanel } from "./ui/rankPanel.ts";
 import { SettingsPanel } from "./ui/settingsPanel.ts";
+import { PointShopPanel } from "./ui/pointShopPanel.ts";
 import { ShopPanel } from "./ui/shopPanel.ts";
 import { showSideMenu } from "./ui/sideMenu.ts";
 import { SkillPanel } from "./ui/skillPanel.ts";
@@ -91,6 +92,7 @@ signInForm(ui, async (user, pass, force) => {
     const donates = new Donates(session);
     const exchange = new ExchangePanel(session, donates, ui, place.tell);
     const shop = new ShopPanel(session, ui, place.tell, bag, donates, () => exchange.toggle());
+    new PointShopPanel(session, ui, place.tell);
     const openEvent = eventWindows(session, ui, place.tell, () => shop.toggleBig(), { 22: () => rooms.toggle() });
     const events = new EventBar(ui, openEvent);
     session.onEvents = (ids) => events.show(ids);

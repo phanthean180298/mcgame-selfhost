@@ -62,7 +62,7 @@ export class ContestPanel {
       press("Phần thưởng", [252, 490, 81, 23], "main", () => this.session.sendOnly("XCDSGetAward")), press("Làm mới", [186, 490, 57, 23], "main", () => this.session.sendOnly("XCDSGetRank")),
       at(make("p", "contest-rules scroll", contest), 9, 528, 334, 97),
       at(make("div", "well contest-field"), 351, 40, 480, 585), this.words, at(this.board.view, 367, 140), this.door,
-      press("Shop", [782, 45, 39, 23], "main", () => this.tell("Shop điểm sự kiện chưa có danh sách hàng.")),
+      press("Shop", [782, 45, 39, 23], "main", () => this.session.sendOnly("XCDSOpenShop")),
       press("Dừng", [664, 45, 70, 23], "main", () => this.askEnd()), press("Chơi Lại", [681, 598, 54, 23], "main", () => this.askStart()), press("Làm mới", [751, 598, 57, 23], "main", () => this.askMix()));
     this.box.classList.add("contest");
     this.board.show([]);
