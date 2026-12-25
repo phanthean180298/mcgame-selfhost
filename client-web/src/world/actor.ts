@@ -29,7 +29,7 @@ export class Actor extends Container {
   /** The animal somebody rides, behind the figure. */
   private readonly under = new Container();
   private mounted: Mounted | undefined;
-  private readonly tag: Text;
+  protected readonly tag: Text;
   private badge: Text | undefined;
   /** From the feet to the top of the figure. */
   private tall = 90;

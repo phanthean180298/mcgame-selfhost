@@ -7,16 +7,35 @@ import { Actor } from "./actor.ts";
 import { sheetOf } from "./look.ts";
 import { loadSheet, middleOf } from "./sheet.ts";
 
-const BAR_WIDTH = 56;
-const BAR_HEIGHT = 5;
+/** The sizes of the original. */
+const BAR_WIDTH = 50;
+const BAR_HEIGHT = 4;
+const NAME_SIZE = 12;
+/** On a large screen the field grows, but names, bars and numbers only up to this. */
+const BIGGEST_WORDS = 1.1;
 const BARS_ABOVE = 10;
 const HEAD_WHEN_UNKNOWN = -90;
 const STATE_SIZE = 20;
-const FLOAT_TIME = 1.1;
-const FLOAT_HEIGHT = 55;
+/** Numbers rise 20 dots, those of a critical hit 45, and stay for a moment before they go. */
+const FLOAT_TIME = 0.9;
+const RISING = 0.55;
+const Rise = { plain: 20, big: 45 } as const;
+const Size = { plain: 24, big: 36, words: 18 } as const;
+const FLOAT_GAP = 22;
 const RUNG = 24;
 const Colors = { hurt: "#ff4a3d", heal: "#5dff5d", mana: "#5cc8ff", said: "#ffe98a" } as const;
+const NameColors = { plain: "#ffff00", creature: "#ffffff", boss: "#ff3b30", strong: "#00ff00" } as const;
 const matrix = new Matrix();
+/** Creature names carry a remark after this sign that the original does not show. */
+const REMARK = "【";
+/** Our own side shows life and mana, the player also the weapon points. Of the others only creatures show their life. */
+type Bar = "hp" | "mp" | "sp";
+function barsOf({ kind }: About, ours: boolean): readonly Bar[] {
+  if (!ours) return kind === "creature" ? ["hp"] : [];
+  return kind === "pet" ? ["hp", "mp"] : ["hp", "mp", "sp"];
+}
+const BarColors: Readonly<Record<Bar, number>> = { hp: 0xf02a1c, mp: 0x3f66e8, sp: 0xffe000 };
+const colorOf = ({ kind, boss, strong }: About, ours: boolean): string => (strong ? NameColors.strong : boss ? NameColors.boss : kind === "creature" && !ours ? NameColors.creature : NameColors.plain);
 interface Moving { readonly view: Container; readonly life: number; age: number; readonly move: (part: number) => void; readonly done?: () => void }
 
 function bar(color: number, y: number): readonly [Container, Graphics] {
@@ -29,23 +48,27 @@ function bar(color: number, y: number): readonly [Container, Graphics] {
 export class FighterView extends Actor {
   private readonly over = new Container();
   private readonly ring = new Graphics().ellipse(0, 0, 34, 14).stroke({ color: "#ffe98a", width: 3 });
-  private readonly life: Graphics;
-  private readonly mana: Graphics;
+  private readonly bars = new Map<Bar, Graphics>();
   private readonly states = new Map<string, Container>();
   private moving: readonly Moving[] = [];
+  private floats: readonly Container[] = [];
   private high = HEAD_WHEN_UNKNOWN;
   hp: number;
   mp: number;
   sp: number;
   gone = false;
+  private words = 1;
 
-  constructor(public fighter: About, public home: readonly [number, number], dir: number, private readonly stateIcon: (id: string) => string | undefined) {
-    super({ id: fighter.id, name: `${fighter.name} (${fighter.level})`, look: fighter.look, x: home[0], y: home[1], dir, hue: fighter.hue, ...(fighter.kind === "creature" ? { creature: fighter.id } : {}) });
+  constructor(public fighter: About, public home: readonly [number, number], dir: number, private readonly stateIcon: (id: string) => string | undefined, ours: boolean) {
+    super({ id: fighter.id, name: fighter.kind === "creature" ? fighter.name.split(REMARK)[0]! : fighter.name, look: fighter.look, x: home[0], y: home[1], dir, hue: fighter.hue, ...(fighter.kind === "creature" ? { creature: fighter.id } : {}) });
     [this.hp, this.mp, this.sp] = [fighter.hp, fighter.mp, fighter.sp];
-    const [lifeBar, life] = bar(0xe8423a, 0);
-    const [manaBar, mana] = bar(0x3aa0e8, BAR_HEIGHT + 2);
-    [this.life, this.mana] = [life, mana];
-    this.over.addChild(lifeBar, manaBar);
+    barsOf(fighter, ours).forEach((kind, index) => {
+      const [view, fill] = bar(BarColors[kind], index * (BAR_HEIGHT + 1));
+      this.bars.set(kind, fill);
+      this.over.addChild(view);
+    });
+    this.tag.style.fontSize = NAME_SIZE;
+    this.tag.style.fill = colorOf(fighter, ours);
     this.ring.visible = false;
     this.addChildAt(this.ring, 1);
     this.addChild(this.over);
@@ -53,6 +76,8 @@ export class FighterView extends Actor {
     this.fill();
   }
 
+  /** The words shrink a little when the field is drawn large, so they do not cover the figures. */
+  set drawnAt(scale: number) { this.words = Math.min(1, BIGGEST_WORDS / scale); this.tag.scale.set(this.words); this.over.scale.set(this.words); }
   /** Belongs to another place from now on, and walks there with the next step home. */
   settle(place: number, home: readonly [number, number]): void {
     this.fighter = { ...this.fighter, place };
@@ -70,11 +95,12 @@ export class FighterView extends Actor {
       const value = number(key);
       if (value === undefined) return;
       const size = Math.round(Math.abs(this[now] - value));
-      if (sign === "-" || size > 0) this.float(`${sign}${size}`, color, big);
+      if (sign !== "+" || value >= this[now]) this.float(`${sign}${size}`, color, big);
       this[now] = Math.max(0, value);
     };
-    change("hHp", "hp", Colors.hurt, "-");
-    change("hMp", "mp", Colors.mana, "-");
+    /** As in the original, a loss has no sign and a gain has one. */
+    change("hHp", "hp", Colors.hurt, "");
+    change("hMp", "mp", Colors.mana, "");
     change("rHp", "hp", Colors.heal, "+");
     change("rMp", "mp", Colors.mana, "+");
     if (number("reborn") !== undefined) { this.hp = number("reborn")!; this.float("Miễn tử", Colors.said, true); }
@@ -123,11 +149,15 @@ export class FighterView extends Actor {
   }
 
   float(words: string, color: string, big: boolean): void {
-    const view = new Text({ text: words, style: { fontFamily: "Nunito", fontSize: big ? 34 : 24, fontWeight: "900", fill: color, stroke: { color: "#2a0d08", width: 4, join: "round" } }, resolution: 2 });
+    const view = new Text({ text: words, style: { fontFamily: "Nunito", fontSize: big ? Size.big : /\d/.test(words) ? Size.plain : Size.words, fontWeight: "900", fill: color, stroke: { color: "#2a0d08", width: 4, join: "round" } }, resolution: 2 });
     view.anchor.set(0.5, 1);
-    const from = this.high - 6 - this.moving.length * 6;
+    view.scale.set(this.words);
+    const others = this.floats.filter((one) => !one.destroyed);
+    this.floats = [...others, view];
+    const from = this.high - STATE_SIZE * this.words - others.length * FLOAT_GAP * this.words;
+    const rise = (big ? Rise.big : Rise.plain) * this.words;
     this.addChild(view);
-    this.moving = [...this.moving, { view, life: FLOAT_TIME, age: 0, move: (part) => { view.y = from - FLOAT_HEIGHT * Math.sqrt(part); view.alpha = Math.min(1, (1 - part) * 3); } }];
+    this.moving = [...this.moving, { view, life: FLOAT_TIME, age: 0, move: (part) => { view.y = from - rise * Math.min(1, part / RISING); view.alpha = Math.min(1, (1 - part) * 4); } }];
   }
   /** Effects are drawn around the feet, as in the original. */
   async show({ look, size, middle, times = 1 }: Effect): Promise<void> {
@@ -183,7 +213,8 @@ export class FighterView extends Actor {
     this.over.y = this.high;
   }
   private fill(): void {
-    this.life.scale.x = Math.min(1, this.hp / this.fighter.hpMax);
-    this.mana.scale.x = Math.min(1, this.mp / Math.max(1, this.fighter.mpMax));
+    const { hpMax, mpMax, spMax } = this.fighter;
+    const most: Readonly<Record<Bar, number>> = { hp: hpMax, mp: mpMax, sp: spMax };
+    for (const [kind, fill] of this.bars) fill.scale.x = Math.max(0, Math.min(1, this[kind] / Math.max(1, most[kind])));
   }
 }

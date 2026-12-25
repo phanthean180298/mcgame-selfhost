@@ -97,6 +97,7 @@ export class Arena extends Container {
     const scale = Math.min(width / WIDTH, room / HEIGHT, BIGGEST);
     this.dark.setSize(width, height);
     this.field.scale.set(scale);
+    for (const view of this.fighters.values()) view.drawnAt = scale;
     this.title.scale.set(scale);
     this.field.position.set((width - WIDTH * scale) / 2, (room - HEIGHT * scale) * (height > width ? UPRIGHT : 0.5));
     this.title.position.set(width / 2, this.field.y + 70 * scale);
@@ -152,7 +153,8 @@ export class Arena extends Container {
   }
   private add(one: Fighter): FighterView {
     this.fighters.get(one.place)?.destroy({ children: true });
-    const view = new FighterView(one, PLACES[this.seat(one.place)] ?? PLACES[0]!, this.homeDir(one.place), this.stateIcon);
+    const view = new FighterView(one, PLACES[this.seat(one.place)] ?? PLACES[0]!, this.homeDir(one.place), this.stateIcon, isOurs(one.place, this.opening.guest));
+    view.drawnAt = this.field.scale.x;
     this.fighters.set(one.place, view);
     this.field.addChild(view);
     if (!view.alive) void view.play(Act.dead);
