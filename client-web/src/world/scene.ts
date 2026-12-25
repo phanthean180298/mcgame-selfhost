@@ -156,7 +156,12 @@ export class Scene implements MapEvents {
 
   private get me(): Actor | undefined { return this.session && this.actors.get(this.session.me); }
   private add(one: Someone): void {
-    if (this.actors.has(one.id)) return;
+    const known = this.actors.get(one.id);
+    /** On a crowded map the server sends people again as they come near. */
+    if (known) {
+      if (one.id !== this.session?.me && !known.walking && Math.hypot(known.x - one.x, known.y - one.y) > FARTHEST_JUMP) known.place(one.x, one.y);
+      return;
+    }
     const actor = new Actor(one);
     this.actors.set(one.id, actor);
     this.crowd.addChild(actor);
