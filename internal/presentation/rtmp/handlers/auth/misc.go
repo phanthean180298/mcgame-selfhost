@@ -3,12 +3,10 @@
 package auth
 
 import (
-	"errors"
 	"fmt"
 	"strconv"
 	"time"
 
-	domainauth "mcgame-server/internal/domain/auth"
 	"mcgame-server/internal/infrastructure/rtmp"
 	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
 	pkgerrors "mcgame-server/pkg/errors"
@@ -210,21 +208,16 @@ func (h *Handler) SetDeletePass(ctx *rtmp.RPCContext, args []interface{}) (inter
 		return "Tài khoản không tồn tại", nil
 	}
 
-	if account.HasSecondaryPassword() {
-		if oldPassHash == "" {
-			return "Vui lòng nhập mật khẩu cũ!", nil
-		}
-		if !account.CheckSecondaryPassword(oldPassHash) {
-			h.logger.Warn("SetDeletePass: incorrect old password")
-			return "Mật khẩu cấp 2 cũ không đúng!", nil
-		}
+	if oldPassHash == "" {
+		return "Vui lòng nhập mật khẩu cũ!", nil
+	}
+	if !account.CheckSecondaryPassword(oldPassHash) {
+		h.logger.Warn("SetDeletePass: incorrect old password")
+		return "Mật khẩu cũ không đúng! Nếu chưa đổi lần nào, mật khẩu cũ là 123456.", nil
 	}
 
 	if newPassHash != "" {
 		if err := account.SetSecondaryPassword(newPassHash); err != nil {
-			if errors.Is(err, domainauth.ErrWeakSecondaryPassword) {
-				return "Mật khẩu 123456 quá dễ đoán, hãy chọn mật khẩu khác!", nil
-			}
 			return "Mật khẩu cấp 2 không hợp lệ", nil
 		}
 		if err := h.accountRepo.Update(ctx.Context, account); err != nil {

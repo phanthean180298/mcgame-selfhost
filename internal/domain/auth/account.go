@@ -4,8 +4,8 @@
 // Supports bcrypt and legacy MD5 password hashing for Flash client compatibility.
 // Handles account bans with optional expiration times.
 // Password compares use crypto/subtle.ConstantTimeCompare (F1 hardening, 2026-05-03).
-// The secondary password starts unset: actions that need it are refused until the player sets one.
-// The old default MD5("123456") counts as unset. New ones are stored as bcrypt(MD5).
+// The secondary password is 123456 until the player sets another one, as the game client tells the player.
+// The owner asked for this default on 2026-12-25. New ones are stored as bcrypt(MD5).
 // Legacy MD5 password rows are migrated to bcrypt(MD5) by auth.Service.Login (F1.5).
 package auth
 
@@ -20,12 +20,9 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-const legacyDefaultSecondaryMD5 = "e10adc3949ba59abbe56e057f20f883e"
+const defaultSecondaryMD5 = "e10adc3949ba59abbe56e057f20f883e"
 
-var (
-	ErrInvalidSecondaryPassword = errors.New("secondary password must be an MD5 hash")
-	ErrWeakSecondaryPassword    = errors.New("secondary password 123456 is not allowed")
-)
+var ErrInvalidSecondaryPassword = errors.New("secondary password must be an MD5 hash")
 
 var md5Shape = regexp.MustCompile(`^[0-9a-f]{32}$`)
 
@@ -85,12 +82,15 @@ func (a *Account) CheckPassword(password string) bool {
 }
 
 func (a *Account) HasSecondaryPassword() bool {
-	return a.SecondaryPassword != "" && !strings.EqualFold(a.SecondaryPassword, legacyDefaultSecondaryMD5)
+	return a.SecondaryPassword != "" && !strings.EqualFold(a.SecondaryPassword, defaultSecondaryMD5)
 }
 
 func (a *Account) CheckSecondaryPassword(passwordMD5 string) bool {
-	if passwordMD5 == "" || !a.HasSecondaryPassword() {
+	if passwordMD5 == "" {
 		return false
+	}
+	if !a.HasSecondaryPassword() {
+		return subtle.ConstantTimeCompare([]byte(defaultSecondaryMD5), []byte(strings.ToLower(passwordMD5))) == 1
 	}
 	if IsBcryptHash(a.SecondaryPassword) {
 		return bcrypt.CompareHashAndPassword([]byte(a.SecondaryPassword), []byte(strings.ToLower(passwordMD5))) == nil
@@ -111,9 +111,6 @@ func (a *Account) SetSecondaryPassword(passwordMD5 string) error {
 	normalized := strings.ToLower(passwordMD5)
 	if !md5Shape.MatchString(normalized) {
 		return ErrInvalidSecondaryPassword
-	}
-	if normalized == legacyDefaultSecondaryMD5 {
-		return ErrWeakSecondaryPassword
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(normalized), bcrypt.DefaultCost)
 	if err != nil {

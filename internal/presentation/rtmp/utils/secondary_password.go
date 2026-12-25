@@ -15,7 +15,7 @@ type secondaryPasswordSender interface {
 	SendCallback(method string, args ...interface{}) error
 }
 
-const SecondaryPasswordFailureMessage = "Mật khẩu cấp 2 không đúng hoặc chưa được đặt. Hãy đặt mật khẩu cấp 2 rồi thử lại!"
+const SecondaryPasswordFailureMessage = "Mật khẩu bảo vệ không đúng! Mật khẩu gồm 6 số, nếu bạn chưa đổi thì là 123456."
 
 func VerifySecondaryPassword(ctx context.Context, accountRepo domainauth.AccountRepository, accountID, passwordHash string) error {
 	if accountRepo == nil || accountID == "" || passwordHash == "" {
