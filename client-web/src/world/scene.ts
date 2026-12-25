@@ -7,7 +7,8 @@ import { Arena } from "./arena.ts";
 import { Ground, type Point } from "./ground.ts";
 import { wayTo } from "../game/quests.ts";
 import { roads } from "../ui/data.ts";
-import { loadSheet } from "./sheet.ts";
+import { sheetOf } from "./look.ts";
+import { changeMap, loadSheet } from "./sheet.ts";
 import { mapPicture } from "./pictures.ts";
 
 interface Thing { readonly id: number; readonly name: string; readonly x: number; readonly y: number; readonly layer: number; readonly sheet?: string }
@@ -181,6 +182,8 @@ export class Scene implements MapEvents {
     this.map = map;
     this.ground = ground;
     this.gates = [];
+    /** A fight may still show anybody. */
+    if (!this.arena) changeMap(new Set([...this.actors.values()].map(({ about }) => sheetOf(about.look)).filter((name) => name !== undefined)));
     map.things.forEach((thing) => void this.addThing(thing, visit));
     this.onMap(map.name);
     this.goOn();

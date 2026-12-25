@@ -1,9 +1,13 @@
 /** Where one can walk. The file holds one bit for each dot; routes are searched on a coarser net. */
 export type Point = readonly [number, number];
-const CELL = 10;
+/** Narrow passages slip through the coarse net, so a goal it cannot reach is searched again on the fine one. */
+const [COARSE, FINE] = [10, 4];
 const DIAGONAL = Math.SQRT2;
 const NEAR = 24;
-const MOST_STEPS = 60_000;
+const MOST_STEPS = 250_000;
+
+const CLOSE = 40;
+const far = ([x0, y0]: Point, [x1, y1]: Point): number => Math.hypot(x1 - x0, y1 - y0);
 
 /** A pile that always gives back the entry with the smallest cost. */
 class Pile {
@@ -40,12 +44,7 @@ class Pile {
 }
 
 export class Ground {
-  private readonly columns: number;
-  private readonly rows: number;
-  constructor(private readonly bits: Uint8Array | undefined, private readonly wide: number, readonly width: number, readonly height: number) {
-    this.columns = Math.ceil(width / CELL);
-    this.rows = Math.ceil(height / CELL);
-  }
+  constructor(private readonly bits: Uint8Array | undefined, private readonly wide: number, readonly width: number, readonly height: number) {}
 
   free(x: number, y: number): boolean {
     const [px, py] = [Math.round(x), Math.round(y)];
@@ -62,25 +61,27 @@ export class Ground {
   /** Corner points to walk along, without the start. Empty if there is no way. A blocked goal leads as near to it as one can get. */
   route(from: Point, to: Point): readonly Point[] {
     if (this.free(...to) && this.clear(from, to)) return [to];
-    const cells = this.search(from, to);
-    if (cells.length === 0) return [];
-    const last = cells.at(-1)!;
-    const points = this.free(...to) && this.clear(last, to) ? [...cells, to] : cells;
-    return this.straighten(from, points);
+    let nearest: readonly Point[] = [];
+    for (const size of [COARSE, FINE]) {
+      const cells = this.search(from, to, size);
+      const last = cells.at(-1);
+      if (last && this.free(...to) && this.clear(last, to)) return this.straighten(from, [...cells, to]);
+      if (last && (!nearest.length || far(last, to) < far(nearest.at(-1)!, to))) nearest = cells;
+      /** Nobody can stand on the goal itself, so close to it is as good as it gets. */
+      if (last && !this.free(...to) && far(last, to) < CLOSE) break;
+    }
+    return this.straighten(from, nearest);
   }
 
-  private middle(cell: number): Point { return [(cell % this.columns) * CELL + CELL / 2, Math.floor(cell / this.columns) * CELL + CELL / 2]; }
-  private cellOf([x, y]: Point): number {
-    const column = Math.min(this.columns - 1, Math.max(0, Math.floor(x / CELL)));
-    return Math.min(this.rows - 1, Math.max(0, Math.floor(y / CELL))) * this.columns + column;
-  }
-  private search(from: Point, to: Point): readonly Point[] {
-    const { columns, rows } = this;
-    const start = this.cellOf(from);
-    const goal = this.cellOf(to);
+  private search(from: Point, to: Point, size: number): readonly Point[] {
+    const [columns, rows] = [Math.ceil(this.width / size), Math.ceil(this.height / size)];
+    const middleOf = (cell: number): Point => [(cell % columns) * size + size / 2, Math.floor(cell / columns) * size + size / 2];
+    const cellOf = ([x, y]: Point): number =>
+      Math.min(rows - 1, Math.max(0, Math.floor(y / size))) * columns + Math.min(columns - 1, Math.max(0, Math.floor(x / size)));
+    const [start, goal] = [cellOf(from), cellOf(to)];
     const [goalX, goalY] = [goal % columns, Math.floor(goal / columns)];
     const left = (cell: number): number => Math.hypot((cell % columns) - goalX, Math.floor(cell / columns) - goalY);
-    const cost = new Float32Array(columns * rows).fill(Infinity);
+    const cost = new Float64Array(columns * rows).fill(Infinity);
     const before = new Int32Array(columns * rows).fill(-1);
     const pile = new Pile();
     cost[start] = 0;
@@ -95,8 +96,8 @@ export class Ground {
         const next = ny * columns + nx;
         const total = cost[cell]! + (dx && dy ? DIAGONAL : 1);
         if (total >= cost[next]!) continue;
-        const middle = this.middle(next);
-        if (!this.free(...middle) || !this.clear(cell === start ? from : this.middle(cell), middle)) continue;
+        const middle = middleOf(next);
+        if (!this.free(...middle) || !this.clear(cell === start ? from : middleOf(cell), middle)) continue;
         cost[next] = total;
         before[next] = cell;
         const rest = left(next);
@@ -105,7 +106,7 @@ export class Ground {
       }
     }
     const cells: Point[] = [];
-    for (let cell = best; cell !== start && cell >= 0; cell = before[cell]!) cells.unshift(this.middle(cell));
+    for (let cell = best; cell !== start && cell >= 0; cell = before[cell]!) cells.unshift(middleOf(cell));
     return cells;
   }
   /** Drops every point one can walk past in a straight line. */

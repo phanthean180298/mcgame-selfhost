@@ -216,3 +216,11 @@ test("cutting empty borders moves the frame by the same way", () => {
 });
 test("maps on foot are listed once, the nearest first", () =>
   expect(mapsAround({ 1: [[9, 2, 0, 0, 0], [8, 3, 0, 0, 0]], 2: [[7, 1, 0, 0, 0], [6, 4, 0, 0, 0]], 3: [[5, 4, 0, 0, 0]] }, 1)).toEqual([{ map: 2, maps: 1 }, { map: 3, maps: 1 }, { map: 4, maps: 2 }]));
+test("a way around a long wall is found, also through a gap narrower than the coarse net", () => {
+  const [wide, high] = [400, 400];
+  const bits = new Uint8Array((wide * high) / 8).fill(255);
+  const block = (x: number, y: number): void => { const at = y * wide + x; bits[at >> 3]! &= ~(1 << (at & 7)); };
+  for (let y = 0; y < high; y += 1) for (let x = 190; x < 210; x += 1) if (y < 351 || y > 357) block(x, y);
+  const ground = new Ground(bits, wide, wide, high);
+  expect(ground.route([20, 20], [380, 20]).at(-1)).toEqual([380, 20]);
+});

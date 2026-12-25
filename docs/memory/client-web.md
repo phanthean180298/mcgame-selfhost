@@ -138,3 +138,11 @@ Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh v
 
 - Bộ đóng gói cắt viền trống quanh từng hình (`trim` trong `tools/pack/sharp.ts`) và dời khung hình theo, nên chỗ hiện ra không đổi. Ví dụ NPC_CRE_200200 từ 10 tấm còn 1.
 - `pnpm pictures small` làm bộ nhẹ (`*.small.webp` và `small.json`). `src/world/pictures.ts` chọn bộ nhẹ cho điện thoại, máy có từ 4 GB bộ nhớ trở xuống và mạng chậm; thử bằng `?pictures=small` hoặc `?pictures=full`. Phải chạy lại lệnh này sau mỗi lần đóng gói hình.
+
+## Bộ nhớ, điện thoại, máy yếu (đo 25/12)
+
+- Cả bộ hình: 479 MB (người và quái từ 890 MB còn 279 MB). Bộ nhẹ thêm 232 MB; 6 bộ hình quá lớn được giảm số chấm.
+- `changeMap()` trong `sheet.ts` trả lại hình của người và quái không gặp nữa sau 3 lần đổi bản đồ. Đi 6 lượt bản đồ, card đồ họa giữ 19 đến 65 MB rồi giảm lại, không tăng mãi.
+- Máy tính giả lập chậm 4 lần và mạng 1,6 Mbit/s: từ mở trang đến vào bản đồ 18 giây, đổi bản đồ 6 giây, vẫn 60 hình một giây. Chưa thử trên điện thoại thật.
+- Tìm đường: chi phí phải lưu bằng `Float64Array`. Bản `Float32Array` làm tròn nên tìm lại mãi một ô rồi bỏ cuộc, nhân vật đứng yên. Đã kiểm 85 cặp cổng.
+- Còn lại: ở mép dưới bản đồ, thanh nút trên điện thoại che nhân vật.

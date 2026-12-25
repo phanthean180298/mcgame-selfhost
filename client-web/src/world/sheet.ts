@@ -14,15 +14,31 @@ interface Packed {
 }
 export interface Sheet extends Omit<Packed, "pictures" | "pages"> { readonly textures: readonly Texture[] }
 
-const known = new Map<string, Promise<Sheet>>();
+interface Known { readonly sheet: Promise<Sheet>; readonly asked: number }
+/** Sheets stay for this many map changes after somebody last asked for them. */
+const STAY = 2;
+const known = new Map<string, Known>();
+let changes = 0;
 
 export function loadSheet(name: string): Promise<Sheet> {
-  const before = known.get(name);
-  if (before) return before;
-  const made = read(name);
-  known.set(name, made);
+  const made = known.get(name)?.sheet ?? read(name);
+  known.set(name, { sheet: made, asked: changes });
   made.catch(() => known.delete(name));
   return made;
+}
+/** On a new map: gives back the memory of figures that have not been met for a while. */
+export function changeMap(inUse: ReadonlySet<string>): void {
+  changes += 1;
+  for (const [name, { sheet, asked }] of known) {
+    if (inUse.has(name) || changes - asked <= STAY) continue;
+    known.delete(name);
+    sheet.then(({ textures }) => letGo(name, textures)).catch((error: unknown) => console.warn(String(error)));
+  }
+}
+async function letGo(name: string, textures: readonly Texture[]): Promise<void> {
+  const pages = new Set(textures.map(({ source }) => source)).size;
+  for (const texture of textures) texture.destroy();
+  await Assets.unload((await sheetPictures(name, pages)).map(({ src }) => src));
 }
 async function read(name: string): Promise<Sheet> {
   const answer = await fetch(`/art/sheets/${name}.json`);
