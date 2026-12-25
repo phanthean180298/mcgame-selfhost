@@ -6,16 +6,20 @@ Tra bảng này trước khi vẽ một quái hay NPC mới: cùng dáng thì đ
 - Client đổi màu bằng `hue-rotate(màu)` rồi `brightness(sáng%)`, nên một tệp dùng cho mọi màu. Sáng 0 nghĩa là giữ nguyên.
 - Trong ngoặc là bản đồ có quái đó trong bảng quái theo bản đồ; không có ngoặc là quái chỉ gọi từ nhiệm vụ, tháp, sự kiện hoặc NPC.
 - Hai tệp cùng dáng nhưng khác cỡ: chạy `ghep.mjs` để chuyển hình sang, `tim.mjs` để tìm bản trùng dáng.
-- Chân dung 100x100 của các dáng đã vẽ: `dxv-con-lai/chan-dung/art/icons/creature/`.
+- Chân dung 100x100 của các dáng đã vẽ: `dxv-con-lai/chan-dung/` và `ban-do-<số>/chan-dung/`, bên trong là `art/icons/creature/`.
 
 ## Đang vẽ lại (đừng làm nét những thứ này)
 
 Ghi vào đây trước khi vẽ, để hai việc vẽ lại và làm nét không đè lên nhau. Xong thì chuyển xuống các bảng dưới.
 
-| Bản đồ | Nền | Lớp cây che | Hình quái, NPC (`creature/`) | Chân dung (`icons/creature/`) | Từ |
-|---|---|---|---|---|---|
-| 3, Vân Đài | `maps/3` | `item/SITEM_TREE_030004`, `030007`, `030008`, `030009` | `NPC_FUNC_000010`, `NPC_FUNC_100002`, `NPC_FUNC_400011`, `NPC_CRE_000002`, `NPC_CRE_000004` | `NPC_FUNC_000010`, `NPC_CRE_000002`, `NPC_CRE_000004`, `NPC_CRE_100011` | 25/12/2026 |
-**Tình trạng Vân Đài (25/12/2026, 17:11):** đã vẽ và đóng gói xong, mọi file nhẹ hơn bản cũ, **chờ Phan duyệt, chưa vào client**. File nằm ở `~/Documents/mcgame-art/ban-do-3` (`dong-goi`, `chan-dung`, `ban-do/nhe`), ảnh so sánh ở `gui`. Khi Phan duyệt: thêm bản đồ 3 vào ba danh sách trong `client-web/tools/pack/redrawn.ts`, chạy `node tools/pack/run.mjs redrawn` trong `client-web`, xem lại bằng `view` của skill `redraw-map`.
+| Bản đồ | Nền và lớp cây che | Hình quái, NPC (`creature/`) | Từ |
+|---|---|---|---|
+| 1, Xuất Vân Thôn | cả bản đồ | `NPC_FUNC_000001`, `000013`, `000014`, `000059`, `000065`, `000067`, `000068`, `000069` và chân dung | 25/12/2026 |
+| 4, Thiện Tĩnh Địa | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
+| 5, Lê Dương Thôn | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
+| 6, Lê Dương Nam | cả bản đồ | mọi quái, NPC trong bản đồ | 25/12/2026 |
+
+Phan duyệt ngày 25/12/2026: vẽ tiếp theo số cho đến khi ChatGPT báo giới hạn. Bản đồ xong vẫn chờ Phan xem rồi mới vào client.
 
 ## Nấm râu trắng
 
@@ -184,3 +188,55 @@ Ghi vào đây trước khi vẽ, để hai việc vẽ lại và làm nét khô
 | Tệp | Màu / sáng | Tên (bản đồ) |
 |---|---|---|
 | `NPC_FUNC_000056` | 0 / 0 | NPC Nấm Dại (?), NPC Nấm Tươi (Đông Xuất Vân, Lê Dương Bắc, Lê Dương Đảo) |
+
+## Gà lông màu
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_CRE_000002` | gốc | đủ tư thế, trước và sau (20 ảnh) | `ban-do-3/dong-goi` |
+| `NPC_FUNC_100002` | dùng lại | chỉ đứng thở (3 ảnh) | `ban-do-3/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_CRE_000002` | -72 / 0 | Gà Tây Cuồng Nộ 【Quái Vật Sự Kiện Lễ Tạ Ơn】, Hỏa Kê (Thiện Tĩnh Địa) |
+| `NPC_CRE_000002` | -65 / 0 | Hỏa Kê Cháy Rụi 【Trấn Ma Tháp】 |
+| `NPC_CRE_000002` | 0 / 0 | Bát Vị Kê 【Lang Động】, Gà Tây May Mắn, Kê Vương 【Vòng】, NPC Thất Sắc Kê (?), Quái Vật Giáng Sinh 【Quái Vật Giáng Sinh 3】, Thất Sắc Kê, Thất Sắc Kê【Sổ Tay Ma Thú】, Thất Vị Kê (Vân Đài), Thất Vị Kê Lâu La, Thất Vị Kê Tiểu Ma【Tiểu Binh Ma Thần】, Thất Vị Kê Tiểu Yêu 【Yêu Vương Viễn Cổ】, Thất Vũ Kê, Thủ Lĩnh Thất Vị Kê (Vân Đài), Tiểu Quái Tết  【Quái Sự Kiện Tết 3】, Tiểu Yêu Bánh Kem3 |
+| `NPC_CRE_000002` | 101 / 107 | Kê Vương Quấy Nhiễu Bang Hội |
+| `NPC_CRE_000002` | 180 / 0 | Chiến Kê 【Trấn Ma Tháp】 (Trấn Ma Tháp) |
+| `NPC_FUNC_100002` | 0 / 0 | NPC Bát Vị Kê (?), NPC Gà Tây Cuồng Nộ (?), NPC Lâu La Hắc Lĩnh (?), NPC Thất Sắc Kê (lv5) (Vân Đài) |
+| `NPC_FUNC_100002` | 1 / 0 | NPC Kê Vương (Vân Đài), NPC Kê Vương Giả (?) |
+
+## Gốc cây có mặt
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_CRE_000004` | gốc | đủ tư thế, trước và sau (20 ảnh) | `ban-do-3/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_CRE_000004` | -112 / 0 | Cổ Thụ Lá Khô (Quang Bình Nguyên) |
+| `NPC_CRE_000004` | -89 / 133 | Cây Mê Ảo (Tầng 1 Mê Huyễn Động) |
+| `NPC_CRE_000004` | 0 / 0 | Cây Ăn Quả Nhỏ, Cổ Thụ Tiểu Ma【Tiểu Binh Ma Thần】, Tiểu Cổ Thụ (Vân Đài), Tiểu Thụ Yêu Lâu La |
+
+## Lính giáp bạc
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_000010` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-3/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_000010` | 0 / 0 | NPC Binh Sĩ Tiền Tuyến (Chiến Trường Vĩnh Dạ), NPC Cận Vệ Cảng (Đông Huyền Thành), NPC Cận Vệ Đông Huyền (Lê Dương Nam), NPC Chỉ Huy Trưng Binh (Đông Huyền Thành), NPC Đại Sứ Quảng Bá Hội Vui Chơi (Tinh Linh Thành), NPC Dần - Cận Vệ Quyến Cố (Quyến Cố Thành), NPC Dịch Chuyển Ảo Ma Tháp (Ảo Ma Tháp), NPC Dịch Chuyển Chiến Trường (Chiến Trường Achilles), NPC Dịch Chuyển Giác Đấu (Giác Đấu Đông Huyền), NPC Điểm Dịch Chuyển Trấn Ma Tháp (Đông Huyền Thành), NPC Hướng Dẫn Giác Đấu (Đông Huyền Thành), NPC Mẹo - Cận Vệ Quyến Cố (Quyến Cố Thành), NPC Nhân Viên Thẩm Định (Đông Huyền Thành, Học Viện Đông Huyền), NPC Quân Đoàn Trưởng Đông Huyền (Đông Huyền Thành), NPC Quản Lý Bang Hội Chiến (Đông Huyền Thành), NPC Quản lý Chuyển Dịch Bang Hội (Đông Huyền Thành), NPC Quản Lý Liên Đấu Server (Quyến Cố Thành), NPC Sứ Giả Ảo Cảnh (Đông Huyền Thành), NPC Sứ Giả Bí Cảnh (Đông Huyền Thành), NPC Sứ Giả Dịch Chuyển (Ào Cảnh Tầng 20), NPC Sứ Giả Dịch Chuyển Ảo Cảnh (Phòng Chờ 1, Phòng Chờ 2, Phòng Chờ 3), NPC Sứ Giả Đoạt Bảo Kỳ Binh (Đông Huyền Thành), NPC Sứ Giả Đổi Thưởng PK (Đông Huyền Thành), NPC Sứ Giả Ma Điện (Chu Ma Điện, Tử Tức Đảo), NPC Sứ Giả Viên (Vân Đài), NPC Thần Hộ Oss (Đăng Vân Địa), NPC Thủ Vệ Ảo Ma Tháp (Bàng Bối Thành), NPC Trưởng Cận Vệ Đông Huyền (Đông Huyền Thành), NPC Trưởng Cận Vệ Mật Đạo (Lê Dương Bắc), NPC Trưởng Cận Vệ Tiên Lạp (Tiên Lạp Thành), NPC Vệ Sĩ (Lê Dương Thôn), NPC Vệ Sĩ Bàng Bối (Bàng Bối Thành), NPC Vệ Sĩ Gia Tộc (Đông Huyền Thành, Đông Võ Đài Đông Huyền, Tây Võ Đài Đông Huyền), NPC Vệ Sĩ Quyến Cố (Quyến Cố Thành), NPC Vệ Sĩ Tinh Linh (Tinh Linh Thành), NPC Vệ Sĩ Xuất Vân (Xuất Vân Thôn) |
+| `NPC_FUNC_000010` | 1 / 0 | NPC Binh Sĩ Bị Nạn (?), NPC Đội Trưởng Viễn Chinh (Chiến Trường Vĩnh Dạ) |
+| `NPC_FUNC_000010` | 48 / 108 | NPC Linh Tuần Tra Quyến Cố (Thánh Ước Địa) |
+| `NPC_FUNC_000010` | 180 / 125 | NPC Quang Dực Vương (Mê Quang Tự) |
+
+## Chiêu Tài Mao
+
+| Tệp | Trạng thái | Tư thế | Nơi để |
+|---|---|---|---|
+| `NPC_FUNC_400011` | gốc | chỉ đứng thở (3 ảnh) | `ban-do-3/dong-goi` |
+
+| Tệp | Màu / sáng | Tên (bản đồ) |
+|---|---|---|
+| `NPC_FUNC_400011` | 0 / 0 | NPC Chiêu Tài Mao (Vân Đài), NPC Sứ Giả Kháng Chiến (Đông Huyền Thành), NPC Sứ Giả Nguyên Tiêu (Đông Huyền Thành), NPC Thần Tài (Quyến Cố Thành) |
