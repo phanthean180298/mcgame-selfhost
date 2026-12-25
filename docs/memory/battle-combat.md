@@ -200,3 +200,7 @@ Files changed: internal/domain/combat/battle.go, turn_builder.go, turn_executor.
 - Each battle has a turn lock (`Battle.LockTurn`): commands, timeouts and disconnects are handled one after the other. `Battle.ClaimEnd` makes sure rewards are settled once.
 - After a turn timeout the battle is settled if it is over; otherwise a new deadline starts. Before, a second absence stopped the battle for up to 10 minutes.
 - `mazeRecover`, `useBloodBag`, `freeRelive`, `bbNormalRelive` and `bbGoldRelive` are refused: they healed for free and the client does not offer them. `reliveUseItem` uses one item 721, only when the character is dead. Buying one for 18 gold in the same dialog is not built.
+
+## Fights read a copy of the character (25 Dec 2026)
+
+`buildPlayerParticipant` adds gear and feature bonuses to a copy. Before, it added them to the character in the cache, so they grew with every fight and the attributes were saved too large. Spoiled characters: [handoff/equipment.md](handoff/equipment.md).
