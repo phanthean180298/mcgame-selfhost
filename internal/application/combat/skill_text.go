@@ -1,6 +1,9 @@
 // Reads what an active skill does from its description. The original tables keep the size
 // of a hit only in that text: exp_skill is the experience needed to learn the skill and
 // dex_skill is unused. Every percent in the text is judged by the words around it.
+// A "cực lớn" blow with a limit in percent of HP is made to reach that limit. This is our own reading:
+// a fight filmed on the original server in 2019 shows about 2.4 million a target, but not the rule
+// behind it (docs/memory/boss-skills.md). hugeRate only has to be large.
 package combat
 
 import (
@@ -15,6 +18,7 @@ const (
 	percentBase    = 100
 	allOfIt        = 100
 	contextLetters = 60
+	hugeRate       = 100
 )
 
 var (
@@ -311,6 +315,9 @@ func readLifePercent(rule *combat.SkillRule, p percentInText) {
 		rule.OwnHP = p.high
 	case strings.Contains(p.before, "tối đa"):
 		rule.LifeCap = p.high
+		if strings.Contains(p.before, "cực lớn") && rule.MaxRate == 0 {
+			rule.MinRate, rule.MaxRate = hugeRate, hugeRate
+		}
 	case current:
 		rule.TargetHP = p.high
 	default:

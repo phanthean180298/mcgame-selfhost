@@ -3,6 +3,7 @@
 // used by no other monster, in blocks that follow the order in which the bosses were added. A skill is given to
 // a boss because its name or text names that boss, or because it lies in the block of its group; which of the two
 // is noted per boss in docs/memory/boss-skills.md. Nothing here is a number: the sizes are those of the table.
+// The lists of 1193, 1194, 2012 and 2013 and all but the last skill of Rada were seen in filmed fights.
 package combat
 
 const (
@@ -21,7 +22,7 @@ var bossScripts = map[int][]int{
 	786: {6026, 6027, 6028, 6029}, 1930: {6026, 6027, 6028, 6029}, 1306: {6026, 6027, 6028, 6029},
 	806: {6040, 6041, 6042}, 1932: {6040, 6041, 6042}, 1312: {6040, 6041, 6042},
 	817:  {6044, 6045, 6046},
-	1193: {5902, 5903, 5904, 5905}, 1194: {5902, 5903, 5904, 5905}, 2012: {5902, 5903, 5904, 5905},
+	1193: {5876, 5877, 5878}, 2012: {5876, 5877, 5878}, 1194: {5880}, 2013: {5880},
 	1303: {6015, 6016, 6018}, 1304: {6015, 6016, 6018},
 
 	1245: {5894, 5895}, 1252: {5894, 5895}, 1284: {5981, 5982}, 1305: {5981, 5982},

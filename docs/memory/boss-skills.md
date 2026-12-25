@@ -9,6 +9,18 @@ Cập nhật 25/12/2026. Bảng ở cuối in lại được bằng `peakchar -b
 - mc.lezi.com/info.php?id=2914: Atula tìm người nhanh nhất và người đánh mạnh nhất trong đội.
 - Client và trang chính thức tiếng Việt không có kịch bản ra chiêu nào. Cột `aiid` cho thấy máy chủ gốc có kịch bản riêng cho một số boss, kịch bản đó không tìm thấy.
 
+## Video trận thật (xem 25/12/2026)
+
+| Video | Đọc được |
+|---|---|
+| youtube ubiRkoManZA, 1/2018, bản gốc Việt Nam, xạ thủ 150 và pet đánh Mehdi | Mehdi Urboss (xanh) mỗi lượt dùng một trong Sám Hối 5878, Tiên Tri Ngày Tận Thế 5876, Lời Nguyền Tuyệt Vong 5877. Fernando (hồng) dùng Thần Ma Cuồng Vũ 5880. Trúng xạ thủ 83 đến 87 nghìn, trúng pet 115 đến 119 nghìn, có đòn 412.357, 414.372 và 698.794 lên pet. Kịch Độc 247.365 mỗi lượt, khớp với 10% máu tối đa |
+| youtube AqFN74D3P3E, 1/2019, bản gốc, 5 người đánh Rada cấp 160 | Lượt 1 Nhật Thực Vĩnh Hằng 2.353.444, 2.376.751, 2.439.418. Lượt 2 Thâm Uyên Nhãn. Lượt 3 Địa Ngục Kiếm 356 đến 481 triệu lên 3 mục tiêu (giết ngay). Lượt 4 Chúc Phúc Minh Phủ. Phản kích 15 đến 17 nghìn |
+| youtube 5C1CjiuPGNE, bản NEO | Rada dùng Tà Ác Kích hai lần (một lần hồi 34.586.105 máu) và Âm Độ Tuyệt Đối |
+
+- Danh sách cũ của Mehdi (5902 đến 5905) là suy ra sai, đã thay. Mehdi Anh ghép với Mehdi Urboss, Mehdi Em ghép với Fernando theo màu (`color_code` -180 và 0).
+- Rada: 6 trong 7 chiêu đã thấy trong video, chỉ còn Thán Tư Tường 6837 là suy ra. Chưa biết thứ tự ra chiêu có cố định không, máy chủ vẫn chọn ngẫu nhiên.
+- 412.357 và 414.372 gần bằng 1,5 lần công ma pháp 276.000 trong dữ liệu. Có thể bản gốc không cộng thêm sát thương theo cấp và chỉ dao động khoảng 2%. Công thức của ta cộng 2% mỗi cấp và dao động 10%, chưa sửa vì không biết thủ của nhân vật trong video.
+
 ## Cách ra chiêu (`internal/domain/combat/npc_ai.go`)
 
 - Trận có boss: mọi quái có kỹ năng dùng một kỹ năng mỗi lượt, chọn đều trong các chiêu đang dùng được. Đây là ước lượng từ bài về Chiến Thần: lượt đầu 3 đến 4 trong 9 Thủ Vệ dùng Hoành Tảo, mỗi Thủ Vệ lúc đó có 3 chiêu dùng được.
@@ -21,12 +33,12 @@ Cập nhật 25/12/2026. Bảng ở cuối in lại được bằng `peakchar -b
 
 - "Trực tiếp giết", "trảm sát", "hạ gục": giết chắc chắn, không tác dụng lên boss.
 - "Miễn sát thương", "Vô địch": giảm 100% sát thương loại đó trong số lượt ghi trong bảng.
-- Rada, Tà Ác Kích: 3 đòn, mỗi đòn 800%, hồi máu bằng 500% sát thương. "Tối đa 60% HP": một đòn không lấy quá 60% máu.
+- Rada, Tà Ác Kích: 3 đòn, mỗi đòn 800%, hồi máu bằng 500% sát thương. "Tối đa 60% HP": một đòn không lấy quá 60% máu. Nhật Thực Vĩnh Hằng luôn lấy đủ 60% máu tối đa của mục tiêu: đây là tự đặt. Video cho khoảng 2,4 triệu gần như bằng nhau ở mọi mục tiêu, nên bản gốc cũng có thể là một mức cố định.
 
 ## Chưa làm được
 
 - Chiêu triệu hồi thêm quái (loại 24, trừ hồi sinh): chưa thấy cách client thêm quái giữa trận. Ảo ảnh của Atula (6025) cũng vậy.
-- Chiêu ghi "sát thương cực lớn" không kèm số: đang tính 100%.
+- Chiêu ghi "sát thương cực lớn" không kèm số: đang tính 100%, trừ Nhật Thực Vĩnh Hằng.
 - Không có số nên bỏ qua: Tương Sinh Nguyên Tố 6017, Lão Thái Long Chủng 5973, Ma Thần Nhập Thể 5971, Cuồng Nộ 6868, Xả Thân 6869, Bất Động Như Sơn 6871, Quân Lệnh Như Sơn 6872 và 6873, Thứ Dân Nộ 6876, Trấn Tĩnh 6887. Chiến Hỏa 5904 không ghi lượng MP bị đốt nên chỉ gây sát thương.
 
 ## Đánh thử (nhân vật cấp 160 mạnh nhất, 10 trận mỗi dòng, thắng trước lượt 30)
@@ -35,7 +47,7 @@ Cập nhật 25/12/2026. Bảng ở cuối in lại được bằng `peakchar -b
 |---|---|---|---|
 | ChienBinh | 10 | 10 | 0 |
 | XaThu | 10 | 0 | 0 |
-| DanhY | 10 | 0 | 0 |
+| DanhY | 3 | 0 | 0 |
 | Cả ba | 10 | 10 | 0 |
 
 - ChienBinh thắng Rada vì pet Lôi Lân Ảnh khiêu khích liên tục, Rada không ra được chiêu nào. Không có pet này thì Rada giết trong vài lượt đến vài chục lượt.
@@ -43,17 +55,17 @@ Cập nhật 25/12/2026. Bảng ở cuối in lại được bằng `peakchar -b
 
 ## Độ tin của phần suy ra
 
-Mỗi chiêu nằm trong bảng kỹ năng gốc và không quái nào khác dùng. Chắc hơn cả là chiêu có tên hoặc chữ gọi đúng boss: Mehdi 6018, Quỷ Vương 5967 và 5970, Solomon 6041, Can Tướng và Mạc Tà 6826, 6827, 6829, Tà Linh 5987 đến 5989, Lôi Nộ 5985. Các chiêu còn lại, kể cả của Rada, xếp theo khối liền nhau theo thứ tự boss được thêm vào.
+Mỗi chiêu nằm trong bảng kỹ năng gốc và không quái nào khác dùng. Chắc hơn cả là chiêu có tên hoặc chữ gọi đúng boss: Mehdi tầng Kiếp Nạn 6018, Quỷ Vương 5967 và 5970, Solomon 6041, Can Tướng và Mạc Tà 6826, 6827, 6829, Tà Linh 5987 đến 5989, Lôi Nộ 5985. Chiêu của Mehdi, Fernando và Rada: xem mục video. Các chiêu còn lại xếp theo khối liền nhau theo thứ tự boss được thêm vào.
 
-## Suy ra từ tên và thứ tự kỹ năng (86 quái)
+## Suy ra từ tên và thứ tự kỹ năng, hoặc thấy trong video (87 quái)
 
 | Mã | Tên | Kỹ năng |
 |---|---|---|
 | 786 | Atula Vương | Rừng Tu La (6026), Nghịch Chuyển Âm Dương (6027), Tu La Luân Hồi (6028), Tu La Luân Hồi (6029) |
 | 806 | Solomon | Thợ Săn Ma Thần (6040), Solomon Chi Nộ (6041), Ma Hồn Chi Lực (6042) |
 | 817 | 72 Cột Ma Thần | Ma Thần Hiến Tế (6044), Ma Chi Quyến CỐ (6045), Ma Thần Loạn Vũ (6046) |
-| 1193 | Mehdi Anh | Ác Ma Chi Mộng (5902), Ác Ma Chi Nộ (5903), Chiến Hỏa (5904), Chiến Loạn (5905) |
-| 1194 | Mehdi Em | Ác Ma Chi Mộng (5902), Ác Ma Chi Nộ (5903), Chiến Hỏa (5904), Chiến Loạn (5905) |
+| 1193 | Mehdi Anh | Tiên Tri Ngày Tận Thế (5876), Lời Nguyền Tuyệt Vong (5877), Sám Hối (5878) |
+| 1194 | Mehdi Em | Thần Ma Cuồng Vũ (5880) |
 | 1245 | Chu Ma Vương【Quái Chính 5 Chu Ma Điện】 | Địa Ngục Liên Kích (5894), Lưỡi Hái Tử Thần (5895) |
 | 1246 | Pháp Sư Áo Xanh【Tiểu Quái 5 Chu Ma Điện】 | Loạn Vũ Tà Linh (5898), Trượng Tà Linh (5899), Cường Hóa Tà Linh (5900) |
 | 1247 | Lôi Nộ Chiến Thú【Tiểu Quái 5 Chu Ma Điện】 | Sấm Sét Ngập Trời (5896), Lôi Nộ Chiến Kiếm (5897) |
@@ -101,7 +113,8 @@ Mỗi chiêu nằm trong bảng kỹ năng gốc và không quái nào khác dù
 | 1315 | Phân Thân Ma Chiến【Tiểu Quái Ma Chiến 1 Kiếp Nạn V | Ma Thần Tiếu Thiên (5963), Chiến Vũ (5964) |
 | 1930 | Atula Vương【Sổ Tay Ma Thú】 | Rừng Tu La (6026), Nghịch Chuyển Âm Dương (6027), Tu La Luân Hồi (6028), Tu La Luân Hồi (6029) |
 | 1932 | Solomon【Sổ Tay Ma Thú】 | Thợ Săn Ma Thần (6040), Solomon Chi Nộ (6041), Ma Hồn Chi Lực (6042) |
-| 2012 | Mehdi Urboss【Sổ Tay Ma Thú】 | Ác Ma Chi Mộng (5902), Ác Ma Chi Nộ (5903), Chiến Hỏa (5904), Chiến Loạn (5905) |
+| 2012 | Mehdi Urboss【Sổ Tay Ma Thú】 | Tiên Tri Ngày Tận Thế (5876), Lời Nguyền Tuyệt Vong (5877), Sám Hối (5878) |
+| 2013 | Fernando【Sổ Tay Ma Thú】 | Thần Ma Cuồng Vũ (5880) |
 | 2182 | Triệu Hồi Gilamesh【HLVTAI3 Quái Chính 1-1】 | Triệu Hồi Sư Hấp Thu (6791), Triệu Hồi Sư Trảm Quyết (6792), Chiêu Ảo Hộ (6793) |
 | 2183 | Phong Quái Triệu Hồi【HLVTAI3 Quái Phụ 2-1】 | Phong Phế (6807), Phong Nhược (6808), Phong Bạo Nhị Nguyên (6812) |
 | 2184 | Ảo Quái Triệu Hồi【HLVTAI3 Quái Phụ 4-01】 | Thần Hộ Linh (6800), Ảo Ảnh Phá (6801), Ảo Ánh Kích (6802) |
@@ -260,7 +273,6 @@ Mỗi chiêu nằm trong bảng kỹ năng gốc và không quái nào khác dù
 | 2007 | Tiểu Vong Linh【Sổ Tay Ma Thú】 | 150 |
 | 2008 | Kỵ Sĩ Cơ Giáp【Sổ Tay Ma Thú】 | 145 |
 | 2010 | Tiểu Binh Cổ Thành【Sổ Tay Ma Thú】 | 150 |
-| 2013 | Fernando【Sổ Tay Ma Thú】 | 150 |
 | 2172 | Tùy Tùng Huyết Tộc【Sổ Tay Ma Thú】 | 160 |
 | 2173 | Nấm Nhỏ Thánh Linh【Quái Phụ Lv155 】 | 150/155 |
 | 2174 | Nấm Vương Thánh Linh【BOSS Lv155】 | 150/155 |

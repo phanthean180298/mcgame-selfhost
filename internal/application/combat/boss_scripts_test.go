@@ -2,6 +2,7 @@
 package combat
 
 import (
+	"slices"
 	"testing"
 
 	"mcgame-server/internal/gamedata/models"
@@ -25,8 +26,8 @@ func TestRadaTexts(t *testing.T) {
 	if drain.MaxRate != 8 || drain.LifeSteal != 500 || drain.TargetMaxHP != 0 {
 		t.Fatalf("drain %+v, want a blow of 8 times that heals 500%% of it", drain)
 	}
-	if eclipse := parseSkillText(3, "Gây STMP cực lớn vào 1 kẻ địch (tối đa 60% HP)"); eclipse.LifeCap != 60 {
-		t.Fatalf("eclipse %+v, want at most 60%% of the life", eclipse)
+	if eclipse := parseSkillText(3, "Gây STMP cực lớn vào 1 kẻ địch (tối đa 60% HP)"); eclipse.LifeCap != 60 || eclipse.MaxRate != hugeRate {
+		t.Fatalf("eclipse %+v, want a blow that always reaches 60%% of the life", eclipse)
 	}
 	if call := parseSkillText(3, "Gây ra 400% sát thương vật lý vào 1 mục tiêu, nhưng không vượt quá 90% giới hạn HP"); call.LifeCap != 90 || call.MaxRate != 4 {
 		t.Fatalf("call %+v, want 4 times and at most 90%% of the life", call)
@@ -36,5 +37,14 @@ func TestRadaTexts(t *testing.T) {
 func TestSummonIsLeftOutUnlessItRaisesTheDead(t *testing.T) {
 	if !revivesByText("Hồi sinh cho 1 mục tiêu") || revivesByText("Triệu hồi 3 quái nhỏ") {
 		t.Fatal("a summon is told from a revival by its text")
+	}
+}
+
+func TestMehdiAndFernandoHaveTheSkillsSeenInTheFilmedFight(t *testing.T) {
+	const doomsday, curse, repent, frenzy = 5876, 5877, 5878, 5880
+	for id, want := range map[int][]int{1193: {doomsday, curse, repent}, 2012: {doomsday, curse, repent}, 1194: {frenzy}, 2013: {frenzy}} {
+		if got := bossScripts[id]; !slices.Equal(got, want) {
+			t.Errorf("creature %d has %v, want %v", id, got, want)
+		}
 	}
 }
