@@ -22,10 +22,13 @@ func (d *ScenePopulationDeps) PushOnCreateChars(ctx context.Context, conn *rtmp.
 		return
 	}
 
-	channelCharIDs := d.SceneManager.GetSceneCharacterIDs(channelID, mapID)
+	channelCharIDs, crowded := d.SceneManager.VisibleCharacters(channelID, mapID, conn, selfCharID)
 	result := make([]map[string]interface{}, 0, len(channelCharIDs))
 	for otherID := range channelCharIDs {
-		if otherID == selfCharID {
+		if crowded {
+			if data := d.SceneManager.DescribeInCrowd(otherID); data != nil {
+				result = append(result, data)
+			}
 			continue
 		}
 		other, err := d.CharService.GetByID(ctx, otherID)

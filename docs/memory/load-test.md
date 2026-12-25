@@ -21,6 +21,26 @@ Bots play through the browser gateway: they walk, fight monsters, chat and open 
 - Before the fixes the server did not recover from an overload; sign-ins were never answered.
 - About 16 sign-ins per second, because a password check costs 60 ms of CPU on purpose.
 
+## Everybody on one map (25 Dec 2026)
+
+All bots in the town, walking a step about every second and chatting once a minute (`docker/loadtest/crowd.sql`), 25 joining per second, one minute measured per step. No fights, no bosses. A few other programs were running on the Mac.
+
+| Server | Wanted | In the game | p95 | p99 | CPU (of 2) | Memory | Dropped |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| everyone sees everyone | 500 | 356 | 1.0 s | 2.3 s | 1.51 | 748 MB | 382 |
+| everyone sees everyone | 1,000 | 356 | 6.7 s | 12.4 s | 1.65 | 1,463 MB | 1,622 |
+| at most 60 others | 500 | 500 | 18 ms | 163 ms | 0.73 | 184 MB | 0 |
+| at most 60 others | 1,000 | 1,000 | 25 ms | 180 ms | 1.21 | 257 MB | 0 |
+| at most 60 others | 1,200 | 1,200 | 52 ms | 129 ms | 1.47 | 289 MB | 0 |
+
+- Without the limit the first thing to break is entering: the list of everybody cost about four queries per person on the map.
+- With 1,000 on the map one player receives about 8 KB per second over the browser gateway.
+- 100 sign-ins per second instead of 25: sign-ins queue, 834 were told `too_fast` and tried again, and all 1,000 were in by the end of the two minutes. This is the password limit below (about 16 per second), not the map.
+
+**The limit.** `rtmp.max_visible_players` (60; 0 turns it off), in `internal/infrastructure/rtmp/crowd.go` and `crowd_lists.go`. A map with up to 61 players behaves as before. Above that each player has a list: the group, then friends and guild (at most half), then the nearest; it is looked over every 2 seconds, up to 8 new faces at a time, told to the client as `onScenePlayerEntered` and `onCharLeaveScene`. Chat still reaches the whole map. A look is remembered for 20 seconds on a crowded map (`handlers/scene/crowd.go`).
+
+Not measured: fights or a boss with 1,000 on one map, the Flash protocol, real phones.
+
 ## What was slow
 
 1. `player_cache.go` held one lock for everybody while it read a player from Postgres and Redis.

@@ -297,7 +297,7 @@ func (h *Handler) CreateChars(ctx *rtmp.RPCContext, args []interface{}) (interfa
 			zap.Int("room_id", newMapID))
 	}
 
-	channelCharIDs := h.sceneManager.GetSceneCharacterIDs(ctx.Connection.GetChannelID(), newMapID)
+	channelCharIDs, crowded := h.sceneManager.VisibleCharacters(ctx.Connection.GetChannelID(), newMapID, ctx.Connection, characterID)
 	result := make(map[string]interface{}, len(channelCharIDs)+1)
 
 	selfData := h.sceneService.GetCharacterForClient(char)
@@ -305,17 +305,9 @@ func (h *Handler) CreateChars(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	result[strconv.FormatInt(char.ID, 10)] = selfData
 
 	for otherID := range channelCharIDs {
-		if otherID == characterID {
-			continue
+		if playerData := h.describeVisible(ctx.Context, otherID, crowded); playerData != nil {
+			result[strconv.FormatInt(otherID, 10)] = playerData
 		}
-		other, err := h.charService.GetByID(ctx.Context, otherID)
-		if err != nil || other == nil {
-			h.logger.Warn("Character on the map not listed", zap.Int64("character_id", otherID), zap.Error(err))
-			continue
-		}
-		playerData := h.sceneService.GetCharacterForClient(other)
-		h.attachShowPetObject(ctx.Context, otherID, playerData)
-		result[strconv.FormatInt(otherID, 10)] = playerData
 	}
 
 	if err := ctx.Connection.SendCallback("onCreateChars", result); err != nil {

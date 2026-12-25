@@ -15,12 +15,17 @@ type SceneManager struct {
 	mu       sync.RWMutex
 	channels map[int]map[int]map[uint32]*Connection
 	logger   *zap.Logger
+
+	crowds      map[sceneKey]*crowd
+	crowdLimit  int
+	crowdSource CrowdSource
 }
 
 func NewSceneManager() *SceneManager {
 	return &SceneManager{
 		channels: make(map[int]map[int]map[uint32]*Connection),
 		logger:   zap.NewNop(),
+		crowds:   make(map[sceneKey]*crowd),
 	}
 }
 
@@ -39,6 +44,7 @@ func (sm *SceneManager) AddToScene(channelID, mapID int, conn *Connection) {
 		sm.channels[channelID][mapID] = make(map[uint32]*Connection)
 	}
 	sm.channels[channelID][mapID][conn.ID] = conn
+	sm.joinCrowd(channelID, mapID, conn.ID)
 
 	sm.logger.Info("Player joined room",
 		zap.Int("channel_id", channelID),
@@ -51,6 +57,7 @@ func (sm *SceneManager) RemoveFromScene(channelID, mapID int, connID uint32) {
 	sm.mu.Lock()
 	defer sm.mu.Unlock()
 
+	sm.leaveCrowd(channelID, mapID, connID)
 	wasSize := 0
 	if channel, ok := sm.channels[channelID]; ok {
 		if room, ok := channel[mapID]; ok {
@@ -84,6 +91,7 @@ func (sm *SceneManager) MoveToScene(channelID, oldMapID, newMapID int, conn *Con
 	sm.mu.Lock()
 	defer sm.mu.Unlock()
 
+	sm.leaveCrowd(channelID, oldMapID, conn.ID)
 	oldRoomSize := 0
 	if channel, ok := sm.channels[channelID]; ok {
 		if room, ok := channel[oldMapID]; ok {
@@ -107,6 +115,7 @@ func (sm *SceneManager) MoveToScene(channelID, oldMapID, newMapID int, conn *Con
 		sm.channels[channelID][newMapID] = make(map[uint32]*Connection)
 	}
 	sm.channels[channelID][newMapID][conn.ID] = conn
+	sm.joinCrowd(channelID, newMapID, conn.ID)
 
 	newRoomSize := len(sm.channels[channelID][newMapID])
 	remainingInOld := 0
@@ -149,9 +158,7 @@ func (sm *SceneManager) GetSceneConnections(channelID, mapID int, excludeConnID 
 }
 
 func (sm *SceneManager) BroadcastToScene(channelID, mapID int, excludeConnID uint32, callback string, args ...any) {
-	conns := sm.GetSceneConnections(channelID, mapID, excludeConnID)
-
-
+	conns := sm.receivers(channelID, mapID, excludeConnID, callback, args)
 	for _, conn := range conns {
 		if err := conn.SendCallback(callback, args...); err != nil {
 			sm.logger.Debug("Failed to send callback",

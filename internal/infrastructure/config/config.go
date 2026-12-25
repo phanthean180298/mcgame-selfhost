@@ -134,6 +134,7 @@ type RTMPConfig struct {
 	ReadTimeout        time.Duration `mapstructure:"read_timeout"`
 	WriteTimeout       time.Duration `mapstructure:"write_timeout"`
 	TrustProxyProtocol bool          `mapstructure:"trust_proxy_protocol"`
+	MaxVisiblePlayers  int           `mapstructure:"max_visible_players"`
 }
 
 func (c RTMPConfig) Address() string {
@@ -226,6 +227,7 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("rtmp.read_timeout", 30*time.Second)
 	v.SetDefault("rtmp.write_timeout", 30*time.Second)
 	v.SetDefault("rtmp.trust_proxy_protocol", false)
+	v.SetDefault("rtmp.max_visible_players", 60)
 
 	v.SetDefault("logging.level", "info")
 	v.SetDefault("logging.format", "json")

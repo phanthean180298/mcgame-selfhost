@@ -75,7 +75,7 @@ Phan chốt ngày 25/12/2026.
 Yêu cầu của Phan ngày 25/12/2026. Có hai trường hợp khác nhau:
 
 - **Một kênh, nhiều bản đồ: đã đo, ổn.** Lần thử tải 1.600 người chạy trong đúng một kênh, trải trên 15 bản đồ, đông nhất khoảng 160 người một bản đồ.
-- **Một kênh, một bản đồ: chưa đo, và mã hiện tại sẽ không chịu được.** Mỗi bước đi được gửi cho tất cả người cùng bản đồ và kênh (`SceneManager.BroadcastToScene`), không giới hạn số người nhận.
+- **Một kênh, một bản đồ: đã đo và đã sửa ngày 25/12/2026.** Mã cũ chỉ cho 356 trong 1.000 bot vào được. Mã mới chạy đủ 1.000 và 1.200 bot, không ai rớt, dùng 1,21 và 1,47 trong 2 nhân CPU. Số đo ở `docs/memory/load-test.md`. Bước 1 bên dưới đã xong; bước 2 đến 4 chưa làm vì chưa cần. Phần còn lại của mục này là phân tích trước khi sửa. Mỗi bước đi được gửi cho tất cả người cùng bản đồ và kênh (`SceneManager.BroadcastToScene`), không giới hạn số người nhận.
 
 Ước tính khi 1.000 người cùng đi trên một bản đồ, mỗi giây một bước, khoảng 100 byte mỗi tin: 1 triệu tin mỗi giây, khoảng 800 Mbps, mỗi người nhận 100 KB mỗi giây. Lần đo 1.600 người chỉ khoảng 170.000 tin mỗi giây. Ngoài ra:
 

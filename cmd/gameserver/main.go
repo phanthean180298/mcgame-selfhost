@@ -635,6 +635,8 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	// Guild service
 	guildRepo := postgres.NewGuildRepository(gameDb)
 	guildService := appguild.NewService(guildRepo, charService, log)
+	rtmpServer.GetSceneManager().LimitCrowds(cfg.RTMP.MaxVisiblePlayers, scenehandler.NewCrowdPlayers(sceneHandler, relationshipRepo, guildService))
+	go rtmpServer.GetSceneManager().WatchCrowds(ctx)
 	skillService.SetGuildSkillSource(guildRepo)
 	guildService.SetQuestService(questService)
 	questService.SetGuildMembership(guildMembershipAdapter{guildService: guildService})
