@@ -23,6 +23,6 @@
   .quest-body { flex-direction: column; height: calc(100dvh - 180px); }
   .quest-list { width: auto; max-height: 34%; }
 }
-#ui:has(> .battle-bar) > .window { display: none; }
+#ui:has(> .battle-bar) > .window:not(.in-fight) { display: none; }
 /* Notices stay readable while a window is open. */
 #ui > .notice { position: relative; pointer-events: none; }

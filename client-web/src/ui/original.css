@@ -36,7 +36,7 @@
 
 /* A window in the places of the original. Every size inside is a dot of the original; the window as a whole is drawn larger or smaller (original.ts). */
 .original { --d: 1px; position: absolute; z-index: 1; color: #fff; font: 700 12px/1.3 "Nunito", sans-serif; }
-#ui:has(> .battle-bar) > .original { display: none; }
+#ui:has(> .battle-bar) > .original:not(.in-fight) { display: none; }
 .original.behind { visibility: hidden; }
 .original > * { position: absolute; }
 .original > header { inset: 0 0 auto; height: 31px; }

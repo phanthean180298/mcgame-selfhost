@@ -6,6 +6,7 @@ import { From, has, needsOf, nextOf, skillsOf, stepOf, type Known, type Step } f
 import type { Session } from "../game/session.ts";
 import { itemRow, number, part, skillBook, skillRow } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
+import { choose, type FightChoice } from "./forFight.ts";
 import { button, panel, tabs } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { skillTip } from "./tips.ts";
@@ -23,6 +24,7 @@ export class SkillPanel {
   private chosen = 0;
   private tab = 0;
   private busy = false;
+  private choice: FightChoice<number> | undefined;
   private turn = 0;
   private readonly draw = (): void => void this.redraw().catch((error: unknown) => this.tell(wordsOf(error)));
 
@@ -34,6 +36,7 @@ export class SkillPanel {
     const heads = tabs(TABS.map(([name], index) => ({ name, body: this.lists[index]!, shown: () => { this.tab = index; this.chosen = 0; this.draw(); } })));
     this.box = panel("Kỹ năng", () => this.close(), make("div", "skill-body", make("div", "skill-side", heads), this.about));
     this.box.classList.add("skills-window", "window");
+    this.box.classList.toggle("in-fight", this.choice !== undefined);
     this.ui.append(this.box);
     for (const changed of this.sources()) changed.add(this.draw);
     this.draw();
@@ -44,6 +47,21 @@ export class SkillPanel {
     for (const changed of this.sources()) changed.delete(this.draw);
     this.box?.remove();
     this.box = undefined;
+    const { choice } = this;
+    this.choice = undefined;
+    choice?.away();
+  }
+  /** In a fight a press on a skill chooses it for this turn, and nothing is learned. */
+  serveFight(choice: FightChoice<number>): void {
+    this.leaveFight();
+    this.close();
+    this.choice = choice;
+    this.toggle();
+  }
+  leaveFight(): void {
+    if (!this.choice) return;
+    this.choice = undefined;
+    this.close();
   }
   private sources(): readonly Set<() => void>[] {
     return [this.session.skillsChanged, this.session.selfChanged, this.session.thingsChanged];
@@ -72,7 +90,8 @@ export class SkillPanel {
     const line = make("button", has(known) ? "skill-line" : "skill-line unknown", this.icon(icon, 40), make("span", "", make("b", "", name), make("small", "", words)));
     line.type = "button";
     line.ariaCurrent = String(current);
-    line.addEventListener("click", () => { this.chosen = codeOf(known); this.draw(); });
+    if (this.choice?.why(id)) line.classList.add("unknown");
+    line.addEventListener("click", () => { if (this.choice) return choose(this.choice, id, this.tell); this.chosen = codeOf(known); this.draw(); });
     return hint(line, () => skillTip(id));
   }
   private icon(path: string, size: number): HTMLElement {
@@ -87,7 +106,7 @@ export class SkillPanel {
     const facts = [has(known) ? `Cấp ${known.at + 1}` : "Chưa học", ...(cost ? [cost] : [])].join(" · ");
     const next = nextOf(known);
     return [make("div", "skill-who", this.icon(icon, 52), make("div", "", make("h3", "", name), make("p", "", facts))), make("p", "well", step[6] || "Chưa có mô tả."),
-      ...(next ? [await this.price(known, next)] : [make("p", "soft", "Đã đạt cấp cao nhất.")])];
+      ...(this.choice ? [] : next ? [await this.price(known, next)] : [make("p", "soft", "Đã đạt cấp cao nhất.")])];
   }
   private async price(known: Known, next: Step): Promise<HTMLElement> {
     const { self, things } = this.session;

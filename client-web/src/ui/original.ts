@@ -38,9 +38,11 @@ let front: HTMLElement | undefined;
 function arrange(): void {
   for (const element of [...open.keys()]) if (!element.isConnected) open.delete(element);
   const screen = { width: innerWidth, height: innerHeight };
-  const all = [...open];
+  /** During a fight the windows opened before it are hidden, so they take no room. */
+  const forFight = [...open].filter(([element]) => element.classList.contains("in-fight"));
+  const all = forFight.length > 0 ? forFight : [...open];
   if (all.length === 0) return;
-  if (!front || !open.has(front)) front = all.at(-1)![0];
+  if (!front || !all.some(([element]) => element === front)) front = all.at(-1)![0];
   const places = placesFor(all.map(([, size]) => size), screen);
   const beside = places.every(({ left }, index) => index === 0 || left >= places[index - 1]!.left + all[index - 1]![1].width);
   for (const element of open.keys()) element.classList.toggle("behind", !beside && element !== front);

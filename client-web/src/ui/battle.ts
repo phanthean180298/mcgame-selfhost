@@ -4,14 +4,13 @@ import type { Looked, Report } from "../world/arena.ts";
 import { number } from "./data.ts";
 import { make } from "./dom.ts";
 import { askBox } from "./ask.ts";
-import { button, panel, slot, tabs, type Quality } from "./frame.ts";
-import { hint, type Tell } from "./hover.ts";
+import { button, panel, tabs } from "./frame.ts";
+import { hint } from "./hover.ts";
 
 export type Plain = "attack" | "defend" | "item" | "pet" | "catch" | "escape";
 export type Command = Plain | "skill" | "position";
 export interface Turn { readonly who: string; readonly hero: boolean }
 /** A skill, a medicine or a pet in the small window. */
-export interface Choice { readonly name: string; readonly note: string; readonly picture: string; readonly quality: Quality; readonly count: number; readonly barred: boolean; readonly choose: () => void; readonly tip?: Tell }
 export interface BarEvents { command(name: Command): void; auto(on: boolean): void; report(): readonly Side[] }
 export interface Mark { readonly name: string; readonly picture: string | undefined }
 export interface Line extends Report { readonly face: string | undefined; readonly marks: readonly Mark[] }
@@ -50,7 +49,6 @@ export class BattleBar {
   private readonly auto: HTMLButtonElement;
   private readonly element: HTMLElement;
   private isHero = false;
-  private offered: HTMLElement | undefined;
   private report: HTMLElement | undefined;
 
   constructor(private readonly ui: HTMLElement, events: BarEvents) {
@@ -68,7 +66,6 @@ export class BattleBar {
 
   setAuto(on: boolean): void { this.auto.ariaPressed = String(on); }
   turn({ hero }: Turn): void {
-    this.closeOffer();
     this.isHero = hero;
     this.auto.hidden = !hero && this.auto.ariaPressed !== "true";
     this.orders.classList.toggle("low", !hero);
@@ -81,32 +78,12 @@ export class BattleBar {
   }
   /** The chosen order is orange. */
   private light(name: Command | undefined): void { for (const [other, element] of this.buttons) element.ariaPressed = String(other === name); }
-  offer(name: Command, words: string, choices: readonly Choice[], back: () => void): void {
-    this.closeOffer();
-    this.light(name);
-    this.hint.textContent = words;
-    const places = choices.map(({ name: what, note, picture, quality, count, barred, choose, tip }) => {
-      const place = slot({ name: `${what}, ${note}`, picture, quality, count }, choose);
-      place.disabled = barred;
-      return hint(make("div", "offer-line", place, make("span", "", what, make("small", "", note))), tip ?? `${what} (${note})`);
-    });
-    this.offered = panel(COMMANDS.find(([other]) => other === name)![1], back, ...(places.length > 0 ? [make("div", "offer-list", ...places)] : [make("p", "", words)]));
-    this.offered.classList.add("offer");
-    this.ui.append(this.offered);
-    (this.offered.querySelector<HTMLButtonElement>(".slot:enabled") ?? this.offered.querySelector<HTMLElement>(".close"))!.focus({ preventScroll: true });
-  }
-  private closeOffer(): void {
-    this.offered?.remove();
-    this.offered = undefined;
-  }
   ask(name: Command, words: string): void {
-    this.closeOffer();
     this.light(name);
     this.hint.textContent = words;
   }
   /** While the round is played the orders are away, as in the original. Only the automatic button stays. */
   rest(): void {
-    this.closeOffer();
     this.hint.textContent = "";
     this.light(undefined);
     this.head.hidden = true;
@@ -159,7 +136,7 @@ export class BattleBar {
     this.report.querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });
   }
   remove(): void {
-    for (const element of [this.element, this.clock, this.hint, this.looked, this.offered, this.report]) element?.remove();
+    for (const element of [this.element, this.clock, this.hint, this.looked, this.report]) element?.remove();
   }
 }
 

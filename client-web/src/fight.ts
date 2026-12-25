@@ -1,16 +1,17 @@
 /** Runs a fight: asks the player for orders, sends them, plays the answer, and shows what the fight brought. */
-import { askRevive, BattleBar, type Choice, type Command, type Plain, type Side } from "./ui/battle.ts";
-import { number, potions } from "./ui/data.ts";
+import { askRevive, BattleBar, type Command, type Plain, type Side } from "./ui/battle.ts";
+import { potions } from "./ui/data.ts";
 import { wordsOf } from "./ui/dom.ts";
 import { see } from "./ui/itemView.ts";
-import { petTip, skillTip } from "./ui/tips.ts";
+import type { FightWindows } from "./ui/forFight.ts";
 import { portraitOf } from "./world/look.ts";
 import { drinkersOf, medicines, reserves, type Medicine, type Potions } from "./game/aids.ts";
 import { numberOf } from "./game/hero.ts";
 import type { SkillKinds } from "./game/effects.ts";
 import type { Quick } from "./game/quick.ts";
 import { nextMedicine, nextSkill, type Field, type Row, type Tactics } from "./game/tactics.ts";
-import { idOf, looksOf, nameOf, skillPlaces, whyNotFight } from "./game/pets.ts";
+import type { Owned } from "./game/items.ts";
+import { idOf, isFighting, skillPlaces, whyNotFight, type Pet } from "./game/pets.ts";
 import type { Arena } from "./world/arena.ts";
 import type { Scene } from "./world/scene.ts";
 import { Action, anyEnemy, dict, goalsOf, isOurs, lackFor, NOBODY, reaches, type Deed, type Fighter, type Opening, type Order, type Script, type Skill, type Standing } from "./game/battle.ts";
@@ -69,7 +70,7 @@ export class Fight implements FightEvents {
   private timer = 0;
   private readonly habits = new Map<Fighter["kind"], Habit>();
 
-  constructor(private readonly session: Session, private readonly scene: Scene, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
+  constructor(private readonly session: Session, private readonly scene: Scene, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly windows: FightWindows) {
     loadWords().then((words) => { this.words = words; }, (error: unknown) => console.warn(wordsOf(error)));
     potions().then((all) => { this.medicine = all; }, (error: unknown) => console.warn(wordsOf(error)));
   }
@@ -124,6 +125,7 @@ export class Fight implements FightEvents {
     this.ask(pet!.about);
   }
   private ask(actor: Fighter): void {
+    this.shut();
     this.actor = actor;
     this.aiming = undefined;
     this.bar!.turn({ who: actor.name, hero: actor.kind === "hero" });
@@ -148,11 +150,13 @@ export class Fight implements FightEvents {
     if (!actor) return;
     const goals = goalsOf(skill, actor, this.all, this.guest);
     if (FOR_SELF.has(skill.target)) return this.order({ tid: goals[0] ?? actor.place, action: Action.skill, id: skill.id, level: skill.level });
+    this.shut();
     this.aiming = { kind: "skill", skill };
     this.arena?.mark(goals);
     this.bar?.ask("skill", `${skill.name}: chọn mục tiêu`);
   }
   private command(name: Command): void {
+    this.shut();
     if (name === "skill") return this.offerSkills();
     if (name === "position") {
       if (!this.mine("pet")) return this.tell("Cần có pet trong trận để đổi vị trí.");
@@ -160,14 +164,23 @@ export class Fight implements FightEvents {
     }
     this.plain(name);
   }
+  /** The windows of the original: a press in them chooses for this turn. */
   private offerSkills(): void {
     const { actor } = this;
     if (!actor) return;
-    const power = this.arena!.powerOf(actor.place);
-    const choices = this.skillsOf(actor).map((skill): Choice => ({ name: skill.name, tip: () => skillTip(skill.id, actor.kind === "pet"), note: skill.sp > 0 ? `${skill.sp} SP` : `${skill.mp} MP`, picture: skill.icon, quality: "common", count: 1, barred: lackFor(skill, power) !== undefined, choose: () => this.choose(skill) }));
+    const known = (id: number): Skill | undefined => this.skillsOf(actor).find((skill) => skill.id === id);
+    const why = (id: number): string | undefined => {
+      const skill = known(id);
+      return skill ? lackFor(skill, this.arena!.powerOf(actor.place)) : "Kỹ năng này không dùng được trong trận.";
+    };
+    const choice = { why, pick: (id: number): void => this.choose(known(id)!), away: () => this.back(actor) };
     this.aiming = undefined;
-    this.bar?.offer("skill", choices.length > 0 ? "Chọn kỹ năng" : "Chưa có kỹ năng dùng được", choices, () => this.ask(actor));
+    this.bar?.ask("skill", "Chọn kỹ năng");
+    if (actor.kind === "pet") this.windows.pets.serveFight(choice, Number(actor.id)); else this.windows.skills.serveFight(choice);
   }
+  /** After a window was closed without a choice, the plain blow is ready again, as in the original. */
+  private back(actor: Fighter): void { if (this.actor === actor) this.ask(actor); }
+  private shut(): void { for (const one of [this.windows.bag, this.windows.skills, this.windows.pets]) one.leaveFight(); }
   /** A place of the quick bar was pressed. */
   quick(quick: Quick): void {
     const { actor } = this;
@@ -179,10 +192,25 @@ export class Fight implements FightEvents {
       if (lack) return this.tell(lack);
       return this.choose(skill);
     }
+    const thing = medicines(this.session.things, this.medicine, 1).find((one) => one.thing.template === quick.id)?.thing;
+    if (!thing) return this.tell(this.session.pileOf(quick.id).count > 0 ? "Vật phẩm này không dùng được trong trận." : "Đã hết vật phẩm này.");
+    this.take(actor, thing);
+  }
+  private medicineOf(thing: Owned): Medicine | undefined {
+    if (thing.equipment) return undefined;
+    const one = medicines(this.session.things, this.medicine, numberOf(this.session.self, "level")).find((other) => other.thing.template === thing.template);
+    return one && { ...one, thing };
+  }
+  private whyNotTake(thing: Owned): string | undefined {
+    const one = this.medicineOf(thing);
+    if (!one) return "Vật phẩm này không dùng được trong trận.";
+    return this.leftOf(one) < 1 ? "Đã hết vật phẩm này." : undefined;
+  }
+  private take(actor: Fighter, thing: Owned): void {
+    const reason = this.whyNotTake(thing);
+    if (reason) return this.tell(reason);
     const level = numberOf(this.session.self, "level");
-    const one = medicines(this.session.things, this.medicine, level).find(({ thing }) => thing.template === quick.id);
-    if (!one || this.leftOf(one) < 1) return this.tell(this.session.pileOf(quick.id).count > 0 ? "Vật phẩm này không dùng được trong trận." : "Đã hết vật phẩm này.");
-    see(one.thing).then(({ row }) => { if (this.actor !== actor) return; if (row[3] > level) this.tell(`Cần cấp ${row[3]}.`); else this.drink(one); }).catch((error: unknown) => this.tell(wordsOf(error)));
+    see(thing).then(({ row }) => { if (this.actor !== actor) return; if (row[3] > level) this.tell(`Cần cấp ${row[3]}.`); else this.drink(this.medicineOf(thing)!); }).catch((error: unknown) => this.tell(wordsOf(error)));
   }
   get fighting(): boolean { return this.arena !== undefined; }
   private leftOf({ thing }: Medicine): number { return thing.count - this.drinks.filter((one) => one.thing === thing.id).length; }
@@ -192,7 +220,7 @@ export class Fight implements FightEvents {
     return [{ name: "Bên địch", lines: side(false) }, { name: "Bên ta", lines: side(true) }];
   }
   private plain(action: Plain): void {
-    if (action === "item") return void this.offerMedicines().catch((error: unknown) => this.tell(wordsOf(error)));
+    if (action === "item") return this.offerThings();
     if (action === "pet") return this.offerPets();
     if (action === "catch") {
       this.aiming = { kind: "catch" };
@@ -202,21 +230,13 @@ export class Fight implements FightEvents {
     const tid = action === "attack" ? anyEnemy(this.all, this.guest, this.actor?.place ?? NOBODY) : NOBODY;
     this.order({ tid, action: Action[action], id: action === "escape" ? 0 : NOBODY, level: NOBODY });
   }
-  private async offerMedicines(): Promise<void> {
-    const { actor, session } = this;
+  private offerThings(): void {
+    const { actor } = this;
     if (!actor) return;
-    const level = numberOf(session.self, "level");
-    const all = await Promise.all(medicines(session.things, this.medicine, level).map(async (one): Promise<Choice> => {
-      const { thing, life, mana } = one;
-      const { item, row } = await see(thing);
-      const left = this.leftOf(one);
-      const note = row[3] > level ? `Cấp ${row[3]}` : life > 0 ? `+${number.format(life)} HP` : mana > 0 ? `+${number.format(mana)} MP` : row[2];
-      return { ...item, count: left, note, barred: row[3] > level || left < 1, choose: () => this.drink(one) };
-    }));
-    if (this.actor !== actor) return;
     this.aiming = undefined;
     this.arena?.mark([]);
-    this.bar?.offer("item", all.length > 0 ? "Chọn vật phẩm để dùng" : "Trong túi không có vật phẩm dùng được trong trận", all, () => this.ask(actor));
+    this.bar?.ask("item", "Chọn vật phẩm để dùng");
+    this.windows.bag.serveFight({ of: "things", why: (thing) => this.whyNotTake(thing), pick: (thing) => this.take(actor, thing), away: () => this.back(actor) });
   }
   /** With one possible drinker nothing is asked, as with only the character on the field. */
   private drink({ thing, on }: Medicine): void {
@@ -224,6 +244,7 @@ export class Fight implements FightEvents {
     const goals = drinkersOf(on, this.all, this.guest);
     if (goals.length === 0) return this.tell(on === "fallen" ? "Không có ai cần hồi sinh." : "Không có ai dùng được vật phẩm này.");
     if (goals.length === 1) return this.give(thing.id, goals[0]!);
+    this.shut();
     this.aiming = { kind: "item", thing: thing.id, goals };
     this.arena?.mark(goals);
     this.bar?.ask("item", "Chọn người dùng vật phẩm");
@@ -253,14 +274,12 @@ export class Fight implements FightEvents {
   private offerPets(): void {
     const { actor, session } = this;
     if (!actor) return;
-    const [level, now] = [numberOf(session.self, "level"), this.mine("pet")];
-    const choices = reserves(session.pets).map((pet): Choice => ({
-      name: nameOf(pet), tip: () => petTip(pet), note: `Cấp ${numberOf(pet, "level")}`, picture: portraitOf(String(looksOf(pet).iconCode ?? "")) ?? "", quality: "common", count: 1,
-      barred: whyNotFight(pet, level) !== "", choose: () => this.swap(idOf(pet)),
-    }));
+    const level = numberOf(session.self, "level");
+    const why = (pet: Pet): string | undefined => (isFighting(pet) ? "Pet này đang chiến đấu." : !reserves(session.pets).includes(pet) ? "Pet này đã hết tuổi thọ." : whyNotFight(pet, level) || undefined);
     this.aiming = undefined;
     this.arena?.mark([]);
-    this.bar?.offer("pet", choices.length > 0 ? (now ? "Chọn pet vào thay" : "Chọn pet ra trận") : "Không có pet nào khác để ra trận", choices, () => this.ask(actor));
+    this.bar?.ask("pet", this.mine("pet") ? "Chọn pet vào thay" : "Chọn pet ra trận");
+    this.windows.bag.serveFight({ of: "pets", why, pick: (pet) => this.swap(idOf(pet)), away: () => this.back(actor) });
   }
   /** The pet on the field leaves in this round, so it only stands by. The server still waits for a word for it. */
   private swap(pet: number): void {
@@ -375,6 +394,7 @@ export class Fight implements FightEvents {
     }, 1000);
   }
   private rest(): void {
+    this.shut();
     clearInterval(this.timer);
     this.actor = undefined;
     this.aiming = undefined;

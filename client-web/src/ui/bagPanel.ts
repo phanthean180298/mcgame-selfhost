@@ -11,6 +11,7 @@ import { isTreasureMap } from "../game/treasure.ts";
 import { askIn, attempt, choiceInput, countInput, nameInput, secondPassword } from "./ask.ts";
 import { itemRow, number, roads, sales } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
+import { choose, type BagChoice } from "./forFight.ts";
 import { button, panel, slot, tabs } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { petTip } from "./tips.ts";
@@ -47,6 +48,7 @@ export class BagPanel {
   /** What a shop pays for each thing, while one is open. */
   private paid: Sales | undefined;
   private selling = false;
+  private choice: BagChoice | undefined;
   private treasure: import("./treasurePanel.ts").TreasurePanel | undefined;
   private turn = 0;
   private pressed = { id: 0, at: 0 };
@@ -73,6 +75,7 @@ export class BagPanel {
     this.box = originalWindow("Túi đồ", SIZE, () => this.close(), at(row, 15, 40), at(make("div", "well", ...this.grids), 15, 60, 248, 200),
       at(this.petHeads, 15, 263), at(make("div", "well", at(this.petPlaces, 11, 4)), 15, 283, 248, 120), at(this.tools, 18, 406, 242), at(this.money, 14, 446, 252));
     this.box.classList.add("bag");
+    this.box.classList.toggle("in-fight", this.choice !== undefined);
     this.session.thingsChanged.add(this.draw);
     this.session.petsChanged.add(this.draw);
     this.session.selfChanged.add(this.drawMoney);
@@ -88,6 +91,21 @@ export class BagPanel {
     this.session.selfChanged.delete(this.drawMoney);
     dropWindow(this.box);
     this.box = undefined;
+    const { choice } = this;
+    this.choice = undefined;
+    choice?.away();
+  }
+  /** In a fight a press chooses a thing, or a pet, for this turn. Nothing else is done to the bag then. */
+  serveFight(choice: BagChoice): void {
+    this.leaveFight();
+    this.close();
+    this.choice = choice;
+    this.show();
+  }
+  leaveFight(): void {
+    if (!this.choice) return;
+    this.choice = undefined;
+    this.close();
   }
   /** While the shop of a person is open, things are sold instead of used. */
   sell(on: boolean): void {
@@ -107,6 +125,7 @@ export class BagPanel {
   private drawTools(): void {
     this.tools.replaceChildren(...TOOLS.map(([tool, name]) => {
       const press = Object.assign(make("button", tool), { type: "button", title: name, ariaLabel: name, ariaPressed: String(this.tool === tool) } as const);
+      press.disabled = this.choice !== undefined;
       press.addEventListener("click", () => {
         if (tool === "sort") return this.sort();
         if (tool === "repair") return this.tell("Đồ ở đây không hao độ bền nên không cần sửa.");
@@ -156,12 +175,14 @@ export class BagPanel {
     if (!here) { element.tabIndex = chosen ? 0 : -1; if (chosen) element.ariaLabel = "Chuyển vào ô trống này"; return element; }
     element.ariaPressed = String(here.thing.id === this.chosen);
     element.classList.toggle("unwanted", this.selling && this.paid !== undefined && this.paidFor(here.thing) === 0);
-    element.draggable = true;
+    if (this.choice) element.classList.toggle("unwanted", this.choice.of !== "things" || this.choice.why(here.thing) !== undefined);
+    element.draggable = !this.choice;
     element.addEventListener("dragstart", (event) => event.dataTransfer?.setData("text/plain", String(place)));
     return element;
   }
   /** One press shows a thing or puts it away, two quick ones use it as in the original, and sell it at once with Ctrl beside a shop. */
   private press(thing: Owned, { ctrlKey, metaKey }: MouseEvent): void {
+    if (this.choice) return this.choice.of === "things" ? choose(this.choice, thing, this.tell) : this.tell("Hãy chọn một pet ở phần dưới.");
     const { id } = thing;
     const now = performance.now();
     const isSecond = this.pressed.id === id && now - this.pressed.at < TWICE;
@@ -193,11 +214,13 @@ export class BagPanel {
       const pet = all[first + index];
       if (!pet) return slot(first + index < open ? undefined : "locked");
       const place = slot({ name: nameOf(pet), picture: portraitOf(String(looksOf(pet).iconCode ?? "")) ?? "", quality: "common", count: 1 }, () => {
+        if (this.choice) return this.choice.of === "pets" ? choose(this.choice, pet, this.tell) : this.tell("Hãy chọn một vật phẩm ở phần trên.");
         [this.chosen, this.chosenPet] = [0, this.chosenPet === idOf(pet) ? 0 : idOf(pet)];
         this.draw();
       });
       place.classList.add("pet");
       place.classList.toggle("fights", isFighting(pet));
+      if (this.choice) place.classList.toggle("unwanted", this.choice.of !== "pets" || this.choice.why(pet) !== undefined);
       hint(place, () => petTip(pet));
       place.ariaPressed = String(idOf(pet) === this.chosenPet);
       return place;

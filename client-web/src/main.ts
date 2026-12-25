@@ -68,7 +68,9 @@ signInForm(ui, async (user, pass, force) => {
     session.onEvents = (ids) => events.show(ids);
     const talk = new Conversation(session, ui, place.tell);
     session.onShop = (id) => { talk.close(); shop.open(id); };
-    const fight = new Fight(session, scene, ui, place.tell);
+    const pets = new PetPanel(session, ui, () => bag.show(), place.tell);
+    const skills = new SkillPanel(session, ui, place.tell);
+    const fight = new Fight(session, scene, ui, place.tell, { bag, skills, pets });
     await session.enter(hero, scene, fight, talk);
     const map = new MapPanel(scene, ui, place.tell);
     place.onMap = () => map.toggle();
@@ -78,8 +80,6 @@ signInForm(ui, async (user, pass, force) => {
     const help = new HelpPanel(ui, place.tell);
     showMapBar(ui, session, { world: () => map.toggle(), shop: () => shop.toggleBig(), rank: () => rank.toggle(), gear: () => settings.toggle(), howto: () => plays.toggle(), help: () => help.toggle() }, place.tell);
     const quests = new QuestPanel(session, scene, ui, place.tell);
-    const pets = new PetPanel(session, ui, () => bag.show(), place.tell);
-    const skills = new SkillPanel(session, ui, place.tell);
     const person = new HeroPanel(session, ui, hero.portrait, place.tell);
     const group = new GroupPanel(party, scene, ui, place.tell);
     const guild = new GuildPanel(new Guilds(session, { tell: place.tell, ask: (...question) => askBox(ui, ...question) }), session, (done) => scene.pick(done), ui, place.tell);

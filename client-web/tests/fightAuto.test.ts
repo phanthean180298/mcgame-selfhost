@@ -5,7 +5,7 @@ const kept = new Map<string, string>();
 vi.stubGlobal("localStorage", { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value) });
 vi.stubGlobal("window", globalThis);
 vi.stubGlobal("fetch", () => Promise.resolve({ ok: true, json: () => Promise.resolve({}) }));
-vi.mock("../src/ui/battle.ts", () => ({ askRevive: () => undefined, BattleBar: class { setAuto(): void {} turn(): void {} time(): void {} rest(): void {} remove(): void {} look(): void {} } }));
+vi.mock("../src/ui/battle.ts", () => ({ askRevive: () => undefined, BattleBar: class { setAuto(): void {} turn(): void {} time(): void {} rest(): void {} remove(): void {} look(): void {} ask(): void {} } }));
 vi.mock("../src/ui/data.ts", () => ({ potions: () => Promise.resolve({}), number: new Intl.NumberFormat("vi-VN") }));
 vi.mock("../src/ui/itemView.ts", () => ({ see: () => Promise.reject(new Error("none")) }));
 vi.mock("../src/world/look.ts", () => ({ portraitOf: () => "" }));
@@ -13,12 +13,14 @@ const { Fight } = await import("../src/fight.ts");
 
 const fighter = (place: number, kind: Fighter["kind"], id: string): Fighter => ({ place, kind, id, owner: "7", name: id, hp: 10, hpMax: 10, mp: 0, mpMax: 0 }) as Fighter;
 const opening = { fighters: [fighter(15, "hero", "7"), fighter(10, "pet", "9"), fighter(5, "creature", "55")], guest: false, sneak: 0 };
+const window = { serveFight: () => undefined, leaveFight: () => undefined };
+const windows = { bag: window, skills: window, pets: window };
 const round = (ended = false): Script => ({ rounds: [], ended });
 function game() {
   const sent: (readonly Order[])[] = [];
   const session = { me: "7", pet: 9, pets: new Map(), learned: [], petLearned: [], things: new Map(), self: { level: 5 }, order: (orders: readonly Order[]) => { sent.push(orders); return Promise.resolve(); }, endFight: () => Promise.resolve({ won: true, exp: 0, money: 0, things: 0 }) };
   const scene = { aboutOf: () => undefined, closeArena: () => undefined, openArena: ({ fighters }: typeof opening) => ({ standing: fighters.map((about) => ({ about, alive: true })), idle: true, settle: () => undefined, say: () => undefined, mark: () => undefined, run: () => Promise.resolve(), powerOf: () => ({ mp: 0, sp: 0 }), lifeOf: () => 10 }) };
-  return { fight: new Fight(session as never, scene as never, {} as never, () => undefined), sent };
+  return { fight: new Fight(session as never, scene as never, {} as never, () => undefined, windows), sent };
 }
 beforeEach(() => { kept.clear(); vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
@@ -45,4 +47,21 @@ test("a run of the automatic player leaves the choice of the player alone", () =
   const { fight } = game();
   fight.setAuto(true, false);
   expect([fight.auto, game().fight.auto]).toEqual([true, false]);
+});
+test("the skill window chooses for the turn, is refused what is missing, and gives the plain blow back when closed", async () => {
+  const { fight, sent } = game();
+  let choice: { why(id: number): string | undefined; pick(id: number): void; away(): void } | undefined;
+  let shut = 0;
+  const skills = { serveFight: (one: never) => { choice = one; }, leaveFight: () => { shut += 1; } };
+  Object.assign(fight as object, { windows: { ...windows, skills }, words: { skills: { 3: ["Tự hồi", "", 1, 1, 0, 0, 5], 4: ["Lửa", "", 1, 1, 50, 0, 5] }, states: {}, effects: {} } });
+  Object.assign((fight as unknown as { session: object }).session, { learned: [{ id: 3, level: 1 }, { id: 4, level: 1 }] });
+  fight.start(opening);
+  (fight as unknown as { command(name: string): void }).command("skill");
+  expect([choice!.why(3), choice!.why(4), choice!.why(9)]).toEqual([undefined, "Không đủ mana.", "Kỹ năng này không dùng được trong trận."]);
+  const before = shut;
+  choice!.pick(3);
+  expect(shut).toBeGreaterThan(before);
+  expect(sent.length).toBe(0);
+  (fight as unknown as { command(name: string): void }).command("defend");
+  expect(sent[0]?.map(({ id }) => id)).toEqual([3, -1]);
 });

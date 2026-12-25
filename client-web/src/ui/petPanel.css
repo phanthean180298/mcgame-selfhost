@@ -34,3 +34,4 @@
 .pet-gear .slot span, .worn-at .slot span { display: grid; place-items: center; height: 100%; color: #b7dbe0; font: 700 9px/1.05 "Nunito", sans-serif; }
 .choices-of { display: grid; gap: 10px; }
 .pet-learning .plate .slot { flex: none; width: 32px; height: 32px; }
+.pet-learning .plate.barred { filter: grayscale(1) brightness(0.75); }
