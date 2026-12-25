@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	appitem "mcgame-server/internal/application/item"
 	appskill "mcgame-server/internal/application/skill"
 	domainitem "mcgame-server/internal/domain/item"
 	"mcgame-server/internal/gamedata/models"
@@ -29,7 +30,7 @@ type lifeSkillRequirement struct {
 
 type lifeSkillIngredientSelection struct {
 	requirement lifeSkillRequirement
-	itemID      int64
+	item        *domainitem.Item
 }
 
 func (h *Handler) InitLearnedSkill(ctx *rtmp.RPCContext, _ []interface{}) (interface{}, error) {
@@ -96,31 +97,27 @@ func (h *Handler) craftLifeSkillRecipe(ctx *rtmp.RPCContext, args []interface{},
 		return nil, nil
 	}
 
-	consumedItems, err := h.consumeLifeSkillIngredients(ctx, characterID, selections)
+	gains, err := h.lifeSkillGains(recipeTemplate, selections)
 	if err != nil {
 		h.sendLifeSkillCraftError(ctx, err)
 		return nil, nil
 	}
-
-	addedItems, err := h.addLifeSkillRewards(ctx, characterID, recipeTemplate, consumedItems)
+	spends := make([]appitem.CraftSpend, 0, len(selections))
+	for _, selection := range selections {
+		spends = append(spends, appitem.CraftSpend{ItemID: selection.item.ID, Count: selection.requirement.requiredNum})
+	}
+	outcome, err := h.itemService.ExchangeForCraft(ctx.Context, characterID, spends, gains)
 	if err != nil {
 		h.sendLifeSkillCraftError(ctx, err)
 		return nil, nil
 	}
+	h.sendCraftOutcome(ctx, outcome)
 
 	updatedChar, _, err := h.skillService.AddLifeSkillMastery(ctx.Context, characterID, expectedSkillType, lifeSkillCraftMasteryGain)
 	if err != nil {
-		h.sendLifeSkillCraftError(ctx, err)
-		return nil, nil
-	}
-
-	for _, consumed := range consumedItems {
-		h.sendLifeSkillConsumedItemCallback(ctx, characterID, consumed)
-	}
-	for _, added := range addedItems {
-		if added != nil {
-			_ = ctx.Connection.SendCallback("onAddCharactorSlot", added.ToDTO())
-		}
+		h.logger.Error("Life skill craft: mastery not added",
+			zap.Int64("character_id", characterID),
+			zap.Error(err))
 	}
 
 	if updatedChar == nil {
@@ -164,111 +161,33 @@ func (h *Handler) buildLifeSkillSelections(ctx *rtmp.RPCContext, characterID int
 
 		selections = append(selections, lifeSkillIngredientSelection{
 			requirement: requirement,
-			itemID:      itemID,
+			item:        item,
 		})
 	}
 
 	return selections, nil
 }
 
-func (h *Handler) consumeLifeSkillIngredients(ctx *rtmp.RPCContext, characterID int64, selections []lifeSkillIngredientSelection) ([]*domainitem.Item, error) {
-	requiredByItemID := map[int64]int{}
-	order := make([]int64, 0, len(selections))
+func (h *Handler) lifeSkillGains(recipeTemplate *models.SkillTemplate, selections []lifeSkillIngredientSelection) ([]appitem.CraftGain, error) {
+	isBound := false
 	for _, selection := range selections {
-		if _, seen := requiredByItemID[selection.itemID]; !seen {
-			order = append(order, selection.itemID)
-		}
-		requiredByItemID[selection.itemID] += selection.requirement.requiredNum
+		isBound = isBound || selection.item.IsBound
 	}
 
-	consumedItems := make([]*domainitem.Item, 0, len(order))
-	for _, itemID := range order {
-		item, err := h.itemService.GetItemByID(ctx.Context, characterID, itemID)
-		if err != nil {
-			return nil, err
+	var gains []appitem.CraftGain
+	for _, rewardID := range []int{int(recipeTemplate.UseItemID), int(recipeTemplate.UseItemType)} {
+		if rewardID <= 0 {
+			continue
 		}
-		if item == nil || item.CharacterID != characterID {
-			return nil, pkgerrors.ErrItemNotFound
-		}
-		if item.StackCount < requiredByItemID[itemID] {
-			return nil, pkgerrors.ErrInvalidInput
-		}
-
-		oldSID := item.CalculateSID()
-		updatedItem, deleted, err := h.itemService.ConsumeItemStack(ctx.Context, characterID, itemID, requiredByItemID[itemID])
-		if err != nil {
-			return nil, err
-		}
-
-		if updatedItem == nil {
-			updatedItem = item
-		}
-		updatedItem.Properties["lifeSkillOldSID"] = oldSID
-		if deleted {
-			updatedItem.Properties["lifeSkillDeleted"] = true
-		}
-		consumedItems = append(consumedItems, updatedItem)
-	}
-
-	return consumedItems, nil
-}
-
-func (h *Handler) addLifeSkillRewards(ctx *rtmp.RPCContext, characterID int64, recipeTemplate *models.SkillTemplate, consumedItems []*domainitem.Item) ([]*domainitem.Item, error) {
-	rewardTemplateIDs := make([]int, 0, 2)
-	if rewardID := int(math.Trunc(recipeTemplate.UseItemID)); rewardID > 0 {
-		rewardTemplateIDs = append(rewardTemplateIDs, rewardID)
-	}
-	if rewardID := int(math.Trunc(recipeTemplate.UseItemType)); rewardID > 0 {
-		rewardTemplateIDs = append(rewardTemplateIDs, rewardID)
-	}
-
-	shouldBind := false
-	for _, item := range consumedItems {
-		if item != nil && item.IsBound {
-			shouldBind = true
-			break
-		}
-	}
-
-	addedItems := make([]*domainitem.Item, 0, len(rewardTemplateIDs))
-	for _, templateID := range rewardTemplateIDs {
-		rewardTemplate := h.gameData.GetItem(templateID)
+		rewardTemplate := h.gameData.GetItem(rewardID)
 		if rewardTemplate == nil {
 			return nil, pkgerrors.ErrNotFound
 		}
-
-		addedItem, err := h.itemService.AddItemWithBind(ctx.Context, characterID, templateID, lifeSkillRewardItemType(rewardTemplate), 1, shouldBind)
-		if err != nil {
-			return nil, err
-		}
-		addedItems = append(addedItems, addedItem)
+		gains = append(gains, appitem.CraftGain{
+			TemplateID: rewardID, ItemType: lifeSkillRewardItemType(rewardTemplate), Count: 1, IsBound: isBound,
+		})
 	}
-
-	return addedItems, nil
-}
-
-func (h *Handler) sendLifeSkillConsumedItemCallback(ctx *rtmp.RPCContext, characterID int64, item *domainitem.Item) {
-	if ctx == nil || ctx.Connection == nil || item == nil {
-		return
-	}
-
-	oldSID, _ := item.Properties["lifeSkillOldSID"].(int)
-	if oldSID <= 0 {
-		oldSID = item.CalculateSID()
-	}
-
-	if deleted, _ := item.Properties["lifeSkillDeleted"].(bool); deleted {
-		_ = ctx.Connection.SendCallback("onDelCharactorSlot", float64(item.ID), float64(oldSID))
-		return
-	}
-
-	refetchedItem, err := h.itemService.GetItemByID(ctx.Context, characterID, item.ID)
-	if err != nil || refetchedItem == nil {
-		_ = ctx.Connection.SendCallback("onDelCharactorSlot", float64(item.ID), float64(oldSID))
-		return
-	}
-
-	_ = ctx.Connection.SendCallback("onAddCharactorSlot", refetchedItem.ToDTO())
+	return gains, nil
 }
 
 func (h *Handler) lifeSkillRequirementsForRecipe(recipeTemplate *models.SkillTemplate) ([]lifeSkillRequirement, error) {
@@ -294,7 +213,7 @@ func (h *Handler) lifeSkillRequirementsForRecipe(recipeTemplate *models.SkillTem
 
 	for _, requirement := range requirements {
 		if requirement.templateID <= 0 || requirement.requiredNum <= 0 {
-			return nil, pkgerrors.ErrInvalidInput
+			return nil, pkgerrors.ErrNotFound
 		}
 	}
 
@@ -355,6 +274,10 @@ func (h *Handler) sendLifeSkillCraftError(ctx *rtmp.RPCContext, err error) {
 
 	message := "Không thể thực hiện kỹ năng sống"
 	switch {
+	case pkgerrors.Is(err, pkgerrors.ErrInventoryFull):
+		message = "Túi đồ đã đầy!"
+	case pkgerrors.Is(err, pkgerrors.ErrInvalidInput):
+		message = "Thiếu nguyên liệu"
 	case pkgerrors.Is(err, pkgerrors.ErrItemNotFound):
 		message = "Thiếu nguyên liệu"
 	case pkgerrors.Is(err, pkgerrors.ErrNotFound):
