@@ -1,6 +1,6 @@
 # Thần thú: các chỉ số bản gốc để trống
 
-Rà ngày 25/12/2026 trên bảng `data.*` (136 dòng thần thú, khoảng 1.320 dòng kĩ năng có ghi loài pet, 572 món trang bị pet, 250 bộ), đối chiếu với client gốc và code máy chủ. Chỉ đọc dữ liệu, không thử trong game.
+Rà ngày 25/12/2026 trên bảng `data.*` (136 dòng thần thú, khoảng 1.320 dòng kĩ năng có ghi loài pet, 572 món trang bị pet, 250 bộ), đối chiếu với client gốc và code máy chủ. Chỉ đọc dữ liệu, không thử trong game. Số đề xuất chờ Phan duyệt: `divine-pet-proposed-stats.md`.
 
 - **Trống** nghĩa là bảng, mô tả kĩ năng và client đều không có số. Kết luận này chỉ dựa trên các nguồn đang có trong repo.
 - 136 dòng gồm 83 dòng là pet (cả bản tiến hóa) và 53 dòng là quái hoặc hộ vệ thần điện (1327-1362, 1482, 2078-2113).
@@ -16,18 +16,18 @@ Rà ngày 25/12/2026 trên bảng `data.*` (136 dòng thần thú, khoảng 1.32
 | Năng Lượng Oanh Tạc (4017, 4023, 4024, 5101-5106) | Công Chúa Ác Ma | sức đánh ("cực lớn") ở 9 dòng | đánh 100% công |
 | Ác Ma Chi Kích, Tình Yêu Ngụy Kế, Lời Ngọt Ngào (3307-3323) | Ác Ma Quấy Phá, Thiên Sứ Mít Ướt | sức đánh | đánh 100% công |
 | Mũi Tên Cupid (3309, 3315, 3316) | Thiên Sứ Mít Ướt | sức đánh | đánh 100% công, trạng thái vẫn chạy |
-| Hào Quang Ái Thần (3310, 3317, 3318) | Thiên Sứ Mít Ướt | lượng hồi máu | dùng được nhưng không hồi máu |
+| Hào Quang Ái Thần (3310, 3317, 3318) | Thiên Sứ Mít Ướt | lượng hồi máu | hồi 100% lực trị liệu |
 | Huyết Mê (4042-4044) | Kim Hổ | tỉ lệ và lượng hồi | đóng |
 | Sinh Mệnh Luân Hồi (6932-6934) | Burin | lúc nào kích hoạt (hai mô tả khác nhau) | đóng |
 | Truyền Nhân Naga (5947-5949) | Kỳ Kỳ | thời gian của ba trạng thái | đóng |
 | Nhật Tiến Đấu Kim (6959-6961) | Jery | lượng | đóng |
-| Di Hình Hoán Vị (6751-6753) | Đại Thánh Chí Tôn | tỉ lệ giải trạng thái, mức kháng | đóng |
 | Thần Hộ Thân (6845-6847) | Moltres | tỉ lệ | đóng |
-| Sức Mạnh Phán Quyết (7047-7049, 7054-7056) | Lôi Lân Ảnh | mô tả không đủ rõ để tính | đóng |
+| Đầu Đào Báo Lý (6839-6841, 6851-6856), phần tăng trạng thái có lợi | Moltres | tỉ lệ và trạng thái nào | chỉ hồi máu |
+| Tàn Tâm (6891-6899) | Võ Sĩ Shiba | sức đánh và mức tăng mỗi tầng Khắc Ấn | đánh 100% công, không tính tầng |
 | Chiến Đấu Máu Lửa (702049), phần phản đòn | Bạch Hổ Cuồng Nộ | lượng phản đòn | chỉ chạy phần tăng công |
 | Trảm Linh (6903-6911) | Võ Sĩ Shiba | sát thương cố định theo cấp | không gây sát thương |
 | Tiếng Sét Phẫn Nộ (5417), Điện Từ Cực Mạnh (5461) | Nấm Điện | sức đánh, tỉ lệ trạng thái | đánh 100% công |
-| Nạp Năng Lượng Điện (5464) | Nấm Điện | lượng hồi máu | dùng được nhưng không hồi máu |
+| Nạp Năng Lượng Điện (5464) | Nấm Điện | lượng hồi máu | hồi 100% lực trị liệu |
 
 ### Kĩ năng không nằm trong danh sách khởi đầu của thần thú nào
 
@@ -67,6 +67,9 @@ Rà ngày 25/12/2026 trên bảng `data.*` (136 dòng thần thú, khoảng 1.32
 
 - **Kích Thích Tiềm Năng** (3744-3755, đủ 4 loại x 3 cấp): "hệ số phẩm chất" gồm phẩm chất cơ bản cộng phẩm chất cường hóa, tức `growRate + growRateAdd` (`Language.as:1702`, `PetManagerPanel.as:4215`). Đã có code (`internal/domain/pet/growth_passives.go`), chưa thử trong game. Cấp 2 và 3 của loại Ngưng Tụ ghi HP 220 và 290 không kèm "x hệ số phẩm chất"; máy chủ vẫn nhân như cấp 1, vì nếu không cấp cao lại cho ít HP hơn. Đây là suy luận.
 - **Cân Bằng Chi Thược** (3763, 3771, 3772): mỗi điểm tinh thần tăng 0,05 / 0,1 / 0,15% công ma pháp. "Tinh thần" nhiều khả năng là chỉ số Thần của client; đây là suy luận từ tên. Đã có code cùng file, chưa thử trong game.
+
+- **Di Hình Hoán Vị** (6751-6753): số ở kĩ năng đi kèm 6754-6756, giải trạng thái 20 / 30 / 40%, kháng +80 / 120 / 150 trong 1 lượt. Chưa có code.
+- **Sức Mạnh Phán Quyết** (7047-7049): 110 / 130 / 150% gây Trào Phúng, 2 lượt. Chưa có code.
 
 ## 3. Có số trong chữ, bộ đọc kĩ năng chưa dùng
 

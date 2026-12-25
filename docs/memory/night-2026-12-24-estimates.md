@@ -93,7 +93,7 @@ Giờ, cấp tối thiểu và cách chơi lấy từ lời hướng dẫn trong
 
 ## Kỹ năng bị động của pet: còn đóng vì thiếu số liệu gốc
 
-Danh sách đầy đủ của hệ thống thần thú: `divine-pet-blank-stats.md`.
+Danh sách đầy đủ của hệ thống thần thú: `divine-pet-blank-stats.md`. Số đề xuất chờ duyệt: `divine-pet-proposed-stats.md`. Di Hình Hoán Vị và Sức Mạnh Phán Quyết thật ra có số gốc, chỉ chưa có code.
 
 Suy luận: Cân Bằng Chi Thược đọc "tinh thần" là chỉ số Thần; HP cấp 2 và 3 của Kích Thích Tiềm Năng - Ngưng Tụ cũng nhân hệ số phẩm chất như cấp 1.
 
