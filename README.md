@@ -68,7 +68,7 @@ make game up
 make client
 ```
 
-Then open <http://127.0.0.1:5191>. The first run packs the pictures from `frontend/` and builds the client; packing also uses tools in `client-demo/`, which are kept on the owner's machine only. After a change in the client run `pnpm build` in `client-web/`.
+Then open <http://127.0.0.1:5191>. The first run packs the pictures from `frontend/` and builds the client; packing also uses tools in `client-demo/`, which are kept on the owner's machine only. After a commit in the client run `make client-build`; it builds the committed files only.
 
 #### The old Flash client
 

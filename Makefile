@@ -1,6 +1,6 @@
 # MCGame Server Makefile
 
-.PHONY: client loadtest-up loadtest-down all protocol build check test test-verbose test-coverage test-race clean run help game
+.PHONY: client client-build loadtest-up loadtest-down all protocol build check test test-verbose test-coverage test-race clean run help game
 
 # Go parameters
 GOCMD=go
@@ -107,9 +107,18 @@ CLIENT_FILES=$(HOME)/Library/Caches/mcgame-client-web
 client: ## The game in the browser (client-web), against the running stack: make client
 	@[ -d client-web/node_modules ] || (cd client-web && pnpm install)
 	@[ -d "$(CLIENT_FILES)/public/art" ] || (cd client-web && pnpm pictures)
-	@[ -f "$(CLIENT_FILES)/dist/index.html" ] || (cd client-web && pnpm build)
+	@[ -f "$(CLIENT_FILES)/dist/index.html" ] || $(MAKE) -s client-build
 	@curl -s -o /dev/null $(CLIENT_URL) || (cd client-web && nohup ./node_modules/.bin/vite preview >"$(CLIENT_FILES)/preview.log" 2>&1 &)
-	@echo "Open $(CLIENT_URL) (after a change: cd client-web && pnpm build)"
+	@echo "Open $(CLIENT_URL) (after a commit: make client-build)"
+
+# Every commit is unpacked once into a folder of its own outside the project.
+CLIENT_COMMIT=$(shell git rev-parse --short HEAD)
+CLIENT_SOURCE=$(CLIENT_FILES)/source/$(CLIENT_COMMIT)
+client-build: ## Build client-web from the last commit, so unfinished files in the folder stay out
+	@[ -d "$(CLIENT_SOURCE)" ] || (mkdir -p "$(CLIENT_SOURCE)" && git archive $(CLIENT_COMMIT) client-web | tar -x -C "$(CLIENT_SOURCE)" && \
+		ln -s "$(CURDIR)/client-demo" "$(CLIENT_SOURCE)/client-demo" && ln -s "$(CURDIR)/client-web/node_modules" "$(CLIENT_SOURCE)/client-web/node_modules")
+	@cd "$(CLIENT_SOURCE)/client-web" && ./node_modules/.bin/tsc --noEmit && ./node_modules/.bin/vite build --logLevel error
+	@echo "Built $(CLIENT_COMMIT)"
 
 ## Stack: one compose file (docker/docker-compose.yml) for dev and prod
 # Usage: make game <setup|up|db|down|reset|owner|backup|verify|restore|pitr-verify|pitr-restore>
