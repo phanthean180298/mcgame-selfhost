@@ -3,7 +3,6 @@ import { NextRequest, NextResponse } from "next/server"
 import { API_MESSAGES } from "@/constants/api-messages"
 import { HTTP_STATUS } from "@/constants/http-status"
 import { type AdminSession } from "@/lib/admin-auth"
-import { ADMIN_SERVER_ENDPOINTS } from "@/lib/api/endpoints"
 import { jsonError, resolveErrorMessage } from "@/lib/api/response"
 
 const adminServerBaseURLVariables = [
@@ -160,36 +159,6 @@ export async function fetchAdminServerJSON<T>(
     }
 
     return payload as T
-}
-
-export async function verifyAdminCredentials(
-    session: AdminSession
-): Promise<Response> {
-    const upstreamURL = await getUpstreamURL(ADMIN_SERVER_ENDPOINTS.auth)
-    if (!upstreamURL) {
-        return jsonError({
-            code: "admin_server_unavailable",
-            message: API_MESSAGES.admin.adminServerEnvRequired,
-            status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-        })
-    }
-
-    try {
-        return await fetch(upstreamURL, {
-            method: "POST",
-            headers: buildAdminHeaders(session),
-            cache: "no-store",
-        })
-    } catch (error) {
-        return jsonError({
-            code: "admin_server_unavailable",
-            message: resolveErrorMessage(
-                error,
-                API_MESSAGES.admin.failedToReachAdminServer
-            ),
-            status: HTTP_STATUS.BAD_GATEWAY,
-        })
-    }
 }
 
 export async function proxyAdminServerRequest(

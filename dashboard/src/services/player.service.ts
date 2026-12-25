@@ -4,8 +4,7 @@
 
 import { confirmWithReason } from "@/lib/admin/reason-prompt"
 
-import { fetchAPI, buildQueryString } from "./api"
-import { AdminPlayerListResponse, Player } from "@/types"
+import { fetchAPI } from "./api"
 import { DASHBOARD_API_ENDPOINTS } from "@/lib/api/endpoints"
 
 export type SendPlayerItemPayload = {
@@ -81,82 +80,6 @@ export type SendPlayerItemResult = {
 }
 
 export const playerService = {
-    async getAll(
-        params?: { search?: string; limit?: number },
-        options?: RequestInit
-    ) {
-        const queryString = params ? buildQueryString(params) : ""
-        return fetchAPI<AdminPlayerListResponse>(
-            `${DASHBOARD_API_ENDPOINTS.adminPlayers}${queryString ? `?${queryString}` : ""}`,
-            options
-        )
-    },
-
-    async getById(id: string) {
-        return fetchAPI<Player>(DASHBOARD_API_ENDPOINTS.playerByID(id))
-    },
-
-    async getInventory(playerId: string) {
-        return fetchAPI<Player["inventory"]>(
-            DASHBOARD_API_ENDPOINTS.playerInventory(playerId)
-        )
-    },
-
-    async getCurrency(playerId: string) {
-        return fetchAPI<Player["currency"]>(
-            DASHBOARD_API_ENDPOINTS.playerCurrency(playerId)
-        )
-    },
-
-    async getLoginHistory(playerId: string) {
-        return fetchAPI<Player["loginHistory"]>(
-            DASHBOARD_API_ENDPOINTS.playerLoginHistory(playerId)
-        )
-    },
-
-    async ban(playerId: string, reason: string, duration?: number) {
-        return fetchAPI<void>(DASHBOARD_API_ENDPOINTS.playerBan(playerId), {
-            method: "POST",
-            body: JSON.stringify({ reason, duration }),
-        })
-    },
-
-    async unban(playerId: string) {
-        return fetchAPI<void>(DASHBOARD_API_ENDPOINTS.playerUnban(playerId), {
-            method: "POST",
-        })
-    },
-
-    async mute(playerId: string, duration: number) {
-        return fetchAPI<void>(DASHBOARD_API_ENDPOINTS.playerMute(playerId), {
-            method: "POST",
-            body: JSON.stringify({ duration }),
-        })
-    },
-
-    async kick(playerId: string) {
-        return fetchAPI<void>(DASHBOARD_API_ENDPOINTS.playerKick(playerId), {
-            method: "POST",
-        })
-    },
-
-    async compensate(
-        playerId: string,
-        reward: {
-            currency?: string
-            amount?: number
-            items?: Array<{ itemId: string; quantity: number }>
-        }
-    ) {
-        return fetchAPI<void>(
-            DASHBOARD_API_ENDPOINTS.playerCompensate(playerId),
-            {
-                method: "POST",
-                body: JSON.stringify(reward),
-            }
-        )
-    },
-
     async sendItem(payload: SendPlayerItemPayload) {
         const reason = await confirmWithReason("send_item")
         return fetchAPI<SendPlayerItemResult>(

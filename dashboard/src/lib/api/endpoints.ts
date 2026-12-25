@@ -31,8 +31,6 @@ function joinPathSegments(...segments: Array<string | number>): string {
 }
 
 export const DASHBOARD_API_ENDPOINTS = {
-    adminChat: "/admin/chat",
-    adminPlayers: "/admin/players",
     adminSession: "/admin/session",
     creatures: "/creatures",
     dressPanelCatalog: "/dress-panel/catalog",
@@ -64,24 +62,6 @@ export const DASHBOARD_API_ENDPOINTS = {
         ...pathSegments: Array<string | number>
     ) => joinPathSegments("map", mapId, "tiles", ...pathSegments),
     players: "/players",
-    playerByID: (playerId: string | number) =>
-        joinPathSegments("players", playerId),
-    playerInventory: (playerId: string | number) =>
-        joinPathSegments("players", playerId, "inventory"),
-    playerCurrency: (playerId: string | number) =>
-        joinPathSegments("players", playerId, "currency"),
-    playerLoginHistory: (playerId: string | number) =>
-        joinPathSegments("players", playerId, "login-history"),
-    playerBan: (playerId: string | number) =>
-        joinPathSegments("players", playerId, "ban"),
-    playerUnban: (playerId: string | number) =>
-        joinPathSegments("players", playerId, "unban"),
-    playerMute: (playerId: string | number) =>
-        joinPathSegments("players", playerId, "mute"),
-    playerKick: (playerId: string | number) =>
-        joinPathSegments("players", playerId, "kick"),
-    playerCompensate: (playerId: string | number) =>
-        joinPathSegments("players", playerId, "compensate"),
     playerSendItem: "/players/send-item",
     playerHistory: (playerId: string | number) =>
         joinPathSegments("players", playerId, "history"),
@@ -90,20 +70,7 @@ export const DASHBOARD_API_ENDPOINTS = {
     mails: "/mails",
     support: "/support",
     economyReport: (day: string) => `/economy/report?day=${day}`,
-    events: "/events",
-    eventByID: (eventId: string | number) =>
-        joinPathSegments("events", eventId),
-    eventToggle: (eventId: string | number) =>
-        joinPathSegments("events", eventId, "toggle"),
-    servers: "/servers",
-    serverByID: (serverId: string | number) =>
-        joinPathSegments("servers", serverId),
-    serverStats: "/servers/stats",
-    serverRestart: (serverId: string | number) =>
-        joinPathSegments("servers", serverId, "restart"),
-    serverMaintenance: (serverId: string | number) =>
-        joinPathSegments("servers", serverId, "maintenance"),
-    serverBroadcast: "/servers/broadcast",
+    gmLog: "/gm-log",
     lines: "/lines",
     lineByID: (id: number) => joinPathSegments("lines", id),
     gameConfigServer: "/game-config/server",
@@ -112,9 +79,6 @@ export const DASHBOARD_API_ENDPOINTS = {
 } as const
 
 export const ADMIN_SERVER_ENDPOINTS = {
-    auth: "/api/admin/auth",
-    chat: "/api/admin/chat",
-    players: "/api/admin/players",
     playerSessions: "/api/admin/players/sessions",
     playerSendItem: "/api/admin/players/send-item",
     playerAction: "/api/admin/players/action",

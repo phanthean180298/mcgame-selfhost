@@ -11,6 +11,14 @@
 - The Go admin server (`internal/infrastructure/adminhttp/auth.go`) needs the secret on every path except `/health` and refuses to start when it is shorter than 16 characters. `make game setup` generates it.
 - Tests: `pnpm test` (Node 22.18 or newer).
 
+## Menu, addresses and admin log (2026-12-25)
+
+- `src/constants/navigation.ts` is the one list of pages: the menu and the title of each page come from it. New pages go there, with Vietnamese text, and get an icon in `sidebar.tsx`.
+- `test/endpoints.test.ts` fails when an address in `endpoints.ts` has no `route.ts`, when a game server address is not in `adminhttp/server.go`, or when a menu entry has no page.
+- Removed because they only showed a success message: the pages events, server and actions, the sample notifications and the dead search box in the header. Announcing to the whole server never worked (`/api/admin/chat` has no handler in Go); prompt 7 of `docs/plans/2026-12-25_02_ADMIN_DASHBOARD_PROMPTS.md` builds it.
+- `/dashboard/gm-log` reads `player.gm_action_log` (operator role, read only): filter by actor, action, character and day, 50 rows at a time.
+- Tests need Node 22.18 or newer; the types are checked by the image build.
+
 ## Admin Send Item (Rewritten)
 
 API endpoint: `POST /api/admin/players/send-item` on gameserver admin HTTP layer. Targets mcgame tables `player.characters`, `player.character_items`, `data.data_tbl_equipt_template`, `data.data_tbl_item_template`.

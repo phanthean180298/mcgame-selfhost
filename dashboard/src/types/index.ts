@@ -73,43 +73,6 @@ export type AdminPlayerListResponse = z.infer<
     typeof AdminPlayerListResponseSchema
 >
 
-// Server Schemas
-export const ServerSchema = z.object({
-    id: z.string(),
-    name: z.string(),
-    status: z.enum(["online", "offline", "maintenance"]),
-    players: z.number(),
-    maxPlayers: z.number(),
-    uptime: z.string(),
-    cpu: z.number(),
-    memory: z.number(),
-    lastRestart: z.string(),
-})
-
-export type Server = z.infer<typeof ServerSchema>
-
-// Event Schemas
-export const EventSchema = z.object({
-    id: z.string(),
-    name: z.string(),
-    description: z.string(),
-    type: z.enum(["exp_boost", "drop_rate", "special", "holiday"]),
-    active: z.boolean(),
-    startTime: z.string(),
-    endTime: z.string(),
-    schedule: z.array(
-        z.object({
-            dayOfWeek: z.number(),
-            startHour: z.number(),
-            endHour: z.number(),
-            expMultiplier: z.number().optional(),
-            dropMultiplier: z.number().optional(),
-        })
-    ),
-})
-
-export type GameEvent = z.infer<typeof EventSchema>
-
 // Transaction Schemas
 export const TransactionSchema = z.object({
     id: z.string(),
@@ -201,54 +164,6 @@ export const ItemSchema = z.object({
 })
 
 export type Item = z.infer<typeof ItemSchema>
-
-// GM Action Schemas
-export const GMActionSchema = z.object({
-    type: z.enum(["ban", "unban", "mute", "kick", "compensate"]),
-    targetPlayerId: z.string(),
-    reason: z.string(),
-    duration: z.number().optional(), // in minutes
-    compensation: z
-        .object({
-            currency: z.enum(["gold", "gems", "coins"]).optional(),
-            amount: z.number().optional(),
-            items: z
-                .array(
-                    z.object({
-                        itemId: z.string(),
-                        quantity: z.number(),
-                    })
-                )
-                .optional(),
-        })
-        .optional(),
-})
-
-export type GMAction = z.infer<typeof GMActionSchema>
-
-export const RecentGMActionSchema = z.object({
-    id: z.string(),
-    type: z.enum(["ban", "unban", "mute", "kick", "compensate"]),
-    target: z.string(),
-    reason: z.string(),
-    time: z.string(),
-    admin: z.string(),
-})
-
-export type RecentGMAction = z.infer<typeof RecentGMActionSchema>
-
-export const ActionHistorySchema = z.object({
-    id: z.string(),
-    type: z.enum(["ban", "unban", "mute", "kick", "compensate"]),
-    target: z.string(),
-    reason: z.string(),
-    duration: z.string(),
-    time: z.string(),
-    admin: z.string(),
-    status: z.enum(["active", "expired", "completed"]),
-})
-
-export type ActionHistory = z.infer<typeof ActionHistorySchema>
 
 // Dashboard Stats
 export const DashboardStatsSchema = z.object({

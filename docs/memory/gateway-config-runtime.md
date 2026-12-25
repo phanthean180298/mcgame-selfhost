@@ -83,7 +83,7 @@ Mode is set with `MCGAME_GATEWAY_MODE` (`monolith` or `line`); the line id with 
 - Auto-spawning line workers is out of scope. Creating a row in the dashboard does NOT start a process — the operator launches a separate `line`-mode container against the same DB.
 - Auto-kicking players when a line flips to `offline` / `maintenance` is also out of scope. Use the existing dashboard kick action.
 - Per-line heartbeat / liveness badge: not implemented. The status column is operator-driven, not derived from process health.
-- The `dashboard/server/` page predates this work; its maintenance toggle is still cosmetic. Folding it into `server_settings.maintenance_mode` is a small follow-up — the table and Go-side reader already exist.
+- The old `dashboard/server/` page, whose maintenance toggle did nothing, was removed on 2026-12-25. The working toggle is on `/dashboard`.
 
 ## Verification entry points
 

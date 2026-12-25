@@ -1,0 +1,131 @@
+/** Pages of the dashboard. The menu and the page titles both come from here. No imports, so tests can load it. */
+
+export type NavItem = {
+    title: string
+    description: string
+    href: string
+}
+
+export type NavGroup = {
+    title: string
+    items: readonly NavItem[]
+}
+
+export const NAV_GROUPS: readonly NavGroup[] = [
+    {
+        title: "Người chơi",
+        items: [
+            {
+                title: "Danh sách người chơi",
+                description: "Tìm, xem và chỉnh nhân vật",
+                href: "/dashboard/players",
+            },
+            {
+                title: "Hỗ trợ",
+                description: "Trả lời câu hỏi và báo cáo của người chơi",
+                href: "/dashboard/support",
+            },
+            {
+                title: "Thư hệ thống",
+                description: "Gửi thư, tiền hoặc vật phẩm cho người chơi",
+                href: "/dashboard/mail",
+            },
+            {
+                title: "Gift code",
+                description: "Tạo và quản lý gift code",
+                href: "/dashboard/gift-codes",
+            },
+        ],
+    },
+    {
+        title: "Sự kiện",
+        items: [
+            {
+                title: "Nút sự kiện",
+                description:
+                    "Ẩn hiện nút sự kiện trong game. Ẩn nút chưa chặn sự kiện ở server",
+                href: "/dashboard/activities",
+            },
+            {
+                title: "Quà điểm danh",
+                description: "Phần thưởng điểm danh theo ngày",
+                href: "/dashboard/daily-signin-rewards",
+            },
+        ],
+    },
+    {
+        title: "Vật phẩm",
+        items: [
+            {
+                title: "Vật phẩm",
+                description: "Tra cứu và gửi vật phẩm",
+                href: "/dashboard/items",
+            },
+            {
+                title: "Túi quà",
+                description: "Phần thưởng và trọng số của từng túi",
+                href: "/dashboard/box-items",
+            },
+            {
+                title: "Quái vật",
+                description: "Tra cứu quái và boss",
+                href: "/dashboard/creatures",
+            },
+            {
+                title: "Đồ rơi của quái",
+                description: "Tỉ lệ và số lượng đồ rơi của quái",
+                href: "/dashboard/loot",
+            },
+            {
+                title: "Đồ rơi của boss",
+                description: "Tỉ lệ và số lượng đồ rơi của boss",
+                href: "/dashboard/boss-loot",
+            },
+            {
+                title: "Vật phẩm trên bản đồ",
+                description: "Vị trí vật phẩm nhặt được trên bản đồ",
+                href: "/dashboard/scene-items",
+            },
+        ],
+    },
+    {
+        title: "Hệ thống",
+        items: [
+            {
+                title: "Kênh và bảo trì",
+                description: "Các kênh chơi và chế độ bảo trì",
+                href: "/dashboard",
+            },
+            {
+                title: "Cấu hình game",
+                description: "Hệ số, công tắc tính năng và giới hạn",
+                href: "/dashboard/game-config",
+            },
+            {
+                title: "Báo cáo kinh tế",
+                description:
+                    "Tiền sinh ra và tiêu đi trong ngày, ai nhận nhiều bất thường",
+                href: "/dashboard/economy",
+            },
+            {
+                title: "Nhật ký quản trị",
+                description: "Ai đã thay đổi gì trên trang quản trị",
+                href: "/dashboard/gm-log",
+            },
+        ],
+    },
+]
+
+const HOME = "/dashboard"
+
+export function isNavItemActive(pathname: string, href: string): boolean {
+    if (pathname === href) return true
+    if (href === HOME) return pathname.startsWith(`${HOME}/lines/`)
+    return pathname.startsWith(`${href}/`)
+}
+
+export function findNavItem(pathname: string): NavItem | undefined {
+    return NAV_GROUPS.flatMap(group => group.items).find(item =>
+        isNavItemActive(pathname, item.href)
+    )
+}

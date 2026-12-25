@@ -11,107 +11,46 @@ import {
     ChevronRight,
     Gift,
     LifeBuoy,
+    type LucideIcon,
     Mail,
     MapPin,
     Network,
     Package,
     PackageOpen,
+    PawPrint,
+    ScrollText,
     Settings,
     Shield,
+    Skull,
     Swords,
     Users,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import {
+    isNavItemActive,
+    NAV_GROUPS,
+    type NavItem,
+} from "@/constants/navigation"
 import { cn } from "@/lib/utils"
 
-type NavItem = {
-    title: string
-    href: string
-    icon: typeof Shield
-    children?: NavItem[]
-}
-
-const navItems: NavItem[] = [
-    {
-        title: "Lines",
-        href: "/dashboard",
-        icon: Network,
-        children: [
-            {
-                title: "Game Config",
-                href: "/dashboard/game-config",
-                icon: Settings,
-            },
-        ],
-    },
-    {
-        title: "Player Management",
-        href: "/dashboard/players",
-        icon: Users,
-    },
-    {
-        title: "Economy Report",
-        href: "/dashboard/economy",
-        icon: ChartNoAxesColumn,
-    },
-    {
-        title: "Support",
-        href: "/dashboard/support",
-        icon: LifeBuoy,
-    },
-    {
-        title: "System Mail",
-        href: "/dashboard/mail",
-        icon: Mail,
-    },
-    {
-        title: "Gift Codes",
-        href: "/dashboard/gift-codes",
-        icon: Gift,
-    },
-    {
-        title: "Item Management",
-        href: "/dashboard/items",
-        icon: Package,
-    },
-    {
-        title: "Box Items",
-        href: "/dashboard/box-items",
-        icon: PackageOpen,
-    },
-    {
-        title: "Drop Tables",
-        href: "/dashboard/loot",
-        icon: Swords,
-    },
-    {
-        title: "Boss Loot",
-        href: "/dashboard/boss-loot",
-        icon: Swords,
-    },
-    {
-        title: "Activities",
-        href: "/dashboard/activities",
-        icon: CalendarDays,
-    },
-    {
-        title: "Daily Sign-In Rewards",
-        href: "/dashboard/daily-signin-rewards",
-        icon: CalendarCheck,
-    },
-    {
-        title: "Scene Items",
-        href: "/dashboard/scene-items",
-        icon: MapPin,
-    },
-]
-
-function isActiveNavItem(pathname: string, href: string): boolean {
-    return (
-        pathname === href ||
-        (href !== "/dashboard" && pathname.startsWith(`${href}/`))
-    )
+const ICONS: Readonly<Record<string, LucideIcon>> = {
+    "/dashboard": Network,
+    "/dashboard/activities": CalendarDays,
+    "/dashboard/boss-loot": Skull,
+    "/dashboard/box-items": PackageOpen,
+    "/dashboard/creatures": PawPrint,
+    "/dashboard/daily-signin-rewards": CalendarCheck,
+    "/dashboard/economy": ChartNoAxesColumn,
+    "/dashboard/game-config": Settings,
+    "/dashboard/gift-codes": Gift,
+    "/dashboard/gm-log": ScrollText,
+    "/dashboard/items": Package,
+    "/dashboard/loot": Swords,
+    "/dashboard/mail": Mail,
+    "/dashboard/players": Users,
+    "/dashboard/scene-items": MapPin,
+    "/dashboard/support": LifeBuoy,
 }
 
 type SidebarProps = {
@@ -133,7 +72,7 @@ export function Sidebar({ adminUser }: SidebarProps) {
                 {!collapsed ? (
                     <div className="flex items-center gap-2">
                         <Shield className="h-6 w-6 text-primary" />
-                        <span className="text-lg font-bold">GM Dashboard</span>
+                        <span className="text-lg font-bold">Quản trị game</span>
                     </div>
                 ) : null}
                 <Button
@@ -141,6 +80,7 @@ export function Sidebar({ adminUser }: SidebarProps) {
                     size="icon"
                     onClick={() => setCollapsed(current => !current)}
                     className="h-8 w-8"
+                    aria-label={collapsed ? "Mở rộng menu" : "Thu gọn menu"}
                 >
                     {collapsed ? (
                         <ChevronRight className="h-4 w-4" />
@@ -150,22 +90,33 @@ export function Sidebar({ adminUser }: SidebarProps) {
                 </Button>
             </div>
 
-            <nav className="flex-1 space-y-1 p-2">
-                {navItems.map(item => (
-                    <NavEntry
-                        key={item.href}
-                        item={item}
-                        pathname={pathname}
-                        collapsed={collapsed}
-                        depth={0}
-                    />
+            <nav
+                aria-label="Menu quản trị"
+                className="flex-1 space-y-4 overflow-y-auto p-2"
+            >
+                {NAV_GROUPS.map(group => (
+                    <section key={group.title} aria-label={group.title}>
+                        {!collapsed ? (
+                            <h2 className="px-3 pb-1 text-xs font-semibold text-muted-foreground">
+                                {group.title}
+                            </h2>
+                        ) : null}
+                        {group.items.map(item => (
+                            <NavEntry
+                                key={item.href}
+                                item={item}
+                                isActive={isNavItemActive(pathname, item.href)}
+                                collapsed={collapsed}
+                            />
+                        ))}
+                    </section>
                 ))}
             </nav>
 
             <div className="border-t p-4">
                 {!collapsed ? (
                     <div className="text-xs text-muted-foreground">
-                        <p>Logged in as:</p>
+                        <p>Đang đăng nhập:</p>
                         <p className="font-medium text-foreground">
                             {adminUser}
                         </p>
@@ -178,42 +129,29 @@ export function Sidebar({ adminUser }: SidebarProps) {
 
 type NavEntryProps = {
     item: NavItem
-    pathname: string
+    isActive: boolean
     collapsed: boolean
-    depth: number
 }
 
-function NavEntry({ item, pathname, collapsed, depth }: NavEntryProps) {
-    const Icon = item.icon
-    const isActive = isActiveNavItem(pathname, item.href)
+function NavEntry({ item, isActive, collapsed }: NavEntryProps) {
+    const Icon = ICONS[item.href] ?? Shield
 
     return (
-        <>
-            <Link
-                href={item.href}
-                className={cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                    isActive
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-                    collapsed && "justify-center",
-                    !collapsed && depth > 0 && "ml-4"
-                )}
-            >
-                <Icon className="h-5 w-5 shrink-0" />
-                {!collapsed ? <span>{item.title}</span> : null}
-            </Link>
-            {!collapsed && item.children
-                ? item.children.map(child => (
-                      <NavEntry
-                          key={child.href}
-                          item={child}
-                          pathname={pathname}
-                          collapsed={collapsed}
-                          depth={depth + 1}
-                      />
-                  ))
-                : null}
-        </>
+        <Link
+            href={item.href}
+            title={collapsed ? item.title : undefined}
+            aria-label={collapsed ? item.title : undefined}
+            aria-current={isActive ? "page" : undefined}
+            className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                isActive
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                collapsed && "justify-center"
+            )}
+        >
+            <Icon className="h-5 w-5 shrink-0" />
+            {!collapsed ? <span>{item.title}</span> : null}
+        </Link>
     )
 }

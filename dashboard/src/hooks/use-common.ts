@@ -12,9 +12,3 @@ export function useDebounce<T>(value: T, delay: number = 500): T {
 
     return debouncedValue
 }
-
-export function useToggle(initialValue: boolean = false) {
-    const [value, setValue] = useState(initialValue)
-    const toggle = () => setValue(prev => !prev)
-    return [value, setValue, toggle] as const
-}

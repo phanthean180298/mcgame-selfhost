@@ -1,19 +1,20 @@
 # Trang quản trị: hiện trạng và 7 prompt
 
-Ngày 25/12/2026. Bản nghiên cứu, **chờ Phan duyệt**. Chưa sửa mã hay database.
+Ngày 25/12/2026. Bản nghiên cứu, Phan đã duyệt cùng ngày. Tiến độ từng prompt ghi ở mục 6.
 
 Cách kiểm tra: đọc mã nhánh `dev`, đọc database đang chạy, đo dung lượng thật. Chưa bấm thử từng trang trên trình duyệt. Chỗ ghi "ước tính" là chưa đo.
 
-## 1. Phan cần chốt
+## 1. Phan đã chốt (25/12/2026)
 
-Nếu Phan không đổi, prompt làm theo cột "Đề xuất".
-
-| # | Câu hỏi | Đề xuất |
+| # | Việc | Quyết định |
 | --- | --- | --- |
-| 1 | Quà mốc tính theo gì? | Theo **tổng donate** đã nạp. Cách khác: theo số coin đã đổi ra vàng |
-| 2 | Donate có tiêu được không? | Có, tiêu ở shop donate. Tiêu làm giảm **số dư**, không làm giảm **tổng** dùng tính mốc |
-| 3 | Thế nào là "treo máy" bị cảnh báo? | Dùng công cụ ngoài hoặc chạy nhiều acc cùng lúc. Nút Auto có sẵn trong game thì được phép |
-| 4 | Xóa bản sao lưu lúc nào? | Hết ngày **hôm sau**. Nếu xóa đúng 0 giờ thì lỗi lúc 23:50 không còn bản nào để cứu |
+| 1 | Quà mốc | Tính theo **số coin đã đổi ra vàng**. Nạp mà chưa đổi thì chưa tính mốc |
+| 2 | Donate | Là điểm riêng, tiêu ở **trang riêng trong shop**, giống điểm thưởng ngày xưa. Không đổi ra coin hay vàng |
+| 3 | Treo máy | Là dùng công cụ ngoài hoặc chạy nhiều acc cùng lúc. Nút Auto của game được phép. Phát hiện được auto click hay AI thì càng tốt, nhưng không được tốn nhiều tài nguyên |
+| 4 | Bản sao lưu 2 giờ | Xóa khi hết ngày hôm sau |
+| 5 | Tỉ lệ | 1 triệu đồng = 1.000 donate và 10.000 coin; 10.000 coin = 100.000 vàng |
+
+Ba loại tiền: **donate** mua ở shop donate; **coin** chỉ để đổi ra vàng và quyết định quà mốc; **vàng** là tiền trong game.
 
 Phan cần tự điền sau, vì không có số gốc: các mốc và quà của từng mốc, hàng và giá shop donate, ruột và tỉ lệ của các túi quà.
 
@@ -23,7 +24,7 @@ Phan cần tự điền sau, vì không có số gốc: các mốc và quà củ
 | --- | --- | --- |
 | Sao lưu 2 giờ | Sao lưu liên tục cả server, về được từng phút trong 14 ngày | Không cứu được riêng một người; chỉ chạy bằng lệnh, không có trên trang |
 | Sự kiện, lịch | Trang Activities bật tắt được 84 biểu tượng | Tắt chỉ **ẩn nút**, server không chặn. Giờ mở nằm cứng trong mã. Trang Events là **trang giả**: bấm lưu báo thành công nhưng không lưu gì |
-| Túi quà | Có trang Box Items | Bảng ruột túi (`data_tbl_item_award`) có **0 dòng**. Túi đang mở theo chữ mô tả; túi thiếu ruột liệt kê ở `docs/memory/bags-without-contents.md` |
+| Túi quà | Có trang Box Items | Trang chỉ đọc bảng `data_tbl_item_award`, bảng này có **0 dòng**. Ruột túi đang chạy thật nằm trong mã server (`stated_bags_data.go`, `stated_gift_bags_data.go` và các file `effect_*`), nên trang không thấy. Túi thiếu ruột: `docs/memory/bags-without-contents.md` |
 | Item | Tìm, xem, gửi cho người chơi | Không sửa được thông tin item |
 | Shop | 2.543 món trong database | Không có trang nào |
 | Tỉ lệ | Sửa được đồ rơi của quái (1.669 dòng) và của boss; có hệ số kinh nghiệm, đồ rơi, vàng | Bảng đồ rơi của boss có 0 dòng |
@@ -74,7 +75,8 @@ Hai điều cần biết:
 
 - Tỉ lệ 1 coin = 10 vàng đúng với bản gốc (`Language.as`, `EXCHANGEPANEL_S[0]`: "1:10").
 - Bản gốc còn tặng điểm thưởng khi đổi, điểm đó đổi ra kim phiếu. Phan không nhắc nên prompt **không làm**, chỉ ghi lại.
-- **So với giá trong game:** thẻ VIP 30 ngày giá 688 vàng, tức khoảng 6.900 đ; thẻ 180 ngày giá 2.888 vàng, khoảng 28.900 đ. Phan xem mức này có rẻ quá không trước khi mở.
+- **So với giá trong game** (Phan đã xem và giữ tỉ lệ): thẻ VIP 30 ngày giá 688 vàng, tức khoảng 6.900 đ; thẻ 180 ngày giá 2.888 vàng, khoảng 28.900 đ.
+- Client đang ghi chữ "Vcoin" cho vàng ở shop lớn. Khi có coin, hai tên này dễ lẫn, nên prompt 3 đổi nhãn đó thành "Vàng".
 - Quyền thương mại và giấy phép vẫn chưa xác nhận. Phần này làm và thử với tài khoản thử, có công tắc, mặc định tắt. Đặt tên "donate" không chắc tránh được quy định về nạp tiền; cần hỏi luật sư.
 
 ## 5. Quy tắc chung cho cả 7 prompt
@@ -96,6 +98,8 @@ Hai điều cần biết:
 
 ## 6. Bảy prompt
 
+**Tiến độ:** prompt 1 xong ngày 25/12/2026. Prompt 2 đến 7 chưa làm.
+
 Chạy theo thứ tự. Prompt 1 làm trước vì các trang giả dễ gây hiểu nhầm; prompt 2 trước prompt 3 để có đường lùi khi đụng tới tiền.
 
 ### Prompt 1. Dọn nền trang quản trị
@@ -103,7 +107,7 @@ Chạy theo thứ tự. Prompt 1 làm trước vì các trang giả dễ gây hi
 ```text
 Làm cho trang quản trị chỉ còn những thứ chạy thật.
 1. Gỡ /dashboard/events, /dashboard/server, /dashboard/actions và các hook giả trong use-actions.ts. Giữ lại phần nào đang được trang khác dùng.
-2. Dò mọi địa chỉ trong endpoints.ts, đối chiếu với route của dashboard và của server Go. Gỡ địa chỉ chết. Riêng /api/admin/chat để prompt 7 làm.
+2. Dò mọi địa chỉ trong endpoints.ts, đối chiếu với route của dashboard và của server Go. Gỡ địa chỉ chết. Prompt 7 làm lại phần phát thông báo.
 3. Sắp lại menu theo nhóm: Người chơi, An ninh, Donate, Sự kiện, Vật phẩm, Nội dung, Hệ thống. Chỉ hiện mục đã có trang.
 4. Thêm trang Nhật ký quản trị, đọc player.gm_action_log: lọc theo người làm, hành động, người chơi, ngày. Không có nút sửa hay xóa.
 Xong khi: có test báo lỗi nếu một địa chỉ trong endpoints.ts không có route thật; mọi trang trong menu mở được.
@@ -128,12 +132,12 @@ Xong khi: khôi phục đúng từng món trên nhân vật thử; ngắt giữa
 ```text
 Skill: asset-safety. Đọc mục 4 của kế hoạch và câu trả lời của Phan ở mục 1.
 Không nối cổng thanh toán. Công tắc donate_enabled mặc định tắt. Bật ở môi trường thật phải có ADMIN_TWO_STEP=on.
-1. Ba số nằm ở tài khoản, không ở nhân vật: tổng donate (để tính mốc), số dư donate (để tiêu ở shop), coin. Có sổ chỉ ghi thêm, không sửa, không xóa.
+1. Ba số nằm ở tài khoản, không ở nhân vật: donate (để tiêu ở shop donate), coin (để đổi ra vàng), tổng coin đã đổi (để tính mốc). Có sổ chỉ ghi thêm, không sửa, không xóa.
 2. Trang Thêm donate, chỉ owner: chọn tài khoản, số tiền là bội số của 1.000 đ, kênh nhận, mã giao dịch không được trùng, ghi chú. Hiện trước số donate và coin sẽ cộng, xác nhận lần hai rồi mới cộng.
 3. Nhập sai thì tạo phiếu đảo có lý do, không sửa phiếu cũ. Nếu người chơi đã tiêu thì ghi phần còn thiếu, không để số âm.
 4. Đổi coin ra vàng trong game, 1 coin = 10 vàng, theo bố cục ExchangePanel.as; tra tên lệnh gốc trong client. Trừ coin và cộng vàng trong cùng một giao dịch. Nút "Nạp" của client-web mở cửa sổ này. Hỏi luồng game trước khi sửa client-web.
-5. Trang Quà mốc: mức, quà, bật tắt. Mỗi tài khoản nhận mỗi mốc đúng một lần, quà gửi qua thư tới nhân vật người chơi chọn. Chưa có quà thì để trống, không tự nghĩ ra.
-6. Trang Shop donate: món, giá, giới hạn mua, thời gian bán, bật tắt. Có cửa sổ trong game.
+5. Trang Quà mốc: mức tính theo tổng coin đã đổi ra vàng, quà, bật tắt. Mỗi tài khoản nhận mỗi mốc đúng một lần, quà gửi qua thư tới nhân vật người chơi chọn. Chưa có quà thì để trống, không tự nghĩ ra.
+6. Trang Shop donate: món, giá, giới hạn mua, thời gian bán, bật tắt. Trong game là một trang riêng của shop lớn, theo cách trang điểm thưởng cũ hoạt động (xem commit 8c5c6ee1, đã tắt trang đó). Không bật lại điểm thưởng cũ.
 7. Trang Báo cáo: tổng theo ngày, theo tài khoản, coin chưa đổi, đối chiếu sổ với số dư. Lệch thì cảnh báo.
 8. Người chơi xem được lịch sử donate và đổi của chính mình.
 Xong khi: 50 lệnh giống nhau cùng lúc chỉ cộng một lần, cho cả thêm donate, đổi, nhận mốc và mua; tổng trước và sau khớp khi cố tình gây lỗi ở từng bước; đổi vàng đúng cả khi đang online lẫn vừa thoát.
@@ -157,7 +161,7 @@ Xong khi: test với đồng hồ giả cho từng sự kiện: trước giờ, 
 1. Sửa IP trước. Địa chỉ thật phải đi qua nginx và đường /remote của client mới tới login_history. Chỉ tin header từ proxy của mình. Docker trên máy Mac có thể che IP, nên kiểm chứng bằng test có header giả lập và ghi lại việc phải thử trên máy thuê.
 2. Trang IP: IP, số tài khoản trong 24 giờ và 7 ngày, danh sách tài khoản. Báo khi trên 5 tài khoản cùng IP; con số chỉnh được. Có danh sách bỏ qua cho quán net và người nhà.
 3. Không tự khóa theo IP: nhiều người dùng chung một địa chỉ, nhất là mạng di động và quán net. Khóa IP chỉ làm bằng tay, có thời hạn và lý do.
-4. Treo máy: chấm điểm từ nhiều dấu hiệu, ví dụ online liên tục quá lâu, nhịp lệnh đều bất thường, nhiều tài khoản cùng IP làm cùng việc cùng lúc. Nút Auto của client-web là hợp lệ: đo nhịp lệnh của Auto trước để không báo nhầm.
+4. Treo máy: chấm điểm từ nhiều dấu hiệu, ví dụ online liên tục quá lâu, nhịp lệnh đều bất thường, nhiều tài khoản cùng IP làm cùng việc cùng lúc. Bắt auto click và AI bằng độ đều của nhịp lệnh. Chỉ giữ vài con số cộng dồn cho mỗi người trong bộ nhớ, tính vài phút một lần, không lưu từng lệnh; đo CPU với 1.000 bot trước và sau. Nút Auto của client-web là hợp lệ: đo nhịp lệnh của Auto trước để không báo nhầm.
 5. Trang Cảnh báo: người chơi, dấu hiệu, bằng chứng, trạng thái (mới, bỏ qua, đã xử lý). Tuần đầu chỉ ghi, chưa gửi thư.
 6. Thư tự động qua hệ thống thư có sẵn: mẫu thư sửa được, công tắc riêng từng loại, mỗi loại tối đa một thư trong 24 giờ cho một người. Thư không ghi IP hay tên tài khoản khác.
 7. Dữ liệu IP có hạn xóa và nằm trong phần xóa dữ liệu khi đóng tài khoản.
@@ -168,7 +172,8 @@ Xong khi: 6 tài khoản thử cùng IP giả lập tạo đúng một cảnh b�
 
 ```text
 Skill: asset-safety.
-1. Túi quà: lọc túi thiếu ruột và túi người chơi đang có thể gặp (docs/memory/bags-without-contents.md). Trang ghi rõ túi đang mở theo bảng, theo chữ mô tả hay chưa có ruột.
+0. Tìm hết nơi game đọc ruột túi: bảng item_award được đọc trước, sau đó tới dữ liệu trong internal/application/item. Hỏi luồng game nếu chưa rõ. Không chép ruột từ mã sang bảng thành bản thứ hai: trang hiện cả hai nguồn, và chỉ ghi vào bảng khi Phan sửa túi đó.
+1. Túi quà: lọc túi thiếu ruột và túi người chơi đang có thể gặp (docs/memory/bags-without-contents.md, docs/memory/missing-original-numbers.md). Trang ghi rõ túi đang mở theo bảng, theo chữ mô tả hay chưa có ruột.
 2. Sửa ruột túi: chọn món theo tên, số lượng, trọng số, món chắc chắn có. Hiện phần trăm tính đúng như cách server bốc, không phải trọng số chia tổng. Có nút mở thử 10.000 lần, không phát đồ thật.
 3. Item: sửa được các trường an toàn (tên, mô tả, giá bán, xếp chồng, khóa, cấp dùng). Trước khi sửa, hiện nơi đang dùng món đó. Không cho xóa.
 4. Shop: trang mới cho data_tbl_shop và data_tbl_shop_slot: giá, loại tiền, số lượng, giảm giá, ẩn hiện. Báo khi giá mua thấp hơn giá bán lại.
