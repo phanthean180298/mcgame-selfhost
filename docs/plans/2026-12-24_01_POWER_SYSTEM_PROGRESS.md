@@ -113,18 +113,28 @@ Found, all without original data, so Phan decides:
 - **The bosses only use the plain attack.** They have no row in `data_tbl_creature_skill`; Rada and floor 11 name an AI script (196 to 200) that is not in the data. `NPCAISelector.SelectCommand` always attacks.
 - Pet skills with no effect outside battle: 3217, 3221, 4030, 2613.
 
-### Tried in a separate copy, not in the server
+### New damage formula, approved by Phan on 25 December
 
-In `CalculateDamageWithAccuracy`, `C = max(300 + 5 × level, attack of the attacker)` (magic attack for magic). Self-made, not original. Damage changes only for an attacker whose attack is above the old `C`, so beginners' fights stay as they are. Tests of both combat packages pass. Won by round 30, ten fights each:
+**Self-made, not from the original.** The share of a blow that passes the defence is `C / (C + defence)` with `C = max(300 + 5 × level, attack of the attacker)`, magic attack for magic (`defenseReduction` in `internal/domain/combat/damage.go`). Damage changes only for an attacker whose attack is above the old `C`. The limit of 30 rounds stays. The two bullets above on the round limit and the damage describe the old formula.
+
+Won by round 30, ten fights each, with the code of the server (rounds a win needs):
 
 | | Mehdi | Rada | Floor 11 |
 |---|---|---|---|
-| ChienBinh | 10 | 0 (45 to 54 rounds needed) | 0 (34 to 37) |
-| XaThu | 10 | 0 (116 to 162) | 0 (59 to 65) |
-| DanhY | 10 | 0 (105 to 150) | 10 (24 to 26) |
-| Together | 10 | 8 (27 to 33) | 10 (13 to 14) |
+| ChienBinh | 10 (5 to 7) | 0 (46 to 57) | 0 (32 to 36) |
+| XaThu | 10 (11 to 17) | 0 (127 to 153) | 0 (58 to 62) |
+| DanhY | 10 (10 to 23) | 0 (122 to 149) | 10 (24 to 26) |
+| Together | 10 (3 to 4) | 7 (25 to 37) | 10 (13 to 14) |
 
-Mean blow of the bosses: Mehdi 16,000 to 37,000, Rada 44,000 to 92,000, Kiếm Thánh of floor 11 3,000 to 7,000. Nobody fell. With half the attack the team beats Rada 3 of 10 times.
+Peak characters against each other with their pets, 40 duels each (`peakchar -duel`), the first name always on the attacking side:
+
+| | Before: first won, rounds (middle) | After: first won, rounds (middle) |
+|---|---|---|
+| ChienBinh, XaThu | 31, 1 to 24 (6) | 40, 1 to 4 (1) |
+| ChienBinh, DanhY | 30, 2 to 75 (12) | 38, 1 to 5 (2) |
+| XaThu, DanhY | 17, 2 to 86 (17) | 34, 2 to 7 (4) |
+
+So duels between strong players become very short and the stronger attack decides. The sides were not swapped.
 
 ### Life was lost at sign-in, fixed 25 December
 
@@ -132,5 +142,5 @@ Loading a character cut its current life, mana and energy to the maximum without
 
 ## Next
 
-1. Phan decides on the round limit and the damage formula. After a change run `peakchar -fight` again.
+1. Phan decides whether the new formula also counts between players or only in fights with monsters.
 2. Not tried: the same fights through the game client.

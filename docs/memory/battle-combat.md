@@ -127,7 +127,7 @@ Tried in the game on 2026-12-25 (commit 20776b2, five palace fights of admin2 wi
 
 ## Limits seen with peak characters (2026-12-25)
 
-`bin/peakchar -fight` plays Mehdi, Rada and corridor floor 11 with the three peak characters. Results and open questions (30 round limit, defence reduction made for small numbers, bosses without skills): `docs/plans/2026-12-24_01_POWER_SYSTEM_PROGRESS.md`.
+`bin/peakchar -fight` plays Mehdi, Rada and corridor floor 11 with the three peak characters. The defence is weighed against the attack of the attacker (`defenseReduction`), a self-made formula approved by the owner, not the original's. `-duel` fights the characters against each other. Results and open questions (duels between strong players last 1 to 7 rounds, 30 round limit, bosses without skills): `docs/plans/2026-12-24_01_POWER_SYSTEM_PROGRESS.md`.
 
 ## Combat Encounter Balance
 

@@ -1,6 +1,6 @@
 // Makes the three peak test characters (level 160, features at their highest level) on the accounts peak1 to peak3 and
 // prints their computed sheets. Only for these accounts and only while they are signed out: writes go past the cache of
-// the running server. "peakchar" prints the sheets, "peakchar -build" makes the characters again from nothing, "peakchar -fight" fights the great bosses.
+// the running server. "peakchar" prints the sheets, "peakchar -build" makes the characters again from nothing, "peakchar -fight" fights the great bosses, "peakchar -duel" each other.
 package main
 
 import (
@@ -18,17 +18,18 @@ func main() {
 	build := flag.Bool("build", false, "delete the characters of the three test accounts and make them again")
 	parts := flag.Bool("parts", false, "show what each feature adds")
 	fight := flag.Bool("fight", false, "fight Mehdi, Rada and floor 11 of the Endless Corridor, alone and together")
+	duel := flag.Bool("duel", false, "fight the peak characters against each other")
 	only := flag.String("only", "", "fight with these characters only, names separated by commas")
 	flag.Parse()
-	if err := run(context.Background(), options{*build, *parts, *fight, *only}); err != nil {
+	if err := run(context.Background(), options{*build, *parts, *fight, *duel, *only}); err != nil {
 		fmt.Fprintln(os.Stderr, "peakchar:", err)
 		os.Exit(1)
 	}
 }
 
 type options struct {
-	build, parts, fight bool
-	only                string
+	build, parts, fight, duel bool
+	only                      string
 }
 
 func run(ctx context.Context, o options) error {
@@ -37,6 +38,9 @@ func run(ctx context.Context, o options) error {
 		return err
 	}
 	defer w.db.Close()
+	if o.duel {
+		return w.duelAll(ctx)
+	}
 	if o.fight {
 		return w.fightAll(ctx, o.only)
 	}

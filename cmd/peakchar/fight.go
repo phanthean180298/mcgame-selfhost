@@ -94,14 +94,14 @@ func (a *arena) learn(ctx context.Context, battle *combat.Battle) error {
 }
 
 func (a *arena) choose(battle *combat.Battle, p *combat.Participant) *combat.BattleCommand {
-	enemies, friends := battle.GetAliveParticipants(combat.SideEnemy), battle.GetAliveParticipants(combat.SidePlayer)
+	enemies, friends := battle.GetAliveParticipants(combat.SideEnemy-p.Side), battle.GetAliveParticipants(p.Side)
 	target := slices.MinFunc(enemies, func(x, y *combat.Participant) int { return x.CurrentHP - y.CurrentHP })
 	weakest := slices.MinFunc(friends, func(x, y *combat.Participant) int {
 		return int(1000*share(x)) - int(1000*share(y))
 	})
 	if p.EntityType == combat.ParticipantTypeCharacter {
 		for _, dead := range battle.Participants {
-			if dead.Side == combat.SidePlayer && !dead.IsAlive {
+			if dead.Side == p.Side && !dead.IsAlive {
 				if s := a.pick(p, func(s fighterSkill) float64 { return bit(s.info.Rule.Revive) }); s != 0 {
 					return use(p, dead, s)
 				}
@@ -143,6 +143,7 @@ func (a *arena) pick(p *combat.Participant, worth func(fighterSkill) float64) in
 
 type record struct {
 	won     bool
+	ended   bool
 	rounds  int
 	left    float64
 	fallen  []string
@@ -155,6 +156,10 @@ func (a *arena) play(ctx context.Context, roster []int64, enemies []appcombat.NP
 	if err != nil {
 		return record{}, err
 	}
+	return a.run(ctx, battle)
+}
+
+func (a *arena) run(ctx context.Context, battle *combat.Battle) (record, error) {
 	if err := a.learn(ctx, battle); err != nil {
 		return record{}, err
 	}
@@ -162,7 +167,10 @@ func (a *arena) play(ctx context.Context, roster []int64, enemies []appcombat.NP
 	result := &combat.RoundResult{}
 	for r.rounds < roundLimit && !result.BattleEnded {
 		processor := combat.NewTurnProcessor(battle, a.rules)
-		for _, p := range battle.GetAliveParticipants(combat.SidePlayer) {
+		for _, p := range battle.Participants {
+			if !p.IsAlive || p.EntityType != combat.ParticipantTypeCharacter && p.EntityType != combat.ParticipantTypePet {
+				continue
+			}
 			processor.SetCommand(a.choose(battle, p))
 		}
 		battle.CurrentRound = min(battle.CurrentRound, serverLimit-1)
@@ -173,6 +181,7 @@ func (a *arena) play(ctx context.Context, roster []int64, enemies []appcombat.NP
 			r.left = lifeLeft(r.fighter)
 		}
 	}
+	r.ended = result.BattleEnded
 	r.won = result.BattleEnded && result.Winner == combat.SidePlayer
 	for _, p := range r.fighter {
 		if p.Side == combat.SidePlayer && !p.IsAlive {
@@ -218,12 +227,16 @@ func (w *world) fight(ctx context.Context, title string, roster []int64, enemies
 	slices.Sort(rounds)
 	fmt.Printf("\n## %s\n  won by round %d: %d/%d, won without the limit: %d/%d, rounds %v, enemy life left at round %d: %.0f%%, fallen %v\n",
 		title, serverLimit, inTime, repeats, won, repeats, rounds, serverLimit, 100*left/repeats, fallen)
-	for _, p := range last.fighter {
+	report(last.fighter, sum)
+	return nil
+}
+
+func report(fighters []*combat.Participant, sum map[string]*tally) {
+	for _, p := range fighters {
 		t := sum[p.ID]
 		fmt.Printf("  %-34s HP %d atk %d/%d def %d/%d | hits %d miss %d crit %d mean %d best %d %v\n",
 			strings.TrimSpace(p.Name), p.MaxHP, p.Attack, p.MagicAttack, p.Defense, p.MagicDefense, t.hits, t.misses, t.crits, t.total/max(t.hits, 1), t.best, t.skills)
 	}
-	return nil
 }
 
 func (t *tally) add(o *tally) {
