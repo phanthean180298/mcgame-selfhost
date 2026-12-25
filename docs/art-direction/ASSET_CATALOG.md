@@ -8,6 +8,14 @@ Tra bảng này trước khi vẽ một quái hay NPC mới: cùng dáng thì đ
 - Hai tệp cùng dáng nhưng khác cỡ: chạy `ghep.mjs` để chuyển hình sang, `tim.mjs` để tìm bản trùng dáng.
 - Chân dung 100x100 của các dáng đã vẽ: `dxv-con-lai/chan-dung/art/icons/creature/`.
 
+## Đang vẽ lại (đừng làm nét những thứ này)
+
+Ghi vào đây trước khi vẽ, để hai việc vẽ lại và làm nét không đè lên nhau. Xong thì chuyển xuống các bảng dưới.
+
+| Bản đồ | Nền | Lớp cây che | Hình quái, NPC (`creature/`) | Chân dung (`icons/creature/`) | Từ |
+|---|---|---|---|---|---|
+| 3, Vân Đài | `maps/3` | `item/SITEM_TREE_030004`, `030007`, `030008`, `030009` | `NPC_FUNC_000010`, `NPC_FUNC_100002`, `NPC_FUNC_400011`, `NPC_CRE_000002`, `NPC_CRE_000004` | `NPC_FUNC_000010`, `NPC_CRE_000002`, `NPC_CRE_000004`, `NPC_CRE_100011` | 25/12/2026 |
+
 ## Nấm râu trắng
 
 | Tệp | Trạng thái | Tư thế | Nơi để |
