@@ -40,11 +40,11 @@ func (w *world) build(ctx context.Context, p plan) error {
 			return fmt.Errorf("%s: %w", step.name, err)
 		}
 	}
-	return w.placeHearts(ctx, char.ID)
+	return w.placeHearts(ctx, char.ID, p.lean)
 }
 
 func (w *world) raise(ctx context.Context, char *domainchar.Character, p plan) error {
-	char.RaiseLevelTo(peakLevel)
+	char.RaiseLevelTo(p.level)
 	for char.AttrPoints > 0 && char.AllocateAttribute(p.spend) {
 	}
 	info := dress.NewInfo()
@@ -68,12 +68,14 @@ func (w *world) learnSkills(ctx context.Context, char *domainchar.Character, p p
 	wanted := map[string]int{}
 	own := "|" + strconv.Itoa(p.class) + "|"
 	for _, row := range w.data.GetAllSkills() {
-		if row.ReqClass == own && int(row.Level) == skillTop && int(row.Kind) <= activeKinds && int(row.ReqLevel) <= peakLevel {
-			wanted[row.CodeName] = int(row.ID)
+		if row.ReqClass == own && int(row.Kind) <= activeKinds && int(row.ReqLevel) <= p.level && p.takesSkill(int(row.ID), int(row.Level)) {
+			if known := w.data.GetSkill(wanted[row.CodeName]); known == nil || known.Level < row.Level {
+				wanted[row.CodeName] = int(row.ID)
+			}
 		}
 	}
 	for _, id := range sharedPassives {
-		if row := w.data.GetSkill(id); row != nil {
+		if row := w.data.GetSkill(id); row != nil && int(row.ReqLevel) <= p.level {
 			wanted[row.CodeName] = id
 		}
 	}

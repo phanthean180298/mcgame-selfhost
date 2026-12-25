@@ -28,6 +28,7 @@ func (w *world) printSheet(ctx context.Context, p plan) error {
 		fmt.Printf("\n== %s id %d class %d level %d\n", c.Name, c.ID, c.ClassID, c.Level)
 		fmt.Printf("HP %d MP %d attack %d magic %d defence %d magicDefence %d speed %d\n", c.MaxHP, c.MaxMP, c.Attack, c.MagicAttack, c.Defense, c.MagicDefense, c.Speed)
 		fmt.Printf("hit %.2f dodge %.2f critical %.2f critDamage %.2f defy %.2f resiCritical %.2f\n", c.FinalHit, c.FinalDodge, c.FinalCritical, c.FinalCriticalDamage, c.FinalDefy, c.FinalResiCritical)
+		fmt.Printf("combo %d counter %d ", c.FinalCombo, c.FinalCounter)
 		fmt.Printf("enhance %.2f / %.2f cut %.2f / %.2f\n", c.FinalEnhPhyHurt, c.FinalEnhMagicHurt, c.FinalPraDef, c.FinalPraMagDef)
 		if err := w.printPet(ctx, c.ID); err != nil {
 			return err

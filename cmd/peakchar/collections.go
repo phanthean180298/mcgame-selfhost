@@ -76,7 +76,7 @@ func (w *world) handbook() state {
 	return entries
 }
 
-func (w *world) talents() state {
+func (w *world) talents(p plan) state {
 	rows, sockets, stones := state{}, state{}, map[int]map[int]*models.PetTalentTemplate{}
 	for _, row := range w.data.GetAllPetTalents() {
 		if int(row.Lv) != talentTop {
@@ -95,6 +95,7 @@ func (w *world) talents() state {
 		rows[strconv.Itoa(sid)] = int(row.ID)
 	}
 	for page, props := range stoneProps {
+		props[1] = p.leaning(props[1], propCounter, props[1])
 		for i, prop := range props {
 			if stone := stones[page][prop]; stone != nil {
 				sockets[strconv.Itoa(page*10000+talentStones-1+i)] = int(stone.ID)
@@ -151,7 +152,7 @@ func (w *world) fairy(attack int) state {
 	return state{"1": fairy}
 }
 
-func (w *world) placeHearts(ctx context.Context, charID int64) error {
+func (w *world) placeHearts(ctx context.Context, charID int64, lean int) error {
 	best := map[int]int{}
 	for id := 1; id <= 5000; id++ {
 		heart := w.data.GetMonsterHeart(id)
@@ -159,7 +160,7 @@ func (w *world) placeHearts(ctx context.Context, charID int64) error {
 			continue
 		}
 		kind := int(heart.Type)
-		if held := w.data.GetMonsterHeart(best[kind]); held == nil || heart.HeartTalent > held.HeartTalent {
+		if held := w.data.GetMonsterHeart(best[kind]); held == nil || heart.HeartTalent > held.HeartTalent || heart.HeartTalent == held.HeartTalent && int(heart.PropType) == lean {
 			best[kind] = id
 		}
 	}

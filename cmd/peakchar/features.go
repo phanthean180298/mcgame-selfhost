@@ -47,7 +47,10 @@ func (w *world) features160(ctx context.Context, char *domainchar.Character, p p
 		}
 		return magic
 	}
-	medal := func(id int) interface{} { return state{"i": id, "t": id, "n": 1} }
+	medal := func(id int) interface{} {
+		id = w.medalAt(id, p.level)
+		return state{"i": id, "t": id, "n": 1}
+	}
 	crystals := make([]interface{}, 0, 16)
 	for i := 1; i <= 16; i++ {
 		crystals = append(crystals, state{"index": i, "a": 1, "lv": 9, "l": 1000, "s": 0})
@@ -61,7 +64,7 @@ func (w *world) features160(ctx context.Context, char *domainchar.Character, p p
 			"wObj": count(1, 8, func(i int) interface{} { return 1010 + 100*i }),
 			"bObj": count(1, 8, func(i int) interface{} { return 2010 + 100*i }),
 		},
-		domainfeature.FeatureStars:         count(1, 12, same(state{"level": 12, "addition": 1})),
+		domainfeature.FeatureStars:         count(1, 12, same(state{"level": starsAt(p.level), "addition": 1})),
 		domainfeature.FeatureMagicCrystal:  {"crystals": crystals},
 		domainfeature.FeatureExplorerMedal: {"info": "100|0|0"},
 		domainfeature.FeaturePraBuff:       practice,
@@ -69,16 +72,16 @@ func (w *world) features160(ctx context.Context, char *domainchar.Character, p p
 		domainfeature.FeatureMedal: {
 			"exp": 0,
 			"bag": state{
-				"2001": medal(pick(327, 338)), "2002": medal(349), "2003": medal(426), "2004": medal(316), "2005": medal(404),
+				"2001": medal(pick(327, 338)), "2002": medal(349), "2003": medal(426), "2004": medal(316), "2005": medal(p.leaning(404, 459, 404)),
 				"1001": medal(165), "1002": medal(11), "1003": medal(110), "1004": medal(44), "1005": medal(121),
 			},
-			"charBuff": state{"t": pick(521, 531)}, "petBuff": state{"t": 215},
+			"charBuff": state{"t": w.medalAt(pick(521, 531), p.level)}, "petBuff": state{"t": w.medalAt(p.leaning(215, 245, 255), p.level)},
 		},
 		domainfeature.FeaturePRS:             {"tid": 50, "actArr": count(1, 22, func(i int) interface{} { return i })},
 		domainfeature.FeatureMount:           {"lv": 19, "upLv": 12, "extraDresses": mountForms()},
 		domainfeature.FeatureMysteryTreasure: {"mysBook": w.mysteries()},
 		domainfeature.FeatureActivePet:       w.handbook(),
-		domainfeature.FeaturePetTalent:       w.talents(),
+		domainfeature.FeaturePetTalent:       w.talents(p),
 		domainfeature.FeatureDecoHole:        {"positions": decoHoles(p.attack)},
 		domainfeature.FeatureStoneSeal:       {"stone": seals(p.attack)},
 		domainfeature.FeatureFairy:           {"fairy": w.fairy(p.attack)},
@@ -95,7 +98,7 @@ func (w *world) features160(ctx context.Context, char *domainchar.Character, p p
 	if _, err := w.carving.LoadPanel(ctx, char.ID); err != nil {
 		return fmt.Errorf("heiyaoshi: %w", err)
 	}
-	if err := w.progress.UpsertCharacterAwakenProgression(ctx, char.ID, peakAwakening, 0, 0); err != nil {
+	if err := w.progress.UpsertCharacterAwakenProgression(ctx, char.ID, w.awakeningAt(p.level), 0, 0); err != nil {
 		return err
 	}
 	return w.imprintBook(ctx, char.ID)

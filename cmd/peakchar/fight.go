@@ -147,7 +147,7 @@ func (a *arena) mends(p *combat.Participant) bool {
 func (a *arena) pick(p *combat.Participant, worth func(fighterSkill) float64) int {
 	best, chosen := 0.0, 0
 	for _, s := range a.known[p.ID] {
-		if value := worth(s); value > best && s.info.Template.MPCost <= p.CurrentMP {
+		if value := worth(s); value > best && s.info.Template.MPCost+int(s.info.Rule.ShareMP*float64(p.MaxMP)) <= p.CurrentMP {
 			best, chosen = value, s.id
 		}
 	}

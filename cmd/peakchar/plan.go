@@ -20,6 +20,8 @@ type petPlan struct {
 	creature int
 	kind     int
 	talisman [2]int
+	magic    bool
+	suit     []int
 	books    []int
 	byHand   []int
 }
@@ -28,6 +30,8 @@ type plan struct {
 	account uuid.UUID
 	name    string
 	class   int
+	level   int
+	lean    int
 	attack  int
 	spend   string
 	gear    []int
@@ -44,17 +48,17 @@ var (
 
 	plans = []plan{
 		{
-			account: uuid.MustParse("4eb86455-b066-49b3-b546-104a69bfb424"), name: "PeakChienBinh", class: 1, attack: propAttack, spend: "strength",
+			account: uuid.MustParse("4eb86455-b066-49b3-b546-104a69bfb424"), name: "PeakChienBinh", class: 1, level: peakLevel, attack: propAttack, spend: "strength",
 			gear:   []int{2098, 2101, 2142, 2099, 2100, 2138, 2148, 2134, 2135, 2103, 2141, 2102},
 			weapon: 1348, pet: petPlan{creature: 2293, kind: 1, talisman: [2]int{2414, 2415}, books: append([]int{1550}, physicalBooks...)},
 		},
 		{
-			account: uuid.MustParse("0e3ec40e-7d0d-4f51-bcff-f989ce215502"), name: "PeakXaThu", class: 4, attack: propAttack, spend: "strength",
+			account: uuid.MustParse("0e3ec40e-7d0d-4f51-bcff-f989ce215502"), name: "PeakXaThu", class: 4, level: peakLevel, attack: propAttack, spend: "strength",
 			gear:   []int{2116, 2119, 2144, 2117, 2118, 2138, 2150, 2134, 2135, 2121, 2141, 2120},
 			weapon: 1351, pet: petPlan{creature: 1419, kind: 1, books: append([]int{itemPhongThich, 1124, 1125}, physicalBooks...)},
 		},
 		{
-			account: uuid.MustParse("db2e0930-7311-4d98-9104-c6413e86931e"), name: "PeakDanhY", class: 3, attack: propMagic, spend: "intelligence",
+			account: uuid.MustParse("db2e0930-7311-4d98-9104-c6413e86931e"), name: "PeakDanhY", class: 3, level: peakLevel, attack: propMagic, spend: "intelligence",
 			gear:   []int{2110, 2113, 2143, 2111, 2112, 2140, 2149, 2136, 2137, 2115, 2139, 2114},
 			weapon: 1350, pet: petPlan{creature: 2146, kind: 1, books: append([]int{2080}, physicalBooks...), byHand: []int{skillPhongThan}},
 		},

@@ -20,7 +20,7 @@ import (
 const (
 	peakGrowth      = 2.5
 	peakAptitude    = 1.2
-	plentyOfExp     = int64(1) << 50
+	petLead         = 5
 	guardKinds      = 7
 	skillLevels     = 3
 	guardBeastCount = 4
@@ -33,7 +33,7 @@ var (
 	guardPets = [guardKinds]int{1677, 1675, 2222, 2274, 1422, 1419, 2146}
 )
 
-func (w *world) newPet(ctx context.Context, charID int64, creature int) (*domainpet.Pet, error) {
+func (w *world) newPet(ctx context.Context, charID int64, creature, ownerLevel int) (*domainpet.Pet, error) {
 	tpl := w.data.GetCreature(creature)
 	if tpl == nil {
 		return nil, fmt.Errorf("no creature %d", creature)
@@ -43,7 +43,9 @@ func (w *world) newPet(ctx context.Context, charID int64, creature int) (*domain
 	for _, value := range []*int{&p.AptStrength, &p.AptAgility, &p.AptStamina, &p.AptIntelligence, &p.AptEnergy} {
 		*value = int(float64(*value) * peakAptitude)
 	}
-	p.GainExperience(plentyOfExp)
+	for p.Level < min(domainpet.MaxPetLevel, ownerLevel+petLead) {
+		p.GainExperience(domainpet.LevelUpExperience(p.Level))
+	}
 	p.Experience = 0
 	p.SetBinded(true)
 	return p, w.petRepo.Save(ctx, p)
@@ -62,13 +64,17 @@ func lastFeather() domainpet.FeatherStage {
 }
 
 func (w *world) givePets(ctx context.Context, char *domainchar.Character, p plan) error {
-	pet, err := w.newPet(ctx, char.ID, p.pet.creature)
+	pet, err := w.newPet(ctx, char.ID, p.pet.creature, p.level)
 	if err != nil {
 		return err
 	}
 	pet.DraftIllusion(p.pet.kind, pet.IllusionValue(p.pet.kind, 1))
 	pet.TakeIllusion()
-	pet.AllocateAttributePoints(pet.AttrPoints, 0, 0, 0, 0)
+	if p.pet.magic {
+		pet.AllocateAttributePoints(0, 0, 0, pet.AttrPoints, 0)
+	} else {
+		pet.AllocateAttributePoints(pet.AttrPoints, 0, 0, 0, 0)
+	}
 	pet.SetFeather(lastFeather())
 	for slot := 1; slot <= domainpet.TotalPetSkillSlots; slot++ {
 		pet.Property["skill"+strconv.Itoa(slot)] = 0
@@ -82,6 +88,7 @@ func (w *world) givePets(ctx context.Context, char *domainchar.Character, p plan
 	slot := 0
 	for _, gem := range petSouls {
 		slot++
+		gem = w.leanSoul(gem, p)
 		souls[strconv.Itoa(slot)] = state{"sid": gem}
 	}
 	if err := w.features.UpsertPetFeatureState(ctx, &domainfeature.PetFeatureState{PetID: pet.ID, FeatureKey: domainfeature.FeaturePetSoul, State: state{"data": souls}}); err != nil {
@@ -100,11 +107,14 @@ func (w *world) givePets(ctx context.Context, char *domainchar.Character, p plan
 	if _, err := w.giveBirthSkills(ctx, taught); err != nil {
 		return err
 	}
-	return w.standGuard(ctx, char.ID, pet.ID)
+	return w.standGuard(ctx, char.ID, pet.ID, p.level)
 }
 
 func (w *world) dressPet(ctx context.Context, char *domainchar.Character, petID int64, p plan) error {
 	pieces := petSuit
+	if len(p.pet.suit) > 0 {
+		pieces = p.pet.suit
+	}
 	for _, talisman := range p.pet.talisman {
 		if talisman > 0 {
 			pieces = append(pieces[:len(pieces):len(pieces)], talisman)
@@ -118,7 +128,7 @@ func (w *world) dressPet(ctx context.Context, char *domainchar.Character, petID 
 			it.Properties["flag"] = item.Sublimation{Level: item.SublimeMaxLevel, Element: gearElement}.Flag()
 			stones := map[int]domainitem.PetStone{}
 			for place := petstone.MinInlaySlot; place <= petstone.MaxInlaySlot; place++ {
-				stones[place] = domainitem.PetStone{StoneID: petStones[place]}
+				stones[place] = domainitem.PetStone{StoneID: p.petStone(place)}
 			}
 			*it = *domainitem.WithPetStones(it, stones)
 		})
@@ -167,7 +177,7 @@ func (w *world) teachPet(ctx context.Context, charID, petID int64, plan petPlan)
 	return w.petRepo.Save(ctx, pet)
 }
 
-func (w *world) standGuard(ctx context.Context, charID, holyID int64) error {
+func (w *world) standGuard(ctx context.Context, charID, holyID int64, ownerLevel int) error {
 	if _, err := w.pets.MovePetToPetGuardSid(ctx, charID, holyID, 0); err != nil {
 		return fmt.Errorf("holy beast: %w", err)
 	}
@@ -179,7 +189,7 @@ func (w *world) standGuard(ctx context.Context, charID, holyID int64) error {
 		}
 	}
 	for i, place := range places {
-		guard, err := w.newPet(ctx, charID, guardPets[i%guardKinds])
+		guard, err := w.newPet(ctx, charID, guardPets[i%guardKinds], ownerLevel)
 		if err != nil {
 			return err
 		}
