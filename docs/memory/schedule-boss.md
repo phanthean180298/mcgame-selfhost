@@ -61,7 +61,7 @@ Layer-3 daily-encounter rows (`type=19, pos_map_id=200`: 2221, 2223, 2226, …, 
 
 ## Client calls
 
-`onNpcOn` {id, nid, x, y, name, resCode} and `onNpcOff` (nid), the calls other timed characters use, because the bosses reach the client in `onCreateNpcs`. Up to 25 Dec 2026 the server sent `onBossOn` and `onBossOff`. client-web handles neither pair yet, so there a boss comes or goes only when the map is entered again.
+`onNpcOn` {id, nid, x, y, name, resCode} and `onNpcOff` (nid), the calls other timed characters use, because the bosses reach the client in `onCreateNpcs`. Up to 25 Dec 2026 the server sent `onBossOn` and `onBossOff`. client-web shows and hides them while one stands on the map.
 
 ## Config
 

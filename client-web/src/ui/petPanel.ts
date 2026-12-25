@@ -12,6 +12,7 @@ import { PetGear } from "./petGear.ts";
 import { PetSkills } from "./petSkills.ts";
 import { details, fightNumbers, line, nowAndMost, Points, type PointPlaces } from "./points.ts";
 import { talentStar } from "./talentStar.ts";
+import { TrainPanel, type TrainPage } from "./trainPanel.ts";
 
 import battle from "./original/petfight.webp";
 import follow from "./original/petfollow.webp";
@@ -29,8 +30,9 @@ const POINT_PLACES: PointPlaces = { name: NAME, value: [VALUE, 38], more: 93, ad
 const FIGHT_ROWS = [191, 213, 235, 257, 279, 301, 323, 345];
 const TALENT_ROWS = [245, 266, 288, 310, 332];
 const [STARS, SMALL] = [12, 19];
-/** What the original does with a pet beside its talents, from top to bottom. Only reading books is there yet. */
+/** What the original does with a pet beside its talents, from top to bottom. */
 const DEEDS = [["Nâng", 11], ["Hợp", 47], ["Tẩy", 82], ["Học", 117], ["Ảo hóa", 153], ["Tiến Hóa", 189]] as const;
+const TRAINING: Readonly<Record<string, TrainPage>> = { "Nâng": "Cường Hóa", "Hợp": "Dung Hợp", "Tẩy": "Tẩy Luyện", "Ảo hóa": "Ảo Hóa" };
 /** On an upright phone the list stands above the numbers, so the window is drawn larger. */
 const [WIDE, TALL] = [{ width: 626, height: 488 }, { width: 474, height: 622 }];
 /** Where the name, the field and its width stand for experience, life and loyalty. */
@@ -60,6 +62,7 @@ export class PetPanel {
   private readonly skills: PetSkills;
   private readonly gear: PetGear;
   private readonly points: Points;
+  private readonly training: TrainPanel;
   private chosen = 0;
   private upright = false;
   private readonly draw = (): void => this.redraw(false);
@@ -69,6 +72,7 @@ export class PetPanel {
     const explain = (words: HTMLElement | undefined, chosen?: Element | null): void => this.explain(words, chosen);
     this.skills = new PetSkills(session, explain, () => this.gear.forget(), tell);
     this.gear = new PetGear(session, explain, () => this.skills.forget(), tell);
+    this.training = new TrainPanel(session, ui, tell);
     this.list.ariaLabel = "Các pet";
     this.byGrowth.title = "Xếp theo phẩm chất";
     this.kinds.addEventListener("change", () => { this.page = 0; this.redraw(false); });
@@ -105,7 +109,10 @@ export class PetPanel {
     if (this.box) tipOf(this.box, words, chosen, () => { this.explain(undefined); this.skills.forget(); this.gear.forget(); });
   }
   private deed(name: string, y: number): HTMLElement {
-    const press = button(name, "plain", () => (name === "Học" ? this.skills.read() : this.tell(`${name} pet chưa có trong bản mới.`)));
+    const press = button(name, "plain", () => {
+      const page = TRAINING[name];
+      if (page) this.training.show(page, this.chosen); else if (name === "Học") this.skills.read(); else this.tell(`${name} pet chưa có trong bản mới.`);
+    });
     press.classList.add("deed");
     return at(press, 164, y, 54);
   }

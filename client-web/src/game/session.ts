@@ -198,6 +198,9 @@ export class Session {
       events.npcs(ids.map((id) => someone(dict(all)[id]!, `npc${id}`)));
       for (const id of ids) line.send("setNpcState", Number(id));
     });
+    /** Bosses and people of an event come and go while one stands on the map. */
+    line.on("onNpcOn", (value) => { const { id, nid } = dict(value); events.npcs([someone(value!, `npc${String(id ?? nid)}`)]); });
+    line.on("onNpcOff", (id) => events.leave(`npc${String(id)}`));
     line.on("onSetNpcState", (id, state) => events.mark(`npc${String(id)}`, Number(state)));
     line.on("npcFuncInit", (value) => talks.open(talkOf(value!)));
     line.on("onList", (...parts) => talks.menu(menuOf(parts)));
@@ -323,6 +326,19 @@ export class Session {
 
   /** For what a player does in a window: hears about a refusal and about silence. */
   private async act(call: string, ...args: readonly Value[]): Promise<void> { refused(await Promise.race([this.line.ask(call, ...args), late()])); }
+  /** For the calls of one window, which stand in a file of their own. */
+  async ask(call: string, ...args: readonly Value[]): Promise<Dict> {
+    const answer = await Promise.race([this.line.ask(call, ...args), late()]);
+    refused(answer);
+    return dict(answer);
+  }
+  /** Some answers alone tell what changed on a pet. */
+  keepPet(id: number, news: Dict): void {
+    const pet = this.pets.get(id);
+    if (!pet) return;
+    this.pets = new Map([...this.pets, [id, { ...pet, ...news, property: { ...dict(pet.property), ...news } }]]);
+    for (const draw of this.petsChanged) draw();
+  }
   /** For calls the server answers only when it refuses. */
   private async hint(call: string, ...args: readonly Value[]): Promise<void> {
     refused(await Promise.race([this.line.ask(call, ...args), new Promise<Value>((done) => { setTimeout(() => done(true), SILENCE); })]));
