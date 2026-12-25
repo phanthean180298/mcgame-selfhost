@@ -1,4 +1,6 @@
 /** The prepared texts of the game: people, quests and roads. */
+import type { Achievements } from "../game/achievements.ts";
+import type { DailyData } from "../game/daily.ts";
 import type { AutoData } from "../game/auto.ts";
 import type { Potions } from "../game/aids.ts";
 import type { Boss } from "../game/bosses.ts";
@@ -97,6 +99,8 @@ export const loopRow = async (id: number): Promise<readonly [name: string, count
 export const incomes = async (): Promise<readonly number[]> => (await read("incomes")) as readonly number[];
 export interface Play { readonly name: string; readonly level: number; readonly who: string; readonly time: string; readonly line: string; readonly info: string; readonly picture: string; readonly goal?: { readonly map: number; readonly at?: readonly [number, number]; readonly npc?: string } }
 export interface Guides { readonly help: readonly HelpPage[]; readonly plays: readonly (readonly [name: string, plays: readonly Play[]])[] }
+export const achievements = async (): Promise<Achievements> => (await read("achievements")) as Achievements;
+export const dailyData = async (): Promise<DailyData> => (await read("daily")) as DailyData;
 export const guides = async (): Promise<Guides> => (await read("guides")) as Guides;
 
 export const number = new Intl.NumberFormat("vi-VN");

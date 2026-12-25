@@ -465,3 +465,10 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 - `ui/workshopBag.ts`: `foldBag` is the bag that folds out at the right (pages above, long box below), `bagHandle` its handle. The workshop uses it through `sideBag`, "Luyện pet" through `ui/trainBag.ts` (pets above, pills below, open from the start, not on an upright phone).
 - A press puts the thing into the place that takes it: empty places first (`game/trainPlaces.ts`). On a page with several pet places the main pet is only changed at its own place.
 - Lists to choose from stand under the pressed place (`listUnder` in `ui/original.ts`), above it when the screen ends. Explanations of a thing still stand beside the window (`tipOf`).
+
+## Mail, achievements, daily events (25 Dec 2026)
+
+- Mail (`game/mail.ts`, `ui/mailPanel.ts`): opened by a person of type 3 ("Thùng Thư ..."). `clickNpc` tells type 3, `npcFuncClick` answers with `initViewMailManagerPanel`. A player sends words only; money, things and "Thu phí" stay refused by the server, so the original's fields for them are not shown.
+- Achievements (`game/achievements.ts`, `ui/achievementPanel.ts`): `Deeds` must exist before `session.enter`, because the log comes with `onChooseCharactor`. Finished ones first, then by points.
+- Daily events (`game/daily.ts`, `ui/dailyPanel.ts`): the list stands in the program of the original (`DailyActPanel.as`). Days count from Sunday as on the server; the original showed them one day late. "Mở giao diện" opens a window by the panel number of the original (`windows` in `main.ts`).
+- Data of both: `node tools/pack/run.mjs deeds`. Pictures at the bottom: `~/Documents/mcgame-art/khung-goc/lam-viec.mjs`.

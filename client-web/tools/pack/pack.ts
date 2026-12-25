@@ -17,6 +17,7 @@ import { Animation } from "../../../client-demo/tools/original/movies.ts";
 import { numbersOf, readMovie, type Read } from "./movie.ts";
 import { PICTURES } from "../../folders.ts";
 import { packGear } from "./gear.ts";
+import { packDeeds } from "./deeds.ts";
 import { packGuides } from "./guides.ts";
 import { lighter, packLighter } from "./lighter.ts";
 import { packPetData } from "./petData.ts";
@@ -342,6 +343,7 @@ export async function pack(args: readonly string[]): Promise<void> {
     }
     return;
   }
+  if (args[0] === "deeds") return packDeeds(save, share);
   if (args[0] === "guides") return packGuides(save, share);
   if (args[0] === "gear") return packGear(save);
   if (args[0] === "shops") return packShops(save);
@@ -375,6 +377,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   packShops(save);
   packAuto(save);
   packGear(save);
+  packDeeds(save, share);
   packGuides(save, share);
   packPetData(save, share);
   packStars(save, share);

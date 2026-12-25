@@ -1,0 +1,29 @@
+/* The achievements. Every size is a dot of the original (original.ts). */
+.deed-tree { display: grid; align-content: start; gap: 2px; overflow-y: auto; }
+.original .deed-tree .btn { width: 100%; height: 22px; font-size: 12px; }
+.original .deed-tree .leaf-type { width: 112px; height: 20px; margin-left: 12px; font-size: 11px; }
+.deed-rule { background: #5fd4d4; }
+.deed-list { display: grid; align-content: start; gap: 4px; overflow-y: auto; }
+.deed { width: 343px; border: 1px solid #8b8b8b; border-radius: 5px; background: linear-gradient(#5b5b5b, #3b3b3b); color: #c8c8c8; box-shadow: inset 0 0 0 1px #0006; }
+.deed.done { border-color: #d9b25a; background: linear-gradient(#7d5a24, #4a3113); color: #ff0; }
+.deed-head { position: relative; height: 52px; }
+.deed-open { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.deed-open:hover { background: #ffffff14; }
+.deed-head > :not(button) { pointer-events: none; }
+.deed .lines { font-size: 11px; line-height: 13px; overflow: hidden; }
+.deed.done [data-color="0"] { color: #fff; }
+.deed.done [data-color="1"] { color: #4dff4d; }
+.deed.done [data-color="2"] { color: #6cb6ff; }
+.deed.done [data-color="3"] { color: #ff7dff; }
+.deed.done [data-color="4"] { color: #ff9a3d; }
+.deed-flag { display: grid; place-content: center; padding-bottom: 5px; background: url("./original/achon.webp") center / contain no-repeat; font-size: 11px; line-height: 1; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+.deed:not(.done) .deed-flag { filter: grayscale(1); }
+.deed-more { display: grid; gap: 4px; padding: 2px 8px 8px; font-size: 11px; line-height: 1.35; }
+.deed-more p { color: #bff6ff; white-space: pre-line; }
+.deed-more .prize { color: #ffdf71; }
+.deed-names { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 6px; }
+.deed-names .met { color: #0f0; }
+.deed-bar { overflow: hidden; border: 1px solid #0b2c38; border-radius: 3px; background: #0b2c38; box-shadow: 0 0 0 1px #6fb7c4; }
+.deed-more .deed-bar { position: relative; }
+.deed-bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#ffe88a, #e2932a); }
+.deed-bar span { position: absolute; inset: 0; overflow: hidden; color: #fff; font-size: 9.5px; line-height: 11px; text-align: center; text-overflow: ellipsis; text-shadow: 0 0 2px #000, 0 0 2px #000; white-space: nowrap; }
