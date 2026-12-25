@@ -1,8 +1,9 @@
 // Open-sourced by BaoLT
 
 // Equipment disassemble (phân giải) handler.
-// Green or better gear in the bag turns into the materials of its recipe, all bound: plain ones,
-// or level 4 ones for the best purple and everything above it.
+// Green or better gear in the bag turns into the materials of its recipe, all bound and one level below the ones
+// that make its quality: green 1, blue 2, purple 3, best purple 4 (as the client text says), orange 5. Never level 6.
+// Material colour 0 is level 1.
 package item
 
 import (
@@ -18,10 +19,26 @@ import (
 )
 
 const (
-	resolveLowestColor       = 2
-	resolveBestPurple        = 20
-	resolveBestMaterialColor = 3
+	resolveLowestColor = 2
+	resolveBestPurple  = 20
+	resolveBlueFrom    = 11
+	resolvePurpleFrom  = 16
 )
+
+func resolveMaterialColor(quality int) int {
+	switch {
+	case quality > resolveBestPurple:
+		return 4
+	case quality == resolveBestPurple:
+		return 3
+	case quality >= resolvePurpleFrom:
+		return 2
+	case quality >= resolveBlueFrom:
+		return 1
+	default:
+		return 0
+	}
+}
 
 func (h *Handler) EquResolve(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
 	if len(args) < 2 {
@@ -66,10 +83,7 @@ func (h *Handler) EquResolve(ctx *rtmp.RPCContext, args []interface{}) (interfac
 
 	oldSID := equipment.CalculateSID()
 
-	materialColor := 0
-	if gearQuality(equipment) >= resolveBestPurple {
-		materialColor = resolveBestMaterialColor
-	}
+	materialColor := resolveMaterialColor(gearQuality(equipment))
 
 	materials := []struct {
 		templateID int

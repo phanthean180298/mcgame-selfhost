@@ -2,14 +2,12 @@
 
 Rà ngày 25/12/2026, không gồm phần chế tạo và trang bị pet. Cách kiểm tra: đọc code, đối chiếu client gốc và dữ liệu gốc, chạy test tự động. Chưa thử trong game. Lớp giao diện của bảng trang bị thường (`equipChange`) không có trong bộ client đã giải mã, nên phần đó đối chiếu theo chữ hướng dẫn và dữ liệu.
 
-## A. Cần Phan quyết định
+## A. Phan đã quyết định (25/12/2026)
 
-1. **Đồ có thời hạn không bao giờ hết hạn.** 237 mẫu trang bị có thời hạn, gần hết là thời trang và đồ bay loại 1 đến 365 ngày. Server ghi ngày hết hạn và client hiện ngày đó, nhưng không có chỗ nào kiểm tra, nên đồ dùng được mãi. Client có câu "{tên} của bạn đã hết hạn!" nhưng không cho biết bản gốc xóa món đồ hay chỉ ngừng tác dụng.
-   - Đề xuất: hết hạn thì mất chỉ số và ngoại hình, không mặc được nữa, món đồ vẫn còn trong túi.
-2. **Độ bền không bao giờ giảm**, nên sửa đồ không bao giờ cần. Chữ trong client ghi: chết và về thành mất 20% độ bền, găng tay mất 0,1 mỗi lần thu thập, đồ còn 0 phải sửa bằng Đặc Tu Thần Thạch (vật phẩm 1073).
-   - Nếu bật, phải sửa luôn phần sửa đồ: đang bỏ qua loại bạc người chơi chọn, chưa có luật Đặc Tu Thần Thạch và chưa cập nhật số độ bền trên client.
-3. **Phân giải trang bị dưới tím cao nhất** nay trả nguyên liệu cấp 1 đúng chữ hướng dẫn. Code cũ trả tới cấp 6. Cần xác nhận giữ như vậy.
-4. **Nhân vật đã nâng thần khí bằng bảng cũ** vẫn giữ chỉ số sai, có thể cao hơn bản gốc. Database chưa bị động tới.
+1. **Đồ có thời hạn** (237 mẫu, gần hết là thời trang và đồ bay): dùng được vĩnh viễn, không làm phần hết hạn. Khung mô tả món đồ vẫn hiện ngày hết hạn theo dữ liệu gốc.
+2. **Độ bền**: giữ như hiện tại, không giảm.
+3. **Phân giải**: nguyên liệu thấp hơn 1 cấp so với lúc chế, không bao giờ ra cấp 6. Lục ra cấp 1, lam cấp 2, tím cấp 3, tím trác việt cấp 4 (đúng chữ trong client), cam cấp 5.
+4. **Thần khí chính nâng bằng bảng cũ**: phải tính lại. Đã đọc database ngày 25/12/2026: chỉ có 3 thần khí chính, thuộc 3 nhân vật thử PeakChienBinh, PeakXaThu, PeakDanhY, đều cấp 20, vòng 8, chỉ số đúng bằng 2 lần số của mẫu như bảng gốc. Không có món nào sai, nên không phải sửa database.
 
 ## B. Tính năng client có nút nhưng server chưa có
 

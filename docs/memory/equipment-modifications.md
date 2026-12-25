@@ -13,11 +13,11 @@ Source: `Language.EQUIPTFUNCPANEL_S` (S37 to S101). The handlers share `handlers
 | `changeName` | bound, purple or better, one level 4 material or better | 10000 silver of the chosen kind |
 | `starOne`, `starAll` | star stones | the rate is that of the star aimed at (`EQUIPT_STAR_SUCCESS[star + 1]`); buff 3263 uses the luckier table of the client; a bound stone binds the gear |
 | `jewelSet`, `jewelDel` | | a bound gem binds the gear; removal costs 20% of the gem price in gold and needs a free bag place |
-| `equResolve` | green or better, in the bag | recipe materials, bound: plain ones, or level 4 from the best purple up |
+| `equResolve` | green or better, in the bag | recipe materials, bound, one level below the ones that make it: green 1, blue 2, purple 3, best purple 4, orange 5, never 6 (Phan, 25 Dec 2026) |
 
 `equipOn` changes places with the worn item, so a full bag does not stop it; gear in the bank cannot be worn.
 
-Not in the old code: durability never goes down (`ReduceDurability` has no caller), so repairs are never needed.
+Decided by Phan on 25 Dec 2026: durability stays as it is and never goes down (`ReduceDurability` has no caller). Timed gear, mostly costumes and flyers, never expires: unlocked fashion is for ever, although the item tip shows a date.
 
 ## Change Soul Modes (Full vs Partial)
 
@@ -53,7 +53,7 @@ Handler: `internal/presentation/rtmp/handlers/item/resolve.go`. RPC: `equResolve
 
 Destroys equipment and returns crafting materials (all bound). Requirements: `colorCode >= 1`, not currently equipped, secondary password verified. Returns materials from template `requireItem1/2/3` + `requireNum1/2/3`.
 
-Material color tier: Trác Việt (preNameType == 5) keeps same colorCode. All other prefixes get colorCode - 1. Capped at max 5 (Orange).
+Material level: see the rules table at the top.
 
 Response: truthy = success, falsy = failure. No preview-confirm flow.
 

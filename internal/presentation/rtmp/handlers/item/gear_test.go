@@ -252,7 +252,7 @@ func TestGemStaysWhenTheBagIsFull(t *testing.T) {
 }
 
 func TestResolveGivesTheRecipeMaterials(t *testing.T) {
-	for quality, want := range map[int]int{5: -1, 8: 0, 19: 0, 20: 3, 25: 3} {
+	for quality, want := range map[int]int{5: -1, 6: 0, 10: 0, 11: 1, 15: 1, 16: 2, 19: 2, 20: 3, 21: 4, 25: 4} {
 		c := newGearCase(t, gearTestItem(quality, 0), 1)
 		answer, _ := c.handler.EquResolve(c.ctx, []interface{}{float64(gearTestID), testSecondaryPasswordMD5})
 		if want < 0 {
