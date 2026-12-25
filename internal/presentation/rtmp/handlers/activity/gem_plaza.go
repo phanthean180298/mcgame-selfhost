@@ -181,6 +181,10 @@ func (h *Handler) fightPlaza(ctx *rtmp.RPCContext, character *domainchar.Charact
 	}
 	battle.OnEnded = func(winner combatdomain.Side) {
 		if members, beaten := h.plaza.Fought(character.ID, id, winner == combatdomain.SidePlayer); beaten {
+			h.tally.Count(character.ID, "plaza_push", 0, 1)
+			if kind == gemplaza.Mine {
+				h.tally.Count(character.ID, "plaza_mine", 0, 1)
+			}
 			h.tellPlaza(members, "onHulaBattleEnd", map[string]interface{}{"isWin": true, "obj": map[string]interface{}{"index": id}})
 		}
 	}

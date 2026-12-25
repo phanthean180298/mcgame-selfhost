@@ -195,6 +195,10 @@ func (h *Handler) startMatch(match pvproom.Match) {
 
 func (h *Handler) finishMatch(match pvproom.Match, leftWon bool) {
 	for _, score := range h.lobby.Finish(match, leftWon) {
+		h.tally.Count(score.CharacterID, "duel", 0, 1)
+		if score.Won {
+			h.tally.Count(score.CharacterID, "duel_win", 0, 1)
+		}
 		h.push(score.CharacterID, "onRefreshPVPPoint", map[string]interface{}{
 			"score": score.After, "oldScore": score.Before, "isWinner": score.Won,
 		})

@@ -215,6 +215,7 @@ func (h *Handler) jumpMirage(ids []int64) error {
 		if caller == nil {
 			continue
 		}
+		h.tally.Count(id, "mirage_jump", int64(mirage.FloorOf(mapID)), 1)
 		if err := h.goToEvent(caller, id, mapID); err != nil {
 			h.logger.Warn("charm did not move a player", zap.Int64("character_id", id), zap.Error(err))
 		}

@@ -63,6 +63,7 @@ func (h *Handler) ChangeNameByCard(ctx *rtmp.RPCContext, args []interface{}) (in
 		ctx.Connection.SendCallback("onSystemSay", "Bạn không có Thẻ Đổi Tên.")
 		return nil, nil
 	}
+	ctx.Count("use", renameCardTemplateID, 1)
 
 	char.Name = newName
 	if err := h.charService.Update(ctx.Context, char); err != nil {
@@ -101,6 +102,7 @@ func (h *Handler) ChangeCharSex(ctx *rtmp.RPCContext, args []interface{}) (inter
 		ctx.Connection.SendCallback("onSystemSay", "Bạn không có Thẻ Đổi Giới Tính.")
 		return nil, nil
 	}
+	ctx.Count("use", sexChangeCardTemplateID, 1)
 
 	if char.Gender == 0 {
 		char.Gender = 1

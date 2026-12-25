@@ -47,6 +47,7 @@ type Handler struct {
 	travel     Travel
 	server     *rtmp.Server
 	logger     *zap.Logger
+	tally      rtmp.Counter
 }
 
 func NewHandler(service *appwedding.Service, characters Characters, bag Bag, travel Travel, server *rtmp.Server, logger *zap.Logger) *Handler {

@@ -165,6 +165,7 @@ func (h *Handler) endArena() {
 	}
 	h.rtmpServer.BroadcastToAll("onSystemSay", fmt.Sprintf("Võ Đài Đông Huyền kết thúc, %s (%d - %d)", verdict, red, blue))
 	for i, standing := range standings {
+		h.tally.Count(standing.ID, "best.arena", 0, int64(standing.Score))
 		caller := h.callerOf(standing.ID)
 		if caller == nil {
 			continue

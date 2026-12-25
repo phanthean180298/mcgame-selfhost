@@ -59,6 +59,7 @@ type BuffAwardService interface {
 }
 
 type Service struct {
+	tally               Tally
 	itemRepo            item.Repository
 	charRepo            character.Repository
 	questService        QuestService
@@ -1148,6 +1149,10 @@ func (s *Service) UseItem(ctx context.Context, char *character.Character, itemID
 		}
 	}
 
+	if effectResult.ConsumeItem {
+		s.countUse(char.ID, tpl, 1)
+	}
+
 	s.logger.Info("Item used",
 		zap.Int64("character_id", char.ID),
 		zap.Int64("item_id", itemID),
@@ -1306,6 +1311,8 @@ func (s *Service) UseMultiItem(ctx context.Context, char *character.Character, s
 			return nil, err
 		}
 	}
+
+	s.countUse(char.ID, tpl, count)
 
 	s.logger.Info("Multi item used",
 		zap.Int64("character_id", char.ID),

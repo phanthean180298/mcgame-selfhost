@@ -4,6 +4,8 @@
 package achievement
 
 import (
+	"context"
+
 	appachievement "mcgame-server/internal/application/achievement"
 	appchar "mcgame-server/internal/application/character"
 	appitem "mcgame-server/internal/application/item"
@@ -19,8 +21,14 @@ type Handler struct {
 	titleService       *apptitle.Service
 	itemService        *appitem.Service
 	charService        *appchar.Service
+	medals             medalBag
 	gameDataManager    *gamedata.Manager
 	logger             *zap.Logger
+}
+
+type medalBag interface {
+	HasRoom(ctx context.Context, charID int64, tid int) (bool, error)
+	AddMedalToBag(ctx context.Context, charID int64, tid, count int) (int, int, error)
 }
 
 func NewHandler(achievementService *appachievement.Service, titleService *apptitle.Service, gameDataManager *gamedata.Manager, logger *zap.Logger) *Handler {
@@ -34,6 +42,10 @@ func NewHandler(achievementService *appachievement.Service, titleService *apptit
 
 func (h *Handler) SetItemService(svc *appitem.Service) {
 	h.itemService = svc
+}
+
+func (h *Handler) SetMedals(medals medalBag) {
+	h.medals = medals
 }
 
 func (h *Handler) SetCharacterService(svc *appchar.Service) {

@@ -110,6 +110,8 @@ func (h *Handler) hold(ctx *rtmp.RPCContext, characterID int64, venue int) error
 	if err != nil {
 		return h.refuse(ctx, characterID, err)
 	}
+	h.tally.Count(hall.CID, "wedding", int64(venue), 1)
+	h.tally.Count(hall.PID, "wedding", int64(venue), 1)
 	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"money": silver})
 	h.server.BroadcastToAll("onSysEvent", map[string]interface{}{
 		"t": eventStart, "c1": hall.CID, "n1": hall.CName, "c2": hall.PID, "n2": hall.PName,
@@ -146,6 +148,8 @@ func (h *Handler) goIn(ctx *rtmp.RPCContext, characterID int64, hall appwedding.
 		return err
 	}
 	if !hall.Has(characterID) {
+		h.tally.Count(hall.CID, "wedding_guest", characterID, 1)
+		h.tally.Count(hall.PID, "wedding_guest", characterID, 1)
 		return nil
 	}
 	partner := h.connectionOnLine(hall.Partner(characterID), hall.Line)

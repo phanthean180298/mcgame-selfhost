@@ -34,8 +34,6 @@ const (
 	growthPotionCost            = 5
 	farmHarvestPlantMasteryGain = 20
 	farmPlantSkillType          = 15
-	farmHarvestAchieveType      = 2
-	farmHarvestAchieveReqID     = 294
 )
 
 func (h *Handler) handleFarmScriptAction(ctx *rtmp.RPCContext, characterID int64, funcID string) (bool, error) {
@@ -156,6 +154,7 @@ func (h *Handler) handleFarmScriptAction(ctx *rtmp.RPCContext, characterID int64
 			}
 		}
 
+		ctx.Count("plant", int64(cropID), 1)
 		msg := "Đã trồng nông sản thành công."
 		if result != nil && result.CropName != "" && result.Plot != nil {
 			msg = fmt.Sprintf("Đã trồng %s. Thời gian chín: %s.", result.CropName, result.Plot.ReadyAt.Format("15:04:05"))
@@ -651,14 +650,6 @@ func (h *Handler) harvestOwnerCharacterID(ctx *rtmp.RPCContext, characterID int6
 	return h.viewedFarmCharacterID(ctx, characterID)
 }
 
-func (h *Handler) nextFarmHarvestAchieveProgress(characterID int64) int {
-	h.farmAchieveMu.Lock()
-	defer h.farmAchieveMu.Unlock()
-
-	h.farmAchieves[characterID]++
-	return h.farmAchieves[characterID]
-}
-
 func (h *Handler) replaceFarmHarvestTask(connID uint32, task *farmHarvestTask) *farmHarvestTask {
 	h.farmHarvestMu.Lock()
 	defer h.farmHarvestMu.Unlock()
@@ -782,7 +773,9 @@ func (h *Handler) finishFarmHarvest(ctx *rtmp.RPCContext, characterID int64, plo
 		if result.AddedInventoryItem != nil {
 			_ = ctx.Connection.SendCallback("onAddCharactorSlot", result.AddedInventoryItem.ToDTO())
 		}
-		_ = ctx.Connection.SendCallback("onUpdateAchieve", farmHarvestAchieveType, farmHarvestAchieveReqID, map[string]interface{}{"progress": h.nextFarmHarvestAchieveProgress(characterID)})
+		if result.IsSharedHarvest {
+			ctx.Count("steal_crop", 0, 1)
+		}
 	}
 
 	if h.skillService != nil {

@@ -105,6 +105,9 @@ func (h *combatCatchHandler) AttemptCatch(actorID string, creatureEntityID int64
 		return baseResult
 	}
 
+	if h.service.tally != nil {
+		h.service.tally.Count(charID, "catch", creatureEntityID, 1)
+	}
 	baseResult.Success = true
 	baseResult.PetID = petEntity.ID
 	return baseResult

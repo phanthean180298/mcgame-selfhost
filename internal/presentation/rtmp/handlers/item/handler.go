@@ -377,6 +377,7 @@ func (h *Handler) sendStatUpdate(ctx *rtmp.RPCContext, char *character.Character
 		return
 	}
 	props := h.getCharacterViewProps(ctx.Context, char)
+	countBestStats(ctx, props)
 	ctx.Connection.SendCallback("onUPP", map[string]interface{}{
 		"property": props,
 	})

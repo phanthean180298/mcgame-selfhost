@@ -312,6 +312,7 @@ func (h *Handler) SteelMine(ctx *rtmp.RPCContext, args []interface{}) (interface
 		}
 	}
 	if characterID != ownerCharacterID {
+		ctx.CountToday("steal", 1)
 		ctx.RecordDaily(appactivity.DiaryFriendFarm)
 	}
 	if err := ctx.Connection.SendCallback("onSteelMine", payload); err != nil {

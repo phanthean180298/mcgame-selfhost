@@ -116,6 +116,7 @@ func (h *Handler) BuyVipShopItem(ctx *rtmp.RPCContext, args []interface{}) (inte
 	}
 
 	if result.Purchase != nil {
+		countSpentGold(ctx, result.Purchase)
 		currencyName := spentCurrencyName(result.Purchase)
 		_ = ctx.Connection.SendCallback("onBlueMsg", fmt.Sprintf("Mua thành công x%d. Tiêu tốn %d %s.", amount, result.Purchase.Cost, currencyName))
 		_ = ctx.Connection.SendCallback("onAddItem", result.Purchase.ItemData)

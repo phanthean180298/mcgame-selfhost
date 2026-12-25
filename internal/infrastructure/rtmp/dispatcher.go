@@ -31,6 +31,7 @@ type RPCContext struct {
 	Timestamp   time.Time
 	Connection  *Connection
 	daily       DailyRecorder
+	tally       Tally
 }
 
 type DailyRecorder func(ctx context.Context, characterID string, task int)
@@ -50,6 +51,7 @@ type RPCDispatcher struct {
 	mutex                 sync.RWMutex
 	afterCall             func(ctx context.Context, characterID string)
 	daily                 DailyRecorder
+	tally                 Tally
 	gate                  func(method string) error
 	turns                 *characterTurns
 }
@@ -298,6 +300,7 @@ func (d *RPCDispatcher) Dispatch(conn *Connection, method string, args []interfa
 		Timestamp:   start,
 		Connection:  conn,
 		daily:       d.daily,
+		tally:       d.tally,
 	}
 
 	result, err := d.callInTurn(handler, ctx, args)

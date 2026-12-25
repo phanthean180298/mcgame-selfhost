@@ -145,6 +145,7 @@ func (h *Handler) startHerbGathering(ctx *rtmp.RPCContext, characterID int64, np
 		if err := h.sendTempBagReward(ctx, characterID, herbRewardTemplateIDForNPC(npc)); err != nil {
 			return err
 		}
+		ctx.Count("herb", int64(herbRewardTemplateIDForNPC(npc)), 1)
 		char.HerbDex++
 		if err := h.charService.Update(ctx.Context, char); err != nil {
 			return err
@@ -202,6 +203,7 @@ func (h *Handler) startFishing(ctx *rtmp.RPCContext, characterID int64, npc *mod
 		if err := h.sendTempBagReward(ctx, characterID, fishingRewardTemplateIDForNPC(npc)); err != nil {
 			return err
 		}
+		ctx.Count("fish", int64(fishingRewardTemplateIDForNPC(npc)), 1)
 		char.FishDex++
 		if err := h.charService.Update(ctx.Context, char); err != nil {
 			return err

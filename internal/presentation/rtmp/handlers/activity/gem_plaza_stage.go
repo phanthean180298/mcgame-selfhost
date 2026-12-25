@@ -52,6 +52,11 @@ func (s plazaStage) Finish(day string, standings []gemplaza.Standing) {
 	for i, standing := range standings {
 		for _, member := range standing.Members {
 			s.saveTeamAward(s.plazaAwards, member.ID, day, i+1, standing.Score)
+			s.tally.Count(member.ID, "best.plaza", 0, int64(standing.Score))
+			s.tally.Count(member.ID, "best.combo", 0, int64(standing.Combo))
+			if i == 0 {
+				s.tally.Count(member.ID, "plaza_first", 0, 1)
+			}
 		}
 	}
 }

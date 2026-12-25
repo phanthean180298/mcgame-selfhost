@@ -86,7 +86,11 @@ func (h *Handler) Rank(rows []quizshow.Row, places map[int64]int) {
 }
 
 func (h *Handler) Finish(rows []quizshow.Row) {
-	for _, row := range rows {
+	for i, row := range rows {
+		h.tally.Count(row.ID, "quiz", 0, 1)
+		if i == 0 && row.Points > 0 {
+			h.tally.Count(row.ID, "quiz_first", 0, 1)
+		}
 		h.tellQuiz(row.ID, "onQuestionFinish", nil)
 		connection := h.rtmpServer.GetConnectionByCharacterID(strconv.FormatInt(row.ID, 10))
 		h.giveMazeExp(&rtmp.RPCContext{Context: context.Background(), Connection: connection}, row.ID, quizPointExp*float64(row.Points))

@@ -71,6 +71,7 @@ var onlineRewardSteps = []OnlineRewardConfig{
 }
 
 type Handler struct {
+	tally            rtmp.Counter
 	itemService      *appitem.Service
 	characterRepo    domainchar.Repository
 	statFeatureRepo  domainfeature.Repository

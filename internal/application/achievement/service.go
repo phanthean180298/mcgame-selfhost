@@ -1,53 +1,51 @@
 // Open-sourced by BaoLT
 
-// Achievement service loads client-facing progress snapshots and registers login hooks.
+// Achievements of a character: what the login panel shows, and taking a reward. The number a requirement shows is
+// "progress"; "done" is the time it was met. The client draws a requirement without a number as fulfilled as soon as
+// either is above zero, so such a requirement is left out until it is met.
 package achievement
 
 import (
 	"context"
-	"fmt"
+	"errors"
 	"strconv"
+	"sync"
 	"time"
 
-	appevents "mcgame-server/internal/application/events"
 	domainachievement "mcgame-server/internal/domain/achievement"
 	"mcgame-server/internal/gamedata"
 
 	"go.uber.org/zap"
 )
 
+const leastClientTime = 1000000
+
+var (
+	ErrNotFinished = errors.New("achievement is not finished or its reward is already taken")
+	errNoStore     = errors.New("achievement repository not configured")
+)
+
 type Service struct {
 	repo            domainachievement.Repository
 	gameDataManager *gamedata.Manager
 	logger          *zap.Logger
-}
-
-type ClaimResult struct {
-	AchievementID int64
-	ClaimCount    int
+	tally           tally
+	now             func() time.Time
+	boardOnce       sync.Once
+	board           []goal
+	checking        sync.Map
+	told            sync.Map
 }
 
 func NewService(repo domainachievement.Repository, logger *zap.Logger) *Service {
 	if logger == nil {
 		logger = zap.NewNop()
 	}
-
-	return &Service{
-		repo:   repo,
-		logger: logger,
-	}
+	return &Service{repo: repo, logger: logger, now: time.Now}
 }
 
 func (s *Service) SetGameDataManager(manager *gamedata.Manager) {
 	s.gameDataManager = manager
-}
-
-func (s *Service) SetEventBus(bus *appevents.Bus) {
-	if bus == nil {
-		return
-	}
-
-	bus.Register(s)
 }
 
 func (s *Service) LoadSnapshot(ctx context.Context, charID int64) (domainachievement.Snapshot, error) {
@@ -56,131 +54,66 @@ func (s *Service) LoadSnapshot(ctx context.Context, charID int64) (domainachieve
 		AchieveReqLog:       map[string]interface{}{},
 		TakeAchieveAwardLog: map[string]interface{}{},
 	}
-
 	if s.repo == nil {
 		return snapshot, nil
 	}
-
+	checked, err := s.Check(ctx, charID)
+	if err != nil {
+		s.logger.Error("achievements not checked at login", zap.Int64("character_id", charID), zap.Error(err))
+	}
+	for id, shown := range checked.Shown {
+		snapshot.AchieveReqLog[strconv.Itoa(id)] = shown.DTO()
+	}
 	rows, err := s.repo.GetProgressByCharacter(ctx, charID)
 	if err != nil {
 		return snapshot, err
 	}
-
-	for _, progress := range rows {
-		if progress == nil {
-			continue
+	for _, row := range rows {
+		key := strconv.FormatInt(row.AchievementID, 10)
+		if row.IsCompleted {
+			snapshot.AchieveLog[key] = finishTime(row.CompletedAt)
+			snapshot.AchievementPoints += s.points(row.AchievementID)
 		}
-
-		key := strconv.FormatInt(progress.AchievementID, 10)
-		target := s.resolveTarget(progress)
-		current := progress.Progress
-		if progress.IsCompleted && current < target {
-			current = target
-		}
-
-		if progress.IsCompleted {
-			snapshot.AchieveLog[key] = s.resolveCompletionTimestamp(progress)
-			snapshot.AchievementPoints += s.resolveAchievementPoints(progress.AchievementID)
-		}
-
-		if progress.IsClaimed {
+		if row.IsClaimed {
 			snapshot.TakeAchieveAwardLog[key] = 1
 		}
-
-		if current > 0 || target > 0 {
-			snapshot.AchieveReqLog[key] = map[string]interface{}{
-				"done":     target,
-				"progress": current,
-			}
-		}
 	}
-
 	return snapshot, nil
 }
 
-func (s *Service) ClaimReward(ctx context.Context, charID, achievementID int64) (ClaimResult, error) {
-	result := ClaimResult{AchievementID: achievementID}
+func (s *Service) Claim(ctx context.Context, charID, achievementID int64) error {
 	if s.repo == nil {
-		return result, fmt.Errorf("achievement repository not configured")
+		return errNoStore
 	}
-
-	progressRows, err := s.repo.GetProgressByCharacter(ctx, charID)
+	claimed, err := s.repo.SetClaimed(ctx, charID, achievementID, true)
 	if err != nil {
-		return result, err
+		return err
 	}
-
-	var progress *domainachievement.Progress
-	for _, row := range progressRows {
-		if row != nil && row.AchievementID == achievementID {
-			progress = row
-			break
-		}
+	if !claimed {
+		return ErrNotFinished
 	}
-
-	if progress == nil {
-		return result, fmt.Errorf("achievement progress not found")
-	}
-	if !progress.IsCompleted {
-		return result, fmt.Errorf("achievement is not completed")
-	}
-	if progress.IsClaimed {
-		return result, fmt.Errorf("achievement reward already claimed")
-	}
-
-	updated, err := s.repo.MarkClaimed(ctx, charID, achievementID, time.Now().UTC())
-	if err != nil {
-		return result, err
-	}
-	if updated != nil && updated.IsClaimed {
-		result.ClaimCount = 1
-	}
-
-	return result, nil
-}
-
-func (s *Service) OnLogin(ctx context.Context, charID int64) error {
 	return nil
 }
 
-func (s *Service) resolveTarget(progress *domainachievement.Progress) int {
-	if progress == nil {
-		return 0
-	}
-	if progress.Target > 0 {
-		return progress.Target
-	}
-	if s.gameDataManager == nil {
-		return progress.Progress
-	}
-
-	requirements := s.gameDataManager.GetAchievementRequiresByAchievementID(int(progress.AchievementID))
-	if len(requirements) == 0 {
-		return progress.Progress
-	}
-
-	return int(requirements[0].Num)
+func (s *Service) GiveBack(ctx context.Context, charID, achievementID int64) error {
+	_, err := s.repo.SetClaimed(ctx, charID, achievementID, false)
+	return err
 }
 
-func (s *Service) resolveCompletionTimestamp(progress *domainachievement.Progress) int64 {
-	if progress != nil && progress.CompletedAt != nil {
-		timestamp := progress.CompletedAt.UnixMilli()
-		if timestamp > 999999 {
-			return timestamp
-		}
+func finishTime(at *time.Time) int64 {
+	if at == nil {
+		return leastClientTime
 	}
-
-	return 1000000
+	return max(at.UnixMilli(), leastClientTime)
 }
 
-func (s *Service) resolveAchievementPoints(achievementID int64) int {
+func (s *Service) points(achievementID int64) int {
 	if s.gameDataManager == nil {
 		return 0
 	}
-
 	template := s.gameDataManager.GetAchievement(int(achievementID))
 	if template == nil {
 		return 0
 	}
-
 	return int(template.Award)
 }

@@ -28,6 +28,8 @@ type lifeSkillRequirement struct {
 	requiredNum int
 }
 
+var craftKinds = map[int]string{appskill.CookSkillType: "cook", appskill.MedicineSkillType: "brew"}
+
 type lifeSkillIngredientSelection struct {
 	requirement lifeSkillRequirement
 	item        *domainitem.Item
@@ -112,6 +114,7 @@ func (h *Handler) craftLifeSkillRecipe(ctx *rtmp.RPCContext, args []interface{},
 		return nil, nil
 	}
 	h.sendCraftOutcome(ctx, outcome)
+	ctx.Count(craftKinds[expectedSkillType], recipeSkillID64, 1)
 
 	updatedChar, _, err := h.skillService.AddLifeSkillMastery(ctx.Context, characterID, expectedSkillType, lifeSkillCraftMasteryGain)
 	if err != nil {

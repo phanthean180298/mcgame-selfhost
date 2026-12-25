@@ -29,6 +29,7 @@ type Handler struct {
 	invites       sync.Map
 	maps          Maps
 	battlefield   Battlefield
+	tally         rtmp.Counter
 }
 
 func NewHandler(service *apppk.Service, rtmpServer *rtmp.Server, logger *zap.Logger) *Handler {

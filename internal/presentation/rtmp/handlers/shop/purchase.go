@@ -31,6 +31,7 @@ func (h *Handler) BuyAmountItemClient(ctx *rtmp.RPCContext, args []interface{}) 
 		return nil, nil
 	}
 
+	countSpentGold(ctx, res)
 	currencyName := spentCurrencyName(res)
 	msg := fmt.Sprintf("Mua thành công x%d! Mất %d %s.", amount, res.Cost, currencyName)
 	_ = ctx.Connection.SendCallback("onBlueMsg", msg)
@@ -61,6 +62,7 @@ func (h *Handler) BuyItemClient(ctx *rtmp.RPCContext, args []interface{}) (inter
 		return nil, nil
 	}
 
+	countSpentGold(ctx, res)
 	currencyName := spentCurrencyName(res)
 	msg := fmt.Sprintf("Mua thành công x%d! Mất %d %s.", amount, res.Cost, currencyName)
 	_ = ctx.Connection.SendCallback("onBlueMsg", msg)
@@ -91,6 +93,7 @@ func (h *Handler) BuySystemItemClient(ctx *rtmp.RPCContext, args []interface{}) 
 		return nil, nil
 	}
 
+	countSpentGold(ctx, res)
 	currencyName := spentCurrencyName(res)
 	msg := fmt.Sprintf("Mua thành công x%d! Mất %d %s.", amount, res.Cost, currencyName)
 	_ = ctx.Connection.SendCallback("onBlueMsg", msg)

@@ -6,6 +6,7 @@ package postgres
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -47,70 +48,61 @@ func (r *AchievementRepository) GetProgressByCharacter(ctx context.Context, char
 	return progressRows, nil
 }
 
-func (r *AchievementRepository) UpsertProgress(ctx context.Context, progress *domainachievement.Progress) (*domainachievement.Progress, error) {
-	if progress == nil {
-		return nil, pkgerrors.ErrInvalidInput
-	}
-
-	row := r.db.pool.QueryRow(ctx,
-		"select * from player.upsert_character_achievement($1, $2, $3, $4, $5, $6, $7, $8)",
-		progress.CharacterID,
-		progress.AchievementID,
-		progress.Progress,
-		progress.Target,
-		progress.IsCompleted,
-		progress.IsClaimed,
-		progress.CompletedAt,
-		progress.ClaimedAt,
-	)
-
-	return scanAchievementProgress(row)
-}
-
-func (r *AchievementRepository) MarkCompleted(ctx context.Context, characterID, achievementID int64, completedAt time.Time) (*domainachievement.Progress, error) {
-	row := r.db.pool.QueryRow(ctx,
-		"select * from player.mark_character_achievement_completed($1, $2, $3)",
-		characterID,
-		achievementID,
-		completedAt,
-	)
-
-	return scanAchievementProgress(row)
-}
-
-func (r *AchievementRepository) MarkClaimed(ctx context.Context, characterID, achievementID int64, claimedAt time.Time) (*domainachievement.Progress, error) {
-	row := r.db.pool.QueryRow(ctx,
-		"select * from player.mark_character_achievement_claimed($1, $2, $3)",
-		characterID,
-		achievementID,
-		claimedAt,
-	)
-
-	return scanAchievementProgress(row)
-}
-
-func (r *AchievementRepository) ListClaimedCounts(ctx context.Context, characterID int64) (map[int64]int, error) {
-	rows, err := r.db.pool.Query(ctx, "select * from player.list_claimed_character_achievements($1)", characterID)
+func (r *AchievementRepository) Facts(ctx context.Context, characterID int64) (map[string]int64, error) {
+	rows, err := r.db.pool.Query(ctx, "select fact, val from player.achievement_facts($1)", characterID)
 	if err != nil {
-		return nil, pkgerrors.Wrap(err, "failed to list claimed achievements")
+		return nil, pkgerrors.Wrap(err, "failed to read achievement facts")
 	}
-	defer rows.Close()
-
-	claimed := make(map[int64]int)
-	for rows.Next() {
-		var achievementID int64
-		var count int
-		if err := rows.Scan(&achievementID, &count); err != nil {
-			return nil, pkgerrors.Wrap(err, "failed to scan claimed achievement")
-		}
-		claimed[achievementID] = count
+	facts := make(map[string]int64)
+	var fact string
+	var value int64
+	if _, err := pgx.ForEachRow(rows, []any{&fact, &value}, func() error { facts[fact] = value; return nil }); err != nil {
+		return nil, pkgerrors.Wrap(err, "failed to read achievement facts")
 	}
+	return facts, nil
+}
 
-	if err := rows.Err(); err != nil {
-		return nil, pkgerrors.Wrap(err, "failed to iterate claimed achievements")
+func (r *AchievementRepository) Counts(ctx context.Context, characterID int64) ([]domainachievement.Count, error) {
+	rows, err := r.db.pool.Query(ctx, "select kind, subject, n from player.list_achievement_counts($1)", characterID)
+	if err != nil {
+		return nil, pkgerrors.Wrap(err, "failed to read achievement counts")
 	}
+	counts, err := pgx.CollectRows(rows, pgx.RowToStructByPos[domainachievement.Count])
+	if err != nil {
+		return nil, pkgerrors.Wrap(err, "failed to read achievement counts")
+	}
+	return counts, nil
+}
 
-	return claimed, nil
+func (r *AchievementRepository) AddCounts(ctx context.Context, characterID int64, counts []domainachievement.Count, oldestDay int64) error {
+	payload, err := json.Marshal(counts)
+	if err != nil {
+		return pkgerrors.Wrap(err, "failed to encode achievement counts")
+	}
+	if _, err := r.db.pool.Exec(ctx, "select player.add_achievement_counts($1, $2, $3)", characterID, string(payload), oldestDay); err != nil {
+		return pkgerrors.Wrap(err, "failed to add achievement counts")
+	}
+	return nil
+}
+
+func (r *AchievementRepository) Finish(ctx context.Context, characterID int64, achievementIDs []int, at time.Time) ([]int, error) {
+	rows, err := r.db.pool.Query(ctx, "select player.finish_character_achievements($1, $2, $3)", characterID, achievementIDs, at)
+	if err != nil {
+		return nil, pkgerrors.Wrap(err, "failed to finish achievements")
+	}
+	finished, err := pgx.CollectRows(rows, pgx.RowTo[int])
+	if err != nil {
+		return nil, pkgerrors.Wrap(err, "failed to finish achievements")
+	}
+	return finished, nil
+}
+
+func (r *AchievementRepository) SetClaimed(ctx context.Context, characterID, achievementID int64, claimed bool) (bool, error) {
+	var changed bool
+	if err := r.db.pool.QueryRow(ctx, "select player.claim_character_achievement($1, $2, $3)", characterID, achievementID, claimed).Scan(&changed); err != nil {
+		return false, pkgerrors.Wrap(err, "failed to claim achievement")
+	}
+	return changed, nil
 }
 
 type achievementProgressScanner interface {

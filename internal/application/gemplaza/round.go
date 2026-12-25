@@ -16,6 +16,7 @@ type Standing struct {
 	Leader  Player
 	Members []Player
 	Score   int
+	Combo   int
 }
 
 type Stage interface {
@@ -74,7 +75,7 @@ func (e *Event) Rank() []Standing {
 	defer e.mu.Unlock()
 	standings := make([]Standing, 0, len(e.teams))
 	for _, one := range e.teams {
-		standings = append(standings, Standing{Leader: one.leader, Members: slices.Clone(one.members), Score: one.points.Total})
+		standings = append(standings, Standing{Leader: one.leader, Members: slices.Clone(one.members), Score: one.points.Total, Combo: one.points.MaxCombo})
 	}
 	slices.SortStableFunc(standings, func(a, b Standing) int { return cmp.Compare(b.Score, a.Score) })
 	return standings

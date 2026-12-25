@@ -105,6 +105,7 @@ func (h *Handler) lottoByClient(ctx *rtmp.RPCContext, args []interface{}) (inter
 	if h.diary != nil {
 		h.diary.Record(ctx.Context, charID, appactivity.DiaryWish)
 	}
+	countWishedPets(ctx, bag, num)
 	_ = ctx.Connection.SendCallback("updateLottoBag", bag)
 	return true, nil
 }

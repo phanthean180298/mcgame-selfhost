@@ -354,6 +354,7 @@ func (h *Handler) EndBattle(ctx *rtmp.RPCContext, args []interface{}) (interface
 		}, nil
 	}
 	updatedQuests, questKill := h.collectQuestKillUpdates(ctx.Context, characterID, battle)
+	countWonFight(ctx, questKill)
 	for _, questProgress := range updatedQuests {
 		dto := h.questService.EnrichQuestDTO(ctx.Context, questProgress)
 		if err := ctx.Connection.SendCallback("onAddChaQuest", dto); err != nil {

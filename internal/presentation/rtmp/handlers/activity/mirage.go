@@ -119,7 +119,11 @@ func (h *Handler) takeMirageGate(ctx *rtmp.RPCContext, characterID int64, mapID,
 	if err != nil {
 		return h.refuseMirage(ctx, characterID, err)
 	}
+	h.tally.Count(characterID, "best.mirage", 0, int64(mirage.FloorOf(next)))
 	if arrival != nil {
+		if arrival.Place == 1 {
+			h.tally.Count(characterID, "mirage_first", 0, 1)
+		}
 		h.saveTeamAward(h.mirageAwards, characterID, arrival.Day, arrival.Place, int(arrival.Time.Unix()))
 	}
 	return h.goToEvent(ctx, characterID, next)
@@ -198,6 +202,7 @@ func (h *Handler) openMirageChest(ctx *rtmp.RPCContext, character *domainchar.Ch
 		h.sendSpentItems(ctx, spent)
 	}
 	h.removeMirageThing(thing.ID)
+	h.tally.Count(character.ID, "chest", int64(thing.NPC), 1)
 	h.giveMiragePlan(ctx, character.ID, lock.Plan)
 	return nil
 }

@@ -7,11 +7,12 @@ import (
 	"strconv"
 
 	"mcgame-server/internal/infrastructure/rtmp"
-	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
 	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
 )
+
+const claimRefused = "Chưa nhận được phần thưởng thành tựu, hãy thử lại"
 
 func (h *Handler) GetAchieveAward(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
 	if len(args) < 1 {
@@ -36,30 +37,32 @@ func (h *Handler) GetAchieveAward(ctx *rtmp.RPCContext, args []interface{}) (int
 		return map[string]interface{}{"flag": false}, nil
 	}
 
-	claimResult, err := h.achievementService.ClaimReward(ctx.Context, characterID, achievementID)
-	if err != nil {
+	prizes := h.rewardsOf(template)
+	if refusal := h.roomFor(ctx.Context, characterID, prizes); refusal != "" {
+		_ = ctx.Connection.SendCallback("onRedMsg", refusal)
+		return map[string]interface{}{"flag": false}, nil
+	}
+	if err := h.achievementService.Claim(ctx.Context, characterID, achievementID); err != nil {
 		h.logger.Warn("Failed to claim achievement reward",
 			zap.Int64("character_id", characterID),
 			zap.Int64("achievement_id", achievementID),
 			zap.Error(err))
-		_ = ctx.Connection.SendCallback("onRedMsg", "Khong the nhan phan thuong thanh tuu.")
+		_ = ctx.Connection.SendCallback("onRedMsg", claimRefused)
 		return map[string]interface{}{"flag": false}, nil
 	}
-
-	claimCount := claimResult.ClaimCount
-	if claimCount <= 0 {
-		claimCount = 1
+	if given, err := h.give(ctx, characterID, prizes); err != nil {
+		h.logger.Error("Achievement reward not given in full",
+			zap.Int64("character_id", characterID), zap.Int64("achievement_id", achievementID), zap.Int("given", given), zap.Error(err))
+		if given == 0 {
+			if backErr := h.achievementService.GiveBack(ctx.Context, characterID, achievementID); backErr != nil {
+				h.logger.Error("Achievement claim not reopened", zap.Int64("character_id", characterID), zap.Int64("achievement_id", achievementID), zap.Error(backErr))
+			}
+			_ = ctx.Connection.SendCallback("onRedMsg", claimRefused)
+			return map[string]interface{}{"flag": false}, nil
+		}
 	}
-	_ = ctx.Connection.SendCallback("updateAchieveAwardLog", map[string]interface{}{
-		"aid": achievementID,
-		"num": claimCount,
-	})
-
-	if int(template.IsAward) == 2 {
-		h.sendTitleRewardCallbacks(ctx, characterID, template.Name)
-	}
-
 	h.grantStructuredReward(ctx, characterID, template)
+	_ = ctx.Connection.SendCallback("updateAchieveAwardLog", map[string]interface{}{"aid": achievementID, "num": 1})
 
 	return map[string]interface{}{"flag": true, "aid": achievementID}, nil
 }
@@ -75,33 +78,4 @@ func parseAchievementID(value interface{}) (int64, error) {
 	default:
 		return 0, pkgerrors.ErrInvalidArgs
 	}
-}
-
-func (h *Handler) sendTitleRewardCallbacks(ctx *rtmp.RPCContext, characterID int64, achievementName string) {
-	if h.titleService == nil || h.gameDataManager == nil || ctx == nil || ctx.Connection == nil {
-		return
-	}
-
-	titleTemplate := h.gameDataManager.FindUniqueTitleByName(achievementName)
-	if titleTemplate == nil {
-		h.logger.Warn("Skipped achievement title reward because title lookup was ambiguous",
-			zap.Int64("character_id", characterID),
-			zap.String("achievement_name", achievementName))
-		return
-	}
-
-	grantResult, err := h.titleService.GrantTitle(ctx.Context, characterID, int(titleTemplate.ID))
-	if err != nil {
-		h.logger.Warn("Failed to grant achievement title reward",
-			zap.Int64("character_id", characterID),
-			zap.Int64("title_id", titleTemplate.ID),
-			zap.Error(err))
-		return
-	}
-	if !grantResult.Added {
-		return
-	}
-
-	rtmputils.SendTitleGrantedCallback(ctx.Connection, int(titleTemplate.ID), grantResult.Titles, grantResult.SpecialTitles, grantResult.IsSpecial)
-	_ = ctx.Connection.SendCallback("onAchieveTitle", titleTemplate.N)
 }

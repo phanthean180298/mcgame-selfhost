@@ -45,8 +45,6 @@ type Handler struct {
 	accountRepo         auth.AccountRepository
 	farmHarvestMu       sync.Mutex
 	farmHarvests        map[uint32]*farmHarvestTask
-	farmAchieveMu       sync.Mutex
-	farmAchieves        map[int64]int
 	gatherTaskMu        sync.Mutex
 	gatherTasks         map[uint32]*gatherTask
 	productTaskMu       sync.Mutex
@@ -78,7 +76,6 @@ func NewHandler(sceneService *appscene.Service, charService *appchar.Service, qu
 		sceneManager: sceneManager,
 		accountRepo:  accountRepo,
 		farmHarvests: make(map[uint32]*farmHarvestTask),
-		farmAchieves: make(map[int64]int),
 		gatherTasks:  make(map[uint32]*gatherTask),
 		productTasks: make(map[uint32]*productTask),
 		productPool:  newProductPool(),

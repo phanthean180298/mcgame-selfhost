@@ -38,6 +38,7 @@ type RoundBuffProvider interface {
 }
 
 type Service struct {
+	tally              Tally
 	roundBuffs         RoundBuffProvider
 	battleRepo         combat.BattleRepository
 	battleLogRepo      combat.BattleLogRepository
