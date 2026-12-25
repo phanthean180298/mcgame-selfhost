@@ -551,6 +551,7 @@ func (c *Cache) loadRecord(tableName string, data json.RawMessage) error {
 		if err := json.Unmarshal(data, &t); err != nil {
 			return err
 		}
+		t.R = strings.ToUpper(strings.TrimSpace(t.R))
 		c.answers[t.GetID()] = &t
 	case models.TableFeast:
 		var t models.FeastTemplate
@@ -1810,8 +1811,10 @@ func (c *Cache) AnswerIDs() []int {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
 	ids := make([]int, 0, len(c.answers))
-	for id := range c.answers {
-		ids = append(ids, id)
+	for id, question := range c.answers {
+		if question.Answerable() {
+			ids = append(ids, id)
+		}
 	}
 	return ids
 }

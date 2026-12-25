@@ -23,7 +23,7 @@ Guesses are marked **guess**: the client does not carry the original number.
 | Training course | `internal/application/training` | **Guess**: lasts one calendar month. Boxes 6524-6526 and 6734 cannot be opened yet |
 | Endless Corridor (Hành Lang Vô Tận) | `internal/application/corridor`, `handlers/activity/corridor.go`, `handlers/npc/corridor.go` | 11 floors over maps 79–86, group fight at the lowest beaten floor + 1, started by the leader. **Guess**: monsters per floor, levels, daily bags of floors 1–8 |
 | Phantom tower | `internal/application/tower`, `handlers/activity/tower*.go` | **Guess**: guards level 60 + 1 per 3 floors, experience and essence chances. Taking a seat uses the first pet of each team, simulated, no replay |
-| Live quiz (Đố Vui) | `internal/application/quizshow` | 12:30 and 20:00, sign-up 5 minutes before (**guess**). A full round was not played |
+| Live quiz (Đố Vui) | `internal/application/quizshow` | 12:30 and 20:00, sign-up 5 minutes before (**guess**). A full round was not played. Questions whose right choice has no text (12 rows of the original) are never asked, here and in the maze; dates that the original table held as day numbers are written out in the seed |
 | Temporary bag | `handlers/item/tempbag_move.go`, `application/item/tempbag_login.go` | positions count from 1 |
 | Delete and restore a character | `handlers/auth/delete_character.go` | soft mark, never erased; needs the second password |
 | Decoration shapes | `application/dress/deco_show.go`, `handlers/dress/deco_show.go` | vessels, owned shapes and character runes now add stats; runes in even places belong to the pet and add nothing yet |
