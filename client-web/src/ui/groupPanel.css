@@ -1,0 +1,10 @@
+/* The group. Every size is a dot of the original (original.ts). */
+.original.group > .tabs button { width: 60px; }
+.original.group > .area { inset: 60px 15px 50px; padding: 8px; }
+.group td:nth-child(n + 2), .group th:nth-child(n + 2) { width: 62px; white-space: nowrap; }
+.group tr { cursor: pointer; }
+.original.group .leaf { color: #fff; }
+.group tr[aria-current] .leaf { color: #ffdf71; }
+.original.group > .presses { inset: auto 15px 17px; display: flex; justify-content: center; gap: 5px; }
+.original.group .presses .btn { min-width: 60px; padding: 0 6px; font-size: 11.5px; }
+.group td small { white-space: nowrap; }

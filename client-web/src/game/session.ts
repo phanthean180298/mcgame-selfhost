@@ -1,6 +1,7 @@
 /** Signs in, picks a line and a character, and turns what the server says about the map into plain events. */
 import { Channel, type Value } from "../net/channel.ts";
 import { md5 } from "../net/md5.ts";
+import { namesIn } from "./group.ts";
 import { progressOf, type Progress } from "./quests.ts";
 import { choicesOf, type Choices } from "./bag.ts";
 import { PURSE_NUMBERS, type Pay, type Purse } from "./shop.ts";
@@ -64,7 +65,8 @@ export interface MapEvents {
   follow(owner: string, pet?: Someone): void;
   /** Someone changed clothes. */
   dress(id: string, look: string): void;
-  walk(id: string, x: number, y: number, route: Route): void;
+  /** A leader brings a line of people who walk behind. */
+  walk(id: string, x: number, y: number, route: Route, line?: readonly string[]): void;
   place(id: string, x: number, y: number): void;
   lost(): void;
 }
@@ -273,8 +275,9 @@ export class Session {
     line.on("onSetRes", (value) => { const { id, res } = dict(value); events.dress(String(id), String(res)); });
     line.on("onCharLeaveScene", (id) => events.leave(String(id)));
     line.on("onCR", (value) => {
-      const { id, x, y, route } = dict(value);
-      events.walk(String(id), Number(x), Number(y), (Array.isArray(route) ? route : []) as unknown as Route);
+      const { id, x, y, route, mList, away } = dict(value);
+      const resting = new Set(listOf(away).map(String));
+      events.walk(String(id), Number(x), Number(y), (Array.isArray(route) ? route : []) as unknown as Route, namesIn(mList).filter((one) => !resting.has(one)));
     });
     line.on("onCharTeleport", (value) => {
       const { cid, posX, posY } = dict(value);

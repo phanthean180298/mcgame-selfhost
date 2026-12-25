@@ -5,6 +5,7 @@ import type { Opening } from "../game/battle.ts";
 import type { SkillKinds } from "../game/effects.ts";
 import { shownOf, viewOf } from "../game/options.ts";
 import { Actor } from "./actor.ts";
+import { followsIn, pairsOf, without, withLine, type Lines } from "./lines.ts";
 import { Arena, type Looked } from "./arena.ts";
 import { Ground, type Point } from "./ground.ts";
 import { wayTo } from "../game/quests.ts";
@@ -55,6 +56,8 @@ export class Scene implements MapEvents {
   private gates: readonly Gate[] = [];
   /** Pets on the map with their masters. */
   private pets: ReadonlyMap<string, string> = new Map();
+  private lines: Lines = [];
+  private picking: ((id: string) => void) | undefined;
   private map: MapFile | undefined;
   private ground: Ground | undefined;
   /** How far one can look past the edges, so that the buttons of a narrow screen never cover the player. */
@@ -161,6 +164,22 @@ export class Scene implements MapEvents {
     if (this.pets.has(id)) this.pets = new Map([...this.pets].filter(([pet]) => pet !== id));
     if (this.actors.has(`pet${id}`)) this.leave(`pet${id}`);
   }
+  /** Lets people walk one behind the other, the first one leads. */
+  line(ids: readonly string[]): void {
+    this.lines = withLine(this.lines, ids);
+    if (!this.follows || !this.me) return;
+    this.me.onArrive = () => undefined;
+    [this.gateAhead, this.someoneAhead, this.goal] = [undefined, undefined, undefined];
+  }
+  scatter(ids: readonly string[]): void { this.lines = without(this.lines, ids); }
+  /** Somebody in a group goes where the leader goes. */
+  get follows(): boolean { return followsIn(this.lines, this.session?.me ?? ""); }
+  /** The next tap on another player is for a window, not for walking. */
+  pick(done: ((id: string) => void) | undefined): void { this.picking = done; }
+  distanceTo(id: string): number {
+    const [me, one] = [this.me, this.actors.get(id)];
+    return me && one ? Math.hypot(me.x - one.x, me.y - one.y) : Infinity;
+  }
   follow(owner: string, pet?: Someone): void {
     const id = `pet${owner}`;
     this.leave(id);
@@ -169,9 +188,9 @@ export class Scene implements MapEvents {
     this.add({ ...pet, id, x: master.x - PET_BEHIND, y: master.y });
     this.pets = new Map([...this.pets, [id, owner]]);
   }
-  /** Pets run after their masters and stand still when they are close. */
+  /** Pets run after their masters, and people of a group after the one ahead. They stand still when they are close. */
   private herd(): void {
-    for (const [id, owner] of this.pets) {
+    for (const [id, owner] of [...pairsOf(this.lines, (one) => this.actors.has(one)), ...this.pets]) {
       const [pet, master] = [this.actors.get(id), this.actors.get(owner)];
       if (!pet || !master) continue;
       const [dx, dy] = [master.x - pet.x, master.y - pet.y];
@@ -181,8 +200,12 @@ export class Scene implements MapEvents {
     }
   }
   dress(id: string, look: string): void { this.actors.get(id)?.change(look); }
-  walk(id: string, x: number, y: number, route: Route): void {
+  walk(id: string, x: number, y: number, route: Route, line: readonly string[] = []): void {
     const actor = this.actors.get(id);
+    /** The own group tells itself who walks along. */
+    const isOwn = this.lines.some((one) => one.includes(id) && one.includes(this.session?.me ?? ""));
+    if (!isOwn && line.length > 1) this.line(line);
+    else if (!isOwn && followsIn(this.lines, id)) this.scatter([id]);
     if (!actor || id === this.session?.me) return;
     if (Math.hypot(actor.x - x, actor.y - y) > FARTHEST_JUMP && !actor.walking) actor.place(x, y);
     actor.go(route.map(([px, py]) => [Number(px), Number(py)] as const));
@@ -285,6 +308,7 @@ export class Scene implements MapEvents {
     }
     if (!me || !ground || !session) return;
     const spot = this.world.toLocal({ x: event.clientX - box.left, y: event.clientY - box.top });
+    if (this.pickAt(spot.x, spot.y)) return;
     const goal: Point = [Math.round(spot.x), Math.round(spot.y)];
     const [id, other] = [...this.actors].filter(([key, actor]) => /^(npc|boss)/.test(key) && actor.covers(spot.x, spot.y)).sort(([, one], [, two]) => two.y - one.y)[0] ?? [];
     this.goal = undefined;
@@ -296,10 +320,20 @@ export class Scene implements MapEvents {
     const gate = this.gates.find(({ view }) => view.getBounds().containsPoint(event.clientX - box.left, event.clientY - box.top));
     this.head(other ? [Math.round(other.x), Math.round(other.y)] : goal, gate?.thing, id);
   }
+  /** Gives a tapped player to the window that asked for one. */
+  private pickAt(x: number, y: number): boolean {
+    const { picking } = this;
+    if (!picking) return false;
+    const [id] = [...this.actors].filter(([key, actor]) => actor !== this.me && !/^(npc|boss|pet)/.test(key) && actor.visible && actor.covers(x, y)).sort(([, one], [, two]) => two.y - one.y)[0] ?? [];
+    this.picking = undefined;
+    if (id) picking(id);
+    return id !== undefined;
+  }
   /** Starts a walk. At its end the gate is used or the NPC spoken to. */
   private head(to: Point, gate: Pick<Thing, "id" | "name"> | undefined, someone: string | undefined): void {
     const { me, ground, session } = this;
     if (!me || !ground || !session) return;
+    if (this.follows) return this.onSay("Đã ở trong nhóm phải nghe lời nhóm trưởng.");
     const start: Point = [Math.round(me.x), Math.round(me.y)];
     const route = ground.route(start, to);
     const near = Math.hypot(to[0] - me.x, to[1] - me.y) < TALKING;
@@ -340,7 +374,7 @@ export class Scene implements MapEvents {
   }
   private lookForMonsters(me: Actor, seconds: number): void {
     this.sinceLook += seconds;
-    if (this.sinceLook < LOOK_PAUSE) return;
+    if (this.sinceLook < LOOK_PAUSE || this.follows) return;
     const isFar = me.walking && Math.hypot(me.x - this.lookedAt[0], me.y - this.lookedAt[1]) >= LOOK_EVERY;
     if (!isFar && (me.walking || !this.session?.fightsWhileStill)) return;
     [this.sinceLook, this.lookedAt] = [0, me.at];

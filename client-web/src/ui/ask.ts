@@ -13,9 +13,10 @@ export function askIn(about: HTMLElement, yes: string, words: readonly HTMLEleme
   (form.querySelector<HTMLElement>("input, select") ?? form.querySelector("button"))?.focus();
 }
 /** A question in the middle of the screen. There is only one at a time: a new one takes the place of the old one. */
-export function askBox(ui: HTMLElement, title: string, words: string, yes: string, done: () => void): void {
+export function askBox(ui: HTMLElement, title: string, words: string, yes: string, done: () => void, undone: () => void = () => undefined): void {
   ui.querySelector(":scope > .question")?.remove();
-  const box = panel(title, () => box.remove(), make("p", "", words), make("div", "row", button("Thôi", "plain", () => box.remove()), button(yes, "main", () => { box.remove(); done(); })));
+  const away = (): void => { box.remove(); undone(); };
+  const box = panel(title, away, make("p", "", words), make("div", "row", button("Thôi", "plain", away), button(yes, "main", () => { box.remove(); done(); })));
   box.classList.add("question");
   ui.append(box);
   box.querySelector<HTMLButtonElement>(".btn")?.focus();
