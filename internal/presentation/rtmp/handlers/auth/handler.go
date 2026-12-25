@@ -81,6 +81,7 @@ type Handler struct {
 	bloodBag            BloodBagReader
 	mentors             MentorReader
 	guideList           func() []int
+	loginTexts          func() []string
 	authService         *appauth.Service
 	charService         *appchar.Service
 	itemService         *appitem.Service
@@ -288,3 +289,5 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("resetSetting", h.ResetSettings)
 	dispatcher.Register("setDeletePass", h.SetDeletePass)
 }
+
+func (h *Handler) SetLoginTexts(texts func() []string) { h.loginTexts = texts }

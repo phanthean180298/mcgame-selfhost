@@ -21,6 +21,18 @@ export const NAV_GROUPS: readonly NavGroup[] = [
                 href: "/dashboard/players",
             },
             {
+                title: "Tài khoản",
+                description:
+                    "Nhân vật, IP, cảnh báo, donate, thư và lần bị khóa của một tài khoản",
+                href: "/dashboard/accounts",
+            },
+            {
+                title: "Bảng xếp hạng",
+                description:
+                    "Xem bảng, ẩn nhân vật, chụp kết quả và trao thưởng",
+                href: "/dashboard/rankings",
+            },
+            {
                 title: "Hỗ trợ",
                 description: "Trả lời câu hỏi và báo cáo của người chơi",
                 href: "/dashboard/support",
@@ -72,6 +84,22 @@ export const NAV_GROUPS: readonly NavGroup[] = [
                 title: "Quà điểm danh",
                 description: "Phần thưởng điểm danh theo ngày",
                 href: "/dashboard/daily-signin-rewards",
+            },
+        ],
+    },
+    {
+        title: "Nội dung",
+        items: [
+            {
+                title: "Thông báo game",
+                description: "Gửi ngay, hẹn giờ hoặc lặp lại cho cả server",
+                href: "/dashboard/announcements",
+            },
+            {
+                title: "Nội dung trang chủ",
+                description:
+                    "Tin tức, sự kiện, hướng dẫn, ảnh đầu trang và liên kết tải",
+                href: "/dashboard/site-posts",
             },
         ],
     },

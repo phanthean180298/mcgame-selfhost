@@ -75,6 +75,17 @@ export const DASHBOARD_API_ENDPOINTS = {
     support: "/support",
     economyReport: (day: string) => `/economy/report?day=${day}`,
     gmLog: "/gm-log",
+    announcements: "/announcements",
+    announcement: (id: number) => `/announcements/${id}`,
+    rankings: "/rankings",
+    rankingsRefresh: "/rankings/refresh",
+    rankingsHidden: "/rankings/hidden",
+    rankingHidden: (id: number) => `/rankings/hidden/${id}`,
+    rankingSnapshots: "/rankings/snapshots",
+    rankingSnapshot: (id: number) => `/rankings/snapshots/${id}`,
+    accounts: "/accounts",
+    account: (id: string) => `/accounts/${id}`,
+    sitePosts: "/site-posts",
     addresses: "/addresses",
     addressAccounts: (address: string) =>
         `/addresses/accounts?address=${encodeURIComponent(address)}`,
@@ -107,6 +118,7 @@ export const ADMIN_SERVER_ENDPOINTS = {
     playerSendItem: "/api/admin/players/send-item",
     playerAction: "/api/admin/players/action",
     mails: "/api/admin/mails",
+    rankingsRefresh: "/api/admin/rankings/refresh",
     supportAnswer: "/api/admin/support/answer",
 } as const
 

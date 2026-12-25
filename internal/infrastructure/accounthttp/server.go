@@ -42,6 +42,7 @@ type Server struct {
 	page      *template.Template
 	http      *http.Server
 	ageRating func() string
+	posts     *postShelf
 	logger    *zap.Logger
 }
 
@@ -87,6 +88,8 @@ func (s *Server) handler() (http.Handler, error) {
 	mux.HandleFunc("POST /account/signout", s.signOut)
 	mux.HandleFunc("POST /account/data", s.personalData)
 	mux.HandleFunc("POST /account/close", s.closeAccount)
+	mux.HandleFunc("GET /site/posts", s.listPosts)
+	mux.HandleFunc("GET /site/posts/{slug}", s.onePost)
 	if err := s.documentPages(mux); err != nil {
 		return nil, err
 	}

@@ -213,6 +213,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 
 - [Dashboard](memory/dashboard.md) — send-item, sessions API, data sources, box-items management, pet filter, player-management redesign, items/pets tabs.
 - [Event hours](memory/events-schedule.md): hours in the database, switches, schedule bosses, timed multipliers
+- [Announcements, accounts, web posts](memory/news-accounts-site.md): sent once, account view, read-only posts
 - [Shared addresses and bots](memory/watch.md): real IP, alerts, address block, warning mails
 - [Donate](memory/donate.md): donate, coin, milestone gifts, donate shop, calls for the client
 - [Character copies](memory/character-snapshots.md): a copy every two hours, going back to one, state of the backups

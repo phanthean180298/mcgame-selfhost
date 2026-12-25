@@ -24,6 +24,11 @@ export const API_MESSAGES = {
         historyUnavailable: "Could not load the player history. Try again",
         gameDataUnavailable:
             "Không đọc hoặc ghi được dữ liệu game. Xem nhật ký của trang quản trị.",
+        dataUnavailable: "Không đọc hoặc ghi được dữ liệu. Hãy thử lại",
+        onlineUnknown:
+            "Máy chủ game không trả lời nên chưa biết ai đang online",
+        accountMissing: "Không có tài khoản này",
+        slugTaken: "Đường dẫn này đã dùng cho bài khác",
         watchUnavailable:
             "Không đọc hoặc ghi được dữ liệu cảnh báo. Hãy thử lại",
         eventsUnavailable: "Không đọc hoặc ghi được lịch sự kiện. Hãy thử lại",

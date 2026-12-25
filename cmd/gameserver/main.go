@@ -1066,6 +1066,8 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	rankingService := appranking.NewService(postgres.NewRankingRepository(gameDb), log)
 	go rankingService.Run(ctx)
+	newsRepo := postgres.NewNewsRepository(gameDb)
+	startAnnouncements(ctx, newsRepo, rtmpServer, authHandler, log)
 	rankingHandler := rankinghandler.NewHandler(rankingService, log)
 	rankingHandler.SetRace(activityHandler.MirageRank)
 	rankingHandler.RegisterHandlers(dispatcher)
@@ -1086,6 +1088,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	adminServer.SetAccountTools(accountRepo, rtmpServer, playerLogs)
 	adminServer.SetSnapshotTools(snapshotStore, playerCache)
 	adminServer.SetMailSender(mailService)
+	adminServer.SetRankings(rankingService)
 	adminServer.SetStatService(itemService)
 	adminServer.SetChatTools(moderationService, supportService)
 	adminErr := make(chan error, 1)
@@ -1100,6 +1103,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 		log.Fatal("Account pages are misconfigured", zap.Error(err))
 	}
 	if accountPages != nil {
+		accountPages.SetPosts(newsRepo)
 		go func() {
 			if err := accountPages.Start(); err != nil {
 				adminErr <- err

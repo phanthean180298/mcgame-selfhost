@@ -182,6 +182,11 @@ func (h *Handler) ChooseCharacter(ctx *rtmp.RPCContext, args []interface{}) (int
 			_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", banner)
 		}
 	}
+	if h.loginTexts != nil {
+		for _, text := range h.loginTexts() {
+			_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", text)
+		}
+	}
 
 	return nil, nil
 }

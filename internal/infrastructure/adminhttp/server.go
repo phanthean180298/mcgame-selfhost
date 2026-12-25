@@ -111,6 +111,7 @@ type Server struct {
 	snapshots             SnapshotStore
 	playerKeeper          PlayerKeeper
 	mailSender            MailSender
+	rankings              RankingRefresher
 	gmLog                 audit.GMLog
 	health                http.Handler
 	chatMuter             ChatMuter
@@ -205,6 +206,7 @@ func (s *Server) handler() http.Handler {
 	mux.HandleFunc("/api/admin/activities/broadcast", s.audited("activity_broadcast", s.handleActivityBroadcast))
 	mux.HandleFunc("/api/admin/support/answer", s.audited("answer_support", s.handleAnswerSupport))
 	mux.HandleFunc("/api/admin/mails", s.audited("send_mail", s.handleSendMail))
+	mux.HandleFunc("/api/admin/rankings/refresh", s.audited("refresh_rankings", s.handleRefreshRankings))
 	mux.HandleFunc(healthPath, s.handleHealth)
 	return s.requireSecret(mux)
 }

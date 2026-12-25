@@ -57,3 +57,16 @@ func (s *Server) GetOnlineSessionSnapshots() []OnlineSessionSnapshot {
 
 	return snapshots
 }
+
+func (s *Server) PlayingCount() int {
+	count := 0
+	s.sessions.Range(func(_, value interface{}) bool {
+		if conn, ok := value.(*Connection); ok {
+			if _, charID := conn.GetSceneInfo(); charID > 0 {
+				count++
+			}
+		}
+		return true
+	})
+	return count
+}
