@@ -243,3 +243,4 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Medals, seals, gems](memory/medals-seals.md) — stats, engraving, final damage cut versus armor bypass.
 - [Features opened for the H5 build](memory/h5-night-features.md) — what works, what is a guess, what lacks data.
 - [Night of 24 Dec 2026: estimates, gaps, open questions](memory/night-2026-12-24-estimates.md)
+- [Entry screens](memory/entry-screens.md) — sign-in, character selection and the loading order that cut the time to the map; what the new client should reuse.
