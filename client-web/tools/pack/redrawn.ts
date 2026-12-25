@@ -1,5 +1,5 @@
 /**
- * Puts the redrawn pictures the owner approved in place of the packed originals: figures, the ground of a map, and what covers people there.
+ * Puts the redrawn pictures the owner approved in place of the packed originals: figures, portraits, the ground of a map, and what covers people there.
  * `pnpm pictures redrawn` does it and keeps the old files beside the art; `pnpm pictures redrawn off` puts the old ones back.
  * Phones get files of their own, because a redrawn sheet is laid out anew for them.
  */
@@ -12,6 +12,8 @@ const ART = dirname(SHARP);
 const KEPT = join(ART, "ban-cu");
 const LIST = "redrawn.json";
 const FIGURES = ["thu-ai/dong-goi", "dxv-con-lai/dong-goi", "dxv-con-lai/dung-lai/dong-goi"].map((folder) => join(ART, folder));
+/** Portraits have the names of the icons, one size for every screen. */
+const PORTRAITS = ["dxv-con-lai/chan-dung"].map((folder) => join(ART, folder, "art/icons/creature"));
 const GROUNDS = [{ map: 2, from: join(ART, "thu-ai/ban-do"), item: "item/SITEM_TREE_" }] as const;
 const [DESK, PHONE] = ["may-tinh", "dien-thoai"];
 /** Dots of the redrawn covers for each step on the map. */
@@ -54,6 +56,7 @@ export function packRedrawn(out: string, off: boolean): void {
     put(`sheets/${file.replace(/(\.\w+)$/, ".small$1")}`, readFileSync(join(folder, PHONE!, "sheets", file)));
     if (file.endsWith(".json")) sheets.push(file.slice(0, -5));
   }
+  for (const folder of PORTRAITS) for (const file of readdirSync(folder)) if (file.endsWith(".jpg")) put(`icons/creature/${file}`, readFileSync(join(folder, file)));
   for (const { map, from, item } of GROUNDS) {
     const about = JSON.parse(readFileSync(join(out, `maps/${map}.json`), "utf8")) as MapFile;
     const own = new Map<number, string>();
