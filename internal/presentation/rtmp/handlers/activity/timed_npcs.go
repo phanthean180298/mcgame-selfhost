@@ -35,14 +35,14 @@ func (h *Handler) runTimedNPCs(ctx context.Context, timed map[*models.NpcTemplat
 			for npc, shown := range timed {
 				if active := npc.IsActiveAt(now); active != shown {
 					timed[npc] = active
-					h.showTimedNPC(npc, active)
+					h.ShowNPC(npc, active)
 				}
 			}
 		}
 	}
 }
 
-func (h *Handler) showTimedNPC(npc *models.NpcTemplate, active bool) {
+func (h *Handler) ShowNPC(npc *models.NpcTemplate, active bool) {
 	viewers, mapID := h.raidViewers.online(h.isOnline), int(npc.PosMapID)
 	if !active {
 		h.tellOnMap(viewers, mapID, "onNpcOff", npc.GetID())

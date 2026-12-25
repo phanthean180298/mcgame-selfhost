@@ -52,6 +52,7 @@ type Handler struct {
 	productTaskMu       sync.Mutex
 	productTasks        map[uint32]*productTask
 	productPool         *productPool
+	herbs               *herbPatches
 	groupStateRefresher func(ctx context.Context, groupID int64)
 	tower               Tower
 	corridor            Corridor

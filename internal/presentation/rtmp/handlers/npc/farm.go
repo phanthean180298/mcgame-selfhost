@@ -31,6 +31,7 @@ type farmHarvestTask struct {
 
 const (
 	farmPlantVigorCost          = 25
+	growthPotionCost            = 5
 	farmHarvestPlantMasteryGain = 20
 	farmPlantSkillType          = 15
 	farmHarvestAchieveType      = 2
@@ -432,7 +433,7 @@ func (h *Handler) sendFarmPlantList(ctx *rtmp.RPCContext, plotNPCID int, npcTemp
 
 func (h *Handler) sendFarmOperationList(ctx *rtmp.RPCContext, plotNPCID int) {
 	options := []map[string]interface{}{
-		{"label": "Sử dụng thuốc tăng trưởng", "func": fmt.Sprintf("farm_use_booster_%d", plotNPCID)},
+		{"label": fmt.Sprintf("Sử dụng thuốc tăng trưởng (%d vàng)", growthPotionCost), "func": fmt.Sprintf("farm_use_booster_%d", plotNPCID)},
 		{"label": "Lập tức thu hoạch", "func": fmt.Sprintf("farm_harvest_now_%d", plotNPCID)},
 		{"label": "Tiêu diệt", "func": fmt.Sprintf("farm_destroy_%d", plotNPCID)},
 	}
@@ -881,7 +882,21 @@ func (h *Handler) DoDoubleHarvest(ctx *rtmp.RPCContext, args []interface{}) (int
 	}
 	plotNPCID = farmhandler.NormalizePlotNPCID(h.farmService, plotNPCID)
 
-	_, alreadyBoosted, err := h.farmService.DoubleHarvestPlot(ctx.Context, characterID, plotNPCID)
+	paid := false
+	_, alreadyBoosted, err := h.farmService.DoubleHarvestPlot(ctx.Context, characterID, plotNPCID, func() error {
+		payErr := h.changeGold(ctx, characterID, -growthPotionCost)
+		paid = payErr == nil
+		return payErr
+	})
+	if errors.Is(err, errGoldTooLow) {
+		_ = ctx.Connection.SendCallback("onSystemMsgCode", 20)
+		return map[string]interface{}{"success": true}, nil
+	}
+	if err != nil && paid {
+		if backErr := h.changeGold(ctx, characterID, growthPotionCost); backErr != nil {
+			h.logger.Error("growth potion gold not returned", zap.Int64("character_id", characterID), zap.Error(backErr))
+		}
+	}
 	if err != nil {
 		msg := "Không thể sử dụng thuốc tăng trưởng."
 		switch {
@@ -899,6 +914,7 @@ func (h *Handler) DoDoubleHarvest(ctx *rtmp.RPCContext, args []interface{}) (int
 		return map[string]interface{}{"success": true}, nil
 	}
 
+	_ = ctx.Connection.SendCallback("onSystemSay", fmt.Sprintf("Mất %d vàng", growthPotionCost))
 	_ = ctx.Connection.SendCallback("onNpcMsg", plotNPCID, "Đã sử dụng thuốc tăng trưởng.")
 	h.sendFarmDataUpdate(ctx, characterID)
 	return map[string]interface{}{"success": true}, nil

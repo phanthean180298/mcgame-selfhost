@@ -480,7 +480,7 @@ func TestDoubleHarvestPlotUsesResolvedLongTermYield(t *testing.T) {
 	}
 	service := NewService(repo, nil, nil, zap.NewNop())
 
-	plot, alreadyBoosted, err := service.DoubleHarvestPlot(context.Background(), 1, 1707)
+	plot, alreadyBoosted, err := service.DoubleHarvestPlot(context.Background(), 1, 1707, func() error { return nil })
 	if err != nil {
 		t.Fatalf("DoubleHarvestPlot() error = %v", err)
 	}

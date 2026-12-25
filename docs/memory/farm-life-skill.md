@@ -108,3 +108,9 @@ Unit tested only, not tried in the game yet.
 - Full again at the first login of a Vietnam day: `player.refill_character_vigor(id, day)`, which remembers the day in `vigor_day`. Playing past midnight without logging in again does not refill.
 - Each glove try costs 1 (client text), answer `ea` when there is none. Fishing costs 1 and planting 25: old numbers without a source.
 - Migration `*_character_vigor.sql` must be applied before the server that uses it. An older server runs fine with it applied, so going back needs no database change. To remove it as well: drop both functions, then the `vigor_day` column.
+
+### Herb patches, `handlers/npc/herb_patches.go`
+
+- The original data keeps herbs on map 200, which does not exist. The server moves herbs 1241-1247 at start to one of the two maps named in the skill text, beside a character or fish pool, and to another place once the patch (45 to 55 picks) is empty. One patch per level, in memory only; the database is not changed.
+- Herbs 1248-1250, 1256, 1270 and 2526 have no map in the original and stay unplaced.
+- The growth potion costs 5 gold (`growthPotionCost`), paid once per crop, returned if the crop cannot be saved.

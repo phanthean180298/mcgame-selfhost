@@ -512,3 +512,7 @@ func (m *Manager) GetSublimation(level int) *models.SublimationTemplate {
 func (m *Manager) GetSublimationPet(level int) *models.SublimationPetTemplate {
 	return m.cache.GetSublimationPet(level)
 }
+
+func (m *Manager) MoveNPC(id, mapID, x, y int) *models.NpcTemplate {
+	return m.cache.MoveNPC(id, mapID, x, y)
+}

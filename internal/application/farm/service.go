@@ -391,7 +391,9 @@ func (s *Service) RipenPlot(ctx context.Context, characterID int64, plotNPCID in
 	return plot, false, nil
 }
 
-func (s *Service) DoubleHarvestPlot(ctx context.Context, characterID int64, plotNPCID int) (*domainfarm.Plot, bool, error) {
+func (s *Service) DoubleHarvestPlot(ctx context.Context, characterID int64, plotNPCID int, pay func() error) (*domainfarm.Plot, bool, error) {
+	s.harvestMu.Lock()
+	defer s.harvestMu.Unlock()
 	plot, err := s.GetPlot(ctx, characterID, plotNPCID)
 	if err != nil {
 		return nil, false, err
@@ -417,6 +419,9 @@ func (s *Service) DoubleHarvestPlot(ctx context.Context, characterID int64, plot
 		return plot, true, nil
 	}
 
+	if err := pay(); err != nil {
+		return plot, false, err
+	}
 	delta := doubledCount - plot.TotalHarvestCount
 	plot.TotalHarvestCount = doubledCount
 	plot.HarvestCount += delta

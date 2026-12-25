@@ -201,9 +201,9 @@ Số tự đặt hoặc suy ra:
 
 Còn thiếu:
 
-- Sức lực: đã tách khỏi SP chiến đấu, đầy lại ở lần đăng nhập đầu mỗi ngày. Chưa có nguồn: giá câu cá 1 và trồng cây 25 (số code cũ), giới hạn 100 có tăng theo cấp không, tốc độ hồi khi online. Client ghi đồ hiếm tốn 2 điểm nhưng dữ liệu không đánh dấu món nào hiếm, nên hiện mọi món đều tốn 1. Dược Thủy Sức Sống 2797 (hồi đầy, 2 bình một ngày) chưa có code hiệu ứng.
-- Thảo dược (13 loại) đều nằm ở bản đồ 200, là chỗ chưa đặt, nên không có trên bản đồ nào. Mô tả kỹ năng có tên bản đồ nhưng không có tọa độ.
-- Thuốc Tăng Trưởng: client ghi "trả một ít vàng" nhưng không ghi giá. Hiện miễn phí và gấp đôi sản lượng.
+- Sức lực: đã tách khỏi SP chiến đấu, đầy lại ở lần đăng nhập đầu mỗi ngày. Chưa có nguồn: giá câu cá 1 và trồng cây 25 (số code cũ, giữ nguyên sau khi Phan giao tự quyết 25/12), giới hạn 100 có tăng theo cấp không, tốc độ hồi khi online. Client ghi đồ hiếm tốn 2 điểm nhưng dữ liệu không đánh dấu món nào hiếm, nên hiện mọi món đều tốn 1. Dược Thủy Sức Sống 2797 (hồi đầy, 2 bình một ngày) chưa có code hiệu ứng.
+- Thảo dược cấp 1 đến 7: bản đồ lấy từ mô tả kỹ năng, vị trí cụ thể tự chọn (cạnh NPC, quái hoặc đàn cá), hái hết 45-55 lần thì mọc chỗ khác. Mỗi cấp một bụi. Cấp 8-10, Hồ Tiêu, Ngải Cứu và Bosk chưa có bản đồ trong dữ liệu nên chưa đặt.
+- Thuốc Tăng Trưởng: 5 vàng một lần, số tự đặt ngày 25/12 (Phan giao tự quyết). Client chỉ ghi "một ít vàng"; chọn thấp hơn giá thu hoạch ngay (9 vàng).
 - Trộm mỏ: thắng thua đang so cấp, bản gốc đánh với pet canh. Mức lấy 10% không rõ nguồn.
 - Hoạt Lực Dược Thủy 2021 (38 vàng, +100 năng lượng) và 2077 (+50%) chưa có code hiệu ứng.
 - Mồi câu và đồ câu loại 515, độ bền cần câu, Bosk 2526, thưởng Vị Trí Kho Báu 138, cây trồng 1530-1539, cây kim tiền cấp 2-10.

@@ -1815,3 +1815,16 @@ func (c *Cache) AnswerIDs() []int {
 	}
 	return ids
 }
+
+func (c *Cache) MoveNPC(id, mapID, x, y int) *models.NpcTemplate {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	npc := c.npcs[id]
+	if npc == nil {
+		return nil
+	}
+	moved := *npc
+	moved.PosMapID, moved.PosX, moved.PosY = float64(mapID), float64(x), float64(y)
+	c.npcs[id] = &moved
+	return &moved
+}

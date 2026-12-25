@@ -28,6 +28,7 @@ const (
 	fishingNoRod      = "Cần trang bị Cần Câu mới có thể câu cá"
 	fishingMissed     = "Câu cá thất bại"
 	fishingClosed     = "Chưa đến giờ câu cá ở đây"
+	herbGone          = "Thảo dược ở đây đã được hái hết"
 	herbClosed        = "Chưa đến thời gian hái loại thảo dược này"
 	gatherSkillTooLow = "Cấp độ kỹ năng không đủ"
 	vigorTooLow       = "Sức lực không đủ"
@@ -85,6 +86,9 @@ func (h *Handler) queryResourceNPC(args []interface{}, fallbackName string) map[
 	if remain := int(npc.Num); remain > 0 {
 		payload["remain"] = remain
 	}
+	if _, placed := herbMaps[npcID]; placed && h.herbs != nil {
+		payload["remain"] = h.herbs.remaining(npcID)
+	}
 
 	return payload
 }
@@ -119,6 +123,9 @@ func (h *Handler) startHerbGathering(ctx *rtmp.RPCContext, characterID int64, np
 	if !npc.IsActiveAt(time.Now()) {
 		return ctx.Connection.SendCallback("onSystemSay", herbClosed)
 	}
+	if mapID, _ := ctx.Connection.GetSceneInfo(); h.herbs == nil || mapID != int(npc.PosMapID) {
+		return ctx.Connection.SendCallback("onSystemSay", herbGone)
+	}
 	if enough, err := h.gatherSkillEnough(ctx, characterID, appskill.HerbSkillType, npc); err != nil {
 		return err
 	} else if !enough {
@@ -126,6 +133,9 @@ func (h *Handler) startHerbGathering(ctx *rtmp.RPCContext, characterID int64, np
 	}
 
 	return h.startGathering(ctx, npc, charStateHerb, " Đang hái thuốc", herbDelay, func() error {
+		if !h.herbs.take(npc) {
+			return ctx.Connection.SendCallback("onSystemSay", herbGone)
+		}
 		char, err := h.charService.GetByID(ctx.Context, characterID)
 		if err != nil {
 			return err
