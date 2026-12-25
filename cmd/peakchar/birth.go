@@ -50,7 +50,7 @@ func (w *world) giveBirthSkills(ctx context.Context, p *domainpet.Pet) (int, err
 		if slot == 0 {
 			return 0, fmt.Errorf("no slot for skill %d", id)
 		}
-		if err := w.pets.ApplyPetSkillUpgrade(ctx, slot, &pet.PetSkillUpgrade{Pet: p, SkillID: id}); err != nil {
+		if _, err := w.pets.ApplyPetSkillUpgrade(ctx, slot, &pet.PetSkillUpgrade{Pet: p, SkillID: id}, false); err != nil {
 			return 0, err
 		}
 	}

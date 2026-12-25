@@ -158,7 +158,7 @@ func (w *world) teachPet(ctx context.Context, charID, petID int64, plan petPlan)
 			if err != nil {
 				break
 			}
-			if err := w.pets.ApplyPetSkillUpgrade(ctx, slot, raise); err != nil {
+			if _, err := w.pets.ApplyPetSkillUpgrade(ctx, slot, raise, false); err != nil {
 				return err
 			}
 		}
