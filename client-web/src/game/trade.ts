@@ -4,6 +4,7 @@ import type { Value } from "../net/channel.ts";
 import { dict } from "./battle.ts";
 import { ownedOf, type Owned } from "./items.ts";
 import { idOf, petOf, type Pet } from "./pets.ts";
+import { isOn } from "./options.ts";
 import type { Session } from "./session.ts";
 
 export const SIDE_PLACES = 5;
@@ -36,7 +37,7 @@ export class Trade {
   theirStage: Stage = "open";
   readonly changed = new Set<() => void>();
   constructor(private readonly session: Session, private readonly events: TradeEvents) {
-    session.listen("onRequestTrade", (id, name) => this.start(Number(id), String(name)));
+    session.listen("onRequestTrade", (id, name) => { if (isOn(session.settings.at, true)) this.start(Number(id), String(name)); else session.sendOnly("stopTrade"); });
     session.listen("onTargetLock", (offer) => { if (this.other) { this.theirs = offerOf(offer); this.theirStage = "locked"; this.draw(); } });
     session.listen("onTargetConfirm", () => { if (this.other) { this.theirStage = "confirmed"; this.draw(); } });
     session.listen("onTradeSuccess", () => this.end("Giao dịch thành công!"));

@@ -10,9 +10,10 @@ import { isUpright } from "./tables.ts";
 
 interface Choice { readonly key: string; readonly words: string; readonly first?: boolean }
 const CHOICES: readonly Choice[] = [
-  { key: "hc", words: "Ẩn nhân vật" }, { key: "hn", words: "Ẩn tên" }, { key: "achat", words: "Cho phép chat riêng", first: true }, { key: "dressHide", words: "Ẩn thời trang" },
+  { key: "hc", words: "Ẩn nhân vật" }, { key: "hn", words: "Ẩn tên" }, { key: "at", words: "Cho phép giao dịch", first: true }, { key: "ag", words: "Cho phép mời nhóm", first: true },
+  { key: "achat", words: "Cho phép chat riêng", first: true }, { key: "he", words: "Đóng hiệu ứng" }, { key: "flyEffect", words: "Hiệu ứng bay", first: true }, { key: "hpmf", words: "Ẩn danh hiệu VIP" },
+  { key: "dressHide", words: "Ẩn thời trang" }, { key: "wingHide", words: "Ẩn cánh tạm thời" },
 ];
-const LATER = ["Cho phép giao dịch", "Cho phép mời nhóm", "Đóng hiệu ứng", "Hiệu ứng bay", "Ẩn danh hiệu VIP", "Ẩn cánh tạm thời"];
 /** The original waits this long before it helps, so nobody uses it to run away. */
 const HELP_WAIT = 20_000;
 
@@ -51,7 +52,7 @@ export class SettingsPanel {
   private draw(): void {
     const boxes = CHOICES.map(({ key, words }) => tick(words, this.draft[key]!, () => { this.draft = { ...this.draft, [key]: !this.draft[key] }; this.draw(); }));
     const focused = [...this.choices.children].indexOf(document.activeElement!);
-    this.choices.replaceChildren(...boxes, ...LATER.map((words) => Object.assign(tick(words, false, () => undefined), { disabled: true, title: "Phần này chưa có trong bản mới" })));
+    this.choices.replaceChildren(...boxes);
     boxes[focused]?.focus();
   }
   /** Only what changed is sent. */

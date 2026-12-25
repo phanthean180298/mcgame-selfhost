@@ -9,7 +9,7 @@ function table(answers: Record<string, Value>): { trade: Trade; hear: (call: str
   const heard = new Map<string, (...parts: Value[]) => void>();
   const [asked, sent, told, log]: [[string, ...Value[]][], string[], string[], string[]] = [[], [], [], []];
   const session = {
-    listen: (call: string, act: (...parts: Value[]) => void) => heard.set(call, act), sendOnly: (call: string) => sent.push(call),
+    settings: {}, listen: (call: string, act: (...parts: Value[]) => void) => heard.set(call, act), sendOnly: (call: string) => sent.push(call),
     ask: (call: string, ...parts: Value[]) => { asked.push([call, ...parts]); return Promise.resolve(answers[call] ?? null); },
   } as unknown as Session;
   return { trade: new Trade(session, { tell: (words) => told.push(words), opened: () => log.push("opened"), closed: () => log.push("closed") }), hear: (call, ...parts) => heard.get(call)!(...parts), asked, sent, told, log };

@@ -56,6 +56,7 @@ import { SkillPanel } from "./ui/skillPanel.ts";
 import { WorkshopPanel } from "./ui/workshopPanel.ts";
 import { QuestPanel } from "./ui/questPanel.ts";
 import { showPlace } from "./ui/hud.ts";
+import { ChannelPanel } from "./ui/channelPanel.ts";
 import { showNet } from "./ui/netBox.ts";
 import { signInForm } from "./ui/signIn.ts";
 import { faceOver } from "./ui/faces.ts";
@@ -117,7 +118,8 @@ signInForm(ui, async (user, pass, force) => {
     await session.enter(hero, scene, fight, talk);
     const map = new MapPanel(scene, ui, place.tell);
     place.onMap = () => map.toggle();
-    showNet(ui.querySelector<HTMLElement>(".hud .place")!, session, scene, place.tell);
+    const channel = new ChannelPanel(session, ui, () => scene.mapId, place.tell);
+    showNet(ui.querySelector<HTMLElement>(".hud .place")!, session, scene, () => channel.toggle(), place.tell);
     const rank = new RankPanel(session, ui);
     const settings = new SettingsPanel(session, ui, (x, y) => scene.place(session.me, x, y), place.tell);
     const help = new HelpPanel(ui, place.tell);
@@ -168,7 +170,10 @@ signInForm(ui, async (user, pass, force) => {
     const workshop = new WorkshopPanel(session, ui, place.tell, () => shop.toggleBig());
     const life = new LifePanel(session, ui, place.tell);
     const [farm, offline] = [new FarmPanel(session, ui, teams, place.tell), new OfflinePanel(session, ui, place.tell)];
-    showSideMenu(ui, { "Nạp": () => exchange.toggle(), "Luyện": () => pets.train(), "Chế tạo": () => workshop.toggle(), "Sản xuất": () => life.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => auto.toggle(), "Đấu Pet": () => petArena.toggle() }, place.tell);
+    const side = showSideMenu(ui, { "Bay": () => scene.changeFlight(), "Nạp": () => exchange.toggle(), "Luyện": () => pets.train(), "Chế tạo": () => workshop.toggle(), "Sản xuất": () => life.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => auto.toggle(), "Đấu Pet": () => petArena.toggle() }, place.tell);
+    const showFlight = (up: boolean): void => side.rename("Bay", up ? "Xuống" : "Bay");
+    scene.onFlight = showFlight;
+    showFlight(scene.flying);
     const whisper = showChat(ui, session, place.tell);
     watchLayers(ui);
     watchKeys(ui, () => fight.fighting, {

@@ -66,7 +66,7 @@ export class FighterView extends Actor {
   private words = 1;
 
   constructor(public fighter: About, public home: readonly [number, number], dir: number, private readonly stateIcon: (id: string) => string | undefined, ours: boolean) {
-    super({ id: fighter.id, name: fighter.kind === "creature" ? fighter.name.split(REMARK)[0]! : fighter.name, look: fighter.look, x: home[0], y: home[1], dir, hue: fighter.hue, ...(fighter.kind === "creature" ? { creature: fighter.id } : {}) });
+    super({ id: fighter.id, name: fighter.kind === "creature" ? fighter.name.split(REMARK)[0]! : fighter.name, look: fighter.look, x: home[0], y: home[1], dir, hue: fighter.hue, ...(fighter.gear ? { gear: fighter.gear } : {}), ...(fighter.kind === "creature" ? { creature: fighter.id } : {}) });
     [this.hp, this.mp, this.sp] = [fighter.hp, fighter.mp, fighter.sp];
     barsOf(fighter, ours).forEach((kind, index) => {
       const [view, fill] = bar(BarColors[kind], index * (BAR_HEIGHT + 1));

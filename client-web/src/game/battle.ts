@@ -1,5 +1,6 @@
 /** What a turn-based fight is made of: fighters on 20 places, the rounds the server tells, and the orders a player gives. No drawing here. */
 import type { Value } from "../net/channel.ts";
+import { gearOf, type Gear } from "./worn.ts";
 
 export type Dict = Readonly<Record<string, Value>>;
 export const dict = (value: Value | undefined): Dict => (value && typeof value === "object" && !Array.isArray(value) ? (value as Dict) : {});
@@ -10,7 +11,7 @@ export type Kind = "hero" | "pet" | "creature";
 const KINDS: Readonly<Record<number, Kind>> = { 2: "hero", 12: "creature", 39: "pet" };
 export interface Fighter {
   readonly place: number; readonly kind: Kind; readonly id: string; readonly owner: string; readonly name: string; readonly look: string; /** The small picture of the face. */ readonly icon?: string; readonly hue: number; readonly level: number;
-  readonly hp: number; readonly hpMax: number; readonly mp: number; readonly mpMax: number; /** Points for the skills of magic weapons. Only players have them. */ readonly sp: number; readonly spMax: number; readonly boss: boolean; /** Stronger than others of its kind, but no boss. */ readonly strong?: boolean;
+  readonly hp: number; readonly hpMax: number; readonly mp: number; readonly mpMax: number; /** Points for the skills of magic weapons. Only players have them. */ readonly sp: number; readonly spMax: number; readonly boss: boolean; /** Stronger than others of its kind, but no boss. */ readonly strong?: boolean; readonly gear?: Gear;
 }
 export interface Opening { readonly fighters: readonly Fighter[]; readonly guest: boolean; readonly sneak: number }
 export interface Deed { readonly from: number; readonly to: number; readonly act: number; readonly delay: number; readonly source: Dict; readonly target: Dict; readonly arrivals: readonly Fighter[]; readonly words: string }
@@ -35,6 +36,7 @@ export function fighterOf(value: Value): Fighter | undefined {
   return {
     place: number("battleId"), kind, id: String(about.id), owner: String(about.cid ?? ""), name: String(about.name ?? ""), look: String(about.resCode ?? ""), ...(about.iconCode ? { icon: String(about.iconCode) } : {}), hue: number("colorCode"), level: number("level"),
     hp: number("hp"), hpMax: Math.max(1, number("hpMax")), mp: number("mp"), mpMax: number("mpMax"), sp: number("sp"), spMax: number("spMax"), boss: number("bossFlag") > 0, ...(number("bossFlag") === STRONG ? { strong: true } : {}),
+    ...(kind === "hero" ? { gear: gearOf(value) } : {}),
   };
 }
 const fightersOf = (values: readonly Value[]): readonly Fighter[] => values.map(fighterOf).filter((one) => one !== undefined);

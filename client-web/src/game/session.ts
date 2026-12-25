@@ -13,6 +13,7 @@ import { marksOf, type Marks } from "./handbook.ts";
 import { numberOf, type Draft } from "./hero.ts";
 import { From } from "./skills.ts";
 import { TitleKind, wornOf, type WornTitles } from "./titles.ts";
+import { gearChange, gearOf, type Gear, type GearChange } from "./worn.ts";
 import { AURA_CHANGES, type Auras } from "./auras.ts";
 import { FIGHTS_WHILE_STILL, FINDINGS } from "./special.ts";
 import { reportOf, type Report } from "./starMap.ts";
@@ -64,6 +65,8 @@ export interface Someone {
   readonly ride?: string;
   readonly grouped?: boolean;
   readonly titles?: WornTitles;
+  readonly gear?: Gear;
+  readonly flies?: boolean;
 }
 export type Route = readonly (readonly [number, number])[];
 /** The first answer tells about soul gems beside the numbers of the character. */
@@ -83,6 +86,10 @@ export interface MapEvents {
   dress(id: string, look: string): void;
   /** Someone gets on an animal, or off again. */
   ride(id: string, animal?: string): void;
+  /** Somebody puts on or takes off a weapon, wings or a flyer. */
+  gear(id: string, change: GearChange): void;
+  /** Somebody takes off into the air or lands. */
+  soar(id: string, up: boolean): void;
   /** Somebody wears another title, or none any more. */
   title(id: string, change: Partial<WornTitles>): void;
   /** A leader brings a line of people who walk behind. */
@@ -115,6 +122,7 @@ const someone = (value: Value, id: string): Someone => {
     ...(about.colorCode === undefined ? {} : { hue: Number(about.dressResCode ?? 0) > 0 ? 0 : Number(about.colorCode) || 0 }),
     ...(Number(about.mountResCode ?? 0) > 0 ? { ride: String(about.mountResCode) } : {}),
     ...(wornOf(value) ? { titles: wornOf(value)! } : {}),
+    gear: gearOf(value), ...(about.isFlying === true ? { flies: true } : {}),
     ...(about.inGroup === true ? { grouped: true } : {}),
     ...(about.nid === undefined ? {} : { person: String(about.nid) }),
     ...(dict(about.showPetObj).resCode === undefined ? {} : { pet: someone(about.showPetObj!, `pet${id}`) }),
@@ -183,6 +191,7 @@ export class Session {
   /** A bag lets the player pick what comes out. */
   onChoices: (choices: Choices) => void = () => undefined;
   /** A person opens a shop. */
+  onChannel: (channel: number) => void = () => undefined;
   onShop: (shop: number) => void = () => undefined;
   onChest: () => void = () => undefined;
   /** While a window takes things from the bag, two quick presses on a thing in the bag give it there. */
@@ -197,7 +206,7 @@ export class Session {
   private level = 0;
   private extraExp = 0;
   /** The number of the channel as players see it, from 1. */
-  private constructor(private readonly line: Channel, readonly heroes: readonly Hero[], readonly channel: number) {}
+  private constructor(private readonly line: Channel, readonly heroes: readonly Hero[], public channel: number) {}
 
   /** With force the server first ends the other connection of this account, as the second button of the original does. */
   static async signIn(user: string, pass: string, force = false): Promise<Session> {
@@ -265,6 +274,16 @@ export class Session {
     line.on("onCancelPet", (cid) => { events.follow(String(cid)); if (String(cid) === this.me) this.showsPet(0); });
     line.on("onMountOn", (value) => { const { cid, resCode } = dict(value); events.ride(String(cid), String(resCode)); });
     line.on("onMountOff", (value) => events.ride(String(dict(value).cid)));
+    /** Costumes come the same way as weapons, only they change the whole figure. */
+    line.on("onEquipOn", (value) => { const { cid, resCode, dressFlag } = dict(value); if (dressFlag === true) events.dress(String(cid), String(resCode)); else events.gear(String(cid), gearChange("weapon", value, true)); });
+    line.on("onEquipOff", (value) => { const { cid, dressFlag } = dict(value); if (dressFlag !== true) events.gear(String(cid), gearChange("weapon", value, false)); });
+    for (const [part, on, off] of [["wings", "onWingOn", "onWingOff"], ["flyer", "onFlyerOn", "onFlyerOff"]] as const) {
+      line.on(on, (value) => events.gear(String(dict(value).cid), gearChange(part, value, true)));
+      line.on(off, (value) => events.gear(String(dict(value).cid), gearChange(part, value, false)));
+    }
+    line.on("onBeginFlying", (value) => events.soar(String(dict(value).id), true));
+    line.on("onStopFlying", (value) => events.soar(String(dict(value).id), false));
+    line.on("onChangeLine", (now) => { this.channel = Number(now) + 1; this.onChannel(this.channel); });
     line.on("onTitleUpdate", (value) => { const { cid, tid } = dict(value); events.title(String(cid), { lasting: Math.max(Number(tid) || 0, 0) }); });
     line.on("onActTitleUpdate", (value) => { const { cid, tid, tname } = dict(value); events.title(String(cid), { timed: Math.max(Number(tid) || 0, 0), own: String(tname ?? "") }); });
     line.on("onSetNpcState", (id, state) => events.mark(`npc${String(id)}`, Number(state)));
@@ -426,6 +445,12 @@ export class Session {
     const answer = await Promise.race([this.line.ask(call, ...args), late()]);
     refused(answer);
     return listOf(answer);
+  }
+  /** For calls that are answered with a single value of any kind. */
+  async askValue(call: string, ...args: readonly Value[]): Promise<Value> {
+    const answer = await Promise.race([this.line.ask(call, ...args), late()]);
+    refused(answer);
+    return answer;
   }
   /** For calls that are answered with nothing but a number. */
   async askNumber(call: string, ...args: readonly Value[]): Promise<number> {
@@ -632,6 +657,8 @@ export class Session {
   async trials(): Promise<Trials> { return trialsOf(await this.line.ask("trialsPanelInit")); }
   async startTrial(floor: number): Promise<void> { await this.line.ask("trialsStart", floor); }
   async takeTrial(floor: number): Promise<void> { await this.line.ask("trialsFirstKillAwardTake", floor); }
+  beginFlight(): void { this.line.send("beginFlying"); }
+  endFlight(): void { this.line.send("stopFlying"); }
   /** Goes to any map with a scroll. Without one the server takes gold instead, so nobody may ask then. */
   fly(map: number): Promise<Value> { return this.line.ask("useTransport", map); }
   service(npc: number, choice: number): Promise<Value> { return this.line.ask("npcFuncOther", npc, choice); }

@@ -5,15 +5,16 @@ import type { WornTitles } from "../game/titles.ts";
 import type { MapEvents, OpenGate, Route, Session, Someone } from "../game/session.ts";
 import type { Opening } from "../game/battle.ts";
 import type { SkillKinds } from "../game/effects.ts";
-import { shownOf, viewOf } from "../game/options.ts";
+import { isOn, shownOf, viewOf } from "../game/options.ts";
 import { Actor } from "./actor.ts";
 import { followsIn, pairsOf, without, withLine, type Lines } from "./lines.ts";
 import { Arena, type Looked } from "./arena.ts";
 import { cutFrom, type Cut } from "./cover.ts";
 import { Ground, type Point } from "./ground.ts";
 import { wayTo } from "../game/quests.ts";
-import { roads } from "../ui/data.ts";
+import { roads, wornData } from "../ui/data.ts";
 import { changeMap, loadSheet } from "./sheet.ts";
+import { Sky } from "./sky.ts";
 import type { Trays } from "../ui/trays.ts";
 import { mapPicture } from "./pictures.ts";
 
@@ -58,6 +59,13 @@ export class Scene implements MapEvents {
   private readonly back = new Container();
   private readonly crowd = new Container({ sortableChildren: true });
   private readonly front = new Container();
+  /** People in the air, over everything on the ground and between the clouds. */
+  private readonly high = new Container({ sortableChildren: true });
+  private readonly sky = new Sky();
+  private skies: { readonly open: ReadonlySet<number>; readonly calm: ReadonlySet<number> } = { open: new Set(), calm: new Set() };
+  /** On the way to a spot where one can land. */
+  private isLanding = false;
+  onFlight: (up: boolean) => void = () => undefined;
   private readonly actors = new Map<string, Actor>();
   private gates: readonly Gate[] = [];
   /** Gates for this player alone. They can be told of before the map is there. */
@@ -95,7 +103,8 @@ export class Scene implements MapEvents {
     await this.app.init({ preference: "webgl", resizeTo: host, resolution: Math.min(devicePixelRatio, 2), autoDensity: true, antialias: !coarse, background: "#0d2b33", powerPreference: "high-performance" });
     host.append(this.app.canvas);
     this.world.addChild(this.floor, this.back, this.crowd, this.front);
-    this.app.stage.addChild(this.world);
+    this.app.stage.addChild(this.world, this.sky.below, this.high, this.sky.above);
+    wornData().then(({ skies, calm }) => { this.skies = { open: new Set(skies), calm: new Set(calm) }; }).catch((error: unknown) => console.warn("The skies could not be read.", error));
     this.app.canvas.addEventListener("pointerdown", (event) => this.tap(event));
     this.app.canvas.addEventListener("pointermove", (event) => { if (event.pointerType === "mouse") this.look(event); });
     this.app.canvas.addEventListener("pointerleave", () => this.lookAway());
@@ -184,13 +193,13 @@ export class Scene implements MapEvents {
     [this.gateAhead, this.someoneAhead] = [undefined, undefined];
     this.arena = new Arena(opening, this.app.ticker, stateIcon, kinds);
     this.app.stage.addChild(this.arena);
-    this.crowd.visible = false;
+    this.crowd.visible = this.high.visible = false;
     return this.arena;
   }
   closeArena(goOn: boolean): void {
     this.arena?.close();
     this.arena = undefined;
-    this.crowd.visible = true;
+    this.crowd.visible = this.high.visible = true;
     if (this.me) this.lookedAt = this.me.at;
     if (goOn) this.goOn();
     else this.goal = undefined;
@@ -230,7 +239,7 @@ export class Scene implements MapEvents {
     this.leave(id);
     const master = this.actors.get(owner);
     if (!master || !pet) return;
-    this.add({ ...pet, id, x: master.x - PET_BEHIND, y: master.y });
+    this.add({ ...pet, id, x: master.x - PET_BEHIND, y: master.y, ...(master.aloft ? { flies: true } : {}) });
     this.pets = new Map([...this.pets, [id, owner]]);
   }
   /** Pets run after their masters, and people of a group after the one ahead. They stand still when they are close. */
@@ -246,6 +255,37 @@ export class Scene implements MapEvents {
   }
   dress(id: string, look: string): void { this.actors.get(id)?.change(look); }
   title(id: string, change: Partial<WornTitles>): void { this.actors.get(id)?.entitle(change); }
+  gear(id: string, change: Parameters<MapEvents["gear"]>[1]): void { this.actors.get(id)?.gear(change); }
+  /** The pet comes along. */
+  soar(id: string, up: boolean, now = false): void {
+    for (const key of [id, `pet${id}`]) {
+      const one = this.actors.get(key);
+      if (!one) continue;
+      one.soar(up, now);
+      if (up) this.high.addChild(one);
+    }
+    if (id !== this.session?.me) return;
+    this.isLanding = false;
+    this.onFlight(up);
+  }
+  get flying(): boolean { return this.me?.aloft ?? false; }
+  /** Asks to take off, or looks for a free spot and lands there. */
+  changeFlight(): void {
+    const { me, ground, session, map } = this;
+    if (!me || !ground || !session || !map || this.arena || this.isLanding) return;
+    if (this.follows) return this.onSay("Đã ở trong nhóm thì cần nghe lời nhóm trưởng!");
+    if (!me.aloft) {
+      if (!this.skies.open.has(map.id)) return this.onSay("Bản đồ này không thể bay.");
+      return session.beginFlight();
+    }
+    const spot = ground.landing([Math.round(me.x), Math.round(me.y)]);
+    if (spot[0] === Math.round(me.x) && spot[1] === Math.round(me.y)) {
+      if (me.walking) this.halt(me);
+      return session.endFlight();
+    }
+    this.head(spot, undefined, undefined);
+    this.isLanding = me.walking;
+  }
   ride(id: string, animal?: string): void { this.actors.get(id)?.ride(animal); }
   walk(id: string, x: number, y: number, route: Route, line: readonly string[] = []): void {
     const actor = this.actors.get(id);
@@ -270,8 +310,9 @@ export class Scene implements MapEvents {
     }
     const actor = new Actor(one);
     this.actors.set(one.id, actor);
-    this.crowd.addChild(actor);
+    (one.flies ? this.high : this.crowd).addChild(actor);
     if (one.pet) this.follow(one.id, one.pet);
+    if (one.id === this.session?.me) this.onFlight(actor.aloft);
   }
 
   private async open(id: number, x: number, y: number): Promise<void> {
@@ -281,6 +322,8 @@ export class Scene implements MapEvents {
     this.me?.place(x, y);
     this.lookedAt = [x, y];
     this.gateAhead = undefined;
+    this.isLanding = false;
+    if (this.flying && !this.skies.open.has(id)) this.soar(this.session!.me, false, true);
     this.ground = undefined;
     const answer = await fetch(`/art/maps/${id}.json`);
     if (!answer.ok) throw new Error(`Bản đồ số ${id} chưa được đóng gói.`);
@@ -373,6 +416,7 @@ export class Scene implements MapEvents {
     const person = id ? undefined : this.personAt(spot.x, spot.y);
     if (person) return this.onPerson(person, event.clientX, event.clientY);
     this.goal = undefined;
+    this.isLanding = false;
     if (id && other && Math.hypot(other.x - me.x, other.y - me.y) < TALKING) {
       if (me.walking) this.halt(me);
       this.meet(id);
@@ -399,7 +443,9 @@ export class Scene implements MapEvents {
     if (!me || !ground || !session) return;
     if (this.follows) return this.onSay("Đã ở trong nhóm phải nghe lời nhóm trưởng.");
     const start: Point = [Math.round(me.x), Math.round(me.y)];
-    const route = ground.route(start, to);
+    /** Nothing stands in the way up there. */
+    const over: Point = [Math.min(Math.max(to[0], 0), ground.width - 1), Math.min(Math.max(to[1], 0), ground.height - 1)];
+    const route = me.aloft ? (Math.hypot(over[0] - me.x, over[1] - me.y) < 1 ? [] : [over]) : ground.route(start, to);
     const near = Math.hypot(to[0] - me.x, to[1] - me.y) < TALKING;
     if (route.length === 0 && !near) return;
     [this.gateAhead, this.someoneAhead] = [gate, someone];
@@ -420,6 +466,10 @@ export class Scene implements MapEvents {
   }
   private arrive(me: Actor): void {
     this.session?.endWalk(Math.round(me.x), Math.round(me.y), me.dir);
+    if (this.isLanding) {
+      this.isLanding = false;
+      this.session?.endFlight();
+    }
     const [gate, id] = [this.gateAhead, this.someoneAhead];
     [this.gateAhead, this.someoneAhead] = [undefined, undefined];
     if (id) this.meet(id);
@@ -433,12 +483,14 @@ export class Scene implements MapEvents {
     const others = [...this.actors].filter(([id, actor]) => actor !== me && !/^(npc|boss|pet)/.test(id));
     const shown = shownOf(others.map(([id, { x, y }]) => [id, Math.hypot(x - me.x, y - me.y)] as const), view);
     for (const [id, actor] of others) [actor.visible, actor.named] = [shown.has(id), !view.hidesNames];
+    const shines = !isOn(this.session?.settings.he);
+    if (shines !== Actor.shines) { Actor.shines = shines; for (const actor of this.actors.values()) actor.shine(); }
     me.named = !view.hidesNames;
     for (const [id, owner] of this.pets) { const pet = this.actors.get(id); if (pet) [pet.visible, pet.named] = [this.actors.get(owner)?.visible ?? false, !view.hidesNames]; }
   }
   private lookForMonsters(me: Actor, seconds: number): void {
     this.sinceLook += seconds;
-    if (this.sinceLook < LOOK_PAUSE || this.follows) return;
+    if (this.sinceLook < LOOK_PAUSE || this.follows || (me.aloft && this.skies.calm.has(this.mapId))) return;
     const isFar = me.walking && Math.hypot(me.x - this.lookedAt[0], me.y - this.lookedAt[1]) >= LOOK_EVERY;
     if (!isFar && (me.walking || !this.session?.fightsWhileStill)) return;
     [this.sinceLook, this.lookedAt] = [0, me.at];
@@ -463,10 +515,18 @@ export class Scene implements MapEvents {
     this.sinceSort += seconds;
     if (this.sinceSort > SORT_PAUSE) this.sortOut(me);
     const { width, height } = this.app.screen;
-    const scale = Math.max(1, width / map.width, height / map.height);
+    this.sky.update(seconds, me.aloft, isOn(this.session?.settings.flyEffect, true), [width, height], [this.world.x, this.world.y]);
+    for (const child of [...this.high.children]) {
+      const one = child as Actor;
+      one.scale.set(this.sky.people);
+      if (one.isDown) { one.scale.set(1); this.crowd.addChild(one); }
+    }
+    const scale = Math.max(this.sky.zoom, width / map.width, height / map.height);
     /** The player stands in the middle of what the button rows leave free. */
     const inside = (middle: number, view: number, size: number, before = 0, after = 0): number => -Math.min(Math.max(middle * scale - (before + view - after) / 2, -before), size * scale - view + after);
     this.world.scale.set(scale);
+    this.high.scale.set(scale);
     this.world.position.set(Math.round(inside(me.x, width, map.width)), Math.round(inside(me.y, height, map.height, this.trays.top, this.trays.bottom)));
+    this.high.position.copyFrom(this.world.position);
   }
 }

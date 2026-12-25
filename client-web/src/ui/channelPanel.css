@@ -1,0 +1,7 @@
+.channels .btn { height: calc(27 * var(--d)); }
+.channels .btn::before { content: ""; display: inline-block; width: calc(8 * var(--d)); height: calc(8 * var(--d)); margin-right: calc(6 * var(--d)); border-radius: 50%; border: 1px solid #0b2a33; background: #c9d3d6; }
+.channels .good::before { background: #4d9bff; }
+.channels .plain::before { background: #58d364; }
+.channels .busy::before { background: #ff9c3a; }
+.channels .full::before { background: #ff4d42; }
+.channels .btn[aria-current] { outline: 2px solid #ffd76a; outline-offset: 1px; }

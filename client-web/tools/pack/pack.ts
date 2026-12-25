@@ -24,6 +24,7 @@ import { lighter, packLighter } from "./lighter.ts";
 import { packPetData } from "./petData.ts";
 import { packSoulPictures } from "./souls.ts";
 import { packMountData } from "./mountData.ts";
+import { packWornData, wornCodes, WORN_ACTIONS } from "./worn.ts";
 import { readNewer } from "./newer.ts";
 import { packTips } from "./tips.ts";
 import { incomes, questFacts } from "./quests.ts";
@@ -129,6 +130,18 @@ async function packRiders(page: Page, again: boolean): Promise<void> {
     const file = original(`resource/${path}_NEW.swf`);
     if (file) await saveSheet(page, name, readNewer(file)); else console.log(code, "has no pictures for riding");
   }
+}
+
+/** Weapons in the hand, wings and what people fly on, with where the wings hang on each figure. */
+async function packWorn(page: Page, again: boolean): Promise<void> {
+  for (const code of wornCodes()) {
+    const path = pathOf(code);
+    const name = path && `sheets/${bare(path)}`;
+    if (!name || (!again && existsSync(join(OUT, `${name}.json`)))) continue;
+    const file = original(`resource/${path}_NEW.swf`);
+    if (file) await saveSheet(page, name, readNewer(file, WORN_ACTIONS)); else console.log(code, "has no pictures to wear");
+  }
+  packWornData(save);
 }
 
 /** The ground a player can walk on: one bit for each dot, already stored that way in the original. */
@@ -359,6 +372,12 @@ export async function pack(args: readonly string[]): Promise<void> {
     await browser.close();
     return;
   }
+  if (args[0] === "worn") {
+    const browser = await chromium.launch({ channel: "chrome" });
+    await packWorn(await browser.newPage(), args.includes("--again"));
+    await browser.close();
+    return;
+  }
   if (args[0] === "souls") {
     const browser = await chromium.launch({ channel: "chrome" });
     console.log(await packSoulPictures(await browser.newPage(), save, share), "soul gems");
@@ -422,6 +441,7 @@ export async function pack(args: readonly string[]): Promise<void> {
     for (let code = queue.pop(); code; code = queue.pop()) try { count[await packSheet(page, code, again, args.includes("--exact"))]++; } catch (error) { tell(code, error); }
   }));
   await packRiders(await browser.newPage(), again);
+  await packWorn(await browser.newPage(), again);
   await browser.close();
   await packIcons([...packPortraits(), ...packWords(), ...packTalks(), ...packItems()]);
   if (existsSync(join(OUT, "redrawn.json"))) packRedrawn(OUT, false);

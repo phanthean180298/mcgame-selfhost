@@ -75,6 +75,17 @@ export class Ground {
     }
     return this.straighten(from, nearest);
   }
+  /** Where somebody in the air can come down: here, or on the nearest free spot. */
+  landing([x, y]: Point): Point {
+    if (this.free(x, y)) return [x, y];
+    for (let ring = FINE; ring < Math.max(this.width, this.height); ring += FINE) {
+      const count = Math.ceil((2 * Math.PI * ring) / COARSE);
+      const spots = Array.from({ length: count }, (_, index): Point => { const angle = (index / count) * 2 * Math.PI; return [Math.round(x + Math.cos(angle) * ring), Math.round(y + Math.sin(angle) * ring)]; });
+      const free = spots.find((spot) => this.free(...spot));
+      if (free) return free;
+    }
+    return [x, y];
+  }
   /** The goal itself, or the spot nearest to it that one can reach from here. What belongs together is looked up once for each part of a map. */
   private nearestTo(from: Point, to: Point): Point {
     const [columns, rows] = [Math.ceil(this.width / FINE), Math.ceil(this.height / FINE)];

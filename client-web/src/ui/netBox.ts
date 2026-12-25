@@ -10,7 +10,7 @@ import { hint } from "./hover.ts";
 const LOOK = 250;
 const ASK = 10_000;
 
-export function showNet(place: HTMLElement, session: Session, scene: Scene, tell: (words: string) => void): void {
+export function showNet(place: HTMLElement, session: Session, scene: Scene, choose: () => void, tell: (words: string) => void): void {
   const [spot, words, state, delay] = [make("span", "spot"), make("span"), make("b"), make("b")];
   const line = make("p", "net", "Mạng:", state, " Delay:", delay, " ms");
   let lag = 0;
@@ -22,12 +22,14 @@ export function showNet(place: HTMLElement, session: Session, scene: Scene, tell
   };
   const time = (at: number): string => new Date(at).toLocaleTimeString("vi-VN");
   const clocks = (): string => `Thời gian thực: ${time(Date.now())}\nThời gian server: ${time(Date.now() + lag)}`;
-  const channel = hint(round("channel", "Đổi kênh", () => tell(`Bạn đang ở kênh ${session.channel}. Muốn sang kênh khác thì đăng nhập lại, trò chơi tự chọn kênh vắng nhất.`)), `Kênh ${session.channel}`);
+  const channel = hint(round("channel", "Đổi kênh", choose), () => `Kênh ${session.channel}`);
   const clock = hint(round("clock", "Giờ máy chủ", () => tell(clocks().replace("\n", ". "))), clocks);
   place.querySelector("button")!.after(spot);
   place.before(channel);
   place.after(clock, line);
-  words.textContent = `${session.channel} - `;
+  const name = (): void => { words.textContent = `${session.channel} - `; };
+  session.onChannel = name;
+  name();
   place.prepend(words);
   setInterval(() => {
     const at = scene.spot?.join(",") ?? "";

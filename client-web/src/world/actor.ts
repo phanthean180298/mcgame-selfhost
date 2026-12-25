@@ -1,10 +1,13 @@
 /** Someone on the map: draws the frames of a sheet, walks along a route and carries a name. */
-import { Container, Graphics, Matrix, Sprite, Text } from "pixi.js";
+import { Assets, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import type { Someone } from "../game/session.ts";
 import { lineOf, type WornTitles } from "../game/titles.ts";
-import { titleTable } from "../ui/data.ts";
+import { areWingsBehind, wingSpot, type Gear, type GearChange, type Part, type WornData } from "../game/worn.ts";
+import { titleTable, wornData } from "../ui/data.ts";
+import { Attire } from "./attire.ts";
+import { putFrame } from "./frames.ts";
 import { facing, type Point } from "./ground.ts";
-import { glowFilter } from "./glow.ts";
+import { glowFilter, lightFilter } from "./glow.ts";
 import { loadSheet, type Sheet } from "./sheet.ts";
 import { sheetOf } from "./look.ts";
 import { shadeKey, shadeOf } from "./shade.ts";
@@ -25,13 +28,32 @@ const HALF_WIDTH = 42;
 const NAME_ROOM = 28;
 /** Riders stand and run in pictures of their own, this many numbers further on. */
 const RIDER = 8;
-const matrix = new Matrix();
+/** How high people fly, and how long the way up takes, as in the original. */
+const FLIGHT = 100;
+const RISE_TIME = 2;
+/** Wings beat in pictures of their own, whatever the figure does. */
+const BEAT = 0;
+const DIRECTIONS = 8;
+const PET = "pet";
+const CLOUD = "/art/sky/cloudPet.svg";
+const CLOUD_AT = { x: -40, y: -30 };
+/** From behind to before: wings, flyer, animal, figure, weapon, wings, front of the flyer. */
+const Depth = { wingsBehind: -3, flyer: -2, animal: -1, figure: 0, weapon: 1, wingsBefore: 2, flyerFront: 3 } as const;
 interface Mounted { readonly rider: Sheet; readonly animal: Sheet }
 
 export class Actor extends Container {
   protected readonly body = new Container();
   /** The animal somebody rides, behind the figure. */
   private readonly under = new Container();
+  /** Everything that rises when somebody flies. The name and the shadow stay on the ground. */
+  private readonly figure = new Container({ sortableChildren: true });
+  private readonly attire: Readonly<Record<Part, Attire>> = { weapon: new Attire(), wings: new Attire(), flyer: new Attire(), flyerFront: new Attire() };
+  /** Pets have no flyers of their own: they stand on a cloud. */
+  private readonly cloud: Sprite | undefined;
+  private gearSheets: Partial<Record<Part, string>> = {};
+  private places: WornData | undefined;
+  private isAloft = false;
+  private lift = 0;
   private mounted: Mounted | undefined;
   protected readonly tag: Text;
   private badge: Text | undefined;
@@ -58,17 +80,76 @@ export class Actor extends Container {
     this.tag = new Text({ text: about.name, style: { fontFamily: "Nunito", fontSize: 14, fontWeight: "700", fill: NAME_COLOR, stroke: { color: "#10222b", width: 3, join: "round" } }, resolution: 2 });
     this.tag.anchor.set(0.5, 0);
     this.tag.y = NAME_DOWN;
-    this.addChild(new Graphics().ellipse(0, 0, 24, 9).fill({ color: "#000000", alpha: 0.28 }), this.under, this.body, this.tag);
+    this.addChild(new Graphics().ellipse(0, 0, 24, 9).fill({ color: "#000000", alpha: 0.28 }), this.figure, this.tag);
+    this.under.zIndex = Depth.animal;
+    this.figure.addChild(this.under, this.body, ...Object.values(this.attire).map(({ view }) => view));
     this.dress();
+    if (about.id.startsWith(PET)) this.cloud = new Sprite({ position: CLOUD_AT, zIndex: Depth.flyer, visible: false });
+    if (this.cloud) this.figure.addChild(this.cloud);
+    if (about.flies) this.soar(true, true);
     this.showTitles();
   }
   /** Loads the pictures of the look. The old ones stay until the new ones are there. */
   private dress(): void {
     const { look } = this.about;
     const name = sheetOf(look);
+    this.dressGear();
     if (name) this.wear(name).then((sheet) => { if (this.destroyed || look !== this.about.look) return; this.sheet = sheet; this.draw(true); this.dressed(); if (this.about.ride) this.ride(this.about.ride); }, (error: unknown) => console.warn(String(error)));
   }
-  get worn(): readonly string[] { return [this.wearing, ...this.riding]; }
+  get worn(): readonly string[] { return [this.wearing, ...this.riding, ...Object.values(this.gearSheets)]; }
+  /** Puts on or takes off what is worn over the figure. */
+  gear(change: GearChange): void {
+    this.about = { ...this.about, gear: { ...this.about.gear, ...change } as Gear };
+    this.dressGear();
+  }
+  private dressGear(): void {
+    const { gear } = this.about;
+    if (!gear) return;
+    this.shine();
+    wornData().then((data) => {
+      if (this.destroyed || gear !== this.about.gear) return;
+      this.places = data;
+      const flies = this.isAloft || this.lift > 0;
+      this.put("weapon", data.figures.includes(this.about.look) ? gear.weapon : undefined);
+      this.put("wings", data.wings.stand[this.about.look] ? gear.wings : undefined);
+      this.put("flyer", flies ? gear.flyer : undefined);
+      this.put("flyerFront", flies ? gear.flyerFront : undefined);
+    }).catch((error: unknown) => console.warn("What people wear could not be read.", error));
+  }
+  /** Weapons shine unless the player turned effects off. */
+  static shines = true;
+  shine(): void {
+    const glow = Actor.shines ? this.about.gear?.glow : undefined;
+    this.attire.weapon.view.filters = glow ? [lightFilter(glow)] : [];
+  }
+  private put(part: Part, code: string | undefined): void {
+    const name = code && sheetOf(code);
+    if ((name || undefined) === this.gearSheets[part]) return;
+    const { [part]: _, ...rest } = this.gearSheets;
+    this.gearSheets = name ? { ...rest, [part]: name } : rest;
+    if (!name) return this.attire[part].wear(undefined);
+    /** A few things of the original have no pictures. */
+    loadSheet(name).then((sheet) => { if (!this.destroyed && this.gearSheets[part] === name) this.attire[part].wear(sheet); }, (error: unknown) => { this.attire[part].wear(undefined); console.warn(String(error)); });
+  }
+  get aloft(): boolean { return this.isAloft; }
+  get isDown(): boolean { return !this.isAloft && this.lift === 0; }
+  /** Rises into the air or comes down again, slowly or at once. */
+  soar(up: boolean, now = false): void {
+    this.isAloft = up;
+    if (now) this.lift = up ? FLIGHT : 0;
+    this.dressGear();
+    const { cloud } = this;
+    if (cloud && up) Assets.load<Texture>(CLOUD).then((texture) => { if (!this.destroyed) cloud.texture = texture; }).catch((error: unknown) => console.warn("The cloud of a pet could not be loaded.", error));
+  }
+  private rise(seconds: number): void {
+    const goal = this.isAloft ? FLIGHT : 0;
+    if (this.lift !== goal) {
+      const step = (seconds / RISE_TIME) * FLIGHT;
+      this.lift = goal > this.lift ? Math.min(goal, this.lift + step) : Math.max(goal, this.lift - step);
+      if (this.lift === 0) this.dressGear();
+    }
+    if (this.figure.y !== -this.lift) this.figure.y = -this.lift;
+  }
   /** Gets on an animal, or off again. Special clothes have no pictures for riding, so they stay on foot as in the original. */
   ride(animal: string | undefined): void {
     const { ride: _, ...rest } = this.about;
@@ -93,7 +174,7 @@ export class Actor extends Container {
   /** The figure under the mouse has a white rim. */
   set lit(on: boolean) { this.body.filters = on ? [glowFilter()] : []; }
   /** The place above the head, on the screen. */
-  get top(): { readonly x: number; readonly y: number } { return this.toGlobal({ x: 0, y: -this.tall }); }
+  get top(): { readonly x: number; readonly y: number } { return this.toGlobal({ x: 0, y: -this.tall - this.lift }); }
   set named(on: boolean) { this.tag.visible = on; for (const line of this.lines) line.visible = on; }
   entitle(change: Partial<WornTitles>): void {
     this.about = { ...this.about, titles: { lasting: 0, timed: 0, ...this.about.titles, ...change } };
@@ -167,7 +248,7 @@ export class Actor extends Container {
   }
 
   /** Whether a spot on the map lies on this figure. */
-  covers(x: number, y: number): boolean { return Math.abs(x - this.x) < HALF_WIDTH && y > this.y - this.tall && y < this.y + NAME_ROOM; }
+  covers(x: number, y: number): boolean { return Math.abs(x - this.x) < HALF_WIDTH && y > this.y - this.tall - this.lift && y < this.y + NAME_ROOM; }
   get walking(): boolean { return this.route.length > 0; }
   get at(): Point { return [this.x, this.y]; }
   go(route: readonly Point[]): void {
@@ -184,6 +265,7 @@ export class Actor extends Container {
     if (this.onPlayed && !this.sheet && this.clock > NO_PICTURE_WAIT) this.stopPlaying();
     if (this.route.length > 0) this.step(seconds * this.speed);
     this.zIndex = this.y;
+    this.rise(seconds);
     this.draw(false);
   }
 
@@ -207,26 +289,45 @@ export class Actor extends Container {
   }
 
   private draw(fresh: boolean): void {
-    const rides = this.mounted && this.action <= RUN ? this.mounted : undefined;
+    const flies = this.isAloft || this.lift > 0;
+    const rides = this.mounted && this.action <= RUN && !flies ? this.mounted : undefined;
     const sheet = rides?.rider ?? this.sheet;
     if (!sheet) return;
     const passed = Math.floor(this.clock * sheet.rate);
-    const [frame, count] = this.frameOf(sheet, rides ? this.action + RIDER : this.action, passed);
+    const [frame, count] = this.frameOf(sheet, this.poseOf(Boolean(rides), flies), passed);
     if (this.onPlayed && passed >= count) {
       if (this.action !== FALLEN) this.action = STAND;
       this.stopPlaying();
     }
+    if (this.cloud) this.cloud.visible = flies;
+    this.drawAttire(Boolean(rides), flies);
     const key = `${rides ? "on" : ""}${frame}`;
     const [isNew, isOther] = [fresh || key !== this.drawn, fresh || key.startsWith("on") !== this.drawn.startsWith("on")];
     if (!isNew) return;
     this.drawn = key;
-    put(this.body, sheet, frame);
+    putFrame(this.body, sheet, frame);
     this.under.visible = Boolean(rides);
-    if (rides) put(this.under, rides.animal, this.frameOf(rides.animal, this.action + RIDER, passed)[0]);
+    if (rides) putFrame(this.under, rides.animal, this.frameOf(rides.animal, this.action + RIDER, passed)[0]);
     if (isOther) this.plant(sheet, rides?.animal);
   }
-  private frameOf(sheet: Sheet, action: number, passed: number): readonly [frame: number, count: number] {
-    const [first, count] = sheet.parts[`${this.dir}-${action}`] ?? sheet.parts[`${this.dir}-${STAND}`] ?? [0, 1];
+  /** Who flies stands on the flyer, which moves instead. */
+  private poseOf(rides: boolean, flies: boolean): number { return rides ? this.action + RIDER : flies && this.action === RUN ? STAND : this.action; }
+  private drawAttire(rides: boolean, flies: boolean): void {
+    const { attire: { weapon, wings, flyer, flyerFront }, places, dir } = this;
+    if (!places) return;
+    const pose = this.poseOf(rides, flies);
+    const [x, y] = wingSpot(places, this.about.look, dir, pose === RUN || pose === RUN + RIDER, rides);
+    const frameIn = (action: number, facing = dir) => (sheet: Sheet): number => this.frameOf(sheet, action, Math.floor(this.clock * sheet.rate), facing)[0];
+    weapon.view.visible = weapon.has(`${dir}-${pose}`);
+    weapon.draw(frameIn(pose), Depth.weapon);
+    wings.view.visible = wings.isThere && this.action !== FALLEN;
+    const isTurned = wings.lacks(`${dir}-${BEAT}`);
+    wings.draw(frameIn(BEAT, isTurned ? (DIRECTIONS - dir) % DIRECTIONS : dir), areWingsBehind(dir) ? Depth.wingsBehind : Depth.wingsBefore, [x, y - (rides ? places.heights[this.about.ride ?? ""] ?? 0 : 0)], isTurned);
+    flyer.draw(frameIn(this.action), Depth.flyer);
+    flyerFront.draw(frameIn(this.action), Depth.flyerFront);
+  }
+  private frameOf(sheet: Sheet, action: number, passed: number, dir = this.dir): readonly [frame: number, count: number] {
+    const [first, count] = sheet.parts[`${dir}-${action}`] ?? sheet.parts[`${dir}-${STAND}`] ?? [0, 1];
     const once = this.onPlayed !== undefined || this.action === FALLEN;
     return [first + (once ? Math.min(passed, count - 1) : passed % Math.max(count, 1)), count];
   }
@@ -239,17 +340,4 @@ export class Actor extends Container {
     this.tall = Math.max(y - this.body.getLocalBounds().y, 40);
     if (this.badge) this.badge.y = -this.tall;
   }
-}
-function put(body: Container, sheet: Sheet, frame: number): void {
-  const placed = sheet.frames[frame] ?? [];
-  while (body.children.length < placed.length) body.addChild(new Sprite());
-  body.children.forEach((child, index) => {
-    const placing = placed[index];
-    child.visible = Boolean(placing);
-    if (!placing) return;
-    const [picture, a, b, c, d, tx, ty, alpha] = placing;
-    (child as Sprite).texture = sheet.textures[picture]!;
-    child.setFromMatrix(matrix.set(a, b, c, d, tx, ty));
-    child.alpha = alpha;
-  });
 }

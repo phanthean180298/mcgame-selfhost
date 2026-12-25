@@ -1,6 +1,7 @@
 /** The group of up to five players: who is in it, who asks to join, and what the server tells about it. */
 import type { Value } from "../net/channel.ts";
 import { dict, type Dict } from "./battle.ts";
+import { isOn } from "./options.ts";
 import type { Session } from "./session.ts";
 
 export interface Member { readonly id: string; readonly name: string; readonly level: number; readonly kind: number; readonly map: number; readonly away: boolean }
@@ -46,7 +47,8 @@ export class Party {
   constructor(private readonly session: Session, private readonly events: PartyEvents) {
     const hear = (call: string, act: (about: Dict) => void): void => session.listen(call, (value) => act(dict(value)));
     hear("onGroupInviteSent", ({ name }) => events.tell(`Bạn đã gửi cho ${String(name)} lời mời gia nhập nhóm.`));
-    hear("onGroupInvited", ({ pid, name }) => events.ask("Lời mời nhóm", `${String(name)} gửi cho bạn lời mời gia nhập nhóm.`, "Đồng ý", () => this.act(session.ask("groupJoin", Number(pid)), "Không thể gia nhập nhóm."), () => this.refuse(String(pid))));
+    /** Who allows no invitations says no without being asked. */
+    hear("onGroupInvited", ({ pid, name }) => !isOn(session.settings.ag, true) ? this.refuse(String(pid)) : events.ask("Lời mời nhóm", `${String(name)} gửi cho bạn lời mời gia nhập nhóm.`, "Đồng ý", () => this.act(session.ask("groupJoin", Number(pid)), "Không thể gia nhập nhóm."), () => this.refuse(String(pid))));
     hear("onGroupInviteFailed", (about) => this.failed(about));
     hear("onGroupDeny", ({ name }) => events.tell(`${String(name)} từ chối lời mời gia nhập nhóm của bạn.`));
     hear("onGroupRequestDeny", ({ name }) => events.tell(`${String(name)} từ chối cho bạn vào nhóm.`));

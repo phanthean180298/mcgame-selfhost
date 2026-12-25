@@ -7,11 +7,13 @@ export type SideName = (typeof BUTTONS)[number];
 /** Small screens start with the column folded. */
 const small = matchMedia("(max-width: 959px), (max-height: 480px)");
 
-export function showSideMenu(ui: HTMLElement, presses: Partial<Readonly<Record<SideName, () => void>>>, tell: (words: string) => void): void {
+export function showSideMenu(ui: HTMLElement, presses: Partial<Readonly<Record<SideName, () => void>>>, tell: (words: string) => void): { rename(name: SideName, words: string): void } {
+  const all = new Map<SideName, HTMLButtonElement>();
   const list = make("div", "side-list", ...BUTTONS.map((name) => {
     const button = make("button", "word-btn", name);
     button.type = "button";
     button.addEventListener("click", presses[name] ?? (() => tell(`${name} chưa có trong bản mới.`)));
+    all.set(name, button);
     return button;
   }));
   const fold = make("button", "side-fold");
@@ -27,4 +29,5 @@ export function showSideMenu(ui: HTMLElement, presses: Partial<Readonly<Record<S
   const menu = make("nav", "side-menu", fold, list);
   menu.ariaLabel = "Menu bên phải";
   ui.append(menu);
+  return { rename: (name, words) => { all.get(name)!.textContent = words; } };
 }
