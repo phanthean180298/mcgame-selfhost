@@ -341,7 +341,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 81 | Ảo ma | `XiulianshiPanel` | có | thread kiểm tra chế tạo | chưa làm |
 | 59 | Bí cảnh | `SecretTreasureHuntPanel` | có | thread kiểm tra chế tạo | xong, xem `secret-realm.md` |
 | 63 | Đại tiệc | `AnniversaryPanel` | có | thread kiểm tra chế tạo | chưa làm |
-| 25 | Lễ hội | `SmallGamePanel` | chỉ là danh sách trò chơi, xem từng trò | thread kiểm tra chế tạo | chưa làm |
+| 25 | Lễ hội | `SmallGamePanel` | có, máy chủ chỉ nghe kết quả như bản gốc | thread kiểm tra chế tạo | xong (`src/ui/smallGamesPanel.ts`, `memoryGames.ts`, `raceGames.ts`); đã chơi đủ 4 trò, chưa thử mua lượt; dải hình trên cùng nằm trong tệp không có nên viết bằng chữ; phần thưởng do máy chủ tự đặt |
 | 19 | Shop VIP | `VipShopPanel` | có | thread kiểm tra chế tạo | xong |
 | 51 | Lò luyện | `MysteryFurnace` | có | thread hoàn thiện game | chưa làm |
 | 26 | Ấn chương | `MedalPanel` | có | thread hover | xong: `medalPanel.ts`, `game/medals.ts`; bảng số từ `node tools/pack/power.mjs` |

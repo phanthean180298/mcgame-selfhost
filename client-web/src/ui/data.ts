@@ -6,6 +6,7 @@ import type { ExplorerData } from "../game/explorer.ts";
 import type { GameRules } from "../game/gems.ts";
 import type { CourseData } from "../game/course.ts";
 import type { NineBossData } from "../game/nineBoss.ts";
+import type { SmallGamesData } from "../game/smallGames.ts";
 import type { SoulTreeData } from "../game/trueSoul.ts";
 import type { PointShop } from "../game/pointShop.ts";
 import type { SealData } from "../game/seals.ts";
@@ -91,6 +92,7 @@ export const kyLinhData = async (): Promise<KyLinhData> => (await read("kyLinh")
 export const carvingData = async (): Promise<CarvingData> => (await read("carvings")) as CarvingData;
 export const gameRules = async (): Promise<GameRules> => (await read("gameRules")) as GameRules;
 export const courseData = async (): Promise<CourseData> => (await read("course")) as CourseData;
+export const smallGamesData = async (): Promise<SmallGamesData> => (await read("smallGames")) as SmallGamesData;
 export const nineBossData = async (): Promise<NineBossData> => (await read("nineBoss")) as NineBossData;
 export const trueSoulData = async (): Promise<SoulTreeData> => (await read("trueSoul")) as SoulTreeData;
 export const pointShops = async (): Promise<Readonly<Record<string, PointShop>>> => (await read("pointShops")) as Record<string, PointShop>;
