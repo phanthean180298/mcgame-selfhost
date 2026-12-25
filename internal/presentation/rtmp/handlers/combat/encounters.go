@@ -146,6 +146,7 @@ func (h *Handler) CheckBattleOnMove(ctx *rtmp.RPCContext, args []interface{}) (i
 			}
 
 			selectedMapCreatures := h.selectRandomMapCreatures(normalCreatures, enemyCount)
+			selectedMapCreatures = h.onlyWantedCreatures(ctx.Context, characterID, playerCount, normalCreatures, selectedMapCreatures)
 			mapLevel := 0
 			if mt := h.gameData.GetMap(currentMapID); mt != nil {
 				mapLevel = int(mt.Level)

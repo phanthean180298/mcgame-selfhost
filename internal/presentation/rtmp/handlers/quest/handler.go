@@ -78,4 +78,5 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	h.registerFindBack(dispatcher)
 	h.registerAutoTask(dispatcher)
 	h.registerAutoLoop(dispatcher)
+	dispatcher.Register("autoCatch", h.AutoCatch)
 }

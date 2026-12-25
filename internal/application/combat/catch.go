@@ -3,6 +3,8 @@
 // Catching a creature. The original formula is unknown, so the rate is this server's own: it rises
 // with the lost health of the creature. Every point of a trap adds one percentage point and a bait
 // multiplies the rate by its percent, up to the limit.
+// The column "catchable" is the difficulty the original shows ("Độ khó bắt pet"), and 0 means never. By hand only
+// difficulty 1 can be caught so far. For a quest the automatic player hunts for, every difficulty can, without fail.
 
 package combat
 
@@ -17,7 +19,11 @@ import (
 	"go.uber.org/zap"
 )
 
-const maxCatchRate = 95
+const (
+	maxCatchRate  = 95
+	sureCatchRate = 100
+	easyToCatch   = 1
+)
 
 type combatCatchHandler struct {
 	service *Service
@@ -56,14 +62,16 @@ func (h *combatCatchHandler) AttemptCatch(actorID string, creatureEntityID int64
 		SelfCatch: maxCatchDisplayValue(char.Level),
 	}
 
-	if int(creatureTpl.Catchable) != 1 {
+	wanted := h.service.huntedForQuest(charID, creatureEntityID)
+	difficulty := int(creatureTpl.Catchable)
+	if difficulty <= 0 || (difficulty != easyToCatch && !wanted) {
 		return baseResult
 	}
 
 	if creatureLevel <= 0 {
 		creatureLevel = int(creatureTpl.UseLv)
 	}
-	if creatureLevel > char.Level+5 {
+	if creatureLevel > char.Level+5 && !wanted {
 		return baseResult
 	}
 
@@ -73,6 +81,9 @@ func (h *combatCatchHandler) AttemptCatch(actorID string, creatureEntityID int64
 	}
 
 	rate := helpedCatchRate(calculateCatchRate(char.Level, creatureLevel, currentHP, maxHP), help)
+	if wanted {
+		rate = sureCatchRate
+	}
 	baseResult.Rate = rate
 	if rate <= 0 {
 		return baseResult
@@ -95,6 +106,14 @@ func (h *combatCatchHandler) AttemptCatch(actorID string, creatureEntityID int64
 	baseResult.Success = true
 	baseResult.PetID = petEntity.ID
 	return baseResult
+}
+
+func (s *Service) huntedForQuest(charID, creatureID int64) bool {
+	if s.questService == nil {
+		return false
+	}
+	wish, ok := s.questService.AutoCatchWish(context.Background(), charID)
+	return ok && int64(wish.CreatureID) == creatureID
 }
 
 func calculateCatchRate(characterLevel int, creatureLevel int, currentHP int, maxHP int) int {

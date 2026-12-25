@@ -48,6 +48,7 @@ type Service struct {
 	refreshCounts     sync.Map
 	loopRepo          quest.LoopRepository
 	autoLoops         autoLoopParts
+	autoCatches       sync.Map
 	dailyCounts       quest.DailyCounts
 	diary             Diary
 	guildMembership   GuildMembership
