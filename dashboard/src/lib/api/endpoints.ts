@@ -71,6 +71,10 @@ export const DASHBOARD_API_ENDPOINTS = {
     support: "/support",
     economyReport: (day: string) => `/economy/report?day=${day}`,
     gmLog: "/gm-log",
+    backup: "/backup",
+    playerSnapshots: (id: number) => `/players/${id}/snapshots`,
+    playerSnapshot: (id: number, snapshotId: number) =>
+        `/players/${id}/snapshots/${snapshotId}`,
     lines: "/lines",
     lineByID: (id: number) => joinPathSegments("lines", id),
     gameConfigServer: "/game-config/server",

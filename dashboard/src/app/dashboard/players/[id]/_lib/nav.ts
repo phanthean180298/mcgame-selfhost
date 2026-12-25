@@ -2,6 +2,7 @@ import {
     Backpack,
     Boxes,
     Coins,
+    DatabaseBackup,
     History,
     Leaf,
     PawPrint,
@@ -57,6 +58,12 @@ export const PLAYER_NAV_ITEMS: PlayerNavItem[] = [
         label: "History",
         icon: History,
         category: "Economy",
+    },
+    {
+        value: "snapshots",
+        label: "Bản lưu",
+        icon: DatabaseBackup,
+        category: "Core",
     },
     {
         value: "resources",

@@ -98,7 +98,7 @@ Hai điều cần biết:
 
 ## 6. Bảy prompt
 
-**Tiến độ:** prompt 1 xong ngày 25/12/2026. Prompt 2 đến 7 chưa làm.
+**Tiến độ:** prompt 1 và 2 xong ngày 25/12/2026 (phần server của prompt 2 chạy từ lần build kế tiếp; xem `docs/memory/character-snapshots.md`). Prompt 3 đến 7 chưa làm.
 
 Chạy theo thứ tự. Prompt 1 làm trước vì các trang giả dễ gây hiểu nhầm; prompt 2 trước prompt 3 để có đường lùi khi đụng tới tiền.
 

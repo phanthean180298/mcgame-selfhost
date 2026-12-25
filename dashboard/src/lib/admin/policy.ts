@@ -66,6 +66,8 @@ const PLAYER_ACTION_RULES: Readonly<Record<string, ActionRule>> = {
     ban_account: { role: "operator", needsReason: true },
     unban_account: { role: "operator", needsReason: true },
     restore_item: { role: "operator", needsReason: true },
+    restore_snapshot_item: { role: "operator", needsReason: true },
+    restore_snapshot: { role: "owner", needsReason: true },
     set_gm_level: { role: "owner", needsReason: true },
 }
 

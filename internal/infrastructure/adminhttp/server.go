@@ -108,6 +108,8 @@ type Server struct {
 	accounts              AccountStore
 	accountKicker         AccountKicker
 	itemRestorer          ItemRestorer
+	snapshots             SnapshotStore
+	playerKeeper          PlayerKeeper
 	mailSender            MailSender
 	gmLog                 audit.GMLog
 	health                http.Handler

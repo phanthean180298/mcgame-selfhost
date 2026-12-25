@@ -179,6 +179,8 @@ export type PlayerActionType =
     | "ban_account"
     | "unban_account"
     | "restore_item"
+    | "restore_snapshot"
+    | "restore_snapshot_item"
     | "mute_chat"
     | "unmute_chat"
 

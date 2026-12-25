@@ -46,34 +46,36 @@ type adminActionResponse struct {
 }
 
 var validActions = map[string]bool{
-	"kick":                true,
-	"transport":           true,
-	"set_currency":        true,
-	"set_attributes":      true,
-	"advance_progression": true,
-	"set_progression":     true,
-	"set_combat_stats":    true,
-	"set_resources":       true,
-	"set_dress_panel":     true,
-	"set_life_skills":     true,
-	"set_gm_level":        true,
-	"remove_item":         true,
-	"update_item":         true,
-	"get_inventory":       true,
-	"get_pets":            true,
-	"update_pet":          true,
-	"delete_pet":          true,
-	"player_detail":       true,
-	"get_feature_states":  true,
-	"set_feature_state":   true,
-	"get_relationships":   true,
-	"set_relationship":    true,
-	"delete_relationship": true,
-	"ban_account":         true,
-	"unban_account":       true,
-	"restore_item":        true,
-	"mute_chat":           true,
-	"unmute_chat":         true,
+	"kick":                  true,
+	"transport":             true,
+	"set_currency":          true,
+	"set_attributes":        true,
+	"advance_progression":   true,
+	"set_progression":       true,
+	"set_combat_stats":      true,
+	"set_resources":         true,
+	"set_dress_panel":       true,
+	"set_life_skills":       true,
+	"set_gm_level":          true,
+	"remove_item":           true,
+	"update_item":           true,
+	"get_inventory":         true,
+	"get_pets":              true,
+	"update_pet":            true,
+	"delete_pet":            true,
+	"player_detail":         true,
+	"get_feature_states":    true,
+	"set_feature_state":     true,
+	"get_relationships":     true,
+	"set_relationship":      true,
+	"delete_relationship":   true,
+	"ban_account":           true,
+	"unban_account":         true,
+	"restore_item":          true,
+	"restore_snapshot":      true,
+	"restore_snapshot_item": true,
+	"mute_chat":             true,
+	"unmute_chat":           true,
 }
 
 func (s *Server) handlePlayerAction(w http.ResponseWriter, r *http.Request) {
@@ -142,6 +144,10 @@ func (s *Server) handlePlayerAction(w http.ResponseWriter, r *http.Request) {
 		s.executeUnmute(w, r, charData)
 	case "restore_item":
 		s.executeRestoreItem(w, ctx, charData, req.Payload)
+	case "restore_snapshot":
+		s.executeRestoreSnapshot(w, ctx, charData, req.Payload, false)
+	case "restore_snapshot_item":
+		s.executeRestoreSnapshot(w, ctx, charData, req.Payload, true)
 	case "transport":
 		s.executeTransport(w, ctx, charData, req.Payload)
 	case "set_currency":

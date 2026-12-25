@@ -114,8 +114,12 @@ func (a *archiver) run(ctx context.Context) error {
 	ticker := time.NewTicker(roundEvery)
 	defer ticker.Stop()
 	for {
-		if err := a.round(ctx); err != nil && ctx.Err() == nil {
+		err := a.round(ctx)
+		if err != nil && ctx.Err() == nil {
 			log.Printf("backup round failed: %v", err)
+		}
+		if reportErr := a.report(ctx, err); reportErr != nil && ctx.Err() == nil {
+			log.Printf("backup state not reported: %v", reportErr)
 		}
 		select {
 		case <-ctx.Done():

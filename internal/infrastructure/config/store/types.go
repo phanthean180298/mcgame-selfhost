@@ -43,6 +43,7 @@ type snapshot struct {
 	FeaturesEnabled     map[string]bool
 
 	AuditRetentionDays   int
+	SnapshotDays         int
 	LoginLockoutAttempts int
 	LoginLockoutWindow   time.Duration
 	BannedWords          []string
@@ -64,6 +65,7 @@ func defaultSnapshot() snapshot {
 		ScheduleBossTick:     30 * time.Second,
 		FeaturesEnabled:      map[string]bool{},
 		AuditRetentionDays:   90,
+		SnapshotDays:         2,
 		LoginLockoutAttempts: 5,
 		LoginLockoutWindow:   15 * time.Minute,
 		BannedWords:          splitWords(defaultBannedWords),

@@ -130,6 +130,7 @@ func (s *Store) GoldMultiplier() float64         { return s.read().GoldMultiplie
 func (s *Store) ScheduleBossEnabled() bool       { return s.read().ScheduleBossEnabled }
 func (s *Store) ScheduleBossTick() time.Duration { return s.read().ScheduleBossTick }
 func (s *Store) AuditRetentionDays() int         { return s.read().AuditRetentionDays }
+func (s *Store) SnapshotDays() int               { return s.read().SnapshotDays }
 
 func (s *Store) BannedWords() []string { return s.read().BannedWords }
 
@@ -309,6 +310,7 @@ func (s *Store) refreshKV(ctx context.Context, table string) error {
 			snap.FeaturesEnabled = features
 		case TableGMSettings:
 			snap.AuditRetentionDays = decodeInt(values["audit_retention_days"], defaults.AuditRetentionDays)
+			snap.SnapshotDays = max(decodeInt(values["character_snapshot_days"], defaults.SnapshotDays), 1)
 			snap.LoginLockoutAttempts = decodeInt(values["login_lockout_attempts"], defaults.LoginLockoutAttempts)
 			lockoutMin := decodeInt(values["login_lockout_minutes"], int(defaults.LoginLockoutWindow/time.Minute))
 			if lockoutMin <= 0 {

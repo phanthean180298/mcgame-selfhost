@@ -79,6 +79,7 @@ import (
 	"mcgame-server/internal/application/sendcombine"
 	appshop "mcgame-server/internal/application/shop"
 	appskill "mcgame-server/internal/application/skill"
+	appsnapshot "mcgame-server/internal/application/snapshot"
 	appsocial "mcgame-server/internal/application/social"
 	appsoul "mcgame-server/internal/application/soul"
 	appsoultrain "mcgame-server/internal/application/soultrain"
@@ -510,6 +511,10 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	combatService.SetRewardMultipliers(configStore)
 	dispatcher.SetGate(featureGate(configStore.FeatureEnabled, gatedMethods))
 	go playerLogs.RunCleanup(ctx, configStore.AuditRetentionDays)
+	snapshotStore := postgres.NewSnapshotRepository(gameDb)
+	snapshots := appsnapshot.NewService(snapshotStore, playerCache, configStore.SnapshotDays, log)
+	playerCache.SetBeforeLoad(snapshots.BeforeSignIn)
+	go snapshots.Run(ctx)
 	authHandler.SetSocialService(socialService)
 	authHandler.SetBloodBag(bloodBag)
 	authHandler.SetMentors(mentors)
@@ -1065,6 +1070,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	adminServer.SetGMLog(gmLog)
 	adminServer.SetHealth(startMonitoring(ctx, gameDb, redisClient, centerService, playerCache, rtmpServer, log))
 	adminServer.SetAccountTools(accountRepo, rtmpServer, playerLogs)
+	adminServer.SetSnapshotTools(snapshotStore, playerCache)
 	adminServer.SetMailSender(mailService)
 	adminServer.SetStatService(itemService)
 	adminServer.SetChatTools(moderationService, supportService)

@@ -45,6 +45,10 @@ test("two-step sign-in can only be turned off on a development stack", () => {
 })
 
 test("dangerous actions need a reason and the right role", () => {
+    assert.deepEqual(getPlayerActionRule("restore_snapshot"), {
+        role: "owner",
+        needsReason: true,
+    })
     assert.deepEqual(getPlayerActionRule("set_gm_level"), {
         role: "owner",
         needsReason: true,

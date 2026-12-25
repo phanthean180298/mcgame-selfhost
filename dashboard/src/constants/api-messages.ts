@@ -22,6 +22,9 @@ export const API_MESSAGES = {
         gmLogUnavailable:
             "The change was not made because the GM log is unavailable. Try again",
         historyUnavailable: "Could not load the player history. Try again",
+        snapshotsUnavailable: "Không tải được bản lưu. Hãy thử lại",
+        snapshotNotFound: "Bản lưu này không còn",
+        backupUnavailable: "Không tải được tình trạng sao lưu. Hãy thử lại",
         gmLogReadFailed: "Không tải được nhật ký. Hãy thử lại",
         reportUnavailable: "Could not load the report. Try again",
         adminSecretRequired: "Admin secret is required",

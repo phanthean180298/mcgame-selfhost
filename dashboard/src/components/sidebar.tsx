@@ -9,6 +9,7 @@ import {
     ChartNoAxesColumn,
     ChevronLeft,
     ChevronRight,
+    DatabaseBackup,
     Gift,
     LifeBuoy,
     type LucideIcon,
@@ -37,6 +38,7 @@ import { cn } from "@/lib/utils"
 const ICONS: Readonly<Record<string, LucideIcon>> = {
     "/dashboard": Network,
     "/dashboard/activities": CalendarDays,
+    "/dashboard/backup": DatabaseBackup,
     "/dashboard/boss-loot": Skull,
     "/dashboard/box-items": PackageOpen,
     "/dashboard/creatures": PawPrint,

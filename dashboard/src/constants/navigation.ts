@@ -108,6 +108,11 @@ export const NAV_GROUPS: readonly NavGroup[] = [
                 href: "/dashboard/economy",
             },
             {
+                title: "Sao lưu",
+                description: "Tình trạng bản sao lưu cả server và từng nhân vật",
+                href: "/dashboard/backup",
+            },
+            {
                 title: "Nhật ký quản trị",
                 description: "Ai đã thay đổi gì trên trang quản trị",
                 href: "/dashboard/gm-log",

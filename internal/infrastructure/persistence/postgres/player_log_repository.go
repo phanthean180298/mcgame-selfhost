@@ -4,14 +4,9 @@ package postgres
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"time"
 
-	"github.com/jackc/pgx/v5/pgconn"
 	"go.uber.org/zap"
-
-	"mcgame-server/internal/infrastructure/adminhttp"
 )
 
 const (
@@ -36,11 +31,7 @@ func (r *PlayerLogRepository) RecordChat(ctx context.Context, characterID int64,
 func (r *PlayerLogRepository) RestoreDeletedItem(ctx context.Context, ledgerID, characterID int64) (int64, error) {
 	var itemID int64
 	err := r.db.pool.QueryRow(ctx, "select player.restore_deleted_item($1, $2)", ledgerID, characterID).Scan(&itemID)
-	var refused *pgconn.PgError
-	if errors.As(err, &refused) && refused.Code == raisedException {
-		return 0, fmt.Errorf("%w: %s", adminhttp.ErrRestoreRefused, refused.Message)
-	}
-	return itemID, err
+	return itemID, restoreError(err)
 }
 
 func (r *PlayerLogRepository) RunCleanup(ctx context.Context, retentionDays func() int) {

@@ -37,7 +37,10 @@ const (
 type PlayerCache struct {
 	activeSessions map[int64]*PlayerData
 	hotStates      map[int64]*HotStateBuffer
+	loading        map[int64]int
+	keptOut        map[int64]bool
 	mu             sync.RWMutex
+	beforeLoad     func(ctx context.Context, charID int64)
 
 	charRepo  character.Repository
 	itemRepo  item.Repository
@@ -65,6 +68,8 @@ func NewPlayerCache(
 	cache := &PlayerCache{
 		activeSessions: make(map[int64]*PlayerData),
 		hotStates:      make(map[int64]*HotStateBuffer),
+		loading:        make(map[int64]int),
+		keptOut:        make(map[int64]bool),
 		charRepo:       charRepo,
 		itemRepo:       itemRepo,
 		skillRepo:      skillRepo,
@@ -190,6 +195,14 @@ func (c *PlayerCache) LoadPlayer(ctx context.Context, charID int64) (*PlayerData
 	}
 	c.mu.Unlock()
 
+	if err := c.beginLoad(charID); err != nil {
+		return nil, err
+	}
+	defer c.endLoad(charID)
+	if c.beforeLoad != nil {
+		c.beforeLoad(ctx, charID)
+	}
+
 	char, err := c.charRepo.FindByID(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -294,6 +307,13 @@ func (c *PlayerCache) InvalidateCharacter(ctx context.Context, charID int64) err
 	}
 	delete(c.activeSessions, charID)
 	c.mu.Unlock()
+	return c.dropStored(ctx, charID)
+}
+
+func (c *PlayerCache) dropStored(ctx context.Context, charID int64) error {
+	if c.redisClient == nil {
+		return nil
+	}
 
 	var firstErr error
 	if err := c.deleteFromRedis(ctx, charID); err != nil {
