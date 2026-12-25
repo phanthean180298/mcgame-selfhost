@@ -16,7 +16,7 @@ func hasEffect(rule *combat.SkillRule) bool {
 }
 
 func addTableCost(rule *combat.SkillRule, skill *models.SkillTemplate) {
-	rule.NeedHP = tableShare(skill.UseHP)
+	rule.NeedHP = max(tableShare(skill.UseHP), neededLife(skill.Description))
 	if rule.CostMP == 0 {
 		rule.ShareMP = tableShare(skill.UseMP)
 	}

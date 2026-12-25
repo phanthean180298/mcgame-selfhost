@@ -24,6 +24,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Battle & Combat System](memory/battle-combat.md) — turn flow, command handling, skill backend, animation effects, BattleService worker, damage formula, encounter balance, revive, solo-vs-pet, client protocol alignment.
 - [PvP / APVP Gating](memory/pvp-apvp.md) — minimap PK toggle, PVPStartClient, target opt-in, 25s deadline.
 - [Items in battle](memory/battle-items.md) — what each item does in a fight, targets, revival, traps, what is still refused.
+- [Fight audit](memory/battle-audit.md) — every skill of players, SP and pets against the original text, SP rules, what is self-made, what waits for numbers.
 - [Cross-Server Battle Flow](memory/cross-server-battle.md) — original-server vs battle-server routing.
 - [Load test and capacity](memory/load-test.md) — 1,600 players on 2 cores, player limit, bot, garbage test.
 - [Compliance](memory/compliance.md) — identity, play time limit, trade switches, data export and erasure, legal drafts.

@@ -46,7 +46,8 @@ func copyCharStatsToParticipant(p *combat.Participant, c *character.Character) {
 	p.MaxMP = c.MaxMP
 	p.CurrentMP = min(c.CurrentMP, c.MaxMP)
 	p.MaxSP = c.MaxSP
-	p.CurrentSP = min(c.CurrentSP, c.MaxSP)
+	p.CurrentSP = combat.SpiritToCarry(min(c.CurrentSP, c.MaxSP))
+	p.Agility = c.FinalAgility
 	p.Attack = c.Attack
 	p.Defense = c.Defense
 	p.MagicAttack = c.MagicAttack
@@ -483,6 +484,7 @@ func (s *Service) buildPlayerParticipant(ctx context.Context, charID int64, posi
 	if s.roundBuffs != nil {
 		player.RoundBuffs = s.roundBuffs.BattleRoundBuffs(ctx, charID)
 	}
+	player.RoundBuffs = append(player.RoundBuffs, s.spiritPassives(ctx, charID)...)
 	if s.itemService != nil {
 		elements := s.itemService.CharacterElementBonuses(ctx, charID)
 		player.ElementAtk, player.ElementDef = elements.Attack, elements.Defence

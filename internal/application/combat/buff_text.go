@@ -105,6 +105,7 @@ func buildBuffRule(buff *models.BuffTemplate, skill *models.SkillTemplate) *comb
 		rule.Rate = oddsOf(skillText)
 	}
 	addSourcedState(rule, skill)
+	addStateExtras(rule, skill, text, skillText)
 	if rule.Empty() {
 		return nil
 	}

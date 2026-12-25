@@ -16,6 +16,9 @@ const (
 	stateRecoverMP = "rMp"
 	stateRecoverSP = "rSp"
 	stateHurtSP    = "hSp"
+	stateUseSP     = "uSp"
+	stateUseHP     = "uHp"
+	stateSharePain = "hSh"
 	leastLifeLeft  = 1
 )
 
@@ -75,8 +78,16 @@ func (tp *TurnProcessor) strike(actor, target *Participant, sk *skill.SkillTempl
 	if rule.NeedsGap && !tp.hasGap(target) {
 		return &DamageResult{IsMiss: true}
 	}
+	if rule.HitOdds > 0 && !tp.lucky(rule.HitOdds) {
+		return &DamageResult{IsMiss: true, State: target.refill(shareOf(target.MaxMP, rule.MissHealMP), 0)}
+	}
+	if rule.Aim != 0 || rule.Pierce != 0 {
+		changed := *attacker
+		changed.Hit, changed.Defy = changed.Hit+rule.Aim, changed.Defy+rule.Pierce
+		attacker = &changed
+	}
 	rated := *sk
-	rated.Multiplier = tp.between(rule.MinRate, rule.MaxRate)
+	rated.Multiplier = rule.rateAt(actor.lifeShare(), tp.between(rule.MinRate, rule.MaxRate))
 	result := CalculateDamageWithPosition(attacker, defender, &rated, accuracy)
 	if result.IsMiss {
 		return result
@@ -84,9 +95,12 @@ func (tp *TurnProcessor) strike(actor, target *Participant, sk *skill.SkillTempl
 	if rated.Multiplier == 0 {
 		result.Damage, result.IsCritical = 0, false
 	}
-	result.Damage = max(result.Damage+rule.Flat+tp.lifeDamage(attacker, defender, rule), rule.MinDamage)
+	result.Damage = max(result.Damage+rule.Flat+int(rule.AgilityHurt*float64(actor.Agility))+tp.lifeDamage(attacker, defender, rule), rule.MinDamage)
 	if rule.LifeCap > 0 {
 		result.Damage = min(result.Damage, shareOf(target.MaxHP, rule.LifeCap))
+	}
+	if rule.OverkillShare > 0 && result.Damage >= target.CurrentHP {
+		result.Damage = shareOf(target.CurrentHP, rule.OverkillShare)
 	}
 	if target.BossFlag > 0 {
 		return result
@@ -101,7 +115,11 @@ func (tp *TurnProcessor) lifeDamage(actor, target *Participant, rule *SkillRule)
 	if target.BossFlag > 0 {
 		whole, current = min(whole, actor.MaxHP), min(current, actor.MaxHP)
 	}
-	damage := shareOf(whole, tp.between(rule.TargetMaxHPLow, rule.TargetMaxHP)) + shareOf(current, rule.TargetHP)
+	wholeShare := tp.between(rule.TargetMaxHPLow, rule.TargetMaxHP)
+	if rule.LifeOdds > 0 && !tp.lucky(rule.LifeOdds) {
+		wholeShare = rule.LifeElse
+	}
+	damage := shareOf(whole, wholeShare) + shareOf(current, rule.TargetHP)
 	if rule.OwnHPOdds == 0 || tp.lucky(rule.OwnHPOdds) {
 		damage += shareOf(actor.MaxHP, rule.OwnHP)
 	}
@@ -116,7 +134,7 @@ func (tp *TurnProcessor) lifeDamage(actor, target *Participant, rule *SkillRule)
 }
 
 func (tp *TurnProcessor) softenHit(actor, target *Participant, result *DamageResult, magic bool) {
-	result.Damage = tp.absorb(target, result.Damage, magic)
+	result.Damage = tp.sharePain(target, tp.absorb(target, result.Damage, magic))
 	if result.IsKill && result.Damage > 0 {
 		result.Damage = max(result.Damage, target.CurrentHP)
 	}
@@ -137,9 +155,13 @@ func (p *Participant) drinkHit(damage int, magic bool) int {
 	if magic {
 		wanted = EffectAbsorbMagic
 	}
-	for _, timed := range p.timedBuffs {
+	for index, timed := range p.timedBuffs {
+		if timed.spent() {
+			continue
+		}
 		for _, buff := range timed.rule.Effects {
 			if buff.Effect == wanted && damage > 0 {
+				p.timedBuffs[index].hits++
 				drunk := min(damage, shareOf(timed.mana, buff.Percent*timed.share))
 				damage -= drunk
 				p.Heal(healReceived(p, drunk))
@@ -181,6 +203,13 @@ func hitState(target *Participant, result *DamageResult) map[string]interface{} 
 	if result.IsDeathSave {
 		state[stateReborn] = target.CurrentHP
 	}
+	if target.painShared != nil {
+		state[stateSharePain] = target.painShared
+		target.painShared = nil
+	}
+	for key, value := range target.spiritFromBlow(result.Damage) {
+		state[key] = value
+	}
 	if len(target.wokenUp) > 0 {
 		state[stateBuffDrop] = target.wokenUp
 		target.wokenUp = nil
@@ -204,10 +233,26 @@ func (p *Participant) refill(mana, spirit int) map[string]interface{} {
 	return state
 }
 
-func (p *Participant) drain(rule *SkillRule) map[string]interface{} {
+func (p *Participant) lifeShare() float64 {
+	return float64(p.CurrentHP) * fullChance / float64(max(1, p.MaxHP))
+}
+
+func (p *Participant) manaTaken(actor *Participant, rule *SkillRule) int {
+	taken := shareOf(p.MaxMP, rule.DrainMP)
+	if rule.ManaNow > 0 {
+		wanted := shareOf(p.CurrentMP, rule.ManaNow) + shareOf(actor.CurrentMP, rule.ManaOwn)
+		taken += min(wanted, p.CurrentMP-shareOf(p.CurrentMP, rule.ManaLeft))
+	}
+	if rule.BossWeaker && p.BossFlag > 0 {
+		taken = int(float64(taken) * weakShare)
+	}
+	return taken
+}
+
+func (p *Participant) drain(actor *Participant, rule *SkillRule) map[string]interface{} {
 	state := map[string]interface{}{}
-	if rule.DrainMP > 0 && p.CurrentMP > 0 {
-		p.CurrentMP = max(0, p.CurrentMP-shareOf(p.MaxMP, rule.DrainMP))
+	if taken := p.manaTaken(actor, rule); taken > 0 && p.CurrentMP > 0 {
+		p.CurrentMP = max(0, p.CurrentMP-taken)
 		state[stateHurtMP] = p.CurrentMP
 	}
 	if rule.DrainSP > 0 && p.CurrentSP > 0 {
@@ -227,7 +272,7 @@ func addState(action *BattleAction, state map[string]interface{}) {
 }
 
 func (tp *TurnProcessor) rollBuff(actor, target *Participant, rule *BuffRule) map[string]interface{} {
-	if !target.IsAlive {
+	if !target.IsAlive || (rule.NoBoss && target.BossFlag > 0) {
 		return nil
 	}
 	if len(rule.OneOf) > 0 {
@@ -276,9 +321,9 @@ func (tp *TurnProcessor) finishSkill(actor *Participant, info *SkillInfo, attack
 		if !target.IsAlive {
 			continue
 		}
-		addState(last[target.ID], target.drain(rule))
+		addState(last[target.ID], target.drain(actor, rule))
 		if info.Buff != nil && !info.Buff.Good {
-			addState(last[target.ID], tp.rollBuff(actor, target, info.Buff))
+			addState(last[target.ID], tp.rollBuff(actor, target, info.Buff.after(last[target.ID].Damage)))
 		}
 	}
 	extra := tp.ownGain(actor, rule, dealt, killed)
@@ -309,8 +354,8 @@ func (tp *TurnProcessor) ownGain(actor *Participant, rule *SkillRule, dealt int,
 	if heal := tp.healAction(actor, gain); heal != nil {
 		extra = append(extra, heal)
 	}
-	if rule.Cleanse > 0 && tp.lucky(rule.CleanseOdd) {
-		extra = append(extra, tp.dropAction(actor, tp.cleanse(actor, rule.Cleanse, nil))...)
+	if count := tp.cleanseCount(rule); count > 0 {
+		extra = append(extra, tp.dropAction(actor, tp.cleanse(actor, count, nil))...)
 	}
 	return extra
 }

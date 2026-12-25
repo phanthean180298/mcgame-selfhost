@@ -1,0 +1,56 @@
+# Kiểm tra toàn bộ kĩ năng trong trận (25/12/2026)
+
+3.737 kĩ năng chủ động được xếp loại bằng `MCGAME_SKILL_DUMP=<thư mục có skill.json và buff.json> go test ./internal/application/combat -run TestSkillAudit`. Kết quả ghi ra `audit.txt` (nhóm, xếp loại, id, tên, cấp, chữ gốc, cách máy chủ đọc). Nguồn: lời mô tả kĩ năng, bảng trạng thái, client.
+
+## SP
+
+Nguồn: trang hướng dẫn chính thức năm 2010, http://mc.lezi.com/info.php?tid=262&id=2790.
+
+- Vào trận tối đa 80, trong trận tích đến 150, gục thì về 0, hết trận còn tối đa 80 (`internal/domain/combat/spirit.go`).
+- Kĩ năng thần khí trừ SP của người chơi. Không đủ thì thành đòn thường, giống client (`Core.as:1180-1200`). Trước đó máy chủ không trừ.
+- Nộ Mục (bị động của thần khí) cộng 3, 5 hoặc 7 SP mỗi lượt (`weapon_passives.go`). Vô Tận Thiên Khung giảm 85% SP phải trả.
+- **Tự đặt, chưa có nguồn:** mỗi lượt +5 SP, mỗi đòn phải chịu +5 SP. Trang gốc chỉ nói là có hồi.
+- Chưa làm: chết mà có búp bê thế thân thì giữ tối đa 80 SP. Hiện gục là về 0.
+
+## Đã sửa theo chữ gốc
+
+| Kĩ năng | Trước | Nay |
+|---|---|---|
+| Hộ Vệ, Hộ Vệ!, Sủng Vật Hiệp Hộ | không có tác dụng | đỡ đòn vật lý đơn mục tiêu thay đồng đội đến lượt sau của mình (`guard.go`) |
+| Sinh Tử Đồng Lộ | không có tác dụng | chuyển 50/75/100% sát thương giữa chủ và pet |
+| Thánh Linh Duy Trì, Linh Hồn Hát Ca, Phúc Âm Chú | không giải trạng thái | mỗi lượt giải 1 trạng thái xấu, 100/75/50% |
+| Tiếng Kêu Phẫn Nộ | không để lại gì | mỗi lượt mất 16% sát thương của đòn |
+| Khinh Nhu Chi Âm | gây sát thương | chỉ lấy MP, chừa lại phần ghi trong chữ |
+| Xung Kích Chấn Động, đá Tấn Công Cấp Tốc, đá Bách Biến Trùng Kích, Pháo Không Khí | 1 lần | 1,5 đến 4 lần |
+| Đá Ái Tâm Trị Dũ | hồi 100% | hồi 250% |
+| Thẩm Phán Chư Thần | luôn mất 25% HP | 24 đến 60% cơ hội mất 25%, còn lại mất 5% |
+| Long Ngữ Bí Chú | luôn trúng | 65%, dạng đá 70% (trượt thì mục tiêu hồi 50% MP) |
+| Huyết Cuồng Loạn | luôn mức giữa | theo HP của mình: trên 70%, đến 70%, đến 30% |
+| Ngưng Khí Quyết, Phấn Lực Đầu Cầu, Thối Độc Chi Đinh | thiếu phần phụ | chính xác và xuyên phòng; cộng theo nhanh nhẹn; đòn quá máu chỉ lấy 70% HP còn lại |
+| Nguyên Quang Dũng Động | luôn giải 1 | tỉ lệ giải 1 hoặc 2 |
+| Hủy Diệt, Đế Vương Nộ | dùng lúc nào cũng được | cần 90% và 40% HP |
+| Tấn Tiệp Thủ Hộ | đánh vào pet của mình | pet trả 30% HP và nhận trạng thái |
+| Khóa Linh Hồn, Xích Thú, Đánh Cắp Sức Mạnh | dính cả boss | không tác dụng với boss |
+| Hộ Thân Pháp | không giới hạn số đòn | mất sau 2 hoặc 3 đòn |
+
+## Cách đọc do dự án chọn
+
+- "Tăng N lần" đọc là N lần, không phải 1+N, vì các dạng khác của cùng chiêu ghi "gây ra N lần".
+- Khinh Nhu Chi Âm: lấy tổng của hai phần trăm.
+- Sinh Tử Đồng Lộ: phần chuyển sang không làm gục người nhận, để lại 1 HP.
+- Thiền Không Ý, Tinh Hỏa Tiễn, Nhân Linh Kỹ (5505-5507, 5519-5522) là chiêu đánh nhưng chép chữ giải trạng thái của chiêu khác: không theo chữ đó.
+- Nơi tỉ lệ hoặc số lượt trong chữ khác cột của bảng, máy chủ theo cột của bảng.
+
+## Còn thiếu số, chờ Phan
+
+- Ôm Bom Cùng Chết (6057-6066), Thánh Thuẫn (6699), Tâm Tâm Tương Ấn (3304), Trúng Độc! (50701-50710), Minh Hỏa, Niệm Lực (5747-5750), đá Tự Nhiên Thuẫn Quần Thể (60763, 60764), Thiên Bích Chúc Phúc cấp cao (giới hạn 1500 MP).
+- Các kĩ năng pet ở mục 1 của `divine-pet-blank-stats.md`.
+- Vật phẩm: Thổ Tân Ma Hoàn (2684) ghi 1000 x cấp, công thức chế (2657) ghi 100 x cấp. Đang dùng 1000. Túi Ô-xy (3328), Băng Tinh Thạch (2826), Túi Thù Du (6269) chỉ dùng cho một boss và không có số.
+
+## Công thức sát thương
+
+Không có công thức gốc trong client hay dữ liệu. Phần tự đặt ghi ở đầu `internal/domain/combat/damage.go`: thang phòng ngự, đòn liên kích 60%, đòn phản kích 50%, trần né 50%, trần bạo 50%, trần giảm sát thương 75%.
+
+## Boss đứng ở bản đồ 200
+
+Bản đồ 200 là chỗ gốc để tạm NPC, không phải nơi xuất hiện. `frontend/s/sv/profile/activity.xml` ghi chỗ thật của 13 boss, đều ở kênh 1: Chiến Thần (42), Ma Thần (35), Tà Thần (22), Tử Thần và Ma Chiến (23), Ác Thần (29), Thạch Yêu (18), Bách Thảo Tinh (19), Phủ Ma (21), Quỷ Vương (24), Avatar (36), Atula Vương (20), Solomon (56). Giờ xuất hiện không có trong dữ liệu. Mehdi, Rada, Buli, Bula không có bản đồ nào. Chưa đặt con nào, chờ Phan.

@@ -51,6 +51,7 @@ type DamageResult struct {
 	IsCombo          bool
 	CounterDamage    int
 	PositionModifier float64
+	State            map[string]interface{}
 }
 
 func criticalDamageBonus(totalOrBonus int) int {

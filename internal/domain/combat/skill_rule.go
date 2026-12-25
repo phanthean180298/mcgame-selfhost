@@ -8,6 +8,11 @@
 // FixedHP and FixedMP are plain amounts, given after no other reckoning. LifeToMana and ManaToLife turn a
 // share of what the target has now into the other, never the last point of HP.
 // RepeatOdds is the chance that the skill is cast once more on the same target for free.
+// HitOdds is the chance that the blow comes at all; MissHealMP is what the target gains when it does not. LifeElse takes
+// the place of TargetMaxHP when LifeOdds fail. LowLife holds other rates for a caster with little HP, the lowest last.
+// OverkillShare: a blow that would kill takes only this share of the HP left. Aim and Pierce change accuracy and the
+// chance to ignore defence for this blow. ManaNow and ManaOwn are shares of the MP that target and caster have now,
+// ManaLeft what the target keeps. CleanseTwo is the chance to take two states away. TargetCostHP is paid by the target.
 package combat
 
 type SkillRule struct {
@@ -57,6 +62,35 @@ type SkillRule struct {
 	BossWeaker bool
 	NeedsGap   bool
 	RepeatOdds float64
+
+	HitOdds       float64
+	MissHealMP    float64
+	LifeOdds      float64
+	LifeElse      float64
+	LowLife       [2]LifeRate
+	OverkillShare float64
+	Aim           int
+	Pierce        float64
+	AgilityHurt   float64
+	ManaNow       float64
+	ManaOwn       float64
+	ManaLeft      float64
+	CleanseTwo    float64
+	TargetCostHP  float64
+}
+
+type LifeRate struct {
+	Below float64
+	Rate  float64
+}
+
+func (r SkillRule) rateAt(life float64, usual float64) float64 {
+	for _, low := range r.LowLife {
+		if life <= low.Below {
+			usual = low.Rate
+		}
+	}
+	return usual
 }
 
 func (r SkillRule) Hurts() bool {
@@ -68,5 +102,5 @@ func (r SkillRule) Heals() bool {
 }
 
 func (r SkillRule) Empty() bool {
-	return !r.Hurts() && !r.Heals() && r.DrainMP == 0 && r.DrainSP == 0 && r.Cleanse == 0
+	return !r.Hurts() && !r.Heals() && r.DrainMP == 0 && r.DrainSP == 0 && r.ManaNow == 0 && r.Cleanse == 0
 }

@@ -18,6 +18,7 @@ func (tp *TurnProcessor) executeCommand(actor *Participant, cmd *BattleCommand) 
 }
 
 func (tp *TurnProcessor) runCommand(actor *Participant, cmd *BattleCommand) []*BattleAction {
+	actor.endGuard()
 	switch cmd.ActionType {
 	case ClientActionAttack:
 		return tp.executeAttack(actor, cmd)
@@ -25,7 +26,7 @@ func (tp *TurnProcessor) runCommand(actor *Participant, cmd *BattleCommand) []*B
 		if !tp.statusManager.CanUseSkill(actor.ID) {
 			return tp.executeAttack(actor, cmd)
 		}
-		return tp.executeSkill(actor, cmd)
+		return tp.castSkill(actor, cmd)
 	case ClientActionDefend:
 		return tp.executeDefend(actor)
 	case ClientActionEscape:
@@ -97,6 +98,8 @@ func (tp *TurnProcessor) executeAttack(actor *Participant, cmd *BattleCommand) [
 		}
 	}
 
+	target = tp.guardOf(target)
+
 	tp.logger.Debug("Attack target found",
 		zap.String("target_id", target.ID),
 		zap.String("name", target.Name),
@@ -120,10 +123,13 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 	if info.OnlyPartner && partner == nil {
 		return tp.executeAttack(actor, cmd)
 	}
-	if !actor.canPay(info.Rule) || !actor.UseMP(sk.MPCost) {
+	spirit := actor.spiritCost(sk)
+	if actor.CurrentSP < spirit || !actor.canPay(info.Rule) || !actor.UseMP(sk.MPCost) {
 		return tp.executeAttack(actor, cmd)
 	}
 	actor.payFor(info.Rule)
+	actor.CurrentSP -= spirit
+	actor.spiritSpent = spirit > 0
 
 	if sk.Cooldown > 0 {
 		tp.startSkillCooldown(actor.ID, cmd.SkillID, sk.Cooldown)
@@ -158,11 +164,17 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 		return actions
 	}
 
+	if info.Buff != nil && info.Buff.Guard {
+		return tp.standGuard(actor, targets, info)
+	}
 	if info.Support {
 		return tp.executeSupport(actor, targets, info)
 	}
 
 	isAoE := len(targets) > 1
+	if !isAoE && sk.SkillType != skill.SkillTypeMagic && targets[0].Side != actor.Side {
+		targets[0] = tp.guardOf(targets[0])
+	}
 	actions := make([]*BattleAction, 0)
 	needsMovement := skillRequiresApproach(sk) && !isAoE
 	for _, target := range targets {

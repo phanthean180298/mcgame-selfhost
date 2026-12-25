@@ -52,6 +52,8 @@ const (
 	EffectShieldHits
 	EffectStateAfterSkill
 	EffectFreshStart
+	EffectCheapSpirit
+	EffectSharePain
 )
 
 const (

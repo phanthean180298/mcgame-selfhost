@@ -75,7 +75,7 @@ Rà ngày 25/12/2026 trên bảng `data.*` (136 dòng thần thú, khoảng 1.32
 
 ## 3. Có số trong chữ, bộ đọc kĩ năng chưa dùng
 
-Không phải chỗ trống, là việc code còn lại: Thánh Linh Duy Trì (5508-5510, giải 1 trạng thái mỗi lượt), Vô Tận Thiên Khung (4870-4872, SP thần khí giảm 85%), Sinh Tử Đồng Lộ (4881-4883, chia 50% sát thương), Tiếng Kêu Phẫn Nộ (6920-6928, phần mất máu 16% mỗi lượt), "vô hiệu với BOSS" của Khóa Linh Hồn và Xích Thú.
+Đã làm ngày 25/12/2026: Thánh Linh Duy Trì, Vô Tận Thiên Khung, Sinh Tử Đồng Lộ, Tiếng Kêu Phẫn Nộ và "vô hiệu với BOSS". Xem `battle-audit.md`.
 
 ## 4. Trống hoặc bằng 0 nhưng không phải thiếu số
 

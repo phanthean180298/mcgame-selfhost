@@ -94,6 +94,7 @@ type Participant struct {
 	MagicAttack  int
 	MagicDefense int
 	Speed        int
+	Agility      int
 	Hit          int
 	Dodge        int
 	Critical     int
@@ -146,6 +147,8 @@ type Participant struct {
 	timedBuffs    []timedBuff
 	wokenUp       []int
 	lastTurn      int
+	spiritSpent   bool
+	painShared    map[string]interface{}
 }
 
 func NewParticipant(id, name string, side Side, isNPC bool) *Participant {
@@ -162,6 +165,7 @@ func (p *Participant) TakeDamage(damage int) {
 	p.CurrentHP -= damage
 	if p.CurrentHP <= 0 {
 		p.CurrentHP = 0
+		p.CurrentSP = 0
 		p.IsAlive = false
 	}
 }

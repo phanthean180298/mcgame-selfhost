@@ -43,13 +43,18 @@ func (tp *TurnProcessor) executeSupport(actor *Participant, targets []*Participa
 			continue
 		}
 		tp.mend(actor, target, rule, action)
-		if rule.Cleanse > 0 && tp.lucky(rule.CleanseOdd) {
-			if icons := tp.cleanse(target, rule.Cleanse, nil); len(icons) > 0 {
+		if rule.TargetCostHP > 0 {
+			target.CurrentHP = max(leastLifeLeft, target.CurrentHP-shareOf(target.MaxHP, rule.TargetCostHP))
+			action.TargetNewHP = target.CurrentHP
+			addState(action, map[string]interface{}{stateUseHP: target.CurrentHP})
+		}
+		if count := tp.cleanseCount(rule); count > 0 {
+			if icons := tp.cleanse(target, count, nil); len(icons) > 0 {
 				addState(action, map[string]interface{}{stateBuffDrop: icons})
 			}
 		}
 		if target.Side != actor.Side {
-			addState(action, target.drain(rule))
+			addState(action, target.drain(actor, rule))
 		}
 		if info.Buff != nil && !ownBuff {
 			addState(action, tp.rollBuff(actor, target, info.Buff))
@@ -141,6 +146,21 @@ func (tp *TurnProcessor) cleanse(p *Participant, count int, only map[StatusEffec
 	icons := p.loseBuff(func(b timedBuff) bool { return gone[b.rule.ID] })
 	tp.statusManager.cleanse(p.ID, count-len(bad), only, shown)
 	return icons
+}
+
+func (tp *TurnProcessor) cleanseCount(rule *SkillRule) int {
+	if rule.Cleanse == 0 {
+		return 0
+	}
+	roll := tp.rng.Float64() * fullChance
+	switch {
+	case roll < rule.CleanseTwo:
+		return 2
+	case roll < rule.CleanseTwo+rule.CleanseOdd:
+		return rule.Cleanse
+	default:
+		return 0
+	}
 }
 
 func (tp *TurnProcessor) hasGap(target *Participant) bool {

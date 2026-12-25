@@ -92,7 +92,7 @@ func buildSkillInfoFromGamedata(tpl *gamedatamodels.SkillTemplate, buff *gamedat
 	}
 
 	rule := buildSkillRule(tpl)
-	support := isSupport(int(tpl.Type), rule)
+	support := isSupport(int(tpl.Type), rule) || helpsOwnPet(tpl)
 	if !support && isSupportKind(int(tpl.Type)) && magicWords.MatchString(tidyText(tpl.Description)) {
 		st.SkillType = skill.SkillTypeMagic
 	}
@@ -125,7 +125,7 @@ func revivesByText(text string) bool {
 }
 
 func onlyDrains(rule combat.SkillRule, text string) bool {
-	return (rule.DrainMP > 0 || rule.DrainSP > 0) && !strings.Contains(tidyText(text), "sát thương")
+	return (rule.DrainMP > 0 || rule.DrainSP > 0 || rule.ManaNow > 0) && !strings.Contains(tidyText(text), "sát thương")
 }
 
 func combatTarget(tpl *gamedatamodels.SkillTemplate) combat.TargetType {
@@ -134,6 +134,9 @@ func combatTarget(tpl *gamedatamodels.SkillTemplate) combat.TargetType {
 		return combat.TargetTeam
 	}
 	if int(tpl.TargetType) == othersTarget && (kind == gamedataTypeMagicHeal || kind == gamedataTypeStateAdd) {
+		return combat.TargetTeam
+	}
+	if kind == gamedataTypeDefender {
 		return combat.TargetTeam
 	}
 	target := mapCombatTargetType(int(tpl.TargetType))
@@ -160,6 +163,7 @@ func buildSkillRule(tpl *gamedatamodels.SkillTemplate) *combat.SkillRule {
 	kind := int(tpl.Type)
 	rule := parseSkillText(kind, tpl.Description)
 	addSourcedRule(&rule, tpl)
+	addTextExtras(&rule, tpl)
 	rule.RepeatOdds = repeatOdds(tpl.Description)
 	switch {
 	case kind == summonSkill:
@@ -174,7 +178,7 @@ func buildSkillRule(tpl *gamedatamodels.SkillTemplate) *combat.SkillRule {
 		if rule.Cleanse == 0 && !strings.Contains(tpl.Description, "%") {
 			rule.Cleanse, rule.CleanseOdd = 1, percentBase
 		}
-	case !isSupportKind(kind) && !rule.Hurts() && !onlyDrains(rule, tpl.Description):
+	case !isSupportKind(kind) && !helpsOwnPet(tpl) && !rule.Hurts() && !onlyDrains(rule, tpl.Description):
 		rule.MinRate, rule.MaxRate = 1, 1
 	}
 	return &rule

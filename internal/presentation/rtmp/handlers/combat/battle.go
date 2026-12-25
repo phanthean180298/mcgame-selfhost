@@ -440,7 +440,7 @@ func (h *Handler) EndBattle(ctx *rtmp.RPCContext, args []interface{}) (interface
 		if charErr == nil {
 			char.CurrentHP = playerParticipant.CurrentHP
 			char.CurrentMP = playerParticipant.CurrentMP
-			char.CurrentSP = playerParticipant.CurrentSP
+			char.CurrentSP = combatdomain.SpiritToCarry(playerParticipant.CurrentSP)
 			if err := h.charService.Save(ctx.Context, char); err != nil {
 				h.logger.Warn("Failed to save character HP after battle", zap.Error(err))
 			} else {

@@ -148,6 +148,7 @@ func (tp *TurnProcessor) buildDamageActions(
 				zap.Int("target_hp", target.CurrentHP),
 				zap.Bool("target_alive", target.IsAlive))
 		}
+		addState(hitAction, result.State)
 		actions = append(actions, hitAction)
 
 		if result.IsMiss {
