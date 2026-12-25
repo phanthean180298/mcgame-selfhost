@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, test } from "vitest";
 import { anyEnemy, mayAim, openingOf, scriptOf } from "../src/game/battle.ts";
 import { menuOf, talkOf } from "../src/game/talk.ts";
+import { nearest, progressOf, wayTo, type Ways } from "../src/game/quests.ts";
 import { bestLine } from "../src/game/session.ts";
 import { md5 } from "../src/net/md5.ts";
 import { sheetOf } from "../src/world/look.ts";
@@ -99,4 +100,21 @@ describe("talks", () => {
   test("menus lose their markup but keep their function names", () => {
     expect(menuOf([1, "B", "Giờ:<br><font color=\"#F00\">14:00</font>", [{ label: "<b>Vào</b>", func: "fishing_enter" }]])).toEqual({ npc: 1, name: "B", words: "Giờ:\n14:00", choices: [{ label: "Vào", func: "fishing_enter" }] });
   });
+});
+describe("quests", () => {
+  const ways: Ways = { 1: [[10, 2, 0, 0, 0], [11, 3, 0, 0, 1]], 2: [[20, 4, 0, 0, 0], [21, 1, 0, 0, 0]], 3: [[30, 5, 0, 0, 0]], 5: [[50, 4, 0, 0, 0]] };
+  test("the way with the fewest maps is taken, and circles end", () => {
+    expect(wayTo(ways, 1, 4)).toEqual({ way: ways[1]![0], maps: 2 });
+    expect(wayTo(ways, 1, 5)).toEqual({ way: ways[1]![1], maps: 2 });
+    expect(wayTo(ways, 4, 1)).toBeUndefined();
+    expect(nearest(ways, 1, [5, 2])).toBe(2);
+    expect(nearest(ways, 4, [1])).toBeUndefined();
+  });
+  test("a new quest and a quest of the list read the same", () => {
+    const about = { qid: 7, state: 103, fName: "A", pos: { map: 1, x: 2, y: 3, name: "M" }, data: { name: "Tên", finishNpc: "9" }, objectives: [{ type: 1, target: 5, current: 12, required: 10 }] };
+    const wanted = { id: 7, name: "Tên", state: 103, npc: 9, npcName: "A", steps: [{ kind: 1, target: 5, done: 10, need: 10 }], spot: { map: 1, x: 2, y: 3 } };
+    expect(progressOf({ ...about, qid: "7" })).toEqual(wanted);
+    expect(progressOf({ ...about, qid: "7", st: 103, d: about })).toEqual(wanted);
+  });
+  test("the server's stand-in place is not taken for a real one", () => expect(progressOf({ qid: 7, pos: { map: 1, x: 1000, y: 1000 } }).spot).toBeUndefined());
 });

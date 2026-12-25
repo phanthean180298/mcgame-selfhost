@@ -7,7 +7,7 @@ Bắt đầu ngày 25/12/2026 theo yêu cầu của Phan: làm theo cách của 
 - Đã viết: kết nối, đăng nhập, tự chọn kênh, chọn nhân vật, bản đồ, đi lại, cổng chuyển bản đồ, người chơi khác và NPC.
 - Đã kiểm tra (25/12, admin2, Chrome ẩn, bản đóng gói): đăng nhập, vào Vân Đài, đi vòng vật cản, qua cổng sang Thiện Tĩnh Địa. Chưa thử trên điện thoại và chưa thử với nhiều người chơi cùng lúc.
 - Trận đánh (25/12, thử hai trận thật với admin2 ở Thiện Tĩnh Địa): gặp quái khi đi, đánh thường, dùng chiêu, tự động, thắng, nhận thưởng. Pet cùng đánh, bắt pet, bỏ chạy, thua rồi về nơi an toàn cũng đã thử thật. Đã viết nhưng chưa thử với server: hồi sinh bằng Hình Nhân, trùm trên bản đồ, đánh theo nhóm, đánh với người.
-- Bấm NPC (25/12, thử thật): lời thoại, thực đơn, danh sách nhiệm vụ, nhận nhiệm vụ, dấu trên đầu, NPC 1287 đưa vào Vân Đài. Chưa thử: trả nhiệm vụ, hồi phục, dịch chuyển trả tiền, bái sư. Cửa hàng, rương và đấu giá báo "chưa có trong bản mới".
+- Bấm NPC (25/12, thử thật): lời thoại, thực đơn, danh sách nhiệm vụ, nhận nhiệm vụ, dấu trên đầu, NPC 1287 đưa vào Vân Đài. Chưa thử: hồi phục, dịch chuyển trả tiền, bái sư. Cửa hàng, rương và đấu giá báo "chưa có trong bản mới".
 - `hHp` trong lượt đánh là máu còn lại sau đòn, không phải lượng máu mất.
 - Thiếu dữ liệu: cả 4.914 dòng của `data.data_tbl_skill` có mã hiệu ứng bằng 0, nên mọi chiêu chỉ hiện vệt đánh thường. Bản gốc còn 328 hình hiệu ứng (`effect/EFF_PLAYER_*`) nhưng không có gì cho biết hình nào của chiêu nào.
 - Mã hình trong trận và trên bản đồ của Test160 đã giống nhau (sửa ở server 7edcc108).
@@ -76,3 +76,13 @@ Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh v
 - `art/data/skills.json`: `[tên, icon, loại, kiểu mục tiêu, mana]`; `art/data/states.json`: `[tên, icon]`.
 - `art/maps/<id>.json`, `.jpg`, và `.bin`: vùng đi được, nén zlib, mỗi điểm một bit, 1 là đi được. Bề rộng một dòng lấy ở `ground[0]`, có thể khác bề rộng bản đồ.
 - Tên file hình: xem [resource-hash-workflow.md](resource-hash-workflow.md).
+
+## Bảng nhiệm vụ và thanh chính (25/12)
+
+- `src/ui/questPanel.ts` mở bằng nút N.vụ. Mở bảng thì hỏi lại `initQuestManager`, vì số vật phẩm trong túi thay đổi mà server không báo.
+- `onAddChaQuest` có hai dạng: khi nhận (`d` chứa nội dung) và sau trận (nội dung nằm ngay ngoài). `progressOf` đọc cả hai.
+- Nút "Đi làm" / "Đi trả" gọi `Scene.travel`: đi qua nhiều bản đồ, gặp quái thì đánh xong đi tiếp, bấm xuống đất thì dừng, thua trận thì dừng. Đường đi đọc từ `art/data/roads.json` (`pnpm pictures words`).
+- Dữ liệu gốc không ghi cổng dẫn đến đâu ngoài cái tên, nên `packRoads` tìm bản đồ cùng tên. NPC 1287 là đường duy nhất vào Vân Đài.
+- Đã thử thật: đi từ Vân Đài sang Xuất Vân Thôn và trả nhiệm vụ 175. Chưa thử: nhiệm vụ đánh quái, bỏ nhiệm vụ. Chưa có: nhiệm vụ vòng (`l` trong `initQuestManager`).
+- `src/ui/bars.ts`: thanh chính, đúng thứ tự gốc. Nút chưa có bảng thì báo khi bấm.
+- Đã đóng gói cả 209 bản đồ, khoảng 1,1 GB trên máy (ngoài git). Hai hình lớn hơn một tấm chưa đóng gói được: 2020020540001, 2020020710005.

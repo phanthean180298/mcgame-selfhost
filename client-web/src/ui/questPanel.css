@@ -1,0 +1,25 @@
+.window { display: flex; flex-direction: column; width: min(660px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+.window > header { flex: none; }
+#ui > .window { position: absolute; z-index: 1; inset: 0; height: fit-content; margin: auto; }
+.quest-body { display: flex; gap: 10px; min-height: 0; height: 400px; max-height: calc(100dvh - 100px); }
+.quest-list { flex: none; width: 220px; display: grid; align-content: start; gap: 5px; overflow: auto; }
+.quest-line { display: flex; align-items: center; gap: 8px; min-height: var(--touch); padding: 5px 10px; border: 1.5px solid var(--slot-rim); border-radius: var(--r-box); background: var(--well); color: var(--words); font: inherit; line-height: 1.25; text-align: left; cursor: pointer; }
+.quest-line:hover { border-color: var(--panel-rim); }
+.quest-line[aria-current="true"] { border-color: var(--words-title); color: var(--words-title); }
+.quest-line b { width: 12px; color: var(--words-soft); font-size: 20px; font-weight: 900; line-height: 1; text-align: center; }
+.quest-line[data-state="104"] b { color: var(--words-title); }
+.quest-about { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.quest-words { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: auto; }
+.quest-words > * { flex: none; }
+.quest-words > p { white-space: pre-line; }
+.quest-about h3 { margin: 0; color: var(--words-soft); font-size: var(--t-small); }
+.quest-words > h3 { color: var(--words-title); font-size: 17px; }
+.quest-npc { color: var(--words-soft); }
+.quest-about .thing { display: flex; align-items: center; gap: 8px; }
+.quest-about .full { color: var(--good); }
+.quest-about .row { flex: none; display: flex; justify-content: center; gap: var(--gap); }
+@media (max-width: 560px) {
+  .quest-body { flex-direction: column; height: calc(100dvh - 180px); }
+  .quest-list { width: auto; max-height: 34%; }
+}
+#ui:has(> .battle-bar) > .window { display: none; }

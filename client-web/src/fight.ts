@@ -181,7 +181,7 @@ export class Fight implements FightEvents {
     const hero = this.all.find(({ about }) => about.kind === "hero" && about.id === this.session.me);
     const fallen = hero !== undefined && arena.lifeOf(hero.about.place) <= 0;
     const prize = await this.session.endFight();
-    this.stop();
+    this.stop(!fallen);
     const number = new Intl.NumberFormat("vi-VN");
     const parts = [prize.exp > 0 && `${number.format(prize.exp)} kinh nghiệm`, prize.money > 0 && `${number.format(prize.money)} tiền`, prize.things > 0 && `${prize.things} vật phẩm`].filter(Boolean);
     if (prize.won) this.tell(parts.length > 0 ? `Thắng trận. Nhận ${parts.join(", ")}.` : "Thắng trận.");
@@ -189,11 +189,11 @@ export class Fight implements FightEvents {
     const fail = (error: unknown): void => this.tell(wordsOf(error));
     askRevive(this.ui, () => void this.session.revive().catch(fail), () => void this.session.goSafe().catch(fail));
   }
-  private stop(): void {
+  private stop(goOn = false): void {
     this.rest();
     this.bar?.remove();
     this.bar = undefined;
-    if (this.arena) this.scene.closeArena();
+    if (this.arena) this.scene.closeArena(goOn);
     this.arena = undefined;
   }
   private stateIcon(id: string): string | undefined {

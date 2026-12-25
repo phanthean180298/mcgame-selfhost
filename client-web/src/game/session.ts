@@ -1,6 +1,7 @@
 /** Signs in, picks a line and a character, and turns what the server says about the map into plain events. */
 import { Channel, type Value } from "../net/channel.ts";
 import { md5 } from "../net/md5.ts";
+import { progressOf, type Progress } from "./quests.ts";
 import { menuOf, plain, talkOf, type Menu, type Talk } from "./talk.ts";
 import { dict, listOf, openingOf, scriptOf, type Opening, type Order, type Script } from "./battle.ts";
 
@@ -66,6 +67,9 @@ export class Session {
   learned: readonly Learned[] = [];
   /** Skills of the pet that fights along. */
   petLearned: readonly Learned[] = [];
+  /** Quests in progress by number. */
+  quests: ReadonlyMap<number, Progress> = new Map();
+  onQuests: () => void = () => undefined;
   private constructor(private readonly line: Channel, readonly heroes: readonly Hero[]) {}
 
   static async signIn(user: string, pass: string): Promise<Session> {
@@ -118,6 +122,8 @@ export class Session {
     line.on("onBattlePlayList", (value) => fights.script(scriptOf(value!)));
     line.on("onSkillUpdate", (all) => { this.learned = learnedOf(all); });
     line.on("updateActivatePetObj", (pet) => { this.petLearned = petSkillsOf(pet); });
+    line.on("onAddChaQuest", (value) => { const quest = progressOf(value!); this.keepQuests([...this.quests, [quest.id, quest]]); });
+    line.on("onCancelQuest", (value) => { const { flag, qid } = dict(value); if (flag) this.forgetQuest(Number(qid)); });
     line.on("onCharLeaveScene", (id) => events.leave(String(id)));
     line.on("onCR", (value) => {
       const { id, x, y, route } = dict(value);
@@ -146,6 +152,21 @@ export class Session {
     const { posX, posY } = dict((await placed)[0]);
     events.enter(Number(map), Number(posX), Number(posY));
     ask();
+    this.loadQuests().catch((error: unknown) => console.warn("The quests could not be read.", error));
+  }
+
+  private keepQuests(all: Iterable<readonly [number, Progress]>): void {
+    this.quests = new Map(all);
+    this.onQuests();
+  }
+  private forgetQuest(id: number): void { this.keepQuests([...this.quests].filter(([other]) => other !== id)); }
+  async loadQuests(): Promise<void> {
+    const { q } = dict(await this.line.ask("initQuestManager"));
+    this.keepQuests(Object.values(dict(q)).map(progressOf).map((quest) => [quest.id, quest] as const));
+  }
+  async dropQuest(id: number): Promise<void> {
+    if (!dict(await this.line.ask("cancelQuest", id)).flag) throw new Error("Chưa bỏ được nhiệm vụ này.");
+    this.forgetQuest(id);
   }
 
   startWalk(x: number, y: number, route: Route): void { this.line.send("udcr", { id: Number(this.me), route, x, y }); }
@@ -169,6 +190,7 @@ export class Session {
   async finishQuest(quest: number, npc: number): Promise<void> {
     const { flag, msg } = dict(await this.line.ask("finishQuest", { i: quest, s: -1, n: npc }));
     if (!flag) throw new Error(String(msg ?? "Chưa trả được nhiệm vụ này."));
+    this.forgetQuest(quest);
   }
   useGate(id: number): Promise<Value> { return this.line.ask("sceneChange", id); }
 }

@@ -5,10 +5,14 @@ import type { Opening } from "../game/battle.ts";
 import { Actor } from "./actor.ts";
 import { Arena } from "./arena.ts";
 import { Ground, type Point } from "./ground.ts";
+import { wayTo } from "../game/quests.ts";
+import { roads } from "../ui/data.ts";
 import { loadSheet } from "./sheet.ts";
 
 interface Thing { readonly id: number; readonly name: string; readonly x: number; readonly y: number; readonly layer: number; readonly sheet?: string }
 interface MapFile { readonly id: number; readonly name: string; readonly width: number; readonly height: number; readonly ground?: readonly [number, number]; readonly things: readonly Thing[] }
+/** Where the player wants to go, over as many maps as it takes. Without a place it is enough to reach the map. */
+export interface Goal { readonly map: number; readonly at?: Point; readonly npc?: string; readonly words?: string }
 interface Gate { readonly thing: Thing; readonly view: Container }
 
 const LONGEST_STEP = 0.1;
@@ -41,7 +45,8 @@ export class Scene implements MapEvents {
   private map: MapFile | undefined;
   private ground: Ground | undefined;
   private visit = 0;
-  private gateAhead: Gate | undefined;
+  private gateAhead: Pick<Thing, "id" | "name"> | undefined;
+  private goal: Goal | undefined;
   private someoneAhead: string | undefined;
   private arena: Arena | undefined;
   private lookedAt: Point = [0, 0];
@@ -49,6 +54,7 @@ export class Scene implements MapEvents {
   session: Session | undefined;
   onMap: (name: string) => void = () => undefined;
   onLost: () => void = () => undefined;
+  onSay: (words: string) => void = () => undefined;
   onError: (error: unknown) => void = () => undefined;
 
   async start(host: HTMLElement): Promise<void> {
@@ -70,9 +76,37 @@ export class Scene implements MapEvents {
 
   /** The figure someone has on this map. */
   lookOf(id: string): string | undefined { return this.actors.get(id)?.about.look; }
+  get mapId(): number { return this.map?.id ?? 0; }
+  /** Walks to a goal. A fight or a new map only interrupts it; a tap on the ground ends it. */
+  travel(goal: Goal): Promise<void> {
+    this.goal = goal;
+    return this.follow();
+  }
+  private async follow(): Promise<void> {
+    const { goal } = this;
+    if (!goal) return;
+    const { ways, names } = await roads();
+    const { map, arena } = this;
+    if (goal !== this.goal || !map || arena || !this.ground) return;
+    if (map.id === goal.map) {
+      this.goal = undefined;
+      if (goal.words) this.onSay(goal.words);
+      if (goal.at) this.head(goal.at, undefined, goal.npc);
+      return;
+    }
+    const next = wayTo(ways, map.id, goal.map);
+    if (!next) {
+      this.goal = undefined;
+      throw new Error(`Chưa có đường đi bộ đến ${names[goal.map] ?? "bản đồ đó"}.`);
+    }
+    const [id, to, x, y, npc] = next.way;
+    if (npc) this.head([x, y], undefined, `npc${id}`);
+    else this.head([x, y], { id, name: names[to] ?? "" }, undefined);
+  }
+  private goOn(): void { this.follow().catch((error: unknown) => this.onError(error)); }
   /** Covers the map with a fight until the arena is closed. */
   openArena(opening: Opening, stateIcon: (id: string) => string | undefined): Arena {
-    this.closeArena();
+    this.arena?.close();
     const { me } = this;
     if (me?.walking) this.halt(me);
     [this.gateAhead, this.someoneAhead] = [undefined, undefined];
@@ -81,11 +115,13 @@ export class Scene implements MapEvents {
     this.crowd.visible = false;
     return this.arena;
   }
-  closeArena(): void {
+  closeArena(goOn: boolean): void {
     this.arena?.close();
     this.arena = undefined;
     this.crowd.visible = true;
     if (this.me) this.lookedAt = this.me.at;
+    if (goOn) this.goOn();
+    else this.goal = undefined;
   }
   leave(id: string): void {
     this.actors.get(id)?.destroy({ children: true });
@@ -131,6 +167,7 @@ export class Scene implements MapEvents {
     this.gates = [];
     map.things.forEach((thing) => void this.addThing(thing, visit));
     this.onMap(map.name);
+    this.goOn();
   }
   private async addThing(thing: Thing, visit: number): Promise<void> {
     if (!thing.sheet) return;
@@ -155,17 +192,26 @@ export class Scene implements MapEvents {
     if (!me || !ground || !session) return;
     const spot = this.world.toLocal({ x: event.clientX - box.left, y: event.clientY - box.top });
     const goal: Point = [Math.round(spot.x), Math.round(spot.y)];
-    const start: Point = [Math.round(me.x), Math.round(me.y)];
     const [id, other] = [...this.actors].filter(([key, actor]) => /^(npc|boss)/.test(key) && actor.covers(spot.x, spot.y)).sort(([, one], [, two]) => two.y - one.y)[0] ?? [];
+    this.goal = undefined;
     if (id && other && Math.hypot(other.x - me.x, other.y - me.y) < TALKING) {
       if (me.walking) this.halt(me);
       this.meet(id);
       return;
     }
-    const route = ground.route(start, other ? [Math.round(other.x), Math.round(other.y)] : goal);
-    if (route.length === 0) return;
-    this.gateAhead = this.gates.find(({ view }) => view.getBounds().containsPoint(event.clientX - box.left, event.clientY - box.top));
-    this.someoneAhead = id;
+    const gate = this.gates.find(({ view }) => view.getBounds().containsPoint(event.clientX - box.left, event.clientY - box.top));
+    this.head(other ? [Math.round(other.x), Math.round(other.y)] : goal, gate?.thing, id);
+  }
+  /** Starts a walk. At its end the gate is used or the NPC spoken to. */
+  private head(to: Point, gate: Pick<Thing, "id" | "name"> | undefined, someone: string | undefined): void {
+    const { me, ground, session } = this;
+    if (!me || !ground || !session) return;
+    const start: Point = [Math.round(me.x), Math.round(me.y)];
+    const route = ground.route(start, to);
+    const near = Math.hypot(to[0] - me.x, to[1] - me.y) < TALKING;
+    if (route.length === 0 && !near) return;
+    [this.gateAhead, this.someoneAhead] = [gate, someone];
+    if (route.length === 0) return this.arrive(me);
     session.startWalk(...start, route);
     me.onArrive = () => this.arrive(me);
     me.go(route);
@@ -185,7 +231,7 @@ export class Scene implements MapEvents {
     const [gate, id] = [this.gateAhead, this.someoneAhead];
     [this.gateAhead, this.someoneAhead] = [undefined, undefined];
     if (id) this.meet(id);
-    if (gate) this.session?.useGate(gate.thing.id).catch(() => this.onError(new Error(`Cổng đi ${gate.thing.name} hiện chưa đi được.`)));
+    if (gate) this.session?.useGate(gate.id).catch(() => { this.goal = undefined; this.onError(new Error(`Cổng đi ${gate.name} hiện chưa đi được.`)); });
   }
 
   private lookForMonsters(me: Actor, seconds: number): void {

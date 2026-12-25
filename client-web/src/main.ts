@@ -1,6 +1,8 @@
 import "../../client-demo/fonts/nunito.css";
 import "./ui/style.css";
 import { showHeroes } from "./ui/heroes.ts";
+import { showBars } from "./ui/bars.ts";
+import { QuestPanel } from "./ui/questPanel.ts";
 import { showPlace } from "./ui/hud.ts";
 import { signInForm } from "./ui/signIn.ts";
 import { Fight } from "./fight.ts";
@@ -22,8 +24,11 @@ signInForm(ui, async (user, pass) => {
     const place = showPlace(ui, hero);
     scene.onMap = place.map;
     scene.onError = (error) => place.tell(error instanceof Error ? error.message : String(error));
+    scene.onSay = place.tell;
     scene.onLost = () => place.stop("Mất kết nối với máy chủ. Hãy tải lại trang.");
     await session.enter(hero, scene, new Fight(session, scene, ui, place.tell), new Conversation(session, ui, place.tell));
+    const quests = new QuestPanel(session, scene, ui, place.tell);
+    showBars(ui, { quest: () => quests.toggle() }, place.tell);
   });
 });
 started.catch((error: unknown) => {

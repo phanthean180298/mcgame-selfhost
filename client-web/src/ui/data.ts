@@ -1,0 +1,39 @@
+/** The prepared texts of the game: people, quests and roads. */
+import type { Ways } from "../game/quests.ts";
+import { make } from "./dom.ts";
+
+export type Service = readonly [choice: number, name: string, cost: number];
+export type NpcRow = readonly [icon: string, words: string, ways: readonly Service[]];
+export type Thing = readonly [name: string, count: number, icon: string, kind: number, id: number];
+export type QuestRow = readonly [name: string, info: string, start: string, complete: string, exp: number, money: number, needs: readonly Thing[], gifts: readonly Thing[]];
+export interface Roads { readonly ways: Ways; readonly names: Readonly<Record<string, string>>; readonly hunts: Readonly<Record<string, readonly number[]>> }
+
+const files = new Map<string, Promise<unknown>>();
+/** Every data file is read once. A failed one is asked for again next time. */
+function read(name: string): Promise<unknown> {
+  const known = files.get(name);
+  if (known) return known;
+  const asked = fetch(`/art/data/${name}.json`).then((answer) => {
+    if (!answer.ok) throw new Error("Chưa tải được dữ liệu. Hãy thử lại.");
+    return answer.json() as Promise<unknown>;
+  });
+  asked.catch(() => files.delete(name));
+  files.set(name, asked);
+  return asked;
+}
+export const npcRow = async (id: number): Promise<NpcRow> => ((await read("npcs")) as Record<string, NpcRow>)[id] ?? ["", "", []];
+export const questRow = async (id: number): Promise<QuestRow | undefined> => ((await read(`quests/${Math.floor(id / 100)}`)) as Record<string, QuestRow>)[id];
+export const roads = async (): Promise<Roads> => (await read("roads")) as Roads;
+
+export const number = new Intl.NumberFormat("vi-VN");
+export const part = (title: string, ...inside: readonly Node[]): HTMLElement => make("section", "well", make("h3", "", title), ...inside);
+export function thing([name, count, icon]: Thing, before = "", after = ""): HTMLElement {
+  const picture = make("img");
+  Object.assign(picture, { src: `/art/icons/${icon}`, alt: "", width: 32, height: 32 });
+  return make("p", "thing", ...(icon ? [picture] : []), `${before}${name}${after || (count > 1 ? ` x${count}` : "")}`);
+}
+/** What a quest gives, or nothing at all. */
+export function rewards([, , , , exp, money, , gifts]: QuestRow): readonly HTMLElement[] {
+  const words = [...(exp > 0 ? [`${number.format(exp)} kinh nghiệm`] : []), ...(money > 0 ? [`${number.format(money)} tiền`] : [])];
+  return words.length + gifts.length > 0 ? [part("Phần thưởng", ...words.map((line) => make("p", "", line)), ...gifts.map((gift) => thing(gift)))] : [];
+}

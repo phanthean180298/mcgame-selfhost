@@ -1,0 +1,6 @@
+#ui > .main-bar { position: absolute; right: calc(6px + env(safe-area-inset-right)); bottom: calc(4px + env(safe-area-inset-bottom)); display: flex; justify-content: flex-end; max-width: calc(100vw - 12px); pointer-events: none; }
+/* One line, one size: cream words with a dark brown edge, as Phan asked on 25 Dec. */
+.main-bar .sign { min-width: 62px; color: #fff3d2; font: 900 var(--t-small)/1.1 "Nunito", sans-serif; white-space: nowrap; text-shadow: 0 0 2px #4a2508, 0 0 2px #4a2508, 1px 1px 1px #4a2508, -1px 1px 1px #4a2508, 1px -1px 1px #4a2508, -1px -1px 1px #4a2508; pointer-events: auto; }
+#ui:has(> .battle-bar) > .main-bar { display: none; }
+#ui:has(> .main-bar) > .notice { margin-bottom: 92px; }
+@media (max-width: 740px) { #ui > .main-bar { flex-wrap: wrap; } }

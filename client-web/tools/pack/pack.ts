@@ -140,11 +140,11 @@ function packTalks(): readonly string[] {
   });
   save("data/npcs.json", JSON.stringify(Object.fromEntries(npcs)));
   const tables = new Map([["29", "TBL_ITEM_TEMPLATE"], ["19", "TBL_EQUIPT_TEMPLATE"], ["12", "TBL_CREATURE"]].map(([type, table]) => [type!, new Map(rowsOf(table!).map((row) => [row.id!, row]))]));
-  const things = (rows: readonly Row[]): ReadonlyMap<string, readonly (readonly [string, number, string, number])[]> => {
-    const all = new Map<string, (readonly [string, number, string, number])[]>();
+  const things = (rows: readonly Row[]): ReadonlyMap<string, readonly Listed[]> => {
+    const all = new Map<string, Listed[]>();
     for (const { qid, type, itemId, num, kind } of rows) {
       const thing = tables.get(type ?? "")?.get(itemId ?? "");
-      if (qid && thing) all.set(qid, [...(all.get(qid) ?? []), [thing.name!, Number(num), icon(thing.iconCode), Number(kind)]]);
+      if (qid && thing) all.set(qid, [...(all.get(qid) ?? []), [thing.name!, Number(num), icon(thing.iconCode), Number(kind), Number(itemId)]]);
     }
     return all;
   };
@@ -157,6 +157,33 @@ function packTalks(): readonly string[] {
   for (const [file, quests] of files) save(`data/quests/${file}.json`, JSON.stringify(quests));
   return [...new Set([...npcs.map(([, [path]]) => path as string), ...[...needs.values(), ...gifts.values()].flat().map(([, , path]) => path)])].filter(Boolean);
 }
+/** The gates between maps and the maps of every monster, for walking to a quest. A gate carries the name of the map behind it. */
+function packRoads(): void {
+  const GATES = "38";
+  /** The middle of a gate's picture, seen from its corner. */
+  const MIDDLE = [91, 70] as const;
+  /** This NPC is the only way from Xuất Vân Thôn to Vân Đài. */
+  const GUIDE = { id: "1287", to: 3 };
+  const maps = rowsOf("TBL_MAP");
+  const names = new Map(maps.map(({ id, name }) => [id!, (name ?? "").trim()]));
+  const gates = rowsOf("TBL_SCENEITEM_INSTANCE").filter(({ tid, posMapId }) => tid === GATES && names.has(posMapId!));
+  const leadsTo = ({ name, posMapId }: Row): string | undefined => {
+    const same = maps.filter((map) => names.get(map.id!) === (name ?? "").trim()).map(({ id }) => id!);
+    return same.find((id) => gates.some((back) => back.posMapId === id && back.name?.trim() === names.get(posMapId!))) ?? (same.length === 1 ? same[0] : undefined);
+  };
+  const ways: Record<string, number[][]> = {};
+  const add = (map: string, way: number[]): void => { ways[map] = [...(ways[map] ?? []), way]; };
+  for (const gate of gates) {
+    const to = leadsTo(gate);
+    if (to) add(gate.posMapId!, [Number(gate.id), Number(to), Number(gate.posX) + MIDDLE[0], Number(gate.posY) + MIDDLE[1], 0]);
+  }
+  const guide = rowsOf("TBL_NPC").find(({ id }) => id === GUIDE.id);
+  if (guide) add(guide.posMapId!, [Number(guide.id), GUIDE.to, Number(guide.posX), Number(guide.posY), 1]);
+  const hunts: Record<string, number[]> = {};
+  for (const { cid, mid } of rowsOf("TBL_MAP_CREATURE")) if (names.has(mid!)) hunts[cid!] = [...new Set([...(hunts[cid!] ?? []), Number(mid)])];
+  save("data/roads.json", JSON.stringify({ ways, names: Object.fromEntries(names), hunts }));
+}
+type Listed = readonly [name: string, count: number, icon: string, kind: number, id: number];
 const sheetName = (code: string | undefined): string | undefined => {
   const path = code && pathOf(code);
   return path ? bare(path) : undefined;
@@ -165,6 +192,7 @@ const sheetName = (code: string | undefined): string | undefined => {
 export async function pack(args: readonly string[]): Promise<void> {
   const again = args.includes("--again");
   const only = args[0] === "map" ? args[1] : undefined;
+  packRoads();
   if (args[0] === "words") {
     for (const path of [...packWords(), ...packTalks()]) share(`icons/${path}`, fileOf(`icon/${path}`)!);
     return;
