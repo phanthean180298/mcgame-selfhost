@@ -1,5 +1,9 @@
 // Open-sourced by BaoLT
 
+// The radar shows where a character of the world stands. Map 200 of the original data is no real map
+// but the waiting place of bosses that are not on a map now, so whoever stands on a map that does
+// not exist is not found and the radar stays in the bag.
+
 package item
 
 import (
@@ -15,6 +19,7 @@ const (
 	radarTemplateID      = 1397
 	radarMonthTemplateID = 1484
 	radarWeekTemplateID  = 1615
+	noteNotOnAnyMap      = "Mục tiêu hiện không có ở bản đồ nào."
 )
 
 var radarTemplateIDs = []int{radarTemplateID, radarMonthTemplateID, radarWeekTemplateID}
@@ -42,8 +47,9 @@ func (h *Handler) UseRadar(ctx *rtmp.RPCContext, args []interface{}) (interface{
 	}
 
 	currentMapID, _ := ctx.Connection.GetSceneInfo()
-	chosen := pickRadarNPC(candidates, currentMapID)
+	chosen := pickRadarNPC(h.onRealMaps(candidates), currentMapID)
 	if chosen == nil {
+		_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", noteNotOnAnyMap)
 		_ = ctx.Connection.SendCallback("onNpcPos", nil)
 		return nil, nil
 	}
@@ -76,6 +82,16 @@ func (h *Handler) UseRadar(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		zap.Int("template_id", templateID))
 
 	return nil, nil
+}
+
+func (h *Handler) onRealMaps(npcs []*gamedatamodels.NpcTemplate) []*gamedatamodels.NpcTemplate {
+	found := make([]*gamedatamodels.NpcTemplate, 0, len(npcs))
+	for _, npc := range npcs {
+		if h.gameData.GetMap(int(npc.PosMapID)) != nil {
+			found = append(found, npc)
+		}
+	}
+	return found
 }
 
 func pickRadarNPC(candidates []*gamedatamodels.NpcTemplate, currentMapID int) *gamedatamodels.NpcTemplate {

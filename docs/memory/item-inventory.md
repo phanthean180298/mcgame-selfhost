@@ -166,7 +166,7 @@ Equipment: `equipOn`, `equipOff`, `getInitSlot`, `isEquSid`. Inventory: `moveIte
 
 ### Radar / NPC Locator (Track B)
 
-`useRadar(npcName)` looks up NPCs via `gameData.GetNPCsByName` (filters `Fd > 0`), prefers same-map candidates over the first match, consumes one of `[1397, 1484, 1615]`, and replies with `onNpcPos([{name, posMapId, posX, posY}])`. Returns `onNpcPos(nil)` without consuming when no NPC matches.
+`useRadar(npcName)` looks up NPCs via `gameData.GetNPCsByName` (filters `Fd > 0`), prefers same-map candidates over the first match, consumes one of `[1397, 1484, 1615]`, and replies with `onNpcPos([{name, posMapId, posX, posY}])`. Returns `onNpcPos(nil)` without consuming when no NPC matches. Whoever stands on a map that does not exist (200, where the original keeps bosses that are not out) is not found: the client gets `onNpcPos(nil)` and a note, and the radar stays.
 
 ### Item Type Stub Coverage
 
@@ -237,7 +237,7 @@ Research: `docs/research/2026-04-08_01_USEITEM_HYBRID_ARCHITECTURE_RESEARCH.md`
 
 - An item whose effect is not written is refused with `ErrCannotUseItem` and stays in the bag: scrolls (500), food (502), skill books (505) that taught nothing (`UseContext.BookLearned`), items used on another item (520), unknown types, and medicines (501) without a known amount. The player sees "Vật phẩm này chưa dùng được.". Write the effect in the type handler, never a handler that only consumes.
 - `i1`/`i2`/`i3` of `item_template` are recipe ingredients, `n1`/`n2`/`n3` their counts. They are never heal amounts.
-- Heal amounts: `potion.go` has the plain potions. `heal_amounts.go` has the brewed medicines that heal one target by level: 2425 (75 HP), 2426 (40 MP), 2428 (100 HP), 2429 (60 MP), 2681 (75 MP), each times the level, only in battle. The original does not say whose level; the owner's level is used.
+- Heal amounts: `potion.go` has the plain potions. `heal_amounts.go` has the brewed medicines that heal one target by level: 2425 (75 HP), 2426 (40 MP), 2428 (100 HP), 2429 (60 MP), 2681 (75 MP), each times the level, only in battle. The original does not say whose level; the owner's level is used. Everything else that works in a battle is in `battle-items.md`.
 - Not written yet: medicines for three targets, for SP, with a percentage (2437, 2570) or with a buff.
 - `ConsumeItemsByTemplateID` refuses amounts below one. A negative amount used to add items.
 - `useIntimacyItem` and `useGoodCard` (item 122 is the divorce card) take nothing until their effects exist.
