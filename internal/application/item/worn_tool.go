@@ -1,4 +1,4 @@
-// Wear on gathering tools: the worn tool of one kind, and saving its durability after a use.
+// The worn gathering tool of the wanted kinds. Tools do not lose durability.
 package item
 
 import (
@@ -23,12 +23,4 @@ func (s *Service) WornTool(ctx context.Context, charID int64, equipTypes ...int)
 		}
 	}
 	return nil, nil, nil
-}
-
-func (s *Service) WearTool(ctx context.Context, tool *item.Item, tenths int) (*item.Item, error) {
-	worn := tool.WornBy(tenths)
-	if err := s.itemRepo.Update(ctx, worn); err != nil {
-		return nil, err
-	}
-	return worn, nil
 }

@@ -85,7 +85,7 @@ Unit tested only, not tried in the game yet.
 ### Objects gathered with gloves (NPC type 24), `handlers/npc/product.go`
 
 - The client calls `onProductReady` once. The server then sends `onProduct` after every wait (1 s pause of the panel + `pro_time` of the gloves) until the player stops, moves to another map or fights. A number is what is left (0 closes the panel), `f` is a failed try, `e*` codes end the loop.
-- Gloves are equipment type 1200. Each try costs 30 MP and 0.1 durability and succeeds at `succ_rate`. Tenths of durability are in the `endureLeft` property (`domain/item/tool_wear.go`).
+- Gloves are equipment type 1200. Each try costs 30 MP and succeeds at `succ_rate`. Gloves, rods and the tool kit lose no durability: Phan decided on 2026-12-25 that equipment does not wear, although the original takes 0.1 per try.
 - `num` is taken as the amount and `rf` as the seconds until it is back (`product_pool.go`, memory of one server only). `rf` -1 never runs out.
 - Quest objects give the item their quest needs (`qid` + `TBL_QUEST_REQUIRE`), only while that quest is active, into the quest bag.
 

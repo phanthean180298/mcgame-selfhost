@@ -1,7 +1,7 @@
 // Gathering with gloves: chests, flowers and other objects of type 24. The panel asks once with
 // onProductReady; from then on the server answers with onProduct after every wait (the one second
 // pause of the panel plus the time of the gloves) until the player stops or the spot is empty. Each
-// try costs MP, one vigor and a tenth of a point of glove durability, and succeeds at the rate of the gloves.
+// try costs MP and one vigor, takes no durability, and succeeds at the rate of the gloves.
 // Quest items go to the quest bag, where the quest counts them, the same as items dropped in battle.
 package npc
 
@@ -21,23 +21,21 @@ import (
 )
 
 const (
-	gloveEquipType     = 1200
-	productMPCost      = 30
-	productVigorCost   = 1
-	productGloveTenths = 1
-	productPause       = time.Second
-	itemTemplateTable  = 29
-	questItemType      = 508
-	eventProductIcon   = 1
+	gloveEquipType    = 1200
+	productMPCost     = 30
+	productVigorCost  = 1
+	productPause      = time.Second
+	itemTemplateTable = 29
+	questItemType     = 508
+	eventProductIcon  = 1
 
-	productFailed     = "f"
-	productLimit      = "e"
-	productTooFar     = "ed"
-	productNoGlove    = "eg"
-	productNoMP       = "em"
-	productBagFull    = "eb"
-	productNoVigor    = "ea"
-	productGloveBroke = "ee"
+	productFailed  = "f"
+	productLimit   = "e"
+	productTooFar  = "ed"
+	productNoGlove = "eg"
+	productNoMP    = "em"
+	productBagFull = "eb"
+	productNoVigor = "ea"
 
 	charStateIdle      = 1
 	charStateGathering = 13
@@ -149,7 +147,7 @@ func (h *Handler) productStep(ctx *rtmp.RPCContext, task *productTask) (interfac
 	if err != nil || refusal != "" {
 		return refusal, 0, err
 	}
-	if err := h.payForProduct(ctx, task.characterID, glove.item); err != nil {
+	if err := h.payForProduct(ctx, task.characterID); err != nil {
 		return nil, 0, err
 	}
 	wait := productWait(glove.template)
@@ -208,9 +206,6 @@ func (h *Handler) checkProduct(ctx *rtmp.RPCContext, task *productTask) (gloveUs
 	if glove == nil {
 		return use, productNoGlove, nil
 	}
-	if glove.EndureTenths() <= 0 {
-		return use, productGloveBroke, nil
-	}
 	char, err := h.charService.GetByID(ctx.Context, task.characterID)
 	if err != nil {
 		return use, "", err
@@ -227,7 +222,7 @@ func (h *Handler) checkProduct(ctx *rtmp.RPCContext, task *productTask) (gloveUs
 	return use, "", nil
 }
 
-func (h *Handler) payForProduct(ctx *rtmp.RPCContext, characterID int64, glove *domainitem.Item) error {
+func (h *Handler) payForProduct(ctx *rtmp.RPCContext, characterID int64) error {
 	char, err := h.charService.GetByID(ctx.Context, characterID)
 	if err != nil {
 		return err
@@ -238,12 +233,6 @@ func (h *Handler) payForProduct(ctx *rtmp.RPCContext, characterID int64, glove *
 		return err
 	}
 	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"currentMp": char.CurrentMP, "vigor": char.Vigor})
-
-	worn, err := h.itemService.WearTool(ctx.Context, glove, productGloveTenths)
-	if err != nil {
-		return err
-	}
-	_ = ctx.Connection.SendCallback("onChangeEquiptInst", h.itemService.BuildClientItemDTO(worn))
 	return nil
 }
 
