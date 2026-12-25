@@ -336,11 +336,11 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 13 | Kiếp nạn | `NineBossPanel` | có | thread kiểm tra trang bị | xong (`src/ui/nineBossPanel.ts`); chưa thử đánh vì cần cấp 130; phần thưởng và cấp quái do máy chủ tự đặt |
 | 49 | Sổ ma thú | `BossDailyPanel` | có, trừ chiến đấu nhanh | thread kiểm tra chế tạo | xong, thiếu chiến đấu nhanh |
 | 14 | Thẻ bài | `CardGamePanel` | có | thread kiểm tra trang bị | chưa làm |
-| 79 | Tiêu trừ | `XiaochudasaiPanel` | có | thread kiểm tra trang bị | xong; hình các khối nằm trong tệp không có ở bản này nên tự vẽ; nút Shop mở shop đổi điểm số 6 |
+| 79 | Tiêu trừ | `XiaochudasaiPanel` | có | thread kiểm tra trang bị | xong; hình các khối và vụ nổ là hình gốc (`EFF_PLAYER_000467`, đóng gói cùng Đại tiệc); nút Shop mở shop đổi điểm số 6 |
 | 80 | Khóa học | `texunkecheng` | có | thread kiểm tra trang bị | xong (`src/ui/coursePanel.ts`), đã mua khóa cao cấp, mua exp và nhận thưởng thử |
 | 81 | Ảo ma | `XiulianshiPanel` | có | thread kiểm tra chế tạo | chưa làm |
 | 59 | Bí cảnh | `SecretTreasureHuntPanel` | có | thread kiểm tra chế tạo | xong, xem `secret-realm.md` |
-| 63 | Đại tiệc | `AnniversaryPanel` | có | thread kiểm tra chế tạo | chưa làm |
+| 63 | Đại tiệc | `AnniversaryPanel` | có (bảng xếp hạng luôn trống, thưởng xếp hạng chưa mở) | thread kiểm tra chế tạo | xong (`src/ui/fairPanel.ts`, 8 trò chơi trong `fair{Cards,Tools,Boards,Horse}.ts`, hình gốc từ `tools/pack/fairTable.ts`); đã chơi thử cả 8. Ống nước dưới vòi (ô thứ 4) người chơi không bấm được, nên máy chủ đặt sẵn một ống thẳng: loại ống là mình chọn, bản gốc không ghi |
 | 25 | Lễ hội | `SmallGamePanel` | có, máy chủ chỉ nghe kết quả như bản gốc | thread kiểm tra chế tạo | xong (`src/ui/smallGamesPanel.ts`, `memoryGames.ts`, `raceGames.ts`); đã chơi đủ 4 trò, chưa thử mua lượt; dải hình trên cùng nằm trong tệp không có nên viết bằng chữ; phần thưởng do máy chủ tự đặt |
 | 19 | Shop VIP | `VipShopPanel` | có | thread kiểm tra chế tạo | xong |
 | 51 | Lò luyện | `MysteryFurnace` | có | thread hoàn thiện game | chưa làm |

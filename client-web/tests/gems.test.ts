@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { ACROSS, areBeside, falls, filledOf, FIRST, isLined, ROWS, starsOf, swapped, type Board } from "../src/game/gems.ts";
+import { ALCHEMIST, areBeside, CONTEST, falls, filledOf, firstOf, isLined, starsOf, swapped, type Board } from "../src/game/gems.ts";
+
+const { across: ACROSS, rows: ROWS } = CONTEST;
+const FIRST = firstOf(CONTEST);
 
 /** No two neighbours are alike. */
 const plain: Board = Array.from({ length: ACROSS * ROWS }, (_, at) => ({ kind: (at % ACROSS + 2 * Math.floor(at / ACROSS)) % 5, isBomb: false, isTwice: false }));
@@ -19,6 +22,11 @@ describe("gems", () => {
   it("counts the lowest hidden row for upright lines only", () => {
     expect(isLined(paint(plain, [FIRST - ACROSS, FIRST, FIRST + ACROSS], 9), FIRST)).toBe(true);
     expect(isLined(paint(plain, [FIRST - 2 * ACROSS, FIRST - ACROSS, FIRST], 9), FIRST)).toBe(false);
+  });
+  it("knows the smaller board of the alchemist", () => {
+    expect(areBeside(41, 42, ALCHEMIST)).toBe(false);
+    expect(areBeside(36, 42, ALCHEMIST)).toBe(true);
+    expect(falls([66], ALCHEMIST)).toHaveLength(11);
   });
   it("swaps two gems and leaves the board alone", () => {
     const after = swapped(plain, FIRST, FIRST + 1);

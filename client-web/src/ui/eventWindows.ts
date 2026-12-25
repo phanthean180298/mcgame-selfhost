@@ -20,6 +20,7 @@ import { ExplorerPanel } from "./explorerPanel.ts";
 import { KyLinhPanel } from "./kyLinhPanel.ts";
 import { SealPanel } from "./sealPanel.ts";
 import { SmallGamesPanel } from "./smallGamesPanel.ts";
+import { FairPanel } from "./fairPanel.ts";
 import { SweepPanel } from "./sweepPanel.ts";
 import { NineBossPanel } from "./nineBossPanel.ts";
 import { TrueSoulPanel } from "./trueSoulPanel.ts";
@@ -56,6 +57,7 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
   const kyLinh = new KyLinhPanel(session, ui, tell, openShop);
   const seals = new SealPanel(session, ui, tell, openShop);
   const smallGames = new SmallGamesPanel(session, ui, tell);
+  const fair = new FairPanel(session, ui, tell);
   const sweeps = new SweepPanel(session, ui, tell);
   const nineBoss = new NineBossPanel(session, ui, tell);
   const trueSoul = new TrueSoulPanel(session, ui, tell);
@@ -94,6 +96,7 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
     79: () => contest.toggle(),
     80: () => course.toggle(),
     25: () => smallGames.toggle(),
+    63: () => fair.toggle(),
     48: () => sweeps.toggle(),
     13: () => nineBoss.toggle(),
     58: () => trueSoul.toggle(),

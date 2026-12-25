@@ -1,0 +1,43 @@
+.fair-game img { user-select: none; }
+.fair-rules { margin: 0; overflow-y: auto; font-size: 12px; line-height: 1.4; white-space: pre-wrap; }
+.fair-game hr { margin: 0; border: 0; background: rgb(255 255 255 / .35); }
+.fair-card, .fair-tile, .fair-stone, .fair-soil, .fair-pipe, .fair-cell, .fair-arrow, .fair-command { padding: 0; border: 0; background: none; cursor: pointer; }
+.fair-card, .fair-tile, .fair-stone, .fair-arrow, .fair-command, .fair-pipe { display: block; }
+.fair-card img, .fair-tile img, .fair-stone img, .fair-arrow img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fair-card { perspective: 400px; }
+.fair-card img { transition: transform .32s ease-in-out; backface-visibility: hidden; }
+.fair-card img:last-child, .fair-card.shown img:first-child { transform: rotateY(180deg); }
+.fair-card.shown img:last-child { transform: rotateY(360deg); }
+.fair-card:hover img { filter: brightness(1.1); }
+.fair-tile { transition: transform .18s ease-out; }
+.fair-tile .lit, .fair-stone .lit, .fair-arrow .lit { opacity: 0; }
+.fair-tile.free:hover .lit, .fair-stone:hover .lit, .fair-stone:focus-visible .lit, .fair-arrow:hover .lit, .fair-arrow:focus-visible .lit { opacity: 1; }
+.fair-tile:not(.free) { cursor: default; }
+.fair-soil { background: url("/art/fair/soil.svg") 0 0 / 50px 50px; cursor: default; }
+.fair-soil.carrot { background-image: url("/art/fair/carrot.svg"); }
+.fair-soil.rock { background-image: url("/art/fair/rock.svg"); cursor: pointer; }
+.fair-soil.rock:hover { background-image: url("/art/fair/rockLit.svg"); }
+.fair-soil.reached { background-image: url("/art/fair/reached.svg"); cursor: pointer; }
+.fair-soil.reached:hover { filter: brightness(1.2); }
+.fair-rabbit { transition: transform .3s ease-out; pointer-events: none; }
+.fair-strip { overflow: hidden; }
+.fair-strip > div { position: relative; width: 100%; height: 100%; transition: transform .38s ease-in-out; }
+.fair-cell:hover { box-shadow: inset 0 0 0 2.5px #fff; }
+.fair-pipe img { width: 50px; height: 50px; }
+.fair-pipe:hover { box-shadow: inset 0 0 0 2.5px #ffe45c; }
+.fair-dry { pointer-events: none; animation: fair-flow 1.2s ease-in-out forwards; }
+@keyframes fair-flow { from { clip-path: inset(0); } to { clip-path: inset(100% 0 0 0); } }
+.fair-track { overflow: hidden; }
+.fair-road { position: absolute; left: 0; top: 0; transition: transform linear; }
+.fair-road img { position: absolute; max-width: none; }
+.fair-horse, .fair-speed { transition: transform linear; }
+.fair-horse.leaping { animation: fair-leap ease-in-out; }
+@keyframes fair-leap { 50% { translate: 0 -34px; } }
+.fair-speed { background: url("/art/fair/pop.svg") 0 0 / 100% 100%; color: #5a3410; font-weight: 700; line-height: 28px; text-align: center; }
+.fair-sign { opacity: 0; transition: opacity .15s; }
+.fair-sign.shown { opacity: 1; }
+.fair-command img { width: 100%; height: 100%; }
+.fair-command:hover { filter: brightness(1.2); }
+.fair-result { display: grid; justify-items: center; align-content: start; gap: 6px; padding-top: 48px; box-sizing: border-box; background: rgb(4 24 40 / .55); color: #5ff; font-size: 28px; }
+.fair-result span { font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .fair-door, .fair-card img, .fair-tile, .fair-rabbit { transition: none; } }

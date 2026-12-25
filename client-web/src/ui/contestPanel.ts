@@ -1,4 +1,4 @@
-/** "Đại Tiêu Trừ" in the places of the original (XiaochudasaiPanel): ranks and prizes at the left, the board at the right. The pictures of the gems lie in a file this copy lacks, so they are drawn here. */
+/** "Đại Tiêu Trừ" in the places of the original (XiaochudasaiPanel): ranks and prizes at the left, the board at the right. */
 import "./contestPanel.css";
 import { dict, listOf } from "../game/battle.ts";
 import { burstsOf, filledOf, roundOf, STARS, starsOf, type Round } from "../game/gems.ts";
