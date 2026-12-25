@@ -643,12 +643,15 @@ func (s *shopService) BuySystemItemMulti(ctx context.Context, characterID int64,
 		} else {
 			// Gold Item
 			cost = int64(shopSlot.Gold) * int64(req.Amount)
-			if goldType == 3 {
+			pType = goldType
+			if int(shopSlot.Gt) == 1 {
+				pType = 4
+			}
+			if pType == 3 {
 				totalGoldBind += cost
 			} else {
 				totalGold += cost
 			}
-			pType = goldType
 		}
 
 		itemsToAdd = append(itemsToAdd, struct {

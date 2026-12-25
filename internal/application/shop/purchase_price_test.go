@@ -41,6 +41,7 @@ func newPricedShop(t *testing.T) (ShopService, *purchaseSyncItemRepo, *character
 		models.ShopSlotTemplate{ID: 5, Sid: 4, Type: 29, ItemID: featherID, Gold: 5},
 		models.ShopSlotTemplate{ID: 7, Sid: 4, Type: 29, ItemID: potionID, Point: 30},
 		models.ShopSlotTemplate{ID: 6, Sid: 4, Type: 29, ItemID: potionID, PType1: 1},
+		models.ShopSlotTemplate{ID: 8, Sid: 4, Type: 29, ItemID: potionID, Gold: 5, Gt: 1},
 	)
 
 	itemRepo := newPurchaseSyncItemRepo()
@@ -124,5 +125,25 @@ func TestBuyItem_ChargesPointsWhenTheSlotIsPricedInPoints(t *testing.T) {
 	}
 	if result.Cost != 30 || result.NewMoney != 20 {
 		t.Fatalf("cost=%d left=%d, want 30, 20", result.Cost, result.NewMoney)
+	}
+}
+
+func TestBuySystemItemMulti_TakesOnlyFreeGoldForGoodsMarkedSo(t *testing.T) {
+	service, itemRepo, _ := newPricedShop(t)
+	buyer := service.(*shopService).charRepo.(*vipShopCharacterRepo).items[1]
+	order := []PurchaseRequest{{ShopSlotID: 8, Amount: 2}, {ShopSlotID: 2, Amount: 1}}
+	if _, err := service.BuySystemItemMulti(context.Background(), 1, order); err == nil {
+		t.Fatal("bound gold paid for goods that take free gold only")
+	}
+	if len(itemRepo.items) != 0 || buyer.GoldBind != 100 {
+		t.Fatalf("items=%d bound gold=%d, want 0, 100", len(itemRepo.items), buyer.GoldBind)
+	}
+	buyer.Gold = 50
+	if _, err := service.BuySystemItemMulti(context.Background(), 1, order); err != nil {
+		t.Fatal(err)
+	}
+	buyer = service.(*shopService).charRepo.(*vipShopCharacterRepo).items[1]
+	if buyer.Gold != 40 || buyer.GoldBind != 95 {
+		t.Fatalf("gold=%d bound gold=%d, want 40, 95", buyer.Gold, buyer.GoldBind)
 	}
 }
