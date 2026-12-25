@@ -1,0 +1,302 @@
+/** Plays quests by itself: plans a step, walks or rides there, fights, hands in, and begins again. Every step is one the player could take by hand, and the server checks it in the same way. */
+import { freePlace, pagesOf } from "./game/bag.ts";
+import { nextJob, reachFrom, type AutoData, type Hunts, type Job, type Program } from "./game/auto.ts";
+import { numberOf } from "./game/hero.ts";
+import { idOf, numbersOf } from "./game/pets.ts";
+import type { Ways } from "./game/quests.ts";
+import type { Session } from "./game/session.ts";
+import type { Fight } from "./fight.ts";
+import { autoData, questRow, roads } from "./ui/data.ts";
+import { wordsOf } from "./ui/dom.ts";
+import type { Goal, Scene } from "./world/scene.ts";
+
+export type AutoState = "off" | "running" | "held";
+export interface Settings { readonly programs: readonly Program[]; /** Part of the life below which medicine is taken. */ readonly heal: number; readonly rides: boolean }
+
+const TICK = 300;
+const NEAR = 120;
+/** An NPC may stand where nobody can walk. */
+const CLOSE_ENOUGH = 260;
+/** Standing still this many looks in a row means the walk is over or stuck. */
+const STILL = 5;
+const LONGEST_WAY = 180_000;
+const LONGEST_HUNT = 300_000;
+const TRIES = 3;
+const [STEP, SPREAD] = [250, 450];
+const LINES = 30;
+/** The server drops the same call within 1.1 seconds. */
+const CALL_PAUSE = 1300;
+const LONGEST_CALL = 8000;
+const NO_MEDICINE = /^Trong túi không có/;
+/** Ends the step without blame: the player took over or a fight began. */
+class Interrupted extends Error {}
+/** Ends the whole run. */
+class Finished extends Error {}
+const pause = (time: number): Promise<void> => new Promise((done) => { setTimeout(done, time); });
+
+export class Auto {
+  state: AutoState = "off";
+  words = "Chưa chạy.";
+  log: readonly string[] = [];
+  readonly changed = new Set<() => void>();
+  private settings: Settings = { programs: [], heal: 0.5, rides: true };
+  private turn = 0;
+  private wasAuto = false;
+  private skipped = new Set<number>();
+  private closed = new Set<number>();
+  private readonly called = new Map<string, number>();
+  private readonly fails = new Map<string, number>();
+  private huntedSince: { readonly key: string; readonly at: number } | undefined;
+
+  constructor(private readonly session: Session, private readonly scene: Scene, private readonly fight: Fight, private readonly tell: (words: string) => void) {}
+
+  start(settings: Settings): void {
+    if (this.state !== "off") return;
+    this.settings = settings;
+    this.skipped = new Set();
+    this.closed = new Set();
+    this.fails.clear();
+    this.huntedSince = undefined;
+    this.wasAuto = this.fight.auto;
+    this.go("Đang lên kế hoạch…");
+  }
+  resume(): void { if (this.state === "held") this.go("Tiếp tục…"); }
+  hold(words: string): void {
+    if (this.state !== "running") return;
+    this.leave("held", words);
+  }
+  stop(words = "Đã dừng tự động."): void {
+    if (this.state === "off") return;
+    this.leave("off", words);
+  }
+
+  private go(words: string): void {
+    this.turn += 1;
+    this.state = "running";
+    if (!this.fight.auto) this.fight.setAuto(true);
+    this.say(words);
+    void this.run(this.turn);
+  }
+  private leave(state: AutoState, words: string): void {
+    this.turn += 1;
+    this.state = state;
+    if (this.fight.auto && !this.wasAuto) this.fight.setAuto(false);
+    this.say(words);
+    this.tell(words);
+  }
+  private say(words: string): void {
+    if (words === this.words && this.log.length > 0) return;
+    this.words = words;
+    this.log = [`${new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })} ${words}`, ...this.log].slice(0, LINES);
+    for (const draw of this.changed) draw();
+  }
+
+  private async run(turn: number): Promise<void> {
+    try {
+      const [data, { ways, hunts }] = await Promise.all([autoData(), roads()]);
+      await this.readQuests();
+      while (turn === this.turn) {
+        if (this.fight.fighting) { this.say("Đang chiến đấu…"); await this.afterFight(turn); continue; }
+        if (!this.scene.overview) { await pause(TICK); continue; }
+        await this.stayWell();
+        const job = this.plan(data, ways, hunts);
+        if (!job) throw new Finished(this.skipped.size > 0 ? `Đã làm hết việc tự làm được. Bỏ qua ${this.skipped.size} nhiệm vụ cần tự tay làm.` : "Đã làm hết việc tự làm được ở cấp này.");
+        await this.attempt(job, data, ways, turn);
+      }
+    } catch (error) {
+      if (turn !== this.turn || error instanceof Interrupted) return;
+      this.stop(wordsOf(error));
+    }
+  }
+  private plan(data: AutoData, ways: Ways, hunts: Hunts): Job | undefined {
+    const { session, scene } = this;
+    return nextJob({
+      map: scene.mapId, self: session.self, quests: session.quests.values(), done: session.done, skipped: this.skipped, closed: this.closed, programs: this.settings.programs,
+      countOf: (item) => [...session.things.values()].reduce((sum, { template, equipment, count }) => sum + (!equipment && template === item ? count : 0), 0),
+      reach: this.reach(data, ways),
+    }, data, hunts);
+  }
+  private reach(data: AutoData, ways: Ways): ReturnType<typeof reachFrom> {
+    const { self, pay } = this.session;
+    return reachFrom(ways, this.settings.rides ? data.rides : {}, this.scene.mapId, numberOf(self, pay.silver));
+  }
+
+  /** Leaves the server the time it wants between two calls of the same kind, and does not wait for ever. */
+  private async ask<Answer>(name: string, call: () => Promise<Answer>): Promise<Answer> {
+    const wait = (this.called.get(name) ?? 0) + CALL_PAUSE - Date.now();
+    if (wait > 0) await pause(wait);
+    this.called.set(name, Date.now());
+    return Promise.race([call(), pause(LONGEST_CALL).then((): never => { throw new Error("Máy chủ chưa trả lời."); })]);
+  }
+  private readQuests(): Promise<void> { return this.ask("quests", () => this.session.loadQuests()); }
+
+  /** One step of the plan. A quest that keeps failing is left out of this run. */
+  private async attempt(job: Job, data: AutoData, ways: Ways, turn: number): Promise<void> {
+    const key = `${job.act} ${job.quest}`;
+    try {
+      if (job.map !== this.scene.mapId) await this.approach(job, data, ways, turn);
+      else if (await this.work(job, data, turn)) this.fails.delete(key);
+    } catch (error) {
+      if (error instanceof Interrupted) { if (turn !== this.turn) throw error; return; }
+      if (error instanceof Finished || turn !== this.turn) throw error;
+      const fails = (this.fails.get(key) ?? 0) + 1;
+      this.fails.set(key, fails);
+      this.say(`${wordsOf(error)} (lần ${fails}/${TRIES})`);
+      if (fails < TRIES) return pause(1000);
+      if (job.act === "loop") this.closed.add(job.quest);
+      else this.skipped.add(job.quest);
+    }
+  }
+  private async approach(job: Job, data: AutoData, ways: Ways, turn: number): Promise<void> {
+    const leg = this.reach(data, ways).get(job.map)?.first;
+    const { names } = await roads();
+    if (!leg) throw new Error(`Chưa có đường đến ${names[job.map] ?? "nơi làm nhiệm vụ"}.`);
+    this.say(`Đang đến ${names[job.map] ?? "bản đồ khác"}…`);
+    const from = this.scene.mapId;
+    if (leg.by === "foot") await this.scene.travel({ map: leg.to });
+    else {
+      await this.walkTo(data, leg.npc, turn);
+      await this.ask("service", () => this.session.service(leg.npc, leg.choice));
+    }
+    await this.until(() => this.scene.mapId !== from && this.scene.overview !== undefined, LONGEST_WAY, turn, leg.by === "foot");
+  }
+  /** True when the step is done. Hunting never is: the plan changes once enough was found. */
+  private async work(job: Job, data: AutoData, turn: number): Promise<boolean> {
+    const { session } = this;
+    if (job.act !== "hunt") this.huntedSince = undefined;
+    const name = job.act === "loop" ? "" : (await questRow(job.quest))?.[0] ?? "nhiệm vụ";
+    switch (job.act) {
+      case "take":
+        this.say(`Đi nhận: ${name}`);
+        await this.walkTo(data, job.npc, turn);
+        await this.ask("take", () => session.takeQuest(job.quest, job.npc));
+        await this.until(() => session.quests.has(job.quest), 3000, turn, false, "NPC không giao nhiệm vụ này.");
+        return true;
+      case "finish":
+        this.say(`Đi trả: ${name}`);
+        if (freePlace(session.things, pagesOf(session.self), 0) === undefined) throw new Finished("Túi đầy, tự động đã dừng.");
+        await this.walkTo(data, job.npc, turn);
+        await this.ask("finish", () => session.finishQuest(job.quest, job.npc));
+        this.closeLoop(data, data.rounds[job.quest]);
+        await this.readQuests();
+        return true;
+      case "loop":
+        this.say("Đi nhận vòng nhiệm vụ mới…");
+        await this.walkTo(data, job.npc, turn);
+        if (!(await this.ask("loop", () => session.takeLoop(job.quest, job.npc)))) { this.closed.add(job.quest); this.say("Vòng này chưa đến lúc nhận lại."); }
+        else await this.readQuests();
+        return true;
+      case "fight":
+      case "boss":
+        this.say(`Đi đánh: ${name}`);
+        if (job.act === "boss") await this.walk(job.at, turn);
+        else await this.walkTo(data, job.npc, turn);
+        return this.challenge(job, turn);
+      case "summon": {
+        const { thing } = session.pileOf(job.order);
+        const order = thing ?? [...session.things.values()].find(({ template, equipment }) => !equipment && template === job.order);
+        if (!order) throw new Error("Không thấy lệnh bài gọi trùm trong túi nhiệm vụ.");
+        this.say(`Gọi và đánh: ${name}`);
+        await session.use(order.id, 1, false);
+        return this.challenge(job, turn);
+      }
+      case "hunt":
+        await this.hunt(job, name, turn);
+        return false;
+    }
+  }
+  /** A won fight without progress counts as a failure, so nobody fights for ever. */
+  private async challenge({ quest, npc }: Extract<Job, { npc: number }>, turn: number): Promise<boolean> {
+    const before = this.progress(quest);
+    await this.ask("click", () => this.session.clickNpc(`npc${npc}`));
+    await this.until(() => this.fight.fighting, 5000, turn, false, "Không mở được trận.", true);
+    await this.afterFight(turn);
+    await this.readQuests();
+    if (this.progress(quest) === before) throw new Error("Đánh xong nhưng nhiệm vụ không tiến triển.");
+    return true;
+  }
+  private progress(quest: number): number {
+    const one = this.session.quests.get(quest);
+    return one ? one.state * 1000 + one.steps.reduce((sum, { done }) => sum + done, 0) : 0;
+  }
+  private async hunt(job: Job, name: string, turn: number): Promise<void> {
+    const key = `${job.quest} ${this.progress(job.quest)}`;
+    if (this.huntedSince?.key !== key) this.huntedSince = { key, at: Date.now() };
+    if (Date.now() - this.huntedSince.at > LONGEST_HUNT) { this.huntedSince = undefined; this.skipped.add(job.quest); this.say(`Săn quá lâu, bỏ qua: ${name}`); return; }
+    this.say(`Đang săn quái: ${name}`);
+    const { me, width, height } = this.scene.overview!;
+    const [angle, far] = [Math.random() * 2 * Math.PI, STEP + Math.random() * SPREAD];
+    const inside = (value: number, size: number): number => Math.round(Math.min(size - 20, Math.max(20, value)));
+    await this.scene.travel({ map: job.map, at: [inside(me[0] + Math.cos(angle) * far, width), inside(me[1] + Math.sin(angle) * far, height)] });
+    await this.settle(turn);
+  }
+  /** A loop is over once its last round was handed in. */
+  private closeLoop(data: AutoData, loop: number | undefined): void {
+    if (loop !== undefined && (this.session.loops.get(loop) ?? 0) >= (data.loops[loop]?.[1] ?? Infinity)) this.closed.add(loop);
+  }
+
+  private walkTo(data: AutoData, npc: number, turn: number): Promise<void> {
+    const person = data.people[npc];
+    if (!person) return Promise.reject(new Error("Không biết NPC này đứng ở đâu."));
+    return this.walk([person[1], person[2]], turn);
+  }
+  private async walk(at: NonNullable<Goal["at"]>, turn: number): Promise<void> {
+    const left = (): number => { const me = this.scene.overview?.me; return me ? Math.hypot(me[0] - at[0], me[1] - at[1]) : Infinity; };
+    for (let tries = 0; tries < TRIES && left() > NEAR; tries += 1) {
+      await this.scene.travel({ map: this.scene.mapId, at });
+      await this.settle(turn);
+    }
+    if (left() > CLOSE_ENOUGH) throw new Error("Bị kẹt đường, chưa đến được nơi.");
+  }
+  /** Waits until the character stands. */
+  private async settle(turn: number): Promise<void> {
+    const until = Date.now() + LONGEST_WAY;
+    let [still, last] = [0, ""];
+    while (still < STILL) {
+      await this.look(turn);
+      const now = String(this.scene.overview?.me);
+      still = now === last ? still + 1 : 0;
+      last = now;
+      if (Date.now() > until) throw new Finished("Chờ quá lâu, tự động đã dừng.");
+    }
+  }
+  private async until(ready: () => boolean, longest: number, turn: number, walking: boolean, late = "Chờ quá lâu mà chưa đến nơi.", mayFight = false): Promise<void> {
+    const end = Date.now() + longest;
+    let [still, last] = [0, ""];
+    while (!ready()) {
+      await this.look(turn, mayFight);
+      const now = String(this.scene.overview?.me);
+      still = walking && now === last && this.scene.overview ? still + 1 : 0;
+      last = now;
+      if (Date.now() > end || still > STILL * 4) throw new Error(late);
+    }
+  }
+  private async look(turn: number, mayFight = false): Promise<void> {
+    await pause(TICK);
+    if (turn !== this.turn || (!mayFight && this.fight.fighting)) throw new Interrupted();
+  }
+  private async afterFight(turn: number): Promise<void> {
+    while (this.fight.fighting) await this.look(turn, true);
+    /** The numbers after the fight come a moment later. */
+    await pause(TICK * 2);
+    if (turn !== this.turn) throw new Interrupted();
+    if (numberOf(this.session.self, "currentHp") <= 0) throw new Finished("Bạn đã tử trận, tự động đã dừng.");
+  }
+
+  /** Medicine for the character and the fighting pet. Without any the run ends before somebody falls. */
+  private async stayWell(): Promise<void> {
+    const { session, settings } = this;
+    const low = (now: number, most: number): boolean => most > 0 && now / most < settings.heal;
+    const pet = [...session.pets.values()].find((one) => idOf(one) === session.pet);
+    const [me, its] = [session.self, pet ? numbersOf(pet) : {}];
+    if (numberOf(me, "finalHp") > 0 && numberOf(me, "currentHp") <= 0) throw new Finished("Bạn đã kiệt sức, hãy hồi sinh trước.");
+    const refill = (what: "Hp" | "Mp", onPet: boolean): Promise<void> => this.ask(`refill ${what}`, () => session.refill(what, onPet));
+    if (low(numberOf(me, "currentHp"), numberOf(me, "finalHp"))) {
+      this.say("HP thấp: dùng thuốc hồi HP");
+      await refill("Hp", false).catch((error: unknown) => { if (NO_MEDICINE.test(wordsOf(error))) throw new Finished("HP thấp và không còn thuốc, tự động đã dừng."); });
+    }
+    /** The rest only helps, so a lack of it does not end the run. */
+    const others = [["Mp", false, me, "currentMp", "finalMp"], ["Hp", true, its, "currentHp", "finalHp"], ["Mp", true, its, "currentMp", "finalMp"]] as const;
+    for (const [what, onPet, about, now, most] of others) if (low(numberOf(about, now), numberOf(about, most))) await refill(what, onPet).catch(() => undefined);
+  }
+}

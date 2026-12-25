@@ -15,6 +15,7 @@ import { PICTURES } from "../../folders.ts";
 import { packGuides } from "./guides.ts";
 import { lighter, packLighter } from "./lighter.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
+import { packAuto } from "./auto.ts";
 import { packShops } from "./shops.ts";
 import { packSmall } from "./small.ts";
 import { resize, sharpen, sharpOf, trim, writeSources, type Cut } from "./sharp.ts";
@@ -295,6 +296,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   const only = args[0] === "map" ? args[1] : undefined;
   packRoads();
   packShops(save);
+  packAuto(save);
   packGuides(save, share);
   if (args[0] === "words") {
     for (const path of [...packWords(), ...packTalks(), ...packItems()]) share(`icons/${path}`, sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`)!);

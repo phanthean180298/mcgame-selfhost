@@ -1,4 +1,5 @@
 /** The prepared texts of the game: people, quests and roads. */
+import type { AutoData } from "../game/auto.ts";
 import type { Potions } from "../game/aids.ts";
 import type { Ways } from "../game/quests.ts";
 import type { Sales, Shops } from "../game/shop.ts";
@@ -46,6 +47,7 @@ export const levels = async (): Promise<readonly number[]> => (await read("level
 export const potions = async (): Promise<Potions> => (await read("potions")) as Potions;
 export const shops = async (): Promise<Shops> => (await read("shops")) as Shops;
 export const sales = async (): Promise<Sales> => (await read("sales")) as Sales;
+export const autoData = async (): Promise<AutoData> => (await read("auto")) as AutoData;
 export const roads = async (): Promise<Roads> => (await read("roads")) as Roads;
 
 export interface HelpPage { readonly name: string; readonly chapter: boolean; readonly lines: readonly (readonly [words: string, heading: number])[] }

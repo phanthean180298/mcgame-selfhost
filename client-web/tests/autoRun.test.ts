@@ -1,0 +1,79 @@
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import type { AutoData } from "../src/game/auto.ts";
+import { Step, type Progress } from "../src/game/quests.ts";
+import { QuestState } from "../src/game/talk.ts";
+
+const [HOME, FIELD, GIVER, QUEST, CREATURE] = [1, 2, 10, 100, 55];
+const data: AutoData = {
+  quests: { [QUEST]: [2, 1, 0, 0, [], 0, [], [], GIVER, GIVER] }, foes: {}, drops: {}, rides: {}, people: { [GIVER]: [HOME, 400, 400, "A"] }, loops: {}, rounds: {}, bosses: {},
+};
+vi.mock("../src/ui/data.ts", () => ({
+  autoData: () => Promise.resolve(data), questRow: () => Promise.resolve(["Diệt nấm"]),
+  roads: () => Promise.resolve({ ways: { [HOME]: [[0, FIELD, 0, 0, 0]], [FIELD]: [[0, HOME, 0, 0, 0]] }, names: { [FIELD]: "Bãi nấm" }, hunts: { [CREATURE]: [FIELD] } }),
+}));
+const { Auto } = await import("../src/auto.ts");
+
+/** A small world: walking takes no time, and every walk in the field meets a monster. */
+function world(over: Readonly<Record<string, unknown>> = {}) {
+  const calls: string[] = [];
+  const scene = { mapId: HOME, overview: { me: [0, 0], width: 1000, height: 1000 }, travel: ({ map, at }: { map: number; at?: readonly [number, number] }) => {
+    if (map !== scene.mapId) scene.mapId = map;
+    else if (at) { scene.overview = { ...scene.overview, me: [...at] }; if (map === FIELD) meet(); }
+    return Promise.resolve();
+  } };
+  const fight = { auto: false, fighting: false, setAuto: (on: boolean) => { fight.auto = on; } };
+  const session = {
+    self: { level: 5, currentHp: 100, finalHp: 100, silver: 0 } as Record<string, number>, pay: { silver: "silver" }, quests: new Map<number, Progress>(), done: new Set<number>(), loops: new Map(), things: new Map(), pets: new Map(), pet: 0,
+    loadQuests: () => Promise.resolve(),
+    refill: () => Promise.reject(new Error("Trong túi không có thuốc hồi HP.")),
+    takeQuest: (id: number) => { calls.push("take"); keep(id, QuestState.taken, 0); return Promise.resolve(); },
+    finishQuest: (id: number) => { calls.push("finish"); session.quests.delete(id); session.done.add(id); return Promise.resolve(); },
+    ...over,
+  };
+  const keep = (id: number, state: number, done: number): void => { session.quests.set(id, { id, state, npc: GIVER, steps: [{ kind: Step.kill, target: CREATURE, done, need: 2 }] } as unknown as Progress); };
+  const meet = (): void => {
+    calls.push("fight");
+    fight.fighting = true;
+    setTimeout(() => { fight.fighting = false; const done = (session.quests.get(QUEST)?.steps[0]?.done ?? 0) + 1; keep(QUEST, done >= 2 ? QuestState.done : QuestState.taken, done); }, 2000);
+  };
+  const auto = new Auto(session as never, scene as never, fight as never, () => undefined);
+  return { auto, calls, fight, session };
+}
+beforeEach(() => { vi.useFakeTimers(); });
+afterEach(() => { vi.useRealTimers(); });
+const settings = { programs: ["main"], heal: 0.5, rides: false } as const;
+
+test("a quest is taken, fought for and handed in, then the run ends", async () => {
+  const { auto, calls, fight } = world();
+  auto.start(settings);
+  expect(fight.auto).toBe(true);
+  await vi.advanceTimersByTimeAsync(120_000);
+  expect(calls).toEqual(["take", "fight", "fight", "finish"]);
+  expect([auto.state, fight.auto]).toEqual(["off", false]);
+  expect(auto.words).toContain("Đã làm hết");
+});
+test("the player's own step holds the run, and it goes on when asked", async () => {
+  const { auto, calls } = world();
+  auto.start(settings);
+  await vi.advanceTimersByTimeAsync(400);
+  auto.hold("Đã tạm dừng.");
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect([auto.state, calls]).toEqual(["held", []]);
+  auto.resume();
+  await vi.advanceTimersByTimeAsync(120_000);
+  expect(calls.at(-1)).toBe("finish");
+});
+test("little life and no medicine ends the run", async () => {
+  const { auto, calls } = world({ self: { level: 5, currentHp: 10, finalHp: 100 } });
+  auto.start(settings);
+  await vi.advanceTimersByTimeAsync(10_000);
+  expect([auto.state, auto.words, calls]).toEqual(["off", "HP thấp và không còn thuốc, tự động đã dừng.", []]);
+});
+test("a quest the giver refuses is left out after three tries", async () => {
+  const take = vi.fn(() => Promise.reject(new Error("Chưa nhận được.")));
+  const { auto } = world({ takeQuest: take });
+  auto.start(settings);
+  await vi.advanceTimersByTimeAsync(120_000);
+  expect(take).toHaveBeenCalledTimes(3);
+  expect(auto.words).toContain("Bỏ qua 1");
+});
