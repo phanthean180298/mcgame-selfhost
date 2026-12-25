@@ -7,7 +7,9 @@ Phan duyệt ngày 25/12/2026. Giá trị nằm trong [values.css](../../client-
 | File trong `client-web/src/ui/` | Việc |
 |---|---|
 | `values.css` | màu, bo góc, cỡ chữ |
-| `frame.css` | hình dáng bảng, nút, tab, ô vật phẩm, nút tròn |
+| `frame.css` | chỗ đứng và cỡ của bảng, nút, tab, ô vật phẩm |
+| `original.css`, `original/*.webp` | hình khung, nút, tab, ô của bản gốc đã làm nét gấp đôi (50 hình, 77 KB) |
+| `original.ts` | `originalWindow()`: cửa sổ theo đúng chỗ của bản gốc; `at()`, `tipOf()`, `pager()`, `tick()` |
 | `frame.ts` | `panel()`, `button()`, `tabs()`, `slot()`, `sign()` |
 | `icons.webp`, `icons.json` | tấm icon và danh sách vị trí, gọi bằng tên: `sign("bag", "Túi đồ", mở)` |
 
@@ -15,13 +17,18 @@ Bảng mới ghép từ các hàm này, không viết màu riêng. Ảnh mẫu v
 
 ## Hướng
 
-Giữ kính xanh trong mờ, nút xanh ngọc chữ vàng, tab đang chọn màu vàng, nút đóng tròn đỏ góc phải, nút tiền màu cam, hoa văn cuộn hai bên tiêu đề (G05 đến G08). Khung là HTML và CSS nên nét ở mọi cỡ.
+**Từ 15:27 ngày 25/12/2026 (Phan): trả bảng về bố cục gốc, chỉ sửa hiển thị và làm nét.** Hướng này thay cho khung vẽ mới (phương án B lúc 14:27, vẫn còn trong lịch sử git từ `f6103ce5`).
+
+- Bố cục đo từ tệp gốc (chỗ, cỡ, màu chữ), không làm theo trí nhớ. Trong `originalWindow()` mỗi đơn vị là một chấm của bản gốc, cả cửa sổ được phóng to hoặc thu nhỏ cho vừa màn hình (nhiều nhất 1,35 lần).
+- Hình khung lấy từ hình gốc rồi làm nét, không vẽ lại. Chữ là chữ thật (Nunito), không nằm trong hình.
+- Điện thoại cầm dọc: bảng gốc quá rộng thì giữ đủ các phần, chỉ xếp hai cột, để chữ còn đọc được.
+- Công cụ: `~/Documents/mcgame-art/khung-goc/lam.mjs`.
 
 ## Quy tắc
 
 | Phần | Quy tắc |
 |---|---|
-| Bảng | nền trong mờ độ đục 0.88; viền và hoa văn góc từ `client-web/src/ui/frame.webp` (13 KB, dùng chung mọi bảng), cùng kiểu với màn đăng nhập; đầu bảng cao 50. Phan chọn lúc 14:27 ngày 25/12/2026 (phương án B) |
+| Bảng | khung gốc bản nét, đầu bảng cao 31 chấm gốc |
 | Nút chính | tối đa một nút trong một nhóm; còn lại là nút phụ |
 | Nút cam | chỉ cho mua, nạp, tiêu tiền |
 | Vùng chạm | nút, tab, nút đóng cao ít nhất 44 px; ô vật phẩm 46 đến 48 px |

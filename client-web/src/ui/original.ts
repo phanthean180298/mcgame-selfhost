@@ -18,7 +18,9 @@ export function placesFor(windows: readonly Size[], screen: Size): readonly Plac
   const across = windows.reduce((sum, { width }) => sum + width, 0) + GAP * (windows.length - 1);
   const together = fit(across, Math.max(...windows.map(({ height }) => height)));
   if (windows.length > 1 && together < READABLE) return windows.map(({ width, height }) => { const zoom = fit(width, height); return { zoom, left: (screen.width / zoom - width) / 2, top: middle(zoom, height) }; });
-  let left = (screen.width / together - across) / 2;
+  const room = screen.width / together - across;
+  /** One window leaves room for the explanation at its right, if there is any. */
+  let left = windows.length === 1 && room >= TIP + EDGE ? Math.min(room / 2, room - TIP) : room / 2;
   return windows.map(({ width, height }) => {
     const place = { zoom: together, left, top: middle(together, height) };
     left += width + GAP;
@@ -26,17 +28,24 @@ export function placesFor(windows: readonly Size[], screen: Size): readonly Plac
   });
 }
 
+const sizes = new WeakMap<HTMLElement, Size>();
 const open = new Map<HTMLElement, Size>();
+/** The window that was shown last. Where only one fits, the others wait behind it. */
+let front: HTMLElement | undefined;
 function arrange(): void {
   for (const element of [...open.keys()]) if (!element.isConnected) open.delete(element);
   const screen = { width: innerWidth, height: innerHeight };
   const all = [...open];
   if (all.length === 0) return;
-  placesFor(all.map(([, size]) => size), screen).forEach(({ zoom, left, top }, index) => {
+  if (!front || !open.has(front)) front = all.at(-1)![0];
+  const places = placesFor(all.map(([, size]) => size), screen);
+  const beside = places.every(({ left }, index) => index === 0 || left >= places[index - 1]!.left + all[index - 1]![1].width);
+  for (const element of open.keys()) element.classList.toggle("behind", !beside && element !== front);
+  places.forEach(({ zoom, left, top }, index) => {
     const [element, { width }] = all[index]!;
     Object.assign(element.style, { zoom: String(zoom), left: `${left}px`, top: `${top}px` });
     const right = screen.width / zoom - left - width;
-    element.dataset.tip = all.length === 1 && right >= TIP ? "after" : all.length === 1 && left >= TIP ? "before" : "over";
+    element.dataset.tip = (all.length === 1 || !beside) && right >= TIP ? "after" : (all.length === 1 || !beside) && left >= TIP ? "before" : "over";
   });
   for (const element of open.keys()) for (const tip of element.querySelectorAll<HTMLElement>(":scope > .tip")) besides(element, tip);
 }
@@ -63,12 +72,14 @@ export function originalWindow(title: string, size: Size, close: () => void, ...
     event.stopPropagation();
     close();
   });
-  open.set(element, size);
+  sizes.set(element, size);
   return element;
 }
 /** Shows a window after it was made, and moves the others aside. */
 export function showWindow(ui: HTMLElement, element: HTMLElement): void {
   ui.append(element);
+  open.set(element, sizes.get(element)!);
+  front = element;
   arrange();
   element.querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });
 }
@@ -84,11 +95,18 @@ function besides(element: HTMLElement, tip: HTMLElement): void {
   tip.classList.toggle("over", element.dataset.tip === "over");
 }
 /** Explains the chosen thing beside the window. Over the window it keeps away from the chosen thing. Nothing puts it away. */
-export function tipOf(element: HTMLElement, words: HTMLElement | undefined, chosen?: Element | null): HTMLElement | undefined {
+export function tipOf(element: HTMLElement, words: HTMLElement | undefined, chosen?: Element | null, away?: () => void): HTMLElement | undefined {
   element.querySelector(":scope > .tip")?.remove();
   if (!words) return undefined;
   const tip = make("div", "tip scroll", words);
   besides(element, tip);
+  if (away) {
+    const cross = make("button", "close");
+    cross.type = "button";
+    cross.ariaLabel = "Cất lời giải thích";
+    cross.addEventListener("click", away);
+    tip.prepend(cross);
+  }
   if (chosen) {
     const [own, whole] = [chosen.getBoundingClientRect(), element.getBoundingClientRect()];
     tip.classList.toggle("high", own.top + own.height / 2 > whole.top + whole.height / 2);

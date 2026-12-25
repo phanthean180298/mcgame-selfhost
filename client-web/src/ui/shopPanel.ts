@@ -1,18 +1,29 @@
-/** The shops: the one of a person, where things are also sold, and the big one with its tabs. */
+/** The shops in the places of the original: the big one with its tabs, and the one of a person, which stands beside the bag because things are sold from there. */
 import "./shopPanel.css";
-import { lying, Places, type Owned } from "../game/items.ts";
+import type { Owned } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
-import { affordable, costOf, GOLD, MOST, POINT, PURSES, purseOf, SILVER, type Good, type Purse, type Sales, type Shops } from "../game/shop.ts";
-import { askIn, attempt, countInput, secondPassword } from "./ask.ts";
-import { number, sales, shops } from "./data.ts";
+import { affordable, costOf, GOLD, MOST, POINT, PURSES, purseOf, SILVER, type Good, type Purse, type Shops } from "../game/shop.ts";
+import { attempt, countInput } from "./ask.ts";
+import { number, shops } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
-import { button, panel, slot, tabs, type Tab } from "./frame.ts";
+import { button } from "./frame.ts";
 import { explain, see, type Seen } from "./itemView.ts";
+import { at, dropWindow, originalWindow, pager, showWindow, tick, tipOf } from "./original.ts";
 
-const PRECIOUS = 2;
-type Kind = "goods" | "sell" | "search";
-interface Page { readonly name: string; readonly kind: Kind; readonly goods: readonly Good[]; readonly body: HTMLElement; readonly list: HTMLElement }
+/** The bag, as far as the shop of a person needs it. */
+export interface Seller { sell(on: boolean): void; readonly isOpen: boolean; show(): void }
 interface Offer { readonly good: Good; readonly seen: Seen }
+const TOP = ["Pet", "Skill", "Quý", "Thời trang", "Vật phẩm bay", "Ng.liệu", "B.thạch", "Sách", "Điểm"];
+const SEARCH = "Dò tìm";
+const SIDE = ["Hot", "Sale", "New", "Limit", SEARCH];
+interface Shape { readonly width: number; readonly height: number; readonly across: number; readonly down: number }
+const [BIG, SMALL]: readonly [Shape, Shape] = [{ width: 575, height: 405, across: 4, down: 5 }, { width: 460, height: 310, across: 3, down: 4 }];
+/** On an upright phone the originals would be too small to read: the same parts, with two goods beside each other. */
+const [BIG_UPRIGHT, SMALL_UPRIGHT]: readonly [Shape, Shape] = [{ width: 320, height: 566, across: 2, down: 7 }, { width: 300, height: 362, across: 2, down: 4 }];
+const UPRIGHT = "(max-width: 560px)";
+const [STEP_X, STEP_Y] = [128, 47];
+/** Where both windows fit side by side, the bag opens together with the shop, as in the original. */
+const ROOM_FOR_TWO = "(min-width: 780px) and (min-height: 526px)";
 /** A thing on sale looks like an owned one that lies nowhere. */
 const sampleOf = ([, equipment, template, , , color, bonuses]: Good): Owned => ({ id: 0, equipment: equipment === 1, template, place: 0, count: 1, color, stars: 0, prefix: 0, bound: false, bonuses });
 const uniqueOf = (goods: readonly Good[]): readonly Good[] => [...new Map(goods.map((good) => [good[0], good])).values()];
@@ -20,25 +31,29 @@ const plainOf = (words: string): string => words.normalize("NFD").replace(/[\u03
 
 export class ShopPanel {
   private box: HTMLElement | undefined;
-  private big = false;
   private shop = 0;
-  private pages: readonly Page[] = [];
+  private pages: ReadonlyMap<string, readonly Good[]> = new Map();
   private currencies: Shops["currencies"] = {};
-  private paid: Sales = { i: {}, e: {} };
-  private readonly about = make("div", "shop-about");
-  private readonly money = make("div", "shop-money");
+  private tab = "";
   private page = 0;
-  /** The number of a good, or of an owned thing while selling. */
   private chosen = 0;
   private wanted = 1;
   private turn = 0;
+  private readonly goods = make("div", "goods");
+  private readonly money = make("div", "shop-money");
+  private readonly turner = pager((step) => { this.page += step; this.chosen = 0; this.draw(); });
+  private readonly word = Object.assign(make("input"), { type: "search", ariaLabel: "Tên vật phẩm", placeholder: "Tên vật phẩm", autocomplete: "off" } as const);
+  private shape = BIG;
+  private form: HTMLFormElement | undefined;
   private readonly draw = (): void => { void this.drawPage().catch((error: unknown) => this.tell(wordsOf(error))); };
-  private readonly drawIfSelling = (): void => { if (this.pages[this.page]?.kind === "sell") this.draw(); };
   private redrawCosts = (): void => undefined;
   private readonly drawMoney = (): void => { this.money.replaceChildren(...this.purses()); this.redrawCosts(); };
 
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {}
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly bag: Seller) {
+    this.word.addEventListener("input", () => this.show(SEARCH));
+  }
 
+  private get big(): boolean { return this.shop === 0; }
   toggleBig(): void {
     if (this.box && this.big) return this.close();
     this.start(0);
@@ -47,83 +62,121 @@ export class ShopPanel {
   open(shop: number): void { this.start(shop); }
   close(): void {
     this.turn += 1;
-    this.session.thingsChanged.delete(this.drawIfSelling);
     this.session.selfChanged.delete(this.drawMoney);
-    this.box?.remove();
+    if (this.box && !this.big) this.bag.sell(false);
+    dropWindow(this.box);
     this.box = undefined;
   }
 
   private start(shop: number): void {
     this.close();
     const turn = this.turn;
-    Promise.all([shops(), sales()]).then(([all, paid]) => {
+    shops().then((all) => {
       if (turn !== this.turn) return;
-      [this.big, this.shop, this.currencies, this.paid] = [shop === 0, shop, all.currencies, paid];
-      this.show(all);
+      [this.shop, this.currencies] = [shop, all.currencies];
+      this.pages = shop === 0 ? new Map([...all.big, [SEARCH, uniqueOf(all.big.flatMap(([, list]) => list))]]) : new Map([["", all.people[shop] ?? []]]);
+      this.word.value = "";
+      const upright = matchMedia(UPRIGHT).matches;
+      this.shape = shop === 0 ? (upright ? BIG_UPRIGHT : BIG) : upright ? SMALL_UPRIGHT : SMALL;
+      this.box = shop === 0 ? this.bigWindow() : this.smallWindow();
+      this.box.classList.add("shop");
+      showWindow(this.ui, this.box);
+      if (shop > 0) { this.bag.sell(true); if (matchMedia(ROOM_FOR_TWO).matches) this.bag.show(); }
+      this.session.selfChanged.add(this.drawMoney);
+      this.show(shop === 0 ? "Hot" : "");
     }).catch((error: unknown) => this.tell(wordsOf(error)));
   }
-  private show(all: Shops): void {
-    const goods = all.people[this.shop] ?? [];
-    this.pages = this.big
-      ? [...all.big.map(([name, list]) => this.newPage(name, "goods", list)), this.newPage("Dò tìm", "search", uniqueOf(all.big.flatMap(([, list]) => list)))]
-      : [this.newPage("Mua", "goods", goods), this.newPage("Bán", "sell", [])];
-    [this.page, this.chosen] = [0, 0];
-    const heads = tabs(this.pages.map(({ name, body }, index): Tab => ({ name, body, shown: () => { [this.page, this.chosen] = [index, 0]; if (this.box) { this.drawMoney(); this.draw(); } } })));
-    /** The many tabs of the big shop need the whole width. */
-    const above = this.big ? [heads.firstElementChild!] : [];
-    this.box = panel(this.big ? "Shop" : "Cửa hàng", () => this.close(), ...above, make("div", "shop-body", make("div", "shop-left", heads, this.money), this.about));
-    this.box.classList.add("window", "shop");
-    this.box.classList.toggle("big", this.big);
-    this.ui.append(this.box);
-    this.session.thingsChanged.add(this.drawIfSelling);
-    this.session.selfChanged.add(this.drawMoney);
+  private bigWindow(): HTMLElement {
+    const missing = (name: string) => (): void => this.tell(`${name} chưa có trong bản mới.`);
+    const cart = make("div", "tabs", Object.assign(button("Xe hàng", "plain", missing("Xe hàng")), { className: "" }));
+    const find = button("Dò tìm", "main", () => { this.show(SEARCH); this.word.focus(); });
+    const note = make("p", "soft", "Các vật phẩm bán trong shop đều có thể có được khi chơi game");
+    const load = button("Nạp", "main", missing("Nạp Vcoin"));
+    if (this.shape === BIG_UPRIGHT) {
+      const heads = this.heads(TOP, "");
+      heads.append(...cart.children);
+      return originalWindow("Shop", BIG_UPRIGHT, () => this.close(), at(heads, 36, 38, 270), at(this.heads(SIDE, "side"), 8, 94), at(make("div", "well", at(this.goods, 12, 9), at(this.turner.view, 60, 341)), 35, 84, 272, 374),
+        at(this.word, 14, 464, 82), at(find, 100, 464, 62), at(load, 14, 495, 62), at(this.buyButton("main"), 100, 495, 62), at(note, 30, 525, 262), at(this.money, 170, 465, 140));
+    }
+    return originalWindow("Shop", BIG, () => this.close(), at(this.heads(TOP, ""), 45, 40, 457), at(cart, 503, 40, 53), at(this.heads(SIDE, "side"), 8, 70),
+      at(make("div", "well", at(this.goods, 10, 10), at(this.turner.view, 188, 241)), 35, 60, 525, 270),
+      at(this.word, 35, 337, 157), at(find, 200, 337, 62), at(load, 268, 337, 62), at(this.buyButton("main"), 336, 337, 62),
+      at(note, 28, 371, 372), at(this.money, 408, 333, 152));
+  }
+  private smallWindow(): HTMLElement {
+    const hand = matchMedia("(hover: none)").matches;
+    const note = make("p", "soft", hand ? "Nhấn Bán rồi chọn món trong túi đồ" : "Giữ Ctrl rồi nhấp đôi vào vật phẩm để bán trực tiếp");
+    const sell = button("Bán", "pay", () => this.bag.show());
+    if (this.shape === SMALL_UPRIGHT) return originalWindow("Shop", SMALL_UPRIGHT, () => this.close(), at(make("div", "well", at(this.goods, 11, 8), at(this.turner.view, 60, 204)), 15, 40, 270, 230),
+      at(note, 22, 278, 160), at(this.buyButton("pay"), 186, 281, 46), at(sell, 238, 281, 46), at(this.money, 70, 312, 172));
+    return originalWindow("Shop", SMALL, () => this.close(), at(make("div", "well", at(this.goods, 27, 8), at(this.turner.view, 140, 204)), 15, 40, 430, 230),
+      at(note, 15, 273, 150),
+      at(this.buyButton("pay"), 172, 276, 46), at(sell, 222, 276, 46), at(this.money, 276, 270, 172));
+  }
+  private buyButton(kind: "main" | "pay"): HTMLElement {
+    return button("Mua", kind, () => (this.form ? this.form.requestSubmit() : this.tell("Hãy chọn món đồ muốn mua.")));
+  }
+  private heads(names: readonly string[], kind: string): HTMLElement {
+    const row = make("div", `tabs ${kind}`, ...names.map((name) => {
+      const head = Object.assign(make("button", "", name), { type: "button", role: "tab" } as const);
+      head.dataset.tab = name;
+      head.addEventListener("click", () => this.show(name));
+      return head;
+    }));
+    row.role = "tablist";
+    return row;
+  }
+  private show(tab: string): void {
+    [this.tab, this.page, this.chosen] = [tab, 0, 0];
+    for (const head of this.box?.querySelectorAll<HTMLElement>("[role=tab]") ?? []) head.ariaSelected = String(head.dataset.tab === tab);
     this.drawMoney();
     this.draw();
-    this.box.querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });
-  }
-  private newPage(name: string, kind: Kind, goods: readonly Good[]): Page {
-    const list = make("div", kind === "sell" ? "slots" : "goods");
-    if (kind !== "search") return { name, kind, goods, list, body: make("div", "well shop-list", list) };
-    const word = Object.assign(make("input"), { type: "search", placeholder: "Tên vật phẩm", ariaLabel: "Tên vật phẩm", autocomplete: "off" } as const);
-    word.addEventListener("input", this.draw);
-    return { name, kind, goods, list, body: make("div", "well shop-list", word, list) };
   }
 
   private async drawPage(): Promise<void> {
     const turn = ++this.turn;
-    const page = this.pages[this.page]!;
-    if (page.kind === "sell") return this.drawSelling(page, turn);
-    const word = plainOf(page.body.querySelector("input")?.value.trim() ?? "");
-    const all = page.kind === "search" && !word ? [] : await Promise.all(page.goods.map(async (good) => ({ good, seen: await see(sampleOf(good)) })));
-    if (turn !== this.turn) return;
-    const found = word ? all.filter(({ seen }) => plainOf(seen.item.name).includes(word)) : all;
-    page.list.replaceChildren(...(found.length > 0 ? found.map((one) => this.goodLine(one)) : [make("p", "soft", page.kind === "search" && !word ? "Gõ tên vật phẩm để tìm." : "Tạm thời không có")]));
-    this.explainGood(found.find(({ good }) => good[0] === this.chosen));
+    const { across, down } = this.shape;
+    const all = this.pages.get(this.tab) ?? [];
+    const word = this.tab === SEARCH ? plainOf(this.word.value.trim()) : "";
+    const seeAll = (goods: readonly Good[]): Promise<readonly Offer[]> => Promise.all(goods.map(async (good) => ({ good, seen: await see(sampleOf(good)) })));
+    const searching = this.tab === SEARCH;
+    const first = this.page * across * down;
+    const found = searching ? (word ? (await seeAll(all)).filter(({ seen }) => plainOf(seen.item.name).includes(word)) : []) : [];
+    const count = searching ? found.length : all.length;
+    const here = searching ? found.slice(first, first + across * down) : await seeAll(all.slice(first, first + across * down));
+    if (turn !== this.turn || !this.box) return;
+    this.goods.replaceChildren(...(here.length > 0 ? here.map((one, index) => at(this.plate(one), (index % across) * STEP_X, Math.floor(index / across) * STEP_Y, 120, 41))
+      : [make("p", "soft", searching && !word ? "Gõ tên vật phẩm ở ô bên dưới để tìm." : "Tạm thời không có")]));
+    this.turner.show(this.page, Math.max(1, Math.ceil(count / (across * down))));
+    this.explainGood(undefined);
   }
-  private goodLine({ good, seen }: Offer): HTMLElement {
+  private plate({ good, seen }: Offer): HTMLElement {
     const { item } = seen;
     const picture = make("span", "slot");
     picture.dataset.quality = item.quality;
-    if (item.picture) picture.append(Object.assign(make("img"), { src: item.picture, alt: "", loading: "lazy" } as const));
+    if (item.picture) picture.append(Object.assign(make("img"), { src: item.picture, alt: "" }));
     const prices = good[3].map(([kind, each]) => `${number.format(each)} ${purseOf(kind, good[4] === 1, this.session.pay, this.currencies)[1]}`);
-    const line = make("button", "good", picture, make("span", "good-words", make("b", "", item.name), make("span", "price", prices.join(" + "))));
-    line.type = "button";
-    line.dataset.good = String(good[0]);
-    line.ariaPressed = String(good[0] === this.chosen);
-    line.addEventListener("click", () => {
+    const plate = make("button", "plate good", picture, make("span", "good-words", make("b", "", item.name), make("span", "price", prices.join(" + "))));
+    plate.type = "button";
+    plate.dataset.good = String(good[0]);
+    plate.ariaPressed = "false";
+    plate.title = item.name;
+    plate.addEventListener("click", () => {
       [this.chosen, this.wanted] = [this.chosen === good[0] ? 0 : good[0], 1];
-      for (const other of line.parentElement!.querySelectorAll<HTMLElement>(".good")) other.ariaPressed = String(other === line && this.chosen > 0);
-      this.explainGood(this.chosen ? { good, seen } : undefined);
+      for (const other of this.goods.querySelectorAll<HTMLElement>(".good")) other.ariaPressed = String(other === plate && this.chosen > 0);
+      this.explainGood(this.chosen ? { good, seen } : undefined, plate);
     });
-    return line;
+    return plate;
   }
-  private explainGood(one: Offer | undefined): void {
-    this.about.classList.toggle("empty", !one);
-    this.about.replaceChildren(one ? explain(one.seen) : make("p", "soft", "Chọn một món đồ để xem."));
-    if (one) this.about.firstElementChild!.append(this.buyForm(one.good));
+  private explainGood(one: Offer | undefined, plate?: HTMLElement): void {
+    this.form = one && this.buyForm(one.good);
+    if (!one) this.redrawCosts = () => undefined;
+    const words = one && explain(one.seen);
+    if (words && this.form) words.append(this.form);
+    tipOf(this.box!, words, plate, () => plate?.click());
   }
   /** How many, what it costs with the chosen money, and the button that buys. */
-  private buyForm(good: Good): HTMLElement {
+  private buyForm(good: Good): HTMLFormElement {
     const { session } = this;
     const count = countInput(this.wanted, MOST);
     const costs = make("div", "costs");
@@ -142,6 +195,7 @@ export class ShopPanel {
       step("Tối đa", "Nhiều nhất có thể mua", () => set(affordable(good, session.self, session.pay, this.currencies)))), costs, make("div", "row", buy));
     form.addEventListener("submit", (event) => {
       event.preventDefault();
+      if (buy.disabled) return;
       buy.disabled = true;
       void attempt(session, this.tell, session.buy(good[0], this.wanted, this.big), "Chưa mua được.").then(() => { buy.disabled = false; });
     });
@@ -150,59 +204,24 @@ export class ShopPanel {
     return form;
   }
 
-  private async drawSelling({ list }: Page, turn: number): Promise<void> {
-    const things = [...lying(this.session.things, Places.bag)].sort(([one], [two]) => one - two).map(([, thing]) => thing);
-    const seen = await Promise.all(things.map(see));
-    if (turn !== this.turn) return;
-    const focused = this.box?.contains(document.activeElement) || document.activeElement === document.body;
-    list.replaceChildren(...seen.map((one) => {
-      const place = slot(one.item, () => { this.chosen = this.chosen === one.thing.id ? 0 : one.thing.id; this.draw(); });
-      place.ariaPressed = String(one.thing.id === this.chosen);
-      place.classList.toggle("unwanted", this.paidFor(one.thing) === 0);
-      return place;
-    }));
-    /** A sold thing takes the focus with it, and Escape would no longer be heard. */
-    if (focused) (list.querySelector<HTMLElement>('[aria-pressed="true"]') ?? this.box?.querySelector<HTMLElement>(".close"))?.focus({ preventScroll: true });
-    const one = seen.find(({ thing }) => thing.id === this.chosen);
-    this.about.classList.toggle("empty", !one);
-    this.about.replaceChildren(one ? this.explainSale(one) : make("p", "soft", things.length > 0 ? "Chọn một món đồ để bán." : "Túi đồ đang trống."));
-  }
-  private paidFor({ equipment, template, count }: Owned): number { return ((equipment ? this.paid.e : this.paid.i)[template] ?? 0) * count; }
-  private explainSale(one: Seen): HTMLElement {
-    const { thing, row } = one;
-    const paid = this.paidFor(thing);
-    if (paid === 0) { const words = explain(one); words.append(make("p", "price short", "Cửa hàng không mua món này.")); return words; }
-    const sell = (second?: string): void => { void attempt(this.session, this.tell, this.session.sell(thing.id, second), "Chưa bán được."); };
-    const words = explain(one, button("Bán", "main", () => {
-      if (row[4] <= PRECIOUS) return askIn(this.about, "Đồng ý", [make("p", "", "Xác nhận bán vật phẩm này?")], this.draw, () => { this.draw(); sell(); });
-      const word = secondPassword();
-      askIn(this.about, "Bán", [make("p", "", "Món quý cần mật khẩu cấp 2 để bán."), word], this.draw, () => sell(word.value));
-    }));
-    words.querySelector(".row")!.before(make("p", "price", `Bán được ${number.format(paid)} ${thing.bound ? "N.phiếu" : "Bạc"}`));
-    return words;
-  }
-
-  /** The money this page takes. Bound or free money is a choice where both are taken. */
+  /** The money of this page. Bound or free money is a choice where both are taken. */
   private purses(): readonly HTMLElement[] {
+    const goods = this.pages.get(this.tab) ?? [];
+    const kinds = [...new Set(goods.flatMap(([, , , prices]) => prices.map(([kind]) => kind)))];
+    const rows: HTMLElement[] = [];
+    if (this.big || kinds.includes(GOLD)) rows.push(this.purse("goldBind", true), this.purse("gold", true));
+    if (kinds.includes(SILVER)) rows.push(this.purse("moneyBind", true), this.purse("money", true));
+    const own = kinds.filter((kind) => kind > 0).map((kind) => purseOf(kind, true, this.session.pay, this.currencies));
+    if (own.length > 0) return [...rows, ...own.map(([key, name]) => this.purse(key, false, name))];
+    return this.big || kinds.includes(POINT) ? [...rows, this.purse("point", false, "Điểm")] : rows;
+  }
+  private purse(key: string, choice: boolean, name = PURSES[key]!): HTMLElement {
     const { session } = this;
-    const { kind, goods } = this.pages[this.page]!;
-    const field = (name: string, key: string): readonly HTMLElement[] => [make("span", "", name), make("b", "field", number.format(Number(session.self[key] ?? 0)))];
-    if (kind === "sell") return (["moneyBind", "money"] as const).map((key) => make("p", "", ...field(PURSES[key]!, key)));
-    const pair = (keys: readonly Purse[]): readonly HTMLElement[] => keys.map((key) => {
-      const purse = make("button", "purse", ...field(PURSES[key]!, key));
-      purse.type = "button";
-      purse.ariaPressed = String(session.pay.silver === key || session.pay.gold === key);
-      purse.title = `Trả bằng ${PURSES[key]!}`;
-      purse.addEventListener("click", () => { void attempt(session, this.tell, session.payWith(key).then(() => { this.drawMoney(); this.draw(); }), "Chưa đổi được cách trả."); });
-      return purse;
-    });
-    const kinds = [...new Set(goods.flatMap(([, , , prices]) => prices.map(([one]) => one)))].sort((one, two) => two - one);
-    return kinds.flatMap((one) => {
-      const either = goods.some(([, , , prices, unbound]) => unbound === 0 && prices.some(([other]) => other === one));
-      if (either && one === SILVER) return pair(["moneyBind", "money"]);
-      if (either && one === GOLD) return pair(["goldBind", "gold"]);
-      const [key, name] = purseOf(one, true, session.pay, this.currencies);
-      return [make("p", one === POINT || one > 0 ? "points" : "", ...field(name, key))];
-    });
+    const words = key in PURSES || key === "point" ? [Object.assign(make("i", `coin ${key}`), { title: name })] : [];
+    const field = make("b", "field", number.format(Number(session.self[key] ?? 0)));
+    if (!choice) return make("p", "purse", ...words, field, make("span", "", name));
+    const one = tick(name, session.pay.silver === key || session.pay.gold === key, () => void attempt(session, this.tell, session.payWith(key as Purse).then(this.drawMoney), "Chưa đổi được cách trả."));
+    one.title = `Trả bằng ${name}`;
+    return make("p", "purse", ...words, field, one);
   }
 }

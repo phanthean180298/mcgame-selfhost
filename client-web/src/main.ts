@@ -35,7 +35,8 @@ signInForm(ui, async (user, pass) => {
     scene.onError = (error) => place.tell(error instanceof Error ? error.message : String(error));
     scene.onSay = place.tell;
     scene.onLost = () => place.stop("Mất kết nối với máy chủ. Hãy tải lại trang.");
-    const shop = new ShopPanel(session, ui, place.tell);
+    const bag = new BagPanel(session, ui, place.tell);
+    const shop = new ShopPanel(session, ui, place.tell, bag);
     const events = new EventBar(ui, (_, name) => place.tell(`${name} chưa có trong bản mới.`));
     session.onEvents = (ids) => events.show(ids);
     const talk = new Conversation(session, ui, place.tell);
@@ -48,7 +49,6 @@ signInForm(ui, async (user, pass) => {
     const pets = new PetPanel(session, ui, place.tell);
     const skills = new SkillPanel(session, ui, place.tell);
     const person = new HeroPanel(session, ui, hero.portrait, place.tell);
-    const bag = new BagPanel(session, ui, place.tell);
     showBars(ui, { bag: () => bag.toggle(), quest: () => quests.toggle(), person: () => person.toggle(), pet: () => pets.toggle(), skill: () => skills.toggle() }, place.tell);
     watchTrays(ui, (trays) => { scene.trays = trays; });
   });

@@ -74,7 +74,7 @@ export function tabs(list: readonly Tab[]): DocumentFragment {
 }
 
 /** One place for an item: filled, empty (undefined) or locked. */
-export function slot(item: Item | "locked" | undefined, press?: () => void): HTMLButtonElement {
+export function slot(item: Item | "locked" | undefined, press?: (event: MouseEvent) => void): HTMLButtonElement {
   const element = make("button", item === "locked" ? "slot locked" : "slot");
   element.type = "button";
   if (item === undefined || item === "locked") {

@@ -1,59 +1,125 @@
-/** The bag: nine pages of places, the money, and what can be done with the chosen thing. */
+/** The bag in the places of the original: nine pages, the pets below, the six tools and the money. Beside the shop of a person it sells. */
 import "./bagPanel.css";
 import { forPet, freePlace, hindrance, pagesOf, useOf, type Choice, type Choices, type Page } from "../game/bag.ts";
 import type { Owned } from "../game/items.ts";
+import { idOf, inOrder, isFighting, looksOf, nameOf, numbersOf, PetState, whyNotFight, type Pet } from "../game/pets.ts";
+import { PURSES, type Purse, type Sales } from "../game/shop.ts";
+import { portraitOf } from "../world/look.ts";
 import type { Session } from "../game/session.ts";
 import { askIn, attempt, countInput, secondPassword } from "./ask.ts";
-import { itemRow, number } from "./data.ts";
+import { itemRow, number, sales } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button, panel, slot, tabs } from "./frame.ts";
 import { explain, see, type Seen } from "./itemView.ts";
+import { at, dropWindow, originalWindow, showWindow, tick, tipOf } from "./original.ts";
 
-const MONEY = [["moneyBind", "N.phiếu"], ["money", "Bạc"], ["goldBind", "K.phiếu"], ["gold", "Vcoin"]] as const;
+const SIZE = { width: 278, height: 510 };
+const MONEY = ["moneyBind", "goldBind", "money", "gold"] as const;
+const TOOLS = [["use", "Dùng"], ["drop", "Vứt bỏ"], ["split", "Tách"], ["repair", "Sửa"], ["lock", "Khóa"], ["sort", "Sắp xếp"]] as const;
+type Tool = (typeof TOOLS)[number][0];
+const [PET_TABS, PET_PLACES] = [10, 18];
 const SORT_WAIT = 30_000;
 const TWICE = 400;
+/** Things of this quality and above are sold only with the second password. */
+const PRECIOUS = 3;
+
+/** The tool "use" presses the first of these. */
+const marked = (element: HTMLElement): HTMLElement => { element.dataset.use = ""; return element; };
 
 export class BagPanel {
   private box: HTMLElement | undefined;
   private pages: readonly Page[] = [];
   private grids: readonly HTMLElement[] = [];
-  private readonly about = make("div", "bag-about");
+  private readonly about = make("div");
   private readonly money = make("div", "bag-money");
+  private readonly tools = make("div", "bag-tools");
+  private readonly petHeads = make("div", "tabs");
+  private readonly petPlaces = make("div", "slots pet-places");
   private page = 0;
+  private petPage = 0;
   private chosen = 0;
+  private chosenPet = 0;
+  private tool: Tool | undefined;
+  /** What a shop pays for each thing, while one is open. */
+  private paid: Sales | undefined;
+  private selling = false;
   private turn = 0;
   private pressed = { id: 0, at: 0 };
   private sortedAt = -SORT_WAIT;
-  private readonly drawMoney = (): void => this.money.replaceChildren(...MONEY.map(([key, name]) => make("p", "", make("span", "", name), make("b", "field", number.format(Number(this.session.self[key] ?? 0))))));
+  private readonly drawMoney = (): void => this.money.replaceChildren(...MONEY.map((key) => this.purse(key)));
   private readonly draw = (): void => { void this.drawPage().catch((error: unknown) => this.tell(wordsOf(error))); };
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
     session.onChoices = (choices) => this.offer(choices);
   }
 
-  toggle(): void {
-    if (this.box) return this.close();
+  get isOpen(): boolean { return this.box !== undefined; }
+  toggle(): void { if (this.box) this.close(); else this.show(); }
+  /** Opens the bag, or brings it to the front. */
+  show(): void {
+    if (this.box) return showWindow(this.ui, this.box);
     this.pages = pagesOf(this.session.self);
-    this.grids = this.pages.map(({ name }) => { const grid = make("div", "slots well"); grid.dataset.page = name; return grid; });
-    [this.page, this.chosen] = [0, 0];
+    this.grids = this.pages.map(({ name }) => { const grid = at(make("div", "slots"), 11, 5); grid.dataset.page = name; return grid; });
+    [this.page, this.chosen, this.petPage, this.chosenPet, this.tool] = [0, 0, 0, 0, undefined];
     const heads = tabs(this.pages.map(({ name }, index) => ({ name, body: this.grids[index]!, shown: () => { this.page = index; if (this.box) this.draw(); } })));
     this.takeDrops(heads);
-    const left = make("div", "bag-left", heads, this.money, make("div", "row", this.sortButton()));
-    this.box = panel("Túi đồ", () => this.close(), make("div", "bag-body", left, this.about));
-    this.box.classList.add("bag", "window");
-    this.ui.append(this.box);
+    const row = heads.firstElementChild as HTMLElement;
+    [...row.children].forEach((head, index) => { (head as HTMLElement).style.width = index < 7 ? "25px" : "36px"; head.classList.toggle("shut", !this.pages[index]!.open); });
+    this.box = originalWindow("Túi đồ", SIZE, () => this.close(), at(row, 15, 40), at(make("div", "well", ...this.grids), 15, 60, 248, 200),
+      at(this.petHeads, 15, 263), at(make("div", "well", at(this.petPlaces, 11, 4)), 15, 283, 248, 120), at(this.tools, 18, 406, 242), at(this.money, 14, 446, 252));
+    this.box.classList.add("bag");
     this.session.thingsChanged.add(this.draw);
+    this.session.petsChanged.add(this.draw);
     this.session.selfChanged.add(this.drawMoney);
     this.drawMoney();
+    this.drawTools();
     this.draw();
-    this.box.querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });
+    showWindow(this.ui, this.box);
   }
   close(): void {
     this.turn += 1;
     this.session.thingsChanged.delete(this.draw);
+    this.session.petsChanged.delete(this.draw);
     this.session.selfChanged.delete(this.drawMoney);
-    this.box?.remove();
+    dropWindow(this.box);
     this.box = undefined;
+  }
+  /** While the shop of a person is open, things are sold instead of used. */
+  sell(on: boolean): void {
+    this.selling = on;
+    if (!on) { if (this.box) this.draw(); return; }
+    sales().then((paid) => { this.paid = paid; if (this.box) this.draw(); }).catch((error: unknown) => this.tell(wordsOf(error)));
+  }
+
+  private purse(key: Purse): HTMLElement {
+    const { session } = this;
+    const name = PURSES[key]!;
+    const one = tick("", session.pay.silver === key || session.pay.gold === key, () => void attempt(session, this.tell, session.payWith(key).then(this.drawMoney), "Chưa đổi được cách trả."));
+    one.ariaLabel = one.title = `Trả bằng ${name}`;
+    return make("p", "purse", Object.assign(make("i", `coin ${key}`), { title: name }), Object.assign(make("b", "field", number.format(Number(session.self[key] ?? 0))), { title: name }), one);
+  }
+  /** A tool works on the chosen thing, or waits for the next one that is pressed. */
+  private drawTools(): void {
+    this.tools.replaceChildren(...TOOLS.map(([tool, name]) => {
+      const press = Object.assign(make("button", tool), { type: "button", title: name, ariaLabel: name, ariaPressed: String(this.tool === tool) } as const);
+      press.addEventListener("click", () => {
+        if (tool === "sort") return this.sort();
+        if (tool === "repair") return this.tell("Đồ ở đây không hao độ bền nên không cần sửa.");
+        const thing = this.session.things.get(this.chosen);
+        this.tool = thing || this.tool === tool ? undefined : tool;
+        this.drawTools();
+        if (thing) return this.work(tool, thing);
+        if (this.tool) this.tell(`${name}: hãy chọn một món trong túi.`);
+      });
+      return press;
+    }));
+  }
+  private work(tool: Tool, thing: Owned): void {
+    if (tool === "drop") return this.askDrop(thing);
+    if (tool === "split") return thing.count > 1 ? this.askSplit(thing) : this.tell("Món này chỉ có một, không tách được.");
+    if (tool === "lock") return thing.bound ? this.tell("Món này đã khóa.") : this.askLock(thing);
+    const use = this.about.querySelector<HTMLElement>("[data-use]");
+    if (use) use.click(); else this.tell("Không thể sử dụng vật phẩm này");
   }
 
   private async drawPage(): Promise<void> {
@@ -62,7 +128,7 @@ export class BagPanel {
     const here = new Set(places);
     const things = [...this.session.things.values()];
     const seen = new Map((await Promise.all(things.filter((one) => here.has(one.place) || one.id === this.chosen).map(see))).map((one) => [one.thing.id, one]));
-    if (turn !== this.turn) return;
+    if (turn !== this.turn || !this.box) return;
     const byPlace = new Map([...seen.values()].map((one) => [one.thing.place, one]));
     const one = seen.get(this.chosen);
     const grid = this.grids[this.page]!;
@@ -70,30 +136,98 @@ export class BagPanel {
     grid.replaceChildren(...places.map((place) => this.place(place, byPlace.get(place), open, one)));
     if (focused) grid.querySelector<HTMLElement>(`[data-place="${focused}"]`)?.focus({ preventScroll: true });
     if (!one) this.chosen = 0;
-    this.about.replaceChildren(one ? explain(one, ...this.actions(one)) : make("p", "soft", open ? "Chọn một món đồ để xem." : "Ngăn này chưa mở."));
-    this.about.classList.toggle("empty", !one);
+    this.drawPets();
+    const pet = this.session.pets.get(this.chosenPet);
+    this.about.replaceChildren(...(one ? [this.selling && this.paid ? this.explainSale(one) : explain(one, ...this.actions(one))] : pet ? [this.explainPet(pet)] : []));
+    tipOf(this.box!, one || pet ? this.about : undefined, this.box!.querySelector('.slot[aria-pressed="true"]'), () => { [this.chosen, this.chosenPet] = [0, 0]; this.draw(); });
   }
   private place(place: number, here: Seen | undefined, open: boolean, chosen: Seen | undefined): HTMLElement {
     if (!here && !open) return slot("locked");
-    const element = slot(here?.item, () => {
-      if (here) this.press(here.thing.id);
+    const element = slot(here?.item, (event) => {
+      if (here) this.press(here.thing, event);
       else if (chosen) this.run(this.session.moveThing(chosen.thing.place, place), "Chưa chuyển được.");
     });
     element.dataset.place = String(place);
     if (!here) { element.tabIndex = chosen ? 0 : -1; if (chosen) element.ariaLabel = "Chuyển vào ô trống này"; return element; }
     element.ariaPressed = String(here.thing.id === this.chosen);
+    element.title = here.item.name;
+    element.classList.toggle("unwanted", this.selling && this.paid !== undefined && this.paidFor(here.thing) === 0);
     element.draggable = true;
     element.addEventListener("dragstart", (event) => event.dataTransfer?.setData("text/plain", String(place)));
     return element;
   }
-  /** One press shows a thing or puts it away, two quick ones use it as in the original. */
-  private press(id: number): void {
+  /** One press shows a thing or puts it away, two quick ones use it as in the original, and sell it at once with Ctrl beside a shop. */
+  private press(thing: Owned, { ctrlKey, metaKey }: MouseEvent): void {
+    const { id } = thing;
     const now = performance.now();
-    const twice = this.pressed.id === id && now - this.pressed.at < TWICE;
-    this.pressed = { id, at: twice ? 0 : now };
-    this.chosen = !twice && this.chosen === id ? 0 : id;
-    if (!twice) return this.draw();
-    this.drawPage().then(() => this.about.querySelector<HTMLElement>(".btn.main")?.click()).catch((error: unknown) => this.tell(wordsOf(error)));
+    const isSecond = this.pressed.id === id && now - this.pressed.at < TWICE;
+    this.pressed = { id, at: isSecond ? 0 : now };
+    const { tool } = this;
+    this.chosenPet = 0;
+    this.chosen = !isSecond && !tool && this.chosen === id ? 0 : id;
+    if (!isSecond && !tool) return this.draw();
+    this.tool = undefined;
+    this.drawTools();
+    this.drawPage().then(() => {
+      if (tool) return this.work(tool, thing);
+      this.about.querySelector<HTMLElement>(this.selling && (ctrlKey || metaKey) ? "[data-sell]" : ".btn.main")?.click();
+      if (this.selling && (ctrlKey || metaKey)) this.about.querySelector<HTMLElement>("[data-sure]")?.click();
+    }).catch((error: unknown) => this.tell(wordsOf(error)));
+  }
+
+  private drawPets(): void {
+    const all = inOrder(this.session.pets);
+    const open = Math.max(all.length, Number(this.session.self.petMaxNum ?? 0) || 0);
+    this.petHeads.replaceChildren(...Array.from({ length: PET_TABS }, (_, index) => {
+      const head = Object.assign(make("button", index * PET_PLACES < Math.max(1, open) ? "" : "shut", index === 0 ? "Pet" : String(index + 1)), { type: "button", ariaLabel: `Pet, trang ${index + 1}`, ariaSelected: String(index === this.petPage) } as const);
+      head.style.width = "24.8px";
+      head.addEventListener("click", () => { [this.petPage, this.chosenPet] = [index, 0]; this.draw(); });
+      return head;
+    }));
+    const first = this.petPage * PET_PLACES;
+    this.petPlaces.replaceChildren(...Array.from({ length: PET_PLACES }, (_, index) => {
+      const pet = all[first + index];
+      if (!pet) return slot(first + index < open ? undefined : "locked");
+      const place = slot({ name: nameOf(pet), picture: portraitOf(String(looksOf(pet).iconCode ?? "")) ?? "", quality: "common", count: 1 }, () => {
+        [this.chosen, this.chosenPet] = [0, this.chosenPet === idOf(pet) ? 0 : idOf(pet)];
+        this.draw();
+      });
+      place.classList.add("pet");
+      place.classList.toggle("fights", isFighting(pet));
+      place.title = nameOf(pet);
+      place.ariaPressed = String(idOf(pet) === this.chosenPet);
+      return place;
+    }));
+  }
+  private explainPet(pet: Pet): HTMLElement {
+    const { session } = this;
+    const level = Number(numbersOf(pet).level ?? pet.level ?? 0);
+    const [fights, locked] = [isFighting(pet), Number(pet.binded ?? 0) > 0];
+    const set = (state: number): void => { session.setPetState(idOf(pet), state).catch((error: unknown) => this.tell(wordsOf(error))); };
+    const fight = (): void => {
+      const reason = whyNotFight(pet, Number(session.self.level ?? 0));
+      if (reason) return this.tell(reason);
+      if (locked) return set(PetState.fight);
+      this.askYes("Cho đấu thì pet sẽ bị khóa.", () => set(PetState.fight));
+    };
+    return make("section", "about-item", make("h3", "", nameOf(pet)), make("p", "soft", `Cấp ${level}${fights ? " · Đang đấu" : ""}${locked ? " · Đã khóa" : ""}`),
+      make("div", "row", fights ? button("Cho nghỉ", "main", () => set(PetState.rest)) : button("Cho đấu", "main", fight)));
+  }
+  private paidFor({ equipment, template, count }: Owned): number { return ((equipment ? this.paid?.e : this.paid?.i)?.[template] ?? 0) * count; }
+  private explainSale(one: Seen): HTMLElement {
+    const { thing, row } = one;
+    const paid = this.paidFor(thing);
+    if (paid === 0) { const words = explain(one); words.append(make("p", "price short", "Cửa hàng không mua món này.")); return words; }
+    const send = (second?: string): void => { void attempt(this.session, this.tell, this.session.sell(thing.id, second), "Chưa bán được."); };
+    const press = button("Bán", "main", () => {
+      if (row[4] < PRECIOUS) { this.askYes("Xác nhận bán vật phẩm này?", () => send()); this.about.querySelector<HTMLElement>(".btn.main")!.dataset.sure = ""; return; }
+      const word = secondPassword();
+      this.ask("Bán", [make("p", "", "Món quý cần mật khẩu cấp 2 để bán."), word], () => send(word.value));
+    });
+    press.dataset.sell = "";
+    const words = explain(one, press);
+    words.querySelector(".row")!.before(make("p", "price", `Bán được ${number.format(paid)} ${thing.bound ? "N.phiếu" : "Bạc"}`));
+    return words;
   }
   /** A thing can be dragged to a place or onto the head of another page. */
   private takeDrops(heads: DocumentFragment): void {
@@ -128,25 +262,25 @@ export class BagPanel {
       this.run(session.useSpecial(use === "target" ? "itemToTarget" : use === "invitation" ? "useWeddingBag" : "useRedBag", thing.id), "Chưa dùng được vật phẩm này.");
     };
     return [
-      ...(use ? [button(use === "wear" ? "Mặc" : "Dùng", "main", press)] : []),
-      ...(forPet(row[6]) ? [button("Dùng cho pet", use ? "plain" : "main", () => (session.pet ? using(1, true) : this.tell("Hiện không có pet đang trong trạng thái chiến đấu.")))] : []),
-      ...(thing.count > 1 ? [button("Tách", "plain", () => this.askCount("Tách", 1, thing.count - 1, (count) => this.split(thing, count)))] : []),
-      ...(thing.bound ? [] : [button("Khóa", "plain", () => this.askYes("Khóa rồi không giao dịch được.", () => this.run(session.bind(thing.id), "Chưa khóa được.")))]),
+      ...(use ? [marked(button(use === "wear" ? "Mặc" : "Dùng", "main", press))] : []),
+      ...(forPet(row[6]) ? [marked(button("Dùng cho pet", use ? "plain" : "main", () => (session.pet ? using(1, true) : this.tell("Hiện không có pet đang trong trạng thái chiến đấu."))))] : []),
+      ...(thing.count > 1 ? [button("Tách", "plain", () => this.askSplit(thing))] : []),
+      ...(thing.bound ? [] : [button("Khóa", "plain", () => this.askLock(thing))]),
       button("Vứt bỏ", "plain", () => this.askDrop(thing)),
     ];
   }
+  private askSplit(thing: Owned): void { this.askCount("Tách", 1, thing.count - 1, (count) => this.split(thing, count)); }
+  private askLock(thing: Owned): void { this.askYes("Khóa rồi không giao dịch được.", () => this.run(this.session.bind(thing.id), "Chưa khóa được.")); }
   private split(thing: Owned, count: number): void {
     const to = freePlace(this.session.things, this.pages, thing.place);
     if (to === undefined) return this.tell("Bạn không có đủ chỗ trống trong túi đồ!");
     this.run(this.session.split(thing.place, to, count), "Chưa tách được.");
   }
-  private sortButton(): HTMLElement {
-    return button("Sắp xếp", "plain", () => {
-      const left = Math.ceil((this.sortedAt + SORT_WAIT - performance.now()) / 1000);
-      if (left > 0) return this.tell(`Hãy đợi ${left} giây nữa rồi sắp xếp.`);
-      this.sortedAt = performance.now();
-      this.run(this.session.sortBag(), "Chưa sắp xếp được.");
-    });
+  private sort(): void {
+    const left = Math.ceil((this.sortedAt + SORT_WAIT - performance.now()) / 1000);
+    if (left > 0) return this.tell(`Hãy đợi ${left} giây nữa rồi sắp xếp.`);
+    this.sortedAt = performance.now();
+    this.run(this.session.sortBag(), "Chưa sắp xếp được.");
   }
 
   private ask(yes: string, words: readonly HTMLElement[], done: () => void): void { askIn(this.about, yes, words, this.draw, done); }
