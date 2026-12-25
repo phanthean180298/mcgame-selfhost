@@ -8,9 +8,9 @@
 .map-bar [data-name="rank"] { left: 26px; top: 0; }
 .map-bar [data-name="pk"] { left: 58px; top: 10px; }
 .map-bar [data-name="pk"] .icon { zoom: 0.49; }
-.map-bar [data-name="gear"] { left: 88px; top: 0; }
+.map-bar [data-name="gear"] { left: 82px; top: 0; }
 .map-bar [data-name="world"] { left: 39px; top: 38px; }
-.map-bar [data-name="help"] { left: 77px; top: 38px; }
+.map-bar [data-name="help"] { left: 72px; top: 38px; }
 #ui > .map-bar .side-fold { position: absolute; left: 112px; top: 25px; width: 13px; height: 28px; margin: 0; pointer-events: auto; }
 .map-bar.folded .sign:not([data-name="shop"]) { display: none; }
 #ui:has(> .battle-bar) > .map-bar { display: none; }
