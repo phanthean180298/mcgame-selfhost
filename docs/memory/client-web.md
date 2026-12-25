@@ -344,7 +344,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 51 | Lò luyện | `MysteryFurnace` | có | thread hoàn thiện game | chưa làm |
 | 26 | Ấn chương | `MedalPanel` | có | thread hover | xong: `medalPanel.ts`, `game/medals.ts`; bảng số từ `node tools/pack/power.mjs` |
 | 72 | H.chương | `ExplorerMedalPanel` | có | thread hoàn thiện game | chưa làm |
-| 39 | Ấn thạch | `StoneSealPanel` | có | thread hover | chưa làm |
+| 39 | Ấn thạch | `StoneSealPanel` | có | thread hover | xong; ảnh cơ thể nằm trong tệp không có ở bản này nên đặt nhân vật đang đứng |
 | 64 | Ma tâm | `MonsterHeartPanel` | có | thread hover | chưa làm |
 | 66 | Pha lê | `MagicCrystalPanel` | có | thread hover | chưa làm |
 | 68 | Cầu hồn | `QiLingPanel` | có | thread hover | chưa làm |

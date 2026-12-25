@@ -1,0 +1,9 @@
+.seals .seal-body { display: grid; place-items: end center; }
+.seals .slot { width: 34px; height: 34px; }
+.seal-gear[aria-pressed="true"], .seal-hole[aria-pressed="true"] { outline: 2px solid #ffdf71; outline-offset: 1px; border-radius: 6px; }
+.seal-gear, .seal-hole { padding: 0; border: 0; background: none; }
+.seal-closed { display: grid; place-items: center; box-sizing: border-box; border: 1px dashed #7fb6c4; border-radius: 6px; background: rgb(8 28 40 / 70%); color: #ffdf71; font: 800 16px/1 "Nunito", sans-serif; cursor: pointer; }
+.seal-closed:hover { background: rgb(38 88 108 / 80%); }
+.seal-sum { display: grid; place-items: center; box-sizing: border-box; border: 1px solid #3f7f92; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #2f7e98, #0d3346); color: #e8fbff; font: 800 9px/1.05 "Nunito", sans-serif; text-align: center; overflow-wrap: anywhere; overflow: hidden; }
+.seal-sum.none { opacity: 0.4; }
+.seal-all { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 8px; align-content: start; overflow-y: auto; font-size: 11px; }

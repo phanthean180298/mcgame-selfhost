@@ -1,4 +1,5 @@
 /** Tables, words and pictures of the event windows, cut out of the settings of the original program. One window is one entry. */
+import { packSeals } from "./sealTable.ts";
 import { packRealm } from "./realmTable.ts";
 import { packCarvings } from "./carvingTable.ts";
 import { readFileSync } from "node:fs";
@@ -102,6 +103,7 @@ export function packEventTables(save: Save, share: Share): void {
   packCards(save, share);
   packCarvings(save, share);
   packRealm(save, share);
+  packSeals(save, share);
   packPetStones(save, share);
   packHearts(save, share);
   packObsidian(save);

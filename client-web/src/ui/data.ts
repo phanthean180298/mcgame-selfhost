@@ -3,6 +3,7 @@ import type { ObsidianData } from "../game/obsidian.ts";
 import type { HeartData } from "../game/hearts.ts";
 import type { StoneData } from "../game/petStones.ts";
 import type { ExplorerData } from "../game/explorer.ts";
+import type { SealData } from "../game/seals.ts";
 import type { RealmData } from "../game/secretRealm.ts";
 import type { CarvingData } from "../game/carving.ts";
 import type { CardData } from "../game/cards.ts";
@@ -83,6 +84,7 @@ export const explorerData = async (): Promise<ExplorerData> => (await read("expl
 export const spiritData = async (): Promise<SpiritData> => (await read("warSpirits")) as SpiritData;
 export const kyLinhData = async (): Promise<KyLinhData> => (await read("kyLinh")) as KyLinhData;
 export const carvingData = async (): Promise<CarvingData> => (await read("carvings")) as CarvingData;
+export const sealData = async (): Promise<SealData> => (await read("seals")) as SealData;
 export const realmData = async (): Promise<RealmData> => (await read("secretRealm")) as RealmData;
 export const cardData = async (): Promise<CardData> => (await read("cards")) as CardData;
 export const furnaceData = async (): Promise<FurnaceData> => (await read("furnace")) as FurnaceData;
