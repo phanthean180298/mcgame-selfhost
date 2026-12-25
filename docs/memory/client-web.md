@@ -235,7 +235,9 @@ Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ,
 
 ## Hiệu ứng chiêu (25/12)
 
-- `src/game/effects.ts`: 18 loại hình gốc (lửa, băng, sét, kiếm, hồi máu...) và luật chọn theo tên, rồi hệ, rồi kiểu của chiêu. Đây là lựa chọn của mình, không phải số liệu gốc. Đổi hình hoặc cỡ ở `EFFECTS`, đổi luật ở `WORDS`.
+- `src/game/effects.ts`: 35 loại hình gốc và luật chọn. Thứ tự: tên ghi riêng trong `BY_NAME`, rồi từ trong tên (`BLOWS` cho đòn đánh, `HELP` cho trạng thái tốt, `HARM` cho trạng thái xấu), rồi hệ, rồi kiểu của chiêu. Đây là lựa chọn của mình, không phải số liệu gốc.
+- Phan báo một chiêu sai: ghi tên chiêu (chữ thường, không ký hiệu) với loại đúng vào `BY_NAME`, rồi ghi lại `data/effects.json`. Đổi hình hoặc cỡ của cả loại ở `EFFECTS`.
+- Đánh nhiều mục tiêu một lúc thì hình to thu còn 0,65 (`CROWDED` trong `arena.ts`). Hình dài nhất 1,8 giây (`LONGEST` trong `fighter.ts`).
 - `pnpm pictures words` ghi `data/effects.json` (tên chiêu, loại hình), vì máy chủ chỉ gửi tên chiêu trong trận. Hình `EFF_PLAYER_*` đóng gói bằng `pnpm pictures sheet <mã>`.
 - `Arena.castOf` nhớ chiêu đang dùng của từng người và cho hiện hình ở mỗi đòn trúng, hoặc một lần với chiêu hỗ trợ.
 - Trong lúc diễn lượt, cột lệnh ẩn đi, chỉ còn nút Auto và Thông tin.
