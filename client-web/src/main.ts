@@ -20,6 +20,7 @@ import { showMapBar } from "./ui/mapBar.ts";
 import { LifePanel } from "./ui/lifePanel.ts";
 import { MapPanel } from "./ui/mapPanel.ts";
 import { OfflinePanel } from "./ui/offlinePanel.ts";
+import { PetOrders } from "./ui/petOrders.ts";
 import { PetPanel } from "./ui/petPanel.ts";
 import { FairyPanel } from "./ui/fairyPanel.ts";
 import { showPortraits } from "./ui/portraits.ts";
@@ -81,7 +82,7 @@ signInForm(ui, async (user, pass, force) => {
     const fairies = new FairyPanel(session, ui, place.tell);
     const pets = new PetPanel(session, ui, (partner) => bag.show(partner), place.tell);
     const skills = new SkillPanel(session, ui, place.tell);
-    const fight = new Fight(session, scene, ui, place.tell, { bag, skills, pets });
+    const fight = new Fight(session, scene, ui, place.tell, { bag, skills, pets: new PetOrders(ui, place.tell) });
     await session.enter(hero, scene, fight, talk);
     const map = new MapPanel(scene, ui, place.tell);
     place.onMap = () => map.toggle();

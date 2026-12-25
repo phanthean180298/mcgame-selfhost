@@ -29,7 +29,7 @@ const Colors = { hurt: "#ff4a3d", heal: "#5dff5d", mana: "#5cc8ff", said: "#ffe9
 const NameColors = { plain: "#ffff00", creature: "#ffffff", boss: "#ff3b30", strong: "#00ff00" } as const;
 const matrix = new Matrix();
 /** Creature names carry a remark after this sign that the original does not show. */
-const REMARK = "【";
+export const REMARK = "【";
 /** Our own side shows life and mana, the player also the weapon points. Of the others only creatures show their life. */
 type Bar = "hp" | "mp" | "sp";
 function barsOf({ kind }: About, ours: boolean): readonly Bar[] {
@@ -38,6 +38,7 @@ function barsOf({ kind }: About, ours: boolean): readonly Bar[] {
 }
 const BarColors: Readonly<Record<Bar, number>> = { hp: 0xf02a1c, mp: 0x3f66e8, sp: 0xffe000 };
 const colorOf = ({ kind, boss, strong }: About, ours: boolean): string => (strong ? NameColors.strong : boss ? NameColors.boss : kind === "creature" && !ours ? NameColors.creature : NameColors.plain);
+export interface Lasting { readonly id: string; readonly rounds: number | undefined }
 interface Moving { readonly view: Container; readonly life: number; age: number; readonly move: (part: number) => void; readonly done?: () => void }
 
 function bar(color: number, y: number): readonly [Container, Graphics] {
@@ -52,6 +53,9 @@ export class FighterView extends Actor {
   private readonly ring = new Graphics().ellipse(0, 0, 34, 14).stroke({ color: "#ffe98a", width: 3 });
   private readonly bars = new Map<Bar, Graphics>();
   private readonly states = new Map<string, Container>();
+  /** How many rounds each state still lasts, where the server told it. */
+  private readonly rounds = new Map<string, number>();
+  onStates: () => void = () => undefined;
   private moving: readonly Moving[] = [];
   private floats: readonly Container[] = [];
   private high = HEAD_WHEN_UNKNOWN;
@@ -85,6 +89,8 @@ export class FighterView extends Actor {
     this.fighter = { ...this.fighter, place };
     this.home = home;
   }
+  get lasting(): readonly Lasting[] { return [...this.states.keys()].map((id) => ({ id, rounds: this.rounds.get(id) })); }
+  passRound(): void { for (const [id, left] of this.rounds) this.rounds.set(id, Math.max(0, left - 1)); if (this.rounds.size > 0) this.onStates(); }
   get stateIds(): readonly string[] { return [...this.states.keys()]; }
   get alive(): boolean { return this.hp > 0 && !this.gone; }
   set marked(on: boolean) { this.ring.visible = on; }
@@ -124,7 +130,12 @@ export class FighterView extends Actor {
     if (news.buffClear) for (const id of this.states.keys()) this.dropState(id);
     for (const id of [...ids(news.buffDel), ...ids(news.buffColDel)]) this.dropState(id);
     const added = news.buffAdd;
-    if (added && typeof added === "object" && !Array.isArray(added)) this.addState(String((added as Record<string, Value>).id));
+    if (added && typeof added === "object" && !Array.isArray(added)) {
+      const { id, round } = added as Record<string, Value>;
+      this.addState(String(id));
+      if (Number(round) > 0) this.rounds.set(String(id), Number(round));
+      this.onStates();
+    }
   }
   private addState(id: string): void {
     this.dropState(id);
@@ -143,8 +154,10 @@ export class FighterView extends Actor {
   }
   private dropState(id: string): void {
     this.states.get(id)?.destroy({ children: true });
-    this.states.delete(id);
+    if (!this.states.delete(id)) return;
+    this.rounds.delete(id);
     this.placeStates();
+    this.onStates();
   }
   private placeStates(): void {
     [...this.states.values()].forEach((view, index, all) => view.position.set((index - all.length / 2) * (STATE_SIZE + 2), -STATE_SIZE - 4));

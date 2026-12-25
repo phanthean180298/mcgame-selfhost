@@ -1,5 +1,6 @@
 /** The orders of a fight in the places of the original: a column at the right edge, the countdown in the middle, and a small window beside the column for skills, medicine and pets. */
 import "./battle.css";
+import { REMARK } from "../world/fighter.ts";
 import type { Looked, Report } from "../world/arena.ts";
 import { number } from "./data.ts";
 import { make } from "./dom.ts";
@@ -12,6 +13,7 @@ export type Command = Plain | "skill" | "position";
 export interface Turn { readonly who: string; readonly hero: boolean }
 /** A skill, a medicine or a pet in the small window. */
 export interface BarEvents { command(name: Command): void; auto(on: boolean): void; report(): readonly Side[] }
+export interface OwnState { readonly picture: string; readonly name: string; readonly tell: () => Promise<HTMLElement> }
 export interface Mark { readonly name: string; readonly picture: string | undefined }
 export interface Line extends Report { readonly face: string | undefined; readonly marks: readonly Mark[] }
 export interface Side { readonly name: string; readonly lines: readonly Line[] }
@@ -44,6 +46,7 @@ export class BattleBar {
   private readonly hint = make("p", "fight-hint");
   private readonly head = make("h2", "", "Nhân vật");
   private readonly looked = make("div", "looked");
+  private readonly own = make("div", "own-states");
   private readonly buttons = new Map<Command, HTMLButtonElement>();
   private readonly orders = make("div", "orders");
   private readonly auto: HTMLButtonElement;
@@ -59,7 +62,7 @@ export class BattleBar {
     this.orders.append(this.head, ...this.buttons.values(), this.auto);
     this.element.ariaLabel = "Lệnh chiến đấu";
     this.looked.hidden = true;
-    ui.append(this.clock, this.hint, this.looked, this.element);
+    ui.append(this.clock, this.hint, this.own, this.looked, this.element);
     this.setAuto(false);
     this.rest();
   }
@@ -70,6 +73,7 @@ export class BattleBar {
   turn({ hero }: Turn): void {
     this.isHero = hero;
     this.auto.hidden = !hero && this.auto.ariaPressed !== "true";
+    this.orders.classList.remove("none");
     this.orders.classList.toggle("low", !hero);
     this.orders.append(...(hero ? COMMANDS.map(([name]) => name) : PET_ORDER).map((name) => this.buttons.get(name)!), this.auto);
     this.head.hidden = false;
@@ -84,17 +88,19 @@ export class BattleBar {
     this.light(name);
     this.hint.textContent = words;
   }
-  /** While the round is played the orders are away, as in the original. Only the automatic button stays. */
+  /** While the round is played the orders are away, as in the original. The quick bar still shows the automatic mode. */
   rest(): void {
     this.hint.textContent = "";
     this.light(undefined);
     this.head.hidden = true;
-    this.orders.classList.add("low");
-    this.auto.hidden = false;
+    this.orders.classList.add("low", "none");
+    this.auto.hidden = true;
     for (const element of this.buttons.values()) element.hidden = true;
     this.time(undefined);
     this.ui.querySelector(":scope > .question")?.remove();
   }
+  /** The states of the player at the upper edge, as in the original. */
+  states(all: readonly OwnState[]): void { this.own.replaceChildren(...all.map(({ picture, name, tell }) => hint(Object.assign(make("img"), { src: picture, alt: name, width: 24, height: 24 }), tell))); }
   time(seconds: number | undefined): void {
     this.clock.hidden = seconds === undefined;
     this.clock.textContent = String(seconds ?? "");
@@ -105,7 +111,7 @@ export class BattleBar {
     this.looked.hidden = !who;
     if (!who) return;
     const { about, hp, mp, sp, x, y } = who;
-    this.looked.replaceChildren(make("b", "", `${about.name} · Cấp: ${about.level}${about.strong ? " · Mạnh" : about.boss ? " · Boss" : ""}`), meter("hp", hp, about.hpMax), ...(about.mpMax > 0 ? [meter("mp", mp, about.mpMax)] : []), ...(about.spMax > 1 ? [meter("sp", sp, about.spMax)] : []));
+    this.looked.replaceChildren(make("b", about.strong ? "strong" : about.boss ? "boss" : "", about.name.split(REMARK)[0]!), make("small", "", `Cấp ${about.level}${about.strong ? " · Mạnh" : about.boss ? " · Boss" : ""}`), meter("hp", hp, about.hpMax), ...(about.mpMax > 0 ? [meter("mp", mp, about.mpMax)] : []), ...(about.spMax > 1 ? [meter("sp", sp, about.spMax)] : []));
     const [width, height] = [this.looked.offsetWidth, this.looked.offsetHeight];
     this.looked.style.translate = `${Math.max(4, Math.min(innerWidth - width - 4, x - width / 2))}px ${Math.min(innerHeight - height - 4, y + LOOK_GAP)}px`;
   }
@@ -138,7 +144,7 @@ export class BattleBar {
     this.report.querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });
   }
   remove(): void {
-    for (const element of [this.element, this.clock, this.hint, this.looked, this.report]) element?.remove();
+    for (const element of [this.element, this.clock, this.hint, this.own, this.looked, this.report]) element?.remove();
   }
 }
 

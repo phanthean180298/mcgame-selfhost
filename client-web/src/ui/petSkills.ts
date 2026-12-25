@@ -7,7 +7,6 @@ import type { Session } from "../game/session.ts";
 import { askIn, attempt, secondPassword } from "./ask.ts";
 import { number, skillRow, type SkillRow } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
-import { choose as chooseIn, type FightChoice } from "./forFight.ts";
 import { button } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { skillTip } from "./tips.ts";
@@ -27,8 +26,6 @@ export class PetSkills {
   private page = 0;
   private turn = 0;
   private pet: Pet = {};
-  /** Set while the skills are chosen for a turn of a fight. */
-  choice: FightChoice<number> | undefined;
   constructor(private readonly session: Session, private readonly explain: Explain, private readonly choose: () => void, private readonly tell: (words: string) => void) {}
 
   forget(): void { this.place = 0; this.draw(this.pet); }
@@ -74,12 +71,6 @@ export class PetSkills {
     if (id === 0) press.ariaLabel = `Ô ${place} trống, bấm để học chiêu`;
     press.dataset.place = String(place);
     if (id > 0) hint(press, () => skillTip(id, true));
-    const { choice } = this;
-    if (choice) {
-      press.classList.toggle("barred", id > 0 && choice.why(id) !== undefined);
-      press.addEventListener("click", () => { if (id > 0) chooseIn(choice, id, this.tell); });
-      return [at(press, 28, 2 + index * STEP, 152, 40)];
-    }
     press.addEventListener("click", () => this.press(place));
     const small = (words: string, y: number): HTMLElement => { const deed = button(words, "plain", () => { if (this.place !== place) this.press(place); }); deed.classList.add("small"); return at(deed, 183, y, 41, 19); };
     const deeds = id > 0 ? [small("Xóa", 12 + index * STEP)] : id === CLOSED ? [small("Mở", 12 + index * STEP)] : [];

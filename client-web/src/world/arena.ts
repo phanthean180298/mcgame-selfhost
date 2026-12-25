@@ -3,7 +3,7 @@ import { pause } from "../clock.ts";
 import { Container, Graphics, Sprite, Text, type Ticker } from "pixi.js";
 import { dict, isOurs, missed, spreads, type Deed, type Fighter, type Opening, type Script, type Standing } from "../game/battle.ts";
 import { effectOf, medicineEffect, type Effect, type SkillKinds } from "../game/effects.ts";
-import { FighterView } from "./fighter.ts";
+import { FighterView, type Lasting } from "./fighter.ts";
 import { facing } from "./ground.ts";
 import { sheetOf } from "./look.ts";
 import { loadSheet } from "./sheet.ts";
@@ -87,6 +87,8 @@ export class Arena extends Container {
   /** What each fighter is casting. The hits of a skill come without its name. */
   private readonly casting = new Map<number, Effect>();
   onPick: (place: number) => void = () => undefined;
+  /** The states on somebody changed. */
+  onStates: (who: Fighter, states: readonly Lasting[]) => void = () => undefined;
 
   constructor(private readonly opening: Opening, private readonly ticker: Ticker, private readonly stateIcon: (id: string) => string | undefined, private readonly kinds: SkillKinds) {
     super();
@@ -100,6 +102,7 @@ export class Arena extends Container {
   }
   /** Before the orders of a round everybody stands and looks at the other side. */
   settle(): void {
+    for (const view of this.fighters.values()) view.passRound();
     for (const view of this.fighters.values()) if (view.alive) { view.stand(); view.dir = this.homeDir(view.fighter.place); }
   }
 
@@ -175,6 +178,7 @@ export class Arena extends Container {
     this.fighters.get(one.place)?.destroy({ children: true });
     const view = new FighterView(one, PLACES[this.seat(one.place)] ?? PLACES[0]!, this.homeDir(one.place), this.stateIcon, isOurs(one.place, this.opening.guest));
     view.drawnAt = this.field.scale.x;
+    view.onStates = () => this.onStates(view.fighter, view.lasting);
     this.fighters.set(one.place, view);
     this.field.addChild(view);
     if (!view.alive) void view.play(Act.dead);

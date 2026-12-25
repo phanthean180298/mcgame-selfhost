@@ -443,3 +443,12 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 - Bản đồ thế giới: bấm địa danh là dịch chuyển ngay; chỉ hỏi khi không có phù và phải trả tiền (`fareFor().asks`). Trưởng nhóm có ô "Đưa cả nhóm đi".
 - Tin cho cả máy chủ đi qua `onSystemMidMsg`, client-web hiện ở giữa phía trên (`place.news`). Thông báo riêng vẫn là `onSystemSay`.
 - Biểu cảm: 23 hình của bản gốc trong `art/faces.webp` (ngoài git, làm nét bằng `~/Documents/mcgame-art/khung-goc/lam-bieu-cam.mjs`), bấm là gửi ngay, hiện trong khung chat và trên đầu 3 giây.
+
+## Trận đấu (25/12, 21:35)
+
+- Đang bật Auto thì không hiện bảng lệnh và không chờ (như `PetCmdCanvas.show` của bản gốc). Chỉ giữ 1,15 giây giữa hai lần gửi lệnh, vì máy chủ bỏ lệnh giống hệt gửi lại sớm hơn.
+- `src/ui/petOrders.ts`: bảng nhỏ chỉ có chiêu chủ động của pet, thay cho cả cửa sổ Pet.
+- `.own-states`: hiệu ứng của chính mình ở mép trên (BuffCanvas của bản gốc), rê chuột xem số lượt còn lại. Máy chủ gửi thêm `buffAdd.round`; chưa có số đó thì ghi "Trong trận này".
+- Buff có `icon_code` 0 trong dữ liệu (171 trên 1.863) thì bản gốc cũng không vẽ gì.
+- Hình của chiêu là do ta chọn, vì bốn cột hiệu ứng trong bảng chiêu gốc đều bằng 0. Sửa trong `BY_NAME` của `effects.ts`, rồi chạy `pnpm pictures` hoặc sửa cùng tên trong `art/data/effects.json`.
+- Tìm đường: `Ground.nearestTo` tìm chỗ tới được gần điểm bấm nhất trước khi tìm đường. Trước đó mỗi lần bấm vào nước hay cây phải dò cả bản đồ hai lần.

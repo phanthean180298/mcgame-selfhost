@@ -3,6 +3,7 @@
 /* The column of the character starts at 100 dots, that of the pet at 218, and "Thông tin" stays below both. */
 .orders-place { display: grid; align-items: start; min-height: 303px; }
 .orders.low { align-self: end; }
+.orders.none { visibility: hidden; }
 .orders { display: grid; gap: 4px; padding: 0 6px 7px; border: 2px solid var(--cy); border-radius: 9px; background: rgb(18 66 84 / 0.66); box-shadow: 0 0 0 1px var(--cy-dark), inset 0 0 0 1px var(--cy-dark); }
 .orders h2 { justify-self: center; margin: -10px 0 1px; padding: 2px 9px; border: 1.5px solid var(--cy); border-radius: 6px; background: linear-gradient(#2c93a8, #17687a); color: #fff3c4; font: 800 13px/1.2 "Nunito", sans-serif; text-align: center; text-shadow: var(--outline); }
 .battle-bar .word-btn { min-width: 76px; height: 24px; border-color: #6fa3a8; background: linear-gradient(rgb(255 255 255 / 0.16), transparent 50%), linear-gradient(#1c4a52, #12363f); color: #f2f6ee; }
@@ -12,7 +13,20 @@
 #ui > .clock.last { color: #ff5a3a; }
 #ui > .fight-hint { position: absolute; top: calc(29% + 72px); left: 50%; translate: -50% 0; padding: 1px 12px; border-radius: 6px; background: rgb(9 22 30 / 0.6); color: #ffe98a; font-size: 14px; white-space: nowrap; pointer-events: none; }
 .fight-hint:empty { display: none; }
-#ui > .looked { position: absolute; left: 0; top: 0; z-index: 102; display: grid; gap: 2px; min-width: 130px; padding: 4px 7px 6px; border: 1.5px solid var(--cy); border-radius: 6px; background: rgb(9 40 54 / 0.88); color: #fff; font-size: 12px; text-align: center; pointer-events: none; }
+#ui > .looked { position: absolute; left: 0; top: 0; z-index: 102; display: grid; gap: 2px; width: 118px; padding: 3px 6px 5px; border: 1.5px solid var(--cy); border-radius: 6px; background: rgb(9 40 54 / 0.88); color: #fff; font-size: 12px; text-align: center; pointer-events: none; }
+#ui > .own-states { position: absolute; top: 5px; left: 50%; display: flex; gap: 3px; translate: -50% 0; }
+.own-states img { border-radius: 4px; box-shadow: 0 0 0 1px #10222b; }
+.looked b { overflow: hidden; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+.looked b.boss { color: #ff8a7a; } .looked b.strong { color: #5cff6a; }
+.looked small { margin-bottom: 1px; color: #ffe98a; font-size: 11px; line-height: 1.1; }
+#ui > .pet-orders { position: absolute; right: calc(146px + env(safe-area-inset-right)); top: 218px; left: auto; width: 224px; margin: 0; translate: none; }
+.pet-orders h2 { font-size: 16px; white-space: nowrap; }
+.pet-orders-list { display: grid; gap: 4px; max-height: min(282px, calc(100dvh - 300px)); overflow-y: auto; scrollbar-width: thin; }
+.pet-order { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 42px; padding: 3px 6px; border: 1px solid #6fa3a8; border-radius: 6px; background: linear-gradient(#1c4a52, #12363f); color: #fff; font: 700 13px/1.2 "Nunito", sans-serif; text-align: left; cursor: pointer; }
+.pet-order:hover, .pet-order:focus-visible { border-color: #7fe9f2; background: linear-gradient(#2c6d78, #1a4c58); outline: 0; }
+.pet-order.barred { filter: grayscale(1) brightness(0.75); }
+.pet-order img { flex: none; border-radius: 5px; }
+.pet-order small { display: block; color: #9fd4ff; font-size: 11px; }
 .meter { position: relative; height: 13px; overflow: hidden; border-radius: 3px; background: #0d2a40; box-shadow: 0 0 0 1px #4fa3b8; color: #fff; font: 800 10px/13px "Nunito", sans-serif; text-align: center; text-shadow: var(--outline); }
 .meter i { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(#ff8a7a, #ee2a18 50%, #c01005); }
 .meter.mp i { background: linear-gradient(#8fccff, #1592ee 50%, #0a6cc8); }
@@ -38,6 +52,7 @@
 .revive p { margin: 6px 0 14px; text-align: center; }
 /* An upright phone has no room beside the field, so the same buttons lie below it. */
 @media (max-width: 620px) and (min-height: 481px) {
+  #ui > .pet-orders { top: auto; bottom: calc(290px + env(safe-area-inset-bottom)); right: 6px; }
   #ui > .battle-bar { top: auto; bottom: calc(138px + env(safe-area-inset-bottom)); left: 6px; right: 6px; }
   .orders-place { width: 100%; min-height: 0; }
   .orders { grid-template-columns: repeat(5, 1fr); width: 100%; }
@@ -51,6 +66,7 @@
 @media (pointer: coarse) and (min-height: 481px) { .battle-bar .word-btn { height: 34px; } }
 /* A phone on its side: the column takes the whole height. */
 @media (max-height: 480px) {
+  #ui > .pet-orders { top: 14px; right: calc(172px + env(safe-area-inset-right)); } .pet-orders-list { max-height: calc(100dvh - 90px); }
   #ui > .battle-bar { top: 14px; right: calc(6px + env(safe-area-inset-right)); gap: 4px; }
   .orders-place { min-height: 0; }
   .orders { grid-template-columns: 1fr 1fr; }

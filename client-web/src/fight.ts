@@ -1,4 +1,5 @@
 /** Runs a fight: asks the player for orders, sends them, plays the answer, and shows what the fight brought. */
+import { stateTip } from "./ui/tips.ts";
 import { askRevive, BattleBar, type Command, type Plain, type Side } from "./ui/battle.ts";
 import { every, later } from "./clock.ts";
 import { potions } from "./ui/data.ts";
@@ -20,7 +21,8 @@ import type { FightEvents, Learned, Session } from "./game/session.ts";
 
 /** The player has 25 seconds, as in the original; the server itself waits for 30. */
 const THINKING = 25;
-const AUTO_PAUSE = 400;
+/** The server drops the same call when it comes again this soon. */
+const ORDER_PAUSE = 1150;
 /** After this many tries the fight is simply won, well before its last round. */
 const MOST_THROWS = 12;
 const FOR_SELF = new Set([1, 2, 3]);
@@ -68,6 +70,7 @@ export class Fight implements FightEvents {
   onAuto: (on: boolean) => void = () => undefined;
   private medicine: Potions = {};
   private drinks: readonly Drink[] = [];
+  private orderedAt = 0;
   private stopClock: () => void = () => undefined;
   private readonly habits = new Map<Fighter["kind"], Habit>();
 
@@ -92,6 +95,10 @@ export class Fight implements FightEvents {
     this.arena = arena;
     this.bar = new BattleBar(this.ui, { command: (name) => this.command(name), auto: (on) => this.setAuto(on), report: () => this.report() });
     this.bar.setAuto(this.auto);
+    arena.onStates = (who, states) => {
+      if (who.kind !== "hero" || who.id !== this.session.me) return;
+      this.bar?.states(states.flatMap(({ id, rounds }) => { const picture = this.stateIcon(id); return picture ? [{ picture, name: this.stateRow(id)![0], tell: () => stateTip(this.stateNumber(id), rounds === undefined ? "Trong trận này" : `Số lượt còn lại: ${rounds}`) }] : []; }));
+    };
     this.scene.onLook = (who) => this.bar?.look(who);
     this.newRound();
   }
@@ -120,7 +127,7 @@ export class Fight implements FightEvents {
     this.arena?.settle();
     const [hero, pet] = [this.mine("hero"), this.mine("pet")];
     if (!hero && !pet) return;
-    this.countDown(THINKING);
+    if (!this.auto) this.countDown(THINKING);
     if (hero) return this.ask(hero.about);
     this.orders = [STAY];
     this.ask(pet!.about);
@@ -129,9 +136,18 @@ export class Fight implements FightEvents {
     this.shut();
     this.actor = actor;
     this.aiming = undefined;
+    /** As in the original, the automatic player shows no orders. */
+    if (this.auto) return this.repeatSoon(actor);
     this.bar!.turn({ who: actor.name, hero: actor.kind === "hero" });
     this.arena!.mark(this.all.filter(({ about, alive }) => alive && !isOurs(about.place, this.guest) && reaches(actor.place, about.place, this.all)).map(({ about }) => about.place));
-    if (this.auto) later(() => { if (this.auto && this.actor === actor) this.repeat(actor); }, AUTO_PAUSE);
+  }
+  private repeatSoon(actor: Fighter): void {
+    later(() => {
+      if (this.actor !== actor) return;
+      if (this.auto) return this.repeat(actor);
+      this.countDown(THINKING);
+      this.ask(actor);
+    }, Math.max(0, this.orderedAt + ORDER_PAUSE - Date.now()));
   }
   private skillsOf(actor: Fighter): readonly Skill[] {
     return this.usable(actor.kind === "hero" ? "hero" : "pet", Number(actor.id));
@@ -177,7 +193,7 @@ export class Fight implements FightEvents {
     const choice = { why, pick: (id: number): void => this.choose(known(id)!), away: () => this.back(actor) };
     this.aiming = undefined;
     this.bar?.ask("skill", "Chọn kỹ năng");
-    if (actor.kind === "pet") this.windows.pets.serveFight(choice, Number(actor.id)); else this.windows.skills.serveFight(choice);
+    if (actor.kind === "pet") this.windows.pets.serveFight(choice, this.skillsOf(actor)); else this.windows.skills.serveFight(choice);
   }
   /** After a window was closed without a choice, the plain blow is ready again, as in the original. */
   private back(actor: Fighter): void { if (this.actor === actor) this.ask(actor); }
@@ -369,6 +385,7 @@ export class Fight implements FightEvents {
   private send(): void {
     const { orders } = this;
     this.rest();
+    this.orderedAt = Date.now();
     this.arena?.say("Đang chờ...");
     this.session.order(orders).catch((error: unknown) => { this.tell(wordsOf(error)); if (this.arena?.idle) this.newRound(); });
   }
@@ -424,9 +441,9 @@ export class Fight implements FightEvents {
     if (this.arena) this.scene.closeArena(goOn);
     this.arena = undefined;
   }
+  private stateNumber(id: string): number { const number = Number(id); return number > LONG_STATE ? Math.floor(number / 10_000) : number; }
   private stateRow(id: string): StateRow | undefined {
-    const number = Number(id);
-    return this.words.states[number > LONG_STATE ? Math.floor(number / 10_000) : number];
+    return this.words.states[this.stateNumber(id)];
   }
   private stateIcon(id: string): string | undefined {
     const icon = this.stateRow(id)?.[1];

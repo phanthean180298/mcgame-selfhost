@@ -8,7 +8,6 @@ import { petLevels } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { Figure } from "./figure.ts";
 import { button, tabs } from "./frame.ts";
-import type { FightChoice } from "./forFight.ts";
 import { hint } from "./hover.ts";
 import { petTip } from "./tips.ts";
 import { at, dropWindow, originalWindow, pager, showWindow, tick, tipOf } from "./original.ts";
@@ -71,7 +70,6 @@ export class PetPanel {
   private readonly guards: GuardPanel;
   private chosen = 0;
   private upright = false;
-  private choice: FightChoice<number> | undefined;
   private readonly draw = (): void => this.redraw(false);
   private readonly drawThings = (): void => { const pet = this.session.pets.get(this.chosen); if (pet && this.box) { this.gear.draw(pet); this.skills.draw(pet); } };
 
@@ -109,9 +107,6 @@ export class PetPanel {
     this.box = originalWindow("Pet", upright ? TALL : WIDE, () => this.close(), ...parts);
     this.box.classList.add("pets-box");
     this.box.classList.toggle("upright", upright);
-    this.box.classList.toggle("in-fight", this.choice !== undefined);
-    this.skills.choice = this.choice;
-    for (const part of [this.list, this.kinds, this.byGrowth, this.pages.view, this.top, this.deeds, this.points.box, this.gear.box, ...growth.querySelectorAll<HTMLElement>(".deed")]) part.inert = this.choice !== undefined;
     this.session.petsChanged.add(this.draw);
     this.session.thingsChanged.add(this.drawThings);
     this.redraw(true);
@@ -122,21 +117,6 @@ export class PetPanel {
     this.session.thingsChanged.delete(this.drawThings);
     dropWindow(this.box);
     this.box = undefined;
-    const { choice } = this;
-    this.choice = undefined;
-    choice?.away();
-  }
-  /** In a fight a press on a skill of the fighting pet chooses it for this turn. Everything else rests. */
-  serveFight(choice: FightChoice<number>, pet: number): void {
-    this.leaveFight();
-    this.close();
-    [this.choice, this.chosen] = [choice, pet];
-    this.toggle();
-  }
-  leaveFight(): void {
-    if (!this.choice) return;
-    this.choice = undefined;
-    this.close();
   }
   private explain(words: HTMLElement | undefined, chosen?: Element | null): void {
     if (this.box) tipOf(this.box, words, chosen, () => { this.explain(undefined); this.skills.forget(); this.gear.forget(); });

@@ -2,7 +2,8 @@
 // that many turns of its own: when it already acted in this round, the count starts with
 // the next one. The stats of the fighter stay as they are; timedView gives a copy with the
 // states counted in, and only the HP limit is really moved. A state that comes again
-// replaces itself. The client shows a state by the id of its buff row.
+// replaces itself. The client shows a state by the id of its buff row, and counts the rounds
+// it was told down by one with every new round.
 package combat
 
 import (
@@ -10,11 +11,12 @@ import (
 )
 
 const (
-	stateBuffAdd  = "buffAdd"
-	stateBuffDrop = "buffColDel"
-	stateReborn   = "reborn"
-	statePerMille = 10
-	weakShare     = 0.5
+	stateBuffAdd   = "buffAdd"
+	stateBuffDrop  = "buffColDel"
+	stateBuffRound = "round"
+	stateReborn    = "reborn"
+	statePerMille  = 10
+	weakShare      = 0.5
 )
 
 type timedBuff struct {
@@ -160,7 +162,7 @@ func (tp *TurnProcessor) holdBuff(caster, holder *Participant, rule *BuffRule) m
 	if !rule.Icon {
 		return nil
 	}
-	return map[string]interface{}{stateBuffAdd: map[string]interface{}{"id": rule.ID}}
+	return map[string]interface{}{stateBuffAdd: map[string]interface{}{"id": rule.ID, stateBuffRound: timed.until - tp.battle.CurrentRound + 1}}
 }
 
 func (p *Participant) lifeGained(timed timedBuff) int {

@@ -13,7 +13,7 @@ test("the name decides before the element, and the element before the kind of bl
   expect(skill("Viêm Bạo", 4, 6)).toBe("fire");
   expect(skill("Băng Trùy", 4, 5)).toBe("ice");
   expect(skill("Đại Địa Chi Nộ", 3, 4)).toBe("earth");
-  expect(skill("Nguyên Tố Xung Kích", 3, 6)).toBe("fire");
+  expect(skill("Nguyên Tố Chú", 3, 6)).toBe("fire");
   expect(skill("Khai Linh", 1)).toBe("slash");
   expect(skill("Khai Linh", 3)).toBe("burst");
 });
@@ -28,7 +28,7 @@ test("help and harm look different", () => {
   expect(skill("Phục Sinh Thuật", 5, -1, 8)).toBe("revive");
   expect(skill("Thôi Miên Khúc", 6)).toBe("sleep");
   expect(skill("Mê Mị Chi Âm", 6)).toBe("daze");
-  expect(skill("Khiêu Khích", 6)).toBe("curse");
+  expect(skill("Suy Nhược", 6)).toBe("curse");
 });
 test("a correction by name wins over every rule", () => {
   expect(skill("★Khổng Tước Linh★", 2)).toBe("phoenix");

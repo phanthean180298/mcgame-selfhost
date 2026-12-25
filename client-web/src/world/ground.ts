@@ -6,7 +6,6 @@ const DIAGONAL = Math.SQRT2;
 const NEAR = 24;
 const MOST_STEPS = 250_000;
 
-const CLOSE = 40;
 const far = ([x0, y0]: Point, [x1, y1]: Point): number => Math.hypot(x1 - x0, y1 - y0);
 
 /** A pile that always gives back the entry with the smallest cost. */
@@ -23,9 +22,9 @@ class Pile {
       at = up;
     }
   }
-  take(): number {
+  take(): readonly [cost: number, cell: number] {
     const { items } = this;
-    const [, cell] = items[0]!;
+    const first = items[0]!;
     const last = items.pop()!;
     if (items.length > 0) {
       items[0] = last;
@@ -39,11 +38,16 @@ class Pile {
         at = least;
       }
     }
-    return cell;
+    return first;
   }
 }
 
 export class Ground {
+  /** For each net: 0 not looked at yet, 1 blocked, 2 free. */
+  private readonly nets = new Map<number, Uint8Array>();
+  /** Which spots of the fine net belong together. */
+  private parts: Uint8Array | undefined;
+  private count = 0;
   constructor(private readonly bits: Uint8Array | undefined, private readonly wide: number, readonly width: number, readonly height: number) {}
 
   free(x: number, y: number): boolean {
@@ -61,16 +65,58 @@ export class Ground {
   /** Corner points to walk along, without the start. Empty if there is no way. A blocked goal leads as near to it as one can get. */
   route(from: Point, to: Point): readonly Point[] {
     if (this.free(...to) && this.clear(from, to)) return [to];
+    const goal = this.nearestTo(from, to);
     let nearest: readonly Point[] = [];
     for (const size of [COARSE, FINE]) {
-      const cells = this.search(from, to, size);
+      const cells = this.search(from, goal, size);
       const last = cells.at(-1);
-      if (last && this.free(...to) && this.clear(last, to)) return this.straighten(from, [...cells, to]);
-      if (last && (!nearest.length || far(last, to) < far(nearest.at(-1)!, to))) nearest = cells;
-      /** Nobody can stand on the goal itself, so close to it is as good as it gets. */
-      if (last && !this.free(...to) && far(last, to) < CLOSE) break;
+      if (last && this.clear(last, goal)) return this.straighten(from, [...cells, goal]);
+      if (last && (!nearest.length || far(last, goal) < far(nearest.at(-1)!, goal))) nearest = cells;
     }
     return this.straighten(from, nearest);
+  }
+  /** The goal itself, or the spot nearest to it that one can reach from here. What belongs together is looked up once for each part of a map. */
+  private nearestTo(from: Point, to: Point): Point {
+    const [columns, rows] = [Math.ceil(this.width / FINE), Math.ceil(this.height / FINE)];
+    const at = (value: number, most: number): number => Math.min(most - 1, Math.max(0, Math.floor(value / FINE)));
+    const [startX, startY, goalX, goalY] = [at(from[0], columns), at(from[1], rows), at(to[0], columns), at(to[1], rows)];
+    const start = startY * columns + startX;
+    const near = this.parts ??= new Uint8Array(columns * rows);
+    if (near[start] === 0) this.fill(near, start, from, columns, rows);
+    const part = near[start]!;
+    if (near[goalY * columns + goalX] === part && this.free(...to)) return to;
+    let [best, least] = [from, far(from, to)];
+    /** Square rings around the goal, until no nearer spot can come. */
+    for (let ring = 0; ring < Math.max(columns, rows) && (ring - 1) * FINE < least; ring += 1) {
+      for (let y = Math.max(0, goalY - ring); y <= Math.min(rows - 1, goalY + ring); y += 1) {
+        const step = Math.abs(y - goalY) === ring ? 1 : Math.max(1, ring * 2);
+        for (let x = goalX - ring; x <= goalX + ring; x += step) {
+          if (x < 0 || x >= columns || near[y * columns + x] !== part) continue;
+          const spot: Point = [x * FINE + FINE / 2, y * FINE + FINE / 2];
+          const away = far(spot, to);
+          if (away < least) [best, least] = [spot, away];
+        }
+      }
+    }
+    return best;
+  }
+  /** Marks everything one can walk to from a cell with a number of its own. */
+  private fill(parts: Uint8Array, start: number, from: Point, columns: number, rows: number): void {
+    this.count = (this.count % 254) + 1;
+    const middle = (cell: number): Point => [(cell % columns) * FINE + FINE / 2, Math.floor(cell / columns) * FINE + FINE / 2];
+    parts[start] = this.count;
+    const waiting = [start];
+    while (waiting.length > 0) {
+      const cell = waiting.pop()!;
+      const [x, y] = [cell % columns, Math.floor(cell / columns)];
+      const here = cell === start ? from : middle(cell);
+      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]] as const) {
+        const next = ny * columns + nx;
+        if (nx < 0 || ny < 0 || nx >= columns || ny >= rows || parts[next] !== 0 || !this.clear(here, middle(next))) continue;
+        parts[next] = this.count;
+        waiting.push(next);
+      }
+    }
   }
 
   private search(from: Point, to: Point, size: number): readonly Point[] {
@@ -84,11 +130,16 @@ export class Ground {
     const cost = new Float64Array(columns * rows).fill(Infinity);
     const before = new Int32Array(columns * rows).fill(-1);
     const pile = new Pile();
+    const net = this.nets.get(size) ?? new Uint8Array(columns * rows);
+    this.nets.set(size, net);
+    const open = (cell: number): boolean => { if (net[cell] === 0) net[cell] = this.free(...middleOf(cell)) ? 2 : 1; return net[cell] === 2; };
     cost[start] = 0;
     pile.add(left(start), start);
     let [best, nearest] = [start, left(start)];
     for (let steps = 0; pile.size > 0 && steps < MOST_STEPS && nearest > 0; steps += 1) {
-      const cell = pile.take();
+      const [paid, cell] = pile.take();
+      /** A shorter way to this place was found after it was put on the pile. */
+      if (paid > cost[cell]! + left(cell) + 1e-9) continue;
       const [x, y] = [cell % columns, Math.floor(cell / columns)];
       for (let dy = -1; dy <= 1; dy += 1) for (let dx = -1; dx <= 1; dx += 1) {
         const [nx, ny] = [x + dx, y + dy];
@@ -96,8 +147,7 @@ export class Ground {
         const next = ny * columns + nx;
         const total = cost[cell]! + (dx && dy ? DIAGONAL : 1);
         if (total >= cost[next]!) continue;
-        const middle = middleOf(next);
-        if (!this.free(...middle) || !this.clear(cell === start ? from : middleOf(cell), middle)) continue;
+        if (!open(next) || !this.clear(cell === start ? from : middleOf(cell), middleOf(next))) continue;
         cost[next] = total;
         before[next] = cell;
         const rest = left(next);
