@@ -1,6 +1,7 @@
 // Open-sourced by BaoLT
 
-// Command execution handlers for each battle action type.
+// Command execution handlers for each battle action type. A pet whose foe has already fallen picks another one, as
+// the pet help of the original says; a character's plain blow is lost.
 package combat
 
 import (
@@ -86,6 +87,11 @@ func (tp *TurnProcessor) executeAttack(actor *Participant, cmd *BattleCommand) [
 		zap.String("target_id", cmd.TargetID))
 
 	target := tp.resolveTarget(actor, cmd.TargetID)
+	if target == nil && actor.EntityType == ParticipantTypePet {
+		if next := SelectReachableTarget(tp.battle, actor, getOppositeSide(actor.Side)); next != nil {
+			target = tp.resolveTarget(actor, next.ID)
+		}
+	}
 	if target == nil {
 		return []*BattleAction{
 			{

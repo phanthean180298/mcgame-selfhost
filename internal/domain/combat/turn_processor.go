@@ -86,6 +86,7 @@ type SkillInfo struct {
 	Support      bool
 	WhenAllyFell bool
 	OnlyPartner  bool
+	Close        bool
 }
 
 type SkillGetter interface {
@@ -178,10 +179,7 @@ func (tp *TurnProcessor) generatePetCommands() {
 			continue
 		}
 
-		target := SelectFrontlineTarget(tp.battle, SideEnemy)
-		if target == nil {
-			target = SelectRandomTarget(tp.battle, SideEnemy)
-		}
+		target := SelectReachableTarget(tp.battle, p, SideEnemy)
 		if target == nil {
 			tp.commands[p.ID] = &BattleCommand{
 				ActorID:    p.ID,

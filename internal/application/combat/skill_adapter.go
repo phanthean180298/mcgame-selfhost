@@ -106,6 +106,7 @@ func buildSkillInfoFromGamedata(tpl *gamedatamodels.SkillTemplate, buff *gamedat
 	return &combat.SkillInfo{
 		Template:     st,
 		CombatTarget: combatTarget(tpl),
+		Close:        int(tpl.Type) == gamedataTypeClose,
 		AreaType:     areaTypeOf(tpl),
 		AreaSize:     resolveAreaSize(int(tpl.TargetNum)),
 		Rule:         rule,

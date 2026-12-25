@@ -55,6 +55,14 @@ Nguồn: trang hướng dẫn chính thức năm 2010, http://mc.lezi.com/info.p
 - Pet gọi ra giữa trận đứng ở ô đối diện chủ (`FacingCell`), cả khi chủ đứng hàng trước.
 - Gateway `play` chưa có lệnh này.
 
+## Hàng trước, hàng sau
+
+- Nguồn: client gốc (`BattleCreatureView.as`: `checkAttackValid`, `behindSomeOne`, `checkSkillValid`; `Battle.as`: `isBehindSomeOne`). Ô 0-4 và 10-14 là hàng sau, người đứng trước ô p là ô p+5.
+- Người đứng sau một đồng đội còn sống không đánh thường và không dùng chiêu cận chiến (loại 1 trong bảng) được vào kẻ cũng đứng sau đồng đội còn sống. Pet cũng vậy. Chiêu loại khác, vật phẩm, bắt pet không bị xét.
+- Máy chủ (`internal/domain/combat/back_row.go`, `handlers/combat/reachable_orders.go`): từ chối lúc ra lệnh, báo một câu và vẫn chờ lệnh khác. Câu báo là của dự án vì không biết máy chủ gốc trả gì.
+- Lệnh tự động: đứng hàng sau thì chọn kẻ không bị che, đứng hàng trước thì chọn bất kỳ kẻ còn sống nào.
+- Mục tiêu đã gục trước lượt: pet tự chọn kẻ khác (chữ trong hướng dẫn pet của bản gốc), đòn thường của người vẫn mất.
+
 ## Công thức sát thương
 
 Không có công thức gốc trong client hay dữ liệu. Phần tự đặt ghi ở đầu `internal/domain/combat/damage.go`: thang phòng ngự, đòn liên kích 60%, đòn phản kích 50%, trần né 50%, trần bạo 50%, trần giảm sát thương 75%.
