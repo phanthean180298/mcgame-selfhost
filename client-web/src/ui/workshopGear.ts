@@ -70,7 +70,7 @@ export function gearPage(bench: Bench, narrow: boolean, openWings: () => void): 
     const places = Array.from({ length: HOLES }, (_, index) => {
       const [hole, inside, x, y] = [index + 1, all?.[index] ?? -1, GEMS_LEFT[index % 5]!, index < 5 ? 257 : 306];
       if (inside > 0) {
-        const one = bench.place(`Lỗ ${hole}`, sample(false, inside), x, y, () => { marked = marked === hole ? 0 : hole; draw(); });
+        const one = bench.place(`Lỗ ${hole}`, sample(false, inside), x, y, () => { if (bench.isPutting) return; marked = marked === hole ? 0 : hole; draw(); });
         one.classList.toggle("marked", marked === hole);
         return one;
       }

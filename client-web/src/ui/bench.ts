@@ -57,26 +57,51 @@ export function stepper(name: string, first: number, least: number, most: number
 
 export class Bench {
   busy = false;
+  /** While a thing from the bag at the side looks for its place, nothing is shown. */
+  private putting: { readonly thing: Owned; taken?: () => void } | undefined;
+  private readonly places: { readonly hold: HTMLElement; readonly full: boolean; press(from: HTMLElement): void }[] = [];
   constructor(readonly session: Session, readonly craft: Craft, readonly work: Workshop, readonly win: HTMLElement, readonly tell: (words: string) => void, private readonly redraw: () => void) {}
 
+  /** The places that are no longer shown are forgotten. */
+  forget(): void { this.places.splice(0, this.places.length, ...this.places.filter(({ hold }) => hold.isConnected)); }
   owned(id: number): Owned | undefined { return this.session.things.get(id); }
   closeTip = (): void => { tipOf(this.win, undefined); };
-  tip(words: HTMLElement, from?: Element | null): void { tipOf(this.win, words, from, this.closeTip); }
+  tip(words: HTMLElement, from?: Element | null): void { if (!this.putting) tipOf(this.win, words, from, this.closeTip); }
 
   /** A place of the original. The picture comes as soon as the item table is read. */
   place(name: string, thing: Owned | undefined, left: number, top: number, press?: (from: HTMLElement) => void): HTMLElement {
     const hold = at(make("div", "work-place"), left, top);
     const pressed = press && ((): void => press(hold));
+    if (press) this.places.push({ hold, full: thing !== undefined, press });
     const fill = (one: HTMLButtonElement, words: string): void => { one.ariaLabel = words; one.title = words; hold.replaceChildren(one); };
     fill(slot(undefined, pressed), `${name}: trống`);
     if (thing) see(thing).then(({ item }) => fill(slot(item, pressed), `${name}: ${item.name}`)).catch((error: unknown) => console.warn("An item could not be shown.", error));
     return hold;
   }
+  /** Puts a thing from the bag at the side into the first place that takes it, the empty ones first. */
+  put(thing: Owned): boolean {
+    const here = this.places.filter(({ hold }) => hold.isConnected);
+    const putting: { readonly thing: Owned; taken?: () => void } = { thing };
+    this.putting = putting;
+    try {
+      for (const { hold, press } of [...here.filter(({ full }) => !full), ...here.filter(({ full }) => full)]) if (!putting.taken) press(hold);
+    } finally { this.putting = undefined; }
+    this.closeTip();
+    putting.taken?.();
+    return putting.taken !== undefined;
+  }
+  get isPutting(): boolean { return this.putting !== undefined; }
   show(thing: Owned, from: HTMLElement, ...buttons: readonly HTMLElement[]): void {
+    if (this.putting) return;
     see(thing).then((seen) => this.tip(explain(seen, ...buttons), from)).catch((error: unknown) => console.warn("An item could not be shown.", error));
   }
   /** The things that fit, with their names. Choosing one closes the list. */
   pick(title: string, list: readonly Owned[], from: HTMLElement, choose: (thing: Owned | undefined) => void, chosen = false): void {
+    if (this.putting) {
+      const { thing } = this.putting;
+      if (list.some(({ id }) => id === thing.id)) this.putting.taken ??= () => choose(thing);
+      return;
+    }
     Promise.all(list.map(see)).then((all) => {
       const lines = all.map(({ thing, item }) => {
         const line = make("button", "plate pick", slot(item), make("span", "", make("b", "", item.name), make("small", "soft", [thing.place < 300 ? "Đang mặc" : "", thing.bound ? "Đã khóa" : ""].filter(Boolean).join(" · "))));

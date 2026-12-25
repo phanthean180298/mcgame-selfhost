@@ -274,7 +274,7 @@ Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ,
 - Nội dung đứng đúng chỗ, đúng cỡ như bản gốc; chỉ khung và font khác. Số đo lấy bằng `node tools/original/look.mjs EquiptFuncPanel WingFuncPanel LifeSkillPanel`. Các số trong mã tính từ góc cửa sổ gốc (cánh: từ góc trang), xem `Shape` trong `src/ui/workshopParts.ts`.
 - `workshopPanel.ts` (2 cửa sổ), `bench.ts` (ô, chữ co lại khi quá rộng, nút, ô Hướng dẫn, hỏi giữ kết quả), mỗi trang một file `workshop*.ts`. Sản xuất: `lifePanel.ts`.
 - Hướng dẫn giữ màu của bản gốc: dữ liệu ghi `{#FF0000|chữ}`, đóng gói lại bằng `node tools/pack/run.mjs gear`.
-- Khác bản gốc: bấm vào ô thì hiện danh sách để chọn (cho điện thoại); dòng "Cải tạo cánh" cuối danh sách Cải tạo, vì bản gốc chỉ mở cửa sổ cánh từ máy chủ; hình nền chìm chưa có; "Thăng cấp cánh" máy chủ chưa có.
+- Khác bản gốc: bấm vào ô thì hiện danh sách để chọn (cho điện thoại); dòng "Cải tạo cánh" cuối danh sách Cải tạo, vì bản gốc chỉ mở cửa sổ cánh từ máy chủ; món trong túi mở bên phải (`workshopBag.ts`) chỉ cần bấm, không cần kéo; "Cửa hàng" ở đó mở shop lớn; hình nền chìm chưa có; "Thăng cấp cánh" máy chủ chưa có.
 
 ## Nút của bản gốc chưa dùng được
 

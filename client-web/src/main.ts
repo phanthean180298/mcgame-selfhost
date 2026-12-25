@@ -97,7 +97,7 @@ signInForm(ui, async (user, pass, force) => {
     const auto = new AutoPanel(new Auto(session, scene, fight, place.tell), ui);
     host.addEventListener("pointerdown", () => { if (!fight.fighting) auto.held(); });
     ui.addEventListener("pointerdown", () => auto.touched());
-    const workshop = new WorkshopPanel(session, ui, place.tell);
+    const workshop = new WorkshopPanel(session, ui, place.tell, () => shop.toggleBig());
     const life = new LifePanel(session, ui, place.tell);
     const [farm, offline] = [new FarmPanel(session, ui, place.tell), new OfflinePanel(session, ui, place.tell)];
     showSideMenu(ui, { "Luyện": () => pets.train(), "Chế tạo": () => workshop.toggle(), "Sản xuất": () => life.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => auto.toggle() }, place.tell);

@@ -89,6 +89,14 @@ export function showWindow(ui: HTMLElement, element: HTMLElement): void {
   arrange();
   element.querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });
 }
+/** A part folds out of a window or back in. */
+export function widenWindow(element: HTMLElement, width: number): void {
+  const size = { ...sizes.get(element)!, width };
+  sizes.set(element, size);
+  element.style.width = `${width}px`;
+  if (open.has(element)) open.set(element, size);
+  arrange();
+}
 export function dropWindow(element: HTMLElement | undefined): void {
   if (!element) return;
   element.remove();
