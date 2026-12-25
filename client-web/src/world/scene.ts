@@ -174,6 +174,14 @@ export class Scene implements MapEvents {
   scatter(ids: readonly string[]): void { this.lines = without(this.lines, ids); }
   /** Somebody in a group goes where the leader goes. */
   get follows(): boolean { return followsIn(this.lines, this.session?.me ?? ""); }
+  /** The first one of a group decides where it goes. */
+  get leads(): boolean { return this.lines.some(([first]) => first === this.session?.me); }
+  get fighting(): boolean { return this.arena !== undefined; }
+  /** Stands still and forgets where the way was going. */
+  stay(): void {
+    this.goal = undefined;
+    if (this.me?.walking) this.halt(this.me);
+  }
   /** The next tap on another player is for a window, not for walking. */
   pick(done: ((id: string) => void) | undefined): void { this.picking = done; }
   distanceTo(id: string): number {

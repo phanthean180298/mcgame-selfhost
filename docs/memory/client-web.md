@@ -143,7 +143,11 @@ Một chức năng mới, ví dụ túi đồ, gồm `src/game/bag.ts` (lệnh v
 ## Bản đồ (25/12)
 
 - Bấm tên bản đồ ở góc phải để mở. `scene.overview` cho biết cỡ bản đồ, chỗ đứng, người và cổng; `src/ui/mapPanel.ts` vẽ. Bấm vào hình, chấm hoặc dòng tên thì nhân vật tự đi, qua `scene.travel()`.
-- Tab "Đi nơi khác" lấy từ `mapsAround()` trên `art/data/roads.json`. Từ Xuất Vân Thôn chỉ đi bộ được đến 5 bản đồ; các nơi khác cần NPC đưa đi.
+- Phan chọn kiểu "Cuộn giấy cũ" (25/12). Hai tab: "Khu vực" (`mapPanel.ts`: hình bản đồ đang đứng, dấu người, trùm, cổng) và "Thế giới" (`worldMap.ts`: hai tranh Đại Lục và Vùng Đất Xa).
+- `src/game/world.ts` giữ chỗ của từng nơi theo `WorldMap.as`, cấp theo `data_tbl_map.level`, và cách tính vé: Tiêu Diêu Phù còn hạn thì đi ngay không hỏi, sau đó tới phù thường, phù cao cấp, cuối cùng 3 vàng (cả nhóm 5), trừ vào loại vàng đang chọn. Thứ tự này theo máy chủ (`ConsumeItemByTemplateIDs`, `transport.go`).
+- "Dịch chuyển" gọi `useTransport`, trưởng nhóm có thêm "Cả nhóm" gọi `useTransportGroup`. "Đi bộ" chỉ hiện khi có đường (`wayTo`).
+- Trên "Khu vực" tên chỉ hiện khi đủ chỗ; tên còn lại hiện khi rê chuột, hoặc trong danh sách trên điện thoại dọc.
+- Tranh ở `~/Documents/mcgame-art/ban-do-ui/giao` (AVIF 129 và 136 KB, WebP cho máy không đọc được AVIF), chép vào `art/world/` bằng `node tools/pack/world.mjs`.
 - Chưa có: các nút quanh bản đồ nhỏ (8 hình làm nét đang chờ Phan duyệt), chọn kênh, giờ server.
 
 ## Hình không còn viền trống (25/12)
@@ -343,6 +347,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 - `src/game/stars.ts`, `src/game/starMap.ts`, `src/ui/starPage.ts` (tab của bảng nhân vật), `src/ui/starMapPanel.ts` (bản đồ 12 cung, kết quả trận), `src/ui/starRunPanel.ts` (tự động). Kết quả trận Tinh Cung nằm trong câu trả lời `battlePlayEnd`, không có `rewards`.
 - `src/game/energy.ts`, `src/ui/energyPanel.ts`: Năng Lượng Tự Nhiên. Máy chủ trả lời bằng tin (`onGetAstrologicData`, `onAstrologicStarsRefresh`, `onPickStar`), chỉ `lookFormula` trả lời trực tiếp. Kỷ lục của người khác luôn rỗng vì máy chủ không lưu, nên khung đó ghi công thức mình vừa hoàn thành.
 - Hình và số liệu: `pnpm pictures stars` ghi `art/stars/`, `art/data/stars.json`, `art/data/fairies.json`.
+
 ### Báo danh
 - `src/game/attendance.ts`, `src/ui/attendancePanel.ts`. Hình: `node tools/pack/events.mjs` ghi `art/events/`, chạy một lần trên máy mới. Lịch vẽ bằng HTML vì nền gốc có chữ Hán.
 - Chữ gốc ghi thưởng ngày cảm ơn theo tiền nạp, nhưng máy chủ tính theo vàng đã tiêu trong bảng này (ký bù, tăng tỉ lệ). Chữ mới nói đúng theo máy chủ.

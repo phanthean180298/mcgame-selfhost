@@ -1,21 +1,53 @@
 .hud .place button { min-height: 28px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; pointer-events: auto; }
 .hud .place button::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 2px 3px 8px; border: solid var(--words-title); border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.window.maps { width: min(860px, calc(100vw - 24px)); }
-.map-here { display: flex; gap: 10px; margin-top: 8px; height: 470px; max-height: calc(100dvh - 150px); }
-.map-here[hidden], .map-far[hidden] { display: none; }
-.map-small { --shape: 1.6; position: relative; flex: none; align-self: center; width: min(100% - 200px, 470px * var(--shape), (100dvh - 150px) * var(--shape)); border: 1.5px solid var(--slot-rim); border-radius: var(--r-box); overflow: hidden; cursor: pointer; }
+/* What the title, the tabs and the rims take from the height of the screen. */
+.window.maps { --rest: 140px; --high: calc(100dvh - var(--rest)); width: fit-content; max-width: calc(100vw - 16px); }
+.map-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.map-top .tabs { width: auto; }
+.map-top .tabs button { flex: none; min-height: 40px; padding: 0 14px; font-size: 14px; white-space: nowrap; }
+.map-checks { display: flex; gap: 16px; }
+.map-checks .tick { min-height: 40px; font-size: 14px; }
+.map-here { --shape: 1.5; }
+.map-small { position: relative; width: min(860px, 100vw - 60px, var(--high) * var(--shape)); overflow: hidden; border: 2px solid #0b3f4b; border-radius: var(--r-box); outline: 1.5px solid #5fd0cf; cursor: pointer; }
 .map-small img { display: block; width: 100%; height: 100%; }
-.map-spot { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 0; border: 0; background: radial-gradient(circle, var(--words-title) 0 4px, var(--words-edge) 4.5px 6px, transparent 6.5px); cursor: pointer; }
-.map-spot.gate { background: radial-gradient(circle, var(--good) 0 4px, var(--words-edge) 4.5px 6px, transparent 6.5px); }
-.map-me { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 3px solid #fff; border-radius: 50%; background: var(--close); box-shadow: 0 0 0 2px var(--words-edge); pointer-events: none; }
-.map-people { flex: 1; min-width: 0; }
-.map-people, .map-far { display: grid; align-content: start; gap: 5px; overflow: auto; }
-.map-far { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin-top: 8px; height: 470px; max-height: calc(100dvh - 150px); }
-.map-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: var(--touch); padding: 4px 10px; border: 1.5px solid var(--slot-rim); border-radius: var(--r-box); background: var(--well); color: var(--words); font: inherit; line-height: 1.2; text-align: left; cursor: pointer; }
-.map-line:hover { border-color: var(--panel-rim); }
+.map-people { display: none; }
+.world-scroll { width: min(935px, 100vw - 60px, var(--high) * 1.5); }
+/* Marks: a person, a boss, a gate. */
+.map-spot i, .map-line i { display: block; width: 24px; height: 24px; border: 2px solid #fff; border-radius: 50%; background: #1f8fa3 url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="white"><path d="M4 5h12v8H9l-3 3v-3H4z"/></svg>') center / 100%; box-shadow: 0 1px 2px rgb(0 0 0 / 0.5); }
+.map-spot.boss i, .map-line.boss i { background: #c03a2e url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="white"><path d="M4 5l3 3 3-5 3 5 3-3-1 10H5z"/></svg>') center / 100%; }
+.map-spot.exit i, .map-line.exit i { background: #4c9a3a url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="white"><path d="M5 16V9a5 5 0 0 1 10 0v7h-3V9.500a2 2 0 0 0-4 0V16z"/></svg>') center / 100%; }
+.map-spot { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 0; border: 0; background: none; color: #fff; font: 800 13px/1 "Nunito", sans-serif; cursor: pointer; }
+.map-spot b { position: absolute; left: 27px; top: 6px; white-space: nowrap; text-shadow: 0 0 2px #06222e, 0 0 3px #06222e, 0 1px 2px #06222e, 0 0 4px #06222e; }
+.map-spot.before b { left: auto; right: 27px; }
+.map-spot b.crowded { visibility: hidden; }
+.map-spot:hover, .map-spot:focus-visible { z-index: 1; }
+.map-here[data-hidden~="npc"] .map-spot:not(.exit), .map-here[data-hidden~="exit"] .map-spot.exit { display: none; }
+.map-me { position: absolute; z-index: 1; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 3px solid #fff; border-radius: 50%; background: #ffe14a; box-shadow: 0 0 0 2px var(--words-edge), 0 0 0 7px rgb(255 225 74 / 0.4); pointer-events: none; }
+.map-line { display: flex; align-items: center; gap: 9px; min-height: var(--touch); padding: 2px 10px; border: 1.5px solid var(--slot-rim); border-radius: var(--r-box); background: var(--well); color: var(--words); font: inherit; line-height: 1.2; text-align: left; cursor: pointer; }
+.map-line i { flex: none; }
+.map-line b { flex: 1; }
 .map-line small { flex: none; color: var(--words-soft); font-size: var(--t-small); }
+/* A phone held upright: the window fills the screen, names are also in a list, and the world is larger than its window. */
 @media (max-width: 620px) {
-  .map-here, .map-far { height: calc(100dvh - 190px); max-height: none; }
-  .map-here { flex-direction: column; }
-  .map-small { width: min(100%, 45dvh * var(--shape)); }
+  .window.maps { display: flex; flex-direction: column; width: calc(100vw - 8px); max-width: none; height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 0 10px 14px; }
+  .maps > header { flex: none; margin-bottom: 8px; }
+  .map-top { gap: 4px; }
+  .map-top .tabs button { padding: 0 9px; font-size: 13px; }
+  .map-checks { gap: 9px; }
+  .map-checks .tick { font-size: 13px; }
+  .map-here, .map-world { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+  .map-small { flex: none; align-self: center; width: min(100%, 42dvh * var(--shape)); }
+  .map-spot { font-size: 11px; }
+  .map-people { flex: 1; min-height: 0; display: grid; align-content: start; gap: 5px; overflow: auto; }
+  .world-scroll { flex: 1; min-height: 0; width: auto; }
+  .world-paper { width: max(100%, 890px, (100dvh - 210px) * 1.6); }
+  .world-spot.town { font-size: 13px; }
+  .map-world .world-card { position: static; flex: none; display: flex; justify-content: space-between; align-items: center; min-height: 64px; margin: 0 4px; }
+}
+/* A phone held sideways: the world stays large enough to press. */
+@media (max-height: 560px) and (min-width: 621px) {
+  .window.maps { --rest: 128px; padding-bottom: 12px; }
+  .maps .map-top { margin-bottom: 4px; }
+  .world-scroll { width: min(760px, 100vw - 60px); height: var(--high); }
+  .world-paper { width: 920px; }
 }

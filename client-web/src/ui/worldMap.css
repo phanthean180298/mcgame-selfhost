@@ -1,0 +1,30 @@
+/* The world on its old scroll. Wide screens show all of it; on a phone it is larger than its window and moves under the finger. */
+.map-world { position: relative; }
+.world-scroll { isolation: isolate; overflow: auto; border: 2px solid #0b3f4b; border-radius: var(--r-box); outline: 1.5px solid #5fd0cf; background: #1c8f97; scrollbar-width: none; overscroll-behavior: contain; }
+.world-paper { position: relative; aspect-ratio: 3 / 2; }
+.world-paper img { display: block; width: 100%; height: 100%; user-select: none; }
+.world-spot { position: absolute; width: 0; height: 0; padding: 0; border: 0; background: none; color: #fff; font: 800 12px/1 "Nunito", sans-serif; cursor: pointer; }
+/* The place to press is larger than the dot. */
+.world-spot i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; background: radial-gradient(circle, #ffd35c 0 3.5px, #fff 4px 5.5px, #5a3209 6px 7px, transparent 7.5px); }
+.world-spot b { position: absolute; white-space: nowrap; text-shadow: 0 0 2px #06222e, 0 0 3px #06222e, 0 1px 2px #06222e, 0 0 4px #06222e; }
+.world-spot.right b { left: 10px; top: -6px; }
+.world-spot.left b { right: 10px; top: -6px; }
+.world-spot.below b { left: 0; top: 9px; transform: translateX(-50%); }
+.world-spot:not(.town):hover b, .world-spot:not(.town)[aria-pressed="true"] b { color: #ffe98a; }
+.world-spot[aria-pressed="true"] i { background: radial-gradient(circle, #ff8a1f 0 4.5px, #fff 5px 7px, #5a3209 7.5px 8.5px, transparent 9px); }
+.world-spot.here i { background: radial-gradient(circle, #7de87a 0 4px, #fff 4.5px 6px, #0a4a1a 6.5px 7.5px, rgb(125 232 122 / 0.55) 8px 10.5px, transparent 11px); }
+.world-spot.here:not(.town) b { color: #b6ffac; }
+.world-spot.town { z-index: 1; color: #ffe98a; font-size: 14px; font-weight: 900; }
+.world-spot.town i { display: none; }
+.world-spot.town b { transform: translate(-50%, -2px); padding: 4px 9px; border: 1.5px solid #e0b25a; border-radius: 6px; background: rgb(74 42 12 / 0.88); text-shadow: none; }
+.world-spot.town.here b { border-color: #7de87a; color: #b6ffac; }
+.world-spot.town:hover b { background: rgb(112 66 20 / 0.94); }
+.world-spot.town[aria-pressed="true"] b { border-color: #fff3c4; background: linear-gradient(#ffd75a, #e09a12); color: #4a2a00; }
+.world-spot:focus-visible { outline: none; }
+.world-spot:focus-visible b { outline: 3px solid var(--words-btn); outline-offset: 1px; }
+.world-card { position: absolute; right: 12px; bottom: 12px; display: grid; gap: 8px; min-width: 190px; padding: 9px 12px; border: 2px solid var(--panel-rim); border-radius: 10px; background: linear-gradient(rgb(42 127 144 / 0.96), rgb(22 79 96 / 0.96)); box-shadow: 0 3px 10px rgb(0 0 0 / 0.4); }
+.world-card p { display: grid; }
+.world-card strong { color: var(--words-title); font-size: 17px; font-weight: 900; line-height: 1.25; }
+.world-card small { font-size: var(--t-small); }
+.world-card .row { display: flex; gap: 6px; }
+.world-card .btn { flex: 1; padding: 0 12px; white-space: nowrap; }
