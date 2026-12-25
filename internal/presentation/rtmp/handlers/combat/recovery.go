@@ -14,7 +14,7 @@ import (
 	"go.uber.org/zap"
 )
 
-const reviveItemID = 721
+var reviveItemIDs = []int{721, 1479}
 
 func (h *Handler) BBGoldRelive(*rtmp.RPCContext, []interface{}) (interface{}, error) {
 	return nil, pkgerrors.ErrMethodNotFound
@@ -45,7 +45,7 @@ func (h *Handler) ReliveUseItem(ctx *rtmp.RPCContext, _ []interface{}) (interfac
 		return map[string]interface{}{"success": true}, nil
 	}
 
-	used, err := h.itemService.ConsumeItemByTemplateID(ctx.Context, characterID, reviveItemID)
+	used, _, err := h.itemService.ConsumeItemByTemplateIDs(ctx.Context, characterID, reviveItemIDs)
 	if err != nil {
 		return nil, err
 	}

@@ -27,6 +27,7 @@ const (
 	seekMonthTemplateID     = 1482
 	trackTemplateID         = 1034
 	trackMonthTemplateID    = 1483
+	trackWeekTemplateID     = 2052
 	footleTemplateID        = 1405
 	antiFootleTemplateID    = 1406
 	festFoolTemplateID      = 2799
@@ -117,7 +118,7 @@ func (h *Handler) UseTrack(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		return nil, nil
 	}
 
-	consumedItem, templateID, err := h.consumePreferredItem(ctx, characterID, []int{trackTemplateID, trackMonthTemplateID})
+	consumedItem, templateID, err := h.consumePreferredItem(ctx, characterID, []int{trackTemplateID, trackMonthTemplateID, trackWeekTemplateID})
 	if err != nil {
 		return nil, err
 	}

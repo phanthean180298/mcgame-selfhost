@@ -229,6 +229,12 @@ func (s *Service) ConsumeItemByID(ctx context.Context, charID int64, itemID int6
 	if it == nil || it.CharacterID != charID {
 		return pkgerrors.ErrItemNotOwned
 	}
+	if it.IsTimeOver(time.Now()) {
+		return pkgerrors.ErrCannotUseItem
+	}
+	if it.IsTimed() {
+		return nil
+	}
 	it.StackCount--
 	if it.StackCount <= 0 {
 		return s.itemRepo.Delete(ctx, it.ID)
@@ -273,10 +279,20 @@ func (s *Service) ConsumeItemByTemplateIDs(ctx context.Context, charID int64, te
 		return nil, 0, err
 	}
 
+	now := time.Now()
 	byTemplate := make(map[int]*item.Item, len(items))
 	for _, it := range items {
+		if it.IsTimeOver(now) {
+			continue
+		}
 		if _, exists := byTemplate[it.TemplateID]; !exists {
 			byTemplate[it.TemplateID] = it
+		}
+	}
+
+	for _, templateID := range templateIDs {
+		if timed, ok := byTemplate[templateID]; ok && timed.IsTimed() {
+			return timed, templateID, nil
 		}
 	}
 

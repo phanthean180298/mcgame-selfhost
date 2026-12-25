@@ -16,7 +16,7 @@ const groupTransport: Special = { asks: "map", call: "useTransportGroup", words:
 
 const every = (special: Special, ...ids: readonly number[]): readonly (readonly [number, Special])[] => ids.map((id) => [id, special]);
 export const SPECIALS: ReadonlyMap<number, Special> = new Map([
-  ...every(seek, 1033, 1482), ...every(track, 1034, 1483), ...every(radar, 1397, 1484, 1615),
+  ...every(seek, 1033, 1482), ...every(track, 1034, 1483, 2052), ...every(radar, 1397, 1484, 1615),
   ...every(transport, 1036, 1363, 2946, 1515), ...every(groupTransport, 2947, 2948, 2949, 2950, 3722, 4942, 4941),
   ...every(byName("useFootle", TARGET), 1405), ...every(byName("useAntiFootle", TARGET), 1406), ...every(byName("useFestFootle", TARGET), 2799),
   ...every(byName("useHalloweenCard", TARGET), 3553), ...every(byName("useSnowBall", TARGET), 3590),

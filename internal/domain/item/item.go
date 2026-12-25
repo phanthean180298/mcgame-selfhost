@@ -87,7 +87,7 @@ func NewItem(charID int64, templateID int, itemType ItemType, slotType SlotType,
 		SlotIndex:   slotIndex,
 		StackCount:  1,
 		IsBound:     false,
-		Properties:  make(map[string]interface{}),
+		Properties:  timedProperties(templateID, itemType, now),
 		CreatedAt:   now,
 		UpdatedAt:   now,
 	}
