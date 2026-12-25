@@ -1,0 +1,2 @@
+.ghost-face { object-fit: contain; border-radius: calc(4 * var(--d)); background: rgb(0 0 0 / 35%); }
+.ghost-log, .ghost-rules { overflow-y: auto; margin: 0; box-sizing: border-box; font-size: calc(11.5 * var(--d)); line-height: 1.45; white-space: pre-line; padding: calc(4 * var(--d)) calc(6 * var(--d)); }

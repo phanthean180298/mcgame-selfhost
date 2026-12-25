@@ -3,6 +3,8 @@ import type { ObsidianData } from "../game/obsidian.ts";
 import type { HeartData } from "../game/hearts.ts";
 import type { StoneData } from "../game/petStones.ts";
 import type { ExplorerData } from "../game/explorer.ts";
+import type { FurnaceData } from "../game/furnace.ts";
+import type { TrialsData } from "../game/trials.ts";
 import type { KyLinhData } from "../game/kyLinh.ts";
 import type { SpiritData } from "../game/warSpirits.ts";
 import type { CrystalData } from "../game/crystals.ts";
@@ -77,6 +79,8 @@ export const stoneData = async (): Promise<StoneData> => (await read("petStones"
 export const explorerData = async (): Promise<ExplorerData> => (await read("explorer")) as ExplorerData;
 export const spiritData = async (): Promise<SpiritData> => (await read("warSpirits")) as SpiritData;
 export const kyLinhData = async (): Promise<KyLinhData> => (await read("kyLinh")) as KyLinhData;
+export const furnaceData = async (): Promise<FurnaceData> => (await read("furnace")) as FurnaceData;
+export const trialsData = async (): Promise<TrialsData> => (await read("trials")) as TrialsData;
 export const crystalData = async (): Promise<CrystalData> => (await read("crystals")) as CrystalData;
 export const extraTables = async (): Promise<ExtraTables> => (await read("tips/extras")) as ExtraTables;
 export const suitFacts = async (id: number): Promise<SuitFacts | undefined> => ((await read("tips/suits")) as Record<string, SuitFacts>)[id];

@@ -1,6 +1,6 @@
 /** The manor in the places of the original: sixteen plots on the land, tools below, friends at the right. A tool is taken in hand first, then every press on a plot uses it. */
 import "./farmPanel.css";
-import { PLACES, teamFor, teamOf } from "../game/petArena.ts";
+import { defenceTeam } from "./defenceTeam.ts";
 import type { PetTeamPanel } from "./petTeamPanel.ts";
 import * as farms from "../game/farm.ts";
 import type { Farm, FarmData, Friend, Mineral, Store } from "../game/farm.ts";
@@ -28,11 +28,6 @@ const LINES = 20;
 const FRIENDS_ON_PAGE = 10;
 const clock = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit" });
 
-const GUARDS = `Hướng dẫn thiết lập:
-1. Pet xuất chiến phải khóa
-2. Chọn pet tham chiến từ danh sách và đặt vào bảng cấu hình xuất chiến bên phải, tối đa 5 con, mỗi loại chỉ được xuất hiện một lần.
-3. Vị trí pet trong bảng chính là vị trí khi chiến đấu (từ trái sang phải tương ứng chiến trường từ dưới lên, đối thủ ngược lại).
-4. Việc canh giữ pet ở bản đồ này không ảnh hưởng hoạt động ở nơi khác.`;
 
 export class FarmPanel {
   private box: HTMLElement | undefined;
@@ -223,11 +218,7 @@ export class FarmPanel {
   }
   /** The same pets stand for their owner in a duel against a raider. */
   private setGuards(): void {
-    this.teams.open({
-      title: "Thiết lập pet", guide: GUARDS, yes: "Lưu thiết lập", done: "Đã lưu đội pet canh giữ.", open: PLACES,
-      load: async () => teamOf((await this.session.askFor("onGetPetConf", "getPetConf")).conf1),
-      save: async (team) => { await this.session.ask("petFightConf", teamFor(team), 1, false); },
-    });
+    this.teams.open(defenceTeam(this.session, false));
   }
   /** The friends at the right, with the tab that pushes them out of sight. */
   private side(): HTMLElement {

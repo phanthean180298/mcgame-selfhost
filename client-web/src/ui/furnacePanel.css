@@ -1,0 +1,4 @@
+.furnace .furnace-rules { overflow-y: auto; margin: 0; padding: calc(3 * var(--d)) calc(6 * var(--d)); box-sizing: border-box; font-size: calc(11 * var(--d)); line-height: 1.45; white-space: pre-line; }
+.soul-bar { position: relative; overflow: hidden; background: #000; }
+.soul-bar i { position: absolute; inset: 0; background: linear-gradient(#59d9c4, #1f8b7d); transform-origin: left; }
+.soul-bar b { position: relative; display: grid; place-items: center; height: 100%; font-weight: 600; font-size: calc(12 * var(--d)); text-shadow: 0 1px 2px #000; }

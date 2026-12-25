@@ -18,6 +18,9 @@ import { HeartPanel } from "./heartPanel.ts";
 import { PetStonePanel } from "./petStonePanel.ts";
 import { ExplorerPanel } from "./explorerPanel.ts";
 import { KyLinhPanel } from "./kyLinhPanel.ts";
+import { FurnacePanel } from "./furnacePanel.ts";
+import { GhostPanel } from "./ghostPanel.ts";
+import { TrialsPanel } from "./trialsPanel.ts";
 import { SpiritPanel } from "./spiritPanel.ts";
 import { MazeRun } from "./mazeRun.ts";
 import { soulWindows } from "./soulWindows.ts";
@@ -41,6 +44,9 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
   const explorer = new ExplorerPanel(session, ui, tell);
   const spirits = new SpiritPanel(session, ui, tell);
   const kyLinh = new KyLinhPanel(session, ui, tell, openShop);
+  const furnace = new FurnacePanel(session, ui, tell);
+  const ghosts = new GhostPanel(session, ui, tell);
+  const trials = new TrialsPanel(session, ui, tell);
   const crystals = new CrystalPanel(session, ui, tell);
   const maze = new Maze(session);
   const inside = new MazePanel(maze, session, ui, tell);
@@ -64,6 +70,9 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
     72: () => explorer.toggle(),
     61: () => spirits.toggle(),
     68: () => kyLinh.toggle(),
+    51: () => furnace.toggle(),
+    81: () => ghosts.toggle(),
+    43: () => trials.toggle(),
     66: () => crystals.toggle(),
     ...others,
     18: () => soulWindows(session, ui, tell).oracle(),
