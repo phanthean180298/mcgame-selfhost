@@ -329,7 +329,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 61 | C.hồn | `WarSpritePanel` | có | thread hover | chưa làm |
 | 57 | Hắc diệu | `HeiYaoShiPanel` | có gói heiyaoshi, chưa đối chiếu từng lệnh | thread hover | chưa làm |
 | 18 | Xủ quẻ | `PetSoulProductPanel` | có | thread thần thú | chưa làm |
-| 29 | Tiến hóa | `PetHandbook` | có | thread client | chưa làm |
+| 29 | Tiến hóa | `PetEvolutionPanel` | có | thread client | xong trang Tiến Hóa; sổ pet (`PetHandbook`) để mở mục chưa làm |
 | 35 | T.phú pet | `PetTalentPanel` | có | thread hover | đang làm |
 | 58 | Hồn pet | `PRSPanel` | có | thread thần thú | chưa làm |
 | 71 | Linh thạch | `PetStonePanel` | có | thread thần thú | chưa làm |
