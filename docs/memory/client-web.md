@@ -307,29 +307,29 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 14 | Thẻ bài | `CardGamePanel` | có | thread kiểm tra trang bị | chưa làm |
 | 79 | Tiêu trừ | `XiaochudasaiPanel` | có | thread kiểm tra trang bị | chưa làm |
 | 80 | Khóa học | `texunkecheng` | có | thread kiểm tra trang bị | chưa làm |
-| 81 | Ảo ma | `XiulianshiPanel` | có | trống | chưa làm |
-| 59 | Bí cảnh | `SecretTreasureHuntPanel` | có | trống | chưa làm |
-| 63 | Đại tiệc | `AnniversaryPanel` | có | trống | chưa làm |
-| 25 | Lễ hội | `SmallGamePanel` | chỉ là danh sách trò chơi, xem từng trò | trống | chưa làm |
+| 81 | Ảo ma | `XiulianshiPanel` | có | thread kiểm tra chế tạo | chưa làm |
+| 59 | Bí cảnh | `SecretTreasureHuntPanel` | có | thread kiểm tra chế tạo | chưa làm |
+| 63 | Đại tiệc | `AnniversaryPanel` | có | thread kiểm tra chế tạo | chưa làm |
+| 25 | Lễ hội | `SmallGamePanel` | chỉ là danh sách trò chơi, xem từng trò | thread kiểm tra chế tạo | chưa làm |
 | 19 | Shop VIP | `VipShopPanel` | có | thread kiểm tra chế tạo | đang làm |
-| 51 | Lò luyện | `MysteryFurnace` | có | trống | chưa làm |
-| 26 | Ấn chương | `MedalPanel` | có | trống | chưa làm |
-| 72 | H.chương | `ExplorerMedalPanel` | có | trống | chưa làm |
-| 39 | Ấn thạch | `StoneSealPanel` | có | trống | chưa làm |
-| 64 | Ma tâm | `MonsterHeartPanel` | có | trống | chưa làm |
-| 66 | Pha lê | `MagicCrystalPanel` | có | trống | chưa làm |
-| 68 | Cầu hồn | `QiLingPanel` | có | trống | chưa làm |
-| 82 | Bảng khắc | `Moyintuce` | có | trống | chưa làm |
-| 61 | C.hồn | `WarSpritePanel` | có | trống | chưa làm |
-| 57 | Hắc diệu | `HeiYaoShiPanel` | có gói heiyaoshi, chưa đối chiếu từng lệnh | trống | chưa làm |
-| 18 | Xủ quẻ | `PetSoulProductPanel` | có | trống | chưa làm |
-| 29 | Tiến hóa | `PetHandbook` | có | trống | chưa làm |
-| 35 | T.phú pet | `PetTalentPanel` | có | trống | chưa làm |
-| 58 | Hồn pet | `PRSPanel` | có | trống | chưa làm |
-| 71 | Linh thạch | `PetStonePanel` | có | trống | chưa làm |
-| 75 | Điêu khắc | `PetPVESystem` | có | trống | chưa làm |
-| 43 | R.luyện | `TrialsPassMainPanel` | gần đủ, thiếu `trialsTimerAward` | trống | chưa làm |
-| 48 | Phụ bản | `AutoTaskPanel` | gần đủ, thiếu `autoTaskSweepSure`, `autoTaskSweepCancel` | trống | chưa làm |
+| 51 | Lò luyện | `MysteryFurnace` | có | thread hover | chưa làm |
+| 26 | Ấn chương | `MedalPanel` | có | thread hover | đang làm |
+| 72 | H.chương | `ExplorerMedalPanel` | có | thread hover | chưa làm |
+| 39 | Ấn thạch | `StoneSealPanel` | có | thread hover | chưa làm |
+| 64 | Ma tâm | `MonsterHeartPanel` | có | thread hover | chưa làm |
+| 66 | Pha lê | `MagicCrystalPanel` | có | thread hover | chưa làm |
+| 68 | Cầu hồn | `QiLingPanel` | có | thread hover | chưa làm |
+| 82 | Bảng khắc | `Moyintuce` | có | thread hover | chưa làm |
+| 61 | C.hồn | `WarSpritePanel` | có | thread hover | chưa làm |
+| 57 | Hắc diệu | `HeiYaoShiPanel` | có gói heiyaoshi, chưa đối chiếu từng lệnh | thread hover | chưa làm |
+| 18 | Xủ quẻ | `PetSoulProductPanel` | có | thread thần thú | chưa làm |
+| 29 | Tiến hóa | `PetHandbook` | có | thread client | chưa làm |
+| 35 | T.phú pet | `PetTalentPanel` | có | thread hover | đang làm |
+| 58 | Hồn pet | `PRSPanel` | có | thread thần thú | chưa làm |
+| 71 | Linh thạch | `PetStonePanel` | có | thread thần thú | chưa làm |
+| 75 | Điêu khắc | `PetPVESystem` | có | thread thần thú | chưa làm |
+| 43 | R.luyện | `TrialsPassMainPanel` | gần đủ, thiếu `trialsTimerAward` | thread kiểm tra chế tạo | chưa làm |
+| 48 | Phụ bản | `AutoTaskPanel` | gần đủ, thiếu `autoTaskSweepSure`, `autoTaskSweepCancel` | thread kiểm tra chế tạo | chưa làm |
 | 9 | Sự kiện mới | `NewServerActPanel` | thiếu `getActAwardInfo`, `takeActRankAward`, `takeSectionAward` | thread kiểm tra chế tạo | chờ phần máy chủ |
 | 56 | Lợi tức mua sắm | `MonthWelfarePanel` | chỉ trả bảng rỗng; thiếu `getMonthWelfareZK`, `playMonthWelfareTurnTableOne`, `playMonthWelfareTurnTableAll` | trống | chờ phần máy chủ |
 | -1 | Phúc lợi | `WelfarePanel` | chỉ trả bảng rỗng; thiếu `getMonthlyWelfare`, `gainMonthlyWelfare`, `buyManagePlan`, `takeManagePlanAward`. Bản gốc là sự kiện Tết 2017 | thread kiểm tra chế tạo | chờ phần máy chủ |
