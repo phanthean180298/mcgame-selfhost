@@ -182,6 +182,16 @@ Tài khoản ChatGPT trong Codex tạo được ảnh. 9 ảnh: A Vũ 3, Nấm X
 - **Độ nét bản đồ:** ảnh ra 1536 × 1024 cho vùng 1440 × 960, tức chỉ ngang cỡ gốc. Muốn gấp đôi phải vẽ theo ô hoặc phóng thêm.
 - **Chưa thử:** mặt sau, các tư thế khác, chuyển động, đổi màu theo mã, dung lượng.
 
+## Kết quả lượt 2 (25/12/2026, chờ Phan duyệt)
+
+Phan chọn mẫu 1. Thêm 12 ảnh: Nấm Xanh đủ 20 hình, A Vũ đủ 3 hình, cả nền Đông Xuất Vân. Chưa vào game.
+
+- **Tư thế:** một ảnh chứa cả bảng 10 tư thế giữ mặt và màu đồng nhất hơn vẽ từng hình. Khớp khung gốc, co giãn dưới 10%.
+- **Màu:** 5 màu nấm trong game đều ra từ một bộ hình, xoay màu như bản gốc.
+- **Bản đồ:** 9 ô chồng mép, ghép ra 3840 × 2560, gấp 1,6 lần gốc. Vùng đi được khớp bằng mắt trên cả bản đồ.
+- **Dung lượng:** nền máy tính 2,07 MB (gốc 0,73), điện thoại 0,89 MB (gốc 0,73). Nấm bản máy tính 100 KB (đang dùng 149).
+- **Còn lại:** hai cảnh thử là cảnh dựng, chưa chạy trong client-web.
+
 ## Claude vẫn tự làm
 
 - Làm nét bản đồ, icon, vật nhỏ.
