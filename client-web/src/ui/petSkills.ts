@@ -5,7 +5,7 @@ import { lying, Places } from "../game/items.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
 import { askIn, attempt, secondPassword } from "./ask.ts";
-import { number, petSkillWords, skillRow, type SkillRow } from "./data.ts";
+import { number, skillRow, type SkillRow } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { choose as chooseIn, type FightChoice } from "./forFight.ts";
 import { button } from "./frame.ts";
@@ -16,7 +16,6 @@ import type { Explain } from "./petGear.ts";
 import { explain, see } from "./itemView.ts";
 import { twice } from "./twice.ts";
 
-const PASSIVE = 2;
 /** The original shows five places at a time, each 42 dots high. */
 const [ON_PAGE, STEP] = [5, 42];
 const PAGES = ["Kỹ năng 1", "Kỹ năng 2", "Kỹ năng 3"];
@@ -94,15 +93,15 @@ export class PetSkills {
     return id === CLOSED ? [this.closed(pet, place)] : this.books(pet);
   }
   private async learned(pet: Pet, place: number, id: number): Promise<HTMLElement> {
-    const [row, words] = await Promise.all([skillRow(id), petSkillWords(id)]);
+    const about = await skillTip(id, true);
     const clear = button("Xóa chiêu", "plain", () => {
       const word = secondPassword();
       askIn(box, "Xóa", [make("p", "", "Xóa hẳn chiêu này? Cần 1 Thuốc Tẩy Kỹ Năng Pet và mật khẩu cấp 2."), word], () => this.draw(this.pet),
         () => void attempt(this.session, this.tell, this.session.clearPetSkill(idOf(pet), place, word.value), "Chưa xóa được chiêu này."));
     });
     const bound = numberOf(pet, "binded") > 0;
-    const box = make("section", "well about-item", make("h3", "", row?.[0] ?? `Chiêu ${id}`), make("p", "soft", row?.[2] === PASSIVE ? "Bị động, luôn có tác dụng" : `Chủ động · Cần ${number.format(row?.[4] ?? 0)} MP`),
-      ...(words ? [make("p", "", words)] : []), make("div", "row", bound ? clear : make("p", "soft", "Khóa pet rồi mới xóa được chiêu.")));
+    /** The words of the original stand first, with the numbers of the lasting effect. */
+    const box = make("section", "well about-item", ...(about ? about.children : [make("h3", "", `Chiêu ${id}`)]), make("div", "row", bound ? clear : make("p", "soft", "Khóa pet rồi mới xóa được chiêu.")));
     return box;
   }
   private closed(pet: Pet, place: number): HTMLElement {
