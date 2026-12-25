@@ -194,8 +194,19 @@ export class Arena extends Container {
       case Act.defended: void view.runTo(...aside(), FAST); return Promise.resolve();
       case Act.relive: view.gone = false; view.visible = true; void view.play(Act.stand); return view.fade(0.4, 1, FADE);
       case Act.summoned: return view.fade(0, 1, FADE);
+      case Act.position: return this.swap(view, other);
       default: return Promise.resolve();
     }
+  }
+  /** Master and pet trade places. Everything the server says later names the new ones. */
+  private async swap(one: FighterView, two: FighterView | undefined): Promise<void> {
+    if (!two || two === one) return;
+    const [first, second] = [{ place: one.fighter.place, home: one.home }, { place: two.fighter.place, home: two.home }];
+    one.settle(second.place, second.home);
+    two.settle(first.place, first.home);
+    this.fighters.set(second.place, one).set(first.place, two);
+    await Promise.all([one, two].map((view) => view.runTo(...view.home, FAST)));
+    for (const view of [one, two]) view.dir = this.homeDir(view.fighter.place);
   }
   private async approach(view: FighterView, other: FighterView | undefined, speed: number): Promise<void> {
     if (!other || other === view) return;

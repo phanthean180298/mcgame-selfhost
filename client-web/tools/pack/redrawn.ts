@@ -11,7 +11,7 @@ import type { Packed } from "../../src/world/sheet.ts";
 const ART = dirname(SHARP);
 const KEPT = join(ART, "ban-cu");
 const LIST = "redrawn.json";
-const FIGURES = ["thu-ai/dong-goi", "dxv-con-lai/dong-goi"].map((folder) => join(ART, folder));
+const FIGURES = ["thu-ai/dong-goi", "dxv-con-lai/dong-goi", "dxv-con-lai/dung-lai/dong-goi"].map((folder) => join(ART, folder));
 const GROUNDS = [{ map: 2, from: join(ART, "thu-ai/ban-do"), item: "item/SITEM_TREE_" }] as const;
 const [DESK, PHONE] = ["may-tinh", "dien-thoai"];
 /** Dots of the redrawn covers for each step on the map. */

@@ -38,7 +38,7 @@ export class FighterView extends Actor {
   sp: number;
   gone = false;
 
-  constructor(readonly fighter: About, readonly home: readonly [number, number], dir: number, private readonly stateIcon: (id: string) => string | undefined) {
+  constructor(public fighter: About, public home: readonly [number, number], dir: number, private readonly stateIcon: (id: string) => string | undefined) {
     super({ id: fighter.id, name: `${fighter.name} (${fighter.level})`, look: fighter.look, x: home[0], y: home[1], dir, hue: fighter.hue, ...(fighter.kind === "creature" ? { creature: fighter.id } : {}) });
     [this.hp, this.mp, this.sp] = [fighter.hp, fighter.mp, fighter.sp];
     const [lifeBar, life] = bar(0xe8423a, 0);
@@ -52,6 +52,11 @@ export class FighterView extends Actor {
     this.fill();
   }
 
+  /** Belongs to another place from now on, and walks there with the next step home. */
+  settle(place: number, home: readonly [number, number]): void {
+    this.fighter = { ...this.fighter, place };
+    this.home = home;
+  }
   get stateIds(): readonly string[] { return [...this.states.keys()]; }
   get alive(): boolean { return this.hp > 0 && !this.gone; }
   set marked(on: boolean) { this.ring.visible = on; }

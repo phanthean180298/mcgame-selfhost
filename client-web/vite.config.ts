@@ -1,5 +1,5 @@
 /** Dev and preview both run on this computer only. Generated files live outside the project, see folders.ts. */
-import { mkdirSync, symlinkSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
@@ -17,14 +17,24 @@ function bridgeBoth(): Plugin {
 }
 
 /** The packed version shows the same prepared pictures without a second copy on the disk. */
-const linkPictures = (): Plugin => ({ name: "link-pictures", apply: "build", closeBundle: () => symlinkSync(join(PICTURES, "art"), join(BUILT, "art")) });
+const linkPictures = (): Plugin => ({ name: "link-pictures", apply: "build", closeBundle: () => { if (!existsSync(join(BUILT, "art"))) symlinkSync(join(PICTURES, "art"), join(BUILT, "art")); } });
+
+const DAY = 24 * 60 * 60 * 1000;
+/** A page that is still open asks for the files of its own build, so those stay for a day after a newer one. */
+const dropOldFiles = (): Plugin => ({
+  name: "drop-old-files", apply: "build",
+  writeBundle: (_, bundle) => {
+    const assets = join(BUILT, "assets");
+    for (const file of readdirSync(assets)) if (!(`assets/${file}` in bundle) && Date.now() - statSync(join(assets, file)).mtimeMs > DAY) rmSync(join(assets, file));
+  },
+});
 
 export default defineConfig({
   appType: "mpa",
   cacheDir: CACHE,
   publicDir: PICTURES,
-  build: { outDir: BUILT, emptyOutDir: true, copyPublicDir: false },
+  build: { outDir: BUILT, emptyOutDir: false, copyPublicDir: false },
   server: { host: "127.0.0.1", port: 5190, strictPort: true, fs: { allow: [pathOf("."), pathOf("../client-demo/fonts"), PICTURES, CACHE] } },
   preview: { host: "127.0.0.1", port: 5191, strictPort: true },
-  plugins: [bridgeBoth(), linkPictures()],
+  plugins: [bridgeBoth(), linkPictures(), dropOldFiles()],
 });

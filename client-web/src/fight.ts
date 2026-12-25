@@ -138,7 +138,10 @@ export class Fight implements FightEvents {
   }
   private command(name: Command): void {
     if (name === "skill") return this.offerSkills();
-    if (name === "position") return this.tell("Đổi vị trí chưa có trong bản mới.");
+    if (name === "position") {
+      if (!this.mine("pet")) return this.tell("Cần có pet trong trận để đổi vị trí.");
+      return this.order({ tid: NOBODY, action: Action.position, id: NOBODY, level: NOBODY });
+    }
     this.plain(name);
   }
   private offerSkills(): void {
