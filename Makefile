@@ -1,6 +1,6 @@
 # MCGame Server Makefile
 
-.PHONY: loadtest-up loadtest-down all protocol build check test test-verbose test-coverage test-race clean run help game
+.PHONY: client loadtest-up loadtest-down all protocol build check test test-verbose test-coverage test-race clean run help game
 
 # Go parameters
 GOCMD=go
@@ -102,6 +102,15 @@ run: build ## Build and run the application on the host against the compose data
 run-dev: ## Run in development mode with hot reload (requires air)
 	air
 
+CLIENT_URL=http://127.0.0.1:5191
+CLIENT_FILES=$(HOME)/Library/Caches/mcgame-client-web
+client: ## The game in the browser (client-web), against the running stack: make client
+	@[ -d client-web/node_modules ] || (cd client-web && pnpm install)
+	@[ -d "$(CLIENT_FILES)/public/art" ] || (cd client-web && pnpm pictures)
+	@[ -f "$(CLIENT_FILES)/dist/index.html" ] || (cd client-web && pnpm build)
+	@curl -s -o /dev/null $(CLIENT_URL) || (cd client-web && nohup ./node_modules/.bin/vite preview >"$(CLIENT_FILES)/preview.log" 2>&1 &)
+	@echo "Open $(CLIENT_URL) (after a change: cd client-web && pnpm build)"
+
 ## Stack: one compose file (docker/docker-compose.yml) for dev and prod
 # Usage: make game <setup|up|db|down|reset|owner|backup|verify|restore|pitr-verify|pitr-restore>
 #   setup   docker/.env from .env.example with fresh secrets (Google sign-in values carried over);
@@ -162,5 +171,6 @@ help: ## Show this help message
 	@echo "  make test-coverage  # Run tests with coverage"
 	@echo "  make game setup     # docker/.env with fresh secrets"
 	@echo "  make game up        # Start the stack (database, migrations, every service)"
+	@echo "  make client         # The game in the browser at http://127.0.0.1:5191"
 	@echo "  make game down      # Stop the stack"
 	@echo "  make game reset     # Database back to migrations + seeds"

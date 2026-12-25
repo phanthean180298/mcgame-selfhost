@@ -1,4 +1,4 @@
-import "../../client-demo/fonts/nunito.css";
+import "../fonts/nunito.css";
 import "./ui/style.css";
 import { showHeroes } from "./ui/heroes.ts";
 import { EventBar } from "./ui/eventBar.ts";

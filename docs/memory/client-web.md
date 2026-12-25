@@ -2,6 +2,15 @@
 
 Bắt đầu ngày 25/12/2026 theo yêu cầu của Phan: làm theo cách của mafapthuat, bằng mã nguồn của mình và hình của game mình.
 
+## Client chính (25/12/2026)
+
+Phan nhắn 16:11: "Client này đã oke nên apply vào luồng gốc đi".
+
+- Mở game: `make game up`, rồi `make client`, vào http://127.0.0.1:5191.
+- http://127.0.0.1:5174 tự chuyển sang 5191. Xem chương trình gốc: http://127.0.0.1:5174/?goc. Quay lại hẳn như cũ: bỏ `toMainClient()` trong `client-demo/vite.config.ts`.
+- `client-web/` có cầu nối và phông chữ riêng (`tools/bridge/`, `fonts/`), nên dựng và chạy không cần `client-demo/`. Công cụ đóng gói hình vẫn cần `client-demo/`.
+- Chưa nằm trong file compose: hình đóng gói từ bản gốc chỉ có trên máy này, không đưa vào git.
+
 ## Trạng thái
 
 - Đã viết: kết nối, đăng nhập, tự chọn kênh, chọn nhân vật, bản đồ, đi lại, cổng chuyển bản đồ, người chơi khác và NPC.

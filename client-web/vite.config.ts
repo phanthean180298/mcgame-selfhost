@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, rmSync, statSync, symlinkSync } fro
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
-import { bridge } from "../client-demo/tools/bridge/plugin.ts";
+import { bridge } from "./tools/bridge/plugin.ts";
 import { BUILT, CACHE, PICTURES } from "./folders.ts";
 
 const pathOf = (relative: string): string => fileURLToPath(new URL(relative, import.meta.url));
@@ -34,7 +34,7 @@ export default defineConfig({
   cacheDir: CACHE,
   publicDir: PICTURES,
   build: { outDir: BUILT, emptyOutDir: false, copyPublicDir: false },
-  server: { host: "127.0.0.1", port: 5190, strictPort: true, fs: { allow: [pathOf("."), pathOf("../client-demo/fonts"), PICTURES, CACHE] } },
+  server: { host: "127.0.0.1", port: 5190, strictPort: true, fs: { allow: [pathOf("."), PICTURES, CACHE] } },
   preview: { host: "127.0.0.1", port: 5191, strictPort: true },
   plugins: [bridgeBoth(), linkPictures(), dropOldFiles()],
 });

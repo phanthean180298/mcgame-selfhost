@@ -17,7 +17,7 @@ It runs as a monolith by default. It can also run as a `main` server (auth + reg
 - GNU Make on macOS and Linux (on Windows use the Go tool below)
 - [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started), used to apply the migrations to the compose database
 - To build and test the server on the host: Go 1.26
-- To open the client: the Flash Player projector in [`docs/flashplayer/`](./docs/flashplayer/) (Windows or macOS)
+- To open the client: Node.js with [pnpm](https://pnpm.io), and a current browser. The old Flash client needs the projector in [`docs/flashplayer/`](./docs/flashplayer/) (Windows or macOS)
 
 #### Windows: no `make` needed
 
@@ -61,7 +61,18 @@ The first `up` builds the images, so it takes a few minutes. The stack is define
 
 ### Play the game
 
-The client is a Flash SWF, so it needs a Flash runtime. The repository ships the standalone **Flash Player 32 debug projector** in [`docs/flashplayer/`](./docs/flashplayer/):
+The main client is [`client-web/`](./client-web/), which runs in any current browser. It talks to the RTMP edge of the running stack:
+
+```bash
+make game up
+make client
+```
+
+Then open <http://127.0.0.1:5191>. The first run packs the pictures from `frontend/` and builds the client; packing also uses tools in `client-demo/`, which are kept on the owner's machine only. After a change in the client run `pnpm build` in `client-web/`.
+
+#### The old Flash client
+
+The original client is a Flash SWF, so it needs a Flash runtime. The repository ships the standalone **Flash Player 32 debug projector** in [`docs/flashplayer/`](./docs/flashplayer/):
 
 | OS      | File                                                                          |
 |---------|-------------------------------------------------------------------------------|
