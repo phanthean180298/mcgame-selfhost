@@ -1,4 +1,4 @@
-/** The lotus lake where the chosen character stands. All movement is done by CSS with transform and opacity, and stops for players who ask for less motion. */
+/** The bronze drum on the river where the chosen character stands. All movement is done by CSS with transform and opacity, and stops for players who ask for less motion. */
 import { make } from "../dom.ts";
 import "./choice.css";
 import tallAvif from "./stage-tall.avif";
@@ -7,7 +7,7 @@ import wideAvif from "./stage.avif";
 import wideWebp from "./stage.webp";
 
 const TALL = "(max-aspect-ratio: 4/5)";
-const [PETALS, GLINTS] = [9, 8];
+const [EMBERS, GLINTS] = [14, 6];
 
 function painting(): HTMLPictureElement {
   const source = (srcset: string, type: string, media = ""): HTMLSourceElement => Object.assign(make("source"), { srcset, type, media });
@@ -32,7 +32,7 @@ export class Stage {
   private readonly body = make("div", "stage-body");
   readonly view = make("div", "stage",
     make("div", "stage-scene", painting(), make("div", "stage-mist"), ...many(GLINTS, "stage-glint"), make("div", "stage-ring"), this.body),
-    ...many(PETALS, "stage-petal"));
+    ...many(EMBERS, "stage-ember"));
   private shown = "";
 
   constructor() { this.view.ariaHidden = "true"; }

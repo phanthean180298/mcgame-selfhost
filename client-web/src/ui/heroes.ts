@@ -1,4 +1,4 @@
-/** The choice of a character: the chosen one stands large on the lake, the others and the free places are in the list. */
+/** The choice of a character: the chosen one stands large on the bronze drum, the others and the free places are in the list. */
 import { bodyOf, classOf, nameProblem, refusalOf } from "../game/classes.ts";
 import type { Hero, Session } from "../game/session.ts";
 import { portraitOf } from "../world/look.ts";
