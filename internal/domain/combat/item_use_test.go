@@ -11,9 +11,11 @@ import (
 type bagStub struct {
 	effect *SkillInfo
 	taken  int
+	owner  int64
 }
 
-func (b *bagStub) PrepareItem(string, int) *ItemUse {
+func (b *bagStub) PrepareItem(owner int64, _ int) *ItemUse {
+	b.owner = owner
 	return &ItemUse{Effect: b.effect, Take: func() bool { b.taken++; return true }}
 }
 
@@ -115,5 +117,15 @@ func TestItemTurnsLifeAndManaIntoEachOther(t *testing.T) {
 	tp.executeItem(fighters["owner"], &BattleCommand{TargetID: "11"})
 	if mate := fighters["mate"]; mate.CurrentHP != 102 || mate.CurrentMP != 18 {
 		t.Fatalf("HP %d MP %d", mate.CurrentHP, mate.CurrentMP)
+	}
+}
+
+func TestItemComesFromTheBagOfTheMaster(t *testing.T) {
+	for actor, want := range map[string]int64{"owner": 1, "mate": 2, "pet": 1} {
+		tp, bag, fighters := itemFight(medicine(SkillRule{FixedHP: 50}, TargetTeam))
+		tp.executeItem(fighters[actor], &BattleCommand{TargetID: "-1", ItemSlot: 77})
+		if bag.owner != want {
+			t.Errorf("%s: bag of %d, want %d", actor, bag.owner, want)
+		}
 	}
 }

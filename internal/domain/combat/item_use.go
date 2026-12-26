@@ -3,6 +3,7 @@
 // enemy chosen, it works on the user, or on the user's master when it is made for players only. An
 // item that raises the dead needs a fallen target, every other one a living target. It is taken
 // from the bag only when there is such a target; otherwise the turn is lost and the item stays.
+// A pet uses the items in the bag of its master.
 package combat
 
 import "go.uber.org/zap"
@@ -10,6 +11,16 @@ import "go.uber.org/zap"
 type ItemUse struct {
 	Effect *SkillInfo
 	Take   func() bool
+}
+
+func (p *Participant) bagOwner() int64 {
+	switch p.EntityType {
+	case ParticipantTypePet:
+		return p.OwnerID
+	case ParticipantTypeCharacter:
+		return p.EntityID
+	}
+	return 0
 }
 
 func (tp *TurnProcessor) executeItem(actor *Participant, cmd *BattleCommand) []*BattleAction {
@@ -25,7 +36,7 @@ func (tp *TurnProcessor) executeItem(actor *Participant, cmd *BattleCommand) []*
 	if tp.itemHandler == nil {
 		return refused
 	}
-	use := tp.itemHandler.PrepareItem(actor.ID, cmd.ItemSlot)
+	use := tp.itemHandler.PrepareItem(actor.bagOwner(), cmd.ItemSlot)
 	if use == nil || use.Effect == nil {
 		return refused
 	}

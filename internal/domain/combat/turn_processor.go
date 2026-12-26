@@ -95,7 +95,7 @@ type SkillGetter interface {
 }
 
 type ItemHandler interface {
-	PrepareItem(actorID string, itemID int) *ItemUse
+	PrepareItem(ownerID int64, itemID int) *ItemUse
 }
 
 func NewTurnProcessor(battle *Battle, skillGetter SkillGetter) *TurnProcessor {

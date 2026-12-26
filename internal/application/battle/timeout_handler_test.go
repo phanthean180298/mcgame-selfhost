@@ -123,7 +123,7 @@ func TestTimeoutHandler_UsesExistingPendingCommandsWhenNoActorsAreMissing(t *tes
 
 type usedItems struct{ taken int }
 
-func (u *usedItems) PrepareItem(string, int) *combat.ItemUse {
+func (u *usedItems) PrepareItem(int64, int) *combat.ItemUse {
 	return &combat.ItemUse{
 		Effect: &combat.SkillInfo{
 			Template: &skill.SkillTemplate{SkillType: skill.SkillTypeHeal}, CombatTarget: combat.TargetTeam,

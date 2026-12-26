@@ -6,7 +6,6 @@ package combat
 
 import (
 	"context"
-	"strconv"
 
 	appchar "mcgame-server/internal/application/character"
 	appcombat "mcgame-server/internal/application/combat"
@@ -41,11 +40,9 @@ func newBattleItemHandler(
 	}
 }
 
-func (h *battleItemHandler) PrepareItem(actorID string, itemID int) *combatdomain.ItemUse {
-	ownerID := h.resolveOwnerID(actorID)
+func (h *battleItemHandler) PrepareItem(ownerID int64, itemID int) *combatdomain.ItemUse {
 	if ownerID <= 0 {
-		h.logger.Warn("Battle item use: could not resolve owner",
-			zap.String("actor_id", actorID),
+		h.logger.Warn("Battle item use: the user has no bag",
 			zap.Int("item_id", itemID))
 		return nil
 	}
@@ -85,7 +82,7 @@ func (h *battleItemHandler) PrepareItem(actorID string, itemID int) *combatdomai
 			return false
 		}
 		h.logger.Info("Battle item used",
-			zap.String("actor_id", actorID),
+			zap.Int64("owner_id", ownerID),
 			zap.Int("item_id", itemID),
 			zap.Int("template_id", it.TemplateID))
 		return true
@@ -107,19 +104,4 @@ func (h *battleItemHandler) ownerLevel(ownerID int64, templateID int) (int, bool
 		}
 	}
 	return char.Level, true
-}
-
-func (h *battleItemHandler) resolveOwnerID(actorID string) int64 {
-	clean := actorID
-	for i := 0; i < len(actorID); i++ {
-		if actorID[i] == '_' {
-			clean = actorID[:i]
-			break
-		}
-	}
-	id, err := strconv.ParseInt(clean, 10, 64)
-	if err != nil {
-		return 0
-	}
-	return id
 }
