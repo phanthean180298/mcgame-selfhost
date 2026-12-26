@@ -10,7 +10,7 @@ Guesses are marked **guess**: the client does not carry the original number.
 | Wings and feathers | `internal/application/item/wing.go`, `feather.go`, `handlers/item/wing*.go`, `feather.go` | level-up of Linh Phiến/Linh Vũ missing (no cost table) |
 | Pet equipment | `internal/application/item/pet_equipment.go`, `color_roll.go` | level, colour, prefix, bind, repair (`repairPetEqu`) |
 | Sublimation | `internal/application/item/sublimation.go` | +1% per failed try (**guess**); dust 4841 has no auto-buy (price unknown) |
-| Blood bag | `internal/application/bloodbag` | client calls `useBloodBag` after battle; push `onUPP {ep}` |
+| Blood bag | `internal/application/bloodbag` | not connected since 26 December 2026: healing after a battle is free for everybody |
 | Guild invite | `handlers/guild/invite.go` | |
 | Skill costs | `internal/application/skill/pay.go` | `skillLearnByClient` now takes the experience, silver and contribution the panel shows, one level at a time, and refuses a skill that was never learned. Guild skills need the level opened by the guild |
 | Trials (Vùng Đất Rèn Luyện) | `internal/application/trials`, `handlers/activity/trials.go` | rewards from the client; battle opens from the panel. **Guess**: monster teams, levels 130–170, score = HP% left. Second weekly reward by gold refused (price unknown) |

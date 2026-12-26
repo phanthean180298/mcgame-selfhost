@@ -107,7 +107,8 @@ Theo [item-inventory.md](item-inventory.md), mục "What a player can use, and w
 | Hình chiêu | có, 35 loại | dữ liệu gốc không ghi chiêu nào dùng hình nào, đây là lựa chọn của mình |
 | Hồi sinh bằng Hình Nhân, trùm trên bản đồ, đánh nhóm, đánh với người | có | chưa |
 | Né, đứng dậy, đổi chỗ, bạo kích, chiêu nhiều mục tiêu | có | ? |
-| Cài đặt trận (`BattleSettingPanel`), túi cứu thương (`BloodAddPanel`) | không thấy trong code | |
+| Cài đặt trận (`BattleSettingPanel`) | mở được từ bảng Tự động | đã thử một trận |
+| Túi cứu thương (`BloodAddPanel`) | bỏ theo ý Phan 26/12 | hồi đầy miễn phí sau mỗi trận |
 | Xem trận của người khác (`startWatch`) | có | ? |
 
 Số liệu trận còn thiếu nguồn: [battle-audit.md](battle-audit.md).
@@ -125,7 +126,7 @@ Các nhóm trong 183 tên cần quyết định hoặc đối chiếu:
 ## Còn lại, theo cái người chơi gặp trước
 
 1. Chơi thử thật các dòng còn "?" và "giả".
-2. Chưa có cửa sổ: đấu giá, bảng tìm nhóm, Kết bái, cài đặt trận, túi cứu thương.
+2. Chưa có cửa sổ: đấu giá (Phan để sau, phần máy chủ đang dở ở nhánh `auction-house-wip`). Kết bái mới có trang danh sách.
 3. Chờ phần máy chủ hoặc số liệu gốc: ba nút sự kiện 9, 56, -1 và Thăng cấp cánh. Danh sách số liệu thiếu: [missing-original-numbers.md](missing-original-numbers.md).
 
 ## Ai làm phần còn thiếu (chia lại lúc 17:17 ngày 25/12)
@@ -135,7 +136,7 @@ Các nhóm trong 183 tên cần quyết định hoặc đối chiếu:
 | client | Kính Hỷ, VIP, xem người chơi khác, Tủ đồ, Hồn Khí, danh hiệu, Ma Hồn |
 | vật phẩm | thư, giao dịch |
 | chế tạo | đấu giá, cả phần máy chủ |
-| trận đánh | túi cứu thương, cài đặt trận, xem trận, mời đấu |
+| trận đánh | xem trận, mời đấu |
 | kho báu | sự kiện 24, 38, 41, 44, 55, 56; kết hôn, kết bái |
 | làm nét | C.hồn, Hắc diệu, H.chương, Lò luyện |
 | các bảng | Hằng ngày, Thành tựu, PK, Đấu Pet, Bay/Xuống, tìm nhóm, Thiết lập, các tab của Cách chơi và Trợ giúp |

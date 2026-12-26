@@ -52,7 +52,6 @@ import { PlayPanel } from "./ui/playPanel.ts";
 import { QuickBar } from "./ui/quickBar.ts";
 import { RankPanel } from "./ui/rankPanel.ts";
 import { AutoFightPanel } from "./ui/autoFightPanel.ts";
-import { BloodPanel } from "./ui/bloodPanel.ts";
 import { SettingsPanel } from "./ui/settingsPanel.ts";
 import { PointShopPanel } from "./ui/pointShopPanel.ts";
 import { ShopPanel } from "./ui/shopPanel.ts";
@@ -141,7 +140,6 @@ signInForm(ui, async (user, pass, force) => {
     showNet(ui.querySelector<HTMLElement>(".hud .place")!, session, scene, () => channel.toggle(), place.tell);
     const rank = new RankPanel(session, ui);
     const autoFight = new AutoFightPanel(session, fight, ui, place.tell);
-    const blood = new BloodPanel(session, ui, place.tell);
     const settings = new SettingsPanel(session, ui, (x, y) => scene.place(session.me, x, y), place.tell, () => autoFight.toggle());
     const help = new HelpPanel(ui, place.tell);
     showMapBar(ui, session, { world: () => map.toggle(true), shop: () => shop.toggleBig(), rank: () => rank.toggle(), gear: () => settings.toggle(), howto: () => plays.toggle(), help: () => help.toggle() }, place.tell);
@@ -194,7 +192,7 @@ signInForm(ui, async (user, pass, force) => {
     const daily = new DailyPanel(diary, session, ui, { ...ways,
       extras: { dayvip: () => vip.toggle(), daygift: () => plays.showGains(), dayfind: () => findBack.toggle(), dayauto: () => openEvent(48, "Phụ bản"), daycourse: () => openEvent(80, "Khóa học") } }, place.tell);
     showBars(ui, { duel, daily: () => daily.toggle(), achievement: () => achieved.toggle(), guild: () => guild.toggle(), friends: () => friends.toggle(), team: () => group.toggle(), bag: () => bag.toggle(), quest: () => quests.toggle(), person: () => person.toggle(), pet: () => pets.toggle(), skill: () => skills.toggle() }, place.tell);
-    showPortraits(ui, session, hero.portrait, { person: () => person.toggle(), pet: () => pets.toggle(), bag: () => bag.toggle(), fairy: () => fairies.toggle(), vip: () => vip.toggle(), blood: (kind) => blood.open(kind) }, place.tell);
+    showPortraits(ui, session, hero.portrait, { person: () => person.toggle(), pet: () => pets.toggle(), bag: () => bag.toggle(), fairy: () => fairies.toggle(), vip: () => vip.toggle() }, place.tell);
     const auto = new AutoPanel(new Auto(session, scene, fight, place.tell), ui, () => autoFight.toggle());
     host.addEventListener("pointerdown", () => { if (!fight.fighting) auto.held(); });
     ui.addEventListener("pointerdown", () => auto.touched());

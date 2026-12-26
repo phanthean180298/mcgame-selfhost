@@ -2,7 +2,6 @@ import { expect, test } from "vitest";
 import type { Medicine } from "../src/game/aids.ts";
 import { deedFor, planOf, savedItem, savedSkill } from "../src/game/autoFight.ts";
 import type { Fighter, Skill } from "../src/game/battle.ts";
-import { hasReserve, priceOf, reserveOf } from "../src/game/bloodBag.ts";
 
 const fighter = (place: number, kind: Fighter["kind"], over: Partial<Fighter> = {}): Fighter => ({ place, kind, id: String(place), owner: "", hpMax: 100, mpMax: 100, ...over }) as Fighter;
 const [hero, pet, mate, foe] = [fighter(15, "hero"), fighter(10, "pet", { owner: "15" }), fighter(16, "hero"), fighter(5, "creature")];
@@ -37,9 +36,4 @@ test("the pet has places of its own", () => {
   expect(savedItem("pet", "life", 7)).toEqual({ bt2: 29, bs2: 7 });
   expect(savedItem("hero", "mana", 7)).toEqual({ bs9: 7 });
   expect(savedSkill("hero", "blow", 1)).toEqual({ bt7: 52, bs7: 1 });
-});
-test("the reserves are read from the text of the server", () => {
-  expect([reserveOf({ ep: "|5|0|7|0" }, 1), reserveOf({ ep: "|5|0|7|0" }, 3), reserveOf({}, 1)]).toEqual([5, 7, 0]);
-  expect([hasReserve({ ep: "|0|0|0|2" }), hasReserve({ ep: "" })]).toEqual([true, false]);
-  expect([priceOf(1), priceOf(5000), priceOf(5001)]).toEqual([1, 1, 2]);
 });

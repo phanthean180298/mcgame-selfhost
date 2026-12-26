@@ -39,8 +39,8 @@ Within a program: hand in, then go on with an open quest, then take a new one, t
 - The server sends no answer when a handler returns nil (`connection_rpc.go`). That is so for `takeQuest`, `npcFuncOther`, `npcScript`, `bossDailyBattle`, `trialsStart` and `trialsFirstKillAwardTake`. `Auto.order` therefore only listens for a refusal and goes on once a fight or another map opens, the wanted thing happened, or 2 seconds passed. `Auto.ask` is for calls with an answer.
 - `onUpdateQuestKill` is not heard by the client, so the quests are read after every fight.
 
-## Pets after a battle
-- A pet keeps the health and mana it ended the battle with (`pet_after_battle.go`), so medicine counts and wounds have to be healed, by medicine or at an NPC. A fallen pet gets up with 1 point.
+## After a battle
+- Free healing (the owner, 26 December 2026; the original sold a reserve for it): character and pet have full health and mana after every battle (`heal_after_battle.go`, `pet_after_battle.go`). Only a character that fell in a lost battle stays down until it uses a Hình Nhân or goes to the safe place (`toSafe`), where it is full again too. The blood bag is not connected any more.
 - `activePetObject` of the sign-in is the handbook of pets, not the fighting pet. The client finds that one by its state in `petList`.
 
 ## Limits

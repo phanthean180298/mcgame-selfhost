@@ -10,7 +10,6 @@ import type { FightWindows } from "./ui/forFight.ts";
 import { portraitOf } from "./world/look.ts";
 import { drinkersOf, medicines, reserves, type Medicine, type Potions } from "./game/aids.ts";
 import { deedFor, planOf } from "./game/autoFight.ts";
-import { hasReserve } from "./game/bloodBag.ts";
 import { numberOf } from "./game/hero.ts";
 import type { SkillKinds } from "./game/effects.ts";
 import type { Quick } from "./game/quick.ts";
@@ -475,15 +474,12 @@ export class Fight implements FightEvents {
     this.scene.place(this.session.me, ...await this.session.goSafe());
   }
   private stop(goOn = false): void {
-    const fought = this.arena !== undefined && !this.watching;
     this.rest();
     this.scene.onLook = () => undefined;
     this.bar?.remove();
     this.bar = undefined;
     if (this.arena) this.scene.closeArena(goOn);
     this.arena = undefined;
-    /** As in the original, the reserves fill life and mana up after every fight. */
-    if (fought && hasReserve(this.session.self)) this.session.sendOnly("useBloodBag");
     this.watching?.remove();
     this.watching = undefined;
     this.ui.classList.remove("in-fight");

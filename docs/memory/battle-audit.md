@@ -71,7 +71,7 @@ Nguồn: trang hướng dẫn chính thức năm 2010, http://mc.lezi.com/info.p
 
 ## HP, MP của pet sau trận
 
-- Pet giữ HP và MP lúc hết trận, cả thuốc đã uống (`pet_after_battle.go`). Nguồn: túi cứu thương của bản gốc có kho riêng cho HP và MP của pet và tự hồi sau mỗi trận (`BLOODADDPANEL_U[1]`, `useBloodBag`).
+- Từ 26/12/2026, theo yêu cầu của Phan: nhân vật và pet hồi đầy HP, MP miễn phí sau mỗi trận, túi cứu thương của bản gốc bỏ đi. Nhân vật gục trong trận thua vẫn phải dùng Hình Nhân hoặc về điểm an toàn.
 - Dự án chọn: pet gục thì còn 1 HP.
 
 ## Công thức sát thương

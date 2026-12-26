@@ -13,8 +13,6 @@
 .gauge { display: grid; grid-template-columns: 17px 1fr; align-items: center; height: 9px; color: var(--cream); font: 900 7px/1 "Nunito", sans-serif; text-shadow: var(--outline); }
 button.gauge { width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
 button.gauge:hover { filter: brightness(1.15); }
-.portrait .cross[data-full="none"] { filter: saturate(0.25) brightness(0.85); }
-.portrait .cross[data-full="all"] { box-shadow: 0 0 0 1px #ffe98a; }
 .gauge b { display: block; height: 6px; padding: 1px; border-radius: 3px; background: #0d2a40; box-shadow: 0 0 0 0.5px #4fa3b8; }
 .gauge i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(#ff9a8a, #ff2a17 45%, #d31205); transform-origin: left; scale: 0 1; transition: scale 200ms; }
 .gauge.mp i { background: linear-gradient(#a8d8ff, #17a8ff 45%, #0a7ae0); }
