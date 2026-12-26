@@ -4,7 +4,8 @@
  * To correct one skill, write its name with the right kind into BY_NAME, and run `pnpm pictures` for the table the game reads.
  */
 export type Kind = "fire" | "nature" | "water" | "ice" | "thunder" | "earth" | "light" | "dark" | "wind" | "music" | "sword" | "ball" | "burst" | "slash" | "heal" | "bless" | "curse" | "sleep"
-  | "poison" | "hammer" | "claw" | "petals" | "bomb" | "skull" | "star" | "impact" | "shield" | "rage" | "cleanse" | "revive" | "phoenix" | "stone" | "seal" | "daze" | "butterfly";
+  | "poison" | "hammer" | "claw" | "petals" | "bomb" | "skull" | "star" | "impact" | "shield" | "rage" | "cleanse" | "revive" | "phoenix" | "stone" | "seal" | "daze" | "butterfly"
+  | "naga";
 /** `middle` puts the whole picture around the body, for effects drawn somewhere else in their file. `times` repeats short ones. */
 export interface Effect { readonly look: string; readonly size: number; readonly middle?: true; readonly times?: number }
 const eff = (number: string, more: Partial<Effect> = {}): Effect => ({ look: `2080130${number}`, size: 1, ...more });
@@ -44,6 +45,8 @@ export const EFFECTS: Readonly<Record<Kind, Effect>> = {
   seal: eff("000021", { size: 0.8, middle: true }),
   daze: eff("000019", { size: 2, middle: true }),
   butterfly: eff("102101", { size: 1.4, middle: true }),
+  /** Drawn for the birth skills of the divine pets. The ring on the ground lies under the feet, so nothing is moved to the middle. */
+  naga: eff("900001"),
 };
 
 /** The columns of the skill table that matter here. */
@@ -129,6 +132,8 @@ export const BY_NAME: Readonly<Record<string, Kind>> = {
   "ngọc thạch thiêu": "rage",
   "ma tính": "rage",
   "xích thú": "seal",
+  /** The birth skills of the divine pets have pictures of their own. */
+  "huyết cuồng loạn": "naga",
 };
 const ELEMENTS: Readonly<Record<number, Kind>> = { 1: "light", 2: "wind", 3: "wind", 4: "earth", 5: "ice", 6: "fire" };
 /** Whole words only, so that "ma" is not found in "mang". */

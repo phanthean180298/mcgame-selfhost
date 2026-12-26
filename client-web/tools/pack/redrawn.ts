@@ -12,13 +12,15 @@ import type { Packed } from "../../src/world/sheet.ts";
 const ART = dirname(SHARP);
 const KEPT = join(ART, "ban-cu");
 const LIST = "redrawn.json";
+/** The divine pets, each with all its poses. The pictures of their birth skills are new sheets of the kind EFF_PLAYER_9000xx, a range the original never used. */
+const PETS = ["ky-ky"];
 /** Maps drawn after the first three, one folder each. Where two folders hold the same figure, the later map wins. */
 const NEWER = Array.from({ length: 30 }, (_, i) => i + 4);
 /** Every person there is drawn elsewhere, or shows no portrait. */
 const NO_PORTRAITS = [11, 12, 25];
-const FIGURES = ["thu-ai/dong-goi", "dxv-con-lai/dong-goi", "dxv-con-lai/dung-lai/dong-goi", "ban-do-3/dong-goi", "ban-do-1/dong-goi", "ban-do-1/chu", ...NEWER.map((map) => `ban-do-${map}/dong-goi`)].map((folder) => join(ART, folder));
+const FIGURES = ["thu-ai/dong-goi", "dxv-con-lai/dong-goi", "dxv-con-lai/dung-lai/dong-goi", "ban-do-3/dong-goi", "ban-do-1/dong-goi", "ban-do-1/chu", ...NEWER.map((map) => `ban-do-${map}/dong-goi`), ...PETS.map((pet) => `${pet}/dong-goi`)].map((folder) => join(ART, folder));
 /** Portraits have the names of the icons, one size for every screen. */
-const PORTRAITS = ["dxv-con-lai/chan-dung", "ban-do-3/chan-dung", "ban-do-1/chan-dung", ...NEWER.filter((map) => !NO_PORTRAITS.includes(map)).map((map) => `ban-do-${map}/chan-dung`)].map((folder) => join(ART, folder, "art/icons/creature"));
+const PORTRAITS = ["dxv-con-lai/chan-dung", "ban-do-3/chan-dung", "ban-do-1/chan-dung", ...NEWER.filter((map) => !NO_PORTRAITS.includes(map)).map((map) => `ban-do-${map}/chan-dung`), ...PETS.map((pet) => `${pet}/chan-dung`)].map((folder) => join(ART, folder, "art/icons/creature"));
 const GROUNDS = [{ map: 1, from: join(ART, "ban-do-1/ban-do"), item: "item/" }, { map: 2, from: join(ART, "thu-ai/ban-do"), item: "item/SITEM_TREE_" }, { map: 3, from: join(ART, "ban-do-3/ban-do"), item: "item/" }, ...NEWER.map((map) => ({ map, from: join(ART, `ban-do-${map}/ban-do`), item: "item/" }))];
 const [DESK, PHONE] = ["may-tinh", "dien-thoai"];
 /** Dots of the redrawn covers for each step on the map. */
