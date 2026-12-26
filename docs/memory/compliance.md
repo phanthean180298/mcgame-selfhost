@@ -19,7 +19,7 @@ Requirements, articles and open legal questions: [table](../research/2026-12-23_
 
 ## Switches
 
-`game_tuning`: `feature_trade_enabled`, `feature_auction_enabled`, `feature_gold_transfer_enabled`. Off in the seed, and off when the row is missing. Gold inside a trade needs both trade and gold transfer. Not covered by a switch: guild bank and mail, which can also carry items between players [lawyer].
+`game_tuning`: `feature_trade_enabled`, `feature_auction_enabled`, `feature_gold_transfer_enabled`. Off in the seed, and off when the row is missing. Trade is on in the local test database since 2026-12-26 (Phan: "Bật phần giao dịch, đây là máy chủ test"); the seed stays off, and it must be off again before outsiders play unless the lawyer confirms. Gold inside a trade needs both trade and gold transfer. Not covered by a switch: guild bank and mail, which can also carry items between players [lawyer].
 
 ## Data rights
 

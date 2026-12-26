@@ -78,7 +78,7 @@ Số được bật lấy từ `data.data_tbl_activity` (`enable`), 41 dòng.
 | Cửa hàng NPC, Shop lớn | có, bố cục đo; xe hàng mới xem dữ liệu giả | shop điểm đã mở, chưa ghi thử thật |
 | Kho (`BankPanel`) | có, bố cục đo, chưa thử trong game | mở trang bằng vàng |
 | Đấu giá (`AuctionPanel`) | chưa | máy chủ cũng chưa có: `auctionSearch`, `closeAuction` chỉ là hàm rỗng |
-| Giao dịch (`TradePanel`) | có, bố cục đo, chưa ghi thử thật | tính năng đang khóa trên máy chủ, chờ Phan quyết định |
+| Giao dịch (`TradePanel`) | có, bố cục đo, chưa ghi thử thật | đã bật trên máy chủ test ngày 26/12 (Phan yêu cầu); vàng trong giao dịch vẫn khóa |
 | Kết hôn (`MarriageManagerPanel`, `WeddingBookPanel`) | có, bố cục đo, mới xem với dữ liệu giả | cầu hôn và đám cưới thật chưa thử |
 | Trị liệu, dịch chuyển, bái sư | có, chưa thử | |
 | Thú cưỡi | có, bố cục đo | |
