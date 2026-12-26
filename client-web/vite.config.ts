@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { bridge } from "./tools/bridge/plugin.ts";
+import { tellMissingArt } from "./tools/missingArt.ts";
 import { BUILT, CACHE, PICTURES } from "./folders.ts";
 
 const pathOf = (relative: string): string => fileURLToPath(new URL(relative, import.meta.url));
@@ -15,6 +16,8 @@ function bridgeBoth(): Plugin {
   const attach = configureServer as unknown as (server: { httpServer: unknown }) => void;
   return { name: "game-server-bridge", configureServer: attach as never, configurePreviewServer: attach as never };
 }
+
+const missingArt = (): Plugin => ({ name: "missing-art", configureServer: tellMissingArt(PICTURES) as never, configurePreviewServer: tellMissingArt(PICTURES) as never });
 
 /** The packed version shows the same prepared pictures without a second copy on the disk. */
 const linkPictures = (): Plugin => ({ name: "link-pictures", apply: "build", closeBundle: () => { if (!existsSync(join(BUILT, "art"))) symlinkSync(join(PICTURES, "art"), join(BUILT, "art")); } });
@@ -36,5 +39,5 @@ export default defineConfig({
   build: { outDir: BUILT, emptyOutDir: false, copyPublicDir: false },
   server: { host: "127.0.0.1", port: 5190, strictPort: true, fs: { allow: [pathOf("."), PICTURES, CACHE] } },
   preview: { host: "127.0.0.1", port: 5191, strictPort: true },
-  plugins: [bridgeBoth(), linkPictures(), dropOldFiles()],
+  plugins: [missingArt(), bridgeBoth(), linkPictures(), dropOldFiles()],
 });

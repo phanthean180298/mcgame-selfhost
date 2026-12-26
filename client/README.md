@@ -1,4 +1,6 @@
-# Client H5
+# Client H5 (bản thử cũ)
+
+> Đây không phải bản chơi chính. Bản chơi chính là [`client-web/`](../client-web/), cách mở ở mục "Play the game" trong [README](../README.md).
 
 Client trình duyệt viết mới, chỉ dựa trên [tài liệu giao thức](../docs/protocol/README.md). Phần đầu tiên: kết nối,
 đăng nhập, chọn và tạo nhân vật, vào bản đồ, đi lại, qua cổng, thấy người khác, tự nối lại khi mất mạng.

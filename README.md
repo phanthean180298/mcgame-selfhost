@@ -70,6 +70,19 @@ make client
 
 Then open <http://127.0.0.1:5191>. The first run packs the pictures from `frontend/` and builds the client; packing also uses tools in `client-demo/`, which are kept on the owner's machine only. After a commit in the client run `make client-build`; it builds the committed files only.
 
+##### From a fresh clone (Windows too)
+
+The prepared pictures and tables (a folder named `art`, about 650 MB) are not in the repository, so a clone alone shows only a page that says so. Ask the owner for `art.zip`, then:
+
+1. Start the server: `bin\game setup` and `bin\game up` on Windows, `make game setup` and `make game up` elsewhere.
+2. Unpack `art.zip` so that the folder `art` with `data`, `icons`, `maps` and `sheets` directly inside is here:
+   - Windows: `C:\Users\<you>\Library\Caches\mcgame-client-web\public\art` (create the folders)
+   - macOS and Linux: `~/Library/Caches/mcgame-client-web/public/art`
+3. In `client-web/` run `pnpm install`, then `pnpm dev`. On Windows use `pnpm dev`, not `pnpm build`, which makes a link that Windows normally refuses.
+4. Open <http://127.0.0.1:5190> and sign in. The client has no registration and the test accounts are not in the repository, so the account must already be in `public.accounts`.
+
+[`client/`](./client/) is an older trial client with its own simple drawings, not this game.
+
 #### The old Flash client
 
 The original client is a Flash SWF, so it needs a Flash runtime. The repository ships the standalone **Flash Player 32 debug projector** in [`docs/flashplayer/`](./docs/flashplayer/):
