@@ -76,11 +76,11 @@ The old art is small and blurry, yet full of tones and small things. A model tha
 Show the owner, on a phone-sized picture too: old and new ground, a scene with figures, all actions of the figures, weights old and new. Say how many pictures were drawn. Wait for the yes.
 
 ### 7. Into the client
-1. In `client-web/tools/pack/redrawn.ts` add `ban-do-<map>/dong-goi` to `FIGURES`, `ban-do-<map>/chan-dung` to `PORTRAITS`, and `{ map: <map>, from: join(ART, "ban-do-<map>/ban-do"), item: "item/" }` to `GROUNDS`.
+1. In `client-web/tools/pack/redrawn.ts` raise the length of `NEWER` so that the map is in it. A map without a folder `chan-dung` goes into `NO_PORTRAITS`. Where two folders hold the same figure, the later map wins: compare the two drawings first, and let sheet and portrait come from the same one.
 2. `cd client-web && node tools/pack/run.mjs redrawn`. The pictures are live at once at port 5191 after a reload. Old files are kept in `~/Documents/mcgame-art/ban-cu`. Look there that the kept files are the originals and not sharpened ones; original icons are in `~/Documents/mcgame-art/lam-net-toan-bo/icon-goc-truoc-khi-thay`. Every other run of the packer lays the redrawn pictures on top again by itself.
 3. `view <x,y>... ` and again with `--phone`: the map through the real drawing code, without signing in. Errors must be `none`, the ground must be the `.avif`. Look at the pictures. `SOURCE=$PWD` before the command tries drawing code of the working copy instead of the last build.
 4. Client tests, then commit only your own files by path. `make client-build` when code of the client changed.
-5. Update `docs/art-direction/ASSET_CATALOG.md`: add the new figures to `~/Documents/mcgame-art/dxv-con-lai/dung-lai/danh-muc.py` and run it (it needs the database). Then run `list` for other maps: figures with the new outline are now `twin`.
+5. Update `docs/art-direction/ASSET_CATALOG.md`: run `~/Documents/mcgame-art/dxv-con-lai/dung-lai/danh-muc.py` (it needs the database). It reads the figures of maps 8 to 33 from their folders by itself. Then run `list` for other maps: figures with the new outline are now `twin`.
 
 **Way back:** `node tools/pack/run.mjs redrawn off` puts all old pictures back. For one map only: `off`, take its lines out of `redrawn.ts`, run `redrawn` again.
 
