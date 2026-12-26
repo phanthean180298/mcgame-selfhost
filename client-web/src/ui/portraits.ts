@@ -5,6 +5,7 @@ import type { Dict } from "../game/battle.ts";
 import { costOf, numberOf } from "../game/hero.ts";
 import { LEAST_LEVEL } from "../game/fairies.ts";
 import { idOf, isFighting, looksOf, nameOf, numbersOf } from "../game/pets.ts";
+import { MOST, reserveOf, type ReserveKind } from "../game/bloodBag.ts";
 import type { Session } from "../game/session.ts";
 import { portraitOf } from "../world/look.ts";
 import { attempt } from "./ask.ts";
@@ -14,7 +15,7 @@ import { hint } from "./hover.ts";
 import { stateTip } from "./tips.ts";
 
 const AURA_REFRESH = 30_000;
-export interface Openers { readonly person: () => void; readonly pet: () => void; readonly bag: () => void; readonly fairy: () => void; readonly vip: () => void }
+export interface Openers { readonly person: () => void; readonly pet: () => void; readonly bag: () => void; readonly fairy: () => void; readonly vip: () => void; readonly blood: (kind: ReserveKind) => void }
 
 function press(className: string, name: string, act: () => void, ...inside: readonly (Node | string)[]): HTMLButtonElement {
   const element = make("button", className, ...inside);
@@ -26,38 +27,54 @@ function press(className: string, name: string, act: () => void, ...inside: read
 class Gauge {
   private readonly fill = make("i");
   readonly element: HTMLElement;
-  constructor(private readonly name: string, kind: string) {
-    this.element = make("p", `gauge ${kind}`, make("span", "", name), make("b", "", this.fill));
+  constructor(private readonly name: string, kind: string, act?: () => void) {
+    const inside = [make("span", "", name), make("b", "", this.fill)] as const;
+    this.element = act ? press(`gauge ${kind}`, name, act, ...inside) : make("p", `gauge ${kind}`, ...inside);
   }
   show(now: number, most: number): void {
     this.fill.style.scale = `${most > 0 ? Math.min(1, now / most) : 0} 1`;
-    this.element.title = `${this.name}: ${number.format(now)}${most > 0 ? ` / ${number.format(most)}` : ""}`;
+    const words = `${this.name}: ${number.format(now)}${most > 0 ? ` / ${number.format(most)}` : ""}`;
+    this.element.title = words;
+    if (this.element.tagName === "BUTTON") this.element.ariaLabel = `${words}. Bấm để hồi đầy bằng thuốc trong túi.`;
   }
 }
 
 export function showPortraits(ui: HTMLElement, session: Session, portrait: string, open: Openers, tell: (words: string) => void): void {
   const run = (asked: Promise<unknown>, failed: string): void => void attempt(session, tell, asked, failed);
-  const cross = (what: "Hp" | "Mp", onPet: boolean): HTMLElement =>
-    press(`cross ${what.toLowerCase()}`, what === "Hp" ? "Hồi đầy máu bằng thuốc trong túi" : "Hồi đầy mana bằng thuốc trong túi", () => run(session.refill(what, onPet), "Chưa hồi được."));
+  /** As in the original: a press on the line drinks from the bag, a press on the cross opens the reserve that fills up after fights. */
+  const drink = (what: "Hp" | "Mp", onPet: boolean) => (): void => run(session.refill(what, onPet), "Chưa hồi được.");
+  const crosses = new Map<ReserveKind, HTMLElement>();
+  const cross = (what: "Hp" | "Mp", kind: ReserveKind): HTMLElement => {
+    const element = press(`cross ${what.toLowerCase()}`, "Túi cứu thương", () => open.blood(kind));
+    crosses.set(kind, element);
+    return element;
+  };
+  const drawCrosses = (): void => {
+    for (const [kind, element] of crosses) {
+      const [left, isLife, whose] = [reserveOf(session.self, kind), kind % 2 === 1, kind < 3 ? "nhân vật" : "pet"];
+      element.dataset.full = left <= 0 ? "none" : left >= MOST ? "all" : "some";
+      element.title = `${isLife ? "Sinh Mệnh Hoàn" : "Pháp Lực Hoàn"} tiện dụng\nSau khi kết thúc chiến đấu sẽ tự phục hồi ${isLife ? "HP" : "MP"} cho ${whose}\nLượng trữ hiện tại: ${number.format(left)} / ${number.format(MOST)}`;
+    }
+  };
   const face = (words: string, act: () => void): readonly [HTMLImageElement, HTMLElement] => {
     const picture = Object.assign(make("img"), { alt: "" });
     return [picture, press("face", words, act, picture)];
   };
 
-  const [hp, mp, sp, exp] = [new Gauge("HP", "hp"), new Gauge("MP", "mp"), new Gauge("SP", "sp"), new Gauge("EXP", "exp")];
+  const [hp, mp, sp, exp] = [new Gauge("HP", "hp", drink("Hp", false)), new Gauge("MP", "mp", drink("Mp", false)), new Gauge("SP", "sp"), new Gauge("EXP", "exp")];
   const [picture, heroFace] = face("Mở bảng nhân vật", open.person);
   picture.src = portraitOf(portrait) ?? "";
   const [level, name] = [make("span", "level"), make("strong")];
   const up = press("tag up", "Thăng cấp", open.person, "Lên cấp");
   const hero = make("section", "portrait hero-box", heroFace, make("header", "", level, name, press("chest", "Mở túi đồ", open.bag)),
-    make("div", "gauges", hp.element, cross("Hp", false), mp.element, cross("Mp", false), sp.element, exp.element));
+    make("div", "gauges", hp.element, cross("Hp", 1), mp.element, cross("Mp", 2), sp.element, exp.element));
   hero.ariaLabel = "Nhân vật";
 
-  const [petHp, petMp] = [new Gauge("HP", "hp"), new Gauge("MP", "mp")];
+  const [petHp, petMp] = [new Gauge("HP", "hp", drink("Hp", true)), new Gauge("MP", "mp", drink("Mp", true))];
   const [petPicture, petFace] = face("Mở bảng pet", open.pet);
   const [petLevel, petName] = [make("span", "level"), make("strong")];
   const pet = make("section", "portrait pet-box", petFace, make("header", "", petLevel, petName, press("chest", "Mở túi đồ", open.bag)),
-    make("div", "gauges", petHp.element, cross("Hp", true), petMp.element, cross("Mp", true)));
+    make("div", "gauges", petHp.element, cross("Hp", 3), petMp.element, cross("Mp", 4)));
   pet.ariaLabel = "Pet đang ra trận";
 
   const fairy = press("fairy-open", "Mở/Ẩn bảng Tinh Linh", open.fairy, Object.assign(make("img"), { src: "/art/stars/fairyButton.svg", alt: "", width: 60, height: 60 }));
@@ -67,6 +84,7 @@ export function showPortraits(ui: HTMLElement, session: Session, portrait: strin
   const gauge = (one: Gauge, about: Dict, now: string, most: string): void => one.show(numberOf(about, now), numberOf(about, most));
   const drawHero = (): void => {
     const { self } = session;
+    drawCrosses();
     fairy.hidden = numberOf(self, "level") < LEAST_LEVEL;
     petLine.hidden = pet.hidden && fairy.hidden;
     level.textContent = String(numberOf(self, "level"));

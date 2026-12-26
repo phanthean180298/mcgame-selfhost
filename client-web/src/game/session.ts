@@ -563,6 +563,27 @@ export class Session {
     }
     for (const draw of this.settingsChanged) draw();
   }
+  /** Settings of the automatic fight: those of the character lie among the settings of the screen, those of a pet on the pet in the field. */
+  fightSettings(row: "hero" | "pet"): Dict | undefined {
+    if (row === "hero") return this.settings;
+    const pet = this.pets.get(this.pet);
+    return pet && dict(pet.pi);
+  }
+  private keepFight(row: "hero" | "pet", changes: Dict): void {
+    if (row === "hero") return this.keepSettings(changes);
+    const pet = this.pets.get(this.pet);
+    if (!pet) return;
+    this.pets = new Map([...this.pets, [this.pet, { ...pet, pi: { ...dict(pet.pi), ...changes } }]]);
+    for (const draw of this.petsChanged) draw();
+  }
+  async setFight(row: "hero" | "pet", changes: Readonly<Record<string, number>>): Promise<void> {
+    for (const [key, value] of Object.entries(changes)) await this.act("uif", key, value, row === "pet");
+    this.keepFight(row, changes);
+  }
+  async setFightSkill(row: "hero" | "pet", place: number, skill: { readonly id: number; readonly level: number }, changes: Dict): Promise<void> {
+    await this.act("skillSetBattle", skill.id, skill.level, place, row === "pet");
+    this.keepFight(row, changes);
+  }
   say(room: OpenRoom, words: string): Promise<void> {
     const whisper = whisperIn(words);
     return whisper ? this.askQuiet("wisper", 0, PERSON, ROOMS.world, whisper) : this.askQuiet("say", Number(this.me), PERSON, ROOMS[room], words);

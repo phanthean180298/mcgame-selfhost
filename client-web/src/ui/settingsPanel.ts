@@ -24,7 +24,7 @@ export class SettingsPanel {
   private readonly choices = make("div", "choices");
   private readonly most = Object.assign(make("input"), { type: "number", min: "0", max: String(MOST_PEOPLE), step: "5", ariaLabel: "Số người chơi hiển thị tối đa" });
   /** The player may be put somewhere else on the map, which only the map can show. */
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly place: (x: number, y: number) => void, private readonly tell: (words: string) => void) {}
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly place: (x: number, y: number) => void, private readonly tell: (words: string) => void, private readonly fights: () => void) {}
 
   toggle(): void {
     if (this.box) return this.close();
@@ -35,12 +35,12 @@ export class SettingsPanel {
     const well = make("div", "well", this.choices, make("label", "most", "Số người chơi hiển thị tối đa", this.most));
     const [left, down] = upright ? [30, 300] : [321, 40];
     const presses = [
-      button("Đăng nhập", "plain", () => this.leave()), button("Tự cứu", "plain", () => this.help()),
+      button("Đăng nhập", "plain", () => this.leave()), button("Tự cứu", "plain", () => this.help()), button("Chiến đấu", "plain", () => this.fights()),
       button("Lưu", "main", () => void this.save()), button("OK", "main", () => void this.save().then((saved) => { if (saved) this.close(); })),
     ];
-    const places = upright ? [[0, 0], [140, 0], [0, 35], [140, 35]] as const : [[0, 0], [0, 35], [0, 175], [0, 210]] as const;
+    const places = upright ? [[0, 0], [140, 0], [0, 35], [0, 70], [140, 70]] as const : [[0, 0], [0, 35], [0, 70], [0, 175], [0, 210]] as const;
     presses.forEach((element, index) => at(element, left + places[index]![0], down + places[index]![1], upright ? 120 : 83));
-    this.box = originalWindow("Hệ thống", upright ? { width: 320, height: 385 } : { width: 420, height: 302 }, () => this.close(), at(well, 15, 40, upright ? 290 : 296, 245), ...presses);
+    this.box = originalWindow("Hệ thống", upright ? { width: 320, height: 420 } : { width: 420, height: 302 }, () => this.close(), at(well, 15, 40, upright ? 290 : 296, 245), ...presses);
     this.box.classList.add("settings");
     this.draw();
     showWindow(this.ui, this.box);

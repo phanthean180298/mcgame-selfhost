@@ -37,7 +37,7 @@ export class AutoPanel {
   private readonly care = make("div", "auto-group");
   private readonly fights = make("div", "auto-fights scroll");
 
-  constructor(private readonly auto: Auto, private readonly ui: HTMLElement) {
+  constructor(private readonly auto: Auto, private readonly ui: HTMLElement, private readonly fightSettings: () => void) {
     this.settings = kept(auto.me);
     auto.prefer(this.settings);
     this.now.role = "status";
@@ -79,7 +79,7 @@ export class AutoPanel {
     heal.disabled = !idle;
     heal.addEventListener("change", () => this.change({ heal: Number(heal.value) }));
     this.care.replaceChildren(make("h3", "", "Thiết lập"), make("label", "auto-heal", "Hồi HP dưới", heal), box("Dùng dịch chuyển", settings.rides, () => this.change({ rides: !settings.rides })), box("Mua đồ bằng bạc", settings.buys, () => this.change({ buys: !settings.buys })));
-    this.fights.replaceChildren(make("p", "soft", "Bấm kỹ năng theo thứ tự muốn dùng, bấm lại để bỏ. Thiếu MP hoặc SP thì dùng kỹ năng kế tiếp. Không chọn thì lặp lại lệnh gần nhất của bạn."), ...ROWS.map(([row, name, none]) => this.skillRow(row, name, none, idle)));
+    this.fights.replaceChildren(make("p", "soft", "Bấm kỹ năng theo thứ tự muốn dùng, bấm lại để bỏ. Thiếu MP hoặc SP thì dùng kỹ năng kế tiếp. Không chọn thì đánh theo bảng Tự động chiến đấu."), button("Bảng Tự động chiến đấu", "plain", this.fightSettings), ...ROWS.map(([row, name, none]) => this.skillRow(row, name, none, idle)));
     this.now.textContent = auto.words;
     this.log.replaceChildren(...auto.log.map((line) => make("li", "", line)));
     const start = button("Bắt đầu", "main", () => auto.start(settings));

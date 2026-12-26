@@ -9,6 +9,8 @@ import { see } from "./ui/itemView.ts";
 import type { FightWindows } from "./ui/forFight.ts";
 import { portraitOf } from "./world/look.ts";
 import { drinkersOf, medicines, reserves, type Medicine, type Potions } from "./game/aids.ts";
+import { deedFor, planOf } from "./game/autoFight.ts";
+import { hasReserve } from "./game/bloodBag.ts";
 import { numberOf } from "./game/hero.ts";
 import type { SkillKinds } from "./game/effects.ts";
 import type { Quick } from "./game/quick.ts";
@@ -32,13 +34,12 @@ type SkillRow = readonly [name: string, icon: string, kind: number, target: numb
 type StateRow = readonly [name: string, icon: string];
 interface Words { readonly skills: Readonly<Record<string, SkillRow>>; readonly states: Readonly<Record<string, StateRow>>; readonly effects: SkillKinds }
 const NO_WORDS: Words = { skills: {}, states: {}, effects: {} };
-/** What an actor does when the automatic mode is on: the last order given by hand. */
-type Habit = Pick<Order, "action" | "id" | "level">;
 const DRINK = 7;
 const STAY: Order = { tid: NOBODY, action: Action.defend, id: NOBODY, level: NOBODY };
 interface Drink { readonly place: number; readonly target: number; readonly thing: number }
 type Aim = { readonly kind: "skill"; readonly skill: Skill } | { readonly kind: "item"; readonly thing: number; readonly goals: readonly number[] } | { readonly kind: "catch" };
-const PLAIN_BLOW: Habit = { action: Action.attack, id: NOBODY, level: NOBODY };
+const PLAIN_BLOW = { action: Action.attack, id: NOBODY, level: NOBODY } as const;
+const rowOf = ({ kind }: Fighter): Row => (kind === "hero" ? "hero" : "pet");
 
 export async function loadWords(): Promise<Words> {
   const [skills, states, effects] = await Promise.all(["skills", "states", "effects"].map(async (name) => {
@@ -65,7 +66,7 @@ export class Fight implements FightEvents {
   private throws = 0;
   /** Set while the automatic player sees to a fallen character by itself. */
   standsUp = false;
-  /** How the automatic player fights. Without it the last order given by hand is repeated. */
+  /** How the automatic player fights. Without it the window "Tự động chiến đấu" says what is done. */
   tactics: Tactics | undefined;
   private turns: Readonly<Record<Row, number>> = { hero: 0, pet: 0 };
   /** Medicine the character may take by its level. It is looked up before it is needed. */
@@ -76,7 +77,8 @@ export class Fight implements FightEvents {
   private drinks: readonly Drink[] = [];
   private orderedAt = 0;
   private stopClock: () => void = () => undefined;
-  private readonly habits = new Map<Fighter["kind"], Habit>();
+  /** Who only defends while the fight goes by itself. As in the original this is forgotten when the game is left. */
+  guards: Readonly<Record<Row, boolean>> = { hero: false, pet: false };
 
   constructor(private readonly session: Session, private readonly scene: Scene, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly windows: FightWindows) {
     loadWords().then((words) => { this.words = words; }, (error: unknown) => console.warn(wordsOf(error)));
@@ -353,16 +355,14 @@ export class Fight implements FightEvents {
     this.order({ tid: prey, action: Action.catch, id: NOBODY, level: NOBODY });
   }
   private async readMedicines(): Promise<void> {
-    if (!this.tactics) return;
     const level = numberOf(this.session.self, "level");
     const all = await Promise.all(medicines(this.session.things, this.medicine, level).map(async ({ thing }) => ((await see(thing)).row[3] <= level ? [thing.template] : [])));
     this.drinkable = new Set(all.flat());
   }
   /** True when the tactics had an order for this turn. */
   private follow(actor: Fighter, { skills, heal }: Tactics): boolean {
-    const arena = this.arena!;
-    const field: Field = { all: this.all, guest: this.guest, lifeOf: (place) => arena.lifeOf(place), powerOf: (place) => arena.powerOf(place) };
-    const row: Row = actor.kind === "hero" ? "hero" : "pet";
+    const { field } = this;
+    const row = rowOf(actor);
     if (row === "hero") {
       const bag = medicines(this.session.things, this.medicine, numberOf(this.session.self, "level")).filter((one) => this.drinkable.has(one.thing.template) && this.leftOf(one) > 0);
       const drink = nextMedicine(bag, heal, actor, this.mine("pet")?.about, field);
@@ -374,24 +374,38 @@ export class Fight implements FightEvents {
     this.order({ tid: next.target, action: Action.skill, id: next.skill.id, level: next.skill.level });
     return true;
   }
-  /** Does the last thing again; a plain blow when the points or the target is missing. */
   private repeat(actor: Fighter): void {
     const { prey } = this;
     if (prey !== undefined) return this.hunt(actor, prey);
     if (this.tactics && this.follow(actor, this.tactics)) return;
-    const habit = this.habits.get(actor.kind) ?? PLAIN_BLOW;
-    const skill = this.skillsOf(actor).find(({ id }) => habit.action === Action.skill && id === habit.id);
-    const goals = skill ? goalsOf(skill, actor, this.all, this.guest) : [];
-    const enemy = anyEnemy(this.all, this.guest, actor.place, skill?.close ?? !skill);
-    if (!skill || lackFor(skill, this.arena!.powerOf(actor.place)) || goals.length === 0) return this.order({ ...PLAIN_BLOW, tid: anyEnemy(this.all, this.guest, actor.place) });
-    this.order({ ...habit, tid: goals.includes(enemy) ? enemy : goals.includes(actor.place) ? actor.place : goals[0]! });
+    this.asPlanned(actor);
   }
+  /** As in the original: first the cares of the window "Tự động chiến đấu", then its skill, otherwise a plain blow. */
+  private asPlanned(actor: Fighter): void {
+    const row = rowOf(actor);
+    const settings = this.session.fightSettings(row) ?? {};
+    const plan = planOf(settings, row, this.guards[row]);
+    const now = (id: number): number => this.skillNow(row, id)?.id ?? id;
+    const known = { ...plan, blow: now(plan.blow), cares: plan.cares.map((care) => (care.use?.kind === "skill" ? { ...care, use: { ...care.use, id: now(care.use.id) } } : care)) };
+    const deed = deedFor(known, actor, { skills: this.skillsOf(actor), medicines: this.medicinesNow().filter((one) => this.drinkable.has(one.thing.template) && this.leftOf(one) > 0), field: this.field });
+    if (deed.kind === "item") return this.give(deed.thing, deed.target);
+    if (deed.kind === "skill") return this.order({ tid: deed.target, action: Action.skill, id: deed.skill.id, level: deed.skill.level });
+    this.order(deed.kind === "guard" ? STAY : { ...PLAIN_BLOW, tid: anyEnemy(this.all, this.guest, actor.place) });
+  }
+  private get field(): Field {
+    const arena = this.arena!;
+    return { all: this.all, guest: this.guest, lifeOf: (place) => arena.lifeOf(place), powerOf: (place) => arena.powerOf(place) };
+  }
+  /** The skill as it is known now: one that went up a level has another number but the same name. */
+  skillNow(row: Row, id: number): Skill | undefined {
+    const usable = this.usable(row);
+    return usable.find((one) => one.id === id) ?? usable.find(({ name }) => name === this.words.skills[id]?.[0]);
+  }
+  medicinesNow(): readonly Medicine[] { return medicines(this.session.things, this.medicine, numberOf(this.session.self, "level")); }
 
   private order(order: Order): void {
     const { actor } = this;
     if (!actor) return;
-    /** What the automatic player orders is no habit of the player. */
-    if (!(this.auto && this.tactics) && (order.action === Action.attack || order.action === Action.skill)) this.habits.set(actor.kind, { action: order.action, id: order.id, level: order.level });
     this.orders = [...this.orders, order];
     this.actor = undefined;
     const pet = actor.kind === "hero" && order.action !== Action.escape ? this.mine("pet") : undefined;
@@ -461,12 +475,15 @@ export class Fight implements FightEvents {
     this.scene.place(this.session.me, ...await this.session.goSafe());
   }
   private stop(goOn = false): void {
+    const fought = this.arena !== undefined && !this.watching;
     this.rest();
     this.scene.onLook = () => undefined;
     this.bar?.remove();
     this.bar = undefined;
     if (this.arena) this.scene.closeArena(goOn);
     this.arena = undefined;
+    /** As in the original, the reserves fill life and mana up after every fight. */
+    if (fought && hasReserve(this.session.self)) this.session.sendOnly("useBloodBag");
     this.watching?.remove();
     this.watching = undefined;
     this.ui.classList.remove("in-fight");
