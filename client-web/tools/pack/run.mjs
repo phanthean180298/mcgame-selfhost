@@ -1,8 +1,9 @@
 /** Starts the packer. Vite reads the TypeScript, so no extra tool is needed. */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { runnerImport } from "vite";
-const here = (name) => new URL(name, import.meta.url).pathname;
+const here = (name) => fileURLToPath(new URL(name, import.meta.url));
 const { module } = await runnerImport(here("./pack.ts"));
 const args = process.argv.slice(2);
 await module.pack(args);

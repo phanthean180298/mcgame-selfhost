@@ -1,13 +1,14 @@
 /** Pictures and exact places of the windows of the original program. No login and no game server: the program is asked to open its own window on the sign-in screen, so a window holds no data of a player. */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { ORIGINALS } from "../../folders.ts";
 import { alone, choices, choose, elements, openWindow, type Element } from "./inPage.ts";
 
 /** The untouched skins of the original. Without "icons" the page shows our own earlier frames. */
 const PROGRAM = "http://127.0.0.1:5174/?goc&icons=goc";
-const PANELS = new URL("../../../docs/client/view/view/compDragable/", import.meta.url).pathname;
+const PANELS = fileURLToPath(new URL("../../../docs/client/view/view/compDragable/", import.meta.url));
 const STAGE = { width: 1100, height: 700 };
 const [START_TIME, OPEN_TIME, LIST_TIME, PAGE_TIME] = [45_000, 900, 120, 150];
 /** Draws a new frame and gives how often a skin was missing until now. The number stands still once all are there. */

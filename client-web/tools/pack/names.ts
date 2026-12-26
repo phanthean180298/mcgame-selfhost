@@ -2,8 +2,9 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-export const ROOT = new URL("../../../", import.meta.url).pathname;
+export const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const predef = readFileSync(join(ROOT, "docs/client/predef/GamePredef.as"), "utf8");
 const numbers = new Map([...predef.matchAll(/static var (RES_URL_\w+):uint = (\d+);/g)].map(([, name, value]) => [name!, value!]));
 const table = (name: string): Map<string, string> =>

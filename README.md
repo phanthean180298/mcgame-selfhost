@@ -68,18 +68,26 @@ make game up
 make client
 ```
 
-Then open <http://127.0.0.1:5191>. The first run packs the pictures from `frontend/` and builds the client; packing also uses tools in `client-demo/`, which are kept on the owner's machine only. After a commit in the client run `make client-build`; it builds the committed files only.
+Then open <http://127.0.0.1:5191>. The first run packs the pictures from `frontend/` and builds the client; the five files in `client-demo/` are part of the packer. Packing needs Google Chrome and `cwebp` (`brew install webp`) and gives the original pictures only. The redrawn ones come with `art.zip`, see below. After a commit in the client run `make client-build`; it builds the committed files only.
 
 ##### From a fresh clone (Windows too)
 
-The prepared pictures and tables (a folder named `art`, about 650 MB) are not in the repository, so a clone alone shows only a page that says so. Ask the owner for `art.zip`, then:
+The prepared pictures and tables (a folder named `art`, about 650 MB) are not in the repository, so a clone alone shows only a page that says so. Ask the owner for `art.zip`, install Node.js 20 or newer and pnpm (`npm install -g pnpm`), then:
 
 1. Start the server: `bin\game setup` and `bin\game up` on Windows, `make game setup` and `make game up` elsewhere.
 2. Unpack `art.zip` so that the folder `art` with `data`, `icons`, `maps` and `sheets` directly inside is here:
    - Windows: `C:\Users\<you>\Library\Caches\mcgame-client-web\public\art` (create the folders)
    - macOS and Linux: `~/Library/Caches/mcgame-client-web/public/art`
-3. In `client-web/` run `pnpm install`, then `pnpm dev`. On Windows use `pnpm dev`, not `pnpm build`, which makes a link that Windows normally refuses.
-4. Open <http://127.0.0.1:5190> and sign in. The client has no registration and the test accounts are not in the repository, so the account must already be in `public.accounts`.
+3. Make an account. The client has no registration and the test accounts are not in the repository. Open Studio at <http://127.0.0.1:54323>, then the SQL editor, and run this with your own name and password:
+
+   ```sql
+   insert into public.accounts (username, password_hash, secondary_password, email)
+   values ('myname', extensions.crypt(md5('mypassword'), extensions.gen_salt('bf', 10)), '', '');
+   ```
+
+4. In `client-web/` run `pnpm install`, then `pnpm dev`, and open <http://127.0.0.1:5190>. For the packed version, which loads faster, run `pnpm build`, then `pnpm preview`, and open <http://127.0.0.1:5191>.
+
+After `git pull`: `bin\game up` or `make game up` for the server, `pnpm install` and `pnpm build` in `client-web/` for the client. Ask for a new `art.zip` when pictures are missing or old.
 
 [`client/`](./client/) is an older trial client with its own simple drawings, not this game.
 

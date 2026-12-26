@@ -19,8 +19,8 @@ function bridgeBoth(): Plugin {
 
 const missingArt = (): Plugin => ({ name: "missing-art", configureServer: tellMissingArt(PICTURES) as never, configurePreviewServer: tellMissingArt(PICTURES) as never });
 
-/** The packed version shows the same prepared pictures without a second copy on the disk. */
-const linkPictures = (): Plugin => ({ name: "link-pictures", apply: "build", closeBundle: () => { if (!existsSync(join(BUILT, "art"))) symlinkSync(join(PICTURES, "art"), join(BUILT, "art")); } });
+/** The packed version shows the same prepared pictures without a second copy on the disk. A junction is the kind of link that Windows allows without extra rights; other systems ignore the word. */
+const linkPictures = (): Plugin => ({ name: "link-pictures", apply: "build", closeBundle: () => { if (!existsSync(join(BUILT, "art"))) symlinkSync(join(PICTURES, "art"), join(BUILT, "art"), "junction"); } });
 
 const DAY = 24 * 60 * 60 * 1000;
 /** A page that is still open asks for the files of its own build, so those stay for a day after a newer one. */
