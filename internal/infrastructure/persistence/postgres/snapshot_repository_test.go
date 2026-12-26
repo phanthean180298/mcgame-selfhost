@@ -142,7 +142,8 @@ func TestSnapshot_ThingsGivenAwayDoNotComeBack(t *testing.T) {
 func TestSnapshot_OneItemComesBackOnce(t *testing.T) {
 	inRolledBackTx(t, func(ctx context.Context, db *Database) {
 		id := richestCharacter(t, ctx, db)
-		change(t, ctx, db, "update player.character_resources set bag_slots = 500 where character_id = $1", id)
+		change(t, ctx, db, "update player.character_resources set bag_slots = 1 where character_id = $1", id)
+		change(t, ctx, db, "delete from player.character_items where character_id = $1 and slot_type = 0 and slot_index = 29", id)
 		item := queryInt(t, ctx, db, `insert into player.character_items (character_id, template_id, item_type, slot_type, slot_index)
 			values ($1, 999999, 1, 0, 90000) returning id`, id)
 		change(t, ctx, db, "insert into player.item_souls (item_id, slot_index, soul_id) values ($1, 0, 7)", item)
@@ -156,6 +157,9 @@ func TestSnapshot_OneItemComesBackOnce(t *testing.T) {
 		}
 		if n := queryInt(t, ctx, db, "select count(*) from player.item_souls where item_id = $1", item); n != 1 {
 			t.Fatal("the soul in the item is missing")
+		}
+		if n := queryInt(t, ctx, db, "select slot_index from player.character_items where id = $1", item); n < 0 || n > 29 {
+			t.Fatalf("one page has 30 places, the item came back in place %d", n)
 		}
 		change(t, ctx, db, "update player.character_items set stack_count = 1 where id = $1", item)
 
@@ -228,6 +232,40 @@ func TestSnapshot_TakesOnlyWhatChangedAndCleansUp(t *testing.T) {
 		change(t, ctx, db, "update player.character_snapshots set taken_at = "+day+" - interval '1 day 1 second' where id = (select min(id) from player.character_snapshots)")
 		if n, err := repo.Purge(ctx, 2); err != nil || n != 1 {
 			t.Fatalf("the day before yesterday must go: %d, %v", n, err)
+		}
+	})
+}
+
+func TestSnapshot_FullBagRefusesAnItem(t *testing.T) {
+	inRolledBackTx(t, func(ctx context.Context, db *Database) {
+		id := richestCharacter(t, ctx, db)
+		change(t, ctx, db, "delete from player.character_items where character_id = $1 and slot_type = 0", id)
+		change(t, ctx, db, "update player.character_resources set bag_slots = 2 where character_id = $1", id)
+		item := queryInt(t, ctx, db, `insert into player.character_items (character_id, template_id, item_type, slot_type, slot_index)
+			values ($1, 999999, 1, 0, 0) returning id`, id)
+		copyID := takeCopy(t, ctx, db, id)
+		change(t, ctx, db, "delete from player.character_items where id = $1", item)
+		deletion := queryInt(t, ctx, db, "select max(id) from player.item_ledger where item_id = $1 and action = 'delete'", item)
+		change(t, ctx, db, `insert into player.character_items (character_id, template_id, item_type, slot_type, slot_index)
+			select $1, 999999, 1, 0, s from generate_series(0, 59) s`, id)
+		restores := map[string]func(ctx context.Context) error{
+			"copy": func(ctx context.Context) error {
+				_, err := NewSnapshotRepository(db).RestoreItem(ctx, copyID, id, item)
+				return err
+			},
+			"deletion record": func(ctx context.Context) error {
+				_, err := db.pool.Exec(ctx, "select player.restore_deleted_item($1, $2)", deletion, id)
+				return err
+			},
+		}
+		for name, restore := range restores {
+			if err := attempt(t, ctx, db, restore); err == nil {
+				t.Errorf("%s: a full bag took the item", name)
+			}
+		}
+		change(t, ctx, db, "delete from player.character_items where character_id = $1 and slot_type = 0 and slot_index = 59", id)
+		if err := restores["deletion record"](ctx); err != nil {
+			t.Fatalf("the last place of the second page is free: %v", err)
 		}
 	})
 }
