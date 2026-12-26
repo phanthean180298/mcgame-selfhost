@@ -18,7 +18,7 @@ function ask(act: Act, url: string): string {
 test("the page names the folder until the pictures are there", () => {
   let act: Act | undefined;
   tellMissingArt(folder)({ middlewares: { use: (one) => { act = one; } } });
-  expect(ask(act!, "/")).toContain(`git worktree add "${folder}" art`);
+  expect(ask(act!, "/")).toContain(join(folder, "art"));
   expect(ask(act!, "/src/main.ts")).toBe("passed on");
   mkdirSync(join(folder, "art/data"), { recursive: true });
   writeFileSync(join(folder, "art/data/worn.json"), "{}");

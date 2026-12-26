@@ -12,8 +12,9 @@ export const hasArt = (pictures: string): boolean => existsSync(join(pictures, "
 
 export const missingArtWords = (pictures: string): readonly string[] => [
   "Thiếu bộ hình của game",
-  "Bộ hình nằm ở nhánh art trên GitHub, nặng khoảng 500 MB. Trong thư mục dự án chạy git fetch, rồi chạy lệnh dưới đây, xong thì tải lại trang:",
-  `git worktree add "${pictures}" art`,
+  "Bộ hình nằm ở nhánh art trên GitHub, nặng khoảng 500 MB. Trong thư mục dự án chạy lệnh dưới đây, xong thì tải lại trang:",
+  "go run ./cmd/game client",
+  `Hình sẽ nằm trong ${join(pictures, "art")}`,
 ];
 
 export function missingArtPage(pictures: string): string {

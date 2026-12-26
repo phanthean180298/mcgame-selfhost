@@ -11,11 +11,43 @@ It runs as a monolith by default. It can also run as a `main` server (auth + reg
 
 ## Get started
 
+### The short way (Windows, macOS, Linux)
+
+1. Install [Git](https://git-scm.com/downloads), [Docker Desktop](https://docs.docker.com/get-docker/), [Go](https://go.dev/dl/) and [Node.js](https://nodejs.org) (LTS). On Windows, in PowerShell:
+
+   ```powershell
+   winget install Git.Git
+   winget install Docker.DockerDesktop
+   winget install GoLang.Go
+   winget install OpenJS.NodeJS.LTS
+   ```
+
+2. Open Docker Desktop and wait until it is ready. Open a new terminal and run:
+
+   ```bash
+   git clone https://github.com/phanthean180298/mcgame-selfhost
+   cd mcgame-selfhost
+   go run ./cmd/game play
+   ```
+
+3. The first time it asks for the name and password of your account. When it says so, open <http://127.0.0.1:5191> and sign in.
+
+`play` writes the settings, starts the server, fetches the pictures, builds the client and shows it. The first run downloads a lot and takes a while. Later, `git pull` and the same `go run ./cmd/game play` bring everything up to date.
+
+| Command | What it does |
+|---|---|
+| `go run ./cmd/game play` | everything, from the first setup to the running game |
+| `go run ./cmd/game client` | only the pictures and the client, while the server already runs |
+| `go run ./cmd/game account` | one more account |
+| `go run ./cmd/game down` | stops the server, data stays |
+
+The rest of this page explains the single parts.
+
 ### Requirements
 
 - [Docker](https://docs.docker.com/get-docker/) with the Compose v2 plugin
 - GNU Make on macOS and Linux (on Windows use the Go tool below)
-- [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started), used to apply the migrations to the compose database
+- [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started), used to apply the migrations to the compose database (`cmd/game` fetches it with Node.js when it is not installed)
 - To build and test the server on the host: Go 1.26
 - To open the client: Node.js with [pnpm](https://pnpm.io), and a current browser. The old Flash client needs the projector in [`docs/flashplayer/`](./docs/flashplayer/) (Windows or macOS)
 
@@ -68,35 +100,17 @@ make game up
 make client
 ```
 
-Then open <http://127.0.0.1:5191>. The first run packs the pictures from `frontend/` and builds the client; the five files in `client-demo/` are part of the packer. Packing needs Google Chrome and `cwebp` (`brew install webp`) and gives the original pictures only, without the 252 that were replaced by redrawn ones: those originals are no longer in the repository. All prepared pictures are on the branch `art`, see below. After a commit in the client run `make client-build`; it builds the committed files only.
+Then open <http://127.0.0.1:5191>. `make client` fetches the pictures and builds the client the first time. After a commit in the client run `make client-build`; it builds the committed files only. Without `make`: `go run ./cmd/game client`.
 
-##### From a fresh clone (Windows too)
+The prepared pictures and tables (about 650 MB) are on a branch of their own, `art`, so that the code stays light. They go to `Library/Caches/mcgame-client-web/public` in your home folder, on Windows too; `CLIENT_WEB_FILES` names another place. The client has no registration and the test accounts are not in the repository: `go run ./cmd/game account` makes one.
 
-The prepared pictures and tables (about 650 MB) are on a branch of their own, `art`, so that the code stays light. Install Node.js 20 or newer and pnpm (`npm install -g pnpm`), then:
-
-1. Start the server: `bin\game setup` and `bin\game up` on Windows, `make game setup` and `make game up` elsewhere.
-2. Put the pictures into the folder where the client looks for them; it must be empty or not exist yet. From the repository root, in PowerShell, or in a terminal on macOS and Linux:
-
-   ```bash
-   git worktree add "$HOME/Library/Caches/mcgame-client-web/public" art
-   ```
-
-3. Make an account. The client has no registration and the test accounts are not in the repository. Open Studio at <http://127.0.0.1:54323>, then the SQL editor, and run this with your own name and password:
-
-   ```sql
-   insert into public.accounts (username, password_hash, secondary_password, email)
-   values ('myname', extensions.crypt(md5('mypassword'), extensions.gen_salt('bf', 10)), '', '');
-   ```
-
-4. In `client-web/` run `pnpm install`, then `pnpm dev`, and open <http://127.0.0.1:5190>. For the packed version, which loads faster, run `pnpm build`, then `pnpm preview`, and open <http://127.0.0.1:5191>.
-
-After `git pull`: `bin\game up` or `make game up` for the server, `pnpm install` and `pnpm build` in `client-web/` for the client. For new pictures: `git -C "$HOME/Library/Caches/mcgame-client-web/public" pull`.
+`pnpm pictures` in `client-web/` packs pictures again from `frontend/`. It needs Google Chrome and `cwebp`, and it does not know the 252 originals that were replaced by redrawn ones and taken out of the repository on 26 Dec 2026.
 
 [`client/`](./client/) is an older trial client with its own simple drawings, not this game.
 
 #### The old Flash client
 
-It shows gaps where a figure or a map was redrawn, because those originals were taken out of the repository on 26 Dec 2026. They are still in the history.
+It shows gaps where a figure or a map was redrawn, because those originals were taken out of the repository. They are still in the history.
 
 The original client is a Flash SWF, so it needs a Flash runtime. The repository ships the standalone **Flash Player 32 debug projector** in [`docs/flashplayer/`](./docs/flashplayer/):
 

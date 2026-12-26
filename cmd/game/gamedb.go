@@ -70,10 +70,11 @@ func (s *stack) pushMigrations(dbURL string, withSeeds bool) error {
 	if withSeeds {
 		args = append(args, "--include-seed")
 	}
-	push := attach(exec.Command("supabase", append(args, "--yes")...))
+	command := supabaseCommand(isInstalled, append(args, "--yes")...)
+	push := attach(exec.Command(command[0], command[1:]...))
 	push.Env = append(os.Environ(), "PGSSLMODE=disable")
 	if err := push.Run(); err != nil {
-		return fmt.Errorf("supabase db push failed (is the Supabase CLI installed and on PATH?): %w", err)
+		return fmt.Errorf("supabase db push failed (it needs the Supabase CLI, or Node.js to fetch it): %w", err)
 	}
 	return nil
 }

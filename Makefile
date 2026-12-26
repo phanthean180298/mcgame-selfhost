@@ -106,7 +106,7 @@ CLIENT_URL=http://127.0.0.1:5191
 CLIENT_FILES=$(HOME)/Library/Caches/mcgame-client-web
 client: ## The game in the browser (client-web), against the running stack: make client
 	@[ -d client-web/node_modules ] || (cd client-web && pnpm install)
-	@[ -d "$(CLIENT_FILES)/public/art" ] || (cd client-web && pnpm pictures)
+	@[ -d "$(CLIENT_FILES)/public/art" ] || (git fetch origin +refs/heads/art:refs/remotes/origin/art && git worktree add -B art "$(CLIENT_FILES)/public" origin/art)
 	@[ -f "$(CLIENT_FILES)/dist/index.html" ] || $(MAKE) -s client-build
 	@curl -s -o /dev/null $(CLIENT_URL) || (cd client-web && nohup ./node_modules/.bin/vite preview >"$(CLIENT_FILES)/preview.log" 2>&1 &)
 	@echo "Open $(CLIENT_URL) (after a commit: make client-build)"

@@ -56,6 +56,15 @@ func findRepoRoot() (string, error) {
 
 func (s *stack) run(command string) error {
 	switch command {
+	case "play":
+		if err := checkTools(); err != nil {
+			return err
+		}
+		return s.play()
+	case "account":
+		return s.account(os.Stdin)
+	case "client":
+		return s.client()
 	case "setup":
 		return s.setup()
 	case "up":

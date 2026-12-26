@@ -1,5 +1,6 @@
-// Cross-platform replacement for `make game <setup|up|down|reset>` (docker/utils/game.sh).
-// Pure Go, so it runs natively on Windows without make, sh, openssl or node.
+// Everything needed to run the game on one computer. `go run ./cmd/game play` does it all: setup, server, account, client.
+// setup, up, down and reset do the same as `make game <setup|up|down|reset>` (docker/utils/game.sh).
+// Pure Go, so it runs natively on Windows without make, sh or openssl. Only play and client need Node.js.
 // Build: go build -o bin/game ./cmd/game (Windows: -o bin/game.exe). Run from anywhere inside the repo.
 // CONFIRM=1 or -y answers the questions.
 package main
@@ -9,7 +10,7 @@ import (
 	"os"
 )
 
-const usage = "usage: game [-y] <setup|up|down|reset>..."
+const usage = "usage: game [-y] <play|setup|up|account|client|down|reset>..."
 
 func main() {
 	assumeYes := os.Getenv("CONFIRM") == "1"
@@ -27,7 +28,7 @@ func main() {
 	}
 	for _, command := range commands {
 		switch command {
-		case "setup", "up", "down", "reset":
+		case "play", "setup", "up", "account", "client", "down", "reset":
 		default:
 			fmt.Fprintln(os.Stderr, usage)
 			os.Exit(2)
