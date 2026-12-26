@@ -19,12 +19,12 @@ export class GroupPanel {
   private readonly list = make("div", "scroll list");
   private readonly presses = make("div", "presses");
   private readonly redraw = (): void => this.draw();
-  constructor(private readonly party: Party, private readonly around: Around, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {}
+  constructor(private readonly party: Party, private readonly around: Around, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly search: () => void) {}
 
   toggle(): void {
     if (this.box) return this.close();
     this.page = this.party.asking.length > 0 && this.party.leads ? 1 : 0;
-    const tabs = tabRow("Nhóm", [{ name: "Hiện tại" }, { name: "Xin vào" }], (index) => { this.page = index; this.chosen = ""; this.draw(); });
+    const tabs = tabRow("Nhóm", [{ name: "Hiện tại" }, { name: "Xin vào" }, { name: "Mời nhóm", opens: () => this.search() }], (index) => { this.page = index; this.chosen = ""; this.draw(); });
     tabs.querySelectorAll<HTMLElement>("button")[this.page]?.click();
     this.box = originalWindow("Nhóm", { width: 310, height: 290 }, () => this.close(), at(tabs, 25, 40), make("div", "area", this.list), this.presses);
     this.box.classList.add("group");

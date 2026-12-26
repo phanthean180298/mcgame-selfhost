@@ -57,6 +57,9 @@ func (s *Service) ListRooms(ctx context.Context, requesterID int64) ([]*domaingr
 		if current == nil {
 			continue
 		}
+		if err := s.closePastRoom(ctx, current); err != nil {
+			return nil, false, err
+		}
 		if current.RoomOpen {
 			rooms = append(rooms, current)
 		}
@@ -83,6 +86,9 @@ func (s *Service) GetMyRoom(ctx context.Context, characterID int64) (*domaingrou
 	if err != nil {
 		return nil, false, err
 	}
+	if err := s.closePastRoom(ctx, current); err != nil {
+		return nil, false, err
+	}
 	if current == nil || !current.RoomOpen {
 		return nil, false, nil
 	}
@@ -107,6 +113,13 @@ func (s *Service) CreateRoom(ctx context.Context, leaderID int64, req CreateRoom
 	current, err := s.repo.FindByMember(ctx, leaderID)
 	if err != nil {
 		return nil, err
+	}
+
+	if err := s.closePastRoom(ctx, current); err != nil {
+		return nil, err
+	}
+	if current != nil && len(current.Members) <= 1 && !current.RoomOpen {
+		current = nil
 	}
 
 	if current == nil {
@@ -149,6 +162,9 @@ func (s *Service) CreateRoom(ctx context.Context, leaderID int64, req CreateRoom
 func (s *Service) ApplyToRoom(ctx context.Context, applicantID int64, applicantLevel int, roomID int64) (*domaingroup.Group, *domaingroup.Application, error) {
 	room, err := s.repo.FindByID(ctx, roomID)
 	if err != nil {
+		return nil, nil, err
+	}
+	if err := s.closePastRoom(ctx, room); err != nil {
 		return nil, nil, err
 	}
 	if room == nil || !room.RoomOpen {
