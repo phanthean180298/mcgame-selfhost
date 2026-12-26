@@ -61,7 +61,7 @@ func (s *Service) saveEquipment(ctx context.Context, charID int64, changed *item
 	it.Durability, it.MaxDurability = changed.Durability, changed.MaxDurability
 	it.Properties = changed.Properties
 	if it.IsBound {
-		it.Properties["binded"] = "1"
+		it.SetProperty("binded", "1")
 	}
 	if err := s.itemRepo.Update(ctx, it); err != nil {
 		return nil, err

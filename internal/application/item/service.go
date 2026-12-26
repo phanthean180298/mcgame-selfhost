@@ -2069,10 +2069,7 @@ func (s *Service) BindItem(ctx context.Context, charID int64, itemID int64) erro
 	}
 
 	it.IsBound = true
-	if it.Properties == nil {
-		it.Properties = make(map[string]interface{})
-	}
-	it.Properties["binded"] = "1"
+	it.SetProperty("binded", "1")
 	it.UpdatedAt = time.Now()
 
 	if err := s.itemRepo.Update(ctx, it); err != nil {
@@ -2139,10 +2136,7 @@ func (s *Service) UpdateColorCode(ctx context.Context, itemID int64, colorCode i
 	resolvedColorCode := s.resolveItemColorCode(it.TemplateID, it.ItemType, colorCode)
 	it.ColorCode = resolvedColorCode
 	if it.ItemType == item.ItemTypeEquipment {
-		if it.Properties == nil {
-			it.Properties = make(map[string]interface{})
-		}
-		it.Properties["color"] = fmt.Sprintf("%d", item.EquipmentDisplayColorFromColorCode(resolvedColorCode))
+		it.SetProperty("color", fmt.Sprintf("%d", item.EquipmentDisplayColorFromColorCode(resolvedColorCode)))
 	}
 	return s.itemRepo.Update(ctx, it)
 }
@@ -2158,10 +2152,7 @@ func (s *Service) UpdateEquipmentElement(ctx context.Context, itemID int64, elem
 	}
 
 	normalizedElementID := domainelement.NormalizeClientElementID(elementID)
-	if it.Properties == nil {
-		it.Properties = make(map[string]interface{})
-	}
-	it.Properties["element"] = normalizedElementID
+	it.SetProperty("element", normalizedElementID)
 
 	if err := s.itemRepo.Update(ctx, it); err != nil {
 		return nil, err
@@ -2184,10 +2175,7 @@ func (s *Service) UpdateEquipmentStarLevel(ctx context.Context, itemID int64, st
 	}
 
 	it.StarLevel = starLevel
-	if it.Properties == nil {
-		it.Properties = make(map[string]interface{})
-	}
-	it.Properties["upgradeNum"] = starLevel
+	it.SetProperty("upgradeNum", starLevel)
 
 	if err := s.itemRepo.Update(ctx, it); err != nil {
 		return nil, err
@@ -2206,11 +2194,8 @@ func (s *Service) UpdateEquipmentActiveProp(ctx context.Context, itemID int64, a
 		return nil, pkgerrors.ErrInvalidInput
 	}
 
-	if it.Properties == nil {
-		it.Properties = make(map[string]interface{})
-	}
-	it.Properties["activeProp"] = activePropType
-	it.Properties["activePropNum"] = activePropNum
+	it.SetProperty("activeProp", activePropType)
+	it.SetProperty("activePropNum", activePropNum)
 
 	if err := s.itemRepo.Update(ctx, it); err != nil {
 		return nil, err
@@ -2229,11 +2214,8 @@ func (s *Service) UpdateEquipmentBindProps(ctx context.Context, itemID int64, bi
 		return nil, pkgerrors.ErrInvalidInput
 	}
 
-	if it.Properties == nil {
-		it.Properties = make(map[string]interface{})
-	}
-	it.Properties["bindMainPropNum1"] = bindNum1
-	it.Properties["bindMainPropNum2"] = bindNum2
+	it.SetProperty("bindMainPropNum1", bindNum1)
+	it.SetProperty("bindMainPropNum2", bindNum2)
 
 	if err := s.itemRepo.Update(ctx, it); err != nil {
 		return nil, err

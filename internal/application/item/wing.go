@@ -138,7 +138,7 @@ func AddNewWingHoles(it *item.Item) {
 	holes := rand.Intn(wingMaxNewHoles) + 1
 	for slot := 1; slot <= holes; slot++ {
 		if !isHoleDrilled(it.Properties, slot) {
-			it.Properties["t"+strconv.Itoa(slot)] = 0
+			it.SetProperty("t"+strconv.Itoa(slot), 0)
 		}
 	}
 }

@@ -32,10 +32,7 @@ func (s *Service) UpdateEquipmentMaker(ctx context.Context, itemID int64, maker 
 	if !it.IsEquipment() {
 		return nil, pkgerrors.ErrInvalidInput
 	}
-	if it.Properties == nil {
-		it.Properties = make(map[string]interface{})
-	}
-	it.Properties["maker"] = maker
+	it.SetProperty("maker", maker)
 	if err := s.itemRepo.Update(ctx, it); err != nil {
 		return nil, err
 	}

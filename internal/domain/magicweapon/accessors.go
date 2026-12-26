@@ -21,12 +21,6 @@ func IsMWTemplate(tpl *models.EquiptTemplateTemplate) bool {
 	return tpl != nil && int(tpl.Kind) == ItemKind
 }
 
-func ensureProperties(it *item.Item) {
-	if it.Properties == nil {
-		it.Properties = make(map[string]interface{})
-	}
-}
-
 func PropFloat(it *item.Item, key string) float64 {
 	if it == nil || it.Properties == nil {
 		return 0
@@ -53,18 +47,15 @@ func PropString(it *item.Item, key string) string {
 }
 
 func SetPropFloat(it *item.Item, key string, val float64) {
-	ensureProperties(it)
-	it.Properties[key] = val
+	it.SetProperty(key, val)
 }
 
 func SetPropInt(it *item.Item, key string, val int) {
-	ensureProperties(it)
-	it.Properties[key] = val
+	it.SetProperty(key, val)
 }
 
 func SetPropString(it *item.Item, key, val string) {
-	ensureProperties(it)
-	it.Properties[key] = val
+	it.SetProperty(key, val)
 }
 
 func TSlotValue(it *item.Item, slot int) int {

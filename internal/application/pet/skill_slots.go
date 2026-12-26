@@ -148,26 +148,26 @@ func ensurePetSkillSlots(p *domainpet.Pet) {
 	if p == nil {
 		return
 	}
-	if p.Property == nil {
-		p.Property = make(map[string]interface{})
-	}
+	p.EditProperty(fillPetSkillSlots)
+}
 
+func fillPetSkillSlots(property map[string]interface{}) {
 	for slot := 1; slot <= petSkillLastOpenSlot; slot++ {
 		key := petSkillSlotKey(slot)
-		value, ok := parsePetSkillSlotNumber(p.Property[key])
+		value, ok := parsePetSkillSlotNumber(property[key])
 		if !ok {
-			p.Property[key] = defaultPetSkillSlotValue(slot)
+			property[key] = defaultPetSkillSlotValue(slot)
 			continue
 		}
 		if slot <= petSkillDefaultOpenSlots && value < 0 {
-			p.Property[key] = 0
+			property[key] = 0
 			continue
 		}
 		if slot > petSkillDefaultOpenSlots && value < 0 {
-			p.Property[key] = -1
+			property[key] = -1
 			continue
 		}
-		p.Property[key] = value
+		property[key] = value
 	}
 }
 
@@ -199,10 +199,7 @@ func setPetSkillSlotValue(p *domainpet.Pet, slot int, value int) {
 	if p == nil {
 		return
 	}
-	if p.Property == nil {
-		p.Property = make(map[string]interface{})
-	}
-	p.Property[petSkillSlotKey(slot)] = value
+	p.SetProperty(petSkillSlotKey(slot), value)
 }
 
 func petSkillSlotKey(slot int) string {

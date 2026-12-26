@@ -87,14 +87,11 @@ func (s *PremiumService) DoPMOperation(ctx context.Context, characterID int64, i
 		}, nil
 	}
 
-	if char.PMProcessData == nil {
-		char.PMProcessData = map[string]interface{}{}
-	}
-	char.PMProcessData[strconv.Itoa(input.Index)] = map[string]interface{}{
+	char.SetProcessData(strconv.Itoa(input.Index), map[string]interface{}{
 		"day":  progress.Day,
 		"type": progress.Type,
 		"time": progress.Time,
-	}
+	})
 	if input.OperationType == 4 {
 		char.PMFindback = false
 	}

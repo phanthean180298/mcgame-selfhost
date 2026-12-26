@@ -8,6 +8,7 @@ package character
 import (
 	"context"
 	"fmt"
+	"maps"
 	"strconv"
 
 	"mcgame-server/internal/domain/character"
@@ -288,10 +289,10 @@ func (s *Service) SaveGuideLog(ctx context.Context, charID int64, guideID int) e
 		return err
 	}
 
-	if char.GuideLog == nil {
-		char.GuideLog = make(map[int]bool)
-	}
-	char.GuideLog[guideID] = true
+	seen := make(map[int]bool, len(char.GuideLog)+1)
+	maps.Copy(seen, char.GuideLog)
+	seen[guideID] = true
+	char.GuideLog = seen
 
 	return s.repo.Update(ctx, char)
 }

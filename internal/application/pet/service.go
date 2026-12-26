@@ -101,8 +101,9 @@ func (s *Service) GetFollowingPet(ctx context.Context, charID int64) (*domainpet
 		return p, err
 	}
 
-	s.enrichPet(ctx, p)
-	return p, nil
+	shown := *p
+	s.enrichPet(ctx, &shown)
+	return &shown, nil
 }
 
 func (s *Service) GetActivePet(ctx context.Context, charID int64) (*domainpet.Pet, error) {
@@ -491,8 +492,9 @@ func (s *Service) enrichPet(ctx context.Context, p *domainpet.Pet) {
 	}
 
 	if s.soulProvider != nil {
-		p.SoulInfo = s.soulProvider.PetSoulInfo(ctx, p.ID)
-		p.SoulInfo["openNum"] = domainpet.OpenSoulSlots(p.Level)
+		souls := s.soulProvider.PetSoulInfo(ctx, p.ID)
+		souls["openNum"] = domainpet.OpenSoulSlots(p.Level)
+		p.SoulInfo = souls
 	}
 
 	if s.gameDataManager == nil {

@@ -45,10 +45,7 @@ func (s *PremiumService) normalizePMFindback(char *domainchar.Character, now tim
 	} else {
 		currentRights = s.pmEligibleDailyFindbackRights(level)
 		if trackedDay != "" && trackedDay != currentDay && grantedDay != currentDay && s.pmHasMissedTrackedDailyRights(char.PMProcessData, trackedDay, trackedRights) {
-			if char.PMProcessData == nil {
-				char.PMProcessData = map[string]interface{}{}
-			}
-			pmWriteFindbackState(char.PMProcessData, currentDay)
+			char.EditProcessData(func(data map[string]interface{}) { pmWriteFindbackState(data, currentDay) })
 			if !char.PMFindback {
 				char.PMFindback = true
 			}
@@ -57,10 +54,7 @@ func (s *PremiumService) normalizePMFindback(char *domainchar.Character, now tim
 	}
 
 	if trackedDay != currentDay || !pmIntSlicesEqual(trackedRights, currentRights) {
-		if char.PMProcessData == nil {
-			char.PMProcessData = map[string]interface{}{}
-		}
-		pmWriteFindbackAudit(char.PMProcessData, currentDay, currentRights)
+		char.EditProcessData(func(data map[string]interface{}) { pmWriteFindbackAudit(data, currentDay, currentRights) })
 		changed = true
 	}
 
@@ -147,11 +141,11 @@ func pmClearFindbackState(char *domainchar.Character) bool {
 		return changed
 	}
 	if _, ok := char.PMProcessData[pmFindbackStateKey]; ok {
-		delete(char.PMProcessData, pmFindbackStateKey)
+		char.EditProcessData(func(data map[string]interface{}) { delete(data, pmFindbackStateKey) })
 		changed = true
 	}
 	if _, ok := char.PMProcessData[pmFindbackAuditKey]; ok {
-		delete(char.PMProcessData, pmFindbackAuditKey)
+		char.EditProcessData(func(data map[string]interface{}) { delete(data, pmFindbackAuditKey) })
 		changed = true
 	}
 	return changed

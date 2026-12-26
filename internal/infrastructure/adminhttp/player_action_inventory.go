@@ -162,9 +162,6 @@ func (s *Server) executeUpdateItem(w http.ResponseWriter, ctx context.Context, c
 		changes["maxDurability"] = *payload.MaxDurability
 	}
 	if payload.PreNameType != nil {
-		if targetItem.Properties == nil {
-			targetItem.Properties = make(map[string]interface{})
-		}
 		normalized := *payload.PreNameType
 		if normalized < 0 {
 			normalized = 0
@@ -172,23 +169,22 @@ func (s *Server) executeUpdateItem(w http.ResponseWriter, ctx context.Context, c
 		if normalized > 5 {
 			normalized = 5
 		}
-		targetItem.Properties["preNameType"] = normalized
+		targetItem.SetProperty("preNameType", normalized)
 		changes["preNameType"] = normalized
 	}
 	if payload.Properties != nil {
 		if payload.ReplaceProperties {
 			targetItem.Properties = payload.Properties
 		} else {
-			if targetItem.Properties == nil {
-				targetItem.Properties = make(map[string]interface{})
-			}
-			for k, v := range payload.Properties {
-				if v == nil {
-					delete(targetItem.Properties, k)
-				} else {
-					targetItem.Properties[k] = v
+			targetItem.EditProperties(func(properties map[string]interface{}) {
+				for k, v := range payload.Properties {
+					if v == nil {
+						delete(properties, k)
+					} else {
+						properties[k] = v
+					}
 				}
-			}
+			})
 		}
 		changes["properties"] = payload.Properties
 	}

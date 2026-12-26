@@ -1701,13 +1701,10 @@ func (c *Character) SetPMTransform(resCode int64, expiresAt time.Time) {
 	if c == nil {
 		return
 	}
-	if c.PMProcessData == nil {
-		c.PMProcessData = map[string]interface{}{}
-	}
-	c.PMProcessData["pm13Transform"] = map[string]interface{}{
+	c.SetProcessData(shapeKey, map[string]interface{}{
 		"resCode":   resCode,
 		"expiresAt": expiresAt.Unix(),
-	}
+	})
 }
 
 func (c *Character) ActivePMTransformResCode(now time.Time) (int64, bool) {
@@ -1728,7 +1725,6 @@ func (c *Character) ActivePMTransformResCode(now time.Time) (int64, bool) {
 	}
 	expiresAt := toInt64(entry["expiresAt"])
 	if expiresAt > 0 && now.Unix() >= expiresAt {
-		delete(c.PMProcessData, "pm13Transform")
 		return 0, false
 	}
 	return resCode, true

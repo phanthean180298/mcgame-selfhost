@@ -218,12 +218,12 @@ func (p *Pet) IllusionValue(kind int, roll float64) int {
 }
 
 func (p *Pet) DraftIllusion(kind, value int) {
-	p.Property[illusionDraftKey] = map[string]interface{}{"type": kind, "value": value}
+	p.SetProperty(illusionDraftKey, map[string]interface{}{"type": kind, "value": value})
 	p.UpdatedAt = time.Now()
 }
 
 func (p *Pet) DropIllusionDraft() {
-	delete(p.Property, illusionDraftKey)
+	p.EditProperty(func(property map[string]interface{}) { delete(property, illusionDraftKey) })
 }
 
 func (p *Pet) TakeIllusion() (string, int, bool) {
@@ -242,7 +242,7 @@ func (p *Pet) TakeIllusion() (string, int, bool) {
 			next[key] = kept
 		}
 	}
-	p.Property[illusionKey] = next
+	p.SetProperty(illusionKey, next)
 	p.DropIllusionDraft()
 	p.UpdatedAt = time.Now()
 	return name + "Ex", value, true

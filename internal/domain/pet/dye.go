@@ -9,10 +9,7 @@ import (
 const dyeKey = "dye"
 
 func (p *Pet) SetDye(color int64) {
-	if p.Property == nil {
-		p.Property = map[string]interface{}{}
-	}
-	p.Property[dyeKey] = color
+	p.SetProperty(dyeKey, color)
 	p.UpdatedAt = time.Now()
 }
 

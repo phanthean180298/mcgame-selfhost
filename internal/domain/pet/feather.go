@@ -93,10 +93,7 @@ func (p *Pet) Feather() (FeatherStage, bool) {
 }
 
 func (p *Pet) SetFeather(stage FeatherStage) {
-	if p.Property == nil {
-		p.Property = map[string]interface{}{}
-	}
-	p.Property[featherInfoKey] = stage.Wire()
+	p.SetProperty(featherInfoKey, stage.Wire())
 	p.UpdatedAt = time.Now()
 }
 

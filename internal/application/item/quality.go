@@ -71,17 +71,14 @@ func (s *Service) ApplyEquipmentAwardAttributes(ctx context.Context, itemID int6
 	if domainmw.IsMWTemplate(tpl) {
 		return s.rankWeapon(ctx, it, tpl, quality)
 	}
-	if it.Properties == nil {
-		it.Properties = make(map[string]interface{})
-	}
 	if quality > 0 {
 		s.setQuality(it, tpl, min(quality, item.BestQuality))
 	}
 	if prefix > 0 {
-		it.Properties["preNameType"] = item.NormalizeEquipmentPrefixType(prefix)
+		it.SetProperty("preNameType", item.NormalizeEquipmentPrefixType(prefix))
 	}
 	if tpl != nil && !item.EquipmentTakesPrefix(int(tpl.Color), int(tpl.Kind)) {
-		it.Properties["preNameType"] = 0
+		it.SetProperty("preNameType", 0)
 	}
 	if err := s.itemRepo.Update(ctx, it); err != nil {
 		return nil, err

@@ -94,10 +94,7 @@ func (s *Service) DrillEquipmentHole(ctx context.Context, charID int64, itemID i
 		return nil, pkgerrors.ErrInvalidInput
 	}
 
-	if it.Properties == nil {
-		it.Properties = make(map[string]interface{})
-	}
-	it.Properties["t"+strconv.Itoa(nextSlot)] = 0
+	it.SetProperty("t"+strconv.Itoa(nextSlot), 0)
 
 	if err := s.itemRepo.Update(ctx, it); err != nil {
 		return nil, err
@@ -174,10 +171,7 @@ func (s *Service) SetHoleGem(ctx context.Context, charID int64, itemID int64, sl
 		return nil, pkgerrors.ErrInvalidInput
 	}
 
-	if it.Properties == nil {
-		it.Properties = make(map[string]interface{})
-	}
-	it.Properties["t"+strconv.Itoa(slot)] = gemTemplateID
+	it.SetProperty("t"+strconv.Itoa(slot), gemTemplateID)
 
 	if err := s.itemRepo.Update(ctx, it); err != nil {
 		return nil, err
@@ -200,9 +194,6 @@ func (s *Service) BulkSetHoleGems(ctx context.Context, charID int64, itemID int6
 		return nil, pkgerrors.ErrInvalidInput
 	}
 
-	if it.Properties == nil {
-		it.Properties = make(map[string]interface{})
-	}
 	for slot, gemTplID := range gems {
 		if slot < 1 || slot > MaxHoles {
 			continue
@@ -210,7 +201,7 @@ func (s *Service) BulkSetHoleGems(ctx context.Context, charID int64, itemID int6
 		if !isHoleDrilled(it.Properties, slot) {
 			continue
 		}
-		it.Properties["t"+strconv.Itoa(slot)] = gemTplID
+		it.SetProperty("t"+strconv.Itoa(slot), gemTplID)
 	}
 
 	if err := s.itemRepo.Update(ctx, it); err != nil {

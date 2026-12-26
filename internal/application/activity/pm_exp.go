@@ -70,12 +70,9 @@ func (s *PremiumService) GrantDailyLoginPMExp(ctx context.Context, characterID i
 		return nil, nil
 	}
 
-	if char.PMProcessData == nil {
-		char.PMProcessData = map[string]interface{}{}
-	}
-	char.PMProcessData[pmDailyLoginStateKey] = map[string]interface{}{
+	char.SetProcessData(pmDailyLoginStateKey, map[string]interface{}{
 		"day": currentDay,
-	}
+	})
 
 	return s.applyPMExpDelta(ctx, char, now, delta)
 }

@@ -198,11 +198,7 @@ var innateRates = map[string]string{
 	"finalRebornRate": "propReborn",
 }
 
-func (p *Pet) RecalculateStats() {
-	if p.Property == nil {
-		p.Property = make(map[string]interface{})
-	}
-
+func (p *Pet) recalculateStats() {
 	growthScale := p.petGrowthScale()
 	levelBonus := p.petPerLevelBaseStatBonus()
 	attrBonus := p.equipmentBonuses.Flat
@@ -684,22 +680,16 @@ func (p *Pet) IsBound() bool {
 }
 
 func (p *Pet) SetBinded(bound bool) {
-	if p.Property == nil {
-		p.Property = make(map[string]interface{})
-	}
+	value := 0
 	if bound {
-		p.Property["binded"] = 1
-	} else {
-		p.Property["binded"] = 0
+		value = 1
 	}
+	p.SetProperty("binded", value)
 	p.UpdatedAt = time.Now()
 }
 
 func (p *Pet) SetClientState(state int) {
-	if p.Property == nil {
-		p.Property = make(map[string]interface{})
-	}
-	p.Property["state"] = state
+	p.SetProperty("state", state)
 }
 
 func (p *Pet) ToDetailDTO() map[string]interface{} {
@@ -937,7 +927,7 @@ func (p *Pet) setSkills(skills []PetSkill) {
 			"slot":  s.Slot,
 		}
 	}
-	p.Property["skills"] = skillsData
+	p.SetProperty("skills", skillsData)
 }
 
 func (p *Pet) LearnSkill(skillID int) bool {
@@ -984,10 +974,10 @@ func (p *Pet) GetCultivation() map[string]int {
 }
 
 func (p *Pet) SetCultivation(cultType, progress int) {
-	p.Property["cultivation"] = map[string]interface{}{
+	p.SetProperty("cultivation", map[string]interface{}{
 		"type":     cultType,
 		"progress": progress,
-	}
+	})
 	p.UpdatedAt = time.Now()
 }
 

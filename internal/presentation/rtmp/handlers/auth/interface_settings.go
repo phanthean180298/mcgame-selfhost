@@ -298,12 +298,11 @@ func (h *Handler) updateActivePetSettings(ctx context.Context, charID int64, cha
 	if activePet == nil {
 		return pkgerrors.ErrNotFound
 	}
-	if activePet.Property == nil {
-		activePet.Property = map[string]interface{}{}
-	}
-	for key, value := range changes {
-		activePet.Property[key] = normalizeSettingValue(value)
-	}
+	activePet.EditProperty(func(property map[string]interface{}) {
+		for key, value := range changes {
+			property[key] = normalizeSettingValue(value)
+		}
+	})
 	return h.petService.Save(ctx, activePet)
 }
 
@@ -323,11 +322,10 @@ func (h *Handler) updatePetBattleSkillSetting(ctx context.Context, charID int64,
 		return pkgerrors.ErrNotFound
 	}
 
-	if activePet.Property == nil {
-		activePet.Property = map[string]interface{}{}
-	}
-	activePet.Property[fmt.Sprintf("bt%d", slot)] = tblSkillID
-	activePet.Property[fmt.Sprintf("bs%d", slot)] = skillID
+	activePet.EditProperty(func(property map[string]interface{}) {
+		property[fmt.Sprintf("bt%d", slot)] = tblSkillID
+		property[fmt.Sprintf("bs%d", slot)] = skillID
+	})
 	return h.petService.Save(ctx, activePet)
 }
 
@@ -382,10 +380,7 @@ func storeCharacterInterfaceSettings(char *domainchar.Character, settings map[st
 	if char == nil {
 		return
 	}
-	if char.PMProcessData == nil {
-		char.PMProcessData = map[string]interface{}{}
-	}
-	char.PMProcessData[interfaceSettingsPMKey] = settings
+	char.SetProcessData(interfaceSettingsPMKey, settings)
 }
 
 func activePetInterfaceSettings(activePet *domainpet.Pet) map[string]interface{} {
