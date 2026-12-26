@@ -1,20 +1,21 @@
 /** The ground of a map: tiles to draw, joining them, the covers that hide people, and files no heavier than the old ones. */
 import { execFile, execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { inflateSync } from "node:zlib";
 import { ART, IN_USE, openBrowser, readJson, sizeOf, urlOf, writeJson, writePicture, type Work } from "./shared.ts";
+import { encodeWithin, writeRaw } from "./avif.ts";
 import { realPlaces } from "./places.ts";
 
 /** New dots for each old one. */
 const FINER = 1.6;
 const [TILE_WIDE, TILE_HIGH] = [960, 640];
 const [LEAP_WIDE, LEAP_HIGH] = [780, 480];
-/** Below this quality the ground is made smaller instead. */
-const LOWEST_GOOD = 27;
+/** With coarser steps than this the ground is made smaller instead. */
+const COARSEST_GOOD = 54;
 const SMALLER = [1, 0.87, 0.77, 0.7];
-const GROUND_QUALITIES = [10, 12, 14, 16, 18, 20, 22, 25, 27, 30, 32, 35, 40, 45, 50, 55];
 /** A very wide picture would fill the memory of a graphics card. */
 const WIDEST = 5000;
 const SIZES = [{ screen: "may-tinh", dots: FINER }, { screen: "dien-thoai", dots: 1 }];
@@ -202,28 +203,30 @@ export async function lightenGround(work: Work): Promise<void> {
   /** The outlines of the original stay in use, so they count on both sides. */
   const outlines = [...sheets].reduce((sum, sheet) => sum + sizeOf(oldFile(`sheets/${sheet}.0.webp`)), 0);
   const limit = sizeOf(oldFile(`maps/${work.map}.jpg`)) + outlines;
-  const made = await Promise.all(SIZES.map(async ({ screen, dots }) => {
+  const { page, browser } = await openBrowser();
+  const made: string[] = [];
+  for (const { screen, dots } of SIZES) {
     const out = work.at("ban-do/nhe", screen, `${work.map}.avif`);
-    /** A drawing full of dust and cracks at a low quality breaks its colours: fewer dots at a better quality look finer. */
     for (const smaller of SMALLER) {
-      /** sips ruins the colours of AVIF when a side is odd. */
       const share = Math.min(dots, WIDEST / map.width) * smaller;
-      const [wide, high] = [map.width, map.height].map((side) => Math.round((side * share) / 2) * 2);
-      const scaled = work.at("tam", `nen-${screen}.png`);
-      await start("sips", ["-z", String(high), String(wide), work.at("ban-do", "nen.png"), "--out", scaled]);
-      const encode = async (quality: number): Promise<string> => { const file = work.at("tam", `nen-${screen}-${quality}.avif`); await start("sips", ["-s", "format", "avif", "-s", "formatOptions", String(quality), scaled, "--out", file]); return file; };
-      /** Halving, because one large picture takes many seconds. */
-      let [low, over] = [0, GROUND_QUALITIES.length];
-      while (over - low > 1) { const middle = (low + over) >> 1; if (sizeOf(await encode(GROUND_QUALITIES[middle]!)) + outlines <= limit) low = middle; else over = middle; }
-      copyFileSync(await encode(GROUND_QUALITIES[low]!), out);
-      console.log(screen, `${wide} x ${high}, quality ${GROUND_QUALITIES[low]}`, "old", limit, "new", sizeOf(out) + outlines, sizeOf(out) + outlines > limit ? "TOO HEAVY" : "");
-      if (GROUND_QUALITIES[low]! >= LOWEST_GOOD) break;
+      const [wide, high] = [map.width, map.height].map((side) => Math.round((side * share) / 2) * 2) as [number, number];
+      const tries = mkdtempSync(join(tmpdir(), "nen-"));
+      const raw = join(tries, "nen.y4m");
+      await writeRaw(page, work.at("ban-do", "nen.png"), wide, high, raw);
+      const step = await encodeWithin(raw, wide, high, limit - outlines, join(tries, "nen.avif"));
+      copyFileSync(join(tries, "nen.avif"), out);
+      rmSync(tries, { recursive: true });
+      console.log(screen, `${wide} x ${high}, step ${step}`, "old", limit, "new", sizeOf(out) + outlines, sizeOf(out) + outlines > limit ? "TOO HEAVY" : "");
+      if (step <= COARSEST_GOOD) break;
     }
-    return out;
-  }));
+    made.push(out);
+  }
+  await browser.close();
+  const phone = work.at("tam", "nen-dien-thoai.png");
+  await start("sips", ["-z", String(Math.round(map.height / 2) * 2), String(Math.round(map.width / 2) * 2), work.at("ban-do", "nen.png"), "--out", phone]);
   const spare = work.at("ban-do/nhe", `${work.map}-du-phong.webp`);
   for (const quality of [75, 70, 65, 60, 55, 50, 45, 40, 35, 30, 25, 20]) {
-    execFileSync("cwebp", ["-quiet", "-m", "6", "-sharp_yuv", "-q", String(quality), work.at("tam", "nen-dien-thoai.png"), "-o", spare]);
+    execFileSync("cwebp", ["-quiet", "-m", "6", "-sharp_yuv", "-q", String(quality), phone, "-o", spare]);
     if (sizeOf(spare) + outlines <= limit) break;
   }
   await findBlotches(work, [...made, spare]);

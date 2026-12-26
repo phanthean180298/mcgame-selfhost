@@ -70,7 +70,7 @@ The old art is small and blurry, yet full of tones and small things. A model tha
 - Draw ONE tile first, the one with most in it. Style picture: see "Detail". When `closeup` shows it is good, draw the others with it as style: `draw o-0-1=ra/o-1-1.png ...`.
 - `join`: a difference of up to 10 along a seam is good. Look at higher ones; draw that tile again if a thing is cut in two.
 - `covers`: takes every thing with a layer above 0 (the client draws layers 1 and 2 over people); look at `xem/che.png` (leaves whole, nothing foreign at the edges) and `xem/vung-di.jpg` (the pink line of the walkable area follows paths, water and walls all over the map). A cover that moves in the original is reported, because only its first picture is used. Some trees are painted elsewhere than the list says: the tool finds the real place in the original ground and says so. The covers are not files: the client cuts them out of the ground with the outline of the original (`client-web/src/world/cover.ts`), so only the ground weighs.
-- `light`: the ground as AVIF for both screens, WebP as a spare; at most 5000 dots wide. a drawing with much fine texture gets fewer dots instead of a quality below 27. `bad squares` must be 0; look at the named place when there are one or two.
+- `light`: the ground as AVIF for both screens, WebP as a spare; at most 5000 dots wide. It uses `aomenc --tune=iq`, which is on the Mac. The quality is a step from 20 (fine) to 63 (coarse); above 54 the picture gets fewer dots. `bad squares` must be 0; look at the named place when there are one or two. Then compare the finished file with `ban-do/nen.png` at plain places (sand, snow, paving, water): that is where a light file goes blurry first.
 
 ### 6. Approval
 Show the owner, on a phone-sized picture too: old and new ground, a scene with figures, all actions of the figures, weights old and new. Say how many pictures were drawn. Wait for the yes.
@@ -86,6 +86,8 @@ Show the owner, on a phone-sized picture too: old and new ground, a scene with f
 
 ## Mistakes already made
 
+- 26/12/2026, the owner saw blurry places in the new maps. The drawings were sharp; `sips` had smeared the plain grounds and tinted them pink to keep the weight. Never judge a ground by `nen.png` alone. Really plain in the drawing was only the pond of map 19, because its prompt said "flat opaque water".
+- `sips` is still used for the small copies, never for the finished AVIF.
 - Maps 1 to 30 were drawn with "flat cel shading in two or three tones": monsters came out clean but plain, without the folds, patterns and fur of the original. The tiles asked for "texture inside every shape" and got the same small stroke on water, walls and snow. The templates of 26/12/2026 ask for detail by part and by material instead.
 - A count of plain spots cannot judge detail: noise scored better than a good tile. Look at `closeup`.
 - Map 7 came back from the owner on 25/12/2026: the prompt asked for smooth, soft earth, so the dusty cracked road and the ancient look were gone. Put tile and original side by side at full size after the FIRST tile: dust, cracks, stains and moss must be there. Never ask for smooth or calm ground. Say the brightness too: words like olive, muted or ancient alone turn the whole tile dark and brown (maps 7 and 8).
