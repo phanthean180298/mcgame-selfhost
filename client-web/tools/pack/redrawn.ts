@@ -30,6 +30,9 @@ export function coverSheet({ x, y, w, h }: Cover, at: { readonly x: number; read
   return { rate: 24, pages: 1, parts: { "0-0": [0, 1] }, pictures: [[0, 0, 0, width, height]], frames: [[[0, w / DOTS[DESK!]! / width, 0, 0, h / DOTS[DESK!]! / height, x - at.x, y - at.y, 1]]] };
 }
 
+/** The layout of a sheet in few letters. A thousandth is far below one dot. The skill writes it with line breaks and long numbers, which made small figures heavier than the originals. */
+export const compact = (layout: string): string => JSON.stringify(JSON.parse(layout), (_key, value: unknown) => (typeof value === "number" ? Number(value.toFixed(3)) : value));
+
 export function packRedrawn(out: string, off: boolean): void {
   const list = join(out, LIST);
   const before = existsSync(list) ? (JSON.parse(readFileSync(list, "utf8")) as Redrawn & { readonly files: readonly string[] }) : undefined;
@@ -50,11 +53,12 @@ export function packRedrawn(out: string, off: boolean): void {
     mkdirSync(dirname(to), { recursive: true });
     writeFileSync(to, data);
   };
+  const read = (file: string): Buffer | string => (file.endsWith(".json") ? compact(readFileSync(file, "utf8")) : readFileSync(file));
   const sheets: string[] = [];
   for (const folder of FIGURES) for (const file of readdirSync(join(folder, DESK!, "sheets"), { recursive: true, encoding: "utf8" })) {
     if (!/\.(json|webp)$/.test(file)) continue;
-    put(`sheets/${file}`, readFileSync(join(folder, DESK!, "sheets", file)));
-    put(`sheets/${file.replace(/(\.\w+)$/, ".small$1")}`, readFileSync(join(folder, PHONE!, "sheets", file)));
+    put(`sheets/${file}`, read(join(folder, DESK!, "sheets", file)));
+    put(`sheets/${file.replace(/(\.\w+)$/, ".small$1")}`, read(join(folder, PHONE!, "sheets", file)));
     if (file.endsWith(".json")) sheets.push(file.slice(0, -5));
   }
   for (const folder of PORTRAITS) for (const file of readdirSync(folder)) if (file.endsWith(".jpg")) put(`icons/creature/${file}`, readFileSync(join(folder, file)));
