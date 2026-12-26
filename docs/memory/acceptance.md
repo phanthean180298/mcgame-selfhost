@@ -1,6 +1,6 @@
 # Nghiệm thu client mới (`client-web/`)
 
-Lập lúc 17:15 ngày 25/12/2026, cập nhật lúc 03:05 ngày 26/12/2026 ở commit e2c6390a, bằng cách đọc code và tài liệu. Chưa chơi thử lại dòng nào: cột "Thử thật" chép từ `client-web.md` và các tài liệu liên quan. Bảng ghi theo code trên nhánh `dev`; client ở cổng 5191 và máy chủ đang chạy là bản cũ hơn, nên nhiều dòng "có" chưa thấy được ở đó.
+Lập lúc 17:15 ngày 25/12/2026, cập nhật lúc 10:58 ngày 26/12/2026 ở commit 9b625671, bằng cách đọc code và tài liệu. Chưa chơi thử lại dòng nào: cột "Thử thật" chép từ `client-web.md` và các tài liệu liên quan. Bảng ghi theo code trên nhánh `dev`; client ở cổng 5191 và máy chủ chạy bản này từ 10:49 ngày 26/12.
 
 Cách ghi:
 - **Mở**: có = bấm vào thì có cửa sổ; chưa = chỉ báo "chưa có trong bản mới"; không hiện = nút bị giấu.
@@ -19,7 +19,7 @@ Mẫu Phan gửi lúc 17:12: nút sự kiện hai hàng, mỗi hàng 8; cột n�
 | Nút Kính Hỷ (`JXHD`) | có (`treatPanel.ts`) | đo | ? | máy chủ thiếu `getJXHDAward` |
 | Hàng nút sự kiện | có | đo | | xem bảng sự kiện; chữ đỏ "Đang báo danh" chưa có |
 | Nút quanh bản đồ: Shop, Cách chơi, Xếp hạng, PK, Thiết lập, Bản đồ, Trợ giúp | có | đo | ? | |
-| Mạng, độ trễ, đổi kênh | có | đo | ? | đổi kênh cần máy chủ mới |
+| Mạng, độ trễ, đổi kênh | có | đo | ? | đổi kênh mới mở bảng, chưa đổi thật |
 | Khung chat | có | đo | ? | |
 | 3 hàng ô phím nhanh | có | đo | ? | |
 | Khung nhiệm vụ bên phải | có | đo | ? | |
@@ -54,7 +54,7 @@ Mẫu Phan gửi lúc 17:12: nút sự kiện hai hàng, mỗi hàng 8; cột n�
 | Ủy thác | có | đo | ? | |
 | Trang Viên | có | đo | ? | xem lại trận đã lưu |
 | Đấu Pet (`PetArenaPanel`) | có | đo | ? | thiết lập kỹ năng pet: máy chủ không dùng |
-| Bay / Xuống | có | | ? | cần máy chủ mới |
+| Bay / Xuống | có | | có | bay cả nhóm, người khác nhìn thấy chưa thử |
 
 ## Nút sự kiện
 
@@ -75,10 +75,10 @@ Số được bật lấy từ `data.data_tbl_activity` (`enable`), 41 dòng.
 | Phần | Mở | Còn thiếu |
 |---|---|---|
 | Nói chuyện, nhận và trả nhiệm vụ | có, thử thật | nhiệm vụ vòng |
-| Cửa hàng NPC, Shop lớn | có, bố cục đo; xe hàng mới xem dữ liệu giả | shop điểm đã mở, chưa ghi thử thật |
+| Cửa hàng NPC, Shop lớn | có, bố cục đo; xe hàng mới xem dữ liệu giả | shop điểm đã đổi thử một món |
 | Kho (`BankPanel`) | có, bố cục đo, chưa thử trong game | mở trang bằng vàng |
 | Đấu giá (`AuctionPanel`) | chưa | máy chủ cũng chưa có: `auctionSearch`, `closeAuction` chỉ là hàm rỗng |
-| Giao dịch (`TradePanel`) | có, bố cục đo, chưa ghi thử thật | đã bật trên máy chủ test ngày 26/12 (Phan yêu cầu); vàng trong giao dịch vẫn khóa |
+| Giao dịch (`TradePanel`) | có, bố cục đo, thử thật 26/12 (tiền, vàng, vật phẩm giữa hai nhân vật) | đang mở để thử, gồm cả vàng; khóa lại trước khi có người ngoài chơi; pet chưa thử |
 | Kết hôn (`MarriageManagerPanel`, `WeddingBookPanel`) | có, bố cục đo, mới xem với dữ liệu giả | cầu hôn và đám cưới thật chưa thử |
 | Trị liệu, dịch chuyển, bái sư | có, chưa thử | |
 | Thú cưỡi | có, bố cục đo | |
@@ -96,7 +96,7 @@ Theo [item-inventory.md](item-inventory.md), mục "What a player can use, and w
 
 | Dùng được | Bị từ chối, món đồ vẫn còn |
 |---|---|
-| 516 túi có ruột trong `data.bag_contents` (gồm túi tự chọn phù văn, đá thiên phú, thú thạch; cần máy chủ mới), túi Kết Tinh Thần Dụ, 214 huy chương danh hiệu, sách tiền, rương kinh nghiệm, thuốc, bùa dịch chuyển và dò tìm, đổi tên, thẻ biến hình, 13 món ăn cho pet | Túi ngẫu nhiên và chìa khóa (thiếu tỉ lệ), gói "Tốn Phí", thẻ ly hôn 122, Ma Tâm, quả và sách tinh linh, mồi câu, điểm danh dự và công trạng |
+| 516 túi có ruột trong `data.bag_contents` (gồm túi tự chọn phù văn, đá thiên phú, thú thạch: đã mở thử thật 5211, 5917, 6028), túi Kết Tinh Thần Dụ (đã mở thử 5298), 214 huy chương danh hiệu, sách tiền, rương kinh nghiệm, thuốc, bùa dịch chuyển và dò tìm, đổi tên, thẻ biến hình, 13 món ăn cho pet | Túi ngẫu nhiên và chìa khóa (thiếu tỉ lệ), gói "Tốn Phí", thẻ ly hôn 122, Ma Tâm, quả và sách tinh linh, mồi câu, điểm danh dự và công trạng |
 
 ## Trận đánh
 
@@ -124,7 +124,7 @@ Các nhóm trong 183 tên cần quyết định hoặc đối chiếu:
 
 ## Còn lại, theo cái người chơi gặp trước
 
-1. Đưa client mới lên cổng 5191 và chạy máy chủ mới (chờ Phan đồng ý), rồi chơi thử thật các dòng còn "?" và "giả".
+1. Chơi thử thật các dòng còn "?" và "giả".
 2. Chưa có cửa sổ: đấu giá, bảng tìm nhóm, Kết bái, cài đặt trận, túi cứu thương.
 3. Chờ phần máy chủ hoặc số liệu gốc: ba nút sự kiện 9, 56, -1 và Thăng cấp cánh. Danh sách số liệu thiếu: [missing-original-numbers.md](missing-original-numbers.md).
 
