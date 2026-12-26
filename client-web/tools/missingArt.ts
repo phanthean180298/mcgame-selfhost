@@ -1,5 +1,5 @@
 /**
- * The prepared pictures and tables are too large for the repository. Without them only the sign-in screen can be drawn, so
+ * The prepared pictures and tables lie on a branch of their own, `art`, so that the code stays light. Without them only the sign-in screen can be drawn, so
  * the page says what is missing and where it goes.
  */
 import { existsSync } from "node:fs";
@@ -12,9 +12,8 @@ export const hasArt = (pictures: string): boolean => existsSync(join(pictures, "
 
 export const missingArtWords = (pictures: string): readonly string[] => [
   "Thiếu bộ hình của game",
-  "Bộ hình (thư mục art) không nằm trên GitHub vì quá nặng. Hãy xin tệp art.zip của chủ dự án.",
-  `Giải nén để có thư mục này: ${join(pictures, "art")}`,
-  "Trong đó phải thấy ngay các thư mục data, icons, maps, sheets. Xong thì tải lại trang.",
+  "Bộ hình nằm ở nhánh art trên GitHub, nặng khoảng 500 MB. Trong thư mục dự án chạy git fetch, rồi chạy lệnh dưới đây, xong thì tải lại trang:",
+  `git worktree add "${pictures}" art`,
 ];
 
 export function missingArtPage(pictures: string): string {

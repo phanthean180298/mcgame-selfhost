@@ -68,16 +68,19 @@ make game up
 make client
 ```
 
-Then open <http://127.0.0.1:5191>. The first run packs the pictures from `frontend/` and builds the client; the five files in `client-demo/` are part of the packer. Packing needs Google Chrome and `cwebp` (`brew install webp`) and gives the original pictures only. The redrawn ones come with `art.zip`, see below. After a commit in the client run `make client-build`; it builds the committed files only.
+Then open <http://127.0.0.1:5191>. The first run packs the pictures from `frontend/` and builds the client; the five files in `client-demo/` are part of the packer. Packing needs Google Chrome and `cwebp` (`brew install webp`) and gives the original pictures only. The redrawn ones are on the branch `art`, see below. After a commit in the client run `make client-build`; it builds the committed files only.
 
 ##### From a fresh clone (Windows too)
 
-The prepared pictures and tables (a folder named `art`, about 650 MB) are not in the repository, so a clone alone shows only a page that says so. Ask the owner for `art.zip`, install Node.js 20 or newer and pnpm (`npm install -g pnpm`), then:
+The prepared pictures and tables (about 650 MB) are on a branch of their own, `art`, so that the code stays light. Install Node.js 20 or newer and pnpm (`npm install -g pnpm`), then:
 
 1. Start the server: `bin\game setup` and `bin\game up` on Windows, `make game setup` and `make game up` elsewhere.
-2. Unpack `art.zip` so that the folder `art` with `data`, `icons`, `maps` and `sheets` directly inside is here:
-   - Windows: `C:\Users\<you>\Library\Caches\mcgame-client-web\public\art` (create the folders)
-   - macOS and Linux: `~/Library/Caches/mcgame-client-web/public/art`
+2. Put the pictures into the folder where the client looks for them; it must be empty or not exist yet. From the repository root, in PowerShell, or in a terminal on macOS and Linux:
+
+   ```bash
+   git worktree add "$HOME/Library/Caches/mcgame-client-web/public" art
+   ```
+
 3. Make an account. The client has no registration and the test accounts are not in the repository. Open Studio at <http://127.0.0.1:54323>, then the SQL editor, and run this with your own name and password:
 
    ```sql
@@ -87,7 +90,7 @@ The prepared pictures and tables (a folder named `art`, about 650 MB) are not in
 
 4. In `client-web/` run `pnpm install`, then `pnpm dev`, and open <http://127.0.0.1:5190>. For the packed version, which loads faster, run `pnpm build`, then `pnpm preview`, and open <http://127.0.0.1:5191>.
 
-After `git pull`: `bin\game up` or `make game up` for the server, `pnpm install` and `pnpm build` in `client-web/` for the client. Ask for a new `art.zip` when pictures are missing or old.
+After `git pull`: `bin\game up` or `make game up` for the server, `pnpm install` and `pnpm build` in `client-web/` for the client. For new pictures: `git -C "$HOME/Library/Caches/mcgame-client-web/public" pull`.
 
 [`client/`](./client/) is an older trial client with its own simple drawings, not this game.
 
