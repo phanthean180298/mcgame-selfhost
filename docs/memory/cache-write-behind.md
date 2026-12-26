@@ -13,6 +13,14 @@
 - **Adding items:** `AddItem*` checks the room first and adds everything or nothing. Shop purchases accept 1 to 99999 units and restore the wallet on any error.
 - **Tests on the real database:** set `MCGAME_TEST_DB_URL`; they roll back.
 
+## Maps inside cached objects are never changed in place (2026-12-26)
+
+At 16:01 the server stopped with `fatal error: concurrent map writes`: two players entered one map, and both requests worked out the stats of the same cached pet. Go cannot recover from this, so every player is cut off. Cached pets, items and characters are read by the owner, by others on the map and by the saver at once.
+
+- Change `Pet.Property` with `SetProperty` / `EditProperty`, `Item.Properties` with `SetProperty` / `EditProperties`, `Character.PMProcessData` with `SetProcessData` / `EditProcessData`. Each puts a changed copy in place of the old map. Other maps (`GuideLog`, `PetGuardData`, `BossDaily`) are replaced whole.
+- Never write `x.Property[key] = value` on an object from a repository.
+- `GetFollowingPet` returns a copy for showing; do not save it.
+
 ## Original contract
 
 All `Cached*Repository.Update` methods follow strict write-behind: when the player is in `PlayerCache.activeSessions`, mark the entity dirty in the in-memory `PlayerData` and return without touching the DB. The DB flush happens only via `PlayerCache.SaveAllDirty` (driven by `appcenter.Service` on a 60s tick) or `SaveAndEvict` on disconnect. Both flush paths call the **raw delegate repo** (`c.charRepo.Update`, `c.itemRepo.Update`, etc.) — never the cached wrapper, so there is no recursion.

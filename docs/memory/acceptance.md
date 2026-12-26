@@ -65,7 +65,8 @@ Người làm từng nút: bảng "Hàng nút sự kiện" trong [client-web.md]
 | Mở được, tài liệu ghi đã thử một phần | Khóa học (80), Đại tiệc (63), Lễ hội (25), Hồn pet (58), Phụ bản (48) |
 | Mở được, chưa ghi thử thật | Sự kiện hằng ngày (0), Tinh cung (2), Sao (12), Kiếp nạn (13), Thẻ bài (14), Xủ quẻ (18), Shop VIP (19), C.trường (22), Bí trận (24), Ấn chương (26), Mê trận (27), N.lượng (28), Tiến hóa (29), T.phú pet (35), Ấn thạch (39), R.luyện (43), Sổ ma thú (49), Lò luyện (51), Hắc diệu (57), Bí cảnh (59), C.hồn (61), Ma tâm (64), Báo danh (65), Pha lê (66), Cầu hồn (68), Linh thạch (71), H.chương (72), Điêu khắc (75), Tiêu trừ (79), Ảo ma (81), Bảng khắc (82) |
 | Thử thật 26/12 với nhóm 2 người | Hoan lạc (55): vào một mình bị từ chối đúng lời, vào nhóm, đổi hướng, giảm số lần, đổi chỗ, đánh quái, lượt 5 phút, tiêu trừ nối hai lượt (điểm 1 lên 10), quái đổi hướng, BXH; hai máy thấy cùng một sân. nhận thưởng sau 14:00 đúng một lần (Túi Quà Hạng 1 Tiêu Trừ, chưa mở túi) |
-| Mở được, mới xem dữ liệu giả | Đố vui (16), Kỳ thạch (41), Tula (44); hai nút sau mở theo lịch |
+| Thử thật 26/12 với hai nhân vật | Tula (44): vào từ 15:30, 16:00 chia hai phe, quân lính ra mỗi 3 phút và đi dọc đường, thắng một lính được 1 điểm, đánh người phe kia được ghi vào Tiêu diệt, đứng xa hoặc đánh phe mình bị từ chối đúng lời, Chiến cuộc và Xếp hạng đúng số. Chưa thử: phá tháp và thành, nhận thưởng sau 18:00 |
+| Mở được, mới xem dữ liệu giả | Đố vui (16), Kỳ thạch (41); nút sau mở theo lịch |
 | Nút gọi thẳng máy chủ, chưa vào bản đồ thử | Ảo cảnh (38) |
 | Chờ phần máy chủ | Sự kiện mới (9), Lợi tức mua sắm (56), Phúc lợi (-1) |
 
