@@ -25,7 +25,6 @@ import (
 	appawaken "mcgame-server/internal/application/awaken"
 	"mcgame-server/internal/application/bandits"
 	appbattle "mcgame-server/internal/application/battle"
-	"mcgame-server/internal/application/bloodbag"
 	appbossloot "mcgame-server/internal/application/bossloot"
 	appbuff "mcgame-server/internal/application/buff"
 	appcenter "mcgame-server/internal/application/center"
@@ -362,7 +361,6 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	questService.SetPetService(petService)
 	questService.SetLoopRepository(questLoopRepo)
 	activityStates := postgres.NewActivityStateRepository(gameDb)
-	bloodBag := bloodbag.NewService(activityStates)
 	mentors := mentor.NewService(activityStates, characterRepo)
 	imprintBook := imprint.NewService(activityStates, gameDataManager, characterRepo)
 	statFeatureService.SetImprints(imprintBook)
@@ -525,7 +523,6 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	playerCache.SetBeforeLoad(snapshots.BeforeSignIn)
 	go snapshots.Run(ctx)
 	authHandler.SetSocialService(socialService)
-	authHandler.SetBloodBag(bloodBag)
 	authHandler.SetMentors(mentors)
 	authHandler.RegisterHandlers(dispatcher)
 
@@ -555,7 +552,6 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	itemHandler.SetBuffService(buffService)
 	itemHandler.SetQuestService(questService)
 	itemHandler.SetIntimacyStore(relationshipRepo)
-	itemHandler.SetBloodBag(bloodBag)
 	itemHandler.RegisterHandlers(dispatcher)
 
 	mwService = appmagicweapon.NewService(itemService, itemRepo, characterRepo, gameDataManager, log)
@@ -1012,7 +1008,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	activityHandler.StartTimedNPCs(ctx, gameDataManager.GetAllNPCs())
 	npcHandler.StartHerbs(ctx, activityHandler.ShowNPC)
 	itemService.SetCharmUser(activityHandler)
-	itemService.SetMedicineSources(bloodBag, magicEstateService, postgres.NewDailyCountRepository(gameDb))
+	itemService.SetMedicineSources(nil, magicEstateService, postgres.NewDailyCountRepository(gameDb))
 	combatHandler.SetEventMonsters(activityHandler)
 	npcHandler.SetTeamEvents(activityHandler)
 	diary := achievementService.Listen(dailyActService)

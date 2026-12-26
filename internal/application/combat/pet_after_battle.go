@@ -1,7 +1,6 @@
-// What a battle leaves on the pets that fought for the players: their life meter stays full (the owner, 25 December 2026) and
-// they keep the health and mana they ended with, as the character does. So medicine taken in the battle
-// counts, and wounds stay until they are healed. A fallen pet gets up with 1 point, because a stored 0
-// means "never set" and would fill it up.
+// What a battle leaves on the pets that fought for the players: their life meter stays full (the owner, 25 December 2026)
+// and health and mana are full again, free of charge, however the battle ended (the owner, 26 December 2026).
+// The larger maximum is stored: a level gained in the battle raises it, and every reading cuts it to the real one.
 package combat
 
 import (
@@ -30,8 +29,8 @@ func (s *Service) settlePets(ctx context.Context, battle *domcombat.Battle) {
 
 		pet.Life = domainpet.MaxLife
 		if p.MaxHP > 0 {
-			pet.CurrentHP = max(1, p.CurrentHP)
-			pet.CurrentMP = max(1, p.CurrentMP)
+			pet.CurrentHP = max(pet.MaxHP, p.MaxHP)
+			pet.CurrentMP = max(pet.MaxMP, p.MaxMP)
 		}
 
 		if err := s.petRepo.Save(ctx, pet); err != nil {

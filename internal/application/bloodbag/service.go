@@ -1,4 +1,5 @@
 // Reserve of health and magic for the character and the battle pet, bought for gold and used after a battle.
+// Not connected in cmd/gameserver: everybody is healed for free after a battle (the owner, 26 December 2026).
 // Slots: 1 character HP, 2 character MP, 3 pet HP, 4 pet MP. Points leave the reserve before anyone is healed.
 package bloodbag
 

@@ -257,7 +257,7 @@ func (h *Handler) ToSafe(ctx *rtmp.RPCContext, args []interface{}) (interface{},
 		if h.itemService != nil {
 			maxHP, maxMP = h.itemService.EffectiveMax(ctx.Context, char)
 		}
-		char.CurrentHP, char.CurrentMP = maxHP/2, maxMP/2
+		char.CurrentHP, char.CurrentMP = maxHP, maxMP
 		if char.CurrentHP < 1 {
 			char.CurrentHP = 1
 		}

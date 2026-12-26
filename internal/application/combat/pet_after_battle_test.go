@@ -16,8 +16,8 @@ func TestSettlePets(t *testing.T) {
 		hp, mp, wantHP, wantMP int
 		life, wantLife         int
 	}{
-		{name: "wounds stay", hp: 40, mp: 12, wantHP: 40, wantMP: 12, life: 100, wantLife: domainpet.MaxLife},
-		{name: "a fallen pet keeps one point", hp: 0, mp: 0, wantHP: 1, wantMP: 1, life: 5, wantLife: domainpet.MaxLife},
+		{name: "wounds heal", hp: 40, mp: 12, wantHP: 100, wantMP: 50, life: 100, wantLife: domainpet.MaxLife},
+		{name: "a fallen pet is full again", hp: 0, mp: 0, wantHP: 100, wantMP: 50, life: 5, wantLife: domainpet.MaxLife},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
