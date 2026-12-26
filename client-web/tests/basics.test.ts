@@ -48,6 +48,12 @@ test("directions follow the original numbers", () => {
 describe("routes", () => {
   const wall = ground(400, 300, (x, y) => x >= 190 && x < 210 && y < 240);
   test("open ground gives one straight line", () => expect(wall.route([20, 20], [150, 90])).toEqual([[150, 90]]));
+  test("somebody set down on a blocked spot steps off it and walks on", () => {
+    const way = wall.route([192, 100], [20, 100]);
+    expect(wall.free(...way[0]!)).toBe(true);
+    expect(way[0]![0]).toBeLessThan(190);
+    expect(way.at(-1)).toEqual([20, 100]);
+  });
   test("a wall is walked around and never through", () => {
     const route = wall.route([50, 50], [350, 50]);
     expect(route.at(-1)).toEqual([350, 50]);

@@ -62,8 +62,12 @@ export class Ground {
     for (let step = 1; step <= steps; step += 1) if (!this.free(x0 + ((x1 - x0) * step) / steps, y0 + ((y1 - y0) * step) / steps)) return false;
     return true;
   }
-  /** Corner points to walk along, without the start. Empty if there is no way. A blocked goal leads as near to it as one can get. */
+  /** Corner points to walk along, without the start. Empty if there is no way. A blocked goal leads as near to it as one can get. Who was set down on a blocked spot steps off it first. */
   route(from: Point, to: Point): readonly Point[] {
+    if (!this.free(...from)) {
+      const out = this.landing(from);
+      if (this.free(...out)) return [out, ...this.route(out, to)];
+    }
     if (this.free(...to) && this.clear(from, to)) return [to];
     const goal = this.nearestTo(from, to);
     let nearest: readonly Point[] = [];
