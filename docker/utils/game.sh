@@ -88,6 +88,7 @@ seed_test_accounts() {
 	[ "$(read_env GAME_SERVER_ENVIRONMENT)" = "production" ] && return 0
 	echo "===> Loading the test accounts..."
 	for seed in "$repo_root"/supabase/seeds/dev/*.sql; do
+		[ -e "$seed" ] || continue
 		compose exec -T db psql -U postgres -d "$db_name" -v ON_ERROR_STOP=1 -q -o /dev/null < "$seed"
 	done
 }
