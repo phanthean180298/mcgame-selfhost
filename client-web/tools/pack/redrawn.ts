@@ -13,7 +13,7 @@ const ART = dirname(SHARP);
 const KEPT = join(ART, "ban-cu");
 const LIST = "redrawn.json";
 /** The divine pets, each with all its poses. The pictures of their birth skills are new sheets of the kind EFF_PLAYER_9000xx, a range the original never used. */
-const PETS = ["ky-ky"];
+const PETS = ["ky-ky", ...["camy", "tho", "kimho", "thanlong", "kimnguu", "tieunguu", "thiensu", "congchua"].map((pet) => `dong-tac-thu/${pet}`)];
 /** Maps drawn after the first three, one folder each. Where two folders hold the same figure, the later map wins. */
 const NEWER = Array.from({ length: 30 }, (_, i) => i + 4);
 /** Every person there is drawn elsewhere, or shows no portrait. */
