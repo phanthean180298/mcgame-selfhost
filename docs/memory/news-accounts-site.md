@@ -30,4 +30,6 @@ Prompt 7 of the dashboard, 26 Dec 2026. Migration `20261225173812`. Ranking: [gi
 
 With the test character BotNguyenLieu on server image `9b625671`: an announcement of each kind arrived once; hiding a name, refreshing and showing it again changed the board at once; two gift bags gave what `data.bag_contents` says; a shop purchase took the right price.
 
-Not tried yet: `/site/posts` through nginx (needs the next server build, `ed2c8063`), the four pages after signing in, a repeated announcement in the game.
+On image `e85d48dd`, through nginx: a published post is readable, a draft and a post with a later time give 404, a deleted one is gone within half a minute, `/account/` stays off.
+
+Not tried yet: the four pages after signing in, a repeated announcement in the game.
