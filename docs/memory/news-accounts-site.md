@@ -24,6 +24,10 @@ Prompt 7 of the dashboard, 26 Dec 2026. Migration `20261225173812`. Ranking: [gi
 - Read-only API, no sign-in: `GET /site/posts?kind=&page=` (20 a page, without HTML) and `GET /site/posts/{slug}`. `published_site_posts` gives only published posts whose time has come; anything else is 404. Kept in memory for 30 seconds, and 30 seconds in the browser. nginx passes `/site/` on to port 8081.
 - The home page itself is not built.
 
-## Not tried yet
+- The posts are served also while the account pages are off (`GAME_ACCOUNT_PAGES`, off by default); then `/account/` answers 404. Before 26 Dec 11:00 both were off together and `/site/` answered 502.
 
-Needs the next server build and an nginx restart: announcements in the game, the button that refreshes the boards, `/site/posts`.
+## Tried on the running game, 26 Dec 2026
+
+With the test character BotNguyenLieu on server image `9b625671`: an announcement of each kind arrived once; hiding a name, refreshing and showing it again changed the board at once; two gift bags gave what `data.bag_contents` says; a shop purchase took the right price.
+
+Not tried yet: `/site/posts` through nginx (needs the next server build, `ed2c8063`), the four pages after signing in, a repeated announcement in the game.

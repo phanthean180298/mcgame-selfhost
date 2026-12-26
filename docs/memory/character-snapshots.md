@@ -16,6 +16,7 @@ Two backups exist. The continuous one (`cmd/dbbackup`, 14 days, about a minute b
 - The player must be out of the game. `PlayerCache.RunWhileOut` keeps the character from being loaded meanwhile. Small gap left: a sign-in that already read the character row but has not started loading can still write vigor and the daily login reward over the restored row.
 - Nothing given to others comes back (`player.assets_given_away`): items moved to another player, materials and money given to the guild, money given in a trade. The count is held back per item kind, so it can hold back too much, never too little. A new way to give things away must be added there.
 - Not changed: friends, guild, marriage, mentor, mail, ranking. Mail and gift codes taken after the copy stay marked as taken, and their gifts are lost.
+- `character_resources.bag_slots` counts **pages of 30 places**, not places. Until 26 Dec 2026 both restore functions read it as places and always said the bag was full (migration `20261226035335`). Tried on the running game: refused while playing, 22 pieces came back, a second try was refused.
 - An item restored from a copy keeps its id, and `restore_deleted_item` refuses an item that came back that way.
 
 ## Measured on 25 Dec 2026
