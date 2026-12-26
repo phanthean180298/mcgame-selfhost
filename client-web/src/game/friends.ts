@@ -6,6 +6,8 @@ import type { Session } from "./session.ts";
 
 export const [FRIEND, BLACK, ENEMY] = [1, 2, 3] as const;
 export type Kind = typeof FRIEND | typeof BLACK | typeof ENEMY;
+/** Sworn brothers and sisters. The original only shows them here, nobody is added or dropped by hand. */
+export const SWORN = 6;
 /** How many of each kind fit, as in the original. */
 export const MOST: Readonly<Record<Kind, number>> = { [FRIEND]: 120, [BLACK]: 30, [ENEMY]: 100 };
 export interface Relation { readonly id: number; readonly other: string; readonly name: string; readonly kind: number; readonly near: number; readonly online: boolean; readonly level: number; readonly job: number }

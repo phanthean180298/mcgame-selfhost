@@ -1,7 +1,7 @@
 /** The people one knows, in the places of the original: friends, the black list, last talks, teacher and students, enemies, groups. */
 import "./friendsPanel.css";
 import { classOf } from "../game/classes.ts";
-import { BLACK, contactsOf, ENEMY, FRIEND, NEXT_TITLE, STUDENTS, TITLES, type Friends, type Kind, type Relation, type Team } from "../game/friends.ts";
+import { BLACK, contactsOf, ENEMY, FRIEND, NEXT_TITLE, STUDENTS, SWORN, TITLES, type Friends, type Kind, type Relation, type Team } from "../game/friends.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
 import { askBox, attempt, nameInput } from "./ask.ts";
@@ -12,7 +12,7 @@ import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { isUpright, tabRow, table } from "./tables.ts";
 
 const LONGEST_NAME = 30;
-const [FRIENDS, BLACKS, TALKS, SCHOOL, , ENEMIES, TEAMS] = [0, 1, 2, 3, 4, 5, 6];
+const [FRIENDS, BLACKS, TALKS, SCHOOL, , ENEMIES, TEAMS, BOUND] = [0, 1, 2, 3, 4, 5, 6, 7];
 const KINDS: Readonly<Record<number, Kind>> = { [FRIENDS!]: FRIEND, [BLACKS!]: BLACK, [ENEMIES!]: ENEMY };
 interface Words { readonly empty: string; readonly add: string; readonly addTitle: string; drop(one: Relation): string }
 const WORDS: Readonly<Record<Kind, Words>> = {
@@ -20,7 +20,7 @@ const WORDS: Readonly<Record<Kind, Words>> = {
   [BLACK]: { empty: "Danh sách đen đang trống.", add: "Thêm", addTitle: "Đưa vào danh sách đen", drop: ({ name }) => `Xác nhận xóa người chơi: ${name} ra khỏi danh sách đen?` },
   [ENEMY]: { empty: "Bạn chưa có kẻ thù nào.", add: "Thêm", addTitle: "Thêm kẻ thù", drop: ({ name }) => `Xác nhận xóa kẻ thù: ${name} ra khỏi danh sách kẻ thù?` },
 };
-export interface Meeting { readonly map: () => number; whisper(name: string): void; join(leader: string): void; marry(): void }
+export interface Meeting { readonly map: () => number; whisper(name: string): void; join(leader: string): void; marry(): void; info(id: string): void }
 
 export class FriendsPanel {
   private box: HTMLElement | undefined;
@@ -34,9 +34,8 @@ export class FriendsPanel {
 
   toggle(): void {
     if (this.box) return this.close();
-    const later = (name: string) => (): void => this.tell(`${name} chưa có trong bản mới.`);
     const tabs = tabRow("Giao lưu", [
-      { name: "Bạn bè" }, { name: "Xấu" }, { name: "Liên hệ" }, { name: "Sư đồ" }, { name: "H.nhân", opens: () => this.meeting.marry() }, { name: "Kẻ thù" }, { name: "Nhóm" }, { name: "Kết bái", shut: later("Kết bái") },
+      { name: "Bạn bè" }, { name: "Xấu" }, { name: "Liên hệ" }, { name: "Sư đồ" }, { name: "H.nhân", opens: () => this.meeting.marry() }, { name: "Kẻ thù" }, { name: "Nhóm" }, { name: "Kết bái" },
     ], (index) => { this.page = index; this.chosen = ""; this.draw(); this.load(); });
     this.page = FRIENDS!;
     this.chosen = "";
@@ -66,6 +65,7 @@ export class FriendsPanel {
     if (kind) this.drawPeople(kind);
     else if (this.page === TALKS) this.drawTalks();
     else if (this.page === SCHOOL) this.drawSchool();
+    else if (this.page === BOUND) this.drawBound();
     else this.drawTeams();
   }
   private show(names: readonly string[], lines: readonly HTMLTableRowElement[], empty: string, ...above: readonly HTMLElement[]): void {
@@ -123,6 +123,16 @@ export class FriendsPanel {
       this.need(student !== undefined, button("Xóa đồ đệ", "plain", () => student && askBox(this.ui, "Sư đồ", `Xác nhận xóa đồ đệ ${student.name}?`, "Xóa", () => friends.dismiss(student.id)))),
       button("Nhận đồ đệ", "plain", () => (title > 0 ? this.askName("Nhận đồ đệ", "Tên đồ đệ muốn thu", (name) => friends.askStudent(name)) : this.tell("Bạn vẫn chưa thể nhận đồ đệ!"))),
     );
+  }
+  private drawBound(): void {
+    const all = this.friends.relations.filter((one) => one.kind === SWORN);
+    const one = all.find(({ id }) => String(id) === this.chosen);
+    this.show(["Tên", "Nghề", "Cấp", "Trạng thái"], all.map((person) => {
+      const line = this.line(String(person.id), person.name, classOf(person.job)?.name ?? "", person.level > 0 ? String(person.level) : "", person.online ? "Online" : "Offline");
+      line.classList.toggle("off", !person.online);
+      return line;
+    }), "Bạn chưa kết bái với ai.");
+    this.presses.replaceChildren(this.need(one?.online === true, button("Nhắn tin", "plain", () => one && this.talkTo(one.name))), this.need(one !== undefined, button("Thông tin", "plain", () => one && this.meeting.info(one.other))));
   }
   private drawTeams(): void {
     this.show(["Nhóm trưởng", "Cấp", "Số người"], this.teams.map(({ leader, name, level, count }) => this.line(leader, name, String(level), String(count))), "Chưa có nhóm nào trên bản đồ này.");

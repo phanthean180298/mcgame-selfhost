@@ -96,7 +96,8 @@ Số dưới đây là của máy chủ tự đặt vì chưa tìm được ngu�
 | --- | --- |
 | Thăng cấp cánh | lệnh `newWingAdvanced`: exp cần mỗi cấp, % cộng mỗi cấp, tỉ lệ x2, x5, x10 của Linh Phiến Bạo Kích Phù. Đã biết: 1 Linh Vũ (3627) cho 10 exp, cao nhất cấp 10, cánh khóa màu tím trở lên |
 | Hôn nhân | "Nhân khí", cột "Vật phẩm", giá chỗ đầu danh sách; ly hôn (thẻ 122) |
-| Kết bái, tìm nhóm (GroupRecruit), liên hệ GM | máy chủ chưa có |
+| Nghi thức kết bái | tên lệnh (file `CallBack.as` của bản gốc không giải mã được), điều kiện (cấp, điểm thân mật, NPC nào). Đã biết từ chữ trong game: nhóm trưởng trả 2 triệu bạc × số thành viên; đặt danh hiệu 300 vàng (danh hiệu 153 "Kết Nghĩa Kim Lan"); bỏ kết bái trừ 2.500 thân mật và 100 vàng. Trang danh sách đã mở |
+| Liên hệ GM | máy chủ chưa có |
 | Đạo Sư (nhiệm vụ gia tộc), Quản lý Chuyển Dịch Bang Hội | nút dịch vụ của NPC, máy chủ chưa có |
 | Phúc lợi, quà ngày, hàng giảm giá, quà điểm danh liên tục, sự kiện nạp và tiêu vàng | bảng quà |
 | Kính Hỷ | ngày và hình quà |

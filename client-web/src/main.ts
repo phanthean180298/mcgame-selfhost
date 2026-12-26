@@ -153,7 +153,7 @@ signInForm(ui, async (user, pass, force) => {
     const guilds = new Guilds(session, { tell: place.tell, ask: (...question) => askBox(ui, ...question) });
     const guild = new GuildPanel(guilds, session, (done) => scene.pick(done), ui, place.tell);
     const people = new Friends(session, { tell: place.tell, ask: (...question) => askBox(ui, ...question) });
-    const friends = new FriendsPanel(people, session, { map: () => scene.mapId, whisper: (name) => whisper(name), join: (leader) => party.askIn(leader), marry: () => marriage.toggle() }, ui, place.tell);
+    const friends = new FriendsPanel(people, session, { map: () => scene.mapId, whisper: (name) => whisper(name), join: (leader) => party.askIn(leader), marry: () => marriage.toggle(), info: (id) => other.show(id) }, ui, place.tell);
     const befriend = (name: string): void => people.add(name, FRIEND);
     const other = new PersonWindow(session, ui, { befriend, toGuild: (id) => guilds.invite(id), whisper: (name) => whisper(name), group: (id) => party.invite(id), hasGuild: () => Number(session.self.guildId ?? 0) > 0 }, place.tell);
     const marriage = new MarriagePanel(session, ui, { whisper: (name) => whisper(name), info: (id) => other.show(id) }, place.tell);
