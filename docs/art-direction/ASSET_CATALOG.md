@@ -37,6 +37,9 @@ Ghi vào đây trước khi vẽ, để hai việc vẽ lại và làm nét khô
 | 28, Vân Lộc Sơn | cả bản đồ | mọi quái, NPC trong bản đồ | 26/12/2026 |
 | 29, Mê Quang Tự | cả bản đồ | mọi quái, NPC trong bản đồ | 26/12/2026 |
 | 30, Quyến Cố Thành | cả bản đồ | mọi quái, NPC trong bản đồ | 26/12/2026 |
+| 31, Tiên Lạp Thành | cả bản đồ | mọi quái, NPC trong bản đồ | 26/12/2026 |
+| 32, Thiên Khung Tộc | cả bản đồ | mọi quái, NPC trong bản đồ | 26/12/2026 |
+| 33, Lạp Tuyết Địa | cả bản đồ | mọi quái, NPC trong bản đồ | 26/12/2026 |
 
 Phan duyệt ngày 25/12/2026: vẽ tiếp theo số cho đến khi ChatGPT báo giới hạn. Bản đồ xong vẫn chờ Phan xem rồi mới vào client.
 
