@@ -28,6 +28,9 @@ Ghi vào đây trước khi vẽ, để hai việc vẽ lại và làm nét khô
 | 19, Linh Lan | cả bản đồ | mọi quái, NPC trong bản đồ | 26/12/2026 |
 | 20, Thánh Ước Địa | cả bản đồ | mọi quái, NPC trong bản đồ | 26/12/2026 |
 | 21, Chỉ Phong Cốc | cả bản đồ | mọi quái, NPC trong bản đồ | 26/12/2026 |
+| 22, Tuyết Lâm | cả bản đồ | mọi quái, NPC trong bản đồ | 26/12/2026 |
+| 23, Phục Ma Cốc | cả bản đồ | mọi quái, NPC trong bản đồ | 26/12/2026 |
+| 24, Hộ Chi Địa | cả bản đồ | mọi quái, NPC trong bản đồ | 26/12/2026 |
 
 Phan duyệt ngày 25/12/2026: vẽ tiếp theo số cho đến khi ChatGPT báo giới hạn. Bản đồ xong vẫn chờ Phan xem rồi mới vào client.
 
