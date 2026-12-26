@@ -92,21 +92,28 @@ function sheetsOf(code: string, wanted: boolean): readonly Sheet[] {
   });
 }
 
-/** Draws the pose sheets, writes a first draft of every prompt, and never touches a prompt that exists. `self` also makes stand-ins to try the later steps without drawing anything. */
+/** Draws the pose sheets in the grid that shows the figures largest (a sheet that is drawn already keeps its grid), writes a first draft of every prompt, and never touches a prompt that exists. `self` also makes stand-ins to try the later steps without drawing anything. */
 export async function makePoses(work: Work, template: string, codes: readonly string[], self: boolean): Promise<void> {
   const figures = readJson<readonly Figure[]>(work.at("quai-npc.json"));
   const sheets = figures.flatMap(({ code, state }) => sheetsOf(code, state === "new" && (!codes.length || codes.includes(code))));
   const { page, browser } = await openBrowser();
   const boxes: Record<string, Boxes> = {};
-  for (const sheet of sheets) {
+  const list = work.at("bang.json");
+  const earlier = new Map((existsSync(list) ? readJson<readonly Sheet[]>(list) : []).map((sheet) => [sheet.name, sheet] as const));
+  const laid: Sheet[] = [];
+  for (const planned of sheets) {
+    const before = existsSync(work.at("ra", `${planned.name}.png`)) ? earlier.get(planned.name) : undefined;
+    const sheet = before ?? planned;
     const all = movieOf(sheet.code).pictures;
     const urls = sheet.ids.map((id) => all.find((picture) => picture.id === id)!.url);
-    const made = await page.evaluate(async ({ urls, cols, rows, paper, fine }: any) => {
+    const made = await page.evaluate(async ({ urls, fixed, paper, fine }: any) => {
       const { load, boxOf, canvas, data } = (window as any).kit;
       const images = await Promise.all(urls.map(load));
       const box = images.map((image: any) => boxOf(image, fine, 60) ?? [0, 0, image.width, image.height]);
-      const [wide, high] = [paper[0] / cols, paper[1] / rows];
-      const zoom = Math.min(...box.map((one: number[]) => Math.min((wide * 0.88) / (one[2]! - one[0]!), (high * 0.84) / (one[3]! - one[1]!))));
+      const zoomOf = (cols: number, rows: number): number => Math.min(...box.map((one: number[]) => Math.min((paper[0] / cols * 0.88) / (one[2]! - one[0]!), (paper[1] / rows * 0.84) / (one[3]! - one[1]!))));
+      const grids = urls.map((_: string, at: number) => [at + 1, Math.ceil(urls.length / (at + 1))]);
+      const [cols, rows] = fixed ?? grids.reduce((best: number[], grid: number[]) => (zoomOf(grid[0]!, grid[1]!) > zoomOf(best[0]!, best[1]!) * 1.02 ? grid : best));
+      const [wide, high, zoom] = [paper[0] / cols, paper[1] / rows, zoomOf(cols, rows)];
       const draw = (ground?: string): string => {
         const [made, pen] = canvas(...paper);
         if (ground) { pen.fillStyle = ground; pen.fillRect(0, 0, ...paper); }
@@ -116,19 +123,23 @@ export async function makePoses(work: Work, template: string, codes: readonly st
         });
         return data(made);
       };
-      return { box, size: images.map((image: any) => [image.width, image.height]), sheet: draw("#c8c8c8"), bare: draw() };
-    }, { urls, cols: sheet.cols, rows: sheet.rows, paper: PAPER, fine: FINE });
+      return { cols, rows, box, size: images.map((image: any) => [image.width, image.height]), sheet: draw("#c8c8c8"), bare: draw() };
+    }, { urls, fixed: before && [before.cols, before.rows], paper: PAPER, fine: FINE });
+    const layout: Sheet = { ...sheet, cols: made.cols, rows: made.rows };
+    laid.push(layout);
     boxes[sheet.name] = { box: made.box, size: made.size };
     writePicture(work.at("mau", `${sheet.name}.png`), made.sheet);
     if (self) writePicture(work.at("ra", `${sheet.name}.png`), made.bare);
     const prompt = work.at("loi", `${sheet.name}.txt`);
     const { names } = figures.find(({ code }) => code === sheet.code)!;
-    if (!existsSync(prompt)) writeFileSync(prompt, draftOf(template, sheet, names));
-    console.log(sheet.name, `${sheet.ids.length} pictures, ${sheet.cols} x ${sheet.rows}`, names.join(", "));
+    if (!existsSync(prompt)) writeFileSync(prompt, draftOf(template, layout, names));
+    console.log(sheet.name, `${layout.ids.length} pictures, ${layout.cols} x ${layout.rows}`, names.join(", "));
   }
   await browser.close();
-  writeJson(work.at("bang.json"), sheets);
-  writeJson(work.at("khung.json"), boxes);
+  const others = codes.length ? [...earlier.values()].filter(({ name }) => !boxes[name]) : [];
+  writeJson(list, [...others, ...laid]);
+  const places = work.at("khung.json");
+  writeJson(places, others.length && existsSync(places) ? { ...readJson<Record<string, Boxes>>(places), ...boxes } : boxes);
 }
 function draftOf(template: string, sheet: Sheet, names: readonly string[]): string {
   const cells = sheet.cells.map((cell, at) => `${at + 1} ${cell}`).join("; ");

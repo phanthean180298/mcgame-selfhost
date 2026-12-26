@@ -1,5 +1,6 @@
 /** The steps of redrawing a map, in order. See SKILL.md. */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { closeUp } from "./closeup.ts";
 import { cutSheets, dressTwin } from "./cut.ts";
 import { drawAll } from "./draw.ts";
 import { listFigures, makePoses } from "./figures.ts";
@@ -13,6 +14,7 @@ const USE = `run.mjs <map> <step>
   poses [code...]                          pose sheets and draft prompts for the new ones
   tiles                                    tiles of the ground, and their prompt
   draw <name>=<style picture>...           draws with ChatGPT; needs the owner's yes for this map
+  closeup <name>...                        old and new side by side, large and at the size in the game
   cut [name...]                            drawn pose sheets into the boxes of the original
   twin <source> <folder> <twin> [16:15...] a figure with the same outline takes the new drawing
   pack [code...]                           sheets no heavier than the old ones
@@ -36,6 +38,7 @@ export async function run([map, step, ...rest]: readonly string[], createServer:
       return cutTiles(work, self);
     }
     case "draw": return drawAll(work, words);
+    case "closeup": return closeUp(work, words);
     case "cut": return cutSheets(work, words);
     case "twin": return dressTwin(work, words[0]!, words[1]!, words[2]!, words.slice(3));
     case "pack": return packFigures(work, words);
