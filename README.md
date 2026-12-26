@@ -68,7 +68,7 @@ make game up
 make client
 ```
 
-Then open <http://127.0.0.1:5191>. The first run packs the pictures from `frontend/` and builds the client; the five files in `client-demo/` are part of the packer. Packing needs Google Chrome and `cwebp` (`brew install webp`) and gives the original pictures only. The redrawn ones are on the branch `art`, see below. After a commit in the client run `make client-build`; it builds the committed files only.
+Then open <http://127.0.0.1:5191>. The first run packs the pictures from `frontend/` and builds the client; the five files in `client-demo/` are part of the packer. Packing needs Google Chrome and `cwebp` (`brew install webp`) and gives the original pictures only, without the 252 that were replaced by redrawn ones: those originals are no longer in the repository. All prepared pictures are on the branch `art`, see below. After a commit in the client run `make client-build`; it builds the committed files only.
 
 ##### From a fresh clone (Windows too)
 
@@ -95,6 +95,8 @@ After `git pull`: `bin\game up` or `make game up` for the server, `pnpm install`
 [`client/`](./client/) is an older trial client with its own simple drawings, not this game.
 
 #### The old Flash client
+
+It shows gaps where a figure or a map was redrawn, because those originals were taken out of the repository on 26 Dec 2026. They are still in the history.
 
 The original client is a Flash SWF, so it needs a Flash runtime. The repository ships the standalone **Flash Player 32 debug projector** in [`docs/flashplayer/`](./docs/flashplayer/):
 
