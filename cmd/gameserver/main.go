@@ -1106,15 +1106,17 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	if err != nil {
 		log.Fatal("Account pages are misconfigured", zap.Error(err))
 	}
-	if accountPages != nil {
-		accountPages.SetPosts(newsRepo)
-		go func() {
-			if err := accountPages.Start(); err != nil {
-				adminErr <- err
+	accountPages.SetPosts(newsRepo)
+	go func() {
+		if err := accountPages.Start(); err != nil {
+			if !cfg.AccountHTTP.Enabled {
+				log.Error("Posts of the web page are not served", zap.Error(err))
+				return
 			}
-		}()
-		defer accountPages.Stop()
-	}
+			adminErr <- err
+		}
+	}()
+	defer accountPages.Stop()
 
 	browserGateway := newBrowserGateway(cfg, rtmpServer, dispatcher, gameDataManager, newPlayPlayers(charService, itemService, skillService, combatService, battleService, gameDataManager), log)
 	if browserGateway != nil {

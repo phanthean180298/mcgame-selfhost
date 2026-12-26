@@ -2,6 +2,7 @@
 // data, close the account, and the legal documents.
 // Plain HTML forms without scripts. X-Real-IP is believed only from our own network (clientaddr).
 // Cross-site posts are refused by http.CrossOriginProtection.
+// Without accounts only the read-only posts of the web page are served.
 package accounthttp
 
 import (
@@ -69,6 +70,17 @@ func NewServer(address string, accounts Accounts, ageRating func() string, logge
 
 func (s *Server) handler() (http.Handler, error) {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /site/posts", s.listPosts)
+	mux.HandleFunc("GET /site/posts/{slug}", s.onePost)
+	if s.accounts != nil {
+		if err := s.accountPages(mux); err != nil {
+			return nil, err
+		}
+	}
+	return secureHeaders(http.NewCrossOriginProtection().Handler(mux)), nil
+}
+
+func (s *Server) accountPages(mux *http.ServeMux) error {
 	mux.HandleFunc("GET /account/{$}", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/account/register", http.StatusSeeOther)
 	})
@@ -88,16 +100,11 @@ func (s *Server) handler() (http.Handler, error) {
 	mux.HandleFunc("POST /account/signout", s.signOut)
 	mux.HandleFunc("POST /account/data", s.personalData)
 	mux.HandleFunc("POST /account/close", s.closeAccount)
-	mux.HandleFunc("GET /site/posts", s.listPosts)
-	mux.HandleFunc("GET /site/posts/{slug}", s.onePost)
-	if err := s.documentPages(mux); err != nil {
-		return nil, err
-	}
-	return secureHeaders(http.NewCrossOriginProtection().Handler(mux)), nil
+	return s.documentPages(mux)
 }
 
 func (s *Server) Start() error {
-	s.logger.Info("Account pages starting", zap.String("addr", s.http.Addr))
+	s.logger.Info("Web pages starting", zap.String("addr", s.http.Addr), zap.Bool("accounts", s.accounts != nil))
 	if err := s.http.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}

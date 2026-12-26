@@ -1,4 +1,4 @@
-// Wires the public account pages. They stay off unless account_http.enabled is set.
+// Wires the public web pages: posts always, account pages only when account_http.enabled is set.
 package main
 
 import (
@@ -25,7 +25,7 @@ import (
 
 func newAccountPages(cfg config.AccountHTTPConfig, accounts *postgres.AccountRepository, sessions domainauth.SessionRepository, auth *appauth.Service, codes *redisstore.ExpiringStore, kicker *rtmp.Server, vault *identity.Vault, ageRating func() string, log *zap.Logger) (*accounthttp.Server, error) {
 	if !cfg.Enabled {
-		return nil, nil
+		return accounthttp.NewServer(cfg.Address(), nil, ageRating, log)
 	}
 	sender, err := sms.New(cfg.SMSProvider, log)
 	if err != nil {

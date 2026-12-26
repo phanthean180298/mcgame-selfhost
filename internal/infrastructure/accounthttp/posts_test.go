@@ -76,3 +76,22 @@ func TestPosts(t *testing.T) {
 		t.Fatalf("failure: %d %s", got.Code, got.Body)
 	}
 }
+
+func TestPosts_ServedWhileTheAccountPagesAreOff(t *testing.T) {
+	server, err := NewServer("", nil, ageRating, zap.NewNop())
+	if err != nil {
+		t.Fatal(err)
+	}
+	server.SetPosts(&fakePosts{})
+	if got := getPosts(t, server, http.MethodGet, "/site/posts"); got.Code != http.StatusOK {
+		t.Fatalf("posts: %d", got.Code)
+	}
+	for _, path := range []string{"/account/", "/account/register", "/account/close"} {
+		if got := getPosts(t, server, http.MethodGet, path); got.Code != http.StatusNotFound {
+			t.Errorf("GET %s: %d", path, got.Code)
+		}
+		if got := getPosts(t, server, http.MethodPost, path); got.Code != http.StatusNotFound {
+			t.Errorf("POST %s: %d", path, got.Code)
+		}
+	}
+}
