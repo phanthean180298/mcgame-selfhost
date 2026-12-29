@@ -44,6 +44,11 @@ export function givenBy(dresses: readonly Dress[], { active }: Closet): Readonly
   return all;
 }
 export const goldFor = ({ crystals, jewels }: Dress, have: Closet): number => Math.max(0, crystals - have.crystals) * CRYSTAL_PRICE + Math.max(0, jewels - have.jewels) * JEWEL_PRICE;
+/** What one has for a dress: its set, or all it needs. */
+export function readiness({ set, crystals, jewels }: Dress, have: Closet): "none" | "set" | "all" {
+  if (!have.sets.has(set)) return "none";
+  return have.crystals >= crystals && have.jewels >= jewels ? "all" : "set";
+}
 export const pilesOf = ({ sets }: DressBook, closet: Closet, type: number): readonly Pile[] => [...closet.sets].filter(([id]) => sets[id]?.type === type);
 type DressBook = Pick<WardrobeData, "sets">;
 

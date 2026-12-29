@@ -1,7 +1,20 @@
-.wardrobe .dress { padding: 0; border: 1px solid #4fb7c4; border-radius: 4px; background: #0b2430; color: #fff; font: inherit; text-align: left; cursor: pointer; }
-.wardrobe .dress:hover, .wardrobe .dress:focus-visible { border-color: #9be9f2; }
-.wardrobe .dress[aria-pressed="true"] { border-color: #ffd76a; box-shadow: 0 0 0 1px #ffd76a; }
-.wardrobe .dress .slot { pointer-events: none; }
-.wardrobe .clothes-tree summary { padding: 3px 4px; color: #ffdf71; cursor: pointer; }
-.wardrobe .clothes-tree .leaf { display: block; width: 100%; padding: 3px 4px 3px 18px; }
+/* A card of the wardrobe stands in the frame of a field. The chosen one gets the golden frame of the original around it. */
+.original .field.dress { display: block; height: auto; padding: 0; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.original .field.set-row { display: block; height: auto; padding: 0; }
+.dress .slot { pointer-events: none; }
+.dress.later .slot { filter: grayscale(1); }
+.dress[aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; border: 0 solid transparent; border-image: url("./original/chosenframe.webp") 27 fill / 13px; pointer-events: none; }
+.dress:focus-visible { outline: 1px solid #ffdf71; }
+.original .dress-gives { line-height: 17.5px; text-align: center; }
 .wardrobe .draw-card { object-fit: contain; }
+.spinner { padding: 0; border: 0; background: url("./original/spinright.webp") center / 100% 100% no-repeat; cursor: pointer; }
+.spinner:is(:hover, :focus-visible) { background-image: url("./original/spinrightover.webp"); outline: 0; }
+.spinner.left { background-image: url("./original/spinleft.webp"); }
+.spinner.left:is(:hover, :focus-visible) { background-image: url("./original/spinleftover.webp"); }
+/* What was won: five beside each other. */
+.won-sets { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 194px; margin: 6px auto; }
+.won-sets .slot { width: 34px; height: 34px; }
+.alert .won-pages { position: static; margin: 0 auto; }
+.set-name[data-quality="purple"] { color: var(--q-purple); }
+.set-name[data-quality="orange"] { color: var(--q-orange); }
+.set-words { color: #fff0bb; }

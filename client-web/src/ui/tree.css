@@ -1,0 +1,14 @@
+/* The tree of the original: rows of 22 dots, a small plus or minus before every branch. */
+.tree { display: flex; flex-direction: column; overflow: hidden auto; }
+.tree button { position: relative; display: flex; flex: none; align-items: center; height: 22px; border: 0; background: none; color: #fff; font: 400 12px/22px var(--face); text-align: left; text-shadow: var(--outline); white-space: nowrap; cursor: pointer; }
+.tree button > span { overflow: hidden; text-overflow: ellipsis; }
+.tree button > small { position: absolute; right: 4px; color: #0f0; font-size: 12px; }
+.tree .branch::before { content: ""; position: absolute; translate: -14px 0; width: 10px; height: 10px; border-radius: 2px; background: linear-gradient(#06222e, #06222e) center / 6px 2px no-repeat, linear-gradient(#06222e, #06222e) center / 2px 6px no-repeat, #0fc0b8; }
+.tree .branch[aria-expanded="true"]::before { background: linear-gradient(#06222e, #06222e) center / 6px 2px no-repeat, #0fc0b8; }
+.tree button:hover, .tree button:focus-visible { background-color: #ffffff1f; outline: 0; }
+.tree button[aria-selected="true"] { background-color: #fbca45; }
+.tree [data-quality="green"] { color: var(--q-green); }
+.tree [data-quality="blue"] { color: var(--q-blue); }
+.tree [data-quality="purple"] { color: var(--q-purple); }
+.tree [data-quality="orange"] { color: var(--q-orange); }
+.tree [data-quality="red"] { color: var(--q-red); }
