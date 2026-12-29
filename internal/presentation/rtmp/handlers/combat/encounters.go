@@ -128,13 +128,7 @@ func (h *Handler) CheckBattleOnMove(ctx *rtmp.RPCContext, args []interface{}) (i
 		zap.Float64("roll", roll))
 
 	if roll < encounterRate && h.gameData != nil {
-		mapCreatures := h.gameData.GetMapCreaturesByMapID(currentMapID)
-		normalCreatures := make([]*models.MapCreatureTemplate, 0, len(mapCreatures))
-		for _, mc := range mapCreatures {
-			if mc.BossFlag == 0 {
-				normalCreatures = append(normalCreatures, mc)
-			}
-		}
+		normalCreatures := creaturesInReach(h.gameData.GetMap(currentMapID), h.gameData.GetMapCreaturesByMapID(currentMapID), ctx.Connection.IsFlying())
 
 		if len(normalCreatures) > 0 {
 			battleRoster := h.eligibleBattleRoster(ctx.Context, characterID, currentMapID)
