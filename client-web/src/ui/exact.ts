@@ -80,6 +80,8 @@ export function link(words: string, [left, top, width, height]: Spot, done: () =
   return element;
 }
 /** A thin line across, as the HRule of the original. */
+/** The two flourishes of the original at both ends of a heading (StandardTitle). */
+export const flourish = ([left, top, width, height]: Spot): HTMLElement => at(make("i", "flourish"), left, top, width, height);
 export const rule = (left: number, top: number, width: number): HTMLElement => at(make("hr", "rule"), left, top, width, 2);
 /** The large golden arrow that turns to the one before or after. */
 export function turner(side: "left" | "right", name: string, [left, top, width, height]: Spot, done: () => void): HTMLButtonElement {

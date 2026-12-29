@@ -59,13 +59,15 @@ export function unitsIn(state: Dict, role: Role, data: TulaData): readonly (read
 
 export interface Fighter { readonly rank: number; readonly name: string; readonly side: string; readonly score: number; readonly wins: number }
 export interface Host { readonly score: number; readonly hp: number; /** Life of the towers of the three lanes in hundredths, the outer one first. */ readonly towers: readonly (readonly [number, number])[]; readonly level: number }
-export interface Standing { readonly mine: number; readonly hosts: readonly [Host, Host]; readonly ranks: readonly Fighter[] | undefined }
+export interface Standing { readonly mine: number; readonly hosts: readonly [Host, Host]; /** The ranks of each line that has a battle. */ readonly ranks: Readonly<Record<number, readonly Fighter[]>> | undefined }
+/** The lines of the battle as the server counts them, and the names people know. */
+export const TULA_LINES = [[3, "4"], [4, "5"]] as const;
 export function standingOf(news: Value): Standing {
   const about = dict(news);
   const [battle, towers, levels] = [dict(about.battle), dict(about.tower), dict(about.npc)];
   const share = (key: string): number => { const { now, max } = dict(towers[key]); return Number(max) > 0 ? Math.floor((Number(now) * 100) / Number(max)) : 0; };
   const host = (side: string): Host => ({ score: Number(battle[`score${side}`]) || 0, hp: Math.max(0, Math.floor(Number(battle[`HP${side}`]) || 0)), towers: [1, 2, 3].map((lane) => [share(`${side}${lane}0`), share(`${side}${lane}1`)] as const), level: Number(levels[`lvl${side}`]) || 0 });
-  const ranks = about.rank ? listOf(dict(about.rank)["3"]).map((one) => { const { rank, name, group, score, pvp } = dict(one); return { rank: Number(rank) + 1, name: String(name ?? ""), side: String(group ?? ""), score: Number(score) || 0, wins: Number(pvp) || 0 }; }) : undefined;
+  const ranks = about.rank ? Object.fromEntries(TULA_LINES.map(([line]) => [line, listOf(dict(about.rank)[line]).map((one) => { const { rank, name, group, score, pvp } = dict(one); return { rank: Number(rank) + 1, name: String(name ?? ""), side: String(group ?? ""), score: Number(score) || 0, wins: Number(pvp) || 0 }; })])) : undefined;
   return { mine: Number(about.score) || 0, hosts: [host("A"), host("B")], ranks };
 }
 /** Attack and defence of soldiers by their level. */

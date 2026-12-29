@@ -20,6 +20,12 @@
 .grid.tall-head .grid-heads { height: 26px; }
 .grid.tall-head .grid-heads button { height: 24px; line-height: 23px; }
 .grid.tall-head .grid-body { height: calc(100% - 26px); }
+.grid.large { --head: 25px; --row: 25px; }
+.grid.large .grid-heads { height: var(--head); }
+.grid.large .grid-heads button { height: calc(var(--head) - 2px); padding: 0; font-size: 16px; font-weight: 700; line-height: calc(var(--head) - 3px); text-align: center; }
+.grid.large .grid-body { height: calc(100% - var(--head)); }
+.grid.large .grid-row, .grid.large .grid-row > span { height: var(--row); line-height: var(--row); }
+.grid.large .grid-row > span { padding: 0; color: #0ff; font-weight: 700; text-align: center; }
 .grid-row i { font-style: normal; }
 .pop-menu { position: absolute; z-index: 106; box-sizing: border-box; min-width: 80px; padding: 10px 0; border: 0 solid transparent; border-image: url("./original/menubox.webp") 21 21 21 22 fill / 10.5px 10.5px 10.5px 11px; font: 400 12px/20px var(--face); }
 .pop-menu button { display: block; box-sizing: border-box; width: calc(100% - 2px); height: 20px; margin: 0 1px; padding: 0 14px 0 13px; border: 1px solid transparent; background: none; color: #fff; font: inherit; line-height: 18px; text-align: left; white-space: nowrap; cursor: pointer; }

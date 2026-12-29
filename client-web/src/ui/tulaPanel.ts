@@ -1,26 +1,25 @@
 /** "Chiến Trường Tula" in the places of the original (DotaPanel): how the battle stands, the ranks, the gifts and the rules. */
-import "./placeRow.css";
 import "./tulaPanel.css";
-import { CASTLE_HP, GUARDS, POWERS, standingOf, type Host, type Standing, type TulaData } from "../game/tula.ts";
+import { CASTLE_HP, GUARDS, POWERS, TULA_LINES, standingOf, type Host, type Standing, type TulaData } from "../game/tula.ts";
 import type { Session } from "../game/session.ts";
 import { attempt } from "./ask.ts";
 import { sample } from "./bench.ts";
-import { number, tulaData } from "./data.ts";
+import { tulaData } from "./data.ts";
 import { make } from "./dom.ts";
-import { line, lines, press, tabsAt } from "./exact.ts";
+import { line, press, tabsAt, told } from "./exact.ts";
 import { slot } from "./frame.ts";
+import { Grid } from "./grid.ts";
 import { hint } from "./hover.ts";
 import { explain, see, type Seen } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { tabRow } from "./tables.ts";
 
 const NAME = "Chiến Trường Tula";
-const YELLOW = "#ffe600";
+const YELLOW = "#ffff00";
 const [RANK, GIFTS, RULES] = [1, 2, 3];
-/** Rank, name, side, points and won duels: left edge and width. Their names are in the picture. */
-const COLUMNS = [[0, 60], [60, 198], [258, 99], [357, 100], [457, 99]] as const;
+const COLUMNS = [["Hạng", 59.5], ["Tên", 198.5], ["Quân doanh", 99.5], ["Điểm chiến đấu", 99.5], ["Thắng PVP", 99]] as const;
 /** The chest of a gift, its place, the place of its button, and what the button asks for. */
-const PRIZES = [[4753, 280, 182, 256, 222, "dotaGetRankAward"], [4751, 165, 331, 141, 372, "dotaGetWinAward"], [4752, 404, 331, 380, 372, "dotaGetLossAward"]] as const;
+const PRIZES = [[4753, 280, 182, 256, 222, "dotaGetRankAward"], [4751, 165, 331, 165, 372, "dotaGetWinAward"], [4752, 404, 331, 358, 372, "dotaGetLossAward"]] as const;
 /** The upper, middle and lower lane. The words of the picture leave no room for the numbers, so the rows are written here. */
 const LANES = ["↑", "–", "↓"];
 /** From the left host to the right one. */
@@ -32,6 +31,7 @@ export class TulaPanel {
   private news: Standing | undefined;
   private gifts: readonly Seen[] = [];
   private page = RULES;
+  private lane = 0;
   private readonly body = make("div");
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly isThere: () => boolean, private readonly tell: (words: string) => void) {
@@ -62,30 +62,34 @@ export class TulaPanel {
   private battle(): readonly HTMLElement[] {
     const { news } = this;
     if (!news) return [this.picture(0)];
-    return [this.picture(0), line("Điểm thưởng", [219, 117, 150, 16], { align: "center", color: YELLOW }), line(number.format(news.mine), [219, 133, 150, 18], { align: "center", size: 13 }), ...news.hosts.flatMap((host, index) => this.host(host, SIDES[index]!))];
+    return [this.picture(0), line("Điểm thưởng", [219, 117, 150, 20], { align: "center", color: YELLOW }), line(String(news.mine), [219, 130, 150, 20], { align: "center", color: YELLOW }), ...news.hosts.flatMap((host, index) => this.host(host, SIDES[index]!))];
   }
   private host({ score, hp, towers, level }: Host, left: number): readonly HTMLElement[] {
     const life = at(make("div", "tula-life"), 103 + left, 210, 115, 12);
     life.style.setProperty("--share", String(hp / CASTLE_HP));
-    const cell = (words: string, x: number, y: number, width = 45): HTMLElement => line(words, [x + left, y, width, 18], { align: "center", size: 11 });
-    return [line(number.format(score), [113 + left, 118, 70, 18], { align: "center", size: 13 }), life, line(`${number.format(hp)}/${number.format(CASTLE_HP)}`, [95 + left, 206, 131, 18], { align: "center", size: 10 }),
+    const cell = (words: string, x: number, y: number, width = 45, color = "#ffffff"): HTMLElement => line(words, [x + left, y, width, 20], { align: "center", color });
+    return [line(String(score), [118 + left, 120, 60, 36], { align: "center", size: 26, color: "#ff0000" }), life, line(`${hp}/${CASTLE_HP}`, [95 + left, 207, 130, 20], { align: "center", color: YELLOW }),
       at(make("div", "tula-towers"), 60 + left, 251, 172, 56),
-      ...towers.flatMap(([outer, inner], lane) => [cell(`Ngoại ${LANES[lane]!} ${outer}%`, 60, 252 + lane * 18, 86), cell(`Nội ${LANES[lane]!} ${inner}%`, 146, 252 + lane * 18, 86)]),
-      cell(String(level), 78, 386), cell(POWERS[level] ?? "", 122, 386), cell(GUARDS[level] ?? "", 168, 386)];
+      ...towers.flatMap(([outer, inner], lane) => [cell(`Ngoại ${LANES[lane]!} ${outer}%`, 60, 252 + lane * 18, 86, YELLOW), cell(`Nội ${LANES[lane]!} ${inner}%`, 146, 252 + lane * 18, 86, YELLOW)]),
+      cell(String(level), 86, 388, 30), cell(POWERS[level] ?? "", 125, 388), cell(GUARDS[level] ?? "", 171, 388)];
   }
   private ranks(): readonly HTMLElement[] {
-    const rows = (this.news?.ranks ?? []).map(({ rank, name, side, score, wins }) => make("div", "place-row", ...[rank, name, side, score, wins].map((words, column) => line(String(words), [COLUMNS[column]![0], 3, COLUMNS[column]![1], 18], { align: "center" }))));
-    return [this.picture(1), at(make("div", "scroll", ...rows), 16, 148, 556, 270)];
+    const [index, words] = TULA_LINES[this.lane]!;
+    const grid = new Grid("Xếp hạng", [16, 114, 556, 308], COLUMNS, undefined, true);
+    grid.element.classList.add("tula-ranks");
+    grid.fill((this.news?.ranks?.[index] ?? []).map(({ rank, name, side, score, wins }, place) => ({ id: String(place), cells: [rank, name, side, score, wins].map(String) })));
+    const tabs = tabRow("Kênh", TULA_LINES.map(([, name]) => ({ name })), (lane) => { this.lane = lane; this.draw(); });
+    tabs.querySelectorAll("button").forEach((tab, lane) => { tab.ariaSelected = String(lane === this.lane); });
+    tabs.classList.add("tula-lines");
+    return [this.picture(1), tabsAt(tabs, 74, 75, [40, 40]), line(words, [408, 72, 36, 38], { align: "center", size: 30, bold: true, color: YELLOW }), grid.element];
   }
   private prizes(): readonly HTMLElement[] {
-    return [this.picture(2), line("Nhận thưởng", [211, 75, 166, 36], { align: "center", size: 24, color: YELLOW }), ...PRIZES.flatMap(([, x, y, left, top, call], index) => {
+    return [this.picture(2), line("Nhận thưởng", [193, 75, 202, 36], { align: "center", size: 26, bold: true, color: YELLOW }), ...PRIZES.flatMap(([, x, y, left, top, call], index) => {
       const seen = this.gifts[index]!;
-      return [at(hint(slot(seen.item), () => explain(seen)), x, y, 34, 34), press("Nhận thưởng", [left, top, 82, 23], "plain", () => this.session.sendOnly(call))];
+      return [at(hint(slot(seen.item), () => explain(seen)), x, y, 34, 34), press("Nhận thưởng", [left, top, 80, 23], "plain", () => this.session.sendOnly(call))];
     })];
   }
   private rules(): readonly HTMLElement[] {
-    const words = lines(this.data!.rules, [22, 76, 545, 332]);
-    words.classList.add("scroll");
-    return [at(make("div", "well"), 5, 60, 577, 362), words, press("Bắt Đầu", [259, 429, 70, 23], "plain", () => { this.close(); this.session.sendOnly("dotaGotoMap"); })];
+    return [told(this.data!.rules, [5, 60, 577, 310]), press("Bắt Đầu", [259, 429, 70, 23], "plain", () => { this.close(); this.session.sendOnly("dotaGotoMap"); })];
   }
 }

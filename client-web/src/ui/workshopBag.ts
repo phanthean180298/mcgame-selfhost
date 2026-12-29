@@ -100,7 +100,7 @@ export function foldBag(left: number, shape: BagShape, shop: QuickShop, renew: (
 }
 /** The handle at the right edge folds the bag out. */
 export function bagHandle(box: HTMLElement, view: HTMLElement, [left, top]: readonly [number, number], [folded, wide]: readonly [number, number], changed: (opens: boolean) => void): HTMLButtonElement {
-  const handle = at(make("button", "work-handle"), left, top, 12, 155);
+  const handle = at(make("button", "fold work-handle"), left, top, 12, 155);
   Object.assign(handle, { type: "button", ariaLabel: "Mở túi đồ bên cạnh", ariaExpanded: "false" });
   handle.addEventListener("click", () => {
     const opens = !view.isConnected;

@@ -57,7 +57,7 @@ function numbersIn<Shape>(source: string, name: string): Shape {
   return JSON.parse(found.replace(/\b0x[0-9A-F]+\b/gi, (hex) => String(Number(hex))).replace(/\((-?\d+) \+ (\d+)\)/g, (_, one, two) => String(Number(one) + Number(two)))) as Shape;
 }
 /** Rules of a game, which the program puts together from many parts. */
-const rulesIn = (name: string): string => [...new RegExp(`${name} = (.*);`).exec(language())![1]!.matchAll(/"([^"]*)"/g)].map(([, part]) => part).join("").replaceAll("\\n", "\n").replace(/\n +/g, "\n");
+const rulesIn = (name: string): string => [...new RegExp(`${name} = (.*);`).exec(language())![1]!.matchAll(/"([^"]*)"/g)].map(([, part]) => part).join("").replaceAll("\\n", "\n");
 const TULA_KINDS = [2145, 2162] as const;
 const TULA_PICTURES = [4130220000394, 4130220000396, 4130220000395];
 const tulaFights = (): Readonly<Record<string, string>> => Object.fromEntries(Object.entries(numbersIn<Record<string, readonly [number, number]>>(panelOf("DotaPanel"), "resCodeConfig")).map(([kind, [, look]]) => [kind, String(look)]));

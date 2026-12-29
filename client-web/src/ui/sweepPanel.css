@@ -1,1 +1,3 @@
-.sweep-rules { margin: 0; overflow-y: auto; white-space: pre-line; font-size: calc(12 * var(--d)); line-height: 1.45; }
+/* The names run over the next word in the original, so long ones take two lines. */
+.sweep-name { display: flex; align-items: center; font-size: 12px; line-height: 13px; }
+.sweep-clock { background-color: #122b3b; }

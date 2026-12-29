@@ -4,8 +4,8 @@ import { numberOf } from "../game/hero.ts";
 import * as oracle from "../game/soulOracle.ts";
 import { COLOURS_TO_ASK, DISSOLVES, type SoulData } from "../game/petSoul.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, attempt, showRules } from "./ask.ts";
-import { number, soulData } from "./data.ts";
+import { askBox, attempt, showBox, showRules } from "./ask.ts";
+import { soulData } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, press, type Spot } from "./exact.ts";
 import { film, gemTip, namesOf } from "./gemView.ts";
@@ -14,6 +14,7 @@ import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { COLOUR_WORDS, dissolveChoice, mayDissolve } from "./petSoulPanel.ts";
 
 const CREAM = "#fffafa";
+const FAST = "soul-key";
 const SIZE = { width: 900, height: 570 } as const;
 const BALLS = [["green", 60], ["blue", 198], ["purple", 335], ["orange", 471], ["red", 605]] as const;
 const [IN_ROW, CARD_WIDE, CARD_TALL] = [7, 85, 100];
@@ -34,7 +35,8 @@ export class SoulOraclePanel {
   private isBusy = false;
   private readonly body = make("div");
   private readonly redraw = (): void => this.draw();
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly doors: { readonly bag: () => void; readonly exchange: () => void }) {}
+  private readonly say = (words: string): void => showBox(this.ui, "Xủ quẻ", words);
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly doors: { readonly bag: () => void; readonly exchange: () => void; readonly cards: () => void }) {}
 
   open(): void {
     if (numberOf(this.session.self, "level") < oracle.LEAST_LEVEL) return this.tell("Người chơi cấp 80 trở lên mới được Xủ Quẻ");
@@ -62,27 +64,34 @@ export class SoulOraclePanel {
     const { self } = this.session;
     const vip = numberOf(self, "pmLevel");
     const link = (words: string, spot: Spot, done: () => void, tip: string): HTMLElement => { const one = hint(press(words, spot, "stone", done), tip); one.classList.add("soul-link"); return one; };
-    const fast = (words: string, left: number, done: () => void): HTMLElement => press(words, [left, 390, 86, 30], "pay", done);
+    const key = (words: string, spot: Spot, done: () => void): HTMLElement => { const one = press(words, spot, "plain", done); one.classList.add(FAST); return one; };
+    const fast = (words: string, left: number, done: () => void): HTMLElement => key(words, [left, 390, 86, 30], done);
     const balls = BALLS.flatMap(([name, left], index) => {
       const ball = at(make("button", `soul-ball ${name}`), left, 449, 90, 90);
       Object.assign(ball, { type: "button", disabled: !oracle.isLit(self, index + 1), ariaLabel: `Quả cầu ${index + 1}` });
       ball.addEventListener("click", () => this.prey(index + 1));
-      return [ball, line(`Cần ${number.format(oracle.COSTS[index]!)} Pha Lê`, [left - 15, 540, 120, 16], { color: "#fff", align: "center" })];
+      return [ball, line(`Cần ${oracle.COSTS[index]!} Pha Lê`, [left, 537, 120, 18])];
     });
     this.body.replaceChildren(
-      line(`Exp Mệnh Hồn: ${number.format(numberOf(self, "soulExp"))}`, [30, 12, 136, 18], { color: CREAM }),
-      link(`Mảnh Vỡ Mệnh Hồn: ${number.format(numberOf(self, "soulChip"))}`, [170, 12, 170, 18], () => this.doors.exchange(), "Phân giải Mệnh Hồn Tím và Vàng sẽ nhận được Mảnh Vỡ Mệnh Hồn và kinh nghiệm Mệnh Hồn"),
+      line(`Exp Mệnh Hồn: ${numberOf(self, "soulExp")}`, [30, 12, 136, 18], { color: CREAM }),
+      link(`Mảnh Vỡ Mệnh Hồn: ${numberOf(self, "soulChip")}`, [170, 12, 170, 18], () => this.doors.exchange(), "Phân giải Mệnh Hồn Tím và Vàng sẽ nhận được Mảnh Vỡ Mệnh Hồn và kinh nghiệm Mệnh Hồn"),
       link("Quy tắc", [800, 12, 60, 18], () => showRules(this.ui, RULES), "Quy tắc"),
-      hint(line(`Pha lê: ${number.format(numberOf(self, "soulPnt"))}`, [30, 402, 170, 18], { color: CREAM }), "Sử dụng【Thẻ Bài Pha Lê】để nhận lượng lớn Pha Lê"),
+      hint(line(`Pha lê: ${numberOf(self, "soulPnt")}`, [30, 402, 170, 18], { color: CREAM }), "Sử dụng【Thẻ Bài Pha Lê】để nhận lượng lớn Pha Lê"), this.cards(),
       ...[...oracle.drawnOf(self)].map(([place, id], index) => this.card(place, id, index, data)),
       line("Phân giải nhanh", [636, 362, 100, 18], { color: CREAM, align: "right" }), line(DISSOLVES[this.upTo]![0], [740, 362, 34, 18], { color: COLOUR_WORDS[this.upTo]!, align: "center" }),
-      at(dissolveChoice(vip, this.tell, this.ui, (index) => { this.upTo = index; this.draw(); }), 776, 362, 16, 18), line("trở xuống", [797, 362, 73, 18], { color: CREAM }),
-      fast("X.quẻ nhanh", 564, () => { if (vip > 0) this.prey(oracle.litOf(self), "fast"); else this.tell(ONLY_VIP); }),
-      fast("Nhận nhanh", 674, () => { if (vip <= 0) return this.tell(ONLY_VIP); if (oracle.drawnOf(self).size) this.run(() => oracle.keepAll(this.session), "Chưa nhận được."); }),
-      fast("Ph.giải nhanh", 784, () => { if (mayDissolve(this.upTo, vip, this.tell) && oracle.drawnOf(self).size) this.run(() => oracle.dissolveAllDrawn(this.session, DISSOLVES[this.upTo]![1]), "Chưa phân giải được."); }),
+      at(dissolveChoice(vip, this.say, this.ui, (index) => { this.upTo = index; this.draw(); }), 776, 362, 16, 18), line("trở xuống", [797, 362, 73, 18], { color: CREAM }),
+      fast("X.quẻ nhanh", 564, () => { if (vip > 0) this.prey(oracle.litOf(self), "fast"); else this.say(ONLY_VIP); }),
+      fast("Nhận nhanh", 674, () => { if (vip <= 0) return this.say(ONLY_VIP); if (oracle.drawnOf(self).size) this.run(() => oracle.keepAll(this.session), "Chưa nhận được."); }),
+      fast("Ph.giải nhanh", 784, () => { if (mayDissolve(this.upTo, vip, this.say) && oracle.drawnOf(self).size) this.run(() => oracle.dissolveAllDrawn(this.session, DISSOLVES[this.upTo]![1]), "Chưa phân giải được."); }),
       ...balls,
-      hint(press("Xủ quẻ cao cấp", [550, 424, 104, 24], "pay", () => this.preyHigh(vip)), `Cần ${oracle.HIGH_GOLD} vàng để Xủ Quẻ Cao Cấp, nhận được 1 Mệnh Hồn phẩm chất cao cấp (Chức năng dành cho VIP)`),
+      hint(key("Xủ quẻ cao cấp", [550, 434, 104, 23], () => this.preyHigh(vip)), `Cần ${oracle.HIGH_GOLD} vàng để Xủ Quẻ Cao Cấp, nhận được 1 Mệnh Hồn phẩm chất cao cấp (Chức năng dành cho VIP)`),
       this.back());
+  }
+  private cards(): HTMLElement {
+    const cards = at(make("button", "soul-cards"), 30, 342, 48, 48);
+    Object.assign(cards, { type: "button", ariaLabel: "Thẻ bài pha lê" });
+    cards.addEventListener("click", this.doors.cards);
+    return hint(cards, "Sử dụng【Thẻ Bài Pha Lê】để nhận lượng lớn Pha Lê");
   }
   private back(): HTMLElement {
     const back = at(make("button", "soul-ball back"), 792, 462, 78, 78);
@@ -107,13 +116,13 @@ export class SoulOraclePanel {
   }
   private prey(ball: number, mode: "once" | "fast" = "once"): void {
     const { self } = this.session;
-    if (numberOf(self, "soulPnt") < oracle.COSTS[ball - 1]!) return this.tell(NO_CRYSTALS);
-    if (oracle.drawnOf(self).size >= oracle.TRAY) return this.tell("Không thể xủ quẻ");
+    if (numberOf(self, "soulPnt") < oracle.COSTS[ball - 1]!) return this.say(NO_CRYSTALS);
+    if (oracle.drawnOf(self).size >= oracle.TRAY) return this.say("Không thể xủ quẻ");
     this.run(() => oracle.draw(this.session, ball, mode), "Chưa xủ quẻ được.");
   }
   private preyHigh(vip: number): void {
-    if (oracle.drawnOf(this.session.self).size >= oracle.TRAY) return this.tell("Không thể xủ quẻ");
-    if (vip <= 0) return this.tell("Chỉ có VIP mới được【Xủ Quẻ Cao Cấp】");
+    if (oracle.drawnOf(this.session.self).size >= oracle.TRAY) return this.say("Không thể xủ quẻ");
+    if (vip <= 0) return this.say("Chỉ có VIP mới được【Xủ Quẻ Cao Cấp】");
     askBox(this.ui, "Xủ quẻ cao cấp", `Xác nhận tốn ${oracle.HIGH_GOLD} vàng Xủ quẻ cao cấp?`, () => this.run(() => oracle.draw(this.session, oracle.HIGH_DRAW, "high"), "Chưa xủ quẻ được."));
   }
 }

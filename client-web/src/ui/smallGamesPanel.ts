@@ -31,7 +31,7 @@ export class SmallGamesPanel {
     if (this.box) return;
     const games = GAMES.flatMap(({ name }, index) => [at(Object.assign(make("img"), { src: `/art/icons/${cards[index]!}`, alt: "" }), 64 + index * STEP, 240, 100, 140),
       press("GO", [94 + index * STEP, 363, 40, 23], "plain", () => this.games[index]!.toggle()), press(name, [NAME_LEFT[index]!, 390, NAME_WIDTH[index]!, 23], "plain", () => showRules(this.ui, rules[index]!))]);
-    this.box = originalWindow(NAME, { width: 560, height: 444 }, () => this.toggle(), at(make("div", "well"), 10, 40, 540, 394), at(make("div", "area"), 20, 50, 520, 374), at(make("i", "small-games-strip"), 30, 55, 500, 75), told(RULES, [30, 135, 500, 95]), ...games);
+    this.box = originalWindow(NAME, { width: 560, height: 444 }, () => this.toggle(), at(make("div", "area"), 20, 50, 520, 374), at(make("i", "small-games-strip"), 30, 55, 500, 75), told(RULES, [30, 135, 500, 95]), ...games);
     showWindow(this.ui, this.box);
   }
 }

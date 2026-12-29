@@ -5,7 +5,7 @@
 .original .line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
 .original .line.center { text-align: center; }
 .original .line.right { text-align: right; }
-.original .lines { font-size: 12px; white-space: pre-line; }
+.original .lines { font-size: 12px; white-space: pre-wrap; }
 .original .btn.exact { padding: 0; font-weight: 400; }
 .original .btn.exact.stone { border-image: url("./original/stone.webp") 13 29 13 29 fill / 6.5px 14.5px; color: #ff0; text-shadow: var(--edge-dark); }
 .original .btn.exact.stone:hover { border-image-source: url("./original/stoneover.webp"); }
@@ -37,7 +37,7 @@
 .original .stepper button:hover { filter: brightness(1.25); }
 .original .stepper.off { opacity: 0.55; pointer-events: none; }
 /* Words of any length in a frame (told). The frame of the original takes this much of its place. */
-.original .area.told > .scroll { position: absolute; inset: 9px 5px 9px 10px; height: auto; margin: 0; overflow-y: auto; font-size: 12px; font-weight: 400; line-height: 16px; white-space: pre-line; }
+.original .area.told > .scroll { position: absolute; inset: 9px 5px 9px 10px; height: auto; margin: 0; overflow-y: auto; font-size: 12px; font-weight: 400; line-height: 16px; white-space: pre-wrap; }
 .original .btn.exact.halves { line-height: 1; white-space: pre; text-align: center; }
 .original .exact-link { padding: 0; border: 0; background: none; color: #fff; font: 700 12px/18px var(--face); text-align: left; text-decoration: underline; text-shadow: var(--edge-dark); white-space: nowrap; cursor: pointer; }
 .original .exact-link.center { text-align: center; }
@@ -52,6 +52,9 @@
 .turner.left:active { background-image: url("./original/turnleftdown.webp"); }
 .turner.left:disabled { background-image: url("./original/turnleftoff.webp"); }
 .original .rule { margin: 0; border: 0; background: linear-gradient(#7fd0dc 50%, #1d5768 50%); }
+.original .flourish { pointer-events: none; }
+.flourish::before, .flourish::after { content: ""; position: absolute; top: 0; left: 0; width: 37px; height: 100%; background: url("./original/title.webp") 0 0 / 85px 100% no-repeat; }
+.flourish::after { left: auto; right: 0; background-position-x: 100%; }
 .original .ground { border-radius: 6px; pointer-events: none; }
 /* The pink frame of the original around the chosen place of a list. */
 .original.framed .slot[aria-pressed="true"] { z-index: 1; overflow: visible; outline: 0; }

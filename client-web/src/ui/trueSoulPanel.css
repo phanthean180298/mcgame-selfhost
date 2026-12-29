@@ -1,6 +1,4 @@
 .true-soul img { border-radius: 6px; object-fit: fill; }
 .true-soul .soul-node { border: 0; padding: 0; background: center / 100% 100% no-repeat; border-radius: 50%; }
-.true-soul .soul-rules { margin: 0; overflow-y: auto; white-space: pre-line; font-size: calc(11.5 * var(--d)); line-height: 1.4; }
-.true-soul .shade { background: rgb(4 22 38 / .55); border-radius: 6px; }
-.true-soul .form-figure { display: grid; place-items: end center; }
+.true-soul .form-figure { pointer-events: none; }
 .true-soul .line { text-shadow: var(--outline); }

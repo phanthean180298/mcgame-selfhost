@@ -7,8 +7,9 @@ import type { Session } from "../game/session.ts";
 import { inBag } from "../game/workshop.ts";
 import { askBox, askPassword, attempt } from "./ask.ts";
 import { furnaceData, number } from "./data.ts";
+import { coloured } from "./colouredWords.ts";
 import { make } from "./dom.ts";
-import { line, press, stepper, tabsAt } from "./exact.ts";
+import { line, press, stepper, tabsAt, told } from "./exact.ts";
 import { slot } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { explain, see } from "./itemView.ts";
@@ -29,7 +30,7 @@ export class FurnacePanel {
   private isBusy = false;
   private turn = 0;
   private readonly body = make("div");
-  private readonly total = line("", [15, 365, 320, 20], { align: "center", color: "#ffd700" });
+  private readonly total = line("", [15, 365, 320, 20], { align: "center", color: "#00ffff" });
   private readonly turner = pager((step) => { this.turns[this.page] += step; this.draw(); });
   private readonly soul: SoulTraining;
 
@@ -55,8 +56,8 @@ export class FurnacePanel {
   private draw(): void {
     const { rules } = this.data!;
     const place = make("div");
-    this.body.replaceChildren(at(make("p", "furnace-rules scroll", rules[this.page]), 25, 70, 300, 100), at(make("div", "well thin"), 25, 175, 300, 180),
-      line(this.page === 0 ? "Chọn vật phẩm luyện" : "Nhập số lượng", [25, 183, 300, 20], { align: "center", color: "#ffff00" }), place);
+    this.body.replaceChildren(told(rules[this.page], [25, 70, 300, 100]), at(make("div", "well"), 25, 175, 300, 180),
+      line(this.page === 0 ? "Chọn vật phẩm luyện" : "Nhập số lượng", [25, 183, 300, 20], { align: "center" }), place);
     if (this.page === 0) void this.drawItems(place); else this.drawStocks(place);
     this.sum();
   }
@@ -100,7 +101,9 @@ export class FurnacePanel {
     place.replaceChildren(...stocks.slice(from, from + ROWS).flatMap(({ key, name, type }, index) => {
       const has = Math.floor(numberOf(this.session.self, key));
       const top = 205 + index * 22;
-      return [line(`${name} (Có: ${number.format(has)})`, [40, top, 180, 20]), stepper([228, top, 82, 20], name, Math.min(this.counts[type] ?? 0, has), has, (count) => { this.counts = { ...this.counts, [type]: count }; this.sum(); })];
+      const words = line("", [40, top, 184, 20]);
+      words.replaceChildren(...coloured(`${name}{#00FF00| (Có: ${has})}`));
+      return [words, stepper([228, top, 82, 20], name, Math.min(this.counts[type] ?? 0, has), has, (count) => { this.counts = { ...this.counts, [type]: count }; this.sum(); })];
     }));
   }
   private melt(): void {

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { crowdOf, PvpRooms, roomOf } from "../src/game/pvpRooms.ts";
+import { crowdOf, PvpRooms, ranksOf, roomOf } from "../src/game/pvpRooms.ts";
 import type { Session } from "../src/game/session.ts";
 import type { Value } from "../src/net/channel.ts";
 
@@ -38,4 +38,8 @@ test("answers an invitation and counts what a fight brought", () => {
   hear("onRefreshPVPPoint", { score: 4, oldScore: 1, isWinner: true });
   hear("onRefreshPVPListRank", 0);
   expect([rooms.points, rooms.rank, rooms.reports[0]!.points, rooms.reports[0]!.won]).toEqual([4, 1, 3, true]);
+});
+test("puts last week's ranks in order and leaves out empty places", () => {
+  expect(ranksOf({ "1": { name: "Tuấn", rank: "2", pnt: 80 }, "2": null, "3": { name: "Mai Anh", rank: 1, pnt: 120 } } as Value)).toEqual([{ name: "Mai Anh", points: 120 }, { name: "Tuấn", points: 80 }]);
+  expect(ranksOf(null)).toEqual([]);
 });

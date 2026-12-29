@@ -36,7 +36,7 @@ import { GhostPanel } from "./ghostPanel.ts";
 import { TrialsPanel } from "./trialsPanel.ts";
 import { SpiritPanel } from "./spiritPanel.ts";
 import { MazeRun } from "./mazeRun.ts";
-import { soulWindows } from "./soulWindows.ts";
+import { cardDoors, soulWindows } from "./soulWindows.ts";
 import { Maze } from "../game/maze.ts";
 import type { Meeting } from "./personLines.ts";
 
@@ -73,6 +73,7 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
   const realm = new RealmPanel(session, ui, tell);
   const carvings = new CarvingPanel(session, ui, tell);
   const cards = new CardPanel(session, ui, tell, () => soulWindows(session, ui, tell).oracle());
+  cardDoors.set(session, () => cards.toggle());
   const furnace = new FurnacePanel(session, ui, tell);
   const ghosts = new GhostPanel(session, ui, tell);
   const trials = new TrialsPanel(session, ui, tell);

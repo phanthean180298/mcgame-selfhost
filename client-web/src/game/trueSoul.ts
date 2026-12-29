@@ -7,9 +7,9 @@ export interface TreeLevel { readonly cost: number; readonly gains: readonly Gai
 export interface Form { readonly id: number; readonly name: string; readonly look: string; readonly isSpecial: boolean; /** A chip, or an item for the special ones. */ readonly need: number; readonly count: number; readonly gains: readonly Gain[] }
 export interface Chip { readonly id: number; readonly name: string; readonly picture: string; readonly cost: number }
 export interface SoulTreeData {
-  /** From level 1 on. */
+  /** From level 1 on, which gives nothing. A level holds the price of leaving it. */
   readonly tree: readonly TreeLevel[]; readonly forms: readonly Form[]; readonly chips: readonly Chip[]; readonly names: Readonly<Record<string, string>>;
-  readonly pictures: { readonly ground: string; readonly trees: readonly string[]; readonly tops: readonly string[]; readonly dark: string; readonly light: string; readonly now: string; readonly collect: readonly string[]; readonly side: string };
+  readonly pictures: { readonly ground: string; readonly pods: string; readonly trees: readonly string[]; readonly tops: readonly string[]; readonly dark: string; readonly light: string; readonly now: string; readonly collect: readonly string[]; readonly side: string };
   readonly rules: string; readonly formRules: string; readonly crystalHelp: string;
 }
 export interface Stack { readonly chip: number; readonly count: number }
@@ -27,7 +27,7 @@ export const stacksOf = (value: Value | undefined): Stacks => new Map(Object.ent
 export function soulTreeOf(answer: Value): SoulTree {
   const all = dict(answer);
   const ends = new Map(Object.entries(dict(all.actLimitObj ?? null)).map(([id, end]) => [Number(id), Number(end)] as const));
-  return { level: Number(all.tid) || 0, forms: new Set([...Object.values(dict(all.actArr ?? null)).map(Number), ...ends.keys()]), ends, worn: Number(all.useSid) || 0, bag: stacksOf(all.chipBag), exchange: stacksOf(all.excBag) };
+  return { level: Math.max(1, Number(all.tid) || 0), forms: new Set([...Object.values(dict(all.actArr ?? null)).map(Number), ...ends.keys()]), ends, worn: Number(all.useSid) || 0, bag: stacksOf(all.chipBag), exchange: stacksOf(all.excBag) };
 }
 export function sumOf(all: readonly (readonly Gain[])[]): ReadonlyMap<number, number> {
   const sum = new Map<number, number>();

@@ -283,7 +283,7 @@ export class FarmPanel {
     const again = at(make("button", "farm-again"), 121, 239, 19, 21);
     Object.assign(again, { type: "button", ariaLabel: "Tải lại danh sách bạn bè", title: "Tải lại danh sách bạn bè" });
     again.addEventListener("click", () => { void this.readFriends(); });
-    const count = at(make("output", "", `${this.page + 1} / ${pages}`), 28, 244, 50, 16);
+    const count = at(make("output", "", `${this.page + 1}/${pages}`), 28, 244, 50, 16);
     this.people.replaceChildren(...(lines.length > 0 ? lines : [line("Chưa có bạn bè nào.", [7, 12, 136, 18])]), turn("Trang trước", "farm-prev", 10, -1), count, turn("Trang sau", "farm-next", 83, 1), again);
   }
 }

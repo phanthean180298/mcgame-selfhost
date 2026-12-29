@@ -16,7 +16,11 @@
 .original .btn.exact.stone.soul-link:is(:hover, :focus-visible) { color: #ffe600; }
 .soul-offer { position: relative; }
 .soul-offer:nth-child(even) { background: rgb(255 255 255 / 0.05); }
-.original.oracle::before { background: #000 url("/art/souls/ground.jpg") center / 100% 100%; }
+/* The oracle is no window: its picture stands on a black screen. */
+.original.oracle { border-image: none; background: #000 url("/art/souls/ground.jpg") center / 100% 100%; box-shadow: 0 0 0 200vmax #000; }
+.soul-cards { padding: 0; border: 0; background: url("./original/kapai.webp") center / contain no-repeat; cursor: pointer; }
+.soul-cards:is(:hover, :focus-visible) { background-image: url("./original/kapaiover.webp"); }
+.original .btn.soul-key, .original .btn.soul-key:hover { border-image-source: url("./original/tealdown.webp"); color: #f9bd75; }
 .original.oracle > header h2 { display: none; }
 .soul-ball { padding: 0; border: 0; border-radius: 50%; background: center / 100% 100% no-repeat; cursor: pointer; }
 .soul-ball:disabled { filter: grayscale(0.7) brightness(0.45); cursor: default; }

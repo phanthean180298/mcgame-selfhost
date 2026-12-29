@@ -173,7 +173,7 @@ async function play(signing: Promise<Session>): Promise<void> {
     const other = new PersonWindow(session, ui, { befriend, toGuild: (id) => guilds.invite(id), whisper: (name) => whisper(name), group: (id) => party.invite(id), hasGuild: () => Number(session.self.guildId ?? 0) > 0 }, place.tell);
     const marriage = new MarriagePanel(session, ui, { whisper: (name) => whisper(name), info: (id) => other.show(id) }, place.tell);
     new WeddingPanel(session, ui, place.news);
-    const rooms = new PvpRoomsPanel(session, ui, other, () => bag.toggle(), place.tell);
+    const rooms = new PvpRoomsPanel(session, ui, other, { bag: () => bag.toggle(), auto: () => autoFight.toggle() }, place.tell);
     const bounties = new BountyPanel(session, ui, place.tell);
     talk.onBounties = () => bounties.open();
     talk.doors = { [SKILLS]: () => skills.toggle(), [QUIZ]: () => openEvent(16, "Đố vui") };

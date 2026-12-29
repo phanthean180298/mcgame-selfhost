@@ -34,6 +34,7 @@ describe("the battlefield of Tula", () => {
     expect(news.hosts[0]).toMatchObject({ score: 5, hp: 0, level: 2 });
     expect(news.hosts[0].towers[0]).toEqual([33, 0]);
     expect(news.hosts[1].hp).toBe(10);
-    expect(news.ranks?.[0]?.rank).toBe(1);
+    expect(news.ranks?.[3]?.[0]?.rank).toBe(1);
+    expect(news.ranks?.[4]).toEqual([]);
   });
 });

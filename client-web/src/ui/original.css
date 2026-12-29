@@ -90,7 +90,7 @@
 .pager button { width: 45px; height: 23px; padding: 0 0 2px; border: 0; background: url("./original/page.webp") center / 100% 100% no-repeat; color: #f9bd75; font: 400 12px/1 var(--face); text-shadow: var(--edge-dark); cursor: pointer; }
 .pager button:hover { filter: brightness(1.2); }
 .pager button:disabled { filter: none; color: #d4c7b7; cursor: default; }
-.pager output { flex: 1; height: 16px; border: 0 solid transparent; border-image: url("./original/note.webp") 6 17 6 17 fill / 2.25px 6.25px; text-align: center; font-size: 11px; line-height: 16px; }
+.pager output { flex: 1; height: 16px; border: 0 solid transparent; border-image: url("./original/note.webp") 6 17 6 17 fill / 2.25px 6.25px; text-align: center; font-size: 10px; line-height: 16px; }
 .coin { display: inline-block; flex: none; width: 20px; height: 15px; background: center / contain no-repeat; vertical-align: -3px; }
 .coin.moneyBind { background-image: url("./original/nphieu.webp"); }
 .coin.money { background-image: url("./original/bac.webp"); }

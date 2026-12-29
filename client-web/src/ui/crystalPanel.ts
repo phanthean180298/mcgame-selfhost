@@ -7,8 +7,8 @@ import type { Session } from "../game/session.ts";
 import { askBox, attempt, showRules } from "./ask.ts";
 import { crystalData, number } from "./data.ts";
 import { make } from "./dom.ts";
-import { line, press, stepper, type Spot } from "./exact.ts";
-import { at, dropWindow, originalWindow, pager, showWindow, tick } from "./original.ts";
+import { box, flourish, line, link, press, rule, stepper } from "./exact.ts";
+import { at, dropWindow, originalWindow, pager, showWindow } from "./original.ts";
 
 const SIZE = { width: 660, height: 530 };
 const POOL_SPOTS = [[44, 96], [241, 96], [44, 281], [241, 281]] as const;
@@ -42,8 +42,8 @@ export class CrystalPanel {
     if (this.box) return;
     if (this.pools.length === 0) this.pools = game.poolsOf({}, this.data.pools.length);
     const sky = at(Object.assign(make("img", "crystal-sky"), { src: `/art/icons/${this.data.sky}`, alt: "" }), 10, 38, 640, 470);
-    this.box = originalWindow("Pha Lê Ma Thuật", SIZE, () => this.close(), sky, at(make("div", "well thin"), 444, 44, 200, 104), at(make("div", "well thin"), 444, 152, 200, 350),
-      line("Thuộc tính tăng", [473, 160, 153, 20], { color: "#f9f900", align: "center", tag: "h3" }), at(this.gains, 454, 192, 184, 302), this.body, at(this.turner.view, 155, 465, 150, 23));
+    this.box = originalWindow("Pha Lê Ma Thuật", SIZE, () => this.close(), sky, at(make("div", "well"), 10, 38, 640, 470), at(make("div", "well"), 444, 44, 200, 105), at(make("div", "well"), 444, 152, 200, 350),
+      flourish([454, 161, 180, 15]), line("Thuộc tính tăng", [468, 160, 153, 20], { color: "#f9f900", align: "center", tag: "h3" }), rule(459, 185, 170), at(this.gains, 454, 195, 180, 297), this.body, at(this.turner.view, 155, 465, 150, 23));
     this.session.selfChanged.add(this.draw);
     this.draw();
     showWindow(this.ui, this.box);
@@ -63,16 +63,16 @@ export class CrystalPanel {
     void attempt(this.session, this.tell, asked(), FAILED).finally(() => { this.isBusy = false; this.draw(); });
   }
   /** Everything that costs dust asks first, as in the original. */
-  private pay(dust: number, what: string, title: string, asked: () => Promise<unknown>): void {
+  private pay(dust: number, what: string, asked: () => Promise<unknown>): void {
     if (this.stock(game.DUST) < dust) return this.tell(SHORT);
-    askBox(this.ui, title, `Xác nhận tiêu hao ${dust} Bụi Ảo Năng để ${what}?`, () => this.act(asked));
+    askBox(this.ui, "", `Xác nhận tiêu hao ${dust} Bụi Ảo Năng để ${what}?`, () => this.act(asked));
   }
 
   private drawAll(data: CrystalData): void {
     const first = this.page * game.PAGE;
-    const choices = (Object.keys(game.KINDS) as Kind[]).map((kind, index) => at(tick(`Dùng ${game.KINDS[kind].name}`, this.kind === kind, () => { this.kind = kind; this.draw(); }), 465, 105 + index * 19, 170, 20));
+    const choices = (Object.keys(game.KINDS) as Kind[]).map((kind, index) => box(`Dùng ${game.KINDS[kind].name}`, [465, 105 + index * 19, 170, 22], this.kind === kind, () => { this.kind = kind; this.draw(); }));
     this.body.replaceChildren(
-      line(`Bụi Ảo Năng: ${number.format(this.stock(game.DUST))}`, [31, 54, 220, 21]), press("Quy tắc", [344, 52, 66, 22], "plain", () => this.tellRules(data)),
+      line(`Bụi Ảo Năng: ${number.format(this.stock(game.DUST))}`, [31, 54, 220, 21]), link("Quy tắc", [330, 53, 106, 22], () => showRules(this.ui, data.rules)),
       ...(Object.keys(game.KINDS) as Kind[]).map((kind, index) => line(`${game.KINDS[kind].name}: ${number.format(this.stock(game.KINDS[kind].stock))}`, [465, 60 + index * 20, 175, 21])), ...choices,
       ...data.pools.slice(first, first + game.PAGE).map((about, index) => this.poolBox(about, this.pools[first + index]!, first + index, POOL_SPOTS[index]!)));
     this.gains.replaceChildren(...data.pools.map((about, index) => {
@@ -86,29 +86,29 @@ export class CrystalPanel {
     const picture = at(Object.assign(make("img"), { src: `/art/icons/${about.picture}`, alt: about.name, title: about.name }), 5, 19, 50, 50);
     const filled = make("i");
     filled.style.transform = `scaleX(${pool.isOpen ? Math.min(1, (pool.lasting + pool.weekly) / holds) : 0})`;
-    const words = (text: string, spot: Spot, color?: string, align: "left" | "right" = "left"): HTMLElement => line(text, spot, { align, ...(color ? { color } : {}) });
     const amounts = pool.isOpen ? [game.gain(pool.lasting, pool, about), game.gain(pool.weekly, pool, about)].map((one) => `+${one}`) : ["--", "--"];
-    const shared = [picture, words("VV", [63, 21, 32, 18], GREEN), words("Tạm", [63, 42, 32, 18], RED), words(amounts[0]!, [96, 21, 78, 18], GREEN), words(amounts[1]!, [96, 42, 78, 18], RED),
-      at(make("div", "crystal-bar", filled), 3, 75, 162, 14), words("Hồ NLg:", [3, 90, 46, 18], BLUE)];
+    const shared = [picture, line("VV", [63, 21, 32, 18], { color: GREEN }), line("Tạm", [63, 42, 32, 18], { color: RED }), line(amounts[0]!, [100, 21, 74, 18], { color: GREEN }), line(amounts[1]!, [100, 42, 74, 18], { color: RED }),
+      at(make("div", "crystal-bar", filled), 3, 75, 162, 14)];
     const box = at(make("section", "crystal-pool", ...shared, ...(pool.isOpen ? this.openParts(about, pool, index, holds, dust) : this.shutParts(about, index))), left, top, 175, 150);
     box.ariaLabel = about.name;
     return box;
   }
   private shutParts(about: PoolData, index: number): readonly HTMLElement[] {
-    const open = press("Kích hoạt", [46, 118, 86, 20], "plain", () => this.pay(about.cost, "kích hoạt thuộc tính này", "Kích hoạt", () => game.openPool(this.session, index)));
+    const open = press("Kích hoạt", [46, 118, 86, 20], "plain", () => this.pay(about.cost, "kích hoạt thuộc tính này", () => game.openPool(this.session, index)));
     open.disabled = this.isBusy;
-    return [line("-- / --", [60, 90, 80, 18]), open];
+    return [line("Hồ NLg:", [8, 90, 46, 18], { color: BLUE }), line("--", [50, 90, 25, 18], { color: GREEN, align: "right" }), line("/", [76, 90, 9, 18], { color: BLUE }), line("--", [86, 90, 32, 18]), open];
   }
   private openParts(about: PoolData, pool: Pool, index: number, holds: number, dust: number): readonly HTMLElement[] {
-    const amount = make("p", "crystal-amount", Object.assign(make("b", "", String(pool.lasting)), { title: "Vĩnh viễn" }), "+", Object.assign(make("em", "", String(pool.weekly)), { title: "Tạm thời" }), `/${holds}`);
+    const amounts = [line("Hồ NLg:", [2, 90, 46, 18], { color: BLUE }), line(String(pool.lasting), [44, 90, 28, 18], { color: GREEN, align: "right" }), line("+", [73, 90, 10, 18]),
+      line(String(pool.weekly), [84, 90, 25, 18], { color: RED }), line("/", [110, 90, 8, 18], { color: BLUE }), line(String(holds), [119, 90, 26, 18])];
     const most = Math.min(this.stock(game.KINDS[this.kind].stock), game.roomIn(pool, about));
-    const field = stepper([5, 118, 55, 20], "Số pha lê muốn nạp", Math.min(this.wanted.get(index) ?? 0, most), most, (value) => { this.wanted.set(index, value); });
-    const fill = press("Nạp", [62, 118, 50, 20], "plain", () => this.fill(about, pool, index));
-    const back = press("Thu hồi", [115, 118, 54, 20], "plain", () => { if (pool.lasting + pool.weekly > 0) this.pay(1, "thu hồi Pha Lê trên thuộc tính này", "Thu hồi", () => game.emptyPool(this.session, index)); });
-    const more = press("+", [143, 90, 24, 20], "pay", () => this.pay(dust, "tăng giới hạn thuộc tính này", "Tăng giới hạn", () => game.raisePool(this.session, index)));
+    const field = stepper([5, 118, 55, 22], "Số pha lê muốn nạp", Math.min(this.wanted.get(index) ?? 0, most), most, (value) => { this.wanted.set(index, value); });
+    const fill = press("Nạp", [62, 118, 50, 23], "plain", () => this.fill(about, pool, index));
+    const back = press("Thu hồi", [118, 118, 50, 23], "plain", () => { if (pool.lasting + pool.weekly > 0) this.pay(1, "thu hồi Pha Lê trên thuộc tính này", () => game.emptyPool(this.session, index)); });
+    const more = press("+", [145, 89, 24, 23], "plain", () => this.pay(dust, "tăng giới hạn thuộc tính này", () => game.raisePool(this.session, index)));
     more.title = "Tăng giới hạn";
     for (const one of [fill, back, more]) one.disabled = this.isBusy;
-    return [at(amount, 50, 90, 92, 18), field, fill, back, ...(dust > 0 ? [more] : [])];
+    return [...amounts, field, fill, back, ...(dust > 0 ? [more] : [])];
   }
   private fill(about: PoolData, pool: Pool, index: number): void {
     const { stock, name } = game.KINDS[this.kind];
@@ -118,8 +118,5 @@ export class CrystalPanel {
     if (amount < 1) return this.tell("Hãy nhập số pha lê muốn nạp.");
     this.wanted.delete(index);
     this.act(() => game.fillPool(this.session, index, amount, this.kind));
-  }
-  private tellRules({ rules }: CrystalData): void {
-    showRules(this.ui, rules);
   }
 }

@@ -18,7 +18,7 @@ export function packTrueSoul(save: Save, share: Share): void {
     forms: sorted("TBL_PRS_SHOW", "position").map((row) => ({ id: Number(row.id), name: row.name!, look: row.resCode!, isSpecial: row.tab === "1", need: Number(row.needChipId), count: Number(row.needNum), gains: gainsOf(row) })),
     chips: sorted("TBL_PRS_CHIP", "position").map((row) => ({ id: Number(row.id), name: row.name!, picture: picture(row.iconCode!, share), cost: Number(row.costCrystal) })),
     names: Object.fromEntries(PROPS.map((prop) => [prop, rulesAt(words, "PRS_PROP_TIP", prop).replace(/\s*\+$/, "")])),
-    pictures: { ground: ui(616), trees: [608, 609, 610, 611, 612].map(ui), tops: [603, 604, 605, 606, 607].map(ui), dark: ui(619), now: ui(620), light: ui(621), collect: [613, 614, 615].map(ui), side: ui(618) },
+    pictures: { ground: ui(616), pods: ui(617), trees: [608, 609, 610, 611, 612].map(ui), tops: [603, 604, 605, 606, 607].map(ui), dark: ui(619), now: ui(620), light: ui(621), collect: [613, 614, 615].map(ui), side: ui(618) },
     rules: rulesAt(words, "PRS_PANEL", 38), formRules: rulesAt(words, "PRS_PANEL", 39), crystalHelp: rulesAt(words, "PRS_PANEL", 43),
   } satisfies SoulTreeData));
   save("data/nineBoss.json", JSON.stringify({ rules: rulesAt(words, "NINE_BOSS", BOSS_RULES), floors: Array.from({ length: FLOORS }, (_, at) => ({ picture: picture(BOSSES + at + 1, share), words: rulesAt(words, "NINE_BOSS", FLOOR_WORDS + at + 1) })) } satisfies NineBossData));

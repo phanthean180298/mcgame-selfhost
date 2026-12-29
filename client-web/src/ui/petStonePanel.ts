@@ -9,10 +9,10 @@ import type { Session } from "../game/session.ts";
 import { askBox, attempt, showRules } from "./ask.ts";
 import { number, stoneData } from "./data.ts";
 import { make } from "./dom.ts";
-import { box, line, lines, press, stepper, tabsAt, type Spot } from "./exact.ts";
+import { box, line, lines, link, press, stepper, tabsAt, told, type Spot } from "./exact.ts";
 import { slot, type Item, type Quality } from "./frame.ts";
 import { hint } from "./hover.ts";
-import { see, type Seen } from "./itemView.ts";
+import { explain, see, type Seen } from "./itemView.ts";
 import { at, dropWindow, originalWindow, pager, showWindow, widenWindow } from "./original.ts";
 import { tabRow } from "./tables.ts";
 
@@ -20,13 +20,14 @@ const NAME = "Tụ Linh Bảo Thạch";
 const [NARROW, WIDE, TALL] = [544, 710, 325];
 const PAGES = ["Dung Hợp", "Tụ Linh", "Khảm", "Luyện", "Phân Giải"] as const;
 const [HOLE, IN_BAG, IN_ROW] = [34, 20, 4];
-const [YELLOW, BLUE] = ["#f9f900", "#00ffff"];
+const [YELLOW, BLUE] = ["#ffff00", "#00ffff"];
 const [COLUMNS, ROW, TOP] = [[376, 416, 455, 493], 38, 77] as const;
-const GEAR_LEFT = 173;
+/** The gear of pets hangs beside the window, a little higher than the stones. */
+const [GEAR_LEFT, GEAR_UP] = [173, 9];
 const QUALITIES: readonly Quality[] = ["common", "green", "blue", "purple", "orange", "red"];
 const FOR_ENERGY: readonly (readonly [number, number])[] = [[169, 190], [88, 168], [254, 168], [88, 220], [254, 220]];
 const IN_GEAR: readonly (readonly [number, number])[] = [[133, 168], [193, 168], [258, 168], [133, 223], [193, 223], [258, 223]];
-const WAYS: readonly (readonly [way: Way, name: string, top: number])[] = [["active", "Kỹ năng thuộc tính", 260], ["passive", "Kỹ năng bị động", 280]];
+const WAYS: readonly (readonly [way: Way, name: string, top: number])[] = [["active", "Kỹ năng thuộc tính", 265], ["passive", "Kỹ năng bị động", 281]];
 
 export class PetStonePanel {
   private box: HTMLElement | undefined;
@@ -87,20 +88,25 @@ export class PetStonePanel {
 
   private drawAll(data: StoneData): void {
     const pages = [this.fusePage, this.energyPage, this.inlayPage, this.skillPage, this.meltPage] as const;
-    this.body.replaceChildren(at(make("div", "well thin"), 11, 60, 352, 250), at(make("p", "stone-rules scroll", data.rules[this.page] ?? ""), 18, 65, 338, 66), ...pages[this.page]!.call(this, data),
-      line(`Tụ Linh Thạch: ${number.format(numberOf(this.session.self, game.ENERGY))}`, [376, 38, 152, 20], { color: BLUE, align: "center" }), at(make("div", "well thin"), 371, 67, 160, 235),
-      ...this.grid(this.bag, "stones", 0, (pile) => this.stoneSlot(pile, data, pile.count, () => this.use(pile, data))),
-      press(this.isOpen ? "‹" : "›", [531, 110, 13, 155], "plain", () => { this.isOpen = !this.isOpen; if (this.box) widenWindow(this.box, this.isOpen ? WIDE : NARROW); this.draw(); }),
-      ...(this.isOpen ? [line("Trang bị pet", [GEAR_LEFT + 376, 38, 152, 20], { color: YELLOW, align: "center" }), at(make("div", "well thin"), GEAR_LEFT + 371, 67, 160, 235), ...this.grid(this.gear, "gear", GEAR_LEFT, (seen) => slot(seen.item, () => this.choose(seen)))] : []));
+    this.body.replaceChildren(at(make("div", "well"), 11, 60, 352, 250), told(data.rules[this.page] ?? "", [18, 65, 340, 70]), ...pages[this.page]!.call(this, data),
+      line(`Tụ Linh Thạch: ${number.format(numberOf(this.session.self, game.ENERGY))}`, [376, 38, 152, 20], { color: BLUE, align: "center" }), at(make("div", "well"), 371, 67, 160, 235),
+      ...this.grid(this.bag, "stones", 0, 0, (pile) => this.stoneSlot(pile, data, pile.count, () => this.use(pile, data))),
+      this.fold(), ...(this.isOpen ? [at(make("div", "well"), 544, 58, 160, 255), ...this.grid(this.gear, "gear", GEAR_LEFT, GEAR_UP, (seen) => hint(slot(seen.item, () => this.choose(seen)), () => explain(seen))),
+        press("LMới", [605, 284, 42, 23], "plain", this.readGear)] : []));
   }
-  private grid<Kind>(all: readonly Kind[], which: "stones" | "gear", left: number, place: (one: Kind) => HTMLElement): readonly HTMLElement[] {
+  private fold(): HTMLElement {
+    const handle = Object.assign(make("button", "fold"), { type: "button", ariaLabel: "Trang bị của pet", ariaExpanded: String(this.isOpen) });
+    handle.addEventListener("click", () => { this.isOpen = !this.isOpen; if (this.box) widenWindow(this.box, this.isOpen ? WIDE : NARROW); this.draw(); });
+    return at(handle, 530, 110, 12, 155);
+  }
+  private grid<Kind>(all: readonly Kind[], which: "stones" | "gear", left: number, up: number, place: (one: Kind) => HTMLElement): readonly HTMLElement[] {
     const pages = Math.max(1, Math.ceil(all.length / IN_BAG));
     this.turned[which] = Math.max(0, Math.min(pages - 1, this.turned[which]));
     this.turners[which].show(this.turned[which], pages);
     return [...Array.from({ length: IN_BAG }, (_, index) => {
       const one = all[this.turned[which] * IN_BAG + index];
-      return at(one ? place(one) : slot(undefined), left + COLUMNS[index % IN_ROW]!, TOP + Math.floor(index / IN_ROW) * ROW, HOLE, HOLE);
-    }), at(this.turners[which].view, left + 377, 272, 149, 20)];
+      return at(one ? place(one) : slot(undefined), left + COLUMNS[index % IN_ROW]!, TOP - up + Math.floor(index / IN_ROW) * ROW, HOLE, HOLE);
+    }), at(this.turners[which].view, left + 377, 272 - up, 149, 20)];
   }
   private stoneOf(id: number, data: StoneData): Stone | undefined { return data.stones[id]; }
   private pileAt(index: number): Pile | undefined { return this.bag.find(({ place }) => place === this.chosen[index]); }
@@ -191,22 +197,22 @@ export class PetStonePanel {
   }
   private inlayPage(data: StoneData): readonly HTMLElement[] {
     const { worked } = this;
-    const gear = worked ? slot(worked.item, () => { this.worked = undefined; this.inlaid = new Map(); this.draw(); }) : hint(slot(undefined), "Bấm một trang bị ở bên phải");
-    return [line("Trang bị pet", [31, 168, 76, 20], { color: YELLOW, align: "center" }), at(gear, 52, 196, HOLE, HOLE), at(make("span", "stone-star", "★"), 137, 144, 27, 24),
+    const gear = worked ? slot(worked.item, () => { this.worked = undefined; this.inlaid = new Map(); this.draw(); }) : hint(slot(undefined), "Bấm một trang bị ở bên phải để đặt vào");
+    return [line("Trang bị pet", [31, 168, 76, 20], { color: YELLOW, align: "center" }), at(gear, 52, 196, HOLE, HOLE), at(make("span", "stone-star"), 138, 143, 27, 25),
       ...IN_GEAR.map(([left, top], index) => {
         const held = this.inlaid.get(index + 1);
         const take = (): void => { if (worked) this.act(() => game.takeStone(this.session, worked.thing.id, index + 1), () => game.readInlaid(this.session, worked.thing.id)); };
         return at(held ? this.stoneSlot(held, data, 1, take) : hint(slot(undefined), index === 0 ? "Chỉ khảm được Tụ Linh Thạch" : "Bấm một thú thạch trong túi để khảm"), left, top, HOLE, HOLE);
-      }), line("Bấm bảo thạch đã khảm để gỡ xuống", [60, 276, 240, 20], { align: "center" })];
+      })];
   }
   private skillPage(data: StoneData): readonly HTMLElement[] {
     const pile = this.pileAt(0);
     const stone = pile && this.stoneOf(pile.id, data);
     const skill = pile && data.skills[pile.skill];
-    return [press("Hướng dẫn", [18, 136, 66, 20], "plain", () => this.showGuide(data)), line("Bảo Thạch Tụ Linh", [60, 160, 110, 20], { color: YELLOW, align: "center" }), line("Đặc Tính Bảo Thạch", [206, 140, 150, 20], { color: YELLOW, align: "center" }),
-      this.chosenSlot(0, data, "Bấm một Tụ Linh Thạch trong túi", [96, 186]), line("Tụ Linh Thạch cần:", [40, 230, 110, 20], { color: BLUE }), line(number.format(game.COSTS[this.way]), [152, 230, 44, 20], { color: BLUE }),
-      ...WAYS.map(([way, name, top]) => box(name, [30, top, 128, 18], this.way === way, () => { this.way = way; this.draw(); })), press("Luyện", [160, 268, 44, 23], "plain", () => this.drawSkill(pile, data)),
-      ...(stone ? [lines(`Tăng: ${game.propWords(stone)}\n${skill ? `Kỹ năng thạch: ${skill.name}\nHiệu ứng: ${skill.words}` : "Chưa có kỹ năng"}`, [212, 162, 144, 142], BLUE)] : [])];
+    return [link("Hướng dẫn", [18, 137, 66, 21], () => showRules(this.ui, data.guide), { size: 11, color: BLUE }), line("Bảo Thạch Tụ Linh", [60, 154, 110, 20], { color: YELLOW, align: "center" }), line("Đặc Tính Bảo Thạch", [244, 154, 112, 20], { color: YELLOW }),
+      this.chosenSlot(0, data, "Bấm một Tụ Linh Thạch trong túi", [96, 186]), line("Tụ Linh Thạch cần:", [49, 228, 111, 20], { color: BLUE }), line(number.format(game.COSTS[this.way]), [161, 228, 38, 20], { color: BLUE }),
+      ...WAYS.map(([way, name, top]) => box(name, [49, top, 113, 16], this.way === way, () => { this.way = way; this.draw(); }, 11)), press("Luyện", [163, 273, 42, 23], "plain", () => this.drawSkill(pile, data)),
+      ...(stone ? [lines(`Tăng: ${game.propWords(stone)}\n${skill ? `Kỹ năng thạch: ${skill.name}\nHiệu ứng: ${skill.words}` : "Chưa có kỹ năng"}`, [197, 174, 160, 130], BLUE)] : [])];
   }
   private drawSkill(pile: Pile | undefined, data: StoneData): void {
     if (!pile) return this.tell("Đặt bảo thạch.");
@@ -227,14 +233,10 @@ export class PetStonePanel {
     const stone = pile && this.stoneOf(pile.id, data);
     const melt = (): void => {
       if (!pile || !stone) return this.tell("Đặt bảo thạch.");
-      const { count } = this;
-      askBox(this.ui, NAME, `Phân giải ${count} ${stone.name}, nhận ${number.format(stone.melts * count)} Tụ Linh Thạch?`, () => this.act(() => game.melt(this.session, pile, count)));
+      this.act(() => game.melt(this.session, pile, this.count));
     };
     return [line("Phân giải TLThạch", [122, 149, 130, 20], { color: YELLOW, align: "center" }), this.chosenSlot(0, data, "Bấm một bảo thạch trong túi", [170, 175], pile?.count),
       at(Object.assign(this.told, { className: "stone-told center" }), 100, 217, 174, 20), this.counted("Số bảo thạch phân giải", [119, 254, 70, 22], pile?.count ?? 1, (count) => `TLThạch nhận: ${number.format((stone?.melts ?? 0) * count)}`),
       press("Giải", [201, 254, 44, 23], "plain", melt)];
-  }
-  private showGuide({ guide }: StoneData): void {
-    showRules(this.ui, guide);
   }
 }

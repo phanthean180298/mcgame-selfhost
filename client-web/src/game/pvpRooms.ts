@@ -8,6 +8,7 @@ const WAITING = 2;
 export interface Guest { readonly id: string; readonly name: string; readonly level: number; readonly ready: boolean }
 export interface Room { readonly id: number; readonly leader: string; readonly code: string; readonly min: number; readonly max: number; readonly guests: readonly (Guest | undefined)[] }
 export interface Report { readonly won: boolean; readonly points: number; readonly at: Date }
+export interface Rank { readonly name: string; readonly points: number }
 export interface RoomEvents { tell(words: string): void; ask(title: string, words: string, done: () => void, undone: () => void): void }
 
 export function roomOf(value: Value | undefined): Room | undefined {
@@ -26,6 +27,9 @@ export function roomOf(value: Value | undefined): Room | undefined {
 }
 export const roomsOf = (all: Value | undefined): ReadonlyMap<number, Room> =>
   new Map(Object.values(dict(all)).map(roomOf).filter((room) => room !== undefined).sort((one, two) => one.id - two.id).map((room) => [room.id, room]));
+/** The people of last week's ranks, the best first. */
+export const ranksOf = (all: Value | undefined): readonly Rank[] =>
+  Object.values(dict(all)).map(dict).filter((one) => one.name !== undefined).sort((one, two) => Number(one.rank) - Number(two.rank)).map(({ name, pnt }) => ({ name: String(name), points: Number(pnt) || 0 }));
 export const crowdOf = ({ guests }: Room): number => guests.filter(Boolean).length;
 
 export class PvpRooms {
@@ -35,6 +39,8 @@ export class PvpRooms {
   points = 0;
   rank = 0;
   reports: readonly Report[] = [];
+  /** Last week's ranks, asked for once. */
+  best: readonly Rank[] | undefined;
   readonly changed = new Set<() => void>();
 
   constructor(private readonly session: Session, private readonly events: RoomEvents) {
@@ -56,7 +62,11 @@ export class PvpRooms {
   get own(): Room | undefined { return [...this.all.values()].find(({ guests }) => guests.some((one) => one?.id === this.session.me)); }
   get leads(): boolean { return this.own?.leader === this.session.me; }
 
-  async load(): Promise<void> { this.keep(roomsOf(await this.session.ask("initPVPRoom"))); }
+  async load(): Promise<void> {
+    this.keep(roomsOf(await this.session.ask("initPVPRoom")));
+    this.best ??= ranksOf(await this.session.ask("getLastPVPRank"));
+    this.draw();
+  }
   async create(): Promise<void> { this.enter(await this.session.ask("createPVPRoom")); }
   async join(room: Room, code: string): Promise<void> { this.enter(await this.session.ask("addPVPGroup", room.id, Number(room.leader), ...(code ? [Number(code)] : []))); }
   async leave(): Promise<void> { this.waitsSince = undefined; this.keep(roomsOf(await this.session.ask("leftPVPGroup"))); }

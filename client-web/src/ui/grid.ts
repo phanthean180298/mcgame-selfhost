@@ -12,6 +12,8 @@ const TWICE = 400;
 const INDENT = 6;
 /** Words of a row are cut rather than drawn smaller than this. The whole of them is told when the mouse rests on them. */
 const [SIZE, LEAST, REGULAR] = [12, 9.5, 400];
+/** The ranks of two battles have large words. */
+const [LARGE, BOLD] = [16, 700];
 
 export class Grid {
   readonly element: HTMLElement;
@@ -20,18 +22,18 @@ export class Grid {
   private sorted: { readonly column: number; readonly isDown: boolean } | undefined;
   private pressed = { id: "", time: 0 };
   private readonly body = make("div", "grid-body scroll");
-  constructor(name: string, spot: Spot, private readonly heads: readonly Head[], private readonly onChoose: () => void = () => undefined) {
+  constructor(name: string, spot: Spot, private readonly heads: readonly Head[], private readonly onChoose: () => void = () => undefined, private readonly isLarge = false) {
     const strip = make("div", "grid-heads", ...heads.map(([words, width], column) => {
       const head = make("button");
       head.type = "button";
       head.style.width = `${width}px`;
-      fill(head, words, width - INDENT);
+      fill(head, words, width - INDENT, ...(isLarge ? [LARGE, BOLD] as const : []));
       head.addEventListener("click", () => { this.sorted = { column, isDown: this.sorted?.column === column && !this.sorted.isDown }; this.draw(); });
       return head;
     }));
     /** A list has one column without a name. */
     const isList = heads.length === 1 && heads[0]![0] === "";
-    this.element = at(make("div", isList ? "grid bare" : "grid", ...(isList ? [] : [strip]), this.body), ...spot);
+    this.element = at(make("div", `grid${isList ? " bare" : ""}${isLarge ? " large" : ""}`, ...(isList ? [] : [strip]), this.body), ...spot);
     this.element.role = "grid";
     this.element.ariaLabel = name;
   }
@@ -57,7 +59,7 @@ export class Grid {
       const place = typeof cell === "string" ? make("span") : make("span", "", cell);
       place.style.width = `${width}px`;
       const [element, words] = typeof cell === "string" ? [place, cell] : [cell, cell.childElementCount === 0 ? cell.textContent : ""];
-      if (words) fill(element, words, width - INDENT, SIZE, REGULAR, LEAST);
+      if (words) fill(element, words, width - INDENT, this.isLarge ? LARGE : SIZE, this.isLarge ? BOLD : REGULAR, LEAST);
       if (parseFloat(element.style.fontSize) <= LEAST) element.title = words;
       return place;
     }));

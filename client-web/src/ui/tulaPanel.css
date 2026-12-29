@@ -1,2 +1,4 @@
-.tula-life { background: linear-gradient(#4be07a, #17994a) 0 0 / calc(var(--share) * 100%) 100% no-repeat #04121a; }
+.tula-life { background: linear-gradient(#66cc66, #66cc66) 0 0 / calc(var(--share) * 100%) 100% no-repeat #04121a; }
 .tula-towers { background: #17131f; }
+.grid.large.tula-ranks { --head: 34px; --row: 26px; }
+.original .tabs.tula-lines { gap: 10px; }
