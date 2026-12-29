@@ -1,6 +1,7 @@
-// The battle pet of a peak character (orange growth 2.5, 12 stars, washed aptitude, last feather stage, full gear, stones,
-// souls and books) and the 24 divine beasts that stand in the guard places. The battle pet is the holy beast.
-// The growth that star pills add on top of the 12 stars is not given, because its size is a guess of this server.
+// The battle pet of a peak character (orange growth 2.5, 12 stars, washed aptitude, all five illusions, last feather stage,
+// full gear, stones, souls and books) and the 24 divine beasts that stand in the guard places. The battle pet is the holy beast.
+// Stars are taken one by one with the best star pill, so the growth the pills add comes along (12 x 0.13 = 1.56).
+// A guard spends its points on strength or intelligence, whichever aptitude is higher.
 package main
 
 import (
@@ -25,6 +26,8 @@ const (
 	skillLevels     = 3
 	guardBeastCount = 4
 	guardsPerBeast  = 5
+	bestStarPill    = 408
+	aptitudeKinds   = 5
 )
 
 var (
@@ -39,7 +42,10 @@ func (w *world) newPet(ctx context.Context, charID int64, creature, ownerLevel i
 		return nil, fmt.Errorf("no creature %d", creature)
 	}
 	p := domainpet.NewPetFromCreature(charID, tpl)
-	p.GrowRate, p.UpgradeNum = peakGrowth, domainpet.MaxPetStars
+	p.GrowRate = peakGrowth
+	if err := w.giveStars(p); err != nil {
+		return nil, err
+	}
 	for _, value := range []*int{&p.AptStrength, &p.AptAgility, &p.AptStamina, &p.AptIntelligence, &p.AptEnergy} {
 		*value = int(float64(*value) * peakAptitude)
 	}
@@ -49,6 +55,35 @@ func (w *world) newPet(ctx context.Context, charID int64, creature, ownerLevel i
 	p.Experience = 0
 	p.SetBinded(true)
 	return p, w.petRepo.Save(ctx, p)
+}
+
+func (w *world) giveStars(p *domainpet.Pet) error {
+	pill := w.data.GetItem(bestStarPill)
+	if pill == nil || pill.ProplNum <= 0 {
+		return fmt.Errorf("no star pill %d", bestStarPill)
+	}
+	p.ClearStars()
+	for p.UpgradeNum < domainpet.MaxPetStars {
+		p.StarResult(true, true, pill.ProplNum)
+	}
+	return nil
+}
+
+func giveIllusions(p *domainpet.Pet) {
+	for kind := 1; kind <= aptitudeKinds; kind++ {
+		if p.Illusion(kind) == 0 {
+			p.DraftIllusion(kind, p.IllusionValue(kind, 1))
+			p.TakeIllusion()
+		}
+	}
+}
+
+func spendGuardPoints(p *domainpet.Pet) {
+	if p.AptIntelligence > p.AptStrength {
+		p.AllocateAttributePoints(0, 0, 0, p.AttrPoints, 0)
+		return
+	}
+	p.AllocateAttributePoints(p.AttrPoints, 0, 0, 0, 0)
 }
 
 func lastFeather() domainpet.FeatherStage {
@@ -68,8 +103,7 @@ func (w *world) givePets(ctx context.Context, char *domainchar.Character, p plan
 	if err != nil {
 		return err
 	}
-	pet.DraftIllusion(p.pet.kind, pet.IllusionValue(p.pet.kind, 1))
-	pet.TakeIllusion()
+	giveIllusions(pet)
 	if p.pet.magic {
 		pet.AllocateAttributePoints(0, 0, 0, pet.AttrPoints, 0)
 	} else {
@@ -191,6 +225,10 @@ func (w *world) standGuard(ctx context.Context, charID, holyID int64, ownerLevel
 	for i, place := range places {
 		guard, err := w.newPet(ctx, charID, guardPets[i%guardKinds], ownerLevel)
 		if err != nil {
+			return err
+		}
+		spendGuardPoints(guard)
+		if err := w.petRepo.Save(ctx, guard); err != nil {
 			return err
 		}
 		if _, err := w.pets.MovePetToPetGuardSid(ctx, charID, guard.ID, place); err != nil {
