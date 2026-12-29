@@ -1,4 +1,4 @@
-/** The star map with its twelve palaces on twelve levels, and the report after a fight there. The keeper of the palaces opens it. */
+/** The star map with its twelve palaces on twelve levels, and the report after a fight there. The keeper of the palaces opens it. The places are those of the original (StarInstanceMap, StarBattleReport). */
 import "./starMapPanel.css";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
@@ -9,22 +9,28 @@ import { askBox, attempt, choiceInput } from "./ask.ts";
 import { coloured } from "./colouredWords.ts";
 import { starData } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
-import { line, press } from "./exact.ts";
-import { button } from "./frame.ts";
+import { line, press, type Look } from "./exact.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { art } from "./starParts.ts";
 import { StarRunPanel } from "./starRunPanel.ts";
 
-/** The original map, 900 to 570, has no frame of its own. */
-const [WIDE, TALL] = [{ width: 912, height: 612 }, { width: 412, height: 780 }];
+/** The map of the original has no frame. On an upright phone it stands in one, with two palaces in a row. */
+const [WIDE, TALL] = [{ width: 900, height: 570 }, { width: 412, height: 780 }];
 const REPORT = { width: 274, height: 330 };
 const TITLE = { width: 352, height: 138 };
 const LIGHTS = 5;
-const lights = (mark: number): HTMLElement => {
-  const row = make("div", "star-lights", ...Array.from({ length: LIGHTS }, (_, index) => art(index < sky.lightsOf(mark) ? "light" : "dark")));
+const [LEMON, AQUA, ORANGE, AMBER, YELLOW, LIME, GREEN] = ["#f6ff0d", "#00ffff", "#fbad3e", "#ff9e2c", "#fedd00", "#72ff00", "#00ff00"] as const;
+const WRITING = 25;
+const lights = (mark: number, rest: string): HTMLElement => {
+  const row = make("div", "star-lights", ...Array.from({ length: LIGHTS }, (_, index) => art(index < sky.lightsOf(mark) ? "light" : rest)));
   row.role = "img";
   row.ariaLabel = `${sky.lightsOf(mark)} trên ${LIGHTS} sao`;
   return row;
+};
+const small = (words: string, name: string, done: () => void): HTMLButtonElement => {
+  const one = Object.assign(make("button", "star-deed", words), { type: "button", ariaLabel: name } as const);
+  one.addEventListener("click", (event) => { event.stopPropagation(); done(); });
+  return one;
 };
 
 export class StarMapPanel {
@@ -47,7 +53,7 @@ export class StarMapPanel {
     this.run = new StarRunPanel(session, ui, tell);
     session.listen("openStarInsMap", () => this.open());
     session.listen("updateWarMapStatus", (news) => { if (this.map) { this.map = sky.withStatus(this.map, news); this.draw(); } });
-    session.onPalaceFight = (report, won) => this.tellReport(report, won);
+    session.onPalaceFight = (report) => this.tellReport(report);
   }
 
   open(): void {
@@ -62,6 +68,7 @@ export class StarMapPanel {
     this.names = signs.map(({ name }) => name);
     const isTall = innerWidth < innerHeight && innerWidth < WIDE.width;
     this.box = originalWindow("Thập Nhị Tinh Cung", isTall ? TALL : WIDE, () => this.close(), make("div", isTall ? "star-map tall" : "star-map"));
+    this.box.classList.toggle("star-sky", !isTall);
     this.session.selfChanged.add(this.drawSelf);
     this.draw();
     showWindow(this.ui, this.box);
@@ -83,16 +90,17 @@ export class StarMapPanel {
     if (!box || !map) return;
     const page = box.querySelector<HTMLElement>(".star-map")!;
     const from = page.querySelector(".star-palaces")?.scrollTop ?? 0;
-    page.replaceChildren(this.levels(map), make("div", "star-palaces scroll", ...Array.from({ length: STARS }, (_, index) => this.palace(index + 1, map))), this.foot(map));
+    page.replaceChildren(make("div", "star-palaces scroll", ...Array.from({ length: STARS }, (_, index) => this.palace(index + 1, map))), this.levels(map), this.foot(map));
     page.querySelector(".star-palaces")!.scrollTop = from;
   }
   private levels(map: StarMap): HTMLElement {
     const list = make("div", "star-levels", ...Array.from({ length: sky.LEVELS }, (_, index) => {
       const level = index + 1;
       const won = sky.wonOn(map, level);
-      const one = make("button", won === STARS ? "whole" : "", String(level));
+      const whole = art("level");
+      whole.style.clipPath = `inset(0 0 ${(1 - sky.shareOf(won)) * 100}% 0)`;
+      const one = make("button", "", art("level"), whole);
       Object.assign(one, { type: "button", title: `Cấp ${level}: đã qua ${won}/${STARS} cung`, ariaLabel: `Cấp ${level}, đã qua ${won} trên ${STARS} cung`, ariaPressed: String(level === this.level) });
-      one.style.setProperty("--won", String(won / STARS));
       one.addEventListener("click", () => { this.level = level; this.draw(); });
       return one;
     }));
@@ -104,29 +112,32 @@ export class StarMapPanel {
     const { level } = this;
     const name = this.names[type - 1]!;
     const [mark, isOpen] = [sky.markOf(map, level, type), sky.isOpen(starsNow(this.session), type, level)];
-    const fight = button("Chiến đấu", "plain", () => askBox(this.ui, name, `Xác nhận khiêu chiến ${name}？`, () => this.act(() => this.enter(type, level, map), "Chưa vào trận được.")));
-    const run = button("Tự động", "plain", () => this.act(() => this.run.open(type, level), "Chưa mở được phần tự động."));
-    fight.disabled = !isOpen;
-    run.disabled = !isOpen || mark === 0;
-    run.title = mark === 0 ? "Cần thắng cung này một lần trước" : "Tự động hoàn thành";
-    const one = make("section", isOpen ? "star-palace" : "star-palace shut", art(`palace${type}`), make("h3", "", `${name} LV${level}`), lights(mark), make("div", "star-deeds", fight, run));
-    one.title = isOpen ? `${name}: ${mark > 0 ? `${mark} điểm` : "chưa qua"}` : `Tu luyện ${name} đến cấp ${level} để mở`;
+    const fight = (): void => askBox(this.ui, name, `Xác nhận khiêu chiến ${name}？`, () => this.fight(type, level, map));
+    const run = (): void => this.act(async () => { await this.run.open(type, level); this.close(); }, "Chưa mở được phần tự động.");
+    const one = make("section", isOpen ? "star-palace" : "star-palace shut", art(`palace${type}`), make("h3", "", `${name} LV${level}`),
+      ...(mark > 0 ? [lights(mark, "dark")] : []), ...(isOpen ? [at(small("Fight", `Khiêu chiến ${name}`, fight), 41, 82), at(small("Auto", `Tự động hoàn thành ${name}`, run), 85, 82)] : []));
+    if (isOpen) one.addEventListener("click", fight);
+    else one.title = `Bạn chưa tu luyện ${name} cấp ${level}, không thể khiêu chiến`;
     return one;
   }
-  private async enter(type: number, level: number, map: StarMap): Promise<void> {
-    if (map.used >= map.most) throw new Error("Số lần khiêu chiến đã hết.");
-    await sky.fightIn(this.session, type, level);
-    this.close();
+  private fight(type: number, level: number, map: StarMap): void {
+    const enter = async (): Promise<void> => { await sky.fightIn(this.session, type, level); this.close(); };
+    const failed = "Chưa vào trận được.";
+    if (map.used < map.most) return this.act(enter, failed);
+    const price = sky.priceOfMore(map.most);
+    if (!price) return this.tell("Số lần khiêu chiến đã hết");
+    askBox(this.ui, "", `Số lần khiêu chiến miễn phí đã hết, cần ${price} vàng để tăng 1 lần khiêu chiến?`, () => this.act(async () => { await sky.buyFight(this.session, map.most); await enter(); }, "Tăng thất bại"));
   }
   private foot(map: StarMap): HTMLElement {
     const points = numberOf(this.session.self, "starPnt");
-    const title = button("Đổi Danh Hiệu", "main", () => (points < sky.TITLE_COST ? this.tell("Điểm thưởng Tinh Cung không đủ") : this.askTitle()));
-    const price = sky.priceOfMore(map.most);
-    const more = button("Tăng thêm", "main", () => {
-      if (price) askBox(this.ui, "Tăng số lần khiêu chiến", `Xác nhận tốn ${price} vàng tăng 1 lần khiêu chiến？`, () => this.act(() => sky.buyFight(this.session, map.most), "Tăng thất bại."));
-    });
-    more.disabled = !price;
-    return make("div", "star-foot", make("p", "", "Điểm hiện tại/Điểm cần"), make("b", "", `${points}/${sky.TITLE_COST}`), title, make("p", "", "Mỗi ngày miễn phí 5 lần,tối đa 10 lần 1 ngày"), make("b", "", `${map.used}/${map.most}`), more);
+    const more = (): void => {
+      const price = sky.priceOfMore(map.most);
+      if (!price) return this.tell("Số lần tăng khiêu chiến đã hết");
+      askBox(this.ui, "", `Xác nhận tốn ${price} vàng tăng 1 lần khiêu chiến？`, () => this.act(async () => { await sky.buyFight(this.session, map.most); this.tell("Tăng thành công"); }, "Tăng thất bại"));
+    };
+    return make("div", "star-foot", line("Điểm hiện tại/Điểm cần", [16, 531, 150, 20], { color: LEMON }), line(`${points}/${sky.TITLE_COST}`, [169, 532, 36, 20], { color: AQUA }),
+      press("Đổi Danh Hiệu", [204, 528, 103, 26], "main", () => (points < sky.TITLE_COST ? this.tell("Điểm thưởng Tinh Cung không đủ") : this.askTitle()), 14),
+      line("Mỗi ngày miễn phí 5 lần,tối đa 10 lần 1 ngày", [323, 532, 265, 20], { color: LEMON }), line(`${map.used}/${map.most}`, [588, 533, 60, 20], { color: AQUA }), press("Tăng thêm", [673, 527, 80, 26], "main", more, 14));
   }
   private closeTitle(): void { dropWindow(this.title); this.title = undefined; }
   /** "Tên Tinh Cung" (TitleCustomPanel): the title is put together from a palace, a word for how much, and a manner. */
@@ -147,16 +158,18 @@ export class StarMapPanel {
     showWindow(this.ui, this.title);
   }
 
-  private tellReport(report: Report, won: boolean): void {
+  private tellReport(report: Report): void {
     dropWindow(this.report);
     const away = (): void => { dropWindow(this.report); this.report = undefined; this.open(); };
     const two = (value: number): string => String(value).padStart(2, "0");
     const time = [Math.floor(report.seconds / 3600), Math.floor((report.seconds % 3600) / 60), report.seconds % 60].map(two).join(":");
-    const row = lights(report.mark);
-    this.report = originalWindow("Đánh giá", REPORT, away, make("div", won ? "star-report" : "star-report lost",
-      at(make("span", "", "Thời gian:"), 24, 53), at(make("b", "", time), 145, 52), at(make("span", "", "Tử vong:"), 24, 96), at(make("b", "", String(report.deaths)), 145, 96),
-      at(make("span", "mark", "Điểm:"), 24, 151), at(make("em", "", String(report.mark)), 98, 149), at(make("em", "", "/"), 158, 149), at(make("em", "", "100"), 179, 149),
-      at(row, 47, 205, 180, 20), at(make("p", "star-praise", sky.praiseOf(report.mark)), 0, 240, REPORT.width), at(button("Xác nhận", "pay", away), 107, 285, 61, 23)));
+    const large = (words: string, left: number, top: number, width: number, look: Look): HTMLElement => line(words, [left, top, width, 36], { size: WRITING, bold: true, ...look });
+    this.report = originalWindow("Đánh giá", REPORT, away,
+      large("Thời gian:", 24, 52, 130, { color: ORANGE }), large(time, 145, 51, 125, { color: LIME }), large("Tử vong:", 24, 95, 120, { color: ORANGE }), large(String(report.deaths), 145, 95, 120, { color: LIME }),
+      large("Điểm:", 24, 150, 90, { color: AMBER }), large(String(report.mark), 98, 148, 55, { color: YELLOW, bold: false }), large("/", 156, 150, 20, { color: YELLOW }), large("100", 179, 148, 60, { color: YELLOW, bold: false }),
+      at(lights(report.mark, "light"), 47, 205, 180, 20), large(sky.praiseOf(report.mark), 0, 240, REPORT.width, { color: GREEN, align: "center" }), press("Xác nhận", [108, 285, 58, 21], "plain", away));
+    this.report.classList.add("star-report");
+    [...this.report.querySelectorAll(".star-lights img")].slice(sky.lightsOf(report.mark)).forEach((one) => one.classList.add("off"));
     showWindow(this.ui, this.report);
   }
 }

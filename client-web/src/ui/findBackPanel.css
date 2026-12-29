@@ -1,4 +1,3 @@
 /* "Hồi phục". Every size is a dot of the original (original.ts). */
 .back-list { display: grid; align-content: start; gap: 6px; overflow-y: auto; }
 .original .back-card { position: relative; width: 545px; height: 120px; margin-left: 5px; }
-.original .back-card .tick { width: 425px; text-align: left; }

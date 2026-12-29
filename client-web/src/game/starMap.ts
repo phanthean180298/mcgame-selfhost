@@ -33,10 +33,20 @@ export const isOpen = (stars: Stars, palace: number, level: number): boolean => 
 /** The gold of one more fight today, or nothing when there are no more. */
 export const priceOfMore = (most: number): number | undefined => (most >= MOST_FIGHTS ? undefined : (most - FREE_FIGHTS + 1) * 10);
 
-const REFUSED: Readonly<Record<number, string>> = { [-2]: "không đủ điều kiện khiêu chiến", [-3]: "chưa khiêu chiến cấp trước đó", [-5]: "đã hết số lần khiêu chiến" };
+/** How much of the sign of a level is gold by the palaces won there. The rest of it is grey. */
+const SHARES = [0, 0.2, 0.28, 0.38, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.9, 1] as const;
+export const shareOf = (won: number): number => SHARES[won] ?? 0;
+
+/** The words for oneself, and those for someone of the group. */
+const REFUSED: Readonly<Record<number, readonly [own: string, other: string]>> = {
+  [-2]: ["Không đủ điều kiện khiêu chiến", " trong nhóm chưa đủ điều kiện khiêu chiến"],
+  [-3]: ["Chưa khiêu chiến cấp trước đó", " trong nhóm chưa khiêu chiến cấp trước đó"],
+  [-5]: ["Số lần khiêu chiến đã hết", " đã hết số lần khiêu chiến"],
+};
 export function refusalOf(code: number, who: string): string {
-  const words = REFUSED[code] ?? "chưa vào trận được";
-  return who ? `${who} ${words}.` : `${words[0]!.toUpperCase()}${words.slice(1)}.`;
+  const words = REFUSED[code];
+  if (!words) return "Chưa vào trận được.";
+  return who ? `${who}${words[1]}` : words[0];
 }
 
 export interface Report { readonly palace: number; readonly level: number; readonly mark: number; readonly seconds: number; readonly deaths: number }
@@ -45,7 +55,7 @@ export function reportOf(rewards: Value | undefined): Report | undefined {
   const { id, level, score, time, die } = dict(rewards);
   return id === undefined || score === undefined ? undefined : { palace: Number(id), level: Number(level), mark: Number(score), seconds: Math.round(Number(time ?? 0) / 1000), deaths: Number(die ?? 0) };
 }
-export const praiseOf = (mark: number): string => (mark > 90 ? "Nhân tài hiếm có!" : mark > 80 ? "Quá giỏi!" : mark > 60 ? "Giỏi lắm!" : mark > 30 ? "Cũng tạm được!" : "Quá tệ!");
+export const praiseOf = (mark: number): string => (mark > 90 ? "Nhân tài hiếm có！" : mark > 80 ? "Quá giỏi！" : mark > 60 ? "Giỏi lắm！" : mark > 30 ? "Cũng tạm được！" : "Quá tệ！");
 
 export interface Run { readonly task: number; readonly name: string; readonly fights: number; readonly fightSeconds: number; readonly left: number; /** Seconds that already ran, or 0 while it waits. */ readonly ran: number; readonly room: number; readonly exp: number }
 export function runOf(news: Dict): Run {
@@ -53,7 +63,14 @@ export function runOf(news: Dict): Run {
   return { task: number("id") || number("taskId"), name: String(news.taskName ?? ""), fights: number("battleCount"), fightSeconds: number("time") / 1000, left: Math.max(0, number("smax") - number("snum")), ran: number("st") / 1000, room: number("needBagNum"), exp: number("exp") };
 }
 /** The original asks half a gold for every minute that is left. */
-export const goldFor = (seconds: number): number => Math.ceil(seconds / 60 / 2);
+export const goldFor = (seconds: number): number => Math.max(1, Math.ceil(seconds / 60 / 2));
+/** The time as the original writes it: hours only when there are some. */
+export function timeLeft(seconds: number): string {
+  const left = Math.max(0, Math.ceil(seconds));
+  const two = (value: number): string => String(Math.floor(value)).padStart(2, "0");
+  const hours = Math.floor(left / 3600);
+  return `${hours > 0 ? `${hours}:` : ""}${two((left % 3600) / 60)}:${two(left % 60)}`;
+}
 
 export const readMap = async (session: Session): Promise<StarMap> => mapOf(await session.ask("getWarMap"));
 export async function fightIn(session: Session, palace: number, level: number): Promise<void> {

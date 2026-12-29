@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { clock, flowersFor, gainsOf, needsOf, nextOf, qualityOdds, raisingOf, shardsFor, starsOf, totalOf, type StarData } from "../src/game/stars.ts";
-import { goldFor, isOpen, lightsOf, mapOf, markOf, priceOfMore, refusalOf, reportOf, withStatus, wonOn } from "../src/game/starMap.ts";
+import { goldFor, isOpen, lightsOf, mapOf, markOf, priceOfMore, refusalOf, reportOf, shareOf, timeLeft, withStatus, wonOn } from "../src/game/starMap.ts";
 
 const data: StarData = { steps: [[[1, 1000, 0, 300, 80, 30], [2, 2000, 6, 37200, 85, 3720]]], signs: [], flowers: [], guides: [] };
 const stars = starsOf({ 1: { tid: 1, level: 1, finishDate: 9000, addition: 1.5 }, 2: { tid: 0, level: 0, finishDate: -1, addition: 1 } });
@@ -28,7 +28,9 @@ test("the map counts marks, opens with the star, and sells fights up to ten", ()
   expect([isOpen(stars, 1, 2), isOpen(stars, 1, 3), isOpen(stars, 2, 1)]).toEqual([true, false, false]);
   expect([0, 30, 31, 61, 81, 91].map(lightsOf)).toEqual([0, 1, 2, 3, 4, 5]);
   expect([priceOfMore(5), priceOfMore(9), priceOfMore(10)]).toEqual([10, 50, undefined]);
-  expect([refusalOf(-5, ""), refusalOf(-3, "An"), goldFor(180)]).toEqual(["Đã hết số lần khiêu chiến.", "An chưa khiêu chiến cấp trước đó.", 2]);
+  expect([refusalOf(-5, ""), refusalOf(-3, "An"), goldFor(180)]).toEqual(["Số lần khiêu chiến đã hết", "An trong nhóm chưa khiêu chiến cấp trước đó", 2]);
+  expect([shareOf(0), shareOf(5), shareOf(12), goldFor(20)]).toEqual([0, 0.5, 1, 1]);
+  expect([timeLeft(65), timeLeft(3600), timeLeft(-1)]).toEqual(["01:05", "1:00:00", "00:00"]);
 });
 test("only a fight in a palace has a report", () => {
   expect(reportOf(undefined)).toBeUndefined();

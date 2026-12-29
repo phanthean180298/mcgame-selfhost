@@ -14,6 +14,7 @@ const SHARED = "com.qeedoo.ui.resource.ResManager_";
 const PALACES = ["AIRES", "TAURUS", "GEMINI", "CANCER", "LEO", "VIRGO", "LIBRA", "SCORPIO", "SAGITTARIUS", "CAPRICORN", "AQUARIUS", "PISCES"];
 const DRAWN: Readonly<Record<string, string>> = {
   back: `${SHARED}IMG_STARS_BACKGROUND`, light: `${SHARED}IMG_STARS_INS_LIGHT`, dark: `${SHARED}IMG_STARS_INS_DARK`,
+  level: `${SHARED}IMG_STARS_LEVEL_LIGHT`,
   star: "com.qeedoo.ui.view.comp.StarIcon_iconN", chosen: "com.qeedoo.ui.view.comp.StarIcon_iconC",
   fairy: "com.qeedoo.ui.view.comp.FairySkinCanvas_FAIRY_BACKGROUND", bound: "com.qeedoo.ui.view.comp.FairySkinCanvas_FAIRY_BINDED",
   fairyButton: `${SHARED}FAIRY_PANEL_BUTTON`,
