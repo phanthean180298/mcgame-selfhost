@@ -1,6 +1,6 @@
 /** Top left, as in the original: the character with life, mana, rage and experience, below it the fighting pet, then the effects that last. */
 import "./portraits.css";
-import { lasts, leftOf, ofTitle, type Aura } from "../game/auras.ts";
+import { inOrder, leftOf, ofTitle, type Aura } from "../game/auras.ts";
 import type { Dict } from "../game/battle.ts";
 import { costOf, numberOf } from "../game/hero.ts";
 import { isOn } from "../game/options.ts";
@@ -123,7 +123,7 @@ export function showPortraits(ui: HTMLElement, session: Session, portrait: strin
   let turn = 0;
   const drawAuras = async (): Promise<void> => {
     const now = ++turn;
-    const all = await Promise.all([...session.auras.values()].filter((aura) => lasts(aura, Date.now())).map(async (aura) => ({ aura, row: await stateRow(aura.state) })));
+    const all = await Promise.all(inOrder(session.auras.values(), Date.now()).map(async (aura) => ({ aura, row: await stateRow(aura.state) })));
     if (now !== turn) return;
     const top = auras.scrollTop;
     auras.replaceChildren(...all.map(({ aura, row }) => {

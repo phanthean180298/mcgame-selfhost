@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { AURA_CHANGES, lasts, leftOf, ofTitle } from "../src/game/auras.ts";
+import { AURA_CHANGES, inOrder, lasts, leftOf, ofTitle } from "../src/game/auras.ts";
 import { keep, saidOf, whisperIn, whisperOf } from "../src/game/chat.ts";
 import { netState } from "../src/game/net.ts";
 import { talentsOf } from "../src/game/pets.ts";
@@ -38,6 +38,10 @@ test("the worn title is state 0 and comes and goes with the title", () => {
   expect(AURA_CHANGES.delBuff!(worn, 0).size).toBe(0);
   expect(AURA_CHANGES.upLongBuff!(new Map(), null).size).toBe(0);
   expect(lasts({ id: 2_100_000_152, state: 2105, until: 5 }, 6)).toBe(false);
+});
+test("medicine and books stand before the states of titles, and what has ended is left out", () => {
+  const all = [{ id: 0, state: 546 }, { id: 7, state: 40, fights: 3 }, { id: 9, state: 41, until: 1 }, { id: 2_100_000_152, state: 2105 }, { id: 2_000_000_000, state: 2730 }];
+  expect(inOrder(all, 5).map(({ id }) => id)).toEqual([7, 2_000_000_000, 0, 2_100_000_152]);
 });
 test("quick places use the settings of the original", () => {
   expect(quickAt({ st3: 52, sid3: 100 }, 3)).toEqual({ kind: "skill", id: 100 });

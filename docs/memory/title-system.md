@@ -29,4 +29,4 @@ Two RPC handlers (`SetTitle`, `SetActTitle`) live in `internal/presentation/rtmp
 
 - Theo `LongBuffCanvas.as`: danh hiệu đang đeo là một biểu tượng mang số 0 ("Duy trì: Vĩnh viễn"); mỗi danh hiệu có hạn là một biểu tượng riêng kèm thời gian còn lại. Bản gốc không gộp thành một danh sách.
 - Máy chủ (`internal/application/title/icons.go`) dựng từ danh hiệu đang có, không lưu trong `player.character_buffs`. Biểu tượng có hạn mang số 2 100 000 000 + số danh hiệu. Gửi lúc vào game (`initLongBuff`), khi đeo hoặc tháo (`upLongBuff`, `delBuff` 0) và khi vừa nhận danh hiệu có hạn.
-- Khác bản gốc: hàng buff cao tối đa năm dòng rồi cuộn, và bấm vào buff danh hiệu không xóa được, vì buff đi theo danh hiệu.
+- Khác bản gốc: hàng buff hiện tối đa hai dòng (yêu cầu của Phan 29/12), còn lại xem bằng mũi tên hoặc lăn chuột; thuốc, sách và biến hình đứng trước buff danh hiệu, và bấm vào buff danh hiệu không xóa được, vì buff đi theo danh hiệu.

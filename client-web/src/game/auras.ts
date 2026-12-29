@@ -8,6 +8,11 @@ export interface Aura { readonly id: number; readonly state: number; readonly fi
 const TITLES_FROM = 2_100_000_000;
 export const ofTitle = ({ id }: Aura): boolean => id === 0 || id > TITLES_FROM;
 export const lasts = ({ until }: Aura, now: number): boolean => until === undefined || until > now;
+/** What wears off soon stands first, the states of titles after it, so that a long list of titles hides no medicine or book. */
+export const inOrder = (all: Iterable<Aura>, now: number): readonly Aura[] => {
+  const left = [...all].filter((aura) => lasts(aura, now));
+  return [...left.filter((aura) => !ofTitle(aura)), ...left.filter(ofTitle)];
+};
 export type Auras = ReadonlyMap<number, Aura>;
 const auraOf = (value: Value): Aura => {
   const about = dict(value);
