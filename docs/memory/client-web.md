@@ -552,6 +552,12 @@ Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đ
 
 - `game/petSuit.ts` đếm các món cùng bộ trên cùng một pet, như `getPetEquSuitNum` của bản gốc và `petSuitBonuses` của máy chủ. Dòng đủ món hiện số thật theo màu của món kém nhất cần đến (lam nửa, tím đủ, cam gấp đôi). Dòng chưa đủ thì xám và hiện khoảng. Trước đó dòng nào cũng xám, chỉ là lỗi hiển thị.
 
+## Link vật phẩm và pet trong chat (29/12/2026)
+
+- Shift + bấm món đồ gửi `[@EQ|số món|tên|màu|0|0]` (đồ thường là `IT`), pet là `PET`, đúng dạng của bản gốc. Máy chủ điền lại tên đầy đủ và màu. Hàng chưa ai sở hữu (cửa hàng) vẫn gửi theo mẫu (`EQT`, `ITT`).
+- Rê chuột lên tên thì hiện hộp của đúng món đó. Đồ của người khác hỏi máy chủ bằng `gdc` (`game/namedInChat.ts`).
+- Tên có thể chứa một cặp ngoặc vuông, như "Lôi Lân Ảnh [Tiến Hóa]". Mẫu đọc link ở `chatLinks.ts` và `chatfmt/links.go` phải giống nhau.
+
 ## Costumes on the figure (29 Dec 2026)
 
 - A player's look is `dressResCode` when it is above 0, else `resCode` (`someone` in `game/session.ts`), as in the original. Costumes and changed figures are not dyed; `dye` keeps the colour for the class figure (`dyeOn`).

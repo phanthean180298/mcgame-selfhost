@@ -19,6 +19,18 @@ test("pets go out with their number and their colour, and two of one name stay t
   expect(sent).toBe("[@PET|57|Tuyết Hồ|3|0|0] đổi [@PET|60|Tuyết Hồ|4|0|0]");
   expect(partsOf(sent)).toEqual([one, " đổi ", other]);
 });
+test("a name keeps square brackets of its own", () => {
+  const pet: ChatLink = { pet: 57, rank: 4, name: "Lôi Lân Ảnh [Tiến Hóa]" };
+  const sent = withCodes("[Lôi Lân Ảnh [Tiến Hóa]] đây", [pet]);
+  expect(sent).toBe("[@PET|57|Lôi Lân Ảnh [Tiến Hóa]|4|0|0] đây");
+  expect(partsOf(sent)).toEqual([pet, " đây"]);
+  expect(partsOf(codesIn('<font color="#FFFF00"><a href="event:L_PET|57|Lôi Lân Ảnh [Tiến Hóa]">[Lôi Lân Ảnh [Tiến Hóa]]</a></font> đây'))).toEqual([pet, " đây"]);
+  expect(partsOf("[@ITT|9|Tạp Thảo [test]]")).toEqual([{ equipment: false, template: 9, name: "Tạp Thảo [test]" }]);
+});
+test("a thing of somebody goes out with its own number, and comes in under its full name", () => {
+  expect(withCodes("[Giáp Thánh Hi]", [{ thing: 2831, equipment: true, rank: 4, name: "Giáp Thánh Hi" }])).toBe("[@EQ|2831|Giáp Thánh Hi|4|0|0]");
+  expect(partsOf(codesIn('<font color="#FFFF00"><a href="event:L_EQ|2831|Trác Việt Giáp Thánh Hi">[Trác Việt Giáp Thánh Hi]</a></font>'))).toEqual([{ thing: 2831, equipment: true, rank: 4, name: "Trác Việt Giáp Thánh Hi" }]);
+});
 test("achievements go out in the form of the original and come in again", () => {
   const deed: ChatLink = { achievement: 12, name: "Tân thủ" };
   expect(withCodes("xem [Tân thủ]", [deed])).toBe("xem [@ACH|12|Tân thủ|8|0|0]");

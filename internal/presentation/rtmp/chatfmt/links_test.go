@@ -55,6 +55,14 @@ func TestFormatLink_ReturnsEmptyForInvalidInput(t *testing.T) {
 	}
 }
 
+func TestExpandTokens_KeepsBracketsInsideNames(t *testing.T) {
+	got := ExpandTokens(`[@PET|57|Lôi Lân Ảnh [Tiến Hóa]|4|0|0] và [@ITT|9|Tạp Thảo [test]]`)
+	want := `<font color="#FFFF00"><a href="event:L_PET|57|Lôi Lân Ảnh [Tiến Hóa]">[Lôi Lân Ảnh [Tiến Hóa]]</a></font> và <font color="#FFFFFF"><a href="event:L_ITT|9|Tạp Thảo [test]">[Tạp Thảo [test]]</a></font>`
+	if got != want {
+		t.Fatalf("ExpandTokens() = %q, want %q", got, want)
+	}
+}
+
 func TestExpandTokens_ReplacesTokenizedLinks(t *testing.T) {
 	got := ExpandTokens(`Đi đến [@N|2549|Sứ Giả Thủ Hộ Jery|0|0|0] ngay`)
 	want := `Đi đến <font color="#FFCC00"><a href="event:L_N|2549|Sứ Giả Thủ Hộ Jery">[Sứ Giả Thủ Hộ Jery]</a></font> ngay`

@@ -2,7 +2,7 @@
 import "./chatBox.css";
 import { FACES, type Line, type OpenRoom, type Room } from "../game/chat.ts";
 import { partsOf, shownAs, withCodes, type ChatLink } from "../game/chatLinks.ts";
-import { idOf } from "../game/pets.ts";
+import { petNamed, thingNamed } from "../game/namedInChat.ts";
 import type { Session } from "../game/session.ts";
 import { attempt } from "./ask.ts";
 import { achievements } from "./data.ts";
@@ -35,12 +35,16 @@ function tool(className: string, name: string, words: string, act: () => void): 
 }
 
 /** The name of a thing in a line. Its explanation shows under the mouse, or after a long press. */
-function linked(link: ChatLink, pets: Session["pets"]): HTMLElement {
+function linked(link: ChatLink, session: Session): HTMLElement {
   if ("pet" in link) {
     const name = make("span", "chat-link", shownAs(link));
     name.dataset.quality = QUALITIES[link.rank] ?? "common";
-    const own = [...pets.values()].find((pet) => idOf(pet) === link.pet);
-    return own ? hint(name, () => petTip(own)) : name;
+    return hint(name, async () => { const pet = await petNamed(session, link.pet); return pet && petTip(pet); });
+  }
+  if ("thing" in link) {
+    const name = make("span", "chat-link", shownAs(link));
+    name.dataset.quality = QUALITIES[link.rank] ?? "common";
+    return hint(name, async () => { const thing = await thingNamed(session, link); return thing && (await see(thing)).item.tip?.(); });
   }
   if ("achievement" in link) {
     const name = make("span", "chat-link", shownAs(link));
@@ -49,7 +53,10 @@ function linked(link: ChatLink, pets: Session["pets"]): HTMLElement {
     return hint(name, async () => { const one = await deed; return one && deedTip(one); });
   }
   const thing = { id: 0, equipment: link.equipment, template: link.template, place: 0, count: 1, color: 0, stars: 0, prefix: 0, bound: false, bonuses: [] };
-  return hint(make("span", "chat-link", shownAs(link)), async () => (await see(thing)).item.tip?.());
+  const name = make("span", "chat-link", shownAs(link));
+  const seen = see(thing);
+  seen.then(({ item }) => { name.dataset.quality = item.quality; }).catch((error: unknown) => console.warn("The colour of a thing could not be read.", error));
+  return hint(name, async () => (await seen).item.tip?.());
 }
 /** Answers with a way to start a talk with one person. */
 export function showChat(ui: HTMLElement, session: Session, tell: (words: string) => void): (name: string) => void {
@@ -67,7 +74,7 @@ export function showChat(ui: HTMLElement, session: Session, tell: (words: string
     const atEnd = lines.scrollHeight - lines.scrollTop - lines.clientHeight < NEAR_END;
     const from = cleared ? session.said.indexOf(cleared) + 1 : 0;
     lines.replaceChildren(...session.said.slice(from).filter((line) => shown === "all" || line.room === shown).map(({ room: channel, who, words, thing }) => {
-      const line = make("p", "", make("b", "", `[${SIGNS[channel] ?? NAMES.get(channel)}] `), ...(who ? [make("strong", "", `${who}: `)] : []), ...partsOf(words).flatMap((part) => (typeof part === "string" ? withFaces(part) : [linked(part, session.pets)])));
+      const line = make("p", "", make("b", "", `[${SIGNS[channel] ?? NAMES.get(channel)}] `), ...(who ? [make("strong", "", `${who}: `)] : []), ...partsOf(words).flatMap((part) => (typeof part === "string" ? withFaces(part) : [linked(part, session)])));
       line.dataset.room = channel;
       if (thing) {
         const name = make("span", "chat-thing", thing.name);

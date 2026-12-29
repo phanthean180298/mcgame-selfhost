@@ -1,14 +1,19 @@
-/** Things, pets and achievements named in the chat. A message carries them as "[@ITT|2003|Sách Phi Hành]", "[@PET|57|Tuyết Hồ|3|0|0]" or "[@ACH|12|Tân thủ|8|0|0]", the forms of the original, so players of both clients see them. */
+/** Things, pets and achievements named in the chat. A message carries them as "[@ITT|2003|Sách Phi Hành]", "[@PET|57|Tuyết Hồ|3|0|0]" "[@EQ|2831|Giáp Thánh Hi|4|0|0]" or "[@ACH|12|Tân thủ|8|0|0]", the forms of the original, so players of both clients see them. */
 export type ChatLink =
+  /** One thing of somebody, by its own number. */
+  | { readonly thing: number; readonly equipment: boolean; readonly rank: number; readonly name: string }
   | { readonly equipment: boolean; readonly template: number; readonly name: string }
   | { readonly pet: number; readonly rank: number; readonly name: string }
   | { readonly achievement: number; readonly name: string };
-const LINK = /\[@(\w{1,8})\|(\d+)\|([^|\]]+)(?:\|(\d+))?[^\]]*\]/g;
+/** A name may have square brackets of its own, as in Lôi Lân Ảnh [Tiến Hóa]. */
+const LINK = /\[@(\w{1,8})\|(\d+)\|((?:[^|[\]]|\[[^|[\]]*\])+)(?:\|(\d+))?[^\]]*\]/g;
 const KINDS: Readonly<Record<string, boolean>> = { ITT: false, EQT: true };
+const OWNED: Readonly<Record<string, boolean>> = { IT: false, EQ: true };
 
 export const shownAs = ({ name }: ChatLink): string => `[${name}]`;
 function codeOf(link: ChatLink): string {
   if ("pet" in link) return `[@PET|${link.pet}|${link.name}|${link.rank}|0|0]`;
+  if ("thing" in link) return `[@${link.equipment ? "EQ" : "IT"}|${link.thing}|${link.name}|${link.rank}|0|0]`;
   if ("achievement" in link) return `[@ACH|${link.achievement}|${link.name}|8|0|0]`;
   return `[@${link.equipment ? "EQT" : "ITT"}|${link.template}|${link.name}]`;
 }
@@ -28,6 +33,8 @@ export function withCodes(words: string, links: readonly ChatLink[]): string {
 function linkOf(kind: string, id: number, name: string, rank: number): ChatLink | undefined {
   if (kind === "PET") return { pet: id, rank, name };
   if (kind === "ACH") return { achievement: id, name };
+  const owned = OWNED[kind];
+  if (owned !== undefined) return { thing: id, equipment: owned, rank, name };
   const equipment = KINDS[kind];
   return equipment === undefined ? undefined : { equipment, template: id, name };
 }

@@ -1,4 +1,5 @@
 // Open-sourced by BaoLT
+// A name may hold one pair of square brackets of its own, such as "Lôi Lân Ảnh [Tiến Hóa]".
 
 package chatfmt
 
@@ -10,7 +11,7 @@ import (
 	"strings"
 )
 
-var chatLinkTokenPattern = regexp.MustCompile(`\[@([A-Z]+)\|(-?\d+)\|([^|\]]+)(?:\|(-?\d+))?(?:\|(-?\d+))?(?:\|(-?\d+))?\]`)
+var chatLinkTokenPattern = regexp.MustCompile(`\[@([A-Z]+)\|(-?\d+)\|((?:[^|\[\]]|\[[^|\[\]]*\])+)(?:\|(-?\d+))?(?:\|(-?\d+))?(?:\|(-?\d+))?\]`)
 
 type LinkType string
 
