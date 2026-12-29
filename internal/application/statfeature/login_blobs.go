@@ -85,15 +85,20 @@ func buildSoulBagJSON(progression *domainfeature.CharacterProgression) (string, 
 	return string(b), soulExp, chip, sid
 }
 
+const emptyPRSInfo = `{"tid":"1","actArr":{},"actLimitObj":{},"useSid":0,"chipBag":{},"excBag":{},"isShow":0}`
+
 func buildPRSInfoJSON(state map[string]interface{}) string {
 	if len(state) == 0 {
-		return `{"tid":"0","actArr":{},"actLimitObj":{},"useSid":0,"chipBag":{},"excBag":{},"isShow":0}`
+		return emptyPRSInfo
 	}
-	tid := "0"
+	tid := "1"
 	if v, ok := stringValue(state["tid"]); ok {
 		tid = v
 	} else if v, ok := intValue(state["tid"]); ok {
 		tid = strconv.Itoa(v)
+	}
+	if tid == "0" {
+		tid = "1"
 	}
 
 	actArr := cloneMap(stateValueAsMap(state, "actArr"))
@@ -120,7 +125,7 @@ func buildPRSInfoJSON(state map[string]interface{}) string {
 	}
 	b, err := json.Marshal(obj)
 	if err != nil {
-		return `{"tid":"0","actArr":{},"actLimitObj":{},"useSid":0,"chipBag":{},"excBag":{},"isShow":0}`
+		return emptyPRSInfo
 	}
 	return string(b)
 }

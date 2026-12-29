@@ -103,7 +103,8 @@ func newTestService(t *testing.T, char *domainchar.Character) (*Service, *fakeCh
 	}
 	load(models.TablePrsTree,
 		`{"id":1,"cost_stone":100,"next_id":2,"level":1}`,
-		`{"id":2,"cost_stone":200,"next_id":3,"level":2}`)
+		`{"id":2,"cost_stone":200,"next_id":3,"level":2}`,
+		`{"id":3,"cost_stone":0,"next_id":0,"level":3}`)
 	load(models.TablePrsChip,
 		`{"id":5001,"cost_crystal":50,"show_id":8001}`,
 		`{"id":5002,"cost_crystal":80,"show_id":8002}`)
@@ -174,22 +175,30 @@ func TestAddSoulTreeLvl_ProgressesAndCaps(t *testing.T) {
 	if err != nil {
 		t.Fatalf("AddSoulTreeLvl 1: %v", err)
 	}
-	if data["tid"] != "1" {
-		t.Fatalf("tid = %v, want \"1\"", data["tid"])
+	if data["tid"] != "2" {
+		t.Fatalf("tid = %v, want \"2\"", data["tid"])
 	}
 	if charRepo.chars[1].RealSoulStone != 900 {
-		t.Fatalf("stone after lvl1 = %d, want 900 (1000-100)", charRepo.chars[1].RealSoulStone)
+		t.Fatalf("stone after leaving row 1 = %d, want 900 (1000-100)", charRepo.chars[1].RealSoulStone)
 	}
 
 	if _, err := svc.AddSoulTreeLvl(ctx, 1); err != nil {
 		t.Fatalf("AddSoulTreeLvl 2: %v", err)
 	}
 	if charRepo.chars[1].RealSoulStone != 700 {
-		t.Fatalf("stone after lvl2 = %d, want 700 (900-200)", charRepo.chars[1].RealSoulStone)
+		t.Fatalf("stone after leaving row 2 = %d, want 700 (900-200)", charRepo.chars[1].RealSoulStone)
 	}
 
 	if _, err := svc.AddSoulTreeLvl(ctx, 1); !errors.Is(err, ErrMaxTree) {
 		t.Fatalf("past max tree: want ErrMaxTree, got %v", err)
+	}
+}
+
+func TestStateFromMap_TreeStartsAtRowOne(t *testing.T) {
+	for _, raw := range []map[string]interface{}{nil, {"tid": "0"}, {"tid": 0}, {"tid": "x"}} {
+		if got := stateFromMap(raw).Tid; got != "1" {
+			t.Errorf("stateFromMap(%v).Tid = %q, want \"1\"", raw, got)
+		}
 	}
 }
 

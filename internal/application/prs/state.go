@@ -33,7 +33,7 @@ import (
 
 const (
 	excBagSlots = 3
-	defaultTid  = "0"
+	defaultTid  = "1"
 )
 
 type ChipSlot struct {
@@ -73,6 +73,9 @@ func stateFromMap(raw map[string]interface{}) *State {
 		state.Tid = v
 	} else if n, ok := intFrom(raw["tid"]); ok {
 		state.Tid = strconv.Itoa(n)
+	}
+	if n, err := strconv.Atoi(state.Tid); err != nil || n < 1 {
+		state.Tid = defaultTid
 	}
 	if m, ok := raw["actArr"].(map[string]interface{}); ok {
 		for key, val := range m {

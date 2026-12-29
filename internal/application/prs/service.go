@@ -12,9 +12,9 @@
 // item via the ItemConsumer interface (nil-guarded, wired at startup via SetItemConsumer).
 //
 // Currency deductions use char.DeductCurrency + charRepo.Update (no separate currency
-// push, matching soul/mount/stoneseal). The soul-tree cost model assumes sequential
-// node ids (tid = level); if TBL_PRS_TREE uses a NextID chain switch to
-// GetPrsTree(currentTid).NextID. Calibrate against the live-log.
+// push, matching soul/mount/stoneseal). A soul tree starts at row 1 of TBL_PRS_TREE,
+// which gives nothing. A row holds the price of leaving it, as the client shows it:
+// row 1 costs 230 and row 50, the last one, costs 0.
 package prs
 
 import (
@@ -159,8 +159,8 @@ func (s *Service) AddSoulTreeLvl(ctx context.Context, charID int64) (map[string]
 	}
 	currentTid, _ := strconv.Atoi(state.Tid)
 	nextTid := currentTid + 1
-	tpl := s.gameData.GetPrsTree(nextTid)
-	if tpl == nil {
+	current := s.gameData.GetPrsTree(currentTid)
+	if current == nil || s.gameData.GetPrsTree(nextTid) == nil {
 		return nil, ErrMaxTree
 	}
 
@@ -168,7 +168,7 @@ func (s *Service) AddSoulTreeLvl(ctx context.Context, charID int64) (map[string]
 	if err != nil {
 		return nil, err
 	}
-	if err := char.DeductCurrency(domainchar.CurrencyRealSoulStone, int(tpl.CostStone)); err != nil {
+	if err := char.DeductCurrency(domainchar.CurrencyRealSoulStone, int(current.CostStone)); err != nil {
 		return nil, ErrInsufficientStone
 	}
 	if err := s.charRepo.Update(ctx, char); err != nil {
