@@ -1,6 +1,6 @@
 /** Things named in the chat go out and come in as in the original. */
 import { expect, test } from "vitest";
-import { partsOf, withCodes, type ChatLink } from "../src/game/chatLinks.ts";
+import { codesIn, partsOf, withCodes, type ChatLink } from "../src/game/chatLinks.ts";
 
 const book: ChatLink = { equipment: false, template: 2003, name: "Sách Phi Hành" };
 test("names become codes when sent and things again when read", () => {
@@ -12,4 +12,18 @@ test("codes of the original with colour are read, other kinds stay as names", ()
   expect(partsOf("[@EQT|15|Kiếm|8|0|0]")).toEqual([{ equipment: true, template: 15, name: "Kiếm" }]);
   expect(partsOf("tới [@MA|3|Xuất Vân] nhé")).toEqual(["tới ", "[Xuất Vân]", " nhé"]);
   expect(partsOf("[xin chào]")).toEqual(["[xin chào]"]);
+});
+test("pets go out with their number and their colour, and two of one name stay two", () => {
+  const [one, other]: readonly ChatLink[] = [{ pet: 57, rank: 3, name: "Tuyết Hồ" }, { pet: 60, rank: 4, name: "Tuyết Hồ" }];
+  const sent = withCodes("[Tuyết Hồ] đổi [Tuyết Hồ]", [one!, other!]);
+  expect(sent).toBe("[@PET|57|Tuyết Hồ|3|0|0] đổi [@PET|60|Tuyết Hồ|4|0|0]");
+  expect(partsOf(sent)).toEqual([one, " đổi ", other]);
+});
+test("a name that was wiped out of the bar is not sent", () => {
+  expect(withCodes("chào", [book])).toBe("chào");
+});
+test("what the server sends on becomes things again", () => {
+  const sent = 'bán <font color="#FFFF00"><a href="event:L_PET|57|Tuyết Hồ">[Tuyết Hồ]</a></font> và <a href="event:L_ITT|2003|Sách &#39;Phi&#39;">[Sách &#39;Phi&#39;]</a>';
+  expect(partsOf(codesIn(sent))).toEqual(["bán ", { pet: 57, rank: 4, name: "Tuyết Hồ" }, " và ", { equipment: false, template: 2003, name: "Sách 'Phi'" }]);
+  expect(partsOf(codesIn('<font color="#33FF66"><a href="event:L_MA|3|Xuất Vân">[Xuất Vân]</a></font>'))).toEqual(["[Xuất Vân]"]);
 });

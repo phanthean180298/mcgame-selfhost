@@ -1,6 +1,7 @@
 // Open-sourced by BaoLT
 
 // Signature set bonus calculation determines makerActive and qualityType from equipped items.
+// A whole set is the twelve pieces from the helmet to the shoes, as the bags of the original that hold one set say.
 package item
 
 import (
@@ -10,7 +11,7 @@ import (
 	domainitem "mcgame-server/internal/domain/item"
 )
 
-const makerSetRequiredSlots = int(domainitem.EquipSlotMax)
+const makerSetRequiredSlots = 12
 
 type MakerSetResult struct {
 	Active      bool

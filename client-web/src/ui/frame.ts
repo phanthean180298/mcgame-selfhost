@@ -1,6 +1,8 @@
 /** The shared pieces of every panel. Their look is in frame.css. */
+import type { ChatLink } from "../game/chatLinks.ts";
 import { make } from "./dom.ts";
 import { hint, type Tell } from "./hover.ts";
+import { namesInChat } from "./nameInChat.ts";
 import sheet from "./icons.json";
 import sheetPicture from "./icons.webp";
 
@@ -9,7 +11,7 @@ const worded: ReadonlySet<string> = new Set(sheet.worded);
 
 export type ButtonKind = "plain" | "main" | "pay";
 export type Quality = "common" | "green" | "blue" | "purple" | "orange" | "red";
-export interface Item { readonly name: string; readonly picture: string; readonly quality: Quality; /** The rim of its place, when that is not the colour of the name. */ readonly rim?: Quality; readonly count: number; readonly tip?: Tell }
+export interface Item { readonly name: string; readonly picture: string; readonly quality: Quality; /** The rim of its place, when that is not the colour of the name. */ readonly rim?: Quality; readonly count: number; readonly tip?: Tell; /** How Shift and a press name it in the chat. */ readonly link?: ChatLink }
 export interface Tab { readonly name: string; readonly body: HTMLElement; readonly shown?: () => void }
 
 export function button(words: string, kind: ButtonKind, press: () => void): HTMLButtonElement {
@@ -88,6 +90,7 @@ export function slot(item: Item | "locked" | undefined, press?: (event: MouseEve
     element.ariaLabel = item.count > 1 ? `${item.name}, ${item.count} cái` : item.name;
     element.append(picture, ...(item.count > 1 ? [make("b", "", String(item.count))] : []));
   }
+  if (typeof item === "object" && item.link) namesInChat(element, item.link);
   if (press) element.addEventListener("click", press);
   if (typeof item === "object" && item.tip) hint(element, item.tip);
   return element;

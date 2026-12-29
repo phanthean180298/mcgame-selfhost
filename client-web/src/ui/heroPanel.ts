@@ -18,6 +18,7 @@ import { MountPanel } from "./mountPanel.ts";
 import { at, dropWindow, originalWindow, showWindow, tick, tipOf } from "./original.ts";
 import { details, fightNumbers, line, nowAndMost, Points, type PointPlaces } from "./points.ts";
 import { see, type Seen } from "./itemView.ts";
+import { setWords } from "./setWords.ts";
 import { StarPage } from "./starPage.ts";
 
 type Spot = readonly [place: number, name: string, x: number, y: number];
@@ -44,6 +45,7 @@ export class HeroPanel {
   private readonly artifacts = make("div", "hero-page worn-at");
   private readonly who = make("div", "hero-page");
   private readonly numbers = make("div");
+  private readonly sets = make("div");
   private readonly figure = new Figure(80, 175);
   private readonly points: Points;
   private readonly stars: StarPage;
@@ -114,6 +116,7 @@ export class HeroPanel {
     const { self } = this.session;
     this.numbers.replaceChildren(...line("HP", nowAndMost(self, "currentHp", "finalHp"), [LEFT, TOP + 8], [LEFT + 37, 104]), ...line("MP", nowAndMost(self, "currentMp", "finalMp"), [LEFT, TOP + 30], [LEFT + 37, 104]),
       ...fightNumbers(self, LEFT + 158, RIGHT_ROWS, [LEFT + 222, 46], true));
+    this.sets.replaceChildren(...setWords(self, [46, 13], [163, 13]));
     this.points.draw(self);
   }
   private tellWho(): void {
@@ -163,7 +166,7 @@ export class HeroPanel {
     const turn = ++this.turn;
     const seen = new Map((await Promise.all([...lying(this.session.things, Places.worn).values()].map(see))).map((one) => [one.thing.place, one]));
     if (turn !== this.turn || !this.box) return;
-    this.worn.replaceChildren(at(this.figure.view, 101, 14), ...WORN.map((spot) => this.place(spot, seen)), ...HIDDEN.map(([key, words, x]) => this.hider(key, words, x)), this.opener("Tủ đồ", 92, 42, () => this.wardrobe.toggle()), this.opener("Hồn Khí", 137, 52, () => this.decorate.toggle()));
+    this.worn.replaceChildren(at(this.figure.view, 101, 14), this.sets, ...WORN.map((spot) => this.place(spot, seen)), ...HIDDEN.map(([key, words, x]) => this.hider(key, words, x)), this.opener("Tủ đồ", 92, 42, () => this.wardrobe.toggle()), this.opener("Hồn Khí", 137, 52, () => this.decorate.toggle()));
     this.artifacts.replaceChildren(...ARTIFACTS.map((spot) => this.place(spot, seen)));
   }
   private place([place, name, x, y]: Spot, seen: ReadonlyMap<number, Seen>): HTMLElement {

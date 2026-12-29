@@ -40,7 +40,7 @@ export async function see(thing: Owned): Promise<Seen> {
   const quality = QUALITIES[color] ?? "common";
   const rim = hasRim(thing, row[7]) ? quality : "common";
   const picture = row[1] && `/art/icons/${row[1]}`;
-  return { thing, row, item: { name, picture, quality, rim, count: thing.count, tip: () => thingTip(thing, row, { name, picture, quality }) } };
+  return { thing, row, item: { name, picture, quality, rim, count: thing.count, link: { equipment: thing.equipment, template: thing.template, name: row[0] }, tip: () => thingTip(thing, row, { name, picture, quality }) } };
 }
 export const bonusWords = ([prop, amount]: Bonus): string => `${BONUSES[prop] ?? `Thuộc tính ${prop}`} +${number.format(amount)}${PERCENT.has(prop) ? "%" : ""}`;
 /** The box of the original, with buttons for what can be done in this window. */

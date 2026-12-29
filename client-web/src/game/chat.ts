@@ -1,4 +1,5 @@
 /** Lines of the chat box, and which channel shows them. */
+import { codesIn } from "./chatLinks.ts";
 import type { Value } from "../net/channel.ts";
 import { dict } from "./battle.ts";
 import { plain } from "./talk.ts";
@@ -21,11 +22,11 @@ export const faceIn = (words: string): string | undefined => words.match(/\/[a-z
 export function saidOf(value: Value): Line {
   const { name, channelId, msg } = dict(value);
   const room = (Object.entries(ROOMS).find(([, number]) => number === Number(channelId))?.[0] ?? "world") as Room;
-  return { room, who: String(name ?? ""), words: plain(msg) };
+  return { room, who: String(name ?? ""), words: plain(codesIn(String(msg ?? ""))) };
 }
 export function whisperOf(value: Value, me: string): Line {
   const { text, sourceId, sourceName, targetName } = dict(value);
-  return { room: "whisper", who: String(sourceId) === me ? `Bạn nói với ${String(targetName ?? "")}` : `${String(sourceName ?? "")} nói với bạn`, words: plain(text) };
+  return { room: "whisper", who: String(sourceId) === me ? `Bạn nói với ${String(targetName ?? "")}` : `${String(sourceName ?? "")} nói với bạn`, words: plain(codesIn(String(text ?? ""))) };
 }
 /** Things that come into the bag stand among the personal notes. */
 export function gotOf(value: Value | undefined): Line | undefined {

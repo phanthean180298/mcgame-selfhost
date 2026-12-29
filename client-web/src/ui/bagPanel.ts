@@ -10,7 +10,7 @@ import { attempt } from "./ask.ts";
 import { BagDeeds } from "./bagDeeds.ts";
 import { openPage } from "./bagPages.ts";
 import { armTool, dragged, letGo, liftToSplit, pressed, takesDrops } from "./carry.ts";
-import { itemRow, number, sales } from "./data.ts";
+import { number, sales } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { choose, type BagChoice } from "./forFight.ts";
 import { slot, tabs } from "./frame.ts";
@@ -18,6 +18,7 @@ import { hint } from "./hover.ts";
 import { GiftPick } from "./giftPick.ts";
 import { petTip } from "./tips.ts";
 import { QUALITIES, see, type Seen } from "./itemView.ts";
+import { petLink } from "./nameInChat.ts";
 import { at, dropWindow, originalWindow, showWindow, tick } from "./original.ts";
 import { tabStrip } from "./tabStrip.ts";
 import dropHand from "./original/drop.webp";
@@ -192,7 +193,6 @@ export class BagPanel {
     if (this.choice) return this.choice.of === "things" ? choose(this.choice, thing, this.tell) : this.tell("Hãy chọn một pet ở phần dưới.");
     const { tool } = this;
     if (tool) { letGo(); event.stopPropagation(); return this.work(tool, thing, item.picture); }
-    if (event.shiftKey) return this.nameInChat(thing);
     pressed({ place: thing.place, picture: item.picture }, () => this.useNow(thing, event));
   }
   /** Two quick presses or the right button: a window that takes things gets it, a shop buys it, else it is used, with Ctrl on the pet. */
@@ -201,10 +201,6 @@ export class BagPanel {
     if (this.session.onTwice) return this.session.onTwice(thing);
     if (this.selling && this.paid) return this.deeds.sell(thing, this.paidFor(thing), withKey);
     if (withKey) this.deeds.useOnPet(thing); else this.deeds.use(thing);
-  }
-  /** Shift names the thing in the writing bar of the chat, which listens for this. */
-  private nameInChat({ equipment, template }: Owned): void {
-    itemRow(equipment, template).then((row) => { if (row) document.dispatchEvent(new CustomEvent("chat-link", { detail: { equipment, template, name: row[0] } })); }).catch((error: unknown) => this.tell(wordsOf(error)));
   }
 
   private makePetHeads(): void {
@@ -227,7 +223,7 @@ export class BagPanel {
     this.petPlaces.replaceChildren(...Array.from({ length: PET_PLACES }, (_, index) => {
       const pet = all[first + index];
       if (!pet) return slot(first + index < open ? undefined : "locked");
-      const place = slot({ name: nameOf(pet), picture: portraitOf(String(looksOf(pet).iconCode ?? "")) ?? "", quality: QUALITIES[shownRank(pet)]!, count: 1 }, () => {
+      const place = slot({ name: nameOf(pet), picture: portraitOf(String(looksOf(pet).iconCode ?? "")) ?? "", quality: QUALITIES[shownRank(pet)]!, count: 1, link: petLink(pet) }, () => {
         if (this.choice) return this.choice.of === "pets" ? choose(this.choice, pet, this.tell) : this.tell("Hãy chọn một vật phẩm ở phần trên.");
       });
       place.classList.add("pet");

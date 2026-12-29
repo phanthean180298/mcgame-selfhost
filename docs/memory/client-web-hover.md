@@ -23,3 +23,4 @@ Phan asked for the box and the handling of the original. Rules read from `Slot.a
 - In the chest two presses move a thing over. On the character two presses take it off, and a thing of the bag put on any worn place is worn.
 - Tips higher than the screen are made smaller.
 - Differs from the original: a pet in the bag has no action (as there), and the words for pet-only things also say how to use them.
+- Shift and a press names a thing or a pet in the chat (`src/ui/nameInChat.ts`, called by `slot()` for every place whose `Item` has a `link`). It works on mouse down, as `Slot.as` does; on click it was lost whenever the hand moved, because a drag began. The server sends the codes on as Flash event links, `codesIn` in `src/game/chatLinks.ts` turns them back. A pet of somebody else shows only its name and colour: the server tells pet details to the owner alone.

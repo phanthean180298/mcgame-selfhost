@@ -40,7 +40,7 @@ Instance-only property (`Properties["element"]`, 0-6). Randomly assigned during 
 
 Research: `docs/research/2026-04-01_04_MAKER_SET_BONUS_RESEARCH.md`
 
-When all 11 combat slots (0-10) have matching `maker` (signature name) and meet quality thresholds, character gets HP/Attack/MagicAttack percentage bonuses. Server computes `makerActive` (bool) and `qualityType` (int: 10/11/15/16/20) dynamically via `CalculateMakerSet()` in `internal/application/item/maker_set.go`. Bonuses applied through `AggregateEquipmentStats` as percentage bonuses. Client reads from `player.property` and displays in Character Panel.
+When all 12 worn pieces (slots 0-11, helmet to shoes; the shoes were left out until 29 Dec 2026) have matching `maker` (signature name) and meet quality thresholds, character gets HP/Attack/MagicAttack percentage bonuses. Server computes `makerActive` (bool) and `qualityType` (int: 10/11/15/16/20) dynamically via `CalculateMakerSet()` in `internal/application/item/maker_set.go`. Bonuses applied through `AggregateEquipmentStats` as percentage bonuses. Client reads from `player.property` and displays in Character Panel; client-web writes it with the 8 to 10 star set over the figure (`src/game/setBonus.ts`, `src/ui/setWords.ts`), for other players too. A set without one common signature gives nothing, as in the original; gear from bags has none, so it is signed in the workshop (Chữ ký) first.
 
 ## Enhancement Subsystems
 
