@@ -10,6 +10,7 @@ const DELAY = 180;
 const LONG_PRESS = 450;
 /** A finger that moves farther scrolls. */
 const STILL = 10;
+const ROOM = 8;
 const CHECK = 300;
 const NAME = "hover-tip";
 
@@ -61,7 +62,10 @@ export function watchHover(): void {
       tip.replaceChildren(words);
       tip.hidden = false;
       element.setAttribute("aria-describedby", NAME);
-      const { left, top } = spotFor({ x, y }, { width: tip.offsetWidth, height: tip.offsetHeight }, { width: innerWidth, height: innerHeight }, touch);
+      /** A long tip is made smaller until the screen holds it. */
+      const size = Math.min(1, (innerHeight - ROOM) / tip.offsetHeight);
+      tip.style.scale = String(size);
+      const { left, top } = spotFor({ x, y }, { width: tip.offsetWidth * size, height: tip.offsetHeight * size }, { width: innerWidth, height: innerHeight }, touch);
       tip.style.translate = `${left}px ${top}px`;
       clearInterval(check);
       check = window.setInterval(() => { if (!element.isConnected || !element.checkVisibility()) leave(); }, CHECK);
@@ -79,7 +83,7 @@ export function watchHover(): void {
     const element = targetOf(event.target);
     if (element === current) return;
     enter(element);
-    if (element && event.buttons === 0) wait = window.setTimeout(() => show(element, false), DELAY);
+    if (element && event.buttons === 0 && document.documentElement.dataset.holding !== "thing") wait = window.setTimeout(() => show(element, false), DELAY);
   });
   document.addEventListener("pointermove", (event) => {
     if (event.pointerType === "mouse") { [x, y] = [event.clientX, event.clientY]; return; }

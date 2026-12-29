@@ -4,7 +4,7 @@ import { PREFIXES } from "../game/quality.ts";
 import { itemRow, number, type ItemRow } from "./data.ts";
 import { make } from "./dom.ts";
 import type { Item, Quality } from "./frame.ts";
-import { thingLines, thingTip } from "./tips.ts";
+import { thingBox, thingTip } from "./tips.ts";
 
 export const QUALITIES: readonly Quality[] = ["common", "green", "blue", "purple", "orange", "red"];
 /** Names of the numbers equipment adds. The two in percent have their own numbers. */
@@ -39,14 +39,14 @@ export async function see(thing: Owned): Promise<Seen> {
   const name = `${prefixOf(thing, row)}${row[0]}${level}${thing.stars > 0 ? ` +${thing.stars}` : ""}`;
   const quality = QUALITIES[color] ?? "common";
   const rim = hasRim(thing, row[7]) ? quality : "common";
-  return { thing, row, item: { name, picture: row[1] && `/art/icons/${row[1]}`, quality, rim, count: thing.count, tip: () => thingTip(thing, row, name, quality) } };
+  const picture = row[1] && `/art/icons/${row[1]}`;
+  return { thing, row, item: { name, picture, quality, rim, count: thing.count, tip: () => thingTip(thing, row, { name, picture, quality }) } };
 }
 export const bonusWords = ([prop, amount]: Bonus): string => `${BONUSES[prop] ?? `Thuộc tính ${prop}`} +${number.format(amount)}${PERCENT.has(prop) ? "%" : ""}`;
-/** The explanation, with buttons for what can be done with the item. It says the same as the tip under the mouse; the short form stands until that is read. */
+/** The box of the original, with buttons for what can be done in this window. */
 export function explain({ thing, row, item }: Seen, ...buttons: readonly HTMLElement[]): HTMLElement {
-  const name = make("h3", "", item.name);
-  name.dataset.quality = item.quality;
-  const facts = make("div", "facts", ...thing.bonuses.map((one) => make("p", "", bonusWords(one))), ...(row[2] ? [make("p", "soft", flowing(row[2]))] : []));
-  thingLines(thing, row).then((lines) => { if (lines.length > 0) facts.replaceChildren(...lines); }).catch((error: unknown) => console.warn("The facts of an item could not be read.", error));
-  return make("section", "well about-item", name, facts, ...(buttons.length > 0 ? [make("div", "row", ...buttons)] : []));
+  const { view, ready } = thingBox(thing, row, item);
+  ready.catch((error: unknown) => console.warn("The facts of an item could not be read.", error));
+  if (buttons.length > 0) view.append(make("div", "row", ...buttons));
+  return view;
 }

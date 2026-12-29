@@ -19,7 +19,7 @@ export interface SkillFacts {
 export interface StateFacts { readonly level: number; readonly words: string; readonly good: boolean; readonly code: string }
 
 /** How a line looks: a number stands out, a need that is not met is red, what does not count yet is grey. */
-export type Tone = "" | "head" | "bad" | "off" | "soft" | "good";
+export type Tone = "" | "about" | "info" | "head" | "bad" | "off" | "soft" | "good";
 export interface Line { readonly words: string; readonly value?: string; readonly tone?: Tone; readonly after?: string }
 /** What the tips must know about the one who reads them. */
 export interface Reader { readonly level: number; readonly hero: number; readonly mana: number; readonly things: Things }
@@ -108,11 +108,9 @@ export function endsAt(time: number): string {
   const day = new Date(time);
   return `Hạn dùng đến: ${day.getHours()} giờ ${day.getMinutes()} phút ngày ${day.getDate()} tháng ${day.getMonth() + 1} năm ${day.getFullYear()}`;
 }
-/** What a shop pays for it. Locked things bring locked money. */
-export function backLine({ price, gold, sold }: ThingFacts, bound: boolean): Line {
-  if (!sold) return { words: "Không thể bán", tone: "soft" };
-  const amount = gold > 0 ? 1 : Math.trunc(price / BACK);
-  return { words: "Giá bán ra: ", value: `${number.format(amount)} ${bound ? "N.phiếu" : "Bạc"}` };
+/** What a shop pays for it, or nothing if it buys no such thing. */
+export function back({ price, gold, sold }: ThingFacts): string | undefined {
+  return sold ? number.format(gold > 0 ? 1 : Math.trunc(price / BACK)) : undefined;
 }
 
 const Skill = { active: 1, passive: 2, state: 3, ring: 5 } as const;

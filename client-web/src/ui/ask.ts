@@ -33,7 +33,7 @@ export function askChoice(ui: HTMLElement, title: string, words: string, choices
 /** Asks for the second password in the middle of the screen. */
 export const askPassword = (ui: HTMLElement, title: string, words: string, yes: string, done: (word: string) => void): void => askWord(ui, title, words, secondPassword(), yes, done);
 /** Asks for a word or a number in the middle of the screen. */
-export function askWord(ui: HTMLElement, title: string, words: string, word: HTMLInputElement, yes: string, done: (word: string) => void): void {
+export function askWord(ui: HTMLElement, title: string, words: string, word: HTMLInputElement | HTMLSelectElement, yes: string, done: (word: string) => void): void {
   ui.querySelector(":scope > .question")?.remove();
   const away = (): void => box.remove();
   const form = make("form", "ask", word, make("div", "row", button("Thôi", "plain", away), Object.assign(button(yes, "main", () => undefined), { type: "submit" })));

@@ -129,7 +129,7 @@ signInForm(ui, async (user, pass, force) => {
     const chest = new ChestPanel(session, ui, place.tell);
     session.onChest = () => { talk.close(); chest.show(); bag.show(chest.window); };
     const fairies = new FairyPanel(session, ui, place.tell);
-    const pets = new PetPanel(session, ui, (partner) => bag.show(partner), place.tell, () => shop.toggleBig());
+    const pets = new PetPanel(session, ui, (partner, pet) => bag.showToUse(pet, partner), place.tell, () => shop.toggleBig());
     const skills = new SkillPanel(session, ui, place.tell);
     const fight = new Fight(session, scene, ui, place.tell, { bag, skills, pets: new PetOrders(ui, place.tell) });
     const [deeds, diary] = [new Deeds(session), new Diary(session)];
@@ -192,7 +192,7 @@ signInForm(ui, async (user, pass, force) => {
     const daily = new DailyPanel(diary, session, ui, { ...ways,
       extras: { dayvip: () => vip.toggle(), daygift: () => plays.showGains(), dayfind: () => findBack.toggle(), dayauto: () => openEvent(48, "Phụ bản"), daycourse: () => openEvent(80, "Khóa học") } }, place.tell);
     showBars(ui, { duel, daily: () => daily.toggle(), achievement: () => achieved.toggle(), guild: () => guild.toggle(), friends: () => friends.toggle(), team: () => group.toggle(), bag: () => bag.toggle(), quest: () => quests.toggle(), person: () => person.toggle(), pet: () => pets.toggle(), skill: () => skills.toggle() }, place.tell);
-    showPortraits(ui, session, hero.portrait, { person: () => person.toggle(), pet: () => pets.toggle(), bag: () => bag.toggle(), fairy: () => fairies.toggle(), vip: () => vip.toggle() }, place.tell);
+    showPortraits(ui, session, hero.portrait, { person: () => person.toggle(), pet: () => pets.toggle(), bag: (pet) => bag.showToUse(pet), fairy: () => fairies.toggle(), vip: () => vip.toggle() }, place.tell);
     const auto = new AutoPanel(new Auto(session, scene, fight, place.tell), ui, () => autoFight.toggle());
     host.addEventListener("pointerdown", () => { if (!fight.fighting) auto.held(); });
     ui.addEventListener("pointerdown", () => auto.touched());

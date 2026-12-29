@@ -605,8 +605,8 @@ export class Session {
   givePoints(draft: Draft): Promise<void> { return this.askQuiet("changeProperty", pointsOf(draft)); }
   /** The server wants the second password for this. */
   async levelUp(second: string): Promise<boolean> { return Boolean(await this.line.ask("lvUp", numberOf(this.self, "level"), md5(second))); }
-  use(thing: number, count: number, onPet: boolean): Promise<void> {
-    const target = [onPet ? ON_PET : ON_SELF, onPet ? this.pet : NOBODY, thing];
+  use(thing: number, count: number, onPet: boolean, pet = this.pet): Promise<void> {
+    const target = [onPet ? ON_PET : ON_SELF, onPet ? pet : NOBODY, thing];
     return count > 1 ? this.act("useMultiItem", ...target, count) : this.act("useItem", ...target);
   }
   useSpecial(call: "itemToTarget" | "useWeddingBag" | "useRedBag", thing: number): Promise<void> { return this.act(call, thing); }

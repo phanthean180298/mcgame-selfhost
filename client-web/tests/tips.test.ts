@@ -1,7 +1,7 @@
 /** The tips under the mouse: the numbers of the original, and where they stand on a screen. */
 import { expect, test } from "vitest";
 import { ownedOf, type Owned } from "../src/game/items.ts";
-import { backLine, basics, costWords, gemLines, holeLine, locked, materialLine, skillLines, soulAwake, type NameTables, type SkillFacts, type ThingFacts } from "../src/game/tips.ts";
+import { back, basics, costWords, gemLines, holeLine, locked, materialLine, skillLines, soulAwake, type NameTables, type SkillFacts, type ThingFacts } from "../src/game/tips.ts";
 import { spotFor } from "../src/ui/hoverSpot.ts";
 
 const names: NameTables = {
@@ -37,9 +37,9 @@ test("a soul wakes with its worn partner of the same element", () => {
   expect(soulAwake(one, about, new Map([[1, one], [2, { ...partner, place: 2101 }]]))).toBe(false);
 });
 test("shops pay a quarter, and 1 for what costs gold", () => {
-  expect(backLine(facts, false).value).toBe("25 Bạc");
-  expect(backLine({ ...facts, gold: 5 }, true).value).toBe("1 N.phiếu");
-  expect(backLine({ ...facts, sold: false }, true).words).toBe("Không thể bán");
+  expect(back(facts)).toBe("25");
+  expect(back({ ...facts, gold: 5 })).toBe("1");
+  expect(back({ ...facts, sold: false })).toBeUndefined();
 });
 test("a skill tells its cost, and a need that is not met is red", () => {
   expect([costWords(0.29, 0), costWords(40, 0), costWords(0, 100)]).toEqual(["MP cần: 29%", "MP cần: 40", "Tiêu hao SP: 100"]);

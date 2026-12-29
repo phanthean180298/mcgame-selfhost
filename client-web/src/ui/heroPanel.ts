@@ -1,7 +1,7 @@
 /** The character window in the places of the original: what is worn, the numbers it gives, and the points still to give out. */
 import "./heroPanel.css";
 import { CLASSES, costOf, numberOf } from "../game/hero.ts";
-import { lying, Places } from "../game/items.ts";
+import { isWithin, lying, Places } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
 import { TitlePanel } from "./titlePanel.ts";
 import { DecoratePanel } from "./decoratePanel.ts";
@@ -10,13 +10,14 @@ import { portraitOf } from "../world/look.ts";
 import { levels, number, titleTable } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { Figure } from "./figure.ts";
+import { dragged, pressed, takesDrops } from "./carry.ts";
 import { button, slot, tabs } from "./frame.ts";
 import { isOn } from "../game/options.ts";
 import { attempt, secondPassword } from "./ask.ts";
 import { MountPanel } from "./mountPanel.ts";
 import { at, dropWindow, originalWindow, showWindow, tick, tipOf } from "./original.ts";
 import { details, fightNumbers, line, nowAndMost, Points, type PointPlaces } from "./points.ts";
-import { explain, see, type Seen } from "./itemView.ts";
+import { see, type Seen } from "./itemView.ts";
 import { StarPage } from "./starPage.ts";
 
 type Spot = readonly [place: number, name: string, x: number, y: number];
@@ -50,7 +51,6 @@ export class HeroPanel {
   private readonly wardrobe: WardrobePanel;
   private readonly decorate: DecoratePanel;
   private readonly mounts: MountPanel;
-  private chosen = 0;
   private turn = 0;
   private readonly drawSelf = (): void => { this.tellWho(); this.tellNumbers(); };
   private readonly drawThings = (): void => { void this.tellWorn().catch((error: unknown) => this.tell(wordsOf(error))); };
@@ -89,7 +89,6 @@ export class HeroPanel {
     this.box.classList.add("person");
     const { box } = this;
     fold.addEventListener("click", () => this.explain(box.querySelector(".tip .details") ? undefined : make("section", "", make("h3", "", "Chỉ số chi tiết"), details(this.session.self))));
-    this.chosen = 0;
     this.points.reset(this.session.self);
     this.session.selfChanged.add(this.drawSelf);
     this.session.thingsChanged.add(this.drawThings);
@@ -108,7 +107,7 @@ export class HeroPanel {
     this.box = undefined;
   }
   private explain(words: HTMLElement | undefined, chosen?: Element | null): void {
-    if (this.box) tipOf(this.box, words, chosen, () => { this.chosen = 0; this.explain(undefined); this.drawThings(); });
+    if (this.box) tipOf(this.box, words, chosen, () => this.explain(undefined));
   }
 
   private tellNumbers(): void {
@@ -166,16 +165,16 @@ export class HeroPanel {
     if (turn !== this.turn || !this.box) return;
     this.worn.replaceChildren(at(this.figure.view, 101, 14), ...WORN.map((spot) => this.place(spot, seen)), ...HIDDEN.map(([key, words, x]) => this.hider(key, words, x)), this.opener("Tủ đồ", 92, 42, () => this.wardrobe.toggle()), this.opener("Hồn Khí", 137, 52, () => this.decorate.toggle()));
     this.artifacts.replaceChildren(...ARTIFACTS.map((spot) => this.place(spot, seen)));
-    const one = seen.get(this.chosen);
-    if (one) this.explain(explain(one, this.offButton(one)), this.box.querySelector(`[data-place="${this.chosen}"]`));
-    else if (this.chosen) { this.chosen = 0; this.explain(undefined); }
   }
   private place([place, name, x, y]: Spot, seen: ReadonlyMap<number, Seen>): HTMLElement {
     const one = seen.get(place);
-    const element = at(slot(one?.item, one && (() => { if (this.chosen === place) this.explain(undefined); this.chosen = this.chosen === place ? 0 : place; this.drawThings(); })), x, y);
+    const element = at(slot(one?.item, one && (() => pressed({ place, picture: one.item.picture }, () => this.takeOff(one)))), x, y);
     element.dataset.place = String(place);
-    if (!one) { element.ariaLabel = `${name}: trống`; element.append(make("span", "", name)); }
-    element.ariaPressed = one ? String(this.chosen === place) : null;
+    if (!one) { element.ariaLabel = `${name}: trống`; element.append(make("span", "", name)); element.disabled = false; element.tabIndex = -1; }
+    takesDrops(element, (from) => this.wear(from));
+    if (!one) return element;
+    dragged(element, place);
+    element.addEventListener("contextmenu", (event) => { event.preventDefault(); this.takeOff(one); });
     return element;
   }
   private hider(key: "dressHide" | "wingHide", words: string, x: number): HTMLElement {
@@ -192,11 +191,12 @@ export class HeroPanel {
     press.classList.add("small");
     return at(press, x, 175, width, 20);
   }
-  private offButton({ thing, item }: Seen): HTMLElement {
-    const off = button("Tháo ra", "plain", () => {
-      off.disabled = true;
-      this.session.takeOff(thing.id).then(() => this.tell(`Đã tháo ${item.name}.`)).catch((error: unknown) => { off.disabled = false; this.tell(wordsOf(error)); });
-    });
-    return off;
+  private takeOff({ thing, item }: Seen): void {
+    this.session.takeOff(thing.id).then(() => this.tell(`Đã tháo ${item.name}.`)).catch((error: unknown) => this.tell(wordsOf(error)));
+  }
+  /** A thing of the bag that is put on a place is worn. The server knows where it belongs. */
+  private wear(from: number): void {
+    const thing = [...this.session.things.values()].find(({ place }) => place === from);
+    if (thing && isWithin(from, Places.bag)) void attempt(this.session, this.tell, this.session.wear(thing.id), "Chưa mặc được.");
   }
 }

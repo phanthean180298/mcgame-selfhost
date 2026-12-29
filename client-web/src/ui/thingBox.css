@@ -1,0 +1,22 @@
+/* The box that explains a thing, a skill or a pet, with the ground, the thin rim, the places and the colours of the original. */
+:root { --box-ground: rgb(1 1 1 / 0.78); --box-rim: #a5cff9; }
+div.hover-tip.rich { transform-origin: 0 0; min-width: 0; max-width: min(260px, calc(100vw - 8px)); padding: 6px 7px; border: 1px solid var(--box-rim); border-radius: 0; background: var(--box-ground); color: #fff; font-size: 12px; line-height: 1.4; }
+div.hover-tip.rich:has(.pet-tip) { max-width: none; }
+div.hover-tip.rich::after { content: none; }
+.original > div.tip { padding: 7px 8px; border: 1px solid var(--box-rim); border-image: none; border-radius: 0; background: rgb(1 1 1 / 0.88); color: #fff; }
+.about-item.thing { gap: 0; }
+.thing > header { display: grid; grid-template-columns: 32px 1fr; grid-template-rows: auto minmax(12px, auto); column-gap: 8px; margin: 0 0 1px; }
+.thing > header > img, .thing > header > i { grid-row: 1 / 3; width: 32px; height: 32px; object-fit: contain; }
+.thing > header > h3 { margin: 0; font-size: 12px; line-height: 1.35; }
+.thing .thing-stars { display: flex; gap: 2px; }
+.thing .thing-stars img { width: 12px; height: 12px; }
+.thing > header > p { display: flex; grid-column: 1 / 3; justify-content: space-between; gap: 10px; margin: 2px 0 0; }
+.thing .thing-lock { color: #3cff00; }
+.thing .thing-maker { color: #ffd658; }
+.thing .facts { gap: 0; }
+.thing .fact { margin: 0; color: #fff; font-size: 12px; }
+.thing .fact.about { color: #fff0bb; }
+.thing .fact.info { color: #0f0; }
+.thing .fact.unsold { color: #c8c8c8; }
+.thing .fact.price b { color: #fff; }
+.thing .fact.price .coin { width: 16px; height: 14px; margin-right: 4px; }

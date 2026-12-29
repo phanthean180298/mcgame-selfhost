@@ -7,11 +7,12 @@ import type { Pet } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
 import { Workshop } from "../game/workshop.ts";
 import { WingWorkshop } from "../game/workshopWing.ts";
-import { backLine, basics, endsAt, gemLines, holeLine, Kind, lasts, locked, materialLine, skillLines, soulLines, suitLines, type Line, type NameTables, type Reader, type ThingFacts } from "../game/tips.ts";
+import { back, basics, endsAt, gemLines, holeLine, Kind, lasts, locked, materialLine, skillLines, soulLines, suitLines, type Line, type NameTables, type Reader, type ThingFacts } from "../game/tips.ts";
 import { itemRow, skillFacts, skillRow, stateFacts, stateRow, suitFacts, thingFacts, tipNames, type ItemRow } from "./data.ts";
 import { make } from "./dom.ts";
 import { extraLines, featherRow, roundOf, type Feathers } from "./gearExtras.ts";
 import { drawPetTip } from "./petTip.ts";
+import "./thingBox.css";
 import star from "./original/gearstar.webp";
 
 let reader: (() => Reader) | undefined;
@@ -82,36 +83,64 @@ async function gearLines(thing: Owned, row: ItemRow, facts: ThingFacts, names: N
   const [left, most] = thing.endure ?? [facts.endure, facts.endure];
   const place = names.positions[facts.place];
   const empty = mine ? holeLine(thing, facts) : undefined;
+  const [talents, spirits] = [extras.after, extras.end];
   return [
-    ...(thing.stars > 0 && (facts.kind !== Kind.artifact || thing.extras?.grown) ? [make("div", "tip-row", ...Array.from({ length: thing.stars }, () => icon(star)))] : []),
-    ...[...(mine ? [{ words: thing.bound ? "Đã khóa" : "Chưa khóa" }] : []), ...(place ? [{ words: `Vị trí trang bị: ${place}` }] : []), ...users(row, true, facts, names, me),
-      ...(facts.kind === Kind.artifact && mine && !thing.extras?.grown ? [{ words: "Cấp độ thần khí: ", value: String(thing.stars) }] : []),
-      ...(facts.kind !== Kind.dress && most > 0 ? [mine ? red(`Độ bền: ${left}/${most}`, left > 0) : { words: `Độ bền tối đa: ${most}` }] : []),
-    ].map(draw),
-    ...extras.before, ...[...basics(thing, facts, names), ...locked(thing, names)].map(draw), ...extras.after,
-    ...drilled, ...[...(facts.kind === Kind.wing ? [] : gemLines(gems, names)), ...(empty ? [empty] : []), ...soulLines(thing, facts, names, me?.things ?? new Map()), ...(suit ? suitLines(suit, names, TREASURES.has(facts.place)) : [])].map(draw),
+    ...[...(place ? [{ words: `Vị trí trang bị: ${place}` }] : []), ...users(row, true, facts, names, me),
+      ...(facts.kind === Kind.artifact && mine && !thing.extras?.grown ? [{ words: "Cấp độ thần khí: ", value: String(thing.stars) }] : [])].map(draw),
+    ...extras.before,
+    ...[...basics(thing, facts, names), ...(facts.kind !== Kind.dress && most > 0 ? [mine ? red(`Độ bền: ${left}/${most}`, left > 0) : { words: `Độ bền tối đa: ${most}` }] : []), ...locked(thing, names), ...soulLines(thing, facts, names, me?.things ?? new Map())].map(draw),
+    ...talents, ...(suit ? suitLines(suit, names, TREASURES.has(facts.place)) : []).map(draw),
+    ...(facts.kind === Kind.wing ? [] : gemLines(gems, names)).map(draw), ...drilled, ...(empty ? [draw(empty)] : []), ...spirits,
   ];
 }
-/** Everything the original tells about a thing, without its name. */
-export async function thingLines(thing: Owned, row: ItemRow): Promise<readonly HTMLElement[]> {
+const MONEY = ["money", "moneyBind"] as const;
+/** What a shop pays, behind the coin as in the original. */
+function priceOf(facts: ThingFacts, bound: boolean): HTMLElement {
+  const paid = back(facts);
+  return paid === undefined ? make("p", "fact unsold", "Không thể bán") : make("p", "fact price", make("i", `coin ${MONEY[bound ? 1 : 0]}`), make("b", "", paid), " (Giá bán ra)");
+}
+interface ThingWords { readonly stars: readonly HTMLElement[]; readonly maker: string; readonly lines: readonly HTMLElement[] }
+/** Everything the original tells about a thing below its name, in its order. */
+async function thingWords(thing: Owned, row: ItemRow): Promise<ThingWords | undefined> {
   const [facts, names] = await Promise.all([thingFacts(thing.equipment, thing.template), tipNames()]);
-  if (!facts) return [];
+  if (!facts) return undefined;
   const me = reader?.();
   const mine = thing.id > 0;
   const type = names.types[row[7]];
-  const soft = (words: string): readonly Line[] => (words ? [{ words, tone: "soft" }] : []);
   const material = materialLine(row[7], facts.gem, names);
-  const first = thing.equipment ? await gearLines(thing, row, facts, names, me) : [
-    ...(mine ? [{ words: thing.bound ? "Đã khóa" : "Chưa khóa" }] : []), ...(type ? [{ words: `Loại: ${type}` }] : []), ...users(row, false, facts, names, me),
-    ...(material ? [material] : []),
-  ].map(draw);
-  return [...first, ...[...soft(facts.words), ...(facts.info === facts.words ? [] : soft(facts.info)), ...(thing.maker ? [{ words: `${thing.maker} chế tạo` }] : []),
-    ...(thing.until && !thing.equipment ? [{ words: endsAt(thing.until) }] : !mine && facts.minutes ? [{ words: lasts(facts.minutes) }] : []), ...(mine ? [backLine(facts, thing.bound)] : [])].map(draw)];
+  const gear = thing.equipment;
+  const middle = gear ? await gearLines(thing, row, facts, names, me) : [...(type ? [{ words: `Loại: ${type}` }] : []), ...users(row, false, facts, names, me), ...(material ? [material] : [])].map(draw);
+  const lasting = thing.until && !gear ? endsAt(thing.until) : !mine && facts.minutes ? lasts(facts.minutes) : "";
+  const starred = thing.stars > 0 && (facts.kind !== Kind.artifact || thing.extras?.grown);
+  return {
+    stars: gear && starred ? Array.from({ length: thing.stars }, () => icon(star)) : [],
+    maker: thing.maker ? `${thing.maker} chế tạo` : "",
+    lines: [...(facts.words ? [draw({ words: facts.words, tone: "about" })] : []), ...middle, ...[...(facts.info && facts.info !== facts.words ? [facts.info] : []), ...(lasting ? [lasting] : [])].map((words) => draw({ words, tone: "info" })), ...(mine ? [priceOf(facts, thing.bound)] : [])],
+  };
 }
-export const thingTip = async (thing: Owned, row: ItemRow, name: string, quality: string): Promise<HTMLElement> => {
-  const [lines, round] = await Promise.all([thingLines(thing, row), thing.equipment && MAIN_WEAPONS.has(row[7]) ? roundOf(thing) : ""]);
-  return box(name + round, lines, quality);
-};
+export interface Head { readonly name: string; readonly picture: string; readonly quality: string }
+/** The box of the original: the picture with the name and the stars beside it, below them whether it is locked and who made it, then the lines. The head stands at once, the rest when it is read. */
+export function thingBox(thing: Owned, row: ItemRow, { name, picture, quality }: Head): { readonly view: HTMLElement; readonly ready: Promise<void> } {
+  const title = make("h3", "", name);
+  title.dataset.quality = quality;
+  const [stars, maker, facts] = [make("div", "thing-stars"), make("span", "thing-maker"), make("div", "facts")];
+  const lock = make("span", "thing-lock", thing.id > 0 ? (thing.bound ? "Đã khóa" : "Chưa khóa") : "");
+  const view = make("section", "about-item thing", make("header", "", picture ? icon(picture) : make("i"), title, stars, make("p", "", lock, maker)), facts);
+  const fill = async (): Promise<void> => {
+    const [words, round] = await Promise.all([thingWords(thing, row), thing.equipment && MAIN_WEAPONS.has(row[7]) ? roundOf(thing) : ""]);
+    title.append(round);
+    if (!words) { if (row[2]) facts.append(draw({ words: row[2], tone: "about" })); return; }
+    stars.append(...words.stars);
+    maker.textContent = words.maker;
+    facts.append(...words.lines);
+  };
+  return { view, ready: fill() };
+}
+export async function thingTip(thing: Owned, row: ItemRow, head: Head): Promise<HTMLElement> {
+  const { view, ready } = thingBox(thing, row, head);
+  await ready;
+  return view;
+}
 
 export async function skillTip(id: number, onPet = false): Promise<HTMLElement | undefined> {
   const [row, facts, names] = await Promise.all([skillRow(id), skillFacts(id), tipNames()]);

@@ -14,7 +14,7 @@ import { hint } from "./hover.ts";
 import { stateTip } from "./tips.ts";
 
 const AURA_REFRESH = 30_000;
-export interface Openers { readonly person: () => void; readonly pet: () => void; readonly bag: () => void; readonly fairy: () => void; readonly vip: () => void }
+export interface Openers { readonly person: () => void; readonly pet: () => void; readonly bag: (pet?: number) => void; readonly fairy: () => void; readonly vip: () => void }
 
 function press(className: string, name: string, act: () => void, ...inside: readonly (Node | string)[]): HTMLButtonElement {
   const element = make("button", className, ...inside);
@@ -54,14 +54,14 @@ export function showPortraits(ui: HTMLElement, session: Session, portrait: strin
   picture.src = portraitOf(portrait) ?? "";
   const [level, name] = [make("span", "level"), make("strong")];
   const up = press("tag up", "Thăng cấp", open.person, "Lên cấp");
-  const hero = make("section", "portrait hero-box", heroFace, make("header", "", level, name, press("chest", "Mở túi đồ", open.bag)),
+  const hero = make("section", "portrait hero-box", heroFace, make("header", "", level, name, press("chest", "Dùng vật phẩm", () => open.bag())),
     make("div", "gauges", hp.element, cross("Hp", false), mp.element, cross("Mp", false), sp.element, exp.element));
   hero.ariaLabel = "Nhân vật";
 
   const [petHp, petMp] = [new Gauge("HP", "hp", drink("Hp", true)), new Gauge("MP", "mp", drink("Mp", true))];
   const [petPicture, petFace] = face("Mở bảng pet", open.pet);
   const [petLevel, petName] = [make("span", "level"), make("strong")];
-  const pet = make("section", "portrait pet-box", petFace, make("header", "", petLevel, petName, press("chest", "Mở túi đồ", open.bag)),
+  const pet = make("section", "portrait pet-box", petFace, make("header", "", petLevel, petName, press("chest", "Dùng vật phẩm cho pet", () => open.bag(session.pet))),
     make("div", "gauges", petHp.element, cross("Hp", true), petMp.element, cross("Mp", true)));
   pet.ariaLabel = "Pet đang ra trận";
 

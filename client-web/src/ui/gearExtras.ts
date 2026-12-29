@@ -26,8 +26,8 @@ async function magicSkills(thing: Owned, place: number): Promise<readonly Line[]
     ...(grown.length > 0 ? [{ words: "Kỹ năng trưởng thành:", tone: "head" } as const, ...grown.map((words) => ({ words, tone: "good" }) as const)] : []),
   ];
 }
-/** The lines before the bonuses, and those after them. */
-export async function extraLines(thing: Owned, facts: ThingFacts, names: NameTables, draw: Draw): Promise<{ readonly before: readonly HTMLElement[]; readonly after: readonly HTMLElement[] }> {
+/** The lines before the bonuses, the skills after them, and what stands at the end. */
+export async function extraLines(thing: Owned, facts: ThingFacts, names: NameTables, draw: Draw): Promise<{ readonly before: readonly HTMLElement[]; readonly after: readonly HTMLElement[]; readonly end: readonly HTMLElement[] }> {
   const { sublime, spirits = [], grown = [], stoneSkill = 0 } = thing.extras ?? {};
   const isPet = facts.kind === Kind.petGear;
   const [row, skills, stone] = await Promise.all([
@@ -36,7 +36,8 @@ export async function extraLines(thing: Owned, facts: ThingFacts, names: NameTab
   const spirit = spirits.map(spiritWords).map(({ words, value = "", after = "", color }) => { const amount = make("b", "", value); amount.dataset.quality = color; return make("p", "fact", words, amount, after); });
   return {
     before: grownLines(grown, thing.stars, names).map(draw),
-    after: [...[...skills, ...(sublime ? sublimeLines(sublime, row, facts.place, names) : [])].map(draw), ...(spirit.length > 0 ? [draw({ words: "Thuộc tính Kỳ Linh:", tone: "head" }), ...spirit] : []), ...(stone ? [draw({ words: `KN Bảo Thạch: ${stone[0]}`, tone: "good" })] : [])],
+    after: skills.map(draw),
+    end: [...[...(sublime ? sublimeLines(sublime, row, facts.place, names) : [])].map(draw), ...(spirit.length > 0 ? [draw({ words: "Thuộc tính Kỳ Linh:", tone: "head" }), ...spirit] : []), ...(stone ? [draw({ words: `KN Bảo Thạch: ${stone[0]}`, tone: "good" })] : [])],
   };
 }
 /** The round of a large magic weapon, which stands behind its name. */

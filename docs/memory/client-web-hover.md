@@ -11,3 +11,15 @@ One tip for every window. Commit 1fb63322.
 - Bonuses for locking are percent of the main number. Only pet gear and wings have sets in the tables.
 
 Not told yet: sublimation, Kỳ Linh, growth lines of sub-artifacts, quality names of artifacts, feathers of wings, the lines about double clicks.
+
+## Using things as in the original (29 Dec 2026)
+
+Phan asked for the box and the handling of the original. Rules read from `Slot.as`, `Player.as`, `ViewManager.as` and the original BagPanel.
+
+- Hover shows the box (`thingBox` in `src/ui/tips.ts`, look in `src/ui/thingBox.css`): icon, name, stars, lock, maker, then the lines in the order of the original. No buttons in the bag, the chest and the character window. `explain` puts buttons under the same box for the windows that still need them.
+- `src/ui/carry.ts`: one press lifts a thing (after 180 ms), the next press puts it down through a synthetic `drop`, so every place that takes a dragged thing also takes a lifted one. A press outside or Escape puts it back. Two presses within 800 ms or the right button use it. Dragging with the button held still works.
+- The bag moves, swaps and merges with `moveItem`; Shift or the tool "Tách" asks for a number. Tools hang on the mouse for one press. `src/ui/bagDeeds.ts` does the deeds and asks the questions.
+- Ctrl and two presses: on the fighting pet. The bag buttons beside the faces and in the pet window open the bag with the tool "use" for the character or that pet.
+- In the chest two presses move a thing over. On the character two presses take it off, and a thing of the bag put on any worn place is worn.
+- Tips higher than the screen are made smaller.
+- Differs from the original: a pet in the bag has no action (as there), and the words for pet-only things also say how to use them.

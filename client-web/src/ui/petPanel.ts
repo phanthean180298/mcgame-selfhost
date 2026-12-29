@@ -74,7 +74,7 @@ export class PetPanel {
   private readonly draw = (): void => this.redraw(false);
   private readonly drawThings = (): void => { const pet = this.session.pets.get(this.chosen); if (pet && this.box) { this.gear.draw(pet); this.skills.draw(pet); } };
 
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly openBag: (partner?: HTMLElement) => void, private readonly tell: (words: string) => void, openShop: () => void) {
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly openBag: (partner: HTMLElement | undefined, pet: number) => void, private readonly tell: (words: string) => void, openShop: () => void) {
     const explain = (words: HTMLElement | undefined, chosen?: Element | null): void => this.explain(words, chosen);
     this.skills = new PetSkills(session, explain, () => this.gear.forget(), tell);
     this.gear = new PetGear(session, explain, () => this.skills.forget(), tell);
@@ -221,7 +221,7 @@ export class PetPanel {
     const shown = button(on ? "Ẩn" : "Hiển", "pay", () => { shown.disabled = true; this.session.followPet(on ? 0 : id).catch(this.failed).finally(() => { shown.disabled = false; }); });
     shown.title = on ? "Thôi cho pet đi theo" : "Cho pet đi theo";
     const lock = button("Khóa", "pay", () => this.ask(`Xác nhận khóa ${name}?`, "Khóa", () => this.session.lockPet(id)));
-    const all = [Object.assign(button("M.Hồn", "pay", () => soulWindows(this.session, this.ui, this.tell).bag(pet)), { title: "Túi Mệnh Hồn" }), button("Tên", "pay", () => this.askName(pet)), free, button("Túi", "pay", () => this.openBag(this.box)), shown, ...(locked ? [] : [lock])];
+    const all = [Object.assign(button("M.Hồn", "pay", () => soulWindows(this.session, this.ui, this.tell).bag(pet)), { title: "Túi Mệnh Hồn" }), button("Tên", "pay", () => this.askName(pet)), free, button("Túi", "pay", () => this.openBag(this.box, id)), shown, ...(locked ? [] : [lock])];
     this.deeds.replaceChildren(...all.map((press, index) => this.small(press, 154 + index * (this.upright ? 53 : 70), 65, 50)));
   }
   /** Asks beside the window before something that cannot be taken back. */

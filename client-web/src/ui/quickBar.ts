@@ -80,7 +80,7 @@ export class QuickBar {
       if (!saved) return { quick: undefined, item: undefined };
       if (saved.kind === "item") {
         const row = await itemRow(false, saved.id);
-        return { quick: saved, item: { name: row?.[0] ?? "", picture: row?.[1] ? `/art/icons/${row[1]}` : "", quality: "common", count: session.pileOf(saved.id).count, ...(row ? { tip: () => thingTip(session.pileOf(saved.id).thing ?? sample(false, saved.id), row, row[0], "common") } : {}) } };
+        return { quick: saved, item: { name: row?.[0] ?? "", picture: row?.[1] ? `/art/icons/${row[1]}` : "", quality: "common", count: session.pileOf(saved.id).count, ...(row ? { tip: () => thingTip(session.pileOf(saved.id).thing ?? sample(false, saved.id), row, { name: row[0], picture: row[1] ? `/art/icons/${row[1]}` : "", quality: "common" }) } : {}) } };
       }
       const id = await this.nowOf(saved.id);
       const row = await skillRow(id);
