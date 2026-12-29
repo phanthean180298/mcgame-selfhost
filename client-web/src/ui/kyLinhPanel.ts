@@ -5,7 +5,7 @@ import type { KyLinhData } from "../game/kyLinh.ts";
 import { spiritName, spiritRange, spiritWords, type SpiritLine } from "../game/gearExtras.ts";
 import type { Owned } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
-import { bagOf, inBag } from "../game/workshop.ts";
+import { bagOf, inBag, isAtHand } from "../game/workshop.ts";
 import { askBox, attempt } from "./ask.ts";
 import { kyLinhData, number } from "./data.ts";
 import { make } from "./dom.ts";
@@ -41,7 +41,7 @@ export class KyLinhPanel {
   private readonly renew = (): void => {
     const mine = ++this.turn;
     const thing = this.session.things.get(this.pieces[this.page]);
-    if (!thing || !inBag(thing)) this.pieces[this.page] = 0;
+    if (!thing || !isAtHand(thing)) this.pieces[this.page] = 0;
     void Promise.resolve(this.pieces[this.page] ? see(thing!) : undefined).then((seen) => { if (mine === this.turn) { this.seen = seen; this.draw(); this.drawBag(); } });
   };
 
@@ -73,10 +73,10 @@ export class KyLinhPanel {
     if (!this.bag?.view.isConnected) return;
     const cell = (thing: Owned): Later => async () => {
       const seen = await see(thing);
-      return { item: seen.item, press: () => this.put(seen), about: () => explain(seen) };
+      return { item: seen.item, worn: thing.equipment && !inBag(thing), press: () => this.put(seen), about: () => explain(seen) };
     };
     const { things } = this.session;
-    const gear = [...things.values()].filter((thing) => thing.equipment && inBag(thing)).toSorted((one, two) => one.place - two.place);
+    const gear = [...things.values()].filter((thing) => thing.equipment && isAtHand(thing)).toSorted((one, two) => one.place - two.place);
     this.bag.draw("Trang bị", gear.map(cell), bagOf(things, ({ template }) => template === game.STONE).map(cell));
   }
   private put({ thing, row }: Seen): void {
@@ -106,7 +106,7 @@ export class KyLinhPanel {
   }
   private place(left: number, top: number): HTMLElement {
     const { seen } = this;
-    if (!seen) return at(hint(slot(undefined), "Bấm trang bị trên cấp 150 trong túi bên phải để đặt vào đây."), left, top, PLACE, PLACE);
+    if (!seen) return at(hint(slot(undefined), "Bấm trang bị trên cấp 150 ở bên phải để đặt vào đây."), left, top, PLACE, PLACE);
     return at(hint(slot(seen.item, () => { this.pieces[this.page] = 0; this.fresh = []; this.renew(); }), () => explain(seen)), left, top, PLACE, PLACE);
   }
   private buyBox(top: number): HTMLElement {

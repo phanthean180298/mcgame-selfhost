@@ -26,7 +26,7 @@ test("what cannot be done says why", () => {
 });
 test("gear that a pet wears only comes for stars", () => {
   const things = new Map([owned({ id: 1 }), owned({ id: 2, place: 1001 }), owned({ id: 3, place: 301 })].map((one) => [one.id, one]));
-  expect([petGearOf(things, craft, true), petGearOf(things, craft, false)].map((all) => all.map(({ id }) => id))).toEqual([[2, 1], [1]]);
+  expect(petGearOf(things, craft).map(({ id }) => id)).toEqual([2, 1]);
 });
 test("new numbers are shown first and kept only on a yes", async () => {
   const { calls, pets } = works({ petEquModBind: { f: true, b1: 3, b11: 9, b2: 4, b12: 1, mainProp1: 20, mainProp2: 22 }, surepetEquModBind: { f: "sure" }, petEquModPre: { f: true, oldIns: { mainProp1: 6, mainPropNum1: 10 }, newIns: { mainProp1: 6, mainPropNum1: 12 } }, surePetEquModPre: { f: "false" } });

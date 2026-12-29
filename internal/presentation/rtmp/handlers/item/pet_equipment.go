@@ -1,5 +1,5 @@
 // Pet equipment calls of the equipment panel: level, colour, new properties and new bound properties.
-// Only bound equipment in the bag can be changed, and the price is taken before the result is rolled.
+// Only bound equipment in the bag or on a pet can be changed, and the price is taken before the result is rolled.
 package item
 
 import (
@@ -18,11 +18,12 @@ import (
 const (
 	petEquipLowMaterial = "Không đủ nguyên liệu hoặc bạc."
 	petEquipNotBound    = "Trang bị pet phải khóa."
+	petEquipTooHigh     = "Pet chưa mặc được trang bị cấp sau, hãy tháo ra trước khi thăng cấp."
 )
 
-func (h *Handler) bagPetEquip(ctx *rtmp.RPCContext, characterID, itemID int64) (*domainitem.Item, *models.EquiptTemplateTemplate) {
+func (h *Handler) carriedPetEquip(ctx *rtmp.RPCContext, characterID, itemID int64) (*domainitem.Item, *models.EquiptTemplateTemplate) {
 	it, err := h.itemService.GetItemByID(ctx.Context, characterID, itemID)
-	if err != nil || it == nil || it.SlotType != domainitem.SlotTypeBag {
+	if err != nil || it == nil || !isWorkPlace(it, true) {
 		return nil, nil
 	}
 	tpl := h.itemService.PetEquipTemplate(it)
@@ -39,6 +40,7 @@ func (h *Handler) storePetEquip(ctx *rtmp.RPCContext, characterID int64, changed
 		return nil, false
 	}
 	_ = ctx.Connection.SendCallback("onAddCharactorSlot", h.itemDTO(saved))
+	h.refreshWearer(ctx, characterID, saved)
 	return saved, true
 }
 
@@ -48,7 +50,7 @@ func (h *Handler) PetEquLevelUp(ctx *rtmp.RPCContext, args []interface{}) (inter
 		return nil, err
 	}
 	fail := map[string]interface{}{"flag": false}
-	it, tpl := h.bagPetEquip(ctx, characterID, ids[0])
+	it, tpl := h.carriedPetEquip(ctx, characterID, ids[0])
 	if it == nil {
 		return fail, nil
 	}
@@ -62,6 +64,10 @@ func (h *Handler) PetEquLevelUp(ctx *rtmp.RPCContext, args []interface{}) (inter
 	}
 	raised := h.itemService.RaisePetEquip(it, nextID)
 	if raised == nil {
+		return fail, nil
+	}
+	if raised.SlotType == domainitem.SlotTypePetEquipped && (h.petService == nil || !h.petService.CanStayWorn(ctx.Context, characterID, raised)) {
+		fail["msg"] = petEquipTooHigh
 		return fail, nil
 	}
 	left, ok := h.spend(ctx, characterID, ids[1], cost.ItemID, cost.Count, cost.Silver)
@@ -89,7 +95,7 @@ func (h *Handler) PetEquModColor(ctx *rtmp.RPCContext, args []interface{}) (inte
 		return nil, err
 	}
 	fail := map[string]interface{}{"flag": false, "num": 0}
-	it, tpl := h.bagPetEquip(ctx, characterID, ids[0])
+	it, tpl := h.carriedPetEquip(ctx, characterID, ids[0])
 	if it == nil {
 		return fail, nil
 	}
@@ -127,7 +133,7 @@ func (h *Handler) PetEquModPre(ctx *rtmp.RPCContext, args []interface{}) (interf
 		return nil, err
 	}
 	fail := map[string]interface{}{"f": false}
-	it, tpl := h.bagPetEquip(ctx, characterID, ids[0])
+	it, tpl := h.carriedPetEquip(ctx, characterID, ids[0])
 	if it == nil || !it.IsBound {
 		return fail, nil
 	}
@@ -158,7 +164,7 @@ func (h *Handler) SurePetEquModPre(ctx *rtmp.RPCContext, args []interface{}) (in
 	if pending == nil || pending.rolled == nil || decision[0] <= 0 {
 		return refused, nil
 	}
-	it, _ := h.bagPetEquip(ctx, characterID, pending.wingID)
+	it, _ := h.carriedPetEquip(ctx, characterID, pending.wingID)
 	if it == nil || it.TemplateID != pending.rolled.TemplateID || it.ColorCode != pending.rolled.ColorCode {
 		return refused, nil
 	}
@@ -175,7 +181,7 @@ func (h *Handler) PetEquModBind(ctx *rtmp.RPCContext, args []interface{}) (inter
 		return nil, err
 	}
 	fail := map[string]interface{}{"f": false}
-	it, tpl := h.bagPetEquip(ctx, characterID, ids[0])
+	it, tpl := h.carriedPetEquip(ctx, characterID, ids[0])
 	if it == nil || !it.IsBound {
 		return fail, nil
 	}
@@ -207,7 +213,7 @@ func (h *Handler) SurePetEquModBind(ctx *rtmp.RPCContext, args []interface{}) (i
 	if pending == nil || pending.rolled != nil || decision[0] <= 0 {
 		return refused, nil
 	}
-	it, _ := h.bagPetEquip(ctx, characterID, pending.wingID)
+	it, _ := h.carriedPetEquip(ctx, characterID, pending.wingID)
 	if it == nil {
 		return refused, nil
 	}

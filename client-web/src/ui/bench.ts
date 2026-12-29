@@ -1,5 +1,5 @@
 /** What the pages of the workshop share: places for things, the list to choose from, and one task at a time. */
-import type { Bonus, Owned } from "../game/items.ts";
+import { isWithin, Places, type Bonus, type Owned } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
 import type { Craft, GuideName, Workshop } from "../game/workshop.ts";
 import { attempt, secondPassword } from "./ask.ts";
@@ -104,7 +104,7 @@ export class Bench {
     }
     Promise.all(list.map(see)).then((all) => {
       const lines = all.map(({ thing, item }) => {
-        const line = make("button", "plate pick", slot(item), make("span", "", make("b", "", item.name), make("small", "soft", [thing.place < 300 ? "Đang mặc" : "", thing.bound ? "Đã khóa" : ""].filter(Boolean).join(" · "))));
+        const line = make("button", "plate pick", slot(item), make("span", "", make("b", "", item.name), make("small", "soft", [thing.place < 300 ? "Đang mặc" : isWithin(thing.place, Places.petWorn) ? "Pet đang mặc" : "", thing.bound ? "Đã khóa" : ""].filter(Boolean).join(" · "))));
         line.type = "button";
         line.addEventListener("click", () => { this.closeTip(); choose(thing); });
         return line;

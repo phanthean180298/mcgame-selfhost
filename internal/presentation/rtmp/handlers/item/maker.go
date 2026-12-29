@@ -77,9 +77,7 @@ func (h *Handler) ChangeName(ctx *rtmp.RPCContext, args []interface{}) (interfac
 	ctx.Connection.SendCallback("onUPP", charMoneyUpdatePayload(result.Character))
 
 	if result.Equipment.IsEquipped() {
-		if ch, chErr := h.charService.GetByID(ctx.Context, characterID); chErr == nil && ch != nil {
-			ctx.Connection.SendCallback("onInitViewProp", h.getCharacterViewProps(ctx.Context, ch))
-		}
+		h.refreshWornGear(ctx, characterID)
 	}
 
 	h.logger.Info("ChangeName: equipment maker updated",

@@ -58,6 +58,8 @@ const LUCKY_RATES = [100, 100, 100, 100, 100, 95, 80, 70, 45, 45, 45];
 
 export const inBag = ({ place }: Owned): boolean => isWithin(place, Places.bag);
 const isWorn = ({ place }: Owned): boolean => isWithin(place, Places.worn);
+/** Gear is worked on where it is: in the bag, on the player or on a pet. */
+export const isAtHand = ({ place }: Owned): boolean => [Places.worn, Places.petWorn, Places.bag].some((range) => isWithin(place, range));
 /** Materials and diamonds: the colour is the level, counted from 1. */
 export const levelOf = ({ color }: Owned): number => color + 1;
 

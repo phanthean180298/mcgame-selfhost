@@ -33,7 +33,7 @@ func (h *Handler) spiritTarget(ctx *rtmp.RPCContext, args []interface{}) (int64,
 		return 0, nil, err
 	}
 	it, err := h.itemService.GetItemByID(ctx.Context, characterID, ids[0])
-	if err != nil || it == nil || it.SlotType != domainitem.SlotTypeBag || !h.itemService.CanForgeSpirit(it) {
+	if err != nil || it == nil || !isGearPlace(it) || !h.itemService.CanForgeSpirit(it) {
 		_ = ctx.Connection.SendCallback("onMidNote", spiritUnfit)
 		return characterID, nil, nil
 	}
@@ -104,6 +104,7 @@ func (h *Handler) rollSpirit(ctx *rtmp.RPCContext, characterID int64, it *domain
 		return nil, err
 	}
 	_ = ctx.Connection.SendCallback("onAddCharactorSlot", h.itemDTO(saved))
+	h.refreshWearer(ctx, characterID, saved)
 	return appitem.SpiritLinesOf(saved), nil
 }
 

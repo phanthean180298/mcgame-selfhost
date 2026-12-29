@@ -48,7 +48,7 @@ export class PetStonePanel {
   private readonly turners = { stones: this.turner("stones"), gear: this.turner("gear") };
   private readonly draw = (): void => { if (this.box && this.data) this.drawAll(this.data); };
   private readonly readGear = (): void => {
-    const all = [...lying(this.session.things, Places.bag).values(), ...lying(this.session.things, Places.pet).values()].filter(({ equipment }) => equipment);
+    const all = [...lying(this.session.things, Places.bag).values(), ...lying(this.session.things, Places.pet).values(), ...lying(this.session.things, Places.petWorn).values()].filter(({ equipment }) => equipment);
     void Promise.all(all.map(see)).then((seen) => { this.gear = seen.filter(({ row }) => gearPlace(row) !== undefined).toSorted((one, two) => one.thing.color - two.thing.color); this.draw(); });
   };
 

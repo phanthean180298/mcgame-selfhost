@@ -15,7 +15,7 @@ const TOP_MATERIAL_FROM = 61;
 const SUBLIME_FROM = 50;
 const NO_RECIPE = "Trang bị này không có công thức chế tạo.";
 const MUST_LOCK = "Trang bị phải khóa.";
-const TAKE_OFF = "Hãy tháo trang bị xuống túi trước.";
+const TAKE_OFF = "Phân giải làm mất hẳn trang bị, hãy tháo xuống túi trước.";
 const usable = (needs: readonly Need[]): boolean => needs.some(([, count]) => count > 0);
 
 export type Way = "level" | "quality";
@@ -78,7 +78,6 @@ export function partsOf(gear: Owned, craft: Craft): { readonly color: number; re
 
 const rowsFor = (craft: Craft, pet: boolean): readonly SublimeRow[] => craft.sublime[pet ? "pet" : "gear"];
 const canSublime = (gear: Owned, craft: Craft, pet: boolean): string | undefined => {
-  if (!inBag(gear)) return TAKE_OFF;
   if (!gear.bound) return MUST_LOCK;
   if (pet) return gear.color >= PURPLE ? undefined : "Cần trang bị pet tím trở lên.";
   return (craft.refits[gear.template]?.[0] ?? 0) >= SUBLIME_FROM && gear.color >= ORANGE && gear.prefix >= BEST ? undefined : `Cần trang bị cam Trác Việt cấp ${SUBLIME_FROM} trở lên.`;

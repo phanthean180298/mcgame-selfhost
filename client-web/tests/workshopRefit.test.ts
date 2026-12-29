@@ -51,7 +51,7 @@ test("sublimation is for the best orange gear of level 50 and purple pet gear", 
   expect(sublimePrice(best, craft, false)).toEqual({ count: 2, rate: 100 });
   expect(sublimePrice(owned({ color: 4, prefix: 5, template: 232, sublime: { level: 1, bonus: 3, element: 0 } }), craft, false)).toEqual({ count: 5, rate: 93 });
   expect(sublimePrice(owned({}), craft, true)).toEqual({ count: 3, rate: 100 });
-  for (const one of [owned({ color: 4, prefix: 4 }), owned({ color: 4, prefix: 5, template: 40 }), { ...best, place: 3 }, { ...best, bound: false }, { ...best, sublime: { level: 2, bonus: 0, element: 0 } }]) expect(sublimePrice(one, craft, false)).toBeTypeOf("string");
+  for (const one of [owned({ color: 4, prefix: 4 }), owned({ color: 4, prefix: 5, template: 40 }), { ...best, bound: false }, { ...best, sublime: { level: 2, bonus: 0, element: 0 } }]) expect(sublimePrice(one, craft, false)).toBeTypeOf("string");
   expect([elementProblem(best, craft, false) === undefined, elementProblem({ ...best, sublime: { level: 1, bonus: 0, element: 0 } }, craft, false)]).toEqual([false, undefined]);
   expect(sublimeGift(best, 1, craft, false)).toEqual({ all: [[4, 9], [5, 7]], share: 0.04, attacks: true });
   expect(sublimeGift(owned({ template: 232 }), 1, craft, false).all).toEqual([[1, 36], [11, 4]]);

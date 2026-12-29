@@ -40,7 +40,7 @@ test("speed and life grow with the stars, the defences do not", () => {
 });
 test("only wings in the bag or worn count", () => {
   const things = new Map([owned({ id: 1 }), owned({ id: 2, place: 22 }), owned({ id: 3, place: 301 }), owned({ id: 4, template: 9 })].map((one) => [one.id, one]));
-  expect([wingsOf(things, craft).map(({ id }) => id), wingsOf(things, craft, true).map(({ id }) => id)]).toEqual([[2, 1], [1]]);
+  expect(wingsOf(things, craft).map(({ id }) => id)).toEqual([2, 1]);
 });
 test("each side takes a kind once, the last kind twice, and no property twice", () => {
   const [wing, best] = [owned({ color: 1 }), owned({ color: 4 })];

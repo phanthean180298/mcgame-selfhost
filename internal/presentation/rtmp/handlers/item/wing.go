@@ -19,6 +19,7 @@ const (
 	wingJoinRightID   = 9
 	wingJoinRightFrom = 3
 	wingStarMaxStones = 5
+	wingTooHigh       = "Bạn chưa mặc được cánh có thể nhận được, hãy tháo cánh chính ra trước khi dung hợp."
 )
 
 type pendingWing struct {
@@ -103,9 +104,7 @@ func (h *Handler) storeWing(ctx *rtmp.RPCContext, characterID int64, wing *domai
 	}
 	_ = ctx.Connection.SendCallback("onAddCharactorSlot", h.itemDTO(saved))
 	if saved.IsEquipped() {
-		if char, err := h.charService.GetByID(ctx.Context, characterID); err == nil && char != nil {
-			_ = ctx.Connection.SendCallback("onInitViewProp", h.getCharacterViewProps(ctx.Context, char))
-		}
+		h.refreshWornGear(ctx, characterID)
 	}
 	return saved, true
 }
@@ -202,12 +201,20 @@ func (h *Handler) joinWings(ctx *rtmp.RPCContext, args []interface{}, rateOf fun
 	fail := map[string]interface{}{"f": false}
 	main := h.carriedWing(ctx, characterID, ids[0])
 	others, ok := h.wingsToJoin(ctx, characterID, ids[0], args[1])
-	if main == nil || main.SlotType != domainitem.SlotTypeBag || !ok {
+	if main == nil || !ok {
 		return fail, nil
 	}
 	rate, ok := rateOf(main, others)
 	if !ok {
 		return fail, nil
+	}
+	for _, wing := range others {
+		joined := copyWing(main)
+		joined.TemplateID = wing.TemplateID
+		if err := h.itemService.CanStayWorn(ctx.Context, characterID, joined); err != nil {
+			_ = ctx.Connection.SendCallback("onMidNote", wingTooHigh)
+			return fail, nil
+		}
 	}
 	color := appitem.WingColor(main)
 	if color >= wingJoinRightFrom {
@@ -237,6 +244,11 @@ func (h *Handler) joinWings(ctx *rtmp.RPCContext, args []interface{}, rateOf fun
 	saved, ok := h.storeWing(ctx, characterID, rolled)
 	if !ok {
 		return fail, nil
+	}
+	if saved.IsEquipped() {
+		if char, err := h.charService.GetByID(ctx.Context, characterID); err == nil && char != nil {
+			h.sendEquipAppearanceCallbacks(ctx, char, saved)
+		}
 	}
 	return map[string]interface{}{"f": true, "e": float64(saved.ID), "i": float64(saved.ID), "sid": float64(saved.CalculateSID()), "n": h.itemDTO(saved)}, nil
 }

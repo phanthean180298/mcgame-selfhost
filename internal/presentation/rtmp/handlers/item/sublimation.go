@@ -29,9 +29,13 @@ func (h *Handler) registerSublimation(dispatcher *rtmp.RPCDispatcher) {
 	}
 }
 
+func isWorkPlace(it *domainitem.Item, pet bool) bool {
+	return isGearPlace(it) || (pet && it.SlotType == domainitem.SlotTypePetEquipped)
+}
+
 func (h *Handler) sublimeTarget(ctx *rtmp.RPCContext, characterID, itemID int64, pet bool) *domainitem.Item {
 	it, err := h.itemService.GetItemByID(ctx.Context, characterID, itemID)
-	if err != nil || it == nil || it.SlotType != domainitem.SlotTypeBag || !h.itemService.CanSublime(it, pet) {
+	if err != nil || it == nil || !isWorkPlace(it, pet) || !h.itemService.CanSublime(it, pet) {
 		return nil
 	}
 	return it
@@ -44,6 +48,7 @@ func (h *Handler) saveSublimation(ctx *rtmp.RPCContext, characterID int64, chang
 		return nil
 	}
 	_ = ctx.Connection.SendCallback("onAddCharactorSlot", h.itemDTO(saved))
+	h.refreshWearer(ctx, characterID, saved)
 	return map[string]interface{}{"itemId": float64(saved.ID), "flagStr": appitem.SublimationOf(saved).Flag(), "num": left}
 }
 

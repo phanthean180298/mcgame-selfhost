@@ -1,5 +1,5 @@
 /** The bag of the original that folds out at the right of the workshop: gear above, materials below. A pressed thing goes to the first place that takes it. */
-import { bagOf, canMix, inBag, isGem } from "../game/workshop.ts";
+import { bagOf, canMix, inBag, isAtHand, isGem } from "../game/workshop.ts";
 import type { Owned } from "../game/items.ts";
 import type { Bench } from "./bench.ts";
 import { make } from "./dom.ts";
@@ -22,7 +22,7 @@ export const [BAG_LEFT, WITH_BAG] = [498, 750];
 const PER_PAGE = 18;
 
 /** One thing in the bag at the side: how it looks and what a press does. */
-export interface Cell { readonly item: Item; readonly press: () => void; readonly about?: () => HTMLElement | Promise<HTMLElement> }
+export interface Cell { readonly item: Item; readonly press: () => void; readonly about?: () => HTMLElement | Promise<HTMLElement>; /** Gear on the player or a pet stands first, with a mark. */ readonly worn?: boolean }
 export type Later = () => Promise<Cell>;
 export interface FoldBag { readonly view: HTMLElement; draw(name: string, above: readonly Later[], below: readonly Later[]): void }
 
@@ -48,9 +48,10 @@ export function foldBag(left: number, height: number, openShop: () => void, rene
 
   const slots = async (cells: readonly Later[]): Promise<readonly HTMLElement[]> => {
     const all = await Promise.all(cells.map((cell) => cell()));
-    return [...all.map(({ item, press, about }) => {
+    return [...all.map(({ item, press, about, worn }) => {
       const one = slot(item, press);
       one.ariaLabel = item.name;
+      if (worn) { one.classList.add("on-body"); one.ariaLabel += ", đang mặc"; }
       if (about) return hint(one, about);
       one.title = item.name;
       return one;
@@ -85,11 +86,11 @@ export function bagHandle(box: HTMLElement, view: HTMLElement, [left, top]: read
 
 export function sideBag(bench: Bench, openShop: () => void, height: number): { readonly view: HTMLElement; draw(shelf: Shelf): void } {
   let shelf = SHELVES.gear;
-  const cell = (thing: Owned): Later => async () => ({ item: (await see(thing)).item, press: () => { if (!bench.put(thing)) bench.tell("Không có ô nào nhận món này."); } });
+  const cell = (thing: Owned): Later => async () => ({ item: (await see(thing)).item, worn: thing.equipment && !inBag(thing), press: () => { if (!bench.put(thing)) bench.tell("Không có ô nào nhận món này."); } });
   const bag = foldBag(BAG_LEFT, height, openShop, () => draw(shelf));
   function draw(next: Shelf): void {
     shelf = next;
-    const above = [...bench.session.things.values()].filter((thing) => inBag(thing) && shelf.upper(thing, bench)).sort((one, two) => one.place - two.place);
+    const above = [...bench.session.things.values()].filter((thing) => isAtHand(thing) && shelf.upper(thing, bench)).sort((one, two) => one.place - two.place);
     const below = shelf.lower ? bagOf(bench.session.things, ({ equipment }) => !equipment) : [];
     bag.draw(shelf.name, above.map(cell), below.map(cell));
   }

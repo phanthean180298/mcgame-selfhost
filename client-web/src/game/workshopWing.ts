@@ -1,8 +1,8 @@
 /** Wings and feathers in the workshop: the prices and conditions, which are those of the server, and its calls. */
 import type { Value } from "../net/channel.ts";
 import { dict, type Dict } from "./battle.ts";
-import { ownedOf, Places, type Bonus, type Owned, type Things } from "./items.ts";
-import { HOLES, inBag, REFUSED, type Craft, type Workshop } from "./workshop.ts";
+import { ownedOf, type Bonus, type Owned, type Things } from "./items.ts";
+import { HOLES, isAtHand, REFUSED, type Craft, type Workshop } from "./workshop.ts";
 
 /** The numbers of the template, before the colour and the stars: speed, life, both defences, and the locked share. */
 export type WingRow = readonly [speed: number, life: number, defense: number, magic: number, fixed: number];
@@ -32,8 +32,8 @@ const STAR_GROWTH = [1, 1.1, 1.21, 1.33, 1.46, 1.61, 1.77, 1.94, 2.14, 2.36, 2.6
 const TOPS = [1, 1.25, 1.5, 2.1, 3.5];
 const [LIFE, SPEED, DEFENSE, MAGIC] = [1, 11, 6, 7];
 
-export const wingsOf = (things: Things, craft: Craft, bagOnly = false): readonly Owned[] =>
-  [...things.values()].filter((one) => one.equipment && craft.wings[one.template] !== undefined && (inBag(one) || (!bagOnly && one.place >= Places.worn[0] && one.place <= Places.worn[1]))).sort((one, two) => one.place - two.place);
+export const wingsOf = (things: Things, craft: Craft): readonly Owned[] =>
+  [...things.values()].filter((one) => one.equipment && craft.wings[one.template] !== undefined && isAtHand(one)).sort((one, two) => one.place - two.place);
 const grown = (amount: number, stars: number): number => Math.floor(amount * (STAR_GROWTH[stars] ?? 1));
 /** The numbers as they count now: speed and life grow with the stars. */
 export const wingNumbers = ({ bonuses, stars }: Owned): readonly Bonus[] => bonuses.map(([prop, amount]) => [prop, prop === LIFE || prop === SPEED ? grown(amount, stars) : amount] as const);

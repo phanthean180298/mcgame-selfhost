@@ -41,7 +41,7 @@ export interface Owned {
 export type Things = ReadonlyMap<number, Owned>;
 
 /** Places are numbered through: worn, chest, bag, quest things, pet things. First and last of each row of places: the bag and the chest have a second row for the pages the original did not have. The artifacts are worn places 15 to 20. */
-export const Places = { worn: [1, 22], chest: [301, 450, 4001, 4450], bag: [2101, 2310, 3001, 3390], quest: [2311, 2340], pet: [2341, 2370] } as const;
+export const Places = { worn: [1, 22], chest: [301, 450, 4001, 4450], bag: [2101, 2310, 3001, 3390], quest: [2311, 2340], pet: [2341, 2370], petWorn: [1001, 1200] } as const;
 export const isWithin = (place: number, range: readonly number[]): boolean => range.some((first, index) => index % 2 === 0 && place >= first && place <= range[index + 1]!);
 /** All places of a range, in order. */
 export const placesOf = (range: readonly number[]): readonly number[] =>

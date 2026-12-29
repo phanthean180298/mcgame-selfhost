@@ -18,20 +18,18 @@ export function petPage(bench: Bench, narrow: boolean): Page {
   const draw = (): void => page.draw();
   const guide = (name: GuideName): HTMLElement => bench.guide(name, 115, 70, 355, 100);
   const { chosenOf, thingPlace } = toolsOf(bench, draw);
-  const own = (): Owned | undefined => petGearOf(session.things, craft, true).find(({ id }) => id === gear);
-  const placeFor = (worn: boolean): GearPlace => (piece, left, top) =>
-    bench.place("Trang bị pet", piece, left, top, (from) => bench.pick("Trang bị pet", petGearOf(session.things, craft, worn), from, (one) => { [gear, material] = [one?.id ?? 0, 0]; draw(); }, piece !== undefined));
-  const gearPlace = placeFor(false);
-  const stars = starWork(bench, draw, "petStar", placeFor(true), PET_STARS);
+  const own = (): Owned | undefined => petGearOf(session.things, craft).find(({ id }) => id === gear);
+  const gearPlace: GearPlace = (piece, left, top) =>
+    bench.place("Trang bị pet", piece, left, top, (from) => bench.pick("Trang bị pet", petGearOf(session.things, craft), from, (one) => { [gear, material] = [one?.id ?? 0, 0]; draw(); }, piece !== undefined));
+  const stars = starWork(bench, draw, "petStar", gearPlace, PET_STARS);
 
   /** What all works but the stars need: the price, the material in its place, and whether the work can start. */
-  function need(what: PetWork, chosen: Owned | undefined) {
-    const piece = chosen && petGearOf(session.things, craft, false).includes(chosen) ? chosen : undefined;
+  function need(what: PetWork, piece: Owned | undefined) {
     const price = piece && petPrice(what, piece, craft);
     const cost: Price | undefined = typeof price === "object" ? price : undefined;
     const isFit = (one: Owned): boolean => one.template === cost?.item;
     const thing = chosenOf(material, isFit) ?? [...bagOf(session.things, isFit)].sort((one, two) => two.count - one.count)[0];
-    const problem = chosen && !piece ? "Hãy tháo trang bị khỏi pet trước." : typeof price === "string" ? price : !piece ? "Hãy đặt trang bị pet đã khóa vào ô." : !thing || thing.count < cost!.count ? `Cần ${cost!.count} nguyên liệu trong một ô túi.` : "";
+    const problem = typeof price === "string" ? price : !piece ? "Hãy đặt trang bị pet đã khóa vào ô." : !thing || thing.count < cost!.count ? `Cần ${cost!.count} nguyên liệu trong một ô túi.` : "";
     /** The place of what is needed, and the place where it is put. */
     const places = (needLeft: number, putLeft: number, top: number): readonly HTMLElement[] => [
       bench.place("Vật phẩm cần", cost && sample(false, cost.item, 0, cost.count), needLeft, top, cost && ((from) => bench.show(sample(false, cost.item), from))), thingPlace("Vật phẩm", thing, putLeft, top, isFit, (id) => { material = id; })];

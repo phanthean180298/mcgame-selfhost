@@ -1,6 +1,6 @@
 /** Wings, with the list of the original: joining, new numbers, new locked numbers, holes, stars, and the works for feathers. */
 import type { Bonus, Owned } from "../game/items.ts";
-import { bagOf } from "../game/workshop.ts";
+import { bagOf, inBag } from "../game/workshop.ts";
 import { bestFixed, bestNumbers, BIND_PIECES, bindProblem, holePieces, JOIN, joinRate, mostHoles, mostJoined, rollPieces, rollProblem, WingCost, wingNumbers, wingsOf, WingStuff, WingWorkshop } from "../game/workshopWing.ts";
 import { label, sample, type Bench, type Page } from "./bench.ts";
 import { number } from "./data.ts";
@@ -44,8 +44,8 @@ export function wingPage(bench: Bench, narrow: boolean): Page {
   const holes = holesOf(bench, wings, draw);
   const own = (): Owned | undefined => wingsOf(session.things, craft).find(({ id }) => id === wing);
   const choose = (id: number): void => { [wing, stuff, others] = [id, 0, []]; draw(); };
-  const wingPlace = (piece: Owned | undefined, left: number, top: number, bagOnly = false): HTMLElement =>
-    bench.place("Cánh", piece, left, top, (from) => bench.pick("Cánh", wingsOf(session.things, craft, bagOnly), from, (one) => choose(one?.id ?? 0), piece !== undefined));
+  const wingPlace = (piece: Owned | undefined, left: number, top: number): HTMLElement =>
+    bench.place("Cánh", piece, left, top, (from) => bench.pick("Cánh", wingsOf(session.things, craft), from, (one) => choose(one?.id ?? 0), piece !== undefined));
   const isStuff = (template: number) => (one: Owned): boolean => one.template === template;
   const pile = (template: number): Owned | undefined => chosenOf(stuff, isStuff(template)) ?? [...bagOf(session.things, isStuff(template))].sort((one, two) => two.count - one.count)[0];
   /** What is needed beside what lies ready, as in the original. */
@@ -55,12 +55,14 @@ export function wingPage(bench: Bench, narrow: boolean): Page {
   const enough = (template: number, count: number): boolean => count > 0 && (pile(template)?.count ?? 0) >= count;
 
   const drawJoin: Draw = (chosen) => {
-    const main = chosen && wingsOf(session.things, craft, true).find(({ id }) => id === chosen.id);
-    const parts = others.map((id) => wingsOf(session.things, craft, true).find((one) => one.id === id)).filter((one) => one !== undefined && one.id !== main?.id) as Owned[];
+    const main = chosen;
+    /** The other wings are used up, so they come from the bag only. */
+    const spare = wingsOf(session.things, craft).filter(inBag);
+    const parts = others.map((id) => spare.find((one) => one.id === id)).filter((one) => one !== undefined && one.id !== main?.id) as Owned[];
     const most = senior && main ? mostJoined(main.color) : JOIN;
-    const rate = main ? joinRate(main, parts, senior) : "Hãy đặt cánh chính trong túi vào ô.";
+    const rate = main ? joinRate(main, parts, senior) : "Hãy đặt cánh chính vào ô.";
     const fits = (one: Owned): boolean => main !== undefined && one.id !== main.id && one.color === main.color && (!senior || one.template === main.template);
-    const free = (): readonly Owned[] => wingsOf(session.things, craft, true).filter((one) => fits(one) && !parts.some(({ id }) => id === one.id));
+    const free = (): readonly Owned[] => spare.filter((one) => fits(one) && !parts.some(({ id }) => id === one.id));
     const places = Array.from({ length: most }, (_, index) => {
       const [left, top] = senior ? [28 + (index % 8) * 42, 180 + Math.floor(index / 8) * 38] : [index < 2 ? 84.5 : 260, index % 2 ? 175 : 135];
       const part = parts[index];
@@ -80,10 +82,10 @@ export function wingPage(bench: Bench, narrow: boolean): Page {
     const previews = main ? [...new Set([main, ...parts].map(({ template }) => template))].slice(0, 5).map((template) => sample(true, template, main.color + 1)) : [];
     const ready = typeof rate === "number" || rate;
     const toggle = bench.action(senior ? "Dung hợp thường" : "Dung hợp cao cấp", true, 325, senior ? 108 : 187, 62, () => { [senior, others] = [!senior, []]; draw(); }, "pay");
-    const top = [bench.guide("wingJoin", ...GUIDE), label("Cánh chính", 167.5, 110, 60), wingPlace(main, 173.5, 135, true), toggle, ...places];
+    const top = [bench.guide("wingJoin", ...GUIDE), label("Cánh chính", 167.5, 110, 60), wingPlace(main, 173.5, 135), toggle, ...places];
     if (senior) return [
       ...top, label("Cánh phụ", 28, 160, 60), label(typeof rate === "number" ? `Tỉ lệ thành công: ${rate}%` : "", 215, 143, 170, "cyan"),
-      bench.action("Tự đặt", !main ? "Hãy đặt cánh chính trong túi vào ô." : free().length > 0 || "Trong túi không còn cánh phù hợp.", 110, 264, 70, auto), bench.action("Dung hợp", ready, 200, 264, 70, press)];
+      bench.action("Tự đặt", !main ? "Hãy đặt cánh chính vào ô." : free().length > 0 || "Trong túi không còn cánh phù hợp.", 110, 264, 70, auto), bench.action("Dung hợp", ready, 200, 264, 70, press)];
     return [
       ...top, label("Cánh phụ", 78, 110, 60), label("Cánh phụ", 257, 110, 60), label(typeof rate === "number" ? `Tỉ lệ: ${rate}%` : "", 137, 175, 108, "cyan middle"), bench.action("Dung hợp", ready, 168, 195, 51, press),
       ...Array.from({ length: 5 }, (_, index) => { const one = previews[index]; const left = 56 + index * 58; return [label(`Xem trước ${index + 1}`, left, 228, 40), bench.place("Xem trước", one, left + 3, 245, one && ((from) => bench.show(one, from)))]; }).flat()];

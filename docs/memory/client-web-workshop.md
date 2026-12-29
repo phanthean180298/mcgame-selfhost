@@ -42,7 +42,10 @@ Thăng cấp cánh (Linh Vũ, đổi hình dạng): server cũng chưa có `newW
 - Tỷ lệ hợp nguyên liệu lên cấp 6 trên bảng chưa cộng phần thưởng VIP; server tự cộng.
 
 - Giá của T.bị pet trong `workshopPet.ts` chép từ `internal/application/item/pet_equipment.go`; đổi một bên thì đổi cả hai.
-- Đồ pet đang đeo chỉ thăng tinh được; các việc khác server chỉ nhận đồ nằm trong túi.
+- Đồ đang mặc và đồ pet đang đeo làm được mọi việc ngay tại chỗ (Phan yêu cầu 29/12; ô của bản gốc chỉ nhận đồ kéo từ túi). `isAtHand` trong `src/game/workshop.ts` chọn đồ, túi bên phải xếp chúng lên đầu với chữ "Mặc".
+- Ngoại lệ: phân giải trang bị (mất hẳn món đồ) và cánh phụ khi dung hợp vẫn phải nằm trong túi.
+- Sau mỗi việc server gọi `refreshWearer` (`handlers/item/gear.go`): chỉ số người hoặc pet được tính lại từ đầu từ các món đang mặc, không cộng dồn. Kiểm tra: `worn_gear_test.go`.
+- Thăng cấp đồ đang mặc, đồ pet, hoặc dung hợp cánh đang mặc bị từ chối trước khi thu phí nếu người hay pet chưa mặc được món mới.
 
 - Giá thần tu, giới hạn vòng và màu dòng tẩy luyện trong `src/game/workshopMagic.ts` chép từ `internal/domain/magicweapon` và `internal/application/magicweapon`; bảng Pha Lê lấy từ `TBL_ARTIFACT`.
 - Tái lập thuộc tính và tẩy hàng loạt trả kết quả bằng lệnh gọi riêng của server, nên dùng `Session.askFor`.

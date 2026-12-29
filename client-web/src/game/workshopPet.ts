@@ -1,7 +1,7 @@
 /** Changing the gear of pets: the prices, which are those of the server, and its calls. */
 import { dict } from "./battle.ts";
 import { ownedOf, type Bonus, type Owned, type Things } from "./items.ts";
-import { inBag, REFUSED, type Craft, type Workshop } from "./workshop.ts";
+import { isAtHand, REFUSED, type Craft, type Workshop } from "./workshop.ts";
 
 /** How much more a treasure costs: 0 for the common six places, 1 for one that several pets share, 2 for one of a single pet. */
 export type PetRow = readonly [level: number, next: number, rare: 0 | 1 | 2];
@@ -31,11 +31,9 @@ export function petPrice(what: PetWork, gear: Owned, craft: Craft): Price | stri
   if (!count) return what === "bind" ? "Trang bị này không đổi được thuộc tính khóa." : "Chỉ có trang bị pet màu tím hoặc màu cam mới có thể tái thiết lập thuộc tính";
   return { item: what === "bind" ? BIND_ITEM : REROLL_ITEM, count: count * SHARES[rare], silver: REROLL_SILVER, rate: 100 };
 }
-const WORN = [1001, 1200] as const;
-const isWorn = ({ place }: Owned): boolean => place >= WORN[0] && place <= WORN[1];
-/** Pet gear in the bag. Stars also go on gear that a pet wears; the other works are only for the bag. */
-export const petGearOf = (things: Things, craft: Craft, worn: boolean): readonly Owned[] =>
-  [...things.values()].filter((one) => one.equipment && craft.pet[one.template] !== undefined && (inBag(one) || (worn && isWorn(one)))).sort((one, two) => one.place - two.place);
+/** Pet gear in the bag and on the pets: all works take both. */
+export const petGearOf = (things: Things, craft: Craft): readonly Owned[] =>
+  [...things.values()].filter((one) => one.equipment && craft.pet[one.template] !== undefined && isAtHand(one)).sort((one, two) => one.place - two.place);
 
 export interface Reroll { readonly before: readonly Bonus[]; readonly after: readonly Bonus[] }
 const SURE = { bind: "surepetEquModBind", reroll: "surePetEquModPre" } as const;

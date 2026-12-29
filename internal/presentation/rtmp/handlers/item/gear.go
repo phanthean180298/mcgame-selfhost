@@ -1,7 +1,8 @@
 // Steps shared by the equipment panel calls. The gear must lie in the bag or be worn; wings and magic weapons have
 // their own panels, and the client's slot (EQUIP_COMMON) takes kinds 1 to 4 and 12 only: costumes and flyers can
 // have no holes, gems or stars, and pet gear has its own tab, which shares only the stars. Silver and materials are taken before a result is rolled, and an offer the player accepts is
-// put on the item as it is at that moment, so changes made in between are kept.
+// put on the item as it is at that moment, so changes made in between are kept. After a change of gear that is worn,
+// the stats of the player or pet are reckoned anew from all that is worn, never added to the old ones.
 package item
 
 import (
@@ -12,6 +13,7 @@ import (
 	domainitem "mcgame-server/internal/domain/item"
 	gamedatamodels "mcgame-server/internal/gamedata/models"
 	"mcgame-server/internal/infrastructure/rtmp"
+	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
 
 	"go.uber.org/zap"
 )
@@ -134,10 +136,22 @@ func (h *Handler) storeGear(ctx *rtmp.RPCContext, characterID int64, changed *do
 		return nil, false
 	}
 	_ = ctx.Connection.SendCallback("onAddCharactorSlot", h.itemDTO(saved))
-	if saved.IsEquipped() {
-		h.refreshWornGear(ctx, characterID)
-	}
+	h.refreshWearer(ctx, characterID, saved)
 	return saved, true
+}
+
+func (h *Handler) refreshWearer(ctx *rtmp.RPCContext, characterID int64, changed *domainitem.Item) {
+	switch {
+	case changed.IsEquipped():
+		h.refreshWornGear(ctx, characterID)
+	case changed.SlotType == domainitem.SlotTypePetEquipped && h.petService != nil:
+		wearer, err := h.petService.WearerOf(ctx.Context, characterID, changed.ID)
+		if err != nil {
+			h.logger.Warn("pet stats not refreshed after equipment change", zap.Int64("character_id", characterID), zap.Int64("item_id", changed.ID), zap.Error(err))
+			return
+		}
+		rtmputils.SendPetProperty(ctx, wearer)
+	}
 }
 
 func (h *Handler) refreshWornGear(ctx *rtmp.RPCContext, characterID int64) *character.Character {
