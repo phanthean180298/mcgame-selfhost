@@ -569,3 +569,8 @@ Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đ
 - Bảng ở `client-web/src/game/classSkills.ts`, tra theo tên chiêu và nguyên tố. Server gửi `element` cạnh `skill` (`tellElement` trong `element_chain.go`), vì một tên như Phi Vũ có sáu nguyên tố.
 - `bullet` là đạn: tay giơ lên, đạn bay tới, rồi hình nổ mới hiện (`bolts` trong `arena.ts`).
 - Đã thấy trên game mẫu, mã hình đọc từ các tệp trang đó tự tải: Phi Vũ hệ Thủy nổ xanh lá, Băng Trùy, Viêm Bạo 436 rồi 414, Vẫn Thạch 434 rồi 431, Đại Địa Chi Nộ 434 rồi 425, Hải Vương Hống 437 rồi 430 trên từng con (không có sóng lớn), Vân Phong Biến Chuyển 432 (nổ hồng; bộ hình của mình không có tấm này nên còn giữ lốc xoáy). Các chiêu khác chọn theo màu nguyên tố và video Phan xem.
+
+## Bảng Xủ quẻ và khung thừa trên bản build (29/12/2026)
+
+- Khác bản gốc theo ý Phan: bảng Xủ quẻ không tô đen cả màn hình, vẫn thấy bản đồ quanh bảng. Bản gốc tô đen (`blackImg` trong `PetSoulProductPanel.as`).
+- lightningcss 1.33.0 nén `border-image: none` thành `border-image:` rỗng, trình duyệt bỏ dòng đó nên khung xanh phủ lên hình. Chỉ hỏng trên bản build, bản dev vẫn đúng. `keepFrameless` trong `vite.config.ts` đổi sang `border-image-source: none` lúc build.

@@ -22,6 +22,12 @@ const missingArt = (): Plugin => ({ name: "missing-art", configureServer: tellMi
 /** The packed version shows the same prepared pictures without a second copy on the disk. A junction is the kind of link that Windows allows without extra rights; other systems ignore the word. */
 const linkPictures = (): Plugin => ({ name: "link-pictures", apply: "build", closeBundle: () => { if (!existsSync(join(BUILT, "art"))) symlinkSync(join(PICTURES, "art"), join(BUILT, "art"), "junction"); } });
 
+/** The packer of the styles writes "border-image: none" with nothing after the colon, and a browser then keeps the frame. The longer name comes through whole. */
+const keepFrameless = (): Plugin => ({
+  name: "keep-frameless", apply: "build", enforce: "pre",
+  transform: (code, id) => (id.split("?")[0]!.endsWith(".css") ? { code: code.replace(/border-image:\s*none/g, "border-image-source: none"), map: null } : undefined),
+});
+
 const DAY = 24 * 60 * 60 * 1000;
 /** A page that is still open asks for the files of its own build, so those stay for a day after a newer one. */
 const dropOldFiles = (): Plugin => ({
@@ -39,5 +45,5 @@ export default defineConfig({
   build: { outDir: BUILT, emptyOutDir: false, copyPublicDir: false },
   server: { host: "127.0.0.1", port: 5190, strictPort: true, fs: { allow: [pathOf("."), PICTURES, CACHE] } },
   preview: { host: "127.0.0.1", port: 5191, strictPort: true },
-  plugins: [missingArt(), bridgeBoth(), linkPictures(), dropOldFiles()],
+  plugins: [keepFrameless(), missingArt(), bridgeBoth(), linkPictures(), dropOldFiles()],
 });
