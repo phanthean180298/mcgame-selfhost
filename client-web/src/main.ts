@@ -135,7 +135,7 @@ async function play(signing: Promise<Session>): Promise<void> {
     const plazaWindow = new PlazaPanel(session, ui, plaza, () => scene.mapId === PLAZA_MAP, tell);
     scene.pieces.onMeet = (id) => void (triple.meet(id) || tula.meet(id) || plaza.meet(id));
     scene.pieces.onCleared = () => { triple.end(); tula.end(); plaza.end(); };
-    const mail = new MailPanel(new Mails(session, tell), session, ui, tell);
+    const mail = new MailPanel(new Mails(session, tell), session, ui, bag, tell);
     session.listen("initViewMailManagerPanel", () => { talk.close(); mail.show(); });
     const chest = new ChestPanel(session, ui, tell);
     session.onChest = () => { talk.close(); chest.show(); bag.show(chest.window); };

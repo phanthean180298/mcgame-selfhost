@@ -11,3 +11,7 @@
 .original.mails input { height: 19px; }
 .mails .mail-text { height: 100%; margin: 0; padding: 9px 11px; overflow: auto; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; user-select: text; }
 .letter-box .field { justify-content: flex-start; overflow: hidden; }
+/* The money fields of the original have no border, ticked or not. The line shows only where one types. */
+.original.mails input.payment { height: 18px; padding: 0 2px; border: 0; background: none; color: #fff; font-size: 11px; text-shadow: 1px 1px 1px #000; opacity: 1; }
+.original.mails input.payment:focus { outline: 1px solid #6fd6e2; }
+.original.mails .tick.bold { font-weight: 700; }

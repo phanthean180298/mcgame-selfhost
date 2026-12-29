@@ -2,14 +2,18 @@
 import { md5 } from "../net/md5.ts";
 import type { Value } from "../net/channel.ts";
 import { dict, type Dict } from "./battle.ts";
+import { ownedOf, type Owned } from "./items.ts";
+import { StillLocked } from "./moneyLock.ts";
+import { isEmptyParcel, isPaid, parcelRefusal, parcelWords, takeRefusal, type Parcel } from "./parcel.ts";
+import { petOf, type Pet } from "./pets.ts";
 import type { Session } from "./session.ts";
 
-export interface Gift { readonly equipment: boolean; readonly template: number; readonly count: number }
+export interface Gift { readonly equipment: boolean; readonly template: number; readonly count: number; /** What a player sent keeps its stars and stones. */ readonly thing?: Owned }
 export interface Mail {
   readonly id: number; readonly sender: number; readonly from: string; readonly subject: string; readonly text: string;
-  readonly silver: number; readonly gold: number; readonly feeSilver: number; readonly feeGold: number; readonly gift: Gift | undefined; readonly sent: number; readonly read: number;
+  readonly silver: number; readonly gold: number; readonly feeSilver: number; readonly feeGold: number; readonly gift: Gift | undefined; readonly pet: Pet | undefined; readonly sent: number; readonly read: number;
 }
-const [ITEM, EQUIPMENT, UNREAD, DAY] = [29, 19, -1, 86_400_000];
+const [ITEM, EQUIPMENT, PET, UNREAD, DAY] = [29, 19, 39, -1, 86_400_000];
 /** A mail stays 30 days, and 10 days once it is read (GamePredef.MAILDATE). */
 const [STAYS, STAYS_READ] = [30, 10];
 const CROWDED = 99;
@@ -24,11 +28,12 @@ export function mailOf(value: Value | undefined): Mail {
   return {
     id: number("id"), sender: number("senderId"), from: String(row.sn ?? ""), subject: String(row.subject ?? ""), text: plain(String(row.text ?? "")),
     silver: number("money"), gold: number("gold"), feeSilver: number("codMoney"), feeGold: number("codGold"), sent: number("date"), read: Number(row.readDate ?? UNREAD),
-    gift: (kind === ITEM || kind === EQUIPMENT) && template > 0 && count > 0 ? { equipment: kind === EQUIPMENT, template, count } : undefined,
+    gift: (kind === ITEM || kind === EQUIPMENT) && template > 0 && count > 0 ? { equipment: kind === EQUIPMENT, template, count, ...(row.thing ? { thing: ownedOf(row.thing) } : {}) } : undefined,
+    pet: kind === PET && row.pet ? petOf(row.pet) : undefined,
   };
 }
 export const isRead = ({ read }: Mail): boolean => read !== UNREAD;
-export const hasGift = ({ silver, gold, gift }: Mail): boolean => silver > 0 || gold > 0 || gift !== undefined;
+export const hasGift = ({ silver, gold, gift, pet }: Mail): boolean => silver > 0 || gold > 0 || gift !== undefined || pet !== undefined;
 export const daysLeft = (mail: Mail, now: number): number => Math.max(0, Math.trunc((isRead(mail) ? STAYS_READ : STAYS) - (now - (isRead(mail) ? mail.read : mail.sent)) / DAY));
 export const fromSystem = ({ sender }: Mail): boolean => sender <= 0;
 /** What is asked before mails are thrown away. The gift of a player goes back, that of the system is lost. */
@@ -72,9 +77,15 @@ export class Mails {
     const { newDate } = dict(await this.session.ask("setReadDate", mail.id));
     if (newDate !== undefined) this.put({ ...mail, read: Number(newDate) });
   }
-  async take(mail: Mail): Promise<void> {
-    if (await this.session.askNumber("takeMail", mail.id) !== mail.id) throw new Error("Chưa nhận được đồ trong thư.");
-    this.put({ ...(this.all.get(mail.id) ?? mail), silver: 0, gold: 0, gift: undefined });
+  /** As in the original the server first looks at the second password, then the room in the bags and the purse are looked at. */
+  async mayTake(mail: Mail, password: string): Promise<void> {
+    if ((await this.session.askValue("unlockMoney", md5(password))) !== true) throw new StillLocked();
+    const refusal = takeRefusal(mail, this.session);
+    if (refusal) throw new Error(refusal);
+  }
+  async take(mail: Mail, password: string): Promise<void> {
+    if (await this.session.askNumber("takeMail", mail.id, ...(isPaid(mail) ? [md5(password)] : [])) !== mail.id) throw new Error("Chưa nhận được đồ trong thư.");
+    this.put({ ...(this.all.get(mail.id) ?? mail), silver: 0, gold: 0, feeSilver: 0, feeGold: 0, gift: undefined, pet: undefined });
   }
   async drop(ids: readonly number[]): Promise<void> {
     const gone = Object.values(dict(await this.session.ask("delMails", [...ids]))).map(Number);
@@ -82,12 +93,15 @@ export class Mails {
     this.draw();
     if (gone.length === 0) throw new Error("Chưa xóa được thư.");
   }
+  /** Why this mail cannot go. */
+  refusal(to: string, subject: string, text: string, parcel: Parcel): string | undefined {
+    if (!to) return "Điền tên người nhận!";
+    if (to === String(this.session.self.name ?? "")) return "Không thể tự gửi thư cho mình!";
+    return parcelRefusal(parcel, this.session.self) ?? (!subject && !text && isEmptyParcel(parcel) ? "Thư đang trống." : undefined);
+  }
   /** The answer comes as "onAddMail". */
-  async send(to: string, subject: string, text: string, password: string): Promise<void> {
-    if (!to) throw new Error("Điền tên người nhận!");
-    if (to === String(this.session.self.name ?? "")) throw new Error("Không thể tự gửi thư cho mình!");
-    if (!subject && !text) throw new Error("Thư đang trống.");
-    await this.session.askQuiet("addMail", to, { subject, text }, md5(password));
+  async send(to: string, subject: string, text: string, parcel: Parcel, password: string): Promise<void> {
+    await this.session.askQuiet("addMail", to, { subject, text, ...parcelWords(parcel) }, md5(password));
   }
   private arrive(row: Dict): void {
     const id = Number(row.id);

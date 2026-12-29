@@ -44,3 +44,9 @@ A mail for the client has `codFlag` 1 and `codMoney`/`codGold` while it asks for
 ## Tests
 
 `MCGAME_TEST_DB_URL` runs the rolled-back tests. The races commit, so they need `MCGAME_TEST_SCRATCH_DB_URL`, a throwaway copy made with `pg_dump -s -n player -n public`.
+
+## Client windows (client-web)
+
+- `src/game/parcel.ts` holds the rules (what goes to the server, why a mail cannot go or be taken, the question before a payment), `src/ui/mailWriting.ts` the page "Viết thư", `src/ui/mailPanel.ts` the lists and one letter. All places come from `MailManagerPanel.as` and `MailPanel.as`.
+- A thing or a pet is dragged from the bag into the place; a press on the empty place opens the bag, two quick presses take it out. The numbers can be typed only while "Tặng" or "Thu phí" is ticked.
+- Taking asks for the second password first (`unlockMoney`), then looks at purse and room, then asks about the payment, in the order of the original.
