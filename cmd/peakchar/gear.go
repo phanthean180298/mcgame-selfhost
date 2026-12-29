@@ -47,14 +47,19 @@ func (w *world) newGear(ctx context.Context, char *domainchar.Character, templat
 	if err != nil {
 		return nil, fmt.Errorf("add gear %d: %w", templateID, err)
 	}
-	if _, err := w.items.UpdateEquipmentQuality(ctx, added.ID, gearQuality); err != nil {
-		return nil, err
+	if takesQuality(tpl) {
+		if _, err := w.items.UpdateEquipmentQuality(ctx, added.ID, gearQuality); err != nil {
+			return nil, err
+		}
 	}
 	it, err := w.itemRepo.FindByID(ctx, added.ID)
 	if err != nil {
 		return nil, err
 	}
 	change(it, tpl)
+	if err := refuse(ownerOf(char).gearFaults(it, tpl)...); err != nil {
+		return nil, err
+	}
 	return it, w.itemRepo.Update(ctx, it)
 }
 
@@ -116,6 +121,8 @@ func (w *world) wearWeaponsAndWings(ctx context.Context, char *domainchar.Charac
 	changes := map[int]func(*domainitem.Item, *models.EquiptTemplateTemplate){
 		p.weapon: func(it *domainitem.Item, tpl *models.EquiptTemplateTemplate) {
 			setStars(it, mainWeaponStar)
+			it.ColorCode = domainmw.LevelColorCode(mainWeaponStar)
+			it.Properties["color"] = strconv.Itoa(domainitem.EquipmentDisplayColorFromColorCode(it.ColorCode))
 			it.Properties["mainProp1"], it.Properties["mainProp2"] = int(tpl.MainProp1), int(tpl.MainProp2)
 			domainmw.SetPropFloat(it, domainmw.PropKeyMainPropNum1, tpl.MainPropNum1*mainWeaponRing)
 			domainmw.SetPropFloat(it, domainmw.PropKeyMainPropNum2, tpl.MainPropNum2*mainWeaponRing)

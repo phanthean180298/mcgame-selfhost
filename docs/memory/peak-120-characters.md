@@ -8,7 +8,7 @@ Built on 2026-12-25 by `bin/peakchar -set 120 -build` (`cmd/peakchar/plan120.go`
 | peak5 | PeakLien120 | Thợ Săn, Thỏ Baby | 4,223,346 | 790,560 | 951,808 | 0 / 0, pet 17.6 / 0 |
 | peak6 | PeakKiem120 | Hiệp Sĩ, Thỏ Baby | 4,154,967 | 794,922 | 944,033 | 43 / 0, pet 17.6 / 0 |
 
-- Stopped at level 120: gear (115 to 120), medals (`clevel`), star palace 9, awakening 55, skills, pets 125 (5 above the owner), pet gear 120. Features whose table names no level are full. No rebirth skills (6047 to 6157).
+- Stopped at level 120: gear (115 to 120), medals (`clevel`), star palace 9, awakening 55, skills, pets 125 (5 above the owner), pet gear 120. Features whose table names no level are full. No rebirth skills (6047 to 6157). Class skills stop at level 9 since 29 December (class rank 4).
 - Counter: the book Phản Kích is for dragon pets only, so Hắc Nhân Mã (class 1) cannot learn it. Its 95.6 comes from pet stones, talents, the soul Nghịch Tập, a carved medal, the suit Thanh Dạ and Ngưng Tụ. Phản Kích Pháp Thuật (50%, Sáng Thế Chi Phá) is a separate roll.
 - Chain: the data gives chain to the knight only (Liên Hoàn Quyết +29, sword +4). The hunter has no source apart from food (+10 or +15 for an hour) and monster hearts of about 0.2 each.
 - `prop_combo` and `prop_counter` of the creature table (35 and 10 for these pets) are added to the pet as percent since the evening of 25 December 2026.
@@ -77,6 +77,16 @@ It was first built with the 213 titles, the mount and Ma Pháp Bí Trận (HP 8,
 - Event medals without a level limit: 82, 83, 90, 99, 100, 157, 218, 259, 260, 288, 315, 316, 317, 427 (50), and 354, 459, 466. 99 (Bá Vương Vô Song) and 100 count only when worn.
 - 92, 354, 436, 459 and 466 end on 28 Jan 2027.
 - Left out: Tranh Bá (level 80), Tula (80), Rèn Luyện (130), Đông Huyền ranks (Ma Binh, 120), VIP, couples, forum staff.
+
+### Corrected by the rules of the original (29 Dec 2026, night)
+
+The rules and the check: [rules-for-made-characters.md](rules-for-made-characters.md). Where a number above differs, this paragraph counts.
+
+- Pet stars had no growth: 12 stars now add 1.56 (quality 2.90 to 4.46). Main pets, attack or magic: Lôi Lân Ảnh 1,404,751, Momo of PeakXaThu 689,898, Đại Thánh of PeakDanhY 1,314,422, Hắc Nhân Mã of PeakPhan120 754,884, rabbits 835,314 (PeakLien120), 713,548 (PeakKiem120), 825,302 (PeakThoSan120), Momo of Hạo Thiên 237,143.
+- Class skills of the four level 120 characters went from 10 to 9, five of Hạo Thiên from 7 and 6 to 5. Class ranks are set: 5 at level 160, 4 at 120, 2 at 50.
+- All gloves are white and keep stars and gems. Those without VIP wear 1126 (level 100), Hạo Thiên 1123 (level 20). PeakKiem120 has VIP and keeps 1127.
+- The main magic weapon of Hạo Thiên had the numbers of rank 8 at level 15 and now has the top of rank 7.
+- Hạo Thiên after this: HP 4,678,771, attack 587,050, speed 129,710. PeakPhan120 HP 14,749,526; PeakLien120 attack 1,721,245, PeakKiem120 1,751,106, PeakThoSan120 1,760,738.
 
 ## Fights (10 each, no potions or food)
 

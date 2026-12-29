@@ -2,6 +2,10 @@
 
 Players advance through six class ranks (`cl ∈ {0..5}`: Kiến Tập → Sơ Cấp → Trung Cấp → Cao Cấp → Chuyên Gia → Tông Sư) by completing class quests (`quest.Type == 3`). Each rank gates which skills the player may learn via `data_tbl_skill.req_c_l`. Reincarnation skills (`req_c_l == 10`) gate on `character.rebirth_exp > 0` and are a parallel system, not a 7th rank.
 
+## Fault found on 29 December 2026, not changed
+
+The server raises the rank after any quest of type 3. In the data type 3 holds other quests (285 rows, from level 20, for example "Thăm Hỏi", errands for the instructor). The promotion quests are of **type 1**: 686 to 691 at level 10, 677 at 40, 2464 to 2471 at 80, 4038 to 4045 at 119, 5407 to 5414 at 150, with "Sơ cấp nghề", "Trung cấp nghề" and so on in `a_script_text`. They raise nothing here. So a real player who does the right quests stays at rank 0 and cannot learn skill level 2, while five quests of type 3 give rank 5 at any level. The guides of 4399 and funmily name the same levels as the data. It is a rule of the game that touches power, so it waits for Phan.
+
 ## DB
 
 - `player.character_progression.class_rank smallint not null default 0`

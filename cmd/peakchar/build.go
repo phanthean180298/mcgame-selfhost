@@ -13,7 +13,6 @@ import (
 
 const (
 	petPlaces   = 30
-	skillTop    = 10
 	activeKinds = 2
 	guardHoly   = 5
 	guardBeast  = 30
@@ -60,6 +59,7 @@ func (w *world) raise(ctx context.Context, char *domainchar.Character, p plan) e
 		"lvData":  state{"0": guardHoly, "1": guardBeast, "2": guardBeast, "3": guardBeast, "4": guardBeast},
 		"petData": state{},
 	}
+	char.ClassRank = classRankAt(p.level)
 	char.RecalculateStats()
 	return w.characters.Update(ctx, char)
 }
@@ -68,14 +68,14 @@ func (w *world) learnSkills(ctx context.Context, char *domainchar.Character, p p
 	wanted := map[string]int{}
 	own := "|" + strconv.Itoa(p.class) + "|"
 	for _, row := range w.data.GetAllSkills() {
-		if row.ReqClass == own && int(row.Kind) <= activeKinds && int(row.ReqLevel) <= p.level && p.takesSkill(int(row.ID), int(row.Level)) {
+		if row.ReqClass == own && int(row.Kind) <= activeKinds && int(row.Level) >= nearTop && ownerOf(char).skillFault(row) == "" {
 			if known := w.data.GetSkill(wanted[row.CodeName]); known == nil || known.Level < row.Level {
 				wanted[row.CodeName] = int(row.ID)
 			}
 		}
 	}
 	for _, id := range sharedPassives {
-		if row := w.data.GetSkill(id); row != nil && int(row.ReqLevel) <= p.level {
+		if row := w.data.GetSkill(id); row != nil && ownerOf(char).skillFault(row) == "" {
 			wanted[row.CodeName] = id
 		}
 	}

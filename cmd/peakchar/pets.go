@@ -54,6 +54,9 @@ func (w *world) newPet(ctx context.Context, charID int64, creature, ownerLevel i
 	}
 	p.Experience = 0
 	p.SetBinded(true)
+	if err := refuse(owner{level: ownerLevel}.petFaults(p, tpl)...); err != nil {
+		return nil, err
+	}
 	return p, w.petRepo.Save(ctx, p)
 }
 

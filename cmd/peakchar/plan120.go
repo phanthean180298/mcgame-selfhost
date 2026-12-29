@@ -2,7 +2,7 @@
 // Hắc Nhân Mã, which hits back at every blow and also answers with Sáng Thế Chi Phá. PeakLien120 lives by chained blows:
 // a hunter with Thỏ Baby. PeakKiem120 is a knight with the same pet, because the data gives chain
 // to no other class: Liên Hoàn Quyết +29 and the sword +4. Gear, medals, star palace, awakening, skills and pets (5 levels above the owner) stop at what
-// level 120 allows. Features whose tables name no level are full. The skills of rebirth (6047 to 6157) are left out: the
+// level 120 allows. Features whose tables name no level are full. Skills stop at level 9, the last of class rank 4. The skills of rebirth (6047 to 6157) are left out: the
 // server has no way to be reborn. A plan can lean to one property (strike back 10, chain 12), which then takes the
 // free places of medals, talents, pet souls, pet stones and monster hearts.
 package main
@@ -10,18 +10,17 @@ package main
 import "github.com/google/uuid"
 
 const (
-	levelOf120                = 120
-	propCounter, propCombo    = 10, 12
-	rebirthFirst, rebirthLast = 6047, 6157
-	nearTop                   = 9
-	starsFrom, starsEvery     = 75, 5
-	starsTop                  = 12
-	soulCounter               = 700
-	soulPierce                = 840
-	soulAttack, soulMagic     = 100, 150
-	stoneCounter              = 60
-	stoneMagic                = 24
-	stoneFree, stoneAttack    = 6, 1
+	levelOf120             = 120
+	propCounter, propCombo = 10, 12
+	nearTop                = 9
+	starsFrom, starsEvery  = 75, 5
+	starsTop               = 12
+	soulCounter            = 700
+	soulPierce             = 840
+	soulAttack, soulMagic  = 100, 150
+	stoneCounter           = 60
+	stoneMagic             = 24
+	stoneFree, stoneAttack = 6, 1
 )
 
 var plans120 = []plan{
@@ -43,13 +42,6 @@ var plans120 = []plan{
 		weapon: 1353, pet: petPlan{creature: 1423, kind: 4, magic: true, talisman: [2]int{1688, 1689}, suit: []int{1258, 1268, 1263, 1283, 1273, 1278},
 			books: []int{1621, 1673, 1622, 3216, 3219, 3220, 3224, 3471, 3473}},
 	},
-}
-
-func (p plan) takesSkill(id, level int) bool {
-	if p.level == peakLevel {
-		return level == skillTop
-	}
-	return level >= nearTop && (id < rebirthFirst || id > rebirthLast)
 }
 
 func (p plan) leaning(plain, counter, combo int) int {

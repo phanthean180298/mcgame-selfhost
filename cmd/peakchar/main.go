@@ -1,6 +1,7 @@
 // Makes the three peak test characters (level 160, features at their highest level) on the accounts peak1 to peak3 and
 // prints their computed sheets. Only for these accounts and only while they are signed out: writes go past the cache of
 // the running server. "peakchar" prints the sheets, "peakchar -build" makes the characters again from nothing, "peakchar -birth" gives their pets the skills they are born with, "peakchar -fight" fights the great bosses, "peakchar -duel" each other, "peakchar -bosses" lists what every boss can use in a fight. "-set 120" does the same with the level 120 characters of plan120.go.
+// "peakchar -check 175,777" reads any character against the rules of the original game (rules.go).
 package main
 
 import (
@@ -25,6 +26,7 @@ func main() {
 	only := flag.String("only", "", "fight with or repair these characters only, names separated by commas")
 	set := flag.Int("set", peakLevel, "which characters: 160 or 120")
 	bosses := flag.Bool("bosses", false, "list the skills of every boss as the server reads them")
+	check := flag.String("check", "", "read these characters against the rules of the original, numbers separated by commas")
 	flag.Parse()
 	if *set == levelOf120 {
 		plans = plans120
@@ -32,7 +34,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "peakchar: no such set")
 		os.Exit(1)
 	}
-	if err := run(context.Background(), options{*build, *parts, *fight, *duel, *birth, *bosses, *only}); err != nil {
+	if err := run(context.Background(), options{*build, *parts, *fight, *duel, *birth, *bosses, *only, *check}); err != nil {
 		fmt.Fprintln(os.Stderr, "peakchar:", err)
 		os.Exit(1)
 	}
@@ -40,7 +42,7 @@ func main() {
 
 type options struct {
 	build, parts, fight, duel, birth, bosses bool
-	only                                     string
+	only, check                              string
 }
 
 func run(ctx context.Context, o options) error {
@@ -49,6 +51,9 @@ func run(ctx context.Context, o options) error {
 		return err
 	}
 	defer w.db.Close()
+	if o.check != "" {
+		return w.checkAll(ctx, o.check)
+	}
 	if o.bosses {
 		return w.listBossSkills()
 	}

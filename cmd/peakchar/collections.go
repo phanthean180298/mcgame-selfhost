@@ -44,14 +44,6 @@ func forAttack[T any](attack int, physical, magic T) T {
 	return magic
 }
 
-func mountForms() state {
-	forms := state{}
-	for id := 1; id <= 20; id++ {
-		forms[strconv.Itoa(id)] = 1
-	}
-	return forms
-}
-
 func (w *world) mysteries() state {
 	books := state{}
 	for kind := 1; kind <= 20; kind++ {

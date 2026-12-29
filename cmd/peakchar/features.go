@@ -1,5 +1,6 @@
 // Features of a peak character, written in the shapes the stat code reads. Places with a free choice take the
-// attack property of the class first. Not given: the daily VIP buff, titles (no stats) and Kỳ Linh.
+// attack property of the class first. Not given: the daily VIP buff, titles, Kỳ Linh
+// and the mount, which the original opens only after a rebirth.
 package main
 
 import (
@@ -78,7 +79,6 @@ func (w *world) features160(ctx context.Context, char *domainchar.Character, p p
 			"charBuff": state{"t": w.medalAt(pick(521, 531), p.level)}, "petBuff": state{"t": w.medalAt(p.leaning(215, 245, 255), p.level)},
 		},
 		domainfeature.FeaturePRS:             {"tid": 50, "actArr": count(1, 22, func(i int) interface{} { return i })},
-		domainfeature.FeatureMount:           {"lv": 19, "exp": 74540, "upLv": 12, "extraDresses": mountForms()},
 		domainfeature.FeatureMysteryTreasure: {"mysBook": w.mysteries()},
 		domainfeature.FeatureActivePet:       w.handbook(),
 		domainfeature.FeaturePetTalent:       w.talents(p),
@@ -88,6 +88,9 @@ func (w *world) features160(ctx context.Context, char *domainchar.Character, p p
 		domainfeature.FeatureHeiyaoshi:       {"lastActFigure": heiyaoshi.MaxFigure + 1},
 	}
 	for key, value := range states {
+		if err := refuse(ownerOf(char).featureFault(key)); err != nil {
+			return err
+		}
 		if err := w.features.UpsertCharacterFeatureState(ctx, &domainfeature.CharacterFeatureState{CharacterID: char.ID, FeatureKey: key, State: value}); err != nil {
 			return fmt.Errorf("feature %s: %w", key, err)
 		}
