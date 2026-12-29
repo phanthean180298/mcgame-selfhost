@@ -9,6 +9,7 @@ import { numberOf } from "./game/hero.ts";
 import { lying, Places } from "./game/items.ts";
 import { idOf, looksOf, numbersOf } from "./game/pets.ts";
 import { Step, type Ways } from "./game/quests.ts";
+import { coinsFor } from "./game/moneyLock.ts";
 import { refused, type Session } from "./game/session.ts";
 import { NO_SKILLS, type Row, type Skills } from "./game/tactics.ts";
 import type { Fight } from "./fight.ts";
@@ -340,6 +341,7 @@ export class Auto {
         this.say(`Đi mua đồ cho: ${name}`);
         await this.walkTo(data, job.npc, turn);
         const before = this.progress(job.quest);
+        await session.unlock(coinsFor(job.good, session.pay)).catch(() => { throw new Finished("Tiền dùng để mua đang khóa, tự động đã dừng."); });
         await this.ask("buy", () => session.buy(job.good[0], job.count, false));
         await this.readQuests();
         /** Never pay twice for the same thing. */

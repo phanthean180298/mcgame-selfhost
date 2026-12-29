@@ -224,7 +224,7 @@ export class PetPanel {
     if (ringsOf(pet).size > 0) return this.tell("Pet đã có Mệnh Hồn, không thể xóa");
     const free = (second?: string): void => void attempt(this.session, this.tell, this.session.freePet(id, second).then(() => this.tell(`Mất 1 pet: [${name}]`)), "Chưa thả được pet này.");
     askBox(this.ui, "Pet", `Xác nhận phóng sinh pet này?(${name})`, () => {
-      if ((Number(pet.growRate) || 0) > PRECIOUS) askPassword(this.ui, "Xóa pet", free); else free();
+      if ((Number(pet.growRate) || 0) > PRECIOUS) askPassword(this.ui, "Xóa pet", free, { again: true }); else free();
     });
   }
   /** Questions stand in the middle of the screen, as in the original. */

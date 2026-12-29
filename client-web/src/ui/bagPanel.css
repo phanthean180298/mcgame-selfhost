@@ -16,3 +16,10 @@
 .bag-tools .sort { background-image: url("./original/sort.webp"); }
 /* Choosing what comes out of a bag. */
 .gift-pick .gift-words { display: grid; place-items: center; margin: 0; overflow: hidden; font-size: 11px; line-height: 1.1; text-align: center; }
+/* The coins of free gold and silver are locks. */
+.bag-money button.coin { padding: 0; border: 0; background-color: transparent; cursor: pointer; }
+.bag-money button.coin:hover { filter: brightness(1.2); }
+.bag-money .gold.shut { background-image: url("./original/goldlocked.webp"); }
+.bag-money .gold.open { background-image: url("./original/goldopen.webp"); }
+.bag-money .money.shut { background-image: url("./original/silverlocked.webp"); }
+.bag-money .money.open { background-image: url("./original/silveropen.webp"); }

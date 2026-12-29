@@ -130,6 +130,6 @@ export class TradePanel {
     const isBagFull = lying(session.things, Places.bag).size + things.filter(Boolean).length > places;
     const isPetFull = pets.some(Boolean) && session.pets.size + pets.filter(Boolean).length > numberOf(session.self, "petMaxNum") + trade.mine.pets.filter(Boolean).length;
     if (isBagFull || isPetFull) return this.tell(isBagFull && isPetFull ? "Không đủ chỗ trống trong túi đồ và túi pet!" : isBagFull ? "Không có đủ không gian túi đồ!" : "Không đủ Ô Pet!");
-    askPassword(this.ui, "Giao dịch vật phẩm", (word) => void attempt(session, this.tell, trade.confirm(word), "Giao dịch chưa thành công."));
+    askPassword(this.ui, "Giao dịch vật phẩm", (word) => void attempt(session, this.tell, trade.confirm(word), "Giao dịch chưa thành công."), { again: session.lock.isShut("gold") });
   }
 }

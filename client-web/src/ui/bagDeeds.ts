@@ -10,6 +10,8 @@ import { wordsOf } from "./dom.ts";
 
 /** Things of a better quality than this are sold only with the second password. */
 const PLAIN = 2;
+/** Above blue. Some things have no colour of their own: then this one tells it. */
+const isPrecious = (thing: Owned, row?: ItemRow): boolean => (row === undefined || row[4] < 0 ? thing.color : row[4]) > PLAIN;
 const NOT_USED = "Chưa dùng được vật phẩm này.";
 const FOR_PET = "Vật phẩm này bạn không dùng được! Món này dành cho pet: giữ Ctrl rồi nhấp đôi, hoặc bấm nút túi cạnh ảnh pet rồi bấm vào món đồ.";
 
@@ -63,7 +65,11 @@ export class BagDeeds {
     this.run(this.session.bind(thing.id), "Chưa khóa được.");
   }
   drop(thing: Owned): void {
-    askPassword(this.ui, "Xóa vật phẩm", (word) => this.run(this.session.drop(thing.id, word), "Chưa vứt được. Hãy xem lại mật khẩu cấp 2."));
+    const question = "Xác nhận hủy vật phẩm này?";
+    const send = (word = ""): void => this.run(this.session.drop(thing.id, word), "Chưa vứt được.");
+    itemRow(thing.equipment, thing.template).then((row) => {
+      if (isPrecious(thing, row)) askPassword(this.ui, "Xóa vật phẩm", send, { question }); else askBox(this.ui, "", question, () => send());
+    }).catch((error: unknown) => this.tell(wordsOf(error)));
   }
   splitTo(thing: Owned, to: number): void {
     this.askCount("Tách", 1, thing.count - 1, (count) => this.run(this.session.split(thing.place, to, count), "Chưa tách được."));
@@ -74,7 +80,7 @@ export class BagDeeds {
     if (paid === 0) return this.tell("Cửa hàng không mua món này.");
     this.withRow(thing, (row) => {
       const send = (second?: string): void => this.run(this.session.sell(thing.id, second), "Chưa bán được.");
-      if ((row[4] < 0 ? thing.color : row[4]) > PLAIN) return askPassword(this.ui, "Bán vật phẩm", send);
+      if (isPrecious(thing, row)) return askPassword(this.ui, "Bán vật phẩm", send, { question: "Xác nhận bán vật phẩm này?" });
       if (atOnce) return send();
       askBox(this.ui, "Bán vật phẩm", "Xác nhận bán vật phẩm này?", () => send());
     });

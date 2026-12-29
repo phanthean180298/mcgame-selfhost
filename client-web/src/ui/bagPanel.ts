@@ -3,6 +3,7 @@ import "./bagPanel.css";
 import { BAG_PAGES, pagesOf, type Page } from "../game/bag.ts";
 import { isWithin, Places, type Owned } from "../game/items.ts";
 import { idOf, inOrder, isFighting, looksOf, nameOf, shownRank } from "../game/pets.ts";
+import type { Coin } from "../game/moneyLock.ts";
 import { PURSES, type Purse, type Sales } from "../game/shop.ts";
 import { portraitOf } from "../world/look.ts";
 import type { Session } from "../game/session.ts";
@@ -28,11 +29,28 @@ import useHand from "./original/use.webp";
 
 const SIZE = { width: 278, height: 510 };
 const MONEY = ["moneyBind", "goldBind", "money", "gold"] as const;
+/** What the original says when the mouse rests on the way to pay. */
+const PAYS: Readonly<Record<Purse, string>> = {
+  moneyBind: "Chọn chi trả bằng ngân phiếu: Vật phẩm sau khi mua bằng ngân phiếu sẽ bị khóa.", money: "Chọn chi trả bằng bạc: Vật phẩm sau khi mua bằng bạc sẽ không bị khóa.",
+  goldBind: "Chọn chi trả bằng kim phiếu: Vật phẩm sau khi mua bằng kim phiếu sẽ bị khóa.", gold: "Chọn chi trả bằng vàng: Vật phẩm sau khi mua bằng vàng sẽ không bị khóa.",
+};
+/** Free gold and free silver have a lock on their coin. */
+const LOCKS: Readonly<Partial<Record<Purse, Coin>>> = { gold: "gold", money: "money" };
+const LOCK_HINTS: Readonly<Record<Coin, string>> = {
+  gold: "Nhấp vào để khóa hoặc mở khóa vàng, dùng mật mã bảo vệ để mở khóa.", money: "Nhấp vào để khóa hoặc mở khóa bạc, dùng mật mã bảo vệ để mở khóa.",
+};
 const TOOLS = [["use", "Dùng"], ["drop", "Vứt bỏ"], ["split", "Tách"], ["repair", "Sửa"], ["lock", "Khóa"], ["sort", "Sắp xếp"]] as const;
 const TOOL_PLACES = [21, 63, 104, 145, 184, 225];
 /** Left and top of each kind of money. */
 const MONEY_PLACES: readonly (readonly [number, number])[] = [[15, 0], [143, 0], [15, 25], [143, 25]];
 type Tool = (typeof TOOLS)[number][0];
+/** What the original says over the tools. Gear loses nothing here, so there is nothing to repair. */
+const TOOL_HINTS: Readonly<Record<Tool, string>> = {
+  use: "Sử dụng: Nhấp vào biểu tượng rồi nhấp vào vật phẩm trong túi đồ để sử dụng", drop: "Vứt bỏ: Nhấp vào biểu tượng rồi nhấp vào vật phẩm trong túi đồ để vứt bỏ",
+  split: "Tách rời: Nhấp vào biểu tượng rồi nhấp vào vật phẩm trong túi đồ để tách rời", repair: "Sửa chữa: Đồ ở đây không hao độ bền nên không cần sửa.",
+  lock: "Khóa: Nhấp vào biểu tượng rồi nhấp vào vật phẩm trong túi đồ để tiến hành khóa vật phẩm, thao tác này có thể sẽ làm cho vật phẩm xuất hiện thuộc tính mới",
+  sort: "Sắp xếp: Sau khi nhấn vào biểu tượng, hệ thống sẽ sắp xếp túi đồ của bạn theo thứ tự, thời gian sắp xếp là 30 giây",
+};
 const [PET_TABS, PET_PLACES] = [40, 18];
 /** Widths of the heads of the pages. */
 const [HEAD, WORD] = [25, 38];
@@ -131,13 +149,24 @@ export class BagPanel {
     const { session } = this;
     const name = PURSES[key]!;
     const one = tick("", session.pay.silver === key || session.pay.gold === key, () => void attempt(session, this.tell, session.payWith(key).then(this.drawMoney), "Chưa đổi được cách trả."));
-    one.ariaLabel = one.title = `Trả bằng ${name}`;
-    return make("p", "", at(Object.assign(make("i", `coin ${key}`), { title: name }), 0, 3), at(Object.assign(make("b", "field", number.format(Number(session.self[key] ?? 0))), { title: name }), 22, 1, 85, 18), at(one, 106, 2));
+    one.ariaLabel = `Trả bằng ${name}`;
+    hint(one, PAYS[key]);
+    const lock = LOCKS[key];
+    return make("p", "", at(lock ? this.lockOn(lock) : Object.assign(make("i", `coin ${key}`), { title: name }), 0, 3), at(Object.assign(make("b", "field", number.format(Number(session.self[key] ?? 0))), { title: name }), 22, 1, 85, 18), at(one, 106, 2));
+  }
+  /** The coin is the lock, as in the original: a press opens it with the second password or shuts it again. */
+  private lockOn(coin: Coin): HTMLElement {
+    const { lock } = this.session;
+    const isShut = lock.isShut(coin);
+    const press = Object.assign(make("button", `coin ${coin} ${isShut ? "shut" : "open"}`), { type: "button", ariaLabel: `${isShut ? "Mở khóa" : "Khóa"} ${PURSES[coin]!}` } as const);
+    press.addEventListener("click", () => { if (lock.isShut(coin)) void attempt(this.session, this.tell, lock.open(coin), "Chưa mở khóa được."); else lock.close(coin); });
+    return hint(press, LOCK_HINTS[coin]);
   }
   /** A tool hangs on the mouse until the thing it is meant for is pressed. */
   private drawTools(): void {
     this.tools.replaceChildren(...TOOLS.map(([tool, name], index) => {
-      const press = Object.assign(make("button", tool), { type: "button", title: name, ariaLabel: name, ariaPressed: String(this.tool?.name === tool) } as const);
+      const press = Object.assign(make("button", tool), { type: "button", ariaLabel: name, ariaPressed: String(this.tool?.name === tool) } as const);
+      hint(press, TOOL_HINTS[tool]);
       press.disabled = this.choice !== undefined;
       press.addEventListener("click", () => {
         if (tool === "sort") return this.deeds.sort();

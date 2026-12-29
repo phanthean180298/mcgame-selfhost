@@ -96,7 +96,7 @@ export class StarTools {
   private buyFlower(template: number): void {
     void see(sampleOf({ equipment: false, template, count: 1, bound: false })).then(({ item }) => {
       const over = this.boxes.get("quality");
-      if (over) askNumber(over, item, { buy: (count) => this.act(() => this.session.buy(FLOWER_GOOD, count, true), "Chưa mua được.") });
+      if (over) askNumber(over, item, { buy: (count) => this.act(() => this.session.unlock().then(() => this.session.buy(FLOWER_GOOD, count, true)), "Chưa mua được.") });
     });
   }
 

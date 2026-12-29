@@ -2,6 +2,7 @@
 import "./quickShop.css";
 import { LivePrices } from "../game/livePrices.ts";
 import type { Session } from "../game/session.ts";
+import { coinsFor } from "../game/moneyLock.ts";
 import { costOf, isSold, type Good, type Shops } from "../game/shop.ts";
 import { attempt } from "./ask.ts";
 import { number, shops } from "./data.ts";
@@ -70,6 +71,7 @@ export class QuickShop {
     const { session } = this;
     const short = costOf(good, count, session.self, session.pay, currencies).find(({ enough }) => !enough);
     if (short) throw new Error(`Không đủ ${short.name}, cần ${number.format(short.amount)}.`);
+    await session.unlock(coinsFor(good, session.pay));
     try { await session.buy(good[0], count, true, this.live.shown(good[0]) && good[3]); } catch (error) {
       this.live.forget();
       this.draw();

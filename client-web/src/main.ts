@@ -1,7 +1,7 @@
 import "../fonts/nunito.css";
 import "./ui/style.css";
 import { alertButton } from "./game/alerts.ts";
-import { askBox, showBox } from "./ui/ask.ts";
+import { askBox, passwordOf, showBox } from "./ui/ask.ts";
 import { showHeroes } from "./ui/heroes.ts";
 import { EventBar } from "./ui/eventBar.ts";
 import { eventWindows, VIP } from "./ui/eventWindows.ts";
@@ -115,7 +115,8 @@ async function play(signing: Promise<Session>): Promise<void> {
     session.onFace = (who, code) => faceOver(ui, who, () => scene.headOf(who), code);
     readFor(session);
     /** What the server and the map say stands as a notice; words of the windows open a box where the original does. */
-    const tell = (words: string): void => { const button = alertButton(words); if (button) showBox(ui, "Thông báo", words, button); else place.tell(words); };
+    const tell = (words: string): void => { if (!words) return; const button = alertButton(words); if (button) showBox(ui, "Thông báo", words, button); else place.tell(words); };
+    session.lock.asks = (title) => passwordOf(ui, title);
     const party = new Party(session, { tell, ask: (...question) => askBox(ui, ...question), line: (ids) => scene.line(ids), scatter: (ids) => scene.scatter(ids) });
     const bag = new BagPanel(session, ui, tell);
     const donates = new Donates(session);

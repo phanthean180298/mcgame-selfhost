@@ -1,6 +1,8 @@
 /** The questions of the original in the middle of the screen, and one way to tell why the server refused. */
 import { coloured } from "./colouredWords.ts";
 import { make, wordsOf } from "./dom.ts";
+import { StillLocked } from "../game/moneyLock.ts";
+import { secondWord } from "../game/secondWord.ts";
 import { button } from "./frame.ts";
 import { alertBox, inputBox, standQuestion } from "./question.ts";
 
@@ -37,8 +39,23 @@ export function askChoice(ui: HTMLElement, title: string, words: string, choices
   const box = alertBox(title, words, [...ways, no], away);
   standQuestion(ui, box, ways[0] ?? no);
 }
-/** Asks for the second password in the middle of the screen, always with the same words. */
-export const askPassword = (ui: HTMLElement, title: string, done: (word: string) => void): void => askWord(ui, title, coloured("{#fd4f1a|Mã bảo vệ (Mặc định: 123456)}"), secondPassword(), done);
+const typePassword = (ui: HTMLElement, title: string, done: (word: string) => void): void => askWord(ui, title, coloured("{#fd4f1a|Mã bảo vệ (Mặc định: 123456)}"), secondPassword(), done);
+/** How a thing that needs the second password goes on when the server has taken the password before: at once, after this question, or it asks again all the same. */
+export interface Known { readonly question?: string; readonly again?: boolean }
+/** Asks for the second password in the middle of the screen, always with the same words, but only until the server has taken it once. */
+export function askPassword(ui: HTMLElement, title: string, done: (word: string) => void, { question, again = false }: Known = {}): void {
+  const { known } = secondWord;
+  if (known === "" || again) return typePassword(ui, title, (word) => { secondWord.type(word); done(word); });
+  if (question === undefined) return done(known);
+  askBox(ui, "", question, () => done(known));
+}
+/** The same for who waits for the word: nothing when the box goes away without an answer. */
+export const passwordOf = (ui: HTMLElement, title: string): Promise<string | undefined> => new Promise((done) => {
+  typePassword(ui, title, done);
+  const box = ui.querySelector(":scope > .question");
+  const watch = new MutationObserver(() => { if (box?.isConnected) return; watch.disconnect(); done(undefined); });
+  watch.observe(ui, { childList: true });
+});
 /** Asks for a word or a number in the middle of the screen, as the InputPanel of the original. A number has "Tối đa" beside it. */
 export function askWord(ui: HTMLElement, title: string, words: Words, word: HTMLInputElement | HTMLSelectElement, done: (word: string) => void): void {
   const away = (): void => box.remove();
@@ -73,6 +90,7 @@ export function choiceInput(label: string, choices: readonly (readonly [value: s
 export async function attempt(session: { readonly notes: number }, tell: (words: string) => void, asked: Promise<unknown>, failed: string): Promise<void> {
   const { notes } = session;
   try { await asked; } catch (error) {
+    if (error instanceof StillLocked) return;
     if (session.notes !== notes) return;
     const words = wordsOf(error);
     tell(VIETNAMESE.test(words) ? words : failed);

@@ -14,15 +14,18 @@ import { trialsOf, type Trials } from "./climbs.ts";
 import { marksOf, type Marks } from "./handbook.ts";
 import { numberOf, type Draft } from "./hero.ts";
 import { From } from "./skills.ts";
-import { TitleKind, wornOf, type WornTitles } from "./titles.ts";
-import { decorationsOf, gearChange, gearOf, type Gear, type GearChange, type Shown } from "./worn.ts";
+import { TitleKind, type WornTitles } from "./titles.ts";
+import { decorationsOf, gearChange, type GearChange, type Shown } from "./worn.ts";
 import { AURA_CHANGES, type Auras } from "./auras.ts";
 import { FIGHTS_WHILE_STILL, FINDINGS } from "./special.ts";
+import { MoneyLock, type Coin } from "./moneyLock.ts";
+import { secondWord } from "./secondWord.ts";
 import { reportOf, type Report } from "./starMap.ts";
 import { coinsOf, expOf, faceIn, gotOf, keep, NOTES, ROOMS, saidOf, whisperIn, whisperOf, wordsIn, type Line as Said, type OpenRoom } from "./chat.ts";
 import { isOn } from "./options.ts";
 import { settingsFor, type Quick } from "./quick.ts";
 import { workOf, type Work } from "./gathering.ts";
+import { someone, someonesPet, type Someone } from "./people.ts";
 import { idOf, isFighting, PET_CHANGES, petsOf, type Pets } from "./pets.ts";
 import { eventsOf, shownEvents, withEvent, type EventState } from "./events.ts";
 import { giftFor } from "./questGift.ts";
@@ -31,6 +34,7 @@ import { itemRow, questRow } from "../ui/data.ts";
 import { menuOf, plain, talkOf, type Menu, type Talk } from "./talk.ts";
 import { dict, listOf, openingOf, scriptOf, type Dict, type Opening, type Order, type Script } from "./battle.ts";
 
+export { dyeOn, someone, type Someone } from "./people.ts";
 /** Proof of the program version, the same fixed text for everyone. */
 const VERSION_PROOF = "d1689447018802dbd2879d29e888eae2";
 const STAY_AWAKE = 20_000;
@@ -53,22 +57,6 @@ const heroesOf = (all: Value | undefined): readonly Hero[] => (all as readonly V
   const about = dict(value);
   return { id: Number(about.id), name: String(about.name), level: Number(about.level), portrait: String(about.iconCode), leaving: Number(about.delTime) > 0, kind: Number(about.classId), isWoman: Number(about.gender) === 1 };
 });
-export interface Someone {
-  readonly id: string; readonly name: string; readonly look: string; readonly x: number; readonly y: number; readonly dir: number; readonly level?: number;
-  /** The hue the server tells, and the numbers in the tables of people and creatures, where the other colours stand. */
-  readonly hue?: number; readonly person?: string; readonly creature?: string;
-  /** Only of players: the colour of the class figure, and that figure, for a costume without pictures. */
-  readonly dye?: number; readonly own?: string;
-  /** The pet that walks behind a player. */
-  readonly pet?: Someone;
-  /** The look of the animal a player rides. */
-  readonly ride?: string;
-  readonly grouped?: boolean;
-  readonly titles?: WornTitles;
-  readonly gear?: Gear;
-  readonly shown?: readonly Shown[];
-  readonly flies?: boolean;
-}
 export type Route = readonly (readonly [number, number])[];
 /** The first answer tells about soul gems beside the numbers of the character. */
 const SOUL_NEWS = ["soulBagData", "tempSoulData", "crystalSid", "soulExp", "soulChip"] as const;
@@ -115,35 +103,6 @@ export interface FightEvents { start(opening: Opening): void; watch(opening: Ope
 export interface Learned { readonly id: number; readonly level: number }
 interface Line { readonly id: number; readonly clients: number; readonly max: number; readonly status: number; readonly auction: boolean; readonly guild: boolean }
 
-/** Costumes and changed figures keep their own colours: only the figures of the classes are dyed. */
-const CLASS_FIGURE = /^2050/;
-export const dyeOn = (look: string, dye: number): number => (CLASS_FIGURE.test(look) ? dye : 0);
-/** The number of the figure of each class, from class 1 on. */
-const FIGURES = [1, 6, 2, 5, 3, 4];
-function figureOf(kind: number, isWoman: boolean): string | undefined {
-  const figure = FIGURES[kind - 1];
-  return figure === undefined ? undefined : `${isWoman ? "2050080" : "2050070"}${String(figure).padStart(6, "0")}`;
-}
-/** Only players have a class. A costume stands before the figure of the class, as in the original. */
-export const someone = (value: Value, id: string): Someone => {
-  const about = dict(value);
-  const [isPlayer, isDressed, dye] = [about.classId !== undefined, Number(about.dressResCode ?? 0) > 0, Number(about.colorCode) || 0];
-  const own = isPlayer ? figureOf(Number(about.classId), Number(about.gender) === 1) : undefined;
-  const look = String((isDressed ? about.dressResCode : about.resCode) ?? "");
-  return {
-    id, name: String(about.name ?? ""), look, x: Number(about.posX ?? about.x ?? 0), y: Number(about.posY ?? about.y ?? 0),
-    dir: Number(about.posDir ?? 0), level: about.level === undefined ? undefined : Number(about.level),
-    ...(about.colorCode === undefined ? {} : isPlayer ? { hue: dyeOn(look, dye), dye } : { hue: dye }),
-    ...(own ? { own } : {}),
-    ...(Number(about.mountResCode ?? 0) > 0 ? { ride: String(about.mountResCode) } : {}),
-    ...(wornOf(value) ? { titles: wornOf(value)! } : {}),
-    gear: gearOf(value), ...(about.decoInfo === undefined ? {} : { shown: decorationsOf(about.decoInfo) }), ...(about.isFlying === true ? { flies: true } : {}),
-    ...(about.inGroup === true ? { grouped: true } : {}),
-    ...(about.nid === undefined ? {} : { person: String(about.nid) }),
-    ...(dict(about.showPetObj).resCode === undefined ? {} : { pet: someone(about.showPetObj!, `pet${id}`) }),
-  };
-};
-const someonesPet = (value: Value | undefined, owner: string): Someone | undefined => (dict(value).resCode === undefined ? undefined : someone(value!, `pet${owner}`));
 const learnedOf = (all: Value | undefined): readonly Learned[] => listOf(all).map(dict).map(({ skillId, sid, level }) => ({ id: Number(skillId ?? sid), level: Number(level ?? 1) }));
 /** A pet keeps its skills in numbered places: 0 is empty and -1 is closed. */
 function petSkillsOf(pet: Value | undefined): readonly Learned[] {
@@ -215,6 +174,8 @@ export class Session {
   onTwice: ((thing: Owned) => void) | undefined;
   /** Which money pays: the server keeps this choice for the character. */
   pay: Pay = { silver: "moneyBind", gold: "goldBind" };
+  /** The locks on the money that is not bound, and the second password. */
+  readonly lock = new MoneyLock(secondWord, async (proof) => (await this.askValue("unlockMoney", proof)) === true, () => { for (const draw of this.selfChanged) draw(); });
   /** How many notes the server sent. A refusal with its own note needs no second one. */
   notes = 0;
   /** The pet that fights along, 0 for none. */
@@ -314,6 +275,8 @@ export class Session {
     }
     line.on("onBeginFlying", (value) => events.soar(String(dict(value).id), true));
     line.on("onStopFlying", (value) => events.soar(String(dict(value).id), false));
+    /** The server took the second password. */
+    line.on("setClientDP", (proof) => secondWord.taken(String(proof)));
     line.on("onChangeLine", (now) => { this.channel = Number(now) + 1; this.onChannel(this.channel); });
     line.on("onTitleUpdate", (value) => { const { cid, tid } = dict(value); events.title(String(cid), { lasting: Math.max(Number(tid) || 0, 0) }); });
     line.on("onActTitleUpdate", (value) => { const { cid, tid, tname } = dict(value); events.title(String(cid), { timed: Math.max(Number(tid) || 0, 0), own: String(tname ?? "") }); });
@@ -321,7 +284,7 @@ export class Session {
     line.on("npcFuncInit", (value) => talks.open(talkOf(value!)));
     line.on("onList", (...parts) => talks.menu(menuOf(parts)));
     line.on("onNpcMsg", (id, words) => talks.say(Number(id), plain(words)));
-    for (const [call, room] of Object.entries(NOTES)) line.on(call, (words) => { this.notes += 1; talks.tell(plain(words)); if (room) this.hear({ room, who: "", words: plain(words) }); });
+    for (const [call, room] of Object.entries(NOTES)) line.on(call, (words) => { this.notes += 1; secondWord.hear(plain(words)); talks.tell(plain(words)); if (room) this.hear({ room, who: "", words: plain(words) }); });
     for (const [call, find] of Object.entries(FINDINGS)) line.on(call, (value) => {
       const words = find(value);
       if (words === undefined) return;
@@ -482,39 +445,39 @@ export class Session {
   }
 
   /** For what a player does in a window: hears about a refusal and about silence. */
-  private async act(call: string, ...args: readonly Value[]): Promise<void> { refused(await Promise.race([this.line.ask(call, ...args), late()])); }
+  private async act(call: string, ...args: readonly Value[]): Promise<void> { await this.askValue(call, ...args); }
+  /** Before free money is paid. Without words: gold, when the player pays with free gold. */
+  unlock(coins: readonly Coin[] = this.pay.gold === "gold" ? ["gold"] : []): Promise<void> { return this.lock.pay(coins); }
   /** For the calls of one window, which stand in a file of their own. */
-  async ask(call: string, ...args: readonly Value[]): Promise<Dict> {
-    const answer = await Promise.race([this.line.ask(call, ...args), late()]);
-    refused(answer);
-    return dict(answer);
-  }
+  async ask(call: string, ...args: readonly Value[]): Promise<Dict> { return dict(await this.askValue(call, ...args)); }
   /** For tries that may be lost: "success: false" is an answer then, not a refusal. */
-  async askPlain(call: string, ...args: readonly Value[]): Promise<Value> { return await Promise.race([this.line.ask(call, ...args), late()]); }
-  /** For calls that are answered with a list. */
-  async askList(call: string, ...args: readonly Value[]): Promise<readonly Value[]> {
-    const answer = await Promise.race([this.line.ask(call, ...args), late()]);
-    refused(answer);
-    return listOf(answer);
+  async askPlain(call: string, ...args: readonly Value[]): Promise<Value> {
+    const waits = this.lock.before(call, args, this.pay);
+    if (waits) await waits;
+    return await Promise.race([this.line.ask(call, ...args), late()]);
   }
+  /** For calls that are answered with a list. */
+  async askList(call: string, ...args: readonly Value[]): Promise<readonly Value[]> { return listOf(await this.askValue(call, ...args)); }
   /** For calls that are answered with a single value of any kind. */
   async askValue(call: string, ...args: readonly Value[]): Promise<Value> {
-    const answer = await Promise.race([this.line.ask(call, ...args), late()]);
+    const answer = await this.askPlain(call, ...args);
     refused(answer);
     return answer;
   }
   /** For calls that are answered with nothing but a number. */
-  async askNumber(call: string, ...args: readonly Value[]): Promise<number> {
-    const answer = await Promise.race([this.line.ask(call, ...args), late()]);
-    refused(answer);
-    return Number(answer);
-  }
+  async askNumber(call: string, ...args: readonly Value[]): Promise<number> { return Number(await this.askValue(call, ...args)); }
   /** For calls the server answers only with news or a note. */
-  sendOnly(call: string, ...args: readonly Value[]): void { this.line.send(call, ...args); }
+  sendOnly(call: string, ...args: readonly Value[]): void {
+    const waits = this.lock.before(call, args, this.pay);
+    if (!waits) return this.line.send(call, ...args);
+    waits.then(() => this.line.send(call, ...args)).catch(() => undefined);
+  }
   /** For the news of one window, which stand in a file of their own. */
   listen(call: string, listener: (...parts: readonly Value[]) => void): void { this.line.on(call, listener); }
   /** For calls that get no answer when they are refused, only a note: the note ends the waiting. The player has read it already. */
   async askUnless(note: string, call: string, ...args: readonly Value[]): Promise<Value> {
+    const waits = this.lock.before(call, args, this.pay);
+    if (waits) await waits;
     const told = this.line.next(note).then((): never => { throw new Error("Chưa thực hiện được."); });
     told.catch(() => undefined);
     const answer = await Promise.race([this.line.ask(call, ...args), told, late()]);
@@ -523,6 +486,8 @@ export class Session {
   }
   /** For calls without any answer: the news tells that they are done, the note that they are refused. */
   async sendFor(news: string, note: string, call: string, ...args: readonly Value[]): Promise<Value | undefined> {
+    const waits = this.lock.before(call, args, this.pay);
+    if (waits) await waits;
     const told = this.line.next(note).then((): never => { throw new Error("Chưa thực hiện được."); });
     told.catch(() => undefined);
     const heard = this.line.next(news);
@@ -538,6 +503,8 @@ export class Session {
   private decorated: (shown: readonly Shown[]) => void = () => undefined;
   /** For calls whose result comes as a call of the server just before the answer. Some of them are never answered: then the news alone is enough. */
   async askFor(news: string, call: string, ...args: readonly Value[]): Promise<Dict> {
+    const waits = this.lock.before(call, args, this.pay);
+    if (waits) await waits;
     const heard = this.line.next(news);
     heard.catch(() => undefined);
     const answered = this.ask(call, ...args).then(() => new Promise<readonly Value[]>((done) => { setTimeout(() => done([]), NEWS_AFTER_ANSWER); }));
@@ -560,6 +527,8 @@ export class Session {
   }
   /** For calls the server answers only when it refuses. */
   async askQuiet(call: string, ...args: readonly Value[]): Promise<void> {
+    const waits = this.lock.before(call, args, this.pay);
+    if (waits) await waits;
     refused(await Promise.race([this.line.ask(call, ...args), new Promise<Value>((done) => { setTimeout(() => done(true), SILENCE); })]));
   }
   async allowPk(on: boolean): Promise<void> {
@@ -657,8 +626,8 @@ export class Session {
   }
   split(from: number, to: number, count: number): Promise<void> { return this.act("moveItemNum", from, to, count); }
   bind(thing: number): Promise<void> { return this.act("bindItem", thing); }
-  /** The server wants the second password for this. */
-  drop(thing: number, second: string): Promise<void> { return this.act("dropItem", thing, md5(second)); }
+  /** For precious things the server wants the second password. */
+  drop(thing: number, second = ""): Promise<void> { return this.act("dropItem", thing, ...(second ? [md5(second)] : [])); }
   sortBag(): Promise<void> { return this.act("bagSort"); }
   async payWith(purse: Purse): Promise<void> {
     await this.act("changeMoneyType", PURSE_NUMBERS[purse]);

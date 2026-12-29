@@ -168,7 +168,9 @@ export class HeartPanel {
     const { dust, gold } = game.vesselOf(vessel, hearts, data);
     const isShort = this.stock(game.DUST) < dust;
     if (isShort && this.stock("gold") < gold) return this.tell("Không đủ Ma Năng và vàng.");
-    askBox(this.ui, NAME, isShort ? `Ma Năng không đủ, xác nhận dùng ${number.format(gold)} Vàng để thăng cấp Vật chứa?` : `Xác nhận dùng ${number.format(dust)} Ma Năng để thăng cấp Vật chứa?`, () => game.raiseVessel(this.session, vessel));
+    askBox(this.ui, NAME, isShort ? `Ma Năng không đủ, xác nhận dùng ${number.format(gold)} Vàng để thăng cấp Vật chứa?` : `Xác nhận dùng ${number.format(dust)} Ma Năng để thăng cấp Vật chứa?`, () => {
+      void this.session.unlock(isShort ? ["gold"] : []).then(() => game.raiseVessel(this.session, vessel)).catch(() => undefined);
+    });
   }
 
   private fusePage(data: HeartData, hearts: Hearts): readonly HTMLElement[] {

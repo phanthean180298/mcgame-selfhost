@@ -1,5 +1,6 @@
 /** Opens the next closed page of the bag: with the book that lies in it, or with one bought from the big shop. */
 import type { Session } from "../game/session.ts";
+import { coinsFor } from "../game/moneyLock.ts";
 import { GOLD, PURSES } from "../game/shop.ts";
 import { askBox, attempt } from "./ask.ts";
 import { number, shops } from "./data.ts";
@@ -19,6 +20,7 @@ export async function openPage(session: Session, ui: HTMLElement, tell: (words: 
   const purse = good[4] === 1 ? "gold" : session.pay.gold;
   const buy = async (): Promise<void> => {
     if (Number(session.self[purse] ?? 0) < price) throw new Error(`Không đủ ${PURSES[purse]!}.`);
+    await session.unlock(coinsFor(good, session.pay));
     await session.buy(good[0], 1, true);
     for (let left = TRIES; left > 0; left -= 1) {
       const bought = bookIn(session);

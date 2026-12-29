@@ -3,6 +3,7 @@ import "./shopPanel.css";
 import { leftOf, type DonateGood, type Donates } from "../game/donate.ts";
 import { LivePrices } from "../game/livePrices.ts";
 import type { Session } from "../game/session.ts";
+import { coinsFor } from "../game/moneyLock.ts";
 import { costOf, GOLD, isSold, PURSES, purseOf, SILVER, type Good, type Purse, type Shops } from "../game/shop.ts";
 import { attempt } from "./ask.ts";
 import { CartPanel } from "./cartPanel.ts";
@@ -257,6 +258,7 @@ export class ShopPanel {
     const { session } = this;
     const short = costOf(good, count, session.self, session.pay, this.currencies).find(({ enough }) => !enough);
     if (short) throw new Error(`Không đủ ${short.name}, cần ${number.format(short.amount)}.`);
+    await session.unlock(coinsFor(good, session.pay));
     await session.buy(good[0], count, this.big, this.live.shown(good[0]) && good[3]);
   }
 

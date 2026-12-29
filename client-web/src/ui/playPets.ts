@@ -62,6 +62,6 @@ export class PlayPets {
     return words;
   }
   private buy(pet: PetOnSale): void {
-    askBox(this.ui, "Mua pet", `Xác định trả ${number.format(pet.gold)} vàng để mua ${pet.name}? (Chú ý: Khi mua thần thú có sẵn kỹ năng thì kỹ năng sẽ là ngẫu nhiên)`, () => void attempt(this.session, this.tell, this.session.buy(pet.good, 1, true).then(() => this.tell(`Đã mua ${pet.name}, hãy xem trong túi.`)), "Chưa mua được pet này."));
+    askBox(this.ui, "Mua pet", `Xác định trả ${number.format(pet.gold)} vàng để mua ${pet.name}? (Chú ý: Khi mua thần thú có sẵn kỹ năng thì kỹ năng sẽ là ngẫu nhiên)`, () => void attempt(this.session, this.tell, this.session.unlock().then(() => this.session.buy(pet.good, 1, true)).then(() => this.tell(`Đã mua ${pet.name}, hãy xem trong túi.`)), "Chưa mua được pet này."));
   }
 }
