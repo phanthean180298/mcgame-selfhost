@@ -46,14 +46,14 @@ export function refineWork(bench: Bench, magic: MagicWorkshop, draw: () => void,
     const box = (inside: HTMLElement | undefined, top: number): HTMLElement => at(make("div", "field work-line-box", ...(inside ? [inside] : [])), 204, top, 220, 20);
     const line = (index: number): readonly HTMLElement[] => {
       const [old, fresh, top] = [now?.[index], news?.[index], OLD_TOP + index * 24];
-      const open = (): void => bench.ask(`Cần ${OPEN_COST} vàng để kích hoạt chức năng này, xác nhận kích hoạt？`, "Đồng ý", () => bench.run(async () => { await magic.open(piece!.id, index); known = { weapon: 0 }; }));
+      const open = (): void => bench.ask(`Cần ${OPEN_COST} vàng để kích hoạt chức năng này, xác nhận kích hoạt？`, () => bench.run(async () => { await magic.open(piece!.id, index); known = { weapon: 0 }; }));
       const side = !now ? [] : old ? [at(tick("Khóa", locks[index]!, () => { const next = lockAt(now, locks, index); if (!next) return bench.tell(ONE_OPEN); [locks, news] = [next, undefined]; draw(); }), 428, top, 52, 20)]
         : [bench.action("Kích hoạt", index === 0 || Boolean(now[index - 1]) || "Cần kích hoạt 1 dòng thuộc tính", 428, top, 45, open)];
       return [box(old && refinedLine(old, true), top), ...side, box(fresh && refinedLine(fresh, true), NEW_TOPS[index]!)];
     };
     const roll = (): void => {
       const go = (): void => bench.run(async () => { news = await magic.refine(piece!.id, sent, buys); batch.drop(); });
-      if (batch.pending(piece!.id)) bench.ask(DROPS_BATCH, "Đồng ý", go);
+      if (batch.pending(piece!.id)) bench.ask(DROPS_BATCH, go);
       else go();
     };
     const lacks = problem ?? (now ? undefined : "Đang xem thuộc tính...");
@@ -63,7 +63,7 @@ export function refineWork(bench: Bench, magic: MagicWorkshop, draw: () => void,
     return [
       bench.guide("magicRefine", 115, 70, 355, 100), label("Th.Tính Gốc", 113, 176, 80, "light"), weaponPlace(piece, 117, 210), ...Array.from({ length: LINES }, (_, index) => line(index)).flat(), label("Thuộc tính mới", 113, 266, 87, "light"),
       label(`Đá Tẩy Luyện:${have}`, 137, 332), label(now ? `Cần ${stones} Đá Tẩy Luyện` : "", 270, 332), buy,
-      bench.action("Lưu", news !== undefined || "Không có thuộc tính lưu lại", 221, 354, 40, () => bench.ask(SURE_KEEP, "Đồng ý", () => keep(piece!, 0, news!))),
+      bench.action("Lưu", news !== undefined || "Không có thuộc tính lưu lại", 221, 354, 40, () => bench.ask(SURE_KEEP, () => keep(piece!, 0, news!))),
       bench.action("Tẩy", lacks ?? (stones === 0 ? "Không có thuộc tính để tẩy luyện" : buys || have >= stones || NO_STONES), 306, 354, 40, roll),
       bench.action("Tẩy H.Loạt", numberOf(bench.session.self, "pmLevel") > 0 ? lacks ?? true : ONLY_VIP, 395, 354, 70, () => batch.show(piece!, now!))];
   };

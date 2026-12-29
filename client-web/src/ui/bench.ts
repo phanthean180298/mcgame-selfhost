@@ -2,7 +2,7 @@
 import { isWithin, Places, type Bonus, type Owned } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
 import type { Craft, GuideName, Workshop } from "../game/workshop.ts";
-import { attempt, secondPassword } from "./ask.ts";
+import { askBox, askPassword, attempt } from "./ask.ts";
 import { make } from "./dom.ts";
 import { told } from "./exact.ts";
 import { FACE } from "./face.ts";
@@ -119,23 +119,17 @@ export class Bench {
       listUnder(this.win, make("section", "picks", make("h3", "", title), ...(lines.length > 0 ? lines : [make("p", "soft", "Trong túi không có món nào phù hợp.")]), ...away), from, this.closeTip);
     }).catch((error: unknown) => console.warn("The items could not be listed.", error));
   }
-  ask(words: string, yes: string, act: () => void): void {
-    this.tip(make("section", "picks", make("p", "", words), make("div", "row", button("Thôi", "plain", this.closeTip), button(yes, "plain", () => { this.closeTip(); act(); }))));
-  }
+  /** Questions stand in the middle of the screen, as the Alert and the InputPanel of the original. */
+  private get ui(): HTMLElement { return this.win.parentElement ?? document.body; }
+  ask(words: string, act: () => void): void { askBox(this.ui, "", words, act); }
   /** For what cannot be undone the server wants the second password. */
-  askSecond(words: string, yes: string, act: (second: string) => void): void {
-    const word = secondPassword();
-    const form = make("form", "picks", make("p", "", words), word, make("div", "row", button("Thôi", "plain", this.closeTip), Object.assign(button(yes, "plain", () => undefined), { type: "submit" })));
-    form.addEventListener("submit", (event) => { event.preventDefault(); this.closeTip(); act(word.value); });
-    this.tip(form);
-    word.focus();
-  }
+  askSecond(words: string, act: (second: string) => void): void { askPassword(this.ui, "Mật khẩu cấp 2", words, act); }
   /** The help of the original stands open above the places. */
   guide(name: GuideName, left: number, top: number, width: number, height: number): HTMLElement { return told(this.craft.guides[name], [left, top, width, height]); }
-  /** What a work brought is shown beside what there was. The server waits for the answer. */
+  /** What a work brought is shown beside what there was, in the Alert of the original. The server waits for the answer. */
   offer(title: string, sides: readonly HTMLElement[], keep: (yes: boolean) => Promise<void>, done: string): void {
-    const answer = (yes: boolean) => (): void => { this.closeTip(); this.run(async () => { await keep(yes); if (yes) this.tell(done); }); };
-    this.tip(make("section", "picks", make("p", "", title), make("div", "work-sides", ...sides), make("div", "row", button("Không ứng dụng", "plain", answer(false)), button("Áp dụng", "plain", answer(true)))));
+    const answer = (yes: boolean) => (): void => this.run(async () => { await keep(yes); if (yes) this.tell(done); });
+    askBox(this.ui, "", [title, make("div", "work-sides", ...sides)], answer(true), answer(false), ["Áp dụng", "Không ứng dụng"]);
   }
   /** One task at a time. The buttons wait until the server has answered. */
   run(task: () => Promise<void>): void {

@@ -77,7 +77,7 @@ export function wingPage(bench: Bench, narrow: boolean): Page {
       if (!won && before.every((id) => bench.owned(id))) throw new Error("Máy chủ không nhận. Cánh phụ phải nằm trong túi và không còn gắn lông vũ.");
       bench.tell(won ? "Dung hợp thành công" : "Dung hợp thất bại!");
     });
-    const press = (): void => bench.ask(`${parts.length} cánh phụ sẽ mất dù thành công hay không.${!main!.bound && parts.some(({ bound }) => bound) ? " Bạn đã đặt vào cánh đã khóa, cánh mới sau khi dung hợp cũng sẽ khóa!" : ""}`, "Dung hợp", join);
+    const press = (): void => bench.ask(`${parts.length} cánh phụ sẽ mất dù thành công hay không.${!main!.bound && parts.some(({ bound }) => bound) ? " Bạn đã đặt vào cánh đã khóa, cánh mới sau khi dung hợp cũng sẽ khóa!" : ""}`, join);
     const auto = (): void => { others = [...parts, ...free()].slice(0, most).map(({ id }) => id); draw(); };
     /** What may come out: one better wing of every kind that lies ready. */
     const previews = main ? [...new Set([main, ...parts].map(({ template }) => template))].slice(0, 5).map((template) => sample(true, template, main.color + 1)) : [];

@@ -61,7 +61,7 @@ export function gearPage(bench: Bench, narrow: boolean, openWings: () => void): 
     const put = (hole: number, id: number): void => { gems = new Map([...gems].filter(([other]) => other !== hole).concat(id > 0 ? [[hole, id]] : [])); draw(); };
     const remove = (hole: number): void => {
       const gem = all![hole - 1]!;
-      itemRow(false, gem).then((row) => bench.ask(`Xác định dùng ${number.format(Math.round((craft.gems[gem]?.[1] ?? 0) / 5))} vàng để tháo gỡ: ${row?.[0] ?? "bảo thạch"}?`, "Tháo", () => bench.run(async () => {
+      itemRow(false, gem).then((row) => bench.ask(`Xác định dùng ${number.format(Math.round((craft.gems[gem]?.[1] ?? 0) / 5))} vàng để tháo gỡ: ${row?.[0] ?? "bảo thạch"}?`, () => bench.run(async () => {
         holes = { key: `${piece!.id}`, all: await work.takeGem(piece!.id, hole) };
         marked = 0;
         bench.tell("Tháo gỡ bảo thạch thành công.");

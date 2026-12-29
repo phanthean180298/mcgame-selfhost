@@ -69,7 +69,7 @@ export function featherWorks(bench: Bench, wings: WingWorkshop, holes: Holes, dr
     const away = all?.[marked - 1] ?? 0;
     const remove = (): void => {
       const hole = marked;
-      itemRow(false, away).then((row) => bench.ask(`Xác nhận mất ${number.format(removeCost(craft.feathers[away]!))} bạc để bỏ: ${row?.[0] ?? "lông vũ"} (sau khi bỏ sẽ thành khóa)?`, "Bỏ", () => bench.run(async () => {
+      itemRow(false, away).then((row) => bench.ask(`Xác nhận mất ${number.format(removeCost(craft.feathers[away]!))} bạc để bỏ: ${row?.[0] ?? "lông vũ"} (sau khi bỏ sẽ thành khóa)?`, () => bench.run(async () => {
         holes.set(wing!, await wings.take(wing!.id, hole));
         marked = 0;
         bench.tell("Bỏ lông vũ thành công");
@@ -106,7 +106,7 @@ export function featherWorks(bench: Bench, wings: WingWorkshop, holes: Holes, dr
     const ready = have.some((one) => one === undefined) || twice ? "Chưa đủ nguyên liệu trong túi." : count === 0 || (lucky?.count ?? 0) >= count || "Không đủ Lông Vũ Chúc Phúc Cao Cấp.";
     const pieces = [...have, ...(count > 0 ? [lucky] : [])] as readonly Owned[];
     const mix = (): void => bench.run(async () => { bench.tell((await wings.mix(have[0]!.id, [have[1]!.id, have[2]!.id], lucky?.id ?? -1, count)) ? "Dung hợp thành công" : "Dung hợp thất bại"); });
-    const press = (): void => (pieces.some(({ bound }) => bound) && !pieces.every(({ bound }) => bound) ? bench.ask("Có nguyên liệu đã khóa nên lông vũ nhận được cũng sẽ khóa, có dung hợp không?", "Dung hợp", mix) : mix());
+    const press = (): void => (pieces.some(({ bound }) => bound) && !pieces.every(({ bound }) => bound) ? bench.ask("Có nguyên liệu đã khóa nên lông vũ nhận được cũng sẽ khóa, có dung hợp không?", mix) : mix());
     const setPick = (index: number) => (id: number): void => { picks = picks.map((old, one) => (one === index ? id : old)) as unknown as typeof picks; };
     const [LEFTS, x, y] = [[30, 110, 190], 130, 52] as const;
     const made = sample(false, row[0]);

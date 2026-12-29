@@ -64,7 +64,7 @@ export function toolsOf(bench: Bench, draw: () => void): Tools {
     thingPlace: (name, thing, left, top, fits, set) =>
       bench.place(name, thing, left, top, (from) => bench.pick(name, bagOf(bench.session.things, fits), from, (one) => { set(one?.id ?? 0); draw(); }, thing !== undefined), fits),
     binding(piece, others, words, act) {
-      if (!piece.bound && others.some(({ bound }) => bound)) bench.ask(words, "Tiếp tục", act);
+      if (!piece.bound && others.some(({ bound }) => bound)) bench.ask(words, act);
       else act();
     },
   };

@@ -46,7 +46,7 @@ export function magicPage(bench: Bench, narrow: boolean): Page {
   const drawApart: Draw = (piece) => {
     const isBag = (one: Owned): boolean => BAGS.has(one.template);
     const bags = chosenOf(bag, isBag);
-    const press = (thing: Owned, words: string, bagged: boolean) => (): void => bench.askSecond(words, "Phân giải", (second) => bench.run(async () => {
+    const press = (thing: Owned, words: string, bagged: boolean) => (): void => bench.askSecond(words, (second) => bench.run(async () => {
       const [template, count] = await magic.dismantle(thing.id, bagged, second);
       [weapon, bag] = bagged ? [weapon, 0] : [0, bag];
       bench.tell(`Phân giải thành công, nhận ${count} ${(await itemRow(false, template))?.[0] ?? "viên đá"}!`);
@@ -80,7 +80,7 @@ export function magicPage(bench: Bench, narrow: boolean): Page {
     choice.className = "work-class";
     if (now) choice.value = String(now[0]);
     choice.addEventListener("change", () => { place = Number(choice.value); });
-    const press = (): void => bench.ask(`Xác nhận tái thiết lập kỹ năng thần khí: ${(all?.find(([one]) => one === Number(choice.value)) ?? now!)[2]}?`, "Tái thiết", () => bench.run(async () => {
+    const press = (): void => bench.ask(`Xác nhận tái thiết lập kỹ năng thần khí: ${(all?.find(([one]) => one === Number(choice.value)) ?? now!)[2]}?`, () => bench.run(async () => {
       const skill = await magic.rollSkill(piece!.id, pile(Stone.skill)!.id, Number(choice.value));
       known = { weapon: 0 };
       bench.tell(`Tái thiết lập kỹ năng thần khí thành công, nhận được kỹ năng: ${(await skillRow(skill))?.[0] ?? skill}`);
@@ -94,7 +94,7 @@ export function magicPage(bench: Bench, narrow: boolean): Page {
     const to = only(bench.owned(target), "main");
     const cost = from ? moveCost(from.stars) : 0;
     const problem = !from || !to ? "Hãy đặt hai thần khí chính cùng loại vào hai ô." : moveProblem(from, to) ?? short(1, Stone.move) ?? poor(cost);
-    const press = (): void => bench.askSecond("Sau khi chuyển thuộc tính thì thần khí bên trái sẽ mất, thần khí bên phải sẽ khóa, xác nhận tiến hành chuyển thuộc tính thần khí?", "Chuyển", (second) => bench.run(async () => {
+    const press = (): void => bench.askSecond("Sau khi chuyển thuộc tính thì thần khí bên trái sẽ mất, thần khí bên phải sẽ khóa, xác nhận tiến hành chuyển thuộc tính thần khí?", (second) => bench.run(async () => {
       await magic.move(from!.id, to!.id, pile(Stone.move)!.id, second);
       [weapon, target] = [target, 0];
       bench.tell("Hoán chuyển thành công");

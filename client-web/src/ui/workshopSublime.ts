@@ -61,7 +61,7 @@ export function sublimeWorks(bench: Bench, draw: () => void, gearPlace: GearPlac
     const press = (): void => {
       if (thing) return bench.run(async () => { await refit.turn(piece!.id, thing.id, element, pet); done(); });
       if (!buys) return bench.tell("Không đủ Bụi Ma Pháp");
-      bench.ask(`Đổi nguyên tố sẽ mất ${ELEMENT_GOLD}vàng, xác nhận tiếp tục?`, "Đồng ý", () => bench.run(async () => { await refit.turnForGold(piece!.id, element, pet); done(); }));
+      bench.ask(`Đổi nguyên tố sẽ mất ${ELEMENT_GOLD}vàng, xác nhận tiếp tục?`, () => bench.run(async () => { await refit.turnForGold(piece!.id, element, pet); done(); }));
     };
     const choice = choiceInput("Nguyên tố khắc chế", [["0", "Chọn Nguyên Tố"], ...Object.entries(elements).filter(([id, words]) => Number(id) >= 1 && Number(id) <= 6 && Number(id) !== piece?.sublime?.element && words)]);
     choice.className = "work-class";
