@@ -60,3 +60,5 @@ Empty hole value is `-1`.
 - Security: `bagItemID` is validated against player-owned bag (`BagContains`); `box` and `holePos` are validated against server-side allow-lists before any state mutation.
 - `type` arg (monsterHeartSet arg[3]) is accepted but not validated server-side per research note OQ5.
 - `FOR UPDATE` is not used since the feature-state store uses `UpsertCharacterFeatureState` (single-row upsert on PK); concurrent double-send risk is low for UI drag operations.
+
+Limit of a combination (approved by Phan, 2026-12-29): `max_num` of its white row caps the amount after colour, talent and vessel. It is 5.6 to 6 times the red number for each heart, while 6 times is the most hearts and vessel can give, so it only cuts the last few percent of almost perfect sets.

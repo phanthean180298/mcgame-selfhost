@@ -14,6 +14,8 @@
 // wind, earth, water and fire, and these four beat light; wind beats earth, earth beats water, water beats fire, fire beats wind.
 // The texts call light against dark very large and dark against the four small, without numbers, so all pairs share the two
 // self-made sizes. The client also says that no element at all is weaker than any element (248): not applied, players have none.
+// A blow that pierces passes the defence and the plain cut (ReduceHurt), never the final cut (PraDef): reference folder of Phan,
+// approved on 29 December 2026. A state that makes immune is a cut of 100 points here, but it is no plain cut and holds.
 package combat
 
 import (
@@ -22,6 +24,7 @@ import (
 	"slices"
 
 	"mcgame-server/internal/domain/skill"
+	"mcgame-server/internal/domain/stats"
 )
 
 const (
@@ -249,9 +252,12 @@ func CalculateDamageWithAccuracy(attacker, defender *Participant, sk *skill.Skil
 
 	damage := baseDamage * defenseReduction(attacker, defender, defense, isMagic)
 
-	raised, finalCut, cut := attacker.EnhPhyHurt, defender.PraDef, defender.ReduceHurt1
+	raised, finalCut, cut, cutProp := attacker.EnhPhyHurt, defender.PraDef, defender.ReduceHurt1, stats.PropPhysDmgCut
 	if isMagic {
-		raised, finalCut, cut = attacker.EnhMagicHurt, defender.PraMagDef, defender.ReduceHurt2
+		raised, finalCut, cut, cutProp = attacker.EnhMagicHurt, defender.PraMagDef, defender.ReduceHurt2, stats.PropMagDmgCut
+	}
+	if result.IsDefied && defender.timedPoints(cutProp) < fullChance {
+		cut = min(cut, 0)
 	}
 	damage *= max(0, 1+(raised-finalCut)/100)
 	damage *= 1 - clampFloat(float64(cut)/100, 0, MaxReduceHurtPercent)

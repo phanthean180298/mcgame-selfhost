@@ -257,7 +257,7 @@ func (tp *TurnProcessor) dropTimedBuffs(p *Participant) []*BattleAction {
 	if len(p.timedBuffs) == 0 {
 		return nil
 	}
-	icons := p.loseBuff(func(b timedBuff) bool { return !p.IsAlive || b.until < tp.battle.CurrentRound || b.spent() })
+	icons := p.loseBuff(func(b timedBuff) bool { return (!p.IsAlive && !b.rule.Lasting) || b.until < tp.battle.CurrentRound || b.spent() })
 	return tp.dropAction(p, icons)
 }
 

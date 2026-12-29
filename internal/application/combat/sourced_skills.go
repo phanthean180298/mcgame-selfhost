@@ -5,6 +5,9 @@
 // square of the caster's quality factor. The three "immune" states of the corridor bosses and
 // Rada say "Miễn sát thương" and "Vô địch" without a number: read as all of the damage.
 // The size of the hidden blow (7035) stands in the text of Đột Kích Bí Mật.
+// The sizes of "Suy Yếu Linh Hồn" and "Duy Trì Tốc Độ" also grow with the square of the quality factor. They and the rules of
+// the locked soul (no healing, no rising, never taken away, not on bosses) come from the reference folder of Phan, approved on
+// 29 December 2026. Row 80042 is the same lock laid by a boss.
 package combat
 
 import (
@@ -26,6 +29,8 @@ const (
 	shelterAllBlueCode   = "SKILL527501"
 	shelterAllVioletCode = "SKILL527601"
 	keepFaithCode        = "SKILL502001"
+	weakenSoulCode       = "SKILL502101"
+	keepSpeedCode        = "SKILL502201"
 	hiddenBlowCode       = "SKILL702051"
 	thirstForBloodCode   = "SKILL503201"
 
@@ -62,6 +67,9 @@ var (
 		70041: {stats.PropMagDmgCut},
 	}
 
+	soulLocks = map[int]bool{2150: true, 80042: true}
+
+	soulPower  = levelSizes{2.5, 4.5, 7.5}
 	faithSpeed = levelSizes{100, 150, 200}
 	faithCrit  = levelSizes{1, 1.5, 2}
 	faithCut   = levelSizes{1.5, 2, 2.5}
@@ -98,6 +106,9 @@ func addSourcedState(rule *combat.BuffRule, skill *models.SkillTemplate) {
 			rule.Props = append(rule.Props, combat.BuffProp{Prop: prop, Size: fullCut})
 		}
 	}
+	if soulLocks[int(skill.BuffID)] {
+		rule.Lasting, rule.NoRising = true, true
+	}
 	level := int(skill.Level)
 	if level < 1 || level > petPassiveLevels {
 		return
@@ -105,6 +116,15 @@ func addSourcedState(rule *combat.BuffRule, skill *models.SkillTemplate) {
 	switch skill.CodeName {
 	case shelterAllBlueCode, shelterAllVioletCode:
 		rule.Props = append(rule.Props, combat.BuffProp{Prop: stats.PropPhysDef, Size: raisedShelterDefence, Flat: true})
+	case weakenSoulCode:
+		rule.Good, rule.ByQuality = false, true
+		rule.Props = []combat.BuffProp{
+			{Prop: stats.PropPhysDmgCut, Size: -soulPower[level-1]},
+			{Prop: stats.PropMagDmgCut, Size: -soulPower[level-1]},
+		}
+	case keepSpeedCode:
+		rule.Good, rule.ByQuality = true, true
+		rule.Props = []combat.BuffProp{{Prop: stats.PropDodge, Size: soulPower[level-1]}}
 	case keepFaithCode:
 		rule.Good, rule.ByQuality = true, true
 		rule.Props = []combat.BuffProp{

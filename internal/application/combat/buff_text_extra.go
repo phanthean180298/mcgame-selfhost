@@ -45,7 +45,7 @@ func addStateExtras(rule *combat.BuffRule, skill *models.SkillTemplate, text, sk
 	if m := hitLimit.FindStringSubmatch(skillText); m != nil {
 		rule.MaxHits = int(number(m[1]))
 	}
-	rule.NoBoss = notOnBosses.MatchString(skillText)
+	rule.NoBoss = rule.NoRising || notOnBosses.MatchString(skillText)
 }
 
 func readGuard(rule *combat.BuffRule, text string) {

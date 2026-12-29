@@ -38,7 +38,10 @@ func (tp *TurnProcessor) executeSupport(actor *Participant, targets []*Participa
 		}
 		if !target.IsAlive {
 			if rule.Revive {
-				actions = append(actions, action, tp.revive(target, rule))
+				actions = append(actions, action)
+				if !target.cannotRise() {
+					actions = append(actions, tp.revive(target, rule))
+				}
 			}
 			continue
 		}
@@ -127,10 +130,14 @@ func (tp *TurnProcessor) revive(target *Participant, rule *SkillRule) *BattleAct
 	return action
 }
 
+func (p *Participant) cannotRise() bool {
+	return slices.ContainsFunc(p.timedBuffs, func(b timedBuff) bool { return b.rule.NoRising })
+}
+
 func (tp *TurnProcessor) cleanse(p *Participant, count int, only map[StatusEffectType]bool) []int {
 	bad, shown := []timedBuff{}, map[StatusEffectType]bool{}
 	for _, timed := range p.timedBuffs {
-		if !timed.rule.Good && timed.controls(only) {
+		if !timed.rule.Good && !timed.rule.Lasting && timed.controls(only) {
 			bad = append(bad, timed)
 			shown[timed.status()] = true
 		}

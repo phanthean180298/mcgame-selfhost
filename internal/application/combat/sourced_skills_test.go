@@ -83,3 +83,22 @@ func TestThirstForBloodOnlyWorksAtTheSourcedLevel(t *testing.T) {
 		t.Fatalf("level 3: %+v", got)
 	}
 }
+
+func TestSoulSkillsFollowTheReference(t *testing.T) {
+	plain := &models.BuffTemplate{ID: 1362, Kind: buffStats}
+	weak := buildBuffRule(plain, sourcedSkill(weakenSoulCode, gamedataTypeStateAdd, 3))
+	if weak == nil || weak.Good || !weak.ByQuality || len(weak.Props) != 2 || weak.Props[0].Size != -7.5 || weak.Props[1].Prop != stats.PropMagDmgCut {
+		t.Fatalf("weaken: %+v", weak)
+	}
+	fast := buildBuffRule(plain, sourcedSkill(keepSpeedCode, gamedataTypeStateAdd, 1))
+	if fast == nil || !fast.Good || !fast.ByQuality || len(fast.Props) != 1 || fast.Props[0] != (domaincombat.BuffProp{Prop: stats.PropDodge, Size: 2.5}) {
+		t.Fatalf("speed: %+v", fast)
+	}
+	lock := &models.BuffTemplate{ID: 2150, Kind: 13, Description: "Tất cả hiệu ứng hồi phục trị liệu đều bị vô hiệu"}
+	song := sourcedSkill("SKILL545101", gamedataTypeStateAdd, 3)
+	song.BuffID = 2150
+	rule := buildBuffRule(lock, song)
+	if rule == nil || !rule.Lasting || !rule.NoRising || !rule.NoBoss {
+		t.Fatalf("lock: %+v", rule)
+	}
+}

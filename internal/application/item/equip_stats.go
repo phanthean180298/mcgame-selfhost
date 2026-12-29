@@ -49,12 +49,15 @@ func (s *Service) AggregateEquipmentStats(ctx context.Context, charID int64) cha
 				zap.Error(err))
 		} else if len(equipment) > 0 {
 			activeList := s.BuildEquipActiveList(ctx, charID)
+			gems := character.NewEquipmentStatBonuses()
 			for _, eq := range equipment {
 				s.aggregateEquipBaseStats(eq, &bonuses)
-				s.aggregateGemStats(eq, &bonuses)
+				s.aggregateGemStats(eq, &gems)
 				s.aggregateSublimationStats(eq, &bonuses)
 				s.aggregateActiveSetStats(eq, activeList, &bonuses)
 			}
+			gems.WeakenGemResists()
+			mergeEquipmentStatBonuses(&bonuses, gems)
 			s.aggregateSetStats(equipment, &bonuses)
 			aggregateSpiritStats(equipment, &bonuses)
 			if provider, ok := s.charBonusProvider.(EquippedBonusProvider); ok {

@@ -39,3 +39,24 @@ func TestLevelFiveGemsGiveMaxHP(t *testing.T) {
 		t.Fatalf("max HP %v%%, strength %v", bonuses.Percent[character.PropMaxHP], bonuses.Flat[character.PropStrength])
 	}
 }
+
+func TestResistancesOfGemsCountLessAndLess(t *testing.T) {
+	for gems, want := range map[float64]float64{0: 0, 35: 35, 40: 40, 60: 44, 90: 47, 135: 50, 300: 56} {
+		if got := character.GemResistWorth(gems); got != want {
+			t.Errorf("%v points are worth %v, want %v", gems, got, want)
+		}
+	}
+	gems := character.NewEquipmentStatBonuses()
+	for range 4 {
+		gems.AddGem(7, 35)
+	}
+	gems.AddGem(8, 35)
+	gems.AddGem(1, 100)
+	gems.WeakenGemResists()
+	if got := gems.Float[character.PropResiDizzy]; got <= 50 || got >= 51 {
+		t.Errorf("140 points of one state are worth %v", got)
+	}
+	if gems.Float[character.PropResiConfusion] != 35 || gems.Flat[character.PropStrength] != 100 {
+		t.Errorf("other gems changed: %+v", gems)
+	}
+}

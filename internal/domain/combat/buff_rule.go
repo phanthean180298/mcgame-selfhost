@@ -5,6 +5,7 @@
 // multiplies the stat sizes by the square of the caster's quality factor. OneOf holds the
 // states of a skill that leaves one of several: each is as likely as the others. DotOfHit is a share of the blow
 // that brought the state. MaxHits ends the drinking of blows after so many. NoBoss: a boss does not catch it.
+// Lasting: nothing takes it away before its rounds end, not even death. NoRising: its holder cannot be raised.
 package combat
 
 import "mcgame-server/internal/domain/stats"
@@ -23,6 +24,8 @@ type BuffRule struct {
 	Good       bool
 	BossWeaker bool
 	NoBoss     bool
+	Lasting    bool
+	NoRising   bool
 	ByQuality  bool
 
 	Status  StatusEffectType

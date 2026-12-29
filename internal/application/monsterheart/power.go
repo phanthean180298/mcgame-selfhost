@@ -5,6 +5,7 @@
 // weakest heart and grows with the summed talent of its hearts and with the vessel level. All amounts are
 // kept in the table unit until the end, so many small ones do not round to nothing. Critical damage (71) is a
 // fraction of one in the client table (0.5 means +50%), so it is turned into a percentage like the damage properties.
+// A combination gives at most max_num of its white row, the limit the panel shows, after colour, talent and vessel are counted.
 package monsterheart
 
 import (
@@ -103,7 +104,11 @@ func Bonuses(catalog Catalog, state *State) domainchar.EquipmentStatBonuses {
 		}
 		for combo, entry := range state.HadActCombine[box] {
 			if tpl := catalog.GetHeartCombine(combo*10 + entry.Color); tpl != nil {
-				totals[int(tpl.PropType1)] += tpl.PNum1 * float64(entry.Talent) / tableUnit * vessel.Num / tableUnit
+				amount := tpl.PNum1 * float64(entry.Talent) / tableUnit * vessel.Num / tableUnit
+				if white := catalog.GetHeartCombine(combo*10 + 1); white != nil && white.MaxNum > 0 {
+					amount = min(amount, white.MaxNum)
+				}
+				totals[int(tpl.PropType1)] += amount
 			}
 		}
 	}

@@ -207,3 +207,12 @@ Files changed: internal/domain/combat/battle.go, turn_builder.go, turn_executor.
 ## Fights read a copy of the character (25 Dec 2026)
 
 `buildPlayerParticipant` adds gear and feature bonuses to a copy. Before, it added them to the character in the cache, so they grew with every fight and the attributes were saved too large. Spoiled characters: [handoff/equipment.md](handoff/equipment.md).
+
+## Rules taken from the reference folder of Phan (approved 2026-12-29)
+
+- Suy Yếu Linh Hồn (4019, 4029, 4030): both cuts of the target fall by 2.5 / 4.5 / 7.5 × quality factor². Duy Trì Tốc Độ (4020, 4031, 4032): dodge rises by the same sizes. Three rounds each, in `application/combat/sourced_skills.go`.
+- Tự Hồi Phục (3817 to 3819), `domain/combat/self_recover.go`: each round the lower of HP and MP (by share, both when equal) gets 25 to 30% of what is left, at least 4 / 7 / 10% of the maximum, × 1.5 when critical. The critical rate of the pet is used, which the folder does not say. The "Đổi" form (4059) has no number and does nothing.
+- Khóa Hồn (buffs 2150 and 80042): `BuffRule.Lasting` (no cleansing, stays through death until its rounds end), `NoRising` (no raising by skill or item), never on bosses. It covers every skill that lays these buffs, also SKILL546801.
+- Piercing (`damage.go`): passes the defence and the plain cut (ReduceHurt), not the final cut (PraDef, PraMagDef). The immune states (70019, 70040, 70041) are a cut of 100 points in the code and still hold against piercing. Open: the limit of 75% for every plain cut lets a quarter of the damage through these states, although their text says "vô địch"; Phan has to decide.
+- Resistance of gems (`domain/character/gem_stats.go`): worked out for each state by itself, 40 in full, 60 → 44, 90 → 47, 135 → 50, 300 → 56, straight lines between. Stone seals and all other sources count in full.
+- Họa Địa Vi Lao is not changed. The official Chinese site (mc.lezi.com, info 2821) and a 2011 guide (lequ.com, 11169) say that the bound target takes no damage.

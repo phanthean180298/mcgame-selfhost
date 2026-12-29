@@ -56,6 +56,19 @@ func (tables) GetHeartHole(id int) *models.CreaturehPointTemplate {
 	return &models.CreaturehPointTemplate{ID: int64(id), Goldnum: 10, ItemID: 16, Num: 3, Quality: 6, Type: kind}
 }
 
+type limitedTables struct{ tables }
+
+func (l limitedTables) GetHeartCombine(id int) *models.CreaturehCombineTemplate {
+	tpl := l.tables.GetHeartCombine(id)
+	if tpl != nil {
+		tpl.MaxNum = -1
+		if id%10 == 1 {
+			tpl.MaxNum = 450000
+		}
+	}
+	return tpl
+}
+
 type oneCharacter struct{ char domainchar.Character }
 
 func (o *oneCharacter) FindByID(context.Context, int64) (*domainchar.Character, error) {
@@ -120,6 +133,10 @@ func TestHeartsInHolesMakeACombination(t *testing.T) {
 	bonuses := service.AggregateCharacterStatBonuses(ctx, 1)
 	if attack := bonuses.Flat[domainchar.PropAttack]; attack != 60 {
 		t.Fatalf("attack = %d, want 20 x 3 talents", attack)
+	}
+	service.SetForge(limitedTables{}, owner)
+	if attack := service.AggregateCharacterStatBonuses(ctx, 1).Flat[domainchar.PropAttack]; attack != 45 {
+		t.Fatalf("attack = %d, want the limit 45 of the white row", attack)
 	}
 	if speed := bonuses.Flat[domainchar.PropSpeed]; speed != 2 {
 		t.Fatalf("speed = %d, want 1 from each heart", speed)

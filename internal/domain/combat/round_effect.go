@@ -55,6 +55,7 @@ const (
 	EffectCheapSpirit
 	EffectSharePain
 	EffectElementChain
+	EffectSelfRecover
 )
 
 const (
