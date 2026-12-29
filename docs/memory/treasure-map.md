@@ -10,3 +10,5 @@
 - Client: `client-web/src/game/treasure.ts`, `src/ui/treasurePanel.ts`. The prizes are found by comparing the bag and the pets before and after, so there is no call of its own.
 - Not there: the achievements 5064 and 5065 (5 and 50 maps of the higher kind). The server counts no achievements yet. The ranking "Tầm bảo" belongs to the event Ảo Cảnh Tầm Bảo, not to these maps.
 - Maps come from shops 91, 92, 101, 105, 108, some quests, and the monsters 775 and 151. In shops 3 and 25 the number 41 and 42 is equipment (type 19), not a map.
+- 313 "Bản Đồ Kho Báu Siêu Cấp" cannot be used: the server answers "Vật phẩm này chưa dùng được." Our copy of the original names no prize table for it. It waits for a decision of the owner on its prizes (29 Dec 2026).
+- Tried in the web client on 29 Dec 2026 with free bag places: 41, 3388 and 3389 open and give prizes.
