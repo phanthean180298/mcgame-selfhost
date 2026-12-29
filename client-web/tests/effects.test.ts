@@ -49,3 +49,8 @@ test("the birth skills of the divine pets show the pictures of the original, not
   expect(skill("ㄨNăng Lượng Oanh Tạcㄨ", 4)).toBe("bomb");
   for (const { look } of Object.values(EFFECTS)) expect(look).not.toMatch(/^20801309/);
 });
+test("fights show pictures made for fights, not what people wear or what belongs to windows", () => {
+  const looks = Object.values(EFFECTS).flatMap(({ look, wide }) => (wide ? [look, wide] : [look]));
+  for (const look of looks) expect(look).toMatch(/^2080130(0|10000[2-9]|10001)/);
+  expect(EFFECTS.fire.wide).toBe("2080130000463");
+});

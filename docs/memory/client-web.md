@@ -270,7 +270,7 @@ Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ,
 
 - `src/game/effects.ts`: 35 loại hình gốc và luật chọn. Thứ tự: tên ghi riêng trong `BY_NAME`, rồi từ trong tên (`BLOWS` cho đòn đánh, `HELP` cho trạng thái tốt, `HARM` cho trạng thái xấu), rồi hệ, rồi kiểu của chiêu. Đây là lựa chọn của mình, không phải số liệu gốc.
 - Phan báo một chiêu sai: ghi tên chiêu (chữ thường, không ký hiệu) với loại đúng vào `BY_NAME`, rồi ghi lại `data/effects.json`. Đổi hình hoặc cỡ của cả loại ở `EFFECTS`.
-- Đánh nhiều mục tiêu một lúc thì hình to thu còn 0,65 (`CROWDED` trong `arena.ts`). Hình dài nhất 1,8 giây (`LONGEST` trong `fighter.ts`).
+- Cỡ, chỗ đặt và nhịp của hình chiêu theo file gốc: xem mục "Hoạt cảnh trong trận" (29/12).
 - `pnpm pictures words` ghi `data/effects.json` (tên chiêu, loại hình), vì máy chủ chỉ gửi tên chiêu trong trận. Hình `EFF_PLAYER_*` đóng gói bằng `pnpm pictures sheet <mã>`.
 - Luật hàng sau của bản gốc (`checkAttackValid` trong `BattleCreatureView.as`): ô 0-4, 10-14 là hàng sau, ô +5 là hàng trước. Bị che là đứng hàng sau và ngay trước mặt có đồng đội còn sống. Đánh thường và chiêu loại 1 (Cận chiến): người đang bị che không đánh được mục tiêu đang bị che. Vũ khí, loại chiêu khác, vật phẩm và bắt pet không bị xét. Trong client: `reaches`, `goalsOf`, `anyEnemy`.
 - Vị trí màn hình trận theo bản gốc: cột nhân vật cách phải 50, cách trên 100; cột pet cách trên 218; nút Thông tin ở 408; đếm giờ lệch phải 15; tên chiêu ở giữa sân.
@@ -519,3 +519,14 @@ Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đ
 - Bản gốc: `BH_RUN_FAST` = 1 (8 khung), `BH_RUN_NORMAL` = 2 (16 khung). Đi trên bản đồ luôn dùng số 2. Khi cưỡi thú: 8 đứng, 10 chạy thường (suy ra từ số khung, tên hằng không còn trong tệp nào).
 - Chiêu bẩm sinh của pet dùng hiệu ứng cũ; hình mới `EFF_PLAYER_9000xx` không vào gói (`BIRTH_SKILLS` trong `redrawn.ts`), theo ý Phan.
 - Kiểm tra: `tests/figures.test.ts`.
+
+## Hoạt cảnh trong trận (29/12)
+
+- Nguyên nhân hình chiêu sai: bộ đóng gói chỉ vẽ một lớp hình dài nhất của file, bỏ tỉ lệ, góc xoay, màu, bộ lọc và các lớp khác; trận chạy hình theo nhịp ghi trong file (12 hoặc 30) và cắt ở 1,8 giây; cỡ và chỗ đặt đoán bằng tay; vài loại lấy nhầm hình trang sức nhân vật hoặc cửa sổ.
+- `tools/pack/effect.ts` chạy mọi lớp hình theo thời gian, kể cả lệnh `stop` và `gotoAndPlay`, chỉ cho `EFF_PLAYER_0xxxxx` và `100xxx`. Nhịp luôn là 24 hình một giây, vì file nạp vào chạy theo sân khấu chính. Hình biến dạng (`morph`) đọc ở `client-demo/tools/original/morph.ts`.
+- Độ đục cộng thêm chỉ áp trong viền của hình (`outline` trong `pictures.ts`), nếu không sẽ hiện ô vuông màu.
+- `EFFECTS` chỉ còn mã hình, số lần lặp và `wide`. Hình đặt gốc ở chân, cỡ 1. `wide` là hình phủ cả sân, hiện một lần khi chiêu trúng nhiều mục tiêu. Dữ liệu gốc không ghi chiêu nào dùng hình nào, nên bảng này là lựa chọn của mình.
+- Động tác xong thì giữ hình cuối tới lượt kế (`holds` trong `actor.ts`, `relax` trong `arena.ts`), như bản gốc. Máy chủ gốc gửi lệnh đứng lúc nào thì không có nguồn, nên ai không có việc ở lượt kế thì đứng lại.
+- 48 quái có động tác phép hướng 7 dài 87 hình thay vì 12: `even` trong `movie.ts` cắt cho bằng các hướng khác.
+- Bản gốc dùng file `_NEW` cho mọi hình trong trận. 11 quái (`REDRAWN_BY_THE_ORIGINAL` trong `pack.ts`) có nét vẽ hoặc chỗ đặt khác thì lấy file `_NEW`. Nhiều file `_NEW` khác thiếu hẳn vài động tác, nên giữ file cũ.
+- Động tác không có hình nào thì nhân vật giữ thế đứng, không biến mất (`isDrawn`).

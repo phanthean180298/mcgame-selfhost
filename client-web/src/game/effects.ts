@@ -1,49 +1,54 @@
 /**
- * The pictures of skills in a fight. The data of the original has 328 effects but nothing that says which skill shows which
+ * The pictures of skills in a fight. The data of the original has 330 effects but nothing that says which skill shows which
  * (all four effect columns of the skill table are 0), so this is our own choice, made from the name, the kind and the element.
  * To correct one skill, write its name with the right kind into BY_NAME, and run `pnpm pictures` for the table the game reads.
  */
 export type Kind = "fire" | "nature" | "water" | "ice" | "thunder" | "earth" | "light" | "dark" | "wind" | "music" | "sword" | "ball" | "burst" | "slash" | "heal" | "bless" | "curse" | "sleep"
   | "poison" | "hammer" | "claw" | "petals" | "bomb" | "skull" | "star" | "impact" | "shield" | "rage" | "cleanse" | "revive" | "phoenix" | "stone" | "seal" | "daze" | "butterfly";
-/** `middle` puts the whole picture around the body, for effects drawn somewhere else in their file. `times` repeats short ones. */
-export interface Effect { readonly look: string; readonly size: number; readonly middle?: true; readonly times?: number }
-const eff = (number: string, more: Partial<Effect> = {}): Effect => ({ look: `2080130${number}`, size: 1, ...more });
+/**
+ * Every picture is shown as large as it was drawn, with its own zero at the feet, as in the original.
+ * `times` repeats short ones that go round. `wide` is the picture over the whole field when a skill strikes several.
+ * Only files with numbers below 100000 and a few after them belong to fights: 102xxx are the crowns and lights that people wear, 103xxx to 106xxx belong to windows.
+ */
+export interface Effect { readonly look: string; readonly times?: number; readonly wide?: string }
+const whole = (number: string): string => `2080130${number}`;
+const eff = (number: string, more: Partial<Effect> = {}): Effect => ({ look: whole(number), ...more });
 export const EFFECTS: Readonly<Record<Kind, Effect>> = {
-  fire: eff("000463", { size: 0.35, middle: true }),
-  nature: eff("000464", { size: 0.32, middle: true }),
-  water: eff("000465", { size: 0.35, middle: true }),
-  ice: eff("000457", { size: 1.3 }),
-  thunder: eff("100008", { times: 9 }),
-  earth: eff("000413", { size: 0.45, middle: true }),
-  light: eff("000417", { size: 1.3, times: 2 }),
-  dark: eff("000411", { size: 0.8, middle: true }),
-  wind: eff("000450", { size: 0.6, middle: true }),
-  music: eff("000333", { size: 1.5, middle: true }),
+  fire: eff("000414", { wide: whole("000463") }),
+  nature: eff("000418", { wide: whole("000464") }),
+  water: eff("000430", { wide: whole("000465") }),
+  ice: eff("000457"),
+  thunder: eff("100016", { wide: whole("000411") }),
+  earth: eff("000455"),
+  light: eff("000318"),
+  dark: eff("000409", { wide: whole("000410") }),
+  wind: eff("000408", { wide: whole("000413") }),
+  music: eff("000331"),
   sword: eff("000446"),
-  ball: eff("000407", { size: 1.5, middle: true, times: 2 }),
-  burst: eff("102024", { size: 1.2, middle: true }),
+  ball: eff("100002"),
+  burst: eff("000422"),
   slash: eff("010008"),
   heal: eff("000022"),
-  bless: eff("001010", { size: 1.2 }),
+  bless: eff("001010", { times: 2 }),
   curse: eff("010015"),
-  sleep: eff("000016", { size: 1.4, middle: true }),
-  poison: eff("000415", { size: 1.2, middle: true }),
-  hammer: eff("000424", { middle: true }),
-  claw: eff("000328", { size: 1.1, middle: true }),
-  petals: eff("100006", { size: 0.45, middle: true }),
-  bomb: eff("000431", { size: 1.2 }),
-  skull: eff("000307", { size: 0.5, middle: true, times: 3 }),
-  star: eff("102041", { middle: true }),
-  impact: eff("000312", { size: 1.3, middle: true, times: 2 }),
-  shield: eff("100007", { size: 1.6, middle: true }),
-  rage: eff("102030", { size: 0.7, middle: true }),
-  cleanse: eff("102034", { middle: true }),
-  revive: eff("102082", { size: 1.4, middle: true }),
-  phoenix: eff("000315", { middle: true }),
-  stone: eff("000033", { middle: true }),
-  seal: eff("000021", { size: 0.8, middle: true }),
-  daze: eff("000019", { size: 2, middle: true }),
-  butterfly: eff("102101", { size: 1.4, middle: true }),
+  sleep: eff("000016"),
+  poison: eff("000406", { wide: whole("000412") }),
+  hammer: eff("000424"),
+  claw: eff("000328"),
+  petals: eff("000009"),
+  bomb: eff("000431"),
+  skull: eff("000307", { times: 3 }),
+  star: eff("000421", { wide: whole("000403") }),
+  impact: eff("010005"),
+  shield: eff("000032", { times: 2 }),
+  rage: eff("000309"),
+  cleanse: eff("000415"),
+  revive: eff("010012"),
+  phoenix: eff("000315"),
+  stone: eff("000033"),
+  seal: eff("000021", { times: 3 }),
+  daze: eff("000335"),
+  butterfly: eff("000419"),
 };
 
 /** The columns of the skill table that matter here. */

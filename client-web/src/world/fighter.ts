@@ -1,11 +1,12 @@
 /** One fighter: the figure of a map, with bars, states, numbers that fly up, and effects. */
-import { Container, Graphics, Sprite, Text, Texture, Assets, Matrix } from "pixi.js";
+import { Container, Graphics, Sprite, Text, Texture, Assets } from "pixi.js";
 import type { Fighter as About } from "../game/battle.ts";
 import type { Effect } from "../game/effects.ts";
 import type { Value } from "../net/channel.ts";
 import { Actor } from "./actor.ts";
 import { sheetOf } from "./look.ts";
-import { loadSheet, middleOf } from "./sheet.ts";
+import { loadSheet } from "./sheet.ts";
+import { putFrame } from "./frames.ts";
 
 /** The sizes of the original. */
 const BAR_WIDTH = 50;
@@ -23,11 +24,8 @@ const Rise = { plain: 20, big: 45 } as const;
 const Size = { plain: 24, big: 36, words: 18 } as const;
 const FLOAT_GAP = 22;
 const RUNG = 24;
-/** Seconds. The longest pictures run a little faster, so the next deed does not begin under them. */
-const LONGEST = 1.8;
 const Colors = { hurt: "#ff4a3d", heal: "#5dff5d", mana: "#5cc8ff", said: "#ffe98a" } as const;
 const NameColors = { plain: "#ffff00", creature: "#ffffff", boss: "#ff3b30", strong: "#00ff00" } as const;
-const matrix = new Matrix();
 /** Creature names carry a remark after this sign that the original does not show. */
 export const REMARK = "【";
 /** Our own side shows life and mana, the player also the weapon points. Of the others only creatures show their life. */
@@ -48,7 +46,25 @@ function bar(color: number, y: number): readonly [Container, Graphics] {
   return [view, fill];
 }
 
+/** The pictures of an effect, ready to be put somewhere. `move` shows the part from 0 to 1 of the time they take. */
+export async function playedOn({ look, times = 1 }: Effect): Promise<Pick<Moving, "view" | "life" | "move"> | undefined> {
+  const name = sheetOf(look);
+  const sheet = name && await loadSheet(name).catch((error: unknown) => void console.warn(String(error)));
+  if (!sheet || sheet.frames.length === 0) return undefined;
+  const view = new Container();
+  const { length } = sheet.frames;
+  let drawn = -1;
+  const move = (part: number): void => {
+    const frame = Math.min(length * times - 1, Math.floor(part * length * times)) % length;
+    if (frame === drawn) return;
+    drawn = frame;
+    putFrame(view, sheet, frame);
+  };
+  return { view, life: (length * times) / (sheet.rate || RUNG), move };
+}
+
 export class FighterView extends Actor {
+  protected override holds = true;
   private readonly over = new Container();
   private readonly ring = new Graphics().ellipse(0, 0, 34, 14).stroke({ color: "#ffe98a", width: 3 });
   private readonly bars = new Map<Bar, Graphics>();
@@ -122,7 +138,7 @@ export class FighterView extends Actor {
     this.tellStates(news);
     const { status } = news;
     if (status) this.float(typeof status === "object" && !Array.isArray(status) ? String((status as Record<string, Value>).text ?? "") : String(status), Colors.said, false);
-    for (const key of ["frontEff", "attackEff", "skillEff"]) if (number(key)) void this.show({ look: String(news[key]), size: 1 });
+    for (const key of ["frontEff", "attackEff", "skillEff"]) if (number(key)) void this.show({ look: String(news[key]) });
     this.fill();
   }
   private tellStates(news: Readonly<Record<string, Value>>): void {
@@ -174,32 +190,12 @@ export class FighterView extends Actor {
     this.addChild(view);
     this.moving = [...this.moving, { view, life: FLOAT_TIME, age: 0, move: (part) => { view.y = from - rise * Math.min(1, part / RISING); view.alpha = Math.min(1, (1 - part) * 4); } }];
   }
-  /** Effects are drawn around the feet, as in the original. */
-  async show({ look, size, middle, times = 1 }: Effect): Promise<void> {
-    const name = sheetOf(look);
-    const sheet = name && await loadSheet(name).catch(() => undefined);
-    if (!sheet || this.destroyed) return;
-    const view = new Container({ scale: size });
-    if (middle) {
-      const [x, y] = middleOf(sheet);
-      view.position.set(-x * size, this.high / 2 - y * size);
-    }
-    this.addChild(view);
-    const { length } = sheet.frames;
-    let drawn = -1;
-    const move = (part: number): void => {
-      const frame = Math.min(length * times - 1, Math.floor(part * length * times)) % length;
-      if (frame === drawn) return;
-      drawn = frame;
-      view.removeChildren().forEach((child) => child.destroy());
-      for (const [picture, a, b, c, d, tx, ty, alpha] of sheet.frames[frame] ?? []) {
-        const sprite = new Sprite(sheet.textures[picture]!);
-        sprite.setFromMatrix(matrix.set(a, b, c, d, tx, ty));
-        sprite.alpha = alpha;
-        view.addChild(sprite);
-      }
-    };
-    this.moving = [...this.moving, { view, life: Math.min(LONGEST, (length * times) / (sheet.rate || RUNG)), age: 0, move }];
+  /** Effects have their zero at the feet and run to their end, even when the next deed has begun, as in the original. */
+  async show(effect: Effect): Promise<void> {
+    const made = await playedOn(effect);
+    if (!made || this.destroyed) return;
+    this.addChild(made.view);
+    this.moving = [...this.moving, { ...made, age: 0 }];
   }
   /** Slides to a place without a step, as the original does for dodging and for changing places. */
   glide([x, y]: readonly [number, number], seconds: number): Promise<void> {

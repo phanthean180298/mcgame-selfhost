@@ -19,6 +19,7 @@ const RUN = 2;
 const FALLEN = 4;
 /** The original moves 10 dots every 40 ms. */
 export const SPEED = 250;
+export const isDrawn = ({ frames }: Pick<Sheet, "frames">, [first, count]: readonly [number, number]): boolean => frames.slice(first, first + count).some(({ length }) => length > 0);
 /** The original writes every name in yellow, 10 dots under the feet. */
 const NAME_DOWN = 10;
 const NAME_COLOR = "#ffff00";
@@ -70,6 +71,9 @@ export class Actor extends Container {
   private riding: readonly string[] = [];
   private speed = SPEED;
   private onPlayed: (() => void) | undefined;
+  /** In a fight an action stops on its last picture until the next deed, as in the original. */
+  protected holds = false;
+  private isHeld = false;
   private route: readonly Point[] = [];
   private action = STAND;
   private clock = Math.random() * 1000;
@@ -253,10 +257,13 @@ export class Actor extends Container {
   play(action: number): Promise<void> {
     this.route = [];
     this.stopPlaying();
+    this.isHeld = false;
     this.action = action;
     this.clock = 0;
     return new Promise((done) => { this.onPlayed = done; });
   }
+  /** Whether an action is over and its last picture still stands there. */
+  get held(): boolean { return this.isHeld; }
   /** Stands at once, whatever the figure was doing. */
   stand(): void {
     this.stopPlaying();
@@ -283,6 +290,7 @@ export class Actor extends Container {
   get at(): Point { return [this.x, this.y]; }
   go(route: readonly Point[]): void {
     this.route = route;
+    this.isHeld = false;
     this.action = route.length > 0 ? RUN : STAND;
   }
   place(x: number, y: number): void {
@@ -329,7 +337,8 @@ export class Actor extends Container {
     const passed = Math.floor(this.clock * sheet.rate);
     const [frame, count] = this.frameOf(sheet, this.poseOf(Boolean(rides), flies), passed);
     if (this.onPlayed && passed >= count) {
-      if (this.action !== FALLEN) this.action = STAND;
+      if (this.holds) this.isHeld = true;
+      else if (this.action !== FALLEN) this.action = STAND;
       this.stopPlaying();
     }
     if (this.cloud) this.cloud.visible = flies;
@@ -360,8 +369,10 @@ export class Actor extends Container {
     flyerFront.draw(frameIn(this.action), Depth.flyerFront);
   }
   private frameOf(sheet: Sheet, action: number, passed: number, dir = this.dir): readonly [frame: number, count: number] {
-    const [first, count] = sheet.parts[`${dir}-${action}`] ?? sheet.parts[`${dir}-${STAND}`] ?? [0, 1];
-    const once = this.onPlayed !== undefined || this.action === FALLEN;
+    const own = sheet.parts[`${dir}-${action}`];
+    /** Some figures have an action without any picture, and would vanish in it. */
+    const [first, count] = (own && isDrawn(sheet, own) ? own : undefined) ?? sheet.parts[`${dir}-${STAND}`] ?? [0, 1];
+    const once = this.onPlayed !== undefined || this.isHeld || this.action === FALLEN;
     return [first + (once ? Math.min(passed, count - 1) : passed % Math.max(count, 1)), count];
   }
   /** Puts the feet on the spot where the figure stands. */

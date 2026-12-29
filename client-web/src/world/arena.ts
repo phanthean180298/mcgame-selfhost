@@ -1,9 +1,9 @@
 /** The stage of a fight: two sides on 20 places over the darkened map, and the rounds played one after the other. */
 import { pause } from "../clock.ts";
-import { Container, Graphics, Sprite, Text, type Ticker } from "pixi.js";
+import { Container, Graphics, Text, type Ticker } from "pixi.js";
 import { dict, isOurs, missed, spreads, type Deed, type Fighter, type Opening, type Script, type Standing } from "../game/battle.ts";
 import { effectOf, medicineEffect, type Effect, type SkillKinds } from "../game/effects.ts";
-import { FighterView, type Lasting } from "./fighter.ts";
+import { FighterView, playedOn, type Lasting } from "./fighter.ts";
 import { facing } from "./ground.ts";
 import { sheetOf } from "./look.ts";
 import { loadSheet } from "./sheet.ts";
@@ -34,8 +34,6 @@ const Rising = { from: 0.8, to: 0.4, seconds: 0.8 } as const;
 const CLOSE = 60;
 const STEP_ASIDE = 30;
 const FADE = 1;
-/** Pictures that hide their neighbours are smaller when several are struck together. */
-const CROWDED = 0.65;
 /** On an upright phone the orders lie below, so the field stands higher. */
 const UPRIGHT = 0.4;
 const TITLE_TIME = 1000;
@@ -81,6 +79,7 @@ export class Arena extends Container {
   private titleLeft = 0;
   private shaking = SHAKE.length * SHAKE_STEP;
   private middle: readonly [number, number] = [0, 0];
+  private wide: readonly (NonNullable<Awaited<ReturnType<typeof playedOn>>> & { age: number })[] = [];
   private queue: Promise<void> = Promise.resolve();
   private waiting = 0;
   private open = true;
@@ -157,6 +156,7 @@ export class Arena extends Container {
     this.queue = this.queue.then(async () => {
       this.casting.clear();
       for (const [index, round] of script.rounds.entries()) if (this.open) await this.round(round, script.rounds.slice(index + 1));
+      if (this.open) this.relax([]);
       this.waiting -= 1;
     });
     return this.queue;
@@ -188,6 +188,7 @@ export class Arena extends Container {
     const seconds = Math.min(this.ticker.deltaMS / 1000, 0.1) * (this.waiting > 1 ? HURRY : 1);
     for (const view of this.fighters.values()) view.update(seconds);
     this.shake(seconds);
+    this.moveWide(seconds);
     this.titleLeft = Math.max(0, this.titleLeft - seconds * 1000);
     this.title.alpha = Math.min(1, this.titleLeft / 250);
   }
@@ -205,9 +206,15 @@ export class Arena extends Container {
 
   /** Deeds of one round start together. The next round waits for all of them, and for the delay after the first to end. */
   private async round(deeds: readonly Deed[], later: readonly (readonly Deed[])[]): Promise<void> {
+    this.relax(deeds);
     const ends = deeds.map((deed) => this.deed(deed, deeds, spreads(deed, later)));
     const wait = (deeds.at(-1)?.delay ?? 0) / (this.waiting > 1 ? HURRY : 1);
     await Promise.all([...ends, Promise.race(ends).then(() => pause(wait))]);
+  }
+  /** Whoever has nothing to do in this round lets go of the last picture of the deed before. */
+  private relax(deeds: readonly Deed[]): void {
+    const busy = new Set(deeds.map(({ from }) => from));
+    for (const [place, view] of this.fighters) if (view.held && view.alive && !busy.has(place)) view.stand();
   }
   private async deed(deed: Deed, round: readonly Deed[], spread: boolean): Promise<void> {
     const [from, to] = [this.fighters.get(deed.from), this.fighters.get(deed.to)];
@@ -217,7 +224,12 @@ export class Arena extends Container {
     /** A skill on several comes as one cast, and then as one blow for each who is hit, told by the one who suffers it. */
     const suffered = deed.source.skillEff ? this.casting.get(deed.to) : undefined;
     from?.tell(suffered ? { ...deed.source, skillEff: null } : deed.source, say, to);
-    if (suffered) void from?.show(round.length > 1 && suffered.middle ? { ...suffered, size: suffered.size * CROWDED } : suffered);
+    if (suffered) {
+      /** One picture over the whole field stands for the blows on several, where the original has such a picture. */
+      const together = round.filter((one) => one.to === deed.to && one.source.skillEff);
+      if (!suffered.wide || together.length < 2) void from?.show(suffered);
+      else if (together[0] === deed) void this.showWide(suffered.wide);
+    }
     if (!from && typeof deed.source.skill === "string") say(deed.source.skill);
     if (from && to && deed.source.bullet) void this.shoot(String(deed.source.bullet), from, to);
     const cast = this.castOf(deed);
@@ -234,14 +246,32 @@ export class Arena extends Container {
     await done;
     await dodged;
   }
+  /** A picture made for the whole stage of the original, over everybody. */
+  private async showWide(look: string): Promise<void> {
+    const made = await playedOn({ look });
+    if (!made || !this.open) return;
+    made.view.zIndex = HEIGHT * 2;
+    this.field.addChild(made.view);
+    this.wide = [...this.wide, { ...made, age: 0 }];
+  }
+  private moveWide(seconds: number): void {
+    for (const one of this.wide) {
+      one.age += seconds;
+      if (one.age < one.life) one.move(one.age / one.life);
+      else one.view.destroy({ children: true });
+    }
+    this.wide = this.wide.filter(({ view }) => !view.destroyed);
+  }
   /** The picture of a skill on the one it reaches: with every hit, and once for a skill without damage. */
   private castOf({ from, act, source, target }: Deed): Effect | undefined {
     if (typeof source.skill === "string" && source.skill) {
       const effect = effectOf(this.kinds, source.skill);
       if (effect) this.casting.set(from, effect);
       else this.casting.delete(from);
-      const name = effect && sheetOf(effect.look);
-      if (name) loadSheet(name).catch((error: unknown) => console.warn(String(error)));
+      for (const look of effect ? [effect.look, ...(effect.wide ? [effect.wide] : [])] : []) {
+        const name = sheetOf(look);
+        if (name) loadSheet(name).catch((error: unknown) => console.warn(String(error)));
+      }
     }
     /** The other targets of a skill without blows are told beside its cast. */
     const beside = act === Act.beside && !source.bullet;
@@ -314,15 +344,18 @@ export class Arena extends Container {
     view.visible = !view.gone;
   }
   private async shoot(look: string, from: FighterView, to: FighterView): Promise<void> {
-    const name = sheetOf(look);
-    const sheet = name && await loadSheet(name).catch(() => undefined);
-    const picture = sheet && sheet.textures[0];
-    if (!picture || !this.open) return;
-    const view = new Sprite({ texture: picture, anchor: 0.5, position: { x: from.x, y: from.y - 30 }, zIndex: HEIGHT });
+    const made = await playedOn({ look });
+    if (!made || !this.open) return;
+    const { view, life, move } = made;
+    view.position.set(from.x, from.y - 30);
+    view.zIndex = HEIGHT;
+    let age = 0;
     this.field.addChild(view);
     const goal = { x: to.x, y: to.y - 30 };
     const fly = (): void => {
       if (view.destroyed) { this.ticker.remove(fly); return; }
+      age += this.ticker.deltaMS / 1000;
+      move((age % life) / life);
       const [dx, dy] = [goal.x - view.x, goal.y - view.y];
       const step = (FAST * this.ticker.deltaMS) / 1000;
       const far = Math.hypot(dx, dy);

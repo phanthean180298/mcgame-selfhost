@@ -15,6 +15,7 @@ import { deflateSync, inflateSync } from "node:zlib";
 import { chromium, type Page } from "@playwright/test";
 import { Animation } from "../../../client-demo/tools/original/movies.ts";
 import { numbersOf, readMovie, type Read } from "./movie.ts";
+import { isWhole, readEffect } from "./effect.ts";
 import { PICTURES } from "../../folders.ts";
 import { packGear } from "./gear.ts";
 import { packDeeds } from "./deeds.ts";
@@ -45,10 +46,12 @@ const OUT = join(PICTURES, "art");
 const MOST = 2048;
 const MOST_PAGES = 6;
 /** The mark of a plain blow. The skill table of this copy names no other effect. */
-const EFFECT_CODES = [...new Set(Object.values(EFFECTS).map(({ look }) => look))];
+const EFFECT_CODES = [...new Set(Object.values(EFFECTS).flatMap(({ look, wide }) => (wide ? [look, wide] : [look])))];
 const PLAYERS = ["2050070", "2050080"].flatMap((kind) => Array.from({ length: 12 }, (_, index) => `${kind}${String(index + 1).padStart(6, "0")}`));
 /** The original draws players only from its second kind of file. The first kind beside it holds older drawings with other poses and colours. */
-const PEOPLE = new Set([...PLAYERS, "2050070100000"]);
+/** Of these monsters too the first kind holds other drawings or other places than the ones the original showed. Many others have actions only in the first kind, so they keep it. */
+const REDRAWN_BY_THE_ORIGINAL = ["001238", "001239", "001240", "001241", "001242", "001243", "001245", "001246", "001247", "001261", "001265"].map((number) => `2060100${number}`);
+const PEOPLE = new Set([...PLAYERS, "2050070100000", ...REDRAWN_BY_THE_ORIGINAL]);
 /** Figures of shape cards that no table names: lollipop, tablets, phones and students. The server has the same numbers in shape_cards.go. */
 const SHAPES = ["001000", "200046", "200047", "200048", "200049", "200042", "200043"].map((number) => `2060100${number}`);
 const save = (name: string, data: string | Buffer): void => {
@@ -96,7 +99,9 @@ async function fit(page: Page, read: Read): Promise<Awaited<ReturnType<typeof tr
   if (dots < MOST * MOST * MOST_PAGES) return cut;
   return trim(page, resize(read, new Map(read.pictures.map(({ id, width, height }) => [id, { width: Math.ceil(width / 2), height: Math.ceil(height / 2) }]))));
 }
-const readSheet = (path: string, file: Buffer): Read => readMovie(file, path.includes("/effect/") || path.startsWith("effect/"));
+/** The pictures of fights have clips that run by themselves. Those that people wear are plain rows of pictures. */
+const FIGHT_EFFECT = /(?:^|\/)effect\/EFF_PLAYER_(?:0|100)/;
+const readSheet = (path: string, file: Buffer): Read => (FIGHT_EFFECT.test(path) ? readEffect(file) : readMovie(file));
 
 async function packSheet(page: Page, code: string, again: boolean, exact = false): Promise<"made" | "kept" | "missing"> {
   const path = pathOf(code);
@@ -107,7 +112,7 @@ async function packSheet(page: Page, code: string, again: boolean, exact = false
   const file = newer ?? original(`resource/${path}`);
   if (!file) return "missing";
   /** Sharper pictures are named by their numbers, and the two kinds of file number them differently. */
-  await saveSheet(page, name, newer ? readNewer(newer, ON_FOOT) : readSheet(path, file), exact, newer && `${name}-new`);
+  await saveSheet(page, name, newer ? readNewer(newer, ON_FOOT) : readSheet(path, file), exact, newer ? `${name}-new` : FIGHT_EFFECT.test(path) && !isWhole(file) ? `${name}-whole` : undefined);
   return "made";
 }
 async function saveSheet(page: Page, name: string, found: Read, exact = false, sharper = name): Promise<void> {

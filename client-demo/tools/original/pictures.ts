@@ -1,6 +1,7 @@
 /** Turns the drawings inside a Flash file into SVG, and its photos into PNG or JPEG. */
 import { deflateSync, inflateSync } from "node:zlib";
 import { Bits, IDENTITY, TWIPS, tagsIn, type ColorShift, type Matrix, type Movie, type Rect, type Tag } from "./swf.ts";
+import { chain, MORPHS, morphBox, morphSvg } from "./morph.ts";
 
 const IMAGE_TAGS = new Set([6, 20, 21, 35, 36]);
 const SHAPE_VERSION: Readonly<Record<number, number>> = { 2: 1, 22: 2, 32: 3, 83: 4 };
@@ -22,7 +23,17 @@ export interface Placed {
   readonly clipTo?: number;
   readonly blend?: number;
   readonly name?: string;
+  readonly filters?: readonly Filter[];
+  /** How far a changing shape has gone, up to 65535. */
+  readonly ratio?: number;
 }
+/** A blur, a glow or a change of colours. Lengths are in dots of the screen, whatever the size of the thing. */
+export type Filter =
+  | { readonly kind: "blur"; readonly x: number; readonly y: number; readonly passes: number }
+  | { readonly kind: "glow"; readonly x: number; readonly y: number; readonly passes: number; readonly color: readonly number[]; readonly strength: number; readonly dx: number; readonly dy: number; readonly inner: boolean; readonly knockout: boolean }
+  | { readonly kind: "colors"; readonly values: readonly number[] };
+/** One moment of a drawing whose clips run by themselves: what stands where, and the same for every clip inside. */
+export interface Moment { readonly placed: readonly (Placed & { readonly inner?: Moment })[] }
 
 const CRC = Uint32Array.from({ length: 256 }, (_, seed) => {
   let value = seed;
@@ -144,10 +155,34 @@ export function placedBy(tag: Tag, before: Placed | undefined): Placed | undefin
   if (id === undefined) return undefined;
   const matrix = flags & 4 ? bits.matrix() : (before?.matrix ?? IDENTITY);
   const shift = flags & 8 ? bits.colorShift(true) : before?.shift;
-  if (flags & 16) bits.u16();
+  const ratio = flags & 16 ? bits.u16() : before?.ratio;
   const name = flags & 32 ? bits.text() : before?.name;
   const clipTo = flags & 64 ? bits.u16() : before?.clipTo;
-  return { depth, id, matrix, ...(shift ? { shift } : {}), ...(clipTo ? { clipTo } : {}), ...(name ? { name } : {}) };
+  const filters = more & 1 ? filtersIn(bits) : before?.filters;
+  const blend = more & 2 ? bits.u8() : before?.blend;
+  return { depth, id, matrix, ...(shift ? { shift } : {}), ...(clipTo ? { clipTo } : {}), ...(name ? { name } : {}), ...(filters?.length ? { filters } : {}), ...(blend && blend > 1 ? { blend } : {}), ...(ratio ? { ratio } : {}) };
+}
+/** Bevels and gradients are read over but not shown: they only give an edge a little depth. */
+function filtersIn(bits: Bits): readonly Filter[] {
+  const fixed = (): number => { const part = bits.u16(); return bits.s16() + part / 65536; };
+  const colour = (): readonly number[] => [bits.u8(), bits.u8(), bits.u8(), bits.u8() / 255];
+  const skip = (count: number): undefined => void (bits.at += count);
+  return Array.from({ length: bits.u8() }, (): Filter | undefined => {
+    const kind = bits.u8();
+    if (kind === 1) return { kind: "blur", x: fixed(), y: fixed(), passes: bits.u8() >> 3 };
+    if (kind === 0 || kind === 2) {
+      const [color, x, y] = [colour(), fixed(), fixed()];
+      const [angle, far] = kind === 0 ? [fixed(), fixed()] : [0, 0];
+      const strength = bits.u16() / 256;
+      const flags = bits.u8();
+      return { kind: "glow", color, x, y, strength, dx: Math.cos(angle) * far, dy: Math.sin(angle) * far, inner: (flags & 128) > 0, knockout: (flags & 64) > 0, passes: flags & 31 };
+    }
+    if (kind === 6) return { kind: "colors", values: Array.from({ length: 20 }, () => { const value = bits.data.readFloatLE(bits.at); bits.at += 4; return value; }) };
+    if (kind === 3) return skip(27);
+    if (kind === 4 || kind === 7) return skip(bits.u8() * 5 + 19);
+    if (kind === 5) { const [wide, high] = [bits.u8(), bits.u8()]; return skip(8 + wide * high * 4 + 5); }
+    throw new Error(`filter ${kind} is not known`);
+  }).filter((one) => one !== undefined);
 }
 
 interface Edge {
@@ -166,7 +201,7 @@ export class Library {
 
   constructor(readonly movie: Movie) {
     for (const tag of movie.tags) {
-      if (IMAGE_TAGS.has(tag.code) || SHAPE_VERSION[tag.code] || [34, 39, 46].includes(tag.code)) {
+      if (IMAGE_TAGS.has(tag.code) || SHAPE_VERSION[tag.code] || [34, 39, ...MORPHS].includes(tag.code)) {
         this.tags.set(tag.body.readUInt16LE(0), tag);
       } else if (tag.code === 87) {
         this.binaries.set(tag.body.readUInt16LE(0), tag.body);
@@ -251,17 +286,29 @@ export class Library {
     return { source, box };
   }
 
-  box(id: number, frame = 1): Rect | undefined {
+  /** The same for one moment of a drawing whose clips run by themselves. Drawn `finer` times as large. */
+  svgOf(moment: Moment, box: Rect, finer = 1): string {
+    const [width, height] = [box.x1 - box.x0, box.y1 - box.y0];
+    const defs: string[] = [];
+    const body = this.drawPlaced(moment.placed, defs, 0, 1);
+    return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${num(width * finer)}" height="${num(height * finer)}" viewBox="${num(box.x0)} ${num(box.y0)} ${num(width)} ${num(height)}"><defs>${defs.join("")}</defs>${body}</svg>`;
+  }
+  boxOf(moment: Moment): Rect | undefined { return this.boxAround(moment.placed); }
+
+  box(id: number, frame = 1, ratio = 0): Rect | undefined {
     const tag = this.tags.get(id);
     if (!tag) return undefined;
     if (IMAGE_TAGS.has(tag.code)) {
       const picture = this.picture(id);
       return picture && { x0: 0, x1: picture.width, y0: 0, y1: picture.height };
     }
-    if (tag.code === 46) return new Bits(tag.body, 2).rect();
+    if (MORPHS.has(tag.code)) return morphBox(tag.body, ratio);
     if (SHAPE_VERSION[tag.code]) return new Bits(tag.body, 2).rect();
-    const boxes = this.stage(id, frame).flatMap((placed) => {
-      const inner = this.box(placed.id);
+    return this.boxAround(this.stage(id, frame));
+  }
+  private boxAround(all: Moment["placed"]): Rect | undefined {
+    const boxes = all.flatMap((placed) => {
+      const inner = placed.inner ? this.boxAround(placed.inner.placed) : this.box(placed.id, 1, placed.ratio);
       if (!inner) return [];
       const { a, b, c, d, tx, ty } = placed.matrix;
       const xs = [inner.x0, inner.x1].flatMap((x) => [inner.y0, inner.y1].map((y) => a * x + c * y + tx));
@@ -291,20 +338,28 @@ export class Library {
     return `<g mask="url(#${name})">${image}</g>`;
   }
 
-  private draw(id: number, frame: number, defs: string[], level: number): string {
+  private draw(id: number, frame: number, defs: string[], level: number, ratio = 0): string {
     const tag = this.tags.get(id);
     if (!tag || level > 12) return "";
     if (IMAGE_TAGS.has(tag.code)) return this.pictureSvg(id, defs);
     if (SHAPE_VERSION[tag.code]) return this.shape(tag, undefined, defs);
-    if (tag.code === 46) return "";
+    if (MORPHS.has(tag.code)) return morphSvg(tag.code, tag.body, ratio, defs, (photo) => { const found = this.picture(photo); return found && { drawing: this.pictureSvg(photo, defs), width: found.width, height: found.height }; });
+    return this.drawPlaced(this.stage(id, frame), defs, level);
+  }
+  /** Filters and ways of mixing are shown only when the size on the screen is known. */
+  private drawPlaced(all: Moment["placed"], defs: string[], level: number, scale?: number): string {
     let out = "";
     let clips: { readonly until: number }[] = [];
-    for (const placed of this.stage(id, frame)) {
+    for (const placed of all) {
       const ended = clips.filter((clip) => placed.depth > clip.until);
       out += "</g>".repeat(ended.length);
       clips = clips.filter((clip) => placed.depth <= clip.until);
-      const inner = this.draw(placed.id, 1, defs, level + 1);
-      const drawn = `<g transform="${matrixText(placed.matrix)}"${shiftText(placed.shift, defs)}>${inner}</g>`;
+      const { a, b, c, d } = placed.matrix;
+      const inner = placed.inner ? this.drawPlaced(placed.inner.placed, defs, level + 1, scale && scale * Math.sqrt(Math.abs(a * d - b * c))) : this.draw(placed.id, 1, defs, level + 1, placed.ratio);
+      const plain = scale && (placed.shift?.add[3] ?? 0) > 0
+        ? `<g transform="${matrixText(placed.matrix)}"><g mask="url(#${outline(inner, defs)})"><g${shiftText(placed.shift, defs)}>${inner}</g></g></g>`
+        : `<g transform="${matrixText(placed.matrix)}"${shiftText(placed.shift, defs)}>${inner}</g>`;
+      const drawn = scale ? mixed(placed, plain, defs, scale) : plain;
       if (placed.clipTo) {
         const name = `c${defs.length}`;
         defs.push(`<mask id="${name}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="8000" height="8000">${drawn}</mask>`);
@@ -444,26 +499,12 @@ export class Library {
   }
 }
 
-/** Joins loose edges end to end, so that each outline is closed. */
-function chain(edges: readonly Edge[]): string {
-  const byStart = new Map<string, Edge[]>();
-  for (const edge of edges) {
-    const list = byStart.get(edge.from);
-    if (list) list.push(edge);
-    else byStart.set(edge.from, [edge]);
-  }
-  let path = "";
-  for (const first of edges) {
-    let next = byStart.get(first.from)?.pop();
-    if (!next) continue;
-    path += `M${next.from}`;
-    while (next) {
-      path += next.draw;
-      next = byStart.get(next.to)?.pop();
-    }
-    path += "Z";
-  }
-  return path;
+/** Opacity that is added reaches only as far as the shapes themselves, not into the empty room around them. */
+function outline(inner: string, defs: string[]): string {
+  const name = `o${defs.length}`;
+  const full = inner.replace(/(fill|stroke)="(?:rgba\([^)]*\)|url\(#g[^)]*\))"/g, '$1="#000"');
+  defs.push(`<mask id="${name}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="8000" height="8000">${full}</mask>`);
+  return name;
 }
 
 function shiftText(shift: ColorShift | undefined, defs: string[]): string {
@@ -475,6 +516,31 @@ function shiftText(shift: ColorShift | undefined, defs: string[]): string {
   const row = (index: number): string => [0, 1, 2, 3].map((at) => (at === index ? num(mul[index] ?? 1) : "0")).join(" ") + ` ${num(add[index] ?? 0)}`;
   defs.push(`<filter id="${name}" color-interpolation-filters="sRGB"><feColorMatrix values="${[0, 1, 2, 3].map(row).join(" ")}"/></filter>`);
   return ` filter="url(#${name})"`;
+}
+
+const MIXES: Readonly<Record<number, string>> = { 3: "multiply", 4: "screen", 5: "lighten", 6: "darken", 7: "difference", 8: "plus-lighter", 13: "overlay", 14: "hard-light" };
+/** Puts the filters around a drawn thing. `scale` is how large the things around it are shown. */
+function mixed({ filters = [], blend }: Placed, drawn: string, defs: string[], scale: number): string {
+  let out = drawn;
+  for (const filter of filters) {
+    const name = `e${defs.length}`;
+    const soft = ({ x, y, passes }: { readonly x: number; readonly y: number; readonly passes: number }): string => [x, y].map((wide) => num((wide * Math.sqrt(Math.max(passes, 1) / 12)) / Math.max(scale, 0.01))).join(" ");
+    let steps = "";
+    if (filter.kind === "blur") steps = `<feGaussianBlur stdDeviation="${soft(filter)}"/>`;
+    else if (filter.kind === "colors") steps = `<feColorMatrix values="${filter.values.map((value, index) => num(index % 5 === 4 ? value / 255 : value)).join(" ")}"/>`;
+    else {
+      const [r, g, b, alpha = 1] = filter.color;
+      const from = filter.inner ? `<feComponentTransfer in="SourceAlpha" result="edge"><feFuncA type="linear" slope="-1" intercept="1"/></feComponentTransfer>` : "";
+      const under = filter.inner ? `<feComposite in2="SourceAlpha" operator="in" result="glow"/>` : filter.knockout ? `<feComposite in2="SourceAlpha" operator="out" result="glow"/>` : "";
+      const order = filter.knockout ? ["glow"] : filter.inner ? ["SourceGraphic", "glow"] : ["glow", "SourceGraphic"];
+      steps = `${from}<feGaussianBlur in="${filter.inner ? "edge" : "SourceAlpha"}" stdDeviation="${soft(filter)}"/><feOffset dx="${num(filter.dx / scale)}" dy="${num(filter.dy / scale)}"/>` +
+        `<feColorMatrix values="0 0 0 0 ${num(r! / 255)} 0 0 0 0 ${num(g! / 255)} 0 0 0 0 ${num(b! / 255)} 0 0 0 ${num(alpha * filter.strength)} 0" result="glow"/>${under}<feMerge>${order.map((one) => `<feMergeNode in="${one}"/>`).join("")}</feMerge>`;
+    }
+    defs.push(`<filter id="${name}" filterUnits="userSpaceOnUse" x="-4000" y="-4000" width="8000" height="8000" color-interpolation-filters="sRGB">${steps}</filter>`);
+    out = `<g filter="url(#${name})">${out}</g>`;
+  }
+  const way = blend && MIXES[blend];
+  return way ? `<g style="mix-blend-mode:${way}">${out}</g>` : out;
 }
 
 export function stageOf(tags: readonly Tag[], frame: number): readonly Placed[] {
