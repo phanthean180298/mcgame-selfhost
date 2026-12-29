@@ -77,7 +77,7 @@ export class ExplorerPanel {
     if (!this.data!.steps[this.now!.level]) return this.tell("Đã thăng cấp cao nhất.");
     const gold = game.PRICES[pick];
     if (numberOf(this.session.self, "gold") < gold) return this.tell(`Không đủ vàng, cần ${gold}.`);
-    askBox(this.ui, NAME, `Cần ${gold} vàng để thăng cấp huy chương.`, "Tăng bậc", () => game.raiseWithGold(this.session, pick === 1));
+    askBox(this.ui, NAME, `Cần ${gold} vàng để thăng cấp huy chương.`, () => game.raiseWithGold(this.session, pick === 1));
   }
   private showRules({ rules }: ExplorerData): void {
     const box = panel("Quy tắc", () => box.remove(), make("p", "crystal-rules", rules));

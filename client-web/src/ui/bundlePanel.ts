@@ -63,7 +63,7 @@ export class BundlePanel {
       const choice = part.isFree ? [box("", [x + 27, 20, 18, 18], !left.has(index), () => { this.left.set(place, new Set(left.has(index) ? [...left].filter((one) => one !== index) : [...left, index])); this.draw(); })] : [];
       return [...(index > 0 ? [line("+", [x + 5, 20, 20, 22], { size: 15, color: BRIGHT })] : []), ...choice, at(slot(this.seen[place]?.[index]?.item, () => undefined), x + (index > 0 ? 48 : 35), 10), ...this.prices(part.before, part.now, bundle.coin, x + shift, 50, 20, 12)];
     });
-    const buy = press(`Mua${bundle.bought}/${bundle.most}`, [PARTS_LEFT + 403, 62, 65, 23], "pay", () => askBox(this.ui, "Sao Lấp Lánh", `Xác định mua Nhóm${bundle.name}`, "Đồng ý", () => this.buy(bundle, place, left)));
+    const buy = press(`Mua${bundle.bought}/${bundle.most}`, [PARTS_LEFT + 403, 62, 65, 23], "pay", () => askBox(this.ui, "Sao Lấp Lánh", `Xác định mua Nhóm${bundle.name}`, () => this.buy(bundle, place, left)));
     buy.disabled = this.isBusy || bundle.bought >= bundle.most;
     const row = make("section", "bundle", line(`Nhóm${bundle.name}`, [40, 35, 75, 20], { size: 14, color: NAME }), at(make("div", "well"), PARTS_LEFT, 5, 485, 90), ...parts, line("=", [PARTS_LEFT + 380, 20, 20, 22], { size: 15, color: BRIGHT }),
       ...this.prices(before, now, bundle.coin, PARTS_LEFT + 400, 13, 17, 11), line(`Giảm:${less}${bundle.coin}`, [PARTS_LEFT + 400, 47, 90, 18], { size: 11, color: NAME }), buy);

@@ -102,7 +102,7 @@ export class SoulOraclePanel {
     const dissolve = (): void => this.run(() => oracle.dissolveDrawn(this.session, place), "Chưa phân giải được.");
     const card = at(make("div", "soul-card", picture, name!, level!,
       ...(row.colour < 0 ? [] : [link("Nhận", [4, 78, 38, 17], () => this.run(() => oracle.keep(this.session, place), "Chưa nhận được."))]),
-      link("Giải", [44, 78, 36, 17], () => (row.colour >= COLOURS_TO_ASK ? askBox(this.ui, "Phân giải", `Xác nhận phân giải ${row.name}？`, "Phân giải", dissolve) : dissolve()))), left, top, CARD_WIDE, CARD_TALL);
+      link("Giải", [44, 78, 36, 17], () => (row.colour >= COLOURS_TO_ASK ? askBox(this.ui, "Phân giải", `Xác nhận phân giải ${row.name}？`, dissolve) : dissolve()))), left, top, CARD_WIDE, CARD_TALL);
     return hint(card, () => gemTip(row, id, data));
   }
   private prey(ball: number, mode: "once" | "fast" = "once"): void {
@@ -114,6 +114,6 @@ export class SoulOraclePanel {
   private preyHigh(vip: number): void {
     if (oracle.drawnOf(this.session.self).size >= oracle.TRAY) return this.tell("Không thể xủ quẻ");
     if (vip <= 0) return this.tell("Chỉ có VIP mới được【Xủ Quẻ Cao Cấp】");
-    askBox(this.ui, "Xủ quẻ cao cấp", `Xác nhận tốn ${oracle.HIGH_GOLD} vàng Xủ quẻ cao cấp?`, "Xủ quẻ", () => this.run(() => oracle.draw(this.session, oracle.HIGH_DRAW, "high"), "Chưa xủ quẻ được."));
+    askBox(this.ui, "Xủ quẻ cao cấp", `Xác nhận tốn ${oracle.HIGH_GOLD} vàng Xủ quẻ cao cấp?`, () => this.run(() => oracle.draw(this.session, oracle.HIGH_DRAW, "high"), "Chưa xủ quẻ được."));
   }
 }

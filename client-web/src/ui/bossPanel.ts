@@ -105,7 +105,7 @@ export class BossPanel {
     return figure.view;
   }
   private cell(boss: Boss): { readonly view: HTMLLIElement; readonly show: () => void } {
-    const ask = (words: string, call: string, failed: string): void => askBox(this.ui, "Sổ Tay Ma Thú", words, "Đồng ý", () => void this.call(call, boss, failed));
+    const ask = (words: string, call: string, failed: string): void => askBox(this.ui, "Sổ Tay Ma Thú", words, () => void this.call(call, boss, failed));
     const fight = press("", [-3, 159, 58, 26], "stone", () => ask("Xác nhận khiêu chiến?", "bossDailyBattle", "Chưa khiêu chiến được ma thú này."));
     const show = (): void => {
       const { isOpen, times, wait } = chanceOf(boss, this.book, Date.now() - this.readAt);

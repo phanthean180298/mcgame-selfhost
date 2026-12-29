@@ -100,7 +100,7 @@ class FairyHome extends FairyWindow {
     const { fairies, ui } = this.house;
     const go = (): void => this.act(() => fairies.guard(fairy.id, !fairy.guards), "Chưa đổi được trạng thái.");
     if (fairy.guards || fairy.bound) return go();
-    askBox(ui, "Thủ hộ", "Tiểu Tinh Linh được kích hoạt mặc định là khóa，xác nhận kích hoạt？", "Đồng ý", go);
+    askBox(ui, "Thủ hộ", "Tiểu Tinh Linh được kích hoạt mặc định là khóa，xác nhận kích hoạt？", go);
   }
 }
 

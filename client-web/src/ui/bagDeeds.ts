@@ -38,7 +38,7 @@ export class BagDeeds {
       if (kind === "missing") return this.tell("Cách dùng món này chưa có trong bản mới.");
       if (kind === "many") return this.askCount("Dùng", thing.count, thing.count, using);
       if (kind === "special") return this.askSpecial(SPECIALS.get(thing.template)!, thing.count);
-      if (kind === "ask") return askBox(this.ui, "Dùng", "Tẩy điểm?", "Đồng ý", () => using(1));
+      if (kind === "ask") return askBox(this.ui, "Dùng", "Tẩy điểm?", () => using(1));
       if (kind === "one") return using(1);
       this.run(session.useSpecial(kind === "target" ? "itemToTarget" : kind === "invitation" ? "useWeddingBag" : "useRedBag", thing.id), NOT_USED);
     });
@@ -64,25 +64,25 @@ export class BagDeeds {
     this.run(this.session.bind(thing.id), "Chưa khóa được.");
   }
   drop(thing: Owned): void {
-    askPassword(this.ui, "Xóa vật phẩm", WORD, "Đồng ý", (word) => this.run(this.session.drop(thing.id, word), "Chưa vứt được. Hãy xem lại mật khẩu cấp 2."));
+    askPassword(this.ui, "Xóa vật phẩm", WORD, (word) => this.run(this.session.drop(thing.id, word), "Chưa vứt được. Hãy xem lại mật khẩu cấp 2."));
   }
   splitTo(thing: Owned, to: number): void {
     this.askCount("Tách", 1, thing.count - 1, (count) => this.run(this.session.split(thing.place, to, count), "Chưa tách được."));
   }
-  sort(): void { askBox(this.ui, "Sắp xếp", "Xác nhận sắp xếp túi đồ?", "Sắp xếp", () => this.run(this.session.sortBag(), "Chưa sắp xếp được.")); }
+  sort(): void { askBox(this.ui, "Sắp xếp", "Xác nhận sắp xếp túi đồ?", () => this.run(this.session.sortBag(), "Chưa sắp xếp được.")); }
   /** With Ctrl a thing is sold without a question, but a precious one always wants the second password. */
   sell(thing: Owned, paid: number, atOnce: boolean): void {
     if (paid === 0) return this.tell("Cửa hàng không mua món này.");
     this.withRow(thing, (row) => {
       const send = (second?: string): void => this.run(this.session.sell(thing.id, second), "Chưa bán được.");
-      if ((row[4] < 0 ? thing.color : row[4]) > PLAIN) return askPassword(this.ui, "Bán vật phẩm", WORD, "Bán", send);
+      if ((row[4] < 0 ? thing.color : row[4]) > PLAIN) return askPassword(this.ui, "Bán vật phẩm", WORD, send);
       if (atOnce) return send();
-      askBox(this.ui, "Bán vật phẩm", "Xác nhận bán vật phẩm này?", "Bán", () => send());
+      askBox(this.ui, "Bán vật phẩm", "Xác nhận bán vật phẩm này?", () => send());
     });
   }
 
   private askCount(title: string, first: number, most: number, done: (count: number) => void): void {
-    askWord(this.ui, title, `Chọn số lượng (tối đa ${most})`, countInput(first, most), "Đồng ý", (count) => done(Number(count)));
+    askWord(this.ui, title, `Chọn số lượng (tối đa ${most})`, countInput(first, most), (count) => done(Number(count)));
   }
   private async openTreasure(map: Owned): Promise<void> {
     const { TreasurePanel } = await import("./treasurePanel.ts");
@@ -92,9 +92,9 @@ export class BagDeeds {
   /** The things that want a name, a map or a yes first. */
   private async askSpecial({ asks, call, words, args, many }: Special, most: number): Promise<void> {
     const send = (answer: string, count: number): void => this.run(this.session.ask(call, ...args(answer, count)), NOT_USED);
-    if (asks === "sure") return askBox(this.ui, "Dùng", words, "Đồng ý", () => send("", 1));
+    if (asks === "sure") return askBox(this.ui, "Dùng", words, () => send("", 1));
     const answered = (answer: string): void => { if (many && most > 1) this.askCount("Dùng", 1, most, (count) => send(answer, count)); else send(answer, 1); };
-    askWord(this.ui, "Dùng", words, asks === "name" ? nameInput(LONGEST_NAME) : choiceInput(words, await this.reached()), "Đồng ý", answered);
+    askWord(this.ui, "Dùng", words, asks === "name" ? nameInput(LONGEST_NAME) : choiceInput(words, await this.reached()), answered);
   }
   private async reached(): Promise<readonly (readonly [string, string])[]> {
     const { names } = await roads();

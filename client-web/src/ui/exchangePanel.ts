@@ -60,7 +60,7 @@ export class ExchangePanel {
   private exchange(): void {
     const { wanted } = this;
     if (wanted < 1) return this.tell(this.donates.state.coin > 0 ? "Hãy nhập số coin muốn đổi." : "Tài khoản chưa có coin.");
-    askBox(this.ui, "Đổi vàng", `Xác nhận dùng ${number.format(wanted)} coin để đổi ${number.format(wanted * this.donates.state.goldPerCoin)} vàng?`, "Đổi", () => this.deed(this.donates.exchange(wanted)));
+    askBox(this.ui, "Đổi vàng", `Xác nhận dùng ${number.format(wanted)} coin để đổi ${number.format(wanted * this.donates.state.goldPerCoin)} vàng?`, () => this.deed(this.donates.exchange(wanted)));
   }
   private drawGifts(): void {
     const { milestones, exchanged } = this.donates.state;

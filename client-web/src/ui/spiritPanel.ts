@@ -126,7 +126,7 @@ export class SpiritPanel {
       this.draw();
       void attempt(this.session, this.tell, game.raiseSpirit(this.session, kind, index, withGold), "Chưa nâng được Chiến Hồn này.").finally(() => { this.isBusy = false; this.draw(); });
     };
-    if (withGold) askBox(this.ui, NAME, `Xác nhận dùng ${number.format(gold)} vàng để ${done} Chiến Hồn?`, "Dùng vàng", go);
+    if (withGold) askBox(this.ui, NAME, `Xác nhận dùng ${number.format(gold)} vàng để ${done} Chiến Hồn?`, go);
     else go();
   }
   private showSource(title: string): void {

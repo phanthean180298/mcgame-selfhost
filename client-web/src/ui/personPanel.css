@@ -1,9 +1,3 @@
 .other-person .person-face { object-fit: contain; object-position: center bottom; }
 .other-person .slot > span { display: grid; place-items: center; height: 100%; color: #b7dbe0; font: 400 9px/1.05 var(--face); }
-.person-use { padding: 0; border: 0; background: center / contain no-repeat; cursor: pointer; }
-.person-use:hover { filter: brightness(1.25); }
-.personseek { background-image: url("./original/personseek.webp"); }
-.persontrack { background-image: url("./original/persontrack.webp"); }
-.personflower { background-image: url("./original/personflower.webp"); }
-.personegg { background-image: url("./original/personegg.webp"); }
 .other-person .tabs button, .other-person [role="tab"] { padding-inline: 0; font-size: 10px; }

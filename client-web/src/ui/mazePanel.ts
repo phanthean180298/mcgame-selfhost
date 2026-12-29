@@ -71,6 +71,6 @@ export class MazePanel {
     }), "Chưa làm mới được.");
     if (free > 0) return go();
     if (Number(this.session.self.gold ?? 0) < cost) return this.tell("Không đủ vàng.");
-    askBox(this.ui, "Mê Trận", `Tiêu hao ${cost} vàng để làm mới cấp độ bảo rương, xác nhận tiếp tục?`, "Xác nhận", go);
+    askBox(this.ui, "Mê Trận", `Tiêu hao ${cost} vàng để làm mới cấp độ bảo rương, xác nhận tiếp tục?`, go);
   }
 }

@@ -38,7 +38,7 @@ export class MazeRun {
     this.board.ariaLabel = "Mê Trận";
   }
   private do(asked: Promise<unknown>): void { void attempt(this.session, this.tell, asked, "Chưa làm được. Hãy thử lại."); }
-  private ask(words: string, done: () => void): void { askBox(this.ui, "Mê Trận", words, "Xác nhận", done); }
+  private ask(words: string, done: () => void): void { askBox(this.ui, "Mê Trận", words, done); }
   private fit(): void { this.board.style.zoom = String(Math.min(1, Math.max(0.55, (innerHeight - ROOM) / BOARD.height))); }
 
   private draw(): void {

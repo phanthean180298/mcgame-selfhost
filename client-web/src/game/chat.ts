@@ -5,7 +5,7 @@ import { dict } from "./battle.ts";
 import { plain } from "./talk.ts";
 
 export type Room = "local" | "world" | "guild" | "team" | "whisper" | "system" | "personal" | "event";
-export interface Line { readonly room: Room; readonly who: string; readonly words: string; /** What was got, named after the words in the colour of its quality. */ readonly thing?: { readonly name: string; readonly color: number; readonly count: number } }
+export interface Line { readonly room: Room; readonly who: string; readonly words: string; /** The other person of a whisper. */ readonly person?: string; /** What was got, named after the words in the colour of its quality. */ readonly thing?: { readonly name: string; readonly color: number; readonly count: number } }
 /** The numbers of the channels one can write in. */
 export const ROOMS = { local: 0, world: 1, guild: 2, team: 3 } as const;
 export type OpenRoom = keyof typeof ROOMS;
@@ -25,8 +25,9 @@ export function saidOf(value: Value): Line {
   return { room, who: String(name ?? ""), words: plain(codesIn(String(msg ?? ""))) };
 }
 export function whisperOf(value: Value, me: string): Line {
-  const { text, sourceId, sourceName, targetName } = dict(value);
-  return { room: "whisper", who: String(sourceId) === me ? `Bạn nói với ${String(targetName ?? "")}` : `${String(sourceName ?? "")} nói với bạn`, words: plain(codesIn(String(text ?? ""))) };
+  const { text, sourceId, sourceName, targetId, targetName } = dict(value);
+  const isMine = String(sourceId) === me;
+  return { room: "whisper", who: isMine ? `Bạn nói với ${String(targetName ?? "")}` : `${String(sourceName ?? "")} nói với bạn`, person: String((isMine ? targetId : sourceId) ?? ""), words: plain(codesIn(String(text ?? ""))) };
 }
 /** Things that come into the bag stand among the personal notes. */
 export function gotOf(value: Value | undefined): Line | undefined {

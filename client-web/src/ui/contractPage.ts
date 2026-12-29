@@ -86,11 +86,11 @@ export class ContractPage {
     if (!isTen) return this.act(() => game.strengthen(session, chosen, buys));
     const go = (): void => this.act(() => game.strengthenTen(session, chosen, buys));
     if (!buys) return go();
-    askBox(this.ui, "Khế Ước", "Trong quá trình thăng cấp nếu không đủ vật phẩm thì sẽ tự động trừ vàng, xác nhận tiếp tục?", "Đồng ý", go);
+    askBox(this.ui, "Khế Ước", "Trong quá trình thăng cấp nếu không đủ vật phẩm thì sẽ tự động trừ vàng, xác nhận tiếp tục?", go);
   }
   private askGold(gold: number): void {
     const { chosen } = this;
-    askBox(this.ui, "Khế Ước", `Để tăng cần ${number.format(gold)} vàng, xác nhận tiếp tục?`, "Đồng ý", () => this.act(() => game.strengthenBought(this.session, chosen)));
+    askBox(this.ui, "Khế Ước", `Để tăng cần ${number.format(gold)} vàng, xác nhận tiếp tục?`, () => this.act(() => game.strengthenBought(this.session, chosen)));
   }
   private act(ask: () => Promise<void>): void {
     if (this.isBusy) return;

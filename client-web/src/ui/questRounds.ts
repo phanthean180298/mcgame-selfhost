@@ -75,7 +75,7 @@ export class QuestRounds {
     return element;
   }
   private drop(id: number): void {
-    askBox(this.ui, "Bỏ nhiệm vụ", "Xác nhận xóa nhiệm vụ vòng này?", "Đồng ý", () => void attempt(this.session, this.tell, this.session.dropLoop(id), "Không thể xóa vòng vừa nhận!"));
+    askBox(this.ui, "Bỏ nhiệm vụ", "Xác nhận xóa nhiệm vụ vòng này?", () => void attempt(this.session, this.tell, this.session.dropLoop(id), "Không thể xóa vòng vừa nhận!"));
   }
 }
 /** The rules of a round carry colours in the markup of the original. */

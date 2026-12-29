@@ -107,8 +107,8 @@ export class FurnacePanel {
     const [isItems, { things }] = [this.page === 0, this.session];
     const chosen = [...this.chosen].flatMap((id) => things.get(id) ?? []);
     if (isItems ? chosen.length === 0 : Object.values(this.counts).every((count) => count <= 0)) return this.tell(isItems ? "Chọn vật phẩm luyện" : "Nhập số lượng");
-    askBox(this.ui, NAME, isItems ? "Sau khi luyện sẽ trừ đi vật phẩm chọn, xác nhận tiếp tục?" : "Sau khi luyện sẽ trừ đi 1 lượng tiền tương ứng, xác nhận tiếp tục?", "Lò luyện", () =>
-      askPassword(this.ui, NAME, "Nhập mật khẩu cấp 2 để luyện.", "Lò luyện", (password) => {
+    askBox(this.ui, NAME, isItems ? "Sau khi luyện sẽ trừ đi vật phẩm chọn, xác nhận tiếp tục?" : "Sau khi luyện sẽ trừ đi 1 lượng tiền tương ứng, xác nhận tiếp tục?", () =>
+      askPassword(this.ui, NAME, "Nhập mật khẩu cấp 2 để luyện.", (password) => {
         if (this.isBusy) return;
         this.isBusy = true;
         const done = isItems ? game.meltItems(this.session, chosen, password) : game.meltStocks(this.session, this.counts, password);

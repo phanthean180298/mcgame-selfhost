@@ -80,7 +80,7 @@ export class SweepPanel {
     const words = state === "waits" ? "Đang đợi" : state === "done" ? "Đã hoàn thành" : clockWords(state === "runs" ? news.ends - Date.now() : lengthOf(one.levels[chosen]!));
     const clock = line(words, [56, 34, 110, 24], { align: "center", size: 15, color: "#ffd700" });
     clock.classList.toggle("sweep-runs", state === "runs");
-    const ask = (question: string, call: string, ...more: readonly boolean[]): void => askBox(this.ui, one.name, question, "Đồng ý", () => this.session.sendOnly(call, id, ...more));
+    const ask = (question: string, call: string, ...more: readonly boolean[]): void => askBox(this.ui, one.name, question, () => this.session.sendOnly(call, id, ...more));
     const buttons = state === "free" ? [press("Bắt đầu", [76, 66, 70, 24], "main", () => ask(`Xác nhận mất ${number.format(silver)} bạc?`, "autoTaskStart"))]
       : state === "done" ? [press("Nhận thưởng", [66, 66, 90, 24], "main", () => this.session.sendOnly("autoTaskGetAward", id))]
         : [press("Dừng", [30, 66, 66, 24], "main", () => ask("Xác nhận hủy bỏ?", "autoTaskCancel")), press("Hoàn thành ngay", [106, 66, 100, 24], "main", () => {

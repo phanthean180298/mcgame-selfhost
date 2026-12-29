@@ -46,7 +46,7 @@ export class StarRunPanel {
   /** As in the original, closing the window stops the run. */
   private close(): void {
     const { run } = this;
-    if (this.ends && run) return askBox(this.ui, "Dừng tự động", `Xác nhận bỏ tự động hoàn thành ${run.name}?`, "Dừng", () => this.stop(run, () => this.shut()));
+    if (this.ends && run) return askBox(this.ui, "Dừng tự động", `Xác nhận bỏ tự động hoàn thành ${run.name}?`, () => this.stop(run, () => this.shut()));
     this.shut();
   }
   private shut(): void {
@@ -85,7 +85,7 @@ export class StarRunPanel {
   }
   private begin(run: Run): void {
     const fights = this.count.value();
-    askBox(this.ui, "Tự động hoàn thành", `Xác nhận tự động hoàn thành ${run.name}, ${fights} trận?`, "Bắt đầu", () => this.act(async () => {
+    askBox(this.ui, "Tự động hoàn thành", `Xác nhận tự động hoàn thành ${run.name}, ${fights} trận?`, () => this.act(async () => {
       const { id } = await sky.startRun(this.session, run.task, fights);
       if (id === undefined) throw new Error("Chưa bắt đầu được.");
       this.results = [];
@@ -103,7 +103,7 @@ export class StarRunPanel {
   }
   private pay(run: Run): void {
     const fights = this.fights;
-    askBox(this.ui, "Hoàn thành nhanh", `Xác nhận tiêu phí ${number.format(sky.goldFor(this.left))} vàng để trực tiếp hoàn thành ${run.name}?`, "Hoàn thành", () => this.act(async () => {
+    askBox(this.ui, "Hoàn thành nhanh", `Xác nhận tiêu phí ${number.format(sky.goldFor(this.left))} vàng để trực tiếp hoàn thành ${run.name}?`, () => this.act(async () => {
       const news = await sky.payRun(this.session, run.task, fights);
       if (news.flag) this.finish(run, fights, news);
     }, "Chưa hoàn thành nhanh được. Hãy xem lại số vàng."));
@@ -114,7 +114,7 @@ export class StarRunPanel {
     const isRunning = this.ends > 0;
     this.count.limit(Math.max(1, run.left));
     const done = isRunning ? Math.min(run.fights - 1, Math.floor((run.fights * run.fightSeconds - this.left) / run.fightSeconds)) : 0;
-    const go = isRunning ? button("Hủy bỏ", "plain", () => askBox(this.ui, "Dừng tự động", `Xác nhận bỏ tự động hoàn thành ${run.name}?`, "Dừng", () => this.stop(run, () => undefined))) : button("Bắt đầu", "plain", () => this.begin(run));
+    const go = isRunning ? button("Hủy bỏ", "plain", () => askBox(this.ui, "Dừng tự động", `Xác nhận bỏ tự động hoàn thành ${run.name}?`, () => this.stop(run, () => undefined))) : button("Bắt đầu", "plain", () => this.begin(run));
     const fast = button("Hoàn thành nhanh", "plain", () => this.pay(run));
     go.disabled = this.isBusy || (!isRunning && run.left === 0);
     fast.disabled = this.isBusy || (!isRunning && run.left === 0);

@@ -12,7 +12,7 @@ export async function openPage(session: Session, ui: HTMLElement, tell: (words: 
   const failed = "Chưa mở được trang túi.";
   const read = (book: number): Promise<void> => session.use(book, 1, false);
   const book = bookIn(session);
-  if (book !== undefined) return askBox(ui, "Mở trang túi", "Dùng Sách Mở Rộng Túi đang có để mở thêm một trang túi?", "Mở", () => void attempt(session, tell, read(book), failed));
+  if (book !== undefined) return askBox(ui, "Mở trang túi", "Dùng Sách Mở Rộng Túi đang có để mở thêm một trang túi?", () => void attempt(session, tell, read(book), failed));
   const good = (await shops()).big.flatMap(([, goods]) => goods).find(([, equipment, template, prices]) => equipment === 0 && template === PAGE_BOOK && prices.length === 1 && prices[0]![0] === GOLD);
   if (!good) return tell("Shop chưa bán Sách Mở Rộng Túi.");
   const price = good[3][0]![1];
@@ -27,5 +27,5 @@ export async function openPage(session: Session, ui: HTMLElement, tell: (words: 
     }
     throw new Error("Sách Mở Rộng Túi đã mua nhưng chưa thấy trong túi. Hãy dùng nó khi thấy.");
   };
-  askBox(ui, "Mở trang túi", `Xác nhận trả ${number.format(price)} ${PURSES[purse]!} để mở rộng túi đồ?`, "Mở", () => void attempt(session, tell, buy(), failed));
+  askBox(ui, "Mở trang túi", `Xác nhận trả ${number.format(price)} ${PURSES[purse]!} để mở rộng túi đồ?`, () => void attempt(session, tell, buy(), failed));
 }

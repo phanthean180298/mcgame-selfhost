@@ -153,7 +153,7 @@ export class AwakenPanel {
     this.act(async () => {
       const gold = await game.awake(this.session, this.buys);
       if (gold === undefined) return;
-      askBox(this.ui, NAME, `Giác ngộ lần này cần ${number.format(gold)} vàng, xác nhận thực hiện?`, "Đồng ý", () => this.act(async () => { await game.awakeBought(this.session); }));
+      askBox(this.ui, NAME, `Giác ngộ lần này cần ${number.format(gold)} vàng, xác nhận thực hiện?`, () => this.act(async () => { await game.awakeBought(this.session); }));
     });
   }
   private act(ask: () => Promise<void>): void {

@@ -43,7 +43,7 @@ export class PvpRoomPanel {
   }
   private askOut(): void {
     if (this.rooms.waitsSince) return this.tell("Đang sắp xếp thi đấu, không thể rời phòng!");
-    askBox(this.ui, "Chiến Trường Dũng Sĩ", "Xác nhận rời phòng?", "Rời phòng", () => { void attempt(this.session, this.tell, this.rooms.leave(), "Chưa rời được phòng."); });
+    askBox(this.ui, "Chiến Trường Dũng Sĩ", "Xác nhận rời phòng?", () => { void attempt(this.session, this.tell, this.rooms.leave(), "Chưa rời được phòng."); });
   }
   private drawWait(): void {
     const { waitsSince } = this.rooms;
@@ -64,7 +64,7 @@ export class PvpRoomPanel {
     const out = [
       at(figure.view, x - 5, y - 15), line(one.name, [x, y - 15, 130, 18], { align: "center" }), line(`Cấp: ${one.level}`, [x, y + 3, 130, 18], { align: "center" }),
       ...(isLeader ? [at(make("i", "room-leader"), x + 8, y - 16, 22, 21)] : []), ...(isMe ? [] : [press("Thông tin", [x + 32, y + 130, 66, 20], "plain", () => this.person.show(one.id))]),
-      ...(this.rooms.leads && !isMe ? [press("Rời phòng", [x + 32, y - 42, 66, 20], "plain", () => askBox(this.ui, "Chiến Trường Dũng Sĩ", `Xác nhận trục xuất ${one.name}`, "Trục xuất", () => this.rooms.kick(one.id)))] : []),
+      ...(this.rooms.leads && !isMe ? [press("Rời phòng", [x + 32, y - 42, 66, 20], "plain", () => askBox(this.ui, "Chiến Trường Dũng Sĩ", `Xác nhận trục xuất ${one.name}`, () => this.rooms.kick(one.id)))] : []),
       ...(one.ready && !isLeader ? [line("Sẵn sàng", [readyX, readyY, 70, 24], { color: "#7fff00" })] : []),
     ];
     return out;

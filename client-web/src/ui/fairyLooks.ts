@@ -32,7 +32,7 @@ export class FairyLooks extends FairyWindow {
       const [isShown, isOwned] = [looks.shown === kind, owned.has(kind)];
       const deed = isOwned
         ? button(isShown ? "Ẩn" : "Hiện", "pay", () => this.act(async () => { await fairies.wear(kind, !isShown); this.learn({ ...looks, shown: isShown ? 0 : kind }); }, "Chưa đổi được hình dạng."))
-        : button("Kích Hoạt", "pay", () => askBox(ui, name, `Xác nhận tốn ${LOOK_COST} vàng để đổi lấy hình dạng tinh linh này？`, "Đồng ý", () => this.act(async () => this.learn(await fairies.buyLook(kind)), "Chưa đổi được. Hãy xem lại số vàng.")));
+        : button("Kích Hoạt", "pay", () => askBox(ui, name, `Xác nhận tốn ${LOOK_COST} vàng để đổi lấy hình dạng tinh linh này？`, () => this.act(async () => this.learn(await fairies.buyLook(kind)), "Chưa đổi được. Hãy xem lại số vàng.")));
       deed.disabled = this.isBusy;
       const back = at(art("fairy"), 5, 5, 128, 128);
       back.classList.toggle("fairy-dim", !isOwned);

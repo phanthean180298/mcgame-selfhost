@@ -4,13 +4,13 @@ import { dict, type Dict } from "../game/battle.ts";
 import { CLASSES, CLASS_RANKS, numberOf } from "../game/hero.ts";
 import { thingsOf } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, askWord, attempt, countInput } from "./ask.ts";
+import { askBox, attempt } from "./ask.ts";
+import { USES, useButton } from "./personUses.ts";
 import { bodyShape } from "./bodyShape.ts";
 import { number } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, press, tabsAt, type Spot } from "./exact.ts";
 import { slot } from "./frame.ts";
-import { hint } from "./hover.ts";
 import { explain, see, type Seen } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow, tipOf } from "./original.ts";
 import { setWords } from "./setWords.ts";
@@ -30,13 +30,9 @@ const SMALLER = 200_000;
 const pictureOf = (code: number): string => (code > 0 ? `/art/guide/person${String(code + SMALLER).slice(4)}.jpg` : "");
 const NO_GUILD = "Không bang hội";
 const LEAST_GUILD_LEVEL = 30;
-/** The small things that are used on somebody: their numbers in the item table, the month ones too. */
-const USES = [
-  { picture: "personseek", x: 52, name: "Dùng Thiên Nhãn Phù", things: [1033, 1482], none: "Bạn không có Thiên Nhãn Phù có thể dùng", call: "useSeek" },
-  { picture: "persontrack", x: 69, name: "Dùng Truy Hồn Phù", things: [1034, 1483], none: "Bạn không có Truy Hồn Phù có thể dùng", call: "useTrack" },
-  { picture: "personflower", x: 86, name: "Tặng hoa", things: [724], none: "Bạn không có hoa có thể tặng.", call: "addPopNum", count: "Chọn số hoa cần tặng:", step: 1 },
-  { picture: "personegg", x: 103, name: "Ném trứng", things: [783], none: "Bạn không có trứng có thể dùng.", call: "delPopNum", count: "Chọn số trứng cần dùng:", step: -1 },
-] as const;
+/** Where they stand in the window. */
+const SHOWN = [{ ...USES.seek, x: 52 }, { ...USES.track, x: 69 }, { ...USES.flower, x: 86 }, { ...USES.egg, x: 103 }] as const;
+type Shown = (typeof SHOWN)[number];
 export interface PersonDeeds { befriend(name: string): void; toGuild(id: string): void; whisper(name: string): void; group(id: string): void; readonly hasGuild: () => boolean }
 
 export class PersonWindow {
@@ -81,7 +77,7 @@ export class PersonWindow {
   }
   private close(): void { dropWindow(this.box); this.box = undefined; }
   private inviteToGuild(id: string, level: number): void {
-    if (!this.deeds.hasGuild()) return askBox(this.ui, "Bang Hội", "Bạn chưa có bang hội.", "Đồng ý", () => undefined);
+    if (!this.deeds.hasGuild()) return askBox(this.ui, "Bang Hội", "Bạn chưa có bang hội.", () => undefined);
     if (level < LEAST_GUILD_LEVEL) return this.tell("Người chơi dưới cấp 30 không thể gia nhập bang.");
     this.deeds.toGuild(id);
   }
@@ -96,7 +92,7 @@ export class PersonWindow {
     ];
     const spot = (index: number, left: number, width: number): Spot => [left, 43 + index * 18, width, 18];
     this.body.replaceChildren(...rows.flatMap(([name, words], index) => [line(name, spot(index, 127, 44)), line(words, spot(index, 171, 102))]),
-      ...(numberOf(data, "honor") < 0 ? [line("[Wanted]", [18, 172, 40, 18], { color: "#f00", size: 10 })] : []), ...USES.map((use) => this.use(use)),
+      ...(numberOf(data, "honor") < 0 ? [line("[Wanted]", [18, 172, 40, 18], { color: "#f00", size: 10 })] : []), ...SHOWN.map((use) => this.use(use)),
       ...(this.page === 0 ? [bodyShape(data, ...SHAPE), ...setWords(data, SETS[0], SETS[1])] : []), ...(this.page === 0 ? WORN : ARTIFACTS).map((place) => this.place(place)));
     const one = this.seen.get(this.chosen);
     tipOf(this.box, one && explain(one), one && this.box.querySelector(`[data-place="${this.chosen}"]`), () => { this.chosen = 0; this.draw(); });
@@ -108,21 +104,11 @@ export class PersonWindow {
     if (!one) { element.ariaLabel = `${name}: trống`; element.append(make("span", "", name)); element.disabled = false; element.tabIndex = -1; }
     return element;
   }
-  private use(use: (typeof USES)[number]): HTMLElement {
-    const element = hint(at(make("button", `person-use ${use.picture}`), use.x, 172, 15, 15), use.name);
-    Object.assign(element, { type: "button", ariaLabel: use.name });
-    element.addEventListener("click", () => {
-      const have = [...this.session.things.values()].filter((one) => !one.equipment && (use.things as readonly number[]).includes(one.template)).reduce((sum, one) => sum + one.count, 0);
-      if (have <= 0) return this.tell(use.none);
-      const data = dict(this.about.data);
-      if (!("count" in use)) return this.session.sendOnly(use.call, String(data.name ?? ""));
-      askWord(this.ui, use.name, use.count, countInput(1, have), "Đồng ý", (word) => {
-        const count = Math.floor(Number(word));
-        this.session.sendOnly(use.call, String(data.name ?? ""), count);
-        this.about = { ...this.about, data: { ...data, pop: numberOf(data, "pop") + use.step * count } };
-        this.draw();
-      });
-    });
-    return element;
+  private use(use: Shown): HTMLElement {
+    const data = dict(this.about.data);
+    return at(useButton(this.session, this.ui, use, String(data.name ?? ""), this.tell, (count) => {
+      this.about = { ...this.about, data: { ...data, pop: numberOf(data, "pop") + ("step" in use ? use.step : 0) * count } };
+      this.draw();
+    }), use.x, 172, 15, 15);
   }
 }

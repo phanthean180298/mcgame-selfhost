@@ -144,7 +144,7 @@ export class TreasurePage implements Page {
   private buyTry(host: Host): void {
     const cost = tryPrice(host.calls.bought);
     if (cost === undefined) return host.tell("Đã hết số lần mua");
-    askBox(host.ui, TITLE, `Xác nhận mất ${cost} vàng để mua 1 lần chế tạo`, "Đồng ý", () => host.act(() => host.calls.buyTry()));
+    askBox(host.ui, TITLE, `Xác nhận mất ${cost} vàng để mua 1 lần chế tạo`, () => host.act(() => host.calls.buyTry()));
   }
 
   private breaking(host: Host): readonly HTMLElement[] {

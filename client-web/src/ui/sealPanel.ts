@@ -174,10 +174,10 @@ export class SealPanel {
     if (free < 0) return this.tell(openIn(this.seal) === 0 ? this.word(5) : "Các lỗ phong ấn đã mở đều có bảo thạch.");
     this.run("stoneSealSetStone", this.piece, free + 1, thing.id, false);
   }
-  private takeOut(index: number): void { askBox(this.ui, NAME, `Gỡ ${this.stones[index]?.seen.item.name ?? "bảo thạch"} khỏi lỗ phong ấn ${index + 1}?`, "Gỡ bỏ", () => this.run("stoneSealRemoveStone", this.piece, index + 1)); }
+  private takeOut(index: number): void { askBox(this.ui, NAME, `Gỡ ${this.stones[index]?.seen.item.name ?? "bảo thạch"} khỏi lỗ phong ấn ${index + 1}?`, () => this.run("stoneSealRemoveStone", this.piece, index + 1)); }
   private clear(): void {
     if (!this.seal.holes.some((id) => id)) return this.tell(this.word(24));
-    askBox(this.ui, NAME, this.word(32), this.word(21), () => this.run("stoneSealRemoveAllStone", this.piece));
+    askBox(this.ui, NAME, this.word(32), () => this.run("stoneSealRemoveAllStone", this.piece));
   }
   /** The small window that asks before dust and diamonds are spent. */
   private pay(title: string, head: string, needs: string, rows: readonly (readonly [words: (count: number) => string, need: number, own: number])[], yes: string, done: () => void): void {
@@ -201,5 +201,5 @@ export class SealPanel {
     if (seal.level >= TOP_LEVEL) return this.tell(this.word(33));
     this.pay(this.word(6), this.word(13, seal.level), this.word(14), [[(count) => this.word(10, count), raiseCost(seal), this.dust]], this.word(16), () => this.run("stoneSealSuccinct", this.piece, 3));
   }
-  private showRules(): void { askBox(this.ui, this.word(29), this.word(30), "Đã hiểu", () => undefined); }
+  private showRules(): void { askBox(this.ui, this.word(29), this.word(30), () => undefined); }
 }

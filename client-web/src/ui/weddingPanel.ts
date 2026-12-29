@@ -29,7 +29,7 @@ export class WeddingPanel {
     session.listen("onChangeRingFemale", (name) => this.ask(String(name), false));
   }
   private ask(other: string, isGroom: boolean): void {
-    askBox(this.ui, "Hôn lễ", vow(String(this.session.self.name ?? ""), other, isGroom), "Con đồng ý", () => this.session.sendOnly("changeRing"));
+    askBox(this.ui, "Hôn lễ", vow(String(this.session.self.name ?? ""), other, isGroom), () => this.session.sendOnly("changeRing"));
   }
   private async show(): Promise<void> {
     if (this.lines.length === 0) this.lines = await channels(this.session).catch(() => []);
@@ -55,7 +55,7 @@ export class WeddingPanel {
     return [
       line(`Bạn đã đặt: ${this.nameOf(channel)}, ${timeOf(when)}`, [20, 297, 280, 20]),
       line(invited ? "Khách cần có thiệp mời" : "Mọi người chơi đều có thể vào", [20, 320, 280, 20], { color: "#ffdf71" }),
-      press("Hủy đặt trước", [305, 317, 78, 23], "plain", () => askBox(this.ui, NAME, "Bạn xác nhận hủy?", "Hủy đặt trước", () => this.session.sendOnly("cancelWeddingHall"))),
+      press("Hủy đặt trước", [305, 317, 78, 23], "plain", () => askBox(this.ui, NAME, "Bạn xác nhận hủy?", () => this.session.sendOnly("cancelWeddingHall"))),
     ];
   }
   private booking(): readonly HTMLElement[] {
@@ -75,7 +75,7 @@ export class WeddingPanel {
   }
   private book(): void {
     const { line: channel, hour, minute, invited } = this.form;
-    askBox(this.ui, NAME, `Thông báo: ${this.nameOf(channel)}, ${hour} giờ ${minute} phút sẽ mở, số bạc cần cho lễ đường là 299 vạn cho Lễ Cưới Thông Thường, 399 vạn cho Lễ Cưới Cao Cấp, 500 vạn cho Lễ Cưới Quý Giá, xin vui lòng xác nhận!`, "Đồng ý",
+    askBox(this.ui, NAME, `Thông báo: ${this.nameOf(channel)}, ${hour} giờ ${minute} phút sẽ mở, số bạc cần cho lễ đường là 299 vạn cho Lễ Cưới Thông Thường, 399 vạn cho Lễ Cưới Cao Cấp, 500 vạn cho Lễ Cưới Quý Giá, xin vui lòng xác nhận!`,
       () => this.session.sendOnly("bookWeddingHall", { line: channel, hour, minute, flag: invited ? 1 : 0 }));
   }
 }

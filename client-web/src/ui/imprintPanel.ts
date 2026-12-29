@@ -113,7 +113,7 @@ export class ImprintPanel {
     const { item } = await see(sample(false, POWDER, pack.count));
     if (index !== this.pack) return;
     const cost = `${number.format(pack.price)} ${pack.money}`;
-    const buy = press("Mua", [69, 73, 50, 23], "main", () => askBox(this.ui, "Mua Ma Ấn Phẩm", `Xác nhận tiêu phí ${cost} mua ${pack.count} Ma Ấn Phẩm?`, "Đồng ý", () => this.run("buyMYyanliao", this.session.me, index + 1)));
+    const buy = press("Mua", [69, 73, 50, 23], "main", () => askBox(this.ui, "Mua Ma Ấn Phẩm", `Xác nhận tiêu phí ${cost} mua ${pack.count} Ma Ấn Phẩm?`, () => this.run("buyMYyanliao", this.session.me, index + 1)));
     buy.disabled = left === 0;
     this.shop.style.backgroundImage = `url("/art/events/imprint-pack-${index + 1}.png")`;
     this.shop.replaceChildren(at(slot(item), 21, 12), line(`Chứa Ma Ấn Phẩm * ${pack.count}`, [72, 8, 130, 20]), line(`Giá: ${cost}`, [72, 28, 130, 20]), line(`Lượt mua còn lại: ${left}/${pack.daily} lượt`, [18, 52, 183, 20]), buy);
@@ -169,7 +169,7 @@ export class ImprintPanel {
     const cost = number.format(OPEN_PRICE);
     const open = press(`Mất ${cost} vàng để kích hoạt`, [56, 171, 171, 25], "plain", () => {
       if (!isReady) return this.tell("Vui lòng bảo đảm trong túi có 3 loại thời trang trên (chỉ có thể kích hoạt thời trang vĩnh viễn)");
-      askBox(this.ui, page.name, `Xác nhận mất ${cost} vàng để kích hoạt tất cả bộ thời trang?`, "Kích hoạt", () => this.run("activeMYTCItem", page.id));
+      askBox(this.ui, page.name, `Xác nhận mất ${cost} vàng để kích hoạt tất cả bộ thời trang?`, () => this.run("activeMYTCItem", page.id));
     });
     return [line(page.name, [42, 13, 200, 27], { size: 14, align: "center", tag: "h3" }), line("Bộ thời trang vĩnh viễn cần kích hoạt:", [30, 59, 248, 27]), ...pieces, open];
   }
@@ -177,7 +177,7 @@ export class ImprintPanel {
     const level = this.levelOf(page);
     const cost = nextCost(page, level);
     const { item } = await see(sample(false, POWDER, cost ?? 0));
-    const raise = press("Thăng cấp", [90, 136, 104, 22], "plain", () => askBox(this.ui, page.name, `Thăng cấp bộ này cần ${cost} Ma Ấn Phẩm?`, "Thăng cấp", () => this.run("updateMYTCItem", page.id)));
+    const raise = press("Thăng cấp", [90, 136, 104, 22], "plain", () => askBox(this.ui, page.name, `Thăng cấp bộ này cần ${cost} Ma Ấn Phẩm?`, () => this.run("updateMYTCItem", page.id)));
     raise.disabled = cost === undefined;
     return [line(`${page.name} lv. [${level}]`, [64, 18, 155, 27], { size: 14, align: "center", tag: "h3" }), line(cost === undefined ? "Đã đạt cấp cao nhất" : "Vật thăng cấp:", [73, 56, 137, 20], { align: "center" }), at(slot(item), 125, 84), raise];
   }

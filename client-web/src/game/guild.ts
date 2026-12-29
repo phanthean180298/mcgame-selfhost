@@ -14,7 +14,7 @@ export const RIGHTS = [
   ["canDuty", "Chức", "Có thể thay đổi chức vụ của các thành viên, quyền này tương đối lớn, thận trọng khi cấp"],
 ] as const;
 export type Right = (typeof RIGHTS)[number][0];
-export interface Guild { readonly id: number; readonly name: string; readonly leader: string; readonly level: number; readonly people: number; readonly most: number; readonly exp: number; readonly money: number; readonly pages: number; readonly notice: string }
+export interface Guild { readonly id: number; readonly name: string; readonly leader: string; readonly master: string; readonly level: number; readonly people: number; readonly most: number; readonly exp: number; readonly money: number; readonly pages: number; readonly notice: string }
 export interface Member { readonly id: number; readonly person: string; readonly name: string; readonly rank: number; readonly job: number; readonly level: number; readonly online: boolean; readonly given: number; readonly donated: number }
 export interface Rank { readonly rank: number; readonly name: string; readonly rights: ReadonlySet<Right> }
 
@@ -23,7 +23,7 @@ export function guildOf(value: Value | undefined): Guild | undefined {
   const about = dict(value);
   if (about.id === undefined) return undefined;
   return {
-    id: numbers(about.id), name: String(about.name ?? ""), leader: String(about.ln ?? ""), level: numbers(about.level), people: numbers(about.memberNumber), most: numbers(about.memLimit),
+    id: numbers(about.id), name: String(about.name ?? ""), leader: String(about.ln ?? ""), master: String(about.cid ?? ""), level: numbers(about.level), people: numbers(about.memberNumber), most: numbers(about.memLimit),
     exp: numbers(about.exp), money: numbers(about.money), pages: numbers(about.bagSlotNum), notice: String(about.announcement || about.guildInfo || ""),
   };
 }
@@ -38,9 +38,29 @@ export function nameProblem(name: string): string | undefined {
   return name.length > NAME_LONGEST ? "Tên quá dài, vui lòng điền lại!" : undefined;
 }
 
+/** One of the two ways to look for a guild: its whole number, or a part of its name. Nothing written shows all. */
+export type SeekBy = "id" | "name";
+export const sought = (all: readonly Guild[], by: SeekBy, words: string): readonly Guild[] =>
+  (words === "" ? all : all.filter(({ id, name }) => (by === "id" ? String(id) === words : name.includes(words))));
+/** Silver is given by the thousand. */
+const SILVER_STEP = 1000;
+const GOLD_IN_SILVER = 2000;
+const SILVER_A_POINT = 8;
+/** What a gift of silver and gold brings the giver, and what it brings the guild. */
+export function donation(silver: number, gold: number): { readonly points: number; readonly money: number } {
+  const money = silver + gold * GOLD_IN_SILVER;
+  return { points: Math.floor(money / SILVER_A_POINT), money };
+}
+/** Why a gift cannot be given, in the words of the original. */
+export function donationProblem(silver: number, gold: number, has: { readonly silver: number; readonly gold: number }): string | undefined {
+  if (silver % SILVER_STEP !== 0) return `Số bạc quyên góp phải là bội số của ${SILVER_STEP}`;
+  if (has.gold < gold) return "Vàng của bạn không đủ";
+  return has.silver < silver ? "Bạc của bạn không đủ" : undefined;
+}
+
 /** News after which the guild looks different. */
 const NEWS = ["onAddGuildMember", "onDelGuildMember", "onConfirmGuildApply", "onUpdateGuildMember", "onUpdateGuildRank", "onDemise", "onGuildPropertyRefresh", "onUpdateGuildNumProp", "updateGuildInfo", "onDelGuild", "onChangeGuildName"];
-export interface GuildEvents { tell(words: string): void; ask(title: string, words: string, yes: string, done: () => void, no?: () => void): void }
+export interface GuildEvents { tell(words: string): void; ask(title: string, words: string, done: () => void, no?: () => void): void }
 
 export class Guilds {
   mine: Guild | undefined;
@@ -51,7 +71,7 @@ export class Guilds {
   readonly changed = new Set<() => void>();
   constructor(private readonly session: Session, private readonly events: GuildEvents) {
     for (const call of NEWS) session.listen(call, () => { if (this.changed.size > 0) this.load().catch(() => undefined); });
-    session.listen("onInviteToGuild", (value) => events.ask("Bang Hội", String(dict(value).inviteInfo ?? ""), "Đồng ý",
+    session.listen("onInviteToGuild", (value) => events.ask("Bang Hội", String(dict(value).inviteInfo ?? ""),
       () => this.act("inviteReturned", { agree: 1 }), () => this.act("inviteReturned", { agree: 0 })));
   }
   /** The player among the members. Someone who only asked to join is not one yet. */

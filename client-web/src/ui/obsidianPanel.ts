@@ -115,7 +115,7 @@ export class ObsidianPanel {
     const { self } = this.session;
     const withGold = numberOf(self, stock) < stones;
     if (withGold && numberOf(self, "gold") < gold) return this.tell(`Không đủ ${name}, cần ${stones}.`);
-    askBox(this.ui, NAME, withGold ? `Không đủ ${name}, xác nhận dùng ${gold} vàng kích hoạt góc này?` : `Xác nhận dùng ${stones} ${name} kích hoạt góc này?`, "Kích hoạt", () => this.light(corner, withGold));
+    askBox(this.ui, NAME, withGold ? `Không đủ ${name}, xác nhận dùng ${gold} vàng kích hoạt góc này?` : `Xác nhận dùng ${stones} ${name} kích hoạt góc này?`, () => this.light(corner, withGold));
   }
   private light(corner: number, withGold: boolean): void {
     if (this.isBusy) return;

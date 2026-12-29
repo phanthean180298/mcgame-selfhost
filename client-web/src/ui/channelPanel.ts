@@ -38,7 +38,7 @@ export class ChannelPanel {
   private async choose({ id }: Channel): Promise<void> {
     if (id === this.session.channel - 1) return this.close();
     const change = (): void => { this.close(); this.session.sendOnly("changeLine", id); };
-    if (await leavesPlace(this.session, this.map())) askBox(this.ui, "Đổi kênh", LEAVES, "Đồng ý", change); else change();
+    if (await leavesPlace(this.session, this.map())) askBox(this.ui, "Đổi kênh", LEAVES, change); else change();
   }
   private close(): void {
     dropWindow(this.box);

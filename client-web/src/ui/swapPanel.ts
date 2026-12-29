@@ -72,7 +72,7 @@ export class SwapPanel {
     if (!from || count < 1) return this.tell(kind.intro.split("\n")[0]!);
     if (!this.into || this.into === from.template) return this.tell("Hãy chọn món muốn đổi thành.");
     const target = this.into;
-    askBox(this.ui, kind.title, `Xác nhận đổi ${count} ${name} thành ${into}?`, "Đồng ý", () => {
+    askBox(this.ui, kind.title, `Xác nhận đổi ${count} ${name} thành ${into}?`, () => {
       this.busy = true;
       const answer = this.session.ask(kind.call, from.id, target, ...(kind.picksCount ? [count] : []), false).then((value) => {
         const { flag, finalNum } = dict(value);

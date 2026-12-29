@@ -139,7 +139,7 @@ export class KyLinhPanel {
       this.action("Trùng Chú", [398, 273, 74, 23], () => this.recast()), this.buyBox(302)];
   }
   /** Losing a full line has to be meant. */
-  private work(locks: game.Locks, question: string, yes: string, run: (id: number) => Promise<boolean>): void {
+  private work(locks: game.Locks, question: string, run: (id: number) => Promise<boolean>): void {
     const { seen } = this;
     if (!seen) return this.tell("Hãy đặt trang bị vào ô.");
     const go = (): void => {
@@ -153,15 +153,15 @@ export class KyLinhPanel {
         if (game.wouldLose(lines, locks)) this.tell("Chúc mừng bạn đã tạo ra 1 dòng thuộc tính đầy.");
       }), "Chưa làm được.").finally(() => { this.isBusy = false; this.renew(); });
     };
-    if (game.wouldLose(game.linesOf(seen.thing), locks)) askBox(this.ui, NAME, question, yes, go);
+    if (game.wouldLose(game.linesOf(seen.thing), locks)) askBox(this.ui, NAME, question, go);
     else go();
   }
-  private forge(): void { this.work([], "Trang bị đã đầy dòng thuộc tính, xác định Kỳ Linh lại từ đầu?", "Kỳ Linh", (id) => game.forge(this.session, id, this.buys[0])); }
+  private forge(): void { this.work([], "Trang bị đã đầy dòng thuộc tính, xác định Kỳ Linh lại từ đầu?", (id) => game.forge(this.session, id, this.buys[0])); }
   private recast(): void {
     if (this.seen && game.linesOf(this.seen.thing).length === 0) return this.tell("Trang bị này chưa Kỳ Linh.");
     if (this.locks.every(Boolean)) return this.tell("Cần để lại ít nhất một dòng không khóa.");
     const { locks } = this;
-    this.work(locks, "Dòng thuộc tính đầy chưa khóa, xác nhận Trùng Chú?", "Trùng Chú", (id) => game.recast(this.session, id, locks, this.buys[1]));
+    this.work(locks, "Dòng thuộc tính đầy chưa khóa, xác nhận Trùng Chú?", (id) => game.recast(this.session, id, locks, this.buys[1]));
   }
   private showRules(): void {
     const box = panel("Hướng dẫn", () => box.remove(), make("p", "crystal-rules", this.data!.rules));

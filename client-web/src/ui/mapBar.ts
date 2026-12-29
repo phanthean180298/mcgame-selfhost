@@ -1,6 +1,6 @@
 /** The buttons that stood round the small map of the original, in the same places: ranking, PK, settings, how to play, map, help and the big shop. */
 import "./mapBar.css";
-import { askBox, attempt } from "./ask.ts";
+import { attempt } from "./ask.ts";
 import { make } from "./dom.ts";
 import { sign, type IconName } from "./frame.ts";
 
@@ -23,11 +23,7 @@ export function showMapBar(ui: HTMLElement, session: PkSetting, presses: Partial
   fold.addEventListener("click", () => { fold.ariaExpanded = String(!bar.classList.toggle("folded")); });
   bar.append(fold);
   const change = (on: boolean): void => void attempt(session, tell, session.allowPk(on), "Chưa đổi được thiết lập PK.").then(draw);
-  /** Switching it on asks first, because others may attack from then on. */
-  const pressed = (): void => {
-    if (session.allowsPk) return change(false);
-    askBox(ui, "Cho phép PK?", "Khi ra khỏi thành, người chơi khác có thể tấn công bạn bất cứ lúc nào. Thua thì nhân vật gục ngã, có thể dùng Hình Nhân để hồi sinh tại chỗ.", "Cho phép", () => change(true));
-  };
+  const pressed = (): void => change(!session.allowsPk);
   const draw = (): void => {
     const next = place("pk", session.allowsPk ? sign("pkon", "Đang cho phép PK", pressed) : sign("pkoff", "Đang tắt PK", pressed));
     const now = bar.querySelector('[data-name="pk"]');

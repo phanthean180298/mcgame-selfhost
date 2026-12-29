@@ -126,10 +126,10 @@ export class ContestPanel {
   private askStart(): void {
     if (this.round) return this.tell("Hãy bấm Dừng để kết thúc trận này trước.");
     if (this.facts.rounds === 0) return this.start();
-    askBox(this.ui, NAME, "Xác định tiêu 100 vàng để khiêu chiến lại?", "Đồng ý", () => this.start());
+    askBox(this.ui, NAME, "Xác định tiêu 100 vàng để khiêu chiến lại?", () => this.start());
   }
   private askEnd(): void {
-    if (this.round) askBox(this.ui, NAME, "Bạn muốn dừng trận này và nhận thưởng?", "Đồng ý", () => this.end());
+    if (this.round) askBox(this.ui, NAME, "Bạn muốn dừng trận này và nhận thưởng?", () => this.end());
   }
   private end(): void {
     void attempt(this.session, this.tell, this.session.askUnless("onSystemSay", "xcdsEndThisRound").then((answer) => {
@@ -141,14 +141,14 @@ export class ContestPanel {
   }
   private askMix(): void {
     if (!this.round || this.isBusy) return;
-    askBox(this.ui, NAME, "Mỗi lần làm mới sẽ mất 1 lần di chuyển, xác nhận làm mới?", "Đồng ý", () => void attempt(this.session, this.tell, this.session.askUnless("onSystemSay", "XCDSRefresh").then((answer) => {
+    askBox(this.ui, NAME, "Mỗi lần làm mới sẽ mất 1 lần di chuyển, xác nhận làm mới?", () => void attempt(this.session, this.tell, this.session.askUnless("onSystemSay", "XCDSRefresh").then((answer) => {
       this.keep(roundOf(dict(answer).data ?? null));
       if (this.mustEnd) this.end();
     }), "Chưa làm mới được."));
   }
   private askMore(): void {
     if (!this.round || this.isBusy) return;
-    askBox(this.ui, NAME, "Xác định tiêu 100 vàng nhận thêm 8 lượt? Lưu ý, chỉ được mua 1 lần.", "Đồng ý", () => void attempt(this.session, this.tell, this.session.askUnless("onSystemSay", "xcdsDiabetesBuy").then((answer) => {
+    askBox(this.ui, NAME, "Xác định tiêu 100 vàng nhận thêm 8 lượt? Lưu ý, chỉ được mua 1 lần.", () => void attempt(this.session, this.tell, this.session.askUnless("onSystemSay", "xcdsDiabetesBuy").then((answer) => {
       if (this.round) this.round = { ...this.round, left: Number(dict(answer).num) || this.round.left };
       this.draw();
     }), "Chưa mua được."));

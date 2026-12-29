@@ -47,7 +47,7 @@ export class FairyGrowth extends FairyWindow {
     const { fairies, tell, ui } = this.house;
     const go = (): void => this.act(async () => { const words = LUCK[await fairies.care(fairy.id, way)]; if (words) tell(words); }, "Chưa nuôi dưỡng được.");
     if (CARES[way]!.times === 1) return go();
-    askBox(ui, "Nuôi dưỡng", "Xác nhận chọn Nuôi dưỡng cao cấp？(780 vàng cho 20 lần nuôi dưỡng)", "Đồng ý", go);
+    askBox(ui, "Nuôi dưỡng", "Xác nhận chọn Nuôi dưỡng cao cấp？(780 vàng cho 20 lần nuôi dưỡng)", go);
   }
 }
 
@@ -96,7 +96,7 @@ export class FairyMeal extends FairyWindow {
       const got = await (isFruit ? fairies.giveFruit(fairy.id, id) : fairies.feed(fairy.id, id));
       if (isFruit) tell(`Tinh linh nhận ${got} kinh nghiệm.`);
     }, "Cho ăn thất bại");
-    if (!isFruit && row && row[4] >= PRECIOUS) return askBox(ui, "Cho ăn", `Xác nhận dùng (${row[0]}) để bổ sung Độ no？`, "Đồng ý", go);
+    if (!isFruit && row && row[4] >= PRECIOUS) return askBox(ui, "Cho ăn", `Xác nhận dùng (${row[0]}) để bổ sung Độ no？`, go);
     go();
   }
 }

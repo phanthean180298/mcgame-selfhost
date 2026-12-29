@@ -58,7 +58,7 @@ export abstract class FairGame {
     this.isBusy = true;
     void attempt(this.session, this.tell, asked(), FAILED).finally(() => { this.isBusy = false; this.draw(); });
   }
-  protected sure(words: string, done: () => void): void { askBox(this.ui, this.name, words, "Đồng ý", done); }
+  protected sure(words: string, done: () => void): void { askBox(this.ui, this.name, words, done); }
   protected rules(words: string, spot: Spot): HTMLElement { return at(make("p", "fair-rules scroll", words), ...spot); }
   protected plus(spot: readonly [left: number, top: number], words: string, done: () => void): HTMLElement { return Object.assign(hint(press("+", [...spot, 18, 18], "main", done), words), { ariaLabel: words }); }
   /** The right side of the farm, the scale and the cube: the points of the day, the tool with its number, and the rules. */

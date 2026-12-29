@@ -99,7 +99,7 @@ export class MedalPanel {
     if (row[4] >= rules.RARE) return this.tell("Ấn Chương quý hiếm, không thể phân giải!");
     const go = (): void => this.run("breakMedal", [place, count, way]);
     if (row[4] < rules.ASKS_FROM) return go();
-    askBox(this.ui, row[0], "Xác nhận xóa Ấn Chương phẩm chất này?", "Phân giải", go);
+    askBox(this.ui, row[0], "Xác nhận xóa Ấn Chương phẩm chất này?", go);
   }
 
   private tip(row: MedalRow): HTMLElement {

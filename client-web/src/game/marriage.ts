@@ -2,6 +2,7 @@
 import type { Value } from "../net/channel.ts";
 import { dict, listOf } from "./battle.ts";
 import { CLASSES } from "./hero.ts";
+import type { Session } from "./session.ts";
 
 export const [MIN_LEVEL, NOTICE_SILVER, LONGEST_WORDS] = [30, 1_000_000, 200] as const;
 /** The original shows no more notices than this; those paid to stand first are never left out. */
@@ -67,3 +68,24 @@ export const vow = (own: string, other: string, isGroom: boolean): string => {
   const [as, them] = isGroom ? ["vợ", "cô ấy"] : ["chồng", "anh ấy"];
   return `${own}, con có đồng ý tiếp nhận ${other} làm người ${as} hợp pháp của mình, cùng sống chung với ${them}, sẽ mãi mãi yêu thương, tôn trọng, an ủi, bảo vệ và chung thủy với ${them}, cho đến khi cái chết chia lìa cả hai không?`;
 };
+
+export interface Couple { readonly spouse: string; readonly day: string; readonly kind: string }
+const WEDDINGS: Readonly<Record<number, string>> = { 1: "Thường", 2: "Cao cấp", 3: "Quý giá" };
+export function coupleIn(rows: Value | undefined, me: string): Couple | undefined {
+  const own = listOf(rows).map(dict).find(({ maleName, femaleName }) => [maleName, femaleName].some((name) => String(name ?? "") === me));
+  if (!own) return undefined;
+  const kind = WEDDINGS[Number(own.type ?? 0)] ?? "";
+  return { spouse: String((String(own.maleName ?? "") === me ? own.femaleName : own.maleName) ?? ""), day: kind ? String(own.time ?? "").slice(0, 10) : "", kind };
+}
+/** The server tells the spouse only in the list of all couples, page by page. */
+export async function coupleOf(session: Pick<Session, "ask" | "self">): Promise<Couple | undefined> {
+  const me = String(session.self.name ?? "");
+  for (let page = 0, seen = 0, all = 1; seen < all; page += 1) {
+    const answer = dict(await session.ask("getCoupleRank", page));
+    const rows = listOf(answer.data);
+    const couple = coupleIn(rows, me);
+    if (couple || rows.length === 0) return couple;
+    [seen, all] = [seen + rows.length, Number(answer.num ?? 0)];
+  }
+  return undefined;
+}

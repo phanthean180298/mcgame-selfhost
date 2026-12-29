@@ -80,7 +80,7 @@ export class TalentPanel {
     const { paysGold } = this;
     if (!paysGold && numberOf(this.session.self, "pvePoint") < points) return this.tell("Điểm Anh Linh cần thăng cấp không đủ");
     const words = paysGold ? `Xác nhận dùng ${number.format(rules.goldFor(points))} vàng thăng cấp Ô Thiên Phú?` : `Xác nhận dùng ${number.format(points)} Điểm Anh Linh thăng cấp Ô Thiên Phú?`;
-    askBox(this.ui, next[0], words, "Thăng cấp", () => this.run("upTalentSlotLv", [place, paysGold], (answer) => {
+    askBox(this.ui, next[0], words, () => this.run("upTalentSlotLv", [place, paysGold], (answer) => {
       const steps = Object.entries(answer as Readonly<Record<string, unknown>>).map(([key, value]) => [Number(key), Number(value)] as const).filter(([key, value]) => key > 0 && value > 0);
       if (steps.length > 0) this.learn({ ...this.all, steps: new Map([...this.all.steps, ...steps]) });
     }));
@@ -88,7 +88,7 @@ export class TalentPanel {
   /** The original drags stones. A press does the same here, so that it works with a finger too. */
   private pressSocket(place: number): void {
     const inside = this.all.set.get(place);
-    if (inside) return askBox(this.ui, "Gỡ Thiên Phú Thạch", `Gỡ ${this.data!.rows[inside]?.[0] ?? "đá"} về túi thiên phú?`, "Gỡ ra", () => this.run("takeOffTalentStone", [place, 0, inside]));
+    if (inside) return askBox(this.ui, "Gỡ Thiên Phú Thạch", `Gỡ ${this.data!.rows[inside]?.[0] ?? "đá"} về túi thiên phú?`, () => this.run("takeOffTalentStone", [place, 0, inside]));
     if (!this.all.steps.has(place)) return this.tell("Ô Thiên Phú chưa kích hoạt, không thể khảm nạm");
     const fitting = [...this.all.bag].filter(([, { kind }]) => rules.fits(this.data!, this.all, place, kind));
     if (fitting.length === 0) return this.tell("Trong túi thiên phú chưa có đá hợp với ô này.");

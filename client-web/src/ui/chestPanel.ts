@@ -75,12 +75,12 @@ export class ChestPanel {
     return element;
   }
   private sort(): void {
-    askBox(this.ui, "Xếp", "Xác nhận sắp xếp kho?", "Sắp xếp", () => this.send("bankSort"));
+    askBox(this.ui, "Xếp", "Xác nhận sắp xếp kho?", () => this.send("bankSort"));
   }
   private grow(): void {
     const { thing } = this.session.pileOf(CHEST_BOOK);
     if (!thing) return this.tell("Trang kho này chưa mở. Hãy dùng Sách Mở Rộng Kho để mở thêm.");
-    askBox(this.ui, "Mở rộng kho", "Dùng 1 Sách Mở Rộng Kho để mở thêm một trang kho?", "Mở", () => void attempt(this.session, this.tell, this.session.use(thing.id, 1, false), "Chưa mở được trang kho."));
+    askBox(this.ui, "Mở rộng kho", "Dùng 1 Sách Mở Rộng Kho để mở thêm một trang kho?", () => void attempt(this.session, this.tell, this.session.use(thing.id, 1, false), "Chưa mở được trang kho."));
   }
   private send(call: string, ...parts: readonly number[]): void {
     void attempt(this.session, this.tell, this.session.ask(call, ...parts).then(() => this.draw()), "Chưa chuyển được món này.");

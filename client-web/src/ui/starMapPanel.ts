@@ -99,7 +99,7 @@ export class StarMapPanel {
     const { level } = this;
     const name = this.names[type - 1]!;
     const [mark, isOpen] = [sky.markOf(map, level, type), sky.isOpen(starsNow(this.session), type, level)];
-    const fight = button("Chiến đấu", "plain", () => askBox(this.ui, name, `Xác nhận khiêu chiến ${name}？`, "Khiêu chiến", () => this.act(() => this.enter(type, level, map), "Chưa vào trận được.")));
+    const fight = button("Chiến đấu", "plain", () => askBox(this.ui, name, `Xác nhận khiêu chiến ${name}？`, () => this.act(() => this.enter(type, level, map), "Chưa vào trận được.")));
     const run = button("Tự động", "plain", () => this.act(() => this.run.open(type, level), "Chưa mở được phần tự động."));
     fight.disabled = !isOpen;
     run.disabled = !isOpen || mark === 0;
@@ -118,7 +118,7 @@ export class StarMapPanel {
     const title = button("Đổi Danh Hiệu", "pay", () => (points < sky.TITLE_COST ? this.tell(`Cần ${sky.TITLE_COST} điểm Tinh Cung để đổi danh hiệu.`) : this.askTitle()));
     const price = sky.priceOfMore(map.most);
     const more = button("Tăng thêm", "pay", () => {
-      if (price) askBox(this.ui, "Tăng số lần khiêu chiến", `Xác nhận tốn ${price} vàng tăng 1 lần khiêu chiến？`, "Tăng", () => this.act(() => sky.buyFight(this.session, map.most), "Tăng thất bại."));
+      if (price) askBox(this.ui, "Tăng số lần khiêu chiến", `Xác nhận tốn ${price} vàng tăng 1 lần khiêu chiến？`, () => this.act(() => sky.buyFight(this.session, map.most), "Tăng thất bại."));
     });
     more.disabled = !price;
     return make("div", "star-foot", make("p", "", "Điểm hiện tại/Điểm cần"), make("b", "", `${points}/${sky.TITLE_COST}`), title, make("p", "", "Mỗi ngày miễn phí 5 lần,tối đa 10 lần 1 ngày"), make("b", "", `${map.used}/${map.most}`), more);

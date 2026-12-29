@@ -231,5 +231,12 @@ func TestGroupListOfMapNamesTheLeadersOnThatMap(t *testing.T) {
 		if want == 1 && groups[0].(map[string]interface{})["leaderName"] != "Leader" {
 			t.Fatalf("leaderName = %v, want Leader", groups[0].(map[string]interface{})["leaderName"])
 		}
+		if want == 1 {
+			for _, key := range []string{"posX", "posY", "line"} {
+				if _, ok := groups[0].(map[string]interface{})[key]; !ok {
+					t.Fatalf("%s is missing in %v", key, groups[0])
+				}
+			}
+		}
 	}
 }

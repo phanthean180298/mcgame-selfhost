@@ -13,7 +13,8 @@ export const MOST: Readonly<Record<Kind, number>> = { [FRIEND]: 120, [BLACK]: 30
 export interface Relation { readonly id: number; readonly other: string; readonly name: string; readonly kind: number; readonly near: number; readonly online: boolean; readonly level: number; readonly job: number }
 export interface Student { readonly id: string; readonly name: string; readonly told: number; readonly points: number }
 export interface Teacher { readonly id: string; readonly name: string; readonly told: number }
-export interface Team { readonly leader: string; readonly name: string; readonly level: number; readonly count: number }
+/** A group on a map. Where its leader stands is told in tens of dots, as on the map of the original. */
+export interface Team { readonly leader: string; readonly name: string; readonly level: number; readonly count: number; /** The number of the channel as players see it, from 1. */ readonly line?: number; readonly spot?: readonly [x: number, y: number] }
 
 export const TITLES = ["Không có", "Vi nhân sư biểu", "Tuân tuân thiện dụ", "Hối nhân bất quyện", "Nhân tài thi giáo", "Hậu đức thụ nhân", "Vạn thánh chi sư"] as const;
 export const STUDENTS = [0, 5, 10, 15, 20, 25, 30] as const;
@@ -39,18 +40,28 @@ export function problemOf(name: string, kind: Kind, all: readonly Relation[]): s
   if (all.filter((one) => one.kind === kind).length >= MOST[kind]) return `Danh sách đã đạt giới hạn là ${MOST[kind]} người, vui lòng xóa bớt trước khi thêm!`;
   return undefined;
 }
+export interface Contact { readonly id: string; readonly name: string }
 /** People of the last whispers, the newest first. */
-export function contactsOf(said: readonly { readonly room: string; readonly who: string }[]): readonly string[] {
-  const names = said.filter(({ room }) => room === "whisper").map(({ who }) => who.replace(/^Bạn nói với /, "").replace(/ nói với bạn$/, "")).filter(Boolean);
-  return [...new Set(names.reverse())];
+export function contactsOf(said: readonly { readonly room: string; readonly who: string; readonly person?: string }[]): readonly Contact[] {
+  const all = said.filter(({ room }) => room === "whisper").map(({ who, person }) => ({ id: person ?? "", name: who.replace(/^Bạn nói với /, "").replace(/ nói với bạn$/, "") })).filter(({ name }) => name).reverse();
+  return all.filter(({ name }, index) => all.findIndex((one) => one.name === name) === index);
 }
+
+export const teamOf = ({ leaderId, leaderName, leaderLevel, members, line, posX, posY }: Dict): Team => ({
+  leader: String(leaderId), name: String(leaderName ?? ""), level: Number(leaderLevel ?? 0), count: listOf(members).length,
+  ...(line === undefined ? {} : { line: Number(line) + 1 }),
+  ...(posX === undefined || posY === undefined ? {} : { spot: [Math.trunc(Number(posX) / 10), Math.trunc(Number(posY) / 10)] as const }),
+});
+/** How near one has to stand to the leader to ask to be let in, in tens of dots, and how many fit into a group. */
+export const [NEAR_LEADER, MOST_IN_TEAM] = [30, 5];
+export const isNear = (one: readonly [number, number] | undefined, other: readonly [number, number] | undefined): boolean => one === undefined || other === undefined || Math.hypot(one[0] - other[0], one[1] - other[1]) <= NEAR_LEADER;
 
 const ASKED_TEACHER = ["", "Chờ đối phương xác nhận thỉnh cầu bái sư của bạn!", "Người bạn muốn bái sư không online!", "Đối phương và bạn không cùng kênh hoặc người chơi không tồn tại!", "Cấp độ đối phương không đủ, không thể nhận bạn làm đồ đệ!", "Bạn đã có sư phụ rồi!", "Số lượng đồ đệ của đối phương đã đầy hoặc không đủ điều kiện nhận đồ đệ!"];
 const ASKED_STUDENT = ["", "Chờ đối phương xác nhận yêu cầu nhận đồ đệ của bạn!", "Người chơi bạn muốn nhận đồ đệ không online!", "Đối phương và bạn không cùng kênh hoặc người chơi không tồn tại!", "Cấp độ của bạn không đủ, không thể nhận đối phương làm đồ đệ!", "Đối phương đã có sư phụ!", "Đồ đệ của bạn đã đầy hoặc bạn không phù hợp điều kiện nhận đồ đệ!", "Đối phương và bạn không cùng kênh!", "Dám nhận sư phụ của mình làm đồ đệ, không sợ bị trục xuất khỏi sư môn sao?"];
 const REPORTED = ["", "Hồi báo thành công!", "Sư phụ của bạn không tồn tại!", "Hồi báo thất bại!", "Sư phụ của bạn không online!", "Sư phụ của bạn và bạn không cùng kênh!"];
 const TO_TEACHER = 1;
 
-export interface FriendEvents { tell(words: string): void; ask(title: string, words: string, yes: string, done: () => void): void }
+export interface FriendEvents { tell(words: string): void; ask(title: string, words: string, done: () => void): void }
 
 export class Friends {
   relations: readonly Relation[] = [];
@@ -65,8 +76,8 @@ export class Friends {
     session.listen("onAddRelationByName", (id) => { if (Number(id) === -1) events.tell("Người chơi này không tồn tại, hoặc đã có trong danh sách."); else void this.load(); });
     session.listen("onDelRelationship", (id) => { this.relations = this.relations.filter((one) => one.id !== Number(id)); this.draw(); });
     session.listen("onInitTS", (all) => { this.students = Object.values(dict(all)).map(dict).map(({ id, name, ll, honor }) => ({ id: String(id), name: String(name), told: toldOf(ll), points: Number(honor ?? 0) })); this.draw(); });
-    hear("onFindTeacher", ({ i, n }) => events.ask("Bái sư", `${String(n)} muốn bái bạn làm sư phụ. Bạn có đồng ý không?`, "Đồng ý", () => this.act("acceptStudent", Number(i))));
-    hear("onFindStudent", ({ i, n }) => events.ask("Nhận đồ đệ", `${String(n)} muốn nhận bạn làm đồ đệ. Bạn có đồng ý không?`, "Đồng ý", () => this.act("acceptTeacher", Number(i))));
+    hear("onFindTeacher", ({ i, n }) => events.ask("Bái sư", `${String(n)} muốn bái bạn làm sư phụ. Bạn có đồng ý không?`, () => this.act("acceptStudent", Number(i))));
+    hear("onFindStudent", ({ i, n }) => events.ask("Nhận đồ đệ", `${String(n)} muốn nhận bạn làm đồ đệ. Bạn có đồng ý không?`, () => this.act("acceptTeacher", Number(i))));
     hear("onMakeTS", ({ t, i, n, l }) => {
       if (t === TO_TEACHER) { this.students = [...this.students, { id: String(i), name: String(n), told: Number(l), points: 0 }]; events.tell(`Bạn đã nhận ${String(n)} làm đồ đệ!`); return; }
       this.teacher = { id: String(i), name: String(n), told: Number(l) };
@@ -98,7 +109,7 @@ export class Friends {
   raise(): void { this.act("upTeacher"); }
   /** The groups whose leaders stand on a map. */
   async teams(map: number): Promise<readonly Team[]> {
-    return listOf((await this.session.ask("groupListOfMap", map)).groups).map(dict).map(({ leaderId, leaderName, leaderLevel, members }) => ({ leader: String(leaderId), name: String(leaderName ?? ""), level: Number(leaderLevel ?? 0), count: listOf(members).length }));
+    return listOf((await this.session.ask("groupListOfMap", map)).groups).map(dict).map(teamOf);
   }
   private act(call: string, ...args: readonly Value[]): void {
     const { notes } = this.session;

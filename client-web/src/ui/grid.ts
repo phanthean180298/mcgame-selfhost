@@ -1,0 +1,86 @@
+/** The table of the original (DataGrid): gold heads in a dark strip over rows of 20 dots. A press chooses a row, a second press on it or the right button tells what can be done with it, and a press on a head sorts. */
+import "./grid.css";
+import { make } from "./dom.ts";
+import { fill, type Spot } from "./exact.ts";
+import { at } from "./original.ts";
+
+export interface GridRow { readonly id: string; readonly cells: readonly (string | HTMLElement)[]; readonly open?: (x: number, y: number) => void }
+export type Head = readonly [name: string, width: number];
+/** Two presses in this time are one double press. */
+const TWICE = 400;
+/** The empty rim at the left of each word. */
+const INDENT = 6;
+
+export class Grid {
+  readonly element: HTMLElement;
+  chosen = "";
+  private rows: readonly GridRow[] = [];
+  private sorted: { readonly column: number; readonly isDown: boolean } | undefined;
+  private pressed = { id: "", time: 0 };
+  private readonly body = make("div", "grid-body scroll");
+  constructor(name: string, spot: Spot, private readonly heads: readonly Head[], private readonly onChoose: () => void = () => undefined) {
+    const strip = make("div", "grid-heads", ...heads.map(([words, width], column) => {
+      const head = make("button");
+      head.type = "button";
+      head.style.width = `${width}px`;
+      fill(head, words, width - INDENT);
+      head.addEventListener("click", () => { this.sorted = { column, isDown: this.sorted?.column === column && !this.sorted.isDown }; this.draw(); });
+      return head;
+    }));
+    /** A list has one column without a name. */
+    const isList = heads.length === 1 && heads[0]![0] === "";
+    this.element = at(make("div", isList ? "grid bare" : "grid", ...(isList ? [] : [strip]), this.body), ...spot);
+    this.element.role = "grid";
+    this.element.ariaLabel = name;
+  }
+  fill(rows: readonly GridRow[]): void {
+    this.rows = rows;
+    if (!rows.some(({ id }) => id === this.chosen)) this.chosen = "";
+    this.draw();
+  }
+  private inOrder(): readonly GridRow[] {
+    const { rows, sorted } = this;
+    if (!sorted) return rows;
+    const wordsAt = ({ cells }: GridRow): string => { const cell = cells[sorted.column] ?? ""; return typeof cell === "string" ? cell : cell.textContent; };
+    return [...rows].sort((one, two) => wordsAt(one).localeCompare(wordsAt(two), "vi", { numeric: true }) * (sorted.isDown ? -1 : 1));
+  }
+  private draw(): void {
+    const { scrollTop } = this.body;
+    this.body.replaceChildren(...this.inOrder().map((row) => this.line(row)));
+    this.body.scrollTop = scrollTop;
+  }
+  private line(row: GridRow): HTMLElement {
+    const line = make("div", "grid-row", ...row.cells.map((cell, column) => {
+      const width = this.heads[column]![1];
+      const place = typeof cell === "string" ? make("span") : make("span", "", cell);
+      place.style.width = `${width}px`;
+      if (typeof cell === "string") fill(place, cell, width - INDENT);
+      return place;
+    }));
+    line.role = "row";
+    line.tabIndex = 0;
+    line.ariaSelected = String(row.id === this.chosen);
+    const open = (x: number, y: number): void => { this.choose(row.id); row.open?.(x, y); };
+    line.addEventListener("click", ({ clientX, clientY, timeStamp }) => {
+      const isTwice = this.pressed.id === row.id && timeStamp - this.pressed.time < TWICE;
+      this.pressed = { id: isTwice ? "" : row.id, time: timeStamp };
+      if (isTwice) open(clientX, clientY);
+      else this.choose(row.id);
+    });
+    line.addEventListener("contextmenu", (event) => { event.preventDefault(); open(event.clientX, event.clientY); });
+    line.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      event.stopPropagation();
+      const { left, bottom } = line.getBoundingClientRect();
+      if (event.key === "Enter") open(left + INDENT, bottom);
+      else this.choose(row.id);
+    });
+    return line;
+  }
+  private choose(id: string): void {
+    this.chosen = id;
+    [...this.body.children].forEach((line, index) => { line.ariaSelected = String(this.inOrder()[index]?.id === id); });
+    this.onChoose();
+  }
+}

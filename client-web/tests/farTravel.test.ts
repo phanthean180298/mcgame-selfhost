@@ -2,7 +2,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 
 const asked: { words: string; done: () => void }[] = [];
 vi.mock("../src/ui/ask.ts", () => ({
-  askBox: (_ui: unknown, _title: string, words: string, _yes: string, done: () => void) => { asked.push({ words, done }); },
+  askBox: (_ui: unknown, _title: string, words: string, done: () => void) => { asked.push({ words, done }); },
   attempt: async (_session: unknown, tell: (words: string) => void, work: Promise<unknown>, failed: string) => { try { await work; } catch { tell(failed); } },
 }));
 vi.mock("../src/ui/data.ts", () => ({ roads: async () => ({ ways: { 1: [[10, 2, 0, 0, 0]] }, names: { 2: "Đông Xuất Vân", 7: "Quân Cổ Đạo" }, hunts: {} }) }));

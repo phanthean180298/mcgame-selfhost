@@ -8,7 +8,7 @@ const WAITING = 2;
 export interface Guest { readonly id: string; readonly name: string; readonly level: number; readonly ready: boolean }
 export interface Room { readonly id: number; readonly leader: string; readonly code: string; readonly min: number; readonly max: number; readonly guests: readonly (Guest | undefined)[] }
 export interface Report { readonly won: boolean; readonly points: number; readonly at: Date }
-export interface RoomEvents { tell(words: string): void; ask(title: string, words: string, yes: string, done: () => void, undone: () => void): void }
+export interface RoomEvents { tell(words: string): void; ask(title: string, words: string, done: () => void, undone: () => void): void }
 
 export function roomOf(value: Value | undefined): Room | undefined {
   const about = dict(value);
@@ -50,7 +50,7 @@ export class PvpRooms {
     session.listen("inviteByLeader", (value) => {
       const { cid, index, name } = dict(value);
       const answer = (yes: number) => (): void => session.sendOnly("sureInvite", cid!, index!, yes);
-      events.ask("Chiến Trường Dũng Sĩ", `${String(name)} của phòng ${String(index)} mời bạn gia nhập, đồng ý không?`, "Đồng ý", answer(1), answer(-1));
+      events.ask("Chiến Trường Dũng Sĩ", `${String(name)} của phòng ${String(index)} mời bạn gia nhập, đồng ý không?`, answer(1), answer(-1));
     });
   }
   get own(): Room | undefined { return [...this.all.values()].find(({ guests }) => guests.some((one) => one?.id === this.session.me)); }

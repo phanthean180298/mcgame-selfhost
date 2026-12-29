@@ -37,7 +37,7 @@ const stars: Draw = (board) => {
     board.tell(won ? `Thăng cấp thành công lên ${own + 1} sao!` : "Cường hóa thất bại!");
   });
   const raise = (): void => (own >= train.RISKY_STAR && !blessing
-    ? askBox(board.ui, "", "Khi số sao của pet >=8, nếu không dùng Nội Đơn Chúc Phúc, sau khi cường hóa thất bại thì số sao sẽ trở về 0, tiếp tục thao tác?", "Đồng ý", add) : add());
+    ? askBox(board.ui, "", "Khi số sao của pet >=8, nếu không dùng Nội Đơn Chúc Phúc, sau khi cường hóa thất bại thì số sao sẽ trở về 0, tiếp tục thao tác?", add) : add());
   const missing = pet ? "" : EMPTY;
   return [...heads(["Pet", [87, 183, 66, 18]], ["Nội Đơn Chúc Phúc", [175, 183, 86, 18]], ["Nội đơn", [264, 183, 66, 18]]),
     place, board.pillPlace("Nội Đơn Chúc Phúc", [192, 215], [Pill.blessing], "Trong túi không có Nội Đơn Chúc Phúc."), board.pillPlace("Nội đơn", [279.5, 215], [Pill.star, Pill.clear], "Trong túi không có nội đơn."),
@@ -59,7 +59,7 @@ const fusion = (openSenior: () => void): Draw => (board) => {
   });
   const join = (): void => {
     const kept = used.map(train.whyKept).find(Boolean);
-    if (kept) { board.used = []; showBox(board.ui, "", [kept], "Đồng ý"); return board.draw(); }
+    if (kept) { board.used = []; showBox(board.ui, "", [kept]); return board.draw(); }
     lockedFirst(board, "Bạn đã đặt vào pet đã khóa, pet sau khi dung hợp cũng sẽ khóa!", [pet!, ...used], () => board.run(async () => {
       const won = await train.fuse(board.session, pet!, used.map(idOf), false);
       board.used = [];
@@ -134,12 +134,12 @@ const illusion: Draw = (board) => {
     [board.used, board.kind] = [[], 0];
     if (made === undefined) return board.tell("Ảo hóa thất bại!");
     const { name, own: base, more } = own[kind - 1]!;
-    askBox(board.ui, "Kết quả Ảo Hóa：", coloured(`Tư chất ${name}：${base}+${more} → ${base}{${made >= more ? UP : DOWN}|+${made}}`), "Ứng dụng",
-      () => board.run(() => train.keepIllusion(board.session, pet!)), undefined, "Bỏ qua");
+    askBox(board.ui, "Kết quả Ảo Hóa：", coloured(`Tư chất ${name}：${base}+${more} → ${base}{${made >= more ? UP : DOWN}|+${made}}`),
+      () => board.run(() => train.keepIllusion(board.session, pet!)), undefined, ["Ứng dụng", "Bỏ qua"]);
   });
   const sure = (): void => {
     if (!board.kind) { if (kinds.showPicker) kinds.showPicker(); else kinds.focus(); return; }
-    askBox(board.ui, "", `Sau khi ảo hóa thì pet phụ (${nameOf(cost!)}) sẽ mất, xác nhận ảo hóa?`, "Đồng ý", () => askPassword(board.ui, "Ảo Hóa", "Mã bảo vệ (Mặc định: 123456)", "Đồng ý", eat));
+    askBox(board.ui, "", `Sau khi ảo hóa thì pet phụ (${nameOf(cost!)}) sẽ mất, xác nhận ảo hóa?`, () => askPassword(board.ui, "Ảo Hóa", "Mã bảo vệ (Mặc định: 123456)", eat));
   };
   return [...heads(["Chính", [150, 187, 38, 18]], ["Đá MM", [202, 187, 50, 18]], ["Phụ", [270, 187, 38, 18]]),
     place, board.pillPlace("Đá MM", [212, 219], [Pill.lucky], "Trong túi không có Đá May Mắn.", ({ thing }) => train.stoneFits(thing.template, cost)),

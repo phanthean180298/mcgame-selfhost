@@ -59,12 +59,12 @@ export class PvpRoomsPanel {
     const level = Number(this.session.self.level ?? 0);
     if (level < room.min || level > room.max) return this.tell("Cấp độ không phù hợp yêu cầu, không thể gia nhập");
     if (!room.code) return this.do(this.rooms.join(room, ""));
-    askWord(this.ui, TITLE, `Vui lòng điền mật mã phòng ${room.id}`, codeInput("Mật mã", CODE_LENGTH), "Gia nhập", (code) => {
+    askWord(this.ui, TITLE, `Vui lòng điền mật mã phòng ${room.id}`, codeInput("Mật mã", CODE_LENGTH), (code) => {
       if (code === room.code) this.do(this.rooms.join(room, code)); else this.tell("Sai mật mã");
     });
   }
   private quick(): void {
-    askWord(this.ui, TITLE, "Vui lòng điền số phòng", codeInput("Số phòng", CODE_LENGTH), "Vào nhanh", (number) => {
+    askWord(this.ui, TITLE, "Vui lòng điền số phòng", codeInput("Số phòng", CODE_LENGTH), (number) => {
       const room = this.rooms.all.get(Number(number));
       if (room) this.join(room); else this.tell("Phòng không tồn tại");
     });

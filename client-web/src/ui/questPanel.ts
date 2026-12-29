@@ -153,7 +153,7 @@ export class QuestPanel {
     return element;
   }
   private drop(quest: Progress, row: QuestRow | undefined): void {
-    askBox(this.ui, "Bỏ nhiệm vụ", `Xác nhận từ bỏ nhiệm vụ: ${row?.[8]?.kind ?? ""}${quest.name}?`, "Đồng ý", () => void attempt(this.session, this.tell, this.session.dropQuest(quest.id), "Chưa bỏ được nhiệm vụ này."));
+    askBox(this.ui, "Bỏ nhiệm vụ", `Xác nhận từ bỏ nhiệm vụ: ${row?.[8]?.kind ?? ""}${quest.name}?`, () => void attempt(this.session, this.tell, this.session.dropQuest(quest.id), "Chưa bỏ được nhiệm vụ này."));
   }
   private async walk(quest: Progress): Promise<void> {
     try {

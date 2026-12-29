@@ -73,14 +73,14 @@ export class BatchRefine {
       [this.results, this.chosen] = [all, NONE];
       this.single.drop();
     });
-    if (this.single.pending()) askBox(this.ui, "", DROPS_ONE, "Đồng ý", go);
+    if (this.single.pending()) askBox(this.ui, "", DROPS_ONE, go);
     else go();
   }
   private keep(): void {
     const [{ weapon }, lines] = [this, this.results[this.chosen]];
     if (!weapon || !lines) return this.bench.tell("Chọn thuộc tính cần lưu");
     const option = this.chosen;
-    askBox(this.ui, "", SURE_KEEP, "Đồng ý", () => this.run(async () => {
+    askBox(this.ui, "", SURE_KEEP, () => this.run(async () => {
       await this.magic.keepLines(option);
       this.now = this.now.map((old, index) => lines[index] ?? old);
       [this.results, this.chosen] = [[], NONE];

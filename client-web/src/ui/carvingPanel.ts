@@ -82,9 +82,9 @@ export class CarvingPanel {
       line(`Lượt đổi miễn phí: ${now.exchanges}`, [43, 392, 128, 20], { color: CYAN }), line(`Lượt đổi cao cấp: ${now.goldExchanges}`, [174, 392, 128, 20], { color: CYAN }),
       line(`Lượt chiến mua: ${now.bought}`, [384, 369, 128, 20], { color: CYAN }), line(`Chiến miễn phí: ${now.free}`, [384, 392, 130, 20], { color: CYAN }),
       press("Cài Đặt", [560, 358, 100, 25], "plain", () => this.setTeam()),
-      press("Lượt mua", [596, 389, 64, 22], "plain", () => askBox(this.ui, NAME, `Xác nhận dùng ${priceOfTry(now)} vàng để mua thêm lượt chiến?`, "Mua", () => this.work.buyTry())),
-      press("Đổi", [43, 415, 100, 25], "main", () => askBox(this.ui, NAME, "Phần thưởng đổi miễn phí phụ thuộc vào số tầng vượt được, số tầng càng cao phần thưởng nhận càng nhiều", "Đổi", () => this.work.exchange())),
-      press("Đổi cao cấp", [174, 415, 100, 25], "main", () => askBox(this.ui, NAME, "Xác nhận dùng 25 vàng để đổi lấy 50 Văn Chỉ?", "Đổi", () => this.work.exchangeForGold())),
+      press("Lượt mua", [596, 389, 64, 22], "plain", () => askBox(this.ui, NAME, `Xác nhận dùng ${priceOfTry(now)} vàng để mua thêm lượt chiến?`, () => this.work.buyTry())),
+      press("Đổi", [43, 415, 100, 25], "main", () => askBox(this.ui, NAME, "Phần thưởng đổi miễn phí phụ thuộc vào số tầng vượt được, số tầng càng cao phần thưởng nhận càng nhiều", () => this.work.exchange())),
+      press("Đổi cao cấp", [174, 415, 100, 25], "main", () => askBox(this.ui, NAME, "Xác nhận dùng 25 vàng để đổi lấy 50 Văn Chỉ?", () => this.work.exchangeForGold())),
       press("Quy tắc", [303, 416, 72, 22], "plain", () => this.rules(data.towerRules)), fight];
   }
   private fight(now: Tower): void {
@@ -105,7 +105,7 @@ export class CarvingPanel {
       button.addEventListener("click", () => { this.part = part; this.draw(); });
       return at(button, part < PARTS / 2 ? 28 : 114, 83 + (part % (PARTS / 2)) * 86, 78, 78);
     });
-    const carve = press("Thăng cấp", [386, 247, 60, 22], "main", () => askBox(this.ui, NAME, "Xác nhận thăng cấp Khắc Văn này?", "Thăng cấp", () => this.work.carve(this.part, chosen)));
+    const carve = press("Thăng cấp", [386, 247, 60, 22], "main", () => askBox(this.ui, NAME, "Xác nhận thăng cấp Khắc Văn này?", () => this.work.carve(this.part, chosen)));
     carve.disabled = step >= STEPS;
     const master = data.masters[now.master - 1] ?? [];
     return [at(make("div", "well"), 20, 73, 181, 367), at(make("div", "well"), 209, 73, 451, 217), at(make("div", "well"), 209, 296, 451, 146), ...parts,

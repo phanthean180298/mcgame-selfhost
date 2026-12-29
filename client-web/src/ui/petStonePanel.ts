@@ -220,7 +220,7 @@ export class PetStonePanel {
       void attempt(this.session, this.tell, done, "Chưa luyện được.").finally(() => { this.isBusy = false; this.draw(); });
     };
     if (!now || now.isActive === (way === "active")) return start();
-    askBox(this.ui, NAME, now.isActive ? "Đã luyện kỹ năng pet chủ động, xác nhận đổi?" : "Đã tinh luyện kỹ năng bảo thạch bị động, xác nhận đổi?", "Đổi", start);
+    askBox(this.ui, NAME, now.isActive ? "Đã luyện kỹ năng pet chủ động, xác nhận đổi?" : "Đã tinh luyện kỹ năng bảo thạch bị động, xác nhận đổi?", start);
   }
   private meltPage(data: StoneData): readonly HTMLElement[] {
     const pile = this.pileAt(0);
@@ -228,7 +228,7 @@ export class PetStonePanel {
     const melt = (): void => {
       if (!pile || !stone) return this.tell("Đặt bảo thạch.");
       const { count } = this;
-      askBox(this.ui, NAME, `Phân giải ${count} ${stone.name}, nhận ${number.format(stone.melts * count)} Tụ Linh Thạch?`, "Phân giải", () => this.act(() => game.melt(this.session, pile, count)));
+      askBox(this.ui, NAME, `Phân giải ${count} ${stone.name}, nhận ${number.format(stone.melts * count)} Tụ Linh Thạch?`, () => this.act(() => game.melt(this.session, pile, count)));
     };
     return [line("Phân giải TLThạch", [122, 149, 130, 20], { color: YELLOW, align: "center" }), this.chosenSlot(0, data, "Bấm một bảo thạch trong túi", [170, 175], pile?.count),
       at(Object.assign(this.told, { className: "stone-told center" }), 100, 217, 174, 20), this.counted("Số bảo thạch phân giải", [119, 254, 70, 22], pile?.count ?? 1, (count) => `TLThạch nhận: ${number.format((stone?.melts ?? 0) * count)}`),

@@ -55,8 +55,8 @@ export class NineBossPanel {
     buy.disabled = now.isTaken || now.top === 0;
     this.buttons.replaceChildren(...fights, take, buy);
   }
-  private askTake(): void { askBox(this.ui, NAME, `Mỗi ngày chỉ được nhận thưởng 1 lần, bạn xác nhận nhận thưởng tầng ${this.now.today}?`, "Nhận", () => this.take(this.now.today, FREE)); }
-  private askBuy(): void { askBox(this.ui, NAME, `Trực tiếp nhận thưởng tầng cao nhất cần tiêu hao ${PRIZE_GOLD} vàng, bạn xác nhận trực tiếp nhận thưởng tầng ${this.now.top}?`, "Nhận", () => this.take(HIGHEST, PAID)); }
+  private askTake(): void { askBox(this.ui, NAME, `Mỗi ngày chỉ được nhận thưởng 1 lần, bạn xác nhận nhận thưởng tầng ${this.now.today}?`, () => this.take(this.now.today, FREE)); }
+  private askBuy(): void { askBox(this.ui, NAME, `Trực tiếp nhận thưởng tầng cao nhất cần tiêu hao ${PRIZE_GOLD} vàng, bạn xác nhận trực tiếp nhận thưởng tầng ${this.now.top}?`, () => this.take(HIGHEST, PAID)); }
   private take(floor: number, way: number): void {
     void attempt(this.session, this.tell, this.session.askUnless("onSystemSay", "getNineBossAward", floor, way).then((answer) => { this.now = nineBossOf(answer); if (this.box) this.draw(); }), "Chưa nhận được thưởng.");
   }

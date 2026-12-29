@@ -81,7 +81,7 @@ export class TrueSoulPanel {
 
   private collectPage({ pictures, rules }: SoulTreeData): readonly HTMLElement[] {
     return [this.image(pictures.ground, 14, 63, 612, 400), ...COLLECT.flatMap(({ call, name, left, gold, words }, index) => [this.image(pictures.collect[index]!, left, 101, 195, 255),
-      press(name, [left + 32, 325, 130, 23], "main", () => (gold ? askBox(this.ui, NAME, `Xác nhận dùng ${gold} Vàng để thu thập ${words}?`, "Đồng ý", () => this.session.sendOnly(call, this.me)) : this.session.sendOnly(call, this.me)))]),
+      press(name, [left + 32, 325, 130, 23], "main", () => (gold ? askBox(this.ui, NAME, `Xác nhận dùng ${gold} Vàng để thu thập ${words}?`, () => this.session.sendOnly(call, this.me)) : this.session.sendOnly(call, this.me)))]),
       line(`Lộ Thu Thập: ${this.have("realSoulWater")}`, [30, 70, 180, 20]), line(`Chân Hồn Thạch: ${this.have("realSoulStone")}`, [430, 70, 190, 20], { align: "right" }),
       at(make("div", "shade"), 20, 360, 600, 112), at(make("p", "soul-rules scroll", rules), 28, 365, 586, 102)];
   }
@@ -155,7 +155,7 @@ export class TrueSoulPanel {
     turned.bag = Math.min(Math.max(0, turned.bag), bagPages - 1);
     turners.bag.show(turned.bag, bagPages);
     const offers = data.chips.slice(turned.offers * OFFERS, (turned.offers + 1) * OFFERS).map((chip, index) => at(make("div", "shade", at(this.chipSlot(new Map([[1, { chip: chip.id, count: 1 }]]), 1, () => undefined), 8, 13, 34, 34), line(chip.name, [48, 8, 148, 20]), line(`K.Tinh T.Dụ: ${number.format(chip.cost)}`, [48, 32, 98, 20]),
-      press("Đổi", [148, 32, 46, 22], "main", () => askBox(this.ui, "Đổi Thần Dụ", `Dùng ${number.format(chip.cost)} Kết Tinh Thần Dụ đổi ${chip.name}?`, "Đổi", () => this.session.sendOnly("exchangePRSChip", this.me, chip.id)))), 49, OFFER_TOP[index]!, 200, 60));
+      press("Đổi", [148, 32, 46, 22], "main", () => askBox(this.ui, "Đổi Thần Dụ", `Dùng ${number.format(chip.cost)} Kết Tinh Thần Dụ đổi ${chip.name}?`, () => this.session.sendOnly("exchangePRSChip", this.me, chip.id)))), 49, OFFER_TOP[index]!, 200, 60));
     const swap = (call: string) => (): void => { if (soul.exchange.size < game.EXCHANGE_PLACES) return this.tell("Cần đặt 3 Mảnh Vỡ khác nhau để đổi."); this.session.sendOnly(call, this.me); };
     return [at(make("div", "well thin"), 19, 67, 260, 400), line(`Kết Tinh Thần Dụ có：${this.have("realSoulCrystal")}`, [30, 77, 168, 20]), press("Cách nhận", [200, 76, 72, 22], "plain", () => this.tellHelp(data)), ...offers, at(turners.offers.view, 75, 432),
       at(make("div", "well thin"), 286, 67, 335, 182), line("Đổi Mảnh Vỡ", [297, 85, 315, 23], { align: "center", color: "#ffd700", size: 14 }), line("3 mảnh khác nhau có thể đổi 1 mảnh mới ngẫu nhiên", [297, 118, 315, 18], { align: "center" }),

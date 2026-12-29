@@ -151,6 +151,11 @@ func (h *Handler) GroupListOfMap(ctx *rtmp.RPCContext, args []interface{}) (inte
 		dto["leaderName"] = leader.Name
 		dto["leaderLevel"] = leader.Level
 		dto["mapId"] = leader.MapID
+		dto["posX"] = leader.PosX
+		dto["posY"] = leader.PosY
+		if conn := h.lookupConnection(g.LeaderID); conn != nil {
+			dto["line"] = conn.GetChannelID()
+		}
 		groupDTOs = append(groupDTOs, dto)
 	}
 

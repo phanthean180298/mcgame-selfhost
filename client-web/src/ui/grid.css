@@ -1,0 +1,19 @@
+/* The table of the original (grid.ts): its DataGrid has rows of 20 dots, the chosen one yellow. The list to choose from (popMenu.ts) is its Menu. */
+.grid { font-size: 12px; }
+.grid-heads { display: flex; box-sizing: border-box; height: 18px; border: 1px solid #518590; background: #163242; }
+.grid-heads button { flex: none; box-sizing: border-box; overflow: hidden; height: 16px; padding: 0 0 0 6px; border: 0; border-right: 1px solid #819099; background: none; color: #fbca45; font: 400 12px/15px var(--face); text-align: left; white-space: nowrap; cursor: pointer; }
+.grid-heads button:first-child { margin-left: -1px; }
+.grid-heads button:last-child { border-right: 0; }
+.grid-heads button:hover { background: #e3bd55; color: #710300; }
+.grid-body { height: calc(100% - 18px); overflow: hidden auto; }
+.grid.bare .grid-body { height: 100%; }
+.grid.bare .grid-row[aria-selected="true"], .grid.bare .grid-row[aria-selected="true"] * { background: #fbca45; }
+.grid-row { display: flex; height: 20px; color: #fff; cursor: default; user-select: none; }
+.grid-row > span { flex: none; box-sizing: border-box; overflow: hidden; height: 20px; padding-left: 6px; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.grid-row:hover, .grid-row:hover * { background: #e3bd55; color: #710300; }
+.grid-row[aria-selected="true"], .grid-row[aria-selected="true"] * { background: #ffd200; color: #571111; }
+.grid-row:focus-visible { outline: 1px solid #ffdf71; outline-offset: -1px; }
+.pop-menu { position: absolute; z-index: 106; box-sizing: border-box; min-width: 80px; padding: 10px 0; border: 0 solid transparent; border-image: url("./original/menubox.webp") 21 21 21 22 fill / 10.5px 10.5px 10.5px 11px; font: 400 12px/20px var(--face); }
+.pop-menu button { display: block; box-sizing: border-box; width: calc(100% - 2px); height: 20px; margin: 0 1px; padding: 0 14px 0 13px; border: 1px solid transparent; background: none; color: #fff; font: inherit; line-height: 18px; text-align: left; white-space: nowrap; cursor: pointer; }
+.pop-menu button:hover, .pop-menu button:focus-visible { border-color: #6d869a; outline: 0; background: #173345; }
+.pop-menu hr { height: 20px; margin: 0 4px; border: 0; background: linear-gradient(#fff, #fff) center / 100% 1px no-repeat; }

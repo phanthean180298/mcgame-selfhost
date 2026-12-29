@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Guilds, nameProblem } from "../src/game/guild.ts";
+import { donation, donationProblem, Guilds, nameProblem, sought, type Guild } from "../src/game/guild.ts";
 import type { Session } from "../src/game/session.ts";
 import type { Value } from "../src/net/channel.ts";
 
@@ -14,7 +14,7 @@ function start(me: string, panel: Value = PANEL) {
   const asked: Value[][] = [];
   const answers: [() => void, (() => void) | undefined][] = [];
   const session = { me, notes: 0, listen: (call: string, act: (value: Value) => void) => heard.set(call, act), ask: async (...parts: Value[]) => { asked.push(parts); return parts[0] === "initViewGuildP" ? panel : {}; }, askQuiet: async (...parts: Value[]) => void asked.push(parts) };
-  const guilds = new Guilds(session as unknown as Session, { tell: () => undefined, ask: (_, __, ___, yes, no) => answers.push([yes, no]) });
+  const guilds = new Guilds(session as unknown as Session, { tell: () => undefined, ask: (_, __, yes, no) => answers.push([yes, no]) });
   return { guilds, heard, asked, answers };
 }
 describe("the guild", () => {
@@ -49,5 +49,15 @@ describe("the guild", () => {
   });
   it("keeps the names of the original", () => {
     expect([nameProblem("Lạc Việt"), nameProblem("A"), nameProblem("Rất Dài Quá Mức"), nameProblem("<b>")].map(Boolean)).toEqual([false, true, true, true]);
+  });
+  it("finds guilds by the whole number or a part of the name", () => {
+    const all = [{ id: 9, name: "Lạc Việt" }, { id: 90, name: "Việt Nam" }] as unknown as readonly Guild[];
+    expect([sought(all, "id", "9"), sought(all, "name", "Việt"), sought(all, "name", "")].map((found) => found.map(({ id }) => id))).toEqual([[9], [9, 90], [9, 90]]);
+  });
+  it("counts what a gift brings", () => {
+    expect(donation(8000, 0)).toEqual({ points: 1000, money: 8000 });
+    expect(donation(0, 1)).toEqual({ points: 250, money: 2000 });
+    expect([donationProblem(1500, 0, { silver: 9000, gold: 0 }), donationProblem(1000, 2, { silver: 9000, gold: 1 }), donationProblem(9000, 0, { silver: 1000, gold: 0 })].map(Boolean)).toEqual([true, true, true]);
+    expect(donationProblem(1000, 1, { silver: 1000, gold: 1 })).toBeUndefined();
   });
 });

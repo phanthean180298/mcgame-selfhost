@@ -2,11 +2,11 @@
 import "./battle.css";
 import type { Looked, Report } from "../world/arena.ts";
 import { every } from "../clock.ts";
-import { standQuestion } from "./question.ts";
+import { alertBox, standQuestion } from "./question.ts";
 import { make } from "./dom.ts";
 import { askBox } from "./ask.ts";
 import { line, press as pressAt } from "./exact.ts";
-import { button, panel, tabs } from "./frame.ts";
+import { button, tabs } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 
@@ -64,7 +64,7 @@ export class BattleBar {
   private report: HTMLElement | undefined;
 
   constructor(private readonly ui: HTMLElement, events: BarEvents) {
-    for (const [name, words] of COMMANDS) this.buttons.set(name, word(words, () => (name === "escape" && this.isHero ? askBox(ui, "Bỏ chạy", "Xác nhận bỏ chạy?", "Bỏ chạy", () => events.command(name)) : events.command(name))));
+    for (const [name, words] of COMMANDS) this.buttons.set(name, word(words, () => (name === "escape" && this.isHero ? askBox(ui, "Bỏ chạy", "Xác nhận bỏ chạy?", () => events.command(name)) : events.command(name))));
     this.auto = word("Auto", () => events.auto(true));
     const stop = (): void => events.auto(false);
     this.autoBox = originalWindow("Auto", AUTO, stop, line("Đang tự động đánh.", [10, 45, 214, 20], { align: "center" }), pressAt("Kết thúc auto", [66, 80, 102, 25], "plain", stop));
@@ -173,11 +173,12 @@ function askInTime(ui: HTMLElement, words: readonly string[], yes: string, no: s
   let left = TIME_TO_RISE;
   const clock = make("p", "clock");
   const tell = (): void => { clock.textContent = `(${left} giây sau sẽ về nơi an toàn)`; };
-  const accept = button(yes, "main", close(agree));
-  const box = panel("Tử vong", close(leave), ...words.map((line) => make("p", "", line)), clock, make("div", "row", accept, button(no, "plain", close(leave))));
+  const accept = button(yes, "plain", close(agree));
+  const box = alertBox("Tử vong", words.join("\n"), [accept, button(no, "plain", close(leave))], close(leave));
   const stop = every(() => { left -= 1; if (left > 0) tell(); else close(leave)(); }, 1000);
   tell();
-  box.classList.add("revive");
+  box.querySelector("p")!.after(clock);
+  box.classList.replace("question", "revive");
   standQuestion(ui, box, accept);
 }
 /** After a defeat, as in the original: stand up here with a Hình Nhân, bought after a second question when the bag has none, or go back to the safe place. */

@@ -91,7 +91,7 @@ export class MarriagePanel {
   private answers(one: Proposal): HTMLElement {
     if (one.answer !== Answer.none) return make("span", "", one.answer === Answer.yes ? "Đã tiếp nhận" : "Đã từ chối");
     const answer = (words: string, title: string, kind: "main" | "plain", value: number, question: string): HTMLElement => {
-      const element = Object.assign(button(words, kind, () => askBox(this.ui, title, question, words, () => this.session.sendOnly("marriageReqFeedback", one.request, value))), { ariaLabel: title });
+      const element = Object.assign(button(words, kind, () => askBox(this.ui, title, question, () => this.session.sendOnly("marriageReqFeedback", one.request, value))), { ariaLabel: title });
       element.addEventListener("click", (event) => event.stopPropagation());
       return element;
     };
@@ -100,7 +100,7 @@ export class MarriagePanel {
       answer("Từ chối", "Từ chối cầu hôn", "plain", Answer.no, `Bạn từ chối lời cầu hôn của ${one.name}?`));
   }
   private cancel(): void {
-    if (this.own.notice) askBox(this.ui, "Hủy tìm người yêu", "Xóa thông tin tìm người yêu của bạn? Bạc đã trả không được hoàn lại.", "Xóa", () => this.session.sendOnly("cancelMarriageSekInfo"));
+    if (this.own.notice) askBox(this.ui, "Hủy tìm người yêu", "Xóa thông tin tìm người yêu của bạn? Bạc đã trả không được hoàn lại.", () => this.session.sendOnly("cancelMarriageSekInfo"));
     else this.tell("Bạn chưa gửi thông tin tìm người yêu.");
   }
   private seek(): void {
@@ -122,7 +122,7 @@ export class MarriagePanel {
     const done = (): void => {
       const words = text.value.trim();
       if (!words) return this.tell("Hãy điền lời nhắn trước khi gửi.");
-      askBox(this.ui, "Hôn nhân", question, "Đồng ý", () => { this.stopWriting(); send(words); });
+      askBox(this.ui, "Hôn nhân", question, () => { this.stopWriting(); send(words); });
     };
     this.writing = originalWindow("Gửi", { width: 220, height: 285 }, () => this.stopWriting(), at(make("p", "well words rules", rules), 10, 39, 200, 82), line(label, [10, 125, 200, 18]), at(text, 10, 148, 200, 100),
       press("OK", [50, 254, 55, 21], "main", done), press("Hủy", [115, 254, 55, 21], "plain", () => this.stopWriting()));

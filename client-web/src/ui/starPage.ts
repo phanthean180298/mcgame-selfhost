@@ -152,7 +152,7 @@ export class StarPage {
     this.act(() => stars.beginStar(this.session, next[0]), "Chưa tu luyện được. Hãy xem lại điều kiện.");
   }
   private cancel(type: number, data: StarData): void {
-    askBox(this.ui, "Hủy tu luyện", `Xác nhận hủy bỏ tu luyện của ${data.signs[type - 1]!.name}?`, "Hủy tu luyện", () => this.act(() => stars.cancelStar(this.session, type), "Chưa hủy được."));
+    askBox(this.ui, "Hủy tu luyện", `Xác nhận hủy bỏ tu luyện của ${data.signs[type - 1]!.name}?`, () => this.act(() => stars.cancelStar(this.session, type), "Chưa hủy được."));
   }
 
   show(tool: Tool): void {
@@ -186,7 +186,7 @@ export class StarPage {
       if (!flowers) return this.tell("Bạn chưa có Hoa Tinh Tú，hãy tìm Hoa Tinh Tú đặt vào");
       const used = count.value();
       if (star.level > 0) return raise(used, flowers.id);
-      askBox(this.ui, "Tăng tư chất", "Cấp độ Tinh Cung đang là 0，khi tăng tư chất sẽ không lập tức gia tăng thuộc tính，xác nhận tăng tư chất?", "Xác nhận", () => raise(used, flowers.id));
+      askBox(this.ui, "Tăng tư chất", "Cấp độ Tinh Cung đang là 0，khi tăng tư chất sẽ không lập tức gia tăng thuộc tính，xác nhận tăng tư chất?", () => raise(used, flowers.id));
     });
     go.disabled = isMost || this.isBusy;
     const quality = at(make("p", "star-quality", `Tư Chất Cung：${star.quality.toFixed(2)}`), 125, 77, 200);
@@ -196,7 +196,7 @@ export class StarPage {
       thingSlot("Hoa Tinh Tú", flowers, 205, 137), rate, price, at(count.view, 185, 229), at(go, 192, 267, 60, 23), at(make("div", "well"), 10, 307, 320, 83), at(make("p", "star-guide scroll", data.guides[0]!), 20, 315, 300, 67)];
   }
   private buyFlower(): void {
-    askBox(this.ui, "Mua Hoa Tinh Tú", `Xác nhận mua 1 Hoa Tinh Tú với ${FLOWER_GOLD} vàng?`, "Mua", () => this.act(() => this.session.buy(FLOWER_GOOD, 1, true), "Chưa mua được."));
+    askBox(this.ui, "Mua Hoa Tinh Tú", `Xác nhận mua 1 Hoa Tinh Tú với ${FLOWER_GOLD} vàng?`, () => this.act(() => this.session.buy(FLOWER_GOOD, 1, true), "Chưa mua được."));
   }
   private speed(all: Stars, data: StarData): readonly HTMLElement[] {
     const type = stars.raisingOf(all);

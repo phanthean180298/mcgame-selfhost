@@ -89,7 +89,7 @@ export class MailPanel {
     const all = ids.map((id) => this.mails.get(id)).filter((mail) => mail !== undefined);
     if (all.length === 0) return this.tell("Chưa chọn thư");
     const words = all.some(hasGift) ? "Thư đã chọn có chứa vật phẩm hoặc tiền vàng, nếu xóa thì vật phẩm và tiền vàng sẽ bị mất.\nXác nhận xóa?" : all.length > 1 ? "Xác nhận xóa thư đã chọn?" : "Xác nhận xóa thư này?";
-    askBox(this.ui, "Hộp thư", words, "Xóa", () => this.act(this.mails.drop(all.map(({ id }) => id)).then(() => { this.picked = new Set(); this.draw(); if (all.some(({ id }) => id === this.opened)) this.closeLetter(); })));
+    askBox(this.ui, "Hộp thư", words, () => this.act(this.mails.drop(all.map(({ id }) => id)).then(() => { this.picked = new Set(); this.draw(); if (all.some(({ id }) => id === this.opened)) this.closeLetter(); })));
   }
   private act(asked: Promise<unknown>): void { void attempt(this.session, this.tell, asked, FAILED); }
 
@@ -98,7 +98,7 @@ export class MailPanel {
     const send = press("Gửi", [204, 345, 48, 25], "plain", () => {
       const [to, subject, text] = [this.receiver, this.subject, this.text].map(({ value }) => value.trim()) as [string, string, string];
       if (!to) return this.tell("Điền tên người nhận!");
-      askPassword(this.ui, "Gửi thư", `Nhập mật khẩu cấp 2 để gửi thư cho ${to}.`, "Gửi", (word) => this.act(this.mails.send(to, subject, text, word)));
+      askPassword(this.ui, "Gửi thư", `Nhập mật khẩu cấp 2 để gửi thư cho ${to}.`, (word) => this.act(this.mails.send(to, subject, text, word)));
     });
     this.body.replaceChildren(at(make("div", "well"), 15, 80, 250, 300), line("Người nhận", [25, 91, 56, 18]), at(this.receiver, 84, 90, 168, 19), line("Tiêu đề", [25, 116, 56, 18]), at(this.subject, 84, 116, 168, 19),
       at(this.text, 27, 143, 227, 160), lines("Thư của người chơi chỉ gửi được chữ, không kèm tiền hoặc vật phẩm.", [27, 306, 227, 32], "#c9e6ea"), send);

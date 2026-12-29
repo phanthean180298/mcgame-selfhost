@@ -73,7 +73,9 @@ import { watchTrays } from "./ui/trays.ts";
 import { Fight } from "./fight.ts";
 import { Party } from "./game/group.ts";
 import { Recruit } from "./game/recruit.ts";
-import { FRIEND, Friends } from "./game/friends.ts";
+import { BLACK, FRIEND, Friends } from "./game/friends.ts";
+import { PrivateChats } from "./game/privateChat.ts";
+import { PrivateChatWindows } from "./ui/privateChat.ts";
 import { Guilds } from "./game/guild.ts";
 import { Session } from "./game/session.ts";
 import { Conversation, QUIZ, SKILLS } from "./ui/talk.ts";
@@ -151,11 +153,13 @@ signInForm(ui, async (user, pass, force) => {
     const person = new HeroPanel(session, ui, place.tell);
     const recruit = new Recruit(session, place.tell);
     const searching = new RecruitPanel(session, recruit, ui, place.tell, (id) => other.show(id));
-    const group = new GroupPanel(party, scene, ui, place.tell, () => searching.open());
+    const group = new GroupPanel(party, scene, ui, place.tell, () => searching.open(), () => Number(session.self.level ?? 0));
     const guilds = new Guilds(session, { tell: place.tell, ask: (...question) => askBox(ui, ...question) });
-    const guild = new GuildPanel(guilds, session, (done) => scene.pick(done), ui, place.tell);
     const people = new Friends(session, { tell: place.tell, ask: (...question) => askBox(ui, ...question) });
-    const friends = new FriendsPanel(people, session, { map: () => scene.mapId, whisper: (name) => whisper(name), join: (leader) => party.askIn(leader), marry: () => marriage.toggle(), info: (id) => other.show(id) }, ui, place.tell);
+    const privates = new PrivateChatWindows(new PrivateChats(session, (name) => people.relations.some((one) => one.kind === BLACK && one.name === name), place.tell), session, ui);
+    const meeting = { whisper: (name: string) => whisper(name), chat: (id: string, name: string) => privates.talk(id, name), info: (id: string) => other.show(id), befriend: (name: string) => people.add(name, FRIEND) };
+    const guild = new GuildPanel(guilds, session, meeting, ui, place.tell);
+    const friends = new FriendsPanel(people, session, { ...meeting, map: () => scene.mapId, mapName: () => scene.mapName, spot: () => scene.spot, walk: (x, y) => void travel({ map: scene.mapId, at: [x * 10, y * 10] }), join: (leader) => party.askIn(leader), marry: () => marriage.toggle(), log: () => privates.toggleLog() }, ui, place.tell);
     const befriend = (name: string): void => people.add(name, FRIEND);
     const other = new PersonWindow(session, ui, { befriend, toGuild: (id) => guilds.invite(id), whisper: (name) => whisper(name), group: (id) => party.invite(id), hasGuild: () => Number(session.self.guildId ?? 0) > 0 }, place.tell);
     const marriage = new MarriagePanel(session, ui, { whisper: (name) => whisper(name), info: (id) => other.show(id) }, place.tell);
@@ -169,7 +173,7 @@ signInForm(ui, async (user, pass, force) => {
       const about = scene.aboutOf(id);
       if (!about) return;
       const say = (): void => whisper(about.name);
-      showPersonMenu(ui, x, y, about.name, { info: () => other.show(id), group: () => party.invite(id), watch: () => session.sendOnly("startWatch", Number(id)), befriend: () => befriend(about.name), whisper: say, chat: say, trade: () => trade.ask(id, about.name), ...(about.grouped && !party.inGroup ? { join: () => party.askIn(id) } : {}) });
+      showPersonMenu(ui, x, y, about.name, { info: () => other.show(id), group: () => party.invite(id), watch: () => session.sendOnly("startWatch", Number(id)), befriend: () => befriend(about.name), whisper: say, chat: () => privates.talk(id, about.name), trade: () => trade.ask(id, about.name), ...(about.grouped && !party.inGroup ? { join: () => party.askIn(id) } : {}) });
     };
     /** As in the original, the button asks for a player on the map. */
     const duel = (): void => {

@@ -80,7 +80,7 @@ export class Conversation implements TalkEvents {
   private serve(talk: Talk): void {
     if (talk.type === CHEST) {
       this.close();
-      return askPassword(this.ui, "Mở kho", "Nhập mật khẩu cấp 2 để mở kho.", "Mở", (word) => void this.run(() => this.session.openChest(talk.npc, word)));
+      return askPassword(this.ui, "Mở kho", "Nhập mật khẩu cấp 2 để mở kho.", (word) => void this.run(() => this.session.openChest(talk.npc, word)));
     }
     if (talk.type === BOUNTIES) { this.close(); return this.onBounties(); }
     const door = this.doors[talk.type];
@@ -124,7 +124,7 @@ export class Conversation implements TalkEvents {
       const pet = choice === 1 || !fighter ? 0 : healPrice(healthOf(fighter, numbersOf(fighter)), prices);
       this.close();
       if (own + pet <= 0) return this.tell(choice === 2 ? "HP pet chiến đấu hiện đã đầy!" : "HP hiện đã đầy!");
-      askBox(this.ui, "Trị liệu", `Cần dùng số ngân phiếu hoặc bạc là ${number.format(own + pet)}`, "Đồng ý", () => void this.run(() => this.session.service(npc, choice)));
+      askBox(this.ui, "Trị liệu", `Cần dùng số ngân phiếu hoặc bạc là ${number.format(own + pet)}`, () => void this.run(() => this.session.service(npc, choice)));
     } catch (error) { this.tell(wordsOf(error)); }
   }
   private async questWindow({ npc, name }: Talk, quest: QuestLine): Promise<HTMLElement> {
@@ -138,7 +138,7 @@ export class Conversation implements TalkEvents {
       round: loop !== undefined && loopIs && session.loops.has(loop) ? { name: loopIs[0], done: session.loops.get(loop)!, most: loopIs[1] } : undefined,
       take: () => void this.run(() => session.takeQuest(quest.id, npc), `Đã nhận nhiệm vụ ${quest.name}.`),
       finish: (gift) => void this.run(async () => { await session.finishQuest(quest.id, npc, gift); this.speak(npc, name, row[3]); }, `Đã trả nhiệm vụ ${quest.name}.`),
-      drop: () => askBox(this.ui, "Bỏ nhiệm vụ", `Xác nhận từ bỏ nhiệm vụ: ${quest.name}?`, "Bỏ", () => void this.run(() => session.dropQuest(quest.id), `Đã bỏ nhiệm vụ ${quest.name}.`)),
+      drop: () => askBox(this.ui, "Bỏ nhiệm vụ", `Xác nhận từ bỏ nhiệm vụ: ${quest.name}?`, () => void this.run(() => session.dropQuest(quest.id), `Đã bỏ nhiệm vụ ${quest.name}.`)),
       tell: this.tell,
     }, matchMedia(UPRIGHT).matches, () => this.close());
   }

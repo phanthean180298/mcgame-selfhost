@@ -131,7 +131,7 @@ export class PetSoulPanel {
       up.type = "button";
       hint(up, "Nhấp chọn thăng cấp Mệnh Hồn").ariaLabel = "Thăng cấp Mệnh Hồn";
       const pet = held.where === "ring" ? this.chosen() : undefined;
-      up.addEventListener("click", () => askBox(this.ui, "Thăng cấp", `Xác nhận thăng cấp ${row.name}？`, "Thăng cấp", () => this.run(souls.levelUp(this.session, held.place, pet), "Chưa thăng cấp được.")));
+      up.addEventListener("click", () => askBox(this.ui, "Thăng cấp", `Xác nhận thăng cấp ${row.name}？`, () => this.run(souls.levelUp(this.session, held.place, pet), "Chưa thăng cấp được.")));
       whole.append(up);
     }
     return whole;
@@ -145,7 +145,7 @@ export class PetSoulPanel {
       if (isOpen || !isSecond) return isOpen ? undefined : this.tell(shut);
       const cost = souls.nextRingPrice(pet);
       if (!souls.hasSoulPlaces(pet) || cost === undefined) return this.tell(shut);
-      askBox(this.ui, "Đục lỗ", `Đục lỗ Mệnh hồn cần ${number.format(cost)} exp mệnh hồn, xác nhận đục lỗ?`, "Đục lỗ", () => this.run(souls.openRingPlace(this.session, pet), "Chưa mở được ô này."));
+      askBox(this.ui, "Đục lỗ", `Đục lỗ Mệnh hồn cần ${number.format(cost)} exp mệnh hồn, xác nhận đục lỗ?`, () => this.run(souls.openRingPlace(this.session, pet), "Chưa mở được ô này."));
     });
   }
   private bagPlace(place: number): HTMLElement {
@@ -153,12 +153,12 @@ export class PetSoulPanel {
     const [gem, isOpen, index] = [gems.get(place), place <= open, place - 1];
     const spot = [470 + (index % IN_ROW) * BAG_STEP, 69 + Math.floor(index / IN_ROW) * BAG_STEP] as const;
     return this.place({ where: "bag", place }, spot, gem, isOpen, "Cần 10 vàng để mở", () => {
-      if (!isOpen) return askBox(this.ui, "Mở ô", "Mở ô trong Túi Xủ Quẻ cần 10 vàng, xác nhận mở?", "Mở", () => this.run(souls.openBagPlace(this.session), "Chưa mở được ô này."));
+      if (!isOpen) return askBox(this.ui, "Mở ô", "Mở ô trong Túi Xủ Quẻ cần 10 vàng, xác nhận mở?", () => this.run(souls.openBagPlace(this.session), "Chưa mở được ô này."));
       if (!gem) return;
       const row = this.data!.rows[gem.id]!;
       const dissolve = (): void => this.run(souls.dissolve(this.session, place), "Chưa phân giải được.");
       this.menu(place, [["Gắn cho pet", () => this.toPet(place)], [gem.isLocked ? "Mở khóa" : "Khóa", () => this.run(souls.lock(this.session, place), "Chưa khóa được.")],
-        ...(gem.isLocked ? [] : [["Truyền", () => this.askPour(place, gem)], ["Giải", () => (row.colour >= souls.COLOURS_TO_ASK ? askBox(this.ui, "Phân giải", `Xác nhận phân giải ${row.name}？`, "Phân giải", dissolve) : dissolve())]] as const)]);
+        ...(gem.isLocked ? [] : [["Truyền", () => this.askPour(place, gem)], ["Giải", () => (row.colour >= souls.COLOURS_TO_ASK ? askBox(this.ui, "Phân giải", `Xác nhận phân giải ${row.name}？`, dissolve) : dissolve())]] as const)]);
     });
   }
   private menu(place: number, deeds: readonly (readonly [string, () => void])[], isRing = false): void {

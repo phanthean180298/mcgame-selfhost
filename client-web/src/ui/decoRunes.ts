@@ -57,7 +57,7 @@ export class RunesPage implements Page {
     const start = (): void => {
       if (chosen.length === 0) return host.tell("Hãy chọn phù văn cần phân giải.");
       if (!chosen.some(({ id }) => (data.runes[id]?.[2] ?? 0) >= PRECIOUS)) return done();
-      askBox(host.ui, "Phân giải Phù Văn", `Trong ${chosen.length} ô đã chọn có phù văn tím hoặc cam. Phân giải nhận ${won} exp phù văn, xác nhận?`, "Đồng ý", done);
+      askBox(host.ui, "Phân giải Phù Văn", `Trong ${chosen.length} ô đã chọn có phù văn tím hoặc cam. Phân giải nhận ${won} exp phù văn, xác nhận?`, done);
     };
     return [
       this.bagTabs(host, 31, 92), ...this.places(host, this.resolving, 32, 108, pick), go(host, "Sắp xếp túi", [440, 321, 76, 22], () => calls.arrange(this.bag)),

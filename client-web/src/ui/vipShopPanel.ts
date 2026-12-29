@@ -88,7 +88,7 @@ export class VipShopPanel {
     const { item } = await see(this.sample(offer));
     const name = line(item.name, [50, 18, 116, 18]);
     name.dataset.quality = item.quality;
-    const buy = press("Mua", [87, 44, 60, 25], "main", () => askBox(this.ui, "Shop VIP", `Xác nhận dùng ${number.format(offer.price)} vàng mua ${item.name}?`, "Đồng ý", () => void this.act((shop) => buyOffer(this.session, shop, offer.id), "Chưa mua được.")), 14);
+    const buy = press("Mua", [87, 44, 60, 25], "main", () => askBox(this.ui, "Shop VIP", `Xác nhận dùng ${number.format(offer.price)} vàng mua ${item.name}?`, () => void this.act((shop) => buyOffer(this.session, shop, offer.id), "Chưa mua được.")), 14);
     buy.disabled = offer.isSold;
     const picture = at(slot(item), 8, 8, 34, 34);
     picture.classList.toggle("sold", offer.isSold);
@@ -101,7 +101,7 @@ export class VipShopPanel {
     return make("p", "", make("b", "", `[${who}]`), " mua ", item.tip ? hint(name, item.tip) : name);
   }
   private askChange(): void {
-    askBox(this.ui, "Làm mới shop", `Đổi sang 6 vật phẩm khác? Lần đầu trong ngày miễn phí, sau đó ${REFRESH_PRICE} vàng mỗi lần, nhiều nhất ${REFRESHES} lần một ngày.`, "Làm mới", () => void this.act(() => changeOffers(this.session), "Chưa làm mới được."));
+    askBox(this.ui, "Làm mới shop", `Đổi sang 6 vật phẩm khác? Lần đầu trong ngày miễn phí, sau đó ${REFRESH_PRICE} vàng mỗi lần, nhiều nhất ${REFRESHES} lần một ngày.`, () => void this.act(() => changeOffers(this.session), "Chưa làm mới được."));
   }
   private async act(deed: (shop: VipShop) => Promise<VipShop | undefined>, failed: string): Promise<void> {
     const { shop } = this;

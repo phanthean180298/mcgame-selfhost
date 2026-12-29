@@ -74,7 +74,7 @@ export abstract class SmallGame {
     const { name, most, gold } = this.rule;
     return hint(press("Số dư", spot, "plain", () => {
       if (this.plays.total >= most) return this.tell("Số lần đã vượt giới hạn!");
-      askBox(this.ui, name, `Xác nhận hao phí ${gold} vàng để tăng số lần?`, "Đồng ý", () => this.change("addSmallGameTime", "Chưa thêm được lượt.", () => undefined));
+      askBox(this.ui, name, `Xác nhận hao phí ${gold} vàng để tăng số lần?`, () => this.change("addSmallGameTime", "Chưa thêm được lượt.", () => undefined));
     }), `Thêm lượt chơi: ${gold} vàng một lần, tối đa ${most} lượt mỗi ngày`);
   }
   /** Tells the server how the game ended. */

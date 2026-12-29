@@ -172,7 +172,7 @@ export class EvolutionPanel {
   private ask(pet: Pet, evolution: Evolution): void {
     if (!isLocked(pet)) return this.tell("Pet chưa khóa không thể Tiến Hóa, vui lòng chọn lại!");
     if (numberOf(this.session.self, "level") < LEAST_LEVEL) return this.tell(`Cần đạt cấp ${LEAST_LEVEL} mới có thể tiến hóa pet.`);
-    askBox(this.ui, "Tiến Hóa", `Xác nhận Tiến Hóa ${nameOf(pet)}?`, "Tiến Hóa", () => {
+    askBox(this.ui, "Tiến Hóa", `Xác nhận Tiến Hóa ${nameOf(pet)}?`, () => {
       if (this.isBusy) return;
       this.isBusy = true;
       this.draw();

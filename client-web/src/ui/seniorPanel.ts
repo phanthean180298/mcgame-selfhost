@@ -99,7 +99,7 @@ export class SeniorPanel {
     const turn = (): void => {
       const isOn = this.chosen.has(id);
       const kept = isOn ? undefined : train.whyKept(pet);
-      if (kept) return showBox(this.ui, "", [kept], "Đồng ý");
+      if (kept) return showBox(this.ui, "", [kept]);
       this.chosen = new Set(isOn ? [...this.chosen].filter((one) => one !== id) : [...this.chosen, id]);
       this.draw();
     };
@@ -117,7 +117,7 @@ export class SeniorPanel {
     if (used.length > most) return this.tell("Vượt quá số lượng dung hợp tối đa, vui lòng bớt pet phụ");
     if (!pile || pile.thing.count < wanted) return this.tell(`Cần ${wanted} viên Nội Đơn Tinh Linh`);
     const kept = used.map(train.whyKept).find(Boolean);
-    if (kept) return showBox(this.ui, "", [kept], "Đồng ý");
+    if (kept) return showBox(this.ui, "", [kept]);
     lockedFirst(this, "Bạn đã đặt vào pet khóa, sau khi dung hợp thì pet mới cũng sẽ khóa!", [pet, ...used], () => {
       this.isBusy = true;
       const joined = train.fuse(this.session, pet, used.map(idOf), true).then((won) => this.tell(won ? "Dung hợp thành công" : "Dung hợp thất bại"));

@@ -66,7 +66,7 @@ export class CrystalPanel {
   /** Everything that costs dust asks first, as in the original. */
   private pay(dust: number, what: string, title: string, asked: () => Promise<unknown>): void {
     if (this.stock(game.DUST) < dust) return this.tell(SHORT);
-    askBox(this.ui, title, `Xác nhận tiêu hao ${dust} Bụi Ảo Năng để ${what}?`, title, () => this.act(asked));
+    askBox(this.ui, title, `Xác nhận tiêu hao ${dust} Bụi Ảo Năng để ${what}?`, () => this.act(asked));
   }
 
   private drawAll(data: CrystalData): void {

@@ -145,7 +145,7 @@ export class SkillPanel {
     press.disabled = !next || !ready || this.busy || this.choice !== undefined;
     press.addEventListener("click", () => {
       if (!next) return;
-      askBox(this.ui, "Kỹ năng", isNew ? `Bạn xác nhận học: ${name}?` : `Bạn xác nhận thăng cấp: ${name}?`, "Đồng ý", () => this.pay(known, next, book));
+      askBox(this.ui, "Kỹ năng", isNew ? `Bạn xác nhận học: ${name}?` : `Bạn xác nhận thăng cấp: ${name}?`, () => this.pay(known, next, book));
     });
     /** A button that is off hears no mouse, so the tip belongs to what holds it. */
     return hint(make("div", "skill-deed", press), () => (next ? make("div", "skill-needs", ...lines.map(({ words, met }) => make("p", met ? "" : "lacking", words))) : "Đã max cấp"));

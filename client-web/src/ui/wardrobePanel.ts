@@ -171,14 +171,14 @@ export class WardrobePanel {
     if (closet.active.has(wanted.id)) return this.tell("Bộ này đã kích hoạt.");
     const gold = goldFor(wanted, closet);
     if (!this.buys || gold === 0) return this.act(this.wardrobe.activate(wanted.id, false));
-    askBox(this.ui, "Tủ đồ", `Kích hoạt cần ${gold} vàng, xác nhận?`, "Đồng ý", () => this.act(this.wardrobe.activate(wanted.id, true)));
+    askBox(this.ui, "Tủ đồ", `Kích hoạt cần ${gold} vàng, xác nhận?`, () => this.act(this.wardrobe.activate(wanted.id, true)));
   }
 
   private drawing(data: WardrobeData): readonly HTMLElement[] {
     const { closet } = this.wardrobe;
     const cards = DRAWS.flatMap(({ card, words, left, top, call, ask }) => {
       const go = (): void => this.act(this.wardrobe.draw(call).then((won) => this.won(won)));
-      const button = this.do(words, [left, top, 84, 23], () => (ask ? askBox(this.ui, "Tủ đồ", ask, "Đồng ý", go) : go()));
+      const button = this.do(words, [left, top, 84, 23], () => (ask ? askBox(this.ui, "Tủ đồ", ask, go) : go()));
       return card ? [at(Object.assign(make("img", "draw-card"), { src: pictureOf(data.pictures[card]), alt: "" }), left - 3, 80, 90, 134), button] : [button];
     });
     const types = [[SetType.piece, "Mảnh ghép"], [SetType.whole, "Bộ"]] as const;

@@ -91,7 +91,7 @@ export class FairySkills extends SkillWindow {
     const need = level === 1 ? 1 : 3;
     const own = bagOf(session.things, ({ equipment, template }) => !equipment && template === UP_BOOK).reduce((sum, { count }) => sum + count, 0);
     if (own < need) return tell(`Thăng cấp kỹ năng này cần Sách Huấn Luyện Truyền Nhân x ${need}!`);
-    askBox(ui, "Học skill", `Xác nhận thăng cấp kỹ năng ${row[0]}?`, "Đồng ý", () => this.act(() => fairies.raiseSkill(fairy.id, place + 1), "Thăng cấp kỹ năng thất bại！"));
+    askBox(ui, "Học skill", `Xác nhận thăng cấp kỹ năng ${row[0]}?`, () => this.act(() => fairies.raiseSkill(fairy.id, place + 1), "Thăng cấp kỹ năng thất bại！"));
   }
 }
 
@@ -105,7 +105,7 @@ export class FairyOrder extends SkillWindow {
   constructor(house: House) { super(house, "Thiết lập", 420, 400); this.pages.view.classList.add("fairy-turner"); }
   private get isChanged(): boolean { return this.draft !== undefined && JSON.stringify(this.draft) !== JSON.stringify(this.fairy?.order); }
   protected override leave(): void {
-    if (this.isChanged && this.fairy) askBox(this.house.ui, "Thiết lập", "Đã sửa đổi thiết lập, nhưng chưa Lưu, xác nhận Lưu?", "Lưu", () => { this.save(); this.close(); }, () => this.close());
+    if (this.isChanged && this.fairy) askBox(this.house.ui, "Thiết lập", "Đã sửa đổi thiết lập, nhưng chưa Lưu, xác nhận Lưu?", () => { this.save(); this.close(); }, () => this.close());
     else this.close();
   }
   override close(): void { this.draft = undefined; super.close(); }

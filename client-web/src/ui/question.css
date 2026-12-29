@@ -1,15 +1,21 @@
-/* Questions as small as in the original: its Alert has 12 dot words and buttons of 65x22, its InputPanel is 190x126. The variables also size the frame, see frame.css. The class stands twice to win over the styles of larger panels. */
-#ui > .small-question.small-question { --d: 1px; --head: 31px; --pad: 14px; --touch: 26px; --t-title: 15px; --t-btn: 12px; --t-body: 12px; width: fit-content; min-width: 190px; max-width: min(300px, 100vw - 16px); padding-bottom: 12px; }
-.small-question.small-question > header { grid-template-columns: var(--touch) minmax(max-content, 1fr) var(--touch); margin-bottom: 6px; }
-.small-question.small-question h2 { padding: 2px 8px 0; line-height: 20px; white-space: nowrap; }
-.small-question.small-question h2::before, .small-question.small-question h2::after { display: none; }
-.small-question.small-question p { margin: 0; text-align: center; white-space: pre-line; overflow-wrap: anywhere; }
-.small-question.small-question .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 9px; }
-.small-question.small-question .btn { min-width: 65px; min-height: 22px; height: 22px; padding: 0 9px; }
-.small-question.small-question .ask { gap: 5px; padding: 0; }
-.small-question.small-question .ask .row { margin-top: 4px; }
-.small-question.small-question p + .ask { margin-top: 5px; }
-.small-question.small-question .ask :is(input, select) { justify-self: center; width: 128px; min-height: 22px; height: 22px; padding: 0 9px; font-size: 12px; }
-.small-question.small-question .ask label :is(input, select, textarea) { width: 100%; }
-.small-question.small-question .ask textarea { min-width: 230px; font-size: 12px; }
-.small-question.small-question .clock { margin: 4px 0 0; }
+/* What is behind a question is blurred, as in the original. */
+/* Questions as in the original. Its Alert has no title, 12 dot words and buttons of 65x22; its InputPanel is a window of 190x126 with small red buttons. */
+#ui > .alert { --d: 1px; position: absolute; inset: 0; height: fit-content; margin: auto; width: fit-content; min-width: 172px; max-width: min(318px, 100vw - 16px); padding: 13px 20px 10px; border: 0 solid transparent; border-image: url("./original/alertbox.webp") 37 37 38 40 fill / 18.5px 18.5px 19px 20px; border-radius: 8px; backdrop-filter: blur(3px); color: #fff; font: 400 12px/1.4 var(--face); }
+.alert p { margin: 0; text-align: center; white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; }
+.alert .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; margin-top: 5px; }
+.alert .row .btn { min-width: 65px; min-height: 0; height: 22px; padding: 0 6px; font-size: 12px; }
+.alert .clock { margin: 4px 0 0; }
+#ui > .original.input-box { width: fit-content; min-width: 190px; max-width: min(300px, 100vw - 16px); height: fit-content; min-height: 126px; padding: 34px 10px 18px; }
+.input-box > :not(header) { position: relative; }
+/* The head gives the box its width when the title is long. */
+.input-box > header { position: relative; margin: -34px -10px 3px; padding: 0 30px; }
+.input-box > header > .close { right: 2px; }
+.input-box h2::before, .input-box h2::after, .chat-log-window h2::before, .chat-log-window h2::after { content: none; }
+.input-box > p { box-sizing: border-box; min-height: 19px; }
+.input-box p { margin: 0 0 9px; text-align: center; white-space: pre-line; overflow-wrap: anywhere; }
+.input-box .ask { display: grid; justify-items: center; gap: 6px; }
+.original.input-box .ask :is(input, select) { width: 128px; height: 20px; padding: 0 9px; font-size: 12px; }
+.input-box .count-row { display: flex; align-items: center; gap: 6px; }
+.original.input-box .count-row input { width: 75px; }
+.original.input-box .btn { min-width: 40px; min-height: 0; height: 19px; padding: 0 5px; font-size: 12px; }
+.input-box .row { display: flex; justify-content: center; gap: 18px; margin-top: 2px; }

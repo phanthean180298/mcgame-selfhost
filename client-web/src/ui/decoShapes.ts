@@ -125,7 +125,7 @@ export class ShapesPage implements Page {
     const { calls } = host;
     const buy = (): void => {
       if (shape.gold <= 0) return host.tell("Hình dạng này không thể dùng vàng kích hoạt, chỉ nhận được thông qua sự kiện");
-      askBox(host.ui, "Hồn Khí Vương Tộc", `Xác nhận mất ${shape.gold} vàng kích hoạt hình dạng này?`, "Đồng ý", () => host.act(() => calls.activate(shape.id, shape.position)));
+      askBox(host.ui, "Hồn Khí Vương Tộc", `Xác nhận mất ${shape.gold} vàng kích hoạt hình dạng này?`, () => host.act(() => calls.activate(shape.id, shape.position)));
     };
     const button = isOwned ? go(host, isWorn ? "Gỡ ra" : "Trang bị", [113, 27, 48, 22], () => calls.wear(shape.id, shape.position, !isWorn)) : Object.assign(press("Kích hoạt", [113, 27, 48, 22], "main", buy, 11), { disabled: host.isBusy });
     const place = at(slot(this.item(shape), () => { this.chosen = shape.id; host.redraw(); }), 5, 10, 34, 34);

@@ -86,7 +86,7 @@ export class EnergyPanel {
   private pay(gold: number, title: string, words: string, asked: () => Promise<unknown>, failed: string): void {
     if (gold === 0) return this.act(asked, failed);
     if (numberOf(this.session.self, "gold") < gold) return this.tell("Không đủ vàng!");
-    askBox(this.ui, title, words, title, () => this.act(asked, failed));
+    askBox(this.ui, title, words, () => this.act(asked, failed));
   }
 
   private draw(): void {

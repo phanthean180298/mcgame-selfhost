@@ -106,7 +106,7 @@ export class CoursePanel {
     return card;
   }
   private askPaid(): void {
-    askBox(this.ui, "Mua khóa học cao cấp", `Xác định dùng ${PAID_GOLD} vàng để mở khóa học cao cấp?`, "Đồng ý", () => this.session.sendOnly("openTXKCAdvanceCourse"));
+    askBox(this.ui, "Mua khóa học cao cấp", `Xác định dùng ${PAID_GOLD} vàng để mở khóa học cao cấp?`, () => this.session.sendOnly("openTXKCAdvanceCourse"));
   }
   private askLevels({ level }: Course): void {
     const most = LEVELS - level;
@@ -115,7 +115,7 @@ export class CoursePanel {
     const [up, cost] = [line("", [146, 71, 140, 20]), line("", [146, 93, 140, 20])];
     const say = (): void => { up.textContent = `Tăng ${count} cấp (${number.format(count * LEVEL_EXP)} EXP)`; cost.textContent = `Cần tiêu ${number.format(count * LEVEL_GOLD)} vàng`; };
     const away = (): void => dropWindow(box);
-    const sure = (): void => askBox(this.ui, "Mua exp khóa học", `Xác định tiêu ${number.format(count * LEVEL_GOLD)} vàng để mua ${number.format(count * LEVEL_EXP)} exp, tăng Khóa Học Đặc Huấn lên lv${level + count}?`, "Đồng ý", () => { away(); this.session.sendOnly("buyTXKCEXP", count); });
+    const sure = (): void => askBox(this.ui, "Mua exp khóa học", `Xác định tiêu ${number.format(count * LEVEL_GOLD)} vàng để mua ${number.format(count * LEVEL_EXP)} exp, tăng Khóa Học Đặc Huấn lên lv${level + count}?`, () => { away(); this.session.sendOnly("buyTXKCEXP", count); });
     const box = originalWindow("Chọn lượng exp mua", { width: 292, height: 170 }, away, line(`Chọn mua exp, ${LEVEL_GOLD} Vàng = ${LEVEL_EXP} EXP`, [12, 44, 268, 20]), line("Số cấp:", [12, 78, 50, 20]),
       stepper([62, 77, 74, 22], "Số cấp", count, most, (value) => { count = Math.max(1, value); say(); }), up, cost, press("Xác nhận", [15, 130, 100, 26], "main", sure), press("Hủy bỏ", [168, 130, 100, 26], "plain", away));
     say();

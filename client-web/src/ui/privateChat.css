@@ -1,0 +1,13 @@
+/* A talk of two and the list of talks. The places are in the code. */
+.private-chat .chat-face { overflow: hidden; }
+.private-chat .chat-face > * { width: 100%; height: 100%; }
+.private-chat .chat-said { position: absolute; inset: 6px 4px 6px 8px; line-height: 16px; overflow-wrap: anywhere; user-select: text; }
+.private-chat .chat-said b { color: #ffdf71; font-weight: 400; }
+.private-chat .time { color: #0f0; }
+.chat-input, .chat-log { box-sizing: border-box; border: 1px solid #83c3d8; border-radius: 3px; background: none; }
+.chat-input { padding: 4px 6px; outline: 0; resize: none; color: #fff; font: 400 12px/16px var(--face); }
+.chat-log { padding: 1px; }
+.chat-log button { display: block; width: 100%; height: 20px; padding: 0 6px; border: 0; background: none; color: #fff; font: 400 12px/20px var(--face); text-align: left; cursor: pointer; }
+.chat-log button.new::before { content: "✉ "; color: #ffdf71; }
+.chat-log button:hover { background: #e3bd55; color: #710300; }
+.chat-log button:focus { outline: 0; background: #fbca45; color: #571111; }

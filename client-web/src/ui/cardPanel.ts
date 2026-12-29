@@ -80,15 +80,15 @@ export class CardPanel {
     const now = this.now!;
     if (!marks.includes(true)) return this.tell("Nhấp chọn thẻ bài cần đổi");
     const go = (): void => this.run(game.swap(this.session, now, marks), () => marks);
-    if (now.swapPrice > 0) askBox(this.ui, NAME, `Xác nhận tốn ${now.swapPrice} vàng đổi thẻ bài?`, "Đổi thẻ bài", go); else go();
+    if (now.swapPrice > 0) askBox(this.ui, NAME, `Xác nhận tốn ${now.swapPrice} vàng đổi thẻ bài?`, go); else go();
   }
   private take(): void {
-    askBox(this.ui, NAME, "Xác nhận nhận phần thưởng tương ứng của thẻ bài này?", "Nhận thưởng", () => this.run(game.take(this.session).then((crystals) => {
+    askBox(this.ui, NAME, "Xác nhận nhận phần thưởng tương ứng của thẻ bài này?", () => this.run(game.take(this.session).then((crystals) => {
       this.tell(`Nhận ${number.format(crystals)} Pha Lê.`);
       return game.readCards(this.session);
     }), () => NONE));
   }
   private more(): void {
-    askBox(this.ui, NAME, `Xác nhận tốn ${game.playPrice(this.now!)} vàng tăng 1 lần?`, "Tăng", () => this.run(game.addPlay(this.session).then(() => game.readCards(this.session)), () => NONE));
+    askBox(this.ui, NAME, `Xác nhận tốn ${game.playPrice(this.now!)} vàng tăng 1 lần?`, () => this.run(game.addPlay(this.session).then(() => game.readCards(this.session)), () => NONE));
   }
 }

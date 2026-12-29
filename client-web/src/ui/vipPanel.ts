@@ -70,7 +70,7 @@ export class VipPanel {
   private buy(card: (typeof CARDS)[number]): void {
     const why = whyNotBuy(this.vip, card.card) || (Number(this.session.self.gold ?? 0) < card.gold ? "Không đủ vàng." : "");
     if (why) return this.tell(why);
-    askBox(this.ui, "Đặc quyền VIP", askWords(this.vip, card), "Đồng ý", () => this.session.sendOnly("buyPm", card.card));
+    askBox(this.ui, "Đặc quyền VIP", askWords(this.vip, card), () => this.session.sendOnly("buyPm", card.card));
   }
   private right(right: Right, level: number): HTMLElement {
     const row = make("li", "", make("span", "", wordsAt(right, level)));

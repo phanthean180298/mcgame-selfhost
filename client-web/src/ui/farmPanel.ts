@@ -159,12 +159,12 @@ export class FarmPanel {
       return void this.act((farm) => farms.plant(session, farm, place, hand), "Chưa trồng được ở ô đất này.");
     }
     if (hand !== "clear") return void this.act((farm) => farms.harvest(session, farm, place), "Chưa thu hoạch được ô đất này.");
-    askBox(this.ui, "Làm đất", "Xác nhận có muốn loại trừ tinh quái ở vùng đất này không (sẽ không nhận được bất kỳ thu hoạch nào)?", "Đồng ý", () => void this.act((farm) => farms.clear(session, farm, place), "Chưa dọn được ô đất này."));
+    askBox(this.ui, "Làm đất", "Xác nhận có muốn loại trừ tinh quái ở vùng đất này không (sẽ không nhận được bất kỳ thu hoạch nào)?", () => void this.act((farm) => farms.clear(session, farm, place), "Chưa dọn được ô đất này."));
   }
   private askPlot(): void {
     const price = farms.plotPrice(this.farm!);
     if (price === undefined) return this.tell("Số lượng đất đã vượt mức, cần thăng cấp trang viên mới có tăng số lượng đất.");
-    askBox(this.ui, "Mở rộng", `Muốn tăng số đất cần ${number.format(price)} ngân phiếu, xác nhận có muốn tăng không?`, "Đồng ý", () => void this.act((farm) => farms.addPlot(this.session, farm), "Chưa mở được ô đất này."));
+    askBox(this.ui, "Mở rộng", `Muốn tăng số đất cần ${number.format(price)} ngân phiếu, xác nhận có muốn tăng không?`, () => void this.act((farm) => farms.addPlot(this.session, farm), "Chưa mở được ô đất này."));
   }
   private async harvestAll(): Promise<void> {
     if (!this.isMine || !this.farm) return;
@@ -192,7 +192,7 @@ export class FarmPanel {
     if (isOwn) strength.title = `Năng lượng: ${numberOf(self, "actpoint")}/${numberOf(self, "maxActpoint")}`;
     const face = isOwn ? String(self.iconCode ?? "") : own;
     const raise = isOwn && price !== undefined && this.isMine
-      ? [press("Up", [198, 0, 46, 22], "main", () => askBox(this.ui, "Thăng cấp trang viên", `Để thăng cấp trang viên cần tốn ${number.format(price)} ngân phiếu, xác nhận có thăng cấp không?`, "Đồng ý", () => void this.act((farm) => farms.raise(this.session, farm), "Chưa thăng cấp được trang viên.")))] : [];
+      ? [press("Up", [198, 0, 46, 22], "main", () => askBox(this.ui, "Thăng cấp trang viên", `Để thăng cấp trang viên cần tốn ${number.format(price)} ngân phiếu, xác nhận có thăng cấp không?`, () => void this.act((farm) => farms.raise(this.session, farm), "Chưa thăng cấp được trang viên.")))] : [];
     return at(make("section", "farm-card", at(Object.assign(make("img"), { src: faceOf(face) ?? "/art/farm/head.jpg", alt: "" }), 5, 5, 49, 47), at(make("i", "farm-facts"), 60, 20, 127, 37),
       line(`Lv:${level > 0 ? level : "--"}`, [60, 1, 45, 18], { align: "center" }), line(name, [101, 1, 86, 18], { align: "center" }), line(`Cấp độ trang viên:${size}`, [60, 18, 125, 16]), strength, bar, ...raise), 0, isOwn ? 0 : 61, 250, 57);
   }

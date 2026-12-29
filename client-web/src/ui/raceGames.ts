@@ -42,7 +42,7 @@ export class StoneGame extends SmallGame {
   }
   private less(): void { this.sure("Xác nhận giảm trọng lượng bảo rương?", () => { this.cuts -= 1; this.cut += Math.min(this.weight, between(...CUT)); }); }
   private end(): void { this.sure("Xác nhận xem kết quả? Không được hối hận nhé!", () => { this.isOver = true; this.finish(isNear(this.weight, this.goal)); }); }
-  private sure(words: string, done: () => void): void { askBox(this.ui, this.rule.name, words, "Đồng ý", () => { if (!this.isPlaying) return; done(); this.draw(); }); }
+  private sure(words: string, done: () => void): void { askBox(this.ui, this.rule.name, words, () => { if (!this.isPlaying) return; done(); this.draw(); }); }
   protected inside(): readonly HTMLElement[] {
     const { stones, cutter, chest } = this.data;
     const { played, total, wins, losses } = this.plays;

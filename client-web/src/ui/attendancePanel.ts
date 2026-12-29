@@ -106,12 +106,12 @@ export class AttendancePanel {
     const { chance } = all.signed;
     const more = press("Tăng Tỉ lệ Bạo kích", [232.8, 348, 91.5, 32], "plain", () => {
       if (chance >= attendance.FULL_CHANCE) return this.tell("Tỉ lệ Bạo kích đạt 100%.");
-      askBox(this.ui, "Tăng tỉ lệ Bạo kích", `Khi phát sinh Bạo kích, ngẫu nhiên nhận thêm 1 phần thưởng. Dùng ${all.chancePrice} vàng để tăng 5% tỉ lệ?`, "Đồng ý", () => void this.act("dailySignInUpActCrit", "Chưa tăng được tỉ lệ."));
+      askBox(this.ui, "Tăng tỉ lệ Bạo kích", `Khi phát sinh Bạo kích, ngẫu nhiên nhận thêm 1 phần thưởng. Dùng ${all.chancePrice} vàng để tăng 5% tỉ lệ?`, () => void this.act("dailySignInUpActCrit", "Chưa tăng được tỉ lệ."));
     });
     const late = press("Ký bù", [347.5, 348, 69.5, 32], "plain", () => {
       const [day] = attendance.missedDays(all);
       if (day === undefined) return this.tell("Số ngày ký tên tháng này đã hết.");
-      askBox(this.ui, "Ký bù", `Xác nhận dùng ${all.latePrice} vàng để ký bù ngày ${day}/${all.month}?`, "Đồng ý", () => void this.act("dailySignInActRetroactive", "Chưa ký bù được."));
+      askBox(this.ui, "Ký bù", `Xác nhận dùng ${all.latePrice} vàng để ký bù ngày ${day}/${all.month}?`, () => void this.act("dailySignInActRetroactive", "Chưa ký bù được."));
     }, 9);
     return make("section", "attendance-board", line(`${all.year} năm ${all.month} tháng`, [130, 10, 150, 24], { size: 15, color: FAINT, align: "center", tag: "h3" }), this.calendar(all),
       ...(all.sellsChance ? [line(`Tỉ lệ Bạo: ${chance}%`, [10, 360, 95, 20], { color: FAINT }), more] : []), late);

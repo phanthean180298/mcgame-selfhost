@@ -77,7 +77,7 @@ export class PointShopPanel {
   private ask(good: PointGood, seen: Seen): void {
     const left = leftOf(good, this.taken);
     if (left <= 0) return this.tell("Lượng đổi đã đạt mức giới hạn");
-    const sure = (count: number): void => askBox(this.ui, this.shop!.name, `Xác nhận dùng ${number.format(good.cost * count)} ${this.shop!.points} đổi ${count} ${seen.item.name}?`, "Đổi", () =>
+    const sure = (count: number): void => askBox(this.ui, this.shop!.name, `Xác nhận dùng ${number.format(good.cost * count)} ${this.shop!.points} đổi ${count} ${seen.item.name}?`, () =>
       void attempt(this.session, this.tell, this.take(good, count), "Chưa đổi được."));
     if (good.equipment || left === 1) return sure(1);
     askNumber(this.box!, seen.item, { buy: (count) => (count > left ? this.tell(`Chỉ còn đổi được ${left} món này.`) : sure(count)) });

@@ -81,7 +81,7 @@ export class WorldMap {
     };
     const { asks, words } = fareFor([...lying(session.things, Places.bag).values()], group, Date.now(), PURSES[session.pay.gold]!);
     if (!asks) return void leave();
-    askBox(this.ui, "Dịch chuyển", `Đến ${name}? ${words}`, "Dịch chuyển", () => void leave());
+    askBox(this.ui, "Dịch chuyển", `Đến ${name}? ${words}`, () => void leave());
   }
   /** With a mouse the picture is moved by holding it, where it is larger than its window. A finger scrolls it anyway. */
   private hold(): void {

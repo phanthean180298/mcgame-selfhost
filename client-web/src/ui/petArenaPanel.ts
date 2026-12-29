@@ -61,7 +61,7 @@ export class PetArenaPanel {
     this.session.selfChanged.delete(this.redraw);
   }
   private do(work: Promise<unknown>): void { void attempt(this.session, this.tell, work, "Thao tác chưa thành công, hãy thử lại."); }
-  private ask(words: string, done: () => Promise<void> | void): void { askBox(this.ui, "Đấu pet", words, "Xác nhận", () => this.do(Promise.resolve(done()))); }
+  private ask(words: string, done: () => Promise<void> | void): void { askBox(this.ui, "Đấu pet", words, () => this.do(Promise.resolve(done()))); }
   private setTeam(): void {
     const { arena } = this;
     const open = (name?: string): void => this.teams.open({

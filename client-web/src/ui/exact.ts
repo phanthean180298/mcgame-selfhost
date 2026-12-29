@@ -27,6 +27,19 @@ export function fill(element: HTMLElement, words: string, width: number, size = 
   element.textContent = words;
   element.style.fontSize = `${fit(words, size, width, weight)}px`;
 }
+/** Words smaller than this are hard to read, so a button puts them on two lines when that makes them larger. */
+const SMALL = 9;
+const HALVES_RIM = 4;
+function fillButton(element: HTMLElement, words: string, width: number, height: number, size: number): void {
+  const one = fit(words, size, width);
+  const longer = (split: string): number => Math.max(...split.split("\n").map(({ length }) => length));
+  const halves = [...words.matchAll(/ /g)].map(({ index }) => `${words.slice(0, index)}\n${words.slice(index + 1)}`).toSorted((a, b) => longer(a) - longer(b))[0] ?? words;
+  const two = halves === words ? 0 : Math.min(fit(halves, size, width), (height - HALVES_RIM) / 2);
+  const isSplit = one < SMALL && two > one;
+  element.textContent = isSplit ? halves : words;
+  element.style.fontSize = `${isSplit ? two : one}px`;
+  element.classList.toggle("halves", isSplit);
+}
 /** One line of words. */
 export function line(words: string, [left, top, width, height]: Spot, { size = SIZE, color, align = "left", tag = "span", bold = false }: Look = {}): HTMLElement {
   const element = at(make(tag, `line ${align}${bold ? " bold" : ""}`), left, top, width, height);
@@ -44,7 +57,7 @@ export function press(words: string, [left, top, width, height]: Spot, kind: But
   const element = at(button("", kind === "stone" ? "plain" : kind, done), left, top, width, height);
   element.classList.add("exact");
   if (kind === "stone") element.classList.add("stone");
-  fill(element, words, width, size);
+  fillButton(element, words, width, height, size);
   return element;
 }
 /** Puts what is there side by side in the middle of a row. */

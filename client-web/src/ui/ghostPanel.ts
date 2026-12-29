@@ -46,7 +46,7 @@ export class GhostPanel {
   private draw(): void {
     const { now } = this.rooms;
     this.log.textContent = this.rooms.log.join("\n");
-    const prize = press("Nhận thưởng tu luyện", [500, 457, 146, 23], "main", () => askBox(this.ui, NAME, "Phần thưởng tu luyện chỉ nhận 1 lần. Lưu ý đủ ô trống trong túi để nhận. Nhận thưởng xong mới bắt đầu tu luyện lại. Xác định nhận thưởng?", "Nhận thưởng", () => this.rooms.takePrize()));
+    const prize = press("Nhận thưởng tu luyện", [500, 457, 146, 23], "main", () => askBox(this.ui, NAME, "Phần thưởng tu luyện chỉ nhận 1 lần. Lưu ý đủ ô trống trong túi để nhận. Nhận thưởng xong mới bắt đầu tu luyện lại. Xác định nhận thưởng?", () => this.rooms.takePrize()));
     prize.disabled = !now?.hasPrize;
     this.body.replaceChildren(line(now ? tierWords(now) : "", [15, 39, 700, 20], { align: "center", color: YELLOW, size: 14 }),
       line("Phòng Tu Luyện Cao Cấp", [24, 69, 180, 20], { color: YELLOW }), line(now?.left === undefined ? "" : `Số lượt tu luyện trong phòng cao cấp: ${now.left}`, [170, 69, 238, 20], { align: "right" }),
@@ -72,13 +72,13 @@ export class GhostPanel {
   }
   private enter(index: number, seat: Room["seat"]): void {
     const words = seat === "takeable" ? TAKEN : `Xác định dùng ${priceOf(this.session)} điểm Chiến tích để vào Phòng Tu Luyện Cao Cấp?`;
-    askBox(this.ui, NAME, words, seat === "takeable" ? "Cướp đoạt" : "Tu luyện", () => this.rooms.enterRoom(index));
+    askBox(this.ui, NAME, words, () => this.rooms.enterRoom(index));
   }
   private hall(now: Rooms): readonly HTMLElement[] {
     const guests = [...Array.from({ length: HALL.length - 1 }, (_, index) => now.hall[index]), now.mine];
     const button = press(now.mine ? "Hủy bỏ" : "Tu luyện", [330, 424, 60, 22], now.mine ? "plain" : "main", () => {
-      if (now.mine) askBox(this.ui, NAME, "Cứ tu luyện đủ 10 phút sẽ tích lũy phần thưởng nhận, nếu hủy sẽ làm mất phần thưởng. Xác định hủy bỏ?", "Hủy bỏ tu luyện", () => this.rooms.leaveHall());
-      else askBox(this.ui, NAME, "Xác định vào Phòng Tu Luyện Công Cộng?", "Tu luyện", () => this.rooms.enterHall());
+      if (now.mine) askBox(this.ui, NAME, "Cứ tu luyện đủ 10 phút sẽ tích lũy phần thưởng nhận, nếu hủy sẽ làm mất phần thưởng. Xác định hủy bỏ?", () => this.rooms.leaveHall());
+      else askBox(this.ui, NAME, "Xác định vào Phòng Tu Luyện Công Cộng?", () => this.rooms.enterHall());
     }, 11);
     button.disabled = !now.isOpen || now.isAdvanced;
     return [...guests.flatMap((guest, index) => [this.face(guest, HALL[index]!, 351), line(guest?.name ?? "", [HALL[index]! - 18, 394, 70, 20], { align: "center", size: 11 })]), this.since(now.mine, [325, 321, 70, 20]), button];

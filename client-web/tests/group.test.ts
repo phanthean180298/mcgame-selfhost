@@ -12,7 +12,7 @@ function start(me: string) {
   const heard = new Map<string, (value: Value) => void>();
   const [asked, told, questions, lines]: [Value[][], string[], (() => void)[], (readonly string[])[]] = [[], [], [], []];
   const session = { me, notes: 0, settings: {}, listen: (call: string, act: (value: Value) => void) => heard.set(call, act), ask: async (...parts: Value[]) => { asked.push(parts); return {}; } };
-  const party = new Party(session as unknown as Session, { tell: (words) => told.push(words), ask: (_, __, ___, done) => questions.push(done), line: (ids) => lines.push(ids), scatter: () => undefined });
+  const party = new Party(session as unknown as Session, { tell: (words) => told.push(words), ask: (_, __, done) => questions.push(done), line: (ids) => lines.push(ids), scatter: () => undefined });
   return { party, asked, told, questions, lines, say: (call: string, value: Value) => heard.get(call)!(value) };
 }
 

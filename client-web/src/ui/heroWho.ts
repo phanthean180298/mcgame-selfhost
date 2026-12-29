@@ -84,11 +84,11 @@ export class HeroWho {
   }
   /** Going up a level is asked for with the second password, as in the original. */
   private askLevel(): void {
-    askBox(this.ui, "Nhân vật", "Xác nhận thăng cấp?", "Đồng ý", () => {
+    askBox(this.ui, "Nhân vật", "Xác nhận thăng cấp?", () => {
       void levels().then((all) => {
         const cost = costOf(all, numberOf(this.session.self, "level"));
         if (!cost || numberOf(this.session.self, "expSkill") < cost) return this.tell("Chưa đủ kinh nghiệm để thăng cấp.");
-        askPassword(this.ui, "Up", SECOND, "Đồng ý", (second) => void attempt(this.session, this.tell, this.session.levelUp(second).then((done) => this.tell(done ? "Đã thăng cấp." : "Chưa thăng cấp được. Hãy xem lại mật khẩu cấp 2.")), "Chưa thăng cấp được."));
+        askPassword(this.ui, "Up", SECOND, (second) => void attempt(this.session, this.tell, this.session.levelUp(second).then((done) => this.tell(done ? "Đã thăng cấp." : "Chưa thăng cấp được. Hãy xem lại mật khẩu cấp 2.")), "Chưa thăng cấp được."));
       }).catch(() => this.tell("Chưa thăng cấp được."));
     });
   }

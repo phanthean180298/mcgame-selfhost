@@ -33,7 +33,7 @@ const IN_OTHER_GROUP = 2;
 
 export interface PartyEvents {
   tell(words: string): void;
-  ask(title: string, words: string, yes: string, done: () => void, no?: () => void): void;
+  ask(title: string, words: string, done: () => void, no?: () => void): void;
   /** Who walks behind whom, the leader first. */
   line(ids: readonly string[]): void;
   scatter(ids: readonly string[]): void;
@@ -48,7 +48,7 @@ export class Party {
     const hear = (call: string, act: (about: Dict) => void): void => session.listen(call, (value) => act(dict(value)));
     hear("onGroupInviteSent", ({ name }) => events.tell(`Bạn đã gửi cho ${String(name)} lời mời gia nhập nhóm.`));
     /** Who allows no invitations says no without being asked. */
-    hear("onGroupInvited", ({ pid, name }) => !isOn(session.settings.ag, true) ? this.refuse(String(pid)) : events.ask("Lời mời nhóm", `${String(name)} gửi cho bạn lời mời gia nhập nhóm.`, "Đồng ý", () => this.act(session.ask("groupJoin", Number(pid)), "Không thể gia nhập nhóm."), () => this.refuse(String(pid))));
+    hear("onGroupInvited", ({ pid, name }) => !isOn(session.settings.ag, true) ? this.refuse(String(pid)) : events.ask("Lời mời nhóm", `${String(name)} gửi cho bạn lời mời gia nhập nhóm.`, () => this.act(session.ask("groupJoin", Number(pid)), "Không thể gia nhập nhóm."), () => this.refuse(String(pid))));
     hear("onGroupInviteFailed", (about) => this.failed(about));
     hear("onGroupDeny", ({ name }) => events.tell(`${String(name)} từ chối lời mời gia nhập nhóm của bạn.`));
     hear("onGroupRequestDeny", ({ name }) => events.tell(`${String(name)} từ chối cho bạn vào nhóm.`));
@@ -103,7 +103,7 @@ export class Party {
   private failed({ type, pid, name }: Dict): void {
     const words = (FAILED[Number(type)] ?? (() => "Chưa mời được người này."))(String(name));
     if (Number(type) !== IN_OTHER_GROUP || this.inGroup) return this.events.tell(words);
-    this.events.ask("Xin vào nhóm", `${words} Bạn có muốn xin vào nhóm đó?`, "Xin vào", () => this.askIn(String(pid)));
+    this.events.ask("Xin vào nhóm", `${words} Bạn có muốn xin vào nhóm đó?`, () => this.askIn(String(pid)));
   }
   private joined(members: readonly Member[]): void {
     const before = new Set(this.members.map(({ id }) => id));

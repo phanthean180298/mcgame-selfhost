@@ -43,5 +43,5 @@ export function thingSlot(desk: Desk, { head, left, top, on, things, none, put }
 }
 /** Asks only where something locked would lock the pet that stays. */
 export function lockedFirst({ ui }: { readonly ui: HTMLElement }, words: string, all: readonly Pet[], act: () => void): void {
-  if (all.some(isLocked)) askBox(ui, "", words, "Đồng ý", act); else act();
+  if (all.some(isLocked)) askBox(ui, "", words, act); else act();
 }

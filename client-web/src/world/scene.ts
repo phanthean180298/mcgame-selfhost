@@ -149,9 +149,10 @@ export class Scene implements MapEvents {
     return [box.left + x, box.top + y];
   }
   get mapId(): number { return this.map?.id ?? 0; }
-  /** What the map window shows. Nothing while a map loads. */
+  get mapName(): string { return this.map?.name ?? ""; }
   /** Where the player stands, in the small numbers the original shows. */
   get spot(): Point | undefined { const at = this.me?.at; return at && [Math.trunc(at[0] / 10), Math.trunc(at[1] / 10)]; }
+  /** What the map window shows. Nothing while a map loads. */
   get overview(): Overview | undefined {
     const { map, me, ground } = this;
     if (!map || !me || !ground) return undefined;

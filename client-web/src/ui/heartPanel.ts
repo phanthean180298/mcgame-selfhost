@@ -165,7 +165,7 @@ export class HeartPanel {
     const { dust, gold } = game.vesselOf(vessel, hearts, data);
     const isShort = this.stock(game.DUST) < dust;
     if (isShort && this.stock("gold") < gold) return this.tell("Không đủ Ma Năng và vàng.");
-    askBox(this.ui, NAME, isShort ? `Ma Năng không đủ, xác nhận dùng ${number.format(gold)} Vàng để thăng cấp Vật chứa?` : `Xác nhận dùng ${number.format(dust)} Ma Năng để thăng cấp Vật chứa?`, "Thăng cấp", () => game.raiseVessel(this.session, vessel));
+    askBox(this.ui, NAME, isShort ? `Ma Năng không đủ, xác nhận dùng ${number.format(gold)} Vàng để thăng cấp Vật chứa?` : `Xác nhận dùng ${number.format(dust)} Ma Năng để thăng cấp Vật chứa?`, () => game.raiseVessel(this.session, vessel));
   }
 
   private fusePage(data: HeartData, hearts: Hearts): readonly HTMLElement[] {
@@ -212,12 +212,12 @@ export class HeartPanel {
     if (!withGold && this.stock(game.STONE) <= 0) return this.tell("Tâm Tinh Thạch không đủ.");
     if (!withGold) return start();
     if (this.stock(game.STONE) <= 0 && this.stock("gold") < game.STONE_GOLD) return this.tell("Không đủ vàng.");
-    askBox(this.ui, NAME, "Không đủ Tâm Tinh Thạch sẽ tự động dùng vàng để mua?", "Đồng ý", start);
+    askBox(this.ui, NAME, "Không đủ Tâm Tinh Thạch sẽ tự động dùng vàng để mua?", start);
   }
   private melt(heart: Heart | undefined): void {
     if (!heart) return this.tell("Hãy chọn Ma Tâm cần phân giải.");
     const { melting } = this;
-    askBox(this.ui, NAME, `Phân giải ${melting} ${heart.name}, nhận ${number.format(heart.melts * melting)} Ma Năng?`, "Phân giải", () => game.meltHeart(this.session, heart.id, melting));
+    askBox(this.ui, NAME, `Phân giải ${melting} ${heart.name}, nhận ${number.format(heart.melts * melting)} Ma Năng?`, () => game.meltHeart(this.session, heart.id, melting));
   }
 
   private list({ combos }: HeartData): readonly HTMLElement[] {

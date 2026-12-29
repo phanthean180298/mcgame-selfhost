@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hallsOf, newsOf, ownOf, singlesOf, soonest, vow } from "../src/game/marriage.ts";
+import { coupleOf, hallsOf, newsOf, ownOf, singlesOf, soonest, vow } from "../src/game/marriage.ts";
 
 describe("people who look for a partner", () => {
   it("shows paid places first, then the newest, and no more than fifty", () => {
@@ -32,4 +32,12 @@ describe("the wedding hall", () => {
     expect(newsOf({ t: 1 })).toBeUndefined();
   });
   it("asks the bride about her husband", () => expect(vow("B", "A", false)).toContain("tiếp nhận A làm người chồng"));
+});
+describe("the spouse", () => {
+  it("is found on any page of the list of couples", async () => {
+    const pages = [[{ maleName: "A", femaleName: "B", type: 1, time: "2026-12-01" }], [{ maleName: "An", femaleName: "Chi", type: 2, time: "2026-12-05 10:00" }]];
+    const session = { self: { name: "Chi" }, ask: async (_: string, page: number) => ({ data: pages[page] ?? [], num: 2 }) };
+    expect(await coupleOf(session as unknown as Parameters<typeof coupleOf>[0])).toEqual({ spouse: "An", day: "2026-12-05", kind: "Cao cấp" });
+    expect(await coupleOf({ ...session, self: { name: "Dũng" } } as unknown as Parameters<typeof coupleOf>[0])).toBeUndefined();
+  });
 });

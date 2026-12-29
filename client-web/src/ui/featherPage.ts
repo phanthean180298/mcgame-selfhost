@@ -135,7 +135,7 @@ export class FeatherPage {
   private raiseByGold(pet: Pet): void {
     const now = game.stageOf(pet);
     if (game.isDone(now)) return this.tell("Thần thú này đã Vũ Hóa đến cấp cao nhất!");
-    askBox(this.ui, "Vũ Hóa", `Xác nhận tiêu phí ${number.format(game.goldFor(now))} vàng để Vũ Hóa đến Cảnh Giới ${now.round + 1} cấp ${game.nextSafe(now)}?`, "Đồng ý", () => this.act(() => game.raiseByGold(this.session, pet)));
+    askBox(this.ui, "Vũ Hóa", `Xác nhận tiêu phí ${number.format(game.goldFor(now))} vàng để Vũ Hóa đến Cảnh Giới ${now.round + 1} cấp ${game.nextSafe(now)}?`, () => this.act(() => game.raiseByGold(this.session, pet)));
   }
   private act(ask: () => Promise<string | undefined>): void {
     if (this.isBusy) return;

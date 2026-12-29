@@ -85,7 +85,7 @@ export class RecruitRoom {
       line("Đang mời", [62, 48, 100, 23], HEAD), line("Mục tiêu", [20, 83, 80, 20]), goal, edit[0]!, line("Thời gian", [20, 147, 80, 20]), time, edit[1]!, at(members, 18, 208, 189, 164), lead, kick,
       line("Kênh mời", [300, 48, 100, 23], HEAD), at(talk, 229, 76, 242, 276), words, press("Gửi", [425, 356, 48, 24], "plain", say),
       line("Đang xin gia nhập", [510, 48, 156, 23], HEAD), at(asking, 490, 76, 195, 298),
-      press("Bỏ mời", [590, 387, 100, 25], "main", () => askBox(this.ui, "Bỏ mời", "Bạn có chắc muốn rời khỏi nhóm mời?", "Đồng ý", () => this.run(recruit.leave(), "Chưa rời được."))));
+      press("Bỏ mời", [590, 387, 100, 25], "main", () => askBox(this.ui, "Bỏ mời", "Bạn có chắc muốn rời khỏi nhóm mời?", () => this.run(recruit.leave(), "Chưa rời được."))));
     this.box.classList.add("recruit");
     recruit.changed.add(draw);
     this.forget = () => recruit.changed.delete(draw);
@@ -112,12 +112,12 @@ export class RecruitRoom {
     const one = this.recruit.mine?.members.find(({ id }) => id === this.chosen);
     if (!one) return;
     const isLead = what === "lead";
-    askBox(this.ui, isLead ? "Thăng nhóm trưởng" : "Khai trừ", isLead ? `Xác nhận để "${one.name}" thăng làm nhóm trưởng?` : `Xác nhận khai trừ "${one.name}" khỏi nhóm?`, "Đồng ý", () => this.run(isLead ? this.recruit.lead(one.id) : this.recruit.kick(one.id), "Chưa thực hiện được."));
+    askBox(this.ui, isLead ? "Thăng nhóm trưởng" : "Khai trừ", isLead ? `Xác nhận để "${one.name}" thăng làm nhóm trưởng?` : `Xác nhận khai trừ "${one.name}" khỏi nhóm?`, () => this.run(isLead ? this.recruit.lead(one.id) : this.recruit.kick(one.id), "Chưa thực hiện được."));
   }
   private edit(what: "goal" | "time"): void {
     this.closeSide();
     const { recruit } = this;
-    const ask = (words: string, news: Parameters<Recruit["change"]>[0]): void => askBox(this.ui, "Sửa lời mời", words, "Đồng ý", () => { this.closeSide(); this.run(recruit.change(news), "Chưa sửa được."); });
+    const ask = (words: string, news: Parameters<Recruit["change"]>[0]): void => askBox(this.ui, "Sửa lời mời", words, () => { this.closeSide(); this.run(recruit.change(news), "Chưa sửa được."); });
     const goals = goalPick([10, 71, 180, 25], [10, 101, 180, 106], () => undefined);
     const time = timePick(16, 106, 118, 52, new Date(recruit.mine!.time));
     const done = (): void => {

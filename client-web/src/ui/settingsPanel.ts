@@ -69,11 +69,11 @@ export class SettingsPanel {
     return saved;
   }
   private leave(): void {
-    askBox(this.ui, "Về màn hình đăng nhập?", "Bạn sẽ rời khỏi game và cần đăng nhập lại.", "Rời đi", () => location.reload());
+    askBox(this.ui, "Đăng nhập", "Bạn sẽ rời khỏi game và cần đăng nhập lại. Về màn hình đăng nhập?", () => location.reload());
   }
   private help(): void {
     if (this.waiting) return this.tell("Hãy đợi một chút, bạn sắp được đưa ra.");
-    askBox(this.ui, "Tự cứu", "Dùng khi bị kẹt không đi được trên bản đồ. Sau 20 giây bạn sẽ được đưa đến chỗ đi được. Không dùng được khi đang chiến đấu.", "Đồng ý", () => {
+    askBox(this.ui, "Tự cứu", "Dùng khi bị kẹt không đi được trên bản đồ. Sau 20 giây bạn sẽ được đưa đến chỗ đi được. Không dùng được khi đang chiến đấu.", () => {
       this.waiting = true;
       this.close();
       this.tell("Sau 20 giây sẽ chuyển bạn đến vị trí có thể di chuyển, vui lòng chờ.");

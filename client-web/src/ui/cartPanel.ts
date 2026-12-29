@@ -67,7 +67,7 @@ export class CartPanel {
     const total = totalOf(this.cart);
     const isBound = this.session.pay.gold === "goldBind";
     const words = `Bạn cần trả tổng cộng ${number.format(total)} ${isBound ? "K.phiếu" : "Vàng"}, xác nhận mua?${isBound ? " Mua bằng K.phiếu thì vật phẩm bị khóa và không được tính vào sự kiện mua hàng đầy xe." : ""}`;
-    askBox(this.ui, "Nhắc nhở", words, "Mua", () => { void attempt(this.session, this.tell, this.send(total), "Chưa mua được xe hàng này."); });
+    askBox(this.ui, "Nhắc nhở", words, () => { void attempt(this.session, this.tell, this.send(total), "Chưa mua được xe hàng này."); });
   }
   /** After a refusal the prices may be others: the cart shows them again. */
   private renew(): void {

@@ -50,8 +50,8 @@ export class RealmPanel {
     realm.stopped = (stop) => void this.stopped(stop);
     realm.held = (hold) => { if (this.box) this.say(this.words(HOLD_WORDS[hold] ?? 21)); };
     realm.thrown = (steps) => void this.move(steps);
-    realm.priced = (what, gold) => { if (this.box) (what === "rescue" ? askBox(ui, NAME, `Dùng ${gold} Vàng để giải trừ buff?`, "Mở khóa", () => realm.payRescue()) : askBox(ui, NAME, `Dùng ${gold} Vàng để đi ngay?`, "Nhanh", () => realm.payHurry())); };
-    realm.called = (name, id) => askBox(ui, NAME, `${name} xin bạn giúp giải trừ buff`, "Đồng ý", () => realm.answerCall(id, true), () => realm.answerCall(id, false));
+    realm.priced = (what, gold) => { if (this.box) (what === "rescue" ? askBox(ui, NAME, `Dùng ${gold} Vàng để giải trừ buff?`, () => realm.payRescue()) : askBox(ui, NAME, `Dùng ${gold} Vàng để đi ngay?`, () => realm.payHurry())); };
+    realm.called = (name, id) => askBox(ui, NAME, `${name} xin bạn giúp giải trừ buff`, () => realm.answerCall(id, true), () => realm.answerCall(id, false));
     realm.rescued = () => tell("Bạn đã được giải trừ buff");
     addEventListener("resize", () => { if (this.box) this.look(); });
     addEventListener("keydown", ({ key }) => { if (key === "Escape" && this.box && !document.querySelector(".question")) this.close(); });

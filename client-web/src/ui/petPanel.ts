@@ -180,7 +180,7 @@ export class PetPanel {
     const [looks, element] = [looksOf(pet), numberOf(pet, "element")];
     const kind = numberOf(looks, "classId");
     const lock = Object.assign(make("button", "pet-lock", mark(locked ? bound : unbound, locked ? "Đã khóa" : "Chưa khóa, nhấp chọn icon để khóa pet")), { type: "button", disabled: locked });
-    lock.addEventListener("click", () => this.ask(`Xác nhận khóa ${nameOf(pet)}?`, "Đồng ý", () => this.session.lockPet(idOf(pet))));
+    lock.addEventListener("click", () => this.ask(`Xác nhận khóa ${nameOf(pet)}?`, () => this.session.lockPet(idOf(pet))));
     const sign = (src: string | undefined, told: string): HTMLElement => (src ? mark(src, told) : make("i"));
     const marks = [sign(MARKS[`./original/petclass${kind}.webp`], kindWords(numberOf(looks, "qLevel"), kind)), lock, sign(MARKS[`./original/element${element}.webp`], elementWords(element))].map((one, index) => at(one, 7 + index * 17, 6, 16, 16));
     this.doll.replaceChildren(...marks, words(`Cấp: ${level}`, [67, 5, 64, 20], { align: "right" }), at(this.figure.view, 2, 22), this.small(this.state(pet, locked), 10, 144, 40), this.small(guard, 68, 144, 57));
@@ -208,7 +208,7 @@ export class PetPanel {
       const fight = (): Promise<unknown> => this.session.setPetState(idOf(pet), PetState.fight);
       if (reason) this.tell(reason);
       else if (locked) void fight().catch(this.failed);
-      else this.ask("Pet này sẽ bị khóa, xác nhận cho tham chiến?", "Đồng ý", fight);
+      else this.ask("Pet này sẽ bị khóa, xác nhận cho tham chiến?", fight);
     });
   }
   private tellDeeds(pet: Pet): void {
@@ -226,15 +226,15 @@ export class PetPanel {
     const [id, name] = [idOf(pet), nameOf(pet)];
     if (ringsOf(pet).size > 0) return this.tell("Pet đã có Mệnh Hồn, không thể xóa");
     const free = (second?: string): void => void attempt(this.session, this.tell, this.session.freePet(id, second).then(() => this.tell(`Mất 1 pet: [${name}]`)), "Chưa thả được pet này.");
-    askBox(this.ui, "Pet", `Xác nhận phóng sinh pet này?(${name})`, "Đồng ý", () => {
-      if ((Number(pet.growRate) || 0) > PRECIOUS) askPassword(this.ui, "Xóa pet", SECOND, "Đồng ý", free); else free();
+    askBox(this.ui, "Pet", `Xác nhận phóng sinh pet này?(${name})`, () => {
+      if ((Number(pet.growRate) || 0) > PRECIOUS) askPassword(this.ui, "Xóa pet", SECOND, free); else free();
     });
   }
   /** Questions stand in the middle of the screen, as in the original. */
-  private ask(question: string, yes: string, act: () => Promise<unknown>): void { askBox(this.ui, "Pet", question, yes, () => void act().catch(this.failed)); }
+  private ask(question: string, act: () => Promise<unknown>): void { askBox(this.ui, "Pet", question, () => void act().catch(this.failed)); }
   private askName(pet: Pet): void {
     const word = Object.assign(nameInput(LONGEST_NAME), { value: nameOf(pet) });
-    askWord(this.ui, "Đổi tên pet", "Tên mới pet:", word, "Đồng ý", (answer) => {
+    askWord(this.ui, "Đổi tên pet", "Tên mới pet:", word, (answer) => {
       const name = answer.trim();
       if (name && name !== nameOf(pet)) this.session.renamePet(idOf(pet), name).catch(this.failed);
     });

@@ -81,7 +81,7 @@ export class PetSkills {
     const cost = openingCost(pet, place)!;
     const { self } = this.session;
     if (numberOf(self, "goldBind") + numberOf(self, "gold") < cost) return this.tell(`Mở ô kỹ năng này cần ${number.format(cost)} vàng hoặc kim phiếu!`);
-    askBox(this.ui, "Mở ô kỹ năng", `Xác nhận trả ${number.format(cost)} vàng để mở ô kỹ năng này?`, "Đồng ý", () => this.run(this.session.openPetSkill(idOf(pet), place), "Chưa mở được ô này. Hãy xem lại K.phiếu và vàng."));
+    askBox(this.ui, "Mở ô kỹ năng", `Xác nhận trả ${number.format(cost)} vàng để mở ô kỹ năng này?`, () => this.run(this.session.openPetSkill(idOf(pet), place), "Chưa mở được ô này. Hãy xem lại K.phiếu và vàng."));
   }
   private owned(template: number): number {
     const { things } = this.session;
@@ -91,13 +91,13 @@ export class PetSkills {
   private async clear(pet: Pet, place: number, name: string): Promise<void> {
     if (this.owned(ERASER) < 1) return this.tell(`Xóa kỹ năng pet cần ${await this.nameOf(ERASER)} x1!`);
     if (numberOf(pet, "binded") <= 0) return this.tell("Khóa pet rồi mới xóa được kỹ năng.");
-    askBox(this.ui, "Xóa kỹ năng", `Xác nhận xóa kỹ năng ${name}?`, "Đồng ý", () => askPassword(this.ui, "Xóa kỹ năng", SECOND, "Đồng ý",
+    askBox(this.ui, "Xóa kỹ năng", `Xác nhận xóa kỹ năng ${name}?`, () => askPassword(this.ui, "Xóa kỹ năng", SECOND,
       (word) => this.run(this.session.clearPetSkill(idOf(pet), place, word), "Chưa xóa được kỹ năng này. Hãy xem lại mật khẩu cấp 2.")));
   }
   private async raise(pet: Pet, place: number, id: number, name: string): Promise<void> {
     const cost = raising(pet, (await skillFacts(id))?.level ?? 0);
     if (!cost) return this.tell(HIGHEST);
     if (this.owned(cost.item) < cost.count) return this.tell(`Thăng cấp kỹ năng này cần ${await this.nameOf(cost.item)} x ${cost.count}!`);
-    askBox(this.ui, "Thăng cấp kỹ năng", `Xác nhận thăng cấp kỹ năng ${name}?`, "Đồng ý", () => this.run(this.session.raisePetSkill(idOf(pet), place), "Chưa thăng cấp được kỹ năng này."));
+    askBox(this.ui, "Thăng cấp kỹ năng", `Xác nhận thăng cấp kỹ năng ${name}?`, () => this.run(this.session.raisePetSkill(idOf(pet), place), "Chưa thăng cấp được kỹ năng này."));
   }
 }
