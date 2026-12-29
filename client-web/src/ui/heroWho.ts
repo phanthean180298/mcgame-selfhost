@@ -41,7 +41,6 @@ const COINS: readonly (readonly [key: string, picture: number, told: string])[] 
   ["mysteryCrystal", 8, "Kết tinh thần bí\nNhân vật cấp 50 tham gia Lò Luyện Thần Bí để nhận\nDùng để tăng thuộc tính cho nhân vật và pet trong 【Luyện Hồn】"],
 ];
 const COIN_ROWS = [229, 254, 280, 305, 331, 355] as const;
-const SECOND = "Mã bảo vệ (Mặc định: 123456)";
 /** Nobody goes higher. */
 const HIGHEST = 160;
 const LOW = "Điểm kinh nghiệm không những có thể dùng để thăng cấp nhân vật mà còn có thể thăng cấp kỹ năng";
@@ -88,7 +87,7 @@ export class HeroWho {
       void levels().then((all) => {
         const cost = costOf(all, numberOf(this.session.self, "level"));
         if (!cost || numberOf(this.session.self, "expSkill") < cost) return this.tell("Chưa đủ kinh nghiệm để thăng cấp.");
-        askPassword(this.ui, "Up", SECOND, (second) => void attempt(this.session, this.tell, this.session.levelUp(second).then((done) => this.tell(done ? "Đã thăng cấp." : "Chưa thăng cấp được. Hãy xem lại mật khẩu cấp 2.")), "Chưa thăng cấp được."));
+        askPassword(this.ui, "Up", (second) => void attempt(this.session, this.tell, this.session.levelUp(second).then((done) => this.tell(done ? "Đã thăng cấp." : "Chưa thăng cấp được. Hãy xem lại mật khẩu cấp 2.")), "Chưa thăng cấp được."));
       }).catch(() => this.tell("Chưa thăng cấp được."));
     });
   }

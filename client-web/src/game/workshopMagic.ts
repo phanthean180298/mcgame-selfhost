@@ -25,8 +25,6 @@ const [TOP_RANK, FULL_RANK] = [7, 8];
 /** What one more level costs, 0 when there is none. */
 export const spiritFor = (level: number): number => SPIRIT[level + 1] ?? 0;
 export const moveCost = (level: number): number => Math.floor((SPIRIT[level] ?? 0) / 10);
-/** Dismantling gives back 40% of the points spent on levels. */
-export const refund = (level: number): number => Math.floor((SPIRIT.slice(1, level + 1).reduce((sum, one) => sum + one, 0) * 40) / 100);
 const limit = (full: number, rank: number): number => Math.floor((full * (rank + 2)) / 10);
 const amountOf = (thing: Owned, wanted: number): number => thing.bonuses.find(([prop]) => prop === wanted)?.[1] ?? 0;
 export const numbersOf = (thing: Owned): readonly [life: number, speed: number] => [amountOf(thing, LIFE), amountOf(thing, SPEED)];

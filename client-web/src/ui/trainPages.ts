@@ -139,7 +139,7 @@ const illusion: Draw = (board) => {
   });
   const sure = (): void => {
     if (!board.kind) { if (kinds.showPicker) kinds.showPicker(); else kinds.focus(); return; }
-    askBox(board.ui, "", `Sau khi ảo hóa thì pet phụ (${nameOf(cost!)}) sẽ mất, xác nhận ảo hóa?`, () => askPassword(board.ui, "Ảo Hóa", "Mã bảo vệ (Mặc định: 123456)", eat));
+    askBox(board.ui, "", `Sau khi ảo hóa thì pet phụ (${nameOf(cost!)}) sẽ mất, xác nhận ảo hóa?`, () => askPassword(board.ui, "Ảo Hóa", eat));
   };
   return [...heads(["Chính", [150, 187, 38, 18]], ["Đá MM", [202, 187, 50, 18]], ["Phụ", [270, 187, 38, 18]]),
     place, board.pillPlace("Đá MM", [212, 219], [Pill.lucky], "Trong túi không có Đá May Mắn.", ({ thing }) => train.stoneFits(thing.template, cost)),

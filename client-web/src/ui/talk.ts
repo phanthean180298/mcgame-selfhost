@@ -80,7 +80,7 @@ export class Conversation implements TalkEvents {
   private serve(talk: Talk): void {
     if (talk.type === CHEST) {
       this.close();
-      return askPassword(this.ui, "Mở kho", "Nhập mật khẩu cấp 2 để mở kho.", (word) => void this.run(() => this.session.openChest(talk.npc, word)));
+      return askPassword(this.ui, "Mở kho", (word) => void this.run(() => this.session.openChest(talk.npc, word)));
     }
     if (talk.type === BOUNTIES) { this.close(); return this.onBounties(); }
     const door = this.doors[talk.type];

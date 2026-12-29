@@ -42,7 +42,6 @@ const SMALL = 19;
 const FOLLOWING = "Khi bạn sử dụng Sách Triệu Hồi, thần thú đã khóa của bạn (phẩm chất tím hoặc cam) sẽ được triệu hồi ra và đi sau nhân vật của bạn!";
 /** Pets above this growth are given up only with the second password. */
 const PRECIOUS = 1.3;
-const SECOND = "Mã bảo vệ (Mặc định: 123456)";
 /** What the original does with a pet beside its talents, from top to bottom. */
 const DEEDS = [["Nâng", 166, 11], ["Hợp", 167, 48], ["Tẩy", 167, 82], ["Học", 166, 116], ["Ảo hóa", 167, 153], ["Tiến Hóa", 167, 189]] as const;
 const TRAINING: Readonly<Record<string, TrainPage>> = { "Nâng": "Cường Hóa", "Hợp": "Dung Hợp", "Tẩy": "Tẩy Luyện", "Học": "Kỹ Năng", "Ảo hóa": "Ảo Hóa" };
@@ -225,7 +224,7 @@ export class PetPanel {
     if (ringsOf(pet).size > 0) return this.tell("Pet đã có Mệnh Hồn, không thể xóa");
     const free = (second?: string): void => void attempt(this.session, this.tell, this.session.freePet(id, second).then(() => this.tell(`Mất 1 pet: [${name}]`)), "Chưa thả được pet này.");
     askBox(this.ui, "Pet", `Xác nhận phóng sinh pet này?(${name})`, () => {
-      if ((Number(pet.growRate) || 0) > PRECIOUS) askPassword(this.ui, "Xóa pet", SECOND, free); else free();
+      if ((Number(pet.growRate) || 0) > PRECIOUS) askPassword(this.ui, "Xóa pet", free); else free();
     });
   }
   /** Questions stand in the middle of the screen, as in the original. */

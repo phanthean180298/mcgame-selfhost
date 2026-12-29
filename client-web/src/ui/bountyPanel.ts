@@ -17,7 +17,7 @@ const FAILED = "Chưa làm được, hãy thử lại sau.";
 
 export class BountyPanel {
   private box: HTMLElement | undefined;
-  private readonly list = make("div", "well thin scroll bounty-list");
+  private readonly list = make("div", "well scroll bounty-list");
   private readonly about = make("div");
   private readonly bounties: Bounties;
   private readonly banners = BANNERS.map((banner, index) => this.flag(banner, index));

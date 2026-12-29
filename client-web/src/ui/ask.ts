@@ -37,22 +37,22 @@ export function askChoice(ui: HTMLElement, title: string, words: string, choices
   const box = alertBox(title, words, [...ways, no], away);
   standQuestion(ui, box, ways[0] ?? no);
 }
-/** Asks for the second password in the middle of the screen. */
-export const askPassword = (ui: HTMLElement, title: string, words: string, done: (word: string) => void): void => askWord(ui, title, words, secondPassword(), done);
+/** Asks for the second password in the middle of the screen, always with the same words. */
+export const askPassword = (ui: HTMLElement, title: string, done: (word: string) => void): void => askWord(ui, title, coloured("{#fd4f1a|Mã bảo vệ (Mặc định: 123456)}"), secondPassword(), done);
 /** Asks for a word or a number in the middle of the screen, as the InputPanel of the original. A number has "Tối đa" beside it. */
-export function askWord(ui: HTMLElement, title: string, words: string, word: HTMLInputElement | HTMLSelectElement, done: (word: string) => void): void {
+export function askWord(ui: HTMLElement, title: string, words: Words, word: HTMLInputElement | HTMLSelectElement, done: (word: string) => void): void {
   const away = (): void => box.remove();
   const agree = Object.assign(button("OK", "pay", () => undefined), { type: "submit" } as const);
   const isCount = word instanceof HTMLInputElement && word.type === "number";
   const field = isCount ? make("div", "count-row", word, button("Tối đa", "pay", () => { word.value = word.max; word.focus(); })) : word;
   const form = make("form", "ask", field, make("div", "row", agree, button("Hủy", "pay", away)));
-  const box = inputBox(title, away, make("p", "", words), form);
+  const box = inputBox(title, away, make("p", "", ...(typeof words === "string" ? [words] : words)), form);
   form.addEventListener("submit", (event) => { event.preventDefault(); away(); done(word.value); });
   standQuestion(ui, box, agree, word);
   if (word instanceof HTMLInputElement) word.select();
 }
 export const secondPassword = (): HTMLInputElement =>
-  Object.assign(make("input"), { type: "password", required: true, placeholder: "Mật khẩu cấp 2", ariaLabel: "Mật khẩu cấp 2", autocomplete: "off" } as const);
+  Object.assign(make("input"), { type: "password", required: true, ariaLabel: "Mật khẩu cấp 2", autocomplete: "off" } as const);
 export const countInput = (first: number, most: number): HTMLInputElement =>
   Object.assign(make("input"), { type: "number", min: "1", max: String(most), value: String(first), required: true, inputMode: "numeric", ariaLabel: "Số lượng" });
 

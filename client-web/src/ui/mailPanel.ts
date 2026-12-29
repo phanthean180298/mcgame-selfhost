@@ -101,7 +101,7 @@ export class MailPanel {
     const send = press("Gửi", [204, 345, 48.4, 23], "plain", () => {
       const [to, subject, text] = [this.receiver, this.subject, this.text].map(({ value }) => value.trim()) as [string, string, string];
       if (!to) return this.tell("Điền tên người nhận!");
-      askPassword(this.ui, "Gửi thư", `Nhập mật khẩu cấp 2 để gửi thư cho ${to}.`, (word) => this.act(this.mails.send(to, subject, text, word)));
+      askPassword(this.ui, "Gửi thư", (word) => this.act(this.mails.send(to, subject, text, word)));
     });
     this.body.replaceChildren(at(make("div", "well"), 15, 80, 250, 300), line("Người nhận", [25, 91, 56, 18]), at(this.receiver, 84, 90, 168, 19), line("Tiêu đề", [25, 116, 56, 18]), at(this.subject, 84, 116, 168, 19),
       at(this.text, 27, 143, 227, 125), lines("Thư của người chơi chỉ gửi được chữ, không kèm tiền hoặc vật phẩm.", [27, 278, 227, 40], "#c9e6ea"), send);

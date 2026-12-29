@@ -5,7 +5,7 @@ import { make } from "./dom.ts";
 import { line, lines, press } from "./exact.ts";
 import { at } from "./original.ts";
 
-const YELLOW = "#ffe600";
+const YELLOW = "#ffff00";
 const LEFTS = [22, 57, 92, 127];
 /** The buttons of the original are small pictures; ours carry their signs, the name shows under the mouse. */
 const SIGNS: Readonly<Record<number, string>> = { 1: "↻", 2: "⇅", 3: "↺", 4: "−1" };

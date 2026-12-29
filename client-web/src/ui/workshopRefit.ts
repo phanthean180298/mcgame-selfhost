@@ -86,7 +86,7 @@ export function refitWorks(bench: Bench, draw: () => void, gearPlace: GearPlace)
   const drawApart: Draw = (piece) => {
     const parts = piece ? partsOf(piece, craft) : "Hãy đặt trang bị vào ô.";
     const gives = typeof parts === "object" ? parts.needs.map(([template, count]): Owned => ({ ...sample(false, template, parts.color, count), bound: true })) : [];
-    const press = (): void => bench.askSecond("Xác nhận phân giải trang bị này? Trang bị, cấp sao và bảo thạch trên đó sẽ mất.", (second) => bench.run(async () => {
+    const press = (): void => bench.askSecond("Xác nhận phân giải trang bị này?", (second) => bench.run(async () => {
       await refit.apart(piece!.id, second);
       if (bench.owned(piece!.id)) throw new Error("Phân giải trang bị thất bại.");
       bench.tell("Phân giải trang bị thành công.");

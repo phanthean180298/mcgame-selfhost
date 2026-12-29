@@ -128,7 +128,7 @@ export class Bench {
   private get ui(): HTMLElement { return this.win.parentElement ?? document.body; }
   ask(words: string, act: () => void): void { askBox(this.ui, "", words, act); }
   /** For what cannot be undone the server wants the second password. */
-  askSecond(words: string, act: (second: string) => void): void { askPassword(this.ui, "Mật khẩu cấp 2", words, act); }
+  askSecond(words: string, act: (second: string) => void): void { askBox(this.ui, "", words, () => askPassword(this.ui, "Phân giải", act)); }
   /** The help of the original stands open above the places. */
   guide(name: GuideName, left: number, top: number, width: number, height: number): HTMLElement { return told(this.craft.guides[name], [left, top, width, height]); }
   /** What a work brought is shown beside what there was, in the Alert of the original. The server waits for the answer. */

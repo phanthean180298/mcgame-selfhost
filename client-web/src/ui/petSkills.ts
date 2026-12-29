@@ -18,7 +18,6 @@ const [ON_PAGE, STEP] = [5, 42];
 /** A skill of this level cannot go higher. */
 const TOP_LEVEL = 3;
 const PAGES = ["Kỹ năng 1", "Kỹ năng 2", "Kỹ năng 3"];
-const SECOND = "Mã bảo vệ (Mặc định: 123456)";
 const HIGHEST = "Kỹ năng này đã đạt cấp cao nhất!";
 
 /** The three levels of a skill. Those that are reached shine and tell what they do. */
@@ -91,7 +90,7 @@ export class PetSkills {
   private async clear(pet: Pet, place: number, name: string): Promise<void> {
     if (this.owned(ERASER) < 1) return this.tell(`Xóa kỹ năng pet cần ${await this.nameOf(ERASER)} x1!`);
     if (numberOf(pet, "binded") <= 0) return this.tell("Khóa pet rồi mới xóa được kỹ năng.");
-    askBox(this.ui, "Xóa kỹ năng", `Xác nhận xóa kỹ năng ${name}?`, () => askPassword(this.ui, "Xóa kỹ năng", SECOND,
+    askBox(this.ui, "Xóa kỹ năng", `Xác nhận xóa kỹ năng ${name}?`, () => askPassword(this.ui, "Xóa kỹ năng",
       (word) => this.run(this.session.clearPetSkill(idOf(pet), place, word), "Chưa xóa được kỹ năng này. Hãy xem lại mật khẩu cấp 2.")));
   }
   private async raise(pet: Pet, place: number, id: number, name: string): Promise<void> {

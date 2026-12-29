@@ -15,7 +15,6 @@
 .talent-link:hover { color: #fff; }
 .talent-board .slot.unwanted img { opacity: .4; }
 .question .talent-choice { display: grid; grid-template-columns: repeat(auto-fill, 44px); gap: 6px; max-height: 50vh; }
-.question .talent-guide { display: grid; gap: 7px; max-height: 60vh; white-space: pre-line; }
 
 .talent-window > .talent-bench { left: 15px; top: 60px; width: 235px; height: 170px; }
 .talent-bench::before { content: ""; position: absolute; left: 25px; top: 10px; width: 185px; height: 105px; background: url("/art/power/talent-bench.png") center / contain no-repeat; }

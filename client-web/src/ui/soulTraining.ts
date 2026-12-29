@@ -50,7 +50,7 @@ export class SoulTraining {
       press("Cách chơi", [365, 397, 70, 20], "plain", () => { showRules(this.ui, rules[2]); }));
   }
   private gains(title: string, step: SoulStep | undefined, left: number, none: string): readonly HTMLElement[] {
-    return [at(make("div", "well thin"), left, 225, 190, 125), line(title, [left, 235, 190, 20], { align: "center", color: YELLOW }),
+    return [at(make("div", "well"), left, 225, 190, 125), line(title, [left, 235, 190, 20], { align: "center", color: YELLOW }),
       ...(step ? step.gives.map(([prop, one], index) => line(`${this.data!.names[prop] ?? prop}+${amount.format(one)}`, [left + (index % 2 ? 97 : 8), 255 + Math.floor(index / 2) * 18, 89, 18], { size: 11, color: CYAN })) : [line(none, [left, 285, 190, 20], { align: "center" })])];
   }
   private train(): void {

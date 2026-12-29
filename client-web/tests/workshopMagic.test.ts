@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import type { Dict } from "../src/game/battle.ts";
 import type { Owned } from "../src/game/items.ts";
 import { Workshop, type Craft } from "../src/game/workshop.ts";
-import { chargeOf, lineColor, lineLeast, lockAt, MagicWorkshop, magicOf, moveCost, moveProblem, rankOf, refineProblem, refineStones, refund, resetProblem, spiritFor, topOf } from "../src/game/workshopMagic.ts";
+import { chargeOf, lineColor, lineLeast, lockAt, MagicWorkshop, magicOf, moveCost, moveProblem, rankOf, refineProblem, refineStones, resetProblem, spiritFor, topOf } from "../src/game/workshopMagic.ts";
 
 const owned = (news: Partial<Owned>): Owned => ({ id: 1, equipment: true, template: 1348, place: 2101, count: 1, color: 0, stars: 0, prefix: 0, bound: true, bonuses: [], ...news });
 const craft = { magic: { 1348: [1, -1, 1618, 46], 1431: [0, 2, 0, 0], 1418: [0, 0, 0, 0] }, charges: { 1348: [[1462, 41, 10, 100_000, 100], [1468, 41, 10, 200_000, 90]] } } as unknown as Craft;
@@ -14,7 +14,7 @@ const works = (answers: Readonly<Record<string, Dict>>) => {
 
 test("spirit points follow the table of the original", () => {
   expect([spiritFor(0), spiritFor(19), spiritFor(20)]).toEqual([400_000, 168_192_000, 0]);
-  expect([moveCost(1), moveCost(0), refund(0), refund(2)]).toEqual([40_000, 0, 0, 476_800]);
+  expect([moveCost(1), moveCost(0)]).toEqual([40_000, 0]);
 });
 test("a rank is a share of the full number", () => {
   expect([rankOf(0, 1618), rankOf(485, 1618), rankOf(486, 1618), rankOf(1456, 1618), rankOf(1600, 1618), rankOf(3236, 1618)]).toEqual([0, 1, 2, 7, 7, 8]);
