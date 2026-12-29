@@ -108,6 +108,6 @@ func (h *Handler) pushCraft(ctx *rtmp.RPCContext, charID int64, res *appmystre.M
 		return
 	}
 	if char, err := h.chars.GetByID(ctx.Context, charID); err == nil && char != nil {
-		utils.SendInitViewProp(ctx, h.stats, char)
+		utils.SendViewProp(ctx, h.stats, char)
 	}
 }

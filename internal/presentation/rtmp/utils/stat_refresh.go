@@ -1,8 +1,9 @@
 // Open-sourced by BaoLT
 
 // Shared character stat-refresh helpers. Both recompute element and maker-set
-// state and aggregate equipment bonuses; SendStatRefreshUPP emits the `onUPP`
-// event, SendInitViewProp emits the `onInitViewProp` event.
+// state and aggregate equipment bonuses, and both emit `onUPP`: no client listens
+// to `onInitViewProp`, which the original only uses as the answer of a request.
+// SendViewProp puts all shown numbers under `property`, as a change of gear does.
 package utils
 
 import (
@@ -32,7 +33,7 @@ func SendStatRefreshUPP(ctx *rtmp.RPCContext, service StatRefreshService, char *
 	_ = ctx.Connection.SendCallback("onUPP", domainchar.BuildStatRefreshUPPPayloadWithEquipment(char, bonuses))
 }
 
-func SendInitViewProp(ctx *rtmp.RPCContext, service StatRefreshService, char *domainchar.Character) {
+func SendViewProp(ctx *rtmp.RPCContext, service StatRefreshService, char *domainchar.Character) {
 	if ctx == nil || ctx.Connection == nil || char == nil {
 		return
 	}
@@ -42,5 +43,5 @@ func SendInitViewProp(ctx *rtmp.RPCContext, service StatRefreshService, char *do
 		service.ApplyCharacterMakerSetState(ctx.Context, char)
 		bonuses = service.AggregateEquipmentStats(ctx.Context, char.ID)
 	}
-	_ = ctx.Connection.SendCallback("onInitViewProp", domainchar.BuildViewPropertiesWithEquipment(char, bonuses))
+	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"property": domainchar.BuildViewPropertiesWithEquipment(char, bonuses)})
 }

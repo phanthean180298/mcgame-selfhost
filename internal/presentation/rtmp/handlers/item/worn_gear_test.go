@@ -49,8 +49,8 @@ func TestWornGearIsSublimedWhereItIs(t *testing.T) {
 		}
 	}
 	gear := c.item(gearTestID)
-	if !gear.IsEquipped() || c.item(wornTestDust).StackCount != 995 || sent.methods["onInitViewProp"] != 5 {
-		t.Fatalf("place %v, dust %d, stats sent %d times", gear.SlotType, c.item(wornTestDust).StackCount, sent.methods["onInitViewProp"])
+	if !gear.IsEquipped() || c.item(wornTestDust).StackCount != 995 || sent.methods["onUPP.property"] != 5 {
+		t.Fatalf("place %v, dust %d, stats sent %d times", gear.SlotType, c.item(wornTestDust).StackCount, sent.methods["onUPP.property"])
 	}
 	if _, err := c.handler.itemService.UnequipItem(c.ctx.Context, 1, domainitem.EquipSlot(0)); err != nil {
 		t.Fatal(err)

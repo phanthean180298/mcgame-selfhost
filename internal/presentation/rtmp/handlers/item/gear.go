@@ -163,7 +163,7 @@ func (h *Handler) refreshWornGear(ctx *rtmp.RPCContext, characterID int64) *char
 	h.syncHPMPAfterEquipChange(ctx.Context, ctx.Connection, char)
 	h.sendCharacterElementUpdate(ctx, char)
 	_ = ctx.Connection.SendCallback("onEquipActiveList", h.itemService.BuildEquipActiveList(ctx.Context, characterID))
-	_ = ctx.Connection.SendCallback("onInitViewProp", h.getCharacterViewProps(ctx.Context, char))
+	h.sendStatUpdate(ctx, char)
 	return char
 }
 

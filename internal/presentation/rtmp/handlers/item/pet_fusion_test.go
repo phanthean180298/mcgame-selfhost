@@ -23,8 +23,13 @@ type callbackRecorder struct {
 	methods map[string]int
 }
 
-func (r callbackRecorder) WriteCommand(_ context.Context, method string, _ []interface{}) error {
+func (r callbackRecorder) WriteCommand(_ context.Context, method string, args []interface{}) error {
 	r.methods[method]++
+	for _, arg := range args {
+		if values, ok := arg.(map[string]interface{}); ok && values["property"] != nil {
+			r.methods[method+".property"]++
+		}
+	}
 	return nil
 }
 

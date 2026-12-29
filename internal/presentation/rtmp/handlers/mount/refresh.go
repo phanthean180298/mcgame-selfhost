@@ -39,5 +39,5 @@ func (h *Handler) refreshStats(ctx *rtmp.RPCContext, charID int64) {
 		h.logger.Warn("stats not refreshed", zap.Int64("character_id", charID), zap.Error(err))
 		return
 	}
-	utils.SendInitViewProp(ctx, h.stats, char)
+	utils.SendViewProp(ctx, h.stats, char)
 }

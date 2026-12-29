@@ -101,5 +101,5 @@ func (h *Handler) refreshDecoStats(ctx *rtmp.RPCContext, charID int64) {
 		h.logger.Warn("stats not refreshed after a decoration change", zap.Int64("character_id", charID), zap.Error(err))
 		return
 	}
-	utils.SendInitViewProp(ctx, stats, char)
+	utils.SendViewProp(ctx, stats, char)
 }

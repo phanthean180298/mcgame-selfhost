@@ -45,6 +45,7 @@ Thăng cấp cánh (Linh Vũ, đổi hình dạng): server cũng chưa có `newW
 - Đồ đang mặc và đồ pet đang đeo làm được mọi việc ngay tại chỗ (Phan yêu cầu 29/12; ô của bản gốc chỉ nhận đồ kéo từ túi). `isAtHand` trong `src/game/workshop.ts` chọn đồ, túi bên phải xếp chúng lên đầu với chữ "Mặc".
 - Ngoại lệ: phân giải trang bị (mất hẳn món đồ) và cánh phụ khi dung hợp vẫn phải nằm trong túi.
 - Sau mỗi việc server gọi `refreshWearer` (`handlers/item/gear.go`): chỉ số người hoặc pet được tính lại từ đầu từ các món đang mặc, không cộng dồn. Kiểm tra: `worn_gear_test.go`.
+- Chỉ số mới gửi bằng `onUPP` với khóa `property`. `onInitViewProp` không client nào nghe (bản gốc chỉ dùng tên này cho câu trả lời của một lệnh hỏi), nên trước 29/12 rèn đồ đang mặc, danh hiệu, ấn, thú cưỡi, thức tỉnh... xong bảng không đổi cho đến khi mặc lại đồ.
 - Thăng cấp đồ đang mặc, đồ pet, hoặc dung hợp cánh đang mặc bị từ chối trước khi thu phí nếu người hay pet chưa mặc được món mới.
 
 - Giá thần tu, giới hạn vòng và màu dòng tẩy luyện trong `src/game/workshopMagic.ts` chép từ `internal/domain/magicweapon` và `internal/application/magicweapon`; bảng Pha Lê lấy từ `TBL_ARTIFACT`.
@@ -68,3 +69,11 @@ Test nhỏ `tests/workshop.test.ts`, `tests/workshopPet.test.ts`, `tests/worksho
 Where only one kind of thing will do, it lies in its place by itself: `readyOf` takes the lowest level that will do, and of that the locked pile. This covers the diamond for holes, the materials of a recipe (`fill` when it is chosen, and again after making), the materials of a dish or medicine that is known, and in the training window the pills for "Phục Sinh" (1870) and "Tẩy Điểm" (1526).
 
 Left to the player, because the choice changes the result: gems for the holes, what to mix or grow, the star pill of a pet, the pill for aptitudes, skill books, and blessings or lucky stones that are optional.
+
+## Tỉ lệ thành công (rà 29/12)
+
+- Luyện pet: tỉ lệ luôn hiện ở Cường Hóa, Dung Hợp, Ảo Hóa; kết quả báo bằng dòng thông báo, không đè lên tỉ lệ. Buff 3262 dùng bảng sao tốt hơn.
+- VIP (`TBL_PM_RIGHT`): ghép nguyên liệu cấp 6 và cánh tím cộng 1 đến 6 điểm từ VIP 4; dung hợp pet tím cộng từ VIP 3.
+- Hồn Khí: buff 3264 cộng 10 điểm (`deco_luck.go`), client hiện "+10%" cạnh tỉ lệ như bản gốc.
+- Bản gốc không hiện tỉ lệ ở: thú cưỡi (chỉ có điểm may mắn), tinh linh, Tụ Linh Bảo Thạch, tiến hóa pet. Giữ như vậy.
+- Chưa có trong client mới: Thức Tỉnh (`AwakenPanel`) và trang Vũ Hóa của `PetEvolutionPanel`; cả hai có dòng tỉ lệ ở bản gốc.
