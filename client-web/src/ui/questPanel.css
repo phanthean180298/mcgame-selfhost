@@ -1,28 +1,15 @@
-.window { display: flex; flex-direction: column; width: min(660px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
-.window > header { flex: none; }
-#ui > .window { position: absolute; z-index: 1; inset: 0; height: fit-content; margin: auto; }
-.quest-body { display: flex; gap: 10px; min-height: 0; height: 400px; max-height: calc(100dvh - 100px); }
-.quest-list { flex: none; width: 220px; display: grid; align-content: start; gap: 5px; overflow: auto; }
-.quest-line { display: flex; align-items: center; gap: 8px; min-height: var(--touch); padding: 5px 10px; border: 1.5px solid var(--slot-rim); border-radius: var(--r-box); background: var(--well); color: var(--words); font: inherit; line-height: 1.25; text-align: left; cursor: pointer; }
-.quest-line:hover { border-color: var(--panel-rim); }
-.quest-line[aria-current="true"] { border-color: var(--words-title); color: var(--words-title); }
-.quest-line b { width: 12px; color: var(--words-soft); font-size: 20px; font-weight: 900; line-height: 1; text-align: center; }
-.quest-line[data-state="103"] b { font-size: 15px; transform: translateY(-3px); }
-.quest-line[data-state="104"] b { color: var(--words-title); }
-.quest-about { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
-.quest-words { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: auto; }
-.quest-words > * { flex: none; }
-.quest-words > p { white-space: pre-line; }
-.quest-about h3 { margin: 0; color: var(--words-soft); font-size: var(--t-small); }
-.quest-words > h3 { color: var(--words-title); font-size: 17px; }
-.quest-npc { color: var(--words-soft); }
-.quest-about .thing { display: flex; align-items: center; gap: 8px; }
-.quest-about .full { color: var(--good); }
-.quest-about .row { flex: none; display: flex; justify-content: center; gap: var(--gap); }
-@media (max-width: 560px) {
-  .quest-body { flex-direction: column; height: calc(100dvh - 180px); }
-  .quest-list { width: auto; max-height: 34%; }
-}
-#ui:has(> .battle-bar, > .quit-watch) > .window:not(.in-fight) { display: none; }
-/* Notices stay readable while a window is open. */
-#ui > .notice { position: relative; pointer-events: none; }
+/* The quest window. Every size is a dot of the original; what is told about a quest looks as in the talk with an NPC (talk.css). */
+.quests .thin, .quest-tree { border: 1px solid #9ad4dc; border-radius: 3px; }
+.quests .asks { font-size: 12px; line-height: 18px; white-space: nowrap; }
+.quest-tree { display: flex; flex-direction: column; padding: 1px; }
+.quest-tree .twig { display: flex; flex: none; align-items: center; gap: 3px; height: 22px; padding: 0 3px 0 16px; border: 0; background: none; color: #fff; font: 700 12px/1 "Nunito", sans-serif; text-align: left; white-space: nowrap; cursor: pointer; }
+.quest-tree .twig span { overflow: hidden; line-height: 18px; text-overflow: ellipsis; }
+.quest-tree .branch { padding-left: 4px; }
+.quest-tree .branch::before { content: ""; flex: none; width: 0; height: 0; margin: 0 4px 0 3px; border: solid transparent; border-width: 4px 0 4px 6px; border-left-color: #9ad4dc; }
+.quest-tree .branch[aria-expanded="true"]::before { rotate: 90deg; }
+.quest-tree .twig:hover, .quest-tree .twig:focus-visible { background: rgb(95 208 207 / 0.28); outline: 0; }
+.quest-tree .twig[aria-current="true"] { background: rgb(95 208 207 / 0.45); }
+.quest-round .scroll { font-size: 12px; font-weight: 600; line-height: 1.35; white-space: pre-line; overflow-wrap: anywhere; }
+.quest-round p { margin: 0 0 4px; }
+/* A long name stays clear of the tick beside it. */
+.quests .followed .about h3 { padding-right: 84px; }

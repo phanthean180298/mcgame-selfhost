@@ -9,10 +9,11 @@ import sheetPicture from "./icons.webp";
 export type IconName = keyof typeof sheet.icons;
 const worded: ReadonlySet<string> = new Set(sheet.worded);
 
-export type ButtonKind = "plain" | "main" | "pay";
+/** plain: large and teal; main: large and gold; pay, blue and green: the small ones of the original. */
+export type ButtonKind = "plain" | "main" | "pay" | "blue" | "green";
 export type Quality = "common" | "green" | "blue" | "purple" | "orange" | "red";
 export interface Item { readonly name: string; readonly picture: string; readonly quality: Quality; /** The rim of its place, when that is not the colour of the name. */ readonly rim?: Quality; readonly count: number; readonly tip?: Tell; /** How Shift and a press name it in the chat. */ readonly link?: ChatLink }
-export interface Tab { readonly name: string; readonly body: HTMLElement; readonly shown?: () => void }
+export interface Tab { readonly name: string; readonly body: HTMLElement; readonly shown?: () => void; /** Tells why the page may not open now, and true keeps it shut. */ readonly refuses?: () => boolean }
 
 export function button(words: string, kind: ButtonKind, press: () => void): HTMLButtonElement {
   const element = make("button", kind === "plain" ? "btn" : `btn ${kind}`, words);
@@ -47,6 +48,7 @@ export function tabs(list: readonly Tab[]): DocumentFragment {
     return head;
   });
   const show = (chosen: number): void => {
+    if (list[chosen]!.refuses?.()) return;
     list.forEach(({ body }, index) => {
       body.hidden = index !== chosen;
       heads[index]!.ariaSelected = String(index === chosen);

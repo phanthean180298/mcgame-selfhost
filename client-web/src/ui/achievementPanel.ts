@@ -106,7 +106,7 @@ export class AchievementPanel {
       take.title = deed.prize;
       head.append(take);
     }
-    const row = make("div", `deed${isDone ? " done" : ""}`, head);
+    const row = make("div", `feat${isDone ? " done" : ""}`, head);
     row.title = deed.prize;
     if (isOpen) row.append(this.detail(deed));
     return row;

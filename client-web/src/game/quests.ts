@@ -6,7 +6,7 @@ import { plain, QuestState } from "./talk.ts";
 export const Step = { kill: 1, collect: 2, pet: 8 } as const;
 export interface QuestStep { readonly kind: number; readonly target: number; readonly done: number; readonly need: number }
 export interface Spot { readonly map: number; readonly x: number; readonly y: number }
-export interface Progress { readonly id: number; readonly name: string; readonly state: number; readonly npc: number; readonly npcName: string; readonly steps: readonly QuestStep[]; readonly spot: Spot | undefined; readonly color?: number }
+export interface Progress { readonly id: number; readonly name: string; readonly state: number; readonly npc: number; readonly npcName: string; readonly steps: readonly QuestStep[]; readonly spot: Spot | undefined; readonly color?: number; /** When it was taken, in seconds. */ readonly since?: number; /** How often it was done before. */ readonly times?: number }
 
 /** One way out of a map. A few lead through an NPC instead of a gate. */
 export type Way = readonly [id: number, to: number, x: number, y: number, npc: 0 | 1];
@@ -19,6 +19,7 @@ export function progressOf(value: Value): Progress {
   const npc = Number(data.finishNpc ?? 0);
   return {
     id: Number(about.qid), name: plain(data.name), state: Number(about.state ?? QuestState.taken), npc, npcName: plain(about.fName), ...(Number(about.c) > 0 ? { color: Number(about.c) } : {}),
+    ...(Number(about.takeDate) > 0 ? { since: Number(about.takeDate) } : {}), ...(about.clsData === undefined ? {} : { times: Number(dict(about.clsData).num ?? 0) }),
     steps: listOf(about.objectives).map(dict).map(({ type, target, current, required }) => ({ kind: Number(type), target: Number(target), done: Math.min(Number(current), Number(required)), need: Number(required) })),
     /** Without an NPC the server fills in a place that means nothing. */
     spot: about.fName === undefined ? undefined : { map: Number(pos.map), x: Number(pos.x), y: Number(pos.y) },

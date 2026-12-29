@@ -1,9 +1,8 @@
 .pets-box { --slot-size: 34px; }
-.pet-doll small { font-size: 11px; line-height: 18px; text-align: right; }
 .pet-doll > strong { position: absolute; inset: 40px 6px auto; text-align: center; }
 .pet-list { overflow: auto; padding: 4px 3px; scrollbar-width: thin; }
 .upright .pet-list { display: grid; grid: repeat(5, 18px) / auto-flow 1fr; align-content: start; }
-.pet-line { display: flex; align-items: center; gap: 4px; width: 100%; height: 18.5px; padding: 0 3px; border: 0; background: none; color: #fff; font: 700 11.5px/1 "Nunito", sans-serif; text-align: left; text-shadow: 0 1px 2px #000; cursor: pointer; }
+.pet-line { display: flex; align-items: center; gap: 4px; width: 100%; height: 18.5px; padding: 0 3px; border: 0; background: none; color: #fff; font: 700 12px/1 "Nunito", sans-serif; text-align: left; text-shadow: 0 1px 2px #000; cursor: pointer; }
 .pet-line:hover { background: rgb(255 255 255 / 0.12); }
 .pet-line[aria-current="true"] { background: #ffc83d; }
 .pet-line[data-growth="1"] { color: var(--q-green); }
@@ -12,22 +11,18 @@
 .pet-line[data-growth="4"] { color: var(--q-orange); }
 .pet-line b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pet-line .mark { flex: none; width: 16px; height: 16px; }
-.pet-kinds { padding: 0 4px; border: 0 solid transparent; border-image: url("./original/teal.webp") 18 18 14 18 fill / 9px 9px 7px; background: none; color: #fff3c4; font: 800 11px/1 "Nunito", sans-serif; cursor: pointer; }
-.pet-kinds option { background: #123a52; color: #fff; }
-.pets-box > .tick { font-size: 10px; color: #7fe3ea; }
+.pets-box > .tick { gap: 3px; font-size: 10px; color: #1deefb; }
 .pet-count { justify-content: center !important; }
+.pets-box .pager { gap: 5px; }
 .pets-box .pager button { width: 34px; }
+.pet-lock { padding: 0; border: 0; background: none; cursor: pointer; }
+.pet-lock .mark { display: block; width: 16px; height: 16px; }
+.pet-lock:disabled { cursor: default; }
 .pet-page { inset: 0; position: absolute; }
 .pet-page[hidden] { display: none; }
-.original .btn.deed { padding: 0; font-size: 11.5px; }
-.pet-page > .details { gap: 5px 6px; }
-.pet-talents text { fill: #fff; stroke: #2b1030; stroke-width: 2.2px; paint-order: stroke; font: 800 10.5px "Nunito", sans-serif; text-anchor: middle; }
-.original .growth.field { display: grid; grid-template-columns: 38px 34px 1fr; }
-.growth i { color: #ff7a6b; font-style: normal; }
-.growth em { color: #fff; font-style: normal; }
-.pet-learning .plate { display: flex; align-items: center; gap: 7px; padding: 0 5px; color: #fff; font: 700 11.5px/1.15 "Nunito", sans-serif; text-align: left; }
-.pet-learning .plate.empty { color: #9cc4cb; }
-.original .pet-learning .tabs.side button { height: 68px; font-size: 13px; }
-.pet-gear .slot span, .worn-at .slot span { display: grid; place-items: center; height: 100%; color: #b7dbe0; font: 700 9px/1.05 "Nunito", sans-serif; }
+.pet-talents text { stroke: #1c0d20; stroke-width: 2.4px; paint-order: stroke; font: 800 12px "Nunito", sans-serif; }
+.original .pet-learning .tabs.side button { width: 16px; height: 66px; padding: 0; font-size: 12px; }
+.pet-gear .slot span, .worn-at .slot span { display: grid; place-items: center; height: 100%; color: #fff; white-space: pre-line; font: 700 9.5px/1.1 "Nunito", sans-serif; }
 .choices-of { display: grid; gap: 10px; }
-.pet-learning .plate .slot { flex: none; width: 32px; height: 32px; }
+.pet-learning .skill-name { font: 700 10.5px/1.1 "Nunito", sans-serif; text-shadow: 0 1px 2px #06222e; }
+.pet-learning .skill-level { cursor: help; }

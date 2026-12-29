@@ -29,6 +29,8 @@
 .offer .red { color: #ff0000; }
 .offer .person { color: #fc0; }
 .offer .map { color: #3f6; }
+.offer .leads { padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.offer .leads:hover, .offer .leads:focus-visible { text-decoration: underline; outline: 0; }
 .offer .sum { display: flex; align-items: center; gap: 3px; font-size: 11px; font-variant-numeric: tabular-nums; }
 .offer .sum .coin { width: 16px; height: 16px; }
 .coin.exp { background-image: url("./original/exp.webp"); }

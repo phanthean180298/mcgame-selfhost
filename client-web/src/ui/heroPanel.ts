@@ -1,21 +1,26 @@
 /** The character window in the places of the original: what is worn, the numbers it gives, and the points still to give out. */
 import "./heroPanel.css";
-import { CLASSES, costOf, numberOf } from "../game/hero.ts";
+import { numberOf } from "../game/hero.ts";
+import { LEAST_LEVEL } from "../game/stars.ts";
 import { isWithin, lying, Places } from "../game/items.ts";
+import { isArtifact } from "../game/repair.ts";
 import type { Session } from "../game/session.ts";
 import { TitlePanel } from "./titlePanel.ts";
 import { DecoratePanel } from "./decoratePanel.ts";
 import { WardrobePanel } from "./wardrobePanel.ts";
-import { portraitOf } from "../world/look.ts";
-import { levels, number, titleTable } from "./data.ts";
 import { bodyShape } from "./bodyShape.ts";
 import { make, wordsOf } from "./dom.ts";
 import { dragged, pressed, takesDrops } from "./carry.ts";
-import { button, slot, tabs } from "./frame.ts";
+import { slot, tabs } from "./frame.ts";
 import { isOn } from "../game/options.ts";
-import { attempt, secondPassword } from "./ask.ts";
+import { ArtifactRepair } from "./artifactRepair.ts";
+import { attempt } from "./ask.ts";
+import { HERO_DETAILS } from "./detailRows.ts";
+import { line as exactLine, press, tabsAt } from "./exact.ts";
+import { HeroWho } from "./heroWho.ts";
+import { hint } from "./hover.ts";
 import { MountPanel } from "./mountPanel.ts";
-import { at, dropWindow, originalWindow, showWindow, tick, tipOf } from "./original.ts";
+import { at, dropWindow, originalWindow, showWindow, tick } from "./original.ts";
 import { details, fightNumbers, line, nowAndMost, Points, type PointPlaces } from "./points.ts";
 import { see, type Seen } from "./itemView.ts";
 import { setWords } from "./setWords.ts";
@@ -24,41 +29,49 @@ import { StarPage } from "./starPage.ts";
 type Spot = readonly [place: number, name: string, x: number, y: number];
 const SIZE = { width: 315, height: 460 };
 const WORN: readonly Spot[] = [
-  [1, "Mũ", 11, 10], [4, "Áo", 11, 46], [2, "Đai", 11, 82], [5, "Quần", 11, 119], [6, "Trang sức", 11, 155],
-  [21, "Thời trang", 57, 83], [3, "Vũ khí", 57, 119], [14, "Phi hành", 57, 155],
-  [22, "Cánh", 187, 83], [7, "Hộ thủ", 187, 119], [13, "Găng thu thập", 187, 155],
-  [8, "Dây chuyền", 232, 10], [10, "Hộ vai", 232, 46], [9, "Nhẫn", 232, 82], [12, "Giày", 232, 119], [11, "Trang sức", 232, 155],
+  [1, "Mũ", 11, 10], [4, "Áo", 11, 46], [2, "Đai", 11, 82], [5, "Quần", 11, 120], [6, "Trang\nsức", 11, 156],
+  [21, "Thời\ntrang", 57, 83], [3, "Vũ\nkhí", 57, 119], [14, "Phi\nhành", 57, 156],
+  [22, "Cánh", 187, 82], [7, "Hộ\nthủ", 187, 119], [13, "Găng\nthu thập", 187, 156],
+  [8, "Dây\nchuyền", 232, 10], [10, "Hộ\nvai", 232, 46], [9, "Nhẫn", 232, 82], [12, "Giày", 232, 119], [11, "Trang\nsức", 232, 155],
 ];
-const ARTIFACTS: readonly Spot[] = [[15, "TK chính", 126, 84], [16, "TK phụ", 80, 22], [17, "TK phụ", 170, 22], [18, "TK phụ", 197, 107], [19, "TK phụ", 126, 153], [20, "TK phụ", 59, 107]];
+const ARTIFACTS: readonly Spot[] = [[15, "TK chính", 126, 84], [16, "TK phụ", 80, 22], [17, "TK phụ", 170, 22], [18, "TK phụ", 197, 107], [19, "TK phụ", 126, 157], [20, "TK phụ", 59, 107]];
 /** The numbers stand below the worn things, outside of the well. */
-const [LEFT, TOP] = [23, 245];
+const [LEFT, TOP] = [15, 241];
 const RIGHT_ROWS = [8, 30, 52, 73, 95, 117, 139, 160].map((y) => TOP + y);
 /** What everybody sees of the clothes and the wings, with the small boxes beside their places. */
-const HIDDEN = [["dressHide", "Ẩn thời trang", 90], ["wingHide", "Ẩn cánh", 174]] as const;
-const POINT_PLACES: PointPlaces = { name: LEFT, value: [LEFT + 37, 60], more: LEFT + 99, add: LEFT + 101, less: LEFT + 124, rows: [51, 73, 95, 117, 139, 160].map((y) => TOP + y), ten: [LEFT + 75, TOP + 160], give: [LEFT + 111, TOP + 160] };
-/** What is won in the events, below the name in the original. */
-const COINS: readonly (readonly [key: string, name: string])[] = [["btPnt", "Giác đấu"], ["dogM", "HC giác đấu"], ["cbM", "HC Achilles"], ["paPnt", "Đấu pet"], ["soulPnt", "Pha lê"], ["threePvpPnt", "HC dũng sĩ"], ["stoneSealPoint", "Bụi ấn thạch"], ["elementPnt", "Nguyên tố"], ["pvePoint", "Anh linh"], ["wisdonCrystal", "Trí thạch"], ["npPnt", "Tự nhiên"], ["mysteryCrystal", "Thần bí"]];
+const HIDDEN = [["dressHide", "Chọn ẩn bộ thời trang", 90], ["wingHide", "Chọn ẩn cánh", 174]] as const;
+const POINT_PLACES: PointPlaces = { name: LEFT, value: [LEFT + 37, 60], more: [LEFT + 72, 28], inField: false, add: LEFT + 101, less: LEFT + 124, rows: [51, 73, 95, 117, 139, 160].map((y) => TOP + y), ten: [LEFT + 71, TOP + 160], give: [LEFT + 104, TOP + 159] };
+/** The tabs, and the window with the rare numbers that folds out at the right side. */
+const TABS = [45, 45, 45, 45, 45];
+const DETAIL_SIZE = { width: 300, height: 380 };
+const ROW_STEP = 21;
+const ARTIFACT_LEVEL = 50;
 
 export class HeroPanel {
   private box: HTMLElement | undefined;
   private readonly worn = make("div", "hero-page worn-at");
   private readonly artifacts = make("div", "hero-page worn-at");
-  private readonly who = make("div", "hero-page");
+  private readonly who: HeroWho;
+  private more: HTMLElement | undefined;
   private readonly numbers = make("div");
   private readonly sets = make("div");
+  private readonly divine = make("div");
   private readonly shape = make("div");
   private readonly points: Points;
   private readonly stars: StarPage;
   private readonly titles: TitlePanel;
+  private readonly repair: ArtifactRepair;
   private readonly wardrobe: WardrobePanel;
   private readonly decorate: DecoratePanel;
   private readonly mounts: MountPanel;
   private turn = 0;
-  private readonly drawSelf = (): void => { this.tellWho(); this.tellNumbers(); };
+  private readonly drawSelf = (): void => { this.who.draw(); this.tellNumbers(); this.tellMore(); };
   private readonly drawThings = (): void => { void this.tellWorn().catch((error: unknown) => this.tell(wordsOf(error))); };
 
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly portrait: string, private readonly tell: (words: string) => void) {
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
     this.titles = new TitlePanel(session, ui, tell);
+    this.repair = new ArtifactRepair(session, tell);
+    this.who = new HeroWho(session, ui, tell, () => this.titles.toggle());
     this.wardrobe = new WardrobePanel(session, ui, tell);
     this.decorate = new DecoratePanel(session, ui, tell);
     this.mounts = new MountPanel(session, ui, tell);
@@ -70,27 +83,24 @@ export class HeroPanel {
     if (this.box) return this.close();
     const numbers = make("div", "", this.numbers, this.points.box);
     const shown = (visible: boolean) => (): void => { numbers.hidden = !visible; };
-    const pages = [{ name: "Tr.bị", body: this.worn, shown: shown(true) }, { name: "Th.khí", body: this.artifacts, shown: shown(true) }, { name: "Tinh Cung", body: this.stars.view, shown: () => { numbers.hidden = true; this.stars.open(); } }, { name: "T.tính", body: this.who, shown: shown(false) }];
+    const pages = [{ name: "Tr.bị", body: this.worn, shown: shown(true) }, { name: "Th.khí", body: this.artifacts, shown: shown(true), refuses: this.below(ARTIFACT_LEVEL, "Cần đạt cấp 50 mới có thể trang bị thần khí") }, { name: "Tinh Cung", body: this.stars.view, refuses: this.below(LEAST_LEVEL, "Cấp 80 trở lên mới kích hoạt được hệ thống Tinh Cung"), shown: () => { numbers.hidden = true; this.stars.open(); } }, { name: "T.tính", body: this.who.view, shown: shown(false) }];
     const heads = tabs(pages).firstElementChild as HTMLElement;
     /** As in the original, the last tab opens a window of its own. */
-    const ride = make("button", "word", "Thú cưỡi");
+    const ride = make("button", "word", "Thú Cưỡi");
     ride.type = "button";
     ride.addEventListener("click", () => this.mounts.toggle());
     heads.append(ride);
-    for (const head of heads.children) (head as HTMLElement).style.width = "47px";
-    const row = button(this.session.inFront ? "Trước" : "Sau", "plain", () => {
+    const row = make("button", "battle-place", this.session.inFront ? "Trước" : "Sau");
+    row.type = "button";
+    row.addEventListener("click", () => {
       const front = !this.session.inFront;
       row.disabled = true;
       void attempt(this.session, this.tell, this.session.standInFront(front), "Chưa đổi được hàng đứng.").finally(() => { row.disabled = false; row.textContent = this.session.inFront ? "Trước" : "Sau"; });
     });
-    row.classList.add("small");
-    row.title = "Đứng hàng trước hoặc hàng sau khi đấu";
-    const fold = make("button", "fold", "▸");
-    Object.assign(fold, { type: "button", title: "Chỉ số chi tiết", ariaLabel: "Chỉ số chi tiết" });
-    this.box = originalWindow("Nhân vật", SIZE, () => this.close(), at(heads, 20, 38), at(row, 257, 39, 42), at(make("div", "well", ...pages.map(({ body }) => body)), 15, 60, 285, 386), numbers, at(fold, 301, 184, undefined, 120));
+    const fold = Object.assign(make("button", "fold"), { type: "button", ariaLabel: "Chi tiết" });
+    fold.addEventListener("click", () => this.toggleMore());
+    this.box = originalWindow("Nhân vật", SIZE, () => this.close(), tabsAt(heads, 24, 40, TABS), hint(at(row, 260, 38, 40, 19), "Nút đổi vị trí chiến đấu"), at(make("div", "well", ...pages.map(({ body }) => body)), 15, 59, 285, 385), numbers, at(fold, 303, 147, 12, 155));
     this.box.classList.add("person");
-    const { box } = this;
-    fold.addEventListener("click", () => this.explain(box.querySelector(".tip .details") ? undefined : make("section", "", make("h3", "", "Chỉ số chi tiết"), details(this.session.self))));
     this.points.reset(this.session.self);
     this.session.selfChanged.add(this.drawSelf);
     this.session.thingsChanged.add(this.drawThings);
@@ -105,80 +115,61 @@ export class HeroPanel {
     this.session.selfChanged.delete(this.drawSelf);
     this.session.thingsChanged.delete(this.drawThings);
     this.session.settingsChanged.delete(this.drawThings);
+    dropWindow(this.more);
     dropWindow(this.box);
+    this.more = undefined;
     this.box = undefined;
   }
-  private explain(words: HTMLElement | undefined, chosen?: Element | null): void {
-    if (this.box) tipOf(this.box, words, chosen, () => this.explain(undefined));
+  private below(least: number, words: string): () => boolean {
+    return () => {
+      if (numberOf(this.session.self, "level") >= least) return false;
+      this.tell(words);
+      return true;
+    };
   }
-
+  /** "Chi tiết" stands beside this window and goes away with it. */
+  private toggleMore(): void {
+    this.box?.querySelector(".fold")?.setAttribute("aria-expanded", String(!this.more));
+    if (this.more) { dropWindow(this.more); this.more = undefined; return; }
+    this.more = originalWindow("Chi tiết", DETAIL_SIZE, () => this.toggleMore());
+    this.tellMore();
+    showWindow(this.ui, this.more, this.box);
+  }
+  private tellMore(): void {
+    if (!this.more) return;
+    this.more.querySelector(".details")?.remove();
+    this.more.append(at(details(this.session.self, HERO_DETAILS, ROW_STEP), 14, 38, 272, 332));
+  }
   private tellNumbers(): void {
     const { self } = this.session;
     this.numbers.replaceChildren(...line("HP", nowAndMost(self, "currentHp", "finalHp"), [LEFT, TOP + 8], [LEFT + 37, 104]), ...line("MP", nowAndMost(self, "currentMp", "finalMp"), [LEFT, TOP + 30], [LEFT + 37, 104]),
-      ...fightNumbers(self, LEFT + 158, RIGHT_ROWS, [LEFT + 222, 46], true));
+      ...fightNumbers(self, LEFT + 150, RIGHT_ROWS, [LEFT + 218, 39], 10));
+    this.divine.replaceChildren(exactLine(`Thần tu: ${numberOf(self, "spirituality")}`, [17, 172, 103, 18], { color: "#36ccd5" }));
     this.shape.replaceChildren(bodyShape(self, 100, 16));
     this.sets.replaceChildren(...setWords(self, [46, 13], [163, 13]));
     this.points.draw(self);
   }
-  private tellWho(): void {
-    const { self } = this.session;
-    const level = numberOf(self, "level");
-    const count = (key: string): string => number.format(numberOf(self, key));
-    const both = (key: string, most: string): string => `${count(key)}/${count(most)}`;
-    const face = at(Object.assign(make("img", "hero-face"), { src: portraitOf(this.portrait) ?? "", alt: "" }), 10, 10, 104, 104);
-    const exp = at(make("p", "soft"), 10, 122, 104);
-    const up = button("Up", "plain", () => this.askSecond());
-    up.classList.add("small");
-    up.ariaLabel = "Thăng cấp";
-    up.hidden = true;
-    const change = button("D.hiệu", "plain", () => this.titles.toggle());
-    change.classList.add("small");
-    const title = line("", "", [125, 76], [169, 105])[1]!;
-    const rows: readonly (readonly [string, string])[] = [["Tên", String(self.name ?? "")], ["Nghề", CLASSES[numberOf(self, "classId")] ?? ""], ["Cấp", String(level)], ["", ""], ["C.tích", count("expBattle")], ["PK", count("pk")],
-      ["N.khí", count("pop")], ["D.tiếng", count("chival")], ["N.lượng", both("actpoint", "maxActpoint")], ["Sức lực", both("vigor", "maxVigor")]];
-    this.who.replaceChildren(face, exp, ...rows.flatMap(([name, words], index) => name === "" ? [title] : line(name, words, [125, 10 + index * 22], [169, name === "Cấp" ? 50 : 105])), at(up, 224, 53, 40, 19), at(change, 122, 75, 44, 19),
-      ...COINS.flatMap(([key, name], index) => line(name, count(key), [index < 6 ? 10 : 146, 238 + (index % 6) * 23], [index < 6 ? 77 : 213, 60])));
-    titleTable().then((all) => { title.textContent = all[numberOf(self, "t")]?.name ?? ""; }).catch((error: unknown) => console.warn("The titles could not be read.", error));
-    levels().then((all) => {
-      const [have, cost] = [numberOf(self, "expSkill"), costOf(all, level)];
-      exp.textContent = `Kinh nghiệm\n${number.format(have)}${cost ? ` / ${number.format(cost)}` : ""}`;
-      up.hidden = !cost || have < cost;
-    }).catch((error: unknown) => { exp.textContent = wordsOf(error); });
-  }
-  /** Going up a level is asked for with the second password, as in the original. */
-  private askSecond(): void {
-    const word = secondPassword();
-    const form = make("form", "ask", make("h3", "", "Xác nhận thăng cấp?"), word, make("div", "row", button("Thôi", "plain", () => this.explain(undefined)), Object.assign(button("Đồng ý", "main", () => undefined), { type: "submit" })));
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      form.inert = true;
-      this.session.levelUp(word.value).then((done) => {
-        this.tell(done ? "Đã thăng cấp." : "Chưa thăng cấp được. Hãy xem lại mật khẩu cấp 2.");
-        form.inert = false;
-        if (done) this.explain(undefined);
-      }).catch((error: unknown) => { form.inert = false; this.tell(wordsOf(error)); });
-    });
-    this.explain(form);
-    word.focus();
-  }
-
   private async tellWorn(): Promise<void> {
     const turn = ++this.turn;
     const seen = new Map((await Promise.all([...lying(this.session.things, Places.worn).values()].map(see))).map((one) => [one.thing.place, one]));
     if (turn !== this.turn || !this.box) return;
-    this.worn.replaceChildren(this.shape, this.sets, ...WORN.map((spot) => this.place(spot, seen)), ...HIDDEN.map(([key, words, x]) => this.hider(key, words, x)), this.opener("Tủ đồ", 92, 42, () => this.wardrobe.toggle()), this.opener("Hồn Khí", 137, 52, () => this.decorate.toggle()));
-    this.artifacts.replaceChildren(...ARTIFACTS.map((spot) => this.place(spot, seen)));
+    this.worn.replaceChildren(this.shape, this.sets, ...WORN.map((spot) => this.place(spot, seen)), ...HIDDEN.map(([key, words, x]) => this.hider(key, words, x)), press("Tủ đồ", [92, 175, 42, 23], "plain", () => this.wardrobe.toggle()), press("Hồn Khí", [136, 175, 54, 23], "plain", () => this.decorate.toggle()));
+    this.artifacts.replaceChildren(...ARTIFACTS.map((spot) => this.place(spot, seen)), this.divine, this.repair.button([225, 165, 50, 23]));
   }
   private place([place, name, x, y]: Spot, seen: ReadonlyMap<number, Seen>): HTMLElement {
     const one = seen.get(place);
-    const element = at(slot(one?.item, one && (() => pressed({ place, picture: one.item.picture }, () => this.takeOff(one)))), x, y);
+    const element = at(slot(one?.item, one && (() => this.touch(one, () => pressed({ place, picture: one.item.picture }, () => this.takeOff(one))))), x, y);
     element.dataset.place = String(place);
-    if (!one) { element.ariaLabel = `${name}: trống`; element.append(make("span", "", name)); element.disabled = false; element.tabIndex = -1; }
+    if (!one) { element.ariaLabel = `${name.replace("\n", " ")}: trống`; element.append(make("span", "", name)); element.disabled = false; element.tabIndex = -1; }
     takesDrops(element, (from) => this.wear(from));
     if (!one) return element;
     dragged(element, place);
     element.addEventListener("contextmenu", (event) => { event.preventDefault(); this.takeOff(one); });
     return element;
+  }
+  /** The hammer comes before lifting a thing. */
+  private touch({ thing }: Seen, otherwise: () => void): void {
+    if (!isArtifact(thing.place) || !this.repair.takes(thing)) otherwise();
   }
   private hider(key: "dressHide" | "wingHide", words: string, x: number): HTMLElement {
     const hidden = isOn(this.session.settings[key]);
@@ -188,11 +179,6 @@ export class HeroPanel {
     });
     Object.assign(box, { title: words, ariaLabel: words });
     return at(box, x, 81);
-  }
-  private opener(name: string, x: number, width: number, open: () => void): HTMLElement {
-    const press = button(name, "plain", open);
-    press.classList.add("small");
-    return at(press, x, 175, width, 20);
   }
   private takeOff({ thing, item }: Seen): void {
     this.session.takeOff(thing.id).then(() => this.tell(`Đã tháo ${item.name}.`)).catch((error: unknown) => this.tell(wordsOf(error)));

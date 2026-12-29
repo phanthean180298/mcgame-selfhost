@@ -5,6 +5,7 @@ import type { Session } from "../game/session.ts";
 import { colorOf, prefixAt } from "../game/quality.ts";
 import { NO_CHOICE, SHOWN } from "../game/questGift.ts";
 import type { Progress } from "../game/quests.ts";
+import type { Goal } from "../world/scene.ts";
 import { QuestState } from "../game/talk.ts";
 import { itemRow, number, type QuestRow, type Thing } from "./data.ts";
 import { make } from "./dom.ts";
@@ -35,14 +36,15 @@ export interface Offer {
   readonly take: () => void; readonly finish: (gift: number) => void; readonly drop: () => void; readonly tell: (words: string) => void;
 }
 
-export type QuestAbout = Pick<Offer, "name" | "state" | "row" | "progress" | "stock" | "round" | "job"> & { readonly color?: number };
+export type QuestAbout = Pick<Offer, "name" | "state" | "row" | "progress" | "stock" | "round" | "job"> & { readonly color?: number; readonly places?: readonly Line[]; /** Leads to a place named in the words. */ readonly go?: (goal: Goal) => void };
+export type AboutPlaces = Pick<Shape, "about" | "labels" | "rows" | "fields" | "gifts">;
 /** What a quest asks and gives, in the places of the shape, and how its gifts are chosen. */
-export async function aboutQuest(offer: QuestAbout, shape: Shape = WIDE): Promise<{ readonly parts: readonly HTMLElement[]; readonly chosen: () => number }> {
+export async function aboutQuest(offer: QuestAbout, shape: AboutPlaces = WIDE): Promise<{ readonly parts: readonly HTMLElement[]; readonly chosen: () => number }> {
   const [, , , , exp, money, , , facts] = offer.row;
   const [coin, coinName] = COINS[facts?.pays ?? 0] ?? COINS[2]!;
   const [moneyTop, expTop, giftTop] = shape.rows;
   const own = await ownGifts(offer);
-  const [lines, prizes] = await Promise.all([Promise.all(questLines(offer.row, offer.state, offer.progress, offer.stock, offer.round).map(lineOf)), Promise.all(own.map(prize))]);
+  const [lines, prizes] = await Promise.all([Promise.all(questLines(offer.row, offer.state, offer.progress, offer.stock, offer.round, offer.places).map((line) => lineOf(line, offer.go))), Promise.all(own.map(prize))]);
   const all = [...prizes, ...(facts?.surprise ? [mystery(facts.surprise)] : [])].slice(0, SHOWN);
   let chosen = NO_CHOICE;
   if (chooses(offer)) prizes.forEach((one, index) => {
@@ -94,16 +96,24 @@ async function ownGifts({ row: [, , , , , , , gifts, facts], job }: QuestAbout):
   return gifts.filter((_, index) => rows[index]?.[5].includes(job));
 }
 
-async function lineOf(line: Line): Promise<HTMLElement> {
-  return make("p", "", ...(await Promise.all(line.map(async ({ words, colour, thing }) => {
+export async function lineOf(line: Line, go?: (goal: Goal) => void): Promise<HTMLElement> {
+  return make("p", "", ...(await Promise.all(line.map(async ({ words, colour, thing, goal }) => {
+    if (goal && go) return leadsTo(words, colour ?? "", () => go(goal));
     const piece = make("span", colour ?? "", words);
     if (thing) piece.dataset.colour = String(needColour(thing));
     if (thing && (thing[5] === EQUIPMENT || thing[5] === ITEM_TABLE)) {
       const seen = await seeThing(thing);
-            if (seen.item.tip) hint(piece, seen.item.tip);
+      if (seen.item.tip) hint(piece, seen.item.tip);
     }
     return piece;
   }))));
+}
+/** A name in the words that can be pressed. */
+export function leadsTo(words: string, colour: string, done: () => void): HTMLElement {
+  const link = make("button", `leads ${colour}`, words);
+  link.type = "button";
+  link.addEventListener("click", done);
+  return link;
 }
 /** A long name is written smaller, as in the original. */
 function fitting(name: string, width: number): HTMLElement {

@@ -57,14 +57,15 @@ const LEVELS_ABOVE = 5;
 /** Why a pet may not fight beside a character of this level, or nothing. The same two rules as in the original. */
 export function whyNotFight(pet: Pet, level: number): string {
   const needed = numberOf(looksOf(pet), "useLv");
-  if (needed > level) return `Bạn cần đạt cấp ${needed} để cho pet này đấu.`;
-  return numberOf(pet, "level") - LEVELS_ABOVE > level ? `Pet cao hơn bạn quá ${LEVELS_ABOVE} cấp nên chưa đấu được.` : "";
+  if (numberOf(pet, "level") - LEVELS_ABOVE > level) return `Không thể triệu hồi pet có cấp độ cao hơn cấp độ nhân vật ${LEVELS_ABOVE} cấp!`;
+  return needed > level ? `Không thể triệu hồi pet có cấp độ cao hơn nhân vật!\nNgười chơi cần đạt cấp ${needed} mới có thể thuần phục pet.` : "";
 }
 export const nameOf = (pet: Pet): string => String(pet.petName ?? looksOf(pet).name ?? "Pet");
 /** What stands in every skill place: a skill number, 0 for empty, or CLOSED. */
 export const skillPlaces = (pet: Pet): readonly number[] => Array.from({ length: PLACES }, (_, index) => Number(pet[`skill${index + 1}`] ?? CLOSED));
 
-export interface Talent { readonly name: string; readonly own: number; readonly more: number; readonly final: number }
+/** What a pet has by itself, with the part of it that came with its feathers, what was added, and what counts in the end. */
+export interface Talent { readonly name: string; readonly own: number; readonly grown: number; readonly more: number; readonly final: number }
 const TALENTS = [["Strength", "Lực"], ["Agility", "Xảo"], ["Stamina", "Nhẫn"], ["Intelligence", "Trí"], ["Energy", "Thần"]] as const;
 /** What the last four stars add to the growth, as the original and the server reckon. */
 const STAR_GROWTH: Readonly<Record<number, number>> = { 9: 0.1, 10: 0.3, 11: 0.35, 12: 0.4 };
@@ -73,8 +74,9 @@ export const starGrowth = (stars: number): number => STAR_GROWTH[stars] ?? 0;
 export function talentsOf(about: Pet): readonly Talent[] {
   const growth = (Number(about.growRate ?? 0) || 0) + (Number(about.growRateAdd ?? 0) || 0);
   return TALENTS.map(([key, name]) => {
-    const own = numberOf(about, `apt${key}`) + numberOf(about, `apt${key}Evolution`);
+    const grown = numberOf(about, `apt${key}Evolution`);
+    const own = numberOf(about, `apt${key}`) + grown;
     const more = numberOf(about, `apt${key}Ex`);
-    return { name, own, more, final: Math.round((own + more) * growth) };
+    return { name, own, grown, more, final: Math.round((own + more) * growth) };
   });
 }

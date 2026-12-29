@@ -7,7 +7,9 @@ const NS = "http://www.w3.org/2000/svg";
 const FULL = 10_000;
 const LEAST = 0.05;
 /** The picture of the original is 109 x 108 dots with a ball at every corner; its middle lies a little below that of the box. */
-const [RADIUS, BALLS, LEFT, TOP] = [38, 47, 10, 12] as const;
+const [RADIUS, LEFT, TOP] = [38, 10, 12] as const;
+/** The names of the original lie over the balls: left, bottom and colour. */
+const NAMES = [[58, 28, "#ff9a5c"], [103, 64, "#f07bff"], [87, 115, "#ff8a55"], [29, 115, "#6cb8ff"], [13, 63, "#a6f04a"]] as const;
 const [MIDDLE, DOWN] = [LEFT + 55, TOP + 57] as const;
 
 function shape(name: string, about: Readonly<Record<string, string | number>>, words = ""): SVGElement {
@@ -29,7 +31,7 @@ export function talentStar(talents: readonly Talent[]): HTMLElement {
     shape("image", { href: pentagon, x: LEFT, y: TOP, width: 109, height: 108 }),
     shape("polygon", { points: ring(talents.map(({ final }) => shareOf(final))), fill: "#8d5cff", "fill-opacity": 0.55, stroke: "#c3a6ff" }),
     shape("polygon", { points: ring(talents.map(({ own }) => shareOf(own))), fill: "#3fe06a", "fill-opacity": 0.75, stroke: "#aef7be" }),
-    ...talents.map(({ name }, index) => { const [x, y] = corner(index, BALLS); return shape("text", { x, y: y + 4 }, name); }),
+    ...talents.map(({ name }, index) => { const [x, y, fill] = NAMES[index]!; return shape("text", { x, y, fill }, name); }),
   );
   const box = document.createElement("div");
   box.append(picture);

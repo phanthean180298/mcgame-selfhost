@@ -1,23 +1,26 @@
 /** The pet window in the places of the original: all pets at the left, the numbers of the chosen one, its talents, skills and gear. */
 import "./petPanel.css";
 import { costOf, numberOf } from "../game/hero.ts";
-import { idOf, inOrder, isFighting, listedPets, looksOf, nameOf, numbersOf, PetState, shownRank, talentsOf, whyNotFight, type Pet } from "../game/pets.ts";
+import { ringsOf } from "../game/petSoul.ts";
+import { idOf, inOrder, isFighting, listedPets, looksOf, nameOf, numbersOf, PetState, shownRank, whyNotFight, type Pet } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
 import { GuardPanel } from "./guardPanel.ts";
-import { askBox, askWord, nameInput } from "./ask.ts";
+import { askBox, askPassword, askWord, attempt, nameInput } from "./ask.ts";
 import { petLevels } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { Figure } from "./figure.ts";
+import { fill, line as words, press, tabsAt } from "./exact.ts";
 import { button, tabs } from "./frame.ts";
 import { hint } from "./hover.ts";
-import { petStars } from "./petStars.ts";
+import { elementWords, kindWords } from "./petSigns.ts";
+import { PET_DETAILS } from "./detailRows.ts";
+import { petTalents } from "./petTalents.ts";
 import { petTip } from "./tips.ts";
 import { at, dropWindow, originalWindow, pager, showWindow, tick } from "./original.ts";
 import { PetGear } from "./petGear.ts";
 import { PetSkills } from "./petSkills.ts";
 import { details, fightNumbers, line, nowAndMost, Points, type PointPlaces } from "./points.ts";
 import { soulWindows } from "./soulWindows.ts";
-import { talentStar } from "./talentStar.ts";
 import { EvolutionPanel } from "./evolutionPanel.ts";
 import { PAGES, TrainPanel, type TrainPage } from "./trainPanel.ts";
 
@@ -25,6 +28,7 @@ import battle from "./original/petfight.webp";
 import follow from "./original/petfollow.webp";
 import rest from "./original/petrest.webp";
 import bound from "./original/bound.webp";
+import unbound from "./original/unbound.webp";
 
 const LONGEST_NAME = 12;
 /** Kinds of pets and their elements, in the order of the server. The original has no picture for a boss. */
@@ -32,29 +36,32 @@ const KINDS = ["Tất cả", "Hệ người", "Hệ dã thú", "Hệ thực vậ
 const MARKS = import.meta.glob<string>(["./original/petclass*.webp", "./original/element*.webp"], { eager: true, import: "default", query: "?url" });
 const ON_PAGE = 10;
 const [NAME, VALUE] = [10, 54];
-const POINT_PLACES: PointPlaces = { name: NAME, value: [VALUE, 38], more: 93, add: 122, less: 143, rows: [9, 31, 53, 75, 97, 119], ten: [92, 120], give: [123, 119] };
+const POINT_PLACES: PointPlaces = { name: NAME, value: [VALUE, 35], more: [91, 30], inField: true, add: 125, less: 145, rows: [9, 31, 53, 75, 97, 119], ten: [91, 120], give: [124, 121] };
 const FIGHT_ROWS = [191, 213, 235, 257, 279, 301, 323, 345];
-const TALENT_ROWS = [245, 266, 288, 310, 332];
 const SMALL = 19;
+const FOLLOWING = "Khi bạn sử dụng Sách Triệu Hồi, thần thú đã khóa của bạn (phẩm chất tím hoặc cam) sẽ được triệu hồi ra và đi sau nhân vật của bạn!";
+/** Pets above this growth are given up only with the second password. */
+const PRECIOUS = 1.3;
+const SECOND = "Mã bảo vệ (Mặc định: 123456)";
 /** What the original does with a pet beside its talents, from top to bottom. */
-const DEEDS = [["Nâng", 11], ["Hợp", 47], ["Tẩy", 82], ["Học", 117], ["Ảo hóa", 153], ["Tiến Hóa", 189]] as const;
+const DEEDS = [["Nâng", 166, 11], ["Hợp", 167, 48], ["Tẩy", 167, 82], ["Học", 166, 116], ["Ảo hóa", 167, 153], ["Tiến Hóa", 167, 189]] as const;
 const TRAINING: Readonly<Record<string, TrainPage>> = { "Nâng": "Cường Hóa", "Hợp": "Dung Hợp", "Tẩy": "Tẩy Luyện", "Học": "Kỹ Năng", "Ảo hóa": "Ảo Hóa" };
 /** On an upright phone the list stands above the numbers, so the window is drawn larger. */
 const [WIDE, TALL] = [{ width: 626, height: 488 }, { width: 474, height: 622 }];
 /** Where the name, the field and its width stand for experience, life and loyalty. */
-const TOP = [[154, 198, 145], [351, 388, 70], [464, 511, 54]] as const;
+const TOP = [[154, 198, 145], [351, 395, 97], [498, 572, 41]] as const;
 const TOP_UPRIGHT = [[154, 180, 124], [307, 340, 44], [387, 434, 33]] as const;
+/** The five buttons below. */
+const TOP_DEEDS = [155, 240, 325, 407, 484] as const;
 const isUpright = (): boolean => innerWidth < innerHeight && innerWidth < WIDE.width;
 const mark = (src: string, title: string): HTMLElement => Object.assign(make("img", "mark"), { src, alt: title, title });
-const ELEMENTS = ["", "Quang", "Ám", "Phong", "Địa", "Thủy", "Hỏa"] as const;
-const hundredths = (value: unknown): string => String(Math.round((Number(value ?? 0) || 0) * 100) / 100);
 
 export class PetPanel {
   private box: HTMLElement | undefined;
   private readonly doll = make("div", "well pet-doll");
   private readonly figure = new Figure(130, 122);
   private readonly count = make("b", "field pet-count");
-  private readonly kinds = Object.assign(make("select", "pet-kinds", ...KINDS.map((name, value) => Object.assign(make("option", "", name), { value: String(value) }))), { ariaLabel: "Lọc theo hệ" });
+  private readonly kinds = Object.assign(make("select", "", ...KINDS.map((name, value) => Object.assign(make("option", "", name), { value: String(value) }))), { ariaLabel: "Lọc theo hệ", title: "Sắp xếp theo hệ" });
   private readonly byGrowth = tick("Sắp xếp pet", false, () => { this.byGrowth.ariaPressed = String(this.byGrowth.ariaPressed !== "true"); this.page = 0; this.redraw(false); });
   private readonly pages = pager((step) => { this.page += step; this.redraw(false); });
   private page = 0;
@@ -82,7 +89,7 @@ export class PetPanel {
     this.evolution = new EvolutionPanel(session, ui, tell);
     this.guards = new GuardPanel(session, ui, tell);
     this.list.ariaLabel = "Các pet";
-    this.byGrowth.title = "Xếp theo phẩm chất";
+    this.byGrowth.title = "Sắp xếp theo tên pet hoặc Sắp xếp theo phẩm chất";
     this.kinds.addEventListener("change", () => { this.page = 0; this.redraw(false); });
     this.points = new Points(POINT_PLACES, (draft) => session.givePetPoints(this.chosen, draft), tell);
   }
@@ -97,14 +104,13 @@ export class PetPanel {
     if (this.box) return this.close();
     const upright = isUpright();
     this.upright = upright;
-    const numbers = make("div", "pet-page", this.numbers, this.points.box, at(this.rare, 170, 8, 280));
-    const growth = make("div", "pet-page", this.talents, at(this.skills.box, 220, 8), at(this.gear.box, 226, 238, 224, 122), ...DEEDS.map(([name, y]) => this.deed(name, y)));
+    const numbers = make("div", "pet-page", this.numbers, this.points.box, at(this.rare, 171, 7, 280));
+    const growth = make("div", "pet-page", this.talents, at(this.skills.box, 224, 12), at(this.gear.box, 226, 232, 222, 118), ...DEEDS.map(([name, x, y]) => this.deed(name, x, y)));
     const heads = tabs([{ name: "Thông tin", body: growth }, { name: "Thuộc tính pet", body: numbers }]).firstElementChild as HTMLElement;
-    for (const head of heads.children) (head as HTMLElement).style.width = "100px";
     const well = make("div", "well", numbers, growth);
     const parts = upright
-      ? [at(this.doll, 8, 41, 135, 173), at(this.kinds, 150, 90, 88, 20), at(this.byGrowth, 246, 93), at(this.count, 336, 91, 44, 18), at(this.pages.view, 384, 89, 82), at(this.list, 148, 114, 318, 100), at(this.top, -4, 0), at(this.deeds, -4, 0), at(heads, 18, 220), at(well, 8, 240, 458, 370)]
-      : [at(this.doll, 10, 41, 135, 173), at(make("span", "name", "Lọc theo hệ"), 14, 220, 64, 18), at(this.kinds, 78, 218, 68, 20), at(this.byGrowth, 14, 241), at(this.count, 98, 239, 47, 18), at(this.list, 12, 260, 133, 194), at(this.pages.view, 13, 458, 131), at(this.top, 0, 0), at(this.deeds, 0, 0), at(heads, 167, 88), at(well, 157, 108, 458, 370)];
+      ? [at(this.doll, 8, 41, 135, 173), at(this.kinds, 150, 90, 88, 20), at(this.byGrowth, 246, 93), at(this.count, 336, 91, 44, 18), at(this.pages.view, 384, 89, 82), at(this.list, 148, 114, 318, 100), at(this.top, -4, 0), at(this.deeds, -4, 0), tabsAt(heads, 18, 220, [100, 100]), at(well, 8, 240, 458, 370)]
+      : [at(this.doll, 10, 41, 135, 173), words("Lọc theo hệ", [15, 218, 62, 18], { size: 10 }), at(this.kinds, 77, 214, 67, 22), at(this.byGrowth, 15, 239), at(this.count, 92, 237, 51, 18), at(this.list, 16, 258, 128, 202), at(this.pages.view, 17, 460, 126, 23), at(this.top, 0, 0), at(this.deeds, 0, 0), tabsAt(heads, 167, 87, [100, 100]), at(well, 157, 106, 458, 370)];
     this.box = originalWindow("Pet", upright ? TALL : WIDE, () => this.close(), ...parts);
     this.box.classList.add("pets-box");
     this.box.classList.toggle("upright", upright);
@@ -119,13 +125,11 @@ export class PetPanel {
     dropWindow(this.box);
     this.box = undefined;
   }
-  private deed(name: string, y: number): HTMLElement {
-    const press = button(name, "plain", () => {
+  private deed(name: string, x: number, y: number): HTMLElement {
+    return press(name, [x, y, 51, 23], "plain", () => {
       const page = TRAINING[name];
       if (page) this.training.show(page, this.chosen); else this.evolution.show(this.chosen);
     });
-    press.classList.add("deed");
-    return at(press, 164, y, 54);
   }
 
   private redraw(other: boolean): void {
@@ -137,7 +141,7 @@ export class PetPanel {
     const fresh = other || (pet && idOf(pet)) !== this.chosen;
     this.chosen = pet ? idOf(pet) : 0;
     const most = numberOf(this.session.self, "petMaxNum");
-    this.count.textContent = `${all.length}${most ? `/${most}` : ""}`;
+    this.count.textContent = `${listed.length}${most ? `/${most}` : ""}`;
     const { scrollTop } = this.list;
     this.list.replaceChildren(...listed.slice(this.page * ON_PAGE, (this.page + 1) * ON_PAGE).map((one) => this.line(one)));
     this.pages.show(this.page, pages);
@@ -148,20 +152,9 @@ export class PetPanel {
     const about = numbersOf(pet);
     this.numbers.replaceChildren(...line("HP", nowAndMost(about, "currentHp", "finalHp"), [NAME, 145], [VALUE, 110]), ...line("MP", nowAndMost(about, "currentMp", "finalMp"), [NAME, 167], [VALUE, 110]), ...fightNumbers(about, NAME, FIGHT_ROWS, [VALUE, 65]));
     if (fresh) this.points.reset(about); else this.points.draw(about);
-    this.rare.replaceChildren(details(about));
-    this.tellTalents(about);
+    this.rare.replaceChildren(details(about, PET_DETAILS, 24));
+    this.talents.replaceChildren(...petTalents(about));
     this.drawThings();
-  }
-  private tellTalents(about: Pet): void {
-    const stars = petStars(numberOf(about, "upgradeNum"));
-    const talents = talentsOf(about);
-    this.talents.replaceChildren(at(stars, 28, 36, 131), at(talentStar(talents), 24, 52, 140, 150),
-      ...line("Phẩm chất", `${hundredths(about.growRate)}  +  ${hundredths(about.growRateAdd)}`, [18, 223], [84, 134]),
-      ...talents.flatMap(({ name, own, more, final }, index) => {
-        const field = make("b", "field growth", make("span", "", String(own)), make("i", "", `+${more}`), make("em", "", `=> ${final}`));
-        field.title = `Tư chất cơ bản ${own}, ảo hóa ${more}, tư chất cuối ${final}`;
-        return [at(make("span", "name", name), 18, TALENT_ROWS[index]!, 64, 18), at(field, 84, TALENT_ROWS[index]!, 134, 18)];
-      }));
   }
   private follows(pet: Pet): boolean { return numberOf(this.session.self, "showPetId") === idOf(pet); }
   private line(pet: Pet): HTMLElement {
@@ -183,20 +176,24 @@ export class PetPanel {
     const locked = numberOf(pet, "binded") > 0;
     this.figure.show(String(looksOf(pet).resCode ?? ""), numberOf(pet, "colorCode") || numberOf(looksOf(pet), "colorCode"));
     const guard = button("Hộ Vệ", "pay", () => this.guards.toggle());
-    const [kind, element] = [numberOf(looksOf(pet), "classId"), numberOf(pet, "element")];
-    const signs = [[MARKS[`./original/petclass${kind}.webp`], KINDS[kind] ?? ""], [locked ? bound : undefined, "Đã khóa"], [MARKS[`./original/element${element}.webp`], ELEMENTS[element] ?? ""]] as const;
-    const marks = signs.flatMap(([src, title], index) => (src ? [at(mark(src, title), 7 + index * 17, 6, 16, 16)] : []));
-    this.doll.replaceChildren(...marks, at(make("small", "", `Cấp: ${level}`), 64, 5, 64), at(this.figure.view, 2, 22), this.small(this.state(pet, locked), 10, 146, 52), this.small(guard, 68, 146, 57));
+    const [looks, element] = [looksOf(pet), numberOf(pet, "element")];
+    const kind = numberOf(looks, "classId");
+    const lock = Object.assign(make("button", "pet-lock", mark(locked ? bound : unbound, locked ? "Đã khóa" : "Chưa khóa, nhấp chọn icon để khóa pet")), { type: "button", disabled: locked });
+    lock.addEventListener("click", () => this.ask(`Xác nhận khóa ${nameOf(pet)}?`, "Đồng ý", () => this.session.lockPet(idOf(pet))));
+    const sign = (src: string | undefined, told: string): HTMLElement => (src ? mark(src, told) : make("i"));
+    const marks = [sign(MARKS[`./original/petclass${kind}.webp`], kindWords(numberOf(looks, "qLevel"), kind)), lock, sign(MARKS[`./original/element${element}.webp`], elementWords(element))].map((one, index) => at(one, 7 + index * 17, 6, 16, 16));
+    this.doll.replaceChildren(...marks, words(`Cấp: ${level}`, [67, 5, 64, 20], { align: "right" }), at(this.figure.view, 2, 22), this.small(this.state(pet, locked), 10, 144, 40), this.small(guard, 68, 144, 57));
     const about = numbersOf(pet);
     const [exp, life, close] = this.upright ? TOP_UPRIGHT : TOP;
-    this.top.replaceChildren(...line("Exp", "", [exp[0], 44], [exp[1], exp[2]]), ...line("Mệnh", String(numberOf(about, "life")), [life[0], 44], [life[1], life[2]]), ...line("Tr.thành", String(numberOf(about, "close")), [close[0], 44], [close[1], close[2]]));
+    this.top.replaceChildren(...line("Exp", "", [exp[0], 44], [exp[1], exp[2]]), ...line("Mệnh", String(numberOf(about, "life")), [life[0], 44], [life[1], life[2]]), ...line("Trung thành", String(numberOf(about, "close")), [close[0], 44], [close[1], close[2]]));
     const shown = this.top.children[1] as HTMLElement;
+    const tell = (words: string): void => fill(shown, words, exp[2] - 6);
     /** The experience is counted from the very first level, the original shows only that of this level. */
     petLevels().then((all) => {
       const cost = costOf(all, level);
-      shown.textContent = cost ? `${Math.max(0, numberOf(pet, "exp") - (level > 0 ? all[level - 1]! : 0))}/${cost}` : "Cấp cao nhất";
-    }).catch((error: unknown) => { shown.textContent = wordsOf(error); });
-    this.tellDeeds(pet, locked);
+      tell(cost ? `${Math.max(0, numberOf(pet, "exp") - (level > 0 ? all[level - 1]! : 0))}/${cost}` : "Cấp cao nhất");
+    }).catch((error: unknown) => tell(wordsOf(error)));
+    this.tellDeeds(pet);
   }
   private small(press: HTMLElement, x: number, y: number, width: number): HTMLElement {
     press.classList.add("small");
@@ -213,17 +210,24 @@ export class PetPanel {
       else this.ask("Pet này sẽ bị khóa, xác nhận cho tham chiến?", "Đồng ý", fight);
     });
   }
-  private tellDeeds(pet: Pet, locked: boolean): void {
-    const [id, name] = [idOf(pet), nameOf(pet)];
-    const free = button("Thả", "pay", () => (isFighting(pet) ? this.tell("Hãy cho pet nghỉ trước khi thả.")
-      : this.ask(`Xác nhận phóng sinh ${name}? Pet này sẽ mất hẳn.`, "Phóng sinh", () => this.session.freePet(id).then(() => this.tell(`Đã phóng sinh ${name}.`)))));
-    free.title = "Phóng sinh";
+  private tellDeeds(pet: Pet): void {
+    const id = idOf(pet);
     const on = this.follows(pet);
-    const shown = button(on ? "Ẩn" : "Hiển", "pay", () => { shown.disabled = true; this.session.followPet(on ? 0 : id).catch(this.failed).finally(() => { shown.disabled = false; }); });
-    shown.title = on ? "Thôi cho pet đi theo" : "Cho pet đi theo";
-    const lock = button("Khóa", "pay", () => this.ask(`Xác nhận khóa ${name}?`, "Khóa", () => this.session.lockPet(id)));
-    const all = [Object.assign(button("M.Hồn", "pay", () => soulWindows(this.session, this.ui, this.tell).bag(pet)), { title: "Túi Mệnh Hồn" }), button("Tên", "pay", () => this.askName(pet)), free, button("Túi", "pay", () => this.openBag(this.box, id)), shown, ...(locked ? [] : [lock])];
-    this.deeds.replaceChildren(...all.map((press, index) => this.small(press, 154 + index * (this.upright ? 53 : 70), 65, 50)));
+    const follow = button(on ? "Thu hồi" : "Hiển", "pay", () => { follow.disabled = true; this.session.followPet(on ? 0 : id).catch(this.failed).finally(() => { follow.disabled = false; }); });
+    const all: readonly (readonly [HTMLElement, string])[] = [
+      [button("M.Hồn", "pay", () => soulWindows(this.session, this.ui, this.tell).bag(pet)), "M.Hồn"], [button("Tên", "pay", () => this.askName(pet)), "Đổi tên pet"], [button("Thả", "pay", () => this.release(pet)), "Thả"],
+      [button("Túi", "pay", () => this.openBag(this.box, id)), "Dùng vật phẩm"], [follow, FOLLOWING],
+    ];
+    this.deeds.replaceChildren(...all.map(([press, told], index) => hint(this.small(press, this.upright ? 154 + index * 64 : TOP_DEEDS[index]!, 65, 40), told)));
+  }
+  /** A pet that wears gems cannot be given up. */
+  private release(pet: Pet): void {
+    const [id, name] = [idOf(pet), nameOf(pet)];
+    if (ringsOf(pet).size > 0) return this.tell("Pet đã có Mệnh Hồn, không thể xóa");
+    const free = (second?: string): void => void attempt(this.session, this.tell, this.session.freePet(id, second).then(() => this.tell(`Mất 1 pet: [${name}]`)), "Chưa thả được pet này.");
+    askBox(this.ui, "Pet", `Xác nhận phóng sinh pet này?(${name})`, "Đồng ý", () => {
+      if ((Number(pet.growRate) || 0) > PRECIOUS) askPassword(this.ui, "Xóa pet", SECOND, "Đồng ý", free); else free();
+    });
   }
   /** Questions stand in the middle of the screen, as in the original. */
   private ask(question: string, yes: string, act: () => Promise<unknown>): void { askBox(this.ui, "Pet", question, yes, () => void act().catch(this.failed)); }

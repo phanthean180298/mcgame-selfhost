@@ -17,7 +17,15 @@
 .btn.pay { border-image: url("./original/orange.webp") 16 20 14 20 fill / calc(6 * var(--d)) calc(7.5 * var(--d)) calc(5.25 * var(--d)); text-shadow: 0 0 2px #7a2c00, 0 1px 2px #7a2c00, 0 0 3px #7a2c00; }
 .btn.pay:hover { border-image-source: url("./original/orangeover.webp"); }
 .btn.pay:active { border-image-source: url("./original/orangedown.webp"); }
+.btn.blue, .btn.green { border-image: url("./original/blue.webp") 12 15 10 15 fill / calc(6 * var(--d)) calc(7.5 * var(--d)) calc(5.25 * var(--d)); }
+.btn.blue:hover { border-image-source: url("./original/blueover.webp"); }
+.btn.blue:active { border-image-source: url("./original/bluedown.webp"); }
+.btn.green { border-image-source: url("./original/green.webp"); text-shadow: 0 0 2px #1d4a00, 0 1px 2px #1d4a00, 0 0 3px #1d4a00; }
+.btn.green:hover { border-image-source: url("./original/greenover.webp"); }
+.btn.green:active { border-image-source: url("./original/greendown.webp"); }
 .btn:disabled, .btn:disabled:hover { border-image-source: url("./original/tealoff.webp"); color: #d4c7b7; cursor: default; }
+
+.btn:is(.pay, .blue, .green):disabled { border-image: url("./original/orangeoff.webp") 12 15 10 15 fill / calc(6 * var(--d)) calc(7.5 * var(--d)) calc(5.25 * var(--d)); }
 
 .tabs button { border: 0 solid transparent; border-image: url("./original/tab.webp") 14 18 8 18 fill / calc(5.25 * var(--d)) calc(6.75 * var(--d)) calc(3 * var(--d)); background: none; color: #ffd79a; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; cursor: pointer; }
 .tabs button:hover { border-image-source: url("./original/tabover.webp"); }
@@ -44,7 +52,13 @@
 .original h2 { margin: 0; padding-top: 8px; font-size: 15px; font-weight: 900; line-height: 20px; text-align: center; white-space: nowrap; }
 .original .close { position: absolute; right: 7px; top: 4px; width: 29px; height: 28px; }
 .original .btn { display: grid; place-content: center; min-height: 0; height: 25px; padding: 0 9px; font: 800 13px/1 "Nunito", sans-serif; white-space: nowrap; }
-.original .btn.pay { height: 20px; font-size: 12px; }
+.original .btn:is(.pay, .blue, .green) { height: 20px; font-size: 12px; }
+.original .btn:not(.main, .pay, .blue, .green, :disabled) { color: #fffa7a; }
+/* A list to choose from, with the arrow of the original. */
+.original select { box-sizing: border-box; height: 22px; min-height: 0; padding: 0 20px 1px 5px; border: 0 solid transparent; border-image: url("./original/combo.webp") 12 28 12 10 fill / 6px 14px 6px 5px; background: none; color: #fff; font: 800 12px/1 "Nunito", sans-serif; text-overflow: ellipsis; text-shadow: 0 0 2px #06323a, 0 1px 2px #06323a; appearance: none; cursor: pointer; }
+.original select:hover { border-image-source: url("./original/comboover.webp"); }
+.original select:active { border-image-source: url("./original/combodown.webp"); }
+.original select option { background: #123a52; color: #fff; text-shadow: none; }
 .original .tabs { display: flex; gap: 0; margin: 0; }
 .original .tabs button { flex: none; width: 51px; height: 23px; min-height: 0; padding: 1px 2px 0; overflow: hidden; font: 800 11px/1 "Nunito", sans-serif; white-space: nowrap; }
 .original .tabs.side { flex-direction: column; }

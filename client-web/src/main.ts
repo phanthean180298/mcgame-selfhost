@@ -148,7 +148,7 @@ signInForm(ui, async (user, pass, force) => {
     showMapBar(ui, session, { world: () => map.toggle(true), shop: () => shop.toggleBig(), rank: () => rank.toggle(), gear: () => settings.toggle(), howto: () => plays.toggle(), help: () => help.toggle() }, place.tell);
     const travel = farTravel(scene, ui, place.tell);
     const quests = new QuestPanel(session, scene, ui, place.tell, travel);
-    const person = new HeroPanel(session, ui, hero.portrait, place.tell);
+    const person = new HeroPanel(session, ui, place.tell);
     const recruit = new Recruit(session, place.tell);
     const searching = new RecruitPanel(session, recruit, ui, place.tell, (id) => other.show(id));
     const group = new GroupPanel(party, scene, ui, place.tell, () => searching.open());

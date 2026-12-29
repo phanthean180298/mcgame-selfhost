@@ -77,16 +77,18 @@ function petsOnSale(): Guides["pets"] {
       skills: [...taught.filter(({ cid }) => cid === row.cid).map(({ sid }) => Number(sid)), ...(more[row.cid!] ? [more[row.cid!]!] : [])].slice(0, 4), good: Number(good.id), gold: Number(good.gold) }];
   });
 }
-/** The pictures of the six classes that stand in the window of another player. */
+/** The pictures of the six classes: the large ones stand in the window of the character, the small ones in that of another player. */
 const BODIES = 6;
 /** The ground of the rooms of "Chiến Trường Dũng Sĩ". */
 const DUEL_ROOM = "3130090000057";
 export function packGuides(save: (name: string, data: string) => void, share: (name: string, from: string) => void): void {
   share("guide/duelroom.jpg", fileOf(`icon/${pathOf(DUEL_ROOM)}`)!);
   for (const sex of ["070", "080"]) for (let body = 1; body <= BODIES; body += 1) {
-    const path = pathOf(`3050${sex}30000${body}`);
-    const file = path && fileOf(`icon/${path}`);
-    if (file) share(`guide/person${sex}30000${body}.jpg`, file);
+    for (const size of ["1", "3"]) {
+      const path = pathOf(`3050${sex}${size}0000${body}`);
+      const file = path && fileOf(`icon/${path}`);
+      if (file) share(`guide/person${sex}${size}0000${body}.jpg`, file);
+    }
   }
   save("data/guides.json", JSON.stringify({ help: helpPages(), plays: plays(share), pets: petsOnSale(), news: readFileSync(join(FILES, "info.html"), "utf8").trim() } satisfies Guides));
 }

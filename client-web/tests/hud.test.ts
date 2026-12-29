@@ -36,7 +36,7 @@ test("quick places use the settings of the original", () => {
 });
 test("the talents of a pet count with their growth, as in the original", () => {
   const [strength, agility] = talentsOf({ growRate: 1.5, growRateAdd: 0.5, aptStrength: 100, aptStrengthEvolution: 20, aptStrengthEx: 5 });
-  expect(strength).toEqual({ name: "Lực", own: 120, more: 5, final: 250 });
+  expect(strength).toEqual({ name: "Lực", own: 120, grown: 20, more: 5, final: 250 });
   expect(agility!.final).toBe(0);
 });
 test("line breaks inside a sentence of the game are left out", () => {

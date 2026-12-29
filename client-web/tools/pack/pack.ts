@@ -28,7 +28,7 @@ import { packMountData } from "./mountData.ts";
 import { decorationCodes, packWornData, wornCodes, WORN_ACTIONS } from "./worn.ts";
 import { ON_FOOT, readNewer } from "./newer.ts";
 import { packTips } from "./tips.ts";
-import { incomes, questFacts } from "./quests.ts";
+import { incomes, loopRows, openQuests, questFacts } from "./quests.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
 import { packAuto } from "./auto.ts";
 import { packRedrawn } from "./redrawn.ts";
@@ -274,7 +274,8 @@ function packTalks(): readonly string[] {
     files.set(file, { ...files.get(file), [row.id!]: [row.name, plain(row.info), plain(row.startText), plain(row.completeText), Number(row.awardExp), Number(row.moneyNum), needs.get(row.id!) ?? [], gifts.get(row.id!) ?? [], facts(row)] });
   }
   save("data/incomes.json", JSON.stringify(incomes()));
-  save("data/loops.json", JSON.stringify(Object.fromEntries(rowsOf("TBL_QUEST_LOOP").map(({ id, name, num }) => [id!, [name!, Number(num)]]))));
+  save("data/loops.json", JSON.stringify(loopRows()));
+  save("data/questbook.json", JSON.stringify(openQuests()));
   for (const [file, quests] of files) save(`data/quests/${file}.json`, JSON.stringify(quests));
   return [...new Set([...npcs.map(([, [path]]) => path as string), ...[...needs.values(), ...gifts.values()].flat().map(([, , path]) => path)])].filter(Boolean);
 }

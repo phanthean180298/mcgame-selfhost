@@ -4,6 +4,7 @@ import { CLOSED, idOf, skillPlaces, type Pet } from "../game/pets.ts";
 import { lying, Places } from "../game/items.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
+import "./skillPanel.css";
 import { askBox, askPassword, attempt } from "./ask.ts";
 import { itemRow, number, skillFacts, skillRow, type SkillRow } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
@@ -14,9 +15,19 @@ import { at } from "./original.ts";
 
 /** The original shows five places at a time, each 42 dots high. */
 const [ON_PAGE, STEP] = [5, 42];
+/** A skill of this level cannot go higher. */
+const TOP_LEVEL = 3;
 const PAGES = ["Kỹ năng 1", "Kỹ năng 2", "Kỹ năng 3"];
 const SECOND = "Mã bảo vệ (Mặc định: 123456)";
 const HIGHEST = "Kỹ năng này đã đạt cấp cao nhất!";
+
+/** The three levels of a skill. Those that are reached shine and tell what they do. */
+const levelsOf = (id: number, level: number): readonly HTMLElement[] => Array.from({ length: TOP_LEVEL }, (_, index) => {
+  const one = at(make("i", "skill-level"), 99 + index * 16, 7, 16, 27);
+  one.style.backgroundPositionX = `${-index * 16}px`;
+  one.ariaDisabled = String(index >= level);
+  return index < level ? hint(one, () => skillTip(id - level + index + 1, true)) : one;
+});
 
 export class PetSkills {
   readonly box = make("div", "pet-learning");
@@ -47,20 +58,23 @@ export class PetSkills {
       head.addEventListener("click", () => { this.page = index; this.draw(this.pet); });
       return head;
     }));
-    this.box.replaceChildren(at(heads, 1, 3), ...places.flatMap((id, index) => this.line(pet, first + index + 1, id, rows[index], index)));
+    const levels = await Promise.all(places.map(async (id) => (id > 0 ? (await skillFacts(id))?.level ?? 0 : 0)));
+    if (turn !== this.turn) return;
+    this.box.replaceChildren(at(heads, 0, 1), ...places.flatMap((id, index) => this.line(pet, { place: first + index + 1, id, row: rows[index], level: levels[index]! }, index)));
   }
-  private line(pet: Pet, place: number, id: number, row: SkillRow | undefined, index: number): readonly HTMLElement[] {
+  private line(pet: Pet, { place, id, row, level }: { readonly place: number; readonly id: number; readonly row: SkillRow | undefined; readonly level: number }, index: number): readonly HTMLElement[] {
     const [name, icon] = row ?? [id > 0 ? `Chiêu ${id}` : "", ""];
-    const plate = make("div", id > 0 ? "plate" : "plate empty", ...(icon ? [Object.assign(make("img"), { src: `/art/icons/${icon}`, alt: "", width: 32, height: 32 })] : [make("i", "slot")]), name);
+    const words = at(make("span", "skill-name", name), 41, 2, 58, 37);
+    const plate = make("div", "plate", at(make("i", "slot", ...(icon ? [Object.assign(make("img"), { src: `/art/icons/${icon}`, alt: "" })] : [])), 5, 3, 34, 34), words, ...(id > 0 ? levelsOf(id, level) : []));
     if (id > 0) { plate.tabIndex = 0; hint(plate, () => skillTip(id, true)); }
-    const small = (words: string, kind: ButtonKind, y: number, press: () => void): HTMLElement => {
+    const small = (words: string, kind: ButtonKind, y: number, press: () => void): HTMLButtonElement => {
       const deed = button(words, kind, press);
       deed.classList.add("small");
-      return at(deed, 183, y + index * STEP, 41, 19);
+      return at(deed, 184, y + index * STEP, 40, 19);
     };
-    const deeds = id > 0 ? [small("Xóa", "pay", 3, () => void this.clear(pet, place, name).catch(this.failed)), small("Nâng", "plain", 23, () => void this.raise(pet, place, id, name).catch(this.failed))]
-      : id === CLOSED && openingCost(pet, place) ? [small("Mở", "main", 12, () => this.open(pet, place))] : [];
-    return [at(plate, 28, 2 + index * STEP, 152, 40), ...deeds];
+    const deeds = id > 0 ? [small("Xóa", "pay", 1, () => void this.clear(pet, place, name).catch(this.failed)), Object.assign(small("Thăng", "blue", 21, () => void this.raise(pet, place, id, name).catch(this.failed)), { disabled: level >= TOP_LEVEL })]
+      : id === CLOSED && openingCost(pet, place) ? [small("Mở", "green", 1, () => this.open(pet, place))] : [];
+    return [at(plate, 21, index * STEP, 160, 41), ...deeds];
   }
 
   private open(pet: Pet, place: number): void {

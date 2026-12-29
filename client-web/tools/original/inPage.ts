@@ -3,18 +3,18 @@
 interface Shown {
   readonly name?: string; readonly $children?: readonly Shown[]; readonly numChildren?: number; visible?: boolean;
   x: number; y: number; readonly width: number; readonly height: number;
-  readonly text?: unknown; readonly label?: unknown; readonly title?: unknown; readonly styleName?: unknown; selectedIndex?: number;
+  readonly text?: unknown; readonly toolTip?: unknown; readonly label?: unknown; readonly title?: unknown; readonly styleName?: unknown; selectedIndex?: number;
   readonly dataProvider?: { readonly length: number; getItemAt?(index: number): unknown }; readonly parent?: Shown;
   addChild(child: Shown): void; removeChild(child: Shown): void; getStyle?(name: string): unknown; dispatchEvent(event: unknown): void;
 }
 interface Program { readonly runtime: { definition(name: string): unknown; construct(type: unknown, ...args: readonly unknown[]): unknown }; readonly root: Shown }
-interface Page { game: Program; opened: Shown; stacks: Shown[] }
+interface Page { game: Program; opened: Shown; stacks: Shown[]; heads: Shown[] }
 declare const window: Page & typeof globalThis;
 
 export interface Element {
   readonly name: string; readonly kind: string;
   readonly x: number; readonly y: number; readonly width: number; readonly height: number;
-  readonly style?: string; readonly text?: string; readonly fontSize?: number; readonly bold?: boolean; readonly color?: string; readonly align?: string;
+  readonly style?: string; readonly text?: string; readonly fontSize?: number; readonly bold?: boolean; readonly color?: string; readonly align?: string; /** What the original tells about it under the mouse. */ readonly tip?: string;
 }
 export interface Opened { readonly width: number; readonly height: number; readonly problem?: string }
 /** Something with several pages: tabs, or a list that changes what stands beside it. */
@@ -81,6 +81,24 @@ export function choose([choice, page]: readonly [number, number]): void {
   one.dispatchEvent(runtime.construct(runtime.definition("mx.events::ListEvent"), "change"));
 }
 
+/** Some windows change their page with plain buttons that only look like tabs. Gives their words; each one is pressed once. */
+export function headButtons(): readonly string[] {
+  const found: Shown[] = [];
+  const walk = (parent: Shown, inBar: boolean): void => (parent.$children ?? []).forEach((one) => {
+    if (one.visible === false) return;
+    const kind = (one as object).constructor.name;
+    if (!inBar && /Button/.test(kind) && /Tab$/.test(String(one.styleName ?? ""))) found.push(one);
+    walk(one, inBar || /TabBar|ToggleButtonBar|TabNavigator/.test(kind));
+  });
+  walk(window.opened, false);
+  window.heads = found;
+  return found.map(({ label }) => String(label ?? ""));
+}
+export function pressHead(index: number): string {
+  const { runtime } = window.game;
+  try { window.heads[index]!.dispatchEvent(runtime.construct(runtime.definition("flash.events::MouseEvent"), "click", true)); return ""; } catch (error) { return String(error).slice(0, 120); }
+}
+
 export function elements(): readonly Element[] {
   const PLAIN = /^(UITextField|TextField|FlexShape|FlexSprite|HaloBorder|UIComponent|SpriteAsset|.*Skin|.*__embed_.*)$/;
   const WHOLE = /Button|Slot|Label|Text|ComboBox|Stepper|CheckBox|Radio|Image|Rule|ProgressBar|ScrollBar/;
@@ -97,6 +115,7 @@ export function elements(): readonly Element[] {
         name: one.name ?? "", kind, x: round(x), y: round(y), width: round(one.width), height: round(one.height),
         ...(typeof one.styleName === "string" && one.styleName ? { style: one.styleName } : {}),
         ...(text === undefined ? {} : { text }),
+        ...(typeof one.toolTip === "string" && one.toolTip ? { tip: one.toolTip } : {}),
         ...(styled ? { fontSize: Number(one.getStyle!("fontSize")), bold: one.getStyle!("fontWeight") === "bold", color: `#${Number(one.getStyle!("color")).toString(16).padStart(6, "0")}`, align: String(one.getStyle!("textAlign")) } : {}),
       });
     }

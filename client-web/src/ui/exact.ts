@@ -46,6 +46,13 @@ export function press(words: string, [left, top, width, height]: Spot, kind: But
   fill(element, words, width, size);
   return element;
 }
+/** Puts what is there side by side in the middle of a row. */
+export function inRow(row: HTMLElement, width: number, all: readonly HTMLElement[], gap = 3): void {
+  const wide = all.reduce((sum, { style }) => sum + parseFloat(style.width), gap * (all.length - 1));
+  let left = (width - wide) / 2;
+  for (const one of all) { one.style.left = `${left}px`; left += parseFloat(one.style.width) + gap; }
+  row.replaceChildren(...all);
+}
 /** One of several, or on and off: the box with its name beside it. */
 export function box(words: string, [left, top, width, height]: Spot, isOn: boolean, done: () => void, size = SIZE): HTMLButtonElement {
   const element = at(make("button", "tick exact"), left, top, width, height);

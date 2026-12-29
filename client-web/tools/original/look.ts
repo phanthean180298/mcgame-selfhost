@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { ORIGINALS } from "../../folders.ts";
-import { alone, choices, choose, elements, openWindow, type Element } from "./inPage.ts";
+import { alone, choices, choose, elements, headButtons, openWindow, pressHead, type Element } from "./inPage.ts";
 
 /** The untouched skins of the original. Without "icons" the page shows our own earlier frames. */
 const PROGRAM = "http://127.0.0.1:5174/?goc&icons=goc";
@@ -67,6 +67,12 @@ async function pagesOf(page: Page, panel: string, folder: string): Promise<Look>
     }
   };
   await walk([], new Set());
+  for (const [index, words] of (await page.evaluate(headButtons)).entries()) {
+    if (await page.evaluate(pressHead, index)) continue;
+    await page.waitForTimeout(PAGE_TIME);
+    await keep([words]);
+    await page.evaluate(headButtons);
+  }
   return { panel, width, height, pages };
 }
 
@@ -86,7 +92,8 @@ export async function look(panels: readonly string[]): Promise<void> {
     for (const panel of panels) {
       const folder = join(ORIGINALS, panel);
       mkdirSync(folder, { recursive: true });
-      const seen = await pagesOf(page, panel, folder);
+      const seen = await pagesOf(page, panel, folder).catch((error: unknown) => { console.info(`${panel}: ${String(error).slice(0, 160)}`); });
+      if (!seen) continue;
       writeFileSync(join(folder, "layout.json"), JSON.stringify(seen, undefined, 1));
       writeFileSync(join(folder, "index.html"), preview(seen));
       console.info(`${panel}: ${seen.width} x ${seen.height}, ${seen.pages.length} pages in ${folder}`);

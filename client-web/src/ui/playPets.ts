@@ -39,7 +39,7 @@ export class PlayPets {
       line(names.petClasses[pet.kind] ?? "", [162, 80, 100, 18]), element, line(`Cấp độ mang theo: ${pet.level}`, [262, 80, 128, 18], { align: "right", color: isYoung ? "#ff9d86" : "#7dff7a" }),
       at(make("div", "well"), 410, 75, 220, 145), at(make("p", "scroll play-words", pet.info), 418, 83, 204, 129),
       ...TALENTS.flatMap((name, index) => { const own = pet.talents[index]!; return [line(name, [155, 240 + 26 * index, 58, 20], { align: "center" }), line(`Nhỏ nhất: ${Math.round(own * LEAST)}  Lớn nhất: ${Math.round(own * MOST)}`, [216, 239 + 26 * index, 180, 22], { align: "center" })]; }),
-      at(talentPentagon(TALENTS.map((name, index) => ({ name, own: pet.talents[index]!, more: 0, final: pet.talents[index]! }))), 415, 247, 111, 111),
+      at(talentPentagon(TALENTS.map((name, index) => ({ name, own: pet.talents[index]!, grown: 0, more: 0, final: pet.talents[index]! }))), 415, 247, 111, 111),
       line("Kỹ năng sẵn có", [534, 253, 96, 20], { align: "center" }), ...SKILL_SPOTS.map(([left, top], index) => {
         const skill = skills[index];
         const place = at(make("i", "slot", ...(skill?.[1] ? [Object.assign(make("img"), { src: `/art/icons/${skill[1]}`, alt: skill[0] })] : [])), left, top, 34, 34);

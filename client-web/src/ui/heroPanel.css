@@ -1,12 +1,13 @@
 .person { --slot-size: 34px; }
-.original.person > .tabs button { padding: 1px 0 0; font-size: 10px; letter-spacing: -0.2px; }
-.original.person > .tip:not(.over):has(.details) { width: 272px; }
 .hero-page { position: absolute; inset: 0; }
 .hero-page[hidden] { display: none; }
-.hero-page img.hero-face { border: 2px solid #35dceb; border-radius: 6px; object-fit: cover; }
-.original .hero-page .field.wide { width: 94px; }
-.original .fold { width: 13px; padding: 0; border: 1px solid #35dceb; border-radius: 0 6px 6px 0; background: linear-gradient(90deg, #0f3f59, #18587a); color: #fff27a; font: 900 11px/1 "Nunito", sans-serif; cursor: pointer; }
-.original .fold:hover { filter: brightness(1.25); }
+.hero-page img.hero-body { object-fit: contain; }
+.original .fold { z-index: 1; padding: 0; border: 0; background: url("./original/hide.webp") center / 100% 100% no-repeat; cursor: pointer; }
+.original .fold[aria-expanded="true"] { scale: -1 1; }
+.original .fold:hover { background-image: url("./original/hideover.webp"); }
+.battle-place { padding: 0 2px 0 16px; border: 0; background: url("./original/batpos.webp") center / 100% 100% no-repeat; color: #f5ba73; font: 700 10px/1 "Nunito", sans-serif; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; cursor: pointer; }
+.battle-place:hover { background-image: url("./original/batposover.webp"); }
+.battle-place:active { background-image: url("./original/batposdown.webp"); }
 .hero-page .missing { position: absolute; inset: 60px 20px auto; text-align: center; }
 /* What a thing is called, its colour tells how good it is. Other windows use it too. */
 .about-item h3[data-quality] { font-size: 14px; color: var(--words); }

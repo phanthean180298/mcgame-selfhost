@@ -1,3 +1,9 @@
+.window { display: flex; flex-direction: column; width: min(660px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+.window > header { flex: none; }
+#ui > .window { position: absolute; z-index: 1; inset: 0; height: fit-content; margin: auto; }
+#ui:has(> .battle-bar, > .quit-watch) > .window:not(.in-fight) { display: none; }
+/* Notices stay readable while a window is open. */
+#ui > .notice { position: relative; pointer-events: none; }
 .hud .place button { min-height: 28px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; pointer-events: auto; }
 .hud .place button::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 2px 3px 8px; border: solid var(--words-title); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 /* What the title, the tabs and the rims take from the height of the screen. */

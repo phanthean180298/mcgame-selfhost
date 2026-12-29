@@ -161,6 +161,8 @@ export class Session {
   done: ReadonlySet<number> = new Set();
   /** Quests that come in rounds, with the rounds already done. */
   loops: ReadonlyMap<number, number> = new Map();
+  /** When each round was taken last, also after it is over. */
+  loopTimes: ReadonlyMap<number, number> = new Map();
   /** Everything the server told about the own character, under the names it uses. */
   self: Dict = {};
   /** Whether other players may attack this one outside the towns. */
@@ -318,7 +320,7 @@ export class Session {
     line.on("onCancelQuest", (value) => { const { flag, qid } = dict(value); if (flag) this.forgetQuest(Number(qid)); });
     line.on("onTakeLoop", (value) => { const { flag, d } = dict(value); if (flag) this.keepLoop(dict(d)); });
     line.on("onFinishLoopQuest", (value) => this.keepLoop(dict(value)));
-    line.on("onCancelLoopQuest", (value) => { const { flag, id } = dict(value); if (!flag) return; this.loops = new Map([...this.loops].filter(([loop]) => loop !== Number(id))); this.signs.all(); });
+    line.on("onCancelLoopQuest", (value) => { const { flag, id } = dict(value); if (!flag) return; this.loops = new Map([...this.loops].filter(([loop]) => loop !== Number(id))); this.signs.all(); this.onQuests(); });
     line.on("updateActivityList", (all) => this.keepEvents(eventsOf(all)));
     line.on("updateActivityState", (one) => this.keepEvents(eventsOf([one!]).reduce(withEvent, this.events)));
     for (const [call, change] of Object.entries(CHANGES)) line.on(call, (...parts) => this.keepThings(change(this.things, ...parts)));
@@ -428,7 +430,11 @@ export class Session {
     this.signs.changed(before, this.quests);
     this.onQuests();
   }
-  private keepLoop({ id, ft }: Dict): void { this.loops = new Map([...this.loops, [Number(id), Number(ft ?? 0)]]); }
+  private keepLoop({ id, ft, takeDate }: Dict): void {
+    this.loops = new Map([...this.loops, [Number(id), Number(ft ?? 0)]]);
+    if (Number(takeDate) > 0) this.loopTimes = new Map([...this.loopTimes, [Number(id), Number(takeDate)]]);
+    this.onQuests();
+  }
   private forgetQuest(id: number): void { this.keepQuests([...this.quests].filter(([other]) => other !== id)); }
   async loadQuests(): Promise<void> {
     const all = await this.line.ask("initQuestManager");
@@ -436,7 +442,9 @@ export class Session {
     if (all === null) return;
     const { q, l, completedIds } = dict(all);
     this.done = new Set(listOf(completedIds).map(Number));
-    this.loops = new Map(Object.values(dict(l)).map(dict).map(({ id, ft }) => [Number(id), Number(ft ?? 0)] as const));
+    const loops = Object.values(dict(l)).map(dict);
+    this.loops = new Map(loops.map(({ id, ft }) => [Number(id), Number(ft ?? 0)] as const));
+    this.loopTimes = new Map([...this.loopTimes, ...loops.map(({ id, takeDate }) => [Number(id), Number(takeDate ?? 0)] as const)]);
     this.keepQuests(Object.values(dict(q)).map(progressOf).map((quest) => [quest.id, quest] as const));
   }
   async dropQuest(id: number): Promise<void> {
@@ -736,6 +744,13 @@ export class Session {
     this.line.send("takeLoop", loop, npc);
     return Boolean(dict((await answer)[0]).flag);
   }
+  async dropLoop(loop: number): Promise<void> {
+    const answer = this.line.next("onCancelLoopQuest");
+    this.line.send("cancelLoop", loop);
+    if (!dict((await answer)[0]).flag) throw new Error("Không thể xóa vòng vừa nhận!");
+  }
+  /** Gives the quest of a round again when it was lost. */
+  repairLoop(loop: number): void { this.line.send("loopRepaire", loop); }
   /** The quests on the board now. The server mixes them anew every time. */
   async boardQuests(): Promise<readonly number[]> {
     const { f, data } = dict(await this.line.ask("initCB"));

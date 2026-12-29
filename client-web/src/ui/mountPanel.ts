@@ -49,7 +49,7 @@ export class MountPanel {
   }
   private async show(): Promise<void> {
     const [data, mount] = await Promise.all([mountData(), mounts.readMount(this.session)]);
-    if (!mount) return this.tell("Hoàn thành nhiệm vụ phổ cập nghề Sơ Cấp để có thú cưỡi.");
+    if (!mount) return this.tell("Chỉ có người chơi chuyển sinh và sở hữu thú cưỡi mới mở được chức năng này");
     if (this.box) return;
     [this.data, this.mount] = [data, mount];
     this.chosen = mount.forms.has(mount.riding) ? mount.riding : ([...mount.forms.keys()][0] ?? 0);
