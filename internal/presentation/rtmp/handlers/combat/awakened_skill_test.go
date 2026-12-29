@@ -53,3 +53,26 @@ func TestAwakenedSkillNeedsTheTalent(t *testing.T) {
 		}
 	}
 }
+
+func TestLearnedSkillMayBeUsedAtALowerLevel(t *testing.T) {
+	manager := gamedata.NewManager(nil, zap.NewNop())
+	rows := []json.RawMessage{
+		json.RawMessage(`{"id":1796,"code_name":"SKILL114001","level":8,"ex_sid1":-1}`),
+		json.RawMessage(`{"id":1797,"code_name":"SKILL114001","level":9,"ex_sid1":-1}`),
+		json.RawMessage(`{"id":1798,"code_name":"SKILL114001","level":10,"ex_sid1":-1}`),
+		json.RawMessage(`{"id":1799,"code_name":"SKILL114041","level":1,"ex_sid1":-1}`),
+		json.RawMessage(`{"id":1,"code_name":"","level":1,"ex_sid1":-1}`),
+	}
+	if err := manager.GetCache().LoadTable(models.TableSkill, rows); err != nil {
+		t.Fatal(err)
+	}
+	h := &Handler{logger: zap.NewNop(), gameData: manager, skillOwnership: &stubOwnership{allow: map[int]bool{1797: true}}}
+	if level, id, known := h.characterSkill(context.Background(), 7, 1796); !known || id != 1796 || level != 8 {
+		t.Errorf("lower level gives skill %d level %d known=%v, want 1796 level 8", id, level, known)
+	}
+	for _, sent := range []int{1798, 1799, 1, 999} {
+		if _, _, known := h.characterSkill(context.Background(), 7, sent); known {
+			t.Errorf("skill %d must be refused: it is higher, of another family or unknown", sent)
+		}
+	}
+}

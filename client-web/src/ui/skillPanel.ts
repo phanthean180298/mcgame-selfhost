@@ -101,8 +101,8 @@ export class SkillPanel {
   private async row(known: Known, index: number): Promise<HTMLElement> {
     const [id] = stepOf(known);
     const [name, icon, kind] = (await skillRow(id)) ?? [`Kỹ năng ${id}`, "", 0];
-    const press = (): void => { if (this.choice) choose(this.choice, id, this.tell); };
-    const picture = hint(slot({ name, picture: icon ? `/art/icons/${icon}` : "", quality: "common", count: 1 }, press), () => skillTip(id));
+    const press = (wanted = id): void => { if (this.choice) choose(this.choice, wanted, this.tell); };
+    const picture = hint(slot({ name, picture: icon ? `/art/icons/${icon}` : "", quality: "common", count: 1 }, () => press()), () => skillTip(id));
     if (has(known) && kind === USABLE) this.carries(picture, id);
     const row = at(make("div", has(known) ? "skill-row" : "skill-row unknown", at(picture, 6, 4), at(make("span", "skill-name", name), 44, 3, 55, 36), ...this.levels(known, press)), 7, 9 + index * ROW, 320, 42);
     if (this.choice?.why(id)) row.classList.add("lacking");
@@ -114,14 +114,14 @@ export class SkillPanel {
     picture.draggable = true;
     picture.addEventListener("dragstart", ({ dataTransfer }) => dataTransfer?.setData(SKILL_DRAG, String(id)));
   }
-  /** The server knows only the highest level that was learned, so a press on a lower one uses that too. */
-  private levels({ family, at: own }: Known, press: () => void): readonly HTMLElement[] {
+  /** A press on a learned level uses the skill at that level, as in the original: the cost and for some the element are its own. */
+  private levels({ family, at: own }: Known, press: (id?: number) => void): readonly HTMLElement[] {
     return Array.from({ length: family[0] === From.artifact ? WEAPON_LEVELS : LEVELS }, (_, index) => {
       const level = make("button", "skill-level");
       const step = family[2][index];
       Object.assign(level, { type: "button", ariaLabel: `Cấp ${index + 1}`, ariaDisabled: String(index > own) });
       level.style.backgroundPositionX = `${-index * LEVEL_WIDE}px`;
-      level.addEventListener("click", () => { if (index <= own) press(); });
+      level.addEventListener("click", () => { if (index <= own) press(step?.[0]); });
       if (step) hint(level, () => skillTip(step[0]));
       return at(level, FIRST_LEVEL + index * LEVEL_WIDE, 8, index === LEVELS - 1 ? LAST_WIDE : LEVEL_WIDE, 27);
     });

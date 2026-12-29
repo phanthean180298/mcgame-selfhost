@@ -18,7 +18,7 @@ import type { Owned } from "./game/items.ts";
 import { idOf, isFighting, skillPlaces, whyNotFight, type Pet } from "./game/pets.ts";
 import type { Arena } from "./world/arena.ts";
 import type { Scene } from "./world/scene.ts";
-import { Action, anyEnemy, dict, goalsOf, isOurs, lackFor, NOBODY, reaches, type Deed, type Fighter, type Opening, type Order, type Script, type Skill, type Standing } from "./game/battle.ts";
+import { Action, anyEnemy, dict, goalsOf, isOurs, lackFor, lowerLevel, NOBODY, reaches, type Deed, type Fighter, type Opening, type Order, type Script, type Skill, type Standing } from "./game/battle.ts";
 import type { FightEvents, Learned, Session } from "./game/session.ts";
 
 /** The player has 25 seconds, as in the original; the server itself waits for 30. */
@@ -203,11 +203,15 @@ export class Fight implements FightEvents {
     }
     this.plain(name);
   }
+  private lower(actor: Fighter, id: number): Skill | undefined {
+    const row = actor.kind === "hero" ? this.words.skills[id] : undefined;
+    return lowerLevel(this.skillsOf(actor), id, row && { name: row[0], target: row[3], mp: row[4], sp: row[5] });
+  }
   /** The windows of the original: a press in them chooses for this turn. */
   private offerSkills(): void {
     const { actor } = this;
     if (!actor) return;
-    const known = (id: number): Skill | undefined => this.skillsOf(actor).find((skill) => skill.id === id);
+    const known = (id: number): Skill | undefined => this.skillsOf(actor).find((skill) => skill.id === id) ?? this.lower(actor, id);
     const why = (id: number): string | undefined => {
       const skill = known(id);
       return skill ? lackFor(skill, this.arena!.powerOf(actor.place)) : "Kỹ năng này không dùng được trong trận.";

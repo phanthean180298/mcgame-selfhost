@@ -4,6 +4,8 @@
 // awakened version of the skill (ex_sid1..3 of the learned row, by talent level). The
 // player still only owns the plain skill, so the sent id is traced back to it. A plain
 // id sent for an awakened skill is raised to the awakened version too.
+// As in the original, a learned skill may also be used at any level below the learned one: every
+// level is a row of its own with the same code name, its own cost and, for some, its own element.
 package combat
 
 import (
@@ -36,6 +38,10 @@ func isAwakenedForm(template *models.SkillTemplate, skillID int) bool {
 	return int(template.ExSid1) == skillID || int(template.ExSid2) == skillID || int(template.ExSid3) == skillID
 }
 
+func isLowerLevel(asked, learned *models.SkillTemplate) bool {
+	return asked != nil && asked.CodeName != "" && asked.CodeName == learned.CodeName && asked.Level > 0 && asked.Level < learned.Level
+}
+
 func (h *Handler) awakened(ctx context.Context, characterID int64, skillID int) int {
 	if h.talents == nil || h.gameData == nil {
 		return 0
@@ -61,7 +67,7 @@ func (h *Handler) characterSkill(ctx context.Context, characterID int64, skillID
 		}
 		return learned.Level, skillID, true
 	}
-	if h.talents == nil || h.gameData == nil {
+	if h.gameData == nil {
 		return 0, 0, false
 	}
 	owned, err := h.skillOwnership.GetAllSkills(ctx, characterID)
@@ -70,7 +76,16 @@ func (h *Handler) characterSkill(ctx context.Context, characterID int64, skillID
 	}
 	for _, learned := range owned {
 		template := h.gameData.GetSkill(learned.SkillID)
-		if template == nil || !isAwakenedForm(template, skillID) {
+		if template == nil {
+			continue
+		}
+		if lower := h.gameData.GetSkill(skillID); isLowerLevel(lower, template) {
+			if id := h.awakened(ctx, characterID, skillID); id > 0 {
+				return int(lower.Level), id, true
+			}
+			return int(lower.Level), skillID, true
+		}
+		if h.talents == nil || !isAwakenedForm(template, skillID) {
 			continue
 		}
 		if h.awakened(ctx, characterID, learned.SkillID) == skillID {

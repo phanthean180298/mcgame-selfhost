@@ -60,6 +60,7 @@ Trước 25/12 máy chủ không có phần này. Nay có ở `internal/domain/c
 - Lúc nào thắp được: lấy MP còn lại sau khi trả, chia cho 3. Phi Vũ cần dư 2, bốn chiêu nhóm nhỏ cần dư 1, năm chiêu nhóm lớn cần dư 0. Hai nguồn khớp nhau và khớp MP trong bảng: https://zhidao.baidu.com/question/404721194 và https://vuaphapthuat.fandom.com/vi/wiki/Combo_Xạ_Thủ.
 - Combo ẩn (sửa 29/12/2026, theo trang fandom trên): chiêu đúng nguyên tố mà MP không thắp được thì không hiện chữ, nhưng combo vẫn chạy tiếp sang nguyên tố sau. Chiêu sai nguyên tố mà không thắp thì đứt.
 - Combo không có hạn lượt: đánh thường, trạng thái xấu, chết, hết trận đều không làm mất, chỉ mất khi thoát game. Bản gốc còn mất khi chuyển kênh, chưa làm. Giữ trong bộ nhớ máy chủ nên khởi động lại máy chủ cũng mất.
+- Chọn cấp chiêu (29/12/2026): bản gốc cho dùng chiêu ở cấp thấp hơn cấp đã học (`skillLevelClicked` trong `SkillManager.as`), mỗi cấp tốn MP khác nhau và Phi Vũ, Tinh Hà đổi cả nguyên tố, nên combo dựa vào đó. Server nhận số của cấp thấp hơn (`isLowerLevel`), client bấm ô số cấp trong bảng Kỹ năng khi đang trận (`lowerLevel`). Thanh nhanh vẫn chỉ giữ cấp cao nhất.
 - HP hiện tại chia 4 dư 3 thì ra Quang. Người chơi kể lại, có người thấy ngoại lệ.
 - **Còn trống:** mức tăng tỉ lệ bạo kích khi đúng chuỗi (chữ chiêu ghi "tạm thời gia tăng bạo kích", vài người chơi kể là bạo kích liên tục, không ai ghi số); sau chiêu Ám ẩn thì chờ nguyên tố nào; Nguyên Tố Xung Kích (5658 đến 5667) có theo quy tắc MP này không.
 

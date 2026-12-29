@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { missed, spreads, type Deed } from "../src/game/battle.ts";
+import { lowerLevel, missed, spreads, type Deed, type Skill } from "../src/game/battle.ts";
 import { medicineEffect } from "../src/game/effects.ts";
 
 const deed = (more: Partial<Deed>): Deed => ({ from: 10, to: 0, act: 3, delay: 0, source: {}, target: {}, arrivals: [], words: "", ...more });
@@ -34,4 +34,18 @@ describe("a skill on several", () => {
 it("medicine shows what it does", () => {
   expect(medicineEffect({ rHp: 100 })).toBeDefined();
   expect(medicineEffect({})).toBeUndefined();
+});
+
+describe("a learned skill at a lower level, as in the original", () => {
+  const own: Skill = { id: 1798, name: "Phi Vũ", icon: "a.png", target: 4, mp: 300, sp: 0, level: 10 };
+  const row = { name: "Phi Vũ", target: 4, mp: 200, sp: 0 };
+  it("has the number and the cost of that level", () => {
+    expect(lowerLevel([own], 1796, row)).toEqual({ ...own, id: 1796, mp: 200, level: 8 });
+  });
+  it("is refused above the learned level, for another skill, and when nothing is known of it", () => {
+    expect(lowerLevel([own], 1799, row)).toBeUndefined();
+    expect(lowerLevel([own], 1788, row)).toBeUndefined();
+    expect(lowerLevel([own], 1796, { ...row, name: "Vẫn Thạch" })).toBeUndefined();
+    expect(lowerLevel([own], 1796, undefined)).toBeUndefined();
+  });
 });

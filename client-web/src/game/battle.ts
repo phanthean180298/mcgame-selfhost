@@ -68,6 +68,12 @@ export function missed({ from, to, act, source, target }: Deed, round: readonly 
   return !source.catchF && Object.keys(target).every((key) => key === "attackEff") && !round.some((one) => one.from === to);
 }
 
+const LEVELS = 10;
+/** A level below the learned one, which may be used as in the original. Every level has its own number, under the same name. */
+export function lowerLevel(learned: readonly Skill[], id: number, now: { readonly name: string; readonly mp: number; readonly sp: number; readonly target: number } | undefined): Skill | undefined {
+  const own = learned.find(({ name, id: highest }) => name === now?.name && id < highest && highest - id < LEVELS);
+  return own && now ? { ...own, ...now, id, level: Math.max(1, own.level - (own.id - id)) } : undefined;
+}
 /** What is missing for a skill, in words, or nothing when it can be paid. */
 export function lackFor({ mp, sp }: Pick<Skill, "mp" | "sp">, has: { readonly mp: number; readonly sp: number }): string | undefined {
   if (mp > has.mp) return "Không đủ mana.";
