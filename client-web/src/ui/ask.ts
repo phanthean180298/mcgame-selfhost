@@ -14,11 +14,20 @@ export function askIn(about: HTMLElement, yes: string, words: readonly HTMLEleme
   (form.querySelector<HTMLElement>("input, select") ?? form.querySelector("button"))?.focus();
 }
 /** A question in the middle of the screen. There is only one at a time: a new one takes the place of the old one. As in the original the button that agrees stands first. */
-export function askBox(ui: HTMLElement, title: string, words: string, yes: string, done: () => void, undone: () => void = () => undefined): void {
+export function askBox(ui: HTMLElement, title: string, words: string | readonly (Node | string)[], yes: string, done: () => void, undone: () => void = () => undefined, no = "Thôi"): void {
   ui.querySelector(":scope > .question")?.remove();
   const away = (): void => { box.remove(); undone(); };
   const agree = button(yes, "main", () => { box.remove(); done(); });
-  const box = panel(title, away, make("p", "", words), make("div", "row", agree, button("Thôi", "plain", away)));
+  const box = panel(title, away, make("p", "", ...(typeof words === "string" ? [words] : words)), make("div", "row", agree, button(no, "plain", away)));
+  box.classList.add("question");
+  standQuestion(ui, box, agree);
+}
+/** Only tells something: one button puts it away. */
+export function showBox(ui: HTMLElement, title: string, words: readonly (Node | string)[], yes: string): void {
+  ui.querySelector(":scope > .question")?.remove();
+  const away = (): void => box.remove();
+  const agree = button(yes, "main", away);
+  const box = panel(title, away, make("p", "", ...words), make("div", "row", agree));
   box.classList.add("question");
   standQuestion(ui, box, agree);
 }

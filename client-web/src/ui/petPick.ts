@@ -8,16 +8,18 @@ import { petLink } from "./nameInChat.ts";
 import type { Item, Quality } from "./frame.ts";
 
 const QUALITIES: readonly Quality[] = ["common", "green", "blue", "purple", "orange"];
-/** The colours of the bag of pets, as the original sorts them: the name, the rank, and how wide the tab is. */
-const COLOURS = [["Tất cả", undefined, 48], ["Cam", 4, 34], ["Tím", 3, 32], ["Lam", 2, 34], ["Lục", 1, 32], ["Trắng", 0, 40]] as const;
+/** The colours of the bag of pets, as the original sorts them: the name and the rank. */
+const COLOURS = [["Toàn bộ", undefined], ["Cam", 4], ["Tím", 3], ["Lam", 2], ["Lục", 1], ["Trắng", 0]] as const;
+/** How wide the tabs of the original are for every letter. */
+const LETTER = 9;
 export type Colour = number | undefined;
 export const ofColour = (pets: readonly Pet[], colour: Colour): readonly Pet[] => (colour === undefined ? pets : pets.filter((pet) => rankOf(pet) === colour));
-/** The row of tabs with the colours. `scale` is the part of the usual width there is room for. */
-export function colourTabs(chosen: () => Colour, choose: (colour: Colour) => void, scale: number): HTMLElement {
-  const row = make("div", "tabs colours", ...COLOURS.map(([name, colour, width]) => {
+/** The row of tabs with the colours. */
+export function colourTabs(chosen: () => Colour, choose: (colour: Colour) => void, letter = LETTER): HTMLElement {
+  const row = make("div", "tabs colours", ...COLOURS.map(([name, colour]) => {
     const head = make("button", "word", name);
     Object.assign(head, { type: "button", role: "tab", ariaSelected: String(colour === chosen()) });
-    head.style.width = `${width * scale}px`;
+    head.style.width = `${name.length * letter}px`;
     head.addEventListener("click", () => {
       choose(colour);
       [...row.children].forEach((one) => { one.ariaSelected = String(one === head); });

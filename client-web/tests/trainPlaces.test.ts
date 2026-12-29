@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Pet } from "../src/game/pets.ts";
-import { takerOf, type PetTaker } from "../src/game/trainPlaces.ts";
+import { petsOn, takerOf, type PetTaker } from "../src/game/trainPlaces.ts";
 
 const pet = (id: number): Pet => ({ id }) as unknown as Pet;
 const place = (isFull: boolean, ...ids: readonly number[]): PetTaker => ({ isFull, pets: () => ids.map(pet), none: "", put: () => undefined });
@@ -19,5 +19,16 @@ describe("a pet pressed in the bag beside the training window", () => {
   });
   it("is refused when no place takes it", () => {
     expect(takerOf([place(false, 1)], pet(9))).toBeUndefined();
+  });
+});
+
+describe("the pets in the bag beside the training window", () => {
+  const one = (id: number, tid: number, growRate: number, classIds = "2"): Pet => ({ id, tid, growRate, creatureData: { classId: 2, classIds } });
+  const all = [one(1, 5, 1.2), one(2, 9, 1.4), one(3, 9, 2.1), one(4, 7, 1.1, "10")];
+  it("stand by kind, the best first", () => {
+    expect(petsOn("Dung Hợp", all).map(({ id }) => id)).toEqual([3, 2, 4, 1]);
+  });
+  it("are only divine ones where points are taken back", () => {
+    expect(petsOn("Tẩy Điểm", all).map(({ id }) => id)).toEqual([4]);
   });
 });

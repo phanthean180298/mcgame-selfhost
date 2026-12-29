@@ -113,3 +113,6 @@
 .scroll::-webkit-scrollbar { width: 14px; height: 14px; }
 .scroll::-webkit-scrollbar-track { border: 0 solid transparent; border-image: url("./original/track.webp") 12 7 12 7 fill / 6px 3.5px; }
 .scroll::-webkit-scrollbar-thumb { border: 0 solid transparent; border-image: url("./original/thumb.webp") 9 0 13 0 fill / 4.5px 0 6.5px; }
+.scroll::-webkit-scrollbar-button:vertical { display: none; width: 14px; height: 16px; background: url("./original/scrollup.webp") center / 100% 100% no-repeat; }
+.scroll::-webkit-scrollbar-button:vertical:start:decrement, .scroll::-webkit-scrollbar-button:vertical:end:increment { display: block; }
+.scroll::-webkit-scrollbar-button:vertical:end:increment { background-image: url("./original/scrolldown.webp"); }

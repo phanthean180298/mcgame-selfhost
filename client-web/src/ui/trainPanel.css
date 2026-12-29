@@ -1,14 +1,5 @@
-.train-box .pet-page { inset: auto; }
-.original.train-box .tabs button { width: 53px; padding: 1px 0 0; font-size: 10px; }
-.train-guide { overflow: auto; padding-right: 4px; font-size: 11px; line-height: 1.4; scrollbar-width: thin; white-space: pre-line; }
-.train-box .tick { white-space: nowrap; }
-.train-box .head { color: #fff3c4; font-size: 11px; font-weight: 800; text-align: center; white-space: nowrap; }
-.train-box .told { text-align: center; font-size: 11.5px; }
-.train-box .numbers { font-size: 11px; line-height: 1.35; white-space: pre-line; }
-.train-box .slot img { width: 100%; height: 100%; object-fit: cover; border-radius: 2px; }
-.train-many { display: grid; align-content: start; overflow: auto; scrollbar-width: thin; }
-.pet-line .tick-mark { flex: none; width: 13px; }
-.train-pick .pet-line { height: 24px; font-size: 12.5px; }
-.train-pick .pet-line small { margin-left: auto; color: #c9e6ea; font-size: 11px; }
-.original select.train-kind { height: 22px; padding: 0 6px; border: 0 solid transparent; border-image: url("./original/teal.webp") 18 18 14 18 fill / 9px 9px 7px; background: none; color: #fff3c4; font: 800 11.5px/1 "Nunito", sans-serif; }
-.train-kind option { background: #123a52; color: #fff; }
+/* "Luyện pet": the places count from the corner of the window, as in the original. */
+.train-box .pet-page { position: absolute; inset: 0; pointer-events: none; }
+.train-box .pet-page > * { pointer-events: auto; }
+.train-box .pet-page > .line, .train-box .pet-page > .lines { pointer-events: none; }
+.original.train-box select { padding-right: 17px; font-size: 10px; }

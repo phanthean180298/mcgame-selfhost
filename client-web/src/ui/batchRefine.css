@@ -1,0 +1,5 @@
+/* "Tẩy luyện hàng loạt": the places count from the corner of the window, as in the original. */
+.batch-refine, .batch-refine > *, .batch-refine .thin > * { position: absolute; }
+.batch-refine { inset: 0; }
+.batch-refine .thin { box-sizing: border-box; border: 1px solid #9ad4dc; border-radius: 3px; }
+.batch-refine .work-refined { overflow: hidden; font-size: 11px; line-height: 18px; text-overflow: ellipsis; }

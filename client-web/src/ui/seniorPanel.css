@@ -1,0 +1,5 @@
+/* The list of pets in the window for senior fusion. */
+.senior-head { border-bottom: 1px solid #2f7f90; background: #0f3d50; }
+.senior-row { border-bottom: 1px solid rgb(127 208 220 / 0.18); }
+.senior-row > .slot { position: absolute; left: 0; top: 0; }
+.senior-row:hover { background: rgb(127 208 220 / 0.12); }

@@ -113,7 +113,7 @@ signInForm(ui, async (user, pass, force) => {
     const exchange = new ExchangePanel(session, donates, ui, place.tell);
     const shop = new ShopPanel(session, ui, place.tell, bag, donates, () => exchange.toggle());
     new PointShopPanel(session, ui, place.tell);
-    const openEvent = eventWindows(session, ui, place.tell, () => shop.toggleBig(), { 0: () => daily.toggle(), 44: () => tulaWindow.toggle(), 41: () => plazaWindow.toggle(), 22: () => rooms.toggle(), [-2]: () => treats.toggle(), [VIP]: () => vip.toggle(), [-1]: () => place.tell("Hiện chưa có chương trình Phúc Lợi.") });
+    const openEvent = eventWindows(session, ui, place.tell, { 0: () => daily.toggle(), 44: () => tulaWindow.toggle(), 41: () => plazaWindow.toggle(), 22: () => rooms.toggle(), [-2]: () => treats.toggle(), [VIP]: () => vip.toggle(), [-1]: () => place.tell("Hiện chưa có chương trình Phúc Lợi.") });
     const events = new EventBar(ui, openEvent);
     session.onEvents = (ids) => events.show(ids);
     const talk = new Conversation(session, ui, place.tell, scene);
@@ -130,7 +130,7 @@ signInForm(ui, async (user, pass, force) => {
     const chest = new ChestPanel(session, ui, place.tell);
     session.onChest = () => { talk.close(); chest.show(); bag.show(chest.window); };
     const fairies = new FairyPanel(session, ui, place.tell);
-    const pets = new PetPanel(session, ui, (partner, pet) => bag.showToUse(pet, partner), place.tell, () => shop.toggleBig());
+    const pets = new PetPanel(session, ui, (partner, pet) => bag.showToUse(pet, partner), place.tell);
     const skills = new SkillPanel(session, ui, place.tell);
     const fight = new Fight(session, scene, ui, place.tell, { bag, skills, pets: new PetOrders(ui, place.tell) });
     const [deeds, diary] = [new Deeds(session), new Diary(session)];
@@ -200,7 +200,7 @@ signInForm(ui, async (user, pass, force) => {
     const auto = new AutoPanel(new Auto(session, scene, fight, place.tell), ui, () => autoFight.toggle());
     host.addEventListener("pointerdown", () => { if (!fight.fighting) auto.held(); });
     ui.addEventListener("pointerdown", () => auto.touched());
-    const workshop = new WorkshopPanel(session, ui, place.tell, () => shop.toggleBig());
+    const workshop = new WorkshopPanel(session, ui, place.tell);
     const life = new LifePanel(session, ui, place.tell);
     const [farm, offline] = [new FarmPanel(session, ui, teams, place.tell), new OfflinePanel(session, ui, place.tell)];
     const side = showSideMenu(ui, { "Bay": () => scene.changeFlight(), "Nạp": () => exchange.toggle(), "Luyện": () => pets.train(), "Chế tạo": () => workshop.toggle(), "Sản xuất": () => life.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => auto.toggle(), "Đấu Pet": () => petArena.toggle() }, place.tell);

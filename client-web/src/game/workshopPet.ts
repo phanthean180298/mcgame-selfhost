@@ -10,7 +10,9 @@ const LEVELS: Readonly<Record<number, number>> = { 40: 5, 60: 10, 80: 15, 100: 2
 const BINDS: Readonly<Record<number, number>> = { 40: 1, 80: 2, 100: 4, 120: 8, 140: 16, 160: 24 };
 const COLORS = [[2334, 1, 80], [2334, 2, 50], [2334, 4, 30], [2335, 8, 20]] as const;
 const REROLLS: Readonly<Record<number, number>> = { 3: 1, 4: 4 };
-const [LEVEL_ITEM, BIND_ITEM, REROLL_ITEM, REROLL_SILVER] = [2333, 2809, 3491, 30_000];
+const [LEVEL_ITEM, BIND_ITEM, REROLL_ITEM] = [2333, 2809, 3491];
+/** The same for every piece, so the window can tell it before one lies there. */
+export const REROLL_SILVER = 30_000;
 const [LEVEL_SHARES, SHARES] = [[1, 1.5, 2], [1, 2, 4]] as const;
 const silverOf = (level: number): number => level * level * 10;
 

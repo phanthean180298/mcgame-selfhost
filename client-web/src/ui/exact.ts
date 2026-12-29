@@ -77,13 +77,14 @@ export function stepper([left, top, width, height]: Spot, name: string, value: n
   input.addEventListener("change", () => { input.value = String(read()); });
   return at(make("div", "stepper", input, arrow("Thêm 1", 1), arrow("Bớt 1", -1)), left, top, width, height);
 }
-/** Makes a row of tabs stand where the original has it, each tab as wide as there. */
+/** Makes a row of tabs stand where the original has it, each tab as wide as there and all with letters of one size. */
 export function tabsAt(row: HTMLElement, left: number, top: number, widths: readonly number[]): HTMLElement {
   row.classList.add("exact");
-  [...row.querySelectorAll<HTMLElement>("button")].forEach((tab, index) => {
-    const width = widths[index]!;
-    tab.style.width = `${width}px`;
-    fill(tab, tab.textContent, width);
+  const heads = [...row.querySelectorAll<HTMLElement>("button")];
+  const size = Math.min(...heads.map((tab, index) => fit(tab.textContent, SIZE, widths[index]!)));
+  heads.forEach((tab, index) => {
+    tab.style.width = `${widths[index]!}px`;
+    tab.style.fontSize = `${size}px`;
   });
   return at(row, left, top);
 }

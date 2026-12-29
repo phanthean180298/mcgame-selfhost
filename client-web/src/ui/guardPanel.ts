@@ -136,7 +136,7 @@ export class GuardPanel {
     const list = ofColour(guard.guardsFor(HOLY, now, this.all), this.colour);
     const pages = Math.max(1, Math.ceil(list.length / ON_PAGE));
     this.page = Math.min(Math.max(this.page, 0), pages - 1);
-    const heads = colourTabs(() => this.colour, (colour) => { this.colour = colour; this.page = 0; this.draw(); }, 0.94);
+    const heads = colourTabs(() => this.colour, (colour) => { this.colour = colour; this.page = 0; this.draw(); }, 8.6);
     const places = Array.from({ length: ON_PAGE }, (_, index) => {
       const pet = list[this.page * ON_PAGE + index];
       const press = slot(pet && petItem(pet), () => {

@@ -16,6 +16,14 @@ test("only resting pets of the same kind and colour without gear are used up", (
   const all = [pet(1), pet(2), pet(3, { tid: 8 }), pet(4, { growRate: 1.7 }), pet(5, { state: 1 }), pet(6, { property: { equ3: 77 } }), pet(7, { state: 2 })];
   expect(train.partnersOf(all[0]!, all).map(({ id }) => id)).toEqual([2]);
 });
+test("a pet with gear or souls is alike, and tells what keeps it", () => {
+  const [bare, dressed, souls] = [pet(2), pet(3, { property: { equ3: 77 } }), pet(4, { soulInfo: { data: { 1: { id: 9 } } } })];
+  expect(train.alikeOf(pet(1), [bare, dressed, souls]).map(({ id }) => id)).toEqual([2, 3, 4]);
+  expect(train.whyKept(bare)).toBeUndefined();
+  expect(train.whyKept(dressed)).toContain("trang bị");
+  expect(train.whyKept(souls)).toContain("Mệnh Hồn");
+  expect(train.canBeUsedUp(souls)).toBe(false);
+});
 test("the page for points shows them all, and no stone is wasted", () => {
   expect(train.pointsOf(pet(1, { property: { finalStrength: 12, lastPoint: 5 } }))).toEqual([["Lực", 12], ["Xảo", 0], ["Nhẫn", 0], ["Trí", 0], ["Thần", 0], ["Điểm", 5]]);
   const [main, cost] = [pet(1, { growRate: 1.8 }), pet(2, { growRate: 2.3, creatureData: { classId: 2, classIds: "10" } })];

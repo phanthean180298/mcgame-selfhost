@@ -11,11 +11,13 @@ const PLACES = [9, 49, 90];
 const RATES = [68, 138, 208, 278];
 /** A needed material may have any level. */
 const ANY = -1;
+/** The first line of the list of classes shows the gear of all. */
+const ALL = 0;
 const QUALITIES = [["green", "Lục"], ["blue", "Lam"], ["purple", "Tím"], ["orange", "Cam"]] as const;
 
 export function makePage(bench: Bench, narrow: boolean): Page {
   const { craft, session, work } = bench;
-  let hero = Number(session.self.classId ?? 1);
+  let hero = ALL;
   let group = -1;
   let type = 0;
   let recipe: Recipe | undefined;
@@ -26,7 +28,8 @@ export function makePage(bench: Bench, narrow: boolean): Page {
 
   const tree = make("div", "work-list scroll framed tree");
   const list = make("div", "work-list scroll framed");
-  const classes = make("select", "work-class", ...CLASSES.map(({ id, name }) => Object.assign(make("option", "", name), { value: String(id) })));
+  const everyone = Object.assign(make("option", "", "Chọn nghề"), { value: String(ALL) });
+  const classes = make("select", "work-class", everyone, ...CLASSES.map(({ id, name }) => Object.assign(make("option", "", name), { value: String(id) })));
   classes.ariaLabel = "Nghề nghiệp";
   classes.value = String(hero);
   const [detail, chances] = [make("div", "area"), make("div", "area")];
@@ -34,9 +37,9 @@ export function makePage(bench: Bench, narrow: boolean): Page {
     ? make("div", "work-page", at(tree, 6, 6, 150, 158), at(list, 162, 6, 196, 158), at(classes, 6, 170, 150), at(detail, 52, 198, 260, 235), at(chances, 3, 434, 357, 67))
     : make("div", "work-page", at(tree, 7, 5, 96, 307), at(list, 107, 5, 94, 205), at(classes, 107, 213, 95, 27), at(detail, 210, 5, 253, 235), at(chances, 106, 245, 357, 67));
 
-  const recipesOf = (kind: number): readonly Recipe[] => craft.recipes.filter(([, , one, , fits]) => one === kind && fits.includes(hero));
+  const recipesOf = (kind: number): readonly Recipe[] => craft.recipes.filter(([, , one, , fits]) => one === kind && (hero === ALL || fits.includes(hero)));
   const line = (words: string, isOn: boolean, press: () => void, className = ""): HTMLButtonElement => {
-    const one = make("button", `work-line ${className}`, words);
+    const one = make("button", `work-line ${className}`, ...(className ? [make("i"), make("span", "", words)] : [words]));
     Object.assign(one, { type: "button", ariaPressed: String(isOn) });
     one.addEventListener("click", press);
     return one;
@@ -49,7 +52,7 @@ export function makePage(bench: Bench, narrow: boolean): Page {
     draw();
   };
   const chooseType = (next: number): void => { type = next; list.scrollTop = 0; choose(undefined); };
-  classes.addEventListener("change", () => { hero = Number(classes.value); chooseType(recipesOf(type).length > 0 ? type : 0); });
+  classes.addEventListener("change", () => { everyone.textContent = "Tất cả"; hero = Number(classes.value); chooseType(recipesOf(type).length > 0 ? type : 0); });
 
   const drawTree = (): void => tree.replaceChildren(...GROUPS.flatMap(([name, types], index) => [
     line(name, index === group, () => { group = index === group ? -1 : index; draw(); }, "head"),
@@ -70,7 +73,7 @@ export function makePage(bench: Bench, narrow: boolean): Page {
   };
   const drawChances = (one: Recipe | undefined, all: readonly (Owned | undefined)[]): void => {
     const boxes = QUALITIES.map(([quality, name], index) => {
-      const box = at(make("output", "field work-rate", typeof rates === "string" ? "" : `${rates[index]}%`), RATES[index]!, 9, 65, 18);
+      const box = at(make("output", "field work-rate", typeof rates === "string" ? "0%" : `${rates[index]}%`), RATES[index]!, 9, 65, 18);
       box.dataset.quality = quality;
       box.title = name;
       return box;
@@ -82,7 +85,7 @@ export function makePage(bench: Bench, narrow: boolean): Page {
       if (!isFull(one!, materials(one!))) fill(one!);
       bench.tell(`Chế tạo thành công ${one![1]}!`);
     });
-    chances.replaceChildren(label("Tỷ lệ phẩm chất", 4, 10, 62), ...boxes, ...(bench.busy ? [at(make("div", "work-bar", make("i")), 32, 40, 183, 16)] : []), bench.action("Chế", ready, 297, 37, 50, press));
+    chances.replaceChildren(label("Tỷ lệ phẩm chất", 4, 10, 62), ...boxes, ...(bench.busy ? [at(make("div", "work-bar", make("i")), 32, 40, 183, 16)] : []), bench.resting("Chế", ready, 297, 37, 50, press));
   };
   const frame = (): readonly HTMLElement[] => [label("Vật phẩm", 8, 12, 61), label("Nguyên liệu cần", 8, 75, 95), label("Đặt nguyên liệu", 8, 140, 94)];
   const drawDetail = (one: Recipe): readonly (Owned | undefined)[] => {
@@ -92,7 +95,7 @@ export function makePage(bench: Bench, narrow: boolean): Page {
       ...frame(), bench.place("Vật phẩm", sample(true, one[0]), 9, 36, (from) => bench.show(sample(true, one[0]), from)), at(make("p", "work-label work-made", one[1]), 48, 44, 196),
       ...one[5].flatMap(([template, count], index) => (count > 0 ? [bench.place("Cần", sample(false, template, ANY, count), PLACES[index]!, 101, (from) => bench.show(sample(false, template, ANY), from))] : [bench.place("Cần", undefined, PLACES[index]!, 101)])),
       ...one[5].map(([template, count], index) => bench.place("Nguyên liệu", all[index], PLACES[index]!, 166, count > 0
-        ? (from) => bench.pick("Đặt nguyên liệu", bagOf(session.things, (thing) => thing.template === template && fits(one, index)(thing)), from, (thing) => set(index, thing?.id ?? 0), all[index] !== undefined) : undefined)),
+        ? (from) => bench.pick("Đặt nguyên liệu", bagOf(session.things, (thing) => thing.template === template && fits(one, index)(thing)), from, (thing) => set(index, thing?.id ?? 0), all[index] !== undefined) : undefined, ({ equipment, template: own }) => !equipment && count > 0 && own === template)),
       bench.action("Tự đặt ng.liệu", true, 10, 206, 99, () => {
         fill(one);
         if (!isFull(one, materials(one))) bench.tell("Không đủ nguyên liệu trong túi.");

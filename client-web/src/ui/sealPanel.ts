@@ -1,4 +1,4 @@
-/** "Ấn Thạch DURRAS" in the places of the original (StoneSealPanel): the worn pieces at the left, the ten gems of one piece, the stones below them and what both add. The picture of the body lies in a file this copy of the game does not have, so the own figure stands there between the pieces. The original drags stones; here a press does the same. */
+/** "Ấn Thạch DURRAS" in the places of the original (StoneSealPanel): the worn pieces at the left, the ten gems of one piece, the stones below them and what both add. The picture of the body lies in a file this copy of the game does not have, so the own figure stands there between the pieces. Stones are dragged from the bag as in the original; a press on an empty hole lists them. */
 import "./sealPanel.css";
 import { dict } from "../game/battle.ts";
 import { numberOf } from "../game/hero.ts";
@@ -8,6 +8,7 @@ import type { Session } from "../game/session.ts";
 import { bagOf, DIAMOND, isGem, type Craft } from "../game/workshop.ts";
 import type { Value } from "../net/channel.ts";
 import { askBox, attempt } from "./ask.ts";
+import { dragged, takesDrops } from "./carry.ts";
 import { craftData, number, sealData, thingFacts, tipNames } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, press } from "./exact.ts";
@@ -16,11 +17,12 @@ import { Figure } from "./figure.ts";
 import { slot } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { explain, see, type Seen } from "./itemView.ts";
-import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
-import { bagHandle, foldBag, type FoldBag, type Later } from "./workshopBag.ts";
+import { at, dropWindow, listUnder, originalWindow, showWindow, tipOf } from "./original.ts";
 
 const NAME = "Ấn Thạch DURRAS";
-const [NARROW, WIDE, TALL, PLACE, FIRST_COLUMN, COLUMN] = [782, 1030, 530, 34, 267, 48];
+const [WIDE, TALL, PLACE, FIRST_COLUMN, COLUMN] = [782, 530, 34, 267, 48];
+/** A stone that is dragged out of a hole tells its hole with a number that no place of the bag has. */
+const HOLE_PLACE = 100_000;
 const [YELLOW, CYAN, RED, GREEN] = ["#ffff7d", "#00ffff", "#ff0000", "#00ff00"];
 const PARTS = ["Mũ", "Đai", "Vũ khí", "Áo", "Quần", "Trang sức 1", "Trợ thủ", "Dây chuyền", "Nhẫn", "Hộ vai", "Trang sức 2", "Giày"];
 /** Which pieces stand at the left and at the right of the figure, from the top. */
@@ -39,7 +41,6 @@ export class SealPanel {
   private hole = 0;
   private turn = 0;
   private isBusy = false;
-  private bag: FoldBag | undefined;
   private gems: readonly (Stone | undefined)[] = [];
   private stones: readonly (Stone | undefined)[] = [];
   private readonly body = make("div");
@@ -47,7 +48,7 @@ export class SealPanel {
   private readonly figure = new Figure(84, 190);
   private readonly renew = (): void => { void this.load().catch((error: unknown) => console.warn("The seals could not be drawn.", error)); };
 
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly openShop: () => void) {
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
     session.listen("stoneSealOnEquipChange", () => { if (this.box) this.renew(); });
   }
   toggle(): void {
@@ -59,16 +60,12 @@ export class SealPanel {
     if (this.box) return;
     [this.data, this.craft, this.gemNames, this.seals, this.piece, this.hole] = [data, craft, names.gems, sealsOf(answer.data), WEAPON, 0];
     this.figure.show(String(this.session.self.resCode ?? ""), numberOf(this.session.self, "colorCode"));
-    this.box = originalWindow(NAME, { width: NARROW, height: TALL }, () => this.close(), at(make("div", "well"), 15, 39, 752, 469), at(make("div", "seal-body", this.figure.view), 80, 74, 84, 230), this.body, this.words,
+    this.box = originalWindow(NAME, { width: WIDE, height: TALL }, () => this.close(), at(make("div", "well"), 15, 39, 752, 469), at(make("div", "seal-body", this.figure.view), 80, 74, 84, 230), this.body, this.words,
       press("Cách chơi", [657, 341, 75, 20], "plain", () => this.showRules()));
     this.box.classList.add("seals");
-    this.bag = foldBag(NARROW + 3, TALL - 41, this.openShop, () => this.drawBag());
-    const handle = bagHandle(this.box, this.bag.view, [769, 180], [NARROW, WIDE], () => this.drawBag());
-    this.box.append(handle);
     this.session.thingsChanged.add(this.renew);
     this.renew();
     showWindow(this.ui, this.box);
-    handle.click();
   }
   private close(): void {
     this.session.thingsChanged.delete(this.renew);
@@ -91,7 +88,6 @@ export class SealPanel {
     if (mine !== this.turn || !this.box) return;
     [this.gems, this.stones] = [gems, stones];
     this.draw(pieces);
-    this.drawBag();
   }
 
   private draw(pieces: readonly (Seen | undefined)[]): void {
@@ -116,7 +112,7 @@ export class SealPanel {
     const arrow = (picture: string, top: number): HTMLElement => at(Object.assign(make("img"), { src: `/art/icons/${picture}`, alt: "" }), left, top, 35, 51);
     const isDrilled = this.worn(this.piece)?.gems?.[index] !== undefined;
     const upper = gem ? hint(slot(gem.seen.item), () => explain(gem.seen)) : slot(isDrilled ? undefined : "locked");
-    const lower = hole === undefined ? make("button", "seal-closed", "+") : stone ? hint(slot(stone.seen.item, () => this.takeOut(index)), () => explain(stone.seen)) : slot(undefined, () => { this.hole = index; this.renew(); });
+    const lower: HTMLElement = hole === undefined ? make("button", "seal-closed", "+") : stone ? hint(slot(stone.seen.item, () => this.takeOut(index)), () => explain(stone.seen)) : slot(undefined, () => { this.hole = index; this.drawWords(); this.listStones(lower); });
     if (hole === undefined) { Object.assign(lower, { type: "button", ariaLabel: `${this.word(7)} ${index + 1}` }); hint(lower, this.word(4)); lower.addEventListener("click", () => this.openHole(index)); }
     lower.classList.add("seal-hole");
     lower.ariaPressed = String(index === this.hole && hole === 0);
@@ -127,16 +123,31 @@ export class SealPanel {
     for (const one of all) one.addEventListener("pointerenter", () => { this.hole = index; this.drawWords(); });
     return all;
   }
-  /** One stone dragged onto another changes places with it. */
+  /** A stone from the bag goes into the hole; one from another hole changes places with what lies here. */
   private draggable(one: HTMLElement, index: number, isFilled: boolean): void {
-    one.draggable = isFilled;
-    one.addEventListener("dragstart", (event) => event.dataTransfer?.setData("text/plain", String(index)));
-    one.addEventListener("dragover", (event) => event.preventDefault());
-    one.addEventListener("drop", (event) => {
-      event.preventDefault();
-      const from = Number(event.dataTransfer?.getData("text/plain"));
-      if (this.seal.holes[from] && from !== index && this.seal.holes[index] !== undefined) this.run("stoneSealSwapStone", this.piece, from + 1, index + 1);
+    if (isFilled) dragged(one, HOLE_PLACE + index);
+    takesDrops(one, (from) => {
+      const other = from - HOLE_PLACE;
+      if (other === index || this.seal.holes[index] === undefined) return;
+      if (other >= 0) return this.run("stoneSealSwapStone", this.piece, other + 1, index + 1);
+      const thing = this.stonesInBag().find(({ place }) => place === from);
+      if (thing) this.put(thing, index); else this.tell("Lỗ phong ấn chỉ nhận bảo thạch.");
     });
+  }
+  private stonesInBag(): readonly Owned[] { return bagOf(this.session.things, (thing) => isGem(thing, this.craft!)); }
+  private listStones(from: HTMLElement): void {
+    const { box } = this;
+    if (!box) return;
+    const away = (): void => { tipOf(box, undefined); };
+    void Promise.all(this.stonesInBag().map(see)).then((all) => {
+      const lines = all.map(({ thing, item }) => {
+        const one = make("button", "plate pick", slot(item), make("span", "", make("b", "", item.name)));
+        one.type = "button";
+        one.addEventListener("click", () => { away(); this.put(thing, this.hole); });
+        return one;
+      });
+      listUnder(box, make("section", "picks", make("h3", "", "Bảo thạch"), ...(lines.length > 0 ? lines : [make("p", "soft", "Trong túi không có bảo thạch.")])), from, away);
+    }).catch((error: unknown) => console.warn("The stones could not be listed.", error));
   }
   private drawWords(): void {
     const { props } = this.data!;
@@ -150,13 +161,6 @@ export class SealPanel {
     this.words.replaceChildren(line(this.word(25, this.hole + 1), [75, 378, 280, 20], { color: YELLOW }), ...row(this.word(1), gem ? amount(gem) : this.word(22), 413), ...row(this.word(2), below, 433, isWeakened ? RED : CYAN),
       ...row(this.word(26), both ? `${props[both[0]] ?? ""} +${number.format(both[1])}` : this.word(27), 453), line(this.word(3, level), [420, 378, 300, 20], { color: YELLOW }), at(make("div", "seal-all scroll", ...all), 420, 398, 335, 100));
   }
-  private drawBag(): void {
-    if (!this.bag?.view.isConnected || !this.craft) return;
-    const cell = (thing: Owned, isStone: boolean): Later => async () => { const seen = await see(thing); return { item: seen.item, press: () => { if (isStone) this.put(thing); else this.openHole(this.seal.holes.indexOf(undefined)); }, about: () => explain(seen) }; };
-    const { things } = this.session;
-    this.bag.draw("Bảo thạch", bagOf(things, (thing) => isGem(thing, this.craft!)).map((one) => cell(one, true)), bagOf(things, ({ template }) => template === DIAMOND).map((one) => cell(one, false)));
-  }
-
   private run(call: string, ...args: readonly Value[]): void {
     if (this.isBusy) return;
     this.isBusy = true;
@@ -165,8 +169,8 @@ export class SealPanel {
       if (news.flag) this.seals = sealsOf(news.data);
     }), FAILED).finally(() => { this.isBusy = false; this.renew(); });
   }
-  private put(thing: Owned): void {
-    const free = freeIn(this.seal, this.hole);
+  private put(thing: Owned, hole: number): void {
+    const free = freeIn(this.seal, hole);
     if (free < 0) return this.tell(openIn(this.seal) === 0 ? this.word(5) : "Các lỗ phong ấn đã mở đều có bảo thạch.");
     this.run("stoneSealSetStone", this.piece, free + 1, thing.id, false);
   }

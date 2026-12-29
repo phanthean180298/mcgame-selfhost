@@ -49,7 +49,7 @@ export function worksPage(bench: Bench, narrow: boolean, works: readonly string[
     const guide = inside.querySelector(".work-guide > .scroll");
     if (guide) guide.scrollTop = read;
   };
-  return { view: make("div", "work-page", list, area), draw };
+  return { view: make("div", "work-page", list, area), draw, work: () => shown };
 }
 
 export interface Tools {
@@ -62,7 +62,7 @@ export function toolsOf(bench: Bench, draw: () => void): Tools {
   return {
     chosenOf(id, fits) { const thing = bench.owned(id); return thing && fits(thing) ? thing : undefined; },
     thingPlace: (name, thing, left, top, fits, set) =>
-      bench.place(name, thing, left, top, (from) => bench.pick(name, bagOf(bench.session.things, fits), from, (one) => { set(one?.id ?? 0); draw(); }, thing !== undefined)),
+      bench.place(name, thing, left, top, (from) => bench.pick(name, bagOf(bench.session.things, fits), from, (one) => { set(one?.id ?? 0); draw(); }, thing !== undefined), fits),
     binding(piece, others, words, act) {
       if (!piece.bound && others.some(({ bound }) => bound)) bench.ask(words, "Tiếp tục", act);
       else act();

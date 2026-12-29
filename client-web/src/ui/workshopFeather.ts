@@ -54,7 +54,7 @@ export function featherWorks(bench: Bench, wings: WingWorkshop, holes: Holes, dr
     const places = Array.from({ length: HOLES }, (_, index) => {
       const [hole, now, x, y] = [index + 1, all?.[index] ?? -1, 70 + Math.floor(index / 2) * 56, 177 + (index % 2) * 43];
       const one = now > 0 ? bench.place(`Lỗ ${hole}`, sample(false, now), x, y, () => { if (bench.isPutting) return; marked = marked === hole ? 0 : hole; draw(); })
-        : now < 0 ? bench.place(`Lỗ ${hole} chưa đục`, undefined, x, y) : bench.place(`Lỗ ${hole}`, bench.owned(chosen.get(hole) ?? 0), x, y, (from) => bench.pick("Lông Vũ", bagOf(session.things, fits(hole)), from, (thing) => set(hole, thing?.id ?? 0), chosen.has(hole)));
+        : now < 0 ? bench.place(`Lỗ ${hole} chưa đục`, undefined, x, y) : bench.place(`Lỗ ${hole}`, bench.owned(chosen.get(hole) ?? 0), x, y, (from) => bench.pick("Lông Vũ", bagOf(session.things, fits(hole)), from, (thing) => set(hole, thing?.id ?? 0), chosen.has(hole)), fits(hole));
       one.classList.toggle("marked", now > 0 && marked === hole);
       one.classList.toggle("shut", now < 0);
       return one;

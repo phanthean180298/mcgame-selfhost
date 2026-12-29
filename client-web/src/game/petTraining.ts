@@ -1,6 +1,6 @@
 /** The rules and calls of the training window for pets. The server decides everything again, so this only tells the player beforehand. */
 import type { Value } from "../net/channel.ts";
-import type { Dict } from "./battle.ts";
+import { dict, type Dict } from "./battle.ts";
 import { numberOf } from "./hero.ts";
 import { growthRank, idOf, isFighting, looksOf, numbersOf, type Pet } from "./pets.ts";
 import { md5 } from "../net/md5.ts";
@@ -48,11 +48,20 @@ export const mostSenior = (rank: number): number => (SENIOR_ODDS[rank] ? SENIOR_
 export const seniorPills = (rank: number, count: number): number => (rank === Rank.purple ? 2 * count : 1);
 
 const RESTING = 3;
+const GEAR_PLACES = 8;
+/** What a pet still wears keeps it from being used up, and the original says which. */
+export function whyKept(pet: Pet): string | undefined {
+  if (Array.from({ length: GEAR_PLACES }, (_, index) => numberOf(numbersOf(pet), `equ${index + 1}`)).some((gear) => gear > 0)) return "Phải gỡ trang bị của pet phụ trước khi dung hợp";
+  return Object.values(dict(dict(pet.soulInfo).data)).some(Boolean) ? "Pet phụ không thể có Mệnh Hồn" : undefined;
+}
+const isResting = (pet: Pet): boolean => !isFighting(pet) && [0, RESTING].includes(numberOf(pet, "state"));
 /** A pet that is out, wears gear or carries souls cannot be used up. */
-export const canBeUsedUp = (pet: Pet): boolean => !isFighting(pet) && [0, RESTING].includes(numberOf(pet, "state")) && Array.from({ length: 8 }, (_, index) => numberOf(numbersOf(pet), `equ${index + 1}`)).every((gear) => gear <= 0);
+export const canBeUsedUp = (pet: Pet): boolean => isResting(pet) && !whyKept(pet);
+/** Resting pets of the same kind and colour, also those that wear something. */
+export const alikeOf = (main: Pet, all: readonly Pet[]): readonly Pet[] =>
+  all.filter((pet) => idOf(pet) !== idOf(main) && numberOf(pet, "tid") === numberOf(main, "tid") && rankOf(pet) === rankOf(main) && isResting(pet));
 /** Which pets can be used up for this one. */
-export const partnersOf = (main: Pet, all: readonly Pet[]): readonly Pet[] =>
-  all.filter((pet) => idOf(pet) !== idOf(main) && numberOf(pet, "tid") === numberOf(main, "tid") && rankOf(pet) === rankOf(main) && canBeUsedUp(pet));
+export const partnersOf = (main: Pet, all: readonly Pet[]): readonly Pet[] => alikeOf(main, all).filter(canBeUsedUp);
 
 export const LUCK = 20;
 const ILLUSION_ODDS: Readonly<Record<number, readonly [divine: number, other: number]>> = { [Rank.purple]: [15, 10], [Rank.orange]: [30, 15] };

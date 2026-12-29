@@ -22,7 +22,8 @@ import { PetSkills } from "./petSkills.ts";
 import { details, fightNumbers, line, nowAndMost, Points, type PointPlaces } from "./points.ts";
 import { soulWindows } from "./soulWindows.ts";
 import { EvolutionPanel } from "./evolutionPanel.ts";
-import { PAGES, TrainPanel, type TrainPage } from "./trainPanel.ts";
+import { PAGES, type TrainPage } from "../game/trainPlaces.ts";
+import { TrainPanel } from "./trainPanel.ts";
 
 import battle from "./original/petfight.webp";
 import follow from "./original/petfollow.webp";
@@ -82,10 +83,10 @@ export class PetPanel {
   private readonly draw = (): void => this.redraw(false);
   private readonly drawThings = (): void => { const pet = this.session.pets.get(this.chosen); if (pet && this.box) { this.gear.draw(pet); this.skills.draw(pet); } };
 
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly openBag: (partner: HTMLElement | undefined, pet: number) => void, private readonly tell: (words: string) => void, openShop: () => void) {
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly openBag: (partner: HTMLElement | undefined, pet: number) => void, private readonly tell: (words: string) => void) {
     this.skills = new PetSkills(session, ui, tell);
     this.gear = new PetGear(session, tell);
-    this.training = new TrainPanel(session, ui, tell, openShop);
+    this.training = new TrainPanel(session, ui, tell);
     this.evolution = new EvolutionPanel(session, ui, tell);
     this.guards = new GuardPanel(session, ui, tell);
     this.list.ariaLabel = "Các pet";

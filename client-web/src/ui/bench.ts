@@ -3,12 +3,14 @@ import { isWithin, Places, type Bonus, type Owned } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
 import type { Craft, GuideName, Workshop } from "../game/workshop.ts";
 import { attempt, secondPassword } from "./ask.ts";
+import { guideBox } from "./colouredWords.ts";
 import { make } from "./dom.ts";
 import { button, slot } from "./frame.ts";
 import { bonusWords, explain, see } from "./itemView.ts";
 import { at, listUnder, tipOf } from "./original.ts";
 
-export interface Page { readonly view: HTMLElement; draw(): void }
+export type Fits = (thing: Owned) => boolean;
+export interface Page { readonly view: HTMLElement; draw(): void; /** The work that is chosen in the list at the left. */ readonly work?: () => string }
 /** A thing that is only shown, such as what a recipe makes. */
 export const sample = (equipment: boolean, template: number, color = 0, count = 1): Owned => ({ id: 0, equipment, template, place: 0, count, color, stars: 0, prefix: 0, bound: false, bonuses: [] });
 const [LETTERS, SMALLEST] = [12, 7];
@@ -30,15 +32,6 @@ export function label(words: string, left: number, top: number, width?: number, 
 export const cyan = (words: string, left: number, top: number, width?: number): HTMLElement => label(words, left, top, width, "cyan");
 export const numbers = (title: string, all: readonly Bonus[]): HTMLElement =>
   make("div", "work-numbers", make("b", "", title), ...all.filter(([, amount]) => amount > 0).map((one) => make("span", "", bonusWords(one))));
-/** The guides keep the colours of the original: {#FF0000|words}. */
-const coloured = (words: string): readonly (Node | string)[] => words.split(/(\{#\w{6}\|[^}]*\})/).map((part) => {
-  const [, colour, inside] = /^\{(#\w{6})\|([^}]*)\}$/.exec(part) ?? [];
-  if (!colour) return part;
-  const one = make("span", "", inside!);
-  one.style.color = colour;
-  return one;
-});
-
 /** The number of the original with its two arrows. */
 export function stepper(name: string, first: number, least: number, most: number, changed: () => void): { readonly view: HTMLElement; readonly value: () => number } {
   let now = first;
@@ -59,7 +52,10 @@ export class Bench {
   busy = false;
   /** While a thing from the bag at the side looks for its place, nothing is shown. */
   private putting: { readonly thing: Owned; taken?: () => void } | undefined;
-  private readonly places: { readonly hold: HTMLElement; readonly full: boolean; press(from: HTMLElement): void }[] = [];
+  private readonly places: { readonly hold: HTMLElement; readonly full: boolean; press(from: HTMLElement): void; readonly fits?: Fits | undefined }[] = [];
+  private isWaiting = false;
+  /** The places of the page have changed: the bag at the side shows what they take. */
+  changed: () => void = () => undefined;
   constructor(readonly session: Session, readonly craft: Craft, readonly work: Workshop, readonly win: HTMLElement, readonly tell: (words: string) => void, private readonly redraw: () => void) {}
 
   /** The places that are no longer shown are forgotten. */
@@ -68,11 +64,20 @@ export class Bench {
   closeTip = (): void => { tipOf(this.win, undefined); };
   tip(words: HTMLElement, from?: Element | null): void { if (!this.putting) tipOf(this.win, words, from, this.closeTip); }
 
-  /** A place of the original. The picture comes as soon as the item table is read. */
-  place(name: string, thing: Owned | undefined, left: number, top: number, press?: (from: HTMLElement) => void): HTMLElement {
+  /** Whether a place for materials of this page takes such a thing. */
+  takes(thing: Owned): boolean { return this.places.some(({ hold, fits }) => hold.isConnected && fits?.(thing) === true); }
+  /** After the page is drawn, and only once however many places it has. */
+  tellLater(): void {
+    if (this.isWaiting) return;
+    this.isWaiting = true;
+    queueMicrotask(() => { this.isWaiting = false; this.forget(); this.changed(); });
+  }
+
+  /** A place of the original. The picture comes as soon as the item table is read. `fits` tells which materials it takes. */
+  place(name: string, thing: Owned | undefined, left: number, top: number, press?: (from: HTMLElement) => void, fits?: Fits): HTMLElement {
     const hold = at(make("div", "work-place"), left, top);
     const pressed = press && ((): void => press(hold));
-    if (press) this.places.push({ hold, full: thing !== undefined, press });
+    if (press) { this.places.push({ hold, full: thing !== undefined, press, fits }); this.tellLater(); }
     const fill = (one: HTMLButtonElement, words: string): void => { one.ariaLabel = words; one.title = words; hold.replaceChildren(one); };
     fill(slot(undefined, pressed), `${name}: trống`);
     if (thing) see(thing).then(({ item }) => fill(slot(item, pressed), `${name}: ${item.name}`)).catch((error: unknown) => console.warn("An item could not be shown.", error));
@@ -125,11 +130,7 @@ export class Bench {
     word.focus();
   }
   /** The help of the original stands open above the places. */
-  guide(name: GuideName, left: number, top: number, width: number, height: number): HTMLElement {
-    const box = at(make("div", "area work-guide", make("div", "scroll")), left, top, width, height);
-    box.firstElementChild!.append(...coloured(this.craft.guides[name]));
-    return box;
-  }
+  guide(name: GuideName, left: number, top: number, width: number, height: number): HTMLElement { return guideBox(this.craft.guides[name], [left, top, width, height]); }
   /** What a work brought is shown beside what there was. The server waits for the answer. */
   offer(title: string, sides: readonly HTMLElement[], keep: (yes: boolean) => Promise<void>, done: string): void {
     const answer = (yes: boolean) => (): void => { this.closeTip(); this.run(async () => { await keep(yes); if (yes) this.tell(done); }); };
@@ -147,6 +148,12 @@ export class Bench {
     const one = at(button(words, kind, () => (typeof ready === "string" ? this.tell(ready) : press())), left, top, width);
     one.style.fontSize = fitted(words, width - 8);
     one.disabled = this.busy || ready === false;
+    return one;
+  }
+  /** Some buttons of the original rest until everything lies in its place. What is missing is told as a hint. */
+  resting(...[words, ready, left, top, width, press]: readonly [words: string, ready: true | string, left: number, top: number, width: number, press: () => void]): HTMLButtonElement {
+    const one = this.action(words, ready === true, left, top, width, press);
+    if (ready !== true) one.title = ready;
     return one;
   }
 }

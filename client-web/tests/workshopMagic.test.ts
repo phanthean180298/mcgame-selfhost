@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import type { Dict } from "../src/game/battle.ts";
 import type { Owned } from "../src/game/items.ts";
 import { Workshop, type Craft } from "../src/game/workshop.ts";
-import { chargeOf, lineColor, MagicWorkshop, magicOf, moveCost, moveProblem, rankOf, refineProblem, refineStones, refund, resetProblem, spiritFor, topOf } from "../src/game/workshopMagic.ts";
+import { chargeOf, lineColor, lineLeast, lockAt, MagicWorkshop, magicOf, moveCost, moveProblem, rankOf, refineProblem, refineStones, refund, resetProblem, spiritFor, topOf } from "../src/game/workshopMagic.ts";
 
 const owned = (news: Partial<Owned>): Owned => ({ id: 1, equipment: true, template: 1348, place: 2101, count: 1, color: 0, stars: 0, prefix: 0, bound: true, bonuses: [], ...news });
 const craft = { magic: { 1348: [1, -1, 1618, 46], 1431: [0, 2, 0, 0], 1418: [0, 0, 0, 0] }, charges: { 1348: [[1462, 41, 10, 100_000, 100], [1468, 41, 10, 200_000, 90]] } } as unknown as Craft;
@@ -67,4 +67,15 @@ test("an empty answer is a refusal", async () => {
   await expect(magic.raise(1)).rejects.toThrow();
   await expect(magic.refine(1, [false, false, false], false)).rejects.toThrow();
   await expect(magic.keepLines(0)).rejects.toThrow();
+});
+
+test("one line always stays free for the next roll", () => {
+  const lines = [[1, 1200], [2, 50], undefined] as const;
+  expect(lockAt(lines, [false, false, false], 0)).toEqual([true, false, false]);
+  expect(lockAt(lines, [true, false, false], 1)).toBeUndefined();
+  expect(lockAt(lines, [true, false, false], 0)).toEqual([false, false, false]);
+});
+
+test("a line starts at a tenth of its highest number", () => {
+  expect([lineLeast([1, 1200]), lineLeast([8, 2]), lineLeast([27, 1])]).toEqual([1200, 0.5, 0.4]);
 });

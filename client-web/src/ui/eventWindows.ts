@@ -41,7 +41,7 @@ import { Maze } from "../game/maze.ts";
 
 /** The window of VIP has no button of its own in the bar. */
 export const VIP = -3;
-export function eventWindows(session: Session, ui: HTMLElement, tell: (words: string) => void, openShop: () => void, others: Readonly<Record<number, () => void>>): (id: number, name: string) => void {
+export function eventWindows(session: Session, ui: HTMLElement, tell: (words: string) => void, others: Readonly<Record<number, () => void>>): (id: number, name: string) => void {
   const attendance = new AttendancePanel(session, ui, tell);
   const evolution = new EvolutionPanel(session, ui, tell);
   const bosses = new BossPanel(session, ui, tell);
@@ -60,8 +60,8 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
   const petStones = new PetStonePanel(session, ui, tell);
   const explorer = new ExplorerPanel(session, ui, tell);
   const spirits = new SpiritPanel(session, ui, tell);
-  const kyLinh = new KyLinhPanel(session, ui, tell, openShop);
-  const seals = new SealPanel(session, ui, tell, openShop);
+  const kyLinh = new KyLinhPanel(session, ui, tell);
+  const seals = new SealPanel(session, ui, tell);
   const smallGames = new SmallGamesPanel(session, ui, tell);
   const fair = new FairPanel(session, ui, tell);
   const sweeps = new SweepPanel(session, ui, tell);

@@ -123,7 +123,7 @@ export function wingPage(bench: Bench, narrow: boolean): Page {
       label(`Bạc cần: ${number.format(WingCost.hole)}`, 19, 239, 120, "red"), bench.action("Đục lỗ", missing, 173, 238, 51, press)];
   };
   const drawStar = starWork(bench, draw, "wingStar", wingPlace, WING_STARS, {
-    stone: WingStuff.star, name: "Lông Vũ Thăng Tinh", always: true, warning: "Dùng Lông Vũ Thăng Tinh thì cánh sau khi thăng tinh cũng thành cánh khóa!", words: ["Cánh thăng tinh", "Lông Vũ Thăng Tinh"], raise: (id, stone, count, upTo) => wings.star(id, stone, count, upTo),
+    stone: WingStuff.star, name: "Lông Vũ Thăng Tinh", always: true, warning: "Dùng Lông Vũ Thăng Tinh thì cánh sau khi thăng tinh cũng thành cánh khóa!", words: ["Dừng thăng tinh cánh", "Thăng tinh lông vũ"], raise: (id, stone, count, upTo) => wings.star(id, stone, count, upTo),
   });
   const page: Page = worksPage(bench, narrow, WORKS, {
     "Dung hợp cánh": drawJoin, "Tái thiết lập thuộc tính": drawOffer("roll"), "Đổi khóa": drawOffer("bind"), "Đục lỗ cánh": drawHole, "Thăng tinh cánh": drawStar, ...featherWorks(bench, wings, holes, draw, wingPlace),

@@ -1,6 +1,5 @@
 /** The shops in the places of the original: the big one with its tabs, and the one of a person, which stands beside the bag because things are sold from there. */
 import "./shopPanel.css";
-import type { Owned } from "../game/items.ts";
 import { leftOf, type DonateGood, type Donates } from "../game/donate.ts";
 import { LivePrices } from "../game/livePrices.ts";
 import type { Session } from "../game/session.ts";
@@ -11,11 +10,11 @@ import { number, shops } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { fill, line, press as pressAt } from "./exact.ts";
 import { button } from "./frame.ts";
-import { hint } from "./hover.ts";
 import { see, type Seen } from "./itemView.ts";
 import { sampleOf as giftOf } from "./exchangePanel.ts";
 import { askNumber, closeNumber } from "./numberBox.ts";
 import { at, dropWindow, originalWindow, pager, showWindow, tick } from "./original.ts";
+import { plateOf, priceOf, sampleOf, twice, uniqueOf } from "./shopPlate.ts";
 
 /** The bag, as far as the shop of a person needs it. */
 export interface Seller { sell(on: boolean): void; readonly isOpen: boolean; show(partner?: HTMLElement): void }
@@ -39,14 +38,10 @@ const SMALL_ALONE: Shape = { ...SMALL, height: 324 };
 const [BIG_UPRIGHT, SMALL_UPRIGHT]: readonly [Shape, Shape] = [{ width: 320, height: 566, across: 2, down: 7 }, { width: 300, height: 362, across: 2, down: 4 }];
 const UPRIGHT = "(max-width: 560px)";
 const [STEP_X, STEP_Y] = [128, 47];
-const TWICE = 400;
 /** Part of what the server says when a price is no longer the one shown. */
 const CHANGED = "giá vừa thay đổi";
 /** Where both windows fit side by side, the bag opens together with the shop, as in the original. */
 const ROOM_FOR_TWO = "(min-width: 780px) and (min-height: 526px)";
-/** A thing on sale looks like an owned one that lies nowhere. */
-const sampleOf = ([, equipment, template, , , color, bonuses, prefix = 0]: Good): Owned => ({ id: 0, equipment: equipment === 1, template, place: 0, count: 1, color, stars: 0, prefix, bound: false, bonuses });
-const uniqueOf = (goods: readonly Good[]): readonly Good[] => [...new Map(goods.map((good) => [good[0], good])).values()];
 const plainOf = (words: string): string => words.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 
 export class ShopPanel {
@@ -58,7 +53,7 @@ export class ShopPanel {
   private page = 0;
   private chosen: Offer | undefined;
   private chosenGift: Gift | undefined;
-  private pressed = { good: 0, at: 0 };
+  private readonly isSecond = twice();
   private turn = 0;
   private readonly goods = make("div", "goods");
   private readonly money = make("div", "shop-money");
@@ -215,7 +210,7 @@ export class ShopPanel {
   private gift(one: Gift): HTMLElement {
     const { good: { id, price, limit, bought }, seen } = one;
     const words = `${number.format(price)} donate${limit > 0 ? ` (${bought}/${limit})` : ""}`;
-    const plate = this.plateOf(seen, [make("span", "price", words)], () => {
+    const plate = plateOf(seen, [make("span", "price", words)], () => {
       const isSecond = this.isSecond(-id);
       [this.chosen, this.chosenGift] = [undefined, one];
       this.mark(plate);
@@ -235,41 +230,17 @@ export class ShopPanel {
   }
   private plate(one: Offer): HTMLElement {
     const { good, seen } = one;
-    const plate = this.plateOf(seen, good[3].map(([kind, each]) => this.price(kind, each, good[4] === 1)), () => this.press(one, plate));
+    const plate = plateOf(seen, good[3].map(([kind, each]) => priceOf(this.session.pay, this.currencies, kind, each, good[4] === 1)), () => this.press(one, plate));
     plate.dataset.good = String(good[0]);
     return plate;
   }
-  private plateOf({ item }: Seen, prices: readonly HTMLElement[], pressed: () => void): HTMLButtonElement {
-    const picture = at(make("span", "slot"), 4, 4);
-    picture.dataset.quality = item.rim ?? item.quality;
-    if (item.picture) picture.append(Object.assign(make("img"), { src: item.picture, alt: "" }));
-    const name = line(item.name, [36, 2, 83, 18]);
-    name.dataset.quality = item.quality;
-    const plate = make("button", "plate good", picture, name, at(make("span", "prices", ...prices), 37, 21, 82, 16));
-    plate.type = "button";
-    plate.ariaPressed = "false";
-    if (item.tip) hint(plate, item.tip);
-    plate.addEventListener("click", pressed);
-    return plate;
-  }
   private mark(plate: HTMLElement): void { for (const other of this.goods.querySelectorAll<HTMLElement>(".good")) other.ariaPressed = String(other === plate); }
-  private price(kind: number, each: number, onlyFree: boolean): HTMLElement {
-    const [key, name] = purseOf(kind, onlyFree, this.session.pay, this.currencies);
-    const words = number.format(each);
-    return make("span", "price", ...(key in PURSES ? [Object.assign(make("i", `coin ${key}`), { title: name }), words] : [`${words} ${name}`]));
-  }
   /** One press chooses, two quick ones ask how many to buy, as in the original. What a thing is stands under the mouse, or after a long press. */
   private press(one: Offer, plate: HTMLElement): void {
     const isSecond = this.isSecond(one.good[0]);
     [this.chosen, this.chosenGift] = [one, undefined];
     this.mark(plate);
     if (isSecond) this.askHowMany(one);
-  }
-  private isSecond(good: number): boolean {
-    const now = performance.now();
-    const isSecond = this.pressed.good === good && now - this.pressed.at < TWICE;
-    this.pressed = { good, at: isSecond ? 0 : now };
-    return isSecond;
   }
   private askHowMany({ good, seen }: Offer): void {
     const paysWithGold = good[3].some(([kind]) => kind === GOLD);

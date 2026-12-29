@@ -77,12 +77,22 @@ const TOPS: Readonly<Record<number, readonly [number, number, number, number]>> 
   8: [1.1, 2.1, 4.9, 5], 9: [1.1, 2.1, 4.9, 5], 11: [268, 493, 1199, 1200], 13: [0.9, 1.6, 3.9, 4], 27: [0.9, 1.6, 3.9, 4],
 };
 export const lineColor = ([prop, amount]: Bonus): number => Math.max(0, TOPS[prop]?.findIndex((top) => amount <= top) ?? 0);
+/** The colour of a line that cannot grow any more. */
+export const FULL = 3;
+/** A line starts at a tenth of its highest number. */
+export const lineLeast = (line: Bonus): number => lineTop(line) / 10;
 export const lineTop = ([prop]: Bonus): number => TOPS[prop]?.[3] ?? 0;
 /** One stone for every open line and one more for every locked one. Nothing to roll costs nothing. */
 export function refineStones(lines: Lines, locks: readonly boolean[]): number {
   const open = lines.filter(Boolean).length;
   const locked = lines.filter((line, index) => line && locks[index]).length;
   return open === locked ? 0 : open + locked;
+}
+
+/** The locks after one was pressed, or nothing when no line would be left to roll. */
+export function lockAt(lines: Lines, locks: readonly boolean[], index: number): readonly boolean[] | undefined {
+  const next = locks.map((one, at) => (at === index ? !one : one));
+  return lines.some((line, at) => line && !next[at]) ? next : undefined;
 }
 
 /** Some results come as a call of the server beside the answer. */

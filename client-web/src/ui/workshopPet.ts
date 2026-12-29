@@ -1,7 +1,7 @@
 /** Changing the gear of pets, with the list of the original: stars, level, colour, bound numbers and new numbers. */
 import type { Owned } from "../game/items.ts";
 import { bagOf, type GuideName } from "../game/workshop.ts";
-import { petGearOf, petPrice, PetWorkshop, type PetWork, type Price } from "../game/workshopPet.ts";
+import { petGearOf, petPrice, PetWorkshop, REROLL_SILVER, type PetWork, type Price } from "../game/workshopPet.ts";
 import { cyan, label, numbers, sample, type Bench, type Page } from "./bench.ts";
 import { number } from "./data.ts";
 import { bonusWords } from "./itemView.ts";
@@ -48,11 +48,11 @@ export function petPage(bench: Bench, narrow: boolean): Page {
     const { piece, cost, thing, problem, places, silver, count } = need("color", chosen);
     return [
       guide("petColor"), label("Trang bị sửa", 164, 213, 75), gearPlace(chosen, 183, 243), label("Vật phẩm cần", 261, 213, 66), label("Đặt vật phẩm", 356, 213, 91), ...places(281, 378, 243),
-      cyan("(Đã khóa)", 146, 283, 100), label(count, 337, 283, 131), cyan("Cần bạc: ", 173, 314), label(silver, 228, 314), label("X.suất thành công", 309, 309, 104), label(cost ? `${cost.rate}%` : "", 418, 309, 40, "middle"),
-      bench.action("Đổi", problem || true, 270, 354, 60, () => bench.run(async () => { bench.tell(await pets.color(piece!.id, thing!.id) ? "Đổi màu thành công" : "Đổi màu thất bại"); }))];
+      cyan("(Đã khóa)", 146, 283, 100), label(count, 337, 283, 131), cyan("Cần bạc: ", 173, 314), label(silver, 281, 316), label("X.suất thành công", 309, 309, 104), label(cost ? `${cost.rate}%` : "", 418, 309, 40, "middle"),
+      bench.resting("Đổi", problem || true, 270, 354, 60, () => bench.run(async () => { bench.tell(await pets.color(piece!.id, thing!.id) ? "Đổi màu thành công" : "Đổi màu thất bại"); }))];
   };
   const drawRoll = (what: "bind" | "reroll"): Draw => (chosen) => {
-    const { piece, thing, problem, places, silver, count } = need(what, chosen);
+    const { piece, thing, problem, places, count } = need(what, chosen);
     const isBind = what === "bind";
     const press = (): void => bench.run(async () => {
       const news = await pets.roll(what, piece!.id, thing!.id);
@@ -60,10 +60,10 @@ export function petPage(bench: Bench, narrow: boolean): Page {
     });
     if (isBind) return [
       guide("petBind"), label("Trang bị sửa", 164, 213, 75), gearPlace(chosen, 183, 243), label("Vật phẩm cần", 253, 213, 81), label("Đặt vật phẩm", 356, 213, 91), ...places(281, 378, 243), cyan("(Đã khóa)", 146, 283, 100), label(count, 337, 283, 131),
-      cyan("Cần bạc: ", 146, 304), label(silver, 201, 304), label((piece?.fixed ?? []).map(bonusWords).join("\n"), 266, 320, 200), bench.action("Đổi", problem || true, 270, 356, 60, press)];
+      cyan("Cần bạc: ", 146, 304), label(String(REROLL_SILVER), 247, 305, undefined, "price"), label((piece?.fixed ?? []).map(bonusWords).join("\n"), 266, 320, 200), bench.resting("Đổi", problem || true, 270, 356, 60, press)];
     return [
-      guide("petReset"), label("Trang bị sửa", 257, 179, 75), cyan("(Đã khóa)", 335, 179, 100), gearPlace(chosen, 271, 205), label("Vật phẩm cần", 227, 247, 66), label("Đặt vật phẩm", 296, 247, 78), ...places(237, 306, 268), label(count, 256, 304, 131),
-      ...(piece ? [at(numbers("Hiện tại", piece.bonuses), 118, 205, 109)] : []), cyan("Cần bạc: ", 146, 324), label(silver, 201, 324), bench.action("Đổi", problem || true, 270, 348, 60, press)];
+      guide("petReset"), label("Trang bị sửa", 257, 179, 75), cyan("(Đã khóa)", 325, 179, 100), cyan("(Đã khóa)", 146, 283, 100), gearPlace(chosen, 271, 205), label("Vật phẩm cần", 227, 247, 66), label("Đặt vật phẩm", 296, 247, 78), ...places(237, 306, 268), label(count, 256, 304, 131),
+      ...(piece ? [at(numbers("Hiện tại", piece.bonuses), 118, 205, 109)] : []), cyan("Cần bạc: ", 146, 324), label(String(REROLL_SILVER), 207, 325, undefined, "price"), bench.resting("Đổi", problem || true, 270, 348, 60, press)];
   };
   const sublime = sublimeWorks(bench, draw, gearPlace, true);
   const page: Page = worksPage(bench, narrow, WORKS, { "Thăng tinh": stars, "Thăng cấp": drawLevel, "Đổi màu": drawColor, "Đổi khóa": drawRoll("bind"), "Tái thiết lập thuộc tính": drawRoll("reroll"), "Th.hoa TB Pet": sublime.raise, "Đổi khắc chế": sublime.turn }, own);

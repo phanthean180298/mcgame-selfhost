@@ -7,11 +7,12 @@ import { craftData } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { isUpright, tabRow } from "./tables.ts";
+import { QuickShop } from "./quickShop.ts";
 import { gearPage } from "./workshopGear.ts";
 import { magicPage } from "./workshopMagic.ts";
 import { makePage } from "./workshopMake.ts";
 import { mixPage } from "./workshopMix.ts";
-import { bagHandle, sideBag, SHELVES, WITH_BAG, type Shelf } from "./workshopBag.ts";
+import { bagHandle, sideBag, SHELVES, WITH_BAG, WITH_COLOURS, type Shelf } from "./workshopBag.ts";
 import { BODY } from "./workshopParts.ts";
 import { petPage } from "./workshopPet.ts";
 import { wingPage } from "./workshopWing.ts";
@@ -32,9 +33,9 @@ abstract class CraftPanel {
   private readonly work: Workshop;
   private bench: Bench | undefined;
   private bag: { readonly view: HTMLElement; readonly draw: () => void } | undefined;
-  private readonly draw = (): void => { this.page?.draw(); this.bench?.forget(); if (this.bag?.view.isConnected) this.bag.draw(); };
+  private readonly draw = (): void => { this.page?.draw(); this.bench?.tellLater(); };
 
-  constructor(private readonly look: Look, private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly openShop: () => void, private readonly openWings: () => void = () => undefined) { this.work = new Workshop(session); }
+  constructor(private readonly look: Look, private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly openWings: () => void = () => undefined) { this.work = new Workshop(session); }
 
   toggle(): void {
     if (this.box) return this.close();
@@ -72,9 +73,10 @@ abstract class CraftPanel {
     }).catch((error: unknown) => this.tell(wordsOf(error)));
   }
   private addBag(box: HTMLElement, bench: Bench, size: Size, shelf: () => Shelf): void {
-    const { view, draw } = sideBag(bench, this.openShop, Math.min(367, size.height - 41));
+    const { view, draw } = sideBag(bench, new QuickShop(this.session, this.tell), () => this.page?.work?.() ?? "", this.look === WINGS);
     this.bag = { view, draw: () => draw(shelf()) };
-    box.append(bagHandle(box, view, [485, this.look.handle], [size.width, WITH_BAG], (opens) => { if (opens) this.bag?.draw(); }));
+    bench.changed = () => { if (view.isConnected) draw(shelf()); };
+    box.append(bagHandle(box, view, [485, this.look.handle], [size.width, this.look === WINGS ? WITH_COLOURS : WITH_BAG], (opens) => { if (opens) this.bag?.draw(); }));
   }
   close(): void {
     this.turn += 1;
@@ -84,11 +86,11 @@ abstract class CraftPanel {
   }
 }
 export class WingPanel extends CraftPanel {
-  constructor(session: Session, ui: HTMLElement, tell: (words: string) => void, openShop: () => void) { super(WINGS, session, ui, tell, openShop); }
+  constructor(session: Session, ui: HTMLElement, tell: (words: string) => void) { super(WINGS, session, ui, tell); }
 }
 export class WorkshopPanel extends CraftPanel {
-  constructor(session: Session, ui: HTMLElement, tell: (words: string) => void, openShop: () => void) {
-    const wings = new WingPanel(session, ui, tell, openShop);
-    super(GEAR, session, ui, tell, openShop, () => wings.toggle());
+  constructor(session: Session, ui: HTMLElement, tell: (words: string) => void) {
+    const wings = new WingPanel(session, ui, tell);
+    super(GEAR, session, ui, tell, () => wings.toggle());
   }
 }

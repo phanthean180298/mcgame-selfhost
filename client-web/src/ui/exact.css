@@ -36,3 +36,4 @@
 .original .stepper .less { bottom: 0; background-image: url("./original/stepdown.webp"); }
 .original .stepper button:hover { filter: brightness(1.25); }
 .original .stepper.off { opacity: 0.55; pointer-events: none; }
+.original .area.work-guide > .scroll { position: absolute; inset: 9px 5px 9px 10px; height: auto; font-size: 12px; font-weight: 600; line-height: 16px; white-space: pre-line; }

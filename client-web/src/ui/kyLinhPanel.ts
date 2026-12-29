@@ -15,7 +15,8 @@ import { hint } from "./hover.ts";
 import { explain, see, type Seen } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { tabRow } from "./tables.ts";
-import { bagHandle, foldBag, type FoldBag, type Later } from "./workshopBag.ts";
+import { QuickShop } from "./quickShop.ts";
+import { bagHandle, foldBag, WORK_BAG, type FoldBag, type Later } from "./workshopBag.ts";
 
 const [NARROW, WIDE, TALL] = [600, 850, 360];
 const NAME = "Kỳ Linh Trang Bị";
@@ -45,7 +46,8 @@ export class KyLinhPanel {
     void Promise.resolve(this.pieces[this.page] ? see(thing!) : undefined).then((seen) => { if (mine === this.turn) { this.seen = seen; this.draw(); this.drawBag(); } });
   };
 
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly openShop: () => void) {}
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) { this.shop = new QuickShop(session, tell); this.shop.show(({ thing }) => !thing.equipment && thing.template === game.STONE); }
+  private readonly shop: QuickShop;
   toggle(): void {
     if (this.box) return this.close();
     void attempt(this.session, this.tell, this.open(), `Chưa mở được ${NAME}.`);
@@ -56,7 +58,7 @@ export class KyLinhPanel {
     this.page = 0;
     const tabs = tabsAt(tabRow(NAME, [{ name: "Kỳ Linh" }, { name: "Trùng Chú" }], (index) => { this.page = index === 0 ? 0 : 1; this.fresh = []; this.renew(); }), 23, 34, [66, 66]);
     this.box = originalWindow(NAME, { width: NARROW, height: TALL }, () => this.close(), tabs, press("Hướng dẫn", [490, 34, 86, 20], "plain", () => this.showRules()), this.body);
-    this.bag = foldBag(NARROW + 3, TALL - 41, this.openShop, () => this.drawBag());
+    this.bag = foldBag(NARROW + 3, WORK_BAG, this.shop, () => this.drawBag());
     const handle = bagHandle(this.box, this.bag.view, [583, 117], [NARROW, WIDE], () => this.drawBag());
     this.box.append(handle);
     this.session.thingsChanged.add(this.renew);
