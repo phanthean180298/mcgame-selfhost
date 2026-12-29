@@ -110,7 +110,8 @@ func passiveBuffsOf(known []*models.SkillTemplate) []combat.RoundBuff {
 				continue
 			}
 			buff.TriggerSkillID = own.GetID()
-			buff.State = tauntState(level, entry.size[level-1])
+			buff.SkillID = tauntFirstSkill + level - 1
+			buff.State = tauntState(entry.size[level-1])
 		case combat.EffectFreshStart:
 			buff.State = freshState(level, entry.size[level-1])
 		case combat.EffectHealOnKill:

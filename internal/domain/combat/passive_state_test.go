@@ -38,6 +38,24 @@ func TestTauntFollowsOnlyTheNamedSkillAndLastsTwoTurns(t *testing.T) {
 	}
 }
 
+func TestTauntWithACompanionSkillIsADeedOfItsOwnOnWhoStillStands(t *testing.T) {
+	buff := always(EffectStateAfterSkill, 0)
+	buff.TriggerSkillID, buff.SkillID = 7046, 7056
+	buff.State = &BuffRule{ID: 893, Icon: true, Rate: 150, Rounds: 2, Status: StatusTaunt}
+	tp, hero, foe := effectBattle(t, buff)
+	tp.skillGetter = oneSkill{&SkillInfo{Template: &skill.SkillTemplate{ID: 7056, Name: "Sức Mạnh Phán Quyết"}}}
+	hero.applyRoundBuffs(1)
+
+	deeds := tp.afterAttack(hero, skillStrike(hero, foe, 7046))
+	if len(deeds) != 2 || deeds[0].SkillName != "Sức Mạnh Phán Quyết" || deeds[0].TargetState[stateBuffAdd] == nil || deeds[1].ActionType != ActionTypeTurnBack {
+		t.Fatalf("deeds = %+v", deeds)
+	}
+	foe.IsAlive = false
+	if deeds := tp.afterAttack(hero, skillStrike(hero, foe, 7046)); len(deeds) != 0 {
+		t.Fatalf("the fallen are not taunted: %+v", deeds)
+	}
+}
+
 func TestDebuffResistanceCanStopTheTaunt(t *testing.T) {
 	buff := always(EffectStateAfterSkill, 0)
 	buff.TriggerSkillID = 7038

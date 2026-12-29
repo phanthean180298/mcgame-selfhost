@@ -643,3 +643,8 @@ Mỗi chiêu nằm trong bảng kỹ năng gốc và không quái nào khác dù
 | 1981 | Hổ Vô Hộ Pháp【Sổ Tay Ma Thú】 | 105 | Thôi Miên Khúc (2039) |
 | 1998 | Búp Bê Nữ Yêu【Sổ Tay Ma Thú】 | 135 | Cuồng Bạo Chi Hồn (1974) |
 | 2002 | Phi Hành Phá Hoại【Sổ Tay Ma Thú】 | 127 | Tinh Hà Chấn Động (1859) |
+
+## Chỗ đứng của boss (29/12/2026)
+
+- Boss luôn đứng giữa đội (ô 0), quái phụ đứng quanh (`leaderFirst` trong `application/combat/boss_place.go`). Trước đó ai đứng trước trong bảng gốc thì đứng giữa, nên boss được ghi cuối bảng, như Mehdi Urboss của Sổ Tay Ma Thú, đứng ngoài cùng.
+- `boss_flag` trong `TBL_NPC_CREATURE`: 1 là boss, 2 là quái phụ.

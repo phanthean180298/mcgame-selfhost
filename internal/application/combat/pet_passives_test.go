@@ -49,7 +49,7 @@ func TestJudgementNeedsTheThunderSkillAndFreshStartHasItsNumbers(t *testing.T) {
 	if len(got) != 2 {
 		t.Fatalf("got %+v", got)
 	}
-	if got[0].TriggerSkillID != 7044 || got[0].State.ID != 80137 || got[0].State.Rate != 150 || got[0].State.Rounds != 2 {
+	if got[0].TriggerSkillID != 7044 || got[0].SkillID != 7056 || got[0].State.ID != 893 || got[0].State.Rate != 150 || got[0].State.Rounds != 2 {
 		t.Errorf("taunt %+v", got[0].State)
 	}
 	if got[1].Chance != 30 || got[1].State.Props[0].Size != 120 {

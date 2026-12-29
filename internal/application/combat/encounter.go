@@ -401,7 +401,7 @@ func (s *Service) StartPVEBattleWithRoster(ctx context.Context, charIDs []int64,
 	enemySlots = append(enemySlots, combat.EnemyCharPositions...)
 	enemySlots = append(enemySlots, combat.EnemyPetPositions...)
 
-	for index, npcTemplate := range npcTemplates {
+	for index, npcTemplate := range leaderFirst(npcTemplates) {
 		if index >= len(enemySlots) {
 			break
 		}
