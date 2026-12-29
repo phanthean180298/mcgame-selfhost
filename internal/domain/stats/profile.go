@@ -1,5 +1,7 @@
 // Open-sourced by BaoLT
 //
+// This formula is for pets, monsters and bosses; player characters have their own in character.go.
+//
 // Agility gives no critical rate. The original names speed, dodge and hit for it (Language.as, GAMEPREDEF_S 9 and 513,
 // GUIDECANVAS_S 13); critical rate comes from equipment, skills and buffs, and for creatures from prop_critical of the data.
 // Up to 29 December 2026 a point of agility gave 0.1 here, which had no source.

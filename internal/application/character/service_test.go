@@ -327,6 +327,7 @@ func TestBuildViewPropertiesFromBase_UsesBaseCharacterValues(t *testing.T) {
 	char.Stamina = 20
 	char.Intelligence = 15
 	char.Spirit = 12
+	char.SetClassAptitudes(1000, 1000, 1000, 1000, 1000)
 	char.AttrPoints = 4
 	char.FinalHp = 999999
 	char.FinalAttack = 888888
@@ -336,38 +337,38 @@ func TestBuildViewPropertiesFromBase_UsesBaseCharacterValues(t *testing.T) {
 
 	props := svc.BuildViewPropertiesFromBase(char)
 
-	if got := props["finalHp"]; got != 156 {
-		t.Fatalf("finalHp = %v, want 156", got)
+	if got := props["finalHp"]; got != 220 {
+		t.Fatalf("finalHp = %v, want 220", got)
 	}
-	if got := props["finalMp"]; got != 108 {
-		t.Fatalf("finalMp = %v, want 108", got)
+	if got := props["finalMp"]; got != 75 {
+		t.Fatalf("finalMp = %v, want 75", got)
 	}
 	if got := props["finalSp"]; got != 150 {
 		t.Fatalf("finalSp = %v, want 150", got)
 	}
-	if got := props["finalAttack"]; got != 52 {
-		t.Fatalf("finalAttack = %v, want 52", got)
+	if got := props["finalAttack"]; got != 126 {
+		t.Fatalf("finalAttack = %v, want 126", got)
 	}
-	if got := props["finalMAttack"]; got != 29 {
-		t.Fatalf("finalMAttack = %v, want 29", got)
+	if got := props["finalMAttack"]; got != 68 {
+		t.Fatalf("finalMAttack = %v, want 68", got)
 	}
-	if got := props["finalDefence"]; got != 53 {
-		t.Fatalf("finalDefence = %v, want 53", got)
+	if got := props["finalDefence"]; got != 80 {
+		t.Fatalf("finalDefence = %v, want 80", got)
 	}
-	if got := props["finalMDefence"]; got != 76 {
-		t.Fatalf("finalMDefence = %v, want 76", got)
+	if got := props["finalMDefence"]; got != 93 {
+		t.Fatalf("finalMDefence = %v, want 93", got)
 	}
-	if got := props["finalHit"]; got != 101 {
-		t.Fatalf("finalHit = %v, want 101", got)
+	if got := props["finalHit"]; got != 105 {
+		t.Fatalf("finalHit = %v, want 105", got)
 	}
 	if got := props["finalCritical"]; got != 0 {
 		t.Fatalf("finalCritical = %v, want 0", got)
 	}
-	if got := props["finalDodge"]; got != 0 {
-		t.Fatalf("finalDodge = %v, want 0", got)
+	if got := props["finalDodge"]; got != 1 {
+		t.Fatalf("finalDodge = %v, want 1", got)
 	}
-	if got := props["finalSpeed"]; got != 124 {
-		t.Fatalf("finalSpeed = %v, want 124", got)
+	if got := props["finalSpeed"]; got != 118 {
+		t.Fatalf("finalSpeed = %v, want 118", got)
 	}
 	if got := props["finalStrength"]; got != 30 {
 		t.Fatalf("finalStrength = %v, want 30", got)
@@ -412,6 +413,7 @@ func TestGetCharacterAttributes_UsesBaseCharacterViewProperties(t *testing.T) {
 	char.Stamina = 16
 	char.Intelligence = 18
 	char.Spirit = 20
+	char.SetClassAptitudes(1000, 1000, 1000, 1000, 1000)
 	char.AttrPoints = 3
 	char.FinalHp = 123456
 	char.FinalAttack = 654321
@@ -424,17 +426,17 @@ func TestGetCharacterAttributes_UsesBaseCharacterViewProperties(t *testing.T) {
 		t.Fatalf("GetCharacterAttributes returned error: %v", err)
 	}
 
-	if got := attrs["finalHp"]; got != 128 {
-		t.Fatalf("finalHp = %v, want 128", got)
+	if got := attrs["finalHp"]; got != 180 {
+		t.Fatalf("finalHp = %v, want 180", got)
 	}
-	if got := attrs["finalMp"]; got != 155 {
-		t.Fatalf("finalMp = %v, want 155", got)
+	if got := attrs["finalMp"]; got != 112 {
+		t.Fatalf("finalMp = %v, want 112", got)
 	}
-	if got := attrs["finalAttack"]; got != 23 {
-		t.Fatalf("finalAttack = %v, want 23", got)
+	if got := attrs["finalAttack"]; got != 64 {
+		t.Fatalf("finalAttack = %v, want 64", got)
 	}
-	if got := attrs["finalDefence"]; got != 41 {
-		t.Fatalf("finalDefence = %v, want 41", got)
+	if got := attrs["finalDefence"]; got != 64 {
+		t.Fatalf("finalDefence = %v, want 64", got)
 	}
 	if got := attrs["attLastPoint"]; got != 3 {
 		t.Fatalf("attLastPoint = %v, want 3", got)
@@ -455,7 +457,7 @@ func TestCreate_StopsAtTheCharacterLimit(t *testing.T) {
 func TestCreate_UsesClassDefaultStatsFromGameData(t *testing.T) {
 	repo := &stubCharacterRepo{}
 	svc := NewService(repo, zap.NewNop())
-	svc.SetGameDataManager(mustNewGameDataManagerWithClass(t, `{"id":1,"att_strength":15,"att_agility":10,"att_stamina":15,"att_intelligence":5,"att_energy":5}`))
+	svc.SetGameDataManager(mustNewGameDataManagerWithClass(t, `{"id":1,"att_strength":15,"att_agility":10,"att_stamina":15,"att_intelligence":5,"att_energy":5,"apt_strength":2300,"apt_agility":2100,"apt_stamina":2500,"apt_intelligence":1500,"apt_energy":1600}`))
 
 	_, err := svc.Create(context.Background(), &CreateRequest{
 		AccountID: uuid.New(),
@@ -498,44 +500,44 @@ func TestCreate_UsesClassDefaultStatsFromGameData(t *testing.T) {
 		t.Fatalf("MaxBankSlots() = %d, want 30", got)
 	}
 
-	if got := repo.created.MaxHP; got != 122 {
-		t.Fatalf("MaxHP = %d, want 122", got)
+	if got := repo.created.MaxHP; got != 395 {
+		t.Fatalf("MaxHP = %d, want 395", got)
 	}
-	if got := repo.created.MaxMP; got != 44 {
-		t.Fatalf("MaxMP = %d, want 44", got)
+	if got := repo.created.MaxMP; got != 48 {
+		t.Fatalf("MaxMP = %d, want 48", got)
 	}
 	if got := repo.created.MaxSP; got != 150 {
 		t.Fatalf("MaxSP = %d, want 150", got)
 	}
-	if got := repo.created.CurrentHP; got != 122 {
-		t.Fatalf("CurrentHP = %d, want 122", got)
+	if got := repo.created.CurrentHP; got != 395 {
+		t.Fatalf("CurrentHP = %d, want 395", got)
 	}
-	if got := repo.created.CurrentMP; got != 44 {
-		t.Fatalf("CurrentMP = %d, want 44", got)
+	if got := repo.created.CurrentMP; got != 48 {
+		t.Fatalf("CurrentMP = %d, want 48", got)
 	}
 	if got := repo.created.CurrentSP; got != 150 {
 		t.Fatalf("CurrentSP = %d, want 150", got)
 	}
-	if got := repo.created.Attack; got != 26 {
-		t.Fatalf("Attack = %d, want 26", got)
+	if got := repo.created.Attack; got != 145 {
+		t.Fatalf("Attack = %d, want 145", got)
 	}
-	if got := repo.created.MagicAttack; got != 10 {
-		t.Fatalf("MagicAttack = %d, want 10", got)
+	if got := repo.created.MagicAttack; got != 36 {
+		t.Fatalf("MagicAttack = %d, want 36", got)
 	}
-	if got := repo.created.Defense; got != 36 {
-		t.Fatalf("Defense = %d, want 36", got)
+	if got := repo.created.Defense; got != 150 {
+		t.Fatalf("Defense = %d, want 150", got)
 	}
-	if got := repo.created.MagicDefense; got != 28 {
-		t.Fatalf("MagicDefense = %d, want 28", got)
+	if got := repo.created.MagicDefense; got != 54 {
+		t.Fatalf("MagicDefense = %d, want 54", got)
 	}
-	if got := repo.created.Speed; got != 113 {
-		t.Fatalf("Speed = %d, want 113", got)
+	if got := repo.created.Speed; got != 121 {
+		t.Fatalf("Speed = %d, want 121", got)
 	}
-	if got := repo.created.Hit; got != 100 {
-		t.Fatalf("Hit = %d, want 100", got)
+	if got := repo.created.Hit; got != 103 {
+		t.Fatalf("Hit = %d, want 103", got)
 	}
-	if got := repo.created.Dodge; got != 0 {
-		t.Fatalf("Dodge = %d, want 0", got)
+	if got := repo.created.Dodge; got != 2 {
+		t.Fatalf("Dodge = %d, want 2", got)
 	}
 	if got := repo.created.Critical; got != 0 {
 		t.Fatalf("Critical = %d, want 0", got)

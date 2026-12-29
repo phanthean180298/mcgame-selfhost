@@ -1,5 +1,7 @@
 # Sức mạnh: hôm nay so với source cũ
 
+> **Cập nhật 29/12/2026, 20:52:** điểm 1 (né) và điểm 2 (bạo từ Xảo) đã có kết luận cho nhân vật: Phan duyệt công thức theo bảng chuẩn, ghi ở `docs/memory/unified-stat-formula.md`. Đề xuất cũ của hai điểm này trong file không còn dùng cho nhân vật. Pet, quái và boss chưa đổi. Các điểm 3 đến 14 vẫn chờ Phan.
+
 Ngày 29/12/2026. Chỉ đọc và tính, không sửa mã, dữ liệu hay công thức nào.
 
 - **Source cũ** là commit đầu tiên `8c516bdf8`. Kho gốc luthebao/mcgame không có trên máy nên không so được với nó.

@@ -1211,7 +1211,7 @@ func TestStartPVEBattleWithTemplate_EnemyUsesTemplateMaxMP(t *testing.T) {
 func TestBuildPlayerParticipant_RestoresClassAptBeforeStatCalc(t *testing.T) {
 	const (
 		charStrength     = 20
-		classAptStrength = 50
+		classAptStrength = 2000
 		classID          = 5
 	)
 
@@ -1245,7 +1245,7 @@ func TestBuildPlayerParticipant_RestoresClassAptBeforeStatCalc(t *testing.T) {
 		t.Fatalf("player participant not found")
 	}
 
-	wantAttack := 31
+	wantAttack := 120
 	if player.Attack != wantAttack {
 		t.Fatalf("player.Attack = %d, want %d (ClassAptStrength=%d must be restored from game data before RecalculateStats)", player.Attack, wantAttack, classAptStrength)
 	}

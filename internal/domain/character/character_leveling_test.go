@@ -190,6 +190,7 @@ func TestManualLevelUp_OneLevelOnly(t *testing.T) {
 
 func TestRaiseLevelTo_Success(t *testing.T) {
 	char := NewCharacter(uuid.New(), "tester", 1, 0)
+	char.SetClassAptitudes(1000, 1000, 1000, 1000, 1000)
 
 	raised := char.RaiseLevelTo(5)
 	if !raised {
@@ -207,11 +208,11 @@ func TestRaiseLevelTo_Success(t *testing.T) {
 	if char.Strength != 14 || char.Agility != 14 || char.Stamina != 14 || char.Intelligence != 14 || char.Spirit != 14 {
 		t.Fatalf("expected base attributes to increase to 14, got str=%d agi=%d sta=%d int=%d spi=%d", char.Strength, char.Agility, char.Stamina, char.Intelligence, char.Spirit)
 	}
-	if char.MaxHP != 115 {
-		t.Fatalf("max hp = %d, want 115", char.MaxHP)
+	if char.MaxHP != 160 {
+		t.Fatalf("max hp = %d, want 160", char.MaxHP)
 	}
-	if char.MaxMP != 114 {
-		t.Fatalf("max mp = %d, want 114", char.MaxMP)
+	if char.MaxMP != 82 {
+		t.Fatalf("max mp = %d, want 82", char.MaxMP)
 	}
 }
 

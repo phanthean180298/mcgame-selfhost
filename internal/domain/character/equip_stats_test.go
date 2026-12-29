@@ -21,6 +21,7 @@ func TestApplyEquipmentBonuses_RecalculatesAttributesAndFinalRates(t *testing.T)
 		Intelligence: 12,
 		Spirit:       10,
 	}
+	char.SetClassAptitudes(1000, 1000, 1000, 1000, 1000)
 	char.RecalculateStats()
 	baseHP := char.MaxHP
 
@@ -115,6 +116,7 @@ func TestApplyEquipmentBonuses_AppliesDirectBonusesBeforePercentages(t *testing.
 		Strength: 10,
 		Stamina:  10,
 	}
+	char.SetClassAptitudes(1000, 1000, 1000, 1000, 1000)
 	char.RecalculateStats()
 
 	bonuses := NewEquipmentStatBonuses()
@@ -126,10 +128,10 @@ func TestApplyEquipmentBonuses_AppliesDirectBonusesBeforePercentages(t *testing.
 
 	char.ApplyEquipmentBonuses(bonuses)
 
-	if got := char.MaxHP; got != 167 {
-		t.Fatalf("MaxHP = %d, want 167", got)
+	if got := char.MaxHP; got != 220 {
+		t.Fatalf("MaxHP = %d, want 220", got)
 	}
-	if got := char.Attack; got != 27 {
-		t.Fatalf("Attack = %d, want 27", got)
+	if got := char.Attack; got != 44 {
+		t.Fatalf("Attack = %d, want 44", got)
 	}
 }

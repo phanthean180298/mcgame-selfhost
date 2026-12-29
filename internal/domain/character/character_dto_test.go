@@ -65,6 +65,7 @@ func TestBuildUPPPayload_IncludesNestedProperty(t *testing.T) {
 	char.Stamina = 20
 	char.Intelligence = 15
 	char.Spirit = 12
+	char.SetClassAptitudes(1000, 1000, 1000, 1000, 1000)
 	char.AttrPoints = 4
 	char.RecalculateStats()
 
@@ -72,15 +73,15 @@ func TestBuildUPPPayload_IncludesNestedProperty(t *testing.T) {
 	if payload["level"] != 10 {
 		t.Fatalf("level = %v, want 10", payload["level"])
 	}
-	if payload["hpMax"] != 156 {
-		t.Fatalf("hpMax = %v, want 156", payload["hpMax"])
+	if payload["hpMax"] != 220 {
+		t.Fatalf("hpMax = %v, want 220", payload["hpMax"])
 	}
 	prop, ok := payload["property"].(map[string]interface{})
 	if !ok {
 		t.Fatalf("property type = %T, want map[string]interface{}", payload["property"])
 	}
-	if prop["finalHp"] != 156 {
-		t.Fatalf("property.finalHp = %v, want 156", prop["finalHp"])
+	if prop["finalHp"] != 220 {
+		t.Fatalf("property.finalHp = %v, want 220", prop["finalHp"])
 	}
 	if prop["lastPoint"] != "4" {
 		t.Fatalf("property.lastPoint = %v, want 4", prop["lastPoint"])
@@ -216,7 +217,7 @@ func TestRecalculateStats_UsesSharedProfileFormula(t *testing.T) {
 	char.ClassAptIntelligence = 10
 	char.ClassAptEnergy = 10
 
-	expected := stats.BuildBaseStats(char.buildStatsProfile())
+	expected := stats.BuildCharacterStats(char.buildStatsProfile())
 
 	char.RecalculateStats()
 
@@ -261,7 +262,7 @@ char := NewCharacter(uuid.New(), "tester", 1, 0)
 char.Level = 1
 char.Strength = 10
 char.AptStrength = 5
-char.ClassAptStrength = 0
+char.ClassAptStrength = 50
 char.RecalculateStats()
 attackWithPoints := char.Attack
 

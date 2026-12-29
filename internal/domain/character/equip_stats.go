@@ -4,6 +4,7 @@
 // Keeps feature-local prop ids separate from semantic server stat keys.
 // GearSets travels with the bonuses, so every message with stats also tells the client which sets are whole:
 // a message without them made the client drop the words over the figure. It is nil when no gear was read.
+// gearStrength and gearAgility remember the points that are not the own ones: those give no hit and no dodge.
 package character
 
 import "math"
@@ -387,6 +388,8 @@ func (c *Character) ApplyEquipmentBonuses(bonuses EquipmentStatBonuses) {
 	if hasAttrBonus {
 		c.Strength += bonuses.Flat[PropStrength]
 		c.Agility += bonuses.Flat[PropAgility]
+		c.gearStrength += bonuses.Flat[PropStrength]
+		c.gearAgility += bonuses.Flat[PropAgility]
 		c.Stamina += bonuses.Flat[PropStamina]
 		c.Intelligence += bonuses.Flat[PropIntelligence]
 		c.Spirit += bonuses.Flat[PropSpirit]

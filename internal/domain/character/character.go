@@ -294,6 +294,9 @@ type Character struct {
 	ClassAptIntelligence int
 	ClassAptEnergy       int
 
+	gearStrength int
+	gearAgility  int
+
 	CookDex     int
 	FishDex     int
 	PlantDex    int
@@ -633,13 +636,8 @@ func (c *Character) ExperienceForLevel(level int) int64 {
 	return playerLevelRequiredExp(level)
 }
 
-func (c *Character) buildStatsProfile() stats.Profile {
-	return stats.Profile{
-		SeedHP:          20,
-		SeedMP:          5,
-		SeedHit:         100,
-		SeedSpeed:       100,
-		GrowthScale:     stats.DefaultGrowthScale,
+func (c *Character) buildStatsProfile() stats.CharacterProfile {
+	return stats.CharacterProfile{
 		Strength:        float64(c.Strength + c.AptStrength),
 		Agility:         float64(c.Agility + c.AptAgility),
 		Stamina:         float64(c.Stamina + c.AptStamina),
@@ -650,11 +648,13 @@ func (c *Character) buildStatsProfile() stats.Profile {
 		AptStamina:      float64(c.ClassAptStamina),
 		AptIntelligence: float64(c.ClassAptIntelligence),
 		AptEnergy:       float64(c.ClassAptEnergy),
+		GearStrength:    float64(c.gearStrength),
+		GearAgility:     float64(c.gearAgility),
 	}
 }
 
 func (c *Character) RecalculateStats() {
-	result := stats.BuildBaseStats(c.buildStatsProfile())
+	result := stats.BuildCharacterStats(c.buildStatsProfile())
 	c.MaxHP = result.MaxHP
 	c.MaxMP = result.MaxMP
 	c.MaxSP = result.MaxSP

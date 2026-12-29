@@ -4,9 +4,9 @@ Creature template `life` still acts as a final max-HP percentage multiplier in t
 
 All creature-based pets loaded from `TBL_CREATURE` now use the flat stat-growth rule: keep `growthScale = growBase + growRateAdd` without multiplying by level, and add `level - 1` to each raw `attStrength`, `attAgility`, `attStamina`, `attIntelligence`, and `attEnergy` input before the shared stat builder runs. Non-creature/default pet templates still use the original `(growRate + growRateAdd) * level` scaling path.
 
-All character, pet, creature, and boss stat calculations now share a single formula via `internal/domain/stats.BuildBaseStats(Profile)`.
+Pet, creature, and boss stats share one formula, `internal/domain/stats.BuildBaseStats(Profile)`. **Player characters have their own since 29 December 2026**, see below.
 
-**Shared Coefficients:**
+**Shared Coefficients (pets, creatures, bosses):**
 
 - HP from stamina: 8.50
 - MP from intelligence: 4.07; from energy/spirit: 5.75
@@ -20,7 +20,26 @@ All character, pet, creature, and boss stat calculations now share a single form
 - Speed from agility: 1.70
 - Critical from agility: none since 29/12/2026 (was 0.10; the client texts `GAMEPREDEF_S[9]`, `[513]` and `GUIDECANVAS_S[13]` name only speed, dodge and hit for agility). Critical comes from equipment, skills, buffs and `prop_critical`
 
-**Characters:** `Character.RecalculateStats()` populates a `stats.Profile` with `Strength = att_* + distributed Apt*` and `AptStrength = ClassAptStrength`. Class `apt_*` values are applied as per-mille efficiency multipliers in the shared stat engine (`effective_attr = attr + attr * apt / 1000`), not `/100`. The `ClassApt*` fields stay separate so distributed `Apt*` points (from aptitude items) remain independent of class aptitude. `applyClassDefaultStats` also sets `ClassApt*` from the class template's `apt_*` fields.
+**Characters (approved by Phan 29 December 2026):** `stats.BuildCharacterStats(CharacterProfile)` in `internal/domain/stats/character.go`. With t = points x class talent / 1000:
+
+| Stat | Formula |
+|---|---|
+| HP | 20 + 10 x stamina t |
+| MP | 5 + 1.5 x intelligence t + 4 x energy t |
+| Attack | 3 x strength t + 2 x agility t |
+| Magic attack | 3.75 x intelligence t + 1 x energy t |
+| Defence | 4 x stamina t |
+| Magic defence | 3 x intelligence t + 4 x energy t |
+| Hit | 100 + 0.14 x strength + 0.09 x agility, bare own points, no talent |
+| Dodge | 0.11 x own agility t |
+| Speed | 100 + 1 x agility t |
+| Critical | none from agility |
+
+"Own" leaves out strength and agility added by `ApplyEquipmentBonuses` (gear and every other bonus): `Character` keeps those in `gearStrength` and `gearAgility`, so any later recalculation leaves them out too.
+
+Source: character windows of play.mafapthuat.lol which Phan named the standard, a level 87 hunter and a level 53 knight without gear, points added one attribute at a time; the tests in `character_test.go` hold those numbers. The class talents of our data equal those two classes; the other four classes have no window yet. A character without class talents gets only the start values. `ClassApt*` (class talent) stays separate from distributed `Apt*` points.
+
+Not settled by the windows: the start values. The knight's MP fits a start of 0 instead of 5, and the knight's speed a start near 60 instead of 100. Pets grow by other numbers in the windows (Đại Thánh Chí Tôn); their formula is not known yet.
 
 **Pets:** `Pet.RecalculateStats()` reads `attStr/aptStr` from the CreatureData map. `Strength = attStr + AptStrengthEx + equipBonuses`. `AptStrength = aptStr` uses the same per-mille shared-engine scaling (`/1000`). `GrowthScale = (GrowRate + GrowRateAdd) * Level`. `AptStrengthEx` and similar Ex fields remain additive raw attribute bonuses.
 

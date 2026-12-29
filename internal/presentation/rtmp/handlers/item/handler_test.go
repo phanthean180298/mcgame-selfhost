@@ -503,14 +503,15 @@ func TestItemHandler_EquipOff_AcceptsNumericStringItemIDArgument(t *testing.T) {
 
 func TestItemHandler_getCharacterViewProps_UsesCharacterServiceAttributes(t *testing.T) {
 	char := &domainchar.Character{ID: 1, Name: "tester", Level: 10, Strength: 30, Agility: 18, Stamina: 20, Intelligence: 15, Spirit: 12, AttrPoints: 4}
+	char.SetClassAptitudes(1000, 1000, 1000, 1000, 1000)
 	handler, ctx := buildItemTestHandler(t, char)
 
 	props := handler.getCharacterViewProps(ctx.Context, char)
-	if got := props["finalHp"]; got != 156 {
-		t.Fatalf("expected finalHp=156 from character service attributes, got %v", got)
+	if got := props["finalHp"]; got != 220 {
+		t.Fatalf("expected finalHp=220 from character service attributes, got %v", got)
 	}
-	if got := props["finalAttack"]; got != 52 {
-		t.Fatalf("expected finalAttack=52 from character service attributes, got %v", got)
+	if got := props["finalAttack"]; got != 126 {
+		t.Fatalf("expected finalAttack=126 from character service attributes, got %v", got)
 	}
 	if got := props["lastPoint"]; got != "4" {
 		t.Fatalf("expected lastPoint=4 from character service attributes, got %v", got)

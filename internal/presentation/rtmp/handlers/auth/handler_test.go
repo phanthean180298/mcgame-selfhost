@@ -328,6 +328,7 @@ func TestBuildOnChooseCharactorPayload_UsesFullViewPropsInCProp(t *testing.T) {
 	char.Stamina = 20
 	char.Intelligence = 15
 	char.Spirit = 12
+	char.SetClassAptitudes(1000, 1000, 1000, 1000, 1000)
 	char.AttrPoints = 4
 	char.LastPoint = ""
 	char.Spirituality = ""
@@ -344,17 +345,17 @@ func TestBuildOnChooseCharactorPayload_UsesFullViewPropsInCProp(t *testing.T) {
 	}
 
 	checks := map[string]interface{}{
-		"finalHp":           156,
-		"finalMp":           108,
+		"finalHp":           220,
+		"finalMp":           75,
 		"finalSp":           150,
-		"finalAttack":       52,
-		"finalMAttack":      29,
-		"finalDefence":      53,
-		"finalMDefence":     76,
-		"finalHit":          101,
+		"finalAttack":       126,
+		"finalMAttack":      68,
+		"finalDefence":      80,
+		"finalMDefence":     93,
+		"finalHit":          105,
 		"finalCritical":     0,
-		"finalDodge":        0,
-		"finalSpeed":        124,
+		"finalDodge":        1,
+		"finalSpeed":        118,
 		"finalStrength":     30,
 		"finalAgility":      18,
 		"finalStamina":      20,

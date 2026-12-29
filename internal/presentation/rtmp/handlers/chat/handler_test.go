@@ -347,6 +347,7 @@ func TestSay_StatCurrencyFields_IncrementAndPersist(t *testing.T) {
 
 func TestSay_StatExp_AppliesExperienceAndPersists(t *testing.T) {
 	char := &domainchar.Character{ID: 1, Name: "tester", Level: 1, Experience: 0, AttrPoints: 0, GMLevel: 5}
+	char.SetClassAptitudes(1000, 1000, 1000, 1000, 1000)
 	handler, repo, ctx, calls := newChatSayTestContext(t, char)
 
 	_, err := handler.Say(ctx, []any{1, 2, 0, "/stat exp 73"})
@@ -384,14 +385,14 @@ func TestSay_StatExp_AppliesExperienceAndPersists(t *testing.T) {
 	if uppMap["level"] != 2 {
 		t.Fatalf("expected onUPP level=2, got %#v", uppMap["level"])
 	}
-	if uppMap["finalHp"] != 26 {
-		t.Fatalf("expected onUPP finalHp=26, got %#v", uppMap["finalHp"])
+	if uppMap["finalHp"] != 30 {
+		t.Fatalf("expected onUPP finalHp=30, got %#v", uppMap["finalHp"])
 	}
-	if uppMap["finalMp"] != 12 {
-		t.Fatalf("expected onUPP finalMp=12, got %#v", uppMap["finalMp"])
+	if uppMap["finalMp"] != 10 {
+		t.Fatalf("expected onUPP finalMp=10, got %#v", uppMap["finalMp"])
 	}
-	if uppMap["hpMax"] != 26 {
-		t.Fatalf("expected onUPP hpMax=26, got %#v", uppMap["hpMax"])
+	if uppMap["hpMax"] != 30 {
+		t.Fatalf("expected onUPP hpMax=30, got %#v", uppMap["hpMax"])
 	}
 	if uppMap["attLastPoint"] != 5 {
 		t.Fatalf("expected onUPP attLastPoint=5, got %#v", uppMap["attLastPoint"])
@@ -403,11 +404,11 @@ func TestSay_StatExp_AppliesExperienceAndPersists(t *testing.T) {
 	if !ok {
 		t.Fatalf("expected onUPP property payload map, got %T", uppMap["property"])
 	}
-	if propMap["finalHp"] != 26 {
-		t.Fatalf("expected onUPP property.finalHp=26, got %#v", propMap["finalHp"])
+	if propMap["finalHp"] != 30 {
+		t.Fatalf("expected onUPP property.finalHp=30, got %#v", propMap["finalHp"])
 	}
-	if propMap["finalMp"] != 12 {
-		t.Fatalf("expected onUPP property.finalMp=12, got %#v", propMap["finalMp"])
+	if propMap["finalMp"] != 10 {
+		t.Fatalf("expected onUPP property.finalMp=10, got %#v", propMap["finalMp"])
 	}
 	if propMap["lastPoint"] != "5" {
 		t.Fatalf("expected onUPP property.lastPoint=5, got %#v", propMap["lastPoint"])
@@ -493,6 +494,7 @@ func TestSay_StatLevel_RaisesTargetLevelAndPersists(t *testing.T) {
 	char := domainchar.NewCharacter(uuid.New(), "tester", 1, 0)
 	char.ID = 1
 	char.GMLevel = 5
+	char.SetClassAptitudes(1000, 1000, 1000, 1000, 1000)
 	handler, repo, ctx, calls := newChatSayTestContext(t, char)
 
 	_, err := handler.Say(ctx, []any{1, 2, 0, "/stat level 5"})
@@ -524,8 +526,8 @@ func TestSay_StatLevel_RaisesTargetLevelAndPersists(t *testing.T) {
 	if uppMap["level"] != 5 {
 		t.Fatalf("expected onUPP level=5, got %#v", uppMap["level"])
 	}
-	if uppMap["hpMax"] != 115 {
-		t.Fatalf("expected onUPP hpMax=115, got %#v", uppMap["hpMax"])
+	if uppMap["hpMax"] != 160 {
+		t.Fatalf("expected onUPP hpMax=160, got %#v", uppMap["hpMax"])
 	}
 	if uppMap["attLastPoint"] != 20 {
 		t.Fatalf("expected onUPP attLastPoint=20, got %#v", uppMap["attLastPoint"])
