@@ -3,7 +3,7 @@
 .prices .price { display: inline-flex; align-items: center; gap: 3px; }
 .prices .coin { width: 16px; height: 16px; vertical-align: 0; }
 /* Sums are white, small and thin beside the names, as in Currency.as. */
-.prices .price { color: #fff; font-size: 10.5px; font-weight: 600; }
+.prices .price { color: #fff; font-size: 10.5px; font-weight: 400; }
 .good .price { white-space: nowrap; }
 .original button.good { cursor: pointer; }
 .original button.good:hover { filter: brightness(1.2); }

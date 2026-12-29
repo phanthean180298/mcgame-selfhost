@@ -1,6 +1,6 @@
 /* Ranking, settings, help and "how to play". Every size is a dot of the original (original.ts). */
 .original table { width: 100%; border-collapse: collapse; }
-.original th { position: sticky; top: 0; z-index: 1; height: 20px; padding: 0 6px; background: #0d4a55; box-shadow: inset 0 -1px #3f9aa3; color: #fbca45; font-weight: 800; text-align: left; white-space: nowrap; }
+.original th { position: sticky; top: 0; z-index: 1; height: 20px; padding: 0 6px; background: #0d4a55; box-shadow: inset 0 -1px #3f9aa3; color: #fbca45; font-weight: 400; text-align: left; white-space: nowrap; }
 .original td { height: 22px; padding: 2px 6px; border-bottom: 1px solid #ffffff14; vertical-align: middle; }
 .original tbody tr:hover { background: #ffffff14; }
 .original tbody tr[aria-current] { background: #f9bd7533; }
@@ -35,7 +35,7 @@
 .help .tree .chapter::before { content: "▸ "; }
 .help .tree .chapter[aria-expanded="true"]::before { content: "▾ "; }
 .help .area { min-height: 0; padding: 10px 8px 10px 12px; }
-.original .text { font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.original .text { font-weight: 400; line-height: 1.5; overflow-wrap: anywhere; }
 .original .text p { white-space: pre-line; }
 .original .text h3 { margin: 6px 0 3px; color: #ffdf71; font-size: 13px; }
 .original .text h3:first-child { margin-top: 0; }

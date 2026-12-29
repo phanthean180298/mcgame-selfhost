@@ -10,7 +10,7 @@
   #ui:not(:has(> .battle-bar, > .quit-watch)) > .quick-bar > .auto-square { position: fixed; right: calc(3px + env(safe-area-inset-right)); bottom: calc(49px + env(safe-area-inset-bottom)); display: block; }
   #ui:not(:has(> .battle-bar, > .quit-watch)) > .quick-bar > .quick-lock { position: fixed; right: calc(44px + env(safe-area-inset-right)); bottom: calc(49px + env(safe-area-inset-bottom)); display: block; }
 }
-.quick-bar .auto-square { position: relative; width: 40px; height: 40px; padding: 0; border: 1.5px solid var(--cy); border-radius: 7px; background: linear-gradient(#d8478e, #8c1f5c); box-shadow: 0 0 0 1px var(--cy-dark); color: #fff3d2; font: 900 11px/1.15 "Nunito", sans-serif; white-space: pre-line; text-shadow: var(--outline); cursor: pointer; }
+.quick-bar .auto-square { position: relative; width: 40px; height: 40px; padding: 0; border: 1.5px solid var(--cy); border-radius: 7px; background: linear-gradient(#d8478e, #8c1f5c); box-shadow: 0 0 0 1px var(--cy-dark); color: #fff3d2; font: 700 11px/1.15 var(--face); white-space: pre-line; text-shadow: var(--outline); cursor: pointer; }
 .quick-bar .auto-square:not([aria-pressed="true"])::after { content: ""; position: absolute; inset: 4px; background: linear-gradient(45deg, transparent 46%, rgb(58 160 235 / 0.8) 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, rgb(58 160 235 / 0.8) 46% 54%, transparent 54%); }
 .quick-bar .quick-lock { position: relative; width: 20px; height: 19px; padding: 0; border: 1.5px solid var(--cy); border-radius: 5px; background: linear-gradient(#2f6fc4, #17407f); box-shadow: 0 0 0 1px var(--cy-dark); cursor: pointer; }
 .quick-lock::before { content: ""; position: absolute; left: 4px; top: 7px; width: 9px; height: 7px; border-radius: 1.5px; background: #fff; }
@@ -20,10 +20,10 @@
 .quick-inside { display: flex; align-items: center; gap: 5px; }
 .quick-places { display: flex; gap: 3px; padding: 3px; border: 1px solid rgb(196 232 236 / 0.24); border-radius: 7px; background: rgb(9 22 30 / 0.6); }
 .quick-places .slot { position: relative; flex: none; width: var(--slot-size); height: var(--slot-size); touch-action: manipulation; -webkit-touch-callout: none; user-select: none; }
-.quick-places .slot small { position: absolute; left: 3px; bottom: 1px; color: #fff; font: 800 10px/1 "Nunito", sans-serif; text-shadow: var(--outline); }
+.quick-places .slot small { position: absolute; left: 3px; bottom: 1px; color: #fff; font: 400 10px/1 var(--face); text-shadow: var(--outline); }
 .quick-places .slot.none img { opacity: 0.45; filter: grayscale(1); }
-.quick-page { display: grid; justify-items: center; color: #fff; font: 800 11px/1 "Nunito", sans-serif; text-shadow: var(--outline); }
-.quick-step { width: 20px; height: 15px; padding: 0; border: 0; background: none; color: #ffe98a; font: 900 13px/1 "Nunito", sans-serif; cursor: pointer; }
+.quick-page { display: grid; justify-items: center; color: #fff; font: 400 11px/1 var(--face); text-shadow: var(--outline); }
+.quick-step { width: 20px; height: 15px; padding: 0; border: 0; background: none; color: #ffe98a; font: 700 13px/1 var(--face); cursor: pointer; }
 .quick-bar .word-btn { min-width: 66px; }
 .quick-bar .word-btn[aria-pressed="true"] { background: linear-gradient(rgb(255 255 255 / 0.35), transparent 46%), linear-gradient(#ff9a1f, #ff7a00 50%, #ffb52c); }
 #ui:has(> .battle-bar, > .quit-watch) > .quick-bar { bottom: calc(8px + env(safe-area-inset-bottom)); }

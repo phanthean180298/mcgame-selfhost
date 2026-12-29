@@ -1,2 +1,1 @@
 .sweep-rules { margin: 0; overflow-y: auto; white-space: pre-line; font-size: calc(12 * var(--d)); line-height: 1.45; }
-.sweep select { padding: 0 2px; font-size: calc(12 * var(--d)); }

@@ -2,14 +2,14 @@
 .quests .thin, .quest-tree { border: 1px solid #9ad4dc; border-radius: 3px; }
 .quests .asks { font-size: 12px; line-height: 18px; white-space: nowrap; }
 .quest-tree { display: flex; flex-direction: column; padding: 1px; }
-.quest-tree .twig { display: flex; flex: none; align-items: center; gap: 3px; height: 22px; padding: 0 3px 0 16px; border: 0; background: none; color: #fff; font: 700 12px/1 "Nunito", sans-serif; text-align: left; white-space: nowrap; cursor: pointer; }
+.quest-tree .twig { display: flex; flex: none; align-items: center; gap: 3px; height: 22px; padding: 0 3px 0 16px; border: 0; background: none; color: #fff; font: 400 12px/1 var(--face); text-align: left; white-space: nowrap; cursor: pointer; }
 .quest-tree .twig span { overflow: hidden; line-height: 18px; text-overflow: ellipsis; }
 .quest-tree .branch { padding-left: 4px; }
 .quest-tree .branch::before { content: ""; flex: none; width: 0; height: 0; margin: 0 4px 0 3px; border: solid transparent; border-width: 4px 0 4px 6px; border-left-color: #9ad4dc; }
 .quest-tree .branch[aria-expanded="true"]::before { rotate: 90deg; }
 .quest-tree .twig:hover, .quest-tree .twig:focus-visible { background: rgb(95 208 207 / 0.28); outline: 0; }
 .quest-tree .twig[aria-current="true"] { background: rgb(95 208 207 / 0.45); }
-.quest-round .scroll { font-size: 12px; font-weight: 600; line-height: 1.35; white-space: pre-line; overflow-wrap: anywhere; }
+.quest-round .scroll { font-size: 12px; font-weight: 400; line-height: 1.35; white-space: pre-line; overflow-wrap: anywhere; }
 .quest-round p { margin: 0 0 4px; }
 /* A long name stays clear of the tick beside it. */
 .quests .followed .about h3 { padding-right: 84px; }

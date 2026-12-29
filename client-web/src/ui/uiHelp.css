@@ -1,5 +1,5 @@
 /* The words over the whole screen that tell what each part is for. */
-.ui-help { position: fixed; inset: 0; z-index: 110; padding: 0; border: 0; background: rgb(3 20 28 / .55); color: #fff; font: 700 13px/1.35 "Nunito", sans-serif; text-align: left; cursor: pointer; }
+.ui-help { position: fixed; inset: 0; z-index: 110; padding: 0; border: 0; background: rgb(3 20 28 / .55); color: #fff; font: 400 13px/1.35 var(--face); text-align: left; cursor: pointer; }
 .ui-help:focus-visible { outline: none; }
 .ui-help .ui-frame { position: absolute; box-sizing: border-box; border: 1.5px solid #ffe45c; border-radius: 5px; }
 .ui-help .ui-dot { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #ffe45c; color: #10333d; font-size: 11px; line-height: 18px; text-align: center; }

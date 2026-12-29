@@ -20,7 +20,7 @@ Bảng mới ghép từ các hàm này, không viết màu riêng. Ảnh mẫu v
 **Từ 15:27 ngày 25/12/2026 (Phan): trả bảng về bố cục gốc, chỉ sửa hiển thị và làm nét.** Hướng này thay cho khung vẽ mới (phương án B lúc 14:27, vẫn còn trong lịch sử git từ `f6103ce5`).
 
 - Bố cục đo từ tệp gốc (chỗ, cỡ, màu chữ), không làm theo trí nhớ. Trong `originalWindow()` mỗi đơn vị là một chấm của bản gốc, cả cửa sổ được phóng to hoặc thu nhỏ cho vừa màn hình (nhiều nhất 1,35 lần).
-- Hình khung lấy từ hình gốc rồi làm nét, không vẽ lại. Chữ là chữ thật (Nunito), không nằm trong hình.
+- Hình khung lấy từ hình gốc rồi làm nét, không vẽ lại. Chữ là chữ thật (Tahoma như bản gốc từ 29/12), không nằm trong hình.
 - Điện thoại cầm dọc: bảng gốc quá rộng thì giữ đủ các phần, chỉ xếp hai cột, để chữ còn đọc được.
 - Công cụ: `~/Documents/mcgame-art/khung-goc/lam.mjs`.
 
@@ -32,7 +32,7 @@ Bảng mới ghép từ các hàm này, không viết màu riêng. Ảnh mẫu v
 | Nút chính | tối đa một nút trong một nhóm; còn lại là nút phụ |
 | Nút cam | chỉ cho mua, nạp, tiêu tiền |
 | Vùng chạm | nút, tab, nút đóng cao ít nhất 44 px; ô vật phẩm 46 đến 48 px |
-| Chữ | Nunito; tiêu đề 20, nút 16, thường 15, nhỏ nhất 13 (số lượng trong ô: 12) |
+| Chữ | Tahoma như bản gốc (từ 29/12); tiêu đề 20, nút 16, thường 15, nhỏ nhất 13 (số lượng trong ô: 12) |
 | Icon chức năng | bộ gốc được làm nét (đang làm). Bộ icon tròn chỉ là tạm, sẽ được thay |
 | Icon vật phẩm | hình gốc, viền theo phẩm chất |
 

@@ -5,7 +5,7 @@
 .heart-joint.lit { background: linear-gradient(90deg, #ff9d2e, #ffe98a, #ff9d2e); box-shadow: 0 0 8px #ffb84d; }
 .heart-target { outline: 2px solid #ffd700; outline-offset: 2px; }
 .heart-arrow { display: grid; place-items: center; color: #ffd700; font-size: 20px; }
-.heart-number { color: #00ffff; font-size: 12px; font-weight: 700; line-height: 20px; }
+.heart-number { color: #00ffff; font-size: 12px; font-weight: 400; line-height: 20px; }
 .heart-tip { max-width: 240px; }
 .heart-tip p { margin: 2px 0 0; white-space: pre-line; }
 .heart-tip b[data-quality="green"] { color: var(--q-green); }

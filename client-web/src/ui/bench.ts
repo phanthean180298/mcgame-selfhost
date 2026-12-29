@@ -5,6 +5,7 @@ import type { Craft, GuideName, Workshop } from "../game/workshop.ts";
 import { attempt, secondPassword } from "./ask.ts";
 import { guideBox } from "./colouredWords.ts";
 import { make } from "./dom.ts";
+import { FACE } from "./face.ts";
 import { button, slot } from "./frame.ts";
 import { bonusWords, explain, see } from "./itemView.ts";
 import { at, listUnder, tipOf } from "./original.ts";
@@ -19,7 +20,7 @@ let pen: CanvasRenderingContext2D | null | undefined;
 function fitted(words: string, width: number): string {
   pen ??= document.createElement("canvas").getContext("2d");
   if (!pen) return "";
-  pen.font = `600 ${LETTERS}px "Nunito", sans-serif`;
+  pen.font = `${LETTERS}px ${FACE}`;
   const wide = Math.max(...words.split("\n").map((line) => pen!.measureText(line).width));
   return wide > width ? `${Math.max(SMALLEST, Math.floor((LETTERS * 10 * width) / wide) / 10)}px` : "";
 }

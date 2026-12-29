@@ -6,8 +6,8 @@
 .orders.none { visibility: hidden; }
 .orders { position: relative; display: grid; align-content: start; gap: 3px; box-sizing: border-box; width: 83px; padding: 27px 5px 9px; border: 0 solid transparent; border-image: url("./original/orders.webp") 55 60 32 60 fill / 20.5px 30px 12px; }
 .orders.low { padding-bottom: 5px; }
-.orders h2 { position: absolute; inset: 1px 0 auto; margin: 0; color: #7fcbbc; font: 800 13px/20px "Nunito", sans-serif; text-align: center; text-shadow: 0 0 2px #06323a, 0 1px 2px #06323a; }
-.battle-bar .word-btn { box-sizing: border-box; width: 73px; min-width: 0; height: 23px; padding: 0; border: 0 solid transparent; border-radius: 0; border-image: url("./original/teal.webp") 18 18 14 18 fill / 9px 9px 7px; background: none; box-shadow: none; color: #fffa7a; font-size: 12px; font-weight: 700; }
+.orders h2 { position: absolute; inset: 1px 0 auto; margin: 0; color: #7fcbbc; font: 400 13px/20px var(--face); text-align: center; text-shadow: 0 0 2px #06323a, 0 1px 2px #06323a; }
+.battle-bar .word-btn { box-sizing: border-box; width: 73px; min-width: 0; height: 23px; padding: 0; border: 0 solid transparent; border-radius: 0; border-image: url("./original/teal.webp") 18 18 14 18 fill / 9px 9px 7px; background: none; box-shadow: none; color: #fffa7a; font-size: 12px; font-weight: 400; }
 .battle-bar .word-btn:hover { border-image-source: url("./original/tealover.webp"); filter: none; }
 .battle-bar .word-btn:active { border-image-source: url("./original/tealdown.webp"); filter: none; }
 .battle-bar .word-btn[aria-pressed="true"] { border-image-source: url("./original/gold.webp"); }
@@ -17,14 +17,14 @@
 #ui > .original.auto-now { right: calc(2px + env(safe-area-inset-right)); top: calc(2px + env(safe-area-inset-top)); }
 #ui > .original.auto-now[hidden] { display: none; }
 #ui:has(> .battle-bar, > .quit-watch) .quick-inside > .word-btn { display: none; }
-#ui > .clock { position: absolute; top: 29%; left: calc(50% + 15px); translate: -50% 0; color: #ff0; font-size: 75px; font-weight: 700; line-height: 1; text-shadow: 0 0 3px #5a2a00, 0 0 3px #5a2a00, 0 3px 4px #000; font-variant-numeric: tabular-nums; pointer-events: none; }
+#ui > .clock { position: absolute; top: 29%; left: calc(50% + 15px); translate: -50% 0; color: #ff0; font-size: 75px; font-weight: 400; line-height: 1; text-shadow: 0 0 3px #5a2a00, 0 0 3px #5a2a00, 0 3px 4px #000; font-variant-numeric: tabular-nums; pointer-events: none; }
 #ui > .clock.last { color: #f00; font-size: 85px; }
 #ui > .fight-hint { position: absolute; top: calc(29% + 88px); left: 50%; translate: -50% 0; padding: 1px 12px; border-radius: 6px; background: rgb(9 22 30 / 0.6); color: #ffe98a; font-size: 14px; white-space: nowrap; pointer-events: none; }
 .fight-hint:empty { display: none; }
 /* TipBattle of the original, 130 x 65. */
 #ui > .looked { position: absolute; left: 0; top: 0; z-index: 102; box-sizing: border-box; width: 130px; height: 65px; border: 1px solid #a5cff9; background: rgb(1 1 1 / 0.65); color: #fff; font-size: 12px; line-height: 16px; pointer-events: none; }
 .looked > * { position: absolute; margin: 0; }
-.looked b { left: 2px; top: 0; font-weight: 600; white-space: nowrap; }
+.looked b { left: 2px; top: 0; font-weight: 400; white-space: nowrap; }
 .looked b + b { left: 72px; }
 .measure { left: 2px; right: 5px; top: 13px; height: 16px; color: #b2bcfd; }
 .measure.hp { color: #fea6a6; } .measure.mp { top: 28px; } .measure.sp { top: 43px; }
@@ -39,7 +39,7 @@
 #ui > .pet-orders { position: absolute; right: calc(146px + env(safe-area-inset-right)); top: 218px; left: auto; width: 224px; margin: 0; translate: none; }
 .pet-orders h2 { font-size: 16px; white-space: nowrap; }
 .pet-orders-list { display: grid; gap: 4px; max-height: min(282px, calc(100dvh - 300px)); overflow-y: auto; scrollbar-width: thin; }
-.pet-order { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 42px; padding: 3px 6px; border: 1px solid #6fa3a8; border-radius: 6px; background: linear-gradient(#1c4a52, #12363f); color: #fff; font: 700 13px/1.2 "Nunito", sans-serif; text-align: left; cursor: pointer; }
+.pet-order { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 42px; padding: 3px 6px; border: 1px solid #6fa3a8; border-radius: 6px; background: linear-gradient(#1c4a52, #12363f); color: #fff; font: 400 13px/1.2 var(--face); text-align: left; cursor: pointer; }
 .pet-order:hover, .pet-order:focus-visible { border-color: #7fe9f2; background: linear-gradient(#2c6d78, #1a4c58); outline: 0; }
 .pet-order.barred { filter: grayscale(1) brightness(0.75); }
 .pet-order img { flex: none; border-radius: 5px; }
@@ -51,7 +51,7 @@
 .fighter-list[hidden] { display: none; }
 .fighter-places { position: absolute; inset: 0; background: url("./original/fightground.webp") 11px 8px / 519px 360px no-repeat; }
 .fighter-places > * { position: absolute; }
-.row-name { color: #fff; font: 900 15px/24px "Nunito", sans-serif; text-shadow: 0 0 2px #0d3f7c, 0 0 2px #0d3f7c, 0 0 3px #0d3f7c, 0 1px 2px #0d3f7c; }
+.row-name { color: #fff; font: 700 15px/24px var(--face); text-shadow: 0 0 2px #0d3f7c, 0 0 2px #0d3f7c, 0 0 3px #0d3f7c, 0 1px 2px #0d3f7c; }
 .fighter-line .face { position: absolute; left: 0; top: 0; width: 29px; height: 29px; object-fit: cover; }
 .fighter-line b { position: absolute; left: 38px; right: 0; top: 8px; overflow: hidden; color: #ffffcc; font-size: 12px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
 .fighter-line b.boss { color: #f00; }

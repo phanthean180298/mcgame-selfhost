@@ -62,7 +62,7 @@ Phan nhắn 16:51: chỉ thay khung, bố cục bên trong giữ nguyên bản g
 - Mọi bảng, nút, chữ là HTML. Không vẽ chữ hoặc bảng trong PixiJS, trừ tên trên đầu nhân vật.
 - Chữ từ server hoặc người chơi luôn đặt bằng `textContent` hoặc `make()` trong `src/ui/dom.ts`. Không dùng `innerHTML`.
 - Màu, khoảng cách, cỡ chạm lấy từ biến trong `src/ui/style.css`, không ghi màu rời trong từng bảng.
-- Một font Nunito. Nút chạm cao ít nhất 44 px. Dùng được bằng bàn phím và thấy rõ ô đang chọn.
+- Phông của bản gốc là Tahoma (từ 29/12, tên phông ở `ui/values.css` `--face` và `ui/face.ts`); riêng màn đăng nhập và chọn nhân vật còn Nunito. Nút chạm cao ít nhất 44 px. Dùng được bằng bàn phím và thấy rõ ô đang chọn.
 - Hình khung và nút hiện là ô CSS đơn giản. Hình mới hoặc hình sửa phải chờ Phan duyệt. Ghép nguyên hình gốc thì không cần chờ.
 - Tên lệnh và thứ tự tham số giữ đúng như client gốc, kể cả chỗ viết sai chính tả.
 
@@ -198,7 +198,7 @@ Phan nhắn 16:51: chỉ thay khung, bố cục bên trong giữ nguyên bản g
 
 ## Bảng NPC, thanh dưới, đồ dùng trong trận (25/12)
 
-- Các ô mở khi bấm NPC theo đúng chỗ, cỡ và chữ của bản gốc, chỉ khung ngoài là khung B (Phan 16:44 25/12, thay cho bảng dọc trước đó). `src/ui/talk.ts`: Đối thoại, dịch vụ (trị liệu, dịch chuyển, tiến cử) và thực đơn máy chủ (278 x 398); `src/ui/questOffer.ts`: "NPC nhiệm vụ" (480 x 356, điện thoại cầm dọc 320 x 540 xếp chồng cùng các phần đó); `src/ui/sayBubble.ts`: lời nói trên đầu, 5 giây.
+- Các ô mở khi bấm NPC theo đúng chỗ, cỡ và chữ của bản gốc, khung ngoài cũng là khung gốc từ 29/12 (thay cho bảng dọc trước đó). `src/ui/talk.ts`: Đối thoại, dịch vụ (trị liệu, dịch chuyển, tiến cử) và thực đơn máy chủ (278 x 398); `src/ui/questOffer.ts`: "NPC nhiệm vụ" (480 x 356, điện thoại cầm dọc 320 x 540 xếp chồng cùng các phần đó); `src/ui/sayBubble.ts`: lời nói trên đầu, 5 giây.
 - Dấu trên đầu NPC (`game/signs.ts`, 29/12): máy chủ chỉ trả lời khi client gọi `setNpcState`, như `QuestPanel.as`. Nhận, xong, trả hoặc bỏ nhiệm vụ thì hỏi lại; `PushNpcQuestStatesByMap` của máy chủ dùng nhầm danh sách quái nên không báo cho NPC. Máy chủ bỏ câu hỏi quá nhanh (10 câu một lúc, rồi 5 câu mỗi giây), nên client xếp hàng, người gần hỏi trước.
 - NPC không có nhiệm vụ thì vào thẳng dịch vụ, không có dịch vụ thì chỉ nói trên đầu, như `NpcFuncPanel.npcFuncInit`. Trị liệu báo giá trước (`healPrice` trong `src/game/questWords.ts`).
 - Nhiệm vụ `at = 2` cho chọn 1 trong các quà: `session.finishQuest(quest, npc, gift)` gửi `s` = mã dòng `TBL_QUEST_AWARD`. Không truyền `gift` (tự động) thì lấy món đầu tiên hợp nghề và cấp (`src/game/questGift.ts`). Bản gốc chỉ có 6 ô quà.
@@ -261,7 +261,7 @@ Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ,
 - Thêm bộ mới: thêm thư mục vào `FIGURES`, chân dung vào `PORTRAITS`, bản đồ vào `GROUNDS`. Cách vẽ cả một bản đồ: kỹ năng `redraw-map`.
 - Nền là AVIF, máy không đọc được AVIF thì lấy WebP dự phòng (`mapPicture` trong `src/world/pictures.ts`). Điện thoại có tệp riêng `*.small.json` và `*.small.webp` cho hình vẽ lại.
 - Mỗi cây trên bản đồ 2 có lớp che riêng, vị trí lấy từ `che.json`. 12 hình quái và NPC cũng đổi ở mọi bản đồ dùng chung hình (Phan đã đồng ý).
-- Viền ngoài của mọi cửa sổ là khung B (`src/ui/rim.css`, `src/ui/original/rim.webp`); bên trong giữ nguyên `original.css`. Bỏ dòng `@import "./rim.css"` trong `style.css` là về viền gốc đã làm nét.
+- 29/12 Phan bỏ khung mới: mọi cửa sổ dùng lại khung, nút, tab, ô chọn, ô ghi chú và màu chữ của bản gốc (`original.css`, `exact.css`, `hover.css`; số lấy từ bảng kiểu của bản gốc). Khung B không còn trong mã (xem lại trong git trước 29/12).
 - Bản dựng mới giữ tệp của bản trước thêm một ngày (`dropOldFiles` trong `vite.config.ts`), để trang đang mở không mất hình.
 - Lệnh Vị trí (-80, hành vi 14000): `Arena.swap` đổi chỗ người và pet, đổi luôn số ô.
 - Đăng nhập khi tài khoản còn trong game: máy chủ trả `ERR_LOGINED`, nút đăng nhập đổi thành "Vào và ngắt nơi kia" và gửi "F" thay cho "G", như nút thứ hai của bản gốc (`docs/memory/login-auth-flow.md`).

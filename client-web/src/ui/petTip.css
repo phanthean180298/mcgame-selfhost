@@ -1,6 +1,6 @@
 /* The tip of a pet: every place is that of the original, so the box has no edges of its own. */
 .hover-tip:has(.pet-tip) { max-width: none; padding: 7px; }
-.pet-tip { position: relative; font: 700 11.5px/1.25 "Nunito", sans-serif; white-space: nowrap; }
+.pet-tip { position: relative; font: 400 11.5px/1.25 var(--face); white-space: nowrap; }
 .pet-tip .lead { color: #8fdcf5; }
 .pet-tip .middle { text-align: center; }
 .pet-tip .face { border-radius: 6px; background: rgb(0 0 0 / 0.3); object-fit: contain; }

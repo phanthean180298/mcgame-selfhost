@@ -11,7 +11,7 @@
 .talent-next { background-image: url("/art/power/talent-next.svg"); }
 .talent-up:hover, .talent-back:hover, .talent-next:hover { filter: brightness(1.25); }
 .talent-up:active, .talent-back:active, .talent-next:active { filter: brightness(.85); }
-.talent-link { padding: 2px 0; border: 0; background: none; color: #fffa7a; font: 700 12px/16px "Nunito", sans-serif; text-decoration: underline; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; cursor: pointer; }
+.talent-link { padding: 2px 0; border: 0; background: none; color: #fffa7a; font: 400 12px/16px var(--face); text-decoration: underline; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; cursor: pointer; }
 .talent-link:hover { color: #fff; }
 .talent-board .slot.unwanted img { opacity: .4; }
 .question .talent-choice { display: grid; grid-template-columns: repeat(auto-fill, 44px); gap: 6px; max-height: 50vh; }

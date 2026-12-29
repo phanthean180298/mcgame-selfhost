@@ -1,13 +1,12 @@
 /* Words and buttons in the places of the original (exact.ts). */
-.original .line, .original .lines { margin: 0; padding: 2px 2px 0; font-weight: 700; line-height: 16px; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; }
+.original .line, .original .lines { margin: 0; padding: 2px 2px 0; font-weight: 400; line-height: 16px; }
+.original .line.bold { font-weight: 700; }
 .original .line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
 .original .line.center { text-align: center; }
 .original .line.right { text-align: right; }
 .original .lines { font-size: 12px; white-space: pre-line; }
-.original .btn.exact { padding: 0; font-weight: 700; }
-.original .btn.exact:not(.main, .pay, :disabled) { color: #fffa7a; }
-.original .btn.exact:disabled { color: #e0e0e0; }
-.original .btn.exact.stone { border-image: url("./original/stone.webp") 13 29 13 29 fill / 6.5px 14.5px; color: #ff0; text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 3px #000; }
+.original .btn.exact { padding: 0; font-weight: 400; }
+.original .btn.exact.stone { border-image: url("./original/stone.webp") 13 29 13 29 fill / 6.5px 14.5px; color: #ff0; text-shadow: var(--edge-dark); }
 .original .btn.exact.stone:hover { border-image-source: url("./original/stoneover.webp"); }
 .original .btn.exact.stone:active { border-image-source: url("./original/stonedown.webp"); }
 .original .btn.exact.stone:disabled { border-image-source: url("./original/stoneoff.webp"); }
@@ -20,20 +19,20 @@
 .original .tabs.exact button { padding: 1px 1px 0; }
 .original .good { cursor: default; }
 .cash { background: left center / contain no-repeat; }
-.cash + .line { font-weight: 600; }
+.cash + .line { font-weight: 400; }
 .cash.gold { background-image: url("./original/cashgold.webp"); }
 .cash.goldBind { background-image: url("./original/cashgoldbind.webp"); }
 .cash.money { background-image: url("./original/cashmoney.webp"); }
 .cash.moneyBind { background-image: url("./original/cashmoneybind.webp"); }
 .cash.silver { background-image: url("./original/cashsilver.webp"); }
 .original .good:hover { filter: none; }
-.original .field.exact { height: auto; justify-content: center; padding: 1.5px 5px 0; font-size: 12px; font-weight: 700; }
+.original .field.exact { height: auto; justify-content: center; padding: 1.5px 5px 0; font-size: 12px; font-weight: 400; }
 .original .field.exact.left { justify-content: flex-start; }
-.original .stepper input { position: absolute; inset: 0 18px 0 0; width: calc(100% - 18px); height: 100%; min-height: 0; padding: 0 3px 0 5px; font-size: 12px; font-weight: 700; text-align: right; appearance: textfield; }
+.original .stepper input { position: absolute; inset: 0 18px 0 0; width: calc(100% - 18px); height: 100%; min-height: 0; padding: 0 3px 0 5px; font-size: 12px; font-weight: 400; text-align: right; appearance: textfield; }
 .original .stepper input::-webkit-inner-spin-button { appearance: none; }
 .original .stepper button { position: absolute; right: 0; width: 18px; height: 50%; padding: 0; border: 0; background: url("./original/stepup.webp") center / 100% 100%; cursor: pointer; }
 .original .stepper .more { top: 0; }
 .original .stepper .less { bottom: 0; background-image: url("./original/stepdown.webp"); }
 .original .stepper button:hover { filter: brightness(1.25); }
 .original .stepper.off { opacity: 0.55; pointer-events: none; }
-.original .area.work-guide > .scroll { position: absolute; inset: 9px 5px 9px 10px; height: auto; font-size: 12px; font-weight: 600; line-height: 16px; white-space: pre-line; }
+.original .area.work-guide > .scroll { position: absolute; inset: 9px 5px 9px 10px; height: auto; font-size: 12px; font-weight: 400; line-height: 16px; white-space: pre-line; }

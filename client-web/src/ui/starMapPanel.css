@@ -7,7 +7,7 @@
 .star-palace > img { left: 20px; top: 10px; width: 130px; height: 100px; transition: filter 200ms; }
 .star-palace.shut > img { filter: grayscale(1) brightness(0.55); }
 .star-palace:not(.shut):hover > img { filter: brightness(1.2) drop-shadow(0 0 8px #7fe9f2); }
-.star-palace h3 { left: 50px; top: 112px; margin: 0; color: #f82020; font-size: 16px; font-weight: 700; line-height: 22px; white-space: nowrap; text-shadow: 0 0 3px #000, 0 1px 2px #000; }
+.star-palace h3 { left: 50px; top: 112px; margin: 0; color: #f82020; font-size: 16px; font-weight: 400; line-height: 22px; white-space: nowrap; text-shadow: 0 0 3px #000, 0 1px 2px #000; }
 .star-lights { left: 20px; top: 135px; display: flex; gap: 10px; height: 20px; }
 .star-lights img { width: 20px; height: 20px; }
 /* As in the original, the two buttons show when the mouse is over the palace. */
@@ -17,7 +17,7 @@
 .original .star-deeds .btn { height: 22px; padding: 0 5px; font-size: 11px; }
 .star-deeds .btn:disabled { visibility: hidden; }
 .star-levels { left: 801px; top: 35px; display: grid; gap: 15px; }
-.star-levels button { width: 28px; height: 28px; padding: 0; border: 2px solid #35dceb; border-radius: 50%; background: linear-gradient(to top, #18a0b8 calc(var(--won) * 100%), #0f2f49 0); color: #fff; font: 900 12px/1 "Nunito", sans-serif; text-shadow: 0 1px 2px #000; cursor: pointer; }
+.star-levels button { width: 28px; height: 28px; padding: 0; border: 2px solid #35dceb; border-radius: 50%; background: linear-gradient(to top, #18a0b8 calc(var(--won) * 100%), #0f2f49 0); color: #fff; font: 700 12px/1 var(--face); text-shadow: 0 1px 2px #000; cursor: pointer; }
 .star-levels button:hover { filter: brightness(1.25); }
 .star-levels .whole { background: #c98a12; }
 .star-levels [aria-pressed="true"] { border-color: #ffdf71; box-shadow: 0 0 8px #ffdf71; }
@@ -39,11 +39,11 @@
 .star-map.tall .star-foot { height: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-around; }
 .star-map.tall .star-foot > * { position: static; }
 .star-title select { width: 100%; }
-.star-report { position: static; font-size: 25px; font-weight: 700; line-height: 33px; text-shadow: 0 0 3px #06222e, 0 1px 2px #06222e; white-space: nowrap; }
+.star-report { position: static; font-size: 25px; font-weight: 400; line-height: 33px; text-shadow: 0 0 3px #06222e, 0 1px 2px #06222e; white-space: nowrap; }
 .star-report > * { position: absolute; margin: 0; }
 .star-report span { color: #fbad3e; }
 .star-report .mark { color: #ff9e2c; }
-.star-report b { color: #72ff00; font-weight: 700; }
+.star-report b { color: #72ff00; font-weight: 400; }
 .star-report em { color: #fedd00; font-style: normal; }
 .star-report .star-lights { gap: 20px; }
 .star-praise { color: #0f0; text-align: center; }
@@ -54,4 +54,4 @@
 .original .star-run .btn { padding: 0; font-size: 12px; }
 .star-run-name { display: grid; place-content: center start; padding: 0 8px; white-space: nowrap; overflow: hidden; }
 /* The dark red of the original, with a glow so that it can be read. */
-.star-run-time { color: #3c0b12; font-size: 43px; font-weight: 700; line-height: 57px; font-variant-numeric: tabular-nums; text-shadow: 0 0 2px #ffb3a6, 0 0 5px #ffb3a6; }
+.star-run-time { color: #3c0b12; font-size: 43px; font-weight: 400; line-height: 57px; font-variant-numeric: tabular-nums; text-shadow: 0 0 2px #ffb3a6, 0 0 5px #ffb3a6; }

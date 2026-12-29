@@ -5,7 +5,7 @@
 .original .fold { z-index: 1; padding: 0; border: 0; background: url("./original/hide.webp") center / 100% 100% no-repeat; cursor: pointer; }
 .original .fold[aria-expanded="true"] { scale: -1 1; }
 .original .fold:hover { background-image: url("./original/hideover.webp"); }
-.battle-place { padding: 0 2px 0 16px; border: 0; background: url("./original/batpos.webp") center / 100% 100% no-repeat; color: #f5ba73; font: 700 10px/1 "Nunito", sans-serif; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; cursor: pointer; }
+.battle-place { padding: 0 2px 0 16px; border: 0; background: url("./original/batpos.webp") center / 100% 100% no-repeat; color: #f5ba73; font: 400 10px/1 var(--face); text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; cursor: pointer; }
 .battle-place:hover { background-image: url("./original/batposover.webp"); }
 .battle-place:active { background-image: url("./original/batposdown.webp"); }
 .hero-page .missing { position: absolute; inset: 60px 20px auto; text-align: center; }

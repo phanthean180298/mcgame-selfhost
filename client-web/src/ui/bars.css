@@ -1,7 +1,7 @@
 /* A picture of 45 dots every 45, and the fold at the edge, as in the original. */
 #ui > .main-bar { position: absolute; right: calc(18px + env(safe-area-inset-right)); bottom: calc(3px + env(safe-area-inset-bottom)); display: flex; justify-content: flex-end; max-width: calc(100vw - 12px); pointer-events: none; }
 /* One line, one size: cream words with a dark brown edge, as Phan asked on 25 Dec. */
-.main-bar .sign { min-width: 45px; padding-inline: 0; min-height: var(--touch); color: #fff3d2; font: 900 11px/1.1 "Nunito", sans-serif; white-space: nowrap; text-shadow: 0 0 2px #4a2508, 0 0 2px #4a2508, 1px 1px 1px #4a2508, -1px 1px 1px #4a2508, 1px -1px 1px #4a2508, -1px -1px 1px #4a2508; pointer-events: auto; }
+.main-bar .sign { min-width: 45px; padding-inline: 0; min-height: var(--touch); color: #fff3d2; font: 700 11px/1.1 var(--face); white-space: nowrap; text-shadow: 0 0 2px #4a2508, 0 0 2px #4a2508, 1px 1px 1px #4a2508, -1px 1px 1px #4a2508, 1px -1px 1px #4a2508, -1px -1px 1px #4a2508; pointer-events: auto; }
 #ui:has(> .battle-bar, > .quit-watch) > .main-bar { display: none; }
 #ui:has(> .main-bar) > .notice { margin-bottom: 76px; }
 .main-bar .icon { zoom: 0.87; }
@@ -15,7 +15,7 @@
 .event-grid { display: grid; gap: 4px 2px; direction: rtl; }
 .event-grid .sign { direction: ltr; min-width: 0; align-content: start; white-space: nowrap; font-size: 12px; }
 .event-side { display: grid; justify-items: center; color: #fff; font-size: var(--t-small); text-shadow: 0 0 3px #000, 0 1px 2px #000; }
-.event-side .event-turn { width: 32px; height: 36px; padding: 0; border: 1.5px solid var(--panel-rim); border-radius: var(--r-box); background: linear-gradient(var(--panel-top), var(--panel-bottom)); color: var(--words-btn); font: 900 16px/1 "Nunito", sans-serif; cursor: pointer; }
+.event-side .event-turn { width: 32px; height: 36px; padding: 0; border: 1.5px solid var(--panel-rim); border-radius: var(--r-box); background: linear-gradient(var(--panel-top), var(--panel-bottom)); color: var(--words-btn); font: 700 16px/1 var(--face); cursor: pointer; }
 .event-side .event-turn:hover { filter: brightness(1.15); }
 .event-side .event-turn:disabled { opacity: 0.4; cursor: default; filter: none; }
 @media (pointer: coarse) { .event-side .event-turn { width: var(--touch); height: var(--touch); } }

@@ -1,6 +1,6 @@
 /* "Hồn Khí Vương Tộc" (decoratePanel.ts). */
 .decorate .deco-art { pointer-events: none; }
-.decorate .deco-look { height: 20px; padding: 0 2px; border: 1px solid #4fb7c4; border-radius: 4px; background: #0b2430; color: #fff; font: 700 11px "Nunito", sans-serif; }
+.decorate .deco-look { height: 20px; padding: 0 2px; border: 1px solid #4fb7c4; border-radius: 4px; background: #0b2430; color: #fff; font: 400 11px var(--face); }
 .decorate .deco-card { border: 1px solid #4fb7c4; border-radius: 4px; background: #0b2430cc; }
 .decorate .deco-card.chosen { border-color: #ffd76a; box-shadow: 0 0 0 1px #ffd76a; }
 .decorate .deco-card.gray { filter: grayscale(1) brightness(0.8); }

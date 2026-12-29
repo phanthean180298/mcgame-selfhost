@@ -1,12 +1,12 @@
 /* 439 x 240 dots for the lines and the row of channels, 440 x 38 for the bar to write in, as in the original. */
 #ui { --chat-back: rgb(20 44 52 / 0.18); }
-#ui > .chat { position: absolute; z-index: 1; left: calc(1px + env(safe-area-inset-left)); bottom: env(safe-area-inset-bottom); width: 440px; pointer-events: none; font: 600 12.5px/1.45 "Nunito", sans-serif; }
+#ui > .chat { position: absolute; z-index: 1; left: calc(1px + env(safe-area-inset-left)); bottom: env(safe-area-inset-bottom); width: 440px; pointer-events: none; font: 400 12.5px/1.45 var(--face); }
 .chat button { padding: 0; border: 0; background: none; color: #e6f6fa; font: inherit; cursor: pointer; pointer-events: auto; }
 .chat-sheet { background: var(--chat-back); }
 /* The map below stays free for walking. The lock holds the lines still and lets them be scrolled. */
 .chat-lines { height: 219px; padding: 4px 6px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; overflow-wrap: anywhere; color: #eee; text-shadow: var(--outline); }
 .chat-lines.held { pointer-events: auto; scrollbar-width: thin; scrollbar-color: rgb(120 220 235 / 0.7) transparent; background: rgb(9 22 30 / 0.45); }
-.chat-lines b, .chat-lines strong { font-weight: 700; }
+.chat-lines b, .chat-lines strong { font-weight: 400; }
 .chat-lines [data-room="world"] { color: #ffd84a; }
 .chat-lines [data-room="system"] { color: #eeee00; }
 .chat-lines [data-room="guild"] { color: #59d35c; }
@@ -26,7 +26,7 @@
 .chat-tabs button { flex: 1 0 auto; height: 21px; padding: 0 1.5px; border: 1px solid #1d5f8e; border-radius: 5px; background: linear-gradient(#2a78ad, #123f66 60%, #17527f); font-size: 9px; line-height: 18px; white-space: nowrap; text-shadow: var(--outline); }
 .chat-tabs button:hover, .chat-tool:hover, .chat-send:hover, .chat-face:hover, .chat-room:hover { filter: brightness(1.18); }
 .chat-tabs button[aria-pressed="true"] { border-color: #7d2a35; background: linear-gradient(#a84452, #5f1c28 60%, #7a2733); color: #ffd9c8; }
-.chat .chat-tool { position: relative; flex: none; width: 18px; height: 18px; border: 1.5px solid var(--cy); border-radius: 5px; background: linear-gradient(#0f3f59, #18587a); color: #fff; font: 900 14px/14px "Nunito", sans-serif; }
+.chat .chat-tool { position: relative; flex: none; width: 18px; height: 18px; border: 1.5px solid var(--cy); border-radius: 5px; background: linear-gradient(#0f3f59, #18587a); color: #fff; font: 700 14px/14px var(--face); }
 .chat-tool.wipe::before { content: ""; position: absolute; inset: 3px; border: 1.8px solid #fff; border-radius: 50%; background: linear-gradient(45deg, transparent 42%, #fff 42% 58%, transparent 58%); }
 .chat-tool.lock::before { content: ""; position: absolute; left: 3.5px; bottom: 2.5px; width: 8px; height: 6px; border-radius: 1.5px; background: #fff; }
 .chat-tool.lock::after { content: ""; position: absolute; left: 6.5px; top: 1.5px; width: 6px; height: 6px; border: 1.5px solid #fff; border-bottom: 0; border-radius: 4px 4px 0 0; }
@@ -36,7 +36,7 @@
 .chat .chat-room { height: 23px; border: 1.5px solid #2aa6a0; border-radius: 6px; background: linear-gradient(#1f8f88, #0e5f63); font-size: 9.5px; white-space: nowrap; }
 .chat-bar input { min-width: 0; min-height: 0; height: 21px; padding: 0 6px; border: 1.5px solid var(--cy); border-radius: 5px; background: #0d2a40; color: #fff; font-size: 12.5px; }
 .chat-bar input::placeholder { color: rgb(220 236 240 / 0.45); }
-.chat .chat-send { height: 22px; border: 1.5px solid #49c9dc; border-radius: 11px; background: linear-gradient(#0a7f7d, #11b5a4); color: var(--cream); font-weight: 900; text-shadow: var(--outline); }
+.chat .chat-send { height: 22px; border: 1.5px solid #49c9dc; border-radius: 11px; background: linear-gradient(#0a7f7d, #11b5a4); color: var(--cream); font-weight: 700; text-shadow: var(--outline); }
 .chat .chat-face { width: 24px; height: 24px; }
 .chat-face .face { --size: 24px; display: block; }
 .chat-rooms, .chat-faces { position: absolute; left: 4px; bottom: 40px; display: grid; gap: 2px; padding: 4px; border: 1.5px solid var(--cy); border-radius: 8px; background: rgb(12 45 64 / 0.97); pointer-events: auto; }

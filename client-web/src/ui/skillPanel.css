@@ -8,7 +8,7 @@
 .skill-level { padding: 0; border: 0; background: url("./original/skilllevels.webp") 0 0 / 180px 27px no-repeat; cursor: pointer; }
 .skill-level[aria-disabled="true"] { opacity: 0.55; cursor: default; }
 .skill-level:not([aria-disabled="true"]):hover { filter: brightness(1.3); }
-.skill-learn { width: 100%; height: 100%; padding: 0 1px; border: 0; background: url("./original/learn.webp") center / 100% 100% no-repeat; color: #fff; font: 800 10px/1 "Nunito", sans-serif; text-shadow: 0 0 2px #06323a, 0 1px 2px #06323a; cursor: pointer; }
+.skill-learn { width: 100%; height: 100%; padding: 0 1px; border: 0; background: url("./original/learn.webp") center / 100% 100% no-repeat; color: #fff; font: 400 10px/1 var(--face); text-shadow: 0 0 2px #06323a, 0 1px 2px #06323a; cursor: pointer; }
 .skill-learn:hover { background-image: url("./original/learnover.webp"); }
 .skill-learn:active { background-image: url("./original/learndown.webp"); }
 .skill-learn:disabled { background-image: url("./original/learnoff.webp"); color: #d4c7b7; cursor: default; }

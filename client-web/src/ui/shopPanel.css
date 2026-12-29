@@ -1,11 +1,11 @@
 .shop .tabs:not(.side, .exact) button { flex: 1 1 auto; width: auto; padding: 1px 4px 0; }
 .shop .tabs:not(.side) { flex-wrap: wrap; }
-.shop .tabs.letters button { height: 51px; padding: 0; font-size: 12px; font-weight: 700; line-height: 12px; white-space: pre; }
+.shop .tabs.letters button { height: 51px; padding: 0; font-size: 12px; font-weight: 400; line-height: 12px; white-space: pre; }
 .shop .tabs.side:not(.letters) button { width: 29px; padding: 0; font-size: 9.5px; line-height: 1.15; }
 .shop .goods > .soft { position: absolute; left: 8px; top: 8px; width: 300px; }
 .shop > .soft { font-size: 11px; line-height: 1.25; }
 .shop-money { display: grid; gap: 4px; }
 .shop-money > p[style*="absolute"] .field { padding: 0 4px; }
 .purse { display: flex; align-items: center; gap: 4px; color: #fffcad; font-size: 11px; white-space: nowrap; }
-.purse .field { flex: none; width: 66px; font-weight: 600; }
+.purse .field { flex: none; width: 66px; font-weight: 400; }
 .shop[style*="width: 320px"] .purse .field { width: 56px; }

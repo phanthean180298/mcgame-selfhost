@@ -1,12 +1,13 @@
 /** Words and buttons exactly where the original has them. Words too long for their place are drawn smaller instead of being cut. */
 import "./exact.css";
 import { make } from "./dom.ts";
+import { FACE } from "./face.ts";
 import { button, slot, type ButtonKind, type Item } from "./frame.ts";
 import { at } from "./original.ts";
 
 /** Left, top, width and height, in dots of the original. */
 export type Spot = readonly [left: number, top: number, width: number, height: number];
-export interface Look { readonly size?: number; readonly color?: string; readonly align?: "left" | "center" | "right"; readonly tag?: "p" | "h3" | "b" | "span" }
+export interface Look { readonly size?: number; readonly color?: string; readonly align?: "left" | "center" | "right"; readonly tag?: "p" | "h3" | "b" | "span"; readonly bold?: boolean }
 const SIZE = 12;
 const LEAST = 7;
 /** The empty rim of a text of the original at the left and at the right together. */
@@ -15,22 +16,22 @@ const MEASURE = 100;
 
 let pen: CanvasRenderingContext2D | null | undefined;
 export const fitting = (size: number, wide: number, place: number): number => (wide <= 0 ? size : Math.max(LEAST, Math.min(size, Math.floor((size * place * 10) / wide) / 10)));
-function fit(words: string, size: number, place: number): number {
+function fit(words: string, size: number, place: number, weight = 400): number {
   pen ??= document.createElement("canvas").getContext("2d");
   if (!pen) return size;
-  pen.font = `700 ${MEASURE}px "Nunito", sans-serif`;
+  pen.font = `${weight} ${MEASURE}px ${FACE}`;
   const wide = Math.max(0, ...words.split("\n").map((line) => pen!.measureText(line).width));
   return fitting(size, (wide * size) / MEASURE, place - RIM);
 }
-export function fill(element: HTMLElement, words: string, width: number, size = SIZE): void {
+export function fill(element: HTMLElement, words: string, width: number, size = SIZE, weight = 400): void {
   element.textContent = words;
-  element.style.fontSize = `${fit(words, size, width)}px`;
+  element.style.fontSize = `${fit(words, size, width, weight)}px`;
 }
 /** One line of words. */
-export function line(words: string, [left, top, width, height]: Spot, { size = SIZE, color, align = "left", tag = "span" }: Look = {}): HTMLElement {
-  const element = at(make(tag, `line ${align}`), left, top, width, height);
+export function line(words: string, [left, top, width, height]: Spot, { size = SIZE, color, align = "left", tag = "span", bold = false }: Look = {}): HTMLElement {
+  const element = at(make(tag, `line ${align}${bold ? " bold" : ""}`), left, top, width, height);
   if (color) element.style.color = color;
-  fill(element, words, width, size);
+  fill(element, words, width, size, bold ? 700 : 400);
   return element;
 }
 /** Words over several lines. */

@@ -1,5 +1,11 @@
 /* Shared look of every panel, approved by Phan on 25 Dec 2026. Explained in docs/art-direction/UI_VALUES.md. */
 :root {
+  /* The face of the original (Application in its style sheet). Phones without it take the next one. The same names are in face.ts. */
+  --face: Tahoma, Arial, sans-serif;
+  /* The thin edge round the words of buttons and tabs (FILTER_TITLE and the black one). */
+  --edge-btn: 1px 0 0 #334e61, -1px 0 0 #334e61, 0 1px 0 #334e61, 0 -1px 0 #334e61, 0 0 2px #334e61;
+  --edge-dark: 1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 0 0 2px #000;
+
   /* glass panel */
   --panel-top: rgb(42 127 144 / 0.88);
   --panel-bottom: rgb(22 79 96 / 0.88);

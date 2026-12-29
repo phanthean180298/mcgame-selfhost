@@ -1,35 +1,39 @@
 /* The drawings of the original windows at twice their size, cut into rims that do not stretch. --d is the size of one dot of the original.
    Made by ~/Documents/mcgame-art/khung-goc/lam.mjs. The numbers are the stretch lines of the original, doubled. */
 .panel, .original { border: 0 solid transparent; border-image: url("./original/panel.webp") 75 94 68 94 fill / calc(37.5 * var(--d)) calc(47 * var(--d)) calc(34 * var(--d)); }
-.panel h2, .original h2 { color: #ffdf71; text-shadow: 0 0 2px #06323a, 0 1px 2px #06323a, 0 0 3px #06323a; }
+.panel h2, .original h2 { color: #ffdf71; }
 .panel h2::before, .panel h2::after, .original h2::before, .original h2::after { content: ""; display: inline-block; width: calc(37 * var(--d)); height: calc(15 * var(--d)); margin: 0 calc(10 * var(--d)); vertical-align: calc(-2 * var(--d)); background: url("./original/title.webp") 0 0 / calc(85 * var(--d)) 100% no-repeat; }
 .panel h2::after, .original h2::after { background-position-x: 100%; }
 .close { border: 0; padding: 0; cursor: pointer; background: url("./original/close.webp") center / calc(19 * var(--d)) calc(18 * var(--d)) no-repeat; }
 .close:hover { background-image: url("./original/closeover.webp"); }
 .close:active { background-image: url("./original/closedown.webp"); }
 
-.btn { border: 0 solid transparent; border-image: url("./original/teal.webp") 18 18 14 18 fill / calc(9 * var(--d)) calc(9 * var(--d)) calc(7 * var(--d)); background: none; color: #fff3c4; text-shadow: 0 0 2px #06323a, 0 1px 2px #06323a, 0 0 3px #06323a; cursor: pointer; }
+.btn { border: 0 solid transparent; border-image: url("./original/teal.webp") 18 18 14 18 fill / calc(9 * var(--d)) calc(9 * var(--d)) calc(7 * var(--d)); background: none; color: #fffa7a; text-shadow: var(--edge-btn); cursor: pointer; }
 .btn:hover { border-image-source: url("./original/tealover.webp"); }
 .btn:active { border-image-source: url("./original/tealdown.webp"); }
-.btn.main { border-image-source: url("./original/gold.webp"); text-shadow: 0 0 2px #5a2c00, 0 1px 2px #5a2c00, 0 0 3px #5a2c00; }
+.btn.main { border-image-source: url("./original/gold.webp"); }
+/* Yellow, red, blue and small green buttons have the same words, lighter under the mouse. */
+.btn:is(.main, .pay, .blue, .green) { color: #ffbb78; }
+.btn:is(.main, .pay, .blue, .green):hover { color: #fbffb9; }
 .btn.main:hover { border-image-source: url("./original/goldover.webp"); }
 .btn.main:active { border-image-source: url("./original/golddown.webp"); }
-.btn.pay { border-image: url("./original/orange.webp") 16 20 14 20 fill / calc(6 * var(--d)) calc(7.5 * var(--d)) calc(5.25 * var(--d)); text-shadow: 0 0 2px #7a2c00, 0 1px 2px #7a2c00, 0 0 3px #7a2c00; }
+.btn.pay { border-image: url("./original/orange.webp") 16 20 14 20 fill / calc(6 * var(--d)) calc(7.5 * var(--d)) calc(5.25 * var(--d)); }
 .btn.pay:hover { border-image-source: url("./original/orangeover.webp"); }
 .btn.pay:active { border-image-source: url("./original/orangedown.webp"); }
 .btn.blue, .btn.green { border-image: url("./original/blue.webp") 12 15 10 15 fill / calc(6 * var(--d)) calc(7.5 * var(--d)) calc(5.25 * var(--d)); }
 .btn.blue:hover { border-image-source: url("./original/blueover.webp"); }
 .btn.blue:active { border-image-source: url("./original/bluedown.webp"); }
-.btn.green { border-image-source: url("./original/green.webp"); text-shadow: 0 0 2px #1d4a00, 0 1px 2px #1d4a00, 0 0 3px #1d4a00; }
+.btn.green { border-image-source: url("./original/green.webp"); }
 .btn.green:hover { border-image-source: url("./original/greenover.webp"); }
 .btn.green:active { border-image-source: url("./original/greendown.webp"); }
-.btn:disabled, .btn:disabled:hover { border-image-source: url("./original/tealoff.webp"); color: #d4c7b7; cursor: default; }
+.btn:disabled, .btn:disabled:hover { border-image-source: url("./original/tealoff.webp"); color: #e0e0e0; cursor: default; }
+.btn:is(.main, .pay, .blue, .green):disabled { color: #d5c6b7; }
 
 .btn:is(.pay, .blue, .green):disabled { border-image: url("./original/orangeoff.webp") 12 15 10 15 fill / calc(6 * var(--d)) calc(7.5 * var(--d)) calc(5.25 * var(--d)); }
 
-.tabs button { border: 0 solid transparent; border-image: url("./original/tab.webp") 14 18 8 18 fill / calc(5.25 * var(--d)) calc(6.75 * var(--d)) calc(3 * var(--d)); background: none; color: #ffd79a; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; cursor: pointer; }
-.tabs button:hover { border-image-source: url("./original/tabover.webp"); }
-.tabs [aria-selected="true"], .tabs [aria-selected="true"]:hover { border-image-source: url("./original/tabon.webp"); color: #fff; text-shadow: 0 0 2px #4a2a00, 0 1px 2px #4a2a00, 0 0 3px #4a2a00; }
+.tabs button { border: 0 solid transparent; border-image: url("./original/tab.webp") 14 18 8 18 fill / calc(5.25 * var(--d)) calc(6.75 * var(--d)) calc(3 * var(--d)); background: none; color: #f9bd75; text-shadow: var(--edge-dark); cursor: pointer; }
+.tabs button:hover { border-image-source: url("./original/tabover.webp"); color: #fbffb8; }
+.tabs [aria-selected="true"], .tabs [aria-selected="true"]:hover { border-image-source: url("./original/tabon.webp"); }
 .tabs button.shut { border-image-source: url("./original/taboff.webp"); color: #d4c7b7; }
 .tabs.side button { border-image: url("./original/vtab.webp") 18 8 18 14 fill / calc(6.75 * var(--d)) calc(3 * var(--d)) calc(6.75 * var(--d)) calc(5.25 * var(--d)); }
 .tabs.side button:hover { border-image-source: url("./original/vtabover.webp"); }
@@ -43,24 +47,24 @@
 .slot.locked { background-image: url("./original/slotoff.webp"); }
 
 /* A window in the places of the original. Every size inside is a dot of the original; the window as a whole is drawn larger or smaller (original.ts). */
-.original { --d: 1px; position: absolute; z-index: 1; color: #fff; font: 700 12px/1.3 "Nunito", sans-serif; }
+.original { --d: 1px; position: absolute; z-index: 1; color: #fff; font: 400 12px/1.3 var(--face); }
 #ui:has(> .battle-bar, > .quit-watch) > .original:not(.in-fight) { display: none; }
 #ui > [role="dialog"]:focus { outline: none; }
 .original > header, #ui > .panel > header { cursor: move; touch-action: none; }
 .original > * { position: absolute; }
 .original > header { inset: 0 0 auto; height: 31px; }
-.original h2 { margin: 0; padding-top: 8px; font-size: 15px; font-weight: 900; line-height: 20px; text-align: center; white-space: nowrap; }
+.original h2 { margin: 0; padding-top: 8px; font-size: 15px; font-weight: 700; line-height: 20px; text-align: center; white-space: nowrap; }
 .original .close { position: absolute; right: 7px; top: 4px; width: 29px; height: 28px; }
-.original .btn { display: grid; place-content: center; min-height: 0; height: 25px; padding: 0 9px; font: 800 13px/1 "Nunito", sans-serif; white-space: nowrap; }
+.original .btn { display: grid; place-content: center; min-height: 0; height: 25px; padding: 0 9px; font: 400 12px/1 var(--face); white-space: nowrap; }
+.original .btn.main { font-size: 14px; }
 .original .btn:is(.pay, .blue, .green) { height: 20px; font-size: 12px; }
-.original .btn:not(.main, .pay, .blue, .green, :disabled) { color: #fffa7a; }
 /* A list to choose from, with the arrow of the original. */
-.original select { box-sizing: border-box; height: 22px; min-height: 0; padding: 0 20px 1px 5px; border: 0 solid transparent; border-image: url("./original/combo.webp") 12 28 12 10 fill / 6px 14px 6px 5px; background: none; color: #fff; font: 800 12px/1 "Nunito", sans-serif; text-overflow: ellipsis; text-shadow: 0 0 2px #06323a, 0 1px 2px #06323a; appearance: none; cursor: pointer; }
+.original select { box-sizing: border-box; height: 22px; min-height: 0; padding: 0 20px 1px 5px; border: 0 solid transparent; border-image: url("./original/combo.webp") 12 28 12 10 fill / 6px 14px 6px 5px; background: none; color: #fff; font: 700 12px/1 var(--face); text-overflow: ellipsis; appearance: none; cursor: pointer; }
 .original select:hover { border-image-source: url("./original/comboover.webp"); }
 .original select:active { border-image-source: url("./original/combodown.webp"); }
 .original select option { background: #123a52; color: #fff; text-shadow: none; }
 .original .tabs { display: flex; gap: 0; margin: 0; }
-.original .tabs button { flex: none; width: 51px; height: 23px; min-height: 0; padding: 1px 2px 0; overflow: hidden; font: 800 11px/1 "Nunito", sans-serif; white-space: nowrap; }
+.original .tabs button { flex: none; width: 51px; height: 23px; min-height: 0; padding: 1px 2px 0; overflow: hidden; font: 400 12px/1 var(--face); white-space: nowrap; }
 .original .tabs.side { flex-direction: column; }
 .original .tabs.side button { width: 27px; height: 51px; padding: 0 0 0 2px; white-space: normal; }
 .original .slot { width: 34px; height: 34px; padding: 1px; overflow: hidden; cursor: pointer; }
@@ -69,7 +73,7 @@
 .original .slot b { right: 2px; bottom: 0; font-size: 10px; }
 .original .slot img { pointer-events: none; }
 .original .field { display: flex; align-items: center; min-height: 0; height: 18px; padding: 0 5px; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.original input:not([type="checkbox"], [type="radio"]) { min-height: 0; height: 26px; padding: 0 9px; border-radius: 0; color: #fff; font: 700 12px/1 "Nunito", sans-serif; }
+.original input:not([type="checkbox"], [type="radio"]) { min-height: 0; height: 26px; padding: 0 9px; border-radius: 0; color: #fff; font: 400 12px/1 var(--face); }
 .original .soft { color: #c9e6ea; }
 .original p, .original h3 { margin: 0; }
 /* On and off, and one of several. */
@@ -83,9 +87,9 @@
 .plate.off { border-image-source: url("./original/itemoff.webp"); }
 /* One page back or on. */
 .pager { display: flex; align-items: center; gap: 5px; width: 150px; height: 23px; }
-.pager button { width: 45px; height: 23px; padding: 0 0 2px; border: 0; background: url("./original/page.webp") center / 100% 100% no-repeat; color: #ffd79a; font: 900 14px/1 "Nunito", sans-serif; cursor: pointer; }
+.pager button { width: 45px; height: 23px; padding: 0 0 2px; border: 0; background: url("./original/page.webp") center / 100% 100% no-repeat; color: #f9bd75; font: 400 12px/1 var(--face); text-shadow: var(--edge-dark); cursor: pointer; }
 .pager button:hover { filter: brightness(1.2); }
-.pager button:disabled { filter: grayscale(1) brightness(0.8); cursor: default; }
+.pager button:disabled { filter: none; color: #d4c7b7; cursor: default; }
 .pager output { flex: 1; height: 16px; border: 0 solid transparent; border-image: url("./original/note.webp") 6 17 6 17 fill / 2.25px 6.25px; text-align: center; font-size: 11px; line-height: 16px; }
 .coin { display: inline-block; flex: none; width: 20px; height: 15px; background: center / contain no-repeat; vertical-align: -3px; }
 .coin.moneyBind { background-image: url("./original/nphieu.webp"); }

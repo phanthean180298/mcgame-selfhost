@@ -1,8 +1,8 @@
 /* The window of the experience for the time away. Every size is a dot of the original (original.ts). */
 .original.rest > .well { left: 15px; top: 60px; width: 510px; height: 355px; }
 .original .rest-help { width: 490px; height: 130px; }
-.rest-help ol { position: absolute; inset: 10px 8px 10px 10px; margin: 0; padding: 0 4px 0 2px; list-style-position: inside; font-size: 12px; font-weight: 600; line-height: 16px; }
-.rest-help li::marker { font-weight: 600; }
+.rest-help ol { position: absolute; inset: 10px 8px 10px 10px; margin: 0; padding: 0 4px 0 2px; list-style-position: inside; font-size: 12px; font-weight: 400; line-height: 16px; }
+.rest-help li::marker { font-weight: 400; }
 
 @media (max-width: 560px) {
   .original.rest > .tabs { left: 10px !important; }

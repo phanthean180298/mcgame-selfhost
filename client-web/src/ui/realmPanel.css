@@ -9,7 +9,7 @@
 .realm-walker { pointer-events: none; transition: left 0.24s linear, top 0.24s linear; filter: drop-shadow(0 0 5px #ffdf71); }
 .realm-dice { bottom: 14px; left: 50%; width: 508px; height: 150px; translate: -50% 0; }
 .realm-dice > * { position: absolute; }
-.realm-die { display: grid; place-items: center; align-content: center; gap: 4px; border: 1px solid #ffdf71; border-radius: 16px; background: radial-gradient(circle at 50% 30%, rgb(54 116 170 / 95%), rgb(12 34 66 / 95%)); color: #fff; font: 800 13px/1.2 "Nunito", sans-serif; cursor: pointer; }
+.realm-die { display: grid; place-items: center; align-content: center; gap: 4px; border: 1px solid #ffdf71; border-radius: 16px; background: radial-gradient(circle at 50% 30%, rgb(54 116 170 / 95%), rgb(12 34 66 / 95%)); color: #fff; font: 400 13px/1.2 var(--face); cursor: pointer; }
 .realm-die:hover { filter: brightness(1.2); }
 .realm-die:focus-visible, .realm-face:focus-visible { outline: 2px solid #fff; }
 .realm-die img { width: 52px; height: 52px; }

@@ -1,7 +1,7 @@
-.energy-box { position: absolute; left: 15px; top: 39px; width: 726px; height: 455px; overflow: hidden; background: url("/art/stars/energySky.png") 0 0 / 726px 455px no-repeat; color: #fff; font-size: 12px; font-weight: 700; line-height: 18px; text-shadow: 0 0 3px #06222e, 0 1px 2px #06222e; }
+.energy-box { position: absolute; left: 15px; top: 39px; width: 726px; height: 455px; overflow: hidden; background: url("/art/stars/energySky.png") 0 0 / 726px 455px no-repeat; color: #fff; font-size: 12px; font-weight: 400; line-height: 18px; text-shadow: 0 0 3px #06222e, 0 1px 2px #06222e; }
 .energy-side { position: absolute; left: 0; top: 0; width: 278px; height: 455px; }
 .energy-side p, .energy-side h3, .energy-sky p { margin: 0; white-space: nowrap; }
-.energy-side h3 { color: #ff0; font-size: 14px; font-weight: 700; line-height: 18px; }
+.energy-side h3 { color: #ff0; font-size: 14px; font-weight: 400; line-height: 18px; }
 .energy-hint { color: #ff0; font-size: 11.5px; }
 .energy-formula .done { color: #8a0; }
 .energy-side img { display: block; width: 100%; height: 100%; }

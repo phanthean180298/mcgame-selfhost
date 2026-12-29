@@ -5,7 +5,7 @@
 .contest .contest-empty { text-align: center; font-size: 12px; opacity: .8; margin-top: 40px; }
 .contest .contest-bar { background: rgb(2 18 32 / .8); border: 1px solid #0b2f45; border-radius: 7px; overflow: hidden; }
 .contest .contest-bar i { display: block; height: 100%; background: linear-gradient(#ffe88a, #f3a21a); transform: scaleX(var(--full)); transform-origin: left; transition: transform .25s; }
-.contest .contest-star { font: 900 26px/28px "Nunito", sans-serif; text-align: center; color: #4d6474; -webkit-text-stroke: 1px #0b2f45; }
+.contest .contest-star { font: 700 26px/28px var(--face); text-align: center; color: #4d6474; -webkit-text-stroke: 1px #0b2f45; }
 .contest .contest-star.on { color: #ffd83a; text-shadow: 0 0 6px #ffb400; }
 .contest .contest-door { display: grid; place-items: center; background: rgb(2 18 32 / .55); }
 .contest .contest-door[hidden] { display: none; }

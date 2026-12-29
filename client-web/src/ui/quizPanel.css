@@ -16,11 +16,11 @@
 .quiz-clock.hurry b { color: #ff8a70; }
 .quiz-helpers { position: absolute; left: 10px; right: 10px; bottom: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .quiz-helpers > .btn { display: flex; flex-direction: column; gap: 2px; min-height: 60px; font-size: 13px; }
-.quiz-helpers span { font-size: 11px; font-weight: 600; }
+.quiz-helpers span { font-size: 11px; font-weight: 400; }
 .quiz-body > .quiz-ranks { right: 0; top: 0; bottom: 0; width: 152px; display: flex; flex-direction: column; gap: 6px; padding: 8px; font-size: 11.5px; }
 .quiz-ranks p { margin: 0; }
 .quiz-ranks > p b { color: #ffdf71; }
-.quiz-head { display: flex; justify-content: space-between; color: #ffdf71; font-weight: 800; }
+.quiz-head { display: flex; justify-content: space-between; color: #ffdf71; font-weight: 400; }
 .quiz-rivals { flex: 1; min-height: 0; overflow: auto; }
 .quiz-rival { display: flex; justify-content: space-between; gap: 6px; width: 100%; min-height: 28px; padding: 4px 6px; border: 0; border-radius: 5px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .quiz-rival span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

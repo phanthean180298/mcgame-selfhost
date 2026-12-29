@@ -22,7 +22,7 @@
 .map-spot i, .map-line i { display: block; width: 24px; height: 24px; border: 2px solid #fff; border-radius: 50%; background: #1f8fa3 url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="white"><path d="M4 5h12v8H9l-3 3v-3H4z"/></svg>') center / 100%; box-shadow: 0 1px 2px rgb(0 0 0 / 0.5); }
 .map-spot.boss i, .map-line.boss i { background: #c03a2e url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="white"><path d="M4 5l3 3 3-5 3 5 3-3-1 10H5z"/></svg>') center / 100%; }
 .map-spot.exit i, .map-line.exit i { background: #4c9a3a url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="white"><path d="M5 16V9a5 5 0 0 1 10 0v7h-3V9.500a2 2 0 0 0-4 0V16z"/></svg>') center / 100%; }
-.map-spot { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 0; border: 0; background: none; color: #fff; font: 800 13px/1 "Nunito", sans-serif; cursor: pointer; }
+.map-spot { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 0; border: 0; background: none; color: #fff; font: 400 13px/1 var(--face); cursor: pointer; }
 .map-spot b { position: absolute; left: 27px; top: 6px; white-space: nowrap; text-shadow: 0 0 2px #06222e, 0 0 3px #06222e, 0 1px 2px #06222e, 0 0 4px #06222e; }
 .map-spot.before b { left: auto; right: 27px; }
 .map-spot b.crowded { visibility: hidden; }

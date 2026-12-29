@@ -34,7 +34,7 @@
 .farm-board.away .farm-hide { background-image: url("./original/farmshow.webp"); }
 .farm-hide:hover, .farm-again:hover, .farm-prev:hover, .farm-next:hover { filter: brightness(1.25); }
 .farm-friends { position: absolute; left: 20px; top: 0; width: 150px; height: 270px; border: 0 solid transparent; border-image: url("./original/farmtray.webp") 28 28 28 28 fill / 14px; pointer-events: auto; }
-.farm-friend { overflow: hidden; padding: 0 20px 0 12px; border: 0; background: none; color: #fff; font: 700 12px/18px "Nunito", sans-serif; text-align: left; white-space: nowrap; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; cursor: pointer; }
+.farm-friend { overflow: hidden; padding: 0 20px 0 12px; border: 0; background: none; color: #fff; font: 400 12px/18px var(--face); text-align: left; white-space: nowrap; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; cursor: pointer; }
 .farm-friend:hover, .farm-friend[aria-current="true"] { background-color: #009dff; }
 .farm-friend.take { background: url("./original/steal.webp") right center / 19px 17px no-repeat; }
 .farm-friends output { border: 1px solid #4fb9c4; border-radius: 3px; background: #0c3550; font-size: 12px; line-height: 14px; text-align: center; }

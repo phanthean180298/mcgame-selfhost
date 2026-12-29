@@ -1,5 +1,4 @@
 /* The search for a group. Every size is a dot of the original (original.ts). */
-.recruit select { padding: 0 4px; font-size: 12px; font-weight: 700; }
 .recruit .recruit-goals { overflow-y: auto; padding: 3px; border: 1px solid rgb(127 212 222 / 0.45); border-radius: 5px; background: rgb(6 26 38 / 0.55); }
 .recruit .recruit-goals.off { opacity: 0.45; }
 .recruit .recruit-goals .leaf { display: block; width: 100%; padding: 2px 4px; font-size: 11.5px; text-align: left; }
@@ -21,4 +20,3 @@
 .recruit .recruit-people th:nth-child(4) { width: 42px; }
 .recruit .recruit-people .leaf { max-width: 82%; padding: 0; font-size: 11px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
 .recruit .recruit-people .head { color: #ffdf71; }
-.recruit select { border: 1px solid rgb(127 212 222 / 0.6); border-radius: 4px; background: #0b2c3f; color: #fff; }

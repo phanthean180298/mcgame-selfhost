@@ -2,7 +2,7 @@
 #ui > .side-menu { position: absolute; right: env(safe-area-inset-right); top: calc(135px + env(safe-area-inset-top)); display: flex; align-items: center; pointer-events: none; }
 .side-menu > * { pointer-events: auto; }
 .side-list { display: grid; gap: 5px; padding: 5px 6px 5px 5px; border: 1.5px solid var(--cy); border-right: 0; border-radius: 12px 0 0 12px; background: rgb(24 78 98 / 0.62); box-shadow: 0 0 0 1px var(--cy-dark); }
-.word-btn { min-width: 73px; height: 23px; padding: 0 6px; border: 1.5px solid #49c9dc; border-radius: 5px; background: linear-gradient(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.05) 45%, transparent 46%), linear-gradient(#00706c, #00b79f 70%, #00d8b8); box-shadow: 0 0 0 1px var(--cy-dark); color: #fffa9a; font: 800 12.5px/1 "Nunito", sans-serif; text-shadow: var(--outline); cursor: pointer; white-space: nowrap; }
+.word-btn { min-width: 73px; height: 23px; padding: 0 6px; border: 1.5px solid #49c9dc; border-radius: 5px; background: linear-gradient(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.05) 45%, transparent 46%), linear-gradient(#00706c, #00b79f 70%, #00d8b8); box-shadow: 0 0 0 1px var(--cy-dark); color: #fffa9a; font: 400 12.5px/1 var(--face); text-shadow: var(--outline); cursor: pointer; white-space: nowrap; }
 .side-list .word-btn { width: 73px; min-width: 0; padding: 0; }
 .word-btn:hover { filter: brightness(1.18); }
 .word-btn:active { filter: brightness(0.8); }

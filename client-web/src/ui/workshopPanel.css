@@ -3,7 +3,7 @@
 .workshop .tabs button { width: 66px; }
 .workshop.narrow .tabs { gap: 0; width: 358px; }
 .workshop.narrow .tabs button { flex: 1 1 auto; width: auto; padding-inline: 0; font-size: 10px; }
-.workshop .work-body .btn { height: 23px; padding: 0 3px; font-size: 12px; font-weight: 700; color: #fffa7a; }
+.workshop .work-body .btn { height: 23px; padding: 0 3px; font-size: 12px; font-weight: 400; color: #fffa7a; }
 .workshop .work-body .btn.pay { color: #ffe0b8; }
 .work-page, .work-window { position: absolute; }
 .work-page { inset: 0; }
@@ -11,25 +11,25 @@
 .work-area.lined { border-left: 1px solid #7fd0dc59; }
 .work-area { box-sizing: border-box; }
 
-.work-label { color: #fff; font-size: 12px; font-weight: 600; line-height: 18px; white-space: pre; text-shadow: 0 1px 2px #06222e; }
+.work-label { color: #fff; font-size: 12px; font-weight: 400; line-height: 18px; white-space: pre; text-shadow: 0 1px 2px #06222e; }
 .work-label.middle, .work-center { text-align: center; }
 .work-label.cyan, .work-center.cyan, .work-gift.cyan, .work-numbers.cyan { color: #1deefb; }
 .work-label.red { color: #ff6a55; }
 .work-label.light { color: #fffa7a; }
-.work-center { font-size: 12px; font-weight: 600; line-height: 18px; }
+.work-center { font-size: 12px; font-weight: 400; line-height: 18px; }
 .work-center.yellow, .work-gift.yellow { color: #ffff00; }
-.work-gift { font-size: 12px; font-weight: 600; line-height: 16px; white-space: pre-line; }
+.work-gift { font-size: 12px; font-weight: 400; line-height: 16px; white-space: pre-line; }
 .work-made { overflow: hidden; text-overflow: ellipsis; }
-.work-numbers { display: grid; align-content: start; font-size: 11px; font-weight: 600; line-height: 15px; }
-.work-numbers b { font-weight: 700; }
+.work-numbers { display: grid; align-content: start; font-size: 11px; font-weight: 400; line-height: 15px; }
+.work-numbers b { font-weight: 400; }
 .work-arrow { width: 22px; height: 16px; background: #ffdf71; clip-path: polygon(0 30%, 55% 30%, 55% 0, 100% 50%, 55% 100%, 55% 70%, 0 70%); }
 
 .work-list { display: flex; flex-direction: column; }
 .work-list.framed { box-sizing: border-box; padding: 2px; border: 1px solid #7fd0dc80; border-radius: 3px; background: #06222e59; overflow-x: hidden; }
 .work-list.wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
-.work-line { flex: none; height: 22px; padding: 0 4px; overflow: hidden; border: 0; border-radius: 2px; background: none; color: #fff; font: 600 12px/22px "Nunito", sans-serif; text-align: left; white-space: nowrap; cursor: pointer; }
+.work-line { flex: none; height: 22px; padding: 0 4px; overflow: hidden; border: 0; border-radius: 2px; background: none; color: #fff; font: 400 12px/22px var(--face); text-align: left; white-space: nowrap; cursor: pointer; }
 /* The tree of the original: a small plus or minus, then a box; a face stands before every kind. */
-.work-line.head, .work-line.inner { display: flex; align-items: center; gap: 1px; padding: 0 0 0 3px; font-weight: 700; }
+.work-line.head, .work-line.inner { display: flex; align-items: center; gap: 1px; padding: 0 0 0 3px; font-weight: 400; }
 .work-line.head::before { content: ""; flex: none; width: 10px; height: 10px; margin: 0 2px; border-radius: 2px; background: linear-gradient(#06222e, #06222e) center / 6px 2px no-repeat, linear-gradient(#06222e, #06222e) center / 2px 6px no-repeat, #0fc0b8; }
 .work-line.head[aria-pressed="true"]::before { background: linear-gradient(#06222e, #06222e) center / 6px 2px no-repeat, #0fc0b8; }
 .work-line.head > span, .work-line.inner > span { flex: none; }
@@ -46,7 +46,7 @@
 .work-place.marked .slot { outline: 1.5px solid #ffdf71; }
 .work-place.shut { opacity: 0.4; }
 
-.workshop .work-rate { justify-content: flex-end; font-size: 12px; font-weight: 800; }
+.workshop .work-rate { justify-content: flex-end; font-size: 12px; font-weight: 400; }
 .work-rate[data-quality="green"], .work-refined[data-quality="green"] { color: #00ff00; }
 .work-rate[data-quality="blue"], .work-refined[data-quality="blue"] { color: #1deefb; }
 .work-rate[data-quality="purple"], .work-refined[data-quality="purple"] { color: #ff33ff; }
@@ -54,12 +54,12 @@
 .work-bar { overflow: hidden; border: 1px solid #7fd0dc99; border-radius: 4px; background: #06222e99; }
 .work-bar i { position: absolute; inset: 0; background: linear-gradient(#ffdf71, #d98e1f); transform-origin: left; animation: work-bar 2s linear infinite; }
 @keyframes work-bar { from { transform: scaleX(0); } }
-.work-refined { font-size: 12px; font-weight: 600; line-height: 20px; white-space: nowrap; }
+.work-refined { font-size: 12px; font-weight: 400; line-height: 20px; white-space: nowrap; }
 .workshop .work-line-box { box-sizing: border-box; padding: 0 8px; overflow: hidden; }
 
 /* The number with its two arrows. The arrows take touches from around them. */
 .stepper { position: relative; width: 50px; height: 22px; }
-.stepper output { position: absolute; left: 0; top: 0; width: 31px; height: 22px; border: 0 solid transparent; border-image: url("./original/input.webp") 19 28 18 28 fill / 9.5px 14px 9px; font-size: 12px; font-weight: 600; line-height: 22px; text-align: center; }
+.stepper output { position: absolute; left: 0; top: 0; width: 31px; height: 22px; border: 0 solid transparent; border-image: url("./original/input.webp") 19 28 18 28 fill / 9.5px 14px 9px; font-size: 12px; font-weight: 400; line-height: 22px; text-align: center; }
 .stepper button { position: absolute; right: 0; width: 18px; height: 11px; padding: 0; border: 1px solid #7fd0dc; border-radius: 2px; background: #1d6372; cursor: pointer; }
 .stepper .more { top: 0; }
 .stepper .less { top: 11px; }
@@ -87,7 +87,7 @@
 .original.original .side-bag .colours { gap: 1px; }
 .original.original .side-bag .colours button { min-width: 0; padding: 0; }
 .side-slots { display: grid; grid-template-columns: repeat(6, 34px); gap: 4px 3px; align-content: start; }
-.side-slots .slot.on-body::after { content: "Mặc"; position: absolute; left: 1px; top: 1px; padding: 0 2px; border-radius: 2px; background: #0d3b46d9; color: #ffe27a; font: 800 8px/11px "Nunito", sans-serif; pointer-events: none; }
+.side-slots .slot.on-body::after { content: "Mặc"; position: absolute; left: 1px; top: 1px; padding: 0 2px; border-radius: 2px; background: #0d3b46d9; color: #ffe27a; font: 400 8px/11px var(--face); pointer-events: none; }
 .work-auto { justify-content: center; }
 .work-label.price { color: #d60606; }
 .tick.white { color: #fff; }

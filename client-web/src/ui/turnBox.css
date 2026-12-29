@@ -1,7 +1,7 @@
 /* Beside the menu at the right. In the original it takes the place of the small map. */
 #ui > .turn-box { top: calc(112px + env(safe-area-inset-top)); right: calc(84px + env(safe-area-inset-right)); width: 217px; height: 210px; }
 .turn-box .turn-body { inset: 0; transition: translate 0.2s, opacity 0.2s; }
-.turn-box .turn-fold { z-index: 1; width: 13px; height: 40px; padding: 0; border: 1px solid #6fd3cf; border-radius: 4px; background: #0f4a55; color: #ffe45c; font: 900 12px/1 "Nunito", sans-serif; cursor: pointer; }
+.turn-box .turn-fold { z-index: 1; width: 13px; height: 40px; padding: 0; border: 1px solid #6fd3cf; border-radius: 4px; background: #0f4a55; color: #ffe45c; font: 700 12px/1 var(--face); cursor: pointer; }
 .turn-box .lines { line-height: 15px; }
 #ui > .turn-box.folded { visibility: hidden; }
 .turn-box.folded .turn-body { opacity: 0; translate: 40% 0; visibility: hidden; }

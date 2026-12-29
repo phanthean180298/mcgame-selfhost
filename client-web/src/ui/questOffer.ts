@@ -9,6 +9,7 @@ import type { Goal } from "../world/scene.ts";
 import { QuestState } from "../game/talk.ts";
 import { itemRow, number, type QuestRow, type Thing } from "./data.ts";
 import { make } from "./dom.ts";
+import { FACE } from "./face.ts";
 import { button, slot } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { see } from "./itemView.ts";
@@ -119,7 +120,7 @@ export function leadsTo(words: string, colour: string, done: () => void): HTMLEl
 function fitting(name: string, width: number): HTMLElement {
   const element = make("strong", "who", name);
   const brush = make("canvas").getContext("2d")!;
-  brush.font = `700 ${NAME_SIZE}px "Nunito", sans-serif`;
+  brush.font = `${NAME_SIZE}px ${FACE}`;
   element.style.fontSize = `${Math.max(SMALLEST_NAME, Math.min(NAME_SIZE, (NAME_SIZE * width) / brush.measureText(name).width))}px`;
   return element;
 }

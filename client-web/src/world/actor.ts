@@ -4,6 +4,7 @@ import type { Someone } from "../game/session.ts";
 import { lineOf, type WornTitles } from "../game/titles.ts";
 import { areWingsBehind, wingSpot, type Gear, type GearChange, type Part, type WornData } from "../game/worn.ts";
 import { titleTable, wornData } from "../ui/data.ts";
+import { FACE } from "../ui/face.ts";
 import { Attire } from "./attire.ts";
 import { Decorations } from "./decorations.ts";
 import { putFrame } from "./frames.ts";
@@ -23,6 +24,8 @@ export const isDrawn = ({ frames }: Pick<Sheet, "frames">, [first, count]: reado
 /** The original writes every name in yellow, 10 dots under the feet. */
 const NAME_DOWN = 10;
 const NAME_COLOR = "#ffff00";
+/** The words under a figure as in the original: small, with a thin dark edge (RoundedText). */
+const NAME_STYLE = { fontFamily: FACE, fontSize: 12, stroke: { color: "#000000", width: 2, alpha: 0.6, join: "round" } } as const;
 /** How long an action lasts when its pictures are missing or late. */
 const NO_PICTURE_WAIT = 0.4;
 /** One line of words under the feet to the next, as in the original. */
@@ -87,7 +90,7 @@ export class Actor extends Container {
     super();
     this.dir = about.dir;
     this.position.set(about.x, about.y);
-    this.tag = new Text({ text: about.name, style: { fontFamily: "Nunito", fontSize: 14, fontWeight: "700", fill: NAME_COLOR, stroke: { color: "#10222b", width: 3, join: "round" } }, resolution: 2 });
+    this.tag = new Text({ text: about.name, style: { ...NAME_STYLE, fill: NAME_COLOR }, resolution: 2 });
     this.tag.anchor.set(0.5, 0);
     this.tag.y = NAME_DOWN;
     this.addChild(new Graphics().ellipse(0, 0, 24, 9).fill({ color: "#000000", alpha: 0.28 }), this.figure, this.tag);
@@ -216,7 +219,7 @@ export class Actor extends Container {
     }).catch((error: unknown) => console.warn("The titles could not be shown.", error));
   }
   private titleLine(text: string, fill: string, down: number): Text {
-    const words = new Text({ text, style: { fontFamily: "Nunito", fontSize: 12, fontWeight: "700", fill, stroke: { color: "#10222b", width: 3, join: "round" } }, resolution: 2 });
+    const words = new Text({ text, style: { ...NAME_STYLE, fill }, resolution: 2 });
     words.anchor.set(0.5, 0);
     words.y = down;
     return words;
@@ -231,7 +234,7 @@ export class Actor extends Container {
   /** A sign over the head, like the "!" of a quest. An empty text takes it away. */
   sign(text: string, color: string): void {
     if (!text) return this.carry(undefined);
-    const words = new Text({ text, style: { fontFamily: "Nunito", fontSize: 34, fontWeight: "900", fill: color, stroke: { color: "#10222b", width: 5, join: "round" } }, resolution: 2 });
+    const words = new Text({ text, style: { fontFamily: FACE, fontSize: 34, fontWeight: "900", fill: color, stroke: { color: "#10222b", width: 5, join: "round" } }, resolution: 2 });
     words.anchor.set(0.5, 1);
     this.carry(words);
   }
