@@ -173,7 +173,7 @@ async function play(signing: Promise<Session>): Promise<void> {
     const friends = new FriendsPanel(people, session, { ...meeting, map: () => scene.mapId, mapName: () => scene.mapName, spot: () => scene.spot, walk: (x, y) => void travel({ map: scene.mapId, at: [x * 10, y * 10] }), join: (leader) => party.askIn(leader), marry: () => marriage.toggle(), log: () => privates.toggleLog() }, ui, place.tell);
     const befriend = (name: string): void => people.add(name, FRIEND);
     const other = new PersonWindow(session, ui, { befriend, toGuild: (id) => guilds.invite(id), whisper: (name) => whisper(name), group: (id) => party.invite(id), hasGuild: () => Number(session.self.guildId ?? 0) > 0 }, place.tell);
-    const marriage = new MarriagePanel(session, ui, { whisper: (name) => whisper(name), info: (id) => other.show(id) }, place.tell);
+    const marriage = new MarriagePanel(session, ui, meeting, place.tell);
     new WeddingPanel(session, ui, place.news);
     const rooms = new PvpRoomsPanel(session, ui, other, { bag: () => bag.toggle(), auto: () => autoFight.toggle() }, place.tell);
     const bounties = new BountyPanel(session, ui, place.tell);

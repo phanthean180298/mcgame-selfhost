@@ -7,13 +7,13 @@
 .grid-heads button:hover { background: #e3bd55; color: #710300; }
 .grid-body { height: calc(100% - 18px); overflow: hidden auto; }
 .grid.bare .grid-body { height: 100%; }
-.grid.bare .grid-row[aria-selected="true"], .grid.bare .grid-row[aria-selected="true"] * { background: #fbca45; }
+.grid.bare .grid-row[aria-selected="true"], .grid.bare .grid-row[aria-selected="true"] * { background-color: #fbca45; }
 /* The thin rim of a List of the original. */
 .rim { box-sizing: border-box; padding: 1px; border: 1px solid #b7babc; }
 .grid-row { display: flex; height: 20px; color: #fff; cursor: default; user-select: none; }
 .grid-row > span { flex: none; box-sizing: border-box; overflow: hidden; height: 20px; padding-left: 6px; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
-.grid-row:hover, .grid-row:hover * { background: #e3bd55; color: #710300; }
-.grid-row[aria-selected="true"], .grid-row[aria-selected="true"] * { background: #ffd200; color: #571111; }
+.grid-row:hover, .grid-row:hover * { background-color: #e3bd55; color: #710300; }
+.grid-row[aria-selected="true"], .grid-row[aria-selected="true"] * { background-color: #ffd200; color: #571111; }
 .grid-row:focus-visible { outline: 1px solid #ffdf71; outline-offset: -1px; }
 .grid.middle .grid-heads button, .grid.middle .grid-row > span { padding: 0 2px; text-align: center; }
 .grid.tall .grid-row, .grid.tall .grid-row > span { height: 22px; line-height: 22px; }

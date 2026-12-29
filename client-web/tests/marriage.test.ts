@@ -17,13 +17,13 @@ describe("people who look for a partner", () => {
     ], "7");
     expect(own.notice).toBe("tìm bạn");
     expect(own.received).toMatchObject([{ request: 1, name: "A", answer: 0, words: "x" }]);
-    expect(own.news).toEqual(["[12.06 09:05]: đã cầu hôn C Bị từ chối."]);
+    expect(own.news).toEqual(["[12.06 09:05]:\n đã cầu hôn {#00FF00|C} Bị từ chối."]);
   });
 });
 describe("the wedding hall", () => {
   it("knows the own booking of both partners", () => {
     const rows = [{ cid: 1, cname: "A", pid: 2, pname: "B", line: 0, date: 5, flag: 1 }];
-    expect(hallsOf(rows, "2")[0]).toEqual({ host: "1", couple: "A, B", line: 0, at: 5, invited: true, isOwn: true });
+    expect(hallsOf(rows, "2")[0]).toEqual({ host: "1", couple: "A,B", line: 0, at: 5, invited: true, isOwn: true });
     expect(hallsOf(rows, "3")[0]?.isOwn).toBe(false);
   });
   it("starts a quarter of an hour from now", () => expect(soonest(0).getTime()).toBe(900_000));
@@ -31,7 +31,7 @@ describe("the wedding hall", () => {
     expect(newsOf({ t: 118, n: "A", l: 0, h: 0, m: 20 })).toBe("A đã đặt trước lễ đường hôn lễ, lễ đường sẽ mở cửa sau 20 phút ở kênh 1");
     expect(newsOf({ t: 1 })).toBeUndefined();
   });
-  it("asks the bride about her husband", () => expect(vow("B", "A", false)).toContain("tiếp nhận A làm người chồng"));
+  it("asks the bride about her husband", () => expect(vow("B", "A", false)).toContain("tiếp nhận {#00FF00|A} làm người chồng"));
 });
 describe("the spouse", () => {
   it("is found on any page of the list of couples", async () => {

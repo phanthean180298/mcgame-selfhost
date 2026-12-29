@@ -44,12 +44,12 @@ export function ownOf(value: Value, me: string): Own {
   return {
     notice: String(notice?.about.content ?? ""),
     received: proposals.filter(({ about }) => String(about.targetId) === me).map(({ row, about }) => ({ ...singleOf(row, names(about.name)[0] ?? ""), request: Number(about.id), answer: Number(about.flag ?? 0) })),
-    news: proposals.filter(({ about }) => String(about.cid) === me).map(({ about }) => `[${timeOf(Number(about.addDate ?? 0))}]: đã cầu hôn ${names(about.name)[1] ?? ""}${ENDS[Number(about.flag ?? 0)] ?? ""}`),
+    news: proposals.filter(({ about }) => String(about.cid) === me).map(({ about }) => `[${timeOf(Number(about.addDate ?? 0))}]:\n đã cầu hôn {#00FF00|${names(about.name)[1] ?? ""}}${ENDS[Number(about.flag ?? 0)] ?? ""}`),
   };
 }
 export const hallsOf = (value: Value, me: string): readonly Hall[] => listOf(value).filter(Boolean).map((row) => {
   const { cid, cname, pid, pname, line, date, flag } = dict(row);
-  return { host: String(cid), couple: `${String(cname ?? "")}, ${String(pname ?? "")}`, line: Number(line ?? 0), at: Number(date ?? 0), invited: Number(flag ?? 0) !== 0, isOwn: String(cid) === me || String(pid) === me };
+  return { host: String(cid), couple: `${String(cname ?? "")},${String(pname ?? "")}`, line: Number(line ?? 0), at: Number(date ?? 0), invited: Number(flag ?? 0) !== 0, isOwn: String(cid) === me || String(pid) === me };
 });
 /** The first time a hall can be booked for. */
 export const soonest = (now: number): Date => new Date(now + QUARTER);
@@ -63,10 +63,10 @@ export function newsOf(value: Value): string | undefined {
   if (Number(t) === News.rings) return `${String(n1)} và ${String(n2)} đã trao nhẫn cưới cho nhau, thề nguyện mãi mãi bên nhau!`;
   return undefined;
 }
-/** What the elder asks the groom and the bride. */
+/** What the elder asks the groom and the bride, the names in green. */
 export const vow = (own: string, other: string, isGroom: boolean): string => {
   const [as, them] = isGroom ? ["vợ", "cô ấy"] : ["chồng", "anh ấy"];
-  return `${own}, con có đồng ý tiếp nhận ${other} làm người ${as} hợp pháp của mình, cùng sống chung với ${them}, sẽ mãi mãi yêu thương, tôn trọng, an ủi, bảo vệ và chung thủy với ${them}, cho đến khi cái chết chia lìa cả hai không?`;
+  return `{#00FF00|${own}}, con có đồng ý tiếp nhận {#00FF00|${other}} làm người ${as} hợp pháp của mình, cùng sống chung với ${them}, sẽ mãi mãi yêu thương, tôn trọng, an ủi, bảo vệ và chung thủy với ${them}, cho đến khi cái chết chia lìa cả hai không?`;
 };
 
 export interface Couple { readonly spouse: string; readonly day: string; readonly kind: string }
