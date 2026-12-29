@@ -182,6 +182,11 @@ Phan nhắn 16:51: chỉ thay khung, bố cục bên trong giữ nguyên bản g
 - Từ 29/12 (Phan): hết trận không còn hộp "Thắng trận". Kinh nghiệm (hiệu số `exp` trong `onUPP`) và tiền (`onAddMoney`, `onMinusMoney`, tiền thưởng của `battlePlayEnd`) ghi vào kênh Chỉ Thị (`expOf`, `coinsOf` trong `game/chat.ts`). Thông báo ngắn là chữ đỏ không khung, tối đa 3 dòng, dòng sau chờ (`ui/hud.ts`, theo `NoticeMsgCanvas.as`).
 - Từ 29/12 (Phan): túi pet của Luyện pet và Chiến Thú Hộ Vệ dùng chung tab màu `colourTabs` (`ui/petPick.ts`). "Bỏ chọn" đứng đầu hộp chọn. Mọi ô pet ở Chiến Thú Hộ Vệ hiện `petTip` khi rê chuột.
 
+## Hộp hỏi nhỏ (29/12)
+
+- Phan: hộp xác nhận và nhập số lượng phải nhỏ như bản gốc, Enter là đồng ý. `askBox`, `askChoice`, `askWord` (`ui/ask.ts`), `askWords` (`ui/askWords.ts`) và hộp tử vong đều đứng bằng `standQuestion` (`ui/question.ts`, `question.css`): rộng 190 đến 300, chữ 12, nút cao 22 (theo `Alert` và `InputPanel.as` 190x126), phóng theo màn hình như các bảng khác. Nút đồng ý đứng bên trái như bản gốc.
+- Enter bấm nút đồng ý dù con trỏ đang ở đâu, trừ khi đang gõ ở ô khác (chat) hoặc đã Tab sang nút khác. Giữ phím không tính, để một lần giữ không đồng ý hai hộp liền nhau.
+
 ## Trang bị và kỹ năng của pet (25/12)
 
 - `src/game/petCare.ts` giữ luật (ô, cấp, hệ, pet dành riêng, giá mở ô), giống `internal/application/pet`. `src/ui/petGear.ts` và `src/ui/petSkills.ts` vẽ hai tab.

@@ -1,6 +1,7 @@
 /** Small questions inside a window, and one way to tell why the server refused. */
 import { make, wordsOf } from "./dom.ts";
 import { button, panel } from "./frame.ts";
+import { standQuestion } from "./question.ts";
 
 const VIETNAMESE = /[^\x00-\x7f]/;
 
@@ -12,23 +13,24 @@ export function askIn(about: HTMLElement, yes: string, words: readonly HTMLEleme
   form.scrollIntoView({ block: "nearest" });
   (form.querySelector<HTMLElement>("input, select") ?? form.querySelector("button"))?.focus();
 }
-/** A question in the middle of the screen. There is only one at a time: a new one takes the place of the old one. */
+/** A question in the middle of the screen. There is only one at a time: a new one takes the place of the old one. As in the original the button that agrees stands first. */
 export function askBox(ui: HTMLElement, title: string, words: string, yes: string, done: () => void, undone: () => void = () => undefined): void {
   ui.querySelector(":scope > .question")?.remove();
   const away = (): void => { box.remove(); undone(); };
-  const box = panel(title, away, make("p", "", words), make("div", "row", button("Thôi", "plain", away), button(yes, "main", () => { box.remove(); done(); })));
+  const agree = button(yes, "main", () => { box.remove(); done(); });
+  const box = panel(title, away, make("p", "", words), make("div", "row", agree, button("Thôi", "plain", away)));
   box.classList.add("question");
-  ui.append(box);
-  box.querySelector<HTMLButtonElement>(".btn")?.focus();
+  standQuestion(ui, box, agree);
 }
-/** The same with more than one way to say yes. */
+/** The same with more than one way to say yes. Enter takes the first. */
 export function askChoice(ui: HTMLElement, title: string, words: string, choices: readonly (readonly [name: string, done: () => void])[]): void {
   ui.querySelector(":scope > .question")?.remove();
   const away = (): void => box.remove();
-  const box = panel(title, away, make("p", "", words), make("div", "row", button("Thôi", "plain", away), ...choices.map(([name, done]) => button(name, "main", () => { away(); done(); }))));
+  const ways = choices.map(([name, done]) => button(name, "main", () => { away(); done(); }));
+  const no = button("Thôi", "plain", away);
+  const box = panel(title, away, make("p", "", words), make("div", "row", ...ways, no));
   box.classList.add("question");
-  ui.append(box);
-  box.querySelector<HTMLButtonElement>(".btn")?.focus();
+  standQuestion(ui, box, ways[0] ?? no);
 }
 /** Asks for the second password in the middle of the screen. */
 export const askPassword = (ui: HTMLElement, title: string, words: string, yes: string, done: (word: string) => void): void => askWord(ui, title, words, secondPassword(), yes, done);
@@ -36,12 +38,13 @@ export const askPassword = (ui: HTMLElement, title: string, words: string, yes: 
 export function askWord(ui: HTMLElement, title: string, words: string, word: HTMLInputElement | HTMLSelectElement, yes: string, done: (word: string) => void): void {
   ui.querySelector(":scope > .question")?.remove();
   const away = (): void => box.remove();
-  const form = make("form", "ask", word, make("div", "row", button("Thôi", "plain", away), Object.assign(button(yes, "main", () => undefined), { type: "submit" })));
+  const agree = Object.assign(button(yes, "main", () => undefined), { type: "submit" } as const);
+  const form = make("form", "ask", word, make("div", "row", agree, button("Thôi", "plain", away)));
   const box = panel(title, away, make("p", "", words), form);
   form.addEventListener("submit", (event) => { event.preventDefault(); away(); done(word.value); });
   box.classList.add("question");
-  ui.append(box);
-  word.focus();
+  standQuestion(ui, box, agree, word);
+  if (word instanceof HTMLInputElement) word.select();
 }
 export const secondPassword = (): HTMLInputElement =>
   Object.assign(make("input"), { type: "password", required: true, placeholder: "Mật khẩu cấp 2", ariaLabel: "Mật khẩu cấp 2", autocomplete: "off" } as const);

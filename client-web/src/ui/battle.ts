@@ -2,6 +2,7 @@
 import "./battle.css";
 import type { Looked, Report } from "../world/arena.ts";
 import { every } from "../clock.ts";
+import { standQuestion } from "./question.ts";
 import { make } from "./dom.ts";
 import { askBox } from "./ask.ts";
 import { line, press as pressAt } from "./exact.ts";
@@ -172,12 +173,12 @@ function askInTime(ui: HTMLElement, words: readonly string[], yes: string, no: s
   let left = TIME_TO_RISE;
   const clock = make("p", "clock");
   const tell = (): void => { clock.textContent = `(${left} giây sau sẽ về nơi an toàn)`; };
-  const box = panel("Tử vong", close(leave), ...words.map((line) => make("p", "", line)), clock, make("div", "row", button(yes, "plain", close(agree)), button(no, "main", close(leave))));
+  const accept = button(yes, "main", close(agree));
+  const box = panel("Tử vong", close(leave), ...words.map((line) => make("p", "", line)), clock, make("div", "row", accept, button(no, "plain", close(leave))));
   const stop = every(() => { left -= 1; if (left > 0) tell(); else close(leave)(); }, 1000);
   tell();
   box.classList.add("revive");
-  ui.append(box);
-  box.querySelector<HTMLButtonElement>(".btn.main")?.focus();
+  standQuestion(ui, box, accept);
 }
 /** After a defeat, as in the original: stand up here with a Hình Nhân, bought after a second question when the bag has none, or go back to the safe place. */
 export function askRevive(ui: HTMLElement, standIns: () => number, revive: () => void, leave: () => void): void {

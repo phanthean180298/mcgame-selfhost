@@ -1,0 +1,15 @@
+/* Questions as small as in the original: its Alert has 12 dot words and buttons of 65x22, its InputPanel is 190x126. The variables also size the frame, see frame.css. The class stands twice to win over the styles of larger panels. */
+#ui > .small-question.small-question { --d: 1px; --head: 31px; --pad: 14px; --touch: 26px; --t-title: 15px; --t-btn: 12px; --t-body: 12px; width: fit-content; min-width: 190px; max-width: min(300px, 100vw - 16px); padding-bottom: 12px; }
+.small-question.small-question > header { grid-template-columns: var(--touch) minmax(max-content, 1fr) var(--touch); margin-bottom: 6px; }
+.small-question.small-question h2 { padding: 2px 8px 0; line-height: 20px; white-space: nowrap; }
+.small-question.small-question h2::before, .small-question.small-question h2::after { display: none; }
+.small-question.small-question p { margin: 0; text-align: center; white-space: pre-line; overflow-wrap: anywhere; }
+.small-question.small-question .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 9px; }
+.small-question.small-question .btn { min-width: 65px; min-height: 22px; height: 22px; padding: 0 9px; }
+.small-question.small-question .ask { gap: 5px; padding: 0; }
+.small-question.small-question .ask .row { margin-top: 4px; }
+.small-question.small-question p + .ask { margin-top: 5px; }
+.small-question.small-question .ask :is(input, select) { justify-self: center; width: 128px; min-height: 22px; height: 22px; padding: 0 9px; font-size: 12px; }
+.small-question.small-question .ask label :is(input, select, textarea) { width: 100%; }
+.small-question.small-question .ask textarea { min-width: 230px; font-size: 12px; }
+.small-question.small-question .clock { margin: 4px 0 0; }
