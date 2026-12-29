@@ -205,8 +205,13 @@ export class PetPanel {
   private readonly failed = (error: unknown): void => this.tell(wordsOf(error));
   private state(pet: Pet, locked: boolean): HTMLElement {
     if (isFighting(pet)) return button("Nghỉ", "pay", () => void this.session.setPetState(idOf(pet), PetState.rest).catch(this.failed));
-    const fight = (): Promise<unknown> => this.fight(pet);
-    return locked ? button("Đấu", "pay", () => void fight().catch(this.failed)) : button("Đấu", "pay", () => this.ask("Pet này sẽ bị khóa, xác nhận cho tham chiến?", "Cho đấu", fight));
+    return button("Đấu", "pay", () => {
+      const reason = whyNotFight(pet, numberOf(this.session.self, "level"));
+      const fight = (): Promise<unknown> => this.session.setPetState(idOf(pet), PetState.fight);
+      if (reason) this.tell(reason);
+      else if (locked) void fight().catch(this.failed);
+      else this.ask("Pet này sẽ bị khóa, xác nhận cho tham chiến?", "Đồng ý", fight);
+    });
   }
   private tellDeeds(pet: Pet, locked: boolean): void {
     const [id, name] = [idOf(pet), nameOf(pet)];
@@ -229,10 +234,5 @@ export class PetPanel {
       if (name && name !== nameOf(pet)) this.session.renamePet(idOf(pet), name).catch(this.failed);
     });
     word.select();
-  }
-  private async fight(pet: Pet): Promise<void> {
-    const reason = whyNotFight(pet, numberOf(this.session.self, "level"));
-    if (reason) throw new Error(reason);
-    await this.session.setPetState(idOf(pet), PetState.fight);
   }
 }
