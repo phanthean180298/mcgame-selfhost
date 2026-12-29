@@ -97,7 +97,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 
 ## Guild
 
-- [Guild System](memory/guild-system.md) — domain layout, DB schema, 18-key wire shape (M5 parity), skillData flow, stubs/open questions for iconCode/daliyCost/etc.
+- [Guild System](memory/guild-system.md) — domain layout, DB schema, 18-key wire shape (M5 parity), skillData flow, the land of a guild (buildings, skills, store, materials), stubs/open questions for iconCode/daliyCost/etc.
 
 ## Magic Crystal
 
@@ -259,6 +259,8 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Features opened for the H5 build](memory/h5-night-features.md) — what works, what is a guess, what lacks data.
 - [Night of 24 Dec 2026: estimates, gaps, open questions](memory/night-2026-12-24-estimates.md)
 - [Entry screens](memory/entry-screens.md) — sign-in, character selection and the loading order that cut the time to the map; what the new client should reuse.
+- [Windows as in the original](memory/client-web-windows.md) — rule of 29 Dec 2026, parts to build a window with, how to compare with the original, where the next session starts (Boss Thế Giới, Võ Đài).
+- [Pet arena](memory/pet-arena.md) — orders of the pets, the fight without players, films.
 - [New client (client-web)](memory/client-web.md) — the PixiJS + HTML client: folders, UI rules, picture packing, and rules that keep the computer from freezing.
 - [Acceptance of client-web](memory/acceptance.md) — every window, button, item kind and fight part of the original and its state in the new client.
 - [Workshop in client-web (Tạo)](memory/client-web-workshop.md) — making gear, materials, gems, holes, stars and souls in the new client; what is still missing.
