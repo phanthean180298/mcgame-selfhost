@@ -89,6 +89,7 @@ func (tp *TurnProcessor) supportAction(actor, target *Participant, sk *skill.Ski
 		SkillEffID:     sk.SkillEffID,
 		BulletID:       sk.BulletID,
 		TargetNewHP:    target.CurrentHP,
+		SourceState:    map[string]interface{}{stateNoBlow: true},
 	}
 }
 

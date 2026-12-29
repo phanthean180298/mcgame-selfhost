@@ -18,6 +18,7 @@ const (
 	stateHurtSP    = "hSp"
 	stateUseSP     = "uSp"
 	stateUseHP     = "uHp"
+	stateNoBlow    = "noBlow"
 	stateSharePain = "hSh"
 	leastLifeLeft  = 1
 )

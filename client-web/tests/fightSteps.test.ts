@@ -16,6 +16,9 @@ describe("a miss, which the server tells only by leaving everything out", () => 
     expect(missed(deed({ act: 7, to: 15, source: { skill: "Trị Liệu" } }), [], false, false)).toBe(false);
     expect(missed(deed({ to: -1 }), [], false, false)).toBe(false);
   });
+  it("is not a state that did not take, such as Mê Tâm on a boss", () => {
+    expect(missed(deed({ from: 15, act: 7, source: { skill: "Mê Tâm", noBlow: true } }), [], false, true)).toBe(false);
+  });
   it("is told once when the server already lets the target step aside", () => {
     expect(missed(deed({}), [deed({}), deed({ from: 0, to: 10, act: 10140 })], false, false)).toBe(false);
   });

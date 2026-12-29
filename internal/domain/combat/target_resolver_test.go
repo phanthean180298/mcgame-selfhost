@@ -265,3 +265,25 @@ func TestTargetResolverResolveTargets_VerticalAreaCapsBeforeKeepingClickedTarget
 		t.Fatalf("targets[0].ID = %q, want %q", targets[0].ID, verticalNeighbor.ID)
 	}
 }
+
+func TestTargetResolverResolveTargets_RandomAreaAlwaysHoldsTheChosenOne(t *testing.T) {
+	battle := NewBattle(BattleTypePVE, 20)
+	actor := NewParticipant("1", "player", SidePlayer, false)
+	actor.Position, actor.IsAlive = 10, true
+	battle.AddParticipant(actor)
+	for _, position := range []int{9, 3, 0, 5, 1, 7} {
+		enemy := NewParticipant("npc_"+string(rune('0'+position)), "enemy", SideEnemy, true)
+		enemy.Position, enemy.IsAlive = position, position != 0
+		battle.AddParticipant(enemy)
+	}
+
+	targets := NewTargetResolver(battle).ResolveTargets(actor, "9", TargetEnemy, AreaRandom, 3)
+
+	places := []int{}
+	for _, target := range targets {
+		places = append(places, target.Position)
+	}
+	if len(places) != 3 || places[0] != 1 || places[1] != 3 || places[2] != 9 {
+		t.Fatalf("places = %v, want [1 3 9]", places)
+	}
+}

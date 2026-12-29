@@ -71,13 +71,16 @@ function fightCircle(): Graphics {
   return drawing;
 }
 
+/** The colours of the original for whom an order reaches, and for whom it may not be given (FILTER_ALLOW_SELECTED, FILTER_NOALLOW_SELECTED). */
+const MAY = "#00ffff";
+const MAY_NOT = "#ff0000";
 export class Arena extends Container {
   private readonly dark = new Graphics().rect(0, 0, 1, 1).fill({ color: "#04141c", alpha: 0.28 });
   private readonly field = new Container({ sortableChildren: true });
   private readonly circle = fightCircle();
   private readonly title = new Text({ text: "", style: { fontFamily: "Nunito", fontSize: 28, fontWeight: "900", fill: "#ff6b6b", stroke: { color: "#0a3a44", width: 5, join: "round" } }, resolution: 2 });
   private readonly fighters = new Map<number, FighterView>();
-  private lit: FighterView | undefined;
+  private lit: readonly FighterView[] = [];
   private titleLeft = 0;
   private shaking = SHAKE.length * SHAKE_STEP;
   private middle: readonly [number, number] = [0, 0];
@@ -88,6 +91,8 @@ export class Arena extends Container {
   /** What each fighter is casting. The hits of a skill come without its name. */
   private readonly casting = new Map<number, Effect>();
   onPick: (place: number) => void = () => undefined;
+  /** Whom an order aimed at a place would reach: nobody when it may not go there, undefined while no order is asked for. */
+  reachOf: (place: number) => readonly number[] | undefined = () => undefined;
   /** The states on somebody changed. */
   onStates: (who: Fighter, states: readonly Lasting[]) => void = () => undefined;
 
@@ -138,11 +143,14 @@ export class Arena extends Container {
     const { x: left, y: top } = view.getGlobalPosition();
     return { about: view.fighter, hp: view.hp, mp: view.mp, sp: view.sp, x: left, y: top };
   }
+  /** As in the original: blue round all whom the order would reach, red round somebody it may not go to, otherwise a white rim. */
   private light(view: FighterView | undefined): void {
-    if (view === this.lit) return;
-    if (this.lit && !this.lit.destroyed) this.lit.lit = false;
-    this.lit = view;
-    if (view) view.lit = true;
+    const reach = view && this.reachOf(view.fighter.place);
+    const reached = (reach ?? []).map((place) => this.fighters.get(place)).filter((one) => one !== undefined);
+    const now = !view ? [] : reached.length > 0 ? reached : [view];
+    for (const one of this.lit) if (!one.destroyed && !now.includes(one)) one.lit = false;
+    for (const one of now) one.glowing = !reach ? undefined : reached.length > 0 ? MAY : MAY_NOT;
+    this.lit = now;
   }
   /** Nobody is under the mouse any more. */
   lookAway(): void { this.light(undefined); }

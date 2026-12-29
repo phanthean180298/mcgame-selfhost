@@ -3,7 +3,9 @@
 // Target resolver handles skill target selection based on target types.
 // Implements all 12 target types from client Battle.as. A creature that casts on "its player"
 // casts on itself.
-// Supports area effects (V=vertical, H=horizontal, C=cross, R=random).
+// Supports area effects (V=vertical, H=horizontal, C=cross, R=random). R is the chosen target and
+// the first living others by place, as battleGetRandom in Battle.as, so the client can show it.
+// The client lights the same targets: areaOf in client-web/src/game/battle.ts must stay equal.
 package combat
 
 import (
@@ -204,7 +206,7 @@ func (r *TargetResolver) getAreaTargets(
 	size int,
 	aliveOnly bool,
 ) []*Participant {
-	pattern := r.areaPatternTargets(center, predicate, areaType)
+	pattern := r.areaPatternTargets(center, predicate, areaType, size)
 	return capAndFilterAreaTargets(pattern, size, aliveOnly)
 }
 
@@ -304,7 +306,7 @@ func singleResolvedTarget(target *Participant, aliveOnly bool) []*Participant {
 	return []*Participant{target}
 }
 
-func (r *TargetResolver) areaPatternTargets(center *Participant, predicate targetPredicate, areaType AreaType) []*Participant {
+func (r *TargetResolver) areaPatternTargets(center *Participant, predicate targetPredicate, areaType AreaType, size int) []*Participant {
 	switch areaType {
 	case AreaVertical:
 		return r.verticalTargets(center, predicate)
@@ -313,7 +315,7 @@ func (r *TargetResolver) areaPatternTargets(center *Participant, predicate targe
 	case AreaCross:
 		return r.crossTargets(center, predicate)
 	case AreaRandom:
-		return r.randomAreaTargets(center, predicate)
+		return r.randomAreaTargets(center, predicate, size)
 	default:
 		return []*Participant{center}
 	}
@@ -366,19 +368,18 @@ func (r *TargetResolver) crossTargets(center *Participant, predicate targetPredi
 	return targets
 }
 
-func (r *TargetResolver) randomAreaTargets(center *Participant, predicate targetPredicate) []*Participant {
+func (r *TargetResolver) randomAreaTargets(center *Participant, predicate targetPredicate, size int) []*Participant {
 	targets := make([]*Participant, 0)
 	for _, p := range r.battle.Participants {
-		if p.ID == center.ID {
-			continue
+		if p.ID != center.ID && p.IsAlive && predicate(p) {
+			targets = append(targets, p)
 		}
-		if !predicate(p) {
-			continue
-		}
-		targets = append(targets, p)
 	}
-	targets = append(targets, center)
-	return targets
+	sort.SliceStable(targets, func(i, j int) bool {
+		return targets[i].Position < targets[j].Position
+	})
+	others := min(len(targets), max(size-1, 0))
+	return append(targets[:others], center)
 }
 
 func (r *TargetResolver) participantAtCoord(x, y int, predicate targetPredicate, excludedID string) *Participant {

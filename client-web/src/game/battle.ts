@@ -17,7 +17,7 @@ export interface Opening { readonly fighters: readonly Fighter[]; readonly guest
 export interface Deed { readonly from: number; readonly to: number; readonly act: number; readonly delay: number; readonly source: Dict; readonly target: Dict; readonly arrivals: readonly Fighter[]; readonly words: string }
 export interface Script { readonly rounds: readonly (readonly Deed[])[]; readonly ended: boolean }
 export interface Order { readonly tid: number; readonly action: number; readonly id: number; readonly level: number }
-export interface Skill { readonly id: number; readonly name: string; readonly icon: string; readonly target: number; readonly mp: number; readonly sp: number; readonly level: number; /** A blow by hand, which somebody in front can block. */ readonly close?: boolean }
+export interface Skill { readonly id: number; readonly name: string; readonly icon: string; readonly target: number; readonly mp: number; readonly sp: number; readonly level: number; /** A blow by hand, which somebody in front can block. */ readonly close?: boolean; /** The shape of the area and how many it holds. Without them it reaches one. */ readonly area?: number; readonly targets?: number }
 
 export const Action = { attack: -10, defend: -20, escape: -30, timeout: -40, skill: -50, catch: -70, position: -80, item: -60, pet: -100 } as const;
 export const NOBODY = -1;
@@ -65,6 +65,8 @@ export const spreads = (deed: Deed, later: readonly (readonly Deed[])[]): boolea
 export function missed({ from, to, act, source, target }: Deed, round: readonly Deed[], guest: boolean, casts: boolean): boolean {
   if (from < 0 || to < 0 || isOurs(from, guest) === isOurs(to, guest)) return false;
   if (act !== Blow.strike && !(act === Blow.magic && (casts || source.skill))) return false;
+  /** A skill that only lays a state on somebody tells nothing when the state does not take. Nobody steps aside from that. */
+  if (source.noBlow) return false;
   return !source.catchF && Object.keys(target).every((key) => key === "attackEff") && !round.some((one) => one.from === to);
 }
 
@@ -110,6 +112,29 @@ export const reaches = (from: number, to: number, all: readonly Standing[]): boo
 /** The places a skill may be aimed at now. */
 export const goalsOf = (skill: Skill, actor: Fighter, all: readonly Standing[], guest: boolean): readonly number[] =>
   all.filter((other) => mayAim(skill.target, actor, other, guest) && (!skill.close || reaches(actor.place, other.about.place, all))).map(({ about }) => about.place);
+/** The rows of the field as in the original (BATTLE_ID): two of theirs, two of ours, each from left to right. */
+const ROWS = [[4, 2, 0, 1, 3], [9, 7, 5, 6, 8], [18, 16, 15, 17, 19], [13, 11, 10, 12, 14]] as const;
+const Area = { pair: 1, row: 2, cross: 3, any: 4 } as const;
+/**
+ * Everybody a skill reaches when it is aimed at one place, by the rules of the original (battleGetTargetList).
+ * The server decides with the same rules in target_resolver.go. Fallen ones in a row still use up one of its targets.
+ */
+export function areaOf({ target, area = 0, targets = 1 }: Skill, actor: Fighter, place: number, all: readonly Standing[], guest: boolean): readonly number[] {
+  const wanted = all.filter((one) => mayAim(target, actor, { ...one, alive: true }, guest));
+  const alive = new Set(wanted.filter((one) => one.alive).map(({ about }) => about.place));
+  const there = new Set(wanted.map(({ about }) => about.place));
+  const y = ROWS.findIndex((row) => row.some((one) => one === place));
+  const x = ROWS[y]?.findIndex((one) => one === place) ?? NOBODY;
+  const at = (column: number, row = y): number => ROWS[row]?.[column] ?? NOBODY;
+  const behind = at(x, y % 2 === 0 ? y + 1 : y - 1);
+  const shapes: Readonly<Record<number, readonly number[]>> = {
+    [Area.pair]: [behind, place],
+    [Area.row]: [place, ...[1, 2, 3, 4].flatMap((far) => [at(x - far), at(x + far)])],
+    [Area.cross]: [behind, at(x - 1), at(x + 1), place],
+    [Area.any]: [...[...alive].filter((one) => one !== place).sort((one, two) => one - two).slice(0, Math.max(0, targets - 1)), place],
+  };
+  return shapes[area]?.filter((one) => there.has(one)).slice(0, Math.max(1, targets)).filter((one) => alive.has(one)) ?? [place];
+}
 /** Whom the automatic player strikes: from the back row only one who is not covered, otherwise any living enemy. */
 export function anyEnemy(all: readonly Standing[], guest: boolean, from: number, close = true, random: () => number = Math.random): number {
   const enemies = all.filter(({ about, alive }) => alive && !isOurs(about.place, guest));

@@ -207,6 +207,7 @@ function packMap(row: Row, again: boolean): "made" | "kept" | "missing" {
 }
 const listed = (words: string | undefined): readonly number[] => (words ?? "").split("|").filter(Boolean).map(Number);
 const clean = (words: string | undefined): string => plain((words ?? "").replace(/\\?\\r/g, "\n")).replace(/\s*\n\s*/g, "\n");
+const ANY_AREA = 4;
 const COSTUME = "21";
 /** What the clothes of the costume place look like on a man and on a woman. */
 const costumes = (): readonly string[] => rowsOf("TBL_EQUIPT_TEMPLATE").filter(({ position }) => position === COSTUME).flatMap(({ resCode, resCodeMale, resCodeFemale }) => [resCode ?? "", resCodeMale ?? "", resCodeFemale ?? ""]).filter((code) => Number(code) > 0);
@@ -219,7 +220,9 @@ function packPortraits(): readonly string[] {
 function packWords(): readonly string[] {
   packSkillBook();
   const shown = (row: Row): string => { const path = pathOf(row.iconCode ?? ""); return path && fileOf(`icon/${path}`) ? path : ""; };
-  const skills = rowsOf("TBL_SKILL").map((row) => [row.id!, [row.name!, shown(row), Number(row.kind), Number(row.targetType), Number(row.useMp), Number(row.useSp) || 0, Number(row.type)]] as const);
+  /** The table leaves the area out for some skills of divine beasts. The server has the list. */
+  const many = new Set([...readFileSync(join(ROOT, "internal/application/combat/pet_areas.go"), "utf8").matchAll(/"(SKILL\d+)":\s*true/g)].map(([, code]) => code!));
+  const skills = rowsOf("TBL_SKILL").map((row) => [row.id!, [row.name!, shown(row), Number(row.kind), Number(row.targetType), Number(row.useMp), Number(row.useSp) || 0, Number(row.type), many.has(row.codeName ?? "") && Number(row.areaAttack) <= 0 ? ANY_AREA : Math.max(0, Number(row.areaAttack) || 0), Math.max(1, Number(row.targetNum) || 1)]] as const);
   const states = rowsOf("TBL_BUFF").map((row) => [row.id!, [row.name!, shown(row)]] as const);
   /** Of skills with the same name the first one counts, because a fight tells only the name. */
   const kinds = new Map(rowsOf("TBL_SKILL").toSorted((one, two) => Number(two.id) - Number(one.id)).map((row) => [plainName(row.name ?? ""), kindOf({ name: row.name ?? "", type: Number(row.type), element: Number(row.element), target: Number(row.targetType) })] as const));

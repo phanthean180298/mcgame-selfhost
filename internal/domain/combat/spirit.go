@@ -4,7 +4,11 @@
 // written nowhere: SpiritPerRound and SpiritPerBlow are our own numbers.
 package combat
 
-import "mcgame-server/internal/domain/skill"
+import (
+	"maps"
+
+	"mcgame-server/internal/domain/skill"
+)
 
 const (
 	SpiritAtStart  = 80
@@ -55,7 +59,9 @@ func (tp *TurnProcessor) castSkill(actor *Participant, cmd *BattleCommand) []*Ba
 	}
 	for _, action := range actions {
 		if action.ActorID == actor.ID {
-			action.SourceState = map[string]interface{}{stateUseSP: actor.CurrentSP}
+			told := map[string]interface{}{stateUseSP: actor.CurrentSP}
+			maps.Copy(told, action.SourceState)
+			action.SourceState = told
 			break
 		}
 	}

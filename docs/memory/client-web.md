@@ -542,6 +542,12 @@ Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đ
 - Bản gốc dùng file `_NEW` cho mọi hình trong trận. 11 quái (`REDRAWN_BY_THE_ORIGINAL` trong `pack.ts`) có nét vẽ hoặc chỗ đặt khác thì lấy file `_NEW`. Nhiều file `_NEW` khác thiếu hẳn vài động tác, nên giữ file cũ.
 - Động tác không có hình nào thì nhân vật giữ thế đứng, không biến mất (`isDrawn`).
 
+## Chọn mục tiêu và né đòn (29/12/2026)
+
+- Rê chuột khi đang ra lệnh: viền xanh quanh mọi người chiêu sẽ trúng, viền đỏ quanh người không chọn được, như `mouseOverHandler` của `BattleCreatureView.as`. `areaOf` trong `game/battle.ts` tính vùng (cặp trước sau, hàng ngang, chữ thập, ngẫu nhiên) và phải luôn bằng `target_resolver.go` của máy chủ. Vùng và số mục tiêu nằm ở cột 8 và 9 của `data/skills.json` (`pnpm pictures words`).
+- Vùng "ngẫu nhiên" gồm người được chọn và những người còn sống đầu tiên theo số chỗ đứng, như `battleGetRandom`. Trước 29/12 máy chủ xếp người được chọn cuối danh sách rồi cắt bớt, nên chiêu có thể bỏ qua đúng người được chọn.
+- Chiêu chỉ gây trạng thái (Mê Tâm) mà trạng thái không ăn thì máy chủ gửi `noBlow` ở `sSObj`; không có nó client tưởng là đánh hụt và cho mục tiêu né.
+
 ## Costumes on the figure (29 Dec 2026)
 
 - A player's look is `dressResCode` when it is above 0, else `resCode` (`someone` in `game/session.ts`), as in the original. Costumes and changed figures are not dyed; `dye` keeps the colour for the class figure (`dyeOn`).

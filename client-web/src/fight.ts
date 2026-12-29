@@ -18,7 +18,7 @@ import type { Owned } from "./game/items.ts";
 import { idOf, isFighting, skillPlaces, whyNotFight, type Pet } from "./game/pets.ts";
 import type { Arena } from "./world/arena.ts";
 import type { Scene } from "./world/scene.ts";
-import { Action, anyEnemy, dict, goalsOf, isOurs, lackFor, lowerLevel, NOBODY, reaches, type Deed, type Fighter, type Opening, type Order, type Script, type Skill, type Standing } from "./game/battle.ts";
+import { Action, anyEnemy, areaOf, dict, goalsOf, isOurs, lackFor, lowerLevel, NOBODY, reaches, type Deed, type Fighter, type Opening, type Order, type Script, type Skill, type Standing } from "./game/battle.ts";
 import type { FightEvents, Learned, Session } from "./game/session.ts";
 
 /** The player has 25 seconds, as in the original; the server itself waits for 30. */
@@ -29,7 +29,7 @@ const ORDER_PAUSE = 1150;
 const MOST_THROWS = 12;
 const FOR_SELF = new Set([1, 2, 3]);
 const USABLE = 1;
-type SkillRow = readonly [name: string, icon: string, kind: number, target: number, mp: number, sp: number, type?: number];
+type SkillRow = readonly [name: string, icon: string, kind: number, target: number, mp: number, sp: number, type?: number, area?: number, targets?: number];
 type StateRow = readonly [name: string, icon: string];
 interface Words { readonly skills: Readonly<Record<string, SkillRow>>; readonly states: Readonly<Record<string, StateRow>>; readonly effects: SkillKinds }
 const NO_WORDS: Words = { skills: {}, states: {}, effects: {} };
@@ -112,6 +112,7 @@ export class Fight implements FightEvents {
     });
     const arena = this.scene.openArena({ ...opening, fighters }, (id) => this.stateIcon(id), this.words.effects);
     arena.onPick = (place) => this.pick(place);
+    arena.reachOf = (place) => this.reachOf(place);
     this.arena = arena;
     this.ui.classList.add("in-fight");
     this.bar = new BattleBar(this.ui, { command: (name) => this.command(name), auto: (on) => this.setAuto(on), report: () => this.report() });
@@ -180,7 +181,7 @@ export class Fight implements FightEvents {
     const learned: readonly Learned[] = row === "hero" ? this.session.learned : pet ? skillPlaces(pet).filter((one) => one > 0).map((one) => ({ id: one, level: 1 })) : this.session.petLearned;
     return learned.flatMap(({ id, level }) => {
       const row = this.words.skills[id];
-      return row && row[2] === USABLE ? [{ id, level, name: row[0], icon: row[1] ? `/art/icons/${row[1]}` : "", target: row[3], mp: row[4], sp: row[5], close: row[6] === CLOSE }] : [];
+      return row && row[2] === USABLE ? [{ id, level, name: row[0], icon: row[1] ? `/art/icons/${row[1]}` : "", target: row[3], mp: row[4], sp: row[5], close: row[6] === CLOSE, area: row[7] ?? 0, targets: row[8] ?? 1 }] : [];
     });
   }
 
@@ -332,6 +333,16 @@ export class Fight implements FightEvents {
     this.orders = [...this.orders, { tid: NOBODY, action: Action.pet, id: pet, level: NOBODY }, ...(this.mine("pet") ? [STAY] : [])];
     this.send();
   }
+  /** Whom the order now being given would reach from this place. Nobody when it cannot be aimed there, nothing when no order is asked for. */
+  private reachOf(place: number): readonly number[] | undefined {
+    const { actor, aiming, all, guest } = this;
+    const other = all.find((one) => one.about.place === place);
+    if (!actor || !other || this.auto) return undefined;
+    if (aiming?.kind === "skill") return goalsOf(aiming.skill, actor, all, guest).includes(place) ? areaOf(aiming.skill, actor, place, all, guest) : [];
+    if (aiming?.kind === "item") return aiming.goals.includes(place) ? [place] : [];
+    const isFoe = other.alive && !isOurs(place, guest);
+    return isFoe && (aiming || reaches(actor.place, place, all)) ? [place] : [];
+  }
   private pick(place: number): void {
     const { actor, aiming } = this;
     const other = this.all.find(({ about }) => about.place === place);
@@ -416,6 +427,7 @@ export class Fight implements FightEvents {
     if (!actor) return;
     this.orders = [...this.orders, order];
     this.actor = undefined;
+    this.arena?.lookAway();
     const pet = actor.kind === "hero" && order.action !== Action.escape ? this.mine("pet") : undefined;
     if (pet) return this.ask(pet.about);
     this.send();
