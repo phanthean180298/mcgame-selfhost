@@ -10,4 +10,7 @@
 .room-news { font-size: 12px; line-height: 16px; }
 .room-news p { margin: 0 0 4px; }
 .in-fight > .rooms, .in-fight > .duel-room { visibility: hidden; }
-.quit-watch { position: absolute; right: 60px; bottom: 60px; z-index: 5; }
+/* The box of the original to leave a fight of others or a film. */
+.quit-watch { --d: 1px; position: absolute; top: calc(64px + env(safe-area-inset-top)); right: 10px; z-index: 5; width: 127px; height: 62px; border: 1px solid #b7babc; border-radius: 5px; background: rgb(255 255 255 / .3); color: #fff; font-size: 12px; text-align: center; }
+.quit-watch > b { text-shadow: 0 0 2px #000, 0 0 2px #000; }
+.quit-watch > .btn { min-height: 0; padding: 0; font-size: 12px; font-weight: 400; }

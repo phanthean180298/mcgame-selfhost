@@ -30,7 +30,7 @@ const teamFrom = (value: Value | undefined): Team => { const all = dict(value); 
 /** This window numbers the places 1 to 5 from the left. */
 export const confOf = (team: Team): Record<string, Value> => Object.fromEntries(PLACES.flatMap((place, index) => {
   const one = teamFor(team)[place];
-  return one ? [[String(index + 1), { ...dict(one), pos: index + 1, cmdList: [] }]] : [];
+  return one ? [[String(index + 1), { ...dict(one), pos: index + 1 }]] : [];
 }));
 
 export function towerOf(papers: Value | undefined, carved: Value | undefined): Tower {

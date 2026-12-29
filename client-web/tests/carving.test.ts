@@ -12,5 +12,5 @@ describe("the carving tower", () => {
   it("asks 10, 20, then 50 for a try", () => expect([0, 1, 2, 7].map((buys) => priceOfTry({ ...answer, buys }))).toEqual([10, 20, 50, 50]));
   it("shows three floors, fewer at the top", () => expect([0, 1, 20, 149, 150].map(floorsAt)).toEqual([[1, 2, 3], [1, 2, 3], [20, 21, 22], [149, 150], [150]]));
   it("changes the medal of the master after 20 and 40 ranks", () => expect([0, 1, 20, 21, 40, 41, 48].map(medalOf)).toEqual([0, 1, 1, 2, 2, 3, 3]));
-  it("sends the team with places 1 to 5", () => { expect([...answer.team]).toEqual([[6, 9]]); expect(confOf(answer.team)).toEqual({ 2: { pid: 9, pos: 2, cmdList: [] } }); });
+  it("sends the team with places 1 to 5", () => { expect([...answer.team].map(([place, { pet }]) => [place, pet])).toEqual([[6, 9]]); expect(confOf(answer.team)).toEqual({ 2: { pid: 9, pos: 2, cmdList: [] } }); });
 });

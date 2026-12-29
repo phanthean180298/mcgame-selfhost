@@ -10,11 +10,21 @@ test("opens as many places as the level allows", () => {
 });
 test("keeps a team as the server does, each kind of pet once", () => {
   const team = teamOf({ 5: { pid: 7 }, 6: { pid: 0 } });
-  expect([...team]).toEqual([[5, 7]]);
-  expect(teamFor(team)).toEqual({ 5: { pid: 7, pos: 5 } });
+  expect([...team].map(([place, { pet }]) => [place, pet])).toEqual([[5, 7]]);
+  expect(teamFor(team)).toEqual({ 5: { pid: 7, pos: 5, cmdList: [] } });
   const [one, same, other] = [{ id: 7, creatureData: { id: 3 } }, { id: 8, creatureData: { id: 3 } }, { id: 9, creatureData: { id: 4 } }] as unknown as Pet[];
   const pets = new Map([[7, one!], [8, same!], [9, other!]]);
   expect([clashes(team, pets, 6, same!), clashes(team, pets, 6, other!), clashes(team, pets, 5, same!)]).toEqual([true, false, false]);
+});
+test("shows an own fight again only when that is wanted", () => {
+  const [heard, sent] = [new Map<string, (...parts: Value[]) => void>(), [] as Value[][]];
+  const arena = new PetArena({ me: "1", listen: (call: string, act: (...parts: Value[]) => void) => heard.set(call, act), sendOnly: (...parts: Value[]) => sent.push(parts) } as unknown as Session);
+  const fought = heard.get("onPetArenaFight")!;
+  fought({ guest: false, bid: 11, result: 1 });
+  arena.isShown = true;
+  fought({ guest: true, bid: 12, result: 1 });
+  fought({ guest: false, bid: 13, result: 1 });
+  expect(sent).toEqual([["replayPetFight", 13]]);
 });
 test("asks the prices of the original", () => {
   expect([priceOfFight(20), priceOfFight(21), priceOfWait(600), priceOfWait(1)]).toEqual([5, 10, 20, 1]);

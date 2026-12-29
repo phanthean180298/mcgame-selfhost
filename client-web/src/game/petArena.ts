@@ -1,6 +1,7 @@
 /** The pet arena: teams of the same group ranked against each other. The server ranks from nought, windows from one. */
 import type { Value } from "../net/channel.ts";
 import { dict, listOf, type Dict } from "./battle.ts";
+import { listFor, NO_ORDERS, ordersOf, type Orders } from "./petOrders.ts";
 import { idOf, looksOf, type Pet } from "./pets.ts";
 import type { Session } from "./session.ts";
 
@@ -31,12 +32,18 @@ export const placesAt = (level: number): readonly Place[] => { const open = Math
 const GROUPS_FROM = [75, 95, 115, 135, 155];
 /** The group of a level, from nought. */
 export const groupAt = (level: number): number => GROUPS_FROM.filter((least) => level >= least).length;
-export type Team = ReadonlyMap<Place, number>;
-export const teamOf = (value: Value | undefined): Team => { const all = dict(value); return new Map(PLACES.map((place) => [place, Number(dict(all[place]).pid) || 0] as const).filter(([, pet]) => pet > 0)); };
-export const teamFor = (team: Team): Record<string, Value> => Object.fromEntries([...team].map(([place, pid]) => [String(place), { pid, pos: place }]));
+/** A pet of a team and what it does by itself. Without orders it acts by chance. */
+export interface Member { readonly pet: number; readonly orders: Orders }
+export type Team = ReadonlyMap<Place, Member>;
+export const memberOf = (pet: Pet): Member => ({ pet: idOf(pet), orders: NO_ORDERS });
+export const teamOf = (value: Value | undefined): Team => {
+  const all = dict(value);
+  return new Map(PLACES.map((place) => { const { pid, cmdList } = dict(all[place]); return [place, { pet: Number(pid) || 0, orders: ordersOf(cmdList) }] as const; }).filter(([, { pet }]) => pet > 0));
+};
+export const teamFor = (team: Team): Record<string, Value> => Object.fromEntries([...team].map(([place, { pet, orders }]) => [String(place), { pid: pet, pos: place, cmdList: listFor(orders) }]));
 /** A kind of pet stands in a team only once. */
 export const clashes = (team: Team, pets: ReadonlyMap<number, Pet>, place: Place, pet: Pet): boolean =>
-  [...team].some(([other, id]) => other !== place && (id === idOf(pet) || looksOf(pets.get(id) ?? {}).id === looksOf(pet).id));
+  [...team].some(([other, { pet: id }]) => other !== place && (id === idOf(pet) || looksOf(pets.get(id) ?? {}).id === looksOf(pet).id));
 
 function reportOf(value: Value | undefined): Report {
   const { guest, result, roll, rank, pnt, h_cid: hostId, h_name: host, g_cid: guestId, g_name: other } = dict(value);
@@ -50,6 +57,8 @@ export class PetArena {
   hasEntered = false;
   rivals: readonly Rival[] = [];
   log: readonly Report[] = [];
+  /** On when an own fight is shown right after it, as the box in the window says. Forgotten when the game is left, as in the original. */
+  isShown = false;
   readonly changed = new Set<() => void>();
   constructor(private readonly session: Session) {
     session.listen("onGetEnemies", (all) => { this.keep(all); this.draw(); });
@@ -59,6 +68,7 @@ export class PetArena {
       if (!news.guest) this.own = { ...this.own, today: Number(news.today ?? this.own.today), combo: Number(news.maxCombo ?? this.own.combo), readyAt: this.readyAt(news.cd ?? this.own.readyAt) };
       if (news.enemy) this.keep(news.enemy);
       this.draw();
+      if (this.isShown && !news.guest && news.bid) session.sendOnly("replayPetFight", news.bid);
     });
     session.listen("addArenaNum", (value) => { this.own = { ...this.own, most: Number(dict(value).max ?? this.own.most) }; this.draw(); });
   }

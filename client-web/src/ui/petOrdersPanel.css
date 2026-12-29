@@ -1,0 +1,10 @@
+/* The orders of a pet. Every size is a dot of the original (original.ts). */
+.order-skill { cursor: pointer; }
+.order-skill[aria-current="true"] { box-shadow: 0 0 6px 2px #0ff; }
+.order-skill .aim { font-size: 10px; line-height: 12px; }
+.pet-orders .pager button { flex: none; width: 13px; height: 16px; background-image: url("./original/farmprev.webp"); }
+.pet-orders .pager button:last-child { background-image: url("./original/farmnext.webp"); }
+.pet-orders .pager button:disabled { opacity: .5; }
+.pet-orders .round { position: absolute; inset: 0; display: grid; place-content: center; color: #fff; font-size: 14px; }
+.pet-orders .round-note { font-size: 10px; line-height: 13px; }
+.pet-orders :is(.tick, select):disabled { opacity: .6; }

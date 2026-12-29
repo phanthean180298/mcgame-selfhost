@@ -1,7 +1,7 @@
 /** "Thiết lập pet" in the places of the original (PetFightConf): which pets stand for their owner in the arena, or watch over the farm. */
 import "./petTeamPanel.css";
 import { numberOf } from "../game/hero.ts";
-import { clashes, PLACES, type Place, type Team } from "../game/petArena.ts";
+import { clashes, memberOf, PLACES, type Place, type Team } from "../game/petArena.ts";
 import { isLocked } from "../game/petTraining.ts";
 import { idOf, looksOf, type Pet } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
@@ -11,6 +11,7 @@ import { line, press, told, type Spot } from "./exact.ts";
 import { slot } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, pager, showWindow } from "./original.ts";
+import { PetOrdersPanel } from "./petOrdersPanel.ts";
 import { petItem } from "./petPick.ts";
 import { petTip } from "./tips.ts";
 
@@ -30,7 +31,8 @@ export class PetTeamPanel {
   private page = 0;
   private readonly body = make("div");
   private readonly turner = pager((step) => { this.page += step; this.draw(); });
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {}
+  private readonly orders: PetOrdersPanel;
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) { this.orders = new PetOrdersPanel(ui, tell); }
 
   open(work: TeamWork): void {
     this.close();
@@ -42,9 +44,10 @@ export class PetTeamPanel {
     this.box.classList.add("team");
     this.draw();
     showWindow(this.ui, this.box);
-    void attempt(this.session, this.tell, work.load().then((team) => { if (this.work === work) { this.team = new Map([...team].filter(([place, id]) => work.open.includes(place) && this.session.pets.has(id))); this.draw(); } }), "Chưa tải được đội pet.");
+    void attempt(this.session, this.tell, work.load().then((team) => { if (this.work === work) { this.team = new Map([...team].filter(([place, { pet }]) => work.open.includes(place) && this.session.pets.has(pet))); this.draw(); } }), "Chưa tải được đội pet.");
   }
   private close(): void {
+    this.orders.close();
     dropWindow(this.box);
     [this.box, this.work] = [undefined, undefined];
   }
@@ -57,8 +60,14 @@ export class PetTeamPanel {
     const place = this.work!.open.find((one) => !this.team.has(one));
     if (place === undefined) return this.tell("Đội đã đủ pet. Nhấn vào một pet trong đội để bỏ ra.");
     if (clashes(this.team, this.session.pets, place, pet)) return this.tell("Pet lặp lại");
-    this.team = new Map([...this.team, [place, idOf(pet)]]);
+    this.team = new Map([...this.team, [place, memberOf(pet)]]);
     this.draw();
+  }
+  private setOrders(place: Place): void {
+    const member = this.team.get(place);
+    const pet = member && this.session.pets.get(member.pet);
+    if (!member || !pet) return this.tell("Hãy đặt vào pet cần xuất trận");
+    this.orders.open(pet, member.orders, (orders) => { if (this.team.get(place)?.pet === member.pet) this.team = new Map([...this.team, [place, { ...member, orders }]]); });
   }
   private draw(): void {
     const { work } = this;
@@ -68,7 +77,7 @@ export class PetTeamPanel {
     this.page = Math.min(Math.max(0, this.page), pages - 1);
     this.turner.show(this.page, pages);
     const show = (pet: Pet, done: () => void): HTMLElement => hint(slot(petItem(pet), done), () => petTip(pet));
-    const chosen = new Set(this.team.values());
+    const chosen = new Set([...this.team.values()].map(({ pet }) => pet));
     const listed = Array.from({ length: ON_PAGE }, (_, index) => {
       const pet = all[this.page * ON_PAGE + index];
       const place = at(make("div", pet && chosen.has(idOf(pet)) ? "in-team" : "", pet ? show(pet, () => this.put(pet)) : slot(undefined)), 24 + (index % IN_ROW) * STEP, 74 + Math.floor(index / IN_ROW) * STEP);
@@ -76,9 +85,9 @@ export class PetTeamPanel {
     });
     const placed = PLACES.flatMap((place, index) => {
       if (!work.open.includes(place)) return [];
-      const pet = this.session.pets.get(this.team.get(place) ?? 0);
+      const pet = this.session.pets.get(this.team.get(place)?.pet ?? 0);
       const left = FIRST_PLACE + index * PLACE_STEP;
-      const skills = press("Thiết lập kỹ năng", [left - 12, 258, 60, 20], "plain", () => this.tell(!pet ? "Hãy đặt vào pet cần xuất trận" : "Pet tự chọn kỹ năng khi thi đấu. Phần thiết lập kỹ năng chưa có trong bản mới."), 11);
+      const skills = press("Thiết lập kỹ năng", [left - 12, 258, 60, 20], "plain", () => this.setOrders(place), 11);
       return [at(make("div", "", pet ? show(pet, () => { this.team = new Map([...this.team].filter(([one]) => one !== place)); this.draw(); }) : slot(undefined)), left, 220), skills];
     });
     const save = press(work.yes, [300, 315, 90, 22], "plain", () => {

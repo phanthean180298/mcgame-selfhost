@@ -4,7 +4,7 @@ import { askRevive, BattleBar, type Command, type Plain, type Side } from "./ui/
 import { button } from "./ui/frame.ts";
 import { every, later } from "./clock.ts";
 import { potions } from "./ui/data.ts";
-import { wordsOf } from "./ui/dom.ts";
+import { at, make, wordsOf } from "./ui/dom.ts";
 import { see } from "./ui/itemView.ts";
 import type { FightWindows } from "./ui/forFight.ts";
 import { portraitOf } from "./world/look.ts";
@@ -27,6 +27,9 @@ const THINKING = 25;
 const ORDER_PAUSE = 1150;
 /** After this many tries the fight is simply won, well before its last round. */
 const MOST_THROWS = 12;
+/** What the server is told when a fight of others, or a film of an old one, is left. */
+const [QUIT, FILM_END] = ["quitWatch", "battleReplayEnd"] as const;
+type Leaving = typeof QUIT | typeof FILM_END;
 const FOR_SELF = new Set([1, 2, 3]);
 const USABLE = 1;
 type SkillRow = readonly [name: string, icon: string, kind: number, target: number, mp: number, sp: number, type?: number, area?: number, targets?: number];
@@ -55,7 +58,9 @@ export class Fight implements FightEvents {
   private words = NO_WORDS;
   private arena: Arena | undefined;
   private bar: BattleBar | undefined;
-  private watching: HTMLButtonElement | undefined;
+  /** Set while one only looks on. In a film the own pets fight too, and still nobody asks for orders. */
+  private watching: Leaving | undefined;
+  private leave: HTMLElement | undefined;
   private guest = false;
   private hasFled = false;
   private orders: readonly Order[] = [];
@@ -88,18 +93,22 @@ export class Fight implements FightEvents {
   }
 
   /** A fight of others: nobody here gives orders, and it can be left at any time. */
-  watch(opening: Opening): void {
-    this.start(opening);
+  watch(opening: Opening): void { this.lookOn(opening, QUIT); }
+  /** A fight from before, shown once more (onBattleReplay). */
+  replay(opening: Opening): void { this.lookOn(opening, FILM_END); }
+  private lookOn(opening: Opening, leaving: Leaving): void {
+    this.start(opening, leaving);
     this.bar?.remove();
     this.bar = undefined;
     this.scene.onLook = () => undefined;
-    this.watching = button("Thoát xem chiến đấu", "main", () => { this.session.sendOnly("quitWatch"); this.stop(true); });
-    this.watching.classList.add("quit-watch");
-    this.ui.append(this.watching);
+    const away = button("Thoát", "pay", () => { this.session.sendOnly(leaving); this.stop(true); });
+    this.leave = make("div", "quit-watch", at(make("b", "", "Thoát"), 0, 10, 127, 18), at(away, 42, 34, 45, 20));
+    this.ui.append(this.leave);
   }
   watched(): void { if (this.watching) this.stop(true); }
-  start(opening: Opening): void {
+  start(opening: Opening, leaving?: Leaving): void {
     this.stop();
+    this.watching = leaving;
     this.throws = 0;
     this.hasFled = false;
     this.turns = { hero: 0, pet: 0 };
@@ -148,6 +157,7 @@ export class Fight implements FightEvents {
     this.orders = [];
     this.drinks = [];
     this.arena?.settle();
+    if (this.watching) return;
     const [hero, pet] = [this.mine("hero"), this.mine("pet")];
     if (!hero && !pet) return;
     if (!this.auto) this.countDown(THINKING);
@@ -480,6 +490,7 @@ export class Fight implements FightEvents {
     return !this.watching && heroes.length > 1 && own !== undefined && script.rounds.some((round) => round.some(({ from, act }) => from === own && act === FLED));
   }
   private async finish(arena: Arena): Promise<void> {
+    if (this.watching === FILM_END) this.session.sendOnly(FILM_END);
     if (this.watching) return this.stop(true);
     const hero = this.all.find(({ about }) => about.kind === "hero" && about.id === this.session.me);
     const fallen = hero !== undefined && arena.lifeOf(hero.about.place) <= 0;
@@ -513,8 +524,8 @@ export class Fight implements FightEvents {
     this.bar = undefined;
     if (this.arena) this.scene.closeArena(goOn);
     this.arena = undefined;
-    this.watching?.remove();
-    this.watching = undefined;
+    this.leave?.remove();
+    [this.leave, this.watching] = [undefined, undefined];
     this.ui.classList.remove("in-fight");
   }
   private stateNumber(id: string): number { const number = Number(id); return number > LONG_STATE ? Math.floor(number / 10_000) : number; }

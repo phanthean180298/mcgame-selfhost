@@ -99,7 +99,7 @@ export interface TalkEvents {
   /** The server wants a window the new client does not have yet. */
   missing(name: string): void;
 }
-export interface FightEvents { start(opening: Opening): void; watch(opening: Opening): void; watched(): void; script(script: Script): void }
+export interface FightEvents { start(opening: Opening): void; watch(opening: Opening): void; watched(): void; replay(opening: Opening): void; script(script: Script): void }
 export interface Learned { readonly id: number; readonly level: number }
 interface Line { readonly id: number; readonly clients: number; readonly max: number; readonly status: number; readonly auction: boolean; readonly guild: boolean }
 
@@ -305,6 +305,7 @@ export class Session {
     line.on("onBattleStart", (value) => fights.start(openingOf(value!)));
     line.on("onWatch", (value) => fights.watch(openingOf(value!)));
     line.on("onWatchEnd", () => fights.watched());
+    line.on("onBattleReplay", (value) => fights.replay(openingOf(value!)));
     line.on("onBattlePlayList", (value) => fights.script(scriptOf(value!)));
     line.on("onSkillUpdate", (all) => { this.learned = learnedOf(all); for (const draw of this.skillsChanged) draw(); });
     line.on("updateActivatePetObj", (pet) => { this.petLearned = petSkillsOf(pet); this.pet = Number(dict(pet).id ?? 0); });

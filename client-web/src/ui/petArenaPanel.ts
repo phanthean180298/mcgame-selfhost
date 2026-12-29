@@ -115,8 +115,8 @@ export class PetArenaPanel {
       return { id: String(rival.id), cells: [String(rival.rank), rival.team, rival.owner, rival.rate, String(rival.id) === this.session.me ? "" : go()] };
     }));
     const say = make("div", "scroll arena-log", ...log.map((report) => this.report(report)));
-    const watch = tickBox("Sau khi khiêu chiến…", [530, 55, 140, 22], false, () => undefined, undefined, "#1deefb");
-    Object.assign(watch, { disabled: true, title: `${WATCH}. Chưa xem lại được trận: máy chủ chỉ giữ kết quả.` });
+    const watch = tickBox("Sau khi khiêu chiến…", [530, 55, 140, 22], this.arena.isShown, () => { this.arena.isShown = !this.arena.isShown; this.draw(); }, undefined, "#1deefb");
+    watch.title = WATCH;
     this.body.replaceChildren(
       line(`Hạng h.tại của bạn:${hasEntered ? own.rank : "Chưa báo danh"}`, [30, 47, 173, 22], { size: 14, color: "#fa5b05" }), press("Xem bảng xếp hạng", [205, 46, 70, 23], "plain", () => void this.showRanks()),
       line("Số lần khiêu chiến:", [30, 76, 113, 18]), line(`${own.today}/${own.most}`, [145, 76, 52, 18]), press("Tăng thêm:", [205, 74, 70, 23], "plain", () => this.buyFight()),
