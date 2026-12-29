@@ -1,115 +1,89 @@
-/** The skill places of a pet: open one with gold, read a book into an empty one, or clear one. */
-import { isPetBook, openingCost, whyNotRead } from "../game/petCare.ts";
+/** The skill places of a pet, as in the original: the box of a skill shows under the mouse, and small buttons beside it open a place, raise a skill or clear it. Books are read in the training window. */
+import { ERASER, openingCost, raising } from "../game/petCare.ts";
 import { CLOSED, idOf, skillPlaces, type Pet } from "../game/pets.ts";
 import { lying, Places } from "../game/items.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
-import { askIn, attempt, secondPassword } from "./ask.ts";
-import { number, skillRow, type SkillRow } from "./data.ts";
+import { askBox, askPassword, attempt } from "./ask.ts";
+import { itemRow, number, skillFacts, skillRow, type SkillRow } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
-import { button } from "./frame.ts";
+import { button, type ButtonKind } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { skillTip } from "./tips.ts";
 import { at } from "./original.ts";
-import type { Explain } from "./petGear.ts";
-import { explain, see } from "./itemView.ts";
-import { twice } from "./twice.ts";
 
 /** The original shows five places at a time, each 42 dots high. */
 const [ON_PAGE, STEP] = [5, 42];
 const PAGES = ["Kỹ năng 1", "Kỹ năng 2", "Kỹ năng 3"];
+const SECOND = "Mã bảo vệ (Mặc định: 123456)";
+const HIGHEST = "Kỹ năng này đã đạt cấp cao nhất!";
 
 export class PetSkills {
   readonly box = make("div", "pet-learning");
-  private place = 0;
   private shown = 0;
   private page = 0;
   private turn = 0;
   private pet: Pet = {};
-  constructor(private readonly session: Session, private readonly explain: Explain, private readonly choose: () => void, private readonly tell: (words: string) => void) {}
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {}
 
-  forget(): void { this.place = 0; this.draw(this.pet); }
-  /** Goes to the first empty place, for reading a book. */
-  read(): void {
-    const empty = skillPlaces(this.pet).indexOf(0);
-    if (empty < 0) return this.tell("Pet không còn ô kỹ năng trống. Hãy mở thêm ô hoặc xóa một chiêu.");
-    this.page = Math.floor(empty / ON_PAGE);
-    this.press(empty + 1);
-  }
-  private press(place: number): void {
-    this.place = this.place === place ? 0 : place;
-    if (this.place) this.choose(); else this.explain(undefined);
-    this.draw(this.pet);
-  }
   draw(pet: Pet): void {
-    if (idOf(pet) !== this.shown) [this.shown, this.place, this.page] = [idOf(pet), 0, 0];
+    if (idOf(pet) !== this.shown) [this.shown, this.page] = [idOf(pet), 0];
     this.pet = pet;
-    this.fill(pet).catch((error: unknown) => this.tell(wordsOf(error)));
+    this.fill(pet).catch(this.failed);
   }
+  private readonly failed = (error: unknown): void => this.tell(wordsOf(error));
+  private run(asked: Promise<unknown>, words: string): void { void attempt(this.session, this.tell, asked, words); }
+
   private async fill(pet: Pet): Promise<void> {
     const turn = ++this.turn;
-    const places = skillPlaces(pet);
-    const [rows, about] = await Promise.all([Promise.all(places.map((id) => (id > 0 ? skillRow(id) : undefined))), this.about(pet, places)]);
+    const first = this.page * ON_PAGE;
+    const places = skillPlaces(pet).slice(first, first + ON_PAGE);
+    const rows = await Promise.all(places.map((id) => (id > 0 ? skillRow(id) : undefined)));
     if (turn !== this.turn) return;
     const heads = make("div", "tabs side", ...PAGES.map((name, index) => {
       const head = make("button", "", String(index + 1));
-      Object.assign(head, { type: "button", title: name, ariaLabel: name, ariaPressed: String(index === this.page) });
+      Object.assign(head, { type: "button", title: name, ariaLabel: name });
       head.ariaSelected = String(index === this.page);
       head.addEventListener("click", () => { this.page = index; this.draw(this.pet); });
       return head;
     }));
-    const first = this.page * ON_PAGE;
-    const lines = places.slice(first, first + ON_PAGE).flatMap((id, row) => this.line(first + row + 1, id, rows[first + row], row));
-    this.box.replaceChildren(at(heads, 1, 3), ...lines);
-    if (this.place) this.explain(make("div", "choices-of", ...about), this.box.querySelector(`[data-place="${this.place}"]`));
+    this.box.replaceChildren(at(heads, 1, 3), ...places.flatMap((id, index) => this.line(pet, first + index + 1, id, rows[index], index)));
   }
-  private line(place: number, id: number, row: SkillRow | undefined, index: number): readonly HTMLElement[] {
-    const [name, icon] = row ?? [id > 0 ? `Chiêu ${id}` : id === CLOSED ? "Chưa mở" : "", ""];
-    const press = make("button", id > 0 ? "plate" : "plate empty", ...(icon ? [Object.assign(make("img"), { src: `/art/icons/${icon}`, alt: "", width: 32, height: 32 })] : [make("i", "slot")]), name);
-    press.type = "button";
-    press.ariaPressed = String(this.place === place);
-    if (id === 0) press.ariaLabel = `Ô ${place} trống, bấm để học chiêu`;
-    press.dataset.place = String(place);
-    if (id > 0) hint(press, () => skillTip(id, true));
-    press.addEventListener("click", () => this.press(place));
-    const small = (words: string, y: number): HTMLElement => { const deed = button(words, "plain", () => { if (this.place !== place) this.press(place); }); deed.classList.add("small"); return at(deed, 183, y, 41, 19); };
-    const deeds = id > 0 ? [small("Xóa", 12 + index * STEP)] : id === CLOSED ? [small("Mở", 12 + index * STEP)] : [];
-    return [at(press, 28, 2 + index * STEP, 152, 40), ...deeds];
+  private line(pet: Pet, place: number, id: number, row: SkillRow | undefined, index: number): readonly HTMLElement[] {
+    const [name, icon] = row ?? [id > 0 ? `Chiêu ${id}` : "", ""];
+    const plate = make("div", id > 0 ? "plate" : "plate empty", ...(icon ? [Object.assign(make("img"), { src: `/art/icons/${icon}`, alt: "", width: 32, height: 32 })] : [make("i", "slot")]), name);
+    if (id > 0) { plate.tabIndex = 0; hint(plate, () => skillTip(id, true)); }
+    const small = (words: string, kind: ButtonKind, y: number, press: () => void): HTMLElement => {
+      const deed = button(words, kind, press);
+      deed.classList.add("small");
+      return at(deed, 183, y + index * STEP, 41, 19);
+    };
+    const deeds = id > 0 ? [small("Xóa", "pay", 3, () => void this.clear(pet, place, name).catch(this.failed)), small("Nâng", "plain", 23, () => void this.raise(pet, place, id, name).catch(this.failed))]
+      : id === CLOSED && openingCost(pet, place) ? [small("Mở", "main", 12, () => this.open(pet, place))] : [];
+    return [at(plate, 28, 2 + index * STEP, 152, 40), ...deeds];
   }
-  private async about(pet: Pet, places: readonly number[]): Promise<readonly HTMLElement[]> {
-    const { place } = this;
-    const id = places[place - 1];
-    if (id === undefined) return [];
-    if (id > 0) return [await this.learned(pet, place, id)];
-    return id === CLOSED ? [this.closed(pet, place)] : this.books(pet);
+
+  private open(pet: Pet, place: number): void {
+    const cost = openingCost(pet, place)!;
+    const { self } = this.session;
+    if (numberOf(self, "goldBind") + numberOf(self, "gold") < cost) return this.tell(`Mở ô kỹ năng này cần ${number.format(cost)} vàng hoặc kim phiếu!`);
+    askBox(this.ui, "Mở ô kỹ năng", `Xác nhận trả ${number.format(cost)} vàng để mở ô kỹ năng này?`, "Đồng ý", () => this.run(this.session.openPetSkill(idOf(pet), place), "Chưa mở được ô này. Hãy xem lại K.phiếu và vàng."));
   }
-  private async learned(pet: Pet, place: number, id: number): Promise<HTMLElement> {
-    const about = await skillTip(id, true);
-    const clear = button("Xóa chiêu", "plain", () => {
-      const word = secondPassword();
-      askIn(box, "Xóa", [make("p", "", "Xóa hẳn chiêu này? Cần 1 Thuốc Tẩy Kỹ Năng Pet và mật khẩu cấp 2."), word], () => this.draw(this.pet),
-        () => void attempt(this.session, this.tell, this.session.clearPetSkill(idOf(pet), place, word.value), "Chưa xóa được chiêu này."));
-    });
-    const bound = numberOf(pet, "binded") > 0;
-    /** The words of the original stand first, with the numbers of the lasting effect. */
-    const box = make("section", "well about-item", ...(about ? about.children : [make("h3", "", `Chiêu ${id}`)]), make("div", "row", bound ? clear : make("p", "soft", "Khóa pet rồi mới xóa được chiêu.")));
-    return box;
-  }
-  private closed(pet: Pet, place: number): HTMLElement {
-    const cost = openingCost(pet, place);
-    if (!cost) return make("p", "soft", "Ô này không mở được.");
-    const [ticket, coin] = [numberOf(this.session.self, "goldBind"), numberOf(this.session.self, "gold")];
-    return make("section", "well about-item", make("h3", "", "Ô chưa mở"), make("p", "", `Mở ô này tốn ${number.format(cost)} K.phiếu. Không đủ K.phiếu thì trừ vàng.`), make("p", "soft", `Bạn có ${number.format(ticket)} K.phiếu và ${number.format(coin)} vàng.`),
-      make("div", "row", twice("Mở ô", `Trả ${number.format(cost)}?`, () => this.session.openPetSkill(idOf(pet), place), () => this.tell("Chưa mở được ô này. Hãy xem lại K.phiếu và vàng."))));
-  }
-  private async books(pet: Pet): Promise<readonly HTMLElement[]> {
+  private owned(template: number): number {
     const { things } = this.session;
-    const seen = await Promise.all([...lying(things, Places.bag).values(), ...lying(things, Places.pet).values()].filter(({ equipment }) => !equipment).map(see));
-    const books = seen.filter(({ row }) => isPetBook(row));
-    if (books.length === 0) return [make("p", "soft", "Ô trống. Trong túi không có sách kỹ năng pet.")];
-    return books.map((one) => {
-      const reason = whyNotRead(pet, one.row);
-      return explain(one, reason ? make("p", "soft", reason) : twice("Học", "Dùng sách này?", () => this.session.readPetBook(idOf(pet), one.thing.id).then((name) => this.tell(name)), (error) => this.tell(wordsOf(error))));
-    });
+    return [Places.bag, Places.pet].flatMap((range) => [...lying(things, range).values()]).reduce((sum, one) => (!one.equipment && one.template === template ? sum + one.count : sum), 0);
+  }
+  private async nameOf(template: number): Promise<string> { return (await itemRow(false, template))?.[0] ?? `Vật phẩm ${template}`; }
+  private async clear(pet: Pet, place: number, name: string): Promise<void> {
+    if (this.owned(ERASER) < 1) return this.tell(`Xóa kỹ năng pet cần ${await this.nameOf(ERASER)} x1!`);
+    if (numberOf(pet, "binded") <= 0) return this.tell("Khóa pet rồi mới xóa được kỹ năng.");
+    askBox(this.ui, "Xóa kỹ năng", `Xác nhận xóa kỹ năng ${name}?`, "Đồng ý", () => askPassword(this.ui, "Xóa kỹ năng", SECOND, "Đồng ý",
+      (word) => this.run(this.session.clearPetSkill(idOf(pet), place, word), "Chưa xóa được kỹ năng này. Hãy xem lại mật khẩu cấp 2.")));
+  }
+  private async raise(pet: Pet, place: number, id: number, name: string): Promise<void> {
+    const cost = raising(pet, (await skillFacts(id))?.level ?? 0);
+    if (!cost) return this.tell(HIGHEST);
+    if (this.owned(cost.item) < cost.count) return this.tell(`Thăng cấp kỹ năng này cần ${await this.nameOf(cost.item)} x ${cost.count}!`);
+    askBox(this.ui, "Thăng cấp kỹ năng", `Xác nhận thăng cấp kỹ năng ${name}?`, "Đồng ý", () => this.run(this.session.raisePetSkill(idOf(pet), place), "Chưa thăng cấp được kỹ năng này."));
   }
 }

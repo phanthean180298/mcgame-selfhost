@@ -25,7 +25,7 @@
 .original .growth.field { display: grid; grid-template-columns: 38px 34px 1fr; }
 .growth i { color: #ff7a6b; font-style: normal; }
 .growth em { color: #fff; font-style: normal; }
-.pet-learning .plate { display: flex; align-items: center; gap: 7px; padding: 0 5px; color: #fff; font: 700 11.5px/1.15 "Nunito", sans-serif; text-align: left; cursor: pointer; }
+.pet-learning .plate { display: flex; align-items: center; gap: 7px; padding: 0 5px; color: #fff; font: 700 11.5px/1.15 "Nunito", sans-serif; text-align: left; }
 .pet-learning .plate.empty { color: #9cc4cb; }
 .original .pet-learning .tabs.side button { height: 68px; font-size: 13px; }
 .pet-gear .slot span, .worn-at .slot span { display: grid; place-items: center; height: 100%; color: #b7dbe0; font: 700 9px/1.05 "Nunito", sans-serif; }

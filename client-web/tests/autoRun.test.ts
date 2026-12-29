@@ -29,7 +29,8 @@ function world(over: Readonly<Record<string, unknown>> = {}) {
   const session = {
     self: { level: 5, currentHp: 100, finalHp: 100, silver: 0 } as Record<string, number>, pay: { silver: "silver" }, quests: new Map<number, Progress>(), done: new Set<number>(), loops: new Map(), things: new Map(), pets: new Map(), pet: 0,
     loadQuests: () => Promise.resolve(),
-    refill: () => Promise.reject(new Error("Trong túi không có thuốc hồi HP.")),
+    get isDown(): boolean { return session.self.currentHp! <= 0; },
+    healFull: () => { calls.push("heal"); session.self = { ...session.self, currentHp: 100 }; return Promise.resolve(); },
     takeQuest: (id: number) => { calls.push("take"); keep(id, QuestState.taken, 0); return Promise.resolve(); },
     finishQuest: (id: number) => { calls.push("finish"); session.quests.delete(id); session.done.add(id); return Promise.resolve(); },
     boardQuests: () => { calls.push("board"); return Promise.resolve(session.done.has(NOTE) ? [] : [999, NOTE]); },
@@ -69,11 +70,11 @@ test("the player's own step holds the run, and it goes on when asked", async () 
   await vi.advanceTimersByTimeAsync(120_000);
   expect(calls).toContain("finish");
 });
-test("little life and no medicine ends the run", async () => {
+test("little life is filled for free and the run goes on", async () => {
   const { auto, calls } = world({ self: { level: 5, currentHp: 10, finalHp: 100 } });
   auto.start(settings);
-  await vi.advanceTimersByTimeAsync(10_000);
-  expect([auto.state, auto.words, calls]).toEqual(["off", "HP thấp và không còn thuốc, tự động đã dừng.", ["stand"]]);
+  await vi.advanceTimersByTimeAsync(120_000);
+  expect(calls).toEqual(["heal", "take", "fight", "fight", "finish", "stand"]);
 });
 test("a quest the giver refuses is left out after three tries", async () => {
   const take = vi.fn(() => Promise.reject(new Error("Chưa nhận được.")));

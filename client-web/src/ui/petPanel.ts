@@ -4,6 +4,7 @@ import { costOf, numberOf } from "../game/hero.ts";
 import { idOf, inOrder, isFighting, listedPets, looksOf, nameOf, numbersOf, PetState, shownRank, talentsOf, whyNotFight, type Pet } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
 import { GuardPanel } from "./guardPanel.ts";
+import { askBox, askWord, nameInput } from "./ask.ts";
 import { petLevels } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { Figure } from "./figure.ts";
@@ -11,7 +12,7 @@ import { button, tabs } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { petStars } from "./petStars.ts";
 import { petTip } from "./tips.ts";
-import { at, dropWindow, originalWindow, pager, showWindow, tick, tipOf } from "./original.ts";
+import { at, dropWindow, originalWindow, pager, showWindow, tick } from "./original.ts";
 import { PetGear } from "./petGear.ts";
 import { PetSkills } from "./petSkills.ts";
 import { details, fightNumbers, line, nowAndMost, Points, type PointPlaces } from "./points.ts";
@@ -37,7 +38,7 @@ const TALENT_ROWS = [245, 266, 288, 310, 332];
 const SMALL = 19;
 /** What the original does with a pet beside its talents, from top to bottom. */
 const DEEDS = [["Nâng", 11], ["Hợp", 47], ["Tẩy", 82], ["Học", 117], ["Ảo hóa", 153], ["Tiến Hóa", 189]] as const;
-const TRAINING: Readonly<Record<string, TrainPage>> = { "Nâng": "Cường Hóa", "Hợp": "Dung Hợp", "Tẩy": "Tẩy Luyện", "Ảo hóa": "Ảo Hóa" };
+const TRAINING: Readonly<Record<string, TrainPage>> = { "Nâng": "Cường Hóa", "Hợp": "Dung Hợp", "Tẩy": "Tẩy Luyện", "Học": "Kỹ Năng", "Ảo hóa": "Ảo Hóa" };
 /** On an upright phone the list stands above the numbers, so the window is drawn larger. */
 const [WIDE, TALL] = [{ width: 626, height: 488 }, { width: 474, height: 622 }];
 /** Where the name, the field and its width stand for experience, life and loyalty. */
@@ -75,9 +76,8 @@ export class PetPanel {
   private readonly drawThings = (): void => { const pet = this.session.pets.get(this.chosen); if (pet && this.box) { this.gear.draw(pet); this.skills.draw(pet); } };
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly openBag: (partner: HTMLElement | undefined, pet: number) => void, private readonly tell: (words: string) => void, openShop: () => void) {
-    const explain = (words: HTMLElement | undefined, chosen?: Element | null): void => this.explain(words, chosen);
-    this.skills = new PetSkills(session, explain, () => this.gear.forget(), tell);
-    this.gear = new PetGear(session, explain, () => this.skills.forget(), tell);
+    this.skills = new PetSkills(session, ui, tell);
+    this.gear = new PetGear(session, tell);
     this.training = new TrainPanel(session, ui, tell, openShop);
     this.evolution = new EvolutionPanel(session, ui, tell);
     this.guards = new GuardPanel(session, ui, tell);
@@ -119,13 +119,10 @@ export class PetPanel {
     dropWindow(this.box);
     this.box = undefined;
   }
-  private explain(words: HTMLElement | undefined, chosen?: Element | null): void {
-    if (this.box) tipOf(this.box, words, chosen, () => { this.explain(undefined); this.skills.forget(); this.gear.forget(); });
-  }
   private deed(name: string, y: number): HTMLElement {
     const press = button(name, "plain", () => {
       const page = TRAINING[name];
-      if (page) this.training.show(page, this.chosen); else if (name === "Học") this.skills.read(); else this.evolution.show(this.chosen);
+      if (page) this.training.show(page, this.chosen); else this.evolution.show(this.chosen);
     });
     press.classList.add("deed");
     return at(press, 164, y, 54);
@@ -139,7 +136,6 @@ export class PetPanel {
     const pet = all.find((one) => idOf(one) === this.chosen) ?? all[0];
     const fresh = other || (pet && idOf(pet)) !== this.chosen;
     this.chosen = pet ? idOf(pet) : 0;
-    if (fresh) this.explain(undefined);
     const most = numberOf(this.session.self, "petMaxNum");
     this.count.textContent = `${all.length}${most ? `/${most}` : ""}`;
     const { scrollTop } = this.list;
@@ -224,23 +220,14 @@ export class PetPanel {
     const all = [Object.assign(button("M.Hồn", "pay", () => soulWindows(this.session, this.ui, this.tell).bag(pet)), { title: "Túi Mệnh Hồn" }), button("Tên", "pay", () => this.askName(pet)), free, button("Túi", "pay", () => this.openBag(this.box, id)), shown, ...(locked ? [] : [lock])];
     this.deeds.replaceChildren(...all.map((press, index) => this.small(press, 154 + index * (this.upright ? 53 : 70), 65, 50)));
   }
-  /** Asks beside the window before something that cannot be taken back. */
-  private ask(question: string, yes: string, act: () => Promise<unknown>): void {
-    const done = button(yes, "main", () => { done.disabled = true; act().then(() => this.explain(undefined)).catch((error: unknown) => { done.disabled = false; this.failed(error); }); });
-    this.explain(make("div", "ask", make("p", "", question), make("div", "row", button("Thôi", "plain", () => this.explain(undefined)), done)));
-  }
+  /** Questions stand in the middle of the screen, as in the original. */
+  private ask(question: string, yes: string, act: () => Promise<unknown>): void { askBox(this.ui, "Pet", question, yes, () => void act().catch(this.failed)); }
   private askName(pet: Pet): void {
-    const word = Object.assign(make("input"), { value: nameOf(pet), maxLength: LONGEST_NAME, required: true, ariaLabel: "Tên mới" });
-    const form = make("form", "ask", make("p", "", "Tên mới của pet:"), word, make("div", "row", button("Thôi", "plain", () => this.explain(undefined)), Object.assign(button("Đổi", "main", () => undefined), { type: "submit" })));
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const name = word.value.trim();
-      if (!name || name === nameOf(pet)) return this.explain(undefined);
-      form.inert = true;
-      this.session.renamePet(idOf(pet), name).then(() => this.explain(undefined)).catch((error: unknown) => { form.inert = false; this.failed(error); });
+    const word = Object.assign(nameInput(LONGEST_NAME), { value: nameOf(pet) });
+    askWord(this.ui, "Đổi tên pet", "Tên mới pet:", word, "Đồng ý", (answer) => {
+      const name = answer.trim();
+      if (name && name !== nameOf(pet)) this.session.renamePet(idOf(pet), name).catch(this.failed);
     });
-    this.explain(form);
-    word.focus();
     word.select();
   }
   private async fight(pet: Pet): Promise<void> {

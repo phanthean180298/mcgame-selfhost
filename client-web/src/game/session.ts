@@ -43,11 +43,8 @@ const [ON_SELF, ON_PET, NOBODY] = [1, 2, -1];
 /** Silence for this long means yes. */
 const SILENCE = 2000;
 const PERSON = 2;
-/** The medicines of the two cross buttons, from weak to strong. */
-const REFILLS: Readonly<Record<"Hp" | "Mp", readonly (readonly [template: number, amount: number])[]>> = {
-  Hp: [[1, 300], [4, 600], [2, 600], [110, 1000], [113, 2000], [321, 3000], [371, 6000], [1975, 9000]],
-  Mp: [[158, 300], [125, 600], [126, 1000], [127, 2000], [322, 3000], [370, 5000], [1974, 7000]],
-};
+/** Hình Nhân, sold and bound. */
+const STAND_INS = [721, 1479];
 const WINDOWS = [["onInitViewAuctionP", "Đấu giá"]] as const;
 
 export interface Hero { readonly id: number; readonly name: string; readonly level: number; readonly portrait: string; readonly leaving: boolean; readonly kind: number; readonly isWoman: boolean }
@@ -596,14 +593,8 @@ export class Session {
     const whisper = whisperIn(words);
     return whisper ? this.askQuiet("wisper", 0, PERSON, ROOMS.world, whisper) : this.askQuiet("say", Number(this.me), PERSON, ROOMS[room], words);
   }
-  /** Medicine from the bag until life or mana is full. The weakest is used first, as in the original. */
-  async refill(what: "Hp" | "Mp", onPet: boolean): Promise<void> {
-    const rank = new Map(REFILLS[what]);
-    const piles = [...lying(this.things, Places.bag).values()].filter(({ template, equipment }) => !equipment && rank.has(template))
-      .map(({ id, template, bound }) => ({ sid: id, priority: rank.get(template)! - Number(bound) })).sort((one, two) => one.priority - two.priority);
-    if (piles.length === 0) throw new Error(`Trong túi không có thuốc hồi ${what === "Hp" ? "máu" : "mana"}.`);
-    return this.askQuiet(`full${what}RecoverByItem`, onPet ? ON_PET : ON_SELF, onPet ? this.pet : NOBODY, piles);
-  }
+  /** Life and mana of the character and its fighting pet, free of charge. The server refuses it in a fight and for a fallen character. */
+  healFull(): Promise<void> { return this.askQuiet("useBloodBag"); }
   /** One thing with this template, as the quick bar uses it. The smallest pile goes first. */
   pileOf(template: number): { readonly thing: Owned | undefined; readonly count: number } {
     const piles = [...lying(this.things, Places.bag).values()].filter((one) => !one.equipment && one.template === template).sort((one, two) => one.count - two.count);
@@ -658,6 +649,7 @@ export class Session {
   undressPet(pet: number, thing: number): Promise<void> { return this.act("petEquipOff", pet, thing); }
   /** Skill places count from 1. */
   openPetSkill(pet: number, place: number): Promise<void> { return this.act("petOpenSkill", pet, place); }
+  raisePetSkill(pet: number, place: number): Promise<void> { return this.act("petUpSkill", pet, place); }
   /** The server wants the second password for this. */
   clearPetSkill(pet: number, place: number, second: string): Promise<void> { return this.act("petDelSkill", pet, place, md5(second)); }
   /** The skill goes into the first empty place. The answer alone tells how many books are left. */
@@ -693,7 +685,11 @@ export class Session {
     const rewards = dict(answer.rewards);
     return { won: Number(rewards.winner) === OUR_SIDE, exp: Number(rewards.exp ?? 0), money: Number(rewards.money ?? 0), things: listOf(rewards.items).length + listOf(rewards.pets).length };
   }
-  revive(): Promise<Value> { return this.line.ask("reliveUseItem"); }
+  revive(): Promise<void> { return this.act("reliveUseItem"); }
+  /** Fallen until it gets up with a Hình Nhân or at the safe place. */
+  get isDown(): boolean { return numberOf(this.self, "finalHp") > 0 && numberOf(this.self, "currentHp") <= 0; }
+  /** What gets a fallen character up on the spot. */
+  get standIns(): number { return STAND_INS.reduce((sum, template) => sum + this.pileOf(template).count, 0); }
   /** Back to the safe place of the map. The answer tells where that is. */
   async goSafe(): Promise<readonly [x: number, y: number]> {
     const answer = await Promise.race([this.line.ask("toSafe"), late()]);

@@ -1,6 +1,7 @@
 /** The orders of a fight in the places of the original: a column at the right edge, the countdown in the middle, and a small window beside the column for skills, medicine and pets. */
 import "./battle.css";
 import type { Looked, Report } from "../world/arena.ts";
+import { every } from "../clock.ts";
 import { make } from "./dom.ts";
 import { askBox } from "./ask.ts";
 import { line, press as pressAt } from "./exact.ts";
@@ -161,11 +162,19 @@ export class BattleBar {
   }
 }
 
-/** After a defeat: stand up here with an item, or go back to the safe place. */
-export function askRevive(ui: HTMLElement, revive: () => void, leave: () => void): void {
-  const close = (then: () => void) => (): void => { box.remove(); then(); };
-  const box = panel("Đã gục ngã", close(leave), make("p", "", "Dùng một Hình Nhân để hồi sinh tại chỗ, hoặc về nơi an toàn."),
-    make("div", "row", button("Dùng Hình Nhân", "plain", close(revive)), button("Về nơi an toàn", "main", close(leave))));
+/** The original waits this long, then the character goes to the safe place by itself. */
+const TIME_TO_RISE = 20;
+/** After a defeat: stand up here with a Hình Nhân, or go back to the safe place. It cannot be put aside. */
+export function askRevive(ui: HTMLElement, standIns: number, revive: () => void, leave: () => void): void {
+  const close = (then: () => void) => (): void => { stop(); box.remove(); then(); };
+  let left = TIME_TO_RISE;
+  const clock = make("p", "clock");
+  const tell = (): void => { clock.textContent = `(${left} giây sau sẽ về nơi an toàn)`; };
+  const words = standIns > 0 ? `Dùng một Hình Nhân (còn ${standIns}) để hồi sinh tại chỗ, hoặc về nơi an toàn.` : "Trong túi không có Hình Nhân. Hãy về nơi an toàn để hồi sinh.";
+  const box = panel("Tử vong", close(leave), make("p", "", words), clock,
+    make("div", "row", ...(standIns > 0 ? [button("Dùng Hình Nhân", "plain", close(revive))] : []), button("Về nơi an toàn", "main", close(leave))));
+  const stop = every(() => { left -= 1; if (left > 0) tell(); else close(leave)(); }, 1000);
+  tell();
   box.classList.add("revive");
   ui.append(box);
   box.querySelector<HTMLButtonElement>(".btn.main")?.focus();

@@ -34,35 +34,38 @@ class Gauge {
     this.fill.style.scale = `${most > 0 ? Math.min(1, now / most) : 0} 1`;
     const words = `${this.name}: ${number.format(now)}${most > 0 ? ` / ${number.format(most)}` : ""}`;
     this.element.title = words;
-    if (this.element.tagName === "BUTTON") this.element.ariaLabel = `${words}. Bấm để hồi đầy bằng thuốc trong túi.`;
+    if (this.element.tagName === "BUTTON") this.element.ariaLabel = `${words}. Bấm để hồi đầy.`;
   }
 }
 
 export function showPortraits(ui: HTMLElement, session: Session, portrait: string, open: Openers, tell: (words: string) => void): void {
   const run = (asked: Promise<unknown>, failed: string): void => void attempt(session, tell, asked, failed);
-  /** A press on a line or on its cross drinks from the bag. The reserve of the original is gone: everybody is healed for free after a fight. */
-  const drink = (what: "Hp" | "Mp", onPet: boolean) => (): void => run(session.refill(what, onPet), "Chưa hồi được.");
-  const cross = (what: "Hp" | "Mp", onPet: boolean): HTMLElement =>
-    press(`cross ${what.toLowerCase()}`, `Hồi đầy ${what === "Hp" ? "máu" : "mana"} bằng thuốc trong túi`, drink(what, onPet));
+  /** As in the original a press on a name fills life and mana. Here it is free, and so are the lines and crosses. */
+  const heal = (): void => {
+    if (ui.classList.contains("in-fight")) return tell("Trong trận không hồi đầy được, hãy dùng thuốc.");
+    if (session.isDown) return tell("Nhân vật đang gục ngã, hãy hồi sinh trước.");
+    run(session.healFull(), "Chưa hồi được.");
+  };
+  const cross = (kind: "hp" | "mp"): HTMLElement => press(`cross ${kind}`, "Hồi đầy máu và mana", heal);
   const face = (words: string, act: () => void): readonly [HTMLImageElement, HTMLElement] => {
     const picture = Object.assign(make("img"), { alt: "" });
     return [picture, press("face", words, act, picture)];
   };
 
-  const [hp, mp, sp, exp] = [new Gauge("HP", "hp", drink("Hp", false)), new Gauge("MP", "mp", drink("Mp", false)), new Gauge("SP", "sp"), new Gauge("EXP", "exp")];
+  const [hp, mp, sp, exp] = [new Gauge("HP", "hp", heal), new Gauge("MP", "mp", heal), new Gauge("SP", "sp"), new Gauge("EXP", "exp")];
   const [picture, heroFace] = face("Mở bảng nhân vật", open.person);
   picture.src = portraitOf(portrait) ?? "";
-  const [level, name] = [make("span", "level"), make("strong")];
+  const [level, name] = [make("span", "level"), press("name", "Hồi đầy máu và mana", heal)];
   const up = press("tag up", "Thăng cấp", open.person, "Lên cấp");
   const hero = make("section", "portrait hero-box", heroFace, make("header", "", level, name, press("chest", "Dùng vật phẩm", () => open.bag())),
-    make("div", "gauges", hp.element, cross("Hp", false), mp.element, cross("Mp", false), sp.element, exp.element));
+    make("div", "gauges", hp.element, cross("hp"), mp.element, cross("mp"), sp.element, exp.element));
   hero.ariaLabel = "Nhân vật";
 
-  const [petHp, petMp] = [new Gauge("HP", "hp", drink("Hp", true)), new Gauge("MP", "mp", drink("Mp", true))];
+  const [petHp, petMp] = [new Gauge("HP", "hp", heal), new Gauge("MP", "mp", heal)];
   const [petPicture, petFace] = face("Mở bảng pet", open.pet);
-  const [petLevel, petName] = [make("span", "level"), make("strong")];
+  const [petLevel, petName] = [make("span", "level"), press("name", "Hồi đầy máu và mana", heal)];
   const pet = make("section", "portrait pet-box", petFace, make("header", "", petLevel, petName, press("chest", "Dùng vật phẩm cho pet", () => open.bag(session.pet))),
-    make("div", "gauges", petHp.element, cross("Hp", true), petMp.element, cross("Mp", true)));
+    make("div", "gauges", petHp.element, cross("hp"), petMp.element, cross("mp")));
   pet.ariaLabel = "Pet đang ra trận";
 
   const fairy = press("fairy-open", "Mở/Ẩn bảng Tinh Linh", open.fairy, Object.assign(make("img"), { src: "/art/stars/fairyButton.svg", alt: "", width: 60, height: 60 }));
@@ -75,7 +78,7 @@ export function showPortraits(ui: HTMLElement, session: Session, portrait: strin
     fairy.hidden = numberOf(self, "level") < LEAST_LEVEL;
     petLine.hidden = pet.hidden && fairy.hidden;
     level.textContent = String(numberOf(self, "level"));
-    name.textContent = name.title = String(self.name ?? "");
+    name.textContent = String(self.name ?? "");
     gauge(hp, self, "currentHp", "finalHp");
     gauge(mp, self, "currentMp", "finalMp");
     gauge(sp, self, "currentSp", "finalSp");
@@ -93,7 +96,7 @@ export function showPortraits(ui: HTMLElement, session: Session, portrait: strin
     const about = numbersOf(one);
     petPicture.src = portraitOf(String(looksOf(one).iconCode ?? "")) ?? "";
     petLevel.textContent = String(numberOf(one, "level"));
-    petName.textContent = petName.title = nameOf(one);
+    petName.textContent = nameOf(one);
     gauge(petHp, about, "currentHp", "finalHp");
     gauge(petMp, about, "currentMp", "finalMp");
   };

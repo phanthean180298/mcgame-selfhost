@@ -183,6 +183,7 @@ Phan nhắn 16:51: chỉ thay khung, bố cục bên trong giữ nguyên bản g
 - `src/game/petCare.ts` giữ luật (ô, cấp, hệ, pet dành riêng, giá mở ô), giống `internal/application/pet`. `src/ui/petGear.ts` và `src/ui/petSkills.ts` vẽ hai tab.
 - Lệnh: `petEquipOn`, `petEquipOff`, `petOpenSkill`, `petBook`, `petDelSkill`. `petBook` không gửi tin về số sách còn lại, client tự trừ theo `n` trong câu trả lời.
 - `itemRow` có thêm hai cột chỉ cho đồ của pet: pet được đeo và phẩm chất pet cần cho sách. `data/petSkills.json` là lời giải thích chiêu pet. Tạo lại bằng `pnpm pictures words`.
+- Từ 29/12 (Phan): không còn ô chi tiết bên phải bảng Pet, thao tác như bản gốc. Rê chuột hiện bảng thông tin; bấm đúp hoặc chuột phải thì tháo đồ; thả đồ từ túi vào ô thì mặc. Nút nhỏ Xóa, Nâng (`petUpSkill`, đạo cụ 1365 đến 1367), Mở cạnh kỹ năng. Học sách ở trang Kỹ Năng của Luyện pet. Chưa làm: kéo đồ ra túi để tháo.
 - Mở ô trừ K.phiếu trước, thiếu thì trừ Vcoin, nên nút hỏi lại một lần.
 - Đã thử thật: đeo, tháo, đăng nhập lại vẫn còn, học sách, mở ô, sai mật khẩu, xóa chiêu. Chưa thử: bảo vật 7 và 8, đổi món đang đeo, túi đầy.
 

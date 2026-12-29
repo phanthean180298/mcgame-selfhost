@@ -134,7 +134,9 @@ signInForm(ui, async (user, pass, force) => {
     const skills = new SkillPanel(session, ui, place.tell);
     const fight = new Fight(session, scene, ui, place.tell, { bag, skills, pets: new PetOrders(ui, place.tell) });
     const [deeds, diary] = [new Deeds(session), new Diary(session)];
+    scene.mayWalk = () => fight.standing();
     await session.enter(hero, scene, fight, talk);
+    fight.standing();
     const map = new MapPanel(scene, ui, place.tell);
     place.onMap = () => map.toggle();
     const channel = new ChannelPanel(session, ui, () => scene.mapId, place.tell);

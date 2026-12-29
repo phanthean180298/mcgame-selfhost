@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { gearPlace, openingCost, whyNotRead, whyNotWear } from "../src/game/petCare.ts";
+import { gearPlace, openingCost, raising, whyNotRead, whyNotWear } from "../src/game/petCare.ts";
 import type { ItemRow } from "../src/ui/data.ts";
 
 const pet = { level: 40, creatureData: { id: "108", classId: "3", qLevel: "2" } };
@@ -23,3 +23,5 @@ test("books ask for kind and quality", () => {
 });
 test("places six to fifteen cost gold, more for better pets", () =>
   expect([5, 6, 15, 16].map((place) => openingCost(pet, place))).toEqual([undefined, 30, 1380, undefined]));
+test("raising a skill costs one thing at level one, three at level two and ends at three", () =>
+  expect([1, 2, 3].map((level) => raising(pet, level))).toEqual([{ item: 1366, count: 1 }, { item: 1366, count: 3 }, undefined]));

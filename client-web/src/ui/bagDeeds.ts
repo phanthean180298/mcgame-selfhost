@@ -48,7 +48,7 @@ export class BagDeeds {
     this.withRow(thing, (row) => {
       if (!forPet(row[6])) return this.tell("Vật phẩm này pet không dùng được!");
       if (thing.equipment) return this.wearOnPet(thing, pet);
-      if (row[9] !== undefined) return this.tell("Sách này được học trong cửa sổ Pet, trang kỹ năng.");
+      if (row[9] !== undefined) return this.tell("Sách này được học ở trang Kỹ Năng của cửa sổ Luyện pet.");
       if (!(pet > 0)) return this.tell("Hiện không có pet đang trong trạng thái chiến đấu.");
       const using = (count: number): void => this.run(this.session.use(thing.id, count, true, pet), NOT_USED);
       if (usesMany(thing)) return this.askCount("Dùng cho pet", 1, thing.count, using);

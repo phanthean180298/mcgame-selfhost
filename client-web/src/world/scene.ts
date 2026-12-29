@@ -100,6 +100,8 @@ export class Scene implements MapEvents {
   onLost: () => void = () => undefined;
   onSay: (words: string) => void = () => undefined;
   onError: (error: unknown) => void = () => undefined;
+  /** Asked before every walk of the player. A fallen character stays where it lies. */
+  mayWalk: () => boolean = () => true;
 
   async start(host: HTMLElement): Promise<void> {
     const coarse = matchMedia("(pointer: coarse)").matches;
@@ -452,7 +454,7 @@ export class Scene implements MapEvents {
   /** Starts a walk. At its end the gate is used or the NPC spoken to. */
   private head(to: Point, gate: Pick<Thing, "id" | "name"> | undefined, someone: string | undefined): void {
     const { me, ground, session } = this;
-    if (!me || !ground || !session) return;
+    if (!me || !ground || !session || !this.mayWalk()) return;
     if (this.follows) return this.onSay("Đã ở trong nhóm phải nghe lời nhóm trưởng.");
     const start: Point = [Math.round(me.x), Math.round(me.y)];
     /** Nothing stands in the way up there. */

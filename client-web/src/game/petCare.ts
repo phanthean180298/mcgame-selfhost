@@ -27,6 +27,16 @@ export function whyNotRead(pet: Pet, [, , , , , classes, , , , quality = 0]: Ite
   if (!classes.includes(kindOf(pet))) return "Không hợp hệ pet này";
   return numberOf(looksOf(pet), "qLevel") < quality ? "Pet chưa đủ phẩm chất" : undefined;
 }
+/** Clears one skill of a pet. */
+export const ERASER = 1364;
+/** What raises a skill, by the quality of the pet, and how many of them the level it has now asks for. */
+const RAISERS: Readonly<Record<number, number>> = { 1: 1365, 2: 1366, 3: 1367 };
+const RAISER_COUNTS: Readonly<Record<number, number>> = { 1: 1, 2: 3 };
+/** Nothing when the skill cannot go higher. */
+export function raising(pet: Pet, level: number): { readonly item: number; readonly count: number } | undefined {
+  const [item, count] = [RAISERS[numberOf(looksOf(pet), "qLevel")], RAISER_COUNTS[level]];
+  return item && count ? { item, count } : undefined;
+}
 /** What it costs to open a skill place, counted from 1. */
 export const openingCost = (pet: Pet, place: number): number | undefined => {
   const cost = COSTS[place - FIRST_PAID];

@@ -3,7 +3,7 @@ import { later, pause } from "./clock.ts";
 import { Climbing } from "./climbing.ts";
 import { freePlace, pagesOf } from "./game/bag.ts";
 import { Bosses, canPlay, nextJob, reachFrom, SCROLL, THE_BOARD, waresOf, type AutoData, type Job, type Program, type Situation, type Wares } from "./game/auto.ts";
-import type { Skill } from "./game/battle.ts";
+import type { Dict, Skill } from "./game/battle.ts";
 import { nextBoss } from "./game/handbook.ts";
 import { numberOf } from "./game/hero.ts";
 import { lying, Places } from "./game/items.ts";
@@ -43,7 +43,6 @@ const SILENCE = 2000;
 const SLOW = 10_000;
 /** So many defeats without a quest handed in between them end the run. */
 const MOST_FALLS = 5;
-const NO_MEDICINE = /^Trong túi không có/;
 /** Ends the step without blame: the player took over or a fight began. */
 class Interrupted extends Error {}
 /** Ends the whole run. */
@@ -464,7 +463,7 @@ export class Auto {
     await pause(TICK);
     if (turn !== this.turn || (!mayFight && this.fight.fighting)) throw new Interrupted();
   }
-  private get isDown(): boolean { const { self } = this.session; return numberOf(self, "finalHp") > 0 && numberOf(self, "currentHp") <= 0; }
+  private get isDown(): boolean { return this.session.isDown; }
   /** Gets a fallen character up at the safe place of the map, which costs nothing. */
   private async standUp(turn: number): Promise<void> {
     this.falls += 1;
@@ -484,20 +483,16 @@ export class Auto {
     return false;
   }
 
-  /** Medicine for the character and the fighting pet. Without any the run ends before somebody falls. */
+  /** Fills life and mana of the character and the fighting pet when one of them runs low, which costs nothing. */
   private async stayWell(turn: number): Promise<void> {
-    const { session, settings } = this;
-    const low = (now: number, most: number): boolean => most > 0 && now / most < settings.heal;
-    const pet = [...session.pets.values()].find((one) => idOf(one) === session.pet);
-    const [me, its] = [session.self, pet ? numbersOf(pet) : {}];
     if (this.isDown) return this.standUp(turn);
-    const refill = (what: "Hp" | "Mp", onPet: boolean): Promise<void> => this.ask(`refill ${what}`, () => session.refill(what, onPet));
-    if (low(numberOf(me, "currentHp"), numberOf(me, "finalHp"))) {
-      this.say("HP thấp: dùng thuốc hồi HP");
-      await refill("Hp", false).catch((error: unknown) => { if (NO_MEDICINE.test(wordsOf(error))) throw new Finished("HP thấp và không còn thuốc, tự động đã dừng."); });
-    }
-    /** The rest only helps, so a lack of it does not end the run. */
-    const others = [["Mp", false, me, "currentMp", "finalMp"], ["Hp", true, its, "currentHp", "finalHp"], ["Mp", true, its, "currentMp", "finalMp"]] as const;
-    for (const [what, onPet, about, now, most] of others) if (low(numberOf(about, now), numberOf(about, most))) await refill(what, onPet).catch(() => undefined);
+    const { session, settings } = this;
+    const pet = [...session.pets.values()].find((one) => idOf(one) === session.pet);
+    const low = (about: Dict, now: string, most: string): boolean => numberOf(about, most) > 0 && numberOf(about, now) / numberOf(about, most) < settings.heal;
+    const isLow = [session.self, pet ? numbersOf(pet) : {}].some((about) => low(about, "currentHp", "finalHp") || low(about, "currentMp", "finalMp"));
+    if (!isLow) return;
+    this.say("Hồi đầy máu và mana.");
+    /** Without it the run still goes on, a fight heals too. */
+    await this.ask("heal", () => session.healFull()).catch(() => undefined);
   }
 }

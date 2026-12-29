@@ -2,7 +2,8 @@
 import "./trainPanel.css";
 import { numberOf } from "../game/hero.ts";
 import { lying, Places } from "../game/items.ts";
-import { idOf, inOrder, nameOf, type Pet } from "../game/pets.ts";
+import { idOf, inOrder, nameOf, skillPlaces, type Pet } from "../game/pets.ts";
+import { isPetBook, whyNotRead } from "../game/petCare.ts";
 import * as train from "../game/petTraining.ts";
 import { Pill, type PillKind } from "../game/petTraining.ts";
 import type { Session } from "../game/session.ts";
@@ -10,15 +11,17 @@ import { attempt, countInput, secondPassword } from "./ask.ts";
 import { number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button, slot, tabs } from "./frame.ts";
+import { hint } from "./hover.ts";
 import { see, type Seen } from "./itemView.ts";
 import { at, dropWindow, listUnder, originalWindow, showWindow, tick, tipOf } from "./original.ts";
 import { petItem, petLine } from "./petPick.ts";
+import { petTip } from "./tips.ts";
 import { TrainBag } from "./trainBag.ts";
 import { GUIDES } from "./trainGuides.ts";
 
 const SIZE = { width: 459, height: 343 };
 const ELEMENTS = ["Quang", "Ám", "Phong", "Lôi", "Thủy", "Hỏa"] as const;
-export const PAGES = ["Cường Hóa", "Dung Hợp", "Tẩy Luyện", "Phục Sinh", "Tẩy Điểm", "Ảo Hóa", "Nguyên Tố"] as const;
+export const PAGES = ["Cường Hóa", "Dung Hợp", "Tẩy Luyện", "Phục Sinh", "Tẩy Điểm", "Kỹ Năng", "Ảo Hóa", "Nguyên Tố"] as const;
 export type TrainPage = (typeof PAGES)[number];
 const SAME = "Pet phụ phải cùng loại, cùng màu, đang nghỉ và đã gỡ trang bị.";
 const [HEAD, SLOT, TOLD, DEED] = [118, 138, 181, 214] as const;
@@ -35,6 +38,7 @@ export class TrainPanel {
   /** What lies in the places: pets by place, pills by kind. */
   private used: readonly number[] = [];
   private readonly pills = new Map<PillKind, number>();
+  private book = 0;
   private senior = false;
   private stones = 1;
   private kind = 1;
@@ -43,6 +47,7 @@ export class TrainPanel {
   private isBusy = false;
   private turn = 0;
   private seen: readonly Seen[] = [];
+  private books: readonly Seen[] = [];
   private readonly bag: TrainBag;
   private readonly draw = (): void => void this.redraw().catch((error: unknown) => this.tell(wordsOf(error)));
 
@@ -69,7 +74,7 @@ export class TrainPanel {
     dropWindow(this.box);
     this.box = undefined;
   }
-  private empty(): void { [this.used, this.told] = [[], ""]; this.pills.clear(); }
+  private empty(): void { [this.used, this.told] = [[], ""]; this.pills.clear(); this.book = 0; }
   private get pet(): Pet | undefined { return this.session.pets.get(this.main); }
   private get all(): readonly Pet[] { return inOrder(this.session.pets); }
   /** The list of what fits, right under its place. */
@@ -79,9 +84,11 @@ export class TrainPanel {
   private async redraw(): Promise<void> {
     const turn = ++this.turn;
     const { things, pets } = this.session;
-    const seen = await Promise.all([...lying(things, Places.bag).values(), ...lying(things, Places.pet).values()].filter(({ equipment, template }) => !equipment && train.pillOf(template)).map(see));
+    const goods = await Promise.all([...lying(things, Places.bag).values(), ...lying(things, Places.pet).values()].filter(({ equipment }) => !equipment).map(see));
     if (turn !== this.turn || !this.box) return;
-    this.seen = seen;
+    this.seen = goods.filter(({ thing }) => train.pillOf(thing.template));
+    this.books = goods.filter(({ row }) => isPetBook(row));
+    if (!things.has(this.book)) this.book = 0;
     if (!pets.has(this.main)) this.main = 0;
     this.used = this.used.filter((id) => pets.has(id) && id !== this.main);
     for (const [kind, id] of this.pills) if (!things.has(id)) this.pills.delete(kind);
@@ -90,7 +97,7 @@ export class TrainPanel {
     this.bag.clear();
     body.replaceChildren(at(make("div", "train-guide", GUIDES[this.page === "Dung Hợp" && this.senior ? "Dung hợp cao cấp" : this.page]), 10, 8, 414, 100), ...this.inside());
     body.querySelector(".train-guide")!.scrollTop = scrollTop;
-    this.bag.draw(this.all.filter((one) => idOf(one) !== this.main && !this.used.includes(idOf(one))), seen.filter(({ thing }) => ![...this.pills.values()].includes(thing.id)));
+    this.bag.draw(this.all.filter((one) => idOf(one) !== this.main && !this.used.includes(idOf(one))), [...this.seen, ...this.books].filter(({ thing }) => thing.id !== this.book && ![...this.pills.values()].includes(thing.id)));
   }
   private inside(): readonly HTMLElement[] {
     switch (this.page) {
@@ -99,6 +106,7 @@ export class TrainPanel {
       case "Tẩy Luyện": return this.aptitudes();
       case "Phục Sinh": return this.growth();
       case "Tẩy Điểm": return this.points();
+      case "Kỹ Năng": return this.learning();
       case "Ảo Hóa": return this.illusion();
       case "Nguyên Tố": return this.elements();
     }
@@ -112,7 +120,8 @@ export class TrainPanel {
       this.list(make("div", "choices-of train-pick", make("h3", "", head), ...(list.length ? list.map((one) => petLine(one, idOf(one) === (pet && idOf(pet)), () => { put(idOf(one)); this.explain(undefined); this.draw(); })) : [make("p", "soft", none)]),
         ...(pet && list.length ? [make("div", "row", button("Bỏ ra", "plain", () => { put(0); this.explain(undefined); this.draw(); }))] : [])), press);
     });
-    if (!pet) press.ariaLabel = `${head}: trống`;
+    if (pet) hint(press, () => petTip(pet));
+    else press.ariaLabel = `${head}: trống`;
     return [...(head ? [at(make("span", "head", head), x - 23, y - 20, 80)] : []), at(press, x, y)];
   }
   private mainPlace(head: string, x: number, fits: (pet: Pet) => boolean, none: string): readonly HTMLElement[] {
@@ -121,11 +130,14 @@ export class TrainPanel {
   /** A place for a pill of one of these kinds. */
   private pillPlace(head: string, x: number, kinds: readonly PillKind[], none: string, fits: (one: Seen) => boolean = () => true): readonly HTMLElement[] {
     const on = this.pill(...kinds);
-    const takes = (one: Seen): boolean => kinds.includes(train.pillOf(one.thing.template)![0]) && fits(one);
-    const choose = (one: Seen | undefined) => (): void => { for (const kind of kinds) this.pills.delete(kind); if (one) this.pills.set(train.pillOf(one.thing.template)![0], one.thing.id); this.explain(undefined); this.draw(); };
+    const takes = (one: Seen): boolean => kinds.some((kind) => kind === train.pillOf(one.thing.template)?.[0]) && fits(one);
+    return this.thingPlace(head, x, on, this.seen, takes, none, (one) => { for (const kind of kinds) this.pills.delete(kind); if (one) this.pills.set(train.pillOf(one.thing.template)![0], one.thing.id); });
+  }
+  private thingPlace(head: string, x: number, on: Seen | undefined, all: readonly Seen[], takes: (one: Seen) => boolean, none: string, put: (one: Seen | undefined) => void): readonly HTMLElement[] {
+    const choose = (one: Seen | undefined) => (): void => { put(one); this.explain(undefined); this.draw(); };
     this.bag.pills.push({ takes, put: (one) => choose(one)() });
     const press = slot(on?.item, () => {
-      const list = this.seen.filter(takes);
+      const list = all.filter(takes);
       this.list(make("div", "choices-of", make("h3", "", head), ...list.map((one) => {
         const goods = make("button", "plate thing", Object.assign(make("img"), { src: one.item.picture, alt: "", width: 32, height: 32 }), `${one.item.name} x${one.thing.count}${one.thing.bound ? " (khóa)" : ""}`);
         goods.type = "button";
@@ -259,6 +271,14 @@ export class TrainPanel {
     const reason = !pet ? "Hãy đặt pet vào trước." : !fits(pet) ? "Pet tẩy điểm phải là thần thú đã khóa." : pill ? "" : "Hãy đặt Quy Nguyên Đơn (Thần Thú) vào.";
     return [...this.mainPlace("Pet", 93, fits, "Bạn không có thần thú nào đã khóa."), ...this.pillPlace("Q.N.Đơn", 307, [Pill.points], "Trong túi không có Quy Nguyên Đơn (Thần Thú)."), this.words(this.told),
       this.deed("Tẩy", 187, 60, reason, async () => { await train.resetPoints(this.session, pet!, pill!.thing.id); this.result("Tẩy điểm thành công."); })];
+  }
+
+  private learning(): readonly HTMLElement[] {
+    const { pet } = this;
+    const book = this.books.find(({ thing }) => thing.id === this.book);
+    const reason = !pet ? "Hãy đặt pet vào trước." : !book ? "Hãy đặt Ma Thú Yếu Quyết vào." : whyNotRead(pet, book.row) ?? (skillPlaces(pet).includes(0) ? "" : "Không còn khung kỹ năng trống!");
+    return [...this.mainPlace("Pet", 113, () => true, "Bạn chưa có pet."), ...this.thingPlace("Sách kỹ năng", 287, book, this.books, ({ row }) => isPetBook(row), "Trong túi không có sách kỹ năng pet.", (one) => { this.book = one?.thing.id ?? 0; }), this.words(this.told),
+      this.deed("Học", 189, 51, reason, async () => this.result(await this.session.readPetBook(idOf(pet!), book!.thing.id)))];
   }
 
   private illusion(): readonly HTMLElement[] {
