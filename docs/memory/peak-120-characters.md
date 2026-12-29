@@ -49,7 +49,24 @@ Done with a one-time tool that is not in the repository. No fight was tried afte
 - `peakchar` wrote the crystal pools as 1 to 16 while the game counts 0 to 15, so pool 0 (HP +120,000) was missing. Characters built before 29 December and PeakThoSan120 were filled by hand.
 - Not given, because the server does not apply or build them: Mệnh Hồn gems and the magic array of the character, rebirth skills.
 
-peak8 is **Hạo Thiên**, a knight of level 50: HP 3,786,568, attack 615,006, defence 1,073,824, speed 126,904, critical 197.6, pierce 100.7 (with the event titles below). It is built for pierce, speed and critical, not HP: all points in agility, soul line of all 12 gear pieces on pierce, HP line of the sub weapons changed to speed, HP runes changed to pierce. Gear of level 45 to 50 with 10 stars. Sublimation 50 stands only on the weapon (137) and the off-hand (152); `CanSublime` asks for gear of level 50, so the other ten pieces cannot have it. Pets, all orange (growth 2.5) and level 55: Huyền Minh Linh Vũ (the orange turtle a level 50 owner can use, Rùa Nika needs level 100), Momo, and 23 more in the guard places. Not open at level 50: star palace, awakening, fairy, soul gems, wings, Kỳ Linh.
+### Glove, costume and flyer (29 Dec 2026, evening)
+
+All eight characters had missed these three places or wore weak ones. Each now wears a glove (1131, level 30, best orange, 10 stars, 10 holes with the same 10 gems as the other gear; PeakKiem120 kept its glove 1127), costume 2081 Thời Trang Tinh Linh (HP and MP +50%) and flyer 2297 Tuần Lộc Tinh Không (HP +70%, speed +100, level 50). What they wore before lies in the bag. That makes 130 gems. Whether costumes and flyers can hold gems: `equipment-modifications.md`.
+
+| Character | HP before | HP after |
+|---|---|---|
+| PeakChienBinh | 14,634,083 | 15,916,824 |
+| PeakXaThu | 11,483,794 | 13,878,287 |
+| PeakDanhY | 11,688,265 | 14,125,393 |
+| PeakPhan120 | 10,885,476 | 14,843,228 |
+| PeakLien120 | 11,040,525 | 13,342,592 |
+| PeakKiem120 | 11,265,644 | 13,148,396 |
+| PeakThoSan120 | 11,040,525 | 13,342,592 |
+| Hạo Thiên | 3,786,568 | 5,195,747 |
+
+PeakPhan120 had its armour (Thiên Tôn Giáp) in the bag since the morning of 29 Dec, so it had no maker and star set. It is on again: attack 1,505,677 to 1,624,421.
+
+peak8 is **Hạo Thiên**, a knight of level 50: HP 5,195,747, attack 615,184, defence 1,073,883, speed 127,139, critical 197.6, pierce 100.7 (with the event titles below and glove, costume and flyer). It is built for pierce, speed and critical, not HP: all points in agility, soul line of all 12 gear pieces on pierce, HP line of the sub weapons changed to speed, HP runes changed to pierce. Gear of level 45 to 50 with 10 stars. Sublimation 50 stands only on the weapon (137) and the off-hand (152); `CanSublime` asks for gear of level 50, so the other ten pieces cannot have it. Pets, all orange (growth 2.5) and level 55: Huyền Minh Linh Vũ (the orange turtle a level 50 owner can use, Rùa Nika needs level 100), Momo, and 23 more in the guard places. Not open at level 50: star palace, awakening, fairy, soul gems, wings, Kỳ Linh.
 
 It was first built with the 213 titles, the mount and Ma Pháp Bí Trận (HP 8,565,349, attack 1,315,930). They were taken away the same evening: the client opens the mount tab and Ma Pháp Bí Trận only for reborn characters (`CHARACTORPANEL_S[81]`, `MAGIC_ARRAY_PANEL_U[31]`), and every owned title of kind 2 counts at once, among them the champions of all four groups. It wears 24 (Vô Uý Chi Hồn level 3, bought with war merit at NPC 698). The other titles, checked on 29 Dec 2026 against quests, events and medals (rules in `title-system.md`):
 

@@ -19,6 +19,8 @@ Source: `Language.EQUIPTFUNCPANEL_S` (S37 to S101). The handlers share `handlers
 
 Which gear each tab takes (client `ItemSlotEquFunc`): player tabs kinds 1 to 4 and 12, magic weapon tabs kind 8, pet tabs kind 9. The server checks the same in `carriedGear`, `starGear` and `bagPetEquip`: no holes, gems or stars on costumes (11) and flyers (10), nothing from the bank. `equResolve` refuses gear without a recipe, because it would vanish for nothing.
 
+Gems on gloves, costumes and flyers, checked on 29 Dec 2026 because Phan remembers all three: gloves yes, the other two no. The tip of the original client writes "Không thể đục lỗ, không thể khảm nạm" on costumes, flyers and magic weapons (`TipEquip.as`, `TIPEQUIP_S[37]`), its slot refuses kinds 10 and 11, and the highest number of gems the game names is 130 = 13 pieces of 10 holes (achievement 1041, title 119), which is the 12 pieces and the glove. No outside source says otherwise. The gear list beside the panel shows kinds 1 to 4 only, so a glove is dragged from the normal bag. `aggregateGemStats` counts gems on every kind, so opening it needs only `panelGearKinds` and the tip of `client-web` (`game/tips.ts`), if Phan wants it.
+
 `petEquLevelUp` and `petEquModColor` need bound pet gear, as S[88] and S[89] say.
 
 Each level 5 gem, the highest level, gives 1% max HP on top of its own property. Crafted gear starts with 1 to 4 holes (odds 40/30/20/10, estimate).
