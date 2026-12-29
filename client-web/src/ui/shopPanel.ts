@@ -28,7 +28,10 @@ const SIDE = ["Hot", "Sale", "New", "Limit", SEARCH];
 /** The words of the original stand one letter below the other. */
 const SIDE_WORDS = [["H\no\nt", 17], ["S\na\nl\ne", 17], ["N\ne\nw", 18], ["Li\nmit", 25], ["Dò\ntìm", 25]] as const;
 const NOTES = ["Các vật phẩm bán trong shop đều có thể có được khi chơi game", "Vật phẩm mua bằng kim phiếu sẽ bị khóa"];
-const NOTE_TIME = 5000;
+const NOTE_HINT = "Tất cả vật phẩm bán trong shop đều có thể lấy được trong game.";
+const PAY_HINTS = { goldBind: "Chọn chi trả bằng kim phiếu: Vật phẩm sau khi mua bằng kim phiếu sẽ bị khóa.", gold: "Chọn chi trả bằng vàng: Vật phẩm sau khi mua bằng vàng sẽ không bị khóa." } as const;
+const [NOTE_TIME, NOTE_WIDTH] = [5000, 260];
+const NOTHING = "Tạm thời không có";
 const TOP_WIDTH = 51;
 interface Shape { readonly width: number; readonly height: number; readonly across: number; readonly down: number }
 const [BIG, SMALL]: readonly [Shape, Shape] = [{ width: 575, height: 405, across: 4, down: 5 }, { width: 460, height: 310, across: 3, down: 4 }];
@@ -58,7 +61,7 @@ export class ShopPanel {
   private readonly goods = make("div", "goods");
   private readonly money = make("div", "shop-money");
   private readonly turner = pager((step) => { this.page += step; this.draw(); });
-  private readonly word = Object.assign(make("input"), { type: "search", ariaLabel: "Tên vật phẩm", placeholder: "Tên vật phẩm", autocomplete: "off" } as const);
+  private readonly word = Object.assign(make("input"), { type: "text", ariaLabel: "Tên vật phẩm", autocomplete: "off" } as const);
   private shape = BIG;
   private noteTurns = 0;
   private readonly cart: CartPanel;
@@ -68,7 +71,7 @@ export class ShopPanel {
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly bag: Seller, private readonly donates: Donates, private readonly exchange: () => void) {
     donates.changed.add(() => { if (this.box && this.big) { this.drawDonate(); this.drawMoney(); if (this.tab === DONATE) this.draw(); } });
-    this.word.addEventListener("input", () => this.show(SEARCH));
+    this.word.addEventListener("keydown", (event) => { if (event.key === "Enter") this.show(SEARCH); });
     this.live = new LivePrices(session);
     this.cart = new CartPanel(session, ui, tell, this.live);
     session.listen("onRedMsg", (words) => { if (this.box && String(words).includes(CHANGED)) { this.live.forget(); this.draw(); } });
@@ -115,7 +118,7 @@ export class ShopPanel {
   }
   private bigWindow(): HTMLElement {
     const cart = make("div", "tabs", Object.assign(button("Xe hàng", "plain", () => this.cart.toggle()), { className: "" }));
-    const find = button("Dò tìm", "main", () => { this.show(SEARCH); this.word.focus(); });
+    const find = button(SEARCH, "main", () => this.show(SEARCH));
     const load = button("Nạp", "main", this.exchange);
     if (this.shape === BIG_UPRIGHT) {
       const note = make("p", "soft", NOTES[0]!);
@@ -124,9 +127,10 @@ export class ShopPanel {
       return originalWindow("Shop", BIG_UPRIGHT, () => this.close(), at(heads, 36, 38, 270), at(this.heads(SIDE, "side"), 8, 94), at(make("div", "well", at(this.goods, 12, 9), at(this.turner.view, 60, 341)), 35, 84, 272, 374),
         at(this.word, 14, 464, 82), at(find, 100, 464, 62), at(load, 14, 495, 62), at(this.buyButton("main"), 100, 495, 62), at(note, 30, 525, 262), at(this.money, 170, 465, 140));
     }
-    const note = line(NOTES[1]!, [128, 370, 290, 20], { align: "center" });
-    let shown = 1;
-    this.noteTurns = window.setInterval(() => { shown = 1 - shown; fill(note, NOTES[shown]!, 290); }, NOTE_TIME);
+    const note = line(NOTES[0]!, [158, 370, NOTE_WIDTH, 20], { align: "center" });
+    note.title = NOTE_HINT;
+    let shown = 0;
+    this.noteTurns = window.setInterval(() => { shown = 1 - shown; fill(note, NOTES[shown]!, NOTE_WIDTH); }, NOTE_TIME);
     const top = this.heads([...TOP, DONATE], "exact");
     for (const head of top.children) fill(head as HTMLElement, head.textContent!, TOP_WIDTH);
     cart.classList.add("exact");
@@ -193,7 +197,7 @@ export class ShopPanel {
     const here = priced ? found.slice(first, first + across * down).flatMap((one) => { const good = priced.get(one.good[0]); return good ? [{ ...one, good }] : []; }) : await seeAll(all.slice(first, first + across * down));
     if (turn !== this.turn || !this.box) return;
     this.goods.replaceChildren(...(here.length > 0 ? here.map((one, index) => at(this.plate(one), (index % across) * STEP_X, Math.floor(index / across) * STEP_Y, 120, 41))
-      : [make("p", "soft", searching && !word ? "Gõ tên vật phẩm ở ô bên dưới để tìm." : "Tạm thời không có")]));
+      : [make("p", "nothing", NOTHING)]));
     this.turner.show(this.page, Math.max(1, Math.ceil(count / (across * down))));
     [this.chosen, this.chosenGift] = [undefined, undefined];
   }
@@ -203,7 +207,7 @@ export class ShopPanel {
     const { goods } = this.donates.state;
     const here = await Promise.all(goods.slice(this.page * across * down, (this.page + 1) * across * down).map(async (good) => ({ good, seen: await see(giftOf(good)) })));
     if (turn !== this.turn || !this.box) return;
-    this.goods.replaceChildren(...(here.length > 0 ? here.map((one, index) => at(this.gift(one), (index % across) * STEP_X, Math.floor(index / across) * STEP_Y, 120, 41)) : [make("p", "soft", "Tạm thời không có")]));
+    this.goods.replaceChildren(...(here.length > 0 ? here.map((one, index) => at(this.gift(one), (index % across) * STEP_X, Math.floor(index / across) * STEP_Y, 120, 41)) : [make("p", "nothing", NOTHING)]));
     this.turner.show(this.page, Math.max(1, Math.ceil(goods.length / (across * down))));
     [this.chosen, this.chosenGift] = [undefined, undefined];
   }
@@ -260,7 +264,7 @@ export class ShopPanel {
   private purses(): readonly HTMLElement[] {
     const goods = this.pages.get(this.tab) ?? [];
     const kinds = [...new Set(goods.flatMap(([, , , prices]) => prices.map(([kind]) => kind)))];
-    if (this.big && this.shape === BIG) return [this.payRow("goldBind", "K.ph", 0), this.payRow("gold", "Vàng", 25), ...(this.donates.state.enabled ? [at(make("p", "", at(make("b", "field", number.format(this.donates.state.donate)), 22, 1, 45, 18), line("Donate", [70, 0, 55, 19])), 0, 50, 125, 20)] : [])];
+    if (this.big && this.shape === BIG) return [this.payRow("goldBind", "K.ph", 0), this.payRow("gold", "Vcoin", 25), ...(this.donates.state.enabled ? [at(make("p", "", at(make("b", "field", number.format(this.donates.state.donate)), 22, 1, 45, 18), line("Donate", [70, 0, 55, 19])), 0, 50, 125, 20)] : [])];
     const rows: HTMLElement[] = [];
     if (this.big || kinds.includes(GOLD)) rows.push(this.purse("goldBind", true), this.purse("gold", true));
     if (kinds.includes(SILVER)) rows.push(this.purse("moneyBind", true), this.purse("money", true));
@@ -270,11 +274,11 @@ export class ShopPanel {
     return rows;
   }
   /** The three rows of money of the big shop. The words choose the money too. */
-  private payRow(key: Purse, words: string, top: number): HTMLElement {
+  private payRow(key: keyof typeof PAY_HINTS, words: string, top: number): HTMLElement {
     const { session } = this;
     const name = PURSES[key]!;
     const pay = tick(words, session.pay.gold === key, () => void attempt(session, this.tell, session.payWith(key).then(this.drawMoney), "Chưa đổi được cách trả."));
-    pay.title = `Trả bằng ${name}`;
+    pay.title = PAY_HINTS[key];
     return at(make("p", "", at(Object.assign(make("i", `coin ${key}`), { title: name }), 0, 3), at(make("b", "field", number.format(Number(session.self[key] ?? 0))), 22, 1, 45, 18), at(pay, 76, 2)), 0, top, 125, 20);
   }
   private purse(key: string, choice: boolean, name = PURSES[key]!): HTMLElement {

@@ -2,7 +2,8 @@
 .shop .tabs:not(.side) { flex-wrap: wrap; }
 .shop .tabs.letters button { height: 51px; padding: 0; font-size: 12px; font-weight: 400; line-height: 12px; white-space: pre; }
 .shop .tabs.side:not(.letters) button { width: 29px; padding: 0; font-size: 9.5px; line-height: 1.15; }
-.shop .goods > .soft { position: absolute; left: 8px; top: 8px; width: 300px; }
+.shop .goods > .nothing { position: absolute; left: 0; top: 114px; width: 505px; color: #f00; font-size: 14px; text-align: center; }
+.shop[style*="width: 320px"] .goods > .nothing { width: 248px; }
 .shop > .soft { font-size: 11px; line-height: 1.25; }
 .shop-money { display: grid; gap: 4px; }
 .shop-money > p[style*="absolute"] .field { padding: 0 4px; }
