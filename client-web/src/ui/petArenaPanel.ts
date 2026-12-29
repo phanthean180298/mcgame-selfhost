@@ -60,7 +60,7 @@ export class PetArenaPanel {
 
   toggle(): void {
     if (this.box) return this.close();
-    if (Number(this.session.self.level ?? 0) < LEAST_LEVEL) return this.tell(`Nhân vật cấp ${LEAST_LEVEL} trở lên mới được tham gia.`);
+    if (Number(this.session.self.level ?? 0) < LEAST_LEVEL) return this.tell(`Chỉ có người chơi cấp ${LEAST_LEVEL} trở lên mới tham gia đấu pet`);
     this.box = originalWindow("Đấu pet", { width: 700, height: 430 }, () => this.close(), at(make("div", "well"), 20, 39, 272, 228), at(make("div", "well"), 20, 268, 272, 150), at(make("div", "well"), 300, 39, 380, 381), this.body, this.wait);
     this.box.classList.add("arena");
     this.arena.changed.add(this.redraw);

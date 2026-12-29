@@ -56,7 +56,7 @@ export class PetTeamPanel {
   private put(pet: Pet): void {
     const place = this.work!.open.find((one) => !this.team.has(one));
     if (place === undefined) return this.tell("Đội đã đủ pet. Nhấn vào một pet trong đội để bỏ ra.");
-    if (clashes(this.team, this.session.pets, place, pet)) return this.tell("Mỗi loại pet chỉ được xuất trận 1 con.");
+    if (clashes(this.team, this.session.pets, place, pet)) return this.tell("Pet lặp lại");
     this.team = new Map([...this.team, [place, idOf(pet)]]);
     this.draw();
   }
@@ -78,7 +78,7 @@ export class PetTeamPanel {
       if (!work.open.includes(place)) return [];
       const pet = this.session.pets.get(this.team.get(place) ?? 0);
       const left = FIRST_PLACE + index * PLACE_STEP;
-      const skills = press("Thiết lập kỹ năng", [left - 12, 258, 60, 20], "plain", () => this.tell("Pet tự chọn kỹ năng khi thi đấu. Phần thiết lập kỹ năng chưa có trong bản mới."), 11);
+      const skills = press("Thiết lập kỹ năng", [left - 12, 258, 60, 20], "plain", () => this.tell(!pet ? "Hãy đặt vào pet cần xuất trận" : "Pet tự chọn kỹ năng khi thi đấu. Phần thiết lập kỹ năng chưa có trong bản mới."), 11);
       return [at(make("div", "", pet ? show(pet, () => { this.team = new Map([...this.team].filter(([one]) => one !== place)); this.draw(); }) : slot(undefined)), left, 220), skills];
     });
     const save = press(work.yes, [300, 315, 90, 22], "plain", () => {

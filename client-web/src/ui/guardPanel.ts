@@ -95,7 +95,8 @@ export class GuardPanel {
     const pet = this.session.pets.get(now.pets.get(place) ?? 0);
     const hole = slot(pet && petItem(pet), () => undefined);
     takesPets(hole, (id) => {
-      if (guard.guardsFor(place, now, this.all).some((one) => idOf(one) === id)) this.put(id, place); else this.tell("Vị trí này chỉ nhận thần thú có cấp độ mang theo từ 50 trở lên, chưa đứng ở vị trí khác.");
+      if (guard.guardsFor(place, now, this.all).some((one) => idOf(one) === id)) this.put(id, place);
+      else this.tell(this.all.some((one) => idOf(one) === id && guard.canGuard(one)) ? "Pet này đang đứng ở vị trí khác, hoặc vị trí này đã đủ pet cùng loại." : "Cấp độ mang theo của Hộ Vệ phải >=50");
     });
     if (pet) {
       hole.addEventListener("dblclick", () => this.act(guard.removeGuard(this.session, place), "Chưa gỡ được pet này."));

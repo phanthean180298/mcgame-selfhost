@@ -4,7 +4,7 @@ import { dict, type Dict } from "../game/battle.ts";
 import { CLASSES, CLASS_RANKS, numberOf } from "../game/hero.ts";
 import { thingsOf } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, attempt } from "./ask.ts";
+import { attempt } from "./ask.ts";
 import { USES, useButton } from "./personUses.ts";
 import { bodyShape } from "./bodyShape.ts";
 import { number } from "./data.ts";
@@ -77,8 +77,8 @@ export class PersonWindow {
   }
   private close(): void { dropWindow(this.box); this.box = undefined; }
   private inviteToGuild(id: string, level: number): void {
-    if (!this.deeds.hasGuild()) return askBox(this.ui, "Bang Hội", "Bạn chưa có bang hội.", () => undefined);
-    if (level < LEAST_GUILD_LEVEL) return this.tell("Người chơi dưới cấp 30 không thể gia nhập bang.");
+    if (!this.deeds.hasGuild()) return this.tell("Bạn không thuộc bang hội nào, không thể mời người khác.");
+    if (level < LEAST_GUILD_LEVEL) return this.tell("Cấp 30 trở lên mới có thể được mời vào bang");
     this.deeds.toGuild(id);
   }
   private draw(): void {

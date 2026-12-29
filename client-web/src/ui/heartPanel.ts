@@ -5,7 +5,7 @@ import type { Heart, HeartData, Hearts, Held } from "../game/hearts.ts";
 import { heartJoint, heartSign, type Way } from "../game/grounds.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, askChoice, attempt } from "./ask.ts";
+import { askBox, askChoice, attempt, showBox } from "./ask.ts";
 import { autoPress, isRising, type Rising } from "./autoRise.ts";
 import { heartData, itemRow, number, type ItemRow } from "./data.ts";
 import { make } from "./dom.ts";
@@ -160,7 +160,7 @@ export class HeartPanel {
     const { diamonds, level, gold } = game.holeOf(this.vessel, hole, data);
     const { vessel } = this;
     const open = (withGold: boolean): void => game.openHole(this.session, vessel, hole, withGold);
-    askChoice(this.ui, NAME, `Mở lỗ này bằng ${diamonds} Kim Cương cấp ${level} hoặc ${number.format(gold)} Vàng?`, [["Kim Cương", () => open(false)], ["Vàng", () => (this.stock("gold") < gold ? this.tell("Không đủ vàng.") : open(true))]]);
+    askChoice(this.ui, NAME, `Mở lỗ này bằng ${diamonds} Kim Cương cấp ${level} hoặc ${number.format(gold)} Vàng?`, [["Kim Cương", () => open(false)], ["Vàng", () => (this.stock("gold") < gold ? showBox(this.ui, NAME, "Không đủ vàng", "Có") : open(true))]]);
   }
   private raise(data: HeartData, hearts: Hearts): void {
     const { vessel } = this;
@@ -214,7 +214,7 @@ export class HeartPanel {
     if (!withStone) return start();
     if (!withGold && this.stock(game.STONE) <= 0) return this.tell("Tâm Tinh Thạch không đủ.");
     if (!withGold) return start();
-    if (this.stock(game.STONE) <= 0 && this.stock("gold") < game.STONE_GOLD) return this.tell("Không đủ vàng.");
+    if (this.stock(game.STONE) <= 0 && this.stock("gold") < game.STONE_GOLD) return showBox(this.ui, NAME, "Không đủ vàng", "Có");
     askBox(this.ui, NAME, "Không đủ Tâm Tinh Thạch sẽ tự động dùng vàng để mua?", start);
   }
   /** By itself every try uses the stone, so a lost one keeps its hearts. */

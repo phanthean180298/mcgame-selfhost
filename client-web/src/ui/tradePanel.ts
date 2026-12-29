@@ -117,7 +117,7 @@ export class TradePanel {
   private putPet(id: number, place: number): void {
     const pet = this.session.pets.get(id);
     if (!pet || this.trade.mine.pets.some((one) => one && idOf(one) === id)) return;
-    if (isLocked(pet)) return this.tell("Pet đã khóa, không thể giao dịch.");
+    if (isLocked(pet)) return this.tell("Không thể giao dịch pet đã khóa!");
     if (isFighting(pet)) return this.tell("Pet đang xuất chiến, không thể giao dịch.");
     this.trade.addPet(pet, place);
   }

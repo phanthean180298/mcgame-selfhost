@@ -4,7 +4,7 @@ import * as energy from "../game/energy.ts";
 import type { Energy } from "../game/energy.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, attempt, showRules } from "./ask.ts";
+import { askBox, attempt, showBox, showRules } from "./ask.ts";
 import { number } from "./data.ts";
 import { make } from "./dom.ts";
 import { link } from "./exact.ts";
@@ -85,7 +85,7 @@ export class EnergyPanel {
   /** Asks first when it costs gold. */
   private pay(gold: number, title: string, words: string, asked: () => Promise<unknown>, failed: string): void {
     if (gold === 0) return this.act(asked, failed);
-    if (numberOf(this.session.self, "gold") < gold) return this.tell("Không đủ vàng!");
+    if (numberOf(this.session.self, "gold") < gold) return showBox(this.ui, title, "Vàng của bạn không đủ");
     askBox(this.ui, title, words, () => this.act(asked, failed));
   }
 

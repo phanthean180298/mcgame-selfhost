@@ -4,7 +4,7 @@ import { numberOf } from "../game/hero.ts";
 import { clockOf, dealOf, expPerHour, hoursOf, LEAST_LEVEL, MOST_HOURS, takeRest, WAYS, type Rester } from "../game/offline.ts";
 import { idOf, isFighting, type Pet } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
-import { attempt } from "./ask.ts";
+import { attempt, showBox } from "./ask.ts";
 import { make } from "./dom.ts";
 import { box, line, press, shown, stepper, tabsAt, type Spot } from "./exact.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
@@ -138,6 +138,6 @@ export class OfflinePanel {
     this.isBusy = true;
     this.draw();
     const taken = takeRest(this.session, who, chosen, time).then(() => { this.hours = 0; this.tell("Đã nhận kinh nghiệm ủy thác."); });
-    void attempt(this.session, this.tell, taken, "Nhận kinh nghiệm ủy thác thất bại!").finally(() => { this.isBusy = false; if (this.box) this.draw(); });
+    void attempt(this.session, (words) => showBox(this.ui, "Ủy thác", words), taken, "Nhận kinh nghiệm ủy thác thất bại!").finally(() => { this.isBusy = false; if (this.box) this.draw(); });
   }
 }

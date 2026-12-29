@@ -157,7 +157,7 @@ export class PetStonePanel {
     const { worked } = this;
     if (!worked) return this.tell("Hãy đặt trang bị pet trước đã.");
     const hole = game.holeFor(stone, this.inlaid);
-    if (hole === undefined) return this.tell("Trang bị này không còn lỗ trống, phải gỡ bảo thạch mới có thể khảm vào.");
+    if (hole === undefined) return this.tell("Lỗ này đã có bảo thạch, phải gỡ mới có thể khảm vào");
     this.act(() => game.setStone(this.session, worked.thing.id, hole, pile), () => game.readInlaid(this.session, worked.thing.id));
   }
   private choose(seen: Seen): void {
