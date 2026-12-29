@@ -546,3 +546,9 @@ Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đ
 - A player's look is `dressResCode` when it is above 0, else `resCode` (`someone` in `game/session.ts`), as in the original. Costumes and changed figures are not dyed; `dye` keeps the colour for the class figure (`dyeOn`).
 - `packSheet` packs all costumes of `TBL_EQUIPT_TEMPLATE` (position 21). Later ones exist only as `..._NEW.swf`. Two have no pictures in our copy (2060100200205 and 2060100200206): then `Actor` shows the class figure (`own`).
 - Before this, a costume without a packed sheet left the old picture standing, so a dropped shape seemed to stay until a reload.
+
+## Hình chiêu Xạ Thủ (29/12/2026)
+
+- Bảng ở `client-web/src/game/classSkills.ts`, tra theo tên chiêu và nguyên tố. Server gửi `element` cạnh `skill` (`tellElement` trong `element_chain.go`), vì một tên như Phi Vũ có sáu nguyên tố.
+- `bullet` là đạn: tay giơ lên, đạn bay tới, rồi hình nổ mới hiện (`bolts` trong `arena.ts`).
+- Đã thấy trên game mẫu: Phi Vũ hệ Thủy nổ xanh lá (418), Băng Trùy, Viêm Bạo. Các chiêu khác chọn theo màu nguyên tố và video Phan xem.

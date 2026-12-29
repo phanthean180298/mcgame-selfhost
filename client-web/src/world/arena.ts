@@ -214,10 +214,23 @@ export class Arena extends Container {
     this.relax(deeds);
     const cast = deeds.find((deed) => deed.act === Act.magic && !spreads(deed, later));
     const caster = cast && this.fighters.get(cast.from);
-    const raised = cast && caster ? this.act(caster, cast, this.fighters.get(cast.to)) : undefined;
+    const arms = cast && caster ? this.act(caster, cast, this.fighters.get(cast.to)) : undefined;
+    const raised = arms ? arms.then(() => this.bolts(cast!.from, deeds.filter((deed) => deed === cast && deed.to !== deed.from).map(({ to }) => to))) : this.boltsOf(deeds);
     const ends = deeds.map((deed) => (raised && deed !== cast ? raised.then(() => this.deed(deed, deeds, spreads(deed, later))) : this.deed(deed, deeds, spreads(deed, later), raised)));
     const wait = (deeds.at(-1)?.delay ?? 0) / (this.waiting > 1 ? HURRY : 1);
     await Promise.all([...ends, (raised ?? Promise.race(ends)).then(() => pause(wait))]);
+  }
+  /** The bolts of a skill on several leave together, before the blows. */
+  private boltsOf(deeds: readonly Deed[]): Promise<void> | undefined {
+    const struck = deeds.filter(({ from, to, source }) => from !== to && source.skillEff && this.casting.get(to)?.bullet);
+    return struck[0] && this.bolts(struck[0].to, [...new Set(struck.map(({ from }) => from))]);
+  }
+  private async bolts(from: number, to: readonly number[]): Promise<void> {
+    const look = this.casting.get(from)?.bullet;
+    const caster = this.fighters.get(from);
+    if (!look || !caster) return;
+    const goals = to.map((place) => this.fighters.get(place)).filter((view) => view !== undefined);
+    await Promise.race([Promise.all(goals.map((goal) => this.shoot(look, caster, goal))), pause(LONGEST_WAIT)]);
   }
   /** Whoever has nothing to do in this round lets go of the last picture of the deed before. */
   private relax(deeds: readonly Deed[]): void {
@@ -279,10 +292,10 @@ export class Arena extends Container {
   /** The picture of a skill on the one it reaches: with every hit, and once for a skill without damage. */
   private castOf({ from, act, source, target }: Deed): Effect | undefined {
     if (typeof source.skill === "string" && source.skill) {
-      const effect = effectOf(this.kinds, source.skill);
+      const effect = effectOf(this.kinds, source.skill, Number(source.element ?? 0));
       if (effect) this.casting.set(from, effect);
       else this.casting.delete(from);
-      for (const look of effect ? [effect.look, ...(effect.wide ? [effect.wide] : [])] : []) {
+      for (const look of effect ? [effect.look, ...(effect.wide ? [effect.wide] : []), ...(effect.bullet ? [effect.bullet] : [])] : []) {
         const name = sheetOf(look);
         if (name) loadSheet(name).catch((error: unknown) => console.warn(String(error)));
       }
@@ -366,16 +379,19 @@ export class Arena extends Container {
     let age = 0;
     this.field.addChild(view);
     const goal = { x: to.x, y: to.y - 30 };
+    let landed = (): void => undefined;
+    const flight = new Promise<void>((done) => { landed = done; });
     const fly = (): void => {
-      if (view.destroyed) { this.ticker.remove(fly); return; }
+      if (view.destroyed) { this.ticker.remove(fly); landed(); return; }
       age += this.ticker.deltaMS / 1000;
       move((age % life) / life);
       const [dx, dy] = [goal.x - view.x, goal.y - view.y];
       const step = (FAST * this.ticker.deltaMS) / 1000;
       const far = Math.hypot(dx, dy);
-      if (far <= step) { this.ticker.remove(fly); view.destroy(); return; }
+      if (far <= step) { this.ticker.remove(fly); view.destroy(); landed(); return; }
       view.position.set(view.x + (dx / far) * step, view.y + (dy / far) * step);
     };
     this.ticker.add(fly);
+    await flight;
   }
 }

@@ -9,6 +9,9 @@
 // Dark lights one of the four basic elements with equal odds (https://vptvui.0wn0.com/t10-topic), except level 4 of
 // Tinh Ha Chan Dong, which lights Water.
 // The size is the text of buff 838: the chain hurts 0.8 times more, 1.2 with the passive of that buff.
+// Every lighting is followed by the state "Chuoi Nguyen To" (1125) for one more round, matched or not, as on the same reference
+// game. The table gives that state no effect, so it is only shown.
+// The element of a skill goes to the client with its name, because one name has several elements and each has its own picture.
 // Unknown and therefore left out: how much the chain raises the critical rate, and whether Nguyen To Xung Kich (5658 to 5667)
 // takes part.
 package combat
@@ -26,6 +29,8 @@ const (
 	chainPercent    = 80
 	lightPercent    = 25
 	chainMarkRounds = 1_000_000
+	chainStateID    = 1125
+	stateElement    = "element"
 )
 
 var (
@@ -89,7 +94,24 @@ func (tp *TurnProcessor) lightElement(actor *Participant, sk *skill.SkillTemplat
 	}
 	rule := &BuffRule{ID: mark, Icon: true, Good: true, Rounds: chainMarkRounds}
 	tp.holdBuff(actor, actor, rule)
-	return append(actions, tp.stateAction(actor, map[string]interface{}{stateBuffAdd: map[string]interface{}{"id": mark}})...)
+	actions = append(actions, tp.stateAction(actor, map[string]interface{}{stateBuffAdd: map[string]interface{}{"id": mark}})...)
+	chain := &BuffRule{ID: chainStateID, Icon: true, Good: true, Rounds: 1}
+	return append(actions, tp.stateAction(actor, tp.holdBuff(actor, actor, chain))...)
+}
+
+func tellElement(actions []*BattleAction, sk *skill.SkillTemplate) {
+	if sk.Element <= 0 {
+		return
+	}
+	for _, action := range actions {
+		if action.SkillName == "" {
+			continue
+		}
+		if action.SourceState == nil {
+			action.SourceState = map[string]interface{}{}
+		}
+		action.SourceState[stateElement] = sk.Element
+	}
 }
 
 func isChainMark(b timedBuff) bool {

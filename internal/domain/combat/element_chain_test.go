@@ -99,14 +99,50 @@ func TestChainWaitsThroughRoundsAndItsOldSignGoes(t *testing.T) {
 		tp.battle.NextRound()
 		tp.dropTimedBuffs(caster)
 	}
-	if caster.AwaitedElement != elementDark || len(caster.timedBuffs) != 1 {
+	if caster.AwaitedElement != elementDark || len(caster.timedBuffs) != 1 || caster.timedBuffs[0].rule.ID != chainMarks[elementDark] {
 		t.Fatalf("awaits %d with %d signs, want dark with its sign", caster.AwaitedElement, len(caster.timedBuffs))
 	}
 	actions := tp.lightElement(caster, &skill.SkillTemplate{Chain: skill.ChainSmallGroup, Element: elementLight})
-	if len(actions) != 2 || actions[0].TargetState[stateBuffDrop] == nil {
+	if len(actions) != 3 || actions[0].TargetState[stateBuffDrop] == nil {
 		t.Errorf("the old sign is not taken away: %v", actions)
 	}
 	if caster.AwaitedElement != elementDark {
 		t.Errorf("awaits %d, want dark", caster.AwaitedElement)
+	}
+}
+
+func TestLightingShowsTheChainStateForOneMoreRound(t *testing.T) {
+	info := chainSkill(skill.ChainSingle, elementLight, 60)
+	tp, caster, _ := skillBattle(info)
+	caster.MaxMP, caster.CurrentMP = 9000, 3000
+	cast(tp, caster, "b")
+	holds := func() bool {
+		for _, held := range caster.timedBuffs {
+			if held.rule.ID == chainStateID {
+				return true
+			}
+		}
+		return false
+	}
+	if !holds() {
+		t.Fatal("the chain state is not shown after lighting")
+	}
+	for range 3 {
+		tp.battle.NextRound()
+		tp.dropTimedBuffs(caster)
+	}
+	if holds() {
+		t.Error("the chain state never goes")
+	}
+}
+
+func TestTheElementGoesWithTheNameOfTheSkill(t *testing.T) {
+	named, plain := &BattleAction{SkillName: "Phi Vũ"}, &BattleAction{}
+	tellElement([]*BattleAction{named, plain}, &skill.SkillTemplate{Element: elementWater})
+	if got := named.ToDTO()["sSObj"].(map[string]interface{})[stateElement]; got != elementWater {
+		t.Errorf("element %v, want water", got)
+	}
+	if plain.SourceState != nil {
+		t.Error("an action without a skill tells an element")
 	}
 }

@@ -3,14 +3,15 @@
  * (all four effect columns of the skill table are 0), so this is our own choice, made from the name, the kind and the element.
  * To correct one skill, write its name with the right kind into BY_NAME, and run `pnpm pictures` for the table the game reads.
  */
+import { classSkillEffect } from "./classSkills.ts";
 export type Kind = "fire" | "nature" | "water" | "ice" | "thunder" | "earth" | "light" | "dark" | "wind" | "music" | "sword" | "ball" | "burst" | "slash" | "heal" | "bless" | "curse" | "sleep"
   | "poison" | "hammer" | "claw" | "petals" | "bomb" | "skull" | "star" | "impact" | "shield" | "rage" | "cleanse" | "revive" | "phoenix" | "stone" | "seal" | "daze" | "butterfly";
 /**
  * Every picture is shown as large as it was drawn, with its own zero at the feet, as in the original.
- * `times` repeats short ones that go round. `wide` is the picture over the whole field when a skill strikes several.
+ * `bullet` flies from the caster to the one it reaches, before the picture. `times` repeats short ones that go round. `wide` is the picture over the whole field when a skill strikes several.
  * Only files with numbers below 100000 and a few after them belong to fights: 102xxx are the crowns and lights that people wear, 103xxx to 106xxx belong to windows.
  */
-export interface Effect { readonly look: string; readonly times?: number; readonly wide?: string }
+export interface Effect { readonly look: string; readonly times?: number; readonly wide?: string; readonly bullet?: string }
 const whole = (number: string): string => `2080130${number}`;
 const eff = (number: string, more: Partial<Effect> = {}): Effect => ({ look: whole(number), ...more });
 export const EFFECTS: Readonly<Record<Kind, Effect>> = {
@@ -164,4 +165,4 @@ export function medicineEffect(news: Readonly<Record<string, unknown>>): Effect 
   return news.buffAdd ? EFFECTS.bless : undefined;
 }
 export type SkillKinds = Readonly<Record<string, Kind>>;
-export const effectOf = (kinds: SkillKinds, name: string): Effect | undefined => { const kind = kinds[plainName(name)]; return kind && EFFECTS[kind]; };
+export const effectOf = (kinds: SkillKinds, name: string, element = 0): Effect | undefined => { const plain = plainName(name); const kind = kinds[plain]; return classSkillEffect(plain, element) ?? (kind && EFFECTS[kind]); };

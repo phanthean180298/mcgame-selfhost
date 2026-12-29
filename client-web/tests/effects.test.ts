@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { CLASS_SKILL_LOOKS } from "../src/game/classSkills.ts";
 import { BY_NAME, effectOf, EFFECTS, kindOf, plainName } from "../src/game/effects.ts";
 
 const skill = (name: string, type: number, element = -1, target = 4) => kindOf({ name, type, element, target });
@@ -51,6 +52,13 @@ test("the birth skills of the divine pets show the pictures of the original, not
 });
 test("fights show pictures made for fights, not what people wear or what belongs to windows", () => {
   const looks = Object.values(EFFECTS).flatMap(({ look, wide }) => (wide ? [look, wide] : [look]));
-  for (const look of looks) expect(look).toMatch(/^2080130(0|10000[2-9]|10001)/);
+  for (const look of [...looks, ...CLASS_SKILL_LOOKS]) expect(look).toMatch(/^2080130(0|10000[2-9]|10001)/);
   expect(EFFECTS.fire.wide).toBe("2080130000463");
+});
+test("the element told by the server picks the picture of a Marksman skill", () => {
+  const kinds = { "phi vũ": "wind", "viêm bạo": "fire" } as const;
+  expect(effectOf(kinds, "Phi Vũ", 5)?.look).toBe("2080130000418");
+  expect(effectOf(kinds, "Phi Vũ", 6)?.look).toBe("2080130000420");
+  expect(effectOf(kinds, "Viêm Bạo!", 6)?.bullet).toBe("2080130000438");
+  expect(effectOf(kinds, "Phi Vũ")).toBe(EFFECTS.wind);
 });
