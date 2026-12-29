@@ -60,7 +60,7 @@ func NPCTroop(data *gamedata.Manager, nid int) []NPCTemplateData {
 	if data == nil {
 		return nil
 	}
-	rows := data.GetNpcCreaturesByNid(nid)
+	rows := troopRows(nid, data.GetNpcCreaturesByNid(nid))
 	troop := make([]NPCTemplateData, 0, len(rows))
 	for _, row := range rows {
 		cid := int(row.Cid)
@@ -82,7 +82,7 @@ func NPCTroop(data *gamedata.Manager, nid int) []NPCTemplateData {
 		if member.Name == "" {
 			member.Name = fmt.Sprintf("Boss #%d", cid)
 		}
-		troop = append(troop, handbookMember(nid, member))
+		troop = append(troop, lineupMember(nid, handbookMember(nid, member)))
 	}
 	return troop
 }

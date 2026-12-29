@@ -82,9 +82,18 @@ whose world rows also live on `pos_map_id=200`.
 
 `internal/application/combat/handbook_boss.go` holds health and attack of all 79 bosses and of their helpers, by the NPC of the handbook, from a table Phan measured on a server of reference with lowered difficulty. `NPCTroop` puts them on after the numbers of the creature. Bosses on the maps have other NPC numbers and keep theirs.
 
-- High bosses (STCC) from Ma Chiến (level 105) up: health and damage x 1.5, helpers too. One constant, `highBossScale`. Thạch Yêu, Bách Thảo Tinh and Phủ Ma have the table as it is.
+- High bosses (STCC) from Ma Chiến up: damage x 1.5, helpers too. One constant, `highBossScale`. The health is raised only for the four gods (2265 to 2268).
 - Damage is scaled by `DamageScale` of the fighter, at the end of the damage formula, so 1.5 is exact against any defence.
 - Attack was solved backwards from the hits, see the note at the top of the file. Up to level 90 no hits were measured, so the attack of the data stays (Thạch Yêu apart).
-- Nearly all numbers are LOWER than before: Ma Chiến had 36.2 million health and has 739,081; Buli had 75.7 billion and has 2.015 billion. Only bosses up to level 25 and most helpers went up.
-- Rada: the table has no helpers. Ours keep their place, with the numbers of the same creature in the troop of Huyết Tộc Vương x 1.5.
-- Other differences of the troops to the table (number and kind of helpers) were left as our data has them.
+- Troops of the common bosses (number and kind of helpers) were left as our data has them.
+
+## High bosses as read on the server of reference (29 December 2026)
+
+Phan: "Bảng sổ tay cao cấp cứ theo nãy train ở acc Ngạo Thiên". `internal/application/combat/handbook_lineup.go` holds who stands in the 13 fights, their level, health and MP, and replaces the rows of `data_tbl_npc_creature` in `NPCTroop`; no database change. `handbook_lineup_test.go` keeps the readings a second time, so an accidental change fails.
+
+- Not in it: the four gods (Phan keeps ours).
+- Levels: Ma Chiến 110, Buli and Bula 160. The others as in the data.
+- Helpers hit like the helpers that stood there before (attack of `handbook_boss.go`, x 1.5) and use the skills of `data_tbl_creature_skill`. 72 Cột Ma Thần has the skills of creature 817, Tiểu Tốt Tula has Dã Thú Cuồng Vũ level 3 (3303). Ma Toái and Buli-Ảo Thân Ma Ảnh have none and strike plainly.
+- The experience of a troop is the same as before, shared by its members. Money grows with the number of monsters, as everywhere.
+- Not read: health of Kiếm Thánh and Thánh Đạo Sư (that of Ma Thánh used), number of Ma Toái (7 or 8, 8 used). Fernando by Phan's word. Second look wished: Quỷ Vương and Thạch Yêu.
+- Seen there but not done: a Tạc Đạn loses 30% of its own health with each attack. The data has that cost (skill 3916, also 3625), but monsters do not pay costs in our rules. Waits for Phan.

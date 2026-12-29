@@ -9,9 +9,10 @@
 // Not measured and taken from the nearest row: the bosses 2264 and 2275 and 2568 as their helpers, the helpers of 2274 and
 // 2567 as their bosses, the bosses 2266 to 2268 as 2265, the boss 2271 in the ratio of 2263, the helpers of 2468 (the table has
 // none) as those of 2458, the bosses 2246, 2253, 2254, 2257 and 2259 x 0.71.
-// highBossScale is the wish of Phan: the high bosses (STCC) from Ma Chiến, level 105, up have 1.5 times the health and
-// deal 1.5 times the damage of the table, helpers too. Change that one number to make them easier or harder. It multiplies
-// the damage and not the attack, because more attack also gets through more defence.
+// highBossScale is the wish of Phan: the high bosses (STCC) from Ma Chiến up deal 1.5 times the damage of the table, helpers too.
+// Change that one number to make them easier or harder. It multiplies the damage and not the attack, because more attack also
+// gets through more defence. The health is raised with it only for the four gods (2265 to 2268). The other high bosses have a
+// health of 0 here: theirs, and who stands beside them, is in handbook_lineup.go.
 package combat
 
 const (
@@ -95,23 +96,23 @@ var handbookTroops = map[int]handbookTroop{
 	2456: {boss: handbookStrength{4332000, 57400, 81900}, helper: handbookStrength{2599200, 33300, 33300}},
 	2457: {boss: handbookStrength{4914000, 58600, 77200}, helper: handbookStrength{2948400, 33400, 33400}},
 	2458: {boss: handbookStrength{4914000, 59300, 84500}, helper: handbookStrength{2948400, 28800, 28800}},
-	2262: {boss: handbookStrength{280223, 59900, 59900}, helper: handbookStrength{168133, 5550, 5550}},
-	2263: {boss: handbookStrength{280223, 64900, 64900}, helper: handbookStrength{168133, 40800, 40800}},
-	2264: {boss: handbookStrength{492721, 72400, 72400}, helper: handbookStrength{295632, 72400, 72400}},
+	2262: {boss: handbookStrength{0, 59900, 59900}, helper: handbookStrength{0, 5550, 5550}},
+	2263: {boss: handbookStrength{0, 64900, 64900}, helper: handbookStrength{0, 40800, 40800}},
+	2264: {boss: handbookStrength{0, 72400, 72400}, helper: handbookStrength{0, 72400, 72400}},
 	2265: {boss: handbookStrength{12990000, 69300, 69300}, helper: handbookStrength{7794000, 42100, 42100}},
 	2266: {boss: handbookStrength{12990000, 69300, 69300}, helper: handbookStrength{7794000, 50500, 50500}},
 	2267: {boss: handbookStrength{12990000, 69300, 69300}, helper: handbookStrength{7794000, 43300, 43300}},
 	2268: {boss: handbookStrength{12990000, 69300, 69300}, helper: handbookStrength{7794000, 46500, 46500}},
-	2269: {boss: handbookStrength{2628000, 38500, 38500}, helper: handbookStrength{1576800, 45400, 45400}},
-	2270: {boss: handbookStrength{714357, 104000, 104000}, helper: handbookStrength{428614, 74200, 74200}},
-	2271: {boss: handbookStrength{886400, 25500, 25500}, helper: handbookStrength{586400, 16000, 16000}},
-	2272: {boss: handbookStrength{858680, 18300, 18300}, helper: handbookStrength{515208, 23200, 23200}},
-	2273: {boss: handbookStrength{1476225, 108000, 108000}, helper: handbookStrength{885735, 86900, 86900}},
-	2274: {boss: handbookStrength{3501641, 119000, 119000}, helper: handbookStrength{2100984, 119000, 119000}},
-	2275: {boss: handbookStrength{50625000, 202000, 202000}, helper: handbookStrength{50625000, 202000, 202000}},
-	2468: {boss: handbookStrength{196608000, 145000, 145000}, helper: handbookStrength{2948400, 28800, 28800}},
-	2567: {boss: handbookStrength{1343488000, 454000, 454000}, helper: handbookStrength{806092800, 454000, 454000}},
-	2568: {boss: handbookStrength{1507328000, 477000, 477000}, helper: handbookStrength{904396800, 477000, 477000}},
+	2269: {boss: handbookStrength{0, 38500, 38500}, helper: handbookStrength{0, 45400, 45400}},
+	2270: {boss: handbookStrength{0, 104000, 104000}, helper: handbookStrength{0, 74200, 74200}},
+	2271: {boss: handbookStrength{0, 25500, 25500}, helper: handbookStrength{0, 16000, 16000}},
+	2272: {boss: handbookStrength{0, 18300, 18300}, helper: handbookStrength{0, 23200, 23200}},
+	2273: {boss: handbookStrength{0, 108000, 108000}, helper: handbookStrength{0, 86900, 86900}},
+	2274: {boss: handbookStrength{0, 119000, 119000}, helper: handbookStrength{0, 119000, 119000}},
+	2275: {boss: handbookStrength{0, 202000, 202000}, helper: handbookStrength{0, 202000, 202000}},
+	2468: {boss: handbookStrength{0, 145000, 145000}, helper: handbookStrength{0, 28800, 28800}},
+	2567: {boss: handbookStrength{0, 454000, 454000}, helper: handbookStrength{0, 454000, 454000}},
+	2568: {boss: handbookStrength{0, 477000, 477000}, helper: handbookStrength{0, 477000, 477000}},
 }
 
 func handbookMember(nid int, member NPCTemplateData) NPCTemplateData {
