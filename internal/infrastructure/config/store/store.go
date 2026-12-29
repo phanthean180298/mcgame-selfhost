@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	domainactivity "mcgame-server/internal/domain/activity"
 	domainfarm "mcgame-server/internal/domain/farm"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -328,6 +329,10 @@ func (s *Store) refreshKV(ctx context.Context, table string) error {
 			snap.DropMultiplier = decodeFloat(values["drop_multiplier"], defaults.DropMultiplier)
 			snap.GoldMultiplier = decodeFloat(values["gold_multiplier"], defaults.GoldMultiplier)
 			snap.ManorLevelWeights = decodeLevelWeights(values["manor_level_weights"], defaults.ManorLevelWeights)
+			snap.HandbookLimits = domainactivity.HandbookLimits{
+				EachBoss: decodeCount(values["handbook_boss_daily"], defaults.HandbookLimits.EachBoss),
+				PerDay:   decodeCount(values["handbook_total_daily"], defaults.HandbookLimits.PerDay),
+			}
 			snap.ScheduleBossEnabled = decodeBool(values["schedule_boss_enabled"], defaults.ScheduleBossEnabled)
 			tickSeconds := decodeInt(values["schedule_boss_tick_seconds"], int(defaults.ScheduleBossTick/time.Second))
 			if tickSeconds <= 0 {
@@ -387,3 +392,5 @@ func (s *Store) refreshByTable(ctx context.Context, table string) error {
 }
 
 func (s *Store) ManorLevelWeights() domainfarm.LevelWeights { return s.read().ManorLevelWeights }
+
+func (s *Store) HandbookLimits() domainactivity.HandbookLimits { return s.read().HandbookLimits }

@@ -8,7 +8,7 @@ import { button, tabs } from "./frame.ts";
 import { dropWindow, originalWindow, showWindow, tick } from "./original.ts";
 
 const SIZE = { width: 330, height: 550 };
-const NAMES: Readonly<Record<Program, string>> = { main: "Nhiệm vụ chính", side: "Nhiệm vụ phụ", demon: "Trừ Ma (cấp 50)", order: "Trị An (cấp 30)", training: "Tu Luyện (cấp 70)", board: "Nhiệm vụ bảng", pets: "Rèn Luyện Pet (50)", guild: "Bang hội (cấp 30)", long: "200 Vòng (cấp 70)", strong: "Boss cao cấp (8 giờ)", handbook: "Boss Sổ Tay", tower: "Ảo Ma Tháp (cấp 60)", corridor: "Hành Lang (cấp 80)", trials: "Đất Rèn Luyện (130)" };
+const NAMES: Readonly<Record<Program, string>> = { main: "Nhiệm vụ chính", side: "Nhiệm vụ phụ", demon: "Trừ Ma (cấp 50)", order: "Trị An (cấp 30)", training: "Tu Luyện (cấp 70)", board: "Nhiệm vụ bảng", pets: "Rèn Luyện Pet (50)", guild: "Bang hội (cấp 30)", long: "200 Vòng (cấp 70)", strong: "Boss cao cấp", handbook: "Boss Sổ Tay", tower: "Ảo Ma Tháp (cấp 60)", corridor: "Hành Lang (cấp 80)", trials: "Đất Rèn Luyện (130)" };
 const ROWS: readonly (readonly [row: Row, name: string, none: string])[] = [["hero", "Kỹ năng của nhân vật", "Nhân vật chưa có kỹ năng dùng trong trận."], ["pet", "Kỹ năng của pet", "Pet ra trận chưa có kỹ năng dùng trong trận."]];
 const HEALS = [30, 50, 70] as const;
 const KEPT = "auto";

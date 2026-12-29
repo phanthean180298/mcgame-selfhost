@@ -20,8 +20,8 @@ The side button "Auto" of client-web opens a window that plays quests by itself.
 | Rèn Luyện Pet | loop 5, NPC 280, 20 rounds | 50 |
 | Bang hội | loop 2, NPC 1069, 15 rounds, needs a guild | 30 |
 | 200 Vòng | loop 9, NPC 48, 200 rounds | 70 |
-| Boss cao cấp | handbook, strong bosses, 8 hours of rest each | by boss |
-| Boss Sổ Tay | handbook, 2 or 4 tries a day each | by boss |
+| Boss cao cấp | handbook, strong bosses, 4 tries a day each | by boss |
+| Boss Sổ Tay | handbook, 4 tries a day each | by boss |
 | Ảo Ma Tháp | 400 floors, keeper 1135 on map 38, then 1136 on map 515 | 60 |
 | Hành Lang | Hành Lang Vô Tận, 11 floors, gate 2309 on map 30, rooms 79 to 86 | 80 |
 | Đất Rèn Luyện | Vùng Đất Rèn Luyện, 5 floors, 5 tries a day (`trialsStart`) | 130 |
@@ -65,8 +65,8 @@ Within a program: hand in, then go on with an open quest, then take a new one, t
 - The character takes medicine on its turn: for its own life first, then for the pet's, both below the chosen part, then mana below 20%. The level of the medicine is respected. The pet never spends its turn on medicine.
 
 ## Handbook bosses
-- `src/game/handbook.ts` picks, `bossDailyGetData` is read before each fight and `bossDailyBattle` starts it. Bosses, tries and the rest of the strong ones are packed from `internal/domain/activity/boss_config.go`, so `pnpm pictures words` has to run after a change there.
-- Only bosses up to the player's level and at most 10 levels below it (the original lists those as "Có thưởng"), the highest first. It stops at the 16 fights a day the window shows; the server itself does not stop there. The strong ones come first because they share that number.
+- `src/game/handbook.ts` picks, `bossDailyGetData` is read before each fight and `bossDailyBattle` starts it. The bosses are packed from `internal/domain/activity/boss_config.go`, so `pnpm pictures words` has to run after a change there. The tries of a boss and of the day come with the answer of the server.
+- Only bosses up to the player's level and at most 10 levels below it (the original lists those as "Có thưởng"), the highest first. It stops at the fights of the day (32, more with VIP), as the server does. The strong ones come first because they share that number.
 - Chiến Thần, Ma Thần, Tà Thần and Tử Thần have no level in the data and are left to the player.
 
 ## Climbs

@@ -34,8 +34,8 @@ test("medicine goes to the character first, then to the pet, then mana", () => {
   expect(nextMedicine([], 0.5, hero, pet, field({ 15: 10 }))).toBeUndefined();
 });
 
-const book: Handbook = { rest: 1000, bosses: [[1, 30, 2, "A"], [2, 40, 2, "B"], [3, 60, 2, "C"], [4, 45, 0, "D"], [5, -2, 0, "E"]] };
-const marks = (used: number, each: Readonly<Record<string, object>> = {}) => marksOf({ total: 16, t: 5000, data: { n: used, data: each } } as never);
+const book: Handbook = { bosses: [[1, 30, 0, "A"], [2, 40, 0, "B"], [3, 60, 0, "C"], [4, 45, 1, "D"], [5, -2, 1, "E"]] };
+const marks = (used: number, each: Readonly<Record<string, object>> = {}) => marksOf({ total: 16, each: 2, data: { n: used, data: each } } as never);
 test("the highest boss worth its reward comes first, as long as tries are left", () => {
   const next = (each = {}, used = 0, level = 50, skipped: readonly number[] = []): number | undefined => nextBoss(book, marks(used, each), false, level, new Set(skipped))?.[0];
   expect(next()).toBe(2);
@@ -44,7 +44,7 @@ test("the highest boss worth its reward comes first, as long as tries are left",
   expect(next({}, 16)).toBeUndefined();
   expect(next({}, 0, 50, [2])).toBeUndefined();
 });
-test("a strong boss rests after its fight", () => {
-  const next = (t: number): number | undefined => nextBoss(book, marks(0, { 4: { t } }), true, 50, new Set())?.[0];
-  expect([next(0), next(4500), next(4000)]).toEqual([4, undefined, 4]);
+test("a strong boss has its fights of the day like the others", () => {
+  const next = (n: number): number | undefined => nextBoss(book, marks(0, { 4: { n } }), true, 50, new Set())?.[0];
+  expect([next(0), next(1), next(2)]).toEqual([4, 4, undefined]);
 });

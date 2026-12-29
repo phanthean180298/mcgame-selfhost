@@ -31,22 +31,20 @@ func (s *BossDailyState) Reset(day string, now int64) {
 	s.UsedCount = 0
 	s.Now = now
 	s.DoneForDay = map[string]interface{}{}
+	s.PerBoss = map[string]interface{}{}
+}
 
-	for bossID, entry := range s.PerBoss {
-		m, ok := entry.(map[string]interface{})
-		if !ok {
-			continue
-		}
-		if _, hasT := m["t"]; hasT {
-			s.PerBoss[bossID] = map[string]interface{}{
-				"t": m["t"],
-			}
-		} else {
-			s.PerBoss[bossID] = map[string]interface{}{
-				"n": 0,
-			}
-		}
+func (s *BossDailyState) FightsWith(bossID string) int {
+	entry, _ := s.PerBoss[bossID].(map[string]interface{})
+	switch n := entry["n"].(type) {
+	case float64:
+		return int(n)
+	case int:
+		return n
+	case int64:
+		return int(n)
 	}
+	return 0
 }
 
 func (s *BossDailyState) ToMap() map[string]interface{} {

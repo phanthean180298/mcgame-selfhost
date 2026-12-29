@@ -12,21 +12,26 @@ import (
 
 	domainactivity "mcgame-server/internal/domain/activity"
 	domainchar "mcgame-server/internal/domain/character"
+	"mcgame-server/internal/gamedata"
 	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
 )
 
-const bossDailyDefaultTotal = 16
+const handbookRight = 29
 
-var ErrQuickFightClosed = errors.New("Chiến đấu nhanh hiện chưa mở.")
+var (
+	ErrQuickFightClosed   = errors.New("Chiến đấu nhanh hiện chưa mở.")
+	ErrBossFightsUsed     = errors.New("Hôm nay đã hết lượt khiêu chiến ma thú này.")
+	ErrHandbookFightsUsed = errors.New("Hôm nay đã hết lượt khiêu chiến Sổ Tay Ma Thú.")
+)
 
 type BossDailyBattleValidation struct {
-	State     *domainactivity.BossDailyState
-	CurrentDay string
+	State       *domainactivity.BossDailyState
+	CurrentDay  string
 	CurrentTime int64
-	BossIDStr string
-	Config    *domainactivity.BossConfigEntry
+	BossIDStr   string
+	Config      *domainactivity.BossConfigEntry
 }
 
 type BossLootResolver interface {
@@ -38,6 +43,8 @@ type BossDailyService struct {
 	logger       *zap.Logger
 	nowFn        func() time.Time
 	lootResolver BossLootResolver
+	limits       func() domainactivity.HandbookLimits
+	gameData     *gamedata.Manager
 }
 
 func NewBossDailyService(charRepo domainchar.Repository, logger *zap.Logger) *BossDailyService {
@@ -45,6 +52,7 @@ func NewBossDailyService(charRepo domainchar.Repository, logger *zap.Logger) *Bo
 		charRepo: charRepo,
 		logger:   logger,
 		nowFn:    time.Now,
+		limits:   func() domainactivity.HandbookLimits { return domainactivity.DefaultHandbookLimits },
 	}
 }
 
@@ -56,6 +64,27 @@ func (s *BossDailyService) SetNowFunc(fn func() time.Time) {
 
 func (s *BossDailyService) SetBossLootResolver(r BossLootResolver) {
 	s.lootResolver = r
+}
+
+func (s *BossDailyService) SetLimits(limits func() domainactivity.HandbookLimits) {
+	if limits != nil {
+		s.limits = limits
+	}
+}
+
+func (s *BossDailyService) SetGameDataManager(manager *gamedata.Manager) {
+	s.gameData = manager
+}
+
+func (s *BossDailyService) limitsFor(char *domainchar.Character, now time.Time) domainactivity.HandbookLimits {
+	limits := s.limits()
+	if s.gameData == nil {
+		return limits
+	}
+	if right := s.gameData.GetPmRight(handbookRight); right != nil {
+		limits.PerDay += rightValue(right, char.CurrentPMLevel(now))
+	}
+	return limits
 }
 
 func (s *BossDailyService) ResolveBossNIDByDailyID(ctx context.Context, dailyBossID int) (int, string, bool) {
@@ -89,8 +118,10 @@ func (s *BossDailyService) GetBossDailyData(ctx context.Context, characterID int
 	}
 
 	currentTime := now.UnixMilli()
+	limits := s.limitsFor(char, now)
 	payload := map[string]interface{}{
-		"total": bossDailyDefaultTotal,
+		"total": limits.PerDay,
+		"each":  limits.EachBoss,
 		"t":     currentTime,
 		"data": map[string]interface{}{
 			"d":    currentDay,
@@ -126,52 +157,15 @@ func (s *BossDailyService) ValidateBossDailyBattle(ctx context.Context, characte
 	bossIDStr := fmt.Sprintf("%d", bossID)
 	currentTime := now.UnixMilli()
 
-	if config.Type == 1 {
-		entryN := 0
-		if entry, ok := state.PerBoss[bossIDStr]; ok {
-			if m, ok := entry.(map[string]interface{}); ok {
-				if n, ok := m["n"]; ok {
-					switch v := n.(type) {
-					case float64:
-						entryN = int(v)
-					case int:
-						entryN = v
-					case int64:
-						entryN = int(v)
-					}
-				}
-			}
-		}
-		if entryN >= config.Num {
-			return nil, errors.New("no attempts remaining")
-		}
-		state.PerBoss[bossIDStr] = map[string]interface{}{
-			"d": currentDay,
-			"n": entryN + 1,
-		}
-	} else if config.Type == 2 {
-		var lastTime int64
-		if entry, ok := state.PerBoss[bossIDStr]; ok {
-			if m, ok := entry.(map[string]interface{}); ok {
-				if t, ok := m["t"]; ok {
-					switch v := t.(type) {
-					case float64:
-						lastTime = int64(v)
-					case int:
-						lastTime = int64(v)
-					case int64:
-						lastTime = v
-					}
-				}
-			}
-		}
-		if lastTime > 0 && lastTime+config.Step > currentTime {
-			return nil, errors.New("cooldown not expired")
-		}
-		state.PerBoss[bossIDStr] = map[string]interface{}{
-			"t": currentTime,
-		}
+	limits := s.limitsFor(char, now)
+	fights := state.FightsWith(bossIDStr)
+	if fights >= limits.EachBoss {
+		return nil, ErrBossFightsUsed
 	}
+	if state.UsedCount >= limits.PerDay {
+		return nil, ErrHandbookFightsUsed
+	}
+	state.PerBoss[bossIDStr] = map[string]interface{}{"d": currentDay, "n": fights + 1}
 
 	state.UsedCount++
 	state.DoneForDay[bossIDStr] = bossID

@@ -29,8 +29,8 @@ func TestBossDailyGetData_ReturnsDefaultPayload(t *testing.T) {
 	if !ok {
 		t.Fatalf("payload.total type = %T, want int", payload["total"])
 	}
-	if total != bossDailyDefaultTotal {
-		t.Fatalf("payload.total = %d, want %d", total, bossDailyDefaultTotal)
+	if total != 32 {
+		t.Fatalf("payload.total = %d, want %d", total, 32)
 	}
 
 	currentTime, ok := payload["t"].(int64)

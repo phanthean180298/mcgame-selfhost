@@ -33,17 +33,15 @@ function roundsOf(people: ReadonlyMap<string, Row>): { readonly bosses: Readonly
   const trials = [...code("loop_trial.go").matchAll(/^\s*(\d+): (\d+),/gm)].map(([, npc, quest]) => [quest!, [Number(npc)]] as const);
   return { bosses: Object.fromEntries(bosses), trials: Object.fromEntries(trials) };
 }
-/** The server alone knows how often each boss of the handbook may be fought, so that is read there too. */
+/** The bosses of the handbook as the server has them. How often each may be fought comes with its answer. */
 function handbookOf(people: ReadonlyMap<string, Row>): Handbook {
   const code = readFileSync(join(ROOT, "internal/domain/activity/boss_config.go"), "utf8");
-  const hours = Number(/superBossRest = (\d+) \* time\.Hour/.exec(code)?.[1]);
-  const list = (name: string, tries: number): Handbook["bosses"] => {
-    const ids = [...(new RegExp(`${name} := \\[\\]int\\{([^}]*)\\}`).exec(code)?.[1] ?? "").matchAll(/\d+/g)].map(([id]) => id);
+  const list = (name: string, strong: 0 | 1): Handbook["bosses"] => {
+    const ids = [...(new RegExp(`${name} = \\[\\]int\\{([^}]*)\\}`).exec(code)?.[1] ?? "").matchAll(/\d+/g)].map(([id]) => id);
     if (ids.length === 0) throw new Error(`No bosses called ${name} in boss_config.go.`);
-    return ids.flatMap((id) => { const row = people.get(id); return row ? [[Number(id), count(row.lv), tries, (row.name ?? "").replace(/\s*\(lv\d+\)$/i, "").trim()] as const] : []; });
+    return ids.flatMap((id) => { const row = people.get(id); return row ? [[Number(id), count(row.lv), strong, (row.name ?? "").replace(/\s*\(lv\d+\)$/i, "").trim()] as const] : []; });
   };
-  if (!hours) throw new Error("No rest of the strong bosses in boss_config.go.");
-  return { rest: hours * 3_600_000, bosses: [...list("type1Normal2", 2), ...list("type1Normal4", 4), ...list("super", 0)] };
+  return { bosses: [...list("commonBosses", 0), ...list("superBosses", 1)] };
 }
 /** The place in the list is the number the server wants, so empty places count too. */
 function ridesOf(guides: readonly Row[], maps: ReadonlySet<string>): Readonly<Record<string, readonly Ride[]>> {

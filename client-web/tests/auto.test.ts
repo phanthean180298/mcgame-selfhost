@@ -16,7 +16,7 @@ const data: AutoData = {
   rides: { [HOME]: [[GUIDE, ISLAND, 0, 100]] },
   people: { [GIVER]: [HOME, 5, 5, "A"], [GUIDE]: [HOME, 9, 9, "B"], [RIVAL]: [ISLAND, 3, 3, "C"], [HOST]: [HOME, 1, 1, "D"] },
   loops: { [DEMON]: [HOST, 10, 50, 160] }, rounds: { [ROUND]: DEMON }, bosses: { [ROUND]: [99, [FIELD], 0, 70, 80] },
-  prey: { [SIDE]: [55] }, needs: { [NOTE]: [[Step.kill, 55, 3]], [FAR]: [[Step.kill, 56, 3]] }, sellers: { 4: [HOST] }, handbook: { rest: 1000, bosses: [[900, 5, 2, "Gà"], [901, 4, 0, "Rồng"]] }, flights: [],
+  prey: { [SIDE]: [55] }, needs: { [NOTE]: [[Step.kill, 55, 3]], [FAR]: [[Step.kill, 56, 3]] }, sellers: { 4: [HOST] }, handbook: { bosses: [[900, 5, 0, "Gà"], [901, 4, 1, "Rồng"]] }, flights: [],
 };
 const ways = { [HOME]: [[0, FIELD, 0, 0]], [FIELD]: [[0, HOME, 0, 0]] } as unknown as Parameters<typeof reachFrom>[0];
 const hunts = { 55: [FIELD] };

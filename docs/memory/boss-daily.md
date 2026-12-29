@@ -23,7 +23,7 @@ Payload shape required by panel:
 
 Current default behavior in Go scope:
 
-- `total = 16`
+- `total = 32` plus the VIP part, `each = 4` (read by client-web, unknown to the Flash panel)
 - `data.n = 0`
 - `data.data = {}`
 - `data.now = t`
@@ -65,13 +65,14 @@ full 58-row table and the four daily-only entries (2218 Thủy Tinh Bào lv55, 2
 Urboss, 2567 Buli, 2568 Bula) that have no world counterpart, plus the `WildList` cluster
 whose world rows also live on `pos_map_id=200`.
 
-## Super bosses: once every 8 hours
+## Fights a day (owner, 29 Dec 2026)
 
-Owner's rule of 25 Dec 2026: each of the 17 super bosses (`IsSuper: 1`) can be fought once every 8 hours per player, counted from the last fight (type 2, step 28800000). The original had 2 or 4 fights a day for 13 of them and one in 3 days for 2265-2268. Any new panel must use these values; the Flash panel has its own fixed table and still shows the old ones. All fights count towards the 16 of the day that the panel shows; the server does not refuse a 17th.
-
-## The 16 fights a day is not enforced (checked 25 Dec 2026)
-
-The panel shows `total` minus fights used ("Số lần còn lại"). `total` is sent by the server; 16 comes from the first Go code of this repo, the Flash client's own start value is 10, and no text names a number. At 0 the client still allows a fight: only the limit of each boss (`num` or `step`) greys out its button. So the real daily total is unknown and the server does not refuse a 17th fight.
+- Each boss, high ones too, 4 times a day. All bosses together 32 times a day. The server refuses the fifth and the 33rd; before, 16 was only shown and never enforced.
+- This replaces the rest of 8 hours of the 17 super bosses (rule of 25 Dec). The map bosses keep their own 1 hour.
+- VIP adds to the total only: right 29 of `data_tbl_pm_right` ("Tăng số lần Sổ Tay Ma Thú"), the original's numbers: VIP 3 to 5 +1, VIP 6 to 8 +2, VIP 9 +3. The 4 of one boss stay.
+- A fight counts when it starts, won or lost.
+- `public.game_tuning`: `handbook_boss_daily` (4) and `handbook_total_daily` (32), category `events`, edited on the admin page Game Config, tab Game tuning. They work at once, without a restart. Missing or negative values fall back to 4 and 32; 0 closes the handbook.
+- The Flash panel has its own fixed table of tries and still shows the old ones.
 
 ## The quick fight is closed (25 Dec 2026)
 

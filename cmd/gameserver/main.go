@@ -303,6 +303,8 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	premiumService.SetGameDataManager(gameDataManager)
 	offlineDelegationService := appactivity.NewOfflineDelegationService(characterRepo, petRepo, log)
 	bossDailyService := appactivity.NewBossDailyService(characterRepo, log)
+	bossDailyService.SetGameDataManager(gameDataManager)
+	bossDailyService.SetLimits(configStore.HandbookLimits)
 	startedActivityService := appactivity.NewStartedActivityService(postgres.NewActivityRepository(gameDb))
 
 	// Title system: repository + service

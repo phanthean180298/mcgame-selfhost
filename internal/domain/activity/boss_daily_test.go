@@ -72,36 +72,39 @@ func TestReset_ClearsDailyState(t *testing.T) {
 	}
 }
 
-func TestReset_PreservesType2Cooldowns(t *testing.T) {
-	state := &BossDailyState{
-		PerBoss: map[string]interface{}{
-			"2204": map[string]interface{}{"d": "3|12|0", "n": 2},
-			"2265": map[string]interface{}{"t": int64(1000)},
-		},
-	}
+func TestReset_GivesEveryBossItsFightsBack(t *testing.T) {
+	state := &BossDailyState{PerBoss: map[string]interface{}{
+		"2204": map[string]interface{}{"d": "3|12|0", "n": 2},
+		"2265": map[string]interface{}{"t": int64(1000)},
+	}}
 
 	state.Reset("3|13|1", 2000)
 
-	entry2204 := state.PerBoss["2204"].(map[string]interface{})
-	if n, ok := entry2204["n"]; !ok || n.(int) != 0 {
-		t.Fatalf("type-1 boss n after reset = %v, want 0", entry2204["n"])
+	if state.FightsWith("2204") != 0 || state.FightsWith("2265") != 0 || len(state.PerBoss) != 0 {
+		t.Fatalf("PerBoss after reset = %v, want empty", state.PerBoss)
 	}
-	if _, ok := entry2204["d"]; ok {
-		t.Fatal("type-1 boss should not have 'd' after reset")
-	}
+}
 
-	entry2265 := state.PerBoss["2265"].(map[string]interface{})
-	if tVal, ok := entry2265["t"]; !ok || tVal.(int64) != 1000 {
-		t.Fatalf("type-2 boss t after reset = %v, want 1000", entry2265["t"])
+func TestFightsWith(t *testing.T) {
+	state := &BossDailyState{PerBoss: map[string]interface{}{
+		"1": map[string]interface{}{"n": 1},
+		"2": map[string]interface{}{"n": float64(2)},
+		"3": map[string]interface{}{"n": int64(3)},
+		"4": map[string]interface{}{"t": int64(1000)},
+	}}
+	for id, want := range map[string]int{"1": 1, "2": 2, "3": 3, "4": 0, "5": 0} {
+		if got := state.FightsWith(id); got != want {
+			t.Errorf("FightsWith(%s) = %d, want %d", id, got, want)
+		}
 	}
 }
 
 func TestToMap(t *testing.T) {
 	state := &BossDailyState{
-		Day:       "3|13|1",
-		UsedCount: 3,
-		Now:       2000,
-		PerBoss:   map[string]interface{}{"2204": map[string]interface{}{"n": 1}},
+		Day:        "3|13|1",
+		UsedCount:  3,
+		Now:        2000,
+		PerBoss:    map[string]interface{}{"2204": map[string]interface{}{"n": 1}},
 		DoneForDay: map[string]interface{}{"2204": 2204},
 	}
 
@@ -174,26 +177,20 @@ func TestBossDailyCycleDay(t *testing.T) {
 	}
 }
 
-func TestGetBossConfig_Type1Normal(t *testing.T) {
+func TestGetBossConfig_Common(t *testing.T) {
 	cfg := GetBossConfig(2204)
 	if cfg == nil {
 		t.Fatal("GetBossConfig(2204) = nil, want config")
 	}
-	if cfg.Type != 1 {
-		t.Fatalf("Type = %d, want 1", cfg.Type)
-	}
 	if cfg.IsSuper != 0 {
 		t.Fatalf("IsSuper = %d, want 0", cfg.IsSuper)
-	}
-	if cfg.Num != 2 {
-		t.Fatalf("Num = %d, want 2", cfg.Num)
 	}
 	if cfg.S != 1.0 {
 		t.Fatalf("S = %f, want 1.0", cfg.S)
 	}
 }
 
-func TestGetBossConfig_Type1Super(t *testing.T) {
+func TestGetBossConfig_High(t *testing.T) {
 	cfg := GetBossConfig(2262)
 	if cfg == nil {
 		t.Fatal("GetBossConfig(2262) = nil, want config")
@@ -203,28 +200,13 @@ func TestGetBossConfig_Type1Super(t *testing.T) {
 	}
 }
 
-func TestGetBossConfig_Type2Cooldown(t *testing.T) {
-	cfg := GetBossConfig(2265)
-	if cfg == nil {
-		t.Fatal("GetBossConfig(2265) = nil, want config")
-	}
-	if cfg.Type != 2 {
-		t.Fatalf("Type = %d, want 2", cfg.Type)
-	}
-	if cfg.Step != 28800000 {
-		t.Fatalf("Step = %d, want 8 hours", cfg.Step)
-	}
+func TestBossConfig_HighBosses(t *testing.T) {
 	supers := 0
-	for id, cfg := range BossDailyConfigs {
-		if cfg.IsSuper == 1 {
-			supers++
-			if cfg.Type != 2 || cfg.Step != 28800000 {
-				t.Errorf("super boss %d is not on the 8 hour rest", id)
-			}
-		}
+	for _, cfg := range BossDailyConfigs {
+		supers += cfg.IsSuper
 	}
-	if supers != 17 {
-		t.Fatalf("%d super bosses, want 17", supers)
+	if supers != 17 || len(BossDailyConfigs) != 79 {
+		t.Fatalf("%d high bosses of %d, want 17 of 79", supers, len(BossDailyConfigs))
 	}
 }
 

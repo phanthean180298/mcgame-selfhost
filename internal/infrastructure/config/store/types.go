@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	domainactivity "mcgame-server/internal/domain/activity"
 	domainfarm "mcgame-server/internal/domain/farm"
 )
 
@@ -44,6 +45,7 @@ type snapshot struct {
 	DropMultiplier      float64
 	GoldMultiplier      float64
 	ManorLevelWeights   domainfarm.LevelWeights
+	HandbookLimits      domainactivity.HandbookLimits
 	TimedMultipliers    []TimedMultiplier
 	ScheduleBossEnabled bool
 	ScheduleBossTick    time.Duration
@@ -72,6 +74,7 @@ func defaultSnapshot() snapshot {
 		DropMultiplier:       1.0,
 		GoldMultiplier:       1.0,
 		ManorLevelWeights:    domainfarm.DefaultLevelWeights,
+		HandbookLimits:       domainactivity.DefaultHandbookLimits,
 		ScheduleBossEnabled:  true,
 		ScheduleBossTick:     30 * time.Second,
 		FeaturesEnabled:      map[string]bool{},
@@ -146,6 +149,13 @@ func decodeLevelWeights(raw json.RawMessage, fallback domainfarm.LevelWeights) d
 	}
 	if weights, ok := domainfarm.LevelWeightsFrom(values); ok {
 		return weights
+	}
+	return fallback
+}
+
+func decodeCount(raw json.RawMessage, fallback int) int {
+	if count := decodeInt(raw, fallback); count >= 0 {
+		return count
 	}
 	return fallback
 }
