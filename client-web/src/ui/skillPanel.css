@@ -1,6 +1,7 @@
 /* The numbers and the green button are drawings of the original, made larger by ~/Documents/mcgame-art/khung-goc/lam-kynang.mjs. */
-.original.skills-window .tabs.side button { width: 31px; height: 39px; padding: 0 1px 0 3px; font-size: 9.5px; line-height: 1.1; }
-.skill-row { border-radius: 4px; background: linear-gradient(#1d6a80, #0d3d52); box-shadow: inset 0 0 0 1px #49a7b4; }
+.original.skills-window .tabs.side { gap: 0; }
+.original.skills-window .tabs.side button { width: 24px; height: 40px; margin: 0; padding: 0; font-size: 8.8px; letter-spacing: -0.2px; line-height: 1.15; }
+.skill-row { box-sizing: border-box; border: 0 solid transparent; border-image: url("./original/skillrow.webp") 41 30 41 31 fill / 15.3px 11.2px 15.2px 11.4px; }
 .skill-row.lacking { opacity: 0.6; }
 .skill-row .slot[draggable="true"] { cursor: grab; }
 .skill-row.unknown .slot img, .skill-level[aria-disabled="true"] { filter: grayscale(1); }

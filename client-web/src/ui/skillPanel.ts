@@ -7,6 +7,7 @@ import type { Session } from "../game/session.ts";
 import { askBox } from "./ask.ts";
 import { itemRow, number, skillBook, skillRow } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
+import { line } from "./exact.ts";
 import { choose, type FightChoice } from "./forFight.ts";
 import { slot } from "./frame.ts";
 import { hint } from "./hover.ts";
@@ -16,8 +17,8 @@ import { skillTip } from "./tips.ts";
 
 /** In the order of `From`. */
 const TABS = ["Chủ động", "Bị động", "Hôn nhân", "Luyện", "Bang hội", "T khí", "KN sống"];
-const SIZE = { width: 380, height: 358 };
-const [ON_PAGE, ROW, LEVELS, WEAPON_LEVELS] = [5, 48, 10, 3];
+const SIZE = { width: 372, height: 358 };
+const [ON_PAGE, ROW, LEVELS, WEAPON_LEVELS] = [5, 47, 10, 3];
 /** Skills one can use in a fight have this kind. */
 const USABLE = 1;
 /** Where the row keeps its levels, and how wide one is in the picture. */
@@ -28,7 +29,7 @@ export class SkillPanel {
   private box: HTMLElement | undefined;
   private readonly list = make("div", "well skill-list");
   private readonly heads = make("div", "tabs side");
-  private readonly points = make("output", "field");
+  private readonly points = line("", [64, 334, 100, 18]);
   private readonly pages = pager((step) => { this.page += step; this.draw(); });
   private tab: number = From.active;
   private page = 0;
@@ -49,7 +50,7 @@ export class SkillPanel {
 
   toggle(): void {
     if (this.box) return this.close();
-    this.box = originalWindow("Kỹ năng", SIZE, () => this.close(), at(this.heads, 8, 42), at(this.list, 38, 36, 334, 286), at(this.pages.view, 160, 290), at(make("i", "skill-points"), 44, 328, 15, 15), at(this.points, 62, 326, 112, 19));
+    this.box = originalWindow("Kỹ năng", SIZE, () => this.close(), at(this.heads, 7, 50), at(this.list, 30, 40, 332, 290), at(this.pages.view, 202, 295), at(make("i", "skill-points"), 47, 334, 16, 16), hint(this.points, "Kinh nghiệm kỹ năng"));
     this.box.classList.add("skills-window");
     this.box.classList.toggle("in-fight", this.choice !== undefined);
     showWindow(this.ui, this.box);
@@ -104,9 +105,9 @@ export class SkillPanel {
     const press = (wanted = id): void => { if (this.choice) choose(this.choice, wanted, this.tell); };
     const picture = hint(slot({ name, picture: icon ? `/art/icons/${icon}` : "", quality: "common", count: 1 }, () => press()), () => skillTip(id));
     if (has(known) && kind === USABLE) this.carries(picture, id);
-    const row = at(make("div", has(known) ? "skill-row" : "skill-row unknown", at(picture, 6, 4), at(make("span", "skill-name", name), 44, 3, 55, 36), ...this.levels(known, press)), 7, 9 + index * ROW, 320, 42);
+    const row = at(make("div", has(known) ? "skill-row" : "skill-row unknown", at(picture, 6, 3), at(make("span", "skill-name", name), 45, 2, 54, 37), ...this.levels(known, press)), 7, 5 + index * ROW, 320, 41);
     if (this.choice?.why(id)) row.classList.add("lacking");
-    if (this.tab !== From.marriage) row.append(at(this.learn(await this.offer(known, name)), 283, 8, 32, 26));
+    if (this.tab !== From.marriage) row.append(at(this.learn(await this.offer(known, name)), 283, 7, 32, 26));
     return row;
   }
   /** A skill is pulled onto the bar for quick use, as in the original. */
@@ -123,7 +124,7 @@ export class SkillPanel {
       level.style.backgroundPositionX = `${-index * LEVEL_WIDE}px`;
       level.addEventListener("click", () => { if (index <= own) press(step?.[0]); });
       if (step) hint(level, () => skillTip(step[0]));
-      return at(level, FIRST_LEVEL + index * LEVEL_WIDE, 8, index === LEVELS - 1 ? LAST_WIDE : LEVEL_WIDE, 27);
+      return at(level, FIRST_LEVEL + index * LEVEL_WIDE, 7, index === LEVELS - 1 ? LAST_WIDE : LEVEL_WIDE, 27);
     });
   }
 
