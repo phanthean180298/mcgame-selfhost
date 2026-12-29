@@ -135,6 +135,7 @@ async function saveSheet(page: Page, name: string, found: Read, exact = false, s
     head: read.head,
     pages: files.length,
     parts: read.parts,
+    blend: read.blend,
     pictures: read.pictures.map(({ width, height }, index) => [spots[index]!.page, spots[index]!.x, spots[index]!.y, Math.ceil(width), Math.ceil(height)]),
     frames: read.frames.map((frame) => frame.map(([id, ...rest]) => [at.get(id), ...rest])),
   }));

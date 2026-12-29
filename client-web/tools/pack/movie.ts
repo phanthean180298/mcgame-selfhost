@@ -22,6 +22,8 @@ export interface Read {
   readonly parts: Readonly<Record<string, readonly [number, number]>>;
   readonly frames: readonly (readonly Placing[])[];
   readonly pictures: readonly Source[];
+  /** The whole picture is added to the light behind it, so its black does not show. */
+  readonly blend?: "add";
 }
 const PROGRAM = 72;
 const NAMED_PROGRAM = 82;

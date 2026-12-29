@@ -12,6 +12,8 @@ export interface Packed {
   readonly parts: Readonly<Record<string, readonly [number, number]>>;
   readonly pictures: readonly (readonly [page: number, x: number, y: number, width: number, height: number])[];
   readonly frames: readonly (readonly Placing[])[];
+  /** Added to what lies behind, as the original does with pictures on black. */
+  readonly blend?: "add";
 }
 export interface Sheet extends Omit<Packed, "pictures" | "pages"> { readonly textures: readonly Texture[] }
 

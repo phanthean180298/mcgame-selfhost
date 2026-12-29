@@ -20,6 +20,8 @@ const MOST_TICKS = 160;
 const FINER = 2;
 const MOST_DOTS = 2048 * 2048 * 2;
 const PASSES_ROOM = 2;
+/** How a file says that a thing is added to what lies behind it. */
+const ADDED = 8;
 
 type Born = Placed & { readonly born: number };
 type Deed = { readonly stop: true } | { readonly go: number };
@@ -163,11 +165,17 @@ export function isWhole(file: Buffer): boolean {
   return "places" in movie.describe() && momentsOf(movie).every((moment) => flat(movie.library, moment) !== undefined);
 }
 
+/** Whether everything on the stage is added to the field behind it. Light mixed deeper inside is already in the drawings. */
+export const isAdded = (moments: readonly Moment[]): boolean => {
+  const placed = moments.flatMap((moment) => moment.placed);
+  return placed.length > 0 && placed.every(({ blend }) => blend === ADDED);
+};
+
 export function readEffect(file: Buffer): Read {
   const movie = new Animation(file);
   const { library } = movie;
   const moments = momentsOf(movie);
-  const base = { rate: STAGE_RATE, foot: undefined, head: undefined, parts: {} };
+  const base = { rate: STAGE_RATE, foot: undefined, head: undefined, parts: {}, ...(isAdded(moments) ? { blend: "add" as const } : {}) };
   const rows = moments.map((moment) => flat(library, moment));
   if (rows.every((row) => row !== undefined)) {
     const pictures = [...new Set(rows.flatMap((row) => row.map(({ id }) => id)))].map((id) => {

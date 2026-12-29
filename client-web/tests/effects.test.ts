@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { CLASS_SKILL_LOOKS } from "../src/game/classSkills.ts";
 import { BY_NAME, effectOf, EFFECTS, kindOf, plainName } from "../src/game/effects.ts";
+import { isAdded } from "../tools/pack/effect.ts";
 
 const skill = (name: string, type: number, element = -1, target = 4) => kindOf({ name, type, element, target });
 test("ornaments around a name do not make another skill", () => {
@@ -65,4 +66,11 @@ test("the element told by the server picks the picture of a Marksman skill", () 
 test("stones fly before the earth breaks, and the wave is one for each target", () => {
   expect(effectOf({}, "Đại Địa Chi Nộ", 4)).toEqual({ look: "2080130000425", bullet: "2080130000434" });
   expect(effectOf({}, "Hải Vương Hống", 5)).toEqual({ look: "2080130000430", bullet: "2080130000437" });
+});
+test("a picture on black is added to the field, and only when all of it is", () => {
+  const thing = (blend?: number) => ({ depth: 1, id: 1, matrix: { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 }, ...(blend ? { blend } : {}) });
+  expect(isAdded([{ placed: [thing(8)] }, { placed: [] }, { placed: [thing(8)] }])).toBe(true);
+  expect(isAdded([{ placed: [thing(8), thing()] }])).toBe(false);
+  expect(isAdded([{ placed: [thing(4)] }])).toBe(false);
+  expect(isAdded([{ placed: [] }])).toBe(false);
 });

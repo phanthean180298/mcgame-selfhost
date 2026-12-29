@@ -57,6 +57,7 @@ export async function playedOn({ look, times = 1 }: Effect): Promise<Pick<Moving
   const sheet = name && await loadSheet(name).catch((error: unknown) => void console.warn(String(error)));
   if (!sheet || sheet.frames.length === 0) return undefined;
   const view = new Container();
+  if (sheet.blend) view.blendMode = sheet.blend;
   const { length } = sheet.frames;
   let drawn = -1;
   const move = (part: number): void => {
