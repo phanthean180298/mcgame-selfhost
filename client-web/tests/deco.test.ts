@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { amountWords, bookOf, chipsOf, makingOf, materialsFor, ownedIn, runesGive, runesOf, tryPrice, vesselLight, vesselPicture, vesselsOf, type DecoData } from "../src/game/deco.ts";
+import { amountWords, bookOf, chipsOf, isLucky, makingOf, materialsFor, ownedIn, runesGive, runesOf, tryPrice, vesselLight, vesselPicture, vesselsOf, type DecoData } from "../src/game/deco.ts";
 import type { Owned } from "../src/game/items.ts";
 
 const row = (prop: number, amount: number) => ["Phù Văn", 1, 2, 1, prop, amount, 10, 25, 2, "a.png"] as const;
@@ -8,6 +8,9 @@ test("owned shapes are read from every spelling of the server", () => {
   for (const flag of ["{r:[1,0],s:{5:1,7:0}}", '{"r":[1],"s":{"5":"1"}}', { r: [1], s: { 5: 1 } }]) expect([...ownedIn(flag)]).toEqual([5]);
   expect(ownedIn("{r:{},s:{}}").size).toBe(0);
   expect(ownedIn(undefined).size).toBe(0);
+});
+test("only the buff for vessels brings luck", () => {
+  expect([isLucky(new Map([[1, { state: 3264 }]])), isLucky(new Map([[1, { state: 3263 }]])), isLucky(new Map())]).toEqual([true, false, false]);
 });
 test("vessels stand in the order of their places with all sixteen places for runes", () => {
   const [first, second] = vesselsOf({ 2: { position: "2", hid: "9", did: "5", isShow: "1", showLvl: "2", r3: "4", activeFlag: "{r:[],s:{5:1}}" }, 1: { position: "1", hid: "1" } });

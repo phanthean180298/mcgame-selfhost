@@ -20,6 +20,10 @@ export interface DecoData {
 export const RUNE_PLACES = 16;
 export const RuneBag = { character: 0, pet: 1 } as const;
 /** Levels of a vessel that open the places, always one for the character and one for the pet. */
+/** The buff "Đội Quân Sắt Thép" adds this many points to the chance of raising a vessel. */
+export const LUCK = 10;
+const LUCKY = 3264;
+export const isLucky = (auras: ReadonlyMap<number, { readonly state: number }>): boolean => [...auras.values()].some(({ state }) => state === LUCKY);
 export const PLACE_LEVELS = [5, 10, 15, 20, 25, 30, 40, 50] as const;
 /** Levels of a vessel for the second and the third look. */
 export const LOOK_LEVELS = [0, 30, 50] as const;

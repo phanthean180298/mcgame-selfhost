@@ -1,4 +1,5 @@
 /** Wings, with the list of the original: joining, new numbers, new locked numbers, holes, stars, and the works for feathers. */
+import { numberOf } from "../game/hero.ts";
 import type { Bonus, Owned } from "../game/items.ts";
 import { bagOf, inBag } from "../game/workshop.ts";
 import { bestFixed, bestNumbers, BIND_PIECES, bindProblem, holePieces, JOIN, joinRate, mostHoles, mostJoined, rollPieces, rollProblem, WingCost, wingNumbers, wingsOf, WingStuff, WingWorkshop } from "../game/workshopWing.ts";
@@ -60,7 +61,7 @@ export function wingPage(bench: Bench, narrow: boolean): Page {
     const spare = wingsOf(session.things, craft).filter(inBag);
     const parts = others.map((id) => spare.find((one) => one.id === id)).filter((one) => one !== undefined && one.id !== main?.id) as Owned[];
     const most = senior && main ? mostJoined(main.color) : JOIN;
-    const rate = main ? joinRate(main, parts, senior) : "Hãy đặt cánh chính vào ô.";
+    const rate = main ? joinRate(main, parts, senior, numberOf(session.self, "pmLevel")) : "Hãy đặt cánh chính vào ô.";
     const fits = (one: Owned): boolean => main !== undefined && one.id !== main.id && one.color === main.color && (!senior || one.template === main.template);
     const free = (): readonly Owned[] => spare.filter((one) => fits(one) && !parts.some(({ id }) => id === one.id));
     const places = Array.from({ length: most }, (_, index) => {

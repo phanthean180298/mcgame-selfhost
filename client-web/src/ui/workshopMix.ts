@@ -1,4 +1,5 @@
 /** Two pages of one kind: materials become better materials, and gems become better gems. */
+import { numberOf } from "../game/hero.ts";
 import type { Owned } from "../game/items.ts";
 import { bagOf, canGrow, canMix, growRate, mixRate } from "../game/workshop.ts";
 import { label, sample, stepper, type Bench, type Page } from "./bench.ts";
@@ -22,7 +23,7 @@ export function mixPage(bench: Bench, narrow: boolean, what: "material" | "gem")
     const own = bench.owned(chosen);
     const thing = own && fits(own) ? own : undefined;
     const pieces = count.value();
-    const rate = thing ? `${isGem ? growRate(pieces) : mixRate(thing.color, pieces)}%` : "";
+    const rate = thing ? `${isGem ? growRate(pieces) : mixRate(thing.color, pieces, numberOf(session.self, "pmLevel"))}%` : "";
     const press = (all: boolean) => (): void => bench.run(async () => {
       const { won, made } = await work.mix(what, all, thing!.id, pieces);
       const [name, done, failed] = isGem ? ["bảo thạch", "Thăng cấp thành công", "Thăng cấp bảo thạch thất bại!"] : ["nguyên liệu", "Dung hợp thành công", "Dung hợp nguyên liệu thất bại!"];

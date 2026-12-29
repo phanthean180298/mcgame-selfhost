@@ -49,12 +49,12 @@ export class DecoratePanel {
     this.tabs = tabsAt(tabRow("Hồn Khí Vương Tộc", PAGES, (page) => this.turn(page)), 24, 39, [60, 66, 60, 60]);
     this.box = originalWindow("Hồn Khí Vương Tộc", { width: NARROW, height: HEIGHT }, () => this.close(), at(make("div", "well"), 15, 60, 570, 360), this.body, this.tabs);
     this.box.classList.add("decorate");
-    this.session.selfChanged.add(this.redraw);
+    for (const changed of [this.session.selfChanged, this.session.aurasChanged]) changed.add(this.redraw);
     showWindow(this.ui, this.box);
     void attempt(this.session, this.tell, decoData().then((data) => { this.data = data; this.draw(); return Promise.all([this.calls.loadRunes(), this.calls.loadTreasures()]); }).then(this.redraw), "Chưa mở được Hồn Khí.");
   }
   private close(): void {
-    this.session.selfChanged.delete(this.redraw);
+    for (const changed of [this.session.selfChanged, this.session.aurasChanged]) changed.delete(this.redraw);
     dropWindow(this.box);
     this.box = undefined;
   }

@@ -14,7 +14,7 @@ test("only gear that is worn or in the bag comes to the workshop, worn first", (
 });
 test("the chances are those of the server", () => {
   expect([starRate(0, 5, false), starRate(3, 5, false), starRate(9, 5, false), starRate(9, 3, false), starRate(9, 5, true), starRate(10, 5, false)]).toEqual([100, 80, 30, 18, 45, 0]);
-  expect([mixRate(0, 5), mixRate(3, 2), mixRate(4, 5)]).toEqual([100, 40, 30]);
+  expect([mixRate(0, 5), mixRate(3, 2), mixRate(4, 5), mixRate(4, 5, 3), mixRate(4, 5, 9), mixRate(3, 2, 9)]).toEqual([100, 40, 30, 30, 36, 40]);
   expect([0, 1, 2, 9].map(diamondFor)).toEqual([1, 1, 2, 5]);
   expect([60, 61, 100, 101].map(soulStoneFor)).toEqual([1659, 1660, 1661, 1662]);
 });

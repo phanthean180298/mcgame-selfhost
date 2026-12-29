@@ -7,6 +7,7 @@ const pet = (id: number, news: Pet = {}): Pet => ({ id, tid: 9, growRate: 1.5, s
 
 test("the chances are those of the server", () => {
   expect([train.starOdds(0), train.starOdds(7), train.starOdds(11), train.starOdds(12)]).toEqual([100, 30, 20, undefined]);
+  expect([train.starOdds(2, true), train.starOdds(7, true), train.starOdds(11, true), train.starOdds(12, true)]).toEqual([100, 50, 35, undefined]);
   expect([train.fusionOdds(2, 9), train.fusionOdds(3, 0), train.fusionOdds(3, 9), train.fusionOdds(4, 9)]).toEqual([50, 30, 37, undefined]);
   expect([train.seniorOdds(2, 3), train.seniorOdds(2, 4), train.seniorOdds(2, 10), train.seniorOdds(3, 16), train.seniorOdds(1, 4)]).toEqual([undefined, 50, 100, 100, undefined]);
   expect([train.mostSenior(2), train.mostSenior(3), train.mostSenior(4), train.seniorPills(3, 5), train.seniorPills(2, 9)]).toEqual([10, 16, 0, 10, 1]);
@@ -14,6 +15,11 @@ test("the chances are those of the server", () => {
 test("only resting pets of the same kind and colour without gear are used up", () => {
   const all = [pet(1), pet(2), pet(3, { tid: 8 }), pet(4, { growRate: 1.7 }), pet(5, { state: 1 }), pet(6, { property: { equ3: 77 } }), pet(7, { state: 2 })];
   expect(train.partnersOf(all[0]!, all).map(({ id }) => id)).toEqual([2]);
+});
+test("the page for points shows them all, and no stone is wasted", () => {
+  expect(train.pointsOf(pet(1, { property: { finalStrength: 12, lastPoint: 5 } }))).toEqual([["Lực", 12], ["Xảo", 0], ["Nhẫn", 0], ["Trí", 0], ["Thần", 0], ["Điểm", 5]]);
+  const [main, cost] = [pet(1, { growRate: 1.8 }), pet(2, { growRate: 2.3, creatureData: { classId: 2, classIds: "10" } })];
+  expect([train.usefulStones(main, cost, 5), train.usefulStones(main, cost, 1)]).toEqual([2, 1]);
 });
 test("an illusion needs a locked main pet and two good ones", () => {
   const [main, cost] = [pet(1, { growRate: 1.8 }), pet(2, { growRate: 2.3, creatureData: { classId: 2, classIds: "10" } })];

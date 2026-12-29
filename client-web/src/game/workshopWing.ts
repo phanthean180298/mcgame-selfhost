@@ -2,7 +2,7 @@
 import type { Value } from "../net/channel.ts";
 import { dict, type Dict } from "./battle.ts";
 import { ownedOf, type Bonus, type Owned, type Things } from "./items.ts";
-import { HOLES, isAtHand, REFUSED, type Craft, type Workshop } from "./workshop.ts";
+import { HOLES, isAtHand, REFUSED, vipRate, type Craft, type Workshop } from "./workshop.ts";
 
 /** The numbers of the template, before the colour and the stars: speed, life, both defences, and the locked share. */
 export type WingRow = readonly [speed: number, life: number, defense: number, magic: number, fixed: number];
@@ -45,7 +45,7 @@ export function bestNumbers({ template, color, stars }: Owned, craft: Craft): { 
 export const bestFixed = ({ template }: Owned, craft: Craft): readonly Bonus[] => [SPEED, LIFE].map((prop) => [prop, Math.round(craft.wings[template]![4] * TOPS[BEST]!)] as const);
 
 /** The chance of a joining, or why it cannot be. */
-export function joinRate(main: Owned, others: readonly Owned[], senior: boolean): number | string {
+export function joinRate(main: Owned, others: readonly Owned[], senior: boolean, vip = 0): number | string {
   if (main.color >= BEST) return "Cánh đã đạt giới hạn dung hợp, không thể dung hợp nữa";
   if (others.some(({ color }) => color !== main.color)) return "Màu sắc cánh không phù hợp!";
   const strangers = others.filter(({ template }) => template !== main.template).length;
@@ -57,7 +57,7 @@ export function joinRate(main: Owned, others: readonly Owned[], senior: boolean)
   }
   if (others.length !== JOIN) return `Cần ${JOIN} cánh phụ cùng màu.`;
   if (strangers > 0 && [main, ...others].some(({ template }) => template === LIGHT_WING)) return "Cánh Ánh Sáng chỉ dung hợp với cánh cùng loại.";
-  return JOIN_RATES[main.color]! - strangers * OTHER_KIND;
+  return JOIN_RATES[main.color]! - strangers * OTHER_KIND + (main.color === PURPLE ? vipRate(vip) : 0);
 }
 export const mostJoined = (color: number): number => JOIN - 1 + (SENIOR_RATES[color]?.length ?? 1);
 export const mostHoles = ({ color }: Owned): number => MOST_HOLES[color] ?? 0;

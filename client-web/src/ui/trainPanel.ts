@@ -26,6 +26,7 @@ export type TrainPage = (typeof PAGES)[number];
 const READY: Partial<Record<TrainPage, readonly [kind: PillKind, template: number]>> = { "Phục Sinh": [Pill.growth, 1870], "Tẩy Điểm": [Pill.points, 1526] };
 const SAME = "Pet phụ phải cùng loại, cùng màu, đang nghỉ và đã gỡ trang bị.";
 const [HEAD, SLOT, TOLD, DEED] = [118, 138, 181, 214] as const;
+const chance = (odds: number): string => `Xác suất thành công: ${Math.round(odds * 10) / 10}%`;
 const hundredths = (value: number): string => String(Math.round(value * 100) / 100);
 
 interface PetPlace { readonly pets: () => readonly Pet[]; readonly none: string }
@@ -59,7 +60,7 @@ export class TrainPanel {
     if (this.main !== pet) this.empty();
     this.main = pet;
     this.page = page;
-    if (this.box) dropWindow(this.box); else for (const changed of [this.session.petsChanged, this.session.thingsChanged]) changed.add(this.draw);
+    if (this.box) dropWindow(this.box); else for (const changed of [this.session.petsChanged, this.session.thingsChanged, this.session.aurasChanged]) changed.add(this.draw);
     const heads = tabs(PAGES.map((name) => ({ name, body: this.bodies.get(name)!, shown: () => { if (this.page === name) return; this.page = name; this.used = []; this.told = ""; this.explain(undefined); this.draw(); } })));
     const row = heads.firstElementChild as HTMLElement;
     this.box = originalWindow("Luyện pet", SIZE, () => this.close(), at(row, 24, 38), at(make("div", "well", ...this.bodies.values()), 12, 60, 435, 270));
@@ -71,7 +72,7 @@ export class TrainPanel {
     this.draw();
   }
   close(): void {
-    for (const changed of [this.session.petsChanged, this.session.thingsChanged]) changed.delete(this.draw);
+    for (const changed of [this.session.petsChanged, this.session.thingsChanged, this.session.aurasChanged]) changed.delete(this.draw);
     dropWindow(this.box);
     this.box = undefined;
   }
@@ -194,7 +195,7 @@ export class TrainPanel {
     const { pet } = this;
     const [star, blessing, clear] = [this.pill(Pill.star), this.pill(Pill.blessing), this.pill(Pill.clear)];
     const stars = pet ? train.starsOf(pet) : 0;
-    const odds = train.starOdds(stars);
+    const odds = train.starOdds(stars, train.isClever(this.session.auras));
     const missing = !pet ? "Hãy đặt pet vào trước." : "";
     const add = async (): Promise<void> => {
       const won = await train.addStar(this.session, pet!, star!.thing.id, blessing?.thing.id ?? 0);
@@ -202,7 +203,7 @@ export class TrainPanel {
     };
     const risky = stars >= train.RISKY_STAR && !blessing;
     return [...this.mainPlace("Pet", 93, () => true, "Bạn chưa có pet."), ...this.pillPlace("Nội Đơn Chúc Phúc", 200, [Pill.blessing], "Trong túi không có Nội Đơn Chúc Phúc."), ...this.pillPlace("Nội đơn", 307, [Pill.star, Pill.clear], "Trong túi không có nội đơn."),
-      this.words(this.told || (!pet ? "" : odds === undefined ? `Số sao hiện tại: ${stars}, đã đạt số sao tối đa!` : `Số sao hiện tại: ${stars}, xác suất thành công: ${odds}%`)),
+      this.words(!pet ? "" : odds === undefined ? `Số sao hiện tại: ${stars}, đã đạt số sao tối đa!` : `Số sao hiện tại: ${stars}, xác suất thành công: ${odds}%`),
       this.deed("Nâng", 150, 60, missing || (star ? "" : "Hãy đặt nội đơn vào."), add, risky && star && pet ? { words: "Pet từ 8 sao trở lên: nếu không dùng Nội Đơn Chúc Phúc, khi thất bại số sao sẽ về 0. Tiếp tục?", act: add } : undefined),
       this.deed("Xóa sao", 224, 66, missing || (clear ? "" : "Cần đặt Nội Đơn Phụng Hoàng vào ô nội đơn."), async () => { await train.clearStars(this.session, pet!, clear!.thing.id); this.result("Số sao của pet đã về 0."); })];
   }
@@ -227,7 +228,7 @@ export class TrainPanel {
       (id) => { const others = this.used.filter((one) => one !== (used[index] && idOf(used[index]))); this.used = id ? [...others, id] : others; }));
     const reason = !pet ? "Hãy đặt pet chính vào trước." : odds === undefined ? "Pet cam đã đến giới hạn, không thể dung hợp." : used.length < train.FUSED ? `Cần ${train.FUSED} pet phụ.` : "";
     return [...this.mainPlace("Pet chính", 198, (one) => train.rankOf(one) < train.Rank.orange, "Không có pet nào dung hợp được."), at(make("span", "head", "Pet phụ"), 42, 150, 54), at(make("span", "head", "Pet phụ"), 334, 150, 54), ...places,
-      at(make("p", "told", this.told || (odds === undefined ? (pet ? "Đã đến giới hạn" : "") : `Thành công: ${odds}%`)), 142, TOLD, 146), this.fuseDeed(187, used, reason), this.swap("Cao cấp")];
+      at(make("p", "told", odds === undefined ? (pet ? "Đã đến giới hạn" : "") : chance(odds)), 142, TOLD, 146), this.fuseDeed(187, used, reason), this.swap("Cao cấp")];
   }
   private manyFused(): readonly HTMLElement[] {
     const { pet } = this;
@@ -247,7 +248,7 @@ export class TrainPanel {
     })), ...(partners.length ? [] : [make("p", "soft", pet ? SAME : "Hãy đặt pet chính vào trước.")]));
     const reason = !pet ? "Hãy đặt pet chính vào trước." : !most ? "Chỉ pet lam và tím mới dung hợp cao cấp được." : used.length < train.FUSED ? `Ít nhất ${train.FUSED} pet phụ.` : owned < pills ? `Cần ${pills} viên Nội Đơn Tinh Linh, bạn có ${owned}.` : "";
     return [...this.mainPlace("Pet chính", 60, (one) => train.mostSenior(train.rankOf(one)) > 0, "Không có pet lam hoặc tím."),
-      at(list, 160, 114, 262, 92), at(make("p", "numbers", `Pet phụ: ${used.length}/${most || "?"}\nNội Đơn Tinh Linh: ${owned}/${pills}`), 14, 178, 142), at(make("p", "told", this.told || (odds === undefined ? "" : `Thành công: ${odds}%`)), 10, DEED + 3, 146), this.fuseDeed(187, used, reason), this.swap("Cao cấp")];
+      at(list, 160, 114, 262, 92), at(make("p", "numbers", `Pet phụ: ${used.length}/${most || "?"}\nNội Đơn Tinh Linh: ${owned}/${pills}`), 14, 178, 142), at(make("p", "told", odds === undefined ? "" : chance(odds)), 10, DEED + 3, 172), this.fuseDeed(187, used, reason), this.swap("Cao cấp")];
   }
 
   private aptitudes(): readonly HTMLElement[] {
@@ -280,7 +281,8 @@ export class TrainPanel {
     const pill = this.pill(Pill.points);
     const fits = (one: Pet): boolean => train.isLocked(one) && train.isDivine(one);
     const reason = !pet ? "Hãy đặt pet vào trước." : !fits(pet) ? "Pet tẩy điểm phải là thần thú đã khóa." : pill ? "" : "Hãy đặt Quy Nguyên Đơn (Thần Thú) vào.";
-    return [...this.mainPlace("Pet", 93, fits, "Bạn không có thần thú nào đã khóa."), ...this.pillPlace("Q.N.Đơn", 307, [Pill.points], "Trong túi không có Quy Nguyên Đơn (Thần Thú)."), this.words(this.told),
+    return [...this.mainPlace("Pet", 93, fits, "Bạn không có thần thú nào đã khóa."), ...this.pillPlace("Q.N.Đơn", 307, [Pill.points], "Trong túi không có Quy Nguyên Đơn (Thần Thú)."),
+      at(make("p", "numbers", pet && fits(pet) ? train.pointsOf(pet).map(([name, amount]) => `${name}: ${number.format(amount)}`).join("\n") : ""), 164, 116, 105),
       this.deed("Tẩy", 187, 60, reason, async () => { await train.resetPoints(this.session, pet!, pill!.thing.id); this.result("Tẩy điểm thành công."); })];
   }
 
@@ -296,7 +298,8 @@ export class TrainPanel {
     const { pet } = this;
     const cost = this.session.pets.get(this.used[0] ?? 0);
     const stone = this.pill(Pill.lucky);
-    const stones = stone && train.stoneFits(stone.thing.template, cost) ? Math.min(this.stones, stone.thing.count) : 0;
+    const put = stone && train.stoneFits(stone.thing.template, cost) ? Math.min(this.stones, stone.thing.count) : 0;
+    const stones = pet && cost ? train.usefulStones(pet, cost, put) : put;
     const odds = pet && cost && train.illusionOdds(pet, cost, stones);
     const kinds = Object.assign(make("select", "train-kind", ...train.APTITUDES.map(([, name], index) => Object.assign(make("option", "", `Tư chất ${name}`), { value: String(index + 1) }))), { value: String(this.kind), ariaLabel: "Chọn tư chất ảo hóa" });
     kinds.addEventListener("change", () => { this.kind = Number(kinds.value); });
@@ -317,7 +320,8 @@ export class TrainPanel {
     return [...this.mainPlace("Pet chính", 142, fits, "Bạn không có pet khóa nào từ màu tím trở lên."), ...this.pillPlace("Đá MM", 200, [Pill.lucky], "Trong túi không có Đá May Mắn.", ({ thing }) => train.stoneFits(thing.template, cost)),
       ...this.petPlace("Pet phụ", 258, SLOT, cost, { pets: () => (pet ? train.illusionPets(pet, this.all) : []), none: pet ? "Pet phụ phải từ màu tím trở lên, đang nghỉ và đã gỡ trang bị." : "Hãy đặt pet chính vào trước." }, (id) => { this.used = id ? [id] : []; }),
       at(make("p", "numbers", pet ? `Cơ bản + ảo hóa:\n${own.map(({ name, own: base, more }) => `${name}: ${base} + ${more}`).join("\n")}` : ""), 14, 112, 122),
-      ...(stone ? [at(many, 192, 176, 50)] : []), at(make("p", "told", this.told || (odds === undefined ? "" : `Thành công: ${odds}%`)), 300, SLOT + 8, 126),
+      ...(stone ? [at(many, 192, 176, 50)] : []), at(make("p", "numbers", cost ? `Tư chất cơ bản:\n${train.aptitudesOf(cost).map(({ name, own: base, feathers }) => `${name}: ${base + feathers}`).join("\n")}` : ""), 306, 112, 118),
+      at(make("p", "told", odds === undefined ? "" : chance(odds)), 256, DEED + 4, 170),
       at(kinds, 40, DEED, 120), this.deed("Ảo hóa", 187, 66, reason, act, { words: `Sau khi ảo hóa, pet phụ ${cost ? nameOf(cost) : ""} sẽ mất dù thành công hay không. Xác nhận ảo hóa?`, inside: [word], act })];
   }
   /** A new aptitude counts only once the player takes it. */
@@ -332,7 +336,7 @@ export class TrainPanel {
     const kinds = Object.assign(make("select", "train-kind", ...["Chọn Nguyên Tố", ...ELEMENTS].map((name, value) => Object.assign(make("option", "", name), { value: String(value) }))), { value: String(this.element), ariaLabel: "Chọn Nguyên Tố cần đổi" });
     kinds.addEventListener("change", () => { this.element = Number(kinds.value); this.draw(); });
     const reason = !pet ? "Hãy đặt pet vào trước." : !this.element ? "Hãy chọn Nguyên Tố cần đổi." : this.element === now ? "Pet đang có Nguyên Tố này rồi." : "";
-    return [...this.mainPlace("Đổi Pet", 200, () => true, "Bạn chưa có pet."), at(kinds, 157, 178, 120), at(make("p", "told", this.told || (pet ? `Nguyên Tố hiện tại: ${ELEMENTS[now - 1] ?? "chưa có"}` : "")), 250, SLOT + 8, 174),
+    return [...this.mainPlace("Đổi Pet", 200, () => true, "Bạn chưa có pet."), at(kinds, 147, 178, 140), at(make("p", "told", pet ? `Nguyên Tố hiện tại: ${ELEMENTS[now - 1] ?? "chưa có"}` : ""), 250, SLOT + 8, 174),
       at(make("p", "told", pet ? `Bạc cần: ${number.format(train.elementCost(numberOf(pet, "level")))}` : ""), 14, SLOT + 8, 170),
       this.deed("Đổi", 187, 60, reason, async () => { await train.changeElement(this.session, pet!, this.element); this.result(`Pet đã đổi sang Nguyên Tố ${ELEMENTS[this.element - 1]}.`); })];
   }

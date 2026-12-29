@@ -28,11 +28,14 @@ export const isLocked = (pet: Pet): boolean => numberOf(pet, "binded") > 0;
 const DIVINE = 10;
 export const isDivine = (pet: Pet): boolean => numberOf(looksOf(pet), "classIds") === DIVINE;
 
-/** The chance to reach the next star, from star 1 to star 12. A blessing of the stars makes it better, which only the server counts. */
+/** The chance to reach the next star, from star 1 to star 12, and the better one under the sign for clever pets. */
 const STAR_ODDS = [100, 100, 90, 80, 70, 60, 50, 30, 30, 30, 30, 20] as const;
+const CLEVER_ODDS = [100, 100, 100, 100, 100, 90, 75, 50, 50, 50, 50, 35] as const;
+const CLEVER = 3262;
+export const isClever = (auras: ReadonlyMap<number, { readonly state: number }>): boolean => [...auras.values()].some(({ state }) => state === CLEVER);
 export const RISKY_STAR = 8;
 export const starsOf = (pet: Pet): number => numberOf(numbersOf(pet), "upgradeNum");
-export const starOdds = (stars: number): number | undefined => STAR_ODDS[stars];
+export const starOdds = (stars: number, clever = false): number | undefined => (clever ? CLEVER_ODDS : STAR_ODDS)[stars];
 
 const FUSION_ODDS = [100, 80, 50, 30] as const;
 /** VIP 3 and higher add 1 to 7 for purple pets. */
@@ -62,15 +65,23 @@ export function illusionOdds(main: Pet, cost: Pet, stones: number): number | und
   const same = numberOf(looksOf(main), "classId") === numberOf(looksOf(cost), "classId");
   return Math.min(100, (same ? one + two + SAME_KIND : (one + two) / 2) + stones * LUCK);
 }
+/** Stones that would bring the chance past the full hundred are not taken, as in the original. */
+export function usefulStones(main: Pet, cost: Pet, stones: number): number {
+  const bare = illusionOdds(main, cost, 0);
+  return bare === undefined ? stones : Math.min(stones, Math.max(0, Math.ceil((100 - bare) / LUCK)));
+}
 const PURPLE_STONE = 2325;
 /** Purple stones work only where a purple pet is used up. */
 export const stoneFits = (template: number, cost: Pet | undefined): boolean => template !== PURPLE_STONE || !cost || rankOf(cost) === Rank.purple;
 
 export const APTITUDES = [["Strength", "Lực"], ["Agility", "Xảo"], ["Stamina", "Nhẫn"], ["Intelligence", "Trí"], ["Energy", "Thần"]] as const;
 const HIGHEST = 1.2;
-export interface Aptitude { readonly name: string; readonly own: number; readonly most: number; readonly more: number }
+/** The points of a pet as they count now, and those not given yet. */
+export const pointsOf = (pet: Pet): readonly (readonly [name: string, amount: number])[] =>
+  [...APTITUDES.map(([key, name]) => [name, numberOf(numbersOf(pet), `final${key}`)] as const), ["Điểm", numberOf(numbersOf(pet), "lastPoint")]];
+export interface Aptitude { readonly name: string; readonly own: number; readonly most: number; readonly more: number; /** What the feathers of an evolved pet add. */ readonly feathers: number }
 export const aptitudesOf = (pet: Pet): readonly Aptitude[] => APTITUDES.map(([key, name]) => ({
-  name, own: numberOf(numbersOf(pet), `apt${key}`), most: Math.round((Number(looksOf(pet)[`apt${key}`] ?? 0) || 0) * HIGHEST), more: numberOf(numbersOf(pet), `apt${key}Ex`),
+  name, own: numberOf(numbersOf(pet), `apt${key}`), most: Math.round((Number(looksOf(pet)[`apt${key}`] ?? 0) || 0) * HIGHEST), more: numberOf(numbersOf(pet), `apt${key}Ex`), feathers: numberOf(numbersOf(pet), `apt${key}Evolution`),
 }));
 
 export type Told = Dict;

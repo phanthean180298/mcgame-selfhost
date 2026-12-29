@@ -66,6 +66,7 @@ type DecoHoleService struct {
 	featureRepo featureStateRepo
 	charRepo    charRepoForDeco
 	gameDataMgr decoHoleGameData
+	buffs       activeBuffs
 	logger      *zap.Logger
 	rng         *rand.Rand
 	rngMu       sync.Mutex
@@ -186,7 +187,7 @@ func (s *DecoHoleService) AddDecoHoleLevel(ctx context.Context, charID int64, po
 		SpentMoney:      int64(money),
 		MoneyAfter:      char.MoneyBind,
 	}
-	if !s.levelSucceeds(int(tpl.Rate)) {
+	if !s.levelSucceeds(int(tpl.Rate), s.luckOf(ctx, charID)) {
 		return result, nil
 	}
 
@@ -214,13 +215,13 @@ func (s *DecoHoleService) payForLevel(ctx context.Context, char *domainchar.Char
 	return nil
 }
 
-func (s *DecoHoleService) levelSucceeds(rate int) bool {
+func (s *DecoHoleService) levelSucceeds(rate, luck int) bool {
 	if rate <= 0 {
 		return true
 	}
 	s.rngMu.Lock()
 	defer s.rngMu.Unlock()
-	return s.rng.Intn(100) < rate
+	return s.rng.Intn(100) < rate+luck
 }
 
 func (s *DecoHoleService) GetDecoHoleState(ctx context.Context, charID int64) (*DecoHoleState, error) {

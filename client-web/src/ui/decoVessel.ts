@@ -1,5 +1,5 @@
 /** "C.Hóa H.Khí": raising the four vessels and setting runes into their places, with the bag of runes that folds out at the right. */
-import { PLACE_LEVELS, RuneBag, runesGive, vesselLight, vesselPicture, type Pile, type Vessel } from "../game/deco.ts";
+import { isLucky, LUCK, PLACE_LEVELS, RuneBag, runesGive, vesselLight, vesselPicture, type Pile, type Vessel } from "../game/deco.ts";
 import { numberOf } from "../game/hero.ts";
 import { choices, drawn, GAIN, go, GOLDEN, Places, runeItem, type Host, type Page, well } from "./decoParts.ts";
 import { POSITIONS } from "./decoShapes.ts";
@@ -51,7 +51,7 @@ export class VesselPage implements Page {
       ...GIVES.map((name, index) => line(`${name}+${now.gives[index]}`, [spots[index]![0], spots[index]![1], 100, 18], { color: GAIN })), line("Cường Hóa Hồn Khí", [121, 167, 200, 20], { align: "center", color: GOLDEN }),
       line(`Thuộc tính Lv ${now.level}`, [126, 194, 98, 18]), ...(next ? [line(`Thuộc tính sau Lv ${next.level}`, [222, 194, 100, 18])] : []),
       ...GIVES.flatMap((name, index) => [line(`${name}+${now.gives[index]}`, [126, 216 + index * 15, 98, 18]), ...(next ? [line(`${name}+${next.gives[index]}`, [226, 216 + index * 15, 95, 18], { color: GAIN })] : [])]),
-      ...(next ? [line(`Bí ngân cần: ${now.silver}`, [121, 281, 200, 18], { align: "center" }), line(`Ngân phiếu cần: ${now.money}`, [121, 296, 200, 18], { align: "center" }), line(`Thành công: ${now.rate}%`, [121, 311, 200, 18], { align: "center" }),
+      ...(next ? [line(`Bí ngân cần: ${now.silver}`, [121, 281, 200, 18], { align: "center" }), line(`Ngân phiếu cần: ${now.money}`, [121, 296, 200, 18], { align: "center" }), line(`Thành công: ${now.rate}%${isLucky(session.auras) ? ` +${LUCK}%` : ""}`, [121, 311, 200, 18], { align: "center" }),
         go(host, "Cường hóa", [127, 341, 80, 24], () => calls.strengthen(this.position)), go(host, "Cường hóa 10 lần", [212, 341, 107, 24], () => calls.strengthenTen(this.position))] : [line("Đã MAX", [226, 236, 95, 20], { color: GOLDEN })]),
       line(`Bí ngân có: ${numberOf(session.self, "decoSilver")}`, [121, 374, 200, 18], { align: "center" }),
     ];

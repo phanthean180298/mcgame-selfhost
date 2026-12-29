@@ -18,6 +18,7 @@ const some = (count: number, news: Partial<Owned>): readonly Owned[] => Array.fr
 test("the chance of a joining follows the colour and the kinds", () => {
   const main = owned({ color: 1 });
   expect([joinRate(main, some(4, { color: 1 }), false), joinRate(main, some(4, { color: 1, template: 1681 }), false)]).toEqual([80, 60]);
+  expect([joinRate(owned({ color: 3 }), some(4, { color: 3 }), false, 9), joinRate(main, some(4, { color: 1 }), false, 9)]).toEqual([36, 80]);
   for (const [one, others] of [[main, some(3, { color: 1 })], [main, some(4, { color: 2 })], [main, some(4, { color: 1, template: 1675 })], [owned({ color: 4 }), some(4, { color: 4 })]] as const) expect(typeof joinRate(one, others, false)).toBe("string");
 });
 test("a senior joining takes more wings of one kind", () => {
