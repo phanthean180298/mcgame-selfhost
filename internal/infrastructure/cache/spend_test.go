@@ -8,6 +8,7 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"mcgame-server/internal/domain/character"
 	"mcgame-server/internal/domain/grant"
 	"mcgame-server/internal/domain/item"
 	"mcgame-server/internal/domain/pet"
@@ -123,4 +124,47 @@ func TestGrant_PaysFirstAndGivesAPet(t *testing.T) {
 		t.Fatalf("paid with what the grant gives: %v", err)
 	}
 	assertWallet(t, data, 65, 0)
+}
+
+func TestSpend_TakesAPartOfAStackAndAddsPoints(t *testing.T) {
+	cache, data := newGrantPlayer(t, 1)
+	data.Items[10].StackCount = 50
+	data.Items[10].IsBound = true
+	spend := grant.Spend{CharacterID: 1, ItemID: 10, ItemCount: 1, BoundToo: true, PointType: character.CurrencyDonateContrib, Points: 7}
+	var wait sync.WaitGroup
+	var paid atomic.Int64
+	for range 60 {
+		wait.Go(func() {
+			if _, err := cache.Spend(context.Background(), spend, accept); err == nil {
+				paid.Add(1)
+			} else if !errors.Is(err, grant.ErrItemChanged) {
+				t.Errorf("error = %v", err)
+			}
+		})
+	}
+	wait.Wait()
+	if paid.Load() != 50 || data.GetItem(10) != nil || data.Character.DonateContrib != 350 {
+		t.Fatalf("paid %d, item %v, points %d", paid.Load(), data.GetItem(10), data.Character.DonateContrib)
+	}
+}
+
+func TestSpend_RefusedPartLeavesTheStack(t *testing.T) {
+	refused := errors.New("refused")
+	cache, data := newGrantPlayer(t, 1)
+	data.Items[10].StackCount = 5
+	spend := grant.Spend{CharacterID: 1, ItemID: 10, ItemCount: 2, PointType: character.CurrencyDonateContrib, Points: 7}
+	if _, err := cache.Spend(context.Background(), spend, func(context.Context, grant.Taken) error { return refused }); !errors.Is(err, refused) {
+		t.Fatalf("error = %v", err)
+	}
+	spend.ItemCount = 6
+	if _, err := cache.Spend(context.Background(), spend, accept); !errors.Is(err, grant.ErrItemChanged) {
+		t.Fatalf("error = %v", err)
+	}
+	spend.ItemCount, spend.PointType = 1, -4
+	if _, err := cache.Spend(context.Background(), spend, accept); !errors.Is(err, grant.ErrInvalid) {
+		t.Fatalf("error = %v", err)
+	}
+	if left := data.GetItem(10); left == nil || left.StackCount != 5 || data.Character.DonateContrib != 0 {
+		t.Fatalf("left %+v, points %d", left, data.Character.DonateContrib)
+	}
 }

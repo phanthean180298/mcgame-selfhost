@@ -37,6 +37,7 @@ type Handler struct {
 	rtmpServer          *rtmp.Server
 	presenceStore       *redisstore.SocialPresenceStore
 	gameData            *gamedata.Manager
+	guildLand           GuildLand
 	guildService        *appguild.Service
 	groupService        *appgroup.Service
 	itemService         *appitem.Service

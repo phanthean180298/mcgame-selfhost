@@ -1326,6 +1326,9 @@ func (s *Service) applyRewardsWith(ctx context.Context, charID int64, questID in
 		}
 	}
 
+	earned := s.guildIncomeFor(ctx, charID, bonus.guild)
+	char.GuildContrib += int(earned.Contribution)
+
 	oldClassRank := char.ClassRank
 	char.QuestN++
 	if isClassQuest && char.ClassRank < classRankMax {
@@ -1335,6 +1338,7 @@ func (s *Service) applyRewardsWith(ctx context.Context, charID int64, questID in
 	if err := s.charRepo.Update(ctx, char); err != nil {
 		return nil, err
 	}
+	s.payGuildIncome(ctx, charID, earned)
 
 	var activePetReward map[string]interface{}
 	activePetLeveledUp := false

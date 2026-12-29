@@ -21,17 +21,14 @@ type Handler struct {
 	itemService  *appitem.Service
 	rtmpServer   *rtmp.Server
 	gameData     *gamedata.Manager
-	buildMu      sync.RWMutex
-	buildStates  map[int]*constructionState
 	inviteMu     sync.Mutex
 	invites      map[int64]guildInvite
 }
 
 func NewHandler(logger *zap.Logger) *Handler {
 	return &Handler{
-		logger:      logger,
-		buildStates: make(map[int]*constructionState),
-		invites:     make(map[int64]guildInvite),
+		logger:  logger,
+		invites: make(map[int64]guildInvite),
 	}
 }
 
@@ -41,6 +38,7 @@ func (h *Handler) SetCharacterService(charService *appchar.Service) {
 
 func (h *Handler) SetGuildService(guildService *appguild.Service) {
 	h.guildService = guildService
+	guildService.SetIncomeTeller(h.tellIncome)
 }
 
 func (h *Handler) SetItemService(itemService *appitem.Service) {
@@ -61,11 +59,9 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("inviteToMyGuild", h.InviteToMyGuild)
 	dispatcher.Register("inviteReturned", h.InviteReturned)
 	dispatcher.Register("initGuildList", h.InitGuildList)
-	dispatcher.Register("clickBuild", h.ClickBuild)
-	dispatcher.Register("execBuildFunc", h.ExecBuildFunc)
 	dispatcher.Register("constructBuild", h.ConstructBuild)
-	dispatcher.Register("finishCreate", h.FinishCreate)
-	dispatcher.Register("finishUpgrade", h.FinishUpgrade)
+	dispatcher.Register("finishCreate", h.FinishConstruction)
+	dispatcher.Register("finishUpgrade", h.FinishConstruction)
 	dispatcher.Register("resetConstruction", h.ResetConstruction)
 	dispatcher.Register("createGuildBuildings", h.CreateGuildBuildings)
 	dispatcher.Register("getInitGuildSlot", h.GetInitGuildSlot)
@@ -81,9 +77,6 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("updateGuildNotice", h.UpdateGuildNotice)
 	dispatcher.Register("changeGuildName", h.ChangeGuildName)
 	dispatcher.Register("delGuild", h.DelGuild)
-	dispatcher.Register("guildLevelUp", h.GuildLevelUp)
-	dispatcher.Register("addGuildBankSlotNum", h.AddGuildBankSlotNum)
-	dispatcher.Register("addMaxGuildMemberNum", h.AddMaxGuildMemberNum)
 	dispatcher.Register("getGuildPrivateSkillData", h.GetGuildPrivateSkillData)
 	dispatcher.Register("contribMoney", h.ContribMoney)
 	dispatcher.Register("contribMaterial", h.ContribMaterial)

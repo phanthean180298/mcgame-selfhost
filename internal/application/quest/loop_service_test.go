@@ -11,6 +11,7 @@ import (
 
 	appitem "mcgame-server/internal/application/item"
 	domainchar "mcgame-server/internal/domain/character"
+	domainguild "mcgame-server/internal/domain/guild"
 	domainquest "mcgame-server/internal/domain/quest"
 	"mcgame-server/internal/gamedata"
 	"mcgame-server/internal/gamedata/models"
@@ -66,6 +67,8 @@ type fakeGuildMembership struct {
 	inGuild bool
 	err     error
 }
+
+func (g fakeGuildMembership) EarnForGuild(context.Context, int64, domainguild.Income) error { return nil }
 
 func (g fakeGuildMembership) IsInGuild(ctx context.Context, characterID int64) (bool, error) {
 	return g.inGuild, g.err

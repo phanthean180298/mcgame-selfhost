@@ -1,68 +1,34 @@
-// Open-sourced by BaoLT
-
+// The people at the building places of the guild ground. The number of the place stands in the quest column of the person;
+// what the place offers belongs to the guild handler.
 package npc
 
-import "mcgame-server/internal/infrastructure/rtmp"
+import (
+	"strconv"
 
-const (
-	guildBuildConstructNPCID    = 1098
-	guildBuildInfoNPCID         = 1099
-	guildBuildWarehouseNPCID    = 1102
-	guildBuildConstructID       = 10
-	guildBuildConstructType     = 1
-	guildBuildInfoID            = 169
-	guildBuildWarehouseID       = 5
-	guildBuildInfoType          = 4
-	guildBuildWarehouseType     = 5
-	guildBuildPrompt            = "Hãy gọi bang chủ đến mở nhiệm vụ bang hội đi."
-	guildBuildListTitle         = "Công trình bang hội"
-	guildBuildListContent       = "Mọi người hãy đến xây dựng"
-	guildBuildInfoFallbackID    = 169
-	guildBuildWarehouseFallback = 5
+	domainguild "mcgame-server/internal/domain/guild"
+	"mcgame-server/internal/infrastructure/rtmp"
 )
 
-func (h *Handler) tryHandleGuildBuildingNPCClick(ctx *rtmp.RPCContext, npcID int) (bool, error) {
-	switch npcID {
-	case guildBuildConstructNPCID:
-		ctx.Connection.SetLastGuildBuildContext(guildBuildConstructID, guildBuildConstructType)
-		options := []map[string]interface{}{
-			{"label": "Bắt đầu xây", "func": "startConstruction"},
-		}
-		if err := ctx.Connection.SendCallbackSync("onList", npcID, guildBuildListTitle, guildBuildListContent, options); err != nil {
-			return true, err
-		}
-		return true, nil
-	case guildBuildInfoNPCID:
-		ctx.Connection.SetLastGuildBuildContext(guildBuildInfoID, guildBuildInfoType)
-		_ = ctx.Connection.SendCallback("onNpcMsg", npcID, guildBuildPrompt)
-		options := []map[string]interface{}{
-			{"label": "Thông tin công trình", "func": "buildInfo"},
-		}
-		if err := ctx.Connection.SendCallbackSync("onList", npcID, guildBuildListTitle, guildBuildListContent, options); err != nil {
-			return true, err
-		}
-		return true, nil
-	case guildBuildWarehouseNPCID:
-		ctx.Connection.SetLastGuildBuildContext(guildBuildWarehouseID, guildBuildWarehouseType)
-		_ = ctx.Connection.SendCallback("onNpcMsg", npcID, guildBuildPrompt)
-		options := []map[string]interface{}{
-			{"label": "Kho bang", "func": "showGuildWarehouse"},
-			{"label": "Quyên góp", "func": "showDonatePanel"},
-			{"label": "Thông tin công trình", "func": "buildInfo"},
-		}
-		if err := ctx.Connection.SendCallbackSync("onList", npcID, guildBuildListTitle, guildBuildListContent, options); err != nil {
-			return true, err
-		}
-		return true, nil
-	default:
-		return false, nil
-	}
+type GuildLand interface {
+	OpenGuildPlace(ctx *rtmp.RPCContext, characterID int64, npcID, place int) error
+	RunGuildPlace(ctx *rtmp.RPCContext, characterID int64, deed string) (bool, error)
 }
 
-func guildBuildCallbackID(conn *rtmp.Connection, fallback int) int {
-	buildID, _ := conn.GetLastGuildBuildContext()
-	if buildID <= 0 {
-		return fallback
+func (h *Handler) SetGuildLand(land GuildLand) {
+	h.guildLand = land
+}
+
+func (h *Handler) tryHandleGuildBuildingNPCClick(ctx *rtmp.RPCContext, characterID int64, npcID int) (bool, error) {
+	if h.guildLand == nil || h.gameData == nil {
+		return false, nil
 	}
-	return buildID
+	person := h.gameData.GetNPC(npcID)
+	if person == nil || int(person.PosMapID) != domainguild.LandMapID {
+		return false, nil
+	}
+	place, err := strconv.Atoi(person.Qid)
+	if err != nil || place <= 0 {
+		return false, nil
+	}
+	return true, h.guildLand.OpenGuildPlace(ctx, characterID, npcID, place)
 }

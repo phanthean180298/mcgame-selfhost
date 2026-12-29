@@ -128,13 +128,11 @@ func (r *GuildRepository) UpdateMemberRank(ctx context.Context, guildID, charact
 	return nil
 }
 
-// Update updates guild information
+// Update saves what the guild chooses itself; level, experience, funds and member limit change only on its land
 func (r *GuildRepository) Update(ctx context.Context, g *guild.Guild) error {
 	var updated bool
-	err := r.db.pool.QueryRow(ctx, "select player.update_guild($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
-		g.Name, g.Level, g.Experience, g.MaxPopulation,
-		g.Icon, g.Funds, g.Announcement, g.Description,
-		g.JoinLevelReq, g.JoinApprovalRequired, g.ID,
+	err := r.db.pool.QueryRow(ctx, "select player.save_guild_settings($1, $2, $3, $4, $5, $6, $7)",
+		g.ID, g.Name, g.Icon, g.Announcement, g.Description, g.JoinLevelReq, g.JoinApprovalRequired,
 	).Scan(&updated)
 
 	if err != nil {

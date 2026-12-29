@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"mcgame-server/internal/domain/character"
+	"mcgame-server/internal/domain/guild"
 	"mcgame-server/internal/domain/pet"
 	"mcgame-server/internal/domain/quest"
 	"mcgame-server/internal/gamedata/predef"
@@ -210,11 +211,15 @@ func (s *Service) endAutoLoop(ctx context.Context, charID int64, whenOver, byGol
 
 func (s *Service) payAutoLoop(ctx context.Context, char *character.Character, task autoLoopTask, rounds int) (*AutoLoopResult, error) {
 	result := &AutoLoopResult{Task: task.id, Rounds: rounds, Finished: rounds == task.rounds, Char: char, OldLevel: char.Level}
+	var earned guild.Income
 	for round := 1; round <= rounds; round++ {
 		bonus := loopBonusFor(task.loopID, round)
 		result.Exp += levelShare(predef.BasicGetExp, char.Level, bonus.exp)
 		result.Spirit += bonus.spirit
+		earned = sumIncome(earned, bonus.guild)
 	}
+	earned = s.guildIncomeFor(ctx, char.ID, earned)
+	char.GuildContrib += int(earned.Contribution)
 	if points, ok := character.LookupGameKVAccessor(character.CurrencySpirituality); ok && result.Spirit > 0 {
 		points.Set(char, points.Get(char)+result.Spirit)
 	}
@@ -225,6 +230,7 @@ func (s *Service) payAutoLoop(ctx context.Context, char *character.Character, ta
 		s.logger.Error("Auto loop not paid", zap.Int64("character_id", char.ID), zap.Int("task", task.id), zap.Int("rounds", rounds), zap.Error(err))
 		return nil, fmt.Errorf("pay auto loop: %w", err)
 	}
+	s.payGuildIncome(ctx, char.ID, earned)
 	s.payAutoLoopPet(ctx, result)
 	for round := 1; round <= rounds; round++ {
 		s.recordLoop(ctx, char.ID, task.loopID, round)

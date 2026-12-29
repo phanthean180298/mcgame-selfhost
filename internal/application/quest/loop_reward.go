@@ -10,6 +10,7 @@ import (
 	"math"
 
 	"mcgame-server/internal/domain/character"
+	"mcgame-server/internal/domain/guild"
 	"mcgame-server/internal/gamedata/models"
 	"mcgame-server/internal/gamedata/predef"
 )
@@ -38,6 +39,7 @@ type loopBonus struct {
 	silver float64
 	petExp bool
 	spirit int64
+	guild  guild.Income
 	items  []*models.QuestAwardTemplate
 }
 
@@ -48,7 +50,9 @@ func loopBonusFor(loopID, round int) loopBonus {
 		return loopBonus{}
 	}
 	switch loopID {
-	case guildLoop, practiceLoop, demonLoop:
+	case guildLoop:
+		return loopBonus{exp: loopExpStep * float64(round), guild: guildRoundIncome(round)}
+	case practiceLoop, demonLoop:
 		return loopBonus{exp: loopExpStep * float64(round)}
 	case petLoop:
 		return loopBonus{exp: loopExpStep * float64(round), petExp: true}

@@ -26,6 +26,8 @@ var (
 	ErrInsufficientFunds = errors.New("insufficient guild funds")
 )
 
+const newGuildMembers = 20
+
 type Repository interface {
 	Create(ctx context.Context, g *guild.Guild) error
 	GetByID(ctx context.Context, guildID int64) (*guild.Guild, error)
@@ -37,7 +39,6 @@ type Repository interface {
 	AddMember(ctx context.Context, guildID, characterID int64, rank int) error
 	RemoveMember(ctx context.Context, guildID, characterID int64) error
 	UpdateMemberRank(ctx context.Context, guildID, characterID int64, rank int) error
-	AddMemberContribution(ctx context.Context, guildID, characterID int64, normal, donate, total int64) error
 	SetMemberContribution(ctx context.Context, guildID, characterID int64, normal, donate, total int64) error
 	UpdateLeader(ctx context.Context, guildID, oldLeaderID, newLeaderID int64) error
 	CreateApplication(ctx context.Context, application *guild.GuildApplication) error
@@ -47,17 +48,12 @@ type Repository interface {
 	DeleteApplication(ctx context.Context, applicationID int64) error
 	SaveRankSettings(ctx context.Context, guildID, actorID int64, settings []map[string]interface{}) error
 	LoadRankSettings(ctx context.Context, guildID int64) ([]map[string]interface{}, error)
-	SaveBankPageCount(ctx context.Context, guildID, actorID int64, pageCount int) error
-	LoadBankPageCount(ctx context.Context, guildID int64) (int, error)
 	ListWarehouseSlots(ctx context.Context, guildID int64) ([]*guild.GuildWarehouseSlot, error)
-	UpsertWarehouseMaterial(ctx context.Context, guildID int64, templateID int, count int) (*guild.GuildWarehouseSlot, error)
-	UpdateWarehouseSlot(ctx context.Context, guildID, slotID int64, slotIndex int, stackCount int) error
-	DeleteWarehouseSlot(ctx context.Context, guildID int64, slotID int64) error
 	GetGuildSkillIDs(ctx context.Context, guildID int64) ([]int, error)
 	GetGuildSkillLevels(ctx context.Context, guildID int64) (map[int]int, error)
-	UpsertGuildSkill(ctx context.Context, guildID int64, skillID int) error
 	Update(ctx context.Context, g *guild.Guild) error
 	Delete(ctx context.Context, guildID int64) error
+	LandRepository
 }
 
 type CharacterService interface {
@@ -73,7 +69,10 @@ type Service struct {
 	repo     Repository
 	charSvc  CharacterService
 	questSvc QuestService
+	spender  Spender
 	logger   *zap.Logger
+
+	tellIncome IncomeTeller
 }
 
 func NewService(repo Repository, charSvc CharacterService, logger *zap.Logger) *Service {
@@ -115,7 +114,7 @@ func (s *Service) CreateGuild(ctx context.Context, leaderID int64, name string) 
 		Level:                1,
 		Experience:           0,
 		Population:           0,
-		MaxPopulation:        50,
+		MaxPopulation:        newGuildMembers,
 		Icon:                 0,
 		Funds:                0,
 		ContributionTotal:    0,

@@ -14,7 +14,6 @@ import (
 
 const (
 	guildRankSettingsAction = 9001
-	guildBankPageAction     = 9002
 )
 
 func (r *GuildRepository) ListGuilds(ctx context.Context) ([]*guild.Guild, error) {
@@ -62,12 +61,6 @@ func (r *GuildRepository) GetMemberByID(ctx context.Context, memberID int64) (*g
 	return member, nil
 }
 
-func (r *GuildRepository) AddMemberContribution(ctx context.Context, guildID, characterID int64, normal, donate, total int64) error {
-	if _, err := r.db.pool.Exec(ctx, "select player.add_guild_member_contribution($1, $2, $3, $4, $5)", guildID, characterID, normal, donate, total); err != nil {
-		return fmt.Errorf("failed to update guild member contribution: %w", err)
-	}
-	return nil
-}
 
 func (r *GuildRepository) SetMemberContribution(ctx context.Context, guildID, characterID int64, normal, donate, total int64) error {
 	if _, err := r.db.pool.Exec(ctx, "select player.set_guild_member_contribution($1, $2, $3, $4, $5)", guildID, characterID, normal, donate, total); err != nil {
@@ -171,27 +164,6 @@ func (r *GuildRepository) LoadRankSettings(ctx context.Context, guildID int64) (
 	return settings, nil
 }
 
-func (r *GuildRepository) SaveBankPageCount(ctx context.Context, guildID, actorID int64, pageCount int) error {
-	payload := map[string]int{"pageCount": pageCount}
-	return r.insertGuildLog(ctx, guildID, guildBankPageAction, actorID, 0, payload)
-}
-
-func (r *GuildRepository) LoadBankPageCount(ctx context.Context, guildID int64) (int, error) {
-	raw, err := r.loadGuildLogDetails(ctx, guildID, guildBankPageAction)
-	if err != nil || len(raw) == 0 {
-		return 0, err
-	}
-
-	var payload struct {
-		PageCount int `json:"pageCount"`
-	}
-	if err := json.Unmarshal(raw, &payload); err != nil {
-		return 0, fmt.Errorf("failed to decode guild bank page count: %w", err)
-	}
-
-	return payload.PageCount, nil
-}
-
 func (r *GuildRepository) ListWarehouseSlots(ctx context.Context, guildID int64) ([]*guild.GuildWarehouseSlot, error) {
 	rows, err := r.db.pool.Query(ctx, "select * from player.list_guild_warehouse_slots($1)", guildID)
 	if err != nil {
@@ -209,48 +181,6 @@ func (r *GuildRepository) ListWarehouseSlots(ctx context.Context, guildID int64)
 	}
 
 	return slots, rows.Err()
-}
-
-func (r *GuildRepository) UpsertWarehouseMaterial(ctx context.Context, guildID int64, templateID int, count int) (*guild.GuildWarehouseSlot, error) {
-	if count <= 0 {
-		return nil, fmt.Errorf("invalid warehouse material count: %d", count)
-	}
-
-	slot := &guild.GuildWarehouseSlot{}
-	if err := r.db.pool.QueryRow(ctx, "select * from player.upsert_guild_warehouse_material($1, $2, $3)", guildID, templateID, count).Scan(
-		&slot.ID, &slot.GuildID, &slot.SlotIndex, &slot.TemplateID, &slot.StackCount,
-	); err != nil {
-		return nil, fmt.Errorf("failed to upsert guild warehouse material: %w", err)
-	}
-	return slot, nil
-}
-
-func (r *GuildRepository) UpdateWarehouseSlot(ctx context.Context, guildID, slotID int64, slotIndex int, stackCount int) error {
-	var updated bool
-	if err := r.db.pool.QueryRow(ctx,
-		"select player.update_guild_warehouse_slot($1, $2, $3, $4)",
-		guildID, slotID, slotIndex, stackCount,
-	).Scan(&updated); err != nil {
-		return fmt.Errorf("failed to update guild warehouse slot: %w", err)
-	}
-	if !updated {
-		return pgx.ErrNoRows
-	}
-	return nil
-}
-
-func (r *GuildRepository) DeleteWarehouseSlot(ctx context.Context, guildID int64, slotID int64) error {
-	var deleted bool
-	if err := r.db.pool.QueryRow(ctx,
-		"select player.delete_guild_warehouse_slot($1, $2)",
-		guildID, slotID,
-	).Scan(&deleted); err != nil {
-		return fmt.Errorf("failed to delete guild warehouse slot: %w", err)
-	}
-	if !deleted {
-		return pgx.ErrNoRows
-	}
-	return nil
 }
 
 func (r *GuildRepository) GetGuildSkillIDs(ctx context.Context, guildID int64) ([]int, error) {
@@ -292,13 +222,6 @@ func (r *GuildRepository) GetGuildSkillLevels(ctx context.Context, guildID int64
 	}
 
 	return result, rows.Err()
-}
-
-func (r *GuildRepository) UpsertGuildSkill(ctx context.Context, guildID int64, skillID int) error {
-	if _, err := r.db.pool.Exec(ctx, "select player.upsert_guild_skill($1, $2)", guildID, skillID); err != nil {
-		return fmt.Errorf("failed to upsert guild skill: %w", err)
-	}
-	return nil
 }
 
 func (r *GuildRepository) insertGuildLog(ctx context.Context, guildID int64, actionType int, actorID int64, targetID int64, payload any) error {

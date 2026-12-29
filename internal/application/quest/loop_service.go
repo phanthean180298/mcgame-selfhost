@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"time"
 
+	"mcgame-server/internal/domain/guild"
 	"mcgame-server/internal/domain/quest"
 	"mcgame-server/internal/gamedata/predef"
 	pkgerrors "mcgame-server/pkg/errors"
@@ -33,6 +34,7 @@ const (
 // never depends on internal/application/guild directly; wired in main.go.
 type GuildMembership interface {
 	IsInGuild(ctx context.Context, characterID int64) (bool, error)
+	EarnForGuild(ctx context.Context, characterID int64, income guild.Income) error
 }
 
 func (s *Service) SetLoopRepository(repo quest.LoopRepository) {

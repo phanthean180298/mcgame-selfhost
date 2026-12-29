@@ -113,14 +113,10 @@ func (s *Service) loadGuildSettings(ctx context.Context, guildItem *domainguild.
 	}
 	guildItem.RankSettings = rankSettings
 
-	pageCount, err := s.repo.LoadBankPageCount(ctx, guildItem.ID)
+	guildItem.BankPageCount, err = s.repo.StorePages(ctx, guildItem.ID)
 	if err != nil {
-		return fmt.Errorf("failed to load guild bank page count: %w", err)
+		return fmt.Errorf("failed to count guild store pages: %w", err)
 	}
-	if pageCount < 1 {
-		pageCount = 1
-	}
-	guildItem.BankPageCount = pageCount
 
 	return nil
 }

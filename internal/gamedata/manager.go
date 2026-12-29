@@ -157,6 +157,10 @@ func (m *Manager) GetNPCsByName(name string) []*models.NpcTemplate {
 	return m.cache.GetNPCsByName(name)
 }
 
+func (m *Manager) GetAllBuildings() []*models.BuildingTemplate {
+	return m.cache.GetAllBuildings()
+}
+
 func (m *Manager) GetBuilding(id int) *models.BuildingTemplate {
 	return m.cache.GetBuilding(id)
 }

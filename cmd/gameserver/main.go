@@ -99,6 +99,7 @@ import (
 	appwarsprite "mcgame-server/internal/application/warsprite"
 	appwedding "mcgame-server/internal/application/wedding"
 	domainchar "mcgame-server/internal/domain/character"
+	domainguild "mcgame-server/internal/domain/guild"
 	"mcgame-server/internal/domain/identity"
 	"mcgame-server/internal/gamedata"
 	"mcgame-server/internal/infrastructure/adminhttp"
@@ -680,6 +681,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	guildHandler.SetRTMPServer(rtmpServer)
 	guildHandler.SetGameDataManager(gameDataManager)
 	guildHandler.RegisterHandlers(dispatcher)
+	npcHandler.SetGuildLand(guildHandler)
 
 	petArenaHandler := petarenahandler.NewHandler(petArenaService, log)
 	petArenaHandler.SetFightCheck(func(battleID string) bool {
@@ -1073,6 +1075,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	mailHandler.RegisterHandlers(dispatcher)
 	mailService.SetNotifier(mailHandler)
 	mailService.SetSpender(playerCache)
+	guildService.SetSpender(playerCache)
 	go mailService.Run(ctx)
 	go newWatch(watchRepo, rtmpServer, mailService, configStore, log).Run(ctx)
 	activityHandler.SetPrizeMail(mailService)
@@ -1206,6 +1209,10 @@ func (a guildMembershipAdapter) IsInGuild(ctx context.Context, characterID int64
 		return false, err
 	}
 	return g != nil, nil
+}
+
+func (a guildMembershipAdapter) EarnForGuild(ctx context.Context, characterID int64, income domainguild.Income) error {
+	return a.guildService.EarnForGuild(ctx, characterID, income)
 }
 
 type runeGameDataAdapter struct {
