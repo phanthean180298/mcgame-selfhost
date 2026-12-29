@@ -246,6 +246,8 @@ Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ,
 ## Cửa sổ nhân vật và pet theo bố cục gốc (25/12)
 
 - `src/ui/heroPanel.ts`: 315x460 điểm, vị trí từ `CharactorPanel.as`. Tinh Cung chỉ báo chưa có. Tab Thú cưỡi mở bảng riêng. Mũi tên bên phải mở chỉ số chi tiết.
+- Ô giữa các trang bị là hình thuộc tính nguyên tố của bản gốc (symbol 4010, `elemUIC`), không có nhân vật đứng: `src/ui/bodyShape.ts`, lời và mức trong `src/game/element.ts`. Màu theo `ee`, dâng từ chân lên theo `en` (0 đến 12 món), quầng sáng khi `ef`. Bảng xem người khác dùng cùng hình. Ba tờ `original/body*.webp` làm bằng `~/Documents/mcgame-art/khung-goc/lam-nguyen-to.mjs` từ hình và bộ lọc màu gốc.
+- Tên trang bị trong bảng chi tiết có `[nguyên tố]` với màu gốc, đứng trước "+N" (`TipEquip.as` 3005 đến 3030).
 - `src/ui/petPanel.ts`: 626x488 điểm, vị trí từ `PetManagerPanel.as` (cửa sổ bản gốc mở từ khung pet). Điện thoại dọc dùng bản 474x622: danh sách nằm trên, bảng số nằm dưới.
 - `src/ui/figure.ts` vẽ nhân vật đứng yên từ cùng tệp hình với bản đồ. `src/ui/talentStar.ts` vẽ ngũ giác tư chất. Tư chất cuối = (gốc + vũ hóa + ảo hóa) x (phẩm chất + phần cộng), như bản gốc.
 - Chọn chiêu hoặc đồ của pet thì lời giải thích hiện bên cạnh cửa sổ (`tipOf`), mỗi lúc một lời.

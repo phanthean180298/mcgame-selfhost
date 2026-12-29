@@ -121,13 +121,22 @@ async function thingWords(thing: Owned, row: ItemRow): Promise<ThingWords | unde
 export interface Head { readonly name: string; readonly picture: string; readonly quality: string }
 /** The box of the original: the picture with the name and the stars beside it, below them whether it is locked and who made it, then the lines. The head stands at once, the rest when it is read. */
 export function thingBox(thing: Owned, row: ItemRow, { name, picture, quality }: Head): { readonly view: HTMLElement; readonly ready: Promise<void> } {
-  const title = make("h3", "", name);
+  /** The element stands between the name and its level, as in the original. */
+  const [, called = name, level = ""] = /^(.*?)( \+\d+)?$/.exec(name) ?? [];
+  const element = make("span");
+  const title = make("h3", "", called, element, level);
   title.dataset.quality = quality;
   const [stars, maker, facts] = [make("div", "thing-stars"), make("span", "thing-maker"), make("div", "facts")];
   const lock = make("span", "thing-lock", thing.id > 0 ? (thing.bound ? "Đã khóa" : "Chưa khóa") : "");
   const view = make("section", "about-item thing", make("header", "", picture ? icon(picture) : make("i"), title, stars, make("p", "", lock, maker)), facts);
   const fill = async (): Promise<void> => {
     const [words, round] = await Promise.all([thingWords(thing, row), thing.equipment && MAIN_WEAPONS.has(row[7]) ? roundOf(thing) : ""]);
+    const kind = thing.equipment ? (thing.element ?? 0) : 0;
+    if (kind > 0) {
+      const { elements, elementColors } = await tipNames();
+      element.textContent = `[${elements[kind] ?? ""}]`;
+      element.style.color = elementColors[kind] ?? "";
+    }
     title.append(round);
     if (!words) { if (row[2]) facts.append(draw({ words: row[2], tone: "about" })); return; }
     stars.append(...words.stars);

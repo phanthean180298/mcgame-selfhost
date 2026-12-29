@@ -1,0 +1,7 @@
+/* Three sheets of six columns, one for each element; every picture has 15 px of room around it for the glow. */
+.original .body-shape { cursor: help; }
+.body-shape > i { position: absolute; left: -15px; top: -15px; width: 104px; height: 191px; background: calc(var(--column) * -104px) 0 / 624px 191px no-repeat; pointer-events: none; }
+.body-shape > .base { background-image: url("./original/bodybase.webp"); }
+/* The original raises its mask by 13.33 px with every piece and starts 10 px high. */
+.body-shape > .fill { background-image: url("./original/bodyfill.webp"); clip-path: inset(calc(174.95px - var(--pieces) * 13.333px) 0 0 0); }
+.body-shape > .glow { background-image: url("./original/bodyglow.webp"); }

@@ -5,6 +5,7 @@ import { CLASSES, CLASS_RANKS, numberOf } from "../game/hero.ts";
 import { thingsOf } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
 import { askBox, askWord, attempt, countInput } from "./ask.ts";
+import { bodyShape } from "./bodyShape.ts";
 import { number } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, press, tabsAt, type Spot } from "./exact.ts";
@@ -23,6 +24,7 @@ const WORN: readonly Place[] = [
 const ARTIFACTS: readonly Place[] = [[15, "TK chính", 132, 292], [16, "TK phụ1", 86, 230], [17, "TK phụ2", 176, 230], [18, "TK phụ3", 203, 315], [19, "TK phụ4", 132, 365], [20, "TK phụ5", 65, 315]];
 /** The words for whole sets stand in the page of what is worn, which starts here. */
 const SETS = [[53, 214], [173, 213]] as const;
+const SHAPE = [112, 221] as const;
 /** The picture for this window stands so far behind the large one in the tables. */
 const SMALLER = 200_000;
 const pictureOf = (code: number): string => (code > 0 ? `/art/guide/person${String(code + SMALLER).slice(4)}.jpg` : "");
@@ -95,7 +97,7 @@ export class PersonWindow {
     const spot = (index: number, left: number, width: number): Spot => [left, 43 + index * 18, width, 18];
     this.body.replaceChildren(...rows.flatMap(([name, words], index) => [line(name, spot(index, 127, 44)), line(words, spot(index, 171, 102))]),
       ...(numberOf(data, "honor") < 0 ? [line("[Wanted]", [18, 172, 40, 18], { color: "#f00", size: 10 })] : []), ...USES.map((use) => this.use(use)),
-      ...(this.page === 0 ? setWords(data, SETS[0], SETS[1]) : []), ...(this.page === 0 ? WORN : ARTIFACTS).map((place) => this.place(place)));
+      ...(this.page === 0 ? [bodyShape(data, ...SHAPE), ...setWords(data, SETS[0], SETS[1])] : []), ...(this.page === 0 ? WORN : ARTIFACTS).map((place) => this.place(place)));
     const one = this.seen.get(this.chosen);
     tipOf(this.box, one && explain(one), one && this.box.querySelector(`[data-place="${this.chosen}"]`), () => { this.chosen = 0; this.draw(); });
   }
@@ -103,7 +105,7 @@ export class PersonWindow {
     const one = this.seen.get(place);
     const element = at(slot(one?.item, one && (() => { this.chosen = this.chosen === place ? 0 : place; this.draw(); })), x, y);
     element.dataset.place = String(place);
-    if (!one) { element.ariaLabel = `${name}: trống`; element.append(make("span", "", name)); }
+    if (!one) { element.ariaLabel = `${name}: trống`; element.append(make("span", "", name)); element.disabled = false; element.tabIndex = -1; }
     return element;
   }
   private use(use: (typeof USES)[number]): HTMLElement {

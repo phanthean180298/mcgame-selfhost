@@ -1,5 +1,5 @@
 .other-person .person-face { object-fit: contain; object-position: center bottom; }
-.other-person .slot > span { font-size: 9px; }
+.other-person .slot > span { display: grid; place-items: center; height: 100%; color: #b7dbe0; font: 700 9px/1.05 "Nunito", sans-serif; }
 .person-use { padding: 0; border: 0; background: center / contain no-repeat; cursor: pointer; }
 .person-use:hover { filter: brightness(1.25); }
 .personseek { background-image: url("./original/personseek.webp"); }
