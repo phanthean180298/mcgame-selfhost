@@ -273,6 +273,10 @@ func CalculateDamageWithAccuracy(attacker, defender *Participant, sk *skill.Skil
 	elemMod := getElementModifier(attacker.Element, defender.Element) * equipmentElementModifier(attacker, defender)
 	damage *= elemMod
 
+	if attacker.DamageScale > 0 {
+		damage *= attacker.DamageScale
+	}
+
 	variance := 0.9 + rand.Float64()*0.2
 	damage *= variance
 

@@ -77,3 +77,14 @@ whose world rows also live on `pos_map_id=200`.
 ## The quick fight is closed (25 Dec 2026)
 
 `bossDailyFinishByCard` always refuses with "Chiến đấu nhanh hiện chưa mở." Before, it took no ticket (item 7012) and no turn and gave no reward, but filled the activity diary on every call. Writing it for real means: take one ticket, use one turn or start the 8 hours, and give the loot and experience of the fight.
+
+## Strength from the table of Phan (29 December 2026)
+
+`internal/application/combat/handbook_boss.go` holds health and attack of all 79 bosses and of their helpers, by the NPC of the handbook, from a table Phan measured on a server of reference with lowered difficulty. `NPCTroop` puts them on after the numbers of the creature. Bosses on the maps have other NPC numbers and keep theirs.
+
+- High bosses (STCC) from Ma Chiến (level 105) up: health and damage x 1.5, helpers too. One constant, `highBossScale`. Thạch Yêu, Bách Thảo Tinh and Phủ Ma have the table as it is.
+- Damage is scaled by `DamageScale` of the fighter, at the end of the damage formula, so 1.5 is exact against any defence.
+- Attack was solved backwards from the hits, see the note at the top of the file. Up to level 90 no hits were measured, so the attack of the data stays (Thạch Yêu apart).
+- Nearly all numbers are LOWER than before: Ma Chiến had 36.2 million health and has 739,081; Buli had 75.7 billion and has 2.015 billion. Only bosses up to level 25 and most helpers went up.
+- Rada: the table has no helpers. Ours keep their place, with the numbers of the same creature in the troop of Huyết Tộc Vương x 1.5.
+- Other differences of the troops to the table (number and kind of helpers) were left as our data has them.

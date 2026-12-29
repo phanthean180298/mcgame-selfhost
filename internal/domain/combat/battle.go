@@ -110,6 +110,7 @@ type Participant struct {
 	ResiDefy     float64
 	EnhPhyHurt   float64
 	EnhMagicHurt float64
+	DamageScale  float64
 	IsAlive      bool
 	Position     int
 	EntityType   ParticipantType

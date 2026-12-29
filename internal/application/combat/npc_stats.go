@@ -44,6 +44,7 @@ type NPCTemplateData struct {
 	Element      int
 	Exp          int
 	ExpMulti     float64
+	DamageScale  float64
 }
 
 func NormalizeEncounterTemplateForPlayer(template NPCTemplateData, playerLevel int) NPCTemplateData {
@@ -229,6 +230,7 @@ func applyTemplateStats(enemy *combat.Participant, t NPCTemplateData) {
 	}
 	enemy.Critical = max(0, t.Critical)
 	enemy.CriticalDmg = 150
+	enemy.DamageScale = t.DamageScale
 	if t.BossFlag > 0 {
 		enemy.Combo, enemy.Counter = t.Combo, t.Counter
 		enemy.Defy, enemy.ResiDefy = t.Defy, t.ResiDefy
