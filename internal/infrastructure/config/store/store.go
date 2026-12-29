@@ -167,7 +167,7 @@ func (s *Store) LoginLockout() (int, time.Duration) {
 	return snap.LoginLockoutAttempts, snap.LoginLockoutWindow
 }
 
-var offUnlessSet = map[string]bool{"trade": true, "auction": true, "gold_transfer": true}
+var offUnlessSet = map[string]bool{"trade": true, "auction": true, "gold_transfer": true, "guild_material": true}
 
 func (s *Store) FeatureEnabled(name string) bool {
 	snap := s.read()

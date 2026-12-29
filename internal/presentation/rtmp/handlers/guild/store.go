@@ -1,5 +1,6 @@
 // The guild store: giving materials and money, moving stacks, throwing them away. Materials of level 4 and better turn
 // into general or rare building material by their colour, as the donation window of the original counts it.
+// Giving materials was closed by the owner on 25 December 2026. The row feature_guild_material_enabled of public.game_tuning opens it.
 package guild
 
 import (
@@ -14,6 +15,7 @@ import (
 )
 
 const (
+	materialFeature  = "guild_material"
 	itemKindMaterial = 6
 	leastGivenColor  = 2
 	giftShare        = 8
@@ -36,6 +38,7 @@ var (
 	errNoMaterial    = pkgerrors.Refusal("Chỉ có thể quyên góp nguyên liệu và vật liệu bang hội đặc biệt")
 	errPoorMaterial  = pkgerrors.Refusal("Không thể quyên góp nguyên liệu cấp 3 trở xuống")
 	errMaterialCount = pkgerrors.Refusal("Vui lòng kiểm tra vật liệu và số lượng")
+	errMaterialShut  = pkgerrors.Refusal("Góp nguyên liệu vào kho bang đang tạm đóng")
 	errStoreRight    = pkgerrors.Refusal("Bạn không có quyền quản lý kho bang hội.")
 )
 
@@ -60,7 +63,14 @@ func materialGift(templateID, kind, color, count int) (domainguild.MaterialGift,
 	return domainguild.MaterialGift{TemplateID: material, ItemCount: count, Count: int(worth / giftShare), Points: worth * points / giftShare}, nil
 }
 
+func (h *Handler) takesMaterials() bool {
+	return h.isEnabled != nil && h.isEnabled(materialFeature)
+}
+
 func (h *Handler) ContribMaterial(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
+	if !h.takesMaterials() {
+		return h.refuse(ctx, errMaterialShut)
+	}
 	args = trimResponderArg(args)
 	guildItem, characterID, err := h.ownGuild(ctx)
 	if err != nil {

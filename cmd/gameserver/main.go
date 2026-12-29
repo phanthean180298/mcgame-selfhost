@@ -682,6 +682,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	guildHandler.SetGameDataManager(gameDataManager)
 	guildHandler.RegisterHandlers(dispatcher)
 	npcHandler.SetGuildLand(guildHandler)
+	guildHandler.SetFeatures(configStore.FeatureEnabled)
 
 	petArenaHandler := petarenahandler.NewHandler(petArenaService, log)
 	petArenaHandler.SetFightCheck(func(battleID string) bool {

@@ -118,16 +118,7 @@ Unit tested only, not tried in the game yet.
 ### Found by the bot test of 2026-12-25
 
 - Planting never worked on this database: `player.upsert_character_farm_plot` returned `id, created_at, updated_at`, which clash with its own output columns. Corrected in migration `20261225070500_fix_ambiguous_function_columns.sql`. In a plpgsql function with `returns table`, always write the table name before a column.
-- `player.upsert_guild_warehouse_material` has the same fault, so no material can be stored for a guild. Phan closed the feature on 2026-12-25 (`materialContribOpen` in `handlers/guild/contrib_material.go`), and the function is not corrected yet. To open it again, change its first statement to the one below, then try it in the game:
-
-```sql
-UPDATE player.guild_warehouse AS w
-SET stack_count = w.stack_count + p_count
-WHERE w.guild_id = p_guild_id AND w.template_id = p_template_id
-RETURNING w.id, w.slot_index, w.stack_count
-INTO v_id, v_slot_index, v_stack;
-```
-
+- `player.upsert_guild_warehouse_material` had the same fault, so no material could be stored for a guild. Phan closed the feature on 2026-12-25. Since 2026-12-29 it is written anew (`player.donate_guild_material`, tested) but stays closed until Phan says yes: the row `feature_guild_material_enabled` = `true` in `public.game_tuning` opens it, without a build. Without it only the first hall and the first store can be built, because every other building needs materials.
 - A plot that cannot be saved is now logged, and a money tree gives its seed back.
 - Fishing pools and gathering spots answer only on their own map (`onMapOf`).
 - A rod and gloves share one wearing place, so only one of them can be worn.

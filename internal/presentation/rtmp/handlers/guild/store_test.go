@@ -4,6 +4,9 @@ import (
 	"testing"
 
 	domainguild "mcgame-server/internal/domain/guild"
+	"mcgame-server/internal/infrastructure/config/store"
+
+	"go.uber.org/zap"
 )
 
 func TestMaterialGiftCountsByColour(t *testing.T) {
@@ -38,5 +41,20 @@ func TestMaterialGiftRefuses(t *testing.T) {
 		if gift, err := materialGift(tc.template, tc.kind, tc.color, tc.count); err != tc.want {
 			t.Errorf("%s: %+v %v", name, gift, err)
 		}
+	}
+}
+
+func TestMaterialsStayOutUntilSwitchedOn(t *testing.T) {
+	handler := NewHandler(zap.NewNop())
+	if handler.takesMaterials() {
+		t.Fatal("open without settings")
+	}
+	handler.SetFeatures((&store.Store{}).FeatureEnabled)
+	if handler.takesMaterials() {
+		t.Fatal("open although nobody switched it on")
+	}
+	handler.SetFeatures(func(name string) bool { return name == materialFeature })
+	if !handler.takesMaterials() {
+		t.Fatal("still shut after the switch")
 	}
 }

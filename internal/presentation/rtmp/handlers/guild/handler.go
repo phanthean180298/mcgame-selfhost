@@ -21,6 +21,7 @@ type Handler struct {
 	itemService  *appitem.Service
 	rtmpServer   *rtmp.Server
 	gameData     *gamedata.Manager
+	isEnabled    func(name string) bool
 	inviteMu     sync.Mutex
 	invites      map[int64]guildInvite
 }
@@ -39,6 +40,10 @@ func (h *Handler) SetCharacterService(charService *appchar.Service) {
 func (h *Handler) SetGuildService(guildService *appguild.Service) {
 	h.guildService = guildService
 	guildService.SetIncomeTeller(h.tellIncome)
+}
+
+func (h *Handler) SetFeatures(isEnabled func(name string) bool) {
+	h.isEnabled = isEnabled
 }
 
 func (h *Handler) SetItemService(itemService *appitem.Service) {
