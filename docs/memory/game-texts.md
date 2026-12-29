@@ -22,6 +22,8 @@ Phan yêu cầu ngày 29/12/2026: không còn chữ Trung nào hiển thị tron
 
 ## Hình gốc vẽ sẵn chữ Trung (chưa sửa, chờ Phan)
 
-- Bảng: `events/attendance-paper.png`, `ui/original/feast.webp`, `gemsground.webp`, `realmlucky*.webp`, `realmauto*.webp`, `icons/ui/UI_FUNC_000039.jpg`.
+37 hình. `fair/gems.png` cũng có chữ nhưng game không dùng (bàn cờ dùng `gemsground.webp` đã sạch chữ).
+
+- Bảng: `events/attendance-paper.png`, `ui/original/feast.webp`, `realmlucky*.webp`, `realmauto*.webp`, `icons/ui/UI_FUNC_000039.jpg`.
 - Biểu tượng `ITEM_NORMAL_`: 140041, 140065, 140066, 160049 đến 160055, 170017, 170024 đến 170027, 170063, 170079, 170082, 170084, 170100, 180014, 200115, 200871 đến 200879; `SKILL_NORMAL_100186`.
 - Đã xem bằng mắt mọi biểu tượng vật phẩm, trang bị, kỹ năng, giao diện. Bản đồ và hình chuyển động chỉ quét bằng máy.
