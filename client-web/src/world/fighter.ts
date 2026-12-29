@@ -190,12 +190,18 @@ export class FighterView extends Actor {
     this.addChild(view);
     this.moving = [...this.moving, { view, life: FLOAT_TIME, age: 0, move: (part) => { view.y = from - rise * Math.min(1, part / RISING); view.alpha = Math.min(1, (1 - part) * 4); } }];
   }
-  /** Effects have their zero at the feet and run to their end, even when the next deed has begun, as in the original. */
+  /** Effects have their zero at the feet and run to their end. The promise ends with them. */
   async show(effect: Effect): Promise<void> {
     const made = await playedOn(effect);
     if (!made || this.destroyed) return;
     this.addChild(made.view);
-    this.moving = [...this.moving, { ...made, age: 0 }];
+    await new Promise<void>((done) => { this.moving = [...this.moving, { ...made, age: 0, done }]; });
+  }
+  /** Whoever waits for a picture on this fighter goes on when the fighter is taken away. */
+  override destroy(options?: Parameters<Actor["destroy"]>[0]): void {
+    const waiting = this.moving.filter(({ view }) => view !== this.body);
+    super.destroy(options);
+    for (const { done } of waiting) done?.();
   }
   /** Slides to a place without a step, as the original does for dodging and for changing places. */
   glide([x, y]: readonly [number, number], seconds: number): Promise<void> {

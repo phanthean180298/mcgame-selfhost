@@ -38,6 +38,8 @@ const FADE = 1;
 const UPRIGHT = 0.4;
 const TITLE_TIME = 1000;
 const HURRY = 3;
+/** A picture that does not load must not hold the fight for ever, in milliseconds. */
+const LONGEST_WAIT = 4000;
 /** What a fighter does, by the numbers of the original. */
 const Act = {
   stand: 0, runFast: 1, run: 2, attack: 3, dead: 4, hurt: 5, defend: 6, magic: 7, back: 10080, turnBack: 10100, turnTo: 10110, die: 10120, escape: 10130, dodge: 10140, dodgeCool: 10150,
@@ -79,7 +81,7 @@ export class Arena extends Container {
   private titleLeft = 0;
   private shaking = SHAKE.length * SHAKE_STEP;
   private middle: readonly [number, number] = [0, 0];
-  private wide: readonly (NonNullable<Awaited<ReturnType<typeof playedOn>>> & { age: number })[] = [];
+  private wide: readonly (NonNullable<Awaited<ReturnType<typeof playedOn>>> & { age: number; done: () => void })[] = [];
   private queue: Promise<void> = Promise.resolve();
   private waiting = 0;
   private open = true;
@@ -204,47 +206,59 @@ export class Arena extends Container {
     this.titleLeft = TITLE_TIME;
   }
 
-  /** Deeds of one round start together. The next round waits for all of them, and for the delay after the first to end. */
+  /**
+   * Deeds of one round start together. The next round waits for all of them, and for the delay after the first to end.
+   * The server tells a cast on one target together with its blow. The arms go up first, as with a skill on several, and then the blow lands.
+   */
   private async round(deeds: readonly Deed[], later: readonly (readonly Deed[])[]): Promise<void> {
     this.relax(deeds);
-    const ends = deeds.map((deed) => this.deed(deed, deeds, spreads(deed, later)));
+    const cast = deeds.find((deed) => deed.act === Act.magic && !spreads(deed, later));
+    const caster = cast && this.fighters.get(cast.from);
+    const raised = cast && caster ? this.act(caster, cast, this.fighters.get(cast.to)) : undefined;
+    const ends = deeds.map((deed) => (raised && deed !== cast ? raised.then(() => this.deed(deed, deeds, spreads(deed, later))) : this.deed(deed, deeds, spreads(deed, later), raised)));
     const wait = (deeds.at(-1)?.delay ?? 0) / (this.waiting > 1 ? HURRY : 1);
-    await Promise.all([...ends, Promise.race(ends).then(() => pause(wait))]);
+    await Promise.all([...ends, (raised ?? Promise.race(ends)).then(() => pause(wait))]);
   }
   /** Whoever has nothing to do in this round lets go of the last picture of the deed before. */
   private relax(deeds: readonly Deed[]): void {
     const busy = new Set(deeds.map(({ from }) => from));
     for (const [place, view] of this.fighters) if (view.held && view.alive && !busy.has(place)) view.stand();
   }
-  private async deed(deed: Deed, round: readonly Deed[], spread: boolean): Promise<void> {
+  private async deed(deed: Deed, round: readonly Deed[], spread: boolean, raised?: Promise<void>): Promise<void> {
+    if (!this.open) return;
     const [from, to] = [this.fighters.get(deed.from), this.fighters.get(deed.to)];
     if (deed.words) this.say(deed.words);
     const say = (words: string): void => this.say(words);
-    if (deed.source.cri || deed.target.cri) this.shaking = 0;
+    const pictures: (Promise<void> | undefined)[] = [];
     /** A skill on several comes as one cast, and then as one blow for each who is hit, told by the one who suffers it. */
     const suffered = deed.source.skillEff ? this.casting.get(deed.to) : undefined;
     from?.tell(suffered ? { ...deed.source, skillEff: null } : deed.source, say, to);
     if (suffered) {
       /** One picture over the whole field stands for the blows on several, where the original has such a picture. */
       const together = round.filter((one) => one.to === deed.to && one.source.skillEff);
-      if (!suffered.wide || together.length < 2) void from?.show(suffered);
-      else if (together[0] === deed) void this.showWide(suffered.wide);
+      if (!suffered.wide || together.length < 2) pictures.push(from?.show(suffered));
+      else if (together[0] === deed) pictures.push(this.showWide(suffered.wide));
     }
     if (!from && typeof deed.source.skill === "string") say(deed.source.skill);
     if (from && to && deed.source.bullet) void this.shoot(String(deed.source.bullet), from, to);
     const cast = this.castOf(deed);
     const shown = spread ? undefined : cast;
     const miss = !spread && missed(deed, round, this.opening.guest, this.casting.has(deed.from));
-    const done = from ? this.act(from, deed, to) : Promise.resolve();
+    const done = raised ?? (from ? this.act(from, deed, to) : Promise.resolve());
+    if (raised) await raised;
+    if (!this.open) return;
+    if (deed.source.cri || deed.target.cri) this.shaking = 0;
     const dodged = miss && to?.alive ? this.dodge(to) : undefined;
     to?.tell({ ...deed.target, ...(shown ? { skillEff: null } : {}), ...(miss ? { attackEff: null } : {}) }, say, from);
-    if (shown) void to?.show(shown);
+    if (shown) pictures.push(to?.show(shown));
     /** Somebody else took a part of the blow. */
     const shared = dict(deed.target.hSh);
     if (shared.hp !== undefined) this.fighters.get(Number(shared.sid))?.tell({ hHp: shared.hp }, say, undefined);
     for (const one of deed.arrivals) void this.add(one).fade(0, 1, FADE);
     await done;
     await dodged;
+    /** The picture of a skill is seen to its end before anybody goes on, falls, or the fight closes. */
+    if (pictures.length > 0) await Promise.race([Promise.all(pictures), pause(LONGEST_WAIT)]);
   }
   /** A picture made for the whole stage of the original, over everybody. */
   private async showWide(look: string): Promise<void> {
@@ -252,13 +266,13 @@ export class Arena extends Container {
     if (!made || !this.open) return;
     made.view.zIndex = HEIGHT * 2;
     this.field.addChild(made.view);
-    this.wide = [...this.wide, { ...made, age: 0 }];
+    await new Promise<void>((done) => { this.wide = [...this.wide, { ...made, age: 0, done }]; });
   }
   private moveWide(seconds: number): void {
     for (const one of this.wide) {
       one.age += seconds;
       if (one.age < one.life) one.move(one.age / one.life);
-      else one.view.destroy({ children: true });
+      else { one.view.destroy({ children: true }); one.done(); }
     }
     this.wide = this.wide.filter(({ view }) => !view.destroyed);
   }
