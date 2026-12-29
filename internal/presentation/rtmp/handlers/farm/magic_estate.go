@@ -52,7 +52,7 @@ func (h *Handler) GetFriendFarm(ctx *rtmp.RPCContext, args []interface{}) (inter
 		}
 		result[strconv.FormatInt(friendID, 10)] = map[string]interface{}{
 			"farm": h.buildMagicEstatePayload(view)["farm"],
-			"st":   false,
+			"st":   view.Profile.HasMineralToTake(),
 			"lv":   view.Character.Level,
 		}
 	}

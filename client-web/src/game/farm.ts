@@ -85,12 +85,12 @@ export async function raise(session: Session, farm: Farm): Promise<Farm> {
   if (f !== true) throw new Error("Chưa thăng cấp được trang viên.");
   return { ...farm, exp: Number(exp) };
 }
-export interface Raid { readonly time: number; readonly result: number; readonly isGuest: boolean; readonly name: string; readonly item: number; readonly count: number }
+export interface Raid { readonly time: number; readonly result: number; readonly isGuest: boolean; readonly name: string; readonly item: number; readonly count: number; /** The number of the fight, when there was one. */ readonly fight: string }
 const WON = 1;
 const LOST = 2;
 export const raidOf = (value: Value): Raid => {
-  const { logTime, result, guest, name, id, num } = dict(value);
-  return { time: Number(logTime), result: Number(result), isGuest: guest === true, name: String(name ?? ""), item: Number(id ?? 0), count: Number(num ?? 0) };
+  const { logTime, result, guest, name, id, num, bid, noreplay } = dict(value);
+  return { time: Number(logTime), result: Number(result), isGuest: guest === true, name: String(name ?? ""), item: Number(id ?? 0), count: Number(num ?? 0), fight: Number(bid) > 0 && !noreplay ? String(bid) : "" };
 };
 /** The words of the original for a visit: of somebody here, or of the player somewhere else. */
 export function raidWords({ result, isGuest, name, count }: Raid, item: string): string {
@@ -106,12 +106,18 @@ export async function take(session: Session, farm: Farm, place: number): Promise
   return [raid.count > 0 && growth ? grown(farm, place, rest > 0 ? { ...growth, count: rest } : undefined) : farm, raid];
 }
 export async function readRaids(session: Session): Promise<readonly Raid[]> {
-  return listOf(await session.ask("getFarmLog")).map(raidOf).sort((one, two) => two.time - one.time);
+  return listOf(await session.ask("getFarmLog")).map(raidOf).sort((one, two) => one.time - two.time);
 }
 /** The fights a player kept, with their time and name. */
-export async function readReplays(session: Session): Promise<readonly string[]> {
-  return listOf(await session.ask("getReplayList")).map(dict).map(({ timestamp, name }) => `${String(timestamp ?? "").slice(0, 16)}: ${String(name ?? "")}`).sort().reverse();
+export interface Replay { readonly id: string; readonly words: string }
+export async function readReplays(session: Session): Promise<readonly Replay[]> {
+  return listOf(await session.ask("getReplayList")).map(dict).map(({ battleId, timestamp, name }) => ({ id: String(battleId ?? ""), words: `${String(timestamp ?? "").slice(0, 16)}: ${String(name ?? "")}` }))
+    .sort((one, two) => one.words.localeCompare(two.words));
 }
+/** What a mineral brings, in the words of the original. */
+export const yieldWords = ({ count, product }: Mineral): string => `Sau khi nuôi trồng ở trang viên sẽ nhận ${count} ${product}`;
+/** What the manor writes down after planting: experience, or that it has enough. */
+export const gainWords = (before: number, after: number): string => (after > before ? `Tăng ${after - before} điểm kinh nghiệm trang viên` : "Đã đủ kinh nghiệm trang viên");
 export interface Friend { readonly id: string; readonly name: string; readonly level: number; readonly canTake: boolean }
 export async function readFriends(session: Session): Promise<readonly Friend[]> {
   return Object.entries(await session.ask("getFriendFarm")).map(([id, one]) => ({ id, name: String(dict(dict(one).farm).name ?? ""), level: Number(dict(one).lv ?? 0), canTake: dict(one).st === true })).sort((one, two) => two.level - one.level);

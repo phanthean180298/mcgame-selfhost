@@ -131,3 +131,8 @@ INTO v_id, v_slot_index, v_stack;
 - A plot that cannot be saved is now logged, and a money tree gives its seed back.
 - Fishing pools and gathering spots answer only on their own map (`onMapOf`).
 - A rod and gloves share one wearing place, so only one of them can be worn.
+
+### Web client, 2026-12-29
+
+- `client-web` now has fishing, herbs, gloves and planting; see "Câu cá, hái thuốc, đào bằng găng, trồng trọt" in `client-web.md`. Not tried in the game yet.
+- `getFriendFarm` sends `st: true` when a friend has a mineral that can be taken (`HasMineralToTake`), so the hand sign shows and these friends come first. Needs a server build.

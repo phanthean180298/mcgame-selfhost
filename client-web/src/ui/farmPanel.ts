@@ -6,7 +6,7 @@ import * as farms from "../game/farm.ts";
 import type { Farm, FarmData, Friend, Mineral, Store } from "../game/farm.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, attempt } from "./ask.ts";
+import { askBox, attempt, showBox } from "./ask.ts";
 import { number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { fill, line, press } from "./exact.ts";
@@ -14,11 +14,13 @@ import { hueFilter } from "../world/hue.ts";
 import { portraitOf as faceOf } from "../world/look.ts";
 import { portraitOf, raidsWindow, shopWindow, StoreWindow } from "./farmWindows.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
+import { popMenu } from "./popMenu.ts";
 import { isUpright } from "./tables.ts";
 
 /** Where the plots lie on the land of the original. */
 const SPOTS = [[283, 140], [226, 172], [173, 205], [121, 236], [338, 176], [283, 208], [230, 241], [176, 271], [395, 212], [340, 244], [287, 277], [233, 308], [451, 248], [396, 280], [343, 313], [289, 343]] as const;
 const LAND = { left: 10, top: 35 } as const;
+const NAME = "Trang viên Pháp Thuật";
 type Hand = "reap" | "clear" | Mineral;
 type Small = "shop" | "store" | "raids";
 const LOOK_AGAIN = 10_000;
@@ -28,7 +30,6 @@ const FRIENDS_AGAIN = 60_000;
 const LINES = 20;
 const FRIENDS_ON_PAGE = 10;
 const clock = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit" });
-
 
 export class FarmPanel {
   private box: HTMLElement | undefined;
@@ -66,7 +67,7 @@ export class FarmPanel {
     if (this.box) return;
     [this.data, this.farm, this.own, this.hand, this.page] = [data, farm, farm, undefined, 0];
     const land = make("div", "farm-land", Object.assign(make("img", "farm-ground"), { src: "/art/farm/land.jpg", alt: "", width: 750, height: 460 }), this.plots);
-    this.box = originalWindow("Trang viên Pháp Thuật", isUpright() ? { width: 350, height: 640 } : { width: 770, height: 510 }, () => this.close(), land, this.owner, this.log, this.tools, this.doors, this.side());
+    this.box = originalWindow(NAME, isUpright() ? { width: 350, height: 640 } : { width: 770, height: 510 }, () => this.close(), land, this.owner, this.log, this.tools, this.doors, this.side());
     this.box.classList.add("farm");
     this.log.replaceChildren();
     this.draw();
@@ -128,7 +129,7 @@ export class FarmPanel {
       const grown = picture(mineral.picture, "grown");
       grown.style.filter = hueFilter(mineral.hue);
       press.append(grown);
-      words = `${mineral.name}\nSố lượng sản xuất: ${growth!.count}/${growth!.most} ${mineral.product}\nĐã trưởng thành`;
+      words = `${mineral.name}\nSố Tinh Quái: ${farms.yieldWords(mineral)}\nSố lượng sản xuất: ${growth!.count}/${mineral.count}\nThời gian trưởng thành: đã trưởng thành`;
     } else if (state === "rests") {
       press.append(picture("wait.svg"));
       words = `Thời gian trồng lần sau: ${clock.format(growth!.time)}`;
@@ -136,7 +137,8 @@ export class FarmPanel {
       press.append(picture("build.svg"));
       words = `Ô ${place}: mở thêm đất`;
     } else if (state !== "open") words = `Ô ${place}: chưa mở`;
-    press.title = words;
+    /** The original explains only what grows or rests. */
+    if (state === "ready" || state === "rests") press.title = words;
     press.ariaLabel = words;
     press.addEventListener("click", () => this.use(place, state));
     return press;
@@ -156,15 +158,19 @@ export class FarmPanel {
     if (state === "rests") return this.tell("Đất đang trong thời gian chờ.");
     if (state === "open") {
       if (hand === undefined || typeof hand === "string") return void this.openShop();
-      return void this.act((farm) => farms.plant(session, farm, place, hand), "Chưa trồng được ở ô đất này.");
+      return void this.act(async (farm) => {
+        const next = await farms.plant(session, farm, place, hand);
+        this.write(farms.gainWords(farm.exp, next.exp));
+        return next;
+      }, "Chưa trồng được ở ô đất này.");
     }
     if (hand !== "clear") return void this.act((farm) => farms.harvest(session, farm, place), "Chưa thu hoạch được ô đất này.");
     askBox(this.ui, "Làm đất", "Xác nhận có muốn loại trừ tinh quái ở vùng đất này không (sẽ không nhận được bất kỳ thu hoạch nào)?", () => void this.act((farm) => farms.clear(session, farm, place), "Chưa dọn được ô đất này."));
   }
   private askPlot(): void {
     const price = farms.plotPrice(this.farm!);
-    if (price === undefined) return this.tell("Số lượng đất đã vượt mức, cần thăng cấp trang viên mới có tăng số lượng đất.");
-    askBox(this.ui, "Mở rộng", `Muốn tăng số đất cần ${number.format(price)} ngân phiếu, xác nhận có muốn tăng không?`, () => void this.act((farm) => farms.addPlot(this.session, farm), "Chưa mở được ô đất này."));
+    if (price === undefined) return showBox(this.ui, NAME, "Số lượng đất đã vượt mức, cần thăng cấp trang viên mới có tăng số lượng đất.");
+    askBox(this.ui, "Mở rộng", `Muốn tăng số đất cần ${number.format(price)} bạc, xác nhận có muốn tăng không?`, () => void this.act((farm) => farms.addPlot(this.session, farm), "Chưa mở được ô đất này."));
   }
   private async harvestAll(): Promise<void> {
     if (!this.isMine || !this.farm) return;
@@ -188,11 +194,12 @@ export class FarmPanel {
     const { self } = this.session;
     const { level: size, most, price } = farms.standingOf(exp);
     const bar = at(Object.assign(make("progress"), { max: most, value: Math.min(exp, most), title: `Kinh nghiệm trang viên: ${exp}/${most}`, ariaLabel: "Kinh nghiệm trang viên" }), 60, 49, 122, 6);
-    const strength = line(isOwn ? `Lực h.động:${numberOf(self, "movePnt")}/${numberOf(self, "maxMovePnt")}` : "Lực h.động:--/--", [60, 33, 125, 16]);
-    if (isOwn) strength.title = `Năng lượng: ${numberOf(self, "actpoint")}/${numberOf(self, "maxActpoint")}`;
+    /** At home the own card shows the strength for planting, on a visit the one for taking. */
+    const strength = line(!isOwn ? "Lực h.động:--/--" : this.isMine ? `Năng Lượng:${numberOf(self, "actpoint")}/${numberOf(self, "maxActpoint")}` : `Lực h.động:${numberOf(self, "movePnt")}/${numberOf(self, "maxMovePnt")}`, [60, 33, 125, 16]);
+    if (isOwn && !this.isMine) strength.title = "Đẳng cấp nhân vật càng cao, lực hành động càng cao.\nMỗi ngày lực hành động sẽ tự làm mới thành 0";
     const face = isOwn ? String(self.iconCode ?? "") : own;
     const raise = isOwn && price !== undefined && this.isMine
-      ? [press("Up", [198, 0, 46, 22], "plain", () => askBox(this.ui, "Thăng cấp trang viên", `Để thăng cấp trang viên cần tốn ${number.format(price)} ngân phiếu, xác nhận có thăng cấp không?`, () => void this.act((farm) => farms.raise(this.session, farm), "Chưa thăng cấp được trang viên.")))] : [];
+      ? [press("Up", [198, 0, 46, 22], "plain", () => askBox(this.ui, "Thăng cấp trang viên", `Để thăng cấp trang viên cần tốn ${number.format(price)} bạc, xác nhận có thăng cấp không?`, () => void this.act((farm) => farms.raise(this.session, farm), "Chưa thăng cấp được trang viên.")))] : [];
     return at(make("section", "farm-card", at(Object.assign(make("img"), { src: faceOf(face) ?? "/art/farm/head.jpg", alt: "" }), 5, 5, 49, 47), at(make("i", "farm-facts"), 60, 20, 127, 37),
       line(`Lv:${level > 0 ? level : "--"}`, [60, 1, 45, 18], { align: "center" }), line(name, [101, 1, 86, 18], { align: "center" }), line(`Cấp độ trang viên:${size}`, [60, 18, 125, 16]), strength, bar, ...raise), 0, isOwn ? 0 : 61, 250, 57);
   }
@@ -219,6 +226,7 @@ export class FarmPanel {
   }
   /** The same pets stand for their owner in a duel against a raider. */
   private setGuards(): void {
+    if (this.session.pets.size === 0) return showBox(this.ui, NAME, "Bạn không có pet, không thể thiết lập pet bảo vệ trang viên. Hãy mau đi bắt 1 con về nuôi đi nhé!");
     this.teams.open(defenceTeam(this.session, false));
   }
   /** The friends at the right, with the tab that pushes them out of sight. */
@@ -253,7 +261,20 @@ export class FarmPanel {
   }
   private async openRaids(): Promise<void> {
     if (this.small.has("raids")) return this.shut("raids");
-    await attempt(this.session, this.tell, Promise.all([farms.readRaids(this.session), farms.readReplays(this.session)]).then(([raids, replays]) => this.put("raids", raidsWindow(raids, replays, this.data!, () => this.shut("raids")))), "Chưa đọc được sự kiện trang viên.");
+    const { session } = this;
+    const shut = (): void => this.shut("raids");
+    /** A saved or deleted fight changes the second page. */
+    const change = (tab: number, call: string, failed: string, ...args: readonly string[]): void => void attempt(session, this.tell, session.ask(call, ...args).then(() => show(tab)), failed);
+    const show = async (tab: number): Promise<void> => {
+      const [raids, replays] = await Promise.all([farms.readRaids(session), farms.readReplays(session)]);
+      this.put("raids", raidsWindow(raids, replays, this.data!, tab, {
+        save: ({ name, fight }) => change(0, "saveReplay", "Chưa lưu được clip.", name, fight),
+        play: () => this.tell("Xem lại trận đấu chưa có trong bản mới."),
+        more: ({ id }, x, y) => popMenu(this.ui, x, y, [["Xóa Clip", () => change(1, "delReplay", "Chưa xóa được clip.", id)]]),
+        close: shut,
+      }));
+    };
+    await attempt(session, this.tell, show(0), "Chưa tải được sự kiện trang viên.");
   }
   private visit(owner: string): void {
     void this.act(() => farms.readFarm(this.session, owner).then((farm) => { this.farm = farm; this.hand = undefined; this.drawFriends(); if (owner !== this.session.me) this.write(`Trang viên của ${farm.name}: bấm vào tinh quái đã lớn để khiêu chiến, mỗi lần tốn ${farms.TAKE_COST} điểm hành động.`); return farm; }), "Chưa vào được trang viên này.");

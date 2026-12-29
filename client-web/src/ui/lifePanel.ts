@@ -34,7 +34,7 @@ function craftPage(bench: Bench, craftsman: Craftsman, dishes: readonly Dish[], 
   filter.ariaLabel = "Công thức";
   filter.addEventListener("change", () => { choose(undefined); });
   const [detail, foot] = [make("div", "work-window"), make("div", "work-window")];
-  const inside = at(make("div", "work-window", at(levels, 22, 65, 70, 230), at(list, 96, 65, 95, 200), at(filter, 96, 268, 95), at(make("div", "area"), 194, 65, 181, 230), detail, at(make("div", "area"), 22, 298, 353, 35), foot), -BODY.left, -BODY.top);
+  const inside = at(make("div", "work-window", at(levels, 22, 65, 70, 230), at(list, 96, 65, 95, 200), at(filter, 96, 270, 95), at(make("div", "area"), 194, 65, 181, 230), detail, at(make("div", "area"), 22, 298, 353, 35), foot), -BODY.left, -BODY.top);
   const view = make("div", "work-page", inside);
 
   /** The materials lie ready as soon as a dish is chosen. */

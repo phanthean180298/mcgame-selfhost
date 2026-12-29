@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { farmOf, harvest, plant, plotPrice, raidOf, raidWords, readyPlots, standingOf, stateOf, stored, take, type Mineral } from "../src/game/farm.ts";
+import { farmOf, gainWords, harvest, plant, plotPrice, raidOf, raidWords, readyPlots, standingOf, stateOf, stored, take, type Mineral } from "../src/game/farm.ts";
 import type { Session } from "../src/game/session.ts";
 
 const NOW = 1_000_000;
@@ -40,6 +40,10 @@ test("a lost visit takes nothing", async () => {
   expect([same, raidWords(raid, "")]).toEqual([farm, "Khiêu chiến An thất bại."]);
   expect(raidWords(raidOf({ result: 2, guest: true, name: "Bình" }), "")).toBe("Bạn đã đánh bại Bình, bảo vệ thành công tài nguyên.");
 });
+test("a visit keeps the number of its fight only when it can be seen again", () => {
+  expect([raidOf({ result: 1, bid: "7" }).fight, raidOf({ result: 1, bid: "7", noreplay: true }).fight, raidOf({ result: 1, bid: "0" }).fight]).toEqual(["7", "", ""]);
+});
+test("planting tells the experience it brought", () => { expect([gainWords(60, 61), gainWords(61, 61)]).toEqual(["Tăng 1 điểm kinh nghiệm trang viên", "Đã đủ kinh nghiệm trang viên"]); });
 test("the store follows the news of single places", () => {
   const store = stored(new Map(), { 0: { tid: "7", num: "100", c: 0 }, 1: { tid: "18", num: "5", c: 0 } });
   expect([...stored(store, { 0: null, 2: { tid: "22", num: "3" } }).keys()]).toEqual([1, 2]);

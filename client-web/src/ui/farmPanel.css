@@ -44,6 +44,9 @@
 .farm-prev:disabled, .farm-next:disabled { filter: grayscale(1); cursor: default; }
 .farm-good img { border-radius: 3px; }
 .farm-raids { margin: 0; padding: 2px; list-style: none; background: #0f3042; color: #fff4b4; font-size: 12px; line-height: 16px; }
+.farm-word { padding: 0 2px 0 0; border: 0; background: none; color: #ff0000; font: inherit; cursor: pointer; }
+.farm-word:hover { text-decoration: underline; }
+.farm-kept { border: 1px solid #4aa3ad; border-radius: 4px; background: #16425a; }
 
 /* Upright phones see the part of the land with the plots, and everything else below it. The friends wait behind their tab. */
 @media (max-width: 560px) {

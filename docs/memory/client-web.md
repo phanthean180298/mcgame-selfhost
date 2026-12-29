@@ -335,6 +335,13 @@ Mọi nút dưới đây hiện chỉ báo "chưa có trong bản mới". Cột 
 - Hình và số liệu khoáng: `node tools/pack/farm.mjs` ghi `art/farm/` và `art/data/farm.json`. Phải chạy một lần trên máy mới, `pnpm pictures` không làm việc này.
 - Giá mở đất và thăng cấp trừ ngân phiếu (`moneyBind`). Máy chủ báo trừ bằng `onMinusMoney`, `session.ts` nay nghe tin này.
 
+## Câu cá, hái thuốc, đào bằng găng, trồng trọt
+- `src/game/gathering.ts` (luật, mã trả lời, chữ), `src/ui/gathering.ts` nối tất cả vào màn hình chính. Số liệu `art/data/gathering.json`: `pnpm pictures gathering`.
+- `gatherBar.ts`: thanh chờ (`onGathering`, `quitGathering`) và biểu tượng cây chín (`onGetRipeMsg`). `productPanel.ts`: cửa sổ "Thu thập" (`productInit`, `onProductReady`, `onProduct`, `onProductCancel`); đang mở thì không đi được, đóng là dừng. Thuốc MP và mức % lưu vào `pid`, `p1`. `spotTip.ts`: ô thông tin khi rê chuột vào hồ cá, thảo dược, nguyên liệu, cây trồng.
+- Câu hỏi ở ruộng: `doubleHarvest`, `ripenImmediately`, `uproot`. Dấu trên đầu người đang làm việc: `onSetCharState` 13, 26, 27, 28.
+- Cây lớn dần nhờ `onNpcReload`. Hình cây lấy từ `CROPS` trong `tools/pack/gathering.ts`. Hình chín 2060090000144 (cây 1528) không có trong bản gốc, nên cây đó giữ hình đang lớn.
+- "Mua găng" mở shop 32 ngay trên máy người chơi, vì máy chủ không có `clickShop`.
+
 ## Hàng nút sự kiện: ai làm nút nào
 Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột "Máy chủ" chỉ cho biết các lệnh của bảng gốc có hàm trả lời hay không, chưa thử từng lệnh. Nhận một dòng trống thì ghi tên thread vào cột "Ai làm" trước khi bắt đầu. Các dòng thiếu phần máy chủ nằm cuối.
 
@@ -390,7 +397,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 ### Các cửa sổ đúng từng điểm như bản gốc (25/12)
 
 - Sổ ma thú, Shop VIP, Báo danh, Ủy thác, Trang Viên và ba bảng nhỏ của nó đặt chữ, nút, ô theo số đo lấy từ client cũ đang chạy. Công cụ: `src/ui/exact.ts` (`line`, `lines`, `press`, `box`, `shown`, `stepper`, `tabsAt`, `goodAt`, `price`), chữ quá dài thì nhỏ lại. Bảng mới nên dùng lại.
-- Còn thiếu ở Trang Viên: bảng đặt pet canh giữ (`PetFightConf`), xem lại trận đã lưu (`replayPetFight`), máy chủ luôn gửi `st: false` trong `getFriendFarm` nên biểu tượng bàn tay cạnh tên bạn bè chưa hiện.
+- Còn thiếu ở Trang Viên: xem lại trận (`replayPetFight` có ở máy chủ, bản web chưa có màn hình phát), nút mua Hoạt Lực Dược Thủy cạnh năng lượng (máy chủ thiếu `useItemGold2`). Mô tả tinh quái của bản gốc là tiếng Trung nên không hiện.
 - Việc tiếp theo theo thứ tự: Ảo ma (`XiulianshiPanel`, 730x500; máy chủ ở `handlers/activity/tower_rooms.go`, cần `PetFightConf` trước), Bí cảnh, Đại tiệc, Lễ hội, R.luyện, Phụ bản, chiến đấu nhanh bằng thẻ (`bossDailyFinishByCard`, đang luôn từ chối), Đấu giá (`auctionSearch`, `closeAuction` còn rỗng).
 
 ### Sổ ma thú và Shop VIP

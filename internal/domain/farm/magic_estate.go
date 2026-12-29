@@ -212,3 +212,12 @@ func BuildMagicEstateBagDTO(profile *MagicEstateProfile) map[string]interface{} 
 
 	return result
 }
+
+func (p *MagicEstateProfile) HasMineralToTake() bool {
+	for _, slot := range p.Slots {
+		if slot != nil && !slot.HavestFlag && slot.Num > 0 {
+			return true
+		}
+	}
+	return false
+}
