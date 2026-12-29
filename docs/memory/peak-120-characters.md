@@ -31,6 +31,26 @@ A hunter of level 120 with three pets, added beside the others with a one-time t
 - No Kỳ Linh: it needs gear of level 150. No rebirth skills.
 - `newPet` leaves the current HP of a pet at its first value. It was filled by hand here; without that a pet enters its first fight nearly dead.
 
+## All peak characters raised, and peak8 (29 December 2026)
+
+Done with a one-time tool that is not in the repository. No fight was tried afterwards.
+
+| Character | HP | Attack (magic for PeakDanhY) | Attack of the main pet |
+|---|---|---|---|
+| PeakChienBinh | 14,245,283 to 14,634,083 | 1,745,371 to 1,803,931 | Lôi Lân Ảnh 1,162,173 to 1,402,220 |
+| PeakXaThu | 4,339,521 to 11,483,794 | 682,073 to 1,681,208 | Momo 307,068 to 502,019 |
+| PeakDanhY | 4,426,530 to 11,688,265 | 644,354 to 1,565,903 | Đại Thánh 677,398 to 1,007,611 |
+| PeakPhan120 | 4,049,228 to 10,885,476 | 565,881 to 1,505,677 | Hắc Nhân Mã, magic 531,586 to 593,639 |
+| PeakLien120 | 4,583,346 to 11,040,525 | 790,560 to 1,737,399 | Thỏ, magic 596,199 to 666,112 |
+| PeakKiem120 | 4,936,363 to 11,265,644 | 814,437 to 1,764,256 | Thỏ, magic 499,098 to 569,011 |
+| PeakThoSan120 | 9,924,863 to 11,040,525 | 1,728,286 to 1,776,886 | unchanged |
+
+- Raised where it was lower: magic crystal pool 0, star palace `addition` 5, skills of the divine weapons, the class skill of the level 80 book, the 213 titles, pet books and energy skills, pet carvings (count only in fights between pets), Kỳ Linh on the two level 160 characters without it (its maxima are guesses of this server).
+- `peakchar` wrote the crystal pools as 1 to 16 while the game counts 0 to 15, so pool 0 (HP +120,000) was missing. Characters built before 29 December and PeakThoSan120 were filled by hand.
+- Not given, because the server does not apply or build them: Mệnh Hồn gems and the magic array of the character, rebirth skills.
+
+peak8 is **Hạo Thiên**, a knight of level 50: HP 8,565,349, attack 1,315,930, defence 2,123,284. Gear of level 45 to 50 with 10 stars. Sublimation 50 stands only on the weapon (137) and the off-hand (152); `CanSublime` asks for gear of level 50, so the other ten pieces cannot have it. Pets, all orange (growth 2.5) and level 55: Huyền Minh Linh Vũ (the orange turtle a level 50 owner can use, Rùa Nika needs level 100), Momo, and 23 more in the guard places. Not open at level 50: star palace, awakening, fairy, soul gems, wings, Kỳ Linh.
+
 ## Fights (10 each, no potions or food)
 
 | | Mehdi | Rada | Floor 11 |

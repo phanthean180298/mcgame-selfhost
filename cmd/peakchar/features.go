@@ -52,8 +52,8 @@ func (w *world) features160(ctx context.Context, char *domainchar.Character, p p
 		return state{"i": id, "t": id, "n": 1}
 	}
 	crystals := make([]interface{}, 0, 16)
-	for i := 1; i <= 16; i++ {
-		crystals = append(crystals, state{"index": i, "a": 1, "lv": 9, "l": 1000, "s": 0})
+	for i := range 16 {
+		crystals = append(crystals, state{"index": i, "a": 1, "lv": 9, "l": 1000, "max": 1000, "s": 0})
 	}
 	practice := state{}
 	for _, name := range practiceNames {
@@ -64,7 +64,7 @@ func (w *world) features160(ctx context.Context, char *domainchar.Character, p p
 			"wObj": count(1, 8, func(i int) interface{} { return 1010 + 100*i }),
 			"bObj": count(1, 8, func(i int) interface{} { return 2010 + 100*i }),
 		},
-		domainfeature.FeatureStars:         count(1, 12, same(state{"level": starsAt(p.level), "addition": 1})),
+		domainfeature.FeatureStars:         count(1, 12, same(state{"level": starsAt(p.level), "addition": 5})),
 		domainfeature.FeatureMagicCrystal:  {"crystals": crystals},
 		domainfeature.FeatureExplorerMedal: {"info": "100|0|0"},
 		domainfeature.FeaturePraBuff:       practice,
