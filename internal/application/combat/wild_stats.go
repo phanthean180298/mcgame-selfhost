@@ -7,9 +7,15 @@
 // publishedLife holds those that are surely the same creature. For all others the stamina, its talent and "life"
 // of the data are multiplied by 0.4 for each level: up to level 65 most of the list lies within a factor of
 // two of that. No list of ordinary monsters was found, so for them the rule is a reading.
+// From strongFloorFrom up a strong monster never has less than strongFloorScale x level ^ strongFloorPower, whatever its
+// stamina: many helpers of bosses have a stamina of 10 in the data, which gave them 5000 HP at level 160. This is derived, not
+// an original number: the bosses of the list of 2010 follow about 66 x level ^ 1.574, and the two strong monsters of the tree
+// hole have about half of that. The list ends at level 85. A strongFloorScale of 0 takes the rule back.
 package combat
 
 import (
+	"math"
+
 	"mcgame-server/internal/domain/stats"
 	"mcgame-server/internal/gamedata/models"
 )
@@ -20,6 +26,9 @@ const (
 	wildGrowthAtLowest  = 1.0
 	treeHoleBossID      = 344
 	treeHoleBossMapFlag = 1
+	strongFloorFrom     = 80
+	strongFloorScale    = 33.05
+	strongFloorPower    = 1.5744
 )
 
 var publishedLife = map[int]int{
@@ -41,7 +50,17 @@ func WildCreatureStats(creature *models.CreatureTemplate, level, bossFlag int) N
 		return template
 	}
 	template.Life = min(template.Life, life)
+	if bossFlag == strongMonsterFlag {
+		template.Life = max(template.Life, strongFloor(level))
+	}
 	return template
+}
+
+func strongFloor(level int) int {
+	if level < strongFloorFrom {
+		return 0
+	}
+	return int(strongFloorScale * math.Pow(float64(level), strongFloorPower))
 }
 
 func wildPools(creature *models.CreatureTemplate, level int) (life, mana int) {

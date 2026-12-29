@@ -64,3 +64,22 @@ func TestUnlistedMonsterNeverGetsMoreHealth(t *testing.T) {
 		t.Errorf("a weaker copy has %d HP, the monster %d", weak.Life, strong.Life)
 	}
 }
+
+func TestStrongMonsterHasALowestHealthByLevel(t *testing.T) {
+	helper := wildCreature(0, 10, 1100)
+	for _, want := range []struct{ level, low, high int }{{112, 55000, 56500}, {160, 97000, 98500}} {
+		if got := WildCreatureStats(helper, want.level, strongMonsterFlag).Life; got < want.low || got > want.high {
+			t.Errorf("a strong helper of level %d has %d HP, want %d to %d", want.level, got, want.low, want.high)
+		}
+	}
+	if got := WildCreatureStats(helper, 160, 0).Life; got >= 97000 {
+		t.Errorf("an ordinary monster has %d HP, the lowest health is for strong ones only", got)
+	}
+	if got := WildCreatureStats(helper, 20, strongMonsterFlag).Life; got >= 3000 {
+		t.Errorf("a strong monster of level 20 has %d HP, the lowest health starts at level %d", got, strongFloorFrom)
+	}
+	tough := wildCreature(0, 340, 3500)
+	if got := WildCreatureStats(tough, 115, strongMonsterFlag).Life; got < 200000 {
+		t.Errorf("a tough strong monster has %d HP, the rule must not lower it", got)
+	}
+}

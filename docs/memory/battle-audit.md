@@ -95,7 +95,7 @@ Tự đặt, không có nguồn:
 | Dao động | 90% đến 110% | `damage.go` |
 | Đòn liên kích, đòn phản kích | 60%, 50% | `damage.go` |
 | Trần né, giảm sát thương | 50%, 75% | `damage.go` |
-| Máu quái thường và quái Mạnh ở map | 22 boss map theo bảng máu người chơi bản gốc ghi năm 2010 (lequ.com); các con khác: thể chất x tư chất x `life` x 0,4 mỗi cấp, chỉnh theo bảng đó. Quái thường không có bảng riêng nên vẫn là suy luận | `wild_stats.go` |
+| Máu quái thường và quái Mạnh ở map | 22 boss map theo bảng máu người chơi bản gốc ghi năm 2010 (lequ.com); các con khác: thể chất x tư chất x `life` x 0,4 mỗi cấp, chỉnh theo bảng đó. Quái thường không có bảng riêng nên vẫn là suy luận. Từ 29/12/2026 quái Mạnh từ cấp 80 có máu tối thiểu 33,05 x cấp^1,5744 (cấp 112: 55.600, cấp 160: 97.500), bằng nửa đường máu boss của bảng 2010. Đây là số suy ra, không phải số gốc, Phan chưa chọn số; bỏ lại bằng `strongFloorScale = 0` | `wild_stats.go` |
 | Hệ khắc nhau | x1,25 và x0,75 | `getElementModifier` |
 | SP | mang vào tối đa 80, +5 mỗi hiệp, +5 mỗi đòn | `spirit.go` |
 | Bắt pet | 20 + 65 x phần HP đã mất, trần 95, chia cho độ khó | `catch.go` |
