@@ -4,6 +4,7 @@ import { circleOf, ELEMENT_COST, FIRST_BETTER, GOLD_COST, TOP_LEVEL, type Circle
 import type { Session } from "../game/session.ts";
 import type { Value } from "../net/channel.ts";
 import { attempt, showRules } from "./ask.ts";
+import { autoPress } from "./autoRise.ts";
 import { prayerData } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, link, press, tabsAt } from "./exact.ts";
@@ -63,6 +64,7 @@ export class PrayerPanel {
     if (circle.next !== undefined) gain.append(make("b", "prayer-name", "(Cấp sau +"), String(circle.next), make("b", "prayer-name", "%)"));
     this.facts.replaceChildren(title, line(gives, [32, 105, 250, 20]), gain, ...(circle.rank ? [this.pair("Quân hàm cần:", circle.rank, 32, 165, 250)] : []),
       ...(isTop ? [] : [this.pair("Kinh nghiệm thăng cấp:", `${circle.exp}/${circle.need}`, 372, 75, 200)]), link("Cách chơi", [425, 95, 78, 22], () => showRules(this.ui, this.data!.rules), { color: YELLOW, align: "center" }), gold, stones,
+      autoPress([112, 414, 60, 20], isTop, () => ({ session: this.session, tell: this.tell, over: this.facts, name, rise: { kind: "prayer", target: circle.kind } })),
       this.pair("Vàng tiêu hao:", String(GOLD_COST), 177, 439, 135), this.pair("Số vàng:", String(circle.gold), 177, 464, 135), this.pair(cost, String(ELEMENT_COST), 317, 439, 200), this.pair(own, String(circle.elements), 317, 464, 200), ...this.gain(circle));
   }
   private pay(words: string, left: number, isGold: boolean): HTMLButtonElement {

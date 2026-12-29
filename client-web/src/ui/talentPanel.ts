@@ -5,7 +5,8 @@ import { numberOf } from "../game/hero.ts";
 import * as rules from "../game/petTalents.ts";
 import type { TalentData, Talents } from "../game/petTalents.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, attempt, showRules } from "./ask.ts";
+import { askBox, askChoice, attempt, showRules } from "./ask.ts";
+import { openRise } from "./autoRise.ts";
 import { number, petTalents } from "./data.ts";
 import { make } from "./dom.ts";
 import { button, panel } from "./frame.ts";
@@ -80,10 +81,13 @@ export class TalentPanel {
     const { paysGold } = this;
     if (!paysGold && numberOf(this.session.self, "pvePoint") < points) return this.tell("Điểm Anh Linh cần thăng cấp không đủ");
     const words = paysGold ? `Xác nhận dùng ${number.format(rules.goldFor(points))} vàng thăng cấp Ô Thiên Phú?` : `Xác nhận dùng ${number.format(points)} Điểm Anh Linh thăng cấp Ô Thiên Phú?`;
-    askBox(this.ui, next[0], words, () => this.run("upTalentSlotLv", [place, paysGold], (answer) => {
-      const steps = Object.entries(answer as Readonly<Record<string, unknown>>).map(([key, value]) => [Number(key), Number(value)] as const).filter(([key, value]) => key > 0 && value > 0);
-      if (steps.length > 0) this.learn({ ...this.all, steps: new Map([...this.all.steps, ...steps]) });
-    }));
+    const go = (): void => this.run("upTalentSlotLv", [place, paysGold], (answer) => this.learnSteps(answer));
+    if (!paysGold) return askBox(this.ui, next[0], words, go);
+    askChoice(this.ui, next[0], words, [["Có", go], ["Tự động", () => openRise({ session: this.session, tell: this.tell, over: this.board, name: next[0], rise: { kind: "talent", target: place }, changed: (news) => this.learnSteps(news) })]]);
+  }
+  private learnSteps(answer: object): void {
+    const steps = Object.entries(answer as Readonly<Record<string, unknown>>).map(([key, value]) => [Number(key), Number(value)] as const).filter(([key, value]) => key > 0 && value > 0);
+    if (steps.length > 0) this.learn({ ...this.all, steps: new Map([...this.all.steps, ...steps]) });
   }
   /** The original drags stones. A press does the same here, so that it works with a finger too. */
   private pressSocket(place: number): void {

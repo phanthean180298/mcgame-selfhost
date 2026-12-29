@@ -13,7 +13,7 @@ Asked for by Phan on 29 Dec 2026. Not in the original. The player types a sum of
 
 ## What it covers
 
-Awakening, contracts, feathers by gold (shown where "Tăng 1 điểm" is shown), prayer circles, stone seals, pet talents, growth of the fairy, war spirits (both pages), explorer medal, guard beasts, heart vessels, fusing hearts. The buttons of awakening, prayer circles, stone seals and pet talents are still to be added to client-web; the server part is there. None of them can lose a level on this path.
+Awakening, contracts, feathers by gold (shown where "Tăng 1 điểm" is shown), prayer circles, stone seals, pet talents, growth of the fairy, war spirits (both pages), explorer medal, guard beasts, heart vessels, fusing hearts. Pet talents have no button of their own: "Tự động" stands in the question that is asked when gold is chosen. None of them can lose a level on this path.
 
 - Contracts and feathers pay from the purse chosen in the bag: gold or bound gold.
 - Awakening, contracts, vessels and fusing use what is owned first and gold for the rest. Awakening also takes silver.
@@ -24,3 +24,5 @@ Awakening, contracts, feathers by gold (shown where "Tăng 1 điểm" is shown),
 - Ky Linh and artifact rerolls: random lines, good ones could be lost.
 - Obsidian points: the player chooses the way. The special course is already bought by number of levels.
 - Ways paid only in silver.
+
+Not tried in the running game yet (29 Dec 2026).

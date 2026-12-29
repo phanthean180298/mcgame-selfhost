@@ -6,6 +6,7 @@ import type { AwakenData, Step, Talent } from "../game/awaken.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
 import { askBox, attempt, showRules } from "./ask.ts";
+import { autoPress } from "./autoRise.ts";
 import { awakenData, number } from "./data.ts";
 import { make } from "./dom.ts";
 import { box, line, link, press } from "./exact.ts";
@@ -115,6 +116,7 @@ export class AwakenPanel {
     rate.replaceChildren(chance, make("b", "awaken-add", more));
     const go = press("Giác ngộ", [x + 70, y + 210, 50, 23], "plain", () => this.awake());
     go.disabled = this.isBusy || !step;
+    const auto = autoPress([x + 124, y + 210, 60, 23], go.disabled, () => ({ session: this.session, tell: this.tell, over: this.numbers, name: NAME, rise: { kind: "awaken", target: 0 }, changed: (news) => game.learnStep(this.session, news) }));
     return [at(make("div", "well"), x, y, 190, 245), line(step ? `${step.name} kích hoạt thuộc tính` : "7 giác quan đều đã giác ngộ", [x, y + 10, 190, 18], { align: "center", color: YELLOW }),
       ...(step?.gives ?? []).map((gain, index) => line(game.gainWords(gain), [x, y + 30 + 16 * index, 190, 18], { align: "center" })), needSlot(this.session, game.STONE, x + 78, y + 70),
       ...needs.map(([words, value, isMet], index) => {
@@ -124,7 +126,7 @@ export class AwakenPanel {
         one.append(amount);
         return one;
       }), rate,
-      box("Hỗn Độn Ma Tinh không đủ sẽ tự mua", [x + 3, y + 187, 184, 18], this.buys, () => { this.buys = !this.buys; this.redraw(); }), go];
+      box("Hỗn Độn Ma Tinh không đủ sẽ tự mua", [x + 3, y + 187, 184, 18], this.buys, () => { this.buys = !this.buys; this.redraw(); }), go, auto];
   }
 
   private side(data: AwakenData): readonly HTMLElement[] {

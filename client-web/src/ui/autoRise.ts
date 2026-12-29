@@ -32,8 +32,9 @@ let running = false;
 /** While a run goes on, a window need not tell of every single try. */
 export const isRising = (): boolean => running;
 
+export function openRise(rising: Rising): void { void attempt(rising.session, rising.tell, askRise(rising), "Chưa mở được Thăng tự động."); }
 export const autoPress = (spot: Spot, isOff: boolean, asked: () => Rising | undefined): HTMLButtonElement => {
-  const button = press("Tự động", spot, "plain", () => { const rising = asked(); if (rising) void attempt(rising.session, rising.tell, askRise(rising), "Chưa mở được Thăng tự động."); });
+  const button = press("Tự động", spot, "plain", () => { const rising = asked(); if (rising) openRise(rising); });
   button.disabled = isOff;
   return button;
 };

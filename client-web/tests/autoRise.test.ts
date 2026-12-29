@@ -44,3 +44,11 @@ test("reads what stands before a run", async () => {
   expect(await lookAt(server({ ok: true, level: 3, most: 10, price: 50, purse: 900, words: "" }), { kind: "medal", target: 0 })).toEqual({ level: 3, most: 10, price: 50, purse: 900, refusal: "" });
   expect((await lookAt(server({ ok: false, words: "Không đủ bạc." }), { kind: "awaken", target: 0 })).refusal).toBe("Không đủ bạc.");
 });
+test("awakening keeps a won step even when the last try of the part was lost", async () => {
+  const { learnStep } = await import("../src/game/awaken.ts");
+  const learned: unknown[] = [];
+  const session = { learnSouls: (news: unknown) => { learned.push(news); } } as unknown as Parameters<typeof learnStep>[0];
+  learnStep(session, { success: false, awakenAdd: 2, awakenLevel: 7 });
+  learnStep(session, {});
+  expect(learned).toEqual([{ awakenAdd: 2, awakenLevel: 7 }]);
+});

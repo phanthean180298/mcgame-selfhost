@@ -53,6 +53,11 @@ async function attemptStep(session: Session, call: string, ...more: readonly boo
   session.learnSouls({ awakenAdd: numberOf(answer, "awakenAdd"), ...(answer.success === true ? { awakenLevel: numberOf(answer, "awakenLevel"), awakenPoint: numberOf(answer, "awakenPoint") } : {}) });
   return undefined;
 }
+/** What several tries in a row said together: the level stands there if any of them was won. */
+export function learnStep(session: Session, news: Dict): void {
+  const known = ["awakenAdd", "awakenLevel", "awakenPoint"].filter((key) => news[key] !== undefined).map((key) => [key, numberOf(news, key)] as const);
+  if (known.length > 0) session.learnSouls(Object.fromEntries(known));
+}
 export const awake = (session: Session, buys: boolean): Promise<number | undefined> => attemptStep(session, "awakening", buys);
 export const awakeBought = (session: Session): Promise<number | undefined> => attemptStep(session, "ensureBuyAwaken");
 async function change(session: Session, call: string, { id }: Talent): Promise<void> {
