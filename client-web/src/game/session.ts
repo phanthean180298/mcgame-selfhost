@@ -183,6 +183,8 @@ export class Session {
   private events: readonly EventState[] = [];
   private level = 0;
   private readonly signs = new Signs((npc) => this.line.send("setNpcState", npc));
+  /** Tells the player that the connection is gone. */
+  private tellLost: () => void = () => undefined;
   private entered: readonly [x: number, y: number] = [0, 0];
   private extraExp = 0;
   /** The number of the channel as players see it, from 1. */
@@ -359,7 +361,8 @@ export class Session {
       ask();
     });
     const stopAwake = every(() => line.send("checkNetDelay"), STAY_AWAKE);
-    line.onClose = () => { stopAwake(); this.signs.stop(); events.lost(); };
+    this.tellLost = () => events.lost();
+    line.onClose = () => { stopAwake(); this.signs.stop(); this.tellLost(); };
     const chosen = line.next("onChooseCharactor");
     line.send("chooseCharactor", hero.id);
     const about = dict((await chosen)[0]);
@@ -467,8 +470,9 @@ export class Session {
   }
   /** For calls that are answered with nothing but a number. */
   async askNumber(call: string, ...args: readonly Value[]): Promise<number> { return Number(await this.askValue(call, ...args)); }
-  /** For calls the server answers only with news or a note. */
+  /** For calls the server answers only with news or a note. Without a connection no news will come, so the player is told once more. */
   sendOnly(call: string, ...args: readonly Value[]): void {
+    if (!this.line.isOpen) return this.tellLost();
     const waits = this.lock.before(call, args, this.pay);
     if (!waits) return this.line.send(call, ...args);
     waits.then(() => this.line.send(call, ...args)).catch(() => undefined);

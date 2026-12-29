@@ -43,12 +43,13 @@ export class Channel {
   }
   /** Like send, for calls where the player must hear about a refusal. */
   ask(call: string, ...args: readonly Value[]): Promise<Value> {
-    if (this.socket.readyState !== WebSocket.OPEN) return Promise.reject(new Error("Mất kết nối với máy chủ."));
+    if (!this.isOpen) return Promise.reject(new Error("Mất kết nối với máy chủ."));
     this.lastId += 1;
     const answer = this.reply(this.lastId);
     this.socket.send(JSON.stringify({ id: this.lastId, call, args }));
     return answer;
   }
+  get isOpen(): boolean { return this.socket.readyState === WebSocket.OPEN; }
   close(): void {
     this.onClose = () => undefined;
     this.socket.close();

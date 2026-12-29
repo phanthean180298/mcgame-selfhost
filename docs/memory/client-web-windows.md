@@ -28,6 +28,7 @@ Things that cost time before:
 - Rules go into `src/game/`; files used by unit tests must not import `ui/original.ts`.
 - Escape closes all windows. Numbers are never grouped by dots (`game/numbers.ts`).
 - Words that are too long are made smaller or put on two lines, not cut with "…".
+- A window that waits for news shows nothing until the server has told it. Do not draw "empty" as if it were true: on 29 Dec the crystal window showed full pools as shut because the server had been restarted and the page had no connection any more. A lost connection now opens a box with "Tải lại", and `session.sendOnly` opens it again on every call made without a connection.
 
 ## Comparing with the original
 

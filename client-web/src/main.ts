@@ -102,6 +102,7 @@ const DAILY_EVENTS = [[825, 16, "Đố vui"], [849, 14, "Thẻ bài"], [861, 22,
 const host = document.querySelector<HTMLElement>("#world")!;
 const ui = document.querySelector<HTMLElement>("#ui")!;
 const scene = new Scene();
+const LOST = "Mất kết nối với máy chủ. Hãy tải lại trang.";
 /** The graphics start while the player types. */
 const started = scene.start(host);
 
@@ -114,7 +115,10 @@ async function play(signing: Promise<Session>): Promise<void> {
     scene.onMap = place.map;
     scene.onError = (error) => place.tell(error instanceof Error ? error.message : String(error));
     scene.onSay = place.tell;
-    scene.onLost = () => place.stop("Mất kết nối với máy chủ. Hãy tải lại trang.");
+    scene.onLost = () => {
+      place.stop(LOST);
+      askBox(ui, "", LOST, () => location.reload(), undefined, ["Tải lại", "Đóng"]);
+    };
     session.onNews = place.news;
     session.onFace = (who, code) => faceOver(ui, who, () => scene.headOf(who), code);
     readFor(session);

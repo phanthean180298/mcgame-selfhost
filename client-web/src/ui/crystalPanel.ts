@@ -18,7 +18,8 @@ const SHORT = "Bụi Ảo Năng không đủ";
 
 export class CrystalPanel {
   private box: HTMLElement | undefined;
-  private pools: readonly Pool[] = [];
+  /** Nothing is shown of the pools until the server has told them, as in the original. */
+  private pools: readonly Pool[] | undefined;
   private data: CrystalData | undefined;
   private page = 0;
   private kind: Kind = "lasting";
@@ -40,7 +41,6 @@ export class CrystalPanel {
   private async open(): Promise<void> {
     this.data = await crystalData();
     if (this.box) return;
-    if (this.pools.length === 0) this.pools = game.poolsOf({}, this.data.pools.length);
     const sky = at(Object.assign(make("img", "crystal-sky"), { src: `/art/icons/${this.data.sky}`, alt: "" }), 10, 38, 640, 470);
     this.box = originalWindow("Pha Lê Ma Thuật", SIZE, () => this.close(), sky, at(make("div", "well"), 10, 38, 640, 470), at(make("div", "well"), 444, 44, 200, 105), at(make("div", "well"), 444, 152, 200, 350),
       flourish([454, 161, 180, 15]), line("Thuộc tính tăng", [468, 160, 153, 20], { color: "#f9f900", align: "center", tag: "h3" }), rule(459, 185, 170), at(this.gains, 454, 195, 180, 297), this.body, at(this.turner.view, 155, 465, 150, 23));
@@ -69,14 +69,15 @@ export class CrystalPanel {
   }
 
   private drawAll(data: CrystalData): void {
+    const { pools } = this;
     const first = this.page * game.PAGE;
     const choices = (Object.keys(game.KINDS) as Kind[]).map((kind, index) => box(`Dùng ${game.KINDS[kind].name}`, [465, 105 + index * 19, 170, 22], this.kind === kind, () => { this.kind = kind; this.draw(); }));
     this.body.replaceChildren(
       line(`Bụi Ảo Năng: ${number.format(this.stock(game.DUST))}`, [31, 54, 220, 21]), link("Quy tắc", [330, 53, 106, 22], () => showRules(this.ui, data.rules)),
       ...(Object.keys(game.KINDS) as Kind[]).map((kind, index) => line(`${game.KINDS[kind].name}: ${number.format(this.stock(game.KINDS[kind].stock))}`, [465, 60 + index * 20, 175, 21])), ...choices,
-      ...data.pools.slice(first, first + game.PAGE).map((about, index) => this.poolBox(about, this.pools[first + index]!, first + index, POOL_SPOTS[index]!)));
-    this.gains.replaceChildren(...data.pools.map((about, index) => {
-      const pool = this.pools[index]!;
+      ...(pools ? data.pools.slice(first, first + game.PAGE).map((about, index) => this.poolBox(about, pools[first + index]!, first + index, POOL_SPOTS[index]!)) : []));
+    this.gains.replaceChildren(...(pools ?? []).map((pool, index) => {
+      const about = data.pools[index]!;
       return make("p", "", `${about.name} +${game.gain(pool.lasting + pool.weekly, pool, about)}`);
     }));
     this.turner.show(this.page, this.pages);
