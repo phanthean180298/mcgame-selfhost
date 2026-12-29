@@ -8,16 +8,19 @@ import type { Session } from "../game/session.ts";
 import { askBox, attempt, showRules } from "./ask.ts";
 import { number, spiritData } from "./data.ts";
 import { make } from "./dom.ts";
-import { line, press, tabsAt } from "./exact.ts";
+import { line, link, press, rule, tabsAt, turner, type Spot } from "./exact.ts";
+import { ground } from "./ground.ts";
 import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { tabRow } from "./tables.ts";
 
-const SIZE = { width: 650, height: 510 };
+const SIZE = { width: 650, height: 525 };
 const NAME = "Chiến Hồn Bạo Nộ";
-const [YELLOW, CYAN, GREEN] = ["#ffd700", "#00ffff", "#5dff7a"];
+const [YELLOW, CYAN, GREEN] = ["#ffff00", "#00ffff", "#00ff00"];
 const FULL = "Đã Max Cấp";
 const SHOWN = 6;
+/** From one emblem of the list to the next. */
+const ROW = 73;
 /** The places of the sums under the picture. */
 const SUMS: readonly (readonly [prop: number, name: string, left: number, top: number])[] = [
   [1, "HP", 25, 397], [4, "Công", 135, 397], [6, "Phòng", 268, 397], [11, "Tốc", 25, 421], [13, "Bạo", 135, 421], [31, "Kháng Bạo", 268, 421], [14, "XPN", 25, 445], [61, "K.Xuyên", 25, 469],
@@ -34,7 +37,7 @@ export class SpiritPanel {
   private readonly at: [number, number] = [0, 0];
   private isBusy = false;
   private readonly body = make("div");
-  private readonly list = make("div", "spirit-list");
+  private readonly list = make("div", "spirit-list scroll");
   private readonly draw = (): void => { if (this.box && this.data && this.now) this.drawAll(this.data, this.now); };
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
@@ -66,51 +69,53 @@ export class SpiritPanel {
     const index = this.at[this.kind];
     const spirit = data.spirits[index]!;
     const level = now.levels[this.kind]![index]!;
-    this.body.replaceChildren(at(make("div", "well thin spirit-sky"), 11, 60, 630, 440), ...(this.kind === 0 ? this.first(data, spirit, level) : this.second(data, spirit, level, now)));
+    this.body.replaceChildren(ground("spirit", [11, 60, 630, 440]), ...(this.kind === 0 ? this.first(data, spirit, level) : this.second(data, spirit, level, now)));
   }
   private first(data: SpiritData, spirit: Spirit, level: number): readonly HTMLElement[] {
     const [here, next] = [spirit.steps[0]![level]!, spirit.steps[0]![level + 1]];
     const after = next && game.shownOf(next.gives);
     const turn = (step: number): void => { this.at[0] = (this.at[0] + step + game.SPIRITS) % game.SPIRITS; this.draw(); };
-    const arrow = (step: number, words: string, left: number): HTMLElement => {
-      const one = Object.assign(make("button", `spirit-turn${step < 0 ? " back" : ""}`), { type: "button", ariaLabel: words });
-      one.addEventListener("click", () => turn(step));
-      return at(one, left, 187, 42, 74);
-    };
-    return [at(make("div", "spirit-show", picture(spirit.picture, spirit.name)), 20, 70, 398, 300), at(picture(spirit.title, ""), 30, 80), arrow(-1, "Chiến hồn trước", 27), arrow(1, "Chiến hồn sau", 369),
-      line(`Cấp: Lv${level}`, [159, 350, 120, 20], { align: "center", color: GREEN }), at(make("div", "well thin"), 423, 68, 210, 425), line("Thuộc tính Chiến hồn", [433, 73, 190, 20], { color: YELLOW, align: "center", tag: "h3" }),
+    return [at(make("div", "spirit-show", picture(spirit.picture, spirit.name)), 20, 70, 398, 300), at(picture(spirit.title, ""), 30, 80), turner("left", "Chiến hồn trước", [24, 187, 49, 74], () => turn(-1)), turner("right", "Chiến hồn sau", [365, 187, 49, 74], () => turn(1)),
+      this.levelAt(level), at(make("div", "well"), 423, 68, 210, 425), line("Thuộc tính Chiến hồn", [433, 73, 190, 20], { color: YELLOW, align: "center", tag: "h3" }),
       ...game.shownOf(here.gives).flatMap(([prop, one], row) => {
         const top = 116 + row * 55;
         const following = after?.find(([other]) => other === prop);
         const icon = hint(picture(data.icons[prop]!, data.names[prop]!), data.names[prop]!);
-        return [at(icon, 433, top - 16, 44, 44), line(`+${game.amountOf(prop, one)}`, [482, top, 54, 20]), line(following ? `(Cấp sau: +${game.amountOf(prop, following[1])})` : FULL, [534, top, 96, 20], { color: CYAN, size: 11 }), at(make("hr", "spirit-rule"), 441, top + 28, 175, 1)];
+        return [at(icon, 433, top - 16, 44, 44), line(`+${game.amountOf(prop, one)}`, [482, top, 54, 20]), line(following ? `(Cấp sau: +${game.amountOf(prop, following[1])})` : FULL, [534, top, 96, 20], { color: following ? CYAN : YELLOW }), rule(441, top + 28, 175)];
       }),
-      ...this.costs(here, next !== undefined, [433, 425, 134, 20], [433, 444, 134, 20], [567, 444, 62, 22], "Nguồn gốc", 448, 541, 466),
-      at(make("div", "well thin"), 19, 373, 400, 120), line("Tổng Thuộc tính tăng:", [25, 377, 180, 20], { color: YELLOW }),
-      ...SUMS.map(([prop, name, left, top]) => line(`${name}: +${game.amountOf(prop, this.gains[prop] ?? 0)}`, [left, top, left === 25 ? 110 : left === 135 ? 133 : 148, 20], { size: 11 }))];
+      ...this.costs(here, next !== undefined, [435, 425, 186, 20], [435, 444, 134, 20], [566, 444, 64, 22], "Nguồn gốc", 467, 537, 466, [YELLOW, YELLOW]),
+      at(make("div", "well"), 19, 373, 400, 120), line("Tổng Thuộc tính tăng:", [25, 377, 180, 20], { color: YELLOW }),
+      ...SUMS.map(([prop, name, left, top]) => line(`${name}: +${game.amountOf(prop, this.gains[prop] ?? 0)}`, [left, top, left === 25 ? 110 : left === 135 ? 133 : 148, 20], { color: YELLOW }))];
   }
-  private costs(step: Spirit["steps"][number][number], canRise: boolean, need: readonly [number, number, number, number], have: readonly [number, number, number, number], link: readonly [number, number, number, number], from: string, plain: number, gold: number, top: number): readonly HTMLElement[] {
+  private levelAt(level: number): HTMLElement {
+    const [words, own] = [line("Cấp: ", [159, 353, 120, 20], { align: "center", color: YELLOW }), make("span", "", `Lv${level}`)];
+    own.style.color = GREEN;
+    words.append(own);
+    return words;
+  }
+  private costs(step: Spirit["steps"][number][number], canRise: boolean, need: Spot, have: Spot, source: Spot, from: string, plain: number, gold: number, top: number, [needed, owned]: readonly [string, string]): readonly HTMLElement[] {
     const { stock, stone } = game.KINDS[this.kind];
-    const buttons = [press("Tăng cấp", [plain, top, 74, 23], "plain", () => this.raise(false)), press("Dùng Vàng", [gold, top, 76, 23], "plain", () => this.raise(true))];
+    const buttons = [press("Tăng cấp", [plain, top, 64, 23], "plain", () => this.raise(false)), press("Dùng Vàng", [gold, top, 74, 23], "plain", () => this.raise(true))];
     for (const one of buttons) one.disabled = this.isBusy || !canRise;
-    return [line(`${stone} cần: ${canRise ? number.format(step.stones) : "MAX"}`, need, { align: "center" }), line(`${stone} có: ${number.format(numberOf(this.session.self, stock))}`, have, { align: "center" }), press(from, link, "plain", () => this.showSource()), ...buttons];
+    return [line(`${stone} cần: ${canRise ? number.format(step.stones) : "MAX"}`, need, { align: "center", color: needed }), line(`${stone} có: ${number.format(numberOf(this.session.self, stock))}`, have, { align: "center", color: owned }), link(from, source, () => this.showSource()), ...buttons];
   }
   private second(data: SpiritData, { steps }: Spirit, level: number, now: Spirits): readonly HTMLElement[] {
     const [here, next] = [steps[1]![level]!, steps[1]![level + 1]];
     this.list.replaceChildren(...data.spirits.map((one, index) => {
       const row = make("button", "spirit-row", picture(one.emblem, ""), make("b", "", one.name), make("span", "", `Lv${now.levels[1]![index]}`));
+      row.style.top = `${index * ROW}px`;
       Object.assign(row, { type: "button", ariaPressed: String(index === this.at[1]) });
       row.addEventListener("click", () => { this.at[1] = index; this.draw(); });
-      return row;
-    }));
-    const stars = at(make("div", "spirit-stars", ...Array.from({ length: steps[1]!.length - 1 }, (_, index) => make("i", index < level ? "lit" : ""))), 216, 154, 387, 26);
-    return [at(this.list, 20, 70, 165, 420), at(make("div", "well thin"), 188, 70, 444, 420), line("Cấp hiện tại", [349, 100, 120, 20], { color: YELLOW, align: "center", tag: "h3" }), line(`Lv${level}`, [369, 124, 80, 20], { align: "center", color: GREEN }), stars,
-      ...this.gives("Thuộc tính", here.gives, data, 205), at(make("i", "spirit-arrow"), 368, 250, 80, 84), ...this.gives("Thuộc tính sau", next?.gives, data, 457),
-      ...this.costs(here, next !== undefined, [309, 392, 200, 20], [309, 415, 200, 20], [540, 415, 84, 22], "Cách nhận", 322, 420, 449)];
+      return [row, ...(index + 1 < data.spirits.length ? [rule(20, index * ROW + 68, 110)] : [])];
+    }).flat());
+    const stars = at(make("div", "spirit-stars", ...Array.from({ length: steps[1]!.length - 1 }, (_, index) => make("i", index < level ? "lit" : ""))), 216, 156, 387, 26);
+    return [at(make("div", "well"), 20, 70, 165, 420), at(this.list, 20, 80, 165, 400), line("Cấp hiện tại", [349, 105, 120, 20], { color: YELLOW, align: "center", tag: "h3" }), line(`Lv${level}`, [369, 124, 80, 20], { align: "center", color: GREEN }), stars,
+      ...this.gives("Thuộc tính", here.gives, data, 205), ground("spiritArrow", [363, 241, 92, 109]), ...this.gives("Thuộc tính sau", next?.gives, data, 457),
+      ...this.costs(here, next !== undefined, [309, 398, 200, 20], [309, 421, 200, 20], [548, 421, 83, 22], "Cách nhận", 330, 427, 449, ["#ffffff", CYAN])];
   }
   private gives(title: string, gives: readonly Bonus[] | undefined, { names }: SpiritData, left: number): readonly HTMLElement[] {
     const rows = gives ? game.shownOf(gives).map(([prop, one]) => `${names[prop]}: +${number.format(one / 100)}%`) : Array.from({ length: SHOWN }, () => FULL);
-    return [at(make("div", "well thin"), left, 211, 155, 165), line(title, [left + 8, 214, 139, 20], { color: YELLOW, align: "center" }), at(make("hr", "spirit-rule"), left + 23, 234, 110, 1), ...rows.map((words, row) => line(words, [left + 8, 239 + row * 22, 143, 20], { color: gives ? CYAN : YELLOW }))];
+    return [at(make("div", "well"), left, 211, 155, 165), line(title, [left + 8, 214, 139, 20], { color: YELLOW, align: "center" }), rule(left + 23, 233, 110), ...rows.map((words, row) => line(words, [left + 8, 239 + row * 22, 143, 20], { color: YELLOW }))];
   }
   private raise(withGold: boolean): void {
     const { stock, stone, done } = game.KINDS[this.kind];

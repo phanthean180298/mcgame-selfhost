@@ -5,5 +5,3 @@
 .medal-side > img { pointer-events: none; }
 .medals > .medal-bag { width: 148px; height: 266px; }
 .medals .slot.unwanted img { opacity: .35; }
-.medals .medal-words { padding: 9px 12px; font-size: 12px; line-height: 16px; }
-.question .medal-guide { display: grid; gap: 5px; max-height: 60vh; min-height: 1em; }

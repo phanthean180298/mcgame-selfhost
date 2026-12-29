@@ -2,13 +2,15 @@
 import "./heartPanel.css";
 import * as game from "../game/hearts.ts";
 import type { Heart, HeartData, Hearts, Held } from "../game/hearts.ts";
+import { heartJoint, heartSign, type Way } from "../game/grounds.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
 import { askBox, askChoice, attempt } from "./ask.ts";
-import { heartData, number } from "./data.ts";
+import { heartData, itemRow, number, type ItemRow } from "./data.ts";
 import { make } from "./dom.ts";
-import { box, line, press, stepper, tabsAt } from "./exact.ts";
+import { box, line, press, rule, stepper, tabsAt, turner } from "./exact.ts";
 import { slot, type Item, type Quality } from "./frame.ts";
+import { ground } from "./ground.ts";
 import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, pager, showWindow } from "./original.ts";
 import { tabRow } from "./tables.ts";
@@ -18,16 +20,22 @@ const SIZE = { width: 720, height: 480 };
 const PAGES = ["Vật chứa", "Thăng cấp", "Tổ hợp"] as const;
 const SHORT = ["Người", "Thú", "TV", "Máy", "Ma", "Long", "BOSS"] as const;
 const [ON_ROW, IN_BAG, IN_LIST, HOLE] = [6, 18, 9, 34];
-const [YELLOW, BLUE] = ["#f9f900", "#00ffff"];
+const [YELLOW, BLUE, GREEN, DARK] = ["#f9f900", "#00ffff", "#00f96f", "#0b333c"];
 const QUALITIES: readonly Quality[] = ["common", "green", "blue", "purple", "orange", "red"];
 /** The seven holes in the window, the first in the middle. */
 const PLACES = [[216, 242], [216, 117], [326, 178], [326, 303], [216, 362], [106, 303], [106, 178]] as const;
-/** The rows of the list of combinations: name, hearts, stat, most. */
-const COLUMNS = [["Tên tổ hợp", 40, 140], ["Ma Tâm cần có", 184, 236], ["Thuộc tính", 424, 120], ["Tối đa", 548, 130]] as const;
+/** The joints 1 to 12 between the holes: direction and place. */
+const JOINTS: readonly (readonly [Way, number, number, number, number])[] = [[1, 122.5, 129, 105, 69], [2, 237, 126, 102, 74], [0, 225.5, 142, 17, 113], [2, 125.5, 186, 102, 74], [1, 235.5, 192, 105, 69], [0, 114.5, 203, 17, 113], [0, 334, 203, 17, 113], [1, 125.5, 263, 102, 69], [2, 238.5, 258, 102, 74], [0, 225.5, 263, 17, 113], [2, 125.5, 317, 102, 74], [1, 235.5, 322, 105, 69]];
+/** The columns of the list of combinations, left and width: name, hearts, stat, most. The picture below has their heads and nine rows. */
+const COLUMNS = [[84, 104], [192, 224], [418, 124], [548, 90]] as const;
+const ROWS = [169, 196, 224, 252, 279, 306, 332, 359, 385] as const;
+const COMBOS = 5;
+const HOLDERS = [[127, 167], [257, 167], [189, 285], [531, 284]] as const;
 
 export class HeartPanel {
   private box: HTMLElement | undefined;
   private data: HeartData | undefined;
+  private stone: ItemRow | undefined;
   private hearts: Hearts | undefined;
   private page = 0;
   private vessel = 0;
@@ -41,7 +49,8 @@ export class HeartPanel {
   private melting = 1;
   private withStone = false;
   private withGold = false;
-  private readonly body = make("div");
+  private readonly body = make("div", "heart-body");
+  private readonly kinds = tabsAt(tabRow("Loại Ma Tâm", SHORT.map((name) => ({ name })), (kind) => { this.kind = kind; this.bagPage = 0; this.draw(); }), 473, 35, [32, 29, 26, 30, 26, 31, 34]);
   private readonly rate = make("span");
   private readonly gain = make("span");
   private readonly bagTurner = pager((step) => { this.bagPage += step; this.draw(); });
@@ -61,9 +70,9 @@ export class HeartPanel {
     void attempt(this.session, this.tell, this.open(), `Chưa mở được ${NAME}.`);
   }
   private async open(): Promise<void> {
-    [this.data, this.hearts] = await Promise.all([heartData(), game.readHearts(this.session)]);
+    [this.data, this.hearts, this.stone] = await Promise.all([heartData(), game.readHearts(this.session), itemRow(false, game.STONE_ITEM)]);
     if (this.box) return;
-    const tabs = tabsAt(tabRow(NAME, PAGES.map((name) => ({ name })), (page) => { this.page = page; this.draw(); }), 18, 35, [80, 80, 70]);
+    const tabs = tabsAt(tabRow(NAME, PAGES.map((name) => ({ name })), (page) => { this.page = page; this.draw(); }), 18, 35, [60, 110, 60]);
     this.page = 0;
     this.box = originalWindow(NAME, SIZE, () => this.close(), tabs, this.body);
     this.session.selfChanged.add(this.draw);
@@ -77,7 +86,7 @@ export class HeartPanel {
   }
   private drawAll(data: HeartData, hearts: Hearts): void {
     if (this.page === 2) return this.body.replaceChildren(...this.list(data));
-    this.body.replaceChildren(...this.bag(data, hearts), ...(this.page === 0 ? this.vesselPage(data, hearts) : this.fusePage(data, hearts)));
+    this.body.replaceChildren(ground(this.page === 0 ? "heart" : "heartUp", [9, 59, 704, 404]), ...this.bag(data, hearts), ...(this.page === 0 ? this.vesselPage(data, hearts) : this.fusePage(data, hearts)));
   }
   private stock(key: string): number { return numberOf(this.session.self, key); }
   private itemOf(heart: Heart, count = 1): Item {
@@ -94,19 +103,13 @@ export class HeartPanel {
     const pages = Math.max(1, Math.ceil(all.length / IN_BAG));
     this.bagPage = Math.max(0, Math.min(pages - 1, this.bagPage));
     this.bagTurner.show(this.bagPage, pages);
-    const tabs = SHORT.map((name, index) => {
-      const tab = press(name, [464 + index * 35, 35, 34, 23], "plain", () => { this.kind = index; this.bagPage = 0; this.draw(); }, 11);
-      tab.ariaPressed = String(index === this.kind);
-      tab.classList.add("heart-kind");
-      return hint(tab, game.KINDS[index]!);
-    });
     const places = Array.from({ length: IN_BAG }, (_, index) => {
       const held = all[this.bagPage * IN_BAG + index];
       const heart = held && game.heartOf(held.id, data);
       const place = heart ? slot(this.itemOf(heart, held.count), () => this.use(heart, held, data, hearts)) : slot(undefined);
       return at(place, 477 + (index % ON_ROW) * 37, 99 + Math.floor(index / ON_ROW) * 40, HOLE, HOLE);
     });
-    return [...tabs, at(make("div", "well thin"), 462, 59, 247, 192), line("Túi Ma Tâm", [540, 65, 90, 20], { color: YELLOW, align: "center", tag: "h3" }), ...places, at(this.bagTurner.view, 512, 221, 150, 23)];
+    return [this.kinds, at(make("div", "well"), 462, 59, 247, 192), rule(504, 88, 170), line("Túi Ma Tâm", [560.5, 63, 90, 20], { color: YELLOW, tag: "h3" }), ...places, at(this.bagTurner.view, 512, 221, 150, 23)];
   }
   private use(heart: Heart, { count }: Held, data: HeartData, hearts: Hearts): void {
     if (this.page === 1) {
@@ -124,26 +127,24 @@ export class HeartPanel {
     const level = hearts.levels[this.vessel]!;
     const isTop = level >= game.MOST_LEVEL;
     const combos = game.comboWords(this.vessel, hearts, data);
-    const lit = new Set(combos.flatMap(({ lines }) => lines));
+    const lit = new Map(combos.flatMap(({ lines, place }) => lines.map((one) => [one, place] as const)));
     const turn = (step: number): void => { this.vessel = (this.vessel + step + game.VESSELS) % game.VESSELS; this.draw(); };
-    return [at(make("div", "well thin heart-field"), 9, 59, 450, 400), ...vessel.lines.map((one) => this.joint(one, lit.has(one))),
-      line(vessel.name, [134, 68, 200, 24], { color: YELLOW, align: "center", tag: "h3", size: 15 }),
+    return [hint(ground(heartSign(this.vessel, level), [65, 96, 40, 54]), vessel.name), ...vessel.lines.map((one) => { const [way, ...spot] = JOINTS[one - 1]!; return ground(heartJoint(way, lit.get(one) ?? 0), spot); }), ground("heartPlaces", [73.5, 89, 321, 346]),
       ...PLACES.map(([left, top], hole) => at(this.hole(hole, data, hearts), left, top, HOLE, HOLE)),
-      press("<", [18, 240, 24, 40], "plain", () => turn(-1)), press(">", [426, 240, 24, 40], "plain", () => turn(1)),
-      line("Cấp:", [26, 409, 30, 20], { color: YELLOW }), line(`Lv${level}${isTop ? " (Max)" : ""}`, [99, 409, 80, 20], { color: YELLOW }),
+      turner("left", "Vật chứa trước", [13, 222, 49, 74], () => turn(-1)), turner("right", "Vật chứa sau", [406, 222, 49, 74], () => turn(1)),
+      line("Cấp:", [26, 409, 30, 20], { color: YELLOW }), line(`Lv${level}${isTop ? " (Max)" : ""}`, [99, 409, 62, 20], { color: YELLOW }),
       line("Hệ số tăng:", [26, 429, 80, 20], { color: BLUE }), line(`${Math.round(vessel.rate * 100 - 100)}%`, [110, 429, 50, 20], { color: BLUE }),
-      ...(isTop ? [] : [line("Ma Năng cần:", [289, 379, 91, 20], { color: BLUE }), line(number.format(vessel.dust), [383, 379, 72, 20], { color: BLUE })]),
-      line("Ma Năng có:", [289, 400, 91, 20], { color: BLUE }), line(number.format(this.stock(game.DUST)), [383, 400, 72, 20], { color: BLUE }),
-      press("Thăng cấp", [338, 426, 76, 23], "plain", () => this.raise(data, hearts)),
-      at(make("div", "well thin"), 462, 254, 247, 205), line("Tổ hợp tăng", [540, 264, 92, 20], { color: YELLOW, align: "center", tag: "h3" }),
-      ...(combos.length > 0 ? combos.map(({ name, gives }, index) => line(`${name}: ${gives}`, [472, 292 + index * 26, 228, 20], { color: BLUE })) : [line("Chưa có tổ hợp nào", [472, 297, 228, 20], { align: "center" })])];
-  }
-  private joint(number: number, isLit: boolean): HTMLElement {
-    const [from, to] = game.LINES[number - 1]!.map((hole) => PLACES[hole - 1]!) as [readonly [number, number], readonly [number, number]];
-    const [wide, tall] = [to[0] - from[0], to[1] - from[1]];
-    const element = at(make("span", `heart-joint${isLit ? " lit" : ""}`), from[0] + HOLE / 2, from[1] + HOLE / 2 - 3, Math.hypot(wide, tall), 6);
-    element.style.transform = `rotate(${Math.atan2(tall, wide)}rad)`;
-    return element;
+      ...(isTop ? [] : [line("Ma Năng cần:", [289, 379, 91, 20], { color: BLUE, align: "right" }), line(number.format(vessel.dust), [383, 379, 72, 20], { color: BLUE })]),
+      line("Ma Năng có:", [289, 400, 91, 20], { color: BLUE, align: "right" }), line(number.format(this.stock(game.DUST)), [383, 400, 72, 20], { color: BLUE }),
+      press("Thăng cấp", [338, 426, 70, 23], "plain", () => this.raise(data, hearts)),
+      at(make("div", "well"), 462, 254, 250, 205), line("Tổ hợp tăng", [560.5, 264, 92, 20], { color: YELLOW, tag: "h3" }), rule(502, 287, 170),
+      ...combos.slice(0, COMBOS).map(({ name, gives }, index) => {
+        const words = line(`${name} ${gives}`, [472, 297 + index * 26, 230, 20], { color: BLUE });
+        const [first, rest] = [make("span", "", name), ` ${gives}`];
+        first.style.color = YELLOW;
+        words.replaceChildren(first, rest);
+        return words;
+      })];
   }
   private hole(hole: number, data: HeartData, hearts: Hearts): HTMLElement {
     const held = hearts.holes[this.vessel]![hole];
@@ -185,21 +186,20 @@ export class HeartPanel {
       return heart ? one : hint(one, "Chọn ô này rồi bấm một Ma Tâm trong túi");
     };
     const start = (all: boolean): void => this.fuse(from, fuse, to, all);
-    return [at(make("div", "well thin heart-field"), 9, 59, 450, 400),
-      line("Thành công:", [186, 162, 76, 20], { color: BLUE, align: "right" }), at(Object.assign(this.rate, { className: "heart-number" }), 266, 162, 50, 20),
-      at(place("fuse", from, fuse?.count ?? 0), 158, 195, HOLE, HOLE), at(make("span", "heart-arrow", "➜"), 224, 198, 30, 28), at(slot(to && this.itemOf(to)), 287, 195, HOLE, HOLE),
-      line("Đặt Ma Tâm", [139, 232, 73, 20], { align: "center" }),
-      at(stepper([0, 0, 52, 22], "Số Ma Tâm cho một lần dung luyện", this.count, game.MOST, (count) => { this.count = Math.max(1, count); tellRate(); }), 150, 259, 52, 22),
-      press("D.Luyện", [209, 259, 58, 23], "plain", () => start(false)), press("Toàn bộ", [275, 259, 58, 23], "plain", () => start(true)),
-      line(`Tâm Tinh Thạch: ${number.format(this.stock(game.STONE))}`, [150, 330, 180, 20], { color: BLUE, align: "center" }),
-      line(this.withStone ? "Dung luyện thất bại không mất Ma Tâm" : "Dung luyện thất bại sẽ mất Ma Tâm", [110, 380, 250, 20], { align: "center" }),
-      box("Dùng Tâm Tinh Thạch", [130, 404, 210, 18], this.withStone, () => { this.withStone = !this.withStone; this.draw(); }),
-      box(`Không đủ tự động mua (${game.STONE_GOLD} vàng)`, [130, 426, 230, 18], this.withGold, () => { this.withGold = !this.withGold; this.draw(); }),
-      at(make("div", "well thin"), 462, 254, 247, 205), at(place("melt", melted, melt?.count ?? 0), 562, 312, HOLE, HOLE),
-      line("Phân giải Ma Tâm", [520, 264, 130, 20], { color: YELLOW, align: "center", tag: "h3" }),
-      at(stepper([0, 0, 58, 22], "Số Ma Tâm phân giải", this.melting, Math.max(1, melt?.count ?? 1), (count) => { this.melting = Math.max(1, count); tellGain(); }), 516, 379, 58, 22),
+    return [...HOLDERS.map(([left, top]) => ground("heartPlace", [left, top, 100, 100])),
+      line("Thành công:", [201, 169, 80, 20], { color: BLUE, align: "center" }), at(Object.assign(this.rate, { className: "heart-number center" }), 216, 183, 50, 20),
+      at(place("fuse", from, fuse?.count ?? 0), 158, 195, HOLE, HOLE), at(slot(to && this.itemOf(to)), 287, 195, HOLE, HOLE),
+      line("Đặt Ma Tâm", [155, 284, 73, 20]),
+      stepper([155, 259, 48.5, 22], "Số Ma Tâm cho một lần dung luyện", this.count, game.MOST, (count) => { this.count = Math.max(1, count); tellRate(); }),
+      press("D.Luyện", [209, 234, 54, 23], "plain", () => start(false)), press("Toàn bộ", [275.5, 259, 53, 23], "plain", () => start(true)),
+      ...(this.stone ? [at(hint(slot({ name: this.stone[0], picture: `/art/icons/${this.stone[1]}`, quality: "common", count: 1 }), `${this.stone[0]}\n${this.stone[2]}`), 219, 313, HOLE, HOLE)] : []),
+      line("Dung luyện thất bại không mất Ma Tâm", [151, 384, 217, 20]),
+      box(`Dùng Tâm Tinh Thạch (Còn: ${number.format(this.stock(game.STONE))})`, [151, 404, 215, 18], this.withStone, () => { this.withStone = !this.withStone; this.draw(); }, 12, BLUE),
+      box(`Không đủ tự động mua (${game.STONE_GOLD} vàng)`, [151, 424, 215, 18], this.withGold, () => { this.withGold = !this.withGold; this.withStone ||= this.withGold; this.draw(); }, 12, BLUE),
+      at(place("melt", melted, melt?.count ?? 0), 562, 312, HOLE, HOLE),
+      stepper([520, 379, 55, 22], "Số Ma Tâm phân giải", this.melting, Math.max(1, melt?.count ?? 1), (count) => { this.melting = Math.max(1, count); tellGain(); }),
       press("Phân giải", [583, 379, 75, 23], "plain", () => this.melt(melted)),
-      line("Phân giải nhận:", [511, 406, 121, 20], { color: YELLOW }), line("Ma Năng", [511, 426, 62, 20], { color: "#00f96f" }), at(Object.assign(this.gain, { className: "heart-number" }), 578, 426, 90, 20)];
+      line("Phân giải nhận:", [511, 406, 121, 20], { color: YELLOW, align: "right" }), line("Ma Năng", [511, 422, 62, 20], { color: GREEN, align: "right" }), at(Object.assign(this.gain, { className: "heart-number" }), 578, 422, 90, 20)];
   }
   private fuse(from: Heart | undefined, held: Held | undefined, to: Heart | undefined, all: boolean): void {
     const { session, count, withStone, withGold } = this;
@@ -225,9 +225,8 @@ export class HeartPanel {
     const pages = Math.ceil(all.length / IN_LIST);
     this.listPage = Math.max(0, Math.min(pages - 1, this.listPage));
     this.listTurner.show(this.listPage, pages);
-    const rows = all.slice(this.listPage * IN_LIST, (this.listPage + 1) * IN_LIST).map(({ name, kinds, prop, most }) => [name, kinds.map((kind) => SHORT[kind - 1]).join(" + "), game.statName(prop), game.statWords(prop, most).slice(game.statName(prop).length + 2)]);
-    return [at(make("div", "well thin"), 9, 59, 702, 404), ...COLUMNS.map(([name, left, width]) => line(name, [left, 80, width, 22], { color: YELLOW, align: "center", tag: "h3" })),
-      ...rows.flatMap((cells, row) => cells.map((words, cell) => line(words, [COLUMNS[cell]![1], 116 + row * 33, COLUMNS[cell]![2], 22], { align: "center", color: cell === 3 ? BLUE : "#ffffff" }))),
+    const rows = all.slice(this.listPage * IN_LIST, (this.listPage + 1) * IN_LIST).map(({ name, kinds, prop, most }) => [name, kinds.map((kind) => SHORT[kind - 1]).join("+"), game.statName(prop), game.statWords(prop, most).slice(game.statName(prop).length + 2)]);
+    return [ground("heartPairs", [9, 59, 702, 410]), ...rows.flatMap((cells, row) => cells.map((words, cell) => line(words, [COLUMNS[cell]![0], ROWS[row]!, COLUMNS[cell]![1], 18], { color: DARK }))),
       at(this.listTurner.view, 285, 432, 150, 23)];
   }
 }

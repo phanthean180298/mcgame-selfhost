@@ -43,4 +43,16 @@
 .original .exact-link.center { text-align: center; }
 .original .exact-link.right { text-align: right; }
 .original .exact-link:is(:hover, :focus-visible) { color: #ffdf71; }
+.turner { padding: 0; border: 0; background: url("./original/turnright.webp") center / 100% 100% no-repeat; cursor: pointer; }
+.turner:hover { background-image: url("./original/turnrightover.webp"); }
+.turner:active { background-image: url("./original/turnrightdown.webp"); }
+.turner:disabled, .turner.off { background-image: url("./original/turnrightoff.webp"); cursor: default; }
+.turner.left { background-image: url("./original/turnleft.webp"); }
+.turner.left:hover { background-image: url("./original/turnleftover.webp"); }
+.turner.left:active { background-image: url("./original/turnleftdown.webp"); }
+.turner.left:disabled { background-image: url("./original/turnleftoff.webp"); }
+.original .rule { margin: 0; border: 0; background: linear-gradient(#7fd0dc 50%, #1d5768 50%); }
 .original .ground { border-radius: 6px; pointer-events: none; }
+/* The pink frame of the original around the chosen place of a list. */
+.original.framed .slot[aria-pressed="true"] { z-index: 1; overflow: visible; outline: 0; }
+.framed .slot[aria-pressed="true"]::after { content: ""; position: absolute; left: -4px; top: -4px; width: 44px; height: 44px; background: url("/art/icons/ui/UI_GLOBAL_000213.png") center / 100% 100% no-repeat; pointer-events: none; }

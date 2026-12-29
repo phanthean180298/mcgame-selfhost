@@ -15,8 +15,8 @@ import { packCarvings } from "./carvingTable.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { CrystalData } from "../../src/game/crystals.ts";
-import type { FigureData, ObsidianData } from "../../src/game/obsidian.ts";
-import places from "./obsidianPlaces.json";
+import { SHAPE_KINDS, type FigureData, type ObsidianData, type Stroke } from "../../src/game/obsidian.ts";
+import found from "./obsidianPlaces.json";
 import type { ComboData, HeartData, HeartFamily } from "../../src/game/hearts.ts";
 import type { StoneData } from "../../src/game/petStones.ts";
 import { language, literal, picture, predef, wordsIn, type Save, type Share } from "./eventParts.ts";
@@ -38,23 +38,29 @@ function packCrystals(save: Save, share: Share): void {
 
 /** The places of the corners were read from the running original: ten figures, and the second stage uses them again. */
 const STAGE = 10;
+/** The places in the window of the original, which keeps them in its program. */
+interface Places { readonly corners: readonly (readonly [number, number])[]; readonly lines: readonly Stroke[]; readonly areas: readonly (readonly [number, number])[]; readonly sign: readonly [number, number] }
+const places = found as unknown as readonly Places[];
+/** The first of the dark triangles that point up, and of those that point down. */
+const [UP, DOWN] = [2080130103003, 2080130105003];
+const shapeOf = (picture: number): number => (picture < DOWN ? picture - UP : SHAPE_KINDS + picture - DOWN);
 type Bonuses = Readonly<Record<string, number>>;
 interface Corner { readonly price: number; readonly gold: number; readonly area: readonly number[]; readonly aroundLine: readonly number[] }
 function packObsidian(save: Save): void {
   const config = readFileSync(join(ROOT, "docs/client/view/view/compDragable/HeiYaoShiConfig.as"), "utf8");
   const corners = literal<Record<string, Record<string, Corner>>>(config, "POINT_FIGURE");
-  const areas = literal<Record<string, Record<string, { readonly attribute: Bonuses }>>>(config, "TRIANGLE_FIGURE");
+  const areas = literal<Record<string, Record<string, { readonly attribute: Bonuses; readonly AResNum: number }>>>(config, "TRIANGLE_FIGURE");
   const whole = literal<Record<string, Bonuses>>(config, "ALL_HEIYAOSHI");
   const listed = (bonuses: Bonuses): FigureData["whole"] => Object.entries(bonuses).map(([prop, amount]) => [Number(prop), amount] as const);
   const figures = Object.keys(corners).map((figure): FigureData => {
     const base = (Number(figure) - 1) % STAGE;
     const all = Object.entries(corners[figure]!);
     const having = (key: "area" | "aroundLine", id: number): readonly number[] => all.filter(([, corner]) => corner[key].includes(id)).map(([at]) => Number(at));
-    const lines = Math.max(...all.flatMap(([, corner]) => corner.aroundLine));
+    const here = places[base]!;
     return {
-      corners: all.map(([, { price, gold }], at) => [places[base]![at]![0]!, places[base]![at]![1]!, price, gold] as const),
-      lines: Array.from({ length: lines }, (_, at) => having("aroundLine", at + 1)),
-      areas: Object.entries(areas[base + 1]!).map(([id, { attribute }]) => ({ corners: having("area", Number(id)), gives: listed(attribute) })), whole: listed(whole[figure]!),
+      corners: all.map(([, { price, gold }], at) => [...here.corners[at]!, price, gold] as const),
+      lines: here.lines.map((_, at) => having("aroundLine", at + 1)), strokes: here.lines, sign: here.sign,
+      areas: Object.entries(areas[base + 1]!).map(([id, { attribute, AResNum }]) => ({ corners: having("area", Number(id)), gives: listed(attribute), shape: shapeOf(AResNum), at: here.areas[Number(id) - 1]! })), whole: listed(whole[figure]!),
     };
   });
   const [rules] = [...language().matchAll(/HEIYAOSHI_PANEL\[1\] = "([^"]*)"/g)].slice(-1);

@@ -6,11 +6,13 @@ import * as rules from "../game/medals.ts";
 import type { MedalData, MedalRow, Medals } from "../game/medals.ts";
 import type { Session } from "../game/session.ts";
 import type { Value } from "../net/channel.ts";
-import { askBox, attempt, countInput, showRules } from "./ask.ts";
+import { askBox, attempt, showRules } from "./ask.ts";
 import { medalData, number } from "./data.ts";
 import { make } from "./dom.ts";
-import { line, press, tabsAt } from "./exact.ts";
+import { line, press, stepper, tabsAt, told } from "./exact.ts";
 import { slot, type Item, type Quality } from "./frame.ts";
+import { ground } from "./ground.ts";
+import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, pager, showWindow } from "./original.ts";
 import { tabRow } from "./tables.ts";
 
@@ -20,7 +22,7 @@ const [PET_TAB, HERO_TAB, BREAK_TAB] = [0, 1, 2];
 const PLACES = [[92.5, 84, 98.5, 138], [155, 160, 160, 213], [136, 239, 142, 293], [51, 239, 58, 293], [30, 160, 35, 213]] as const;
 const NAMES = ["Cuồng Chiến Sĩ", "Thánh Kỵ Sĩ", "Ma Đạo Sĩ", "Đại Tế Tự", "Nhẫn Giả"];
 const [ON_PAGE, COLUMNS] = [28, 4];
-const [YELLOW, HEAD] = ["#fffa7a", "#e6a84d"];
+const HEAD = "#e6a84d";
 const QUALITIES: readonly Quality[] = ["common", "green", "blue", "purple", "orange"];
 const FAILED = "Chưa làm được. Hãy thử lại.";
 const qualityOf = (row: MedalRow): Quality => QUALITIES[row[4]] ?? "common";
@@ -33,6 +35,7 @@ export class MedalPanel {
   private page = 0;
   /** The place of the medal that lies in the work. */
   private chosen = 0;
+  private count = 1;
   private isBusy = false;
   private readonly side = make("div", "medal-side");
   private readonly bag = make("div", "medal-bag");
@@ -151,37 +154,37 @@ export class MedalPanel {
     const isHero = this.tab === HERO_TAB;
     const [first, engraved] = isHero ? [rules.HERO, this.all.hero] : [rules.PET, this.all.pet];
     const { guides, rows } = this.data!;
-    const ring = at(Object.assign(make("img"), { src: `/art/power/medal-ring${engraved ? "-lit" : ""}.png`, alt: "" }), 40, 103, 160, 160);
+    const ring = ground(engraved ? "medalsLit" : "medals", [40, 103, 160, 160]);
     const places = PLACES.flatMap(([x, y, levelX, levelY], index) => {
       const place = first + index + 1;
       const [medal, row] = [this.all.places.get(place), this.rowAt(place)];
       const element = at(this.medal(medal?.kind ?? 0, 1, medal && (() => this.takeOff(place))), x, y, 50, 50);
       this.carry(element, medal ? place : 0);
-      return row ? [element, line(`LV ${row[2]}`, [levelX, levelY, 40, 20], { align: "center" })] : [element, line(NAMES[index]!, [x, y + 15, 50, 20], { size: 10, align: "center" })];
+      return row ? [element, line(`LV ${row[2]}`, [levelX, levelY, 40, 20], { align: "center" })] : [hint(element, NAMES[index]!)];
     });
     const given = PLACES.flatMap((_, index) => { const row = this.rowAt(first + index + 1); return row ? [rules.givenBy(row)] : []; });
     const woken = rows[engraved];
     return [at(make("div", "well"), 20, 63, 195, 320), at(make("div", "well"), 217, 63, 143, 320), ring, ...places, at(this.medal(engraved, 1), 100.5, isHero ? 166 : 167),
-      ...(woken ? [line(`LV ${woken[2]}`, [97.5, 213, 40, 20], { align: "center" }), line("Thuộc tính Khắc Ấn", [223, 263, 131, 20], { color: HEAD, align: "center" }), line(rules.givenBy(woken), [232, 291, 124, 20])] : []),
-      line("Kích hoạt Dòng Khắc Ấn", [30, 321, 175, 20], { align: "center" }), line(woken?.[0] ?? "", [30, 342, 175, 20], { color: YELLOW, align: "center" }),
-      line("Thuộc tính cơ bản", [229, 89, 119, 20], { color: HEAD, align: "center" }), ...given.map((words, index) => line(words, [232, 113 + index * 28, 124, 20])),
-      press("Cách chơi", [219, 353, 65, 23], "plain", () => this.words(guides.play)), press("Khắc Ấn", [293, 353, 65, 23], "plain", () => this.words(isHero ? guides.hero : guides.pet))];
+      ...(woken ? [line(`LV ${woken[2]}`, [97.5, 213, 40, 20], { align: "center" }), line("Thuộc tính Khắc Ấn", [226, 263, 133, 20], { size: 14, color: HEAD }), line(rules.givenBy(woken), [232, 291, 124, 20])] : []),
+      line("Kích hoạt Dòng Khắc Ấn", [30, 321, 175, 20]), line(woken?.[0] ?? "", [30, 342, 133, 20], { align: "center" }),
+      line("Thuộc tính cơ bản", [230, 89, 125, 20], { size: 14, color: HEAD }), ...given.map((words, index) => line(words, [232, 113 + index * 28, 124, 20])),
+      press("Cách chơi", [219, 353, 65, 23], "plain", () => this.words(guides.play), 11), press("Khắc Ấn", [293, 353, 65, 23], "plain", () => this.words(isHero ? guides.hero : guides.pet), 11)];
   }
   private work(): readonly HTMLElement[] {
     const isBreaking = this.tab === BREAK_TAB;
     const { guides } = this.data!;
     const [row, medal] = [this.rowAt(this.chosen), this.all.places.get(this.chosen)];
-    const words = at(make("div", "well medal-words scroll", ...(isBreaking ? guides.breakUp : guides.raise).split("\n").map((one) => make("p", "", one))), 15, 63, 348, 105);
+    const words = told(isBreaking ? guides.breakUp : guides.raise, [15, 63, 348, 105]);
     const center = at(this.medal(medal?.kind ?? 0, medal?.count ?? 0, medal && (() => { this.chosen = 0; this.draw(); })), 165, 206, 50, 50);
-    const facts = [words, center, line(row ? `LV ${row[2]}` : "", [170, 260, 40, 20], { align: "center" }), line(isBreaking ? "Nhận exp" : "Cần thăng cấp", [107, 282, 84, 20]), line("Exp hiện tại", [107, 308, 84, 20]), line(number.format(this.all.exp), [190, 308, 84, 20])];
+    const facts = [words, center, line(row ? `LV ${row[2]}` : "", [172.5, 260, 42.5, 20], { align: "center" }), line(isBreaking ? "Nhận exp" : "Cần thăng cấp", [107, 282, 84, 20]), line("Exp hiện tại", [107, 308, 84, 20]), line(number.format(this.all.exp), [190, 308, 84, 20])];
     if (isBreaking) {
-      const input = countInput(1, medal?.count ?? 1);
-      return [...facts, line("Ấn Chương Phân Giải", [130, 176, 122, 22], { align: "center" }), line(row ? number.format(row[7]) : "", [190, 282, 84, 20]), at(input, 124, 360, 72, 22),
-        press("Giải", [163, 334, 50, 23], "plain", () => this.breakUp(1, 1)), press("Ph.Giải Nhiều", [203, 360, 84, 23], "plain", () => this.breakUp(Math.floor(Number(input.value)), 2))];
+      this.count = Math.max(1, Math.min(medal?.count ?? 1, this.count));
+      return [...facts, line("Ấn Chương Phân Giải", [135, 176, 122, 22]), line(row ? number.format(row[7]) : "", [190, 282, 84, 20]), stepper([124, 358, 70, 22], "Số Ấn Chương phân giải", this.count, Math.max(1, medal?.count ?? 1), (count) => { this.count = count; }),
+        press("Giải", [163, 334, 50, 23], "plain", () => this.breakUp(1, 1)), press("Ph.Giải Nhiều", [203, 360, 81, 23], "plain", () => this.breakUp(this.count, 2))];
     }
     const next = medal && rules.nextOf(this.data!, medal.kind);
-    return [...facts, line("Ấn Chương thăng cấp", [127, 176, 124, 22], { align: "center" }), line(row && row[8] > 0 ? number.format(row[8]) : "", [190, 282, 84, 20]), line("Thuộc tính", [16, 176, 110, 22], { align: "center" }), line("Thuộc tính sau", [252, 176, 110, 22], { align: "center" }),
-      line(row ? rules.givenBy(row) : "", [16, 206, 146, 22], { align: "center" }), line(next ? rules.givenBy(next) : row ? "Đã đạt cấp cao nhất" : "", [218, 206, 148, 22], { align: "center" }), press("Thăng", [163, 335, 50, 23], "plain", () => this.raise())];
+    return [...facts, line("Ấn Chương thăng cấp", [127, 176, 124, 22]), line(row && row[8] > 0 ? number.format(row[8]) : "", [190, 282, 84, 20]), line("Thuộc tính", [36, 176, 90, 22]), line("Thuộc tính sau", [252, 176, 110, 22]),
+      line(row ? rules.givenBy(row) : "", [36, 206, 126, 22]), line(next ? rules.givenBy(next) : row ? "Đã đạt cấp cao nhất" : "", [230, 206, 138, 22]), press("Thăng", [163, 335, 50, 23], "plain", () => this.raise())];
   }
   private words(all: string): void { showRules(this.ui, all); }
 }

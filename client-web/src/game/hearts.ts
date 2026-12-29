@@ -25,8 +25,10 @@ export const [FEWEST_FUSED, MOST] = [2, 5];
 /** Chance in percent to leave a colour (0 to 4) for the next one with 1 to 5 hearts, from MonsterHeartPanel. */
 const RATES = [[0, 25, 50, 75, 100], [0, 20, 40, 60, 80], [0, 15, 30, 45, 60], [0, 10, 20, 30, 40], [0, 1, 5, 10, 20]] as const;
 export const rateOf = (color: number, count: number): number => RATES[color]?.[count - 1] ?? 0;
-/** Which two holes a line joins, from the places of the original. */
-export const LINES = [[7, 2], [2, 3], [2, 1], [7, 1], [1, 3], [7, 6], [3, 4], [6, 1], [1, 4], [1, 5], [6, 5], [5, 4]] as const;
+export const STONE_ITEM = 5884;
+/** The number of a combination in its own vessel, from 1 on: it gives the lines their colour. */
+const [IN_PLACE, IN_VESSEL] = [100, 10];
+const placeOf = (combo: number): number => Math.floor(combo / IN_PLACE) % IN_VESSEL;
 const [UNIT, PERCENT] = [10_000, 100];
 const SHARES: ReadonlySet<number> = new Set([59, 60, 62, 63]);
 const MORE_STATS: Readonly<Record<number, string>> = { 2: "MP", 8: "Chính xác", 9: "Né", 10: "Phản", 12: "Combo", 32: "Debuff Chính Xác", 58: "Kháng Debuff", 71: "SThương Bạo", 72: "Phá Kích" };
@@ -56,11 +58,11 @@ export const heartsOf = (value: Value | undefined): Hearts => withData({ bag: ba
 export const vesselOf = (vessel: number, { levels }: Hearts, { vessels }: HeartData): VesselData => vessels[(vessel + 1) * 10 + levels[vessel]!]!;
 export const holeOf = (vessel: number, hole: number, { holes }: HeartData): HoleData => holes[(vessel + 1) * 10 + hole + 1]!;
 /** What the lit combinations of a vessel give now. */
-export function comboWords(vessel: number, hearts: Hearts, data: HeartData): readonly { readonly name: string; readonly gives: string; readonly lines: readonly number[] }[] {
+export function comboWords(vessel: number, hearts: Hearts, data: HeartData): readonly { readonly name: string; readonly gives: string; readonly lines: readonly number[]; readonly place: number }[] {
   const { rate } = vesselOf(vessel, hearts, data);
   return hearts.combos[vessel]!.flatMap(({ id, color, talent }) => {
     const combo = data.combos[id];
-    return combo ? [{ name: combo.name, lines: combo.lines, gives: statWords(combo.prop, Math.ceil((talent / UNIT) * rate * (combo.amounts[color - 1] ?? 0))) }] : [];
+    return combo ? [{ place: placeOf(id), name: combo.name, lines: combo.lines, gives: statWords(combo.prop, Math.ceil((talent / UNIT) * rate * (combo.amounts[color - 1] ?? 0))) }] : [];
   });
 }
 /** The first open and empty hole that takes this kind. */

@@ -22,7 +22,7 @@ test("a heart goes to the first empty hole that takes its kind", () => {
   expect(placeFor(heartOf(11, data)!, 0, hearts, data)).toBe(2);
 });
 test("combinations count talent and the rate of the vessel", () => {
-  expect(comboWords(0, hearts, data)).toEqual([{ name: "Mũi Tên", lines: [3], gives: "Công VL +16,8" }]);
+  expect(comboWords(0, hearts, data)).toEqual([{ place: 1, name: "Mũi Tên", lines: [3], gives: "Công VL +16,8" }]);
 });
 test("chances of fusing", () => {
   expect(rateOf(0, 5)).toBe(100);

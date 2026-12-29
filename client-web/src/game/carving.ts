@@ -54,8 +54,10 @@ export function sumOf({ parts }: CarvingData, { steps }: Tower): ReadonlyMap<num
 /** The three floors in the window, from the bottom. */
 export const floorsAt = (floor: number): readonly number[] => { const first = Math.max(1, floor); return [first, first + 1, first + 2].filter((one) => one <= TOP_FLOOR); };
 
-const RESULTS: Readonly<Record<number, (floor: number) => string>> = { 1: (floor) => `Khiêu chiến thành công! Lên tầng ${floor}`, 2: () => "Khiêu chiến thất bại." };
-const NOT_OVER = "Khiêu chiến thất bại. Chưa hạ đối thủ trong 24 lượt";
+const RESULTS: Readonly<Record<number, (floor: number) => string>> = { 1: (floor) => `Khiêu chiến thành công! Đến tầng ${floor}`, 2: () => "Rất tiếc! Khiêu chiến thất bại! Hãy thử lại!" };
+const NOT_OVER = "Rất tiếc! Khiêu chiến thất bại! Chưa đánh bại đối thủ trong 24 lượt";
+/** The medal of the master changes after 20 and after 40 ranks. */
+export const medalOf = (master: number): number => (master < 1 ? 0 : master <= 20 ? 1 : master <= 40 ? 2 : 3);
 
 export class Carvings {
   now: Tower | undefined;

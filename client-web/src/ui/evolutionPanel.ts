@@ -7,14 +7,16 @@ import { featheredPets } from "../game/petFeather.ts";
 import { isLocked } from "../game/petTraining.ts";
 import { idOf, looksOf, nameOf, type Pet } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, attempt, showRules } from "./ask.ts";
-import { evolutionData, featherData, number } from "./data.ts";
+import { askBox, attempt, showBox, showRules } from "./ask.ts";
+import { evolutionData, featherData } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { CONTRACT_RIGHT, ContractPage } from "./contractPage.ts";
-import { tabsAt } from "./exact.ts";
+import { line, link, press, tabsAt } from "./exact.ts";
 import { FEATHER_RIGHT, FeatherPage } from "./featherPage.ts";
 import { Figure } from "./figure.ts";
-import { button, slot } from "./frame.ts";
+import { slot } from "./frame.ts";
+import { Grid } from "./grid.ts";
+import { ground } from "./ground.ts";
 import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, pager, showWindow } from "./original.ts";
 import { petItem } from "./petPick.ts";
@@ -31,8 +33,11 @@ const TALL_HALVES = { width: 330, height: 780 };
 const HALF_HEIGHT = 350;
 const PAGES = ["Tiến hóa", "Vũ hóa", "Khế ước"] as const;
 const [EVOLVE, FEATHER, CONTRACT] = [0, 1, 2];
-const ON_PAGE = 12;
+const [ON_PAGE, PER_ROW] = [12, 6] as const;
 const FIGURE = 124;
+const EMPTY = "Không có pet tiến hóa hoặc đã tiến hóa\nHoàn thành Tiến Hóa, vào bảng [Vũ Hóa] để xem thêm";
+/** The original says once that there is no pet to evolve, not at every opening. */
+let isToldEmpty = false;
 
 export class EvolutionPanel {
   private box: HTMLElement | undefined;
@@ -48,6 +53,7 @@ export class EvolutionPanel {
   private readonly before = new Figure(FIGURE, FIGURE);
   private readonly after = new Figure(FIGURE, FIGURE);
   private readonly parts = make("div", "evolve-parts");
+  private readonly grid = new Grid("Tư chất", [0, 0, 204, 118], [["Tư Chất", 62], ["Trước T.Hóa", 71], ["Sau T.Hóa", 71]]);
   private readonly pages = pager((step) => { this.page += step; this.draw(); });
   private seen = "";
   private readonly draw = (): void => this.redraw();
@@ -60,7 +66,9 @@ export class EvolutionPanel {
     this.draw();
   };
 
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {}
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
+    this.grid.element.classList.add("middle");
+  }
 
   show(pet: number): void {
     this.chosen = pet;
@@ -88,13 +96,14 @@ export class EvolutionPanel {
     const tabs = tabRow("Tiến Hóa", PAGES.map((name, index) => ({ name, opens: () => this.turn(index) })), () => undefined);
     [...tabs.children].forEach((tab, index) => { tab.ariaSelected = String(index === this.tab); });
     const size = this.layout === TALL && this.tab !== EVOLVE ? TALL_HALVES : this.layout.size;
-    const help = make("button", "exact-link", `Hướng dẫn ${PAGES[this.tab]!.toLowerCase()}`);
-    help.type = "button";
-    help.addEventListener("click", () => { showRules(this.ui, this.guides[this.tab] ?? ""); });
-    this.box = originalWindow("Tiến Hóa", size, () => this.close(), tabsAt(tabs, 25, 41, [60, 60, 60]), at(help, size.width - (this.layout === TALL ? 120 : 135), 42, 115), ...this.inside());
-    this.box.classList.add("evolve-box");
+    const help = link(`Hướng dẫn ${PAGES[this.tab]!.toLowerCase()}`, [size.width - (this.layout === TALL ? 120 : 135), 42, 115, 18], () => { showRules(this.ui, this.guides[this.tab] ?? ""); }, { bold: false });
+    this.box = originalWindow("Tiến Hóa", size, () => this.close(), tabsAt(tabs, 25, 41, [60, 60, 60]), ...(this.layout === TALL ? [] : [at(make("div", "well"), 10, 60, 520, 365)]), help, ...this.inside());
+    this.box.classList.add("evolve-box", "framed");
     this.draw();
     showWindow(this.ui, this.box);
+    if (this.tab !== EVOLVE || isToldEmpty || evolvingPets(this.session.pets, dict(this.session.self.activePetObject), this.data!).length > 0) return;
+    isToldEmpty = true;
+    showBox(this.ui, "Tiến Hóa", EMPTY, "Có");
   }
   private turn(tab: number): void {
     if (tab === this.tab) return;
@@ -122,8 +131,8 @@ export class EvolutionPanel {
   }
   private pictures(middle: number, y: number, aside: number): readonly HTMLElement[] {
     const [circle, arrow] = this.data!.pictures.map((path) => `/art/icons/${path}`);
-    const picture = (src: string | undefined, x: number, top: number, width: number, height: number): HTMLElement => at(Object.assign(make("img", "evolve-circle"), { src: src ?? "", alt: "" }), x - width / 2, top, width, height);
-    return [picture(circle, middle - aside, y + 118, 130, 50), picture(circle, middle + aside, y + 118, 130, 50), picture(arrow, middle, y + 80, 44, 36)];
+    const picture = (src: string | undefined, x: number, top: number, width: number, height: number): HTMLElement => at(Object.assign(make("img"), { src: src ?? "", alt: "" }), Math.round(x - width / 2), top, width, height);
+    return [picture(circle, middle - aside, y + 110, 144, 77), picture(circle, middle + aside, y + 110, 144, 77), picture(arrow, middle, y + 68, 33, 45)];
   }
 
   private redraw(): void {
@@ -140,39 +149,38 @@ export class EvolutionPanel {
     this.after.show(evolution?.looks.resCode ?? "", (pet && numberOf(pet, "colorCode")) || Number(evolution?.looks.colorCode) || 0);
     const [x, y, width, height] = layout.view;
     const middle = x + width / 2;
-    const names = [pet ? nameOf(pet) : "Hình dạng trước", evolution?.looks.name ?? "Hình dạng sau"].map((name, index) => at(make("p", "evolve-name", name), middle + (index ? layout.aside : -layout.aside) - 75, y + 8, 150));
-    const press = button("Tiến Hóa", "pay", () => { if (pet && evolution) this.ask(pet, evolution); });
-    press.disabled = !pet || this.isBusy;
-    this.parts.replaceChildren(...names, at(press, middle - 33, y + height - 27, 66, 21), this.talents(evolution), ...this.list(all));
+    const names = [pet ? nameOf(pet) : "Hình dạng trước", evolution?.looks.name ?? "Hình dạng sau"].map((name, index) => line(name, [middle + (index ? layout.aside : -layout.aside) - 75, y + 8, 150, 20], { align: "center" }));
+    const go = press("Tiến Hóa", [middle - 32, y + height - 28, 65, 23], "plain", () => { if (pet && evolution) this.ask(pet, evolution); else this.tell("Không có Pet Tiến Hóa!"); });
+    go.disabled = this.isBusy;
+    this.parts.replaceChildren(...names, go, ...this.talents(evolution), ...this.list(all));
   }
-  private talents(evolution: Evolution | undefined): HTMLElement {
-    const rows = TALENT_NAMES.flatMap((name, index) => { const [before, after] = evolution?.talents[index] ?? []; return [make("span", "", name), make("span", "", before === undefined ? "" : number.format(before)), make("i", "", after === undefined ? "" : number.format(after))]; });
-    const table = make("div", "well evolve-table", ...["Tư Chất", "Trước T.Hóa", "Sau T.Hóa"].map((name) => make("b", "", name)), ...rows);
-    hint(table, () => "Tư chất cơ bản của pet, và tư chất cao nhất khi đã tiến hóa và vũ hóa đến cảnh giới cuối.");
-    return at(table, ...this.layout.talents);
+  private talents(evolution: Evolution | undefined): readonly HTMLElement[] {
+    const [x, y, width, height] = this.layout.talents;
+    const told = (value: number | undefined): string => (value === undefined ? "" : String(value));
+    this.grid.fill(evolution ? TALENT_NAMES.map((name, index) => ({ id: name, cells: [name, told(evolution.talents[index]?.[0]), told(evolution.talents[index]?.[1])] })) : []);
+    return [at(make("div", "well"), x, y, width, height), at(this.grid.element, x + 13, y + 23, 204, 118), ...(evolution ? [] : [ground("talentLimit", [x + width / 2 - 75, y + height / 2 - 12, 150, 25])])];
   }
   private list(all: readonly Pet[]): readonly HTMLElement[] {
     const [x, y, width, height] = this.layout.pets;
     const pages = Math.max(1, Math.ceil(all.length / ON_PAGE));
     this.page = Math.min(Math.max(this.page, 0), pages - 1);
     this.pages.show(this.page, pages);
+    const left = x + Math.round((width - 226) / 2) - 3;
     const places = Array.from({ length: ON_PAGE }, (_, index) => {
       const pet = all[this.page * ON_PAGE + index];
-      const place = slot(pet && petItem(pet), () => { if (pet) { this.chosen = idOf(pet); this.draw(); } });
+      const place = at(slot(pet && petItem(pet), () => { if (pet) { this.chosen = idOf(pet); this.draw(); } }), left + 38 * (index % PER_ROW), y + 41 + 40 * Math.floor(index / PER_ROW), 34, 34);
       if (!pet) return place;
       place.ariaPressed = String(idOf(pet) === this.chosen);
       hint(place, () => petTip(pet));
       return place;
     });
-    const head = at(make("p", "evolve-name", "Pet có thể Tiến Hóa"), x, y + 10, width);
-    if (all.length === 0) return [at(make("div", "well"), x, y, width, height), head, at(make("p", "evolve-empty soft", `Không có pet nào tiến hóa được. Pet phải được kích hoạt trong sổ pet, và nhân vật phải đạt cấp ${LEAST_LEVEL}.`), x + 14, y + 48, width - 28)];
-    return [at(make("div", "well evolve-list", ...places), x, y, width, height), head, at(this.pages.view, x + width / 2 - 45, y + height - 30, 90)];
+    return [at(make("div", "well"), x, y, width, height), line("Pet có thể Tiến Hóa", [x, y + 14, width, 20], { align: "center" }), ...places, at(this.pages.view, x + Math.round(width / 2) - 75, y + 124, 150, 23)];
   }
 
   private ask(pet: Pet, evolution: Evolution): void {
     if (!isLocked(pet)) return this.tell("Pet chưa khóa không thể Tiến Hóa, vui lòng chọn lại!");
     if (numberOf(this.session.self, "level") < LEAST_LEVEL) return this.tell(`Cần đạt cấp ${LEAST_LEVEL} mới có thể tiến hóa pet.`);
-    askBox(this.ui, "Tiến Hóa", `Xác nhận Tiến Hóa ${nameOf(pet)}?`, () => {
+    askBox(this.ui, "Tiến Hóa", "Xác nhận Tiến Hóa?", () => {
       if (this.isBusy) return;
       this.isBusy = true;
       this.draw();

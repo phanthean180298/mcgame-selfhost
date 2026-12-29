@@ -1,11 +1,6 @@
-.heart-field { background: radial-gradient(circle at 50% 50%, #1d4a5c, #0c2230 78%); }
-.heart-kind { padding: 0; }
-.original .heart-kind[aria-pressed="true"] { color: #ffd700; box-shadow: inset 0 0 0 1px #ffd700; }
-.heart-joint { transform-origin: 0 50%; border-radius: 3px; background: #44707c; }
-.heart-joint.lit { background: linear-gradient(90deg, #ff9d2e, #ffe98a, #ff9d2e); box-shadow: 0 0 8px #ffb84d; }
 .heart-target { outline: 2px solid #ffd700; outline-offset: 2px; }
-.heart-arrow { display: grid; place-items: center; color: #ffd700; font-size: 20px; }
 .heart-number { color: #00ffff; font-size: 12px; font-weight: 400; line-height: 20px; }
+.heart-number.center { text-align: center; }
 .heart-tip { max-width: 240px; }
 .heart-tip p { margin: 2px 0 0; white-space: pre-line; }
 .heart-tip b[data-quality="green"] { color: var(--q-green); }

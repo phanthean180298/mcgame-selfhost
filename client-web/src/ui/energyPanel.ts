@@ -136,7 +136,7 @@ export class EnergyPanel {
     });
     const [again, take] = [energy.refreshCost(all), energy.pickCost(all)];
     const refresh = button("Làm Mới", "pay", () => this.pay(again, "Làm Mới", `Làm Mới sẽ tiêu phí ${again} vàng, Xác nhận?`, () => energy.refresh(this.session), "Chưa làm mới được."));
-    const gather = button("Thu thập", "plain", () => {
+    const gather = button("Thu thập", "blue", () => {
       if (!chosen) return this.tell("Chọn Nguyên Tố cần thu thập");
       this.pay(take, "Thu thập", `Thu thập sẽ tiêu phí ${take} vàng, Xác nhận?`, () => energy.pick(this.session, chosen), "Chưa thu thập được.");
     });

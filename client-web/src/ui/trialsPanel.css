@@ -1,7 +1,32 @@
 .trials-ground { object-fit: fill; }
-.trials-floor { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; align-content: center; gap: calc(3 * var(--d)); border-radius: calc(12 * var(--d)); border: 1px solid #6fd3c6; background: rgb(8 45 62 / 78%); color: #fff; font-weight: 400; font-size: calc(14 * var(--d)); text-shadow: 0 1px 2px #000; }
-.trials-floor[data-shut] { filter: grayscale(1); opacity: 0.75; }
-.trials-floor:hover { background: rgb(12 74 92 / 85%); }
-.trials-floor[aria-pressed="true"] { border-color: #ffdf71; box-shadow: 0 0 calc(8 * var(--d)) #ffdf71; }
-.trials-floor:focus-visible { outline: 2px solid #fff; }
-.trials-floor i { font-style: normal; color: #ffd700; min-height: 1.2em; }
+.trials-words { margin: 0; padding: 2px; font-size: 12px; line-height: 16px; white-space: pre-line; }
+.trials-floor, .trials-gift { padding: 0; border: 0; background: center / 100% 100% no-repeat; cursor: pointer; }
+.trials-floor[aria-pressed="true"] { filter: drop-shadow(0 0 2px #f00) drop-shadow(0 0 3px #f00); }
+.trials-star { position: absolute; top: 44px; width: 20px; height: 20px; background: url("./original/starlight.webp") center / 100% 100% no-repeat; }
+.floor-1 { background-image: url("./original/trials1.webp"); }
+.floor-1:hover { background-image: url("./original/trials1over.webp"); }
+.floor-1:active { background-image: url("./original/trials1down.webp"); }
+.floor-1[data-shut] { background-image: url("./original/trials1off.webp"); }
+.floor-2 { background-image: url("./original/trials2.webp"); }
+.floor-2:hover { background-image: url("./original/trials2over.webp"); }
+.floor-2:active { background-image: url("./original/trials2down.webp"); }
+.floor-2[data-shut] { background-image: url("./original/trials2off.webp"); }
+.floor-3 { background-image: url("./original/trials3.webp"); }
+.floor-3:hover { background-image: url("./original/trials3over.webp"); }
+.floor-3:active { background-image: url("./original/trials3down.webp"); }
+.floor-3[data-shut] { background-image: url("./original/trials3off.webp"); }
+.floor-4 { background-image: url("./original/trials4.webp"); }
+.floor-4:hover { background-image: url("./original/trials4over.webp"); }
+.floor-4:active { background-image: url("./original/trials4down.webp"); }
+.floor-4[data-shut] { background-image: url("./original/trials4off.webp"); }
+.floor-5 { background-image: url("./original/trials5.webp"); }
+.floor-5:hover { background-image: url("./original/trials5over.webp"); }
+.floor-5:active { background-image: url("./original/trials5down.webp"); }
+.floor-5[data-shut] { background-image: url("./original/trials5off.webp"); }
+.trials-gift { background-image: url("./original/trialsgift.webp"); }
+.trials-gift:hover { background-image: url("./original/trialsgiftover.webp"); }
+.trials-gift:active { background-image: url("./original/trialsgiftdown.webp"); }
+.trials-week .grid-row, .trials-week .grid-row > span { height: 36px; line-height: 36px; }
+.trials-week .grid-row > span + span { padding-left: 0; }
+.trials-goods { position: relative; height: 36px; }
+.trials-goods > * { position: absolute; }

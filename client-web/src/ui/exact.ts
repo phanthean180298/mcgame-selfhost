@@ -78,6 +78,16 @@ export function link(words: string, [left, top, width, height]: Spot, done: () =
   element.addEventListener("click", done);
   return element;
 }
+/** A thin line across, as the HRule of the original. */
+export const rule = (left: number, top: number, width: number): HTMLElement => at(make("hr", "rule"), left, top, width, 2);
+/** The large golden arrow that turns to the one before or after. */
+export function turner(side: "left" | "right", name: string, [left, top, width, height]: Spot, done: () => void): HTMLButtonElement {
+  const element = at(make("button", `turner ${side}`), left, top, width, height);
+  element.type = "button";
+  element.ariaLabel = name;
+  element.addEventListener("click", done);
+  return element;
+}
 /** Puts what is there side by side in the middle of a row. */
 export function inRow(row: HTMLElement, width: number, all: readonly HTMLElement[], gap = 3): void {
   const wide = all.reduce((sum, { style }) => sum + parseFloat(style.width), gap * (all.length - 1));
@@ -86,8 +96,9 @@ export function inRow(row: HTMLElement, width: number, all: readonly HTMLElement
   row.replaceChildren(...all);
 }
 /** One of several, or on and off: the box with its name beside it. */
-export function box(words: string, [left, top, width, height]: Spot, isOn: boolean, done: () => void, size = SIZE): HTMLButtonElement {
+export function box(words: string, [left, top, width, height]: Spot, isOn: boolean, done: () => void, size = SIZE, color = ""): HTMLButtonElement {
   const element = at(make("button", "tick exact"), left, top, width, height);
+  element.style.color = color;
   element.type = "button";
   element.ariaPressed = String(isOn);
   fill(element, words, width - 19, size);

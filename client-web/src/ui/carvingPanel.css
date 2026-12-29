@@ -1,20 +1,54 @@
-.floor { display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; padding: 0 calc(14 * var(--d)); border: 1px solid rgb(127 205 254 / 45%); border-radius: calc(8 * var(--d)) calc(8 * var(--d)) 0 0; background: linear-gradient(180deg, rgb(58 96 150 / 75%), rgb(20 38 74 / 85%)); font-size: calc(14 * var(--d)); }
-.floor.next { border-color: #ffdf71; background: linear-gradient(180deg, rgb(140 104 40 / 80%), rgb(66 44 18 / 90%)); box-shadow: 0 0 calc(8 * var(--d)) rgb(255 223 113 / 45%); }
-.floor b { color: #7dff8a; }
-.climbers { overflow-y: auto; font-size: calc(11 * var(--d)); }
-.climbers table { width: 100%; table-layout: fixed; }
-.climbers th:nth-child(1) { width: 13%; }
-.climbers th:nth-child(2) { width: 34%; }
-.climbers th:nth-child(3) { width: 15%; }
-.climbers th:nth-child(5) { width: 17%; }
-.climbers :is(th, td) { padding-inline: 2px; overflow-wrap: anywhere; }
-.tower-log { margin: 0; overflow-y: auto; white-space: pre-line; font-size: calc(11 * var(--d)); line-height: 1.5; }
-.carving { all: unset; box-sizing: border-box; display: grid; place-items: center; border: 1px solid rgb(127 205 254 / 50%); border-radius: 50%; background: radial-gradient(circle, rgb(40 78 130 / 90%), rgb(14 28 58 / 90%)); cursor: pointer; }
-.carving img { width: 80%; height: 80%; object-fit: contain; }
-.carving:hover { border-color: #fff; }
-.carving:focus-visible, .carve-part:focus-visible { outline: 2px solid #fff; }
-.carving[aria-pressed="true"] { border-color: #ffdf71; box-shadow: 0 0 calc(9 * var(--d)) #ffdf71; }
-.carving:disabled { cursor: default; filter: grayscale(1) brightness(0.6); }
-.carve-part { all: unset; box-sizing: border-box; display: grid; place-items: center; text-align: center; border: 1px solid rgb(127 205 254 / 45%); border-radius: calc(8 * var(--d)); background: rgb(20 38 74 / 80%); font-size: calc(12 * var(--d)); cursor: pointer; white-space: pre-line; line-height: 1.5; }
-.carve-part:hover { border-color: #fff; }
-.carve-part[aria-pressed="true"] { border-color: #ffdf71; color: #ffdf71; box-shadow: inset 0 0 calc(10 * var(--d)) rgb(255 223 113 / 45%); }
+/* The carving window: the wood of the original behind it, the three signs of the tower and the six carvings around their circle. */
+.carving-back { background: url("./original/carveback.webp") center / 100% 100% no-repeat; }
+.tower-ring { overflow: hidden; }
+.tower-ring::before { content: ""; position: absolute; left: 54px; top: 129px; width: 601px; height: 288px; background: url("./original/carvering.webp") center / 100% 100% no-repeat; }
+.tower { background: center / 100% 100% no-repeat; }
+.tower-1 { background-image: url("./original/tower1.webp"); }
+.tower-2 { background-image: url("./original/tower2.webp"); }
+.tower-3 { background-image: url("./original/tower3.webp"); }
+.tower-done { background: url("./original/towerdone.webp") center / 100% 100% no-repeat; }
+.tower-log { margin: 0; overflow-y: auto; background: rgb(0 0 0 / 30%); color: #fff4b4; font-size: 12px; line-height: 16px; white-space: pre-line; }
+.tower-wait { display: grid; place-items: center; padding-bottom: 40px; box-sizing: border-box; background: rgb(51 51 51 / 30%); color: #fff; font-size: 14px; }
+.carve-circle { background: url("./original/carvecircle.webp") center / 100% 100% no-repeat; }
+.carving, .carving-up, .carve-part { all: unset; box-sizing: border-box; background: center / 100% 100% no-repeat; cursor: pointer; }
+.carving { background-image: url("./original/carveopen.webp"); }
+.carving img { position: absolute; left: 10px; top: 7px; width: 46px; height: 46px; object-fit: contain; }
+.carving:disabled { background-image: url("./original/carveshut.webp"); cursor: default; }
+.carving[aria-pressed="true"] { filter: drop-shadow(0 0 2px #ee0) drop-shadow(0 0 3px #ee0); }
+.carving-words { pointer-events: none; }
+.carving-up { background-image: url("./original/carveup.webp"); }
+.carving-up:hover { background-image: url("./original/carveupover.webp"); }
+.carving-up:active { background-image: url("./original/carveupdown.webp"); }
+:is(.carving, .carving-up, .carve-part):focus-visible { outline: 1px solid #ffdf71; }
+.carve-medal { background: center / 100% 100% no-repeat; }
+.medal-0 { background-image: url("./original/medal0.webp"); }
+.medal-1 { background-image: url("./original/medal1.webp"); }
+.medal-1:hover { background-image: url("./original/medal1over.webp"); }
+.medal-2 { background-image: url("./original/medal2.webp"); }
+.medal-2:hover { background-image: url("./original/medal2over.webp"); }
+.medal-3 { background-image: url("./original/medal3.webp"); }
+.medal-3:hover { background-image: url("./original/medal3over.webp"); }
+.part-0 { background-image: url("./original/part0.webp"); }
+.part-0:hover { background-image: url("./original/part0over.webp"); }
+.part-0[aria-pressed="true"] { background-image: url("./original/part0on.webp"); cursor: default; }
+.part-1 { background-image: url("./original/part1.webp"); }
+.part-1:hover { background-image: url("./original/part1over.webp"); }
+.part-1[aria-pressed="true"] { background-image: url("./original/part1on.webp"); cursor: default; }
+.part-2 { background-image: url("./original/part2.webp"); }
+.part-2:hover { background-image: url("./original/part2over.webp"); }
+.part-2[aria-pressed="true"] { background-image: url("./original/part2on.webp"); cursor: default; }
+.part-3 { background-image: url("./original/part3.webp"); }
+.part-3:hover { background-image: url("./original/part3over.webp"); }
+.part-3[aria-pressed="true"] { background-image: url("./original/part3on.webp"); cursor: default; }
+.part-4 { background-image: url("./original/part4.webp"); }
+.part-4:hover { background-image: url("./original/part4over.webp"); }
+.part-4[aria-pressed="true"] { background-image: url("./original/part4on.webp"); cursor: default; }
+.part-5 { background-image: url("./original/part5.webp"); }
+.part-5:hover { background-image: url("./original/part5over.webp"); }
+.part-5[aria-pressed="true"] { background-image: url("./original/part5on.webp"); cursor: default; }
+.part-6 { background-image: url("./original/part6.webp"); }
+.part-6:hover { background-image: url("./original/part6over.webp"); }
+.part-6[aria-pressed="true"] { background-image: url("./original/part6on.webp"); cursor: default; }
+.part-7 { background-image: url("./original/part7.webp"); }
+.part-7:hover { background-image: url("./original/part7over.webp"); }
+.part-7[aria-pressed="true"] { background-image: url("./original/part7on.webp"); cursor: default; }

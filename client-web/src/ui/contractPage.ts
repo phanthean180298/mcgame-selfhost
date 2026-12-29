@@ -13,7 +13,7 @@ import { at } from "./original.ts";
 const SPOTS: Readonly<Record<string, readonly [left: number, top: number]>> = { hp: [110, 95], speed: [110, 235], physics: [40, 165], magic: [180, 165] };
 /** Column and row of a contract in the summary. */
 const SUMS: Readonly<Record<string, readonly [left: number, top: number]>> = { hp: [60, 360], physics: [60, 377], speed: [148, 360], magic: [148, 377] };
-const [YELLOW, CYAN] = ["#ffff00", "#00ffff"] as const;
+const [YELLOW, CYAN]: readonly [string, string] = ["#ffff00", "#00ffff"] as const;
 const [LARGE, SMALL, FULL] = [140, 70, 100] as const;
 /** Where the liquid begins and the wave floats when a vessel is so many percent full, as the film of the original moves them. */
 const liquidTop = (percent: number): number => 146 - 1.394 * Math.max(1, percent);
@@ -70,13 +70,13 @@ export class ContractPage {
     const exp = next ? game.expOf(self, chosen) : need;
     const buttons = [press("Tăng", [330, 378, 50, 23], "plain", () => this.raise(false)), press("Thăng 10 lần", [390, 378, 80, 23], "plain", () => this.raise(true))];
     for (const one of buttons) one.disabled = this.isBusy;
-    return [at(make("div", "well"), 275, 70, 245, 345), line(`Đá Khế Ước có: ${number.format(carried(this.session, game.CONTRACT_STONE))}`, [285, 80, 225, 18]),
+    return [at(make("div", "well"), 275, 70, 245, 345), line(`Đá Khế Ước có：${carried(this.session, game.CONTRACT_STONE)}`, [285, 80, 225, 18], { color: YELLOW }),
       line(`${chosen.name} Cấp độ Khế ước ${level}`, [275, 105, 245, 18], { align: "center", color: YELLOW }),
       at(vessel(need > 0 ? Math.min(FULL, Math.floor((FULL * exp) / need)) : 0, `${exp}/${need}`, LARGE), 328, 130, LARGE, LARGE),
-      line("Thuộc tính hiện tại", [275, 285, 125, 18], { align: "center", color: YELLOW }), line(level > 0 ? this.words(chosen, level) : "Không", [275, 302, 125, 18], { align: "center", color: CYAN }),
-      line("➩", [388, 292, 24, 24], { size: 18, align: "center", color: "#ffd700" }),
-      line("Thuộc tính cấp kế", [395, 285, 126, 18], { align: "center", color: YELLOW }), line(next ? this.words(chosen, level + 1) : "Đã MAX", [395, 302, 126, 18], { align: "center", color: CYAN }),
-      ...(next ? [line(`Đá Khế Ước cần ${next.stones}`, [275, 330, 245, 18], { align: "center" })] : []),
+      line("Thuộc tính hiện tại", [275, 285, 125, 18], { align: "center", color: YELLOW }), line(level > 0 ? this.words(chosen, level) : "Không", [275, 302, 125, 18], { align: "center" }),
+      at(make("i", "contract-arrow"), 390, 295, 15, 15),
+      line("Thuộc tính cấp kế", [395, 285, 126, 18], { align: "center", color: YELLOW }), line(next ? this.words(chosen, level + 1) : "Đã MAX", [395, 302, 126, 18], { align: "center" }),
+      ...(next ? [line(`Đá Khế Ước cần ${next.stones}`, [275, 330, 245, 18], { align: "center", color: CYAN })] : []),
       box("Không đủ Đá Khế Ước tự động mua", [288, 355, 225, 18], this.buys, () => { this.buys = !this.buys; this.draw(); }), ...buttons];
   }
 

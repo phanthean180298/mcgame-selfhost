@@ -20,6 +20,7 @@ import { PICTURES } from "../../folders.ts";
 import { packGear } from "./gear.ts";
 import { packDeeds } from "./deeds.ts";
 import { packGrounds } from "./grounds.ts";
+import { packObsidianArt } from "./obsidianArt.ts";
 import { packGuides } from "./guides.ts";
 import { packPlays } from "./plays.ts";
 import { packVip } from "./vipTable.ts";
@@ -397,6 +398,12 @@ export async function pack(args: readonly string[]): Promise<void> {
   if (args[0] === "souls") {
     const browser = await chromium.launch({ channel: "chrome" });
     console.log(await packSoulPictures(await browser.newPage(), save, share), "soul gems");
+    await browser.close();
+    return;
+  }
+  if (args[0] === "obsidian") {
+    const browser = await chromium.launch({ channel: "chrome" });
+    await packObsidianArt(await browser.newPage(), save);
     await browser.close();
     return;
   }

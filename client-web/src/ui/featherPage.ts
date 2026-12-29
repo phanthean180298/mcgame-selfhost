@@ -11,9 +11,10 @@ import { bagOf } from "../game/workshop.ts";
 import { askBox, attempt } from "./ask.ts";
 import { number } from "./data.ts";
 import { make } from "./dom.ts";
-import { box, line, press, type Spot } from "./exact.ts";
+import { box, line, link, press } from "./exact.ts";
 import { sampleOf } from "./exchangePanel.ts";
 import { slot } from "./frame.ts";
+import { Grid } from "./grid.ts";
 import { hint } from "./hover.ts";
 import { explain, see } from "./itemView.ts";
 import { at, pager } from "./original.ts";
@@ -22,8 +23,7 @@ import { petTip } from "./tips.ts";
 
 const EGGS = [[137, 94], [163, 138], [155, 185], [119, 215], [70, 215], [33, 185], [25, 138], [51, 95], [95, 80]] as const;
 const LOCKS = [[3, 171, 201], [6, 47, 201], [9, 110, 96]] as const;
-const COLUMNS = ["Tư Chất", "Cơ bản", "Vũ Hóa", "Cấp sau"] as const;
-const [GREEN, RED, YELLOW] = ["#04fb04", "#ff0000", "#ffdf71"] as const;
+const [GREEN, LIT_GREEN, RED, ORANGE] = ["#04fb04", "#00ff00", "#ff0000", "#fbb004"] as const;
 /** The table names its talents in this order, the server and the steps in that of the names. */
 const ORDER = ["Lực", "Nhẫn", "Xảo", "Trí", "Thần"] as const;
 const [ON_PAGE, PER_ROW] = [10, 5] as const;
@@ -46,8 +46,11 @@ export class FeatherPage {
   private page = 0;
   private isSafe = false;
   private isBusy = false;
+  private readonly grid = new Grid("Tư chất", [233, 75, 280, 150], [["Tư Chất", 70], ["Cơ bản", 70], ["Vũ Hóa", 70], ["Cấp sau", 70]]);
   private readonly pages = pager((step) => { this.page += step; this.draw(); });
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly data: FeatherData) {}
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly data: FeatherData) {
+    this.grid.element.classList.add("middle", "feather-table");
+  }
 
   choose(pet: number): void { this.chosen = pet; }
   draw(): void {
@@ -82,15 +85,14 @@ export class FeatherPage {
       place.ariaPressed = String(idOf(pet) === this.chosen);
       return hint(place, () => petTip(pet));
     });
-    return [at(make("div", "well"), 20, 305, 200, 110), ...places, at(this.pages.view, 45, 387, 150)];
+    return [at(make("div", "well"), 20, 305, 200, 110), ...places, at(this.pages.view, 45, 387, 150, 23)];
   }
   private table(pet: Pet | undefined, now: Stage | undefined): readonly HTMLElement[] {
-    const cell = (words: string, row: number, column: number, color?: string): HTMLElement => line(words, [233 + 70 * column, 76 + 23 * row, 70, 20], { align: "center", ...(color ? { color } : {}) });
-    const rows = pet && now ? ORDER.flatMap((name, row) => {
+    this.grid.fill(pet && now ? ORDER.map((name) => {
       const [has, more] = game.gainOf(game.kindOf(pet), TALENT_NAMES.indexOf(name), now, this.data);
-      return [name, String(aptitude(pet, name)), `+${has}`, game.isDone(now) ? "0" : `+${more}`].map((words, column) => cell(words, row + 1, column, column > 1 ? GREEN : undefined));
-    }) : [];
-    return [at(make("div", "well"), 225, 70, 295, 160), ...COLUMNS.map((name, column) => cell(name, 0, column, YELLOW)), ...rows];
+      return { id: name, cells: [name, String(aptitude(pet, name)), `+${has}`, game.isDone(now) ? "0" : `+${more}`] };
+    }) : []);
+    return [at(make("div", "well"), 225, 70, 295, 160), this.grid.element];
   }
   private costs(pet: Pet | undefined, now: Stage | undefined): readonly HTMLElement[] {
     const { self } = this.session;
@@ -100,25 +102,19 @@ export class FeatherPage {
     const odds = now && game.oddsOf(now);
     const check = box("", [392, 301, 18, 18], this.isSafe, () => { this.isSafe = !this.isSafe; this.draw(); });
     check.ariaLabel = "Chọn Sử dụng Bùa Cầu Nguyện";
-    const buttons = [press("Tăng 1 lần", [318, 382, 69, 23], "plain", () => pet && this.raise(pet)), ...(numberOf(self, "pmLevel") > 0 ? [press("Tăng 1 điểm", [403, 382, 79, 23], "plain", () => pet && this.raiseByGold(pet))] : [])];
+    const buttons = [press("Tăng 1 lần", [319, 382, 67, 23], "plain", () => pet && this.raise(pet)), ...(numberOf(self, "pmLevel") > 0 ? [press("Tăng 1 điểm", [404, 382, 77, 23], "plain", () => pet && this.raiseByGold(pet))] : [])];
     for (const one of buttons) one.disabled = this.isBusy || !pet;
     return [at(make("div", "well"), 225, 235, 295, 180),
-      line("NLượng TNhiên: ", [255, 251, 108, 18], { color: GREEN }), line(number.format(points), [365, 251, 78, 18], { color: GREEN }),
-      line("Tiêu hao : ", [255, 265, 108, 18], { color: GREEN }), line(number.format(cost), [365, 265, 78, 18], { color: isDone || cost > points ? RED : GREEN }), this.link("Nhận", [445, 265, 40, 18], () => this.energy()),
-      line(`Xác suất tăng cấp thành công:${odds === undefined ? "" : `${odds}%`}`, [255, 280, 250, 18], { color: GREEN }),
-      needSlot(this.session, game.PRAYER, 351, 301), check, line("Chọn Sử dụng", [392, 321, 100, 18], { color: "#ff9900" }),
+      line("NLượng TNhiên: ", [255, 251, 108, 18], { color: GREEN, size: 13 }), line(String(points), [365, 251, 78, 18], { size: 13 }),
+      line("Tiêu hao : ", [255, 265, 108, 18], { color: GREEN, size: 13 }), line(String(cost), [365, 265, 78, 18], { size: 13, color: isDone || cost > points ? RED : LIT_GREEN }), link("Nhận", [445, 265, 52, 22], () => this.energy()),
+      line(`Xác suất tăng cấp thành công:${odds === undefined ? "" : `${odds}%`}`, [255, 280, 250, 18], { color: GREEN, size: 13 }),
+      needSlot(this.session, game.PRAYER, 351, 301), check, line("Chọn Sử dụng", [392, 321, 100, 18], { color: ORANGE }),
       ...(now && !isDone ? [this.safeWords(game.prayersFor(now))] : []), ...buttons];
   }
   private safeWords(count: number): HTMLElement {
     const words = line(`Tiêu hao ${count} để tránh giảm tư chất`, [235, 352, 275, 18], { align: "center" });
     words.replaceChildren("Tiêu hao ", make("b", "feather-red", String(count)), " để tránh giảm tư chất");
     return words;
-  }
-  private link(words: string, spot: Spot, done: () => void): HTMLElement {
-    const one = at(make("button", "exact-link", words), ...spot);
-    one.type = "button";
-    one.addEventListener("click", done);
-    return one;
   }
   private energy(): void {
     if (numberOf(this.session.self, "level") < LEAST_LEVEL) return this.tell(`Cấp ${LEAST_LEVEL} trở lên mới mở được Năng Lượng Tự Nhiên.`);

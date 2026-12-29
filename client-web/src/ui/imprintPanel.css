@@ -11,4 +11,3 @@
 .imprint-row[data-quality="green"] { color: var(--q-green); }
 .imprint-row[data-quality="blue"] { color: var(--q-blue); }
 .imprints .imprint-turn::after { content: ""; position: absolute; inset: -12px -8px; }
-.imprint-help { border: 0; background: none; color: #fff; font: 400 12px/22px var(--face); text-decoration: underline; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; cursor: pointer; }

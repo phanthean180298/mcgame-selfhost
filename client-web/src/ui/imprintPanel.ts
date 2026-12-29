@@ -8,8 +8,8 @@ import type { Session } from "../game/session.ts";
 import { askBox, attempt, showRules } from "./ask.ts";
 import { imprintPages, number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
-import { line, press, tabsAt, type Spot } from "./exact.ts";
-import { button, slot, type Item } from "./frame.ts";
+import { line, link, press, tabsAt, type Spot } from "./exact.ts";
+import { slot, type Item } from "./frame.ts";
 import { see } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { isUpright, tabRow } from "./tables.ts";
@@ -62,9 +62,7 @@ export class ImprintPanel {
     [this.pages] = await Promise.all([imprintPages(), this.session.ask("getMYTCDataView")]);
     [this.chosen, this.pack, this.isTall] = [undefined, 0, isUpright()];
     const tabs = tabRow("Mua Ma Ấn Phẩm", PACKS.map(({ tab }) => ({ name: tab })), (index) => { this.pack = index; this.show(this.drawShop()); });
-    const help = button("Hướng dẫn", "plain", () => this.guide());
-    if (this.isTall) at(help, 252, 594, 86, 25); else at(help, 634, 474, 78, 22);
-    help.className = "imprint-help";
+    const help = link("Hướng dẫn", this.isTall ? [252, 594, 86, 25] : [648, 474, 78, 22], () => this.guide());
     const back = make("div", "imprint-back");
     const middle = make("div", "well");
     const parts = this.isTall
@@ -167,7 +165,7 @@ export class ImprintPanel {
       return [line(item.name, name, { align: "center", color: BLUE }), picture, line(has[index] ? "Đã ở trong túi" : "Chưa ở trong túi", words, { align: "center", color: GREY })];
     });
     const cost = number.format(OPEN_PRICE);
-    const open = press(`Mất ${cost} vàng để kích hoạt`, [56, 171, 171, 25], "plain", () => {
+    const open = press(`Mất ${cost} vàng để kích hoạt`, [59, 171, 165, 25], "blue", () => {
       if (!isReady) return this.tell("Vui lòng bảo đảm trong túi có 3 loại thời trang trên (chỉ có thể kích hoạt thời trang vĩnh viễn)");
       askBox(this.ui, page.name, `Xác nhận mất ${cost} vàng để kích hoạt tất cả bộ thời trang?`, () => this.run("activeMYTCItem", page.id));
     });
@@ -177,7 +175,7 @@ export class ImprintPanel {
     const level = this.levelOf(page);
     const cost = nextCost(page, level);
     const { item } = await see(sample(false, POWDER, cost ?? 0));
-    const raise = press("Thăng cấp", [90, 136, 104, 22], "plain", () => askBox(this.ui, page.name, `Thăng cấp bộ này cần ${cost} Ma Ấn Phẩm?`, () => this.run("updateMYTCItem", page.id)));
+    const raise = press("Thăng cấp", [90, 136, 104, 22], "blue", () => askBox(this.ui, page.name, `Thăng cấp bộ này cần ${cost} Ma Ấn Phẩm?`, () => this.run("updateMYTCItem", page.id)));
     raise.disabled = cost === undefined;
     return [line(`${page.name} lv. [${level}]`, [64, 18, 155, 27], { size: 14, align: "center", tag: "h3" }), line(cost === undefined ? "Đã đạt cấp cao nhất" : "Vật thăng cấp:", [73, 56, 137, 20], { align: "center" }), at(slot(item), 125, 84), raise];
   }
