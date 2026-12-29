@@ -20,7 +20,7 @@ export class PvpRoomsPanel {
   private box: HTMLElement | undefined;
   private page = 0;
   private readonly body = make("div");
-  private readonly turner = pager((step) => { this.page += step; this.draw(); });
+  private readonly turner = pager((step) => { this.page += step; this.draw(); }, ["Trước", "Sau"]);
   private readonly ranks = new Grid("BXH tuần trước", [8, 37, 131, 295], [["Tên", 65.5], ["Điểm", 65.5]]);
   private readonly rooms: PvpRooms;
   private readonly inside: PvpRoomPanel;

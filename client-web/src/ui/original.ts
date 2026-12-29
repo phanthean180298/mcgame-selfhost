@@ -130,8 +130,8 @@ export function listUnder(element: HTMLElement, words: HTMLElement, chosen: Elem
 }
 
 /** The row "<  2  >" below a list with several pages. */
-export function pager(turn: (step: number) => void): { readonly view: HTMLElement; show(page: number, pages: number): void } {
-  const [back, on] = ([["<", "Trang trước", -1], [">", "Trang sau", 1]] as const).map(([sign, name, step]) => {
+export function pager(turn: (step: number) => void, [before, after]: readonly [string, string] = ["<", ">"]): { readonly view: HTMLElement; show(page: number, pages: number): void } {
+  const [back, on] = ([[before, "Trang trước", -1], [after, "Trang sau", 1]] as const).map(([sign, name, step]) => {
     const button = make("button", "", sign);
     button.type = "button";
     button.ariaLabel = name;
