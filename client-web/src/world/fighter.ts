@@ -25,6 +25,8 @@ const Size = { plain: 24, big: 36, words: 18 } as const;
 const FLOAT_GAP = 22;
 const RUNG = 24;
 const Colors = { hurt: "#ff4a3d", heal: "#5dff5d", mana: "#5cc8ff", said: "#ffe98a" } as const;
+/** The element signs of the Marksman (states of the data): their name rises over the head as they light. */
+const Elements: Readonly<Record<string, string>> = { 2465: "Quang", 2466: "Ám", 2467: "Địa", 2468: "Hỏa", 2469: "Phong", 2470: "Thủy" };
 const NameColors = { plain: "#ffff00", creature: "#ffffff", boss: "#ff3b30", strong: "#00ff00" } as const;
 /** Creature names carry a remark after this sign that the original does not show. */
 export const REMARK = "【";
@@ -153,6 +155,8 @@ export class FighterView extends Actor {
     if (added && typeof added === "object" && !Array.isArray(added)) {
       const { id, round } = added as Record<string, Value>;
       this.addState(String(id));
+      const element = Elements[String(id)];
+      if (element) this.float(element, Colors.hurt, false);
       if (Number(round) > 0) this.rounds.set(String(id), Number(round));
       this.onStates();
     }

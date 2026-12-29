@@ -57,12 +57,12 @@ Trước 25/12 máy chủ không có phần này. Nay có ở `internal/domain/c
 
 - Bắn một chiêu có thể thắp một nguyên tố trên đầu. Chiêu nguyên tố kế tiếp của người đó mà đúng nguyên tố này thì sát thương x1,8. Có bị động Linh Năng Minh Mẫn (3423) thì x2,2, và bạo kích từ 2 lên 2,5 lần. Nguồn: chữ của trạng thái 838.
 - Thứ tự: Địa, Thủy, Hỏa, Phong rồi lại Địa; Quang ra Ám; Ám ra một trong bốn hệ với tỉ lệ bằng nhau (https://vptvui.0wn0.com/t10-topic), riêng Tinh Hà Chấn Động cấp 4 ra Thủy.
-- Lúc nào thắp được: lấy MP còn lại sau khi trả, chia cho 3. Phi Vũ cần dư 2, bốn chiêu nhóm nhỏ cần dư 1, năm chiêu nhóm lớn cần dư 0. Hai nguồn khớp nhau và khớp MP trong bảng: https://zhidao.baidu.com/question/404721194 và https://vuaphapthuat.fandom.com/vi/wiki/Combo_Xạ_Thủ.
-- Combo ẩn (sửa 29/12/2026, theo trang fandom trên): chiêu đúng nguyên tố mà MP không thắp được thì không hiện chữ, nhưng combo vẫn chạy tiếp sang nguyên tố sau. Chiêu sai nguyên tố mà không thắp thì đứt.
+- Lúc nào thắp được (sửa 29/12/2026): chiêu nào của mười nhóm này cũng thắp. Xem trên game Phan chỉ làm mẫu (nhân vật Ngọa Long): 7 lần ra chiêu thắp cả 7, với MP còn 1613, 1573, 1553, 1533, 1433, 1413, 1313. Quy tắc "MP còn lại chia 3" và "HP chia 4 dư 3 ra Quang" của hai trang hướng dẫn (https://zhidao.baidu.com/question/404721194, https://vuaphapthuat.fandom.com/vi/wiki/Combo_Xạ_Thủ) không khớp (HP 533266 dư 2 vẫn ra Quang) nên đã bỏ, cùng với combo ẩn.
+- Quang ra thay nguyên tố kế tiếp 2 trong 7 lần. Dự án đặt 25%, **số đoán từ ít lần thử**.
+- Game mẫu còn hiện chữ tên nguyên tố trên đầu (đã làm) và một dấu "Chuỗi Nguyên Tố" 1 lượt sau mỗi lần thắp, kể cả khi không đúng chuỗi; chưa rõ tác dụng nên chưa làm.
 - Combo không có hạn lượt: đánh thường, trạng thái xấu, chết, hết trận đều không làm mất, chỉ mất khi thoát game. Bản gốc còn mất khi chuyển kênh, chưa làm. Giữ trong bộ nhớ máy chủ nên khởi động lại máy chủ cũng mất.
 - Chọn cấp chiêu (29/12/2026): bản gốc cho dùng chiêu ở cấp thấp hơn cấp đã học (`skillLevelClicked` trong `SkillManager.as`), mỗi cấp tốn MP khác nhau và Phi Vũ, Tinh Hà đổi cả nguyên tố, nên combo dựa vào đó. Server nhận số của cấp thấp hơn (`isLowerLevel`), client bấm ô số cấp trong bảng Kỹ năng khi đang trận (`lowerLevel`). Thanh nhanh vẫn chỉ giữ cấp cao nhất.
-- HP hiện tại chia 4 dư 3 thì ra Quang. Người chơi kể lại, có người thấy ngoại lệ.
-- **Còn trống:** mức tăng tỉ lệ bạo kích khi đúng chuỗi (chữ chiêu ghi "tạm thời gia tăng bạo kích", vài người chơi kể là bạo kích liên tục, không ai ghi số); sau chiêu Ám ẩn thì chờ nguyên tố nào; Nguyên Tố Xung Kích (5658 đến 5667) có theo quy tắc MP này không.
+- **Còn trống:** mức tăng tỉ lệ bạo kích khi đúng chuỗi (chữ chiêu ghi "tạm thời gia tăng bạo kích", vài người chơi kể là bạo kích liên tục, không ai ghi số); Nguyên Tố Xung Kích (5658 đến 5667) có thắp nguyên tố không.
 
 Cách đọc do dự án chọn: Trúng Độc 2774 đến 2776 ("mỗi lượt tăng 10% sát thương trúng độc") được hiểu là mỗi lượt mất 10, 15, 20% sát thương của đòn đã gây độc, giống cách đọc của Tinh Linh Độc Đao.
 

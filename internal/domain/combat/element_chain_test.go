@@ -25,24 +25,31 @@ func litMark(info *SkillInfo, mp, hp int) int {
 	return 0
 }
 
-func TestElementsLightAsTheGuideSays(t *testing.T) {
+func TestEveryElementSkillLightsWhateverIsLeft(t *testing.T) {
 	cases := []struct {
-		name          string
-		kind          skill.ChainKind
-		element, cost int
-		mp, hp, want  int
+		name    string
+		kind    skill.ChainKind
+		element int
+		want    []int
 	}{
-		{"single level 7 on a multiple of three lights earth", skill.ChainSingle, elementWind, 100, 3000, 1000, 2467},
-		{"single level 7 one off stays dark", skill.ChainSingle, elementWind, 100, 3001, 1000, 0},
-		{"single level 4 on two more lights water", skill.ChainSingle, elementEarth, 60, 3002, 1000, 2470},
-		{"small group level 7 on a multiple lights fire", skill.ChainSmallGroup, elementWater, 200, 3000, 1000, 2468},
-		{"large group level 5 on two more lights wind", skill.ChainLargeGroup, elementFire, 200, 3002, 1000, 2469},
-		{"HP of four times and three lights light", skill.ChainSingle, elementWind, 100, 3000, 1003, 2465},
-		{"light lights dark", skill.ChainLargeGroup, elementLight, 1250, 3002, 1000, 2466},
+		{"wind lights earth or light", skill.ChainSingle, elementWind, []int{2467, 2465}},
+		{"earth lights water or light", skill.ChainSmallGroup, elementEarth, []int{2470, 2465}},
+		{"water lights fire or light", skill.ChainSmallGroup, elementWater, []int{2468, 2465}},
+		{"fire lights wind or light", skill.ChainLargeGroup, elementFire, []int{2469, 2465}},
+		{"light lights dark alone", skill.ChainLargeGroup, elementLight, []int{2466}},
 	}
 	for _, c := range cases {
-		if got := litMark(chainSkill(c.kind, c.element, c.cost), c.mp, c.hp); got != c.want {
-			t.Errorf("%s: mark %d, want %d", c.name, got, c.want)
+		seen := map[int]bool{}
+		for i := range 120 {
+			seen[litMark(chainSkill(c.kind, c.element, 100), 3000+i%3, 1000+i%4)] = true
+		}
+		if len(seen) != len(c.want) {
+			t.Errorf("%s: lit %v, want %v", c.name, seen, c.want)
+		}
+		for _, mark := range c.want {
+			if !seen[mark] {
+				t.Errorf("%s: never lit %d", c.name, mark)
+			}
 		}
 	}
 }
@@ -73,31 +80,18 @@ func TestChainSize(t *testing.T) {
 	}
 }
 
-func TestChainLivesOnAsTheGuideSays(t *testing.T) {
-	const lights, hides = 3002, 3001
-	cases := []struct {
-		name             string
-		awaited, element int
-		mp, want         int
-	}{
-		{"a chained skill that lights nothing still awaits the next element", elementFire, elementFire, hides, elementWind},
-		{"a skill of another element that lights nothing breaks the chain", elementFire, elementWater, hides, 0},
-		{"a skill of another element that lights starts a new chain", elementFire, elementEarth, lights, elementWater},
-		{"hidden light awaits dark", elementLight, elementLight, hides, elementDark},
-	}
-	for _, c := range cases {
-		info := chainSkill(skill.ChainSingle, c.element, 60)
-		tp, caster, _ := skillBattle(info)
-		caster.MaxMP, caster.CurrentMP, caster.CurrentHP, caster.AwaitedElement = 9000, c.mp, 1000, c.awaited
-		cast(tp, caster, "b")
-		if caster.AwaitedElement != c.want {
-			t.Errorf("%s: awaits %d, want %d", c.name, caster.AwaitedElement, c.want)
-		}
+func TestASkillOfAnotherElementStartsANewChain(t *testing.T) {
+	info := chainSkill(skill.ChainSingle, elementLight, 60)
+	tp, caster, _ := skillBattle(info)
+	caster.MaxMP, caster.CurrentMP, caster.CurrentHP, caster.AwaitedElement = 9000, 3001, 1000, elementFire
+	cast(tp, caster, "b")
+	if caster.AwaitedElement != elementDark {
+		t.Errorf("awaits %d, want dark", caster.AwaitedElement)
 	}
 }
 
 func TestChainWaitsThroughRoundsAndItsOldSignGoes(t *testing.T) {
-	info := chainSkill(skill.ChainSingle, elementEarth, 60)
+	info := chainSkill(skill.ChainSingle, elementLight, 60)
 	tp, caster, _ := skillBattle(info)
 	caster.MaxMP, caster.CurrentMP, caster.CurrentHP = 9000, 3002, 1000
 	cast(tp, caster, "b")
@@ -105,14 +99,14 @@ func TestChainWaitsThroughRoundsAndItsOldSignGoes(t *testing.T) {
 		tp.battle.NextRound()
 		tp.dropTimedBuffs(caster)
 	}
-	if caster.AwaitedElement != elementWater || len(caster.timedBuffs) != 1 {
-		t.Fatalf("awaits %d with %d signs, want water with its sign", caster.AwaitedElement, len(caster.timedBuffs))
+	if caster.AwaitedElement != elementDark || len(caster.timedBuffs) != 1 {
+		t.Fatalf("awaits %d with %d signs, want dark with its sign", caster.AwaitedElement, len(caster.timedBuffs))
 	}
-	actions := tp.lightElement(caster, &skill.SkillTemplate{Chain: skill.ChainSmallGroup, Element: elementWater})
-	if len(actions) != 1 || actions[0].TargetState[stateBuffDrop] == nil {
+	actions := tp.lightElement(caster, &skill.SkillTemplate{Chain: skill.ChainSmallGroup, Element: elementLight})
+	if len(actions) != 2 || actions[0].TargetState[stateBuffDrop] == nil {
 		t.Errorf("the old sign is not taken away: %v", actions)
 	}
-	if caster.AwaitedElement != elementFire {
-		t.Errorf("awaits %d, want fire", caster.AwaitedElement)
+	if caster.AwaitedElement != elementDark {
+		t.Errorf("awaits %d, want dark", caster.AwaitedElement)
 	}
 }
