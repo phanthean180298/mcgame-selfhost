@@ -27,6 +27,7 @@ var (
 	ErrInsufficientMP    = errors.New("insufficient MP")
 	ErrInsufficientSP    = errors.New("insufficient SP")
 	ErrPetDead           = errors.New("pet has no life")
+	ErrCharacterFallen   = Refusal("Nhân vật đang gục ngã, hãy hồi sinh trước.")
 
 	ErrInsufficientClassRank = errors.New("insufficient class rank")
 	ErrSkillRequiresRebirth  = errors.New("skill requires rebirth")

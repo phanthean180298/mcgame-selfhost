@@ -213,6 +213,7 @@ func (d *RPCDispatcher) setDefaultRateLimits() {
 	d.rateLimits["getLimitTimeShop"] = 60000 * time.Millisecond
 	d.rateLimits["fullHpRecoverByItem"] = 800 * time.Millisecond
 	d.rateLimits["fullMpRecoverByItem"] = 800 * time.Millisecond
+	d.rateLimits["useBloodBag"] = 500 * time.Millisecond
 	d.rateLimits["getOfflineExp"] = 1100 * time.Millisecond
 	d.rateLimits["getPetOfflineExp"] = 1100 * time.Millisecond
 	d.rateLimits["submitAddict"] = 30000 * time.Millisecond

@@ -17,6 +17,9 @@ func (s *Service) StartPVPBattle(ctx context.Context, attackerID, targetID int64
 		return nil, pkgerrors.ErrInvalidArgs
 	}
 
+	if err := s.allStanding(ctx, attackerID, targetID); err != nil {
+		return nil, err
+	}
 	for _, charID := range []int64{attackerID, targetID} {
 		existing, _ := s.battleRepo.GetByParticipant(fmt.Sprintf("%d", charID))
 		if existing != nil && existing.IsActive() {
@@ -76,7 +79,11 @@ func (s *Service) StartTeamPVPBattle(ctx context.Context, left, right []int64, m
 	if len(left) == 0 || len(right) == 0 || len(left) > len(playerSpots) || len(right) > len(enemySpots) {
 		return nil, pkgerrors.ErrInvalidArgs
 	}
-	for _, charID := range append(append([]int64{}, left...), right...) {
+	everyone := append(append([]int64{}, left...), right...)
+	if err := s.allStanding(ctx, everyone...); err != nil {
+		return nil, err
+	}
+	for _, charID := range everyone {
 		existing, _ := s.battleRepo.GetByParticipant(fmt.Sprintf("%d", charID))
 		if existing != nil && existing.IsActive() && !s.resolveDefeatedPlayerBattle(ctx, charID, existing) {
 			return nil, pkgerrors.ErrInBattle

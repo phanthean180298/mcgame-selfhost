@@ -106,9 +106,8 @@ func (s *Service) buildPetParticipantFromPet(battlePet *domainpet.Pet, charID in
 	)
 	petParticipant.Level = battlePet.Level
 	petParticipant.MaxHP = battlePet.MaxHP
-	petParticipant.CurrentHP = battlePet.CurrentHP
+	petParticipant.CurrentHP, petParticipant.CurrentMP = petVitalsAtStart(battlePet)
 	petParticipant.MaxMP = battlePet.MaxMP
-	petParticipant.CurrentMP = battlePet.CurrentMP
 
 	combatStats := battlePet.GetCombatStats()
 	petParticipant.Attack = combatStats["attack"]
@@ -370,6 +369,9 @@ func (s *Service) StartPVEBattleWithRoster(ctx context.Context, charIDs []int64,
 	}
 
 	roster := normalizeBattleRoster(charIDs)
+	if err := s.allStanding(ctx, roster...); err != nil {
+		return nil, err
+	}
 	for _, charID := range roster {
 		existing, _ := s.battleRepo.GetByParticipant(fmt.Sprintf("%d", charID))
 		if existing != nil && existing.IsActive() {

@@ -1222,6 +1222,7 @@ func TestBuildPlayerParticipant_RestoresClassAptBeforeStatCalc(t *testing.T) {
 		Level:    10,
 		Gender:   0,
 		Strength: charStrength,
+		CurrentHP: 1,
 	}}
 
 	gm := makeTestGameDataManagerWithClass(t, classID, classAptStrength)
