@@ -4,6 +4,7 @@ import { classOf } from "../game/classes.ts";
 import type { Bonus, Owned } from "../game/items.ts";
 import { canGuard, readGuard, type Guard } from "../game/petGuard.ts";
 import type { Pet } from "../game/pets.ts";
+import { coloursOf, wornTogether } from "../game/petSuit.ts";
 import type { Session } from "../game/session.ts";
 import { Workshop } from "../game/workshop.ts";
 import { WingWorkshop } from "../game/workshopWing.ts";
@@ -17,6 +18,7 @@ import star from "./original/gearstar.webp";
 
 let reader: (() => Reader) | undefined;
 let feathers: Feathers | undefined;
+let together: ((thing: Owned) => ReturnType<typeof wornTogether>) | undefined;
 const FEATHERS_LAST = 10_000;
 let guards: (() => Promise<Guard | undefined>) | undefined;
 const GUARDS_LAST = 60_000;
@@ -33,9 +35,12 @@ export function readFor(session: Session): void {
     if (Date.now() - asked.at > GUARDS_LAST) asked = { at: Date.now(), guard: readGuard(session).catch(() => undefined) };
     return asked.guard;
   };
+  together = (thing) => wornTogether(thing, session.pets, session.things);
   reader = () => ({ level: numberOf(session.self, "level"), hero: numberOf(session.self, "classId"), mana: numberOf(session.self, "currentMp"), things: session.things });
 }
-const draw = ({ words, value, tone, after }: Line): HTMLElement => make("p", tone ? `fact ${tone}` : "fact", words, ...(value ? [make("b", "", value)] : []), ...(after ? [after] : []));
+const QUALITIES = ["common", "green", "blue", "purple", "orange"] as const;
+const inColour = (words: string, colour: number): HTMLElement => { const part = make("b", "", words); part.dataset.quality = QUALITIES[colour] ?? "common"; return part; };
+const draw = ({ words, value, tone, after, colour }: Line): HTMLElement => make("p", tone ? `fact ${tone}` : "fact", colour ? inColour(words, colour) : words, ...(value ? [make("b", "", value)] : []), ...(after ? [after] : []));
 const box = (name: string, lines: readonly HTMLElement[], quality?: string): HTMLElement => {
   const head = make("h3", "", name);
   if (quality) head.dataset.quality = quality;
@@ -74,12 +79,18 @@ async function holes(thing: Owned): Promise<{ readonly row: readonly HTMLElement
   const row = all.map((gem) => (gem?.picture ? icon(`/art/icons/${gem.picture}`) : make("i")));
   return { row: row.length > 0 ? [make("div", "tip-row", ...row)] : [], gems: all.flatMap((gem) => (gem?.facts?.gem ? [gem.facts.gem] : [])) };
 }
+/** The colours that the pieces worn with this one give to the lines of their set. */
+async function setColours(thing: Owned, set: number): Promise<readonly number[]> {
+  const { pieces, whole } = together?.(thing) ?? { pieces: [], whole: false };
+  const sets = await Promise.all(pieces.map(async ({ template }) => (await thingFacts(true, template))?.suit));
+  return coloursOf(pieces.filter((_, index) => sets[index] === set).map(({ color }) => color), whole);
+}
 async function gearLines(thing: Owned, row: ItemRow, facts: ThingFacts, names: NameTables, me: Reader | undefined): Promise<readonly HTMLElement[]> {
   const mine = thing.id > 0;
   /** Magic weapons keep their skills where other gear has its gems, and wings are asked for their feathers. */
   const inHoles = facts.kind === Kind.artifact ? { row: [], gems: [] } : facts.kind === Kind.wing ? { row: mine && feathers ? await featherRow(thing.id, feathers) : [], gems: [] } : await holes(thing);
   const { row: drilled, gems } = inHoles;
-  const [suit, extras] = await Promise.all([facts.suit ? suitFacts(facts.suit) : undefined, extraLines(thing, facts, names, draw)]);
+  const [suit, extras, colours] = await Promise.all([facts.suit ? suitFacts(facts.suit) : undefined, extraLines(thing, facts, names, draw), facts.suit && facts.kind === Kind.petGear ? setColours(thing, facts.suit) : []]);
   const [left, most] = thing.endure ?? [facts.endure, facts.endure];
   const place = names.positions[facts.place];
   const empty = mine ? holeLine(thing, facts) : undefined;
@@ -89,7 +100,7 @@ async function gearLines(thing: Owned, row: ItemRow, facts: ThingFacts, names: N
       ...(facts.kind === Kind.artifact && mine && !thing.extras?.grown ? [{ words: "Cấp độ thần khí: ", value: String(thing.stars) }] : [])].map(draw),
     ...extras.before,
     ...[...basics(thing, facts, names), ...(facts.kind !== Kind.dress && most > 0 ? [mine ? red(`Độ bền: ${left}/${most}`, left > 0) : { words: `Độ bền tối đa: ${most}` }] : []), ...locked(thing, names), ...soulLines(thing, facts, names, me?.things ?? new Map())].map(draw),
-    ...talents, ...(suit ? suitLines(suit, names, TREASURES.has(facts.place)) : []).map(draw),
+    ...talents, ...(suit ? suitLines(suit, names, TREASURES.has(facts.place), colours) : []).map(draw),
     ...(facts.kind === Kind.wing ? [] : gemLines(gems, names)).map(draw), ...drilled, ...(empty ? [draw(empty)] : []), ...spirits,
   ];
 }

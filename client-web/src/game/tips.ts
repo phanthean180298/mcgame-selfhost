@@ -21,7 +21,7 @@ export interface StateFacts { readonly level: number; readonly words: string; re
 
 /** How a line looks: a number stands out, a need that is not met is red, what does not count yet is grey. */
 export type Tone = "" | "about" | "info" | "head" | "bad" | "off" | "soft" | "good";
-export interface Line { readonly words: string; readonly value?: string; readonly tone?: Tone; readonly after?: string }
+export interface Line { readonly words: string; readonly value?: string; readonly tone?: Tone; readonly after?: string; /** Colour of the gear that makes the line count. */ readonly colour?: number }
 /** What the tips must know about the one who reads them. */
 export interface Reader { readonly level: number; readonly hero: number; readonly mana: number; readonly things: Things }
 
@@ -88,16 +88,19 @@ export function soulLines(thing: Owned, facts: ThingFacts, names: NameTables, th
 }
 const SHARES = new Set([2, 4, 6, 8, 10, 12, 26]);
 const [HURT, CRITICAL] = [26, 27];
-/** A set gives half to twice its numbers, depending on the colour of its parts. */
-export function suitLines(suit: SuitFacts, names: NameTables, whole: boolean): readonly Line[] {
-  const range = (prop: number, amount: number): string => {
+const STRENGTH: Readonly<Record<number, number>> = { 2: 0.5, 3: 1, 4: 2 };
+/** A set gives half to twice its numbers, depending on the colour of its parts. A line that counts tells its number in that colour, the others are grey. */
+export function suitLines(suit: SuitFacts, names: NameTables, whole: boolean, colours: readonly number[] = []): readonly Line[] {
+  const look = (colour = 0): Pick<Line, "tone" | "colour"> => (colour > 0 ? { colour } : { tone: "off" });
+  const range = (prop: number, amount: number, colour = 0): string => {
     const divide = prop === HURT ? 100 : prop === CRITICAL ? 10_000 : 1;
     const show = (value: number): string => (prop === CRITICAL ? (value / divide).toFixed(2) : divide === 1 ? String(Math.trunc(value)) : String(value / divide));
     const end = SHARES.has(prop) ? "%" : "";
-    return `${show(amount * 0.5)}${end}-${show(amount * 2)}${end}`;
+    const strength = STRENGTH[colour];
+    return strength ? `${show(amount * strength)}${end}` : `${show(amount * 0.5)}${end}-${show(amount * 2)}${end}`;
   };
-  const lines = suit.bonuses.flatMap(([prop, amount], index): readonly Line[] => (prop > 0 && amount > 0 ? [{ words: `${names.suits[prop] ?? ""}: ${range(prop, amount)}${whole ? "" : ` (${index + 2} bộ)`}`, tone: "off" }] : []));
-  return [{ words: `Thuộc tính bộ trang bị (${suit.name})`, tone: "head" }, { words: "Màu lam trở lên có thể kích hoạt", tone: "head" }, ...lines, ...(suit.words ? [{ words: suit.words, tone: "off" } as const] : [])];
+  const lines = suit.bonuses.flatMap(([prop, amount], index): readonly Line[] => (prop > 0 && amount > 0 ? [{ words: `${names.suits[prop] ?? ""}: ${range(prop, amount, colours[index])}${whole ? "" : ` (${index + 2} bộ)`}`, ...look(colours[index]) }] : []));
+  return [{ words: `Thuộc tính bộ trang bị (${suit.name})`, tone: "head" }, { words: "Màu lam trở lên có thể kích hoạt", tone: "head" }, ...lines, ...(suit.words ? [{ words: suit.words, ...look(whole ? colours[0] : 0) }] : [])];
 }
 const MINUTES = { year: 16_293_600, month: 44_640, day: 1440, hour: 60 } as const;
 export function lasts(minutes: number): string {

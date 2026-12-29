@@ -548,6 +548,10 @@ Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đ
 - Vùng "ngẫu nhiên" gồm người được chọn và những người còn sống đầu tiên theo số chỗ đứng, như `battleGetRandom`. Trước 29/12 máy chủ xếp người được chọn cuối danh sách rồi cắt bớt, nên chiêu có thể bỏ qua đúng người được chọn.
 - Chiêu chỉ gây trạng thái (Mê Tâm) mà trạng thái không ăn thì máy chủ gửi `noBlow` ở `sSObj`; không có nó client tưởng là đánh hụt và cho mục tiêu né.
 
+## Dòng bộ trang bị pet trong hộp vật phẩm (29/12/2026)
+
+- `game/petSuit.ts` đếm các món cùng bộ trên cùng một pet, như `getPetEquSuitNum` của bản gốc và `petSuitBonuses` của máy chủ. Dòng đủ món hiện số thật theo màu của món kém nhất cần đến (lam nửa, tím đủ, cam gấp đôi). Dòng chưa đủ thì xám và hiện khoảng. Trước đó dòng nào cũng xám, chỉ là lỗi hiển thị.
+
 ## Costumes on the figure (29 Dec 2026)
 
 - A player's look is `dressResCode` when it is above 0, else `resCode` (`someone` in `game/session.ts`), as in the original. Costumes and changed figures are not dyed; `dye` keeps the colour for the class figure (`dyeOn`).
