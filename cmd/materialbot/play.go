@@ -23,6 +23,10 @@ const (
 	enterPause   = time.Second
 	short        = 2 * time.Second
 	gatherWait   = 11 * time.Second
+	kitWait      = 21 * time.Second
+	kitSlot      = 1000002
+	oreSpot      = 579
+	clothSpot    = 493
 	plot         = 1708
 	crop         = 1229
 )
@@ -37,8 +41,23 @@ func click(npc int, wait time.Duration) step { return step{"clickNpc", []any{flo
 
 func script(name string, wait time.Duration) step { return step{"npcScript", []any{name}, wait} }
 
+func ready(npc int, wait time.Duration) step {
+	return step{"onProductReady", []any{map[string]any{"npcId": float64(npc)}}, wait}
+}
+
 var parts = map[string][]step{
 	"enter": {},
+	"buy":   {{"buyAmountItemClient", []any{float64(kitSlot), 1.0}, short}},
+	"ore": {
+		click(oreSpot, short), ready(oreSpot, 3*kitWait+short), {"onProductCancel", nil, short},
+		click(clothSpot, short), ready(clothSpot, kitWait+short), {"onProductCancel", nil, kitWait},
+	},
+	"stop":  {click(1189, 3*time.Second), {"quitGatheringClinet", nil, kitWait + short}},
+	"ripen": {{"ripenImmediately", []any{float64(plot)}, 8 * time.Second}},
+	"kit": {
+		{"queryHerb", []any{1241.0}, short}, click(1241, kitWait+short), click(1189, kitWait+short),
+		click(1189, 3*time.Second), {"onProductCancel", nil, short},
+	},
 	"gather": {
 		{"queryHerb", []any{1241.0}, short}, click(1241, 7*time.Second), click(1241, 7*time.Second), click(1242, short),
 		click(1189, gatherWait), click(1189, gatherWait),

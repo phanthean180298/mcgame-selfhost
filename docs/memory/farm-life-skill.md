@@ -134,7 +134,7 @@ INTO v_id, v_slot_index, v_stack;
 
 ### Web client, 2026-12-29
 
-- `client-web` now has fishing, herbs, gloves and planting; see "Câu cá, hái thuốc, đào bằng găng, trồng trọt" in `client-web.md`. Tried in the game on 2026-12-29: fishing (a fish in the bag, the bar goes away) and opening the manor. Herbs, planting, digging and work in the manor were not tried yet.
+- `client-web` now has fishing, herbs, gloves and planting; see "Câu cá, hái thuốc, đào bằng găng, trồng trọt" in `client-web.md`. Tried in the game on 2026-12-29: fishing (a fish in the bag, the bar goes away) and opening the manor. The rest was tried the same day with one bot (`cmd/materialbot`, level 60): a kit bought in the shop, ore and cloth dug (also by a click in the browser), the kit taken off midway (`eg`), herbs and fishing with the kit, fishing stopped, a crop planted, boosted and harvested at once, a manor harvest (70 level 1, 24 level 2, 6 level 3) taken to the bag. Saving on `/dashboard/gathering` was only tried in the database.
 - `getFriendFarm` sends `st: true` when a friend has a mineral that can be taken (`HasMineralToTake`), so the hand sign shows and these friends come first. Needs a server build.
 
 ### Material levels, ore on the maps and tool kits, 2026-12-29
