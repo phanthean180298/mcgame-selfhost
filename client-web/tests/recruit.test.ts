@@ -20,14 +20,14 @@ test("rooms are found by level, goal and hour", () => {
 test("the hour is between five minutes and two hours away, also over midnight", () => {
   expect(clock(nextTime(now, 0, 40))).toBe("00:40");
   expect([whyNotAt(now, 0, 40), whyNotAt(now, 23, 36)]).toEqual([undefined, undefined]);
-  expect(whyNotAt(now, 23, 33)).toContain("Bây giờ là 23:30");
+  expect(whyNotAt(now, 23, 33)).toContain("Thời gian server: 23 giờ 30 phút");
   expect(whyNotAt(now, 1, 31)).toBeDefined();
 });
 test("a search needs a goal and levels that fit", () => {
   const wish = { goal: 14, least: 50, most: 80 };
   expect(whyNotOpen(wish, 60)).toBeUndefined();
   expect(whyNotOpen({ ...wish, goal: 0 }, 60)).toContain("Chọn");
-  expect(whyNotOpen({ ...wish, least: 40 }, 60)).toContain("cấp 50");
+  expect(whyNotOpen({ ...wish, least: 40 }, 60)).toContain("50 cấp");
   expect(whyNotOpen({ ...wish, most: 40 }, 60)).toContain("cao nhất");
   expect(whyNotOpen(wish, 45)).toContain("Cấp độ của bạn");
   expect(new Set(GOALS.map(({ id }) => id)).size).toBe(17);

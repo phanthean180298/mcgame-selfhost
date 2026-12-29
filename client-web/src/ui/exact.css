@@ -64,6 +64,9 @@
 .add-button:active { background-image: url("./original/adddown.webp"); }
 /* The thin rim round a part of a window (CSSBorder of the original). */
 .original .outline { box-sizing: border-box; border: 1px solid #8ccbdb; border-radius: 4px; }
+/* Fields that rest together. */
+.original .fields { display: contents; }
+.original .fields:disabled > * { opacity: 0.6; pointer-events: none; }
 /* What one has just gained rises and fades. */
 .original .gain-words { text-shadow: var(--outline); animation: gain-words 1.4s ease-out forwards; }
 @keyframes gain-words { from { transform: translateY(0); opacity: 1; } 70% { opacity: 1; } to { transform: translateY(calc(-50 * var(--d))); opacity: 0; } }

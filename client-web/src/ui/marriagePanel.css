@@ -4,5 +4,3 @@
 .marriage-uses.hearts .person-use { width: 20px; height: 20px; }
 .original.marriage .words { box-sizing: border-box; margin: 0; padding: 3px 5px; overflow: hidden auto; font-size: 12px; line-height: 1.35; white-space: pre-line; }
 .original.marriage textarea { box-sizing: border-box; padding: 4px 6px; background: none; color: #fff; font: 400 12px/1.4 var(--face); resize: none; }
-.wedding-fields { display: contents; }
-.wedding-fields:disabled > * { opacity: 0.6; pointer-events: none; }

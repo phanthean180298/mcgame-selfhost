@@ -162,13 +162,13 @@ async function play(signing: Promise<Session>): Promise<void> {
     const travel = farTravel(scene, ui, place.tell);
     const quests = new QuestPanel(session, scene, ui, place.tell, travel);
     const person = new HeroPanel(session, ui, place.tell);
+    const meeting = { whisper: (name: string) => whisper(name), chat: (id: string, name: string) => privates.talk(id, name), info: (id: string) => other.show(id), befriend: (name: string) => people.add(name, FRIEND) };
     const recruit = new Recruit(session, place.tell);
-    const searching = new RecruitPanel(session, recruit, ui, place.tell, (id) => other.show(id));
+    const searching = new RecruitPanel(session, recruit, ui, place.tell, meeting);
     const group = new GroupPanel(party, scene, ui, place.tell, () => searching.open(), () => Number(session.self.level ?? 0));
     const guilds = new Guilds(session, { tell: place.tell, ask: (...question) => askBox(ui, ...question) });
     const people = new Friends(session, { tell: place.tell, ask: (...question) => askBox(ui, ...question) });
     const privates = new PrivateChatWindows(new PrivateChats(session, (name) => people.relations.some((one) => one.kind === BLACK && one.name === name), place.tell, answers), session, ui);
-    const meeting = { whisper: (name: string) => whisper(name), chat: (id: string, name: string) => privates.talk(id, name), info: (id: string) => other.show(id), befriend: (name: string) => people.add(name, FRIEND) };
     const guild = new GuildPanel(guilds, session, meeting, ui, place.tell);
     const friends = new FriendsPanel(people, session, { ...meeting, map: () => scene.mapId, mapName: () => scene.mapName, spot: () => scene.spot, walk: (x, y) => void travel({ map: scene.mapId, at: [x * 10, y * 10] }), join: (leader) => party.askIn(leader), marry: () => marriage.toggle(), log: () => privates.toggleLog() }, ui, place.tell);
     const befriend = (name: string): void => people.add(name, FRIEND);

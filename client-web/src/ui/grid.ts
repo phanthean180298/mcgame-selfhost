@@ -4,7 +4,7 @@ import { make } from "./dom.ts";
 import { fill, type Spot } from "./exact.ts";
 import { at } from "./original.ts";
 
-export interface GridRow { readonly id: string; readonly cells: readonly (string | HTMLElement)[]; readonly open?: (x: number, y: number) => void }
+export interface GridRow { readonly id: string; readonly cells: readonly (string | HTMLElement)[]; readonly open?: (x: number, y: number) => void; readonly color?: string }
 export type Head = readonly [name: string, width: number];
 /** Two presses in this time are one double press. */
 const TWICE = 400;
@@ -64,6 +64,7 @@ export class Grid {
       return place;
     }));
     line.role = "row";
+    line.style.color = row.color ?? "";
     line.tabIndex = 0;
     line.ariaSelected = String(row.id === this.chosen);
     const open = (x: number, y: number): void => { this.choose(row.id); row.open?.(x, y); };

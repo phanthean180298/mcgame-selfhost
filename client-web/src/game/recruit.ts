@@ -53,50 +53,58 @@ export function nextTime(now: number, hour: number, minute: number): number {
 export const lastTime = (now: number): Date => new Date(now + LATEST - 60_000);
 const two = (count: number): string => String(count).padStart(2, "0");
 export const clock = (time: number): string => { const at = new Date(time); return `${two(at.getHours())}:${two(at.getMinutes())}`; };
-/** Why this hour cannot be chosen, in words. */
+const told = (time: number): string => { const at = new Date(time); return `${at.getHours()} giờ ${at.getMinutes()} phút`; };
+/** Why this hour cannot be chosen, in the words of the original. */
 export function whyNotAt(now: number, hour: number, minute: number): string | undefined {
   const wait = nextTime(now, hour, minute) - now;
-  return wait < SOONEST || wait > LATEST ? `Bây giờ là ${clock(now)}. Chỉ hẹn được từ ${clock(now + SOONEST + 59_999)} đến ${clock(now + LATEST)}.` : undefined;
+  return wait < SOONEST || wait > LATEST ? `Thời gian server: ${told(now)}\nThời gian đếm ngược: ${told(now + SOONEST + 59_999)} — ${told(now + LATEST)}!` : undefined;
 }
 export function whyNotOpen({ goal: id, least, most }: { readonly goal: number; readonly least: number; readonly most: number }, level: number): string | undefined {
   const chosen = goalOf(id);
-  if (!chosen) return "Chọn yêu cầu nhóm cụ thể!";
-  if (least < chosen.level) return `Cấp độ tối thiểu không phù hợp yêu cầu của nhóm (cấp ${chosen.level})!`;
-  if (most < least) return "Cấp độ cao nhất thấp hơn mức tối thiểu!";
-  return level < least ? `Cấp độ của bạn thấp hơn yêu cầu của nhóm (cấp ${least})!` : undefined;
+  if (!chosen) return "Chọn yêu cầu Nhóm cụ thể!";
+  if (least < chosen.level) return `Cấp độ tối thiểu bạn thiết lập không phù hợp yêu cầu của Nhóm (${chosen.level} cấp)!`;
+  if (most < least) return "Cấp độ cao nhất bạn thiết lập thấp hơn mức tối thiểu!";
+  return level < least ? `Cấp độ của bạn thấp hơn yêu cầu của nhóm (${least} cấp)!` : undefined;
 }
 
 /** What the server says when it refuses, in the words of the game. */
 const REFUSED: Readonly<Record<string, string>> = {
   "not group leader": "Chỉ nhóm trưởng mới làm được việc này.", "already in a group": "Bạn đã ở trong một nhóm.", "group is full": "Nhóm đã đủ người.", "room is full": "Nhóm đã đủ người.",
-  "already pending in a room": "Bạn đã xin gia nhập, vui lòng đợi nhóm trưởng đồng ý!", "room not found": "Nhóm này không còn mời nữa.", "room creation cooldown active": "Hai lần mời phải cách nhau trên 5 phút!",
+  "already pending in a room": "Bạn đã xin gia nhập, vui lòng đợi nhóm trưởng đồng ý!", "room not found": "Nhóm này không còn mời nữa.", "room creation cooldown active": "Thời gian cách nhau giữa 2 lần mời phải trên 5 phút!",
   "invalid room configuration": "Thiết lập nhóm không phù hợp.", "room application not found": "Người này không còn xin vào nữa.", "member not found in group": "Người này không còn trong nhóm.",
 };
 const inWords = (error: unknown): never => { const words = error instanceof Error ? error.message : String(error); throw new Error(REFUSED[words] ?? words); };
 
-export interface Line { readonly who: string; readonly words: string; readonly time: number }
+/** The game itself speaks without a name, and marks names with the colour of the original. */
+export interface Line { readonly id: string; readonly who: string; readonly words: string; readonly time: number }
+const marked = (name: string): string => `{#FF9900|${name}}`;
 export class Recruit {
   mine: Mine | undefined;
   said: readonly Line[] = [];
   readonly changed = new Set<() => void>();
+  /** Something was said while nobody looked. */
+  hasNews = false;
+  private isWatched = false;
   private waiting = false;
 
   constructor(private readonly session: Session, private readonly tell: (words: string) => void) {
     const hear = (call: string, act: (value: Value) => void): void => session.listen(call, (value) => { act(value ?? null); this.later(); });
     const nameOf = (id: string): string => [...(this.mine?.members ?? []), ...(this.mine?.asking ?? [])].find((one) => one.id === id)?.name ?? (id === session.me ? String(session.self.name ?? "") : "");
-    hear("onApplyListChange", (value) => { const { f, d } = dict(value); if (f === true) this.note(`${personOf(d ?? null).name} xin gia nhập nhóm của bạn, hãy mau xử lý!`, true); });
-    hear("onAcceptRoomApply", (id) => { if (String(id) === session.me) { this.said = []; tell("Bạn đã được nhận vào nhóm."); } this.note(`${nameOf(String(id))} gia nhập nhóm!`); });
-    hear("onKickRoomMember", (value) => { const { id, name } = personOf(value); if (id === session.me) this.over("Bạn đã bị khai trừ khỏi nhóm!"); else this.note(`${name} bị khai trừ khỏi nhóm!`); });
-    hear("onMemberLeave", (value) => { const { id, name } = personOf(value); if (id === session.me) this.over("Rời nhóm thành công."); else this.note(`${name} bỏ lời mời nhóm!`); });
-    hear("onSetRoomHost", (id) => { if (String(id) === session.me) tell("Bạn đã trở thành nhóm trưởng!"); this.note(`${nameOf(String(id))} trở thành nhóm trưởng!`); });
+    hear("onApplyListChange", (value) => { const { f, d } = dict(value); if (f === true) tell(`${personOf(d ?? null).name} xin gia nhập nhóm của bạn, hãy mau xử lý!`); });
+    hear("onAcceptRoomApply", (id) => { if (String(id) === session.me) { this.said = []; tell("Bạn đã được nhận vào nhóm."); } this.note(`${marked(nameOf(String(id)))} gia nhập nhóm!`); });
+    hear("onKickRoomMember", (value) => { const { id, name } = personOf(value); if (id === session.me) this.over("Bạn đã bị khai trừ khỏi nhóm!"); else this.note(`${marked(name)} bị khai trừ khỏi nhóm!`); });
+    hear("onMemberLeave", (value) => { const { id, name } = personOf(value); if (id === session.me) this.over("Rời nhóm thành công"); else this.note(`${marked(name)} bỏ lời mời nhóm!`); });
+    hear("onSetRoomHost", (id) => { if (String(id) === session.me) tell("Bạn đã trở thành nhóm trưởng!"); this.note(`${marked(nameOf(String(id)))} trở thành nhóm trưởng!`); });
     hear("onSetRoomConfig", (value) => {
       const { fid, time } = dict(value);
       if (fid) this.note(`Đổi yêu cầu nhóm thành: ${goalOf(Number(fid))?.name ?? ""}!`);
-      if (time) this.note(`Đổi thời gian hẹn trước thành ${clock(Number(time))}!`);
+      if (time) this.note(`Đổi thời gian hẹn trước thành: ${told(Number(time))}!`);
     });
-    session.listen("onRoomSay", (value) => { const [, name, words] = listOf(value); this.add(String(name), String(words)); });
+    session.listen("onRoomSay", (value) => { const [id, name, words] = listOf(value); this.add({ id: String(id), who: String(name), words: String(words) }); });
     session.listen("onGroupDismiss", () => { if (this.mine) this.later(); });
   }
+  /** The window with what is said was opened or closed. */
+  watch(isOpen: boolean): void { this.isWatched = isOpen; if (isOpen) this.hasNews = false; this.draw(); }
   get leads(): boolean { return this.mine?.leader === this.session.me; }
 
   async rooms(): Promise<{ readonly rooms: readonly Room[]; readonly blocked: boolean }> {
@@ -135,9 +143,10 @@ export class Recruit {
     setTimeout(() => { this.waiting = false; this.refresh().catch((error: unknown) => console.warn(error)); }, SETTLE);
   }
   private over(words: string): void { this.mine = undefined; this.said = []; this.tell(words); this.draw(); }
-  private note(words: string, aloud = false): void { if (aloud) this.tell(words); this.add("", words); }
-  private add(who: string, words: string): void {
-    this.said = [...this.said, { who, words, time: Date.now() }].slice(-MOST_SAID);
+  private note(words: string): void { this.add({ id: "", who: "", words }); }
+  private add(line: Omit<Line, "time">): void {
+    this.said = [...this.said, { ...line, time: Date.now() }].slice(-MOST_SAID);
+    this.hasNews = !this.isWatched;
     this.draw();
   }
   private draw(): void { for (const draw of this.changed) draw(); }

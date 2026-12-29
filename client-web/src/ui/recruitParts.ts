@@ -1,33 +1,39 @@
 /** What the windows of the group search share: the list of goals under its kind, and a time or a range of two numbers. */
 import { GOALS, KINDS, type Goal } from "../game/recruit.ts";
+import { choiceInput } from "./ask.ts";
 import { at, make } from "./dom.ts";
 import { line, stepper, type Spot } from "./exact.ts";
+import { Grid } from "./grid.ts";
 
-export interface GoalPick { readonly parts: readonly HTMLElement[]; readonly kind: () => number; readonly goal: () => Goal | undefined; enable(on: boolean): void }
-/** The original takes the choice back when the chosen goal is pressed again. */
-export function goalPick(head: Spot, body: Spot, chosen: (goal: Goal | undefined) => void): GoalPick {
+/** The scroll bar beside the names. */
+const BAR = 14;
+export interface GoalPick { readonly view: HTMLFieldSetElement; readonly kind: () => number; readonly goal: () => Goal | undefined }
+/** Nothing is listed until a kind is chosen, and a press on the chosen goal takes the choice back, as in the original. */
+export function goalPick(head: Spot, [left, top, width, height]: Spot, chosen: (goal: Goal) => void = () => undefined): GoalPick {
   let now: Goal | undefined;
-  const kinds = at(make("select", "", ...KINDS.map(([id, name]) => Object.assign(make("option", "", name), { value: String(id) }))), ...head);
-  kinds.ariaLabel = "Thể loại";
-  const list = at(make("div", "recruit-goals scroll"), ...body);
-  const choose = (goal: Goal | undefined): void => { now = goal; chosen(goal); draw(); };
-  const draw = (): void => list.replaceChildren(...GOALS.filter(({ kind }) => kind === Number(kinds.value)).map((goal) => {
-    const element = make("button", "leaf", goal.name);
-    Object.assign(element, { type: "button", ariaPressed: String(goal === now), title: `Từ cấp ${goal.level}` });
-    element.addEventListener("click", () => choose(goal === now ? undefined : goal));
-    return element;
-  }));
-  kinds.addEventListener("change", () => choose(undefined));
+  const kinds = at(choiceInput("Thể loại", [["0", ""], ...KINDS.map(([id, name]) => [String(id), name] as const)]), ...head);
+  const shown = (): readonly Goal[] => GOALS.filter(({ kind }) => kind === Number(kinds.value));
+  const list: Grid = new Grid("Mục tiêu", [left + 1, top + 1, width - 2, height - 2], [["", width - 4 - BAR]], () => {
+    const goal = shown().find(({ id }) => String(id) === list.chosen);
+    now = goal === now ? undefined : goal;
+    if (now) chosen(now);
+    draw();
+  });
+  const draw = (): void => {
+    list.chosen = now ? String(now.id) : "";
+    list.fill(shown().map(({ id, name }) => ({ id: String(id), cells: [name] })));
+  };
+  kinds.addEventListener("change", () => { now = undefined; draw(); });
   draw();
-  return { parts: [kinds, list], kind: () => Number(kinds.value), goal: () => now, enable: (on) => { kinds.disabled = !on; list.classList.toggle("off", !on); list.inert = !on; } };
+  return { view: make("fieldset", "fields", kinds, at(make("div", "outline"), left, top, width, height), list.element), kind: () => Number(kinds.value), goal: () => now };
 }
 export interface Pair { readonly parts: readonly HTMLElement[]; readonly values: () => readonly [number, number]; set(first: number, second: number): void }
 export function numbers(first: Spot, second: Spot, names: readonly [string, string], most: readonly [number, number], start: readonly [number, number]): Pair {
-  const values: [number, number] = [...start];
-  const boxes = ([first, second] as const).map((spot, index) => stepper(spot, names[index]!, values[index]!, most[index]!, (value) => { values[index] = value; }));
-  return { parts: boxes, values: () => [values[0], values[1]], set: (one, two) => { [one, two].forEach((value, index) => { values[index] = value; boxes[index]!.querySelector("input")!.value = String(value); }); } };
+  let values = start;
+  const boxes = ([first, second] as const).map((spot, index) => stepper(spot, names[index]!, start[index]!, most[index]!, (value) => { values = index === 0 ? [value, values[1]] : [values[0], value]; }));
+  return { parts: boxes, values: () => values, set: (one, two) => { values = [one, two]; boxes.forEach((box, index) => { box.querySelector("input")!.value = String(values[index]); }); } };
 }
 export const timePick = (left: number, right: number, top: number, width: number, start: Date): Pair => {
   const pair = numbers([left, top, width, 22], [right, top, width, 22], ["Giờ", "Phút"], [23, 59], [start.getHours(), start.getMinutes()]);
-  return { ...pair, parts: [...pair.parts, line("giờ", [left + width + 2, top + 1, 34, 20]), line("phút", [right + width + 1, top + 1, 34, 20], { size: 11 })] };
+  return { ...pair, parts: [...pair.parts, line("giờ", [left + width, top + 1, 30, 20]), line("phút", [right + width, top + 1, 30, 20])] };
 };

@@ -65,7 +65,7 @@ export class WeddingPanel {
     choice.value = String(form.line);
     if (choice.selectedIndex < 0 && choice.options.length > 0) { choice.selectedIndex = 0; this.set({ line: Number(choice.value) }); }
     choice.addEventListener("change", () => this.set({ line: Number(choice.value) }));
-    const fields = make("fieldset", "wedding-fields", hint(box("Dùng thiệp mời", [290, 294, 98, 20], form.invited, () => { this.set({ invited: !this.form.invited }); this.draw(); }, 12, "#1deefb"), INVITED_RULE),
+    const fields = make("fieldset", "fields", hint(box("Dùng thiệp mời", [290, 294, 98, 20], form.invited, () => { this.set({ invited: !this.form.invited }); this.draw(); }, 12, "#1deefb"), INVITED_RULE),
       at(choice, 52, 315, 95, 27), stepper([155, 318, 57, 22], "Giờ", form.hour, LAST_HOUR, (hour) => this.set({ hour })), stepper([235, 318, 57, 22], "Phút", form.minute, LAST_MINUTE, (minute) => this.set({ minute })));
     fields.disabled = own !== undefined;
     this.body.replaceChildren(line("Đặt trước", [172, 295, 60, 20]), line("kênh", [23, 320, 30, 21]), line("giờ", [214, 320, 24, 20]), line("phút", [294, 320, 28, 20]), fields,
