@@ -4,6 +4,7 @@ import { Channel, type Value } from "../net/channel.ts";
 import { md5 } from "../net/md5.ts";
 import { namesIn } from "./group.ts";
 import { progressOf, type Progress } from "./quests.ts";
+import { Signs } from "./signs.ts";
 import { BAG_PAGES, choicesOf, type Choices } from "./bag.ts";
 import { PURSE_NUMBERS, type Pay, type Price, type Purse } from "./shop.ts";
 import { CHANGES, lying, Places, thingsOf, type Owned, type Things } from "./items.ts";
@@ -205,6 +206,8 @@ export class Session {
   pet = 0;
   private events: readonly EventState[] = [];
   private level = 0;
+  private readonly signs = new Signs((npc) => this.line.send("setNpcState", npc));
+  private entered: readonly [x: number, y: number] = [0, 0];
   private extraExp = 0;
   /** The number of the channel as players see it, from 1. */
   private constructor(private readonly line: Channel, readonly heroes: readonly Hero[], public channel: number) {}
@@ -259,7 +262,8 @@ export class Session {
     line.on("onCreateNpcs", (all) => {
       const ids = Object.keys(dict(all));
       events.npcs(ids.map((id) => someone(dict(all)[id]!, `npc${id}`)));
-      for (const id of ids) line.send("setNpcState", Number(id));
+      const far = (id: string): number => { const { posX, posY } = dict(dict(all)[id]); return Math.hypot(Number(posX) - this.entered[0], Number(posY) - this.entered[1]) || 0; };
+      this.signs.enter([...ids].sort((one, two) => far(one) - far(two)).map(Number));
     });
     line.on("onCreateSceneItems", (all) => {
       const gates = listOf(all).map((one) => dict(dict(one).iData));
@@ -320,7 +324,7 @@ export class Session {
     line.on("onCancelQuest", (value) => { const { flag, qid } = dict(value); if (flag) this.forgetQuest(Number(qid)); });
     line.on("onTakeLoop", (value) => { const { flag, d } = dict(value); if (flag) this.keepLoop(dict(d)); });
     line.on("onFinishLoopQuest", (value) => this.keepLoop(dict(value)));
-    line.on("onCancelLoopQuest", (value) => { const { flag, id } = dict(value); if (flag) this.loops = new Map([...this.loops].filter(([loop]) => loop !== Number(id))); });
+    line.on("onCancelLoopQuest", (value) => { const { flag, id } = dict(value); if (!flag) return; this.loops = new Map([...this.loops].filter(([loop]) => loop !== Number(id))); this.signs.all(); });
     line.on("updateActivityList", (all) => this.keepEvents(eventsOf(all)));
     line.on("updateActivityState", (one) => this.keepEvents(eventsOf([one!]).reduce(withEvent, this.events)));
     for (const [call, change] of Object.entries(CHANGES)) line.on(call, (...parts) => this.keepThings(change(this.things, ...parts)));
@@ -359,11 +363,12 @@ export class Session {
       events.place(String(cid), Number(posX), Number(posY));
     });
     line.on("onSceneEnter", (map, x, y) => {
+      this.entered = [Number(x), Number(y)];
       events.enter(Number(map), Number(x), Number(y));
       ask();
     });
     const stopAwake = every(() => line.send("checkNetDelay"), STAY_AWAKE);
-    line.onClose = () => { stopAwake(); events.lost(); };
+    line.onClose = () => { stopAwake(); this.signs.stop(); events.lost(); };
     const chosen = line.next("onChooseCharactor");
     line.send("chooseCharactor", hero.id);
     const about = dict((await chosen)[0]);
@@ -383,6 +388,7 @@ export class Session {
     line.send("sceneLogin");
     const [map] = await entered;
     const { posX, posY } = dict((await placed)[0]);
+    this.entered = [Number(posX), Number(posY)];
     events.enter(Number(map), Number(posX), Number(posY));
     ask();
     this.loadQuests().catch((error: unknown) => console.warn("The quests could not be read.", error));
@@ -418,8 +424,11 @@ export class Session {
     this.events = all;
     this.onEvents(shownEvents(all, this.level, this.extraExp));
   }
+  /** The original asks for the signs over the heads again whenever a quest is taken, done, handed in or dropped. */
   private keepQuests(all: Iterable<readonly [number, Progress]>): void {
+    const before = this.quests;
     this.quests = new Map(all);
+    this.signs.changed(before, this.quests);
     this.onQuests();
   }
   private keepLoop({ id, ft }: Dict): void { this.loops = new Map([...this.loops, [Number(id), Number(ft ?? 0)]]); }

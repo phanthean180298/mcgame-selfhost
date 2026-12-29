@@ -189,6 +189,7 @@ Phan nhắn 16:51: chỉ thay khung, bố cục bên trong giữ nguyên bản g
 ## Bảng NPC, thanh dưới, đồ dùng trong trận (25/12)
 
 - Các ô mở khi bấm NPC theo đúng chỗ, cỡ và chữ của bản gốc, chỉ khung ngoài là khung B (Phan 16:44 25/12, thay cho bảng dọc trước đó). `src/ui/talk.ts`: Đối thoại, dịch vụ (trị liệu, dịch chuyển, tiến cử) và thực đơn máy chủ (278 x 398); `src/ui/questOffer.ts`: "NPC nhiệm vụ" (480 x 356, điện thoại cầm dọc 320 x 540 xếp chồng cùng các phần đó); `src/ui/sayBubble.ts`: lời nói trên đầu, 5 giây.
+- Dấu trên đầu NPC (`game/signs.ts`, 29/12): máy chủ chỉ trả lời khi client gọi `setNpcState`, như `QuestPanel.as`. Nhận, xong, trả hoặc bỏ nhiệm vụ thì hỏi lại; `PushNpcQuestStatesByMap` của máy chủ dùng nhầm danh sách quái nên không báo cho NPC. Máy chủ bỏ câu hỏi quá nhanh (10 câu một lúc, rồi 5 câu mỗi giây), nên client xếp hàng, người gần hỏi trước.
 - NPC không có nhiệm vụ thì vào thẳng dịch vụ, không có dịch vụ thì chỉ nói trên đầu, như `NpcFuncPanel.npcFuncInit`. Trị liệu báo giá trước (`healPrice` trong `src/game/questWords.ts`).
 - Nhiệm vụ `at = 2` cho chọn 1 trong các quà: `session.finishQuest(quest, npc, gift)` gửi `s` = mã dòng `TBL_QUEST_AWARD`. Không truyền `gift` (tự động) thì lấy món đầu tiên hợp nghề và cấp (`src/game/questGift.ts`). Bản gốc chỉ có 6 ô quà.
 - Dữ liệu: `pnpm pictures talks` gói lời NPC, nhiệm vụ (thêm loại, NPC giao và nhận, giá, quà), vòng nhiệm vụ và giá trị liệu.
