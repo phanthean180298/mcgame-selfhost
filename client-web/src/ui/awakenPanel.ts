@@ -1,4 +1,5 @@
 /** "Giác ngộ nhân vật" in the places of the original (AwakenPanel): seven senses on a night sky, what they give, the price of the next step, and six talents. */
+import "./points.css";
 import "./awakenPanel.css";
 import * as game from "../game/awaken.ts";
 import type { AwakenData, Step, Talent } from "../game/awaken.ts";
@@ -7,7 +8,7 @@ import type { Session } from "../game/session.ts";
 import { askBox, attempt, showRules } from "./ask.ts";
 import { awakenData, number } from "./data.ts";
 import { make } from "./dom.ts";
-import { box, line, press } from "./exact.ts";
+import { box, line, lines, link, press } from "./exact.ts";
 import { carried, needSlot } from "./featherPage.ts";
 import { slot } from "./frame.ts";
 import { hint } from "./hover.ts";
@@ -22,7 +23,7 @@ const TALL = { width: 450, height: 865 };
 const SPLIT = 440;
 const [SKY_WIDTH, SKY_HEIGHT] = [650, 400] as const;
 const MEDALS = [[197, 18], [319, 78], [350, 207], [264, 316], [131, 316], [43, 207], [74, 78]] as const;
-const [YELLOW, CYAN, RED] = ["#ffff00", "#00ffff", "#ff4040"] as const;
+const [YELLOW, CYAN, RED] = ["#ffff00", "#00ffff", "#ff0000"] as const;
 const MOST = 100;
 const picture = (path: string): HTMLImageElement => Object.assign(make("img"), { src: `/art/${path}`, alt: "" });
 
@@ -90,26 +91,23 @@ export class AwakenPanel {
       const medal = at(picture(data.medals[index]![level >= (index + 1) * game.NODE ? 0 : 1]), left, top);
       return hint(medal, () => make("div", "awaken-tip", make("h4", "", name), make("p", "", `Sau khi giác ngộ sẽ nhận ${game.pointsOf(index + 1, data)} điểm`)));
     });
-    const rules = at(make("button", "exact-link", "Cách chơi"), 380, 370, 58, 18);
-    rules.type = "button";
-    rules.addEventListener("click", () => { showRules(this.ui, data.rules); });
-    return [at(picture(`awaken/${sense}-${step}.svg`), 115, 64, 217, 277), ...medals, rules];
+    return [at(picture(`awaken/${sense}-${step}.svg`), 115, 64, 217, 277), ...medals, link("Cách chơi", [380, 370, 58, 18], () => showRules(this.ui, data.rules), { bold: false })];
   }
   private sums(level: number, data: AwakenData): readonly HTMLElement[] {
     const { plain, parts } = game.sumOf(level, data);
     const words = (all: typeof plain, left: number, top: number): HTMLElement => at(make("p", "awaken-props", all.map(game.gainWords).join("\n")), left, top);
     const [x, y] = [455 - SPLIT, 5];
-    return [at(make("div", "awaken-box"), x, y, 190, 140), line("Tổng quan thuộc tính", [x, y + 8, 190, 18], { align: "center", color: YELLOW }),
+    return [at(make("div", "well"), x, y, 190, 140), line("Tổng quan thuộc tính", [x, y + 8, 190, 18], { align: "center", color: YELLOW }),
       words(plain.filter((_, index) => index % 2 === 0), x + 10, y + 28), words(plain.filter((_, index) => index % 2 === 1), x + 98, y + 28), words(parts, x + 10, y + 100)];
   }
   private next(level: number, data: AwakenData): readonly HTMLElement[] {
     const { self } = this.session;
     const step: Step | undefined = data.steps[level];
     const [x, y] = [455 - SPLIT, 150];
-    const needs: readonly (readonly [words: string, isMet: boolean])[] = [
-      [`Cần đạt cấp: ${step?.level ?? "-"}`, !step || numberOf(self, "level") >= step.level],
-      [`Hỗn Độn Ma Tinh cần: ${step?.items ?? "-"}`, !step || carried(this.session, game.STONE) >= step.items],
-      [`Bạc cần: ${step ? number.format(step.money) : "-"}`, !step || numberOf(self, "money") >= step.money],
+    const needs: readonly (readonly [words: string, value: number | undefined, isMet: boolean])[] = [
+      ["Cần đạt cấp: ", step?.level, !step || numberOf(self, "level") >= step.level],
+      ["Hỗn Độn Ma Tinh cần: ", step?.items, !step || carried(this.session, game.STONE) >= step.items],
+      ["Bạc cần: ", step?.money, !step || numberOf(self, "money") >= step.money],
     ];
     const chance = `Tỉ lệ thành công: ${step ? `${Math.min(MOST, step.rate)}%` : "-"}`;
     const more = step && numberOf(self, "awakenAdd") > 0 ? ` +${numberOf(self, "awakenAdd")}%` : "";
@@ -117,9 +115,15 @@ export class AwakenPanel {
     rate.replaceChildren(chance, make("b", "awaken-add", more));
     const go = press("Giác ngộ", [x + 70, y + 210, 50, 23], "plain", () => this.awake());
     go.disabled = this.isBusy || !step;
-    return [at(make("div", "awaken-box"), x, y, 190, 245), line(step ? `${step.name} kích hoạt thuộc tính` : "7 giác quan đều đã giác ngộ", [x, y + 10, 190, 18], { align: "center", color: YELLOW }),
-      line(step ? step.gives.map(game.gainWords).join("  ") : "", [x, y + 30, 190, 18], { align: "center" }), needSlot(this.session, game.STONE, x + 78, y + 70),
-      ...needs.map(([words, isMet], index) => line(words, [x + 23, y + 110 + 16 * index, 162, 18], { color: isMet ? CYAN : RED })), rate,
+    return [at(make("div", "well"), x, y, 190, 245), line(step ? `${step.name} kích hoạt thuộc tính` : "7 giác quan đều đã giác ngộ", [x, y + 10, 190, 18], { align: "center", color: YELLOW }),
+      lines(step ? step.gives.map(game.gainWords).join("\n") : "", [x, y + 30, 190, 36], { align: "center" }), needSlot(this.session, game.STONE, x + 78, y + 70),
+      ...needs.map(([words, value, isMet], index) => {
+        const one = line(words, [x + 23, y + 110 + 16 * index, 162, 18], { color: CYAN });
+        const amount = make("span", "", String(value ?? "-"));
+        if (!isMet) amount.style.color = RED;
+        one.append(amount);
+        return one;
+      }), rate,
       box("Hỗn Độn Ma Tinh không đủ sẽ tự mua", [x + 3, y + 187, 184, 18], this.buys, () => { this.buys = !this.buys; this.redraw(); }), go];
   }
 
@@ -131,13 +135,13 @@ export class AwakenPanel {
       const level = game.talentLevel(self, talent);
       const place = at(slot({ name: talent.name, picture: `/art/${talent.icon}`, quality: "common", count: 1 }), 68, top, 34, 34);
       place.append(make("b", "awaken-level", String(level)));
-      const step = (sign: string, name: string, left: number, why: (self: Session["self"], talent: Talent) => string, go: (session: Session, talent: Talent) => Promise<void>): HTMLElement => {
-        const one = at(make("button", "awaken-step", sign), left, top + 8, 18, 17);
+      const step = (kind: string, name: string, left: number, why: (self: Session["self"], talent: Talent) => string, go: (session: Session, talent: Talent) => Promise<void>): HTMLElement => {
+        const one = at(make("button", kind), left, top + 8, 18, 17);
         Object.assign(one, { type: "button", ariaLabel: `${name} ${talent.name}` });
         one.addEventListener("click", () => { const no = why(this.session.self, talent); if (no) this.tell(no); else this.act(() => go(this.session, talent)); });
         return one;
       };
-      return [step("−", "Bớt điểm", 48, game.whyNotLower, game.lower), hint(place, () => this.talentTip(talent, level)), step("+", "Thêm điểm", 104, game.whyNotRaise, game.raise)];
+      return [step("plus less", "Bớt điểm", 48, game.whyNotLower, game.lower), hint(place, () => this.talentTip(talent, level)), step("plus", "Thêm điểm", 104, game.whyNotRaise, game.raise)];
     });
     return [line(`Số điểm chưa phân phối: ${numberOf(self, "awakenPoint")}`, [10, 10, 155, 18], { color: YELLOW }), line(`Số điểm đã phân phối: ${numberOf(self, "awakenPointUsed")}`, [10, 30, 155, 18], { color: YELLOW }), ...rows];
   }

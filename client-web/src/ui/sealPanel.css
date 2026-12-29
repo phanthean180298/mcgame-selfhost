@@ -1,9 +1,20 @@
-.seals .seal-body { display: grid; place-items: end center; }
-.seals .slot { width: 34px; height: 34px; }
-.seal-gear[aria-pressed="true"], .seal-hole[aria-pressed="true"] { outline: 2px solid #ffdf71; outline-offset: 1px; border-radius: 6px; }
-.seal-gear, .seal-hole { padding: 0; border: 0; background: none; }
-.seal-closed { display: grid; place-items: center; box-sizing: border-box; border: 1px dashed #7fb6c4; border-radius: 6px; background: rgb(8 28 40 / 70%); color: #ffdf71; font: 400 16px/1 var(--face); cursor: pointer; }
-.seal-closed:hover { background: rgb(38 88 108 / 80%); }
-.seal-sum { display: grid; place-items: center; box-sizing: border-box; border: 1px solid #3f7f92; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #2f7e98, #0d3346); color: #e8fbff; font: 400 9px/1.05 var(--face); text-align: center; overflow-wrap: anywhere; overflow: hidden; }
-.seal-sum.none { opacity: 0.4; }
-.seal-all { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 8px; align-content: start; overflow-y: auto; font-size: 11px; }
+/* The seal window: the parchment of the original, with sheets of pictures for the parts of the body, their names, the rings by level and what two stones add. */
+.seals .slot { width: 34px; height: 34px; background: none; }
+.seal-map { background: url("./original/sealmap.webp") center / 100% 100% no-repeat; }
+.seal-ring { background: url("./original/sealrings.webp") 0 calc(var(--at) * -80px) / 580px 400px no-repeat; pointer-events: none; }
+.seal-name { background: url("./original/sealnames.webp") calc(var(--at) * -72px) 0 / 864px 30px no-repeat; pointer-events: none; }
+.seal-part, .seal-act, .seal-closed { all: unset; box-sizing: border-box; cursor: pointer; }
+.seal-part { background: url("./original/sealparts.webp") calc(var(--at) * -72px) 0 / 864px 240px no-repeat; }
+.seal-part:hover { background-position-y: -80px; }
+.seal-part:active { background-position-y: -160px; }
+.seal-act { background: url("./original/sealbuttons.webp") 0 0 / 160px 126px no-repeat; }
+.seal-act.clear { background-position-x: -80px; }
+.seal-act:hover { background-position-y: -42px; }
+.seal-act:is(:active, :disabled) { background-position-y: -84px; }
+.seal-closed { background: url("./original/sealhole.webp") 0 0 / 34px 34px no-repeat; }
+:is(.seal-part, .seal-act, .seal-closed):focus-visible { outline: 1px solid #ffdf71; }
+.seal-sum { background: url("./original/sealicons.webp") calc(var(--column) * -36px) calc(var(--row) * -36px) / 360px 252px no-repeat; }
+.seal-value { color: #0ff; font-weight: 400; }
+.seal-weak { color: #f00; font-weight: 400; }
+.seal-all { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; align-content: start; overflow-y: auto; color: #0ff; font-size: 12px; line-height: 16px; }
+.seal-pay { background: url("./original/sealpay.webp") 0 0 / 259px 171px no-repeat; }

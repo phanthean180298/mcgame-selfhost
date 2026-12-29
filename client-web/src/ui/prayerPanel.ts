@@ -3,10 +3,10 @@ import "./prayerPanel.css";
 import { circleOf, ELEMENT_COST, FIRST_BETTER, GOLD_COST, TOP_LEVEL, type Circle, type PrayerData } from "../game/prayers.ts";
 import type { Session } from "../game/session.ts";
 import type { Value } from "../net/channel.ts";
-import { attempt } from "./ask.ts";
-import { number, prayerData } from "./data.ts";
+import { attempt, showRules } from "./ask.ts";
+import { prayerData } from "./data.ts";
 import { make } from "./dom.ts";
-import { line, lines, press, tabsAt } from "./exact.ts";
+import { line, link, press, tabsAt } from "./exact.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { tabRow } from "./tables.ts";
 
@@ -54,17 +54,19 @@ export class PrayerPanel {
     this.water.style.transform = `translateY(${((LOW - (LOW - HIGH) * circle.part - HIGH) / TALL) * 100}%)`;
     const isTop = circle.level === TOP_LEVEL;
     const [name, gives] = [this.data!.names[circle.kind - 1]!, this.data!.gives[circle.kind - 1]!];
-    const element = circle.kind >= FIRST_BETTER ? "Ng.Tố Cao Năng" : "Nguyên tố";
-    const own = circle.kind >= FIRST_BETTER ? "Số Ng.Tố Cao Năng" : "Số nguyên tố";
+    const [cost, own] = circle.kind >= FIRST_BETTER ? ["Ng.Tố Cao Năng tiêu:", "Ng.Tố Cao Năng:"] : ["Nguyên tố tiêu hao:", "Số nguyên tố:"];
     const [gold, stones] = [this.pay("Vàng", 177, true), this.pay("Nguyên tố", 317, false)];
     gold.disabled = stones.disabled = isTop;
-    this.facts.replaceChildren(line(`${name} cấp ${circle.level}${isTop ? " (Đã đầy)" : ""}`, [32, 73, 270, 26], { size: 16, color: YELLOW, tag: "h3" }), line(gives, [28, 105, 260, 20]),
-      this.pair("Hiệu quả:", `+${circle.now}%${circle.next === undefined ? "" : ` (Cấp sau +${circle.next}%)`}`, 32, 135, 260), ...(circle.rank ? [this.pair("Quân hàm cần:", circle.rank, 32, 165, 250)] : []),
-      ...(isTop ? [] : [this.pair("Kinh nghiệm thăng cấp:", `${number.format(circle.exp)}/${number.format(circle.need)}`, 365, 75, 205)]), press("Cách chơi", [425, 95, 78, 22], "plain", () => this.help()), gold, stones,
-      this.pair("Vàng tiêu hao:", String(GOLD_COST), 177, 439, 135), this.pair("Số vàng:", number.format(circle.gold), 177, 464, 135), this.pair(`${element} tiêu hao:`, String(ELEMENT_COST), 317, 439, 200), this.pair(`${own}:`, number.format(circle.elements), 317, 464, 200), ...this.gain(circle));
+    const title = line(`${name} cấp ${circle.level}`, [32, 75, 270, 25], { size: 16, color: YELLOW, tag: "h3", bold: true });
+    if (isTop) title.append(make("span", "prayer-full", "(Đã đầy)"));
+    const gain = this.pair("Hiệu quả:", `+${circle.now}%`, 32, 135, 250);
+    if (circle.next !== undefined) gain.append(make("b", "prayer-name", "(Cấp sau +"), String(circle.next), make("b", "prayer-name", "%)"));
+    this.facts.replaceChildren(title, line(gives, [32, 105, 250, 20]), gain, ...(circle.rank ? [this.pair("Quân hàm cần:", circle.rank, 32, 165, 250)] : []),
+      ...(isTop ? [] : [this.pair("Kinh nghiệm thăng cấp:", `${circle.exp}/${circle.need}`, 372, 75, 200)]), link("Cách chơi", [425, 95, 78, 22], () => showRules(this.ui, this.data!.rules), { color: YELLOW, align: "center" }), gold, stones,
+      this.pair("Vàng tiêu hao:", String(GOLD_COST), 177, 439, 135), this.pair("Số vàng:", String(circle.gold), 177, 464, 135), this.pair(cost, String(ELEMENT_COST), 317, 439, 200), this.pair(own, String(circle.elements), 317, 464, 200), ...this.gain(circle));
   }
   private pay(words: string, left: number, isGold: boolean): HTMLButtonElement {
-    return press(words, [left, 412, 100, 24], isGold ? "pay" : "blue", () => this.session.sendOnly("addPracticeExp", this.kind, isGold));
+    return press(words, [left, 414, 100, 20], isGold ? "pay" : "blue", () => this.session.sendOnly("addPracticeExp", this.kind, isGold));
   }
   private pair(name: string, value: string, left: number, top: number, width: number): HTMLElement {
     const row = line("", [left, top, width, 20]);
@@ -77,9 +79,5 @@ export class PrayerPanel {
     words.classList.add("prayer-gain");
     setTimeout(() => words.remove(), GAIN_TIME);
     return [words];
-  }
-  private help(): void {
-    const box = originalWindow("Cách chơi", { width: 380, height: 230 }, () => dropWindow(box), at(make("div", "well"), 10, 40, 360, 180), lines(this.data!.rules, [22, 50, 336, 160]));
-    showWindow(this.ui, box);
   }
 }
