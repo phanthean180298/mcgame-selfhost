@@ -23,8 +23,11 @@ const FAST = 1392;
 const WALK = 240;
 const SHIFT = 360;
 const FLEE = 72;
-/** One step aside, a moment there, and back: one picture each at the 24 a second of the original. */
-const Dodge = { out: 1 / 24, wait: 1 / 24, back: 1 / 24 } as const;
+/**
+ * The original jumps aside and back without anything between (`EnterFrameMove`): two of its 24 pictures a second stand aside, and one more
+ * passes at home before the next deed. One jump is one whole step of the battle pace, 58 points aslant, though the script asks for 30 by 30.
+ */
+const Dodge = { step: 58 * Math.SQRT1_2, aside: 2 / 24, after: 1 / 24 } as const;
 /** The whole field jumps with a critical hit, one of these for each picture. */
 const SHAKE = [3, -2, 1] as const;
 const SHAKE_STEP = 1 / 24;
@@ -314,16 +317,18 @@ export class Arena extends Container {
     return this.casting.get(from) ?? (act === Act.magic ? medicineEffect(target) : undefined);
   }
   /** Away from the other side. */
-  private aside(view: FighterView): readonly [number, number] {
-    const way = isOurs(view.fighter.place, this.opening.guest) ? STEP_ASIDE : -STEP_ASIDE;
+  private aside(view: FighterView, far = STEP_ASIDE): readonly [number, number] {
+    const way = isOurs(view.fighter.place, this.opening.guest) ? far : -far;
     return [view.x + way, view.y + way];
   }
   private async dodge(view: FighterView, cool = false): Promise<void> {
     if (cool) view.alpha = 0.3;
-    await view.glide(this.aside(view), Dodge.out);
-    await pause(Dodge.wait * 1000);
-    await view.glide(view.home, Dodge.back);
+    view.position.set(...this.aside(view, Dodge.step));
+    await pause(Dodge.aside * 1000);
+    if (view.destroyed) return;
+    view.position.set(...view.home);
     view.alpha = 1;
+    await pause(Dodge.after * 1000);
   }
   private async rise(view: FighterView): Promise<void> {
     view.gone = false;
@@ -346,7 +351,7 @@ export class Arena extends Container {
       case Act.die: case Act.caught: case Act.escaped: case Act.recalled: void this.vanish(view); return Promise.resolve();
       case Act.escape: return view.hp > 0 ? view.runTo(...this.aside(view), FLEE) : Promise.resolve();
       case Act.dodge: case Act.dodgeCool: return this.dodge(view, act === Act.dodgeCool);
-      case Act.defended: void view.glide(this.aside(view), Dodge.out); return Promise.resolve();
+      case Act.defended: view.position.set(...this.aside(view, Dodge.step)); return Promise.resolve();
       case Act.relive: return this.rise(view);
       /** The newcomer faded in when its master called it. */
       case Act.summoned: return Promise.resolve();
