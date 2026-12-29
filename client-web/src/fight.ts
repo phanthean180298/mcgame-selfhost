@@ -468,7 +468,7 @@ export class Fight implements FightEvents {
     if (this.ui.querySelector(".revive")) return;
     const fail = (error: unknown): void => this.tell(wordsOf(error));
     const again = (error: unknown): void => { fail(error); this.askRevive(); };
-    askRevive(this.ui, this.session.standIns, () => void this.session.revive().catch(again), () => void this.goSafe().catch(again));
+    askRevive(this.ui, () => this.session.standIns, () => void this.session.revive().catch(again), () => void this.goSafe().catch(again));
   }
   /** False for a fallen character, which is asked again how it gets up. */
   standing(): boolean {

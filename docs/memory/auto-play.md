@@ -42,7 +42,7 @@ Within a program: hand in, then go on with an open quest, then take a new one, t
 ## After a battle
 - Free healing (the owner, 26 December 2026; the original sold a reserve for it): character and pet have full health and mana after every battle (`heal_after_battle.go`, `pet_after_battle.go`). Only a character that fell in a lost battle stays down until it uses a Hình Nhân or goes to the safe place (`toSafe`), where it is full again too. The blood bag is not connected any more.
 - A press on the name of the character or pet (also on the lines and crosses) fills both for free (the owner, 29 December 2026): `useBloodBag`, now `handlers/item/free_heal.go`. It takes no arguments, is refused in a battle and for a fallen character, and 500 ms must pass between two calls. The automatic player uses it too instead of medicine.
-- Nobody starts a battle fallen (`application/combat/fallen.go`, every PVE and PVP start); a pet without health joins with full health. The client asks again how to get up: after a refused Hình Nhân, at sign-in, and before every walk (`Fight.standing`). After 20 seconds it goes to the safe place, as in the original. Buying a Hình Nhân for 18 gold in that box is not built.
+- Nobody starts a battle fallen (`application/combat/fallen.go`, every PVE and PVP start); a pet without health joins with full health. The client asks again how to get up: after a refused Hình Nhân, at sign-in, and before every walk (`Fight.standing`). After 20 seconds it goes to the safe place, as in the original. Without a Hình Nhân a second question offers one for 18 gold, which the server takes in `reliveUseItem`.
 - `activePetObject` of the sign-in is the handbook of pets, not the fighting pet. The client finds that one by its state in `petList`.
 
 ## Limits

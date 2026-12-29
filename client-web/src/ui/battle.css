@@ -64,8 +64,8 @@
 /* Nobody can go on before this is answered, so no window may cover it. */
 #ui > .revive { z-index: 104; }
 .revive { width: min(380px, calc(100vw - 24px)); }
-.revive p { margin: 6px 0 14px; text-align: center; }
-.revive .clock { margin-top: -8px; color: #ff8a7a; }
+.revive p { margin: 6px 0; text-align: center; }
+.revive .clock { margin-bottom: 14px; color: #ff8a7a; }
 /* A narrow screen keeps the column of the original too. On an upright phone it stands below the field, at the right edge. */
 @media (max-width: 620px) and (min-height: 481px) {
   #ui > .pet-orders { top: auto; bottom: calc(290px + env(safe-area-inset-bottom)); right: 96px; }

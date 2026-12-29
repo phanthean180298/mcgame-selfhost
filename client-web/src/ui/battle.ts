@@ -164,18 +164,24 @@ export class BattleBar {
 
 /** The original waits this long, then the character goes to the safe place by itself. */
 const TIME_TO_RISE = 20;
-/** After a defeat: stand up here with a Hình Nhân, or go back to the safe place. It cannot be put aside. */
-export function askRevive(ui: HTMLElement, standIns: number, revive: () => void, leave: () => void): void {
+/** In gold. The server takes it. */
+const STAND_IN_PRICE = 18;
+/** A question that answers itself with "leave" when the time is over, and that cannot be put aside. */
+function askInTime(ui: HTMLElement, words: readonly string[], yes: string, no: string, agree: () => void, leave: () => void): void {
   const close = (then: () => void) => (): void => { stop(); box.remove(); then(); };
   let left = TIME_TO_RISE;
   const clock = make("p", "clock");
   const tell = (): void => { clock.textContent = `(${left} giây sau sẽ về nơi an toàn)`; };
-  const words = standIns > 0 ? `Dùng một Hình Nhân (còn ${standIns}) để hồi sinh tại chỗ, hoặc về nơi an toàn.` : "Trong túi không có Hình Nhân. Hãy về nơi an toàn để hồi sinh.";
-  const box = panel("Tử vong", close(leave), make("p", "", words), clock,
-    make("div", "row", ...(standIns > 0 ? [button("Dùng Hình Nhân", "plain", close(revive))] : []), button("Về nơi an toàn", "main", close(leave))));
+  const box = panel("Tử vong", close(leave), ...words.map((line) => make("p", "", line)), clock, make("div", "row", button(yes, "plain", close(agree)), button(no, "main", close(leave))));
   const stop = every(() => { left -= 1; if (left > 0) tell(); else close(leave)(); }, 1000);
   tell();
   box.classList.add("revive");
   ui.append(box);
   box.querySelector<HTMLButtonElement>(".btn.main")?.focus();
+}
+/** After a defeat, as in the original: stand up here with a Hình Nhân, bought after a second question when the bag has none, or go back to the safe place. */
+export function askRevive(ui: HTMLElement, standIns: () => number, revive: () => void, leave: () => void): void {
+  const buy = (): void => askInTime(ui, [`Trong túi không có Hình Nhân. Xác nhận mua Hình Nhân giá ${STAND_IN_PRICE} vàng để hồi sinh tại chỗ?`], "Mua", "Không", revive, leave);
+  askInTime(ui, ["Bạn đã tử vong.", `Nhấn OK để dùng Hình Nhân trong túi đồ và hồi sinh tại chỗ (nếu trong túi không có thì mua với giá ${STAND_IN_PRICE} vàng).`, "Nhấn Về để chuyển đến khu vực an toàn."], "OK", "Về",
+    () => (standIns() > 0 ? revive() : buy()), leave);
 }
