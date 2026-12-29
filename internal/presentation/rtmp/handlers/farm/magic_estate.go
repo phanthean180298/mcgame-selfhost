@@ -230,15 +230,10 @@ func (h *Handler) HarvestMine(ctx *rtmp.RPCContext, args []interface{}) (interfa
 		h.diary.Record(ctx.Context, characterID, appactivity.DiaryHarvest)
 	}
 
-	bagDelta := map[string]interface{}{
-		strconv.Itoa(result.BagSlot.SlotIndex): map[string]interface{}{
-			"c":   result.BagSlot.ColorCode,
-			"tid": strconv.Itoa(result.BagSlot.TemplateID),
-			"num": strconv.FormatInt(result.BagSlot.Num, 10),
-		},
+	for _, slot := range result.BagSlots {
+		_ = ctx.Connection.SendCallback("onUpFarmBag", farmBagDelta(slot))
 	}
-	_ = ctx.Connection.SendCallback("onUpFarmBag", bagDelta)
-	_ = ctx.Connection.SendCallback("addFarmLog", fmt.Sprintf("Nhận %d%s(Kho lương trang viên)", result.RewardNum, result.RewardName))
+	_ = ctx.Connection.SendCallback("addFarmLog", harvestWords(result.RewardName, result.Levels))
 
 	payload := map[string]interface{}{
 		"f":        true,

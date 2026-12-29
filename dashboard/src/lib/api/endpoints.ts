@@ -39,6 +39,7 @@ export const DASHBOARD_API_ENDPOINTS = {
     boxItemAwards: "/box-items/awards",
     boxItemAwardOptions: "/box-items/award-options",
     gameDataUndo: "/game-data/undo",
+    gathering: "/gathering",
     shops: "/shops",
     shopGoods: (shop: number | string) => `/shops/${shop}`,
     shopSlot: (slot: number | string) => `/shops/slots/${slot}`,

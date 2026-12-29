@@ -33,19 +33,24 @@ export type Row = Readonly<Record<string, string>>;
 /** The tables of things whose rows the server has in a better state: the export cut texts at quotation marks and mixed up skill books. */
 const CORRECTED: Readonly<Record<string, string>> = { TBL_ITEM_TEMPLATE: "data_tbl_item_template", TBL_EQUIPT_TEMPLATE: "data_tbl_equipt_template" };
 const CORRECTIONS = ["description", "info", "reqLevel", "gold"] as const;
+/** Rows of our own, which only the seeds have: the tool kits and their places in the shop. */
+const ADDED: Readonly<Record<string, readonly [seed: string, first: number, last: number]>> = { TBL_EQUIPT_TEMPLATE: ["data_tbl_equipt_template", 2501, 2504], TBL_SHOP_SLOT: ["data_tbl_shop_slot", 1_000_001, 1_000_004] };
 const seen = new Map<string, readonly Row[]>();
 
-/** Rows of a seed file, by id, with only the columns that count. */
-function corrections(seed: string): ReadonlyMap<string, Row> {
+/** Rows of a seed file, by id. */
+function seeded(seed: string): ReadonlyMap<string, Row> {
   const text = readFileSync(join(ROOT, `supabase/seeds/${seed}.sql`), "utf8");
   const columns = [.../\(([^)]*)\) VALUES/.exec(text)![1]!.matchAll(/"(\w+)"/g)].map(([, name]) => name!.replace(/_(\w)/g, (_, letter: string) => letter.toUpperCase()));
   const rows = [...text.matchAll(/^\t\(((?:'(?:[^']|'')*'|[^'()])*)\)[,;]$/gm)].map(([, row]) => [...row!.matchAll(/'((?:[^']|'')*)'|([^',\s][^',]*)/g)].map(([, words, plain]) => (words !== undefined ? words.replaceAll("''", "'").replaceAll('\\"', '"') : plain === "NULL" ? "" : plain!)));
-  return new Map(rows.map((row) => [row[0]!, Object.fromEntries(CORRECTIONS.map((name) => [name, row[columns.indexOf(name)] ?? ""]))]));
+  return new Map(rows.map((row) => [row[0]!, Object.fromEntries(columns.map((name, index) => [name, row[index] ?? ""]))]));
 }
 function read(name: string): readonly Row[] {
   const rows = (JSON.parse(readFileSync(join(ROOT, `docs/database/game_data/${name}.json`), "utf8")) as { records: Row[] }).records;
-  const better = CORRECTED[name] ? corrections(CORRECTED[name]) : undefined;
-  return better ? rows.map((row) => ({ ...row, ...better.get(row.id!) })) : rows;
+  const better = CORRECTED[name] ? seeded(CORRECTED[name]) : undefined;
+  const corrected = better ? rows.map((row) => ({ ...row, ...Object.fromEntries(CORRECTIONS.map((column) => [column, better.get(row.id!)?.[column]]).filter(([, value]) => value !== undefined)) })) : rows;
+  if (!ADDED[name]) return corrected;
+  const [seed, first, last] = ADDED[name];
+  return [...corrected, ...[...seeded(seed).values()].filter(({ id }) => Number(id) >= first && Number(id) <= last)];
 }
 export function rowsOf(name: string): readonly Row[] {
   const rows = seen.get(name) ?? read(name);

@@ -134,5 +134,14 @@ INTO v_id, v_slot_index, v_stack;
 
 ### Web client, 2026-12-29
 
-- `client-web` now has fishing, herbs, gloves and planting; see "Câu cá, hái thuốc, đào bằng găng, trồng trọt" in `client-web.md`. Not tried in the game yet.
+- `client-web` now has fishing, herbs, gloves and planting; see "Câu cá, hái thuốc, đào bằng găng, trồng trọt" in `client-web.md`. Tried in the game on 2026-12-29: fishing (a fish in the bag, the bar goes away) and opening the manor. Herbs, planting, digging and work in the manor were not tried yet.
 - `getFriendFarm` sends `st: true` when a friend has a mineral that can be taken (`HasMineralToTake`), so the hand sign shows and these friends come first. Needs a server build.
+
+### Material levels, ore on the maps and tool kits, 2026-12-29
+
+- **Ore on the maps**: 36 spots on 19 maps (56 with those of map 200, which does not exist) are NPC of type 4 whose `sub_type` is the item they give (7, 18, 21 to 28). The travelling merchants share type 4 with `sub_type` -1. `handlers/npc/product_ore.go` works them like type 24, with gloves or a kit. Before, a click did nothing. Stock and refill time come from `num` and `rf`. One vigor a try, two for the rare ones (21, 23, 24, 26, 28), as the help text of the panel says. The pieces are not bound, like those of the manor.
+- **Levels**: every piece from an ore spot or a manor harvest draws its own level 1 to 6 (`domain/farm/harvest_levels.go`), colour code = level minus one. Odds 70 / 20 / 7 / 2.5 / 0.45 / 0.05 %, chosen by us with Phan's leave; the original always gave level 1. They are weights of 10,000 in `public.game_tuning.manor_level_weights` and count at once after a change. Minerals taken from a friend are still level 1.
+- Taking from the manor store keeps the level; before, it was lost.
+- **Bộ Đồ Nghề Chuyên Dụng**: equipment 2501 to 2504, type 1202, for fishing, herbs and digging, worn at the place of gloves. Level 50/60/80/100, 25/20/15/10 seconds, 70/70/80/90 %, 55,000/60,000/70,000/80,000 silver in shop 32 (slots 1000001 to 1000004). Not in the original. The rows are in the seeds; `client-web/tools/pack/names.ts` (`ADDED`) takes them from there.
+- `productInit` sends `tools: {id: [seconds, level]}`, so the bar of the web client follows the admin page. Shop price and level in the tips come from the packed data and need `node tools/pack/run.mjs shops` and `icons`, after the seeds are changed too.
+- Admin page `/dashboard/gathering`: odds and kits, with reason, history and undo through `save_game_data` (subject `gathering`, record 1; functions `gathering_state`, `gathering_state_fits`, `write_gathering`).

@@ -14,6 +14,8 @@ import (
 	"sync"
 	"time"
 
+	domainfarm "mcgame-server/internal/domain/farm"
+
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.uber.org/zap"
 )
@@ -325,6 +327,7 @@ func (s *Store) refreshKV(ctx context.Context, table string) error {
 			snap.ExpMultiplier = decodeFloat(values["exp_multiplier"], defaults.ExpMultiplier)
 			snap.DropMultiplier = decodeFloat(values["drop_multiplier"], defaults.DropMultiplier)
 			snap.GoldMultiplier = decodeFloat(values["gold_multiplier"], defaults.GoldMultiplier)
+			snap.ManorLevelWeights = decodeLevelWeights(values["manor_level_weights"], defaults.ManorLevelWeights)
 			snap.ScheduleBossEnabled = decodeBool(values["schedule_boss_enabled"], defaults.ScheduleBossEnabled)
 			tickSeconds := decodeInt(values["schedule_boss_tick_seconds"], int(defaults.ScheduleBossTick/time.Second))
 			if tickSeconds <= 0 {
@@ -382,3 +385,5 @@ func (s *Store) refreshByTable(ctx context.Context, table string) error {
 		return s.refreshAll(ctx)
 	}
 }
+
+func (s *Store) ManorLevelWeights() domainfarm.LevelWeights { return s.read().ManorLevelWeights }

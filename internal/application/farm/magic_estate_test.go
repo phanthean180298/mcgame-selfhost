@@ -198,13 +198,27 @@ func TestHarvestMineAddsFarmBagAndStartsCooldown(t *testing.T) {
 	}
 
 	service := NewMagicEstateService(estateRepo, charRepo, nil, gameData, zap.NewNop())
+	service.SetLevelWeights(func() domainfarm.LevelWeights { return domainfarm.LevelWeights{1} })
+	service.draw = func(domainfarm.LevelWeights, int) [domainfarm.MaterialLevels]int {
+		return [domainfarm.MaterialLevels]int{60, 0, 0, 0, 0, 40}
+	}
 	result, err := service.HarvestMine(context.Background(), 35644, 1)
 	if err != nil {
 		t.Fatalf("HarvestMine() error = %v", err)
 	}
 
-	if result.BagSlot == nil || result.BagSlot.TemplateID != 7 || result.BagSlot.Num != 100 {
-		t.Fatalf("expected bag slot with 100 item 7, got %#v", result.BagSlot)
+	stored := map[int]int64{}
+	for _, slot := range result.BagSlots {
+		if slot.TemplateID != 7 {
+			t.Fatalf("stored item %d", slot.TemplateID)
+		}
+		stored[slot.ColorCode] = slot.Num
+	}
+	if len(stored) != 2 || stored[0] != 60 || stored[5] != 40 {
+		t.Fatalf("expected 60 pieces of level 1 and 40 of level 6, got %v", stored)
+	}
+	if kept := estateRepo.profiles[35644].Bag; len(kept) != 2 {
+		t.Fatalf("expected two piles in the store, got %d", len(kept))
 	}
 	if !result.Slot.HavestFlag {
 		t.Fatalf("expected harvested slot to enter cooldown")

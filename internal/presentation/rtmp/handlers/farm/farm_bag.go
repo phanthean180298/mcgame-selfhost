@@ -4,7 +4,9 @@
 package farm
 
 import (
+	"fmt"
 	"strconv"
+	"strings"
 
 	domainfarm "mcgame-server/internal/domain/farm"
 	"mcgame-server/internal/infrastructure/rtmp"
@@ -63,7 +65,7 @@ func (h *Handler) moveFarmBagSlot(ctx *rtmp.RPCContext, characterID int64, slotI
 	if err != nil || taken == nil {
 		return false, err
 	}
-	added, err := h.itemService.AddItem(ctx.Context, characterID, taken.TemplateID, resolveFarmBagItemType(h.itemService, taken.TemplateID), int(taken.Num))
+	added, err := h.itemService.AddItemWithBindAndColor(ctx.Context, characterID, taken.TemplateID, resolveFarmBagItemType(h.itemService, taken.TemplateID), int(taken.Num), false, taken.ColorCode)
 	if err != nil {
 		_ = ctx.Connection.SendCallback("onSystemSay", "Túi đầy!")
 		return false, h.storeInFarmBag(ctx, characterID, taken.TemplateID, int(taken.Num), taken.ColorCode)
@@ -104,4 +106,14 @@ func farmBagDelta(slot *domainfarm.MagicEstateBagSlot) map[string]interface{} {
 			"num": strconv.FormatInt(slot.Num, 10),
 		},
 	}
+}
+
+func harvestWords(name string, levels [domainfarm.MaterialLevels]int) string {
+	parts := make([]string, 0, len(levels))
+	for index, count := range levels {
+		if count > 0 {
+			parts = append(parts, fmt.Sprintf("%d cấp %d", count, index+1))
+		}
+	}
+	return fmt.Sprintf("Nhận %s: %s(Kho lương trang viên)", name, strings.Join(parts, ", "))
 }

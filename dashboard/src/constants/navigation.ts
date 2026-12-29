@@ -177,6 +177,12 @@ export const NAV_GROUPS: readonly NavGroup[] = [
                 description: "Tỉ lệ và số lượng đồ rơi của boss",
                 href: "/dashboard/boss-loot",
             },
+            {
+                title: "Đào nguyên liệu",
+                description:
+                    "Tỉ lệ ra nguyên liệu cấp 1 đến cấp 6 và chỉ số Bộ Đồ Nghề Chuyên Dụng",
+                href: "/dashboard/gathering",
+            },
         ],
     },
     {
@@ -200,7 +206,8 @@ export const NAV_GROUPS: readonly NavGroup[] = [
             },
             {
                 title: "Sao lưu",
-                description: "Tình trạng bản sao lưu cả server và từng nhân vật",
+                description:
+                    "Tình trạng bản sao lưu cả server và từng nhân vật",
                 href: "/dashboard/backup",
             },
             {

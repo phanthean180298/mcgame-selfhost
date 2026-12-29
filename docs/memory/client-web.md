@@ -340,6 +340,7 @@ Mọi nút dưới đây hiện chỉ báo "chưa có trong bản mới". Cột 
 - `gatherBar.ts`: thanh chờ (`onGathering`, `quitGathering`) và biểu tượng cây chín (`onGetRipeMsg`). `productPanel.ts`: cửa sổ "Thu thập" (`productInit`, `onProductReady`, `onProduct`, `onProductCancel`); đang mở thì không đi được, đóng là dừng. Thuốc MP và mức % lưu vào `pid`, `p1`. `spotTip.ts`: ô thông tin khi rê chuột vào hồ cá, thảo dược, nguyên liệu, cây trồng.
 - Câu hỏi ở ruộng: `doubleHarvest`, `ripenImmediately`, `uproot`. Dấu trên đầu người đang làm việc: `onSetCharState` 13, 26, 27, 28.
 - Cây lớn dần nhờ `onNpcReload`. Hình cây lấy từ `CROPS` trong `tools/pack/gathering.ts`. Hình chín 2060090000144 (cây 1528) không có trong bản gốc, nên cây đó giữ hình đang lớn.
+- Bộ Đồ Nghề (2501 đến 2504) dùng như găng; số giây và cấp lấy từ `tools` của `productInit` (`withTools`), không có thì lấy từ dữ liệu đóng gói.
 - "Mua găng" mở shop 32 ngay trên máy người chơi, vì máy chủ không có `clickShop`.
 
 ## Hàng nút sự kiện: ai làm nút nào

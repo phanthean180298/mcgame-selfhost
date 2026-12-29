@@ -1,7 +1,9 @@
-// Gathering with gloves: chests, flowers and other objects of type 24. The panel asks once with
+// Gathering with gloves: chests, flowers and other objects of type 24, and ore of type 4
+// (product_ore.go). The panel asks once with
 // onProductReady; from then on the server answers with onProduct after every wait (the one second
 // pause of the panel plus the time of the gloves) until the player stops or the spot is empty. Each
-// try costs MP and one vigor, takes no durability, and succeeds at the rate of the gloves.
+// try costs MP and vigor, takes no durability, and succeeds at the rate of the gloves.
+// productInit names the seconds and the level of every tool, since the admin page can change them.
 // Quest items go to the quest bag, where the quest counts them, the same as items dropped in battle.
 package npc
 
@@ -55,7 +57,7 @@ type gloveUse struct {
 }
 
 func isProductNPC(npc *models.NpcTemplate) bool {
-	return npc != nil && int(npc.Type) == 24
+	return npc != nil && (int(npc.Type) == 24 || oreItem(npc) > 0)
 }
 
 func (h *Handler) tryHandleProductNPCClick(ctx *rtmp.RPCContext, characterID int64, npcID int) (bool, error) {
@@ -69,8 +71,16 @@ func (h *Handler) tryHandleProductNPCClick(ctx *rtmp.RPCContext, characterID int
 	if !npc.IsActiveAt(time.Now()) {
 		return true, ctx.Connection.SendCallback("onSystemSay", eventplan.Fill(eventplan.Mushrooms, mushroomClosed))
 	}
-	payload := map[string]interface{}{"nid": npc.GetID(), "iid": strconv.Itoa(h.productIcon(npc))}
+	payload := map[string]interface{}{"nid": npc.GetID(), "iid": strconv.Itoa(h.productIcon(npc)), "tools": h.productTools()}
 	return true, ctx.Connection.SendCallback("productInit", payload)
+}
+
+func (h *Handler) productTools() map[string]interface{} {
+	tools := map[string]interface{}{}
+	for _, tool := range h.gameData.EquipmentOfTypes(gloveEquipType, kitEquipType) {
+		tools[strconv.FormatInt(tool.ID, 10)] = []interface{}{tool.ProTime, tool.ReqLevel}
+	}
+	return tools
 }
 
 func (h *Handler) OnProductReady(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -148,7 +158,7 @@ func (h *Handler) productStep(ctx *rtmp.RPCContext, task *productTask) (interfac
 	if err != nil || refusal != "" {
 		return refusal, 0, err
 	}
-	if err := h.payForProduct(ctx, task.characterID); err != nil {
+	if err := h.payForProduct(ctx, task.characterID, vigorCostOf(task.npc)); err != nil {
 		return nil, 0, err
 	}
 	wait := productWait(glove.template)
@@ -162,7 +172,7 @@ func (h *Handler) productStep(ctx *rtmp.RPCContext, task *productTask) (interfac
 	}
 	if task.npc.EventName() != "" {
 		_ = ctx.Connection.SendCallback("onSystemSay", mushroomPicked)
-	} else if err := h.giveProduct(ctx, task.characterID, h.productItem(task.npc)); err != nil {
+	} else if err := h.giveProduct(ctx, task.characterID, task.npc); err != nil {
 		h.productPool.putBack(task.npc, time.Now())
 		return productBagFull, 0, nil
 	}
@@ -172,7 +182,11 @@ func (h *Handler) productStep(ctx *rtmp.RPCContext, task *productTask) (interfac
 	return left, wait, nil
 }
 
-func (h *Handler) giveProduct(ctx *rtmp.RPCContext, characterID int64, itemID int) error {
+func (h *Handler) giveProduct(ctx *rtmp.RPCContext, characterID int64, npc *models.NpcTemplate) error {
+	if ore := oreItem(npc); ore > 0 {
+		return h.giveOre(ctx, characterID, ore)
+	}
+	itemID := h.productItem(npc)
 	template := h.getItemTemplate(itemID)
 	if template == nil || int(template.Type) != questItemType {
 		return h.giveMaterial(ctx, characterID, itemID, productBindValue(template) > 0)
@@ -217,19 +231,19 @@ func (h *Handler) checkProduct(ctx *rtmp.RPCContext, task *productTask) (gloveUs
 	if char.CurrentMP < productMPCost {
 		return use, productNoMP, nil
 	}
-	if !char.HasVigor(productVigorCost) {
+	if !char.HasVigor(vigorCostOf(task.npc)) {
 		return use, productNoVigor, nil
 	}
 	return use, "", nil
 }
 
-func (h *Handler) payForProduct(ctx *rtmp.RPCContext, characterID int64) error {
+func (h *Handler) payForProduct(ctx *rtmp.RPCContext, characterID int64, vigor int) error {
 	char, err := h.charService.GetByID(ctx.Context, characterID)
 	if err != nil {
 		return err
 	}
 	char.CurrentMP -= productMPCost
-	char.SpendVigor(productVigorCost)
+	char.SpendVigor(vigor)
 	if err := h.charService.Update(ctx.Context, char); err != nil {
 		return err
 	}
@@ -260,6 +274,9 @@ func (h *Handler) questStillNeeds(ctx *rtmp.RPCContext, characterID int64, npc *
 }
 
 func (h *Handler) productItem(npc *models.NpcTemplate) int {
+	if ore := oreItem(npc); ore > 0 {
+		return ore
+	}
 	for _, questID := range npcQuestIDs(npc) {
 		if itemID := questProductItem(npc, h.gameData.GetQuestRequire(questID), h.getItemTemplateName); itemID > 0 {
 			return itemID

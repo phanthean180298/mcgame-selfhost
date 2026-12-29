@@ -19,6 +19,7 @@ import (
 	appscene "mcgame-server/internal/application/scene"
 	appskill "mcgame-server/internal/application/skill"
 	"mcgame-server/internal/domain/auth"
+	domainfarm "mcgame-server/internal/domain/farm"
 	"mcgame-server/internal/gamedata"
 	redisstore "mcgame-server/internal/infrastructure/persistence/redis"
 	"mcgame-server/internal/infrastructure/rtmp"
@@ -50,6 +51,7 @@ type Handler struct {
 	productTaskMu       sync.Mutex
 	productTasks        map[uint32]*productTask
 	productPool         *productPool
+	oreLevelWeights     func() domainfarm.LevelWeights
 	herbs               *herbPatches
 	groupStateRefresher func(ctx context.Context, groupID int64)
 	tower               Tower

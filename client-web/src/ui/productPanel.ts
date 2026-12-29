@@ -2,7 +2,7 @@
 import "./productPanel.css";
 import { dict } from "../game/battle.ts";
 import { hindrance, useOf } from "../game/bag.ts";
-import { isGlove, isThirsty, outcomeOf, wornGlove, type GatherData, type Outcome } from "../game/gathering.ts";
+import { isGlove, isThirsty, outcomeOf, withTools, wornGlove, type GatherData, type Outcome } from "../game/gathering.ts";
 import { isWithin, Places, type Owned } from "../game/items.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
@@ -58,8 +58,8 @@ export class ProductPanel {
   get isOpen(): boolean { return this.box !== undefined; }
 
   private async open(value: Value): Promise<void> {
-    const { nid, iid } = dict(value);
-    this.data = await gatherData();
+    const { nid, iid, tools } = dict(value);
+    this.data = withTools(await gatherData(), tools);
     this.halt();
     [this.npc, this.count] = [Number(nid), 0];
     if (!this.box) this.build();

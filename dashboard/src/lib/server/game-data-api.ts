@@ -12,6 +12,7 @@ export type DataSubject =
     | "slot"
     | "loot"
     | "boss_loot"
+    | "gathering"
 
 export function dataUnavailable(what: string, detail: string) {
     console.error(what, detail)

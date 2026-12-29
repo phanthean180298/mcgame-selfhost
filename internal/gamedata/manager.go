@@ -107,6 +107,10 @@ func (m *Manager) GetCreatureLootByCreatureID(creatureID int) []*models.Creature
 	return m.cache.GetCreatureLootByCreatureID(creatureID)
 }
 
+func (m *Manager) EquipmentOfTypes(types ...int) []*models.EquiptTemplateTemplate {
+	return m.cache.EquipmentOfTypes(types...)
+}
+
 func (m *Manager) GetEquipment(id int) *models.EquiptTemplateTemplate {
 	return m.cache.GetEquipment(id)
 }

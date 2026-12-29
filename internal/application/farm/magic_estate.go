@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math/rand/v2"
 	"sort"
 	"sync"
 	"time"
@@ -102,7 +103,8 @@ type HarvestMineResult struct {
 	Character  *domainchar.Character
 	Profile    *domainfarm.MagicEstateProfile
 	Slot       *domainfarm.MagicEstateSlot
-	BagSlot    *domainfarm.MagicEstateBagSlot
+	BagSlots   []*domainfarm.MagicEstateBagSlot
+	Levels     [domainfarm.MaterialLevels]int
 	RewardName string
 	RewardTid  int
 	RewardNum  int
@@ -139,6 +141,9 @@ type MagicEstateService struct {
 	gameData   *gamedata.Manager
 	logger     *zap.Logger
 	mu         sync.Mutex
+
+	levelWeights func() domainfarm.LevelWeights
+	draw         func(domainfarm.LevelWeights, int) [domainfarm.MaterialLevels]int
 }
 
 func NewMagicEstateService(estateRepo domainfarm.MagicEstateRepository, charRepo MagicEstateCharacterRepository, friendRepo MagicEstateFriendRepository, gameData *gamedata.Manager, logger *zap.Logger) *MagicEstateService {
@@ -148,6 +153,9 @@ func NewMagicEstateService(estateRepo domainfarm.MagicEstateRepository, charRepo
 		friendRepo: friendRepo,
 		gameData:   gameData,
 		logger:     logger,
+		draw: func(weights domainfarm.LevelWeights, pieces int) [domainfarm.MaterialLevels]int {
+			return weights.Draw(pieces, rand.IntN)
+		},
 	}
 }
 
@@ -388,6 +396,17 @@ func (s *MagicEstateService) AddMineral(ctx context.Context, characterID int64, 
 	}, nil
 }
 
+func (s *MagicEstateService) SetLevelWeights(current func() domainfarm.LevelWeights) {
+	s.levelWeights = current
+}
+
+func (s *MagicEstateService) currentLevelWeights() domainfarm.LevelWeights {
+	if s.levelWeights == nil {
+		return domainfarm.DefaultLevelWeights
+	}
+	return s.levelWeights()
+}
+
 func (s *MagicEstateService) HarvestMine(ctx context.Context, characterID int64, slotID int) (*HarvestMineResult, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -411,7 +430,13 @@ func (s *MagicEstateService) HarvestMine(ctx context.Context, characterID int64,
 
 	rewardTid := int(mineral.Tid)
 	rewardNum := slot.Num
-	bagSlot := upsertFarmBagSlot(view.Profile, rewardTid, rewardNum, 0)
+	drawn := s.draw(s.currentLevelWeights(), rewardNum)
+	bagSlots := make([]*domainfarm.MagicEstateBagSlot, 0, len(drawn))
+	for colorCode, count := range drawn {
+		if count > 0 {
+			bagSlots = append(bagSlots, upsertFarmBagSlot(view.Profile, rewardTid, count, colorCode))
+		}
+	}
 	cooldownAt := time.Now().Add(time.Duration(mineral.Time) * time.Minute).UnixMilli()
 
 	slot.HavestFlag = true
@@ -426,7 +451,8 @@ func (s *MagicEstateService) HarvestMine(ctx context.Context, characterID int64,
 		Character:  view.Character,
 		Profile:    view.Profile,
 		Slot:       slot,
-		BagSlot:    bagSlot,
+		BagSlots:   bagSlots,
+		Levels:     drawn,
 		RewardName: s.getItemName(rewardTid),
 		RewardTid:  rewardTid,
 		RewardNum:  rewardNum,

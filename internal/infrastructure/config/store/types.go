@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"strings"
 	"time"
+
+	domainfarm "mcgame-server/internal/domain/farm"
 )
 
 type GatewayLine struct {
@@ -41,6 +43,7 @@ type snapshot struct {
 	ExpMultiplier       float64
 	DropMultiplier      float64
 	GoldMultiplier      float64
+	ManorLevelWeights   domainfarm.LevelWeights
 	TimedMultipliers    []TimedMultiplier
 	ScheduleBossEnabled bool
 	ScheduleBossTick    time.Duration
@@ -68,6 +71,7 @@ func defaultSnapshot() snapshot {
 		ExpMultiplier:        1.0,
 		DropMultiplier:       1.0,
 		GoldMultiplier:       1.0,
+		ManorLevelWeights:    domainfarm.DefaultLevelWeights,
 		ScheduleBossEnabled:  true,
 		ScheduleBossTick:     30 * time.Second,
 		FeaturesEnabled:      map[string]bool{},
@@ -133,6 +137,17 @@ func decodeInt(raw json.RawMessage, fallback int) int {
 		return fallback
 	}
 	return int(v)
+}
+
+func decodeLevelWeights(raw json.RawMessage, fallback domainfarm.LevelWeights) domainfarm.LevelWeights {
+	var values []int
+	if err := json.Unmarshal(raw, &values); err != nil {
+		return fallback
+	}
+	if weights, ok := domainfarm.LevelWeightsFrom(values); ok {
+		return weights
+	}
+	return fallback
 }
 
 const (

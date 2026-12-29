@@ -970,6 +970,18 @@ func (c *Cache) GetEquipment(id int) *models.EquiptTemplateTemplate {
 	return c.equipment[id]
 }
 
+func (c *Cache) EquipmentOfTypes(types ...int) []*models.EquiptTemplateTemplate {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	var found []*models.EquiptTemplateTemplate
+	for _, template := range c.equipment {
+		if slices.Contains(types, int(template.Type)) {
+			found = append(found, template)
+		}
+	}
+	return found
+}
+
 func (c *Cache) GetDress(id int) *models.DressTemplate {
 	c.mu.RLock()
 	defer c.mu.RUnlock()

@@ -28,6 +28,7 @@ INSERT INTO "public"."game_tuning" ("key","value","category","description") VALU
     ('exp_multiplier',             '1.0'::jsonb,  'rates',    'EXP gain multiplier'),
     ('drop_multiplier',            '1.0'::jsonb,  'rates',    'Item drop rate multiplier'),
     ('gold_multiplier',            '1.0'::jsonb,  'rates',    'Gold drop multiplier'),
+    ('manor_level_weights',        '[7000, 2000, 700, 250, 45, 5]'::jsonb, 'rates', 'Weights of material levels 1 to 6 for ore on the maps and manor harvests, 10000 in all. Edited on the page of gathering'),
     ('schedule_boss_enabled',      'true'::jsonb, 'events',   'Scheduled world boss spawner'),
     ('schedule_boss_tick_seconds', '30'::jsonb,   'events',   'Tick interval in seconds'),
     ('feature_pk_enabled',         'true'::jsonb, 'features', 'Enable open PK'),

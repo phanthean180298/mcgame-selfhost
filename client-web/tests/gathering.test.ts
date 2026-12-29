@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isThirsty, outcomeOf, queryFor, spotWords, workOf, wornGlove, type GatherData } from "../src/game/gathering.ts";
+import { isThirsty, outcomeOf, queryFor, spotWords, withTools, workOf, wornGlove, type GatherData } from "../src/game/gathering.ts";
 import type { Owned } from "../src/game/items.ts";
 
 const data: GatherData = { spots: { 1: 21, 2: 22, 3: 23, 4: 24 }, gloves: { 1124: [20, 60] }, rules: ["", ""] };
@@ -31,6 +31,12 @@ describe("gathering with gloves", () => {
     const [worn, inBag, sword] = [thing(1124, 13), thing(1124, 2101), thing(5, 1)];
     expect(wornGlove(data, new Map([[1, inBag], [2, sword], [3, worn]]))).toBe(worn);
     expect(wornGlove(data, new Map([[1, inBag], [2, sword]]))).toBeUndefined();
+  });
+  it("takes seconds and levels from the server, for kits as well as gloves", () => {
+    const named = withTools(data, { 1124: [15, 50], 2501: [25, 50], 9: "x" });
+    expect(named.gloves).toEqual({ 1124: [15, 50], 2501: [25, 50] });
+    expect(wornGlove(named, new Map([[2501, thing(2501, 13)]]))?.template).toBe(2501);
+    expect(withTools(data, undefined).gloves).toEqual(data.gloves);
   });
   it("drinks below the chosen share", () => { expect([isThirsty(29, 100, 30), isThirsty(30, 100, 30), isThirsty(0, 0, 30)]).toEqual([true, false, false]); });
   it("knows the signs of work and leaves the other states alone", () => { expect([13, 26, 27, 28, 1, 3].map(workOf)).toEqual(["product", "fishing", "reaping", "herb", undefined, undefined]); });

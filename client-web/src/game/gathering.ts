@@ -16,6 +16,12 @@ const QUERIES: Readonly<Record<number, string>> = { [Kind.pool]: "queryFishPool"
 /** The call that tells about an NPC, if it yields something. A crop stands on the map under a number of its own and names its kind beside it. */
 export const queryFor = ({ spots }: GatherData, npc: string): string | undefined => QUERIES[spots[npc] ?? 0];
 
+/** The same data with the seconds and levels the server names, which the admin page can change. */
+export function withTools(data: GatherData, tools: Value | undefined): GatherData {
+  const named = Object.entries(dict(tools)).filter((entry): entry is [string, Value[]] => Array.isArray(entry[1]) && entry[1].length === 2);
+  return { ...data, gloves: { ...data.gloves, ...Object.fromEntries(named.map(([id, [seconds, level]]) => [id, [Number(seconds), Number(level)] as const])) } };
+}
+
 const RIPE = 3;
 const [SECOND, MINUTE] = [1000, 60_000];
 const timeWords = (left: number): string => (left >= MINUTE ? `${Math.floor(left / MINUTE)} phút` : `${Math.floor(left / SECOND)} giây`);
