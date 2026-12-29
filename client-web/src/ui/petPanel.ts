@@ -12,7 +12,7 @@ import { Figure } from "./figure.ts";
 import { fill, line as words, press, tabsAt } from "./exact.ts";
 import { button, tabs } from "./frame.ts";
 import { hint } from "./hover.ts";
-import { elementWords, kindWords } from "./petSigns.ts";
+import { elementWords, kindWords, markOf } from "./petSigns.ts";
 import { PET_DETAILS } from "./detailRows.ts";
 import { petTalents } from "./petTalents.ts";
 import { petTip } from "./tips.ts";
@@ -34,7 +34,6 @@ import unbound from "./original/unbound.webp";
 const LONGEST_NAME = 12;
 /** Kinds of pets and their elements, in the order of the server. The original has no picture for a boss. */
 const KINDS = ["Tất cả", "Hệ người", "Hệ dã thú", "Hệ thực vật", "Hệ máy", "Hệ ác ma", "Hệ rồng", "Hệ BOSS"] as const;
-const MARKS = import.meta.glob<string>(["./original/petclass*.webp", "./original/element*.webp"], { eager: true, import: "default", query: "?url" });
 const ON_PAGE = 10;
 const [NAME, VALUE] = [10, 54];
 const POINT_PLACES: PointPlaces = { name: NAME, value: [VALUE, 35], more: [91, 30], inField: true, add: 125, less: 145, rows: [9, 31, 53, 75, 97, 119], ten: [91, 120], give: [124, 121] };
@@ -181,8 +180,7 @@ export class PetPanel {
     const kind = numberOf(looks, "classId");
     const lock = Object.assign(make("button", "pet-lock", mark(locked ? bound : unbound, locked ? "Đã khóa" : "Chưa khóa, nhấp chọn icon để khóa pet")), { type: "button", disabled: locked });
     lock.addEventListener("click", () => this.ask(`Xác nhận khóa ${nameOf(pet)}?`, () => this.session.lockPet(idOf(pet))));
-    const sign = (src: string | undefined, told: string): HTMLElement => (src ? mark(src, told) : make("i"));
-    const marks = [sign(MARKS[`./original/petclass${kind}.webp`], kindWords(numberOf(looks, "qLevel"), kind)), lock, sign(MARKS[`./original/element${element}.webp`], elementWords(element))].map((one, index) => at(one, 7 + index * 17, 6, 16, 16));
+    const marks = [markOf("petclass", kind, kindWords(numberOf(looks, "qLevel"), kind)), lock, markOf("element", element, elementWords(element))].map((one, index) => at(one, 7 + index * 17, 6, 16, 16));
     this.doll.replaceChildren(...marks, words(`Cấp: ${level}`, [67, 5, 64, 20], { align: "right" }), at(this.figure.view, 2, 22), this.small(this.state(pet, locked), 10, 144, 40), this.small(guard, 68, 144, 57));
     const about = numbersOf(pet);
     const [exp, life, close] = this.upright ? TOP_UPRIGHT : TOP;

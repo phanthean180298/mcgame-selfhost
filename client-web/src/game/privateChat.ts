@@ -1,4 +1,5 @@
 /** Talks of two people in a window of their own, kept while the page is open. The words travel in the form of the original, so its players read them too. */
+import type { AutoAnswers } from "./autoAnswer.ts";
 import type { Session } from "./session.ts";
 import { plain } from "./talk.ts";
 
@@ -24,7 +25,7 @@ export class PrivateChats {
   readonly changed = new Set<() => void>();
   /** Who is being read, so that the words of this person are not new. */
   private readonly read = new Set<string>();
-  constructor(private readonly session: Session, private readonly isShut: (name: string) => boolean, private readonly tell: (words: string) => void) {
+  constructor(private readonly session: Session, private readonly isShut: (name: string) => boolean, private readonly tell: (words: string) => void, private readonly answers?: AutoAnswers) {
     session.listen("onP2pWisper", (message, id, name) => this.hear(String(message ?? ""), String(id), String(name ?? "")));
     session.listen("onP2pWisperError", () => tell(AWAY));
   }
@@ -52,6 +53,8 @@ export class PrivateChats {
     if (!said.words) return;
     const isNew = !this.read.has(id);
     this.put(id, name, [said], isNew);
+    const answer = this.answers?.answerFor(id);
+    if (answer) this.send(id, answer);
     if (isNew) this.tell(`${name} gửi cho bạn một tin chat riêng. Mở Giao lưu, Chat log để xem.`);
   }
   private put(id: string, name: string, more: readonly Said[], isNew: boolean): void {

@@ -3,6 +3,7 @@ import "./quickBar.css";
 import { numberOf } from "../game/hero.ts";
 import { hindrance, useOf } from "../game/bag.ts";
 import { lying, Places } from "../game/items.ts";
+import { isOn } from "../game/options.ts";
 import { nextRow, quickAt, ROW, type Quick } from "../game/quick.ts";
 import type { Session } from "../game/session.ts";
 import type { Fight } from "../fight.ts";
@@ -23,13 +24,18 @@ const LONG_PRESS = 500;
 /** The setting of the original that keeps the bar as it is. */
 const LOCK = "ubl";
 const PLAIN = new Set(["one", "many"]);
+const ROWS = 3;
+/** "Triển khai nhanh trong chiến đấu": all three rows show in a fight, where the screen has the room. */
+const WIDE = "battleStExpan";
+const ROOM = "(min-width: 960px) and (min-height: 481px)";
 
 export class QuickBar {
   private row = 0;
   private turn = 0;
   private picker: HTMLElement | undefined;
   private shown: readonly (Quick | undefined)[] = [];
-  private readonly places = make("div", "quick-places");
+  private readonly places = make("div", "quick-rows");
+  private readonly bar = make("nav", "quick-bar");
   private readonly page = make("output", "", "1");
   private readonly auto = make("button", "word-btn");
   private readonly draw = (): void => void this.redraw().catch((error: unknown) => console.warn(wordsOf(error)));
@@ -62,13 +68,15 @@ export class QuickBar {
     const fold = make("button", "side-fold");
     Object.assign(fold, { type: "button", ariaLabel: "Ẩn hoặc hiện thanh dùng nhanh", ariaExpanded: "true" });
     fold.addEventListener("click", () => { inside.hidden = !inside.hidden; fold.ariaExpanded = String(!inside.hidden); });
-    const bar = make("nav", "quick-bar", inside, fold, lock, square);
+    const { bar } = this;
+    bar.append(inside, fold, lock, square);
     bar.ariaLabel = "Thanh dùng nhanh";
     ui.append(bar);
     for (const changed of [session.settingsChanged, session.thingsChanged, session.skillsChanged]) changed.add(this.draw);
     addEventListener("keydown", ({ key, target, repeat, ctrlKey, metaKey, altKey }) => {
       if (repeat || ctrlKey || metaKey || altKey || !/^\d$/.test(key) || (target as Element).closest?.("input, textarea")) return;
-      this.press((Number(key) + ROW - 1) % ROW);
+      const wide = fight.fighting && isOn(session.settings[WIDE]) && matchMedia(ROOM).matches;
+      this.press((wide ? 0 : this.row * ROW) + (Number(key) + ROW - 1) % ROW);
     });
     this.draw();
   }
@@ -77,8 +85,8 @@ export class QuickBar {
     const turn = ++this.turn;
     this.page.textContent = String(this.row + 1);
     const { session } = this;
-    const all = await Promise.all(Array.from({ length: ROW }, async (_, index): Promise<{ quick: Quick | undefined; item: Item | undefined }> => {
-      const saved = quickAt(session.settings, this.row * ROW + index + 1);
+    const all = await Promise.all(Array.from({ length: ROW * ROWS }, async (_, index): Promise<{ quick: Quick | undefined; item: Item | undefined }> => {
+      const saved = quickAt(session.settings, index + 1);
       if (!saved) return { quick: undefined, item: undefined };
       if (saved.kind === "item") {
         const row = await itemRow(false, saved.id);
@@ -90,7 +98,13 @@ export class QuickBar {
     }));
     if (turn !== this.turn) return;
     this.shown = all.map(({ quick }) => quick);
-    this.places.replaceChildren(...all.map(({ item }, index) => this.place(item, index)));
+    this.bar.classList.toggle("wide", isOn(session.settings[WIDE]));
+    this.places.replaceChildren(...Array.from({ length: ROWS }, (_, row) => {
+      const places = make("div", "quick-places", ...all.slice(row * ROW, (row + 1) * ROW).map(({ item }, index) => this.place(item, row * ROW + index)));
+      places.dataset.row = String(row + 1);
+      places.classList.toggle("now", row === this.row);
+      return places;
+    }));
   }
   /** A skill that went up a level has another number. */
   private async nowOf(id: number): Promise<number> {
@@ -115,7 +129,7 @@ export class QuickBar {
       const id = Number(event.dataTransfer?.getData(SKILL_DRAG));
       if (!id) return;
       event.preventDefault();
-      if (this.locked) this.tell("Thanh dùng nhanh đang khóa. Bấm nút ổ khóa để mở."); else this.save(this.row * ROW + index + 1, { kind: "skill", id });
+      if (this.locked) this.tell("Thanh dùng nhanh đang khóa. Bấm nút ổ khóa để mở."); else this.save(index + 1, { kind: "skill", id });
     });
     element.addEventListener("contextmenu", (event) => { event.preventDefault(); if (!wasLong) this.pick(index); });
     element.addEventListener("pointerdown", ({ pointerType }) => { wasLong = false; if (pointerType !== "mouse") held = window.setTimeout(long, LONG_PRESS); });
@@ -146,7 +160,7 @@ export class QuickBar {
   private pick(index: number): void {
     if (this.locked) return this.tell("Thanh dùng nhanh đang khóa. Bấm nút ổ khóa để mở.");
     this.closePicker();
-    const place = this.row * ROW + index + 1;
+    const place = index + 1;
     const [skills, things] = [make("div", "slots well"), make("div", "slots well")];
     const put = (quick: Quick | undefined): void => {
       this.closePicker();

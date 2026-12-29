@@ -8,11 +8,19 @@
 .grid-body { height: calc(100% - 18px); overflow: hidden auto; }
 .grid.bare .grid-body { height: 100%; }
 .grid.bare .grid-row[aria-selected="true"], .grid.bare .grid-row[aria-selected="true"] * { background: #fbca45; }
+/* The thin rim of a List of the original. */
+.rim { box-sizing: border-box; padding: 1px; border: 1px solid #b7babc; }
 .grid-row { display: flex; height: 20px; color: #fff; cursor: default; user-select: none; }
 .grid-row > span { flex: none; box-sizing: border-box; overflow: hidden; height: 20px; padding-left: 6px; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
 .grid-row:hover, .grid-row:hover * { background: #e3bd55; color: #710300; }
 .grid-row[aria-selected="true"], .grid-row[aria-selected="true"] * { background: #ffd200; color: #571111; }
 .grid-row:focus-visible { outline: 1px solid #ffdf71; outline-offset: -1px; }
+.grid.middle .grid-heads button, .grid.middle .grid-row > span { padding: 0 2px; text-align: center; }
+.grid.tall .grid-row, .grid.tall .grid-row > span { height: 22px; line-height: 22px; }
+.grid.tall-head .grid-heads { height: 26px; }
+.grid.tall-head .grid-heads button { height: 24px; line-height: 23px; }
+.grid.tall-head .grid-body { height: calc(100% - 26px); }
+.grid-row i { font-style: normal; }
 .pop-menu { position: absolute; z-index: 106; box-sizing: border-box; min-width: 80px; padding: 10px 0; border: 0 solid transparent; border-image: url("./original/menubox.webp") 21 21 21 22 fill / 10.5px 10.5px 10.5px 11px; font: 400 12px/20px var(--face); }
 .pop-menu button { display: block; box-sizing: border-box; width: calc(100% - 2px); height: 20px; margin: 0 1px; padding: 0 14px 0 13px; border: 1px solid transparent; background: none; color: #fff; font: inherit; line-height: 18px; text-align: left; white-space: nowrap; cursor: pointer; }
 .pop-menu button:hover, .pop-menu button:focus-visible { border-color: #6d869a; outline: 0; background: #173345; }

@@ -10,6 +10,8 @@ export type Head = readonly [name: string, width: number];
 const TWICE = 400;
 /** The empty rim at the left of each word. */
 const INDENT = 6;
+/** Words of a row are cut rather than drawn smaller than this. The whole of them is told when the mouse rests on them. */
+const [SIZE, LEAST, REGULAR] = [12, 9.5, 400];
 
 export class Grid {
   readonly element: HTMLElement;
@@ -54,7 +56,9 @@ export class Grid {
       const width = this.heads[column]![1];
       const place = typeof cell === "string" ? make("span") : make("span", "", cell);
       place.style.width = `${width}px`;
-      if (typeof cell === "string") fill(place, cell, width - INDENT);
+      const [element, words] = typeof cell === "string" ? [place, cell] : [cell, cell.childElementCount === 0 ? cell.textContent : ""];
+      if (words) fill(element, words, width - INDENT, SIZE, REGULAR, LEAST);
+      if (parseFloat(element.style.fontSize) <= LEAST) element.title = words;
       return place;
     }));
     line.role = "row";

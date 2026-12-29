@@ -1,4 +1,12 @@
-/** What the original tells about the small signs of a pet: its kind with its rank, and its element. */
+/** The small signs of a pet and what the original tells about them: its kind with its rank, and its element. */
+import { make } from "./dom.ts";
+
+const MARKS = import.meta.glob<string>(["./original/petclass*.webp", "./original/element*.webp"], { eager: true, import: "default", query: "?url" });
+/** A place without a picture where there is none for the number. */
+export function markOf(kind: "petclass" | "element", number: number, told: string): HTMLElement {
+  const src = MARKS[`./original/${kind}${number}.webp`];
+  return src ? Object.assign(make("img", "mark"), { src, alt: told, title: told }) : make("i");
+}
 const RANKS = ["", "Sơ cấp ", "Trung cấp ", "Cao cấp "] as const;
 const KINDS = [
   "", "Hệ người\nHệ người có ưu thế lớn so với hệ máy, có ưu thế nhỏ so với hệ ác ma", "Hệ dã thú\nHệ dã thú có ưu thế lớn với hệ người, ưu thế vừa với hệ máy", "Hệ thực vật\nHệ thực vật có ưu thế lớn với hệ rồng, ưu thế vừa với hệ dã thú",

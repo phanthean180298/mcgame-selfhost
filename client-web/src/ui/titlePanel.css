@@ -1,0 +1,4 @@
+/* The titles (titlePanel.ts). Every size is a dot of the original (original.ts). */
+.title-mark { width: 12.5px; height: 15px; margin-right: 4px; vertical-align: -3px; }
+.title-words { box-sizing: border-box; margin: 0; padding: 4px 6px; overflow: hidden auto; font: 400 12px/15px var(--face); white-space: pre-line; }
+.title-words b { color: #eeee00; font-weight: 400; }

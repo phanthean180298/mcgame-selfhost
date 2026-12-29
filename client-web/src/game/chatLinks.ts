@@ -1,12 +1,17 @@
-/** Things and pets named in the chat. A message carries them as "[@ITT|2003|Sách Phi Hành]" or "[@PET|57|Tuyết Hồ|3|0|0]", the forms of the original, so players of both clients see them. */
+/** Things, pets and achievements named in the chat. A message carries them as "[@ITT|2003|Sách Phi Hành]", "[@PET|57|Tuyết Hồ|3|0|0]" or "[@ACH|12|Tân thủ|8|0|0]", the forms of the original, so players of both clients see them. */
 export type ChatLink =
   | { readonly equipment: boolean; readonly template: number; readonly name: string }
-  | { readonly pet: number; readonly rank: number; readonly name: string };
+  | { readonly pet: number; readonly rank: number; readonly name: string }
+  | { readonly achievement: number; readonly name: string };
 const LINK = /\[@(\w{1,8})\|(\d+)\|([^|\]]+)(?:\|(\d+))?[^\]]*\]/g;
 const KINDS: Readonly<Record<string, boolean>> = { ITT: false, EQT: true };
 
 export const shownAs = ({ name }: ChatLink): string => `[${name}]`;
-const codeOf = (link: ChatLink): string => ("pet" in link ? `[@PET|${link.pet}|${link.name}|${link.rank}|0|0]` : `[@${link.equipment ? "EQT" : "ITT"}|${link.template}|${link.name}]`);
+function codeOf(link: ChatLink): string {
+  if ("pet" in link) return `[@PET|${link.pet}|${link.name}|${link.rank}|0|0]`;
+  if ("achievement" in link) return `[@ACH|${link.achievement}|${link.name}|8|0|0]`;
+  return `[@${link.equipment ? "EQT" : "ITT"}|${link.template}|${link.name}]`;
+}
 /** In the writing bar only names stand. Their codes take their place when the words are sent: each name once, so that two pets of one name stay two. */
 export function withCodes(words: string, links: readonly ChatLink[]): string {
   let [done, rest] = ["", words];
@@ -22,6 +27,7 @@ export function withCodes(words: string, links: readonly ChatLink[]): string {
 }
 function linkOf(kind: string, id: number, name: string, rank: number): ChatLink | undefined {
   if (kind === "PET") return { pet: id, rank, name };
+  if (kind === "ACH") return { achievement: id, name };
   const equipment = KINDS[kind];
   return equipment === undefined ? undefined : { equipment, template: id, name };
 }

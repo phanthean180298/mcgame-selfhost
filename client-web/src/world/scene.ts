@@ -5,12 +5,14 @@ import type { WornTitles } from "../game/titles.ts";
 import type { MapEvents, OpenGate, Route, Session, Someone } from "../game/session.ts";
 import type { Opening } from "../game/battle.ts";
 import type { SkillKinds } from "../game/effects.ts";
-import { isOn, shownOf, viewOf } from "../game/options.ts";
+import { dotsOf, isOn, keepPicture, pictureKept, shownOf, viewOf, type Picture } from "../game/options.ts";
 import { Actor } from "./actor.ts";
 import { Pieces } from "./pieces.ts";
 import { followsIn, pairsOf, without, withLine, type Lines } from "./lines.ts";
 import { Arena, type Looked } from "./arena.ts";
+import { Camera } from "./camera.ts";
 import { cutFrom, type Cut } from "./cover.ts";
+import { fightLook } from "./fighter.ts";
 import { Ground, type Point } from "./ground.ts";
 import { wayTo } from "../game/quests.ts";
 import { roads, wornData } from "../ui/data.ts";
@@ -29,6 +31,8 @@ export interface Overview { readonly id: number; readonly name: string; readonly
 interface Gate { readonly thing: Thing; readonly view: Container }
 
 const LONGEST_STEP = 0.1;
+/** Pictures in a second with "Tốc độ game" on, for slow computers. */
+const CALM_PACE = 30;
 /** Milliseconds between the steps of a hidden page. */
 const HIDDEN_STEP = 50;
 /** How often the crowd is looked over, in seconds. */
@@ -95,6 +99,7 @@ export class Scene implements MapEvents {
   private lookedAt: Point = [0, 0];
   private sinceLook = 0;
   private sinceSort = 0;
+  private readonly camera = new Camera();
   session: Session | undefined;
   onMap: (name: string) => void = () => undefined;
   onLost: () => void = () => undefined;
@@ -105,7 +110,7 @@ export class Scene implements MapEvents {
 
   async start(host: HTMLElement): Promise<void> {
     const coarse = matchMedia("(pointer: coarse)").matches;
-    await this.app.init({ preference: "webgl", resizeTo: host, resolution: Math.min(devicePixelRatio, 2), autoDensity: true, antialias: !coarse, background: "#0d2b33", powerPreference: "high-performance" });
+    await this.app.init({ preference: "webgl", resizeTo: host, resolution: dotsOf(pictureKept(), devicePixelRatio), autoDensity: true, antialias: !coarse, background: "#0d2b33", powerPreference: "high-performance" });
     host.append(this.app.canvas);
     this.world.addChild(this.floor, this.back, this.crowd, this.front);
     this.app.stage.addChild(this.world, this.sky.below, this.high, this.sky.above);
@@ -125,7 +130,18 @@ export class Scene implements MapEvents {
     });
   }
 
-  enter(id: number, x: number, y: number): void { this.opened = undefined; this.open(id, x, y).catch((error: unknown) => this.onError(error)); }
+  set picture(kind: Picture) {
+    keepPicture(kind);
+    this.app.renderer.resolution = dotsOf(kind, devicePixelRatio);
+  }
+  /** What the window "Hệ thống" changes about the drawing. */
+  useSettings(): void {
+    const settings = this.session?.settings ?? {};
+    this.app.ticker.maxFPS = isOn(settings.cf) ? CALM_PACE : 0;
+    Object.assign(fightLook, { effects: !isOn(settings.he), figures: !isOn(settings.hm) });
+  }
+
+  enter(id: number, x: number, y: number): void { this.opened = undefined; this.camera.forget(); this.open(id, x, y).catch((error: unknown) => this.onError(error)); }
   people(all: readonly Someone[]): void { for (const one of all) this.add(one); }
   npcs(all: readonly Someone[]): void { for (const one of all) this.add(one); }
   bosses(all: readonly Someone[]): void { for (const one of all) this.add(one); }
@@ -543,7 +559,8 @@ export class Scene implements MapEvents {
     const inside = (middle: number, view: number, size: number, before = 0, after = 0): number => -Math.min(Math.max(middle * scale - (before + view - after) / 2, -before), size * scale - view + after);
     this.world.scale.set(scale);
     this.high.scale.set(scale);
-    this.world.position.set(Math.round(inside(me.x, width, map.width)), Math.round(inside(me.y, height, map.height, this.trays.top, this.trays.bottom)));
+    const [middle, level] = this.camera.follow(me, isOn(this.session?.settings.ac, true), [width / scale, (height - this.trays.top - this.trays.bottom) / scale], seconds);
+    this.world.position.set(Math.round(inside(middle, width, map.width)), Math.round(inside(level, height, map.height, this.trays.top, this.trays.bottom)));
     this.high.position.copyFrom(this.world.position);
   }
 }

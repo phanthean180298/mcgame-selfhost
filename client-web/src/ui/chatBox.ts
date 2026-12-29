@@ -5,6 +5,8 @@ import { partsOf, shownAs, withCodes, type ChatLink } from "../game/chatLinks.ts
 import { idOf } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
 import { attempt } from "./ask.ts";
+import { achievements } from "./data.ts";
+import { deedTip } from "./deedCard.ts";
 import { make } from "./dom.ts";
 import { face, withFaces } from "./faces.ts";
 import { hint } from "./hover.ts";
@@ -39,6 +41,12 @@ function linked(link: ChatLink, pets: Session["pets"]): HTMLElement {
     name.dataset.quality = QUALITIES[link.rank] ?? "common";
     const own = [...pets.values()].find((pet) => idOf(pet) === link.pet);
     return own ? hint(name, () => petTip(own)) : name;
+  }
+  if ("achievement" in link) {
+    const name = make("span", "chat-link", shownAs(link));
+    const deed = achievements().then((all) => all.find(({ id }) => id === link.achievement));
+    deed.then((one) => { name.dataset.quality = QUALITIES[one?.color ?? 0] ?? "common"; }).catch((error: unknown) => console.warn("The colour of an achievement could not be read.", error));
+    return hint(name, async () => { const one = await deed; return one && deedTip(one); });
   }
   const thing = { id: 0, equipment: link.equipment, template: link.template, place: 0, count: 1, color: 0, stars: 0, prefix: 0, bound: false, bonuses: [] };
   return hint(make("span", "chat-link", shownAs(link)), async () => (await see(thing)).item.tip?.());

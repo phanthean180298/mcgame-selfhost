@@ -52,6 +52,7 @@ import { PlayPanel } from "./ui/playPanel.ts";
 import { QuickBar } from "./ui/quickBar.ts";
 import { RankPanel } from "./ui/rankPanel.ts";
 import { AutoFightPanel } from "./ui/autoFightPanel.ts";
+import { ChatConfigPanel } from "./ui/chatConfigPanel.ts";
 import { SettingsPanel } from "./ui/settingsPanel.ts";
 import { PointShopPanel } from "./ui/pointShopPanel.ts";
 import { ShopPanel } from "./ui/shopPanel.ts";
@@ -77,6 +78,8 @@ import { BLACK, FRIEND, Friends } from "./game/friends.ts";
 import { PrivateChats } from "./game/privateChat.ts";
 import { PrivateChatWindows } from "./ui/privateChat.ts";
 import { Guilds } from "./game/guild.ts";
+import { AutoAnswers } from "./game/autoAnswer.ts";
+import { takeAccount } from "./game/comeBack.ts";
 import { Session } from "./game/session.ts";
 import { Conversation, QUIZ, SKILLS } from "./ui/talk.ts";
 import { PlazaField } from "./ui/plazaField.ts";
@@ -96,8 +99,8 @@ const scene = new Scene();
 /** The graphics start while the player types. */
 const started = scene.start(host);
 
-signInForm(ui, async (user, pass, force) => {
-  const session = await Session.signIn(user, pass, force);
+async function play(signing: Promise<Session>): Promise<void> {
+  const session = await signing;
   scene.session = session;
   showHeroes(ui, session, async (hero) => {
     await started;
@@ -145,7 +148,13 @@ signInForm(ui, async (user, pass, force) => {
     showNet(ui.querySelector<HTMLElement>(".hud .place")!, session, scene, () => channel.toggle(), place.tell);
     const rank = new RankPanel(session, ui);
     const autoFight = new AutoFightPanel(session, fight, ui, place.tell);
-    const settings = new SettingsPanel(session, ui, (x, y) => scene.place(session.me, x, y), place.tell, () => autoFight.toggle());
+    const answers = new AutoAnswers();
+    const settings = new SettingsPanel(session, ui, new ChatConfigPanel(answers, ui), {
+      place: (x, y) => scene.place(session.me, x, y), tell: place.tell, fights: () => autoFight.toggle(), isFighting: () => fight.fighting, picture: (kind) => { scene.picture = kind; },
+      leave: (to) => { if (to === "heroes") session.backToHeroes(); else location.reload(); },
+    });
+    session.settingsChanged.add(() => scene.useSettings());
+    scene.useSettings();
     const help = new HelpPanel(ui, place.tell);
     showMapBar(ui, session, { world: () => map.toggle(true), shop: () => shop.toggleBig(), rank: () => rank.toggle(), gear: () => settings.toggle(), howto: () => plays.toggle(), help: () => help.toggle() }, place.tell);
     const travel = farTravel(scene, ui, place.tell);
@@ -156,7 +165,7 @@ signInForm(ui, async (user, pass, force) => {
     const group = new GroupPanel(party, scene, ui, place.tell, () => searching.open(), () => Number(session.self.level ?? 0));
     const guilds = new Guilds(session, { tell: place.tell, ask: (...question) => askBox(ui, ...question) });
     const people = new Friends(session, { tell: place.tell, ask: (...question) => askBox(ui, ...question) });
-    const privates = new PrivateChatWindows(new PrivateChats(session, (name) => people.relations.some((one) => one.kind === BLACK && one.name === name), place.tell), session, ui);
+    const privates = new PrivateChatWindows(new PrivateChats(session, (name) => people.relations.some((one) => one.kind === BLACK && one.name === name), place.tell, answers), session, ui);
     const meeting = { whisper: (name: string) => whisper(name), chat: (id: string, name: string) => privates.talk(id, name), info: (id: string) => other.show(id), befriend: (name: string) => people.add(name, FRIEND) };
     const guild = new GuildPanel(guilds, session, meeting, ui, place.tell);
     const friends = new FriendsPanel(people, session, { ...meeting, map: () => scene.mapId, mapName: () => scene.mapName, spot: () => scene.spot, walk: (x, y) => void travel({ map: scene.mapId, at: [x * 10, y * 10] }), join: (leader) => party.askIn(leader), marry: () => marriage.toggle(), log: () => privates.toggleLog() }, ui, place.tell);
@@ -196,7 +205,7 @@ signInForm(ui, async (user, pass, force) => {
     const [gems, stones] = [new SwapPanel(session, ui, GEMS, place.tell), new SwapPanel(session, ui, STONES, place.tell)];
     const vip = new VipPanel(session, ui, hero.portrait, { 18: () => gems.toggle(), 25: () => stones.toggle() }, place.tell);
     const treats = new TreatPanel(session, ui, { shop: () => shop.toggleBig(), arena: () => petArena.toggle(), event: openEvent }, place.tell);
-    const plays = new PlayPanel(session, ui, ways.travel, place.tell, diary, new DiaryPage(diary, session, { ...ways, left: () => plays.toggle() }, place.tell));
+    const plays = new PlayPanel(session, ui, { travel, help: (id) => help.showAt(id) }, place.tell, diary, new DiaryPage(diary, session, { ...ways, left: () => plays.toggle() }, place.tell));
     const daily = new DailyPanel(diary, session, ui, { ...ways,
       extras: { dayvip: () => vip.toggle(), daygift: () => plays.showGains(), dayfind: () => findBack.toggle(), dayauto: () => openEvent(48, "Phụ bản"), daycourse: () => openEvent(80, "Khóa học") } }, place.tell);
     showBars(ui, { duel, daily: () => daily.toggle(), achievement: () => achieved.toggle(), guild: () => guild.toggle(), friends: () => friends.toggle(), team: () => group.toggle(), bag: () => bag.toggle(), quest: () => quests.toggle(), person: () => person.toggle(), pet: () => pets.toggle(), skill: () => skills.toggle() }, place.tell);
@@ -222,6 +231,10 @@ signInForm(ui, async (user, pass, force) => {
     new QuickBar(session, fight, ui, place.tell);
     watchTrays(ui, (trays) => { scene.trays = trays; });
   });
+}
+signInForm(ui, (user, pass, force) => play(Session.signIn(user, pass, force)), () => {
+  const account = takeAccount();
+  return account && play(Session.signInWith(account, true));
 });
 started.catch((error: unknown) => {
   console.error(error);

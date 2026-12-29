@@ -55,7 +55,8 @@ export class Deeds {
   }
   isFinished(id: number): boolean { return (this.finished.get(id) ?? 0) > FIRST_TIME; }
   when(id: number): number { return this.isFinished(id) ? this.finished.get(id)! : 0; }
-  mayTake({ id, pays }: Achievement): boolean { return pays === PRIZE_TO_TAKE && this.isFinished(id) && !((this.taken.get(id) ?? 0) > 0); }
+  /** A title may be asked for again and again, as in the original. */
+  mayTake({ id, pays }: Achievement): boolean { return pays > 0 && this.isFinished(id) && (pays !== PRIZE_TO_TAKE || !((this.taken.get(id) ?? 0) > 0)); }
   isMet(deed: Achievement, need: Need): boolean { const step = this.steps.get(need[0]); return this.isFinished(deed.id) || (step?.done ?? 0) > 0 || (step?.progress ?? 0) > 0; }
   reached(deed: Achievement, [id, , count]: Need): number { return this.isFinished(deed.id) ? count : Math.min(count, this.steps.get(id)?.progress ?? 0); }
   /** Finished ones first, then the small ones before the big ones. */

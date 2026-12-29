@@ -156,8 +156,7 @@ export const wardrobeData = async (): Promise<WardrobeData> => (await read("ward
 export const wornData = async (): Promise<WornData> => (await read("worn")) as WornData;
 export const roads = async (): Promise<Roads> => (await read("roads")) as Roads;
 
-export interface HelpPage { readonly name: string; readonly chapter: boolean; readonly lines: readonly (readonly [words: string, heading: number])[] }
-/** Something to do in the game. Where a person gives it, the player can be walked there. */
+export interface HelpPage { readonly id: string; readonly name: string; readonly chapter: boolean; readonly lines: readonly (readonly [words: string, heading: number])[] }
 /** The rounds of quests: their name and how many quests one has. */
 export const loopRows = async (): Promise<Readonly<Record<string, LoopRow>>> => (await read("loops")) as Record<string, LoopRow>;
 export const loopRow = async (id: number): Promise<LoopRow | undefined> => (await loopRows())[id];
@@ -165,15 +164,21 @@ export const loopRow = async (id: number): Promise<LoopRow | undefined> => (awai
 export const openQuests = async (): Promise<readonly OpenQuest[]> => (await read("questbook")) as readonly OpenQuest[];
 /** What healing costs by level: the income of that level. */
 export const incomes = async (): Promise<readonly number[]> => (await read("incomes")) as readonly number[];
-export interface Play { readonly name: string; readonly level: number; readonly who: string; readonly time: string; readonly line: string; readonly info: string; readonly picture: string; readonly goal?: { readonly map: number; readonly at?: readonly [number, number]; readonly npc?: string } }
+/** A name in the words that one can press: it leads to a map or a person, or to a page of the help. */
+export interface Link { readonly name: string; readonly color: string; readonly goal?: { readonly map: number; readonly at?: readonly [number, number]; readonly npc?: string }; readonly help?: string }
+export type Words = readonly (string | Link)[];
+/** Something to do in the game. The stars tell how hard it is and what one gets for it, a boss has a figure. */
+export interface Play { readonly name: string; readonly level: number; readonly who: Words; readonly where: readonly Link[]; readonly time: string; readonly line: string; readonly words: Words; readonly picture: string; readonly stars?: readonly (readonly [name: string, count: number])[]; readonly look?: string; readonly dye?: number; readonly isInTheAir?: boolean }
+export interface Plays { readonly events: readonly Play[]; readonly levels: readonly Play[]; readonly money: readonly Play[]; readonly treasure: readonly Play[]; readonly sports: readonly Play[]; readonly dungeons: readonly Play[]; readonly bosses: readonly Play[] }
 /** A pet that the shop sells for gold: its talents are those written for its kind. */
-export interface PetOnSale { readonly name: string; readonly info: string; readonly look: string; readonly color: number; readonly level: number; readonly kind: number; readonly element: number; readonly talents: readonly number[]; readonly skills: readonly number[]; readonly good: number; readonly gold: number }
-export interface Guides { readonly pets: readonly PetOnSale[]; readonly news: string; readonly help: readonly HelpPage[]; readonly plays: readonly (readonly [name: string, plays: readonly Play[]])[] }
+export interface PetOnSale { readonly name: string; readonly info: string; readonly look: string; readonly color: number; readonly level: number; readonly rank: number; readonly kind: number; readonly element: number; readonly talents: readonly number[]; readonly skills: readonly number[]; readonly good: number; readonly gold: number }
+export interface Guides { readonly pets: readonly PetOnSale[]; readonly news: string; readonly help: readonly HelpPage[] }
 export const achievements = async (): Promise<Achievements> => (await read("achievements")) as Achievements;
 export const teamNames = async (): Promise<readonly string[]> => (await read("teamNames")) as readonly string[];
 export const dailyData = async (): Promise<DailyData> => (await read("daily")) as DailyData;
 export const titleTable = async (): Promise<Titles> => (await read("titles")) as Titles;
 export const vipData = async (): Promise<VipData> => (await read("vip")) as VipData;
+export const plays = async (): Promise<Plays> => (await read("plays")) as Plays;
 export const guides = async (): Promise<Guides> => (await read("guides")) as Guides;
 
 export const number = new Intl.NumberFormat("vi-VN");

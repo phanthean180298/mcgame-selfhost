@@ -3,6 +3,7 @@ import "./portraits.css";
 import { leftOf } from "../game/auras.ts";
 import type { Dict } from "../game/battle.ts";
 import { costOf, numberOf } from "../game/hero.ts";
+import { isOn } from "../game/options.ts";
 import { LEAST_LEVEL } from "../game/fairies.ts";
 import { idOf, isFighting, looksOf, nameOf, numbersOf } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
@@ -85,7 +86,7 @@ export function showPortraits(ui: HTMLElement, session: Session, portrait: strin
     levels().then((all) => {
       const [have, cost] = [numberOf(self, "expSkill"), costOf(all, numberOf(self, "level"))];
       exp.show(have, cost ?? 0);
-      up.hidden = cost === undefined || have < cost;
+      up.hidden = cost === undefined || have < cost || isOn(session.settings.sjan);
     }).catch((error: unknown) => console.warn(wordsOf(error)));
   };
   const drawPet = (): void => {

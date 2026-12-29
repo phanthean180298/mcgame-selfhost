@@ -1,0 +1,13 @@
+/* One achievement (deedCard.ts). Every size is a dot of the original (original.ts). */
+.deed-card { position: relative; flex: none; box-sizing: border-box; width: 345px; border: 0 solid transparent; border-image: url("./original/deedoff.webp") 30 22 30 22 fill / 15px 11px; cursor: pointer; }
+.deed-card.done { border-image-source: url("./original/deedon.webp"); }
+.deed-card.open { filter: drop-shadow(0 0 3px #ffff00); }
+.deed-card:focus-visible { outline: 1px solid #ffdf71; outline-offset: -1px; }
+.deed-card > .line, .deed-card > .lines, .deed-tip > .line, .deed-tip > .lines { position: absolute; margin: 0; }
+.deed-card > .lines, .deed-tip > .lines { overflow: hidden; font-size: 12px; line-height: 13px; }
+.deed-flag { position: absolute; background: url("./original/achon.webp") center / 41px 42px no-repeat; }
+.deed-flag.off { background-image: url("./original/achoff.webp"); }
+.deed-bar { box-sizing: border-box; overflow: hidden; border: 1px solid #0b1c24; background: linear-gradient(#5d8199, #fff); }
+.deed-bar i { position: absolute; inset: 0 auto 0 0; border: 0 solid transparent; border-image: url("./original/expbar.webp") 0 9 0 9 fill / 0 4.5px; }
+.deed-bar .line { line-height: 9px; text-shadow: none; }
+.original.deed-tip { position: relative; width: 204px; height: 62px; border: 0; border-image: none; background: none; }

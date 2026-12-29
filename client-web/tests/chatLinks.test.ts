@@ -19,6 +19,11 @@ test("pets go out with their number and their colour, and two of one name stay t
   expect(sent).toBe("[@PET|57|Tuyết Hồ|3|0|0] đổi [@PET|60|Tuyết Hồ|4|0|0]");
   expect(partsOf(sent)).toEqual([one, " đổi ", other]);
 });
+test("achievements go out in the form of the original and come in again", () => {
+  const deed: ChatLink = { achievement: 12, name: "Tân thủ" };
+  expect(withCodes("xem [Tân thủ]", [deed])).toBe("xem [@ACH|12|Tân thủ|8|0|0]");
+  expect(partsOf(codesIn('<a href="event:L_ACH|12|Tân thủ">[Tân thủ]</a>'))).toEqual([deed]);
+});
 test("a name that was wiped out of the bar is not sent", () => {
   expect(withCodes("chào", [book])).toBe("chào");
 });

@@ -1,19 +1,12 @@
 /* The daily events. Every size is a dot of the original (original.ts). */
-.daily-list { position: absolute; inset: 10px; overflow-y: auto; }
-.original .daily-list table { width: 100%; font-size: 11px; }
-.daily-list td { white-space: nowrap; }
-.daily-list.tasks td:first-child { white-space: normal; }
-.daily-list .on { color: #4dff4d; }
-.daily-list .off, .daily-list .done td { opacity: .62; }
-.daily-list .far { color: #ff8a7a; }
-.daily-list tr[aria-current] .leaf { color: #ffdf71; }
-.original.daily .leaf { color: #fff; }
-.daily-way { max-width: 110px; overflow: hidden; padding: 0; border: 0; background: none; color: #ff8d6b; font: inherit; text-decoration: underline; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
-.daily-way:hover { color: #ffdf71; }
-.daily-info { overflow-y: auto; line-height: 1.4; white-space: pre-line; }
+.daily-way { display: block; overflow: hidden; width: 100%; padding: 0; border: 0; background: none; color: #ff0000; font: inherit; line-height: inherit; text-align: center; text-decoration: underline; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.daily-way:hover { color: #ffcccc; }
+.daily-today .grid-row > span:last-child { padding-left: 0; }
+.grid-row .daily-done { color: #00ff00; }
+.daily-rules { margin: 0; font: 400 9.5px/11.5px var(--face); white-space: pre-line; }
+.daily-rules b { color: #00ff00; font-weight: 400; }
 .daily-rule { background: #5fd4d4; }
-.daily-prizes { display: flex; flex-wrap: wrap; gap: 5px; }
-.original.daily .daily-extras { display: flex; align-items: center; gap: 12px; padding: 0 12px; }
+.original.daily .daily-extras { display: flex; align-items: center; gap: 8px; padding: 0 7px; }
 .daily-extra { width: 48px; height: 48px; padding: 0; border: 0; background: center / contain no-repeat; cursor: pointer; }
 .daily-extra:hover { filter: brightness(1.2); }
 .dayvip { background-image: url("./original/dayvip.webp"); }
@@ -21,6 +14,3 @@
 .dayauto { background-image: url("./original/dayauto.webp"); }
 .dayfind { background-image: url("./original/dayfind.webp"); }
 .daycourse { background-image: url("./original/daycourse.webp"); }
-.daily-list:not(.tasks) td { padding-inline: 3px; }
-.daily-list:not(.tasks) .daily-way { max-width: 74px; font-size: 10px; }
-.original.daily .lines { font-size: 10px; line-height: 13px; }

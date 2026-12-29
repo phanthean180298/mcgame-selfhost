@@ -46,8 +46,11 @@ function bar(color: number, y: number): readonly [Container, Graphics] {
   return [view, fill];
 }
 
+/** What the player wants to see of a fight: "Đóng hiệu ứng" and "Đóng mẫu" of the settings. Figures count for those who come after the change, as in the original. */
+export const fightLook = { effects: true, figures: true };
 /** The pictures of an effect, ready to be put somewhere. `move` shows the part from 0 to 1 of the time they take. */
 export async function playedOn({ look, times = 1 }: Effect): Promise<Pick<Moving, "view" | "life" | "move"> | undefined> {
+  if (!fightLook.effects) return undefined;
   const name = sheetOf(look);
   const sheet = name && await loadSheet(name).catch((error: unknown) => void console.warn(String(error)));
   if (!sheet || sheet.frames.length === 0) return undefined;
@@ -92,6 +95,7 @@ export class FighterView extends Actor {
     this.tag.style.fontSize = NAME_SIZE;
     this.tag.style.fill = colorOf(fighter, ours);
     this.ring.visible = false;
+    this.body.renderable = fightLook.figures;
     this.addChildAt(this.ring, 1);
     this.addChild(this.over);
     this.over.y = this.high;

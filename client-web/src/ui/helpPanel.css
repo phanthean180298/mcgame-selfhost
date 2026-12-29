@@ -1,0 +1,8 @@
+/* "Trợ giúp" in the places of the original. */
+.original.help .area { padding: 0; }
+.original .area > .help-text { position: absolute; inset: 10px 8px 10px 12px; height: auto; overflow-y: auto; font-size: 12px; line-height: 18px; overflow-wrap: anywhere; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; }
+.original .help-text :is(p, h3) { min-height: 18px; margin: 0; }
+.original .help-text h3 { color: #ff7a45; font-size: 12px; font-weight: 700; }
+.original.help input { height: 22px; padding: 0 5px; }
+.original .help-link { padding: 0; border: 0; background: none; color: #1deefb; font: 700 12px/18px var(--face); text-align: left; white-space: nowrap; text-shadow: var(--edge-dark); cursor: pointer; }
+.original .help-link:hover { text-decoration: underline; }

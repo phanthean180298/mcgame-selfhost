@@ -1,0 +1,6 @@
+/* The skins of the buttons of a ButtonTree: corners of 12 dots at the left and right, 18 above and 8 below. */
+.chapters { overflow: hidden auto; }
+.chapter { display: block; box-sizing: border-box; height: 21px; margin: 0 0 1px; padding: 0 2px 1px; border: 0 solid transparent; border-image: url("./original/chapter.webp") 20 24 20 24 fill / 8px 10px; background: none; color: #ffbb78; font: 400 12px/1 var(--face); text-align: center; text-shadow: var(--edge-dark); white-space: nowrap; cursor: pointer; }
+.chapter.under { margin-left: 24px; }
+.chapter:hover, .chapter[aria-current] { border-image-source: url("./original/chapterover.webp"); }
+.chapter:active { border-image-source: url("./original/chapterdown.webp"); }

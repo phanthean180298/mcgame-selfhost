@@ -15,17 +15,17 @@ const RIM = 4;
 const MEASURE = 100;
 
 let pen: CanvasRenderingContext2D | null | undefined;
-export const fitting = (size: number, wide: number, place: number): number => (wide <= 0 ? size : Math.max(LEAST, Math.min(size, Math.floor((size * place * 10) / wide) / 10)));
-function fit(words: string, size: number, place: number, weight = 400): number {
+export const fitting = (size: number, wide: number, place: number, least = LEAST): number => (wide <= 0 ? size : Math.max(least, Math.min(size, Math.floor((size * place * 10) / wide) / 10)));
+function fit(words: string, size: number, place: number, weight = 400, least = LEAST): number {
   pen ??= document.createElement("canvas").getContext("2d");
   if (!pen) return size;
   pen.font = `${weight} ${MEASURE}px ${FACE}`;
   const wide = Math.max(0, ...words.split("\n").map((line) => pen!.measureText(line).width));
-  return fitting(size, (wide * size) / MEASURE, place - RIM);
+  return fitting(size, (wide * size) / MEASURE, place - RIM, least);
 }
-export function fill(element: HTMLElement, words: string, width: number, size = SIZE, weight = 400): void {
+export function fill(element: HTMLElement, words: string, width: number, size = SIZE, weight = 400, least = LEAST): void {
   element.textContent = words;
-  element.style.fontSize = `${fit(words, size, width, weight)}px`;
+  element.style.fontSize = `${fit(words, size, width, weight, least)}px`;
 }
 /** Words smaller than this are hard to read, so a button puts them on two lines when that makes them larger. */
 const SMALL = 9;

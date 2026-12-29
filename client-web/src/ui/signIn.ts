@@ -16,7 +16,7 @@ function kept(): string {
   try { return localStorage.getItem(KEPT_NAME) ?? ""; } catch { return ""; }
 }
 
-export function signInForm(ui: HTMLElement, signIn: (user: string, pass: string, force: boolean) => Promise<void>): void {
+export function signInForm(ui: HTMLElement, signIn: (user: string, pass: string, force: boolean) => Promise<void>, comeBack: () => Promise<void> | undefined): void {
   const form = ui.querySelector<HTMLFormElement>("#sign-in")!;
   const field = (name: string): HTMLInputElement => form.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
   const status = form.querySelector("p")!;
@@ -35,6 +35,15 @@ export function signInForm(ui: HTMLElement, signIn: (user: string, pass: string,
   field("user").addEventListener("input", () => offerForce(false));
   warmSplash();
   warmStage();
+  const coming = comeBack();
+  if (coming) {
+    button.disabled = true;
+    status.textContent = "Đang mở lại danh sách nhân vật…";
+    coming.catch((error: unknown) => {
+      status.textContent = wordsOf(error);
+      button.disabled = false;
+    });
+  }
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const user = field("user").value.trim();

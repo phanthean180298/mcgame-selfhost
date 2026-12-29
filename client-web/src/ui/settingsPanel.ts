@@ -1,46 +1,69 @@
-/** The settings in the places of the original. Music, picture quality and speed are left out, because this client has no choice there; what belongs to parts not built yet is grey. */
-import "./guidePanels.css";
-import { isOn, MOST_PEOPLE, viewOf } from "../game/options.ts";
+/** "Hệ thống" of the original, 420x302: every box in its place. A box works at once and is kept with "Lưu" or "OK". */
+import "./settingsPanel.css";
+import { isOn, pictureKept, PICTURES, type Picture } from "../game/options.ts";
 import type { Session } from "../game/session.ts";
 import { askBox, attempt } from "./ask.ts";
+import type { ChatConfigPanel } from "./chatConfigPanel.ts";
 import { make } from "./dom.ts";
-import { button } from "./frame.ts";
-import { at, dropWindow, originalWindow, showWindow, tick } from "./original.ts";
-import { isUpright } from "./tables.ts";
+import { box, press, type Spot } from "./exact.ts";
+import { hint } from "./hover.ts";
+import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
+import { waitBox } from "./waitBox.ts";
 
-interface Choice { readonly key: string; readonly words: string; readonly first?: boolean }
+interface Choice { readonly key: string; readonly words: string; readonly spot: Spot; readonly first?: boolean; readonly tip?: string }
 const CHOICES: readonly Choice[] = [
-  { key: "hc", words: "Ẩn nhân vật" }, { key: "hn", words: "Ẩn tên" }, { key: "at", words: "Cho phép giao dịch", first: true }, { key: "ag", words: "Cho phép mời nhóm", first: true },
-  { key: "achat", words: "Cho phép chat riêng", first: true }, { key: "he", words: "Đóng hiệu ứng" }, { key: "flyEffect", words: "Hiệu ứng bay", first: true }, { key: "hpmf", words: "Ẩn danh hiệu VIP" },
-  { key: "dressHide", words: "Ẩn thời trang" }, { key: "wingHide", words: "Ẩn cánh tạm thời" },
+  { key: "am", words: "Mở nhạc", spot: [10, 10, 70, 22], first: true },
+  { key: "battleStExpan", words: "Triển khai nhanh\ntrong chiến đấu", spot: [10, 27, 130, 22] },
+  { key: "achat", words: "Cho phép chat riêng", spot: [10, 44, 133, 22], first: true },
+  { key: "at", words: "Cho phép giao dịch", spot: [10, 61, 127, 22], first: true },
+  { key: "ag", words: "Cho phép mời nhóm", spot: [10, 78, 133, 22], first: true },
+  { key: "cf", words: "Tốc độ game", spot: [10, 95, 95, 22], tip: "Sau khi chọn game sẽ chạy mượt hơn, tuy nhiên hiệu ứng đồ họa sẽ kém đi." },
+  { key: "ac", words: "Nhân vật ở giữa", spot: [142, 10, 110, 22], first: true },
+  { key: "hc", words: "Ẩn nhân vật", spot: [142, 27, 90, 22] },
+  { key: "hn", words: "Ẩn tên", spot: [142, 44, 60, 22] },
+  { key: "he", words: "Đóng hiệu ứng", spot: [142, 61, 104, 22] },
+  { key: "hm", words: "Đóng mẫu", spot: [142, 78, 81, 22] },
+  { key: "dressHide", words: "Ẩn thời trang", spot: [142, 95, 95, 22] },
+  { key: "sjan", words: "Chất lượng ảnh:", spot: [10, 129, 115, 22], tip: "Chọn ô này để ẩn nút Lên cấp." },
+  { key: "flyEffect", words: "Hiệu ứng bay", spot: [142, 147, 96, 22], first: true },
+  { key: "hpmf", words: "Ẩn danh hiệu VIP", spot: [142, 167, 110, 22] },
+  { key: "wingHide", words: "Ẩn cánh tạm thời", spot: [142, 187, 110, 22] },
 ];
+const PICTURE_WORDS: Readonly<Record<Picture, string>> = { HIGH: "Cao", MEDIUM: "Vừa", LOW: "Thấp" };
+const RESCUE = "Dùng khi kẹt không thể di chuyển trên bản đồ, chức năng này sau 20 giây sẽ chuyển bạn đến vị trí có thể di chuyển.";
+const IN_FIGHT = "Không thể thực hiện thao tác này khi đang chiến đấu.";
 /** The original waits this long before it helps, so nobody uses it to run away. */
-const HELP_WAIT = 20_000;
+const HELP_WAIT = 20;
+
+/** What the settings change outside their window. */
+export interface Outside {
+  /** The player may be put somewhere else on the map, which only the map can show. */
+  place(x: number, y: number): void;
+  tell(words: string): void;
+  fights(): void;
+  isFighting(): boolean;
+  picture(kind: Picture): void;
+  /** Back to the choice of characters, or to the sign-in. */
+  leave(to: "heroes" | "signIn"): void;
+}
 
 export class SettingsPanel {
   private box: HTMLElement | undefined;
-  private draft: Readonly<Record<string, boolean>> = {};
+  /** What was changed and not kept yet. */
+  private changes: Readonly<Record<string, boolean>> = {};
   private waiting = false;
-  private readonly choices = make("div", "choices");
-  private readonly most = Object.assign(make("input"), { type: "number", min: "0", max: String(MOST_PEOPLE), step: "5", ariaLabel: "Số người chơi hiển thị tối đa" });
-  /** The player may be put somewhere else on the map, which only the map can show. */
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly place: (x: number, y: number) => void, private readonly tell: (words: string) => void, private readonly fights: () => void) {}
+  private readonly choices = make("div", "area");
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly chat: ChatConfigPanel, private readonly outside: Outside) {}
 
   toggle(): void {
     if (this.box) return this.close();
-    const { settings } = this.session;
-    this.draft = Object.fromEntries(CHOICES.map(({ key, first }) => [key, isOn(settings[key], first)]));
-    this.most.value = String(viewOf(settings).most);
-    const upright = isUpright();
-    const well = make("div", "well", this.choices, make("label", "most", "Số người chơi hiển thị tối đa", this.most));
-    const [left, down] = upright ? [30, 300] : [321, 40];
-    const presses = [
-      button("Đăng nhập", "plain", () => this.leave()), button("Tự cứu", "plain", () => this.help()), button("Chiến đấu", "plain", () => this.fights()),
-      button("Lưu", "main", () => void this.save()), button("OK", "main", () => void this.save().then((saved) => { if (saved) this.close(); })),
-    ];
-    const places = upright ? [[0, 0], [140, 0], [0, 35], [0, 70], [140, 70]] as const : [[0, 0], [0, 35], [0, 70], [0, 175], [0, 210]] as const;
-    presses.forEach((element, index) => at(element, left + places[index]![0], down + places[index]![1], upright ? 120 : 83));
-    this.box = originalWindow("Hệ thống", upright ? { width: 320, height: 420 } : { width: 420, height: 302 }, () => this.close(), at(well, 15, 40, upright ? 290 : 296, 245), ...presses);
+    const right = (words: string, top: number, act: () => void): HTMLButtonElement => press(words, [321, top, 83, 23], "plain", act);
+    const { leave, fights } = this.outside;
+    this.box = originalWindow("Hệ thống", { width: 420, height: 302 }, () => this.close(),
+      at(this.choices, 15, 40, 252.5, 209),
+      right("Đăng nhập", 40, () => leave("signIn")), right("Nhân vật", 75, () => leave("heroes")), right("Thiết lập chat", 110, () => this.chat.show()),
+      hint(right("Tín hiệu", 145, () => this.help()), RESCUE), right("Lưu", 220, () => void this.save()), right("OK", 259, () => void this.save().then((saved) => { if (saved) this.close(); })),
+      press("Chiến đấu", [15, 259, 79, 23], "plain", fights));
     this.box.classList.add("settings");
     this.draw();
     showWindow(this.ui, this.box);
@@ -50,34 +73,51 @@ export class SettingsPanel {
     this.box = undefined;
   }
   private draw(): void {
-    const boxes = CHOICES.map(({ key, words }) => tick(words, this.draft[key]!, () => { this.draft = { ...this.draft, [key]: !this.draft[key] }; this.draw(); }));
+    const { settings } = this.session;
     const focused = [...this.choices.children].indexOf(document.activeElement!);
-    this.choices.replaceChildren(...boxes);
-    boxes[focused]?.focus();
+    const boxes = CHOICES.map(({ key, words, spot, first, tip }) => {
+      const isChosen = isOn(settings[key], first);
+      const element = box(words, spot, isChosen, () => this.change(key, !isChosen));
+      element.dataset.key = key;
+      return tip ? hint(element, tip) : element;
+    });
+    const picture = pictureKept();
+    const pictures = PICTURES.map((kind, index) => {
+      const element = box(PICTURE_WORDS[kind], [10, 147 + index * 20, 52, 22], kind === picture, () => { this.outside.picture(kind); this.draw(); });
+      element.role = "radio";
+      element.ariaChecked = String(kind === picture);
+      element.removeAttribute("aria-pressed");
+      return element;
+    });
+    this.choices.replaceChildren(...boxes, ...pictures, at(make("i", "rule"), 10, 123, 232.5, 2));
+    (this.choices.children[focused] as HTMLElement | undefined)?.focus();
+  }
+  private change(key: string, on: boolean): void {
+    this.changes = { ...this.changes, [key]: on };
+    this.session.tryOptions({ [key]: on });
+    this.draw();
   }
   /** Only what changed is sent. */
   private async save(): Promise<boolean> {
-    const { settings } = this.session;
-    if (!this.most.reportValidity()) return false;
-    const changed = CHOICES.filter(({ key, first }) => isOn(settings[key], first) !== this.draft[key]).map(({ key }) => [key, this.draft[key]!] as const);
-    const most = Number(this.most.value || MOST_PEOPLE);
-    const changes = Object.fromEntries([...changed, ...(most === viewOf(settings).most ? [] : [["maxView", most] as const])]);
+    const { changes } = this;
     if (Object.keys(changes).length === 0) return true;
+    this.changes = {};
     let saved = false;
-    await attempt(this.session, this.tell, this.session.setOptions(changes).then(() => { saved = true; }), "Chưa lưu được thiết lập.");
-    if (saved) this.tell("Đã lưu thiết lập.");
+    await attempt(this.session, this.outside.tell, this.session.setOptions(changes).then(() => { saved = true; }), "Chưa lưu được thiết lập.");
+    if (!saved) this.changes = { ...changes, ...this.changes };
     return saved;
   }
-  private leave(): void {
-    askBox(this.ui, "Đăng nhập", "Bạn sẽ rời khỏi game và cần đăng nhập lại. Về màn hình đăng nhập?", () => location.reload());
-  }
   private help(): void {
-    if (this.waiting) return this.tell("Hãy đợi một chút, bạn sắp được đưa ra.");
-    askBox(this.ui, "Tự cứu", "Dùng khi bị kẹt không đi được trên bản đồ. Sau 20 giây bạn sẽ được đưa đến chỗ đi được. Không dùng được khi đang chiến đấu.", () => {
+    const { tell, place, isFighting } = this.outside;
+    if (this.waiting) return;
+    if (isFighting()) return tell(IN_FIGHT);
+    askBox(this.ui, "Tín hiệu", "Chức năng này sau 20 giây sẽ chuyển bạn đến vị trí có thể di chuyển trên bản đồ, xác nhận tự cứu?", () => {
       this.waiting = true;
-      this.close();
-      this.tell("Sau 20 giây sẽ chuyển bạn đến vị trí có thể di chuyển, vui lòng chờ.");
-      setTimeout(() => void attempt(this.session, this.tell, this.session.freeMe().then(([x, y]) => this.place(x, y)), "Chưa tự cứu được. Hãy thử lại khi không chiến đấu.").then(() => { this.waiting = false; }), HELP_WAIT);
+      waitBox(this.ui, "Sau 20 giây sẽ chuyển bạn đến vị trí có thể di chuyển, vui lòng chờ", HELP_WAIT, () => {
+        this.waiting = false;
+        if (isFighting()) return tell(IN_FIGHT);
+        void attempt(this.session, tell, this.session.freeMe().then(([x, y]) => place(x, y)), IN_FIGHT);
+      });
     });
   }
 }

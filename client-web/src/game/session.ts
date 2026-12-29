@@ -1,5 +1,6 @@
 /** Signs in, picks a line and a character, and turns what the server says about the map into plain events. */
 import { every } from "../clock.ts";
+import { keepAccount, type Account } from "./comeBack.ts";
 import { Channel, type Value } from "../net/channel.ts";
 import { md5 } from "../net/md5.ts";
 import { namesIn } from "./group.ts";
@@ -206,11 +207,18 @@ export class Session {
   private entered: readonly [x: number, y: number] = [0, 0];
   private extraExp = 0;
   /** The number of the channel as players see it, from 1. */
-  private constructor(private readonly line: Channel, readonly heroes: readonly Hero[], public channel: number) {}
+  private constructor(private readonly line: Channel, readonly heroes: readonly Hero[], public channel: number, private readonly account: Account) {}
+  /** The page starts anew and goes straight to the characters of this account. */
+  backToHeroes(): void {
+    keepAccount(this.account);
+    location.reload();
+  }
 
   /** With force the server first ends the other connection of this account, as the second button of the original does. */
-  static async signIn(user: string, pass: string, force = false): Promise<Session> {
-    const proof = md5(pass);
+  static signIn(user: string, pass: string, force = false): Promise<Session> { return Session.signInWith({ user, proof: md5(pass) }, force); }
+  /** The same with the proof instead of the password, for coming back from the game to the choice of characters. */
+  static async signInWith(account: Account, force: boolean): Promise<Session> {
+    const { user, proof } = account;
     const master = new Channel("master/test/", [force ? "F" : "G", user, proof, null, "false", VERSION_PROOF]);
     const list = master.next("onLineList");
     list.catch(() => undefined);
@@ -226,7 +234,7 @@ export class Session {
     heroes.catch(() => undefined);
     await channel.ready;
     const [all] = await heroes;
-    return new Session(channel, heroesOf(all), Number(line.id) + 1);
+    return new Session(channel, heroesOf(all), Number(line.id) + 1, account);
   }
   /** How long a message takes one way, and how far the clock of the server is ahead. */
   async clock(): Promise<{ readonly delay: number; readonly lag: number }> {
@@ -556,6 +564,8 @@ export class Session {
     await this.act("setBp", on);
     this.inFront = on;
   }
+  /** A setting works at once and is only kept by the server later, with setOptions. */
+  tryOptions(changes: Readonly<Record<string, boolean>>): void { this.keepSettings(changes); }
   private keepSettings(changes: Dict): void {
     this.settings = { ...this.settings, ...changes };
     for (const draw of this.settingsChanged) draw();

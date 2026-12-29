@@ -48,7 +48,9 @@ function daily(share: (name: string, from: string) => void): DailyData {
       if (file) share(`deed/${basename(path)}`, file);
       return [description ?? "", file ? basename(path!) : ""] as const;
     });
-    const way = wayOf(row.linktype ?? "", who[0] ?? "", where[0] ?? "");
+    const found = wayOf(row.linktype ?? "", who[0] ?? "", where[0] ?? "");
+    /** The list has names of its own for the people. */
+    const way = found && row.npc && ![TO_WINDOW, TO_FIGHT].includes(row.linktype!) ? { ...found, words: row.npc } : found;
     return { name: row.name!, time: row.time ?? "", line: row.line ?? "", level: count(row.level), info: flat(info), prizes, ...(way ? { way } : {}) };
   });
   const tasks = rowsOf("TBL_DIARY").map((row) => {

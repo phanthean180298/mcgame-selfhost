@@ -1,4 +1,4 @@
-/* Ranking, settings, help and "how to play". Every size is a dot of the original (original.ts). */
+/* Ranking. Every size is a dot of the original (original.ts). */
 .original table { width: 100%; border-collapse: collapse; }
 .original th { position: sticky; top: 0; z-index: 1; height: 20px; padding: 0 6px; background: #0d4a55; box-shadow: inset 0 -1px #3f9aa3; color: #fbca45; font-weight: 400; text-align: left; white-space: nowrap; }
 .original td { height: 22px; padding: 2px 6px; border-bottom: 1px solid #ffffff14; vertical-align: middle; }
@@ -10,71 +10,18 @@
 .original .leaf:hover, .original .leaf[aria-current] { color: #ffb84f; }
 
 .original.rank > .tabs { left: 20px; top: 40px; gap: 1px; }
-.original.rank > .tabs button, .original.play > .tabs button { width: auto; min-width: 46px; padding: 1px 6px 0; }
+.original.rank > .tabs button { width: auto; min-width: 46px; padding: 1px 6px 0; }
 .original.rank > .area { inset: 63px 10px 15px; padding: 8px; }
 .original .area > .scroll { height: 100%; }
 .rank td:first-child, .rank th:first-child { width: 44px; text-align: center; }
 
-.original.settings .well { padding: 12px 12px 8px; }
-.settings .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; }
-.settings .tick:disabled { color: #8fb3b8; cursor: default; }
-.settings .tick:disabled::before { opacity: 0.45; }
-.settings .most { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #ffffff24; color: #fffcad; }
-.original.settings .most input { width: 74px; }
-
-.original.help > .tabs { left: 25px; top: 38px; }
-.original.help > .tabs button { width: 48px; }
-.original.help > .well { display: grid; grid-template: minmax(0, 1fr) / 150px minmax(0, 1fr); gap: 5px; inset: 60px 15px 15px; padding: 8px; }
-.original.help > .well.one { grid-template-columns: minmax(0, 1fr); }
-.help .find { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 5px; }
-.original.help .find input { width: 100%; }
-.help .tree { min-height: 0; }
-.help .tree .leaf { display: block; width: 100%; padding: 3px 4px; }
-.help .tree .under { padding-left: 20px; color: #fff; }
-.help .tree .leaf[aria-current] { background: #f9bd7533; color: #ffdf71; }
-.help .tree .chapter::before { content: "▸ "; }
-.help .tree .chapter[aria-expanded="true"]::before { content: "▾ "; }
-.help .area { min-height: 0; padding: 10px 8px 10px 12px; }
 .original .text { font-weight: 400; line-height: 1.5; overflow-wrap: anywhere; }
 .original .text p { white-space: pre-line; }
 .original .text h3 { margin: 6px 0 3px; color: #ffdf71; font-size: 13px; }
 .original .text h3:first-child { margin-top: 0; }
 .original .text p + p { margin-top: 5px; }
 
-.original.play > .tabs { left: 14px; top: 43px; gap: 1px; }
-.original.play > .tabs button { min-width: 48px; padding: 1px 5px 0; font-size: 10.5px; }
-.original.play > .well { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 180px; gap: 8px; inset: 65px 10px 15px; padding: 10px; }
-.play .well.left { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 5px; min-height: 0; padding: 8px; }
-.play .filter { display: flex; gap: 16px; }
-.play td { font-size: 11px; }
-.play .about { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; padding: 10px; }
-.play .about img { flex: none; width: 160px; height: 120px; object-fit: contain; }
-.play .about img.small { width: 48px; height: 48px; }
-.play .about .text { flex: 1; width: 100%; min-height: 0; }
-
-.play-page { position: absolute; inset: 0 auto auto 0; }
-.original.play.paged > .well { display: none; }
-.original.play:not(.paged) > .play-page { display: none; }
-.play-pets { overflow-y: auto; }
-.play-pets .leaf { display: block; width: 100%; padding: 2px 6px; font-size: 11.5px; }
-.play-pets .leaf[aria-current] { background: #f9bd7533; color: #ffdf71; }
-.original.play .lines { font-size: 10px; line-height: 13px; }
-.play-rule { background: #3f9aa3; }
-.play-words { margin: 0; padding: 4px 6px; font-size: 11.5px; line-height: 1.45; overflow-y: auto; white-space: pre-line; }
-.play-page input { width: 100%; }
-
 @media (max-width: 560px) {
   .original.rank > .tabs { left: 11px; right: 11px; }
   .original.rank > .tabs button { flex: 1 1 auto; min-width: 0; padding: 1px 2px 0; font-size: 9.5px; }
-  .original.play > .tabs button { flex: 1 1 15%; min-width: 0; padding: 1px 2px 0; font-size: 9.5px; }
-  .original.help > .tabs { left: 20px; }
-  .original.help > .well { grid-template: 150px minmax(0, 1fr) / minmax(0, 1fr); }
-  .original.help > .well.one { grid-template-rows: minmax(0, 1fr); }
-  .play-page { transform: translate(0, 60px) scale(0.52); transform-origin: 0 0; width: 650px; }
-  .original.play > .tabs { left: 14px; right: 14px; flex-wrap: wrap; }
-  .original.play > .well { grid-template: minmax(0, 1fr) 215px / minmax(0, 1fr); inset: 90px 10px 15px; padding: 8px; }
-  .play .about { display: grid; grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr); align-items: start; }
-  .play .about img { width: 100px; height: 75px; }
-  .play .about .btn { grid-column: 1 / -1; justify-self: center; }
-  .play .about .text { height: 100%; }
 }

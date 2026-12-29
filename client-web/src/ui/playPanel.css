@@ -1,0 +1,27 @@
+/* "Cách chơi đề nghị". Every size is a dot of the original (original.ts). */
+.play-page { position: absolute; inset: 0 auto auto 0; }
+.play-text { box-sizing: border-box; margin: 0; padding: 2px 3px; border: 1px solid #b7babc; font-size: 12px; line-height: 16px; overflow-y: auto; overflow-wrap: anywhere; white-space: pre-line; }
+.play-words { margin: 0; padding: 0; font-size: 12px; line-height: 16px; overflow-y: auto; overflow-wrap: anywhere; white-space: pre-line; }
+.play-words.middle { position: absolute; inset: 5px 3px 5px 5px; font-weight: 700; text-align: center; }
+.play .area > .play-words { position: absolute; inset: 5px 3px 5px 5px; height: auto; }
+.word-link { display: inline; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: inherit; white-space: inherit; cursor: pointer; }
+.word-link:hover { color: #ffcccc; }
+
+.play-cards { overflow: hidden auto; }
+
+.play-names button, .play-pet { display: block; box-sizing: border-box; width: 100%; border: 0; background: none; font: 400 12px/18px var(--face); text-align: left; white-space: nowrap; cursor: pointer; }
+.play-names button { height: 22px; padding: 0 2px 0 6px; color: #fff; text-shadow: var(--edge-dark); }
+.play-names button:hover, .play-pet:hover { background: #e3bd55; color: #710300; text-shadow: none; }
+.play-names button[aria-current] { background: #fbca45; color: #1deefb; text-shadow: none; }
+.play-pets { box-sizing: border-box; padding: 1px; border: 1px solid #b7babc; overflow: hidden auto; }
+.play-pet { display: flex; align-items: center; gap: 8px; height: 20px; padding: 0 0 0 3px; color: #0066ff; text-shadow: var(--edge-dark); }
+.play-pet img { width: 16px; height: 16px; }
+.play-pet[aria-current] { background: #fbca45; }
+.play-rule { background: #5fd4d4; }
+.play-link { padding: 0; border: 0; background: none; color: #1deefb; font: 700 12px/18px var(--face); text-align: center; white-space: nowrap; cursor: pointer; }
+.play-link:hover { text-decoration: underline; }
+.play-news { border: 0 solid transparent; border-image: url("./original/notice.webp") 76 78 74 76 fill / 38px 39px 37px 38px; }
+
+/* An upright phone: these pages keep the places of the original and are drawn smaller. */
+.play.upright .play-page.large { transform: translate(6px, 60px) scale(0.505); transform-origin: 0 0; width: 650px; }
+.play.upright > .tabs { flex-wrap: wrap; width: 318px; row-gap: 2px; }
