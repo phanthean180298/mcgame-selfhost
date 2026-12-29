@@ -1,12 +1,10 @@
 // Shape cards: the figure changes for everybody on the map and is stored with the character, so it is still there on
-// the next map and after the next login. A timer shows the own figure again when the time is over; after a restart of
-// the server that happens on the next map or login instead. A new card replaces the shape that is left.
+// the next map and after the next login. Showing it, its icon among the buffs and its end are in handlers/buff/shape.go.
+// A new card replaces the shape that is left.
 package item
 
 import (
-	"context"
 	"math/rand"
-	"strconv"
 	"time"
 
 	appitem "mcgame-server/internal/application/item"
@@ -19,10 +17,8 @@ import (
 )
 
 const (
-	noteOwnShape    = "Bạn đang ở hình dáng ban đầu."
-	noteCardIsOver  = "Thẻ này đã hết hạn dùng."
-	shapeEndMargin  = time.Second
-	shapeEndTimeout = 10 * time.Second
+	noteOwnShape   = "Bạn đang ở hình dáng ban đầu."
+	noteCardIsOver = "Thẻ này đã hết hạn dùng."
 )
 
 func (h *Handler) useShapeCard(ctx *rtmp.RPCContext, char *domainchar.Character, card *domainitem.Item) (interface{}, bool) {
@@ -53,14 +49,7 @@ func (h *Handler) useShapeCard(ctx *rtmp.RPCContext, char *domainchar.Character,
 		h.logger.Error("Shape not saved", zap.Int64("character_id", char.ID), zap.Int("template_id", card.TemplateID), zap.Error(err))
 		return rtmp.ErrorToResponse(err), true
 	}
-	h.showFigure(ctx.Context, ctx.Connection, char)
-	if note := char.ShapeNote(now); note != "" {
-		_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", note)
-	}
-	if isShape {
-		characterID := char.ID
-		time.AfterFunc(shape.Length+shapeEndMargin, func() { h.endShape(characterID) })
-	}
+	h.shapes.Show(ctx.Context, ctx.Connection, char)
 	return map[string]interface{}{"success": true, "itemId": card.ID, "effects": []interface{}{}}, true
 }
 
@@ -102,35 +91,6 @@ func (h *Handler) takeShapeCard(ctx *rtmp.RPCContext, characterID int64, card *d
 	}
 	_ = ctx.Connection.SendCallback("onAddCharactorSlot", h.itemDTO(left))
 	return nil
-}
-
-func (h *Handler) endShape(characterID int64) {
-	conn := h.connectionOf(characterID)
-	if conn == nil {
-		return
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), shapeEndTimeout)
-	defer cancel()
-	char, err := h.charService.GetByID(ctx, characterID)
-	if err != nil {
-		h.logger.Warn("Shape end not shown", zap.Int64("character_id", characterID), zap.Error(err))
-		return
-	}
-	if _, changed := char.ActivePMTransformResCode(time.Now()); changed {
-		return
-	}
-	h.showFigure(ctx, conn, char)
-	_ = conn.SendCallback("onSystemMidMsgOrNote", domainchar.ShapeOverNote)
-}
-
-func (h *Handler) showFigure(ctx context.Context, conn *rtmp.Connection, char *domainchar.Character) {
-	figure := h.itemService.ResolveCharacterResCode(ctx, char)
-	if figure <= 0 {
-		return
-	}
-	h.sendAppearanceCallbackToSelfAndScene(&rtmp.RPCContext{
-		Context: ctx, Connection: conn, ConnID: conn.ID, CharacterID: strconv.FormatInt(char.ID, 10),
-	}, "onSetRes", map[string]interface{}{"id": char.ID, "res": figure})
 }
 
 func (h *Handler) allCreatures() []*models.CreatureTemplate {

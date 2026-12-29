@@ -243,15 +243,12 @@ func (h *Handler) applyPMOperationReward(ctx *rtmp.RPCContext, characterID int64
 		if err != nil {
 			return err
 		}
-		expiresAt := pmTransformExpiryAt(time.Now())
-		char.SetPMTransform(resCode, expiresAt, pmTransformReason)
+		char.SetPMTransform(resCode, pmTransformExpiryAt(time.Now()), pmTransformReason)
 		if err := h.characterRepo.Update(ctx.Context, char); err != nil {
 			return err
 		}
 
-		h.sendPMTransformCallbacks(ctx, char, resCode)
-		_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", char.ShapeNote(time.Now()))
-		h.endPMTransformLater(characterID, expiresAt)
+		h.shapes.Show(ctx.Context, ctx.Connection, char)
 		return nil
 	}
 

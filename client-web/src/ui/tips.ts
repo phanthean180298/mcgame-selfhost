@@ -159,7 +159,8 @@ export async function skillTip(id: number, onPet = false): Promise<HTMLElement |
   return box(row[0], lines.map(draw));
 }
 /** An effect that lasts after a fight. What is left of it is told by the caller. */
-export async function stateTip(id: number, left: string): Promise<HTMLElement> {
+export async function stateTip(id: number, left: string, own?: { readonly name: string; readonly words: string }): Promise<HTMLElement> {
+  if (own) return box(own.name, [{ words: own.words, tone: "soft" } as const, { words: left }].map(draw));
   const [row, facts] = await Promise.all([stateRow(id), stateFacts(id)]);
   const lines: readonly Line[] = [...(facts && facts.level > 0 ? [{ words: `Cấp: ${facts.level}` }] : []), ...(facts?.words ? [{ words: facts.words, tone: "soft" } as const] : []), { words: left || "Duy trì: Vĩnh viễn" }];
   return box(row?.[0] ?? `Hiệu ứng ${id}`, lines.map(draw));

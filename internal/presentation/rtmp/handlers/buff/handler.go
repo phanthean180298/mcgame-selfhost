@@ -1,7 +1,7 @@
 // Open-sourced by BaoLT
 
 // Buff RPC handler. Currently exposes delBuffClient (player removes a buff via
-// right click on the LongBuffCanvas).
+// a click on the LongBuffCanvas). The changed figure is one of these icons, see shape.go.
 package buff
 
 import (
@@ -22,14 +22,15 @@ type Handler struct {
 	buffService   *appbuff.Service
 	characterRepo domainchar.Repository
 	itemService   *appitem.Service
+	shapes        *Shapes
 	logger        *zap.Logger
 }
 
-func NewHandler(buffService *appbuff.Service, characterRepo domainchar.Repository, itemService *appitem.Service, logger *zap.Logger) *Handler {
+func NewHandler(buffService *appbuff.Service, characterRepo domainchar.Repository, itemService *appitem.Service, shapes *Shapes, logger *zap.Logger) *Handler {
 	if logger == nil {
 		logger = zap.NewNop()
 	}
-	return &Handler{buffService: buffService, characterRepo: characterRepo, itemService: itemService, logger: logger}
+	return &Handler{buffService: buffService, characterRepo: characterRepo, itemService: itemService, shapes: shapes, logger: logger}
 }
 
 func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
@@ -53,6 +54,10 @@ func (h *Handler) DelBuffClient(ctx *rtmp.RPCContext, args []interface{}) (inter
 	id, ok := parseBuffID(args[0])
 	if !ok || id <= 0 {
 		return nil, pkgerrors.ErrInvalidInput
+	}
+
+	if id == appbuff.ShapeID && h.shapes != nil {
+		return nil, h.shapes.drop(ctx, charID)
 	}
 
 	removed, err := h.buffService.RemoveByClient(ctx.Context, charID, id)

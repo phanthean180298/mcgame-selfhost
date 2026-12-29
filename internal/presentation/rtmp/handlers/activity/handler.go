@@ -44,6 +44,7 @@ import (
 	domainfeature "mcgame-server/internal/domain/statfeature"
 	"mcgame-server/internal/gamedata"
 	"mcgame-server/internal/infrastructure/rtmp"
+	buffhandler "mcgame-server/internal/presentation/rtmp/handlers/buff"
 	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
@@ -124,6 +125,7 @@ type Handler struct {
 	combatService    *appcombat.Service
 	battleService    *appbattle.Service
 	buffService      *appbuff.Service
+	shapes           *buffhandler.Shapes
 	gameData         *gamedata.Manager
 	explorerMedalSvc *appexplorermedal.Service
 	badges           mazeBadges
@@ -178,6 +180,10 @@ func (h *Handler) SetCharacterRepository(repo domainchar.Repository) {
 
 func (h *Handler) SetStatFeatureRepository(repo domainfeature.Repository) {
 	h.statFeatureRepo = repo
+}
+
+func (h *Handler) SetShapes(shapes *buffhandler.Shapes) {
+	h.shapes = shapes
 }
 
 func (h *Handler) SetBuffService(service *appbuff.Service) {

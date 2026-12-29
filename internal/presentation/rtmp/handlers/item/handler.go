@@ -28,6 +28,7 @@ import (
 	"mcgame-server/internal/gamedata"
 	redisstore "mcgame-server/internal/infrastructure/persistence/redis"
 	"mcgame-server/internal/infrastructure/rtmp"
+	buffhandler "mcgame-server/internal/presentation/rtmp/handlers/buff"
 
 	"go.uber.org/zap"
 )
@@ -60,6 +61,7 @@ type Handler struct {
 	questService            *appquest.Service
 	skillService            *appskill.Service
 	buffService             *appbuff.Service
+	shapes                  *buffhandler.Shapes
 	accountRepo             domainauth.AccountRepository
 	settingsRepo            character.InterfaceSettingsRepository
 	sceneManager            *rtmp.SceneManager
@@ -121,6 +123,10 @@ func (h *Handler) SetInterfaceSettingsRepository(repo character.InterfaceSetting
 
 func (h *Handler) SetSkillService(skillService *appskill.Service) {
 	h.skillService = skillService
+}
+
+func (h *Handler) SetShapes(shapes *buffhandler.Shapes) {
+	h.shapes = shapes
 }
 
 func (h *Handler) SetBuffService(buffService *appbuff.Service) {

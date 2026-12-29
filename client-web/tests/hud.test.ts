@@ -27,6 +27,10 @@ test("effects come, change and go", () => {
   expect(leftOf(more.get(4)!, 0)).toBe("còn 1 giờ 30 phút");
   expect(AURA_CHANGES.delBuff!(more, 3).size).toBe(1);
 });
+test("a changed figure brings its own name and words", () => {
+  const all = AURA_CHANGES.upLongBuff!(new Map(), { id: 2_000_000_000, bid: 2730, type: 2, ineffectiveTime: 60_000, name: "Biến hình", desc: "Do dùng Thẻ Bí Đỏ." });
+  expect(all.get(2_000_000_000)).toMatchObject({ until: 60_000, own: { name: "Biến hình", words: "Do dùng Thẻ Bí Đỏ." } });
+});
 test("quick places use the settings of the original", () => {
   expect(quickAt({ st3: 52, sid3: 100 }, 3)).toEqual({ kind: "skill", id: 100 });
   expect(quickAt({ st3: 29, sid3: 0 }, 3)).toBeUndefined();

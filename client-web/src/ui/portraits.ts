@@ -1,6 +1,6 @@
 /** Top left, as in the original: the character with life, mana, rage and experience, below it the fighting pet, then the effects that last. */
 import "./portraits.css";
-import { leftOf } from "../game/auras.ts";
+import { leftOf, type Aura } from "../game/auras.ts";
 import type { Dict } from "../game/battle.ts";
 import { costOf, numberOf } from "../game/hero.ts";
 import { isOn } from "../game/options.ts";
@@ -8,8 +8,8 @@ import { LEAST_LEVEL } from "../game/fairies.ts";
 import { idOf, isFighting, looksOf, nameOf, numbersOf } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
 import { portraitOf } from "../world/look.ts";
-import { attempt } from "./ask.ts";
-import { levels, number, stateRow } from "./data.ts";
+import { askBox, attempt } from "./ask.ts";
+import { levels, number, stateFacts, stateRow } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { hint } from "./hover.ts";
 import { stateTip } from "./tips.ts";
@@ -101,14 +101,19 @@ export function showPortraits(ui: HTMLElement, session: Session, portrait: strin
     gauge(petHp, about, "currentHp", "finalHp");
     gauge(petMp, about, "currentMp", "finalMp");
   };
+  /** As in the original a press on an effect asks whether to take it away; a bad one stays. */
+  const drop = async ({ id, state }: Aura): Promise<void> => {
+    if ((await stateFacts(state))?.good === false) return tell("BUFF xấu không thể bị xóa.");
+    askBox(ui, "", "Xác nhận xóa BUFF này?", () => run(session.dropAura(id), "Chưa xóa được."));
+  };
   let turn = 0;
   const drawAuras = async (): Promise<void> => {
     const now = ++turn;
     const all = await Promise.all([...session.auras.values()].map(async (aura) => ({ aura, row: await stateRow(aura.state) })));
     if (now !== turn) return;
     auras.replaceChildren(...all.map(({ aura, row }) => {
-      const words = `${row?.[0] ?? `Hiệu ứng ${aura.state}`}${leftOf(aura, Date.now()) && `, ${leftOf(aura, Date.now())}`}`;
-      return hint(press("aura", words, () => tell(words), Object.assign(make("img"), { src: row?.[1] ? `/art/icons/${row[1]}` : "", alt: "" })), () => stateTip(aura.state, leftOf(aura, Date.now())));
+      const words = `${aura.own?.name ?? row?.[0] ?? `Hiệu ứng ${aura.state}`}${leftOf(aura, Date.now()) && `, ${leftOf(aura, Date.now())}`}`;
+      return hint(press("aura", words, () => void drop(aura), Object.assign(make("img"), { src: row?.[1] ? `/art/icons/${row[1]}` : "", alt: "" })), () => stateTip(aura.state, leftOf(aura, Date.now()), aura.own));
     }));
   };
   const auraLater = (): void => void drawAuras().catch((error: unknown) => console.warn(wordsOf(error)));

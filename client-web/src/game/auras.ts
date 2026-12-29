@@ -1,14 +1,15 @@
-/** Effects that last after a fight: food, experience books, blessings. */
+/** Effects that last after a fight: food, experience books, blessings, and a changed figure, which brings its own name and words. */
 import type { Value } from "../net/channel.ts";
 import { dict, listOf } from "./battle.ts";
 
 const [BY_FIGHTS, BY_TIME] = [1, 2];
-export interface Aura { readonly id: number; readonly state: number; readonly fights?: number; readonly until?: number }
+export interface Aura { readonly id: number; readonly state: number; readonly fights?: number; readonly until?: number; readonly own?: { readonly name: string; readonly words: string } }
 export type Auras = ReadonlyMap<number, Aura>;
 const auraOf = (value: Value): Aura => {
   const about = dict(value);
   const kind = Number(about.type);
-  return { id: Number(about.id), state: Number(about.bid), ...(kind === BY_FIGHTS ? { fights: Number(about.battleLeft ?? 0) } : {}), ...(kind === BY_TIME ? { until: Number(about.ineffectiveTime ?? 0) } : {}) };
+  return { id: Number(about.id), state: Number(about.bid), ...(kind === BY_FIGHTS ? { fights: Number(about.battleLeft ?? 0) } : {}), ...(kind === BY_TIME ? { until: Number(about.ineffectiveTime ?? 0) } : {}),
+    ...(about.name ? { own: { name: String(about.name), words: String(about.desc ?? "") } } : {}) };
 };
 export const AURA_CHANGES: Readonly<Record<string, (all: Auras, value: Value | undefined) => Auras>> = {
   initLongBuff: (_, all) => new Map(listOf(all).map(auraOf).map((one) => [one.id, one])),

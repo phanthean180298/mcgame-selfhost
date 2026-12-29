@@ -33,6 +33,7 @@ import (
 	"mcgame-server/internal/infrastructure/config/store"
 	redisstore "mcgame-server/internal/infrastructure/persistence/redis"
 	"mcgame-server/internal/infrastructure/rtmp"
+	buffhandler "mcgame-server/internal/presentation/rtmp/handlers/buff"
 
 	"go.uber.org/zap"
 )
@@ -115,6 +116,7 @@ type Handler struct {
 	achievementState    AchievementSnapshotProvider
 	premiumService      *appactivity.PremiumService
 	buffService         *appbuff.Service
+	shapes              *buffhandler.Shapes
 	configStore         *store.Store
 	playTime            PlayTime
 	accountRepo         domainauth.AccountRepository
@@ -210,6 +212,10 @@ func (h *Handler) SetAchievementSnapshotProvider(provider AchievementSnapshotPro
 
 func (h *Handler) SetPremiumService(service *appactivity.PremiumService) {
 	h.premiumService = service
+}
+
+func (h *Handler) SetShapes(shapes *buffhandler.Shapes) {
+	h.shapes = shapes
 }
 
 func (h *Handler) SetBuffService(service *appbuff.Service) {

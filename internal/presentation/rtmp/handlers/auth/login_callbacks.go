@@ -6,6 +6,9 @@
 package auth
 
 import (
+	"time"
+
+	appbuff "mcgame-server/internal/application/buff"
 	"mcgame-server/internal/domain/character"
 	"mcgame-server/internal/infrastructure/rtmp"
 
@@ -83,7 +86,7 @@ func (h *Handler) sendInitLongBuffCallback(ctx *rtmp.RPCContext, char *character
 			zap.Error(err))
 		return
 	}
-	payload := h.buffService.BuildInitLongBuffPayload(buffs)
+	payload := appbuff.WithShape(h.buffService.BuildInitLongBuffPayload(buffs), char, time.Now())
 	if err := ctx.Connection.SendCallback("initLongBuff", payload); err != nil {
 		h.logger.Warn("Failed to send initLongBuff",
 			zap.Uint32("conn_id", ctx.ConnID),

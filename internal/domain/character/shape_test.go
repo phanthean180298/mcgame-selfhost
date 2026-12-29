@@ -36,3 +36,17 @@ func TestShapeNote_TellsReasonAndEnd(t *testing.T) {
 		t.Fatalf("own figure told %q", note)
 	}
 }
+
+func TestEndShape_TellsTheEndOnce(t *testing.T) {
+	now := time.Date(2026, 12, 29, 10, 0, 0, 0, time.UTC)
+	char := &Character{}
+	char.SetPMTransform(7, now.Add(time.Hour), "x")
+	for i, step := range []struct {
+		at   time.Time
+		want bool
+	}{{now, false}, {now.Add(time.Hour), true}, {now.Add(time.Hour), false}} {
+		if got := char.EndShape(step.at); got != step.want {
+			t.Fatalf("step %d: %v", i, got)
+		}
+	}
+}
