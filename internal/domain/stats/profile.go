@@ -7,7 +7,8 @@
 // Dodge follows the wiki of the Vietnamese players (vuaphapthuat.fandom.com, page "Công thức trong game"): the square root of
 // 1 + agility x its talent / 1000, less 1, without growth. The prop_dodge of the data (0 to 150) and the buffs of a few points
 // are of that size. Before, 0.11 for each point gave the boss Mehdi 825 on top of his 150. The same page has a curve for hit
-// too, with strength in it and 90 at the start, but not how strength counts, so hit keeps its straight line of our own.
+// too, with strength in it and 90 at the start (the page itself refused us, HTTP 402: all of this is from search excerpts, and
+// leaving growth out is our reading), but not how strength counts, so hit keeps its straight line of our own.
 
 package stats
 
