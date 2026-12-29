@@ -385,7 +385,7 @@ export class Session {
     this.loadQuests().catch((error: unknown) => console.warn("The quests could not be read.", error));
   }
 
-  private note(line: Said | undefined): void { if (line) this.hear(line); }
+  note(line: Said | undefined): void { if (line) this.hear(line); }
   private hear(line: Said): void {
     this.said = keep(this.said, line);
     for (const draw of this.chatChanged) draw();

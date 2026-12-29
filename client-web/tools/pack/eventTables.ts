@@ -3,6 +3,7 @@ import { packCourse } from "./courseTable.ts";
 import { packDecorations } from "./decoTable.ts";
 import { packWardrobe } from "./wardrobeTable.ts";
 import { packFair } from "./fairTable.ts";
+import { packGuildLand } from "./guildTable.ts";
 import { packSmallGames } from "./smallGamesTable.ts";
 import { packTrueSoul } from "./trueSoulTable.ts";
 import { packPointShops } from "./pointShops.ts";
@@ -134,4 +135,5 @@ export function packEventTables(save: Save, share: Share): void {
   packHearts(save, share);
   packObsidian(save);
   packCrystals(save, share);
+  packGuildLand(save, share);
 }

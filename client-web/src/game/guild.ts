@@ -58,8 +58,23 @@ export function donationProblem(silver: number, gold: number, has: { readonly si
   return has.silver < silver ? "Bạc của bạn không đủ" : undefined;
 }
 
+/** What a guild takes besides money: materials of the trades, of which the good ones count for more, and its own special material. */
+const [PLAIN, RARE] = [new Set([16, 7, 18, 22, 25, 27]), new Set([24, 21, 23, 26, 28])];
+const SPECIAL = 2039;
+const LEAST_COLOR = 2;
+const SHARE = 8;
+export interface MaterialGift { readonly points: number; readonly name: string; readonly count: number }
+export function materialGift(template: number, color: number, count: number): MaterialGift | string {
+  if (template === SPECIAL) return { points: count * 100, name: "Vật liệu bang hội đặc biệt", count };
+  if (!PLAIN.has(template) && !RARE.has(template)) return "Chỉ có thể quyên góp nguyên liệu và vật liệu bang hội đặc biệt";
+  if (color < LEAST_COLOR) return "Không thể quyên góp nguyên liệu cấp 3 trở xuống";
+  const worth = count * color ** 5;
+  const isRare = RARE.has(template);
+  return { points: Math.floor((worth * (isRare ? 100 : 50)) / SHARE), name: isRare ? "Vật liệu bang hội hiếm" : "Nguyên liệu thường bang hội", count: Math.floor(worth / SHARE) };
+}
+
 /** News after which the guild looks different. */
-const NEWS = ["onAddGuildMember", "onDelGuildMember", "onConfirmGuildApply", "onUpdateGuildMember", "onUpdateGuildRank", "onDemise", "onGuildPropertyRefresh", "onUpdateGuildNumProp", "updateGuildInfo", "onDelGuild", "onChangeGuildName"];
+const NEWS = ["onAddGuildMember", "onDelGuildMember", "onConfirmGuildApply", "onUpdateGuildMember", "onUpdateGuildRank", "onDemise", "onGuildPropertyRefresh", "onUpdateGuildNumProp", "updateGuildInfo", "onDelGuild", "onChangeGuildName", "onConstructionSuccess", "onGuildSkillDeveloped"];
 export interface GuildEvents { tell(words: string): void; ask(title: string, words: string, done: () => void, no?: () => void): void }
 
 export class Guilds {
@@ -106,6 +121,8 @@ export class Guilds {
   notice(words: string): void { if (this.mine) this.act("updateGuildNotice", [this.mine.id, words]); }
   rename(name: string): void { this.act("changeGuildName", name); }
   donate(silver: number, gold: number): void { this.act("contribMoney", { s: silver, g: gold }); }
+  /** The server takes materials only while the owner of the game lets it. */
+  donateThing(thing: number, count: number): void { this.session.sendOnly("contribMaterial", { num: count, slotId: thing }); }
   saveRanks(ranks: readonly Rank[]): void {
     this.act("updateGuildRank", Object.fromEntries(ranks.flatMap(({ rank, name, rights }) => [[`name${rank}`, name], ...RIGHTS.map(([right]) => [`${right}${rank}`, Number(rights.has(right))])])), "Đã lưu quyền hạn.");
   }

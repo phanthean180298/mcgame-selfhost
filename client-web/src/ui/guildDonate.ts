@@ -1,11 +1,14 @@
-/** "Quyên góp bang", the window of the original: silver and gold for the guild. The page for materials stands there too, but the server takes none. */
-import { donation, donationProblem, type Guilds } from "../game/guild.ts";
+/** "Quyên góp bang", the window of the original: silver, gold and materials for the guild. Whether materials are taken is a setting of the server, which says so itself. */
+import { donation, donationProblem, materialGift, type Guilds } from "../game/guild.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
 import { askBox, showBox } from "./ask.ts";
-import { make } from "./dom.ts";
-import { line, press, tabsAt, type Spot } from "./exact.ts";
+import { takesDrops } from "./carry.ts";
+import { make, wordsOf } from "./dom.ts";
+import { line, press, rule, shown, tabsAt, type Spot } from "./exact.ts";
 import { slot } from "./frame.ts";
+import { see, type Seen } from "./itemView.ts";
+import { askNumber } from "./numberBox.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { tabRow } from "./tables.ts";
 
@@ -55,12 +58,38 @@ export class GuildDonate {
     if (problem) return showBox(this.ui, "Quyên góp bang", problem);
     askBox(this.ui, "Quyên góp bang", "Xác nhận quyên góp?", () => { this.guilds.donate(silver, gold); clear(); }, clear, ["OK", "Không"]);
   }
+  /** A material comes from the bag, and a small box asks how many. */
   private materials(): readonly HTMLElement[] {
-    const give = press("Quyên góp", [143, 268, 45, 23], "plain", () => undefined);
-    const count = at(Object.assign(make("input"), { type: "text", disabled: true, ariaLabel: "Số lượng" }), 175, 180, 61, 19);
-    give.disabled = true;
-    return [this.help(MATERIAL), at(slot(undefined), 133, 173, 34, 34), count, line("Số", [237, 180, 40, 20]),
-      line("Bạn sẽ nhận được 0 điểm quyên góp", [35, 222, 330, 20], { align: "center" }), line("Bang hội sẽ nhận được Vật liệu số lượng 0", [35, 241, 330, 20], { align: "center" }),
-      give, press("Hủy", [213, 268, 45, 23], "plain", () => this.close())];
+    const place = at(make("div"), 133, 173, 34, 34);
+    const count = shown([175, 180, 61, 19]);
+    const [points, goods] = [line("", [35, 222, 330, 20], { align: "center" }), line("", [35, 241, 330, 20], { align: "center" })];
+    let [thing, wanted] = [undefined as Seen | undefined, 0];
+    const show = (): void => {
+      const gift = thing && materialGift(thing.thing.template, thing.thing.color, wanted);
+      const { points: gained, name, count: got } = gift && typeof gift !== "string" ? gift : { points: 0, name: "Vật liệu", count: 0 };
+      count.textContent = wanted > 0 ? String(wanted) : "";
+      points.textContent = `Bạn sẽ nhận được ${gained} điểm quyên góp`;
+      goods.textContent = `Bang hội sẽ nhận được ${name} số lượng ${got}`;
+      const element = slot(thing?.item, thing ? clear : undefined);
+      if (!thing) { element.disabled = false; element.tabIndex = -1; }
+      takesDrops(element, take);
+      place.replaceChildren(element);
+    };
+    const clear = (): void => { [thing, wanted] = [undefined, 0]; show(); };
+    const ask = (seen: Seen): void => { if (this.box) askNumber(this.box, seen.item, { buy: (number) => { [thing, wanted] = [seen, Math.min(number, seen.thing.count)]; show(); } }); };
+    const take = (sid: number): void => {
+      const own = [...this.session.things.values()].find((one) => one.place === sid);
+      if (!own) return;
+      const problem = materialGift(own.template, own.color, 1);
+      if (typeof problem === "string") return showBox(this.ui, "Quyên góp bang", problem);
+      see(own).then(ask).catch((error: unknown) => showBox(this.ui, "Quyên góp bang", wordsOf(error)));
+    };
+    show();
+    return [this.help(MATERIAL), place, count, press("Số", [237, 180, 30, 20], "plain", () => { if (thing) ask(thing); }), points, rule(25, 222, 350), goods, rule(25, 240.5, 350),
+      press("Quyên góp", [143, 268, 45, 23], "plain", () => {
+        const [given, number] = [thing, wanted];
+        if (!given || number <= 0) return showBox(this.ui, "Quyên góp bang", "Vui lòng kiểm tra vật liệu và số lượng");
+        askBox(this.ui, "Quyên góp bang", "Xác nhận quyên góp?", () => { this.guilds.donateThing(given.thing.id, number); clear(); }, clear, ["OK", "Không"]);
+      }), press("Hủy", [213, 268, 45, 23], "plain", () => this.close())];
   }
 }

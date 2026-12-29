@@ -1,0 +1,15 @@
+/* The land of a guild: where buildings are started, raised and given up, the skills of the academy and the store. The places are in the code, in dots of the original (original.ts). */
+.original .land-kinds { display: grid; grid-template-columns: repeat(auto-fill, 117px); grid-auto-rows: 85px; align-content: start; gap: 5px; margin: 0; padding: 0; overflow-y: auto; }
+.original .land-kind { --d: 1px; position: relative; display: grid; place-items: center; width: 117px; height: 85px; padding: 0; background: none; cursor: pointer; }
+.land-kind img { max-width: 116px; max-height: 86px; }
+.land-kind:hover { filter: brightness(1.15); }
+.land-kind[aria-pressed="true"] { filter: drop-shadow(0 0 3px #ffe600) drop-shadow(0 0 2px #ffe600); }
+.original .land-words { overflow-y: auto; margin: 0; line-height: 16px; white-space: pre-line; }
+.original .land-ask { margin: 0; line-height: 16px; text-align: center; white-space: normal; }
+.land-needs { display: grid; align-content: start; gap: 16px; margin: 0; padding: 0; list-style: none; line-height: 16px; overflow-y: auto; }
+.land-needs .lacking, .skill-needs .short { color: #f00; }
+.land-info { position: absolute; z-index: 40; box-sizing: border-box; width: 190px; min-height: 182px; padding: 5px; border: 1px solid var(--box-rim, #a5cff9); background: rgb(1 1 1 / 0.8); color: #fff; font: 400 12px/18px var(--face); }
+.land-info header { display: grid; grid-template-columns: 32px 1fr; gap: 8px; min-height: 57px; padding: 5px 20px 0 5px; }
+.land-info img { width: 32px; height: 32px; object-fit: contain; }
+.land-info h2, .land-info p { margin: 0; font: inherit; }
+.land-info .close { position: absolute; right: 4px; top: 4px; width: 15px; height: 15px; padding: 0; border: 0; background: url("./original/close.webp") center / 100% 100% no-repeat; cursor: pointer; }

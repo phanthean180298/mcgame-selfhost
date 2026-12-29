@@ -80,6 +80,10 @@ import { BLACK, FRIEND, Friends } from "./game/friends.ts";
 import { PrivateChats } from "./game/privateChat.ts";
 import { PrivateChatWindows } from "./ui/privateChat.ts";
 import { Guilds } from "./game/guild.ts";
+import { GuildLand } from "./game/guildLand.ts";
+import { landData } from "./ui/data.ts";
+import { wordsOf } from "./ui/dom.ts";
+import { showGuildLand } from "./ui/guildBuildWindows.ts";
 import { AutoAnswers } from "./game/autoAnswer.ts";
 import { takeAccount } from "./game/comeBack.ts";
 import { Session } from "./game/session.ts";
@@ -146,6 +150,7 @@ async function play(signing: Promise<Session>): Promise<void> {
     const [deeds, diary] = [new Deeds(session), new Diary(session)];
     const product = showGathering(session, scene, ui, tell, bag);
     scene.mayWalk = () => !product.isOpen && fight.standing();
+    const land = new GuildLand(session, { show: (one) => scene.build(one), hide: (id) => scene.leave(id), dress: (id, look) => scene.dress(id, look), has: (id) => scene.aboutOf(id) !== undefined, say: (words) => session.note({ room: "system", who: "", words }) }, landData, (error) => tell(wordsOf(error)));
     await session.enter(hero, scene, fight, talk);
     fight.standing();
     const map = new MapPanel(scene, ui, tell);
@@ -174,6 +179,7 @@ async function play(signing: Promise<Session>): Promise<void> {
     const people = new Friends(session, { tell, ask: (...question) => askBox(ui, ...question) });
     const privates = new PrivateChatWindows(new PrivateChats(session, (name) => people.relations.some((one) => one.kind === BLACK && one.name === name), tell, answers), session, ui);
     const guild = new GuildPanel(guilds, session, meeting, ui, tell);
+    showGuildLand(land, guilds, session, ui, host, tell);
     const friends = new FriendsPanel(people, session, { ...meeting, map: () => scene.mapId, mapName: () => scene.mapName, spot: () => scene.spot, walk: (x, y) => void travel({ map: scene.mapId, at: [x * 10, y * 10] }), join: (leader) => party.askIn(leader), marry: () => marriage.toggle(), log: () => privates.toggleLog() }, ui, tell);
     const befriend = (name: string): void => people.add(name, FRIEND);
     const other = new PersonWindow(session, ui, { befriend, toGuild: (id) => guilds.invite(id), whisper: (name) => whisper(name), group: (id) => party.invite(id), hasGuild: () => Number(session.self.guildId ?? 0) > 0 }, tell);

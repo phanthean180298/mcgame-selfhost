@@ -25,6 +25,10 @@ export const isDrawn = ({ frames }: Pick<Sheet, "frames">, [first, count]: reado
 /** The original writes every name in yellow, 10 dots under the feet. */
 const NAME_DOWN = 10;
 const NAME_COLOR = "#ffff00";
+/** The name of a building is a pale green. */
+const STILL_COLOR = "#ccffcc";
+/** Lower than anybody who walks. */
+const ON_THE_GROUND = -100_000;
 /** The words under a figure as in the original: small, with a thin dark edge (RoundedText). */
 const NAME_STYLE = { fontFamily: FACE, fontSize: 12, stroke: { color: "#000000", width: 2, alpha: 0.6, join: "round" } } as const;
 /** How long an action lasts when its pictures are missing or late. */
@@ -93,10 +97,11 @@ export class Actor extends Container {
     super();
     this.dir = about.dir;
     this.position.set(about.x, about.y);
-    this.tag = new Text({ text: about.name, style: { ...NAME_STYLE, fill: NAME_COLOR }, resolution: 2 });
+    this.tag = new Text({ text: about.name, style: { ...NAME_STYLE, fill: about.still ? STILL_COLOR : NAME_COLOR }, resolution: 2 });
     this.tag.anchor.set(0.5, 0);
     this.tag.y = NAME_DOWN;
-    this.addChild(new Graphics().ellipse(0, 0, 24, 9).fill({ color: "#000000", alpha: 0.28 }), this.figure, this.tag);
+    if (!about.still) this.addChild(new Graphics().ellipse(0, 0, 24, 9).fill({ color: "#000000", alpha: 0.28 }));
+    this.addChild(this.figure, this.tag);
     this.under.zIndex = Depth.animal;
     this.figure.addChild(this.under, this.body, ...Object.values(this.attire).map(({ view }) => view));
     this.decorations = new Decorations(this.figure);
@@ -315,7 +320,7 @@ export class Actor extends Container {
     this.clock += seconds;
     if (this.onPlayed && !this.sheet && this.clock > NO_PICTURE_WAIT) this.stopPlaying();
     if (this.route.length > 0) this.step(seconds * this.speed);
-    this.zIndex = this.y;
+    this.zIndex = this.about.still === "ground" ? ON_THE_GROUND + this.y : this.y;
     this.rise(seconds);
     this.steps += seconds;
     this.decorations.draw(this.steps, this.mounted !== undefined && !this.isAloft);

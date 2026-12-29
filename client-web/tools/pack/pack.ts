@@ -59,6 +59,8 @@ const REDRAWN_BY_THE_ORIGINAL = ["001238", "001239", "001240", "001241", "001242
 const PEOPLE = new Set([...PLAYERS, "2050070100000", ...REDRAWN_BY_THE_ORIGINAL]);
 /** Figures of shape cards that no table names: lollipop, tablets, phones and students. The server has the same numbers in shape_cards.go. */
 const SHAPES = ["001000", "200046", "200047", "200048", "200049", "200042", "200043"].map((number) => `2060100${number}`);
+/** Buildings on the land of a guild, and the builder at work. */
+const BUILDINGS = [...new Set(rowsOf("TBL_BUILDING").map(({ resCode }) => resCode!)), "2060090000101"];
 const save = (name: string, data: string | Buffer): void => {
   mkdirSync(dirname(join(OUT, name)), { recursive: true });
   writeFileSync(join(OUT, name), data);
@@ -465,6 +467,7 @@ export async function pack(args: readonly string[]): Promise<void> {
     ...PLAYERS,
     ...EFFECT_CODES,
     ...SHAPES,
+    ...BUILDINGS,
     ...fieldLooks(),
     ...CROPS,
     ...costumes(),

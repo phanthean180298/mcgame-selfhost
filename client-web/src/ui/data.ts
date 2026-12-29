@@ -11,6 +11,7 @@ import type { StoneData } from "../game/petStones.ts";
 import type { ExplorerData } from "../game/explorer.ts";
 import type { GameRules } from "../game/gems.ts";
 import type { CourseData } from "../game/course.ts";
+import type { LandData } from "../game/guildLand.ts";
 import type { NineBossData } from "../game/nineBoss.ts";
 import type { FairData } from "../game/fair.ts";
 import type { SmallGamesData } from "../game/smallGames.ts";
@@ -182,6 +183,8 @@ export const dailyData = async (): Promise<DailyData> => (await read("daily")) a
 export const titleTable = async (): Promise<Titles> => (await read("titles")) as Titles;
 export const vipData = async (): Promise<VipData> => (await read("vip")) as VipData;
 export const plays = async (): Promise<Plays> => (await read("plays")) as Plays;
+/** Buildings, builders and skills of the land of a guild. */
+export const landData = async (): Promise<LandData> => (await read("guildLand")) as LandData;
 export const guides = async (): Promise<Guides> => (await read("guides")) as Guides;
 
 export { number };

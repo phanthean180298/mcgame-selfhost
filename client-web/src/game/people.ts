@@ -19,6 +19,8 @@ export interface Someone {
   readonly gear?: Gear;
   readonly shown?: readonly Shown[];
   readonly flies?: boolean;
+  /** A building or a place for one: nobody speaks to it, and it throws no shadow. The place lies on the ground under the people. */
+  readonly still?: "house" | "ground";
 }
 
 /** Costumes and changed figures keep their own colours: only the figures of the classes are dyed. */

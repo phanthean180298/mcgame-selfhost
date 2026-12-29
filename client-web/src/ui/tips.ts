@@ -169,6 +169,8 @@ export async function skillTip(id: number, onPet = false): Promise<HTMLElement |
   const lines = skillLines(facts, [row[2], row[4], row[5]], names, about && state && { ...about, name: state[0] }, onPet ? undefined : reader?.());
   return box(row[0], lines.map(draw));
 }
+/** A name with lines below it, for things that have no table of their own. */
+export const linesTip = (name: string, lines: readonly Line[]): HTMLElement => box(name, lines.map(draw));
 /** An effect that lasts after a fight. What is left of it is told by the caller. */
 export async function stateTip(id: number, left: string, own?: { readonly name: string; readonly words: string }): Promise<HTMLElement> {
   if (own) return box(own.name, [{ words: own.words, tone: "soft" } as const, { words: left }].map(draw));

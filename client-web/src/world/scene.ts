@@ -247,6 +247,8 @@ export class Scene implements MapEvents {
     if (goOn) this.goOn();
     else this.goal = undefined;
   }
+  /** A building of the guild. What stood on its place goes. */
+  build(one: Someone): void { this.leave(one.id); this.add(one); }
   leave(id: string): void {
     this.actors.get(id)?.destroy({ children: true });
     this.actors.delete(id);
@@ -445,7 +447,7 @@ export class Scene implements MapEvents {
     const box = this.app.canvas.getBoundingClientRect();
     const [x, y] = [event.clientX - box.left, event.clientY - box.top];
     const spot = this.world.toLocal({ x, y });
-    const [, one] = [...this.actors].filter(([, actor]) => actor !== me && actor.visible && actor.covers(spot.x, spot.y)).sort(([, one], [, two]) => two.y - one.y)[0] ?? [];
+    const [, one] = [...this.actors].filter(([, actor]) => actor !== me && actor.visible && !actor.about.still && actor.covers(spot.x, spot.y)).sort(([, one], [, two]) => two.y - one.y)[0] ?? [];
     this.onHover(one?.about, event.clientX, event.clientY);
     this.light(one, one !== undefined || this.gates.some(({ view }) => view.getBounds().containsPoint(x, y)));
   }
@@ -491,7 +493,7 @@ export class Scene implements MapEvents {
     return id !== undefined;
   }
   private personAt(x: number, y: number): string | undefined {
-    return [...this.actors].filter(([key, actor]) => actor !== this.me && !/^(npc|boss|pet)/.test(key) && actor.visible && actor.covers(x, y)).sort(([, one], [, two]) => two.y - one.y)[0]?.[0];
+    return [...this.actors].filter(([key, actor]) => actor !== this.me && !/^(npc|boss|pet|site)/.test(key) && actor.visible && actor.covers(x, y)).sort(([, one], [, two]) => two.y - one.y)[0]?.[0];
   }
   /** Starts a walk. At its end the gate is used or the NPC spoken to. */
   private head(to: Point, gate: Pick<Thing, "id" | "name"> | undefined, someone: string | undefined): void {
@@ -537,7 +539,7 @@ export class Scene implements MapEvents {
   private sortOut(me: Actor): void {
     this.sinceSort = 0;
     const view = viewOf(this.session?.settings ?? {});
-    const others = [...this.actors].filter(([id, actor]) => actor !== me && !/^(npc|boss|pet)/.test(id));
+    const others = [...this.actors].filter(([id, actor]) => actor !== me && !/^(npc|boss|pet|site)/.test(id));
     const shown = shownOf(others.map(([id, { x, y }]) => [id, Math.hypot(x - me.x, y - me.y)] as const), view);
     for (const [id, actor] of others) [actor.visible, actor.named] = [shown.has(id), !view.hidesNames];
     const shines = !isOn(this.session?.settings.he);

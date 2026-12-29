@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { donation, donationProblem, Guilds, nameProblem, sought, type Guild } from "../src/game/guild.ts";
+import { donation, donationProblem, Guilds, materialGift, nameProblem, sought, type Guild } from "../src/game/guild.ts";
 import type { Session } from "../src/game/session.ts";
 import type { Value } from "../src/net/channel.ts";
 
@@ -59,5 +59,17 @@ describe("the guild", () => {
     expect(donation(0, 1)).toEqual({ points: 250, money: 2000 });
     expect([donationProblem(1500, 0, { silver: 9000, gold: 0 }), donationProblem(1000, 2, { silver: 9000, gold: 1 }), donationProblem(9000, 0, { silver: 1000, gold: 0 })].map(Boolean)).toEqual([true, true, true]);
     expect(donationProblem(1000, 1, { silver: 1000, gold: 1 })).toBeUndefined();
+  });
+});
+
+describe("materials for a guild", () => {
+  it("counts good materials for more, as the original", () => {
+    expect(materialGift(16, 2, 10)).toEqual({ points: 2000, name: "Nguyên liệu thường bang hội", count: 40 });
+    expect(materialGift(24, 3, 1)).toEqual({ points: 3037, name: "Vật liệu bang hội hiếm", count: 30 });
+    expect(materialGift(2039, 0, 4)).toEqual({ points: 400, name: "Vật liệu bang hội đặc biệt", count: 4 });
+  });
+  it("refuses other things and poor materials", () => {
+    expect(materialGift(5, 4, 1)).toMatch(/^Chỉ có thể/);
+    expect(materialGift(16, 1, 1)).toMatch(/^Không thể/);
   });
 });

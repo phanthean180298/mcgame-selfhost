@@ -96,7 +96,7 @@ export class GuildPanel {
         "Tên bang": mine.name, "Bang chủ hiện tại": mine.leader, "Tiền bang hội": mine.money, "Số ô kho": mine.pages, "Chức vụ": guilds.rankName(me.rank), "Số bang hội": mine.id,
         "Cấp độ bang": mine.level, "Số người trong bang": mine.people, "Kinh nghiệm bang": mine.exp, "Giới hạn thành viên": mine.most, "Điểm cống hiến": me.given, "Điểm quyên góp": me.donated,
       }),
-      this.notice(`Thông báo: \n${mine.notice}`), change, press("Quyên góp", [203, 295, 53, 23], "plain", () => this.donate.open(), 11),
+      this.notice(`Thông báo: \n${mine.notice}`), change, 
       guilds.leads ? press("Giải tán", place, "plain", () => this.askEnd("Giải tán", () => guilds.disband())) : press("Rời khỏi", place, "plain", () => this.askEnd("Rời khỏi", () => guilds.leave())),
     ];
   }
