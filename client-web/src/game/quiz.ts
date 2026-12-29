@@ -16,7 +16,7 @@ const REFUSALS: Readonly<Record<number, string>> = { 2: "Chưa đến thời gia
 const NOTES = 5;
 
 export interface Rival { readonly id: number; readonly name: string; readonly points: number }
-export interface Asked { readonly number: number; readonly id: number; readonly at: number; readonly picked?: Letter; readonly result?: boolean; readonly gone: readonly Letter[] }
+export interface Asked { readonly number: number; readonly id: number; readonly at: number; readonly picked?: Letter; readonly result?: boolean; /** The player was told whether the answer was right. */ readonly told?: boolean; readonly gone: readonly Letter[] }
 export interface QuizState {
   readonly joined: boolean;
   readonly isOver: boolean;
@@ -43,7 +43,9 @@ export const noted = (state: QuizState, words: string): QuizState => ({ ...state
 export function joinedWith(value: Value, now: number): QuizState {
   const { rtime, wtime, qnum, sec, apply } = dict(value);
   const state: QuizState = { ...FRESH, joined: true, start: now + Number(sec ?? 0) * SECOND, read: Number(rtime) || READ_TIME, write: Number(wtime) || WRITE_TIME, questions: Number(qnum) || QUESTIONS };
-  return noted(state, apply === true ? "Đã báo danh" : "Ghi danh thành công, vui lòng chờ ra đề");
+  if (apply === true) return noted(state, "Đã báo danh");
+  const news = noted(state, "Ghi danh thành công, vui lòng chờ ra đề");
+  return Number(sec ?? 0) > 0 ? noted(news, `Còn ${Number(sec)} giây nữa sẽ bắt đầu câu hỏi, đang chờ người chơi khác…`) : news;
 }
 export function askedWith(state: QuizState, value: Value | undefined, now: number): QuizState {
   const { qnum, qid } = dict(value);
@@ -55,8 +57,9 @@ export function rankedWith(state: QuizState, value: Value | undefined): QuizStat
   const { order, pnt } = dict(self);
   const rivals = listOf(rank).map(dict).map(({ cid, cName, pnt: points }) => ({ id: Number(cid), name: String(cName), points: Number(points) }));
   const news = { ...state, rivals, points: Number(pnt ?? 0), place: order === undefined ? 0 : Number(order) + 1 };
-  const result = state.asked?.result;
-  return result === undefined ? news : noted(news, result ? "Chúc mừng bạn trả lời đúng" : "Tiếc quá, trả lời sai rồi");
+  const { asked } = state;
+  if (asked?.result === undefined || asked.told) return news;
+  return noted({ ...news, asked: { ...asked, told: true } }, asked.result ? "Chúc mừng bạn trả lời đúng" : "Tiếc quá, trả lời sai rồi");
 }
 const letterOf = (value: Value | undefined): Letter | undefined => LETTERS.find((letter) => letter === String(value));
 
@@ -122,6 +125,6 @@ export class Quiz {
     const { f, num } = await this.session.ask("useXYX");
     if (f !== true) return this.note("Chưa dùng được lúc này.");
     this.spent("star", num);
-    this.note("Sử dụng Sao May Mắn thành công, trả lời đúng câu này sẽ nhận điểm gấp đôi");
+    this.note("Sử dụng Sao May Mắn thành công, lần trả lời này nếu trả lời chính xác thì sẽ nhận được điểm thưởng gấp đôi");
   }
 }

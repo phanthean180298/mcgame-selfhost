@@ -10,7 +10,7 @@ const byPlace = (one: Row, two: Row): number => Number(one.position) - Number(tw
 export function packWardrobe(save: Save, share: Share): void {
   const gear = new Map(rowsOf("TBL_EQUIPT_TEMPLATE").map((row) => [row.id!, row]));
   const looks = (id: string): Row => gear.get(id) ?? {};
-  const words = wordsIn(language(), "DRESS_PANEL");
+  const words = wordsIn(language(), "DRESS_PANEL", [DRAWING, SWAPPING]);
   const dresses = [...rowsOf("TBL_DRESS")].filter(({ isOpen }) => isOpen === "1").sort(byPlace).map((row) => {
     const { resCode, resCodeMale, resCodeFemale, wavCode } = looks(row.equiptId!);
     return {

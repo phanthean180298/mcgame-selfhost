@@ -7,6 +7,7 @@ import type { Session } from "../game/session.ts";
 import { askBox, attempt, showRules } from "./ask.ts";
 import { number } from "./data.ts";
 import { make } from "./dom.ts";
+import { link } from "./exact.ts";
 import { button } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
@@ -31,7 +32,7 @@ export class EnergyPanel {
   private all: Energy | undefined;
   private chosen = 0;
   private isBusy = false;
-  private records: readonly string[] = [];
+  private records: readonly number[] = [];
   private fresh = false;
   private readonly body = make("div", "energy-box");
   private points = -1;
@@ -69,8 +70,7 @@ export class EnergyPanel {
     this.chosen = 0;
     this.fresh = next.gathered.length > 0;
     if (won) {
-      const words = `${String(this.session.self.name ?? "")} đã hoàn thành Công Thức Nguyên Tố hàng ${won.formula + 1}, thật là may mắn!`;
-      this.records = [words, ...this.records];
+      this.records = [won.formula + 1, ...this.records];
       this.tell(`Nhận: ${number.format(won.points)} Năng Lượng Tự Nhiên`);
     } else this.tell(`Nhận: ${energy.PICK_POINTS} Năng Lượng Tự Nhiên`);
     this.learn(next);
@@ -121,7 +121,10 @@ export class EnergyPanel {
       return at(cell, [16, 81, 146, 211][place]!, 194, 60, 60);
     });
     return make("section", "energy-side", at(make("h3", "", "Công Thức Nguyên Tố hôm nay"), 16, 15), ...rows, at(make("p", "energy-hint", "Hoàn thành c.thức bất kỳ đầu tiên sẽ x10 ph.thưởng!"), 6, 173), ...kept,
-      at(make("p", "energy-hint", "Thu thập Ng.Tố 5 thì Ng.Tố 1 sẽ tự mất"), 21, 256), at(make("h3", "", "Kỷ Lục"), 87, 288), at(make("p", "scroll energy-notes", this.records.join("\n")), 16, 317, 245, 128));
+      at(make("p", "energy-hint", "Thu thập Ng.Tố 5 thì Ng.Tố 1 sẽ tự mất"), 21, 256), at(make("h3", "", "Kỷ Lục"), 87, 288), at(make("div", "scroll energy-notes", ...this.records.map((row) => this.record(row))), 16, 317, 245, 128));
+  }
+  private record(row: number): HTMLElement {
+    return make("p", "", make("b", "", String(this.session.self.name ?? "")), " đã hoàn thành Công Thức Nguyên Tố hàng ", make("i", "", String(row)), ", thật là may mắn!");
   }
   private sky(all: Energy): HTMLElement {
     const { chosen, isBusy } = this;
@@ -141,10 +144,9 @@ export class EnergyPanel {
       this.pay(take, "Thu thập", `Thu thập sẽ tiêu phí ${take} vàng, Xác nhận?`, () => energy.pick(this.session, chosen), "Chưa thu thập được.");
     });
     refresh.disabled = gather.disabled = isBusy;
-    const link = (words: string, press: () => void): HTMLButtonElement => { const one = Object.assign(make("button", "energy-link", words), { type: "button" } as const); one.addEventListener("click", press); return one; };
     const about = "Năng Lượng Tự Nhiên dùng để kích hoạt tiến hóa Pet và tiến hóa pet, mở bảng 【Sách Tiến Hóa】để thao tác.";
-    return make("section", "energy-sky", ...stars, at(hint(make("p", "energy-total", "Năng Lượng Tự Nhiên:"), about), -24, 19), at(hint(make("b", "energy-points", number.format(this.points)), about), 111, 19), at(link("Dùng", this.book), -24, 37, 78, 22),
-      at(link("Cách Chơi", () => this.explain()), 327, 14, 77, 17), at(make("p", "energy-hint", "Thu thập nguyên tố theo công thức thứ tự sẽ nhận thưởng, cứ 12h trưa mỗi ngày sẽ làm mới công thức"), 15, 373, 390), at(refresh, 57, 395, 84, 26), at(gather, 225, 395, 84, 26),
+    return make("section", "energy-sky", ...stars, at(hint(make("p", "energy-total", "Năng Lượng Tự Nhiên:"), about), -24, 19), at(hint(make("b", "energy-points", number.format(this.points)), about), 111, 19), link("Dùng", [-24, 37, 78, 22], this.book),
+      link("Cách Chơi", [327, 14, 77, 17], () => this.explain(), { color: "#ffff00" }), at(make("p", "energy-hint", "Thu thập nguyên tố theo công thức thứ tự sẽ nhận thưởng, cứ 12h trưa mỗi ngày sẽ làm mới công thức"), 15, 373, 390), at(refresh, 57, 395, 84, 26), at(gather, 225, 395, 84, 26),
       at(make("p", "energy-left", again ? `Làm Mới mất: ${again} vàng` : `Miễn phí Làm Mới: ${all.refreshes}/${energy.FREE_REFRESHES}`), 39, 427), at(make("p", "energy-left", take ? `Thu thập sẽ Tiêu hao:${take} vàng` : `Miễn phí Thu thập: ${all.picks}/${energy.FREE_PICKS}`), 206, 427));
   }
   private explain(): void { showRules(this.ui, RULES.join("\n")); }

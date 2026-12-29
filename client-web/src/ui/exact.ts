@@ -1,5 +1,6 @@
 /** Words and buttons exactly where the original has them. Words too long for their place are drawn smaller instead of being cut. */
 import "./exact.css";
+import { coloured } from "./colouredWords.ts";
 import { make } from "./dom.ts";
 import { FACE } from "./face.ts";
 import { button, slot, type ButtonKind, type Item } from "./frame.ts";
@@ -51,13 +52,13 @@ export function line(words: string, [left, top, width, height]: Spot, { size = S
 }
 /** Words over several lines. */
 export function lines(words: string, [left, top, width, height]: Spot, color?: string): HTMLElement {
-  const element = at(make("p", "lines", words), left, top, width, height);
+  const element = at(make("p", "lines", ...coloured(words)), left, top, width, height);
   if (color) element.style.color = color;
   return element;
 }
 /** Words of any length in a frame. They roll when there are more than fit. */
 export function told(inside: string | HTMLElement, spot: Spot): HTMLElement {
-  const words = typeof inside === "string" ? make("p", "", inside) : inside;
+  const words = typeof inside === "string" ? make("p", "", ...coloured(inside)) : inside;
   words.classList.add("scroll");
   return at(make("div", "area told", words), ...spot);
 }

@@ -1,4 +1,5 @@
 /** Small questions inside a window, and one way to tell why the server refused. */
+import { coloured } from "./colouredWords.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button } from "./frame.ts";
 import { alertBox, inputBox, standQuestion } from "./question.ts";
@@ -33,7 +34,7 @@ export function showBox(ui: HTMLElement, title: string, words: Words, yes = "OK"
 }
 /** The rules of an event: many words from left to right, one button. */
 export function showRules(ui: HTMLElement, words: string): void {
-  showBox(ui, "Quy tắc", words, "Có");
+  showBox(ui, "Quy tắc", coloured(words), "Có");
   ui.querySelector(":scope > .alert")?.classList.add("rules");
 }
 /** The same with more than one way to say yes. Enter takes the first. */

@@ -4,6 +4,7 @@ import { haveOf } from "../game/mount.ts";
 import type { Session } from "../game/session.ts";
 import { BOOK, busyLevel, clockWords, DUNGEONS, lengthOf, LEVELS, sweepsOf, type Dungeon, type Sweeps } from "../game/sweeps.ts";
 import { askBox, attempt, choiceInput } from "./ask.ts";
+import { coloured } from "./colouredWords.ts";
 import { gameRules, number } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, press } from "./exact.ts";
@@ -41,7 +42,7 @@ export class SweepPanel {
     const [answer, { sweeps }] = await Promise.all([this.session.ask("getAutoTaskData"), gameRules()]);
     if (this.box) return;
     [this.news, this.page, this.isAsked] = [sweepsOf(answer, Date.now()), 0, false];
-    this.box = originalWindow(NAME, { width: 720, height: 450 }, () => this.close(), at(make("div", "well"), 10, 39, 700, 238), at(make("p", "sweep-rules scroll", sweeps), 20, 284, 680, 150), at(this.turner.view, 286, 254), this.body);
+    this.box = originalWindow(NAME, { width: 720, height: 450 }, () => this.close(), at(make("div", "well"), 10, 39, 700, 238), at(make("p", "sweep-rules scroll", ...coloured(sweeps)), 20, 284, 680, 150), at(this.turner.view, 286, 254), this.body);
     this.ticking = setInterval(() => this.tick(), SECOND);
     this.session.thingsChanged.add(this.redraw);
     this.draw();

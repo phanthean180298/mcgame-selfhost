@@ -6,9 +6,8 @@ import * as train from "../game/petTraining.ts";
 import { petsOn } from "../game/trainPlaces.ts";
 import type { Session } from "../game/session.ts";
 import { attempt, showBox } from "./ask.ts";
-import { guideBox } from "./colouredWords.ts";
 import { make, wordsOf } from "./dom.ts";
-import { box as tickBox, line, press } from "./exact.ts";
+import { box as tickBox, line, press, told } from "./exact.ts";
 import { slot } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { see, type Seen } from "./itemView.ts";
@@ -85,7 +84,7 @@ export class SeniorPanel {
       line("T.lệ th.công", [189, 83, 71, 20]), line(odds === undefined ? "" : `${odds}%`, [259, 83, 46, 20]),
       line("Pet phụ", [189, 113, 50, 20]), line(pet ? `${count}/${most}` : "", [259, 113, 46, 20], count > most ? { color: "#ff0000" } : {}),
       line("Chọn/Bỏ", [189, 143, 55, 20]), Object.assign(tickBox("", [259, 143, 20, 16], isAll, turnAll), { ariaLabel: "Chọn hoặc bỏ hết pet phụ", disabled: others.length === 0 }),
-      guideBox(GUIDES["Dung hợp cao cấp"], [24, 188, 280, 140])];
+      told(GUIDES["Dung hợp cao cấp"], [24, 188, 280, 140])];
   }
   private right(others: readonly Pet[]): readonly HTMLElement[] {
     const pages = Math.max(1, Math.ceil(others.length / ON_PAGE));

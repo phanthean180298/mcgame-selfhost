@@ -5,6 +5,7 @@ import type { Session } from "../game/session.ts";
 import { DressKind, givenBy, goldFor, pilesOf, SetType, SWAPS, Wardrobe, type Dress, type Pile, type WardrobeData } from "../game/wardrobe.ts";
 import { askBox, attempt } from "./ask.ts";
 import { wardrobeData } from "./data.ts";
+import { coloured } from "./colouredWords.ts";
 import { make } from "./dom.ts";
 import { box as tickAt, line, lines, press, tabsAt } from "./exact.ts";
 import { sampleOf } from "./exchangePanel.ts";
@@ -188,7 +189,7 @@ export class WardrobePanel {
     const under = this.do(isPieces ? "Hợp" : "Chuyển bộ", [383, 330, 70, 23], () => (isPieces ? this.act(this.wardrobe.joinAll()) : this.tabs?.querySelectorAll("button")[Page.swap]?.click()));
     tabs.querySelectorAll("button").forEach((tab, index) => { tab.ariaSelected = String(types[index]![0] === this.bagType); });
     return [at(make("div", "well"), 25, 70, 280, 214), ...cards, line(`Số lần: ${closet.freeDraws}`, [35, 190, 84, 20], { align: "center" }), line("30 vàng", [123, 190, 84, 20], { align: "center" }), line("288 vàng", [211, 190, 84, 20], { align: "center" }),
-      line(`Điểm thời thượng: ${numberOf(this.session.self, "shishangdian")}`, [35, 262, 260, 20]), at(make("div", "scroll play-words", make("p", "", data.rules[0])), 25, 292, 280, 83), tabsAt(tabs, 320, 70, [60, 60]), at(make("div", "well"), 310, 90, 215, 266), this.bag.view, under,
+      line(`Điểm thời thượng: ${numberOf(this.session.self, "shishangdian")}`, [35, 262, 260, 20]), at(make("div", "scroll play-words", make("p", "", ...coloured(data.rules[0]))), 25, 292, 280, 83), tabsAt(tabs, 320, 70, [60, 60]), at(make("div", "well"), 310, 90, 215, 266), this.bag.view, under,
       line(`Điểm thưởng: ${closet.score}`, [315, 361, 110, 20]), press("Đổi bộ", [430, 358, 60, 23], "plain", () => this.exchange.toggle())];
   }
   private won(won: readonly Pile[]): void { if (this.data && won.length > 0) showWon(this.ui, this.data, won); }
@@ -200,7 +201,7 @@ export class WardrobePanel {
     const swap = (all: boolean) => (): void => { if (this.swaps.length < SWAPS) this.tell("Cần đủ 3 bộ để chuyển. Bấm vào bộ bên phải để đặt vào."); else this.act(this.wardrobe.swap(this.swaps, all).then((won) => this.won(won))); };
     return [at(make("div", "well"), 25, 70, 280, 205), line("Chuyển bộ", [25, 125, 280, 20], { align: "center" }),
       ...Array.from({ length: SWAPS }, (_, index) => { const set = data.sets[this.swaps[index] ?? 0]; return at(slot(set && itemOf(set, 1), set && (() => { this.swaps = this.swaps.filter((_one, at) => at !== index); this.draw(); })), 103 + index * 45, 155, 34, 34); }),
-      this.do("Chuyển", [101, 215, 60, 23], swap(false)), this.do("Nhanh", [169, 215, 60, 23], swap(true)), at(make("div", "scroll play-words", make("p", "", data.rules[1])), 25, 280, 280, 95),
+      this.do("Chuyển", [101, 215, 60, 23], swap(false)), this.do("Nhanh", [169, 215, 60, 23], swap(true)), at(make("div", "scroll play-words", make("p", "", ...coloured(data.rules[1]))), 25, 280, 280, 95),
       line("Bộ của tôi", [320, 71, 80, 18], { color: "#ffdf71" }), at(make("div", "well"), 310, 90, 215, 285), this.swapBag.view];
   }
   private put(set: number): void {

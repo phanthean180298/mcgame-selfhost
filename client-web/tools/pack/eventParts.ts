@@ -14,10 +14,12 @@ export function literal<Shape>(source: string, name: string): Shape {
   if (!found) throw new Error(`${name} is not in GamePredef.as`);
   return JSON.parse(found.replace(/\b0x[0-9A-F]+\b/gi, (hex) => String(Number(hex)))) as Shape;
 }
+/** Rules keep the colours of the original as {#00FF00|words} (src/ui/colouredWords.ts). White is the colour they have anyhow. */
+export const keepColours = (words: string): string => words.replace(/<\/?(?:b|strong|u|i)\b[^>]*>/gi, "").replace(/<font[^>]*color=\\?['"]?(#\w{6})[^>]*>([^<{}]*)<\/font>/gi, (_, color: string, inside: string) => (/^#fff{5}$/i.test(color) || !inside.trim() ? inside : `{${color}|${inside}}`));
 /** The words of a list of the program. The last one written counts. */
-export function wordsIn(source: string, name: string): readonly string[] {
+export function wordsIn(source: string, name: string, coloured: readonly number[] = []): readonly string[] {
   const all: string[] = [];
-  for (const [, at, words] of source.matchAll(new RegExp(`\\b${name}\\[(\\d+)\\] = "((?:[^"\\\\]|\\\\.)*)"`, "g"))) all[Number(at)] = words!.replace(/<[^>]*>/g, "").replace(/\\n|\\r/g, "\n").replace(/\\(.)/g, "$1").trim();
+  for (const [, at, words] of source.matchAll(new RegExp(`\\b${name}\\[(\\d+)\\] = "((?:[^"\\\\]|\\\\.)*)"`, "g"))) all[Number(at)] = (coloured.includes(Number(at)) ? keepColours(words!) : words!).replace(/<[^>]*>/g, "").replace(/\\n|\\r/g, "\n").replace(/\\(.)/g, "$1").trim();
   if (all.length === 0) throw new Error(`${name} is not in Language.as`);
   return Array.from(all, (words) => words ?? "");
 }

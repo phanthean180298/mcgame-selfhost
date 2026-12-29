@@ -29,7 +29,7 @@ export function packFurnace(save: Save): void {
   }
   save("data/furnace.json", JSON.stringify({
     items,
-    stocks, steps, names: literal<Record<string, string>>(predef(), "AWAKEN_PROP_DICT"), rules: [words[6]!, words[7]!, wordsIn(all, "TRAIN_SOUL_PANEL")[7]!],
+    stocks, steps, names: literal<Record<string, string>>(predef(), "AWAKEN_PROP_DICT"), rules: [words[6]!, words[7]!, wordsIn(all, "TRAIN_SOUL_PANEL", [7])[7]!],
   } satisfies FurnaceData));
 }
 

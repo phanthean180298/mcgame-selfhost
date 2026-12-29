@@ -30,7 +30,7 @@ export function packFields(save: Save, share: Share): void {
   const places = (name: string): TripleData["inside"] => Object.values(literal<Record<string, readonly Spot[]>>(panel, name)).map((row) => row.map(({ x, y }) => [x, y] as const));
   save("data/triple.json", JSON.stringify({
     inside: places("INST_DICT"), sides: { 1: places("TOP_DICT"), 5: places("BOTTOM_DICT"), 3: places("LEFT_DICT"), 7: places("RIGHT_DICT") },
-    kinds: kindsOf(...TRIPLE_KINDS), rules: wordsIn(words, "TRIPLE_TOWN_PANEL")[3]!,
+    kinds: kindsOf(...TRIPLE_KINDS), rules: wordsIn(words, "TRIPLE_TOWN_PANEL", [3])[3]!,
   } satisfies TripleData));
   packSigns(save);
   const bomb = libraryOf("resource/effect/EFF_PLAYER_101005.swf");

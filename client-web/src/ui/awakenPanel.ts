@@ -13,6 +13,7 @@ import { box, line, link, press } from "./exact.ts";
 import { carried, needSlot } from "./featherPage.ts";
 import { slot } from "./frame.ts";
 import { hint } from "./hover.ts";
+import { coloured } from "./colouredWords.ts";
 import { flowing } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 
@@ -152,7 +153,7 @@ export class AwakenPanel {
     const next = level > 0 && level < talent.most ? talent.words[level] : undefined;
     const cost = make("p", "unmet", `Cần ${talent.cost} điểm chưa phân phối`);
     const needs = level === 0 && talent.need > 0 ? [make("p", "unmet", `Cần ${talent.need} điểm đã phân phối`)] : [];
-    return make("div", "awaken-tip", make("h4", "", talent.name), make("p", "", `Cấp độ ${level}/${talent.most}`), make("p", "", now), ...(next ? [make("p", "", `Cấp kế:\n${flowing(next)}`)] : []), ...needs, ...(level < talent.most ? [cost] : []));
+    return make("div", "awaken-tip", make("h4", "", talent.name), make("p", "", `Cấp độ ${level}/${talent.most}`), make("p", "", ...coloured(now)), ...(next ? [make("p", "", "Cấp kế:\n", ...coloured(flowing(next)))] : []), ...needs, ...(level < talent.most ? [cost] : []));
   }
 
   private awake(): void {

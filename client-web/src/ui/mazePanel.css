@@ -5,8 +5,9 @@
 .maze-chest.on3 { background-image: url("./original/mazeon3.webp"); }
 .maze-chest.on4 { background-image: url("./original/mazeon4.webp"); }
 .maze-chest.on5 { background-image: url("./original/mazeon5.webp"); }
-.original .maze-rules { overflow-y: auto; padding: 9px 11px; font-size: 12px; line-height: 1.45; white-space: pre-line; }
-.original .maze-about { margin: 0; font-size: 13px; line-height: 1.4; }
+.maze-kind { background: url("./original/mazeevents.webp") 0 0 / auto 100% no-repeat; }
+.maze-kind + .lines { line-height: 15px; }
+.original .maze-about { margin: 0; font-size: 14px; line-height: 1.3; }
 #ui.in-maze > :is(.event-bar, .map-bar, .side-menu, .quest-guide, .guide) { display: none; }
 #ui > .original.maze-board { position: absolute; top: calc(52px + env(safe-area-inset-top)); right: env(safe-area-inset-right); left: auto; width: 200px; height: 556px; border: 0; background: none; box-shadow: none; }
 #ui > .original.maze-board.folded { width: 0; }

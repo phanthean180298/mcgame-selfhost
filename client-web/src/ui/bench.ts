@@ -3,8 +3,8 @@ import { isWithin, Places, type Bonus, type Owned } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
 import type { Craft, GuideName, Workshop } from "../game/workshop.ts";
 import { attempt, secondPassword } from "./ask.ts";
-import { guideBox } from "./colouredWords.ts";
 import { make } from "./dom.ts";
+import { told } from "./exact.ts";
 import { FACE } from "./face.ts";
 import { button, slot } from "./frame.ts";
 import { bonusWords, explain, see } from "./itemView.ts";
@@ -131,7 +131,7 @@ export class Bench {
     word.focus();
   }
   /** The help of the original stands open above the places. */
-  guide(name: GuideName, left: number, top: number, width: number, height: number): HTMLElement { return guideBox(this.craft.guides[name], [left, top, width, height]); }
+  guide(name: GuideName, left: number, top: number, width: number, height: number): HTMLElement { return told(this.craft.guides[name], [left, top, width, height]); }
   /** What a work brought is shown beside what there was. The server waits for the answer. */
   offer(title: string, sides: readonly HTMLElement[], keep: (yes: boolean) => Promise<void>, done: string): void {
     const answer = (yes: boolean) => (): void => { this.closeTip(); this.run(async () => { await keep(yes); if (yes) this.tell(done); }); };

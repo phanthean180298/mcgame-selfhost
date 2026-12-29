@@ -4,12 +4,13 @@ import { join } from "node:path";
 import { Animation } from "../../../client-demo/tools/original/movies.ts";
 import { NODE, SENSES, type AwakenData, type Step, type Talent } from "../../src/game/awaken.ts";
 import type { FeatherData } from "../../src/game/petFeather.ts";
+import { keepColours } from "./eventParts.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
 
 type Save = (name: string, words: string) => void;
 type Share = (path: string, file: string) => void;
 const count = (value: string | undefined): number => Number(value) || 0;
-const plain = (words: string): string => words.replace(/<[^>]*>/g, "").replace(/\\n/g, "\n").replace(/ {2,}/g, " ").trim();
+const plain = (words: string): string => keepColours(words).replace(/<[^>]*>/g, "").replace(/\\n/g, "\n").replace(/ {2,}/g, " ").trim();
 const language = (): string => readFileSync(join(ROOT, "docs/client/config/Language.as"), "utf8");
 const TALENTS = 5;
 const [RING, LOCK, SEAL] = ["4130220000212", "4130220000218", "4130220002073"] as const;

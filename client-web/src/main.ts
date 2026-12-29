@@ -118,7 +118,7 @@ async function play(signing: Promise<Session>): Promise<void> {
     const exchange = new ExchangePanel(session, donates, ui, place.tell);
     const shop = new ShopPanel(session, ui, place.tell, bag, donates, () => exchange.toggle());
     new PointShopPanel(session, ui, place.tell);
-    const openEvent = eventWindows(session, ui, place.tell, { 0: () => daily.toggle(), 44: () => tulaWindow.toggle(), 41: () => plazaWindow.toggle(), 22: () => rooms.toggle(), [-2]: () => treats.toggle(), [VIP]: () => vip.toggle(), [-1]: () => place.tell("Hiện chưa có chương trình Phúc Lợi.") });
+    const openEvent = eventWindows(session, ui, place.tell, { 0: () => daily.toggle(), 44: () => tulaWindow.toggle(), 41: () => plazaWindow.toggle(), 22: () => rooms.toggle(), [-2]: () => treats.toggle(), [VIP]: () => vip.toggle(), [-1]: () => place.tell("Hiện chưa có chương trình Phúc Lợi.") }, () => meeting);
     const events = new EventBar(ui, openEvent);
     session.onEvents = (ids) => events.show(ids);
     const talk = new Conversation(session, ui, place.tell, scene);

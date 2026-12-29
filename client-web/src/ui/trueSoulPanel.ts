@@ -7,6 +7,7 @@ import * as game from "../game/trueSoul.ts";
 import type { Form, Gain, SoulTree, SoulTreeData, Stacks } from "../game/trueSoul.ts";
 import { askBox, attempt } from "./ask.ts";
 import { number, trueSoulData } from "./data.ts";
+import { coloured } from "./colouredWords.ts";
 import { make } from "./dom.ts";
 import { line, press, tabsAt } from "./exact.ts";
 import { Figure } from "./figure.ts";
@@ -83,7 +84,7 @@ export class TrueSoulPanel {
     return [this.image(pictures.ground, 14, 63, 612, 400), ...COLLECT.flatMap(({ call, name, left, gold, words }, index) => [this.image(pictures.collect[index]!, left, 101, 195, 255),
       press(name, [left + 32, 325, 130, 23], "plain", () => (gold ? askBox(this.ui, NAME, `Xác nhận dùng ${gold} Vàng để thu thập ${words}?`, () => this.session.sendOnly(call, this.me)) : this.session.sendOnly(call, this.me)))]),
       line(`Lộ Thu Thập: ${this.have("realSoulWater")}`, [30, 70, 180, 20]), line(`Chân Hồn Thạch: ${this.have("realSoulStone")}`, [430, 70, 190, 20], { align: "right" }),
-      at(make("div", "shade"), 20, 360, 600, 112), at(make("p", "soul-rules scroll", rules), 28, 365, 586, 102)];
+      at(make("div", "shade"), 20, 360, 600, 112), at(make("p", "soul-rules scroll", ...coloured(rules)), 28, 365, 586, 102)];
   }
   private gainsAt(title: string, sum: ReadonlyMap<number, number>, { pictures, names }: SoulTreeData): readonly HTMLElement[] {
     return [this.image(pictures.side, 454, 70, 165, 400), at(make("div", "shade"), 454, 70, 165, 400), line(title, [454, 83, 165, 20], { align: "center", color: "#ffd700", size: 14 }), at(make("hr", "thin"), 461, 110, 150, 1),
@@ -119,7 +120,7 @@ export class TrueSoulPanel {
     const kinds = [["Hóa Nữ Thần", false, 22, 83], ["Hóa Thần Đặc Biệt", true, 110, 113]] as const;
     return [at(make("div", "shade"), 14, 66, 434, 262), ...kinds.map(([name, isSpecial, left, width]) => press(name, [left, 70, width, 23], this.isSpecial === isSpecial ? "plain" : "plain", () => { [this.isSpecial, this.turned.forms] = [isSpecial, 0]; this.draw(); })),
       line("Hình Dạng Hóa Thần", [235, 72, 205, 20], { align: "center", color: "#ffd700", size: 14 }), ...here.flatMap((form, index) => this.formAt(form, index, soul)), at(this.turners.forms.view, 157, 302),
-      at(make("div", "shade"), 16, 332, 432, 138), at(make("p", "soul-rules scroll", data.formRules), 24, 337, 418, 128), ...this.gainsAt("Thuộc tính tăng", game.sumOf(data.forms.filter(({ id }) => soul.forms.has(id)).map(({ gains }) => gains)), data)];
+      at(make("div", "shade"), 16, 332, 432, 138), at(make("p", "soul-rules scroll", ...coloured(data.formRules)), 24, 337, 418, 128), ...this.gainsAt("Thuộc tính tăng", game.sumOf(data.forms.filter(({ id }) => soul.forms.has(id)).map(({ gains }) => gains)), data)];
   }
   private formAt(form: Form, index: number, soul: SoulTree): readonly HTMLElement[] {
     const left = FORM_LEFT[index]!;
@@ -166,7 +167,7 @@ export class TrueSoulPanel {
   }
   private tellHelp({ crystalHelp }: SoulTreeData): void {
     const away = (): void => dropWindow(box);
-    const box = originalWindow("Cách nhận", { width: 330, height: 170 }, away, at(make("p", "soul-rules", crystalHelp), 16, 44, 298, 90), press("OK", [130, 136, 70, 23], "plain", away));
+    const box = originalWindow("Cách nhận", { width: 330, height: 170 }, away, at(make("p", "soul-rules", ...coloured(crystalHelp)), 16, 44, 298, 90), press("OK", [130, 136, 70, 23], "plain", away));
     box.classList.add("true-soul");
     showWindow(this.ui, box);
   }

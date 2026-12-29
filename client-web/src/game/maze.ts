@@ -6,7 +6,7 @@ import type { Session } from "./session.ts";
 export const LEAST_LEVEL = 120;
 export const [COLUMNS, CELLS] = [6, 54];
 export const EXTRA_GOLD = 5;
-export const CHESTS = [["Trắng", "#ffffff"], ["Lục", "#7fff00"], ["Lam", "#4d8dff"], ["Tím", "#c45cff"], ["Cam", "#ffd306"]] as const;
+export const CHESTS = [["Trắng", "#ffffff"], ["Lục", "#7fff00"], ["Lam", "#0000ff"], ["Tím", "#9400d3"], ["Cam", "#ffd306"]] as const;
 export const CHEST_GIFTS = [
   "x1 Công Trạng hoặc x5 exp, Dược Thủy Nuôi Dưỡng Thú Cưỡi*1, Ngọc Vinh Quang*1, có cơ hội nhận Ấn Chương Mê Trận",
   "x2 Công Trạng hoặc x7.5 exp, Dược Thủy Nuôi Dưỡng Thú Cưỡi*2, Dược Thủy Tiến Hóa Thú Cưỡi*1, Ngọc Vinh Quang*1, có cơ hội nhận Ấn Chương Mê Trận",
@@ -30,6 +30,13 @@ export const EVENTS = [
   ["Tiểu Đội Tinh Anh", "Khi gặp Tiểu Đội Tinh Anh (độ khó thường), chiến thắng sẽ nhận thưởng, thất bại thì HP của nhân vật và pet giảm 20%"],
   ["Mật Lâm Ngộ Tập", "Khi gặp Mật Lâm Ngộ Tập (độ khó thường), chiến thắng sẽ nhận thưởng, thất bại thì HP của nhân vật và pet giảm 20%"],
   ["Khiêu Chiến BOSS", "Khi khiêu chiến BOSS, chiến thắng sẽ nhận thưởng, thất bại thì HP của nhân vật và pet giảm 20%"],
+] as const;
+/** The list of kinds in the order of its pictures, in the shorter words that the original has for it. */
+export const KINDS = [
+  "Tăng 1 lượng HP, tấn công, phòng ngự, tốc độ", "Chuyển đến Điểm Đầu hoặc Điểm Cuối.", "Hồi phục 1 lượng HP", "Có cơ hội mua được vật phẩm giảm giá", "Giảm 1 lượng HP",
+  "Trả lời 1 lượng câu hỏi, lượng câu đáp đúng càng cao, phần thưởng càng nhiều", "Tăng từ 1- 3 điểm hành động", "Có cơ hội rút nhận bảo vật", "Giảm từ 1- 3 điểm hành động",
+  "Chuyển đến 1 vị trí ngẫu nhiên trong phạm vi từ 1 - 2 ô", "Khi gặp Quái Vật Làm Loạn, nếu thất bại thì HP của nhân vật và pet sẽ giảm 20%", "Khi gặp Mật Lâm Ngộ Tập, nếu thất bại thì HP của nhân vật và pet sẽ giảm 20%",
+  "Khi gặp Tiểu Đội Tinh Anh, nếu thất bại thì HP của nhân vật và pet sẽ giảm 20%", "Khi khiêu chiến BOSS, nếu thất bại thì HP của nhân vật và pet sẽ giảm 20%",
 ] as const;
 /** From here on an event is a fight, which starts by itself. */
 const FIRST_FIGHT = 11;
