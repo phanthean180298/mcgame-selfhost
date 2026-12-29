@@ -106,13 +106,17 @@ async function fit(page: Page, read: Read): Promise<Awaited<ReturnType<typeof tr
 const FIGHT_EFFECT = /(?:^|\/)effect\/EFF_PLAYER_(?:0|100)/;
 const readSheet = (path: string, file: Buffer): Read => (FIGHT_EFFECT.test(path) ? readEffect(file) : readMovie(file));
 
+const isMovie = (file: Buffer): boolean => /^[CFZ]WS$/.test(file.toString("latin1", 0, 3));
 async function packSheet(page: Page, code: string, again: boolean, exact = false): Promise<"made" | "kept" | "missing"> {
   const path = pathOf(code);
   if (!path?.endsWith(".swf")) return "missing";
   const name = `sheets/${bare(path)}`;
   if (!again && existsSync(join(OUT, `${name}.json`))) return "kept";
-  const newer = PEOPLE.has(code) ? original(`resource/${path}_NEW.swf`) : undefined;
-  const file = newer ?? original(`resource/${path}`);
+  /** Later costumes come only in the second kind. A few files hold a page that says "not found" instead of pictures. */
+  const movieOf = (one: string): Buffer | undefined => { const found = original(one); return found && isMovie(found) ? found : undefined; };
+  const older = movieOf(`resource/${path}`);
+  const newer = PEOPLE.has(code) || !older ? movieOf(`resource/${path}_NEW.swf`) : undefined;
+  const file = newer ?? older;
   if (!file) return "missing";
   /** Sharper pictures are named by their numbers, and the two kinds of file number them differently. */
   await saveSheet(page, name, newer ? readNewer(newer, ON_FOOT) : readSheet(path, file), exact, newer ? `${name}-new` : FIGHT_EFFECT.test(path) && !isWhole(file) ? `${name}-whole` : undefined);
@@ -200,6 +204,9 @@ function packMap(row: Row, again: boolean): "made" | "kept" | "missing" {
 }
 const listed = (words: string | undefined): readonly number[] => (words ?? "").split("|").filter(Boolean).map(Number);
 const clean = (words: string | undefined): string => plain((words ?? "").replace(/\\?\\r/g, "\n")).replace(/\s*\n\s*/g, "\n");
+const COSTUME = "21";
+/** What the clothes of the costume place look like on a man and on a woman. */
+const costumes = (): readonly string[] => rowsOf("TBL_EQUIPT_TEMPLATE").filter(({ position }) => position === COSTUME).flatMap(({ resCode, resCodeMale, resCodeFemale }) => [resCode ?? "", resCodeMale ?? "", resCodeFemale ?? ""]).filter((code) => Number(code) > 0);
 /** The portraits of all monsters, pets and NPC. The portrait has a number of its own, often another one than the figure. */
 function packPortraits(): readonly string[] {
   const codes = [...PLAYERS, ...["TBL_CREATURE", "TBL_NPC"].flatMap((name) => rowsOf(name).flatMap(({ iconCode, resCode }) => [iconCode ?? "", resCode ?? ""]))].map((code) => code.replace(/^2/, "3"));
@@ -451,6 +458,7 @@ export async function pack(args: readonly string[]): Promise<void> {
     ...EFFECT_CODES,
     ...SHAPES,
     ...fieldLooks(),
+    ...costumes(),
     ...rowsOf("TBL_PRS_SHOW").map(({ resCode }) => resCode!),
     ...rowsOf("TBL_NPC").filter(({ posMapId }) => !only || ids.has(posMapId!)).map(({ resCode }) => resCode!),
     ...rowsOf("TBL_SCENEITEM_TEMPLATE").filter(({ id }) => things.has(id)).map(({ resCode }) => resCode!),

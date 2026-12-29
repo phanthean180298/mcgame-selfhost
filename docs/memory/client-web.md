@@ -531,3 +531,9 @@ Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đ
 - 48 quái có động tác phép hướng 7 dài 87 hình thay vì 12: `even` trong `movie.ts` cắt cho bằng các hướng khác.
 - Bản gốc dùng file `_NEW` cho mọi hình trong trận. 11 quái (`REDRAWN_BY_THE_ORIGINAL` trong `pack.ts`) có nét vẽ hoặc chỗ đặt khác thì lấy file `_NEW`. Nhiều file `_NEW` khác thiếu hẳn vài động tác, nên giữ file cũ.
 - Động tác không có hình nào thì nhân vật giữ thế đứng, không biến mất (`isDrawn`).
+
+## Costumes on the figure (29 Dec 2026)
+
+- A player's look is `dressResCode` when it is above 0, else `resCode` (`someone` in `game/session.ts`), as in the original. Costumes and changed figures are not dyed; `dye` keeps the colour for the class figure (`dyeOn`).
+- `packSheet` packs all costumes of `TBL_EQUIPT_TEMPLATE` (position 21). Later ones exist only as `..._NEW.swf`. Two have no pictures in our copy (2060100200205 and 2060100200206): then `Actor` shows the class figure (`own`).
+- Before this, a costume without a packed sheet left the old picture standing, so a dropped shape seemed to stay until a reload.

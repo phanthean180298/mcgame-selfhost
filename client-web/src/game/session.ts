@@ -56,6 +56,8 @@ export interface Someone {
   readonly id: string; readonly name: string; readonly look: string; readonly x: number; readonly y: number; readonly dir: number; readonly level?: number;
   /** The hue the server tells, and the numbers in the tables of people and creatures, where the other colours stand. */
   readonly hue?: number; readonly person?: string; readonly creature?: string;
+  /** Only of players: the colour of the class figure, and that figure, for a costume without pictures. */
+  readonly dye?: number; readonly own?: string;
   /** The pet that walks behind a player. */
   readonly pet?: Someone;
   /** The look of the animal a player rides. */
@@ -110,13 +112,26 @@ export interface FightEvents { start(opening: Opening): void; watch(opening: Ope
 export interface Learned { readonly id: number; readonly level: number }
 interface Line { readonly id: number; readonly clients: number; readonly max: number; readonly status: number; readonly auction: boolean; readonly guild: boolean }
 
-const someone = (value: Value, id: string): Someone => {
+/** Costumes and changed figures keep their own colours: only the figures of the classes are dyed. */
+const CLASS_FIGURE = /^2050/;
+export const dyeOn = (look: string, dye: number): number => (CLASS_FIGURE.test(look) ? dye : 0);
+/** The number of the figure of each class, from class 1 on. */
+const FIGURES = [1, 6, 2, 5, 3, 4];
+function figureOf(kind: number, isWoman: boolean): string | undefined {
+  const figure = FIGURES[kind - 1];
+  return figure === undefined ? undefined : `${isWoman ? "2050080" : "2050070"}${String(figure).padStart(6, "0")}`;
+}
+/** Only players have a class. A costume stands before the figure of the class, as in the original. */
+export const someone = (value: Value, id: string): Someone => {
   const about = dict(value);
+  const [isPlayer, isDressed, dye] = [about.classId !== undefined, Number(about.dressResCode ?? 0) > 0, Number(about.colorCode) || 0];
+  const own = isPlayer ? figureOf(Number(about.classId), Number(about.gender) === 1) : undefined;
+  const look = String((isDressed ? about.dressResCode : about.resCode) ?? "");
   return {
-    id, name: String(about.name ?? ""), look: String(about.resCode ?? ""), x: Number(about.posX ?? about.x ?? 0), y: Number(about.posY ?? about.y ?? 0),
+    id, name: String(about.name ?? ""), look, x: Number(about.posX ?? about.x ?? 0), y: Number(about.posY ?? about.y ?? 0),
     dir: Number(about.posDir ?? 0), level: about.level === undefined ? undefined : Number(about.level),
-    /** Special clothes keep their own colours. */
-    ...(about.colorCode === undefined ? {} : { hue: Number(about.dressResCode ?? 0) > 0 ? 0 : Number(about.colorCode) || 0 }),
+    ...(about.colorCode === undefined ? {} : isPlayer ? { hue: dyeOn(look, dye), dye } : { hue: dye }),
+    ...(own ? { own } : {}),
     ...(Number(about.mountResCode ?? 0) > 0 ? { ride: String(about.mountResCode) } : {}),
     ...(wornOf(value) ? { titles: wornOf(value)! } : {}),
     gear: gearOf(value), ...(about.decoInfo === undefined ? {} : { shown: decorationsOf(about.decoInfo) }), ...(about.isFlying === true ? { flies: true } : {}),

@@ -1,6 +1,6 @@
 /** Someone on the map: draws the frames of a sheet, walks along a route and carries a name. */
 import { Assets, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
-import type { Someone } from "../game/session.ts";
+import { dyeOn, type Someone } from "../game/session.ts";
 import { lineOf, type WornTitles } from "../game/titles.ts";
 import { areWingsBehind, wingSpot, type Gear, type GearChange, type Part, type WornData } from "../game/worn.ts";
 import { titleTable, wornData } from "../ui/data.ts";
@@ -104,12 +104,16 @@ export class Actor extends Container {
     if (about.flies) this.soar(true, true);
     this.showTitles();
   }
-  /** Loads the pictures of the look. The old ones stay until the new ones are there. */
+  /** Loads the pictures of the look. The old ones stay until the new ones are there. The original has no pictures for a few costumes: then the figure of the class stands there. */
   private dress(): void {
     const { look } = this.about;
     const name = sheetOf(look);
     this.dressGear();
-    if (name) this.wear(name).then((sheet) => { if (this.destroyed || look !== this.about.look) return; this.sheet = sheet; this.draw(true); this.dressed(); if (this.about.ride) this.ride(this.about.ride); }, (error: unknown) => console.warn(String(error)));
+    if (name) this.wear(name).then((sheet) => { if (this.destroyed || look !== this.about.look) return; this.sheet = sheet; this.draw(true); this.dressed(); if (this.about.ride) this.ride(this.about.ride); }, (error: unknown) => {
+      console.warn(String(error));
+      const { own } = this.about;
+      if (!this.destroyed && look === this.about.look && own) this.change(own);
+    });
   }
   get worn(): readonly string[] { return [this.wearing, ...this.riding, ...Object.values(this.gearSheets), ...this.decorations.worn]; }
   /** Crowns, lights and rings of the vessels. */
@@ -192,7 +196,8 @@ export class Actor extends Container {
   }
   change(look: string): void {
     if (look === this.about.look) return;
-    this.about = { ...this.about, look };
+    const { dye } = this.about;
+    this.about = { ...this.about, look, ...(dye === undefined ? {} : { hue: dyeOn(look, dye) }) };
     this.dress();
   }
   /** The figure under the mouse has a white rim. */
