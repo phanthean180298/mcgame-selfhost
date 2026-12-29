@@ -20,6 +20,7 @@
 .original .tabs.exact button { padding: 1px 1px 0; }
 .original .good { cursor: default; }
 .cash { background: left center / contain no-repeat; }
+.cash + .line { font-weight: 600; }
 .cash.gold { background-image: url("./original/cashgold.webp"); }
 .cash.goldBind { background-image: url("./original/cashgoldbind.webp"); }
 .cash.money { background-image: url("./original/cashmoney.webp"); }
