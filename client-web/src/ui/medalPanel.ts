@@ -6,11 +6,11 @@ import * as rules from "../game/medals.ts";
 import type { MedalData, MedalRow, Medals } from "../game/medals.ts";
 import type { Session } from "../game/session.ts";
 import type { Value } from "../net/channel.ts";
-import { askBox, attempt, countInput } from "./ask.ts";
+import { askBox, attempt, countInput, showRules } from "./ask.ts";
 import { medalData, number } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, press, tabsAt } from "./exact.ts";
-import { button, panel, slot, type Item, type Quality } from "./frame.ts";
+import { slot, type Item, type Quality } from "./frame.ts";
 import { at, dropWindow, originalWindow, pager, showWindow } from "./original.ts";
 import { tabRow } from "./tables.ts";
 
@@ -57,7 +57,7 @@ export class MedalPanel {
     [this.data, this.all, this.tab, this.page, this.chosen] = [data, rules.medalsOf(answer), PET_TAB, 0, 0];
     const tabs = tabRow("Ấn chương", TABS.map(([name]) => ({ name })), (index) => { this.tab = index; this.chosen = 0; this.draw(); });
     this.box = originalWindow("Ấn Chương", { width: 545, height: 405 }, () => this.close(), tabsAt(tabs, 10, 40, TABS.map(([, width]) => width)),
-      at(make("div", "well"), 10, 60, 360, 330), this.side, at(make("div", "well"), 375, 60, 160, 330), at(this.bag, 380, 63), at(this.pages.view, 380, 336), press("Tự chỉnh", [423, 365, 70, 23], "main", () => this.arrange()));
+      at(make("div", "well"), 10, 60, 360, 330), this.side, at(make("div", "well"), 375, 60, 160, 330), at(this.bag, 380, 63), at(this.pages.view, 380, 336), press("Tự chỉnh", [423, 365, 70, 23], "plain", () => this.arrange()));
     this.box.classList.add("medals");
     this.draw();
     showWindow(this.ui, this.box);
@@ -165,7 +165,7 @@ export class MedalPanel {
       ...(woken ? [line(`LV ${woken[2]}`, [97.5, 213, 40, 20], { align: "center" }), line("Thuộc tính Khắc Ấn", [223, 263, 131, 20], { color: HEAD, align: "center" }), line(rules.givenBy(woken), [232, 291, 124, 20])] : []),
       line("Kích hoạt Dòng Khắc Ấn", [30, 321, 175, 20], { align: "center" }), line(woken?.[0] ?? "", [30, 342, 175, 20], { color: YELLOW, align: "center" }),
       line("Thuộc tính cơ bản", [229, 89, 119, 20], { color: HEAD, align: "center" }), ...given.map((words, index) => line(words, [232, 113 + index * 28, 124, 20])),
-      press("Cách chơi", [219, 353, 65, 23], "main", () => this.words("Cách chơi", guides.play)), press("Khắc Ấn", [293, 353, 65, 23], "main", () => this.words("Khắc Ấn", isHero ? guides.hero : guides.pet))];
+      press("Cách chơi", [219, 353, 65, 23], "plain", () => this.words(guides.play)), press("Khắc Ấn", [293, 353, 65, 23], "plain", () => this.words(isHero ? guides.hero : guides.pet))];
   }
   private work(): readonly HTMLElement[] {
     const isBreaking = this.tab === BREAK_TAB;
@@ -177,17 +177,11 @@ export class MedalPanel {
     if (isBreaking) {
       const input = countInput(1, medal?.count ?? 1);
       return [...facts, line("Ấn Chương Phân Giải", [130, 176, 122, 22], { align: "center" }), line(row ? number.format(row[7]) : "", [190, 282, 84, 20]), at(input, 124, 360, 72, 22),
-        press("Giải", [163, 334, 50, 23], "main", () => this.breakUp(1, 1)), press("Ph.Giải Nhiều", [203, 360, 84, 23], "main", () => this.breakUp(Math.floor(Number(input.value)), 2))];
+        press("Giải", [163, 334, 50, 23], "plain", () => this.breakUp(1, 1)), press("Ph.Giải Nhiều", [203, 360, 84, 23], "plain", () => this.breakUp(Math.floor(Number(input.value)), 2))];
     }
     const next = medal && rules.nextOf(this.data!, medal.kind);
     return [...facts, line("Ấn Chương thăng cấp", [127, 176, 124, 22], { align: "center" }), line(row && row[8] > 0 ? number.format(row[8]) : "", [190, 282, 84, 20]), line("Thuộc tính", [16, 176, 110, 22], { align: "center" }), line("Thuộc tính sau", [252, 176, 110, 22], { align: "center" }),
-      line(row ? rules.givenBy(row) : "", [16, 206, 146, 22], { align: "center" }), line(next ? rules.givenBy(next) : row ? "Đã đạt cấp cao nhất" : "", [218, 206, 148, 22], { align: "center" }), press("Thăng", [163, 335, 50, 23], "main", () => this.raise())];
+      line(row ? rules.givenBy(row) : "", [16, 206, 146, 22], { align: "center" }), line(next ? rules.givenBy(next) : row ? "Đã đạt cấp cao nhất" : "", [218, 206, 148, 22], { align: "center" }), press("Thăng", [163, 335, 50, 23], "plain", () => this.raise())];
   }
-  private words(title: string, all: string): void {
-    this.ui.querySelector(":scope > .question")?.remove();
-    const away = (): void => box.remove();
-    const box = panel(title, away, make("div", "medal-guide scroll", ...all.split("\n").map((one) => make("p", "", one))), make("div", "row", button("Đóng", "main", away)));
-    box.classList.add("question");
-    this.ui.append(box);
-  }
+  private words(all: string): void { showRules(this.ui, all); }
 }

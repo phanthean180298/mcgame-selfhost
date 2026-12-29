@@ -50,6 +50,6 @@ export class TreatPanel {
     }));
     this.body.replaceChildren(at(make("div", "well"), 11, 42, 178, 416), at(list, 15, 49, 170, 400), at(make("div", "well"), 192, 42, 486, 416), ...(chosen ? [line(chosen.name, [210, 62, 450, 30], { size: 20, align: "center", color: "#ffdf71" }),
       line("Đang mở", [220, 109, 300, 20], { color: "#7dff7a" }), line("Giới thiệu", [220, 137, 200, 20], { size: 13, color: "#ffdf71" }), at(make("p", "play-words", chosen.words), 230, 157, 418, 46),
-      line("Phần thưởng", [220, 206, 200, 20], { size: 13, color: "#ffdf71" }), at(make("p", "play-words", chosen.prize), 230, 228, 418, 158), press("Đến ngay", [374, 402, 121, 34], "main", () => chosen.open(this.doors))] : [line("Hiện chưa có sự kiện.", [210, 220, 450, 20], { align: "center" })]));
+      line("Phần thưởng", [220, 206, 200, 20], { size: 13, color: "#ffdf71" }), at(make("p", "play-words", chosen.prize), 230, 228, 418, 158), press("Đến ngay", [374, 402, 121, 34], "plain", () => chosen.open(this.doors))] : [line("Hiện chưa có sự kiện.", [210, 220, 450, 20], { align: "center" })]));
   }
 }

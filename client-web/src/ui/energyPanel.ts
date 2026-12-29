@@ -4,10 +4,10 @@ import * as energy from "../game/energy.ts";
 import type { Energy } from "../game/energy.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, attempt } from "./ask.ts";
+import { askBox, attempt, showRules } from "./ask.ts";
 import { number } from "./data.ts";
 import { make } from "./dom.ts";
-import { button, panel } from "./frame.ts";
+import { button } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { art } from "./starParts.ts";
@@ -147,12 +147,5 @@ export class EnergyPanel {
       at(link("Cách Chơi", () => this.explain()), 327, 14, 77, 17), at(make("p", "energy-hint", "Thu thập nguyên tố theo công thức thứ tự sẽ nhận thưởng, cứ 12h trưa mỗi ngày sẽ làm mới công thức"), 15, 373, 390), at(refresh, 57, 395, 84, 26), at(gather, 225, 395, 84, 26),
       at(make("p", "energy-left", again ? `Làm Mới mất: ${again} vàng` : `Miễn phí Làm Mới: ${all.refreshes}/${energy.FREE_REFRESHES}`), 39, 427), at(make("p", "energy-left", take ? `Thu thập sẽ Tiêu hao:${take} vàng` : `Miễn phí Thu thập: ${all.picks}/${energy.FREE_PICKS}`), 206, 427));
   }
-  private explain(): void {
-    this.ui.querySelector(":scope > .question")?.remove();
-    const away = (): void => { box.remove(); };
-    const box = panel("Cách Chơi", away, make("div", "scroll energy-rules", ...RULES.map((rule) => make("p", "", rule))), make("div", "row", button("Đồng ý", "main", away)));
-    box.classList.add("question");
-    this.ui.append(box);
-    box.querySelector<HTMLButtonElement>(".btn")?.focus();
-  }
+  private explain(): void { showRules(this.ui, RULES.join("\n")); }
 }

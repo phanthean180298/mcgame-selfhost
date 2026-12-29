@@ -134,7 +134,7 @@ export class HeartPanel {
       line("Hệ số tăng:", [26, 429, 80, 20], { color: BLUE }), line(`${Math.round(vessel.rate * 100 - 100)}%`, [110, 429, 50, 20], { color: BLUE }),
       ...(isTop ? [] : [line("Ma Năng cần:", [289, 379, 91, 20], { color: BLUE }), line(number.format(vessel.dust), [383, 379, 72, 20], { color: BLUE })]),
       line("Ma Năng có:", [289, 400, 91, 20], { color: BLUE }), line(number.format(this.stock(game.DUST)), [383, 400, 72, 20], { color: BLUE }),
-      press("Thăng cấp", [338, 426, 76, 23], "main", () => this.raise(data, hearts)),
+      press("Thăng cấp", [338, 426, 76, 23], "plain", () => this.raise(data, hearts)),
       at(make("div", "well thin"), 462, 254, 247, 205), line("Tổ hợp tăng", [540, 264, 92, 20], { color: YELLOW, align: "center", tag: "h3" }),
       ...(combos.length > 0 ? combos.map(({ name, gives }, index) => line(`${name}: ${gives}`, [472, 292 + index * 26, 228, 20], { color: BLUE })) : [line("Chưa có tổ hợp nào", [472, 297, 228, 20], { align: "center" })])];
   }
@@ -190,7 +190,7 @@ export class HeartPanel {
       at(place("fuse", from, fuse?.count ?? 0), 158, 195, HOLE, HOLE), at(make("span", "heart-arrow", "➜"), 224, 198, 30, 28), at(slot(to && this.itemOf(to)), 287, 195, HOLE, HOLE),
       line("Đặt Ma Tâm", [139, 232, 73, 20], { align: "center" }),
       at(stepper([0, 0, 52, 22], "Số Ma Tâm cho một lần dung luyện", this.count, game.MOST, (count) => { this.count = Math.max(1, count); tellRate(); }), 150, 259, 52, 22),
-      press("D.Luyện", [209, 259, 58, 23], "main", () => start(false)), press("Toàn bộ", [275, 259, 58, 23], "main", () => start(true)),
+      press("D.Luyện", [209, 259, 58, 23], "plain", () => start(false)), press("Toàn bộ", [275, 259, 58, 23], "plain", () => start(true)),
       line(`Tâm Tinh Thạch: ${number.format(this.stock(game.STONE))}`, [150, 330, 180, 20], { color: BLUE, align: "center" }),
       line(this.withStone ? "Dung luyện thất bại không mất Ma Tâm" : "Dung luyện thất bại sẽ mất Ma Tâm", [110, 380, 250, 20], { align: "center" }),
       box("Dùng Tâm Tinh Thạch", [130, 404, 210, 18], this.withStone, () => { this.withStone = !this.withStone; this.draw(); }),
@@ -198,7 +198,7 @@ export class HeartPanel {
       at(make("div", "well thin"), 462, 254, 247, 205), at(place("melt", melted, melt?.count ?? 0), 562, 312, HOLE, HOLE),
       line("Phân giải Ma Tâm", [520, 264, 130, 20], { color: YELLOW, align: "center", tag: "h3" }),
       at(stepper([0, 0, 58, 22], "Số Ma Tâm phân giải", this.melting, Math.max(1, melt?.count ?? 1), (count) => { this.melting = Math.max(1, count); tellGain(); }), 516, 379, 58, 22),
-      press("Phân giải", [583, 379, 75, 23], "main", () => this.melt(melted)),
+      press("Phân giải", [583, 379, 75, 23], "plain", () => this.melt(melted)),
       line("Phân giải nhận:", [511, 406, 121, 20], { color: YELLOW }), line("Ma Năng", [511, 426, 62, 20], { color: "#00f96f" }), at(Object.assign(this.gain, { className: "heart-number" }), 578, 426, 90, 20)];
   }
   private fuse(from: Heart | undefined, held: Held | undefined, to: Heart | undefined, all: boolean): void {

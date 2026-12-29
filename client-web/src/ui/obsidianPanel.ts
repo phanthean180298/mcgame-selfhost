@@ -4,11 +4,10 @@ import * as game from "../game/obsidian.ts";
 import type { FigureData, Obsidian, ObsidianData } from "../game/obsidian.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, attempt } from "./ask.ts";
+import { askBox, attempt, showRules } from "./ask.ts";
 import { number, obsidianData } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, press } from "./exact.ts";
-import { panel } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 
@@ -73,7 +72,7 @@ export class ObsidianPanel {
       ...game.STONES.map(({ stock, name }, index) => line(`${name}: ${number.format(numberOf(this.session.self, stock))}`, [552, 60 + index * 19, 184, 20], { color: YELLOW })),
       line("Thuộc tính tăng", [552, 105, 176, 23], { color: YELLOW, align: "center", tag: "h3" }),
       ...game.STATS.flatMap(([prop, name], index) => [line(name, [556, 135 + index * 21, 110, 20]), line(game.amountOf(prop, now.gains[prop] ?? 0), [660, 135 + index * 21, 72, 20], { color: "#00ffff", align: "right" })]),
-      press("Cách chơi", [600, 476, 80, 22], "plain", () => this.showRules(data)),
+      press("Cách chơi", [600, 476, 80, 22], "plain", () => this.tellRules(data)),
       press("<", [10, 435, 22, 41], "plain", () => this.turn(-1)), press(">", [513, 435, 22, 41], "plain", () => this.turn(1)),
       ...data.figures.slice(this.first, this.first + IN_VIEW).map((one, index) => this.small(one, this.first + index, 34 + index * 96, now)));
   }
@@ -128,8 +127,7 @@ export class ObsidianPanel {
     });
     void attempt(this.session, this.tell, done, "Chưa kích hoạt được góc này.").finally(() => { this.isBusy = false; this.draw(); });
   }
-  private showRules({ rules }: ObsidianData): void {
-    const box = panel("Cách chơi", () => box.remove(), make("p", "crystal-rules", rules));
-    this.ui.append(box);
+  private tellRules({ rules }: ObsidianData): void {
+    showRules(this.ui, rules);
   }
 }

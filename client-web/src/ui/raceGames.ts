@@ -46,7 +46,7 @@ export class StoneGame extends SmallGame {
   protected inside(): readonly HTMLElement[] {
     const { stones, cutter, chest } = this.data;
     const { played, total, wins, losses } = this.plays;
-    const act = (words: string, spot: readonly [number, number, number, number], isOpen: boolean, done: () => void): HTMLElement => { const button = press(words, spot, "main", done); button.disabled = !this.isPlaying || !isOpen; return button; };
+    const act = (words: string, spot: readonly [number, number, number, number], isOpen: boolean, done: () => void): HTMLElement => { const button = press(words, spot, "plain", done); button.disabled = !this.isPlaying || !isOpen; return button; };
     return [at(make("div", "well"), 21, 58, 93, 176), ...stones.map((stone, kind) => hint(this.place(stone, "", [30 + (kind % 2) * 42, 68 + Math.floor(kind / 2) * 40], () => this.lay(kind)), `${stone.name}\nTrọng lượng: ${WEIGHTS[kind]!.join(" - ")}`)),
       at(make("div", "well"), 10, 240, 113, 77), ...[`Số lần: ${played}/${total}`, `Đúng: ${wins}`, `Sai: ${losses}`].map((words, index) => line(words, [14, 250 + index * 20, 105, 20], { align: "center" })),
       at(make("div", "well"), 142, 58, 180, 200), line(`Trọng lượng: ${this.isOver ? this.weight : scaleWords(this.weight)}`, [142, 68, 180, 20], { align: "center", color: "#ffd700" }),
@@ -123,7 +123,7 @@ export class RaceGame extends SmallGame {
       place.classList.toggle("small-game-theirs", this.at.theirs === step);
       return place;
     });
-    const roll = press("Đổ xúc xắc", [266, 288, 88, 23], "main", () => this.roll());
+    const roll = press("Đổ xúc xắc", [266, 288, 88, 23], "plain", () => this.roll());
     roll.disabled = !this.isPlaying || this.isMoving;
     const die = at(Object.assign(make("img", this.isRolling ? "small-game-die rolling" : "small-game-die"), { src: `/art/icons/${faces[this.face - 1]!}`, alt: `Xúc xắc ${this.face}` }), 280, 212, 60, 60);
     return [at(make("div", "well"), 30, 40, 446, 22), ...[`Số lần: ${played}/${total}`, `Số lần thắng: ${wins}`, `Số lần thua: ${losses}`].map((words, index) => line(words, [70 + index * 125, 41, 120, 20], { align: "center" })),

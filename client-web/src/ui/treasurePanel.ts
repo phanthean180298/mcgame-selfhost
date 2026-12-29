@@ -84,7 +84,7 @@ export class TreasurePanel {
     const words = make("p", "", map ? `Mở được ngay tại chỗ. Còn ${maps.length} bản đồ loại này.` : "");
     const prizes = make("div", "treasure-won", ...this.won);
     prizes.ariaLive = "polite";
-    const press = button(this.won.length > 0 ? "Mở tiếp" : "Mở kho báu", "main", () => { if (map) { press.disabled = true; void this.open(map).catch((error: unknown) => this.tell(wordsOf(error))).finally(() => { if (this.box) this.draw(); }); } });
+    const press = button(this.won.length > 0 ? "Mở tiếp" : "Mở kho báu", "plain", () => { if (map) { press.disabled = true; void this.open(map).catch((error: unknown) => this.tell(wordsOf(error))).finally(() => { if (this.box) this.draw(); }); } });
     press.disabled = !map || this.isBusy;
     this.page.replaceChildren(about, words, prizes, make("div", "treasure-deeds", press, button("Đóng", "plain", () => this.close())));
   }

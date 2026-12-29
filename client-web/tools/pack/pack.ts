@@ -19,6 +19,7 @@ import { isWhole, readEffect } from "./effect.ts";
 import { PICTURES } from "../../folders.ts";
 import { packGear } from "./gear.ts";
 import { packDeeds } from "./deeds.ts";
+import { packGrounds } from "./grounds.ts";
 import { packGuides } from "./guides.ts";
 import { packPlays } from "./plays.ts";
 import { packVip } from "./vipTable.ts";
@@ -374,6 +375,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   }
   if (args[0] === "deeds") return packDeeds(save, share);
   if (args[0] === "guides") return packGuides(save, share);
+  if (args[0] === "grounds") return packGrounds(share);
   if (args[0] === "plays") return packPlays(save, share);
   if (args[0] === "vip") return packVip(save);
   if (args[0] === "gear") return packGear(save);
@@ -423,6 +425,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   packGear(save);
   packDeeds(save, share);
   packGuides(save, share);
+  packGrounds(share);
   packPlays(save, share);
   packVip(save);
   packPetData(save, share);

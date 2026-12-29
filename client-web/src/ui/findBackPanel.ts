@@ -51,7 +51,7 @@ export class FindBackPanel {
   }
   private card(name: string, picture: string, words: string, choices: readonly (readonly [back.Pay, string])[], buy: (pay: back.Pay) => Promise<unknown> | undefined, more: readonly HTMLElement[] = []): HTMLElement {
     const chosen = this.pays.get(name) ?? choices[0]![0];
-    const go = press("Hồi phục", [470, 18, 60, 20], "main", () => {
+    const go = press("Hồi phục", [470, 18, 60, 20], "plain", () => {
       const asked = buy(chosen);
       if (!asked) return;
       go.disabled = true;

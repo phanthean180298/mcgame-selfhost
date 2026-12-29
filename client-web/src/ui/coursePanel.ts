@@ -4,11 +4,13 @@ import { bigAfter, courseOf, LEVEL_EXP, LEVEL_GOLD, LEVELS, PAID_GOLD, type Awar
 import type { Session } from "../game/session.ts";
 import type { Value } from "../net/channel.ts";
 import { askBox, attempt } from "./ask.ts";
-import { courseData, number } from "./data.ts";
+import { courseData } from "./data.ts";
 import { make } from "./dom.ts";
-import { line, press, stepper, tabsAt } from "./exact.ts";
+import { deedBar } from "./deedCard.ts";
+import { line, press, stepper, tabsAt, told } from "./exact.ts";
 import { sampleOf } from "./exchangePanel.ts";
 import { slot } from "./frame.ts";
+import { ground } from "./ground.ts";
 import { hint } from "./hover.ts";
 import { explain, see, type Seen } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
@@ -16,8 +18,9 @@ import { tabRow } from "./tables.ts";
 
 const NAME = "Khóa Học Đặc Huấn";
 const [DAILY, WEEKLY] = [1, 2];
+const BOLD = { size: 14, bold: true } as const;
 const pictureOf = (path: string): string => `url("/art/icons/${path}")`;
-const [GOAL_WIDTH, GOAL_HEIGHT] = [375, 104];
+const [GOAL_WIDTH, GOAL_HEIGHT] = [373, 102];
 
 export class CoursePanel {
   private box: HTMLElement | undefined;
@@ -26,7 +29,7 @@ export class CoursePanel {
   private news: Value | undefined;
   private tab = 0;
   private goalTab = 0;
-  private readonly rules = at(make("p", "course-rules scroll"), 16, 48, 588, 119);
+  private readonly rules = make("p");
   private readonly head = make("div");
   private readonly body = make("div");
 
@@ -45,8 +48,8 @@ export class CoursePanel {
     if (this.box) return;
     [this.data, this.tab, this.goalTab, this.news] = [data, 0, 0, undefined];
     this.banner.style.backgroundImage = pictureOf(data.pictures.banner);
-    this.box = originalWindow(NAME, { width: 839, height: 585 }, () => this.toggle(), at(make("div", "well"), 8, 38, 823, 538), this.rules, this.banner, this.head,
-      tabsAt(tabRow(NAME, [{ name: "Tiến độ khóa học" }, { name: "Nhiệm vụ hàng ngày/tuần" }], (index) => { this.tab = index; this.draw(); }), 29, 235, [150, 180]), at(make("div", "well thin"), 16, 260, 806, 308), this.body);
+    this.box = originalWindow(NAME, { width: 839, height: 585 }, () => this.toggle(), ground("course", [1, 32, 836, 553]), told(this.rules, [16, 48, 588, 119]), this.banner, this.head,
+      tabsAt(tabRow(NAME, [{ name: "Tiến độ khóa học" }, { name: "Nhiệm vụ hàng ngày/tuần" }], (index) => { this.tab = index; this.draw(); }), 29, 235, [150, 180]), this.body);
     this.draw();
     showWindow(this.ui, this.box);
     this.session.sendOnly("getTXKCData");
@@ -55,11 +58,9 @@ export class CoursePanel {
     const data = this.data!;
     const course = courseOf(this.news ?? null, data);
     this.rules.textContent = data.rules.replace("{start}", course.start).replace("{end}", course.end);
-    const bar = at(make("div", "soul-bar", make("i"), make("b", "", `${course.exp} / ${LEVEL_EXP}`)), 111, 181, 363, 16);
-    bar.querySelector("i")!.style.transform = `scaleX(${course.exp / LEVEL_EXP})`;
-    this.head.replaceChildren(line(`Level: ${course.level}`, [16, 179, 90, 20]), line(`Ngày còn lại: ${course.days}`, [16, 202, 150, 20]), bar,
-      course.isPaid ? press("Mua exp khóa học", [494, 175, 110, 32], "main", () => this.askLevels(course)) : press("Mua Khóa Học Cao Cấp", [494, 175, 110, 32], "main", () => this.askPaid()),
-      press("Shop Bút Chì", [494, 217, 110, 32], "main", () => this.session.sendOnly("openTXKCShop")));
+    this.head.replaceChildren(line(`Level:  ${course.level}`, [16, 179, 85, 23], BOLD), line(`Ngày còn lại: ${course.days}`, [16, 202, 200, 23], BOLD), deedBar(course.exp, LEVEL_EXP, [101, 183, 371, 13], ""), line(`${course.exp} / ${LEVEL_EXP}`, [101, 178, 371, 23], { ...BOLD, align: "center" }),
+      course.isPaid ? press("Mua exp khóa học", [494, 175, 110, 32], "plain", () => this.askLevels(course)) : press("Mua Khóa Học Cao Cấp", [494, 175, 110, 32], "plain", () => this.askPaid()),
+      press("Khóa Học Đặc Huấn", [494, 217, 110, 32], "plain", () => this.session.sendOnly("openTXKCShop")));
     if (this.tab === 0) this.drawSteps(course, data); else this.drawGoals(course);
   }
   private gift(award: Award, isTaken: boolean): HTMLElement {
@@ -75,33 +76,33 @@ export class CoursePanel {
       const lock = hint(make("i", "course-lock"), "Mở khóa học cao cấp để nhận");
       lock.style.backgroundImage = pictureOf(pictures.lock);
       const step = make("div", level === course.level ? "course-step now" : "course-step", at(this.gift(paid[index]!, level <= course.paidTaken), 15, 20, 32, 32),
-        ...(course.isPaid ? [] : [at(lock, 4, 48, 28, 28)]), line(`Lv${level}`, [2, 79, 58, 22], { size: 14, align: "center" }), at(this.gift(award, level <= course.freeTaken), 15, 121, 32, 32));
+        ...(course.isPaid ? [] : [at(lock, 4, 48, 28, 28)]), line(`Lv${level}`, [2, 79, 58, 22], { ...BOLD, align: "center" }), at(this.gift(award, level <= course.freeTaken), 15, 121, 32, 32));
       step.style.backgroundImage = pictureOf(pictures.step);
       return step;
     });
     const row = at(make("div", "course-row", ...steps), 123, 326, 560, 184);
     const big = bigAfter(course.level);
-    const [freeButton, paidButton] = [press("Phần thưởng khóa học", [203, 535, 140, 28], "main", () => this.session.sendOnly("takeTXKCFreeAward")), press("Phần thưởng khóa học cao cấp", [26, 535, 160, 28], "main", () => this.session.sendOnly("takeTXKCAdvanAward"))];
+    const [freeButton, paidButton] = [press("Phần thưởng khóa học", [203, 535, 140, 30], "blue", () => this.session.sendOnly("takeTXKCFreeAward")), press("Phần thưởng khóa học cao cấp", [26, 535, 160, 30], "blue", () => this.session.sendOnly("takeTXKCAdvanAward"))];
     freeButton.disabled = course.level <= course.freeTaken;
     paidButton.disabled = !course.isPaid || course.level <= course.paidTaken;
-    this.body.replaceChildren(line("Cao cấp", [26, 352, 92, 20], { align: "center", color: "#ffd700" }), line("Thường", [26, 455, 92, 20], { align: "center" }), row, freeButton, paidButton,
-      ...(big ? [line(`Quà Lv${big}`, [700, 312, 100, 20], { align: "center", color: "#ffd700" }), at(this.gift(paid[big - 1]!, false), 733, 349, 32, 32), at(this.gift(free[big - 1]!, false), 733, 452, 32, 32)] : []));
+    this.body.replaceChildren(ground("courseSteps", [16, 260, 806, 315]), row, freeButton, paidButton,
+      ...(big ? [at(this.gift(paid[big - 1]!, false), 733, 349, 32, 32), at(this.gift(free[big - 1]!, false), 733, 452, 32, 32)] : []));
     requestAnimationFrame(() => { const shown = row.children[Math.max(0, Math.min(LEVELS, course.level) - 1)] as HTMLElement | undefined; if (shown) row.scrollLeft = shown.offsetLeft - (row.firstElementChild as HTMLElement).offsetLeft; });
   }
   private drawGoals(course: Course): void {
     const row = tabRow("Nhiệm vụ", [{ name: "Nhiệm vụ hàng ngày" }, { name: "Nhiệm vụ hàng tuần" }], (index) => { this.goalTab = index; this.draw(); });
     [...row.querySelectorAll("button")].forEach((button, index) => { button.ariaSelected = String(index === this.goalTab); });
     const goals = this.goalTab === 0 ? course.daily : course.weekly;
-    const door = at(make("div", "course-banner", press("Mở Nhiệm Vụ Hàng Ngày", [298, 118, 180, 28], "main", () => this.session.sendOnly("takeTXKCDailyQuest"))), 31, 297, 776, 263);
+    const door = at(make("div", "course-banner", press("Mở Nhiệm Vụ Hàng Ngày", [298, 118, 180, 28], "blue", () => this.session.sendOnly("takeTXKCDailyQuest"))), 31, 297, 776, 263);
     door.style.backgroundImage = pictureOf(this.data!.pictures.room);
-    this.body.replaceChildren(tabsAt(row, 39, 268, [140, 140]), goals
-      ? at(make("div", "course-goals scroll", ...goals.map((goal, index) => at(this.goal(goal), 10 + (index % 2) * GOAL_WIDTH, 10 + Math.floor(index / 2) * GOAL_HEIGHT, 365, 94))), 31, 297, 776, 263)
+    this.body.replaceChildren(at(make("div", "well"), 16, 260, 806, 315), at(make("div", "well"), 26, 292, 786, 273), tabsAt(row, 39, 265, [140, 140]), goals
+      ? at(make("div", "course-goals scroll", ...goals.map((goal, index) => at(this.goal(goal), (index % 2) * GOAL_WIDTH, Math.floor(index / 2) * GOAL_HEIGHT, 365, 94))), 31, 297, 776, 263)
       : door);
   }
   private goal({ id, words, exp, isSpecial, isReady }: Goal): HTMLElement {
-    const take = press("Nhận", [282, 26, 73, 25], "main", () => this.session.sendOnly("TXKCGetProgressEXP", this.goalTab === 0 ? DAILY : WEEKLY, id));
+    const take = press("Nhận", [282, 26, 73, 25], "blue", () => this.session.sendOnly("TXKCGetProgressEXP", this.goalTab === 0 ? DAILY : WEEKLY, id));
     take.disabled = !isReady;
-    const card = make("div", isSpecial ? "course-goal special" : "course-goal", line(words, [10, 22, 268, 22], { size: 15 }), line(`EXP nhận: ${exp}`, [10, 54, 200, 20]), take);
+    const card = make("div", isSpecial ? "well course-goal special" : "well course-goal", line(words, [10, 22, 270, 24], { size: 16, bold: true }), line(`EXP nhận:  ${exp}`, [10, 54, 200, 20], { bold: true }), take);
     if (isSpecial) card.style.backgroundImage = pictureOf(this.data!.pictures.special);
     return card;
   }
@@ -112,12 +113,12 @@ export class CoursePanel {
     const most = LEVELS - level;
     if (most <= 0) return this.tell("Khóa học đã đạt cấp cao nhất.");
     let count = 1;
-    const [up, cost] = [line("", [146, 71, 140, 20]), line("", [146, 93, 140, 20])];
-    const say = (): void => { up.textContent = `Tăng ${count} cấp (${number.format(count * LEVEL_EXP)} EXP)`; cost.textContent = `Cần tiêu ${number.format(count * LEVEL_GOLD)} vàng`; };
+    const [up, cost] = [line("", [157, 71, 130, 23], { size: 14 }), line("", [157, 93, 130, 23], { size: 14, color: "#ff0000" })];
+    const say = (): void => { up.textContent = `Tăng lên lv${count}`; cost.textContent = `Cần tiêu ${count * LEVEL_GOLD} vàng`; };
     const away = (): void => dropWindow(box);
-    const sure = (): void => askBox(this.ui, "Mua exp khóa học", `Xác định tiêu ${number.format(count * LEVEL_GOLD)} vàng để mua ${number.format(count * LEVEL_EXP)} exp, tăng Khóa Học Đặc Huấn lên lv${level + count}?`, () => { away(); this.session.sendOnly("buyTXKCEXP", count); });
-    const box = originalWindow("Chọn lượng exp mua", { width: 292, height: 170 }, away, line(`Chọn mua exp, ${LEVEL_GOLD} Vàng = ${LEVEL_EXP} EXP`, [12, 44, 268, 20]), line("Số cấp:", [12, 78, 50, 20]),
-      stepper([62, 77, 74, 22], "Số cấp", count, most, (value) => { count = Math.max(1, value); say(); }), up, cost, press("Xác nhận", [15, 130, 100, 26], "main", sure), press("Hủy bỏ", [168, 130, 100, 26], "plain", away));
+    const sure = (): void => askBox(this.ui, "Mua exp khóa học", `Xác định tiêu ${count * LEVEL_GOLD} vàng để mua ${count * LEVEL_EXP}exp tăng cấp Khóa Học Đặc Huấn lên lv${level + count}?`, () => { away(); this.session.sendOnly("buyTXKCEXP", count); });
+    const box = originalWindow("Chọn lượng exp mua", { width: 292, height: 170 }, away, line(`Chọn mua exp, ${LEVEL_GOLD} Vàng=${LEVEL_EXP} EXP`, [5, 44, 280, 23], { size: 14 }), line("EXP:", [7, 77, 42, 23], { size: 14 }),
+      stepper([48, 77, 96, 22], "Lượng exp mua", LEVEL_EXP, most * LEVEL_EXP, (value) => { count = Math.min(most, Math.max(1, Math.round(value / LEVEL_EXP))); say(); }, LEVEL_EXP), up, cost, press("Xác nhận", [15, 130, 100, 26], "blue", sure), press("Hủy bỏ", [168, 130, 100, 26], "blue", away));
     say();
     showWindow(this.ui, box);
   }

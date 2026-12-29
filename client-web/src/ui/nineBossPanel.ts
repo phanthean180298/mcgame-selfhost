@@ -5,7 +5,7 @@ import type { Session } from "../game/session.ts";
 import { askBox, attempt } from "./ask.ts";
 import { nineBossData } from "./data.ts";
 import { make } from "./dom.ts";
-import { press, tabsAt } from "./exact.ts";
+import { press, tabsAt, told } from "./exact.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { tabRow } from "./tables.ts";
 
@@ -17,7 +17,7 @@ export class NineBossPanel {
   private data: NineBossData | undefined;
   private now: NineBoss = { top: 0, today: 0, isTaken: false };
   private readonly picture = Object.assign(make("img", "nine-boss-picture"), { alt: "" });
-  private readonly words = make("p", "nine-boss-words scroll");
+  private readonly words = make("p");
   private readonly buttons = make("div");
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {}
@@ -31,8 +31,8 @@ export class NineBossPanel {
     if (this.box) return;
     [this.data, this.now] = [data, nineBossOf(answer)];
     const names = ["Quy Tắc", ...data.floors.map((_, index) => `T.${index + 1}`)];
-    this.box = originalWindow(NAME, { width: 495, height: 467 }, () => this.close(), at(make("div", "well"), 15, 34, 335, 308), at(this.picture, 20, 38, 325, 300), this.buttons,
-      tabsAt(tabRow(NAME, names.map((name) => ({ name })), (floor) => this.show(floor)), 20, 344, [76, ...data.floors.map(() => 40)]), at(this.words, 12, 370, 471, 88));
+    this.box = originalWindow(NAME, { width: 495, height: 467 }, () => this.close(), at(this.picture, 25, 39, 317, 298), this.buttons,
+      tabsAt(tabRow(NAME, names.map((name) => ({ name })), (floor) => this.show(floor)), 20, 344, [80, ...data.floors.map(() => 40)]), told(this.words, [12, 367, 465, 90]));
     this.show(0);
     this.draw();
     showWindow(this.ui, this.box);
@@ -46,11 +46,11 @@ export class NineBossPanel {
   private draw(): void {
     const { now } = this;
     const fights = Array.from({ length: FLOORS }, (_, index) => {
-      const button = press(`Khiêu chiến tầng ${index + 1}`, [362, 39 + index * 31, 118, 23], "main", () => { this.close(); this.session.sendOnly("attachThisFloorBoss", index + 1); });
+      const button = press(`Khiêu chiến tầng ${index + 1}`, [362, 39 + index * 31, 109, index ? 20 : 23], "pay", () => { this.close(); this.session.sendOnly("attachThisFloorBoss", index + 1); });
       button.disabled = !mayFight(now, index + 1);
       return button;
     });
-    const [take, buy] = [press("Nhận", [356, 317, 51, 21], "main", () => this.askTake()), press("Trực tiếp nhận", [411, 317, 74, 21], "main", () => this.askBuy())];
+    const [take, buy] = [press("Nhận", [348, 315, 51, 21], "plain", () => this.askTake()), press("Trực tiếp nhận", [407, 315, 70, 21], "plain", () => this.askBuy())];
     take.disabled = now.isTaken || now.today === 0;
     buy.disabled = now.isTaken || now.top === 0;
     this.buttons.replaceChildren(...fights, take, buy);

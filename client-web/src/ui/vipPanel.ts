@@ -65,7 +65,7 @@ export class VipPanel {
       well.addEventListener("click", () => { this.shown = card.card; this.draw(); });
     }
     return [well, at(picture(`card${card.card}`, "vip-look"), left + 18, 123, 32, 32), line(card.name, [left + 60, 111, 84, 18], { color: LEVELS[card.card - 1]!.color, align: "center" }),
-      at(make("i", "vip-gold"), left + 66, 130, 15, 15), line(number.format(card.gold), [left + 84, 128, 56, 18]), press("Mua", [left + 74, 147, 57, 20], "main", () => this.buy(card))];
+      at(make("i", "vip-gold"), left + 66, 130, 15, 15), line(number.format(card.gold), [left + 84, 128, 56, 18]), press("Mua", [left + 74, 147, 57, 20], "plain", () => this.buy(card))];
   }
   private buy(card: (typeof CARDS)[number]): void {
     const why = whyNotBuy(this.vip, card.card) || (Number(this.session.self.gold ?? 0) < card.gold ? "Không đủ vàng." : "");

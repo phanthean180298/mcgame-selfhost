@@ -1,2 +1,1 @@
-.nine-boss-picture { object-fit: contain; }
-.nine-boss-words { margin: 0; overflow-y: auto; white-space: pre-line; font-size: calc(12 * var(--d)); line-height: 1.4; }
+.nine-boss-picture { object-fit: fill; }

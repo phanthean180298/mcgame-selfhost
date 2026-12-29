@@ -192,7 +192,7 @@ export class FarmPanel {
     if (isOwn) strength.title = `Năng lượng: ${numberOf(self, "actpoint")}/${numberOf(self, "maxActpoint")}`;
     const face = isOwn ? String(self.iconCode ?? "") : own;
     const raise = isOwn && price !== undefined && this.isMine
-      ? [press("Up", [198, 0, 46, 22], "main", () => askBox(this.ui, "Thăng cấp trang viên", `Để thăng cấp trang viên cần tốn ${number.format(price)} ngân phiếu, xác nhận có thăng cấp không?`, () => void this.act((farm) => farms.raise(this.session, farm), "Chưa thăng cấp được trang viên.")))] : [];
+      ? [press("Up", [198, 0, 46, 22], "plain", () => askBox(this.ui, "Thăng cấp trang viên", `Để thăng cấp trang viên cần tốn ${number.format(price)} ngân phiếu, xác nhận có thăng cấp không?`, () => void this.act((farm) => farms.raise(this.session, farm), "Chưa thăng cấp được trang viên.")))] : [];
     return at(make("section", "farm-card", at(Object.assign(make("img"), { src: faceOf(face) ?? "/art/farm/head.jpg", alt: "" }), 5, 5, 49, 47), at(make("i", "farm-facts"), 60, 20, 127, 37),
       line(`Lv:${level > 0 ? level : "--"}`, [60, 1, 45, 18], { align: "center" }), line(name, [101, 1, 86, 18], { align: "center" }), line(`Cấp độ trang viên:${size}`, [60, 18, 125, 16]), strength, bar, ...raise), 0, isOwn ? 0 : 61, 250, 57);
   }

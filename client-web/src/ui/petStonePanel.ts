@@ -6,11 +6,11 @@ import { gearPlace } from "../game/petCare.ts";
 import * as game from "../game/petStones.ts";
 import type { Inlaid, Pile, Stone, StoneData, Way } from "../game/petStones.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, attempt } from "./ask.ts";
+import { askBox, attempt, showRules } from "./ask.ts";
 import { number, stoneData } from "./data.ts";
 import { make } from "./dom.ts";
 import { box, line, lines, press, stepper, tabsAt, type Spot } from "./exact.ts";
-import { panel, slot, type Item, type Quality } from "./frame.ts";
+import { slot, type Item, type Quality } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { see, type Seen } from "./itemView.ts";
 import { at, dropWindow, originalWindow, pager, showWindow, widenWindow } from "./original.ts";
@@ -178,7 +178,7 @@ export class PetStonePanel {
     return [line("Dung hợp", [62, 160, 84, 20], { color: YELLOW, align: "center" }), line("Sau khi dung hợp", [193, 160, 120, 20], { color: YELLOW, align: "center" }),
       this.chosenSlot(0, data, "Bấm một thú thạch trong túi", [87, 191], pile?.count), at(stone ? this.stoneSlot({ id: stone.next, skill: 0 }, data, 1) : slot(undefined), 236, 191, HOLE, HOLE),
       line("Hợp", [68, 256, 40, 20], { color: BLUE }), this.counted("Số lần dung hợp", [112, 254, 62, 22], pile?.count ?? 1, (count) => `Ng.phiếu: ${number.format((stone?.silver ?? 0) * count)}`),
-      press("Hợp", [182, 254, 40, 23], "main", fuse), at(Object.assign(this.told, { className: "stone-told" }), 230, 255, 126, 20)];
+      press("Hợp", [182, 254, 40, 23], "plain", fuse), at(Object.assign(this.told, { className: "stone-told" }), 230, 255, 126, 20)];
   }
   private energyPage(data: StoneData): readonly HTMLElement[] {
     const give = (): void => {
@@ -187,7 +187,7 @@ export class PetStonePanel {
       this.act(() => game.giveEnergy(this.session, piles));
     };
     return [line("Đá chính", [156, 162, 60, 20], { color: YELLOW, align: "center" }), line("Đá phụ", [244, 143, 54, 20], { color: YELLOW, align: "center" }), line("Đá phụ", [78, 143, 54, 20], { color: YELLOW, align: "center" }),
-      ...FOR_ENERGY.map((spot, index) => this.chosenSlot(index, data, "Bấm thú thạch cấp 5 trong túi", spot)), press("Tụ Linh", [160, 255, 54, 23], "main", give)];
+      ...FOR_ENERGY.map((spot, index) => this.chosenSlot(index, data, "Bấm thú thạch cấp 5 trong túi", spot)), press("Tụ Linh", [160, 255, 54, 23], "plain", give)];
   }
   private inlayPage(data: StoneData): readonly HTMLElement[] {
     const { worked } = this;
@@ -205,7 +205,7 @@ export class PetStonePanel {
     const skill = pile && data.skills[pile.skill];
     return [press("Hướng dẫn", [18, 136, 66, 20], "plain", () => this.showGuide(data)), line("Bảo Thạch Tụ Linh", [60, 160, 110, 20], { color: YELLOW, align: "center" }), line("Đặc Tính Bảo Thạch", [206, 140, 150, 20], { color: YELLOW, align: "center" }),
       this.chosenSlot(0, data, "Bấm một Tụ Linh Thạch trong túi", [96, 186]), line("Tụ Linh Thạch cần:", [40, 230, 110, 20], { color: BLUE }), line(number.format(game.COSTS[this.way]), [152, 230, 44, 20], { color: BLUE }),
-      ...WAYS.map(([way, name, top]) => box(name, [30, top, 128, 18], this.way === way, () => { this.way = way; this.draw(); })), press("Luyện", [160, 268, 44, 23], "main", () => this.drawSkill(pile, data)),
+      ...WAYS.map(([way, name, top]) => box(name, [30, top, 128, 18], this.way === way, () => { this.way = way; this.draw(); })), press("Luyện", [160, 268, 44, 23], "plain", () => this.drawSkill(pile, data)),
       ...(stone ? [lines(`Tăng: ${game.propWords(stone)}\n${skill ? `Kỹ năng thạch: ${skill.name}\nHiệu ứng: ${skill.words}` : "Chưa có kỹ năng"}`, [212, 162, 144, 142], BLUE)] : [])];
   }
   private drawSkill(pile: Pile | undefined, data: StoneData): void {
@@ -232,10 +232,9 @@ export class PetStonePanel {
     };
     return [line("Phân giải TLThạch", [122, 149, 130, 20], { color: YELLOW, align: "center" }), this.chosenSlot(0, data, "Bấm một bảo thạch trong túi", [170, 175], pile?.count),
       at(Object.assign(this.told, { className: "stone-told center" }), 100, 217, 174, 20), this.counted("Số bảo thạch phân giải", [119, 254, 70, 22], pile?.count ?? 1, (count) => `TLThạch nhận: ${number.format((stone?.melts ?? 0) * count)}`),
-      press("Giải", [201, 254, 44, 23], "main", melt)];
+      press("Giải", [201, 254, 44, 23], "plain", melt)];
   }
   private showGuide({ guide }: StoneData): void {
-    const guideBox = panel("Hướng dẫn", () => guideBox.remove(), make("p", "crystal-rules", guide));
-    this.ui.append(guideBox);
+    showRules(this.ui, guide);
   }
 }

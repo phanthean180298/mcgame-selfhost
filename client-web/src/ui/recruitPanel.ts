@@ -52,7 +52,7 @@ export class RecruitPanel {
       line("Tìm nhóm", [60, 46, 100, 23], { align: "center", color: HEAD, tag: "h3", size: 14 }), line("Mục tiêu", [20, 80, 55, 20]), tick, ...goals.parts,
       line("Phạm vi cấp độ", [20, 275, 120, 20]), ...levels.parts, line("--", [84, 297, 26, 20], { align: "center" }), line("Thời gian trễ nhất", [20, 326, 153, 20]), ...time.parts,
       line("Mời nhóm", [404, 46, 100, 23], { align: "center", color: HEAD, tag: "h3", size: 14 }), at(this.list, 228, 76, 452, 278), at(this.pages.view, 379, 357, 150, 23),
-      press("Làm mới", [616, 357, 64, 23], "plain", () => this.load()), press("Tìm", [76, 390, 60, 25], "main", find), press("Lời mời của tôi", [580, 390, 110, 25], "main", () => this.room.open()));
+      press("Làm mới", [616, 357, 64, 23], "plain", () => this.load()), press("Tìm", [76, 390, 60, 25], "plain", find), press("Lời mời của tôi", [580, 390, 110, 25], "plain", () => this.room.open()));
     this.box.classList.add("recruit");
     showWindow(this.ui, this.box);
     this.load();

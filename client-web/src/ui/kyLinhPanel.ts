@@ -6,11 +6,11 @@ import { spiritName, spiritRange, spiritWords, type SpiritLine } from "../game/g
 import type { Owned } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
 import { bagOf, inBag, isAtHand } from "../game/workshop.ts";
-import { askBox, attempt } from "./ask.ts";
+import { askBox, attempt, showRules } from "./ask.ts";
 import { kyLinhData, number } from "./data.ts";
 import { make } from "./dom.ts";
 import { box as tickBox, line, press, tabsAt } from "./exact.ts";
-import { panel, slot } from "./frame.ts";
+import { slot } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { explain, see, type Seen } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
@@ -57,7 +57,7 @@ export class KyLinhPanel {
     if (this.box) return;
     this.page = 0;
     const tabs = tabsAt(tabRow(NAME, [{ name: "Kỳ Linh" }, { name: "Trùng Chú" }], (index) => { this.page = index === 0 ? 0 : 1; this.fresh = []; this.renew(); }), 23, 34, [66, 66]);
-    this.box = originalWindow(NAME, { width: NARROW, height: TALL }, () => this.close(), tabs, press("Hướng dẫn", [490, 34, 86, 20], "plain", () => this.showRules()), this.body);
+    this.box = originalWindow(NAME, { width: NARROW, height: TALL }, () => this.close(), tabs, press("Hướng dẫn", [490, 34, 86, 20], "plain", () => this.tellRules()), this.body);
     this.bag = foldBag(NARROW + 3, WORK_BAG, this.shop, () => this.drawBag());
     const handle = bagHandle(this.box, this.bag.view, [583, 117], [NARROW, WIDE], () => this.drawBag());
     this.box.append(handle);
@@ -115,7 +115,7 @@ export class KyLinhPanel {
     return tickBox(BUY, [313, top, 248, 22], this.buys[this.page], () => { this.buys[this.page] = !this.buys[this.page]; this.draw(); }, 10);
   }
   private action(words: string, spot: readonly [number, number, number, number], done: () => void): HTMLElement {
-    const button = press(words, spot, "main", done);
+    const button = press(words, spot, "plain", done);
     button.disabled = this.isBusy;
     return button;
   }
@@ -163,8 +163,7 @@ export class KyLinhPanel {
     const { locks } = this;
     this.work(locks, "Dòng thuộc tính đầy chưa khóa, xác nhận Trùng Chú?", (id) => game.recast(this.session, id, locks, this.buys[1]));
   }
-  private showRules(): void {
-    const box = panel("Hướng dẫn", () => box.remove(), make("p", "crystal-rules", this.data!.rules));
-    this.ui.append(box);
+  private tellRules(): void {
+    showRules(this.ui, this.data!.rules);
   }
 }

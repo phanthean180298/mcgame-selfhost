@@ -4,12 +4,12 @@ import "./trialsPanel.css";
 import type { Session } from "../game/session.ts";
 import * as game from "../game/trials.ts";
 import type { Prize, Trials, TrialsData } from "../game/trials.ts";
-import { attempt } from "./ask.ts";
+import { attempt, showRules } from "./ask.ts";
 import { trialsData } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, press, type Spot } from "./exact.ts";
 import { sampleOf } from "./exchangePanel.ts";
-import { panel, slot } from "./frame.ts";
+import { slot } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { explain, see } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
@@ -53,14 +53,14 @@ export class TrialsPanel {
     const { words, first } = data.floors[floor]!;
     const take = press(now.firstTaken[floor] ? "Đã nhận" : "Nhận thưởng", [459, 284, 82, 21], "plain", () => game.takeFirst(this.session, floor));
     take.disabled = !now.won[floor] || now.firstTaken[floor]!;
-    const fight = press("Khiêu chiến", [451, 353, 104, 40], "main", () => this.fight(), 15);
+    const fight = press("Khiêu chiến", [451, 353, 104, 40], "plain", () => this.fight(), 15);
     fight.disabled = !game.isOpen(now, floor);
     this.body.replaceChildren(at(Object.assign(make("img", "trials-ground"), { src: `/art/icons/${data.ground}`, alt: "" }), 13, 63, 593, 343), line("VDRL 1", [18, 43, 77, 20], { color: YELLOW }),
       ...FLOOR_PLACES.map((_, index) => this.floorAt(now, index)),
       hint(press("Quà", [335, 80, 45, 35], "plain", () => this.toggleWeek()), "Thưởng tuần"),
       line("Mô tả", [408, 83, 195, 20], { color: YELLOW, tag: "h3" }), at(make("p", "ghost-rules scroll", words), 399, 105, 200, 95),
       line("Phần thưởng lần đầu", [408, 206, 195, 20], { color: YELLOW, tag: "h3" }), ...first.map((prize, index) => this.prize(prize, [401 + index * 39, 242])), take,
-      line(`Khiêu chiến còn lại: ${now.left}`, [405, 331, 195, 20]), fight, press("Cách chơi", [284, 375, 77, 20], "plain", () => this.showRules(data)));
+      line(`Khiêu chiến còn lại: ${now.left}`, [405, 331, 195, 20]), fight, press("Cách chơi", [284, 375, 77, 20], "plain", () => this.tellRules(data)));
   }
   private floorAt(now: Trials, index: number): HTMLElement {
     const [left, top] = FLOOR_PLACES[index]!;
@@ -79,9 +79,8 @@ export class TrialsPanel {
     if (this.now!.left <= 0) return this.tell("Đã hết lượt khiêu chiến hôm nay.");
     game.fight(this.session, this.floor);
   }
-  private showRules({ rules }: TrialsData): void {
-    const box = panel("Cách chơi", () => box.remove(), make("p", "crystal-rules", rules));
-    this.ui.append(box);
+  private tellRules({ rules }: TrialsData): void {
+    showRules(this.ui, rules);
   }
   private toggleWeek(): void {
     if (this.prizes) return this.closeWeek();
@@ -93,7 +92,7 @@ export class TrialsPanel {
     const [data, now, week] = [this.data!, this.now!, game.weekOf(Date.now())];
     const best = game.bestOf(now, week);
     const isTaken = now.weekTaken === week;
-    const take = press(best > 0 && isTaken ? "Đã nhận" : "Nhận thưởng", [262, 339, 82, 21], "main", () => game.takeWeekly(this.session));
+    const take = press(best > 0 && isTaken ? "Đã nhận" : "Nhận thưởng", [262, 339, 82, 21], "plain", () => game.takeWeekly(this.session));
     take.disabled = best === 0 || isTaken;
     const head: readonly (readonly [string, Spot])[] = [["Tiến độ", [22, 50, 75, 18]], ["Phần thưởng", [101, 50, 200, 18]]];
     this.week.replaceChildren(at(make("div", "well"), 7, 39, 348, 294), ...head.map(([words, spot]) => line(words, spot, { color: YELLOW })),

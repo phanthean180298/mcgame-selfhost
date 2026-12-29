@@ -60,7 +60,7 @@ export abstract class FairGame {
   }
   protected sure(words: string, done: () => void): void { askBox(this.ui, this.name, words, done); }
   protected rules(words: string, spot: Spot): HTMLElement { return at(make("p", "fair-rules scroll", words), ...spot); }
-  protected plus(spot: readonly [left: number, top: number], words: string, done: () => void): HTMLElement { return Object.assign(hint(press("+", [...spot, 18, 18], "main", done), words), { ariaLabel: words }); }
+  protected plus(spot: readonly [left: number, top: number], words: string, done: () => void): HTMLElement { return Object.assign(hint(press("+", [...spot, 18, 18], "plain", done), words), { ariaLabel: words }); }
   /** The right side of the farm, the scale and the cube: the points of the day, the tool with its number, and the rules. */
   protected side(score: number, tool: string, rules: string, ...inside: readonly HTMLElement[]): readonly HTMLElement[] {
     return [at(make("div", "well"), 412, 35, 140, 173), line(`Điểm hôm nay: ${score}`, [418, 43, 129, 20]), at(make("hr"), 432, 65, 100, 1), line(tool, [418, 74, 129, 20], { align: "center", color: "#ffe45c" }), ...inside,

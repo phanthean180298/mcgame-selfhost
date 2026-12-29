@@ -62,7 +62,7 @@ export class RunesPage implements Page {
     return [
       this.bagTabs(host, 31, 92), ...this.places(host, this.resolving, 32, 108, pick), go(host, "Sắp xếp túi", [440, 321, 76, 22], () => calls.arrange(this.bag)),
       line("Nhấn vào phù văn để chọn (có thể chọn nhiều)", [120, 343, 360, 18], { align: "center" }), line(`Phân giải nhận exp phù văn: ${won}`, [120, 358, 360, 18], { align: "center", color: GAIN }),
-      Object.assign(press("Chọn hết", [240, 379, 66, 23], "main", () => { this.chosen = new Set(this.chosen.size === piles.length ? [] : piles.map(({ at: spot }) => spot)); host.redraw(); }), { disabled: host.isBusy }), Object.assign(press("Phân giải Phù Văn", [315, 379, 115, 23], "main", start), { disabled: host.isBusy }),
+      Object.assign(press("Chọn hết", [240, 379, 66, 23], "plain", () => { this.chosen = new Set(this.chosen.size === piles.length ? [] : piles.map(({ at: spot }) => spot)); host.redraw(); }), { disabled: host.isBusy }), Object.assign(press("Phân giải Phù Văn", [315, 379, 115, 23], "plain", start), { disabled: host.isBusy }),
     ];
   }
 }

@@ -51,7 +51,7 @@ export class PlazaPanel {
   private hall(): readonly HTMLElement[] {
     const words = lines(this.data!.rules, [20, 74, 505, 282]);
     words.classList.add("scroll");
-    return [at(make("div", "well"), 5, 60, 535, 306), words, press("Đến đại sảnh", [228, 371, 90, 23], "main", () => { this.close(); this.session.sendOnly("hulaEntraHole"); })];
+    return [at(make("div", "well"), 5, 60, 535, 306), words, press("Đến đại sảnh", [228, 371, 90, 23], "plain", () => { this.close(); this.session.sendOnly("hulaEntraHole"); })];
   }
   private battle(): readonly HTMLElement[] {
     const plaza = this.field.standing ?? this.asked;

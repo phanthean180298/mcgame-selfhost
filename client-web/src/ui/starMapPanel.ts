@@ -130,7 +130,7 @@ export class StarMapPanel {
     const numbered = (words: readonly string[]): readonly (readonly [string, string])[] => words.map((one, index) => [String(index + 1), one]);
     const [palace, middle, first] = [choiceInput("Cung", numbered(this.names)), choiceInput("Mức độ", numbered(sky.TITLE_MIDDLE)), choiceInput("Tính cách", numbered(sky.TITLE_FIRST))];
     const away = (): void => { tipOf(box, undefined); };
-    const form = make("form", "ask star-title", make("h3", "", "Đổi danh hiệu"), make("p", "soft", `Tốn ${sky.TITLE_COST} điểm, dùng trong một tháng.`), palace, middle, first, make("div", "row", button("Thôi", "plain", away), Object.assign(button("Đổi", "main", () => undefined), { type: "submit" })));
+    const form = make("form", "ask star-title", make("h3", "", "Đổi danh hiệu"), make("p", "soft", `Tốn ${sky.TITLE_COST} điểm, dùng trong một tháng.`), palace, middle, first, make("div", "row", button("Thôi", "plain", away), Object.assign(button("Đổi", "plain", () => undefined), { type: "submit" })));
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       away();

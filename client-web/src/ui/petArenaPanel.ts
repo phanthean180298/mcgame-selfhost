@@ -95,7 +95,7 @@ export class PetArenaPanel {
     const { own, hasEntered, log, rivals } = this.arena;
     const rows = rivals.map((rival) => {
       const isMe = String(rival.id) === this.session.me;
-      const go = button("Khiêu chiến", "main", () => this.fight(rival));
+      const go = button("Khiêu chiến", "plain", () => this.fight(rival));
       return make("tr", isMe ? "me" : "", ...[String(rival.rank), rival.team, rival.owner, rival.rate].map((words) => make("td", "", words)), make("td", "", ...(isMe ? [] : [go])));
     });
     const say = make("div", "scroll arena-log", ...log.map(({ name, words, isGuest }) => make("p", "", ...(isGuest ? [make("b", "", name), words] : ["Khiêu chiến ", make("b", "", name), words]))));

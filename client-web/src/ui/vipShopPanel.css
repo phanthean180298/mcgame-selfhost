@@ -12,7 +12,6 @@
 .vip-buyers [data-quality="purple"] { color: var(--q-purple); }
 .vip-buyers [data-quality="orange"] { color: var(--q-orange); }
 .vip-buyers [data-quality="red"] { color: var(--q-red); }
-.vip-shop .vip-none { padding: 20px; font-size: 13px; line-height: 1.45; }
 .vip-list { position: absolute; left: 10px; top: 10px; }
 .vip-every .pager { position: absolute; left: 210px; top: 242px; }
 

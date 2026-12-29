@@ -57,9 +57,9 @@ export class MarriagePanel {
       this.list(["Tên", "Gia tộc", "Giới tính", "Cấp độ", "Trạng thái", "Nhân khí", "Vật phẩm"], this.singles.map(row), "Chưa có ai gửi thông tin tìm người yêu.", 397, 272),
       this.words(`Thông tin tìm người yêu:\n${chosen?.words ?? ""}`, 425, 70, 155, 130),
       this.words(`Thông tin của bạn:\n${this.own.notice}`, 425, 210, 155, 130),
-      press("Ta muốn tìm người yêu", [20, 347, 108, 23], "main", () => this.seek()),
+      press("Ta muốn tìm người yêu", [20, 347, 108, 23], "plain", () => this.seek()),
       press("Hủy tìm người yêu", [132, 347, 88, 23], "plain", () => this.cancel()),
-      press("Ta muốn cầu hôn", [224, 347, 84, 23], "main", () => this.propose(chosen)),
+      press("Ta muốn cầu hôn", [224, 347, 84, 23], "plain", () => this.propose(chosen)),
       line("*Nhấn đôi để mở menu, xem và chat với người chơi đang online", [314, 350, 268, 18], { size: 10, color: "#ffdf71" }),
     ];
   }
@@ -90,14 +90,14 @@ export class MarriagePanel {
   }
   private answers(one: Proposal): HTMLElement {
     if (one.answer !== Answer.none) return make("span", "", one.answer === Answer.yes ? "Đã tiếp nhận" : "Đã từ chối");
-    const answer = (words: string, title: string, kind: "main" | "plain", value: number, question: string): HTMLElement => {
-      const element = Object.assign(button(words, kind, () => askBox(this.ui, title, question, () => this.session.sendOnly("marriageReqFeedback", one.request, value))), { ariaLabel: title });
+    const answer = (words: string, title: string, value: number, question: string): HTMLElement => {
+      const element = Object.assign(button(words, "plain", () => askBox(this.ui, title, question, () => this.session.sendOnly("marriageReqFeedback", one.request, value))), { ariaLabel: title });
       element.addEventListener("click", (event) => event.stopPropagation());
       return element;
     };
     return make("div", "answers",
-      answer("Đồng ý", "Tiếp nhận cầu hôn", "main", Answer.yes, `Bạn đồng ý kết hôn với ${one.name}? Sau đó hai bạn là vợ chồng.`),
-      answer("Từ chối", "Từ chối cầu hôn", "plain", Answer.no, `Bạn từ chối lời cầu hôn của ${one.name}?`));
+      answer("Đồng ý", "Tiếp nhận cầu hôn", Answer.yes, `Bạn đồng ý kết hôn với ${one.name}? Sau đó hai bạn là vợ chồng.`),
+      answer("Từ chối", "Từ chối cầu hôn", Answer.no, `Bạn từ chối lời cầu hôn của ${one.name}?`));
   }
   private cancel(): void {
     if (this.own.notice) askBox(this.ui, "Hủy tìm người yêu", "Xóa thông tin tìm người yêu của bạn? Bạc đã trả không được hoàn lại.", () => this.session.sendOnly("cancelMarriageSekInfo"));
@@ -125,7 +125,7 @@ export class MarriagePanel {
       askBox(this.ui, "Hôn nhân", question, () => { this.stopWriting(); send(words); });
     };
     this.writing = originalWindow("Gửi", { width: 220, height: 285 }, () => this.stopWriting(), at(make("p", "well words rules", rules), 10, 39, 200, 82), line(label, [10, 125, 200, 18]), at(text, 10, 148, 200, 100),
-      press("OK", [50, 254, 55, 21], "main", done), press("Hủy", [115, 254, 55, 21], "plain", () => this.stopWriting()));
+      press("OK", [50, 254, 55, 21], "plain", done), press("Hủy", [115, 254, 55, 21], "plain", () => this.stopWriting()));
     this.writing.classList.add("marriage");
     showWindow(this.ui, this.writing);
     text.focus();

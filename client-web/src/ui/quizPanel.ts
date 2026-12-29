@@ -125,7 +125,7 @@ export class QuizPanel {
       one.addEventListener("click", () => { this.rival = id; this.draw(); });
       return one;
     });
-    const drop = button("Bỏ câu hỏi", "main", () => askBox(this.ui, "Bỏ câu hỏi", "Xác nhận bỏ câu hỏi này? Nếu bỏ sẽ không nhận được câu tiếp theo.", () => void this.act(async () => { await this.quiz.leave(); this.close(); })));
+    const drop = button("Bỏ câu hỏi", "plain", () => askBox(this.ui, "Bỏ câu hỏi", "Xác nhận bỏ câu hỏi này? Nếu bỏ sẽ không nhận được câu tiếp theo.", () => void this.act(async () => { await this.quiz.leave(); this.close(); })));
     drop.disabled = !joined;
     return make("section", "well quiz-ranks", make("div", "quiz-head", make("span", "", "Tên"), make("span", "", "Điểm")), make("div", "quiz-rivals scroll", ...(rows.length > 0 ? rows : [make("p", "soft", "Điểm hiện sau câu đầu tiên.")])),
       make("p", "", "Tổng điểm hiện tại: ", make("b", "", number.format(points))), make("p", "", "Hạng hiện tại: ", make("b", "", place > 0 ? String(place) : "-")), drop);

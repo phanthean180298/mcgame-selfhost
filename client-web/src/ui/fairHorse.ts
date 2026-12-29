@@ -128,10 +128,10 @@ export class HorseGame extends FairGame {
       const left = index === 0 ? 43 : 98;
       return [at(make("div", "well", ...(command ? [picture(photo(command.icon), command.name)] : [])), left, 337, 40, 40), line(`Lệnh ${index + 1}`, [left - 8, 316, 56, 18], { align: "center" }), line(command?.name ?? "", [left - 8, 377, 56, 16], { align: "center", size: 11 })];
     });
-    const end = game.isOver && !this.isRunning ? [at(make("div", "fair-result", make("b", "", `Lượt：${game.rounds}`), make("b", "", `Điểm：${game.score}`), ...(game.isPaid ? [make("span", "", "Đã nhận thưởng")] : [at(press("Nhận thưởng", [285, 150, 95, 26], "main", () => this.take()), 285, 150)])), 18, 43, 665, 220)] : [];
+    const end = game.isOver && !this.isRunning ? [at(make("div", "fair-result", make("b", "", `Lượt：${game.rounds}`), make("b", "", `Điểm：${game.score}`), ...(game.isPaid ? [make("span", "", "Đã nhận thưởng")] : [at(press("Nhận thưởng", [285, 150, 95, 26], "plain", () => this.take()), 285, 150)])), 18, 43, 665, 220)] : [];
     return [at(make("div", "fair-track", this.road, at(this.horse, 100, 0, CELL, CELL), at(this.bubble, 60, 0, 55, 35), at(this.sign, 140, 0, 57, 39)), 18, 43, 665, 220), ...end,
       at(make("div", "well"), 18, 267, 180, 205), line(`Lượt：${game.rounds}`, [28, 274, 70, 20], { color: "#4fd8ff" }), line(`${Math.min(game.cell, GOAL)}/${GOAL} ô`, [100, 274, 90, 20], { align: "right" }), ...picked,
-      ...commands, press("Bắt đầu", [142, 332, 52, 23], "main", () => this.start()), press("Hủy bỏ", [142, 357, 52, 23], "plain", () => { if (!this.isRunning) { this.chosen = []; this.draw(); } }), press("Xung kích", [122, 296, 70, 22], "main", () => this.crash()),
+      ...commands, press("Bắt đầu", [142, 332, 52, 23], "plain", () => this.start()), press("Hủy bỏ", [142, 357, 52, 23], "plain", () => { if (!this.isRunning) { this.chosen = []; this.draw(); } }), press("Xung kích", [122, 296, 70, 22], "plain", () => this.crash()),
       at(picture(photo("horseCover")), 200, 267, 280, 205), at(make("div", "well"), 483, 267, 200, 205), this.rules(this.data.rules.horse, [488, 272, 190, 195])];
   }
 }

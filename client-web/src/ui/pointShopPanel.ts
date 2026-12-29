@@ -71,7 +71,7 @@ export class PointShopPanel {
     const picture = slot(seen.item);
     picture.ariaLabel = seen.item.name;
     return make("div", "point-good", at(hint(picture, () => explain(seen)), 10, 10), name, line(`${number.format(good.cost)} ${this.shop!.points}`, [50, 25, 113, 18]),
-      press("Đổi", [165, 15, 60, 23], "main", () => this.ask(good, seen)), at(make("hr"), 5, 50, 225, 1),
+      press("Đổi", [165, 15, 60, 23], "plain", () => this.ask(good, seen)), at(make("hr"), 5, 50, 225, 1),
       line(limitWords(good, this.taken), [5, 56, 225, 18], { align: "center", color: leftOf(good, this.taken) > 0 ? "#ffff00" : "#ff5a5a" }));
   }
   private ask(good: PointGood, seen: Seen): void {

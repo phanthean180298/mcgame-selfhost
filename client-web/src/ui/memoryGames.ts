@@ -37,7 +37,7 @@ export class CardGame extends SmallGame {
   }
   protected inside(): readonly HTMLElement[] {
     const { played, total, wins, losses } = this.plays;
-    const sure = press("Xác định", [169, 311, 80, 23], "main", () => this.check());
+    const sure = press("Xác định", [169, 311, 80, 23], "plain", () => this.check());
     sure.disabled = !this.isPlaying || this.isShown;
     return [at(make("div", "well"), 10, 40, 280, 110), at(make("div", "well"), 21, 160, 260, 135), at(make("div", "well"), 299, 39, 160, 256),
       ...Array.from({ length: SHOWN }, (_, index) => this.place(this.isShown ? this.asked[index] : undefined, `Thẻ cần nhớ ${index + 1}`, [27 + index * STEP, 50])),

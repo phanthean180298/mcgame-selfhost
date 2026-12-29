@@ -100,7 +100,7 @@ export class FeatherPage {
     const odds = now && game.oddsOf(now);
     const check = box("", [392, 301, 18, 18], this.isSafe, () => { this.isSafe = !this.isSafe; this.draw(); });
     check.ariaLabel = "Chọn Sử dụng Bùa Cầu Nguyện";
-    const buttons = [press("Tăng 1 lần", [318, 382, 69, 23], "main", () => pet && this.raise(pet)), ...(numberOf(self, "pmLevel") > 0 ? [press("Tăng 1 điểm", [403, 382, 79, 23], "main", () => pet && this.raiseByGold(pet))] : [])];
+    const buttons = [press("Tăng 1 lần", [318, 382, 69, 23], "plain", () => pet && this.raise(pet)), ...(numberOf(self, "pmLevel") > 0 ? [press("Tăng 1 điểm", [403, 382, 79, 23], "plain", () => pet && this.raiseByGold(pet))] : [])];
     for (const one of buttons) one.disabled = this.isBusy || !pet;
     return [at(make("div", "well"), 225, 235, 295, 180),
       line("NLượng TNhiên: ", [255, 251, 108, 18], { color: GREEN }), line(number.format(points), [365, 251, 78, 18], { color: GREEN }),

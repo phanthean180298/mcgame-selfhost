@@ -128,10 +128,10 @@ export class TreasurePage implements Page {
         const isThere = need !== undefined && has[index] !== undefined && this.isFilled;
         return at(isThere ? this.material(need[0], need[2], need[1]) : need ? hint(slot(undefined), "Nguyên liệu không đủ") : slot(undefined), across(index), 210, 34, 34);
       }),
-      Object.assign(press("Tự động đặt nguyên liệu", [403, 252, 143, 23], "main", () => { this.isFilled = true; if (has.includes(undefined)) host.tell("Nguyên liệu không đủ"); host.redraw(); }), { disabled: host.isBusy }),
+      Object.assign(press("Tự động đặt nguyên liệu", [403, 252, 143, 23], "plain", () => { this.isFilled = true; if (has.includes(undefined)) host.tell("Nguyên liệu không đủ"); host.redraw(); }), { disabled: host.isBusy }),
       line(recipe ? `${FULL_NAMES[recipe.kind - 1]} Cấp ${recipe.level}` : "Chọn Mật Bảo cần chế tạo", [365, 296, 205, 18], { color: "#00ff00" }), line("(Cấp sao ngẫu nhiên)", [365, 312, 205, 18], { size: 11 }), at(slot(this.made === undefined ? undefined : treasureItem(data, this.made)), 326, 297, 34, 34),
       line(`Số lần chế tạo còn: ${calls.tries}`, [326, 344, 158, 18]), Object.assign(press("+", [488, 343, 20, 20], "plain", () => this.buyTry(host)), { ariaLabel: "Mua thêm lần chế tạo", disabled: host.isBusy }),
-      Object.assign(press("Chế tạo", [357, 374, 102, 23], "main", () => this.make(host, recipe)), { disabled: host.isBusy }), press("Phân giải", [470, 374, 76, 23], "main", () => { this.part = Part.breakUp; host.redraw(); }),
+      Object.assign(press("Chế tạo", [357, 374, 102, 23], "plain", () => this.make(host, recipe)), { disabled: host.isBusy }), press("Phân giải", [470, 374, 76, 23], "plain", () => { this.part = Part.breakUp; host.redraw(); }),
     ];
   }
   private make(host: Host, recipe: Recipe | undefined): void {
@@ -160,11 +160,11 @@ export class TreasurePage implements Page {
     return [
       well([28, 91, 285, 315]), line("Túi Mật Bảo", [28, 98, 285, 18], { align: "center", color: GOLDEN }), line("Chọn Mật Bảo phân giải (Được chọn nhiều)", [28, 122, 285, 18], { align: "center", size: 11 }),
       ...this.bag.draw(host, 57, 146, [96, 350, 149, 20], piles, ({ id, count }) => treasureItem(data, id, count), pick, this.chosen),
-      press("Chọn tất cả", [135, 374, 76, 23], "main", () => { this.chosen = new Set(this.chosen.size === piles.length ? [] : piles.map(({ at: spot }) => spot)); host.redraw(); }),
+      press("Chọn tất cả", [135, 374, 76, 23], "plain", () => { this.chosen = new Set(this.chosen.size === piles.length ? [] : piles.map(({ at: spot }) => spot)); host.redraw(); }),
       well([318, 91, 257, 315]), line("Phân giải Mật Bảo", [318, 98, 257, 18], { align: "center", color: GOLDEN }), line(chosen.length === 0 ? "Chọn Mật Bảo phân giải sẽ hiển thị" : "Sau phân giải nhận: ", [328, 150, 237, 18], { align: "center" }),
       ...(chosen.length === 0 ? [] : [line(`Bí ngân: ${silver}`, [328, 180, 237, 18], { align: "center", color: GAIN }), line("Có cơ hội nhận M.Vỡ Phù văn", [328, 202, 237, 18], { align: "center" }), line("Có cơ hội nhận Phù văn", [328, 222, 237, 18], { align: "center" })]),
-      Object.assign(press("Phân giải", [408, 259, 76, 23], "main", start), { disabled: host.isBusy }), line(`Bí Ngân đang có: ${numberOf(session.self, "decoSilver")}`, [328, 300, 237, 18], { align: "center" }),
-      press("C.Tạo M.Bảo", [326, 350, 76, 23], "main", () => { this.part = Part.make; host.redraw(); }), press("C.Hóa H.Khí", [408, 350, 76, 23], "main", () => host.go(1)), press("T.Cấp P.Văn", [490, 350, 76, 23], "main", () => host.go(2, 0)),
+      Object.assign(press("Phân giải", [408, 259, 76, 23], "plain", start), { disabled: host.isBusy }), line(`Bí Ngân đang có: ${numberOf(session.self, "decoSilver")}`, [328, 300, 237, 18], { align: "center" }),
+      press("C.Tạo M.Bảo", [326, 350, 76, 23], "plain", () => { this.part = Part.make; host.redraw(); }), press("C.Hóa H.Khí", [408, 350, 76, 23], "plain", () => host.go(1)), press("T.Cấp P.Văn", [490, 350, 76, 23], "plain", () => host.go(2, 0)),
     ];
   }
 
@@ -189,7 +189,7 @@ export class TreasurePage implements Page {
     };
     return [
       well([28, 91, 320, 315]), at(make("div", "scroll clothes-tree deco-tree", ...tree), 38, 100, 300, 298), well([353, 91, 222, 315]), line("Mảnh Vỡ Phù Văn", [353, 98, 222, 18], { align: "center", color: GOLDEN }),
-      lines("Mảnh vỡ có thể đổi 1 Phù văn cấp 1 tương ứng", [363, 114, 202, 34]), ...this.chips.draw(host, 370, 150, [389, 380, 149, 20], calls.chips, ({ id, count }) => chipItem(data, id, count)), Object.assign(press("Đổi tất cả", [430, 354, 70, 23], "main", start), { disabled: host.isBusy }),
+      lines("Mảnh vỡ có thể đổi 1 Phù văn cấp 1 tương ứng", [363, 114, 202, 34]), ...this.chips.draw(host, 370, 150, [389, 380, 149, 20], calls.chips, ({ id, count }) => chipItem(data, id, count)), Object.assign(press("Đổi tất cả", [430, 354, 70, 23], "plain", start), { disabled: host.isBusy }),
     ];
   }
 }

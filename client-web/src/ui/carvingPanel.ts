@@ -4,12 +4,12 @@ import { Carvings, CARVINGS, floorsAt, isOpen, OPENS, PARTS, PER_MASTER, priceOf
 import { CLASSES } from "../game/hero.ts";
 import { PLACES } from "../game/petArena.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, attempt } from "./ask.ts";
+import { askBox, attempt, showRules } from "./ask.ts";
 import { carvingData, number } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, press, tabsAt, type Spot } from "./exact.ts";
 import { sampleOf } from "./exchangePanel.ts";
-import { panel, slot } from "./frame.ts";
+import { slot } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { explain, see } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
@@ -59,7 +59,7 @@ export class CarvingPanel {
     const { now } = this.work;
     this.body.replaceChildren(...(now ? (this.tab === 0 ? this.tower(this.data!, now) : this.carvings(this.data!, now)) : [line("Đang tải...", [10, 200, 660, 24], { align: "center" })]));
   }
-  private rules(words: string): void { const box = panel("Quy tắc", () => box.remove(), make("p", "crystal-rules", words)); this.ui.append(box); }
+  private rules(words: string): void { showRules(this.ui, words); }
   private setTeam(): void {
     this.teams.open({ title: "Thiết lập pet", guide: GUIDE, yes: "Lưu thiết lập", done: "Cài đặt thành công", open: PLACES, load: async () => this.work.now?.team ?? new Map(), save: (team) => this.work.save(team) });
   }
@@ -71,7 +71,7 @@ export class CarvingPanel {
     see(sampleOf({ equipment: false, template: item, count: 1, bound: true })).then((seen) => prize.replaceChildren(hint(slot(seen.item), () => explain(seen))), (error: unknown) => console.warn("A prize could not be shown.", error));
     const log = at(make("p", "tower-log scroll", this.work.log.join("\n")), 506, 78, 149, 268);
     queueMicrotask(() => { log.scrollTop = log.scrollHeight; });
-    const fight = press(this.waiting ? "Đang khiêu chiến" : "Khiêu chiến", [384, 415, 276, 25], "main", () => this.fight(now));
+    const fight = press(this.waiting ? "Đang khiêu chiến" : "Khiêu chiến", [384, 415, 276, 25], "plain", () => this.fight(now));
     fight.disabled = this.waiting !== undefined || now.floor >= TOP_FLOOR;
     return [at(make("div", "well"), 20, 73, 198, 290), at(make("div", "climbers scroll", table(["No", "Char", "Lv", "Nghề", "Tầng"], rows)), 24, 78, 190, 254),
       line(`XH: ${this.work.rank >= 0 ? this.work.rank + 1 : "Chưa có"}`, [25, 337, 188, 20], { align: "center", color: YELLOW }),
@@ -83,8 +83,8 @@ export class CarvingPanel {
       line(`Lượt chiến mua: ${now.bought}`, [384, 369, 128, 20], { color: CYAN }), line(`Chiến miễn phí: ${now.free}`, [384, 392, 130, 20], { color: CYAN }),
       press("Cài Đặt", [560, 358, 100, 25], "plain", () => this.setTeam()),
       press("Lượt mua", [596, 389, 64, 22], "plain", () => askBox(this.ui, NAME, `Xác nhận dùng ${priceOfTry(now)} vàng để mua thêm lượt chiến?`, () => this.work.buyTry())),
-      press("Đổi", [43, 415, 100, 25], "main", () => askBox(this.ui, NAME, "Phần thưởng đổi miễn phí phụ thuộc vào số tầng vượt được, số tầng càng cao phần thưởng nhận càng nhiều", () => this.work.exchange())),
-      press("Đổi cao cấp", [174, 415, 100, 25], "main", () => askBox(this.ui, NAME, "Xác nhận dùng 25 vàng để đổi lấy 50 Văn Chỉ?", () => this.work.exchangeForGold())),
+      press("Đổi", [43, 415, 100, 25], "plain", () => askBox(this.ui, NAME, "Phần thưởng đổi miễn phí phụ thuộc vào số tầng vượt được, số tầng càng cao phần thưởng nhận càng nhiều", () => this.work.exchange())),
+      press("Đổi cao cấp", [174, 415, 100, 25], "plain", () => askBox(this.ui, NAME, "Xác nhận dùng 25 vàng để đổi lấy 50 Văn Chỉ?", () => this.work.exchangeForGold())),
       press("Quy tắc", [303, 416, 72, 22], "plain", () => this.rules(data.towerRules)), fight];
   }
   private fight(now: Tower): void {
@@ -105,7 +105,7 @@ export class CarvingPanel {
       button.addEventListener("click", () => { this.part = part; this.draw(); });
       return at(button, part < PARTS / 2 ? 28 : 114, 83 + (part % (PARTS / 2)) * 86, 78, 78);
     });
-    const carve = press("Thăng cấp", [386, 247, 60, 22], "main", () => askBox(this.ui, NAME, "Xác nhận thăng cấp Khắc Văn này?", () => this.work.carve(this.part, chosen)));
+    const carve = press("Thăng cấp", [386, 247, 60, 22], "plain", () => askBox(this.ui, NAME, "Xác nhận thăng cấp Khắc Văn này?", () => this.work.carve(this.part, chosen)));
     carve.disabled = step >= STEPS;
     const master = data.masters[now.master - 1] ?? [];
     return [at(make("div", "well"), 20, 73, 181, 367), at(make("div", "well"), 209, 73, 451, 217), at(make("div", "well"), 209, 296, 451, 146), ...parts,

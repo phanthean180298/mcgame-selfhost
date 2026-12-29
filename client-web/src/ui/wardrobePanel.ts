@@ -84,7 +84,7 @@ export class WardrobePanel {
     this.draw();
     void attempt(this.session, this.tell, done.then(() => undefined), FAILED).finally(() => { this.busy = false; this.draw(); });
   }
-  private do(words: string, spot: readonly [number, number, number, number], act: () => void): HTMLButtonElement { return Object.assign(press(words, spot, "main", act), { disabled: this.busy }); }
+  private do(words: string, spot: readonly [number, number, number, number], act: () => void): HTMLButtonElement { return Object.assign(press(words, spot, "plain", act), { disabled: this.busy }); }
   private draw(): void {
     const { data } = this;
     if (!this.box || !data) return;
@@ -189,7 +189,7 @@ export class WardrobePanel {
     tabs.querySelectorAll("button").forEach((tab, index) => { tab.ariaSelected = String(types[index]![0] === this.bagType); });
     return [at(make("div", "well"), 25, 70, 280, 214), ...cards, line(`Số lần: ${closet.freeDraws}`, [35, 190, 84, 20], { align: "center" }), line("30 vàng", [123, 190, 84, 20], { align: "center" }), line("288 vàng", [211, 190, 84, 20], { align: "center" }),
       line(`Điểm thời thượng: ${numberOf(this.session.self, "shishangdian")}`, [35, 262, 260, 20]), at(make("div", "scroll play-words", make("p", "", data.rules[0])), 25, 292, 280, 83), tabsAt(tabs, 320, 70, [60, 60]), at(make("div", "well"), 310, 90, 215, 266), this.bag.view, under,
-      line(`Điểm thưởng: ${closet.score}`, [315, 361, 110, 20]), press("Đổi bộ", [430, 358, 60, 23], "main", () => this.exchange.toggle())];
+      line(`Điểm thưởng: ${closet.score}`, [315, 361, 110, 20]), press("Đổi bộ", [430, 358, 60, 23], "plain", () => this.exchange.toggle())];
   }
   private won(won: readonly Pile[]): void { if (this.data && won.length > 0) showWon(this.ui, this.data, won); }
 

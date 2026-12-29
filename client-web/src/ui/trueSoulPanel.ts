@@ -81,7 +81,7 @@ export class TrueSoulPanel {
 
   private collectPage({ pictures, rules }: SoulTreeData): readonly HTMLElement[] {
     return [this.image(pictures.ground, 14, 63, 612, 400), ...COLLECT.flatMap(({ call, name, left, gold, words }, index) => [this.image(pictures.collect[index]!, left, 101, 195, 255),
-      press(name, [left + 32, 325, 130, 23], "main", () => (gold ? askBox(this.ui, NAME, `Xác nhận dùng ${gold} Vàng để thu thập ${words}?`, () => this.session.sendOnly(call, this.me)) : this.session.sendOnly(call, this.me)))]),
+      press(name, [left + 32, 325, 130, 23], "plain", () => (gold ? askBox(this.ui, NAME, `Xác nhận dùng ${gold} Vàng để thu thập ${words}?`, () => this.session.sendOnly(call, this.me)) : this.session.sendOnly(call, this.me)))]),
       line(`Lộ Thu Thập: ${this.have("realSoulWater")}`, [30, 70, 180, 20]), line(`Chân Hồn Thạch: ${this.have("realSoulStone")}`, [430, 70, 190, 20], { align: "right" }),
       at(make("div", "shade"), 20, 360, 600, 112), at(make("p", "soul-rules scroll", rules), 28, 365, 586, 102)];
   }
@@ -104,7 +104,7 @@ export class TrueSoulPanel {
       node.style.backgroundImage = `url("${pictureOf(isTop ? pictures.tops[part]! : own === level ? pictures.now : own < level ? pictures.light : pictures.dark)}")`;
       return hint(node, () => this.tipOf(`Cấp ${own}: Kích hoạt nhận Thuộc tính tăng`, tree[own - 1]!.gains, own <= level ? "Đã kích hoạt" : "Chưa kích hoạt"));
     });
-    const up = press("Thăng cấp", [196, 432, 74, 23], "main", () => this.session.sendOnly("addSoulTreeLvl", this.me));
+    const up = press("Thăng cấp", [196, 432, 74, 23], "plain", () => this.session.sendOnly("addSoulTreeLvl", this.me));
     up.disabled = !next;
     return [this.image(pictures.trees[part]!, 16, 70, 430, 390), ...nodes, at(make("div", "shade"), 120, 387, 230, 42), line(`Cấp ${level}/${tree.length}`, [24, 76, 120, 22], { size: 14, color: "#ffd700" }),
       line(next ? `Chân Hồn Thạch cần: ${number.format(next.cost)}` : "Cây Chân Hồn đã đạt cấp cao nhất", [130, 388, 210, 20]), line(`Chân Hồn Thạch có: ${this.have("realSoulStone")}`, [130, 407, 210, 20]), up,
@@ -117,7 +117,7 @@ export class TrueSoulPanel {
     this.turners.forms.show(this.turned.forms, pages);
     const here = all.slice(this.turned.forms * FORMS, (this.turned.forms + 1) * FORMS);
     const kinds = [["Hóa Nữ Thần", false, 22, 83], ["Hóa Thần Đặc Biệt", true, 110, 113]] as const;
-    return [at(make("div", "shade"), 14, 66, 434, 262), ...kinds.map(([name, isSpecial, left, width]) => press(name, [left, 70, width, 23], this.isSpecial === isSpecial ? "main" : "plain", () => { [this.isSpecial, this.turned.forms] = [isSpecial, 0]; this.draw(); })),
+    return [at(make("div", "shade"), 14, 66, 434, 262), ...kinds.map(([name, isSpecial, left, width]) => press(name, [left, 70, width, 23], this.isSpecial === isSpecial ? "plain" : "plain", () => { [this.isSpecial, this.turned.forms] = [isSpecial, 0]; this.draw(); })),
       line("Hình Dạng Hóa Thần", [235, 72, 205, 20], { align: "center", color: "#ffd700", size: 14 }), ...here.flatMap((form, index) => this.formAt(form, index, soul)), at(this.turners.forms.view, 157, 302),
       at(make("div", "shade"), 16, 332, 432, 138), at(make("p", "soul-rules scroll", data.formRules), 24, 337, 418, 128), ...this.gainsAt("Thuộc tính tăng", game.sumOf(data.forms.filter(({ id }) => soul.forms.has(id)).map(({ gains }) => gains)), data)];
   }
@@ -132,7 +132,7 @@ export class TrueSoulPanel {
     const [name, call] = isWorn ? ["Hủy bỏ", "cancelPRSShow"] as const : isOwn ? ["Hóa thân", "replacePRSShow"] as const : ["Kích hoạt", form.isSpecial ? "activePRSShowSpe" : "activePRSShow"] as const;
     const place = hint(at(make("div", "form-figure", figure.view), left, 112, FIGURE_WIDTH, FIGURE_HEIGHT), () => this.tipOf(form.name, form.gains, state, end ? game.leftWords(end - Date.now()) : ""));
     return [line(form.name, [left, 95, FIGURE_WIDTH, 18], { align: "center", color: "#ff9cff" }), place, line(state, [left, 257, FIGURE_WIDTH, 18], { align: "center", color: isWorn ? "#00ffff" : isOwn ? "#5dff5d" : "#ff7a7a" }),
-      press(name, [left + 27, 276, 76, 23], "main", () => this.session.sendOnly(call, this.me, form.id))];
+      press(name, [left + 27, 276, 76, 23], "plain", () => this.session.sendOnly(call, this.me, form.id))];
   }
   private chipSlot(stacks: Stacks, place: number, move: () => void): HTMLElement {
     const own = stacks.get(place);
@@ -155,18 +155,18 @@ export class TrueSoulPanel {
     turned.bag = Math.min(Math.max(0, turned.bag), bagPages - 1);
     turners.bag.show(turned.bag, bagPages);
     const offers = data.chips.slice(turned.offers * OFFERS, (turned.offers + 1) * OFFERS).map((chip, index) => at(make("div", "shade", at(this.chipSlot(new Map([[1, { chip: chip.id, count: 1 }]]), 1, () => undefined), 8, 13, 34, 34), line(chip.name, [48, 8, 148, 20]), line(`K.Tinh T.Dụ: ${number.format(chip.cost)}`, [48, 32, 98, 20]),
-      press("Đổi", [148, 32, 46, 22], "main", () => askBox(this.ui, "Đổi Thần Dụ", `Dùng ${number.format(chip.cost)} Kết Tinh Thần Dụ đổi ${chip.name}?`, () => this.session.sendOnly("exchangePRSChip", this.me, chip.id)))), 49, OFFER_TOP[index]!, 200, 60));
+      press("Đổi", [148, 32, 46, 22], "plain", () => askBox(this.ui, "Đổi Thần Dụ", `Dùng ${number.format(chip.cost)} Kết Tinh Thần Dụ đổi ${chip.name}?`, () => this.session.sendOnly("exchangePRSChip", this.me, chip.id)))), 49, OFFER_TOP[index]!, 200, 60));
     const swap = (call: string) => (): void => { if (soul.exchange.size < game.EXCHANGE_PLACES) return this.tell("Cần đặt 3 Mảnh Vỡ khác nhau để đổi."); this.session.sendOnly(call, this.me); };
     return [at(make("div", "well thin"), 19, 67, 260, 400), line(`Kết Tinh Thần Dụ có：${this.have("realSoulCrystal")}`, [30, 77, 168, 20]), press("Cách nhận", [200, 76, 72, 22], "plain", () => this.tellHelp(data)), ...offers, at(turners.offers.view, 75, 432),
       at(make("div", "well thin"), 286, 67, 335, 182), line("Đổi Mảnh Vỡ", [297, 85, 315, 23], { align: "center", color: "#ffd700", size: 14 }), line("3 mảnh khác nhau có thể đổi 1 mảnh mới ngẫu nhiên", [297, 118, 315, 18], { align: "center" }),
       ...[386, 439, 490].map((left, index) => at(this.chipSlot(soul.exchange, index + 1, () => this.move(index + 1, game.freePlace(soul.bag, game.BAG_PLACES), TO_BAG)), left, 157, 34, 34)),
-      press("Đổi", [378, 214, 50, 23], "main", swap("swapPRSChip")), press("Đổi Nhanh", [460, 214, 74, 23], "main", swap("swapPRSChipTimes")),
+      press("Đổi", [378, 214, 50, 23], "plain", swap("swapPRSChip")), press("Đổi Nhanh", [460, 214, 74, 23], "plain", swap("swapPRSChipTimes")),
       at(make("div", "well thin"), 286, 256, 335, 211), line("Mảnh Vỡ Thần Dụ", [297, 268, 315, 23], { align: "center", color: "#ffd700", size: 14 }),
       ...Array.from({ length: BAG_PAGE }, (_, index) => { const place = turned.bag * BAG_PAGE + index + 1; return at(this.chipSlot(soul.bag, place, () => this.move(place, game.freePlace(soul.exchange, game.EXCHANGE_PLACES), TO_EXCHANGE)), BAG_LEFT[index % BAG_LEFT.length]!, BAG_TOP[Math.floor(index / BAG_LEFT.length)]!, 34, 34); }), at(turners.bag.view, 379, 410)];
   }
   private tellHelp({ crystalHelp }: SoulTreeData): void {
     const away = (): void => dropWindow(box);
-    const box = originalWindow("Cách nhận", { width: 330, height: 170 }, away, at(make("p", "soul-rules", crystalHelp), 16, 44, 298, 90), press("OK", [130, 136, 70, 23], "main", away));
+    const box = originalWindow("Cách nhận", { width: 330, height: 170 }, away, at(make("p", "soul-rules", crystalHelp), 16, 44, 298, 90), press("OK", [130, 136, 70, 23], "plain", away));
     box.classList.add("true-soul");
     showWindow(this.ui, box);
   }

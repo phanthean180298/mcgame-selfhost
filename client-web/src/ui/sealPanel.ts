@@ -99,7 +99,7 @@ export class SealPanel {
       Object.assign(one, { ariaLabel: PARTS[place - 1]!, ariaPressed: String(place === this.piece) });
       return at(one, right === 0 ? 34 : 176, 62 + row * 42, PLACE, PLACE);
     }));
-    const act = (words: string, left: number, done: () => void): HTMLElement => { const one = press(words, [left, 312, 104, 24], "main", done); one.disabled = this.isBusy; return one; };
+    const act = (words: string, left: number, done: () => void): HTMLElement => { const one = press(words, [left, 312, 104, 24], "plain", done); one.disabled = this.isBusy; return one; };
     this.body.replaceChildren(...gear, line(own?.item.name ?? PARTS[this.piece - 1]!, [24, 318, 200, 20], { align: "center", color: YELLOW }), line(`${this.word(6)} Lv${this.seal.level}`, [24, 340, 200, 20], { align: "center", color: CYAN }),
       ...Array.from({ length: HOLES }, (_, index) => this.column(index)).flat(), act(this.word(6), 342, () => this.raise()), act(this.word(21), 462, () => this.clear()));
     this.drawWords();
@@ -185,7 +185,7 @@ export class SealPanel {
     const isEnough = rows.every(([, need, own]) => own >= need);
     const box: HTMLElement = originalWindow(title, { width: 280, height: 250 }, close, at(make("div", "well"), 10, 39, 260, 185), line(head, [20, 50, 240, 20], { align: "center", color: YELLOW }), line(needs, [24, 78, 110, 20], { color: YELLOW }), line(this.word(12), [148, 78, 110, 20], { color: YELLOW }),
       ...rows.flatMap(([words, need, own], index) => [line(words(need), [24, 104 + index * 24, 118, 20]), line(words(own), [148, 104 + index * 24, 118, 20], { color: own < need ? RED : GREEN })]),
-      press(yes, [95, 186, 90, 24], "main", () => { if (!isEnough) return this.tell("Không đủ nguyên liệu."); close(); done(); }));
+      press(yes, [95, 186, 90, 24], "plain", () => { if (!isEnough) return this.tell("Không đủ nguyên liệu."); close(); done(); }));
     showWindow(this.ui, box);
   }
   private get dust(): number { return numberOf(this.session.self, "stoneSealPoint"); }

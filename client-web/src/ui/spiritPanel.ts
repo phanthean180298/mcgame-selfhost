@@ -5,11 +5,10 @@ import type { Kind, Spirit, SpiritData, Spirits } from "../game/warSpirits.ts";
 import type { Bonus } from "../game/items.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, attempt } from "./ask.ts";
+import { askBox, attempt, showRules } from "./ask.ts";
 import { number, spiritData } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, press, tabsAt } from "./exact.ts";
-import { panel } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { tabRow } from "./tables.ts";
@@ -92,9 +91,9 @@ export class SpiritPanel {
   }
   private costs(step: Spirit["steps"][number][number], canRise: boolean, need: readonly [number, number, number, number], have: readonly [number, number, number, number], link: readonly [number, number, number, number], from: string, plain: number, gold: number, top: number): readonly HTMLElement[] {
     const { stock, stone } = game.KINDS[this.kind];
-    const buttons = [press("Tăng cấp", [plain, top, 74, 23], "main", () => this.raise(false)), press("Dùng Vàng", [gold, top, 76, 23], "plain", () => this.raise(true))];
+    const buttons = [press("Tăng cấp", [plain, top, 74, 23], "plain", () => this.raise(false)), press("Dùng Vàng", [gold, top, 76, 23], "plain", () => this.raise(true))];
     for (const one of buttons) one.disabled = this.isBusy || !canRise;
-    return [line(`${stone} cần: ${canRise ? number.format(step.stones) : "MAX"}`, need, { align: "center" }), line(`${stone} có: ${number.format(numberOf(this.session.self, stock))}`, have, { align: "center" }), press(from, link, "plain", () => this.showSource(from)), ...buttons];
+    return [line(`${stone} cần: ${canRise ? number.format(step.stones) : "MAX"}`, need, { align: "center" }), line(`${stone} có: ${number.format(numberOf(this.session.self, stock))}`, have, { align: "center" }), press(from, link, "plain", () => this.showSource()), ...buttons];
   }
   private second(data: SpiritData, { steps }: Spirit, level: number, now: Spirits): readonly HTMLElement[] {
     const [here, next] = [steps[1]![level]!, steps[1]![level + 1]];
@@ -129,8 +128,7 @@ export class SpiritPanel {
     if (withGold) askBox(this.ui, NAME, `Xác nhận dùng ${number.format(gold)} vàng để ${done} Chiến Hồn?`, go);
     else go();
   }
-  private showSource(title: string): void {
-    const box = panel(title, () => box.remove(), make("p", "crystal-rules", this.data!.sources[this.kind]!));
-    this.ui.append(box);
+  private showSource(): void {
+    showRules(this.ui, this.data!.sources[this.kind]!);
   }
 }

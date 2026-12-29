@@ -57,7 +57,7 @@ export function showWon(ui: HTMLElement, data: WardrobeData, won: readonly Pile[
     things.replaceChildren(...shown.flatMap(([set, count], index) => { const about = data.sets[set]; return about ? [at(slot(itemOf(about, count)), left + (index % COLUMNS) * STEP, 72 + Math.floor(index / COLUMNS) * STEP, PLACE, PLACE)] : []; }));
   };
   const close = (): void => dropWindow(box);
-  const box = originalWindow("Tủ đồ", { width: 240, height: 226 }, close, line("Chúc mừng bạn nhận được", [10, 44, 220, 20], { align: "center", color: "#ffdf71" }), things, ...(pages > 1 ? [at(turn.view, 46, 156, 149, 20)] : []), press("Xác nhận", [85, 186, 70, 23], "main", close));
+  const box = originalWindow("Tủ đồ", { width: 240, height: 226 }, close, line("Chúc mừng bạn nhận được", [10, 44, 220, 20], { align: "center", color: "#ffdf71" }), things, ...(pages > 1 ? [at(turn.view, 46, 156, 149, 20)] : []), press("Xác nhận", [85, 186, 70, 23], "plain", close));
   draw();
   showWindow(ui, box);
 }

@@ -4,12 +4,12 @@ import * as game from "../game/awaken.ts";
 import type { AwakenData, Step, Talent } from "../game/awaken.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, attempt } from "./ask.ts";
+import { askBox, attempt, showRules } from "./ask.ts";
 import { awakenData, number } from "./data.ts";
 import { make } from "./dom.ts";
 import { box, line, press } from "./exact.ts";
 import { carried, needSlot } from "./featherPage.ts";
-import { panel, slot } from "./frame.ts";
+import { slot } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { flowing } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
@@ -92,7 +92,7 @@ export class AwakenPanel {
     });
     const rules = at(make("button", "exact-link", "Cách chơi"), 380, 370, 58, 18);
     rules.type = "button";
-    rules.addEventListener("click", () => { const about = panel("Cách chơi", () => about.remove(), make("p", "crystal-rules", data.rules)); this.ui.append(about); });
+    rules.addEventListener("click", () => { showRules(this.ui, data.rules); });
     return [at(picture(`awaken/${sense}-${step}.svg`), 115, 64, 217, 277), ...medals, rules];
   }
   private sums(level: number, data: AwakenData): readonly HTMLElement[] {
@@ -115,7 +115,7 @@ export class AwakenPanel {
     const more = step && numberOf(self, "awakenAdd") > 0 ? ` +${numberOf(self, "awakenAdd")}%` : "";
     const rate = line(chance + more, [x + 23, y + 158, 164, 18], { color: CYAN });
     rate.replaceChildren(chance, make("b", "awaken-add", more));
-    const go = press("Giác ngộ", [x + 70, y + 210, 50, 23], "main", () => this.awake());
+    const go = press("Giác ngộ", [x + 70, y + 210, 50, 23], "plain", () => this.awake());
     go.disabled = this.isBusy || !step;
     return [at(make("div", "awaken-box"), x, y, 190, 245), line(step ? `${step.name} kích hoạt thuộc tính` : "7 giác quan đều đã giác ngộ", [x, y + 10, 190, 18], { align: "center", color: YELLOW }),
       line(step ? step.gives.map(game.gainWords).join("  ") : "", [x, y + 30, 190, 18], { align: "center" }), needSlot(this.session, game.STONE, x + 78, y + 70),

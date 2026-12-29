@@ -47,7 +47,7 @@ export class FurnacePanel {
     [this.page, this.chosen, this.counts] = [0, new Set(), {}];
     const tabs = tabsAt(tabRow(NAME, [{ name: "Vật phẩm luyện" }, { name: "Lò Luyện Đặc Biệt" }], (index) => { this.page = index as 0 | 1; this.draw(); }), 25, 40, [100, 110]);
     this.box = originalWindow(NAME, { width: 350, height: 450 }, () => this.toggle(), tabs, at(make("div", "well"), 15, 59, 320, 375), this.body, this.total, at(this.turner.view, 101, 325),
-      press("Lò luyện", [115, 390, 57, 23], "main", () => this.melt()), press("Luyện hồn", [180, 390, 67, 23], "plain", () => this.soul.toggle()));
+      press("Lò luyện", [115, 390, 57, 23], "plain", () => this.melt()), press("Luyện hồn", [180, 390, 67, 23], "plain", () => this.soul.toggle()));
     this.box.classList.add("furnace");
     this.draw();
     showWindow(this.ui, this.box);

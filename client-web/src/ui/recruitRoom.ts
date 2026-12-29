@@ -85,7 +85,7 @@ export class RecruitRoom {
       line("Đang mời", [62, 48, 100, 23], HEAD), line("Mục tiêu", [20, 83, 80, 20]), goal, edit[0]!, line("Thời gian", [20, 147, 80, 20]), time, edit[1]!, at(members, 18, 208, 189, 164), lead, kick,
       line("Kênh mời", [300, 48, 100, 23], HEAD), at(talk, 229, 76, 242, 276), words, press("Gửi", [425, 356, 48, 24], "plain", say),
       line("Đang xin gia nhập", [510, 48, 156, 23], HEAD), at(asking, 490, 76, 195, 298),
-      press("Bỏ mời", [590, 387, 100, 25], "main", () => askBox(this.ui, "Bỏ mời", "Bạn có chắc muốn rời khỏi nhóm mời?", () => this.run(recruit.leave(), "Chưa rời được."))));
+      press("Bỏ mời", [590, 387, 100, 25], "plain", () => askBox(this.ui, "Bỏ mời", "Bạn có chắc muốn rời khỏi nhóm mời?", () => this.run(recruit.leave(), "Chưa rời được."))));
     this.box.classList.add("recruit");
     recruit.changed.add(draw);
     this.forget = () => recruit.changed.delete(draw);
@@ -133,7 +133,7 @@ export class RecruitRoom {
       ask(`Xác nhận đổi thời gian chờ thành ${hour} giờ ${minute} phút?`, { hour, minute });
     };
     this.side = originalWindow("Sửa lời mời", { width: 200, height: 250 }, () => this.closeSide(), line(what === "goal" ? "Yêu cầu nhóm" : "Thời gian hẹn trước", [20, 42, 160, 22], HEAD), ...(what === "goal" ? goals : time).parts,
-      press("OK", [28, 215, 65, 24], "main", done), press("Hủy", [108, 215, 65, 24], "plain", () => this.closeSide()));
+      press("OK", [28, 215, 65, 24], "plain", done), press("Hủy", [108, 215, 65, 24], "plain", () => this.closeSide()));
     this.side.classList.add("recruit");
     showWindow(this.ui, this.side);
   }

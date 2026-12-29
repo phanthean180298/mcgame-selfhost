@@ -132,14 +132,14 @@ export class RealmPanel {
     const { faces, tray } = this.data!;
     const picture = (name: string, className = ""): HTMLImageElement => Object.assign(make("img", className), { src: `/art/icons/${name}`, alt: "" });
     const die = (words: string, face: number, left: number, done: () => void): HTMLElement => { const one = at(make("button", "realm-die", picture(faces[face]!), words), left, 0, 123, 108); one.type = "button"; one.addEventListener("click", done); return one; };
-    const count = (words: string, left: number, kind: number): readonly HTMLElement[] => [at(make("span", "realm-count", words), left, 116), press("+", [left + 128, 116, 24, 22], "main", () => this.buyMany(kind))];
+    const count = (words: string, left: number, kind: number): readonly HTMLElement[] => [at(make("span", "realm-count", words), left, 116), press("+", [left + 128, 116, 24, 22], "plain", () => this.buyMany(kind))];
     const dice = make("div", "realm-dice", die("Xí Ngầu", 0, 10, () => this.go(PLAIN)), die("XN May Mắn", 5, 183, () => this.go(LUCKY)), die("Tự động", 2, 356, () => { if (walk.hold && !walk.isAuto) this.tell(this.words(11)); else { this.auto.toggle(); } }),
       ...count(`Xí Ngầu: ${walk.plain}`, 10, PLAIN), ...count(`XN May Mắn: ${walk.lucky}`, 183, LUCKY));
     const choice = make("div", "realm-tray", picture(tray), ...faces.map((face, index) => { const one = at(make("button", "realm-face", picture(face)), 16 + index * 67, 13, 52, 52); Object.assign(one, { type: "button", ariaLabel: `Đi ${index + 1} bước` }); one.addEventListener("click", () => { this.isChoosing = false; void this.throw(LUCKY, index + 1); }); return one; }));
-    const fold = press(this.isSideOpen ? "Ẩn" : walk.hold ? "Giải trừ buff" : "Xếp hạng", [0, 0, 104, 24], "main", () => { this.isSideOpen = !this.isSideOpen; if (this.isSideOpen) this.show(walk.hold ? 2 : this.tab); this.draw(); });
+    const fold = press(this.isSideOpen ? "Ẩn" : walk.hold ? "Giải trừ buff" : "Xếp hạng", [0, 0, 104, 24], "plain", () => { this.isSideOpen = !this.isSideOpen; if (this.isSideOpen) this.show(walk.hold ? 2 : this.tab); this.draw(); });
     fold.classList.add("realm-fold");
     fold.style.left = fold.style.top = "";
-    const exit = press("Thoát", [0, 0, 72, 28], "main", () => this.close());
+    const exit = press("Thoát", [0, 0, 72, 28], "plain", () => this.close());
     exit.classList.add("realm-exit");
     exit.style.left = exit.style.top = "";
     this.tools.replaceChildren(dice, ...(this.isChoosing ? [choice] : []), ...(this.face > 0 ? [picture(faces[this.face - 1]!, `realm-thrown${this.isMoving ? "" : " rolling"}`)] : []), fold, exit, ...(this.isSideOpen ? [this.side()] : []));
@@ -156,7 +156,7 @@ export class RealmPanel {
     const badge = this.data!.holds[hold];
     return make("aside", "realm-side", at(make("div", "well"), 0, 0, 300, 460), tabsAt(row, 10, 12, [74, 74, 60]), press("Làm mới", [224, 12, 64, 22], "plain", () => this.show(this.tab)), at(make("div", "realm-list scroll", body), 14, 44, 272, 300),
       ...(hold ? [...(badge ? [at(Object.assign(make("img"), { src: `/art/icons/${badge}`, alt: "" }), 14, 354, 32, 32)] : []),
-        at(make("p", "", hold === 1 ? "Chiến bại, trị thương tại chỗ 2p, có thể dùng Vàng để giải trừ các buff" : "Trúng phải buff bất động trong 5 phút, có thể cầu cứu bạn bè giúp đỡ hoặc dùng vàng để giải trừ"), 56, 354, 228, 64), press("Mở khóa vàng", [100, 426, 104, 24], "main", () => realm.askRescue())] : []));
+        at(make("p", "", hold === 1 ? "Chiến bại, trị thương tại chỗ 2p, có thể dùng Vàng để giải trừ các buff" : "Trúng phải buff bất động trong 5 phút, có thể cầu cứu bạn bè giúp đỡ hoặc dùng vàng để giải trừ"), 56, 354, 228, 64), press("Mở khóa vàng", [100, 426, 104, 24], "plain", () => realm.askRescue())] : []));
   }
   private call(id: number): void {
     if (!this.realm.walk?.hold) return this.tell("Không dính buff, không cần giải cứu");
@@ -228,7 +228,7 @@ export class RealmPanel {
     const total = line("", [35, 74, 230, 20], { align: "center", color: "#ffff00" });
     const price = (): void => { total.textContent = `${number.format(count * PRICES[die]!)} vàng`; };
     const box: HTMLElement = originalWindow(die === PLAIN ? "Mua Xí Ngầu" : "Mua XN May Mắn", { width: 300, height: 140 }, close, line(this.words(1), [20, 44, 120, 20]), stepper([145, 40, 70, 26], this.words(1), count, left, (value) => { count = value; price(); }), line(`Còn: ${left}`, [224, 44, 66, 20]), total,
-      press("Mua", [110, 102, 80, 24], "main", () => { if (count < 1) return this.tell(this.words(3)); close(); this.realm.buy(die, count); }));
+      press("Mua", [110, 102, 80, 24], "plain", () => { if (count < 1) return this.tell(this.words(3)); close(); this.realm.buy(die, count); }));
     price();
     showWindow(this.ui, box);
   }

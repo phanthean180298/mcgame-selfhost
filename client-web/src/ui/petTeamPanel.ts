@@ -81,7 +81,7 @@ export class PetTeamPanel {
       const skills = press("Thiết lập kỹ năng", [left - 12, 258, 60, 20], "plain", () => this.tell("Pet tự chọn kỹ năng khi thi đấu. Phần thiết lập kỹ năng chưa có trong bản mới."), 11);
       return [at(make("div", "", pet ? show(pet, () => { this.team = new Map([...this.team].filter(([one]) => one !== place)); this.draw(); }) : slot(undefined)), left, 220), skills];
     });
-    const save = press(work.yes, [300, 315, 90, 22], "main", () => {
+    const save = press(work.yes, [300, 315, 90, 22], "plain", () => {
       if (this.team.size === 0) return this.tell("Hãy đặt vào pet cần xuất trận.");
       save.disabled = true;
       void attempt(this.session, this.tell, work.save(this.team).then(() => { if (this.work === work) this.close(); if (work.done) this.tell(work.done); }), "Chưa lưu được đội pet.").finally(() => { save.disabled = false; });

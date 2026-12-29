@@ -57,7 +57,7 @@ export class SwapPanel {
         return [...(kind.names ? [line(kind.names[index]!, [left - 9, top - 16, 52, 16], { align: "center", size: 11 })] : []), at(item ? hint(one, item.name) : one, left, top), ...(isChosen ? [line("√", [left + 14, top + 12, 22, 22], { size: 18, color: "#0f0" })] : [])];
       }),
       line("Đổi xong sẽ khóa.", [20, kind.note, kind.width - 40, 18], { align: "center", color: "#7dff7a" }),
-      Object.assign(press("Đổi", [...kind.go, 50, 22], "main", () => this.swap(own?.name ?? "", goods.find(({ thing }) => thing.template === this.into)?.item.name ?? "")), { disabled: this.busy }));
+      Object.assign(press("Đổi", [...kind.go, 50, 22], "plain", () => this.swap(own?.name ?? "", goods.find(({ thing }) => thing.template === this.into)?.item.name ?? "")), { disabled: this.busy }));
   }
   private choose(): void {
     const all = this.fitting();

@@ -1,6 +1,7 @@
 /* Words and buttons in the places of the original (exact.ts). */
 .original .line, .original .lines { margin: 0; padding: 2px 2px 0; font-weight: 400; line-height: 16px; }
 .original .line.bold { font-weight: 700; }
+.original .line.spaced { letter-spacing: 2px; }
 .original .line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
 .original .line.center { text-align: center; }
 .original .line.right { text-align: right; }
@@ -35,5 +36,11 @@
 .original .stepper .less { bottom: 0; background-image: url("./original/stepdown.webp"); }
 .original .stepper button:hover { filter: brightness(1.25); }
 .original .stepper.off { opacity: 0.55; pointer-events: none; }
-.original .area.work-guide > .scroll { position: absolute; inset: 9px 5px 9px 10px; height: auto; font-size: 12px; font-weight: 400; line-height: 16px; white-space: pre-line; }
+/* Words of any length in a frame (told). The frame of the original takes this much of its place. */
+.original .area.told > .scroll { position: absolute; inset: 9px 5px 9px 10px; height: auto; margin: 0; overflow-y: auto; font-size: 12px; font-weight: 400; line-height: 16px; white-space: pre-line; }
 .original .btn.exact.halves { line-height: 1; white-space: pre; text-align: center; }
+.original .exact-link { padding: 0; border: 0; background: none; color: #fff; font: 700 12px/18px var(--face); text-align: left; text-decoration: underline; text-shadow: var(--edge-dark); white-space: nowrap; cursor: pointer; }
+.original .exact-link.center { text-align: center; }
+.original .exact-link.right { text-align: right; }
+.original .exact-link:is(:hover, :focus-visible) { color: #ffdf71; }
+.original .ground { border-radius: 6px; pointer-events: none; }

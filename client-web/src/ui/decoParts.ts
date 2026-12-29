@@ -26,7 +26,7 @@ export interface Page { draw(host: Host): readonly HTMLElement[] }
 export const pictureOf = (path: string): string => `/art/icons/${path}`;
 export const drawn = (path: string, [left, top, width, height]: Spot): HTMLElement => at(Object.assign(make("img", "deco-art"), { src: pictureOf(path), alt: "" }), left, top, width, height);
 export const well = ([left, top, width, height]: Spot): HTMLElement => at(make("div", "well"), left, top, width, height);
-export const go = (host: Host, words: string, spot: Spot, done: () => Promise<unknown>): HTMLButtonElement => Object.assign(press(words, spot, "main", () => host.act(done)), { disabled: host.isBusy });
+export const go = (host: Host, words: string, spot: Spot, done: () => Promise<unknown>): HTMLButtonElement => Object.assign(press(words, spot, "plain", () => host.act(done)), { disabled: host.isBusy });
 
 const about = (name: string, ...words: readonly string[]): (() => HTMLElement) => () => make("div", "", make("b", "", name), ...words.map((one) => make("p", "", one)));
 export const runeName = ({ runes }: DecoData, id: number): string => { const row = runes[id]; return row ? `${row[0]} Lv ${row[3]}` : ""; };

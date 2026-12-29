@@ -38,7 +38,7 @@ export class PvpRoomsPanel {
   private open(): void {
     const ranks = table(["Tên", "Điểm"], []);
     this.box = originalWindow(TITLE, { width: 668, height: 380 }, () => this.close(), this.body, at(this.turner.view, 178, 349, 160),
-      press("Lập phòng", [64, 350, 65, 23], "main", () => this.do(this.rooms.create())), press("Vào nhanh", [345, 350, 68, 23], "main", () => this.quick()),
+      press("Lập phòng", [64, 350, 65, 23], "plain", () => this.do(this.rooms.create())), press("Vào nhanh", [345, 350, 68, 23], "plain", () => this.quick()),
       at(make("div", "well room-ranks", make("h3", "", "BXH tuần trước"), ranks), 514, 35, 147, 340));
     this.box.classList.add("rooms");
     this.draw();
@@ -81,7 +81,7 @@ export class PvpRoomsPanel {
       if (!room) return place;
       const about = hint(line("Thông tin", [78, 3, 76, 20], { color: "#f20f1b", align: "right" }), room.guests.flatMap((one, seat) => (one ? [`${SEAT_NAMES[seat]}: ${one.name}  lv: ${one.level}`] : [])).join("\n"));
       about.classList.add("room-about");
-      const go = press(`Gia nhập(${crowdOf(room)}/${SEATS})`, [38, 51, 83, 23], "main", () => this.join(room));
+      const go = press(`Gia nhập(${crowdOf(room)}/${SEATS})`, [38, 51, 83, 23], "plain", () => this.join(room));
       go.disabled = crowdOf(room) >= SEATS;
       place.append(line(`Phòng${room.id}`, [5, 3, 74, 20]), about, line(`Cấp:(${room.min}-${room.max})`, [20, 27, 125, 20]), go);
       return place;

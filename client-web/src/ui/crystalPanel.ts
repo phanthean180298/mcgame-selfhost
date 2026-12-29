@@ -4,11 +4,10 @@ import * as game from "../game/crystals.ts";
 import type { CrystalData, Kind, Pool, PoolData } from "../game/crystals.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, attempt } from "./ask.ts";
+import { askBox, attempt, showRules } from "./ask.ts";
 import { crystalData, number } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, press, stepper, type Spot } from "./exact.ts";
-import { panel } from "./frame.ts";
 import { at, dropWindow, originalWindow, pager, showWindow, tick } from "./original.ts";
 
 const SIZE = { width: 660, height: 530 };
@@ -73,7 +72,7 @@ export class CrystalPanel {
     const first = this.page * game.PAGE;
     const choices = (Object.keys(game.KINDS) as Kind[]).map((kind, index) => at(tick(`Dùng ${game.KINDS[kind].name}`, this.kind === kind, () => { this.kind = kind; this.draw(); }), 465, 105 + index * 19, 170, 20));
     this.body.replaceChildren(
-      line(`Bụi Ảo Năng: ${number.format(this.stock(game.DUST))}`, [31, 54, 220, 21]), press("Quy tắc", [344, 52, 66, 22], "plain", () => this.showRules(data)),
+      line(`Bụi Ảo Năng: ${number.format(this.stock(game.DUST))}`, [31, 54, 220, 21]), press("Quy tắc", [344, 52, 66, 22], "plain", () => this.tellRules(data)),
       ...(Object.keys(game.KINDS) as Kind[]).map((kind, index) => line(`${game.KINDS[kind].name}: ${number.format(this.stock(game.KINDS[kind].stock))}`, [465, 60 + index * 20, 175, 21])), ...choices,
       ...data.pools.slice(first, first + game.PAGE).map((about, index) => this.poolBox(about, this.pools[first + index]!, first + index, POOL_SPOTS[index]!)));
     this.gains.replaceChildren(...data.pools.map((about, index) => {
@@ -96,7 +95,7 @@ export class CrystalPanel {
     return box;
   }
   private shutParts(about: PoolData, index: number): readonly HTMLElement[] {
-    const open = press("Kích hoạt", [46, 118, 86, 20], "main", () => this.pay(about.cost, "kích hoạt thuộc tính này", "Kích hoạt", () => game.openPool(this.session, index)));
+    const open = press("Kích hoạt", [46, 118, 86, 20], "plain", () => this.pay(about.cost, "kích hoạt thuộc tính này", "Kích hoạt", () => game.openPool(this.session, index)));
     open.disabled = this.isBusy;
     return [line("-- / --", [60, 90, 80, 18]), open];
   }
@@ -104,8 +103,8 @@ export class CrystalPanel {
     const amount = make("p", "crystal-amount", Object.assign(make("b", "", String(pool.lasting)), { title: "Vĩnh viễn" }), "+", Object.assign(make("em", "", String(pool.weekly)), { title: "Tạm thời" }), `/${holds}`);
     const most = Math.min(this.stock(game.KINDS[this.kind].stock), game.roomIn(pool, about));
     const field = stepper([5, 118, 55, 20], "Số pha lê muốn nạp", Math.min(this.wanted.get(index) ?? 0, most), most, (value) => { this.wanted.set(index, value); });
-    const fill = press("Nạp", [62, 118, 50, 20], "main", () => this.fill(about, pool, index));
-    const back = press("Thu hồi", [115, 118, 54, 20], "main", () => { if (pool.lasting + pool.weekly > 0) this.pay(1, "thu hồi Pha Lê trên thuộc tính này", "Thu hồi", () => game.emptyPool(this.session, index)); });
+    const fill = press("Nạp", [62, 118, 50, 20], "plain", () => this.fill(about, pool, index));
+    const back = press("Thu hồi", [115, 118, 54, 20], "plain", () => { if (pool.lasting + pool.weekly > 0) this.pay(1, "thu hồi Pha Lê trên thuộc tính này", "Thu hồi", () => game.emptyPool(this.session, index)); });
     const more = press("+", [143, 90, 24, 20], "pay", () => this.pay(dust, "tăng giới hạn thuộc tính này", "Tăng giới hạn", () => game.raisePool(this.session, index)));
     more.title = "Tăng giới hạn";
     for (const one of [fill, back, more]) one.disabled = this.isBusy;
@@ -120,8 +119,7 @@ export class CrystalPanel {
     this.wanted.delete(index);
     this.act(() => game.fillPool(this.session, index, amount, this.kind));
   }
-  private showRules({ rules }: CrystalData): void {
-    const box = panel("Quy tắc", () => box.remove(), make("p", "crystal-rules", rules));
-    this.ui.append(box);
+  private tellRules({ rules }: CrystalData): void {
+    showRules(this.ui, rules);
   }
 }

@@ -4,11 +4,10 @@ import * as game from "../game/furnace.ts";
 import type { FurnaceData, SoulStep } from "../game/furnace.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
-import { attempt } from "./ask.ts";
+import { attempt, showRules } from "./ask.ts";
 import { furnaceData, number } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, press } from "./exact.ts";
-import { panel } from "./frame.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 
 const NAME = "Luyện hồn";
@@ -46,8 +45,8 @@ export class SoulTraining {
       line(`Lv${level}`, [130, 120, 200, 44], { size: 28, align: "center", color: "#ffdf71" }),
       ...this.gains("Thuộc tính hiện tại", steps[level - 1], 25, "Thuộc tính nhận sau thăng cấp"), line("➩", [218, 274, 24, 26], { size: 20, color: "#ffd700", align: "center" }), ...this.gains("Thuộc tính cấp kế", next, 245, "Đã đạt cấp cao nhất"),
       line(`Lv${level}`, [70, 366, 50, 20], { align: "right" }), at(make("div", "soul-bar", fill, make("b", "", `Tiến độ：${number.format(now)}/${number.format(need)}`)), 125, 367, 250, 17),
-      press(NAME, [197, 395, 67, 23], "main", () => this.train()),
-      press("Cách chơi", [365, 397, 70, 20], "plain", () => { const box = panel("Cách chơi", () => box.remove(), make("p", "crystal-rules", rules[2])); this.ui.append(box); }));
+      press(NAME, [197, 395, 67, 23], "plain", () => this.train()),
+      press("Cách chơi", [365, 397, 70, 20], "plain", () => { showRules(this.ui, rules[2]); }));
   }
   private gains(title: string, step: SoulStep | undefined, left: number, none: string): readonly HTMLElement[] {
     return [at(make("div", "well thin"), left, 225, 190, 125), line(title, [left, 235, 190, 20], { align: "center", color: YELLOW }),

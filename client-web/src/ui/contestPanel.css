@@ -1,11 +1,6 @@
-.contest .contest-rules { margin: 0; padding: 4px 8px; font-size: 11px; line-height: 1.35; white-space: pre-line; overflow-y: auto; background: rgb(4 30 50 / .45); border-radius: 5px; }
-.contest .contest-rank { overflow-y: auto; }
-.contest .contest-rank table { width: 100%; font-size: 12px; border-collapse: collapse; }
-.contest .contest-rank td { text-align: center; padding: 3px 4px; }
-.contest .contest-empty { text-align: center; font-size: 12px; opacity: .8; margin-top: 40px; }
-.contest .contest-bar { background: rgb(2 18 32 / .8); border: 1px solid #0b2f45; border-radius: 7px; overflow: hidden; }
-.contest .contest-bar i { display: block; height: 100%; background: linear-gradient(#ffe88a, #f3a21a); transform: scaleX(var(--full)); transform-origin: left; transition: transform .25s; }
-.contest .contest-star { font: 700 26px/28px var(--face); text-align: center; color: #4d6474; -webkit-text-stroke: 1px #0b2f45; }
-.contest .contest-star.on { color: #ffd83a; text-shadow: 0 0 6px #ffb400; }
+.contest .contest-star { background: url("./original/starlight.webp") center / 100% 100% no-repeat; }
+.add-button { padding: 0; border: 0; background: url("./original/add.webp") center / 100% 100% no-repeat; cursor: pointer; }
+.add-button:hover { background-image: url("./original/addover.webp"); }
+.add-button:active { background-image: url("./original/adddown.webp"); }
 .contest .contest-door { display: grid; place-items: center; background: rgb(2 18 32 / .55); }
 .contest .contest-door[hidden] { display: none; }

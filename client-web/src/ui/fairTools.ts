@@ -46,7 +46,7 @@ export class StonesGame extends FairGame {
     });
     return [at(picture(photo("stones"), "", "fair-ground"), 9, 36, 400, 375), ...all, at(picture(drawing("goalNum")), 216, 46), line(String(game.target).padStart(4, "0"), [281, 53, 84, 28], { size: 20, align: "center", color: "#ffd84a" }),
       at(picture(drawing("currentNum")), 235, 266), ...heap, line(weightWords(game), [262, 318, 78, 28], { size: 20, align: "center", color: "#7dff7a" }),
-      press("Xem", [266, 351, 35, 23], "main", () => play(() => (game.isSeen ? this.tell("Bạn đang xem trọng lượng thật.") : this.sure("Xác nhận tiêu phí 50 vàng để xem trộm?", () => this.call("seeTheTrueWeight"))))), press("Dừng", [307, 351, 40, 23], "main", () => play(() => this.sure("Dừng cân và nhận thưởng theo số điểm?", () => this.call("endWeightMasterGame")))),
+      press("Xem", [266, 351, 35, 23], "plain", () => play(() => (game.isSeen ? this.tell("Bạn đang xem trọng lượng thật.") : this.sure("Xác nhận tiêu phí 50 vàng để xem trộm?", () => this.call("seeTheTrueWeight"))))), press("Dừng", [307, 351, 40, 23], "plain", () => play(() => this.sure("Dừng cân và nhận thưởng theo số điểm?", () => this.call("endWeightMasterGame")))),
       line(`Trọng lượng Bàn Cân (${game.count}/${MOST})`, [200, 388, 205, 20], { align: "center", color: "#1c4a63" }),
       ...this.side(game.score, "Tiêu hủy đá", this.data.rules.stones, at(picture(photo("shovel")), 457, 100, 50, 50), line(`Số lần (${game.left}/${game.total})`, [418, 163, 100, 20]), this.plus([522, 163], "Thêm 1 xẻng: 20 vàng", () => play(() => this.sure("Xác nhận tiêu phí 20 vàng để tăng số xẻng?", () => this.call("addWeightMasterTimes")))))];
   }
@@ -94,7 +94,7 @@ export class FarmGame extends FairGame {
     rabbit.src = photo(`rabbit${game.facing}`);
     rabbit.style.transform = `translate(${game.column * CELL}px, ${game.row * CELL}px)`;
     const spot: Spot = [373, 380, 36, 23];
-    const stop = press("Dừng", spot, "main", () => this.sure("Dừng trồng và nhận thưởng theo số điểm?", () => this.end()));
+    const stop = press("Dừng", spot, "plain", () => this.sure("Dừng trồng và nhận thưởng theo số điểm?", () => this.end()));
     stop.disabled = this.isEnded;
     return [at(make("div", "well"), 9, 36, 400, 370), ...cells, rabbit, stop,
       ...this.side(game.score, "Phá Nham Thạch", this.data.rules.farm, at(picture(photo("dynamite")), 457, 100, 50, 50), line(`Số lần (${game.left}/${game.total})`, [418, 163, 100, 20]), this.plus([522, 163], "Thêm 1 thuốc nổ: 50 vàng", () => this.more()))];

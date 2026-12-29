@@ -5,7 +5,7 @@ import { numberOf } from "../game/hero.ts";
 import * as rules from "../game/petTalents.ts";
 import type { TalentData, Talents } from "../game/petTalents.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, attempt } from "./ask.ts";
+import { askBox, attempt, showRules } from "./ask.ts";
 import { number, petTalents } from "./data.ts";
 import { make } from "./dom.ts";
 import { button, panel } from "./frame.ts";
@@ -161,14 +161,8 @@ export class TalentPanel {
   /** What all talents and stones give together, with the share of the energy. */
   private overview(): void {
     const sums = rules.sumOf(this.data!, this.all);
-    this.words("Tổng quan", sums.length > 0 ? sums : ["Chưa kích hoạt ô thiên phú nào."]);
+    this.words(sums.length > 0 ? sums : ["Chưa kích hoạt ô thiên phú nào."]);
   }
-  private guide(): void { this.words("Hướng dẫn", this.data!.guides[0].split("\n")); }
-  private words(title: string, all: readonly string[]): void {
-    this.ui.querySelector(":scope > .question")?.remove();
-    const away = (): void => box.remove();
-    const box = panel(title, away, make("div", "talent-guide scroll", ...all.map((one) => make("p", "", one))), make("div", "row", button("Đóng", "main", away)));
-    box.classList.add("question");
-    this.ui.append(box);
-  }
+  private guide(): void { this.words(this.data!.guides[0].split("\n")); }
+  private words(all: readonly string[]): void { showRules(this.ui, all.join("\n")); }
 }

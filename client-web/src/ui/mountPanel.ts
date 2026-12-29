@@ -141,7 +141,7 @@ export class MountPanel {
   }
   private askRenew({ name, gold }: Form): void {
     const id = this.chosen;
-    this.explain(make("div", "ask", make("p", "", `Xác nhận tiêu phí ${number.format(gold)} vàng gia hạn ${name} tiếp trong 1 tháng?`), make("div", "row", button("Thôi", "plain", () => this.explain(undefined)), button("Đồng ý", "main", () => this.act(async () => {
+    this.explain(make("div", "ask", make("p", "", `Xác nhận tiêu phí ${number.format(gold)} vàng gia hạn ${name} tiếp trong 1 tháng?`), make("div", "row", button("Thôi", "plain", () => this.explain(undefined)), button("Đồng ý", "plain", () => this.act(async () => {
       const { time } = await mounts.renew(this.session, id);
       if (!time) throw new Error("Chưa gia hạn được.");
       this.mount = { ...this.mount!, forms: new Map([...this.mount!.forms, [id, Number(time)]]) };

@@ -53,7 +53,7 @@ export class TradePanel {
     const isOpen = trade.stage === "open";
     const lock = press("Khóa", [154, 406, 48, 23], "plain", () => { lock.disabled = true; void attempt(this.session, this.tell, trade.lock().finally(() => this.draw()), "Chưa khóa được."); });
     lock.disabled = !isOpen;
-    const confirm = press("Giao dịch", [208, 406, 56, 23], "main", () => this.confirm());
+    const confirm = press("Giao dịch", [208, 406, 56, 23], "plain", () => this.confirm());
     confirm.disabled = trade.stage === "confirmed";
     this.body.replaceChildren(
       ...this.side(THEIRS, trade.other.name, "#ff0000", STATES[trade.theirStage] || "Chờ đối phương khóa", trade.theirs), ...this.side(MINE, String(this.session.self.name ?? ""), "#ffdf71", STATES[trade.stage] || "Nhấp đôi vào vật phẩm trong túi đồ để thêm vào", trade.mine),

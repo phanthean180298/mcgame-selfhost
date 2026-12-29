@@ -7,7 +7,7 @@ const VIETNAMESE = /[^\x00-\x7f]/;
 
 /** A form that takes the place of the buttons of an explanation until it is answered. */
 export function askIn(about: HTMLElement, yes: string, words: readonly HTMLElement[], back: () => void, done: () => void): void {
-  const form = make("form", "ask", ...words, make("div", "row", button("Thôi", "plain", back), Object.assign(button(yes, "main", () => undefined), { type: "submit" })));
+  const form = make("form", "ask", ...words, make("div", "row", button("Thôi", "plain", back), Object.assign(button(yes, "plain", () => undefined), { type: "submit" })));
   form.addEventListener("submit", (event) => { event.preventDefault(); done(); });
   about.querySelector(".row")?.replaceWith(form);
   form.scrollIntoView({ block: "nearest" });
@@ -30,6 +30,11 @@ export function showBox(ui: HTMLElement, title: string, words: Words, yes = "OK"
   const agree = button(yes, "plain", away);
   const box = alertBox(title, words, [agree], away);
   standQuestion(ui, box, agree);
+}
+/** The rules of an event: many words from left to right, one button. */
+export function showRules(ui: HTMLElement, words: string): void {
+  showBox(ui, "Quy tắc", words, "Có");
+  ui.querySelector(":scope > .alert")?.classList.add("rules");
 }
 /** The same with more than one way to say yes. Enter takes the first. */
 export function askChoice(ui: HTMLElement, title: string, words: string, choices: readonly (readonly [name: string, done: () => void])[]): void {

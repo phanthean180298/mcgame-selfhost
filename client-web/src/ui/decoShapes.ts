@@ -127,7 +127,7 @@ export class ShapesPage implements Page {
       if (shape.gold <= 0) return host.tell("Hình dạng này không thể dùng vàng kích hoạt, chỉ nhận được thông qua sự kiện");
       askBox(host.ui, "Hồn Khí Vương Tộc", `Xác nhận mất ${shape.gold} vàng kích hoạt hình dạng này?`, () => host.act(() => calls.activate(shape.id, shape.position)));
     };
-    const button = isOwned ? go(host, isWorn ? "Gỡ ra" : "Trang bị", [113, 27, 48, 22], () => calls.wear(shape.id, shape.position, !isWorn)) : Object.assign(press("Kích hoạt", [113, 27, 48, 22], "main", buy, 11), { disabled: host.isBusy });
+    const button = isOwned ? go(host, isWorn ? "Gỡ ra" : "Trang bị", [113, 27, 48, 22], () => calls.wear(shape.id, shape.position, !isWorn)) : Object.assign(press("Kích hoạt", [113, 27, 48, 22], "plain", buy, 11), { disabled: host.isBusy });
     const place = at(slot(this.item(shape), () => { this.chosen = shape.id; host.redraw(); }), 5, 10, 34, 34);
     place.ariaPressed = String(isChosen);
     const card = at(make("div", isChosen ? "deco-card chosen" : "deco-card", place, line(shape.name, [43, 3, 118, 18]), line(isOwned ? "Đã K.Hoạt" : "Chưa K.Hoạt", [43, 19, 70, 17], { size: 11, color: isOwned ? "#00ff00" : DULL }),

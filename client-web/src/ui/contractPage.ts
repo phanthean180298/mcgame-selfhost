@@ -68,7 +68,7 @@ export class ContractPage {
     const next = contract[level];
     const need = (next ?? contract.at(-1))?.exp ?? 0;
     const exp = next ? game.expOf(self, chosen) : need;
-    const buttons = [press("Tăng", [330, 378, 50, 23], "main", () => this.raise(false)), press("Thăng 10 lần", [390, 378, 80, 23], "main", () => this.raise(true))];
+    const buttons = [press("Tăng", [330, 378, 50, 23], "plain", () => this.raise(false)), press("Thăng 10 lần", [390, 378, 80, 23], "plain", () => this.raise(true))];
     for (const one of buttons) one.disabled = this.isBusy;
     return [at(make("div", "well"), 275, 70, 245, 345), line(`Đá Khế Ước có: ${number.format(carried(this.session, game.CONTRACT_STONE))}`, [285, 80, 225, 18]),
       line(`${chosen.name} Cấp độ Khế ước ${level}`, [275, 105, 245, 18], { align: "center", color: YELLOW }),

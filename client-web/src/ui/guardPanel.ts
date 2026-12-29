@@ -102,7 +102,7 @@ export class GuardPanel {
       const pay = (byGold: boolean): void => this.act(name, guard.raiseBeast(this.session, beast, byGold), "Chưa thăng cấp được.", `${BEASTS[beast]} đã lên cấp ${now.levels[beast]! + 1}.`);
       if (this.tokens(beast) >= price.tokens) return pay(false);
       this.explain(name, make("div", "ask", make("p", "", `Không đủ ${beast === HOLY ? "Chiến Thú Thủ Phù" : "Lệnh Bài Trung Thành"}, xác nhận dùng ${number.format(price.gold)} Vàng để thăng cấp ${BEASTS[beast]}?`),
-        make("div", "row", button("Thôi", "plain", () => this.explain(name, undefined)), button("Đồng ý", "main", () => pay(true)))), press);
+        make("div", "row", button("Thôi", "plain", () => this.explain(name, undefined)), button("Đồng ý", "plain", () => pay(true)))), press);
     });
     press.disabled = !price || this.isBusy;
     return press;

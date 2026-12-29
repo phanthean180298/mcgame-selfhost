@@ -46,8 +46,8 @@ export class MazePanel {
     const { entries, free, cost, chest } = this.data!;
     const [name, color] = CHESTS[chest - 1] ?? CHESTS[0];
     const isTop = chest >= CHESTS.length;
-    const enter = press("Vào", [227.5, 355, 65, 20], "main", () => this.do(this.maze.enter().then(() => this.close()), "Chưa vào được Mê Trận."));
-    const refresh = press("Làm mới", [318.5, 355, 65, 20], "main", () => this.refresh());
+    const enter = press("Vào", [227.5, 355, 65, 20], "plain", () => this.do(this.maze.enter().then(() => this.close()), "Chưa vào được Mê Trận."));
+    const refresh = press("Làm mới", [318.5, 355, 65, 20], "plain", () => this.refresh());
     for (const one of [enter, refresh]) one.disabled = this.isBusy || (entries <= 0 && !this.maze.run);
     this.body.replaceChildren(
       line(`Cấp độ bảo rương: 【Bảo Rương ${name}】`, [15.5, 38, 555, 20], { size: 14, align: "center", color }),

@@ -61,7 +61,7 @@ export class TrainPanel {
     const [turn, { page }] = [++this.turn, this];
     if (!await this.board.read(page, () => turn !== this.turn || !this.box)) return;
     const body = this.bodies.get(page)!;
-    const { scrollTop } = body.querySelector(".work-guide > .scroll") ?? { scrollTop: 0 };
+    const { scrollTop } = body.querySelector(".told > .scroll") ?? { scrollTop: 0 };
     const guide = guideBox(GUIDES[page], page === "Nguyên Tố" ? [23, 68, 410, 100] : [22, 67, 412, 102]);
     body.replaceChildren(guide, ...this.pages[page](this.board));
     guide.firstElementChild!.scrollTop = scrollTop;

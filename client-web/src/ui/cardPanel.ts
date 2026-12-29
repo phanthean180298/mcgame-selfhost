@@ -4,15 +4,16 @@ import * as game from "../game/cards.ts";
 import type { CardData, Cards } from "../game/cards.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, attempt } from "./ask.ts";
+import { askBox, attempt, showRules } from "./ask.ts";
 import { cardData, number } from "./data.ts";
 import { make } from "./dom.ts";
-import { line, press } from "./exact.ts";
-import { panel } from "./frame.ts";
+import { line, link, press } from "./exact.ts";
+import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 
 const NAME = "Thẻ bài pha lê";
-const [CYAN, YELLOW] = ["#00ffff", "#ffff00"];
+const [CYAN, YELLOW] = ["#00ffff", "#f6ff0d"];
+const CRYSTALS = "Bạn có thể dùng Pha Lê để Xủ Quẻ tăng sức mạnh cho pet ở bảng【Xủ Quẻ】bằng cách nhấp chọn icon sự kiện ở phía trên màn hình.";
 const KIND_TOPS = [76, 113, 150, 187, 224, 263, 298, 337, 372] as const;
 const NONE: game.Marks = Array.from({ length: game.HAND }, () => false);
 
@@ -45,20 +46,25 @@ export class CardPanel {
     const [data, now, level] = [this.data!, this.now!, numberOf(this.session.self, "level")];
     const isDealt = now.hand.length > 0;
     const kind = isDealt ? game.kindOf(now.hand) : -1;
-    const start = press("Bắt đầu phát bài", [310, 341, 114, 32], "main", () => this.run(game.deal(this.session), () => NONE.map(() => true)));
+    const start = press("Bắt đầu phát bài", [317, 341, 101, 32], "plain", () => this.run(game.deal(this.session), () => NONE.map(() => true)));
     start.disabled = this.isBusy || now.used >= now.most;
-    const [change, take] = [press("Đổi thẻ bài", [241, 341, 108, 32], "main", () => this.swap()), press("Nhận thưởng", [386, 341, 101, 32], "main", () => this.take())];
+    const [change, take] = [press("Đổi thẻ bài", [241, 341, 108, 32], "plain", () => this.swap()), press("Nhận thưởng", [386, 341, 101, 32], "plain", () => this.take())];
     change.disabled = take.disabled = this.isBusy;
-    this.body.replaceChildren(at(make("div", "well"), 10, 39, 99, 372), line("Loại bài", [10, 47, 99, 22], { size: 14, color: YELLOW, align: "center" }),
-      ...game.KINDS.map(([name], index) => at(make("div", index === kind ? "cards-kind on" : "cards-kind", `${name}\nPha lê:${number.format(game.valueOf(index, level))}`), 13, KIND_TOPS[index]!, 93, 35)),
+    this.body.replaceChildren(at(make("div", "area"), 10, 39, 99, 367), line("Loại bài", [19, 47, 80, 24], { size: 15, color: "#ffdf71", align: "center", bold: true, spaced: true }),
+      ...game.KINDS.map(([name], index) => at(make("div", index === kind ? "cards-kind on" : "cards-kind", `${name}\nPha lê:${game.valueOf(index, level)}`), 13, KIND_TOPS[index]!, 93, 35)),
       at(Object.assign(make("img", "cards-ground"), { src: `/art/icons/${data.ground}`, alt: "" }), 117, 39, 501, 372),
-      line(isDealt ? game.KINDS[kind]![0] : "Không", [337, 74, 179, 28], { size: 18, color: YELLOW }), line(isDealt ? number.format(game.valueOf(kind, level)) : "Không", [337, 109, 179, 28], { size: 18, color: CYAN }),
-      press("Quy tắc", [548, 45, 64, 20], "plain", () => { const box = panel("Quy tắc", () => box.remove(), make("p", "crystal-rules", data.rules)); this.ui.append(box); }),
+      line(isDealt ? game.KINDS[kind]![0] : "Không", [337, 72, 179, 34], { size: 24, color: YELLOW }), line(isDealt ? String(game.valueOf(kind, level)) : "Không", [337, 108, 179, 34], { size: 24, color: CYAN }),
+      link("Quy tắc", [544, 47, 78, 22], () => showRules(this.ui, data.rules), { color: "#f2101b" }),
       ...NONE.map((_, index) => this.card(data, now, index)),
-      line(isDealt ? "Vui lòng chọn thẻ bài cần đổi" : "Nhấp chọn Phát bài để bắt đầu", [240, 310, 247, 24], { color: CYAN, align: "center" }), ...(isDealt ? [change, take] : [start]),
-      line(`Đổi thẻ bài cần ${now.swapPrice} vàng`, [298, 379, 142, 20], { color: CYAN, align: "center" }),
-      line(`Pha lê: ${number.format(numberOf(this.session.self, "soulPnt"))}`, [122, 379, 102, 20], { color: YELLOW }), press("Xủ quẻ", [226, 378, 62, 22], "plain", () => this.openOracle()),
-      line(`Số lần phát bài: ${now.used}/${now.most}`, [440, 379, 122, 20], { color: YELLOW }), press("Tăng", [565, 377, 47, 24], "plain", () => this.more()));
+      line(isDealt ? "Vui lòng chọn thẻ bài cần đổi" : "Nhấp chọn Phát bài để bắt đầu", [294, 310, 193, 24], { color: CYAN }), ...(isDealt ? [change, take] : [start]),
+      this.cost(now.swapPrice),
+      hint(line("Pha lê:", [122, 379, 44, 20], { color: YELLOW }), CRYSTALS), line(String(numberOf(this.session.self, "soulPnt")), [160, 379, 70, 20], { color: CYAN }), link("Xủ quẻ", [217, 377, 78, 22], () => this.openOracle()),
+      line("Số lần phát bài:", [442, 379, 88, 20], { color: YELLOW }), line(`${now.used}/${now.most}`, [525, 379, 40, 20], { color: CYAN }), press("Tăng", [563, 377, 46, 26], "main", () => this.more(), 14));
+  }
+  private cost(gold: number): HTMLElement {
+    const words = line("", [316, 379, 126, 20], { color: CYAN });
+    words.append("Đổi thẻ bài cần ", make("b", "cards-cost", String(gold)), " vàng");
+    return words;
   }
   private card(data: CardData, { hand }: Cards, index: number): HTMLElement {
     const face = hand[index];

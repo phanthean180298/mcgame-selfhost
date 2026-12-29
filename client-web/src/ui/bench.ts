@@ -120,12 +120,12 @@ export class Bench {
     }).catch((error: unknown) => console.warn("The items could not be listed.", error));
   }
   ask(words: string, yes: string, act: () => void): void {
-    this.tip(make("section", "picks", make("p", "", words), make("div", "row", button("Thôi", "plain", this.closeTip), button(yes, "main", () => { this.closeTip(); act(); }))));
+    this.tip(make("section", "picks", make("p", "", words), make("div", "row", button("Thôi", "plain", this.closeTip), button(yes, "plain", () => { this.closeTip(); act(); }))));
   }
   /** For what cannot be undone the server wants the second password. */
   askSecond(words: string, yes: string, act: (second: string) => void): void {
     const word = secondPassword();
-    const form = make("form", "picks", make("p", "", words), word, make("div", "row", button("Thôi", "plain", this.closeTip), Object.assign(button(yes, "main", () => undefined), { type: "submit" })));
+    const form = make("form", "picks", make("p", "", words), word, make("div", "row", button("Thôi", "plain", this.closeTip), Object.assign(button(yes, "plain", () => undefined), { type: "submit" })));
     form.addEventListener("submit", (event) => { event.preventDefault(); this.closeTip(); act(word.value); });
     this.tip(form);
     word.focus();
@@ -135,7 +135,7 @@ export class Bench {
   /** What a work brought is shown beside what there was. The server waits for the answer. */
   offer(title: string, sides: readonly HTMLElement[], keep: (yes: boolean) => Promise<void>, done: string): void {
     const answer = (yes: boolean) => (): void => { this.closeTip(); this.run(async () => { await keep(yes); if (yes) this.tell(done); }); };
-    this.tip(make("section", "picks", make("p", "", title), make("div", "work-sides", ...sides), make("div", "row", button("Không ứng dụng", "plain", answer(false)), button("Áp dụng", "main", answer(true)))));
+    this.tip(make("section", "picks", make("p", "", title), make("div", "work-sides", ...sides), make("div", "row", button("Không ứng dụng", "plain", answer(false)), button("Áp dụng", "plain", answer(true)))));
   }
   /** One task at a time. The buttons wait until the server has answered. */
   run(task: () => Promise<void>): void {

@@ -5,8 +5,8 @@ import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
 import type { Good } from "../game/shop.ts";
 import { buyOffer, changeOffers, readVipShop, REFRESH_PRICE, REFRESHES, type Bought, type Offer, type VipShop } from "../game/vipShop.ts";
-import { askBox, attempt } from "./ask.ts";
-import { number, vipGoods } from "./data.ts";
+import { askBox, attempt, showBox } from "./ask.ts";
+import { vipGoods } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { goodAt, line, press, price, tabsAt } from "./exact.ts";
 import { slot } from "./frame.ts";
@@ -51,7 +51,7 @@ export class VipShopPanel {
     [this.goods, this.shop] = await Promise.all([vipGoods(), isVip ? readVipShop(this.session) : undefined]);
     this.page = 0;
     this.shape = isUpright() ? TALL : WIDE;
-    this.every.replaceChildren(this.list, this.turner.view, line("Là thành viên VIP sẽ mua được ngay các vật phẩm này!", [20, 267, 367, 23], { size: 14, align: "center" }), press("Trở thành VIP", [410, 267, 100, 23], "plain", () => this.openVip()));
+    this.every.replaceChildren(this.list, this.turner.view, line("Là thành viên VIP sẽ mua được ngay các vật phẩm này!", [20, 267, 394, 23], { size: 14, align: "center", bold: true }), press("Trở thành VIP", [410, 267, 100, 23], "plain", () => this.openVip()));
     const tabs = tabRow("Shop VIP", [{ name: "Làm mới" }, { name: "Tất cả vật phẩm" }], (index) => this.turnTo(index));
     this.box = originalWindow("Shop VIP", this.shape, () => this.close(), tabsAt(tabs, 45, 40, [60, 60]), this.today, this.every);
     this.box.classList.add("vip-shop");
@@ -72,23 +72,18 @@ export class VipShopPanel {
   private async drawToday(): Promise<void> {
     const { shop } = this;
     const turn = ++this.turn;
-    const change = press("Lập tức là mới", [285, 272, 65, 23], "plain", () => this.askChange());
-    if (!shop) {
-      change.disabled = true;
-      this.today.replaceChildren(make("p", "vip-none", "Chỉ có VIP mới có thể sử dụng Shop VIP. Xem các vật phẩm của shop ở thẻ Tất cả vật phẩm."));
-      return;
-    }
-    const [plates, lines] = await Promise.all([Promise.all(shop.offers.map((offer, index) => this.plate(offer, index))), Promise.all(shop.bought.map((one) => this.buyer(one)))]);
+    const change = hint(press("Lập tức là mới", [285, 272, 65, 23], "plain", () => this.askChange()), `Lần đầu trong ngày miễn phí, nhiều nhất ${REFRESHES} lần một ngày.`);
+    const [plates, lines] = await Promise.all([Promise.all((shop?.offers ?? []).map((offer, index) => this.plate(offer, index))), Promise.all((shop?.bought ?? []).map((one) => this.buyer(one)))]);
     if (turn !== this.turn) return;
     this.today.replaceChildren(make("div", "vip-offers", ...plates),
-      make("section", "well vip-buyers", line("Bảng may mắn", [48, 8, 104, 23], { size: 14, align: "center", tag: "h3" }), make("div", "scroll", ...(lines.length > 0 ? lines : [make("p", "soft", "Chưa có ai mua.")]))),
-      line(shop.changesAt > 0 ? timeWords(shop.changesAt) : "Tạm thời chưa có", [10, 272, 228, 23], { align: "center" }), change);
+      make("section", "well vip-buyers", line("Bảng may mắn", [45, 8, 110, 23], { size: 14, align: "center", tag: "h3", bold: true }), make("div", "scroll", ...lines)),
+      line(shop && shop.changesAt > 0 ? timeWords(shop.changesAt) : "Tạm thời chưa có", [10, 272, 270, 23], { size: 14, align: "center", bold: true }), change);
   }
   private async plate(offer: Offer, index: number): Promise<HTMLElement> {
     const { item } = await see(this.sample(offer));
     const name = line(item.name, [50, 18, 116, 18]);
     name.dataset.quality = item.quality;
-    const buy = press("Mua", [87, 44, 60, 25], "main", () => askBox(this.ui, "Shop VIP", `Xác nhận dùng ${number.format(offer.price)} vàng mua ${item.name}?`, () => void this.act((shop) => buyOffer(this.session, shop, offer.id), "Chưa mua được.")), 14);
+    const buy = press("Mua", [100, 44, 60, 25], "main", () => askBox(this.ui, "Shop VIP", `Xác nhận dùng ${offer.price} vàng mua vật phẩm này?`, () => void this.act((shop) => buyOffer(this.session, shop, offer.id), "Chưa mua được.")), 14);
     buy.disabled = offer.isSold;
     const picture = at(slot(item), 8, 8, 34, 34);
     picture.classList.toggle("sold", offer.isSold);
@@ -101,7 +96,8 @@ export class VipShopPanel {
     return make("p", "", make("b", "", `[${who}]`), " mua ", item.tip ? hint(name, item.tip) : name);
   }
   private askChange(): void {
-    askBox(this.ui, "Làm mới shop", `Đổi sang 6 vật phẩm khác? Lần đầu trong ngày miễn phí, sau đó ${REFRESH_PRICE} vàng mỗi lần, nhiều nhất ${REFRESHES} lần một ngày.`, () => void this.act(() => changeOffers(this.session), "Chưa làm mới được."));
+    if (!this.shop) return showBox(this.ui, "Shop VIP", "Chỉ có VIP mới có thể sử dụng Shop VIP!");
+    askBox(this.ui, "Làm mới shop", `Xác nhận tốn ${REFRESH_PRICE} vàng để làm mới shop?`, () => void this.act(() => changeOffers(this.session), "Chưa làm mới được."));
   }
   private async act(deed: (shop: VipShop) => Promise<VipShop | undefined>, failed: string): Promise<void> {
     const { shop } = this;

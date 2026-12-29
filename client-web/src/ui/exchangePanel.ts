@@ -51,8 +51,8 @@ export class ExchangePanel {
     const field = stepper([113, 195, 102, 22], "Số coin muốn đổi", this.wanted, coin, (value) => { this.wanted = value; count(); });
     this.body.replaceChildren(
       line("Coin", [16, 163, 90, 18]), at(make("output", "field", number.format(coin)), 113, 163, 102, 18), line("Đổi coin", [16, 197, 90, 18]), field, line("Vàng nhận được", [16, 231, 96, 18]), gold,
-      press("Đổi", [234, 194, 50, 23], "main", () => this.exchange()),
-      ...PAGES.map((name, index) => { const head = press(name, [18 + index * 90, 266, 84, 23], name === this.shown ? "main" : "plain", () => { this.shown = name; this.draw(); }); head.ariaPressed = String(name === this.shown); return head; }));
+      press("Đổi", [234, 194, 50, 23], "plain", () => this.exchange()),
+      ...PAGES.map((name, index) => { const head = press(name, [18 + index * 90, 266, 84, 23], name === this.shown ? "plain" : "plain", () => { this.shown = name; this.draw(); }); head.ariaPressed = String(name === this.shown); return head; }));
     this.turn += 1;
     if (this.shown === "Hướng dẫn") this.page.replaceChildren(...[`1 coin đổi được ${number.format(goldPerCoin)} vàng.`, "Coin dùng chung cho mọi nhân vật của tài khoản, vàng vào nhân vật đang chơi.", "Đổi đủ mốc coin thì nhận được quà, quà gửi qua thư."].map((words) => make("p", "", words)));
     else if (this.shown === "Quà mốc") this.drawGifts(); else this.drawHistory();

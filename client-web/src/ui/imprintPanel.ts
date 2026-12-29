@@ -5,11 +5,11 @@ import { numberOf } from "../game/hero.ts";
 import { bookOf, givenBy, MOST_LEVEL, nextCost, OPEN_PRICE, PACKS, POWDER, PROPS, setInBag, totalOf, type Book, type Page, type Totals } from "../game/imprint.ts";
 import type { Owned } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, attempt } from "./ask.ts";
+import { askBox, attempt, showRules } from "./ask.ts";
 import { imprintPages, number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { line, press, tabsAt, type Spot } from "./exact.ts";
-import { button, panel, slot, type Item } from "./frame.ts";
+import { button, slot, type Item } from "./frame.ts";
 import { see } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { isUpright, tabRow } from "./tables.ts";
@@ -113,7 +113,7 @@ export class ImprintPanel {
     const { item } = await see(sample(false, POWDER, pack.count));
     if (index !== this.pack) return;
     const cost = `${number.format(pack.price)} ${pack.money}`;
-    const buy = press("Mua", [69, 73, 50, 23], "main", () => askBox(this.ui, "Mua Ma Ấn Phẩm", `Xác nhận tiêu phí ${cost} mua ${pack.count} Ma Ấn Phẩm?`, () => this.run("buyMYyanliao", this.session.me, index + 1)));
+    const buy = press("Mua", [69, 73, 50, 23], "plain", () => askBox(this.ui, "Mua Ma Ấn Phẩm", `Xác nhận tiêu phí ${cost} mua ${pack.count} Ma Ấn Phẩm?`, () => this.run("buyMYyanliao", this.session.me, index + 1)));
     buy.disabled = left === 0;
     this.shop.style.backgroundImage = `url("/art/events/imprint-pack-${index + 1}.png")`;
     this.shop.replaceChildren(at(slot(item), 21, 12), line(`Chứa Ma Ấn Phẩm * ${pack.count}`, [72, 8, 130, 20]), line(`Giá: ${cost}`, [72, 28, 130, 20]), line(`Lượt mua còn lại: ${left}/${pack.daily} lượt`, [18, 52, 183, 20]), buy);
@@ -194,13 +194,5 @@ export class ImprintPanel {
     const mark = this.level === this.levelOf(page) ? " (LV hiện tại)" : "";
     return [line(`Thuộc tính lv${this.level}:${mark}`, [27, 230, 230, 27]), ...PROPS.map(([prop, name], index) => line(`${name}: ${number.format(given.get(prop) ?? 0)}`, [index < HALF ? 31 : 148, 257 + rowTop(index % HALF), index < HALF ? 114 : 112, 20])), arrow(-1, 7), arrow(1, 263)];
   }
-  private guide(): void {
-    this.ui.querySelector(":scope > .question")?.remove();
-    const away = (): void => box.remove();
-    const done = button("Đóng", "main", away);
-    const box = panel("Bảng Khắc Ấn", away, ...GUIDE.map((words) => make("p", "", words)), make("div", "row", done));
-    box.classList.add("question");
-    this.ui.append(box);
-    done.focus();
-  }
+  private guide(): void { showRules(this.ui, GUIDE.join("\n")); }
 }

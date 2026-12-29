@@ -4,11 +4,10 @@ import * as game from "../game/explorer.ts";
 import type { Explorer, ExplorerData, ExplorerStep } from "../game/explorer.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, attempt } from "./ask.ts";
+import { askBox, attempt, showRules } from "./ask.ts";
 import { explorerData, number } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, press } from "./exact.ts";
-import { panel } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 
@@ -58,8 +57,8 @@ export class ExplorerPanel {
       line(`Tiến độ cấp sau: ${next ? `${number.format(now.progress)}/${number.format(next.cost)}` : "MAX"}`, [90, 375, 240, 20], { align: "center" }),
       line("Tổng thuộc tính", [430, 178, 120, 20], { color: YELLOW, tag: "h3" }),
       ...gains.map(([prop, one], index) => line(this.words(Number(prop), one), [index < GAINS / 2 ? 425 : 556, 201 + (index % (GAINS / 2)) * 20, 131, 20], { color: CYAN, size: 11 })),
-      line(`Điểm thám hiểm: ${number.format(now.points)}`, [429, 396, 165, 20]), press("Quy tắc", [604, 396, 72, 22], "plain", () => this.showRules(data)),
-      hint(press("Tăng bậc thường", [50, 398, 109, 23], "main", () => game.raise(this.session)), data.tips[0]!),
+      line(`Điểm thám hiểm: ${number.format(now.points)}`, [429, 396, 165, 20]), press("Quy tắc", [604, 396, 72, 22], "plain", () => this.tellRules(data)),
+      hint(press("Tăng bậc thường", [50, 398, 109, 23], "plain", () => game.raise(this.session)), data.tips[0]!),
       hint(press("Tăng bậc vàng", [163, 398, 97, 23], "plain", () => this.ask(0)), data.tips[1]!), hint(press("Tăng bậc cao cấp", [264, 398, 111, 23], "plain", () => this.ask(1)), data.tips[2]!));
   }
   private words(prop: number, one: number): string { return `${this.data!.names[prop] ?? `Thuộc tính ${prop}`} +${amount.format(one)}`; }
@@ -79,8 +78,7 @@ export class ExplorerPanel {
     if (numberOf(this.session.self, "gold") < gold) return this.tell(`Không đủ vàng, cần ${gold}.`);
     askBox(this.ui, NAME, `Cần ${gold} vàng để thăng cấp huy chương.`, () => game.raiseWithGold(this.session, pick === 1));
   }
-  private showRules({ rules }: ExplorerData): void {
-    const box = panel("Quy tắc", () => box.remove(), make("p", "crystal-rules", rules));
-    this.ui.append(box);
+  private tellRules({ rules }: ExplorerData): void {
+    showRules(this.ui, rules);
   }
 }

@@ -43,10 +43,10 @@ export function worksPage(bench: Bench, narrow: boolean, works: readonly string[
       return one;
     }));
     /** The help keeps its place in the text while the work is drawn again. */
-    const read = inside.dataset.work === shown ? inside.querySelector(".work-guide > .scroll")?.scrollTop ?? 0 : 0;
+    const read = inside.dataset.work === shown ? inside.querySelector(".told > .scroll")?.scrollTop ?? 0 : 0;
     inside.dataset.work = shown;
     inside.replaceChildren(...pages[shown]!(own()));
-    const guide = inside.querySelector(".work-guide > .scroll");
+    const guide = inside.querySelector(".told > .scroll");
     if (guide) guide.scrollTop = read;
   };
   return { view: make("div", "work-page", list, area), draw, work: () => shown };

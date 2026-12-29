@@ -47,7 +47,7 @@ export class WeddingPanel {
   private draw(): void {
     const own = this.halls.find(({ isOwn }) => isOwn);
     const rows = this.halls.map((hall) => make("tr", "", make("td", "", this.nameOf(hall.line)), make("td", "", hall.couple), make("td", "", timeOf(hall.at)),
-      make("td", "", make("div", "answers", button("Vào lễ đường", "main", () => this.session.sendOnly("enterWeddingHall", Number(hall.host)))))));
+      make("td", "", make("div", "answers", button("Vào lễ đường", "plain", () => this.session.sendOnly("enterWeddingHall", Number(hall.host)))))));
     const list = at(make("div", "well scroll", rows.length > 0 ? table(["Kênh", "Người đặt trước", "Thời gian đặt trước", ""], rows) : make("p", "soft empty", "Chưa có ai đặt lễ đường.")), 10, 40, 380, 245);
     this.body.replaceChildren(list, at(make("div", "well thin"), 10, 290, 380, 62), ...(own ? this.booked(own) : this.booking()));
   }
@@ -70,7 +70,7 @@ export class WeddingPanel {
       line("Kênh", [18, 320, 34, 20]), at(choice, 52, 317, 88, 24),
       stepper([148, 318, 52, 22], "Giờ", form.hour, LAST_HOUR, (hour) => { form.hour = hour; }), line("giờ", [203, 320, 24, 20]),
       stepper([228, 318, 52, 22], "Phút", form.minute, LAST_MINUTE, (minute) => { form.minute = minute; }), line("phút", [283, 320, 28, 20]),
-      press("Đặt trước", [315, 317, 68, 23], "main", () => this.book()),
+      press("Đặt trước", [315, 317, 68, 23], "plain", () => this.book()),
     ];
   }
   private book(): void {

@@ -1,25 +1,27 @@
 /** "Đại Tiêu Trừ" in the places of the original (XiaochudasaiPanel): ranks and prizes at the left, the board at the right. */
 import "./contestPanel.css";
 import { dict, listOf } from "../game/battle.ts";
-import { burstsOf, filledOf, roundOf, STARS, starsOf, type Round } from "../game/gems.ts";
+import { burstsOf, filledOf, roundOf, STARS, type Round } from "../game/gems.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
 import type { Value } from "../net/channel.ts";
 import { askBox, attempt } from "./ask.ts";
 import { gameRules, number } from "./data.ts";
 import { make } from "./dom.ts";
-import { line, press } from "./exact.ts";
+import { line, press, told } from "./exact.ts";
+import { deedBar } from "./deedCard.ts";
+import { Grid } from "./grid.ts";
+import { ground } from "./ground.ts";
 import { sampleOf } from "./exchangePanel.ts";
 import { slot } from "./frame.ts";
 import { GemBoard } from "./gemBoard.ts";
 import { hint } from "./hover.ts";
 import { explain, see } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
-import { table } from "./tables.ts";
 
 const NAME = "Đại Tiêu Trừ";
-const [PRIZES, PLACES, PRIZE_LEFT, NAME_LEFT] = [[6637, 6638, 6639, 6640, 6641, 6642], ["Top1", "Top2", "Top3", "Top4-5", "Top6-10", "Top11-20"], [27, 77, 130, 180, 232, 285], [26, 76, 129, 176, 223, 274]];
-const [ROUNDS, BAR, STAR_LEFT] = [20, [366, 104, 455], [577, 691, 801]] as const;
+const [PRIZES, PLACES, PRIZE_LEFT, NAME_LEFT] = [[6637, 6638, 6639, 6640, 6641, 6642], ["Top1", "Top2", "Top3", "Top4-5", "Top6-10", "Top11-20"], [27, 77, 130, 180, 232, 285], [21, 72, 126, 176, 223, 276]];
+const [ROUNDS, BAR, STAR_LEFT] = [20, [366, 104, 455, 13], [577, 691, 801]] as const;
 /** The server drops a call that comes again too soon. */
 const PAUSE = 1150;
 interface Facts { readonly rounds: number; readonly best: number; readonly played: string; readonly ranked: string }
@@ -32,8 +34,9 @@ export class ContestPanel {
   private isBusy = false;
   private lastMove = 0;
   private readonly words = make("div");
-  private readonly rank = make("div", "contest-rank scroll");
-  private readonly door = at(make("div", "contest-door", press("Bắt đầu", [177, 210, 96, 30], "main", () => this.start(), 14)), 364, 137, 450, 450);
+  private readonly rank = new Grid(NAME, [17, 161, 318, 329], [["XH", 20], ["Tên", 198], ["Điểm cao nhất", 100]]);
+  /** Lies over the board until a round begins. */
+  private readonly door = at(make("div", "contest-door", press("Chơi Lại", [198, 213, 54, 23], "plain", () => this.start())), 364, 137, 450, 450);
   private readonly board: GemBoard;
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
@@ -57,13 +60,13 @@ export class ContestPanel {
     [this.round, this.mustEnd, this.isBusy] = [undefined, false, false];
     const awards = prizes.map((one, index) => { const button = slot(one.item); button.ariaLabel = `${PLACES[index]}: ${one.item.name}`; return at(hint(button, () => explain(one)), PRIZE_LEFT[index]!, 101); });
     this.box = originalWindow(NAME, { width: 839, height: 634 }, () => this.toggle(),
-      at(make("div", "well"), 9, 40, 334, 480), at(make("div", "well thin"), 19, 50, 314, 108), ...awards,
-      ...PLACES.map((words, index) => line(words, [NAME_LEFT[index]!, 137, index === 5 ? 61 : 48, 18])), at(this.rank, 17, 161, 318, 322),
-      press("Phần thưởng", [252, 490, 81, 23], "main", () => this.session.sendOnly("XCDSGetAward")), press("Làm mới", [186, 490, 57, 23], "main", () => this.session.sendOnly("XCDSGetRank")),
-      at(make("p", "contest-rules scroll", contest), 9, 528, 334, 97),
-      at(make("div", "well contest-field"), 351, 40, 480, 585), this.words, at(this.board.view, 367, 140), this.door,
-      press("Shop", [782, 45, 39, 23], "main", () => this.session.sendOnly("XCDSOpenShop")),
-      press("Dừng", [664, 45, 70, 23], "main", () => this.askEnd()), press("Chơi Lại", [681, 598, 54, 23], "main", () => this.askStart()), press("Làm mới", [751, 598, 57, 23], "main", () => this.askMix()));
+      at(make("div", "well"), 9, 40, 334, 480), at(make("div", "well"), 19, 50, 314, 108), ...awards,
+      ...PLACES.map((words, index) => line(words, [NAME_LEFT[index]!, 137, index === 5 ? 64 : 56, 20], { bold: true })), this.rank.element,
+      press("Phần thưởng", [254, 490, 79, 23], "plain", () => this.session.sendOnly("XCDSGetAward")), press("Làm mới", [187, 490, 56, 23], "plain", () => this.session.sendOnly("XCDSGetRank")),
+      told(contest, [9, 528, 334, 97]),
+      at(make("div", "well"), 351, 40, 480, 585), ground("match", [353, 42, 480, 585]), this.words, at(this.board.view, 367, 140), this.door,
+      press("Shop", [784, 45, 37, 23], "plain", () => this.session.sendOnly("XCDSOpenShop")),
+      press("Dừng", [664, 45, 70, 23], "plain", () => this.askEnd()), press("Chơi Lại", [682, 598, 53, 23], "plain", () => this.askStart()), press("Làm mới", [752, 598, 56, 23], "plain", () => this.askMix()));
     this.box.classList.add("contest");
     this.board.show([]);
     this.drawRank([]);
@@ -85,21 +88,24 @@ export class ContestPanel {
   }
   private draw(): void {
     const { facts: { rounds, best, played, ranked }, round } = this;
-    const reached = starsOf(round?.score ?? 0);
-    const bar = at(make("div", "contest-bar", make("i")), BAR[0], BAR[1], BAR[2], 13);
-    bar.style.setProperty("--full", String(filledOf(round?.score ?? 0)));
+    const bar = deedBar(filledOf(round?.score ?? 0), 1, BAR, "");
     this.door.hidden = round !== undefined;
-    this.words.replaceChildren(line(`Thời gian: ${played}`, [24, 52, 300, 20]), line(`Thời gian XH: ${ranked}`, [24, 74, 300, 20]),
+    this.words.replaceChildren(line(`Thời gian: ${played}`, [24, 52, 300, 20], { bold: true }), line(`Thời gian XH: ${ranked}`, [24, 74, 300, 20], { bold: true }),
       line(`Điểm cao nhất: ${number.format(best)}`, [366, 49, 145, 20]), line(`Số lần/ngày: ${rounds}/${ROUNDS}`, [366, 72, 145, 20]),
       line(`Số lượt còn: ${round ? round.left : "N/A"}`, [513, 48, 106, 20]), line(`Điểm bàn: ${round ? number.format(round.score) : "N/A"}`, [513, 72, 140, 20]),
       line(`Điểm: ${number.format(numberOf(this.session.self, "xcds2403p"))}`, [664, 72, 157, 20], { align: "right" }), bar,
-      ...STARS.map((need, index) => hint(at(make("i", index < reached ? "contest-star on" : "contest-star", "★"), STAR_LEFT[index]!, 96, 28, 28), () => make("p", "", `${need} đạt ${index + 1} sao`))),
-      Object.assign(press("+", [622, 47, 18, 18], "main", () => this.askMore()), { ariaLabel: "Mua thêm lượt" }));
+      ...STARS.map((need, index) => hint(at(make("i", "contest-star"), STAR_LEFT[index]!, 96, 28, 28), () => make("p", "", `${need} đạt ${index + 1} sao`))),
+      this.more());
   }
   private drawRank(rows: Value | undefined): void {
     const all = listOf(rows ?? null).map(dict);
-    this.rank.replaceChildren(table(["XH", "Tên", "Điểm cao nhất"], all.map(({ r, sn, s }) => make("tr", "", make("td", "", String(r)), make("td", "", String(sn)), make("td", "", number.format(Number(s) || 0))))),
-      ...(all.length === 0 ? [make("p", "contest-empty", "Chưa có ai trong bảng xếp hạng tuần này.")] : []));
+    this.rank.fill(all.map(({ r, sn, s }) => ({ id: String(r), cells: [String(r), String(sn), String(Number(s) || 0)] })));
+  }
+  private more(): HTMLElement {
+    const button = at(make("button", "add-button"), 622, 47, 18, 18);
+    Object.assign(button, { type: "button", ariaLabel: "Mua thêm lượt" });
+    button.addEventListener("click", () => this.askMore());
+    return button;
   }
   private mayMove(): boolean {
     if (!this.round || this.isBusy || this.mustEnd) return false;

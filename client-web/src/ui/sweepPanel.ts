@@ -81,9 +81,9 @@ export class SweepPanel {
     const clock = line(words, [56, 34, 110, 24], { align: "center", size: 15, color: "#ffd700" });
     clock.classList.toggle("sweep-runs", state === "runs");
     const ask = (question: string, call: string, ...more: readonly boolean[]): void => askBox(this.ui, one.name, question, () => this.session.sendOnly(call, id, ...more));
-    const buttons = state === "free" ? [press("Bắt đầu", [76, 66, 70, 24], "main", () => ask(`Xác nhận mất ${number.format(silver)} bạc?`, "autoTaskStart"))]
-      : state === "done" ? [press("Nhận thưởng", [66, 66, 90, 24], "main", () => this.session.sendOnly("autoTaskGetAward", id))]
-        : [press("Dừng", [30, 66, 66, 24], "main", () => ask("Xác nhận hủy bỏ?", "autoTaskCancel")), press("Hoàn thành ngay", [106, 66, 100, 24], "main", () => {
+    const buttons = state === "free" ? [press("Bắt đầu", [76, 66, 70, 24], "plain", () => ask(`Xác nhận mất ${number.format(silver)} bạc?`, "autoTaskStart"))]
+      : state === "done" ? [press("Nhận thưởng", [66, 66, 90, 24], "plain", () => this.session.sendOnly("autoTaskGetAward", id))]
+        : [press("Dừng", [30, 66, 66, 24], "plain", () => ask("Xác nhận hủy bỏ?", "autoTaskCancel")), press("Hoàn thành ngay", [106, 66, 100, 24], "plain", () => {
           void attempt(this.session, this.tell, this.session.askNumber("autoTaskCompleteByGold", id, true).then((gold) => { if (gold > 0) ask(`Hoàn thành nhanh cần ${number.format(gold)} vàng, xác nhận tiếp tục?`, "autoTaskCompleteByGold", false); }), "Chưa hỏi được giá.");
         })];
     return make("div", "well thin sweep", line(`Tên：${one.name}`, [8, 8, 128, 20]), line("Độ：", [138, 8, 26, 20]), at(level, 160, 7, 58, 22), clock, ...buttons);

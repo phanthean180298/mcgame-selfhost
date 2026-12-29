@@ -69,7 +69,7 @@ export class MazeRun {
     const quit = at(make("button", "maze-quit"), 80, 498, 50, 53);
     Object.assign(quit, { type: "button", ariaLabel: "Rời Mê Trận" });
     quit.addEventListener("click", () => this.ask("Xác nhận rời khỏi Mê Trận?", () => this.do(maze.goOut())));
-    const heal = press("Hồi phục", [10, 508, 60, 22], "main", () => {
+    const heal = press("Hồi phục", [10, 508, 60, 22], "plain", () => {
       if (run.heals <= 0) return this.tell("Đã hết số lần Hồi phục.");
       this.ask("Xác nhận hồi phục toàn bộ HP?", () => maze.heal());
     });
@@ -110,11 +110,11 @@ export class MazeRun {
     const [name, about] = EVENTS[event - 1] ?? ["", ""];
     const skips = canSkip(event);
     return originalWindow("Mê Trận", { width: 340, height: 180 }, () => this.hide(), line(`Tên: ${name}`, [10, 39, 320, 22], { size: 14 }), at(make("p", "maze-about", `Hiệu quả: ${about}`), 10, 64, 320, 80),
-      press("Xác nhận", [skips ? 75 : 130, 148, 80, 20], "main", () => this.do(this.maze.confirm())), ...(skips ? [press("Bỏ qua", [217, 148, 70, 20], "main", () => this.do(this.maze.skip()))] : []));
+      press("Xác nhận", [skips ? 75 : 130, 148, 80, 20], "plain", () => this.do(this.maze.confirm())), ...(skips ? [press("Bỏ qua", [217, 148, 70, 20], "plain", () => this.do(this.maze.skip()))] : []));
   }
   private quizBox(id: number, { questions, answered, right }: { readonly questions: readonly number[]; readonly answered: number; readonly right: number }): HTMLElement {
     const words = at(make("div", "well maze-rules", "Đang tải câu hỏi…"), 10, 45, 330, 158);
-    const choices = LETTERS.map((letter, index) => press(letter, [85 + index * 50, 240, 30, 20], "main", () => { for (const one of choices) one.disabled = true; this.do(this.maze.answer(letter).catch((error: unknown) => { for (const one of choices) one.disabled = false; throw error; })); }));
+    const choices = LETTERS.map((letter, index) => press(letter, [85 + index * 50, 240, 30, 20], "plain", () => { for (const one of choices) one.disabled = true; this.do(this.maze.answer(letter).catch((error: unknown) => { for (const one of choices) one.disabled = false; throw error; })); }));
     answerRow(id).then((row) => { words.textContent = row ? `${row[0]}\n${LETTERS.map((letter, index) => `${letter}: ${row[index + 1]}`).join("\n")}` : "Không có nội dung câu hỏi này."; }).catch(() => { words.textContent = "Chưa tải được câu hỏi."; });
     return originalWindow("Đố Vui", { width: 350, height: 273 }, () => this.hide(), words, line(`Số lượng: ${answered}/${questions.length}`, [60, 212, 120, 18], { align: "center" }), line(`Đáp đúng: ${right}`, [190, 212, 110, 18], { align: "center" }), ...choices);
   }

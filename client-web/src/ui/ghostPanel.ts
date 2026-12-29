@@ -7,7 +7,8 @@ import { clock } from "../game/stars.ts";
 import { askBox } from "./ask.ts";
 import { defenceTeam } from "./defenceTeam.ts";
 import { make } from "./dom.ts";
-import { line, press, type Spot } from "./exact.ts";
+import { line, press, told, type Spot } from "./exact.ts";
+import { ground } from "./ground.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { PetTeamPanel } from "./petTeamPanel.ts";
 import RULES from "./ghostRules.ts";
@@ -15,6 +16,7 @@ import RULES from "./ghostRules.ts";
 const NAME = "Phòng Tu Luyện Ảo Ma";
 const [YELLOW, SECOND] = ["#ffff00", 1000];
 const PLACES = [74, 135, 198, 257, 318] as const;
+const BUTTONS = [62, 125, 187, 247, 308] as const;
 const HALL = [51, 124, 197, 270, 343] as const;
 const TAKEN = "Đối phương đã tu luyện đủ 2 giờ, có thể thiết lập pet cướp đoạt phòng tu luyện cao cấp. Khi cướp đoạt thành công thì điểm thành tích và số lượt tu luyện cao cấp ngày đó mới bị trừ, còn khiêu chiến thất bại sẽ không bị trừ.";
 
@@ -24,7 +26,7 @@ export class GhostPanel {
   private readonly rooms: GhostRooms;
   private readonly teams: PetTeamPanel;
   private readonly body = make("div");
-  private readonly log = at(make("p", "ghost-log scroll"), 430, 67, 285, 250);
+  private readonly log = make("p");
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, tell: (words: string) => void) {
     this.rooms = new GhostRooms(session);
@@ -33,7 +35,7 @@ export class GhostPanel {
   }
   toggle(): void {
     if (this.box) return this.close();
-    this.box = originalWindow(NAME, { width: 730, height: 500 }, () => this.close(), at(make("div", "well"), 11, 62, 404, 208), at(make("div", "well"), 11, 282, 404, 208), at(make("div", "well"), 425, 62, 295, 428), this.log, this.body);
+    this.box = originalWindow(NAME, { width: 730, height: 500 }, () => this.close(), ground("ghostHigh", [11, 62, 404, 208]), ground("ghostOpen", [11, 282, 404, 208]), at(make("div", "well"), 425, 62, 295, 428), told(this.log, [430, 67, 285, 250]), this.body);
     this.draw();
     showWindow(this.ui, this.box);
     this.ticking = setInterval(() => this.tick(), SECOND);
@@ -46,14 +48,14 @@ export class GhostPanel {
   private draw(): void {
     const { now } = this.rooms;
     this.log.textContent = this.rooms.log.join("\n");
-    const prize = press("Nhận thưởng tu luyện", [500, 457, 146, 23], "main", () => askBox(this.ui, NAME, "Phần thưởng tu luyện chỉ nhận 1 lần. Lưu ý đủ ô trống trong túi để nhận. Nhận thưởng xong mới bắt đầu tu luyện lại. Xác định nhận thưởng?", () => this.rooms.takePrize()));
+    const prize = press("Nhận tất cả phần thưởng tu luyện", [513, 457, 120, 23], "blue", () => askBox(this.ui, NAME, "Phần thưởng tu luyện chỉ nhận 1 lần. Lưu ý đủ ô trống trong túi để nhận. Nhận thưởng xong mới bắt đầu tu luyện lại. Xác định nhận thưởng?", () => this.rooms.takePrize()));
     prize.disabled = !now?.hasPrize;
     this.body.replaceChildren(line(now ? tierWords(now) : "", [15, 39, 700, 20], { align: "center", color: YELLOW, size: 14 }),
-      line("Phòng Tu Luyện Cao Cấp", [24, 69, 180, 20], { color: YELLOW }), line(now?.left === undefined ? "" : `Số lượt tu luyện trong phòng cao cấp: ${now.left}`, [170, 69, 238, 20], { align: "right" }),
+      line("Phòng Tu Luyện Cao Cấp", [24, 69, 138, 20]), line(now?.left === undefined ? "" : `Số lượt tu luyện trong phòng cao cấp: ${now.left}`, [170, 69, 238, 20], { align: "right" }),
       ...(now ? Array.from({ length: ROOMS }, (_, index) => this.room(now, now.rooms[index]!, index)).flat() : []),
-      line("*Pet thiết lập phòng thủ để tránh bị cướp đoạt phòng tu luyện cao cấp", [18, 242, 262, 20], { color: "#00ff00" }), press("Thiết lập pet", [285, 242, 120, 23], "plain", () => this.teams.open(defenceTeam(this.session, true))),
-      line("Phòng Tu Luyện Công Cộng", [24, 289, 200, 20], { color: YELLOW }), ...(now ? this.hall(now) : []),
-      at(make("p", "ghost-rules scroll", RULES), 430, 325, 285, 125), prize);
+      line("*Pet thiết lập phòng thủ để tránh bị cướp đoạt phòng tu luyện cao cấp", [26, 242, 250, 20]), press("Thiết lập pet", [285, 242, 120, 23], "blue", () => this.teams.open(defenceTeam(this.session, true))),
+      line("Phòng Tu Luyện Công Cộng", [24, 289, 200, 20]), ...(now ? this.hall(now) : []),
+      told(RULES, [430, 327, 285, 118]), prize);
   }
   private since(guest: Guest | undefined, spot: Spot): HTMLElement {
     const words = line(guest ? clock((Date.now() - guest.since) / SECOND) : "", spot, { align: "center", size: 11 });
@@ -66,7 +68,7 @@ export class GhostPanel {
   }
   private room(now: Rooms, { guest, seat }: Room, index: number): readonly HTMLElement[] {
     const left = PLACES[index]!;
-    const button = press(seat === "free" ? "Tu luyện" : seat === "takeable" ? "Cướp đoạt" : "Đang luyện", [left - 13, 195, 60, 22], "main", () => this.enter(index, seat), 11);
+    const button = press(seat === "free" ? "Tu Luyện" : seat === "takeable" ? "Cướp đoạt" : "Đang tu luyện", [BUTTONS[index]!, 195, 58, 22], "blue", () => this.enter(index, seat), 11);
     button.disabled = !now.isOpen || seat === "busy" || now.isAdvanced || now.mine !== undefined;
     return [this.since(guest, [left - 14, 92, 62, 20]), this.face(guest, left, 120), line(guest?.name ?? "", [left - 14, 167, 62, 20], { align: "center", size: 11 }), button];
   }
@@ -76,7 +78,7 @@ export class GhostPanel {
   }
   private hall(now: Rooms): readonly HTMLElement[] {
     const guests = [...Array.from({ length: HALL.length - 1 }, (_, index) => now.hall[index]), now.mine];
-    const button = press(now.mine ? "Hủy bỏ" : "Tu luyện", [330, 424, 60, 22], now.mine ? "plain" : "main", () => {
+    const button = press(now.mine ? "Hủy bỏ tu luyện" : "Tu Luyện", [331, 424, 58, 22], "blue", () => {
       if (now.mine) askBox(this.ui, NAME, "Cứ tu luyện đủ 10 phút sẽ tích lũy phần thưởng nhận, nếu hủy sẽ làm mất phần thưởng. Xác định hủy bỏ?", () => this.rooms.leaveHall());
       else askBox(this.ui, NAME, "Xác định vào Phòng Tu Luyện Công Cộng?", () => this.rooms.enterHall());
     }, 11);

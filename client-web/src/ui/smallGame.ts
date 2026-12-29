@@ -55,7 +55,7 @@ export abstract class SmallGame {
   }
 
   protected goButton(spot: Spot): HTMLElement {
-    const button = press("GO", spot, "main", () => {
+    const button = press("GO", spot, "plain", () => {
       if (this.plays.played >= this.plays.total) return this.tell(NO_PLAYS);
       this.clear();
       this.isPlaying = true;
@@ -66,7 +66,7 @@ export abstract class SmallGame {
     return button;
   }
   protected prizeButton(spot: Spot): HTMLElement {
-    const button = press("Nhận thưởng", spot, "main", () => this.change("getSmallGameAward", "Chưa nhận được thưởng.", () => this.clear()));
+    const button = press("Nhận thưởng", spot, "plain", () => this.change("getSmallGameAward", "Chưa nhận được thưởng.", () => this.clear()));
     button.disabled = !this.plays.hasPrize || this.isBusy;
     return button;
   }

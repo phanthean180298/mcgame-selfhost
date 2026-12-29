@@ -26,7 +26,7 @@ export class BountyPanel {
   private turn = 0;
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
     this.bounties = new Bounties(session);
-    this.take = press("Nhận", [59, 322, 52, 23], "main", () => this.accept());
+    this.take = press("Nhận", [59, 322, 52, 23], "plain", () => this.accept());
   }
   open(): void {
     if (!this.box) {

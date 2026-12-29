@@ -64,13 +64,13 @@ export class PersonWindow {
     const data = dict(this.about.data);
     const [id, name] = [String(data.id), String(data.name ?? "")];
     const guild = String(this.about.guild ?? "");
-    const toGuild = press("Mời bang", [97, 407, 80, 23], "main", () => this.inviteToGuild(id, numberOf(data, "level")));
+    const toGuild = press("Mời bang", [97, 407, 80, 23], "plain", () => this.inviteToGuild(id, numberOf(data, "level")));
     toGuild.disabled = guild !== NO_GUILD;
     const pages = tabsAt(tabRow("Trang bị", [{ name: "Trang bị" }, { name: "Thần khí" }], (page) => { [this.page, this.chosen] = [page, 0]; this.draw(); }), 25, 193, [40, 46]);
     this.box = originalWindow("Nhân vật", { width: 300, height: 450 }, () => this.close(), at(make("div", "well"), 15, 35, 270, 370), at(make("div", "well"), 123, 40, 152, 148),
       at(Object.assign(make("img", "person-face"), { src: pictureOf(numberOf(data, "imgCode")), alt: "" }), 20, 40, 100, 130), this.body, pages,
-      press("Phong ấn bảo thạch", [115, 193, 80, 23], "main", () => this.tell("Chưa có thông tin")), press("Quan sát thành tựu", [196, 193, 80, 23], "main", () => this.tell("Chưa có thông tin")),
-      press("Kết bạn", [15, 407, 80, 23], "main", () => this.deeds.befriend(name)), toGuild, press("Chat", [180, 407, 50, 23], "main", () => this.deeds.whisper(name)), press("Nhóm", [235, 407, 50, 23], "main", () => this.deeds.group(id)));
+      press("Phong ấn bảo thạch", [115, 193, 80, 23], "plain", () => this.tell("Chưa có thông tin")), press("Quan sát thành tựu", [196, 193, 80, 23], "plain", () => this.tell("Chưa có thông tin")),
+      press("Kết bạn", [15, 407, 80, 23], "plain", () => this.deeds.befriend(name)), toGuild, press("Chat", [180, 407, 50, 23], "plain", () => this.deeds.whisper(name)), press("Nhóm", [235, 407, 50, 23], "plain", () => this.deeds.group(id)));
     this.box.classList.add("other-person");
     this.draw();
     showWindow(this.ui, this.box);

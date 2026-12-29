@@ -53,7 +53,7 @@ export class PvpRoomPanel {
   private draw(room: Room): void {
     this.drawWait();
     this.body.replaceChildren(...room.guests.flatMap((one, seat) => (one ? this.seat(room, one, seat) : [])), this.numbers(room), this.self(room), this.news(),
-      press("Túi", [738, 494, 52, 23], "main", this.bag), press("Rời phòng", [796, 494, 72, 23], "main", () => this.askOut()));
+      press("Túi", [738, 494, 52, 23], "plain", this.bag), press("Rời phòng", [796, 494, 72, 23], "plain", () => this.askOut()));
   }
   private seat(room: Room, one: Guest, seat: number): readonly HTMLElement[] {
     const [x, y, readyX, readyY] = SEATS[seat]!;
@@ -81,7 +81,7 @@ export class PvpRoomPanel {
     const { leads } = this.rooms;
     this.limits = [room.min, room.max];
     const code = Object.assign(codeInput("Mật mã phòng", CODE_LENGTH), { value: room.code, required: false, disabled: !leads });
-    const save = press("Sửa", [159, 9, 36, 21], "main", () => {
+    const save = press("Sửa", [159, 9, 36, 21], "plain", () => {
       const [min, max] = this.limits;
       if (min > max) return this.tell("Cấp thấp nhất phải nhỏ hơn cấp cao nhất.");
       if (min !== room.min || max !== room.max) this.rooms.limit(min, max);
@@ -99,8 +99,8 @@ export class PvpRoomPanel {
     const isReady = room.guests.some((one) => one?.id === this.session.me && one.ready);
     const rows = [["Tên", String(self.name ?? "")], ["Cấp độ", String(numberOf(self, "level"))], ["Nghề", CLASSES[numberOf(self, "classId")] ?? ""], ["Xếp hạng", String(rank)], ["Điểm", String(points)]] as const;
     return at(make("div", "well", line("Thông tin cá nhân", [0, 8, 200, 22], { size: 14, align: "center", color: "#ffdf71" }), ...rows.flatMap(([name, words], index) => [line(name, [25, 45 + index * 25, 60, 20]), line(words, [88, 45 + index * 25, 105, 20])]),
-      ...(leads ? [press("Mời nhanh", [30, 170, 72, 23], "main", () => this.rooms.invite())] : []),
-      press(leads ? (waitsSince ? "Bỏ sắp xếp" : "Bắt đầu") : isReady ? "Hủy" : "Chuẩn bị", [112, 170, 72, 23], "main", () => this.rooms.ready())), 690, 85, 200, 200);
+      ...(leads ? [press("Mời nhanh", [30, 170, 72, 23], "plain", () => this.rooms.invite())] : []),
+      press(leads ? (waitsSince ? "Bỏ sắp xếp" : "Bắt đầu") : isReady ? "Hủy" : "Chuẩn bị", [112, 170, 72, 23], "plain", () => this.rooms.ready())), 690, 85, 200, 200);
   }
   private news(): HTMLElement {
     const words = make("div", "scroll room-news", ...this.rooms.reports.map((one) => make("p", one.won ? "won" : "", reportWords(one))));

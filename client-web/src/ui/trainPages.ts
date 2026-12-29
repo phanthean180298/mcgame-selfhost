@@ -69,7 +69,7 @@ const fusion = (openSenior: () => void): Draw => (board) => {
   const missing = !pet ? "Vui lòng đặt pet chính vào trước!" : odds === undefined ? "Dung hợp đã đến giới hạn, không thể dung hợp!" : used.length < train.FUSED ? `Cần ${train.FUSED} pet phụ.` : "";
   return [...heads(["Phụ", [115, 183, 38, 18]], ["Chính", [200, 183, 38, 18]], ["Phụ", [287, 183, 38, 18]]), place, ...others,
     odds === undefined ? line(pet ? "Dung hợp đã đến giới hạn, không thể dung hợp!" : "", [84, 266, 280, 20], { color: CYAN, align: "center" }) : line(`Xác suất thành công: ${odds}%`, [152, 266, 134, 20], { color: CYAN, align: "center" }),
-    board.deed("Hợp", [193, 291, 51, 23], missing, join), press("Dung hợp cao cấp", [354, 291, 80, 23], "main", openSenior, 11)];
+    board.deed("Hợp", [193, 291, 51, 23], missing, join), press("Dung hợp cao cấp", [354, 291, 80, 23], "plain", openSenior, 11)];
 };
 
 const aptitudes: Draw = (board) => {

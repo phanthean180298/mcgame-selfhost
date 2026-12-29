@@ -64,7 +64,7 @@ export class PrayerPanel {
       this.pair("Vàng tiêu hao:", String(GOLD_COST), 177, 439, 135), this.pair("Số vàng:", number.format(circle.gold), 177, 464, 135), this.pair(`${element} tiêu hao:`, String(ELEMENT_COST), 317, 439, 200), this.pair(`${own}:`, number.format(circle.elements), 317, 464, 200), ...this.gain(circle));
   }
   private pay(words: string, left: number, isGold: boolean): HTMLButtonElement {
-    return press(words, [left, 412, 100, 24], isGold ? "pay" : "main", () => this.session.sendOnly("addPracticeExp", this.kind, isGold));
+    return press(words, [left, 412, 100, 24], isGold ? "pay" : "plain", () => this.session.sendOnly("addPracticeExp", this.kind, isGold));
   }
   private pair(name: string, value: string, left: number, top: number, width: number): HTMLElement {
     const row = line("", [left, top, width, 20]);

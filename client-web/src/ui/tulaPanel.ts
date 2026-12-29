@@ -86,6 +86,6 @@ export class TulaPanel {
   private rules(): readonly HTMLElement[] {
     const words = lines(this.data!.rules, [22, 76, 545, 332]);
     words.classList.add("scroll");
-    return [at(make("div", "well"), 5, 60, 577, 362), words, press("Bắt Đầu", [259, 429, 70, 23], "main", () => { this.close(); this.session.sendOnly("dotaGotoMap"); })];
+    return [at(make("div", "well"), 5, 60, 577, 362), words, press("Bắt Đầu", [259, 429, 70, 23], "plain", () => { this.close(); this.session.sendOnly("dotaGotoMap"); })];
   }
 }

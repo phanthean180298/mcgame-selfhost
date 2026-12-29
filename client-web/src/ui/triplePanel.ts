@@ -42,7 +42,7 @@ export class TriplePanel {
     const rules = lines(this.data!.rules, [30, 100, 440, 288]);
     rules.classList.add("scroll");
     this.page.replaceChildren(line("Hướng dẫn", [0, 75, 500, 20], { align: "center", size: 15, color: YELLOW, tag: "h3" }), rules,
-      press("Vào", [218, 392, 64, 24], "main", () => { this.close(); this.session.sendOnly("tripleTownEnter"); }));
+      press("Vào", [218, 392, 64, 24], "plain", () => { this.close(); this.session.sendOnly("tripleTownEnter"); }));
   }
   private async loadRank(): Promise<void> {
     this.drawRank(null, "");
@@ -59,6 +59,6 @@ export class TriplePanel {
     this.page.replaceChildren(line("BXH Server", [0, 75, 500, 20], { align: "center", size: 15, color: YELLOW, tag: "h3" }),
       ...COLUMNS.map(([words, left, width]) => line(words, [40 + left, 96, width, 18], { align: "center", color: YELLOW })), list,
       line(`Xếp hạng：  ${own >= 0 ? own + 1 : "Chưa có"}`, [43, 380, 125, 20], { color: YELLOW }), line(`Điểm：  ${groups[own]?.score ?? 0}`, [180, 380, 150, 20], { color: YELLOW }),
-      press("Nhận thưởng", [353, 376, 90, 24], "main", () => this.session.sendOnly("tripleTownTakeAward")));
+      press("Nhận thưởng", [353, 376, 90, 24], "plain", () => this.session.sendOnly("tripleTownTakeAward")));
   }
 }

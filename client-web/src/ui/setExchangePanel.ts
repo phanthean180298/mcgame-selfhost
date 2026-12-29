@@ -47,7 +47,7 @@ export class SetExchangePanel {
       const name = line(set.name, [45, 5, 132, 20]);
       name.dataset.quality = item.quality;
       const buy = (): void => askBox(this.ui, "Đổi bộ", `Xác nhận mất ${set.score} điểm thưởng để đổi ${set.name}?`, () => void attempt(this.session, this.tell, this.wardrobe.exchange(Number(id)).then(() => this.tell(`Đã đổi ${set.name}.`)), "Chưa đổi được."));
-      return at(make("div", "plate", at(slot(item), 5, 5, 34, 34), name, line(`${set.score} điểm`, [45, 21, 100, 20]), press("Đổi ngay", [180, 11, 60, 23], "main", buy)), 25, 105 + index * STEP - 3, 250, 45);
+      return at(make("div", "plate", at(slot(item), 5, 5, 34, 34), name, line(`${set.score} điểm`, [45, 21, 100, 20]), press("Đổi ngay", [180, 11, 60, 23], "plain", buy)), 25, 105 + index * STEP - 3, 250, 45);
     }));
   }
 }

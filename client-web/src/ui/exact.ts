@@ -7,8 +7,10 @@ import { at } from "./original.ts";
 
 /** Left, top, width and height, in dots of the original. */
 export type Spot = readonly [left: number, top: number, width: number, height: number];
-export interface Look { readonly size?: number; readonly color?: string; readonly align?: "left" | "center" | "right"; readonly tag?: "p" | "h3" | "b" | "span"; readonly bold?: boolean }
+export interface Look { readonly size?: number; readonly color?: string; readonly align?: "left" | "center" | "right"; readonly tag?: "p" | "h3" | "b" | "span"; readonly bold?: boolean; readonly spaced?: boolean }
 const SIZE = 12;
+/** The titles of the original stand this many dots further apart. */
+const SPACING = 2;
 const LEAST = 7;
 /** The empty rim of a text of the original at the left and at the right together. */
 const RIM = 4;
@@ -41,10 +43,10 @@ function fillButton(element: HTMLElement, words: string, width: number, height: 
   element.classList.toggle("halves", isSplit);
 }
 /** One line of words. */
-export function line(words: string, [left, top, width, height]: Spot, { size = SIZE, color, align = "left", tag = "span", bold = false }: Look = {}): HTMLElement {
-  const element = at(make(tag, `line ${align}${bold ? " bold" : ""}`), left, top, width, height);
+export function line(words: string, [left, top, width, height]: Spot, { size = SIZE, color, align = "left", tag = "span", bold = false, spaced = false }: Look = {}): HTMLElement {
+  const element = at(make(tag, `line ${align}${bold ? " bold" : ""}${spaced ? " spaced" : ""}`), left, top, width, height);
   if (color) element.style.color = color;
-  fill(element, words, width, size, bold ? 700 : 400);
+  fill(element, words, width - (spaced ? words.length * SPACING : 0), size, bold ? 700 : 400);
   return element;
 }
 /** Words over several lines. */
@@ -53,11 +55,27 @@ export function lines(words: string, [left, top, width, height]: Spot, color?: s
   if (color) element.style.color = color;
   return element;
 }
+/** Words of any length in a frame. They roll when there are more than fit. */
+export function told(inside: string | HTMLElement, spot: Spot): HTMLElement {
+  const words = typeof inside === "string" ? make("p", "", inside) : inside;
+  words.classList.add("scroll");
+  return at(make("div", "area told", words), ...spot);
+}
 export function press(words: string, [left, top, width, height]: Spot, kind: ButtonKind | "stone", done: () => void, size = SIZE): HTMLButtonElement {
   const element = at(button("", kind === "stone" ? "plain" : kind, done), left, top, width, height);
   element.classList.add("exact");
   if (kind === "stone") element.classList.add("stone");
   fillButton(element, words, width, height, size);
+  return element;
+}
+/** Underlined words to press, as the LinkButton of the original. */
+export function link(words: string, [left, top, width, height]: Spot, done: () => void, { size = SIZE, color, align = "center", bold = true }: Look = {}): HTMLButtonElement {
+  const element = at(make("button", `exact-link ${align}`), left, top, width, height);
+  element.type = "button";
+  if (color) element.style.color = color;
+  if (!bold) element.style.fontWeight = "400";
+  fill(element, words, width, size, bold ? 700 : 400);
+  element.addEventListener("click", done);
   return element;
 }
 /** Puts what is there side by side in the middle of a row. */
@@ -79,9 +97,9 @@ export function box(words: string, [left, top, width, height]: Spot, isOn: boole
 /** A place that shows a number. */
 export const shown = ([left, top, width, height]: Spot, align: "left" | "center" = "center"): HTMLElement => at(make("output", `field exact ${align}`), left, top, width, height);
 /** A number one types or changes with the two arrows at its right. */
-export function stepper([left, top, width, height]: Spot, name: string, value: number, most: number, changed: (value: number) => void): HTMLElement {
+export function stepper([left, top, width, height]: Spot, name: string, value: number, most: number, changed: (value: number) => void, by = 1): HTMLElement {
   const input = Object.assign(make("input"), { type: "number", min: "0", max: String(most), value: String(value), inputMode: "numeric", ariaLabel: name });
-  const read = (): number => Math.min(most, Math.max(0, Math.floor(Number(input.value) || 0)));
+  const read = (): number => Math.min(most, Math.max(0, Math.floor((Number(input.value) || 0) / by) * by));
   const arrow = (words: string, step: number): HTMLElement => {
     const element = Object.assign(make("button", step > 0 ? "more" : "less"), { type: "button", ariaLabel: words });
     element.addEventListener("click", () => { input.value = String(Math.min(most, Math.max(0, read() + step))); changed(read()); });
@@ -89,7 +107,7 @@ export function stepper([left, top, width, height]: Spot, name: string, value: n
   };
   input.addEventListener("input", () => changed(read()));
   input.addEventListener("change", () => { input.value = String(read()); });
-  return at(make("div", "stepper", input, arrow("Thêm 1", 1), arrow("Bớt 1", -1)), left, top, width, height);
+  return at(make("div", "stepper", input, arrow(`Thêm ${by}`, by), arrow(`Bớt ${by}`, -by)), left, top, width, height);
 }
 /** Makes a row of tabs stand where the original has it, each tab as wide as there and all with letters of one size. */
 export function tabsAt(row: HTMLElement, left: number, top: number, widths: readonly number[]): HTMLElement {

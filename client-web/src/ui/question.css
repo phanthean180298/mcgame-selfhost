@@ -2,6 +2,8 @@
 /* Questions as in the original. Its Alert has no title, 12 dot words and buttons of 65x22; its InputPanel is a window of 190x126 with small red buttons. */
 #ui > .alert { --d: 1px; position: absolute; inset: 0; height: fit-content; margin: auto; width: fit-content; min-width: 172px; max-width: min(318px, 100vw - 16px); padding: 13px 20px 10px; border: 0 solid transparent; border-image: url("./original/alertbox.webp") 37 37 38 40 fill / 18.5px 18.5px 19px 20px; border-radius: 8px; backdrop-filter: blur(3px); color: #fff; font: 400 12px/1.4 var(--face); }
 .alert p { margin: 0; text-align: center; white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; }
+#ui > .alert.rules { max-width: min(380px, 100vw - 16px); max-height: calc(100vh / var(--shown, 1) - 24px); }
+.alert.rules p { max-height: 430px; overflow-y: auto; text-align: left; text-wrap: wrap; line-height: 19px; }
 .alert .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; margin-top: 5px; }
 .alert .row .btn { min-width: 65px; min-height: 0; height: 22px; padding: 0 6px; font-size: 12px; }
 .alert .clock { margin: 4px 0 0; }

@@ -53,7 +53,7 @@ export class GiftPick {
       pages.view.hidden = left.length <= ON_PAGE;
       pages.show(page, most);
     };
-    const take = button("Nhận", "main", () => {
+    const take = button("Nhận", "plain", () => {
       const wanted = chosen;
       if (!wanted) return;
       take.disabled = true;
