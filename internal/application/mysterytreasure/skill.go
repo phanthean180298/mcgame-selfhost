@@ -5,8 +5,9 @@
 // all recipes are learned at the top skill level, so it lists them all and shows no red labels.
 // A scroll is refused and kept. What characters had learned before stays stored and unused.
 //
-// The panel says the star of a made treasure is random. No odds are in the data, so
-// starWeights is a guess; the treasure itself is an even draw within the recipe's group.
+// The panel says the star of a made treasure is random. starWeights is the weight that every row
+// of the groups "16-<level>-<group>" has in data.tbl_plan (0.6, 0.3 and 0.1 by star); the treasure
+// itself is an even draw within the recipe's group.
 package mysterytreasure
 
 import (
@@ -24,7 +25,7 @@ const (
 	maxSkillLevel     = 6
 )
 
-var starWeights = map[int]int{1: 70, 2: 25, 3: 5}
+var starWeights = map[int]int{1: 60, 2: 30, 3: 10}
 
 func rollBelow(n int) int { return rand.IntN(n) }
 

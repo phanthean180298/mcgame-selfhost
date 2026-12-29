@@ -16,7 +16,9 @@
 // player's MAIN item bag (not rune chips / mystery items). slotMap[i].idx is the matched
 // item-instance id; we consume that instance via ItemBagProvider (bound to *item.Service).
 //
-// Output: a recipe's result spec st = "16-<level>-<kind>" names a group; skill.go draws from it.
+// Output: a recipe's result spec st = "16-<level>-<group>" names a group; skill.go draws from it.
+// The group is the kind of the treasure, except that data.tbl_plan keeps jewellery (kind 3) in
+// group 4 and books (kind 4) in group 3, on every level.
 package mysterytreasure
 
 import (
@@ -41,6 +43,8 @@ var (
 )
 
 const mysMaxBagSlots = 200
+
+var kindOfGroup = map[int]int{3: 4, 4: 3}
 
 // GameDataPort is the slice of gamedata makeMysTre needs. The signatures match the
 // gamedata.Manager deferred accessors so the parent binds *gamedata.Manager directly.
@@ -208,8 +212,8 @@ func addToMysBag(st *MysteryTreasureState, mysID int) string {
 	return key
 }
 
-// outputKindFromRecipe decodes the recipe result spec st="16-<level>-<kindOrdinal>". The third
-// dash-part is the output mystery-item kind (1..11). Falls back to 0 (=> ErrNoOutput) if the
+// outputKindFromRecipe decodes the recipe result spec st="16-<level>-<group>". The third
+// dash-part leads to the output mystery-item kind (1..11). Falls back to 0 (=> ErrNoOutput) if the
 // spec is malformed.
 func outputKindFromRecipe(recipe *models.MystreRecipeTemplate) int {
 	parts := strings.Split(recipe.St, "-")
@@ -219,6 +223,9 @@ func outputKindFromRecipe(recipe *models.MystreRecipeTemplate) int {
 	kind, err := strconv.Atoi(strings.TrimSpace(parts[2]))
 	if err != nil || kind < MysKindMin || kind > MysKindMax {
 		return 0
+	}
+	if swapped, ok := kindOfGroup[kind]; ok {
+		return swapped
 	}
 	return kind
 }

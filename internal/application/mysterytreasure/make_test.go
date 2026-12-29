@@ -294,3 +294,18 @@ func TestMakeMysTre_SecondCraftSameItem_NoDuplicateBook(t *testing.T) {
 		t.Fatalf("two crafts should stack to 2 in mysBag, got %d", total)
 	}
 }
+
+func TestOutputKindFromRecipe_JewelleryAndBooksStandInEachOthersGroup(t *testing.T) {
+	want := map[string]int{"16-1-1": 1, "16-1-2": 2, "16-1-3": 4, "16-1-4": 3, "16-6-4": 3, "16-1-5": 5, "16-6-11": 11, "16-1-12": 0, "16-1": 0}
+	for st, kind := range want {
+		if got := outputKindFromRecipe(&models.MystreRecipeTemplate{St: st}); got != kind {
+			t.Errorf("%s: want kind %d, got %d", st, kind, got)
+		}
+	}
+}
+
+func TestStarWeights_AreThoseOfThePlanTable(t *testing.T) {
+	if starWeights[1] != 60 || starWeights[2] != 30 || starWeights[3] != 10 {
+		t.Fatalf("want 60, 30 and 10 by star, got %v", starWeights)
+	}
+}

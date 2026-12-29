@@ -12,7 +12,7 @@ Mystery Treasure is a crafting/collection panel that opens off the decorate/forg
 ## Current rules (24 Dec 2026, replaces older notes below where they differ)
 
 - **Recipes**: all 66 are open to everyone and the client is told the skill is at its top level (owner decision, 25 December 2026). Scrolls 5042-5107 are refused and stay. 60 crafts a day plus one for each bought try.
-- **Craft**: even draw within the kind and level of the recipe, star odds 70/25/5 (guess). `handlers/mysterytreasure/refresh.go` pushes the spent items, bag, book, skill, tries and stats.
+- **Craft**: even draw within the kind and level of the recipe, star odds 60/30/10, the weights of every `16-<level>-<group>` row in `data.tbl_plan`. Group 3 holds the books (kind 4) and group 4 the jewellery (kind 3), so recipe "Thái Cổ Pháp Sức" makes jewellery (both corrected 29 Dec 2026). `handlers/mysterytreasure/refresh.go` pushes the spent items, bag, book, skill, tries and stats.
 - **Book**: each collected treasure gives `prop_num` of `prop_type` (HP, attack, magic attack, speed) to the character (`statfeature/mystery_bonus.go`); the panel calls return the same sums.
 - **Break up**: pays `mys_sil` × count in Bí Ngân, as the panel shows. No rune exp.
 - **Extra tries**: one more craft per purchase, at the client's price list.
