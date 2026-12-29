@@ -78,3 +78,10 @@ Layer-3 daily-encounter rows (`type=19, pos_map_id=200`: 2221, 2223, 2226, …, 
 - Drop overrides for schedule bosses (currently inherits whatever `data_tbl_npc_creature` provides).
 - Admin RPC to force-spawn / force-kill a boss.
 - Optional Info-level log in `Scheduler.tickOnce` per spawn for ops observability.
+
+## Bosses that activity.xml does not list (29 Dec 2026)
+
+A click on 29 bosses opened no fight and only said "Ngươi cần gì?", because they had no row in `data_tbl_schedule_boss`. They stand on a real map, everybody may fight them (`type` 10, `sub_type` all) and they have a troop: 1695, 1697, 2459, 2461 (levels 145 to 160), 96 Thiên Diện Ma Vương, 110 to 112 Phản Quân Đại Tướng, and the dragons 830 to 850. `cmd/seed-schedule-bosses/standing.go` finds them. They follow the one hour of all map bosses.
+
+- The original let the dragons (12 to 23 h) and the general (9 to 22 h) out in channels 3 to 5 only, and they came back after 3 to 10 minutes. Here they stand all day in every channel. Dragon pearls and their exchange are not built.
+- Still without a fight, on purpose: characters of type 10 whose `sub_type` names quests fight only who has the quest. The bosses of maps 500 and up stand in dungeons that cannot be entered yet.

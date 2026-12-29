@@ -43,8 +43,14 @@ const CALM_PACE = 30;
 const HIDDEN_STEP = 50;
 /** How often the crowd is looked over, in seconds. */
 const SORT_PAUSE = 0.25;
-/** How far behind its master a pet walks. */
-const PET_BEHIND = 55;
+/** How far behind its master a pet walks, as in the original: the name of the one does not lie over the name of the other. */
+const PET_BEHIND = 100;
+const PET_BEHIND_ALOFT = 120;
+const behind = (master: Actor): number => (master.aloft ? PET_BEHIND_ALOFT : PET_BEHIND);
+/** How far people of a group walk behind the one ahead. */
+const GROUP_BEHIND = 55;
+/** Who falls back this much more is brought near at once. */
+const LOST_BEHIND = 105;
 const GATE = "SITEM_SPAWN";
 const OPEN_GATE = `item/${GATE}_000001`;
 const FARTHEST_JUMP = 160;
@@ -276,7 +282,7 @@ export class Scene implements MapEvents {
     this.leave(id);
     const master = this.actors.get(owner);
     if (!master || !pet) return;
-    this.add({ ...pet, id, x: master.x - PET_BEHIND, y: master.y, ...(master.aloft ? { flies: true } : {}) });
+    this.add({ ...pet, id, x: master.x - behind(master), y: master.y, ...(master.aloft ? { flies: true } : {}) });
     this.pets = new Map([...this.pets, [id, owner]]);
   }
   /** Pets run after their masters, and people of a group after the one ahead. They stand still when they are close. */
@@ -286,8 +292,9 @@ export class Scene implements MapEvents {
       if (!pet || !master) continue;
       const [dx, dy] = [master.x - pet.x, master.y - pet.y];
       const far = Math.hypot(dx, dy);
-      if (far > FARTHEST_JUMP) pet.place(master.x - PET_BEHIND, master.y);
-      else if (far > PET_BEHIND * 1.2) pet.go([[master.x - (dx / far) * PET_BEHIND, master.y - (dy / far) * PET_BEHIND]]);
+      const gap = this.pets.has(id) ? behind(master) : GROUP_BEHIND;
+      if (far > gap + LOST_BEHIND) pet.place(master.x - gap, master.y);
+      else if (far > gap * 1.2) pet.go([[master.x - (dx / far) * gap, master.y - (dy / far) * gap]]);
     }
   }
   dress(id: string, look: string): void { this.actors.get(id)?.change(look); }
