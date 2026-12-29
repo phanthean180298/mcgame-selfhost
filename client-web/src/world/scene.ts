@@ -165,6 +165,8 @@ export class Scene implements MapEvents {
     this.goal = goal;
     return this.goAhead();
   }
+  /** Keeps a goal for the next map. The way goes on there. */
+  aim(goal: Goal): void { this.goal = goal; }
   /** Gives the goal up and stands still at once. */
   stand(): void {
     this.goal = undefined;

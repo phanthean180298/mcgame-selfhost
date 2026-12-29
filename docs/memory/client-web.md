@@ -158,6 +158,7 @@ Phan nhắn 16:51: chỉ thay khung, bố cục bên trong giữ nguyên bản g
 
 - Bấm tên bản đồ ở góc phải để mở. `scene.overview` cho biết cỡ bản đồ, chỗ đứng, người và cổng; `src/ui/mapPanel.ts` vẽ. Bấm vào hình, chấm hoặc dòng tên thì nhân vật tự đi, qua `scene.travel()`.
 - Phan chọn kiểu "Cuộn giấy cũ" (25/12). Hai tab: "Khu vực" (`mapPanel.ts`: hình bản đồ đang đứng, dấu người, trùm, cổng) và "Thế giới" (`worldMap.ts`: hai tranh Đại Lục và Vùng Đất Xa).
+- Đi làm nhiệm vụ, lịch hoạt động và cách chơi đi qua `ui/farTravel.ts` (29/12, Phan chọn): có đường bộ thì đi bộ; không có thì dùng Tiêu Diêu Phù. Phù còn hạn (tuần, tháng) dùng ngay, phù thường hoặc trả tiền thì hỏi trước. Đến nơi thì tự đi tiếp tới đích.
 - `src/game/world.ts` giữ chỗ của từng nơi theo `WorldMap.as`, cấp theo `data_tbl_map.level`, và cách tính vé: Tiêu Diêu Phù còn hạn thì đi ngay không hỏi, sau đó tới phù thường, phù cao cấp, cuối cùng 3 vàng (cả nhóm 5), trừ vào loại vàng đang chọn. Thứ tự này theo máy chủ (`ConsumeItemByTemplateIDs`, `transport.go`).
 - "Dịch chuyển" gọi `useTransport`, trưởng nhóm có thêm "Cả nhóm" gọi `useTransportGroup`. "Đi bộ" chỉ hiện khi có đường (`wayTo`).
 - Trên "Khu vực" tên chỉ hiện khi đủ chỗ; tên còn lại hiện khi rê chuột, hoặc trong danh sách trên điện thoại dọc.

@@ -58,6 +58,7 @@ import { ShopPanel } from "./ui/shopPanel.ts";
 import { showSideMenu } from "./ui/sideMenu.ts";
 import { SkillPanel } from "./ui/skillPanel.ts";
 import { WorkshopPanel } from "./ui/workshopPanel.ts";
+import { farTravel } from "./ui/farTravel.ts";
 import { QuestPanel } from "./ui/questPanel.ts";
 import { showPlace } from "./ui/hud.ts";
 import { ChannelPanel } from "./ui/channelPanel.ts";
@@ -143,7 +144,8 @@ signInForm(ui, async (user, pass, force) => {
     const settings = new SettingsPanel(session, ui, (x, y) => scene.place(session.me, x, y), place.tell, () => autoFight.toggle());
     const help = new HelpPanel(ui, place.tell);
     showMapBar(ui, session, { world: () => map.toggle(true), shop: () => shop.toggleBig(), rank: () => rank.toggle(), gear: () => settings.toggle(), howto: () => plays.toggle(), help: () => help.toggle() }, place.tell);
-    const quests = new QuestPanel(session, scene, ui, place.tell);
+    const travel = farTravel(scene, ui, place.tell);
+    const quests = new QuestPanel(session, scene, ui, place.tell, travel);
     const person = new HeroPanel(session, ui, hero.portrait, place.tell);
     const recruit = new Recruit(session, place.tell);
     const searching = new RecruitPanel(session, recruit, ui, place.tell, (id) => other.show(id));
@@ -184,7 +186,7 @@ signInForm(ui, async (user, pass, force) => {
     const findBack = new FindBackPanel(session, ui, place.tell);
     const achieved = new AchievementPanel(deeds, session, ui, place.tell);
     const eventDoors = Object.fromEntries(DAILY_EVENTS.map(([panel, event, name]) => [panel, () => openEvent(event, name)]));
-    const ways: Ways = { travel: (goal) => scene.travel(goal), windows: { 230: () => person.toggle(), 560: () => group.toggle(), 801: () => farm.toggle(), 834: () => petArena.toggle(), 838: () => fairies.toggle(), ...eventDoors } };
+    const ways: Ways = { travel, windows: { 230: () => person.toggle(), 560: () => group.toggle(), 801: () => farm.toggle(), 834: () => petArena.toggle(), 838: () => fairies.toggle(), ...eventDoors } };
     const [gems, stones] = [new SwapPanel(session, ui, GEMS, place.tell), new SwapPanel(session, ui, STONES, place.tell)];
     const vip = new VipPanel(session, ui, hero.portrait, { 18: () => gems.toggle(), 25: () => stones.toggle() }, place.tell);
     const treats = new TreatPanel(session, ui, { shop: () => shop.toggleBig(), arena: () => petArena.toggle(), event: openEvent }, place.tell);

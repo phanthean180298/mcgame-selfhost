@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { fareFor, landOf, LANDS, SPOTS } from "../src/game/world.ts";
+import { fareFor, landingFor, landOf, LANDS, SPOTS } from "../src/game/world.ts";
 
 const NOW = 1000;
 const scroll = (template: number, until?: number) => ({ template, equipment: false, ...(until === undefined ? {} : { until }) });
@@ -18,7 +18,7 @@ test("the window opens on the land of the player, and on the first one from a ma
 });
 test("a scroll that is still good carries for nothing, an old one does not", () => {
   expect(fareFor([scroll(1036), scroll(1515, NOW + 1)], false, NOW, "K.phiếu").asks).toBe(false);
-  expect(fareFor([scroll(1515, NOW)], false, NOW, "K.phiếu")).toEqual({ asks: true, words: "Bạn không có Tiêu Diêu Phù, sẽ tốn 3 K.phiếu." });
+  expect(fareFor([scroll(1515, NOW)], false, NOW, "K.phiếu")).toEqual({ asks: true, free: false, words: "Bạn không có Tiêu Diêu Phù, sẽ tốn 3 K.phiếu." });
 });
 test("only a journey for gold asks first", () => {
   expect(fareFor([scroll(1036)], false, NOW, "Vcoin").asks).toBe(false);
@@ -32,4 +32,15 @@ test("a plain scroll goes before the one for groups, and never carries a group",
 });
 test("equipment with the same number is no scroll", () => {
   expect(fareFor([{ ...scroll(1036), equipment: true }], false, NOW, "Vcoin").words).toContain("3 Vcoin");
+});
+test("only a scroll that is still good is free", () => {
+  expect(fareFor([scroll(1363, NOW + 1)], false, NOW, "Vcoin").free).toBe(true);
+  expect(fareFor([scroll(1036)], false, NOW, "Vcoin").free).toBe(false);
+  expect(fareFor([scroll(1515, NOW + 1)], true, NOW, "Vcoin").free).toBe(false);
+});
+test("a scroll lands on the map itself, or on the nearest one with a road to it", () => {
+  const ways = { 5: [[1, 9001, 0, 0, 0]], 9001: [[2, 9002, 0, 0, 0]], 6: [[3, 9002, 0, 0, 0]] } as never;
+  expect(landingFor(ways, 7)).toBe(7);
+  expect(landingFor(ways, 9002)).toBe(6);
+  expect(landingFor(ways, 9003)).toBeUndefined();
 });

@@ -1,4 +1,6 @@
 /** The places on the two pictures of the world, where WorldMap.as of the original has them, and the level of each map from the game data. */
+import { wayTo, type Ways } from "./quests.ts";
+import { REACHED } from "./special.ts";
 export type Side = "town" | "below" | "left" | "right";
 export interface Spot { readonly map: number; readonly land: number; /** In percent of the picture. */ readonly x: number; readonly y: number; readonly level: number; /** Towns have a plate below their drawing, other places a dot with the name beside it. */ readonly side: Side }
 
@@ -67,13 +69,18 @@ const TIMED = [1363, 2946, 1515];
 const GROUP_TIMED = [2948, 2949, 2950, 3722, 4941, 4942];
 const [PRICE, GROUP_PRICE] = [3, 5];
 export interface Scroll { readonly template: number; readonly equipment: boolean; readonly until?: number }
-/** What a journey costs. Only a journey for gold asks first. */
-export function fareFor(bag: readonly Scroll[], group: boolean, now: number, gold: string): { readonly asks: boolean; readonly words: string } {
+/** The place nearest to a map that a scroll carries to: the map itself, or one from which a road leads there. */
+export function landingFor(ways: Ways, map: number): number | undefined {
+  if (REACHED.includes(map)) return map;
+  return REACHED.flatMap((from) => { const found = wayTo(ways, from, map); return found ? [{ from, far: found.maps }] : []; }).sort((one, two) => one.far - two.far)[0]?.from;
+}
+/** What a journey costs. On the map of the world only a journey for gold asks first. It is free while a scroll with an end date is good. */
+export function fareFor(bag: readonly Scroll[], group: boolean, now: number, gold: string): { readonly asks: boolean; readonly free: boolean; readonly words: string } {
   const things = bag.filter(({ equipment }) => !equipment);
   const timed = group ? GROUP_TIMED : [...TIMED, ...GROUP_TIMED];
-  if (things.some(({ template, until }) => timed.includes(template) && until !== undefined && until > now)) return { asks: false, words: "Tiêu Diêu Phù của bạn còn hạn, không tốn thêm." };
+  if (things.some(({ template, until }) => timed.includes(template) && until !== undefined && until > now)) return { asks: false, free: true, words: "Tiêu Diêu Phù của bạn còn hạn, không tốn thêm." };
   const has = (one: number): boolean => things.some(({ template }) => template === one);
-  if (!group && has(SCROLL)) return { asks: false, words: "Tốn 1 Tiêu Diêu Phù." };
-  if (has(GROUP_SCROLL)) return { asks: false, words: "Tốn 1 Tiêu Diêu Phù Cao Cấp." };
-  return { asks: true, words: `Bạn không có Tiêu Diêu Phù${group ? " Cao Cấp" : ""}, sẽ tốn ${group ? GROUP_PRICE : PRICE} ${gold}.` };
+  if (!group && has(SCROLL)) return { asks: false, free: false, words: "Tốn 1 Tiêu Diêu Phù." };
+  if (has(GROUP_SCROLL)) return { asks: false, free: false, words: "Tốn 1 Tiêu Diêu Phù Cao Cấp." };
+  return { asks: true, free: false, words: `Bạn không có Tiêu Diêu Phù${group ? " Cao Cấp" : ""}, sẽ tốn ${group ? GROUP_PRICE : PRICE} ${gold}.` };
 }

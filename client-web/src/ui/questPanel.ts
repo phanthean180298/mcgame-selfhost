@@ -4,6 +4,7 @@ import { questColour } from "../game/questWords.ts";
 import { nearest, sorted, Step, type Progress, type QuestStep } from "../game/quests.ts";
 import type { Session } from "../game/session.ts";
 import { QuestState } from "../game/talk.ts";
+import { landingFor } from "../game/world.ts";
 import type { Goal, Scene } from "../world/scene.ts";
 import { part, questRow, rewards, roads, thing, type Thing } from "./data.ts";
 import { bringUp } from "./layers.ts";
@@ -23,7 +24,7 @@ export class QuestPanel {
   private chosen = 0;
   private turn = 0;
 
-  constructor(private readonly session: Session, private readonly scene: Scene, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
+  constructor(private readonly session: Session, private readonly scene: Scene, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly travel: (goal: Goal) => Promise<void>) {
     this.list.ariaLabel = "Nhiệm vụ đang làm";
     const guide = new QuestGuide(ui, session, (quest) => void this.go(quest), () => this.toggle());
     session.onQuests = () => { guide.draw(); if (this.box) this.draw(); };
@@ -89,7 +90,7 @@ export class QuestPanel {
       const goal = await this.goalOf(quest);
       if (!goal) return this.tell("Chưa biết đường đến nơi làm nhiệm vụ này.");
       this.close();
-      await this.scene.travel(goal);
+      await this.travel(goal);
     } catch (error) { this.tell(wordsOf(error)); }
   }
   /** Monsters still to beat come first, otherwise the way leads to the NPC. */
@@ -97,7 +98,8 @@ export class QuestPanel {
     const hunt = quest.steps.find(({ kind, done, need }) => kind === Step.kill && done < need);
     if (hunt && quest.state !== QuestState.done) {
       const { ways, hunts } = await roads();
-      const map = nearest(ways, this.scene.mapId, hunts[hunt.target] ?? []);
+      const maps = hunts[hunt.target] ?? [];
+      const map = nearest(ways, this.scene.mapId, maps) ?? maps.find((one) => landingFor(ways, one) !== undefined);
       const name = (await questRow(quest.id))?.[6].find(([, , , , id]) => id === hunt.target)?.[0];
       if (map !== undefined) return { map, words: `Đi lại quanh đây để gặp ${name ?? "quái"}.` };
     }
