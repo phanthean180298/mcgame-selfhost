@@ -41,13 +41,11 @@ test("a name leads to its picture, an unknown one to none", () => {
   expect(effectOf({ "viêm bạo": "fire" }, "Viêm Bạo!")).toBe(EFFECTS.fire);
   expect(effectOf({}, "Viêm Bạo")).toBeUndefined();
 });
-test("the birth skills of the divine pets have pictures of their own, in every degree of the skill", () => {
-  for (const name of ["Huyết Cuồng Loạn", "∮Huyết Cuồng Loạn∮", "ㄨHuyết Cuồng Loạnㄨ", "Bảo Thạch*Huyết Cuồng Loạnㄨ"]) expect(skill(name, 1)).toBe("naga");
-  expect(EFFECTS.naga.look).toBe("2080130900001");
-  /** The tables of the game write this one in two ways. */
-  for (const name of ["∮Khoá Linh Hồn∮", "ㄨKhóa Linh Hồnㄨ"]) expect(skill(name, 6)).toBe("soulLock");
-  expect(skill("Nhịp Đập Trái Tim", 4)).toBe("heartbeat");
-  expect(skill("Hào Quang May Mắn", 6, -1, 8)).toBe("clover");
-  expect(skill("Duy Trì Tín Ngưỡng", 6, -1, 8)).toBe("faith");
-  expect(skill("ㄨNăng Lượng Oanh Tạcㄨ", 4)).toBe("crows");
+test("the birth skills of the divine pets show the pictures of the original, not ones drawn anew", () => {
+  expect(skill("∮Huyết Cuồng Loạn∮", 1)).toBe("dark");
+  for (const name of ["∮Khoá Linh Hồn∮", "ㄨKhóa Linh Hồnㄨ"]) expect(skill(name, 6)).toBe("seal");
+  expect(skill("Nhịp Đập Trái Tim", 4)).toBe("burst");
+  for (const name of ["Hào Quang May Mắn", "Duy Trì Tín Ngưỡng"]) expect(skill(name, 6, -1, 8)).toBe("bless");
+  expect(skill("ㄨNăng Lượng Oanh Tạcㄨ", 4)).toBe("bomb");
+  for (const { look } of Object.values(EFFECTS)) expect(look).not.toMatch(/^20801309/);
 });

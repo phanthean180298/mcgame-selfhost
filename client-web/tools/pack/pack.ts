@@ -25,7 +25,7 @@ import { packPetData } from "./petData.ts";
 import { packSoulPictures } from "./souls.ts";
 import { packMountData } from "./mountData.ts";
 import { decorationCodes, packWornData, wornCodes, WORN_ACTIONS } from "./worn.ts";
-import { readNewer } from "./newer.ts";
+import { ON_FOOT, readNewer } from "./newer.ts";
 import { packTips } from "./tips.ts";
 import { incomes, questFacts } from "./quests.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
@@ -47,6 +47,8 @@ const MOST_PAGES = 6;
 /** The mark of a plain blow. The skill table of this copy names no other effect. */
 const EFFECT_CODES = [...new Set(Object.values(EFFECTS).map(({ look }) => look))];
 const PLAYERS = ["2050070", "2050080"].flatMap((kind) => Array.from({ length: 12 }, (_, index) => `${kind}${String(index + 1).padStart(6, "0")}`));
+/** The original draws players only from its second kind of file. The first kind beside it holds older drawings with other poses and colours. */
+const PEOPLE = new Set([...PLAYERS, "2050070100000"]);
 /** Figures of shape cards that no table names: lollipop, tablets, phones and students. The server has the same numbers in shape_cards.go. */
 const SHAPES = ["001000", "200046", "200047", "200048", "200049", "200042", "200043"].map((number) => `2060100${number}`);
 const save = (name: string, data: string | Buffer): void => {
@@ -101,13 +103,15 @@ async function packSheet(page: Page, code: string, again: boolean, exact = false
   if (!path?.endsWith(".swf")) return "missing";
   const name = `sheets/${bare(path)}`;
   if (!again && existsSync(join(OUT, `${name}.json`))) return "kept";
-  const file = original(`resource/${path}`);
+  const newer = PEOPLE.has(code) ? original(`resource/${path}_NEW.swf`) : undefined;
+  const file = newer ?? original(`resource/${path}`);
   if (!file) return "missing";
-  await saveSheet(page, name, readSheet(path, file), exact);
+  /** Sharper pictures are named by their numbers, and the two kinds of file number them differently. */
+  await saveSheet(page, name, newer ? readNewer(newer, ON_FOOT) : readSheet(path, file), exact, newer && `${name}-new`);
   return "made";
 }
-async function saveSheet(page: Page, name: string, found: Read, exact = false): Promise<void> {
-  const read = await fit(page, await sharpen(page, name, found));
+async function saveSheet(page: Page, name: string, found: Read, exact = false, sharper = name): Promise<void> {
+  const read = await fit(page, await sharpen(page, sharper, found));
   const { spots, files } = await drawPages(page, read.pictures);
   const at = new Map(read.pictures.map(({ id }, index) => [id, index]));
   files.forEach((data, index) => save(`${name}.${index}.webp`, exact ? data : lighter(data, name.startsWith("sheets/effect/"))));

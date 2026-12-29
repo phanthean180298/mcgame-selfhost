@@ -4,8 +4,7 @@
  * To correct one skill, write its name with the right kind into BY_NAME, and run `pnpm pictures` for the table the game reads.
  */
 export type Kind = "fire" | "nature" | "water" | "ice" | "thunder" | "earth" | "light" | "dark" | "wind" | "music" | "sword" | "ball" | "burst" | "slash" | "heal" | "bless" | "curse" | "sleep"
-  | "poison" | "hammer" | "claw" | "petals" | "bomb" | "skull" | "star" | "impact" | "shield" | "rage" | "cleanse" | "revive" | "phoenix" | "stone" | "seal" | "daze" | "butterfly"
-  | "naga" | "soulLock" | "heartbeat" | "clover" | "faith" | "crows";
+  | "poison" | "hammer" | "claw" | "petals" | "bomb" | "skull" | "star" | "impact" | "shield" | "rage" | "cleanse" | "revive" | "phoenix" | "stone" | "seal" | "daze" | "butterfly";
 /** `middle` puts the whole picture around the body, for effects drawn somewhere else in their file. `times` repeats short ones. */
 export interface Effect { readonly look: string; readonly size: number; readonly middle?: true; readonly times?: number }
 const eff = (number: string, more: Partial<Effect> = {}): Effect => ({ look: `2080130${number}`, size: 1, ...more });
@@ -45,13 +44,6 @@ export const EFFECTS: Readonly<Record<Kind, Effect>> = {
   seal: eff("000021", { size: 0.8, middle: true }),
   daze: eff("000019", { size: 2, middle: true }),
   butterfly: eff("102101", { size: 1.4, middle: true }),
-  /** Drawn for the birth skills of the divine pets. The ring on the ground lies under the feet, so nothing is moved to the middle. */
-  naga: eff("900001"),
-  soulLock: eff("900002"),
-  heartbeat: eff("900003"),
-  clover: eff("900004"),
-  faith: eff("900005"),
-  crows: eff("900006"),
 };
 
 /** The columns of the skill table that matter here. */
@@ -137,14 +129,6 @@ export const BY_NAME: Readonly<Record<string, Kind>> = {
   "ngọc thạch thiêu": "rage",
   "ma tính": "rage",
   "xích thú": "seal",
-  /** The birth skills of the divine pets have pictures of their own. */
-  "huyết cuồng loạn": "naga",
-  "khoá linh hồn": "soulLock",
-  "khóa linh hồn": "soulLock",
-  "nhịp đập trái tim": "heartbeat",
-  "hào quang may mắn": "clover",
-  "duy trì tín ngưỡng": "faith",
-  "năng lượng oanh tạc": "crows",
 };
 const ELEMENTS: Readonly<Record<number, Kind>> = { 1: "light", 2: "wind", 3: "wind", 4: "earth", 5: "ice", 6: "fire" };
 /** Whole words only, so that "ma" is not found in "mang". */

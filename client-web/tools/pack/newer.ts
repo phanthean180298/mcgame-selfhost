@@ -9,8 +9,10 @@ const [PUSH_BYTE, PUSH_SHORT, PUSH_INT, PUSH_DOUBLE, PUSH_STRING, NEGATE, FIND_L
 const SETS = new Set([0x61, 0x68]);
 /** The files name 12 pictures a second, but the original plays them like the older files. */
 const RATE = 24;
-/** The actions of a rider: standing and riding. */
-export const RIDING: readonly number[] = [8, 9];
+/** The actions of a rider: standing and the ordinary ride. Number 9, the fast ride, is never shown and would make some mounts three times as heavy. */
+export const RIDING: readonly number[] = [8, 10];
+/** The actions of a figure on its feet: standing, running fast, the ordinary run, attack, fallen, hurt, defending and magic. */
+export const ON_FOOT: readonly number[] = [0, 1, 2, 3, 4, 5, 6, 7];
 
 export function readNewer(file: Buffer, actions: readonly number[] = RIDING): Read {
   const movie = new Animation(file);

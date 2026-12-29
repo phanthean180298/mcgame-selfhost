@@ -12,8 +12,9 @@ import type { Packed } from "../../src/world/sheet.ts";
 const ART = dirname(SHARP);
 const KEPT = join(ART, "ban-cu");
 const LIST = "redrawn.json";
-/** The divine pets, each with all its poses. The pictures of their birth skills are new sheets of the kind EFF_PLAYER_9000xx, a range the original never used. */
+/** The divine pets, each with all its poses. Their folders also hold new pictures of their birth skills (EFF_PLAYER_9000xx), which stay out: the owner wants those skills as they were. */
 const PETS = ["ky-ky", ...["camy", "tho", "kimho", "thanlong", "kimnguu", "tieunguu", "thiensu", "congchua"].map((pet) => `dong-tac-thu/${pet}`)];
+const BIRTH_SKILLS = /^effect\/EFF_PLAYER_9000/;
 /** Maps drawn after the first three, one folder each. Where two folders hold the same figure, the later map wins. */
 const NEWER = Array.from({ length: 30 }, (_, i) => i + 4);
 /** Every person there is drawn elsewhere, or shows no portrait. */
@@ -62,7 +63,7 @@ export function packRedrawn(out: string, off: boolean): void {
   const read = (file: string): Buffer | string => (file.endsWith(".json") ? compact(readFileSync(file, "utf8")) : readFileSync(file));
   const sheets: string[] = [];
   for (const folder of FIGURES) for (const file of readdirSync(join(folder, DESK!, "sheets"), { recursive: true, encoding: "utf8" })) {
-    if (!/\.(json|webp)$/.test(file)) continue;
+    if (!/\.(json|webp)$/.test(file) || BIRTH_SKILLS.test(file)) continue;
     put(`sheets/${file}`, read(join(folder, DESK!, "sheets", file)));
     put(`sheets/${file.replace(/(\.\w+)$/, ".small$1")}`, read(join(folder, PHONE!, "sheets", file)));
     if (file.endsWith(".json")) sheets.push(file.slice(0, -5));
