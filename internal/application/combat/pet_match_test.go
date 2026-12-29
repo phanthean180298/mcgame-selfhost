@@ -6,6 +6,7 @@ import (
 
 	"go.uber.org/zap"
 
+	apppet "mcgame-server/internal/application/pet"
 	"mcgame-server/internal/domain/combat"
 	domainpet "mcgame-server/internal/domain/pet"
 	"mcgame-server/internal/domain/petarena"
@@ -16,6 +17,7 @@ const (
 	testBolt    = 9001
 	testPassive = 9002
 	testUnknown = 9003
+	testStrong  = 9004
 )
 
 func matchService(t *testing.T) *Service {
@@ -24,6 +26,7 @@ func matchService(t *testing.T) *Service {
 		json.RawMessage(`{"id":9001,"name":"Bolt","type":6,"kind":1,"target_type":4,"target_num":1,"attack_num":1,"description":"Gây 100% sát thương ma pháp cho 1 mục tiêu"}`),
 		json.RawMessage(`{"id":9002,"name":"Passive","type":11,"kind":2,"target_type":2}`),
 		json.RawMessage(`{"id":9003,"name":"Not learned","type":6,"kind":1,"target_type":4,"target_num":1,"attack_num":1}`),
+		json.RawMessage(`{"id":9004,"name":"Strong bolt","type":6,"kind":1,"target_type":4,"target_num":1,"attack_num":1,"restore_stone_sid":9001}`),
 	}
 	manager := gamedata.NewManager(nil, zap.NewNop())
 	if err := manager.GetCache().LoadTable("TBL_SKILL", rows); err != nil {
@@ -125,6 +128,22 @@ func TestCommand_FollowsTheOrdersInTurn(t *testing.T) {
 		if got.ActionType != expected.action || got.SkillID != expected.skill || got.TargetID != expected.target {
 			t.Errorf("round %d: got action %d skill %d target %q, want %v", round, got.ActionType, got.SkillID, got.TargetID, expected)
 		}
+	}
+}
+
+func TestCommand_KnowsASkillByTheFormTheClientShows(t *testing.T) {
+	service := matchService(t)
+	member := matchMember(5, 100, 1, petarena.Order{Skill: testStrong}, petarena.Order{Skill: testBolt})
+	member.Pet.SetSkillForms(map[int]int{testBolt: testStrong})
+	pets := apppet.NewService(nil, zap.NewNop())
+	pets.SetGameDataManager(service.getGameDataManager())
+	service.SetPetService(pets)
+	pet := service.matchPet(member, combat.SidePlayer)
+	if pet.usable[testStrong] != testStrong || pet.usable[testBolt] != testStrong {
+		t.Fatalf("usable skills: %v", pet.usable)
+	}
+	if _, ok := pet.usable[testPassive]; ok || len(pet.known) != 1 {
+		t.Fatalf("known skills: %v, %v", pet.known, pet.usable)
 	}
 }
 

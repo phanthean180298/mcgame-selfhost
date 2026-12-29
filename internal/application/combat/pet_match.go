@@ -2,7 +2,8 @@
 // It runs on the same rules as every other fight, for as many rounds as there are orders, and is filmed from
 // the first round, so that it can be watched afterwards. Everybody starts with full health and mana, and
 // nothing of it is written back to the pets. An order that aims at somebody who has fallen goes to anybody
-// else by chance, as the help of the original says, and so does a skill that may be cast on both teams.
+// else by chance, as the help of the original says, and so does a skill that may be cast on both teams. The
+// client names a skill by the form it shows, so orders are looked up the way a normal fight does it.
 package combat
 
 import (
@@ -12,6 +13,7 @@ import (
 	"slices"
 
 	"mcgame-server/internal/domain/combat"
+	domainpet "mcgame-server/internal/domain/pet"
 	"mcgame-server/internal/domain/petarena"
 )
 
@@ -23,6 +25,7 @@ type matchPet struct {
 	petarena.Member
 	fighter *combat.Participant
 	known   []int
+	usable  map[int]int
 }
 
 type petMatch struct {
@@ -59,20 +62,32 @@ func (s *Service) matchPet(member petarena.Member, side combat.Side) *matchPet {
 	fighter.ID = participantAt(place)
 	fighter.Side = side
 	fighter.CurrentHP, fighter.CurrentMP = fighter.MaxHP, fighter.MaxMP
-	return &matchPet{Member: member, fighter: fighter, known: s.activeSkills(member)}
-}
-
-func (s *Service) activeSkills(member petarena.Member) []int {
-	data, known := s.getGameDataManager(), []int{}
-	if data == nil {
-		return known
-	}
+	pet := &matchPet{Member: member, fighter: fighter, usable: map[int]int{}}
 	for _, learned := range member.Pet.LearnedSkillSlots() {
-		if template := data.GetSkill(learned.ID); template != nil && int(template.Kind) == activeSkillKind {
-			known = append(known, learned.ID)
+		if form, ok := s.activeSkill(member.Pet, learned.ID); ok {
+			pet.known = append(pet.known, learned.ID)
+			pet.usable[learned.ID] = form
 		}
 	}
-	return known
+	for _, order := range member.Orders {
+		if form, ok := s.activeSkill(member.Pet, order.Skill); ok {
+			pet.usable[order.Skill] = form
+		}
+	}
+	return pet
+}
+
+func (s *Service) activeSkill(pet *domainpet.Pet, skillID int) (int, bool) {
+	form, isKnown := pet.SkillForm(skillID), slices.ContainsFunc(pet.LearnedSkillSlots(), func(learned domainpet.PetSkill) bool { return learned.ID == skillID })
+	if !isKnown && s.petService != nil {
+		form, isKnown = s.petService.UsablePetSkill(pet, skillID)
+	}
+	data := s.getGameDataManager()
+	if !isKnown || data == nil {
+		return 0, false
+	}
+	template := data.GetSkill(form)
+	return form, template != nil && int(template.Kind) == activeSkillKind
 }
 
 func (m *petMatch) enter(pet *matchPet) {
@@ -121,12 +136,13 @@ func (m *petMatch) command(pet *matchPet, round int) *combat.BattleCommand {
 	order := m.order(pet, round)
 	command := &combat.BattleCommand{ActorID: pet.fighter.ID, ActionType: combat.ClientActionAttack}
 	foes := m.battle.GetAliveParticipants(otherSide(pet.fighter.Side))
+	form, isUsable := pet.usable[order.Skill]
 	switch {
 	case order.Skill == petarena.PlainGuard:
 		command.ActionType = combat.ClientActionDefend
-	case slices.Contains(pet.known, order.Skill):
+	case isUsable:
 		command.ActionType = combat.ClientActionSkill
-		command.SkillID, command.SkillLevel = pet.Pet.SkillForm(order.Skill), 1
+		command.SkillID, command.SkillLevel = form, 1
 		command.TargetID = aim(m.goals(pet.fighter, m.rules.GetSkillInfo(command.SkillID), foes), order.Target)
 	default:
 		command.TargetID = aim(foes, order.Target)
