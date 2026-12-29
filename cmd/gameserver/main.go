@@ -626,6 +626,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	combatHandler := combathandler.NewHandler(combatService, sceneService, charService, battleService, questService, rtmpServer.GetSceneManager(), accountRepo, log)
 	combatHandler.SetGameDataManager(gameDataManager)
+	battleService.SetDepartedSender(combatHandler)
 	combatHandler.SetGroupService(groupService)
 	combatHandler.SetRTMPServer(rtmpServer)
 	combatHandler.SetQuestNotifyHelper(questNotify)

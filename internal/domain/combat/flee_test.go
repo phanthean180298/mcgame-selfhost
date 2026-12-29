@@ -52,3 +52,34 @@ func TestFlee_OneActorAtATime(t *testing.T) {
 	battle, tp := fleeBattle(t)
 	assertFled(t, battle, tp.ProcessNextActor())
 }
+
+func TestFlee_FromAGroupLeavesTheOthersFighting(t *testing.T) {
+	battle, tp := fleeBattle(t)
+	battle.GetParticipant("1").EntityID = 1
+	mate := NewParticipant("3", "mate", SidePlayer, false)
+	mate.EntityType, mate.EntityID, mate.Position = ParticipantTypeCharacter, 3, 11
+	mate.CurrentHP, mate.MaxHP, mate.IsAlive = 100, 100, true
+	pet := NewParticipant("4", "pet", SidePlayer, false)
+	pet.EntityType, pet.EntityID, pet.OwnerID, pet.Position = ParticipantTypePet, 4, 1, 15
+	pet.CurrentHP, pet.MaxHP, pet.IsAlive = 100, 100, true
+	battle.AddParticipant(mate)
+	battle.AddParticipant(pet)
+	tp.SetCommand(&BattleCommand{ActorID: "3", ActionType: ClientActionDefend})
+
+	result := tp.ProcessRound()
+
+	if result.PlayerFled || result.BattleEnded {
+		t.Fatal("the battle must go on for the mate")
+	}
+	if battle.GetParticipant("1") != nil || battle.GetParticipant("4") != nil || battle.GetParticipant("3") == nil {
+		t.Fatal("the one who fled and the pet must be gone, the mate must stay")
+	}
+	gone := battle.TakeDeparted()
+	if len(gone) != 1 || gone[0].Character.CurrentHP != 1 || len(gone[0].Pets) != 1 || len(battle.TakeDeparted()) != 0 {
+		t.Fatalf("departed = %+v, want the character alive with one pet, once", gone)
+	}
+	rounds := BuildPlaybackRounds(result.Actions)
+	if len(rounds) < 2 || len(rounds[1]) != 2 || rounds[1][1]["sid"] != 15 || rounds[1][1]["bid"] != 10170 {
+		t.Fatalf("rounds = %v, want master and pet fading together", rounds)
+	}
+}

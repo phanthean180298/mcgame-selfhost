@@ -647,6 +647,7 @@ type Battle struct {
 	StatusManager            *StatusEffectManager
 	PendingPetRewards        []PetReward
 	BossCtx                  *BossContext
+	departed                 []Departed
 	turn                     sync.Mutex
 	ending                   atomic.Bool
 	mu                       sync.RWMutex

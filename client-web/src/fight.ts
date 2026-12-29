@@ -34,6 +34,8 @@ type StateRow = readonly [name: string, icon: string];
 interface Words { readonly skills: Readonly<Record<string, SkillRow>>; readonly states: Readonly<Record<string, StateRow>>; readonly effects: SkillKinds }
 const NO_WORDS: Words = { skills: {}, states: {}, effects: {} };
 const DRINK = 7;
+/** The last step of who flees: the figure fades away. */
+const FLED = 10170;
 const STAY: Order = { tid: NOBODY, action: Action.defend, id: NOBODY, level: NOBODY };
 interface Drink { readonly place: number; readonly target: number; readonly thing: number }
 type Aim = { readonly kind: "skill"; readonly skill: Skill } | { readonly kind: "item"; readonly thing: number; readonly goals: readonly number[] } | { readonly kind: "catch" };
@@ -55,6 +57,7 @@ export class Fight implements FightEvents {
   private bar: BattleBar | undefined;
   private watching: HTMLButtonElement | undefined;
   private guest = false;
+  private hasFled = false;
   private orders: readonly Order[] = [];
   private actor: Fighter | undefined;
   private aiming: Aim | undefined;
@@ -98,6 +101,7 @@ export class Fight implements FightEvents {
   start(opening: Opening): void {
     this.stop();
     this.throws = 0;
+    this.hasFled = false;
     this.turns = { hero: 0, pet: 0 };
     void this.readMedicines();
     this.guest = opening.guest;
@@ -125,6 +129,7 @@ export class Fight implements FightEvents {
     this.rest();
     this.countDrinks(script);
     this.tellCatch(script);
+    this.hasFled ||= this.fleesFromGroup(script);
     arena.run(script).then(() => {
       if (this.arena !== arena) return undefined;
       if (script.ended) return this.finish(arena);
@@ -452,12 +457,20 @@ export class Fight implements FightEvents {
     this.bar?.rest();
   }
 
+  /** Who flees while others of the group are in the fight leaves the group too, as in the original. */
+  private fleesFromGroup(script: Script): boolean {
+    const heroes = this.all.filter(({ about }) => about.kind === "hero" && isOurs(about.place, this.guest));
+    const own = heroes.find(({ about }) => about.id === this.session.me)?.about.place;
+    return !this.watching && heroes.length > 1 && own !== undefined && script.rounds.some((round) => round.some(({ from, act }) => from === own && act === FLED));
+  }
   private async finish(arena: Arena): Promise<void> {
     if (this.watching) return this.stop(true);
     const hero = this.all.find(({ about }) => about.kind === "hero" && about.id === this.session.me);
     const fallen = hero !== undefined && arena.lifeOf(hero.about.place) <= 0;
+    const { hasFled } = this;
     await this.session.endFight();
     this.stop(!fallen);
+    if (hasFled) await this.session.ask("groupLeave").catch((error: unknown) => console.warn(wordsOf(error)));
     if (fallen && !this.standsUp) this.askRevive();
   }
   /** A character that fell can do nothing before it is on its feet again. */

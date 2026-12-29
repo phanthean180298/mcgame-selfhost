@@ -38,6 +38,10 @@ type BattleFinisher interface {
 	EndBattle(ctx context.Context, battle *combat.Battle, winner combat.Side) *combat.BattleResult
 }
 
+type DepartedSender interface {
+	SendDepartedHome(ctx context.Context, battle *combat.Battle, rounds [][]map[string]interface{})
+}
+
 type ConnectionSender interface {
 	SendCallback(method string, args ...interface{}) error
 }
@@ -75,6 +79,7 @@ type Service struct {
 	battleRepo     BattleRepositoryInterface
 	timeoutHandler TurnTimeoutHandler
 	battleFinisher BattleFinisher
+	departed       DepartedSender
 	config         Config
 	stopChan       chan struct{}
 	stopOnce       sync.Once
@@ -106,6 +111,10 @@ func NewService(
 
 func (s *Service) SetBattleFinisher(finisher BattleFinisher) {
 	s.battleFinisher = finisher
+}
+
+func (s *Service) SetDepartedSender(sender DepartedSender) {
+	s.departed = sender
 }
 
 type commandHandlerSetter interface {
@@ -307,6 +316,9 @@ func (s *Service) finishRound(ctx context.Context, battle *combat.Battle, result
 	s.finalizeTimedOutBattle(ctx, battle, result)
 
 	playbackRounds := combat.BuildPlaybackRounds(result.Actions)
+	if s.departed != nil {
+		s.departed.SendDepartedHome(ctx, battle, playbackRounds)
+	}
 	if result.BattleEnded {
 		playbackRounds = append(playbackRounds, []map[string]interface{}{{
 			"end":    true,

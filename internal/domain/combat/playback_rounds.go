@@ -290,6 +290,9 @@ func shouldPairPlaybackActions(current *BattleAction, next *BattleAction) bool {
 
 	currentBid := current.ActionTypeToBehavior()
 	nextBid := next.ActionTypeToBehavior()
+	if currentBid == behaviorEscaped && nextBid == behaviorEscaped {
+		return true
+	}
 	return (currentBid == 3 || currentBid == 7) && (nextBid == 5 || nextBid == 6)
 }
 

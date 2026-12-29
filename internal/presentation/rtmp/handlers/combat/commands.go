@@ -201,6 +201,7 @@ func (h *Handler) BattleUpdateCmd(ctx *rtmp.RPCContext, args []interface{}) (int
 
 	playbackRounds := combatdomain.BuildPlaybackRounds(result.Actions)
 	actionDTOs := combatdomain.FlattenPlaybackRounds(playbackRounds)
+	h.SendDepartedHome(ctx.Context, battle, playbackRounds)
 
 	if result.BattleEnded {
 		if battle.Result == nil {
