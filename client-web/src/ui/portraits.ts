@@ -103,9 +103,9 @@ export function showPortraits(ui: HTMLElement, session: Session, portrait: strin
   };
   /** As in the original a press on an effect asks whether to take it away; a bad one stays. */
   const drop = async (aura: Aura): Promise<void> => {
+    if (ofTitle(aura)) return tell("BUFF này đi theo danh hiệu.");
     const { id, state } = aura;
     if ((await stateFacts(state))?.good === false) return tell("BUFF xấu không thể bị xóa.");
-    if (ofTitle(aura)) return tell("BUFF này đi theo danh hiệu.");
     askBox(ui, "", "Xác nhận xóa BUFF này?", () => run(session.dropAura(id), "Chưa xóa được."));
   };
   let turn = 0;
