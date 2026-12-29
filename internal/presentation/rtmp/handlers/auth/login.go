@@ -177,6 +177,9 @@ func (h *Handler) ChooseCharacter(ctx *rtmp.RPCContext, args []interface{}) (int
 
 	h.sendOnChooseCharactorCallback(ctx, char)
 	h.pushPMExpChangeCallbacks(ctx, pmExpChange)
+	if note := char.ShapeNote(time.Now()); note != "" {
+		_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", note)
+	}
 	if h.configStore != nil {
 		if banner := h.configStore.AnnouncementBanner(); banner != "" {
 			_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", banner)

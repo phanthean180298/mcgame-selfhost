@@ -26,7 +26,7 @@ func TestShapeCard_ChangesTheFigureAndIsTaken(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			char := &domainchar.Character{ID: 1, Name: "tester", Level: 50}
 			if test.before > 0 {
-				char.SetPMTransform(test.before, time.Now().Add(time.Hour))
+				char.SetPMTransform(test.before, time.Now().Add(time.Hour), "")
 			}
 			card := &domainitem.Item{ID: 78, CharacterID: 1, TemplateID: test.template, ItemType: domainitem.ItemTypeConsumable, SlotType: domainitem.SlotTypeBag, StackCount: 2, CreatedAt: test.created}
 			handler, ctx := buildItemTestHandler(t, char, card)
@@ -53,7 +53,7 @@ func TestCostumeChange_KeepsTheShape(t *testing.T) {
 	if itemDressNeedsResolvedRefresh(char) {
 		t.Fatal("a plain figure shows its new costume")
 	}
-	char.SetPMTransform(2060100000027, time.Now().Add(time.Hour))
+	char.SetPMTransform(2060100000027, time.Now().Add(time.Hour), "")
 	if !itemDressNeedsResolvedRefresh(char) {
 		t.Fatal("the costume would cover the shape")
 	}

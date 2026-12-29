@@ -5,7 +5,6 @@ package activity
 import (
 	"errors"
 	"fmt"
-	"sort"
 	"time"
 
 	appactivity "mcgame-server/internal/application/activity"
@@ -29,7 +28,6 @@ const (
 	pmOperationAutoDungeonID  = 3630
 	pmOperationVipBagBaseID   = 3231
 	pmOperationCouponKey      = "goldBind"
-	pmTransformProcessKey     = "pm13Transform"
 )
 
 var errPMOperationRewardUnsupported = errors.New("pm operation reward unsupported")
@@ -246,12 +244,14 @@ func (h *Handler) applyPMOperationReward(ctx *rtmp.RPCContext, characterID int64
 			return err
 		}
 		expiresAt := pmTransformExpiryAt(time.Now())
-		char.SetPMTransform(resCode, expiresAt)
+		char.SetPMTransform(resCode, expiresAt, pmTransformReason)
 		if err := h.characterRepo.Update(ctx.Context, char); err != nil {
 			return err
 		}
 
 		h.sendPMTransformCallbacks(ctx, char, resCode)
+		_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", char.ShapeNote(time.Now()))
+		h.endPMTransformLater(characterID, expiresAt)
 		return nil
 	}
 
@@ -283,22 +283,6 @@ func (h *Handler) sendPMGrantedItemCallbacks(ctx *rtmp.RPCContext, characterID i
 	}
 }
 
-func (h *Handler) sendPMTransformCallbacks(ctx *rtmp.RPCContext, char *domainchar.Character, resCode int64) {
-	if h == nil || ctx == nil || ctx.Connection == nil || char == nil || resCode <= 0 {
-		return
-	}
-	payload := map[string]interface{}{
-		"id":  char.ID,
-		"res": resCode,
-	}
-	_ = ctx.Connection.SendCallback("onSetRes", payload)
-	if h.rtmpServer != nil {
-		if mapID, _ := ctx.Connection.GetSceneInfo(); mapID > 0 {
-			h.rtmpServer.GetSceneManager().BroadcastToScene(ctx.Connection.GetChannelID(), mapID, ctx.ConnID, "onSetRes", payload)
-		}
-	}
-}
-
 func (h *Handler) sendPMExperienceCallbacks(ctx *rtmp.RPCContext, characterID int64, char *domainchar.Character, expGained int64, leveledUp bool) {
 	if h == nil || ctx == nil || ctx.Connection == nil || char == nil {
 		return
@@ -312,54 +296,6 @@ func (h *Handler) sendPMExperienceCallbacks(ctx *rtmp.RPCContext, characterID in
 		rtmputils.SendExpAndLevelUpCallbacks(ctx.Connection, char, expGained, leveledUp)
 	}
 	_ = ctx.Connection.SendCallback("onBlueMsg", fmt.Sprintf("Nhận %d kinh nghiệm VIP", expGained))
-}
-
-func pmTransformExpiryAt(now time.Time) time.Time {
-	base := now
-	if base.IsZero() {
-		base = time.Now()
-	}
-	next := time.Date(base.Year(), base.Month(), base.Day()+1, 0, 0, 0, 0, base.Location())
-	return next
-}
-
-func pmTransformResCodeFromCreatures(manager interface {
-	GetAllCreatures() []*models.CreatureTemplate
-}, characterID int64, now time.Time) (int64, bool) {
-	if manager == nil {
-		return 0, false
-	}
-	creatures := manager.GetAllCreatures()
-	if len(creatures) == 0 {
-		return 0, false
-	}
-
-	resCodes := make([]int64, 0, len(creatures))
-	seen := make(map[int64]struct{}, len(creatures))
-	for _, tpl := range creatures {
-		if tpl == nil || tpl.ID <= 0 || tpl.ResCode <= 0 {
-			continue
-		}
-		if int(tpl.ShowAble) != 1 {
-			continue
-		}
-		resCode := int64(tpl.ResCode)
-		if _, exists := seen[resCode]; exists {
-			continue
-		}
-		seen[resCode] = struct{}{}
-		resCodes = append(resCodes, resCode)
-	}
-
-	if len(resCodes) == 0 {
-		return 0, false
-	}
-	sort.Slice(resCodes, func(i, j int) bool {
-		return resCodes[i] < resCodes[j]
-	})
-
-	daySeed := now.Year()*1000 + now.YearDay() + int(characterID)
-	return resCodes[daySeed%len(resCodes)], true
 }
 
 func (h *Handler) sendPMDailyBuffCallbacks(ctx *rtmp.RPCContext, characterID int64, buff *domainbuff.Buff) error {

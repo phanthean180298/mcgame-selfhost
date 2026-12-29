@@ -44,7 +44,7 @@ func (h *Handler) useShapeCard(ctx *rtmp.RPCContext, char *domainchar.Character,
 			_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", noteNotUsableYet)
 			return nil, true
 		}
-		char.SetPMTransform(figure, now.Add(shape.Length))
+		char.SetPMTransform(figure, now.Add(shape.Length), h.shapeReason(card.TemplateID))
 	}
 	if err := h.takeShapeCard(ctx, char.ID, card); err != nil {
 		return rtmp.ErrorToResponse(err), true
@@ -54,11 +54,21 @@ func (h *Handler) useShapeCard(ctx *rtmp.RPCContext, char *domainchar.Character,
 		return rtmp.ErrorToResponse(err), true
 	}
 	h.showFigure(ctx.Context, ctx.Connection, char)
+	if note := char.ShapeNote(now); note != "" {
+		_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", note)
+	}
 	if isShape {
 		characterID := char.ID
 		time.AfterFunc(shape.Length+shapeEndMargin, func() { h.endShape(characterID) })
 	}
 	return map[string]interface{}{"success": true, "itemId": card.ID, "effects": []interface{}{}}, true
+}
+
+func (h *Handler) shapeReason(templateID int) string {
+	if tpl := h.gameData.GetItem(templateID); tpl != nil && tpl.Name != "" {
+		return "dùng " + tpl.Name
+	}
+	return ""
 }
 
 func (h *Handler) shapeRefusal(ctx *rtmp.RPCContext, char *domainchar.Character, card *domainitem.Item, isRestore bool, now time.Time) string {
@@ -110,6 +120,7 @@ func (h *Handler) endShape(characterID int64) {
 		return
 	}
 	h.showFigure(ctx, conn, char)
+	_ = conn.SendCallback("onSystemMidMsgOrNote", domainchar.ShapeOverNote)
 }
 
 func (h *Handler) showFigure(ctx context.Context, conn *rtmp.Connection, char *domainchar.Character) {

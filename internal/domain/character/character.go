@@ -1697,13 +1697,14 @@ func (c *Character) NormalizeVIP(now time.Time) bool {
 	return true
 }
 
-func (c *Character) SetPMTransform(resCode int64, expiresAt time.Time) {
+func (c *Character) SetPMTransform(resCode int64, expiresAt time.Time, reason string) {
 	if c == nil {
 		return
 	}
 	c.SetProcessData(shapeKey, map[string]interface{}{
 		"resCode":   resCode,
 		"expiresAt": expiresAt.Unix(),
+		"reason":    reason,
 	})
 }
 

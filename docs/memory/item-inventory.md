@@ -322,7 +322,7 @@ Phan, 2026-12-25: Linh Long 2255, 2260, 2537, 2538 and Linh Lung 4015 to 4018. T
 
 ## Shape cards
 
-`application/item/shape_cards.go` holds figure and length of each card, `handlers/item/use_shape_card.go` uses them. The shape is stored by `SetPMTransform` (the same place as the daily VIP shape, so the last one wins) and shown with `onSetRes` to the whole map. Card 1402 brings the own figure back. Cards 1524 and 1525 stay until their month is over.
+`application/item/shape_cards.go` holds figure and length of each card, `handlers/item/use_shape_card.go` uses them. The shape is stored by `SetPMTransform` (the same place as the daily VIP shape, so the last one wins) and shown with `onSetRes` to the whole map. Card 1402 brings the own figure back. `Character.ShapeNote` tells the reason and the end when the shape starts and at login; `ShapeOverNote` when it ends (cards: `use_shape_card.go`, VIP: `activity/pm_transform.go`). Cards 1524 and 1525 stay until their month is over.
 
 - The lengths are those of the card texts. The table names no figure: they were found by the monster, NPC or costume of the same name, or by looking at the original pictures. Chosen by eye: 306 snowman (there are two), 2534 and 2542 pumpkins, 4148 Santa (the man's Christmas costume), 3991 (the two NPCs named Halloween), 2521 (creatures with `show_able` = 1).
 - Left out: 3329 (no picture of an orange), 3542 to 3545 (stats not stated), 3553 (works on somebody else).
