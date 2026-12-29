@@ -11,11 +11,11 @@ Nguồn: thư mục Drive "Magic_Campus_Drive" Phan gửi 29/12/2026 và gọi l
 | 3 | Bạo kích xạ thủ | ×2 | ×2,5 (nghề khác ×2) | theo Drive |
 | 4 | Hệ chủng tộc của pet | không | ±30%, ±15%, Boss ±20% | theo Drive |
 | 5 | % buff trong trận | nhân chồng | cộng chung một hệ số trên chỉ số gốc | theo Drive |
-| 6 | Mục tiêu "ngẫu nhiên" | ngẫu nhiên thật | thứ tự cố định từ giữa ra | theo Drive |
+| 6 | Mục tiêu "ngẫu nhiên" | thứ tự cố định theo số ô; với quái đã khớp Drive, chỉ khác ở phía người chơi | thứ tự cố định từ giữa ra | theo Drive |
 | 7 | Mật Bảo đủ bộ | chỉ cộng từng món (tổng khớp: HP 20.016, công 2.520, phép 2.040, tốc 2.016) | đủ cả 6 cấp của một loại có thêm thưởng, bảng dưới | thêm |
 | 8 | Hồn Khí đủ bộ và liên kết | chỉ cộng từng món | đủ 5 bộ: thêm HP 2.700, công 440, tốc 220, bảng dưới | thêm (đã làm 29/12) |
-| 9 | Chỉ số ẩn của pet | có liên kích, phản kích, xuyên; không có giảm sát thương và kháng trạng thái | bảng dưới, 27 pet | thêm |
-| 10 | Phản kích Thần Long Viễn Cổ, Đinh Long | 20 | 25 | 25 |
+| 9 | Chỉ số ẩn của pet | có liên kích, phản kích, xuyên; không có giảm sát thương và kháng trạng thái | bảng dưới, 27 pet | thêm (đã làm 29/12: 26 pet, Phoenix không có trong dữ liệu) |
+| 10 | Phản kích Thần Long Viễn Cổ, Đinh Long | 20 | 25 | 25 (đã làm 29/12) |
 | 11 | Suy Yếu Linh Hồn (4019, 4029, 4030) | không có tác dụng | giảm hai loại miễn thương: phẩm chất² × 2,5 / 4,5 / 7,5, 3 hiệp | thêm (đã làm 29/12) |
 | 12 | Duy Trì Tốc Độ (4020, 4031, 4032) | không có tác dụng | né + phẩm chất² × 2,5 / 4,5 / 7,5, 3 hiệp | thêm (đã làm 29/12) |
 | 13 | Tự Hồi Phục (3817 đến 3819) | không có tác dụng | hồi bên thấp hơn giữa HP và MP, 25 đến 30% lượng đang có, tối thiểu 4 / 7 / 10% tối đa, bạo ×1,5 | thêm (đã làm 29/12) |

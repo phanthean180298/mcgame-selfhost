@@ -281,6 +281,7 @@ func (p *Pet) recalculateStats() {
 	for final, innate := range innateRates {
 		p.Property[final] = int(creatureDataFloat(p.CreatureData, innate))
 	}
+	p.setHiddenRates()
 	p.Property["lastPoint"] = p.AttrPoints
 	if _, ok := p.Property["ee"]; !ok {
 		p.Property["ee"] = "0"

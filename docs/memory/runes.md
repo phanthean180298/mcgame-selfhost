@@ -7,3 +7,4 @@
 - Exchanged and granted runes go to the bag of their own kind. An exchange with no room changes nothing.
 - Rune bags 5132–5207 give the rune in their name, chests 5209/5210 a random purple/orange one (`effect_rune_bags.go`). Choice chests 5211–5214 are not opened yet.
 - `runeExp` is pushed with `onUPP`; refusals with `onSystemMidMsgOrNote`.
+- Checked on 29 Dec 2026: 19 stats, for characters and pets, each in 4 colours and 10 levels. Final damage 62/63, final cut 59/60, critical 13, its refusal 31, debuff 32, its refusal 58, dodge 9 and accuracy 8 are all there; nothing was missing. `deco_rune_list_test.go` keeps it so.

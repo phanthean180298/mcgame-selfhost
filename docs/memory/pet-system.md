@@ -316,3 +316,9 @@ Closed, because the data gives no number or contradicts itself: Truyền Nhân N
 - A book finds its skill by name. 15 books carry another translation of the name and taught nothing; `internal/application/pet/skill_book_names.go` pairs them with their skill ("Thánh Thú Hủy Diệt" 4775 to 4779 teach "Thánh Thú Bảo Hộ").
 - When two skills share a name and a level, the first one of the table counts: "Man Lực" (2242) teaches 4172 (+5% / -5%), not 60903 (+5000).
 - Still refused, and not spent: 803, 874, 881 (BOSS family, the text names no skills), 889 (names two skills that do not exist), 1130 (its skill is an empty row), 2247 to 2249 (test books of the original).
+
+## Hidden pet stats (29 Dec 2026)
+
+- `internal/domain/pet/hidden_rates.go` holds the plain damage cut and the refusals of 26 pets from the table of hidden stats in Phan's reference folder (approved, number 9 of `docs/research/2026-12-29_05_DRIVE_CHUAN_SO_VOI_SOURCE_RESEARCH.md`). They are set before gear and skills, which add to them. The plain cut still stops at 75% and a piercing blow passes it.
+- Read from signs, not said by the table: evolved forms and the variants 1432 (Nấm Điện) and 851 (Momo) keep the values of their pet; "Dogi" is Võ Sĩ Shiba (the name pictures of the folder show a Shiba in armour). Phoenix (鸣鸾) is not in our data.
+- Counter of Đinh Long and Thần Long Viễn Cổ, both forms, is 25 (number 10): seed and migration `20261229155144_dragon_counter.sql`. The client export stays as it is.
