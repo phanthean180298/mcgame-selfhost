@@ -41,12 +41,10 @@ export function needsOf([, , total, money, level, seconds]: StarStep, stars: Sta
     { words: `Thời gian thăng cấp yêu cầu：${clock(seconds)}`, met: true },
   ];
 }
-/** Days stand before the hours, as in the original. */
+/** Days, hours, minutes and seconds, as the original writes them. */
 export function clock(seconds: number): string {
   const left = Math.max(0, Math.ceil(seconds));
-  const two = (value: number): string => String(Math.floor(value)).padStart(2, "0");
-  const day = Math.floor(left / 86_400);
-  return `${day > 0 ? `${day} ngày ` : ""}${two((left % 86_400) / 3600)}:${two((left % 3600) / 60)}:${two(left % 60)}`;
+  return `${Math.floor(left / 86_400)} d ${Math.floor((left % 86_400) / 3600)} h ${Math.floor((left % 3600) / 60)} m ${left % 60} s`;
 }
 /** Minutes as the window for speed writes them. */
 export const daysOf = (minutes: number): string => `${Math.floor(minutes / 1440)} ngày ${Math.floor((minutes % 1440) / 60)} giờ ${minutes % 60} phút`;

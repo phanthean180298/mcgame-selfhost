@@ -53,7 +53,9 @@
 .original > header, #ui > .panel > header { cursor: move; touch-action: none; }
 .original > * { position: absolute; }
 .original > header { inset: 0 0 auto; height: 31px; }
-.original h2 { margin: 0; padding-top: 8px; font-size: 15px; font-weight: 700; line-height: 20px; letter-spacing: 2px; text-align: center; white-space: nowrap; }
+/* A title wider than its window hangs over at both ends, so its words stay in the middle. */
+.original h2 { display: flex; justify-content: center; margin: 0; padding-top: 8px; font-size: 15px; font-weight: 700; line-height: 20px; letter-spacing: 2px; text-align: center; white-space: nowrap; }
+.original h2::before, .original h2::after { flex: none; margin-top: 3px; }
 .original .close { position: absolute; right: 7px; top: 4px; width: 29px; height: 28px; }
 .original .btn { display: grid; place-content: center; min-height: 0; height: 25px; padding: 0 9px; font: 400 12px/1 var(--face); white-space: nowrap; }
 .original .btn.main { font-size: 14px; }

@@ -20,7 +20,7 @@ test("flowers and silver follow the tables of the original", () => {
   expect(qualityOdds(2, 2, 2).chance).toBeCloseTo(0.105);
   expect([flowersFor(1), flowersFor(2)]).toEqual([1, 22]);
   expect(shardsFor(600_001, 0)).toBe(3);
-  expect(clock(90_061)).toBe("1 ngày 01:01:01");
+  expect(clock(90_061)).toBe("1 d 1 h 1 m 1 s");
 });
 test("the map counts marks, opens with the star, and sells fights up to ten", () => {
   const map = withStatus(mapOf({ d: { 1: { 1: 95, 2: 40, 3: 0 } }, s: { smax: 5, snum: 2 } }), { smax: 6 });

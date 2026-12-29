@@ -1,13 +1,8 @@
 .star-page { position: absolute; inset: 0; }
 .star-page[hidden] { display: none; }
 .star-page > * { position: absolute; }
-.star-page, .star-box { color: #fff; font-size: 12px; font-weight: 400; line-height: 16px; }
 .star-page > :not(img, button) { text-shadow: 0 0 3px #06222e, 0 1px 2px #06222e; }
-.star-total { text-align: right; white-space: nowrap; }
-.star-sum, .star-left, .star-gain { color: #0f0; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.star-name { white-space: nowrap; }
-.star-words { color: #fff4b4; line-height: 14px; }
-.star-middle { text-align: center; white-space: nowrap; }
+.star-words { font-size: 12px;  color: #fff4b4; line-height: 14px; }
 .star-tip h4 { margin: 0; color: #fa5b05; }
 .star-tip p { margin: 0; color: #e3f236; }
 .star-tip .adds { color: #0f0; }
@@ -16,29 +11,17 @@
 .star-quality[data-growth="2"] { color: var(--q-blue); }
 .star-quality[data-growth="3"] { color: var(--q-purple); }
 .star-quality[data-growth="4"] { color: var(--q-orange); }
-/* The buttons are as small as in the original, so the words are too. */
-.original .star-page .btn { padding: 0; font-size: 8px; letter-spacing: -0.2px; }
-.original .star-tool .btn { padding: 0; font-size: 12px; }
 .star-dot { width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; }
 .star-dot img { display: block; width: 18px; height: 18px; }
+.star-picture { padding: 0; border: 0; background: none; cursor: pointer; }
+.star-picture img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.star-picture:hover img { filter: brightness(1.3); }
 /* The stars are small, so they are easier to hit than they look. */
 .star-dot::after { content: ""; position: absolute; inset: -12px; border-radius: 50%; }
 .star-dot:hover img { filter: brightness(1.4); }
-.star-dot.ready img, .star-dot.raising img { animation: star-shine 1.4s ease-in-out infinite alternate; }
-.star-dot.raising img { filter: hue-rotate(90deg); }
+.star-dot.ready img { animation: star-shine 1.4s ease-in-out infinite alternate; }
 @keyframes star-shine { to { opacity: 0.55; scale: 1.25; } }
 @media (prefers-reduced-motion: reduce) { .star-dot img { animation: none !important; } }
 .star-tool { position: static; }
 .star-tool > * { position: absolute; }
-.star-tool .tick { color: #1deefb; white-space: nowrap; }
-.star-tool .tick.round::before { width: 12px; height: 12px; border: 1px solid #35a5b8; border-radius: 50%; background: radial-gradient(circle, transparent 3px, #06323a 3.5px); }
-.star-tool .tick.round[aria-pressed="true"]::before { background: radial-gradient(circle, #ffdf71 3px, #06323a 3.5px); }
-.star-guide { line-height: 1.3; white-space: pre-line; }
-/* The number and its two arrows, one above the other. */
-.count-box { display: grid; grid-template: 11px 11px / 61px 18px; width: 79px; height: 22px; }
-.count-box input { grid-area: 1 / 1 / 3 / 2; }
-.count-box button { grid-column: 2; padding: 0; border: 1px solid #35a5b8; border-radius: 3px; background: #0d5566; color: #ffdf71; font: 700 7px/1 var(--face); cursor: pointer; }
-.count-box button:hover { filter: brightness(1.3); }
-.original .count-box input:not([type="checkbox"], [type="radio"]) { width: 61px; height: 22px; padding: 0 4px; color: #fff; font: inherit; appearance: textfield; }
-.count-box input::-webkit-inner-spin-button { display: none; }
 .thing-slot { width: 34px; height: 34px; }
