@@ -555,7 +555,7 @@ Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đ
 ## Link vật phẩm và pet trong chat (29/12/2026)
 
 - Shift + bấm món đồ gửi `[@EQ|số món|tên|màu|0|0]` (đồ thường là `IT`), pet là `PET`, đúng dạng của bản gốc. Máy chủ điền lại tên đầy đủ và màu. Hàng chưa ai sở hữu (cửa hàng) vẫn gửi theo mẫu (`EQT`, `ITT`).
-- Rê chuột lên tên thì hiện hộp của đúng món đó. Đồ của người khác hỏi máy chủ bằng `gdc` (`game/namedInChat.ts`).
+- Bấm vào tên mới hiện hộp của đúng món đó, bấm ra ngoài, X hoặc Esc thì ẩn (`ui/linkBox.ts`). Phan chốt 29/12: rê chuột không hiện gì. Đồ của người khác hỏi máy chủ bằng `gdc` (`game/namedInChat.ts`). Pet của người khác được trả đủ chỉ số sau trang bị, mệnh hồn, lông vũ (`handlers/gamedata/shown_pet.go`).
 - Tên có thể chứa một cặp ngoặc vuông, như "Lôi Lân Ảnh [Tiến Hóa]". Mẫu đọc link ở `chatLinks.ts` và `chatfmt/links.go` phải giống nhau.
 
 ## Costumes on the figure (29 Dec 2026)

@@ -95,6 +95,19 @@ func (s *Service) GetPetDetail(ctx context.Context, charID int64, petID int64) (
 	return s.getPetAndValidate(ctx, charID, petID)
 }
 
+func (s *Service) ViewPet(ctx context.Context, petID int64) (*domainpet.Pet, error) {
+	p, err := s.petRepo.FindByID(ctx, petID)
+	if err != nil {
+		return nil, err
+	}
+	if p == nil {
+		return nil, pkgerrors.ErrNotFound
+	}
+	shown := *p
+	s.enrichPet(ctx, &shown)
+	return &shown, nil
+}
+
 func (s *Service) GetFollowingPet(ctx context.Context, charID int64) (*domainpet.Pet, error) {
 	p, err := s.petRepo.FindFollowingPet(ctx, charID)
 	if err != nil || p == nil {

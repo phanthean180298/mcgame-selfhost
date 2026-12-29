@@ -14,7 +14,8 @@
 .chat-lines [data-room="whisper"] { color: #ff9be0; }
 .chat-lines [data-room="personal"] { color: #5ff0f0; }
 .chat-lines [data-room="event"] { color: #ff6a5a; }
-.chat-link { color: #ffd86b; cursor: help; pointer-events: auto; }
+.chat-link { color: #ffd86b; cursor: pointer; pointer-events: auto; }
+.chat-link:hover { text-decoration: underline; }
 .chat-link[data-quality="common"], .chat-thing { color: #fff; }
 .chat-thing[data-quality="green"], .chat-link[data-quality="green"] { color: var(--q-green); }
 .chat-thing[data-quality="blue"], .chat-link[data-quality="blue"] { color: var(--q-blue); }

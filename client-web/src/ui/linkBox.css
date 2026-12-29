@@ -1,0 +1,6 @@
+/* The box of a name in the chat: the look of the tip, but it can be pressed and has a cross. */
+.link-box { --d: 1px; z-index: 149; pointer-events: auto; background: rgb(1 1 1 / 0.85); }
+.link-box > .close { position: absolute; top: 4px; right: 4px; width: 19px; height: 18px; }
+.link-box:has(.pet-tip) { padding-top: 24px; }
+.link-box .about-item > header { padding-right: 20px; }
+@media (pointer: coarse) { .link-box > .close { width: 36px; height: 36px; } }

@@ -9,8 +9,8 @@ import { achievements } from "./data.ts";
 import { deedTip } from "./deedCard.ts";
 import { make } from "./dom.ts";
 import { face, withFaces } from "./faces.ts";
-import { hint } from "./hover.ts";
 import { QUALITIES, see } from "./itemView.ts";
+import { opensBox } from "./linkBox.ts";
 import { petTip } from "./tips.ts";
 
 type Shown = "all" | Room;
@@ -34,29 +34,29 @@ function tool(className: string, name: string, words: string, act: () => void): 
   return element;
 }
 
-/** The name of a thing in a line. Its explanation shows under the mouse, or after a long press. */
+/** The name of a thing in a line. A press on it opens its box. */
 function linked(link: ChatLink, session: Session): HTMLElement {
   if ("pet" in link) {
     const name = make("span", "chat-link", shownAs(link));
     name.dataset.quality = QUALITIES[link.rank] ?? "common";
-    return hint(name, async () => { const pet = await petNamed(session, link.pet); return pet && petTip(pet); });
+    return opensBox(name, async () => { const pet = await petNamed(session, link.pet); return pet && petTip(pet); });
   }
   if ("thing" in link) {
     const name = make("span", "chat-link", shownAs(link));
     name.dataset.quality = QUALITIES[link.rank] ?? "common";
-    return hint(name, async () => { const thing = await thingNamed(session, link); return thing && (await see(thing)).item.tip?.(); });
+    return opensBox(name, async () => { const thing = await thingNamed(session, link); return thing && (await see(thing)).item.tip?.(); });
   }
   if ("achievement" in link) {
     const name = make("span", "chat-link", shownAs(link));
     const deed = achievements().then((all) => all.find(({ id }) => id === link.achievement));
     deed.then((one) => { name.dataset.quality = QUALITIES[one?.color ?? 0] ?? "common"; }).catch((error: unknown) => console.warn("The colour of an achievement could not be read.", error));
-    return hint(name, async () => { const one = await deed; return one && deedTip(one); });
+    return opensBox(name, async () => { const one = await deed; return one && deedTip(one); });
   }
   const thing = { id: 0, equipment: link.equipment, template: link.template, place: 0, count: 1, color: 0, stars: 0, prefix: 0, bound: false, bonuses: [] };
   const name = make("span", "chat-link", shownAs(link));
   const seen = see(thing);
   seen.then(({ item }) => { name.dataset.quality = item.quality; }).catch((error: unknown) => console.warn("The colour of a thing could not be read.", error));
-  return hint(name, async () => (await seen).item.tip?.());
+  return opensBox(name, async () => (await seen).item.tip?.());
 }
 /** Answers with a way to start a talk with one person. */
 export function showChat(ui: HTMLElement, session: Session, tell: (words: string) => void): (name: string) => void {

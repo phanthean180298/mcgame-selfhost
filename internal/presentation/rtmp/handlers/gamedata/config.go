@@ -37,6 +37,10 @@ func (h *Handler) GetDataConfig(ctx *rtmp.RPCContext, args []interface{}) (inter
 		return nil, err
 	}
 
+	if shown := h.petOfAnother(ctx, tableType, recordID); shown != nil {
+		return shown, nil
+	}
+
 	tableName, ok := models.TableIDToName[tableType]
 	if !ok {
 		if tableType == 39 {
