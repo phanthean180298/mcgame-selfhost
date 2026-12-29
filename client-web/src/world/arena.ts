@@ -23,8 +23,8 @@ const FAST = 1392;
 const WALK = 240;
 const SHIFT = 360;
 const FLEE = 72;
-/** One step aside, a moment there, and back. The original takes one picture for each, which nobody can see. */
-const Dodge = { out: 0.1, wait: 0.16, back: 0.14 } as const;
+/** One step aside, a moment there, and back: one picture each at the 24 a second of the original. */
+const Dodge = { out: 1 / 24, wait: 1 / 24, back: 1 / 24 } as const;
 /** The whole field jumps with a critical hit, one of these for each picture. */
 const SHAKE = [3, -2, 1] as const;
 const SHAKE_STEP = 1 / 24;
