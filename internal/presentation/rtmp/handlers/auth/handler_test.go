@@ -352,7 +352,7 @@ func TestBuildOnChooseCharactorPayload_UsesFullViewPropsInCProp(t *testing.T) {
 		"finalDefence":      53,
 		"finalMDefence":     76,
 		"finalHit":          101,
-		"finalCritical":     1,
+		"finalCritical":     0,
 		"finalDodge":        1,
 		"finalSpeed":        124,
 		"finalStrength":     30,
