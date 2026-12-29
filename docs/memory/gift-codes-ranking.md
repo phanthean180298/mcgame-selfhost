@@ -22,5 +22,6 @@ The real Flash client.
 ## Ranking on the dashboard (2026-12-26)
 
 - `/dashboard/rankings`: the four boards from the database, refresh of the boards in the game (`POST /api/admin/rankings/refresh`), scores cannot be edited.
+- `nineBoss` is a fifth board (highest floor ever beaten in Kiếp nạn Vô Ưu, from `player.character_activity_states`). `getNineBossRankByClient` answers it in the shape of the original; the board across servers stays empty. It used to answer made-up names.
 - Hidden characters (`player.ranking_hidden`, reason required) are left out by `player.ranking_board`. The game picks it up within 10 minutes or at the button.
 - A result is kept by `player.take_ranking_snapshot` (50 places). `player.reward_ranking` makes one mail campaign for each group of places, reference `ranking:<result>:<group>`, once for each result. Hidden and banned characters get nothing. Item codes are checked in the API. Operators, with a reason, like sending mail.

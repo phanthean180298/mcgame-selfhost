@@ -230,7 +230,6 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("getCharDiaryData", h.GetCharDiaryData)
 	dispatcher.Register("getDailyActAward", h.GetDailyActAward)
 	dispatcher.Register("getDailyPanelAwardState", h.GetDailyPanelAwardState)
-	dispatcher.Register("getNineBossRankByClient", h.GetNineBossRankByClient)
 	dispatcher.Register("getGuildWarRank", h.GetGuildWarRank)
 	dispatcher.Register("getStageConsumeAwardList", h.GetStageConsumeAwardList)
 	dispatcher.Register("getConsumeAwardList", h.GetConsumeAwardList)

@@ -11,11 +11,12 @@ import (
 )
 
 const (
+	NineBoss        = "nineBoss"
 	BoardSize       = 50
 	refreshInterval = 10 * time.Minute
 )
 
-var Categories = []string{"exp", "money", "pop", "achPoint"}
+var Categories = []string{"exp", "money", "pop", "achPoint", NineBoss}
 
 type Entry struct {
 	CharacterID int64
