@@ -13,7 +13,7 @@ Two RPC handlers (`SetTitle`, `SetActTitle`) live in `internal/presentation/rtmp
 
 ## What is NOT yet wired
 
-- Setting a title does **not** insert a row into `player.character_buffs`. The buff payload is informational for the equip UI only; the actual stat bonus from a title-bound buff is not applied to the runtime stat cache through this path.
+- Setting a title does **not** insert a row into `player.character_buffs`. Its numbers are added by `internal/application/title/bonuses.go` instead: the worn lasting title (one) counts while it is worn, every timed title (kind 2) that has not ended counts while it is owned, shown or not.
 - Catalog rows still need real `buff_id` values populated. Backfill is out-of-scope here — a separate ticket should pick titles and assign buffs.
 
 ## File pointers
