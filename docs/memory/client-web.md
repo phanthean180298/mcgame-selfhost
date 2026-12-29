@@ -369,7 +369,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 51 | Lò luyện | `MysteryFurnace` | có | thread hoàn thiện game | xong |
 | 26 | Ấn chương | `MedalPanel` | có | thread hover | xong: `medalPanel.ts`, `game/medals.ts`; bảng số từ `node tools/pack/power.mjs` |
 | 72 | H.chương | `ExplorerMedalPanel` | có | thread hoàn thiện game | xong |
-| 39 | Ấn thạch | `StoneSealPanel` | có | thread hover | xong; ảnh cơ thể nằm trong tệp không có ở bản này nên đặt nhân vật đang đứng |
+| 39 | Ấn thạch | `StoneSealPanel` | có | thread hover | xong, giấy da và ảnh cơ thể như gốc. Phan yêu cầu 29/12: ô nhỏ cạnh nút "Gỡ nhanh" (`sealGems.ts`) nhận ngọc kéo từ túi, hoặc bấm để chọn ngọc rồi khảm vào lỗ trống đầu tiên; bấm một lỗ trống thì chọn cho đúng lỗ đó |
 | 64 | Ma tâm | `MonsterHeartPanel` | có | thread hover | xong |
 | 66 | Pha lê | `MagicCrystalPanel` | có | thread hover | xong |
 | 68 | Cầu hồn | `QiLingPanel` | có | thread hover | xong |

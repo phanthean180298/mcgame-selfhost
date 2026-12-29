@@ -18,3 +18,8 @@
 .seal-weak { color: #f00; font-weight: 400; }
 .seal-all { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; align-content: start; overflow-y: auto; color: #0ff; font-size: 12px; line-height: 16px; }
 .seal-pay { background: url("./original/sealpay.webp") 0 0 / 259px 171px no-repeat; }
+.seals .seal-gem-box { background: url("./original/slot.webp") center / 100% 100% no-repeat; }
+.seal-gem-words { text-shadow: var(--outline); }
+.seal-gems { display: grid; grid-template-columns: repeat(5, 34px); gap: 3px; }
+.seals .seal-gems .slot { position: relative; background: url("./original/slot.webp") center / 100% 100% no-repeat; }
+.seal-gems > p { grid-column: 1 / -1; }

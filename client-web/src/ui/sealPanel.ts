@@ -1,4 +1,4 @@
-/** "Ấn Thạch DURRAS" with the parchment of the original (StoneSealPanel): the parts of a body to press at the left, the ten gems of one piece, the stones below them and what both add. Stones are dragged from the bag as in the original; a press on an empty hole lists them. */
+/** "Ấn Thạch DURRAS" with the parchment of the original (StoneSealPanel): the parts of a body to press at the left, the ten gems of one piece, the stones below them and what both add. Stones are dragged from the bag as in the original, or set through the small box of sealGems.ts. */
 import "./sealPanel.css";
 import { dict } from "../game/battle.ts";
 import { numberOf } from "../game/hero.ts";
@@ -15,6 +15,7 @@ import { make } from "./dom.ts";
 import { line, link, press } from "./exact.ts";
 import { sampleOf } from "./exchangePanel.ts";
 import { slot } from "./frame.ts";
+import { SealGems, type GemTaker } from "./sealGems.ts";
 import { hint } from "./hover.ts";
 import { explain, see, type Seen } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
@@ -32,6 +33,7 @@ const [LEFT, TOP, NO_ICON, ICONS_IN_ROW] = [15, 39, 69, 10];
 /** No part of the body is chosen when the window opens. */
 const NONE = 0;
 const FAILED = "Chưa làm được. Hãy thử lại.";
+const FULL = "Các lỗ phong ấn đã mở đều có bảo thạch.";
 interface Stone extends Gem { readonly seen: Seen }
 
 export class SealPanel {
@@ -48,9 +50,11 @@ export class SealPanel {
   private stones: readonly (Stone | undefined)[] = [];
   private readonly body = make("div");
   private readonly words = make("div");
+  private readonly small: SealGems;
   private readonly renew = (): void => { void this.load().catch((error: unknown) => console.warn("The seals could not be drawn.", error)); };
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
+    this.small = new SealGems(() => this.box, tell);
     session.listen("stoneSealOnEquipChange", () => { if (this.box) this.renew(); });
   }
   toggle(): void {
@@ -107,7 +111,7 @@ export class SealPanel {
     const name = at(make("div", "seal-name"), 183, 175, 67, 28);
     name.style.setProperty("--at", String(this.piece - 1));
     this.body.replaceChildren(ring, ...PARTS.map(part), ...(own ? [at(hint(slot(own.item), () => explain(own)), 199, 74, PLACE, PLACE)] : []), ...(this.piece === NONE ? [] : [name]),
-      ...Array.from({ length: HOLES }, (_, index) => this.column(index)).flat(), act("raise", this.word(6), 342, () => this.raise()), act("clear", this.word(21), 462, () => this.clear()),
+      ...Array.from({ length: HOLES }, (_, index) => this.column(index)).flat(), act("raise", this.word(6), 342, () => this.raise()), act("clear", this.word(21), 462, () => this.clear()), ...this.small.draw(this.taker()),
       autoPress([272, 327, 64, 23], this.piece === NONE || this.isBusy || this.seal.level >= TOP_LEVEL, () => ({ session: this.session, tell: this.tell, over: this.body, name: `${this.word(6)}: ${PARTS[this.piece - 1]!}`, rise: { kind: "seal", target: this.piece }, changed: ({ data }) => { if (data) this.seals = sealsOf(data); this.renew(); } })));
     this.drawWords();
   }
@@ -118,7 +122,7 @@ export class SealPanel {
     const state = !gem || !stone ? 0 : isWeak(gem, stone) ? 2 : 1;
     const arrow = (picture: string, top: number): HTMLElement => at(Object.assign(make("img"), { src: `/art/icons/${picture}`, alt: "" }), left, top, 35, 51);
     const upper = gem ? hint(slot(gem.seen.item), () => explain(gem.seen)) : slot(undefined);
-    const lower: HTMLElement = hole === undefined ? make("button", "seal-closed") : stone ? hint(slot(stone.seen.item, () => this.takeOut(index)), () => explain(stone.seen)) : slot(undefined, () => { this.hole = index; this.drawWords(); this.tell("Kéo bảo thạch từ túi đồ vào lỗ này."); });
+    const lower: HTMLElement = hole === undefined ? make("button", "seal-closed") : stone ? hint(slot(stone.seen.item, () => this.takeOut(index)), () => explain(stone.seen)) : slot(undefined, () => { this.hole = index; this.drawWords(); this.small.draw(this.taker(index)); this.small.open(lower); });
     if (hole === undefined) { Object.assign(lower, { type: "button", ariaLabel: `${this.word(7)} ${index + 1}` }); hint(lower, this.word(4)); lower.addEventListener("click", () => this.openHole(index)); }
     this.draggable(lower, index, stone !== undefined);
     const words = both ? `${props[both[0]] ?? ""} +${number.format(both[1])}` : "";
@@ -137,9 +141,26 @@ export class SealPanel {
       const other = from - HOLE_PLACE;
       if (other === index || this.seal.holes[index] === undefined) return;
       if (other >= 0) return this.run("stoneSealSwapStone", this.piece, other + 1, index + 1);
-      const thing = this.stonesInBag().find(({ place }) => place === from);
-      if (thing) this.put(thing, index); else this.tell("Lỗ phong ấn chỉ nhận bảo thạch.");
+      this.putFrom(from, index);
     });
+  }
+  private putFrom(from: number, hole: number): void {
+    const thing = this.stonesInBag().find(({ place }) => place === from);
+    if (thing) this.put(thing, hole); else this.tell("Lỗ phong ấn chỉ nhận bảo thạch.");
+  }
+  /** What the small box fills: the hole that was pressed when it is free, else the first free one. */
+  private taker(chosen = -1): GemTaker {
+    const free = freeIn(this.seal, chosen);
+    const hole = this.piece === NONE ? "Hãy chọn trang bị ở hình bên trái trước." : free >= 0 ? free : openIn(this.seal) === 0 ? this.word(5) : FULL;
+    return {
+      hole, gems: () => this.stonesInBag(), put: (gem) => this.put(gem, free),
+      takeDrop: (from) => { if (typeof hole === "string") this.tell(hole); else if (from < HOLE_PLACE) this.putFrom(from, free); },
+      adds: async (gem) => {
+        const [above, stone] = [this.gems[free], await this.stone(gem.template)];
+        const both = togetherOf(this.data!, above, stone, this.seal.level);
+        return both ? `${this.word(26)} ${this.data!.props[both[0]] ?? ""} +${number.format(both[1])}` : isWeak(above, stone) ? "Cùng loại với ngọc phía trên: ngọc này không cộng thuộc tính." : `${this.word(26)} ${this.word(27)}`;
+      },
+    };
   }
   private stonesInBag(): readonly Owned[] { return bagOf(this.session.things, (thing) => isGem(thing, this.craft!)); }
   private drawWords(): void {
@@ -170,7 +191,7 @@ export class SealPanel {
   }
   private put(thing: Owned, hole: number): void {
     const free = freeIn(this.seal, hole);
-    if (free < 0) return this.tell(openIn(this.seal) === 0 ? this.word(5) : "Các lỗ phong ấn đã mở đều có bảo thạch.");
+    if (free < 0) return this.tell(openIn(this.seal) === 0 ? this.word(5) : FULL);
     this.run("stoneSealSetStone", this.piece, free + 1, thing.id, false);
   }
   private takeOut(index: number): void { askBox(this.ui, NAME, `Gỡ ${this.stones[index]?.seen.item.name ?? "bảo thạch"} khỏi lỗ phong ấn ${index + 1}?`, () => this.run("stoneSealRemoveStone", this.piece, index + 1)); }
