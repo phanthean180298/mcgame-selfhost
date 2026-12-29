@@ -357,6 +357,9 @@ func (a *BattleAction) ToDTO() map[string]interface{} {
 }
 
 func (a *BattleAction) GetActionDelay() int {
+	if a.BehaviorID == behaviorEscaped {
+		return escapedFadeMs
+	}
 	switch a.ActionType {
 	case ActionTypeMoveToTarget:
 		return 200

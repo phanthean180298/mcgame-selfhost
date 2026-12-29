@@ -217,45 +217,6 @@ func (tp *TurnProcessor) executeDefend(actor *Participant) []*BattleAction {
 	}
 }
 
-func (tp *TurnProcessor) executeEscape(actor *Participant, queuedLeave bool) []*BattleAction {
-	actions := []*BattleAction{
-		{
-			Round:          tp.battle.CurrentRound,
-			ActorID:        actor.ID,
-			ActorPosition:  actor.Position,
-			TargetID:       actor.ID,
-			TargetPosition: actor.Position,
-			ActionType:     ActionTypeFlee,
-		},
-	}
-
-	tp.logger.Debug("Actor fled",
-		zap.String("actor_id", actor.ID),
-		zap.Bool("queued_leave", queuedLeave))
-
-	if queuedLeave {
-		actions = append(actions, &BattleAction{
-			Round:          tp.battle.CurrentRound,
-			ActorID:        actor.ID,
-			ActorPosition:  actor.Position,
-			TargetID:       actor.ID,
-			TargetPosition: actor.Position,
-			ActionType:     ActionTypeIdle,
-			BehaviorID:     10170,
-		})
-	}
-
-	if actor.Side == SidePlayer && !queuedLeave {
-		tp.battle.SetPlayerFled()
-		return actions
-	}
-
-	actor.CurrentHP = 0
-	actor.IsAlive = false
-
-	return actions
-}
-
 func (tp *TurnProcessor) executeTimeout(actor *Participant) []*BattleAction {
 	return []*BattleAction{
 		{

@@ -257,7 +257,7 @@ func (tp *TurnProcessor) ProcessRound() *RoundResult {
 			continue
 		}
 
-		turnResult := tp.statusManager.ProcessTurnStart(currentActor.ID, currentActor)
+		turnResult := tp.beginTurn(currentActor)
 		tp.accuracyModifiers[currentActor.ID] = turnResult.AccuracyModifier
 
 		if statusActions := tp.statusActions(currentActor, turnResult); len(statusActions) > 0 {
@@ -409,7 +409,7 @@ func (tp *TurnProcessor) ProcessNextActor() *RoundResult {
 			zap.String("name", currentActor.Name),
 			zap.Int("side", int(currentActor.Side)))
 
-		turnResult := tp.statusManager.ProcessTurnStart(currentActor.ID, currentActor)
+		turnResult := tp.beginTurn(currentActor)
 		tp.accuracyModifiers[currentActor.ID] = turnResult.AccuracyModifier
 
 		if statusActions := tp.statusActions(currentActor, turnResult); len(statusActions) > 0 {
@@ -514,6 +514,9 @@ func (tp *TurnProcessor) getOrderedActors() []*Participant {
 	}
 
 	sort.Slice(actors, func(i, j int) bool {
+		if first, second := tp.flees(actors[i].ID), tp.flees(actors[j].ID); first != second {
+			return first
+		}
 		si := float64(actors[i].timedView().Speed) * tp.statusManager.GetSpeedModifier(actors[i].ID)
 		sj := float64(actors[j].timedView().Speed) * tp.statusManager.GetSpeedModifier(actors[j].ID)
 		return si > sj
