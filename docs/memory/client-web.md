@@ -451,6 +451,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 - z-index: cửa sổ từ 10, câu hỏi và thông báo từ 102, ô thông tin 150.
 - Bản đồ thế giới: bấm địa danh là dịch chuyển ngay; chỉ hỏi khi không có phù và phải trả tiền (`fareFor().asks`). Trưởng nhóm có ô "Đưa cả nhóm đi".
 - Tin cho cả máy chủ đi qua `onSystemMidMsg`, client-web hiện ở giữa phía trên (`place.news`). Thông báo riêng vẫn là `onSystemSay`.
+- Kênh chat của từng thông báo theo `CallBack.as` gốc (`NOTES` trong `game/chat.ts`, 29/12): `onSystemSay` là [Hệ thống], `onBlueMsg` là [Thông báo], `onRedMsg` và `onSystemMidMsg` là [Sự kiện]. `onMidNote` và `a` chỉ hiện trên màn hình, không ghi vào chat. `onAddItem` là [Thông báo] "Nhận: tên món", tên mang màu phẩm chất.
 - Biểu cảm: 23 hình của bản gốc trong `art/faces.webp` (ngoài git, làm nét bằng `~/Documents/mcgame-art/khung-goc/lam-bieu-cam.mjs`), bấm là gửi ngay, hiện trong khung chat và trên đầu 3 giây.
 
 ## Trận đấu (25/12, 21:35)

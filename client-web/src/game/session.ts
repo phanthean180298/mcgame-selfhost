@@ -17,7 +17,7 @@ import { decorationsOf, gearChange, gearOf, type Gear, type GearChange, type Sho
 import { AURA_CHANGES, type Auras } from "./auras.ts";
 import { FIGHTS_WHILE_STILL, FINDINGS } from "./special.ts";
 import { reportOf, type Report } from "./starMap.ts";
-import { faceIn, keep, ROOMS, saidOf, whisperIn, whisperOf, type Line as Said, type OpenRoom } from "./chat.ts";
+import { faceIn, gotOf, keep, NOTES, ROOMS, saidOf, whisperIn, whisperOf, wordsIn, type Line as Said, type OpenRoom } from "./chat.ts";
 import { isOn } from "./options.ts";
 import { settingsFor, type Quick } from "./quick.ts";
 import { idOf, isFighting, PET_CHANGES, petsOf, type Pets } from "./pets.ts";
@@ -35,7 +35,6 @@ const PET_PLACES = 15;
 const OUR_SIDE = 0;
 /** News for everybody, such as an event that starts. */
 const NEWS = "onSystemMidMsg";
-const NOTICES = ["onSystemSay", "onBlueMsg", "a", "onMidNote", "onSystemMidMsgOrNote", "onRedMsg", "onYellowMsg"];
 /** Quest and pet page are 8 and 9 of kind 1, as in the original. All pages of the bag itself are of kind 3. */
 const [OWN_KIND, BAG_KIND, OWN_FIRST] = [1, 3, 8];
 /** Who a thing is used on. */
@@ -293,12 +292,12 @@ export class Session {
     line.on("npcFuncInit", (value) => talks.open(talkOf(value!)));
     line.on("onList", (...parts) => talks.menu(menuOf(parts)));
     line.on("onNpcMsg", (id, words) => talks.say(Number(id), plain(words)));
-    for (const call of NOTICES) line.on(call, (words) => { this.notes += 1; talks.tell(plain(words)); this.hear({ room: "system", who: "", words: plain(words) }); });
+    for (const [call, room] of Object.entries(NOTES)) line.on(call, (words) => { this.notes += 1; talks.tell(plain(words)); if (room) this.hear({ room, who: "", words: plain(words) }); });
     for (const [call, find] of Object.entries(FINDINGS)) line.on(call, (value) => {
       const words = find(value);
       if (words === undefined) return;
       talks.tell(words);
-      this.hear({ room: "system", who: "", words });
+      this.hear({ room: "personal", who: "", words });
     });
     line.on(NEWS, (words) => { this.onNews(plain(words)); this.hear({ room: "event", who: "", words: plain(words) }); });
     line.on("onSay", (value) => { const line = saidOf(value!); this.hear(line); const code = faceIn(line.words); if (code) this.onFace(String(dict(value).id ?? ""), code); });
@@ -308,7 +307,7 @@ export class Session {
       for (const draw of this.aurasChanged) draw();
     });
     line.on("itemMultitoSel", (all, bag) => this.onChoices(choicesOf(dict(all), Number(bag))));
-    line.on("onAddItem", (value) => { const { n, q } = dict(value); if (!n) return; const words = `Nhận ${plain(n)}${Number(q) > 1 ? ` x${String(q)}` : ""}`; talks.tell(words); this.hear({ room: "event", who: "", words }); });
+    line.on("onAddItem", (value) => { const got = gotOf(value); if (!got) return; talks.tell(wordsIn(got)); this.hear(got); });
     for (const [call, name] of WINDOWS) line.on(call, () => talks.missing(name));
     line.on("onCreateBoss", (all) => events.bosses(Object.entries(dict(all)).map(([id, value]) => someone(value, `boss${id}`))));
     line.on("onBattleStart", (value) => fights.start(openingOf(value!)));

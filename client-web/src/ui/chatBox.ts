@@ -7,7 +7,7 @@ import { attempt } from "./ask.ts";
 import { make } from "./dom.ts";
 import { face, withFaces } from "./faces.ts";
 import { hint } from "./hover.ts";
-import { see } from "./itemView.ts";
+import { QUALITIES, see } from "./itemView.ts";
 
 type Shown = "all" | Room;
 const TABS: readonly (readonly [shown: Shown, name: string])[] = [["all", "Toàn Bộ"], ["world", "Thế Giới"], ["local", "Hiện tại"], ["guild", "Bang Hội"], ["team", "Nhóm"], ["whisper", "Mật Ngữ"], ["personal", "Chỉ Thị"], ["system", "Hệ thống"], ["event", "Sự việc"]];
@@ -50,9 +50,14 @@ export function showChat(ui: HTMLElement, session: Session, tell: (words: string
   const draw = (): void => {
     const atEnd = lines.scrollHeight - lines.scrollTop - lines.clientHeight < NEAR_END;
     const from = cleared ? session.said.indexOf(cleared) + 1 : 0;
-    lines.replaceChildren(...session.said.slice(from).filter((line) => shown === "all" || line.room === shown).map(({ room: channel, who, words }) => {
+    lines.replaceChildren(...session.said.slice(from).filter((line) => shown === "all" || line.room === shown).map(({ room: channel, who, words, thing }) => {
       const line = make("p", "", make("b", "", `[${SIGNS[channel] ?? NAMES.get(channel)}] `), ...(who ? [make("strong", "", `${who}: `)] : []), ...partsOf(words).flatMap((part) => (typeof part === "string" ? withFaces(part) : [linked(part)])));
       line.dataset.room = channel;
+      if (thing) {
+        const name = make("span", "chat-thing", thing.name);
+        name.dataset.quality = QUALITIES[thing.color] ?? "common";
+        line.append(name, ...(thing.count > 1 ? [` x${thing.count}`] : []));
+      }
       return line;
     }));
     if (!locked && atEnd) lines.scrollTop = lines.scrollHeight;
