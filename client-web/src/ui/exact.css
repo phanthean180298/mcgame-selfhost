@@ -59,3 +59,6 @@
 /* The pink frame of the original around the chosen place of a list. */
 .original.framed .slot[aria-pressed="true"] { z-index: 1; overflow: visible; outline: 0; }
 .framed .slot[aria-pressed="true"]::after { content: ""; position: absolute; left: -4px; top: -4px; width: 44px; height: 44px; background: url("/art/icons/ui/UI_GLOBAL_000213.png") center / 100% 100% no-repeat; pointer-events: none; }
+.add-button { padding: 0; border: 0; background: url("./original/add.webp") center / 100% 100% no-repeat; cursor: pointer; }
+.add-button:hover { background-image: url("./original/addover.webp"); }
+.add-button:active { background-image: url("./original/adddown.webp"); }

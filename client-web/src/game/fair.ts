@@ -38,7 +38,7 @@ const [HIDES_ONE, HIDES_TWO] = [2000, 2500];
 /** The scale hides the last figures when the weight comes near the goal, unless one pays to look. */
 export function weightWords({ weight, isSeen, isOpen }: Stones): string {
   const hidden = isSeen || !isOpen || weight < HIDES_ONE ? 0 : weight < HIDES_TWO ? 1 : 2;
-  const words = String(weight).padStart(4, "0");
+  const words = isSeen || !isOpen ? String(weight) : String(weight).padStart(4, "0");
   return words.slice(0, words.length - hidden) + "*".repeat(hidden);
 }
 

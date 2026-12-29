@@ -1,10 +1,10 @@
 /** What the four games of the festival share: the plays of the day, buying more, the end of a game and its prize. */
 import { GAMES, playsOf, type GameKey, type Named, type Plays, type Rule, type SmallGamesData } from "../game/smallGames.ts";
 import type { Session } from "../game/session.ts";
-import { askBox, attempt } from "./ask.ts";
+import { askBox, attempt, showBox } from "./ask.ts";
 import { smallGamesData } from "./data.ts";
 import { make } from "./dom.ts";
-import { press, type Spot } from "./exact.ts";
+import { line, press, type Look, type Spot } from "./exact.ts";
 import { slot } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, showWindow, type Size } from "./original.ts";
@@ -28,6 +28,7 @@ export abstract class SmallGame {
   /** Clears what the last game left. */
   protected abstract clear(): void;
   protected resume(): void { /* Only a race goes on where it was left. */ }
+  protected ended(_hasWon: boolean): void { /* What a game leaves to be seen after its end. */ }
 
   toggle(): void {
     if (this.box) return this.close();
@@ -54,7 +55,8 @@ export abstract class SmallGame {
     this.timers.add(timer);
   }
 
-  protected goButton(spot: Spot): HTMLElement {
+  protected stat(words: string, spot: Spot, align: Look["align"] = "left"): HTMLElement { return line(words, spot, { size: 14, align: align! }); }
+  protected goButton(spot: Spot): HTMLButtonElement {
     const button = press("GO", spot, "plain", () => {
       if (this.plays.played >= this.plays.total) return this.tell(NO_PLAYS);
       this.clear();
@@ -65,7 +67,7 @@ export abstract class SmallGame {
     button.disabled = this.isPlaying || this.isBusy || this.plays.hasPrize;
     return button;
   }
-  protected prizeButton(spot: Spot): HTMLElement {
+  protected prizeButton(spot: Spot): HTMLButtonElement {
     const button = press("Nhận thưởng", spot, "plain", () => this.change("getSmallGameAward", "Chưa nhận được thưởng.", () => this.clear()));
     button.disabled = !this.plays.hasPrize || this.isBusy;
     return button;
@@ -73,14 +75,14 @@ export abstract class SmallGame {
   protected moreButton(spot: Spot): HTMLElement {
     const { name, most, gold } = this.rule;
     return hint(press("Số dư", spot, "plain", () => {
-      if (this.plays.total >= most) return this.tell("Số lần đã vượt giới hạn!");
+      if (this.plays.total >= most) return showBox(this.ui, name, "Số lần đã vượt giới hạn!");
       askBox(this.ui, name, `Xác nhận hao phí ${gold} vàng để tăng số lần?`, () => this.change("addSmallGameTime", "Chưa thêm được lượt.", () => undefined));
     }), `Thêm lượt chơi: ${gold} vàng một lần, tối đa ${most} lượt mỗi ngày`);
   }
   /** Tells the server how the game ended. */
   protected finish(hasWon: boolean): void {
     this.isPlaying = false;
-    this.change("saveSmallGame", "Chưa lưu được kết quả.", () => this.tell(hasWon ? WON : LOST), hasWon);
+    this.change("saveSmallGame", "Chưa lưu được kết quả.", () => { this.ended(hasWon); this.tell(hasWon ? WON : LOST); }, hasWon);
   }
   private change(call: string, failed: string, done: () => void, hasWon?: boolean): void {
     if (this.isBusy) return;
@@ -90,9 +92,11 @@ export abstract class SmallGame {
       .then(() => attempt(this.session, this.tell, this.read(), "Chưa đọc được số lượt."))
       .finally(() => { this.isBusy = false; if (this.box) this.draw(); });
   }
-  protected place(one: Named | undefined, name: string, spot: readonly [left: number, top: number], done?: () => void, count = 1): HTMLButtonElement {
+  /** A place of 34 dots. A shut one is pale. */
+  protected place(one: Named | undefined, name: string, spot: readonly [left: number, top: number], done?: () => void, { count = 1, isShut = false }: { readonly count?: number; readonly isShut?: boolean } = {}): HTMLButtonElement {
     const button = slot(one && { name: one.name, picture: `/art/icons/${one.picture}`, quality: "common", count }, done);
     if (!one) button.ariaLabel = name;
+    button.classList.toggle("small-game-shut", isShut && !one);
     return at(button, ...spot, 34, 34) as HTMLButtonElement;
   }
 }

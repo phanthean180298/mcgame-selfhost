@@ -6,7 +6,7 @@ const PIECE = /"((?:[^"\\]|\\.)*)"/g;
 export function rulesAt(source: string, name: string, at: number): string {
   const found = [...source.matchAll(new RegExp(`\\b${name}\\[${at}\\] = (.*);`, "g"))].at(-1)?.[1];
   if (!found) throw new Error(`${name}[${at}] is not in Language.as`);
-  return keepColours([...found.matchAll(PIECE)].map(([, piece]) => piece).join("")).replace(/<[^>]*>/g, "").replace(/\\n|\\r/g, "\n").replace(/\\(.)/g, "$1").trim();
+  return keepColours([...found.matchAll(PIECE)].map(([, piece]) => piece).join("").replace(/<b>([^<{}]*)<\/b>/g, "{b|$1}")).replace(/<[^>]*>/g, "").replace(/\\n|\\r/g, "\n").replace(/\\(.)/g, "$1").trim();
 }
 export function packGameRules(save: Save): void {
   const source = language();

@@ -7,7 +7,7 @@ export interface Rule { readonly key: GameKey; readonly name: string; readonly m
 export const GAMES: readonly Rule[] = [{ key: "hideAndSeek", name: "Thẻ Bài Kỳ Diệu", most: 8, gold: 5 }, { key: "TwoSame", name: "Ma Trận Bắt Thú", most: 8, gold: 5 }, { key: "magicPower", name: "Năng Lượng Bảo Thạch", most: 8, gold: 7 }, { key: "speed", name: "Cuộc Đua Kịch Tính", most: 3, gold: 10 }];
 
 export interface Named { readonly name: string; readonly picture: string }
-export interface SmallGamesData { readonly cards: readonly string[]; readonly rules: readonly string[]; readonly chest: string; readonly foe: string; readonly faces: readonly string[]; readonly pets: readonly Named[]; readonly stones: readonly Named[]; readonly cutter: Named; readonly squares: Readonly<Record<Square | "start" | "end", Named>> }
+export interface SmallGamesData { readonly cards: readonly string[]; readonly rules: readonly string[]; readonly chest: string; readonly foe: string; readonly pets: readonly Named[]; readonly stones: readonly Named[]; readonly cutter: Named; readonly squares: Readonly<Record<Square | "start" | "end", Named>> }
 
 export interface Plays { readonly played: number; readonly total: number; readonly wins: number; readonly losses: number; readonly hasPrize: boolean; /** Where a race that was left stands. */ readonly race?: { readonly mine: number; readonly theirs: number } }
 export function playsOf(answer: Value, game: GameKey): Plays {

@@ -6,7 +6,7 @@ import type { Session } from "../game/session.ts";
 import { askBox, attempt } from "./ask.ts";
 import { number, realmData } from "./data.ts";
 import { make } from "./dom.ts";
-import { line } from "./exact.ts";
+import { adder, line } from "./exact.ts";
 import { sampleOf } from "./exchangePanel.ts";
 import { Figure, FOOT } from "./figure.ts";
 import { hint } from "./hover.ts";
@@ -145,7 +145,7 @@ export class RealmPanel {
       element.addEventListener("click", done);
       return element;
     };
-    const count = (words: string, left: number, wide: number, die: number): readonly HTMLElement[] => [line(words, [left, 126, 73, 18], GOLD), line(String(die === PLAIN ? walk.plain : walk.lucky), [left + wide, 126, 40, 18], GOLD), at(button("add-button", `Mua ${words.replace("：", "")}`, () => this.buyMany(die)), left + 105, 126, 18, 18)];
+    const count = (words: string, left: number, wide: number, die: number): readonly HTMLElement[] => [line(words, [left, 126, 73, 18], GOLD), line(String(die === PLAIN ? walk.plain : walk.lucky), [left + wide, 126, 40, 18], GOLD), adder(`Mua ${words.replace("：", "")}`, left + 105, 126, () => this.buyMany(die))];
     const dice = make("div", "realm-dice",
       at(button("realm-die plain", "Đổ xí ngầu", () => this.go(PLAIN), this.isOver), 10, 10, 123, 108), at(button("realm-die lucky", "Xí ngầu may mắn", () => this.go(LUCKY), this.isOver), 183, 10, 123, 108), at(button("realm-die auto", "Tự động tầm bảo", () => this.walkAlone(), this.isOver), 356, 10, 123, 108),
       ...count("Xí Ngầu：", 10, 65, PLAIN), ...count("XN May Mắn：", 183, 73, LUCKY));

@@ -83,6 +83,13 @@ export function link(words: string, [left, top, width, height]: Spot, done: () =
 /** The two flourishes of the original at both ends of a heading (StandardTitle). */
 export const flourish = ([left, top, width, height]: Spot): HTMLElement => at(make("i", "flourish"), left, top, width, height);
 export const rule = (left: number, top: number, width: number): HTMLElement => at(make("hr", "rule"), left, top, width, 2);
+/** The small golden cross that adds one more. */
+export function adder(name: string, left: number, top: number, done: () => void): HTMLButtonElement {
+  const element = at(make("button", "add-button"), left, top, 18, 18);
+  Object.assign(element, { type: "button", ariaLabel: name });
+  element.addEventListener("click", done);
+  return element;
+}
 /** The large golden arrow that turns to the one before or after. */
 export function turner(side: "left" | "right", name: string, [left, top, width, height]: Spot, done: () => void): HTMLButtonElement {
   const element = at(make("button", `turner ${side}`), left, top, width, height);

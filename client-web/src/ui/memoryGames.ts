@@ -3,7 +3,7 @@ import { CARDS, LOOK_TIME, PAIRS, PAIRS_TO_WIN, picked, SHOWN, shuffled, type Na
 import type { Session } from "../game/session.ts";
 import { portraitOf } from "../world/look.ts";
 import { make } from "./dom.ts";
-import { line, lines, press } from "./exact.ts";
+import { press } from "./exact.ts";
 import { at } from "./original.ts";
 import { SmallGame } from "./smallGame.ts";
 
@@ -17,8 +17,10 @@ export class CardGame extends SmallGame {
   private asked: readonly Named[] = [];
   private laid: readonly (Named | undefined)[] = [];
   private isShown = false;
+  /** A lost game stands until a new round is opened. */
+  private isLost = false;
   constructor(session: Session, ui: HTMLElement, tell: (words: string) => void) { super("hideAndSeek", { width: 470, height: 350 }, session, ui, tell); }
-  protected clear(): void { [this.cards, this.asked, this.laid, this.isShown] = [picked(this.data.pets, CARDS), [], Array.from({ length: SHOWN }, () => undefined), false]; }
+  protected clear(): void { [this.cards, this.asked, this.laid, this.isShown, this.isLost] = [picked(this.data.pets, CARDS), [], Array.from({ length: SHOWN }, () => undefined), false, false]; }
   protected begin(): void {
     [this.asked, this.isShown] = [picked(this.cards, SHOWN), true];
     this.later(LOOK_TIME, () => { this.isShown = false; this.draw(); });
@@ -35,16 +37,23 @@ export class CardGame extends SmallGame {
     this.finish(this.asked.every((card, index) => card === this.laid[index]));
     this.draw();
   }
+  protected override ended(hasWon: boolean): void { this.isLost = !hasWon; }
+  private buttons(): readonly HTMLElement[] {
+    const go = this.goButton([81, 311, 80, 23]);
+    if (!this.isLost) return [go, this.prizeButton([339, 265, 80, 23])];
+    go.disabled = true;
+    return [go, press("Mở vòng mới", [339, 265, 80, 23], "plain", () => { this.clear(); this.draw(); })];
+  }
   protected inside(): readonly HTMLElement[] {
     const { played, total, wins, losses } = this.plays;
     const sure = press("Xác định", [169, 311, 80, 23], "plain", () => this.check());
     sure.disabled = !this.isPlaying || this.isShown;
-    return [at(make("div", "well"), 10, 40, 280, 110), at(make("div", "well"), 21, 160, 260, 135), at(make("div", "well"), 299, 39, 160, 256),
-      ...Array.from({ length: SHOWN }, (_, index) => this.place(this.isShown ? this.asked[index] : undefined, `Thẻ cần nhớ ${index + 1}`, [27 + index * STEP, 50])),
+    return [at(make("div", "well"), 21, 160, 260, 135), at(make("div", "well"), 314, 54, 130, 50), at(make("div", "well"), 314, 189, 130, 68),
+      ...Array.from({ length: SHOWN }, (_, index) => this.place(this.isShown ? this.asked[index] : undefined, `Thẻ cần nhớ ${index + 1}`, [27 + index * STEP, 50], undefined, { isShut: true })),
       ...this.laid.map((card, index) => this.place(card, `Ô trả lời ${index + 1}`, [27 + index * STEP, 100], () => this.take(index))),
       ...this.cards.map((card, index) => this.place(card, "", [28 + (index % SHOWN) * STEP, 170 + Math.floor(index / SHOWN) * 40], () => this.lay(card))),
-      line(`Số lần: ${played}/${total}`, [314, 69, 130, 20], { align: "center" }), this.moreButton([339, 128, 80, 23]), line(`Đúng: ${wins}`, [314, 204, 130, 20], { align: "center" }), line(`Sai: ${losses}`, [314, 225, 130, 20], { align: "center" }),
-      this.prizeButton([336, 265, 86, 23]), this.goButton([81, 311, 80, 23]), sure];
+      this.stat(`Số lần:${played}/${total}`, [329, 69, 100, 20]), this.moreButton([339, 128, 80, 23]), this.stat(`Đúng:${wins}`, [329, 204, 100, 20]), this.stat(`Sai:${losses}`, [329, 225, 100, 20]),
+      ...this.buttons(), sure];
   }
 }
 
@@ -70,14 +79,16 @@ export class PairGame extends SmallGame {
     this.found = new Set([...this.found, one, two]);
     this.won = this.isMine ? { ...this.won, mine: this.won.mine + 1 } : { ...this.won, theirs: this.won.theirs + 1 };
     if (Math.max(this.won.mine, this.won.theirs) >= PAIRS_TO_WIN) return this.finish(this.isMine);
-    this.later(BACK_TIME / 2, () => this.next());
+    this.next();
   }
+  protected override ended(hasWon: boolean): void { if (!hasWon) [this.cards, this.turned, this.found] = [[], [], new Set()]; }
   private next(): void {
     [this.turned, this.isMine, this.saying] = [[], !this.isMine, ""];
     if (!this.isMine) {
       this.saying = picked(SAYINGS, 1)[0]!;
       const left = this.cards.map((_, index) => index).filter((index) => !this.found.has(index));
-      this.later(BACK_TIME / 2, () => { this.turned = picked(left, 2); this.compare(); this.draw(); });
+      this.turned = picked(left, 2);
+      this.compare();
     }
     this.draw();
   }
@@ -85,13 +96,12 @@ export class PairGame extends SmallGame {
     const { played, total, wins, losses } = this.plays;
     const face = (source: string): HTMLImageElement => Object.assign(make("img"), { src: source, alt: "" });
     const cards = Array.from({ length: PAIRS * 2 }, (_, index) => {
-      const place = this.place(this.found.has(index) || this.turned.includes(index) ? this.cards[index] : undefined, `Lá bài ${index + 1}`, [164 + (index % PAIR_ROW) * STEP, 83 + Math.floor(index / PAIR_ROW) * 40], () => { if (this.isMine) this.turn(index); });
-      place.classList.toggle("small-game-back", this.cards.length > 0 && !this.found.has(index) && !this.turned.includes(index));
+      const place = this.place(this.found.has(index) || this.turned.includes(index) ? this.cards[index] : undefined, `Lá bài ${index + 1}`, [164 + (index % PAIR_ROW) * STEP, 83 + Math.floor(index / PAIR_ROW) * 40], () => { if (this.isMine) this.turn(index); }, { isShut: this.cards.length === 0 });
       return place;
     });
-    return [at(make("div", "well"), 5, 40, 130, 170), at(face(portraitOf(String(this.session.self.iconCode ?? "")) ?? ""), 45, 50, 49, 47), ...[`Thành công: ${this.won.mine}/${PAIRS}`, `Số lần: ${played}/${total}`, `Đúng: ${wins}`, `Sai: ${losses}`].map((words, index) => line(words, [10, 105 + index * 25, 120, 20], { align: "center" })), this.moreButton([30, 220, 80, 23]),
-      at(make("div", "well"), 155, 73, 180, 176), ...cards, line(!this.isPlaying ? "" : this.isMine ? "Đến lượt bạn" : "Đến lượt Bối Tư", [155, 47, 180, 20], { align: "center", color: "#ffd700" }),
-      at(make("div", "well"), 360, 150, 130, 150), lines(this.saying, [370, 158, 112, 50]), line(`Thành công: ${this.won.theirs}/${PAIRS}`, [365, 215, 120, 20], { align: "center" }), at(face(`/art/icons/${this.data.foe}`), 442, 252, 38, 38),
-      this.goButton([160, 280, 80, 23]), this.prizeButton([255, 280, 86, 23])];
+    return [at(make("div", "well"), 5, 40, 130, 170), at(face(portraitOf(String(this.session.self.iconCode ?? "")) ?? ""), 15, 50, 49, 47), ...[`Thành công:${this.won.mine}/${PAIRS}`, `Số lần:${played}/${total}`, `Đúng:${wins}`, `Sai:${losses}`].map((words, index) => this.stat(words, [5, 105 + index * 25, 130, 20], "center")), this.moreButton([30, 220, 80, 23]),
+      at(make("div", "well"), 155, 73, 180, 176), ...cards,
+      at(make("div", "well"), 360, 150, 130, 150), at(make("div", "small-game-saying", this.saying), 375, 160, 100, 47), this.stat(`Thành công:${this.won.theirs}/${PAIRS}`, [360, 215, 130, 20], "center"), at(face(`/art/icons/${this.data.foe}`), 442, 252, 38, 38),
+      this.goButton([160, 280, 80, 23]), this.prizeButton([260, 280, 80, 23])];
   }
 }

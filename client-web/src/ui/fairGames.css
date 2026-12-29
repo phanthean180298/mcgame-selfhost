@@ -1,6 +1,7 @@
 .fair-game img { user-select: none; }
-.fair-rules { margin: 0; overflow-y: auto; font-size: 12px; line-height: 1.4; white-space: pre-wrap; }
-.fair-game hr { margin: 0; border: 0; background: rgb(255 255 255 / .35); }
+/* The picture of the original without its Chinese words. */
+.fair-gems { background: url("./original/gemsground.webp") 0 0 / 100% 100%; }
+.fair-game .gem-board { background: none; }
 .fair-card, .fair-tile, .fair-stone, .fair-soil, .fair-pipe, .fair-cell, .fair-arrow, .fair-command { padding: 0; border: 0; background: none; cursor: pointer; }
 .fair-card, .fair-tile, .fair-stone, .fair-arrow, .fair-command, .fair-pipe { display: block; }
 .fair-card img, .fair-tile img, .fair-stone img, .fair-arrow img { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -33,11 +34,12 @@
 .fair-horse, .fair-speed { transition: transform linear; }
 .fair-horse.leaping { animation: fair-leap ease-in-out; }
 @keyframes fair-leap { 50% { translate: 0 -34px; } }
-.fair-speed { background: url("/art/fair/pop.svg") 0 0 / 100% 100%; color: #5a3410; font-weight: 400; line-height: 28px; text-align: center; }
+.fair-speed { background: url("/art/fair/pop.svg") 0 0 / 100% 100%; color: #00f; font-size: 22px; font-weight: 400; line-height: 29px; text-align: center; }
 .fair-sign { opacity: 0; transition: opacity .15s; }
 .fair-sign.shown { opacity: 1; }
 .fair-command img { width: 100%; height: 100%; }
 .fair-command:hover { filter: brightness(1.2); }
-.fair-result { display: grid; justify-items: center; align-content: start; gap: 6px; padding-top: 48px; box-sizing: border-box; background: rgb(4 24 40 / .55); color: #5ff; font-size: 28px; }
-.fair-result span { font-size: 14px; }
+.fair-charge { padding: 0; border: 0; background: url("./original/charge.webp") 0 0 / 100% 100%; cursor: pointer; }
+.fair-charge:is(:hover, :focus-visible) { background-image: url("./original/chargeover.webp"); }
+.fair-charge:active { background-image: url("./original/chargedown.webp"); }
 @media (prefers-reduced-motion: reduce) { .fair-door, .fair-card img, .fair-tile, .fair-rabbit { transition: none; } }

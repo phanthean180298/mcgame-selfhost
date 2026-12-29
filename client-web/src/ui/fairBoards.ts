@@ -5,10 +5,9 @@ import { ALCHEMIST, burstsOf, roundOf, type Round } from "../game/gems.ts";
 import type { Session } from "../game/session.ts";
 import type { Value } from "../net/channel.ts";
 import { make } from "./dom.ts";
-import { box, line, press } from "./exact.ts";
-import { drawing, FairGame, NOTE, OVER, photo, picture } from "./fairGame.ts";
+import { adder, box, line, press, told, type Look } from "./exact.ts";
+import { CYAN, drawing, FairGame, NOTE, OVER, photo, picture, PLAYED } from "./fairGame.ts";
 import { GemBoard } from "./gemBoard.ts";
-import { hint } from "./hover.ts";
 import { at } from "./original.ts";
 
 const NO_MOVES = "Đã sử dụng hết!";
@@ -47,7 +46,7 @@ export class CubeGame extends FairGame {
   }
   private change(row: number, column: number): void {
     if (!this.game?.isOpen) return this.tell(OVER);
-    this.sure("Xác nhận tiêu phí 100 vàng đổi ô này lấy ô bên phải?", () => this.call("replaceMagicCube", row, column));
+    this.sure("Xác nhận tiêu phí 100 Vàng đổi rubik này?", () => this.call("replaceMagicCube", row, column));
   }
   protected inside(): readonly Node[] | undefined {
     const { game } = this;
@@ -80,9 +79,9 @@ export class CubeGame extends FairGame {
       return cell;
     }));
     const play = (done: () => void): void => (game.isOpen ? done() : this.tell(OVER));
-    return [at(picture(photo("cube"), "", "fair-ground"), 9, 36, 400, 375), ...strips, ...cells, ...arrows, line(`Số lần (${game.left}/${game.total})`, [272, 43, 100, 20], { color: "#1c4a63", align: "right" }), this.plus([376, 42], "Thêm 1 lần: 10 vàng", () => play(() => this.sure("Xác nhận tiêu phí 10 vàng tăng số lần di chuyển?", () => this.call("addmoveMagicCubeTimes")))),
-      press("Xác nhận", [333, 64, 61, 23], "plain", () => play(() => this.sure("Kết thúc và nhận thưởng theo số điểm?", () => this.ask(async () => { await this.session.askNumber("endMagicCubeGame"); this.game = cubeOf(await this.session.ask("getMagicCubeData")); })))),
-      ...this.side(game.score, "Đổi ô", this.data.rules.cube, at(picture(drawing(`cube${COLOURS[game.spare]}Big`), COLOUR_NAMES[game.spare]), 455, 104, BIG, BIG), press("Đổi màu", [454, 176, 56, 23], "plain", () => play(() => this.sure("Xác nhận tiêu phí 10 vàng đổi màu rubik?", () => this.call("changeMagicCube")))))];
+    return [at(picture(photo("cube"), "", "fair-ground"), 9, 36, 400, 375), ...strips, ...cells, ...arrows, line(`Số lần (${game.left}/${game.total})`, [269, 43, 107, 20], { color: CYAN, align: "right" }), adder("Thêm lần di chuyển", 376, 42, () => play(() => this.sure("Xác nhận tiêu phí 10 Vàng tăng số lần di chuyển?", () => this.call("addmoveMagicCubeTimes")))),
+      press("Xác nhận", [311.5, 60, 59, 23], "plain", () => play(() => this.ask(async () => { await this.session.askNumber("endMagicCubeGame"); this.game = cubeOf(await this.session.ask("getMagicCubeData")); }))),
+      ...this.side(game.score, "Đổi ô", this.data.rules.cube, at(picture(drawing(`cube${COLOURS[game.spare]}Big`), COLOUR_NAMES[game.spare]), 455.5, 100, BIG, BIG), press("Đổi màu", [455, 176, 55, 23], "plain", () => play(() => this.sure("Xác nhận tiêu phí 10 Vàng đổi màu rubik?", () => this.call("changeMagicCube")))))];
   }
   /** The middle is laid once in rows and once in columns: only the one that is about to move is on show. */
   private showLine(kind: number, then: () => void): void {
@@ -93,13 +92,14 @@ export class CubeGame extends FairGame {
 }
 
 const [PIPE, PIPES_LEFT, PIPES_TOP, FLOW] = [50, 298, 161, 1250];
+const NUMBERS: Look = { align: "center", color: CYAN, bold: true };
 export class PipesGame extends FairGame {
   private game: Pipes | undefined;
   private isQuiet = false;
   private water: HTMLElement | undefined;
   constructor(session: Session, ui: HTMLElement, tell: (words: string) => void) {
     super("Cao Thủ Xây Lắp", { width: 700, height: 500 }, session, ui, tell);
-    this.hear("onWastelandGetData", (news) => { this.water = undefined; this.game = pipesOf(news); this.draw(); });
+    this.hear("onWastelandGetData", (news) => { this.water = undefined; this.game = pipesOf(news); this.draw(); if (!this.game.isOpen) this.notice(PLAYED); });
     this.hear("onWastelandSetBox", (news) => {
       const { flag, queue, index, type } = dict(news ?? null);
       if (flag === true && this.game) this.game = { ...this.game, next: Number(listOf(queue ?? null)[0] ?? EMPTY), cells: this.game.cells.with(Number(index), { kind: Number(type), isWet: false }) };
@@ -123,7 +123,7 @@ export class PipesGame extends FairGame {
     if (index === SOURCE) return this.tell("Không được đổi ống!");
     const change = (): void => this.session.sendOnly("wastelandChangeBox", index);
     if (this.isQuiet) return change();
-    this.sure("Xác nhận tiêu phí 20 vàng để đổi?", change);
+    this.sure("Xác nhận tiêu phí 20 Vàng để đổi?", change);
   }
   private take(): void {
     if (!this.game?.isOpen) return this.tell(OVER);
@@ -143,10 +143,10 @@ export class PipesGame extends FairGame {
     const { game } = this;
     if (!game) return undefined;
     const covered = game.cells.filter(({ isWet }) => isWet).length;
-    return [at(make("div", "well"), 10, 38, 680, 446), at(picture(photo("pipesCover")), 18, 46, 265, 290), at(make("div", "well"), 18, 338, 265, 130), this.rules(this.data.rules.pipes, [23, 343, 255, 120]), at(picture(photo("pipes")), 287, 48, 420, 425),
-      at(picture(photo(covered > 0 ? "tapWet" : "tapDry")), 292, 59, 187, 103), press("Nhận thưởng", [364, 66, 82, 23], "plain", () => this.take()), at(game.isOpen ? this.art(game.next, false) : picture(drawing("back")), 615, 101, PIPE, PIPE), this.field(game), ...(this.water ? [this.water] : []),
-      line("20 vàng/lần", [600, 196, 85, 20], { align: "center" }), line(`${covered}/${game.cells.length}`, [600, 271, 85, 20], { align: "center" }), line(String(game.score), [600, 339, 85, 20], { align: "center" }),
-      hint(box("Hủy chỉ thị", [604, 384, 82, 20], this.isQuiet, () => { this.isQuiet = !this.isQuiet; this.draw(); }), "Đổi ống ngay, không hỏi lại mỗi lần")];
+    return [at(make("div", "well"), 10, 38, 680, 446), at(picture(photo("pipesCover")), 18, 46, 265, 290), at(make("div", "well"), 18, 338, 265, 130), told(this.data.rules.pipes, [23, 343, 255, 115]), at(picture(photo("pipes")), 287, 48, 420, 425),
+      at(picture(photo(covered > 0 ? "tapWet" : "tapDry")), 292, 59, 187, 103), press("Nhận thưởng", [365, 66, 80, 23], "plain", () => this.take()), at(game.isOpen ? this.art(game.next, false) : picture(drawing("back")), 615, 101, PIPE, PIPE), this.field(game), ...(this.water ? [this.water] : []),
+      line("20 vàng/lần", [605, 196, 80, 20], NUMBERS), line(`${covered}/${game.cells.length}`, [605, 271, 80, 20], NUMBERS), line(String(game.score), [605, 339, 80, 20], NUMBERS),
+      box("Hủy chỉ thị", [604, 384, 82, 20], this.isQuiet, () => { this.isQuiet = !this.isQuiet; this.draw(); })];
   }
 }
 
@@ -157,7 +157,7 @@ export class GemsGame extends FairGame {
   constructor(session: Session, ui: HTMLElement, tell: (words: string) => void) {
     super("Thuật Sĩ Giả Kim", { width: 700, height: 500 }, session, ui, tell);
     this.board = new GemBoard(() => this.mayMove(), (one, two) => this.session.sendOnly("diabetesMoveBox", one, two), ALCHEMIST);
-    this.hear("onDiabetesGetData", (news) => { const { flag, data } = dict(news ?? null); this.isOpen = flag === true; this.keep(data); });
+    this.hear("onDiabetesGetData", (news) => { const { flag, data } = dict(news ?? null); this.isOpen = flag === true; this.keep(data); if (!this.isOpen) this.notice(PLAYED); });
     this.hear("onDiabetesMoveBox", (news) => {
       const bursts = burstsOf(dict(news ?? null).steps);
       const before = this.game;
@@ -186,13 +186,13 @@ export class GemsGame extends FairGame {
   }
   private more(): void {
     if (!this.isOpen) return this.tell(OVER);
-    this.sure("Xác nhận dùng 10 vàng để tăng 1 lượt đi?", () => this.ask(async () => { const { num } = dict(await this.session.askUnless(NOTE, "diabetesBuy")); if (this.game) this.game = { ...this.game, left: Number(num) || this.game.left }; }));
+    this.sure("Xác nhận dùng 10 Vàng để tăng 1 lượt đi？", () => this.ask(async () => { const { num } = dict(await this.session.askUnless(NOTE, "diabetesBuy")); if (this.game) this.game = { ...this.game, left: Number(num) || this.game.left }; }));
   }
   protected inside(): readonly Node[] | undefined {
     const { game } = this;
     if (!game) return undefined;
-    return [at(make("div", "well"), 10, 38, 680, 446), at(picture(photo("gemsCover")), 18, 46, 320, 290), at(make("div", "well"), 18, 338, 320, 130), this.rules(this.data.rules.gems, [23, 343, 310, 120]), at(make("div", "well"), 344, 46, 336, 422),
-      line(`Số lần di chuyển: ${game.left}`, [356, 69, 146, 20]), this.plus([507, 70], "Thêm 1 lần: 10 vàng", () => this.more()), line(`Điểm hôm nay: ${game.score}`, [529, 70, 103, 20]), press("Nhận", [635, 61, 40, 23], "plain", () => this.take()), at(this.board.view, 362, 95),
-      at(picture(drawing("num2_0")), 362, 410), line("Nhân đôi điểm", [388, 410, 90, 20]), at(picture(drawing("bomb_0")), 478, 406), line("Phá các khối xung quanh", [508, 410, 104, 20]), press("Làm mới", [617, 408, 57, 23], "plain", () => this.mix())];
+    return [at(make("div", "well"), 10, 38, 680, 446), at(picture(photo("gemsCover")), 18, 46, 320, 290), at(make("div", "well"), 18, 338, 320, 130), told(this.data.rules.gems, [23, 343, 310, 115]), at(make("div", "well"), 344, 46, 336, 422), at(make("div", "fair-gems"), 346, 48, 330, 415),
+      line("Số lần di chuyển：", [358, 69, 124, 20], { size: 14 }), line(String(game.left), [484, 70, 23, 20], { bold: true }), adder("Thêm lượt đi", 507, 70, () => this.more()), line("Điểm hôm nay：", [529, 70, 75, 20], { bold: true, color: CYAN }), line(String(game.score), [604, 70, 33, 20], { bold: true, color: CYAN }), press("Nhận", [637, 61, 38, 23], "plain", () => this.take()), at(this.board.view, 362, 95),
+      line("Nhân đôi điểm", [385, 412, 88, 20], { size: 14 }), line("Phá các ô xung quanh", [502, 412, 110, 20], { size: 14 }), press("Làm mới", [614, 408, 56, 23], "plain", () => this.mix())];
   }
 }

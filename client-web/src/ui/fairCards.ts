@@ -3,13 +3,14 @@ import { canSlide, CROWN, pairsOf, SIDE, slideOf, type Pairs, type Slide } from 
 import { dict } from "../game/battle.ts";
 import type { Session } from "../game/session.ts";
 import { make } from "./dom.ts";
-import { line, press } from "./exact.ts";
+import { adder, line, press, told } from "./exact.ts";
 import { FairGame, OVER, photo, picture } from "./fairGame.ts";
 import { at } from "./original.ts";
 
 /** Two cards that do not match stay open for a moment, so that one can remember them. */
 const [TRIES, MOVES, TURN, LOOK] = [10, 30, 330, 800];
 const NO_MOVES = "Đã sử dụng hết!";
+const LAST = "Kết thúc sự kiện thì không thể thao tác, chỉ có thể nhận thưởng";
 const CARD_PLACES = { left: [16, 92, 168, 244], top: [12, 104, 196, 288] } as const;
 
 export class PairsGame extends FairGame {
@@ -69,11 +70,11 @@ export class PairsGame extends FairGame {
       card.addEventListener("click", () => this.pick(index));
       return card;
     });
-    const take = press("Nhận", [425, 195, 40, 23], "plain", () => this.sure("Kết thúc trò chơi hôm nay và nhận thưởng theo số điểm?", () => this.session.sendOnly("getDuiduipengGameAward")));
+    const take = press("Nhận", [426, 195, 38, 23], "plain", () => this.sure(LAST, () => this.session.sendOnly("getDuiduipengGameAward")));
     take.disabled = !game.isOpen;
-    return [at(make("div", "well"), 15, 40, 320, 380), ...this.cards, at(make("div", "well"), 345, 40, 200, 190), line(`Điểm hôm nay: ${game.score}`, [355, 50, 180, 20], { align: "center" }), at(picture(photo("pairsCover")), 400, 73, 90, 90),
-      line(game.isOpen ? `Số lần: (${game.left}/${TRIES})` : "Đã kết thúc", [375, 173, 120, 20], { align: "center" }), this.plus([504, 174], "Thêm 1 lần: 20 vàng", () => (game.isOpen ? this.sure("Xác nhận dùng 20 vàng để mua 1 lần?", () => this.session.sendOnly("buyTimesDuiduipengGame")) : this.tell(OVER))), take,
-      at(make("div", "well"), 345, 237, 200, 183), this.rules(this.data.rules.pairs, [350, 241, 190, 175])];
+    return [at(make("div", "well"), 15, 40, 320, 380), ...this.cards, at(make("div", "well"), 345, 40, 200, 190), line(`Điểm hôm nay:${game.score}`, [355, 50, 180, 20], { align: "center" }), at(picture(photo("pairsCover")), 400, 73, 90, 90),
+      line(game.isOpen ? `Số lần: (${game.left}/${TRIES})` : "Sự kiện đã kết thúc", [374, 175, 123, 20], { align: "center" }), adder("Thêm 1 lần", 504, 174, () => (game.isOpen ? this.sure("Xác nhận dùng 20 Vàng để mua 1 lần?", () => this.session.sendOnly("buyTimesDuiduipengGame")) : this.tell(OVER))), take,
+      told(this.data.rules.pairs, [345, 237, 200, 180])];
   }
 }
 
@@ -110,10 +111,10 @@ export class SlideGame extends FairGame {
       button.style.transform = `translate(${(place % SIDE) * STEP}px, ${Math.floor(place / SIDE) * STEP}px)`;
       button.classList.toggle("free", game.isOpen && canSlide(game.tiles, place));
     });
-    const take = press("Nhận", [632, 72, 40, 23], "plain", () => this.sure("Kết thúc trò chơi hôm nay và nhận thưởng theo số điểm?", () => this.session.sendOnly("getSudokuGameAward")));
+    const take = press("Nhận", [634, 72, 38, 23], "plain", () => this.sure(LAST, () => this.session.sendOnly("getSudokuGameAward")));
     take.disabled = !game.isOpen;
-    return [at(make("div", "well"), 14, 40, 285, 285), at(picture(photo("slideCover")), 15, 41, 283, 283), this.rules(this.data.rules.slide, [14, 330, 285, 155]), at(make("div", "well"), 302, 40, 380, 445),
-      line(`Di chuyển hôm nay: (${game.isOpen ? game.left : 0}/${MOVES})`, [312, 75, 138, 20]), this.plus([452, 74], "Thêm 5 lần: 10 vàng", () => (game.isOpen ? this.sure("Xác nhận dùng 10 vàng mua 5 lần?", () => this.session.sendOnly("buyTimesSudokuGame")) : this.tell(OVER))),
-      line(`Điểm hôm nay: ${game.score}`, [482, 75, 146, 20]), take, ...this.tiles];
+    return [at(make("div", "well"), 14, 40, 285, 285), at(picture(photo("slideCover")), 15, 41, 283, 283), told(this.data.rules.slide, [14, 330, 285, 155]), at(make("div", "well"), 302, 40, 380, 445), at(make("div", "well"), 312, 115, 360, 360),
+      line(`Di chuyển hôm nay: (${game.isOpen ? game.left : 0}/${MOVES})`, [312, 75, 138, 20]), adder("Thêm 5 lần", 452, 74, () => (game.isOpen ? this.sure("Xác nhận dùng 10 Vàng mua 5 lần?", () => this.session.sendOnly("buyTimesSudokuGame")) : this.tell(OVER))),
+      line(`Điểm hôm nay:${game.score}`, [482, 75, 146, 20]), take, ...this.tiles];
   }
 }

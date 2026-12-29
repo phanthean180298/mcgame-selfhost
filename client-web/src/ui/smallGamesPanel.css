@@ -1,10 +1,21 @@
 .small-games-strip { background: url("./original/feast.webp") center / 100% 100% no-repeat; }
-.small-game-back { background-image: linear-gradient(135deg, #2f9c98, #17607a); }
+.slot.small-game-shut { background: #9fb3bd; }
+.small-game-saying { box-sizing: border-box; padding: 1px 3px; border: 1px solid #b7babc; font-size: 12px; line-height: 15px; overflow: hidden; }
 .small-game-kept { filter: brightness(0.7); }
-.small-game-mine { outline: 3px solid #4fd8ff; outline-offset: -2px; }
-.small-game-theirs { outline: 3px solid #ff5a5a; outline-offset: -2px; }
-.small-game-mine.small-game-theirs { outline-color: #4fd8ff; box-shadow: inset 0 0 0 5px #ff5a5a; }
-.small-game-die { pointer-events: none; }
-.small-game-die.rolling { animation: small-game-roll 0.3s linear infinite; }
-@keyframes small-game-roll { to { transform: rotate(360deg); } }
+/* The die of the original: seven pictures of the fall, then the six faces. It lies larger before the first throw. */
+.small-game-die { background: url("./original/racedice.webp") calc((var(--face) + 6) * -80px) 0 / 1040px 80px no-repeat; transform-origin: 0 0; translate: -44px 127px; pointer-events: none; }
+.small-game-die.thrown { translate: -26px 158.6px; scale: 0.652; }
+.small-game-die.rolling { animation: small-game-roll 0.7333s step-end; }
+@keyframes small-game-roll {
+  0% { translate: -26px -27.6px; background-position-x: 0; }
+  4.55% { translate: -26px 28.7px; background-position-x: 0; }
+  9.09% { translate: -26px 85px; background-position-x: 0; }
+  13.64% { translate: -26px 153.4px; background-position-x: -80px; }
+  27.27% { translate: -26px 152.3px; background-position-x: -160px; }
+  40.91% { translate: -26px 157.5px; background-position-x: -240px; }
+  54.55% { translate: -26px 156px; background-position-x: -320px; }
+  68.18% { translate: -26px 156px; background-position-x: -400px; }
+  81.82% { translate: -26px 156.7px; background-position-x: -480px; }
+  95.45% { translate: -26px 158.6px; background-position-x: calc((var(--face) + 6) * -80px); }
+}
 @media (prefers-reduced-motion: reduce) { .small-game-die.rolling { animation: none; } }

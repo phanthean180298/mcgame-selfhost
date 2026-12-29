@@ -8,7 +8,7 @@ import type { Value } from "../net/channel.ts";
 import { askBox, attempt } from "./ask.ts";
 import { gameRules, number } from "./data.ts";
 import { make } from "./dom.ts";
-import { line, press, told } from "./exact.ts";
+import { adder, line, press, told } from "./exact.ts";
 import { deedBar } from "./deedCard.ts";
 import { Grid } from "./grid.ts";
 import { ground } from "./ground.ts";
@@ -102,10 +102,7 @@ export class ContestPanel {
     this.rank.fill(all.map(({ r, sn, s }) => ({ id: String(r), cells: [String(r), String(sn), String(Number(s) || 0)] })));
   }
   private more(): HTMLElement {
-    const button = at(make("button", "add-button"), 622, 47, 18, 18);
-    Object.assign(button, { type: "button", ariaLabel: "Mua thêm lượt" });
-    button.addEventListener("click", () => this.askMore());
-    return button;
+    return adder("Mua thêm lượt", 622, 47, () => this.askMore());
   }
   private mayMove(): boolean {
     if (!this.round || this.isBusy || this.mustEnd) return false;

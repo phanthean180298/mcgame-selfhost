@@ -10,7 +10,7 @@ describe("fair", () => {
   });
   it("hides the last figures of a heavy scale", () => {
     const at = (weight: number, openFlag = false, state = 1): string => weightWords(stonesOf({ steelyardArr: [], steelyardWeight: weight, openFlag, state }));
-    expect([at(75), at(1999), at(2004), at(2512), at(2512, true), at(2512, false, 0)]).toEqual(["0075", "1999", "200*", "25**", "2512", "2512"]);
+    expect([at(75), at(1999), at(2004), at(2512), at(2512, true), at(2512, false, 0), at(75, true)]).toEqual(["0075", "1999", "200*", "25**", "2512", "2512", "75"]);
   });
   it("knows which cells pass through the middle of the cube", () => {
     const face = (from: number): number[][] => [0, 3, 6].map((row) => [from + row, from + row + 1, from + row + 2]);
