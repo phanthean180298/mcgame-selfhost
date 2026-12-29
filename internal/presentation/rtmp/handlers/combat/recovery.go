@@ -2,19 +2,41 @@
 
 // Combat recovery and relive handlers. The free revive and the revive
 // inside a boss fight are not built. The client never offers them, and the old answers healed anyone
-// who asked, so those calls are refused.
+// who asked, so those calls are refused. Without a Hình Nhân in the bag one is bought for 18 gold and
+// used at once, as the question of the original says (BATTLESTAGE_S 1 and 15); 18 is its shop price.
 package combat
 
 import (
 	"strconv"
 
+	"mcgame-server/internal/domain/audit"
+	"mcgame-server/internal/domain/character"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
 )
 
+const (
+	reviveItemGold     = 18
+	chosenFreeGold     = 4
+	noteNoGoldToRevive = "Không đủ 18 vàng để mua Hình Nhân."
+)
+
 var reviveItemIDs = []int{721, 1479}
+
+func standUp(char *character.Character, price int64, maxHP, maxMP int) bool {
+	purse := &char.GoldBind
+	if char.SelectedGoldType == chosenFreeGold {
+		purse = &char.Gold
+	}
+	if *purse < price {
+		return false
+	}
+	*purse -= price
+	char.CurrentHP, char.CurrentMP = maxHP, maxMP
+	return true
+}
 
 func (h *Handler) BBGoldRelive(*rtmp.RPCContext, []interface{}) (interface{}, error) {
 	return nil, pkgerrors.ErrMethodNotFound
@@ -49,25 +71,33 @@ func (h *Handler) ReliveUseItem(ctx *rtmp.RPCContext, _ []interface{}) (interfac
 	if err != nil {
 		return nil, err
 	}
+	price := int64(0)
 	if used == nil {
-		_ = ctx.Connection.SendCallback("onMidNote", "Bạn không có Hình Nhân để hồi sinh.")
-		return rtmp.ErrorToResponse(pkgerrors.ErrItemNotFound), nil
+		price = reviveItemGold
 	}
-	if used.StackCount > 0 {
-		_ = ctx.Connection.SendCallback("onAddCharactorSlot", used.ToDTO())
-	} else {
-		_ = ctx.Connection.SendCallback("onDelCharactorSlot", float64(used.ID), float64(used.CalculateSID()))
+	maxHP, maxMP := h.itemService.EffectiveMax(ctx.Context, char)
+	before := *char
+	if !standUp(char, price, maxHP, maxMP) {
+		return rtmp.NewErrorResponse(400, noteNoGoldToRevive), nil
 	}
-
-	char.CurrentHP, char.CurrentMP = h.itemService.EffectiveMax(ctx.Context, char)
-	if err := h.charService.Save(ctx.Context, char); err != nil {
+	if err := h.charService.Save(audit.WithReason(ctx.Context, "revive"), char); err != nil {
+		char.Gold, char.GoldBind, char.CurrentHP, char.CurrentMP = before.Gold, before.GoldBind, before.CurrentHP, before.CurrentMP
 		return nil, err
+	}
+	if used != nil {
+		if used.StackCount > 0 {
+			_ = ctx.Connection.SendCallback("onAddCharactorSlot", used.ToDTO())
+		} else {
+			_ = ctx.Connection.SendCallback("onDelCharactorSlot", float64(used.ID), float64(used.CalculateSID()))
+		}
 	}
 	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{
 		"currentHp": char.CurrentHP,
 		"currentMp": char.CurrentMP,
+		"gold":      char.Gold,
+		"goldBind":  char.GoldBind,
 	})
-	h.logger.Info("Revived with an item", zap.Int64("character_id", characterID))
+	h.logger.Info("Revived on the spot", zap.Int64("character_id", characterID), zap.Int64("gold", price))
 
 	return map[string]interface{}{"success": true}, nil
 }
