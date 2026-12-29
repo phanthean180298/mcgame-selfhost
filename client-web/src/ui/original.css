@@ -31,7 +31,7 @@
 .area { border: 0 solid transparent; border-image: url("./original/area.webp") 76 83 69 85 fill / calc(38 * var(--d)) calc(41.5 * var(--d)) calc(34.5 * var(--d)) calc(42.5 * var(--d)); }
 .field, .original input:not([type="checkbox"], [type="radio"]) { border: 0 solid transparent; border-image: url("./original/input.webp") 19 28 18 28 fill / calc(9.5 * var(--d)) calc(14 * var(--d)) calc(9 * var(--d)); background: none; }
 .slot { border: 0;  border-radius: calc(3 * var(--d)); background: url("./original/slot.webp") center / 100% 100% no-repeat; }
-.slot[data-quality] { box-shadow: inset 0 0 0 calc(1.25 * var(--d)) var(--q); }
+.slot[data-quality]:not([data-quality="common"]) { box-shadow: inset 0 0 0 calc(1.25 * var(--d)) var(--q); }
 .slot.locked { background-image: url("./original/slotoff.webp"); }
 
 /* A window in the places of the original. Every size inside is a dot of the original; the window as a whole is drawn larger or smaller (original.ts). */

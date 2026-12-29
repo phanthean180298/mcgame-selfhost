@@ -45,8 +45,8 @@
 
 .workshop .work-rate { justify-content: flex-end; font-size: 12px; font-weight: 800; }
 .work-rate[data-quality="green"], .work-refined[data-quality="green"] { color: #00ff00; }
-.work-rate[data-quality="blue"], .work-refined[data-quality="blue"] { color: #5adcfc; }
-.work-rate[data-quality="purple"], .work-refined[data-quality="purple"] { color: #ff6bff; }
+.work-rate[data-quality="blue"], .work-refined[data-quality="blue"] { color: #1deefb; }
+.work-rate[data-quality="purple"], .work-refined[data-quality="purple"] { color: #ff33ff; }
 .work-rate[data-quality="orange"], .work-refined[data-quality="orange"] { color: #ffff00; }
 .work-bar { overflow: hidden; border: 1px solid #7fd0dc99; border-radius: 4px; background: #06222e99; }
 .work-bar i { position: absolute; inset: 0; background: linear-gradient(#ffdf71, #d98e1f); transform-origin: left; animation: work-bar 2s linear infinite; }

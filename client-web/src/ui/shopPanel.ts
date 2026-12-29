@@ -241,7 +241,7 @@ export class ShopPanel {
   }
   private plateOf({ item }: Seen, prices: readonly HTMLElement[], pressed: () => void): HTMLButtonElement {
     const picture = at(make("span", "slot"), 4, 4);
-    picture.dataset.quality = item.quality;
+    picture.dataset.quality = item.rim ?? item.quality;
     if (item.picture) picture.append(Object.assign(make("img"), { src: item.picture, alt: "" }));
     const name = line(item.name, [36, 2, 83, 18]);
     name.dataset.quality = item.quality;

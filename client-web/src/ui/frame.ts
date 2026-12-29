@@ -8,8 +8,8 @@ export type IconName = keyof typeof sheet.icons;
 const worded: ReadonlySet<string> = new Set(sheet.worded);
 
 export type ButtonKind = "plain" | "main" | "pay";
-export type Quality = "common" | "green" | "blue" | "purple" | "orange";
-export interface Item { readonly name: string; readonly picture: string; readonly quality: Quality; readonly count: number; readonly tip?: Tell }
+export type Quality = "common" | "green" | "blue" | "purple" | "orange" | "red";
+export interface Item { readonly name: string; readonly picture: string; readonly quality: Quality; /** The rim of its place, when that is not the colour of the name. */ readonly rim?: Quality; readonly count: number; readonly tip?: Tell }
 export interface Tab { readonly name: string; readonly body: HTMLElement; readonly shown?: () => void }
 
 export function button(words: string, kind: ButtonKind, press: () => void): HTMLButtonElement {
@@ -84,7 +84,7 @@ export function slot(item: Item | "locked" | undefined, press?: (event: MouseEve
   } else {
     const picture = make("img");
     Object.assign(picture, { src: item.picture, alt: "" });
-    element.dataset.quality = item.quality;
+    element.dataset.quality = item.rim ?? item.quality;
     element.ariaLabel = item.count > 1 ? `${item.name}, ${item.count} cái` : item.name;
     element.append(picture, ...(item.count > 1 ? [make("b", "", String(item.count))] : []));
   }

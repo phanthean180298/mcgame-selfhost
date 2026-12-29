@@ -1,5 +1,6 @@
 /** The quest window: what is in progress, what is still missing, and a button that walks there. */
 import "./questPanel.css";
+import { questColour } from "../game/questWords.ts";
 import { nearest, sorted, Step, type Progress, type QuestStep } from "../game/quests.ts";
 import type { Session } from "../game/session.ts";
 import { QuestState } from "../game/talk.ts";
@@ -51,7 +52,9 @@ export class QuestPanel {
     const one = all.find(({ id }) => id === this.chosen) ?? all[0];
     this.chosen = one?.id ?? 0;
     this.list.replaceChildren(...all.map((quest) => {
-      const line = make("button", "quest-line", make("b", "", quest.state === QuestState.done ? "?" : "…"), make("span", "", quest.name));
+      const name = make("span", "", quest.name);
+      questRow(quest.id).then((row) => { name.dataset.colour = String(questColour(quest, row)); }).catch((error: unknown) => console.warn(wordsOf(error)));
+      const line = make("button", "quest-line", make("b", "", quest.state === QuestState.done ? "?" : "…"), name);
       line.type = "button";
       line.dataset.state = String(quest.state);
       line.ariaCurrent = String(quest === one);
@@ -67,11 +70,13 @@ export class QuestPanel {
     const row = await questRow(quest.id);
     if (turn !== this.turn) return;
     const done = quest.state === QuestState.done;
+    const title = make("h3", "", quest.name);
+    title.dataset.colour = String(questColour(quest, row));
     this.about.replaceChildren(
-      make("div", "quest-words", make("h3", "", quest.name),
+      make("div", "quest-words", title,
       make("p", "", row?.[1] ?? ""),
       ...(quest.steps.length > 0 ? [part("Tiến độ", ...quest.steps.map((step) => stepLine(step, row?.[6] ?? [])))] : []),
-      ...(quest.npcName ? [make("p", "quest-npc", `Trả cho: ${quest.npcName}`)] : []),
+      ...(quest.npcName ? [make("p", "quest-npc", "Trả cho: ", make("span", "person", `[${quest.npcName}]`))] : []),
       ...(row ? rewards(row, timesOf(row, quest.color ?? 0)) : [])),
       make("div", "row", this.dropButton(quest), button(done ? "Đi trả" : "Đi làm", "main", () => void this.go(quest))),
     );

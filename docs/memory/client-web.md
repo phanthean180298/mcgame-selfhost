@@ -491,3 +491,6 @@ Phím theo đúng bảng HelpPanel của bản gốc (`main.ts`, `ui/keys.ts`). 
 
 ## Số lẻ của pet (29/12)
 `numberOf` cắt phần lẻ, nên không dùng cho `growRate`. Màu tên pet lấy qua `shownRank` (`game/pets.ts`), theo `colorByGrowRate` của bản gốc: đến 1.1 trắng, 1.3 lục, 1.6 lam, 2 tím, trên 2 cam.
+
+## Màu theo bản gốc (29/12)
+Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đúng MSG_ITEM_COLOR; đừng làm dịu lại. Viền ô (`rim` trong `see`) theo Slot.as: chỉ trang bị, nguyên liệu, rune 503, lông vũ và vài món loại 550 của người chơi mới có viền màu; đồ bày trong shop không có. Tên nhiệm vụ theo `questColour`, thứ cần nộp theo `needColour` (phẩm chất yêu cầu), quái đỏ, NPC vàng.

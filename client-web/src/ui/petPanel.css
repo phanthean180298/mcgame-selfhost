@@ -6,10 +6,10 @@
 .pet-line { display: flex; align-items: center; gap: 4px; width: 100%; height: 18.5px; padding: 0 3px; border: 0; background: none; color: #fff; font: 700 11.5px/1 "Nunito", sans-serif; text-align: left; text-shadow: 0 1px 2px #000; cursor: pointer; }
 .pet-line:hover { background: rgb(255 255 255 / 0.12); }
 .pet-line[aria-current="true"] { background: #ffc83d; }
-.pet-line[data-growth="1"] { color: #0f0; }
-.pet-line[data-growth="2"] { color: #4d9dff; }
-.pet-line[data-growth="3"] { color: #ff6bff; }
-.pet-line[data-growth="4"] { color: #ff8a4d; }
+.pet-line[data-growth="1"] { color: var(--q-green); }
+.pet-line[data-growth="2"] { color: var(--q-blue); }
+.pet-line[data-growth="3"] { color: var(--q-purple); }
+.pet-line[data-growth="4"] { color: var(--q-orange); }
 .pet-line b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pet-line .mark { flex: none; width: 16px; height: 16px; }
 .pet-kinds { padding: 0 4px; border: 0 solid transparent; border-image: url("./original/teal.webp") 18 18 14 18 fill / 9px 9px 7px; background: none; color: #fff3c4; font: 800 11px/1 "Nunito", sans-serif; cursor: pointer; }

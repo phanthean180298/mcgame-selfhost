@@ -10,3 +10,4 @@
 .treasure [data-quality="blue"]:not(.slot) { color: var(--q-blue); }
 .treasure [data-quality="purple"]:not(.slot) { color: var(--q-purple); }
 .treasure [data-quality="orange"]:not(.slot) { color: var(--q-orange); }
+.treasure [data-quality="red"]:not(.slot) { color: var(--q-red); }

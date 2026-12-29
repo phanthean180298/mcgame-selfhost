@@ -10,11 +10,11 @@
 .well { padding: calc(var(--gap) + 2px); }
 .slots { display: grid; grid-template-columns: repeat(6, var(--slot-size)); gap: 5px; justify-content: center; }
 .slot { --q: var(--slot-rim); position: relative; width: var(--slot-size); height: var(--slot-size); padding: 0; }
-.slot[data-quality="common"] { --q: var(--q-common); }
 .slot[data-quality="green"] { --q: var(--q-green); }
 .slot[data-quality="blue"] { --q: var(--q-blue); }
 .slot[data-quality="purple"] { --q: var(--q-purple); }
 .slot[data-quality="orange"] { --q: var(--q-orange); }
+.slot[data-quality="red"] { --q: var(--q-red); }
 .slot img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 3px; }
 .slot b { position: absolute; right: 2px; bottom: 0; color: #fff; font: 900 12px/1.2 "Nunito", sans-serif; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 2px #000; }
 .field { min-height: 32px; display: flex; align-items: center; justify-content: flex-end; padding: 0 10px; font-variant-numeric: tabular-nums; }

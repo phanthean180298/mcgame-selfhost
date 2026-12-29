@@ -19,7 +19,7 @@ const PAGES = ["Vật chứa", "Thăng cấp", "Tổ hợp"] as const;
 const SHORT = ["Người", "Thú", "TV", "Máy", "Ma", "Long", "BOSS"] as const;
 const [ON_ROW, IN_BAG, IN_LIST, HOLE] = [6, 18, 9, 34];
 const [YELLOW, BLUE] = ["#f9f900", "#00ffff"];
-const QUALITIES: readonly Quality[] = ["common", "green", "blue", "purple", "orange", "orange"];
+const QUALITIES: readonly Quality[] = ["common", "green", "blue", "purple", "orange", "red"];
 /** The seven holes in the window, the first in the middle. */
 const PLACES = [[216, 242], [216, 117], [326, 178], [326, 303], [216, 362], [106, 303], [106, 178]] as const;
 /** The rows of the list of combinations: name, hearts, stat, most. */

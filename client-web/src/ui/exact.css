@@ -16,6 +16,7 @@
 .original .line[data-quality="blue"] { color: var(--q-blue); }
 .original .line[data-quality="purple"] { color: var(--q-purple); }
 .original .line[data-quality="orange"] { color: var(--q-orange); }
+.original .line[data-quality="red"] { color: var(--q-red); }
 .original .tabs.exact button { padding: 1px 1px 0; }
 .original .good { cursor: default; }
 .cash { background: left center / contain no-repeat; }

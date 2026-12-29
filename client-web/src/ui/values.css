@@ -34,12 +34,12 @@
   --good: #7de87a;
   --bad: #ff9a86;
 
-  /* quality of an item */
-  --q-common: #7fa9b3;
-  --q-green: #59d35c;
-  --q-blue: #4aa8ff;
-  --q-purple: #c07bff;
-  --q-orange: #ffa63d;
+  /* quality of an item, a pet or a quest, as in the original (MSG_ITEM_COLOR). The common one is white. */
+  --q-green: #00ff00;
+  --q-blue: #0066ff;
+  --q-purple: #ff33ff;
+  --q-orange: #fa5b05;
+  --q-red: #ff0000;
 
   /* corners */
   --r-box: 8px;

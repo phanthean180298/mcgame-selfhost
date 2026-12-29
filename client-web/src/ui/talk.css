@@ -21,12 +21,12 @@
 .offer .about { padding: 8px; font-size: 12px; font-weight: 600; line-height: 1.35; white-space: pre-line; overflow-wrap: anywhere; }
 .offer .about h3 { margin: 0 0 5px; font-size: 13px; font-weight: 800; }
 .offer .about h3 i { color: #1e90ff; font-style: normal; text-shadow: 0 0 1px #06222e; }
-.offer [data-colour="1"] { color: #0f0; }
-.offer [data-colour="2"] { color: #4f9dff; }
-.offer [data-colour="3"] { color: #f3f; }
-.offer [data-colour="4"] { color: #fa7b35; }
-.offer [data-colour="5"] { color: #ff5a5a; }
-.offer .red { color: #ff6b5e; }
+.offer [data-colour="1"] { color: var(--q-green); }
+.offer [data-colour="2"] { color: var(--q-blue); }
+.offer [data-colour="3"] { color: var(--q-purple); }
+.offer [data-colour="4"] { color: var(--q-orange); }
+.offer [data-colour="5"] { color: var(--q-red); }
+.offer .red { color: #ff0000; }
 .offer .person { color: #fc0; }
 .offer .map { color: #3f6; }
 .offer .sum { display: flex; align-items: center; gap: 3px; font-size: 11px; font-variant-numeric: tabular-nums; }

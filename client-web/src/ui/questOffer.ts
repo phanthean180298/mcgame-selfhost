@@ -1,5 +1,5 @@
 /** The quest window of a person in the places of the original: the story on the left, what is asked and given on the right. */
-import { questLines, type Line, type Round, type Stock, EQUIPMENT } from "../game/questWords.ts";
+import { needColour, questLines, type Line, type Round, type Stock, EQUIPMENT } from "../game/questWords.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
 import { colorOf, prefixAt } from "../game/quality.ts";
@@ -97,10 +97,10 @@ async function ownGifts({ row: [, , , , , , , gifts, facts], job }: QuestAbout):
 async function lineOf(line: Line): Promise<HTMLElement> {
   return make("p", "", ...(await Promise.all(line.map(async ({ words, colour, thing }) => {
     const piece = make("span", colour ?? "", words);
+    if (thing) piece.dataset.colour = String(needColour(thing));
     if (thing && (thing[5] === EQUIPMENT || thing[5] === ITEM_TABLE)) {
       const seen = await seeThing(thing);
-      piece.dataset.colour = String(Math.max(0, seen.row[4]));
-      if (seen.item.tip) hint(piece, seen.item.tip);
+            if (seen.item.tip) hint(piece, seen.item.tip);
     }
     return piece;
   }))));

@@ -14,3 +14,4 @@
 .about-item h3[data-quality="blue"] { color: var(--q-blue); }
 .about-item h3[data-quality="purple"] { color: var(--q-purple); }
 .about-item h3[data-quality="orange"] { color: var(--q-orange); }
+.about-item h3[data-quality="red"] { color: var(--q-red); }

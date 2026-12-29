@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { healPrice, questLines, type Line, type Stock } from "../src/game/questWords.ts";
+import { healPrice, needColour, questColour, questLines, type Line, type Stock } from "../src/game/questWords.ts";
 import { QuestState } from "../src/game/talk.ts";
 import type { QuestFacts, QuestRow } from "../src/ui/data.ts";
 
@@ -29,4 +29,14 @@ test("healing costs what is missing, less on low levels", () => {
   expect(healPrice(whole, [1, 2380])).toBe(0);
   expect(healPrice({ ...whole, hp: 0, mp: 40 }, [1, 70000])).toBe(113);
   expect(healPrice({ ...whole, hp: 0 }, [1, 2380])).toBe(4);
+});
+test("a quest wears its own colour, a bounty the one that comes with it", () => {
+  expect(questColour({ color: 3 }, quest({ color: 1 }))).toBe(3);
+  expect(questColour({}, quest({ color: 1 }))).toBe(1);
+  expect(questColour(undefined, undefined)).toBe(0);
+});
+test("a need wears the colour of how good it must be", () => {
+  const thing = (quality: number): number => needColour(["Kiếm", 1, "", 1, 9, 19, 0, quality]);
+  expect([0, 1, 6, 11, 16, 40].map(thing)).toEqual([0, 1, 2, 3, 4, 5]);
+  expect([0, 12, 15, 19, 23].map((quality) => needColour(["Mèo", 1, "", 3, 8, 12, 0, quality]))).toEqual([0, 1, 2, 3, 4]);
 });

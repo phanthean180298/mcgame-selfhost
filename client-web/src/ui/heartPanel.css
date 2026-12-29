@@ -12,3 +12,4 @@
 .heart-tip b[data-quality="blue"] { color: var(--q-blue); }
 .heart-tip b[data-quality="purple"] { color: var(--q-purple); }
 .heart-tip b[data-quality="orange"] { color: var(--q-orange); }
+.heart-tip b[data-quality="red"] { color: var(--q-red); }

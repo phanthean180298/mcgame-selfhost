@@ -1,6 +1,8 @@
 /** The words of the quest window, line by line as in the original, and the price of a healer. */
 import type { QuestRow, Thing } from "../ui/data.ts";
 import type { Progress } from "./quests.ts";
+import { growthRank } from "./pets.ts";
+import { colorOf } from "./quality.ts";
 import { QuestState } from "./talk.ts";
 
 const [ITEM, KILL, PET] = [1, 2, 3];
@@ -14,6 +16,12 @@ export interface Round { readonly name: string; readonly done: number; readonly 
 
 export const EQUIPMENT = 19;
 const person = ([name, map]: readonly [string, string]): Line => [{ words: `[${name}]`, colour: "person" }, ...(map ? [{ words: `[${map}]`, colour: "map" } as const] : [])];
+
+/** The colour of a quest: that of a bounty comes with it, that of the others stands in its row. */
+export const questColour = (quest: Pick<Progress, "color"> | undefined, row: QuestRow | undefined): number => quest?.color ?? row?.[8]?.color ?? 0;
+const BEST = 5;
+/** The colour of what a quest asks for: how good it must be, not how good it usually is. */
+export const needColour = ([, , , kind, , , , quality = 0]: Thing): number => (kind === PET ? growthRank(quality / 10) : Math.min(BEST, colorOf(quality)));
 
 function needLine(need: Thing, state: number, progress: Progress | undefined, stock: Stock): Line {
   const [name, count, , kind, id, table] = need;

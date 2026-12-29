@@ -1,7 +1,7 @@
 /* 160 x 200 dots at (1030, 140) of a screen 1280 wide, words on the map without a sheet, as in the original. */
-#ui > .quest-guide { position: absolute; top: calc(140px + env(safe-area-inset-top)); right: calc(98px + env(safe-area-inset-right)); width: 152px; pointer-events: none; color: #fff; font: 700 12px/1.35 "Nunito", sans-serif; text-shadow: var(--outline); }
+#ui > .quest-guide { position: absolute; top: calc(140px + env(safe-area-inset-top)); right: calc(98px + env(safe-area-inset-right)); width: 152px; pointer-events: none; color: #fff4b4; font: 700 12px/1.35 "Nunito", sans-serif; text-shadow: var(--outline); }
 .quest-guide button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-shadow: inherit; cursor: pointer; pointer-events: auto; }
-.quest-guide .guide-title { display: block; margin: 0 auto; font-size: 13px; }
+.quest-guide .guide-title { display: block; margin: 0 auto; font-size: 14px; }
 .quest-guide .guide-fold, .quest-guide .guide-close { position: absolute; top: 3px; width: 12px; height: 12px; border-radius: 50%; }
 .quest-guide .guide-fold { left: 18px; }
 .guide-fold::before { content: ""; position: absolute; left: 1px; top: 3px; border: solid transparent; border-width: 7px 5px 0; border-top-color: var(--cream); }
@@ -11,11 +11,15 @@
 .guide-fold::after, .guide-close::after { content: ""; position: absolute; inset: -6px; }
 .guide-list { display: grid; gap: 4px; max-height: 200px; margin-top: 3px; overflow: hidden; }
 .quest-guide .guide-quest { display: grid; }
-.guide-quest b { color: #ffe45c; }
+.quests [data-colour="0"], .quest-guide [data-colour="0"] { color: #fff; }
+.quests [data-colour="1"], .quest-guide [data-colour="1"] { color: var(--q-green); }
+.quests [data-colour="2"], .quest-guide [data-colour="2"] { color: var(--q-blue); }
+.quests [data-colour="3"], .quest-guide [data-colour="3"] { color: var(--q-purple); }
+.quests [data-colour="4"], .quest-guide [data-colour="4"] { color: var(--q-orange); }
+.quests [data-colour="5"], .quest-guide [data-colour="5"] { color: var(--q-red); }
 .guide-quest:hover { filter: brightness(1.25); }
-.guide-step { color: #fff; }
-.guide-step[data-kind="kill"] { color: #ffb0a4; }
-.guide-step.npc { color: #7df07a; }
+.guide-step .foe { color: #f00; }
+.quests .person, .guide-step .person { color: #fc0; }
 #ui:has(> .battle-bar, > .quit-watch) > .quest-guide { display: none; }
 /* A phone keeps the map free. The quest window tells the same. */
 @media (max-width: 959px), (max-height: 480px) { #ui > .quest-guide { display: none; } }

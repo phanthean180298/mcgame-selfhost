@@ -1,5 +1,6 @@
 /** The list of quests beside the right menu of the original: what is still missing, and a press walks there. */
 import "./questGuide.css";
+import { needColour, questColour } from "../game/questWords.ts";
 import { sorted, Step, type Progress } from "../game/quests.ts";
 import type { Session } from "../game/session.ts";
 import { QuestState } from "../game/talk.ts";
@@ -38,13 +39,15 @@ export class QuestGuide {
     if (turn !== this.turn) return;
     this.list.replaceChildren(...all.map(({ quest, row }) => {
       const steps = quest.steps.map(({ kind, target, done, need }) => {
-        const name = row?.[6].find(([, , , , id]) => id === target)?.[0] ?? "Mục tiêu";
-        const line = make("span", "guide-step", ` • ${name}${done >= need ? " (Hoàn thành)" : ` (${done}/${need})`}`);
-        line.dataset.kind = kind === Step.kill ? "kill" : "thing";
-        return line;
+        const asked = row?.[6].find(([, , , , id]) => id === target);
+        const name = make("span", kind === Step.kill ? "foe" : "", asked?.[0] ?? "Mục tiêu");
+        if (kind !== Step.kill) name.dataset.colour = String(asked ? needColour(asked) : 0);
+        return make("span", "guide-step", " • ", name, done >= need ? " (Hoàn thành)" : ` (${done}/${need})`);
       });
       const ready = quest.state === QuestState.done || quest.steps.every(({ done, need }) => done >= need);
-      const line = make("button", "guide-quest", make("b", "", quest.name), ...steps, ...(ready && quest.npcName ? [make("span", "guide-step npc", ` • Tìm ${quest.npcName}`)] : []));
+      const title = make("b", "", quest.name);
+      title.dataset.colour = String(questColour(quest, row));
+      const line = make("button", "guide-quest", title, ...steps, ...(ready && quest.npcName ? [make("span", "guide-step", " • Tìm ", make("span", "person", `[${quest.npcName}]`))] : []));
       line.type = "button";
       line.addEventListener("click", () => this.go(quest));
       return line;
