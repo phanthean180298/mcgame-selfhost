@@ -94,7 +94,7 @@ func (h *runeBagEffectHandler) Apply(ctx context.Context, uctx *UseContext, char
 		return nil, err
 	}
 	result := NewEffectResult()
-	result.Message = fmt.Sprintf(runeBagSavedNote, granted.Name)
+	result.Message, result.WonName = fmt.Sprintf(runeBagSavedNote, granted.Name), granted.Name
 	result.ClientPushes = []ClientPush{{Method: "onRuneBagUpdate", Payload: bag}}
 	return result, nil
 }

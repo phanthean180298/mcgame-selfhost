@@ -12,3 +12,4 @@
 - Maps come from shops 91, 92, 101, 105, 108, some quests, and the monsters 775 and 151. In shops 3 and 25 the number 41 and 42 is equipment (type 19), not a map.
 - 313 "Bản Đồ Kho Báu Siêu Cấp" cannot be used: the server answers "Vật phẩm này chưa dùng được." Our copy of the original names no prize table for it. It waits for a decision of the owner on its prizes (29 Dec 2026).
 - Tried in the web client on 29 Dec 2026 with free bag places: 41, 3388 and 3389 open and give prizes.
+- Several maps at once (29 Dec 2026): `openBags` identifies and opens in one step, so no free place is needed for identified maps. The room for the prizes is asked for before each map. See "Mở nhiều hộp" in client-web.md.

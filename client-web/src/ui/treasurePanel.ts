@@ -38,6 +38,14 @@ export class TreasurePanel {
     [this.kind, this.won] = [kind, []];
     this.show();
   }
+  /** Several maps at once: the server also identifies them, and the window shows all prizes together. */
+  async openMany(map: Owned, count: number): Promise<void> {
+    if (this.isBusy) return;
+    const won = await this.prizesOf(map, () => this.session.openBoxes(map.id, count));
+    if (won.length === 0) return;
+    [this.kind, this.won] = [readyKind(map), won];
+    this.show();
+  }
   private show(): void {
     if (!this.box) {
       this.box = originalWindow("Bản đồ kho báu", SIZE, () => this.close(), this.page);
@@ -53,21 +61,24 @@ export class TreasurePanel {
     dropWindow(this.box);
     this.box = undefined;
   }
-  private async deed(map: Owned): Promise<void> {
+  private async deed(map: Owned, done: () => Promise<unknown> = () => this.session.use(map.id, 1, false)): Promise<void> {
     this.isBusy = true;
-    try { await attempt(this.session, this.tell, this.session.use(map.id, 1, false), FAILED); } finally { this.isBusy = false; }
+    try { await attempt(this.session, this.tell, done(), FAILED); } finally { this.isBusy = false; }
   }
   private async open(map: Owned): Promise<void> {
     if (this.isBusy) return;
+    const all = await this.prizesOf(map);
+    if (all.length > 0) this.won = all;
+    if (this.box) this.draw();
+  }
+  private async prizesOf(map: Owned, done?: () => Promise<unknown>): Promise<readonly HTMLElement[]> {
     const { things, pets } = this.session;
-    await this.deed(map);
+    await this.deed(map, done);
     const [won, newPets] = [gainedThings(things, this.session.things), gainedPets(pets, this.session.pets)];
-    const all: readonly HTMLElement[] = [
+    return [
       ...(await Promise.all(won.map(async (one) => this.prize((await see(one)).item)))),
       ...newPets.map((pet) => { const one = this.prize({ ...petItem(pet), name: nameOf(pet) }); hint(one, () => petTip(pet)); return one; }),
     ];
-    if (all.length > 0) this.won = all;
-    if (this.box) this.draw();
   }
   private prize(item: Item): HTMLElement {
     const name = make("span", "", item.count > 1 ? `${item.name} x${item.count}` : item.name);

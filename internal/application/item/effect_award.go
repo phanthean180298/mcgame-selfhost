@@ -8,6 +8,7 @@ package item
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math"
 
@@ -330,7 +331,7 @@ func (h *awardEffectHandler) ensureAwardCapacity(ctx context.Context, charID int
 				return err
 			}
 			if !hasCapacity {
-				return pkgerrors.ErrInventoryFull
+				return errors.Join(noPetRoom, pkgerrors.ErrInventoryFull)
 			}
 		}
 	}

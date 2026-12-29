@@ -52,6 +52,12 @@ export function useOf(thing: Owned, use: number, type: number): Use | undefined 
   return usesMany(thing) ? "many" : "one";
 }
 export const usesMany = ({ count, template }: Owned): boolean => count > 1 && MANY.has(template);
+/** The kinds of things that are bags and boxes. */
+const BOX_TYPES = new Set([508, 509, 550]);
+export const isBox = (thing: Owned, type: number): boolean => !thing.equipment && BOX_TYPES.has(type);
+/** Whether more of the same kind, with the same lock, lie in the bag. Many boxes do not stack, so all piles count. */
+export const hasMore = (things: Things, { template, bound, place }: Owned): boolean =>
+  BAG.includes(place) && [...things.values()].filter((one) => !one.equipment && one.template === template && one.bound === bound && BAG.includes(one.place)).reduce((sum, { count }) => sum + count, 0) > 1;
 export const forPet = (use: number): boolean => use === 2 || use === 3;
 
 /** Why the character may not use a thing yet, in the words of the original. */

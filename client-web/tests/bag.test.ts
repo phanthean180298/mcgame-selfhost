@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { choicesOf, forPet, freePlace, hindrance, pagesOf, useOf } from "../src/game/bag.ts";
+import { choicesOf, forPet, freePlace, hasMore, hindrance, isBox, pagesOf, useOf } from "../src/game/bag.ts";
 import type { Owned } from "../src/game/items.ts";
 
 const owned = (news: Partial<Owned>): Owned => ({ id: 1, equipment: false, template: 800, place: 2101, count: 1, color: 0, stars: 0, prefix: 0, bound: false, bonuses: [], ...news });
@@ -45,4 +45,14 @@ test("a choice keeps its number when others are gone", () => {
   expect(choicesOf({ packGetNum: 2, packItemList: { 1: { ti: 29, ii: 800, n: 3, q: 15 }, 4: { ti: 19, ii: 7, n: 1 } } }, 2105)).toEqual({
     bag: 2105, picks: 2, list: [{ at: 1, equipment: false, pet: false, template: 800, count: 3, quality: 15 }, { at: 4, equipment: true, pet: false, template: 7, count: 1, quality: 0 }],
   });
+});
+test("boxes of one kind count together over all piles of the bag, but not with another lock or in the bank", () => {
+  const box = owned({ template: 2959 });
+  expect(hasMore(all(box), box)).toBe(false);
+  expect(hasMore(all(box, owned({ id: 2, template: 2959, bound: true })), box)).toBe(false);
+  expect(hasMore(all(box, owned({ id: 2, template: 2959, place: 1 })), box)).toBe(false);
+  expect(hasMore(all(box, owned({ id: 2, template: 2959, place: 2102 })), box)).toBe(true);
+  const pile = owned({ template: 2959, count: 2 });
+  expect(hasMore(all(pile), pile)).toBe(true);
+  expect([isBox(box, 550), isBox(box, 500), isBox(owned({ equipment: true }), 550)]).toEqual([true, false, false]);
 });

@@ -1,5 +1,5 @@
 /** What is done with a thing of the bag: using, splitting, locking, throwing away and selling, with the questions of the original in the middle of the screen. */
-import { forPet, hindrance, useOf, usesMany } from "../game/bag.ts";
+import { forPet, hasMore, hindrance, isBox, useOf, usesMany } from "../game/bag.ts";
 import type { Owned } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
 import { LONGEST_NAME, REACHED, SPECIALS, type Special } from "../game/special.ts";
@@ -33,7 +33,12 @@ export class BagDeeds {
       if (!kind) return this.tell(forPet(row[6]) ? FOR_PET : "Vật phẩm này bạn không dùng được!");
       const stop = hindrance(session.self, row[3], row[5]);
       if (stop) return this.tell(stop);
-      if (isTreasureMap(thing)) return this.openTreasure(thing);
+      const isMap = isTreasureMap(thing);
+      if ((isMap || (kind === "one" && isBox(thing, row[7]))) && hasMore(session.things, thing)) {
+        const most = await session.boxesToOpen(thing.id);
+        if (most > 1) return this.askCount("Mở", 1, most, (count) => this.openBoxes(thing, count, isMap));
+      }
+      if (isMap) return this.openTreasure(thing);
       const using = (count: number): void => this.run(session.use(thing.id, count, false), NOT_USED);
       if (kind === "wear") return this.run(session.wear(thing.id), "Chưa mặc được.");
       if (kind === "missing") return this.tell("Cách dùng món này chưa có trong bản mới.");
@@ -89,10 +94,14 @@ export class BagDeeds {
   private askCount(title: string, first: number, most: number, done: (count: number) => void): void {
     askWord(this.ui, title, `Chọn số lượng (tối đa ${most})`, countInput(first, most), (count) => done(Number(count)));
   }
-  private async openTreasure(map: Owned): Promise<void> {
+  private openBoxes(thing: Owned, count: number, isMap: boolean): void {
+    if (isMap) return void this.openTreasure(thing, count).catch((error: unknown) => this.tell(wordsOf(error)));
+    this.run(count > 1 ? this.session.openBoxes(thing.id, count) : this.session.use(thing.id, 1, false), NOT_USED);
+  }
+  private async openTreasure(map: Owned, count = 1): Promise<void> {
     const { TreasurePanel } = await import("./treasurePanel.ts");
     this.treasure ??= new TreasurePanel(this.session, this.ui, this.tell);
-    await this.treasure.use(map);
+    await (count > 1 ? this.treasure.openMany(map, count) : this.treasure.use(map));
   }
   /** The things that want a name, a map or a yes first. */
   private async askSpecial({ asks, call, words, args, many }: Special, most: number): Promise<void> {

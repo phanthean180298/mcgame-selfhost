@@ -618,6 +618,10 @@ export class Session {
     const target = [onPet ? ON_PET : ON_SELF, onPet ? pet : NOBODY, thing];
     return count > 1 ? this.act("useMultiItem", ...target, count) : this.act("useItem", ...target);
   }
+  /** How many boxes of this kind the server opens with one call: 1 when it has to be opened alone. */
+  boxesToOpen(thing: number): Promise<number> { return this.askNumber("bagsToOpen", thing); }
+  /** Tells how many were opened. When it stops early a note of the server says why. */
+  openBoxes(thing: number, count: number): Promise<number> { return this.askNumber("openBags", thing, count); }
   useSpecial(call: "itemToTarget" | "useWeddingBag" | "useRedBag", thing: number): Promise<void> { return this.act(call, thing); }
   moveThing(from: number, to: number): Promise<void> { return this.act("moveItem", from, to); }
   /** Pages count from 1. After those of the bag come the one for quest things and the one for pet things. */

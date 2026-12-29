@@ -574,3 +574,12 @@ Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đ
 
 - Khác bản gốc theo ý Phan: bảng Xủ quẻ không tô đen cả màn hình, vẫn thấy bản đồ quanh bảng. Bản gốc tô đen (`blackImg` trong `PetSoulProductPanel.as`).
 - lightningcss 1.33.0 nén `border-image: none` thành `border-image:` rỗng, trình duyệt bỏ dòng đó nên khung xanh phủ lên hình. Chỉ hỏng trên bản build, bản dev vẫn đúng. `keepFrameless` trong `vite.config.ts` đổi sang `border-image-source: none` lúc build.
+
+## Mở nhiều hộp, túi cùng lúc (29/12/2026)
+
+- Khác bản gốc theo ý Phan: dùng một hộp, túi hoặc bản đồ kho báu mà trong túi đồ còn từ 2 cái cùng loại, cùng khóa thì hiện bảng nhập số lượng (`askCount`, hình `InputPanel` của bản gốc), số đầu là 1, có nút Tối đa. Các món bản gốc đã cho dùng nhiều (`MANY` trong `game/bag.ts`) vẫn đi đường cũ `useMultiItem`.
+- Nhiều túi pet không xếp chồng, nên server cộng mọi ô cùng loại, cùng khóa. Mỗi lần tối đa 100 (`MostBagsAtOnce`), dừng sau 4 giây.
+- Hai lệnh riêng của client này: `bagsToOpen(mã món)` trả số mở được, 1 là phải mở từng cái; `openBags(mã món, số)` trả số đã mở. Luật ở `internal/application/item/open_bags.go`. Client không giữ danh sách túi, nên sửa ruột túi ở trang quản trị là đủ.
+- Mở từng cái như cũ: túi tự chọn quà, danh hiệu, bùa của Ảo Cảnh, món không phải túi.
+- Mỗi túi được mở rồi trừ ngay trước khi mở túi kế. Hết chỗ giữa chừng thì dừng, giữ lại phần chưa mở và nói lý do.
+- Bản đồ chưa giám định mở nhiều thì giám định và mở luôn trong một bước; quà hiện chung trong cửa sổ bản đồ. Mở 1 cái vẫn như trước.

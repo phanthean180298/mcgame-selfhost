@@ -128,7 +128,7 @@ func (h *stoneBagEffectHandler) Apply(ctx context.Context, uctx *UseContext, cha
 		return nil, err
 	}
 	result := NewEffectResult()
-	result.Message = fmt.Sprintf("Bạn nhận được %s.", granted.Name)
+	result.Message, result.WonName = fmt.Sprintf("Bạn nhận được %s.", granted.Name), granted.Name
 	if granted.Callback != "" {
 		result.ClientPushes = []ClientPush{{Method: granted.Callback, Payload: granted.Payload}}
 	}

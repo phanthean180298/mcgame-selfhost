@@ -46,6 +46,7 @@ type ItemEffectResult struct {
 	GrantedMedals        []GrantedMedalResult
 	ClientPushes         []ClientPush
 	Message              string
+	WonName              string
 	ConsumeItem          bool
 	RefreshCharacterView bool
 	ExpGained            int64

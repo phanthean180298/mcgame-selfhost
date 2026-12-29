@@ -221,6 +221,8 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("isEquSid", h.IsEquSid)
 	dispatcher.Register("moveItemToPage", h.MoveItemToPage)
 	dispatcher.Register("useMultiItem", h.UseMultiItem)
+	dispatcher.Register("bagsToOpen", h.BagsToOpen)
+	dispatcher.Register("openBags", h.OpenBags)
 	dispatcher.Register("itemToTarget", h.ItemToTarget)
 	dispatcher.Register("setDressHide", h.SetDressHide)
 	dispatcher.Register("checkEquipEdit", h.CheckEquipEdit)
