@@ -190,8 +190,8 @@ func TestPetRecalculateStats_ShowAbleUsesFlatGrowBaseAndPerLevelBaseStats(t *tes
 	if got := pet.Property["finalHit"]; got != 103 {
 		t.Fatalf("finalHit = %#v, want 103", got)
 	}
-	if got := pet.Property["finalDodge"]; got != 2 {
-		t.Fatalf("finalDodge = %#v, want 2", got)
+	if got := pet.Property["finalDodge"]; got != 3 {
+		t.Fatalf("finalDodge = %#v, want 3", got)
 	}
 	if got := pet.Property["finalSpeed"]; got != 140 {
 		t.Fatalf("finalSpeed = %#v, want 140", got)

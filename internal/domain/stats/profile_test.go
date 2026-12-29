@@ -127,12 +127,6 @@ func TestBuildBaseStats_AgilityCoefficients(t *testing.T) {
 	if got.Speed != expectedSpeed {
 		t.Fatalf("Speed from agility: got %d, want %d (agility=10 * 1.70)", got.Speed, expectedSpeed)
 	}
-
-	agi := 10.0
-	expectedDodge := int(agi * 0.11)
-	if got.Dodge != expectedDodge {
-		t.Fatalf("Dodge from agility: got %d, want %d (agility=10 * 0.11)", got.Dodge, expectedDodge)
-	}
 }
 
 func TestBuildBaseStats_EnergyAffectsMPAndMagicStats(t *testing.T) {
@@ -227,5 +221,22 @@ func TestBuildBaseStats_AgilityGivesNoCritical(t *testing.T) {
 	profile.PropCritical = 28
 	if got := stats.BuildBaseStats(profile).Critical; got != 28 {
 		t.Errorf("Critical = %d, want the 28 of the data", got)
+	}
+}
+
+func TestBuildBaseStats_DodgeFollowsTheCurveOfThePlayersWiki(t *testing.T) {
+	for _, tc := range []struct {
+		name                  string
+		agility, talent, prop float64
+		want                  int
+	}{
+		{"nothing", 0, 2000, 0, 0},
+		{"hunter", 269, 2000, 0, 22},
+		{"boss Mehdi", 600, 4000, 150, 198},
+	} {
+		profile := stats.Profile{GrowthScale: 2.5, Agility: tc.agility, AptAgility: tc.talent, PropDodge: tc.prop}
+		if got := stats.BuildBaseStats(profile).Dodge; got != tc.want {
+			t.Errorf("%s: dodge %d, want %d", tc.name, got, tc.want)
+		}
 	}
 }

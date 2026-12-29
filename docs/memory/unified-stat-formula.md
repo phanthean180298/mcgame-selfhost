@@ -16,7 +16,7 @@ All character, pet, creature, and boss stat calculations now share a single form
 - Defense from stamina: 2.57; from agility: 0.85
 - MagicDefense from intelligence: 2.71; from energy/spirit: 4.60
 - Hit from strength: 0.08; from agility: 0.05
-- Dodge from agility: 0.11
+- Dodge from agility: `sqrt(1 + agility x talent / 1000) - 1`, no growth, from the wiki of the Vietnamese players (since 29 December 2026; before it was 0.11 a point, which gave the boss Mehdi 975 dodge, now 198)
 - Speed from agility: 1.70
 - Critical from agility: none since 29/12/2026 (was 0.10; the client texts `GAMEPREDEF_S[9]`, `[513]` and `GUIDECANVAS_S[13]` name only speed, dodge and hit for agility). Critical comes from equipment, skills, buffs and `prop_critical`
 

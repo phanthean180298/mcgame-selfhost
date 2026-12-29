@@ -36,6 +36,8 @@ Chờ Phan quyết từng dòng.
 | Loài khắc nhau (người, dã thú, thực vật, máy, ác ma, rồng, boss) | **chưa có** | chữ gốc (`GAMEPREDEF_S` 231 đến 237) ghi loài nào có ưu thế "lớn" và "vừa" với loài nào, boss có ưu thế lớn với tất cả; không ghi mức |
 | Thần (tinh thần) | cho MP 5,75 và thủ ma pháp 4,60, nhiều hơn Trí (4,07 và 2,71); không cho tỉ lệ dính và kháng trạng thái | chữ gốc ghi Thần chủ yếu tăng tỉ lệ dính và kháng trạng thái, chỉ thêm "một ít" thủ ma pháp; không ghi mức |
 | Nhanh nhẹn cộng thủ vật lý | 0,85 mỗi điểm | chữ gốc của Xảo không ghi thủ; bỏ thì mọi người mất thủ, chờ Phan quyết |
+| Né từ nhanh nhẹn | 0,11 mỗi điểm | căn(1 + nhanh nhẹn × tư chất / 1000) − 1, từ 29/12/2026 | wiki người chơi "Công thức trong game"; buff và cột `prop_dodge` cũng cỡ vài điểm đến 150 |
+| Chính xác từ lực và nhanh nhẹn, cách né trừ chính xác | 0,08 lực, 0,05 nhanh nhẹn, gốc 100; tỉ lệ trượt = (né − chính xác)% | giữ nguyên, chưa có nguồn | wiki chỉ nói chính xác cũng theo đường cong, có thêm lực, gốc 90, không ghi hệ số của lực |
 | Trần né, trần giảm sát thương | 50% và 75% | bỏ trần giảm sát thương thì có người không mất máu |
 | SP mỗi lượt, mỗi đòn phải chịu | +5 và +5 | hướng dẫn nói có hồi, không ghi số |
 | Số hiệp tối đa | 30 | bỏ thì trận có thể không dứt |

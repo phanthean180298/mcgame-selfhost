@@ -3,6 +3,11 @@
 // Agility gives no critical rate. The original names speed, dodge and hit for it (Language.as, GAMEPREDEF_S 9 and 513,
 // GUIDECANVAS_S 13); critical rate comes from equipment, skills and buffs, and for creatures from prop_critical of the data.
 // Up to 29 December 2026 a point of agility gave 0.1 here, which had no source.
+//
+// Dodge follows the wiki of the Vietnamese players (vuaphapthuat.fandom.com, page "Công thức trong game"): the square root of
+// 1 + agility x its talent / 1000, less 1, without growth. The prop_dodge of the data (0 to 150) and the buffs of a few points
+// are of that size. Before, 0.11 for each point gave the boss Mehdi 825 on top of his 150. The same page has a curve for hit
+// too, with strength in it and 90 at the start, but not how strength counts, so hit keeps its straight line of our own.
 
 package stats
 
@@ -23,7 +28,7 @@ const (
 	CoeffMagicDefenseFromEnergy = 4.60
 	CoeffHitFromStrength        = 0.08
 	CoeffHitFromAgility         = 0.05
-	CoeffDodgeFromAgility       = 0.11
+	dodgeCurveDivisor           = 1000.0
 	CoeffSpeedFromAgility       = 1.70
 	DefaultGrowthScale          = 0.8
 
@@ -96,7 +101,7 @@ func BuildBaseStats(p Profile) Result {
 	magicDefense := int(effInt*CoeffMagicDefenseFromInt) + int(effEng*CoeffMagicDefenseFromEnergy)
 
 	hit := p.SeedHit + int(effStr*CoeffHitFromStrength) + int(effAgi*CoeffHitFromAgility) + int(p.PropHit)
-	dodge := int(effAgi*CoeffDodgeFromAgility) + int(p.PropDodge)
+	dodge := dodgeFromAgility(p.Agility, p.AptAgility) + int(p.PropDodge)
 	speed := p.SeedSpeed + int(effAgi*CoeffSpeedFromAgility) + int(p.PropSpeed)
 	critical := int(p.PropCritical)
 
@@ -113,6 +118,10 @@ func BuildBaseStats(p Profile) Result {
 		Speed:        speed,
 		Critical:     critical,
 	}
+}
+
+func dodgeFromAgility(points, talent float64) int {
+	return int(math.Sqrt(1+max(0, points*talent)/dodgeCurveDivisor) - 1)
 }
 
 func ApplyLifePercent(maxHP int, lifePercent float64) int {

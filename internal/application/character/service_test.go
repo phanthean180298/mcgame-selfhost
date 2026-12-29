@@ -363,8 +363,8 @@ func TestBuildViewPropertiesFromBase_UsesBaseCharacterValues(t *testing.T) {
 	if got := props["finalCritical"]; got != 0 {
 		t.Fatalf("finalCritical = %v, want 0", got)
 	}
-	if got := props["finalDodge"]; got != 1 {
-		t.Fatalf("finalDodge = %v, want 1", got)
+	if got := props["finalDodge"]; got != 0 {
+		t.Fatalf("finalDodge = %v, want 0", got)
 	}
 	if got := props["finalSpeed"]; got != 124 {
 		t.Fatalf("finalSpeed = %v, want 124", got)
