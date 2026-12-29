@@ -3,19 +3,34 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Evolution, EvolutionData } from "../../src/game/petEvolution.ts";
 import { Library } from "../../../client-demo/tools/original/pictures.ts";
-import { readMainMovie } from "../../../client-demo/tools/original/swf.ts";
+import { readMainMovie, readMovie } from "../../../client-demo/tools/original/swf.ts";
 import type { SoulData, SoulRow } from "../../src/game/petSoul.ts";
 import type { GuardData, GuardRow } from "../../src/game/petGuard.ts";
 import { packAwaken, packFeathers } from "./growth.ts";
-import { fileOf, pathOf, ROOT, rowsOf } from "./names.ts";
+import { fileOf, original, pathOf, ROOT, rowsOf } from "./names.ts";
 
 /** The board behind the beasts and the magic circle of every level, 1 to 5. */
 const PICTURES = Array.from({ length: 7 }, (_, index) => String(4130220000810 + index));
 /** The circle under a figure and the arrow between the two. */
 const [CIRCLE, ARROW] = ["4130220000215", "4130220000217"] as const;
 const EVOLVING = 10;
+/** The magic circle that turns under the holy beast has a film for every level. Its parts, from the lowest up: the pale disc, the wheel, the star and the sign. */
+const [CIRCLES, CIRCLE_FILM] = [["106016", "106017", "106018", "106019", "106020"], 16] as const;
+const CIRCLE_PARTS = ["disc", "wheel", "star", "sign"] as const;
 const [LAST_ROUND, LAST_STAGE] = [2, 9] as const;
 const count = (value: string | undefined): number => Number(value) || 0;
+
+function packCircles(save: (name: string, words: string) => void): void {
+  CIRCLES.forEach((code, index) => {
+    const art = new Library(readMovie(original(`resource/effect/EFF_PLAYER_${code}.swf`)!));
+    const parts = art.stage(art.stage(CIRCLE_FILM)[0]!.id);
+    CIRCLE_PARTS.forEach((name, at) => {
+      const drawn = art.svg(parts[at]!.id);
+      if (!drawn) throw new Error(`The ${name} of the circle ${code} has no picture`);
+      save(`guard/${name}${index + 1}.svg`, drawn.source);
+    });
+  });
+}
 
 export function packPetData(save: (name: string, words: string) => void, share: (path: string, file: string) => void): void {
   const words = readFileSync(join(ROOT, "docs/client/config/Language.as"), "utf8");
@@ -24,6 +39,7 @@ export function packPetData(save: (name: string, words: string) => void, share: 
   const pictures = PICTURES.map((code) => pathOf(code)!);
   for (const path of pictures) { const file = fileOf(`icon/${path}`); if (file) share(`icons/${path}`, file); }
   save("data/petGuard.json", JSON.stringify({ rows: Object.fromEntries(rows), pictures, guides: [read("PANEL_PETGUARD", 21), read("PANEL_PETGUARDINSIDE", 22)] } satisfies GuardData));
+  packCircles(save);
   packTemplates(save);
   packEvolutions(save, share);
   packSouls(save);

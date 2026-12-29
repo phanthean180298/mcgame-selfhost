@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { chestWords, CHESTS, clashes, PetArena, placesAt, priceOfFight, priceOfWait, teamFor, teamOf } from "../src/game/petArena.ts";
+import { chestWords, CHESTS, clashes, groupAt, PetArena, placesAt, priceOfFight, priceOfWait, teamFor, teamOf } from "../src/game/petArena.ts";
 import type { Pet } from "../src/game/pets.ts";
 import type { Session } from "../src/game/session.ts";
 import type { Value } from "../src/net/channel.ts";
@@ -27,4 +27,9 @@ test("shows itself among its rivals and remembers a fight", () => {
   expect([arena.hasEntered, arena.own.rank, arena.own.today, arena.rivals[0]!.rate, arena.rivals[1]!.rate]).toEqual([true, 2, 2, "34%", "0"]);
   heard.get("onPetArenaFight")!({ guest: false, g_cid: 2, g_name: "B", result: 1, pnt: 0, today: 3, cd: Date.now() + 9_000_000, maxCombo: 4 });
   expect([arena.own.today, arena.log[0]!.words, arena.waitLeft() <= 600, arena.waitLeft() > 590]).toEqual([3, " thành công, nhận 0 điểm", true, true]);
+  arena.note("Chỉ 10 cơ hội");
+  expect(arena.log.at(-1)).toMatchObject({ name: "", words: "Chỉ 10 cơ hội" });
+});
+test("knows the group of a level", () => {
+  expect([35, 74, 75, 114, 115, 135, 160].map(groupAt)).toEqual([0, 0, 1, 2, 3, 4, 5]);
 });

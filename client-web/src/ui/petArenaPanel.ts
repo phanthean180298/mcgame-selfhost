@@ -1,6 +1,6 @@
 /** "Đấu pet" in the places of the original (PetArenaPanel), with its two lists of ranks (PetArenaRankPanel, PetArenaPrevRankPanel). */
 import "./petArenaPanel.css";
-import { CHESTS, chestWords, LEAST_LEVEL, MOST_FIGHTS, PetArena, placesAt, priceOfFight, priceOfWait, rowsIn, type Rival } from "../game/petArena.ts";
+import { CHESTS, chestWords, groupAt, LEAST_LEVEL, MOST_FIGHTS, PetArena, placesAt, priceOfFight, priceOfWait, rowsIn, type Report, type Rival } from "../game/petArena.ts";
 import type { Session } from "../game/session.ts";
 import type { Value } from "../net/channel.ts";
 import { askBox, attempt, showRules } from "./ask.ts";
@@ -8,27 +8,43 @@ import { sample } from "./bench.ts";
 import { teamNames } from "./data.ts";
 import { make } from "./dom.ts";
 import { box as tickBox, line, press, tabsAt } from "./exact.ts";
-import { button, slot } from "./frame.ts";
+import { slot } from "./frame.ts";
+import { Grid, type GridRow, type Head } from "./grid.ts";
 import { hint } from "./hover.ts";
 import { see } from "./itemView.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
+import { strangerLines, type Meeting } from "./personLines.ts";
 import type { PetTeamPanel } from "./petTeamPanel.ts";
-import { tabRow, table } from "./tables.ts";
+import { popMenu } from "./popMenu.ts";
+import { tabRow } from "./tables.ts";
 
 const [MINUTE, SECOND, POINT_SHOP] = [60, 1000, 98];
 const KEEP_NAME = "nl";
 const GROUPS = ["Nhóm A", "Nhóm B", "Nhóm C", "Nhóm D", "Nhóm E (135-154)", "Nhóm F (155+)"];
-const FIRST = "Vui lòng đầu tiên hãy báo danh.";
+const RIVALS: readonly Head[] = [["Hạng", 40], ["Tên đội", 104], ["Tên chủ nhân", 104], ["Tỷ lệ thắng", 50], ["Khiêu chiến", 66]];
+const [TEAM, OWNER]: readonly Head[] = [["Tên đội", 100], ["Tên chủ nhân", 100]];
+const RANKS: readonly Head[] = [["Hạng", 40], TEAM!, OWNER!, ["Cấp độ", 44]];
+const STREAKS: readonly Head[] = [["Hạng", 40], TEAM!, OWNER!, ["Cấp độ", 37], ["Liên trảm", 37]];
+const LAST_WEEK: readonly Head[] = [["Hạng", 48.3], ["Tên đội", 164.2], ["Tên chủ nhân", 193.2], ["Cấp độ", 48.3]];
+const WATCH = "Sau khi khiêu chiến sẽ tự động xem chiến cuộc";
+const FIRST = "Vui lòng đầu tiên hãy báo danh";
 const GUIDE = `Hướng dẫn:
-1. Đặt tên đội pet, không thể đổi cho đến mùa thi đấu tiếp theo.
-2. Pet xuất chiến phải khóa, có ít nhất một con phẩm chất tím trở lên, và không vượt quá cấp nhân vật 5 cấp.
+1. Đặt tên đội pet, không thể đổi cho đến mùa thi đấu liên server tiếp theo.
+2. Pet xuất chiến phải {#FF0000|khóa}, có ít nhất {#C304EC|một con phẩm chất tím trở lên}, và không vượt quá cấp nhân vật 5 cấp.
 3. Chọn pet từ danh sách đặt vào bảng xuất chiến, số lượng tối đa tùy cấp nhân vật (mỗi loại chỉ 1 con):
-Nhóm A (cấp 35–74): 2
-Nhóm B (75–94): 3
-Nhóm C (95–114): 4
-Nhóm D (115–134): 5
-Nhóm E (135 trở lên): 5
-4. Vị trí pet khi chiến đấu từ trái sang phải.`;
+Nhóm,  Cấp,   Số lượng
+A: 35–74      2
+B: 75–94      3
+C: 95–114     4
+D: 115–134    5
+E: 135+       5
+4. Vị trí pet khi chiến đấu {#00FF00|từ trái sang phải tương ứng từ dưới lên}, đối thủ ngược lại. Mỗi thú có thể đặt AI riêng.
+5. Thuộc tính không bao gồm tu luyện, kỹ năng, buff nhân vật, chỉ tính thuộc tính thú, khắc ấn, hộ vệ, trang bị.`;
+/** A row of a list of ranks: rank, team, owner, level and what else the list tells. */
+const rowsOf = (all: Value | undefined, change: (row: Record<string, unknown>, index: number) => Record<string, unknown> = (row) => row): readonly GridRow[] => rowsIn(all).map((row, index) => {
+  const { rank, tName, name, level, last } = change(row, index);
+  return { id: String(index), cells: [String(Number(rank) + 1), ...[tName, name, level, ...(last === undefined ? [] : [last])].map((words) => String(words ?? ""))] };
+});
 const two = (value: number): string => String(value).padStart(2, "0");
 
 export class PetArenaPanel {
@@ -37,9 +53,10 @@ export class PetArenaPanel {
   private clock = 0;
   private readonly body = make("div");
   private readonly wait = line("", [145, 101, 52, 18]);
+  private readonly rivals = new Grid("Đối thủ", [308, 127, 364, 285], RIVALS);
   private readonly redraw = (): void => this.draw();
   private readonly arena: PetArena;
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly teams: PetTeamPanel, private readonly tell: (words: string) => void) { this.arena = new PetArena(session); }
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly teams: PetTeamPanel, private readonly meeting: Meeting, private readonly tell: (words: string) => void) { this.arena = new PetArena(session); }
 
   toggle(): void {
     if (this.box) return this.close();
@@ -72,20 +89,20 @@ export class PetArenaPanel {
   }
   private fight(rival: Rival): void {
     const { own } = this.arena;
-    if (own.today >= own.most) return this.tell("Đã vượt quá giới hạn số lần khiêu chiến. Nếu muốn tiếp tục khiêu chiến, hãy nhấp chọn Tăng thêm.");
-    if (this.arena.waitLeft() > 0) return this.tell("Bạn chờ một lát hãy khiêu chiến tiếp, hoặc nhấn Hủy chờ.");
+    if (own.today >= own.most) return this.tell("Đã vượt quá giới hạn số lần khiêu chiến. Nếu muốn tiếp tục khiêu chiến, hãy nhấp chọn Tăng số lần khiêu chiến");
+    if (this.arena.waitLeft() > 0) return this.tell("Bạn chờ một lát hãy khiêu chiến tiếp, hoặc nhấn vào [Hủy thời gian chờ]");
     this.arena.fight(rival);
   }
   private buyFight(): void {
     const { hasEntered, own } = this.arena;
-    if (!hasEntered) return this.tell(FIRST);
-    if (own.most >= MOST_FIGHTS) return this.tell("Hôm nay không thể tăng thêm lượt khiêu chiến.");
+    if (!hasEntered) return this.arena.note(FIRST);
+    if (own.most >= MOST_FIGHTS) return this.arena.note("Chỉ 10 cơ hội chiến đấu trong 1 ngày");
     this.ask(`Bạn xác định tốn ${priceOfFight(own.most)} vàng để có thêm 1 lần khiêu chiến không?`, () => this.arena.buyFight());
   }
   private endWait(): void {
-    if (!this.arena.hasEntered) return this.tell(FIRST);
+    if (!this.arena.hasEntered) return this.arena.note(FIRST);
     const left = this.arena.waitLeft();
-    if (left <= 0) return this.tell("Có thể trực tiếp khiêu chiến, không cần hủy thời gian chờ.");
+    if (left <= 0) return this.arena.note("Có thể trực tiếp khiêu chiến, hủy thời gian chờ");
     this.ask(`Bạn xác định tốn ${priceOfWait(left)} vàng để bỏ thời gian chờ không?`, () => this.arena.endWait());
   }
   private drawWait(): void { const left = this.arena.waitLeft(); this.wait.textContent = `${two(Math.floor(left / MINUTE))}:${two(left % MINUTE)}`; }
@@ -93,26 +110,30 @@ export class PetArenaPanel {
     if (!this.box) return;
     this.drawWait();
     const { own, hasEntered, log, rivals } = this.arena;
-    const rows = rivals.map((rival) => {
-      const isMe = String(rival.id) === this.session.me;
-      const go = button("Khiêu chiến", "plain", () => this.fight(rival));
-      return make("tr", isMe ? "me" : "", ...[String(rival.rank), rival.team, rival.owner, rival.rate].map((words) => make("td", "", words)), make("td", "", ...(isMe ? [] : [go])));
-    });
-    const say = make("div", "scroll arena-log", ...log.map(({ name, words, isGuest }) => make("p", "", ...(isGuest ? [make("b", "", name), words] : ["Khiêu chiến ", make("b", "", name), words]))));
-    const guide = button("Giúp đỡ", "main", () => showRules(this.ui, GUIDE, "Giúp đỡ"));
-    const watch = tickBox("Sau khi khiêu chiến sẽ tự động xem chiến cuộc", [500, 54, 180, 20], false, () => undefined, 10);
-    Object.assign(watch, { disabled: true, title: "Chưa xem lại được trận: máy chủ chỉ giữ kết quả." });
+    this.rivals.fill(rivals.map((rival) => {
+      const go = (): HTMLElement => { const one = press("Khiêu chiến", [0, 0, 60, 20], "plain", () => this.fight(rival)); one.style.position = "static"; return one; };
+      return { id: String(rival.id), cells: [String(rival.rank), rival.team, rival.owner, rival.rate, String(rival.id) === this.session.me ? "" : go()] };
+    }));
+    const say = make("div", "scroll arena-log", ...log.map((report) => this.report(report)));
+    const watch = tickBox("Sau khi khiêu chiến…", [530, 55, 140, 22], false, () => undefined, undefined, "#1deefb");
+    Object.assign(watch, { disabled: true, title: `${WATCH}. Chưa xem lại được trận: máy chủ chỉ giữ kết quả.` });
     this.body.replaceChildren(
-      line(`Hạng h.tại của bạn: ${hasEntered ? own.rank : "Chưa báo danh"}`, [30, 47, 167, 22], { size: 14, color: "#fa5b05" }), press("Xem bảng xếp hạng", [205, 46, 70, 22], "plain", () => void this.showRanks()),
-      line("Số lần khiêu chiến:", [30, 76, 113, 18]), line(`${own.today}/${own.most}`, [145, 76, 52, 18]), press("Tăng thêm", [205, 74, 70, 22], "plain", () => this.buyFight()),
-      line("T.gian chờ k.chiến:", [30, 101, 113, 18]), press("Hủy chờ", [205, 99, 70, 22], "plain", () => this.endWait()),
-      line("Thắng liên tục cao nhất tuần này:", [30, 127, 113, 18]), line(String(own.combo), [145, 127, 58, 18]),
-      line("Xếp hạng tuần trước:", [30, 153, 113, 18]), line(own.lastRank < 0 ? "Tối đa là 200" : String(own.lastRank + 1), [145, 153, 58, 18]), press("Nhận thưởng", [205, 150, 70, 22], "plain", () => (hasEntered ? this.arena.takeAward() : this.tell(FIRST))),
-      line("Điểm hiện tại:", [30, 177, 90, 18]), line(String(this.session.self.paPnt ?? 0), [145, 177, 49, 18]), press("Shop điểm thưởng", [205, 175, 70, 22], "plain", () => this.do(this.session.ask("openShopDirect", POINT_SHOP))),
-      line("Xem phần thưởng xếp hạng", [24, 201, 264, 20], { align: "center" }), ...CHESTS.map((chest, index) => this.chest(chest, index)), at(say, 26, 273, 260, 140),
-      press(hasEntered ? "Sửa đổi thiết lập" : "Báo danh", [323, 54, 90, 24], "main", () => this.setTeam(), 14), at(guide, 420, 54, 90, 24), watch,
-      at(make("div", "scroll arena-list", table(["Hạng", "Tên đội", "Tên chủ nhân", "Tỷ lệ thắng", "Khiêu chiến"], rows)), 306, 119, 368, 294));
+      line(`Hạng h.tại của bạn:${hasEntered ? own.rank : "Chưa báo danh"}`, [30, 47, 173, 22], { size: 14, color: "#fa5b05" }), press("Xem bảng xếp hạng", [205, 46, 70, 23], "plain", () => void this.showRanks()),
+      line("Số lần khiêu chiến:", [30, 76, 113, 18]), line(`${own.today}/${own.most}`, [145, 76, 52, 18]), press("Tăng thêm:", [205, 74, 70, 23], "plain", () => this.buyFight()),
+      line("T.gian chờ k.chiến:", [30, 101, 113, 18]), press("Hủy chờ", [205, 99, 70, 23], "plain", () => this.endWait()),
+      line("Thắng liên tục cao nhất tuần này:", [30, 127, 185, 18]), line(String(own.combo), [218, 127, 55, 18]),
+      line("Xếp hạng tuần trước:", [30, 153, 113, 18]), line(own.lastRank < 0 ? "Tối đa là 200" : String(own.lastRank + 1), [145, 153, 58, 18]), press("Nhận thưởng", [205, 150, 70, 23], "plain", () => (hasEntered ? this.arena.takeAward() : this.arena.note(FIRST))),
+      line("Điểm hiện tại:", [30, 177, 90, 18]), line(String(this.session.self.paPnt ?? 0), [145, 177, 49, 18]), press("Shop điểm thưởng", [205, 175, 70, 23], "plain", () => this.do(this.session.ask("openShopDirect", POINT_SHOP))),
+      at(make("div", "arena-strip", "Xem phần thưởng xếp hạng"), 24, 201, 264, 20), at(make("div", "arena-strip"), 305, 91, 370, 20), ...CHESTS.map((chest, index) => this.chest(chest, index)), at(say, 26, 273, 260, 140),
+      press(hasEntered ? "Sửa đổi thiết lập" : "Báo danh", [323, 54, 90, 26], "main", () => this.setTeam(), 14), press("Giúp đỡ", [420, 54, 90, 26], "main", () => showRules(this.ui, GUIDE, "Giúp đỡ"), 14), watch, this.rivals.element);
     say.scrollTop = say.scrollHeight;
+  }
+  private report({ id, before, name, words }: Report): HTMLElement {
+    if (!name) return make("p", "", words);
+    const who = make("button", "", `[${name}]`);
+    who.type = "button";
+    who.addEventListener("click", ({ clientX, clientY }) => popMenu(this.ui, clientX, clientY, strangerLines(this.meeting, String(id), name)));
+    return make("p", "", before, who, words);
   }
   private chest(chest: (typeof CHESTS)[number], index: number): HTMLElement {
     const place = at(make("div", "", slot(undefined)), 60 + index * 54, 226);
@@ -121,18 +142,19 @@ export class PetArenaPanel {
   }
   private async showRanks(): Promise<void> {
     await attempt(this.session, this.tell, this.session.askFor("onPetArenaRank", "getPetArenaRank").then(({ r, c }) => {
-      const rows = (all: Value | undefined, tell: (row: Record<string, Value>, index: number) => readonly unknown[]): readonly HTMLTableRowElement[] => rowsIn(all).map((row, index) => make("tr", "", ...tell(row as Record<string, Value>, index).map((words) => make("td", "", String(words ?? "")))));
-      this.openRanks("Xếp hạng Pet", { width: 650, height: 400 }, at(make("div", "scroll arena-list", table(["Hạng", "Tên chủ nhân", "Thắng"], rows(r, ({ rank, name, win, total }) => [Number(rank) + 1, name, `${String(win)}/${String(total)}`]))), 5, 45, 300, 280),
-        at(make("div", "scroll arena-list", table(["Hạng", "Tên chủ nhân", "Liên trảm"], rows(c, ({ name, maxCombo }, index) => [index + 1, name, maxCombo]))), 310, 45, 330, 280),
-        press("Xem Bảng xếp hạng tuần trước", [79, 339, 110, 22], "plain", () => void this.showLastWeek()), line("*Sau khi bảo trì, bảng xếp hạng sẽ được làm mới", [195, 340, 300, 20]));
+      const [ranks, streaks] = [new Grid("Xếp hạng Pet", [13, 48, 284, 234], RANKS), new Grid("Liên trảm", [318, 48, 314, 234], STREAKS)];
+      ranks.fill(rowsOf(r));
+      streaks.fill(rowsOf(c, (row, index) => ({ ...row, rank: index, last: row.combo ?? row.maxCombo ?? 0 })));
+      this.openRanks("Xếp hạng Pet", { width: 650, height: 400 }, ranks.element, streaks.element,
+        press("Xem Bảng xếp hạng tuần trước", [79, 339, 100, 23], "plain", () => void this.showLastWeek()), line("*Sau khi bảo trì, bảng xếp hạng sẽ được làm mới", [192, 340, 300, 20]));
     }), "Chưa tải được bảng xếp hạng.");
   }
   private async showLastWeek(): Promise<void> {
     await attempt(this.session, this.tell, this.session.askList("getLastPetArenaRank").then((all) => {
-      const list = at(make("div", "scroll arena-list"), 10, 70, 460, 240);
-      const show = (group: number): void => list.replaceChildren(table(["Hạng", "Tên đội", "Tên chủ nhân", "Cấp độ"], rowsIn(all[group]).map(({ rank, tName, name, level }) => make("tr", "", ...[Number(rank) + 1, tName, name, level].map((words) => make("td", "", String(words ?? "")))))));
-      show(0);
-      this.openRanks("Bảng xếp hạng tuần trước", { width: 480, height: 360 }, at(make("div", "well"), 5, 65, 470, 250), list, tabsAt(tabRow("Nhóm", GROUPS.map((name) => ({ name })), show), 14, 46, [70, 70, 70, 70, 84, 84]));
+      const list = new Grid("Bảng xếp hạng tuần trước", [13, 73, 454, 234], LAST_WEEK);
+      const tabs = tabRow("Nhóm", GROUPS.map((name) => ({ name })), (group) => list.fill(rowsOf(all[group])));
+      this.openRanks("Bảng xếp hạng tuần trước", { width: 480, height: 360 }, at(make("div", "well"), 5, 65, 470, 250), list.element, tabsAt(tabs, 14, 46, [70, 70, 70, 70, 84, 84]));
+      tabs.querySelectorAll("button")[groupAt(Number(this.session.self.level ?? 0))]?.click();
     }), "Chưa tải được bảng xếp hạng.");
   }
   private openRanks(title: string, size: { readonly width: number; readonly height: number }, ...inside: readonly HTMLElement[]): void {

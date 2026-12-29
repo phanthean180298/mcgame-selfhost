@@ -8,8 +8,8 @@ export interface VipData { readonly rights: readonly Right[]; readonly rules: st
 export interface Taken { readonly day: string; readonly type: number; readonly time: number }
 export interface Vip { readonly level: number; readonly card: number; readonly experience: number; readonly until: number; readonly taken: Readonly<Record<string, Taken>>; readonly canCatchUp: boolean }
 
-export const LEVELS = [{ name: "Trắng", color: "#fff" }, { name: "Lục", color: "#0f0" }, { name: "Lam", color: "#5aa2ff" }, { name: "Tím", color: "#f3f" }, { name: "Cam", color: "#ff8a3c" }, { name: "Vàng", color: "#ff0" }, { name: "Đỏ", color: "#ff5a4a" }, { name: "Bạch Kim", color: "#d8dee6" }, { name: "Kim Cương", color: "#eebb22" }] as const;
-export const CARDS = [{ card: 3, name: "Thẻ Nửa Năm", days: 180, gold: 2888 }, { card: 2, name: "Thẻ Quý", days: 90, gold: 1688 }, { card: 1, name: "Thẻ Tháng", days: 30, gold: 688 }] as const;
+export const LEVELS = [{ name: "Trắng", words: "{#FFFFFF|Trắng}" }, { name: "Lục", words: "{#00FF00|Lục}" }, { name: "Lam", words: "{#0066FF|Lam}" }, { name: "Tím", words: "{#FF33FF|Tím}" }, { name: "Cam", words: "{#FA5B05|Cam}" }, { name: "Vàng", words: "{#FFFF00|Vàng}" }, { name: "Đỏ", words: "{#FF0000|Đỏ}" }, { name: "Bạch Kim", words: "{#000000|Bạch Kim}" }, { name: "Kim Cương", words: "{#00FF00|[}{#FF33FF|Kim }{#EEBB22|Cương}{#FF0000|]}" }] as const;
+export const CARDS = [{ card: 3, name: "Thẻ Nửa Năm", color: "#0066FF", days: 180, gold: 2888 }, { card: 2, name: "Thẻ Quý", color: "#00FF00", days: 90, gold: 1688 }, { card: 1, name: "Thẻ Tháng", color: "#FFFFFF", days: 30, gold: 688 }] as const;
 /** From how much experience each level counts. */
 export const STEPS = [0, 15_000, 45_000, 105_000, 205_000, 355_000, 555_000, 805_000, 1_105_000] as const;
 /** Opens a window, is taken now and then, always works, catches up on what was missed. */
@@ -40,8 +40,9 @@ export function shareOf(experience: number): number {
 }
 /** A lower card than the running one is not sold. */
 export function whyNotBuy(vip: Vip, card: number): string { return vip.level > 0 && card < vip.card ? "Không thể đổi sang thẻ thấp hơn." : ""; }
-export function askWords(vip: Vip, { card, name, days, gold }: (typeof CARDS)[number]): string {
-  if (vip.level <= 0 || vip.card <= 0) return `Tiêu ${gold} vàng để mua ${name} (${days} ngày)?`;
-  return `${card === vip.card ? "Xác nhận mua kéo dài thời gian VIP?" : "Đổi thẻ thì không thể kéo dài thời gian VIP, xác nhận đổi?"} (${name}: ${gold} vàng)`;
+/** The words of the original, with its marks for colours. */
+export function askWords(vip: Vip, { card, name, color, days, gold }: (typeof CARDS)[number]): string {
+  if (vip.level <= 0 || vip.card <= 0) return `Tiêu ${gold} để mua {${color}|${name}} (${days} ngày)?`;
+  return card === vip.card ? "Xác nhận mua kéo dài thời gian VIP?" : "Đổi thẻ thấp thì không thể kéo dài thời gian VIP, xác nhận đổi?";
 }
 export const readVip = async (session: Session): Promise<Vip> => vipOf(await session.ask("initPmData"));

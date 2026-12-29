@@ -4,15 +4,23 @@ import type { Session } from "../game/session.ts";
 import { askWords, CARDS, LEVELS, readVip, RightKind, rightsAt, shareOf, STEPS, takenOf, usedNow, vipOf, whyNotBuy, wordsAt, type Right, type Vip, type VipData } from "../game/vip.ts";
 import { portraitOf } from "../world/look.ts";
 import { askBox, attempt } from "./ask.ts";
-import { number, vipData } from "./data.ts";
+import { vipData } from "./data.ts";
 import { make } from "./dom.ts";
-import { line, press, tabsAt } from "./exact.ts";
+import { coloured } from "./colouredWords.ts";
+import { line, lines, press, tabsAt, told } from "./exact.ts";
+import { Grid, type Head } from "./grid.ts";
 import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
-import { table, tabRow } from "./tables.ts";
+import { tabRow } from "./tables.ts";
 
-const [BAR_LEFT, BAR_WIDTH] = [94, 372];
+/** Where the badge of each level stands over the bar. */
+const BADGES = [85.5, 130, 177, 222, 270, 315, 362, 409, 455] as const;
+const CARD_WIDTH = 151;
+const HEADS: readonly Head[] = [["Đặc quyền chức năng", 141.9], ...LEVELS.map(({ name }): Head => [name, 41.2])];
+const [GREEN, RED] = ["#00ff00", "#ff0000"];
+const clock = (time: number): string => { const at = new Date(time); return `${at.getFullYear()}/${at.getMonth() + 1}/${at.getDate()} ${at.getHours()}:${at.getMinutes()}:${at.getSeconds()}`; };
 const SIGNS = [["rich", "T.Sản", "K.Phiếu"], ["care", "T.Thuật", "Tăng tốc"], ["power", "S.Mạnh", "Th.Tính"]] as const;
+const SIGN_WIDTH = 169;
 const picture = (name: string, look = ""): HTMLImageElement => Object.assign(make("img", look), { src: `/art/vip/${name}.svg`, alt: "" });
 
 export class VipPanel {
@@ -49,38 +57,43 @@ export class VipPanel {
     const isOn = vip.level > 0;
     const level = isOn ? vip.level : this.shown;
     const name = String(this.session.self.name ?? "");
-    const title = line(isOn ? `Thành viên ${LEVELS[level - 1]!.name}: ${name}` : `Thành viên VIP: ${name}`, [91, 45, 282, 23], isOn ? { size: 14, color: LEVELS[level - 1]!.color } : { size: 14 });
-    const bar = hint(at(make("div", "vip-bar", Object.assign(make("i"), { style: `width:${100 * shareOf(vip.experience)}%` })), BAR_LEFT, 90, BAR_WIDTH, 13), `Kinh nghiệm VIP: ${number.format(vip.experience)}`);
-    const until = isOn ? `Dừng đến ${new Date(vip.until).toLocaleString("vi-VN")}` : `Mở VIP ${LEVELS[level - 1]!.name}`;
-    this.body.replaceChildren(at(make("div", "well"), 10, 39, 480, 285), at(Object.assign(make("img", "vip-face"), { src: portraitOf(this.portrait) ?? "", alt: "" }), 24, 48, 49, 49), title, press("Giới thiệu", [381, 45, 84, 23], "plain", () => this.help()),
-      ...STEPS.map((least, index) => hint(at(picture(`level${index + 1}`, index < vip.level ? "" : "off"), BAR_LEFT - 12 + index * (BAR_WIDTH / (STEPS.length - 1)), 66, 24, 24), `VIP ${LEVELS[index]!.name}: từ ${number.format(least)} kinh nghiệm`)), bar,
-      ...CARDS.flatMap((card, index) => this.card(card, 22 + index * 151)),
-      at(make("div", "well"), 19, 175, 460, 142), line(until, [31, 180, 430, 20], { size: 13, color: isOn ? "#7dff7a" : LEVELS[level - 1]!.color }),
-      at(make("ol", "scroll vip-rights", ...rightsAt(this.data.rights, level).map((right) => this.right(right, level))), 29, 202, 440, 108));
+    const title = lines(`Thành viên ${isOn ? LEVELS[level - 1]!.words : "VIP"}:${name}`, [91, 45, 282, 23]);
+    title.classList.add("vip-name");
+    const full = Object.assign(make("i"), { style: `clip-path:inset(0 ${100 - 100 * shareOf(vip.experience)}% 0 0)` });
+    const bar = hint(at(make("div", `vip-bar${isOn ? "" : " off"}`, full), 94, 90, 372, 15), String(vip.experience));
+    const until = isOn ? `Dừng đến {${GREEN}|${clock(vip.until)}}` : `Mở ${LEVELS[level - 1]!.words}`;
+    const head = lines(until, [34, 185, 350, 27]);
+    head.classList.add("vip-until");
+    this.body.replaceChildren(at(make("div", "area"), 10, 39, 480, 285), at(Object.assign(make("img", "vip-face"), { src: portraitOf(this.portrait) ?? "", alt: "" }), 24, 52, 49, 47), title, press("Giới thiệu", [381, 45, 84, 23], "plain", () => this.help()),
+      ...STEPS.map((least, index) => hint(at(picture(`level${index + 1}`, index < vip.level ? "" : "off"), BADGES[index]!, 67, 26, 22), String(least))), bar,
+      ...CARDS.flatMap((card, index) => this.card(card, 22 + index * CARD_WIDTH)), at(make("div", "area"), 19, 175, 460, 140), head,
+      at(make("ol", "scroll vip-rights", ...rightsAt(this.data.rights, level).map((right, index) => this.right(right, level, index + 1))), 29, 213, 436, 91));
   }
   private card(card: (typeof CARDS)[number], left: number): readonly HTMLElement[] {
-    const well = at(make("div", "well vip-card"), left, 107, 146, 64);
+    const well = at(make("div", "plate vip-card"), left, 107, 150, 66);
+    /** A press tells what the card gives, as long as none was ever bought. */
     if (this.vip.level <= 0) {
-      well.classList.toggle("chosen", this.shown === card.card);
+      well.classList.add("open");
       well.addEventListener("click", () => { this.shown = card.card; this.draw(); });
     }
-    return [well, at(picture(`card${card.card}`, "vip-look"), left + 18, 123, 32, 32), line(card.name, [left + 60, 111, 84, 18], { color: LEVELS[card.card - 1]!.color, align: "center" }),
-      at(make("i", "vip-gold"), left + 66, 130, 15, 15), line(number.format(card.gold), [left + 84, 128, 56, 18]), press("Mua", [left + 74, 147, 57, 20], "plain", () => this.buy(card))];
+    return [well, at(picture(`card${card.card}`, "vip-look"), left + 18, 125, 32, 32), line(card.name, [left + 66, 117, 83, 18], { color: card.color }),
+      at(make("i", "vip-gold"), left + 61, 133, 16, 16), line(String(card.gold), [left + 78, 131, 70, 18], { size: 11 }), press("Mua", [left + 85, 147, 57, 20], "plain", () => this.buy(card))];
   }
   private buy(card: (typeof CARDS)[number]): void {
     const why = whyNotBuy(this.vip, card.card) || (Number(this.session.self.gold ?? 0) < card.gold ? "Không đủ vàng." : "");
     if (why) return this.tell(why);
-    askBox(this.ui, "Đặc quyền VIP", askWords(this.vip, card), () => this.session.sendOnly("buyPm", card.card));
+    askBox(this.ui, "Đặc quyền VIP", coloured(askWords(this.vip, card)), () => this.session.sendOnly("buyPm", card.card));
   }
-  private right(right: Right, level: number): HTMLElement {
-    const row = make("li", "", make("span", "", wordsAt(right, level)));
+  private right(right: Right, level: number, order: number): HTMLElement {
+    const row = make("li", "", make("span", "", `${order}: ${wordsAt(right, level)}`));
     const act = this.vip.level > 0 ? this.act(right) : undefined;
     if (act) row.append(act);
     return row;
   }
   private act(right: Right): HTMLElement | undefined {
     const { vip } = this;
-    const link = (words: string, isDone: boolean, fn: () => void): HTMLElement => { const one = Object.assign(make("button", "vip-act", words), { type: "button", disabled: isDone }); one.addEventListener("click", fn); return one; };
+    const link = (words: string, isDone: boolean, fn: () => void): HTMLElement => { const one = Object.assign(make("button", "vip-act", words), { type: "button", disabled: isDone });
+one.style.color = isDone ? RED : GREEN; one.addEventListener("click", fn); return one; };
     const take = (): void => this.session.sendOnly("doPmOperation", String(right.id));
     if (right.kind === RightKind.opens) return link("Mở", false, this.opens[right.id] ?? (() => this.tell("Chức năng này chưa có trong bản mới.")));
     if (right.kind === RightKind.catchesUp) return link(vip.canCatchUp ? "Nhận" : "Đã nhận", !vip.canCatchUp, () => { this.vip = { ...this.vip, canCatchUp: false }; take(); this.draw(); });
@@ -91,11 +104,15 @@ export class VipPanel {
   private help(): void {
     if (this.guide) return this.shut();
     const body = make("div");
-    const rules = (): readonly HTMLElement[] => [...SIGNS.flatMap(([sign, one, two], index) => [at(make("div", "well"), 30 + 175 * index, 78, 171, 64), at(picture(sign), 45 + 175 * index, 82, 54, 55), line(one, [107 + 175 * index, 88, 80, 20], { size: 14, color: "#ffdf71" }), line(two, [107 + 175 * index, 110, 80, 20], { size: 14 })]), at(make("p", "scroll vip-rules", this.data.rules), 30, 148, 525, 164)];
-    const levels = (): readonly HTMLElement[] => [at(make("div", "scroll vip-table", table(["Đặc quyền", ...LEVELS.map(({ name }) => name)], this.data.rights.map(({ short, marks }) => make("tr", "", make("td", "", short), ...marks.map((mark) => make("td", mark === "×" ? "off" : "", mark)))))), 26, 78, 533, 234)];
+    const rules = (): readonly HTMLElement[] => [...SIGNS.flatMap(([sign, one, two], index) => [at(make("div", "area"), 30 + SIGN_WIDTH * index, 73, SIGN_WIDTH, 68), at(picture(sign), 45 + SIGN_WIDTH * index, 79, 54, 55), line(one, [107 + SIGN_WIDTH * index, 85, 85, 20], { size: 13 }), line(two, [107 + SIGN_WIDTH * index, 108, 85, 20])]), told(this.data.rules, [30, 144, 525, 160])];
+    const levels = (): readonly HTMLElement[] => {
+      const grid = new Grid("Đặc quyền cấp độ", [28, 78, 529, 228], HEADS);
+      grid.fill(this.data.rights.map(({ id, short, marks }) => ({ id: String(id), cells: [short, ...marks] })));
+      return [grid.element];
+    };
     const pages = [rules, levels] as const;
     const show = (index: number): void => body.replaceChildren(...pages[index]!());
-    this.guide = originalWindow("Đặc quyền VIP", { width: 585, height: 340 }, () => this.shut(), at(make("div", "well"), 10, 72, 565, 250), tabsAt(tabRow("Đặc quyền VIP", [{ name: "Quy tắc" }, { name: "Đặc quyền cấp độ" }], show), 30, 49, [120, 120]), at(body, 0, 0));
+    this.guide = originalWindow("Đặc quyền VIP", { width: 585, height: 340 }, () => this.shut(), at(make("div", "area"), 10, 39, 565, 285), at(make("div", "area"), 20, 70, 545, 244), tabsAt(tabRow("Đặc quyền VIP", [{ name: "Quy tắc" }, { name: "Đặc quyền cấp độ" }], show), 30, 49, [120, 120]), at(body, 0, 0));
     this.guide.classList.add("vip");
     show(0);
     showWindow(this.ui, this.guide);

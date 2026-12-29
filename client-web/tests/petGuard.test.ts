@@ -10,8 +10,8 @@ test("a full board gives the highest HP the original names", () => {
   const pets = new Map([1, 2, 3, 4, 5, 6, 7].map((id) => [id, pet(id)] as const));
   const guard = guardOf({ lvData: { 0: 5, 2: 30 }, petData });
   expect(gainsOf(0, guard, pets, data).find(({ name }) => name === "HP")?.amount).toBe("84036.0938");
-  expect(gainsOf(2, guard, pets, data)[0]).toEqual({ name: "HP", amount: "64027.5" });
-  expect(gainsOf(1, guard, pets, data)[1]).toEqual({ name: "Giảm STVL Cuối", amount: "6%" });
+  expect(gainsOf(2, guard, pets, data)[0]).toEqual({ name: "HP", amount: "64027.5000", most: "84036.0938" });
+  expect(gainsOf(1, guard, pets, data)[1]).toEqual({ name: "Giảm STVL Cuối", amount: "6.0000%", most: "11.8125%" });
 });
 test("a pet stands once, and three guards of a kind are the most", () => {
   const all = [1, 2, 3, 4, 5].map((id) => pet(id));

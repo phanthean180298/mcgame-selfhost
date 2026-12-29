@@ -78,7 +78,7 @@ export class PrayerPanel {
   private gain({ gained, isLucky }: Circle): readonly HTMLElement[] {
     if (gained <= 0) return [];
     const words = line(`${isLucky ? "Bạo kích! " : ""}Điểm exp +${gained}`, [193, 250, 200, 30], { size: isLucky ? 20 : 16, color: isLucky ? "#ff9d3b" : YELLOW, align: "center" });
-    words.classList.add("prayer-gain");
+    words.classList.add("gain-words");
     setTimeout(() => words.remove(), GAIN_TIME);
     return [words];
   }

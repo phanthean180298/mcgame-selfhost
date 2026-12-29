@@ -7,7 +7,7 @@ import { idOf, looksOf, type Pet } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
 import { attempt } from "./ask.ts";
 import { make } from "./dom.ts";
-import { line, press, type Spot } from "./exact.ts";
+import { line, press, told, type Spot } from "./exact.ts";
 import { slot } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, pager, showWindow } from "./original.ts";
@@ -36,9 +36,9 @@ export class PetTeamPanel {
     this.close();
     [this.work, this.team, this.page] = [work, new Map(), 0];
     const area = (spot: Spot): HTMLElement => at(make("div", "well"), ...spot);
-    this.box = originalWindow(work.title, { width: 530, height: 350 }, () => this.close(), area([5, 40, 160, 144]), area([4, 192, 161, 148]), area([170, 170, 350, 170]), at(make("div", "well"), 170, 40, 350, 120),
-      at(make("p", "scroll team-guide", work.guide), 180, 48, 332, 104), line("Danh sách pet", [5, 45, 160, 20], { size: 14, align: "center" }), line("Danh sách lính", [4, 197, 161, 20], { size: 14, align: "center" }),
-      line("Tạm thời chưa mở", [9, 256, 151, 20], { size: 14, color: "#9a9a9a", align: "center" }), ...(work.name ? [line("Tên nhóm:", [210, 190, 80, 20]), line(work.name, [295, 190, 175, 20], { color: "#ffdf71" })] : []), this.body, at(this.turner.view, 10, 158, 150));
+    this.box = originalWindow(work.title, { width: 530, height: 350 }, () => this.close(), area([5, 40, 160, 144]), area([4, 192, 161, 148]), area([170, 170, 350, 170]), told(work.guide, [170, 40, 350, 120]),
+      line("Danh sách pet", [5, 45, 160, 20], { size: 14, align: "center" }), line("Danh sách lính", [4, 197, 161, 20], { size: 14, align: "center" }),
+      line("Tạm thời chưa mở", [9, 256, 151, 20], { size: 14, color: "#9a9a9a", align: "center" }), ...(work.name ? [line("Tên nhóm:", [210, 190, 80, 20]), at(make("div", "field exact left", work.name), 295, 190, 175, 20)] : []), this.body, at(this.turner.view, 10, 158, 150));
     this.box.classList.add("team");
     this.draw();
     showWindow(this.ui, this.box);
@@ -82,7 +82,7 @@ export class PetTeamPanel {
       return [at(make("div", "", pet ? show(pet, () => { this.team = new Map([...this.team].filter(([one]) => one !== place)); this.draw(); }) : slot(undefined)), left, 220), skills];
     });
     const save = press(work.yes, [300, 315, 90, 22], "plain", () => {
-      if (this.team.size === 0) return this.tell("Hãy đặt vào pet cần xuất trận.");
+      if (this.team.size === 0) return this.tell("Đặt pet và lưu lại thiết lập");
       save.disabled = true;
       void attempt(this.session, this.tell, work.save(this.team).then(() => { if (this.work === work) this.close(); if (work.done) this.tell(work.done); }), "Chưa lưu được đội pet.").finally(() => { save.disabled = false; });
     });

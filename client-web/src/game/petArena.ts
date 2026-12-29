@@ -6,8 +6,8 @@ import type { Session } from "./session.ts";
 
 export interface Rival { readonly id: number; readonly rank: number; readonly team: string; readonly owner: string; readonly rate: string }
 export interface Own { readonly rank: number; readonly today: number; readonly most: number; readonly readyAt: number; readonly combo: number; readonly lastRank: number; readonly group: number }
-/** A line of the log. "id" is the other player. */
-export interface Report { readonly id: number; readonly name: string; readonly words: string }
+/** A line of the log. "id" is the other player, whose name stands between the words. A note of the window names nobody. */
+export interface Report { readonly id: number; readonly before: string; readonly name: string; readonly words: string }
 const NOBODY: Own = { rank: 0, today: 0, most: 20, readyAt: 0, combo: 0, lastRank: -1, group: 0 };
 export const [LEAST_LEVEL, FREE_FIGHTS, MOST_FIGHTS] = [35, 20, 30];
 const [WAIT, SECONDS_FOR_GOLD, GOLD_A_FIGHT, LOG_LENGTH, WON, PERCENT, SECOND] = [600, 30, 5, 30, 1, 100, 1000];
@@ -28,6 +28,9 @@ export const PLACES = [8, 6, 5, 7, 9] as const;
 export type Place = (typeof PLACES)[number];
 const GROUP_LEVELS = [35, 75, 95, 115];
 export const placesAt = (level: number): readonly Place[] => { const open = Math.max(2, GROUP_LEVELS.filter((least) => level >= least).length + 1); return PLACES.filter((place) => place < 5 + open); };
+const GROUPS_FROM = [75, 95, 115, 135, 155];
+/** The group of a level, from nought. */
+export const groupAt = (level: number): number => GROUPS_FROM.filter((least) => level >= least).length;
 export type Team = ReadonlyMap<Place, number>;
 export const teamOf = (value: Value | undefined): Team => { const all = dict(value); return new Map(PLACES.map((place) => [place, Number(dict(all[place]).pid) || 0] as const).filter(([, pet]) => pet > 0)); };
 export const teamFor = (team: Team): Record<string, Value> => Object.fromEntries([...team].map(([place, pid]) => [String(place), { pid, pos: place }]));
@@ -39,26 +42,28 @@ function reportOf(value: Value | undefined): Report {
   const { guest, result, roll, rank, pnt, h_cid: hostId, h_name: host, g_cid: guestId, g_name: other } = dict(value);
   const isWon = Number(result) === WON;
   const points = Number(roll) || 0;
-  if (guest) return { id: Number(hostId), name: String(host ?? ""), words: `${points ? ` đã đạt đến ${points} điểm,` : ""} khiêu chiến ${isWon ? `thành công${rank === undefined ? "" : `. Bạn đã đạt được hạng ${Number(rank) + 1}`}` : "thất bại, bảo vệ thành công danh hiệu"}` };
-  return { id: Number(guestId), name: String(other ?? ""), words: ` ${isWon ? "thành công" : "thất bại"}, nhận ${Number(pnt) || 0} điểm` };
+  if (guest) return { id: Number(hostId), before: "", name: String(host ?? ""), words: `${points ? ` đã ${isWon ? "đạt đến" : "trượt"} ${points} điểm,` : ""} khiêu chiến ${isWon ? `thành công${rank === undefined ? "" : `. Bạn đã đạt được hạng ${Number(rank) + 1}`}` : "thất bại, bảo vệ thành công danh hiệu"}` };
+  return { id: Number(guestId), before: points ? `Bạn đạt ${points} điểm, khiêu chiến ` : "Khiêu chiến ", name: String(other ?? ""), words: ` ${isWon ? "thành công" : "thất bại"}, nhận ${Number(pnt) || 0} điểm` };
 }
 export class PetArena {
   own = NOBODY;
   hasEntered = false;
   rivals: readonly Rival[] = [];
-  log: readonly (Report & { readonly isGuest: boolean })[] = [];
+  log: readonly Report[] = [];
   readonly changed = new Set<() => void>();
   constructor(private readonly session: Session) {
     session.listen("onGetEnemies", (all) => { this.keep(all); this.draw(); });
     session.listen("onPetArenaFight", (value) => {
       const news = dict(value);
-      this.log = [...this.log, { ...reportOf(value), isGuest: Boolean(news.guest) }].slice(-LOG_LENGTH);
+      this.keepReport(reportOf(value));
       if (!news.guest) this.own = { ...this.own, today: Number(news.today ?? this.own.today), combo: Number(news.maxCombo ?? this.own.combo), readyAt: this.readyAt(news.cd ?? this.own.readyAt) };
       if (news.enemy) this.keep(news.enemy);
       this.draw();
     });
     session.listen("addArenaNum", (value) => { this.own = { ...this.own, most: Number(dict(value).max ?? this.own.most) }; this.draw(); });
   }
+  /** The original tells in its log, not in a notice, why a button does nothing. */
+  note(words: string): void { this.keepReport({ id: 0, before: "", name: "", words }); this.draw(); }
   waitLeft(now = Date.now()): number { return Math.max(0, Math.min(WAIT, Math.floor((this.own.readyAt - now) / SECOND))); }
   /** Asks again only when the window opens, as the original does. */
   async load(): Promise<void> { await this.session.ask("getPetArenaData", false); }
@@ -72,6 +77,7 @@ export class PetArena {
   takeAward(): void { this.session.sendOnly("getPetRankAward"); }
   async enter(name: string, team: Team): Promise<void> { await this.session.ask("petArenaTicket", name, teamFor(team)); }
   async team(): Promise<Team> { return teamOf((await this.session.askFor("onGetPetConf", "getPetArenaConf")).conf1); }
+  private keepReport(report: Report): void { this.log = [...this.log, report].slice(-LOG_LENGTH); }
   private readyAt(value: Value | undefined): number { const at = Number(value) || 0; return at > 0 ? Math.min(at, Date.now() + WAIT * SECOND) : 0; }
   private keep(all: Value | undefined): void {
     const rows = rowsIn(all);

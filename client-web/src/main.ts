@@ -199,7 +199,7 @@ async function play(signing: Promise<Session>): Promise<void> {
       scene.pick(done);
     };
     const teams = new PetTeamPanel(session, ui, place.tell);
-    const petArena = new PetArenaPanel(session, ui, teams, place.tell);
+    const petArena = new PetArenaPanel(session, ui, teams, meeting, place.tell);
     const findBack = new FindBackPanel(session, ui, place.tell);
     const achieved = new AchievementPanel(deeds, session, ui, place.tell);
     const eventDoors = Object.fromEntries(DAILY_EVENTS.map(([panel, event, name]) => [panel, () => openEvent(event, name)]));

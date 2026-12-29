@@ -15,11 +15,12 @@ const LETTER = 9;
 export type Colour = number | undefined;
 export const ofColour = (pets: readonly Pet[], colour: Colour): readonly Pet[] => (colour === undefined ? pets : pets.filter((pet) => rankOf(pet) === colour));
 /** The row of tabs with the colours. */
-export function colourTabs(chosen: () => Colour, choose: (colour: Colour) => void, letter = LETTER): HTMLElement {
-  const row = make("div", "tabs colours", ...COLOURS.map(([name, colour]) => {
+export function colourTabs(chosen: () => Colour, choose: (colour: Colour) => void, every: string = COLOURS[0][0]): HTMLElement {
+  const row = make("div", "tabs colours", ...COLOURS.map(([word, colour]) => {
+    const name = colour === undefined ? every : word;
     const head = make("button", "word", name);
     Object.assign(head, { type: "button", role: "tab", ariaSelected: String(colour === chosen()) });
-    head.style.width = `${name.length * letter}px`;
+    head.style.width = `${name.length * LETTER}px`;
     head.addEventListener("click", () => {
       choose(colour);
       [...row.children].forEach((one) => { one.ariaSelected = String(one === head); });

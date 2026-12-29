@@ -85,19 +85,27 @@ func (s *Service) GetArenaRankPayload(ctx context.Context, charID int64) (map[st
 	rows := groups[levelGroup(owner.Level)]
 	ranks := make([]map[string]interface{}, 0, shownRows)
 	for rank, row := range rows[:min(shownRows, len(rows))] {
-		ranks = append(ranks, map[string]interface{}{
-			"rank": rank, "name": s.Name(ctx, row.entry.CharacterID), "pnt": row.ranking.Rating,
-			"win": row.ranking.Wins, "total": row.ranking.Wins + row.ranking.Losses,
-		})
+		shown := s.rankRow(ctx, row)
+		shown["rank"], shown["pnt"] = rank, row.ranking.Rating
+		shown["win"], shown["total"] = row.ranking.Wins, row.ranking.Wins+row.ranking.Losses
+		ranks = append(ranks, shown)
 	}
 	sort.SliceStable(rows, func(i, j int) bool { return rows[i].ranking.MaxWinStreak > rows[j].ranking.MaxWinStreak })
 	streaks := make([]map[string]interface{}, 0, shownRows)
 	for _, row := range rows[:min(shownRows, len(rows))] {
-		streaks = append(streaks, map[string]interface{}{
-			"name": s.Name(ctx, row.entry.CharacterID), "maxCombo": row.ranking.MaxWinStreak,
-		})
+		shown := s.rankRow(ctx, row)
+		shown["combo"], shown["maxCombo"] = row.ranking.MaxWinStreak, row.ranking.MaxWinStreak
+		streaks = append(streaks, shown)
 	}
 	return map[string]interface{}{"r": ranks, "c": streaks}, nil
+}
+
+func (s *Service) rankRow(ctx context.Context, row standing) map[string]interface{} {
+	shown := map[string]interface{}{"name": fmt.Sprintf("%d", row.entry.CharacterID), "tName": row.entry.TeamName}
+	if owner, err := s.owner(ctx, row.entry.CharacterID); err == nil {
+		shown["name"], shown["level"] = owner.Name, owner.Level
+	}
+	return shown
 }
 
 func (s *Service) LastWeekRanks(ctx context.Context) ([]interface{}, error) {

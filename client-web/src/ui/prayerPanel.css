@@ -4,5 +4,3 @@
 .prayer-rings { background: var(--picture) center / 100% 100% no-repeat; }
 .prayer-name { color: #ffe600; font-weight: inherit; }
 .prayer-full { font-size: 12px; font-weight: 400; color: #fff; }
-.prayer-gain { text-shadow: var(--outline); animation: prayer-gain 1.4s ease-out forwards; }
-@keyframes prayer-gain { from { transform: translateY(0); opacity: 1; } 70% { opacity: 1; } to { transform: translateY(calc(-50 * var(--d))); opacity: 0; } }
