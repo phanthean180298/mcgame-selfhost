@@ -35,6 +35,9 @@ func BuildViewPropertiesWithEquipment(char *Character, bonuses EquipmentStatBonu
 	base := *char
 	base.RecalculateStats()
 	base.ApplyEquipmentBonuses(bonuses)
+	if sets := bonuses.Sets; sets != nil {
+		base.MakerActive, base.QualityType, base.StarType = sets.MakerActive, sets.QualityType, sets.StarType
+	}
 
 	return buildViewProps(char, &base)
 }

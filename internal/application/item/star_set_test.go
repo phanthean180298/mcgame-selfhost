@@ -30,3 +30,24 @@ func TestStarSetFollowsTheLowestPiece(t *testing.T) {
 		}
 	}
 }
+
+func TestEveryStatMessageTellsTheWholeSets(t *testing.T) {
+	worn := []*domainitem.Item{}
+	for slot := range makerSetRequiredSlots {
+		worn = append(worn, &domainitem.Item{SlotIndex: slot, StarLevel: 10, ColorCode: 5, Properties: map[string]interface{}{"maker": "A", "q": 20}})
+	}
+	bonuses := character.NewEquipmentStatBonuses()
+	(&Service{}).aggregateSetStats(worn, &bonuses)
+	if hp, attack := bonuses.Percent[character.PropMaxHP], bonuses.Percent[character.PropAttack]; hp != 70 || attack != 35 {
+		t.Errorf("hp %v attack %v, want 70 and 35", hp, attack)
+	}
+	char := &character.Character{ID: 1, Level: 1}
+	for name, message := range map[string]map[string]interface{}{
+		"experience": character.BuildUPPPayloadWithEquipment(char, bonuses),
+		"refresh":    character.BuildStatRefreshUPPPayloadWithEquipment(char, bonuses),
+	} {
+		if message["makerActive"] != true || message["qualityType"] != 20 || message["starType"] != 10 {
+			t.Errorf("%s: maker %v quality %v star %v", name, message["makerActive"], message["qualityType"], message["starType"])
+		}
+	}
+}

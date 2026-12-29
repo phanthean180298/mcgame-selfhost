@@ -2,6 +2,8 @@
 
 // Functional character stat bonus aggregation and application.
 // Keeps feature-local prop ids separate from semantic server stat keys.
+// GearSets travels with the bonuses, so every message with stats also tells the client which sets are whole:
+// a message without them made the client drop the words over the figure. It is nil when no gear was read.
 package character
 
 import "math"
@@ -71,6 +73,13 @@ type EquipmentStatBonuses struct {
 	Percent   map[int]float64
 	Float     map[int]float64
 	FinalAdds map[int]float64
+	Sets      *GearSets
+}
+
+type GearSets struct {
+	MakerActive bool
+	QualityType int
+	StarType    int
 }
 
 func NewEquipmentStatBonuses() EquipmentStatBonuses {

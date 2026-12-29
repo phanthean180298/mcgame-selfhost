@@ -28,6 +28,11 @@ export const flowing = (words: string): string => words.replace(/([.!?:;]?)\s*(?
 
 /** Equipment whose template names a colour keeps it and has no prefix. Main artifacts have none either. */
 export const prefixOf = (thing: Owned, row: ItemRow): string => (thing.equipment && row[4] < 0 && row[7] !== MAIN_ARTIFACT ? PREFIXES[thing.prefix] ?? "" : "");
+/** The number after a name is the level of its sublimation, as in TipEquip.as. Stars are only shown as pictures. */
+const sublimedWords = (thing: Owned, row: ItemRow): string => {
+  const level = thing.equipment && row[4] < 0 ? thing.extras?.sublime?.level ?? 0 : 0;
+  return level > 0 ? `+${level}` : "";
+};
 /** Sublimed equipment turns red, the gear of pets does not. */
 const SUBLIMED = 5;
 const isSublimed = (thing: Owned, [, , , , , , , , only]: ItemRow): boolean => thing.equipment && !only && (thing.extras?.sublime?.level ?? 0) > 0;
@@ -36,7 +41,7 @@ export async function see(thing: Owned): Promise<Seen> {
   const row = (await itemRow(thing.equipment, thing.template)) ?? [`Vật phẩm ${thing.template}`, "", "", 0, 0, [], 0, 0] as const;
   const color = isSublimed(thing, row) ? SUBLIMED : row[4] < 0 ? thing.color : row[4];
   const level = !thing.equipment && LEVELLED.has(row[7]) && thing.color >= 0 ? ` cấp ${thing.color + 1}` : "";
-  const name = `${prefixOf(thing, row)}${row[0]}${level}${thing.stars > 0 ? ` +${thing.stars}` : ""}`;
+  const name = `${prefixOf(thing, row)}${row[0]}${level}${sublimedWords(thing, row)}`;
   const quality = QUALITIES[color] ?? "common";
   const rim = hasRim(thing, row[7]) ? quality : "common";
   const picture = row[1] && `/art/icons/${row[1]}`;

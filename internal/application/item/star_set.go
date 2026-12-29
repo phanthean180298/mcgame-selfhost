@@ -5,7 +5,6 @@ package item
 import (
 	"context"
 
-	"mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
 )
 
@@ -38,11 +37,4 @@ func (s *Service) CalculateStarSet(ctx context.Context, charID int64) int {
 		return 0
 	}
 	return starSetType(equipment)
-}
-
-func (s *Service) aggregateStarSetStats(ctx context.Context, charID int64, bonuses *character.EquipmentStatBonuses) {
-	hpPct, attackPct := character.StarSetBonuses(s.CalculateStarSet(ctx, charID))
-	bonuses.AddPercent(character.PropMaxHP, float64(hpPct))
-	bonuses.AddPercent(character.PropAttack, float64(attackPct))
-	bonuses.AddPercent(character.PropMagicAttack, float64(attackPct))
 }

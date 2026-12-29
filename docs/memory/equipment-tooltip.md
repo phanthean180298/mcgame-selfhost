@@ -42,11 +42,13 @@ Research: `docs/research/2026-04-01_04_MAKER_SET_BONUS_RESEARCH.md`
 
 When all 12 worn pieces (slots 0-11, helmet to shoes; the shoes were left out until 29 Dec 2026) have matching `maker` (signature name) and meet quality thresholds, character gets HP/Attack/MagicAttack percentage bonuses. Server computes `makerActive` (bool) and `qualityType` (int: 10/11/15/16/20) dynamically via `CalculateMakerSet()` in `internal/application/item/maker_set.go`. Bonuses applied through `AggregateEquipmentStats` as percentage bonuses. Client reads from `player.property` and displays in Character Panel; client-web writes it with the 8 to 10 star set over the figure (`src/game/setBonus.ts`, `src/ui/setWords.ts`), for other players too. A set without one common signature gives nothing, as in the original; gear from bags has none, so it is signed in the workshop (Chữ ký) first.
 
+The state of both whole sets (`makerActive`, `qualityType`, `starType`) travels in `EquipmentStatBonuses.Sets`, so every `onUPP` with stats carries it. Before 29 Dec 2026 the messages after a fight, a map change or a spent point sent them as false: the stats were right, but the words over the figure went away.
+
 ## Enhancement Subsystems
 
 - **Suit/Set** (`temp.suitId` → `TBL_EQUIPT_SUIT`): 5 activation tiers based on equipped piece count.
 - **Jewels/Sockets** (`holeNum`, `t1-t10`): Up to 10 sockets with inlaid jewel template IDs. Inlay via `jewelSet`, remove via `jewelDel`, query via `getJewelData`, and upgrade gems via `JewelUpdateOne`/`JewelUpdateAll`.
-- **Sublimation** (`inst.flag` JSON): `sublimeId` + `sublimeElement` → name suffix "+N", two bonus props, element damage bonus.
+- **Sublimation** (`inst.flag` JSON): `sublimeId` + `sublimeElement` → name suffix "+N" (after the element, for pet gear too; stars are never written in a name, only shown as pictures), two bonus props, element damage bonus.
 - **Ky Linh** (`inst.flag2` JSON): 3 enhancement lines with progress coloring. Requires reqLevel > 150, equipment kinds 1-4.
 - **Pet Stones** (`inst.flag3` JSON): 6 stone slots for pet equipment only, may grant skill via `TBL_SKILL`.
 

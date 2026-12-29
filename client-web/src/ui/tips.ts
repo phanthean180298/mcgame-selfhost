@@ -133,7 +133,7 @@ export interface Head { readonly name: string; readonly picture: string; readonl
 /** The box of the original: the picture with the name and the stars beside it, below them whether it is locked and who made it, then the lines. The head stands at once, the rest when it is read. */
 export function thingBox(thing: Owned, row: ItemRow, { name, picture, quality }: Head): { readonly view: HTMLElement; readonly ready: Promise<void> } {
   /** The element stands between the name and its level, as in the original. */
-  const [, called = name, level = ""] = /^(.*?)( \+\d+)?$/.exec(name) ?? [];
+  const [, called = name, level = ""] = /^(.*?)(\+\d+)?$/.exec(name) ?? [];
   const element = make("span");
   const title = make("h3", "", called, element, level);
   title.dataset.quality = quality;

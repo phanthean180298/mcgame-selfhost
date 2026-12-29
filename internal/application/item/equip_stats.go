@@ -55,8 +55,7 @@ func (s *Service) AggregateEquipmentStats(ctx context.Context, charID int64) cha
 				s.aggregateSublimationStats(eq, &bonuses)
 				s.aggregateActiveSetStats(eq, activeList, &bonuses)
 			}
-			s.aggregateMakerSetStats(ctx, charID, &bonuses)
-			s.aggregateStarSetStats(ctx, charID, &bonuses)
+			s.aggregateSetStats(equipment, &bonuses)
 			aggregateSpiritStats(equipment, &bonuses)
 			if provider, ok := s.charBonusProvider.(EquippedBonusProvider); ok {
 				mergeEquipmentStatBonuses(&bonuses, provider.EquippedBonuses(ctx, charID, equipment))
@@ -219,15 +218,20 @@ func (s *Service) aggregateActiveSetStats(eq *domainitem.Item, activeList map[st
 	character.ApplyActivePropBonus(bonuses, activeProp, activePropNum)
 }
 
-func (s *Service) aggregateMakerSetStats(ctx context.Context, charID int64, bonuses *character.EquipmentStatBonuses) {
-	makerSet := s.CalculateMakerSet(ctx, charID)
-	if !makerSet.Active || makerSet.QualityType <= 0 {
-		return
+func (s *Service) aggregateSetStats(equipment []*domainitem.Item, bonuses *character.EquipmentStatBonuses) {
+	maker, stars := s.calculateMakerSetFromEquipment(equipment), starSetType(equipment)
+	bonuses.Sets = &character.GearSets{MakerActive: maker.Active, QualityType: maker.QualityType, StarType: stars}
+
+	hpPct, atkPct, mAtkPct := character.MakerSetBonuses(maker.QualityType)
+	starHP, starAtk := character.StarSetBonuses(stars)
+	for _, pct := range []struct{ prop, maker, stars int }{
+		{character.PropMaxHP, hpPct, starHP},
+		{character.PropAttack, atkPct, starAtk},
+		{character.PropMagicAttack, mAtkPct, starAtk},
+	} {
+		bonuses.AddPercent(pct.prop, float64(pct.maker))
+		bonuses.AddPercent(pct.prop, float64(pct.stars))
 	}
-	hpPct, atkPct, mAtkPct := character.MakerSetBonuses(makerSet.QualityType)
-	bonuses.AddPercent(character.PropMaxHP, float64(hpPct))
-	bonuses.AddPercent(character.PropAttack, float64(atkPct))
-	bonuses.AddPercent(character.PropMagicAttack, float64(mAtkPct))
 }
 
 func addEquipmentPropBonus(bonuses *character.EquipmentStatBonuses, rawProp, value int) {
