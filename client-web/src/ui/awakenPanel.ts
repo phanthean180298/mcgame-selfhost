@@ -8,7 +8,7 @@ import type { Session } from "../game/session.ts";
 import { askBox, attempt, showRules } from "./ask.ts";
 import { awakenData, number } from "./data.ts";
 import { make } from "./dom.ts";
-import { box, line, lines, link, press } from "./exact.ts";
+import { box, line, link, press } from "./exact.ts";
 import { carried, needSlot } from "./featherPage.ts";
 import { slot } from "./frame.ts";
 import { hint } from "./hover.ts";
@@ -116,7 +116,7 @@ export class AwakenPanel {
     const go = press("Giác ngộ", [x + 70, y + 210, 50, 23], "plain", () => this.awake());
     go.disabled = this.isBusy || !step;
     return [at(make("div", "well"), x, y, 190, 245), line(step ? `${step.name} kích hoạt thuộc tính` : "7 giác quan đều đã giác ngộ", [x, y + 10, 190, 18], { align: "center", color: YELLOW }),
-      lines(step ? step.gives.map(game.gainWords).join("\n") : "", [x, y + 30, 190, 36], { align: "center" }), needSlot(this.session, game.STONE, x + 78, y + 70),
+      ...(step?.gives ?? []).map((gain, index) => line(game.gainWords(gain), [x, y + 30 + 16 * index, 190, 18], { align: "center" })), needSlot(this.session, game.STONE, x + 78, y + 70),
       ...needs.map(([words, value, isMet], index) => {
         const one = line(words, [x + 23, y + 110 + 16 * index, 162, 18], { color: CYAN });
         const amount = make("span", "", String(value ?? "-"));
