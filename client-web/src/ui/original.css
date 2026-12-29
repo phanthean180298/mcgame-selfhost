@@ -99,19 +99,10 @@
 .coin.point { background-image: url("./original/diem.webp"); }
 /* What a chosen thing is. It stands beside the window, or over it where there is no room. */
 .original > .tip { z-index: 3; left: 100%; top: 31px; width: 210px; max-height: calc(100% - 31px); margin-left: 3px; padding: 11px 12px; overflow: auto; border: 0 solid transparent; border-image: url("./original/item.webp") 40 30 40 30 fill / 15px 11.25px; background: #0f3042f0 content-box; background-clip: padding-box; border-radius: 6px; }
-.original > .tip.before { left: auto; right: 100%; margin: 0 3px 0 0; }
-.original > .tip.over { left: 14px; right: 14px; top: auto; bottom: 76px; width: auto; max-height: 62%; margin: 0; }
-.original > .tip.over.high { top: 66px; bottom: auto; }
-.original > .tip.under.under { right: auto; margin: 0; }
-.tip.under > .close { display: block; }
-.tip > .close { display: none; position: sticky; float: right; z-index: 1; top: 0; right: 0; margin: -7px -8px 0 0; }
-.tip.over > .close { display: block; }
-.tip .about-item { display: grid; gap: 3px; padding: 0; border-image-source: none; }
+.tip > .close { position: sticky; float: right; z-index: 1; top: 0; right: 0; margin: -7px -8px 0 0; }
 .tip h3 { font-size: 13px; }
 .tip .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 5px; }
 .tip .soft { font-size: 11px; white-space: pre-line; }
-.tip .ask { display: grid; gap: 6px; margin-top: 5px; }
-.tip .ask input { width: 100%; }
 /* Lists longer than their box have the bar of the original. */
 .scroll { overflow: auto; }
 .scroll::-webkit-scrollbar { width: 14px; height: 14px; }

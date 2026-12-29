@@ -109,6 +109,12 @@ export function takesDrops(element: HTMLElement, take: (from: number, event: Dra
     if (from > 0) take(from, event);
   });
 }
+/** Pets are lifted like things. Their numbers stand far above those of the places, so no window for things takes one. */
+const PETS_FROM = 1e12;
+export const liftedPet = (id: number): number => PETS_FROM + id;
+export function takesPets(element: HTMLElement, take: (id: number) => void): void {
+  takesDrops(element, (from) => { if (from > PETS_FROM) take(from - PETS_FROM); });
+}
 /** Hangs a tool on the mouse. The next press anywhere uses it up. */
 export function armTool(picture: string, gone: () => void): void {
   const signal = begin(gone);

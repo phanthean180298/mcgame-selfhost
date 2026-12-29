@@ -7,4 +7,3 @@
 .guard-gains h3 { margin-bottom: 4px; color: #ffdf71; font-size: 12.5px; text-align: center; }
 .guard-gains p { font-size: 11.5px; line-height: 1.22; }
 .guard-bag { display: grid; grid-template-columns: repeat(5, 34px); justify-content: center; align-content: start; gap: 5px 4px; padding: 12px 0 0; background: rgb(8 42 58 / 0.55); }
-.guard-guide p { font-size: 11.5px; line-height: 1.4; white-space: pre-line; }

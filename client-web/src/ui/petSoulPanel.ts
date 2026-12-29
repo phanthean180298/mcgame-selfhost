@@ -13,8 +13,9 @@ import { Figure } from "./figure.ts";
 import { button } from "./frame.ts";
 import { colourOf, film, gemTip, namesOf } from "./gemView.ts";
 import { hint } from "./hover.ts";
-import { at, dropWindow, listUnder, originalWindow, pager, showWindow, tipOf } from "./original.ts";
+import { at, dropWindow, originalWindow, pager, showWindow } from "./original.ts";
 import { petLine } from "./petPick.ts";
+import { popMenu, type MenuLine } from "./popMenu.ts";
 
 const CREAM = "#fffafa";
 const [PLACE_WIDE, PLACE_TALL, BAG_STEP, IN_ROW, ON_PAGE] = [70, 65, 70, 4, 12];
@@ -22,20 +23,18 @@ const [PLACE_WIDE, PLACE_TALL, BAG_STEP, IN_ROW, ON_PAGE] = [70, 65, 70, 4, 12];
 const RING = [[262, 63], [354, 101], [386, 184], [354, 265], [262, 303], [182, 265], [150, 184], [182, 101]] as const;
 export const COLOUR_WORDS = ["#ffffff", "#00ff00", "#6495ed"] as const;
 const ONLY_VIP = "Chỉ có VIP mới được sử dụng chức năng【Nhanh】";
+const ONLY_HIGH = 2;
 const ONLY_HIGH_VIP = "VIP Kim Cương cam trở lên có thể phân giải nhanh Mệnh Hồn lam và thấp hơn";
 type Where = "bag" | "ring";
 interface Held { readonly where: Where; readonly place: number }
 
 /** The colour up to which gems are dissolved at once, chosen from a list. */
-export function dissolveChoice(chosen: number, level: number, tell: (words: string) => void, box: () => HTMLElement, changed: (index: number) => void): HTMLButtonElement {
+export function dissolveChoice(level: number, tell: (words: string) => void, ui: HTMLElement, changed: (index: number) => void): HTMLButtonElement {
   const open = make("button", "gem-option");
   open.type = "button";
   open.ariaLabel = "Chọn phẩm chất";
-  open.addEventListener("click", () => listUnder(box(), make("div", "gem-menu", ...souls.DISSOLVES.map(([name, , vip], index) => {
-    const one = button(name, "plain", () => { tipOf(box(), undefined); if (index === 2 && level < vip) return tell(ONLY_HIGH_VIP); changed(index); });
-    one.ariaPressed = String(index === chosen);
-    return one;
-  })), open, () => tipOf(box(), undefined)));
+  open.addEventListener("click", ({ clientX, clientY }) => popMenu(ui, clientX, clientY, souls.DISSOLVES.map(([name, , vip], index): MenuLine =>
+    [name, () => { if (index === ONLY_HIGH && level < vip) tell(ONLY_HIGH_VIP); else changed(index); }, COLOUR_WORDS[index]])));
   return open;
 }
 export function mayDissolve(index: number, level: number, tell: (words: string) => void): boolean {
@@ -103,11 +102,11 @@ export class PetSoulPanel {
       ...(pet ? RING.map((_, index) => this.ringPlace(pet, this.ring * souls.ON_RING + index + 1)) : []), tabsAt(tabs, 365, 343, [26, 26]),
       ...Array.from({ length: souls.ON_BAG }, (_, index) => this.bagPlace(index + 1)),
       press("Phân giải nhanh", [465, 361, 85, 20], "pay", () => { if (mayDissolve(this.upTo, vip, this.tell)) this.run(souls.dissolveAll(this.session, souls.DISSOLVES[this.upTo]![1]).then((count) => this.tell(count ? `Đã phân giải ${count} Mệnh Hồn.` : "Không có Mệnh Hồn nào để phân giải.")), "Chưa phân giải được."); }, 11),
-      colour, at(dissolveChoice(this.upTo, vip, this.tell, () => box, (index) => { this.upTo = index; this.draw(); }), 584, 361, 16, 18), line("trở xuống", [603, 361, 50, 18], { color: CREAM }),
+      colour, at(dissolveChoice(vip, this.tell, this.ui, (index) => { this.upTo = index; this.draw(); }), 584, 361, 16, 18), line("trở xuống", [603, 361, 50, 18], { color: CREAM }),
       press("Xủ quẻ", [660, 361, 85, 20], "pay", () => { this.close(); this.doors.oracle(); }));
   }
   /** One place with or without a gem. */
-  private place(held: Held, [left, top]: readonly [number, number], gem: Gem | undefined, isOpen: boolean, shut: string, pressed: () => void): HTMLElement {
+  private place(held: Held, [left, top]: readonly [number, number], gem: Gem | undefined, isOpen: boolean, shut: string, pressed: (event: MouseEvent) => void): HTMLElement {
     const [row, data] = [gem && this.data!.rows[gem.id], this.data!];
     const view = make("button", `soul-place${isOpen ? "" : " shut"}`);
     view.type = "button";
@@ -140,8 +139,8 @@ export class PetSoulPanel {
     const [gem, isOpen] = [souls.ringsOf(pet).get(place), souls.isPlaceOpen(pet, place)];
     const isSecond = place > souls.ON_RING;
     const shut = isSecond ? "Pet cấp 80 trở lên có thể sử dụng Mệnh hồn" : `Pet cấp ${souls.RING_LEVELS[place - 1]} trở lên mới mở`;
-    return this.place({ where: "ring", place }, RING[(place - 1) % souls.ON_RING]!, gem, isOpen, shut, () => {
-      if (gem) return this.menu(place, [["Tháo", () => this.toBag(pet, place)]], true);
+    return this.place({ where: "ring", place }, RING[(place - 1) % souls.ON_RING]!, gem, isOpen, shut, (event) => {
+      if (gem) return this.menu(event, [["Tháo", () => this.toBag(pet, place)]]);
       if (isOpen || !isSecond) return isOpen ? undefined : this.tell(shut);
       const cost = souls.nextRingPrice(pet);
       if (!souls.hasSoulPlaces(pet) || cost === undefined) return this.tell(shut);
@@ -152,21 +151,16 @@ export class PetSoulPanel {
     const { open, gems } = souls.bagOf(this.session.self);
     const [gem, isOpen, index] = [gems.get(place), place <= open, place - 1];
     const spot = [470 + (index % IN_ROW) * BAG_STEP, 69 + Math.floor(index / IN_ROW) * BAG_STEP] as const;
-    return this.place({ where: "bag", place }, spot, gem, isOpen, "Cần 10 vàng để mở", () => {
+    return this.place({ where: "bag", place }, spot, gem, isOpen, "Cần 10 vàng để mở", (event) => {
       if (!isOpen) return askBox(this.ui, "Mở ô", "Mở ô trong Túi Xủ Quẻ cần 10 vàng, xác nhận mở?", () => this.run(souls.openBagPlace(this.session), "Chưa mở được ô này."));
       if (!gem) return;
       const row = this.data!.rows[gem.id]!;
       const dissolve = (): void => this.run(souls.dissolve(this.session, place), "Chưa phân giải được.");
-      this.menu(place, [["Gắn cho pet", () => this.toPet(place)], [gem.isLocked ? "Mở khóa" : "Khóa", () => this.run(souls.lock(this.session, place), "Chưa khóa được.")],
+      this.menu(event, [["Gắn cho pet", () => this.toPet(place)], [gem.isLocked ? "Mở khóa" : "Khóa", () => this.run(souls.lock(this.session, place), "Chưa khóa được.")],
         ...(gem.isLocked ? [] : [["Truyền", () => this.askPour(place, gem)], ["Giải", () => (row.colour >= souls.COLOURS_TO_ASK ? askBox(this.ui, "Phân giải", `Xác nhận phân giải ${row.name}？`, dissolve) : dissolve())]] as const)]);
     });
   }
-  private menu(place: number, deeds: readonly (readonly [string, () => void])[], isRing = false): void {
-    const { box } = this;
-    const from = box?.querySelectorAll<HTMLElement>(".soul-spot")[isRing ? (place - 1) % souls.ON_RING : place - 1 + (this.chosen() ? souls.ON_RING : 0)];
-    if (!box || !from) return;
-    listUnder(box, make("div", "gem-menu", ...deeds.map(([name, done]) => button(name, "plain", () => { tipOf(box, undefined); done(); }))), from, () => tipOf(box, undefined));
-  }
+  private menu({ clientX, clientY }: MouseEvent, deeds: readonly MenuLine[]): void { popMenu(this.ui, clientX, clientY, deeds); }
   private dropOn(to: Held): void {
     const [{ held }, pet] = [this, this.chosen()];
     this.held = undefined;

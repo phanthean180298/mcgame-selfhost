@@ -3,7 +3,7 @@ import "./petArenaPanel.css";
 import { CHESTS, chestWords, LEAST_LEVEL, MOST_FIGHTS, PetArena, placesAt, priceOfFight, priceOfWait, rowsIn, type Rival } from "../game/petArena.ts";
 import type { Session } from "../game/session.ts";
 import type { Value } from "../net/channel.ts";
-import { askBox, attempt } from "./ask.ts";
+import { askBox, attempt, showRules } from "./ask.ts";
 import { sample } from "./bench.ts";
 import { teamNames } from "./data.ts";
 import { make } from "./dom.ts";
@@ -11,7 +11,7 @@ import { box as tickBox, line, press, tabsAt } from "./exact.ts";
 import { button, slot } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { see } from "./itemView.ts";
-import { at, dropWindow, originalWindow, showWindow, tipOf } from "./original.ts";
+import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import type { PetTeamPanel } from "./petTeamPanel.ts";
 import { tabRow, table } from "./tables.ts";
 
@@ -99,7 +99,7 @@ export class PetArenaPanel {
       return make("tr", isMe ? "me" : "", ...[String(rival.rank), rival.team, rival.owner, rival.rate].map((words) => make("td", "", words)), make("td", "", ...(isMe ? [] : [go])));
     });
     const say = make("div", "scroll arena-log", ...log.map(({ name, words, isGuest }) => make("p", "", ...(isGuest ? [make("b", "", name), words] : ["Khiêu chiến ", make("b", "", name), words]))));
-    const guide = button("Giúp đỡ", "main", () => tipOf(this.box!, make("p", "arena-guide", GUIDE), guide));
+    const guide = button("Giúp đỡ", "main", () => showRules(this.ui, GUIDE, "Giúp đỡ"));
     const watch = tickBox("Sau khi khiêu chiến sẽ tự động xem chiến cuộc", [500, 54, 180, 20], false, () => undefined, 10);
     Object.assign(watch, { disabled: true, title: "Chưa xem lại được trận: máy chủ chỉ giữ kết quả." });
     this.body.replaceChildren(

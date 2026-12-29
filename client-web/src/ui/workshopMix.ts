@@ -33,7 +33,7 @@ export function mixPage(bench: Bench, narrow: boolean, what: "material" | "gem")
     const ready = !thing ? `Hãy đặt ${isGem ? "bảo thạch" : "nguyên liệu"} vào ô.` : thing.count >= pieces || `Cần ít nhất ${pieces} viên cùng loại trong một ô.`;
     const guide = narrow ? bench.guide(isGem ? "grow" : "mix", 74, 70, 352, 100) : bench.guide(isGem ? "grow" : "mix", 25, 70, 450, 100);
     inside.replaceChildren(guide, ...(isGem ? [
-      label("Bảo thạch gốc", 101, 203, 83), bench.place("Bảo thạch gốc", thing, 127, 242, pick, fits), label("Thành phẩm", 325, 203, 76), bench.place("Thành phẩm", thing && result(thing), 340, 241, thing && ((from) => bench.show(result(thing), from))),
+      label("Bảo thạch gốc", 101, 203, 83), bench.place("Bảo thạch gốc", thing, 127, 242, pick, fits), label("Thành phẩm", 325, 203, 76), bench.place("Thành phẩm", thing && result(thing), 340, 241),
       label("Số n.liệu", narrow ? 85 : 71, 330, 65), at(count.view, 143, 328), bench.resting("Thăng hết", ready, 208, 317, 80, press(true)), bench.resting("Thăng", ready, 224, 356, 50, press(false)),
       label("Tỷ lệ thành công", 296, 329, 97), label(rate, 397, 329, 38, "middle"),
     ] : [

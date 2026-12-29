@@ -32,7 +32,7 @@ export function petPage(bench: Bench, narrow: boolean): Page {
     const problem = typeof price === "string" ? price : !piece ? "Hãy đặt trang bị pet đã khóa vào ô." : !thing || thing.count < cost!.count ? `Cần ${cost!.count} nguyên liệu trong một ô túi.` : "";
     /** The place of what is needed, and the place where it is put. */
     const places = (needLeft: number, putLeft: number, top: number): readonly HTMLElement[] => [
-      bench.place("Vật phẩm cần", cost && sample(false, cost.item, 0, cost.count), needLeft, top, cost && ((from) => bench.show(sample(false, cost.item), from))), thingPlace("Vật phẩm", thing, putLeft, top, isFit, (id) => { material = id; })];
+      bench.place("Vật phẩm cần", cost && sample(false, cost.item, 0, cost.count), needLeft, top), thingPlace("Vật phẩm", thing, putLeft, top, isFit, (id) => { material = id; })];
     return { piece, cost, thing, problem, places, silver: cost ? number.format(cost.silver) : "", count: cost ? `Cần ${cost.count} vật phẩm` : "" };
   }
 
@@ -40,7 +40,7 @@ export function petPage(bench: Bench, narrow: boolean): Page {
     const { piece, cost, thing, problem, places, silver, count } = need("level", chosen);
     const after = piece && cost && { ...piece, id: 0, template: craft.pet[piece.template]![1], bonuses: [], fixed: [] };
     return [
-      guide("petLevel"), cyan("(Đã khóa)", 145, 179, 100), label("Trang bị gốc", 159, 197, 75), gearPlace(chosen, 179, 217), label("T.bị đã thăng", 158, 261, 77), bench.place("Trang bị đã thăng", after, 179, 284, after && ((from) => bench.show(after, from))),
+      guide("petLevel"), cyan("(Đã khóa)", 145, 179, 100), label("Trang bị gốc", 159, 197, 75), gearPlace(chosen, 179, 217), label("T.bị đã thăng", 158, 261, 77), bench.place("Trang bị đã thăng", after, 179, 284),
       label("Vật phẩm cần", 254, 228, 81), label("Đặt vật phẩm", 351, 228, 90), ...places(277, 376, 251), label(count, 338, 290, 131), cyan("Cần bạc: ", 139, 320), label(silver, 194, 320),
       bench.action("Thăng", problem || true, 263, 354, 80, () => bench.run(async () => { await pets.level(piece!.id, thing!.id); bench.tell("Thăng cấp thành công!"); }))];
   };

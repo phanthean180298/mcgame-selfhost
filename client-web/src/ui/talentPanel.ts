@@ -13,6 +13,7 @@ import { button, panel } from "./frame.ts";
 import { box as tickBox, line } from "./exact.ts";
 import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
+import { isUpright } from "./tables.ts";
 import { TalentBag } from "./talentBag.ts";
 import { stoneSlot, talentItem } from "./talentParts.ts";
 
@@ -89,13 +90,17 @@ export class TalentPanel {
     const steps = Object.entries(answer as Readonly<Record<string, unknown>>).map(([key, value]) => [Number(key), Number(value)] as const).filter(([key, value]) => key > 0 && value > 0);
     if (steps.length > 0) this.learn({ ...this.all, steps: new Map([...this.all.steps, ...steps]) });
   }
-  /** The original drags stones. A press does the same here, so that it works with a finger too. */
+  /** Stones are dragged from the talent bag, as in the original. On an upright phone a press shows those that fit. */
   private pressSocket(place: number): void {
     const inside = this.all.set.get(place);
     if (inside) return askBox(this.ui, "Gỡ Thiên Phú Thạch", `Gỡ ${this.data!.rows[inside]?.[0] ?? "đá"} về túi thiên phú?`, () => this.run("takeOffTalentStone", [place, 0, inside]));
     if (!this.all.steps.has(place)) return this.tell("Ô Thiên Phú chưa kích hoạt, không thể khảm nạm");
     const fitting = [...this.all.bag].filter(([, { kind }]) => rules.fits(this.data!, this.all, place, kind));
     if (fitting.length === 0) return this.tell("Trong túi thiên phú chưa có đá hợp với ô này.");
+    if (!isUpright()) {
+      if (!this.bag.isOpen) this.bag.toggle(this.data!, this.all);
+      return this.tell("Kéo Thiên Phú Thạch từ túi thiên phú vào ô này.");
+    }
     this.ui.querySelector(":scope > .question")?.remove();
     const away = (): void => box.remove();
     const stones = fitting.map(([from, { kind, count }]) => stoneSlot(this.data!, this.session, kind, count, () => { away(); this.setStone(from, place); }));

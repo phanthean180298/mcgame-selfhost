@@ -17,7 +17,7 @@ import { sampleOf } from "./exchangePanel.ts";
 import { slot } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { explain, see, type Seen } from "./itemView.ts";
-import { at, dropWindow, listUnder, originalWindow, showWindow, tipOf } from "./original.ts";
+import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 
 const NAME = "Ấn Thạch DURRAS";
 const [WIDE, TALL, PLACE, FIRST_COLUMN, COLUMN] = [782, 530, 34, 267, 48];
@@ -118,7 +118,7 @@ export class SealPanel {
     const state = !gem || !stone ? 0 : isWeak(gem, stone) ? 2 : 1;
     const arrow = (picture: string, top: number): HTMLElement => at(Object.assign(make("img"), { src: `/art/icons/${picture}`, alt: "" }), left, top, 35, 51);
     const upper = gem ? hint(slot(gem.seen.item), () => explain(gem.seen)) : slot(undefined);
-    const lower: HTMLElement = hole === undefined ? make("button", "seal-closed") : stone ? hint(slot(stone.seen.item, () => this.takeOut(index)), () => explain(stone.seen)) : slot(undefined, () => { this.hole = index; this.drawWords(); this.listStones(lower); });
+    const lower: HTMLElement = hole === undefined ? make("button", "seal-closed") : stone ? hint(slot(stone.seen.item, () => this.takeOut(index)), () => explain(stone.seen)) : slot(undefined, () => { this.hole = index; this.drawWords(); this.tell("Kéo bảo thạch từ túi đồ vào lỗ này."); });
     if (hole === undefined) { Object.assign(lower, { type: "button", ariaLabel: `${this.word(7)} ${index + 1}` }); hint(lower, this.word(4)); lower.addEventListener("click", () => this.openHole(index)); }
     this.draggable(lower, index, stone !== undefined);
     const words = both ? `${props[both[0]] ?? ""} +${number.format(both[1])}` : "";
@@ -142,20 +142,6 @@ export class SealPanel {
     });
   }
   private stonesInBag(): readonly Owned[] { return bagOf(this.session.things, (thing) => isGem(thing, this.craft!)); }
-  private listStones(from: HTMLElement): void {
-    const { box } = this;
-    if (!box) return;
-    const away = (): void => { tipOf(box, undefined); };
-    void Promise.all(this.stonesInBag().map(see)).then((all) => {
-      const lines = all.map(({ thing, item }) => {
-        const one = make("button", "plate pick", slot(item), make("span", "", make("b", "", item.name)));
-        one.type = "button";
-        one.addEventListener("click", () => { away(); this.put(thing, this.hole); });
-        return one;
-      });
-      listUnder(box, make("section", "picks", make("h3", "", "Bảo thạch"), ...(lines.length > 0 ? lines : [make("p", "soft", "Trong túi không có bảo thạch.")])), from, away);
-    }).catch((error: unknown) => console.warn("The stones could not be listed.", error));
-  }
   private drawWords(): void {
     const { props } = this.data!;
     const [gem, stone, level] = [this.gems[this.hole], this.stones[this.hole], this.seal.level];

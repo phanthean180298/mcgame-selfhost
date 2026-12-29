@@ -6,6 +6,8 @@ import type { Stars } from "./stars.ts";
 
 export const LEVELS = 12;
 export const TITLE_COST = 450;
+/** The state of a character that wears such a title. */
+export const TITLE_STATE = 2481;
 export const MOST_FIGHTS = 10;
 const FREE_FIGHTS = 5;
 const TITLE = 211;

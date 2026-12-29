@@ -64,7 +64,7 @@ export class TrainBoard {
   /** After the page has made its places: the bag beside it shows what is left for them. */
   showBag(page: TrainPage): void {
     const lies = new Set([...this.pills.values(), this.book?.thing.id]);
-    this.bag.draw(petsOn(page, this.all).filter((one) => idOf(one) !== this.main && !this.used.includes(idOf(one))), this.things.filter(({ thing }) => !lies.has(thing.id)));
+    this.bag.draw(petsOn(page, this.all).filter((one) => !this.bag.holds(idOf(one), [this.main, ...this.used])), this.things.filter(({ thing }) => !lies.has(thing.id)));
   }
 
   petPlace(head: string, [left, top]: Corner, pet: Pet | undefined, pets: () => readonly Pet[], none: string, put: (id: number) => void): HTMLElement {

@@ -5,11 +5,12 @@ import { numberOf } from "../game/hero.ts";
 import * as mounts from "../game/mount.ts";
 import { BOTTLES, FOR_EVER, MANY, NOT_RIDING, NUMBER_NAMES, type Form, type Mount, type MountData, type MountNumbers } from "../game/mount.ts";
 import type { Session } from "../game/session.ts";
-import { attempt } from "./ask.ts";
+import { askBox, attempt, showRules } from "./ask.ts";
 import { mountData, number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
+import { link } from "./exact.ts";
 import { button, tabs } from "./frame.ts";
-import { at, dropWindow, originalWindow, showWindow, tipOf } from "./original.ts";
+import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 
 type Box = readonly [x: number, y: number, width: number, height: number];
 interface Layout { readonly size: { readonly width: number; readonly height: number }; readonly list: Box; readonly form: Box; readonly whole: Box; readonly part: Box; readonly grown: Box; readonly now: Box; readonly next: Box; readonly food: Box; readonly ranks: Box; readonly gains: Box; readonly luck: Box }
@@ -68,7 +69,6 @@ export class MountPanel {
     dropWindow(this.box);
     this.box = undefined;
   }
-  private explain(words: HTMLElement | undefined, chosen?: Element): void { if (this.box) tipOf(this.box, words, chosen, () => this.explain(undefined)); }
 
   private redraw(): void {
     const { mount, data, pages } = this;
@@ -81,12 +81,11 @@ export class MountPanel {
   private act(asked: () => Promise<string>, failed: string): void {
     if (this.isBusy) return;
     this.isBusy = true;
-    this.explain(undefined);
     this.draw();
     void attempt(this.session, this.tell, asked().then((words) => { if (words) this.tell(words); }), failed).finally(() => { this.isBusy = false; this.draw(); });
   }
   private press(words: string, press: () => void, [x, y, width]: readonly [number, number, number], isOff = false): HTMLElement {
-    const one = button(words, "pay", press);
+    const one = button(words, "plain", press);
     one.disabled = isOff || this.isBusy;
     return at(one, x, y, width, 20);
   }
@@ -98,8 +97,7 @@ export class MountPanel {
     return at(make("div", "well mount-numbers", make("h3", "", title), ...lines), ...box);
   }
   private guide(words: string, x: number, y: number): HTMLElement {
-    const one = button("Cách chơi", "pay", () => this.explain(make("div", "mount-guide", make("h3", "", "Cách chơi"), make("p", "", words)), one));
-    return at(one, x, y, 66, 20);
+    return link("Cách chơi", [x, y, 66, 20], () => showRules(this.ui, words, "Cách chơi"));
   }
   private bar(value: number, most: number, words: string, x: number, y: number, width: number): HTMLElement {
     const bar = make("span", "mount-bar", make("i", ""));
@@ -126,7 +124,7 @@ export class MountPanel {
       if (!one) return [];
       const row = make("button", mounts.isOver(until) ? "over" : "", one.name, ...(mount.riding === id ? [make("small", "", "Đang cưỡi")] : []));
       Object.assign(row, { type: "button", ariaPressed: String(id === this.chosen) });
-      row.addEventListener("click", () => { this.chosen = id; this.explain(undefined); this.draw(); });
+      row.addEventListener("click", () => { this.chosen = id; this.draw(); });
       return [row];
     });
     const more = mounts.formNumbers(mount, data);
@@ -141,12 +139,12 @@ export class MountPanel {
   }
   private askRenew({ name, gold }: Form): void {
     const id = this.chosen;
-    this.explain(make("div", "ask", make("p", "", `Xác nhận tiêu phí ${number.format(gold)} vàng gia hạn ${name} tiếp trong 1 tháng?`), make("div", "row", button("Thôi", "plain", () => this.explain(undefined)), button("Đồng ý", "plain", () => this.act(async () => {
+    askBox(this.ui, "Gia hạn", `Xác nhận tiêu phí ${number.format(gold)} vàng gia hạn ${name} tiếp trong 1 tháng?`, () => this.act(async () => {
       const { time } = await mounts.renew(this.session, id);
       if (!time) throw new Error("Chưa gia hạn được.");
       this.mount = { ...this.mount!, forms: new Map([...this.mount!.forms, [id, Number(time)]]) };
       return `Gia hạn thành công, hết hạn: ${day(Number(time))}`;
-    }, "Chưa gia hạn được.")))));
+    }, "Chưa gia hạn được."));
   }
 
   private growth(mount: Mount, data: MountData): readonly HTMLElement[] {

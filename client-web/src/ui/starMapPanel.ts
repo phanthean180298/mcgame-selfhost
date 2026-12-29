@@ -6,16 +6,19 @@ import * as sky from "../game/starMap.ts";
 import type { Report, StarMap } from "../game/starMap.ts";
 import { LEAST_LEVEL, STARS, starsNow } from "../game/stars.ts";
 import { askBox, attempt, choiceInput } from "./ask.ts";
+import { coloured } from "./colouredWords.ts";
 import { starData } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
+import { line, press } from "./exact.ts";
 import { button } from "./frame.ts";
-import { at, dropWindow, originalWindow, showWindow, tipOf } from "./original.ts";
+import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { art } from "./starParts.ts";
 import { StarRunPanel } from "./starRunPanel.ts";
 
 /** The original map, 900 to 570, has no frame of its own. */
 const [WIDE, TALL] = [{ width: 912, height: 612 }, { width: 412, height: 780 }];
 const REPORT = { width: 274, height: 330 };
+const TITLE = { width: 352, height: 138 };
 const LIGHTS = 5;
 const lights = (mark: number): HTMLElement => {
   const row = make("div", "star-lights", ...Array.from({ length: LIGHTS }, (_, index) => art(index < sky.lightsOf(mark) ? "light" : "dark")));
@@ -27,6 +30,7 @@ const lights = (mark: number): HTMLElement => {
 export class StarMapPanel {
   private box: HTMLElement | undefined;
   private report: HTMLElement | undefined;
+  private title: HTMLElement | undefined;
   private map: StarMap | undefined;
   private names: readonly string[] = [];
   private level = 1;
@@ -64,6 +68,7 @@ export class StarMapPanel {
   }
   close(): void {
     this.session.selfChanged.delete(this.drawSelf);
+    this.closeTitle();
     dropWindow(this.box);
     this.box = undefined;
   }
@@ -115,28 +120,31 @@ export class StarMapPanel {
   }
   private foot(map: StarMap): HTMLElement {
     const points = numberOf(this.session.self, "starPnt");
-    const title = button("Đổi Danh Hiệu", "pay", () => (points < sky.TITLE_COST ? this.tell(`Cần ${sky.TITLE_COST} điểm Tinh Cung để đổi danh hiệu.`) : this.askTitle()));
+    const title = button("Đổi Danh Hiệu", "main", () => (points < sky.TITLE_COST ? this.tell("Điểm thưởng Tinh Cung không đủ") : this.askTitle()));
     const price = sky.priceOfMore(map.most);
-    const more = button("Tăng thêm", "pay", () => {
+    const more = button("Tăng thêm", "main", () => {
       if (price) askBox(this.ui, "Tăng số lần khiêu chiến", `Xác nhận tốn ${price} vàng tăng 1 lần khiêu chiến？`, () => this.act(() => sky.buyFight(this.session, map.most), "Tăng thất bại."));
     });
     more.disabled = !price;
     return make("div", "star-foot", make("p", "", "Điểm hiện tại/Điểm cần"), make("b", "", `${points}/${sky.TITLE_COST}`), title, make("p", "", "Mỗi ngày miễn phí 5 lần,tối đa 10 lần 1 ngày"), make("b", "", `${map.used}/${map.most}`), more);
   }
-  /** The title is put together from a palace, a word for how much, and a manner. */
+  private closeTitle(): void { dropWindow(this.title); this.title = undefined; }
+  /** "Tên Tinh Cung" (TitleCustomPanel): the title is put together from a palace, a word for how much, and a manner. */
   private askTitle(): void {
-    if (!this.box) return;
-    const { box } = this;
+    if (!this.box || this.title) return;
     const numbered = (words: readonly string[]): readonly (readonly [string, string])[] => words.map((one, index) => [String(index + 1), one]);
     const [palace, middle, first] = [choiceInput("Cung", numbered(this.names)), choiceInput("Mức độ", numbered(sky.TITLE_MIDDLE)), choiceInput("Tính cách", numbered(sky.TITLE_FIRST))];
-    const away = (): void => { tipOf(box, undefined); };
-    const form = make("form", "ask star-title", make("h3", "", "Đổi danh hiệu"), make("p", "soft", `Tốn ${sky.TITLE_COST} điểm, dùng trong một tháng.`), palace, middle, first, make("div", "row", button("Thôi", "plain", away), Object.assign(button("Đổi", "plain", () => undefined), { type: "submit" })));
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      away();
-      this.act(async () => { await sky.setStarTitle(this.session, Number(first.value), Number(middle.value), Number(palace.value)); }, "Chưa đổi được danh hiệu.");
-    });
-    tipOf(box, form, undefined, away);
+    const wanted = (): string => [palace, middle, first].map((one) => one.selectedOptions[0]?.text ?? "").join(" ");
+    const set = (): void => {
+      const hasOne = [...this.session.auras.values()].some(({ state }) => state === sky.TITLE_STATE);
+      askBox(this.ui, "", hasOne ? "Xác nhận kéo dài thời hạn Danh hiệu Tinh Cung？" : coloured(`Xác nhận thiết lập Danh hiệu Tinh Cung thành {#FF0033|${wanted()}}?`), () => {
+        this.closeTitle();
+        this.act(() => sky.setStarTitle(this.session, Number(first.value), Number(middle.value), Number(palace.value)), "Chưa đổi được danh hiệu.");
+      });
+    };
+    this.title = originalWindow("Tên Tinh Cung", TITLE, () => this.closeTitle(), line("Chọn Danh hiệu Tinh Cung(thời hạn là 1 tháng).", [19, 45, 325, 18]),
+      at(palace, 5.5, 71, 139), at(middle, 150.5, 71, 65), at(first, 221.5, 71, 123.5), press("OK", [142, 107, 67, 22], "plain", set));
+    showWindow(this.ui, this.title);
   }
 
   private tellReport(report: Report, won: boolean): void {

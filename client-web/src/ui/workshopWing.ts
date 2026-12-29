@@ -51,7 +51,7 @@ export function wingPage(bench: Bench, narrow: boolean): Page {
   const pile = (template: number): Owned | undefined => chosenOf(stuff, isStuff(template)) ?? [...bagOf(session.things, isStuff(template))].sort((one, two) => two.count - one.count)[0];
   /** What is needed beside what lies ready, as in the original. */
   const needs = (template: number, count: number, left: number, right: number, top: number): readonly HTMLElement[] => [
-    label("Nguyên liệu cần", left - 14, top - 21, 60), bench.place("Nguyên liệu cần", count > 0 ? sample(false, template, 0, count) : undefined, left, top, count > 0 ? (from) => bench.show(sample(false, template), from) : undefined),
+    label("Nguyên liệu cần", left - 14, top - 21, 60), bench.place("Nguyên liệu cần", count > 0 ? sample(false, template, 0, count) : undefined, left, top),
     label("Đặt nguyên liệu", right - 14, top - 21, 60), thingPlace("Nguyên liệu", pile(template), right, top, isStuff(template), (id) => { stuff = id; }), label(count > 0 ? `Cần ${count} vật phẩm` : "", right - 24, top + 42, 110)];
   const enough = (template: number, count: number): boolean => count > 0 && (pile(template)?.count ?? 0) >= count;
 
@@ -89,7 +89,7 @@ export function wingPage(bench: Bench, narrow: boolean): Page {
       bench.action("Tự đặt", !main ? "Hãy đặt cánh chính vào ô." : free().length > 0 || "Trong túi không còn cánh phù hợp.", 110, 264, 70, auto), bench.action("Dung hợp", ready, 200, 264, 70, press)];
     return [
       ...top, label("Cánh phụ", 78, 110, 60), label("Cánh phụ", 257, 110, 60), label(typeof rate === "number" ? `Tỉ lệ: ${rate}%` : "", 137, 175, 108, "cyan middle"), bench.action("Dung hợp", ready, 168, 195, 51, press),
-      ...Array.from({ length: 5 }, (_, index) => { const one = previews[index]; const left = 56 + index * 58; return [label(`Xem trước ${index + 1}`, left, 228, 40), bench.place("Xem trước", one, left + 3, 245, one && ((from) => bench.show(one, from)))]; }).flat()];
+      ...Array.from({ length: 5 }, (_, index) => { const one = previews[index]; const left = 56 + index * 58; return [label(`Xem trước ${index + 1}`, left, 228, 40), bench.place("Xem trước", one, left + 3, 245)]; }).flat()];
   };
   /** New numbers are paid for first. Then the player keeps them or not. */
   const drawOffer = (what: "roll" | "bind"): Draw => (piece) => {

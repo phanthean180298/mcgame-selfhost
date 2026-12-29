@@ -39,6 +39,7 @@ export class TalentBag {
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly changed: (bag: Talents["bag"]) => void) {}
 
+  get isOpen(): boolean { return this.box !== undefined; }
   toggle(data: TalentData, all: Talents): void {
     if (this.box) return this.close();
     [this.data, this.all, this.used, this.page] = [data, all, [], 0];

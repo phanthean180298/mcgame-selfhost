@@ -76,7 +76,9 @@ abstract class CraftPanel {
     const { view, draw } = sideBag(bench, new QuickShop(this.session, this.tell), () => this.page?.work?.() ?? "", this.look === WINGS);
     this.bag = { view, draw: () => draw(shelf()) };
     bench.changed = () => { if (view.isConnected) draw(shelf()); };
-    box.append(bagHandle(box, view, [485, this.look.handle], [size.width, this.look === WINGS ? WITH_COLOURS : WITH_BAG], (opens) => { if (opens) this.bag?.draw(); }));
+    const handle = bagHandle(box, view, [485, this.look.handle], [size.width, this.look === WINGS ? WITH_COLOURS : WITH_BAG], (opens) => { if (opens) this.bag?.draw(); });
+    bench.bag = { open: () => { if (!view.isConnected) handle.click(); } };
+    box.append(handle);
   }
   close(): void {
     this.turn += 1;

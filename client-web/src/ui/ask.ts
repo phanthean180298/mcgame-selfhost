@@ -1,4 +1,4 @@
-/** Small questions inside a window, and one way to tell why the server refused. */
+/** The questions of the original in the middle of the screen, and one way to tell why the server refused. */
 import { coloured } from "./colouredWords.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button } from "./frame.ts";
@@ -6,14 +6,6 @@ import { alertBox, inputBox, standQuestion } from "./question.ts";
 
 const VIETNAMESE = /[^\x00-\x7f]/;
 
-/** A form that takes the place of the buttons of an explanation until it is answered. */
-export function askIn(about: HTMLElement, yes: string, words: readonly HTMLElement[], back: () => void, done: () => void): void {
-  const form = make("form", "ask", ...words, make("div", "row", button("Thôi", "plain", back), Object.assign(button(yes, "plain", () => undefined), { type: "submit" })));
-  form.addEventListener("submit", (event) => { event.preventDefault(); done(); });
-  about.querySelector(".row")?.replaceWith(form);
-  form.scrollIntoView({ block: "nearest" });
-  (form.querySelector<HTMLElement>("input, select") ?? form.querySelector("button"))?.focus();
-}
 /** What stands on the two buttons of a question. */
 export type Answers = readonly [yes: string, no: string];
 const YES_NO: Answers = ["Có", "Không"];
@@ -33,8 +25,8 @@ export function showBox(ui: HTMLElement, title: string, words: Words, yes = "OK"
   standQuestion(ui, box, agree);
 }
 /** The rules of an event: many words from left to right, one button. */
-export function showRules(ui: HTMLElement, words: string): void {
-  showBox(ui, "Quy tắc", coloured(words), "Có");
+export function showRules(ui: HTMLElement, words: string, title = "Quy tắc"): void {
+  showBox(ui, title, coloured(words), "Có");
   ui.querySelector(":scope > .alert")?.classList.add("rules");
 }
 /** The same with more than one way to say yes. Enter takes the first. */

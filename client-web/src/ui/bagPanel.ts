@@ -2,14 +2,14 @@
 import "./bagPanel.css";
 import { BAG_PAGES, pagesOf, type Page } from "../game/bag.ts";
 import { isWithin, Places, type Owned } from "../game/items.ts";
-import { inOrder, isFighting, looksOf, nameOf, shownRank } from "../game/pets.ts";
+import { idOf, inOrder, isFighting, looksOf, nameOf, shownRank } from "../game/pets.ts";
 import { PURSES, type Purse, type Sales } from "../game/shop.ts";
 import { portraitOf } from "../world/look.ts";
 import type { Session } from "../game/session.ts";
 import { attempt } from "./ask.ts";
 import { BagDeeds } from "./bagDeeds.ts";
 import { openPage } from "./bagPages.ts";
-import { armTool, dragged, letGo, liftToSplit, pressed, takesDrops } from "./carry.ts";
+import { armTool, dragged, letGo, liftedPet, liftToSplit, pressed, takesDrops } from "./carry.ts";
 import { number, sales } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { choose, type BagChoice } from "./forFight.ts";
@@ -223,9 +223,12 @@ export class BagPanel {
     this.petPlaces.replaceChildren(...Array.from({ length: PET_PLACES }, (_, index) => {
       const pet = all[first + index];
       if (!pet) return slot(first + index < open ? undefined : "locked");
-      const place = slot({ name: nameOf(pet), picture: portraitOf(String(looksOf(pet).iconCode ?? "")) ?? "", quality: QUALITIES[shownRank(pet)]!, count: 1, link: petLink(pet) }, () => {
+      const picture = portraitOf(String(looksOf(pet).iconCode ?? "")) ?? "";
+      const place = slot({ name: nameOf(pet), picture, quality: QUALITIES[shownRank(pet)]!, count: 1, link: petLink(pet) }, () => {
         if (this.choice) return this.choice.of === "pets" ? choose(this.choice, pet, this.tell) : this.tell("Hãy chọn một vật phẩm ở phần trên.");
+        pressed({ place: liftedPet(idOf(pet)), picture }, () => undefined);
       });
+      if (!this.choice) dragged(place, liftedPet(idOf(pet)));
       place.classList.add("pet");
       place.classList.toggle("fights", isFighting(pet));
       if (this.choice) place.classList.toggle("unwanted", this.choice.of !== "pets" || this.choice.why(pet) !== undefined);

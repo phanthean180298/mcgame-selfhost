@@ -11,8 +11,9 @@ import { number } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, press, tabsAt, type Spot } from "./exact.ts";
 import { slot } from "./frame.ts";
+import { hint } from "./hover.ts";
 import { explain, see, type Seen } from "./itemView.ts";
-import { at, dropWindow, originalWindow, showWindow, tipOf } from "./original.ts";
+import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { setWords } from "./setWords.ts";
 import { tabRow } from "./tables.ts";
 
@@ -41,7 +42,6 @@ export class PersonWindow {
   private about: Dict = {};
   private seen: ReadonlyMap<number, Seen> = new Map();
   private page = 0;
-  private chosen = 0;
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly deeds: PersonDeeds, private readonly tell: (words: string) => void) {}
 
   show(id: string): void { void attempt(this.session, this.tell, this.load(id), "Chưa xem được thông tin người này."); }
@@ -56,7 +56,7 @@ export class PersonWindow {
     const things = thingsOf(Object.values(dict(about.equiptList)));
     this.seen = new Map((await Promise.all([...things.values()].map(see))).map((one) => [one.thing.place, one]));
     this.about = about;
-    [this.page, this.chosen] = [0, 0];
+    this.page = 0;
     this.open();
   }
   private open(): void {
@@ -66,7 +66,7 @@ export class PersonWindow {
     const guild = String(this.about.guild ?? "");
     const toGuild = press("Mời bang", [97, 407, 80, 23], "plain", () => this.inviteToGuild(id, numberOf(data, "level")));
     toGuild.disabled = guild !== NO_GUILD;
-    const pages = tabsAt(tabRow("Trang bị", [{ name: "Trang bị" }, { name: "Thần khí" }], (page) => { [this.page, this.chosen] = [page, 0]; this.draw(); }), 25, 193, [40, 46]);
+    const pages = tabsAt(tabRow("Trang bị", [{ name: "Trang bị" }, { name: "Thần khí" }], (page) => { this.page = page; this.draw(); }), 25, 193, [40, 46]);
     this.box = originalWindow("Nhân vật", { width: 300, height: 450 }, () => this.close(), at(make("div", "well"), 15, 35, 270, 370), at(make("div", "well"), 123, 40, 152, 148),
       at(Object.assign(make("img", "person-face"), { src: pictureOf(numberOf(data, "imgCode")), alt: "" }), 20, 40, 100, 130), this.body, pages,
       press("Phong ấn bảo thạch", [115, 193, 80, 23], "plain", () => this.tell("Chưa có thông tin")), press("Quan sát thành tựu", [196, 193, 80, 23], "plain", () => this.tell("Chưa có thông tin")),
@@ -94,14 +94,13 @@ export class PersonWindow {
     this.body.replaceChildren(...rows.flatMap(([name, words], index) => [line(name, spot(index, 127, 44)), line(words, spot(index, 171, 102))]),
       ...(numberOf(data, "honor") < 0 ? [line("[Wanted]", [18, 172, 40, 18], { color: "#f00", size: 10 })] : []), ...SHOWN.map((use) => this.use(use)),
       ...(this.page === 0 ? [bodyShape(data, ...SHAPE), ...setWords(data, SETS[0], SETS[1])] : []), ...(this.page === 0 ? WORN : ARTIFACTS).map((place) => this.place(place)));
-    const one = this.seen.get(this.chosen);
-    tipOf(this.box, one && explain(one), one && this.box.querySelector(`[data-place="${this.chosen}"]`), () => { this.chosen = 0; this.draw(); });
   }
   private place([place, name, x, y]: Place): HTMLElement {
     const one = this.seen.get(place);
-    const element = at(slot(one?.item, one && (() => { this.chosen = this.chosen === place ? 0 : place; this.draw(); })), x, y);
+    const element = at(slot(one?.item, one && (() => undefined)), x, y);
     element.dataset.place = String(place);
-    if (!one) { element.ariaLabel = `${name}: trống`; element.append(make("span", "", name)); element.disabled = false; element.tabIndex = -1; }
+    if (one) hint(element, () => explain(one));
+    else { element.ariaLabel = `${name}: trống`; element.append(make("span", "", name)); element.disabled = false; element.tabIndex = -1; }
     return element;
   }
   private use(use: Shown): HTMLElement {

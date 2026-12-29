@@ -11,7 +11,6 @@ const ROOMY = { width: 1440, height: 900 };
 const READABLE = 1;
 const EDGE = 8;
 const GAP = 6;
-const TIP = 214;
 
 export interface Size { readonly width: number; readonly height: number }
 export interface Place { readonly zoom: number; readonly left: number; readonly top: number }
@@ -50,14 +49,7 @@ function arrange(): void {
 }
 function stand(group: readonly HTMLElement[], screen: Size): void {
   const places = placesFor(group.map((element) => open.get(element)!), screen);
-  const beside = group.length > 1 && places[1]!.left >= places[0]!.left + open.get(group[0]!)!.width;
-  places.forEach(({ zoom, left, top }, index) => {
-    const element = group[index]!;
-    Object.assign(element.style, { zoom: String(zoom), left: `${left}px`, top: `${top}px` });
-    const right = screen.width / zoom - left - open.get(element)!.width;
-    element.dataset.tip = !beside && right >= TIP ? "after" : !beside && left >= TIP ? "before" : "over";
-    for (const tip of element.querySelectorAll<HTMLElement>(":scope > .tip")) besides(element, tip);
-  });
+  places.forEach(({ zoom, left, top }, index) => Object.assign(group[index]!.style, { zoom: String(zoom), left: `${left}px`, top: `${top}px` }));
 }
 addEventListener("resize", arrange);
 
@@ -108,40 +100,20 @@ export function dropWindow(element: HTMLElement | undefined): void {
   arrange();
 }
 
-function besides(element: HTMLElement, tip: HTMLElement): void {
-  tip.classList.toggle("before", element.dataset.tip === "before");
-  tip.classList.toggle("over", element.dataset.tip === "over");
-}
-/** Explains the chosen thing beside the window. Over the window it keeps away from the chosen thing. Nothing puts it away. */
-export function tipOf(element: HTMLElement, words: HTMLElement | undefined, chosen?: Element | null, away?: () => void): HTMLElement | undefined {
-  element.querySelector(":scope > .tip")?.remove();
-  if (!words) return undefined;
-  const tip = make("div", "tip scroll", words);
-  besides(element, tip);
-  if (away) {
-    const cross = make("button", "close");
-    cross.type = "button";
-    cross.ariaLabel = "Cất lời giải thích";
-    cross.addEventListener("click", away);
-    tip.prepend(cross);
-  }
-  if (chosen) {
-    const [own, whole] = [chosen.getBoundingClientRect(), element.getBoundingClientRect()];
-    tip.classList.toggle("high", own.top + own.height / 2 > whole.top + whole.height / 2);
-  }
-  element.append(tip);
-  return tip;
-}
-
+export function dropList(element: HTMLElement): void { element.querySelector(":scope > .tip")?.remove(); }
 const [LIST_WIDE, LIST_TALL, LIST_LEAST] = [214, 190, 90] as const;
-/** A list to choose from stands right under its place, or above it where the screen ends. A press elsewhere puts it away. */
-export function listUnder(element: HTMLElement, words: HTMLElement, chosen: Element, away: () => void): void {
-  const tip = tipOf(element, words, undefined, away)!;
+/** Only for an upright phone, where no bag has room beside a window: a list to choose from right under its place, or above it where the screen ends. A press elsewhere puts it away. */
+export function listUnder(element: HTMLElement, words: HTMLElement, chosen: Element): void {
+  dropList(element);
+  const away = (): void => tip.remove();
+  const cross = Object.assign(make("button", "close"), { type: "button", ariaLabel: "Cất danh sách" });
+  cross.addEventListener("click", away);
+  const tip = make("div", "tip scroll", cross, words);
+  element.append(tip);
   const [own, whole] = [chosen.getBoundingClientRect(), element.getBoundingClientRect()];
   const zoom = whole.width / element.offsetWidth || 1;
   const [below, above] = [(innerHeight - own.bottom) / zoom - EDGE, own.top / zoom - EDGE];
   const isAbove = below < LIST_LEAST && above > below;
-  tip.classList.add("under");
   Object.assign(tip.style, {
     left: `${Math.max(EDGE, Math.min((own.left - whole.left) / zoom - 6, element.offsetWidth - LIST_WIDE - EDGE))}px`,
     top: isAbove ? "auto" : `${(own.bottom - whole.top) / zoom + 3}px`,

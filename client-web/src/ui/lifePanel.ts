@@ -5,12 +5,13 @@ import type { Owned } from "../game/items.ts";
 import { COOK, craftLevel, dishesOf, DOCTOR, fitsNeed, knows, makeDish, pilesFor, TOP_LEVEL, type Craftsman, type Dish } from "../game/lifeSkill.ts";
 import type { Session } from "../game/session.ts";
 import { bagOf, Workshop } from "../game/workshop.ts";
+import type { BagPanel } from "./bagPanel.ts";
 import { Bench, label, sample, type Page } from "./bench.ts";
 import { craftData } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button } from "./frame.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
-import { tabRow } from "./tables.ts";
+import { isUpright, tabRow } from "./tables.ts";
 
 const SIZE = { width: 397, height: 355 };
 /** The body of the window. The places below count from the corner of the window. */
@@ -75,7 +76,6 @@ function craftPage(bench: Bench, craftsman: Craftsman, dishes: readonly Dish[], 
   };
   const drawDetail = (one: Dish): void => {
     const [, , , makes, beside, needs] = one;
-    const show = (template: number) => (from: HTMLElement): void => bench.show(sample(false, template), from);
     const known = knows(one, session.learned);
     const piles = pilesOf(one);
     const pick = (index: number) => (from: HTMLElement): void => {
@@ -83,9 +83,9 @@ function craftPage(bench: Bench, craftsman: Craftsman, dishes: readonly Dish[], 
       bench.pick("Nguyên liệu", bagOf(session.things, fitsNeed(needs[index]!)), from, (thing) => { placed = needs.map((_, place) => (place === index ? thing?.id ?? 0 : placed[place] ?? 0)); draw(); }, piles[index] !== undefined);
     };
     detail.replaceChildren(
-      ...names(), bench.place("Nhận được", sample(false, makes), 204, 95, show(makes)),
-      ...(beside > 0 && known ? [label("Sản phẩm phụ", 292, 72, 80), bench.place("Sản phẩm phụ", sample(false, beside), 294, 95, show(beside))] : []),
-      ...PLACES.map((left, index) => { const need = known ? needs[index] : undefined; return bench.place("Nguyên liệu cần", need && sample(false, need[0], 0, need[1]), left, 160, need && show(need[0])); }),
+      ...names(), bench.place("Nhận được", sample(false, makes), 204, 95),
+      ...(beside > 0 && known ? [label("Sản phẩm phụ", 292, 72, 80), bench.place("Sản phẩm phụ", sample(false, beside), 294, 95)] : []),
+      ...PLACES.map((left, index) => { const need = known ? needs[index] : undefined; return bench.place("Nguyên liệu cần", need && sample(false, need[0], 0, need[1]), left, 160); }),
       ...PLACES.map((left, index) => bench.place("Đặt nguyên liệu", piles[index], left, 225, known && needs[index] ? pick(index) : undefined)),
       bench.action("Tự đặt ng.liệu", known || UNKNOWN, 204, 269, 99, () => { fill(one); if (!full(one)) bench.tell("Không đủ nguyên liệu trong túi."); draw(); }, "pay"));
   };
@@ -115,10 +115,11 @@ function craftPage(bench: Bench, craftsman: Craftsman, dishes: readonly Dish[], 
 export class LifePanel {
   private box: HTMLElement | undefined;
   private turn = 0;
+  private take: ((thing: Owned) => void) | undefined;
   private page: Page | undefined;
   private readonly work: Workshop;
   private readonly draw = (): void => this.page?.draw();
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) { this.work = new Workshop(session); }
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void, private readonly bag: BagPanel) { this.work = new Workshop(session); }
 
   private changes(): readonly Set<() => void>[] { return [this.session.thingsChanged, this.session.skillsChanged, this.session.selfChanged]; }
   toggle(): void {
@@ -130,6 +131,11 @@ export class LifePanel {
       const box = originalWindow("Kỹ năng sống", SIZE, () => this.close());
       box.classList.add("workshop", "life");
       const bench = new Bench(this.session, craft, this.work, box, this.tell, this.draw);
+      /** Materials come from the bag: dragged into their place, or with two quick presses. */
+      if (!isUpright()) {
+        bench.bag = { open: () => this.bag.show(box) };
+        this.session.onTwice = this.take = (thing) => { if (!bench.put(thing)) this.tell("Không có ô nào nhận món này."); };
+      }
       const isOpen = (): boolean => this.box === box;
       const pages = [craftPage(bench, COOK, craft.life.cook, isOpen), craftPage(bench, DOCTOR, craft.life.medicine, isOpen)];
       const show = (index: number): void => {
@@ -148,6 +154,7 @@ export class LifePanel {
   close(): void {
     this.turn += 1;
     for (const changed of this.changes()) changed.delete(this.draw);
+    if (this.take && this.session.onTwice === this.take) this.session.onTwice = undefined;
     dropWindow(this.box);
     [this.box, this.page] = [undefined, undefined];
   }

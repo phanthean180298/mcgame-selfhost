@@ -19,6 +19,5 @@
 .mount-numbers .mount-table :is(th, td) { height: 18px; padding: 0; border: 0; background: none; font-weight: 500; line-height: 18px; text-align: center; }
 .mount-numbers .mount-table thead th { color: #ffdf71; font-weight: 400; }
 .mount-numbers .mount-table tbody th { text-align: left; }
-.mount-guide p { font-size: 11.5px; line-height: 1.4; white-space: pre-line; }
 .mount-bar { --part: 0; overflow: hidden; box-sizing: border-box; padding: 1.5px; border-radius: 7px; background: #0d2a40; box-shadow: 0 0 0 1px #4fa3b8; }
 .mount-bar i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(#d0ffb0, #4be01c 45%, #2cb008); transform-origin: left; scale: var(--part) 1; transition: scale 200ms; }

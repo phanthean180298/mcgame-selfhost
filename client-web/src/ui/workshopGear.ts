@@ -110,7 +110,7 @@ export function gearPage(bench: Bench, narrow: boolean, openWings: () => void): 
     const way = (words: string, half: boolean, top: number): HTMLElement => { const one = at(tick(words, part === half, () => { part = half; draw(); }), 160, top, 90, 22); one.classList.add("cyan"); return one; };
     return [
       guide("soul"), cyan("(Trang bị trác việt tím trở lên đã khóa)", 122, 209, 235), cyan("(Linh Hồn Thạch)", 367, 209, 108),
-      label("Trang bị gốc", 139, 238, 76), gearPlace(piece, 162, 267), label("Ng.liệu cần", 261, 238, 76), bench.place("Nguyên liệu cần", wanted ? sample(false, wanted, 0, stones) : undefined, 277, 267, wanted ? (from) => bench.show(sample(false, wanted), from) : undefined),
+      label("Trang bị gốc", 139, 238, 76), gearPlace(piece, 162, 267), label("Ng.liệu cần", 261, 238, 76), bench.place("Nguyên liệu cần", wanted ? sample(false, wanted, 0, stones) : undefined, 277, 267),
       label("Đặt ng.liệu", 376, 238, 76), thingPlace("Linh Hồn Thạch", thing, 389, 267, isFit, (id) => { soulStone = id; }),
       way("Đổi hết", false, 303), way("Đổi 1 phần", true, 327),
       ...(piece && !problem ? [cyan(piece.soul ? soulWords(...piece.soul) : "", 262, 314, 218)] : []),

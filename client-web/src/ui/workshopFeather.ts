@@ -35,7 +35,7 @@ export function featherWorks(bench: Bench, wings: WingWorkshop, holes: Holes, dr
     const missing = !row ? `Hãy đặt ô có từ ${FEATHERS_UP} lông vũ giống nhau.` : enough || "Không đủ Lông Vũ Chúc Phúc.";
     const next = row && sample(false, row[2]);
     return [
-      bench.guide("featherUp", 10, 7, 377, 95), label("Đặt Lông Vũ", 77, 144, 60), thingPlace("Lông Vũ", thing, 89, 170, fits, (id) => { feather = id; }), ...(next ? [at(make("i", "work-arrow"), 128, 180), bench.place("Thành phẩm", next, 146, 170, (from) => bench.show(next, from))] : []),
+      bench.guide("featherUp", 10, 7, 377, 95), label("Đặt Lông Vũ", 77, 144, 60), thingPlace("Lông Vũ", thing, 89, 170, fits, (id) => { feather = id; }), ...(next ? [at(make("i", "work-arrow"), 128, 180), bench.place("Thành phẩm", next, 146, 170)] : []),
       label("Lông Vũ Chúc Phúc", 182, 144, 90), thingPlace("Lông Vũ Chúc Phúc", lucky, 194, 170, only(WingStuff.luck), (id) => { luck = id; }), at(luckUp.view, 247, 183),
       label("Tỷ lệ thành công", 205, 218, 65), label(row ? `${raiseRate(row, count).rate}%` : "", 278, 218, 40, "middle"),
       bench.action("Thăng cấp toàn bộ", missing, 151, 265, 80, press(true)), bench.action("Thăng cấp", missing, 257, 265, 51, press(false))];
@@ -111,8 +111,8 @@ export function featherWorks(bench: Bench, wings: WingWorkshop, holes: Holes, dr
     const [LEFTS, x, y] = [[30, 110, 190], 130, 52] as const;
     const made = sample(false, row[0]);
     return [
-      list, bench.place("Thành phẩm", made, 233, 10, (from) => bench.show(made, from)), at(make("div", "area"), x, y, 250, 233),
-      label("Nguyên liệu cần thiết:", x + 10, y + 10), ...wanted.map((template, index) => bench.place("Cần", sample(false, template), x + LEFTS[index]!, y + 28, (from) => bench.show(sample(false, template), from))),
+      list, bench.place("Thành phẩm", made, 233, 10), at(make("div", "area"), x, y, 250, 233),
+      label("Nguyên liệu cần thiết:", x + 10, y + 10), ...wanted.map((template, index) => bench.place("Cần", sample(false, template), x + LEFTS[index]!, y + 28)),
       label("Đặt nguyên liệu:", x + 10, y + 70), ...wanted.map((template, index) => thingPlace(index === 0 ? "Công thức" : "Lông Vũ", have[index], x + LEFTS[index]!, y + 96, only(template), setPick(index))),
       label("Lông Vũ Chúc Phúc Cao Cấp", x + 10, y + 138), at(luckMix.view, x + 12, y + 170), thingPlace("Lông Vũ Chúc Phúc Cao Cấp", lucky, x + 70, y + 164, only(WingStuff.mixLuck), (id) => { mixLuck = id; }),
       bench.action("Tự động đặt Lông Vũ", true, x + 130, y + 164, 99, () => { picks = [0, 0, 0]; mixLuck = 0; draw(); }, "pay"),

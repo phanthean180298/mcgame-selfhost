@@ -11,7 +11,6 @@
 .soul-up { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; padding: 0; border: 0; background: url("./original/soulup.webp") center / contain no-repeat; cursor: pointer; }
 .gem-option { padding: 0; border: 0; background: url("./original/soulup.webp") center / contain no-repeat; transform: scaleY(-1); cursor: pointer; }
 :is(.soul-up, .gem-option, .soul-ball):is(:hover, :focus-visible):enabled { filter: brightness(1.25); }
-.gem-menu { display: grid; gap: 4px; }
 .original .soul-tabs { display: flex; gap: 16px; }
 .original .btn.exact.stone.soul-link { border-image: none; background: none; box-shadow: none; color: #fffafa; text-decoration: underline; }
 .original .btn.exact.stone.soul-link:is(:hover, :focus-visible) { color: #ffe600; }
@@ -28,7 +27,6 @@
 .soul-ball.red { background-image: url("./original/ballred.webp"); }
 .soul-ball.back { background-image: url("./original/ballback.webp"); }
 .soul-card { background: url("./original/soulcard.webp") center / 100% 100% no-repeat; }
-.soul-rules { margin: 0; font-size: 12px; line-height: 1.45; white-space: pre-line; }
 .original .soul-tabs [aria-pressed="true"] { border-image-source: url("./original/gold.webp"); }
 .original.pour h2 { padding-right: 26px; font-size: 12px; }
 .original.pour h2::before, .original.pour h2::after { content: none; }

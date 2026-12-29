@@ -26,13 +26,13 @@ export class TrainPanel {
   private readonly bag: TrainBag;
   private readonly board: TrainBoard;
   private readonly senior: SeniorPanel;
-  private readonly pages = pagesOf(() => this.senior.show(this.board.main));
+  private readonly pages = pagesOf(() => this.senior.show(this.board.main, this.box));
   private readonly draw = (): void => void this.redraw().catch((error: unknown) => this.tell(wordsOf(error)));
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
     this.bag = new TrainBag(session, tell, this.draw);
-    this.board = new TrainBoard(session, ui, tell, new Desk(() => this.box), this.bag, this.draw);
-    this.senior = new SeniorPanel(session, ui, tell);
+    this.board = new TrainBoard(session, ui, tell, new Desk(() => this.box, this.bag), this.bag, this.draw);
+    this.senior = new SeniorPanel(session, ui, tell, this.bag);
   }
 
   get isOpen(): boolean { return this.box !== undefined; }
@@ -55,6 +55,7 @@ export class TrainPanel {
     for (const changed of this.changes) changed.delete(this.draw);
     dropWindow(this.box);
     this.box = undefined;
+    this.senior.close();
   }
   private async redraw(): Promise<void> {
     const [turn, { page }] = [++this.turn, this];

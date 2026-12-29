@@ -38,7 +38,6 @@
 .star-map.tall .star-palaces { grid-template-columns: repeat(2, 180px); justify-content: center; }
 .star-map.tall .star-foot { height: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-around; }
 .star-map.tall .star-foot > * { position: static; }
-.star-title select { width: 100%; }
 .star-report { position: static; font-size: 25px; font-weight: 400; line-height: 33px; text-shadow: 0 0 3px #06222e, 0 1px 2px #06222e; white-space: nowrap; }
 .star-report > * { position: absolute; margin: 0; }
 .star-report span { color: #fbad3e; }

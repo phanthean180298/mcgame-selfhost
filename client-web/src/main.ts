@@ -214,7 +214,7 @@ async function play(signing: Promise<Session>): Promise<void> {
     host.addEventListener("pointerdown", () => { if (!fight.fighting) auto.held(); });
     ui.addEventListener("pointerdown", () => auto.touched());
     const workshop = new WorkshopPanel(session, ui, place.tell);
-    const life = new LifePanel(session, ui, place.tell);
+    const life = new LifePanel(session, ui, place.tell, bag);
     const [farm, offline] = [new FarmPanel(session, ui, teams, place.tell), new OfflinePanel(session, ui, place.tell)];
     const side = showSideMenu(ui, { "Bay": () => scene.changeFlight(), "Nạp": () => exchange.toggle(), "Luyện": () => pets.train(), "Chế tạo": () => workshop.toggle(), "Sản xuất": () => life.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => auto.toggle(), "Đấu Pet": () => petArena.toggle() }, place.tell);
     const showFlight = (up: boolean): void => side.rename("Bay", up ? "Xuống" : "Bay");

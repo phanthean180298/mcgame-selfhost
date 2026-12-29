@@ -3,12 +3,14 @@ import { isWithin, Places, type Bonus, type Owned } from "../game/items.ts";
 import type { Session } from "../game/session.ts";
 import type { Craft, GuideName, Workshop } from "../game/workshop.ts";
 import { askBox, askPassword, attempt } from "./ask.ts";
+import { takesDrops } from "./carry.ts";
 import { make } from "./dom.ts";
 import { told } from "./exact.ts";
 import { FACE } from "./face.ts";
 import { button, slot } from "./frame.ts";
+import { hint } from "./hover.ts";
 import { bonusWords, explain, see } from "./itemView.ts";
-import { at, listUnder, tipOf } from "./original.ts";
+import { at, dropList, listUnder } from "./original.ts";
 
 export type Fits = (thing: Owned) => boolean;
 export interface Page { readonly view: HTMLElement; draw(): void; /** The work that is chosen in the list at the left. */ readonly work?: () => string }
@@ -62,8 +64,9 @@ export class Bench {
   /** The places that are no longer shown are forgotten. */
   forget(): void { this.places.splice(0, this.places.length, ...this.places.filter(({ hold }) => hold.isConnected)); }
   owned(id: number): Owned | undefined { return this.session.things.get(id); }
-  closeTip = (): void => { tipOf(this.win, undefined); };
-  tip(words: HTMLElement, from?: Element | null): void { if (!this.putting) tipOf(this.win, words, from, this.closeTip); }
+  closeTip = (): void => dropList(this.win);
+  /** The bag beside the window, from which everything is taken as in the original. It is not there on an upright phone. */
+  bag: { open(): void } | undefined;
 
   /** Whether a place for materials of this page takes such a thing. */
   takes(thing: Owned): boolean { return this.places.some(({ hold, fits }) => hold.isConnected && fits?.(thing) === true); }
@@ -78,36 +81,38 @@ export class Bench {
   place(name: string, thing: Owned | undefined, left: number, top: number, press?: (from: HTMLElement) => void, fits?: Fits): HTMLElement {
     const hold = at(make("div", "work-place"), left, top);
     const pressed = press && ((): void => press(hold));
-    if (press) { this.places.push({ hold, full: thing !== undefined, press, fits }); this.tellLater(); }
+    if (press) {
+      this.places.push({ hold, full: thing !== undefined, press, fits });
+      this.tellLater();
+      takesDrops(hold, (from) => { const one = [...this.session.things.values()].find(({ place }) => place === from); if (one) this.putAt(one, [() => press(hold)]); });
+    }
     const fill = (one: HTMLButtonElement, words: string): void => { one.ariaLabel = words; one.title = words; hold.replaceChildren(one); };
     fill(slot(undefined, pressed), `${name}: trống`);
-    if (thing) see(thing).then(({ item }) => fill(slot(item, pressed), `${name}: ${item.name}`)).catch((error: unknown) => console.warn("An item could not be shown.", error));
+    if (thing) see(thing).then((seen) => { const one = slot(seen.item, pressed); fill(one, `${name}: ${seen.item.name}`); hint(one, () => explain(seen)); }).catch((error: unknown) => console.warn("An item could not be shown.", error));
     return hold;
   }
   /** Puts a thing from the bag at the side into the first place that takes it, the empty ones first. */
   put(thing: Owned): boolean {
     const here = this.places.filter(({ hold }) => hold.isConnected);
+    return this.putAt(thing, [...here.filter(({ full }) => !full), ...here.filter(({ full }) => full)].map(({ hold, press }) => () => press(hold)));
+  }
+  private putAt(thing: Owned, places: readonly (() => void)[]): boolean {
     const putting: { readonly thing: Owned; taken?: () => void } = { thing };
     this.putting = putting;
-    try {
-      for (const { hold, press } of [...here.filter(({ full }) => !full), ...here.filter(({ full }) => full)]) if (!putting.taken) press(hold);
-    } finally { this.putting = undefined; }
+    try { for (const press of places) if (!putting.taken) press(); } finally { this.putting = undefined; }
     this.closeTip();
     putting.taken?.();
     return putting.taken !== undefined;
   }
   get isPutting(): boolean { return this.putting !== undefined; }
-  show(thing: Owned, from: HTMLElement, ...buttons: readonly HTMLElement[]): void {
-    if (this.putting) return;
-    see(thing).then((seen) => this.tip(explain(seen, ...buttons), from)).catch((error: unknown) => console.warn("An item could not be shown.", error));
-  }
-  /** The things that fit, with their names. Choosing one closes the list. */
+  /** Things come from the bag at the side, and a press on a filled place takes the thing out again. Without that bag a press shows a list of what fits. */
   pick(title: string, list: readonly Owned[], from: HTMLElement, choose: (thing: Owned | undefined) => void, chosen = false): void {
     if (this.putting) {
       const { thing } = this.putting;
       if (list.some(({ id }) => id === thing.id)) this.putting.taken ??= () => choose(thing);
       return;
     }
+    if (this.bag) return chosen ? choose(undefined) : this.bag.open();
     Promise.all(list.map(see)).then((all) => {
       const lines = all.map(({ thing, item }) => {
         const line = make("button", "plate pick", slot(item), make("span", "", make("b", "", item.name), make("small", "soft", [thing.place < 300 ? "Đang mặc" : isWithin(thing.place, Places.petWorn) ? "Pet đang mặc" : "", thing.bound ? "Đã khóa" : ""].filter(Boolean).join(" · "))));
@@ -116,7 +121,7 @@ export class Bench {
         return line;
       });
       const away = chosen ? [button("Lấy ra", "plain", () => { this.closeTip(); choose(undefined); })] : [];
-      listUnder(this.win, make("section", "picks", make("h3", "", title), ...(lines.length > 0 ? lines : [make("p", "soft", "Trong túi không có món nào phù hợp.")]), ...away), from, this.closeTip);
+      listUnder(this.win, make("section", "picks", make("h3", "", title), ...(lines.length > 0 ? lines : [make("p", "soft", "Trong túi không có món nào phù hợp.")]), ...away), from);
     }).catch((error: unknown) => console.warn("The items could not be listed.", error));
   }
   /** Questions stand in the middle of the screen, as the Alert and the InputPanel of the original. */

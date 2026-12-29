@@ -92,8 +92,8 @@ export function makePage(bench: Bench, narrow: boolean): Page {
     const all = materials(one);
     const set = (index: number, id: number): void => { placed = placed.map((old, at) => (at === index ? id : old)); draw(); };
     detail.replaceChildren(
-      ...frame(), bench.place("Vật phẩm", sample(true, one[0]), 9, 36, (from) => bench.show(sample(true, one[0]), from)), at(make("p", "work-label work-made", one[1]), 48, 44, 196),
-      ...one[5].flatMap(([template, count], index) => (count > 0 ? [bench.place("Cần", sample(false, template, ANY, count), PLACES[index]!, 101, (from) => bench.show(sample(false, template, ANY), from))] : [bench.place("Cần", undefined, PLACES[index]!, 101)])),
+      ...frame(), bench.place("Vật phẩm", sample(true, one[0]), 9, 36), at(make("p", "work-label work-made", one[1]), 48, 44, 196),
+      ...one[5].flatMap(([template, count], index) => (count > 0 ? [bench.place("Cần", sample(false, template, ANY, count), PLACES[index]!, 101)] : [bench.place("Cần", undefined, PLACES[index]!, 101)])),
       ...one[5].map(([template, count], index) => bench.place("Nguyên liệu", all[index], PLACES[index]!, 166, count > 0
         ? (from) => bench.pick("Đặt nguyên liệu", bagOf(session.things, (thing) => thing.template === template && fits(one, index)(thing)), from, (thing) => set(index, thing?.id ?? 0), all[index] !== undefined) : undefined, ({ equipment, template: own }) => !equipment && count > 0 && own === template)),
       bench.action("Tự đặt ng.liệu", true, 10, 206, 99, () => {

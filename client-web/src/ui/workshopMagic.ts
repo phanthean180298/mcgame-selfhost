@@ -55,7 +55,7 @@ export function magicPage(bench: Bench, narrow: boolean): Page {
     const gives = isMain ? `Nhận lại ${number.format(refund(piece!.stars))} điểm thần tu và 1 Thâm Lam Tinh hoặc Thâm Hồng Tinh.` : "Nhận 1 Thâm Lam Tinh.";
     const stoneBack = piece && sample(false, Stone.repair);
     return [
-      guide("magicApart"), label("Trang bị gốc", 174, 217, 76), weaponPlace("any", piece, 195, 243), label("Vật phẩm nhận", 337, 217, 76), bench.place("Vật phẩm nhận", stoneBack, 358, 243, stoneBack && ((from) => bench.show(stoneBack, from))),
+      guide("magicApart"), label("Trang bị gốc", 174, 217, 76), weaponPlace("any", piece, 195, 243), label("Vật phẩm nhận", 337, 217, 76), bench.place("Vật phẩm nhận", stoneBack, 358, 243),
       bench.action("Giải", piece ? true : "Hãy đặt thần khí vào ô.", 269, 252, 50, press(piece!, `Xác nhận phân giải trang bị này? Thần khí sẽ mất. ${gives}`, false)),
       label("Phân giải túi thần khí phụ", 174, 290, 144), thingPlace("Túi thần khí phụ", bags, 195, 315, isBag, (id) => { bag = id; }),
       bench.action("Giải", bags ? true : "Hãy đặt túi thần khí phụ vào ô.", 269, 323, 50, press(bags!, `Phân giải cả ${bags?.count ?? 0} túi trong ô này? Mỗi túi cho 1 Thâm Lam Tinh.`, true))];

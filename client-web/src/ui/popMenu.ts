@@ -3,7 +3,7 @@ import "./grid.css";
 import { make } from "./dom.ts";
 import { placesFor } from "./original.ts";
 
-export type MenuLine = readonly [words: string, act: () => void];
+export type MenuLine = readonly [words: string, act: () => void, color?: string];
 const EDGE = 4;
 let shown: HTMLElement | undefined;
 export function dropMenu(): void { shown?.remove(); shown = undefined; }
@@ -11,8 +11,9 @@ export function dropMenu(): void { shown?.remove(); shown = undefined; }
 /** Each part stands between two lines. */
 export function popMenu(ui: HTMLElement, x: number, y: number, ...parts: readonly (readonly MenuLine[])[]): void {
   dropMenu();
-  const line = ([words, act]: MenuLine): HTMLElement => {
+  const line = ([words, act, color = ""]: MenuLine): HTMLElement => {
     const press = Object.assign(make("button", "", words), { type: "button", role: "menuitem" });
+    press.style.color = color;
     press.addEventListener("click", () => { dropMenu(); act(); });
     return press;
   };

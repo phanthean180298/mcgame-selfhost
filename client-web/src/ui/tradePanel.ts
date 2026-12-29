@@ -4,19 +4,20 @@ import { BAG_PAGES, pagesOf } from "../game/bag.ts";
 import { numberOf } from "../game/hero.ts";
 import { lying, Places, type Owned } from "../game/items.ts";
 import { isLocked } from "../game/petTraining.ts";
-import { idOf, isFighting, nameOf, type Pet } from "../game/pets.ts";
+import { idOf, isFighting, nameOf } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
 import { Trade, type Offer, type Stage } from "../game/trade.ts";
 import { askPassword, attempt } from "./ask.ts";
 import type { BagPanel } from "./bagPanel.ts";
+import { takesPets } from "./carry.ts";
 import { number } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, press, stepper } from "./exact.ts";
 import { slot, type Item } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { explain, see } from "./itemView.ts";
-import { at, dropWindow, listUnder, originalWindow, showWindow, tipOf } from "./original.ts";
-import { petItem, petLine } from "./petPick.ts";
+import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
+import { petItem } from "./petPick.ts";
 import { petTip } from "./tips.ts";
 
 const TOPS = [125, 172, 218, 265, 311];
@@ -71,7 +72,8 @@ export class TradePanel {
         return place;
       }),
       ...offer.pets.map((pet, index) => {
-        const place = this.place(left + PETS, TOPS[index]!, isOpen ? (pet ? () => this.trade.removePet(index) : () => this.pickPet(place, index)) : undefined, pet !== undefined);
+        const place = this.place(left + PETS, TOPS[index]!, isOpen ? (pet ? () => this.trade.removePet(index) : () => { this.bag.show(this.box); this.tell("Kéo pet từ túi đồ vào ô này để thêm vào"); }) : undefined, pet !== undefined);
+        if (isOpen && !pet) takesPets(place, (id) => this.putPet(id, index));
         if (pet) { this.show(place, petItem(pet), `${nameOf(pet)} (${numberOf(pet, "level")})`); hint(place, () => petTip(pet)); }
         return place;
       }),
@@ -98,12 +100,12 @@ export class TradePanel {
     ];
     return [...one("money", 5, money), ...one("gold", 111, gold)];
   }
-  private pickPet(from: HTMLElement, place: number): void {
-    const { box } = this;
-    if (!box) return;
-    const away = (): void => { tipOf(box, undefined); };
-    const free = [...this.session.pets.values()].filter((pet) => !isLocked(pet) && !isFighting(pet) && !this.trade.mine.pets.some((one) => one && idOf(one) === idOf(pet)));
-    listUnder(box, make("section", "picks", make("h3", "", "Chọn pet để giao dịch"), ...(free.length > 0 ? free.map((pet: Pet) => petLine(pet, false, () => { away(); this.trade.addPet(pet, place); })) : [make("p", "soft", "Không có pet nào chưa khóa.")])), from, away);
+  private putPet(id: number, place: number): void {
+    const pet = this.session.pets.get(id);
+    if (!pet || this.trade.mine.pets.some((one) => one && idOf(one) === id)) return;
+    if (isLocked(pet)) return this.tell("Pet đã khóa, không thể giao dịch.");
+    if (isFighting(pet)) return this.tell("Pet đang xuất chiến, không thể giao dịch.");
+    this.trade.addPet(pet, place);
   }
   private confirm(): void {
     const { trade, session } = this;
