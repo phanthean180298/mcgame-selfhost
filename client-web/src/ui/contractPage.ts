@@ -4,6 +4,7 @@ import * as game from "../game/petFeather.ts";
 import type { Contract, FeatherData } from "../game/petFeather.ts";
 import type { Session } from "../game/session.ts";
 import { askBox, attempt } from "./ask.ts";
+import { autoPress } from "./autoRise.ts";
 import { number } from "./data.ts";
 import { make } from "./dom.ts";
 import { box, line, press } from "./exact.ts";
@@ -68,8 +69,9 @@ export class ContractPage {
     const next = contract[level];
     const need = (next ?? contract.at(-1))?.exp ?? 0;
     const exp = next ? game.expOf(self, chosen) : need;
-    const buttons = [press("Tăng", [330, 378, 50, 23], "plain", () => this.raise(false)), press("Thăng 10 lần", [390, 378, 80, 23], "plain", () => this.raise(true))];
-    for (const one of buttons) one.disabled = this.isBusy;
+    const buttons = [press("Tăng", [330, 378, 50, 23], "plain", () => this.raise(false)), press("Thăng 10 lần", [390, 378, 80, 23], "plain", () => this.raise(true)),
+      autoPress([473, 378, 44, 23], !next, () => ({ session: this.session, tell: this.tell, over: this.right, name: `Khế Ước ${chosen.name}`, rise: { kind: "contract", target: chosen.type }, changed: (news) => { game.learnContract(this.session, chosen, news); this.draw(); } }))];
+    for (const one of buttons) one.disabled ||= this.isBusy;
     return [at(make("div", "well"), 275, 70, 245, 345), line(`Đá Khế Ước có：${carried(this.session, game.CONTRACT_STONE)}`, [285, 80, 225, 18], { color: YELLOW }),
       line(`${chosen.name} Cấp độ Khế ước ${level}`, [275, 105, 245, 18], { align: "center", color: YELLOW }),
       at(vessel(need > 0 ? Math.min(FULL, Math.floor((FULL * exp) / need)) : 0, `${exp}/${need}`, LARGE), 328, 130, LARGE, LARGE),

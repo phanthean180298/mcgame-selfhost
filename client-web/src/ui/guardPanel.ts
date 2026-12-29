@@ -7,6 +7,7 @@ import { idOf, inOrder, type Pet } from "../game/pets.ts";
 import { rankOf } from "../game/petTraining.ts";
 import type { Session } from "../game/session.ts";
 import { attempt } from "./ask.ts";
+import { autoPress } from "./autoRise.ts";
 import { guardData, number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button, slot } from "./frame.ts";
@@ -107,6 +108,10 @@ export class GuardPanel {
     press.disabled = !price || this.isBusy;
     return press;
   }
+  private auto(beast: number, now: Guard, data: GuardData, left: number, top: number): HTMLElement {
+    const isOff = this.isBusy || !guard.priceOf(beast, now.levels[beast]!, data);
+    return autoPress([left, top, 50, 23], isOff, () => ({ session: this.session, tell: this.tell, over: this.boxes.get(beast === HOLY ? "board" : "beast")!, name: BEASTS[beast]!, rise: { kind: "guard", target: beast }, changed: (news) => { if (news.lvData) this.guard = guard.guardOf(news); this.draw(); } }));
+  }
   private tokens(beast: number): number { return numberOf(this.session.self, beast === HOLY ? "petguardout" : "petguardin"); }
   private gains(beast: number, now: Guard, data: GuardData): readonly HTMLElement[] {
     return guard.gainsOf(beast, now, this.session.pets, data).map(({ name, amount }) => make("p", "", `${name} +${amount}`));
@@ -128,7 +133,7 @@ export class GuardPanel {
     back.classList.add("guard-back");
     return [back, at(this.guide("board", data.guides[0]!), 26, 52), ...beasts,
       at(make("p", "guard-lines", `Pháp Trận: Lv${level}\nTăng thêm ${guard.holyPercent(level)}% t.tính`), 26, 445, 150),
-      at(make("p", "guard-lines", price ? `C.Thú T.Phù cần: ${number.format(price.tokens)}\nC.Thú T.Phù có: ${number.format(this.tokens(HOLY))}` : "Pháp Trận đã đạt cấp cao nhất"), 262, 437, 150), at(this.raise("board", HOLY, now, data), 305, 473, 55),
+      at(make("p", "guard-lines", price ? `C.Thú T.Phù cần: ${number.format(price.tokens)}\nC.Thú T.Phù có: ${number.format(this.tokens(HOLY))}` : "Pháp Trận đã đạt cấp cao nhất"), 262, 437, 150), at(this.raise("board", HOLY, now, data), 305, 473, 55), this.auto(HOLY, now, data, 362, 473),
       ...this.bag(now, x, y), at(make("div", "well guard-gains", make("h3", "", `TT ${BEASTS[HOLY]}`), ...(now.pets.has(HOLY) ? this.gains(HOLY, now, data) : [make("p", "soft", "Chưa đặt pet vào Thánh Anh Thú!")])), isTall ? x + 208 : x, isTall ? y : y + 197, 210, isTall ? 250 : 256)];
   }
   /** The pets that still may stand somewhere. A press puts one on the first free beast. */
@@ -166,6 +171,6 @@ export class GuardPanel {
     });
     return [back, at(make("p", "guard-name", "Thần Thú Hộ Vệ"), 160, 54, 100), at(make("p", "guard-name", "Tăng"), 250, 54, 50), at(make("b", "guard-level", `Lv${now.levels[beast]}`), 44, 130, 90),
       at(make("p", "guard-lines", price ? `Lệnh Bài cần: ${number.format(price.tokens)}\nLệnh Bài có: ${number.format(this.tokens(beast))}` : "Đã đạt cấp cao nhất"), 28, 200, 150), at(this.guide("beast", data.guides[1]!), 40, 252), ...guards,
-      at(make("div", "well guard-gains", make("h3", "", "Tăng hệ số"), ...this.gains(beast, now, data)), 342, 46, 170, 170), this.place("beast", beast, now, 410, 222, `Chiến Thú ${BEASTS[beast]}`), at(this.raise("beast", beast, now, data), 400, 268, 55)];
+      at(make("div", "well guard-gains", make("h3", "", "Tăng hệ số"), ...this.gains(beast, now, data)), 342, 46, 170, 170), this.place("beast", beast, now, 410, 222, `Chiến Thú ${BEASTS[beast]}`), at(this.raise("beast", beast, now, data), 400, 268, 55), this.auto(beast, now, data, 458, 268)];
   }
 }

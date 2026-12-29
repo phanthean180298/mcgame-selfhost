@@ -64,9 +64,12 @@ export function resultWords(before: Stage, answer: Dict): string {
 async function feather(session: Session, pet: Pet, call: string, ...more: readonly boolean[]): Promise<string | undefined> {
   const before = stageOf(pet);
   const answer = dict(await session.askPlain(call, idOf(pet), ...more));
-  if (numberOf(answer, "pid") !== idOf(pet)) return undefined;
+  return learnFeather(session, pet, answer) ? resultWords(before, answer) : undefined;
+}
+export function learnFeather(session: Session, pet: Pet, answer: Dict): boolean {
+  if (numberOf(answer, "pid") !== idOf(pet)) return false;
   session.keepPet(idOf(pet), { envoInfo: { ...dict(pet.envoInfo), round: numberOf(answer, "round"), stage: numberOf(answer, "stage") } });
-  return resultWords(before, answer);
+  return true;
 }
 export const raise = (session: Session, pet: Pet, isSafe: boolean): Promise<string | undefined> => feather(session, pet, "toPetFeather", isSafe);
 export const raiseByGold = (session: Session, pet: Pet): Promise<string | undefined> => feather(session, pet, "toPetFeatherNextStep");
@@ -83,8 +86,10 @@ export function percentOf({ type }: Contract, level: number, hero: number, { con
   const step = contract[level - 1];
   return step ? step.gives[type - 1]! + (hero === HUNTER ? step.extra[type - 1]! : 0) : 0;
 }
-async function sign(session: Session, call: string, { type, key }: Contract, ...more: readonly boolean[]): Promise<void> {
-  const answer = await session.ask(call, type, ...more);
+async function sign(session: Session, call: string, one: Contract, ...more: readonly boolean[]): Promise<void> {
+  learnContract(session, one, await session.ask(call, one.type, ...more));
+}
+export function learnContract(session: Session, { type, key }: Contract, answer: Dict): void {
   if (numberOf(answer, "type") !== type) return;
   session.learnSouls({ contractPet: { ...dict(session.self.contractPet), [key]: numberOf(answer, "newLvl"), [`${key}Exp`]: numberOf(answer, "newExp") } });
 }

@@ -1,0 +1,4 @@
+/* The small window for raising by itself lies over the window that asks. */
+.original > .auto-rise { position: absolute; left: 50%; top: 50%; right: auto; bottom: auto; z-index: 5; margin: 0; translate: -50% -50%; zoom: 1; border-radius: 10px; background: #143f56; }
+.auto-rise input::selection { background: #1a7f9a; }
+.auto-rise h2::before, .auto-rise h2::after { display: none !important; }

@@ -3,6 +3,7 @@ import { addedBy, CARES, FRUITS, lentBy, MOST_GROWTH, POINTS, qualityOf, stepOf,
 import type { Owned } from "../game/items.ts";
 import { bagOf } from "../game/workshop.ts";
 import { askBox } from "./ask.ts";
+import { autoPress } from "./autoRise.ts";
 import { itemRow } from "./data.ts";
 import { make } from "./dom.ts";
 import { bar, FairyWindow, levelsOf, nameOf, type House } from "./fairyWindow.ts";
@@ -41,7 +42,8 @@ export class FairyGrowth extends FairyWindow {
     });
     this.body.replaceChildren(at(make("h3", "fairy-big", "Hiệu quả trước đó"), 48, 50), at(make("h3", "fairy-big", "Hiệu quả sau"), 214, 50), ...side(addedBy(growth), 31), ...side(addedBy(growth + 1), 192),
       level, at(bar(step?.now ?? most, step?.most ?? most, `Điểm trưởng thành:${step?.now ?? most}/${step?.most ?? most}`), 108, 267, 250, 18),
-      at(make("p", "fairy-count", `${nameOf(house, fairy)} hôm nay hãy còn ${fairy.cares} lần nuôi dưỡng`), 10, 293, 345), ...ways);
+      at(make("p", "fairy-count", `${nameOf(house, fairy)} hôm nay hãy còn ${fairy.cares} lần nuôi dưỡng`), 10, 293, 345), ...ways,
+      autoPress([229.5, 315, 36, 50], isBusy || isTop || fairy.cares <= 0, () => ({ session: house.session, tell: house.tell, over: this.body, name: `Nuôi dưỡng ${nameOf(house, fairy)}`, rise: { kind: "fairy", target: fairy.id }, changed: ({ gnum }) => house.fairies.keepCares(fairy.id, gnum) })));
   }
   private care(fairy: Fairy, way: number): void {
     const { fairies, tell, ui } = this.house;

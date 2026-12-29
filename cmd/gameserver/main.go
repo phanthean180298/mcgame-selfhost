@@ -118,6 +118,7 @@ import (
 	activityhandler "mcgame-server/internal/presentation/rtmp/handlers/activity"
 	astrologyhandler "mcgame-server/internal/presentation/rtmp/handlers/astrology"
 	authhandler "mcgame-server/internal/presentation/rtmp/handlers/auth"
+	"mcgame-server/internal/presentation/rtmp/handlers/autorise"
 	awakenhandler "mcgame-server/internal/presentation/rtmp/handlers/awaken"
 	buffhandler "mcgame-server/internal/presentation/rtmp/handlers/buff"
 	characterhandler "mcgame-server/internal/presentation/rtmp/handlers/character"
@@ -947,6 +948,10 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	activityHandler.SetShapes(shapes)
 	activityHandler.SetGameDataManager(gameDataManager)
 	activityHandler.SetExplorerMedalService(explorerMedalService)
+	registerAutoRise(dispatcher, autorise.Sources{
+		Characters: charService, Bag: itemService, Contracts: statFeatureService, Awakening: awakenService, Circles: praBuffService, Seals: stoneSealService,
+		Talents: petTalentService, Fairies: fairyService, Spirits: warSpriteService, Medals: explorerMedalService, Pets: petService, Hearts: monsterHeartService,
+	}, log)
 	activityHandler.SetRTMPServer(rtmpServer)
 	activityHandler.SetStartedActivityService(startedActivityService)
 	activityHandler.SetEventBus(eventBus)

@@ -4,6 +4,7 @@ import type { Explorer, ExplorerData, ExplorerStep } from "../game/explorer.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
 import { askBox, attempt, showRules } from "./ask.ts";
+import { autoPress, isRising } from "./autoRise.ts";
 import { explorerData, number } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, link, press, turner } from "./exact.ts";
@@ -30,7 +31,7 @@ export class ExplorerPanel {
       const before = this.now?.level;
       this.now = game.explorerOf(answer);
       if (!this.box) return;
-      if (before !== undefined && this.now.level > before) this.tell(`Đã lên ${this.data!.steps[this.now.level - 1]!.name}.`);
+      if (!isRising() && before !== undefined && this.now.level > before) this.tell(`Đã lên ${this.data!.steps[this.now.level - 1]!.name}.`);
       this.draw();
     });
   }
@@ -60,6 +61,7 @@ export class ExplorerPanel {
       line("Tổng thuộc tính", [438.5, 178, 120, 20], { tag: "h3" }),
       ...gains.map(([prop, one], index) => line(this.words(Number(prop), one), [index < GAINS / 2 ? 438 : 564.5, 201 + (index % (GAINS / 2)) * 20, 124, 20])),
       line(`Điểm thám hiểm: ${number.format(now.points)}`, [429, 396, 165, 20]), link("Quy tắc", [599.5, 396, 66, 22], () => this.tellRules(data)),
+      autoPress([14, 398, 54, 23], !next, () => ({ session: this.session, tell: this.tell, over: this.body, name: NAME, rise: { kind: "medal", target: 0 } })),
       hint(press("Tăng bậc thường", [70, 398, 101, 23], "plain", () => game.raise(this.session)), data.tips[0]!),
       hint(press("Tăng bậc vàng", [173, 398, 88, 23], "plain", () => this.ask(0)), data.tips[1]!), hint(press("Tăng bậc cao cấp", [263, 398, 103, 23], "plain", () => this.ask(1)), data.tips[2]!));
   }

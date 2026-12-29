@@ -6,6 +6,7 @@ import { heartJoint, heartSign, type Way } from "../game/grounds.ts";
 import { numberOf } from "../game/hero.ts";
 import type { Session } from "../game/session.ts";
 import { askBox, askChoice, attempt } from "./ask.ts";
+import { autoPress, isRising, type Rising } from "./autoRise.ts";
 import { heartData, itemRow, number, type ItemRow } from "./data.ts";
 import { make } from "./dom.ts";
 import { box, line, press, rule, stepper, tabsAt, turner } from "./exact.ts";
@@ -63,7 +64,7 @@ export class HeartPanel {
     session.listen("updateMonsterHeartBagByType", (bag) => change((hearts) => game.withBag(hearts, bag)));
     session.listen("updateMonsterHeartBox", (data) => change((hearts) => game.withData(hearts, data)));
     session.listen("onUpgradeMonsterHeartBox", (levels) => change((hearts) => game.withLevels(hearts, levels)));
-    session.listen("updateMonsterHeartAfterUp", (_, made) => { if (this.box) this.tell(Number(made) > 0 ? `Dung luyện thành công, nhận ${Number(made)} Ma Tâm.` : "Dung luyện thất bại."); });
+    session.listen("updateMonsterHeartAfterUp", (_, made) => { if (this.box && !isRising()) this.tell(Number(made) > 0 ? `Dung luyện thành công, nhận ${Number(made)} Ma Tâm.` : "Dung luyện thất bại."); });
   }
   toggle(): void {
     if (this.box) return this.close();
@@ -137,6 +138,7 @@ export class HeartPanel {
       ...(isTop ? [] : [line("Ma Năng cần:", [289, 379, 91, 20], { color: BLUE, align: "right" }), line(number.format(vessel.dust), [383, 379, 72, 20], { color: BLUE })]),
       line("Ma Năng có:", [289, 400, 91, 20], { color: BLUE, align: "right" }), line(number.format(this.stock(game.DUST)), [383, 400, 72, 20], { color: BLUE }),
       press("Thăng cấp", [338, 426, 70, 23], "plain", () => this.raise(data, hearts)),
+      autoPress([411, 426, 48, 23], isTop, () => ({ session: this.session, tell: this.tell, over: this.body, name: `Vật chứa ${vessel.name}`, rise: { kind: "vessel", target: this.vessel + 1 } })),
       at(make("div", "well"), 462, 254, 250, 205), line("Tổ hợp tăng", [560.5, 264, 92, 20], { color: YELLOW, tag: "h3" }), rule(502, 287, 170),
       ...combos.slice(0, COMBOS).map(({ name, gives }, index) => {
         const words = line(`${name} ${gives}`, [472, 297 + index * 26, 230, 20], { color: BLUE });
@@ -192,6 +194,7 @@ export class HeartPanel {
       line("Đặt Ma Tâm", [155, 284, 73, 20]),
       stepper([155, 259, 48.5, 22], "Số Ma Tâm cho một lần dung luyện", this.count, game.MOST, (count) => { this.count = Math.max(1, count); tellRate(); }),
       press("D.Luyện", [209, 234, 54, 23], "plain", () => start(false)), press("Toàn bộ", [275.5, 259, 53, 23], "plain", () => start(true)),
+      autoPress([275.5, 234, 53, 23], false, () => this.rising(from, fuse, to)),
       ...(this.stone ? [at(hint(slot({ name: this.stone[0], picture: `/art/icons/${this.stone[1]}`, quality: "common", count: 1 }), `${this.stone[0]}\n${this.stone[2]}`), 219, 313, HOLE, HOLE)] : []),
       line("Dung luyện thất bại không mất Ma Tâm", [151, 384, 217, 20]),
       box(`Dùng Tâm Tinh Thạch (Còn: ${number.format(this.stock(game.STONE))})`, [151, 404, 215, 18], this.withStone, () => { this.withStone = !this.withStone; this.draw(); }, 12, BLUE),
@@ -213,6 +216,13 @@ export class HeartPanel {
     if (!withGold) return start();
     if (this.stock(game.STONE) <= 0 && this.stock("gold") < game.STONE_GOLD) return this.tell("Không đủ vàng.");
     askBox(this.ui, NAME, "Không đủ Tâm Tinh Thạch sẽ tự động dùng vàng để mua?", start);
+  }
+  /** By itself every try uses the stone, so a lost one keeps its hearts. */
+  private rising(from: Heart | undefined, held: Held | undefined, to: Heart | undefined): Rising | undefined {
+    const { count, session, tell } = this;
+    const why = !from || !held ? "Hãy chọn Ma Tâm cần dung luyện." : !to ? "Ma Tâm này đã max cấp." : count < game.FEWEST_FUSED ? `Cần ít nhất ${game.FEWEST_FUSED} Ma Tâm cho một lần dung luyện.` : held.count < count ? "Ma Tâm không đủ." : "";
+    if (why || !from || !to) { tell(why); return undefined; }
+    return { session, tell, over: this.body, name: `Dung luyện ${to.name}`, rise: { kind: "heart", target: from.id, extra: count }, counted: `Số ${to.name}` };
   }
   private melt(heart: Heart | undefined): void {
     if (!heart) return this.tell("Hãy chọn Ma Tâm cần phân giải.");

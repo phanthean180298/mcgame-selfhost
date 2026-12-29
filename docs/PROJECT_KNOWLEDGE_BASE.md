@@ -269,3 +269,4 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Túi quà thiếu ruột hoặc tỉ lệ](memory/bags-without-contents.md): túi nào mở được, túi nào chờ Phan điền, cách bổ sung
 - [Trade](memory/trade.md) — offers locked once, marks against swapping, pets, one transaction
 - [Bounty board](memory/bounty-board.md) — places, banners, colors and their multiples
+- [Thăng tự động theo số vàng](memory/auto-rise.md): the player types a sum of gold, the server raises until it is used; how to add a feature

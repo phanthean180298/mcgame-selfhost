@@ -122,9 +122,10 @@ export class Fairies {
   async care(id: number, way: number): Promise<number> {
     const { f, cri, gnum, code } = await this.session.ask("fairyGrowUp", id, way);
     if (!f) throw refused(code, "Số lần nuôi dưỡng hôm nay đã hết.");
-    this.learn(id, { cares: whole(gnum) });
+    this.keepCares(id, gnum);
     return whole(cri);
   }
+  keepCares(id: number, left: Value | undefined): void { if (left !== undefined) this.learn(id, { cares: whole(left) }); }
   async feed(id: number, item: number): Promise<number> {
     const { f, num, code } = await this.session.ask("fairyRaise", id, item, 1);
     if (!f) throw refused(code, "Tinh linh đã no.");

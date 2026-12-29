@@ -9,6 +9,7 @@ import { idOf, nameOf, numbersOf, starGrowth, type Pet } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
 import { bagOf } from "../game/workshop.ts";
 import { askBox, attempt } from "./ask.ts";
+import { autoPress, type Rising } from "./autoRise.ts";
 import { number } from "./data.ts";
 import { make } from "./dom.ts";
 import { box, line, link, press } from "./exact.ts";
@@ -102,8 +103,8 @@ export class FeatherPage {
     const odds = now && game.oddsOf(now);
     const check = box("", [392, 301, 18, 18], this.isSafe, () => { this.isSafe = !this.isSafe; this.draw(); });
     check.ariaLabel = "Chọn Sử dụng Bùa Cầu Nguyện";
-    const buttons = [press("Tăng 1 lần", [319, 382, 67, 23], "plain", () => pet && this.raise(pet)), ...(numberOf(self, "pmLevel") > 0 ? [press("Tăng 1 điểm", [404, 382, 77, 23], "plain", () => pet && this.raiseByGold(pet))] : [])];
-    for (const one of buttons) one.disabled = this.isBusy || !pet;
+    const buttons = [press("Tăng 1 lần", [319, 382, 67, 23], "plain", () => pet && this.raise(pet)), ...(numberOf(self, "pmLevel") > 0 ? [press("Tăng 1 điểm", [404, 382, 77, 23], "plain", () => pet && this.raiseByGold(pet)), autoPress([254, 382, 58, 23], isDone, () => pet && this.rising(pet))] : [])];
+    for (const one of buttons) one.disabled ||= this.isBusy || !pet;
     return [at(make("div", "well"), 225, 235, 295, 180),
       line("NLượng TNhiên: ", [255, 251, 108, 18], { color: GREEN, size: 13 }), line(String(points), [365, 251, 78, 18], { size: 13 }),
       line("Tiêu hao : ", [255, 265, 108, 18], { color: GREEN, size: 13 }), line(String(cost), [365, 265, 78, 18], { size: 13, color: isDone || cost > points ? RED : LIT_GREEN }), link("Nhận", [445, 265, 52, 22], () => this.energy()),
@@ -132,6 +133,9 @@ export class FeatherPage {
     const now = game.stageOf(pet);
     if (game.isDone(now)) return this.tell("Thần thú này đã Vũ Hóa đến cấp cao nhất!");
     askBox(this.ui, "Vũ Hóa", `Xác nhận tiêu phí ${number.format(game.goldFor(now))} vàng để Vũ Hóa đến Cảnh Giới ${now.round + 1} cấp ${game.nextSafe(now)}?`, () => this.act(() => game.raiseByGold(this.session, pet)));
+  }
+  private rising(pet: Pet): Rising {
+    return { session: this.session, tell: this.tell, over: this.right, name: `Vũ Hóa ${nameOf(pet)}`, rise: { kind: "feather", target: idOf(pet) }, counted: "Số chặng đã qua", changed: (news) => { game.learnFeather(this.session, this.session.pets.get(idOf(pet)) ?? pet, news); this.draw(); } };
   }
   private act(ask: () => Promise<string | undefined>): void {
     if (this.isBusy) return;
