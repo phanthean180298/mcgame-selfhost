@@ -26,17 +26,17 @@ SET row_security = off;
 --
 
 INSERT INTO "data"."data_tbl_skill_type" ("id", "kid", "name") VALUES
-	(1, 1, '物理近战'),
-	(2, 2, '物理远程(子弹)'),
-	(3, 3, '魔法直接伤害'),
-	(4, 8, '魔法子弹伤害'),
-	(5, 5, '魔法恢复'),
-	(6, 4, '状态施加'),
-	(7, 6, '状态清除'),
-	(8, 7, '功能伤害'),
-	(9, 9, '功能恢复'),
-	(10, 10, '其他(被动等)'),
-	(11, 11, '护卫');
+	(1, 1, 'Vật lý cận chiến'),
+	(2, 2, 'Vật lý tầm xa (đạn)'),
+	(3, 3, 'Sát thương ma pháp trực tiếp'),
+	(4, 8, 'Sát thương đạn ma pháp'),
+	(5, 5, 'Hồi phục ma pháp'),
+	(6, 4, 'Gây trạng thái'),
+	(7, 6, 'Xóa trạng thái'),
+	(8, 7, 'Sát thương chức năng'),
+	(9, 9, 'Hồi phục chức năng'),
+	(10, 10, 'Khác (bị động...)'),
+	(11, 11, 'Hộ vệ');
 
 
 --

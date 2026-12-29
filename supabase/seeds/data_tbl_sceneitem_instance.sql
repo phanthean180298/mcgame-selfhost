@@ -920,7 +920,7 @@ INSERT INTO "data"."data_tbl_sceneitem_instance" ("id", "bright_code", "color_co
 	(3469, NULL, NULL, NULL, 2, NULL, 'Tầng 1 Thế Giới Đại Dương ( id:521)', NULL, NULL, 0, 521, 0, 2777, 303, 438),
 	(3471, NULL, 0, NULL, 0, NULL, 'Chỉ Phong Cốc', NULL, NULL, 0, 44, 0, 2762, 1633, 38),
 	(3472, NULL, 0, NULL, 0, NULL, 'Đăng Vân Địa ', NULL, NULL, 0, 21, 0, 51, 1504, 38),
-	(1691, NULL, NULL, NULL, 2, NULL, '名称', NULL, NULL, 0, 22, 0, 726, 792, 258),
+	(1691, NULL, NULL, NULL, 2, NULL, '', NULL, NULL, 0, 22, 0, 726, 792, 258),
 	(3473, NULL, 0, NULL, 0, NULL, 'Đông Huyền Thành', NULL, NULL, 0, 523, 0, 107, 1711, 38),
 	(3478, NULL, 0, NULL, 0, NULL, 'Đông Huyền Thành', NULL, NULL, 0, 526, 0, 490, 1460, 38),
 	(3479, NULL, 0, NULL, 0, NULL, 'Đông Huyền Thành', NULL, NULL, 0, 528, 0, 900, 1580, 38),

@@ -26,10 +26,10 @@ SET row_security = off;
 --
 
 INSERT INTO "data"."data_tbl_skill_kind" ("id", "name") VALUES
-	(1, '主动技能'),
-	(2, '被动技能'),
-	(3, 'Buff技能'),
-	(4, '功能技能');
+	(1, 'Kỹ năng chủ động'),
+	(2, 'Kỹ năng bị động'),
+	(3, 'Kỹ năng buff'),
+	(4, 'Kỹ năng chức năng');
 
 
 --

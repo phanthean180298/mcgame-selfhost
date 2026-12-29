@@ -1,0 +1,3100 @@
+{
+ "data_tbl_buff": {
+  "description": [
+   {
+    "ids": [
+     2329
+    ],
+    "was": "增加人物5%的生命上限,5%的MP",
+    "text": "Tăng 5% giới hạn HP, 5% MP của nhân vật"
+   },
+   {
+    "ids": [
+     2330
+    ],
+    "was": "增加人物10%的生命上限,10%的MP",
+    "text": "Tăng 10% giới hạn HP, 10% MP của nhân vật"
+   },
+   {
+    "ids": [
+     2331
+    ],
+    "was": "增加人物15%的生命上限,15%的MP",
+    "text": "Tăng 15% giới hạn HP, 15% MP của nhân vật"
+   },
+   {
+    "ids": [
+     2332
+    ],
+    "was": "增加人物5%的双防",
+    "text": "Tăng 5% phòng ngự vật lý và ma pháp của nhân vật"
+   },
+   {
+    "ids": [
+     2333
+    ],
+    "was": "增加人物7%的双防",
+    "text": "Tăng 7% phòng ngự vật lý và ma pháp của nhân vật"
+   },
+   {
+    "ids": [
+     2334
+    ],
+    "was": "增加人物10%的双防",
+    "text": "Tăng 10% phòng ngự vật lý và ma pháp của nhân vật"
+   },
+   {
+    "ids": [
+     2335
+    ],
+    "was": "增加人物5%HP",
+    "text": "Tăng 5% giới hạn HP của nhân vật"
+   },
+   {
+    "ids": [
+     2336
+    ],
+    "was": "增加人物10%HP",
+    "text": "Tăng 10% giới hạn HP của nhân vật"
+   },
+   {
+    "ids": [
+     2338
+    ],
+    "was": "增加人物luck10",
+    "text": "Tăng 10 may mắn cho nhân vật"
+   },
+   {
+    "ids": [
+     2805
+    ],
+    "was": "人物和宠物获得经验增加3%。",
+    "text": "Nhân vật và pet nhận thêm 3% kinh nghiệm."
+   }
+  ],
+  "name": [
+   {
+    "ids": [
+     2329
+    ],
+    "was": "德国称号1",
+    "text": "Danh Hiệu Đức 1"
+   },
+   {
+    "ids": [
+     2330
+    ],
+    "was": "德国称号2",
+    "text": "Danh Hiệu Đức 2"
+   },
+   {
+    "ids": [
+     2331
+    ],
+    "was": "德国称号3",
+    "text": "Danh Hiệu Đức 3"
+   },
+   {
+    "ids": [
+     2332
+    ],
+    "was": "德国称号4",
+    "text": "Danh Hiệu Đức 4"
+   },
+   {
+    "ids": [
+     2333
+    ],
+    "was": "德国称号5",
+    "text": "Danh Hiệu Đức 5"
+   },
+   {
+    "ids": [
+     2334
+    ],
+    "was": "德国称号6",
+    "text": "Danh Hiệu Đức 6"
+   },
+   {
+    "ids": [
+     2335
+    ],
+    "was": "德国称号7",
+    "text": "Danh Hiệu Đức 7"
+   },
+   {
+    "ids": [
+     2336
+    ],
+    "was": "德国称号8",
+    "text": "Danh Hiệu Đức 8"
+   },
+   {
+    "ids": [
+     2338
+    ],
+    "was": "德国称号10",
+    "text": "Danh Hiệu Đức 10"
+   },
+   {
+    "ids": [
+     2805
+    ],
+    "was": "魔力好声音",
+    "text": "Giọng Ca Vàng Ma Lực"
+   }
+  ]
+ },
+ "data_tbl_creature": {
+  "msg": [
+   {
+    "ids": [
+     80
+    ],
+    "was": "Lúc nào ta cũng mong ước mau trưởng thành, không ngờ đến lúc chết mới thực hiện! Haizzz…|Hả? Sao lại lúc cao lúc thấp thế này? 囧",
+    "text": "Lúc nào ta cũng mong ước mau trưởng thành, không ngờ đến lúc chết mới thực hiện! Haizzz…|Hả? Sao lại lúc cao lúc thấp thế này? >_<"
+   },
+   {
+    "ids": [
+     348
+    ],
+    "was": "俺肉不好吃，哥哥姐姐们，能不能不点我?|我是一只小小小小鸟，想要飞却飞也飞不高……",
+    "text": "Thịt ta không ngon đâu, các anh các chị đừng chọn ta được không?|Ta là chú chim nhỏ xíu xiu, muốn bay mà bay mãi chẳng cao…"
+   },
+   {
+    "ids": [
+     684
+    ],
+    "was": "Nhảy nhót suốt ngày cũng mệt… 囧~",
+    "text": "Nhảy nhót suốt ngày cũng mệt… >_<~"
+   },
+   {
+    "ids": [
+     1152
+    ],
+    "was": "Ta sợ nhất là Khắc Tinh Gà Tây 囧",
+    "text": "Ta sợ nhất là Khắc Tinh Gà Tây >_<"
+   }
+  ]
+ },
+ "data_tbl_guide": {
+  "prompt_text": [
+   {
+    "ids": [
+     1
+    ],
+    "was": "新手指引|欢迎你来到魔力学堂，这是一个梦幻宏大的世界，现在我们就开始这段奇妙的旅程吧，首先来学习如何做任务吧。一个任务有<font color=\"#FF0000\">【接任务】</font>与<font color=\"#FF0000\">【交任务】</font>两个部分，看见前面NPC头上的金色框框了吗？那就表示这个NPC有任务可以接哦！走过去，单击NPC就可以看见可以接的任务啦！",
+    "text": "Hướng Dẫn Tân Thủ|Chào mừng bạn đến với Vua Pháp Thuật, một thế giới rộng lớn và diệu kỳ. Chúng ta hãy bắt đầu chuyến phiêu lưu này, trước tiên là học cách làm nhiệm vụ. Mỗi nhiệm vụ gồm hai phần là <font color=\"#FF0000\">【Nhận nhiệm vụ】</font> và <font color=\"#FF0000\">【Trả nhiệm vụ】</font>. Bạn có thấy khung vàng trên đầu NPC phía trước không? Dấu đó cho biết NPC này có nhiệm vụ để nhận! Hãy đi đến và nhấp vào NPC để xem các nhiệm vụ có thể nhận nhé!"
+   },
+   {
+    "ids": [
+     2,
+     3,
+     7,
+     8,
+     12,
+     13,
+     17,
+     18,
+     22,
+     23,
+     27,
+     28,
+     32
+    ],
+    "was": "点击此处接受任务",
+    "text": "Nhấp vào đây để nhận nhiệm vụ"
+   },
+   {
+    "ids": [
+     4,
+     9,
+     14,
+     19,
+     24,
+     29,
+     37
+    ],
+    "was": "点击NPC名字自动寻路",
+    "text": "Nhấp vào tên NPC để tự động tìm đường"
+   },
+   {
+    "ids": [
+     5,
+     6,
+     10,
+     11,
+     15,
+     16,
+     20,
+     21,
+     25,
+     26,
+     30,
+     31,
+     34,
+     35
+    ],
+    "was": "点击此处完成任务",
+    "text": "Nhấp vào đây để hoàn thành nhiệm vụ"
+   },
+   {
+    "ids": [
+     33
+    ],
+    "was": "点击此处自动走到‘云台原野’",
+    "text": "Nhấp vào đây để tự động đi đến ‘Vân Đài’"
+   },
+   {
+    "ids": [
+     38
+    ],
+    "was": "请点击此处编辑您的庄园宠物配置",
+    "text": "Hãy nhấp vào đây để chỉnh thiết lập pet trang viên"
+   },
+   {
+    "ids": [
+     39
+    ],
+    "was": "点击参加守护庄园的宠物",
+    "text": "Nhấp vào pet tham gia bảo vệ trang viên"
+   },
+   {
+    "ids": [
+     40
+    ],
+    "was": "点击这里将宠物拖放到‘出战列表’",
+    "text": "Nhấp vào đây để kéo pet vào ‘Danh sách xuất chiến’"
+   },
+   {
+    "ids": [
+     41
+    ],
+    "was": "点击这里配置宠物自动战斗的AI",
+    "text": "Nhấp vào đây để thiết lập pet tự động chiến đấu"
+   },
+   {
+    "ids": [
+     42
+    ],
+    "was": "点击这里选取宠物技能",
+    "text": "Nhấp vào đây để chọn kỹ năng pet"
+   },
+   {
+    "ids": [
+     43
+    ],
+    "was": "点击这里将技能添加到施放列表",
+    "text": "Nhấp vào đây để thêm kỹ năng vào danh sách sử dụng"
+   },
+   {
+    "ids": [
+     44
+    ],
+    "was": "点击这里选择该技能的施放对象\\t",
+    "text": "Nhấp vào đây để chọn mục tiêu của kỹ năng này"
+   },
+   {
+    "ids": [
+     45
+    ],
+    "was": "点击这里确认配置",
+    "text": "Nhấp vào đây để xác nhận thiết lập"
+   },
+   {
+    "ids": [
+     46
+    ],
+    "was": "点击这里保存配置",
+    "text": "Nhấp vào đây để lưu thiết lập"
+   }
+  ],
+  "sc_qname": [
+   {
+    "ids": [
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "was": "实习开始",
+    "text": "Bắt Đầu Thực Tập"
+   },
+   {
+    "ids": [
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "was": "领取武器",
+    "text": "Nhận Vũ Khí"
+   },
+   {
+    "ids": [
+     12,
+     13,
+     14,
+     15,
+     16
+    ],
+    "was": "领取防具",
+    "text": "Nhận Trang Bị"
+   },
+   {
+    "ids": [
+     17,
+     18,
+     19,
+     20,
+     21
+    ],
+    "was": "领取宠物",
+    "text": "Nhận Pet"
+   },
+   {
+    "ids": [
+     22,
+     23,
+     24,
+     25,
+     26
+    ],
+    "was": "面见治安官",
+    "text": "Gặp Trị An Quan"
+   },
+   {
+    "ids": [
+     27,
+     28,
+     29,
+     30,
+     31
+    ],
+    "was": "治安官的委托",
+    "text": "Ủy Thác Của Trị An Quan"
+   },
+   {
+    "ids": [
+     32,
+     33,
+     34,
+     35
+    ],
+    "was": "去原野训练",
+    "text": "Đến Vân Đài Luyện Tập"
+   }
+  ]
+ },
+ "data_tbl_mineral_template": {
+  "description": [
+   {
+    "ids": [
+     1
+    ],
+    "was": "岩石的精华随着岁月累积渐渐变成的\\r生物",
+    "text": "Sinh vật hình thành từ tinh hoa của đá\\rtích tụ qua năm tháng"
+   },
+   {
+    "ids": [
+     2
+    ],
+    "was": "树木的精灵，被驯服后就一直被用来\\r养殖",
+    "text": "Tinh linh của cây cối, từ khi được thuần hóa\\rluôn được nuôi trồng"
+   },
+   {
+    "ids": [
+     3
+    ],
+    "was": "拥有神奇力量的结晶体，只需要一段\\r时间就能结晶成矿",
+    "text": "Tinh thể mang sức mạnh thần kỳ, chỉ cần\\rmột thời gian là kết tinh thành khoáng"
+   },
+   {
+    "ids": [
+     4
+    ],
+    "was": "生活在无忧大陆的特有蜘蛛，用其丝\\r所织的布是人们生活不可或缺的材料",
+    "text": "Loài nhện chỉ có ở Đại Lục Vô Ưu, vải dệt từ tơ\\rcủa chúng không thể thiếu trong đời sống"
+   },
+   {
+    "ids": [
+     5
+    ],
+    "was": "远古巨熊，拥有着珍贵而温暖的毛皮",
+    "text": "Gấu khổng lồ viễn cổ, có bộ lông quý và ấm"
+   },
+   {
+    "ids": [
+     6
+    ],
+    "was": "高级岩怪，可以提炼出比普通岩怪更\\r稀有的金属",
+    "text": "Nham quái cao cấp, luyện ra được kim loại\\rhiếm hơn nham quái thường"
+   },
+   {
+    "ids": [
+     7
+    ],
+    "was": "高级树精灵，可以提供更优质的木料",
+    "text": "Tinh thụ cao cấp, cho loại gỗ tốt hơn"
+   },
+   {
+    "ids": [
+     8
+    ],
+    "was": "由各种结晶体凝结成的冥智晶石，璀\\r璨夺目",
+    "text": "Minh Trí Tinh Thạch ngưng tụ từ nhiều\\rloại tinh thể, lấp lánh chói mắt"
+   },
+   {
+    "ids": [
+     9
+    ],
+    "was": "高级丝蛛，吐出的丝更加坚韧有力，也\\r更适合作为打造装备的原料",
+    "text": "Nhện tơ cao cấp, tơ dai và chắc hơn,\\rthích hợp hơn để chế tạo trang bị"
+   },
+   {
+    "ids": [
+     10
+    ],
+    "was": "高级巨熊，坚韧的皮造就了其最强大\\r的防御",
+    "text": "Gấu khổng lồ cao cấp, lớp da dai chắc\\rtạo nên sức phòng ngự mạnh nhất"
+   }
+  ]
+ },
+ "data_tbl_npc": {
+  "on_service_text": [
+   {
+    "ids": [
+     2279
+    ],
+    "was": "本店专卖商城买不到的宝贝，只卖金子，只在周年庆活动期间限时出售，过了这村可就没这店了哦！",
+    "text": "Tiệm ta chuyên bán bảo vật không mua được trong Shop, chỉ nhận Vàng, chỉ bán trong thời gian sự kiện mừng sinh nhật, bỏ lỡ lần này là không còn dịp nào nữa đâu!"
+   }
+  ]
+ },
+ "data_tbl_pet_soul": {
+  "desc": [
+   {
+    "ids": [
+     741
+    ],
+    "was": "Tăng免死 0.5",
+    "text": "Tăng miễn tử 0.5"
+   },
+   {
+    "ids": [
+     742
+    ],
+    "was": "Tăng免死 1",
+    "text": "Tăng miễn tử 1"
+   },
+   {
+    "ids": [
+     743
+    ],
+    "was": "Tăng免死 1.5",
+    "text": "Tăng miễn tử 1.5"
+   },
+   {
+    "ids": [
+     744
+    ],
+    "was": "Tăng免死 2",
+    "text": "Tăng miễn tử 2"
+   },
+   {
+    "ids": [
+     745
+    ],
+    "was": "Tăng免死 2.5",
+    "text": "Tăng miễn tử 2.5"
+   },
+   {
+    "ids": [
+     746
+    ],
+    "was": "Tăng免死 3",
+    "text": "Tăng miễn tử 3"
+   },
+   {
+    "ids": [
+     747,
+     754
+    ],
+    "was": "Tăng免死 3.5",
+    "text": "Tăng miễn tử 3.5"
+   },
+   {
+    "ids": [
+     748
+    ],
+    "was": "Tăng免死 4",
+    "text": "Tăng miễn tử 4"
+   },
+   {
+    "ids": [
+     749
+    ],
+    "was": "Tăng免死 4.5",
+    "text": "Tăng miễn tử 4.5"
+   },
+   {
+    "ids": [
+     750
+    ],
+    "was": "Tăng免死 5",
+    "text": "Tăng miễn tử 5"
+   },
+   {
+    "ids": [
+     751
+    ],
+    "was": "Tăng免死 0.9",
+    "text": "Tăng miễn tử 0.9"
+   },
+   {
+    "ids": [
+     752
+    ],
+    "was": "Tăng免死 1.8",
+    "text": "Tăng miễn tử 1.8"
+   },
+   {
+    "ids": [
+     753
+    ],
+    "was": "Tăng免死 2.7",
+    "text": "Tăng miễn tử 2.7"
+   },
+   {
+    "ids": [
+     755
+    ],
+    "was": "Tăng免死 4.4",
+    "text": "Tăng miễn tử 4.4"
+   },
+   {
+    "ids": [
+     756
+    ],
+    "was": "Tăng免死 5.2",
+    "text": "Tăng miễn tử 5.2"
+   },
+   {
+    "ids": [
+     757
+    ],
+    "was": "Tăng免死 6",
+    "text": "Tăng miễn tử 6"
+   },
+   {
+    "ids": [
+     758
+    ],
+    "was": "Tăng免死 6.8",
+    "text": "Tăng miễn tử 6.8"
+   },
+   {
+    "ids": [
+     759
+    ],
+    "was": "Tăng免死 7.7",
+    "text": "Tăng miễn tử 7.7"
+   },
+   {
+    "ids": [
+     760
+    ],
+    "was": "Tăng免死 8.6",
+    "text": "Tăng miễn tử 8.6"
+   }
+  ],
+  "name": [
+   {
+    "ids": [
+     741,
+     742,
+     743,
+     744,
+     745,
+     746,
+     747,
+     748,
+     749,
+     750
+    ],
+    "was": "归来",
+    "text": "Quy Lai"
+   },
+   {
+    "ids": [
+     751,
+     752,
+     753,
+     754,
+     755,
+     756,
+     757,
+     758,
+     759,
+     760
+    ],
+    "was": "永生",
+    "text": "Vĩnh Sinh"
+   }
+  ]
+ },
+ "data_tbl_quest": {
+  "a_script_text": [
+   {
+    "ids": [
+     5094,
+     5095
+    ],
+    "was": "经验奖励",
+    "text": "Phần thưởng kinh nghiệm"
+   },
+   {
+    "ids": [
+     50697
+    ],
+    "was": "击杀捣蛋者可以获得珍贵的粽子奖励哦！",
+    "text": "Đánh bại Kẻ Phá Phách sẽ nhận được phần thưởng Bánh Ú quý giá!"
+   },
+   {
+    "ids": [
+     50698,
+     50699,
+     50700
+    ],
+    "was": "大量经验、随机道具奖励",
+    "text": "Phần thưởng: nhiều kinh nghiệm, vật phẩm ngẫu nhiên"
+   }
+  ],
+  "complete_text": [
+   {
+    "ids": [
+     4596,
+     4597,
+     5094,
+     5095
+    ],
+    "was": "这是给你的奖励",
+    "text": "Đây là phần thưởng của ngươi"
+   },
+   {
+    "ids": [
+     50300,
+     50301
+    ],
+    "was": "这是给你的补偿。",
+    "text": "Đây là phần bồi thường của ngươi."
+   }
+  ],
+  "info": [
+   {
+    "ids": [
+     4596
+    ],
+    "was": "集齐“魔、力、学、堂、春、节”六个字可兑换奖励",
+    "text": "Thu thập đủ 6 chữ “Chúc Mừng Năm Mới Xuân Tiết” để đổi phần thưởng"
+   },
+   {
+    "ids": [
+     4597
+    ],
+    "was": "集齐“魔、力、学、堂、春、节、快、乐”八个字可兑换奖励",
+    "text": "Thu thập đủ 8 chữ “Chúc Mừng Năm Mới Xuân Tiết Như Ý” để đổi phần thưởng"
+   },
+   {
+    "ids": [
+     5094
+    ],
+    "was": "集齐“魔、力”二个字可兑换奖励",
+    "text": "Thu thập đủ 2 chữ “Chúc Mừng” để đổi phần thưởng"
+   },
+   {
+    "ids": [
+     5095
+    ],
+    "was": "集齐“魔、力、学、堂”四个字可兑换奖励",
+    "text": "Thu thập đủ 4 chữ “Chúc Mừng Năm Mới” để đổi phần thưởng"
+   },
+   {
+    "ids": [
+     50300
+    ],
+    "was": "由于斗宠排行榜数据出现异常给各位玩家带来不便，深感抱歉，每个等级大于等于35级的玩家可以在我这里领取600金票、斗宠印章*1、灵甲精魂*20、荣誉之玉*10、元素果实*10 作为补偿！",
+    "text": "Dữ liệu bảng xếp hạng đấu pet gặp sự cố gây bất tiện cho người chơi, chúng tôi vô cùng xin lỗi. Mỗi người chơi từ cấp 35 trở lên có thể đến chỗ ta nhận 600 Kim Phiếu, Ấn Chương Đấu Pet*1, Tinh Hồn Linh Giáp*20, Ngọc Vinh Quang*10, Nguyên Tố Quả Thực*10 làm bồi thường!"
+   },
+   {
+    "ids": [
+     50301
+    ],
+    "was": "由于维护后服务器出现异常，导致无法登陆给各位玩家带来不便，深感抱歉，每个等级大于等于50级的玩家可以在我这里领取600金票、钥匙礼包*3、精力药水*5、神修结晶*4、灵甲精魂*20、契约钥匙*2、玄兽内丹*1、祝福之羽*2 作为补偿！",
+    "text": "Sau khi bảo trì, máy chủ gặp sự cố khiến người chơi không thể đăng nhập, chúng tôi vô cùng xin lỗi. Mỗi người chơi từ cấp 50 trở lên có thể đến chỗ ta nhận 600 Kim Phiếu, Túi Quà Chìa Khóa*3, Thuốc Tinh Lực*5, Kết Tinh Thần Tu*4, Tinh Hồn Linh Giáp*20, Chìa Khóa Khế Ước*2, Nội Đơn Huyền Thú*1, Lông Vũ Chúc Phúc*2 làm bồi thường!"
+   },
+   {
+    "ids": [
+     50313
+    ],
+    "was": "Mang Thiên Không Kiếm của Thủ Vệ Thiên Không Thành giao cho Hộ Vệ Phương Tây, 让他能够拥有强力的武器能够守卫Thiên Không Thành. ",
+    "text": "Mang Thiên Không Kiếm của Thủ Vệ Thiên Không Thành giao cho Hộ Vệ Phương Tây, giúp họ có vũ khí mạnh để bảo vệ Thiên Không Thành. "
+   },
+   {
+    "ids": [
+     50314
+    ],
+    "was": "Mang Thiên Không Kiếm của Thủ Vệ Thiên Không Thành giao cho Hộ Vệ Phương Bắc, 让他能够拥有强力的武器能够守卫Thiên Không Thành. ",
+    "text": "Mang Thiên Không Kiếm của Thủ Vệ Thiên Không Thành giao cho Hộ Vệ Phương Bắc, giúp họ có vũ khí mạnh để bảo vệ Thiên Không Thành. "
+   },
+   {
+    "ids": [
+     50315
+    ],
+    "was": "Mang Thiên Không Kiếm của Thủ Vệ Thiên Không Thành giao cho Hộ Vệ Phương Nam, 让他能够拥有强力的武器能够守卫Thiên Không Thành. ",
+    "text": "Mang Thiên Không Kiếm của Thủ Vệ Thiên Không Thành giao cho Hộ Vệ Phương Nam, giúp họ có vũ khí mạnh để bảo vệ Thiên Không Thành. "
+   },
+   {
+    "ids": [
+     50316
+    ],
+    "was": "Mang Thiên Không Kiếm của Thủ Vệ Thiên Không Thành giao cho Hộ Vệ Phương Đông, 让他能够拥有强力的武器能够守卫Thiên Không Thành. ",
+    "text": "Mang Thiên Không Kiếm của Thủ Vệ Thiên Không Thành giao cho Hộ Vệ Phương Đông, giúp họ có vũ khí mạnh để bảo vệ Thiên Không Thành. "
+   },
+   {
+    "ids": [
+     50334
+    ],
+    "was": "Muốn đánh bại Ác Ma Thú, ngươi phải chứng minh sức mạnh. Ta không thể để ngươi đi tìm cái chết. Hãy mau đi tiêu diệt ”Su Su Sắt“ và ”Bạo Long Thú“吧! ",
+    "text": "Muốn đánh bại Ác Ma Thú, ngươi phải chứng minh sức mạnh. Ta không thể để ngươi đi tìm cái chết. Hãy mau đi tiêu diệt ”Su Su Sắt“ và ”Bạo Long Thú“ đi! "
+   },
+   {
+    "ids": [
+     50645,
+     50649
+    ],
+    "was": "Mang Bột Cacao, Sữa Tươi, Bột Matcha giao cho Nhà Hàng Âu Dương, họ sẽ giúp bạn chế biến Socola Matcha的！",
+    "text": "Mang Bột Cacao, Sữa Tươi, Bột Matcha giao cho Nhà Hàng Âu Dương, họ sẽ giúp bạn chế biến Socola Matcha!"
+   },
+   {
+    "ids": [
+     50646,
+     50650
+    ],
+    "was": "Mang Bột Cacao, Sữa Tươi, Rượu Rum giao cho Nhà Hàng Âu Dương, họ sẽ giúp bạn chế biến Socola Tan Chảy的！",
+    "text": "Mang Bột Cacao, Sữa Tươi, Rượu Rum giao cho Nhà Hàng Âu Dương, họ sẽ giúp bạn chế biến Socola Tan Chảy!"
+   },
+   {
+    "ids": [
+     50647,
+     50651
+    ],
+    "was": "Mang Bột Cacao, Sữa Tươi, Hạt Dẻ giao cho Nhà Hàng Âu Dương, họ sẽ giúp bạn chế biến Socola Hạt Dẻ的！",
+    "text": "Mang Bột Cacao, Sữa Tươi, Hạt Dẻ giao cho Nhà Hàng Âu Dương, họ sẽ giúp bạn chế biến Socola Hạt Dẻ!"
+   },
+   {
+    "ids": [
+     50648,
+     50652
+    ],
+    "was": "Mang Bột Cacao, Sữa Tươi, Tinh Dầu Bạc Hà giao cho Nhà Hàng Âu Dương, họ sẽ giúp bạn chế biến Socola Bạc Hà的！",
+    "text": "Mang Bột Cacao, Sữa Tươi, Tinh Dầu Bạc Hà giao cho Nhà Hàng Âu Dương, họ sẽ giúp bạn chế biến Socola Bạc Hà!"
+   },
+   {
+    "ids": [
+     50654
+    ],
+    "was": "Mang Socola Matcha,Socola Tan Chảy,Socola Hạt Dẻ,Socola Bạc Hà各10个 giao cho 情人节巧克力活动使者即可；",
+    "text": "Mang Socola Matcha,Socola Tan Chảy,Socola Hạt Dẻ,Socola Bạc Hà, mỗi loại 10 cái giao cho Sứ Giả Socola là được."
+   },
+   {
+    "ids": [
+     50655
+    ],
+    "was": "Mang Socola Matcha,Socola Tan Chảy,Socola Hạt Dẻ,Socola Bạc Hà各5个 giao cho 情人节巧克力活动使者即可；",
+    "text": "Mang Socola Matcha,Socola Tan Chảy,Socola Hạt Dẻ,Socola Bạc Hà, mỗi loại 5 cái giao cho Sứ Giả Socola là được."
+   },
+   {
+    "ids": [
+     50697
+    ],
+    "was": "打败端午节出来捣蛋的怪物。",
+    "text": "Đánh bại quái vật phá phách Tết Đoan Ngọ."
+   },
+   {
+    "ids": [
+     50698
+    ],
+    "was": "帮端午节龙舟使者从海底世界五层的无忧龙王那里拿1个【木制龙身】",
+    "text": "Giúp Sứ Giả Long Đan đến chỗ Vô Ưu Long Vương ở Tầng 5 Thế Giới Hải Dương lấy 1 【Thân Rồng Lớn】"
+   },
+   {
+    "ids": [
+     50699
+    ],
+    "was": "帮端午节龙舟使者从海底世界五层的无忧龙王那里拿1个【木制龙尾】",
+    "text": "Giúp Sứ Giả Long Đan đến chỗ Vô Ưu Long Vương ở Tầng 5 Thế Giới Hải Dương lấy 1 【Đuôi Rồng Lớn】"
+   },
+   {
+    "ids": [
+     50700
+    ],
+    "was": "帮端午节龙舟使者从海底世界五层的无忧龙王那里拿1个【木制龙头】",
+    "text": "Giúp Sứ Giả Long Đan đến chỗ Vô Ưu Long Vương ở Tầng 5 Thế Giới Hải Dương lấy 1 【Đầu Rồng Lớn】"
+   }
+  ],
+  "name": [
+   {
+    "ids": [
+     4596
+    ],
+    "was": "[魔力学堂春节]Đổi奖励",
+    "text": "[Chúc Mừng Năm Mới Xuân Tiết] Đổi Phần Thưởng"
+   },
+   {
+    "ids": [
+     4597
+    ],
+    "was": "[魔力学堂春节快乐]Đổi奖励",
+    "text": "[Chúc Mừng Năm Mới Xuân Tiết Như Ý] Đổi Phần Thưởng"
+   },
+   {
+    "ids": [
+     5094
+    ],
+    "was": "[魔力]Đổi奖励",
+    "text": "[Chúc Mừng] Đổi Phần Thưởng"
+   },
+   {
+    "ids": [
+     5095
+    ],
+    "was": "[魔力学堂]Đổi奖励",
+    "text": "[Chúc Mừng Năm Mới] Đổi Phần Thưởng"
+   },
+   {
+    "ids": [
+     50697
+    ],
+    "was": "端午捣蛋者",
+    "text": "Kẻ Phá Phách Đoan Ngọ"
+   },
+   {
+    "ids": [
+     50698
+    ],
+    "was": "运送【龙身】",
+    "text": "Vận Chuyển【Thân Rồng Lớn】"
+   },
+   {
+    "ids": [
+     50699
+    ],
+    "was": "运送【龙尾】",
+    "text": "Vận Chuyển【Đuôi Rồng Lớn】"
+   },
+   {
+    "ids": [
+     50700
+    ],
+    "was": "运送【龙头】",
+    "text": "Vận Chuyển【Đầu Rồng Lớn】"
+   }
+  ],
+  "qtest": [
+   {
+    "ids": [
+     50333
+    ],
+    "was": "欢迎来到数码世界，数码世界被恶魔兽力量黑暗之力统治着，你需要收集神圣的力量，去打败他。",
+    "text": "Chào mừng đến Thế Giới Số. Thế Giới Số đang bị sức mạnh hắc ám của Ác Ma Thú thống trị, ngươi cần thu thập sức mạnh thần thánh để đánh bại nó."
+   }
+  ],
+  "start_text": [
+   {
+    "ids": [
+     2563,
+     2564,
+     2565,
+     2566,
+     2567,
+     2568
+    ],
+    "was": "Các học viên ngày xưa đã để lại những bộ trang bị hoàn mỹ cấp 20, ẩn chứa năng lượng rất lớn. Ta nhận lời ủy thác của họ là phải tìm những học viên xuất sắc nhất để kế thừa những bộ trang bị này. Ngươi là một ứng cử viên xuất sắc nên ta sẽ tặng cho ngươi một bộ, đợi đến khi ngươi đạt cấp 20 thì có thể mặc chúng.上",
+    "text": "Các học viên ngày xưa đã để lại những bộ trang bị hoàn mỹ cấp 20, ẩn chứa năng lượng rất lớn. Ta nhận lời ủy thác của họ là phải tìm những học viên xuất sắc nhất để kế thừa những bộ trang bị này. Ngươi là một ứng cử viên xuất sắc nên ta sẽ tặng cho ngươi một bộ, đợi đến khi ngươi đạt cấp 20 thì có thể mặc chúng."
+   },
+   {
+    "ids": [
+     2972
+    ],
+    "was": "Gần đây ở Chỉ Phong Cốc bọn 仙人掌精 rất lộng hành, ta đưa ra thông báo này mong các ngươi sẽ giúp sức đến đó tiêu diệt chúng.",
+    "text": "Gần đây ở Chỉ Phong Cốc bọn Xương Rồng Tinh rất lộng hành, ta đưa ra thông báo này mong các ngươi sẽ giúp sức đến đó tiêu diệt chúng."
+   },
+   {
+    "ids": [
+     3088
+    ],
+    "was": "Ta đoán chúng muốn dùng 五行之力 để giúp Hắc Lĩnh Ác Ma sống lại. Tuy 五行之力 rất lớn mạnh, nhưng trong nhân gian chỉ còn có Trầm Hương Mộc, Ảo Trần Thổ và Thần Vận Thủy, tuy số lượng không nhiều nhưng tìm được cũng không khó lắm. Luyện Ngục Hỏa và Cực Kim Huyết đã không xuất hiện mấy trăm năm rồi. Làm sao Hắc Lĩnh Quân Đoàn lại có thể tập hợp đủ những vật này chứ?",
+    "text": "Ta đoán chúng muốn dùng Lực Ngũ Hành để giúp Hắc Lĩnh Ác Ma sống lại. Tuy Lực Ngũ Hành rất lớn mạnh, nhưng trong nhân gian chỉ còn có Trầm Hương Mộc, Ảo Trần Thổ và Thần Vận Thủy, tuy số lượng không nhiều nhưng tìm được cũng không khó lắm. Luyện Ngục Hỏa và Cực Kim Huyết đã không xuất hiện mấy trăm năm rồi. Làm sao Hắc Lĩnh Quân Đoàn lại có thể tập hợp đủ những vật này chứ?"
+   },
+   {
+    "ids": [
+     4596,
+     4597
+    ],
+    "was": "活动期间，打怪将可以掉落“魔、力、学、堂、春、节、快、乐”八个字。拥有这些字就可以去找活动使者兑换各种礼物。一次性兑换的不同的字越多可以获得越高的奖励。",
+    "text": "Trong thời gian sự kiện, đánh quái có thể rơi ra 8 chữ “Chúc, Mừng, Năm, Mới, Xuân, Tiết, Như, Ý”. Có những chữ này thì có thể đến gặp Sứ Giả Sự Kiện Tết để đổi các loại quà. Mỗi lần đổi càng nhiều chữ khác nhau thì phần thưởng càng cao."
+   },
+   {
+    "ids": [
+     5094,
+     5095
+    ],
+    "was": "活动期间，打怪将可以掉落“魔、力、学、堂、新、年、快、乐”八个字。拥有这些字就可以去找春节活动使者兑换各种礼物。一次性兑换的不同的字越多可以获得越高的奖励。",
+    "text": "Trong thời gian sự kiện, đánh quái có thể rơi ra 8 chữ “Chúc, Mừng, Năm, Mới, Xuân, Tiết, Như, Ý”. Có những chữ này thì có thể đến gặp Sứ Giả Sự Kiện Tết để đổi các loại quà. Mỗi lần đổi càng nhiều chữ khác nhau thì phần thưởng càng cao."
+   },
+   {
+    "ids": [
+     5399
+    ],
+    "was": "Ta cuối cùng cũng phát hiện năng lượng này là không đủ. Chỉ có ma khí đã được tịnh hóa của chiến ma mới có thể xâm nhập vào. Chẳng trách ma khí cứ tụ trung 1 nơi. Ngươi mau báo cáo cho Vệ Sĩ Tinh Linh biết điều này, và nhờ ông ta tìm ra nguồn gốc của năng痠䝴痤",
+    "text": "Ta cuối cùng cũng phát hiện năng lượng này là không đủ. Chỉ có ma khí đã được tịnh hóa của chiến ma mới có thể xâm nhập vào. Chẳng trách ma khí cứ tụ trung 1 nơi. Ngươi mau báo cáo cho Vệ Sĩ Tinh Linh biết điều này, và nhờ ông ta tìm ra nguồn gốc của năng lượng này."
+   },
+   {
+    "ids": [
+     5404
+    ],
+    "was": "Đây không phải là Minh Trí Thạch thật. Theo ta biết, Minh Trí Thạch có thể biến thành tất cả các hình thức khác nhau và tăng sức mạnh dần theo thời gian. Tuy vậy ta tin các ngươi có thể tìm được Minh Trí Thạch thật sự mang lại hòa bình cho Đại Lục Vô Ưu! 痠䝴痤",
+    "text": "Đây không phải là Minh Trí Thạch thật. Theo ta biết, Minh Trí Thạch có thể biến thành tất cả các hình thức khác nhau và tăng sức mạnh dần theo thời gian. Tuy vậy ta tin các ngươi có thể tìm được Minh Trí Thạch thật sự mang lại hòa bình cho Đại Lục Vô Ưu!"
+   },
+   {
+    "ids": [
+     14501
+    ],
+    "was": "Chuyển lời đến cho 新手指导员",
+    "text": "Chuyển lời đến cho Tân Thủ Sứ"
+   },
+   {
+    "ids": [
+     50300
+    ],
+    "was": "亲爱的玩家你好！由于斗宠排行榜数据出现异常给各位玩家带来不便，深感抱歉!",
+    "text": "Chào bạn thân mến! Dữ liệu bảng xếp hạng đấu pet gặp sự cố gây bất tiện cho người chơi, chúng tôi vô cùng xin lỗi!"
+   },
+   {
+    "ids": [
+     50301
+    ],
+    "was": "亲爱的玩家你好！由于服务器登陆出现异常给各位玩家带来不便，深感抱歉!",
+    "text": "Chào bạn thân mến! Việc đăng nhập máy chủ gặp sự cố gây bất tiện cho người chơi, chúng tôi vô cùng xin lỗi!"
+   },
+   {
+    "ids": [
+     50313
+    ],
+    "was": "Mang Thiên Không Kiếm của Thủ Vệ Thiên Không Thành giao cho Hộ Vệ Phương Tây, 让他能够拥有强力的武器能够守卫Thiên Không Thành.",
+    "text": "Mang Thiên Không Kiếm của Thủ Vệ Thiên Không Thành giao cho Hộ Vệ Phương Tây, giúp họ có vũ khí mạnh để bảo vệ Thiên Không Thành."
+   },
+   {
+    "ids": [
+     50314
+    ],
+    "was": "Mang Thiên Không Kiếm của Thủ Vệ Thiên Không Thành giao cho Hộ Vệ Phương Bắc, 让他能够拥有强力的武器能够守卫Thiên Không Thành.",
+    "text": "Mang Thiên Không Kiếm của Thủ Vệ Thiên Không Thành giao cho Hộ Vệ Phương Bắc, giúp họ có vũ khí mạnh để bảo vệ Thiên Không Thành."
+   },
+   {
+    "ids": [
+     50315
+    ],
+    "was": "Mang Thiên Không Kiếm của Thủ Vệ Thiên Không Thành giao cho Hộ Vệ Phương Nam, 让他能够拥有强力的武器能够守卫Thiên Không Thành.",
+    "text": "Mang Thiên Không Kiếm của Thủ Vệ Thiên Không Thành giao cho Hộ Vệ Phương Nam, giúp họ có vũ khí mạnh để bảo vệ Thiên Không Thành."
+   },
+   {
+    "ids": [
+     50316
+    ],
+    "was": "Mang Thiên Không Kiếm của Thủ Vệ Thiên Không Thành giao cho Hộ Vệ Phương Đông, 让他能够拥有强力的武器能够守卫Thiên Không Thành.",
+    "text": "Mang Thiên Không Kiếm của Thủ Vệ Thiên Không Thành giao cho Hộ Vệ Phương Đông, giúp họ có vũ khí mạnh để bảo vệ Thiên Không Thành."
+   }
+  ]
+ },
+ "data_tbl_sceneitem_instance": {
+  "name": [
+   {
+    "ids": [
+     1691
+    ],
+    "was": "名称",
+    "text": ""
+   }
+  ]
+ },
+ "data_tbl_shop": {
+  "name": [
+   {
+    "ids": [
+     1
+    ],
+    "was": "出云村防具店",
+    "text": "Tiệm Trang Bị Xuất Vân Thôn"
+   },
+   {
+    "ids": [
+     2
+    ],
+    "was": "出云村药店",
+    "text": "Tiệm Thuốc Xuất Vân Thôn"
+   },
+   {
+    "ids": [
+     3
+    ],
+    "was": "出云村武器店",
+    "text": "Tiệm Vũ Khí Xuất Vân Thôn"
+   },
+   {
+    "ids": [
+     4
+    ],
+    "was": "出云村杂货店",
+    "text": "Tiệm Tạp Hóa Xuất Vân Thôn"
+   },
+   {
+    "ids": [
+     5
+    ],
+    "was": "道具商人1",
+    "text": "Thương Nhân Đạo Cụ 1"
+   },
+   {
+    "ids": [
+     6
+    ],
+    "was": "道具商人2",
+    "text": "Thương Nhân Đạo Cụ 2"
+   },
+   {
+    "ids": [
+     7
+    ],
+    "was": "道具商人3",
+    "text": "Thương Nhân Đạo Cụ 3"
+   },
+   {
+    "ids": [
+     8
+    ],
+    "was": "道具商人4",
+    "text": "Thương Nhân Đạo Cụ 4"
+   },
+   {
+    "ids": [
+     9
+    ],
+    "was": "道具商人5",
+    "text": "Thương Nhân Đạo Cụ 5"
+   },
+   {
+    "ids": [
+     10
+    ],
+    "was": "道具商人6",
+    "text": "Thương Nhân Đạo Cụ 6"
+   },
+   {
+    "ids": [
+     11
+    ],
+    "was": "情人节活动积分商店",
+    "text": "Shop Điểm Sự Kiện Lễ Tình Nhân"
+   },
+   {
+    "ids": [
+     12
+    ],
+    "was": "婚庆用品商人",
+    "text": "Thương Nhân Đồ Cưới"
+   },
+   {
+    "ids": [
+     13
+    ],
+    "was": "春节活动积分商店",
+    "text": "Shop Điểm Sự Kiện Tết"
+   },
+   {
+    "ids": [
+     14
+    ],
+    "was": "元宵节活动积分商店",
+    "text": "Shop Điểm Sự Kiện Tết Nguyên Tiêu"
+   },
+   {
+    "ids": [
+     15
+    ],
+    "was": "劳动节活动积分商店",
+    "text": "Shop Điểm Sự Kiện Lễ Lao Động"
+   },
+   {
+    "ids": [
+     16,
+     101
+    ],
+    "was": "暑期活动积分商店",
+    "text": "Shop Điểm Sự Kiện Mùa Hè"
+   },
+   {
+    "ids": [
+     19
+    ],
+    "was": "东玄城药店",
+    "text": "Tiệm Thuốc Đông Huyền Thành"
+   },
+   {
+    "ids": [
+     20
+    ],
+    "was": "精灵城药店",
+    "text": "Tiệm Thuốc Tinh Linh Thành"
+   },
+   {
+    "ids": [
+     21
+    ],
+    "was": "食品店",
+    "text": "Tiệm Thực Phẩm"
+   },
+   {
+    "ids": [
+     22
+    ],
+    "was": "撩云技能书店",
+    "text": "Tiệm Sách Kỹ Năng Liêu Vân"
+   },
+   {
+    "ids": [
+     23
+    ],
+    "was": "东玄城防具店",
+    "text": "Tiệm Trang Bị Đông Huyền Thành"
+   },
+   {
+    "ids": [
+     25
+    ],
+    "was": "东玄城武器店",
+    "text": "Tiệm Vũ Khí Đông Huyền Thành"
+   },
+   {
+    "ids": [
+     27
+    ],
+    "was": "东玄城首饰店",
+    "text": "Tiệm Trang Sức Đông Huyền Thành"
+   },
+   {
+    "ids": [
+     28,
+     54
+    ],
+    "was": "精灵城首饰店",
+    "text": "Tiệm Trang Sức Tinh Linh Thành"
+   },
+   {
+    "ids": [
+     32
+    ],
+    "was": "东玄城杂货店",
+    "text": "Tiệm Tạp Hóa Đông Huyền Thành"
+   },
+   {
+    "ids": [
+     33
+    ],
+    "was": "灵舞技能书店",
+    "text": "Tiệm Sách Kỹ Năng Linh Vũ"
+   },
+   {
+    "ids": [
+     34
+    ],
+    "was": "磐地技能书店",
+    "text": "Tiệm Sách Kỹ Năng Bàn Địa"
+   },
+   {
+    "ids": [
+     35
+    ],
+    "was": "商城卷轴",
+    "text": "Shop - Quyển Trục"
+   },
+   {
+    "ids": [
+     36
+    ],
+    "was": "商城宝石",
+    "text": "Shop - Bảo Thạch"
+   },
+   {
+    "ids": [
+     41
+    ],
+    "was": "商城美食",
+    "text": "Shop - Món Ăn"
+   },
+   {
+    "ids": [
+     43
+    ],
+    "was": "东玄城宠物店",
+    "text": "Tiệm Pet Đông Huyền Thành"
+   },
+   {
+    "ids": [
+     44
+    ],
+    "was": "精灵城宠物店",
+    "text": "Tiệm Pet Tinh Linh Thành"
+   },
+   {
+    "ids": [
+     45
+    ],
+    "was": "出云村宠物店",
+    "text": "Tiệm Pet Xuất Vân Thôn"
+   },
+   {
+    "ids": [
+     47
+    ],
+    "was": "仙朵拉城防具店",
+    "text": "Tiệm Trang Bị Tiên Lạp Thành"
+   },
+   {
+    "ids": [
+     48
+    ],
+    "was": "精灵城防具店",
+    "text": "Tiệm Trang Bị Tinh Linh Thành"
+   },
+   {
+    "ids": [
+     49
+    ],
+    "was": "庞贝城防具店",
+    "text": "Tiệm Trang Bị Bàng Bối Thành"
+   },
+   {
+    "ids": [
+     50
+    ],
+    "was": "仙朵拉城武器店",
+    "text": "Tiệm Vũ Khí Tiên Lạp Thành"
+   },
+   {
+    "ids": [
+     51
+    ],
+    "was": "精灵城武器店",
+    "text": "Tiệm Vũ Khí Tinh Linh Thành"
+   },
+   {
+    "ids": [
+     52
+    ],
+    "was": "庞贝城武器店",
+    "text": "Tiệm Vũ Khí Bàng Bối Thành"
+   },
+   {
+    "ids": [
+     53
+    ],
+    "was": "仙朵拉城首饰店",
+    "text": "Tiệm Trang Sức Tiên Lạp Thành"
+   },
+   {
+    "ids": [
+     55
+    ],
+    "was": "庞贝城首饰店",
+    "text": "Tiệm Trang Sức Bàng Bối Thành"
+   },
+   {
+    "ids": [
+     56
+    ],
+    "was": "天曙技能书店",
+    "text": "Tiệm Sách Kỹ Năng Huyền Lâm"
+   },
+   {
+    "ids": [
+     57
+    ],
+    "was": "天穹技能书店",
+    "text": "Tiệm Sách Kỹ Năng Thiên Khung"
+   },
+   {
+    "ids": [
+     58
+    ],
+    "was": "庞贝城药店",
+    "text": "Tiệm Thuốc Bàng Bối Thành"
+   },
+   {
+    "ids": [
+     59
+    ],
+    "was": "仙朵拉城药店",
+    "text": "Tiệm Thuốc Tiên Lạp Thành"
+   },
+   {
+    "ids": [
+     60
+    ],
+    "was": "仙朵拉城杂货店",
+    "text": "Tiệm Tạp Hóa Tiên Lạp Thành"
+   },
+   {
+    "ids": [
+     61
+    ],
+    "was": "庞贝城杂货店",
+    "text": "Tiệm Tạp Hóa Bàng Bối Thành"
+   },
+   {
+    "ids": [
+     62
+    ],
+    "was": "庞贝城宠物店",
+    "text": "Tiệm Pet Bàng Bối Thành"
+   },
+   {
+    "ids": [
+     63
+    ],
+    "was": "仙朵拉城宠物店",
+    "text": "Tiệm Pet Tiên Lạp Thành"
+   },
+   {
+    "ids": [
+     64
+    ],
+    "was": "精灵城杂货店",
+    "text": "Tiệm Tạp Hóa Tinh Linh Thành"
+   },
+   {
+    "ids": [
+     65
+    ],
+    "was": "商城宝物",
+    "text": "Shop - Bảo Vật"
+   },
+   {
+    "ids": [
+     66
+    ],
+    "was": "商城材料",
+    "text": "Shop - Nguyên Liệu"
+   },
+   {
+    "ids": [
+     67
+    ],
+    "was": "商城宠物",
+    "text": "Shop - Pet"
+   },
+   {
+    "ids": [
+     68
+    ],
+    "was": "任务道具商店",
+    "text": "Shop Đạo Cụ Nhiệm Vụ"
+   },
+   {
+    "ids": [
+     69
+    ],
+    "was": "流火技能书店",
+    "text": "Tiệm Sách Kỹ Năng Lưu Hỏa"
+   },
+   {
+    "ids": [
+     70
+    ],
+    "was": "商城积分",
+    "text": "Shop - Điểm"
+   },
+   {
+    "ids": [
+     71
+    ],
+    "was": "圣诞活动积分商店",
+    "text": "Shop Điểm Sự Kiện Giáng Sinh"
+   },
+   {
+    "ids": [
+     72
+    ],
+    "was": "元旦活动积分商店",
+    "text": "Shop Điểm Sự Kiện Tết Dương Lịch"
+   },
+   {
+    "ids": [
+     73
+    ],
+    "was": "眷顾城药店",
+    "text": "Tiệm Thuốc Quyến Cố Thành"
+   },
+   {
+    "ids": [
+     74
+    ],
+    "was": "眷顾城武器店",
+    "text": "Tiệm Vũ Khí Quyến Cố Thành"
+   },
+   {
+    "ids": [
+     75
+    ],
+    "was": "眷顾防具店",
+    "text": "Tiệm Trang Bị Quyến Cố Thành"
+   },
+   {
+    "ids": [
+     76
+    ],
+    "was": "眷顾杂货店",
+    "text": "Tiệm Tạp Hóa Quyến Cố Thành"
+   },
+   {
+    "ids": [
+     77
+    ],
+    "was": "眷顾宠物店",
+    "text": "Tiệm Pet Quyến Cố Thành"
+   },
+   {
+    "ids": [
+     78
+    ],
+    "was": "眷顾食品店",
+    "text": "Tiệm Thực Phẩm Quyến Cố Thành"
+   },
+   {
+    "ids": [
+     79
+    ],
+    "was": "迷宫商城",
+    "text": "Shop Mê Cung"
+   },
+   {
+    "ids": [
+     80
+    ],
+    "was": "作弊考官",
+    "text": "Khảo Quan Gian Lận"
+   },
+   {
+    "ids": [
+     81
+    ],
+    "was": "商城书店",
+    "text": "Shop - Sách"
+   },
+   {
+    "ids": [
+     82
+    ],
+    "was": "采集道具商店",
+    "text": "Shop Dụng Cụ Thu Thập"
+   },
+   {
+    "ids": [
+     83
+    ],
+    "was": "公会商店",
+    "text": "Shop Bang Hội"
+   },
+   {
+    "ids": [
+     84
+    ],
+    "was": "生活图样商店",
+    "text": "Shop Bản Vẽ Đời Sống"
+   },
+   {
+    "ids": [
+     85
+    ],
+    "was": "角斗场商店",
+    "text": "Shop Đấu Trường"
+   },
+   {
+    "ids": [
+     86
+    ],
+    "was": "复活节商店",
+    "text": "Shop Phục Sinh"
+   },
+   {
+    "ids": [
+     87
+    ],
+    "was": "翅膀商店",
+    "text": "Shop Đôi Cánh"
+   },
+   {
+    "ids": [
+     88
+    ],
+    "was": "商城时装",
+    "text": "Shop - Thời Trang"
+   },
+   {
+    "ids": [
+     89
+    ],
+    "was": "商城飞行器",
+    "text": "Shop - Vật Phẩm Bay"
+   },
+   {
+    "ids": [
+     90
+    ],
+    "was": "钓鱼大赛商店",
+    "text": "Shop Thi Câu Cá"
+   },
+   {
+    "ids": [
+     91
+    ],
+    "was": "七夕节商店",
+    "text": "Shop Thất Tịch"
+   },
+   {
+    "ids": [
+     92
+    ],
+    "was": "双十一商店",
+    "text": "Shop 11/11"
+   },
+   {
+    "ids": [
+     93
+    ],
+    "was": "跨服宠物竞技商店",
+    "text": "Shop Đấu Pet Liên Server"
+   },
+   {
+    "ids": [
+     94
+    ],
+    "was": "感恩节商店",
+    "text": "Shop Lễ Tạ Ơn"
+   },
+   {
+    "ids": [
+     95
+    ],
+    "was": "春节喜庆物品商店",
+    "text": "Shop Đồ Mừng Tết"
+   },
+   {
+    "ids": [
+     96
+    ],
+    "was": "小精灵商店",
+    "text": "Shop Tiểu Tinh Linh"
+   },
+   {
+    "ids": [
+     97
+    ],
+    "was": "端午节商店",
+    "text": "Shop Tết Đoan Ngọ"
+   },
+   {
+    "ids": [
+     98
+    ],
+    "was": "斗宠积分商店",
+    "text": "Shop Điểm Đấu Pet"
+   },
+   {
+    "ids": [
+     99
+    ],
+    "was": "钻石商店",
+    "text": "Shop Kim Cương"
+   },
+   {
+    "ids": [
+     102
+    ],
+    "was": "迷阵商城",
+    "text": "Shop Mê Trận"
+   },
+   {
+    "ids": [
+     103,
+     105
+    ],
+    "was": "国庆节商店",
+    "text": "Shop Quốc Khánh"
+   },
+   {
+    "ids": [
+     104
+    ],
+    "was": "神秘商店",
+    "text": "Shop Thần Bí"
+   },
+   {
+    "ids": [
+     106
+    ],
+    "was": "宠物兑换商店",
+    "text": "Shop Đổi Pet"
+   },
+   {
+    "ids": [
+     107,
+     108
+    ],
+    "was": "巴西世界杯兑换商店",
+    "text": "Shop Đổi Thưởng WorldCup Brazil"
+   },
+   {
+    "ids": [
+     109
+    ],
+    "was": "金子商店",
+    "text": "Shop Vàng"
+   },
+   {
+    "ids": [
+     110
+    ],
+    "was": "行空商人",
+    "text": "Thương Nhân Hành Không"
+   },
+   {
+    "ids": [
+     111
+    ],
+    "was": "劳动节积分商店",
+    "text": "Shop Điểm Lễ Lao Động"
+   },
+   {
+    "ids": [
+     112
+    ],
+    "was": "周年庆商店",
+    "text": "Shop Mừng Sinh Nhật"
+   },
+   {
+    "ids": [
+     113
+    ],
+    "was": "周年消费商店",
+    "text": "Shop Tiêu Phí Sinh Nhật"
+   },
+   {
+    "ids": [
+     114
+    ],
+    "was": "魔力召回商店",
+    "text": "Shop Ma Lực Triệu Hồi"
+   },
+   {
+    "ids": [
+     115
+    ],
+    "was": "宠物PK商店",
+    "text": "Shop PK Pet"
+   },
+   {
+    "ids": [
+     116,
+     133
+    ],
+    "was": "魔力之星活动商店",
+    "text": "Shop Sự Kiện Ngôi Sao Ma Lực"
+   },
+   {
+    "ids": [
+     117
+    ],
+    "was": "中元节活动商店",
+    "text": "Shop Sự Kiện Lễ Vu Lan"
+   },
+   {
+    "ids": [
+     118
+    ],
+    "was": "中秋活动商店",
+    "text": "Shop Sự Kiện Trung Thu"
+   },
+   {
+    "ids": [
+     119
+    ],
+    "was": "国庆活动商店",
+    "text": "Shop Sự Kiện Quốc Khánh"
+   },
+   {
+    "ids": [
+     120
+    ],
+    "was": "万圣节幸运商店",
+    "text": "Shop May Mắn Halloween"
+   },
+   {
+    "ids": [
+     121
+    ],
+    "was": "元旦商店",
+    "text": "Shop Tết Dương Lịch"
+   },
+   {
+    "ids": [
+     122
+    ],
+    "was": "2020春节商店",
+    "text": "Shop Tết 2020"
+   },
+   {
+    "ids": [
+     123
+    ],
+    "was": "2020魔力新宠商店",
+    "text": "Shop Pet Mới Ma Lực 2020"
+   },
+   {
+    "ids": [
+     124
+    ],
+    "was": "白色情人节商店",
+    "text": "Shop Valentine Trắng"
+   },
+   {
+    "ids": [
+     125
+    ],
+    "was": "六一幸运商店",
+    "text": "Shop May Mắn Tết Thiếu Nhi"
+   },
+   {
+    "ids": [
+     126
+    ],
+    "was": "2020魔力之星商店",
+    "text": "Shop Ngôi Sao Ma Lực 2020"
+   },
+   {
+    "ids": [
+     127
+    ],
+    "was": "消除大赛积分商店",
+    "text": "Shop Điểm Thi Đấu Tiêu Trừ"
+   },
+   {
+    "ids": [
+     128,
+     132
+    ],
+    "was": "消费惊喜礼包商店",
+    "text": "Shop Túi Quà Tiêu Phí Bất Ngờ"
+   },
+   {
+    "ids": [
+     129
+    ],
+    "was": "21端午商店",
+    "text": "Shop Đoan Ngọ 2021"
+   },
+   {
+    "ids": [
+     130
+    ],
+    "was": "魔力扭蛋机商店",
+    "text": "Shop Máy Trứng Ma Lực"
+   },
+   {
+    "ids": [
+     131
+    ],
+    "was": "跨年幸运商店",
+    "text": "Shop May Mắn Giao Thừa"
+   },
+   {
+    "ids": [
+     134
+    ],
+    "was": "大漠宝库商店",
+    "text": "Shop Kho Báu Đại Mạc"
+   },
+   {
+    "ids": [
+     135
+    ],
+    "was": "游园会商店",
+    "text": "Shop Hội Du Viên"
+   }
+  ]
+ },
+ "data_tbl_skill": {
+  "description": [
+   {
+    "ids": [
+     2360
+    ],
+    "was": "Kỹ năng lĩnh hội được trong giai đoạn \n trưởng thành của pet, gây 100 điểm \n sát thương cơ bản và có xác \n suất làm mục tiêu rơi vào trạng \n thái Lưu huyết cấp độ 2, hiệu \n quả duy trì trong 2 lượt. \n Hiệu quả lưu huyết: mỗi lượt có 30% \n giảm 87 đ瓳Ỵ瓴",
+    "text": "Kỹ năng lĩnh hội được trong giai đoạn \n trưởng thành của pet, gây 100 điểm \n sát thương cơ bản và có xác \n suất làm mục tiêu rơi vào trạng \n thái Lưu huyết cấp độ 2, hiệu \n quả duy trì trong 2 lượt. \n Hiệu quả lưu huyết: mỗi lượt có 30% \n giảm 87 điểm HP."
+   },
+   {
+    "ids": [
+     2361
+    ],
+    "was": "Kỹ năng lĩnh hội được trong giai đoạn \n trưởng thành của pet, gây 180 điểm \n sát thương cơ bản và có xác \n suất làm mục tiêu rơi vào trạng \n thái Lưu huyết cấp độ 3, hiệu \n quả duy trì trong 2 lượt. \n Hiệu quả lưu huyết: mỗi lượt có 30% \n giảm 108 瓳Ỵ瓴",
+    "text": "Kỹ năng lĩnh hội được trong giai đoạn \n trưởng thành của pet, gây 180 điểm \n sát thương cơ bản và có xác \n suất làm mục tiêu rơi vào trạng \n thái Lưu huyết cấp độ 3, hiệu \n quả duy trì trong 2 lượt. \n Hiệu quả lưu huyết: mỗi lượt có 30% \n giảm 108 điểm HP."
+   },
+   {
+    "ids": [
+     2379
+    ],
+    "was": "Pet vận dụng tự nhiên lực để tiến \n hành công kích mục tiêu, có thể \n khiến mục tiêu bị tê liệt. Hiệu \n quả tê liệt: có thể sử dụng \n vật phẩm nhưng không thể tấn công \n và thực hiện các thao tác khác, \n tỷ lệ tê liệt: 10%, số lượt \n duy trì: 2 lượ瓳Ỵ瓴",
+    "text": "Pet vận dụng tự nhiên lực để tiến \n hành công kích mục tiêu, có thể \n khiến mục tiêu bị tê liệt. Hiệu \n quả tê liệt: có thể sử dụng \n vật phẩm nhưng không thể tấn công \n và thực hiện các thao tác khác, \n tỷ lệ tê liệt: 10%, số lượt \n duy trì: 2 lượt."
+   },
+   {
+    "ids": [
+     3236
+    ],
+    "was": "使敌方单体目标获得中毒效果，每回\n合损失一定的HP。",
+    "text": "Làm 1 mục tiêu trúng độc, \nmỗi lượt mất 1 lượng HP nhất định."
+   },
+   {
+    "ids": [
+     3696
+    ],
+    "was": "Kỹ năng thành danh của tộc trưởng Bàn \n Địa Tộc , có uy lực phá \n sơn trảm nham và tỏa hào quang \n sáng như ngân hà, gây 55% sát \n thương vật lí cho mục tiêu đồng \n thời có tỉ lệ làm choáng mục \n tiêu nhất định. Khi đánh mục tiêu \n gần chết sẽ được瓳Ỵ瓴",
+    "text": "Kỹ năng thành danh của tộc trưởng Bàn \n Địa Tộc , có uy lực phá \n sơn trảm nham và tỏa hào quang \n sáng như ngân hà, gây 55% sát \n thương vật lí cho mục tiêu đồng \n thời có tỉ lệ làm choáng mục \n tiêu nhất định. Khi đánh mục tiêu \n gần chết sẽ được hồi phục 1 lượng HP."
+   },
+   {
+    "ids": [
+     3701
+    ],
+    "was": "Kỹ năng thành danh của tộc trưởng Bàn \n Địa Tộc , có uy lực phá \n sơn trảm nham và tỏa hào quang \n sáng như ngân hà, gây 90% sát \n thương vật lí cho mục tiêu đồng \n thời có tỉ lệ làm choáng mục \n tiêu nhất định. Khi đánh mục tiêu \n gần chết sẽ được瓳Ỵ瓴",
+    "text": "Kỹ năng thành danh của tộc trưởng Bàn \n Địa Tộc , có uy lực phá \n sơn trảm nham và tỏa hào quang \n sáng như ngân hà, gây 90% sát \n thương vật lí cho mục tiêu đồng \n thời có tỉ lệ làm choáng mục \n tiêu nhất định. Khi đánh mục tiêu \n gần chết sẽ được hồi phục 1 lượng HP."
+   },
+   {
+    "ids": [
+     3706
+    ],
+    "was": "Kỹ năng thành danh của tộc trưởng Bàn Địa Tộc , có uy lực phá sơn trảm nham và tỏa hào quang sáng như ngân hà, gây 105% sát thương vật lí cho mục tiêu đồng thời có tỉ lệ làm choáng mục tiêu nhất định. Khi đánh mục tiêu gần chết sẽ được hồi phục 30%瓳Ỵ瓴",
+    "text": "Kỹ năng thành danh của tộc trưởng Bàn Địa Tộc , có uy lực phá sơn trảm nham và tỏa hào quang sáng như ngân hà, gây 105% sát thương vật lí cho mục tiêu đồng thời có tỉ lệ làm choáng mục tiêu nhất định. Khi đánh mục tiêu gần chết sẽ được hồi phục 30%."
+   },
+   {
+    "ids": [
+     3774
+    ],
+    "was": "Giảm 50% HP và MP của bản thân để hồi sinh \n người yêu và khôi phục 1 lượng HP cho người \n đó, hiệu quả thay đổi tùy thuộc vào điểm thân \n mật giữa 2 người (tối đa có thể khôi phục 50% \n HP của mục tiêu), có thể thăng cấp kỹ năng \n bằng cách lập nhóm瓳Ỵ瓴",
+    "text": "Giảm 50% HP và MP của bản thân để hồi sinh \n người yêu và khôi phục 1 lượng HP cho người \n đó, hiệu quả thay đổi tùy thuộc vào điểm thân \n mật giữa 2 người (tối đa có thể khôi phục 50% \n HP của mục tiêu), có thể thăng cấp kỹ năng \n bằng cách lập nhóm với người yêu \n rồi đến Anh Vũ Cảnh gặp Cupid."
+   },
+   {
+    "ids": [
+     3820
+    ],
+    "was": "Mỗi lần tấn công sẽ có 60% xác \n suất gây choáng váng, khiến đối phương \n không thể hành động trong lượt đó, \n rất có hiệu quả trong việc áp \n chế kẻ địch có tốc độ nhanh, \n tuy nhiên lượng điểm MP tiêu hao \n khá nhiều, đồng thời có xác suất tấn côn盨Ỵ盩",
+    "text": "Mỗi lần tấn công sẽ có 60% xác \n suất gây choáng váng, khiến đối phương \n không thể hành động trong lượt đó, \n rất có hiệu quả trong việc áp \n chế kẻ địch có tốc độ nhanh, \n tuy nhiên lượng điểm MP tiêu hao \n khá nhiều, đồng thời có xác suất tấn công thất bại."
+   },
+   {
+    "ids": [
+     3821
+    ],
+    "was": "Mỗi lần tấn công sẽ có 70% xác \n suất gây choáng váng, khiến đối phương \n không thể hành động trong lượt đó, \n rất có hiệu quả trong việc áp \n chế kẻ địch có tốc độ nhanh, \n tuy nhiên lượng điểm MP tiêu hao \n khá nhiều, đồng thời có xác suất tấn côn盨Ỵ盩",
+    "text": "Mỗi lần tấn công sẽ có 70% xác \n suất gây choáng váng, khiến đối phương \n không thể hành động trong lượt đó, \n rất có hiệu quả trong việc áp \n chế kẻ địch có tốc độ nhanh, \n tuy nhiên lượng điểm MP tiêu hao \n khá nhiều, đồng thời có xác suất tấn công thất bại."
+   },
+   {
+    "ids": [
+     3822
+    ],
+    "was": "Mỗi lần tấn công sẽ có 80% xác \n suất gây choáng váng, khiến đối phương \n không thể hành động trong lượt đó, \n rất có hiệu quả trong việc áp \n chế kẻ địch có tốc độ nhanh, \n tuy nhiên lượng điểm MP tiêu hao \n khá nhiều, đồng thời có xác suất tấn côn盨Ỵ盩",
+    "text": "Mỗi lần tấn công sẽ có 80% xác \n suất gây choáng váng, khiến đối phương \n không thể hành động trong lượt đó, \n rất có hiệu quả trong việc áp \n chế kẻ địch có tốc độ nhanh, \n tuy nhiên lượng điểm MP tiêu hao \n khá nhiều, đồng thời có xác suất tấn công thất bại."
+   },
+   {
+    "ids": [
+     4019,
+     4029,
+     4030
+    ],
+    "was": "Tiếng nói của ác ma khiến cho linh \n hồn của mục tiêu rơi vào trạng \n thái mệt mỏi, giảm đi khả năng \n miễn vật lý và ma pháp. (Độ chính \n xác của pháp thuật trạng thái xấu \n phụ thuộc vào tỷ lệ cơ bản của kỹ \n năng và chênh lệch điểm thần của 2 bên瓳Ỵ",
+    "text": "Tiếng nói của ác ma khiến cho linh \n hồn của mục tiêu rơi vào trạng \n thái mệt mỏi, giảm đi khả năng \n miễn vật lý và ma pháp. (Độ chính \n xác của pháp thuật trạng thái xấu \n phụ thuộc vào tỷ lệ cơ bản của kỹ \n năng và chênh lệch điểm thần của 2 bên)"
+   },
+   {
+    "ids": [
+     4818
+    ],
+    "was": "Tập trung ma lực kết hợp với súng ma pháp \n trong tay tạo thành viên đạn năng lượng cực mạnh, \n tấn công kẻ thù, là kỹ năng tấn công cơ bản \n của Thiên Khung. Tạo 110% sát thương thuộc tính \n Thủy cho mục tiêu. Có xác suất kích hoạt nguyên tố \n Hỏa h瓳Ỵ瓴",
+    "text": "Tập trung ma lực kết hợp với súng ma pháp \n trong tay tạo thành viên đạn năng lượng cực mạnh, \n tấn công kẻ thù, là kỹ năng tấn công cơ bản \n của Thiên Khung. Tạo 110% sát thương thuộc tính \n Thủy cho mục tiêu. Có xác suất kích hoạt nguyên tố \n Hỏa hoặc Quang."
+   },
+   {
+    "ids": [
+     6377,
+     6413
+    ],
+    "was": "对5个目标伤害为1.5倍魔法攻击。",
+    "text": "Gây 1.5 lần sát thương ma pháp cho 5 mục tiêu."
+   },
+   {
+    "ids": [
+     6378,
+     6414
+    ],
+    "was": "对5个目标伤害为1.3倍物理攻击。",
+    "text": "Gây 1.3 lần sát thương vật lý cho 5 mục tiêu."
+   },
+   {
+    "ids": [
+     6379
+    ],
+    "was": "单体目标即死并回复10%的生命",
+    "text": "Hạ gục ngay 1 mục tiêu và hồi phục 10% HP"
+   },
+   {
+    "ids": [
+     6381
+    ],
+    "was": "对单个目标伤害为3倍魔法攻击。",
+    "text": "Gây 3 lần sát thương ma pháp cho 1 mục tiêu."
+   },
+   {
+    "ids": [
+     6382
+    ],
+    "was": "对单个目标伤害为3倍物理攻击。",
+    "text": "Gây 3 lần sát thương vật lý cho 1 mục tiêu."
+   },
+   {
+    "ids": [
+     6383,
+     6384,
+     6415,
+     6418
+    ],
+    "was": "对单个目标伤害为4倍物理攻击。",
+    "text": "Gây 4 lần sát thương vật lý cho 1 mục tiêu."
+   },
+   {
+    "ids": [
+     6385
+    ],
+    "was": "随机提升物免或者魔免",
+    "text": "Ngẫu nhiên tăng miễn giảm sát thương vật lý hoặc ma pháp"
+   },
+   {
+    "ids": [
+     6386
+    ],
+    "was": "召唤~~",
+    "text": "Triệu hồi"
+   },
+   {
+    "ids": [
+     6387
+    ],
+    "was": "吸收物理伤害",
+    "text": "Hấp thu sát thương vật lý"
+   },
+   {
+    "ids": [
+     6388
+    ],
+    "was": "吸收魔法伤害",
+    "text": "Hấp thu sát thương ma pháp"
+   },
+   {
+    "ids": [
+     6389
+    ],
+    "was": "召唤~~小怪死亡到达一定数量,提升自身属性",
+    "text": "Triệu hồi. Khi tiểu quái chết đủ số lượng nhất định sẽ tăng thuộc tính bản thân"
+   },
+   {
+    "ids": [
+     6390,
+     6391,
+     6392,
+     6393,
+     6394,
+     6395,
+     6396,
+     6397
+    ],
+    "was": "分身技能",
+    "text": "Kỹ năng phân thân"
+   },
+   {
+    "ids": [
+     6398
+    ],
+    "was": "提升速度与攻击，并有几率给敌方附加增伤buff",
+    "text": "Tăng tốc độ và tấn công, có xác suất khiến địch chịu thêm sát thương"
+   },
+   {
+    "ids": [
+     6399
+    ],
+    "was": "6个单位0.5倍魔法伤害",
+    "text": "Gây 0.5 lần sát thương ma pháp cho 6 mục tiêu."
+   },
+   {
+    "ids": [
+     6400
+    ],
+    "was": "1个单位4.5倍物理伤害",
+    "text": "Gây 4.5 lần sát thương vật lý cho 1 mục tiêu."
+   },
+   {
+    "ids": [
+     6401
+    ],
+    "was": "以220%的恢复力对多人恢\n复HP。",
+    "text": "Hồi phục HP cho nhiều người \nbằng 220% lực trị liệu."
+   },
+   {
+    "ids": [
+     6402
+    ],
+    "was": "对5个目标伤害为2倍魔法攻击。",
+    "text": "Gây 2 lần sát thương ma pháp cho 5 mục tiêu."
+   },
+   {
+    "ids": [
+     6403
+    ],
+    "was": "天籁之音，困魔于无形之中，极高几\n率使目标陷入昏睡状态",
+    "text": "Âm thanh của trời vây hãm ma quỷ trong vô hình, \nxác suất rất cao khiến mục tiêu ngủ mê"
+   },
+   {
+    "ids": [
+     6404
+    ],
+    "was": "对单个目标伤害为6倍魔法攻击。",
+    "text": "Gây 6 lần sát thương ma pháp cho 1 mục tiêu."
+   },
+   {
+    "ids": [
+     6405
+    ],
+    "was": "单体100%物理伤害6连击，并附加负面buff",
+    "text": "Liên kích 6 lần, mỗi lần gây 100% sát thương vật lý cho 1 mục tiêu, kèm theo debuff"
+   },
+   {
+    "ids": [
+     6406
+    ],
+    "was": "对4敌对目标造成190%法术攻击的\n伤害打击。",
+    "text": "Gây 190% sát thương ma pháp \ncho 4 mục tiêu địch."
+   },
+   {
+    "ids": [
+     6407
+    ],
+    "was": "受到\n攻击时将反射2倍伤害",
+    "text": "Khi bị tấn công sẽ \nphản xạ lại 2 lần sát thương"
+   },
+   {
+    "ids": [
+     6408
+    ],
+    "was": "150%魔法伤害，50%附加减速和降攻buff",
+    "text": "Gây 150% sát thương ma pháp, 50% xác suất làm giảm tốc độ và tấn công"
+   },
+   {
+    "ids": [
+     6409
+    ],
+    "was": "150%魔法伤害，50%附加倒戈buff，使敌人攻击盟友",
+    "text": "Gây 150% sát thương ma pháp, 50% xác suất gây phản chiến, khiến địch tấn công đồng đội"
+   },
+   {
+    "ids": [
+     6410
+    ],
+    "was": "150%物理伤害，70%附加中毒buff，每回合损血10%",
+    "text": "Gây 150% sát thương vật lý, 70% xác suất gây trúng độc, mỗi lượt mất 10% HP"
+   },
+   {
+    "ids": [
+     6411
+    ],
+    "was": "魔免与物免属性互换,攻击提升",
+    "text": "Hoán đổi miễn giảm sát thương ma pháp và vật lý, tăng tấn công"
+   },
+   {
+    "ids": [
+     6412
+    ],
+    "was": "当敌方单体目标五感中被剥夺三感\n以上时，目标死亡，否则无效果。",
+    "text": "Khi 1 mục tiêu bị tước từ 3 trong 5 giác quan \ntrở lên thì sẽ chết, nếu không thì vô hiệu."
+   },
+   {
+    "ids": [
+     6416,
+     6419
+    ],
+    "was": "对单个目标伤害为4倍魔法攻击。",
+    "text": "Gây 4 lần sát thương ma pháp cho 1 mục tiêu."
+   },
+   {
+    "ids": [
+     6417
+    ],
+    "was": "全体150%魔法伤害且30%概率石化目标，回血10%",
+    "text": "Gây 150% sát thương ma pháp cho tất cả mục tiêu, 30% xác suất gây hóa đá, hồi 10% HP"
+   },
+   {
+    "ids": [
+     6421
+    ],
+    "was": "对每个目标伤害为4倍物理攻击。",
+    "text": "Gây 4 lần sát thương vật lý cho mỗi mục tiêu."
+   },
+   {
+    "ids": [
+     6422
+    ],
+    "was": "对5个目标伤害为1倍魔法攻击。",
+    "text": "Gây 1 lần sát thương ma pháp cho 5 mục tiêu."
+   },
+   {
+    "ids": [
+     6423
+    ],
+    "was": "使敌方单体目标获得中毒效果，每回合损失一定的HP。",
+    "text": "Làm 1 mục tiêu trúng độc, mỗi lượt mất 1 lượng HP nhất định."
+   },
+   {
+    "ids": [
+     6424
+    ],
+    "was": "群体魔法伤害6*80%",
+    "text": "Sát thương ma pháp quần thể 6*80%"
+   },
+   {
+    "ids": [
+     6425
+    ],
+    "was": "使敌方单体中毒，每回合造成固定伤害",
+    "text": "Làm 1 mục tiêu trúng độc, mỗi lượt chịu sát thương cố định"
+   },
+   {
+    "ids": [
+     6426
+    ],
+    "was": "单体200%物理伤害,并有几率附带debuff",
+    "text": "Gây 200% sát thương vật lý cho 1 mục tiêu, có xác suất kèm debuff"
+   },
+   {
+    "ids": [
+     6427
+    ],
+    "was": "带有一定的魔法攻击力，\n对敌5个目标造成100%魔法伤害",
+    "text": "Mang theo lực tấn công ma pháp, \ngây 100% sát thương ma pháp cho 5 mục tiêu"
+   },
+   {
+    "ids": [
+     6428
+    ],
+    "was": "对单个目标造成300%的魔法攻击伤害",
+    "text": "Gây 300% sát thương ma pháp cho 1 mục tiêu"
+   },
+   {
+    "ids": [
+     6429
+    ],
+    "was": "对单个目标造成200%的物理攻击伤害",
+    "text": "Gây 200% sát thương vật lý cho 1 mục tiêu"
+   },
+   {
+    "ids": [
+     6430
+    ],
+    "was": "对5个目标造成100%的物理攻击伤害",
+    "text": "Gây 100% sát thương vật lý cho 5 mục tiêu"
+   },
+   {
+    "ids": [
+     6431
+    ],
+    "was": "风神幻影",
+    "text": "Ảo ảnh phong thần"
+   },
+   {
+    "ids": [
+     6432,
+     6433,
+     6434,
+     6435,
+     6437,
+     6438,
+     6439
+    ],
+    "was": "肉麻的话只能在情侣之间悄悄诉说，\n要是在大庭广众之下说出来，会让听\n到的人非死即伤.",
+    "text": "Những lời yêu đương chỉ nên thì thầm giữa hai người, \nnếu nói ra giữa chốn đông người thì \nngười nghe không chết cũng bị thương."
+   },
+   {
+    "ids": [
+     6436
+    ],
+    "was": "射手座的强力群攻技能",
+    "text": "Kỹ năng tấn công quần thể mạnh mẽ của cung Nhân Mã"
+   },
+   {
+    "ids": [
+     6768
+    ],
+    "was": "Giúp 8 đồng đội tăng 30%\n Công VL 力, 7% XPN",
+    "text": "Giúp 8 đồng đội tăng 30%\n Công VL, 7% XPN"
+   },
+   {
+    "ids": [
+     10201
+    ],
+    "was": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 165%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng 盨Ỵ盩",
+    "text": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 165%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng vô hiệu."
+   },
+   {
+    "ids": [
+     10202
+    ],
+    "was": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 175%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng 盨Ỵ盩",
+    "text": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 175%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng vô hiệu."
+   },
+   {
+    "ids": [
+     10203
+    ],
+    "was": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 188%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng 盨Ỵ盩",
+    "text": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 188%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng vô hiệu."
+   },
+   {
+    "ids": [
+     10204
+    ],
+    "was": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 211%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng 盨Ỵ盩",
+    "text": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 211%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng vô hiệu."
+   },
+   {
+    "ids": [
+     10205
+    ],
+    "was": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 234%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng 盨Ỵ盩",
+    "text": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 234%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng vô hiệu."
+   },
+   {
+    "ids": [
+     10206
+    ],
+    "was": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 255%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng 盨Ỵ盩",
+    "text": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 255%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng vô hiệu."
+   },
+   {
+    "ids": [
+     10207
+    ],
+    "was": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 278%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng 盨Ỵ盩",
+    "text": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 278%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng vô hiệu."
+   },
+   {
+    "ids": [
+     10208
+    ],
+    "was": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 312%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng 盨Ỵ盩",
+    "text": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 312%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng vô hiệu."
+   },
+   {
+    "ids": [
+     10209
+    ],
+    "was": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 347%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng 盨Ỵ盩",
+    "text": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 347%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng vô hiệu."
+   },
+   {
+    "ids": [
+     10210
+    ],
+    "was": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 381%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng 盨Ỵ盩",
+    "text": "Tạm thời gia tăng tỷ lệ chính xác và bạo kích. \n Nếu mục tiêu đang phòng ngự hoặc ở trạng thái \n debuff thì sẽ tạo sát thương vật lý là 381%. \n Debuff càng nhiều, sát thương càng cao. \n Nếu mục tiêu không phòng ngự hoặc không có \n debuff thì kỹ năng vô hiệu."
+   },
+   {
+    "ids": [
+     40110
+    ],
+    "was": "Tấn công ma pháp. Gây 250% sát thương hệ Ám. \n Có tỷ lệ kích hoạt sức mạnh nguyên tố Thủy, Hỏa, Phong, \n hoặc Địa. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ tăng \n thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia \n tăng bạo盨Ỵ盩",
+    "text": "Tấn công ma pháp. Gây 250% sát thương hệ Ám. \n Có tỷ lệ kích hoạt sức mạnh nguyên tố Thủy, Hỏa, Phong, \n hoặc Địa. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ tăng \n thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia \n tăng bạo kích."
+   },
+   {
+    "ids": [
+     40201
+    ],
+    "was": "Tấn công ma pháp. Gây 70% sát thương hệ Phong vào \n 2 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguy盨Ỵ盩",
+    "text": "Tấn công ma pháp. Gây 70% sát thương hệ Phong vào \n 2 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40202
+    ],
+    "was": "Tấn công ma pháp. Gây 75% sát thương hệ Phong vào \n 2 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguy盨Ỵ盩",
+    "text": "Tấn công ma pháp. Gây 75% sát thương hệ Phong vào \n 2 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40203
+    ],
+    "was": "Tấn công ma pháp. Gây 80% sát thương hệ Phong vào \n 2 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguy盨Ỵ盩",
+    "text": "Tấn công ma pháp. Gây 80% sát thương hệ Phong vào \n 2 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40204
+    ],
+    "was": "Tấn công ma pháp. Gây 90% sát thương hệ Phong vào \n 2 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguy盨Ỵ盩",
+    "text": "Tấn công ma pháp. Gây 90% sát thương hệ Phong vào \n 2 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40205
+    ],
+    "was": "Tấn công ma pháp. Gây 67% sát thương hệ Phong vào \n 3 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguy盨Ỵ盩",
+    "text": "Tấn công ma pháp. Gây 67% sát thương hệ Phong vào \n 3 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40206
+    ],
+    "was": "Tấn công ma pháp. Gây 73% sát thương hệ Phong vào \n 3 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguy盨Ỵ盩",
+    "text": "Tấn công ma pháp. Gây 73% sát thương hệ Phong vào \n 3 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40207
+    ],
+    "was": "Tấn công ma pháp. Gây 80% sát thương hệ Phong vào \n 3 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguy盨Ỵ盩",
+    "text": "Tấn công ma pháp. Gây 80% sát thương hệ Phong vào \n 3 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40208
+    ],
+    "was": "Tấn công ma pháp. Gây 90% sát thương hệ Phong vào \n 3 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguy盨Ỵ盩",
+    "text": "Tấn công ma pháp. Gây 90% sát thương hệ Phong vào \n 3 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40209
+    ],
+    "was": "Tấn công ma pháp. Gây 75% sát thương hệ Phong vào \n 4 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguy盨Ỵ盩",
+    "text": "Tấn công ma pháp. Gây 75% sát thương hệ Phong vào \n 4 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40210
+    ],
+    "was": "Tấn công ma pháp. Gây 83% sát thương hệ Phong vào \n 4 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguy盨Ỵ盩",
+    "text": "Tấn công ma pháp. Gây 83% sát thương hệ Phong vào \n 4 mục tiêu hàng ngang trực diện. Có tỷ lệ kích hoạt \n sức mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau \n sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm \n sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40301
+    ],
+    "was": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 63% sát thương hệ Địa vào 3 mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ盨Ỵ盩",
+    "text": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 63% sát thương hệ Địa vào 3 mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40302
+    ],
+    "was": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 70% sát thương hệ Địa vào 3 mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ盨Ỵ盩",
+    "text": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 70% sát thương hệ Địa vào 3 mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40303
+    ],
+    "was": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 55% sát thương hệ Địa vào 4 mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ盨Ỵ盩",
+    "text": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 55% sát thương hệ Địa vào 4 mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40304
+    ],
+    "was": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 60% sát thương hệ Địa vào 4 mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ盨Ỵ盩",
+    "text": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 60% sát thương hệ Địa vào 4 mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40305
+    ],
+    "was": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 52% sát thương hệ Địa vào 5 mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ盨Ỵ盩",
+    "text": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 52% sát thương hệ Địa vào 5 mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40306
+    ],
+    "was": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 56% sát thương hệ Địa vào 5 mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ盨Ỵ盩",
+    "text": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 56% sát thương hệ Địa vào 5 mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40307
+    ],
+    "was": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 60% sát thương hệ Địa vào 5 mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ盨Ỵ盩",
+    "text": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 60% sát thương hệ Địa vào 5 mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40308
+    ],
+    "was": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 66% sát thương hệ Địa vàp 5 mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ盨Ỵ盩",
+    "text": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 66% sát thương hệ Địa vàp 5 mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40309
+    ],
+    "was": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 36% sát thương hệ Địa cho tất cả mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức c盨Ỵ盩",
+    "text": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 36% sát thương hệ Địa cho tất cả mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40310
+    ],
+    "was": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 39% sát thương hệ Địa cho tất cả mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức c盨Ỵ盩",
+    "text": "Vận dụng thánh vật của Đại Địa Thần Điện khơi \n dậy ma pháp công kích, mang theo uy lực long trời \nlở đất, gây 39% sát thương hệ Địa cho tất cả mục tiêu. \n Có tỷ lệ kích hoạt sức mạnh của nguyên tố Thủy hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40401
+    ],
+    "was": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 70% sát thương hệ Thủy cho 2 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Kh盨Ỵ盩",
+    "text": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 70% sát thương hệ Thủy cho 2 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40402
+    ],
+    "was": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 75% sát thương hệ Thủy cho 2 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Kh盨Ỵ盩",
+    "text": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 75% sát thương hệ Thủy cho 2 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40403
+    ],
+    "was": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 80% sát thương hệ Thủy cho 2 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Kh盨Ỵ盩",
+    "text": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 80% sát thương hệ Thủy cho 2 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40404
+    ],
+    "was": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 90% sát thương hệ Thủy cho 2 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Kh盨Ỵ盩",
+    "text": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 90% sát thương hệ Thủy cho 2 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40405
+    ],
+    "was": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 67% sát thương hệ Thủy cho 3 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Kh盨Ỵ盩",
+    "text": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 67% sát thương hệ Thủy cho 3 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40406
+    ],
+    "was": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 73% sát thương hệ Thủy cho 3 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Kh盨Ỵ盩",
+    "text": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 73% sát thương hệ Thủy cho 3 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40407
+    ],
+    "was": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 80% sát thương hệ Thủy cho 3 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Kh盨Ỵ盩",
+    "text": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 80% sát thương hệ Thủy cho 3 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40408
+    ],
+    "was": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 90% sát thương hệ Thủy cho 3 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Kh盨Ỵ盩",
+    "text": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 90% sát thương hệ Thủy cho 3 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40409
+    ],
+    "was": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 75% sát thương hệ Thủy cho 4 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Kh盨Ỵ盩",
+    "text": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 75% sát thương hệ Thủy cho 4 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40410
+    ],
+    "was": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 83% sát thương hệ Thủy cho 4 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Kh盨Ỵ盩",
+    "text": "Nắm giữ năng lượng Băng giá, tấn công trực diện \n vào mục tiêu, gây 83% sát thương hệ Thủy cho 4 mục \n tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa hoặc \n Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương ứng \n thì sẽ tăng thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40501
+    ],
+    "was": "Triệu hồi thiên thạch từ vũ trụ giáng xuống mục tiêu, \n gây 70% sát thương hệ Địa cho mục tiêu. Có tỷ lệ kích \n hoạt sức mạnh của nguyên tố Thủy hoặc Quang. Nếu \n lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ \n tăng thêm sát thương. Khi kích hoạ盨Ỵ盩",
+    "text": "Triệu hồi thiên thạch từ vũ trụ giáng xuống mục tiêu, \n gây 70% sát thương hệ Địa cho mục tiêu. Có tỷ lệ kích \n hoạt sức mạnh của nguyên tố Thủy hoặc Quang. Nếu \n lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ \n tăng thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40502,
+     40509
+    ],
+    "was": "Triệu hồi thiên thạch từ vũ trụ giáng xuống mục tiêu, \n gây 75% sát thương hệ Địa cho mục tiêu. Có tỷ lệ kích \n hoạt sức mạnh của nguyên tố Thủy hoặc Quang. Nếu \n lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ \n tăng thêm sát thương. Khi kích hoạ盨Ỵ盩",
+    "text": "Triệu hồi thiên thạch từ vũ trụ giáng xuống mục tiêu, \n gây 75% sát thương hệ Địa cho mục tiêu. Có tỷ lệ kích \n hoạt sức mạnh của nguyên tố Thủy hoặc Quang. Nếu \n lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ \n tăng thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40503,
+     40507
+    ],
+    "was": "Triệu hồi thiên thạch từ vũ trụ giáng xuống mục tiêu, \n gây 80% sát thương hệ Địa cho mục tiêu. Có tỷ lệ kích \n hoạt sức mạnh của nguyên tố Thủy hoặc Quang. Nếu \n lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ \n tăng thêm sát thương. Khi kích hoạ盨Ỵ盩",
+    "text": "Triệu hồi thiên thạch từ vũ trụ giáng xuống mục tiêu, \n gây 80% sát thương hệ Địa cho mục tiêu. Có tỷ lệ kích \n hoạt sức mạnh của nguyên tố Thủy hoặc Quang. Nếu \n lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ \n tăng thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40504,
+     40508
+    ],
+    "was": "Triệu hồi thiên thạch từ vũ trụ giáng xuống mục tiêu, \n gây 90% sát thương hệ Địa cho mục tiêu. Có tỷ lệ kích \n hoạt sức mạnh của nguyên tố Thủy hoặc Quang. Nếu \n lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ \n tăng thêm sát thương. Khi kích hoạ盨Ỵ盩",
+    "text": "Triệu hồi thiên thạch từ vũ trụ giáng xuống mục tiêu, \n gây 90% sát thương hệ Địa cho mục tiêu. Có tỷ lệ kích \n hoạt sức mạnh của nguyên tố Thủy hoặc Quang. Nếu \n lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ \n tăng thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40505
+    ],
+    "was": "Triệu hồi thiên thạch từ vũ trụ giáng xuống mục tiêu, \n gây 67% sát thương hệ Địa cho mục tiêu. Có tỷ lệ kích \n hoạt sức mạnh của nguyên tố Thủy hoặc Quang. Nếu \n lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ \n tăng thêm sát thương. Khi kích hoạ盨Ỵ盩",
+    "text": "Triệu hồi thiên thạch từ vũ trụ giáng xuống mục tiêu, \n gây 67% sát thương hệ Địa cho mục tiêu. Có tỷ lệ kích \n hoạt sức mạnh của nguyên tố Thủy hoặc Quang. Nếu \n lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ \n tăng thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40506
+    ],
+    "was": "Triệu hồi thiên thạch từ vũ trụ giáng xuống mục tiêu, \n gây 73% sát thương hệ Địa cho mục tiêu. Có tỷ lệ kích \n hoạt sức mạnh của nguyên tố Thủy hoặc Quang. Nếu \n lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ \n tăng thêm sát thương. Khi kích hoạ盨Ỵ盩",
+    "text": "Triệu hồi thiên thạch từ vũ trụ giáng xuống mục tiêu, \n gây 73% sát thương hệ Địa cho mục tiêu. Có tỷ lệ kích \n hoạt sức mạnh của nguyên tố Thủy hoặc Quang. Nếu \n lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ \n tăng thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40510
+    ],
+    "was": "Triệu hồi thiên thạch từ vũ trụ giáng xuống mục tiêu, \n gây 83% sát thương hệ Địa cho mục tiêu. Có tỷ lệ kích \n hoạt sức mạnh của nguyên tố Thủy hoặc Quang. Nếu \n lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ \n tăng thêm sát thương. Khi kích hoạ盨Ỵ盩",
+    "text": "Triệu hồi thiên thạch từ vũ trụ giáng xuống mục tiêu, \n gây 83% sát thương hệ Địa cho mục tiêu. Có tỷ lệ kích \n hoạt sức mạnh của nguyên tố Thủy hoặc Quang. Nếu \n lượt sau sử dụng chiêu thức của hệ tương ứng thì sẽ \n tăng thêm sát thương. Khi kích hoạt chuỗi nguyên tố sẽ tạm thời gia tăng bạo kích."
+   },
+   {
+    "ids": [
+     40601
+    ],
+    "was": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \n giáng xuống với tốc độ cực nhanh, gây 70% sát thương \n hệ Hỏa cho 2 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tă盨Ỵ盩",
+    "text": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \n giáng xuống với tốc độ cực nhanh, gây 70% sát thương \n hệ Hỏa cho 2 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40602
+    ],
+    "was": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \n giáng xuống với tốc độ cực nhanh, gây 75% sát thương \n hệ Hỏa cho 2 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tă盨Ỵ盩",
+    "text": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \n giáng xuống với tốc độ cực nhanh, gây 75% sát thương \n hệ Hỏa cho 2 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40603
+    ],
+    "was": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \n giáng xuống với tốc độ cực nhanh, gây 80% sát thương \n hệ Hỏa cho 2 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tă盨Ỵ盩",
+    "text": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \n giáng xuống với tốc độ cực nhanh, gây 80% sát thương \n hệ Hỏa cho 2 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40604
+    ],
+    "was": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \n giáng xuống với tốc độ cực nhanh, gây 90% sát thương \n hệ Hỏa cho 2 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tă盨Ỵ盩",
+    "text": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \n giáng xuống với tốc độ cực nhanh, gây 90% sát thương \n hệ Hỏa cho 2 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40605
+    ],
+    "was": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \n giáng xuống với tốc độ cực nhanh, gây 67% sát thương \n hệ Hỏa cho 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tă盨Ỵ盩",
+    "text": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \n giáng xuống với tốc độ cực nhanh, gây 67% sát thương \n hệ Hỏa cho 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40606
+    ],
+    "was": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \\n giáng xuống với tốc độ cực nhanh, gây 73% sát thương \\n hệ Hỏa cho 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \\n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \\n thức của hệ tương ứng thì sẽ tă盨Ỵ盩",
+    "text": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \\n giáng xuống với tốc độ cực nhanh, gây 73% sát thương \\n hệ Hỏa cho 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \\n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \\n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40607
+    ],
+    "was": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \n giáng xuống với tốc độ cực nhanh, gây 80% sát thương \n hệ Hỏa cho 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tă盨Ỵ盩",
+    "text": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \n giáng xuống với tốc độ cực nhanh, gây 80% sát thương \n hệ Hỏa cho 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40608
+    ],
+    "was": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \n giáng xuống với tốc độ cực nhanh, gây 90% sát thương \n hệ Hỏa cho 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tă盨Ỵ盩",
+    "text": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \n giáng xuống với tốc độ cực nhanh, gây 90% sát thương \n hệ Hỏa cho 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40609
+    ],
+    "was": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \n giáng xuống với tốc độ cực nhanh, gây 75% sát thương \n hệ Hỏa cho 4 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tă盨Ỵ盩",
+    "text": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \n giáng xuống với tốc độ cực nhanh, gây 75% sát thương \n hệ Hỏa cho 4 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40610
+    ],
+    "was": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \n giáng xuống với tốc độ cực nhanh, gây 83% sát thương \n hệ Hỏa cho 4 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tă盨Ỵ盩",
+    "text": "Quả cầu lửa khổng lồ mang theo uy lực phép thuật \n giáng xuống với tốc độ cực nhanh, gây 83% sát thương \n hệ Hỏa cho 4 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40701
+    ],
+    "was": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \n dịch chuyển tinh hà tấn công gây 63% sát thương hệ Ám \n vào 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \n Thủy, Hỏa, Phong hoặc Địa. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì 盨Ỵ盩",
+    "text": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \n dịch chuyển tinh hà tấn công gây 63% sát thương hệ Ám \n vào 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \n Thủy, Hỏa, Phong hoặc Địa. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40702
+    ],
+    "was": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \n dịch chuyển tinh hà tấn công gây 70% sát thương hệ Ám \n vào 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \n Thủy, Hỏa, Phong hoặc Địa. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì 盨Ỵ盩",
+    "text": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \n dịch chuyển tinh hà tấn công gây 70% sát thương hệ Ám \n vào 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \n Thủy, Hỏa, Phong hoặc Địa. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40703
+    ],
+    "was": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \n dịch chuyển tinh hà tấn công gây 55% sát thương hệ Ám \n vào 4 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \n Thủy, Hỏa, Phong hoặc Địa. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì 盨Ỵ盩",
+    "text": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \n dịch chuyển tinh hà tấn công gây 55% sát thương hệ Ám \n vào 4 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \n Thủy, Hỏa, Phong hoặc Địa. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40704
+    ],
+    "was": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \\n dịch chuyển tinh hà tấn công gây 60% sát thương hệ Ám \\n vào 4 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \\n Thủy, Hỏa, Phong hoặc Địa. Nếu lượt sau sử dụng chiêu \\n thức của hệ tương ứng thì 盨Ỵ盩",
+    "text": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \\n dịch chuyển tinh hà tấn công gây 60% sát thương hệ Ám \\n vào 4 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \\n Thủy, Hỏa, Phong hoặc Địa. Nếu lượt sau sử dụng chiêu \\n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40705
+    ],
+    "was": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \n dịch chuyển tinh hà tấn công gây 52% sát thương hệ Quang \n vào 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \n Ám. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thư盨Ỵ盩",
+    "text": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \n dịch chuyển tinh hà tấn công gây 52% sát thương hệ Quang \n vào 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \n Ám. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40706
+    ],
+    "was": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \n dịch chuyển tinh hà tấn công gây 56% sát thương hệ Quang \n vào 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \n Ám. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thư盨Ỵ盩",
+    "text": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \n dịch chuyển tinh hà tấn công gây 56% sát thương hệ Quang \n vào 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \n Ám. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40707
+    ],
+    "was": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \n dịch chuyển tinh hà tấn công gây 60% sát thương hệ Quang \n vào 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \n Ám. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thư盨Ỵ盩",
+    "text": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \n dịch chuyển tinh hà tấn công gây 60% sát thương hệ Quang \n vào 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \n Ám. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40708
+    ],
+    "was": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \n dịch chuyển tinh hà tấn công gây 36% sát thương hệ Ám \n vào tất cả mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \n Thủy, Hỏa, Phong hoặc Địa. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng盨Ỵ盩",
+    "text": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \n dịch chuyển tinh hà tấn công gây 36% sát thương hệ Ám \n vào tất cả mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \n Thủy, Hỏa, Phong hoặc Địa. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40709
+    ],
+    "was": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \n dịch chuyển tinh hà tấn công gây 66% sát thương hệ Quang \n vào 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \n Ám. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thư盨Ỵ盩",
+    "text": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \n dịch chuyển tinh hà tấn công gây 66% sát thương hệ Quang \n vào 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \n Ám. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40710
+    ],
+    "was": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \n dịch chuyển tinh hà tấn công gây 39% sát thương hệ Quang \n vào tất cả mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \n Ám. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sá盨Ỵ盩",
+    "text": "Từ trong Ngũ Tinh Pháp Trận khởi động 1 năng lượng \n dịch chuyển tinh hà tấn công gây 39% sát thương hệ Quang \n vào tất cả mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố \n Ám. Nếu lượt sau sử dụng chiêu \n thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40801
+    ],
+    "was": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 63% sát thương hệ Thủy vào \n 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ tăng 盨Ỵ盩",
+    "text": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 63% sát thương hệ Thủy vào \n 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40802
+    ],
+    "was": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 70% sát thương hệ Thủy vào \n 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ tăng 盨Ỵ盩",
+    "text": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 70% sát thương hệ Thủy vào \n 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40803
+    ],
+    "was": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 55% sát thương hệ Thủy vào \n 4 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ tăng 盨Ỵ盩",
+    "text": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 55% sát thương hệ Thủy vào \n 4 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40804
+    ],
+    "was": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 60% sát thương hệ Thủy vào \n 4 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ tăng 盨Ỵ盩",
+    "text": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 60% sát thương hệ Thủy vào \n 4 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40805
+    ],
+    "was": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 52% sát thương hệ Thủy vào \n 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ tăng 盨Ỵ盩",
+    "text": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 52% sát thương hệ Thủy vào \n 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40806
+    ],
+    "was": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 56% sát thương hệ Thủy vào \n 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ tăng 盨Ỵ盩",
+    "text": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 56% sát thương hệ Thủy vào \n 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40807
+    ],
+    "was": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 60% sát thương hệ Thủy vào \n 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ tăng 盨Ỵ盩",
+    "text": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 60% sát thương hệ Thủy vào \n 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40808
+    ],
+    "was": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 66% sát thương hệ Thủy vào \n 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ tăng 盨Ỵ盩",
+    "text": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 66% sát thương hệ Thủy vào \n 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40809
+    ],
+    "was": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 36% sát thương hệ Thủy vào \n tất cả mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ 盨Ỵ盩",
+    "text": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 36% sát thương hệ Thủy vào \n tất cả mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40810
+    ],
+    "was": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 39% sát thương hệ Thủy vào \n tất cả mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ 盨Ỵ盩",
+    "text": "Tiếng gào thét của thần biển bộc phát trong cùng 1 lúc, \n rung chuyển cả thế giới, gây 39% sát thương hệ Thủy vào \n tất cả mục tiêu. Có tỷ lệ kích hoạt sức mạnh của nguyên tố Hỏa \n hoặc Quang. Nếu lượt sau sử dụng chiêu thức của hệ tương \n ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40901
+    ],
+    "was": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 63% sát \n thương hệ Phong vào 3 mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương ứng t盨Ỵ盩",
+    "text": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 63% sát \n thương hệ Phong vào 3 mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40902
+    ],
+    "was": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 70% sát \n thương hệ Phong vào 3 mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương ứng t盨Ỵ盩",
+    "text": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 70% sát \n thương hệ Phong vào 3 mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40903
+    ],
+    "was": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 55% sát \n thương hệ Phong vào 4 mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương ứng t盨Ỵ盩",
+    "text": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 55% sát \n thương hệ Phong vào 4 mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40904
+    ],
+    "was": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 60% sát \n thương hệ Phong vào 4 mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương ứng t盨Ỵ盩",
+    "text": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 60% sát \n thương hệ Phong vào 4 mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40905
+    ],
+    "was": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 52% sát \n thương hệ Phong vào 5 mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương ứng t盨Ỵ盩",
+    "text": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 52% sát \n thương hệ Phong vào 5 mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40906
+    ],
+    "was": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 56% sát \n thương hệ Phong vào 5 mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương ứng t盨Ỵ盩",
+    "text": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 56% sát \n thương hệ Phong vào 5 mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40907
+    ],
+    "was": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 60% sát \n thương hệ Phong vào 5 mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương ứng t盨Ỵ盩",
+    "text": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 60% sát \n thương hệ Phong vào 5 mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40908
+    ],
+    "was": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 66% sát \n thương hệ Phong vào 5 mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương ứng t盨Ỵ盩",
+    "text": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 66% sát \n thương hệ Phong vào 5 mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40909
+    ],
+    "was": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 36% sát \n thương hệ Phong vào tất cả mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương 盨Ỵ盩",
+    "text": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 36% sát \n thương hệ Phong vào tất cả mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     40910
+    ],
+    "was": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 39% sát \n thương hệ Phong vào tất cả mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương 盨Ỵ盩",
+    "text": "Xạ thủ điêu luyện với năng lực hiểu rõ thiên nhiên \n có thể biến hóa trạng thái của mây mưa, gây 39% sát \n thương hệ Phong vào tất cả mục tiêu. Có tỷ lệ kích hoạt sức \n mạnh của nguyên tố Địa hoặc Quang. Nếu lượt sau sử \n dụng chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     41001
+    ],
+    "was": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 63% sát thương hệ \n Hỏa cho 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ tăng t盨Ỵ盩",
+    "text": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 63% sát thương hệ \n Hỏa cho 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     41002
+    ],
+    "was": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 70% sát thương hệ \n Hỏa cho 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ tăng t盨Ỵ盩",
+    "text": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 70% sát thương hệ \n Hỏa cho 3 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     41003
+    ],
+    "was": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 55% sát thương hệ \n Hỏa cho 4 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ tăng t盨Ỵ盩",
+    "text": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 55% sát thương hệ \n Hỏa cho 4 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     41004
+    ],
+    "was": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 60% sát thương hệ \n Hỏa cho 4 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ tăng t盨Ỵ盩",
+    "text": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 60% sát thương hệ \n Hỏa cho 4 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     41005
+    ],
+    "was": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 52% sát thương hệ \n Hỏa cho 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ tăng t盨Ỵ盩",
+    "text": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 52% sát thương hệ \n Hỏa cho 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     41006
+    ],
+    "was": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 56% sát thương hệ \n Hỏa cho 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ tăng t盨Ỵ盩",
+    "text": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 56% sát thương hệ \n Hỏa cho 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     41007
+    ],
+    "was": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 60% sát thương hệ \n Hỏa cho 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ tăng t盨Ỵ盩",
+    "text": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 60% sát thương hệ \n Hỏa cho 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     41008
+    ],
+    "was": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 66% sát thương hệ \n Hỏa cho 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ tăng t盨Ỵ盩",
+    "text": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 66% sát thương hệ \n Hỏa cho 5 mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     41009
+    ],
+    "was": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 36% sát thương hệ \n Hỏa cho tất cả mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ t盨Ỵ盩",
+    "text": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 36% sát thương hệ \n Hỏa cho tất cả mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   },
+   {
+    "ids": [
+     41010
+    ],
+    "was": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 39% sát thương hệ \n Hỏa cho tất cả mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ t盨Ỵ盩",
+    "text": "Triệu hồi hỏa tinh linh tạo thành cột lửa khổng lồ \n bao vây mọi vật xung quanh. Gây 39% sát thương hệ \n Hỏa cho tất cả mục tiêu. Có tỷ lệ kích hoạt sức mạnh của \n nguyên tố Phong hoặc Quang. Nếu lượt sau sử dụng \n chiêu thức của hệ tương ứng thì sẽ tăng thêm sát thương."
+   }
+  ],
+  "info": [
+   {
+    "ids": [
+     2124,
+     2125,
+     2126,
+     2127,
+     2128,
+     2129,
+     2130,
+     2131,
+     2132,
+     2133
+    ],
+    "was": "(受自身敏捷和宠物耐力影响)",
+    "text": "(Chịu ảnh hưởng từ nhanh nhẹn của bản thân và thể lực của pet)"
+   },
+   {
+    "ids": [
+     4012
+    ],
+    "was": "召唤出大量吴强",
+    "text": "Triệu hồi hàng loạt Ngô Cường"
+   },
+   {
+    "ids": [
+     4956
+    ],
+    "was": "一级鱼群分布在【黎阳湖北】，可钓到【虾虎鱼】和【泥鳅】\\r二级鱼群分布在【黎阳湖北】，可钓到【红鲶鱼】和【鳗鱼】\\r三级鱼群分布在【黎阳湖北】，可钓到【马头鱼】和【小口鲽】\\r四级鱼群分布在【黎阳湖北】，可钓到【香鱼】和【金鳟】",
+    "text": "Bầy cá cấp 1 ở 【Lê Dương Bắc】, câu được 【Cá Bống】 và 【Cá Chạch】\\rBầy cá cấp 2 ở 【Lê Dương Bắc】, câu được 【Cá Trê】 và 【Lươn】\\rBầy cá cấp 3 ở 【Lê Dương Bắc】, câu được 【Cá Đổng Quéo】 và 【Cá Bơn】\\rBầy cá cấp 4 ở 【Lê Dương Bắc】, câu được 【Cá Trích】 và 【Cá Hồi】"
+   }
+  ]
+ },
+ "data_tbl_skill_kind": {
+  "name": [
+   {
+    "ids": [
+     1
+    ],
+    "was": "主动技能",
+    "text": "Kỹ năng chủ động"
+   },
+   {
+    "ids": [
+     2
+    ],
+    "was": "被动技能",
+    "text": "Kỹ năng bị động"
+   },
+   {
+    "ids": [
+     3
+    ],
+    "was": "Buff技能",
+    "text": "Kỹ năng buff"
+   },
+   {
+    "ids": [
+     4
+    ],
+    "was": "功能技能",
+    "text": "Kỹ năng chức năng"
+   }
+  ]
+ },
+ "data_tbl_skill_type": {
+  "name": [
+   {
+    "ids": [
+     1
+    ],
+    "was": "物理近战",
+    "text": "Vật lý cận chiến"
+   },
+   {
+    "ids": [
+     2
+    ],
+    "was": "物理远程(子弹)",
+    "text": "Vật lý tầm xa (đạn)"
+   },
+   {
+    "ids": [
+     3
+    ],
+    "was": "魔法直接伤害",
+    "text": "Sát thương ma pháp trực tiếp"
+   },
+   {
+    "ids": [
+     4
+    ],
+    "was": "魔法子弹伤害",
+    "text": "Sát thương đạn ma pháp"
+   },
+   {
+    "ids": [
+     5
+    ],
+    "was": "魔法恢复",
+    "text": "Hồi phục ma pháp"
+   },
+   {
+    "ids": [
+     6
+    ],
+    "was": "状态施加",
+    "text": "Gây trạng thái"
+   },
+   {
+    "ids": [
+     7
+    ],
+    "was": "状态清除",
+    "text": "Xóa trạng thái"
+   },
+   {
+    "ids": [
+     8
+    ],
+    "was": "功能伤害",
+    "text": "Sát thương chức năng"
+   },
+   {
+    "ids": [
+     9
+    ],
+    "was": "功能恢复",
+    "text": "Hồi phục chức năng"
+   },
+   {
+    "ids": [
+     10
+    ],
+    "was": "其他(被动等)",
+    "text": "Khác (bị động...)"
+   },
+   {
+    "ids": [
+     11
+    ],
+    "was": "护卫",
+    "text": "Hộ vệ"
+   }
+  ]
+ }
+}

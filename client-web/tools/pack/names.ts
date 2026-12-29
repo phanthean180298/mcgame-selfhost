@@ -32,15 +32,26 @@ export function original(path: string): Buffer | undefined {
 export type Row = Readonly<Record<string, string>>;
 /** The tables of things whose rows the server has in a better state: the export cut texts at quotation marks and mixed up skill books. */
 const CORRECTED: Readonly<Record<string, string>> = { TBL_ITEM_TEMPLATE: "data_tbl_item_template", TBL_EQUIPT_TEMPLATE: "data_tbl_equipt_template" };
-const CORRECTIONS = ["description", "info", "reqLevel", "gold"] as const;
+const CORRECTIONS = ["name", "description", "info", "reqLevel", "gold"] as const;
 /** Rows of our own, which only the seeds have: the tool kits and their places in the shop. */
 const ADDED: Readonly<Record<string, readonly [seed: string, first: number, last: number]>> = { TBL_EQUIPT_TEMPLATE: ["data_tbl_equipt_template", 2501, 2504], TBL_SHOP_SLOT: ["data_tbl_shop_slot", 1_000_001, 1_000_004] };
+/** Vietnamese for the texts the export has in Chinese or cut off: table, column, then the rows with their text. The server's rows get them from the same file (cmd/gametexts). */
+type Texts = Readonly<Record<string, Readonly<Record<string, readonly { readonly ids: readonly number[]; readonly text: string }[]>>>>;
+const TRANSLATIONS = JSON.parse(readFileSync(join(ROOT, "docs/database/translations.json"), "utf8")) as Texts;
 const seen = new Map<string, readonly Row[]>();
+const camel = (column: string): string => column.replace(/_(\w)/g, (_, letter: string) => letter.toUpperCase());
+
+function translated(name: string, rows: readonly Row[]): readonly Row[] {
+  const texts = new Map<string, Record<string, string>>();
+  for (const [column, entries] of Object.entries(TRANSLATIONS[`data_${name.toLowerCase()}`] ?? {}))
+    for (const { ids, text } of entries) for (const id of ids) texts.set(String(id), { ...texts.get(String(id)), [camel(column)]: text });
+  return texts.size ? rows.map((row) => (texts.has(row.id!) ? { ...row, ...texts.get(row.id!) } : row)) : rows;
+}
 
 /** Rows of a seed file, by id. */
 function seeded(seed: string): ReadonlyMap<string, Row> {
   const text = readFileSync(join(ROOT, `supabase/seeds/${seed}.sql`), "utf8");
-  const columns = [.../\(([^)]*)\) VALUES/.exec(text)![1]!.matchAll(/"(\w+)"/g)].map(([, name]) => name!.replace(/_(\w)/g, (_, letter: string) => letter.toUpperCase()));
+  const columns = [.../\(([^)]*)\) VALUES/.exec(text)![1]!.matchAll(/"(\w+)"/g)].map(([, name]) => camel(name!));
   const rows = [...text.matchAll(/^\t\(((?:'(?:[^']|'')*'|[^'()])*)\)[,;]$/gm)].map(([, row]) => [...row!.matchAll(/'((?:[^']|'')*)'|([^',\s][^',]*)/g)].map(([, words, plain]) => (words !== undefined ? words.replaceAll("''", "'").replaceAll('\\"', '"') : plain === "NULL" ? "" : plain!)));
   return new Map(rows.map((row) => [row[0]!, Object.fromEntries(columns.map((name, index) => [name, row[index] ?? ""]))]));
 }
@@ -53,7 +64,7 @@ function read(name: string): readonly Row[] {
   return [...corrected, ...[...seeded(seed).values()].filter(({ id }) => Number(id) >= first && Number(id) <= last)];
 }
 export function rowsOf(name: string): readonly Row[] {
-  const rows = seen.get(name) ?? read(name);
+  const rows = seen.get(name) ?? translated(name, read(name));
   seen.set(name, rows);
   return rows;
 }
