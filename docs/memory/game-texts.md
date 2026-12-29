@@ -20,9 +20,9 @@ Phan yêu cầu ngày 29/12/2026: không còn chữ Trung nào hiển thị tron
 - Không nên chạy cả bộ hình: nó ghi hình cũ đè lên `NPC_CRE_100013~-57.jpg` đã vẽ lại. `words` và `tips` cũng ghi lại hình này, nên đóng gói vào bản sao (`CLIENT_WEB_FILES`) rồi chép các tệp JSON.
 - Giữ chữ Trung có chủ ý vì người chơi không thấy: `npc.script_off`, `npc.at`, `sceneitem_template.name`, `skill.script_req_l`, `quest_loop.script_get`, `quest_loop.script_give_up`, `maze.result_script`, và mẫu đọc chữ trong `skill_text.go`.
 
-## Hình gốc vẽ sẵn chữ Trung (chưa sửa, chờ Phan)
+## Hình gốc vẽ sẵn chữ Trung
 
-37 hình. `fair/gems.png` cũng có chữ nhưng game không dùng (bàn cờ dùng `gemsground.webp` đã sạch chữ).
+37 hình. Phan (29/12/2026): chữ Trung trong icon không cần sửa. Mẫu chữ Việt cho bảng Điểm danh và dải Trò chơi nhỏ ở `~/Documents/mcgame-art/chu-viet-trong-hinh`, chờ Phan duyệt. `fair/gems.png` cũng có chữ nhưng game không dùng (bàn cờ dùng `gemsground.webp` đã sạch chữ).
 
 - Bảng: `events/attendance-paper.png`, `ui/original/feast.webp`, `realmlucky*.webp`, `realmauto*.webp`, `icons/ui/UI_FUNC_000039.jpg`.
 - Biểu tượng `ITEM_NORMAL_`: 140041, 140065, 140066, 160049 đến 160055, 170017, 170024 đến 170027, 170063, 170079, 170082, 170084, 170100, 180014, 200115, 200871 đến 200879; `SKILL_NORMAL_100186`.
