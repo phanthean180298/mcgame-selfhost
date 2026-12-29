@@ -3,8 +3,8 @@
 // getDecoSuitProp handler — returns decoration suit set-bonus properties.
 // Args: [suitId:int, linkSuitId:int, linkId:int]
 // Reply: {actName, suitIdObj, suitProp, actArr, actFlag, linkProp, actLinkSuitFlag, actLinkSuitName}
-// actArr lists the shapes the player owns, so the panel lights those lines. actFlag stays false: what a
-// whole set adds on top of its shapes is not in the client data and the server gives nothing for it.
+// actArr lists the shapes the player owns, so the panel lights those lines. The flags tell which sets are whole. The linked set
+// is chosen by the server, so linkSuitId and linkId are not read.
 package dress
 
 import (
@@ -21,22 +21,17 @@ func (h *Handler) GetDecoSuitProp(ctx *rtmp.RPCContext, args []interface{}) (int
 	if !ok || suitID <= 0 {
 		return nil, nil
 	}
-	linkSuitID, _ := toInt64(args[1])
-	linkID, _ := toInt64(args[2])
 
-	result := h.service.GetDecoSuitProp(int(suitID), int(linkSuitID), int(linkID))
-	if result == nil {
-		return nil, nil
-	}
-
+	owned := map[string]interface{}{}
 	if charID, ok := h.characterID(ctx); ok && h.decoHoleService != nil {
 		state, err := h.decoHoleService.GetDecoHoleState(ctx.Context, charID)
 		if err != nil {
 			h.logger.Warn("owned decoration shapes not read", zap.Int64("character_id", charID), zap.Error(err))
 		} else {
-			result.ActArr = state.OwnedShapes()
+			owned = state.OwnedShapes()
 		}
 	}
+	result := h.service.GetDecoSuitProp(int(suitID), owned)
 
 	reply := map[string]interface{}{
 		"actName":         result.ActName,

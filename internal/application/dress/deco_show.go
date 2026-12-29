@@ -3,7 +3,8 @@
 // Decoration shapes on the four spirit vessels: buying one with gold, wearing it, hiding it and choosing
 // its look. The second look opens at vessel level 30 and the third at 50. The client reads the owned
 // shapes from activeFlag as {r:{},s:{id:1}}, where 1 means "for ever". Vessels, owned shapes and the
-// character runes (odd places, the even ones belong to the pet) add their stats to the character.
+// character runes (odd places, the even ones belong to the pet) add their stats to the character. Whole sets add more, see
+// deco_suit.go.
 package dress
 
 import (
@@ -236,6 +237,7 @@ func (s *DecoHoleService) AggregateCharacterStatBonuses(ctx context.Context, cha
 			}
 		}
 	}
+	addSuitBonuses(&bonuses, state.OwnedShapes())
 	return bonuses
 }
 

@@ -1,20 +1,45 @@
 // Open-sourced by BaoLT
 
-// Decoration suit property query logic for the getDecoSuitProp RPC.
-// Reads TBL_DECO_SHOW game-data to build the suit metadata reply.
-// The handler fills actArr with the shapes the player owns.
+// What a whole set of four decoration shapes gives on top of its shapes, and what two linked sets give together.
+// The client data holds no such numbers. They come from the reference folder of Phan (picture Horcrux_10), approved on
+// 29 December 2026. Attack there means both attacks, as on every shape. That folder links Solomon with Thanh De and Mong Ma with
+// Tan Xuan, unlike the column link_suit_id, so the pair is taken from here and not from the client. Hoang De has no link.
+// Owning the shapes is enough, they need not be worn, the same as the stats of a single shape.
 package dress
 
 import (
-	"sort"
 	"strconv"
 
+	domainchar "mcgame-server/internal/domain/character"
 	"mcgame-server/internal/gamedata/models"
+)
+
+const (
+	suitMongMa   = 1
+	suitSolomon  = 2
+	suitThanhDe  = 3
+	suitTanXuan  = 4
+	suitHoangDe  = 5
+	noLink       = "null"
+	propHP       = 1
+	propPhysical = 4
+	propMagic    = 5
+	propSpeed    = 11
 )
 
 type SuitPropEntry struct {
 	T       int
 	PropVal int
+}
+
+type decoSuit struct {
+	shapes [4]int
+	gives  []SuitPropEntry
+}
+
+type decoLink struct {
+	suits [2]int
+	gives []SuitPropEntry
 }
 
 type DecoSuitPropResult struct {
@@ -29,39 +54,85 @@ type DecoSuitPropResult struct {
 	ActLinkSuitName string
 }
 
-func (s *Service) GetDecoSuitProp(suitID, linkSuitID, linkID int) *DecoSuitPropResult {
+var (
+	decoSuits = map[int]decoSuit{
+		suitMongMa:  {shapes: [4]int{9, 10, 11, 12}, gives: bothAttacks(100)},
+		suitSolomon: {shapes: [4]int{1, 2, 3, 4}, gives: []SuitPropEntry{{propHP, 500}}},
+		suitThanhDe: {shapes: [4]int{5, 6, 7, 8}, gives: bothAttacks(100)},
+		suitTanXuan: {shapes: [4]int{13, 14, 15, 16}, gives: []SuitPropEntry{{propSpeed, 110}}},
+		suitHoangDe: {shapes: [4]int{17, 18, 19, 20}, gives: []SuitPropEntry{{propHP, 1400}}},
+	}
+	decoLinks = []decoLink{
+		{suits: [2]int{suitSolomon, suitThanhDe}, gives: append([]SuitPropEntry{{propHP, 800}}, bothAttacks(100)...)},
+		{suits: [2]int{suitMongMa, suitTanXuan}, gives: append([]SuitPropEntry{{propSpeed, 110}}, bothAttacks(140)...)},
+	}
+)
+
+func bothAttacks(amount int) []SuitPropEntry {
+	return []SuitPropEntry{{propPhysical, amount}, {propMagic, amount}}
+}
+
+func ownsSuit(suitID int, owned map[string]interface{}) bool {
+	suit, known := decoSuits[suitID]
+	if !known {
+		return false
+	}
+	for _, id := range suit.shapes {
+		if _, has := owned[strconv.Itoa(id)]; !has {
+			return false
+		}
+	}
+	return true
+}
+
+func linkOf(suitID int) (partner int, gives []SuitPropEntry) {
+	for _, link := range decoLinks {
+		switch suitID {
+		case link.suits[0]:
+			return link.suits[1], link.gives
+		case link.suits[1]:
+			return link.suits[0], link.gives
+		}
+	}
+	return 0, nil
+}
+
+func addSuitBonuses(bonuses *domainchar.EquipmentStatBonuses, owned map[string]interface{}) {
+	add := func(gives []SuitPropEntry) {
+		for _, prop := range gives {
+			bonuses.AddShown(prop.T, float64(prop.PropVal))
+		}
+	}
+	for id, suit := range decoSuits {
+		if ownsSuit(id, owned) {
+			add(suit.gives)
+		}
+	}
+	for _, link := range decoLinks {
+		if ownsSuit(link.suits[0], owned) && ownsSuit(link.suits[1], owned) {
+			add(link.gives)
+		}
+	}
+}
+
+func (s *Service) GetDecoSuitProp(suitID int, owned map[string]interface{}) *DecoSuitPropResult {
 	shows := s.gameData.GetDecoShowsBySuitID(suitID)
-	suitIdObj := buildSuitIdObj(shows)
-	suitProp := buildSuitProps(shows)
-	actName := extractSuitName(shows)
-
 	result := &DecoSuitPropResult{
-		ActName:         actName,
-		SuitIdObj:       suitIdObj,
-		SuitProp:        suitProp,
-		ActArr:          map[string]interface{}{},
-		ActFlag:         false,
-		LinkProp:        "null",
-		LinkFlag:        false,
-		ActLinkSuitFlag: false,
-		ActLinkSuitName: "",
+		ActName:   extractSuitName(shows),
+		SuitIdObj: buildSuitIdObj(shows),
+		SuitProp:  buildIndexedPropMap(decoSuits[suitID].gives),
+		ActArr:    owned,
+		ActFlag:   ownsSuit(suitID, owned),
+		LinkProp:  noLink,
 	}
-
-	if linkSuitID > 0 && linkSuitID != suitID {
-		linkShows := s.gameData.GetDecoShowsBySuitID(linkSuitID)
-		if len(linkShows) > 0 {
-			result.ActLinkSuitName = extractSuitName(linkShows)
-			linkProps := buildLinkProps(linkShows, linkID)
-			if len(linkProps) > 0 {
-				result.LinkProp = buildIndexedPropMap(linkProps)
-			}
-		}
-	} else {
-		if len(shows) > 0 {
-			result.ActLinkSuitName = actName
-		}
+	partner, gives := linkOf(suitID)
+	if partner == 0 {
+		return result
 	}
-
+	result.LinkProp = buildIndexedPropMap(gives)
+	result.ActLinkSuitName = extractSuitName(s.gameData.GetDecoShowsBySuitID(partner))
+	result.ActLinkSuitFlag = ownsSuit(partner, owned)
+	result.LinkFlag = result.ActFlag && result.ActLinkSuitFlag
 	return result
 }
 
@@ -72,44 +143,6 @@ func buildSuitIdObj(shows []*models.DecoShowTemplate) map[string]interface{} {
 		m[strconv.Itoa(id)] = id
 	}
 	return m
-}
-
-func accumulateSuitProps(shows []*models.DecoShowTemplate) []SuitPropEntry {
-	totals := make(map[int]float64)
-	for _, t := range shows {
-		pairs := [4]struct {
-			typ int
-			num float64
-		}{
-			{int(t.PropType1), t.PropNum1},
-			{int(t.PropType2), t.PropNum2},
-			{int(t.PropType3), t.PropNum3},
-			{int(t.PropType4), t.PropNum4},
-		}
-		for _, p := range pairs {
-			if p.typ > 0 {
-				totals[p.typ] += p.num
-			}
-		}
-	}
-	keys := make([]int, 0, len(totals))
-	for k := range totals {
-		keys = append(keys, k)
-	}
-	sort.Ints(keys)
-	out := make([]SuitPropEntry, 0, len(keys))
-	for _, k := range keys {
-		out = append(out, SuitPropEntry{T: k, PropVal: int(totals[k])})
-	}
-	return out
-}
-
-func buildSuitProps(shows []*models.DecoShowTemplate) map[string]interface{} {
-	return buildIndexedPropMap(accumulateSuitProps(shows))
-}
-
-func buildLinkProps(shows []*models.DecoShowTemplate, linkID int) []SuitPropEntry {
-	return accumulateSuitProps(shows)
 }
 
 func buildIndexedPropMap(props []SuitPropEntry) map[string]interface{} {
