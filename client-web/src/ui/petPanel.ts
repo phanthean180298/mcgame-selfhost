@@ -1,7 +1,7 @@
 /** The pet window in the places of the original: all pets at the left, the numbers of the chosen one, its talents, skills and gear. */
 import "./petPanel.css";
 import { costOf, numberOf } from "../game/hero.ts";
-import { growthRank, idOf, inOrder, isFighting, listedPets, looksOf, nameOf, numbersOf, PetState, talentsOf, whyNotFight, type Pet } from "../game/pets.ts";
+import { idOf, inOrder, isFighting, listedPets, looksOf, nameOf, numbersOf, PetState, shownRank, talentsOf, whyNotFight, type Pet } from "../game/pets.ts";
 import type { Session } from "../game/session.ts";
 import { GuardPanel } from "./guardPanel.ts";
 import { petLevels } from "./data.ts";
@@ -171,7 +171,7 @@ export class PetPanel {
   private line(pet: Pet): HTMLElement {
     const one = make("button", "pet-line", mark(isFighting(pet) ? battle : this.follows(pet) ? follow : rest, isFighting(pet) ? "Đang đấu" : this.follows(pet) ? "Đang đi theo" : ""), make("b", "", nameOf(pet)));
     hint(one, () => petTip(pet));
-    one.dataset.growth = String(growthRank(numberOf(pet, "growRate")));
+    one.dataset.growth = String(shownRank(pet));
     one.type = "button";
     one.ariaCurrent = String(idOf(pet) === this.chosen);
     one.addEventListener("click", () => { this.chosen = idOf(pet); this.redraw(true); });

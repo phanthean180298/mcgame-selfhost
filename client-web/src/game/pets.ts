@@ -45,6 +45,8 @@ export const inOrder = (all: Pets): readonly Pet[] =>
 const GROWTHS = [1.1, 1.3, 1.6, 2, 2.5] as const;
 /** How good a pet is, from 0 to 4. Its name wears the colour of it. */
 export const growthRank = (growth: number): number => { const rank = GROWTHS.findIndex((most) => growth <= most); return rank < 0 ? GROWTHS.length - 1 : rank; };
+/** The rank a pet shows, from its growth with the fractions kept: 1.8 is purple. */
+export const shownRank = (pet: Pet): number => growthRank(Number(pet.growRate ?? 0) || 0);
 /** The list of the original: one kind or all, sorted by template or by growth, the largest first. */
 export function listedPets(all: readonly Pet[], kind: number, byGrowth: boolean): readonly Pet[] {
   const keys = byGrowth ? ["growRate", "tid"] : ["tid", "growRate"];

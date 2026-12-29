@@ -2,7 +2,7 @@
 import "./petTip.css";
 import { BEASTS, type Guard } from "../game/petGuard.ts";
 import { numberOf } from "../game/hero.ts";
-import { growthRank, idOf, looksOf, nameOf, numbersOf, skillPlaces, starGrowth, talentsOf, type Pet } from "../game/pets.ts";
+import { idOf, looksOf, nameOf, numbersOf, shownRank, skillPlaces, starGrowth, talentsOf, type Pet } from "../game/pets.ts";
 import { number, skillRow, tipNames } from "./data.ts";
 import { at, make } from "./dom.ts";
 import { Figure } from "./figure.ts";
@@ -51,7 +51,7 @@ export async function drawPetTip(pet: Pet, level: number, guard?: Guard): Promis
   const [element, needed, isLocked] = [numberOf(pet, "element"), numberOf(looks, "useLv"), numberOf(pet, "binded") > 0];
   const isSample = idOf(pet) === 0;
   const name = words(nameOf(pet) || `Pet ${idOf(pet)}`, 56, 9, 195, "name");
-  name.dataset.quality = QUALITIES[growthRank(Number(pet.growRate) || 0)]!;
+  name.dataset.quality = QUALITIES[shownRank(pet)]!;
   const figure = new Figure(DOLL.width, DOLL.height);
   figure.show(String(looks.resCode ?? ""), numberOf(pet, "colorCode") || numberOf(looks, "colorCode"));
   const kind = words(names.elements[element] ?? "", 44, 128, 50);

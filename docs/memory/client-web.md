@@ -488,3 +488,6 @@ Hàm của máy chủ trả về `nil, nil` thì không gửi câu trả lời n
 
 ## Phím tắt và hướng dẫn giao diện (26/12)
 Phím theo đúng bảng HelpPanel của bản gốc (`main.ts`, `ui/keys.ts`). Thiếu O vì túi tiện dụng đã bỏ, và CapsLock. "G.diện" trong Trợ giúp mở `ui/uiHelp.ts`: đánh số từng phần của màn hình; đổi tên lớp hoặc `aria-label` của một thanh thì sửa danh sách `PARTS`. NPC loại 6 mở kỹ năng, loại 14 mở đố vui (`Conversation.doors`).
+
+## Số lẻ của pet (29/12)
+`numberOf` cắt phần lẻ, nên không dùng cho `growRate`. Màu tên pet lấy qua `shownRank` (`game/pets.ts`), theo `colorByGrowRate` của bản gốc: đến 1.1 trắng, 1.3 lục, 1.6 lam, 2 tím, trên 2 cam.

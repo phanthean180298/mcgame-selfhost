@@ -51,7 +51,7 @@ export class PetTeamPanel {
   /** Locked pets the player may lead, the strongest first. */
   private pets(): readonly Pet[] {
     const level = Number(this.session.self.level ?? 0);
-    return [...this.session.pets.values()].filter((pet) => isLocked(pet) && numberOf(looksOf(pet), "useLv") <= level).sort((one, two) => numberOf(two, "exp") - numberOf(one, "exp") || numberOf(two, "growRate") - numberOf(one, "growRate"));
+    return [...this.session.pets.values()].filter((pet) => isLocked(pet) && numberOf(looksOf(pet), "useLv") <= level).sort((one, two) => numberOf(two, "exp") - numberOf(one, "exp") || (Number(two.growRate) || 0) - (Number(one.growRate) || 0));
   }
   private put(pet: Pet): void {
     const place = this.work!.open.find((one) => !this.team.has(one));
