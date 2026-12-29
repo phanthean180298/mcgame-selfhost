@@ -25,4 +25,4 @@ Awakening, contracts, feathers by gold (shown where "Tăng 1 điểm" is shown),
 - Obsidian points: the player chooses the way. The special course is already bought by number of levels.
 - Ways paid only in silver.
 
-Not tried in the running game yet (29 Dec 2026).
+Tried in the running game on 29 Dec 2026 with client1's character Mai (99), all kinds: the gold in the result window equals `player.currency_ledger`, never above the typed sum; stop, a chosen level, the top level and closing the window midway work too. Mai got level 120, rank 3, one day of VIP, gold, a fairy and pet 1993 for it. The button of "Vũ Hóa" shows only with VIP, like "Tăng 1 điểm" beside it. Not tried: two signs in at once, a lost connection midway.

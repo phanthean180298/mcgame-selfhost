@@ -108,7 +108,7 @@ export class SealPanel {
     name.style.setProperty("--at", String(this.piece - 1));
     this.body.replaceChildren(ring, ...PARTS.map(part), ...(own ? [at(hint(slot(own.item), () => explain(own)), 199, 74, PLACE, PLACE)] : []), ...(this.piece === NONE ? [] : [name]),
       ...Array.from({ length: HOLES }, (_, index) => this.column(index)).flat(), act("raise", this.word(6), 342, () => this.raise()), act("clear", this.word(21), 462, () => this.clear()),
-      autoPress([272, 327, 64, 23], this.isBusy || this.seal.level >= TOP_LEVEL, () => ({ session: this.session, tell: this.tell, over: this.body, name: `${this.word(6)}: ${PARTS[this.piece - 1]!}`, rise: { kind: "seal", target: this.piece }, changed: ({ data }) => { if (data) this.seals = sealsOf(data); this.renew(); } })));
+      autoPress([272, 327, 64, 23], this.piece === NONE || this.isBusy || this.seal.level >= TOP_LEVEL, () => ({ session: this.session, tell: this.tell, over: this.body, name: `${this.word(6)}: ${PARTS[this.piece - 1]!}`, rise: { kind: "seal", target: this.piece }, changed: ({ data }) => { if (data) this.seals = sealsOf(data); this.renew(); } })));
     this.drawWords();
   }
   private column(index: number): readonly HTMLElement[] {
