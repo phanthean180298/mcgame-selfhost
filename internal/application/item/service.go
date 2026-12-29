@@ -711,6 +711,9 @@ func (s *Service) EquipItem(ctx context.Context, charID int64, itemID int64, equ
 		return nil, err
 	}
 
+	if err := s.BindItem(ctx, charID, itemID); err != nil {
+		return nil, err
+	}
 	if err := s.swapWorn(ctx, it, existing, int(equipSlot)); err != nil {
 		return nil, err
 	}

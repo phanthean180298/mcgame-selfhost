@@ -4,6 +4,8 @@
 
 Source: `Language.EQUIPTFUNCPANEL_S` (S37 to S101). The handlers share `handlers/item/gear.go`; the rules are in `application/item/refine.go`. Every call takes gear from the bag or worn, never from the bank; wings and magic weapons are refused. Silver and materials are taken before the roll, nothing is taken on a refusal, and worn gear refreshes stats at once.
 
+**Wearing binds (29 Dec 2026):** gear of the player becomes bound when it is put on and stays bound when taken off (`EquipItem`); the client learns it through `onChangeEquiptInst`. Source: Phan, who played the original; the client files only show the words "Đã khóa" and "Chưa khóa" and name no rule. Gear of pets is unchanged.
+
 | Call | Needs | Result |
 | --- | --- | --- |
 | `changeLevel` | bound, purple or better, three materials of one level, `reqLevel² × 10` silver of the next item | same item id and place; gems, holes, signature and stars stay. Level 4: purple, star -1. Level 5: best purple, orange keeps its quality. Level 6 (item level 61 up): orange, best orange stays. Worn gear is refused when the player cannot wear the next level |

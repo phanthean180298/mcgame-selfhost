@@ -99,7 +99,7 @@ func (h *Handler) UseItem(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 		return response, nil
 	}
 
-	oldSID := it.CalculateSID()
+	oldSID, wasBound := it.CalculateSID(), it.IsBound
 
 	pendingBookUse, earlyResponse, handled := h.prepareBookUse(ctx, characterID, it)
 	if handled {
@@ -134,6 +134,9 @@ func (h *Handler) UseItem(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 	if equipped, _ := result["equipped"].(bool); equipped {
 		targetSID := usedItem.CalculateSID()
 		ctx.Connection.SendCallback("onMoveItem", float64(oldSID), float64(targetSID), float64(it.ID))
+		if worn, err := h.itemService.GetItemByID(ctx.Context, characterID, it.ID); err == nil && !wasBound {
+			ctx.Connection.SendCallback("onChangeEquiptInst", h.itemDTO(worn))
+		}
 
 		if displaced, ok := result["displaced"].(*domainitem.Item); ok && displaced != nil {
 			sourceSID := 1 + usedItem.SlotIndex

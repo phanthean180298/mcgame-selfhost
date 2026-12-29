@@ -73,6 +73,26 @@ func TestEquipmentGoesOnlyWhereItBelongs(t *testing.T) {
 	}
 }
 
+func TestWhatIsWornIsBoundAndStaysSo(t *testing.T) {
+	service, repo := wearService(t)
+	ctx := context.Background()
+	if repo.items[11].IsBound || repo.items[14].IsBound {
+		t.Fatal("bound before it is worn")
+	}
+	if _, err := service.EquipItem(ctx, 9, 11, -1); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := service.UnequipItem(ctx, 9, 7); err != nil {
+		t.Fatal(err)
+	}
+	if !repo.items[11].IsBound || repo.items[11].SlotType != domainitem.SlotTypeBag {
+		t.Fatalf("taken off: %+v", repo.items[11])
+	}
+	if _, err := service.EquipItem(ctx, 9, 14, -1); err == nil || repo.items[14].IsBound {
+		t.Fatalf("refused gear was bound: %v", err)
+	}
+}
+
 func TestDraggingCannotReachWornSlotsOrMakeItems(t *testing.T) {
 	service, repo := wearService(t)
 	ctx := context.Background()

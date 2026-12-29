@@ -111,6 +111,7 @@ func (h *Handler) EquipOn(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 
 	itBefore, _ := h.itemService.GetItemByID(ctx.Context, characterID, itemID)
 	var oldSid int
+	wasBound := itBefore == nil || itBefore.IsBound
 	if itBefore != nil {
 		oldSid = itBefore.CalculateSID()
 	}
@@ -125,6 +126,9 @@ func (h *Handler) EquipOn(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 
 	if itAfter != nil {
 		ctx.Connection.SendCallback("onMoveItem", float64(oldSid), float64(itAfter.CalculateSID()), float64(itemID))
+		if !wasBound {
+			ctx.Connection.SendCallback("onChangeEquiptInst", h.itemDTO(itAfter))
+		}
 	}
 
 	if displaced != nil {

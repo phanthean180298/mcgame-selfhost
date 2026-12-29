@@ -1,6 +1,7 @@
 // Rules for putting an item into a slot. Each kind of equipment has one slot, numbered by the
 // position in its template; level and profession come from the template too. Items go in and out of
 // worn slots only through EquipItem and UnequipItem, which keep skills and stats in step.
+// What is worn is bound from then on, and stays so when it is taken off.
 // The item taken off goes to the place the new one came from, so a full bag does not stop the change.
 package item
 
