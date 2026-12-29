@@ -34,6 +34,7 @@ import { GuildPanel } from "./ui/guildPanel.ts";
 import { HeroPanel } from "./ui/heroPanel.ts";
 import { HelpPanel } from "./ui/helpPanel.ts";
 import { showMapBar } from "./ui/mapBar.ts";
+import { showGathering } from "./ui/gathering.ts";
 import { LifePanel } from "./ui/lifePanel.ts";
 import { MapPanel } from "./ui/mapPanel.ts";
 import { OfflinePanel } from "./ui/offlinePanel.ts";
@@ -139,7 +140,8 @@ async function play(signing: Promise<Session>): Promise<void> {
     const skills = new SkillPanel(session, ui, place.tell);
     const fight = new Fight(session, scene, ui, place.tell, { bag, skills, pets: new PetOrders(ui, place.tell) });
     const [deeds, diary] = [new Deeds(session), new Diary(session)];
-    scene.mayWalk = () => fight.standing();
+    const product = showGathering(session, scene, ui, place.tell, bag);
+    scene.mayWalk = () => !product.isOpen && fight.standing();
     await session.enter(hero, scene, fight, talk);
     fight.standing();
     const map = new MapPanel(scene, ui, place.tell);

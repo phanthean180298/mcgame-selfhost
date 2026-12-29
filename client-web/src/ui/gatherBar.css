@@ -1,0 +1,9 @@
+/* The bar that runs while somebody fishes, picks herbs or harvests, in the places of the original (GatherProgressCanvas), and the sign for ripe crops. */
+#ui > .gather-bar { position: absolute; left: calc(50% - 150px); top: calc(50% - 200px); z-index: 90; width: 300px; height: 400px; pointer-events: none; }
+.gather-bar output { color: #00ff00; font: 700 14px/18px var(--face); text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 2px #000; }
+.gather-bar button { padding: 0; border: 0; background: url("./original/gathercancel.webp") center / 100% 100% no-repeat; cursor: pointer; pointer-events: auto; }
+.gather-bar button:hover { background-image: url("./original/gathercancelover.webp"); }
+.gather-time { overflow: hidden; box-sizing: border-box; border: 1px solid #4aa3ad; border-radius: 7px; background: #08222b; }
+.gather-time i { position: absolute; inset: 0; background: linear-gradient(#8ff3ef, #1aa9b5); transform-origin: left; }
+.gather-time span { position: relative; display: block; color: #fff; font: 400 11px/13px var(--face); text-align: center; text-shadow: 0 0 2px #06222e, 0 1px 2px #06222e; }
+#ui > .ripe-sign { position: absolute; right: 80px; bottom: 170px; z-index: 90; width: 34px; height: 22px; padding: 0; border: 0; background: url("./original/farmripe.webp") center / contain no-repeat; cursor: pointer; }

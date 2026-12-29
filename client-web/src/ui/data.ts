@@ -1,6 +1,7 @@
 /** The prepared texts of the game: people, quests and roads. */
 import type { Titles } from "../game/titles.ts";
 import type { VipData } from "../game/vip.ts";
+import type { GatherData } from "../game/gathering.ts";
 import type { DecoData } from "../game/deco.ts";
 import type { WardrobeData } from "../game/wardrobe.ts";
 import type { WornData } from "../game/worn.ts";
@@ -139,6 +140,7 @@ export const sales = async (): Promise<Sales> => (await read("sales")) as Sales;
 export const vipGoods = async (): Promise<readonly Good[]> => (await read("vipGoods")) as readonly Good[];
 export const bosses = async (): Promise<readonly Boss[]> => (await read("bosses")) as readonly Boss[];
 export const imprintPages = async (): Promise<readonly Page[]> => (await read("imprints")) as readonly Page[];
+export const gatherData = async (): Promise<GatherData> => (await read("gathering")) as GatherData;
 export const autoData = async (): Promise<AutoData> => (await read("auto")) as AutoData;
 export const craftData = async (): Promise<Craft> => (await read("workshop")) as Craft;
 export const guardData = async (): Promise<GuardData> => (await read("petGuard")) as GuardData;

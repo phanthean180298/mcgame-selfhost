@@ -22,6 +22,7 @@ import { reportOf, type Report } from "./starMap.ts";
 import { coinsOf, expOf, faceIn, gotOf, keep, NOTES, ROOMS, saidOf, whisperIn, whisperOf, wordsIn, type Line as Said, type OpenRoom } from "./chat.ts";
 import { isOn } from "./options.ts";
 import { settingsFor, type Quick } from "./quick.ts";
+import { workOf, type Work } from "./gathering.ts";
 import { idOf, isFighting, PET_CHANGES, petsOf, type Pets } from "./pets.ts";
 import { eventsOf, shownEvents, withEvent, type EventState } from "./events.ts";
 import { giftFor } from "./questGift.ts";
@@ -93,6 +94,8 @@ export interface MapEvents {
   soar(id: string, up: boolean): void;
   /** Somebody wears another title, or none any more. */
   title(id: string, change: Partial<WornTitles>): void;
+  /** Somebody begins to gather, or stops. */
+  work(id: string, work?: Work): void;
   /** A leader brings a line of people who walk behind. */
   walk(id: string, x: number, y: number, route: Route, line?: readonly string[]): void;
   place(id: string, x: number, y: number): void;
@@ -290,6 +293,9 @@ export class Session {
     });
     /** Bosses and people of an event come and go while one stands on the map. */
     line.on("onNpcOn", (value) => { const { id, nid } = dict(value); events.npcs([someone(value!, `npc${String(id ?? nid)}`)]); });
+    /** A crop grows: the same place, another picture. */
+    line.on("onNpcReload", (value) => { const { nid, resCode } = dict(value); if (Number(resCode) > 0) events.dress(`npc${String(nid)}`, String(resCode)); });
+    line.on("onSetCharState", (value) => { const { cid, state } = dict(value); events.work(String(cid), workOf(state)); });
     line.on("onNpcOff", (id) => events.leave(`npc${String(id)}`));
     line.on("onCreatePet", (value) => {
       const { cid, petData } = dict(value);

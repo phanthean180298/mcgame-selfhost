@@ -1,0 +1,10 @@
+/* "Thu thập" in the places of the original (ProductPanel). */
+.product .slot > small { position: absolute; inset: 0; display: grid; place-content: center; color: #fff; font-size: 10px; line-height: 12px; text-align: center; white-space: pre-line; pointer-events: none; }
+.product .slot.none img { opacity: 0.5; }
+.product-bar { overflow: hidden; border: 1px solid #4aa3ad; box-sizing: border-box; background: #08222b; }
+.product-bar i { position: absolute; inset: 0; background: linear-gradient(#8ff3ef, #1aa9b5); transform: scaleX(0); transform-origin: left; }
+.original.product input.product-share:not([type="checkbox"], [type="radio"]) { min-height: 0; height: 16px; margin: 0; padding: 0; border: 0; border-image: none; appearance: none; background: none; cursor: pointer; }
+.product-share::-webkit-slider-runnable-track { height: 5px; border: 1px solid #4fa3b8; border-radius: 3px; background: #0d2a40; }
+.product-share::-moz-range-track { height: 3px; border: 1px solid #4fa3b8; border-radius: 3px; background: #0d2a40; }
+.product-share::-webkit-slider-thumb { appearance: none; width: 11px; height: 11px; margin-top: -4px; border: 1px solid #0a1a24; background: #8d9aa3; rotate: 45deg; }
+.product-share::-moz-range-thumb { width: 9px; height: 9px; border: 1px solid #0a1a24; border-radius: 0; background: #8d9aa3; rotate: 45deg; }

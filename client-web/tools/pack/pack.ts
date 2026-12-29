@@ -4,6 +4,7 @@
  * `pnpm pictures source <codes>` writes the original pictures of animations out, and `pnpm pictures sheet <codes>` packs only those animations again.
  * `pnpm pictures mounts` packs the mounts, their riders and their numbers.
  * `pnpm pictures talks` packs only what people say and the quests.
+ * `pnpm pictures gathering` packs what the maps yield and the gloves.
  * `pnpm pictures lighter` packs finished sheets tighter; new ones are packed so from the start, except with --exact.
  * `pnpm pictures redrawn` puts the approved new pictures in, `pnpm pictures redrawn off` takes them out again.
  * `pnpm pictures small` makes the lighter copy for phones, after everything else; `pnpm pictures small maps/3` does one.
@@ -40,6 +41,7 @@ import { packShops } from "./shops.ts";
 import { packSmall } from "./small.ts";
 import { packStars } from "./stars.ts";
 import { fieldLooks } from "./fieldTable.ts";
+import { CROPS, packGathering } from "./gathering.ts";
 import { packEventTables } from "./eventTables.ts";
 import { resize, sharpen, sharpOf, trim, writeSources, type Cut } from "./sharp.ts";
 import { layOut } from "./sheet.ts";
@@ -387,6 +389,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   if (args[0] === "plays") return packPlays(save, share);
   if (args[0] === "vip") return packVip(save);
   if (args[0] === "gear") return packGear(save);
+  if (args[0] === "gathering") return packGathering(save);
   if (args[0] === "shops") return packShops(save);
   if (args[0] === "tips") return packTips(save);
   if (args[0] === "mounts") {
@@ -436,6 +439,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   packRoads();
   packShops(save);
   packAuto(save);
+  packGathering(save);
   packGear(save);
   packDeeds(save, share);
   packGuides(save, share);
@@ -458,6 +462,7 @@ export async function pack(args: readonly string[]): Promise<void> {
     ...EFFECT_CODES,
     ...SHAPES,
     ...fieldLooks(),
+    ...CROPS,
     ...costumes(),
     ...rowsOf("TBL_PRS_SHOW").map(({ resCode }) => resCode!),
     ...rowsOf("TBL_NPC").filter(({ posMapId }) => !only || ids.has(posMapId!)).map(({ resCode }) => resCode!),

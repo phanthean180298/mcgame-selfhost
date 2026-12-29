@@ -15,11 +15,16 @@ import { cutFrom, type Cut } from "./cover.ts";
 import { fightLook } from "./fighter.ts";
 import { Ground, type Point } from "./ground.ts";
 import { wayTo } from "../game/quests.ts";
+import type { Work } from "../game/gathering.ts";
 import { roads, wornData } from "../ui/data.ts";
 import { changeMap, loadSheet } from "./sheet.ts";
 import { Sky } from "./sky.ts";
 import type { Trays } from "../ui/trays.ts";
 import { mapPicture } from "./pictures.ts";
+import signFishing from "../ui/original/signfishing.webp";
+import signHerb from "../ui/original/signherb.webp";
+import signProduct from "../ui/original/signproduct.webp";
+import signReaping from "../ui/original/signreaping.webp";
 
 interface Thing { readonly id: number; readonly name: string; readonly x: number; readonly y: number; readonly layer: number; readonly sheet?: string; readonly cut?: Cut }
 interface MapFile { readonly id: number; readonly name: string; readonly width: number; readonly height: number; readonly ground?: readonly [number, number]; readonly things: readonly Thing[] }
@@ -30,6 +35,7 @@ export interface Landmark { readonly id: string; readonly name: string; readonly
 export interface Overview { readonly id: number; readonly name: string; readonly width: number; readonly height: number; readonly me: Point; readonly landmarks: readonly Landmark[] }
 interface Gate { readonly thing: Thing; readonly view: Container }
 
+const WORK_SIGNS: Readonly<Record<Work, string>> = { product: signProduct, fishing: signFishing, reaping: signReaping, herb: signHerb };
 const LONGEST_STEP = 0.1;
 /** Pictures in a second with "Tốc độ game" on, for slow computers. */
 const CALM_PACE = 30;
@@ -96,6 +102,8 @@ export class Scene implements MapEvents {
   private arena: Arena | undefined;
   private lit: Actor | undefined;
   onLook: (who: Looked | undefined) => void = () => undefined;
+  /** Who stands under the mouse on the map, and where the mouse is on the screen. */
+  onHover: (who: Someone | undefined, x: number, y: number) => void = () => undefined;
   private lookedAt: Point = [0, 0];
   private sinceLook = 0;
   private sinceSort = 0;
@@ -284,6 +292,14 @@ export class Scene implements MapEvents {
   }
   dress(id: string, look: string): void { this.actors.get(id)?.change(look); }
   title(id: string, change: Partial<WornTitles>): void { this.actors.get(id)?.entitle(change); }
+  /** The original hangs a sign over the head of everybody who gathers. */
+  work(id: string, work?: Work): void {
+    const one = this.actors.get(id);
+    if (!one || one.work === work) return;
+    one.work = work;
+    if (!work) return one.carry(undefined);
+    Assets.load<Texture>(WORK_SIGNS[work]).then((texture) => { if (!one.destroyed && one.work === work) one.carry(new Sprite({ texture, anchor: { x: 0.5, y: 1 }, scale: 0.5 })); }).catch((error: unknown) => console.warn("A sign could not be drawn.", error));
+  }
   gear(id: string, change: Parameters<MapEvents["gear"]>[1]): void { this.actors.get(id)?.gear(change); }
   decorate(id: string, shown: Parameters<MapEvents["decorate"]>[1]): void { this.actors.get(id)?.decorate(shown); }
   /** The pet comes along. */
@@ -412,6 +428,7 @@ export class Scene implements MapEvents {
   private lookAway(): void {
     this.arena?.lookAway();
     this.light(undefined, false);
+    this.onHover(undefined, 0, 0);
     this.onLook(undefined);
   }
   /** Somebody to speak to, another player or a gate under the mouse: a hand, and a white rim round people, as in the original. */
@@ -422,6 +439,7 @@ export class Scene implements MapEvents {
     const [x, y] = [event.clientX - box.left, event.clientY - box.top];
     const spot = this.world.toLocal({ x, y });
     const [, one] = [...this.actors].filter(([, actor]) => actor !== me && actor.visible && actor.covers(spot.x, spot.y)).sort(([, one], [, two]) => two.y - one.y)[0] ?? [];
+    this.onHover(one?.about, event.clientX, event.clientY);
     this.light(one, one !== undefined || this.gates.some(({ view }) => view.getBounds().containsPoint(x, y)));
   }
   private light(one: Actor | undefined, hand: boolean): void {

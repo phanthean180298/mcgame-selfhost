@@ -1,5 +1,6 @@
 /** Someone on the map: draws the frames of a sheet, walks along a route and carries a name. */
 import { Assets, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
+import type { Work } from "../game/gathering.ts";
 import { dyeOn, type Someone } from "../game/session.ts";
 import { lineOf, type WornTitles } from "../game/titles.ts";
 import { areWingsBehind, wingSpot, type Gear, type GearChange, type Part, type WornData } from "../game/worn.ts";
@@ -84,6 +85,8 @@ export class Actor extends Container {
   private steps = 0;
   private drawn = "";
   dir: number;
+  /** What it gathers now. */
+  work: Work | undefined;
   onArrive: () => void = () => undefined;
 
   constructor(public about: Someone) {
