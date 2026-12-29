@@ -229,7 +229,9 @@ Phan yêu cầu trả lại bố cục gốc, chỉ làm nét và chỉnh nhẹ,
 
 - `say`, `wisper`, `full…RecoverByItem`, `delBuffClient` không có câu trả lời khi thành công, nên `Session.hint` coi im lặng 2 giây là được.
 - Vật phẩm trong trận chọn được người dùng (`drinkersOf` trong `src/game/aids.ts`). Danh sách `SPECIAL` phải khớp với `battle_items.go`.
-- Màn hình nhỏ: chat và cột phải gập sẵn; điện thoại dọc để cột lệnh dưới sân đấu vì bên cạnh không còn chỗ.
+- Màn hình nhỏ: chat và cột phải gập sẵn. Cột lệnh luôn là cột dọc 83 điểm như bản gốc (29/12, Phan yêu cầu); trên điện thoại dọc nó đứng dưới sân đấu, sát mép phải.
+- Các ô trong trận lấy đúng bản gốc (29/12): khung `CommandPanel` (`original/orders.webp`), nút dùng chung `teal/gold/tealoff.webp`, ô máu theo `TipBattle.as`, bảng Thông tin theo `BattleInfoCanvas.as` (nền `original/fightground.webp`), đếm giờ vàng 75, từ 9 giây đỏ 85. Hình làm nét bằng `~/Documents/mcgame-art/khung-goc/lam-lenh.mjs` và `lam-tran.mjs`.
+- Đang tự động đánh thì hiện ô Auto ở góc phải trên với nút "Kết thúc auto" (`AutoBattleCanvas.as`); nút Auto của thanh nhanh ẩn trong trận. Bản gốc có đếm số lượt còn lại, bản mới không giới hạn lượt nên không ghi số.
 
 ## Cửa sổ nhân vật và pet theo bố cục gốc (25/12)
 

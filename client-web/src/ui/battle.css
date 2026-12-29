@@ -1,24 +1,41 @@
-/* The fight, laid out as in the original and in the picture Phan sent on 25 Dec: a column of 83 dots at the right edge, the countdown in the middle. */
+/* The fight, laid out as in the original and in the picture Phan sent on 25 Dec: a column of 83 dots at the right edge, the countdown in the middle. On 29 Dec Phan asked for the boxes themselves as in the original. */
 #ui > .battle-bar { position: absolute; right: calc(50px + env(safe-area-inset-right)); top: 100px; display: grid; gap: 5px; justify-items: center; }
-/* The column of the character starts at 100 dots, that of the pet at 218, and "Thông tin" stays below both. */
+/* The column of the character starts at 100 dots, that of the pet at 218, and "Thông tin" stays below both. The frame is CommandPanel of the original (83 x 267 and 83 x 185), the buttons are its CrystalBlueButton (73 x 23). */
 .orders-place { display: grid; align-items: start; min-height: 303px; }
 .orders.low { align-self: end; }
 .orders.none { visibility: hidden; }
-.orders { display: grid; gap: 4px; padding: 0 6px 7px; border: 2px solid var(--cy); border-radius: 9px; background: rgb(18 66 84 / 0.66); box-shadow: 0 0 0 1px var(--cy-dark), inset 0 0 0 1px var(--cy-dark); }
-.orders h2 { justify-self: center; margin: -10px 0 1px; padding: 2px 9px; border: 1.5px solid var(--cy); border-radius: 6px; background: linear-gradient(#2c93a8, #17687a); color: #fff3c4; font: 800 13px/1.2 "Nunito", sans-serif; text-align: center; text-shadow: var(--outline); }
-.battle-bar .word-btn { min-width: 76px; height: 24px; border-color: #6fa3a8; background: linear-gradient(rgb(255 255 255 / 0.16), transparent 50%), linear-gradient(#1c4a52, #12363f); color: #f2f6ee; }
-.battle-bar .word-btn[aria-pressed="true"] { border-color: #7fe9f2; background: linear-gradient(rgb(255 255 255 / 0.35), transparent 46%), linear-gradient(#f0a53a, #dd8420 50%, #f0b04a); color: #fff8dc; filter: none; }
-.battle-bar .word-btn:disabled { filter: brightness(0.65) saturate(0.7); }
-#ui > .clock { position: absolute; top: 29%; left: calc(50% + 15px); translate: -50% 0; color: #ffd21a; font-size: 60px; font-weight: 900; line-height: 1; text-shadow: 0 0 3px #5a2a00, 0 0 3px #5a2a00, 0 3px 4px #000; font-variant-numeric: tabular-nums; pointer-events: none; }
-#ui > .clock.last { color: #ff5a3a; }
-#ui > .fight-hint { position: absolute; top: calc(29% + 72px); left: 50%; translate: -50% 0; padding: 1px 12px; border-radius: 6px; background: rgb(9 22 30 / 0.6); color: #ffe98a; font-size: 14px; white-space: nowrap; pointer-events: none; }
+.orders { position: relative; display: grid; align-content: start; gap: 3px; box-sizing: border-box; width: 83px; padding: 27px 5px 9px; border: 0 solid transparent; border-image: url("./original/orders.webp") 55 60 32 60 fill / 20.5px 30px 12px; }
+.orders.low { padding-bottom: 5px; }
+.orders h2 { position: absolute; inset: 1px 0 auto; margin: 0; color: #7fcbbc; font: 800 13px/20px "Nunito", sans-serif; text-align: center; text-shadow: 0 0 2px #06323a, 0 1px 2px #06323a; }
+.battle-bar .word-btn { box-sizing: border-box; width: 73px; min-width: 0; height: 23px; padding: 0; border: 0 solid transparent; border-radius: 0; border-image: url("./original/teal.webp") 18 18 14 18 fill / 9px 9px 7px; background: none; box-shadow: none; color: #fffa7a; font-size: 12px; font-weight: 700; }
+.battle-bar .word-btn:hover { border-image-source: url("./original/tealover.webp"); filter: none; }
+.battle-bar .word-btn:active { border-image-source: url("./original/tealdown.webp"); filter: none; }
+.battle-bar .word-btn[aria-pressed="true"] { border-image-source: url("./original/gold.webp"); }
+.battle-bar .word-btn[aria-pressed="true"]:hover { border-image-source: url("./original/goldover.webp"); }
+.battle-bar .word-btn:disabled { border-image-source: url("./original/tealoff.webp"); color: #e0e0e0; filter: none; }
+/* While the character fights by itself: AutoBattleCanvas of the original, 2 dots from the corner. The switch of the quick bar is away in a fight, as there. */
+#ui > .original.auto-now { right: calc(2px + env(safe-area-inset-right)); top: calc(2px + env(safe-area-inset-top)); }
+#ui > .original.auto-now[hidden] { display: none; }
+#ui:has(> .battle-bar, > .quit-watch) .quick-inside > .word-btn { display: none; }
+#ui > .clock { position: absolute; top: 29%; left: calc(50% + 15px); translate: -50% 0; color: #ff0; font-size: 75px; font-weight: 700; line-height: 1; text-shadow: 0 0 3px #5a2a00, 0 0 3px #5a2a00, 0 3px 4px #000; font-variant-numeric: tabular-nums; pointer-events: none; }
+#ui > .clock.last { color: #f00; font-size: 85px; }
+#ui > .fight-hint { position: absolute; top: calc(29% + 88px); left: 50%; translate: -50% 0; padding: 1px 12px; border-radius: 6px; background: rgb(9 22 30 / 0.6); color: #ffe98a; font-size: 14px; white-space: nowrap; pointer-events: none; }
 .fight-hint:empty { display: none; }
-#ui > .looked { position: absolute; left: 0; top: 0; z-index: 102; display: grid; gap: 2px; width: 118px; padding: 3px 6px 5px; border: 1.5px solid var(--cy); border-radius: 6px; background: rgb(9 40 54 / 0.88); color: #fff; font-size: 12px; text-align: center; pointer-events: none; }
+/* TipBattle of the original, 130 x 65. */
+#ui > .looked { position: absolute; left: 0; top: 0; z-index: 102; box-sizing: border-box; width: 130px; height: 65px; border: 1px solid #a5cff9; background: rgb(1 1 1 / 0.65); color: #fff; font-size: 12px; line-height: 16px; pointer-events: none; }
+.looked > * { position: absolute; margin: 0; }
+.looked b { left: 2px; top: 0; font-weight: 600; white-space: nowrap; }
+.looked b + b { left: 72px; }
+.measure { left: 2px; right: 5px; top: 13px; height: 16px; color: #b2bcfd; }
+.measure.hp { color: #fea6a6; } .measure.mp { top: 28px; } .measure.sp { top: 43px; }
+.measure span { position: absolute; right: 0; top: 3px; width: 97px; height: 4px; overflow: hidden; background: #3d4a52; box-shadow: inset 0 0 0 0.5px #a9c4cf; }
+.measure i { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(#ff8a7a, #ee2a18 50%, #c01005); }
+.measure.mp i { background: linear-gradient(#8fccff, #1592ee 50%, #0a6cc8); }
+.measure.sp i { background: linear-gradient(#ffe79a, #f0a81c 50%, #b87408); }
+.measure small { position: absolute; right: 0; top: 7px; width: 97px; color: #8ca2ff; font-size: 9px; line-height: 9px; text-align: center; }
+.measure.hp small { color: #ff9c9c; }
 #ui > .own-states { position: absolute; top: 5px; left: 50%; display: flex; gap: 3px; translate: -50% 0; }
 .own-states img { border-radius: 4px; box-shadow: 0 0 0 1px #10222b; }
-.looked b { overflow: hidden; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
-.looked b.boss { color: #ff8a7a; } .looked b.strong { color: #5cff6a; }
-.looked small { margin-bottom: 1px; color: #ffe98a; font-size: 11px; line-height: 1.1; }
 #ui > .pet-orders { position: absolute; right: calc(146px + env(safe-area-inset-right)); top: 218px; left: auto; width: 224px; margin: 0; translate: none; }
 .pet-orders h2 { font-size: 16px; white-space: nowrap; }
 .pet-orders-list { display: grid; gap: 4px; max-height: min(282px, calc(100dvh - 300px)); overflow-y: auto; scrollbar-width: thin; }
@@ -27,53 +44,42 @@
 .pet-order.barred { filter: grayscale(1) brightness(0.75); }
 .pet-order img { flex: none; border-radius: 5px; }
 .pet-order small { display: block; color: #9fd4ff; font-size: 11px; }
-.meter { position: relative; height: 13px; overflow: hidden; border-radius: 3px; background: #0d2a40; box-shadow: 0 0 0 1px #4fa3b8; color: #fff; font: 800 10px/13px "Nunito", sans-serif; text-align: center; text-shadow: var(--outline); }
-.meter i { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(#ff8a7a, #ee2a18 50%, #c01005); }
-.meter.mp i { background: linear-gradient(#8fccff, #1592ee 50%, #0a6cc8); }
-.meter.sp i { background: linear-gradient(#ffe79a, #f0a81c 50%, #b87408); }
-.meter span { position: relative; }
-#ui > .fight-report { width: min(560px, calc(100vw - 16px)); }
-.fighter-list { height: min(330px, calc(100dvh - 160px)); padding: 20px 20px 0 28px; overflow-y: auto; scrollbar-width: thin; }
-.fighter-places { display: grid; grid-template-columns: repeat(2, minmax(0, 215px)); grid-auto-rows: 60px; justify-content: space-between; column-gap: 24px; }
-.fighter-line { position: relative; height: 56px; }
-.fighter-line .face { position: absolute; left: 0; top: 0; width: 29px; height: 29px; border-radius: 4px; object-fit: cover; }
-.fighter-line b { position: absolute; left: 38px; right: 0; top: 8px; overflow: hidden; color: #ffffcc; font-size: 13px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
-.fighter-line b.boss { color: #ff5a4a; }
-.fighter-line b.strong { color: #5cff6a; }
-.fighter-line .marks { position: absolute; inset: 30px 0 auto; display: flex; justify-content: flex-end; gap: 3px; height: 26px; margin: 0; padding-top: 3px; overflow: hidden; border-top: 2px solid rgb(127 233 242 / 0.35); }
-.fighter-line .marks img { width: 20px; height: 20px; }
+/* BattleInfoCanvas of the original, 550 x 450. */
+.fight-report > .tabs { left: 15px; top: 33px; }
+.fight-report > .tabs button { width: 70px; height: 22px; font-size: 12px; }
+.fighter-list { overflow: hidden; }
+.fighter-list[hidden] { display: none; }
+.fighter-places { position: absolute; inset: 0; background: url("./original/fightground.webp") 11px 8px / 519px 360px no-repeat; }
+.fighter-places > * { position: absolute; }
+.row-name { color: #fff; font: 900 15px/24px "Nunito", sans-serif; text-shadow: 0 0 2px #0d3f7c, 0 0 2px #0d3f7c, 0 0 3px #0d3f7c, 0 1px 2px #0d3f7c; }
+.fighter-line .face { position: absolute; left: 0; top: 0; width: 29px; height: 29px; object-fit: cover; }
+.fighter-line b { position: absolute; left: 38px; right: 0; top: 8px; overflow: hidden; color: #ffffcc; font-size: 12px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.fighter-line b.boss { color: #f00; }
+.fighter-line b.strong { color: #0f0; }
+.fighter-line .marks { position: absolute; inset: 30px 0 auto; display: flex; justify-content: flex-end; gap: 3px; height: 20px; margin: 0; padding-top: 2px; overflow: hidden; border-top: 1px solid #4fe0e4; }
+.fighter-line .marks img { width: 16px; height: 16px; }
 .fighter-line.fallen .face { filter: grayscale(1); }
 .fighter-line.fallen b { color: #d0d0d0; }
-.fight-report .tabs { justify-content: start; margin-right: 100px; }
-.fight-report .tabs > * { flex: 0 0 84px; }
-.fight-report .again { position: absolute; right: 18px; top: 40px; }
 .row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); }
 /* Nobody can go on before this is answered, so no window may cover it. */
 #ui > .revive { z-index: 104; }
 .revive { width: min(380px, calc(100vw - 24px)); }
 .revive p { margin: 6px 0 14px; text-align: center; }
-/* An upright phone has no room beside the field, so the same buttons lie below it. */
+/* A narrow screen keeps the column of the original too. On an upright phone it stands below the field, at the right edge. */
 @media (max-width: 620px) and (min-height: 481px) {
-  #ui > .pet-orders { top: auto; bottom: calc(290px + env(safe-area-inset-bottom)); right: 6px; }
-  #ui > .battle-bar { top: auto; bottom: calc(138px + env(safe-area-inset-bottom)); left: 6px; right: 6px; }
-  .orders-place { width: 100%; min-height: 0; }
-  .orders { grid-template-columns: repeat(5, 1fr); width: 100%; }
-  .orders h2 { grid-column: 1 / -1; }
-  .battle-bar .word-btn { min-width: 0; padding: 0 2px; font-size: 12px; }
-  .battle-bar > .word-btn { min-width: 90px; }
+  #ui > .pet-orders { top: auto; bottom: calc(290px + env(safe-area-inset-bottom)); right: 96px; }
+  #ui > .battle-bar { top: auto; bottom: calc(138px + env(safe-area-inset-bottom)); right: calc(6px + env(safe-area-inset-right)); }
+  .orders-place { align-items: end; min-height: 0; }
   #ui > .clock { top: 13%; }
-  #ui > .fight-hint { top: calc(13% + 72px); }
+  #ui > .fight-hint { top: calc(13% + 88px); }
   #ui:has(> .battle-bar, > .quit-watch) > .quick-bar { bottom: calc(56px + env(safe-area-inset-bottom)); }
 }
-@media (pointer: coarse) and (min-height: 481px) { .battle-bar .word-btn { height: 34px; } }
-/* A phone on its side: the column takes the whole height. */
+@media (pointer: coarse) and (min-height: 481px) { .battle-bar .word-btn { height: 30px; } }
+/* A phone on its side: the column just fits. */
 @media (max-height: 480px) {
-  #ui > .pet-orders { top: 14px; right: calc(172px + env(safe-area-inset-right)); } .pet-orders-list { max-height: calc(100dvh - 90px); }
-  #ui > .battle-bar { top: 14px; right: calc(6px + env(safe-area-inset-right)); gap: 4px; }
+  #ui > .pet-orders { top: 14px; right: calc(96px + env(safe-area-inset-right)); } .pet-orders-list { max-height: calc(100dvh - 90px); }
+  #ui > .battle-bar { top: 6px; right: calc(6px + env(safe-area-inset-right)); }
   .orders-place { min-height: 0; }
-  .orders { grid-template-columns: 1fr 1fr; }
-  .orders h2 { grid-column: 1 / -1; }
-  .battle-bar .word-btn { height: 32px; min-width: 74px; }
   #ui > .clock { top: 4px; font-size: 36px; }
   #ui > .fight-hint { top: 42px; } #ui:has(> .battle-bar, > .quit-watch) > .notice { top: 68px; }
 }
