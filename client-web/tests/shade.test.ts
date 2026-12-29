@@ -3,9 +3,9 @@ import { isPlain, mixOf, shadeIn, shadeKey } from "../src/world/shade.ts";
 
 const colors = { people: { 9: [47, 0] as const }, creatures: { 107: [116, 0] as const, 5: [-300, 60] as const } };
 test("colours come from the server first and from the tables else", () => {
-  expect(shadeIn(colors, { person: "9" })).toEqual({ hue: 47, light: 0 });
-  expect(shadeIn(colors, { hue: 10, creature: "107" })).toEqual({ hue: 10, light: 0 });
-  expect(shadeIn(colors, { creature: "5" })).toEqual({ hue: -180, light: 60 });
+  expect(shadeIn(colors, { person: "9" })).toEqual({ hue: 0, light: 0 });
+  expect(shadeIn(colors, { hue: 90, creature: "107" })).toEqual({ hue: 57, light: 0 });
+  expect(shadeIn(colors, { creature: "5" })).toEqual({ hue: -172, light: 60 });
   expect(shadeIn(colors, { hue: Number.NaN })).toEqual({ hue: 0, light: 0 });
 });
 test("an unchanged figure shares the plain sheet", () => {

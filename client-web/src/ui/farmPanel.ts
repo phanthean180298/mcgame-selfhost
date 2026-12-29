@@ -10,6 +10,7 @@ import { askBox, attempt } from "./ask.ts";
 import { number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { fill, line, press } from "./exact.ts";
+import { hueFilter } from "../world/hue.ts";
 import { portraitOf as faceOf } from "../world/look.ts";
 import { portraitOf, raidsWindow, shopWindow, StoreWindow } from "./farmWindows.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
@@ -125,7 +126,7 @@ export class FarmPanel {
     let words = `Ô ${place}: đất trống`;
     if (state === "ready" && mineral) {
       const grown = picture(mineral.picture, "grown");
-      if (mineral.hue) grown.style.filter = `hue-rotate(${mineral.hue}deg)`;
+      grown.style.filter = hueFilter(mineral.hue);
       press.append(grown);
       words = `${mineral.name}\nSố lượng sản xuất: ${growth!.count}/${growth!.most} ${mineral.product}\nĐã trưởng thành`;
     } else if (state === "rests") {

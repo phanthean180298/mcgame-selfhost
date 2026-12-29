@@ -1,4 +1,5 @@
 /** Someone standing still inside a window, drawn from the same sheets as on the map. */
+import { hueFilter } from "../world/hue.ts";
 import { sheetOf } from "../world/look.ts";
 import { sheetFile, sheetPictures } from "../world/pictures.ts";
 import type { Packed } from "../world/sheet.ts";
@@ -81,7 +82,7 @@ export class Figure {
     if (key === this.shown) return;
     this.shown = key;
     this.view.getContext("2d")!.clearRect(0, 0, this.view.width, this.view.height);
-    this.view.style.filter = hue ? `hue-rotate(${hue}deg)` : "";
+    this.view.style.filter = hueFilter(hue);
     const name = sheetOf(look);
     if (name) draw(this.view, name, namesOf(behind, under), namesOf(before, over), `${dir}-0`, this.largest, () => this.shown === key).catch((error: unknown) => { if (this.shown === key) this.shown = ""; console.warn(String(error)); });
   }

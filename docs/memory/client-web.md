@@ -121,7 +121,7 @@ Phan nhắn 16:51: chỉ thay khung, bố cục bên trong giữ nguyên bản g
 - Khi ai đó đổi quần áo, máy chủ gửi `onSetRes` và hình trên bản đồ đổi ngay.
 - `src/ui/ask.ts`: câu hỏi nhỏ trong bảng (số lượng, mật khẩu cấp 2) và `attempt()` báo lý do bị từ chối.
 - `see()` và `explain()` trong `src/ui/itemView.ts` cho hình, tên, màu và lời giải thích. Chỉ số của trang bị nằm trong chính món đồ; tên, hình, cấp nằm trong `art/data/items/` (`pnpm pictures words`).
-- Một hình icon dùng cho nhiều món: bản gốc xoay màu icon theo `colorCode` của từng món (`Slot.as` gọi `ResManager.setColorCode`). `tools/pack/tint.ts` vẽ sẵn mỗi cặp hình và màu thành file riêng (`icons/item/x~120.png`, 780 hình), đường dẫn nằm luôn trong `art/data/items/` và `quests/`, nên mọi cửa sổ tự có màu đúng. Sau khi thay icon phải chạy lại `pnpm pictures icons` (khoảng 30 giây).
+- Một hình icon dùng cho nhiều món: bản gốc xoay màu icon theo `colorCode` của từng món (`Slot.as` gọi `ResManager.setColorCode`). `tools/pack/tint.ts` vẽ sẵn mỗi cặp hình và màu thành file riêng (`icons/item/x~115.png`), đường dẫn nằm luôn trong `art/data/items/` và `quests/`, nên mọi cửa sổ tự có màu đúng. Sau khi thay icon phải chạy lại `pnpm pictures icons` (khoảng 30 giây).
 - Chỉ số nhân vật ở `session.self`, theo đúng tên của server. `onUPP` sau khi thay đồ để chỉ số trong `property`.
 - Server giới hạn nhịp gọi `equipOn`: hai lần cách nhau 0,7 giây thì lần sau bị bỏ, không có báo lỗi.
 - Đã thử thật bằng admin2: tháo súng, mặc lại, đội mũ, cộng 3 điểm. Chưa thử: lên cấp bằng mật khẩu cấp 2. Chưa có: đổi tên, danh hiệu, tinh cung, ẩn thời trang và cánh, đổi hàng trước/sau.
@@ -198,10 +198,10 @@ Phan nhắn 16:51: chỉ thay khung, bố cục bên trong giữ nguyên bản g
 
 ## Đổi màu quái và NPC (25/12)
 
-- Bản gốc dùng một hình cho nhiều con: xoay màu theo `colorCode` (độ, từ -180 đến 180) rồi nhân độ sáng `brightCode` (phần trăm, 0 là giữ nguyên). Công thức đọc từ `ResManager.setColorCode` trong chương trình gốc, giống `hue-rotate()` của CSS.
+- Bản gốc dùng một hình cho nhiều con: xoay màu theo `colorCode` rồi nhân độ sáng `brightCode` (phần trăm, 0 là giữ nguyên). Công thức đọc từ `ResManager.setColorCode` trong chương trình gốc, giống `hue-rotate()` của CSS. Góc xoay là số radian nguyên: hàm gốc đổi độ ra radian rồi bỏ phần lẻ, nên mã dưới 58 không đổi màu, 58 đến 114 xoay 1 radian, 115 đến 171 xoay 2, từ 172 xoay 3. Mọi nơi dùng chung `turnOf` trong `src/world/hue.ts` (29/12).
 - `src/world/shade.ts` tô một bản của tấm hình cho mỗi màu, dùng chung cho mọi con cùng màu, nên vẽ không chậm thêm. Bộ nhớ được trả lại như các tấm hình khác.
 - Màu lấy từ máy chủ nếu có (người chơi, quái và pet trong trận), không thì từ bảng TBL_NPC và TBL_CREATURE qua `data/colors.json` (tạo bằng `pnpm pictures words`). Người chơi mặc đồ có `dressResCode` thì không đổi màu.
-- Hình của NPC_CRE_000016 vốn màu lục: Nấm Lục xoay 22, Nấm Xanh xoay 116 thành xanh dương, Nấm Đỏ xoay 173.
+- Hình của NPC_CRE_000016 vốn màu lục: Nấm Lục có mã 22 nên giữ nguyên, Nấm Xanh mã 116 thành xanh dương, Nấm Đỏ mã 173.
 - Một vật trên một bản đồ có thể có hình riêng: đặt `sheets/<tên hình chung>-<id vật>.json` rồi đóng gói lại bản đồ đó.
 - `pnpm pictures lighter [tên]` nén các tấm hình chặt hơn. Chạy cả bộ 25/12: 275 MB còn 92 MB (hình gốc của người, quái, hiệu ứng là 140 MB), hết 4 phút. Bản không mất nét giữ ở `~/Library/Caches/mcgame-client-web/sheets-exact`; làm lại bộ nhẹ thì lấy từ đó. Điện thoại dùng chung các tấm này; chỉ 6 bộ hình quá lớn và các bản đồ có bản `.small.webp` riêng. Thứ tự: `pnpm pictures lighter` rồi `pnpm pictures small`.
 

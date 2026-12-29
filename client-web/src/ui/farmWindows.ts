@@ -1,5 +1,6 @@
 /** The three small windows of the manor: the shop of minerals, the store, and what happened. */
 import { raidWords, type FarmData, type Mineral, type Pile, type Raid, type Store } from "../game/farm.ts";
+import { hueFilter } from "../world/hue.ts";
 import { number } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, press, price, tabsAt } from "./exact.ts";
@@ -11,7 +12,7 @@ import { isUpright, tabRow } from "./tables.ts";
 
 export const portraitOf = ({ portrait, hue }: Mineral): HTMLImageElement => {
   const picture = Object.assign(make("img"), { src: `/art/farm/${portrait}`, alt: "", width: 48, height: 48 });
-  if (hue) picture.style.filter = `hue-rotate(${hue}deg)`;
+  picture.style.filter = hueFilter(hue);
   return picture;
 };
 /** A press on a mineral takes it in hand. */

@@ -2,16 +2,16 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
+import { turnOf } from "../../src/world/hue.ts";
 
-const HALF_TURN = 180;
 const AT_ONCE = 60;
 const QUALITY = 0.92;
 const MARK = /~(-?\d+)(?=\.\w+$)/;
 
-/** The path of an icon in the hue of a template. An icon in its own colours keeps its path. */
+/** The path of an icon in the hue of a template. An icon in its own colours, or with a code too small to turn it, keeps its path. */
 export function tinted(path: string, colorCode: string | undefined): string {
-  const hue = Math.max(-HALF_TURN, Math.min(HALF_TURN, Math.trunc(Number(colorCode)) || 0));
-  return path && hue !== 0 ? path.replace(/(?=\.\w+$)/, `~${hue === -HALF_TURN ? HALF_TURN : hue}`) : path;
+  const hue = turnOf(Number(colorCode));
+  return path && hue !== 0 ? path.replace(/(?=\.\w+$)/, `~${hue}`) : path;
 }
 /** The icon a tinted one is made from. */
 export const plainOf = (path: string): string => path.replace(MARK, "");

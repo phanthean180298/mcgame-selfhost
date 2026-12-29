@@ -1,6 +1,7 @@
 /** The original paints one figure in many colours: it turns the hue of the picture and makes it lighter or darker. */
 import { ImageSource, Rectangle, Texture } from "pixi.js";
 import type { Someone } from "../game/session.ts";
+import { turnOf } from "./hue.ts";
 
 /** Degrees of hue, 0 for none, and light in percent, 0 for unchanged. */
 export interface Shade { readonly hue: number; readonly light: number }
@@ -18,8 +19,7 @@ const colors = (): Promise<Colors> => asked ??= fetch("/art/data/colors.json").t
 /** The server tells the hue of players and fighters. Everything else stands in the tables. */
 export function shadeIn(all: Colors, { hue, person, creature }: Pick<Someone, "hue" | "person" | "creature">): Shade {
   const [turned, light] = (person === undefined ? undefined : all.people[person]) ?? (creature === undefined ? undefined : all.creatures[creature]) ?? [0, 0];
-  const wanted = hue ?? turned;
-  return { hue: Math.max(-HALF_TURN, Math.min(HALF_TURN, Number.isFinite(wanted) ? wanted : 0)), light };
+  return { hue: turnOf(hue ?? turned), light };
 }
 export const shadeOf = async (about: Someone): Promise<Shade> => shadeIn(about.person === undefined && about.creature === undefined ? NONE : await colors(), about);
 export const isPlain = ({ hue, light }: Shade): boolean => hue === 0 && (light === 0 || light === HUNDRED);
