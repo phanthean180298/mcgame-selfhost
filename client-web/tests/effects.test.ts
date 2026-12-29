@@ -59,6 +59,10 @@ test("the element told by the server picks the picture of a Marksman skill", () 
   const kinds = { "phi vũ": "wind", "viêm bạo": "fire" } as const;
   expect(effectOf(kinds, "Phi Vũ", 5)?.look).toBe("2080130000418");
   expect(effectOf(kinds, "Phi Vũ", 6)?.look).toBe("2080130000420");
-  expect(effectOf(kinds, "Viêm Bạo!", 6)?.bullet).toBe("2080130000438");
+  expect(effectOf(kinds, "Viêm Bạo!", 6)?.bullet).toBe("2080130000436");
   expect(effectOf(kinds, "Phi Vũ")).toBe(EFFECTS.wind);
+});
+test("stones fly before the earth breaks, and the wave is one for each target", () => {
+  expect(effectOf({}, "Đại Địa Chi Nộ", 4)).toEqual({ look: "2080130000425", bullet: "2080130000434" });
+  expect(effectOf({}, "Hải Vương Hống", 5)).toEqual({ look: "2080130000430", bullet: "2080130000437" });
 });
