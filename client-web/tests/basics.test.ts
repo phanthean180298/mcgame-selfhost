@@ -4,7 +4,7 @@ import { anyEnemy, goalsOf, lackFor, mayAim, openingOf, scriptOf } from "../src/
 import { menuOf, talkOf } from "../src/game/talk.ts";
 import { CHANGES, lying, Places, thingsOf } from "../src/game/items.ts";
 import { inOrder, PET_CHANGES, petsOf, skillPlaces } from "../src/game/pets.ts";
-import { needsOf, nextOf, skillsOf, type Family } from "../src/game/skills.ts";
+import { needLines, needsOf, nextOf, skillsOf, type Family } from "../src/game/skills.ts";
 import { cutTo, resize } from "../tools/pack/sharp.ts";
 import { coverSheet } from "../tools/pack/redrawn.ts";
 import { shareOf } from "../tools/pack/small.ts";
@@ -203,12 +203,17 @@ describe("skills", () => {
   const family = (id: number, from: number, level: number, rank = 0): Family => [from, 0, [[id, level, 0, 0, 0, rank, ""], [id + 1, level + 5, 10, 20, 0, rank, ""]]];
   const book = [family(10, 0, 5), family(20, 0, 1), family(30, 0, 99), family(40, 5, 1), family(50, 0, 1, 10)];
   const self = { level: 9, expSkill: 10, money: 0, moneyBind: 20 };
-  test("learned skills stand first, and those out of reach are left out", () => {
+  test("skills stand by the level they ask for, and those out of reach are left out", () => {
     const all = skillsOf(book, [{ id: 11 }], self);
-    expect(all.map(({ family: [, , steps], at }) => [steps[0]![0], at])).toEqual([[10, 1], [20, -1]]);
-    expect(nextOf(all[0]!)).toBeUndefined();
+    expect(all.map(({ family: [, , steps], at }) => [steps[0]![0], at])).toEqual([[20, -1], [10, 1]]);
+    expect(nextOf(all[1]!)).toBeUndefined();
   });
-  test("an artifact skill shows once learned", () => expect(skillsOf(book, [{ id: 40 }], self)[0]!.at).toBe(0));
+  test("an artifact skill shows once learned", () => expect(skillsOf(book, [{ id: 40 }], self).find(({ family }) => family[0] === 5)?.at).toBe(0));
+  test("the tip of the button tells the book for a new skill, and the level before for a known one", () => {
+    const [fresh, known] = skillsOf(book, [{ id: 10 }], self);
+    expect(needLines(fresh!, "Chém", nextOf(fresh!)!, self, { name: "Sách Chém", met: false }).map(({ words, met }) => [words, met])).toEqual([["Sách kỹ năng cần: Sách Chém", false], ["Cấp độ nhân vật cần: 1", true], ["Kinh nghiệm thăng cấp cần: 0", true], ["Tiền thăng cấp cần: 0", true], ["Cấp độ nghề cần: Kiến Tập", true]]);
+    expect(needLines(known!, "Chém", nextOf(known!)!, self)[0]).toEqual({ words: "Kỹ năng cần: Chém cấp 1", met: true });
+  });
   test("locked money pays too, and a missing level is told", () =>
     expect(needsOf(book[0]![2][1]!, self).map(({ name, met }) => [name, met])).toEqual([["Cấp nhân vật", false], ["Kinh nghiệm", true], ["Tiền", true]]));
 });

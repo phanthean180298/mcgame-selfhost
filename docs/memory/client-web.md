@@ -178,6 +178,10 @@ Phan nhắn 16:51: chỉ thay khung, bố cục bên trong giữ nguyên bản g
 - Tìm đường: chi phí phải lưu bằng `Float64Array`. Bản `Float32Array` làm tròn nên tìm lại mãi một ô rồi bỏ cuộc, nhân vật đứng yên. Đã kiểm 85 cặp cổng.
 - Còn lại: ở mép dưới bản đồ, thanh nút trên điện thoại che nhân vật.
 
+- Từ 29/12 (Phan): bảng Kỹ năng theo `SkillManager.as`, 380x358. Bảy tab dọc theo thứ tự `From`, mỗi trang 5 kỹ năng xếp theo cấp cần, 10 ô số cấp (thần khí 3) và nút Học / Nâng / Đầy cấp. Rê chuột vào hình hoặc số hiện công dụng cấp đó, vào nút hiện điều kiện (`needLines`, thiếu thì đỏ). Kéo hình vào thanh nhanh để đặt chiêu (`SKILL_DRAG` trong `ui/quickBar.ts`). Trong trận, bấm hình hoặc số để chọn; luôn dùng cấp cao nhất vì máy chủ chỉ ghi cấp đó. Hình số và nút làm bằng `~/Documents/mcgame-art/khung-goc/lam-kynang.mjs`.
+- Từ 29/12 (Phan): hết trận không còn hộp "Thắng trận". Kinh nghiệm (hiệu số `exp` trong `onUPP`) và tiền (`onAddMoney`, `onMinusMoney`, tiền thưởng của `battlePlayEnd`) ghi vào kênh Chỉ Thị (`expOf`, `coinsOf` trong `game/chat.ts`). Thông báo ngắn là chữ đỏ không khung, tối đa 3 dòng, dòng sau chờ (`ui/hud.ts`, theo `NoticeMsgCanvas.as`).
+- Từ 29/12 (Phan): túi pet của Luyện pet và Chiến Thú Hộ Vệ dùng chung tab màu `colourTabs` (`ui/petPick.ts`). "Bỏ chọn" đứng đầu hộp chọn. Mọi ô pet ở Chiến Thú Hộ Vệ hiện `petTip` khi rê chuột.
+
 ## Trang bị và kỹ năng của pet (25/12)
 
 - `src/game/petCare.ts` giữ luật (ô, cấp, hệ, pet dành riêng, giá mở ô), giống `internal/application/pet`. `src/ui/petGear.ts` và `src/ui/petSkills.ts` vẽ hai tab.
@@ -445,7 +449,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 ## Trạng thái lúc 17:30 ngày 25/12: layout về đúng bản gốc
 
 - Xong và đã lên 5191 (a75f3d8f): màn hình chính theo số đo gốc ở màn hình rộng từ 960 (`netBox`, `questGuide`, `eventBar`, `mapBar`, `sideMenu`, `chatBox`, `quickBar`, `bars`, `portraits`). Màn hình nhỏ giữ layout riêng.
-- Nhân vật, pet, luyện pet, Hộ Vệ: khung đã cùng kích thước với bản gốc, chưa so từng chi tiết bên trong. Kỹ năng còn sai: đang là 760x568, bản gốc `SkillManager.as` là 372x358. Thú cưỡi chưa so được, vì nhân vật thử chưa mở (cần Sơ Cấp). Tiến Hóa thiếu các tab và lưới pet của bản gốc.
+- Nhân vật, pet, luyện pet, Hộ Vệ: khung đã cùng kích thước với bản gốc, chưa so từng chi tiết bên trong. Thú cưỡi chưa so được, vì nhân vật thử chưa mở (cần Sơ Cấp). Tiến Hóa thiếu các tab và lưới pet của bản gốc.
 - Chưa làm: Kính Hỷ (nút đã có, chưa có bảng; `JXHD.as` gọi `getJXHDList` và `getJXHDAward`, máy chủ chỉ có cái đầu), VIP, xem người chơi khác, Tủ đồ, Hồn Khí, Danh hiệu, chữ đỏ "Đang báo danh" dưới nút sự kiện, đổi kênh, bản sửa Auto số 7 (`/mnt/project-files/auto/`).
 - Ma Hồn dở dang, chưa commit: `src/game/petSoul.ts`, `tests/petSoul.test.ts`, `learnSouls` trong `session.ts`, `soulData` trong `data.ts`, `packSouls` trong `tools/pack/petData.ts`. Còn thiếu bảng và hình ngọc.
 

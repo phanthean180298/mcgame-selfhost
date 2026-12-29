@@ -117,8 +117,9 @@ export class TrainPanel {
     this.bag.pets.push({ isFull: pet !== undefined, pets, none, put });
     const press = slot(pet && petItem(pet), () => {
       const list = pets();
-      this.list(make("div", "choices-of train-pick", make("h3", "", head), ...(list.length ? list.map((one) => petLine(one, idOf(one) === (pet && idOf(pet)), () => { put(idOf(one)); this.explain(undefined); this.draw(); })) : [make("p", "soft", none)]),
-        ...(pet && list.length ? [make("div", "row", button("Bỏ ra", "plain", () => { put(0); this.explain(undefined); this.draw(); }))] : [])), press);
+      this.list(make("div", "choices-of train-pick", make("h3", "", head),
+        ...(pet ? [make("div", "row", button("Bỏ chọn", "plain", () => { put(0); this.explain(undefined); this.draw(); }))] : []),
+        ...(list.length ? list.map((one) => petLine(one, idOf(one) === (pet && idOf(pet)), () => { put(idOf(one)); this.explain(undefined); this.draw(); })) : [make("p", "soft", none)])), press);
     });
     if (pet) hint(press, () => petTip(pet));
     else press.ariaLabel = `${head}: trống`;
@@ -138,12 +139,12 @@ export class TrainPanel {
     this.bag.pills.push({ takes, put: (one) => choose(one)() });
     const press = slot(on?.item, () => {
       const list = all.filter(takes);
-      this.list(make("div", "choices-of", make("h3", "", head), ...list.map((one) => {
+      this.list(make("div", "choices-of", make("h3", "", head), ...(on ? [make("div", "row", button("Bỏ chọn", "plain", choose(undefined)))] : []), ...list.map((one) => {
         const goods = make("button", "plate thing", Object.assign(make("img"), { src: one.item.picture, alt: "", width: 32, height: 32 }), `${one.item.name} x${one.thing.count}${one.thing.bound ? " (khóa)" : ""}`);
         goods.type = "button";
         goods.addEventListener("click", choose(one));
         return goods;
-      }), ...(list.length ? [] : [make("p", "soft", none)]), ...(on ? [make("div", "row", button("Bỏ ra", "plain", choose(undefined)))] : [])), press);
+      }), ...(list.length ? [] : [make("p", "soft", none)])), press);
     });
     if (!on) press.ariaLabel = `${head}: trống`;
     return [at(make("span", "head", head), x - 33, HEAD, 100), at(press, x, SLOT)];

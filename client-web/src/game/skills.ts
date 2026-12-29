@@ -1,6 +1,6 @@
 /** The skills a character has and can learn, and what the next level asks for. */
 import type { Dict } from "./battle.ts";
-import { numberOf } from "./hero.ts";
+import { CLASS_RANKS, numberOf } from "./hero.ts";
 
 /** One level of a skill. Every level has its own number. */
 export type Step = readonly [id: number, level: number, exp: number, money: number, contribution: number, rank: number, words: string];
@@ -18,7 +18,7 @@ export const stepOf = ({ family, at }: Known): Step => family[2][Math.max(0, at)
 export const nextOf = ({ family, at }: Known): Step | undefined => family[2][at + 1];
 
 const isReborn = (self: Dict): boolean => Number(self.expRe ?? 0) > 0;
-/** Learned ones first, then by the level they ask for. */
+/** By the level they ask for, learned or not, as in the original. */
 export function skillsOf(book: readonly Family[], learned: readonly { readonly id: number }[], self: Dict): readonly Known[] {
   const ids = new Set(learned.map(({ id }) => id));
   return book.map((family) => ({ family, at: family[2].findLastIndex(([id]) => ids.has(id)) }))
@@ -26,7 +26,7 @@ export function skillsOf(book: readonly Family[], learned: readonly { readonly i
       const [, level, , , , rank] = one.family[2][0]!;
       return has(one) || (SHOWN_EARLY.has(one.family[0]) && level <= numberOf(self, "level") && (rank !== REBORN || isReborn(self)));
     })
-    .sort((one, two) => Number(has(two)) - Number(has(one)) || one.family[2][0]![1] - two.family[2][0]![1]);
+    .sort((one, two) => one.family[2][0]![1] - two.family[2][0]![1]);
 }
 export interface Need { readonly name: string; readonly amount: number; readonly met: boolean }
 /** What a level asks for. The server takes locked money when it covers the whole price, else the free money. */
@@ -39,4 +39,22 @@ export function needsOf([, level, exp, money, contribution, rank]: Step, self: D
     { name: "Cống hiến bang", amount: contribution, met: own("guildContrib") + own("donateContrib") >= contribution },
     rank === REBORN ? { name: "Chuyển sinh", amount: 1, met: isReborn(self) } : { name: "Cấp độ nghề", amount: rank, met: own("cl") >= rank },
   ].filter(({ amount }) => amount > 0);
+}
+export interface NeedLine { readonly words: string; readonly met: boolean }
+const count = new Intl.NumberFormat("vi-VN");
+/** What the original tells above the button that learns or raises. A book is only asked for the first level of the skills that have one. */
+export function needLines(known: Known, name: string, step: Step, self: Dict, book?: { readonly name: string; readonly met: boolean }): readonly NeedLine[] {
+  const [, level, exp, money, contribution, rank] = step;
+  const own = (key: string): number => numberOf(self, key);
+  const [from] = known.family;
+  const first: readonly NeedLine[] = has(known) ? [{ words: `Kỹ năng cần: ${name} cấp ${known.at + 1}`, met: true }] : book ? [{ words: `Sách kỹ năng cần: ${book.name}`, met: book.met }] : [];
+  const paid: readonly NeedLine[] = [
+    { words: `Cấp độ nhân vật cần: ${level}`, met: own("level") >= level },
+    { words: `Kinh nghiệm thăng cấp cần: ${count.format(exp)}`, met: own("expSkill") >= exp },
+    { words: `Tiền thăng cấp cần: ${count.format(money)}`, met: Math.max(own("money"), own("moneyBind")) >= money },
+  ];
+  const rankLine = { words: `Cấp độ nghề cần: ${CLASS_RANKS[rank] ?? rank}`, met: rank === REBORN ? isReborn(self) : own("cl") >= rank };
+  const last: readonly NeedLine[] = contribution > 0 ? [{ words: `Điểm cống hiến cần (cống hiến hoặc quyên góp): ${count.format(contribution)}`, met: own("guildContrib") + own("donateContrib") >= contribution }]
+    : from === From.active || from === From.passive || from === From.training ? [rankLine] : [];
+  return [...first, ...paid, ...last];
 }

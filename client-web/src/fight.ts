@@ -456,11 +456,8 @@ export class Fight implements FightEvents {
     if (this.watching) return this.stop(true);
     const hero = this.all.find(({ about }) => about.kind === "hero" && about.id === this.session.me);
     const fallen = hero !== undefined && arena.lifeOf(hero.about.place) <= 0;
-    const prize = await this.session.endFight();
+    await this.session.endFight();
     this.stop(!fallen);
-    const number = new Intl.NumberFormat("vi-VN");
-    const parts = [prize.exp > 0 && `${number.format(prize.exp)} kinh nghiệm`, prize.money > 0 && `${number.format(prize.money)} tiền`, prize.things > 0 && `${prize.things} vật phẩm`].filter(Boolean);
-    if (prize.won) this.tell(parts.length > 0 ? `Thắng trận. Nhận ${parts.join(", ")}.` : "Thắng trận.");
     if (fallen && !this.standsUp) this.askRevive();
   }
   /** A character that fell can do nothing before it is on its feet again. */

@@ -1,52 +1,65 @@
-/** The skill window: what the character knows, what can still be learned, and the price of the next level. */
+/** The skill window of the original: seven kinds of skills down the side, five to a page. Every row has the levels 1 to 10 and a button that learns or raises; what a level does and what the next one asks for show under the mouse. */
 import "./skillPanel.css";
 import { numberOf } from "../game/hero.ts";
 import { lying, Places } from "../game/items.ts";
-import { From, has, needsOf, nextOf, skillsOf, stepOf, type Known, type Step } from "../game/skills.ts";
+import { From, has, needLines, needsOf, nextOf, skillsOf, stepOf, type Known, type Need, type NeedLine, type Step } from "../game/skills.ts";
 import type { Session } from "../game/session.ts";
-import { itemRow, number, part, skillBook, skillRow } from "./data.ts";
-import { bringUp } from "./layers.ts";
+import { askBox } from "./ask.ts";
+import { itemRow, number, skillBook, skillRow } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { choose, type FightChoice } from "./forFight.ts";
-import { button, panel, tabs } from "./frame.ts";
+import { slot } from "./frame.ts";
 import { hint } from "./hover.ts";
+import { at, dropWindow, originalWindow, pager, showWindow } from "./original.ts";
+import { SKILL_DRAG } from "./quickBar.ts";
 import { skillTip } from "./tips.ts";
 
-const TABS: readonly (readonly [name: string, from: readonly number[], empty: string])[] = [
-  ["Chủ động", [From.active], "Chưa có chiêu nào."], ["Bị động", [From.passive], "Chưa có kỹ năng bị động nào."], ["Luyện", [From.training], "Kỹ năng luyện mở từ cấp 45."],
-  ["Bang hội", [From.guild], "Chưa có kỹ năng bang hội nào."], ["Khác", [From.marriage, From.artifact, From.life], "Chưa học kỹ năng hôn nhân, thần khí hay kỹ năng sống nào."],
-];
-const codeOf = ({ family }: Known): number => family[2][0]![0];
+/** In the order of `From`. */
+const TABS = ["Chủ động", "Bị động", "Hôn nhân", "Luyện", "Bang hội", "T khí", "KN sống"];
+const SIZE = { width: 380, height: 358 };
+const [ON_PAGE, ROW, LEVELS, WEAPON_LEVELS] = [5, 48, 10, 3];
+/** Skills one can use in a fight have this kind. */
+const USABLE = 1;
+/** Where the row keeps its levels, and how wide one is in the picture. */
+const [FIRST_LEVEL, LEVEL_WIDE, LAST_WIDE] = [100, 16, 36];
+interface Offer { readonly known: Known; readonly name: string; readonly next: Step | undefined; readonly ready: boolean; readonly book: number | undefined; readonly lines: readonly NeedLine[] }
 
 export class SkillPanel {
   private box: HTMLElement | undefined;
-  private readonly lists = TABS.map(() => make("div", "skill-list"));
-  private readonly about = make("div", "skill-about");
-  private chosen = 0;
-  private tab = 0;
+  private readonly list = make("div", "well skill-list");
+  private readonly heads = make("div", "tabs side");
+  private readonly points = make("output", "field");
+  private readonly pages = pager((step) => { this.page += step; this.draw(); });
+  private tab: number = From.active;
+  private page = 0;
   private busy = false;
   private choice: FightChoice<number> | undefined;
   private turn = 0;
   private readonly draw = (): void => void this.redraw().catch((error: unknown) => this.tell(wordsOf(error)));
 
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {}
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
+    this.heads.role = "tablist";
+    this.heads.append(...TABS.map((name, index) => {
+      const head = make("button", "", name);
+      Object.assign(head, { type: "button", role: "tab" });
+      head.addEventListener("click", () => this.show(index));
+      return head;
+    }));
+  }
 
   toggle(): void {
     if (this.box) return this.close();
-    this.tab = 0;
-    const heads = tabs(TABS.map(([name], index) => ({ name, body: this.lists[index]!, shown: () => { this.tab = index; this.chosen = 0; this.draw(); } })));
-    this.box = panel("Kỹ năng", () => this.close(), make("div", "skill-body", make("div", "skill-side", heads), this.about));
-    this.box.classList.add("skills-window", "window");
+    this.box = originalWindow("Kỹ năng", SIZE, () => this.close(), at(this.heads, 8, 42), at(this.list, 38, 36, 334, 286), at(this.pages.view, 160, 290), at(make("i", "skill-points"), 44, 328, 15, 15), at(this.points, 62, 326, 112, 19));
+    this.box.classList.add("skills-window");
     this.box.classList.toggle("in-fight", this.choice !== undefined);
-    this.ui.append(this.box);
+    showWindow(this.ui, this.box);
     for (const changed of this.sources()) changed.add(this.draw);
-    this.draw();
-    bringUp(this.box);
+    this.show(From.active);
   }
   close(): void {
     this.turn += 1;
     for (const changed of this.sources()) changed.delete(this.draw);
-    this.box?.remove();
+    dropWindow(this.box);
     this.box = undefined;
     const { choice } = this;
     this.choice = undefined;
@@ -67,68 +80,81 @@ export class SkillPanel {
   private sources(): readonly Set<() => void>[] {
     return [this.session.skillsChanged, this.session.selfChanged, this.session.thingsChanged];
   }
+  private show(tab: number): void {
+    [this.tab, this.page] = [tab, 0];
+    [...this.heads.children].forEach((head, index) => { head.ariaSelected = String(index === tab); });
+    this.draw();
+  }
 
   private async redraw(): Promise<void> {
     const turn = ++this.turn;
     const { self, learned } = this.session;
-    const [, from, empty] = TABS[this.tab]!;
-    const all = skillsOf(await skillBook(numberOf(self, "classId")), learned, self).filter(({ family }) => from.includes(family[0]));
-    const one = all.find((known) => codeOf(known) === this.chosen) ?? all[0];
-    const lines = await Promise.all(all.map((known) => this.line(known, known === one)));
-    const about = one ? await this.explain(one) : [];
+    const all = skillsOf(await skillBook(numberOf(self, "classId")), learned, self).filter(({ family }) => family[0] === this.tab);
+    const pages = Math.max(1, Math.ceil(all.length / ON_PAGE));
+    this.page = Math.min(Math.max(this.page, 0), pages - 1);
+    const rows = await Promise.all(all.slice(this.page * ON_PAGE, (this.page + 1) * ON_PAGE).map((known, index) => this.row(known, index)));
     if (turn !== this.turn) return;
-    this.chosen = one ? codeOf(one) : 0;
-    const list = this.lists[this.tab]!;
-    const focused = list.contains(document.activeElement);
-    list.replaceChildren(...(lines.length > 0 ? lines : [make("p", "soft", empty)]));
-    if (focused) list.querySelector<HTMLElement>('[aria-current="true"]')?.focus();
-    this.about.replaceChildren(...about);
+    this.list.replaceChildren(...rows);
+    this.pages.show(this.page, pages);
+    this.points.textContent = number.format(numberOf(self, "expSkill"));
   }
-  private async line(known: Known, current: boolean): Promise<HTMLElement> {
-    const [id, level] = stepOf(known);
-    const [name, icon] = (await skillRow(id)) ?? [`Kỹ năng ${id}`, ""];
-    const words = has(known) ? `Cấp ${known.at + 1} / ${known.family[2].length}` : `Chưa học · cần cấp ${level}`;
-    const line = make("button", has(known) ? "skill-line" : "skill-line unknown", this.icon(icon, 40), make("span", "", make("b", "", name), make("small", "", words)));
-    line.type = "button";
-    line.ariaCurrent = String(current);
-    if (this.choice?.why(id)) line.classList.add("unknown");
-    line.addEventListener("click", () => { if (this.choice) return choose(this.choice, id, this.tell); this.chosen = codeOf(known); this.draw(); });
-    return hint(line, () => skillTip(id));
+  private async row(known: Known, index: number): Promise<HTMLElement> {
+    const [id] = stepOf(known);
+    const [name, icon, kind] = (await skillRow(id)) ?? [`Kỹ năng ${id}`, "", 0];
+    const press = (): void => { if (this.choice) choose(this.choice, id, this.tell); };
+    const picture = hint(slot({ name, picture: icon ? `/art/icons/${icon}` : "", quality: "common", count: 1 }, press), () => skillTip(id));
+    if (has(known) && kind === USABLE) this.carries(picture, id);
+    const row = at(make("div", has(known) ? "skill-row" : "skill-row unknown", at(picture, 6, 4), at(make("span", "skill-name", name), 44, 3, 55, 36), ...this.levels(known, press)), 7, 9 + index * ROW, 320, 42);
+    if (this.choice?.why(id)) row.classList.add("lacking");
+    if (this.tab !== From.marriage) row.append(at(this.learn(await this.offer(known, name)), 283, 8, 32, 26));
+    return row;
   }
-  private icon(path: string, size: number): HTMLElement {
-    return path ? Object.assign(make("img"), { src: `/art/icons/${path}`, alt: "", width: size, height: size }) : make("i", "no-icon");
+  /** A skill is pulled onto the bar for quick use, as in the original. */
+  private carries(picture: HTMLElement, id: number): void {
+    picture.draggable = true;
+    picture.addEventListener("dragstart", ({ dataTransfer }) => dataTransfer?.setData(SKILL_DRAG, String(id)));
+  }
+  /** The server knows only the highest level that was learned, so a press on a lower one uses that too. */
+  private levels({ family, at: own }: Known, press: () => void): readonly HTMLElement[] {
+    return Array.from({ length: family[0] === From.artifact ? WEAPON_LEVELS : LEVELS }, (_, index) => {
+      const level = make("button", "skill-level");
+      const step = family[2][index];
+      Object.assign(level, { type: "button", ariaLabel: `Cấp ${index + 1}`, ariaDisabled: String(index > own) });
+      level.style.backgroundPositionX = `${-index * LEVEL_WIDE}px`;
+      level.addEventListener("click", () => { if (index <= own) press(); });
+      if (step) hint(level, () => skillTip(step[0]));
+      return at(level, FIRST_LEVEL + index * LEVEL_WIDE, 8, index === LEVELS - 1 ? LAST_WIDE : LEVEL_WIDE, 27);
+    });
   }
 
-  private async explain(known: Known): Promise<readonly HTMLElement[]> {
-    const step = stepOf(known);
-    const [name, icon, , , mana] = (await skillRow(step[0])) ?? [`Kỹ năng ${step[0]}`, "", 0, 0, 0];
-    /** Below 1 it is a share of all mana. */
-    const cost = mana >= 1 ? `Cần ${number.format(mana)} MP` : mana > 0 ? `Cần ${Math.round(mana * 100)}% MP` : "";
-    const facts = [has(known) ? `Cấp ${known.at + 1}` : "Chưa học", ...(cost ? [cost] : [])].join(" · ");
-    const next = nextOf(known);
-    return [make("div", "skill-who", this.icon(icon, 52), make("div", "", make("h3", "", name), make("p", "", facts))), make("p", "well", step[6] || "Chưa có mô tả."),
-      ...(this.choice ? [] : next ? [await this.price(known, next)] : [make("p", "soft", "Đã đạt cấp cao nhất.")])];
-  }
-  private async price(known: Known, next: Step): Promise<HTMLElement> {
+  private async offer(known: Known, name: string): Promise<Offer> {
     const { self, things } = this.session;
-    const [from, book] = known.family;
-    const needs = needsOf(next, self);
-    const lines = needs.map(({ name, amount, met }) => this.need(name, number.format(amount), met));
+    const [from, template] = known.family;
+    const next = nextOf(known);
+    if (!next) return { known, name, next, ready: false, book: undefined, lines: [] };
+    const needs: readonly Need[] = needsOf(next, self);
     const byBook = !has(known) && (from === From.active || from === From.passive);
-    const owned = byBook ? [...lying(things, Places.bag).values()].find(({ equipment, template }) => !equipment && template === book) : undefined;
-    if (byBook) lines.push(this.need("Sách", book ? (await itemRow(false, book))?.[0] ?? "Sách kỹ năng" : "Chưa có trong game", owned !== undefined));
-    const ready = needs.every(({ met }) => met) && (!byBook || owned !== undefined);
-    const press = button(has(known) ? "Nâng cấp" : "Học", "main", () => {
-      this.busy = true;
-      press.disabled = true;
-      const asked = owned ? this.session.use(owned.id, 1, false) : this.session.learnSkill(next[0], from, has(known));
-      asked.catch((error: unknown) => this.tell(wordsOf(error))).finally(() => { this.busy = false; this.draw(); });
-    });
-    press.disabled = !ready || this.busy;
-    const title = has(known) ? `Lên cấp ${known.at + 2}` : "Để học";
-    return part(title, ...(has(known) && next[6] ? [make("p", "soft", next[6])] : []), ...lines, make("div", "row", press));
+    const owned = byBook ? [...lying(things, Places.bag).values()].find((one) => !one.equipment && one.template === template) : undefined;
+    const title = byBook ? (template ? (await itemRow(false, template))?.[0] ?? name : `${name} (chưa có trong game)`) : undefined;
+    return { known, name, next, ready: needs.every(({ met }) => met) && (!byBook || owned !== undefined), book: owned?.id, lines: needLines(known, name, next, self, title === undefined ? undefined : { name: title, met: owned !== undefined }) };
   }
-  private need(name: string, words: string, met: boolean): HTMLElement {
-    return make("p", met ? "need" : "need lacking", make("span", "", name), make("b", "", `${words}${met ? "" : " (chưa đủ)"}`));
+  private learn({ known, name, next, ready, book, lines }: Offer): HTMLElement {
+    const isNew = !has(known);
+    const press = make("button", "skill-learn", !next ? "Đầy cấp" : isNew ? "Học" : "Nâng");
+    press.type = "button";
+    press.disabled = !next || !ready || this.busy || this.choice !== undefined;
+    press.addEventListener("click", () => {
+      if (!next) return;
+      askBox(this.ui, "Kỹ năng", isNew ? `Bạn xác nhận học: ${name}?` : `Bạn xác nhận thăng cấp: ${name}?`, "Đồng ý", () => this.pay(known, next, book));
+    });
+    /** A button that is off hears no mouse, so the tip belongs to what holds it. */
+    return hint(make("div", "skill-deed", press), () => (next ? make("div", "skill-needs", ...lines.map(({ words, met }) => make("p", met ? "" : "lacking", words))) : "Đã max cấp"));
+  }
+  private pay(known: Known, next: Step, book: number | undefined): void {
+    if (this.busy) return;
+    this.busy = true;
+    this.draw();
+    const asked = book === undefined ? this.session.learnSkill(next[0], known.family[0], has(known)) : this.session.use(book, 1, false);
+    asked.catch((error: unknown) => this.tell(wordsOf(error))).finally(() => { this.busy = false; this.draw(); });
   }
 }

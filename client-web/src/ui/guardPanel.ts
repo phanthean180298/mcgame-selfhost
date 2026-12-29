@@ -9,16 +9,17 @@ import type { Session } from "../game/session.ts";
 import { attempt } from "./ask.ts";
 import { guardData, number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
-import { button, slot, tabs } from "./frame.ts";
+import { button, slot } from "./frame.ts";
+import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, pager, showWindow, tipOf } from "./original.ts";
-import { petItem, petLine } from "./petPick.ts";
+import { colourTabs, ofColour, petItem, petLine, type Colour } from "./petPick.ts";
+import { petTip } from "./tips.ts";
 
 const [WIDE, INNER] = [{ width: 640, height: 520 }, { width: 530, height: 330 }];
 /** On an upright phone the pets and the numbers stand below the board. */
 const TALL = { width: 438, height: 786 };
 /** Where the ring of every beast stands on the board. */
 const RINGS = [[180, 220], [180, 64], [333, 220], [180, 367], [28, 220]] as const;
-const COLOURS = [["Tất cả", undefined, 48], ["Cam", 4, 34], ["Tím", 3, 32], ["Lam", 2, 34], ["Lục", 1, 32], ["Trắng", 0, 40]] as const;
 const ON_PAGE = 15;
 const HOLY_PICTURE = 1;
 const picture = (path: string | undefined): HTMLImageElement => Object.assign(make("img"), { src: `/art/icons/${path}`, alt: "" });
@@ -29,7 +30,7 @@ export class GuardPanel {
   private guard: Guard | undefined;
   private data: GuardData | undefined;
   private beast = 1;
-  private colour: number | undefined;
+  private colour: Colour;
   private page = 0;
   private isBusy = false;
   private readonly pages = pager((step) => { this.page += step; this.draw(); });
@@ -83,11 +84,11 @@ export class GuardPanel {
     const pet = this.session.pets.get(now.pets.get(place) ?? 0);
     const press = slot(pet && petItem(pet), () => {
       const list = guard.guardsFor(place, now, this.all);
-      this.explain(name, make("div", "choices-of train-pick", make("h3", "", title), ...list.map((one) => petLine(one, false, () => this.put(name, idOf(one), place))),
-        ...(list.length || pet ? [] : [make("p", "soft", "Bạn chưa có thần thú nào mang theo từ cấp 50 trở lên còn trống.")]),
-        ...(pet ? [make("div", "row", button("Gỡ ra", "plain", () => this.act(name, guard.removeGuard(this.session, place), "Chưa gỡ được pet này.")))] : [])), press);
+      this.explain(name, make("div", "choices-of train-pick", make("h3", "", title),
+        ...(pet ? [make("div", "row", button("Bỏ chọn", "plain", () => this.act(name, guard.removeGuard(this.session, place), "Chưa gỡ được pet này.")))] : []), ...list.map((one) => petLine(one, false, () => this.put(name, idOf(one), place))),
+        ...(list.length || pet ? [] : [make("p", "soft", "Bạn chưa có thần thú nào mang theo từ cấp 50 trở lên còn trống.")])), press);
     });
-    if (!pet) press.ariaLabel = `${title}: trống`;
+    if (pet) hint(press, () => petTip(pet)); else press.ariaLabel = `${title}: trống`;
     return at(press, x, y);
   }
   private guide(name: Open, words: string): HTMLElement {
@@ -132,16 +133,10 @@ export class GuardPanel {
   }
   /** The pets that still may stand somewhere. A press puts one on the first free beast. */
   private bag(now: Guard, x: number, y: number): readonly HTMLElement[] {
-    const list = guard.guardsFor(HOLY, now, this.all).filter((pet) => this.colour === undefined || rankOf(pet) === this.colour);
+    const list = ofColour(guard.guardsFor(HOLY, now, this.all), this.colour);
     const pages = Math.max(1, Math.ceil(list.length / ON_PAGE));
     this.page = Math.min(Math.max(this.page, 0), pages - 1);
-    const heads = tabs(COLOURS.map(([name]) => ({ name, body: make("div") }))).firstElementChild as HTMLElement;
-    [...heads.children].forEach((head, index) => {
-      const [, colour, width] = COLOURS[index]!;
-      (head as HTMLElement).style.width = `${width * 0.94}px`;
-      head.ariaSelected = String(colour === this.colour);
-      head.addEventListener("click", () => { this.colour = colour; this.page = 0; this.draw(); });
-    });
+    const heads = colourTabs(() => this.colour, (colour) => { this.colour = colour; this.page = 0; this.draw(); }, 0.94);
     const places = Array.from({ length: ON_PAGE }, (_, index) => {
       const pet = list[this.page * ON_PAGE + index];
       const press = slot(pet && petItem(pet), () => {
@@ -149,6 +144,7 @@ export class GuardPanel {
         if (pet && free >= 0) this.put("board", idOf(pet), free); else if (pet) this.tell("Năm vị trí đã có pet. Hãy bấm vào một vị trí để đổi.");
       });
       press.disabled = !pet;
+      if (pet) hint(press, () => petTip(pet));
       return press;
     });
     this.pages.show(this.page, pages);

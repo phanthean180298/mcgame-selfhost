@@ -26,8 +26,8 @@ export interface Cell { readonly item: Item; readonly press: () => void; readonl
 export type Later = () => Promise<Cell>;
 export interface FoldBag { readonly view: HTMLElement; draw(name: string, above: readonly Later[], below: readonly Later[]): void }
 
-/** The bag itself, with pages above and a long box below. */
-export function foldBag(left: number, height: number, openShop: () => void, renew: () => void): FoldBag {
+/** The bag itself, with pages above and a long box below. `kinds` are tabs in place of the name above; a press on one shows the first page. */
+export function foldBag(left: number, height: number, openShop: () => void, renew: () => void, kinds?: (first: () => void) => HTMLElement): FoldBag {
   let page = 0;
   let turn = 0;
   let [first, second]: readonly (readonly Later[])[] = [[], []];
@@ -43,7 +43,7 @@ export function foldBag(left: number, height: number, openShop: () => void, rene
   const [upper, lower] = [make("div", "side-slots"), make("div", "side-slots scroll")];
   const turner = pager((step) => { page += step; fill(); });
   const view = at(make("div", "side-bag",
-    at(row(name), 5, 4), at(row(head("Làm mới", renew)), 175, 4), at(make("div", "area", at(upper, 8, 8), at(turner.view, 45, 121)), 0, 21, 240, 146),
+    kinds ? at(kinds(() => { page = 0; renew(); }), 3, 4) : at(row(name), 5, 4), at(row(head("Làm mới", renew)), kinds ? 195 : 175, 4), at(make("div", "area", at(upper, 8, 8), at(turner.view, 45, 121)), 0, 21, 240, 146),
     at(row(goods, head("Cửa hàng", openShop)), 5, 170), at(row(head("Làm mới", renew)), 175, 170), at(make("div", "area", at(lower, 8, 8, 226, height - 203)), 0, 187, 240, height - 187)), left, 33, 240, height);
 
   const slots = async (cells: readonly Later[]): Promise<readonly HTMLElement[]> => {

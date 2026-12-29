@@ -33,6 +33,12 @@ export function gotOf(value: Value | undefined): Line | undefined {
   const { n, q, c } = dict(value);
   return n ? { room: "personal", who: "", words: "Nhận: ", thing: { name: plain(n), color: Number(c ?? 0), count: Math.max(1, Number(q) || 1) } } : undefined;
 }
+const COINS: Readonly<Record<string, string>> = { money: "Bạc", gold: "Vàng", moneyBind: "Ngân phiếu", goldBind: "Kim phiếu" };
+const amount = new Intl.NumberFormat("vi-VN");
+const personal = (words: string): Line => ({ room: "personal", who: "", words });
+/** Money and experience that come or go are only told in the chat, with the words of the original. */
+export const coinsOf = (key: string, change: number): Line | undefined => (COINS[key] && change ? personal(`${change > 0 ? "Nhận" : "Mất"}: ${amount.format(Math.abs(change))} ${COINS[key]}`) : undefined);
+export const expOf = (change: number): Line | undefined => (change ? personal(`${change > 0 ? "Nhận" : "Mất"} ${amount.format(Math.abs(change))} điểm kinh nghiệm`) : undefined);
 /** All words of a line, for places that show no colours. */
 export const wordsIn = ({ words, thing }: Line): string => (thing ? `${words}${thing.name}${thing.count > 1 ? ` x${thing.count}` : ""}` : words);
 export const keep = (all: readonly Line[], line: Line): readonly Line[] => (line.words ? [...all, line].slice(-KEPT) : all);

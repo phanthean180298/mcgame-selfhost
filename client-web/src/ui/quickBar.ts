@@ -17,6 +17,8 @@ import { sample } from "./bench.ts";
 
 /** Skills one can use in a fight have this kind. */
 const USABLE = 1;
+/** What a skill pulled out of the skill window carries. */
+export const SKILL_DRAG = "application/x-skill";
 const LONG_PRESS = 500;
 /** The setting of the original that keeps the bar as it is. */
 const LOCK = "ubl";
@@ -108,6 +110,13 @@ export class QuickBar {
     if (item?.tip) { const { tip } = item; hint(element, async () => { const told = await tip(); if (told instanceof HTMLElement) told.append(make("p", "fact soft", "Bấm chuột phải để đổi")); return told; }); }
     if (!item) element.title = "Bấm để đặt chiêu hoặc vật phẩm";
     element.classList.toggle("none", item?.count === 0);
+    element.addEventListener("dragover", (event) => { if (event.dataTransfer?.types.includes(SKILL_DRAG)) event.preventDefault(); });
+    element.addEventListener("drop", (event) => {
+      const id = Number(event.dataTransfer?.getData(SKILL_DRAG));
+      if (!id) return;
+      event.preventDefault();
+      if (this.locked) this.tell("Thanh dùng nhanh đang khóa. Bấm nút ổ khóa để mở."); else this.save(this.row * ROW + index + 1, { kind: "skill", id });
+    });
     element.addEventListener("contextmenu", (event) => { event.preventDefault(); if (!wasLong) this.pick(index); });
     element.addEventListener("pointerdown", ({ pointerType }) => { wasLong = false; if (pointerType !== "mouse") held = window.setTimeout(long, LONG_PRESS); });
     for (const end of ["pointerup", "pointerleave", "pointercancel"]) element.addEventListener(end, () => clearTimeout(held));
@@ -131,6 +140,7 @@ export class QuickBar {
     await attempt(this.session, this.tell, this.session.use(thing.id, 1, false), "Chưa dùng được vật phẩm này.");
   }
 
+  private save(place: number, quick: Quick | undefined): void { void attempt(this.session, this.tell, this.session.setQuick(place, quick), "Chưa lưu được."); }
   private get locked(): boolean { return this.session.settings[LOCK] === true; }
   /** What may lie in a place: learned skills, and things that can be used. */
   private pick(index: number): void {
@@ -140,7 +150,7 @@ export class QuickBar {
     const [skills, things] = [make("div", "slots well"), make("div", "slots well")];
     const put = (quick: Quick | undefined): void => {
       this.closePicker();
-      void attempt(this.session, this.tell, this.session.setQuick(place, quick), "Chưa lưu được.");
+      this.save(place, quick);
     };
     const box = panel(`Ô nhanh ${(index + 1) % ROW}`, () => this.closePicker(), tabs([{ name: "Kỹ năng", body: skills }, { name: "Vật phẩm", body: things }]),
       ...(this.shown[index] ? [make("div", "row", button("Bỏ trống", "plain", () => put(undefined)))] : []));

@@ -18,7 +18,7 @@ import { decorationsOf, gearChange, gearOf, type Gear, type GearChange, type Sho
 import { AURA_CHANGES, type Auras } from "./auras.ts";
 import { FIGHTS_WHILE_STILL, FINDINGS } from "./special.ts";
 import { reportOf, type Report } from "./starMap.ts";
-import { faceIn, gotOf, keep, NOTES, ROOMS, saidOf, whisperIn, whisperOf, wordsIn, type Line as Said, type OpenRoom } from "./chat.ts";
+import { coinsOf, expOf, faceIn, gotOf, keep, NOTES, ROOMS, saidOf, whisperIn, whisperOf, wordsIn, type Line as Said, type OpenRoom } from "./chat.ts";
 import { isOn } from "./options.ts";
 import { settingsFor, type Quick } from "./quick.ts";
 import { idOf, isFighting, PET_CHANGES, petsOf, type Pets } from "./pets.ts";
@@ -33,7 +33,6 @@ import { dict, listOf, openingOf, scriptOf, type Dict, type Opening, type Order,
 const VERSION_PROOF = "d1689447018802dbd2879d29e888eae2";
 const STAY_AWAKE = 20_000;
 const PET_PLACES = 15;
-const OUR_SIDE = 0;
 /** News for everybody, such as an event that starts. */
 const NEWS = "onSystemMidMsg";
 /** Quest and pet page are 8 and 9 of kind 1, as in the original. All pages of the bag itself are of kind 3. */
@@ -108,8 +107,6 @@ export interface TalkEvents {
 }
 export interface FightEvents { start(opening: Opening): void; watch(opening: Opening): void; watched(): void; script(script: Script): void }
 export interface Learned { readonly id: number; readonly level: number }
-/** What one fight brought. */
-export interface Prize { readonly won: boolean; readonly exp: number; readonly money: number; readonly things: number }
 interface Line { readonly id: number; readonly clients: number; readonly max: number; readonly status: number; readonly auction: boolean; readonly guild: boolean }
 
 const someone = (value: Value, id: string): Someone => {
@@ -331,6 +328,8 @@ export class Session {
       for (const draw of this.petsChanged) draw();
     });
     line.on("onUPP", (value) => {
+      const [before, after] = [Number(this.self.exp), Number(dict(value).exp ?? Number.NaN)];
+      if (before >= 0 && after >= 0) this.note(expOf(after - before));
       /** After a change of clothes the numbers come one level deeper. */
       this.learnSelf({ ...dict(value), ...dict(dict(value).property) });
       const { level, expRe } = dict(value);
@@ -345,8 +344,8 @@ export class Session {
       const { defaultMoney, defaultGold } = dict(value);
       if (defaultMoney !== undefined) this.pay = { silver: Number(defaultMoney) === 2 ? "money" : "moneyBind", gold: Number(defaultGold) === 2 ? "gold" : "goldBind" };
     });
-    line.on("onAddMoney", (id, key, _, now) => { if (String(id) === this.me) this.learnSelf({ [String(key)]: now! }); });
-    line.on("onMinusMoney", (id, key, _, now) => { if (String(id) === this.me) this.learnSelf({ [String(key)]: now! }); });
+    line.on("onAddMoney", (id, key, change, now) => { if (String(id) !== this.me) return; this.learnSelf({ [String(key)]: now! }); this.note(coinsOf(String(key), Number(change))); });
+    line.on("onMinusMoney", (id, key, change, now) => { if (String(id) !== this.me) return; this.learnSelf({ [String(key)]: now! }); this.note(coinsOf(String(key), -Math.abs(Number(change)))); });
     line.on("onMinusMoneyNew", (id, all) => { if (String(id) === this.me) this.learnSelf(Object.fromEntries(listOf(all).map(dict).map(({ moneyType, currentNum }) => [String(moneyType), currentNum!]))); });
     line.on("onSetRes", (value) => { const { id, res } = dict(value); events.dress(String(id), String(res)); });
     line.on("onCharLeaveScene", (id) => events.leave(String(id)));
@@ -391,6 +390,7 @@ export class Session {
     this.loadQuests().catch((error: unknown) => console.warn("The quests could not be read.", error));
   }
 
+  private note(line: Said | undefined): void { if (line) this.hear(line); }
   private hear(line: Said): void {
     this.said = keep(this.said, line);
     for (const draw of this.chatChanged) draw();
@@ -678,12 +678,13 @@ export class Session {
   lookForMonsters(x: number, y: number): void { this.line.send("cbom", x, y); }
   clickBoss(id: string): Promise<Value> { return this.line.ask("clickBoss", Number(id.replace("boss", ""))); }
   order(orders: readonly Order[]): Promise<Value> { return this.line.ask("battleUpdateCmd", orders as unknown as Value); }
-  async endFight(): Promise<Prize> {
+  async endFight(): Promise<void> {
     const answer = dict(await this.line.ask("battlePlayEnd"));
     const palace = reportOf(answer.s);
-    if (palace) { const won = Number(answer.r) === 1; this.onPalaceFight(palace, won); return { won, exp: 0, money: 0, things: 0 }; }
+    if (palace) { const won = Number(answer.r) === 1; this.onPalaceFight(palace, won); return; }
     const rewards = dict(answer.rewards);
-    return { won: Number(rewards.winner) === OUR_SIDE, exp: Number(rewards.exp ?? 0), money: Number(rewards.money ?? 0), things: listOf(rewards.items).length + listOf(rewards.pets).length };
+    /** The server adds this money without a word of its own; the experience and the things are told by their own calls. */
+    this.note(coinsOf("moneyBind", Number(rewards.money ?? 0)));
   }
   revive(): Promise<void> { return this.act("reliveUseItem"); }
   /** Fallen until it gets up with a Hình Nhân or at the safe place. */

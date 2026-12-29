@@ -4,13 +4,33 @@ import { looksOf, nameOf, type Pet } from "../game/pets.ts";
 import { growthOf, isLocked, rankOf } from "../game/petTraining.ts";
 import { portraitOf } from "../world/look.ts";
 import { make } from "./dom.ts";
+import { petLink } from "./nameInChat.ts";
 import type { Item, Quality } from "./frame.ts";
 
 const QUALITIES: readonly Quality[] = ["common", "green", "blue", "purple", "orange"];
+/** The colours of the bag of pets, as the original sorts them: the name, the rank, and how wide the tab is. */
+const COLOURS = [["Tất cả", undefined, 48], ["Cam", 4, 34], ["Tím", 3, 32], ["Lam", 2, 34], ["Lục", 1, 32], ["Trắng", 0, 40]] as const;
+export type Colour = number | undefined;
+export const ofColour = (pets: readonly Pet[], colour: Colour): readonly Pet[] => (colour === undefined ? pets : pets.filter((pet) => rankOf(pet) === colour));
+/** The row of tabs with the colours. `scale` is the part of the usual width there is room for. */
+export function colourTabs(chosen: () => Colour, choose: (colour: Colour) => void, scale: number): HTMLElement {
+  const row = make("div", "tabs colours", ...COLOURS.map(([name, colour, width]) => {
+    const head = make("button", "word", name);
+    Object.assign(head, { type: "button", role: "tab", ariaSelected: String(colour === chosen()) });
+    head.style.width = `${width * scale}px`;
+    head.addEventListener("click", () => {
+      choose(colour);
+      [...row.children].forEach((one) => { one.ariaSelected = String(one === head); });
+    });
+    return head;
+  }));
+  row.role = "tablist";
+  return row;
+}
 const hundredths = (value: number): string => String(Math.round(value * 100) / 100);
 
 /** A pet as it lies in a place. */
-export const petItem = (pet: Pet): Item => ({ name: nameOf(pet), picture: portraitOf(String(looksOf(pet).iconCode ?? "")) ?? "", quality: QUALITIES[rankOf(pet)]!, count: 1 });
+export const petItem = (pet: Pet): Item => ({ name: nameOf(pet), picture: portraitOf(String(looksOf(pet).iconCode ?? "")) ?? "", quality: QUALITIES[rankOf(pet)]!, count: 1, link: petLink(pet) });
 /** A line of a list: the name in the colour of the pet, its level and its growth. */
 export function petLine(pet: Pet, on: boolean, press: () => void): HTMLElement {
   const one = make("button", "pet-line", make("b", "", nameOf(pet)), make("small", "", `Cấp ${numberOf(pet, "level")} · ${hundredths(growthOf(pet))}${isLocked(pet) ? " · khóa" : ""}`));

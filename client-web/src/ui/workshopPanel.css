@@ -81,4 +81,6 @@
 .work-handle::after { content: ""; position: absolute; inset: 0 -4px 0 -8px; }
 .work-handle:hover { filter: brightness(1.2); }
 .original.original .side-bag .tabs button { width: auto; min-width: 40px; height: 16px; padding: 0 5px; font-size: 10px; }
+.original.original .side-bag .colours { gap: 1px; }
+.original.original .side-bag .colours button { min-width: 0; padding: 0; }
 .side-slots { display: grid; grid-template-columns: repeat(6, 34px); gap: 3px 4px; align-content: start; }
