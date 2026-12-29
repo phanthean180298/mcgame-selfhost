@@ -6,7 +6,7 @@
 // A scroll is refused and kept. What characters had learned before stays stored and unused.
 //
 // The panel says the star of a made treasure is random. starWeights is the weight that every row
-// of the groups "16-<level>-<group>" has in data.tbl_plan (0.6, 0.3 and 0.1 by star); the treasure
+// of the groups "16-<level>-<group>" has in data.data_tbl_plan (0.6, 0.3 and 0.1 by star); the treasure
 // itself is an even draw within the recipe's group.
 package mysterytreasure
 

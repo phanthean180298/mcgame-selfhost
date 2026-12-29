@@ -17,7 +17,7 @@
 // item-instance id; we consume that instance via ItemBagProvider (bound to *item.Service).
 //
 // Output: a recipe's result spec st = "16-<level>-<group>" names a group; skill.go draws from it.
-// The group is the kind of the treasure, except that data.tbl_plan keeps jewellery (kind 3) in
+// The group is the kind of the treasure, except that data.data_tbl_plan keeps jewellery (kind 3) in
 // group 4 and books (kind 4) in group 3, on every level.
 package mysterytreasure
 
