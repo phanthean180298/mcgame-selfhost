@@ -121,10 +121,14 @@ func TestBagContents_PetsKeepTheirExactQualityAndGearItsColour(t *testing.T) {
 		}
 	}
 	result, pets := openSeeded(t, manager, 4599, true)
-	if len(pets.templateIDs) != 12 || pets.templateIDs[0] != 1672 || pets.awardQuality != 1.5 || len(result.GrantedItems) != 1 {
+	if len(pets.templateIDs) != 12 || pets.templateIDs[0] != 1672 || pets.awardQuality != 1.5 || len(result.GrantedItems) != 0 {
 		t.Errorf("large pet bag: %v of %v beside %v", pets.templateIDs, pets.awardQuality, result.GrantedItems)
 	}
 	for bag, rows := range bags {
+		isPet := func(r *models.ItemAwardTemplate) bool { return int(r.Type) == petTableType }
+		if !rows[0].IsChoice() && slices.ContainsFunc(rows, isPet) && slices.ContainsFunc(rows, func(r *models.ItemAwardTemplate) bool { return !isPet(r) }) {
+			t.Errorf("pet bag %d holds other things too", bag)
+		}
 		if rows[0].IsChoice() || !slices.ContainsFunc(rows, func(r *models.ItemAwardTemplate) bool { return r.Color() > 0 }) {
 			continue
 		}

@@ -162,6 +162,9 @@ func (tp *TurnProcessor) afterKill(actor *Participant, skillID, kills int) []*Ba
 				actions = append(actions, heal)
 			}
 		case EffectChaseOnKill:
+			if !tp.lucky(buff.Chance) {
+				continue
+			}
 			for _, target := range tp.randomEnemies(actor, int(buff.Percent)) {
 				actions = append(actions, tp.freeSkill(actor, target, buff.SkillID, false)...)
 			}

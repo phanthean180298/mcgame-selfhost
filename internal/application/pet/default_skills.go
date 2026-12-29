@@ -3,24 +3,25 @@
 // GameIntroPanel.as), in the slot after the others. For all of them the exclusive gear that only
 // this beast can wear strengthens that very skill, and no book teaches it. An evolved beast
 // without a list of its own is born with the skills of the beast it comes from. The handbook does not
-// name the grown Nấm Điện (1432), so it is tied to Nấm Điện here.
+// name the grown Nấm Điện (1432), so it is tied to Nấm Điện here. The handbook also gives Bạch Hổ Cuồng Nộ
+// a fourth skill (7032) that the table does not have.
 package pet
 
 import domainpet "mcgame-server/internal/domain/pet"
 
-var mainSkills = map[int]int{
-	1672: 6365,
-	1675: 6365,
-	2145: 6712,
-	2221: 6839,
-	2246: 6891,
-	2249: 6920,
-	2273: 6950,
-	2277: 6969,
-	2279: 6984,
-	2281: 7002,
-	2290: 7017,
-	2292: 7038,
+var mainSkills = map[int][]int{
+	1672: {6365},
+	1675: {6365},
+	2145: {6712},
+	2221: {6839},
+	2246: {6891},
+	2249: {6920},
+	2273: {6950},
+	2277: {6969},
+	2279: {6984},
+	2281: {7002},
+	2290: {7017, 7032},
+	2292: {7038},
 }
 
 var grownFrom = map[int]int{1432: 953}
@@ -44,11 +45,13 @@ func (s *Service) defaultSkills(templateID int) []int {
 		skills = s.listedSkills(origin)
 	}
 	main := mainSkills[templateID]
-	if main == 0 {
+	if len(main) == 0 {
 		main = mainSkills[origin]
 	}
-	if main > 0 && s.gameDataManager.GetSkill(main) != nil {
-		skills = append(skills, main)
+	for _, skillID := range main {
+		if s.gameDataManager.GetSkill(skillID) != nil {
+			skills = append(skills, skillID)
+		}
 	}
 	return skills
 }

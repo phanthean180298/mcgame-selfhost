@@ -4,6 +4,7 @@
 // original data, keyed by code name with one value per skill level. A skill that is
 // missing here has a number the data does not give; docs/memory/pet-system.md lists
 // those. The striking back skill is the pet's own form of it when it has learned one.
+// Đột Kích Bí Mật strikes with skill 7035, which stands right behind it, hits three and has no text of its own.
 package combat
 
 import (
@@ -21,6 +22,8 @@ const (
 
 	strikeBackFirstID = 6365
 	chaseFirstID      = 6724
+	hiddenStrikeID    = 7035
+	hiddenStrikeCode  = "SKILL702050"
 	skillFormCount    = 3
 )
 
@@ -38,6 +41,7 @@ var (
 	strikeBackCodes = [skillFormCount]string{"SKILL701790", "SKILL701791", "SKILL701792"}
 	chaseCodes      = [skillFormCount]string{"SKILL701897", "SKILL701898", "SKILL701899"}
 	thunderCodes    = [skillFormCount]string{"SKILL702054", "SKILL702055", "SKILL702056"}
+	beastCodes      = [skillFormCount]string{"SKILL702045", "SKILL702046", "SKILL702047"}
 	treasureCodes   = [skillFormCount]string{"SKILL702016", "SKILL702017", "SKILL702018"}
 )
 
@@ -60,6 +64,7 @@ var petPassives = map[string]petPassive{
 	"SKILL546001":      {combat.EffectShieldMagic, soulShield, [3]float64{35, 45, 60}},
 	"SKILL701788":      {combat.EffectStrikeBack, single, [3]float64{40, 44, 50}},
 	"SKILL701900":      {combat.EffectChaseOnKill, [3]float64{1, 2, 3}, certain},
+	hiddenStrikeCode:   {combat.EffectChaseOnKill, [3]float64{3, 3, 3}, [3]float64{40, 60, 80}},
 	thirstForBloodCode: {combat.EffectLifeSteal, [3]float64{0, 0, 30}, certain},
 	judgementCode:      {combat.EffectStateAfterSkill, [3]float64{110, 130, 150}, certain},
 	freshStartCode:     {combat.EffectFreshStart, [3]float64{80, 120, 150}, [3]float64{20, 30, 40}},
@@ -115,6 +120,14 @@ func passiveBuffsOf(known []*models.SkillTemplate) []combat.RoundBuff {
 			}
 			buff.TriggerSkillID = own.GetID()
 		case combat.EffectChaseOnKill:
+			if skill.CodeName == hiddenStrikeCode {
+				own, _ := formOf(known, beastCodes)
+				if own == nil {
+					continue
+				}
+				buff.TriggerSkillID, buff.SkillID = own.GetID(), hiddenStrikeID
+				break
+			}
 			own, form := formOf(known, chaseCodes)
 			if own == nil || own.Level < 1 || own.Level > petPassiveLevels {
 				continue

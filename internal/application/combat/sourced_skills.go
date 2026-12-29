@@ -4,6 +4,7 @@
 // source is not listed and stays as it was. The state of "Duy Trì Tín Ngưỡng" grows with the
 // square of the caster's quality factor. The three "immune" states of the corridor bosses and
 // Rada say "Miễn sát thương" and "Vô địch" without a number: read as all of the damage.
+// The size of the hidden blow (7035) stands in the text of Đột Kích Bí Mật.
 package combat
 
 import (
@@ -25,6 +26,7 @@ const (
 	shelterAllBlueCode   = "SKILL527501"
 	shelterAllVioletCode = "SKILL527601"
 	keepFaithCode        = "SKILL502001"
+	hiddenBlowCode       = "SKILL702051"
 	thirstForBloodCode   = "SKILL503201"
 
 	raisedShelterDefence = 3000
@@ -38,6 +40,7 @@ var (
 		energyBlastBlueCode: {50, 70, 90},
 		energyBlastViolet:   {50, 70, 90},
 		demonStrikeCode:     {121, 143, 176},
+		hiddenBlowCode:      {150},
 	}
 	sourcedFixedHits = map[string]levelSizes{
 		sweetWordsCode:   {99, 520, 999},

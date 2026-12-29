@@ -2,7 +2,7 @@
 
 Bản gốc để lại chữ mô tả của từng túi, nhưng bảng phần thưởng và tỉ lệ trống hoàn toàn: không túi nào có tỉ lệ trong nguồn. Túi nào chữ ghi đủ tên và số lượng thì mở đúng như chữ. Túi nào thiếu thì chưa mở được, vẫn nằm trong người, không mất gì.
 
-**Ruột túi nằm trong database từ ngày 26/12/2026:** bảng `data.bag_contents` (516 túi, 1.154 dòng, seed `data_bag_contents.sql`), không còn trong mã Go. Bảng `data_tbl_item_award` cũ vẫn trống và không ai đọc nữa. Món mở theo luật trong mã (tiền, danh hiệu, điểm, phù văn, tinh linh, thạch: 836 món) được ghi ở `data.item_rules` để trang quản trị hiện ra; test `bag_contents_test.go` báo lỗi khi bảng này lệch với mã.
+**Ruột túi nằm trong database từ ngày 26/12/2026:** bảng `data.bag_contents` (516 túi, 1.140 dòng, seed `data_bag_contents.sql`), không còn trong mã Go. Bảng `data_tbl_item_award` cũ vẫn trống và không ai đọc nữa. Món mở theo luật trong mã (tiền, danh hiệu, điểm, phù văn, tinh linh, thạch: 836 món) được ghi ở `data.item_rules` để trang quản trị hiện ra; test `bag_contents_test.go` báo lỗi khi bảng này lệch với mã.
 
 Cách bổ sung: trang quản trị, mục Túi quà, chọn túi rồi thêm phần thưởng. Có mở thử 10.000 lần, lịch sử sửa và hoàn lại. Server có bản mới tự nạp lại, không cần khởi động lại. Sửa xong muốn giữ khi dựng lại database thì xuất lại seed.
 
@@ -13,6 +13,8 @@ Túi tự chọn phù văn (5211 đến 5214), đá thiên phú (4597, 5916, 591
 Thêm ngày 26/12/2026 vì chữ đã đủ: 3248, 3249, 3250, 6149, 6150, 6151, 6152, 5995, 6277, 4855, 5119, 5120, 2512, 5331, 6511, 6996. Chữ ghi đủ món nhưng còn vướng nên để trống: 5854 (chữ ghi chứa chính nó), 6778 (phải trả phí để mở).
 
 Các túi đang rút đều nhau vì chữ chỉ nói "ngẫu nhiên 1 món" (túi thiên phú thạch, thú thạch, phù văn, tinh linh): tỉ lệ đều nhau là tạm, không phải số gốc.
+
+**Túi mở ra pet chỉ cho pet (Phan, 29/12/2026):** bỏ Nội Đơn Tinh Linh khỏi 14 túi 12 pet (2959 đến 2964, 3314, 3355, 3576, 4599, 4607, 6048, 6049, 6134) và bỏ câu nói về món phụ trong chữ của 31 túi pet. Đây là khác bản gốc theo ý Phan; lịch sử sửa ở trang quản trị có thể hoàn lại từng túi. Test `bag_contents_test.go` báo lỗi nếu một túi pet có món khác.
 
 Túi ghi thêm "có cơ hội nhận" món phụ mà không có tỉ lệ: chỉ ra món chính. Gồm 2516, 2789, 3312, 3624, 4190, 5233, 6132, 6582, 6583, 6693, 6694, 5937, 6797, 6798, 6860, 6861, 6973, 6974.
 

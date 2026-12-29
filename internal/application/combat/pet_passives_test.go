@@ -56,3 +56,18 @@ func TestJudgementNeedsTheThunderSkillAndFreshStartHasItsNumbers(t *testing.T) {
 		t.Errorf("fresh start %+v", got[1])
 	}
 }
+
+func TestSecretStrikeFollowsTheBeastStrikeInAnyForm(t *testing.T) {
+	secret := passiveSkill(7033, hiddenStrikeCode, 2)
+	if got := passiveBuffsOf([]*models.SkillTemplate{secret}); len(got) != 0 {
+		t.Fatalf("without the beast strike: %+v", got)
+	}
+	got := passiveBuffsOf([]*models.SkillTemplate{secret, passiveSkill(7024, "SKILL702047", 2)})
+	if len(got) != 1 || got[0].TriggerSkillID != 7024 || got[0].SkillID != hiddenStrikeID || got[0].Percent != 3 || got[0].Chance != 60 {
+		t.Fatalf("got %+v", got)
+	}
+	blow := &models.SkillTemplate{ID: hiddenStrikeID, CodeName: hiddenBlowCode, Level: 1, Type: 1}
+	if rule := buildSkillRule(blow); rule.MinRate != 1.5 || rule.MaxRate != 1.5 {
+		t.Fatalf("blow %+v", rule)
+	}
+}
