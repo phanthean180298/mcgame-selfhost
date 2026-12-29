@@ -30,3 +30,9 @@ Two RPC handlers (`SetTitle`, `SetActTitle`) live in `internal/presentation/rtmp
 - Theo `LongBuffCanvas.as`: danh hiệu đang đeo là một biểu tượng mang số 0 ("Duy trì: Vĩnh viễn"); mỗi danh hiệu có hạn là một biểu tượng riêng kèm thời gian còn lại. Bản gốc không gộp thành một danh sách.
 - Máy chủ (`internal/application/title/icons.go`) dựng từ danh hiệu đang có, không lưu trong `player.character_buffs`. Biểu tượng có hạn mang số 2 100 000 000 + số danh hiệu. Gửi lúc vào game (`initLongBuff`), khi đeo hoặc tháo (`upLongBuff`, `delBuff` 0) và khi vừa nhận danh hiệu có hạn.
 - Khác bản gốc: hàng buff hiện tối đa hai dòng (yêu cầu của Phan 29/12), còn lại xem bằng mũi tên hoặc lăn chuột; thuốc, sách và biến hình đứng trước buff danh hiệu, và bấm vào buff danh hiệu không xóa được, vì buff đi theo danh hiệu.
+
+## Where titles come from and what counts together (29 Dec 2026)
+
+- Column `t` is the family and `l` the level inside it: Bất Khuất 19, 20, 21, 48; Vô Uý 22 to 24; Bá Thể 25 to 27; Khí Phách 28 to 30; Trừ Tà 154 to 156; Giác Đấu 94, 93, 92; Dũng Sĩ 223 to 229. The client refuses a lower level of a family that is owned (`TITLESELECTPANEL_S[7]`), so give only the top one. Families of their own (Kỳ Thạch 325 to 330) add up. `bonuses.go` does not check this: two levels of one family both count if both are owned.
+- Kind 1 counts only while worn, kind 2 always.
+- Sources to check for a title: quest awards (`data_tbl_quest_award`), shops, bags, achievements, then the event itself. Medals mostly say level 1, so the limit is that of the event (`CHARACTORPANEL_U[40..69]` and the panel of the event in `Language.as`): Giác Đấu 30, Đấu Pet 35, Chiến Trường Dũng Sĩ, Kỳ Thạch and Ảo Cảnh 50, Tranh Bá and Tula 80, Ma Binh 120, Rèn Luyện 130.
