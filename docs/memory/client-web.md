@@ -511,3 +511,11 @@ Phím theo đúng bảng HelpPanel của bản gốc (`main.ts`, `ui/keys.ts`). 
 
 ## Màu theo bản gốc (29/12)
 Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đúng MSG_ITEM_COLOR; đừng làm dịu lại. Viền ô (`rim` trong `see`) theo Slot.as: chỉ trang bị, nguyên liệu, rune 503, lông vũ và vài món loại 550 của người chơi mới có viền màu; đồ bày trong shop không có. Tên nhiệm vụ theo `questColour`, thứ cần nộp theo `needColour` (phẩm chất yêu cầu), quái đỏ, NPC vàng.
+
+## Động tác nhân vật và chiêu (29/12)
+
+- Người chơi phải đóng gói từ `PC_*.swf_NEW.swf` (`PEOPLE` trong `tools/pack/pack.ts`). Tệp `PC_*.swf` cùng tên là bộ vẽ cũ, khác tư thế và màu. Quái và pet ở hai loại tệp giống nhau.
+- Mã 2050070 là nam, 2050080 là nữ. Hình làm nét của bộ đúng nằm ở `giao/sheets/creature/PC_*-new`.
+- Bản gốc: `BH_RUN_FAST` = 1 (8 khung), `BH_RUN_NORMAL` = 2 (16 khung). Đi trên bản đồ luôn dùng số 2. Khi cưỡi thú: 8 đứng, 10 chạy thường (suy ra từ số khung, tên hằng không còn trong tệp nào).
+- Chiêu bẩm sinh của pet dùng hiệu ứng cũ; hình mới `EFF_PLAYER_9000xx` không vào gói (`BIRTH_SKILLS` trong `redrawn.ts`), theo ý Phan.
+- Kiểm tra: `tests/figures.test.ts`.
