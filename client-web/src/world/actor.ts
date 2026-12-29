@@ -83,7 +83,7 @@ export class Actor extends Container {
   protected holds = false;
   private isHeld = false;
   private route: readonly Point[] = [];
-  private action = STAND;
+  protected action = STAND;
   private clock = Math.random() * 1000;
   /** The time of the decorations, which go on whatever the figure does. */
   private steps = 0;

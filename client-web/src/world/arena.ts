@@ -3,7 +3,7 @@ import { pause } from "../clock.ts";
 import { Container, Graphics, Text, type Ticker } from "pixi.js";
 import { dict, isOurs, missed, spreads, type Deed, type Fighter, type Opening, type Script, type Standing } from "../game/battle.ts";
 import { effectOf, medicineEffect, type Effect, type SkillKinds } from "../game/effects.ts";
-import { FighterView, playedOn, type Lasting } from "./fighter.ts";
+import { FighterView, PACE, playedOn, type Lasting } from "./fighter.ts";
 import { facing } from "./ground.ts";
 import { sheetOf } from "./look.ts";
 import { loadSheet } from "./sheet.ts";
@@ -200,8 +200,8 @@ export class Arena extends Container {
   private update(): void {
     const seconds = Math.min(this.ticker.deltaMS / 1000, 0.1) * (this.waiting > 1 ? HURRY : 1);
     for (const view of this.fighters.values()) view.update(seconds);
-    this.shake(seconds);
-    this.moveWide(seconds);
+    this.shake(seconds * PACE);
+    this.moveWide(seconds * PACE);
     this.titleLeft = Math.max(0, this.titleLeft - seconds * 1000);
     this.title.alpha = Math.min(1, this.titleLeft / 250);
   }
@@ -228,7 +228,7 @@ export class Arena extends Container {
     const arms = cast && caster ? this.act(caster, cast, this.fighters.get(cast.to)) : undefined;
     const raised = arms ? arms.then(() => this.bolts(cast!.from, deeds.filter((deed) => deed === cast && deed.to !== deed.from).map(({ to }) => to))) : this.boltsOf(deeds);
     const ends = deeds.map((deed) => (raised && deed !== cast ? raised.then(() => this.deed(deed, deeds, spreads(deed, later))) : this.deed(deed, deeds, spreads(deed, later), raised)));
-    const wait = (deeds.at(-1)?.delay ?? 0) / (this.waiting > 1 ? HURRY : 1);
+    const wait = (deeds.at(-1)?.delay ?? 0) / ((this.waiting > 1 ? HURRY : 1) * PACE);
     await Promise.all([...ends, (raised ?? Promise.race(ends)).then(() => pause(wait))]);
   }
   /** The bolts of a skill on several leave together, before the blows. */
@@ -396,10 +396,11 @@ export class Arena extends Container {
     const flight = new Promise<void>((done) => { landed = done; });
     const fly = (): void => {
       if (view.destroyed) { this.ticker.remove(fly); landed(); return; }
-      age += this.ticker.deltaMS / 1000;
+      const passed = (this.ticker.deltaMS / 1000) * PACE;
+      age += passed;
       move((age % life) / life);
       const [dx, dy] = [goal.x - view.x, goal.y - view.y];
-      const step = (FAST * this.ticker.deltaMS) / 1000;
+      const step = FAST * passed;
       const far = Math.hypot(dx, dy);
       if (far <= step) { this.ticker.remove(fly); view.destroy(); landed(); return; }
       view.position.set(view.x + (dx / far) * step, view.y + (dy / far) * step);

@@ -3,7 +3,7 @@ import { Container, Graphics, Sprite, Text, Texture, Assets } from "pixi.js";
 import type { Fighter as About } from "../game/battle.ts";
 import type { Effect } from "../game/effects.ts";
 import type { Value } from "../net/channel.ts";
-import { Actor } from "./actor.ts";
+import { Actor, STAND } from "./actor.ts";
 import { sheetOf } from "./look.ts";
 import { loadSheet } from "./sheet.ts";
 import { putFrame } from "./frames.ts";
@@ -68,6 +68,9 @@ export async function playedOn({ look, times = 1 }: Effect): Promise<Pick<Moving
   };
   return { view, life: (length * times) / (sheet.rate || RUNG), move };
 }
+
+/** How many times as fast as the original the deeds of a fight play: steps, blows, skills and their pictures (Phan, 29 Dec 2026). Standing and dodging keep the pace of the original. */
+export const PACE = 1.25;
 
 export class FighterView extends Actor {
   protected override holds = true;
@@ -227,10 +230,10 @@ export class FighterView extends Actor {
   }
 
   override update(seconds: number): void {
-    super.update(seconds);
+    super.update(seconds * (this.action === STAND ? 1 : PACE));
     const ended: Moving[] = [];
     for (const one of this.moving) {
-      one.age += seconds;
+      one.age += seconds * PACE;
       one.move(Math.min(one.age / one.life, 1));
       if (one.age >= one.life) ended.push(one);
     }
