@@ -11,6 +11,9 @@
 // stamina: many helpers of bosses have a stamina of 10 in the data, which gave them 5000 HP at level 160. This is derived, not
 // an original number: the bosses of the list of 2010 follow about 66 x level ^ 1.574, and the two strong monsters of the tree
 // hole have about half of that. The list ends at level 85. A strongFloorScale of 0 takes the rule back.
+// mapBossLife is the same list of 2010 by the creature of the boss troop (NPC 706 to 719), levels 5 to 45. The boss has exactly
+// the number of the list. Its helpers are the same creature with flag 2: they follow the rule of strong monsters, never above
+// their boss. Bosses above level 50 still have the older rule until Phan gives his table of health.
 package combat
 
 import (
@@ -21,6 +24,7 @@ import (
 )
 
 const (
+	mapBossFlag         = 1
 	strongMonsterFlag   = 2
 	wildGrowthPerLevel  = 0.4
 	wildGrowthAtLowest  = 1.0
@@ -36,9 +40,19 @@ var publishedLife = map[int]int{
 	194: 21421, 195: 23935, 196: 38462, 270: 58600, 294: 66000, 340: 11000, 341: 9000, treeHoleBossID: 100000,
 }
 
+var mapBossLife = map[int]int{
+	348: 1484, 349: 2686, 350: 3874, 351: 6442, 352: 4953, 355: 7435, 353: 9614, 354: 14689, 356: 12275, 358: 19835,
+	359: 32435, 361: 21421, 357: 23935, 360: 38462,
+}
+
 func WildCreatureStats(creature *models.CreatureTemplate, level, bossFlag int) NPCTemplateData {
 	template := CalculateCreatureStats(creature, level)
 	template.BossFlag = bossFlag
+	bossLife, isListedBoss := mapBossLife[int(creature.ID)]
+	if isListedBoss && bossFlag == mapBossFlag {
+		template.Life = bossLife
+		return template
+	}
 	isTreeHoleBoss := int(creature.ID) == treeHoleBossID && bossFlag == treeHoleBossMapFlag
 	if bossFlag != 0 && bossFlag != strongMonsterFlag && !isTreeHoleBoss {
 		return template
@@ -52,6 +66,9 @@ func WildCreatureStats(creature *models.CreatureTemplate, level, bossFlag int) N
 	template.Life = min(template.Life, life)
 	if bossFlag == strongMonsterFlag {
 		template.Life = max(template.Life, strongFloor(level))
+	}
+	if isListedBoss {
+		template.Life = min(template.Life, bossLife)
 	}
 	return template
 }

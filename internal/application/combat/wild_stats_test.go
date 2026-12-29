@@ -83,3 +83,20 @@ func TestStrongMonsterHasALowestHealthByLevel(t *testing.T) {
 		t.Errorf("a tough strong monster has %d HP, the rule must not lower it", got)
 	}
 }
+
+func TestMapBossUpToLevel45HasTheHealthOfTheList(t *testing.T) {
+	for _, boss := range []struct {
+		id, level, life int
+		stamina, talent float64
+	}{
+		{348, 5, 1484, 15, 2000}, {354, 30, 14689, 65, 2000}, {361, 40, 21421, 85, 2500}, {360, 45, 38462, 125, 2500},
+	} {
+		creature := wildCreature(boss.id, boss.stamina, boss.talent)
+		if got := WildCreatureStats(creature, boss.level, mapBossFlag).Life; got != boss.life {
+			t.Errorf("boss %d has %d HP, the list has %d", boss.id, got, boss.life)
+		}
+		if got := WildCreatureStats(creature, boss.level, strongMonsterFlag).Life; got <= 0 || got > boss.life {
+			t.Errorf("a helper of boss %d has %d HP, the boss %d", boss.id, got, boss.life)
+		}
+	}
+}

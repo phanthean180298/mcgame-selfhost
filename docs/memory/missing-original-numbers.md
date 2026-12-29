@@ -26,6 +26,7 @@ Chờ Phan quyết từng dòng.
 | Số | Đang dùng | Vì sao chưa bỏ |
 | --- | --- | --- |
 | Máu quái thường ở map | theo bảng máu 22 boss năm 2010, các con khác suy ra | bỏ thì quái không có máu |
+| Máu boss map (NPC 706 đến 829) | cấp 5 đến 45: đúng bảng 2010 (`mapBossLife`, 29/12/2026), quái đi kèm không quá máu boss; trên cấp 50: vẫn lập phương cấp, cao hơn bảng 2010 nhiều lần | trên cấp 50 chờ bảng máu của Phan (Phan muốn tăng hơn một chút); trên cấp 85 không có số gốc |
 | Máu tối thiểu của quái Mạnh từ cấp 80 | nửa đường máu boss của bảng 2010 (33,05 x cấp^1,5744), suy ra ngày 29/12/2026 | `strongFloorScale = 0` trong `wild_stats.go`: quái đi kèm boss chỉ còn 2.700 đến 23.000 máu |
 | Thang phòng ngự | 300 + 5 x cấp; với quái lấy số lớn hơn giữa nó và công của người đánh | công thức gốc chỉ được mô tả bằng lời |
 | Sát thương theo cấp | +2% mỗi cấp | là một phần của công thức trên |
