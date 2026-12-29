@@ -9,11 +9,8 @@
 .original .leaf { padding: 0; border: 0; background: none; color: #fffcad; font: inherit; text-align: left; cursor: pointer; }
 .original .leaf:hover, .original .leaf[aria-current] { color: #ffb84f; }
 
-.original.rank > .tabs { left: 20px; top: 40px; gap: 1px; }
-.original.rank > .tabs button { width: auto; min-width: 46px; padding: 1px 6px 0; }
-.original.rank > .area { inset: 63px 10px 15px; padding: 8px; }
+.original.rank > .tabs button { overflow: hidden; padding: 0 2px; text-overflow: ellipsis; }
 .original .area > .scroll { height: 100%; }
-.rank td:first-child, .rank th:first-child { width: 44px; text-align: center; }
 
 .original .text { font-weight: 400; line-height: 1.5; overflow-wrap: anywhere; }
 .original .text p { white-space: pre-line; }
@@ -21,7 +18,3 @@
 .original .text h3:first-child { margin-top: 0; }
 .original .text p + p { margin-top: 5px; }
 
-@media (max-width: 560px) {
-  .original.rank > .tabs { left: 11px; right: 11px; }
-  .original.rank > .tabs button { flex: 1 1 auto; min-width: 0; padding: 1px 2px 0; font-size: 9.5px; }
-}

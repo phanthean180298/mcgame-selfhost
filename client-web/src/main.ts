@@ -146,7 +146,7 @@ async function play(signing: Promise<Session>): Promise<void> {
     place.onMap = () => map.toggle();
     const channel = new ChannelPanel(session, ui, () => scene.mapId, place.tell);
     showNet(ui.querySelector<HTMLElement>(".hud .place")!, session, scene, () => channel.toggle(), place.tell);
-    const rank = new RankPanel(session, ui);
+    const rank = new RankPanel(session, ui, () => ({ ...meeting, invite: (id) => party.invite(id), trade: (id, name) => trade.ask(id, name), shun: (name) => people.add(name, BLACK) }), place.tell);
     const autoFight = new AutoFightPanel(session, fight, ui, place.tell);
     const answers = new AutoAnswers();
     const settings = new SettingsPanel(session, ui, new ChatConfigPanel(answers, ui), {

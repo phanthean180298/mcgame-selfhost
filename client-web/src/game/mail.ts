@@ -7,7 +7,7 @@ import type { Session } from "./session.ts";
 export interface Gift { readonly equipment: boolean; readonly template: number; readonly count: number }
 export interface Mail {
   readonly id: number; readonly sender: number; readonly from: string; readonly subject: string; readonly text: string;
-  readonly silver: number; readonly gold: number; readonly gift: Gift | undefined; readonly sent: number; readonly read: number;
+  readonly silver: number; readonly gold: number; readonly feeSilver: number; readonly feeGold: number; readonly gift: Gift | undefined; readonly sent: number; readonly read: number;
 }
 const [ITEM, EQUIPMENT, UNREAD, DAY] = [29, 19, -1, 86_400_000];
 /** A mail stays 30 days, and 10 days once it is read (GamePredef.MAILDATE). */
@@ -23,7 +23,7 @@ export function mailOf(value: Value | undefined): Mail {
   const [kind, template, count] = [number("itemType"), number("itemId"), number("stackNum")];
   return {
     id: number("id"), sender: number("senderId"), from: String(row.sn ?? ""), subject: String(row.subject ?? ""), text: plain(String(row.text ?? "")),
-    silver: number("money"), gold: number("gold"), sent: number("date"), read: Number(row.readDate ?? UNREAD),
+    silver: number("money"), gold: number("gold"), feeSilver: number("codMoney"), feeGold: number("codGold"), sent: number("date"), read: Number(row.readDate ?? UNREAD),
     gift: (kind === ITEM || kind === EQUIPMENT) && template > 0 && count > 0 ? { equipment: kind === EQUIPMENT, template, count } : undefined,
   };
 }
@@ -31,6 +31,13 @@ export const isRead = ({ read }: Mail): boolean => read !== UNREAD;
 export const hasGift = ({ silver, gold, gift }: Mail): boolean => silver > 0 || gold > 0 || gift !== undefined;
 export const daysLeft = (mail: Mail, now: number): number => Math.max(0, Math.trunc((isRead(mail) ? STAYS_READ : STAYS) - (now - (isRead(mail) ? mail.read : mail.sent)) / DAY));
 export const fromSystem = ({ sender }: Mail): boolean => sender <= 0;
+/** What is asked before mails are thrown away. The gift of a player goes back, that of the system is lost. */
+export function dropQuestion(mails: readonly Mail[], isMany: boolean): string {
+  const [holds, system] = [mails.some(hasGift), mails.some(fromSystem)];
+  if (!holds) return isMany ? "Xác nhận xóa thư đã chọn?" : "Xác nhận xóa thư này?";
+  if (isMany) return system ? "Thư đã chọn có chứa vật phẩm hoặc tiền vàng và là thư hệ thống, nếu xóa thì vật phẩm và tiền vàng sẽ bị mất.\nXác nhận xóa?" : "Thư đã chọn có chứa vật phẩm hoặc tiền vàng, nếu xóa, vật phẩm và tiền vàng sẽ được trả về cho người gửi.\nXác nhận xóa?";
+  return system ? "Thư này chứa vật phẩm hoặc tiền và là thư của hệ thống, nếu xóa, vật phẩm và tiền sẽ bị mất vĩnh viễn.\nXác nhận xóa?" : "Thư này chứa vật phẩm hoặc tiền, nếu xóa, vật phẩm và tiền sẽ trả về cho người gửi.\nXác nhận xóa?";
+}
 
 const SENT_BACK: Readonly<Record<string, string>> = { noSuchReceiver: "Gửi thất bại: Không có người chơi này!", overMaxMail: "Hộp thư người nhận đã đầy!" };
 
