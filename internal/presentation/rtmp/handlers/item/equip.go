@@ -260,5 +260,5 @@ func (h *Handler) EquipOff(ctx *rtmp.RPCContext, args []interface{}) (interface{
 
 	h.checkBagCapacityWarning(ctx, characterID)
 
-	return nil, nil
+	return true, nil
 }

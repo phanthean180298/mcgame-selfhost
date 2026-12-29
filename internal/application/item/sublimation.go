@@ -20,7 +20,7 @@ const (
 	RestrainGold          = 5
 	SublimeMaxLevel       = 50
 	sublimeCharacterLevel = 50
-	sublimeQuality        = 25
+	sublimeQuality        = item.BestQuality
 	sublimePetColor       = 3
 	sublimeFailBonus      = 1
 	magicWeaponKind       = 8

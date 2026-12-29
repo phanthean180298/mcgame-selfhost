@@ -18,7 +18,7 @@ const wornTestDust = int64(30)
 
 func wornSublimeCase(t *testing.T) (*gearCase, callbackRecorder) {
 	t.Helper()
-	gear := gearTestItem(25, 0)
+	gear := gearTestItem(domainitem.BestQuality, 0)
 	gear.SlotType, gear.SlotIndex = domainitem.SlotTypeEquipped, 0
 	gear.Properties["flag"] = ""
 	char := &domainchar.Character{ID: 1, Name: "tester", Level: 90, BagSlotNum: 60, MoneyBind: 1000000}
