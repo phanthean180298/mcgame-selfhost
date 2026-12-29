@@ -1,13 +1,15 @@
-// What the encounter books of the player do to the check for a random battle.
+// What the encounter books of the player do to the check for a random battle. The book of full
+// monsters fills the side up to basic_max_num of the map, which is 10 on every map with monsters.
 package combat
 
 import (
 	"context"
 
 	appbuff "mcgame-server/internal/application/buff"
+	"mcgame-server/internal/gamedata/models"
 )
 
-const fullEncounterEnemies = 5
+const battleSidePlaces = 10
 
 type EncounterBooks interface {
 	EncounterRules(ctx context.Context, characterID int64) appbuff.EncounterRules
@@ -30,4 +32,11 @@ func rateWithBooks(rate float64, rules appbuff.EncounterRules) float64 {
 		return 1
 	}
 	return rate
+}
+
+func fullEncounterEnemies(place *models.MapTemplate) int {
+	if place == nil || place.BasicMaxNum <= 0 {
+		return battleSidePlaces
+	}
+	return min(int(place.BasicMaxNum), battleSidePlaces)
 }

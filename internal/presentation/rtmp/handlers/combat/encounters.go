@@ -147,7 +147,7 @@ func (h *Handler) CheckBattleOnMove(ctx *rtmp.RPCContext, args []interface{}) (i
 				enemyCount = len(normalCreatures)
 			}
 			if rules.Full {
-				enemyCount = fullEncounterEnemies
+				enemyCount = fullEncounterEnemies(h.gameData.GetMap(currentMapID))
 			}
 
 			selectedMapCreatures := h.selectRandomMapCreatures(normalCreatures, enemyCount)
