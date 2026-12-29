@@ -9,8 +9,24 @@ export const PRICES: Readonly<Record<number, number>> = { [PLAIN]: 20, [LUCKY]: 
 const STAYS: ReadonlySet<number> = new Set([14, 34, 49, 57, 64, 90]);
 /** Seconds between two throws of the automatic walk, and after a trap. */
 const [PAUSE, TRAP_PAUSE] = [120, 420];
-const LOG_LINES = 60;
-export interface Place { readonly x: number; readonly y: number; readonly look: string; readonly tip: string }
+const LOG_LINES = 25;
+/** What the window of the automatic walk tells about each stop, word for word as in the original. */
+const TOLD: Readonly<Record<number, string>> = {
+  3: "Chuyện gì cũng có thể xảy ra", 4: "Bạn đã mở Bảo rương nhỏ nhận: {name}", 5: "Bạn đã mở Bảo rương trung nhận: {name}", 6: "Bạn đã mở Bảo rương lớn nhận: {name}",
+  9: "Bạn đã đạp trúng cơ quan, bị chuyển đến nơi khác.", 10: "Bạn nhận {num} Ngân Phiếu", 12: "Khi tầm bảo bạn đã nhận {num} exp.", 13: "Bạn đã đạp trúng cơ quan, bị chuyển về chỗ cũ.",
+};
+export const TRAPPED = "Bạn không cẩn thận rơi xuống giếng, bất động trong 5 phút!";
+export const [WON, LOST] = ["Khi tầm bảo đã thuận lợi đánh bại kẻ địch!", "Khi tầm bảo đã bị kẻ địch đánh cho 1 trận, phải trị thương trong 2 phút."];
+/** The colours of the names of things, from the plainest to the rarest. */
+const COLOURS: Readonly<Record<string, string>> = { common: "#FFFFFF", green: "#00FF00", blue: "#0066FF", purple: "#FF33FF", orange: "#FA5B05", red: "#FF0000" };
+export const isChest = (kind: number): boolean => kind >= 4 && kind <= 6;
+/** The line about a stop in the list of the automatic walk. A chest has the colour of what was in it. */
+export function lineAbout({ kind, value }: Stop, name = "", quality = "common"): string {
+  if (kind === FIGHT) return value === 0 ? LOST : WON;
+  const words = (TOLD[kind] ?? "").replace("{name}", name).replace("{num}", String(value));
+  return isChest(kind) ? `{${COLOURS[quality] ?? COLOURS.common}|${words}}` : words;
+}
+export interface Place { readonly x: number; readonly y: number; readonly dir?: number; readonly look: string; readonly tip: string }
 export interface RealmData { readonly ground: string; readonly faces: readonly string[]; readonly tray: string; readonly holds: Readonly<Record<number, string>>; readonly places: readonly Place[]; readonly words: readonly string[] }
 export interface Walk {
   readonly at: number; readonly gone: ReadonlySet<number>; readonly plain: number; readonly lucky: number; readonly bought: number;
@@ -46,8 +62,9 @@ export class SecretRealm {
   speeds: readonly RankRow[] = [];
   friends: readonly Friend[] = [];
   log: readonly string[] = [];
-  /** Throws left of the automatic walk, as far as this window knows. */
+  /** Throws left of the automatic walk and all of them, as far as this window knows. */
   autoLeft = 0;
+  autoAll = 0;
   nextAt = 0;
   changed: () => void = () => undefined;
   stopped: (stop: Stop) => void = () => undefined;
@@ -80,7 +97,7 @@ export class SecretRealm {
       this.stopped(stop);
       this.changed();
     });
-    session.listen("onSetSecTreaHuntAutoPlay", (on) => { if (on) this.wait(); else [this.autoLeft, this.nextAt] = [0, 0]; this.put({ isAuto: Boolean(on) }); });
+    session.listen("onSetSecTreaHuntAutoPlay", (on) => { if (on) this.wait(); else [this.autoLeft, this.autoAll, this.nextAt] = [0, 0, 0]; this.put({ isAuto: Boolean(on) }); });
     session.listen("onSecTreaHuntAutoPlay", (steps) => {
       this.autoLeft = Math.max(0, this.autoLeft - 1);
       this.nextAt = 0;
@@ -115,11 +132,13 @@ export class SecretRealm {
   setQuiet(die: number, quiet: boolean): void { this.session.sendOnly("setSTHIfCheck", die, quiet ? 1 : 0); }
   askRescue(): void { this.session.sendOnly("getTreaHuntJiechuGold"); }
   payRescue(): void { this.session.sendOnly("SecTreaHuntGoldJiechu"); }
+  /** What the window of the automatic walk says about its throws. */
+  get throwsLeft(): string { return `Đang tự động tầm bảo${this.autoAll > 0 ? ` ${this.autoLeft}/${this.autoAll}` : ""}`; }
   readRanks(): void { this.session.sendOnly("getSTHScoreRank"); this.session.sendOnly("getSTHSpeedRank"); }
   readFriends(): void { this.session.sendOnly("getFriendOnlList"); }
   callFriend(id: number): void { this.session.sendOnly("STHForHelp", id); }
   answerCall(id: number, isYes: boolean): void { this.session.sendOnly("STHCancelTrip", id, isYes); }
-  startAuto(throws: number): void { this.autoLeft = throws; this.log = []; this.session.sendOnly("autoPlaySecretTreasureHunt", throws); }
+  startAuto(throws: number): void { [this.autoLeft, this.autoAll] = [throws, throws]; this.log = []; this.session.sendOnly("autoPlaySecretTreasureHunt", throws); }
   stopAuto(): void { this.session.sendOnly("stopAutoPlaySecretTreasureHunt"); }
   nextAuto(): void { this.nextAt = 0; this.session.sendOnly("autoSecretTeasureHuntComplete"); }
   askHurry(): void { this.session.sendOnly("getSecretTreasureHuntLiJiGold"); }

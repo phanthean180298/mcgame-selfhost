@@ -1,33 +1,54 @@
-.original.realm { position: fixed; inset: 0; z-index: 2; overflow: hidden; background: #10231a; }
-.realm-land { left: 0; top: 0; width: 1500px; height: 877px; transform-origin: 0 0; transition: transform 0.3s linear; }
+/* The Secret Realm fills the screen. Its tools stand as far from the middle, the top and the bottom as on the stage of the original (1050 x 666). */
+.original.realm { position: fixed; inset: 0; z-index: 2; overflow: hidden; border-image: none; background: #10231a; }
+.realm-land { left: 0; top: 0; width: 1500px; height: 877px; transform-origin: 0 0; transition: transform 0.2s linear; }
 .realm-land > * { position: absolute; }
 .realm-land > img { width: 100%; height: 100%; }
+.realm-one { position: absolute; pointer-events: none; }
+.realm-one .figure { display: block; }
+.realm-one > i { position: absolute; left: 60px; top: 82px; width: 60px; height: 90px; pointer-events: auto; }
+.realm-walker { pointer-events: none; transition: left 0.2s linear, top 0.2s linear; }
 .realm-tools { inset: 0; pointer-events: none; }
 .realm-tools > * { position: absolute; pointer-events: auto; }
-.realm-one { padding: 0; border: 0; background: none; pointer-events: auto; }
-.realm-one .figure { display: block; }
-.realm-walker { pointer-events: none; transition: left 0.24s linear, top 0.24s linear; filter: drop-shadow(0 0 5px #ffdf71); }
-.realm-dice { bottom: 14px; left: 50%; width: 508px; height: 150px; translate: -50% 0; }
-.realm-dice > * { position: absolute; }
-.realm-die { display: grid; place-items: center; align-content: center; gap: 4px; border: 1px solid #ffdf71; border-radius: 16px; background: radial-gradient(circle at 50% 30%, rgb(54 116 170 / 95%), rgb(12 34 66 / 95%)); color: #fff; font: 400 13px/1.2 var(--face); cursor: pointer; }
-.realm-die:hover { filter: brightness(1.2); }
-.realm-die:focus-visible, .realm-face:focus-visible { outline: 2px solid #fff; }
-.realm-die img { width: 52px; height: 52px; }
-.realm-count { padding: 2px 6px; border-radius: 8px; background: rgb(8 24 46 / 85%); }
-.realm-tray { bottom: 170px; left: 50%; width: 421px; height: 97px; translate: -50% 0; }
+.realm-dice { left: calc(50% - 235px); bottom: 76px; width: 508px; height: 163px; }
+#ui .realm-dice { pointer-events: none; }
+.realm-dice > * { position: absolute; pointer-events: auto; }
+.realm-die, .realm-exit, .realm-face { padding: 0; border: 0; background: none center / 100% 100% no-repeat; cursor: pointer; }
+.realm-die.plain { background-image: url("./original/realmplain.webp"); }
+.realm-die.plain:hover { background-image: url("./original/realmplainover.webp"); }
+.realm-die.plain:active { background-image: url("./original/realmplaindown.webp"); }
+.realm-die.plain:disabled { background-image: url("./original/realmplainoff.webp"); }
+.realm-die.lucky { background-image: url("./original/realmlucky.webp"); }
+.realm-die.lucky:hover { background-image: url("./original/realmluckyover.webp"); }
+.realm-die.lucky:active { background-image: url("./original/realmluckydown.webp"); }
+.realm-die.lucky:disabled { background-image: url("./original/realmluckyoff.webp"); }
+.realm-die.auto { background-image: url("./original/realmauto.webp"); }
+.realm-die.auto:hover { background-image: url("./original/realmautoover.webp"); }
+.realm-die.auto:active { background-image: url("./original/realmautodown.webp"); }
+.realm-die.auto:disabled { background-image: url("./original/realmautooff.webp"); }
+.realm-die:disabled { cursor: default; }
+.realm-exit { right: max(12px, min(147px, 50vw - 378px)); top: 25px; width: 53px; height: 53px; background-image: url("./original/realmexit.webp"); }
+.realm-exit:hover { background-image: url("./original/realmexitover.webp"); }
+.realm-exit:active { background-image: url("./original/realmexitdown.webp"); }
 .realm-tray > * { position: absolute; }
 .realm-tray > img { inset: 0; width: 100%; height: 100%; }
-.realm-face { padding: 0; border: 0; background: none; cursor: pointer; }
-.realm-face:hover { filter: brightness(1.25); }
-.realm-face img { width: 52px; height: 52px; }
-.realm-thrown { left: 50%; top: 38%; width: 80px; height: 80px; translate: -50% -50%; pointer-events: none; }
-.realm-thrown.rolling { animation: realm-roll 0.3s linear infinite; }
-.realm-side { left: 12px; top: 90px; width: 300px; height: 460px; border-radius: 12px; background: rgb(14 48 66 / 94%); }
-.realm-side > * { position: absolute; }
-.realm-fold { left: 12px; top: 60px; }
-.realm-exit { right: 16px; top: 16px; }
-.realm-list { overflow-y: auto; }
-.realm-list table { width: 100%; }
-.realm-log { margin: 0; overflow-y: auto; white-space: pre-line; font-size: 11px; line-height: 1.5; }
-@keyframes realm-roll { to { rotate: 360deg; } }
-@media (prefers-reduced-motion: reduce) { .realm-land, .realm-walker { transition: none; } .realm-thrown.rolling { animation: none; } }
+.realm-face img { display: block; width: 52px; height: 52px; }
+:is(.realm-die, .realm-exit, .realm-face):focus-visible { outline: 2px solid #ffdf71; }
+/* Seven drawings of the rolling die, then its six ends. */
+.realm-roll { left: calc(50% - 205px); top: 0; width: 72px; height: 72px; background: url("./original/realmdice.webp") 0 0 / 936px 72px no-repeat; pointer-events: none; animation: realm-roll 1.2s step-end both; }
+.realm-roll[hidden] { display: none; }
+@keyframes realm-roll {
+  0% { translate: 0 35px; background-position-x: 0; }
+  12.5% { translate: 0 8px; background-position-x: -72px; }
+  25% { translate: 0 59px; background-position-x: -144px; }
+  37.5% { translate: 0 109px; background-position-x: -216px; }
+  50% { translate: 0 80px; background-position-x: -288px; }
+  62.5% { translate: 0 113px; background-position-x: -360px; }
+  75% { translate: 0 111px; background-position-x: -432px; }
+  87.5%, 100% { translate: 0 112px; background-position-x: calc(-432px - 72px * var(--face)); }
+}
+.original.realm-side { left: 23px; top: 23px; width: 300px; height: 460px; }
+.realm-clock { color: #ff6600; font-size: 24px; line-height: 27px; text-align: center; text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000, 0 -1px #000; }
+.realm-log { white-space: pre-line; font-size: 14px; }
+.realm-end { background: url("./original/realmend.webp") center / 100% 100% no-repeat; }
+@media (max-width: 540px) { .realm-dice { left: 50%; bottom: 40px; scale: 0.7; translate: -50% 0; transform-origin: 50% 100%; } }
+@media (prefers-reduced-motion: reduce) { .realm-land, .realm-walker { transition: none; } .realm-roll { translate: 0 112px; background-position-x: calc(-432px - 72px * var(--face)); animation: none; } }

@@ -115,11 +115,12 @@ export class BossPanel {
     };
     show();
     const isQuick = this.book.quick.has(boss.id);
-    const quick = press(isQuick ? "Chiến đấu nhanh" : "Chưa khiêu chiến", [60, 159, 58, 26], "stone", () => ask("Có dùng 1 Vé chiến đấu nhanh Sổ Tay Ma Thú để nhận thưởng?", "bossDailyFinishByCard", "Chiến đấu nhanh hiện chưa mở."));
+    const quick = press(isQuick ? "Chiến đấu nhanh" : "Chưa khiêu chiến", [60, 159, 58, 26], "stone", () => ask("Có dùng 1 Vé chiến đấu nhanh Sổ Tay Ma Thú để nhận thưởng?", "bossDailyFinishByCard", "Chiến đấu nhanh hiện chưa mở."), 10);
+    hint(fight, boss.award);
     quick.disabled = !isQuick;
     quick.style.color = YELLOW;
     quick.title = isQuick ? "Tiêu hao 1 vé chiến đấu nhanh để nhận thưởng" : "Cần đánh thắng một lần mới dùng được chức năng chiến đấu nhanh";
-    const stage = hint(make("div", "boss-stage", this.figureOf(boss), line(boss.name, [3, 145, 120, 25], { align: "center", tag: "h3" })), boss.award);
+    const stage = hint(make("div", "boss-stage", this.figureOf(boss), line(boss.name, [3, 146, 120, 16], { align: "center", tag: "h3" })), boss.award);
     return { view: make("li", "boss-cell", stage, fight, quick), show };
   }
   private async call(name: string, { id }: Boss, failed: string): Promise<void> {
