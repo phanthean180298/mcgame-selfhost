@@ -73,6 +73,18 @@ export function showPortraits(ui: HTMLElement, session: Session, portrait: strin
   const petLine = make("div", "pet-line-box", pet, fairy);
   const auras = make("div", "auras");
   auras.ariaLabel = "Hiệu ứng";
+  /** The row has no scroll bar over the map. A small arrow says how many icons are below and goes on by one page, from the end back to the start. */
+  const isBelow = (icon: Element): boolean => (icon as HTMLElement).offsetTop - auras.offsetTop >= auras.scrollTop + auras.clientHeight - 1;
+  const further = press("auras-more", "Xem thêm hiệu ứng", () => {
+    const atEnd = ![...auras.children].some(isBelow);
+    auras.scrollTo({ top: atEnd ? 0 : auras.scrollTop + auras.clientHeight, behavior: "smooth" });
+  });
+  const showRest = (): void => {
+    const below = [...auras.children].filter(isBelow).length;
+    further.hidden = below === 0 && auras.scrollTop === 0;
+    further.textContent = below > 0 ? `▾ ${below}` : "▴";
+  };
+  auras.addEventListener("scroll", showRest, { passive: true });
   const gauge = (one: Gauge, about: Dict, now: string, most: string): void => one.show(numberOf(about, now), numberOf(about, most));
   const drawHero = (): void => {
     const { self } = session;
@@ -113,10 +125,13 @@ export function showPortraits(ui: HTMLElement, session: Session, portrait: strin
     const now = ++turn;
     const all = await Promise.all([...session.auras.values()].filter((aura) => lasts(aura, Date.now())).map(async (aura) => ({ aura, row: await stateRow(aura.state) })));
     if (now !== turn) return;
+    const top = auras.scrollTop;
     auras.replaceChildren(...all.map(({ aura, row }) => {
       const words = `${aura.own?.name ?? row?.[0] ?? `Hiệu ứng ${aura.state}`}${leftOf(aura, Date.now()) && `, ${leftOf(aura, Date.now())}`}`;
       return hint(press("aura", words, () => void drop(aura), Object.assign(make("img"), { src: row?.[1] ? `/art/icons/${row[1]}` : "", alt: "" })), () => stateTip(aura.state, leftOf(aura, Date.now()), aura.own));
     }));
+    auras.scrollTop = top;
+    showRest();
   };
   const auraLater = (): void => void drawAuras().catch((error: unknown) => console.warn(wordsOf(error)));
   session.selfChanged.add(drawHero);
@@ -126,5 +141,5 @@ export function showPortraits(ui: HTMLElement, session: Session, portrait: strin
   drawHero();
   drawPet();
   auraLater();
-  ui.append(make("aside", "portraits", make("div", "", hero, make("div", "tags", up, press("tag", "VIP", open.vip, "VIP"))), petLine, auras));
+  ui.append(make("aside", "portraits", make("div", "", hero, make("div", "tags", up, press("tag", "VIP", open.vip, "VIP"))), petLine, auras, further));
 }
