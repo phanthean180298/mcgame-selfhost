@@ -13,6 +13,24 @@ Built on 2026-12-25 by `bin/peakchar -set 120 -build` (`cmd/peakchar/plan120.go`
 - Chain: the data gives chain to the knight only (Liên Hoàn Quyết +29, sword +4). The hunter has no source apart from food (+10 or +15 for an hour) and monster hearts of about 0.2 each.
 - `prop_combo` and `prop_counter` of the creature table (35 and 10 for these pets) are added to the pet as percent since the evening of 25 December 2026.
 
+## peak7: PeakThoSan120 (29 December 2026)
+
+A hunter of level 120 with three pets, added beside the others with a one-time tool that is not in the repository. `-set 120 -build` neither knows nor changes it. Nothing about it has been tried in a fight yet.
+
+| Pet (all level 120, evolved) | Role | Attack | Chain / counter |
+|---|---|---|---|
+| Thỏ Baby 1423 | chain | magic 659,636 | 52.6 / 8 |
+| Hắc Nhân Mã 1677 | counter and chain | magic 544,483 | 49 / 98.4 |
+| Đại Thánh Chí Tôn 2146 | damage | physical 960,062 | 26 / 10 |
+
+- Character: HP 9,924,863, attack 1,728,286, defence 2,436,628. Gear, features and choices as PeakLien120, plus the skills of the divine weapon and the 213 titles of PeakChienBinh.
+- The counter of the horse comes to 98.4 through five Gai Nhọn (60914, +8 each) in the energy stones. No energy skill gives chain.
+- The suit of the monkey is Tường Vũ: 960,062 attack against 926,073 with Mị Ảnh.
+- Books such as Cấm Kỵ and Mật Thư stand in for the plain ones they are made from; both kinds are never on one pet.
+- Bag: the 297 things of Test160, spare gear of level 120 or below, money and points as Test160.
+- No Kỳ Linh: it needs gear of level 150. No rebirth skills.
+- `newPet` leaves the current HP of a pet at its first value. It was filled by hand here; without that a pet enters its first fight nearly dead.
+
 ## Fights (10 each, no potions or food)
 
 | | Mehdi | Rada | Floor 11 |
