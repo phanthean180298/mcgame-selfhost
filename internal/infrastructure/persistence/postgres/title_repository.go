@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"time"
 
+	apptitle "mcgame-server/internal/application/title"
 	pkgerrors "mcgame-server/pkg/errors"
 
 	"github.com/jackc/pgx/v5"
@@ -93,6 +94,19 @@ func (r *TitleRepository) AddTitle(ctx context.Context, characterID int64, title
 	}
 
 	return nil
+}
+
+// ListOwned names every title of a character with its end, also those that have ended.
+func (r *TitleRepository) ListOwned(ctx context.Context, characterID int64) ([]apptitle.Owned, error) {
+	rows, err := r.db.pool.Query(ctx, "select title_id, coalesce(obtained_at, now()), expires_at from player.character_titles where character_id = $1", characterID)
+	if err != nil {
+		return nil, pkgerrors.Wrap(err, "failed to query owned titles")
+	}
+	owned, err := pgx.CollectRows(rows, pgx.RowToStructByPos[apptitle.Owned])
+	if err != nil {
+		return nil, pkgerrors.Wrap(err, "failed to read owned titles")
+	}
+	return owned, nil
 }
 
 func (r *TitleRepository) GrantTitleUntil(ctx context.Context, characterID int64, titleID int, until time.Time) error {

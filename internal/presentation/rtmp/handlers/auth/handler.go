@@ -76,6 +76,7 @@ type TitleDataProvider interface {
 	GetActiveTitle(ctx context.Context, characterID int64) (int, error)
 	GetActiveSpecialTitle(ctx context.Context, characterID int64) (int, error)
 	GetTitleList(ctx context.Context, characterID int64) (map[string]any, error)
+	Icons(ctx context.Context, characterID int64) (map[string]any, error)
 }
 
 type Handler struct {

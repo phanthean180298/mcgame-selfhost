@@ -87,6 +87,15 @@ func (h *Handler) sendInitLongBuffCallback(ctx *rtmp.RPCContext, char *character
 		return
 	}
 	payload := appbuff.WithShape(h.buffService.BuildInitLongBuffPayload(buffs), char, time.Now())
+	if h.titleService != nil {
+		icons, err := h.titleService.Icons(ctx.Context, char.ID)
+		if err != nil {
+			h.logger.Warn("The icons of the titles could not be read", zap.Int64("character_id", char.ID), zap.Error(err))
+		}
+		for key, icon := range icons {
+			payload[key] = icon
+		}
+	}
 	if err := ctx.Connection.SendCallback("initLongBuff", payload); err != nil {
 		h.logger.Warn("Failed to send initLongBuff",
 			zap.Uint32("conn_id", ctx.ConnID),

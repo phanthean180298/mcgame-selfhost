@@ -16,6 +16,7 @@ type titleTestRepo struct {
 	specialSet    map[int]bool
 	addCalls      []int
 	owned         map[int]bool
+	held          []Owned
 }
 
 func (r *titleTestRepo) GetCharacterTitles(ctx context.Context, characterID int64) ([]int, error) {
@@ -43,6 +44,8 @@ func (r *titleTestRepo) AddTitle(ctx context.Context, characterID int64, titleID
 	r.regularTitles = append(r.regularTitles, titleID)
 	return nil
 }
+
+func (r *titleTestRepo) ListOwned(context.Context, int64) ([]Owned, error) { return r.held, nil }
 
 func (r *titleTestRepo) GrantTitleUntil(context.Context, int64, int, time.Time) error { return nil }
 

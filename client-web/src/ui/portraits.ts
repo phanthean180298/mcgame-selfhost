@@ -1,6 +1,6 @@
 /** Top left, as in the original: the character with life, mana, rage and experience, below it the fighting pet, then the effects that last. */
 import "./portraits.css";
-import { leftOf, type Aura } from "../game/auras.ts";
+import { lasts, leftOf, ofTitle, type Aura } from "../game/auras.ts";
 import type { Dict } from "../game/battle.ts";
 import { costOf, numberOf } from "../game/hero.ts";
 import { isOn } from "../game/options.ts";
@@ -102,14 +102,16 @@ export function showPortraits(ui: HTMLElement, session: Session, portrait: strin
     gauge(petMp, about, "currentMp", "finalMp");
   };
   /** As in the original a press on an effect asks whether to take it away; a bad one stays. */
-  const drop = async ({ id, state }: Aura): Promise<void> => {
+  const drop = async (aura: Aura): Promise<void> => {
+    const { id, state } = aura;
     if ((await stateFacts(state))?.good === false) return tell("BUFF xấu không thể bị xóa.");
+    if (ofTitle(aura)) return tell("BUFF này đi theo danh hiệu.");
     askBox(ui, "", "Xác nhận xóa BUFF này?", () => run(session.dropAura(id), "Chưa xóa được."));
   };
   let turn = 0;
   const drawAuras = async (): Promise<void> => {
     const now = ++turn;
-    const all = await Promise.all([...session.auras.values()].map(async (aura) => ({ aura, row: await stateRow(aura.state) })));
+    const all = await Promise.all([...session.auras.values()].filter((aura) => lasts(aura, Date.now())).map(async (aura) => ({ aura, row: await stateRow(aura.state) })));
     if (now !== turn) return;
     auras.replaceChildren(...all.map(({ aura, row }) => {
       const words = `${aura.own?.name ?? row?.[0] ?? `Hiệu ứng ${aura.state}`}${leftOf(aura, Date.now()) && `, ${leftOf(aura, Date.now())}`}`;

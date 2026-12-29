@@ -26,6 +26,7 @@ type Repository interface {
 	GetCharacterSpecialTitles(ctx context.Context, characterID int64) ([]int, error)
 	AddTitle(ctx context.Context, characterID int64, titleID int) error
 	GrantTitleUntil(ctx context.Context, characterID int64, titleID int, until time.Time) error
+	ListOwned(ctx context.Context, characterID int64) ([]Owned, error)
 	SetActiveTitle(ctx context.Context, characterID int64, titleID int) error
 	SetActiveSpecialTitle(ctx context.Context, characterID int64, titleID int) error
 	HasTitle(ctx context.Context, characterID int64, titleID int) (bool, error)
@@ -162,7 +163,7 @@ func (s *Service) SetActiveTitle(ctx context.Context, characterID int64, titleID
 	return map[string]any{
 		"f":  true,
 		"t":  titleID,
-		"bd": s.buildTitleBuffPayload(titleID),
+		"bd": s.wornIcon(titleID),
 	}, nil
 }
 
@@ -203,49 +204,9 @@ func (s *Service) SetActiveSpecialTitle(ctx context.Context, characterID int64, 
 		zap.Int("title_id", titleID))
 
 	return map[string]any{
-		"f":  true,
-		"t":  titleID,
-		"bd": s.buildTitleBuffPayload(titleID),
+		"f": true,
+		"t": titleID,
 	}, nil
-}
-
-func (s *Service) buildTitleBuffPayload(titleID int) map[string]any {
-	if s == nil || s.gameData == nil || titleID <= 0 {
-		return nil
-	}
-	tpl := s.gameData.GetTitle(titleID)
-	buffID := buffIDOf(tpl)
-	if buffID <= 0 {
-		return nil
-	}
-	buff := s.gameData.GetBuff(buffID)
-	if buff == nil {
-		s.logger.Warn("Title references unknown buff",
-			zap.Int("title_id", titleID),
-			zap.Int("buff_id", buffID))
-		return nil
-	}
-	return map[string]any{
-		"id":           0,
-		"bid":          buff.ID,
-		"type":         buff.Type,
-		"kind":         buff.Kind,
-		"icon_code":    buff.IconCode,
-		"effect_num":   buff.EffectNum,
-		"percent_flag": buff.PercentFlag,
-		"prop1":        buff.Prop1,
-		"prop2":        buff.Prop2,
-		"prop3":        buff.Prop3,
-		"prop4":        buff.Prop4,
-		"prop5":        buff.Prop5,
-		"prop6":        buff.Prop6,
-		"prop_num1":    buff.PropNum1,
-		"prop_num2":    buff.PropNum2,
-		"prop_num3":    buff.PropNum3,
-		"prop_num4":    buff.PropNum4,
-		"prop_num5":    buff.PropNum5,
-		"prop_num6":    buff.PropNum6,
-	}
 }
 
 // joinInts converts a slice of integers to a plain pipe-separated string (e.g. 80|6|24).

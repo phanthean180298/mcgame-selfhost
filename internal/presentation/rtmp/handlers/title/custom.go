@@ -69,6 +69,7 @@ func (h *Handler) setCustomTitle(ctx *rtmp.RPCContext, args []interface{}) (inte
 		special, _ := lists["cts"].(string)
 		utils.SendTitleGrantedCallback(ctx.Connection, domainchar.StarTitleID, "", special, true)
 	}
+	utils.SendTitleIcon(ctx, h.titleService, charID, domainchar.StarTitleID, h.logger)
 	if _, err := h.SetActTitle(ctx, []interface{}{float64(domainchar.StarTitleID)}); err != nil {
 		return nil, err
 	}

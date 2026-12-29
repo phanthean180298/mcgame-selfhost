@@ -34,6 +34,7 @@ func (h *Handler) sendStructuredRewardCallbacks(ctx *rtmp.RPCContext, result map
 				continue
 			}
 			rtmputils.SendTitleGrantedCallback(ctx.Connection, title.TitleID, title.Titles, title.SpecialTitles, title.IsSpecial)
+			rtmputils.SendTitleIcon(ctx, h.itemService, char.ID, title.TitleID, h.logger)
 		}
 	}
 

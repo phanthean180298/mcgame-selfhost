@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { AURA_CHANGES, leftOf } from "../src/game/auras.ts";
+import { AURA_CHANGES, lasts, leftOf, ofTitle } from "../src/game/auras.ts";
 import { keep, saidOf, whisperIn, whisperOf } from "../src/game/chat.ts";
 import { netState } from "../src/game/net.ts";
 import { talentsOf } from "../src/game/pets.ts";
@@ -30,6 +30,14 @@ test("effects come, change and go", () => {
 test("a changed figure brings its own name and words", () => {
   const all = AURA_CHANGES.upLongBuff!(new Map(), { id: 2_000_000_000, bid: 2730, type: 2, ineffectiveTime: 60_000, name: "Biến hình", desc: "Do dùng Thẻ Bí Đỏ." });
   expect(all.get(2_000_000_000)).toMatchObject({ until: 60_000, own: { name: "Biến hình", words: "Do dùng Thẻ Bí Đỏ." } });
+});
+test("the worn title is state 0 and comes and goes with the title", () => {
+  const worn = AURA_CHANGES.upLongBuff!(new Map(), { id: 0, bid: 546, type: 3 });
+  expect(ofTitle(worn.get(0)!)).toBe(true);
+  expect(ofTitle({ id: 2_000_000_000, state: 2730 })).toBe(false);
+  expect(AURA_CHANGES.delBuff!(worn, 0).size).toBe(0);
+  expect(AURA_CHANGES.upLongBuff!(new Map(), null).size).toBe(0);
+  expect(lasts({ id: 2_100_000_152, state: 2105, until: 5 }, 6)).toBe(false);
 });
 test("quick places use the settings of the original", () => {
   expect(quickAt({ st3: 52, sid3: 100 }, 3)).toEqual({ kind: "skill", id: 100 });

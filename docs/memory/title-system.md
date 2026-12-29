@@ -24,3 +24,9 @@ Two RPC handlers (`SetTitle`, `SetActTitle`) live in `internal/presentation/rtmp
 - `cmd/gameserver/main.go` — `titleService.SetGameDataProvider(gameDataManager)` (two call sites: dev path ~L201, prod path ~L741).
 - `supabase/migrations/20260505071402_add_title_buff_id.sql`.
 - `supabase/seeds/data_tbl_title.sql`.
+
+## Buff của danh hiệu trên thanh buff
+
+- Theo `LongBuffCanvas.as`: danh hiệu đang đeo là một biểu tượng mang số 0 ("Duy trì: Vĩnh viễn"); mỗi danh hiệu có hạn là một biểu tượng riêng kèm thời gian còn lại. Bản gốc không gộp thành một danh sách.
+- Máy chủ (`internal/application/title/icons.go`) dựng từ danh hiệu đang có, không lưu trong `player.character_buffs`. Biểu tượng có hạn mang số 2 100 000 000 + số danh hiệu. Gửi lúc vào game (`initLongBuff`), khi đeo hoặc tháo (`upLongBuff`, `delBuff` 0) và khi vừa nhận danh hiệu có hạn.
+- Khác bản gốc: hàng buff cao tối đa năm dòng rồi cuộn, và bấm vào buff danh hiệu không xóa được, vì buff đi theo danh hiệu.

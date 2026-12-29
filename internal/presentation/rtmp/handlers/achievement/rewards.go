@@ -133,4 +133,5 @@ func (h *Handler) grantTitleByID(ctx *rtmp.RPCContext, characterID int64, titleI
 		return
 	}
 	rtmputils.SendTitleGrantedCallback(ctx.Connection, titleID, grantResult.Titles, grantResult.SpecialTitles, grantResult.IsSpecial)
+	rtmputils.SendTitleIcon(ctx, h.titleService, characterID, titleID, h.logger)
 }

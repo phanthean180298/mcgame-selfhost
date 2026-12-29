@@ -4,6 +4,10 @@ import { dict, listOf } from "./battle.ts";
 
 const [BY_FIGHTS, BY_TIME] = [1, 2];
 export interface Aura { readonly id: number; readonly state: number; readonly fights?: number; readonly until?: number; readonly own?: { readonly name: string; readonly words: string } }
+/** The states of titles stand far above the stored ones, the worn title is 0. They go with the title, so no press takes them away. */
+const TITLES_FROM = 2_100_000_000;
+export const ofTitle = ({ id }: Aura): boolean => id === 0 || id > TITLES_FROM;
+export const lasts = ({ until }: Aura, now: number): boolean => until === undefined || until > now;
 export type Auras = ReadonlyMap<number, Aura>;
 const auraOf = (value: Value): Aura => {
   const about = dict(value);
@@ -13,7 +17,7 @@ const auraOf = (value: Value): Aura => {
 };
 export const AURA_CHANGES: Readonly<Record<string, (all: Auras, value: Value | undefined) => Auras>> = {
   initLongBuff: (_, all) => new Map(listOf(all).map(auraOf).map((one) => [one.id, one])),
-  upLongBuff: (all, value) => { const one = auraOf(value ?? null); return one.id > 0 ? new Map([...all, [one.id, one]]) : all; },
+  upLongBuff: (all, value) => { const one = auraOf(value ?? null); return one.id >= 0 ? new Map([...all, [one.id, one]]) : all; },
   delBuff: (all, id) => new Map([...all].filter(([other]) => other !== Number(id))),
 };
 const MINUTE = 60_000;

@@ -123,6 +123,7 @@ func (h *Handler) giveTitle(ctx *rtmp.RPCContext, characterID int64, titleID int
 		return err
 	}
 	rtmputils.SendTitleGrantedCallback(ctx.Connection, titleID, granted.Titles, granted.SpecialTitles, granted.IsSpecial)
+	rtmputils.SendTitleIcon(ctx, h.titleService, characterID, titleID, h.logger)
 	if template := h.gameDataManager.GetTitle(titleID); template != nil {
 		_ = ctx.Connection.SendCallback("onAchieveTitle", template.N)
 	}

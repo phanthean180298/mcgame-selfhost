@@ -43,9 +43,21 @@ func (h *Handler) SetTitle(ctx *rtmp.RPCContext, args []interface{}) (interface{
 	}
 
 	h.broadcastTitleUpdate(ctx, charID, titleID, "onTitleUpdate", "Title update broadcasted to scene")
+	h.sendWornIcon(ctx, result)
 	h.sendNumbers(ctx, charID)
 
 	return result, nil
+}
+
+func (h *Handler) sendWornIcon(ctx *rtmp.RPCContext, result map[string]any) {
+	if done, _ := result["f"].(bool); !done {
+		return
+	}
+	if icon, _ := result["bd"].(map[string]any); icon != nil {
+		_ = ctx.Connection.SendCallback("upLongBuff", icon)
+		return
+	}
+	_ = ctx.Connection.SendCallback("delBuff", 0)
 }
 
 func (h *Handler) SetActTitle(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
