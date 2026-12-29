@@ -17,7 +17,7 @@ func (h *Handler) ShopClosePanel(ctx *rtmp.RPCContext, args []interface{}) (inte
 }
 
 func (h *Handler) UnlockMoney(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	h.logger.Info("UnlockMoney called", zap.Uint32("conn_id", ctx.ConnID), zap.Any("args", args))
+	h.logger.Info("UnlockMoney called", zap.Uint32("conn_id", ctx.ConnID))
 	if len(args) < 1 {
 		return false, nil
 	}

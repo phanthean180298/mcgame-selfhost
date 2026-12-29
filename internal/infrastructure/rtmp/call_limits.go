@@ -2,13 +2,14 @@
 // RPCConfig.as) keep it. Every other method may be called ten times at once and then five times a
 // second, and one connection may make 100 calls at once and then 30 a second. Before sign-in only
 // the calls in openBeforeSignIn are answered. Logged names and arguments are cut, because the client
-// chooses them.
+// chooses them, and MD5 texts are hidden, because they are passwords.
 package rtmp
 
 import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
 	"strings"
 	"time"
 
@@ -107,11 +108,13 @@ func loggedName(method string) string {
 	return method
 }
 
+var passwordProof = regexp.MustCompile(`\b[0-9a-fA-F]{32}\b`)
+
 func loggedArgs(method string, args []interface{}) string {
 	if strings.Contains(strings.ToLower(method), "pass") || method == "onConnectAuth" {
 		return "[hidden]"
 	}
-	text := fmt.Sprintf("%+v", args)
+	text := passwordProof.ReplaceAllString(fmt.Sprintf("%+v", args), "[hidden]")
 	if len(text) > maxLoggedArgs {
 		return text[:maxLoggedArgs]
 	}

@@ -22,7 +22,7 @@ func (h *Handler) LvUp(ctx *rtmp.RPCContext, args []interface{}) (interface{}, e
 		return nil, pkgerrors.ErrUnauthorized
 	}
 
-	h.logger.Info("LvUp called", zap.Int64("char_id", charID), zap.Any("args", args))
+	h.logger.Info("LvUp called", zap.Int64("char_id", charID))
 
 	if len(args) < 2 {
 		h.logger.Warn("LvUp: missing secondary password", zap.Int64("char_id", charID))

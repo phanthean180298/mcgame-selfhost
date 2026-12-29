@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"strings"
 	"testing"
 	"time"
 
@@ -169,5 +170,17 @@ func TestWaitingInLineKeepsTheConnection(t *testing.T) {
 	conn.RestartSignInClock()
 	if conn.signInOverdue(time.Minute) {
 		t.Fatal("a player waiting in line was cut off")
+	}
+}
+
+func TestPasswordTextsStayOutOfTheLog(t *testing.T) {
+	const proof = "e10adc3949ba59abbe56e057f20f883e"
+	for method, args := range map[string][]interface{}{"unlockMoney": {proof}, "dropItem": {float64(7), proof}, "addMail": {"Lan", map[string]interface{}{"text": "Chào"}, proof}} {
+		if got := loggedArgs(method, args); strings.Contains(got, proof) || !strings.Contains(got, "[hidden]") {
+			t.Fatalf("%s is logged as %q", method, got)
+		}
+	}
+	if got := loggedArgs("useItem", []interface{}{float64(1), "100"}); got != "[1 100]" {
+		t.Fatalf("other arguments changed: %q", got)
 	}
 }

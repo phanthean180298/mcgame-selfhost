@@ -34,21 +34,22 @@ func (h *Handler) DropItem(ctx *rtmp.RPCContext, args []interface{}) (interface{
 	if len(args) >= 2 {
 		passHash, _ = args[1].(string)
 	}
-	if passHash == "" {
-		h.logger.Warn("DropItem: missing secondary password", zap.Int64("character_id", characterID))
-		return rtmp.ErrorToResponse(pkgerrors.ErrUnauthorized), nil
-	}
-	if err := rtmputils.VerifySecondaryPassword(ctx.Context, h.accountRepo, ctx.AccountID, passHash); err != nil {
-		h.logger.Warn("DropItem: secondary password verification failed", zap.Int64("character_id", characterID), zap.Error(err))
-		if notifyErr := rtmputils.NotifySecondaryPasswordFailure(ctx.Connection); notifyErr != nil {
-			h.logger.Error("DropItem: failed to notify client about secondary password failure", zap.Error(notifyErr))
-		}
-		return rtmp.ErrorToResponse(pkgerrors.ErrUnauthorized), nil
-	}
-
 	it, err := h.itemService.GetItemByID(ctx.Context, characterID, itemID)
 	if err != nil {
 		return rtmp.ErrorToResponse(err), nil
+	}
+	if passHash == "" && h.itemService.IsPrecious(it) {
+		h.logger.Warn("DropItem: missing secondary password", zap.Int64("character_id", characterID))
+		return rtmp.ErrorToResponse(pkgerrors.ErrUnauthorized), nil
+	}
+	if passHash != "" {
+		if err := rtmputils.VerifySecondaryPassword(ctx.Context, h.accountRepo, ctx.AccountID, passHash); err != nil {
+			h.logger.Warn("DropItem: secondary password verification failed", zap.Int64("character_id", characterID), zap.Error(err))
+			if notifyErr := rtmputils.NotifySecondaryPasswordFailure(ctx.Connection); notifyErr != nil {
+				h.logger.Error("DropItem: failed to notify client about secondary password failure", zap.Error(notifyErr))
+			}
+			return rtmp.ErrorToResponse(pkgerrors.ErrUnauthorized), nil
+		}
 	}
 	fromSid := it.CalculateSID()
 

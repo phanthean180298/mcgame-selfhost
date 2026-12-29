@@ -250,6 +250,10 @@ func (i *Item) ToDTO() map[string]interface{} {
 	return dto
 }
 
+func (i *Item) ShownColor() int {
+	return displayIntValue(i.ToDTO()["color"])
+}
+
 func (i *Item) CalculateSID() int {
 	return SIDOf(i.SlotType, i.SlotIndex)
 }
