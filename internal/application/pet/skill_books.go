@@ -4,6 +4,7 @@
 // (kind 2) raise its stats: the buff of an active skill belongs to the turn it is used in.
 // The book decides who may read it, as the panel of the client does: the pet's class_id (not class_ids, which is 10 for
 // every divine beast) must be in req_class and its q_level at least propl_num. cre_kind only tells the family of a skill.
+// Two skills can share a name and a level ("Man Lực" of the book 2242): the first one of the table is the skill of the book.
 package pet
 
 import (
@@ -256,17 +257,28 @@ func (s *Service) resolvePetSkillBookSkill(bookTemplate *models.ItemTemplateTemp
 		}
 	}
 
+	if skill := s.gameDataManager.GetSkill(skillOfRenamedBook[bookTemplate.GetID()]); skill != nil {
+		return skill
+	}
+
 	var selected *models.SkillTemplate
 	for _, skill := range s.gameDataManager.GetAllSkills() {
 		if skill == nil || skill.Name != bookTemplate.Name {
 			continue
 		}
-		if selected == nil || int(skill.Level) < int(selected.Level) {
+		if selected == nil || isEarlierSkill(skill, selected) {
 			selected = skill
 		}
 	}
 
 	return selected
+}
+
+func isEarlierSkill(one, other *models.SkillTemplate) bool {
+	if int(one.Level) != int(other.Level) {
+		return int(one.Level) < int(other.Level)
+	}
+	return one.GetID() < other.GetID()
 }
 
 func (s *Service) petCanReadBook(p *domainpet.Pet, book *models.ItemTemplateTemplate) bool {

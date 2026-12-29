@@ -21,6 +21,9 @@ func skillNamesInBook(description string) []string {
 	names := make([]string, 0)
 	for _, part := range strings.Split(list, ",") {
 		name := strings.ToLower(strings.Join(strings.Fields(part), " "))
+		if right, wrong := listedNames[name]; wrong {
+			name = right
+		}
 		if name != "" {
 			names = append(names, name)
 		}
@@ -38,7 +41,7 @@ func lowestSkillsNamed(skills []*models.SkillTemplate, names []string) []*models
 		if !slices.Contains(names, name) {
 			continue
 		}
-		if known := lowest[name]; known == nil || int(skill.Level) < int(known.Level) {
+		if known := lowest[name]; known == nil || isEarlierSkill(skill, known) {
 			lowest[name] = skill
 		}
 	}

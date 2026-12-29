@@ -310,3 +310,9 @@ Closed, because the data gives no number or contradicts itself: Truyền Nhân N
 - Talent bag answers: the client applies `d` after `a`, so a slot is never in both.
 - Pet arena and carve space fights work the stats out again (`cmd/gameserver/fresh_pets.go`) instead of using the saved ones.
 - Not tried in the game yet. No server check for the level 50 the client asks before opening the pet guard.
+
+## Books whose skill has another name (29 Dec 2026)
+
+- A book finds its skill by name. 15 books carry another translation of the name and taught nothing; `internal/application/pet/skill_book_names.go` pairs them with their skill ("Thánh Thú Hủy Diệt" 4775 to 4779 teach "Thánh Thú Bảo Hộ").
+- When two skills share a name and a level, the first one of the table counts: "Man Lực" (2242) teaches 4172 (+5% / -5%), not 60903 (+5000).
+- Still refused, and not spent: 803, 874, 881 (BOSS family, the text names no skills), 889 (names two skills that do not exist), 1130 (its skill is an empty row), 2247 to 2249 (test books of the original).
