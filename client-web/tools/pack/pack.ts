@@ -58,12 +58,12 @@ const save = (name: string, data: string | Buffer): void => {
   mkdirSync(dirname(join(OUT, name)), { recursive: true });
   writeFileSync(join(OUT, name), data);
 };
-/** Shares the bytes with the original file where the disk can do that, so unchanged pictures take no extra room. */
+const bare = (path: string): string => path.replace(/\.\w+$/, "");
+/** Shares the bytes with the original file where the disk can do that, so unchanged pictures take no extra room. A sharper picture goes first, whichever table asks for it. */
 const share = (name: string, from: string): void => {
   mkdirSync(dirname(join(OUT, name)), { recursive: true });
-  copyFileSync(from, join(OUT, name), constants.COPYFILE_FICLONE);
+  copyFileSync(sharpOf(bare(name)) ?? from, join(OUT, name), constants.COPYFILE_FICLONE);
 };
-const bare = (path: string): string => path.replace(/\.\w+$/, "");
 
 async function drawPages(page: Page, pictures: readonly Cut[]): Promise<{ readonly spots: ReturnType<typeof layOut>["spots"]; readonly files: readonly Buffer[] }> {
   const { spots, pages } = layOut(pictures.map(({ width, height }) => ({ width: Math.ceil(width), height: Math.ceil(height) })), MOST);
