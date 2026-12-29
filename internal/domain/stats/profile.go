@@ -1,4 +1,8 @@
 // Open-sourced by BaoLT
+//
+// Agility gives no critical rate. The original names speed, dodge and hit for it (Language.as, GAMEPREDEF_S 9 and 513,
+// GUIDECANVAS_S 13); critical rate comes from equipment, skills and buffs, and for creatures from prop_critical of the data.
+// Up to 29 December 2026 a point of agility gave 0.1 here, which had no source.
 
 package stats
 
@@ -21,7 +25,6 @@ const (
 	CoeffHitFromAgility         = 0.05
 	CoeffDodgeFromAgility       = 0.11
 	CoeffSpeedFromAgility       = 1.70
-	CoeffCriticalFromAgility    = 0.10
 	DefaultGrowthScale          = 0.8
 
 	CreatureHPLevelExponent     = 3
@@ -95,7 +98,7 @@ func BuildBaseStats(p Profile) Result {
 	hit := p.SeedHit + int(effStr*CoeffHitFromStrength) + int(effAgi*CoeffHitFromAgility) + int(p.PropHit)
 	dodge := int(effAgi*CoeffDodgeFromAgility) + int(p.PropDodge)
 	speed := p.SeedSpeed + int(effAgi*CoeffSpeedFromAgility) + int(p.PropSpeed)
-	critical := int(effAgi*CoeffCriticalFromAgility) + int(p.PropCritical)
+	critical := int(p.PropCritical)
 
 	return Result{
 		MaxHP:        maxHP,

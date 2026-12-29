@@ -10,15 +10,15 @@ All character, pet, creature, and boss stat calculations now share a single form
 
 - HP from stamina: 8.50
 - MP from intelligence: 4.07; from energy/spirit: 5.75
-- SP from stamina: 5.00
-- Attack from strength: 1.60
-- MagicAttack from intelligence: 3.38; from energy/spirit: 1.15
+- SP: fixed at 150
+- Attack from strength: 1.90; from agility: 0.50
+- MagicAttack from intelligence: 2.00; from energy/spirit: 0.60
 - Defense from stamina: 2.57; from agility: 0.85
 - MagicDefense from intelligence: 2.71; from energy/spirit: 4.60
 - Hit from strength: 0.08; from agility: 0.05
 - Dodge from agility: 0.11
 - Speed from agility: 1.70
-- Critical from agility: 0.10
+- Critical from agility: none since 29/12/2026 (was 0.10; the client texts `GAMEPREDEF_S[9]`, `[513]` and `GUIDECANVAS_S[13]` name only speed, dodge and hit for agility). Critical comes from equipment, skills, buffs and `prop_critical`
 
 **Characters:** `Character.RecalculateStats()` populates a `stats.Profile` with `Strength = att_* + distributed Apt*` and `AptStrength = ClassAptStrength`. Class `apt_*` values are applied as per-mille efficiency multipliers in the shared stat engine (`effective_attr = attr + attr * apt / 1000`), not `/100`. The `ClassApt*` fields stay separate so distributed `Apt*` points (from aptitude items) remain independent of class aptitude. `applyClassDefaultStats` also sets `ClassApt*` from the class template's `apt_*` fields.
 

@@ -10,6 +10,7 @@ Cách làm: số có nguồn (bảng dữ liệu, chữ trong game, hướng d�
 | --- | --- | --- | --- |
 | Hệ số hàng trước, hàng sau | x0,7 và x0,9 | không có | client, bảng dữ liệu, hướng dẫn chính thức |
 | Hồi máu tăng theo cấp | +1% mỗi cấp | không có, chỉ theo chữ của chiêu | chữ của chiêu |
+| Bạo kích từ nhanh nhẹn | 0,1 điểm bạo mỗi điểm nhanh nhẹn | không có (Phan duyệt 29/12/2026) | chữ trong game (`GAMEPREDEF_S` 9 và 513, `GUIDECANVAS_S` 13) chỉ ghi tốc độ, né, chính xác |
 | Trần tỉ lệ bạo kích | 50% | 100% | hướng dẫn cũ ghi có người đạt 70% và hơn: http://www.lequ.com/mlxt/201010/7943.html |
 | Cánh 4191 trong Túi Quà Hắc Nhân Mã (4190) | 5% | không ra | chữ của túi chỉ nói "có thể" |
 | Độc theo cấp quái: Gai Hút Máu 2307, Phong Chi Phệ 3050 | không gây gì | vẫn trống | chữ chỉ ghi "tùy cấp độ quái" |

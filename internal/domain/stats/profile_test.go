@@ -218,3 +218,14 @@ func TestBuildBaseStats_AttackAndMagicAttackRebalance(t *testing.T) {
 		t.Fatalf("Attack = %d, MagicAttack = %d, want Attack > MagicAttack for this physical profile", got.Attack, got.MagicAttack)
 	}
 }
+
+func TestBuildBaseStats_AgilityGivesNoCritical(t *testing.T) {
+	profile := stats.Profile{GrowthScale: 1, Agility: 5000, AptAgility: 3000}
+	if got := stats.BuildBaseStats(profile).Critical; got != 0 {
+		t.Errorf("Critical = %d from agility alone, want 0", got)
+	}
+	profile.PropCritical = 28
+	if got := stats.BuildBaseStats(profile).Critical; got != 28 {
+		t.Errorf("Critical = %d, want the 28 of the data", got)
+	}
+}
