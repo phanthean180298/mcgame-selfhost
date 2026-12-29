@@ -2,6 +2,7 @@
 import { dict, type Dict } from "./battle.ts";
 import type { Bonus } from "./items.ts";
 import type { Line, NameTables } from "./tips.ts";
+import { number } from "./numbers.ts";
 
 /** One step of sublimation: the share against its element, then two numbers for weapons and two for armour. */
 export type SublimeRow = readonly [share: number, attack: readonly [Bonus, Bonus], defence: readonly [Bonus, Bonus]];
@@ -27,7 +28,6 @@ export function extrasOf(about: Dict): Extras {
 }
 
 const ATTACK_PLACES = new Set([3, 6, 7, 8, 9, 11, 50, 51, 52, 56]);
-const number = new Intl.NumberFormat("vi-VN");
 export function sublimeLines({ level, element }: NonNullable<Extras["sublime"]>, row: SublimeRow | undefined, place: number, names: NameTables): readonly Line[] {
   if (!row) return [];
   const attacks = ATTACK_PLACES.has(place);

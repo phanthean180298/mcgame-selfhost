@@ -37,7 +37,7 @@ export function needsOf([, , total, money, level, seconds]: StarStep, stars: Sta
   return [
     { words: `Cấp độ Tinh Cung yêu cầu：${total}`, met: totalOf(stars) >= total },
     { words: `Cấp độ nhân vật yêu cầu：${level}`, met: numberOf(self, "level") >= level },
-    { words: `Số bạc thăng cấp yêu cầu：${money.toLocaleString("vi-VN")}`, met: Math.max(numberOf(self, "money"), numberOf(self, "moneyBind")) >= money },
+    { words: `Số bạc thăng cấp yêu cầu：${money}`, met: Math.max(numberOf(self, "money"), numberOf(self, "moneyBind")) >= money },
     { words: `Thời gian thăng cấp yêu cầu：${clock(seconds)}`, met: true },
   ];
 }

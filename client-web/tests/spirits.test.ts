@@ -21,6 +21,6 @@ describe("the spirits of war", () => {
     expect(shownOf([[4, 1], [5, 1], [6, 2], [7, 2], [13, 3]]).map(([prop]) => prop)).toEqual([4, 6, 13]);
   });
   it("writes each stat as the original does", () => {
-    expect([amountOf(1, 5000), amountOf(13, 2500), amountOf(62, 150)]).toEqual(["5.000", "0,25", "1,5%"]);
+    expect([amountOf(1, 5000), amountOf(13, 2500), amountOf(62, 150)]).toEqual(["5000", "0.25", "1.5%"]);
   });
 });

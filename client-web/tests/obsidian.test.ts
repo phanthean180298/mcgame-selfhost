@@ -24,5 +24,5 @@ test("the server tells what the triangles of the second stage give", () => {
 });
 test("shares of the damage are told in percent", () => {
   expect(amountOf(59, 0.25)).toBe("25%");
-  expect(amountOf(1, 180_000)).toBe("180.000");
+  expect(amountOf(1, 180_000)).toBe("180000");
 });

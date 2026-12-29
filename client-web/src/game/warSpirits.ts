@@ -3,6 +3,7 @@ import { dict } from "./battle.ts";
 import type { Bonus } from "./items.ts";
 import type { Session } from "./session.ts";
 import type { Value } from "../net/channel.ts";
+import { plainNumber } from "./numbers.ts";
 
 /** What the step after this one costs, in stones or in gold, and what this one gives. */
 export interface SpiritStep { readonly stones: number; readonly gold: number; readonly gives: readonly Bonus[] }
@@ -22,7 +23,7 @@ const FLAT: ReadonlySet<number> = new Set([1, 4, 5, 6, 7, 11]);
 const PARTS: ReadonlySet<number> = new Set([13, 14, 31, 61]);
 /** Attack and defence stand twice in the table, once for each kind of blow. The original shows them once. */
 export const shownOf = (gives: readonly Bonus[]): readonly Bonus[] => gives.filter(([prop]) => prop !== 5 && prop !== 7).slice(0, 6);
-const format = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 4 });
+const format = plainNumber(4);
 export function amountOf(prop: number, amount: number): string {
   if (FLAT.has(prop)) return format.format(Math.floor(amount));
   return PARTS.has(prop) ? format.format(amount / 10000) : `${format.format(amount / 100)}%`;

@@ -9,10 +9,11 @@ import { furnaceData, number } from "./data.ts";
 import { make } from "./dom.ts";
 import { line, press } from "./exact.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
+import { plainNumber } from "../game/numbers.ts";
 
 const NAME = "Luyện hồn";
 const [YELLOW, CYAN] = ["#ffff00", "#00ffff"];
-const amount = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+const amount = plainNumber(2);
 
 export class SoulTraining {
   private box: HTMLElement | undefined;

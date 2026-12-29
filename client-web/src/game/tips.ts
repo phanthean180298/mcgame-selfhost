@@ -1,5 +1,6 @@
 /** What the explanations under the mouse say about things, skills and states: the words, order and numbers of the original. Pure rules, the look is in ui/tips.ts. */
 import { Places, type Bonus, type Owned, type Things } from "./items.ts";
+import { number } from "./numbers.ts";
 
 type Names = Readonly<Record<string, string>>;
 export interface NameTables {
@@ -31,7 +32,6 @@ const PERCENT = new Set([24, 25]);
 const MOST_HOLES = 10;
 /** A shop buys back for a quarter. */
 const BACK = 4;
-const number = new Intl.NumberFormat("vi-VN");
 const isMagic = ({ place }: ThingFacts): boolean => place >= MAGIC_PLACES[0] && place <= MAGIC_PLACES[1];
 
 /** The two main numbers grow with the stars, the other two never do. */

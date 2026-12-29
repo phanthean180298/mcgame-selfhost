@@ -36,7 +36,7 @@ export class FriendsSchool {
       id, cells: [name, String(told), String(brought)],
       open: (x, y) => popMenu(ui, x, y, personLines(this.meeting, id, name), [["Xóa đồ đệ", () => askBox(ui, "Sư đồ", "Xác nhận xóa đồ đệ này?", () => friends.dismiss(id))]]),
     })));
-    const raise = hint(press("Phổ cập", [317, 95, 38.6, 18.2], "green", () => friends.raise(), 11), `Thăng cấp chức nghiệp\nCấp tiếp theo cần ${next?.toLocaleString("vi-VN") ?? ""} điểm chức nghiệp`);
+    const raise = hint(press("Phổ cập", [317, 95, 38.6, 18.2], "green", () => friends.raise(), 11), `Thăng cấp chức nghiệp\nCấp tiếp theo cần ${next ?? ""} điểm chức nghiệp`);
     raise.disabled = next === undefined || points < next;
     return [line(`C.Độ ch.nghiệp:${TITLES[title] ?? TITLES[0]},điểm ch.nghiệp:${points},đồ đệ:${STUDENTS[title] ?? 0}`, [20, 95, 292, 20]), ...(next === undefined ? [] : [raise]), this.grid.element,
       press("Nhận đồ đệ", [169, 361, 52.2, 23], "plain", () => (title > 0

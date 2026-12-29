@@ -3,6 +3,7 @@ import { codesIn } from "./chatLinks.ts";
 import type { Value } from "../net/channel.ts";
 import { dict } from "./battle.ts";
 import { plain } from "./talk.ts";
+import { number as amount } from "./numbers.ts";
 
 export type Room = "local" | "world" | "guild" | "team" | "whisper" | "system" | "personal" | "event";
 export interface Line { readonly room: Room; readonly who: string; readonly words: string; /** The other person of a whisper. */ readonly person?: string; /** What was got, named after the words in the colour of its quality. */ readonly thing?: { readonly name: string; readonly color: number; readonly count: number } }
@@ -35,7 +36,6 @@ export function gotOf(value: Value | undefined): Line | undefined {
   return n ? { room: "personal", who: "", words: "Nhận: ", thing: { name: plain(n), color: Number(c ?? 0), count: Math.max(1, Number(q) || 1) } } : undefined;
 }
 const COINS: Readonly<Record<string, string>> = { money: "Bạc", gold: "Vàng", moneyBind: "Ngân phiếu", goldBind: "Kim phiếu" };
-const amount = new Intl.NumberFormat("vi-VN");
 const personal = (words: string): Line => ({ room: "personal", who: "", words });
 /** Money and experience that come or go are only told in the chat, with the words of the original. */
 export const coinsOf = (key: string, change: number): Line | undefined => (COINS[key] && change ? personal(`${change > 0 ? "Nhận" : "Mất"}: ${amount.format(Math.abs(change))} ${COINS[key]}`) : undefined);

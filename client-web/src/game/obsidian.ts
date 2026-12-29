@@ -3,6 +3,7 @@ import { dict, listOf } from "./battle.ts";
 import type { Bonus } from "./items.ts";
 import type { Session } from "./session.ts";
 import type { Value } from "../net/channel.ts";
+import { plainNumber } from "./numbers.ts";
 
 /** A corner stands at its place and costs stones, or gold when the stones are short. The first corner is free. */
 export type Corner = readonly [left: number, top: number, stones: number, gold: number];
@@ -34,7 +35,7 @@ export const STATS: readonly (readonly [prop: number, name: string])[] = [
   [1, "HP"], [4, "Công VL"], [5, "Công MP"], [6, "Phòng VL"], [7, "Phòng MP"], [11, "Tốc"], [13, "Bạo"], [14, "XPN"], [31, "Kháng Bạo"], [34, "Miễn Tử"], [61, "Kháng XPN"], [59, "Giảm STVL Cuối"], [60, "Giảm STMP Cuối"], [62, "Tăng STVL Cuối"], [63, "Tăng STMP Cuối"],
 ];
 const SHARES: ReadonlySet<number> = new Set([59, 60, 62, 63]);
-const format = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 4 });
+const format = plainNumber(4);
 export const amountOf = (prop: number, amount: number): string => (SHARES.has(prop) ? `${format.format(amount * 100)}%` : format.format(amount));
 export const wordsFor = (gives: readonly Bonus[]): string => gives.map(([prop, amount]) => `${STATS.find(([one]) => one === prop)?.[1] ?? `Thuộc tính ${prop}`} +${amountOf(prop, amount)}`).join("\n");
 

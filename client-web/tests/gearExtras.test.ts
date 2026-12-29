@@ -18,7 +18,7 @@ test("Kỳ Linh lines wear the colour of their share", () => {
 });
 test("a small magic weapon grows with its stars", () => {
   const { grown } = extrasOf({ flag: '{"succ0":{"propType":4,"propVal":3000},"succ2":{"propType":13,"propVal":3.5}}' });
-  expect(grownLines(grown!, 2, names).map(({ value, after }) => [value, after])).toEqual([["3.360", " (12%)"], ["3.9", " (12%)"]]);
+  expect(grownLines(grown!, 2, names).map(({ value, after }) => [value, after])).toEqual([["3360", " (12%)"], ["3.9", " (12%)"]]);
 });
 test("broken or empty flags tell nothing", () => {
   for (const flag of ["", null, "{oops", "7"]) expect(extrasOf({ flag, flag2: flag, flag3: flag })).toEqual({});

@@ -11,6 +11,7 @@ import { line, link, press, turner } from "./exact.ts";
 import { ground } from "./ground.ts";
 import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
+import { number as amount } from "../game/numbers.ts";
 
 const SIZE = { width: 700, height: 436 };
 const NAME = "Huy Chương Mạo Hiểm";
@@ -18,7 +19,6 @@ const GAINS = 16;
 /** Where the ten medals stand. Their names are in the middle below. */
 const MEDALS = [26.5, 90.5, 149.5, 211.5, 275.5, 341, 407.5, 474.5, 545.5, 613.5] as const;
 const NAME_WIDTH = 72;
-const amount = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 3 });
 
 export class ExplorerPanel {
   private box: HTMLElement | undefined;

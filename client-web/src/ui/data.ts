@@ -52,6 +52,7 @@ import type { StarData } from "../game/stars.ts";
 import type { ExtraTables } from "../game/gearExtras.ts";
 import type { NameTables, SkillFacts, StateFacts, SuitFacts, ThingFacts } from "../game/tips.ts";
 import type { Craft } from "../game/workshop.ts";
+import { number } from "../game/numbers.ts";
 import { make } from "./dom.ts";
 
 export type Service = readonly [choice: number, name: string, cost: number];
@@ -183,7 +184,7 @@ export const vipData = async (): Promise<VipData> => (await read("vip")) as VipD
 export const plays = async (): Promise<Plays> => (await read("plays")) as Plays;
 export const guides = async (): Promise<Guides> => (await read("guides")) as Guides;
 
-export const number = new Intl.NumberFormat("vi-VN");
+export { number };
 export const part = (title: string, ...inside: readonly Node[]): HTMLElement => make("section", "well", make("h3", "", title), ...inside);
 export function thing([name, count, icon]: Thing, before = "", after = ""): HTMLElement {
   const picture = make("img");

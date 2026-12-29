@@ -3,6 +3,7 @@ import type { Value } from "../net/channel.ts";
 import { dict } from "./battle.ts";
 import { STATS } from "./obsidian.ts";
 import type { Session } from "./session.ts";
+import { plainNumber } from "./numbers.ts";
 
 /** Hearts with following numbers: `amounts` and `melts` go up colour by colour from `color`. */
 export interface HeartFamily { readonly first: number; readonly color: number; readonly name: string; readonly picture: string; readonly kind: number; readonly prop: number; readonly words: string; readonly amounts: readonly number[]; readonly melts: readonly number[] }
@@ -32,7 +33,7 @@ const placeOf = (combo: number): number => Math.floor(combo / IN_PLACE) % IN_VES
 const [UNIT, PERCENT] = [10_000, 100];
 const SHARES: ReadonlySet<number> = new Set([59, 60, 62, 63]);
 const MORE_STATS: Readonly<Record<number, string>> = { 2: "MP", 8: "Chính xác", 9: "Né", 10: "Phản", 12: "Combo", 32: "Debuff Chính Xác", 58: "Kháng Debuff", 71: "SThương Bạo", 72: "Phá Kích" };
-const format = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 4 });
+const format = plainNumber(4);
 export const statName = (prop: number): string => STATS.find(([one]) => one === prop)?.[1] ?? MORE_STATS[prop] ?? `Thuộc tính ${prop}`;
 export const statWords = (prop: number, amount: number): string => `${statName(prop)} +${SHARES.has(prop) ? `${format.format(amount / PERCENT)}%` : format.format(amount / UNIT)}`;
 

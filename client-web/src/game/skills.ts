@@ -1,6 +1,7 @@
 /** The skills a character has and can learn, and what the next level asks for. */
 import type { Dict } from "./battle.ts";
 import { CLASS_RANKS, numberOf } from "./hero.ts";
+import { number as count } from "./numbers.ts";
 
 /** One level of a skill. Every level has its own number. */
 export type Step = readonly [id: number, level: number, exp: number, money: number, contribution: number, rank: number, words: string];
@@ -41,7 +42,6 @@ export function needsOf([, level, exp, money, contribution, rank]: Step, self: D
   ].filter(({ amount }) => amount > 0);
 }
 export interface NeedLine { readonly words: string; readonly met: boolean }
-const count = new Intl.NumberFormat("vi-VN");
 /** What the original tells above the button that learns or raises. A book is only asked for the first level of the skills that have one. */
 export function needLines(known: Known, name: string, step: Step, self: Dict, book?: { readonly name: string; readonly met: boolean }): readonly NeedLine[] {
   const [, level, exp, money, contribution, rank] = step;
