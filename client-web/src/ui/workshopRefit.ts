@@ -1,6 +1,6 @@
 /** The pages of the other works on gear: next level, quality, signature, element, locked numbers and taking apart. */
 import type { Owned } from "../game/items.ts";
-import { bagOf, levelOf, soulWords, type GuideName } from "../game/workshop.ts";
+import { levelOf, readyOf, soulWords, type GuideName } from "../game/workshop.ts";
 import { isPaid, partsOf, pilesAt, RefitWorkshop, smallPrice, wayLevels, wayNeeds, wayProblem, waySilver, wayWords, type Small, type Way } from "../game/workshopRefit.ts";
 import { cyan, label, numbers, sample, type Bench } from "./bench.ts";
 import { number, tipNames } from "./data.ts";
@@ -63,8 +63,7 @@ export function refitWorks(bench: Bench, draw: () => void, gearPlace: GearPlace)
     const price = piece ? smallPrice(what, piece, craft) : "Hãy đặt trang bị vào ô.";
     const cost = typeof price === "object" ? price : undefined;
     const fits = (one: Owned): boolean => cost !== undefined && one.template === cost.template && levelOf(one) >= cost.least;
-    /** The lowest level that will do, and of that the locked pile. */
-    const thing = chosenOf(material, fits) ?? [...bagOf(session.things, fits)].sort((one, two) => one.color - two.color || Number(two.bound) - Number(one.bound))[0];
+    const thing = chosenOf(material, fits) ?? readyOf(session.things, fits);
     const need = cost && sample(false, cost.template, cost.least - 1);
     const press = (): void => bench.run(async () => {
       if (what === "name") { await refit.name(piece!.id, thing!.id); return bench.tell("Đổi chữ ký thành công."); }

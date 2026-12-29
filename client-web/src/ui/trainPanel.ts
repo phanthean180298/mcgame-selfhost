@@ -23,6 +23,7 @@ const SIZE = { width: 459, height: 343 };
 const ELEMENTS = ["Quang", "Ám", "Phong", "Lôi", "Thủy", "Hỏa"] as const;
 export const PAGES = ["Cường Hóa", "Dung Hợp", "Tẩy Luyện", "Phục Sinh", "Tẩy Điểm", "Kỹ Năng", "Ảo Hóa", "Nguyên Tố"] as const;
 export type TrainPage = (typeof PAGES)[number];
+const READY: Partial<Record<TrainPage, readonly [kind: PillKind, template: number]>> = { "Phục Sinh": [Pill.growth, 1870], "Tẩy Điểm": [Pill.points, 1526] };
 const SAME = "Pet phụ phải cùng loại, cùng màu, đang nghỉ và đã gỡ trang bị.";
 const [HEAD, SLOT, TOLD, DEED] = [118, 138, 181, 214] as const;
 const hundredths = (value: number): string => String(Math.round(value * 100) / 100);
@@ -92,12 +93,21 @@ export class TrainPanel {
     if (!pets.has(this.main)) this.main = 0;
     this.used = this.used.filter((id) => pets.has(id) && id !== this.main);
     for (const [kind, id] of this.pills) if (!things.has(id)) this.pills.delete(kind);
+    this.layReady();
     const body = this.bodies.get(this.page)!;
     const { scrollTop } = body.querySelector(".train-guide") ?? { scrollTop: 0 };
     this.bag.clear();
     body.replaceChildren(at(make("div", "train-guide", GUIDES[this.page === "Dung Hợp" && this.senior ? "Dung hợp cao cấp" : this.page]), 10, 8, 414, 100), ...this.inside());
     body.querySelector(".train-guide")!.scrollTop = scrollTop;
     this.bag.draw(this.all.filter((one) => idOf(one) !== this.main && !this.used.includes(idOf(one))), [...this.seen, ...this.books].filter(({ thing }) => thing.id !== this.book && ![...this.pills.values()].includes(thing.id)));
+  }
+  /** Where only one kind of pill will do, it lies in its place by itself. */
+  private layReady(): void {
+    const [kind, template] = READY[this.page] ?? [];
+    if (!kind || this.pills.has(kind)) return;
+    const piles = this.seen.filter(({ thing }) => thing.template === template);
+    const pile = piles.find(({ thing }) => thing.bound) ?? piles[0];
+    if (pile) this.pills.set(kind, pile.thing.id);
   }
   private inside(): readonly HTMLElement[] {
     switch (this.page) {

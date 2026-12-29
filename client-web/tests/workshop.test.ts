@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { Dict } from "../src/game/battle.ts";
 import type { Owned } from "../src/game/items.ts";
-import { bestFill, canGrow, canMix, diamondFor, gearOf, mixRate, soulProblem, soulStoneFor, starRate, Workshop, type Craft, type Recipe } from "../src/game/workshop.ts";
+import { bestFill, canGrow, canMix, diamondFor, gearOf, mixRate, readyOf, soulProblem, soulStoneFor, starRate, Workshop, type Craft, type Recipe } from "../src/game/workshop.ts";
 
 const owned = (news: Partial<Owned>): Owned => ({ id: 1, equipment: false, template: 7, place: 2101, count: 1, color: 0, stars: 0, prefix: 0, bound: false, bonuses: [], ...news });
 const all = (...list: readonly Owned[]) => new Map(list.map((one) => [one.id, one]));
@@ -36,6 +36,11 @@ test("filling spends nothing better than the weakest material allows, and no lev
   const top = all(owned({ id: 1, color: 5, count: 9 }), owned({ id: 4, template: 27, color: 5 }), owned({ id: 5, template: 25, color: 5 }));
   expect(bestFill(recipe(60), top)).toEqual([undefined, undefined, undefined]);
   expect(bestFill(recipe(61), top).map((one) => one?.id)).toEqual([1, 4, 5]);
+});
+test("what lies ready by itself is the lowest level that will do, and of that the locked pile", () => {
+  const things = all(owned({ id: 1, template: 16, color: 4 }), owned({ id: 2, template: 16, color: 1 }), owned({ id: 3, template: 16, color: 1, bound: true }), owned({ id: 4, template: 16, color: 0 }), owned({ id: 5, template: 16, color: 1, bound: true, place: 9000 }));
+  const fits = (level: number) => (one: Owned): boolean => one.template === 16 && one.color >= level;
+  expect([0, 1, 2, 5].map((level) => readyOf(things, fits(level))?.id)).toEqual([4, 3, 1, undefined]);
 });
 
 const session = (answers: Readonly<Record<string, Dict>>) => {

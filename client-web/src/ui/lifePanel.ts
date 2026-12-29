@@ -36,7 +36,13 @@ function craftPage(bench: Bench, craftsman: Craftsman, dishes: readonly Dish[], 
   const inside = at(make("div", "work-window", at(levels, 22, 65, 70, 230), at(list, 96, 65, 95, 200), at(filter, 96, 268, 95), at(make("div", "area"), 194, 65, 181, 230), detail, at(make("div", "area"), 22, 298, 353, 35), foot), -BODY.left, -BODY.top);
   const view = make("div", "work-page", inside);
 
-  const choose = (next: Dish | undefined): void => { [dish, placed] = [next, []]; bench.closeTip(); draw(); };
+  /** The materials lie ready as soon as a dish is chosen. */
+  const choose = (next: Dish | undefined): void => {
+    [dish, placed] = [next, []];
+    if (next && knows(next, session.learned)) fill(next);
+    bench.closeTip();
+    draw();
+  };
   const line = (words: string, isOn: boolean, press: () => void, className = ""): HTMLButtonElement => {
     const one = make("button", `work-line ${className}`, words);
     Object.assign(one, { type: "button", ariaPressed: String(isOn), disabled: running !== undefined });
@@ -59,7 +65,7 @@ function craftPage(bench: Bench, craftsman: Craftsman, dishes: readonly Dish[], 
           if (run.stop || !isOpen() || !piles) break;
           await makeDish(session, craftsman, one, piles);
           made += 1;
-          if (all && !full(one)) fill(one);
+          if (!full(one)) fill(one);
         } while (all && full(one));
       } finally {
         running = undefined;

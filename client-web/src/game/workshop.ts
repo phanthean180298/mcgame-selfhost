@@ -66,6 +66,9 @@ export const gearOf = (things: Things, craft: Craft): readonly Owned[] =>
   [...things.values()].filter((one) => one.equipment && craft.gear[one.template] !== undefined && (isWorn(one) || inBag(one))).sort((one, two) => one.place - two.place);
 export const bagOf = (things: Things, fits: (thing: Owned) => boolean): readonly Owned[] =>
   [...things.values()].filter((one) => !one.equipment && inBag(one) && fits(one)).sort((one, two) => one.template - two.template || two.color - one.color || one.place - two.place);
+/** The thing that lies ready by itself: the lowest level that will do, and of that the locked pile. */
+export const readyOf = (things: Things, fits: (thing: Owned) => boolean): Owned | undefined =>
+  [...bagOf(things, fits)].sort((one, two) => one.color - two.color || Number(two.bound) - Number(one.bound))[0];
 export const isGem = (thing: Owned, craft: Craft): boolean => craft.gems[thing.template] !== undefined;
 export const canMix = (thing: Owned): boolean => (MATERIALS.has(thing.template) || thing.template === GUILD_MATERIAL) && thing.color < BEST_COLOR;
 export const canGrow = (thing: Owned, craft: Craft): boolean => (craft.gems[thing.template]?.[0] ?? 0) > 0;

@@ -59,3 +59,9 @@ Thăng cấp cánh (Linh Vũ, đổi hình dạng): server cũng chưa có `newW
 ## Kiểm tra
 
 Test nhỏ `tests/workshop.test.ts`, `tests/workshopPet.test.ts`, `tests/workshopMagic.test.ts`, `tests/workshopWing.test.ts`, `tests/workshopRefit.test.ts` và xem hình bảng với dữ liệu giả, máy tính và điện thoại. Chưa thử với server trong game.
+
+## Materials that lie ready (29 Dec 2026)
+
+Where only one kind of thing will do, it lies in its place by itself: `readyOf` takes the lowest level that will do, and of that the locked pile. This covers the diamond for holes, the materials of a recipe (`fill` when it is chosen, and again after making), the materials of a dish or medicine that is known, and in the training window the pills for "Phục Sinh" (1870) and "Tẩy Điểm" (1526).
+
+Left to the player, because the choice changes the result: gems for the holes, what to mix or grow, the star pill of a pet, the pill for aptitudes, skill books, and blessings or lucky stones that are optional.

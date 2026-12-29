@@ -41,7 +41,13 @@ export function makePage(bench: Bench, narrow: boolean): Page {
     one.addEventListener("click", press);
     return one;
   };
-  const choose = (next: Recipe | undefined): void => { [recipe, placed, rates, asked] = [next, [0, 0, 0], "", ""]; draw(); };
+  const fill = (one: Recipe): void => { placed = bestFill(one, session.things).map((thing) => thing?.id ?? 0); };
+  /** The materials lie ready as soon as a recipe is chosen. */
+  const choose = (next: Recipe | undefined): void => {
+    [recipe, placed, rates, asked] = [next, [0, 0, 0], "", ""];
+    if (next) fill(next);
+    draw();
+  };
   const chooseType = (next: number): void => { type = next; list.scrollTop = 0; choose(undefined); };
   classes.addEventListener("change", () => { hero = Number(classes.value); chooseType(recipesOf(type).length > 0 ? type : 0); });
 
@@ -73,6 +79,7 @@ export function makePage(bench: Bench, narrow: boolean): Page {
     const press = (): void => bench.run(async () => {
       await work.make(one![0], all);
       asked = "";
+      if (!isFull(one!, materials(one!))) fill(one!);
       bench.tell(`Chế tạo thành công ${one![1]}!`);
     });
     chances.replaceChildren(label("Tỷ lệ phẩm chất", 4, 10, 62), ...boxes, ...(bench.busy ? [at(make("div", "work-bar", make("i")), 32, 40, 183, 16)] : []), bench.action("Chế", ready, 297, 37, 50, press));
@@ -87,7 +94,7 @@ export function makePage(bench: Bench, narrow: boolean): Page {
       ...one[5].map(([template, count], index) => bench.place("Nguyên liệu", all[index], PLACES[index]!, 166, count > 0
         ? (from) => bench.pick("Đặt nguyên liệu", bagOf(session.things, (thing) => thing.template === template && fits(one, index)(thing)), from, (thing) => set(index, thing?.id ?? 0), all[index] !== undefined) : undefined)),
       bench.action("Tự đặt ng.liệu", true, 10, 206, 99, () => {
-        placed = bestFill(one, session.things).map((thing) => thing?.id ?? 0);
+        fill(one);
         if (!isFull(one, materials(one))) bench.tell("Không đủ nguyên liệu trong túi.");
         draw();
       }, "pay"));

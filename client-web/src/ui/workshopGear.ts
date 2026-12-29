@@ -1,6 +1,6 @@
 /** Changing gear: the list of the original at the left, the chosen work at the right. The chosen piece stays when the work changes. */
 import type { Owned } from "../game/items.ts";
-import { bagOf, DIAMOND, diamondFor, gearOf, HOLES, isGem, levelOf, soulProblem, soulStoneFor, soulWords, type GuideName } from "../game/workshop.ts";
+import { bagOf, DIAMOND, diamondFor, gearOf, HOLES, isGem, levelOf, readyOf, soulProblem, soulStoneFor, soulWords, type GuideName } from "../game/workshop.ts";
 import { cyan, label, sample, type Bench, type Page } from "./bench.ts";
 import { itemRow, number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
@@ -42,7 +42,7 @@ export function gearPage(bench: Bench, narrow: boolean, openWings: () => void): 
     const drilled = all?.filter((one) => one >= 0).length ?? 0;
     const most = piece ? craft.gear[piece.template]![0] : HOLES;
     const isFit = (one: Owned): boolean => one.template === DIAMOND && (!all || levelOf(one) >= diamondFor(drilled));
-    const thing = chosenOf(diamond, isFit);
+    const thing = chosenOf(diamond, isFit) ?? (all && drilled < most ? readyOf(session.things, isFit) : undefined);
     const words = !all ? "" : drilled >= most ? `Số lỗ hiện tại: ${drilled}, số lỗ đã đạt giới hạn` : `Số lỗ hiện tại: ${drilled}, cần: Kim cương cấp ${diamondFor(drilled)} trở lên`;
     const missing = !piece ? "Hãy đặt trang bị vào ô." : !piece.bound ? "Chỉ có trang bị khóa mới có thể đục lỗ!" : !all ? "Đang xem số lỗ..." : drilled >= most ? "Số lỗ đã đạt giới hạn." : !thing ? `Hãy đặt Kim cương cấp ${diamondFor(drilled)} trở lên vào ô.` : undefined;
     const press = (): void => bench.run(async () => {
