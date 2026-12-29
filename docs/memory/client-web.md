@@ -565,6 +565,12 @@ Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đ
 - `packSheet` packs all costumes of `TBL_EQUIPT_TEMPLATE` (position 21). Later ones exist only as `..._NEW.swf`. Two have no pictures in our copy (2060100200205 and 2060100200206): then `Actor` shows the class figure (`own`).
 - Before this, a costume without a packed sheet left the old picture standing, so a dropped shape seemed to stay until a reload.
 
+## Hình chiêu Hiệp Sĩ (29/12/2026)
+
+- Bảng `KNIGHT` trong `game/classSkills.ts` là bộ của video Hiệp Sĩ lần 3. Phan tự chỉ hình cho Bài Sơn Đảo Hải (442), Ngưng Khí Quyết (447), Thiên Ma Giải Thể (443), Ám Hồn (446) và không chê các chiêu còn lại. Ma Tính 311, Nộ Lôi Chiến 309, Liệt Diệm 414, Hồng Liên Xung Trảm 444 là phỏng đoán.
+- `own`: hình trên người ra chiêu trước khi chạy vào (Bài Sơn Đảo Hải, 439). `around`: hình quét một lần quanh người ra chiêu, không hiện trên từng mục tiêu (Hoành Tảo Thiên Quân, 440). Máy chủ không gửi lệnh chạy vào khi chiêu trúng nhiều mục tiêu, nên `lunge` và `homeward` trong `arena.ts` tự cho chạy vào rồi về, như trong video.
+- Chưa ghép: Ngọc Thạch Thiêu, Cường Hóa Tinh Chuẩn, Cường Hóa Bạo Nộ, Linh Hồn Võ Thánh, Ý Chí Tà Ma.
+
 ## Hình chiêu Xạ Thủ (29/12/2026)
 
 - Bảng ở `client-web/src/game/classSkills.ts`, tra theo tên chiêu và nguyên tố. Server gửi `element` cạnh `skill` (`tellElement` trong `element_chain.go`), vì một tên như Phi Vũ có sáu nguyên tố.

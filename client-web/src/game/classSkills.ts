@@ -6,9 +6,14 @@
  * our set of pictures does not have, so ours stays. The others follow the colour of the element and were chosen from a video.
  */
 import type { Effect } from "./effects.ts";
+
+/*
+ * The Knight: the set of the third video of 29 Dec 2026. Phan gave Bài Sơn Đảo Hải, Ngưng Khí Quyết, Thiên Ma Giải Thể and Ám Hồn their pictures
+ * and named no fault in the others. Liệt Diệm, Ma Tính, Nộ Lôi Chiến and Hồng Liên Xung Trảm were shown there as guesses.
+ */
 const file = (number: string): string => `2080130000${number}`;
-const shows = (look: string, more: { readonly wide?: string; readonly bullet?: string } = {}): Effect =>
-  ({ look: file(look), ...(more.wide ? { wide: file(more.wide) } : {}), ...(more.bullet ? { bullet: file(more.bullet) } : {}) });
+const shows = (look: string, more: { readonly wide?: string; readonly bullet?: string; readonly own?: string; readonly around?: boolean } = {}): Effect =>
+  ({ look: file(look), ...(more.own ? { own: file(more.own) } : {}), ...(more.around ? { around: true } : {}), ...(more.wide ? { wide: file(more.wide) } : {}), ...(more.bullet ? { bullet: file(more.bullet) } : {}) });
 /** 1 Quang, 2 Ám, 3 Phong, 4 Địa, 5 Thủy, 6 Hỏa. */
 type ByElement = Readonly<Record<number, Effect>>;
 const SKILLS: Readonly<Record<string, ByElement>> = {
@@ -24,6 +29,19 @@ const SKILLS: Readonly<Record<string, ByElement>> = {
   "vân phong biến chuyển": { 3: shows("408", { wide: "413" }) },
   "tinh hà chấn động": { 1: shows("454", { wide: "403" }), 2: shows("453", { wide: "403" }) },
 };
-/** The server tells the element beside the name. Without it nothing is known here. */
-export const classSkillEffect = (name: string, element: number): Effect | undefined => SKILLS[name]?.[element];
-export const CLASS_SKILL_LOOKS: readonly string[] = Object.values(SKILLS).flatMap((all) => Object.values(all)).flatMap(({ look, wide, bullet }) => [look, wide, bullet].filter((one) => one !== undefined));
+const KNIGHT: Readonly<Record<string, Effect>> = {
+  "bài sơn đảo hải": shows("442", { own: "439" }),
+  "hoành tảo thiên quân": shows("440", { around: true }),
+  "huyết mê cuồng sát": shows("441"),
+  "ngưng khí quyết": shows("447"),
+  "ma tính": shows("311"),
+  "thiên ma giải thể": shows("443"),
+  "ám hồn": shows("446"),
+  "táng thần": shows("445"),
+  "nộ lôi chiến": shows("309"),
+  "liệt diệm": shows("414"),
+  "hồng liên xung trảm": shows("444"),
+};
+/** The server tells the element of a Marksman skill beside the name. Without it nothing is known here. Skills of the Knight have none. */
+export const classSkillEffect = (name: string, element: number): Effect | undefined => SKILLS[name]?.[element] ?? KNIGHT[name];
+export const CLASS_SKILL_LOOKS: readonly string[] = [...Object.values(SKILLS).flatMap((all) => Object.values(all)), ...Object.values(KNIGHT)].flatMap(({ look, wide, bullet, own }) => [look, wide, bullet, own].filter((one) => one !== undefined));

@@ -56,6 +56,14 @@ test("fights show pictures made for fights, not what people wear or what belongs
   for (const look of [...looks, ...CLASS_SKILL_LOOKS]) expect(look).toMatch(/^2080130(0|10000[2-9]|10001)/);
   expect(EFFECTS.fire.wide).toBe("2080130000463");
 });
+test("the Knight shows the set settled on 29 Dec, and monsters with longer names do not", () => {
+  const shown = (name: string) => effectOf({}, name)?.look.slice(-3);
+  const settled = { "Bài Sơn Đảo Hải": "442", "Hoành Tảo Thiên Quân!": "440", "Huyết Mê Cuồng Sát": "441", "Ngưng Khí Quyết": "447", "Thiên Ma Giải Thể": "443", "Ám Hồn": "446", "Táng Thần": "445" };
+  for (const [name, look] of Object.entries(settled)) expect(shown(name)).toBe(look);
+  expect(effectOf({}, "Bài Sơn Đảo Hải")?.own).toBe("2080130000439");
+  expect(effectOf({}, "Hoành Tảo Thiên Quân")?.around).toBe(true);
+  expect(effectOf({}, "Táng Thần Quần Thể")).toBeUndefined();
+});
 test("the element told by the server picks the picture of a Marksman skill", () => {
   const kinds = { "phi vũ": "wind", "viêm bạo": "fire" } as const;
   expect(effectOf(kinds, "Phi Vũ", 5)?.look).toBe("2080130000418");

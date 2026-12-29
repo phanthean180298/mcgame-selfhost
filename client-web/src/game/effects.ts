@@ -9,9 +9,10 @@ export type Kind = "fire" | "nature" | "water" | "ice" | "thunder" | "earth" | "
 /**
  * Every picture is shown as large as it was drawn, with its own zero at the feet, as in the original.
  * `bullet` flies from the caster to the one it reaches, before the picture. `times` repeats short ones that go round. `wide` is the picture over the whole field when a skill strikes several.
+ * `own` plays on the caster before the way to the other. `around` plays the picture once round the caster with the blow, and none on the struck.
  * Only files with numbers below 100000 and a few after them belong to fights: 102xxx are the crowns and lights that people wear, 103xxx to 106xxx belong to windows.
  */
-export interface Effect { readonly look: string; readonly times?: number; readonly wide?: string; readonly bullet?: string }
+export interface Effect { readonly look: string; readonly times?: number; readonly wide?: string; readonly bullet?: string; readonly own?: string; readonly around?: boolean }
 const whole = (number: string): string => `2080130${number}`;
 const eff = (number: string, more: Partial<Effect> = {}): Effect => ({ look: whole(number), ...more });
 export const EFFECTS: Readonly<Record<Kind, Effect>> = {
