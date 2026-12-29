@@ -79,9 +79,9 @@ export function link(words: string, [left, top, width, height]: Spot, done: () =
   element.addEventListener("click", done);
   return element;
 }
-/** A thin line across, as the HRule of the original. */
 /** The two flourishes of the original at both ends of a heading (StandardTitle). */
 export const flourish = ([left, top, width, height]: Spot): HTMLElement => at(make("i", "flourish"), left, top, width, height);
+/** A thin line across, as the HRule of the original. */
 export const rule = (left: number, top: number, width: number): HTMLElement => at(make("hr", "rule"), left, top, width, 2);
 /** The small golden cross that adds one more. */
 export function adder(name: string, left: number, top: number, done: () => void): HTMLButtonElement {
@@ -95,6 +95,13 @@ export function turner(side: "left" | "right", name: string, [left, top, width, 
   const element = at(make("button", `turner ${side}`), left, top, width, height);
   element.type = "button";
   element.ariaLabel = name;
+  element.addEventListener("click", done);
+  return element;
+}
+/** The golden arrows that turn a figure round (BtnLoginTurnLeft, BtnLoginTurnRight). */
+export function spinner(side: "left" | "right", spot: Spot, done: () => void): HTMLButtonElement {
+  const element = at(make("button", `spinner ${side}`), ...spot);
+  Object.assign(element, { type: "button", ariaLabel: side === "left" ? "Xoay trái" : "Xoay phải" });
   element.addEventListener("click", done);
   return element;
 }

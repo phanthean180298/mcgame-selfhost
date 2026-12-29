@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { amountWords, bookOf, chipsOf, isLucky, makingOf, materialsFor, ownedIn, runesGive, runesOf, tryPrice, vesselLight, vesselPicture, vesselsOf, type DecoData } from "../src/game/deco.ts";
+import { kindOf } from "../tools/pack/decoTable.ts";
 import type { Owned } from "../src/game/items.ts";
 
 const row = (prop: number, amount: number) => ["Phù Văn", 1, 2, 1, prop, amount, 10, 25, 2, "a.png"] as const;
@@ -43,3 +44,4 @@ test("materials need exactly the colour of the recipe", () => {
   const found = materialsFor({ id: 1, level: 1, kind: 1, needs: [[7, 2, 2]] }, new Map([["1", thing(1, 3, 9)], ["2", thing(2, 2, 1)], ["3", thing(3, 2, 2)]]) as never);
   expect(found.map((one) => one?.id)).toEqual([3]);
 });
+test("a recipe names a group of treasures, where jewellery and books have changed places", () => { expect(["16-1-1", "16-1-3", "16-6-4", "16-2-11"].map(kindOf)).toEqual([1, 4, 3, 11]); });

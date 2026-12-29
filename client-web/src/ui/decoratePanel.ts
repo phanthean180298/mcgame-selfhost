@@ -12,7 +12,7 @@ import { TreasurePage } from "./decoTreasure.ts";
 import { VesselPage } from "./decoVessel.ts";
 import { make } from "./dom.ts";
 import { tabsAt } from "./exact.ts";
-import { at, dropWindow, originalWindow, showWindow, widenWindow } from "./original.ts";
+import { dropWindow, originalWindow, showWindow, widenWindow } from "./original.ts";
 import { tabRow } from "./tables.ts";
 
 const PAGES = ["Hồn Khí", "C.Hóa H.Khí", "Phù Văn", "Mật Bảo"].map((name) => ({ name }));
@@ -47,7 +47,7 @@ export class DecoratePanel {
     this.shapes.open();
     this.treasure.forget();
     this.tabs = tabsAt(tabRow("Hồn Khí Vương Tộc", PAGES, (page) => this.turn(page)), 24, 39, [60, 66, 60, 60]);
-    this.box = originalWindow("Hồn Khí Vương Tộc", { width: NARROW, height: HEIGHT }, () => this.close(), at(make("div", "well"), 15, 60, 570, 360), this.body, this.tabs);
+    this.box = originalWindow("Hồn Khí Vương Tộc", { width: NARROW, height: HEIGHT }, () => this.close(), this.body, this.tabs);
     this.box.classList.add("decorate");
     for (const changed of [this.session.selfChanged, this.session.aurasChanged]) changed.add(this.redraw);
     showWindow(this.ui, this.box);

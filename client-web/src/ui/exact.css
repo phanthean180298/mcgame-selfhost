@@ -70,3 +70,7 @@
 /* What one has just gained rises and fades. */
 .original .gain-words { text-shadow: var(--outline); animation: gain-words 1.4s ease-out forwards; }
 @keyframes gain-words { from { transform: translateY(0); opacity: 1; } 70% { opacity: 1; } to { transform: translateY(calc(-50 * var(--d))); opacity: 0; } }
+.spinner { padding: 0; border: 0; background: url("./original/spinright.webp") center / 100% 100% no-repeat; cursor: pointer; }
+.spinner:is(:hover, :focus-visible) { background-image: url("./original/spinrightover.webp"); outline: 0; }
+.spinner.left { background-image: url("./original/spinleft.webp"); }
+.spinner.left:is(:hover, :focus-visible) { background-image: url("./original/spinleftover.webp"); }

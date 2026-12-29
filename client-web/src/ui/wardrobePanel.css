@@ -7,10 +7,6 @@
 .dress:focus-visible { outline: 1px solid #ffdf71; }
 .original .dress-gives { line-height: 17.5px; text-align: center; }
 .wardrobe .draw-card { object-fit: contain; }
-.spinner { padding: 0; border: 0; background: url("./original/spinright.webp") center / 100% 100% no-repeat; cursor: pointer; }
-.spinner:is(:hover, :focus-visible) { background-image: url("./original/spinrightover.webp"); outline: 0; }
-.spinner.left { background-image: url("./original/spinleft.webp"); }
-.spinner.left:is(:hover, :focus-visible) { background-image: url("./original/spinleftover.webp"); }
 /* What was won: five beside each other. */
 .won-sets { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 194px; margin: 6px auto; }
 .won-sets .slot { width: 34px; height: 34px; }

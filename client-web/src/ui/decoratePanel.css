@@ -1,18 +1,30 @@
 /* "Hồn Khí Vương Tộc" (decoratePanel.ts). */
 .decorate .deco-art { pointer-events: none; }
-.decorate .deco-look { height: 20px; padding: 0 2px; border: 1px solid #4fb7c4; border-radius: 4px; background: #0b2430; color: #fff; font: 400 11px var(--face); }
-.decorate .deco-card { border: 1px solid #4fb7c4; border-radius: 4px; background: #0b2430cc; }
-.decorate .deco-card.chosen { border-color: #ffd76a; box-shadow: 0 0 0 1px #ffd76a; }
-.decorate .deco-card.gray { filter: grayscale(1) brightness(0.8); }
-.decorate .slot[aria-pressed="true"] { outline: 2px solid #ffd76a; outline-offset: -1px; }
-.decorate .vessel { padding: 0; border: 1px solid transparent; border-radius: 8px; background: none; color: #fff; cursor: pointer; }
-.decorate .vessel:hover, .decorate .vessel:focus-visible { border-color: #9be9f2; }
-.decorate .vessel[aria-pressed="true"] { border-color: #ffd76a; box-shadow: 0 0 8px #ffd76a; }
-.decorate .deco-list .leaf { display: block; width: 100%; margin: 0 0 2px; padding: 4px 2px; font-size: 11px; text-align: center; }
-.decorate .deco-list.tight .leaf { padding: 3px 1px; font-size: 10.5px; }
-.decorate .deco-bar { border-radius: 3px; background: #06161e; box-shadow: inset 0 0 0 1px #2d7f8c; }
-.decorate .deco-bar i { position: absolute; inset: 1px auto 1px 1px; width: calc(var(--share) - 2px); min-width: 0; border-radius: 2px; background: linear-gradient(#7be0ff, #1f86c9); }
-.decorate .deco-tree summary { padding: 3px 4px; color: #ffdf71; cursor: pointer; }
-.decorate .deco-tree details details { padding-left: 16px; }
-.decorate .deco-tree p { margin: 0; padding: 2px 4px 2px 20px; }
-.decorate .deco-tree .ready { color: #00ff00; }
+.decorate .deco-inside > * { position: absolute; }
+.decorate .deco-card { cursor: pointer; }
+.decorate .deco-card.still { cursor: default; }
+.decorate .deco-card[aria-current="true"]::after { content: ""; position: absolute; inset: 0; border: 0 solid transparent; border-image: url("./original/chosenframe.webp") 27 fill / 13px; pointer-events: none; }
+.decorate .gray { filter: grayscale(1) brightness(0.8); }
+.decorate .vessel { padding: 0; border: 0; background: none; cursor: pointer; }
+.decorate .vessel:is(:hover, :focus-visible) { filter: brightness(1.2); outline: 0; }
+.decorate .chapter { height: 29px; color: #fff; }
+.decorate .deco-given { text-align: center; }
+.decorate .tree small { position: static; margin-left: 12px; }
+/* Round places: a rune fills the whole circle. */
+.decorate .hole { overflow: visible; padding: 0; border-radius: 50%; background-image: url("./original/holeopen.webp"); }
+.decorate .hole.locked { background-image: url("./original/holeshut.webp"); }
+.decorate .hole[data-quality] { box-shadow: none; }
+.decorate .hole img { border-radius: 50%; }
+.decorate .hole[aria-pressed="true"] { outline: 0; }
+.decorate .hole[aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; background: url("./original/holechosen.webp") center / 100% 100% no-repeat; pointer-events: none; }
+.decorate .hole b { right: 14%; bottom: 6%; }
+.decorate .deco-rows { display: grid; align-content: start; gap: 2px; justify-items: center; }
+.decorate .deco-rows.wide { gap: 5px; }
+.decorate .deco-row { box-sizing: border-box; height: 20px; padding: 0; border: 0; background: none; color: #fff; font: 400 12px/20px var(--face); text-align: center; white-space: nowrap; text-shadow: var(--outline); cursor: pointer; }
+.decorate .deco-row:is(:hover, :focus-visible) { background: rgb(255 255 255 / 0.12); outline: 0; }
+.decorate .deco-row[aria-current="true"] { background: #ffff00; color: #000; text-shadow: none; }
+.deco-stars { display: inline-flex; vertical-align: middle; }
+.deco-stars img { width: 16px; height: 16px; }
+.deco-tip p { margin: 0; }
+.deco-tip header { display: flex; align-items: center; gap: 6px; }
+.deco-tip header img { width: 32px; height: 32px; }

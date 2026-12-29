@@ -7,7 +7,7 @@ import { askBox, attempt } from "./ask.ts";
 import { wardrobeData } from "./data.ts";
 import { coloured } from "./colouredWords.ts";
 import { make } from "./dom.ts";
-import { box as tickAt, flourish, line, lines, press, tabsAt, told, type Spot } from "./exact.ts";
+import { box as tickAt, flourish, line, lines, press, spinner, tabsAt, told } from "./exact.ts";
 import { sampleOf } from "./exchangePanel.ts";
 import { Figure } from "./figure.ts";
 import { slot } from "./frame.ts";
@@ -38,13 +38,6 @@ const DRAWS = [
 ] as const;
 /** The small words behind a dress that is not activated yet. */
 const READY = { none: undefined, set: "(Có bộ)", all: "(K.Hoạt)" } as const;
-/** The golden arrows under the figure. */
-function spinner(side: "left" | "right", spot: Spot, done: () => void): HTMLButtonElement {
-  const element = at(make("button", `spinner ${side}`), ...spot);
-  Object.assign(element, { type: "button", ariaLabel: side === "left" ? "Xoay trái" : "Xoay phải" });
-  element.addEventListener("click", done);
-  return element;
-}
 
 export class WardrobePanel {
   private box: HTMLElement | undefined;
