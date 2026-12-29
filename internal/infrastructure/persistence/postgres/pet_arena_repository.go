@@ -6,6 +6,7 @@
 package postgres
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -124,16 +125,16 @@ func (r *PetArenaRepository) GetRank(ctx context.Context, characterID int64, sea
 }
 
 func (r *PetArenaRepository) SaveBattle(ctx context.Context, battle *petarena.ArenaBattle) error {
-	battleLogJSON, err := json.Marshal(battle.BattleLog)
+	film, err := json.Marshal(battle.Film)
 	if err != nil {
-		battleLogJSON = []byte("[]")
+		return pkgerrors.Wrap(err, "failed to write down the film of a battle")
 	}
 
 	err = r.db.pool.QueryRow(ctx,
 		"select player.create_pet_arena_battle($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11)",
 		battle.AttackerID, battle.DefenderID, battle.AttackerPetID, battle.DefenderPetID,
 		battle.AttackerRatingBefore, battle.DefenderRatingBefore, battle.WinnerID,
-		battle.RatingChange, battleLogJSON, battle.Season, battle.CreatedAt,
+		battle.RatingChange, film, battle.Season, battle.CreatedAt,
 	).Scan(&battle.ID)
 
 	if err != nil {
@@ -257,20 +258,20 @@ type arenaBattleScanner interface {
 
 func scanArenaBattle(scanner arenaBattleScanner) (*petarena.ArenaBattle, error) {
 	battle := &petarena.ArenaBattle{}
-	var battleLogJSON []byte
+	var film []byte
 	err := scanner.Scan(
 		&battle.ID, &battle.AttackerID, &battle.DefenderID,
 		&battle.AttackerPetID, &battle.DefenderPetID,
 		&battle.AttackerRatingBefore, &battle.DefenderRatingBefore,
-		&battle.WinnerID, &battle.RatingChange, &battleLogJSON,
+		&battle.WinnerID, &battle.RatingChange, &film,
 		&battle.Season, &battle.CreatedAt,
 	)
 	if err != nil {
 		return nil, err
 	}
-	if len(battleLogJSON) > 0 {
-		if err := json.Unmarshal(battleLogJSON, &battle.BattleLog); err != nil {
-			battle.BattleLog = []petarena.BattleRound{}
+	if bytes.HasPrefix(film, []byte("{")) {
+		if err := json.Unmarshal(film, &battle.Film); err != nil {
+			return nil, err
 		}
 	}
 	return battle, nil

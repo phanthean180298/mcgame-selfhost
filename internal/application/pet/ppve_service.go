@@ -13,6 +13,7 @@ import (
 	"time"
 
 	domainchar "mcgame-server/internal/domain/character"
+	"mcgame-server/internal/domain/petarena"
 	domainfeature "mcgame-server/internal/domain/statfeature"
 
 	"go.uber.org/zap"
@@ -72,6 +73,7 @@ type PPVEService struct {
 	rank     PPVERankProvider
 	pets     PPVEPets
 	monster  PPVEMonster
+	stage    petarena.Stage
 	mu       sync.Mutex
 	logger   *zap.Logger
 }

@@ -22,14 +22,13 @@ package pet
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
 
+	"mcgame-server/internal/domain/petarena"
 	domainfeature "mcgame-server/internal/domain/statfeature"
 	"mcgame-server/internal/gamedata/models"
-	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
 )
@@ -38,7 +37,6 @@ const (
 	ppveKPByGoldCost  = 25
 	ppveKPByGoldYield = 50
 	ppveFreeKPAward   = 50
-	longestPPVEConfig = 8 << 10
 )
 
 var ppveAddtionCost = [3]int{10, 20, 50}
@@ -186,18 +184,12 @@ func (s *PPVEService) InitPanel(ctx context.Context, charID int64) (*PPVEState, 
 func (s *PPVEService) SaveConfig(ctx context.Context, charID int64, config map[string]interface{}) (*PPVEState, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if encoded, err := json.Marshal(config); err != nil || len(encoded) > longestPPVEConfig {
-		return nil, pkgerrors.ErrInvalidInput
-	}
 	state, err := s.LoadState(ctx, charID)
 	if err != nil {
 		return nil, err
 	}
 	applyPPVEDailyReset(state, ppveToday())
-	if config == nil {
-		config = map[string]interface{}{}
-	}
-	state.PPVEConfig = config
+	state.PPVEConfig = petarena.CleanTeam(config, 1, ppveTeamPlaces)
 	if err := s.saveState(ctx, charID, state); err != nil {
 		return nil, err
 	}

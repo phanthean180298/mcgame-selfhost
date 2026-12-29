@@ -38,7 +38,7 @@ type ArenaBattle struct {
 	DefenderRatingBefore int
 	WinnerID             *int64
 	RatingChange         int
-	BattleLog            []BattleRound
+	Film                 *Film
 	Season               int
 	CreatedAt            time.Time
 }
@@ -166,11 +166,6 @@ func (r *ArenaRanking) ToDTO() map[string]interface{} {
 }
 
 func (b *ArenaBattle) ToDTO() map[string]interface{} {
-	rounds := make([]map[string]interface{}, len(b.BattleLog))
-	for i, r := range b.BattleLog {
-		rounds[i] = r.ToDTO()
-	}
-
 	dto := map[string]interface{}{
 		"id":            b.ID,
 		"attackerId":    fmt.Sprintf("%d", b.AttackerID),
@@ -178,7 +173,6 @@ func (b *ArenaBattle) ToDTO() map[string]interface{} {
 		"attackerPetId": b.AttackerPetID,
 		"defenderPetId": b.DefenderPetID,
 		"ratingChange":  b.RatingChange,
-		"battleLog":     rounds,
 		"createdAt":     b.CreatedAt.Unix(),
 	}
 	if b.WinnerID != nil {

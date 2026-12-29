@@ -24,6 +24,7 @@ import (
 	appactivity "mcgame-server/internal/application/activity"
 	apppet "mcgame-server/internal/application/pet"
 	"mcgame-server/internal/infrastructure/rtmp"
+	"mcgame-server/internal/presentation/rtmp/utils"
 
 	"go.uber.org/zap"
 )
@@ -90,7 +91,7 @@ func (h *Handler) SavePPVEConf(ctx *rtmp.RPCContext, args []interface{}) (interf
 
 	config := map[string]interface{}{}
 	if len(args) > 0 {
-		if m, ok := args[0].(map[string]interface{}); ok {
+		if m, ok := utils.PlainAMF(args[0]).(map[string]interface{}); ok {
 			config = m
 		}
 	}
@@ -107,7 +108,7 @@ func (h *Handler) SavePPVEConf(ctx *rtmp.RPCContext, args []interface{}) (interf
 	h.sendActivityCallback(ctx, "onUpdatePPVEPanel",
 		h.ppveService.KPData(state),
 		h.ppveService.PPVEData(state),
-		config,
+		state.PPVEConfig,
 		false,
 	)
 	return nil, nil

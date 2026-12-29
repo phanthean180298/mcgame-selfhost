@@ -1,4 +1,5 @@
-// Entering the pet arena and fighting in it. Both sides send their whole team into one automatic fight.
+// Entering the pet arena and fighting in it. Both sides send their whole team into one automatic fight, in
+// which every pet follows the orders of its owner, and both may watch the film of it afterwards.
 // A fight that is not over after the last round is won by the defender. The original points of a single
 // fight are not in the client, so a fight only moves the rating that decides the rank.
 package petarena
@@ -8,15 +9,12 @@ import (
 	"errors"
 	"fmt"
 
-	"mcgame-server/internal/domain/pet"
 	"mcgame-server/internal/domain/petarena"
 
 	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
 )
-
-const teamRounds = 24
 
 func (s *Service) RegisterArenaEntry(ctx context.Context, charID int64, teamName string, confData map[string]interface{}) (*petarena.Entry, error) {
 	s.mu.Lock()
@@ -46,7 +44,7 @@ func (s *Service) RegisterArenaEntry(ctx context.Context, charID int64, teamName
 	if entry.TeamName == "" || teamName != keepTeamName {
 		entry.TeamName = teamName
 	}
-	entry.ConfData[entryTeam] = confData
+	entry.ConfData[entryTeam] = petarena.CleanTeam(confData, firstPlace, lastPlace)
 	entry.ConfData[entryGroup] = levelGroup(owner.Level)
 	return entry, s.arenaRepo.SaveEntry(ctx, entry)
 }
@@ -84,12 +82,14 @@ func (s *Service) Fight(ctx context.Context, attackerID int64, defenderID int64)
 	if err != nil {
 		return nil, nil, err
 	}
-	won, err := s.teamFight(ctx, attacker.entry, defender.entry)
+	match, err := s.teamFight(ctx, attacker.entry, defender.entry)
 	if err != nil {
 		return nil, nil, err
 	}
+	won := match.Result == petarena.TeamWon
 	change := s.simulator.RatingChange(attacker.ranking.Rating, defender.ranking.Rating, won)
 	battle := s.battleRecord(attacker.ranking, defender.ranking, change, won)
+	battle.Film = match.Film
 	if won {
 		attacker.ranking.RecordWin(change)
 		defender.ranking.RecordLoss(change)
@@ -134,31 +134,34 @@ func (s *Service) sides(ctx context.Context, attackerID, defenderID int64) (atta
 	return attacker, defender, err
 }
 
-func (s *Service) teamFight(ctx context.Context, attacker, defender *petarena.Entry) (bool, error) {
-	teams := make([][]*pet.Pet, 0, 2)
+func (s *Service) teamFight(ctx context.Context, attacker, defender *petarena.Entry) (petarena.Match, error) {
+	if s.stage == nil {
+		return petarena.Match{}, errors.New("pet arena: fights not configured")
+	}
+	teams := make([][]petarena.Member, 0, 2)
 	for _, entry := range []*petarena.Entry{attacker, defender} {
 		owner, err := s.owner(ctx, entry.CharacterID)
 		if err != nil {
-			return false, err
+			return petarena.Match{}, err
 		}
 		conf, _ := entry.ConfData[entryTeam].(map[string]interface{})
 		team, err := s.arenaTeam(ctx, owner, conf)
 		if errors.Is(err, ErrNoDuelPet) && entry == defender {
-			return false, ErrNoOpponent
+			return petarena.Match{}, ErrNoOpponent
 		}
 		if err != nil {
-			return false, err
+			return petarena.Match{}, err
 		}
 		teams = append(teams, team)
 	}
-	return s.simulator.SimulateTeams(teams[0], teams[1], teamRounds) == petarena.TeamWon, nil
+	return s.stage.PlayPets(teams[0], teams[1])
 }
 
 func (s *Service) battleRecord(attacker, defender *petarena.ArenaRanking, change int, won bool) *petarena.ArenaBattle {
 	battle := &petarena.ArenaBattle{
 		AttackerID: attacker.CharacterID, DefenderID: defender.CharacterID,
 		AttackerRatingBefore: attacker.Rating, DefenderRatingBefore: defender.Rating,
-		RatingChange: change, BattleLog: []petarena.BattleRound{}, Season: s.config.Season, CreatedAt: s.now(),
+		RatingChange: change, Season: s.config.Season, CreatedAt: s.now(),
 	}
 	if attacker.PetID != nil {
 		battle.AttackerPetID = *attacker.PetID

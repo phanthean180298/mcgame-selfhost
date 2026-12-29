@@ -16,6 +16,7 @@ type Handler struct {
 	arenaService *apppetarena.Service
 	logger       *zap.Logger
 	diary        Diary
+	inFight      func(battleID string) bool
 }
 
 type Diary interface {

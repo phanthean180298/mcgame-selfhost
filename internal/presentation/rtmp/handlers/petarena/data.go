@@ -5,6 +5,7 @@ package petarena
 import (
 	"fmt"
 	"mcgame-server/internal/infrastructure/rtmp"
+	"mcgame-server/internal/presentation/rtmp/utils"
 	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
@@ -134,16 +135,9 @@ func (h *Handler) PetFightConf(ctx *rtmp.RPCContext, args []interface{}) (interf
 		return nil, err
 	}
 
-	confData, ok := args[0].(map[string]interface{})
+	confData, ok := utils.PlainAMF(args[0]).(map[string]interface{})
 	if !ok {
-		if generic, mapOK := args[0].(map[interface{}]interface{}); mapOK {
-			confData = make(map[string]interface{}, len(generic))
-			for key, value := range generic {
-				confData[fmt.Sprintf("%v", key)] = value
-			}
-		} else {
-			return nil, pkgerrors.ErrInvalidArgs
-		}
+		return nil, pkgerrors.ErrInvalidArgs
 	}
 
 	payload := map[string]interface{}{
@@ -184,7 +178,7 @@ func (h *Handler) PetArenaTicket(ctx *rtmp.RPCContext, args []interface{}) (inte
 		return nil, err
 	}
 	teamName, _ := args[0].(string)
-	confData, ok := args[1].(map[string]interface{})
+	confData, ok := utils.PlainAMF(args[1]).(map[string]interface{})
 	if !ok {
 		return nil, pkgerrors.ErrInvalidArgs
 	}

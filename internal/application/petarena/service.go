@@ -24,6 +24,7 @@ type Service struct {
 	petRepo   pet.Repository
 	charRepo  CharacterRepository
 	simulator *petarena.BattleSimulator
+	stage     petarena.Stage
 	logger    *zap.Logger
 	config    *petarena.ArenaConfig
 	now       func() time.Time
@@ -48,6 +49,10 @@ func NewService(arenaRepo petarena.Repository, petRepo pet.Repository, logger *z
 
 func (s *Service) SetCharacterRepository(repo CharacterRepository) {
 	s.charRepo = repo
+}
+
+func (s *Service) SetStage(stage petarena.Stage) {
+	s.stage = stage
 }
 
 func (s *Service) SetBattlePet(ctx context.Context, charID int64, petID int64) error {
@@ -128,6 +133,9 @@ func (s *Service) SavePetFightConfig(ctx context.Context, charID int64, configKe
 		CharacterID: charID,
 		ConfigKey:   configKey,
 		ConfData:    confData,
+	}
+	if team, ok := confData[duelTeam].(map[string]interface{}); ok {
+		config.ConfData = map[string]interface{}{duelTeam: petarena.CleanTeam(team, firstPlace, lastPlace)}
 	}
 	return s.arenaRepo.SaveFightConfig(ctx, config)
 }

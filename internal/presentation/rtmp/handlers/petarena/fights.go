@@ -152,30 +152,6 @@ func (h *Handler) ClearArenaCD(ctx *rtmp.RPCContext, args []interface{}) (interf
 	return true, nil
 }
 
-func (h *Handler) ReplayPetFight(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	if err := ensureArgs(args, 1); err != nil {
-		return nil, err
-	}
-
-	battleID, err := parseInt64Arg(args[0])
-	if err != nil {
-		return nil, err
-	}
-
-	battle, err := h.arenaService.GetBattle(ctx.Context, battleID)
-	if err != nil {
-		return rtmp.ErrorToResponse(err), nil
-	}
-
-	return map[string]interface{}{
-		"battleLog": battle.ToDTO()["battleLog"],
-	}, nil
-}
-
-func (h *Handler) ReplayPetPVEFight(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	return h.ReplayPetFight(ctx, args)
-}
-
 func mapArenaResult(attackerWon bool) int {
 	if attackerWon {
 		return 1

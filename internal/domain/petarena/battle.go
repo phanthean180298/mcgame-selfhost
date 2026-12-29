@@ -205,3 +205,10 @@ func max(a, b int) int {
 	}
 	return b
 }
+
+func criticalPermille(stats map[string]int, owner *pet.Pet) int {
+	if owner.Property["_permille_v2"] == true {
+		return stats["critical"]
+	}
+	return stats["critical"] * 10
+}

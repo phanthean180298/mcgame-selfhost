@@ -57,6 +57,13 @@ func (w wallets) Update(_ context.Context, char *domainchar.Character) error {
 	return nil
 }
 
+type stubStage struct{ home, away []domainpetarena.Member }
+
+func (s *stubStage) PlayPets(home, away []domainpetarena.Member) (domainpetarena.Match, error) {
+	s.home, s.away = home, away
+	return domainpetarena.Match{Result: domainpetarena.TeamWon, Film: &domainpetarena.Film{Steps: []interface{}{"end"}}}, nil
+}
+
 func team(petID int64) map[string]interface{} {
 	return map[string]interface{}{"5": map[string]interface{}{"pid": float64(petID)}}
 }
@@ -67,6 +74,7 @@ func newArena(t *testing.T) (*Service, wallets, *time.Time) {
 	clock := time.Date(2026, 12, 24, 10, 0, 0, 0, time.UTC)
 	service := NewService(&arenaRepo{rankings: map[int64]*domainpetarena.ArenaRanking{}}, &petByID{}, zap.NewNop())
 	service.SetCharacterRepository(gold)
+	service.SetStage(&stubStage{})
 	service.now = func() time.Time { return clock }
 	for id := int64(1); id <= 2; id++ {
 		if _, err := service.RegisterArenaEntry(context.Background(), id, "Doi", team(id*10)); err != nil {

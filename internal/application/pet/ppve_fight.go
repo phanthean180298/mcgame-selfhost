@@ -1,7 +1,8 @@
 // Open-sourced by BaoLT
 
 // The fight for the next floor of the carve space. The five places of the saved team fight on their own
-// against the team of the floor for at most 24 rounds, as the client's texts say. Only a win uses up a try.
+// against the team of the floor for at most 24 rounds, as the client's texts say, every pet by the orders its
+// owner wrote down. The window counts the places from the left, from 1 to 5. Only a win uses up a try.
 package pet
 
 import (
@@ -14,11 +15,11 @@ import (
 )
 
 const (
-	ppveRounds      = 24
 	ppveTeamPlaces  = 5
 	ppveLevelAhead  = 5
 	ppveFloorLevel  = 30
 	ppveEnemyFloors = 30
+	ppveMiddlePlace = 5
 )
 
 var ErrPPVENoTeam = errors.New("ppve: no pet set for the challenge")
@@ -29,8 +30,8 @@ type PPVEPets interface {
 
 type PPVEMonster func(level, place int) *domainpet.Pet
 
-func (s *PPVEService) SetFights(pets PPVEPets, monster PPVEMonster) {
-	s.pets, s.monster = pets, monster
+func (s *PPVEService) SetFights(pets PPVEPets, monster PPVEMonster, stage petarena.Stage) {
+	s.pets, s.monster, s.stage = pets, monster, stage
 }
 
 func FloorEnemies(floor int) (level, count int) {
@@ -38,7 +39,7 @@ func FloorEnemies(floor int) (level, count int) {
 }
 
 func (s *PPVEService) FightNextFloor(ctx context.Context, charID int64) (petarena.TeamResult, error) {
-	if s == nil || s.pets == nil || s.monster == nil || s.chars == nil {
+	if s == nil || s.pets == nil || s.monster == nil || s.stage == nil || s.chars == nil {
 		return petarena.TeamNotOver, errors.New("ppve: fights not configured")
 	}
 	state, err := s.LoadState(ctx, charID)
@@ -53,23 +54,24 @@ func (s *PPVEService) FightNextFloor(ctx context.Context, charID int64) (petaren
 		return petarena.TeamNotOver, err
 	}
 	level, count := FloorEnemies(state.PPVEFloor + 1)
-	enemies := make([]*domainpet.Pet, 0, count)
+	enemies := make([]petarena.Member, 0, count)
 	for place := 0; place < count; place++ {
 		enemy := s.monster(level, place)
 		if enemy == nil {
 			return petarena.TeamNotOver, fmt.Errorf("ppve: no monster for place %d", place)
 		}
-		enemies = append(enemies, enemy)
+		enemies = append(enemies, petarena.Member{Pet: enemy, Place: ppveMiddlePlace + place})
 	}
-	return petarena.NewBattleSimulator().SimulateTeams(team, enemies, ppveRounds), nil
+	match, err := s.stage.PlayPets(team, enemies)
+	return match.Result, err
 }
 
-func (s *PPVEService) challengeTeam(ctx context.Context, charID int64, state *PPVEState) ([]*domainpet.Pet, error) {
+func (s *PPVEService) challengeTeam(ctx context.Context, charID int64, state *PPVEState) ([]petarena.Member, error) {
 	owner, err := s.chars.FindByID(ctx, charID)
 	if err != nil {
 		return nil, fmt.Errorf("ppve: read owner: %w", err)
 	}
-	team := []*domainpet.Pet{}
+	team := []petarena.Member{}
 	kinds := map[int]bool{}
 	for place := 1; place <= ppveTeamPlaces; place++ {
 		entry, _ := state.PPVEConfig[fmt.Sprintf("%d", place)].(map[string]interface{})
@@ -89,7 +91,9 @@ func (s *PPVEService) challengeTeam(ctx context.Context, charID int64, state *PP
 		if err != nil {
 			return nil, err
 		}
-		team = append(team, boosted)
+		team = append(team, petarena.Member{
+			Pet: boosted, Place: petarena.TeamPlaces[place-1], Orders: petarena.OrdersOf(entry["cmdList"]),
+		})
 	}
 	if len(team) == 0 {
 		return nil, ErrPPVENoTeam

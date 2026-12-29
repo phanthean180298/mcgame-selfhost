@@ -10,10 +10,12 @@ import (
 
 	domainchar "mcgame-server/internal/domain/character"
 	"mcgame-server/internal/domain/pet"
+	"mcgame-server/internal/domain/petarena"
 )
 
 const (
 	firstPlace     = 5
+	lastPlace      = 9
 	petLevelsAhead = 5
 	noGroup        = -1
 	purpleColor    = 3
@@ -104,13 +106,18 @@ func (s *Service) checkTeam(ctx context.Context, owner *domainchar.Character, co
 	return ids, nil
 }
 
-func (s *Service) arenaTeam(ctx context.Context, owner *domainchar.Character, conf map[string]interface{}) ([]*pet.Pet, error) {
+func (s *Service) arenaTeam(ctx context.Context, owner *domainchar.Character, conf map[string]interface{}) ([]petarena.Member, error) {
 	group := levelGroup(owner.Level)
 	if group == noGroup {
 		return nil, ErrArenaLevel
 	}
-	team, kinds := []*pet.Pet{}, map[int]bool{}
-	for _, id := range teamPetIDs(conf, groupPets[group]) {
+	team, kinds := []petarena.Member{}, map[int]bool{}
+	for place := firstPlace; place < firstPlace+groupPets[group]; place++ {
+		entry, _ := conf[fmt.Sprintf("%d", place)].(map[string]interface{})
+		id := petNumber(entry["pid"])
+		if id <= 0 {
+			continue
+		}
 		member, err := s.petRepo.FindByID(ctx, id)
 		if err != nil || !fitsTeam(member, owner, kinds) {
 			continue
@@ -121,7 +128,7 @@ func (s *Service) arenaTeam(ctx context.Context, owner *domainchar.Character, co
 				return nil, fmt.Errorf("pet arena: prepare pet: %w", err)
 			}
 		}
-		team = append(team, member)
+		team = append(team, petarena.Member{Pet: member, Place: place, Orders: petarena.OrdersOf(entry["cmdList"])})
 	}
 	if len(team) == 0 {
 		return nil, ErrNoDuelPet
