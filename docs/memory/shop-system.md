@@ -54,3 +54,9 @@ This keeps immediate shop updates aligned with later `bagSort` results and prese
 - `exchangeItem(credit, amount)` calls `player.buy_credit_good`: price, points, limit and goods in one transaction, a row in `player.credit_purchases`, then memory follows (`PlayerCache.Grant` with `PointType` and `PointCost`). It answers the counts of the same kind of limit; a refusal is a red note without an answer. `updateLimit` answers the four counts.
 - Limits: 1 a day, 2 a week from Monday, 3 a calendar month, 4 for ever, all in Vietnamese time, for one character. Text of the original: "Giới hạn đổi mỗi người".
 - Which points a shop takes: `creditShopPoints` in `internal/application/shop/credit.go`. The server keeps no points `dmbk2509p` (shop 8) and `tkyyhpointV2` (shop 9), so both refuse.
+
+## Pet arena shop, 98 (2026-12-29)
+
+- Opened from the Đấu Pet window with `openShopDirect(98)`; it takes `paPnt` (currency 19). No NPC has this shop, so the packer (`client-web/tools/pack/shops.ts`) left it out and the window stood empty. Shops of that kind are listed in `OF_WINDOWS` there. Shop 115 (`PetArenaActivityPanel` of the original) is of the same kind, but client-web has no window for it.
+- Its 50 goods and prices equal the six pages Phan sent on 29 December 2026. Two more on the last page have no template in our data: orange books "Kích Thích ..." and "Vạn Pháp ..." at 30,000 points. The four "Kích Thích Tiềm Năng" books are purple, so they are not taken for the first one. Waits for the full names and texts from Phan.
+- "Mật Thư" and "Cấm Kỵ" books name two skills under "Cần có". `LearnSkillFromBook` does not check them.

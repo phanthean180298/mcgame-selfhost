@@ -13,6 +13,8 @@ const RETIRED = new Set([...readFileSync(join(ROOT, "internal/domain/item/retire
 const TABS = [["Pet", "67"], ["Quý", "65"], ["Ng.liệu", "66"], ["B.thạch", "36"], ["Sách", "35"], ["Skill", "81"], ["Điểm", "70"], ["Thời trang", "88"], ["Vật phẩm bay", "89"]] as const;
 const MARKED = [["Hot", "1"], ["Sale", "2"], ["New", "4"]] as const;
 const BONUSES = [["mainProp1", "mainPropNum1"], ["mainProp2", "mainPropNum2"], ["prop1", "propNum1"], ["prop2", "propNum2"]] as const;
+/** Shops that a window opens by itself (openShopDirect), so no person names them: 98 takes the points of the pet arena. */
+const OF_WINDOWS = ["98"];
 const count = (value: string | undefined): number => Number(value) || 0;
 type Templates = ReadonlyMap<string, Row>;
 
@@ -68,7 +70,10 @@ export function packShops(save: (name: string, data: string) => void): void {
   const currencies = currenciesOf();
   const slots = rowsOf("TBL_SHOP_SLOT").filter(({ type, itemId }) => type === EQUIPMENT || !RETIRED.has(itemId!)).toSorted((one, two) => count(one.position) - count(two.position));
   const goods = (fits: (slot: Row) => boolean): readonly Good[] => slots.filter((slot) => slot.sid !== VIP_SHOP && slot.st !== HIDDEN && fits(slot)).map((slot) => goodOf(slot, items, equipment)).filter((good) => good !== undefined && good[3].every(([kind]) => kind <= 0 || kind in currencies)) as readonly Good[];
-  const people = Object.fromEntries([...new Set(rowsOf("TBL_NPC").map(({ shopId }) => shopId!))].filter((id) => count(id) > 0).map((id) => [id, goods(({ sid }) => sid === id)]));
+  const people = Object.fromEntries([...new Set([...rowsOf("TBL_NPC").map(({ shopId }) => shopId!), ...OF_WINDOWS])].filter((id) => count(id) > 0).map((id) => [id, goods(({ sid }) => sid === id)]));
+  /** Some of its goods share a place; the original shows those by number. */
+  const places = new Map(slots.map(({ id, position }) => [Number(id), count(position)]));
+  for (const id of OF_WINDOWS) people[id] = people[id]!.toSorted((one, two) => places.get(one[0])! - places.get(two[0])! || one[0] - two[0]);
   const system = new Set<string>(TABS.map(([, sid]) => sid));
   const big = [...MARKED.map(([name, mark]) => [name, goods(({ st, sid }) => st === mark && system.has(sid!))] as const), ...TABS.map(([name, shop]) => [name, goods(({ sid }) => sid === shop)] as const)];
   save("data/shops.json", JSON.stringify({ people, big, currencies }));
