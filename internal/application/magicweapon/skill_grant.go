@@ -1,5 +1,8 @@
 // Open-sourced by BaoLT
 
+// Skills of worn magic weapons, main and sub, are learned while the weapon is worn. The base skill of a main weapon
+// stands in its template, the one of a sub weapon is drawn from its pool and kept on the thing (t1).
+
 package magicweapon
 
 import (
@@ -35,7 +38,7 @@ func (g *SkillGranter) GrantOnEquip(ctx context.Context, charID int64, equip *do
 		return nil
 	}
 	tpl := g.gameData.GetEquipment(equip.TemplateID)
-	if !domainmw.IsMainTemplate(tpl) {
+	if !domainmw.IsMWTemplate(tpl) {
 		return nil
 	}
 	for _, sid := range collectMWSkillIDs(equip, tpl) {
@@ -88,7 +91,7 @@ func (g *SkillGranter) RevokeOnUnequip(ctx context.Context, charID int64, equip 
 		return nil
 	}
 	tpl := g.gameData.GetEquipment(equip.TemplateID)
-	if !domainmw.IsMainTemplate(tpl) {
+	if !domainmw.IsMWTemplate(tpl) {
 		return nil
 	}
 	for _, sid := range collectMWSkillIDs(equip, tpl) {

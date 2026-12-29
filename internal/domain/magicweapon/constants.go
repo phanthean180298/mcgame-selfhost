@@ -1,5 +1,7 @@
 // Open-sourced by BaoLT
 
+// SlotPosition is the place in the row of worn things, one less than the position in the template (15 to 20).
+
 package magicweapon
 
 const (
@@ -10,12 +12,12 @@ const (
 )
 
 const (
-	SlotPositionMain  = 15
-	SlotPositionSub1  = 16
-	SlotPositionSub2  = 17
-	SlotPositionSub3  = 18
-	SlotPositionSub4  = 19
-	SlotPositionSub5  = 20
+	SlotPositionMain  = 14
+	SlotPositionSub1  = 15
+	SlotPositionSub2  = 16
+	SlotPositionSub3  = 17
+	SlotPositionSub4  = 18
+	SlotPositionSub5  = 19
 	SlotPositionFirst = SlotPositionMain
 	SlotPositionLast  = SlotPositionSub5
 )

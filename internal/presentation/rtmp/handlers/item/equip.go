@@ -112,6 +112,7 @@ func (h *Handler) EquipOn(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 	itBefore, _ := h.itemService.GetItemByID(ctx.Context, characterID, itemID)
 	var oldSid int
 	wasBound := itBefore == nil || itBefore.IsBound
+	oldSkill := domainmw.TSlotValue(itBefore, 1)
 	if itBefore != nil {
 		oldSid = itBefore.CalculateSID()
 	}
@@ -126,7 +127,7 @@ func (h *Handler) EquipOn(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 
 	if itAfter != nil {
 		ctx.Connection.SendCallback("onMoveItem", float64(oldSid), float64(itAfter.CalculateSID()), float64(itemID))
-		if !wasBound {
+		if !wasBound || domainmw.TSlotValue(itAfter, 1) != oldSkill {
 			ctx.Connection.SendCallback("onChangeEquiptInst", h.itemDTO(itAfter))
 		}
 	}
@@ -140,7 +141,7 @@ func (h *Handler) EquipOn(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 		h.checkBagCapacityWarning(ctx, characterID)
 	}
 
-	if itAfter != nil && domainmw.IsMainPosition(itAfter.SlotIndex) && h.mwSkillGranter != nil {
+	if itAfter != nil && domainmw.IsAnyMWPosition(itAfter.SlotIndex) && h.mwSkillGranter != nil {
 		if displaced != nil {
 			if err := h.mwSkillGranter.RevokeOnUnequip(ctx.Context, characterID, displaced); err != nil {
 				h.logger.Warn("MW revoke skills on change failed", zap.Error(err))
@@ -222,7 +223,7 @@ func (h *Handler) EquipOff(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		unequipID = unequipped.ID
 	}
 
-	if it != nil && domainmw.IsMainPosition(int(targetSlot)) && h.mwSkillGranter != nil {
+	if it != nil && domainmw.IsAnyMWPosition(int(targetSlot)) && h.mwSkillGranter != nil {
 		if err := h.mwSkillGranter.RevokeOnUnequip(ctx.Context, characterID, it); err != nil {
 			h.logger.Warn("MW revoke skills on unequip failed", zap.Error(err))
 		}

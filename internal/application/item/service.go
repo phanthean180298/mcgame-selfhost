@@ -711,6 +711,11 @@ func (s *Service) EquipItem(ctx context.Context, charID int64, itemID int64, equ
 		return nil, err
 	}
 
+	if s.drawSubSkill(it, s.GetEquipmentTemplate(it.TemplateID)) {
+		if err := s.itemRepo.Update(ctx, it); err != nil {
+			return nil, err
+		}
+	}
 	if err := s.BindItem(ctx, charID, itemID); err != nil {
 		return nil, err
 	}
@@ -1788,6 +1793,7 @@ func (s *Service) populateEquipmentProperties(it *item.Item, equipTpl *models.Eq
 		"color":            fmt.Sprintf("%d", item.EquipmentDisplayColorFromColorCode(it.ColorCode)),
 		"timeStamp":        nil,
 	}
+	s.drawSubSkill(it, equipTpl)
 }
 
 func (s *Service) resolveItemColorCode(templateID int, itemType item.ItemType, colorCode int) int {

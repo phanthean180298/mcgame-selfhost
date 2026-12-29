@@ -86,6 +86,8 @@ Số dưới đây là của máy chủ tự đặt vì chưa tìm được ngu�
 | Đại Tiệc | trò chơi trả exp theo điểm, thay cho quà hạng chưa rõ |
 | Kiếp Nạn Vô Ưu | quà và cấp quái (130 + 2 mỗi tầng) |
 | Kỳ Linh | trị cao nhất, tỉ lệ 2% ra dòng đầy (`spirit_forge.go`); nhận đồ cấp 150, bản gốc chỉ nhận trên 150 |
+| Kỹ năng thần khí phụ | lúc nào món đồ nhận kỹ năng: máy chủ bốc khi tạo món, món cũ bốc khi đeo lần đầu (`sub_weapon_skill.go`); các kỹ năng trong nhóm có cơ hội ngang nhau vì bảng ghi trọng số 1 |
+| Kỹ năng trưởng thành của thần khí chính (t2 đến t4) | nhóm kỹ năng có trong dữ liệu, nhưng không có mốc cấp để nhận; máy chủ chưa cấp |
 | Mật Bảo | tỉ lệ sao 70/25/5, 60 lần chế mỗi ngày |
 | Hồn pet thật | tỉ lệ 10%/20%, 60 đá, 5 lượt miễn phí mỗi ngày |
 | Linh thạch pet | mọi kỹ năng có tỉ lệ như nhau |
