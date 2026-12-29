@@ -5,7 +5,7 @@ Guesses are marked **guess**: the client does not carry the original number.
 | Feature | Code | Notes |
 |---|---|---|
 | Find back, daily counts | quest handlers | pays experience only |
-| Autotask | `internal/application/autotask` | experience and bound silver; dungeon 16 closed; no refund for cancelled sweeps |
+| Autotask | `internal/application/autotask` | experience and bound silver; dungeon 16 closed; no earlier completion needed (Phan, 29 Dec 2026; the original asked for one); no refund for cancelled sweeps |
 | Activity state store | `internal/domain/activity/state.go`, `player.character_activity_states` | versioned JSON per character and activity; Save fails when the version moved |
 | Wings and feathers | `internal/application/item/wing.go`, `feather.go`, `handlers/item/wing*.go`, `feather.go` | level-up of Linh Phiến/Linh Vũ missing (no cost table) |
 | Pet equipment | `internal/application/item/pet_equipment.go`, `color_roll.go` | level, colour, prefix, bind, repair (`repairPetEqu`) |

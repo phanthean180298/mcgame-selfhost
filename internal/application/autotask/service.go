@@ -1,4 +1,4 @@
-// "Tự động hoàn thành phụ bản": sweep a finished dungeon by waiting, or by gold.
+// "Tự động hoàn thành phụ bản": sweep a dungeon by waiting, or by gold.
 // Every step saves the queue first and charges or pays only when that save succeeded, so nothing pays twice.
 package autotask
 
@@ -21,7 +21,6 @@ const activityKey = "auto_task"
 
 var (
 	ErrClosed  = errors.New("phụ bản này chưa thể tự động hoàn thành")
-	ErrNotDone = errors.New("hãy tự hoàn thành phụ bản này một lần trước")
 	ErrBusy    = errors.New("phụ bản này đang tự động hoàn thành hoặc chưa nhận thưởng")
 	ErrNoTurns = errors.New("đã hết lượt miễn phí và không có Sách Tự Động Hoàn Thành Phụ Bản")
 	ErrMoney   = errors.New("không đủ bạc hoặc vàng")
@@ -38,17 +37,12 @@ type Books interface {
 	ConsumeItemByTemplateID(ctx context.Context, charID int64, templateID int) (*item.Item, error)
 }
 
-type History interface {
-	GetCompletedQuestIDs(ctx context.Context, characterID int64) ([]int, error)
-}
-
 type Service struct {
-	states  activity.States
-	chars   Characters
-	books   Books
-	history History
-	logger  *zap.Logger
-	now     func() time.Time
+	states activity.States
+	chars  Characters
+	books  Books
+	logger *zap.Logger
+	now    func() time.Time
 }
 
 type Result struct {
@@ -60,8 +54,8 @@ type Result struct {
 	Panel    map[string]interface{}
 }
 
-func NewService(states activity.States, chars Characters, books Books, history History, logger *zap.Logger) *Service {
-	return &Service{states: states, chars: chars, books: books, history: history, logger: logger, now: time.Now}
+func NewService(states activity.States, chars Characters, books Books, logger *zap.Logger) *Service {
+	return &Service{states: states, chars: chars, books: books, logger: logger, now: time.Now}
 }
 
 type session struct {
@@ -129,13 +123,6 @@ func (s *Service) Start(ctx context.Context, charID int64, id int) (*Result, err
 	}
 	if open.state.holds(id) {
 		return nil, ErrBusy
-	}
-	done, err := s.history.GetCompletedQuestIDs(ctx, charID)
-	if err != nil {
-		return nil, fmt.Errorf("load finished quests: %w", err)
-	}
-	if !slices.Contains(done, d.lastQuest) {
-		return nil, ErrNotDone
 	}
 	if open.char.Money < d.silver {
 		return nil, ErrMoney

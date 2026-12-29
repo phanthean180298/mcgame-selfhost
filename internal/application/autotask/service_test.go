@@ -19,7 +19,6 @@ type memory struct {
 	raw     []byte
 	char    *character.Character
 	books   int
-	done    []int
 }
 
 func (m *memory) Get(context.Context, int64, string) (int, []byte, error) {
@@ -36,7 +35,6 @@ func (m *memory) Save(_ context.Context, _ int64, _ string, version int, raw []b
 
 func (m *memory) FindByID(context.Context, int64) (*character.Character, error) { return m.char, nil }
 func (m *memory) Update(context.Context, *character.Character) error            { return nil }
-func (m *memory) GetCompletedQuestIDs(context.Context, int64) ([]int, error)    { return m.done, nil }
 func (m *memory) ConsumeItemByTemplateID(context.Context, int64, int) (*item.Item, error) {
 	if m.books == 0 {
 		return nil, errors.New("none")
@@ -46,9 +44,9 @@ func (m *memory) ConsumeItemByTemplateID(context.Context, int64, int) (*item.Ite
 }
 
 func setup(level, books int) (*Service, *memory, *time.Time) {
-	m := &memory{char: &character.Character{ID: 1, Level: level, Money: 1_000_000, Gold: 100}, books: books, done: []int{5243, 1463, 5452}}
+	m := &memory{char: &character.Character{ID: 1, Level: level, Money: 1_000_000, Gold: 100}, books: books}
 	now := time.Date(2026, 12, 23, 9, 0, 0, 0, time.Local)
-	s := NewService(m, m, m, m, zap.NewNop())
+	s := NewService(m, m, m, zap.NewNop())
 	s.now = func() time.Time { return now }
 	return s, m, &now
 }
@@ -126,12 +124,12 @@ func TestSweepByGoldChargesTheTimeLeft(t *testing.T) {
 	}
 }
 
-func TestSweepNeedsTheDungeonDoneOnce(t *testing.T) {
+func TestSweepOpensADungeonNeverPlayed(t *testing.T) {
 	s, m, _ := setup(120, 0)
-	if _, err := s.Start(context.Background(), 1, 4); !errors.Is(err, ErrNotDone) {
-		t.Fatalf("start = %v, want ErrNotDone", err)
+	if _, err := s.Start(context.Background(), 1, 4); err != nil || m.char.Money != 850_000 {
+		t.Fatalf("start = %v, silver left = %d", err, m.char.Money)
 	}
-	if _, err := s.Start(context.Background(), 1, 16); !errors.Is(err, ErrClosed) || m.char.Money != 1_000_000 {
+	if _, err := s.Start(context.Background(), 1, 16); !errors.Is(err, ErrClosed) || m.char.Money != 850_000 {
 		t.Fatalf("closed dungeon = %v", err)
 	}
 }

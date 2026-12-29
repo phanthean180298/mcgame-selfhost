@@ -683,7 +683,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	questHandler := questhandler.NewHandler(questService, log)
 	questHandler.SetCharacterService(charService)
-	questHandler.SetAutoTaskService(autotask.NewService(activityStates, characterRepo, itemService, questRepo, log))
+	questHandler.SetAutoTaskService(autotask.NewService(activityStates, characterRepo, itemService, log))
 	questService.SetAutoLoops(activityStates, groupService.IsInGroup, premiumService.HasRight)
 	questHandler.SetEventBus(eventBus)
 	questHandler.SetItemService(itemService)
