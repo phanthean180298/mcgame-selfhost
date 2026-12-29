@@ -10,12 +10,16 @@
 // CriticalBlow is how many times a plain blow a critical one is: the guide of the original says twice (https://mc.lezi.com/info.php?id=1743).
 // The place of a fighter changes no damage and the level of a healer adds nothing: the original names no such number.
 // Critical blows have no limit below 100%: a guide of the original speaks of 70% and more (http://www.lequ.com/mlxt/201010/7943.html).
-// Element advantage cycle (Wuxing): Metal(1)->Wood(4)->Earth(5)->Water(2)->Fire(3)->Metal(1).
+// Which element beats which follows the texts of the client (Language.as, GAMEPREDEF_S 249 to 254): light beats dark; dark beats
+// wind, earth, water and fire, and these four beat light; wind beats earth, earth beats water, water beats fire, fire beats wind.
+// The texts call light against dark very large and dark against the four small, without numbers, so all pairs share the two
+// self-made sizes. The client also says that no element at all is weaker than any element (248): not applied, players have none.
 package combat
 
 import (
 	"math"
 	"math/rand"
+	"slices"
 
 	"mcgame-server/internal/domain/skill"
 )
@@ -33,6 +37,8 @@ const (
 	CounterDamageMulti   = 0.5
 	BaseCriticalDamage   = 150
 	CriticalBlow         = 2.0
+	strongElementMulti   = 1.25
+	weakElementMulti     = 0.75
 
 	defenseBase     = 300.0
 	defensePerLevel = 5.0
@@ -360,26 +366,21 @@ func SelectFrontlineTarget(battle *Battle, side Side) *Participant {
 	return SelectRandomTarget(battle, side)
 }
 
-var elementAdvantage = map[[2]int]float64{
-	{1, 4}: 1.25,
-	{4, 5}: 1.25,
-	{5, 2}: 1.25,
-	{2, 3}: 1.25,
-	{3, 1}: 1.25,
-
-	{4, 1}: 0.75,
-	{5, 4}: 0.75,
-	{2, 5}: 0.75,
-	{3, 2}: 0.75,
-	{1, 3}: 0.75,
+var beatenElements = map[int][]int{
+	elementLight: {elementDark},
+	elementDark:  {elementWind, elementEarth, elementWater, elementFire},
+	elementWind:  {elementLight, elementEarth},
+	elementEarth: {elementLight, elementWater},
+	elementWater: {elementLight, elementFire},
+	elementFire:  {elementLight, elementWind},
 }
 
 func getElementModifier(attackerElement, defenderElement int) float64 {
-	if attackerElement == defenderElement || attackerElement == 0 || defenderElement == 0 {
-		return 1.0
+	if slices.Contains(beatenElements[attackerElement], defenderElement) {
+		return strongElementMulti
 	}
-	if mod, ok := elementAdvantage[[2]int{attackerElement, defenderElement}]; ok {
-		return mod
+	if slices.Contains(beatenElements[defenderElement], attackerElement) {
+		return weakElementMulti
 	}
 	return 1.0
 }

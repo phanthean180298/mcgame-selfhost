@@ -32,7 +32,10 @@ Chờ Phan quyết từng dòng.
 | Sát thương theo cấp | +2% mỗi cấp | là một phần của công thức trên |
 | Dao động sát thương | 90 đến 110% | như trên |
 | Đòn liên kích, đòn phản kích | 60% và 50% của đòn thường | bản gốc có hai đòn này nhưng không ghi độ mạnh |
-| Hệ khắc nhau | x1,25 và x0,75 | bản gốc có khắc hệ, không ghi mức |
+| Hệ khắc nhau | x1,25 và x0,75 cho mọi cặp; chiều khắc đúng bản gốc từ 29/12/2026 | chữ gốc ghi Quang với Ám "cực lớn", Ám với bốn hệ "nhỏ", không ghi mức. "Vô" thua mọi hệ (`GAMEPREDEF_S[248]`): **chưa làm**, vì nhân vật không có hệ nên sẽ yếu đi trước mọi quái có hệ |
+| Loài khắc nhau (người, dã thú, thực vật, máy, ác ma, rồng, boss) | **chưa có** | chữ gốc (`GAMEPREDEF_S` 231 đến 237) ghi loài nào có ưu thế "lớn" và "vừa" với loài nào, boss có ưu thế lớn với tất cả; không ghi mức |
+| Thần (tinh thần) | cho MP 5,75 và thủ ma pháp 4,60, nhiều hơn Trí (4,07 và 2,71); không cho tỉ lệ dính và kháng trạng thái | chữ gốc ghi Thần chủ yếu tăng tỉ lệ dính và kháng trạng thái, chỉ thêm "một ít" thủ ma pháp; không ghi mức |
+| Nhanh nhẹn cộng thủ vật lý | 0,85 mỗi điểm | chữ gốc của Xảo không ghi thủ; bỏ thì mọi người mất thủ, chờ Phan quyết |
 | Trần né, trần giảm sát thương | 50% và 75% | bỏ trần giảm sát thương thì có người không mất máu |
 | SP mỗi lượt, mỗi đòn phải chịu | +5 và +5 | hướng dẫn nói có hồi, không ghi số |
 | Số hiệp tối đa | 30 | bỏ thì trận có thể không dứt |
