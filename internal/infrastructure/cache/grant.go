@@ -3,22 +3,25 @@
 // The player's save is locked and flushed, bag slots are chosen, store writes everything in one
 // transaction and fills in the item ids, then memory gets the same change. When store refuses,
 // memory is untouched. Points paid for the grant were taken by store too, so memory only follows. The write does not stop halfway when the player disconnects.
+// Silver and gold paid for it leave memory before the write, so nothing else can spend them, and come back when store refuses.
 package cache
 
 import (
 	"context"
 	"time"
 
+	"mcgame-server/internal/application/trade"
 	"mcgame-server/internal/domain/character"
 	"mcgame-server/internal/domain/grant"
 	"mcgame-server/internal/domain/item"
+	"mcgame-server/internal/domain/pet"
 )
 
 const grantTimeout = 10 * time.Second
 
 func (c *PlayerCache) Grant(ctx context.Context, assets grant.Assets, store grant.StoreFunc) (*grant.Outcome, error) {
 	points, isPointKind := character.LookupGameKVAccessor(assets.PointType)
-	if assets.Money < 0 || assets.Gold < 0 || assets.PointCost < 0 || (assets.PointCost > 0 && !isPointKind) {
+	if min(assets.Money, assets.Gold, assets.PointCost, assets.CostMoney, assets.CostGold) < 0 || (assets.PointCost > 0 && !isPointKind) {
 		return nil, grant.ErrInvalid
 	}
 	data := c.GetPlayer(assets.CharacterID)
@@ -40,19 +43,26 @@ func (c *PlayerCache) Grant(ctx context.Context, assets grant.Assets, store gran
 	if err != nil {
 		return nil, err
 	}
+	if err := data.payCost(assets); err != nil {
+		return nil, err
+	}
 	if err := store(ctx, placed); err != nil {
+		data.addCurrency(assets.CostMoney, assets.CostGold)
 		return nil, err
 	}
 
 	left := data.payPoints(points, assets.PointCost)
 	received := data.receiveGrant(placed, assets.Money, assets.Gold)
+	if assets.Pet != nil {
+		data.receivePets([]*pet.Pet{assets.Pet})
+	}
 	if c.warmLoader != nil {
 		for _, it := range received {
 			_ = c.warmLoader.UpdateItem(ctx, assets.CharacterID, it.ID, it.SlotType, it.SlotIndex)
 		}
 	}
 	wallet := data.tradeCurrency()
-	return &grant.Outcome{Items: received, Money: wallet.Money, Gold: wallet.Gold, Points: left}, nil
+	return &grant.Outcome{Items: received, Pet: data.GetPet(petID(assets.Pet)), Money: wallet.Money, Gold: wallet.Gold, Points: left}, nil
 }
 
 func (p *PlayerData) placeInBag(items []*item.Item) ([]*item.Item, error) {
@@ -75,6 +85,32 @@ func (p *PlayerData) placeInBag(items []*item.Item) ([]*item.Item, error) {
 		placed = append(placed, it)
 	}
 	return placed, nil
+}
+
+func (p *PlayerData) payCost(assets grant.Assets) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.Character.Money < assets.CostMoney || p.Character.Gold < assets.CostGold {
+		return grant.ErrTooPoor
+	}
+	if assets.Pet != nil && len(p.Pets) >= trade.PetPlaces(p.Character) {
+		return grant.ErrPetsFull
+	}
+	p.addTradeCurrency(-assets.CostMoney, -assets.CostGold)
+	return nil
+}
+
+func (p *PlayerData) addCurrency(money int64, gold int64) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.addTradeCurrency(money, gold)
+}
+
+func petID(one *pet.Pet) int64 {
+	if one == nil {
+		return 0
+	}
+	return one.ID
 }
 
 func (p *PlayerData) receiveGrant(items []*item.Item, money int64, gold int64) []*item.Item {

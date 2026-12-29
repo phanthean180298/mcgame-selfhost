@@ -23,7 +23,7 @@ const (
 )
 
 func (s *Service) SendCampaign(ctx context.Context, campaign Campaign, toEveryone bool) (int64, bool, error) {
-	subject, text, err := cleanText(campaign.Subject, campaign.Text)
+	subject, text, err := cleanText(campaign.Subject, campaign.Text, false)
 	if err != nil || subject == "" {
 		return 0, false, ErrInvalidText
 	}
@@ -70,6 +70,9 @@ func (s *Service) Run(ctx context.Context) {
 	for {
 		if err := s.deliverPending(ctx); err != nil && ctx.Err() == nil {
 			s.logger.Error("System mail not fully delivered, will retry", zap.Error(err))
+		}
+		if err := s.returnExpired(ctx); err != nil && ctx.Err() == nil {
+			s.logger.Error("Mails that ran out were not all given back, will retry", zap.Error(err))
 		}
 		select {
 		case <-ctx.Done():

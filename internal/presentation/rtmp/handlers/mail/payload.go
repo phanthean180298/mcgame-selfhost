@@ -3,6 +3,7 @@
 package mail
 
 import (
+	"context"
 	"math"
 	"strconv"
 	"strings"
@@ -28,11 +29,17 @@ func toClient(m *appmail.Mail) map[string]interface{} {
 	itemType, itemID, stack := noItem, noItem, noItem
 	if m.Claimed {
 		money, gold = 0, 0
+	} else if m.Kept.Pet != nil {
+		itemType, itemID, stack = tablePet, int(m.Kept.Pet.ID), 1
 	} else if m.TemplateID > 0 {
 		itemType, itemID, stack = tableItemTemplate, m.TemplateID, m.StackCount
 		if m.ItemType == item.ItemTypeEquipment {
 			itemType = tableEquipTemplate
 		}
+	}
+	codMoney, codGold, codFlag := int64(0), int64(0), noCashOnDelivery
+	if m.AsksPayment() {
+		codMoney, codGold, codFlag = m.CodMoney, m.CodGold, cashOnDelivery
 	}
 	readDate := float64(notRead)
 	if m.ReadAt != nil {
@@ -47,9 +54,9 @@ func toClient(m *appmail.Mail) map[string]interface{} {
 		"text":       escapeMarkup.Replace(m.Text),
 		"money":      float64(money),
 		"gold":       float64(gold),
-		"codMoney":   float64(0),
-		"codGold":    float64(0),
-		"codFlag":    float64(noCashOnDelivery),
+		"codMoney":   float64(codMoney),
+		"codGold":    float64(codGold),
+		"codFlag":    float64(codFlag),
 		"itemType":   float64(itemType),
 		"itemId":     float64(itemID),
 		"stackNum":   float64(stack),
@@ -58,10 +65,10 @@ func toClient(m *appmail.Mail) map[string]interface{} {
 	}
 }
 
-func toClientList(mails []*appmail.Mail) map[string]interface{} {
+func (h *Handler) toClientList(ctx context.Context, mails []*appmail.Mail) map[string]interface{} {
 	list := make(map[string]interface{}, len(mails))
 	for _, m := range mails {
-		list[strconv.FormatInt(m.ID, 10)] = toClient(m)
+		list[strconv.FormatInt(m.ID, 10)] = h.describe(ctx, m)
 	}
 	return list
 }
@@ -72,19 +79,6 @@ func parseMailID(value interface{}) (int64, bool) {
 		return 0, false
 	}
 	return int64(number), true
-}
-
-func carriesAssets(payload map[string]interface{}) bool {
-	for _, key := range []string{"money", "gold", "codMoney", "codGold", "codFlag", "id", "type"} {
-		value, present := payload[key]
-		if !present || value == nil {
-			continue
-		}
-		if number, ok := value.(float64); !ok || !(number <= 0) {
-			return true
-		}
-	}
-	return false
 }
 
 func parseMailIDs(value interface{}) []int64 {

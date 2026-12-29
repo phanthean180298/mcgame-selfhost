@@ -30,15 +30,22 @@ func NewMailRepository(db *Database) *MailRepository {
 }
 
 func (r *MailRepository) List(ctx context.Context, recipientID, mailID int64, limit int) ([]*mail.Mail, error) {
-	rows, err := r.db.pool.Query(ctx, "select * from player.list_mails($1, $2, $3)", recipientID, mailID, limit)
+	rows, err := r.db.pool.Query(ctx, "select * from player.list_mails_with_items($1, $2, $3)", recipientID, mailID, limit)
 	if err != nil {
 		return nil, fmt.Errorf("list mails: %w", err)
 	}
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (*mail.Mail, error) {
 		var m mail.Mail
-		err := row.Scan(&m.ID, &m.SenderID, &m.SenderName, &m.RecipientID, &m.Subject, &m.Text, &m.Money, &m.Gold,
-			&m.Claimed, &m.ReadAt, &m.CreatedAt, &m.TemplateID, &m.ItemType, &m.StackCount, &m.IsBound)
-		return &m, err
+		var thing, one []byte
+		if err := row.Scan(&m.ID, &m.SenderID, &m.SenderName, &m.RecipientID, &m.Subject, &m.Text, &m.Money, &m.Gold,
+			&m.Claimed, &m.ReadAt, &m.CreatedAt, &m.TemplateID, &m.ItemType, &m.StackCount, &m.IsBound, &thing,
+			&m.CodMoney, &m.CodGold, &one); err != nil {
+			return nil, err
+		}
+		keptThing, itemErr := keptItem(thing)
+		keptOne, petErr := keptPet(one)
+		m.Kept = mail.Kept{Item: keptThing, Pet: keptOne}
+		return &m, errors.Join(itemErr, petErr)
 	})
 }
 
@@ -69,32 +76,52 @@ func (r *MailRepository) MarkRead(ctx context.Context, mailID, recipientID int64
 	return *readAt, nil
 }
 
-func (r *MailRepository) Delete(ctx context.Context, mailIDs []int64, recipientID int64) ([]int64, error) {
-	rows, err := r.db.pool.Query(ctx, "select * from player.delete_mails($1, $2)", mailIDs, recipientID)
+func (r *MailRepository) Delete(ctx context.Context, mailIDs []int64, recipientID int64) ([]int64, []mail.Delivery, error) {
+	rows, err := r.db.pool.Query(ctx, "select * from player.drop_mails($1, $2, $3)", mailIDs, recipientID, mail.UnreadDays)
 	if err != nil {
-		return nil, fmt.Errorf("delete mails: %w", err)
+		return nil, nil, fmt.Errorf("delete mails: %w", err)
 	}
-	return pgx.CollectRows(rows, pgx.RowTo[int64])
+	var deleted []int64
+	var returned []mail.Delivery
+	var id int64
+	var back mail.Delivery
+	_, err = pgx.ForEachRow(rows, []any{&id, &back.MailID, &back.RecipientID}, func() error {
+		deleted = append(deleted, id)
+		if back.MailID > 0 {
+			returned = append(returned, back)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, nil, fmt.Errorf("delete mails: %w", err)
+	}
+	return deleted, returned, nil
 }
 
-func (r *MailRepository) Claim(ctx context.Context, mailID, recipientID int64, items []*item.Item) error {
+func (r *MailRepository) Claim(ctx context.Context, m *mail.Mail, items []*item.Item) (*mail.Delivery, error) {
 	payload, err := bagItemsJSON(items)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	var status string
 	var ids []int64
-	err = r.db.pool.QueryRow(ctx, "select * from player.claim_mail($1, $2, $3::jsonb)", mailID, recipientID, payload).Scan(&status, &ids)
+	var payment mail.Delivery
+	err = r.db.pool.QueryRow(ctx, "select * from player.claim_parcel($1, $2, $3::jsonb, $4, $5, $6)",
+		m.ID, m.RecipientID, payload, m.CodMoney, m.CodGold, mail.UnreadDays,
+	).Scan(&status, &ids, &payment.MailID, &payment.RecipientID)
 	if err != nil {
-		return fmt.Errorf("claim mail %d: %w", mailID, err)
+		return nil, parcelError(fmt.Sprintf("claim mail %d", m.ID), err)
 	}
 	switch status {
 	case "claimed":
-		return assignItemIDs(items, ids)
+		if payment.MailID == 0 {
+			return nil, assignItemIDs(items, ids)
+		}
+		return &payment, assignItemIDs(items, ids)
 	case "already":
-		return mail.ErrClaimed
+		return nil, mail.ErrClaimed
 	default:
-		return mail.ErrGone
+		return nil, mail.ErrGone
 	}
 }
 

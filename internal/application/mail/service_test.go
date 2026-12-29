@@ -21,6 +21,8 @@ type fakeStore struct {
 	campaign  Campaign
 	batches   int
 	claimErr  error
+	parcel    Parcel
+	late      []Delivery
 	delivered int
 }
 
@@ -41,14 +43,30 @@ func (f *fakeStore) MarkRead(context.Context, int64, int64) (time.Time, error) {
 	return time.Now(), nil
 }
 
-func (f *fakeStore) Delete(_ context.Context, ids []int64, _ int64) ([]int64, error) { return ids, nil }
+func (f *fakeStore) Delete(_ context.Context, ids []int64, _ int64) ([]int64, []Delivery, error) {
+	return ids, []Delivery{{MailID: 8, RecipientID: 3}}, nil
+}
 
-func (f *fakeStore) Claim(_ context.Context, mailID, _ int64, _ []*item.Item) error {
+func (f *fakeStore) SendParcel(_ context.Context, _ int64, _, subject, _ string, parcel Parcel, _ grant.Taken) (*Sent, error) {
+	f.subject, f.parcel = subject, parcel
+	return &Sent{MailID: 1, RecipientID: 2}, nil
+}
+
+func (f *fakeStore) Claim(_ context.Context, m *Mail, _ []*item.Item) (*Delivery, error) {
 	if f.claimErr != nil {
-		return f.claimErr
+		return nil, f.claimErr
 	}
-	f.mails[mailID].Claimed = true
-	return nil
+	f.mails[m.ID].Claimed = true
+	if m.CodMoney > 0 {
+		return &Delivery{MailID: 9, RecipientID: m.SenderID}, nil
+	}
+	return nil, nil
+}
+
+func (f *fakeStore) ReturnExpired(context.Context, int) ([]Delivery, error) {
+	late := f.late
+	f.late = nil
+	return late, nil
 }
 
 func (f *fakeStore) CreateCampaign(_ context.Context, campaign Campaign) (int64, bool, error) {
@@ -72,6 +90,16 @@ func (f *fakeGranter) Grant(ctx context.Context, assets grant.Assets, store gran
 	f.given = append(f.given, assets)
 	return &grant.Outcome{Items: assets.Items}, nil
 }
+
+func (f *fakeGranter) Spend(ctx context.Context, _ grant.Spend, store grant.SpendStore) (*grant.Taken, error) {
+	taken := grant.Taken{}
+	return &taken, store(ctx, taken)
+}
+
+type fakeNotifier struct{ asked []int64 }
+
+func (f *fakeNotifier) IsOnline(id int64) bool { f.asked = append(f.asked, id); return false }
+func (f *fakeNotifier) NotifyMail(*Mail)       {}
 
 type fakeBuilder struct{}
 
@@ -113,13 +141,13 @@ func TestSend_CleansAndLimitsText(t *testing.T) {
 func TestClaim_GivesOnce(t *testing.T) {
 	store := &fakeStore{mails: map[int64]*Mail{5: {ID: 5, RecipientID: 1, Money: 10, TemplateID: 7, StackCount: 3}}}
 	service, granter := newTestService(store)
-	if _, _, err := service.Claim(context.Background(), 1, 5); err != nil {
+	if _, _, err := service.Claim(context.Background(), 1, 5, false); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := service.Claim(context.Background(), 1, 5); !errors.Is(err, ErrClaimed) {
+	if _, _, err := service.Claim(context.Background(), 1, 5, false); !errors.Is(err, ErrClaimed) {
 		t.Fatalf("second claim: %v", err)
 	}
-	if _, _, err := service.Claim(context.Background(), 2, 5); !errors.Is(err, ErrGone) {
+	if _, _, err := service.Claim(context.Background(), 2, 5, false); !errors.Is(err, ErrGone) {
 		t.Fatalf("claim by another player: %v", err)
 	}
 	if len(granter.given) != 1 || granter.given[0].Money != 10 || granter.given[0].Items[0].StackCount != 3 {

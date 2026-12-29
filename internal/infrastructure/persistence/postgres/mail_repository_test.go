@@ -79,14 +79,14 @@ func TestMail_ClaimPaysItemsAndCurrency(t *testing.T) {
 			t.Fatalf("deliver: %v %v", delivered, err)
 		}
 		mailID := delivered[0].MailID
-		if err := repo.Claim(ctx, mailID, other, giftStacks(5)); !errors.Is(err, mail.ErrGone) {
+		if _, err := repo.Claim(ctx, &mail.Mail{ID: mailID, RecipientID: other}, giftStacks(5)); !errors.Is(err, mail.ErrGone) {
 			t.Fatalf("claim by another player: %v", err)
 		}
 		stacks := giftStacks(3, 2)
-		if err := repo.Claim(ctx, mailID, a, stacks); err != nil {
+		if _, err := repo.Claim(ctx, &mail.Mail{ID: mailID, RecipientID: a}, stacks); err != nil {
 			t.Fatal(err)
 		}
-		if err := repo.Claim(ctx, mailID, a, giftStacks(5)); !errors.Is(err, mail.ErrClaimed) {
+		if _, err := repo.Claim(ctx, &mail.Mail{ID: mailID, RecipientID: a}, giftStacks(5)); !errors.Is(err, mail.ErrClaimed) {
 			t.Fatalf("second claim: %v", err)
 		}
 		if money := queryInt(t, ctx, db, "select money from player.character_wallet where character_id = $1", a); money != 140 {
@@ -113,7 +113,7 @@ func TestMail_ClaimRefusesOtherItems(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := repo.Claim(ctx, delivered[0].MailID, a, giftStacks(5, 1)); err == nil {
+		if _, err := repo.Claim(ctx, &mail.Mail{ID: delivered[0].MailID, RecipientID: a}, giftStacks(5, 1)); err == nil {
 			t.Fatal("more items than the mail holds were accepted")
 		}
 	})
@@ -148,7 +148,7 @@ func TestMail_BetweenPlayers(t *testing.T) {
 		if days := queryInt(t, ctx, db, "select extract(day from expires_at - now())::bigint from player.mails where id = $1", sent.MailID); days != 10 {
 			t.Fatalf("a read mail lasts %d days, want 10", days)
 		}
-		if deleted, err := repo.Delete(ctx, []int64{sent.MailID}, a); err != nil || len(deleted) != 0 {
+		if deleted, _, err := repo.Delete(ctx, []int64{sent.MailID}, a); err != nil || len(deleted) != 0 {
 			t.Fatalf("deleted by the sender: %v %v", deleted, err)
 		}
 		for range mail.DailySendLimit - 1 {
@@ -198,7 +198,7 @@ func TestMail_FiftyClaimsAtOncePayOnce(t *testing.T) {
 		wg.Go(func() {
 			stacks := giftStacks(5)
 			stacks[0].SlotIndex = 20 + i
-			switch err := repo.Claim(ctx, mailID, player, stacks); {
+			switch _, err := repo.Claim(ctx, &mail.Mail{ID: mailID, RecipientID: player}, stacks); {
 			case err == nil:
 				claimed.Add(1)
 			case errors.Is(err, mail.ErrClaimed):

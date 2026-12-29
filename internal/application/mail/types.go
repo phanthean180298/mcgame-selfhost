@@ -32,6 +32,8 @@ var (
 	ErrClaimed      = errors.New("the mail was already claimed")
 	ErrInvalidGift  = errors.New("the gift is not valid")
 	ErrNoRecipients = errors.New("no recipient was given")
+	ErrNothingSent  = errors.New("the mail asks for a payment but carries nothing")
+	ErrPayment      = errors.New("the payment of the mail was not confirmed")
 )
 
 type Mail struct {
@@ -50,10 +52,17 @@ type Mail struct {
 	ItemType    item.ItemType
 	StackCount  int
 	IsBound     bool
+	CodMoney    int64
+	CodGold     int64
+	Kept        Kept
 }
 
 func (m *Mail) HasGift() bool {
-	return !m.Claimed && (m.Money > 0 || m.Gold > 0 || m.TemplateID > 0)
+	return !m.Claimed && (m.Money > 0 || m.Gold > 0 || m.TemplateID > 0 || m.Kept.Pet != nil)
+}
+
+func (m *Mail) AsksPayment() bool {
+	return !m.Claimed && (m.CodMoney > 0 || m.CodGold > 0)
 }
 
 type Sent struct {
@@ -85,8 +94,10 @@ type Store interface {
 	List(ctx context.Context, recipientID, mailID int64, limit int) ([]*Mail, error)
 	SendPlayer(ctx context.Context, senderID int64, recipient, subject, text string) (*Sent, error)
 	MarkRead(ctx context.Context, mailID, recipientID int64) (time.Time, error)
-	Delete(ctx context.Context, mailIDs []int64, recipientID int64) ([]int64, error)
-	Claim(ctx context.Context, mailID, recipientID int64, items []*item.Item) error
+	SendParcel(ctx context.Context, senderID int64, recipient, subject, text string, parcel Parcel, taken grant.Taken) (*Sent, error)
+	Delete(ctx context.Context, mailIDs []int64, recipientID int64) (deleted []int64, returned []Delivery, err error)
+	Claim(ctx context.Context, mail *Mail, items []*item.Item) (payment *Delivery, err error)
+	ReturnExpired(ctx context.Context, limit int) ([]Delivery, error)
 	CreateCampaign(ctx context.Context, campaign Campaign) (id int64, created bool, err error)
 	DeliverCampaign(ctx context.Context, campaignID int64, limit int) (delivered []Delivery, finished bool, err error)
 	UnfinishedCampaigns(ctx context.Context) ([]int64, error)

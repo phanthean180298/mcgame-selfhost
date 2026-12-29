@@ -1,4 +1,4 @@
-// Mail service. Players send text only; money and items come from system mail and are claimed once.
+// Mail service. What a mail carries is claimed once. Mails between players with things are in parcel.go.
 package mail
 
 import (
@@ -18,6 +18,7 @@ import (
 type Service struct {
 	store    Store
 	granter  Granter
+	spender  Spender
 	items    ItemBuilder
 	notifier Notifier
 	wake     chan struct{}
@@ -37,13 +38,9 @@ func (s *Service) List(ctx context.Context, characterID int64) ([]*Mail, error) 
 }
 
 func (s *Service) Send(ctx context.Context, senderID int64, recipient, subject, text string) (*Sent, error) {
-	recipient = strings.TrimSpace(recipient)
-	subject, text, err := cleanText(subject, text)
+	recipient, subject, text, err := cleanMail(recipient, subject, text, false)
 	if err != nil {
 		return nil, err
-	}
-	if recipient == "" || !utf8.ValidString(recipient) || strings.ContainsRune(recipient, 0) {
-		return nil, ErrNoRecipient
 	}
 	sent, err := s.store.SendPlayer(ctx, senderID, recipient, subject, text)
 	if err != nil {
@@ -61,10 +58,14 @@ func (s *Service) Delete(ctx context.Context, characterID int64, mailIDs []int64
 	if len(mailIDs) == 0 || len(mailIDs) > MaxListed {
 		return nil, ErrGone
 	}
-	return s.store.Delete(ctx, mailIDs, characterID)
+	deleted, returned, err := s.store.Delete(ctx, mailIDs, characterID)
+	for _, delivery := range returned {
+		s.Announce(ctx, delivery)
+	}
+	return deleted, err
 }
 
-func (s *Service) Claim(ctx context.Context, characterID, mailID int64) (*Mail, *grant.Outcome, error) {
+func (s *Service) Claim(ctx context.Context, characterID, mailID int64, mayPay bool) (*Mail, *grant.Outcome, error) {
 	found, err := s.store.List(ctx, characterID, mailID, 1)
 	if err != nil {
 		return nil, nil, err
@@ -76,21 +77,35 @@ func (s *Service) Claim(ctx context.Context, characterID, mailID int64) (*Mail, 
 	if !mail.HasGift() {
 		return mail, nil, ErrClaimed
 	}
+	if mail.AsksPayment() && !mayPay {
+		return mail, nil, ErrPayment
+	}
 
 	var items []*item.Item
-	if mail.TemplateID > 0 {
+	if mail.Kept.Item != nil {
+		items = []*item.Item{mail.Kept.Item}
+	} else if mail.TemplateID > 0 {
 		items, err = s.items.BuildGrantItems(mail.TemplateID, mail.ItemType, mail.StackCount, mail.IsBound)
 		if err != nil {
 			return nil, nil, err
 		}
 	}
+	var payment *Delivery
 	outcome, err := s.granter.Grant(ctx,
-		grant.Assets{CharacterID: characterID, Money: mail.Money, Gold: mail.Gold, Items: items},
+		grant.Assets{
+			CharacterID: characterID, Money: mail.Money, Gold: mail.Gold, Items: items, Pet: mail.Kept.Pet,
+			CostMoney: mail.CodMoney, CostGold: mail.CodGold,
+		},
 		func(ctx context.Context, placed []*item.Item) error {
-			return s.store.Claim(ctx, mailID, characterID, placed)
+			var err error
+			payment, err = s.store.Claim(ctx, mail, placed)
+			return err
 		})
 	if err != nil {
 		return mail, nil, err
+	}
+	if payment != nil {
+		s.Announce(ctx, *payment)
 	}
 	s.items.OnItemsGranted(ctx, characterID, outcome.Items)
 	return mail, outcome, nil
@@ -108,10 +123,22 @@ func (s *Service) Announce(ctx context.Context, delivery Delivery) {
 	s.notifier.NotifyMail(found[0])
 }
 
-func cleanText(subject, text string) (string, string, error) {
+func cleanMail(recipient, subject, text string, mayBeEmpty bool) (string, string, string, error) {
+	recipient = strings.TrimSpace(recipient)
+	subject, text, err := cleanText(subject, text, mayBeEmpty)
+	if err != nil {
+		return "", "", "", err
+	}
+	if recipient == "" || !utf8.ValidString(recipient) || strings.ContainsRune(recipient, 0) {
+		return "", "", "", ErrNoRecipient
+	}
+	return recipient, subject, text, nil
+}
+
+func cleanText(subject, text string, mayBeEmpty bool) (string, string, error) {
 	subject = strings.TrimSpace(strings.Map(dropControl(false), subject))
 	text = strings.TrimSpace(strings.Map(dropControl(true), strings.ReplaceAll(text, "\r", "\n")))
-	if subject == "" && text == "" {
+	if subject == "" && text == "" && !mayBeEmpty {
 		return "", "", ErrInvalidText
 	}
 	if utf8.RuneCountInString(subject) > MaxSubjectRunes || utf8.RuneCountInString(text) > MaxTextRunes {
@@ -130,9 +157,13 @@ func dropControl(keepLines bool) func(rune) rune {
 }
 
 func IsRefusal(err error) bool {
+	var refusal grant.Refusal
+	if errors.As(err, &refusal) {
+		return true
+	}
 	for _, known := range []error{
-		ErrNoRecipient, ErrMailboxFull, ErrSelf, ErrBlocked, ErrDailyLimit, ErrInvalidText, ErrGone, ErrClaimed,
-		grant.ErrBagFull, grant.ErrOffline,
+		ErrNoRecipient, ErrMailboxFull, ErrSelf, ErrBlocked, ErrDailyLimit, ErrInvalidText, ErrGone, ErrClaimed, ErrInvalidGift, ErrNothingSent, ErrPayment,
+		grant.ErrBagFull, grant.ErrPetsFull, grant.ErrOffline, grant.ErrTooPoor, grant.ErrItemBound, grant.ErrItemChanged,
 	} {
 		if errors.Is(err, known) {
 			return true

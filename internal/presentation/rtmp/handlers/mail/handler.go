@@ -1,5 +1,6 @@
 // Mail RPCs: showMailP, addMail, setReadDate, takeMail, delMail, delMails.
 // addMail has no responder in the client; the answer is the onAddMail callback.
+// takeMail carries the second password when the mail asks for a payment.
 package mail
 
 import (
@@ -22,7 +23,10 @@ import (
 	"go.uber.org/zap"
 )
 
-const textOnlyMessage = "Thư của người chơi chỉ gửi được chữ, không kèm tiền hoặc vật phẩm."
+const (
+	textOnlyMessage    = "Thư của người chơi hiện chỉ gửi được chữ, không kèm tiền hoặc vật phẩm."
+	supportOnlyMessage = "Thư gửi quản trò không kèm được tiền hoặc vật phẩm."
+)
 
 var refusalMessages = map[error]string{
 	appmail.ErrSelf:        "Không thể tự gửi thư cho mình!",
@@ -30,7 +34,14 @@ var refusalMessages = map[error]string{
 	appmail.ErrDailyLimit:  "Hôm nay bạn đã gửi quá nhiều thư, hãy thử lại ngày mai.",
 	appmail.ErrInvalidText: "Thư trống hoặc quá dài (tiêu đề 50 ký tự, nội dung 500 ký tự).",
 	appmail.ErrGone:        "Thư này không còn nữa.",
-	grant.ErrBagFull:       "Túi đồ không đủ chỗ trống.",
+	appmail.ErrInvalidGift: "Lỗi số vàng điền vào!",
+	appmail.ErrNothingSent: "Thư thu phí phải kèm vật phẩm, pet hoặc tiền.",
+	appmail.ErrPayment:     "Đây là thư thu phí, hãy xác nhận trả tiền để nhận.",
+	grant.ErrBagFull:       "Bạn không có đủ chỗ trống trong túi đồ!",
+	grant.ErrPetsFull:      "Bạn không có đủ chỗ trống trong túi pet!",
+	grant.ErrTooPoor:       "Bạn không có đủ tiền!",
+	grant.ErrItemBound:     "Vật phẩm đã khóa không thể gửi qua thư.",
+	grant.ErrItemChanged:   "Vật phẩm hoặc pet này vừa thay đổi, hãy đặt lại rồi gửi.",
 }
 
 const failedMessage = "Hệ thống thư đang bận, hãy thử lại sau."
@@ -51,6 +62,8 @@ type Handler struct {
 	items       *appitem.Service
 	accountRepo domainauth.AccountRepository
 	server      *rtmp.Server
+	pets        PetBook
+	isEnabled   func(name string) bool
 	logger      *zap.Logger
 }
 
@@ -79,7 +92,7 @@ func (h *Handler) ShowMailP(ctx *rtmp.RPCContext, _ []interface{}) (interface{},
 		return nil, nil
 	}
 	return map[string]interface{}{
-		"mailList":    toClientList(mails),
+		"mailList":    h.toClientList(ctx.Context, mails),
 		"currentTime": float64(time.Now().UnixMilli()),
 	}, nil
 }
@@ -95,7 +108,12 @@ func (h *Handler) AddMail(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 		h.refuse(ctx, "addMail", appmail.ErrInvalidText)
 		return nil, nil
 	}
-	if carriesAssets(payload) {
+	parcel, err := parseParcel(payload)
+	if err != nil {
+		h.refuse(ctx, "addMail", err)
+		return nil, nil
+	}
+	if !h.maySend(parcel) {
 		h.redMessage(ctx, textOnlyMessage)
 		return nil, nil
 	}
@@ -108,6 +126,10 @@ func (h *Handler) AddMail(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 	subject, _ := payload["subject"].(string)
 	text, _ := payload["text"].(string)
 	if h.supportDesk != nil && appsupport.IsMailbox(recipient) {
+		if parcel != (appmail.Parcel{}) {
+			h.redMessage(ctx, supportOnlyMessage)
+			return nil, nil
+		}
 		err := h.supportDesk.Ask(ctx.Context, characterID(ctx), strings.TrimSpace(subject+"\n"+text))
 		h.redMessage(ctx, chathandler.SupportNotice(err))
 		return nil, nil
@@ -119,7 +141,7 @@ func (h *Handler) AddMail(ctx *rtmp.RPCContext, args []interface{}) (interface{}
 		}
 		subject, text = h.moderator.MaskText(subject), h.moderator.MaskText(text)
 	}
-	sent, err := h.mails.Send(ctx.Context, characterID(ctx), recipient, subject, text)
+	sent, err := h.sendMail(ctx, recipient, subject, text, parcel)
 	switch {
 	case errors.Is(err, appmail.ErrNoRecipient):
 		h.send(ctx, "onAddMail", map[string]interface{}{"id": float64(-1), "type": "noSuchReceiver"})
@@ -156,8 +178,16 @@ func (h *Handler) TakeMail(ctx *rtmp.RPCContext, args []interface{}) (interface{
 	if !ok {
 		return float64(0), nil
 	}
-	charID := characterID(ctx)
-	mail, outcome, err := h.mails.Claim(ctx.Context, charID, id)
+	mayPay := false
+	if len(args) > 1 {
+		password, _ := args[1].(string)
+		if err := rtmputils.VerifySecondaryPassword(ctx.Context, h.accountRepo, ctx.AccountID, password); err != nil {
+			_ = rtmputils.NotifySecondaryPasswordFailure(ctx.Connection)
+			return float64(0), nil
+		}
+		mayPay = true
+	}
+	mail, outcome, err := h.mails.Claim(ctx.Context, characterID(ctx), id, mayPay)
 	if errors.Is(err, appmail.ErrClaimed) {
 		return float64(id), nil
 	}
@@ -165,15 +195,7 @@ func (h *Handler) TakeMail(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		h.refuse(ctx, "takeMail", err)
 		return float64(0), nil
 	}
-	for _, it := range outcome.Items {
-		h.send(ctx, "onAddCharactorSlot", h.items.BuildClientItemDTO(it))
-	}
-	if mail.Money > 0 {
-		h.send(ctx, "onAddMoney", float64(charID), "money", float64(mail.Money), float64(outcome.Money))
-	}
-	if mail.Gold > 0 {
-		h.send(ctx, "onAddMoney", float64(charID), "gold", float64(mail.Gold), float64(outcome.Gold))
-	}
+	h.showClaimed(ctx, mail, outcome)
 	return float64(id), nil
 }
 
@@ -216,12 +238,17 @@ func (h *Handler) NotifyMail(mail *appmail.Mail) {
 	if conn == nil {
 		return
 	}
-	if err := conn.SendCallback("onAddMail", toClient(mail)); err != nil {
+	if err := conn.SendCallback("onAddMail", h.describe(context.Background(), mail)); err != nil {
 		h.logFailure("onAddMail", err)
 	}
 }
 
 func (h *Handler) refuse(ctx *rtmp.RPCContext, method string, err error) {
+	var refusal grant.Refusal
+	if errors.As(err, &refusal) {
+		h.redMessage(ctx, refusal.Error())
+		return
+	}
 	for known, message := range refusalMessages {
 		if errors.Is(err, known) {
 			h.redMessage(ctx, message)
