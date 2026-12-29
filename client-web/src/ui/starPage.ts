@@ -11,6 +11,7 @@ import { make, wordsOf } from "./dom.ts";
 import { button } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { at, dropWindow, originalWindow, showWindow, tick } from "./original.ts";
+import { AwakenPanel } from "./awakenPanel.ts";
 import { countBox, art, thingSlot } from "./starParts.ts";
 
 /** Where every star stands, counted from the middle and from the top. */
@@ -47,7 +48,8 @@ export class StarPage {
     this.redraw();
   };
 
-  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {}
+  private readonly awaken: AwakenPanel;
+  constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) { this.awaken = new AwakenPanel(session, ui, tell); }
 
   open(): void {
     this.session.selfChanged.add(this.drawSelf);
@@ -113,7 +115,7 @@ export class StarPage {
     return [at(art("back"), 0, 0, WIDTH, 385), ...SPOTS.map((_, index) => this.star(index + 1, all, data)), ...(raising ? [picture] : []),
       at(make("span", "star-total", "Cấp độ Tinh Cung："), 144, 10, 112), at(make("b", "star-sum", String(stars.totalOf(all))), 256, 10),
       at(make("span", "star-name", `${sign.name} Lv.${star.level}`), 10, 288), at(make("span", "", "Tư chất Cung："), 80, 303), quality,
-      ...(raising ? [at(make("span", "", "Th.gian còn lại:"), 10, 265), this.left] : []), at(make("p", "star-words", sign.words), 12, 319, 190), ...buttons];
+      ...(raising ? [at(make("span", "", "Th.gian còn lại:"), 10, 265), this.left] : []), at(make("p", "star-words", sign.words), 12, 319, 190), ...buttons, at(button("Giác ngộ", "pay", () => this.awaken.toggle()), MIDDLE - 29, 132, 58, 23)];
   }
   /** What the original says beside a star: what it adds, and what its next level adds and needs. */
   private starTip(type: number): HTMLElement {

@@ -76,4 +76,4 @@ Left to the player, because the choice changes the result: gems for the holes, w
 - VIP (`TBL_PM_RIGHT`): ghép nguyên liệu cấp 6 và cánh tím cộng 1 đến 6 điểm từ VIP 4; dung hợp pet tím cộng từ VIP 3.
 - Hồn Khí: buff 3264 cộng 10 điểm (`deco_luck.go`), client hiện "+10%" cạnh tỉ lệ như bản gốc.
 - Bản gốc không hiện tỉ lệ ở: thú cưỡi (chỉ có điểm may mắn), tinh linh, Tụ Linh Bảo Thạch, tiến hóa pet. Giữ như vậy.
-- Chưa có trong client mới: Thức Tỉnh (`AwakenPanel`) và trang Vũ Hóa của `PetEvolutionPanel`; cả hai có dòng tỉ lệ ở bản gốc.
+- Thức Tỉnh (`AwakenPanel`) và trang Vũ Hóa của `PetEvolutionPanel` có trong client mới từ 29/12/2026, cả hai hiện dòng tỉ lệ như bản gốc.

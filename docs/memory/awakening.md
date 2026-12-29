@@ -5,3 +5,4 @@
 - One talent can cover two skills (`skill_code_name` with `|`); every code is stored.
 - Balances and stats are pushed after a try, refusals are shown.
 - Guesses kept from before: 1% more chance per failed try, 10 gold per missing item.
+- Client-web: `awakenPanel.ts` (since 29 December 2026). A lost try answers `success: false`, so it is asked with `session.askPlain`, not `ask`. The +10% of the original's birthday event (flag 19) is not shown, because the server does not add it.

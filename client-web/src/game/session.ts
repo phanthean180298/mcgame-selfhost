@@ -452,6 +452,8 @@ export class Session {
     refused(answer);
     return dict(answer);
   }
+  /** For tries that may be lost: "success: false" is an answer then, not a refusal. */
+  async askPlain(call: string, ...args: readonly Value[]): Promise<Value> { return await Promise.race([this.line.ask(call, ...args), late()]); }
   /** For calls that are answered with a list. */
   async askList(call: string, ...args: readonly Value[]): Promise<readonly Value[]> {
     const answer = await Promise.race([this.line.ask(call, ...args), late()]);

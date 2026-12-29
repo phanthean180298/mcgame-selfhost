@@ -300,7 +300,6 @@ Mọi nút dưới đây hiện chỉ báo "chưa có trong bản mới". Cột 
 
 | Chỗ | Nút | File bản gốc | Máy chủ |
 |---|---|---|---|
-| Bảng pet | Tiến Hóa (Tiến hóa, Vũ hóa, Khế ước) | `PetEvolutionPanel` | `pet-system.md`, `pet_growth.go` |
 | Bảng pet | Ma Hồn | `PetSoulPanel`, `SoulExpPanel` | `soul-gems.md` |
 | Bảng nhân vật | Tinh Cung | `AstrologicPanel` | `astrology-system.md` |
 | Bảng nhân vật | Danh hiệu, Thời trang và các nút nhỏ (`later` trong `heroPanel.ts`) | `TitleSelectPanel`, `DressPanel` | `title-system.md`, `dress-system.md` |
@@ -439,7 +438,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 ## Tiến Hóa pet
 - `src/game/petEvolution.ts` (luật), `src/ui/evolutionPanel.ts` (540x445 theo trang đầu của `PetEvolutionPanel.as`; điện thoại dọc 330x580), dữ liệu `petEvolution.json` từ `packEvolutions` trong `tools/pack/petData.ts` (`pnpm pictures pets`).
 - Chỉ hiện pet lớp 10 có mục trong sổ pet đã kích hoạt (`self.activePetObject[mục].actived`) và chưa tiến hóa. Máy chủ đòi thêm nhân vật cấp 120 và pet đã khóa.
-- Hai trang Vũ Hóa và Khế Ước của cùng bảng gốc do thread thần thú làm.
+- Trang Vũ Hóa (`featherPage.ts`) và Khế Ước (`contractPage.ts`) của cùng bảng, từ 29/12/2026: luật ở `game/petFeather.ts`, bảng số và hình do `tools/pack/growth.ts` lấy từ bản gốc (`pnpm pictures pets`). Bảng "Giác ngộ nhân vật" (`awakenPanel.ts`, `game/awaken.ts`) mở bằng nút "Giác ngộ" ở trang Tinh Cung.
 
 ## Client cũ (`client-demo`): vì sao chậm, đã sửa gì, khung nạp ở đâu
 1. Nó chạy chính chương trình gốc: mã được dịch sang JavaScript khi một hàm được gọi lần đầu (`src/player/avm`), và mỗi khung hình vẽ lại cả màn hình bằng Canvas 2D trên một canvas (`flash/stage.ts`, `loop`).

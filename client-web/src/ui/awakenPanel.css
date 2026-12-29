@@ -1,0 +1,15 @@
+.awaken .awaken-sky { overflow: hidden; background: #0a0518 0 0 / 650px 400px no-repeat; }
+.awaken .awaken-sky.first { border-radius: 8px 0 0 8px; }
+.awaken .awaken-sky.last { background-position: -440px 0; border-radius: 0 8px 8px 0; }
+.awaken.upright .awaken-sky { border-radius: 8px; }
+.awaken .awaken-box { border: 1.5px solid #3fa3a8; border-radius: 9px; background: #00000059; }
+.awaken .awaken-props { margin: 0; color: #fff; font: 700 11.5px/17px "Nunito", sans-serif; white-space: pre; }
+.awaken .awaken-medal { background: none; }
+.awaken .awaken-add { color: #04fb04; font-weight: 700; }
+.awaken .awaken-step { padding: 0; border: 0; border-radius: 3px; background: linear-gradient(#cdf4f0, #4f9fae); color: #d98a00; font: 900 17px/15px "Nunito", sans-serif; text-shadow: 0 0 1px #5a3000; cursor: pointer; }
+.awaken .awaken-step:hover { filter: brightness(1.15); }
+.awaken .slot .awaken-level { right: 3px; }
+.awaken-tip { max-width: 260px; }
+.awaken-tip h4 { margin: 0; color: #ffff00; font-size: 12px; }
+.awaken-tip p { margin: 2px 0; white-space: pre-line; }
+.awaken-tip .unmet { color: #ff4040; }

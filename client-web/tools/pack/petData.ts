@@ -6,6 +6,7 @@ import { Library } from "../../../client-demo/tools/original/pictures.ts";
 import { readMainMovie } from "../../../client-demo/tools/original/swf.ts";
 import type { SoulData, SoulRow } from "../../src/game/petSoul.ts";
 import type { GuardData, GuardRow } from "../../src/game/petGuard.ts";
+import { packAwaken, packFeathers } from "./growth.ts";
 import { fileOf, pathOf, ROOT, rowsOf } from "./names.ts";
 
 /** The board behind the beasts and the magic circle of every level, 1 to 5. */
@@ -26,6 +27,8 @@ export function packPetData(save: (name: string, words: string) => void, share: 
   packTemplates(save);
   packEvolutions(save, share);
   packSouls(save);
+  packFeathers(save, share);
+  packAwaken(save, share);
 }
 /** What a pet that has not been given yet looks like, for bags that let the player pick one. */
 const TOLD = ["useLv", "classId", "element", "catchable", "aptStrength", "aptAgility", "aptStamina", "aptIntelligence", "aptEnergy", "colorCode"] as const;

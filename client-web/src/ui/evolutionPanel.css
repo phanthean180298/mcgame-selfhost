@@ -5,3 +5,18 @@
 .evolve-table i { color: #9df0a5; font-style: normal; }
 .evolve-list { display: grid; grid-template-columns: repeat(6, 36px); justify-content: center; align-content: start; gap: 5px 3px; padding: 34px 0 0; }
 .evolve-box .evolve-empty { margin: 0; font-size: 11.5px; line-height: 1.4; text-align: center; }
+.evolve-box .feather-green { color: #04fb04; font-weight: 700; }
+.evolve-box .feather-red { color: #ff0000; font-weight: 700; }
+.original .exact-link { padding: 0; border: 0; background: none; color: #fff; font: 700 12px/18px "Nunito", sans-serif; text-align: left; text-decoration: underline; white-space: nowrap; cursor: pointer; }
+.original .exact-link:hover { color: #ffdf71; }
+/* The vessels of the contracts: a liquid with a wave on top behind glass, all in the dots of the large one. */
+.contract-kind { padding: 0; border: 0; background: none; cursor: pointer; }
+.contract-kind:hover { filter: brightness(1.15); }
+.vessel-place { display: grid; place-items: center; position: relative; width: 100%; height: 100%; }
+.vessel { position: absolute; left: 0; top: 0; width: 140px; height: 140px; transform-origin: 0 0; }
+.vessel img, .vessel .waves { position: absolute; left: 0; top: 0; }
+.vessel .glass { left: 1px; top: 1px; }
+.vessel .waves { width: 140px; height: 140px; clip-path: circle(65.25px at 70px 66.25px); }
+.vessel .wave { left: -27px; }
+.vessel-place > b { position: relative; color: #fff; font: 700 11px/1.25 "Nunito", sans-serif; text-align: center; white-space: pre; text-shadow: 0 0 2px #000, 0 0 3px #000; }
+.vessel-place > b.large { font-size: 14px; }

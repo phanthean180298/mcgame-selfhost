@@ -35,6 +35,8 @@ import type { Potions } from "../game/aids.ts";
 import type { Boss } from "../game/bosses.ts";
 import type { Page } from "../game/imprint.ts";
 import type { MountData } from "../game/mount.ts";
+import type { AwakenData } from "../game/awaken.ts";
+import type { FeatherData } from "../game/petFeather.ts";
 import type { EvolutionData } from "../game/petEvolution.ts";
 import type { SoulData } from "../game/petSoul.ts";
 import type { GuardData } from "../game/petGuard.ts";
@@ -141,6 +143,8 @@ export const soulData = async (): Promise<SoulData> => (await read("petSouls")) 
 /** How many pictures the film of each gem has. */
 export const soulFilms = async (): Promise<Readonly<Record<string, number>>> => (await read("soulFilms")) as Readonly<Record<string, number>>;
 export const evolutionData = async (): Promise<EvolutionData> => (await read("petEvolution")) as EvolutionData;
+export const featherData = async (): Promise<FeatherData> => (await read("petFeathers")) as FeatherData;
+export const awakenData = async (): Promise<AwakenData> => (await read("awaken")) as AwakenData;
 export const mountData = async (): Promise<MountData> => (await read("mounts")) as MountData;
 export const starData = async (): Promise<StarData> => (await read("stars")) as StarData;
 export const fairyData = async (): Promise<FairyData> => (await read("fairies")) as FairyData;

@@ -113,3 +113,4 @@ Số dưới đây là của máy chủ tự đặt vì chưa tìm được ngu�
 | Pet | thiết lập kỹ năng cho từng pet, xem lại trận Đấu Pet, điểm mỗi trận đơn |
 | Pha Lê Cực Hạn | đặt lại vào 24:00 Chủ nhật |
 | 17 quái Sổ Tay Ma Thú (loại 12) | `grow_base` trong dữ liệu là 2,5, bản gốc 1,00 |
+| Giác ngộ nhân vật | tỉ lệ cộng thêm sau mỗi lần thất bại (máy chủ đang tạm dùng 1%), giá vàng một Hỗn Độn Ma Tinh khi tự mua (đang tạm dùng 10 vàng) |
