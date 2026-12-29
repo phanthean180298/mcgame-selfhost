@@ -488,6 +488,7 @@ func (s *Service) buildPlayerParticipant(ctx context.Context, charID int64, posi
 	}
 	player.RoundBuffs = append(player.RoundBuffs, s.spiritPassives(ctx, charID)...)
 	s.addChainPassive(ctx, charID, player)
+	player.AwaitedElement = s.awaitedElement(charID)
 	if s.itemService != nil {
 		elements := s.itemService.CharacterElementBonuses(ctx, charID)
 		player.ElementAtk, player.ElementDef = elements.Attack, elements.Defence

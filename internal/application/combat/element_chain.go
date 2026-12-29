@@ -1,5 +1,7 @@
 // Reads the element chain of the Marksman from the original tables: which skills take part, and the passive of buff 838
 // (critical blows from 1 to 1.5 times more, the chain from 0.8 to 1.2 times more).
+// The element a character awaits is kept in memory from one battle to the next, until the character goes offline, as the guide
+// named in the domain package tells.
 // Dark skills say they light Water, Fire, Wind or Earth without telling which. Only one case is known, level 4 of
 // Tinh Ha Chan Dong lights Water, from the guide of players named in the domain package.
 package combat
@@ -91,4 +93,23 @@ func (s *Service) addChainPassive(ctx context.Context, charID int64, player *com
 		player.RoundBuffs = append(player.RoundBuffs, combat.RoundBuff{Cycle: 1, Rounds: 1, Effect: combat.EffectElementChain, Percent: chain, Chance: alwaysWorks})
 		return
 	}
+}
+
+func (s *Service) keepElements(battle *combat.Battle) {
+	for _, fighter := range battle.Participants {
+		if fighter == nil || fighter.EntityType != combat.ParticipantTypeCharacter {
+			continue
+		}
+		if fighter.AwaitedElement == 0 {
+			s.awaitedElements.Delete(fighter.EntityID)
+			continue
+		}
+		s.awaitedElements.Store(fighter.EntityID, fighter.AwaitedElement)
+	}
+}
+
+func (s *Service) awaitedElement(charID int64) int {
+	element, _ := s.awaitedElements.Load(charID)
+	kept, _ := element.(int)
+	return kept
 }

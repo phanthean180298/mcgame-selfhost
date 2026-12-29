@@ -140,6 +140,8 @@ type Participant struct {
 	DebuffResist float64
 	Quality      float64
 
+	AwaitedElement int
+
 	RoundBuffs    []RoundBuff
 	activeEffects []RoundBuff
 	roundBase     map[stats.PropID]int64

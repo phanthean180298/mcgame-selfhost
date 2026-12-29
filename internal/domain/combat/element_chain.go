@@ -1,19 +1,20 @@
-// The element chain of the Marksman (class 4). A magic skill may light an element over the head of its caster; a skill of
-// that element in the next round then hurts more. Which element a skill can light stands in its text.
-// When it lights is known from guides of players of the original (https://zhidao.baidu.com/question/404721194): the MP left
-// after paying, divided by three, leaves 2 for the single skill, 1 for the small groups and 0 for the large groups. All levels
-// that guide lists agree with the MP costs of the original data. HP that leaves 3 when divided by four lights Light instead;
-// players tell this one, and one of them saw exceptions.
+// The element chain ("combo") of the Marksman (class 4). A magic skill may light an element over the head of its caster;
+// the next element skill of the caster hurts more when it has that element. Which element follows stands in the skill text.
+// When it lights is known from guides of players of the original (https://zhidao.baidu.com/question/404721194 and
+// https://vuaphapthuat.fandom.com/vi/wiki/Combo_Xạ_Thủ, which agree): the MP left after paying, divided by three, leaves 2 for
+// the single skill, 1 for the small groups and 0 for the large groups. HP that leaves 3 when divided by four lights Light
+// instead; players tell this one, and one of them saw exceptions.
+// The second guide also tells how a chain lives. It has no limit of rounds: plain blows, harmful states, death and the end of a
+// battle leave it alone, and only going offline ends it. A chained skill passes the chain on even when its MP lights nothing
+// ("hidden combo"): then no sign is shown, but the following element is still awaited. A skill of another element that lights
+// nothing breaks the chain. Dark lights one of the four basic elements with equal odds
+// (https://vptvui.0wn0.com/t10-topic), except level 4 of Tinh Ha Chan Dong, which lights Water.
 // The size is the text of buff 838: the chain hurts 0.8 times more, 1.2 with the passive of that buff.
-// Unknown and therefore left out: how much the chain raises the critical rate; which element a Dark skill lights, except level 4
-// of Tinh Ha Chan Dong; whether Nguyen To Xung Kich (5658 to 5667) follows the same rule.
+// Unknown and therefore left out: how much the chain raises the critical rate; what a hidden Dark skill awaits; whether
+// Nguyen To Xung Kich (5658 to 5667) follows the same rule.
 package combat
 
-import (
-	"slices"
-
-	"mcgame-server/internal/domain/skill"
-)
+import "mcgame-server/internal/domain/skill"
 
 const (
 	elementLight = 1
@@ -27,7 +28,7 @@ const (
 	chainCycle      = 3
 	lightCycle      = 4
 	lightRemainder  = 3
-	chainMarkRounds = 1
+	chainMarkRounds = 1_000_000
 )
 
 var (
@@ -37,7 +38,8 @@ var (
 		elementWind:  elementEarth,
 		elementEarth: elementWater,
 	}
-	chainMarks = map[int]int{
+	basicElements = []int{elementWater, elementFire, elementWind, elementEarth}
+	chainMarks    = map[int]int{
 		elementLight: 2465,
 		elementDark:  2466,
 		elementEarth: 2467,
@@ -47,49 +49,65 @@ var (
 	}
 )
 
-func chainElement(sk *skill.SkillTemplate, hp int) int {
-	switch {
-	case sk.Element == elementLight:
+func nextElement(element int) int {
+	if element == elementLight {
 		return elementDark
-	case sk.Element == elementDark:
+	}
+	return litBy[element]
+}
+
+func (tp *TurnProcessor) litElement(sk *skill.SkillTemplate, hp int) int {
+	switch {
+	case sk.Element == elementDark && sk.DarkLights > 0:
 		return sk.DarkLights
-	case hp%lightCycle == lightRemainder:
+	case sk.Element == elementDark:
+		return basicElements[tp.rng.Intn(len(basicElements))]
+	case sk.Element != elementLight && hp%lightCycle == lightRemainder:
 		return elementLight
 	default:
-		return litBy[sk.Element]
+		return nextElement(sk.Element)
 	}
 }
 
-func (p *Participant) hasChainMark(element int) bool {
-	mark := chainMarks[element]
-	return mark > 0 && slices.ContainsFunc(p.timedBuffs, func(b timedBuff) bool { return b.rule.ID == mark })
+func (p *Participant) chains(sk *skill.SkillTemplate) bool {
+	return sk.Chain != skill.ChainNone && p.AwaitedElement > 0 && p.AwaitedElement == sk.Element
 }
 
 func (tp *TurnProcessor) chainedShare(actor *Participant, sk *skill.SkillTemplate) float64 {
-	if sk.Chain == skill.ChainNone || !actor.hasChainMark(sk.Element) {
+	if !actor.chains(sk) {
 		return 0
 	}
 	return chainPercent + actor.effectPercent(EffectElementChain)
 }
 
 func (tp *TurnProcessor) lightElement(actor *Participant, sk *skill.SkillTemplate) []*BattleAction {
-	if sk.Chain == skill.ChainNone || !actor.IsAlive {
+	if sk.Chain == skill.ChainNone {
 		return nil
 	}
-	actor.loseBuff(func(b timedBuff) bool {
-		for _, mark := range chainMarks {
-			if b.rule.ID == mark {
-				return true
-			}
-		}
-		return false
-	})
+	chained := actor.chains(sk)
+	actor.AwaitedElement = 0
+	actions := tp.dropAction(actor, actor.loseBuff(isChainMark))
 	if actor.CurrentMP%chainCycle != sk.Chain.Remainder() {
-		return nil
+		if chained {
+			actor.AwaitedElement = nextElement(sk.Element)
+		}
+		return actions
 	}
-	mark := chainMarks[chainElement(sk, actor.CurrentHP)]
-	if mark == 0 {
-		return nil
+	actor.AwaitedElement = tp.litElement(sk, actor.CurrentHP)
+	mark := chainMarks[actor.AwaitedElement]
+	if mark == 0 || !actor.IsAlive {
+		return actions
 	}
-	return tp.stateAction(actor, tp.holdBuff(actor, actor, &BuffRule{ID: mark, Icon: true, Good: true, Rounds: chainMarkRounds}))
+	rule := &BuffRule{ID: mark, Icon: true, Good: true, Rounds: chainMarkRounds}
+	tp.holdBuff(actor, actor, rule)
+	return append(actions, tp.stateAction(actor, map[string]interface{}{stateBuffAdd: map[string]interface{}{"id": mark}})...)
+}
+
+func isChainMark(b timedBuff) bool {
+	for _, mark := range chainMarks {
+		if b.rule.ID == mark {
+			return true
+		}
+	}
+	return false
 }

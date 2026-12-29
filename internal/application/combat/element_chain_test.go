@@ -4,6 +4,7 @@ package combat
 import (
 	"testing"
 
+	"mcgame-server/internal/domain/combat"
 	"mcgame-server/internal/domain/skill"
 	"mcgame-server/internal/gamedata/models"
 )
@@ -22,5 +23,22 @@ func TestOnlyMarksmanSkillsChain(t *testing.T) {
 	}
 	if got := chainKindOf(&models.SkillTemplate{Name: "Phi Vũ", ReqClass: "|100|"}); got != skill.ChainNone {
 		t.Errorf("a monster skill chains: %v", got)
+	}
+}
+
+func TestAwaitedElementGoesIntoTheNextBattle(t *testing.T) {
+	service := &Service{}
+	fighter := combat.NewParticipant("7", "hero", combat.SidePlayer, false)
+	fighter.EntityType, fighter.EntityID, fighter.AwaitedElement = combat.ParticipantTypeCharacter, 7, 6
+	battle := combat.NewBattle(combat.BattleTypePVE, 20)
+	battle.AddParticipant(fighter)
+	service.keepElements(battle)
+	if got := service.awaitedElement(7); got != 6 {
+		t.Errorf("awaits %d, want 6", got)
+	}
+	fighter.AwaitedElement = 0
+	service.keepElements(battle)
+	if got := service.awaitedElement(7); got != 0 {
+		t.Errorf("awaits %d after the chain broke, want 0", got)
 	}
 }

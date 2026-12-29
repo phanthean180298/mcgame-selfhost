@@ -55,11 +55,13 @@ Danh sách theo tính năng: `night-2026-12-24-estimates.md`. Bỏ số thì tí
 
 Trước 25/12 máy chủ không có phần này. Nay có ở `internal/domain/combat/element_chain.go`.
 
-- Bắn một chiêu có thể thắp một nguyên tố trên đầu. Lượt sau dùng chiêu đúng nguyên tố đó thì sát thương x1,8. Có bị động Linh Năng Minh Mẫn (3423) thì x2,2, và bạo kích từ 2 lên 2,5 lần. Nguồn: chữ của trạng thái 838.
-- Thứ tự: Địa, Thủy, Hỏa, Phong rồi lại Địa. Nguồn: chữ của chiêu và https://zhidao.baidu.com/question/404721194.
-- Lúc nào thắp được: lấy MP còn lại sau khi trả, chia cho 3. Phi Vũ cần dư 2, bốn chiêu nhóm nhỏ cần dư 1, năm chiêu nhóm lớn cần dư 0. Hướng dẫn trên liệt kê từng cấp; đối chiếu với MP trong bảng của mình thì khớp hết.
-- HP chia 4 dư 3 thì ra Quang. Người chơi kể lại, có người thấy ngoại lệ.
-- **Còn trống:** mức tăng tỉ lệ bạo kích khi đúng chuỗi; chiêu hệ Ám thắp nguyên tố nào (chỉ biết Tinh Hà Chấn Động cấp 4 ra Thủy); Nguyên Tố Xung Kích (5658 đến 5667) có theo quy tắc MP này không.
+- Bắn một chiêu có thể thắp một nguyên tố trên đầu. Chiêu nguyên tố kế tiếp của người đó mà đúng nguyên tố này thì sát thương x1,8. Có bị động Linh Năng Minh Mẫn (3423) thì x2,2, và bạo kích từ 2 lên 2,5 lần. Nguồn: chữ của trạng thái 838.
+- Thứ tự: Địa, Thủy, Hỏa, Phong rồi lại Địa; Quang ra Ám; Ám ra một trong bốn hệ với tỉ lệ bằng nhau (https://vptvui.0wn0.com/t10-topic), riêng Tinh Hà Chấn Động cấp 4 ra Thủy.
+- Lúc nào thắp được: lấy MP còn lại sau khi trả, chia cho 3. Phi Vũ cần dư 2, bốn chiêu nhóm nhỏ cần dư 1, năm chiêu nhóm lớn cần dư 0. Hai nguồn khớp nhau và khớp MP trong bảng: https://zhidao.baidu.com/question/404721194 và https://vuaphapthuat.fandom.com/vi/wiki/Combo_Xạ_Thủ.
+- Combo ẩn (sửa 29/12/2026, theo trang fandom trên): chiêu đúng nguyên tố mà MP không thắp được thì không hiện chữ, nhưng combo vẫn chạy tiếp sang nguyên tố sau. Chiêu sai nguyên tố mà không thắp thì đứt.
+- Combo không có hạn lượt: đánh thường, trạng thái xấu, chết, hết trận đều không làm mất, chỉ mất khi thoát game. Bản gốc còn mất khi chuyển kênh, chưa làm. Giữ trong bộ nhớ máy chủ nên khởi động lại máy chủ cũng mất.
+- HP hiện tại chia 4 dư 3 thì ra Quang. Người chơi kể lại, có người thấy ngoại lệ.
+- **Còn trống:** mức tăng tỉ lệ bạo kích khi đúng chuỗi (chữ chiêu ghi "tạm thời gia tăng bạo kích", vài người chơi kể là bạo kích liên tục, không ai ghi số); sau chiêu Ám ẩn thì chờ nguyên tố nào; Nguyên Tố Xung Kích (5658 đến 5667) có theo quy tắc MP này không.
 
 Cách đọc do dự án chọn: Trúng Độc 2774 đến 2776 ("mỗi lượt tăng 10% sát thương trúng độc") được hiểu là mỗi lượt mất 10, 15, 20% sát thương của đòn đã gây độc, giống cách đọc của Tinh Linh Độc Đao.
 
