@@ -1,7 +1,8 @@
 // Open-sourced by BaoLT
 
 // Command execution handlers for each battle action type. A pet whose foe has already fallen picks another one, as
-// the pet help of the original says; a character's plain blow is lost.
+// the pet help of the original says; a character's plain blow is lost. A monster kept from a skill it meant for
+// itself or a friend strikes a foe within reach, but one that aims at a bound foe loses its turn.
 package combat
 
 import (
@@ -20,6 +21,7 @@ func (tp *TurnProcessor) executeCommand(actor *Participant, cmd *BattleCommand) 
 
 func (tp *TurnProcessor) runCommand(actor *Participant, cmd *BattleCommand) []*BattleAction {
 	actor.endGuard()
+	cmd = tp.underTaunt(actor, cmd)
 	switch cmd.ActionType {
 	case ClientActionAttack:
 		return tp.executeAttack(actor, cmd)
@@ -65,7 +67,7 @@ func (tp *TurnProcessor) resolveTarget(actor *Participant, targetID string) *Par
 		return nil
 	}
 
-	if taunter := tp.battle.GetParticipant(tp.statusManager.tauntedBy(actor.ID)); taunter != nil && taunter.IsAlive && !taunter.isBound() {
+	if taunter := tp.taunterOf(actor); taunter != nil {
 		return taunter
 	}
 
@@ -87,7 +89,7 @@ func (tp *TurnProcessor) executeAttack(actor *Participant, cmd *BattleCommand) [
 		zap.String("target_id", cmd.TargetID))
 
 	target := tp.resolveTarget(actor, cmd.TargetID)
-	if target == nil && actor.EntityType == ParticipantTypePet {
+	if target == nil && (actor.EntityType == ParticipantTypePet || tp.meantForFriends(actor, cmd)) {
 		if next := SelectReachableTarget(tp.battle, actor, getOppositeSide(actor.Side)); next != nil {
 			target = tp.resolveTarget(actor, next.ID)
 		}

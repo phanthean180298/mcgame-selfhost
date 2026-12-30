@@ -24,7 +24,7 @@ Cập nhật 25/12/2026. Bảng ở cuối in lại được bằng `peakchar -b
 ## Cách ra chiêu (`internal/domain/combat/npc_ai.go`)
 
 - Trận có boss: mọi quái có kỹ năng dùng một kỹ năng mỗi lượt, chọn đều trong các chiêu đang dùng được. Đây là ước lượng từ bài về Chiến Thần: lượt đầu 3 đến 4 trong 9 Thủ Vệ dùng Hoành Tảo, mỗi Thủ Vệ lúc đó có 3 chiêu dùng được.
-- Bị khiêu khích hoặc phong ấn thì đánh thường, đúng như bài cũ.
+- Bị khiêu khích hoặc phong ấn thì đánh thường, đúng như bài cũ. Từ 30/12/2026 (`taunt.go`): bị trào phúng là "không chịu sự điều khiển" (trạng thái 893), nên mọi lệnh, cả phòng thủ và dùng đồ, đều thành đòn đánh thường vào kẻ trào phúng; chỉ bỏ chạy là vẫn được. Kẻ trào phúng chết hoặc bị Họa Địa thì quái chọn mục tiêu khác. Trước đó boss đứng yên khi đã chọn chiêu cho chính mình hoặc đồng đội (Rada: Thán Tư Tường 6837).
 - Tự đặt, chưa có nguồn: hồi máu khi có đồng đội dưới 70% máu, hồi MP khi dưới 30%, hồi sinh khi có đồng đội chết, không lặp lại trạng thái tốt đang còn, mục tiêu ngẫu nhiên (trừ Atula).
 - Quái thường, trận không có boss: vẫn chỉ đánh thường.
 - Boss được dùng liên kích, phản kích, xuyên phòng ngự và kháng xuyên có sẵn trong dữ liệu gốc.
