@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"testing"
 	"time"
 
@@ -114,7 +115,7 @@ func meet(t *testing.T, w *world) (*Handler, *rtmp.RPCContext) {
 	}
 	load(models.TableNpc, &models.NpcTemplate{ID: 62, PosMapID: 23, Name: "Thương Nhân Thần Bí"})
 	items := []interface{}{}
-	for _, row := range append(fixedItems.Rows(), robItems.Rows()...) {
+	for _, row := range slices.Concat(fixedItems.Rows(), robItems.Rows(), extraBooks.Rows()) {
 		items = append(items, map[string]interface{}{"id": row.Int("item"), "name": "x"})
 	}
 	load(models.TableItemTemplate, items...)
@@ -126,6 +127,7 @@ func meet(t *testing.T, w *world) (*Handler, *rtmp.RPCContext) {
 
 func TestChoose_OnePrizeAndOnePayment(t *testing.T) {
 	for choice, price := range map[string]int64{"greet": 0, "rob": 0, "pet": 200, "book": 80} {
+		setExtraBook(t, 0)
 		w := &world{out: true, gold: 1000}
 		h, ctx := meet(t, w)
 		for range 3 {
@@ -136,6 +138,40 @@ func TestChoose_OnePrizeAndOnePayment(t *testing.T) {
 		if len(w.items)+len(w.pets) != 1 || w.gold != 1000-price || w.news != 1 || w.out ||
 			len(w.finds) != 1 || w.finds[0] != (merchants.Find{Reference: "62-1", CharacterID: 1, NPCID: 62, Choice: choice, Gold: price}) {
 			t.Errorf("%s: %+v", choice, w)
+		}
+	}
+}
+
+func setExtraBook(t *testing.T, percent float64) {
+	t.Helper()
+	t.Cleanup(func() { _ = rewardbook.Apply(nil) })
+	err := rewardbook.Apply(map[string][]rewardbook.Row{"merchant_rules": {{"pet_price": 200, "book_price": 80, "at_once": 5, "wait": 30, "extra_book": percent}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestBook_OneInTenBringsAnIntermediateBook(t *testing.T) {
+	const rolls = 1000
+	extra := 0
+	for roll := range rolls {
+		if id := drawExtraBook((float64(roll) + 0.5) / rolls); id != 0 {
+			extra++
+			if id < 1386 || id > 1396 {
+				t.Fatalf("book %d", id)
+			}
+		}
+	}
+	if extra != rolls/10 || len(extraBooks.Rows()) != 11 {
+		t.Fatalf("%d of %d, %d books", extra, rolls, len(extraBooks.Rows()))
+	}
+	setExtraBook(t, 100)
+	for choice, want := range map[string]int{"book": 2, "greet": 1, "rob": 1} {
+		w := &world{out: true, gold: 80}
+		h, ctx := meet(t, w)
+		_, _ = h.ChooseMerchant(ctx, 1, fmt.Sprintf("merchant_%s_62_%d", choice, map[string]int{"book": 80}[choice]))
+		if len(w.items) != want || choice == "book" && (w.items[0] != 1370 || w.items[1] < 1386 || w.gold != 0) {
+			t.Fatalf("%s: %+v", choice, w)
 		}
 	}
 }
@@ -249,7 +285,7 @@ func TestChoose_FollowsTheDashboardAtOnce(t *testing.T) {
 	w := &world{out: true, gold: 1000}
 	h, ctx := meet(t, w)
 	err := rewardbook.Apply(map[string][]rewardbook.Row{
-		"merchant_rules":   {{"pet_price": 300, "book_price": 80, "at_once": 7, "wait": 10}},
+		"merchant_rules":   {{"pet_price": 300, "book_price": 80, "at_once": 7, "wait": 10, "extra_book": 0}},
 		"merchant_pets":    {{"pet": 447, "share": 1}},
 		"merchant_colours": {{"share": 0}, {"share": 0}, {"share": 0}, {"share": 1}},
 	})

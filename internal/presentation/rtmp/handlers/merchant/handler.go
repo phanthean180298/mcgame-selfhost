@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math/rand/v2"
 	"strconv"
 	"strings"
 	"time"
@@ -202,13 +203,23 @@ func (h *Handler) prize(ctx context.Context, find merchants.Find, itemID int) (g
 		assets.Pet = one
 		return assets, one.Name, nil
 	}
-	template := h.gameData.GetItem(itemID)
-	if template == nil {
-		return assets, "", fmt.Errorf("item %d: %w", itemID, pkgerrors.ErrNotFound)
+	ids := []int{itemID}
+	if extra := drawExtraBook(rand.Float64()); find.Choice == "book" && extra > 0 {
+		ids = append(ids, extra)
 	}
-	items, err := h.bag.BuildGrantItems(itemID, domainitem.ItemTypeConsumable, 1, true)
-	assets.Items = items
-	return assets, template.Name, err
+	names := make([]string, 0, len(ids))
+	for _, id := range ids {
+		template := h.gameData.GetItem(id)
+		if template == nil {
+			return assets, "", fmt.Errorf("item %d: %w", id, pkgerrors.ErrNotFound)
+		}
+		items, err := h.bag.BuildGrantItems(id, domainitem.ItemTypeConsumable, 1, true)
+		if err != nil {
+			return assets, "", err
+		}
+		assets.Items, names = append(assets.Items, items...), append(names, template.Name)
+	}
+	return assets, strings.Join(names, " và 1 "), nil
 }
 
 func (h *Handler) trade(ctx *rtmp.RPCContext, find merchants.Find, itemID int) (string, error) {

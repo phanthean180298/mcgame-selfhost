@@ -1,6 +1,6 @@
 // What a secret merchant gives, kept as tables the dashboard changes while the server runs. Greeting: one supply chest.
-// Robbing: one random item of the gold shop, or a stone against bad states at 30 % of the weight of the others. 200 gold: a pet of the gold shop, green or better. 80 gold: a book of
-// passive skills. Source: mc.lezi.com/info.php?id=1764, which asks 20 gold for one of five pets. Phan chose on 30 Dec 2026:
+// Robbing: one random item of the gold shop, or a stone against bad states at 30 % of the weight of the others. 200 gold: a pet of the gold shop, green or better. 80 gold: an elementary book of
+// passive skills, and by the chance "extra_book" (10 %, Phan, 30 Dec 2026) one of the intermediate books too. Source: mc.lezi.com/info.php?id=1764, which asks 20 gold for one of five pets. Phan chose on 30 Dec 2026:
 // ten times the price, the pets of the shops 67 and 123 without Võ Sĩ Shiba, Jery, the Tứ Linh with Lôi Lân Ảnh, Hổ Bì Dương
 // and Nấm Điện, pets of 1,788 gold half as often as the others, purple 3 % and orange 0.2 %. The merchants stay off in npcplan
 // until Phan has approved the rest. Growth: blue as in the shop, purple and orange as in most bags.
@@ -23,10 +23,11 @@ var (
 		rewardbook.Number("pet_price", "Giá mua pet (vàng)", 1, 1_000_000), rewardbook.Number("book_price", "Giá mua sách (vàng)", 1, 1_000_000),
 		rewardbook.Number("at_once", "Số thương nhân có mặt cùng lúc", 1, float64(len(npcplan.Merchants()))),
 		rewardbook.Number("wait", "Số phút chờ người thay", 1, 1440),
+		rewardbook.Decimal("extra_book", "Tỉ lệ thêm 1 sách trung cấp khi mua sách (%)", 0, 100),
 	}
 	rules = rewardbook.New(rewardbook.Table{
 		Key: "merchant_rules", Group: rewardbook.GroupEvent, Title: eventName + "giá và số lượng", Note: "Mở, tắt và giờ xuất hiện chỉnh ở trang NPC sự kiện.",
-		Labels: []string{"Đang áp dụng"}, Fields: ruleFields, Rows: rewardbook.Rows(ruleFields, []float64{200, 80, 5, 30}),
+		Labels: []string{"Đang áp dụng"}, Fields: ruleFields, Rows: rewardbook.Rows(ruleFields, []float64{200, 80, 5, 30, 10}),
 	})
 
 	itemField  = []rewardbook.Field{rewardbook.Item()}
@@ -42,6 +43,11 @@ var (
 		Fields: robFields, Rows: append(
 			equalShares(robFields, 10, 5, 14, 15, 47, 48, 49, 298, 721, 790, 1034, 1361, 1402, 1406, 2274, 2297, 2514, 2992, 3400, 3804),
 			equalShares(robFields, 3, 74, 75, 76, 77, 78, 79, 80, 2253)...),
+	})
+
+	extraBooks = rewardbook.New(rewardbook.Table{
+		Key: "merchant_books", Group: rewardbook.GroupEvent, Title: eventName + "sách trung cấp được thêm", Note: "Khi trúng thì ra thêm 1 cuốn, có khóa. Trọng số càng lớn càng dễ ra.",
+		Fields: robFields, Rows: equalShares(robFields, 1, 1386, 1387, 1388, 1389, 1390, 1391, 1392, 1393, 1394, 1395, 1396),
 	})
 
 	petFields = []rewardbook.Field{rewardbook.Pet(), shareField}
@@ -106,6 +112,13 @@ func drawID(rows []rewardbook.Row, key string) int {
 		return 0
 	}
 	return rows[at].Int(key)
+}
+
+func drawExtraBook(roll float64) int {
+	if roll*100 >= rules.Row(0)["extra_book"] {
+		return 0
+	}
+	return drawID(extraBooks.Rows(), "item")
 }
 
 func drawGrowth() float64 {
