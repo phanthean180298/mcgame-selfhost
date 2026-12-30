@@ -140,5 +140,9 @@ test("shops are named by their tab, their people, or a short text", () => {
     assert.equal(shopName({ id: 65, npcs: ["A"] }), "Quý")
     assert.equal(shopName({ id: 4, npcs: ["A", "B"] }), "A, B")
     assert.equal(shopName({ id: 102, npcs: [] }), "Mê trận")
+    assert.equal(
+        shopName({ id: 136, npcs: [] }),
+        "Hoang Thú Tranh Hùng (đấu pet thường)"
+    )
     assert.equal(shopName({ id: 999, npcs: [] }), "Shop 999")
 })

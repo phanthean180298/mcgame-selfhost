@@ -94,6 +94,7 @@ const OTHER_SHOPS: Record<number, string> = {
     121: "Sự kiện Năm Mới",
     126: "Ngôi Sao Phép Thuật 2020",
     131: "Sự kiện giao thừa",
+    136: "Hoang Thú Tranh Hùng (đấu pet thường)",
 }
 
 export function shopName(shop: Pick<ShopSummary, "id" | "npcs">): string {
