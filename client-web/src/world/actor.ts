@@ -11,6 +11,7 @@ import { Decorations } from "./decorations.ts";
 import { putFrame } from "./frames.ts";
 import { facing, type Point } from "./ground.ts";
 import { glowFilter, lightFilter } from "./glow.ts";
+import { LeaderFlag } from "./leaderFlag.ts";
 import { Seat } from "./seat.ts";
 import { loadSheet, type Sheet } from "./sheet.ts";
 import { sheetOf } from "./look.ts";
@@ -48,7 +49,7 @@ const BEAT = 0;
 const DIRECTIONS = 8;
 const PET = "pet";
 /** From behind to before: wings, flyer, animal, figure, weapon, wings, front of the flyer. */
-const Depth = { wingsBehind: -3, flyer: -2, animal: -1, figure: 0, weapon: 1, wingsBefore: 2, flyerFront: 3 } as const;
+const Depth = { wingsBehind: -3, flyer: -2, animal: -1, figure: 0, weapon: 1, wingsBefore: 2, flyerFront: 3, flag: 100 } as const;
 interface Mounted { readonly rider: Sheet; readonly animal: Sheet }
 
 export class Actor extends Container {
@@ -69,6 +70,7 @@ export class Actor extends Container {
   protected readonly tag: Text;
   private badge: Container | undefined;
   private bar: Container | undefined;
+  private flag: LeaderFlag | undefined;
   private lines: readonly Text[] = [];
   /** From the feet to the top of the figure. */
   private tall = 90;
@@ -259,6 +261,16 @@ export class Actor extends Container {
     view.y = -this.tall;
     this.addChild(view);
   }
+  /** The flag of a group leader. It rises with the figure. */
+  set leads(on: boolean) {
+    if (on === (this.flag !== undefined)) return;
+    this.flag?.destroy({ children: true });
+    this.flag = on ? new LeaderFlag() : undefined;
+    if (!this.flag) return;
+    this.flag.zIndex = Depth.flag;
+    this.figure.addChild(this.flag);
+  }
+  get leads(): boolean { return this.flag !== undefined; }
   /** A bar of life at its own height. */
   crown(view: Container): void {
     this.bar?.destroy();
@@ -324,6 +336,7 @@ export class Actor extends Container {
     this.decorations.draw(this.steps, this.mounted !== undefined && !this.isAloft);
     this.decorations.walk(this.steps, this.walking && this.isDown, this.parent, this.x, this.y);
     this.draw(false);
+    this.flag?.draw(this.steps, this.tall, this.badge?.height ?? 0);
   }
 
   private step(length: number): void {

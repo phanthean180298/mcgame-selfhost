@@ -4,7 +4,7 @@ import { dict, type Dict } from "./battle.ts";
 import { isOn } from "./options.ts";
 import type { Session } from "./session.ts";
 
-export interface Member { readonly id: string; readonly name: string; readonly level: number; readonly kind: number; readonly map: number; readonly away: boolean }
+export interface Member { readonly id: string; readonly name: string; readonly level: number; readonly kind: number; readonly map: number; readonly away: boolean; readonly face: string }
 export interface Asking { readonly id: string; readonly name: string; readonly level: number; readonly kind: number }
 
 /** A list of the original: every link names a player and holds the next one. The leader comes first. */
@@ -17,12 +17,22 @@ export function membersOf(answer: Dict): readonly Member[] {
   const all = dict(answer.groupCharactorList);
   const away = new Set(Object.values(dict(answer.groupAKFCidList)).map(String));
   return namesIn(answer.mList).filter((id) => all[id]).map((id) => {
-    const { name, level, classId, posMapId } = dict(all[id]);
-    return { id, name: String(name), level: Number(level ?? 0), kind: Number(classId ?? 0), map: Number(posMapId ?? 0), away: away.has(id) };
+    const { name, level, classId, posMapId, iconCode } = dict(all[id]);
+    return { id, name: String(name), level: Number(level ?? 0), kind: Number(classId ?? 0), map: Number(posMapId ?? 0), away: away.has(id), face: String(iconCode ?? "") };
   });
 }
 /** After somebody left the server tells only the numbers of those who stay. */
 export const staying = (members: readonly Member[], list: Value | undefined): readonly Member[] => namesIn(list).flatMap((id) => members.find((one) => one.id === id) ?? []);
+
+export type Choice = "lead" | "kick" | "back" | "aside" | "leave";
+/** What a press on the head of a member offers, as in the original (GroupInfoCanvas). Who follows gets the same on every head. */
+export function choicesOn(id: string, members: readonly Member[], me: string): readonly Choice[] {
+  const [one, mine] = [members.find((other) => other.id === id), members.find((other) => other.id === me)];
+  if (!one || !mine) return [];
+  if (members[0] !== mine) return [mine.away ? "back" : "aside", "leave"];
+  if (one === mine) return ["leave"];
+  return one.away ? ["kick"] : ["lead", "kick"];
+}
 
 /** Why an invitation did not go out, by the number the server gives. */
 const FAILED: readonly ((name: string) => string)[] = [
@@ -37,6 +47,8 @@ export interface PartyEvents {
   /** Who walks behind whom, the leader first. */
   line(ids: readonly string[]): void;
   scatter(ids: readonly string[]): void;
+  /** Everybody in the group, the leader first. Nobody when there is none. */
+  company(ids: readonly string[]): void;
 }
 
 export class Party {
@@ -120,6 +132,7 @@ export class Party {
     this.members = members;
     this.events.scatter(members.map(({ id }) => id));
     this.events.line(members.filter(({ away }) => !away).map(({ id }) => id));
+    this.events.company(members.map(({ id }) => id));
     this.draw();
   }
   private end(words: string): void {
@@ -127,6 +140,7 @@ export class Party {
     this.events.tell(words);
     this.events.scatter(ids);
     [this.members, this.asking] = [[], []];
+    this.events.company([]);
     this.draw();
   }
   private draw(): void { for (const draw of this.changed) draw(); }

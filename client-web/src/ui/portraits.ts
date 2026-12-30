@@ -39,7 +39,7 @@ class Gauge {
   }
 }
 
-export function showPortraits(ui: HTMLElement, session: Session, portrait: string, open: Openers, tell: (words: string) => void): void {
+export function showPortraits(ui: HTMLElement, session: Session, portrait: string, open: Openers, tell: (words: string) => void, ...below: readonly HTMLElement[]): void {
   const run = (asked: Promise<unknown>, failed: string): void => void attempt(session, tell, asked, failed);
   /** As in the original a press on a name fills life and mana. Here it is free, and so are the lines and crosses. */
   const heal = (): void => {
@@ -141,5 +141,5 @@ export function showPortraits(ui: HTMLElement, session: Session, portrait: strin
   drawHero();
   drawPet();
   auraLater();
-  ui.append(make("aside", "portraits", make("div", "", hero, make("div", "tags", up, press("tag", "VIP", open.vip, "VIP"))), petLine, auras, further));
+  ui.append(make("aside", "portraits", make("div", "", hero, make("div", "tags", up, press("tag", "VIP", open.vip, "VIP"))), petLine, auras, further, ...below));
 }

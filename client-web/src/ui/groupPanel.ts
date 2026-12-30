@@ -2,15 +2,13 @@
 import "./groupPanel.css";
 import { classOf } from "../game/classes.ts";
 import type { Asking, Party } from "../game/group.ts";
-import { askBox } from "./ask.ts";
+import { comeBack } from "./comeBack.ts";
 import { make } from "./dom.ts";
 import { press, tabsAt } from "./exact.ts";
 import { Grid } from "./grid.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { tabRow } from "./tables.ts";
 
-/** Near enough to come back to the leader without a book, in dots of the map. */
-const NEAR = 300;
 const SEARCH_LEVEL = 30;
 export interface Around { pick(done: ((id: string) => void) | undefined): void; distanceTo(id: string): number }
 
@@ -54,7 +52,7 @@ export class GroupPanel {
     const { party } = this;
     if (!party.inGroup) return [];
     const leave = this.button("Rời nhóm", 155, () => party.leave());
-    if (!party.leads) return [party.mine?.away ? this.button("Về nhóm", 90, () => this.comeBack(), 51) : this.button("Tạm rời", 90, () => party.stepAside(), 51), leave];
+    if (!party.leads) return [party.mine?.away ? this.button("Về nhóm", 90, () => comeBack(this.ui, party, this.around), 51) : this.button("Tạm rời", 90, () => party.stepAside(), 51), leave];
     return [
       this.button("Thăng làm nhóm trưởng", 25, () => this.forOther("Đừng tỏ ra mình là nhóm trưởng", (id) => party.lead(id))),
       this.button("Trục xuất khỏi nhóm", 90, () => this.forOther("Nếu muốn rời nhóm có thể chủ động rời", (id) => party.kick(id))),
@@ -78,10 +76,5 @@ export class GroupPanel {
     this.close();
     this.tell("Chọn một người chơi trên bản đồ để mời vào nhóm.");
     this.around.pick((id) => this.party.invite(id));
-  }
-  private comeBack(): void {
-    const { party } = this;
-    if (this.around.distanceTo(party.members[0]!.id) < NEAR) return party.comeBack(true);
-    askBox(this.ui, "Về nhóm", "Cách nhóm trưởng quá xa, xác nhận sử dụng Sách Hồi Nhóm để lập tức về nhóm?", () => party.comeBack(false));
   }
 }

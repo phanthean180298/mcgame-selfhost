@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { membersOf, namesIn, Party, staying } from "../src/game/group.ts";
+import { choicesOn, membersOf, namesIn, Party, staying } from "../src/game/group.ts";
 import type { Session } from "../src/game/session.ts";
 import type { Value } from "../src/net/channel.ts";
+import { someone } from "../src/game/people.ts";
+import { swingAt } from "../src/world/leaderFlag.ts";
 import { followsIn, pairsOf, withLine, without } from "../src/world/lines.ts";
 
 const list = (...ids: readonly number[]): Value => ({ head: ids.reduceRight<Value>((next, obj) => ({ obj, ...(next === null ? {} : { next }) }), null), len: ids.length });
@@ -11,9 +13,10 @@ const joined = (ids: readonly number[], maps: Readonly<Record<number, number>> =
 function start(me: string) {
   const heard = new Map<string, (value: Value) => void>();
   const [asked, told, questions, lines]: [Value[][], string[], (() => void)[], (readonly string[])[]] = [[], [], [], []];
+  const companies: (readonly string[])[] = [];
   const session = { me, notes: 0, settings: {}, listen: (call: string, act: (value: Value) => void) => heard.set(call, act), ask: async (...parts: Value[]) => { asked.push(parts); return {}; } };
-  const party = new Party(session as unknown as Session, { tell: (words) => told.push(words), ask: (_, __, done) => questions.push(done), line: (ids) => lines.push(ids), scatter: () => undefined });
-  return { party, asked, told, questions, lines, say: (call: string, value: Value) => heard.get(call)!(value) };
+  const party = new Party(session as unknown as Session, { tell: (words) => told.push(words), ask: (_, __, done) => questions.push(done), line: (ids) => lines.push(ids), scatter: () => undefined, company: (ids) => companies.push(ids) });
+  return { party, asked, told, questions, lines, companies, say: (call: string, value: Value) => heard.get(call)!(value) };
 }
 
 describe("the group", () => {
@@ -74,5 +77,29 @@ describe("people who walk behind each other", () => {
   it("passes over people who are not here, and nobody follows a leader who is not here", () => {
     expect(pairsOf([["1", "2", "3"]], (id) => id !== "2")).toEqual([["3", "1"]]);
     expect(pairsOf([["1", "2", "3"]], (id) => id !== "1")).toEqual([]);
+  });
+});
+
+describe("the heads of the group and the flag of the leader", () => {
+  const all = membersOf(joined([7, 3, 5], {}, { 5: 5 }) as never);
+  it("lets the leader hand over, expel and leave", () => {
+    expect([choicesOn("7", all, "7"), choicesOn("3", all, "7"), choicesOn("5", all, "7")]).toEqual([["leave"], ["lead", "kick"], ["kick"]]);
+  });
+  it("lets a member step aside or come back, and leave, but never expel", () => {
+    expect([choicesOn("7", all, "3"), choicesOn("5", all, "3"), choicesOn("7", all, "5")]).toEqual([["aside", "leave"], ["aside", "leave"], ["back", "leave"]]);
+    expect(choicesOn("7", all, "9")).toEqual([]);
+  });
+  it("tells who leads after joining, a new leader and the end", () => {
+    const { companies, say } = start("3");
+    say("onGroupJoined", joined([7, 3, 5], {}, { 5: 5 }));
+    say("onGroupJoined", joined([3, 7]));
+    say("onGroupDismiss", {});
+    expect(companies).toEqual([["7", "3", "5"], ["3", "7"], []]);
+  });
+  it("knows the leader of another group from what the server sends of people", () => {
+    expect([someone({ classId: 1, isLeader: true }, "8").leads, someone({ classId: 1, isLeader: false }, "9").leads]).toEqual([true, undefined]);
+  });
+  it("swings the flag from its own width to a quarter more and back", () => {
+    expect([0, 0.3, 0.6].map((at) => Math.round(swingAt(at) * 100))).toEqual([100, 125, 100]);
   });
 });

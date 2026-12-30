@@ -94,6 +94,8 @@ export class Scene implements MapEvents {
   /** Pets on the map with their masters. */
   private pets: ReadonlyMap<string, string> = new Map();
   private lines: Lines = [];
+  /** Everybody in the group of the player, also who is away for a while. The leader comes first. */
+  private company: readonly string[] = [];
   /** Another player was tapped, at this point of the screen. */
   onPerson: (id: string, x: number, y: number) => void = () => undefined;
   private picking: ((id: string) => void) | undefined;
@@ -281,6 +283,15 @@ export class Scene implements MapEvents {
     [this.gateAhead, this.someoneAhead, this.goal] = [undefined, undefined, undefined];
   }
   scatter(ids: readonly string[]): void { this.lines = without(this.lines, ids); }
+  /** Shows who leads the own group. */
+  join(company: readonly string[]): void {
+    const all = new Set([...this.company, ...company]);
+    this.company = company;
+    for (const id of all) this.flag(id, id === company[0]);
+  }
+  private flag(id: string, leads: boolean): void { const one = this.actors.get(id); if (one) one.leads = leads; }
+  /** The own group tells itself who leads it. About others only what the server sends of them is known. */
+  private flagOther(id: string, leads: boolean): void { this.flag(id, this.company.includes(id) ? id === this.company[0] : leads); }
   /** Somebody in a group goes where the leader goes. */
   get follows(): boolean { return followsIn(this.lines, this.session?.me ?? ""); }
   /** The first one of a group decides where it goes. */
@@ -368,6 +379,7 @@ export class Scene implements MapEvents {
     const isOwn = this.lines.some((one) => one.includes(id) && one.includes(this.session?.me ?? ""));
     if (!isOwn && line.length > 1) this.line(line);
     else if (!isOwn && followsIn(this.lines, id)) this.scatter([id]);
+    for (const one of new Set([id, ...line])) this.flagOther(one, one === line[0]);
     if (!actor || id === this.session?.me) return;
     if (Math.hypot(actor.x - x, actor.y - y) > FARTHEST_JUMP && !actor.walking) actor.place(x, y);
     actor.go(route.map(([px, py]) => [Number(px), Number(py)] as const));
@@ -380,11 +392,13 @@ export class Scene implements MapEvents {
     const known = this.actors.get(one.id);
     /** On a crowded map the server sends people again as they come near. */
     if (known) {
+      this.flagOther(one.id, one.leads === true);
       if (one.id !== this.session?.me && !known.walking && Math.hypot(known.x - one.x, known.y - one.y) > FARTHEST_JUMP) known.place(one.x, one.y);
       return;
     }
     const actor = new Actor(one);
     this.actors.set(one.id, actor);
+    this.flagOther(one.id, one.leads === true);
     (one.flies ? this.high : this.crowd).addChild(actor);
     if (one.pet) this.follow(one.id, one.pet);
     if (one.id === this.session?.me) this.onFlight(actor.aloft);

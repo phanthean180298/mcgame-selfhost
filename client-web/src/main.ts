@@ -28,6 +28,7 @@ import { PetTeamPanel } from "./ui/petTeamPanel.ts";
 import { MailPanel } from "./ui/mailPanel.ts";
 import { ChestPanel } from "./ui/chestPanel.ts";
 import { FarmPanel } from "./ui/farmPanel.ts";
+import { groupHeads } from "./ui/groupHeads.ts";
 import { GroupPanel } from "./ui/groupPanel.ts";
 import { RecruitPanel } from "./ui/recruitPanel.ts";
 import { FriendsPanel } from "./ui/friendsPanel.ts";
@@ -128,7 +129,7 @@ async function play(signing: Promise<Session>): Promise<void> {
     /** What the server and the map say stands as a notice; words of the windows open a box where the original does. */
     const tell = (words: string): void => { if (!words) return; const button = alertButton(words); if (button) showBox(ui, "Thông báo", words, button); else place.tell(words); };
     session.lock.asks = (title) => passwordOf(ui, title);
-    const party = new Party(session, { tell, ask: (...question) => askBox(ui, ...question), line: (ids) => scene.line(ids), scatter: (ids) => scene.scatter(ids) });
+    const party = new Party(session, { tell, ask: (...question) => askBox(ui, ...question), line: (ids) => scene.line(ids), scatter: (ids) => scene.scatter(ids), company: (ids) => scene.join(ids) });
     const bag = new BagPanel(session, ui, tell);
     const donates = new Donates(session);
     const exchange = new ExchangePanel(session, donates, ui, tell);
@@ -230,7 +231,7 @@ async function play(signing: Promise<Session>): Promise<void> {
     const daily = new DailyPanel(diary, session, ui, { ...ways,
       extras: { dayvip: () => vip.toggle(), daygift: () => plays.showGains(), dayfind: () => findBack.toggle(), dayauto: () => openEvent(48, "Phụ bản"), daycourse: () => openEvent(80, "Khóa học") } }, tell);
     showBars(ui, { duel, daily: () => daily.toggle(), achievement: () => achieved.toggle(), guild: () => guild.toggle(), friends: () => friends.toggle(), team: () => group.toggle(), bag: () => bag.toggle(), quest: () => quests.toggle(), person: () => person.toggle(), pet: () => pets.toggle(), skill: () => skills.toggle() }, tell);
-    showPortraits(ui, session, hero.portrait, { person: () => person.toggle(), pet: () => pets.toggle(), bag: (pet) => bag.showToUse(pet), fairy: () => fairies.toggle(), vip: () => vip.toggle() }, tell);
+    showPortraits(ui, session, hero.portrait, { person: () => person.toggle(), pet: () => pets.toggle(), bag: (pet) => bag.showToUse(pet), fairy: () => fairies.toggle(), vip: () => vip.toggle() }, tell, groupHeads(ui, session, party, scene));
     const player = new Auto(session, scene, fight, tell);
     const auto = new AutoPanel(player, ui);
     host.addEventListener("pointerdown", () => { if (!fight.fighting) auto.held(); });

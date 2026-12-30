@@ -15,6 +15,8 @@ export interface Someone {
   /** The look of the animal a player rides. */
   readonly ride?: string;
   readonly grouped?: boolean;
+  /** Leads a group. */
+  readonly leads?: boolean;
   readonly titles?: WornTitles;
   readonly gear?: Gear;
   readonly shown?: readonly Shown[];
@@ -47,6 +49,7 @@ export const someone = (value: Value, id: string): Someone => {
     ...(wornOf(value) ? { titles: wornOf(value)! } : {}),
     gear: gearOf(value), ...(about.decoInfo === undefined ? {} : { shown: decorationsOf(about.decoInfo) }), ...(about.isFlying === true ? { flies: true } : {}),
     ...(about.inGroup === true ? { grouped: true } : {}),
+    ...(about.isLeader === true ? { leads: true } : {}),
     ...(about.nid === undefined ? {} : { person: String(about.nid) }),
     ...(dict(about.showPetObj).resCode === undefined ? {} : { pet: someone(about.showPetObj!, `pet${id}`) }),
   };
