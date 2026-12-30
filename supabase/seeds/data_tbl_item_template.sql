@@ -12194,7 +12194,10 @@ INSERT INTO "data"."data_tbl_item_template" ("id", "bind_type", "color", "color_
 	(1000027, 0, 4, 0, 'Hamburger lớn với 3 lớp thịt, rau và phó mát hấp dẫn', 0, 0, 0, 0, 0, 4030200080001, 'Tăng 400 điểm giới hạn HP trong 12 giờ, dùng khi không chiến đấu', -1, 1, 5, 0, 0, 0, 0, 0, 'Hamburger Lớn (12 Giờ)', 0, 0, 0, 0, '|1|2|3|4|6|5|', 1, 0, 0, 0, 99999, -1, 1, 502, 1),
 	(1000028, 0, 2, 0, 'Mì thịt bò lớn nóng hổi ngon lành', 0, 0, 0, 0, 0, 4030200080010, 'Tăng 400 điểm giới hạn MP trong 3 giờ, dùng khi không chiến đấu', -1, 1, 5, 0, 0, 0, 0, 0, 'Mì Bò Lớn (3 Giờ)', 0, 0, 0, 0, '|1|2|3|4|6|5|', 1, 0, 0, 0, 99999, -1, 1, 502, 1),
 	(1000029, 0, 3, 0, 'Mì thịt bò lớn nóng hổi ngon lành', 0, 0, 0, 0, 0, 4030200080010, 'Tăng 400 điểm giới hạn MP trong 6 giờ, dùng khi không chiến đấu', -1, 1, 5, 0, 0, 0, 0, 0, 'Mì Bò Lớn (6 Giờ)', 0, 0, 0, 0, '|1|2|3|4|6|5|', 1, 0, 0, 0, 99999, -1, 1, 502, 1),
-	(1000030, 0, 4, 0, 'Mì thịt bò lớn nóng hổi ngon lành', 0, 0, 0, 0, 0, 4030200080010, 'Tăng 400 điểm giới hạn MP trong 12 giờ, dùng khi không chiến đấu', -1, 1, 5, 0, 0, 0, 0, 0, 'Mì Bò Lớn (12 Giờ)', 0, 0, 0, 0, '|1|2|3|4|6|5|', 1, 0, 0, 0, 99999, -1, 1, 502, 1);
+	(1000030, 0, 4, 0, 'Mì thịt bò lớn nóng hổi ngon lành', 0, 0, 0, 0, 0, 4030200080010, 'Tăng 400 điểm giới hạn MP trong 12 giờ, dùng khi không chiến đấu', -1, 1, 5, 0, 0, 0, 0, 0, 'Mì Bò Lớn (12 Giờ)', 0, 0, 0, 0, '|1|2|3|4|6|5|', 1, 0, 0, 0, 99999, -1, 1, 502, 1),
+	(1000031, 0, 3, 0, 'Mở ra nhận ngẫu nhiên 1 quyển: Ma Tâm, Man Lực, Trì Độn, Thuấn Ảnh hoặc Thần Thánh Phủ Định Trung Cấp', 0, 0, 0, 0, 0, 4030200160013, 'Nhấp đôi để mở túi quà', -1, 1, 5, 0, 0, 0, 0, 0, 'Túi Quà Kỹ Năng Trung Cấp (Ngẫu Nhiên)', 0, 0, 0, 0, '|1|2|3|4|6|5|', 1, 0, 0, 0, 99999, -1, 1, 550, 1),
+	(1000032, 0, 2, 180, 'Mở ra nhận ngẫu nhiên 1 trong 11 quyển kỹ năng bị động trung cấp của pet', 0, 0, 0, 0, 0, 4030200160012, 'Nhấp đôi để mở túi quà', -1, 1, 5, 0, 0, 0, 0, 0, 'Túi Quà Kỹ Năng Bị Động Trung Cấp', 0, 0, 0, 0, '|1|2|3|4|6|5|', 1, 0, 0, 0, 99999, -1, 1, 550, 1),
+	(1000033, 0, 3, 180, 'Mở ra nhận ngẫu nhiên 1 quyển kỹ năng bị động của pet, bậc trung cấp hoặc cao cấp', 0, 0, 0, 0, 0, 4030200160012, 'Nhấp đôi để mở túi quà', -1, 1, 5, 0, 0, 0, 0, 0, 'Túi Quà Kỹ Năng Bị Động Trung Cao Cấp', 0, 0, 0, 0, '|1|2|3|4|6|5|', 1, 0, 0, 0, 99999, -1, 1, 550, 1);
 
 
 --

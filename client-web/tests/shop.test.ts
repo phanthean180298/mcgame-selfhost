@@ -24,7 +24,7 @@ test("the shop of the pet arena has its goods, though no person keeps it", () =>
   packShops((name, data) => void files.set(name, data));
   const goods = (JSON.parse(files.get("data/shops.json")!) as { people: Record<string, readonly Good[]> }).people["98"]!;
   const POINTS_OF_ARENA = 19;
-  expect(goods).toHaveLength(48);
+  expect(goods).toHaveLength(49);
   expect(goods.every(([, , , prices]) => prices.length === 1 && prices[0]![0] === POINTS_OF_ARENA)).toBe(true);
   expect(goods[0]!.slice(0, 4)).toEqual([4358, 0, 3473, [[POINTS_OF_ARENA, 20000]]]);
   expect(goods.slice(-6).map(([, , item]) => item)).toEqual([4769, 4771, 2569, 5000, 5001, 6501]);
@@ -43,19 +43,21 @@ test("the shop of the arena of ordinary pets is about a quarter cheaper in round
   const [WILD_POINTS, PILL, FOUR_BEASTS, BAG] = [245, 408, [6693, 6797, 6861, 6974], 2000];
   const LOI_LAN_ANH = 7036;
   const ILLUSION = [3731, 3732, 3733, 3734, 3735];
+  const BOOK_BAGS = [1000031, 1000032, 1000033];
   const priced = (shop: string): Map<number, number> => new Map(people[shop]!.map(([, , item, prices]) => [item, prices[0]![1]!]));
   const [arena, wild] = [priced("98"), priced("136")];
   expect(names[WILD_POINTS]).toEqual(["wildPnt", "Điểm Hoang Thú"]);
   expect(people["136"]!.every(([, , , prices]) => prices.length === 1 && prices[0]![0] === WILD_POINTS)).toBe(true);
-  expect([wild.size, wild.get(PILL), people["136"]![0]![2]]).toEqual([53, 1000, PILL]);
-  const shared = [...wild].filter(([item]) => arena.has(item));
+  expect([wild.size, wild.get(PILL), people["136"]![0]![2]]).toEqual([56, 1000, PILL]);
+  expect(BOOK_BAGS.map((item) => [arena.get(item), wild.get(item)])).toEqual([[10000, 10000], [undefined, 10000], [undefined, 15000]]);
+  const shared = [...wild].filter(([item]) => arena.has(item) && !BOOK_BAGS.includes(item));
   expect(shared).toHaveLength(25);
   for (const [item, price] of shared) {
     const old = arena.get(item)!;
     expect(price).toBeLessThan(old);
     if (old >= 100) expect(price % 50).toBe(0);
   }
-  const bags = [...wild].filter(([item]) => !arena.has(item) && item !== PILL && !ILLUSION.includes(item));
+  const bags = [...wild].filter(([item]) => !arena.has(item) && item !== PILL && !ILLUSION.includes(item) && !BOOK_BAGS.includes(item));
   expect(ILLUSION.map((item) => wild.get(item))).toEqual([1500, 1500, 1500, 1500, 1500]);
   expect(bags).toHaveLength(22);
   expect(wild.has(LOI_LAN_ANH)).toBe(false);

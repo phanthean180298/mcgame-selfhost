@@ -79,6 +79,9 @@ func openSeeded(t *testing.T, manager *gamedata.Manager, bag int, locked bool) (
 func TestBagContents_EveryBagGivesItsRowsWithTheLockOfTheBag(t *testing.T) {
 	manager, bags := seededBags(t)
 	for bag, rows := range bags {
+		if _, drawn := bookBags[bag]; drawn {
+			continue
+		}
 		if rows[0].IsChoice() {
 			result, _ := openSeeded(t, manager, bag, true)
 			if result.ConsumeItem || result.GiftBox == nil || result.GiftBox.GetNum != 1 || len(result.GiftBox.Choices) != len(rows) || len(result.GrantedItems) != 0 {
