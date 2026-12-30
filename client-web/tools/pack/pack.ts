@@ -4,6 +4,7 @@
  * `pnpm pictures source <codes>` writes the original pictures of animations out, and `pnpm pictures sheet <codes>` packs only those animations again.
  * `pnpm pictures mounts` packs the mounts, their riders and their numbers.
  * `pnpm pictures talks` packs only what people say and the quests.
+ * `pnpm pictures mapTips` packs what is told about the maps of the world.
  * `pnpm pictures gathering` packs what the maps yield and the gloves.
  * `pnpm pictures lighter` packs finished sheets tighter; new ones are packed so from the start, except with --exact.
  * `pnpm pictures redrawn` puts the approved new pictures in, `pnpm pictures redrawn off` takes them out again.
@@ -35,6 +36,7 @@ import { packTips } from "./tips.ts";
 import { exchanged, incomes, loopRows, openQuests, questFacts } from "./quests.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
 import { packAuto } from "./auto.ts";
+import { packMapTips } from "./mapTips.ts";
 import { packRedrawn } from "./redrawn.ts";
 import { colorOf, prefixAt, PREFIXES } from "../../src/game/quality.ts";
 import { packShops } from "./shops.ts";
@@ -393,6 +395,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   if (args[0] === "guides") return packGuides(save, share);
   if (args[0] === "grounds") return packGrounds(share);
   if (args[0] === "plays") return packPlays(save, share);
+  if (args[0] === "mapTips") return packMapTips(save);
   if (args[0] === "vip") return packVip(save);
   if (args[0] === "gear") return packGear(save);
   if (args[0] === "gathering") return packGathering(save);
@@ -443,6 +446,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   const again = args.includes("--again");
   const only = args[0] === "map" ? args[1] : undefined;
   packRoads();
+  packMapTips(save);
   packShops(save);
   packAuto(save);
   packGathering(save);

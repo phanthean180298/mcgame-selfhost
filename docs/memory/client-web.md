@@ -161,6 +161,7 @@ Phan nhắn 16:51: chỉ thay khung, bố cục bên trong giữ nguyên bản g
 - Đi làm nhiệm vụ, lịch hoạt động và cách chơi đi qua `ui/farTravel.ts` (29/12, Phan chọn): có đường bộ thì đi bộ; không có thì dùng Tiêu Diêu Phù. Phù còn hạn (tuần, tháng) dùng ngay, phù thường hoặc trả tiền thì hỏi trước. Đến nơi thì tự đi tiếp tới đích.
 - `src/game/world.ts` giữ chỗ của từng nơi theo `WorldMap.as`, cấp theo `data_tbl_map.level`, và cách tính vé: Tiêu Diêu Phù còn hạn thì đi ngay không hỏi, sau đó tới phù thường, phù cao cấp, cuối cùng 3 vàng (cả nhóm 5), trừ vào loại vàng đang chọn. Thứ tự này theo máy chủ (`ConsumeItemByTemplateIDs`, `transport.go`).
 - "Dịch chuyển" gọi `useTransport`, trưởng nhóm có thêm "Cả nhóm" gọi `useTransportGroup`. "Đi bộ" chỉ hiện khi có đường (`wayTo`).
+- Rê chuột (điện thoại: nhấn giữ) vào một nơi trên "Thế giới" hiện bảng theo `TipMap.as` (`ui/mapTip.ts`): tên, cấp tối thiểu, An toàn hoặc Hoang dã, lời giới thiệu, tối đa bốn quái, không kể trùm. Bản gốc chỉ có hình quái; ở đây thêm tên và cấp theo `TBL_MAP_CREATURE`. Dữ liệu `mapTips.json` làm bằng `pnpm pictures mapTips`.
 - Trên "Khu vực" tên chỉ hiện khi đủ chỗ; tên còn lại hiện khi rê chuột, hoặc trong danh sách trên điện thoại dọc.
 - Tranh ở `~/Documents/mcgame-art/ban-do-ui/giao` (AVIF 129 và 136 KB, WebP cho máy không đọc được AVIF), chép vào `art/world/` bằng `node tools/pack/world.mjs`.
 - Chưa có: các nút quanh bản đồ nhỏ (8 hình làm nét đang chờ Phan duyệt), chọn kênh, giờ server.

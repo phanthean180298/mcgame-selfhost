@@ -1,5 +1,6 @@
 /** The prepared texts of the game: people, quests and roads. */
 import type { Titles } from "../game/titles.ts";
+import type { MapTips } from "../game/mapTips.ts";
 import type { VipData } from "../game/vip.ts";
 import type { GatherData } from "../game/gathering.ts";
 import type { DecoData } from "../game/deco.ts";
@@ -158,6 +159,7 @@ export const fairyData = async (): Promise<FairyData> => (await read("fairies"))
 export const decoData = async (): Promise<DecoData> => (await read("deco")) as DecoData;
 export const wardrobeData = async (): Promise<WardrobeData> => (await read("wardrobe")) as WardrobeData;
 export const wornData = async (): Promise<WornData> => (await read("worn")) as WornData;
+export const mapTips = async (): Promise<MapTips> => (await read("mapTips")) as MapTips;
 export const roads = async (): Promise<Roads> => (await read("roads")) as Roads;
 
 export interface HelpPage { readonly id: string; readonly name: string; readonly chapter: boolean; readonly lines: readonly (readonly [words: string, heading: number])[] }

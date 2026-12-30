@@ -7,6 +7,8 @@ import type { Scene } from "../world/scene.ts";
 import { askBox, attempt } from "./ask.ts";
 import { roads, type Roads } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
+import { hint } from "./hover.ts";
+import { mapTip } from "./mapTip.ts";
 import { tick } from "./original.ts";
 
 const FIRST = 0.5;
@@ -56,7 +58,7 @@ export class WorldMap {
     const mark = make("button", `world-spot ${spot.side}${isHere ? " here" : ""}`, make("i"), make("b", "", known.names[spot.map] ?? ""));
     mark.type = "button";
     if (isHere) mark.ariaLabel = `${known.names[spot.map]}, bạn ở đây`;
-    mark.title = `Cấp ${spot.level}`;
+    hint(mark, () => mapTip(spot.map, known.names[spot.map] ?? ""));
     Object.assign(mark.style, { left: `${spot.x}%`, top: `${spot.y}%` });
     mark.addEventListener("click", () => {
       if (isHere) return this.tell("Bạn đang ở đây.");

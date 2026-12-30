@@ -1,0 +1,12 @@
+/* The colours and the width are those of the original (TipMap.as). */
+.map-tip { width: 235px; }
+.map-tip h3 { margin: 0; color: #bef8ff; font-size: 12px; line-height: 1.4; }
+.map-tip p { margin: 0; }
+.map-tip-kind { display: flex; justify-content: space-between; gap: 10px; }
+.map-tip-kind em { color: #3bb2fe; font-style: normal; }
+.map-tip .map-tip-info { margin-top: 2px; color: #ffeeb5; }
+.map-tip ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
+.map-tip li { display: grid; justify-items: center; align-content: start; gap: 1px; font-size: 11px; line-height: 1.2; text-align: center; }
+.map-tip li img { width: 50px; height: 50px; object-fit: contain; }
+.map-tip li b { font-weight: 400; }
+.map-tip li small { color: #c8c8c8; font-size: 10px; white-space: nowrap; }
