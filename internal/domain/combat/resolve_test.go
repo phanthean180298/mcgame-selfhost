@@ -41,7 +41,7 @@ func makeParticipant(attack, defense, hit, dodge, crit, combo int) *Participant 
 	p.Hit = hit
 	p.Dodge = dodge
 	p.Critical = crit
-	p.Combo = combo
+	p.Combo = float64(combo)
 	p.CriticalDmg = 150
 	p.MaxHP = 100_000
 	p.CurrentHP = 100_000

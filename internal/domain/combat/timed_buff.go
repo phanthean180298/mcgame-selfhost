@@ -7,6 +7,8 @@
 package combat
 
 import (
+	"math"
+
 	"mcgame-server/internal/domain/stats"
 )
 
@@ -113,9 +115,9 @@ func (p *Participant) raise(change BuffProp, size float64) {
 	case stats.PropDodge:
 		p.Dodge += int(size)
 	case stats.PropCounter:
-		p.Counter += int(size)
+		p.Counter += math.Trunc(size)
 	case stats.PropCombo:
-		p.Combo += int(size)
+		p.Combo += math.Trunc(size)
 	case stats.PropCritRate:
 		p.Critical += int(size)
 	case stats.PropDefy:
@@ -260,7 +262,9 @@ func (tp *TurnProcessor) dropTimedBuffs(p *Participant) []*BattleAction {
 	if len(p.timedBuffs) == 0 {
 		return nil
 	}
-	icons := p.loseBuff(func(b timedBuff) bool { return (!p.IsAlive && !b.rule.Lasting) || b.until < tp.battle.CurrentRound || b.spent() })
+	icons := p.loseBuff(func(b timedBuff) bool {
+		return (!p.IsAlive && !b.rule.Lasting) || b.until < tp.battle.CurrentRound || b.spent()
+	})
 	return tp.dropAction(p, icons)
 }
 

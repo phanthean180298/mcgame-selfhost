@@ -11,6 +11,8 @@
 // Extra critical damage is added to that number and does not multiply it (20% gives 2.2): reference folder of Phan, approved on 30 December 2026.
 // The Marksman has 2.5 where all others have 2, at every level and without a passive: reference folder of Phan (Tỉ_Lệ_Bạo), approved
 // on 30 December 2026. CriticalMore holds the difference.
+// The level of the attacker alone raises no damage: the 2% a level of the old source was self-made and Phan had it removed on
+// 30 December 2026. Only the gap between the two levels is to count, which waits for its numbers.
 // The place of a fighter changes no damage and the level of a healer adds nothing: the original names no such number.
 // Critical blows have no limit below 100%: a guide of the original speaks of 70% and more (http://www.lequ.com/mlxt/201010/7943.html).
 // Which element beats which follows the texts of the client (Language.as, GAMEPREDEF_S 249 to 254): light beats dark; dark beats
@@ -85,12 +87,12 @@ func CalculateCounterDamage(defender, attacker *Participant) *DamageResult {
 }
 
 func CheckCombo(attacker *Participant) bool {
-	comboChance := clampFloat(float64(attacker.Combo)/100.0, 0, MaxTriggerChance)
+	comboChance := clampFloat(attacker.Combo/100.0, 0, MaxTriggerChance)
 	return rand.Float64() < comboChance
 }
 
 func CheckCounter(defender *Participant) bool {
-	counterChance := clampFloat(float64(defender.Counter)/100.0, 0, MaxTriggerChance)
+	counterChance := clampFloat(defender.Counter/100.0, 0, MaxTriggerChance)
 	return rand.Float64() < counterChance
 }
 
@@ -246,8 +248,6 @@ func CalculateDamageWithAccuracy(attacker, defender *Participant, sk *skill.Skil
 	}
 	baseDamage += float64(sk.BaseDamage)
 
-	baseDamage *= levelBonus(attacker)
-
 	result.IsDefied = rand.Float64()*100 < attacker.Defy-defender.ResiDefy
 	if result.IsDefied || defense < 0 {
 		defense = 0
@@ -291,10 +291,6 @@ func CalculateDamageWithAccuracy(attacker, defender *Participant, sk *skill.Skil
 
 	result.Damage = int(math.Round(damage))
 	return result
-}
-
-func levelBonus(attacker *Participant) float64 {
-	return 1 + float64(attacker.Level)*0.02
 }
 
 func defenseReduction(attacker, defender *Participant, defense float64, isMagic bool) float64 {

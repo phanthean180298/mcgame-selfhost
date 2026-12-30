@@ -236,7 +236,7 @@ func applyTemplateStats(enemy *combat.Participant, t NPCTemplateData) {
 	enemy.CriticalDmg = 150
 	enemy.DamageScale = t.DamageScale
 	if t.BossFlag > 0 {
-		enemy.Combo, enemy.Counter = t.Combo, t.Counter
+		enemy.Combo, enemy.Counter = float64(t.Combo), float64(t.Counter)
 		enemy.Defy, enemy.ResiDefy = t.Defy, t.ResiDefy
 	}
 	if t.Exp > 0 {

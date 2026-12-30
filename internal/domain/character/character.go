@@ -310,9 +310,9 @@ type Character struct {
 	FinalAgility        int
 	FinalAttack         float64
 	FinalBreakReborn    float64
-	FinalCombo          int
+	FinalCombo          float64
 	FinalConfusion      float64
-	FinalCounter        int
+	FinalCounter        float64
 	FinalCritical       float64
 	FinalCriticalDamage float64
 	FinalDebuffSuccRate float64

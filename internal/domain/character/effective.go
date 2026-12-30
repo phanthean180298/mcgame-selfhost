@@ -21,8 +21,8 @@ func (c *Character) Effective() stats.EffectiveStats {
 	es.Set(stats.PropCritRate, int64(c.Critical)*10)
 	es.Set(stats.PropCritDmgBonus, int64(max(0, c.CriticalDmg-BaseCriticalDamagePercent))*10)
 
-	es.Set(stats.PropCounter, int64(c.FinalCounter)*10)
-	es.Set(stats.PropCombo, int64(c.FinalCombo)*10)
+	es.Set(stats.PropCounter, stats.FromPercent(c.FinalCounter))
+	es.Set(stats.PropCombo, stats.FromPercent(c.FinalCombo))
 
 	es.Set(stats.PropDefy, int64(c.FinalDefy)*10)
 	es.Set(stats.PropMagDefy, int64(c.FinalDefy)*10)

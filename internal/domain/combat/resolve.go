@@ -203,8 +203,8 @@ func shimEffStats(p *Participant) stats.EffectiveStats {
 	critBonus := max(0, int64(p.CriticalDmg)-stats.BaseCritDmgPercent)
 	es.Set(stats.PropCritDmgBonus, critBonus*10)
 
-	es.Set(stats.PropCounter, int64(p.Counter)*10)
-	es.Set(stats.PropCombo, int64(p.Combo)*10)
+	es.Set(stats.PropCounter, stats.FromPercent(p.Counter))
+	es.Set(stats.PropCombo, stats.FromPercent(p.Combo))
 
 	es.Set(stats.PropDefy, int64(p.Defy*10))
 	es.Set(stats.PropMagDefy, int64(p.Defy*10))

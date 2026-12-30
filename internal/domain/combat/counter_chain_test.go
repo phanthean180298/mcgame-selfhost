@@ -21,7 +21,7 @@ func TestCounterBlowChainsByTheChainChance(t *testing.T) {
 	for combo, want := range map[int]int{0: 1, 100: 2} {
 		tp, hero, foe := effectBattle(t)
 		hero.MaxHP, hero.CurrentHP = 1<<30, 1<<30
-		foe.Combo, foe.Hit = combo, 100000
+		foe.Combo, foe.Hit = float64(combo), 100000
 		actions := tp.buildCounterActions(foe, hero)
 		if got := blowsOf(actions, foe.ID, counterSkillID); got != want {
 			t.Errorf("chain %d: %d blows, want %d", combo, got, want)

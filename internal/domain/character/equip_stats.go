@@ -464,11 +464,11 @@ func (c *Character) addFlatBonus(propType, value int) {
 	case PropDodge:
 		c.Dodge += value
 	case PropCounter:
-		c.FinalCounter += value
+		c.FinalCounter += float64(value)
 	case PropSpeed:
 		c.Speed += value
 	case PropCombo:
-		c.FinalCombo += value
+		c.FinalCombo += float64(value)
 	case PropCritical:
 		c.Critical += value
 	case PropRebornRate:
@@ -484,6 +484,10 @@ func (c *Character) addFloatBonus(propType int, value float64) {
 	switch propType {
 	case PropHit, PropDodge, PropCritical:
 		c.addFlatBonus(propType, int(value))
+	case PropCombo:
+		c.FinalCombo += value
+	case PropCounter:
+		c.FinalCounter += value
 	case PropRebornRate:
 		c.FinalRebornRate += value
 	case PropDefy:

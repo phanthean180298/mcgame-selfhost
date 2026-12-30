@@ -122,8 +122,8 @@ func (s *Service) buildPetParticipantFromPet(battlePet *domainpet.Pet, charID in
 	petParticipant.Dodge = combatStats["dodge"]
 	petParticipant.Critical = combatStats["critical"]
 	petParticipant.CriticalDmg = combat.BaseCriticalDamage + domainpet.CriticalDamageBonus(combatStats["criticalDmg"])
-	petParticipant.Counter = combatStats["counter"]
-	petParticipant.Combo = combatStats["combo"]
+	petParticipant.Counter = float64(combatStats["counter"])
+	petParticipant.Combo = float64(combatStats["combo"])
 	petParticipant.Defy = float64(combatStats["defy"])
 	petParticipant.PraDef = float64(combatStats["praDef"])
 	petParticipant.PraMagDef = float64(combatStats["praMagDef"])

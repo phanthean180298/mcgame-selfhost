@@ -102,8 +102,8 @@ type Participant struct {
 	Critical     int
 	CriticalDmg  int
 	CriticalMore float64
-	Counter      int
-	Combo        int
+	Counter      float64
+	Combo        float64
 	Defy         float64
 	PraDef       float64
 	PraMagDef    float64
