@@ -41,6 +41,10 @@ Pet 2211 (creature 2293), level 120, added for Phan with the one-time tool as a 
 - With plain attacks it does not win: only the skill taunts Rada into hitting the pet, and counters come from that.
 - A pet built inside a transaction that is rolled back has no element from its gear in the simulation, so its damage against Rada reads about a third too low. Measure again after writing.
 
+## Reborn (30 December 2026)
+
+Phan had characters 175, 176, 177, 185, 186, 187 and 775 reborn, so that their mounts, the rebirth skills of the level 160 ones and Ma Pháp Bí Trận keep the rules. `rebirth_level` and `rebirth_exp` were set to 1, the lowest military rank (Lính Mới), straight in `player.character_progression`. That adds no strength: the rank only opens things (`prabuff` trains by rank, up to 18 at 1,043,200). PeakKiem160 (780) and Hạo Thiên (777) are not reborn. The way to be reborn in the game is still missing.
+
 ## All peak characters raised, and peak8 (29 December 2026)
 
 Done with a one-time tool that is not in the repository. No fight was tried afterwards.
