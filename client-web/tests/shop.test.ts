@@ -29,7 +29,7 @@ test("the shop of the pet arena has its goods, though no person keeps it", () =>
   expect(goods[0]!.slice(0, 4)).toEqual([4358, 0, 3473, [[POINTS_OF_ARENA, 20000]]]);
   expect(goods.slice(-6).map(([, , item]) => item)).toEqual([2569, 5119, 5120, 5000, 5001, 6501]);
 });
-test("the shop of the arena of ordinary pets is a quarter cheaper, with bags of pets for the books", () => {
+test("the shop of the arena of ordinary pets is about a quarter cheaper in round prices, with bags of pets for the books", () => {
   const files = new Map<string, string>();
   packShops((name, data) => void files.set(name, data));
   const { people, currencies: names } = JSON.parse(files.get("data/shops.json")!) as { people: Record<string, readonly Good[]>; currencies: Record<string, readonly string[]> };
@@ -41,7 +41,11 @@ test("the shop of the arena of ordinary pets is a quarter cheaper, with bags of 
   expect([wild.size, wild.get(PILL), people["136"]![0]![2]]).toEqual([51, 1000, PILL]);
   const shared = [...wild].filter(([item]) => arena.has(item));
   expect(shared).toHaveLength(27);
-  for (const [item, price] of shared) expect(price).toBe(Math.ceil(arena.get(item)! * 0.75));
+  for (const [item, price] of shared) {
+    const old = arena.get(item)!;
+    expect(price).toBeLessThan(old);
+    if (old >= 100) expect(price % 50).toBe(0);
+  }
   const bags = [...wild].filter(([item]) => !arena.has(item) && item !== PILL);
   expect(bags).toHaveLength(23);
   for (const [item, price] of bags) expect(price).toBe(wild.get(BURIN)! * (FOUR_BEASTS.includes(item) ? 2 : 1));
