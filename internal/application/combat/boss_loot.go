@@ -2,8 +2,10 @@
 
 // Boss loot rolling at battle end.
 // Two trigger paths feed the same calculator:
-//   schedule path - enemy.EntityID matches a schedule_boss row (tier read from config)
-//   daily path    - battle.BossCtx populated by the daily handler (tier nil)
+//
+//	schedule path - enemy.EntityID matches a schedule_boss row (tier read from config)
+//	daily path    - battle.BossCtx populated by the daily handler (tier nil)
+//
 // Rate scale and quest-gating semantics mirror calculateCreatureLootDrops in rewards.go.
 package combat
 
@@ -117,7 +119,7 @@ func (s *Service) calculateBossLootDrops(
 			effectiveRate := entry.Rate
 			if !domainbossloot.IsCurrencyRewardType(entry.Type) {
 				if anyRecipientNeedsItemForQuest(eligibleRecipients, activeQuestsByCharacter, entry.ItemID) {
-					effectiveRate = min(effectiveRate*questItemDropRateMultiplier, 50000)
+					effectiveRate = min(effectiveRate*questItemDropTimes(), 50000)
 				}
 			}
 			if rand.Intn(maxLootRate)+1 > s.scaleDropRate(effectiveRate) {

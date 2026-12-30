@@ -4,17 +4,9 @@ import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
 
 import { Problem } from "@/components/donate/form-parts"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table"
-import { CODE_RATES, RATE_SOURCE_LABELS } from "@/lib/code-rates"
 import { gameConfigService } from "@/services/game-config.service"
+
+import { CodeRates } from "./code-rates"
 
 const MULTIPLIERS = [
     ["exp_multiplier", "Kinh nghiệm"],
@@ -89,55 +81,7 @@ export default function RatesPage() {
                 </ul>
             </section>
 
-            <section className="space-y-4" aria-labelledby="rates-code">
-                <div className="space-y-1">
-                    <h2 id="rates-code" className="text-lg font-semibold">
-                        Còn nằm trong mã máy chủ, chỉ xem
-                    </h2>
-                    <p className="max-w-prose text-sm text-muted-foreground">
-                        Muốn đổi các số này phải sửa mã và khởi động lại máy
-                        chủ. Cần sửa được nhóm nào ngay trên trang thì cứ nói
-                        tên nhóm đó. Sao tọa kỵ, Thăng Hoa và Giác Tỉnh lấy tỉ
-                        lệ từng cấp trong bảng dữ liệu game, cũng chưa có trang
-                        sửa.
-                    </p>
-                </div>
-                <div className="grid gap-4 lg:grid-cols-2">
-                    {CODE_RATES.map(group => (
-                        <Card key={group.title}>
-                            <CardHeader>
-                                <CardTitle>{group.title}</CardTitle>
-                                <p className="text-sm text-muted-foreground">
-                                    {RATE_SOURCE_LABELS[group.source]}
-                                    {group.note ? `. ${group.note}` : ""}
-                                </p>
-                            </CardHeader>
-                            <CardContent>
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>Trường hợp</TableHead>
-                                            <TableHead>Tỉ lệ</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {group.rates.map(rate => (
-                                            <TableRow key={rate.name}>
-                                                <TableCell className="whitespace-normal">
-                                                    {rate.name}
-                                                </TableCell>
-                                                <TableCell className="whitespace-normal tabular-nums">
-                                                    {rate.value}
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            </CardContent>
-                        </Card>
-                    ))}
-                </div>
-            </section>
+            <CodeRates />
         </div>
     )
 }

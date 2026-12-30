@@ -21,11 +21,7 @@ import (
 	"go.uber.org/zap"
 )
 
-const (
-	maxCatchRate  = 95
-	sureCatchRate = 100
-	easyToCatch   = 1
-)
+const easyToCatch = 1
 
 type combatCatchHandler struct {
 	service *Service
@@ -84,7 +80,7 @@ func (h *combatCatchHandler) AttemptCatch(actorID string, creatureEntityID int64
 
 	rate := helpedCatchRate(hardCatchRate(calculateCatchRate(char.Level, creatureLevel, currentHP, maxHP), difficulty, help.Points), help)
 	if wanted {
-		rate = sureCatchRate
+		rate = sureCatchRate()
 	}
 	baseResult.Rate = rate
 	if rate <= 0 {
@@ -145,13 +141,7 @@ func calculateCatchRate(characterLevel int, creatureLevel int, currentHP int, ma
 		baseRate -= minCatchRateBonus(-levelDelta) * 2
 	}
 
-	if baseRate < 5 {
-		return 5
-	}
-	if baseRate > maxCatchRate {
-		return maxCatchRate
-	}
-	return baseRate
+	return min(max(baseRate, lowestCatchRate), maxCatchRate())
 }
 
 func hardCatchRate(rate, difficulty int, points float64) int {
@@ -167,7 +157,7 @@ func helpedCatchRate(rate int, help domaincombat.CatchHelp) int {
 		return rate
 	}
 	helped := (float64(rate) + help.Points) * (1 + help.Percent/percentBase)
-	return min(maxCatchRate, int(math.Round(helped)))
+	return min(maxCatchRate(), int(math.Round(helped)))
 }
 
 func minCatchRateBonus(delta int) int {

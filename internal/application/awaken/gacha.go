@@ -37,8 +37,7 @@ const (
 	AwakenItemID = 4913
 	AwakenEdge   = 77
 
-	AwakenPityStepPercent = 1
-	AwakenBuyGoldPerItem  = 10
+	AwakenBuyGoldPerItem = 10
 )
 
 var (
@@ -228,7 +227,7 @@ func (s *Service) onHit(ctx context.Context, charID int64, char *character.Chara
 }
 
 func (s *Service) onMiss(ctx context.Context, charID int64, state *State, remaining int) (map[string]interface{}, error) {
-	state.AwakenAdd += AwakenPityStepPercent
+	state.AwakenAdd += AwakenPityStepPercent()
 	if err := s.saveState(ctx, charID, state); err != nil {
 		return nil, fmt.Errorf("awaken: save pity: %w", err)
 	}

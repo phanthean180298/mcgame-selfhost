@@ -56,7 +56,7 @@ func (h *Handler) luckyStones(ctx *rtmp.RPCContext, characterID int64, args []in
 		return nil, 0, false
 	}
 	useful := 0
-	for useful < int(wanted) && odds+float64(useful*domainpet.LuckStonePercent) < illusionMaxOdds {
+	for useful < int(wanted) && odds+float64(useful*domainpet.LuckStonePercent()) < illusionMaxOdds {
 		useful++
 	}
 	return stone, useful, true
@@ -103,7 +103,7 @@ func (h *Handler) eatPet(ctx *rtmp.RPCContext, args []interface{}) (interface{},
 		return nil, err
 	}
 	_ = ctx.Connection.SendCallback("onDelPet", cost.ID)
-	odds += float64(stones * domainpet.LuckStonePercent)
+	odds += float64(stones * domainpet.LuckStonePercent())
 	answer := map[string]interface{}{"msg": noteIllusionOut, "costItem": stones, "costPet": true, "succ": false, "isHint": false, "petId": main.ID}
 	main.DropIllusionDraft()
 	if domainpet.Roll()*illusionMaxOdds < odds {

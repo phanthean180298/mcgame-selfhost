@@ -15,11 +15,13 @@ import (
 	domain "mcgame-server/internal/domain/scheduleboss"
 )
 
+const defaultInterval = 30 * time.Second
+
 type Scheduler struct {
 	svc      *Service
 	state    domain.StateRepo
 	logger   *zap.Logger
-	interval time.Duration
+	interval func() time.Duration
 	channels []int
 	hidden   bool
 
@@ -37,15 +39,13 @@ func NewScheduler(svc *Service, state domain.StateRepo, logger *zap.Logger) *Sch
 		svc:      svc,
 		state:    state,
 		logger:   logger,
-		interval: 30 * time.Second,
+		interval: func() time.Duration { return defaultInterval },
 		stopCh:   make(chan struct{}),
 	}
 }
 
-func (s *Scheduler) WithInterval(d time.Duration) *Scheduler {
-	if d > 0 {
-		s.interval = d
-	}
+func (s *Scheduler) WithInterval(interval func() time.Duration) *Scheduler {
+	s.interval = interval
 	return s
 }
 
@@ -94,7 +94,8 @@ func (s *Scheduler) Stop() {
 
 func (s *Scheduler) run(ctx context.Context) {
 	defer s.wg.Done()
-	t := time.NewTicker(s.interval)
+	every := s.wait()
+	t := time.NewTicker(every)
 	defer t.Stop()
 	for {
 		select {
@@ -106,8 +107,19 @@ func (s *Scheduler) run(ctx context.Context) {
 			if err := s.tickOnce(ctx); err != nil {
 				s.logger.Warn("scheduleboss tick error", zap.Error(err))
 			}
+			if now := s.wait(); now != every {
+				every = now
+				t.Reset(every)
+			}
 		}
 	}
+}
+
+func (s *Scheduler) wait() time.Duration {
+	if every := s.interval(); every > 0 {
+		return every
+	}
+	return defaultInterval
 }
 
 func (s *Scheduler) tickOnce(ctx context.Context) error {

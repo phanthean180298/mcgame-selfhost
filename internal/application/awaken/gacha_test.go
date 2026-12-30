@@ -193,8 +193,8 @@ func TestAwaken_MissAccruesPity(t *testing.T) {
 	if reply["success"] != false {
 		t.Fatalf("expected success=false, got %+v", reply)
 	}
-	if reply["awakenAdd"] != AwakenPityStepPercent {
-		t.Fatalf("awakenAdd = %v, want %d", reply["awakenAdd"], AwakenPityStepPercent)
+	if reply["awakenAdd"] != AwakenPityStepPercent() {
+		t.Fatalf("awakenAdd = %v, want %d", reply["awakenAdd"], AwakenPityStepPercent())
 	}
 	if reply["itemNum"] != 50-12 {
 		t.Fatalf("itemNum = %v, want %d remaining", reply["itemNum"], 50-12)
@@ -203,8 +203,8 @@ func TestAwaken_MissAccruesPity(t *testing.T) {
 		t.Fatalf("progression must NOT be written on miss, calls=%d", prog.calls)
 	}
 	got := stateFromMap(featRepo.charStates[1][0].State)
-	if got.AwakenAdd != AwakenPityStepPercent {
-		t.Fatalf("persisted awakenAdd = %d, want %d", got.AwakenAdd, AwakenPityStepPercent)
+	if got.AwakenAdd != AwakenPityStepPercent() {
+		t.Fatalf("persisted awakenAdd = %d, want %d", got.AwakenAdd, AwakenPityStepPercent())
 	}
 }
 

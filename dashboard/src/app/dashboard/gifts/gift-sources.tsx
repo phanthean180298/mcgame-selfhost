@@ -8,7 +8,7 @@ import { Field, Problem } from "@/components/donate/form-parts"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { DASHBOARD_API_ENDPOINTS } from "@/lib/api/endpoints"
-import type { RewardDefinition } from "@/lib/reward-tables"
+import { RATE_GROUP, type RewardDefinition } from "@/lib/reward-tables"
 import { fetchAPI } from "@/services/api"
 
 type TableRow = {
@@ -114,7 +114,9 @@ export function GiftSources() {
                 DASHBOARD_API_ENDPOINTS.giftTables
             ),
     })
-    const tables = list.data?.tables ?? []
+    const tables = (list.data?.tables ?? []).filter(
+        table => table.definition.group !== RATE_GROUP
+    )
 
     return (
         <div className="space-y-6">

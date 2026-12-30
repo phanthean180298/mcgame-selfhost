@@ -1,12 +1,14 @@
 // Reward tables that used to be written in the code only. A package names its table once, with the rows the game
 // started with; the dashboard may keep other rows, which replace them while the server runs. Every cell is a number.
 // A table with labels has one row for each label, so rows can be changed but not added or taken away. Rows that do
-// not fit the columns are refused and the table keeps what it had, so a bad edit never takes a reward away.
+// not fit the columns, or do not add up to the total of the table, are refused and the table keeps what it had, so a
+// bad edit never takes a reward away.
 package rewardbook
 
 import (
 	"errors"
 	"fmt"
+	"math"
 	"slices"
 	"sync/atomic"
 )
@@ -21,6 +23,8 @@ const (
 	maxID    = 1_000_000
 	MaxCount = 9_999
 	maxRows  = 500
+
+	totalSlack = 1e-6
 )
 
 type Field struct {
@@ -44,6 +48,7 @@ type Table struct {
 	Shown  bool     `json:"shown"`
 	Labels []string `json:"labels"`
 	Fields []Field  `json:"fields"`
+	Total  float64  `json:"total,omitempty"`
 	Rows   []Row    `json:"rows"`
 }
 
@@ -151,11 +156,16 @@ func (t Table) Check(rows []Row) error {
 		if len(row) != len(t.Fields) {
 			return fmt.Errorf("row %d has %d cells of %d", at+1, len(row), len(t.Fields))
 		}
+		sum := 0.0
 		for _, field := range t.Fields {
 			value, ok := row[field.Key]
 			if !ok || !(value >= field.Low && value <= field.High) || field.Whole && value != float64(int64(value)) {
 				return fmt.Errorf("row %d: %s does not fit", at+1, field.Key)
 			}
+			sum += value
+		}
+		if t.Total > 0 && math.Abs(sum-t.Total) > totalSlack {
+			return fmt.Errorf("row %d adds up to %v of %v", at+1, sum, t.Total)
 		}
 	}
 	return nil

@@ -23,7 +23,6 @@ const (
 	spiritLockCost   = 5
 	spiritLevel      = 150
 	SpiritLines      = 3
-	spiritFullChance = 0.02
 	spiritLowest     = 0.1
 )
 
@@ -126,7 +125,7 @@ func SpiritRecastPrice(locks [SpiritLines]bool) (int, bool) {
 func rollSpiritLine(stat int) SpiritLine {
 	highest := spiritMax[stat]
 	share := 1.0
-	if rand.Float64() >= spiritFullChance {
+	if rand.Float64()*100 >= float64(spiritFullRate.Rate(0)) {
 		share = spiritLowest + (1-spiritLowest)*math.Pow(rand.Float64(), 3)
 	}
 	value := highest * share

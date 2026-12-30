@@ -22,8 +22,6 @@ const (
 )
 
 var (
-	featherUpgradeRates = map[int]int{0: 100, 1: 90, 2: 75, 3: 55}
-	featherMixRates     = map[int]int{2: 60, 3: 30}
 	featherRemovalCosts = [5]int64{25000, 125000, 700000, 4500000, 40000000}
 	featherStats        = map[int]int{
 		1: character.PropAttack, 2: character.PropMagicAttack, 3: character.PropHit, 4: character.PropCritical,
@@ -58,7 +56,7 @@ func featherPropCount(tpl *models.ItemTemplateTemplate) int {
 }
 
 func FeatherUpgradeRate(tpl *models.ItemTemplateTemplate, luck int) (int, bool) {
-	rate, ok := featherUpgradeRates[int(tpl.Color)]
+	rate, ok := featherUpgradeRate(int(tpl.Color))
 	if !ok || tpl.NextJewelTid <= 0 {
 		return 0, false
 	}
@@ -66,7 +64,7 @@ func FeatherUpgradeRate(tpl *models.ItemTemplateTemplate, luck int) (int, bool) 
 }
 
 func FeatherMixRate(product *models.ItemTemplateTemplate, luck int) (int, bool) {
-	rate, ok := featherMixRates[featherPropCount(product)]
+	rate, ok := featherMixRate(featherPropCount(product))
 	return min(100, rate+luck*featherMixLuckStep), ok
 }
 
@@ -75,11 +73,13 @@ func FeatherLuckNeeded(rate, step int) int {
 }
 
 func FeatherLuckLimit(tpl *models.ItemTemplateTemplate) int {
-	return FeatherLuckNeeded(featherUpgradeRates[int(tpl.Color)], featherLuckStep)
+	rate, _ := featherUpgradeRate(int(tpl.Color))
+	return FeatherLuckNeeded(rate, featherLuckStep)
 }
 
 func FeatherMixLuckLimit(product *models.ItemTemplateTemplate) int {
-	return FeatherLuckNeeded(featherMixRates[featherPropCount(product)], featherMixLuckStep)
+	rate, _ := featherMixRate(featherPropCount(product))
+	return FeatherLuckNeeded(rate, featherMixLuckStep)
 }
 
 func FeatherRemovalCost(tpl *models.ItemTemplateTemplate) (int64, bool) {

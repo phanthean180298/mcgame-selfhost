@@ -16,6 +16,8 @@ import (
 	"mcgame-server/internal/gamedata/models"
 )
 
+const sceneItemTable = "data_tbl_sceneitem_instance"
+
 var liveTables = map[string]string{
 	"bag_contents":             models.TableItemAward,
 	"data_tbl_item_template":   models.TableItemTemplate,
@@ -23,6 +25,7 @@ var liveTables = map[string]string{
 	"data_tbl_shop_slot":       models.TableShopSlot,
 	"data_tbl_creature_loot":   models.TableCreatureLoot,
 	"data_tbl_plan":            models.TablePlan,
+	sceneItemTable:             models.TableSceneitemInstance,
 }
 
 func LiveTables() []string { return slices.Sorted(maps.Keys(liveTables)) }
@@ -75,6 +78,8 @@ func (c *Cache) swapTable(table string, records []json.RawMessage) error {
 		c.creatureLoot, c.creatureLootByCid = fresh.creatureLoot, fresh.creatureLootByCid
 	case models.TablePlan:
 		c.plans = fresh.plans
+	case models.TableSceneitemInstance:
+		c.sceneItemInstance = fresh.sceneItemInstance
 	default:
 		return fmt.Errorf("unknown table %s", table)
 	}

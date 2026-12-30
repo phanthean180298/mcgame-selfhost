@@ -37,11 +37,9 @@ const (
 	foodTypeFirst = 601
 	foodTypeLast  = 605
 
-	smallCritPercent = 5
-	bigCritPercent   = 1
-	smallCritFactor  = 10
-	critSmall        = 1
-	critBig          = 2
+	smallCritFactor = 10
+	critSmall       = 1
+	critBig         = 2
 )
 
 type GrowResult struct {
@@ -251,11 +249,11 @@ func growGain(gexp int64, cri int) int64 {
 }
 
 func rollCrit(withGold bool) int {
-	r := rand.Intn(100)
+	r, small, big := rand.Intn(100), critRates.Rate(0), critRates.Rate(1)
 	switch {
-	case withGold && r < bigCritPercent:
+	case withGold && r < big:
 		return critBig
-	case r < bigCritPercent+smallCritPercent:
+	case r < big+small:
 		return critSmall
 	default:
 		return 0

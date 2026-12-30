@@ -5,7 +5,7 @@
 // Only crystal 1 is always lit. After each draw the next crystal may light up,
 // otherwise the row falls back to crystal 1; the lit crystal is the persisted
 // CrystalSid (0 means 1), so a client cannot ask for a dark one. The chances in
-// crystalLightPercent are an estimate, the client only says that a better crystal
+// crystalLightRates are an estimate, the client only says that a better crystal
 // can appear. A fast run draws with whichever crystal is lit until the holding bag
 // is full or the crystals run out. A premium draw costs 200 gold instead of
 // crystals, always draws from the top color and leaves the lit crystal alone. Fast
@@ -27,8 +27,6 @@ const (
 	premiumPreyIndex = 6
 	topCrystal       = 5
 )
-
-var crystalLightPercent = map[int]int{1: 50, 2: 40, 3: 30, 4: 20}
 
 type PreyMode int
 
@@ -136,7 +134,7 @@ func (s *Service) drawOne(char *domainchar.Character, state *CharSoulState, inde
 		char.SoulPoints -= cost
 		result.SpentPoint += cost
 		next := 1
-		if index < topCrystal && randomBelow(rng, 100) < crystalLightPercent[index] {
+		if index < topCrystal && randomBelow(rng, 100) < crystalLightRates.Rate(index-1) {
 			next = index + 1
 		}
 		state.CrystalSid = crystalPersistSid(next)

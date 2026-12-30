@@ -10,23 +10,6 @@ import (
 	gamedatamodels "mcgame-server/internal/gamedata/models"
 )
 
-func craftPreviewRatesForMaterialLevel(level int) (craftPreviewRates, bool) {
-	switch level {
-	case 2:
-		return craftPreviewRates{100, 0, 0, 0}, true
-	case 3:
-		return craftPreviewRates{0, 100, 0, 0}, true
-	case 4:
-		return craftPreviewRates{0, 0, 100, 0}, true
-	case 5:
-		return craftPreviewRates{0, 0, 95, 5}, true
-	case 6:
-		return craftPreviewRates{0, 0, 0, 100}, true
-	default:
-		return craftPreviewRates{}, false
-	}
-}
-
 func craftPreviewRatesToDTO(rates craftPreviewRates) map[string]interface{} {
 	return map[string]interface{}{
 		"makePer1": rates[0],

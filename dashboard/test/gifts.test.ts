@@ -17,6 +17,7 @@ import {
     planShare,
 } from "../src/lib/plan-rows.ts"
 import {
+    numbersText,
     parseRows,
     type RewardDefinition,
     rowChanges,
@@ -150,4 +151,21 @@ test("a set that describes a bag fills it with things that always come out", () 
         assert.ok(rows.every(({ row }) => row.award_id !== set.bag), set.key)
         assert.ok(rows.every(({ row }) => drawKind(row) === "sure"), set.key)
     }
+})
+
+test("chances that share one draw must add up to the total", () => {
+    const field = { kind: "number", low: 0, high: 100, whole: true } as const
+    const table: RewardDefinition = {
+        ...TABLE,
+        labels: ["Cấp 5"],
+        fields: [
+            { ...field, key: "purple", label: "Tím" },
+            { ...field, key: "orange", label: "Cam" },
+        ],
+        total: 100,
+    }
+    assert.equal(rowsProblem(table, [{ purple: 95, orange: 5 }]), null)
+    assert.match(rowsProblem(table, [{ purple: 95, orange: 6 }]) ?? "", /100/)
+    assert.match(rowsProblem(table, [{ purple: 0, orange: 0 }]) ?? "", /100/)
+    assert.equal(numbersText(table, [{ purple: 95, orange: 5 }]), "95 / 5")
 })

@@ -35,7 +35,6 @@ var (
 	ErrNoCrystal     = errors.New("monsterheart: not enough heart crystals")
 	ErrInvalidAmount = errors.New("monsterheart: invalid amount")
 	bagNames         = [...]string{"", "ren", "shou", "zhi", "ji", "mo", "lon", "te"}
-	fuseRates        = [heartColorMax + 1][fuseHeartsMax + 1]int{1: {2: 25, 3: 50, 4: 75, 5: 100}, 2: {2: 20, 3: 40, 4: 60, 5: 80}, 3: {2: 15, 3: 30, 4: 45, 5: 60}, 4: {2: 10, 3: 20, 4: 30, 5: 40}, 5: {2: 1, 3: 5, 4: 10, 5: 20}}
 	diamondColorOf   = map[int]int{0: 0, 1: 1, 6: 2, 11: 3, 16: 4}
 )
 
@@ -186,7 +185,7 @@ func (s *Service) Fuse(ctx context.Context, charID int64, order FuseOrder) (*Sta
 					break
 				}
 			}
-			if s.roll(percentUnit) < fuseRates[color+1][order.Count] {
+			if s.roll(percentUnit) < fuseRate(color+1, order.Count) {
 				state.add(kind, order.HeartID, -order.Count)
 				made++
 			} else if !order.UseCrystal {

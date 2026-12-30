@@ -30,13 +30,13 @@ type PetEquipCost struct {
 	Rate   int
 }
 
-type petColorPrice struct{ itemID, count, rate int }
+type petColorPrice struct{ itemID, count int }
 
 var (
 	petLevelCounts  = map[int]int{40: 5, 60: 10, 80: 15, 100: 20, 120: 25, 140: 50, 160: 50}
 	petBindCounts   = map[int]int{40: 1, 80: 2, 100: 4, 120: 8, 140: 16, 160: 24}
 	petPrefixCounts = map[int]int{3: 1, 4: 4}
-	petColorPrices  = [petEquipMaxColor]petColorPrice{{2334, 1, 80}, {2334, 2, 50}, {2334, 4, 30}, {2335, 8, 20}}
+	petColorPrices  = [petEquipMaxColor]petColorPrice{{2334, 1}, {2334, 2}, {2334, 4}, {2335, 8}}
 )
 
 func (s *Service) PetEquipTemplate(it *item.Item) *models.EquiptTemplateTemplate {
@@ -80,7 +80,7 @@ func PetEquipColorCost(tpl *models.EquiptTemplateTemplate, color int) (PetEquipC
 	}
 	price := petColorPrices[color]
 	count := price.count * int(petEquipShare(tpl, 4, 2))
-	return PetEquipCost{price.itemID, count, petEquipSilver(tpl.ReqLevel), price.rate}, true
+	return PetEquipCost{price.itemID, count, petEquipSilver(tpl.ReqLevel), petColorRates.Rate(color)}, true
 }
 
 func PetEquipBindCost(tpl *models.EquiptTemplateTemplate) (PetEquipCost, bool) {

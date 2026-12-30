@@ -21,8 +21,6 @@ import (
 const (
 	composeMinPieces     = 2
 	composeMaxPieces     = 5
-	composeRate          = 20.0
-	composePurpleRate    = 6.0
 	materialPurple       = 4
 	materialOrange       = 5
 	materialKind         = 6
@@ -84,9 +82,9 @@ func (h *Handler) materialProduct(ctx *rtmp.RPCContext, req *composeRequest) (co
 	if color >= materialOrange {
 		return composeProduct{}, false
 	}
-	rate := float64(req.pieces) * composeRate
+	rate := composeRate(req.pieces)
 	if color == materialPurple {
-		rate = float64(req.pieces)*composePurpleRate + h.vipMaterialBonus(ctx, req.characterID)
+		rate = composePurpleRate(req.pieces) + h.vipMaterialBonus(ctx, req.characterID)
 	}
 	return composeProduct{template: tpl, color: color + 1, shown: color + 1, rate: rate}, true
 }
@@ -99,7 +97,7 @@ func (h *Handler) jewelProduct(req *composeRequest) (composeProduct, bool) {
 	if next == nil {
 		return composeProduct{}, false
 	}
-	return composeProduct{template: next, shown: int(next.Color), rate: float64(req.pieces) * composeRate}, true
+	return composeProduct{template: next, shown: int(next.Color), rate: composeRate(req.pieces)}, true
 }
 
 func (h *Handler) vipMaterialBonus(ctx *rtmp.RPCContext, characterID int64) float64 {

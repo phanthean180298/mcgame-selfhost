@@ -5,6 +5,7 @@ import {
     parseRows,
     type RewardRow,
     type RewardTable,
+    rowsProblem,
 } from "@/lib/reward-tables"
 import { readAdminSessionFromRequest } from "@/lib/server/admin-session"
 import {
@@ -78,9 +79,21 @@ async function handlePut(request: NextRequest, context: Context) {
     if (!id || version === null || !rows || !session) {
         return dataRefused("invalid")
     }
+    const db = createAdminClient()
+    const { data, error } = await db
+        .schema("data")
+        .from("reward_tables")
+        .select("definition")
+        .eq("id", id)
+        .maybeSingle()
+    if (error) return dataUnavailable("reward table not read", error.message)
+    if (!data) return dataRefused("unknown_record")
+    if (rowsProblem((data as RewardTable).definition, rows)) {
+        return dataRefused("invalid")
+    }
     return dataAnswer(
         "reward table not saved",
-        await createAdminClient().rpc("save_game_data", {
+        await db.rpc("save_game_data", {
             p_subject: "reward",
             p_record: id,
             p_state: rows,

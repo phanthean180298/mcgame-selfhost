@@ -18,8 +18,6 @@ import (
 
 const petExpShareRatio = 0.5
 
-const questItemDropRateMultiplier = 5
-
 func (s *Service) applyCharacterRewards(ctx context.Context, battle *domcombat.Battle, result *domcombat.BattleResult) {
 	if result.WinnerSide != domcombat.SidePlayer {
 		return
@@ -224,7 +222,7 @@ func (s *Service) calculateCreatureLootDrops(ctx context.Context, battle *domcom
 			if !domainbossloot.IsCurrencyRewardType(tableType) {
 				templateID := int(lootEntry.ItemID)
 				if anyRecipientNeedsItemForQuest(eligibleRecipients, activeQuestsByCharacter, templateID) {
-					effectiveRate = min(rate*questItemDropRateMultiplier, 50000)
+					effectiveRate = min(rate*questItemDropTimes(), 50000)
 				}
 			}
 			if rand.Intn(maxLootRate)+1 > s.scaleDropRate(effectiveRate) {
@@ -523,4 +521,3 @@ func splitReward(total int64, recipients int) int64 {
 	}
 	return total / int64(recipients)
 }
-

@@ -8,6 +8,8 @@ import (
 	"math/rand/v2"
 	"strconv"
 	"time"
+
+	"mcgame-server/internal/domain/rewardbook"
 )
 
 const (
@@ -20,20 +22,15 @@ const (
 	aptitudeLow      = 0.8
 	aptitudeHigh     = 1.2
 	sameClassBonus   = 20
-	LuckStonePercent = 20
 	illusionKey      = "illusion"
 	illusionDraftKey = "illusionDraft"
 )
 
 var (
-	starOdds       = [MaxPetStars + 1]int{100, 100, 100, 90, 80, 70, 60, 50, 30, 30, 30, 30, 20}
-	starOddsBuffed = [MaxPetStars + 1]int{100, 100, 100, 100, 100, 100, 90, 75, 50, 50, 50, 50, 35}
-	starGrowth     = map[int]float64{9: 0.1, 10: 0.3, 11: 0.35, 12: 0.4}
-	fusionOdds     = [...]int{100, 80, 50, 30}
-	seniorOdds     = map[int][]int{2: {50, 53, 58, 65, 74, 85, 100}, 3: {30, 33, 36, 40, 44, 49, 54, 60, 66, 73, 81, 90, 100}}
-	illusionOdds   = map[int][2]float64{purpleGrowth: {15, 10}, orangeGrowth: {30, 15}}
-	illusionShare  = map[int][2]float64{purpleGrowth: {0.10, 0.15}, orangeGrowth: {0.25, 0.30}}
-	aptitudeNames  = [6]string{"", "aptStrength", "aptAgility", "aptStamina", "aptIntelligence", "aptEnergy"}
+	starGrowth    = map[int]float64{9: 0.1, 10: 0.3, 11: 0.35, 12: 0.4}
+	illusionOdds  = map[int][2]float64{purpleGrowth: {15, 10}, orangeGrowth: {30, 15}}
+	illusionShare = map[int][2]float64{purpleGrowth: {0.10, 0.15}, orangeGrowth: {0.25, 0.30}}
+	aptitudeNames = [6]string{"", "aptStrength", "aptAgility", "aptStamina", "aptIntelligence", "aptEnergy"}
 )
 
 const FusionMaterials = 4
@@ -87,9 +84,9 @@ func (p *Pet) StarOdds(buffed bool) (int, bool) {
 		return 0, false
 	}
 	if buffed {
-		return starOddsBuffed[next], true
+		return petStarRates.Row(next - 1).Int("lucky"), true
 	}
-	return starOdds[next], true
+	return petStarRates.Rate(next - 1), true
 }
 
 func (p *Pet) StarResult(won, safe bool, power float64) {
@@ -111,21 +108,22 @@ func (p *Pet) ClearStars() {
 func (p *Pet) starGrowthBonus() float64 { return starGrowth[p.UpgradeNum] }
 
 func FusionOdds(color, vipBonus int) (int, bool) {
-	if color < 0 || color >= len(fusionOdds) {
+	if color < 0 || color >= len(fusionRates.Rows()) {
 		return 0, false
 	}
 	if color == purpleGrowth {
-		return fusionOdds[color] + vipBonus, true
+		return fusionRates.Rate(color) + vipBonus, true
 	}
-	return fusionOdds[color], true
+	return fusionRates.Rate(color), true
 }
 
 func SeniorOdds(color, materials int) (int, bool) {
-	row := seniorOdds[color]
-	if index := materials - FusionMaterials; index >= 0 && index < len(row) {
-		return row[index], true
+	book := map[int]*rewardbook.Book{purpleGrowth - 1: seniorBlueRates, purpleGrowth: seniorPurpleRates}[color]
+	index := materials - FusionMaterials
+	if book == nil || index < 0 || index >= len(book.Rows()) {
+		return 0, false
 	}
-	return 0, false
+	return book.Rate(index), true
 }
 
 func SeniorPills(color, materials int) int {

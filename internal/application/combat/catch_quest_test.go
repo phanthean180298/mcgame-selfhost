@@ -77,7 +77,7 @@ func TestCatchForQuestNeverFailsWhileTheQuestWantsIt(t *testing.T) {
 	if got := try(never); got.Success {
 		t.Fatal("another creature, and one of difficulty 0, stays free")
 	}
-	if got := try(hard); !got.Success || got.Rate != sureCatchRate {
+	if got := try(hard); !got.Success || got.Rate != sureCatchRate() {
 		t.Fatalf("the wanted creature always comes along, got %+v", got)
 	}
 	if got := try(hard); got.Success {

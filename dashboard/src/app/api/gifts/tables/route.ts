@@ -1,3 +1,8 @@
+import {
+    numbersText,
+    RATE_GROUP,
+    type RewardTable,
+} from "@/lib/reward-tables"
 import { dataUnavailable } from "@/lib/server/game-data-api"
 import { withAdmin } from "@/lib/server/with-admin"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -13,12 +18,18 @@ async function handleGet() {
         .order("place")
     if (error) return dataUnavailable("reward tables not listed", error.message)
     return Response.json({
-        tables: (data ?? []).map(table => ({
-            id: table.id,
-            definition: table.definition,
-            rows: (table.state ?? table.defaults).length,
-            isEdited: table.state !== null,
-        })),
+        tables: ((data ?? []) as RewardTable[]).map(
+            ({ id, definition, defaults, state }) => ({
+                id,
+                definition,
+                rows: (state ?? defaults).length,
+                isEdited: state !== null,
+                numbers:
+                    definition.group === RATE_GROUP
+                        ? numbersText(definition, state ?? defaults)
+                        : undefined,
+            })
+        ),
     })
 }
 

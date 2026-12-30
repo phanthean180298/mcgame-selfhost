@@ -38,22 +38,15 @@ const (
 	StarLuckBuffID        = 3263
 )
 
-var refinePrefixWeights = [item.QualitiesPerColor]int{22, 22, 22, 22, 12}
-
-var (
-	starRates      = [StarMax + 1]int{100, 100, 100, 90, 80, 70, 60, 50, 30, 30, 30}
-	starLuckyRates = [StarMax + 1]int{100, 100, 100, 100, 100, 95, 80, 70, 45, 45, 45}
-)
-
 func StarRate(star, stones int, lucky bool) int {
 	if star < 0 || star >= StarMax || stones < 1 {
 		return 0
 	}
-	rates := starRates
+	column := "rate"
 	if lucky {
-		rates = starLuckyRates
+		column = "lucky"
 	}
-	return min(100, rates[star+1]*stones/starStoneFull)
+	return min(100, starRates.Row(star).Int(column)*stones/starStoneFull)
 }
 
 func StarAfterTry(star int, won bool) int {
@@ -67,12 +60,13 @@ func StarAfterTry(star int, won bool) int {
 }
 
 func refinePrefix(intn func(int) int) int {
-	total := 0
-	for _, weight := range refinePrefixWeights {
-		total += weight
+	weights, total := prefixRates.Row(0), 0
+	for _, key := range prefixKeys {
+		total += weights.Int(key)
 	}
 	roll := intn(total)
-	for index, weight := range refinePrefixWeights {
+	for index, key := range prefixKeys {
+		weight := weights.Int(key)
 		if roll < weight {
 			return index + 1
 		}

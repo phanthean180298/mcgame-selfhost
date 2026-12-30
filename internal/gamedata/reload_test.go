@@ -51,3 +51,22 @@ func TestReload_SwapsTheRowsAndDropsDeletedOnes(t *testing.T) {
 		t.Fatal("a table outside the list must be refused")
 	}
 }
+
+func TestReload_MovesTheThingsOfAMap(t *testing.T) {
+	table := models.TableSceneitemInstance
+	repo := &tableRepo{rows: map[string][]json.RawMessage{table: {json.RawMessage(`{"id":5,"pos_x":10,"pos_y":20}`)}}}
+	m := NewManager(repo, zap.NewNop())
+	for _, x := range []string{"10", "77"} {
+		repo.rows[table] = []json.RawMessage{json.RawMessage(`{"id":5,"pos_x":` + x + `,"pos_y":20}`)}
+		if err := m.Reload(context.Background(), sceneItemTable); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := m.GetSceneItemInstance(5); got == nil || got.PosX != 77 {
+		t.Fatalf("thing = %+v", got)
+	}
+	repo.rows = nil
+	if err := m.Reload(context.Background(), sceneItemTable); err == nil || m.GetSceneItemInstance(5) == nil {
+		t.Fatal("an empty table must be refused")
+	}
+}

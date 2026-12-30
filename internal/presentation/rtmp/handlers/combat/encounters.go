@@ -16,10 +16,7 @@ import (
 	"go.uber.org/zap"
 )
 
-const (
-	defaultRandomEncounterRate = 0.3
-	maxRandomEncounterRate     = 0.75
-)
+const ()
 
 func (h *Handler) CheckBattleOnMove(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
 	if len(args) < 2 {
@@ -100,7 +97,7 @@ func (h *Handler) CheckBattleOnMove(ctx *rtmp.RPCContext, args []interface{}) (i
 		}, nil
 	}
 
-	encounterRate := defaultRandomEncounterRate
+	encounterRate := lowestEncounterRate()
 	if h.gameData != nil {
 		mapTemplate := h.gameData.GetMap(currentMapID)
 		if mapTemplate != nil {
@@ -228,13 +225,7 @@ func normalizeEncounterRate(raw float64) float64 {
 	if raw > 1 {
 		raw = raw / 1000.0
 	}
-	if raw < defaultRandomEncounterRate {
-		return defaultRandomEncounterRate
-	}
-	if raw > maxRandomEncounterRate {
-		return maxRandomEncounterRate
-	}
-	return raw
+	return min(max(raw, lowestEncounterRate()), highestEncounterRate())
 }
 
 func (h *Handler) getEnemyCountForPlayers(playerCount int) int {

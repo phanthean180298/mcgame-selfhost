@@ -19,6 +19,8 @@ export type RewardDefinition = {
     shown: boolean
     labels: string[] | null
     fields: RewardField[]
+    /** The cells of every row add up to this, for chances that share one draw. */
+    total?: number
 }
 
 export type RewardTable = {
@@ -29,6 +31,10 @@ export type RewardTable = {
 }
 
 const MAX_ROWS = 500
+const TOTAL_SLACK = 1e-6
+
+/** Group of the chances the page "Tỉ lệ" shows; the other groups are gifts. */
+export const RATE_GROUP = "Tỉ lệ"
 
 export function hasFixedRows(definition: RewardDefinition): boolean {
     return (definition.labels?.length ?? 0) > 0
@@ -69,8 +75,33 @@ export function rowsProblem(
                 return `${definition.labels?.[at] ?? `Dòng ${at + 1}`}, ${problem}`
             }
         }
+        const sum = definition.fields.reduce(
+            (total, field) => total + row[field.key],
+            0
+        )
+        if (
+            definition.total &&
+            Math.abs(sum - definition.total) > TOTAL_SLACK
+        ) {
+            return `${definition.labels?.[at] ?? `Dòng ${at + 1}`}: cộng lại phải đúng ${definition.total}, hiện là ${sum.toLocaleString("vi-VN")}.`
+        }
     }
     return null
+}
+
+/** The numbers of a table in one line, rows apart by a semicolon when they have more than one column. */
+export function numbersText(
+    definition: RewardDefinition,
+    rows: RewardRow[]
+): string {
+    const isOneColumn = definition.fields.length === 1
+    return rows
+        .map(row =>
+            definition.fields
+                .map(field => row[field.key].toLocaleString("vi-VN"))
+                .join(" / ")
+        )
+        .join(isOneColumn ? ", " : "; ")
 }
 
 /** Rows as the server may read them: only the known columns, all numbers. */

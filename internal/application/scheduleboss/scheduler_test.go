@@ -7,6 +7,7 @@ import (
 	"context"
 	"sync"
 	"testing"
+	"time"
 
 	domain "mcgame-server/internal/domain/scheduleboss"
 )
@@ -95,5 +96,17 @@ func TestScheduler_FollowsTheSwitchWithoutARestart(t *testing.T) {
 	want := []string{CallbackBossOn, CallbackBossOff, CallbackBossOn}
 	if len(bc.calls) != len(want) || bc.calls[1] != want[1] || bc.calls[2] != want[2] {
 		t.Fatalf("calls %v, want %v", bc.calls, want)
+	}
+}
+
+func TestScheduler_TakesANewIntervalWhileItRuns(t *testing.T) {
+	state := newMemStateRepo()
+	every := time.Duration(0)
+	sched := NewScheduler(New(state, mapConfigGetter{}, nil, nil, nil), state, nil).WithInterval(func() time.Duration { return every })
+	if sched.wait() != defaultInterval {
+		t.Fatal("an impossible interval must give the usual one")
+	}
+	if every = 5 * time.Second; sched.wait() != every {
+		t.Fatal("the next wait must be the new one")
 	}
 }

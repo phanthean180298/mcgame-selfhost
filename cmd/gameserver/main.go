@@ -429,7 +429,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 		log.Fatal("schedule boss bootstrap", zap.Error(err))
 	}
 	combatService.SetScheduleBossService(sbService)
-	sbSched := appsb.NewScheduler(sbService, sbStateRepo, log).WithInterval(configStore.ScheduleBossTick()).WithChannels(sbChannelIDs)
+	sbSched := appsb.NewScheduler(sbService, sbStateRepo, log).WithInterval(configStore.ScheduleBossTick).WithChannels(sbChannelIDs)
 	sbSched.Start(ctx)
 	defer sbSched.Stop()
 

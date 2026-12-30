@@ -32,8 +32,6 @@ var (
 	errNoSpirit        = errors.New("Điểm thần tu không đủ！")
 )
 
-var lineColorOdds = [4]int{50, 30, 18, 2}
-
 func refinable(it *domainitem.Item, tpl *models.EquiptTemplateTemplate) bool {
 	return domainmw.IsSubTemplate(tpl) && it.IsBound && int(tpl.Color) == domainmw.RefineColor
 }
@@ -78,9 +76,9 @@ func randomSucceedSlot() *domainmw.SuccinctSlot {
 
 func rollLineValue(r ActivateMWProRange, percent int, part float64) float64 {
 	bounds := [5]float64{r.ValMin, r.Top0, r.Top1, r.Top2, r.Top3}
-	color := 0
-	for color < 3 && percent >= lineColorOdds[color] {
-		percent -= lineColorOdds[color]
+	color, odds := 0, lineColorRates.Row(0)
+	for color < 3 && percent >= odds.Int(lineColorKeys[color]) {
+		percent -= odds.Int(lineColorKeys[color])
 		color++
 	}
 	if color == 3 {

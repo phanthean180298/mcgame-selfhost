@@ -35,11 +35,6 @@ var (
 	wingHoleItemCounts   = [5]int{1, 5, 25, 125, 625}
 	wingMaxHoles         = [5]int{4, 4, 4, 6, 10}
 	wingPrefixItemCounts = map[int]int{3: 5, 4: 15}
-	wingJoinRates        = [4]int{100, 80, 50, 30}
-	wingSeniorRates      = map[int][]int{
-		2: {50, 53, 58, 65, 74, 85, 100},
-		3: {30, 33, 36, 40, 44, 49, 54, 60, 66, 73, 81, 90, 100},
-	}
 )
 
 func (s *Service) IsWing(it *item.Item) bool {
@@ -93,7 +88,7 @@ func WingJoinRate(main *item.Item, others []*item.Item) (int, bool) {
 	if color >= wingMaxColor || len(others) != wingJoinCount {
 		return 0, false
 	}
-	rate, mixed, unmixable := wingJoinRates[color], false, main.TemplateID == wingUnmixableID
+	rate, mixed, unmixable := wingRates.Rate(color), false, main.TemplateID == wingUnmixableID
 	for _, other := range others {
 		if WingColor(other) != color {
 			return 0, false
@@ -109,9 +104,8 @@ func WingJoinRate(main *item.Item, others []*item.Item) (int, bool) {
 
 func WingSeniorJoinRate(main *item.Item, others []*item.Item) (int, bool) {
 	color := WingColor(main)
-	rates, ok := wingSeniorRates[color]
-	index := len(others) - wingJoinCount
-	if !ok || index < 0 || index >= len(rates) {
+	rate, ok := wingSeniorRate(color, len(others)-wingJoinCount)
+	if !ok {
 		return 0, false
 	}
 	for _, other := range others {
@@ -119,7 +113,7 @@ func WingSeniorJoinRate(main *item.Item, others []*item.Item) (int, bool) {
 			return 0, false
 		}
 	}
-	return rates[index], true
+	return rate, true
 }
 
 func (s *Service) RollWing(source *item.Item, templateID, color int) *item.Item {

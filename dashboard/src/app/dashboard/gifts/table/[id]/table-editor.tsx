@@ -16,6 +16,7 @@ import {
     AWARD_TABLES,
     hasFixedRows,
     newRow,
+    RATE_GROUP,
     type RewardField,
     type RewardRow,
     type RewardTable,
@@ -76,6 +77,8 @@ export function RewardEditor({ id }: { id: number }) {
     const rows = draft ?? saved
     const problem = draft ? rowsProblem(definition, draft) : null
     const isFixed = hasFixedRows(definition)
+    const isRate = definition.group === RATE_GROUP
+    const what = isRate ? "Tỉ lệ đang dùng" : "Quà đang phát"
     const textOf = (field: RewardField, value: number) => {
         if (field.kind === "number") return formatNumber(value)
         if (!value) return "không có"
@@ -93,9 +96,9 @@ export function RewardEditor({ id }: { id: number }) {
             <div className="space-y-2">
                 <Link
                     className="text-sm underline-offset-4 hover:underline"
-                    href="/dashboard/gifts"
+                    href={isRate ? "/dashboard/rates" : "/dashboard/gifts"}
                 >
-                    Tất cả nguồn quà
+                    {isRate ? "Tất cả tỉ lệ" : "Tất cả nguồn quà"}
                 </Link>
                 <h2 className="text-xl font-semibold">{definition.title}</h2>
                 {definition.note ? (
@@ -103,9 +106,9 @@ export function RewardEditor({ id }: { id: number }) {
                 ) : null}
                 {definition.shown ? (
                     <p className="max-w-prose font-medium">
-                        Bảng quà mà người chơi thấy trong game nằm ở client. Sửa
-                        ở đây đổi quà thật nhận được, còn chữ trong game vẫn ghi
-                        quà cũ.
+                        {isRate
+                            ? "Tỉ lệ mà người chơi thấy trong game nằm ở client. Sửa ở đây đổi tỉ lệ thật ngay lần dùng kế tiếp, còn số hiện trong game vẫn là số gốc."
+                            : "Bảng quà mà người chơi thấy trong game nằm ở client. Sửa ở đây đổi quà thật nhận được, còn chữ trong game vẫn ghi quà cũ."}
                     </p>
                 ) : null}
             </div>
@@ -113,7 +116,7 @@ export function RewardEditor({ id }: { id: number }) {
                 <CardHeader>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <CardTitle>
-                            {state ? "Quà đang phát (đã sửa)" : "Quà đang phát (bản gốc)"}
+                            {what} ({state ? "đã sửa" : "bản gốc"})
                         </CardTitle>
                         <Button
                             type="button"

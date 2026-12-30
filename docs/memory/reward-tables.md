@@ -10,6 +10,19 @@ Every source of gifts can be read and changed on the admin page. Values in the g
 - Pages: `/dashboard/gifts` (all sources), `/dashboard/gifts/table/<id>`, `/dashboard/gifts/plan/<id>` (rows of `data_tbl_plan`, wishing and fortune sticks included).
 - Every save goes through the change log of the game data. "Trả về bản gốc" undoes to before the first change, for reward tables, plans, bags, items, gear, shop slots, loot and boss loot.
 
+## Rates without a restart (2026-12-30)
+
+Rule of Phan: every rate that can be edited on the admin page counts in the running server, without a restart.
+
+- One way for all: a database trigger tells the server which table changed (`config_change`), and the server reads that table again. Settings and multipliers go to the config store, tables of the game data to `gamedata.Reload`, everything that was a number in the code to `rewardbook`.
+- Chances of stars, refining, crafting, mixing, wings, feathers, pet gear, pet stars and fusion, catching, Kỳ Linh, weapon lines, Ma Tâm, crystals, Giác Tỉnh, fairy, monsters on the way and quest drops are `rewardbook` tables of `GroupRate`, in a file `rates.go` (or `workshop_rates.go`, `encounter_rates.go`) of their package. The starting values are the old ones.
+- `Total` in a table: the cells of every row must add up to it. Checked by the page, its API and the server. A refused or unreadable table keeps the numbers in use.
+- Read the rows at the moment of use. A copy made at start does not follow the page.
+- New live tables here: `data_tbl_sceneitem_instance` (places of map objects), and the tick of the scheduled bosses.
+- No page yet: stars of mounts, Thăng Hoa, the base chance of Giác Tỉnh (tables of the game data, read at start).
+- The client keeps its own copy of these chances and shows the original after a change: `client-web/src/game/{workshop,workshopWing,workshopPet,petTraining,hearts}.ts`. Tables with `Shown` say so on the page. Proposal, not built: one call that answers the numbers in use, as `LivePrices` does for shops, asked when such a window opens.
+- Names and descriptions of things are packed with the client too and change there only with a new pack.
+
 ## Sets from the web
 
 - `dashboard/src/lib/gift-sets-data.ts`: 60 sets with the address of each source. All start switched off. Things the data does not have are listed in the set and never replaced by something else.

@@ -183,7 +183,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
             {
                 title: "Tổng quan tỉ lệ",
                 description:
-                    "Hệ số đang chạy và các tỉ lệ còn nằm trong mã máy chủ",
+                    "Hệ số đang chạy và mọi tỉ lệ, sửa xong có hiệu lực ngay",
                 href: "/dashboard/rates",
             },
             {
