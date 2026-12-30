@@ -19,7 +19,7 @@ import { shadeKey, shadeOf } from "./shade.ts";
 export const STAND = 0;
 /** The ordinary run of the original. Number 1 is the fast one, the same pictures at twice the pace. */
 const RUN = 2;
-const FALLEN = 4;
+export const FALLEN = 4;
 /** The original moves 10 dots every 40 ms. */
 export const SPEED = 250;
 export const isDrawn = ({ frames }: Pick<Sheet, "frames">, [first, count]: readonly [number, number]): boolean => frames.slice(first, first + count).some(({ length }) => length > 0);

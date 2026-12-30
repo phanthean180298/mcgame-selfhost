@@ -3,7 +3,7 @@ import { Container, Graphics, Sprite, Text, Texture, Assets } from "pixi.js";
 import type { Fighter as About } from "../game/battle.ts";
 import type { Effect } from "../game/effects.ts";
 import type { Value } from "../net/channel.ts";
-import { Actor, STAND } from "./actor.ts";
+import { Actor, FALLEN, STAND } from "./actor.ts";
 import { sheetOf } from "./look.ts";
 import { loadSheet } from "./sheet.ts";
 import { putFrame } from "./frames.ts";
@@ -118,6 +118,15 @@ export class FighterView extends Actor {
   get lasting(): readonly Lasting[] { return [...this.states.keys()].map((id) => ({ id, rounds: this.rounds.get(id) })); }
   passRound(): void { for (const [id, left] of this.rounds) this.rounds.set(id, Math.max(0, left - 1)); if (this.rounds.size > 0) this.onStates(); }
   get alive(): boolean { return this.hp > 0 && !this.gone; }
+  /** Lies on the ground without life. */
+  get fallen(): boolean { return this.action === FALLEN && this.hp <= 0; }
+  /** The server lets the dead turn round and go home like everybody else. They stay on the ground, and slide home lying. */
+  override stand(): void { if (!this.fallen) super.stand(); }
+  override runTo(x: number, y: number, speed: number): Promise<void> {
+    return this.fallen ? this.glide([x, y], Math.hypot(x - this.x, y - this.y) / speed) : super.runTo(x, y, speed);
+  }
+  /** Lays down whoever has no life left, when nothing else did. */
+  layDown(): void { if (this.hp <= 0 && !this.gone && !this.fallen) void this.play(FALLEN); }
   set marked(on: boolean) { this.ring.visible = on; }
 
   /** Everything the server says about this fighter in one deed. */

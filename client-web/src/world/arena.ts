@@ -48,6 +48,8 @@ const Act = {
   stand: 0, runFast: 1, run: 2, attack: 3, dead: 4, hurt: 5, defend: 6, magic: 7, back: 10080, turnBack: 10100, turnTo: 10110, die: 10120, escape: 10130, dodge: 10140, dodgeCool: 10150,
   caught: 10160, escaped: 10170, relive: 12000, position: 14000, recall: 15000, summon: 16000, recalled: 17000, summoned: 18000, defended: 19000, beside: 11500,
 } as const;
+/** What the server also tells of the dead, and what nobody does lying on the ground. */
+const NOT_LYING: ReadonlySet<number> = new Set([Act.turnBack, Act.turnTo, Act.hurt, Act.defend]);
 
 export interface Looked { readonly about: Fighter; readonly hp: number; readonly mp: number; readonly sp: number; readonly x: number; readonly y: number }
 
@@ -115,7 +117,7 @@ export class Arena extends Container {
   /** Before the orders of a round everybody stands and looks at the other side. */
   settle(): void {
     for (const view of this.fighters.values()) view.passRound();
-    for (const view of this.fighters.values()) if (view.alive) { view.stand(); view.dir = this.homeDir(view.fighter.place); }
+    for (const view of this.fighters.values()) if (view.alive) { view.stand(); view.dir = this.homeDir(view.fighter.place); } else view.layDown();
   }
 
   get idle(): boolean { return this.waiting === 0; }
@@ -376,6 +378,7 @@ export class Arena extends Container {
   private act(view: FighterView, { act, source }: Deed, other: FighterView | undefined): Promise<void> {
     /** The server tells points that come back as a blow at oneself, and an order whose target is gone as a blow at nobody. */
     if (act === Act.attack && (!other || other === view) && !source.skill) { if (view.alive) view.stand(); return Promise.resolve(); }
+    if (view.fallen && NOT_LYING.has(act)) return Promise.resolve();
     switch (act) {
       case Act.stand: if (view.alive) view.stand(); return Promise.resolve();
       case Act.runFast: case Act.run: return this.approach(view, other, act === Act.run ? WALK : FAST);
