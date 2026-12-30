@@ -1,6 +1,6 @@
 /** The page "Thông tin" of a pet without its skills and gear, in the places of the original: stars, the shape with five corners, and the talents as they are and as they count. */
 import { numberOf } from "../game/hero.ts";
-import { talentsOf, type Pet } from "../game/pets.ts";
+import { strengthened, talentsOf, type Pet } from "../game/pets.ts";
 import { fill, line, shown, type Spot } from "./exact.ts";
 import { hint } from "./hover.ts";
 import { at } from "./original.ts";
@@ -23,10 +23,11 @@ const field = (words: string, y: number, told: string): HTMLElement => { const o
 const over = (words: string, place: Spot, told: string, color?: string): HTMLElement => { const one = hint(line(words, place, color ? { color } : {}), told); one.classList.add("name"); if (color) one.style.color = color; return one; };
 
 export function petTalents(about: Pet): readonly HTMLElement[] {
-  const talents = talentsOf(about);
+  const added = strengthened(about);
+  const talents = talentsOf({ ...about, growRateAdd: added });
   return [
     at(petStars(numberOf(about, "upgradeNum")), 28, 36, 131), at(talentStar(talents), 24, 52, 140, 150),
-    name("Phẩm chất", 223, GROWTH), field(hundredths(about.growRate), 223, "Hệ số cơ bản"), over(`+  ${hundredths(about.growRateAdd)}`, [FINAL, 223, 58, 18], "Hệ số cường hóa"),
+    name("Phẩm chất", 223, GROWTH), field(hundredths(about.growRate), 223, "Hệ số cơ bản"), over(`+  ${hundredths(added)}`, [FINAL, 223, 58, 18], "Hệ số cường hóa"),
     ...talents.flatMap((talent, index) => {
       const y = ROWS[index]!;
       return [

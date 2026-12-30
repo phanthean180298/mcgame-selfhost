@@ -324,6 +324,11 @@ Closed, because the data gives no number or contradicts itself: Truyền Nhân N
 - Counter of Đinh Long and Thần Long Viễn Cổ, both forms, is 25 (number 10): seed and migration `20261229155144_dragon_counter.sql`. The client export stays as it is.
 - The other divine dragons (class_ids 10) have counter 25 too, because Phan asked for it on 30 Dec 2026, not because a source says so: Ác Long Sơ Sinh (was 0), Linh Long and Tiểu Linh Long (15), Long Tiểu Thanh in both forms (20). Migration `20261230063000_divine_dragon_counter.sql`, test `dragon_counter_test.go`. Dragons that are not divine keep the original data. Loni (8) and Lôi Lân Ảnh (5) are of the Long family but are not named dragons: they keep the original data (Phan, 30 Dec 2026).
 
+## Hidden growth of the last stars
+
+- 9 / 10 / 11 / 12 stars add 0.1 / 0.3 / 0.35 / 0.4 to the growth on top of the pills (`TipCre.as` of the client), so 12 pills of 0.13 count as 1.96. `Pet.QualityFactor()` counts it in stats and fights; `grow_rate_add` keeps only the 1.56 of the pills. Test `star_growth_test.go`.
+- The window of the original shows the bare 1.56 and only the tip shows 1.96. Since 30 Dec 2026 the page "Thông tin" of client-web shows the full number too (`strengthened` in `client-web/src/game/pets.ts`), because Phan expects 1.96 there.
+
 ## Percents of a pet add up (30 Dec 2026)
 
 - Gear percents and skill percents share one factor: (all plain numbers) x (1 + the sum). They multiplied before. Approved by Phan (S3). `internal/domain/pet/skill_bonuses.go`, test `percent_sum_test.go`.

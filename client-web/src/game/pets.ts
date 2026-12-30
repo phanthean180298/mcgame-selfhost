@@ -70,6 +70,8 @@ const TALENTS = [["Strength", "Lực"], ["Agility", "Xảo"], ["Stamina", "Nhẫ
 /** What the last four stars add to the growth, as the original and the server reckon. */
 const STAR_GROWTH: Readonly<Record<number, number>> = { 9: 0.1, 10: 0.3, 11: 0.35, 12: 0.4 };
 export const starGrowth = (stars: number): number => STAR_GROWTH[stars] ?? 0;
+/** What strengthening adds to the growth in all: what the pills gave and what the last stars give on top. Twelve stars of 0.13 are 1.96, not 1.56. */
+export const strengthened = (about: Pet): number => (Number(about.growRateAdd ?? 0) || 0) + starGrowth(numberOf(about, "upgradeNum"));
 /** The five talents. The last number is what counts: all of them times the growth, as the original reckons. */
 export function talentsOf(about: Pet): readonly Talent[] {
   const growth = (Number(about.growRate ?? 0) || 0) + (Number(about.growRateAdd ?? 0) || 0);

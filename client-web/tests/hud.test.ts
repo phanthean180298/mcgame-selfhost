@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { AURA_CHANGES, inOrder, lasts, leftOf, ofTitle } from "../src/game/auras.ts";
 import { keep, saidOf, whisperIn, whisperOf } from "../src/game/chat.ts";
 import { netState } from "../src/game/net.ts";
-import { talentsOf } from "../src/game/pets.ts";
+import { strengthened, talentsOf } from "../src/game/pets.ts";
 import { flowing } from "../src/ui/itemView.ts";
 import { nextRow, quickAt, settingsFor } from "../src/game/quick.ts";
 
@@ -60,4 +60,9 @@ test("line breaks inside a sentence of the game are left out", () => {
 });
 test("the delay has the limits and words of the original", () => {
   expect([20, 100, 101, 500, 501].map((delay) => netState(delay).name)).toEqual(["Rất tốt", "Tốt", "Bình Thường", "Yếu", "Rất yếu"]);
+});
+
+test("the stars from the ninth on add to the growth of a pet, as the tip of the original reckons", () => {
+  const added = (stars: number): number => Math.round(strengthened({ upgradeNum: stars, growRateAdd: stars * 0.13 }) * 100) / 100;
+  expect([8, 9, 10, 11, 12].map(added)).toEqual([1.04, 1.27, 1.6, 1.78, 1.96]);
 });
