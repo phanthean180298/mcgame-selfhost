@@ -165,6 +165,7 @@ Phan nhắn 16:51: chỉ thay khung, bố cục bên trong giữ nguyên bản g
 - Trên "Khu vực" tên chỉ hiện khi đủ chỗ; tên còn lại hiện khi rê chuột, hoặc trong danh sách trên điện thoại dọc.
 - Tranh ở `~/Documents/mcgame-art/ban-do-ui/giao` (AVIF 129 và 136 KB, WebP cho máy không đọc được AVIF), chép vào `art/world/` bằng `node tools/pack/world.mjs`.
 - Chưa có: các nút quanh bản đồ nhỏ (8 hình làm nét đang chờ Phan duyệt), chọn kênh, giờ server.
+- Chọn kênh (`channelPanel.ts`, 30/12): hình nút lấy từ `LineSelectCanvas` của bản gốc, màu theo số người (xanh dương, xanh lá, cam). Trước đó không đổi được kênh vì `stub/handler.go` đăng ký trùng `inInstanceMap` nên máy chủ không trả lời. Khi một lệnh im lặng, tìm dòng "RPC method registered twice" trong log lúc máy chủ khởi động.
 
 ## Hình không còn viền trống (25/12)
 

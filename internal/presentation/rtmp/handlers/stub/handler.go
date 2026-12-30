@@ -3,6 +3,8 @@
 // Stub handler core for placeholder RPC registrations.
 // The limited-time shop has no goods, but it must be answered: a nil result is never sent, and the shop panel
 // fills its first page only when this answer comes.
+// A name here must have no real handler: the later registration wins and the call would never be answered.
+// That is how inInstanceMap stopped every change of channel until 30 Dec 2026.
 package stub
 
 import (
@@ -37,7 +39,6 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 		"getGuildList",
 		"getDailyOnlineAct",
 		"getActivityInfo",
-		"inInstanceMap",
 		"onlineReport",
 	}
 
