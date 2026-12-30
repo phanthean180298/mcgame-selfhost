@@ -1,4 +1,4 @@
-/** "Sách Bắt Lag": food that raises stats (shop 138) and the books that bring monsters (shop 137), for 1, 3, 6 and 12 hours, sold for silver. A window of our own in the look of the shops of the original. */
+/** "Shop Sách Đa Dụng": food that raises stats (shop 138) and the books that bring monsters (shop 137), for 1, 3, 6 and 12 hours, sold for silver. A window of our own in the look of the shops of the original. */
 import "./huntBooksPanel.css";
 import { HEAD, HOURS, LENGTHS, placeOf, STEP_X } from "../game/huntBooks.ts";
 import { LivePrices } from "../game/livePrices.ts";
@@ -15,7 +15,7 @@ import { at, dropWindow, originalWindow, showWindow, tick } from "./original.ts"
 import { plateOf, sampleOf, twice } from "./shopPlate.ts";
 import { tabRow } from "./tables.ts";
 
-const NAME = "Sách Bắt Lag";
+const NAME = "Shop Sách Đa Dụng";
 interface Page { readonly name: string; readonly shop: string; readonly kinds: readonly string[]; readonly note: string }
 const FOOD: Page = {
   name: "Món tăng chỉ số", shop: "138",

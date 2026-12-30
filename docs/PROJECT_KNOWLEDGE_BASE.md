@@ -281,4 +281,4 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Dungeons walked by hand](memory/dungeons.md): six dungeons, gates, things, troops, goals added, what was chosen
 - [Đoạt Bảo Kỳ Binh](memory/treasure-arena.md): the Saturday arena, who is out, chests, the prize table, what is chosen
 - [Mật Đạo Phản Kích Chiến](memory/secret-passage.md): the evening event of the original, hours, books, floors, what is chosen
-- [Food and hunting books for silver](memory/hunting-books.md): the window "Sách Bắt Lag", shops 137 and 138, how its prices are reckoned, how it goes live
+- [Food and hunting books for silver](memory/hunting-books.md): the window "Shop Sách Đa Dụng", shops 137 and 138, how its prices are reckoned, how it goes live

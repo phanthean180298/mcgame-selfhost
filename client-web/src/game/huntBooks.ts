@@ -1,4 +1,4 @@
-/** Places of the food and the books in the window "Sách Bắt Lag". Every kind has one row: 1, 3, 6 and 12 hours. */
+/** Places of the food and the books in the window "Shop Sách Đa Dụng". Every kind has one row: 1, 3, 6 and 12 hours. */
 export const LENGTHS = [1, 3, 6, 12] as const;
 export const HOURS = LENGTHS.length;
 export const [STEP_X, STEP_Y, HEAD] = [126, 45, 20];

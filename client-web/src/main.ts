@@ -237,7 +237,7 @@ async function play(signing: Promise<Session>): Promise<void> {
     const workshop = new WorkshopPanel(session, ui, tell);
     const life = new LifePanel(session, ui, tell, bag);
     const [farm, offline] = [new FarmPanel(session, ui, teams, tell), new OfflinePanel(session, ui, tell)];
-    const side = showSideMenu(ui, { "Bay": () => scene.changeFlight(), "Nạp": () => exchange.toggle(), "Luyện": () => pets.train(), "Chế tạo": () => workshop.toggle(), "Sản xuất": () => life.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => autoFight.toggle(), "Trợ lý": () => auto.toggle(), "Đấu Pet": () => petArena.toggle(), "Hoang Thú": () => wildArena.toggle(), "Bắt lag": () => huntBooks.toggle() }, tell);
+    const side = showSideMenu(ui, { "Bay": () => scene.changeFlight(), "Nạp": () => exchange.toggle(), "Luyện": () => pets.train(), "Chế tạo": () => workshop.toggle(), "Sản xuất": () => life.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => autoFight.toggle(), "Trợ lý": () => auto.toggle(), "Đấu Pet": () => petArena.toggle(), "Hoang Thú": () => wildArena.toggle(), "Đa dụng": () => huntBooks.toggle() }, tell);
     const showFlight = (up: boolean): void => side.rename("Bay", up ? "Xuống" : "Bay");
     scene.onFlight = showFlight;
     showFlight(scene.flying);
