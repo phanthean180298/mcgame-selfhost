@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
 import {
@@ -77,4 +78,33 @@ test("small helpers", () => {
     assert.deepEqual(changedFields({ a: 1, b: 2 }, { a: 1, b: 3 }), { b: 3 })
     assert.equal(plainText("Túi Đổi"), "tui doi")
     assert.equal(formatShare(0.125), "12,5%")
+})
+
+test("the bags of pet skill books show the shares the owner asked for", () => {
+    const seed = readFileSync(
+        new URL(
+            "../../supabase/seeds/data_bag_contents.sql",
+            import.meta.url
+        ),
+        "utf8"
+    )
+    const booksOf = (bag: number): BagRow[] =>
+        [
+            ...seed.matchAll(
+                new RegExp(`\\(\\d+, ${bag}, (\\d+), 29, 1, (\\d+),.*'(.*)'\\)`, "g")
+            ),
+        ].map(([, award, rate, payload]) => ({
+            ...row(Number(rate), JSON.parse(payload)),
+            award_id: Number(award),
+        }))
+    near(drawShares(booksOf(1000031)), Array(5).fill(1 / 5))
+    near(drawShares(booksOf(1000032)), Array(11).fill(1 / 11))
+    near(drawShares(booksOf(1000033)), [
+        ...Array(11).fill(0.7 / 11),
+        ...Array(11).fill(0.3 / 11),
+    ])
+    assert.deepEqual(
+        [1000031, 1000032, 1000033].map(bag => booksOf(bag).length),
+        [5, 11, 22]
+    )
 })
