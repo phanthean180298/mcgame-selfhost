@@ -3,6 +3,8 @@
 // Command execution handlers for each battle action type. A pet whose foe has already fallen picks another one, as
 // the pet help of the original says; a character's plain blow is lost. A monster kept from a skill it meant for
 // itself or a friend strikes a foe within reach, but one that aims at a bound foe loses its turn.
+// A character or pet that got no order in time strikes a random foe within reach plainly, as the owner decided on
+// 30 Dec 2026; with nobody in reach it stands on guard.
 package combat
 
 import (
@@ -221,6 +223,9 @@ func (tp *TurnProcessor) executeDefend(actor *Participant) []*BattleAction {
 }
 
 func (tp *TurnProcessor) executeTimeout(actor *Participant) []*BattleAction {
+	if foe := SelectReachableTarget(tp.battle, actor, getOppositeSide(actor.Side)); foe != nil {
+		return tp.executeAttack(actor, &BattleCommand{ActorID: actor.ID, TargetID: foe.ID, ActionType: ClientActionAttack})
+	}
 	return []*BattleAction{
 		{
 			Round:          tp.battle.CurrentRound,

@@ -218,6 +218,7 @@ Files changed: internal/domain/combat/battle.go, turn_builder.go, turn_executor.
 - Skill level comes from the learned skill, never from the command. Pets can only use skills they have learned.
 - `battlePlayEnd` works only for a participant, pays and counts quest kills once per player, and cannot end a running battle that other players are in.
 - Each battle has a turn lock (`Battle.LockTurn`): commands, timeouts and disconnects are handled one after the other. `Battle.ClaimEnd` makes sure rewards are settled once.
+- Since 30 Dec 2026 (owner's order) a character or pet without an order after 25 seconds (TIMEOUT -40) strikes a random foe within reach plainly, in every kind of fight; before, it stood on guard.
 - After a turn timeout the battle is settled if it is over; otherwise a new deadline starts. Before, a second absence stopped the battle for up to 10 minutes.
 - `useBloodBag` is the free healing outside a battle since 29 December 2026, see [auto-play.md](auto-play.md).
 - `mazeRecover`, `freeRelive`, `bbNormalRelive` and `bbGoldRelive` are refused: they healed for free and the client does not offer them. `reliveUseItem` uses one item 721, only when the character is dead. Buying one for 18 gold in the same dialog is not built.
