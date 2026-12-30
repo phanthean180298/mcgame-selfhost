@@ -107,8 +107,9 @@ func TestPetPaysForItsOwnRage(t *testing.T) {
 	info := strikeInfo(SkillRule{TargetCostHP: 30}, &BuffRule{ID: 3, Rate: 100, Rounds: 3, Good: true})
 	info.Support, info.CombatTarget = true, TargetTeam
 	tp, f := guardFight(info)
+	f["pet"].CurrentHP = testHP / 2
 	tp.executeSkill(f["owner"], &BattleCommand{TargetID: "1_pet", SkillID: 1})
-	if f["pet"].CurrentHP != testHP*7/10 || f["owner"].CurrentHP != testHP {
+	if f["pet"].CurrentHP != testHP/2*7/10 || f["owner"].CurrentHP != testHP {
 		t.Errorf("pet %d, owner %d", f["pet"].CurrentHP, f["owner"].CurrentHP)
 	}
 }

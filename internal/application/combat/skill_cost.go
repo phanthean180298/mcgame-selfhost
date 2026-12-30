@@ -1,5 +1,5 @@
-// Costs of a skill that its text does not tell. In the skill table a "use_mp" or "use_hp" below 1 is a share
-// of the caster's maximum, as the original client reads it; from 1 up it is a number of points. Where the text
+// Costs of a skill that its text does not tell. In the skill table a "use_mp" or "use_hp" below 1 is a share,
+// of the caster's maximum MP and, by the word of Phan of 30 December 2026, of the HP the caster has now; from 1 up it is a number of points. Where the text
 // names the same cost, the text counts and nothing is added. A support skill whose effect the data gives no
 // size for does nothing yet and costs no share until it does. The couple skills are those the client lists.
 package combat

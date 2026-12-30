@@ -18,7 +18,7 @@ func fighter(id string, entity int64, kind ParticipantType, side Side, position 
 }
 
 func TestTableShareIsPaidByPlayersAndPets(t *testing.T) {
-	rule := &SkillRule{ShareMP: 30, ShareHP: 50}
+	rule := &SkillRule{ShareMP: 30, ShareHP: 50, NeedHP: 50}
 	cases := map[string]struct {
 		kind           ParticipantType
 		hp, mp         int
@@ -27,7 +27,7 @@ func TestTableShareIsPaidByPlayersAndPets(t *testing.T) {
 	}{
 		"player":             {ParticipantTypeCharacter, 1000, 200, true, 500, 140},
 		"pet":                {ParticipantTypePet, 1000, 200, true, 500, 140},
-		"last share of HP":   {ParticipantTypeCharacter, 500, 60, true, 1, 0},
+		"last share of HP":   {ParticipantTypeCharacter, 500, 60, true, 250, 0},
 		"creature":           {ParticipantTypeCreature, 100, 10, true, 100, 10},
 		"player short of MP": {ParticipantTypeCharacter, 1000, 59, false, 0, 0},
 		"player short of HP": {ParticipantTypeCharacter, 499, 200, false, 0, 0},
@@ -120,5 +120,23 @@ func TestCoupleSkillReachesOnlyThePartner(t *testing.T) {
 				t.Errorf("friend HP = %d", friend.CurrentHP)
 			}
 		})
+	}
+}
+
+func TestCostInHealthIsAShareOfWhatIsLeft(t *testing.T) {
+	bomb := fighter("bomb", 1, ParticipantTypeCreature, SideEnemy, 1)
+	bomb.MaxHP, bomb.CurrentHP = 120428, 120428
+	for _, want := range []int{84300, 59010, 41307} {
+		bomb.payFor(&SkillRule{CostHP: 30})
+		if bomb.CurrentHP != want {
+			t.Fatalf("left %d HP, want %d", bomb.CurrentHP, want)
+		}
+	}
+	for name, rule := range map[string]*SkillRule{"named in the text": {CostHP: 30}, "only in the table": {ShareHP: 30}} {
+		pet := fighter("pet", 1, ParticipantTypePet, SidePlayer, 1)
+		pet.CurrentHP = 500
+		if pet.payFor(rule); pet.CurrentHP != 350 {
+			t.Errorf("%s: left %d HP, want 350", name, pet.CurrentHP)
+		}
 	}
 }

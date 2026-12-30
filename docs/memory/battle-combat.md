@@ -221,6 +221,7 @@ Files changed: internal/domain/combat/battle.go, turn_builder.go, turn_executor.
 
 Points 1, 2, 4, 14 and 17 of the comparison with the reference folder, the bomb and the immune states, all approved by Phan.
 
+- Cost in health (`skill_effect.go`, `skill_support.go`): a share of the HP the payer has NOW, for every skill of players, pets and monsters (word of Phan, 30 Dec 2026; the text of 6225 says so too). "Thuốc Kích Thích" is included by name although its text says "giới hạn HP". The HP needed to cast stays a share of the maximum. Cost in MP is unchanged.
 - Healing (`healing.go`): base = MP limit / 5 + stamina of the target x 4 + energy x 13 + magic attack x (level - 50) / 300, times the percent of the skill. Critical x 1.5 + extra critical damage, no resistance. Awakened skills ("mất HP càng nhiều"): x 1.2, up to 1.5 on a badly wounded target. No more random spread. Not changed: skills that give a share of the target's HP, the plain Cường Dũ (buffs 67 to 76, a share of the HP limit each round), and healing done by monsters.
 - Kinds (`kind_advantage.go`): `class_id` of the creature row; +-30, +-15, boss kind +-20 against the other six, on damage and on debuff accuracy (same number for debuffs: our reading). Characters have no kind.
 - Họa Địa Vi Lao (`bound_state.go`, `StatusBound`): rules and own readings stand in the head of the file. On bosses half the chance.

@@ -2,7 +2,9 @@
 // Rates are factors of the attack, the other sizes are percent. TargetMaxHP and TargetHP
 // are cut from the target without looking at its defence; against a boss they never take
 // more than the same share of the caster's own HP. LifeCap is the most a blow takes, in percent of the target's HP.
-// ShareHP and ShareMP are the cost that only the table gives, as a share of the maximum. Creatures do not
+// CostHP, ShareHP and TargetCostHP are shares of the HP the payer has now, for players, pets and monsters alike (word of Phan,
+// 30 December 2026); CostMP and ShareMP are shares of the maximum MP. NeedHP stays a share of the maximum HP.
+// ShareHP and ShareMP are the cost that only the table gives. Creatures do not
 // pay it: at 5 to 90 percent a cast they would soon have no skill left, and the filmed fights show no such end.
 // NeedHP is the share of HP a player or pet must still have to cast, also where the text names the cost.
 // FixedHP and FixedMP are plain amounts, given after no other reckoning. LifeToMana and ManaToLife turn a

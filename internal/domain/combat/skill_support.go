@@ -47,7 +47,7 @@ func (tp *TurnProcessor) executeSupport(actor *Participant, targets []*Participa
 		}
 		tp.mend(actor, target, rule, action)
 		if rule.TargetCostHP > 0 {
-			target.CurrentHP = max(leastLifeLeft, target.CurrentHP-shareOf(target.MaxHP, rule.TargetCostHP))
+			target.CurrentHP = max(leastLifeLeft, target.CurrentHP-shareOf(target.CurrentHP, rule.TargetCostHP))
 			action.TargetNewHP = target.CurrentHP
 			addState(action, map[string]interface{}{stateUseHP: target.CurrentHP})
 		}

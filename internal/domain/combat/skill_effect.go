@@ -51,7 +51,7 @@ func (p *Participant) payFor(rule *SkillRule) {
 	}
 	life, mana := p.tableCost(rule)
 	p.CurrentMP = max(0, p.CurrentMP-shareOf(p.MaxMP, rule.CostMP)-mana)
-	if life += shareOf(p.MaxHP, rule.CostHP); life > 0 {
+	if life += shareOf(p.CurrentHP, rule.CostHP); life > 0 {
 		p.CurrentHP = max(leastLifeLeft, p.CurrentHP-life)
 	}
 }
@@ -60,7 +60,7 @@ func (p *Participant) tableCost(rule *SkillRule) (life, mana int) {
 	if p.EntityType == ParticipantTypeCreature {
 		return 0, 0
 	}
-	return shareOf(p.MaxHP, rule.ShareHP), shareOf(p.MaxMP, rule.ShareMP)
+	return shareOf(p.CurrentHP, rule.ShareHP), shareOf(p.MaxMP, rule.ShareMP)
 }
 
 func (tp *TurnProcessor) between(low, high float64) float64 {
