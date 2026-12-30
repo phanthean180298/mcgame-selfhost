@@ -61,7 +61,7 @@ type Service struct {
 	gamedataManagerMu  sync.RWMutex
 	endedBattleMu      sync.RWMutex
 	endedBattles       map[string]*endedBattleCacheEntry
-	awaitedElements    sync.Map
+	chainRecords       sync.Map
 }
 
 type endedBattleCacheEntry struct {
@@ -205,7 +205,7 @@ func (s *Service) resolveDefeatedPlayerBattle(ctx context.Context, charID int64,
 }
 
 func (s *Service) HandleCharacterDisconnect(ctx context.Context, charID int64) (string, bool, error) {
-	defer s.awaitedElements.Delete(charID)
+	defer s.ForgetChain(charID)
 	battle, err := s.GetPlayerBattle(charID)
 	if err != nil {
 		if errors.Is(err, pkgerrors.ErrNotFound) {
@@ -476,7 +476,7 @@ func (s *Service) EndBattle(ctx context.Context, battle *combat.Battle, winner c
 		s.reportMapBossKill(battle)
 	}
 
-	s.keepElements(battle)
+	s.keepChains(battle)
 	s.applyCharacterRewards(ctx, battle, result)
 	s.applyPetRewards(ctx, battle, result)
 	s.settlePets(ctx, battle)

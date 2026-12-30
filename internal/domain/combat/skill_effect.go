@@ -97,7 +97,7 @@ func (tp *TurnProcessor) strike(actor, target *Participant, sk *skill.SkillTempl
 		result.Damage, result.IsCritical = 0, false
 	}
 	result.Damage = max(result.Damage+rule.Flat+int(rule.AgilityHurt*float64(actor.Agility))+tp.lifeDamage(attacker, defender, rule), rule.MinDamage)
-	result.Damage += shareOf(result.Damage, tp.chainedShare(actor, sk))
+	result.Damage += shareOf(result.Damage, tp.chainedShare(actor, sk, result.IsCritical))
 	if rule.LifeCap > 0 {
 		result.Damage = min(result.Damage, shareOf(target.MaxHP, rule.LifeCap))
 	}

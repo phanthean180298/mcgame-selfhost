@@ -57,6 +57,7 @@ func copyCharStatsToParticipant(p *combat.Participant, c *character.Character) {
 	p.Dodge = c.Dodge
 	p.Critical = c.Critical
 	p.CriticalDmg = c.CriticalDmg
+	p.CriticalMore = criticalMoreOf(c.ClassID)
 	p.Counter = c.FinalCounter
 	p.Combo = c.FinalCombo
 	p.Defy = c.FinalDefy
@@ -487,8 +488,7 @@ func (s *Service) buildPlayerParticipant(ctx context.Context, charID int64, posi
 		player.RoundBuffs = s.roundBuffs.BattleRoundBuffs(ctx, charID)
 	}
 	player.RoundBuffs = append(player.RoundBuffs, s.spiritPassives(ctx, charID)...)
-	s.addChainPassive(ctx, charID, player)
-	player.AwaitedElement = s.awaitedElement(charID)
+	player.Chain = s.chainRecord(charID)
 	if s.itemService != nil {
 		elements := s.itemService.CharacterElementBonuses(ctx, charID)
 		player.ElementAtk, player.ElementDef = elements.Attack, elements.Defence

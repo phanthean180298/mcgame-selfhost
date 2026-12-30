@@ -64,3 +64,19 @@ func TestChangeLine_RefusesBrokenNumbers(t *testing.T) {
 		}
 	}
 }
+
+type stubChains []int64
+
+func (s *stubChains) ForgetChain(charID int64) { *s = append(*s, charID) }
+
+func TestChangeLine_ForgetsTheElementChainOnlyWhenTheLineChanges(t *testing.T) {
+	for wanted, forgotten := range map[float64]int{1: 1, 0: 0, 2: 0} {
+		h, ctx := channelHandler(t, 100)
+		chains := &stubChains{}
+		h.SetChainForgetter(chains)
+		_, _ = h.ChangeLine(ctx, []interface{}{wanted})
+		if len(*chains) != forgotten {
+			t.Errorf("line %v: forgotten %d times, want %d", wanted, len(*chains), forgotten)
+		}
+	}
+}

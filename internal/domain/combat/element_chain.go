@@ -1,19 +1,22 @@
 // The element chain ("combo") of the Marksman (class 4). A magic skill may light an element over the head of its caster;
-// the next element skill of the caster hurts more when it has that element. Which element follows stands in the skill text.
-// Every element skill lights: watched on 29 December 2026 on the running game Phan named as the reference, seven casts of seven
-// lit, whatever was left of MP or HP. Guides of players (https://zhidao.baidu.com/question/404721194 and
-// https://vuaphapthuat.fandom.com/vi/wiki/Combo_Xạ_Thủ) tell a rule of MP divided by three and of HP divided by four; the seven
-// casts contradict both, so it is not used. Two of the seven lit Light instead of the following element, so the share of Light is
-// a guess from few casts.
-// Plain blows, harmful states, death and the end of a battle leave the chain alone, only going offline ends it (second guide).
-// Dark lights one of the four basic elements with equal odds (https://vptvui.0wn0.com/t10-topic), except level 4 of
-// Tinh Ha Chan Dong, which lights Water.
-// The size is the text of buff 838: the chain hurts 0.8 times more, 1.2 with the passive of that buff.
-// Every lighting is followed by the state "Chuoi Nguyen To" (1125) for one more round, matched or not, as on the same reference
-// game. The table gives that state no effect, so it is only shown.
+// the next element skill of the caster hurts more when it has that element.
+// The whole rule is that of the reference folder of Phan (Combo_Xạ_Thủ parts 1 to 3 and Tỉ_Lệ_Bạo), approved on 30 December 2026.
+// It stands above the readings of the running game of reference, where every cast seemed to light.
+// A skill lights when its MP cost and the number of its group leave the same as the MP before the cast, divided by three. That is
+// the same as the MP left after paying leaving the number of the group: 2 for the single skill, 1 for groups of three, 0 of five.
+// Which element follows stands in the HP divided by four: 3 gives Light to the four basic elements, anything else the next of
+// Water, Fire, Wind, Earth. Light always gives Dark. Dark gives Wind, Earth, Water, Fire for 0, 1, 2, 3.
+// Lighting keeps the HP and the group of that cast, one record, written over by the next lighting. A skill that lights nothing
+// still makes the following element wait when it is of the kept group: the element comes from the kept HP and no sign is shown.
+// Of another group, or with nothing kept, no element waits.
+// An element waits for the next round only and goes with the battle; the record lives on until the channel changes or the player leaves.
+// HP and MP are those after the cost is paid and before the blow lands.
+// A matched blow is 2.2 times a plain one and is no critical blow, so critical resistance does not touch it. A matched blow that is
+// also critical is 3 times the critical one. Both hold at every level, without the passive of buff 838.
+// Every lighting is followed by the state "Chuoi Nguyen To" (1125) for one more round, matched or not. The table gives that state
+// no effect, so it is only shown.
 // The element of a skill goes to the client with its name, because one name has several elements and each has its own picture.
-// Unknown and therefore left out: how much the chain raises the critical rate, and whether Nguyen To Xung Kich (5658 to 5667)
-// takes part.
+// Unknown and therefore left out: whether Nguyen To Xung Kich (5658 to 5667) takes part.
 package combat
 
 import "mcgame-server/internal/domain/skill"
@@ -26,11 +29,14 @@ const (
 	elementWater = 5
 	elementFire  = 6
 
-	chainPercent    = 80
-	lightPercent    = 25
-	chainMarkRounds = 1_000_000
-	chainStateID    = 1125
-	stateElement    = "element"
+	matchedShare         = 120
+	matchedCriticalShare = 200
+	manaCycle            = 3
+	lifeCycle            = 4
+	lightRemainder       = 3
+	chainRounds          = 1
+	chainStateID         = 1125
+	stateElement         = "element"
 )
 
 var (
@@ -40,8 +46,8 @@ var (
 		elementWind:  elementEarth,
 		elementEarth: elementWater,
 	}
-	basicElements = []int{elementWater, elementFire, elementWind, elementEarth}
-	chainMarks    = map[int]int{
+	litByDark  = [lifeCycle]int{elementWind, elementEarth, elementWater, elementFire}
+	chainMarks = map[int]int{
 		elementLight: 2465,
 		elementDark:  2466,
 		elementEarth: 2467,
@@ -51,52 +57,69 @@ var (
 	}
 )
 
-func nextElement(element int) int {
-	if element == elementLight {
-		return elementDark
-	}
-	return litBy[element]
+type ChainRecord struct {
+	HP   int
+	Kind skill.ChainKind
 }
 
-func (tp *TurnProcessor) litElement(sk *skill.SkillTemplate) int {
+type paidCast struct {
+	mana int
+	life int
+}
+
+func followingElement(element, hp int) int {
+	remainder := hp % lifeCycle
 	switch {
-	case sk.Element == elementDark && sk.DarkLights > 0:
-		return sk.DarkLights
-	case sk.Element == elementDark:
-		return basicElements[tp.rng.Intn(len(basicElements))]
-	case sk.Element != elementLight && tp.rng.Intn(100) < lightPercent:
+	case element == elementLight:
+		return elementDark
+	case element == elementDark:
+		return litByDark[remainder]
+	case remainder == lightRemainder:
 		return elementLight
 	default:
-		return nextElement(sk.Element)
+		return litBy[element]
 	}
 }
 
-func (p *Participant) chains(sk *skill.SkillTemplate) bool {
-	return sk.Chain != skill.ChainNone && p.AwaitedElement > 0 && p.AwaitedElement == sk.Element
+func (tp *TurnProcessor) chains(actor *Participant, sk *skill.SkillTemplate) bool {
+	return sk.Chain != skill.ChainNone && actor.awaitedElement > 0 && actor.awaitedElement == sk.Element &&
+		tp.battle.CurrentRound <= actor.awaitedUntil
 }
 
-func (tp *TurnProcessor) chainedShare(actor *Participant, sk *skill.SkillTemplate) float64 {
-	if !actor.chains(sk) {
+func (tp *TurnProcessor) chainedShare(actor *Participant, sk *skill.SkillTemplate, critical bool) float64 {
+	switch {
+	case !tp.chains(actor, sk):
 		return 0
+	case critical:
+		return matchedCriticalShare
+	default:
+		return matchedShare
 	}
-	return chainPercent + actor.effectPercent(EffectElementChain)
 }
 
-func (tp *TurnProcessor) lightElement(actor *Participant, sk *skill.SkillTemplate) []*BattleAction {
+func (tp *TurnProcessor) lightElement(actor *Participant, sk *skill.SkillTemplate, paid paidCast) []*BattleAction {
 	if sk.Chain == skill.ChainNone {
 		return nil
 	}
 	actions := tp.dropAction(actor, actor.loseBuff(isChainMark))
-	actor.AwaitedElement = tp.litElement(sk)
-	mark := chainMarks[actor.AwaitedElement]
-	if mark == 0 || !actor.IsAlive {
+	actor.awaitedElement, actor.awaitedUntil = 0, tp.battle.CurrentRound+chainRounds
+	lit := paid.mana%manaCycle == sk.Chain.Remainder()
+	if lit {
+		actor.Chain = ChainRecord{HP: paid.life, Kind: sk.Chain}
+	}
+	if actor.Chain.Kind != sk.Chain {
 		return actions
 	}
-	rule := &BuffRule{ID: mark, Icon: true, Good: true, Rounds: chainMarkRounds}
-	tp.holdBuff(actor, actor, rule)
-	actions = append(actions, tp.stateAction(actor, map[string]interface{}{stateBuffAdd: map[string]interface{}{"id": mark}})...)
-	chain := &BuffRule{ID: chainStateID, Icon: true, Good: true, Rounds: 1}
-	return append(actions, tp.stateAction(actor, tp.holdBuff(actor, actor, chain))...)
+	actor.awaitedElement = followingElement(sk.Element, actor.Chain.HP)
+	mark := chainMarks[actor.awaitedElement]
+	if !lit || mark == 0 || !actor.IsAlive {
+		return actions
+	}
+	for _, id := range []int{mark, chainStateID} {
+		rule := &BuffRule{ID: id, Icon: true, Good: true, Rounds: chainRounds}
+		actions = append(actions, tp.stateAction(actor, tp.holdBuff(actor, actor, rule))...)
+	}
+	return actions
 }
 
 func tellElement(actions []*BattleAction, sk *skill.SkillTemplate) {

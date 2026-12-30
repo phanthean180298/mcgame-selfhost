@@ -91,7 +91,6 @@ func buildSkillInfoFromGamedata(tpl *gamedatamodels.SkillTemplate, buff *gamedat
 		Description:   tpl.Description,
 		Element:       int(tpl.Element),
 		Chain:         chainKindOf(tpl),
-		DarkLights:    darkLights(tpl),
 	}
 
 	rule := buildSkillRule(tpl)

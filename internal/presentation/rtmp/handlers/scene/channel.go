@@ -2,6 +2,7 @@
 // Here the connection stays and the player leaves the map of one channel for that of the other.
 // Copy maps and guild maps cannot be shared between channels, so from there the player goes to the town,
 // which inInstanceMap tells the client before it asks. A fight, a full channel and a closed one refuse the change.
+// The element chain of the Marksman is forgotten with the channel (reference folder of Phan, Combo_Xạ_Thủ).
 package scene
 
 import (
@@ -32,6 +33,12 @@ type lineLister interface {
 }
 
 func (h *Handler) SetLineListProvider(lines lineLister) { h.lines = lines }
+
+type chainForgetter interface {
+	ForgetChain(charID int64)
+}
+
+func (h *Handler) SetChainForgetter(chains chainForgetter) { h.chains = chains }
 
 func (h *Handler) InInstanceMap(ctx *rtmp.RPCContext, _ []interface{}) (interface{}, error) {
 	mapID, _ := ctx.Connection.GetSceneInfo()
@@ -121,6 +128,9 @@ func (h *Handler) moveToLine(ctx *rtmp.RPCContext, line, oldMapID int, character
 	h.sceneManager.BroadcastToScene(oldLine, oldMapID, conn.ID, "onCharLeaveScene", characterID)
 	h.sceneManager.RemoveFromScene(oldLine, oldMapID, conn.ID)
 	conn.SetChannelID(line)
+	if h.chains != nil {
+		h.chains.ForgetChain(characterID)
+	}
 	conn.SetSceneInfo(spot.MapID, characterID)
 	h.sceneManager.AddToScene(line, spot.MapID, conn)
 

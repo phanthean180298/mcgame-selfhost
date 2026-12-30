@@ -34,6 +34,7 @@ type Handler struct {
 	activityHandler     onlineRewardSender
 	maze                mazeGates
 	lines               lineLister
+	chains              chainForgetter
 	gameData            *gamedata.Manager
 	sceneManager        *rtmp.SceneManager
 	rtmpServer          *rtmp.Server

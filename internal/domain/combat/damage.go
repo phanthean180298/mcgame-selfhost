@@ -9,6 +9,8 @@
 // Chain and counter use their whole chance up to 100%: the client names no limit. The strength of the extra blow is self-made.
 // CriticalBlow is how many times a plain blow a critical one is: the guide of the original says twice (https://mc.lezi.com/info.php?id=1743).
 // Extra critical damage is added to that number and does not multiply it (20% gives 2.2): reference folder of Phan, approved on 30 December 2026.
+// The Marksman has 2.5 where all others have 2, at every level and without a passive: reference folder of Phan (Tỉ_Lệ_Bạo), approved
+// on 30 December 2026. CriticalMore holds the difference.
 // The place of a fighter changes no damage and the level of a healer adds nothing: the original names no such number.
 // Critical blows have no limit below 100%: a guide of the original speaks of 70% and more (http://www.lequ.com/mlxt/201010/7943.html).
 // Which element beats which follows the texts of the client (Language.as, GAMEPREDEF_S 249 to 254): light beats dark; dark beats
@@ -41,6 +43,7 @@ const (
 	CounterDamageMulti   = 0.5
 	BaseCriticalDamage   = 150
 	CriticalBlow         = 2.0
+	MarksmanCriticalMore = 0.5
 	strongElementMulti   = 1.25
 	weakElementMulti     = 0.75
 
@@ -269,7 +272,7 @@ func CalculateDamageWithAccuracy(attacker, defender *Participant, sk *skill.Skil
 
 	if rand.Float64() < effectiveCritChance {
 		result.IsCritical = true
-		critMultiplier := criticalDamageMultiplier(attacker.CriticalDmg)
+		critMultiplier := criticalDamageMultiplier(attacker.CriticalDmg) + attacker.CriticalMore
 		damage *= critMultiplier
 	}
 

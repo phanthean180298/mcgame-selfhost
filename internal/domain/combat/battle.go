@@ -99,6 +99,7 @@ type Participant struct {
 	Dodge        int
 	Critical     int
 	CriticalDmg  int
+	CriticalMore float64
 	Counter      int
 	Combo        int
 	Defy         float64
@@ -141,7 +142,9 @@ type Participant struct {
 	DebuffResist float64
 	Quality      float64
 
-	AwaitedElement int
+	Chain          ChainRecord
+	awaitedElement int
+	awaitedUntil   int
 
 	RoundBuffs    []RoundBuff
 	activeEffects []RoundBuff

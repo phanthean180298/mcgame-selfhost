@@ -1,46 +1,32 @@
-// Reads the element chain of the Marksman from the original tables: which skills take part, and the passive of buff 838
-// (critical blows from 1 to 1.5 times more, the chain from 0.8 to 1.2 times more).
-// The element a character awaits is kept in memory from one battle to the next, until the character goes offline, as the guide
-// named in the domain package tells.
-// Dark skills say they light Water, Fire, Wind or Earth without telling which. Only one case is known, level 4 of
-// Tinh Ha Chan Dong lights Water, from the guide of players named in the domain package.
+// Which skills of the original tables take part in the element chain of the Marksman, and the record of a chain between battles.
+// The record (HP and group of the last lighting) is kept in memory until the player leaves or changes the channel; the awaited
+// element itself ends with the battle. Rule and source: element_chain.go of the domain package.
+// The text of buff 838 (critical blows 1 to 1.5 times more, the chain 0.8 to 1.2) tells what every Marksman already has, so the
+// passive gives only its magic attack and HP, which the table row holds.
 package combat
 
 import (
-	"context"
-	"regexp"
 	"strings"
 
 	"mcgame-server/internal/domain/combat"
 	"mcgame-server/internal/domain/skill"
 	"mcgame-server/internal/gamedata/models"
-
-	"go.uber.org/zap"
 )
 
-const (
-	knownDarkLevel   = 4
-	knownDarkLights  = 5
-	plainCritical    = 2.0
-	largeDarkElement = 2
-)
+const marksmanClass = 4
 
-var (
-	chainFamilies = map[string]skill.ChainKind{
-		"Phi Vũ":                skill.ChainSingle,
-		"Băng Trùy":             skill.ChainSmallGroup,
-		"Cuồng Phong Đạn":       skill.ChainSmallGroup,
-		"Vẫn Thạch":             skill.ChainSmallGroup,
-		"Viêm Bạo":              skill.ChainSmallGroup,
-		"Đại Địa Chi Nộ":        skill.ChainLargeGroup,
-		"Hải Vương Hống":        skill.ChainLargeGroup,
-		"Nộ Hỏa Xung Thiên":     skill.ChainLargeGroup,
-		"Vân Phong Biến Chuyển": skill.ChainLargeGroup,
-		"Tinh Hà Chấn Động":     skill.ChainLargeGroup,
-	}
-	chainRaise    = regexp.MustCompile(`chuỗi nguyên tố tăng từ (\d+(?:[.,]\d+)?) đến (\d+(?:[.,]\d+)?)`)
-	criticalRaise = regexp.MustCompile(`bạo kích tăng từ (\d+(?:[.,]\d+)?) lần đến (\d+(?:[.,]\d+)?)`)
-)
+var chainFamilies = map[string]skill.ChainKind{
+	"Phi Vũ":                skill.ChainSingle,
+	"Băng Trùy":             skill.ChainSmallGroup,
+	"Cuồng Phong Đạn":       skill.ChainSmallGroup,
+	"Vẫn Thạch":             skill.ChainSmallGroup,
+	"Viêm Bạo":              skill.ChainSmallGroup,
+	"Đại Địa Chi Nộ":        skill.ChainLargeGroup,
+	"Hải Vương Hống":        skill.ChainLargeGroup,
+	"Nộ Hỏa Xung Thiên":     skill.ChainLargeGroup,
+	"Vân Phong Biến Chuyển": skill.ChainLargeGroup,
+	"Tinh Hà Chấn Động":     skill.ChainLargeGroup,
+}
 
 func chainKindOf(tpl *models.SkillTemplate) skill.ChainKind {
 	if !strings.HasPrefix(tpl.ReqClass, "|4") {
@@ -49,67 +35,28 @@ func chainKindOf(tpl *models.SkillTemplate) skill.ChainKind {
 	return chainFamilies[strings.TrimSuffix(strings.TrimSpace(tpl.Name), "!")]
 }
 
-func darkLights(tpl *models.SkillTemplate) int {
-	if chainKindOf(tpl) == skill.ChainLargeGroup && int(tpl.Element) == largeDarkElement && int(tpl.Level) == knownDarkLevel {
-		return knownDarkLights
+func criticalMoreOf(classID int) float64 {
+	if classID == marksmanClass {
+		return combat.MarksmanCriticalMore
 	}
 	return 0
 }
 
-func readChainPassive(text string) (chain, critical float64) {
-	if m := chainRaise.FindStringSubmatch(text); m != nil {
-		chain = (number(m[2]) - number(m[1])) * percentBase
-	}
-	if m := criticalRaise.FindStringSubmatch(text); m != nil {
-		critical = (number(m[2]) - number(m[1])) / plainCritical * percentBase
-	}
-	return chain, critical
-}
-
-func (s *Service) addChainPassive(ctx context.Context, charID int64, player *combat.Participant) {
-	gm := s.getGameDataManager()
-	if s.skillRepo == nil || gm == nil {
-		return
-	}
-	learned, err := s.skillRepo.FindByCharacterID(ctx, charID)
-	if err != nil {
-		s.logger.Warn("Element chain passive not read", zap.Int64("character_id", charID), zap.Error(err))
-		return
-	}
-	for _, entry := range learned {
-		tpl := gm.GetSkill(entry.SkillID)
-		if tpl == nil || int(tpl.Kind) != learnedPassiveKind {
-			continue
-		}
-		buff := gm.GetBuff(int(tpl.BuffID))
-		if buff == nil {
-			continue
-		}
-		chain, critical := readChainPassive(tidyText(buff.Description))
-		if chain == 0 {
-			continue
-		}
-		player.CriticalDmg += int(critical)
-		player.RoundBuffs = append(player.RoundBuffs, combat.RoundBuff{Cycle: 1, Rounds: 1, Effect: combat.EffectElementChain, Percent: chain, Chance: alwaysWorks})
-		return
-	}
-}
-
-func (s *Service) keepElements(battle *combat.Battle) {
+func (s *Service) keepChains(battle *combat.Battle) {
 	for _, fighter := range battle.Participants {
-		if fighter == nil || fighter.EntityType != combat.ParticipantTypeCharacter {
+		if fighter == nil || fighter.EntityType != combat.ParticipantTypeCharacter || fighter.Chain.Kind == skill.ChainNone {
 			continue
 		}
-		if fighter.AwaitedElement == 0 {
-			s.awaitedElements.Delete(fighter.EntityID)
-			continue
-		}
-		s.awaitedElements.Store(fighter.EntityID, fighter.AwaitedElement)
+		s.chainRecords.Store(fighter.EntityID, fighter.Chain)
 	}
 }
 
-func (s *Service) awaitedElement(charID int64) int {
-	element, _ := s.awaitedElements.Load(charID)
-	kept, _ := element.(int)
+func (s *Service) chainRecord(charID int64) combat.ChainRecord {
+	record, _ := s.chainRecords.Load(charID)
+	kept, _ := record.(combat.ChainRecord)
 	return kept
+}
+
+func (s *Service) ForgetChain(charID int64) {
+	s.chainRecords.Delete(charID)
 }

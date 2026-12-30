@@ -54,7 +54,6 @@ const (
 	EffectFreshStart
 	EffectCheapSpirit
 	EffectSharePain
-	EffectElementChain
 	EffectSelfRecover
 )
 

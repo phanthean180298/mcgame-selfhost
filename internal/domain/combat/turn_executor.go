@@ -138,6 +138,7 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 	actor.payFor(info.Rule)
 	actor.CurrentSP -= spirit
 	actor.spiritSpent = spirit > 0
+	paid := paidCast{mana: actor.CurrentMP, life: actor.CurrentHP}
 
 	if sk.Cooldown > 0 {
 		tp.startSkillCooldown(actor.ID, cmd.SkillID, sk.Cooldown)
@@ -192,7 +193,7 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 
 	actions = append(actions, tp.finishSkill(actor, info, actions)...)
 	tellElement(actions, sk)
-	actions = append(actions, tp.lightElement(actor, sk)...)
+	actions = append(actions, tp.lightElement(actor, sk, paid)...)
 
 	if shouldTurnBackAfterStationarySkill(sk, needsMovement) {
 		actions = append(actions, buildTurnBackAction(tp.battle.CurrentRound, actor))

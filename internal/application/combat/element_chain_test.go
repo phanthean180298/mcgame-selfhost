@@ -1,21 +1,14 @@
-// The text of buff 838 and the skills that take part in the element chain.
+// Which skills take part in the element chain, what the Marksman has more in critical blows, and how long the record is kept.
 package combat
 
 import (
 	"testing"
 
+	"mcgame-server/internal/domain/character"
 	"mcgame-server/internal/domain/combat"
 	"mcgame-server/internal/domain/skill"
 	"mcgame-server/internal/gamedata/models"
 )
-
-func TestChainPassiveIsReadFromItsText(t *testing.T) {
-	text := "Điểm HP giảm 10%, tấn công pháp thuật \ntăng 10%, sát thương do bạo kích \ntăng từ 1 lần đến 1,5 lần, \nsát thương do chuỗi nguyên tố tăng \ntừ 0,8 đến 1,2 lần."
-	chain, critical := readChainPassive(tidyText(text))
-	if int(chain+0.5) != 40 || int(critical+0.5) != 25 {
-		t.Errorf("chain %v, critical %v, want 40 and 25", chain, critical)
-	}
-}
 
 func TestOnlyMarksmanSkillsChain(t *testing.T) {
 	if got := chainKindOf(&models.SkillTemplate{Name: "Băng Trùy!", ReqClass: "|4@|"}); got != skill.ChainSmallGroup {
@@ -26,19 +19,33 @@ func TestOnlyMarksmanSkillsChain(t *testing.T) {
 	}
 }
 
-func TestAwaitedElementGoesIntoTheNextBattle(t *testing.T) {
+func TestOnlyTheMarksmanHasTheLargerCriticalBlow(t *testing.T) {
+	for class := 1; class <= 6; class++ {
+		fighter := combat.NewParticipant("7", "hero", combat.SidePlayer, false)
+		copyCharStatsToParticipant(fighter, &character.Character{ClassID: class})
+		want := 0.0
+		if class == 4 {
+			want = 0.5
+		}
+		if fighter.CriticalMore != want {
+			t.Errorf("class %d has %v more, want %v", class, fighter.CriticalMore, want)
+		}
+	}
+}
+
+func TestTheChainRecordGoesIntoTheNextBattleUntilForgotten(t *testing.T) {
 	service := &Service{}
+	record := combat.ChainRecord{HP: 1003, Kind: skill.ChainSingle}
 	fighter := combat.NewParticipant("7", "hero", combat.SidePlayer, false)
-	fighter.EntityType, fighter.EntityID, fighter.AwaitedElement = combat.ParticipantTypeCharacter, 7, 6
+	fighter.EntityType, fighter.EntityID, fighter.Chain = combat.ParticipantTypeCharacter, 7, record
 	battle := combat.NewBattle(combat.BattleTypePVE, 20)
 	battle.AddParticipant(fighter)
-	service.keepElements(battle)
-	if got := service.awaitedElement(7); got != 6 {
-		t.Errorf("awaits %d, want 6", got)
+	service.keepChains(battle)
+	if got := service.chainRecord(7); got != record {
+		t.Errorf("record %v, want %v", got, record)
 	}
-	fighter.AwaitedElement = 0
-	service.keepElements(battle)
-	if got := service.awaitedElement(7); got != 0 {
-		t.Errorf("awaits %d after the chain broke, want 0", got)
+	service.ForgetChain(7)
+	if got := service.chainRecord(7); got != (combat.ChainRecord{}) {
+		t.Errorf("record %v after leaving, want none", got)
 	}
 }

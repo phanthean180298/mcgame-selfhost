@@ -83,8 +83,8 @@ Có nguồn và đã theo (`magic_blow.go`):
 - Né tránh chỉ tránh đòn vật lý. Trước 25/12/2026 ma pháp cũng bị né.
 - Liên kích chỉ theo đòn vật lý. Chiêu ma pháp chỉ liên kích khi chữ của nó ghi vậy (60711, 71051).
 - Khác hướng dẫn theo lời Phan (25/12): phản kích trả cả đòn ma pháp, và đòn phản cũng liên kích được. Hướng dẫn chỉ ghi phản kích khi bị đánh vật lý.
-- Bạo kích: gấp 2 lần đòn thường, nhân với (1 + thuộc tính sát thương bạo kích). Nguồn: hướng dẫn 2009; chữ của bùa 838 (sát thương do bạo kích tăng từ 1 lần đến 1,5 lần) cũng khớp. Trước 25/12/2026 là 1,5 lần. Đổi lại ở một số: `CriticalBlow` trong `damage.go`.
-- Chữ của bùa 838 còn ghi sát thương do chuỗi nguyên tố từ 0,8 đến 1,2 lần: xem mục 4 của `missing-original-numbers.md`.
+- Bạo kích: 2 + b lần đòn thường, Xạ Thủ 2,5 + b, b là Sát thương bạo (thư mục tham khảo của Phan, duyệt 30/12/2026; trước đó nhân 2 x (1 + b)). Đổi lại ở `CriticalBlow` và `MarksmanCriticalMore` trong `damage.go`.
+- Chuỗi nguyên tố của Xạ Thủ: xem mục 4 của `missing-original-numbers.md`.
 
 Tự đặt, không có nguồn:
 

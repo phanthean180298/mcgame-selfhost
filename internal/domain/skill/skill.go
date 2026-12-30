@@ -60,7 +60,6 @@ type SkillTemplate struct {
 	Description   string
 	Element       int
 	Chain         ChainKind
-	DarkLights    int
 }
 
 type CharacterSkill struct {
