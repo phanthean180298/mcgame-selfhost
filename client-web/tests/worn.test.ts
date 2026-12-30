@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { areWingsBehind, decorationLook, decorationsOf, gearChange, gearOf, glowOf, wingSpot, type WornData } from "../src/game/worn.ts";
 
 const spots = (x: number) => ({ "1": Array.from({ length: 8 }, (_, dir) => [x, dir] as const) });
-const data: WornData = { decorations: { 5: ["11", "12", "21", "22", "31", ""] }, heights: {}, skies: [], calm: [], figures: [], wings: { stand: spots(1), run: spots(10), rideStand: spots(100), rideRun: spots(1000) } };
+const data: WornData = { decorations: { 5: ["11", "12", "21", "22", "31", ""] }, heights: {}, skies: [], calm: [], wild: [], figures: [], wings: { stand: spots(1), run: spots(10), rideStand: spots(100), rideRun: spots(1000) } };
 test("only what somebody really wears is read", () => {
   expect(gearOf({ wp: "2070270000001", wingResCode: 0, flyerResCode: 2070380000001 })).toEqual({ weapon: "2070270000001", flyer: "2070380000001" });
 });

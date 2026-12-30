@@ -16,7 +16,7 @@ const { Auto } = await import("../src/auto.ts");
 /** A small world: walking takes no time, and every walk in the field meets a monster. */
 function world(over: Readonly<Record<string, unknown>> = {}) {
   const calls: string[] = [];
-  const scene = { mapId: HOME, stand: () => { calls.push("stand"); }, overview: { me: [0, 0], width: 1000, height: 1000 }, travel: ({ map, at }: { map: number; at?: readonly [number, number] }) => {
+  const scene = { mapId: HOME, flying: false, fightsAloft: (_map: number): boolean => false, changeFlight: (): void => { calls.push("fly"); }, stand: () => { calls.push("stand"); }, overview: { me: [0, 0], width: 1000, height: 1000 }, travel: ({ map, at }: { map: number; at?: readonly [number, number] }) => {
     if (map !== scene.mapId) scene.mapId = map;
     else if (at) { scene.overview = { ...scene.overview, me: [...at] }; if (map === FIELD) meet(); }
     return Promise.resolve();
@@ -44,7 +44,7 @@ function world(over: Readonly<Record<string, unknown>> = {}) {
     setTimeout(() => { fight.fighting = false; const id = [...session.quests.keys()][0]!; const done = (session.quests.get(id)?.steps[0]?.done ?? 0) + 1; keep(id, done >= 2 ? QuestState.done : QuestState.taken, done); }, 2000);
   };
   const auto = new Auto(session as never, scene as never, fight as never, () => undefined);
-  return { auto, calls, fight, session, keep };
+  return { auto, calls, fight, session, keep, scene };
 }
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
@@ -212,4 +212,20 @@ test("a player who chose automatic fighting keeps it after the stop", async () =
   auto.start(settings);
   auto.stop();
   expect(fight.auto).toBe(true);
+});
+test("monsters of the air are hunted in flight", async () => {
+  const { auto, calls, scene } = world();
+  scene.fightsAloft = (map) => map === FIELD;
+  scene.changeFlight = () => { calls.push("fly"); scene.flying = !scene.flying; };
+  auto.start(settings);
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(calls.filter((call) => call !== "stand")).toEqual(["take", "fly", "fight", "fight", "finish"]);
+});
+test("somebody who cannot fly leaves the quest out", async () => {
+  const { auto, calls, scene } = world();
+  scene.fightsAloft = (map) => map === FIELD;
+  auto.start(settings);
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(calls).not.toContain("fight");
+  expect(auto.log.some((line) => line.includes("chỉ gặp khi bay"))).toBe(true);
 });

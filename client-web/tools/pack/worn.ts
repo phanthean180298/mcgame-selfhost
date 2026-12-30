@@ -14,6 +14,8 @@ const TABLES = { stand: "WING_CLASS_OFFSET", run: "WING_RUN_OFFSET", rideStand: 
 const MAIN_MOVIE = "frontend/s/sv/6a41a5ba5c0006ab4e0c1321a2b05027";
 const CLOUDS: Readonly<Record<string, string>> = { cloud1: "ResManager_CLOUD1", cloud3: "ResManager_CLOUD3", cloudPet: "ResManager_VIEW_BATTLE_CLOUD" };
 const DIRECTIONS = 8;
+/** The kind of fight with monsters of the air. */
+const AIR = "2";
 /** What a figure can do in the original: stand, run, fight, fall and ride. */
 export const WORN_ACTIONS: readonly number[] = Array.from({ length: 20 }, (_, action) => action);
 
@@ -35,11 +37,12 @@ export function packWornData(save: Save): void {
   const program = readFileSync(join(ROOT, VIEW), "utf8");
   const maps = rowsOf("TBL_MAP");
   const idsWhere = (name: "flyable" | "airSafe"): readonly number[] => maps.filter((row) => row[name] === "1").map(({ id }) => Number(id));
+  const wild = [...new Set(rowsOf("TBL_MAP_CREATURE").filter(({ battleMode, bossFlag }) => battleMode === AIR && bossFlag === "0").map(({ mid }) => Number(mid)))];
   const wings = Object.fromEntries(Object.entries(TABLES).map(([name, table]) => [name, placesOf(program, table)])) as unknown as WornData["wings"];
   const figures = rowsOf("TBL_CLASS").flatMap((row) => [row.resCodeMale, row.resCodeFemale, row.resCodeMale2, row.resCodeFemale2]).filter((code): code is string => Boolean(code));
   const heights = JSON.parse(/MOUNT_DRESS_HEIGHT:\* = (\{[^}]*\})/.exec(program)![1]!) as WornData["heights"];
   const decorations = Object.fromEntries(rowsOf("TBL_DECO_SHOW").map((row) => [row.id!, SHOWN.map((name) => (Number(row[name]) > 0 ? row[name]! : ""))]));
-  save("data/worn.json", JSON.stringify({ decorations, heights, skies: idsWhere("flyable"), calm: idsWhere("airSafe"), figures, wings } satisfies WornData));
+  save("data/worn.json", JSON.stringify({ decorations, heights, skies: idsWhere("flyable"), calm: idsWhere("airSafe"), wild, figures, wings } satisfies WornData));
   const main = new Library(readMainMovie(join(ROOT, MAIN_MOVIE)));
   for (const [name, end] of Object.entries(CLOUDS)) {
     const id = [...main.names].find(([symbol]) => symbol.endsWith(end))?.[1];

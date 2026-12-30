@@ -79,7 +79,7 @@ export class Scene implements MapEvents {
   /** People in the air, over everything on the ground and between the clouds. */
   private readonly high = new Container({ sortableChildren: true });
   private readonly sky = new Sky();
-  private skies: { readonly open: ReadonlySet<number>; readonly calm: ReadonlySet<number> } = { open: new Set(), calm: new Set() };
+  private skies: { readonly open: ReadonlySet<number>; readonly calm: ReadonlySet<number>; readonly wild: ReadonlySet<number> } = { open: new Set(), calm: new Set(), wild: new Set() };
   /** On the way to a spot where one can land. */
   private isLanding = false;
   onFlight: (up: boolean) => void = () => undefined;
@@ -128,7 +128,7 @@ export class Scene implements MapEvents {
     host.append(this.app.canvas);
     this.world.addChild(this.floor, this.back, this.crowd, this.front);
     this.app.stage.addChild(this.world, this.sky.below, this.high, this.sky.above);
-    wornData().then(({ skies, calm }) => { this.skies = { open: new Set(skies), calm: new Set(calm) }; }).catch((error: unknown) => console.warn("The skies could not be read.", error));
+    wornData().then(({ skies, calm, wild }) => { this.skies = { open: new Set(skies), calm: new Set(calm), wild: new Set(wild) }; }).catch((error: unknown) => console.warn("The skies could not be read.", error));
     this.app.canvas.addEventListener("pointerdown", (event) => this.tap(event));
     this.app.canvas.addEventListener("pointermove", (event) => { if (event.pointerType === "mouse") this.look(event); });
     this.app.canvas.addEventListener("pointerleave", () => this.lookAway());
@@ -324,6 +324,8 @@ export class Scene implements MapEvents {
     this.onFlight(up);
   }
   get flying(): boolean { return this.me?.aloft ?? false; }
+  /** Whether the monsters of a map are met in the air, and not on foot. */
+  fightsAloft(map: number): boolean { return this.skies.wild.has(map); }
   /** Asks to take off, or looks for a free spot and lands there. */
   changeFlight(): void {
     const { me, ground, session, map } = this;

@@ -413,12 +413,20 @@ export class Auto {
     const key = `${job.quest} ${this.progress(job.quest)}`;
     if (this.huntedSince?.key !== key) this.huntedSince = { key, at: Date.now() };
     if (Date.now() - this.huntedSince.at > LONGEST_HUNT) { this.huntedSince = undefined; this.skipped.add(job.quest); this.say(`Săn quá lâu, bỏ qua: ${name}`); return; }
+    if (!(await this.reachHeight(this.scene.fightsAloft(job.map), turn))) { this.skipped.add(job.quest); this.say(`Bỏ qua ${name}: quái ở đây chỉ gặp khi bay, cần cấp 50 và trang bị phi hành.`); return; }
     this.say(job.act === "catch" ? `Đang tìm pet để bắt: ${name}` : `Đang săn quái: ${name}`);
     const { me, width, height } = this.scene.overview!;
     const [angle, far] = [Math.random() * 2 * Math.PI, STEP + Math.random() * SPREAD];
     const inside = (value: number, size: number): number => Math.round(Math.min(size - 20, Math.max(20, value)));
     await this.scene.travel({ map: job.map, at: [inside(me[0] + Math.cos(angle) * far, width), inside(me[1] + Math.sin(angle) * far, height)] });
     await this.settle(turn);
+  }
+  /** Monsters of the air are met only in flight, those of the ground only on foot. */
+  private async reachHeight(aloft: boolean, turn: number): Promise<boolean> {
+    if (this.scene.flying === aloft) return true;
+    this.scene.changeFlight();
+    for (const end = Date.now() + SLOW; this.scene.flying !== aloft && Date.now() < end;) await this.look(turn);
+    return this.scene.flying === aloft;
   }
   /** A loop is over once its last round was handed in. */
   private closeLoop(data: AutoData, loop: number | undefined): void {

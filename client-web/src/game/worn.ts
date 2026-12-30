@@ -8,6 +8,8 @@ export interface WornData {
   /** Maps one can fly over, and those where nobody attacks in the air. */
   readonly skies: readonly number[];
   readonly calm: readonly number[];
+  /** Maps whose monsters live in the air: only somebody who flies meets them. */
+  readonly wild: readonly number[];
   /** Only the figures of the classes hold a weapon: costumes have hands of their own. */
   readonly figures: readonly string[];
   /** The six pictures of each decoration, two for each look. */
