@@ -50,6 +50,8 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("petEquipOn", h.PetEquipOn)
 	dispatcher.Register("petEquipOff", h.PetEquipOff)
 	dispatcher.Register("petOpenSlot", h.PetOpenSlot)
+	dispatcher.Register("petPlaces", h.PetPlaces)
+	dispatcher.Register("openPetPlaces", h.OpenPetPlaces)
 	dispatcher.Register("getPetGuardData", h.GetPetGuardData)
 	dispatcher.Register("putDownPet", h.PutDownPet)
 	dispatcher.Register("movePetToPetGuardSid", h.MovePetToPetGuardSid)

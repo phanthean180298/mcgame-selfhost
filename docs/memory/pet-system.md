@@ -55,7 +55,14 @@ Because of that, server DTOs must emit `state` at the root level and also keep `
 - `BagPanel` only blocks the call when `gold` would be needed but `gold` is still locked
 - The required callbacks are `onMinusMoney(playerId, moneyType, cost, currentNum)` and `onUPP({petMaxNum: newSlotCount})`
 - `CallBack.onUPP` already refreshes both the pet manager panel and the bag pet tab when `petMaxNum` changes
-- The supported UI cap is `180` pet slots because `GamePredef.MAX_PET_PER_PAGE = 18` and the bag exposes 10 pet pages
+- The cap is `domainpet.MaxPets` (720 since the bag of client-web has more pages). The original UI shows 180, because `GamePredef.MAX_PET_PER_PAGE = 18` and the bag exposes 10 pet pages
+
+### Many places at once (client-web, 2026-12-30)
+
+- A press on a closed place in the bag opens every place up to that one, as Phan asked. Calls of our own: `petPlaces` answers `{open, most, books, price}`, `openPetPlaces(from, to, books, cost, "goldBind" | "gold")` opens them.
+- One book 326 for a place. Books in the bag go first (bound ones before others, not those in the bank), each missing one costs the gold in the row of item 326 (20, the price of the original), from one purse.
+- The server refuses when `from`, `books` or `cost` is no longer true, so the same request sent twice pays once. Books, wallet and places change under one lock in `cache/pet_places.go`, and the save after the call stores them in one transaction.
+- The bag draws its places again when `petMaxNum` or `bagSlotNum` changes.
 
 ## Pet Follow Scene Contract
 

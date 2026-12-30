@@ -30,6 +30,7 @@ const SILVER_PACK = 3;
 /** The calls of the original that look at a lock first, and when. */
 const RULES: Readonly<Record<string, Rule>> = {
   autoTaskCompleteByGold: goldWhen(([, isQuestion]) => isQuestion !== true),
+  openPetPlaces: goldWhen(([, , , cost, purse]) => Number(cost) > 0 && purse === "gold"),
   openHoleMonsterHeart: always("gold"),
   upgradeMonsterHeartItem: goldWhen((args) => args[4] === true),
   buySendCombine: always("gold"),

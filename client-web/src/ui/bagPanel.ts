@@ -17,6 +17,7 @@ import { choose, type BagChoice } from "./forFight.ts";
 import { slot, tabs } from "./frame.ts";
 import { hint } from "./hover.ts";
 import { GiftPick } from "./giftPick.ts";
+import { openPetPlaces } from "./petPlaces.ts";
 import { petTip } from "./tips.ts";
 import { QUALITIES, see, type Seen } from "./itemView.ts";
 import { petLink } from "./nameInChat.ts";
@@ -55,6 +56,8 @@ const [PET_TABS, PET_PLACES] = [20, 18];
 /** What hangs on the mouse. */
 const HANDS: Readonly<Partial<Record<Tool, string>>> = { use: useHand, drop: dropHand, split: splitHand, lock: lockHand };
 
+const roomOf = ({ self }: Session): string => `${String(self.bagSlotNum)} ${String(self.petMaxNum)}`;
+
 export class BagPanel {
   private box: HTMLElement | undefined;
   private pages: readonly Page[] = [];
@@ -63,6 +66,8 @@ export class BagPanel {
   private readonly tools = make("div", "bag-tools");
   private readonly petHeads = make("div", "tabs pet-heads");
   private readonly petPlaces = make("div", "slots pet-places");
+  private bagHeads: readonly Element[] = [];
+  private room = "";
   private page = 0;
   private petPage = 0;
   private tool: { readonly name: Tool; readonly pet?: number } | undefined;
@@ -73,6 +78,8 @@ export class BagPanel {
   private turn = 0;
   private readonly deeds: BagDeeds;
   private readonly drawMoney = (): void => this.money.replaceChildren(...MONEY.map((key, index) => at(this.purse(key), ...MONEY_PLACES[index]!, 120, 20)));
+  /** The numbers of the player come often; the places are drawn again only when more of them are open. */
+  private readonly drawSelf = (): void => { this.drawMoney(); if (this.room !== roomOf(this.session)) this.openRoom(); };
   private readonly draw = (): void => { void this.drawPage().catch((error: unknown) => this.tell(wordsOf(error))); };
 
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
@@ -92,7 +99,7 @@ export class BagPanel {
     const heads = tabs(this.pages.map(({ name }, index) => ({ name, body: this.grids[index]!, shown: () => { this.page = index; if (this.box) this.draw(); } })));
     this.takeDrops(heads);
     const row = heads.firstElementChild as HTMLElement;
-    [...row.children].forEach((head, index) => { head.classList.toggle("shut", !this.pages[index]!.open); });
+    this.bagHeads = [...row.children];
     row.classList.add("bag-heads");
     this.box = originalWindow("Túi đồ", SIZE, () => this.close(), at(row, 15, 40, 248), at(make("div", "well", ...this.grids), 15, 80, 248, 200),
       at(this.petHeads, 15, 283, 248), at(make("div", "well", at(this.petPlaces, 11, 3)), 15, 323, 248, 120), at(this.tools, 0, 447), at(this.money, 0, 485));
@@ -100,11 +107,18 @@ export class BagPanel {
     this.box.classList.toggle("in-fight", this.choice !== undefined);
     this.session.thingsChanged.add(this.draw);
     this.session.petsChanged.add(this.draw);
-    this.session.selfChanged.add(this.drawMoney);
+    this.session.selfChanged.add(this.drawSelf);
     this.drawMoney();
     this.drawTools();
-    this.draw();
+    this.openRoom();
     showWindow(this.ui, this.box, partner);
+  }
+  /** Shows which pages of the bag and which pet places are open. */
+  private openRoom(): void {
+    this.room = roomOf(this.session);
+    this.pages = pagesOf(this.session.self);
+    this.bagHeads.forEach((head, index) => { head.classList.toggle("shut", !this.pages[index]!.open); });
+    this.draw();
   }
   /** The bag buttons beside the faces and in the pet window open it with the hand of the tool "use" on the mouse, for the character or for that pet. */
   showToUse(pet?: number, partner?: HTMLElement): void {
@@ -116,7 +130,7 @@ export class BagPanel {
     letGo();
     this.session.thingsChanged.delete(this.draw);
     this.session.petsChanged.delete(this.draw);
-    this.session.selfChanged.delete(this.drawMoney);
+    this.session.selfChanged.delete(this.drawSelf);
     dropWindow(this.box);
     this.box = undefined;
     const { choice } = this;
@@ -250,7 +264,8 @@ export class BagPanel {
     const first = this.petPage * PET_PLACES;
     this.petPlaces.replaceChildren(...Array.from({ length: PET_PLACES }, (_, index) => {
       const pet = all[first + index];
-      if (!pet) return slot(first + index < open ? undefined : "locked");
+      if (!pet && first + index < open) return slot(undefined);
+      if (!pet) return slot("locked", this.choice ? undefined : () => void openPetPlaces(this.session, this.ui, this.tell, first + index + 1).catch((error: unknown) => this.tell(wordsOf(error))));
       const picture = portraitOf(String(looksOf(pet).iconCode ?? "")) ?? "";
       const place = slot({ name: nameOf(pet), picture, quality: QUALITIES[shownRank(pet)]!, count: 1, link: petLink(pet) }, () => {
         if (this.choice) return this.choice.of === "pets" ? choose(this.choice, pet, this.tell) : this.tell("Hãy chọn một vật phẩm ở phần trên.");

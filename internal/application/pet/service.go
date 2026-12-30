@@ -29,6 +29,7 @@ type Service struct {
 	logger               *zap.Logger
 	ownerPassives        OwnerPassiveProvider
 	foodBuffs            domainpet.FoodBuffRepository
+	placeOpener          PlaceOpener
 }
 
 const (
