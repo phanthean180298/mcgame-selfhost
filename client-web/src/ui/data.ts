@@ -40,6 +40,7 @@ import type { Page } from "../game/imprint.ts";
 import type { MountData } from "../game/mount.ts";
 import type { AwakenData } from "../game/awaken.ts";
 import type { FeatherData } from "../game/petFeather.ts";
+import type { BookData } from "../game/petBook.ts";
 import type { EvolutionData } from "../game/petEvolution.ts";
 import type { SoulData } from "../game/petSoul.ts";
 import type { GuardData } from "../game/petGuard.ts";
@@ -150,6 +151,7 @@ export const guardData = async (): Promise<GuardData> => (await read("petGuard")
 export const soulData = async (): Promise<SoulData> => (await read("petSouls")) as SoulData;
 /** How many pictures the film of each gem has. */
 export const soulFilms = async (): Promise<Readonly<Record<string, number>>> => (await read("soulFilms")) as Readonly<Record<string, number>>;
+export const petBookData = async (): Promise<BookData> => (await read("petBook")) as BookData;
 export const evolutionData = async (): Promise<EvolutionData> => (await read("petEvolution")) as EvolutionData;
 export const featherData = async (): Promise<FeatherData> => (await read("petFeathers")) as FeatherData;
 export const awakenData = async (): Promise<AwakenData> => (await read("awaken")) as AwakenData;

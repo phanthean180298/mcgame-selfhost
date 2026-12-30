@@ -1,6 +1,7 @@
 /** Which window an event button opens, by the event number of the original. A new event window needs one line here. */
 import type { Session } from "../game/session.ts";
 import { AttendancePanel } from "./attendancePanel.ts";
+import { PetBookPanel } from "./petBookPanel.ts";
 import { EvolutionPanel } from "./evolutionPanel.ts";
 import { MedalPanel } from "./medalPanel.ts";
 import { TalentPanel } from "./talentPanel.ts";
@@ -45,6 +46,7 @@ export const VIP = -3;
 export function eventWindows(session: Session, ui: HTMLElement, tell: (words: string) => void, others: Readonly<Record<number, () => void>>, meeting: () => Meeting): (id: number, name: string) => void {
   const attendance = new AttendancePanel(session, ui, tell);
   const evolution = new EvolutionPanel(session, ui, tell);
+  const petBook = new PetBookPanel(session, ui, tell, (pet) => evolution.show(pet));
   const bosses = new BossPanel(session, ui, tell);
   const imprints = new ImprintPanel(session, ui, tell);
   const triple = new TriplePanel(session, ui, tell);
@@ -82,7 +84,7 @@ export function eventWindows(session: Session, ui: HTMLElement, tell: (words: st
   const inside = new MazePanel(maze, session, ui, tell);
   new MazeRun(maze, session, ui, tell);
   const windows: Readonly<Record<number, () => void>> = {
-    29: () => evolution.show(0),
+    29: () => petBook.toggle(),
     19: () => vipShop.toggle(),
     24: () => prayers.toggle(),
     55: () => triple.toggle(),

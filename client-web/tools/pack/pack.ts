@@ -3,6 +3,7 @@
  * `pnpm pictures` does everything that is missing; `pnpm pictures map 3` does one map with all that stands on it; add --again to redo files.
  * `pnpm pictures source <codes>` writes the original pictures of animations out, and `pnpm pictures sheet <codes>` packs only those animations again.
  * `pnpm pictures mounts` packs the mounts, their riders and their numbers.
+ * `pnpm pictures petBook` packs the pets of Sách Tiến Hóa.
  * `pnpm pictures talks` packs only what people say and the quests.
  * `pnpm pictures mapTips` packs what is told about the maps of the world.
  * `pnpm pictures gathering` packs what the maps yield and the gloves.
@@ -27,6 +28,7 @@ import { packGuides } from "./guides.ts";
 import { packPlays } from "./plays.ts";
 import { packVip } from "./vipTable.ts";
 import { lighter, packLighter } from "./lighter.ts";
+import { packPetBook } from "./petBook.ts";
 import { packPetData } from "./petData.ts";
 import { packSoulPictures } from "./souls.ts";
 import { packMountData } from "./mountData.ts";
@@ -427,6 +429,7 @@ export async function pack(args: readonly string[]): Promise<void> {
     return;
   }
   if (args[0] === "pets") return packPetData(save, share);
+  if (args[0] === "petBook") return packPetBook(save, share);
   if (args[0] === "stars") return packStars(save, share);
   if (args[0] === "events") return packEventTables(save, share);
   if (args[0] === "lighter") return packLighter(OUT, args[1]);
@@ -457,6 +460,7 @@ export async function pack(args: readonly string[]): Promise<void> {
   packPlays(save, share);
   packVip(save);
   packPetData(save, share);
+  packPetBook(save, share);
   packStars(save, share);
   packMountData(save, share);
   if (args[0] === "words") {

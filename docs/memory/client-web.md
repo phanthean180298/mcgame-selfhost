@@ -381,7 +381,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 | 61 | C.hồn | `WarSpritePanel` | có | thread hoàn thiện game | xong |
 | 57 | Hắc diệu | `HeiYaoShiPanel` | có gói heiyaoshi, chưa đối chiếu từng lệnh | thread hoàn thiện game | xong |
 | 18 | Xủ quẻ | `PetSoulProductPanel` | có | thread thần thú | xong |
-| 29 | Tiến hóa | `PetEvolutionPanel` | có | thread client | xong trang Tiến Hóa; sổ pet (`PetHandbook`) để mở mục chưa làm |
+| 29 | Tiến hóa | `PetHandbook` | có | thread client | xong 30/12: nút mở Sách Tiến Hóa như bản gốc, trang Tiến Hóa mở từ trong sách và từ cửa sổ Pet |
 | 35 | T.phú pet | `PetTalentPanel` | có | thread hover | xong: `talentPanel.ts`, `talentBag.ts`; hình và bảng số từ `node tools/pack/power.mjs` |
 | 58 | Hồn pet | `PRSPanel` | có | thread thần thú | xong (`src/ui/trueSoulPanel.ts`); đã thử thu thập miễn phí, thăng cấp cây, kích hoạt, hóa thân, đổi 3 mảnh; chưa thử thu thập bằng vàng và hóa thần đặc biệt; tỉ lệ thu thập do máy chủ tự đặt |
 | 71 | Linh thạch | `PetStonePanel` | có | thread thần thú | xong |
@@ -449,6 +449,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 
 ## Tiến Hóa pet
 - `src/game/petEvolution.ts` (luật), `src/ui/evolutionPanel.ts` (540x445 theo trang đầu của `PetEvolutionPanel.as`; điện thoại dọc 330x580), dữ liệu `petEvolution.json` từ `packEvolutions` trong `tools/pack/petData.ts` (`pnpm pictures pets`).
+- Sách Tiến Hóa (30/12/2026): `src/game/petBook.ts` (luật, thưởng cả hệ giống `pet_growth.go`), `src/ui/petBookPanel.ts` (756x510, đúng chỗ của `PetHandbook.as`), dữ liệu `petBook.json` từ `tools/pack/petBook.ts` (`pnpm pictures petBook`). Lệnh `activePet {num, pid}` và `activePetGold {num, pid, moneyType}`; bị từ chối thì chỉ có `onMidNote`, nên gọi bằng `askUnless`. Nút vàng chỉ hiện khi có VIP, không qua khóa vàng, như bản gốc. Chữ "Tổng Quan" ở trang pet là của bản gốc (không hiện tên pet). Bỏ hoạt cảnh mở cuộn giấy (`juanzhou`). Mới thử với máy chủ giả.
 - Chỉ hiện pet lớp 10 có mục trong sổ pet đã kích hoạt (`self.activePetObject[mục].actived`) và chưa tiến hóa. Máy chủ đòi thêm nhân vật cấp 120 và pet đã khóa.
 - Trang Vũ Hóa (`featherPage.ts`) và Khế Ước (`contractPage.ts`) của cùng bảng, từ 29/12/2026: luật ở `game/petFeather.ts`, bảng số và hình do `tools/pack/growth.ts` lấy từ bản gốc (`pnpm pictures pets`). Bảng "Giác ngộ nhân vật" (`awakenPanel.ts`, `game/awaken.ts`) mở bằng nút "Giác ngộ" ở trang Tinh Cung.
 
