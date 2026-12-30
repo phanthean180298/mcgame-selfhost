@@ -15,7 +15,10 @@ const ROUNDS: Readonly<Record<string, number>> = { 2: 11, 3: 12, 4: 13, 5: 14, 6
 /** The table of the original misses a letter. */
 const MISSPELT = ["Thàh", "Thành"] as const;
 const [DAILY, DUNGEON] = [19, 20];
-const PRICES: Readonly<Record<string, string>> = { 1: "Ngân phiếu", 2: "Bạc", 3: "Kim phiếu", 4: "Vàng", 10: "Chiến tích", 11: "Điểm Năng Lượng" };
+const PRICES: Readonly<Record<string, string>> = { 1: "Ngân phiếu", 2: "Bạc", 3: "Kim phiếu", 4: "Vàng", 10: "Chiến tích", 11: "Điểm Năng Lượng", 13: "Điểm Năng Nổ" };
+/** One material and points of the activity book for Kim Phiếu, at the merchant guild. The server holds the factor of what it pays. */
+const [EXCHANGE_PAYS, EXCHANGE_PRICE] = ["3", "13"];
+const EXCHANGE_RULE = "internal/application/quest/material_exchange.go";
 
 function persons(): ReadonlyMap<string, Person> {
   const maps = new Map(rowsOf("TBL_MAP").map(({ id, name }) => [id!, (name ?? "").trim()]));
@@ -40,6 +43,15 @@ export function questFacts(): (row: Row) => QuestFacts {
       ...(row.type === LOOP ? { loop: Number(row.subType?.split("-")[1]) } : {}), ...(from ? { from } : {}), ...(to ? { to } : {}),
       ...(price && Number(row.rn) > 0 ? { price: [price, Number(row.rn)] as const } : {}), ...(row.at === ONE_OF ? { choose: true as const } : {}), ...(row.at === BY_CLASS ? { byClass: true as const } : {}), ...(surprise.length > 3 ? { surprise } : {}),
     };
+  };
+}
+/** An exchange pays what the server pays, and its story names the same sum. */
+export function exchanged(): (row: Row) => Row {
+  const times = Number(/materialExchangeTimes = (\d+)/.exec(readFileSync(join(ROOT, EXCHANGE_RULE), "utf8"))![1]);
+  return (row) => {
+    if (row.type !== ACTIVITY || row.moneyType !== EXCHANGE_PAYS || row.rt !== EXCHANGE_PRICE) return row;
+    const sum = String(Number(row.moneyNum) * times);
+    return { ...row, moneyNum: sum, startText: (row.startText ?? "").replace(`đổi lấy ${row.moneyNum} kim phiếu`, `đổi lấy ${sum} kim phiếu`) };
   };
 }
 /** The quests the original looks through for its list "Có thể nhận": first steps, the main story, the side stories and growing up. */

@@ -106,3 +106,12 @@ See `quest-battle-rules.md`.
 - 134 nhiệm vụ có `at` = 2: bản gốc cho chọn đúng một món, kinh nghiệm và tiền vẫn nhận (`QuestPanel.as`, `finishQuest`). Client gửi `s` là id dòng trong `data_tbl_quest_award`.
 - Máy chủ: `internal/application/quest/reward_choice.go`. Chưa chọn thì trả "Vui lòng chọn 1 phần thưởng!" và nhiệm vụ vẫn mở.
 - `rewardChoiceOpen` bật từ 2026-12-25: client-web gửi `s` ở cửa sổ nhiệm vụ (`questOffer.ts`); tự động và khi không chọn thì `questGift.ts` lấy món đầu tiên hợp nghề và cấp.
+
+## Đổi nguyên liệu lấy Kim Phiếu (2026-12-30)
+
+- 20 nhiệm vụ của bản gốc (loại 6, `money_type` 3, `rt` 13) ở bốn Thương Hội Trưởng: 411 Đông Huyền (2769 đến 2773), 463 Tiên Lạp (2774 đến 2778), 425 Tinh Linh (3155 đến 3159), 457 Bàng Bối (3160 đến 3164). Quyến Cố (931) không có nhiệm vụ nào trong dữ liệu.
+- Phan yêu cầu Kim Phiếu gấp 10. Bảng giữ số gốc (6, 8, 30, 40); hệ số chỉ nằm ở `materialExchangeTimes` trong `internal/application/quest/material_exchange.go`. client-web đọc hệ số từ chính file đó khi đóng gói (`tools/pack/quests.ts`), nên đổi hệ số phải build cả máy chủ lẫn client-web. Lời NPC đổi số theo.
+- `rt` 13 và `rn` là Điểm Năng Nổ phải trả (6 hoặc 30). Trước ngày này máy chủ không trừ. Nay trừ bằng `player.spend_character_daily_act_points`, trước khi lấy nguyên liệu, và trả lại nếu lấy nguyên liệu lỗi.
+- **Còn mở:** giá `rt` của các nhiệm vụ khác (bạc, vàng, chiến tích) máy chủ vẫn chưa trừ. `lm` = -1 của 20 nhiệm vụ: chưa rõ bản gốc có giới hạn lần mỗi ngày không, máy chủ đang cho mỗi nhiệm vụ một lần mỗi ngày.
+- Giá nguyên liệu ở Shop Nguyên Liệu (trả được bằng Kim Phiếu): thường 45, hiếm 89 cho `q` 11; 5 viên `q` 11 chắc chắn ghép ra 1 viên `q` 16.
+- Kiểm tra: `material_exchange_test.go`, `client-web/tests/materialExchange.test.ts`.

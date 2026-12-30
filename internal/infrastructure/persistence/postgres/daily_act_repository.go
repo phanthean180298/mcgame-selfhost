@@ -123,6 +123,15 @@ func (r *DailyActRepository) RevertAward(ctx context.Context, characterID int64,
 	return ok, nil
 }
 
+func (r *DailyActRepository) SpendPoints(ctx context.Context, characterID int64, day time.Time, points int) (bool, error) {
+	const sql = `select player.spend_character_daily_act_points($1, $2, $3)`
+	var paid bool
+	if err := r.db.pool.QueryRow(ctx, sql, characterID, day, points).Scan(&paid); err != nil {
+		return false, pkgerrors.Wrap(err, "spend_character_daily_act_points")
+	}
+	return paid, nil
+}
+
 type DailyActAwardRepository struct {
 	db *Database
 }

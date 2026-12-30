@@ -32,7 +32,7 @@ import { packMountData } from "./mountData.ts";
 import { decorationCodes, packWornData, wornCodes, WORN_ACTIONS } from "./worn.ts";
 import { ON_FOOT, readNewer } from "./newer.ts";
 import { packTips } from "./tips.ts";
-import { incomes, loopRows, openQuests, questFacts } from "./quests.ts";
+import { exchanged, incomes, loopRows, openQuests, questFacts } from "./quests.ts";
 import { fileOf, original, pathOf, ROOT, rowsOf, type Row } from "./names.ts";
 import { packAuto } from "./auto.ts";
 import { packRedrawn } from "./redrawn.ts";
@@ -287,7 +287,7 @@ function packTalks(): readonly string[] {
   const [needs, gifts] = [things(rowsOf("TBL_QUEST_REQUIRE")), things(rowsOf("TBL_QUEST_AWARD"))];
   const files = new Map<number, Record<string, unknown>>();
   const facts = questFacts();
-  for (const row of rowsOf("TBL_QUEST")) {
+  for (const row of rowsOf("TBL_QUEST").map(exchanged())) {
     const file = Math.floor(Number(row.id) / 100);
     files.set(file, { ...files.get(file), [row.id!]: [row.name, plain(row.info), plain(row.startText), plain(row.completeText), Number(row.awardExp), Number(row.moneyNum), needs.get(row.id!) ?? [], gifts.get(row.id!) ?? [], facts(row)] });
   }

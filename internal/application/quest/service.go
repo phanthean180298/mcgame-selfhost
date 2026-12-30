@@ -50,6 +50,7 @@ type Service struct {
 	autoCatches       sync.Map
 	dailyCounts       quest.DailyCounts
 	diary             Diary
+	activityPoints    ActivityPoints
 	guildMembership   GuildMembership
 	loopBossSummonsMu sync.Mutex
 	loopBossSummons   map[int64]*LoopBossSummon
@@ -235,10 +236,10 @@ func (s *Service) EnrichQuestDTO(ctx context.Context, qp *quest.QuestProgress) m
 	data["info"] = questTpl.Info
 	data["type"] = int(questTpl.Type)
 	data["subType"] = questTpl.SubType
-	data["startText"] = questTpl.StartText
+	data["startText"] = startTextOf(questTpl)
 	data["completeText"] = questTpl.CompleteText
 	data["awardExp"] = questTpl.AwardExpRe
-	data["moneyNum"] = questTpl.MoneyNum
+	data["moneyNum"] = moneyOf(questTpl)
 	data["moneyType"] = questTpl.MoneyType
 	data["finishNpc"] = questTpl.FinishNPC
 	data["startNpc"] = questTpl.StartNPC
@@ -615,9 +616,14 @@ func (s *Service) CompleteQuestChoosing(ctx context.Context, charID int64, quest
 	if err := s.ensureRewardRoom(ctx, qp, awards); err != nil {
 		return nil, nil, err
 	}
+	returnPoints, err := s.spendExchangePoints(ctx, charID, questID)
+	if err != nil {
+		return nil, nil, err
+	}
 
 	consumedItems, deletedPetIDs, err := s.consumeCollectObjectiveItems(ctx, qp)
 	if err != nil {
+		returnPoints()
 		return nil, nil, pkgerrors.ErrInvalidInput
 	}
 
@@ -1289,7 +1295,7 @@ func (s *Service) applyRewardsWith(ctx context.Context, charID int64, questID in
 	// Apply money reward: use totalMoney (calculated for class/callboard quests) or template MoneyNum
 	moneyAmount := totalMoney
 	if moneyAmount == 0 && questTpl != nil && questTpl.MoneyNum > 0 {
-		moneyAmount = int64(questTpl.MoneyNum)
+		moneyAmount = int64(moneyOf(questTpl))
 	}
 	if moneyAmount > 0 && questTpl != nil {
 		mType := int(questTpl.MoneyType)
