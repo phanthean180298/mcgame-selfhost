@@ -28,7 +28,7 @@ async function fetchPlayerDetail(playerId: string): Promise<PlayerDetailData> {
 
     if (!response.ok || !response.data) {
         throw new Error(
-            response.statusMessage || "Failed to load player detail"
+            response.statusMessage || "Không tải được người chơi"
         )
     }
 

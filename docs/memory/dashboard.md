@@ -17,6 +17,8 @@
 - `test/endpoints.test.ts` fails when an address in `endpoints.ts` has no `route.ts`, when a game server address is not in `adminhttp/server.go`, or when a menu entry has no page.
 - Removed because they only showed a success message: the pages events, server and actions, the sample notifications and the dead search box in the header. Announcing to the whole server never worked (`/api/admin/chat` has no handler in Go); prompt 7 of `docs/plans/2026-12-25_02_ADMIN_DASHBOARD_PROMPTS.md` builds it.
 - `/dashboard/gm-log` reads `player.gm_action_log` (operator role, read only): filter by actor, action, character and day, 50 rows at a time.
+- Texts are Vietnamese. New ones too, also the messages in `api-messages.ts`.
+- Gifts, codes, bags and transfers: [reward-tables.md](reward-tables.md).
 - Tests need Node 22.18 or newer; the types are checked by the image build.
 
 ## Admin Send Item (Rewritten)

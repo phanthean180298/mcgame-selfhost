@@ -3,6 +3,9 @@ import { DASHBOARD_API_ENDPOINTS } from "@/lib/api/endpoints"
 
 import { fetchAPI } from "./api"
 
+/** Whose uses the limit counts: all characters of an account together, or each on its own. */
+export type GiftCodeLimit = "account" | "character"
+
 export type GiftCodeGenerateSpec = {
     prefix?: string
     count: number
@@ -25,6 +28,7 @@ export type GiftCodeCampaignCreatePayload = {
     endsAt?: string
     maxTotalUses?: number
     maxUsesPerPlayer?: number
+    limitBy?: GiftCodeLimit
     codeMaxUses?: number
     codes?: string[]
     generate?: GiftCodeGenerateSpec
@@ -58,6 +62,7 @@ export type GiftCodeCampaignView = {
     endsAt: string
     maxTotalUses: number
     maxUsesPerPlayer: number
+    limitBy: GiftCodeLimit
     redeemedCount: number
     createdBy: string
     createdAt: string

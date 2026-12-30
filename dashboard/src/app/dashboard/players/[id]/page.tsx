@@ -1,6 +1,6 @@
 "use client"
 
-import { use } from "react"
+import { use, useRef } from "react"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
@@ -34,6 +34,7 @@ export default function PlayerManagePage({
 }) {
     const { id } = use(params)
     const playerId = Number(id)
+    const tabsTop = useRef<HTMLDivElement>(null)
 
     const { data, isLoading, error } = usePlayerDetail(id)
     const char = data?.character ?? {}
@@ -43,11 +44,11 @@ export default function PlayerManagePage({
     if (!Number.isFinite(playerId) || playerId <= 0) {
         return (
             <div className="space-y-4">
-                <p className="text-destructive">Invalid player ID</p>
+                <p className="text-destructive">Mã người chơi không hợp lệ</p>
                 <Link href="/dashboard/players">
                     <Button variant="outline" size="sm">
                         <ArrowLeft className="mr-2 h-4 w-4" />
-                        Back to Players
+                        Về danh sách người chơi
                     </Button>
                 </Link>
             </div>
@@ -65,19 +66,22 @@ export default function PlayerManagePage({
             {isLoading ? (
                 <Card>
                     <CardContent className="py-12 text-center text-muted-foreground">
-                        Loading player data...
+                        Đang tải người chơi…
                     </CardContent>
                 </Card>
             ) : error ? (
                 <Card>
                     <CardContent className="py-12 text-center text-destructive">
-                        Failed to load player: {error.message}
+                        Không tải được người chơi: {error.message}
                     </CardContent>
                 </Card>
             ) : (
                 <Tabs
                     defaultValue="overview"
                     orientation="vertical"
+                    onValueChange={() =>
+                        tabsTop.current?.scrollIntoView({ block: "start" })
+                    }
                     className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_1fr]"
                 >
                     <div className="lg:hidden">
@@ -87,7 +91,7 @@ export default function PlayerManagePage({
                         <PlayerNav />
                     </div>
 
-                    <div className="min-w-0">
+                    <div ref={tabsTop} className="min-w-0 scroll-mt-6">
                         <TabsContent value="overview" className="mt-0">
                             <OverviewTab
                                 char={char}

@@ -10,7 +10,7 @@ const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
     title: "GM Dashboard - Game Server Admin",
-    description: "Admin dashboard for game server management",
+    description: "Trang quản trị máy chủ game",
 }
 
 export default function RootLayout({

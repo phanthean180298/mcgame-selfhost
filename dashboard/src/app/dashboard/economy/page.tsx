@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/table"
 import { DASHBOARD_API_ENDPOINTS } from "@/lib/api/endpoints"
 import { vietnamDay } from "@/lib/report-day"
+import { CURRENCY_NAMES } from "@/lib/snapshot"
 import { fetchAPI } from "@/services/api"
 
 type EconomyReport = {
@@ -48,17 +49,19 @@ function TotalsTable({ rows }: { rows: EconomyReport["totals"] }) {
         <Table>
             <TableHeader>
                 <TableRow>
-                    <TableHead>Currency</TableHead>
-                    <TableHead>Cause</TableHead>
-                    <TableHead className="text-right">Created</TableHead>
-                    <TableHead className="text-right">Spent</TableHead>
-                    <TableHead className="text-right">Players</TableHead>
+                    <TableHead>Loại tiền</TableHead>
+                    <TableHead>Nguồn</TableHead>
+                    <TableHead className="text-right">Sinh ra</TableHead>
+                    <TableHead className="text-right">Tiêu đi</TableHead>
+                    <TableHead className="text-right">Người chơi</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
                 {rows.map(row => (
                     <TableRow key={`${row.currency}|${row.reason}`}>
-                        <TableCell>{row.currency}</TableCell>
+                        <TableCell>
+                            {CURRENCY_NAMES[row.currency] ?? row.currency}
+                        </TableCell>
                         <TableCell>{row.reason}</TableCell>
                         <TableCell className="text-right tabular-nums">
                             {format(row.created)}
@@ -81,11 +84,11 @@ function GainsTable({ rows }: { rows: EconomyReport["gains"] }) {
         <Table>
             <TableHeader>
                 <TableRow>
-                    <TableHead>Player</TableHead>
-                    <TableHead>Currency</TableHead>
-                    <TableHead className="text-right">Gained</TableHead>
-                    <TableHead className="text-right">Median player</TableHead>
-                    <TableHead>Check</TableHead>
+                    <TableHead>Người chơi</TableHead>
+                    <TableHead>Loại tiền</TableHead>
+                    <TableHead className="text-right">Nhận được</TableHead>
+                    <TableHead className="text-right">Người chơi ở giữa</TableHead>
+                    <TableHead>Kiểm tra</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
@@ -99,7 +102,9 @@ function GainsTable({ rows }: { rows: EconomyReport["gains"] }) {
                                 {row.character_name ?? row.character_id}
                             </Link>
                         </TableCell>
-                        <TableCell>{row.currency}</TableCell>
+                        <TableCell>
+                            {CURRENCY_NAMES[row.currency] ?? row.currency}
+                        </TableCell>
                         <TableCell className="text-right tabular-nums">
                             {format(row.gained)}
                         </TableCell>
@@ -108,7 +113,7 @@ function GainsTable({ rows }: { rows: EconomyReport["gains"] }) {
                         </TableCell>
                         <TableCell className="text-destructive">
                             {row.gained > row.typical_gain * UNUSUAL_FACTOR
-                                ? "Unusual"
+                                ? "Bất thường"
                                 : ""}
                         </TableCell>
                     </TableRow>
@@ -129,16 +134,16 @@ function ReportBody({ report }: { report: EconomyReport }) {
                     {mismatches[0].currency}).
                 </p>
             ) : (
-                <p role="status">Every balance matches the ledger.</p>
+                <p role="status">Mọi số dư đều khớp sổ.</p>
             )}
             <Card>
                 <CardHeader>
-                    <CardTitle>Created and spent by cause</CardTitle>
+                    <CardTitle>Sinh ra và tiêu đi theo nguồn</CardTitle>
                 </CardHeader>
                 <CardContent>
                     {totals.length === 0 ? (
                         <p className="text-muted-foreground">
-                            No currency moved on this day.
+                            Ngày này không có tiền ra vào.
                         </p>
                     ) : (
                         <TotalsTable rows={totals} />
@@ -148,7 +153,7 @@ function ReportBody({ report }: { report: EconomyReport }) {
             {gains.length > 0 ? (
                 <Card>
                     <CardHeader>
-                        <CardTitle>Largest gains</CardTitle>
+                        <CardTitle>Nhận nhiều nhất</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <GainsTable rows={gains} />
@@ -171,7 +176,7 @@ export default function EconomyPage() {
     return (
         <div className="space-y-6">
             <div className="space-y-1">
-                <Label htmlFor="report-day">Day (Vietnam time)</Label>
+                <Label htmlFor="report-day">Ngày (giờ Việt Nam)</Label>
                 <Input
                     id="report-day"
                     type="date"
@@ -181,7 +186,7 @@ export default function EconomyPage() {
                     onChange={event => setDay(event.target.value)}
                 />
             </div>
-            {isLoading ? <p role="status">Loading report…</p> : null}
+            {isLoading ? <p role="status">Đang tải báo cáo…</p> : null}
             {error ? (
                 <p role="alert" className="text-destructive">
                     {error.message}

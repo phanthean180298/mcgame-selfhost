@@ -15,18 +15,18 @@ import {
 } from "../_components/character-field-form"
 
 const FIELDS: CharacterField[] = [
-    { key: "maxHp", label: "Max HP", dtoKey: "hpMax" },
-    { key: "maxMp", label: "Max MP", dtoKey: "mpMax" },
-    { key: "maxSp", label: "Max SP", dtoKey: "spMax" },
-    { key: "attack", label: "Attack", dtoKey: "baseAttack" },
-    { key: "defense", label: "Defense", dtoKey: "baseDefense" },
-    { key: "magicAttack", label: "Magic Attack", dtoKey: "baseMagicAttack" },
-    { key: "magicDefense", label: "Magic Defense", dtoKey: "baseMagicDefense" },
-    { key: "hit", label: "Hit", dtoKey: "propHit" },
-    { key: "dodge", label: "Dodge", dtoKey: "propDodge" },
-    { key: "critical", label: "Critical", dtoKey: "propCritical" },
-    { key: "criticalDmg", label: "Critical Dmg", dtoKey: "baseCriticalDmg" },
-    { key: "speed", label: "Speed", dtoKey: "propSpeed" },
+    { key: "maxHp", label: "HP tối đa", dtoKey: "hpMax" },
+    { key: "maxMp", label: "MP tối đa", dtoKey: "mpMax" },
+    { key: "maxSp", label: "SP tối đa", dtoKey: "spMax" },
+    { key: "attack", label: "Công vật lý", dtoKey: "baseAttack" },
+    { key: "defense", label: "Thủ vật lý", dtoKey: "baseDefense" },
+    { key: "magicAttack", label: "Công ma pháp", dtoKey: "baseMagicAttack" },
+    { key: "magicDefense", label: "Thủ ma pháp", dtoKey: "baseMagicDefense" },
+    { key: "hit", label: "Chính xác", dtoKey: "propHit" },
+    { key: "dodge", label: "Né tránh", dtoKey: "propDodge" },
+    { key: "critical", label: "Bạo kích", dtoKey: "propCritical" },
+    { key: "criticalDmg", label: "Sát thương bạo kích", dtoKey: "baseCriticalDmg" },
+    { key: "speed", label: "Tốc độ", dtoKey: "propSpeed" },
 ]
 
 export function CombatStatsTab({
@@ -49,10 +49,10 @@ export function CombatStatsTab({
         <div className="space-y-6">
             <Card>
                 <CardHeader className="pb-3">
-                    <CardTitle className="text-base">Current Combat Stats</CardTitle>
+                    <CardTitle className="text-base">Chỉ số chiến đấu hiện tại</CardTitle>
                     <CardDescription>
-                        Derived on the server from attributes, aptitude, equipment, buffs,
-                        and other runtime modifiers.
+                        Máy chủ tính từ thuộc tính, tư chất, trang bị, buff và
+                        các nguồn khác.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -76,23 +76,23 @@ export function CombatStatsTab({
 
             <Card>
                 <CardHeader className="pb-3">
-                    <CardTitle className="text-base">Refresh Derived Stats</CardTitle>
+                    <CardTitle className="text-base">Tính lại chỉ số</CardTitle>
                     <CardDescription>
-                        Derived combat stats are no longer edited directly. Refresh this
-                        player to recalculate the cached server-side values.
+                        Chỉ số chiến đấu không sửa thẳng được. Bấm nút để máy
+                        chủ tính lại.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <p className="rounded-lg border border-amber-200/60 bg-amber-50/50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-200">
-                        Use attribute, progression, equipment, buff, or item actions to
-                        change the source inputs. This action only forces a recalculation.
+                        Muốn đổi chỉ số thì đổi thuộc tính, cấp, trang bị, buff
+                        hoặc vật phẩm. Nút này chỉ tính lại.
                     </p>
                     <Button
                         size="sm"
                         onClick={handleRefresh}
                         disabled={mutate.isPending}
                     >
-                        Refresh Stats
+                        Tính lại
                     </Button>
                 </CardContent>
             </Card>

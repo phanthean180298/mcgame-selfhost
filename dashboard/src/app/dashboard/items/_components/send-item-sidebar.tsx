@@ -33,7 +33,7 @@ type SendItemSidebarProps = {
 
 function formatTemplateExpiry(value: number): string {
     if (value <= 0) {
-        return "Permanent"
+        return "Vĩnh viễn"
     }
 
     const raw = String(value)
@@ -60,7 +60,7 @@ export function SendItemSidebar({
     return (
         <>
             <DialogHeader className="gap-2 text-left">
-                <DialogTitle>Send item to player</DialogTitle>
+                <DialogTitle>Gửi vật phẩm cho người chơi</DialogTitle>
                 <DialogDescription>{`Item #${item.itemId} - ${item.name}`}</DialogDescription>
             </DialogHeader>
 
@@ -76,7 +76,7 @@ export function SendItemSidebar({
                     />
                 ) : (
                     <div className="flex size-20 items-center justify-center rounded-lg border bg-muted text-xs text-muted-foreground">
-                        No icon
+                        Chưa có hình
                     </div>
                 )}
 
@@ -102,7 +102,7 @@ export function SendItemSidebar({
                         </Tooltip>
                         <p className="mt-1 text-sm text-muted-foreground">
                             {item.description ||
-                                "No description available for this item."}
+                                "Món này không có mô tả."}
                         </p>
                     </div>
                 </div>
@@ -110,41 +110,41 @@ export function SendItemSidebar({
 
             <div className="grid gap-3 rounded-xl border bg-background p-4 text-sm">
                 <div className="flex items-center justify-between gap-4">
-                    <span className="text-muted-foreground">Type</span>
+                    <span className="text-muted-foreground">Loại</span>
                     <span className="font-medium">{itemTypeLabel}</span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
-                    <span className="text-muted-foreground">Source table</span>
+                    <span className="text-muted-foreground">Bảng gốc</span>
                     <span className="font-medium">{`${getTemplateTableLabel(item.templateTableId, item.templateTableName)} (TBL ${item.templateTableId})`}</span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
-                    <span className="text-muted-foreground">Max stack</span>
+                    <span className="text-muted-foreground">Xếp chồng tối đa</span>
                     <span className="font-medium">{item.maxStack}</span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
-                    <span className="text-muted-foreground">Template</span>
-                    <span className="font-medium">{`Type ${item.templateType} | ${getKindLabel(item.kind)}`}</span>
+                    <span className="text-muted-foreground">Mẫu</span>
+                    <span className="font-medium">{`Loại ${item.templateType} | ${getKindLabel(item.kind)}`}</span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
-                    <span className="text-muted-foreground">Use type</span>
+                    <span className="text-muted-foreground">Cách dùng</span>
                     <span className="font-medium">
                         {getUseTypeLabel(item.useType)}
                     </span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
-                    <span className="text-muted-foreground">Binding</span>
+                    <span className="text-muted-foreground">Khóa</span>
                     <span className="font-medium">
                         {getBindTypeLabel(item.bindType)}
                     </span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
-                    <span className="text-muted-foreground">Trade</span>
+                    <span className="text-muted-foreground">Giao dịch</span>
                     <span className="font-medium">
                         {getTradableLabel(item.tradable)}
                     </span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
-                    <span className="text-muted-foreground">Item level</span>
+                    <span className="text-muted-foreground">Cấp vật phẩm</span>
                     <span className="font-medium">
                         {item.templateLevel || "-"}
                     </span>
@@ -153,7 +153,7 @@ export function SendItemSidebar({
                     <>
                         <div className="flex items-center justify-between gap-4">
                             <span className="text-muted-foreground">
-                                Socket template
+                                Mẫu lỗ khảm
                             </span>
                             <span className="font-medium">
                                 {item.meta.socketCount}
@@ -161,7 +161,7 @@ export function SendItemSidebar({
                         </div>
                         <div className="flex items-center justify-between gap-4">
                             <span className="text-muted-foreground">
-                                Bind prop template
+                                Mẫu thuộc tính khóa
                             </span>
                             <span className="font-medium">
                                 {item.meta.bindPropNum}
@@ -169,7 +169,7 @@ export function SendItemSidebar({
                         </div>
                         <div className="flex items-center justify-between gap-4">
                             <span className="text-muted-foreground">
-                                Endure template
+                                Mẫu độ bền
                             </span>
                             <span className="font-medium">
                                 {item.meta.endureMax || "-"}
@@ -177,7 +177,7 @@ export function SendItemSidebar({
                         </div>
                         <div className="flex items-center justify-between gap-4">
                             <span className="text-muted-foreground">
-                                Set ID
+                                Mã bộ
                             </span>
                             <span className="font-medium">
                                 {item.meta.setId || "-"}
@@ -185,7 +185,7 @@ export function SendItemSidebar({
                         </div>
                         <div className="flex items-center justify-between gap-4">
                             <span className="text-muted-foreground">
-                                Equip position
+                                Vị trí mặc
                             </span>
                             <span className="font-medium">
                                 {item.meta.equipPosition || "-"}
@@ -193,7 +193,7 @@ export function SendItemSidebar({
                         </div>
                         <div className="flex items-center justify-between gap-4">
                             <span className="text-muted-foreground">
-                                Expiry from template
+                                Hạn theo mẫu
                             </span>
                             <span className="font-medium">
                                 {formatTemplateExpiry(item.meta.expireMinutes)}
@@ -209,15 +209,13 @@ export function SendItemSidebar({
 
                     <div className="flex flex-col gap-4">
                         <div className="rounded-xl border border-dashed bg-background p-4 text-sm text-muted-foreground">
-                            New item sends go through the gameserver admin API.
-                            If the character is online and in a map, the server
-                            pushes `onAddCharactorSlot` immediately. If offline,
-                            the item is saved to DB and received on next login.
+                            Nhân vật đang chơi thì thấy đồ ngay. Nhân vật không
+                            online thì đồ được lưu và có ở lần đăng nhập sau.
                         </div>
 
                         <div className="flex flex-col gap-2">
                             <p className="text-sm font-medium">
-                                Template attributes
+                                Thuộc tính theo mẫu
                             </p>
                             {item.meta.stats.length > 0 ? (
                                 <div className="flex flex-col gap-2 text-sm">
@@ -231,7 +229,7 @@ export function SendItemSidebar({
                                             </span>
                                             <span className="font-medium">
                                                 {stat.value.toLocaleString(
-                                                    "en-US"
+                                                    "vi-VN"
                                                 )}
                                             </span>
                                         </div>
@@ -239,7 +237,7 @@ export function SendItemSidebar({
                                 </div>
                             ) : (
                                 <div className="rounded-lg border border-dashed bg-background px-3 py-4 text-sm text-muted-foreground">
-                                    This template has no preset property lines.
+                                    Mẫu này không có dòng thuộc tính sẵn.
                                 </div>
                             )}
                         </div>
@@ -247,9 +245,8 @@ export function SendItemSidebar({
                 </>
             ) : (
                 <div className="rounded-xl border border-dashed bg-background p-4 text-sm text-muted-foreground">
-                    This item will be sent using the item template, prioritizing
-                    stacking into existing slots if the same item and
-                    bind/durability state match.
+                    Món này được gửi theo mẫu, dồn vào ô có sẵn nếu cùng loại,
+                    cùng trạng thái khóa và độ bền.
                 </div>
             )}
         </>

@@ -8,6 +8,8 @@
 - Rewards: `silver`, `gold`, `item`. The other types the page used to offer were never paid, so they were removed.
 - The dashboard writes the campaign with the signed-in user's own database rights: RLS `is_admin()` needs the operator or owner role and the second login step. Item names are read with the server-side client, because signed-in users cannot read schema `data`.
 
+- Since 30 Dec 2026 a campaign counts uses per account or per character: [reward-tables.md](reward-tables.md).
+
 ## Ranking
 
 - RPC `rankGet`: boards `exp`, `money`, `pop`, `achPoint`, 50 rows, kept in memory and refreshed every 10 minutes. GM and banned accounts are left out.

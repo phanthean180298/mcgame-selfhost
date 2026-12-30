@@ -5,6 +5,11 @@ import { Button } from "@/components/ui/button"
 
 import type { BossLootListResult, BossLootRow } from "@/services/boss-loot.service"
 
+import {
+    BOSS_LOOT_KIND_LABELS,
+    BOSS_LOOT_TIER_LABELS,
+} from "../_lib/shared"
+
 type Props = {
     result: BossLootListResult | null
     loading: boolean
@@ -57,13 +62,13 @@ export function BossLootTable({
     return (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border bg-card">
             <div className="grid grid-cols-[90px_1fr_120px_110px_90px_120px_90px] gap-3 border-b px-4 py-2 text-xs font-semibold uppercase text-muted-foreground">
-                <span>NID</span>
+                <span>Mã NPC</span>
                 <span>Tên</span>
                 <span>Loại</span>
-                <span>Tier</span>
+                <span>Bậc</span>
                 <span>Cấp độ</span>
-                <span>Map / Daily</span>
-                <span>Drops</span>
+                <span>Bản đồ hoặc hằng ngày</span>
+                <span>Dòng rơi</span>
             </div>
             <div className="flex-1 overflow-auto">
                 {loading && rows.length === 0 ? (
@@ -86,17 +91,17 @@ export function BossLootTable({
                             <span>{row.name}</span>
                             <span>
                                 <Badge className={kindBadgeClass(row.kind)}>
-                                    {row.kind}
+                                    {BOSS_LOOT_KIND_LABELS[row.kind] ?? row.kind}
                                 </Badge>
                             </span>
                             <span>
                                 <Badge className={tierBadgeClass(row.tier)}>
-                                    {row.tier}
+                                    {BOSS_LOOT_TIER_LABELS[row.tier] ?? row.tier}
                                 </Badge>
                             </span>
                             <span>{row.level || "-"}</span>
                             <span className="text-xs text-muted-foreground">
-                                map {row.mapId}
+                                bản đồ {row.mapId}
                                 {row.dailyBossId !== null
                                     ? ` · daily ${row.dailyBossId}`
                                     : ""}

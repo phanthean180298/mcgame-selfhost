@@ -17,10 +17,10 @@ import { usePlayerAction } from "@/hooks/use-player-detail"
 export type AccountBan = { banned: boolean; reason?: string; until?: string }
 
 const BAN_LENGTHS = [
-    { hours: 24, label: "1 day" },
-    { hours: 24 * 7, label: "7 days" },
-    { hours: 24 * 30, label: "30 days" },
-    { hours: 0, label: "Permanent" },
+    { hours: 24, label: "1 ngày" },
+    { hours: 24 * 7, label: "7 ngày" },
+    { hours: 24 * 30, label: "30 ngày" },
+    { hours: 0, label: "Vĩnh viễn" },
 ]
 
 /** Bans or unbans the whole account, not only this character. */
@@ -38,17 +38,17 @@ export function BanCard({
     return (
         <Card>
             <CardHeader className="pb-3">
-                <CardTitle className="text-base">Account access</CardTitle>
+                <CardTitle className="text-base">Quyền vào game</CardTitle>
             </CardHeader>
             <CardContent>
                 {ban.banned ? (
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <p className="text-destructive">
-                            Banned{" "}
+                            Đang khóa{" "}
                             {ban.until
                                 ? `until ${new Date(ban.until).toLocaleString("vi-VN")}`
                                 : "permanently"}
-                            . Reason: {ban.reason}
+                            . Lý do: {ban.reason}
                         </p>
                         <Button
                             size="sm"
@@ -58,14 +58,14 @@ export function BanCard({
                                 action.mutate({ action: "unban_account" })
                             }
                         >
-                            Lift ban
+                            Mở khóa
                         </Button>
                     </div>
                 ) : (
                     <div className="flex flex-wrap items-end gap-3">
                         <div className="space-y-1">
                             <Label htmlFor="ban-length" className="text-xs">
-                                Ban length
+                                Khóa trong
                             </Label>
                             <Select value={hours} onValueChange={setHours}>
                                 <SelectTrigger id="ban-length" className="w-40">
@@ -94,7 +94,7 @@ export function BanCard({
                                 })
                             }
                         >
-                            Ban account
+                            Khóa tài khoản
                         </Button>
                     </div>
                 )}

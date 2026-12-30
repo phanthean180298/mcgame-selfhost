@@ -491,7 +491,7 @@ export function LootEditorWorkspace({ cid }: { cid: number }) {
                                     className="flex items-center gap-3 rounded-lg border bg-background p-3 text-left transition-colors hover:bg-accent/50"
                                 >
                                     <div className="flex h-12 w-12 items-center justify-center rounded-md border text-xs font-medium">
-                                        EXP
+                                        Kinh nghiệm
                                     </div>
                                     <div className="min-w-0 flex-1">
                                         <div className="font-medium">Kinh nghiệm</div>
@@ -550,7 +550,7 @@ export function LootEditorWorkspace({ cid }: { cid: number }) {
                                             />
                                         ) : (
                                             <div className="flex h-12 w-12 items-center justify-center rounded-md border text-[11px] text-muted-foreground">
-                                                No icon
+                                                Chưa có hình
                                             </div>
                                         )}
 
@@ -559,7 +559,7 @@ export function LootEditorWorkspace({ cid }: { cid: number }) {
                                                 {opt.name}
                                             </div>
                                             <div className="truncate text-xs text-muted-foreground">
-                                                #{opt.itemId} · type{" "}
+                                                #{opt.itemId} · loại{" "}
                                                 {opt.templateType}
                                             </div>
                                         </div>
@@ -628,12 +628,12 @@ export function LootEditorWorkspace({ cid }: { cid: number }) {
                                                 ) : (
                                                     <div className="flex h-12 w-12 items-center justify-center rounded-md border text-[11px] text-muted-foreground">
                                                         {r.type === 31
-                                                            ? "EXP"
+                                                            ? "Kinh nghiệm"
                                                             : r.type === 30
                                                               ? "$"
                                                               : r.type === 35
                                                                 ? "¤"
-                                                                : "No icon"}
+                                                                : "Chưa có hình"}
                                                     </div>
                                                 )}
 
@@ -643,14 +643,14 @@ export function LootEditorWorkspace({ cid }: { cid: number }) {
                                                     </div>
                                                     <div className="mt-1 flex flex-wrap gap-2 text-xs text-muted-foreground">
                                                         <Badge variant="secondary">
-                                                            type {r.type}
+                                                            loại {r.type}
                                                         </Badge>
                                                         <Badge
                                                             variant="outline"
                                                             className="font-mono"
                                                         >
                                                             {r.type === 31
-                                                                ? "EXP"
+                                                                ? "Kinh nghiệm"
                                                                 : `id ${r.itemId}`}
                                                         </Badge>
                                                         {r.id && r.id > 0 ? (
@@ -658,7 +658,7 @@ export function LootEditorWorkspace({ cid }: { cid: number }) {
                                                                 variant="outline"
                                                                 className="font-mono"
                                                             >
-                                                                Drop #{r.id}
+                                                                Dòng rơi số{r.id}
                                                             </Badge>
                                                         ) : (
                                                             <Badge variant="outline">
@@ -684,7 +684,7 @@ export function LootEditorWorkspace({ cid }: { cid: number }) {
                                         <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                                             <div className="space-y-1">
                                                 <p className="text-xs font-medium text-muted-foreground">
-                                                    Rate (/{LOOT_RATE_MAX})
+                                                    Tỉ lệ (/{LOOT_RATE_MAX})
                                                 </p>
                                                 <Input
                                                     type="number"
@@ -721,7 +721,7 @@ export function LootEditorWorkspace({ cid }: { cid: number }) {
 
                                             <div className="space-y-1">
                                                 <p className="text-xs font-medium text-muted-foreground">
-                                                    Qty min
+                                                    Ít nhất
                                                 </p>
                                                 <Input
                                                     type="number"
@@ -742,7 +742,7 @@ export function LootEditorWorkspace({ cid }: { cid: number }) {
 
                                             <div className="space-y-1">
                                                 <p className="text-xs font-medium text-muted-foreground">
-                                                    Qty max
+                                                    Nhiều nhất
                                                 </p>
                                                 <Input
                                                     type="number"
@@ -790,7 +790,7 @@ export function LootEditorWorkspace({ cid }: { cid: number }) {
                                             ) : (
                                                 <div className="space-y-1">
                                                     <p className="text-xs font-medium text-muted-foreground">
-                                                        Quest gate (qid)
+                                                        Cần nhiệm vụ (mã)
                                                     </p>
                                                     <Input
                                                         type="number"
@@ -813,7 +813,7 @@ export function LootEditorWorkspace({ cid }: { cid: number }) {
                                             <div className="mt-3 grid gap-3 md:grid-cols-2">
                                                 <div className="space-y-1">
                                                     <p className="text-xs font-medium text-muted-foreground">
-                                                        Quest gate (qid)
+                                                        Cần nhiệm vụ (mã)
                                                     </p>
                                                     <Input
                                                         type="number"

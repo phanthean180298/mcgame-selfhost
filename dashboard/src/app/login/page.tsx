@@ -6,7 +6,7 @@ import { APP_ROUTES } from "@/lib/routes"
 import { resolveAdminAccess } from "@/lib/server/admin-session"
 
 const DENIED_MESSAGES: Readonly<Record<string, string>> = {
-    forbidden: "This account is not on the admin list.",
+    forbidden: "Tài khoản này không có trong danh sách quản trị.",
     unavailable: API_MESSAGES.admin.authUnavailable,
 }
 
@@ -31,38 +31,34 @@ export default async function LoginPage({
             <div className="relative z-10 grid w-full max-w-5xl gap-10 lg:grid-cols-[1.1fr_0.9fr]">
                 <section className="space-y-6 self-center">
                     <p className="text-sm font-medium uppercase tracking-[0.35em] text-cyan-300/80">
-                        Game Master Access
+                        Dành cho quản trị game
                     </p>
                     <div className="space-y-4">
                         <h1 className="max-w-2xl text-4xl font-semibold leading-tight text-white md:text-5xl">
-                            Sign in to the admin dashboard for realtime
-                            operations.
+                            Đăng nhập để quản trị máy chủ.
                         </h1>
                         <p className="max-w-xl text-base leading-7 text-slate-300">
-                            After signing in, your session is managed by
-                            Supabase Auth and automatically proxied to the game
-                            server admin APIs, including the realtime player
-                            list and HTTP admin chat.
+                            Đăng nhập xong thì dùng được mọi trang theo quyền
+                            của tài khoản.
                         </p>
                     </div>
 
                     <div className="grid gap-3 text-sm text-slate-300 md:grid-cols-2">
                         <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
                             <p className="font-medium text-white">
-                                Supabase Auth
+                                Tài khoản quản trị
                             </p>
                             <p className="mt-2 leading-6">
-                                Sign in with email and password. Sessions are
-                                securely managed via Supabase SSR.
+                                Đăng nhập bằng email và mật khẩu.
                             </p>
                         </div>
                         <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
                             <p className="font-medium text-white">
-                                Protected dashboard flow
+                                Trang cần đăng nhập
                             </p>
                             <p className="mt-2 leading-6">
-                                `/dashboard` will automatically redirect to this
-                                page if you are not signed in.
+                                Chưa đăng nhập thì mọi trang quản trị đều chuyển
+                                về đây.
                             </p>
                         </div>
                     </div>

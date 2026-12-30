@@ -32,7 +32,7 @@ type Answer = { rows: AccountRow[]; online: string[] | null }
 function StateBadges({ row, isOnline }: { row: AccountRow; isOnline: boolean }) {
     return (
         <span className="flex flex-wrap gap-2">
-            {isOnline ? <Badge>Online</Badge> : null}
+            {isOnline ? <Badge>Đang online</Badge> : null}
             {row.is_banned ? <Badge variant="destructive">Bị khóa</Badge> : null}
             {row.new_alerts > 0 ? (
                 <Badge variant="outline">

@@ -59,7 +59,7 @@ export const PAGE_SIZE_OPTIONS = [20, 30, 60, 100, 200]
 const DEFAULT_QUALITY_OPTIONS = [0, 5, 8, 12, 15, 20]
 
 export const QUALITY_LABELS: Record<number, string> = {
-    0: "Common",
+    0: "Thường",
     5: "C",
     8: "B",
     12: "A",
@@ -127,7 +127,7 @@ export const ITEM_TYPE_LABELS: Record<number, string> = {
     517: "Túi tiện dụng",
     518: "Cường Hóa Cánh",
     519: "MW Prop Reset",
-    520: "Target Item",
+    520: "Vật phẩm đích",
     521: "Bí Kíp Tinh Linh",
     522: "MW Stage Eight",
     523: "Thăng Hoa",
@@ -226,87 +226,87 @@ export const KIND_LABELS: Record<number, string> = {
 }
 
 export const PROP_TYPE_OPTIONS: LabelOption[] = [
-    { value: 1, label: "Max HP" },
-    { value: 2, label: "Max MP" },
-    { value: 3, label: "Energy" },
-    { value: 4, label: "Phys ATK" },
-    { value: 5, label: "Magic ATK" },
-    { value: 6, label: "Phys DEF" },
-    { value: 7, label: "Magic DEF" },
-    { value: 8, label: "Accuracy" },
-    { value: 9, label: "Evasion" },
-    { value: 10, label: "Counter" },
-    { value: 11, label: "Speed" },
-    { value: 12, label: "Combo" },
-    { value: 13, label: "Critical" },
-    { value: 14, label: "Armor Pen" },
-    { value: 20, label: "STR" },
-    { value: 21, label: "AGI" },
-    { value: 22, label: "INT" },
-    { value: 23, label: "STA" },
-    { value: 24, label: "Max HP (%)" },
-    { value: 25, label: "Max MP (%)" },
-    { value: 26, label: "Revival Rate" },
-    { value: 27, label: "Crit Resist" },
-    { value: 28, label: "Debuff Resist" },
-    { value: 29, label: "Pen Resist" },
+    { value: 1, label: "HP tối đa" },
+    { value: 2, label: "MP tối đa" },
+    { value: 3, label: "Thần" },
+    { value: 4, label: "Công vật lý" },
+    { value: 5, label: "Công ma pháp" },
+    { value: 6, label: "Thủ vật lý" },
+    { value: 7, label: "Thủ ma pháp" },
+    { value: 8, label: "Chính xác" },
+    { value: 9, label: "Né tránh" },
+    { value: 10, label: "Phản kích" },
+    { value: 11, label: "Tốc độ" },
+    { value: 12, label: "Liên kích" },
+    { value: 13, label: "Bạo kích" },
+    { value: 14, label: "Bỏ qua thủ" },
+    { value: 20, label: "Lực" },
+    { value: 21, label: "Xảo" },
+    { value: 22, label: "Trí" },
+    { value: 23, label: "Nhẫn" },
+    { value: 24, label: "HP tối đa (%)" },
+    { value: 25, label: "MP tối đa (%)" },
+    { value: 26, label: "Tỉ lệ hồi sinh" },
+    { value: 27, label: "Kháng bạo kích" },
+    { value: 28, label: "Kháng debuff" },
+    { value: 29, label: "Kháng xuyên" },
 ]
 
 export const ACTIVE_PROP_OPTIONS: LabelOption[] = [
-    { value: 1, label: "Phys ATK" },
-    { value: 2, label: "Magic ATK" },
-    { value: 3, label: "Critical" },
-    { value: 4, label: "Armor Pen" },
-    { value: 5, label: "Phys DMG Reduction" },
-    { value: 6, label: "Magic DMG Reduction" },
+    { value: 1, label: "Công vật lý" },
+    { value: 2, label: "Công ma pháp" },
+    { value: 3, label: "Bạo kích" },
+    { value: 4, label: "Bỏ qua thủ" },
+    { value: 5, label: "Miễn vật lý" },
+    { value: 6, label: "Miễn ma pháp" },
     { value: 7, label: "DMG Reduction" },
     { value: 8, label: "HP Boost" },
 ]
 
 export const ELEMENT_OPTIONS: LabelOption[] = [
-    { value: 0, label: "None" },
-    { value: 1, label: "Light" },
-    { value: 2, label: "Dark" },
-    { value: 3, label: "Wind" },
-    { value: 4, label: "Earth" },
-    { value: 5, label: "Water" },
-    { value: 6, label: "Fire" },
+    { value: 0, label: "Không có" },
+    { value: 1, label: "Quang" },
+    { value: 2, label: "Ám" },
+    { value: 3, label: "Phong" },
+    { value: 4, label: "Thổ" },
+    { value: 5, label: "Thủy" },
+    { value: 6, label: "Hỏa" },
 ]
 
 export const QILING_PROP_OPTIONS: LabelOption[] = [
-    { value: 1, label: "Max HP" },
-    { value: 2, label: "Max MP" },
-    { value: 4, label: "Phys ATK" },
-    { value: 5, label: "Magic ATK" },
-    { value: 6, label: "Phys DEF" },
-    { value: 7, label: "Magic DEF" },
-    { value: 8, label: "Accuracy" },
-    { value: 9, label: "Evasion" },
-    { value: 10, label: "Counter" },
-    { value: 11, label: "Speed" },
-    { value: 12, label: "Combo" },
-    { value: 13, label: "Critical" },
-    { value: 14, label: "Armor Pen" },
-    { value: 31, label: "Crit Resist" },
-    { value: 32, label: "Debuff Accuracy" },
-    { value: 34, label: "Immunity" },
-    { value: 58, label: "Debuff Resist" },
-    { value: 59, label: "Final Phys DMG Red" },
-    { value: 60, label: "Final Magic DMG Red" },
-    { value: 61, label: "Pen Resist" },
-    { value: 62, label: "Final Phys DMG Boost" },
-    { value: 63, label: "Final Magic DMG Boost" },
-    { value: 71, label: "Crit Rate" },
-    { value: 72, label: "Crit Break" },
+    { value: 1, label: "HP tối đa" },
+    { value: 2, label: "MP tối đa" },
+    { value: 4, label: "Công vật lý" },
+    { value: 5, label: "Công ma pháp" },
+    { value: 6, label: "Thủ vật lý" },
+    { value: 7, label: "Thủ ma pháp" },
+    { value: 8, label: "Chính xác" },
+    { value: 9, label: "Né tránh" },
+    { value: 10, label: "Phản kích" },
+    { value: 11, label: "Tốc độ" },
+    { value: 12, label: "Liên kích" },
+    { value: 13, label: "Bạo kích" },
+    { value: 14, label: "Bỏ qua thủ" },
+    { value: 31, label: "Kháng bạo kích" },
+    { value: 32, label: "Chính xác của debuff" },
+    { value: 34, label: "Miễn dịch" },
+    { value: 58, label: "Kháng debuff" },
+    { value: 59, label: "Giảm sát thương vật lý cuối" },
+    { value: 60, label: "Giảm sát thương ma pháp cuối" },
+    { value: 61, label: "Kháng xuyên" },
+    { value: 62, label: "Tăng sát thương vật lý cuối" },
+    { value: 63, label: "Tăng sát thương ma pháp cuối" },
+    { value: 71, label: "Tỉ lệ bạo kích" },
+    { value: 72, label: "Phá bạo kích" },
 ]
 
 export const PRE_NAME_TYPE_OPTIONS: LabelOption[] = [
-    { value: 0, label: "None" },
-    { value: 1, label: "Normal" },
-    { value: 2, label: "Enhanced" },
-    { value: 3, label: "Exquisite" },
-    { value: 4, label: "Perfect" },
-    { value: 5, label: "Excellent" },
+    { value: 0, label: "Không có" },
+    { value: 1, label: "Thường" },
+    { value: 2, label: "Cường hóa" },
+    { value: 3, label: "Tinh xảo" },
+    { value: 4, label: "Hoàn mỹ" },
+    { value: 5, label: "Trác việt" },
 ]
 
 const QILING_PROP_SUFFIX: Record<number, 1 | 2 | 3> = {
@@ -336,19 +336,19 @@ const QILING_PROP_SUFFIX: Record<number, 1 | 2 | 3> = {
 }
 
 const QILING_QUALITY_STEPS = [
-    { minRatio: 1, label: "Orange", color: "#FA5B05" },
-    { minRatio: 0.41, label: "Purple", color: "#FF33FF" },
-    { minRatio: 0.24, label: "Blue", color: "#0066FF" },
-    { minRatio: 0.11, label: "Green", color: "#00FF00" },
-    { minRatio: 0, label: "White", color: "#FFFFFF" },
+    { minRatio: 1, label: "Cam", color: "#FA5B05" },
+    { minRatio: 0.41, label: "Tím", color: "#FF33FF" },
+    { minRatio: 0.24, label: "Lam", color: "#0066FF" },
+    { minRatio: 0.11, label: "Lục", color: "#00FF00" },
+    { minRatio: 0, label: "Trắng", color: "#FFFFFF" },
 ] as const
 
 export const PROP_SLOT_LABELS: Record<EditablePropSlot, string> = {
-    main1: "Main line 1",
-    main2: "Main line 2",
-    prop1: "Sub line 1",
-    prop2: "Sub line 2",
-    active: "Soul",
+    main1: "Dòng chính 1",
+    main2: "Dòng chính 2",
+    prop1: "Dòng phụ 1",
+    prop2: "Dòng phụ 2",
+    active: "Hồn",
 }
 
 export function parseCSVIntegers(raw: string): number[] {
@@ -382,7 +382,7 @@ function buildPropLine(
 }
 
 export function getItemTypeLabel(itemType: number): string {
-    return ITEM_TYPE_LABELS[itemType] || `Type ${itemType}`
+    return ITEM_TYPE_LABELS[itemType] || `Loại ${itemType}`
 }
 
 export function getUseTypeLabel(useType: number): string {
@@ -402,7 +402,7 @@ export function getKindLabel(kind: number): string {
 }
 
 export function getTemplateTypeLabel(templateType: number): string {
-    return ITEM_TYPE_LABELS[templateType] || `Type ${templateType}`
+    return ITEM_TYPE_LABELS[templateType] || `Loại ${templateType}`
 }
 
 export function getTemplateTableLabel(
@@ -410,10 +410,10 @@ export function getTemplateTableLabel(
     tableName: string
 ): string {
     if (tableID === 19 || tableName === "equipt_template") {
-        return "Equipt"
+        return "Trang bị"
     }
     if (tableID === 29 || tableName === "item_template") {
-        return "Item"
+        return "Vật phẩm"
     }
     return tableName || `Table ${tableID}`
 }
@@ -591,7 +591,7 @@ export function getQilingTierMeta(
 ): { label: string; color: string } {
     if (!Number.isFinite(value) || !Number.isFinite(max) || max <= 0) {
         return {
-            label: "White",
+            label: "Trắng",
             color: "#FFFFFF",
         }
     }

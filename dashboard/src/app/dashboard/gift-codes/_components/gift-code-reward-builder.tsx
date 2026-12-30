@@ -71,7 +71,7 @@ export function GiftCodeRewardBuilder({
         async (reward: GiftCodeRewardDraft) => {
             const query = reward.itemSearch.trim() || reward.itemId.trim()
             if (!query) {
-                toast.error("Enter item name or ID before searching.")
+                toast.error("Nhập tên hoặc mã vật phẩm trước khi tìm.")
                 return
             }
 
@@ -92,7 +92,7 @@ export function GiftCodeRewardBuilder({
                 }))
             } catch (error) {
                 const message =
-                    error instanceof Error ? error.message : "Item not found"
+                    error instanceof Error ? error.message : "Không tìm thấy vật phẩm"
                 toast.error(message)
             } finally {
                 setLoadingRewardId(current =>
@@ -123,10 +123,9 @@ export function GiftCodeRewardBuilder({
         <Card>
             <CardHeader className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="flex flex-col gap-1.5">
-                    <CardTitle>Rewards</CardTitle>
+                    <CardTitle>Quà</CardTitle>
                     <CardDescription>
-                        Configure each reward using the form. Numeric rewards
-                        require an amount, while items have a separate form.
+                        Bạc và vàng cần số lượng, vật phẩm thì tìm theo tên.
                     </CardDescription>
                 </div>
 
@@ -138,7 +137,7 @@ export function GiftCodeRewardBuilder({
                         disabled={disabled}
                     >
                         <Plus data-icon="inline-start" />
-                        Add numeric reward
+                        Thêm bạc hoặc vàng
                     </Button>
                     <Button
                         type="button"
@@ -147,7 +146,7 @@ export function GiftCodeRewardBuilder({
                         disabled={disabled}
                     >
                         <PackageSearch data-icon="inline-start" />
-                        Add item
+                        Thêm vật phẩm
                     </Button>
                 </div>
             </CardHeader>
@@ -155,8 +154,7 @@ export function GiftCodeRewardBuilder({
             <CardContent className="flex flex-col gap-4">
                 {rewards.length === 0 ? (
                     <div className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
-                        No rewards yet. You can add numeric rewards or items
-                        above.
+                        Chưa có quà nào. Thêm bạc, vàng hoặc vật phẩm ở trên.
                     </div>
                 ) : null}
 
@@ -177,7 +175,7 @@ export function GiftCodeRewardBuilder({
                                     <div className="flex flex-col gap-2">
                                         <div className="flex flex-wrap items-center gap-2">
                                             <Badge variant="secondary">
-                                                Reward {index + 1}
+                                                Quà {index + 1}
                                             </Badge>
                                             <Badge variant="outline">
                                                 {selectedType?.label ||
@@ -187,7 +185,7 @@ export function GiftCodeRewardBuilder({
                                             Object.keys(reward.meta).length >
                                                 0 ? (
                                                 <Badge variant="outline">
-                                                    Has meta
+                                                    Có dữ liệu thêm
                                                 </Badge>
                                             ) : null}
                                         </div>
@@ -208,7 +206,7 @@ export function GiftCodeRewardBuilder({
                                         }
                                     >
                                         <Trash2 data-icon="inline-start" />
-                                        Remove reward
+                                        Bỏ món này
                                     </Button>
                                 </div>
                             </CardHeader>
@@ -216,7 +214,7 @@ export function GiftCodeRewardBuilder({
                             <CardContent className="flex flex-col gap-4">
                                 <div className="grid gap-4 md:grid-cols-2">
                                     <div className="flex flex-col gap-2">
-                                        <Label>Reward type</Label>
+                                        <Label>Loại quà</Label>
                                         <Select
                                             value={reward.type}
                                             onValueChange={value =>
@@ -228,12 +226,12 @@ export function GiftCodeRewardBuilder({
                                             disabled={disabled}
                                         >
                                             <SelectTrigger>
-                                                <SelectValue placeholder="Select reward type" />
+                                                <SelectValue placeholder="Chọn loại quà" />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 <SelectGroup>
                                                     <SelectLabel>
-                                                        Numeric rewards
+                                                        Bạc và vàng
                                                     </SelectLabel>
                                                     {NUMERIC_GIFT_CODE_REWARD_OPTIONS.map(
                                                         option => (
@@ -252,7 +250,7 @@ export function GiftCodeRewardBuilder({
                                                 </SelectGroup>
                                                 <SelectGroup>
                                                     <SelectLabel>
-                                                        Special rewards
+                                                        Vật phẩm
                                                     </SelectLabel>
                                                     {GIFT_CODE_REWARD_OPTIONS.filter(
                                                         option =>
@@ -275,7 +273,7 @@ export function GiftCodeRewardBuilder({
                                         <div className="flex flex-col gap-2">
                                             <Label>
                                                 {numericSelectedType?.amountLabel ||
-                                                    "Amount"}
+                                                    "Số lượng"}
                                             </Label>
                                             <Input
                                                 type="number"
@@ -298,10 +296,11 @@ export function GiftCodeRewardBuilder({
                                         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
                                             <div className="flex flex-col gap-2">
                                                 <Label>
-                                                    Search item by name or ID
+                                                    Tìm vật phẩm theo tên hoặc
+                                                    mã
                                                 </Label>
                                                 <Input
-                                                    placeholder="e.g. 9020 or item name"
+                                                    placeholder="ví dụ 719 hoặc tên vật phẩm"
                                                     value={reward.itemSearch}
                                                     onChange={event =>
                                                         onRewardChange(
@@ -335,14 +334,14 @@ export function GiftCodeRewardBuilder({
                                                     ) : (
                                                         <Search data-icon="inline-start" />
                                                     )}
-                                                    Search item
+                                                    Tìm vật phẩm
                                                 </Button>
                                             </div>
                                         </div>
 
                                         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_160px]">
                                             <div className="flex flex-col gap-2">
-                                                <Label>Item ID</Label>
+                                                <Label>Mã vật phẩm</Label>
                                                 <Input
                                                     type="number"
                                                     min={1}
@@ -361,7 +360,7 @@ export function GiftCodeRewardBuilder({
                                                 />
                                             </div>
                                             <div className="flex flex-col gap-2">
-                                                <Label>Quantity</Label>
+                                                <Label>Số lượng</Label>
                                                 <Input
                                                     type="number"
                                                     min={1}
@@ -405,7 +404,7 @@ export function GiftCodeRewardBuilder({
                                                 <div className="min-w-0 flex-1">
                                                     <div className="flex flex-wrap items-center gap-2">
                                                         <span className="font-medium">
-                                                            Selected item
+                                                            Vật phẩm đã chọn
                                                         </span>
                                                         {reward.itemId ? (
                                                             <Badge variant="outline">
@@ -417,12 +416,12 @@ export function GiftCodeRewardBuilder({
                                                         <TooltipTrigger asChild>
                                                             <p className="mt-1 truncate text-sm text-muted-foreground">
                                                                 {reward.itemName ||
-                                                                    "No item selected."}
+                                                                    "Chưa chọn vật phẩm."}
                                                             </p>
                                                         </TooltipTrigger>
                                                         <TooltipContent>
                                                             {reward.itemName ||
-                                                                "No item selected."}
+                                                                "Chưa chọn vật phẩm."}
                                                         </TooltipContent>
                                                     </Tooltip>
                                                 </div>
@@ -496,7 +495,7 @@ export function GiftCodeRewardBuilder({
                                                             </Tooltip>
                                                             <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
                                                                 {item.description ||
-                                                                    "No description."}
+                                                                    "Không có mô tả."}
                                                             </p>
                                                         </div>
                                                     </button>

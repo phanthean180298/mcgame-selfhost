@@ -33,11 +33,11 @@ export const BOSS_LOOT_KIND_LABELS: Record<BossLootKind, string> = {
     all: "Tất cả",
     ground: "Trên đất",
     flying: "Trên không",
-    daily_only: "Daily-only",
+    daily_only: "Hằng ngày",
 }
 
 export const BOSS_LOOT_TIER_LABELS: Record<BossLootTier, string> = {
-    all: "Tất cả tier",
+    all: "Tất cả bậc",
     normal: "Thường",
     mythic: "Huyền thoại",
     special: "Đặc biệt",

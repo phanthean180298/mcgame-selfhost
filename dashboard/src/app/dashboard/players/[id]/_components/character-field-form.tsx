@@ -91,7 +91,7 @@ export function CharacterFieldForm({
             payload[field.key] = field.type === "bigint" ? num : Math.trunc(num)
         }
         if (Object.keys(payload).length === 0) {
-            toast.error("No changes to apply")
+            toast.error("Chưa có gì thay đổi")
             return
         }
         mutate.mutate(
@@ -110,7 +110,7 @@ export function CharacterFieldForm({
         <div className="space-y-6">
             <Card>
                 <CardHeader className="pb-3">
-                    <CardTitle className="text-base">Current {title}</CardTitle>
+                    <CardTitle className="text-base">Hiện tại {title}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className={`grid gap-3 ${grid}`}>
@@ -127,10 +127,10 @@ export function CharacterFieldForm({
 
             <Card>
                 <CardHeader className="pb-3">
-                    <CardTitle className="text-base">Set {title}</CardTitle>
+                    <CardTitle className="text-base">Đặt {title}</CardTitle>
                     <CardDescription>
                         {description ??
-                            "Only fill fields you want to change. Empty fields are ignored."}
+                            "Chỉ điền ô muốn đổi. Ô trống giữ nguyên."}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -159,7 +159,7 @@ export function CharacterFieldForm({
                         onClick={handleApply}
                         disabled={mutate.isPending}
                     >
-                        Apply Changes
+                        Lưu thay đổi
                     </Button>
                 </CardContent>
             </Card>

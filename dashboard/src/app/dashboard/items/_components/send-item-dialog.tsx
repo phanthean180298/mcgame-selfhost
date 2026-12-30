@@ -222,11 +222,11 @@ export function SendItemDialog({
                             <div className="flex flex-col gap-6">
                                 <Card>
                                     <CardHeader>
-                                        <CardTitle>Send info</CardTitle>
+                                        <CardTitle>Thông tin gửi</CardTitle>
                                     </CardHeader>
                                     <CardContent className="grid gap-4 md:grid-cols-2">
                                         <div className="flex flex-col gap-2">
-                                            <Label>Character</Label>
+                                            <Label>Nhân vật</Label>
                                             <CharacterPicker
                                                 value={playerId}
                                                 onChange={onPlayerIdChange}
@@ -236,7 +236,7 @@ export function SendItemDialog({
 
                                         <div className="flex flex-col gap-2">
                                             <Label htmlFor="send-item-count">
-                                                Quantity
+                                                Số lượng
                                             </Label>
                                             <Input
                                                 id="send-item-count"
@@ -261,11 +261,11 @@ export function SendItemDialog({
                                             <CardHeader className="flex flex-row items-start justify-between gap-4">
                                                 <div className="flex flex-col gap-1">
                                                     <CardTitle>
-                                                        Customize instance
+                                                        Chỉnh riêng món này
                                                     </CardTitle>
                                                     <p className="text-sm text-muted-foreground">
-                                                        This form maps to client
-                                                        fields in `TipEquip.as`:
+                                                        Các ô này ứng với các
+                                                        trường game đọc:
                                                         `binded`, `upgradeNum`,
                                                         `preNameType`, `flag`,
                                                         `flag2`, `holeNum`,
@@ -274,7 +274,7 @@ export function SendItemDialog({
                                                 </div>
                                                 <div className="flex items-center gap-3">
                                                     <span className="text-sm font-medium">
-                                                        Enable custom
+                                                        Bật chỉnh riêng
                                                     </span>
                                                     <Switch
                                                         checked={
@@ -291,11 +291,11 @@ export function SendItemDialog({
                                                 <div className="flex items-center justify-between rounded-xl border px-3 py-2">
                                                     <div className="flex flex-col gap-1">
                                                         <Label htmlFor="send-binded">
-                                                            Binded
+                                                            Khóa
                                                         </Label>
                                                         <p className="text-xs text-muted-foreground">
-                                                            Maps to `is_bound`
-                                                            and `inst.binded`
+                                                            Ứng với `is_bound`
+                                                            và `inst.binded`
                                                         </p>
                                                     </div>
                                                     <Switch
@@ -313,7 +313,7 @@ export function SendItemDialog({
 
                                                 <div className="flex flex-col gap-2">
                                                     <Label htmlFor="send-color">
-                                                        Color
+                                                        Màu
                                                     </Label>
                                                     <Input
                                                         id="send-color"
@@ -335,7 +335,7 @@ export function SendItemDialog({
 
                                                 <div className="flex flex-col gap-2">
                                                     <Label htmlFor="send-strengthen-level">
-                                                        UpgradeNum
+                                                        Cấp cường hóa
                                                     </Label>
                                                     <Input
                                                         id="send-strengthen-level"
@@ -357,7 +357,7 @@ export function SendItemDialog({
 
                                                 <div className="flex flex-col gap-2">
                                                     <Label htmlFor="send-endure-left">
-                                                        Endure left
+                                                        Độ bền còn lại
                                                     </Label>
                                                     <Input
                                                         id="send-endure-left"
@@ -379,7 +379,7 @@ export function SendItemDialog({
 
                                                 <div className="flex flex-col gap-2">
                                                     <Label htmlFor="send-endure-max">
-                                                        Endure max
+                                                        Độ bền tối đa
                                                     </Label>
                                                     <Input
                                                         id="send-endure-max"
@@ -401,7 +401,7 @@ export function SendItemDialog({
 
                                                 <div className="flex flex-col gap-2">
                                                     <Label htmlFor="send-maker">
-                                                        Maker
+                                                        Người chế tạo
                                                     </Label>
                                                     <Input
                                                         id="send-maker"
@@ -412,7 +412,7 @@ export function SendItemDialog({
                                                                     .value
                                                             )
                                                         }
-                                                        placeholder="Crafter name"
+                                                        placeholder="Tên người chế tạo"
                                                         disabled={
                                                             sending ||
                                                             !advancedEnabled
@@ -422,7 +422,7 @@ export function SendItemDialog({
 
                                                 <div className="flex flex-col gap-2">
                                                     <Label htmlFor="send-element">
-                                                        Element
+                                                        Nguyên tố
                                                     </Label>
                                                     <Select
                                                         value={element || "0"}
@@ -435,7 +435,7 @@ export function SendItemDialog({
                                                         }
                                                     >
                                                         <SelectTrigger id="send-element">
-                                                            <SelectValue placeholder="Select element" />
+                                                            <SelectValue placeholder="Chọn nguyên tố" />
                                                         </SelectTrigger>
                                                         <SelectContent>
                                                             <SelectGroup>
@@ -468,7 +468,7 @@ export function SendItemDialog({
 
                                                 <div className="flex flex-col gap-2">
                                                     <Label htmlFor="send-pre-name-type">
-                                                        Pre name type
+                                                        Tiền tố
                                                     </Label>
                                                     <Select
                                                         value={
@@ -483,7 +483,7 @@ export function SendItemDialog({
                                                         }
                                                     >
                                                         <SelectTrigger id="send-pre-name-type">
-                                                            <SelectValue placeholder="Select prefix" />
+                                                            <SelectValue placeholder="Chọn tiền tố" />
                                                         </SelectTrigger>
                                                         <SelectContent>
                                                             <SelectGroup>
@@ -516,7 +516,7 @@ export function SendItemDialog({
 
                                                 <div className="flex flex-col gap-2">
                                                     <Label htmlFor="send-hole-num">
-                                                        Hole num
+                                                        Số lỗ
                                                     </Label>
                                                     <Input
                                                         id="send-hole-num"
@@ -539,7 +539,8 @@ export function SendItemDialog({
 
                                                 <div className="flex flex-col gap-2">
                                                     <Label htmlFor="send-bind-main-prop-1">
-                                                        Bind main prop 1
+                                                        Thuộc tính chính 1 khi
+                                                        khóa
                                                     </Label>
                                                     <Input
                                                         id="send-bind-main-prop-1"
@@ -561,7 +562,8 @@ export function SendItemDialog({
 
                                                 <div className="flex flex-col gap-2">
                                                     <Label htmlFor="send-bind-main-prop-2">
-                                                        Bind main prop 2
+                                                        Thuộc tính chính 2 khi
+                                                        khóa
                                                     </Label>
                                                     <Input
                                                         id="send-bind-main-prop-2"
@@ -695,13 +697,10 @@ export function SendItemDialog({
                                             <Card>
                                                 <CardContent className="pt-6">
                                                     <div className="rounded-xl border border-dashed px-3 py-4 text-sm text-muted-foreground">
-                                                        Custom options are
-                                                        disabled. The item will
-                                                        be sent as-is from the
-                                                        template. Stackable
-                                                        items will be stacked
-                                                        into existing slots when
-                                                        possible.
+                                                        Đang tắt chỉnh riêng.
+                                                        Món đồ được gửi đúng như
+                                                        mẫu, đồ xếp chồng được
+                                                        thì dồn vào ô có sẵn.
                                                     </div>
                                                 </CardContent>
                                             </Card>
@@ -711,11 +710,9 @@ export function SendItemDialog({
                                     <Card>
                                         <CardContent className="pt-6">
                                             <div className="rounded-xl border border-dashed px-3 py-4 text-sm text-muted-foreground">
-                                                This item does not support
-                                                custom options. It will be sent
-                                                using the template defaults and
-                                                stacked into existing slots when
-                                                possible.
+                                                Món này không chỉnh riêng được.
+                                                Đồ được gửi đúng như mẫu và dồn
+                                                vào ô có sẵn nếu được.
                                             </div>
                                         </CardContent>
                                     </Card>
@@ -731,14 +728,14 @@ export function SendItemDialog({
                                     onClick={() => onOpenChange(false)}
                                     disabled={sending}
                                 >
-                                    Cancel
+                                    Hủy
                                 </Button>
                                 <Button
                                     type="button"
                                     onClick={() => void onSubmit()}
                                     disabled={sending || !item}
                                 >
-                                    {sending ? "Sending..." : "Send item"}
+                                    {sending ? "Đang gửi…" : "Gửi vật phẩm"}
                                 </Button>
                             </DialogFooter>
                         </div>

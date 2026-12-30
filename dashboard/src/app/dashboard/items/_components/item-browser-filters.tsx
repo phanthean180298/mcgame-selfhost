@@ -85,7 +85,7 @@ export function ItemBrowserFilters({
                             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
                                 type="text"
-                                placeholder="Tên, item ID..."
+                                placeholder="Tên hoặc mã vật phẩm"
                                 autoComplete="off"
                                 value={searchDraft}
                                 onChange={event =>
@@ -110,7 +110,7 @@ export function ItemBrowserFilters({
                             <SelectValue placeholder="Loại trang bị" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">Tất cả Kind</SelectItem>
+                            <SelectItem value="all">Tất cả nhóm</SelectItem>
                             {KIND_OPTIONS.map(option => (
                                 <SelectItem
                                     key={option.value}
@@ -131,7 +131,7 @@ export function ItemBrowserFilters({
                             <SelectValue placeholder="Loại chi tiết" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">Tất cả Type</SelectItem>
+                            <SelectItem value="all">Tất cả loại</SelectItem>
                             {typeOptions.map(option => (
                                 <SelectItem
                                     key={option.value}
@@ -154,10 +154,10 @@ export function ItemBrowserFilters({
                             <SelectValue placeholder="Sắp xếp" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="item_id">Item ID</SelectItem>
+                            <SelectItem value="item_id">Mã vật phẩm</SelectItem>
                             <SelectItem value="name">Tên</SelectItem>
-                            <SelectItem value="kind">Kind</SelectItem>
-                            <SelectItem value="template_type">Type</SelectItem>
+                            <SelectItem value="kind">Nhóm</SelectItem>
+                            <SelectItem value="template_type">Loại</SelectItem>
                             <SelectItem value="required_level">
                                 Yêu cầu cấp
                             </SelectItem>

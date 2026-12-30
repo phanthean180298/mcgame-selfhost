@@ -57,7 +57,7 @@ export function RequestCard({
                 />{" "}
                 {request.kind === "report" && request.reported_character_id ? (
                     <>
-                        reports{" "}
+                        báo cáo{" "}
                         <PlayerLink
                             id={request.reported_character_id}
                             name={request.reported_name ?? "?"}
@@ -79,7 +79,7 @@ export function RequestCard({
             ) : (
                 <form className="space-y-2" onSubmit={handleSubmit}>
                     <Label htmlFor={`answer-${request.id}`}>
-                        Answer, sent to the player by mail
+                        Câu trả lời, gửi cho người chơi qua thư
                     </Label>
                     <Textarea
                         id={`answer-${request.id}`}
@@ -93,7 +93,7 @@ export function RequestCard({
                         type="submit"
                         disabled={isSending || !answer.trim()}
                     >
-                        Send answer
+                        Gửi trả lời
                     </Button>
                 </form>
             )}

@@ -15,8 +15,8 @@ import { fetchAPI } from "@/services/api"
 
 const QUERY_KEY = "support-requests"
 const TABS = [
-    { status: "open", label: "Waiting" },
-    { status: "answered", label: "Answered" },
+    { status: "open", label: "Đang chờ" },
+    { status: "answered", label: "Đã trả lời" },
 ] as const
 
 export default function SupportPage() {
@@ -37,7 +37,7 @@ export default function SupportPage() {
                 body: JSON.stringify(body),
             }),
         onSuccess: () => {
-            toast.success("Answer sent by mail")
+            toast.success("Đã trả lời qua thư")
             void queryClient.invalidateQueries({ queryKey: [QUERY_KEY] })
         },
         onError: error => toast.error(error.message),
@@ -46,7 +46,7 @@ export default function SupportPage() {
     return (
         <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle>Support requests</CardTitle>
+                <CardTitle>Yêu cầu hỗ trợ</CardTitle>
                 <div className="flex gap-2">
                     {TABS.map(tab => (
                         <Button
@@ -64,14 +64,14 @@ export default function SupportPage() {
                 </div>
             </CardHeader>
             <CardContent>
-                {list.isLoading ? <p role="status">Loading requests…</p> : null}
+                {list.isLoading ? <p role="status">Đang tải…</p> : null}
                 {list.error ? (
                     <p role="alert" className="text-destructive">
                         {list.error.message}
                     </p>
                 ) : null}
                 {list.data?.requests.length === 0 ? (
-                    <p className="text-muted-foreground">No request here.</p>
+                    <p className="text-muted-foreground">Không có yêu cầu nào.</p>
                 ) : null}
                 {list.data?.requests.map(request => (
                     <RequestCard

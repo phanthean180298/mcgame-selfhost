@@ -88,12 +88,12 @@ export function MfaForm() {
         <Card className="w-full max-w-md">
             <CardHeader>
                 <CardTitle className="text-2xl">
-                    Two-step verification
+                    Xác thực hai bước
                 </CardTitle>
                 <CardDescription>
                     {factor?.qrCode
-                        ? "Scan this code with an authenticator app, then enter the 6 digits it shows."
-                        : "Enter the 6 digits from your authenticator app."}
+                        ? "Quét mã này bằng ứng dụng xác thực rồi nhập 6 số hiện ra."
+                        : "Nhập 6 số trong ứng dụng xác thực."}
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
@@ -102,7 +102,7 @@ export function MfaForm() {
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                             src={factor.qrCode}
-                            alt="Authenticator QR code"
+                            alt="Mã QR cho ứng dụng xác thực"
                             width={192}
                             height={192}
                             className="mx-auto rounded-md bg-white p-2"
@@ -114,7 +114,7 @@ export function MfaForm() {
                 ) : null}
                 <form className="space-y-4" onSubmit={handleSubmit}>
                     <div className="space-y-2">
-                        <Label htmlFor="mfa-code">Code</Label>
+                        <Label htmlFor="mfa-code">Mã</Label>
                         <Input
                             id="mfa-code"
                             value={code}
@@ -136,7 +136,7 @@ export function MfaForm() {
                         className="w-full"
                         disabled={!factor || isSubmitting}
                     >
-                        {isSubmitting ? "Checking..." : "Verify"}
+                        {isSubmitting ? "Đang kiểm tra…" : "Xác nhận"}
                     </Button>
                 </form>
             </CardContent>

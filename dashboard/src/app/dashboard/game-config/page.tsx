@@ -17,8 +17,8 @@ import {
 } from "@/services/game-config.service"
 
 const GROUP_LABELS: Record<GameConfigGroup, string> = {
-    server: "Server controls",
-    tuning: "Game tuning",
+    server: "Điều khiển máy chủ",
+    tuning: "Chỉ số game",
     gm: "GM & security",
 }
 
@@ -130,7 +130,7 @@ function EntryRow({
             </div>
             <div className="col-span-2 text-right">
                 <Button size="sm" onClick={save} disabled={busy}>
-                    {busy ? "Saving…" : "Save"}
+                    {busy ? "Đang lưu…" : "Lưu"}
                 </Button>
             </div>
         </div>
@@ -152,11 +152,11 @@ function NewEntryForm({
 
     async function submit() {
         if (!key.trim()) {
-            toast.error("Key is required")
+            toast.error("Cần có tên khóa")
             return
         }
         if (value.trim() === "") {
-            toast.error("Value is required (use JSON: true / 1.5 / \"text\")")
+            toast.error("Cần có giá trị (kiểu JSON: true, 1.5 hoặc \"chữ\")")
             return
         }
         setBusy(true)
@@ -172,7 +172,7 @@ function NewEntryForm({
             setKey("")
             setValue("")
             setDescription("")
-            toast.success("Key added")
+            toast.success("Đã thêm khóa")
         } catch (error) {
             toast.error(error instanceof Error ? error.message : "create failed")
         } finally {
@@ -184,7 +184,7 @@ function NewEntryForm({
         <div className="grid gap-3 rounded-md border bg-muted/30 p-4">
             <div className="grid grid-cols-12 gap-3">
                 <div className="col-span-3">
-                    <Label className="text-xs">Key</Label>
+                    <Label className="text-xs">Khóa</Label>
                     <Input
                         value={key}
                         onChange={event => setKey(event.target.value)}
@@ -192,7 +192,7 @@ function NewEntryForm({
                     />
                 </div>
                 <div className="col-span-5">
-                    <Label className="text-xs">Value (JSON)</Label>
+                    <Label className="text-xs">Giá trị (JSON)</Label>
                     <Input
                         value={value}
                         onChange={event => setValue(event.target.value)}
@@ -201,19 +201,19 @@ function NewEntryForm({
                     />
                 </div>
                 <div className="col-span-3">
-                    <Label className="text-xs">Description</Label>
+                    <Label className="text-xs">Mô tả</Label>
                     <Input value={description} onChange={event => setDescription(event.target.value)} />
                 </div>
                 <div className="col-span-1 flex items-end">
                     <Button size="sm" onClick={submit} disabled={busy}>
-                        Add
+                        Thêm
                     </Button>
                 </div>
             </div>
             {group === "tuning" ? (
                 <div className="grid grid-cols-12 gap-3">
                     <div className="col-span-3">
-                        <Label className="text-xs">Category</Label>
+                        <Label className="text-xs">Nhóm</Label>
                         <Select value={category} onValueChange={value => setCategory(value as TuningCategory)}>
                             <SelectTrigger>
                                 <SelectValue />
@@ -243,7 +243,7 @@ function GroupTab({ group }: { group: GameConfigGroup }) {
             const fetched = await gameConfigService.list(group)
             setEntries(visibleEntries(group, fetched))
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Failed to load")
+            toast.error(error instanceof Error ? error.message : "Không tải được")
         } finally {
             setLoading(false)
         }
@@ -277,9 +277,9 @@ function GroupTab({ group }: { group: GameConfigGroup }) {
             <NewEntryForm group={group} onCreated={handleSaved} />
 
             {loading ? (
-                <p className="text-sm text-muted-foreground">Loading…</p>
+                <p className="text-sm text-muted-foreground">Đang tải…</p>
             ) : entries.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No keys yet.</p>
+                <p className="text-sm text-muted-foreground">Chưa có khóa nào.</p>
             ) : (
                 <div className="space-y-4">
                     {Object.entries(grouped).map(([bucket, items]) => (
@@ -311,16 +311,16 @@ export default function GameConfigPage() {
     return (
         <div className="space-y-6 p-6">
             <div>
-                <h1 className="text-2xl font-bold">Game Config</h1>
+                <h1 className="text-2xl font-bold">Cấu hình game</h1>
                 <p className="text-sm text-muted-foreground">
-                    Server controls, game tuning, and GM/security knobs. Every save broadcasts to the running
-                    Go server via Postgres NOTIFY.
+                    Điều khiển máy chủ, chỉ số game, quyền GM và an ninh. Lưu
+                    xong là máy chủ đang chạy nhận ngay.
                 </p>
             </div>
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Runtime config</CardTitle>
+                    <CardTitle>Cấu hình đang chạy</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <Tabs defaultValue="server" className="space-y-4">

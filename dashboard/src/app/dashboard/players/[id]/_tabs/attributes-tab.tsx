@@ -6,54 +6,54 @@ import {
 } from "../_components/character-field-form"
 
 const BASE_FIELDS: CharacterField[] = [
-    { key: "strength", label: "Strength (STR)", dtoKey: "attStrength" },
-    { key: "agility", label: "Agility (AGI)", dtoKey: "attAgility" },
-    { key: "stamina", label: "Stamina (STA)", dtoKey: "attStamina" },
+    { key: "strength", label: "Lực", dtoKey: "attStrength" },
+    { key: "agility", label: "Xảo", dtoKey: "attAgility" },
+    { key: "stamina", label: "Nhẫn", dtoKey: "attStamina" },
     {
         key: "intelligence",
-        label: "Intelligence (INT)",
+        label: "Trí",
         dtoKey: "attIntelligence",
     },
-    { key: "spirit", label: "Spirit (Energy)", dtoKey: "attEnergy" },
-    { key: "attrPoints", label: "Attribute Points", dtoKey: "attLastPoint" },
-    { key: "hp", label: "Current HP", dtoKey: "currentHp" },
-    { key: "mp", label: "Current MP", dtoKey: "currentMp" },
-    { key: "sp", label: "Current SP", dtoKey: "currentSp" },
+    { key: "spirit", label: "Thần", dtoKey: "attEnergy" },
+    { key: "attrPoints", label: "Điểm thuộc tính", dtoKey: "attLastPoint" },
+    { key: "hp", label: "HP hiện tại", dtoKey: "currentHp" },
+    { key: "mp", label: "MP hiện tại", dtoKey: "currentMp" },
+    { key: "sp", label: "SP hiện tại", dtoKey: "currentSp" },
 ]
 
 const APTITUDE_FIELDS: CharacterField[] = [
-    { key: "aptStrength", label: "Apt Strength", dtoKey: "aptStrength" },
+    { key: "aptStrength", label: "Tư chất Lực", dtoKey: "aptStrength" },
     {
         key: "aptStrengthEvolution",
-        label: "Apt Strength Evo",
+        label: "Tư chất Lực tiến hóa",
         dtoKey: "aptStrengthEvolution",
     },
-    { key: "aptAgility", label: "Apt Agility", dtoKey: "aptAgility" },
+    { key: "aptAgility", label: "Tư chất Xảo", dtoKey: "aptAgility" },
     {
         key: "aptAgilityEvolution",
-        label: "Apt Agility Evo",
+        label: "Tư chất Xảo tiến hóa",
         dtoKey: "aptAgilityEvolution",
     },
-    { key: "aptStamina", label: "Apt Stamina", dtoKey: "aptStamina" },
+    { key: "aptStamina", label: "Tư chất Nhẫn", dtoKey: "aptStamina" },
     {
         key: "aptStaminaEvolution",
-        label: "Apt Stamina Evo",
+        label: "Tư chất Nhẫn tiến hóa",
         dtoKey: "aptStaminaEvolution",
     },
     {
         key: "aptIntelligence",
-        label: "Apt Intelligence",
+        label: "Tư chất Trí",
         dtoKey: "aptIntelligence",
     },
     {
         key: "aptIntelligenceEvolution",
-        label: "Apt Intelligence Evo",
+        label: "Tư chất Trí tiến hóa",
         dtoKey: "aptIntelligenceEvolution",
     },
-    { key: "aptEnergy", label: "Apt Energy", dtoKey: "aptEnergy" },
+    { key: "aptEnergy", label: "Tư chất Thần", dtoKey: "aptEnergy" },
     {
         key: "aptEnergyEvolution",
-        label: "Apt Energy Evo",
+        label: "Tư chất Thần tiến hóa",
         dtoKey: "aptEnergyEvolution",
     },
 ]
@@ -68,7 +68,7 @@ export function AttributesTab({
     return (
         <div className="space-y-6">
             <CharacterFieldForm
-                title="Attributes"
+                title="Thuộc tính"
                 action="set_attributes"
                 char={char}
                 playerId={playerId}
@@ -77,7 +77,7 @@ export function AttributesTab({
                 note="Stats are recalculated automatically after save."
             />
             <CharacterFieldForm
-                title="Aptitudes"
+                title="Tư chất"
                 action="set_attributes"
                 char={char}
                 playerId={playerId}

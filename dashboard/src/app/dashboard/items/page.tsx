@@ -161,7 +161,7 @@ export default function ItemsPage() {
     }, [result, loading])
 
     const itemMetaText = result
-        ? `File icon: ${result.iconCount} | Thư mục icon: ${result.iconDirectory} | Cập nhật lúc: ${new Date(result.lastRefresh).toLocaleString("vi-VN")}`
+        ? `Số hình: ${result.iconCount} | Cập nhật lúc: ${new Date(result.lastRefresh).toLocaleString("vi-VN")}`
         : ""
 
     const rowStart =
@@ -177,10 +177,10 @@ export default function ItemsPage() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 className="text-xl font-semibold">
-                        Trình duyệt vật phẩm
+                        Tra cứu vật phẩm
                     </h2>
                     <p className="text-sm text-muted-foreground">
-                        Tìm mẫu vật phẩm và kiểm tra icon.
+                        Tìm vật phẩm để xem, sửa hoặc gửi.
                     </p>
                 </div>
                 <Button type="button" onClick={refreshData} disabled={loading}>

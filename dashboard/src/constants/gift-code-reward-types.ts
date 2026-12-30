@@ -2,24 +2,24 @@
 export const NUMERIC_GIFT_CODE_REWARD_OPTIONS = [
     {
         value: "silver",
-        label: "Silver",
-        amountLabel: "Silver Amount",
-        description: "Send silver (money) by mail.",
+        label: "Bạc",
+        amountLabel: "Số bạc",
+        description: "Gửi bạc qua thư.",
     },
     {
         value: "gold",
-        label: "Gold",
-        amountLabel: "Gold Amount",
-        description: "Send gold by mail.",
+        label: "Vàng",
+        amountLabel: "Số vàng",
+        description: "Gửi vàng qua thư.",
     },
 ] as const
 
 export const SPECIAL_GIFT_CODE_REWARD_OPTIONS = [
     {
         value: "item",
-        label: "Item",
-        amountLabel: "Quantity",
-        description: "Send an item by mail.",
+        label: "Vật phẩm",
+        amountLabel: "Số lượng",
+        description: "Gửi vật phẩm qua thư.",
     },
 ] as const
 

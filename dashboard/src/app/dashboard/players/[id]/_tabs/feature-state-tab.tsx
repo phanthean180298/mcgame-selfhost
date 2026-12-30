@@ -57,7 +57,7 @@ function applyScalar(
         const level = Math.trunc(Number(levelRaw))
         const score = Math.trunc(Number(scoreRaw))
         if (!Number.isFinite(level) || !Number.isFinite(score)) {
-            toast.error("Explorer medal level and score must be numbers")
+            toast.error("Cấp và điểm ấn chương thám hiểm phải là số")
             return null
         }
         return { ...state, info: `${level}|${score}` }
@@ -183,7 +183,7 @@ function FeatureCard({
                 )}
 
                 <div className="space-y-1">
-                    <Label className="text-xs">Raw State (JSON)</Label>
+                    <Label className="text-xs">Dữ liệu dạng JSON</Label>
                     <Textarea
                         rows={6}
                         value={json}
@@ -193,8 +193,8 @@ function FeatureCard({
                     />
                     <p className="rounded-lg border border-amber-200/60 bg-amber-50/50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-200">
                         {fields.length > 0
-                            ? "Guided fields are merged into this JSON on save, overriding matching keys. Edit the JSON directly for any other fields."
-                            : "Edit the full feature state as raw JSON. Writes persist to the database only."}
+                            ? "Khi lưu, các ô ở trên được ghép vào JSON này và thay khóa trùng tên. Trường khác thì sửa thẳng trong JSON."
+                            : "Sửa toàn bộ dữ liệu dạng JSON. Chỉ ghi vào cơ sở dữ liệu."}
                     </p>
                 </div>
 
@@ -203,7 +203,7 @@ function FeatureCard({
                     onClick={handleSave}
                     disabled={action.isPending}
                 >
-                    Save {system.label}
+                    Lưu {system.label}
                 </Button>
             </CardContent>
         </Card>
@@ -223,7 +223,7 @@ export function FeatureStateTab({ playerId }: { playerId: number }) {
     if (isLoading) {
         return (
             <div className="py-12 text-center text-muted-foreground">
-                Loading feature states...
+                Đang tải…
             </div>
         )
     }

@@ -97,7 +97,7 @@ const BOX_ITEM_AWARD_QUALITY_COLOR_LABELS = [
 ] as const
 
 const BOX_ITEM_AWARD_PRE_NAME_TYPE_LABELS = [
-    "None",
+    "Không có",
     "Bình Thường",
     "Cường Hóa",
     "Tinh Xảo",

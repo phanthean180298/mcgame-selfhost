@@ -125,10 +125,10 @@ export async function resolveIconDirectory(): Promise<string> {
     const candidates = [
         envDir,
         join(process.cwd(), "..", "frontend", "s", "res"),
-        join(process.cwd(), "..", "web", "Resource", "icon"),
+        join(process.cwd(), "..", "web", "Tài nguyên", "icon"),
         join(process.cwd(), "..", "frontend", "public", "icon"),
         join(process.cwd(), "frontend", "s", "res"),
-        join(process.cwd(), "web", "Resource", "icon"),
+        join(process.cwd(), "web", "Tài nguyên", "icon"),
     ].filter(Boolean)
 
     for (const candidate of candidates) {

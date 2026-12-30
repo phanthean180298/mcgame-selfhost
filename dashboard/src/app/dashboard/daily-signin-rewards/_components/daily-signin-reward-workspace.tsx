@@ -448,11 +448,11 @@ export function DailySigninRewardWorkspace() {
                                 disabled={searching}
                             >
                                 <SelectTrigger>
-                                    <SelectValue placeholder="Tất cả Kind" />
+                                    <SelectValue placeholder="Tất cả nhóm" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="all">
-                                        Tất cả Kind
+                                        Tất cả nhóm
                                     </SelectItem>
                                     {KIND_OPTIONS.map(option => (
                                         <SelectItem
@@ -471,11 +471,11 @@ export function DailySigninRewardWorkspace() {
                                 disabled={searching}
                             >
                                 <SelectTrigger>
-                                    <SelectValue placeholder="Tất cả Type" />
+                                    <SelectValue placeholder="Tất cả loại" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="all">
-                                        Tất cả Type
+                                        Tất cả loại
                                     </SelectItem>
                                     {typeOptions.map(option => (
                                         <SelectItem

@@ -8,6 +8,7 @@ import {
 } from "@/constants/gift-code-reward-types"
 import type {
     GiftCodeCampaignView,
+    GiftCodeLimit,
     GiftCodeRewardInput,
 } from "@/services/gift-code.service"
 
@@ -26,6 +27,11 @@ export type GiftCodeRewardDraft = {
     meta: Record<string, unknown> | null
 }
 
+export const LIMIT_LABELS: Readonly<Record<GiftCodeLimit, string>> = {
+    account: "tài khoản",
+    character: "nhân vật",
+}
+
 export type GiftCodeFormState = {
     campaignKey: string
     name: string
@@ -34,6 +40,7 @@ export type GiftCodeFormState = {
     endsAtDate?: Date
     maxTotalUses: string
     maxUsesPerPlayer: string
+    limitBy: GiftCodeLimit
     codeMaxUses: string
     generatePrefix: string
     generateCount: string
@@ -67,16 +74,13 @@ export function createDefaultGiftCodeForm(): GiftCodeFormState {
         endsAtDate: undefined,
         maxTotalUses: "0",
         maxUsesPerPlayer: "1",
+        limitBy: "account",
         codeMaxUses: "1",
         generatePrefix: "G",
         generateCount: "",
         generateLength: "8",
         codesText: "",
-        rewards: [
-            { ...createRewardDraft("gold"), amount: "500" },
-            { ...createRewardDraft("silver"), amount: "100000" },
-            { ...createRewardDraft("silver"), amount: "1000" },
-        ],
+        rewards: [],
     }
 }
 
@@ -188,15 +192,13 @@ export function mapCampaignToForm(
         endsAtDate: parseDateOrUndefined(campaign.endsAt),
         maxTotalUses: String(campaign.maxTotalUses),
         maxUsesPerPlayer: String(campaign.maxUsesPerPlayer),
+        limitBy: campaign.limitBy,
         codeMaxUses,
         generatePrefix: "G",
         generateCount: "",
         generateLength: "8",
         codesText: codes.map(item => item.code).join("\n"),
-        rewards:
-            rewards.length > 0
-                ? rewards.map(mapRewardForEdit)
-                : createDefaultGiftCodeForm().rewards,
+        rewards: rewards.map(mapRewardForEdit),
     }
 }
 
@@ -237,12 +239,12 @@ export function summarizeRewardDraft(draft: GiftCodeRewardDraft): string {
         const count = Math.max(1, parseInteger(draft.count, 1))
         const itemTitle =
             draft.itemName.trim() ||
-            (itemId > 0 ? `Item #${itemId}` : "No item selected")
+            (itemId > 0 ? `Mã ${itemId}` : "Chưa chọn vật phẩm")
         return `${itemTitle} x${count}`
     }
 
     const amount = Math.max(0, parseInteger(draft.amount, 0))
-    return `${option?.label || draft.type}: ${amount.toLocaleString("en-US")}`
+    return `${option?.label || draft.type}: ${amount.toLocaleString("vi-VN")}`
 }
 
 function createDraftId(): string {

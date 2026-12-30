@@ -39,6 +39,7 @@ type GiftCodeCampaignCreateRequest = {
     endsAt?: string
     maxTotalUses?: number
     maxUsesPerPlayer?: number
+    limitBy?: string
     codeMaxUses?: number
     codes?: string[]
     generate?: GiftCodeGenerateSpec | null
@@ -86,6 +87,7 @@ type GiftCodeCampaignView = {
     endsAt: string
     maxTotalUses: number
     maxUsesPerPlayer: number
+    limitBy: string
     redeemedCount: number
     createdBy: string
     createdAt: string
@@ -104,6 +106,7 @@ type DbCampaignRow = {
     ends_at: Date | string | null
     max_total_uses: number
     max_uses_per_player: number
+    limit_by: string
     redeemed_count: number
     created_by: string | null
     created_at: Date | string
@@ -547,7 +550,7 @@ async function listCampaignsByIDs(
     const { data: campaignRows, error: campaignsError } = await supabase
         .from("giftcode_campaigns")
         .select(
-            "id, campaign_key, name, description, status, starts_at, ends_at, max_total_uses, max_uses_per_player, redeemed_count, created_by, created_at, updated_at"
+            "id, campaign_key, name, description, status, starts_at, ends_at, max_total_uses, max_uses_per_player, limit_by, redeemed_count, created_by, created_at, updated_at"
         )
         .in("id", ids)
         .order("id", { ascending: false })
@@ -576,6 +579,7 @@ async function listCampaignsByIDs(
             endsAt: formatRFC3339(row.ends_at),
             maxTotalUses: asNumber(row.max_total_uses),
             maxUsesPerPlayer: asNumber(row.max_uses_per_player),
+            limitBy: row.limit_by,
             redeemedCount: asNumber(row.redeemed_count),
             createdBy: row.created_by || "",
             createdAt: formatRFC3339(row.created_at),
@@ -959,6 +963,8 @@ async function handlePut(request: NextRequest) {
                 ends_at: endsAt ? endsAt.toISOString() : null,
                 max_total_uses: maxTotalUses,
                 max_uses_per_player: maxUsesPerPlayer,
+                limit_by:
+                    payload.limitBy === "character" ? "character" : "account",
                 updated_at: now,
             })
             .eq("id", campaignID)
@@ -1327,6 +1333,8 @@ async function handlePost(request: NextRequest) {
                 ends_at: endsAt ? endsAt.toISOString() : null,
                 max_total_uses: maxTotalUses,
                 max_uses_per_player: maxUsesPerPlayer,
+                limit_by:
+                    payload.limitBy === "character" ? "character" : "account",
                 redeemed_count: 0,
                 created_by: session.user,
                 created_at: now,

@@ -61,8 +61,8 @@ function formatTime(value: string): string {
 }
 
 function formatOutcome(succeeded: boolean | null): string {
-    if (succeeded === null) return "Not finished"
-    return succeeded ? "Done" : "Failed"
+    if (succeeded === null) return "Chưa xong"
+    return succeeded ? "Xong" : "Lỗi"
 }
 
 function HistoryTable({
@@ -82,7 +82,7 @@ function HistoryTable({
             <CardContent>
                 {rows.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                        Nothing recorded yet.
+                        Chưa có ghi chép nào.
                     </p>
                 ) : (
                     <Table>
@@ -137,11 +137,11 @@ export function HistoryTab({ playerId }: { playerId: number }) {
             }
         )
 
-    if (isLoading) return <p role="status">Loading history…</p>
+    if (isLoading) return <p role="status">Đang tải lịch sử…</p>
     if (error || !data) {
         return (
             <p role="alert" className="text-destructive">
-                {error?.message ?? "Could not load the history."}
+                {error?.message ?? "Không tải được lịch sử."}
             </p>
         )
     }
@@ -149,8 +149,8 @@ export function HistoryTab({ playerId }: { playerId: number }) {
     return (
         <div className="space-y-4">
             <HistoryTable
-                title="Currency"
-                columns={["Time", "Currency", "Change", "Balance", "Cause"]}
+                title="Loại tiền"
+                columns={["Lúc", "Loại tiền", "Thay đổi", "Số dư", "Nguồn"]}
                 rows={data.currency.map(row => ({
                     key: row.id,
                     cells: [
@@ -165,17 +165,17 @@ export function HistoryTab({ playerId }: { playerId: number }) {
                 }))}
             />
             <HistoryTable
-                title="Items"
+                title="Vật phẩm"
                 columns={[
-                    "Time",
-                    "Item",
-                    "Template",
-                    "Action",
-                    "Count",
-                    "From",
+                    "Lúc",
+                    "Vật phẩm",
+                    "Mẫu",
+                    "Việc",
+                    "Số lượng",
+                    "Từ",
                     "To",
-                    "Cause",
-                    "Restore",
+                    "Nguồn",
+                    "Trả lại",
                 ]}
                 rows={data.items.map(row => ({
                     key: row.id,
@@ -195,7 +195,7 @@ export function HistoryTab({ playerId }: { playerId: number }) {
                                 disabled={action.isPending}
                                 onClick={() => restore(row.id)}
                             >
-                                Restore
+                                Trả lại
                             </Button>
                         ) : (
                             EMPTY
@@ -204,8 +204,8 @@ export function HistoryTab({ playerId }: { playerId: number }) {
                 }))}
             />
             <HistoryTable
-                title="GM actions"
-                columns={["Time", "GM", "Action", "Reason", "Result"]}
+                title="Việc của quản trị"
+                columns={["Lúc", "GM", "Việc", "Lý do", "Kết quả"]}
                 rows={data.gm.map(row => ({
                     key: row.id,
                     cells: [

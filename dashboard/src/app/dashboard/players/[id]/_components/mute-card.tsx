@@ -7,9 +7,9 @@ import { usePlayerAction } from "@/hooks/use-player-detail"
 export type ChatMute = { muted: boolean; reason?: string; until?: string }
 
 const MUTE_LENGTHS = [
-    { hours: 1, label: "1 hour" },
-    { hours: 24, label: "1 day" },
-    { hours: 24 * 7, label: "7 days" },
+    { hours: 1, label: "1 giờ" },
+    { hours: 24, label: "1 ngày" },
+    { hours: 24 * 7, label: "7 ngày" },
 ]
 
 /** Stops the whole account from chatting and sending mail for a time. */
@@ -26,15 +26,15 @@ export function MuteCard({
     return (
         <Card>
             <CardHeader className="pb-3">
-                <CardTitle className="text-base">Chat access</CardTitle>
+                <CardTitle className="text-base">Quyền chat</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-wrap items-center gap-3">
                 {mute.muted ? (
                     <>
                         <p className="text-destructive">
-                            Muted until{" "}
+                            Cấm chat đến{" "}
                             {new Date(mute.until ?? "").toLocaleString("vi-VN")}
-                            . Reason: {mute.reason}
+                            . Lý do: {mute.reason}
                         </p>
                         <Button
                             size="sm"
@@ -44,7 +44,7 @@ export function MuteCard({
                                 action.mutate({ action: "unmute_chat" })
                             }
                         >
-                            Lift mute
+                            Bỏ cấm chat
                         </Button>
                     </>
                 ) : (
@@ -61,7 +61,7 @@ export function MuteCard({
                                 })
                             }
                         >
-                            Mute {length.label}
+                            Cấm chat {length.label}
                         </Button>
                     ))
                 )}

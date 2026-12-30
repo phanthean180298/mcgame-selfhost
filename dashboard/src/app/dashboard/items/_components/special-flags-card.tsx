@@ -74,7 +74,7 @@ function buildQilingPreview(line: QilingDraftLine): {
         max <= 0
     ) {
         return {
-            text: "Bo trong",
+            text: "Bỏ trống",
             color: "#94A3B8",
         }
     }
@@ -127,22 +127,22 @@ export function SpecialFlagsCard({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Flag dac biet</CardTitle>
+                <CardTitle>Cờ đặc biệt</CardTitle>
                 <p className="text-sm text-muted-foreground">
-                    Client khong doc `flag` theo mot kieu duy nhat. Form nay uu
-                    tien build san cho thang hoa, Ky Linh va pet stone, con o
-                    duoi van giu raw override cho case dac biet.
+                    Game đọc `flag` theo nhiều kiểu. Phần này làm sẵn cho thăng
+                    hoa, Kỳ Linh và đá pet, ô chuỗi thô ở dưới dành cho trường
+                    hợp đặc biệt.
                 </p>
             </CardHeader>
             <CardContent className="flex flex-col gap-6">
                 <div className="grid gap-6 2xl:grid-cols-2">
                     <div className="flex flex-col gap-4 rounded-xl border p-4">
                         <div className="flex flex-col gap-1">
-                            <p className="font-medium">flag / Thang hoa</p>
+                            <p className="font-medium">flag, thăng hoa</p>
                             <p className="text-sm text-muted-foreground">
-                                Dung cho equipment thuong va pet equip. Truong
-                                hop than khi o vi tri 15-20 co format rieng, nen
-                                luc do ban nen paste raw override.
+                                Dùng cho trang bị thường và trang bị pet. Thần
+                                khí ở vị trí 15 đến 20 có kiểu riêng, hãy dán
+                                chuỗi thô.
                             </p>
                         </div>
 
@@ -151,7 +151,7 @@ export function SpecialFlagsCard({
                                 <div className="grid gap-3 md:grid-cols-3">
                                     <div className="flex flex-col gap-2">
                                         <Label htmlFor="send-sublime-id">
-                                            Moc thang hoa
+                                            Mốc thăng hoa
                                         </Label>
                                         <Input
                                             id="send-sublime-id"
@@ -169,7 +169,7 @@ export function SpecialFlagsCard({
 
                                     <div className="flex flex-col gap-2">
                                         <Label htmlFor="send-sublime-element">
-                                            Nguyen to
+                                            Nguyên tố
                                         </Label>
                                         <Select
                                             value={sublimeElement || "0"}
@@ -179,7 +179,7 @@ export function SpecialFlagsCard({
                                             disabled={sending}
                                         >
                                             <SelectTrigger id="send-sublime-element">
-                                                <SelectValue placeholder="Chon nguyen to" />
+                                                <SelectValue placeholder="Chọn nguyên tố" />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 <SelectGroup>
@@ -205,7 +205,7 @@ export function SpecialFlagsCard({
 
                                     <div className="flex flex-col gap-2">
                                         <Label htmlFor="send-sublime-add">
-                                            Bonus ti le (%)
+                                            Cộng thêm tỉ lệ (%)
                                         </Label>
                                         <Input
                                             id="send-sublime-add"
@@ -227,15 +227,15 @@ export function SpecialFlagsCard({
                             </>
                         ) : (
                             <div className="rounded-lg border border-dashed px-3 py-4 text-sm text-muted-foreground">
-                                Item nay dung `flag` theo format rieng cua than
-                                khi/phap bao. Form tren khong tu generate cho
-                                no, ban hay dung raw override ben duoi.
+                                Món này dùng `flag` theo kiểu riêng của thần
+                                khí, pháp bảo. Phần trên không tự tạo được, hãy
+                                dùng ô chuỗi thô ở dưới.
                             </div>
                         )}
 
                         <div className="flex flex-col gap-2">
                             <Label htmlFor="generated-flag">
-                                Chuoi raw sinh ra
+                                Chuỗi thô tạo ra
                             </Label>
                             <Textarea
                                 id="generated-flag"
@@ -248,11 +248,11 @@ export function SpecialFlagsCard({
 
                     <div className="flex flex-col gap-4 rounded-xl border p-4">
                         <div className="flex flex-col gap-1">
-                            <p className="font-medium">flag2 / Ky Linh</p>
+                            <p className="font-medium">flag2, Kỳ Linh</p>
                             <p className="text-sm text-muted-foreground">
-                                Client doc 3 dong `0..2`, moi dong gom `t` la
-                                thuoc tinh, `v` la gia tri hien tai, `max` la
-                                tran toi da.
+                                Game đọc 3 dòng `0..2`, mỗi dòng gồm `t` là
+                                thuộc tính, `v` là giá trị hiện tại, `max` là
+                                trần tối đa.
                             </p>
                         </div>
 
@@ -279,12 +279,12 @@ export function SpecialFlagsCard({
                                                     disabled={sending}
                                                 >
                                                     <SelectTrigger>
-                                                        <SelectValue placeholder="Chon thuoc tinh Ky Linh" />
+                                                        <SelectValue placeholder="Chọn thuộc tính Kỳ Linh" />
                                                     </SelectTrigger>
                                                     <SelectContent>
                                                         <SelectGroup>
                                                             <SelectItem value="0">
-                                                                Bo trong
+                                                                Bỏ trống
                                                             </SelectItem>
                                                             {QILING_PROP_OPTIONS.map(
                                                                 option => (
@@ -321,7 +321,7 @@ export function SpecialFlagsCard({
                                             </div>
 
                                             <div className="flex flex-col gap-2">
-                                                <Label>Gia tri hien tai</Label>
+                                                <Label>Giá trị hiện tại</Label>
                                                 <Input
                                                     type="number"
                                                     min={0}
@@ -339,7 +339,7 @@ export function SpecialFlagsCard({
                                             </div>
 
                                             <div className="flex flex-col gap-2">
-                                                <Label>Tran toi da</Label>
+                                                <Label>Trần tối đa</Label>
                                                 <Input
                                                     type="number"
                                                     min={0}
@@ -361,15 +361,15 @@ export function SpecialFlagsCard({
                             </div>
                         ) : (
                             <div className="rounded-lg border border-dashed px-3 py-4 text-sm text-muted-foreground">
-                                Builder nay chi hop voi equipment kind 1-4 va
-                                req level tren 150. Cac item khac van co the
-                                dung raw override.
+                                Phần này chỉ hợp với trang bị nhóm 1 đến 4 và
+                                cấp cần trên 150. Món khác vẫn dùng được ô chuỗi
+                                thô.
                             </div>
                         )}
 
                         <div className="flex flex-col gap-2">
                             <Label htmlFor="generated-flag-2">
-                                Chuoi raw sinh ra
+                                Chuỗi thô tạo ra
                             </Label>
                             <Textarea
                                 id="generated-flag-2"
@@ -383,11 +383,11 @@ export function SpecialFlagsCard({
 
                 <div className="flex flex-col gap-4 rounded-xl border p-4">
                     <div className="flex flex-col gap-1">
-                        <p className="font-medium">flag3 / Pet stone</p>
+                        <p className="font-medium">flag3, đá pet</p>
                         <p className="text-sm text-muted-foreground">
-                            Client tooltip pet equip chi check co da o o 1..6,
-                            va neu `flag3[1][2]` ton tai thi hien skill cua da o
-                            thu nhat.
+                            Thông tin trang bị pet chỉ xem ô 1 đến 6 có đá hay
+                            không, và nếu có `flag3[1][2]` thì hiện kỹ năng của
+                            đá ô thứ nhất.
                         </p>
                     </div>
 
@@ -403,7 +403,7 @@ export function SpecialFlagsCard({
                                             <div className="flex flex-col gap-1">
                                                 <span className="text-sm font-medium">{`O da ${index + 1}`}</span>
                                                 <span className="text-xs text-muted-foreground">
-                                                    Bat/tat
+                                                    Bật hoặc tắt
                                                 </span>
                                             </div>
                                             <Switch
@@ -424,7 +424,7 @@ export function SpecialFlagsCard({
                             <div className="grid gap-3 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)]">
                                 <div className="flex flex-col gap-2">
                                     <Label htmlFor="send-pet-stone-skill">
-                                        Skill ID o da 1
+                                        Mã kỹ năng ở ô đá 1
                                     </Label>
                                     <Input
                                         id="send-pet-stone-skill"
@@ -440,23 +440,23 @@ export function SpecialFlagsCard({
                                     />
                                 </div>
                                 <div className="rounded-lg bg-muted/40 px-3 py-3 text-sm text-muted-foreground">
-                                    Neu co skill ID, form se tu bat o da 1 va
-                                    serialize vao `flag3[1][2]` de client hien
-                                    dong `KN Bao Thach`.
+                                    Nếu có mã kỹ năng, ô đá 1 tự bật và ghi vào
+                                    `flag3[1][2]` để game hiện dòng `KN Bảo
+                                    Thạch`.
                                 </div>
                             </div>
                         </>
                     ) : (
                         <div className="rounded-lg border border-dashed px-3 py-4 text-sm text-muted-foreground">
-                            flag3 chu yeu dung cho pet equip kind 9. Item hien
-                            tai khong mo builder nay, nhung ban van co the paste
-                            raw override neu can test.
+                            flag3 chủ yếu dùng cho trang bị pet nhóm 9. Món này
+                            không mở phần đó, nhưng vẫn dán được chuỗi thô để
+                            thử.
                         </div>
                     )}
 
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="generated-flag-3">
-                            Chuoi raw sinh ra
+                            Chuỗi thô tạo ra
                         </Label>
                         <Textarea
                             id="generated-flag-3"
@@ -469,10 +469,10 @@ export function SpecialFlagsCard({
 
                 <div className="flex flex-col gap-4 rounded-xl border border-dashed p-4">
                     <div className="flex flex-col gap-1">
-                        <p className="font-medium">Raw override</p>
+                        <p className="font-medium">Chuỗi thô</p>
                         <p className="text-sm text-muted-foreground">
-                            Neu textbox duoi day co gia tri, API se uu tien
-                            chuoi raw ban paste vao thay vi chuoi form tu sinh.
+                            Nếu ô dưới có chữ, máy chủ dùng chuỗi bạn dán thay
+                            cho chuỗi tự tạo.
                         </p>
                     </div>
 
@@ -494,7 +494,7 @@ export function SpecialFlagsCard({
 
                         <div className="flex flex-col gap-2">
                             <Label htmlFor="send-flag-2-override">
-                                flag2 raw override
+                                Chuỗi thô flag2
                             </Label>
                             <Textarea
                                 id="send-flag-2-override"
@@ -509,7 +509,7 @@ export function SpecialFlagsCard({
 
                         <div className="flex flex-col gap-2">
                             <Label htmlFor="send-flag-3-override">
-                                flag3 raw override
+                                Chuỗi thô flag3
                             </Label>
                             <Textarea
                                 id="send-flag-3-override"
@@ -524,7 +524,7 @@ export function SpecialFlagsCard({
 
                         <div className="flex flex-col gap-2">
                             <Label htmlFor="send-raw-properties">
-                                Raw properties JSON
+                                Thuộc tính dạng JSON
                             </Label>
                             <Textarea
                                 id="send-raw-properties"

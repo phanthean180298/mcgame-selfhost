@@ -124,7 +124,7 @@ export function Sidebar({ adminUser }: SidebarProps) {
 
             <nav
                 aria-label="Menu quản trị"
-                className="flex-1 space-y-4 overflow-y-auto p-2"
+                className="flex-1 space-y-4 overflow-y-auto p-2 pb-8 [mask-image:linear-gradient(to_bottom,black_calc(100%-2rem),transparent)]"
             >
                 {NAV_GROUPS.map(group => (
                     <section key={group.title} aria-label={group.title}>

@@ -118,10 +118,10 @@ export default function BossLootPage() {
         <section className="flex h-[calc(100vh-10rem)] min-h-[640px] flex-col gap-4 overflow-hidden">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h2 className="text-xl font-semibold">Quản lý loot Boss</h2>
+                    <h2 className="text-xl font-semibold">Đồ rơi của boss</h2>
                     <p className="text-sm text-muted-foreground">
-                        Cấu hình loot cho schedule boss (ground/flying) và daily
-                        boss. Hỗ trợ vật phẩm, tiền tệ wallet và kinh nghiệm.
+                        Đồ, tiền và kinh nghiệm rơi từ boss theo lịch và boss
+                        hằng ngày.
                     </p>
                 </div>
                 <Button

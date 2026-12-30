@@ -216,16 +216,16 @@ export default function SceneItemsPage() {
                                     </TableHead>
                                     <TableHead>Phù tới</TableHead>
                                     <TableHead className="w-[80px]">
-                                        Template
+                                        Mẫu
                                     </TableHead>
                                     <TableHead className="w-[80px]">
-                                        Pos X
+                                        Vị trí X
                                     </TableHead>
                                     <TableHead className="w-[80px]">
-                                        Pos Y
+                                        Vị trí Y
                                     </TableHead>
                                     <TableHead className="w-[80px]">
-                                        Dir
+                                        Hướng
                                     </TableHead>
                                 </TableRow>
                                 <TableRow className="bg-muted/30">
@@ -241,7 +241,7 @@ export default function SceneItemsPage() {
                                     </TableHead>
                                     <TableHead className="py-1">
                                         <Input
-                                            placeholder="Map ID"
+                                            placeholder="Mã bản đồ"
                                             value={mapFilter}
                                             onChange={e =>
                                                 setMapFilter(e.target.value)
@@ -257,7 +257,7 @@ export default function SceneItemsPage() {
                                             onValueChange={setTidFilter}
                                         >
                                             <SelectTrigger className="h-7 text-xs">
-                                                <SelectValue placeholder="TID" />
+                                                <SelectValue placeholder="Mã mẫu" />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 <SelectItem value="0">
@@ -316,7 +316,7 @@ export default function SceneItemsPage() {
                                         >
                                             {loading
                                                 ? "Đang tải..."
-                                                : "Không tìm thấy scene item nào."}
+                                                : "Không có vật phẩm nào khớp."}
                                         </TableCell>
                                     </TableRow>
                                 ) : (
@@ -363,7 +363,7 @@ export default function SceneItemsPage() {
 
                     <div className="mt-4 flex items-center justify-between">
                         <p className="text-sm text-muted-foreground">
-                            Hiển thị {rowStart} - {rowEnd} / {total} scene items
+                            Hiển thị {rowStart} - {rowEnd} / {total} vật phẩm trên bản đồ
                         </p>
 
                         {totalPages > 1 && (

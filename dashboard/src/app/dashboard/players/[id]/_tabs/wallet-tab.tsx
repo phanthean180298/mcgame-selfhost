@@ -74,7 +74,7 @@ function CurrencyTile({
     const handleApply = async () => {
         const parsed = Number(amount)
         if (!Number.isFinite(parsed)) {
-            toast.error("Enter a valid number")
+            toast.error("Nhập một số hợp lệ")
             return
         }
         try {
@@ -128,12 +128,12 @@ function CurrencyTile({
                         </p>
                     )}
                     <p className="text-xs text-muted-foreground">
-                        Current: {display}
+                        Hiện tại: {display}
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
                     <div className="space-y-1">
-                        <Label className="text-[10px]">Mode</Label>
+                        <Label className="text-[10px]">Cách sửa</Label>
                         <Select
                             value={mode}
                             onValueChange={v => setMode(v as CurrencyMode)}
@@ -142,13 +142,13 @@ function CurrencyTile({
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="add">Add</SelectItem>
-                                <SelectItem value="set">Set</SelectItem>
+                                <SelectItem value="add">Thêm</SelectItem>
+                                <SelectItem value="set">Đặt</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
                     <div className="flex-1 space-y-1">
-                        <Label className="text-[10px]">Amount</Label>
+                        <Label className="text-[10px]">Số lượng</Label>
                         <Input
                             autoFocus
                             type="number"
@@ -169,14 +169,14 @@ function CurrencyTile({
                         variant="ghost"
                         onClick={() => setOpen(false)}
                     >
-                        Cancel
+                        Hủy
                     </Button>
                     <Button
                         size="sm"
                         onClick={() => void handleApply()}
                         disabled={!amount || isPending}
                     >
-                        Apply
+                        Áp dụng
                     </Button>
                 </div>
             </PopoverContent>

@@ -245,6 +245,7 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - Security-sensitive learnings live in `docs/research/2026-05-02_01_SECURITY_EXPLOIT_VALIDATION.md` and `docs/research/2026-05-02_02_FMS_CLIENT_SQLI_EXPLOITS.md`; the rules they encode appear in `CLAUDE.md` / `AGENTS.md`.
 - [Database](memory/database.md) — roles, seeds, backup and restore, capturing migrations.
 - [Secret rotation](memory/secret-rotation.md)
+- [Reward tables, gifts and transfers](memory/reward-tables.md): every source of gifts on the admin page, sets from the web, recall, who hands things to whom
 - [Gift codes and ranking](memory/gift-codes-ranking.md)
 - [Support and chat moderation](memory/support.md)
 - [Browser gateway](memory/browser-gateway.md) — how the H5 client reaches the game; the protocol is in `docs/protocol`.

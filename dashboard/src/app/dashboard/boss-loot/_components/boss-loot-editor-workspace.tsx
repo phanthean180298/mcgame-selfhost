@@ -315,7 +315,7 @@ export function BossLootEditorWorkspace({ nid }: { nid: number }) {
                             </span>
                         </h2>
                         <p className="text-sm text-muted-foreground">
-                            {detail.kind} · tier {detail.tier} · map {detail.mapId} · lv {detail.level}
+                            {detail.kind} · bậc {detail.tier} · bản đồ {detail.mapId} · lv {detail.level}
                             {detail.dailyBossId !== null
                                 ? ` · daily id ${detail.dailyBossId}`
                                 : ""}
@@ -438,7 +438,7 @@ export function BossLootEditorWorkspace({ nid }: { nid: number }) {
                                     className="flex items-center gap-3 rounded-lg border bg-background p-3 text-left transition-colors hover:bg-accent/50"
                                 >
                                     <div className="flex h-12 w-12 items-center justify-center rounded-md border text-xs font-medium">
-                                        EXP
+                                        Kinh nghiệm
                                     </div>
                                     <div className="min-w-0 flex-1">
                                         <div className="font-medium">Kinh nghiệm</div>
@@ -496,13 +496,13 @@ export function BossLootEditorWorkspace({ nid }: { nid: number }) {
                                             />
                                         ) : (
                                             <div className="flex h-12 w-12 items-center justify-center rounded-md border text-[11px] text-muted-foreground">
-                                                No icon
+                                                Chưa có hình
                                             </div>
                                         )}
                                         <div className="min-w-0 flex-1">
                                             <div className="truncate font-medium">{opt.name}</div>
                                             <div className="truncate text-xs text-muted-foreground">
-                                                #{opt.itemId} · type {opt.templateType}
+                                                #{opt.itemId} · loại {opt.templateType}
                                             </div>
                                         </div>
                                         <Plus className="h-4 w-4" />
@@ -583,7 +583,7 @@ function BossLootRowCard({ row, onUpdate, onRemove, disabled }: RowCardProps) {
                         />
                     ) : (
                         <div className="flex h-12 w-12 items-center justify-center rounded-md border text-[11px] text-muted-foreground">
-                            {isExp ? "EXP" : isBasicCurrency ? "$" : isCurrency ? "¤" : "?"}
+                            {isExp ? "Kinh nghiệm" : isBasicCurrency ? "$" : isCurrency ? "¤" : "?"}
                         </div>
                     )}
                     <div className="min-w-0">
@@ -591,13 +591,13 @@ function BossLootRowCard({ row, onUpdate, onRemove, disabled }: RowCardProps) {
                             {awardDisplayName(row)}
                         </div>
                         <div className="mt-1 flex flex-wrap gap-2 text-xs text-muted-foreground">
-                            <Badge variant="secondary">type {row.rewardType}</Badge>
+                            <Badge variant="secondary">loại {row.rewardType}</Badge>
                             <Badge variant="outline" className="font-mono">
-                                {isExp ? "EXP" : `id ${row.awardId}`}
+                                {isExp ? "Kinh nghiệm" : `id ${row.awardId}`}
                             </Badge>
                             {row.id && row.id > 0 ? (
                                 <Badge variant="outline" className="font-mono">
-                                    Drop #{row.id}
+                                    Dòng rơi số{row.id}
                                 </Badge>
                             ) : (
                                 <Badge variant="outline">Mới thêm</Badge>
@@ -620,7 +620,7 @@ function BossLootRowCard({ row, onUpdate, onRemove, disabled }: RowCardProps) {
             <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                 <div className="space-y-1">
                     <p className="text-xs font-medium text-muted-foreground">
-                        Rate (/{BOSS_LOOT_RATE_MAX})
+                        Tỉ lệ (/{BOSS_LOOT_RATE_MAX})
                     </p>
                     <Input
                         type="number"
@@ -679,7 +679,7 @@ function BossLootRowCard({ row, onUpdate, onRemove, disabled }: RowCardProps) {
                     </div>
                 ) : (
                     <div className="space-y-1">
-                        <p className="text-xs font-medium text-muted-foreground">Quest gate (qid)</p>
+                        <p className="text-xs font-medium text-muted-foreground">Cần nhiệm vụ (mã)</p>
                         <Input
                             type="number"
                             min={-1}
@@ -694,7 +694,7 @@ function BossLootRowCard({ row, onUpdate, onRemove, disabled }: RowCardProps) {
 
             <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 <div className="space-y-1">
-                    <Label className="text-xs">Filter tier</Label>
+                    <Label className="text-xs">Lọc theo bậc</Label>
                     <Select
                         value={row.tierFilter ?? "any"}
                         onValueChange={v =>
@@ -705,15 +705,15 @@ function BossLootRowCard({ row, onUpdate, onRemove, disabled }: RowCardProps) {
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="any">Tất cả tier</SelectItem>
-                            <SelectItem value="normal">normal</SelectItem>
-                            <SelectItem value="mythic">mythic</SelectItem>
-                            <SelectItem value="special">special</SelectItem>
+                            <SelectItem value="any">Tất cả bậc</SelectItem>
+                            <SelectItem value="normal">thường</SelectItem>
+                            <SelectItem value="mythic">thần thoại</SelectItem>
+                            <SelectItem value="special">đặc biệt</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>
                 <div className="space-y-1">
-                    <Label className="text-xs">Filter source</Label>
+                    <Label className="text-xs">Lọc theo nguồn</Label>
                     <Select
                         value={row.sourceFilter ?? "any"}
                         onValueChange={v =>
@@ -725,14 +725,14 @@ function BossLootRowCard({ row, onUpdate, onRemove, disabled }: RowCardProps) {
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="any">Tất cả</SelectItem>
-                            <SelectItem value="schedule">schedule</SelectItem>
-                            <SelectItem value="daily">daily</SelectItem>
+                            <SelectItem value="schedule">theo lịch</SelectItem>
+                            <SelectItem value="daily">hằng ngày</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>
                 {!isCurrency ? (
                     <div className="space-y-1">
-                        <Label className="text-xs">Quest gate (qid)</Label>
+                        <Label className="text-xs">Cần nhiệm vụ (mã)</Label>
                         <Input
                             type="number"
                             min={-1}
