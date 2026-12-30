@@ -2,7 +2,7 @@
 
 // Playback round builders align battle actions with the Flash client's batched onBattlePlayList flow.
 // A skill on several targets is one cast followed by one shared step of blows. A target that was missed steps aside
-// in that step, and a skill without blows (healing, states) tells what it did to each target in the step of its cast.
+// in that step, and every further blow of a chain on several targets is a cast and a step of its own, and a skill without blows (healing, states) tells what it did to each target in the step of its cast.
 package combat
 
 func BuildPlaybackRounds(actions []*BattleAction) [][]map[string]interface{} {
@@ -77,7 +77,7 @@ func collectMultiTargetSkillCluster(actions []*BattleAction, start int) ([]multi
 
 	for index < len(actions) {
 		opener := actions[index]
-		if !matchesMultiTargetSkillOpener(first, opener) {
+		if !matchesMultiTargetSkillOpener(first, opener) || (index > start && opener.ChainBlow > 0) {
 			break
 		}
 

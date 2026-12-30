@@ -294,6 +294,7 @@ type BattleAction struct {
 	TargetNewMP      int
 	ActorNewMP       int
 	SkillName        string
+	ChainBlow        int
 	SourceState      map[string]interface{}
 	TargetState      map[string]interface{}
 	Extra            map[string]interface{}
@@ -334,6 +335,9 @@ func (a *BattleAction) ToDTO() map[string]interface{} {
 	}
 	if a.SkillName != "" {
 		sSObj["skill"] = a.SkillName
+	}
+	if a.ChainBlow > 0 {
+		sSObj["chain"] = a.ChainBlow
 	}
 	if a.FrontEffID > 0 {
 		sSObj["frontEff"] = a.FrontEffID

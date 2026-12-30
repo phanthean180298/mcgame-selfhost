@@ -3,7 +3,11 @@
 // Skills on several targets keep what they did to each target when they are cut into steps for the client.
 package combat
 
-import "testing"
+import (
+	"testing"
+
+	"mcgame-server/internal/domain/skill"
+)
 
 func groupCast(target int, damage int, hp int, miss bool) *BattleAction {
 	return &BattleAction{
@@ -47,5 +51,60 @@ func TestBuildPlaybackRounds_GroupStrikeShowsTheOneItMissed(t *testing.T) {
 	dodge := rounds[1][1]
 	if dodge["bid"] != behaviorDodge || dodge["sid"] != 2 {
 		t.Fatalf("second target = %#v, want it to step aside", dodge)
+	}
+}
+
+func TestBuildPlaybackRounds_EveryBlowOfAnAreaChainIsACastOfItsOwn(t *testing.T) {
+	tp, hero, foe := effectBattle(t)
+	second := NewParticipant("3", "second", SideEnemy, true)
+	second.Position = foe.Position + 1
+	tp.battle.AddParticipant(second)
+	hero.EntityType, hero.Combo, hero.Hit = ParticipantTypePet, 100, 100000
+	for _, p := range []*Participant{foe, second} {
+		p.MaxHP, p.CurrentHP = 1<<40, 1<<40
+	}
+	sk := &skill.SkillTemplate{ID: 3680, Name: "Never apart", SkillType: skill.SkillTypeMagic, Multiplier: 0.6, LongChain: true}
+	targets := []*Participant{foe, second}
+	actions := []*BattleAction{}
+	for _, target := range targets {
+		actions = append(actions, tp.buildDamageActions(hero, target, sk, ActionTypeSkill, sk.ID, 0, false, false, false)...)
+	}
+	actions = append(actions, tp.chainVolleys(hero, targets, sk, sk.ID, actions)...)
+
+	casts := 0
+	for _, round := range BuildPlaybackRounds(actions) {
+		source := round[0]["sSObj"].(map[string]interface{})
+		if round[0]["bid"] != 7 {
+			continue
+		}
+		if source["skill"] != "Never apart" {
+			t.Fatalf("cast %d has no name: %#v", casts, source)
+		}
+		if chain, told := source["chain"]; told != (casts > 0) || (told && chain != casts) {
+			t.Fatalf("cast %d says chain %v", casts, chain)
+		}
+		casts++
+	}
+	if casts != 11 {
+		t.Fatalf("%d casts, want 11", casts)
+	}
+}
+
+func TestChainBlowsTellTheirNumberAndOnlyLongChainsTheirName(t *testing.T) {
+	for _, long := range []bool{false, true} {
+		tp, hero, foe := effectBattle(t)
+		hero.EntityType, hero.Combo, hero.Hit = ParticipantTypePet, 100, 100000
+		foe.MaxHP, foe.CurrentHP = 1<<40, 1<<40
+		sk := &skill.SkillTemplate{ID: 5361, Name: "Heartbeat", SkillType: skill.SkillTypeMagic, Multiplier: 0.6, LongChain: long}
+		number := 0
+		for _, action := range tp.chainBlows(hero, foe, sk, chainRuleOf(hero, sk, ActionTypeSkill), ActionTypeSkill, sk.ID, 0) {
+			if action.ActionType != ActionTypeSkill {
+				continue
+			}
+			number++
+			if action.ChainBlow != number || (action.SkillName != "") != long {
+				t.Fatalf("long %v: blow %d has number %d and name %q", long, number, action.ChainBlow, action.SkillName)
+			}
+		}
 	}
 }
