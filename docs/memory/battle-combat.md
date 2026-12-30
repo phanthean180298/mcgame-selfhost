@@ -216,3 +216,11 @@ Files changed: internal/domain/combat/battle.go, turn_builder.go, turn_executor.
 - Piercing (`damage.go`): passes the defence and the plain cut (ReduceHurt), not the final cut (PraDef, PraMagDef). The immune states (70019, 70040, 70041) are a cut of 100 points in the code and still hold against piercing. Open: the limit of 75% for every plain cut lets a quarter of the damage through these states, although their text says "vô địch"; Phan has to decide.
 - Resistance of gems (`domain/character/gem_stats.go`): worked out for each state by itself, 40 in full, 60 → 44, 90 → 47, 135 → 50, 300 → 56, straight lines between. Stone seals and all other sources count in full.
 - Họa Địa Vi Lao is not changed. The official Chinese site (mc.lezi.com, info 2821) and a 2011 guide (lequ.com, 11169) say that the bound target takes no damage.
+
+## Random targets, percents and critical extra (30 Dec 2026)
+
+Approved by Phan as S1 to S4 of `docs/research/2026-12-29_07_NGAU_NHIEN_VA_CHI_SO_RESEARCH.md`, after the reference folder.
+
+- Random targets (`random_rank.go`, client `areaOf`): monsters by row as before; a team with characters column by column from the middle, the starting place of the character before that of its pet. The rank stays with the place after a swap. It counts for skills on friends too. A client that joins again after a swap may light another order; the server decides. A side of pets only keeps the old order.
+- Extra critical damage is added to the critical blow: 2 + extra.
+- Percents (`stat_factor.go`): attack, magic attack, both defences and speed are root x (1 + outside + rounds + states). A plain number of a state is added to the root. Lowering states, broken defence and "attack by lost HP" follow the same rule. `OutsidePercent` is filled by `outside_percents.go`. The HP limit is left as it was.

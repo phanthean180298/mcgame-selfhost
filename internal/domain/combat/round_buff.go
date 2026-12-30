@@ -75,8 +75,10 @@ func (p *Participant) applyRoundBuffs(round int) {
 			p.activeEffects = append(p.activeEffects, buff)
 		}
 	}
+	p.roundPercent = percent
 	for prop, base := range p.roundBase {
-		value := int64(float64(base) * (100 + percent[prop]) / 100)
+		outside := fullChance + p.OutsidePercent[prop]
+		value := int64(float64(base) * (outside + percent[prop]) / outside)
 		p.EffStats.Set(prop, value)
 		if field := p.roundField(prop); field != nil {
 			*field = int(value)

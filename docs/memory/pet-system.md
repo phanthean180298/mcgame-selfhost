@@ -322,3 +322,8 @@ Closed, because the data gives no number or contradicts itself: Truyền Nhân N
 - `internal/domain/pet/hidden_rates.go` holds the plain damage cut and the refusals of 26 pets from the table of hidden stats in Phan's reference folder (approved, number 9 of `docs/research/2026-12-29_05_DRIVE_CHUAN_SO_VOI_SOURCE_RESEARCH.md`). They are set before gear and skills, which add to them. The plain cut still stops at 75% and a piercing blow passes it.
 - Read from signs, not said by the table: evolved forms and the variants 1432 (Nấm Điện) and 851 (Momo) keep the values of their pet; "Dogi" is Võ Sĩ Shiba (the name pictures of the folder show a Shiba in armour). Phoenix (鸣鸾) is not in our data.
 - Counter of Đinh Long and Thần Long Viễn Cổ, both forms, is 25 (number 10): seed and migration `20261229155144_dragon_counter.sql`. The client export stays as it is.
+
+## Percents of a pet add up (30 Dec 2026)
+
+- Gear percents and skill percents share one factor: (all plain numbers) x (1 + the sum). They multiplied before. Approved by Phan (S3). `internal/domain/pet/skill_bonuses.go`, test `percent_sum_test.go`.
+- Only Thần Long Viễn Cổ and Đinh Long have counter 25: the table of hidden stats names no other dragon. The others keep the original data; Phan was asked on 30 Dec 2026.

@@ -4,7 +4,7 @@
 // Implements all 12 target types from client Battle.as. A creature that casts on "its player"
 // casts on itself.
 // Supports area effects (V=vertical, H=horizontal, C=cross, R=random). R is the chosen target and
-// the first living others by place, as battleGetRandom in Battle.as, so the client can show it.
+// the first living others by rank (random_rank.go), so the client can show it.
 // The client lights the same targets: areaOf in client-web/src/game/battle.ts must stay equal.
 package combat
 
@@ -376,7 +376,7 @@ func (r *TargetResolver) randomAreaTargets(center *Participant, predicate target
 		}
 	}
 	sort.SliceStable(targets, func(i, j int) bool {
-		return targets[i].Position < targets[j].Position
+		return r.battle.randomRank(targets[i].Position) < r.battle.randomRank(targets[j].Position)
 	})
 	others := min(len(targets), max(size-1, 0))
 	return append(targets[:others], center)

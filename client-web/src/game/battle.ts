@@ -115,11 +115,19 @@ export const goalsOf = (skill: Skill, actor: Fighter, all: readonly Standing[], 
 /** The rows of the field as in the original (BATTLE_ID): two of theirs, two of ours, each from left to right. */
 const ROWS = [[4, 2, 0, 1, 3], [9, 7, 5, 6, 8], [18, 16, 15, 17, 19], [13, 11, 10, 12, 14]] as const;
 const Area = { pair: 1, row: 2, cross: 3, any: 4 } as const;
+/** The places where the characters stood when the fight began. They keep their rank when a character and its pet change places. */
+export const leadsOf = (fighters: readonly Fighter[]): ReadonlySet<number> => new Set(fighters.filter(({ kind }) => kind === "hero").map(({ place }) => place));
+/** Whom random targets take first: monsters row by row, a team of players column by column with the place of the character first. The server ranks alike in random_rank.go. */
+function randomRank(place: number, leads: ReadonlySet<number>): number {
+  const half = Math.floor(place / FIRST_OF_OURS);
+  if (![...leads].some((lead) => Math.floor(lead / FIRST_OF_OURS) === half)) return place;
+  return half * FIRST_OF_OURS + (place % FRONT_FROM) * 2 + (leads.has(place) ? 0 : 1);
+}
 /**
  * Everybody a skill reaches when it is aimed at one place, by the rules of the original (battleGetTargetList).
  * The server decides with the same rules in target_resolver.go. Fallen ones in a row still use up one of its targets.
  */
-export function areaOf({ target, area = 0, targets = 1 }: Skill, actor: Fighter, place: number, all: readonly Standing[], guest: boolean): readonly number[] {
+export function areaOf({ target, area = 0, targets = 1 }: Skill, actor: Fighter, place: number, all: readonly Standing[], guest: boolean, leads: ReadonlySet<number> = leadsOf(all.map(({ about }) => about))): readonly number[] {
   const wanted = all.filter((one) => mayAim(target, actor, { ...one, alive: true }, guest));
   const alive = new Set(wanted.filter((one) => one.alive).map(({ about }) => about.place));
   const there = new Set(wanted.map(({ about }) => about.place));
@@ -131,7 +139,7 @@ export function areaOf({ target, area = 0, targets = 1 }: Skill, actor: Fighter,
     [Area.pair]: [behind, place],
     [Area.row]: [place, ...[1, 2, 3, 4].flatMap((far) => [at(x - far), at(x + far)])],
     [Area.cross]: [behind, at(x - 1), at(x + 1), place],
-    [Area.any]: [...[...alive].filter((one) => one !== place).sort((one, two) => one - two).slice(0, Math.max(0, targets - 1)), place],
+    [Area.any]: [...[...alive].filter((one) => one !== place).sort((one, two) => randomRank(one, leads) - randomRank(two, leads)).slice(0, Math.max(0, targets - 1)), place],
   };
   return shapes[area]?.filter((one) => there.has(one)).slice(0, Math.max(1, targets)).filter((one) => alive.has(one)) ?? [place];
 }

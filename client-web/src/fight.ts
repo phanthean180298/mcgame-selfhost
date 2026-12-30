@@ -18,7 +18,7 @@ import type { Owned } from "./game/items.ts";
 import { idOf, isFighting, skillPlaces, whyNotFight, type Pet } from "./game/pets.ts";
 import type { Arena } from "./world/arena.ts";
 import type { Scene } from "./world/scene.ts";
-import { Action, anyEnemy, areaOf, dict, goalsOf, isOurs, lackFor, lowerLevel, NOBODY, reaches, type Deed, type Fighter, type Opening, type Order, type Script, type Skill, type Standing } from "./game/battle.ts";
+import { Action, anyEnemy, areaOf, dict, goalsOf, isOurs, lackFor, leadsOf, lowerLevel, NOBODY, reaches, type Deed, type Fighter, type Opening, type Order, type Script, type Skill, type Standing } from "./game/battle.ts";
 import type { FightEvents, Learned, Session } from "./game/session.ts";
 
 /** The player has 25 seconds, as in the original; the server itself waits for 30. */
@@ -62,6 +62,7 @@ export class Fight implements FightEvents {
   private watching: Leaving | undefined;
   private leave: HTMLElement | undefined;
   private guest = false;
+  private leads: ReadonlySet<number> = new Set();
   private hasFled = false;
   private orders: readonly Order[] = [];
   private actor: Fighter | undefined;
@@ -114,6 +115,7 @@ export class Fight implements FightEvents {
     this.turns = { hero: 0, pet: 0 };
     void this.readMedicines();
     this.guest = opening.guest;
+    this.leads = leadsOf(opening.fighters);
     /** As in the original, a character fights in the figure it has on the map. */
     const fighters = opening.fighters.map((one) => {
       const known = one.kind === "hero" ? this.scene.aboutOf(one.id) : undefined;
@@ -348,7 +350,7 @@ export class Fight implements FightEvents {
     const { actor, aiming, all, guest } = this;
     const other = all.find((one) => one.about.place === place);
     if (!actor || !other || this.auto) return undefined;
-    if (aiming?.kind === "skill") return goalsOf(aiming.skill, actor, all, guest).includes(place) ? areaOf(aiming.skill, actor, place, all, guest) : [];
+    if (aiming?.kind === "skill") return goalsOf(aiming.skill, actor, all, guest).includes(place) ? areaOf(aiming.skill, actor, place, all, guest, this.leads) : [];
     if (aiming?.kind === "item") return aiming.goals.includes(place) ? [place] : [];
     const isFoe = other.alive && !isOurs(place, guest);
     return isFoe && (aiming || reaches(actor.place, place, all)) ? [place] : [];

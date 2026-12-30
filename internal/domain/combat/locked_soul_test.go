@@ -61,8 +61,8 @@ func TestPiercingPassesThePlainCutOnly(t *testing.T) {
 		attacker.Attack, defender.Defense, attacker.Defy = 100000, 0, pierce
 		defender.RoundBuffs = nil
 		view := *defender
-		view.raise(defender, BuffProp{Prop: stats.PropPhysDmgCut}, cut)
-		view.raise(defender, BuffProp{Prop: stats.PropFinalPhysDmgDown}, final)
+		view.raise(BuffProp{Prop: stats.PropPhysDmgCut}, cut)
+		view.raise(BuffProp{Prop: stats.PropFinalPhysDmgDown}, final)
 		total := 0
 		for range 400 {
 			total += CalculateDamageWithPosition(attacker, &view, blow, 1000).Damage

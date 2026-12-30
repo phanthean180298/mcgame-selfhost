@@ -106,8 +106,8 @@ func (tp *TurnProcessor) attackerView(actor *Participant) *Participant {
 	physical *= math.Floor(lost*fullChance + 1e-9)
 	percent *= math.Floor(lost/lostHPStep + 1e-9)
 	view := *actor
-	view.Attack += shareOf(actor.Attack, percent+physical)
-	view.MagicAttack += shareOf(actor.MagicAttack, percent)
+	view.Attack += actor.shareOfRoot(stats.PropPhysAtk, percent+physical)
+	view.MagicAttack += actor.shareOfRoot(stats.PropMagAtk, percent)
 	return &view
 }
 
@@ -118,7 +118,7 @@ func (tp *TurnProcessor) defenderView(target *Participant) *Participant {
 		return target
 	}
 	view := *target
-	view.Defense -= shareOf(target.Defense, float64(broken))
+	view.Defense = max(0, view.Defense-target.shareOfRoot(stats.PropPhysDef, float64(broken)))
 	return &view
 }
 

@@ -2,6 +2,10 @@
 
 Đọc ngày 29/12/2026: Randomized 1 đến 5, Stat_Multiplier, Stat_Board, Crit Ratio 1 đến 7, Crit_Rate, Testing, Stat_Pet_Basic, Shit_Fact. Chỉ đọc, chưa sửa gì. Mỗi dòng ở phần "Khác nhau" cần Phan đồng ý. "Source gốc" là commit đầu tiên của repo (8c516bdf8).
 
+Phan đồng ý S1 đến S4 ngày 30/12/2026, đã làm cả bốn. Cột "Hiện tại" là trước khi sửa. Hai điểm Drive không nói rõ được giữ nguyên: buff giới hạn HP trong trận (Drive chỉ ghi "hoạt động hơi khác") và trận chỉ có pet với pet.
+
+Phản kích của hệ rồng: bảng Hidden_Stat_Pet chỉ có hai con rồng, Thần Long Viễn Cổ và Đinh Long, đều 25. Rồng khác không có trong bảng nên giữ số của dữ liệu gốc, chờ Phan.
+
 ## Khác nhau
 
 | Mã | Mục | Source gốc | Hiện tại | Drive | Đề xuất | Ảnh hưởng |

@@ -146,9 +146,13 @@ type Participant struct {
 	awaitedElement int
 	awaitedUntil   int
 
+	OutsidePercent map[stats.PropID]float64
+
 	RoundBuffs    []RoundBuff
 	activeEffects []RoundBuff
 	roundBase     map[stats.PropID]int64
+	roundPercent  map[stats.PropID]float64
+	timedPercent  map[stats.PropID]float64
 	shield        damageShield
 	timedBuffs    []timedBuff
 	wokenUp       []int
@@ -652,6 +656,7 @@ type Battle struct {
 	PendingPetRewards        []PetReward
 	BossCtx                  *BossContext
 	departed                 []Departed
+	leads                    map[int]bool
 	turn                     sync.Mutex
 	ending                   atomic.Bool
 	mu                       sync.RWMutex
@@ -704,6 +709,7 @@ func (b *Battle) AddParticipant(p *Participant) bool {
 	}
 
 	b.Participants = append(b.Participants, p)
+	b.keepLead(p)
 	return true
 }
 

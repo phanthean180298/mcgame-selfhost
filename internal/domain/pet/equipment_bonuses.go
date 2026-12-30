@@ -1,6 +1,7 @@
 // Open-sourced by BaoLT
 
 // Pet equipment bonuses persist equipped item ids and apply their stat bonuses to the final pet sheet.
+// The percents of the gear are not applied here: skill_bonuses.go adds them to the percents of the skills.
 package pet
 
 import (
@@ -82,7 +83,6 @@ func (p *Pet) applyEquipmentBonuses() {
 
 	p.applyEquipmentFlatBonuses(p.equipmentBonuses.Flat)
 	p.applyEquipmentFloatBonuses(p.equipmentBonuses.Float)
-	p.applyEquipmentPercentBonuses(p.equipmentBonuses.Percent)
 }
 
 func (p *Pet) applyEquipmentFlatBonuses(flat map[int]int) {
@@ -131,40 +131,6 @@ func (p *Pet) applyEquipmentFloatBonuses(float map[int]float64) {
 		}
 		p.Property[key] = petStatNumberValue(p.Property[key]) + value
 	}
-}
-
-func (p *Pet) applyEquipmentPercentBonuses(percent map[int]int) {
-	if len(percent) == 0 {
-		return
-	}
-
-	if pct := percent[1]; pct != 0 {
-		p.MaxHP = applyPetPct(p.MaxHP, pct)
-		p.Property["finalHp"] = p.MaxHP
-	}
-	if pct := percent[2]; pct != 0 {
-		p.MaxMP = applyPetPct(p.MaxMP, pct)
-		p.Property["finalMp"] = p.MaxMP
-	}
-	if pct := percent[4]; pct != 0 {
-		p.Property["finalAttack"] = applyPetPct(petCombatStatIntValue(p.Property, "finalAttack"), pct)
-	}
-	if pct := percent[5]; pct != 0 {
-		p.Property["finalMAttack"] = applyPetPct(petCombatStatIntValue(p.Property, "finalMAttack"), pct)
-	}
-	if pct := percent[6]; pct != 0 {
-		p.Property["finalDefence"] = applyPetPct(petCombatStatIntValue(p.Property, "finalDefence"), pct)
-	}
-	if pct := percent[7]; pct != 0 {
-		p.Property["finalMDefence"] = applyPetPct(petCombatStatIntValue(p.Property, "finalMDefence"), pct)
-	}
-	if pct := percent[11]; pct != 0 {
-		p.Property["finalSpeed"] = applyPetPct(petCombatStatIntValue(p.Property, "finalSpeed"), pct)
-	}
-}
-
-func applyPetPct(base, pct int) int {
-	return base + (base * pct / 100)
 }
 
 func petFloatPropertyKey(propID int) string {

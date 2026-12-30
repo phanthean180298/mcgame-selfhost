@@ -1,5 +1,7 @@
 // Open-sourced by BaoLT
 
+// Bonuses of skills, features and food on the final pet sheet. A stat is (all plain numbers) x (1 + the sum of all percents), the
+// percents of the gear among them: reference folder of Phan (Hệ_Số_Stat), approved on 30 December 2026. They multiplied before.
 package pet
 
 import (
@@ -14,6 +16,8 @@ const (
 
 	rateDecimals = 100
 )
+
+var scalableByGear = []int{1, 2, 4, 5, 6, 7, 11}
 
 type SkillStatBonuses struct {
 	Scaled map[int]float64
@@ -78,7 +82,7 @@ func (p *Pet) SkillBonuses() SkillStatBonuses {
 }
 
 func (p *Pet) applySkillBonuses() {
-	if p == nil || p.skillBonuses.IsZero() {
+	if p == nil || (p.skillBonuses.IsZero() && len(p.equipmentBonuses.Percent) == 0) {
 		return
 	}
 	if p.Property == nil {
@@ -86,18 +90,19 @@ func (p *Pet) applySkillBonuses() {
 	}
 
 	bonuses := p.skillBonuses.sizedFor(p.QualityFactor(), petStatNumberValue(p.Property[spiritStatKey]))
-	p.MaxHP = applySkillScaledBonus(p.MaxHP, bonuses.Direct[1], bonuses.Scaled[1])
-	p.MaxMP = applySkillScaledBonus(p.MaxMP, bonuses.Direct[2], bonuses.Scaled[2])
+	percent := p.percentsWith(bonuses.Scaled)
+	p.MaxHP = applySkillScaledBonus(p.MaxHP, bonuses.Direct[1], percent[1])
+	p.MaxMP = applySkillScaledBonus(p.MaxMP, bonuses.Direct[2], percent[2])
 
 	p.Property["finalHp"] = p.MaxHP
 	p.Property["finalMp"] = p.MaxMP
-	p.Property["finalAttack"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalAttack"), bonuses.Direct[4], bonuses.Scaled[4])
-	p.Property["finalMAttack"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalMAttack"), bonuses.Direct[5], bonuses.Scaled[5])
-	p.Property["finalDefence"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalDefence"), bonuses.Direct[6], bonuses.Scaled[6])
-	p.Property["finalMDefence"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalMDefence"), bonuses.Direct[7], bonuses.Scaled[7])
-	p.Property["finalHit"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalHit"), bonuses.Direct[8], bonuses.Scaled[8])
-	p.Property["finalDodge"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalDodge"), bonuses.Direct[9], bonuses.Scaled[9])
-	p.Property["finalSpeed"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalSpeed"), bonuses.Direct[11], bonuses.Scaled[11])
+	p.Property["finalAttack"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalAttack"), bonuses.Direct[4], percent[4])
+	p.Property["finalMAttack"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalMAttack"), bonuses.Direct[5], percent[5])
+	p.Property["finalDefence"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalDefence"), bonuses.Direct[6], percent[6])
+	p.Property["finalMDefence"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalMDefence"), bonuses.Direct[7], percent[7])
+	p.Property["finalHit"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalHit"), bonuses.Direct[8], percent[8])
+	p.Property["finalDodge"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalDodge"), bonuses.Direct[9], percent[9])
+	p.Property["finalSpeed"] = applySkillScaledBonus(petCombatStatIntValue(p.Property, "finalSpeed"), bonuses.Direct[11], percent[11])
 	p.Property["finalCounter"] = shownRateValue(petStatNumberValue(p.Property["finalCounter"]) + bonuses.Direct[10])
 	p.Property["finalCombo"] = shownRateValue(petStatNumberValue(p.Property["finalCombo"]) + bonuses.Direct[12])
 	p.Property["finalCritical"] = shownRateValue(petStatNumberValue(p.Property["finalCritical"]) + bonuses.Direct[13])
@@ -118,6 +123,24 @@ func (p *Pet) applySkillBonuses() {
 	} else {
 		delete(p.Property, "petBattleExpPct")
 	}
+}
+
+func (p *Pet) percentsWith(scaled map[int]float64) map[int]float64 {
+	total := make(map[int]float64, len(scaled)+len(scalableByGear))
+	for propID, value := range scaled {
+		total[propID] = value
+	}
+	for _, propID := range scalableByGear {
+		total[propID] += float64(p.equipmentBonuses.Percent[propID])
+	}
+	return total
+}
+
+func (p *Pet) OutsidePercents() map[int]float64 {
+	if p == nil {
+		return nil
+	}
+	return p.percentsWith(p.skillBonuses.sizedFor(p.QualityFactor(), petStatNumberValue(p.Property[spiritStatKey])).Scaled)
 }
 
 func (p *Pet) BattleExpPercent() int {

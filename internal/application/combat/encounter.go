@@ -12,6 +12,7 @@ import (
 	"mcgame-server/internal/domain/combat"
 	domainelement "mcgame-server/internal/domain/element"
 	domainpet "mcgame-server/internal/domain/pet"
+	"mcgame-server/internal/domain/stats"
 	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
@@ -141,6 +142,7 @@ func (s *Service) buildPetParticipantFromPet(battlePet *domainpet.Pet, charID in
 	petParticipant.Position = position
 	petParticipant.OwnerID = charID
 	petParticipant.Quality = battlePet.QualityFactor()
+	petParticipant.OutsidePercent = outsidePercents(battlePet.OutsidePercents())
 	petParticipant.RoundBuffs = petPassiveBuffs(battlePet, s.getGameDataManager())
 	if s.itemService != nil && battlePet.HasEquippedItems() {
 		worn := make([]int64, 0, domainpet.TotalPetEquipmentSlots)
@@ -471,12 +473,15 @@ func (s *Service) buildPlayerParticipant(ctx context.Context, charID int64, posi
 	}
 
 	char.RecalculateStats()
+	var outside map[stats.PropID]float64
 	if s.equipStatsProvider != nil {
 		bonuses := s.equipStatsProvider.AggregateEquipmentStats(ctx, charID)
 		char.ApplyEquipmentBonuses(bonuses)
+		outside = outsidePercents(bonuses.Percent)
 	}
 
 	player := combat.NewParticipant(fmt.Sprintf("%d", charID), char.Name, combat.SidePlayer, false)
+	player.OutsidePercent = outside
 	copyCharStatsToParticipant(player, char)
 	player.EffStats = char.Effective()
 	addCharacterRates(player, char)

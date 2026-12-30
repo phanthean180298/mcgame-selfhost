@@ -1,7 +1,7 @@
 // The states a skill left on a fighter for a number of rounds. The holder keeps a state for
 // that many turns of its own: when it already acted in this round, the count starts with
 // the next one. The stats of the fighter stay as they are; timedView gives a copy with the
-// states counted in, and only the HP limit is really moved. A state that comes again
+// states counted in (stat_factor.go), and only the HP limit is really moved. A state that comes again
 // replaces itself. The client shows a state by the id of its buff row, and counts the rounds
 // it was told down by one with every new round.
 package combat
@@ -77,33 +77,35 @@ func (p *Participant) timedPoints(prop stats.PropID) float64 {
 }
 
 func (p *Participant) timedView() *Participant {
+	if len(p.timedBuffs) == 0 {
+		return p
+	}
 	view := p
+	flat, percent := map[stats.PropID]float64{}, map[stats.PropID]float64{}
 	for _, timed := range p.timedBuffs {
 		for _, change := range timed.rule.Props {
 			if view == p {
 				copied := *p
 				view = &copied
 			}
-			view.raise(p, change, change.Size*timed.share)
+			size := change.Size * timed.share
+			switch {
+			case p.roundField(change.Prop) == nil:
+				view.raise(change, size)
+			case change.Flat:
+				flat[change.Prop] += size
+			default:
+				percent[change.Prop] += size
+			}
 		}
 	}
 	if view != p {
-		view.Attack, view.MagicAttack = max(0, view.Attack), max(0, view.MagicAttack)
-		view.Defense, view.MagicDefense = max(0, view.Defense), max(0, view.MagicDefense)
-		view.Speed = max(0, view.Speed)
+		view.withStates(p, flat, percent)
 	}
 	return view
 }
 
-func (p *Participant) raise(base *Participant, change BuffProp, size float64) {
-	if field := p.roundField(change.Prop); field != nil {
-		if change.Flat {
-			*field += int(size)
-		} else {
-			*field += shareOf(*base.roundField(change.Prop), size)
-		}
-		return
-	}
+func (p *Participant) raise(change BuffProp, size float64) {
 	switch change.Prop {
 	case stats.PropAccuracy:
 		p.Hit += int(size)

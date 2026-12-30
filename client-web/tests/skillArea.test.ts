@@ -23,6 +23,19 @@ test("a cross holds the pair and both neighbours", () => {
 test("any holds the chosen one and the first living others by place, as the server decides", () => {
   expect(reached(4, 3, 9, field([0], [9, 3, 0, 5, 1, 7, 10]))).toEqual([1, 3, 9]);
 });
+const team = (dead: readonly number[] = []): readonly Standing[] => [10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map((place) => {
+  const { about, alive } = one(place, !dead.includes(place));
+  return { about: { ...about, kind: place < 15 ? "hero" : "pet" }, alive };
+});
+test("any takes a team of players column by column, the character before its pet, as the server decides", () => {
+  expect(reached(4, 5, 14, team(), 8)).toEqual([10, 15, 11, 16, 14]);
+  expect(reached(4, 5, 14, team([15]), 8)).toEqual([10, 11, 16, 12, 14]);
+});
+test("a place keeps its rank when the character and its pet change places", () => {
+  const swapped = team().map(({ about, alive }) => ({ about: about.place === 11 ? { ...about, kind: "pet" as const } : about.place === 16 ? { ...about, kind: "hero" as const } : about, alive }));
+  const leads = new Set([10, 11, 12, 13, 14]);
+  expect(areaOf(skill(4, 4, 8), one(10).about, 14, swapped, false, leads)).toEqual([10, 15, 11, 14]);
+});
 test("a fallen one in a row uses up a target and is not reached", () => {
   expect(reached(2, 3, 0, field([2]))).toEqual([0, 1]);
 });
