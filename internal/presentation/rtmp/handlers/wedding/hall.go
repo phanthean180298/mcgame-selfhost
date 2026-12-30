@@ -25,8 +25,8 @@ func (h *Handler) ShowWeddingMenu(ctx *rtmp.RPCContext, npcID int) error {
 			"func":  fmt.Sprintf("wedding_hold_%d", tier.Venue),
 		})
 	}
-	options = append(options, map[string]interface{}{"label": "Nhiệm vụ liên quan", "func": fmt.Sprintf("open_npc_interaction_%d", npcID)})
-	return ctx.Connection.SendCallbackSync("onList", npcID, "Tộc Trưởng Bối Tư",
+	options = append(options, map[string]interface{}{"label": "Nhiệm vụ liên quan", "func": fmt.Sprintf("related_quests_%d", npcID)})
+	return ctx.Connection.SendCallbackSync("onList", npcID, "Quản Lý Lễ Đường",
 		"Các ngươi đúng là trời sinh 1 cặp, hôm nay được ở bên nhau, ngày sau phải biết trân trọng, chúc các ngươi hạnh phúc", options)
 }
 
@@ -117,7 +117,7 @@ func (h *Handler) hold(ctx *rtmp.RPCContext, characterID int64, venue int) error
 		"t": eventStart, "c1": hall.CID, "n1": hall.CName, "c2": hall.PID, "n2": hall.PName,
 	})
 	if partner := h.connectionOnLine(hall.Partner(characterID), line); partner != nil {
-		_ = partner.SendCallback("onSystemSay", "Hôn lễ của bạn đã bắt đầu, hãy tới Tộc Trưởng Bối Tư và chọn Đặt trước lễ đường, Vào lễ đường")
+		_ = partner.SendCallback("onSystemSay", "Hôn lễ của bạn đã bắt đầu, hãy tới Quản Lý Lễ Đường ở Quyến Cố Thành và chọn Đặt trước lễ đường, Vào lễ đường")
 	}
 	return h.goIn(ctx, characterID, hall)
 }

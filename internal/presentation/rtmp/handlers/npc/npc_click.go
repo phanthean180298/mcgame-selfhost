@@ -258,6 +258,10 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		return nil, nil
 	}
 
+	if handled, err := h.tryHandleWayOut(ctx, characterID, npcID); handled || err != nil {
+		return nil, err
+	}
+
 	if npcID == 186 {
 		npcName := "Phần Thưởng Hoạt Động"
 		if h.gameData != nil {
@@ -322,11 +326,6 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		return nil, nil
 	}
 
-	if npcID == 489 {
-		ctx.Connection.SendCallback("onNpcMsg", 489, "Ở đây không có nhiệm vụ gia tộc bạn có thể nhận")
-		return nil, nil
-	}
-
 	if npcID == 1153 {
 		npcName := "Thử Thách Gia Tộc"
 		if h.gameData != nil {
@@ -360,6 +359,7 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		options := []map[string]interface{}{
 			{"label": "Miễn phí nhận nuôi Tinh Linh ( Thiên sứ )", "func": "adopt_free_fairy"},
 			{"label": "Mua Tinh Linh khác", "func": "buy_other_fairy"},
+			{"label": relatedQuestsLabel, "func": relatedQuestsFunc(npcID)},
 			{"label": "Tìm hiểu thông tin về Tiểu Tinh Linh", "func": "fairy_info"},
 		}
 
@@ -563,7 +563,7 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		options := []map[string]interface{}{
 			{"label": "Nông trường số 1", "func": fmt.Sprintf("farm_map_1_%d", npcID)},
 			{"label": "Nông trường số 2", "func": fmt.Sprintf("farm_map_2_%d", npcID)},
-			{"label": "Xem nhiệm vụ", "func": fmt.Sprintf("farm_quests_%d", npcID)},
+			{"label": "Xem nhiệm vụ", "func": relatedQuestsFunc(npcID)},
 		}
 
 		if err := ctx.Connection.SendCallbackSync("onList", npcID, npcName, content, options); err != nil {
@@ -629,6 +629,7 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 			{"label": "Tra tiến độ", "func": fmt.Sprintf("park_status_%d", npcID)},
 			{"label": "Quy tắc", "func": fmt.Sprintf("park_rules_%d", npcID)},
 			{"label": "Cửa hàng điểm", "func": fmt.Sprintf("park_shop_%d", npcID)},
+			{"label": relatedQuestsLabel, "func": relatedQuestsFunc(npcID)},
 		}
 
 		if err := ctx.Connection.SendCallbackSync("onList", npcID, npcName, content, options); err != nil {
@@ -746,7 +747,7 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		return nil, h.showEventMenu(ctx, npcID, menu)
 	}
 
-	if npcID == weddingNPC && h.wedding != nil {
+	if isWeddingNPC(npcID) && h.wedding != nil {
 		return nil, h.wedding.ShowWeddingMenu(ctx, npcID)
 	}
 
@@ -760,9 +761,9 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 
 		content := "Khách quan muốn mua gì?"
 		options := []map[string]interface{}{
-			{"label": "Mở cửa hàng", "func": "open_shop_45"},
+			{"label": "Mở cửa hàng", "func": "open_shop_43"},
 			{"label": "Đổi trang bị pet", "func": "exchange_pet_equip"},
-			{"label": "Nhiệm vụ liên quan", "func": "related_quests_280"},
+			{"label": relatedQuestsLabel, "func": relatedQuestsFunc(npcID)},
 		}
 
 		if err := ctx.Connection.SendCallbackSync("onList", npcID, npcName, content, options); err != nil {

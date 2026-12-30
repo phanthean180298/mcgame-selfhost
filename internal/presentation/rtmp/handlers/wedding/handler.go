@@ -23,7 +23,7 @@ const (
 	eventStart   = 117
 	eventBooked  = 118
 	eventRings   = 119
-	homeMap      = 200
+	homeMap      = 30
 	genderFemale = 1
 )
 

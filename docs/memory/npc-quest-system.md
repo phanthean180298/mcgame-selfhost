@@ -18,11 +18,15 @@ Combat Flow: Click NPC (`clickNpc` RPC) -> server checks type -> `hitNpc` RPC ->
 
 `clickNpc`, `npcScript`, `npcFuncClick`, `npcFuncOther`. NPC handlers were separated from the combat package into their own `npc` package.
 
+## People with a menu of their own
+
+A click on such a person opens `onList` and never reaches the quest window by itself. Every one who has quests in the data needs the line `relatedQuestsFunc(npcID)` (`related_quests.go`) in the menu; 280, 421, 1227 and 1637 had none until 30 Dec 2026 and hid about 74 quests to take and 218 to hand in. The kinds that open a window of the client (type 6 of the six heads of the clans among them) must be in the list of `npc_interaction.go`. Ways out of the guild ground (NPC 1106) and the guild battlefield (NPC 388) are in `ways_out.go`. The whole audit: `docs/research/2026-12-30_01_NPC_AUDIT_RESEARCH.html`.
+
 ## NPC Healing System
 
 Implemented `npcFuncOther` RPC handler for NPC type 8 (Heal).
 
-Flow: Player clicks NPC -> `clickNpc` -> server sends `npcFuncInit` with `npcType: 8` -> client opens NpcFuncOther panel with options: ID 1=Heal character, ID 2=Heal pet (stub), ID 3=Heal both -> player confirms -> `npcFuncOther(npcId, funcId)` -> server validates, calculates cost, deducts money, restores HP/MP.
+Flow: Player clicks NPC -> `clickNpc` -> server sends `npcFuncInit` with `npcType: 8` -> client opens NpcFuncOther panel with options: ID 1=Heal character, ID 2=Heal pet, ID 3=Heal both -> player confirms -> `npcFuncOther(npcId, funcId)` -> server validates, calculates cost, deducts money, restores HP/MP.
 
 Cost Formula: `costMultiplier = min(BASIC_GET_MONEY[level] / 70000, 1)`, `healCost = ceil((missingHP + missingMP * 1.3) * costMultiplier)`. Uses `moneyBind` (ngan phieu) as default currency.
 

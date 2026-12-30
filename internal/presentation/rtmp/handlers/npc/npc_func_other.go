@@ -122,7 +122,10 @@ func (h *Handler) handleNpcHeal(ctx *rtmp.RPCContext, npcID, funcID int) (interf
 	case 1:
 		totalCost = charCost
 	case 2:
-		totalCost = 0
+		if !healPet {
+			return nil, ctx.Connection.SendCallback("onSystemSay", "Bạn không có pet chiến đấu!")
+		}
+		totalCost = petCost
 	case 3:
 		totalCost = charCost + petCost
 	default:
@@ -134,17 +137,17 @@ func (h *Handler) handleNpcHeal(ctx *rtmp.RPCContext, npcID, funcID int) (interf
 	}
 
 	currencyKey := "moneyBind"
-	currencyLabel := "ngan phieu"
+	currencyLabel := "ngân phiếu"
 	remainingCurrency := char.MoneyBind
 	if char.SelectedMoneyType == 2 {
 		currencyKey = "money"
-		currencyLabel = "bac"
+		currencyLabel = "bạc"
 		remainingCurrency = char.Money
 	}
 
 	if totalCost > 0 {
 		if remainingCurrency < totalCost {
-			ctx.Connection.SendCallback("onSystemSay", "Khong du "+currencyLabel+"!")
+			ctx.Connection.SendCallback("onSystemSay", "Không đủ "+currencyLabel+"!")
 			return nil, nil
 		}
 		if currencyKey == "money" {
@@ -199,7 +202,7 @@ func (h *Handler) handleNpcHeal(ctx *rtmp.RPCContext, npcID, funcID int) (interf
 }
 
 func (h *Handler) resolveNpcHealPet(ctx *rtmp.RPCContext, characterID int64, funcID int, costMultiplier float64) (bool, *domainpet.Pet, int64) {
-	if funcID != 3 || h.petService == nil {
+	if (funcID != 2 && funcID != 3) || h.petService == nil {
 		return false, nil, 0
 	}
 

@@ -88,11 +88,8 @@ func (h *Handler) NpcScript(ctx *rtmp.RPCContext, args []interface{}) (interface
 		}
 		return nil, nil
 	}
-	if strings.HasPrefix(funcID, "farm_quests_") {
-		idStr := funcID[len("farm_quests_"):]
-		npcID, _ := strconv.Atoi(idStr)
-		ctx.Connection.SendCallback("onNpcMsg", npcID, "Hiện chưa có nhiệm vụ nông trường mới.")
-		return nil, nil
+	if npcID, ok := relatedQuestsNPC(funcID); ok {
+		return nil, h.showRelatedQuests(ctx, characterID, npcID)
 	}
 	if handled, err := h.handleFarmScriptAction(ctx, characterID, funcID); handled || err != nil {
 		return nil, err
@@ -385,16 +382,16 @@ func (h *Handler) NpcScript(ctx *rtmp.RPCContext, args []interface{}) (interface
 		return nil, h.showNPCRules(ctx, 47)
 	case "register_activity":
 		ctx.Connection.SendCallback("onNpcMsg", 47, "Tính năng đang phát triển")
-	case "open_shop_45":
-		if err := ctx.Connection.SendCallbackSync("onOpenShop", 45); err != nil {
+	case "open_shop_43":
+		if err := ctx.Connection.SendCallbackSync("onOpenShop", 43); err != nil {
 			h.logger.Error("Failed to send onOpenShop callback", zap.Error(err))
 		}
 	case "exchange_pet_equip":
 		if err := ctx.Connection.SendCallbackSync("openShopById", 1); err != nil {
 			h.logger.Error("Failed to send openShopById callback", zap.Error(err))
 		}
-	case "related_quests_280":
-		ctx.Connection.SendCallback("onNpcMsg", 280, "Hiện chưa có nhiệm vụ nào.")
+	case leaveWarFunc:
+		return nil, h.teleportToMap(ctx, characterID, homeCity)
 	case "clan_training_ask":
 		ctx.Connection.SendCallback("onNpcMsg", 1153, "Bạn chưa khiêu chiến nhiệm vụ tu hành của gia tộc này, hãy đến gặp Trưởng Lão Vô")
 	case "view_battle":
