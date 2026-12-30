@@ -48,7 +48,7 @@ function world(over: Readonly<Record<string, unknown>> = {}) {
 }
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
-const settings = { programs: ["main"], heal: 0.5, rides: false, buys: false, skills: { hero: [], pet: [] } } as const;
+const settings = { programs: ["main"], heal: 0.5, rides: false, buys: false } as const;
 
 test("a quest is taken, fought for and handed in, then the run ends", async () => {
   const { auto, calls, fight } = world();
@@ -240,4 +240,48 @@ test("a material of the bag is handed to the guild while the points last", async
   await vi.advanceTimersByTimeAsync(120_000);
   expect(calls).toEqual(["take", "finish", "stand"]);
   expect(auto.state).toBe("off");
+});
+
+/** Tiêu Diêu Phù in the first place of the bag. */
+const scrolls = (template: number, until?: number) => new Map([[1, { id: 1, equipment: false, template, color: 0, place: 2101, count: 5, ...(until === undefined ? {} : { until }) }]]);
+async function wayOf(things: ReadonlyMap<number, unknown>, rides = true): Promise<{ readonly flights: number; readonly log: string }> {
+  const all = data as { flights: readonly number[] };
+  all.flights = [HOME, FIELD];
+  let flights = 0;
+  const made = world({ things, fly: (map: number) => { flights += 1; made.scene.mapId = map; return Promise.resolve({ success: true }); } });
+  made.auto.start({ ...settings, rides });
+  await vi.advanceTimersByTimeAsync(120_000);
+  all.flights = [];
+  expect(made.calls).toContain("finish");
+  return { flights, log: made.auto.log.join("\n") };
+}
+test("with a scroll in the bag nobody walks to the next map", async () => {
+  const { flights, log } = await wayOf(scrolls(1036));
+  expect(flights).toBe(2);
+  expect(log).toContain("Dùng Tiêu Diêu Phù đến Bãi nấm");
+  expect(log).not.toContain("đi bộ");
+});
+test("a scroll with an end date and one for groups count too, an old one does not", async () => {
+  expect((await wayOf(scrolls(1515, Date.now() + 3_600_000))).flights).toBe(2);
+  expect((await wayOf(scrolls(2947))).flights).toBe(2);
+  expect((await wayOf(scrolls(1515, Date.now() - 1))).flights).toBe(0);
+});
+test("without a scroll the log says why it walks, and gold is never spent", async () => {
+  const { flights, log } = await wayOf(new Map());
+  expect(flights).toBe(0);
+  expect(log).toContain("Trong túi không có Tiêu Diêu Phù, đi bộ đến Bãi nấm");
+  expect((await wayOf(scrolls(1036), false)).flights).toBe(0);
+});
+test("chosen skills count at once, during a run and outside it, and medicine only during a run", async () => {
+  const { auto, fight } = world();
+  const about = fight as typeof fight & { tactics?: unknown };
+  const skills = { hero: [7], pet: [] };
+  auto.useSkills(skills);
+  expect(about.tactics).toEqual({ skills, heal: 0 });
+  auto.start(settings);
+  expect(about.tactics).toEqual({ skills, heal: 0.5 });
+  auto.useSkills({ hero: [8], pet: [] });
+  expect(about.tactics).toEqual({ skills: { hero: [8], pet: [] }, heal: 0.5 });
+  auto.stop();
+  expect(about.tactics).toEqual({ skills: { hero: [8], pet: [] }, heal: 0 });
 });

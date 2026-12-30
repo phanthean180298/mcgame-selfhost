@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { canPlay, mayTake, nextJob, reachFrom, THE_BOARD, waresOf, type AutoData, type QuestRule, type Situation } from "../src/game/auto.ts";
+import { canPlay, mayTake, nextJob, reachFrom, ScrollSteps, THE_BOARD, waresOf, type AutoData, type QuestRule, type Situation } from "../src/game/auto.ts";
 import { Step, type Progress } from "../src/game/quests.ts";
 import { QuestState } from "../src/game/talk.ts";
 
@@ -87,9 +87,15 @@ test("the board is asked last, and only playable quests are wanted from it", () 
   expect([NOTE, FAR].map((id) => canPlay(id, data, hunts, now()))).toEqual([true, false]);
   expect(canPlay(NOTE, data, hunts, now({ skipped: new Set([NOTE]) }))).toBe(false);
 });
-test("a scroll is used for a long way, not for the next map", () => {
+test("whoever carries a scroll flies to every map it leads to, even the next one", () => {
   const long = { 1: [[0, 2, 0, 0]], 2: [[0, 3, 0, 0]], 3: [[0, 4, 0, 0]] } as unknown as Parameters<typeof reachFrom>[0];
-  const reach = reachFrom(long, {}, 1, 0, [2, 3, 4]);
+  expect([2, 3].map((map) => reachFrom(long, {}, 1, 0, [2, 3]).get(map)?.first)).toEqual([{ by: "scroll", to: 2 }, { by: "scroll", to: 3 }]);
+  expect(reachFrom(long, {}, 1, 0, [3]).get(4)?.first).toEqual({ by: "scroll", to: 3 });
+  expect(reachFrom(long, {}, 1, 0, [3]).get(2)?.first).toEqual({ by: "foot", to: 2 });
+});
+test("in a group a scroll is kept for a long way", () => {
+  const long = { 1: [[0, 2, 0, 0]], 2: [[0, 3, 0, 0]], 3: [[0, 4, 0, 0]] } as unknown as Parameters<typeof reachFrom>[0];
+  const reach = reachFrom(long, {}, 1, 0, [2, 3, 4], ScrollSteps.grouped);
   expect([2, 3, 4].map((map) => reach.get(map)?.first?.by)).toEqual(["foot", "foot", "scroll"]);
   expect(reachFrom(long, {}, 1, 0).get(4)?.first?.by).toBe("foot");
 });

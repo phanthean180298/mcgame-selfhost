@@ -1,11 +1,11 @@
-# Automatic player (Tự động)
+# Automatic player (Trợ Lý Nhiệm Vụ)
 
-The side button "Auto" of client-web opens a window that plays quests by itself. It replaces nothing on the server: every step is a call a player could make by hand, and the server checks it in the same way. No reward, limit or odds were changed.
+The side button "Trợ lý" of client-web opens the window "Trợ Lý Nhiệm Vụ" (until 30/12 "Tự động"), which plays quests by itself. The name is a proposal, kept in `ASSISTANT` in `autoPanel.ts` and in the button of `sideMenu.ts`; "Ủy thác" was avoided because the window for time offline has it. How to fight is a separate matter since 30/12: the side button "Auto" opens "Auto trong trận" (`autoSkillsPanel.ts`). It replaces nothing on the server: every step is a call a player could make by hand, and the server checks it in the same way. No reward, limit or odds were changed.
 
 ## Parts
 - `client-web/tools/pack/auto.ts` packs `data/auto.json` (about 300 KB): quest rules, givers and their places, people to fight, drops, paid rides, loops. Part of `pnpm pictures words`.
 - `client-web/src/game/auto.ts` plans the next step (`nextJob`) and the way there (`reachFrom`). It has no side effects.
-- `client-web/src/auto.ts` runs the plan. `client-web/src/ui/autoPanel.ts` is the window; its choices stay in localStorage under `auto`.
+- `client-web/src/auto.ts` runs the plan. `client-web/src/ui/autoPanel.ts` is the window; its choices stay in localStorage under `auto`. `client-web/src/ui/autoSkillsPanel.ts` holds the order of the skills and hands it over with `Auto.useSkills`, also during a run.
 - `internal/application/quest/loop_trial.go` pairs the champions of the Tu Luyện loop (NPC 1152 to 1157) with quests 7532 to 7537. Their rows name no quest, so before this they could not be fought.
 
 ## Programs
@@ -61,7 +61,7 @@ Within a program: hand in, then go on with an open quest, then take a new one, t
 
 ## Fights
 - `src/game/tactics.ts` chooses, `Fight.tactics` holds the choice while the automatic player runs. Without it, or without chosen skills, the last order given by hand is repeated as before.
-- Skills are used one after the other in the order of the window (page "Trong trận"), separately for the character and the pet. One without MP or SP, or without a target, is passed over. A skill for friends goes to the one with the smallest part of life left. The order is kept for each character under `auto-skills-<id>`.
+- Skills are used one after the other in the order of the window "Auto trong trận", separately for the character and the pet. One without MP or SP, or without a target, is passed over. A skill for friends goes to the one with the smallest part of life left. The order is kept for each character under `auto-skills-<id>`.
 - The character takes medicine on its turn: for its own life first, then for the pet's, both below the chosen part, then mana below 20%. The level of the medicine is respected. The pet never spends its turn on medicine.
 
 ## Handbook bosses
@@ -79,5 +79,7 @@ Within a program: hand in, then go on with an open quest, then take a new one, t
 ## Staying on, and scrolls
 - Automatic fighting is kept for each character in localStorage (`auto-fight-<id>`), so it lasts through turns, fights and visits until the player switches it off. A run switches it on without keeping that, and only the player's Dừng puts it back.
 - The chosen skills count in every automatic fight, medicine only during a run.
-- With a Tiêu Diêu Phù (1036) in the bag and "Dùng dịch chuyển" ticked, a way of three gates or more, or one that needs a guide, begins with `useTransport`. It leads to the 55 maps with `t` above 0. Without a scroll in the bag the server takes 3 gold instead, so the client never calls it then.
+- With "Dùng Tiêu Diêu Phù" ticked and a scroll in the bag, every way to another map begins with `useTransport`, the next map included (30/12: before, ways of one or two gates were walked, which Phan reported). Maps without `t` above 0 are reached from the nearest one a scroll leads to, or on foot when they are next door. Every kind of scroll counts that the server takes (`fareFor` in `game/world.ts`): with an end date, plain, for groups.
+- In a group the old limit of three gates stays (`ScrollSteps.grouped`), because the server takes whoever flies alone out of the group.
+- Without a scroll in the bag the log says so and the character walks. The server would take 3 gold then, so the client never calls it.
 - The scroll costs 15,000 silver, 10 at a time, in the shops 5 to 10. The player buys it.

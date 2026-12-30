@@ -4,11 +4,8 @@
 .auto-group h3 { grid-column: 1 / -1; font-size: 12px; color: #ffdf71; }
 .auto-group .tick { min-height: 24px; }
 .auto-group .tick:disabled { color: #a9bcc0; cursor: default; }
-.original.auto .tabs button { width: 76px; }
-.auto-pages > .auto-page, .auto-pages > .auto-fights { height: 324px; padding-top: 8px; overflow: auto; }
-.auto-page { display: grid; align-content: start; gap: 8px; }
-.auto-page[hidden], .auto-fights[hidden] { display: none; }
-.auto-fights { padding-inline: 4px; }
+.auto-page { height: 344px; padding-top: 4px; overflow: auto; display: grid; align-content: start; gap: 8px; }
+.original.auto-order > .auto-fights { inset: 42px 14px 14px; padding-inline: 4px; overflow: auto; }
 .auto-fights p { margin: 0 0 8px; font-size: 11px; line-height: 1.4; }
 .auto-fights h3 { margin: 0 0 6px; font-size: 12px; color: #ffdf71; }
 .auto-skills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }

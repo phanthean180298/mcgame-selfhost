@@ -15,4 +15,6 @@
 @media (max-width: 959px) and (min-height: 481px) { #ui > .side-menu { top: calc(292px + env(safe-area-inset-top)); } }
 @media (max-height: 480px) { #ui > .side-menu { top: calc(112px + env(safe-area-inset-top)); } .side-list { grid-template-columns: 1fr 1fr; } }
 @media (pointer: coarse) { .side-menu .word-btn { height: 34px; } }
+/* Ten buttons have to end above the bars of an upright phone. */
+@media (pointer: coarse) and (max-width: 959px) and (min-height: 481px) { .side-menu .word-btn { height: 30px; } }
 #ui:has(> .battle-bar, > .quit-watch) > .side-menu { display: none; }

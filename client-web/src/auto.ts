@@ -2,7 +2,7 @@
 import { later, pause } from "./clock.ts";
 import { Climbing } from "./climbing.ts";
 import { freePlace, pagesOf } from "./game/bag.ts";
-import { Bosses, canPlay, nextJob, reachFrom, SCROLL, THE_BOARD, waresOf, type AutoData, type Job, type Program, type Situation, type Wares } from "./game/auto.ts";
+import { Bosses, canPlay, nextJob, reachFrom, ScrollSteps, THE_BOARD, waresOf, type AutoData, type Job, type Program, type Situation, type Wares } from "./game/auto.ts";
 import type { Dict, Skill } from "./game/battle.ts";
 import { nextBoss } from "./game/handbook.ts";
 import { numberOf } from "./game/hero.ts";
@@ -12,13 +12,14 @@ import { Step, type Ways } from "./game/quests.ts";
 import { coinsFor } from "./game/moneyLock.ts";
 import { refused, type Session } from "./game/session.ts";
 import { NO_SKILLS, type Row, type Skills } from "./game/tactics.ts";
+import { fareFor } from "./game/world.ts";
 import type { Fight } from "./fight.ts";
 import { autoData, questRow, roads, shops } from "./ui/data.ts";
 import { wordsOf } from "./ui/dom.ts";
 import type { Goal, Scene } from "./world/scene.ts";
 
 export type AutoState = "off" | "running" | "held";
-export interface Settings { readonly programs: readonly Program[]; /** Part of the life below which medicine is taken. */ readonly heal: number; readonly rides: boolean; /** Whether missing things may be bought for silver. */ readonly buys: boolean; /** Skills for the fights, one after the other. */ readonly skills: Skills }
+export interface Settings { readonly programs: readonly Program[]; /** Part of the life below which medicine is taken. */ readonly heal: number; readonly rides: boolean; /** Whether missing things may be bought for silver. */ readonly buys: boolean }
 
 const TICK = 300;
 const NEAR = 120;
@@ -54,7 +55,9 @@ export class Auto {
   words = "Chưa chạy.";
   log: readonly string[] = [];
   readonly changed = new Set<() => void>();
-  private settings: Settings = { programs: [], heal: 0.5, rides: true, buys: false, skills: NO_SKILLS };
+  private settings: Settings = { programs: [], heal: 0.5, rides: true, buys: false };
+  /** Skills for the fights, one after the other. They come from a window of their own. */
+  private chosen: Skills = NO_SKILLS;
   private wares: Wares = new Map();
   /** Pets from before the run. A quest that would take one of them is left to the player. */
   private owned: ReadonlySet<number> = new Set();
@@ -104,7 +107,10 @@ export class Auto {
     this.back = later(() => { if (this.fight.fighting) this.wait(); else this.resume(); }, REST);
   }
   /** The chosen skills count in every automatic fight. Medicine is only taken during a run. */
-  prefer(settings: Settings): void { if (this.state !== "running") this.fight.tactics = { skills: settings.skills, heal: 0 }; }
+  useSkills(skills: Skills): void {
+    this.chosen = skills;
+    this.fight.tactics = { skills, heal: this.state === "running" ? this.settings.heal : 0 };
+  }
   hold(words: string): void {
     if (this.state !== "running") return;
     this.leave("held", words);
@@ -121,7 +127,7 @@ export class Auto {
   private go(words: string): void {
     this.turn += 1;
     this.state = "running";
-    this.fight.tactics = this.settings;
+    this.useSkills(this.chosen);
     this.fight.standsUp = true;
     this.back?.();
     this.back = undefined;
@@ -137,7 +143,7 @@ export class Auto {
     if (this.isDown && !this.fight.fighting) this.fight.askRevive();
     this.back?.();
     this.back = undefined;
-    this.prefer(this.settings);
+    this.useSkills(this.chosen);
     this.stopHunt();
     this.say(words);
     this.tell(words);
@@ -231,12 +237,12 @@ export class Auto {
       reach: this.reach(data, ways), wares: this.wares, pay: session.pay,
     };
   }
-  /** Only the bag counts: with a scroll elsewhere the server would take gold. */
-  private get hasScroll(): boolean { return [...lying(this.session.things, Places.bag).values()].some(({ template, equipment }) => !equipment && template === SCROLL); }
+  /** Every kind the server takes counts, but only in the bag: without one there it would take gold. */
+  private get hasScroll(): boolean { return !fareFor([...lying(this.session.things, Places.bag).values()], false, Date.now(), "").asks; }
   private countOf(item: number): number { return [...this.session.things.values()].reduce((sum, { template, equipment, count }) => sum + (!equipment && template === item ? count : 0), 0); }
   private reach(data: AutoData, ways: Ways): ReturnType<typeof reachFrom> {
     const { self, pay } = this.session;
-    return reachFrom(ways, this.settings.rides ? data.rides : {}, this.scene.mapId, numberOf(self, pay.silver), this.settings.rides && this.hasScroll ? data.flights : []);
+    return reachFrom(ways, this.settings.rides ? data.rides : {}, this.scene.mapId, numberOf(self, pay.silver), this.settings.rides && this.hasScroll ? data.flights : [], this.scene.leads || this.scene.follows ? ScrollSteps.grouped : ScrollSteps.alone);
   }
 
   /** Leaves the server the time it wants between two calls of the same kind, and does not wait for ever. */
@@ -291,11 +297,15 @@ export class Auto {
     const leg = this.reach(data, ways).get(job.map)?.first;
     const { names } = await roads();
     if (!leg) throw new Error(`Chưa có đường đến ${names[job.map] ?? "nơi làm nhiệm vụ"}.`);
-    this.say(`Đang đến ${names[job.map] ?? "bản đồ khác"}…`);
+    const goal = names[job.map] ?? "bản đồ khác";
     const from = this.scene.mapId;
-    if (leg.by === "foot") await this.scene.travel({ map: leg.to });
+    if (leg.by === "foot") {
+      this.say(this.settings.rides && !this.hasScroll ? `Trong túi không có Tiêu Diêu Phù, đi bộ đến ${goal}…` : `Đang đi bộ đến ${goal}…`);
+      await this.scene.travel({ map: leg.to });
+    }
     else if (leg.by === "scroll") { this.say(`Dùng Tiêu Diêu Phù đến ${names[leg.to] ?? "bản đồ khác"}…`); await this.order("scroll", () => this.session.fly(leg.to)); }
     else {
+      this.say(`Nhờ NPC đưa đến ${goal}…`);
       await this.walkTo(data, leg.npc, turn);
       await this.order("service", () => this.session.service(leg.npc, leg.choice));
     }

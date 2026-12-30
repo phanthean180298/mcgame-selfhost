@@ -2,7 +2,7 @@
 import "./sideMenu.css";
 import { make } from "./dom.ts";
 
-const BUTTONS = ["Nạp", "Chế tạo", "Luyện", "Sản xuất", "Auto", "Ủy thác", "Trang Viên", "Đấu Pet", "Bay"] as const;
+const BUTTONS = ["Nạp", "Chế tạo", "Luyện", "Sản xuất", "Auto", "Trợ lý", "Ủy thác", "Trang Viên", "Đấu Pet", "Bay"] as const;
 export type SideName = (typeof BUTTONS)[number];
 /** Small screens start with the column folded. */
 const small = matchMedia("(max-width: 959px), (max-height: 480px)");

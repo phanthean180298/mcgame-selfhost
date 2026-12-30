@@ -72,15 +72,12 @@ export type Leg = { readonly by: "foot"; readonly to: number } | { readonly by: 
 export interface Reach { readonly steps: number; readonly first: Leg | undefined }
 /** A ride counts more than a gate, so money is only spent where it saves a real detour. */
 const RIDE_STEPS = 3;
-/** A scroll saves the walk to the guide, so it is worth it from the third gate on. */
-const SCROLL_STEPS = 2.5;
-/** Tiêu Diêu Phù. The server takes this kind first. */
-export const SCROLL = 1036;
-
-const STEPS: Readonly<Record<Leg["by"], number>> = { foot: 1, ride: RIDE_STEPS, scroll: SCROLL_STEPS };
+/** What a scroll counts. Less than a gate: whoever carries scrolls wants no walk to another map at all. In a group it is kept for ways of three gates and more, because the server takes whoever flies alone out of the group. */
+export const ScrollSteps = { alone: 0.5, grouped: 2.5 } as const;
+const STEPS: Readonly<Record<Exclude<Leg["by"], "scroll">, number>> = { foot: 1, ride: RIDE_STEPS };
 
 /** How far every map is, and how the way there begins. One scroll is enough for any way, and it is best used at once. */
-export function reachFrom(ways: Ways, rides: AutoData["rides"], from: number, money: number, flights: readonly number[] = []): ReadonlyMap<number, Reach> {
+export function reachFrom(ways: Ways, rides: AutoData["rides"], from: number, money: number, flights: readonly number[] = [], scroll: number = ScrollSteps.alone): ReadonlyMap<number, Reach> {
   const sure = new Map<number, Reach>();
   const open = new Map<number, Reach>([[from, { steps: 0, first: undefined }]]);
   while (open.size > 0) {
@@ -93,7 +90,7 @@ export function reachFrom(ways: Ways, rides: AutoData["rides"], from: number, mo
       ...(map === from ? flights.map((to): Leg => ({ by: "scroll", to })) : []),
     ];
     for (const leg of legs) {
-      const steps = reach.steps + STEPS[leg.by];
+      const steps = reach.steps + (leg.by === "scroll" ? scroll : STEPS[leg.by]);
       if (sure.has(leg.to) || (open.get(leg.to)?.steps ?? Infinity) <= steps) continue;
       open.set(leg.to, { steps, first: reach.first ?? leg });
     }
