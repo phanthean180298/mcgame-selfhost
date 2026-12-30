@@ -21,6 +21,8 @@ export interface TeamWork {
   readonly title: string; readonly guide: string; readonly yes: string; readonly done: string; readonly open: readonly Place[];
   /** A name by chance, only where the team still needs one. */
   readonly name?: string;
+  /** Which pets may stand here, asked again after the team is loaded. Without it every locked pet may. */
+  readonly fits?: (pet: number) => boolean;
   readonly load: () => Promise<Team>; readonly save: (team: Team) => Promise<void>;
 }
 
@@ -54,7 +56,7 @@ export class PetTeamPanel {
   /** Locked pets the player may lead, the strongest first. */
   private pets(): readonly Pet[] {
     const level = Number(this.session.self.level ?? 0);
-    return [...this.session.pets.values()].filter((pet) => isLocked(pet) && numberOf(looksOf(pet), "useLv") <= level).sort((one, two) => numberOf(two, "exp") - numberOf(one, "exp") || (Number(two.growRate) || 0) - (Number(one.growRate) || 0));
+    return [...this.session.pets.values()].filter((pet) => isLocked(pet) && (this.work?.fits?.(idOf(pet)) ?? true) && numberOf(looksOf(pet), "useLv") <= level).sort((one, two) => numberOf(two, "exp") - numberOf(one, "exp") || (Number(two.growRate) || 0) - (Number(one.growRate) || 0));
   }
   private put(pet: Pet): void {
     const place = this.work!.open.find((one) => !this.team.has(one));

@@ -21,6 +21,7 @@ import { VipPanel } from "./ui/vipPanel.ts";
 import { DiaryPage, type Ways } from "./ui/diaryPage.ts";
 import { DailyPanel } from "./ui/dailyPanel.ts";
 import { FindBackPanel } from "./ui/findBackPanel.ts";
+import { WILD_ARENA } from "./game/petArena.ts";
 import { PetArenaPanel } from "./ui/petArenaPanel.ts";
 import { PetTeamPanel } from "./ui/petTeamPanel.ts";
 import { MailPanel } from "./ui/mailPanel.ts";
@@ -214,6 +215,7 @@ async function play(signing: Promise<Session>): Promise<void> {
     };
     const teams = new PetTeamPanel(session, ui, tell);
     const petArena = new PetArenaPanel(session, ui, teams, meeting, tell);
+    const wildArena = new PetArenaPanel(session, ui, teams, meeting, tell, WILD_ARENA);
     const findBack = new FindBackPanel(session, ui, tell);
     const achieved = new AchievementPanel(deeds, session, ui, tell);
     const eventDoors = Object.fromEntries(DAILY_EVENTS.map(([panel, event, name]) => [panel, () => openEvent(event, name)]));
@@ -233,7 +235,7 @@ async function play(signing: Promise<Session>): Promise<void> {
     const workshop = new WorkshopPanel(session, ui, tell);
     const life = new LifePanel(session, ui, tell, bag);
     const [farm, offline] = [new FarmPanel(session, ui, teams, tell), new OfflinePanel(session, ui, tell)];
-    const side = showSideMenu(ui, { "Bay": () => scene.changeFlight(), "Nạp": () => exchange.toggle(), "Luyện": () => pets.train(), "Chế tạo": () => workshop.toggle(), "Sản xuất": () => life.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => autoFight.toggle(), "Trợ lý": () => auto.toggle(), "Đấu Pet": () => petArena.toggle() }, tell);
+    const side = showSideMenu(ui, { "Bay": () => scene.changeFlight(), "Nạp": () => exchange.toggle(), "Luyện": () => pets.train(), "Chế tạo": () => workshop.toggle(), "Sản xuất": () => life.toggle(), "Ủy thác": () => offline.toggle(), "Trang Viên": () => farm.toggle(), Auto: () => autoFight.toggle(), "Trợ lý": () => auto.toggle(), "Đấu Pet": () => petArena.toggle(), "Hoang Thú": () => wildArena.toggle() }, tell);
     const showFlight = (up: boolean): void => side.rename("Bay", up ? "Xuống" : "Bay");
     scene.onFlight = showFlight;
     showFlight(scene.flying);

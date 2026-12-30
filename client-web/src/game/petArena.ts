@@ -1,9 +1,14 @@
-/** The pet arena: teams of the same group ranked against each other. The server ranks from nought, windows from one. */
+/** The pet arenas: teams of the same group ranked against each other. The server ranks from nought, windows from one. The second arena, for ordinary pets, has the same calls with "Wild" behind them. */
 import type { Value } from "../net/channel.ts";
 import { dict, listOf, type Dict } from "./battle.ts";
 import { listFor, NO_ORDERS, ordersOf, type Orders } from "./petOrders.ts";
 import { idOf, looksOf, type Pet } from "./pets.ts";
 import type { Session } from "./session.ts";
+
+/** Which of the two arenas: its name, what stands behind its calls, and its points and shop. */
+export interface ArenaKind { readonly title: string; readonly calls: "" | "Wild"; readonly points: string; readonly coin: string; readonly shop: number }
+export const PET_ARENA: ArenaKind = { title: "Đấu pet", calls: "", points: "paPnt", coin: "điểm đấu pet", shop: 98 };
+export const WILD_ARENA: ArenaKind = { title: "Hoang Thú Tranh Hùng", calls: "Wild", points: "wildPnt", coin: "điểm Hoang Thú", shop: 136 };
 
 export interface Rival { readonly id: number; readonly rank: number; readonly team: string; readonly owner: string; readonly rate: string }
 export interface Own { readonly rank: number; readonly today: number; readonly most: number; readonly readyAt: number; readonly combo: number; readonly lastRank: number; readonly group: number }
@@ -22,7 +27,7 @@ const GROWS = 1.02;
 const awardAt = (group: number, step: number): number => Math.round((AWARDS[group] ?? AWARDS[0]!) * GROWS ** step);
 /** The four chests: ranks from and to, and the steps of their points. */
 export const CHESTS = [[3256, 200, 101, 0, 99], [3257, 100, 51, 100, 149], [3258, 50, 11, 150, 189], [3259, 10, 1, 190, 199]] as const;
-export const chestWords = (group: number, [, last, first, from, to]: (typeof CHESTS)[number]): string => `Phần thưởng ${last}: điểm đấu pet từ ${awardAt(group, from)}~${awardAt(group, to)}, xếp hạng từ ${first} đến ${last} thì sẽ được nhận thưởng này`;
+export const chestWords = (group: number, [, last, first, from, to]: (typeof CHESTS)[number], coin = PET_ARENA.coin): string => `Phần thưởng ${last}: ${coin} từ ${awardAt(group, from)}~${awardAt(group, to)}, xếp hạng từ ${first} đến ${last} thì sẽ được nhận thưởng này`;
 
 /** From left to right in the window. Only as many as the level allows are open. */
 export const PLACES = [8, 6, 5, 7, 9] as const;
@@ -60,9 +65,11 @@ export class PetArena {
   /** On when an own fight is shown right after it, as the box in the window says. Forgotten when the game is left, as in the original. */
   isShown = false;
   readonly changed = new Set<() => void>();
-  constructor(private readonly session: Session) {
-    session.listen("onGetEnemies", (all) => { this.keep(all); this.draw(); });
-    session.listen("onPetArenaFight", (value) => {
+  /** The pets the server lets in, once it has told them. The pet arena takes every kind and tells none. */
+  fits: ReadonlySet<number> | undefined;
+  constructor(private readonly session: Session, private readonly kind: ArenaKind = PET_ARENA) {
+    session.listen(this.call("onGetEnemies"), (all) => { this.keep(all); this.draw(); });
+    session.listen(this.call("onPetArenaFight"), (value) => {
       const news = dict(value);
       this.keepReport(reportOf(value));
       if (!news.guest) this.own = { ...this.own, today: Number(news.today ?? this.own.today), combo: Number(news.maxCombo ?? this.own.combo), readyAt: this.readyAt(news.cd ?? this.own.readyAt) };
@@ -70,23 +77,28 @@ export class PetArena {
       this.draw();
       if (this.isShown && !news.guest && news.bid) session.sendOnly("replayPetFight", news.bid);
     });
-    session.listen("addArenaNum", (value) => { this.own = { ...this.own, most: Number(dict(value).max ?? this.own.most) }; this.draw(); });
+    session.listen(this.call("addArenaNum"), (value) => { this.own = { ...this.own, most: Number(dict(value).max ?? this.own.most) }; this.draw(); });
   }
+  call(name: string): string { return name + this.kind.calls; }
   /** The original tells in its log, not in a notice, why a button does nothing. */
   note(words: string): void { this.keepReport({ id: 0, before: "", name: "", words }); this.draw(); }
   waitLeft(now = Date.now()): number { return Math.max(0, Math.min(WAIT, Math.floor((this.own.readyAt - now) / SECOND))); }
   /** Asks again only when the window opens, as the original does. */
-  async load(): Promise<void> { await this.session.ask("getPetArenaData", false); }
-  fight(rival: Rival): void { this.session.sendOnly("petArenaFight", rival.id, [rival.rank - 1]); }
-  buyFight(): void { this.session.sendOnly("addPetFightNum", this.own.most); }
+  async load(): Promise<void> { await this.session.ask(this.call("getPetArenaData"), false); }
+  fight(rival: Rival): void { this.session.sendOnly(this.call("petArenaFight"), rival.id, [rival.rank - 1]); }
+  buyFight(): void { this.session.sendOnly(this.call("addPetFightNum"), this.own.most); }
   async endWait(): Promise<void> {
-    if ((await this.session.askNumber("clearArenaCD")) !== 1) return;
+    if ((await this.session.askNumber(this.call("clearArenaCD"))) !== 1) return;
     this.own = { ...this.own, readyAt: 0 };
     this.draw();
   }
-  takeAward(): void { this.session.sendOnly("getPetRankAward"); }
-  async enter(name: string, team: Team): Promise<void> { await this.session.ask("petArenaTicket", name, teamFor(team)); }
-  async team(): Promise<Team> { return teamOf((await this.session.askFor("onGetPetConf", "getPetArenaConf")).conf1); }
+  takeAward(): void { this.session.sendOnly(this.call("getPetRankAward")); }
+  async enter(name: string, team: Team): Promise<void> { await this.session.ask(this.call("petArenaTicket"), name, teamFor(team)); }
+  async team(): Promise<Team> {
+    const { conf1, pets } = await this.session.askFor(this.call("onGetPetConf"), this.call("getPetArenaConf"));
+    if (this.kind.calls) this.fits = new Set(listOf(pets).map(Number));
+    return teamOf(conf1);
+  }
   private keepReport(report: Report): void { this.log = [...this.log, report].slice(-LOG_LENGTH); }
   private readyAt(value: Value | undefined): number { const at = Number(value) || 0; return at > 0 ? Math.min(at, Date.now() + WAIT * SECOND) : 0; }
   private keep(all: Value | undefined): void {

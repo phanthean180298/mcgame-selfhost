@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { chestWords, CHESTS, clashes, groupAt, PetArena, placesAt, priceOfFight, priceOfWait, teamFor, teamOf } from "../src/game/petArena.ts";
+import { chestWords, CHESTS, clashes, groupAt, PetArena, placesAt, priceOfFight, priceOfWait, teamFor, teamOf, WILD_ARENA } from "../src/game/petArena.ts";
 import type { Pet } from "../src/game/pets.ts";
 import type { Session } from "../src/game/session.ts";
 import type { Value } from "../src/net/channel.ts";
@@ -39,6 +39,19 @@ test("shows itself among its rivals and remembers a fight", () => {
   expect([arena.own.today, arena.log[0]!.words, arena.waitLeft() <= 600, arena.waitLeft() > 590]).toEqual([3, " thành công, nhận 0 điểm", true, true]);
   arena.note("Chỉ 10 cơ hội");
   expect(arena.log.at(-1)).toMatchObject({ name: "", words: "Chỉ 10 cơ hội" });
+});
+test("the arena of ordinary pets keeps its own calls and lets in only the pets the server names", async () => {
+  const [heard, sent] = [new Map<string, (...parts: Value[]) => void>(), [] as Value[][]];
+  const askFor = (answer: string, call: string): Promise<Value> => { sent.push([answer, call]); return Promise.resolve({ conf1: { 5: { pid: 7 } }, pets: [7, 9] }); };
+  const arena = new PetArena({ me: "1", askFor, listen: (call: string, act: (...parts: Value[]) => void) => heard.set(call, act), sendOnly: (...parts: Value[]) => sent.push(parts) } as unknown as Session, WILD_ARENA);
+  expect([...heard.keys()]).toEqual(["onGetEnemiesWild", "onPetArenaFightWild", "addArenaNumWild"]);
+  arena.takeAward();
+  expect((await arena.team()).get(5)?.pet).toBe(7);
+  expect([arena.fits?.has(9), arena.fits?.has(8)]).toEqual([true, false]);
+  expect(sent).toEqual([["getPetRankAwardWild"], ["onGetPetConfWild", "getPetArenaConfWild"]]);
+  arena.isShown = true;
+  heard.get("onPetArenaFightWild")!({ guest: false, bid: 13, result: 1 });
+  expect(sent.at(-1)).toEqual(["replayPetFight", 13]);
 });
 test("knows the group of a level", () => {
   expect([35, 74, 75, 114, 115, 135, 160].map(groupAt)).toEqual([0, 0, 1, 2, 3, 4, 5]);
