@@ -822,11 +822,13 @@ services:
       - ../frontend/s:/usr/share/nginx/html/s:ro
       - ../frontend/crossdomain.xml:/usr/share/nginx/html/crossdomain.xml:ro
 
-  # For invited testers only: `docker-compose --profile testers up -d tester-web tester-tunnel`.
+  # For invited testers only. Quick tunnel without account or domain, new address at every start:
+  # `docker-compose --profile quick up -d tester-web tester-quick`. Own domain:
+  # `docker-compose --profile testers up -d tester-web tester-tunnel`.
   # Neither service opens a port on this machine. Steps: docs/plans/2026-12-30_01_TEST_HOST.md.
   tester-web:
     container_name: mcgame-tester-web
-    profiles: [ testers ]
+    profiles: [ testers, quick ]
     mem_limit: 128m
     cpus: "0.5"
     pids_limit: 128
@@ -837,8 +839,10 @@ services:
         condition: service_started
     expose:
       - "80"
+      - "8080"
     volumes:
       - ./nginx/tester.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/tester-pages.conf:/etc/nginx/tester-pages.conf:ro
       - ${GAME_CLIENT_DIST:-/nonexistent}:/srv/client:ro
       - ${GAME_CLIENT_ART:-/nonexistent}:/srv/art:ro
 
@@ -853,9 +857,23 @@ services:
     depends_on:
       tester-web:
         condition: service_started
-    command: tunnel --no-autoupdate run
+    command: tunnel --no-autoupdate run --url ${GAME_TUNNEL_TO:-http://tester-web:80}
     environment:
       - TUNNEL_TOKEN=${GAME_TUNNEL_TOKEN:-}
+
+  # Without GAME_QUICK_ACCESS it stops at once: nobody has said who may enter.
+  tester-quick:
+    container_name: mcgame-tester-quick
+    profiles: [ quick ]
+    mem_limit: 128m
+    cpus: "0.5"
+    pids_limit: 128
+    image: cloudflare/cloudflared:2026.12.2
+    restart: "no"
+    depends_on:
+      tester-web:
+        condition: service_started
+    command: tunnel --no-autoupdate --url http://tester-web:8080 ${GAME_QUICK_ACCESS:---nobody-has-said-who-may-enter}
 
 volumes:
   db-config:
