@@ -595,3 +595,8 @@ Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đ
 - Mở từng cái như cũ: túi tự chọn quà, danh hiệu, bùa của Ảo Cảnh, món không phải túi.
 - Mỗi túi được mở rồi trừ ngay trước khi mở túi kế. Hết chỗ giữa chừng thì dừng, giữ lại phần chưa mở và nói lý do.
 - Bản đồ chưa giám định mở nhiều thì giám định và mở luôn trong một bước; quà hiện chung trong cửa sổ bản đồ. Mở 1 cái vẫn như trước.
+
+**Mây khi bay** (30/12/2026, Phan chọn mẫu A)
+
+- Mây trôi: `src/world/sky.ts`; mây pet ngồi: `src/world/seat.ts` (một phần sau pet, một phần trước chân); mây sống bằng shader: `src/world/cloud.ts`. Mây lớp trên mỏng đi quanh người chơi.
+- Hình tính bằng `~/Documents/mcgame-art/may-bay/ve-may.mjs`, `node tools/pack/run.mjs redrawn` chép thành `art/sky/{veil-1,veil-2,seat-back,seat-front}.webp`. Bốn file này phải có trên nhánh `art`. Mây gốc `cloud*.svg` vẫn được đóng gói nhưng không còn dùng.

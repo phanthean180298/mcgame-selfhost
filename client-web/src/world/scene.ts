@@ -57,6 +57,8 @@ const FARTHEST_JUMP = 160;
 /** As in the original: a look for monsters after every 100 dots, and at most one each second. */
 const LOOK_EVERY = 100;
 const LOOK_PAUSE = 1;
+/** From the spot on the ground to the middle of somebody who flies above it. */
+const MIDDLE_ALOFT = 150;
 /** From here the player talks without walking closer. */
 const TALKING = 110;
 /** Quest states of the original, and how they show over the head of an NPC. */
@@ -577,7 +579,7 @@ export class Scene implements MapEvents {
     this.sinceSort += seconds;
     if (this.sinceSort > SORT_PAUSE) this.sortOut(me);
     const { width, height } = this.app.screen;
-    this.sky.update(seconds, me.aloft, isOn(this.session?.settings.flyEffect, true), [width, height], [this.world.x, this.world.y]);
+    this.sky.update(seconds, me.aloft, isOn(this.session?.settings.flyEffect, true), [width, height], [this.world.x, this.world.y], [me.x * this.world.scale.x + this.world.x, (me.y - MIDDLE_ALOFT) * this.world.scale.y + this.world.y]);
     for (const child of [...this.high.children]) {
       const one = child as Actor;
       one.scale.set(this.sky.people);

@@ -29,6 +29,9 @@ const [DESK, PHONE] = ["may-tinh", "dien-thoai"];
 /** Dots of the redrawn covers for each step on the map. */
 const DOTS = { [DESK!]: 1.6, [PHONE!]: 1 };
 
+/** The clouds of a flight, drawn by calculation (ve-may.mjs in that folder). The names there are those of the first drawing. */
+const CLOUDS = { "veil-1": "mong-1", "veil-2": "mong-2", "seat-back": "thu", "seat-front": "thu-truoc" } as const;
+
 interface Cover { readonly k: string; readonly x: number; readonly y: number; readonly w: number; readonly h: number; readonly cut?: Cut }
 interface MapFile { readonly things: readonly { readonly id: number; readonly x: number; readonly y: number; readonly sheet?: string; readonly cut?: Cut }[] }
 export interface Redrawn { readonly maps: readonly number[]; readonly sheets: readonly string[] }
@@ -81,6 +84,7 @@ export function packRedrawn(out: string, off: boolean): void {
     if (!portrait) throw new Error(`the original has no portrait ${file}`);
     put(`icons/creature/${file}`, portrait);
   }
+  for (const [name, drawn] of Object.entries(CLOUDS)) put(`sky/${name}.webp`, readFileSync(join(ART, "may-bay", `${drawn}.webp`)));
   for (const { map, from, item } of GROUNDS) {
     const about = JSON.parse(readFileSync(join(out, `maps/${map}.json`), "utf8")) as MapFile;
     const own = new Map<number, string>();

@@ -1,5 +1,5 @@
 /** Someone on the map: draws the frames of a sheet, walks along a route and carries a name. */
-import { Assets, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
+import { Container, Graphics, Text } from "pixi.js";
 import type { Work } from "../game/gathering.ts";
 import { dyeOn, type Someone } from "../game/session.ts";
 import { lineOf, type WornTitles } from "../game/titles.ts";
@@ -11,6 +11,7 @@ import { Decorations } from "./decorations.ts";
 import { putFrame } from "./frames.ts";
 import { facing, type Point } from "./ground.ts";
 import { glowFilter, lightFilter } from "./glow.ts";
+import { Seat } from "./seat.ts";
 import { loadSheet, type Sheet } from "./sheet.ts";
 import { sheetOf } from "./look.ts";
 import { shadeKey, shadeOf } from "./shade.ts";
@@ -46,8 +47,6 @@ const RISE_TIME = 2;
 const BEAT = 0;
 const DIRECTIONS = 8;
 const PET = "pet";
-const CLOUD = "/art/sky/cloudPet.svg";
-const CLOUD_AT = { x: -40, y: -30 };
 /** From behind to before: wings, flyer, animal, figure, weapon, wings, front of the flyer. */
 const Depth = { wingsBehind: -3, flyer: -2, animal: -1, figure: 0, weapon: 1, wingsBefore: 2, flyerFront: 3 } as const;
 interface Mounted { readonly rider: Sheet; readonly animal: Sheet }
@@ -59,8 +58,8 @@ export class Actor extends Container {
   /** Everything that rises when somebody flies. The name and the shadow stay on the ground. */
   private readonly figure = new Container({ sortableChildren: true });
   private readonly attire: Readonly<Record<Part, Attire>> = { weapon: new Attire(), wings: new Attire(), flyer: new Attire(), flyerFront: new Attire() };
-  /** Pets have no flyers of their own: they stand on a cloud. */
-  private readonly cloud: Sprite | undefined;
+  /** Pets have no flyers of their own: they sit in a cloud. */
+  private readonly seat: Seat | undefined;
   private readonly decorations: Decorations;
   private gearSheets: Partial<Record<Part, string>> = {};
   private places: WornData | undefined;
@@ -107,8 +106,7 @@ export class Actor extends Container {
     this.decorations = new Decorations(this.figure);
     this.decorate();
     this.dress();
-    if (about.id.startsWith(PET)) this.cloud = new Sprite({ position: CLOUD_AT, zIndex: Depth.flyer, visible: false });
-    if (this.cloud) this.figure.addChild(this.cloud);
+    if (about.id.startsWith(PET)) this.seat = new Seat(this.figure, [Depth.flyer, Depth.flyerFront]);
     if (about.flies) this.soar(true, true);
     this.showTitles();
   }
@@ -174,8 +172,7 @@ export class Actor extends Container {
     this.isAloft = up;
     if (now) this.lift = up ? FLIGHT : 0;
     this.dressGear();
-    const { cloud } = this;
-    if (cloud && up) Assets.load<Texture>(CLOUD).then((texture) => { if (!this.destroyed) cloud.texture = texture; }).catch((error: unknown) => console.warn("The cloud of a pet could not be loaded.", error));
+    if (up) this.seat?.call();
   }
   private rise(seconds: number): void {
     const goal = this.isAloft ? FLIGHT : 0;
@@ -185,6 +182,7 @@ export class Actor extends Container {
       if (this.lift === 0) this.dressGear();
     }
     if (this.figure.y !== -this.lift) this.figure.y = -this.lift;
+    this.seat?.update(seconds, this.isAloft || this.lift > 0);
   }
   /** Gets on an animal, or off again. Special clothes have no pictures for riding, so they stay on foot as in the original. */
   ride(animal: string | undefined): void {
@@ -359,7 +357,6 @@ export class Actor extends Container {
       else if (this.action !== FALLEN) this.action = STAND;
       this.stopPlaying();
     }
-    if (this.cloud) this.cloud.visible = flies;
     this.drawAttire(Boolean(rides), flies);
     const key = `${rides ? "on" : ""}${frame}`;
     const [isNew, isOther] = [fresh || key !== this.drawn, fresh || key.startsWith("on") !== this.drawn.startsWith("on")];
