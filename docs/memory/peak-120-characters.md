@@ -88,6 +88,33 @@ The rules and the check: [rules-for-made-characters.md](rules-for-made-character
 - The main magic weapon of Hạo Thiên had the numbers of rank 8 at level 15 and now has the top of rank 7.
 - Hạo Thiên after this: HP 4,678,771, attack 587,050, speed 129,710. PeakPhan120 HP 14,749,526; PeakLien120 attack 1,721,245, PeakKiem120 1,751,106, PeakThoSan120 1,760,738.
 
+## peak9: PeakKiem160 (30 December 2026)
+
+A knight of level 160 built for chain, character 780, added with a one-time tool that is not in the repository. `-set 160 -build` neither knows nor changes it. `peakchar -check 780` gives 0 faults.
+
+| | HP | Attack | Critical | Armour pierce | Chain |
+|---|---|---|---|---|---|
+| Character | 6,938,513 | about 953,000 | 259 | not measured apart | 61% |
+| Thỏ Baby (evolved, level 160) | 4,033,671 | magic 933,673 | 114.5 | 16.5 | 54.58% |
+
+- Chain of the character: Liên Hoàn Quyết 10 +29, sword 2145 +21 (6 in the table, times 3.5 for orange Trác Việt), monster hearts +11 (the best filling of the five boxes, searched over every kind of heart). No title, gem, seal, medal, Kỳ Linh line or rune gives chain to a character. Food gives +10 or +15 for a time.
+- Chain of the pet: 35 of the creature, 14 of Liên Tỏa Phản Ứng 3, 5.58 of Bão Tố. The carved medal Cực Quang Chi Tài (255, chain +10) is set but adds nothing: `feature_props.go` has no entry for property 12. Mending it changes power, so it waits for Phan.
+- Titles, ten without an end: 403 worn, 229, 82, 288, 328, 325, 335, 425, 156, 90. Each is the top of its family and none names a class. The data has the medal of all but 229 (Chiến Trường Dũng Sĩ, level 50); 335 needs level 130. How a player gets the medal of 403, 82, 288, 425 and 156 is not in the data.
+- Left out: Hào Quang Chiến Thần and Chiến Thần Bảo Hộ (test skills, no way to learn), rebirth skills, mount, Ma Pháp Bí Trận. The guild skills are in, as on the other peaks.
+- Souls of the gear: armour pierce at the highest number the table names, nothing where it names none.
+
+Fights against a boss with the fight code of the server, 30 each, stopped at round 30, the knight always using Bài Sơn Đảo Hải 10, no healer:
+
+| Boss | Won | Turns of the knight | Chained | Per fight, mean and most | Longest run in a row |
+|---|---|---|---|---|---|
+| Mehdi | 30 of 30, 2 rounds | 60 | 16 of the 24 blows that did not kill | 0.5 / 1 | 1 |
+| Rada | 0 of 30 | 213 | 126 (59%) | 4.2 / 10 | 7 |
+| Endless Corridor 11 | 0 of 30 | 227 | 128 (56%) | 4.3 / 14 | 6 |
+| Rada, food +15 | 0 of 30 | 210 | 161 (77%) | 5.4 / 12 | 12 |
+| Endless Corridor 11, food +15 | 0 of 30 | 323 | 244 (76%) | 8.1 / 23 | 13 |
+
+One cast chains at most once, at 60% of its strength (`turn_builder.go`, `ComboDamageMulti`). The original gives no number for either.
+
 ## Fights (10 each, no potions or food)
 
 | | Mehdi | Rada | Floor 11 |
