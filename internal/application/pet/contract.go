@@ -72,13 +72,7 @@ func (s *Service) contractPetsWithGrowRate(ctx context.Context, charID int64, te
 
 	createdPets := make([]*domainpet.Pet, 0, len(templates))
 	for _, template := range templates {
-		newPet := domainpet.NewPetFromCreature(charID, template)
-		if growRate != nil {
-			applyPetGrowRate(newPet, *growRate)
-		}
-		ensurePetSkillSlots(newPet)
-		s.SeedDefaultSkills(newPet)
-		newPet.LockBySpending(domainpet.SourceLocked(ctx))
+		newPet := s.newPet(ctx, charID, template, growRate)
 		if err := s.petRepo.Save(ctx, newPet); err != nil {
 			for _, createdPet := range createdPets {
 				if createdPet == nil || createdPet.ID == 0 {
@@ -103,6 +97,28 @@ func (s *Service) contractPetsWithGrowRate(ctx context.Context, charID int64, te
 	}
 
 	return createdPets, nil
+}
+
+func (s *Service) newPet(ctx context.Context, charID int64, template *models.CreatureTemplate, growRate *float64) *domainpet.Pet {
+	newPet := domainpet.NewPetFromCreature(charID, template)
+	if growRate != nil {
+		applyPetGrowRate(newPet, *growRate)
+	}
+	ensurePetSkillSlots(newPet)
+	s.SeedDefaultSkills(newPet)
+	newPet.LockBySpending(domainpet.SourceLocked(ctx))
+	return newPet
+}
+
+func (s *Service) BuildPet(ctx context.Context, charID int64, templateID int, growRate float64) (*domainpet.Pet, error) {
+	if s.gameDataManager == nil || growRate <= 0 {
+		return nil, pkgerrors.ErrSystemError
+	}
+	template := s.gameDataManager.GetCreature(templateID)
+	if template == nil {
+		return nil, pkgerrors.ErrNotFound
+	}
+	return s.newPet(ctx, charID, template, &growRate), nil
 }
 
 func applyPetGrowRate(pet *domainpet.Pet, growRate float64) {

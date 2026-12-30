@@ -15,6 +15,7 @@ import {
     type RewardDefinition,
     type RewardField,
     type RewardRow,
+    rowShare,
 } from "@/lib/reward-tables"
 
 /** The rows of a reward table. Things are changed through a search the page opens. */
@@ -32,6 +33,7 @@ export function RewardRows({
     onPick: (at: number, field: RewardField) => void
 }) {
     const isFixed = hasFixedRows(definition)
+    const hasShares = rowShare(definition, rows, 0) !== null
     const nameOf = (at: number) => definition.labels?.[at] ?? `Dòng ${at + 1}`
     const put = (at: number, key: string, value: number) =>
         onChange(
@@ -49,6 +51,7 @@ export function RewardRows({
                     {definition.fields.map(field => (
                         <TableHead key={field.key}>{field.label}</TableHead>
                     ))}
+                    {hasShares ? <TableHead>Tỉ lệ thật</TableHead> : null}
                     {isFixed ? null : (
                         <TableHead>
                             <span className="sr-only">Bỏ</span>
@@ -106,6 +109,16 @@ export function RewardRows({
                                 )}
                             </TableCell>
                         ))}
+                        {hasShares ? (
+                            <TableCell className="tabular-nums">
+                                {(
+                                    rowShare(definition, rows, at) ?? 0
+                                ).toLocaleString("vi-VN", {
+                                    maximumFractionDigits: 2,
+                                })}
+                                %
+                            </TableCell>
+                        ) : null}
                         {isFixed ? null : (
                             <TableCell>
                                 <Button

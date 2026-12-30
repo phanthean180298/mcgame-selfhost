@@ -49,6 +49,8 @@ type Service struct {
 	autoLoops         autoLoopParts
 	autoCatches       sync.Map
 	dailyCounts       quest.DailyCounts
+	spender           Spender
+	handIn            HandInStore
 	diary             Diary
 	dungeonRuns       DungeonRuns
 	activityPoints    ActivityPoints
@@ -597,6 +599,10 @@ func (s *Service) CompleteQuestChoosing(ctx context.Context, charID int64, quest
 	}
 	if qp == nil {
 		return nil, nil, pkgerrors.ErrNotFound
+	}
+
+	if s.isHandIn(questID) {
+		return s.completeHandIn(ctx, qp)
 	}
 
 	if err := s.syncCollectObjectives(ctx, qp); err != nil {

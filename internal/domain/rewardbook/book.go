@@ -16,6 +16,7 @@ const (
 	KindItem   = "item"
 	KindMedal  = "medal"
 	KindTitle  = "title"
+	KindPet    = "pet"
 
 	maxID    = 1_000_000
 	MaxCount = 9_999
@@ -78,6 +79,10 @@ func Medal() Field {
 
 func Title() Field {
 	return Field{Key: "title", Label: "Danh hiệu", Kind: KindTitle, High: maxID, Whole: true}
+}
+
+func Pet() Field {
+	return Field{Key: "pet", Label: "Pet", Kind: KindPet, Low: 1, High: maxID, Whole: true}
 }
 
 func Rows(fields []Field, values ...[]float64) []Row {

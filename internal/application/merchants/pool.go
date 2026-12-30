@@ -1,20 +1,21 @@
 // The secret merchants who wander over the field maps ("Thương Nhân Thần Bí", FestalSearching). Only some of them are
 // out at the same time. The first player who deals with one makes them vanish, and another one comes out elsewhere later.
-// Source: mc.lezi.com/info.php?id=1764. It gives neither the number nor the wait: both are our own.
+// Source: mc.lezi.com/info.php?id=1764. It gives neither the number nor the
+// wait: both are our own and may change while the server runs. Every appearance has a reference of its own, and one
+// reference pays out only once, also when the answer of the database was lost and the merchant came back.
 package merchants
 
 import (
 	"context"
+	"fmt"
 	"slices"
 	"sync"
 	"time"
 )
 
-const (
-	AtOnce = 5
-	Wait   = 30 * time.Minute
-	tick   = 5 * time.Second
-)
+const tick = 5 * time.Second
+
+type Limits func() (atOnce int, wait time.Duration)
 
 type Pool struct {
 	mu      sync.Mutex
@@ -22,15 +23,17 @@ type Pool struct {
 	usable  func(id int) bool
 	setAway func(id int, gone bool)
 	pick    func(n int) int
+	limits  Limits
 	out     []int
-	waiting []time.Time
+	refs    map[int]string
+	found   []time.Time
 }
 
-func NewPool(ids []int, usable func(id int) bool, setAway func(id int, gone bool), pick func(n int) int) *Pool {
+func NewPool(ids []int, usable func(id int) bool, setAway func(id int, gone bool), pick func(n int) int, limits Limits) *Pool {
 	for _, id := range ids {
 		setAway(id, true)
 	}
-	return &Pool{ids: ids, usable: usable, setAway: setAway, pick: pick}
+	return &Pool{ids: ids, usable: usable, setAway: setAway, pick: pick, limits: limits, refs: map[int]string{}}
 }
 
 func (p *Pool) Run(ctx context.Context) {
@@ -49,6 +52,7 @@ func (p *Pool) Run(ctx context.Context) {
 func (p *Pool) Fill(now time.Time) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	atOnce, wait := p.limits()
 	p.out = slices.DeleteFunc(p.out, func(id int) bool {
 		if p.usable(id) {
 			return false
@@ -56,40 +60,45 @@ func (p *Pool) Fill(now time.Time) {
 		p.setAway(id, true)
 		return true
 	})
-	p.waiting = slices.DeleteFunc(p.waiting, func(until time.Time) bool { return !now.Before(until) })
-	for len(p.out)+len(p.waiting) < AtOnce {
+	p.found = slices.DeleteFunc(p.found, func(at time.Time) bool { return now.Sub(at) >= wait })
+	for len(p.out) > 0 && len(p.out)+len(p.found) > atOnce {
+		last := len(p.out) - 1
+		p.setAway(p.out[last], true)
+		p.out = p.out[:last]
+	}
+	for len(p.out)+len(p.found) < atOnce {
 		free := slices.DeleteFunc(slices.Clone(p.ids), func(id int) bool { return slices.Contains(p.out, id) || !p.usable(id) })
 		if len(free) == 0 {
 			return
 		}
 		id := free[p.pick(len(free))]
 		p.out = append(p.out, id)
+		p.refs[id] = fmt.Sprintf("%d-%d", id, now.UnixNano())
 		p.setAway(id, false)
 	}
 }
 
-func (p *Pool) Take(id int, now time.Time) (giveBack func(), taken bool) {
+func (p *Pool) Take(id int, now time.Time) (reference string, giveBack func(), taken bool) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	at := slices.Index(p.out, id)
 	if at < 0 {
-		return nil, false
+		return "", nil, false
 	}
-	until := now.Add(Wait)
 	p.out = slices.Delete(p.out, at, at+1)
-	p.waiting = append(p.waiting, until)
+	p.found = append(p.found, now)
 	p.setAway(id, true)
-	return func() { p.giveBack(id, until) }, true
+	return p.refs[id], func() { p.giveBack(id, now) }, true
 }
 
-func (p *Pool) giveBack(id int, until time.Time) {
+func (p *Pool) giveBack(id int, foundAt time.Time) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	at := slices.IndexFunc(p.waiting, until.Equal)
+	at := slices.IndexFunc(p.found, foundAt.Equal)
 	if at < 0 || slices.Contains(p.out, id) {
 		return
 	}
-	p.waiting = slices.Delete(p.waiting, at, at+1)
+	p.found = slices.Delete(p.found, at, at+1)
 	p.out = append(p.out, id)
 	p.setAway(id, false)
 }

@@ -168,3 +168,30 @@ func TestSpend_RefusedPartLeavesTheStack(t *testing.T) {
 		t.Fatalf("left %+v, points %d", left, data.Character.DonateContrib)
 	}
 }
+
+func TestSpend_SilverComesOnlyWithTheItemAndOnce(t *testing.T) {
+	cache, data := newGrantPlayer(t, 1)
+	spend := grant.Spend{CharacterID: 1, ItemID: 10, ItemCount: 1, BoundToo: true, EarnMoney: 50}
+	if _, err := cache.Spend(context.Background(), spend, func(context.Context, grant.Taken) error { return errors.New("db") }); err == nil || data.GetItem(10) == nil {
+		t.Fatalf("a refusal took the item: %v", err)
+	}
+	assertWallet(t, data, 100, 10)
+	var paid atomic.Int64
+	var wait sync.WaitGroup
+	for range 50 {
+		wait.Go(func() {
+			if _, err := cache.Spend(context.Background(), spend, accept); err == nil {
+				paid.Add(1)
+			}
+		})
+	}
+	wait.Wait()
+	if paid.Load() != 1 || data.GetItem(10) != nil {
+		t.Fatalf("paid %d times", paid.Load())
+	}
+	assertWallet(t, data, 150, 10)
+	spend.EarnMoney = -1
+	if _, err := cache.Spend(context.Background(), spend, accept); !errors.Is(err, grant.ErrInvalid) {
+		t.Fatalf("negative silver: %v", err)
+	}
+}

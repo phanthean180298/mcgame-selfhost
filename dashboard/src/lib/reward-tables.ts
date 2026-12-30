@@ -3,7 +3,7 @@
 export type RewardField = {
     key: string
     label: string
-    kind: "number" | "item" | "medal" | "title"
+    kind: "number" | "item" | "medal" | "title" | "pet"
     low: number
     high: number
     whole: boolean
@@ -94,8 +94,19 @@ export function newRow(definition: RewardDefinition): RewardRow {
     )
 }
 
-/** Table number used by the award search: things, medals and titles. */
-export const AWARD_TABLES = { item: 29, medal: 4, title: 33 } as const
+/** Table number used by the award search: things, medals, titles and pets. */
+export const AWARD_TABLES = { item: 29, medal: 4, title: 33, pet: 12 } as const
+
+/** The real chance of a row in percent, for a table that is drawn by its "share" column; otherwise null. */
+export function rowShare(
+    definition: RewardDefinition,
+    rows: RewardRow[],
+    at: number
+): number | null {
+    if (!definition.fields.some(field => field.key === "share")) return null
+    const total = rows.reduce((sum, row) => sum + (row.share || 0), 0)
+    return total > 0 ? ((rows[at]?.share || 0) / total) * 100 : 0
+}
 
 /** What a change did, one line for each cell or row that differs. */
 export function rowChanges(

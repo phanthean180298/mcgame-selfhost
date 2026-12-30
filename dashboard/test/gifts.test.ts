@@ -20,6 +20,7 @@ import {
     parseRows,
     type RewardDefinition,
     rowChanges,
+    rowShare,
     rowsProblem,
 } from "../src/lib/reward-tables.ts"
 
@@ -83,6 +84,26 @@ test("the history of a table names the cell that changed", () => {
         (_, value) => String(value)
     )
     assert.deepEqual(lines, ["Hạng 2, Số: 2 thành 9"])
+})
+
+test("a table with shares shows the real chance of each row", () => {
+    const table: RewardDefinition = {
+        ...TABLE,
+        labels: null,
+        fields: [
+            { key: "pet", label: "Pet", kind: "pet", low: 1, high: 9999, whole: true },
+            { key: "share", label: "Trọng số", kind: "number", low: 0, high: 99, whole: false },
+        ],
+    }
+    const rows = [
+        { pet: 1, share: 2 },
+        { pet: 2, share: 2 },
+        { pet: 3, share: 1 },
+    ]
+    assert.equal(rowShare(table, rows, 0), 40)
+    assert.equal(rowShare(table, rows, 2), 20)
+    assert.equal(rowShare(table, [{ pet: 1, share: 0 }], 0), 0)
+    assert.equal(rowShare(TABLE, ROWS, 0), null)
 })
 
 test("a prize pool shows real shares and refuses a pool that gives nothing", () => {

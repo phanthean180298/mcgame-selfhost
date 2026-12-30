@@ -1,5 +1,5 @@
 // Currency, and at most one bag item and one pet, taken from an online player in a single step. ItemCount 0 is the
-// whole stack. Points are what the store wrote for the player in the same step, so memory only follows.
+// whole stack. EarnMoney is silver the store paid for it. Points are what the store wrote for the player in the same step, so memory only follows.
 // Taken is what left the player: Item as it was before, Left what stays of the stack, and the wallet afterwards. A Refusal is an error in words for the player.
 package grant
 
@@ -31,6 +31,7 @@ type Spend struct {
 	PetID       int64
 	PointType   int
 	Points      int64
+	EarnMoney   int64
 }
 
 type Taken struct {

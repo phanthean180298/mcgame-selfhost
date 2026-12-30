@@ -41,6 +41,8 @@ export { dyeOn, someone, type Someone } from "./people.ts";
 const VERSION_PROOF = "d1689447018802dbd2879d29e888eae2";
 const STAY_AWAKE = 20_000;
 const PET_PLACES = 15;
+/** Thu Hồi Vật Tư may be done five times a day, and only the server counts. */
+const SUPPLY_CHEST_QUEST = 1863;
 /** News for everybody, such as an event that starts. */
 const NEWS = "onSystemMidMsg";
 /** Quest and pet page are 8 and 9 of kind 1, as in the original. All pages of the bag itself are of kind 3. */
@@ -754,8 +756,9 @@ export class Session {
     const s = gift ?? (await giftFor(await questRow(quest), taker, ([, , , , id, table]) => itemRow(table === EQUIPMENT, id)));
     const { flag, msg } = dict(await this.line.ask("finishQuest", { i: quest, s, n: npc }));
     if (!flag) throw new Error(String(msg ?? "Chưa trả được nhiệm vụ này."));
-    this.done = new Set([...this.done, quest]);
     this.forgetQuest(quest);
+    if (quest !== SUPPLY_CHEST_QUEST) { this.done = new Set([...this.done, quest]); return; }
+    await this.loadQuests().catch((error: unknown) => console.warn("The quests could not be read.", error));
   }
   /** The first round comes as a quest of its own. */
   async takeLoop(loop: number, npc: number): Promise<boolean> {

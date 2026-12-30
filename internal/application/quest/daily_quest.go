@@ -95,6 +95,7 @@ func (s *Service) GetCompletedQuestIDs(ctx context.Context, charID int64) ([]int
 		}
 	}
 
+	result = s.handInsLeft(ctx, charID, result)
 	sort.Ints(result)
 	return result, nil
 }

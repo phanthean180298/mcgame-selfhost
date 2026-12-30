@@ -15,7 +15,7 @@ import (
 
 func (c *PlayerCache) Spend(ctx context.Context, spend grant.Spend, store grant.SpendStore) (*grant.Taken, error) {
 	points, isPointKind := character.LookupGameKVAccessor(spend.PointType)
-	if spend.Money < 0 || spend.Gold < 0 || spend.ItemCount < 0 || spend.Points < 0 || (spend.Points > 0 && !isPointKind) {
+	if spend.Money < 0 || spend.Gold < 0 || spend.ItemCount < 0 || spend.Points < 0 || spend.EarnMoney < 0 || (spend.Points > 0 && !isPointKind) {
 		return nil, grant.ErrInvalid
 	}
 	data := c.GetPlayer(spend.CharacterID)
@@ -43,6 +43,9 @@ func (c *PlayerCache) Spend(ctx context.Context, spend grant.Spend, store grant.
 	}
 	if spend.Points > 0 {
 		data.receivePoints(points, spend.Points)
+	}
+	if spend.EarnMoney > 0 {
+		data.addCurrency(spend.EarnMoney, 0)
 	}
 	if c.warmLoader != nil && taken.Item != nil && taken.Left == nil {
 		_ = c.warmLoader.UpdateItem(ctx, spend.CharacterID, 0, taken.Item.SlotType, taken.Item.SlotIndex)
