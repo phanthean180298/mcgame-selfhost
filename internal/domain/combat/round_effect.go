@@ -248,7 +248,7 @@ func (tp *TurnProcessor) rollProcs(actor, target *Participant, damage int) map[s
 		case EffectBreakDefence:
 			status = StatusBrokenDefence
 		case EffectPoison:
-			status, power = StatusPoison, max(1, shareOf(damage, buff.Percent))
+			status, power = StatusPoison, max(1, shareOf(beforeGapCut(damage, actor, target), buff.Percent))
 		case EffectBurnMana:
 			status = StatusBurnMana
 		case EffectSilence:

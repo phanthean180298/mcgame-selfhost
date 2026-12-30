@@ -12,7 +12,7 @@
 // The Marksman has 2.5 where all others have 2, at every level and without a passive: reference folder of Phan (Tỉ_Lệ_Bạo), approved
 // on 30 December 2026. CriticalMore holds the difference.
 // The level of the attacker alone raises no damage: the 2% a level of the old source was self-made and Phan had it removed on
-// 30 December 2026. Only the gap between the two levels is to count, which waits for its numbers.
+// 30 December 2026. Only the gap between the two levels counts, see level_gap.go.
 // AttackScale keeps the hits of the bosses of the handbook at what was measured, see handbook_boss.go; all others have none.
 // The place of a fighter changes no damage and the level of a healer adds nothing: the original names no such number.
 // Critical blows have no limit below 100%: a guide of the original speaks of 70% and more (http://www.lequ.com/mlxt/201010/7943.html).
@@ -282,7 +282,7 @@ func CalculateDamageWithAccuracy(attacker, defender *Participant, sk *skill.Skil
 	}
 
 	elemMod := getElementModifier(attacker.Element, defender.Element) * equipmentElementModifier(attacker, defender)
-	damage *= elemMod * (1 + kindPoints(attacker, defender)/fullChance)
+	damage *= elemMod * (1 + kindPoints(attacker, defender)/fullChance) * levelGapFactor(attacker, defender)
 
 	if attacker.DamageScale > 0 {
 		damage *= attacker.DamageScale

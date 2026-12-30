@@ -92,7 +92,7 @@ API: `SetTurnDeadline(battleID, playerID)`, `ClearTurnDeadline(battleID, playerI
 Damage calculation in `internal/domain/combat/damage.go` uses all character combat stats:
 
 1. **Dodge**: `clamp((defender.Dodge - attacker.Hit) / 100, 0, 0.5)`
-2. **Base damage**: `attack * multiplier + skill.BaseDamage`; the 2% a level of the old source was removed by Phan on 30 December 2026, damage by the gap of levels waits for its numbers
+2. **Base damage**: `attack * multiplier + skill.BaseDamage`; the 2% a level of the old source was removed by Phan on 30 December 2026, the gap of levels counts instead (`level_gap.go`, approved 30 December 2026): a monster more than 10 levels above takes half from characters and pets and deals double to them. Healing, share-of-health damage and poison pass the cut; handbook bosses with measured hits do not double; nothing for lower monsters or between players, no source
 3. **Defense penetration**: attacker Defy minus defender ResiDefy (max 80%)
 4. **Defense reduction**: `C / (C + effectiveDef)` where `C = 300 + level * 5`
 5. **Final factor**: `1 + (attacker EnhPhyHurt or EnhMagicHurt - defender PraDef or PraMagDef) / 100`

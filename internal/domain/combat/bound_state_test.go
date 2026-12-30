@@ -163,7 +163,7 @@ func TestABlowOfHealthIsMetByTheDefence(t *testing.T) {
 		tp, knight, _, foe, _ := boundBattle(100)
 		tp.getSkillInfo(1001).Rule = &SkillRule{LifeBlow: 30, MinRate: 1, MaxRate: 1}
 		foe.Attack, foe.Level, foe.MaxHP, foe.Critical = attack, 90, 100000, 0
-		knight.Defense = defence
+		knight.Defense, knight.Level = defence, foe.Level
 		total := 0
 		for range 2000 {
 			total += tp.strike(foe, knight, tp.getSkillInfo(1001).Template, 1).Damage
