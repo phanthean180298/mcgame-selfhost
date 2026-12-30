@@ -105,7 +105,7 @@ async function handleGet(request: NextRequest) {
             if (id <= 0) continue
             recipeNameById.set(
                 id,
-                row.name?.trim() || fallbackName("Recipe", id)
+                row.name?.trim() || fallbackName("Công thức", id)
             )
         }
 
@@ -121,7 +121,7 @@ async function handleGet(request: NextRequest) {
         if (itemIDs.length > 0) {
             const { data: itemRows, error: itemError } = await supabase
                 .schema("data")
-                .from("data_tbl_item_template")
+                .from("data_tbl_equipt_template")
                 .select("id, name")
                 .in("id", itemIDs)
 
@@ -132,7 +132,7 @@ async function handleGet(request: NextRequest) {
                 if (id <= 0) continue
                 itemNameById.set(
                     id,
-                    row.name?.trim() || fallbackName("Item", id)
+                    row.name?.trim() || fallbackName("Trang bị", id)
                 )
             }
         }
@@ -146,19 +146,19 @@ async function handleGet(request: NextRequest) {
 
             return {
                 id,
-                name: row.name?.trim() || fallbackName("Dress", id),
+                name: row.name?.trim() || fallbackName("Thời trang", id),
                 type: asInt(row.type),
                 itemId,
                 itemName:
                     itemId > 0
                         ? itemNameById.get(itemId) ||
-                          fallbackName("Item", itemId)
+                          fallbackName("Trang bị", itemId)
                         : "",
                 recipeId,
                 recipeName:
                     recipeId > 0
                         ? recipeNameById.get(recipeId) ||
-                          fallbackName("Recipe", recipeId)
+                          fallbackName("Công thức", recipeId)
                         : "",
             }
         })
@@ -171,13 +171,13 @@ async function handleGet(request: NextRequest) {
 
             return {
                 id,
-                name: row.name?.trim() || fallbackName("Recipe", id),
+                name: row.name?.trim() || fallbackName("Công thức", id),
                 type: asInt(row.type),
                 product,
                 productName:
                     product > 0
                         ? recipeNameById.get(product) ||
-                          fallbackName("Recipe", product)
+                          fallbackName("Công thức", product)
                         : "",
             }
         })

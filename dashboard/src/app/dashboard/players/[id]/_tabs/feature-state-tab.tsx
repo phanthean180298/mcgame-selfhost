@@ -68,7 +68,7 @@ function applyScalar(
         if (raw.trim() === "") continue
         const parsed = Math.trunc(Number(raw))
         if (!Number.isFinite(parsed)) {
-            toast.error(`${field.label} must be a number`)
+            toast.error(`${field.label} phải là số`)
             return null
         }
         next[field.path] = parsed
@@ -111,13 +111,13 @@ function FeatureCard({
                 value === null ||
                 Array.isArray(value)
             ) {
-                toast.error(`${system.label}: state must be a JSON object`)
+                toast.error(`${system.label}: dữ liệu phải là JSON dạng đối tượng`)
                 return
             }
             parsed = value as Record<string, unknown>
         } catch (err) {
             toast.error(
-                `${system.label}: invalid JSON — ${
+                `${system.label}: JSON sai, ${
                     err instanceof Error ? err.message : String(err)
                 }`
             )

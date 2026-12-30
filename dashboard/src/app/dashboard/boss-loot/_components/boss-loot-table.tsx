@@ -103,7 +103,7 @@ export function BossLootTable({
                             <span className="text-xs text-muted-foreground">
                                 bản đồ {row.mapId}
                                 {row.dailyBossId !== null
-                                    ? ` · daily ${row.dailyBossId}`
+                                    ? ` · hằng ngày ${row.dailyBossId}`
                                     : ""}
                             </span>
                             <span>{row.dropCount}</span>

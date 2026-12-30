@@ -566,7 +566,7 @@ function ItemEditDialog({
                 setPropertiesError("")
             } catch (err) {
                 setPropertiesError(
-                    `Invalid JSON: ${err instanceof Error ? err.message : String(err)}`
+                    `JSON sai: ${err instanceof Error ? err.message : String(err)}`
                 )
                 return
             }
@@ -590,7 +590,7 @@ function ItemEditDialog({
     }
 
     const handleDelete = () => {
-        if (!confirm(`Delete item #${item.id} (${displayName(item)})?`)) return
+        if (!confirm(`Xóa món ${item.id} (${displayName(item)})?`)) return
         action.mutate(
             { action: "remove_item", payload: { instanceId: item.id } },
             {

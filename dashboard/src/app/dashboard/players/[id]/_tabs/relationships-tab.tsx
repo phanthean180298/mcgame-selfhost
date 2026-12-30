@@ -390,7 +390,7 @@ export function RelationshipsTab({ playerId }: { playerId: number }) {
     const handleDelete = (rel: Relationship) => {
         if (
             !confirm(
-                `Delete relationship with ${rel.otherName} (#${rel.otherId})?`
+                `Xóa quan hệ với ${rel.otherName} (#${rel.otherId})?`
             )
         )
             return

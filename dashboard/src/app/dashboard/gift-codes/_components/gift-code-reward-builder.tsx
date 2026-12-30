@@ -107,7 +107,7 @@ export function GiftCodeRewardBuilder({
         (rewardId: string, item: ItemBrowserRow) => {
             onRewardChange(rewardId, {
                 itemId: String(item.itemId),
-                itemName: item.name || `Item #${item.itemId}`,
+                itemName: item.name || `Vật phẩm ${item.itemId}`,
                 itemIconPath: item.iconDataUrl || item.iconPath || "",
                 itemSearch: item.name || String(item.itemId),
             })
@@ -389,7 +389,7 @@ export function GiftCodeRewardBuilder({
                                                         }
                                                         alt={
                                                             reward.itemName ||
-                                                            `Item ${reward.itemId}`
+                                                            `Vật phẩm ${reward.itemId}`
                                                         }
                                                         width={48}
                                                         height={48}

@@ -98,10 +98,10 @@ export function LineForm({
             if (mode === "create") {
                 if (form.id === undefined) throw new Error("ID required")
                 const created = await gatewayConfigService.create(form)
-                toast.success(`Line ${created.id} created`)
+                toast.success(`Đã thêm kênh ${created.id}`)
             } else if (initial) {
                 await gatewayConfigService.update(initial.id, form)
-                toast.success(`Line ${initial.id} updated`)
+                toast.success(`Đã lưu kênh ${initial.id}`)
             }
             router.push("/dashboard")
             router.refresh()

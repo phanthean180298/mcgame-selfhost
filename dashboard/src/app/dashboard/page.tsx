@@ -74,7 +74,7 @@ export default function DashboardPage() {
         try {
             const updated = await gatewayConfigService.update(line.id, { status: next })
             setLines(prev => prev.map(l => (l.id === updated.id ? updated : l)))
-            toast.success(`Line ${line.id} set to ${next}`)
+            toast.success(`Kênh ${line.id}: ${next}`)
         } catch (error) {
             toast.error(error instanceof Error ? error.message : "Không đổi được trạng thái")
         }
@@ -85,7 +85,7 @@ export default function DashboardPage() {
         try {
             await gatewayConfigService.remove(deleteTarget.id)
             setLines(prev => prev.filter(l => l.id !== deleteTarget.id))
-            toast.success(`Line ${deleteTarget.id} deleted`)
+            toast.success(`Đã xóa kênh ${deleteTarget.id}`)
         } catch (error) {
             toast.error(error instanceof Error ? error.message : "Không xóa được")
         } finally {

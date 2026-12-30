@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { usePlayerAction } from "@/hooks/use-player-detail"
 import { fetchAPI } from "@/services/api"
 import { DASHBOARD_API_ENDPOINTS } from "@/lib/api/endpoints"
+import { CURRENCY_NAMES } from "@/lib/snapshot"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -149,17 +150,17 @@ export function HistoryTab({ playerId }: { playerId: number }) {
     return (
         <div className="space-y-4">
             <HistoryTable
-                title="Loại tiền"
+                title="Tiền"
                 columns={["Lúc", "Loại tiền", "Thay đổi", "Số dư", "Nguồn"]}
                 rows={data.currency.map(row => ({
                     key: row.id,
                     cells: [
                         formatTime(row.created_at),
-                        row.currency,
+                        CURRENCY_NAMES[row.currency] ?? row.currency,
                         row.delta > 0
-                            ? `+${row.delta.toLocaleString()}`
-                            : row.delta.toLocaleString(),
-                        row.balance.toLocaleString(),
+                            ? `+${row.delta.toLocaleString("vi-VN")}`
+                            : row.delta.toLocaleString("vi-VN"),
+                        row.balance.toLocaleString("vi-VN"),
                         row.reason ?? EMPTY,
                     ],
                 }))}

@@ -26,7 +26,7 @@ export default function EditLinePage() {
             .then(items => {
                 const found = items.find(item => item.id === id)
                 if (!found) {
-                    toast.error(`Line ${id} not found`)
+                    toast.error(`Không có kênh ${id}`)
                     router.push("/dashboard")
                     return
                 }

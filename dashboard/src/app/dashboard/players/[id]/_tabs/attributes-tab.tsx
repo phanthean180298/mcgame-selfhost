@@ -74,7 +74,7 @@ export function AttributesTab({
                 playerId={playerId}
                 fields={BASE_FIELDS}
                 columns={5}
-                note="Stats are recalculated automatically after save."
+                note="Chỉ số tự tính lại sau khi lưu."
             />
             <CharacterFieldForm
                 title="Tư chất"

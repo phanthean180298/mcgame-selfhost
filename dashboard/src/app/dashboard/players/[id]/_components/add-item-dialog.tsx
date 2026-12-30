@@ -84,7 +84,7 @@ export function AddItemDialog({
         }
         if (n > selected.maxStack * 30) {
             setStatus(
-                `Too many — max ${selected.maxStack * 30} across 30 slots`
+                `Quá nhiều, tối đa ${selected.maxStack * 30} trong 30 ô`
             )
             return
         }
@@ -119,7 +119,7 @@ export function AddItemDialog({
             setTimeout(() => onOpenChange(false), 700)
         } catch (err) {
             setStatus(
-                `Error: ${err instanceof Error ? err.message : String(err)}`
+                `Lỗi: ${err instanceof Error ? err.message : String(err)}`
             )
         } finally {
             setSending(false)

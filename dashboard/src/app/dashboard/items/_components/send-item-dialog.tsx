@@ -463,7 +463,7 @@ export function SendItemDialog({
                                                             </SelectGroup>
                                                         </SelectContent>
                                                     </Select>
-                                                    <p className="text-xs text-muted-foreground">{`Selected: ${getElementLabel(Number.parseInt(element || "0", 10) || 0)}`}</p>
+                                                    <p className="text-xs text-muted-foreground">{`Đang chọn: ${getElementLabel(Number.parseInt(element || "0", 10) || 0)}`}</p>
                                                 </div>
 
                                                 <div className="flex flex-col gap-2">
@@ -511,7 +511,7 @@ export function SendItemDialog({
                                                             </SelectGroup>
                                                         </SelectContent>
                                                     </Select>
-                                                    <p className="text-xs text-muted-foreground">{`Selected: ${getPreNameTypeLabel(Number.parseInt(preNameType || "0", 10) || 0)}`}</p>
+                                                    <p className="text-xs text-muted-foreground">{`Đang chọn: ${getPreNameTypeLabel(Number.parseInt(preNameType || "0", 10) || 0)}`}</p>
                                                 </div>
 
                                                 <div className="flex flex-col gap-2">

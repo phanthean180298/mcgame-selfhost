@@ -93,7 +93,7 @@ export function GemsCard({
                                                           ? getGemOptionLabel(
                                                                 selectedGem
                                                             )
-                                                          : `Gem #${gemValue}`
+                                                          : `Bảo thạch ${gemValue}`
                                                   })()
                                                 : gemOptionsLoading
                                                   ? "Đang tải bảo thạch…"

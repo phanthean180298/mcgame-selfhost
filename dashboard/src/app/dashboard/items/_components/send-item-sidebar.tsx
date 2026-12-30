@@ -45,7 +45,7 @@ function formatTemplateExpiry(value: number): string {
         return `${raw.slice(6, 8)}/${raw.slice(4, 6)}/${raw.slice(0, 4)} ${raw.slice(8, 10)}:${raw.slice(10, 12)}:${raw.slice(12, 14)}`
     }
 
-    return `${value} min`
+    return `${value} phút`
 }
 
 export function SendItemSidebar({
@@ -61,7 +61,7 @@ export function SendItemSidebar({
         <>
             <DialogHeader className="gap-2 text-left">
                 <DialogTitle>Gửi vật phẩm cho người chơi</DialogTitle>
-                <DialogDescription>{`Item #${item.itemId} - ${item.name}`}</DialogDescription>
+                <DialogDescription>{`Vật phẩm ${item.itemId} - ${item.name}`}</DialogDescription>
             </DialogHeader>
 
             <div className="flex items-start gap-4 rounded-xl border bg-background p-4">
@@ -115,7 +115,7 @@ export function SendItemSidebar({
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <span className="text-muted-foreground">Bảng gốc</span>
-                    <span className="font-medium">{`${getTemplateTableLabel(item.templateTableId, item.templateTableName)} (TBL ${item.templateTableId})`}</span>
+                    <span className="font-medium">{`${getTemplateTableLabel(item.templateTableId, item.templateTableName)} (bảng ${item.templateTableId})`}</span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <span className="text-muted-foreground">Xếp chồng tối đa</span>

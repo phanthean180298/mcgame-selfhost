@@ -46,7 +46,7 @@ export function BanCard({
                         <p className="text-destructive">
                             Đang khóa{" "}
                             {ban.until
-                                ? `until ${new Date(ban.until).toLocaleString("vi-VN")}`
+                                ? `đến ${new Date(ban.until).toLocaleString("vi-VN")}`
                                 : "permanently"}
                             . Lý do: {ban.reason}
                         </p>

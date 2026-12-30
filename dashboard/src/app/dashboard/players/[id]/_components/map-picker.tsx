@@ -59,7 +59,7 @@ export function MapPicker({
     const triggerLabel = selected
         ? `${selected.id} — ${selected.name || "(unnamed)"}`
         : value > 0
-          ? `Map #${value}`
+          ? `Bản đồ ${value}`
           : placeholder
 
     return (

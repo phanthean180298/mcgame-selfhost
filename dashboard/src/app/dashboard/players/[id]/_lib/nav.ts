@@ -104,7 +104,7 @@ export const PLAYER_NAV_ITEMS: PlayerNavItem[] = [
     },
     {
         value: "relationships",
-        label: "Quan Hệ (Relationships)",
+        label: "Quan hệ",
         icon: UsersRound,
         category: "Quan hệ",
     },

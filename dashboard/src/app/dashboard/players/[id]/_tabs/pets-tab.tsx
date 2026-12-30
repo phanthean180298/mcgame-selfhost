@@ -255,7 +255,7 @@ function PetEditDialog({
     }
 
     const handleDelete = () => {
-        if (!confirm(`Delete pet ${pet.petName} (#${pet.id})?`)) return
+        if (!confirm(`Xóa pet ${pet.petName} (#${pet.id})?`)) return
         action.mutate(
             { action: "delete_pet", payload: { petId: pet.id } },
             {

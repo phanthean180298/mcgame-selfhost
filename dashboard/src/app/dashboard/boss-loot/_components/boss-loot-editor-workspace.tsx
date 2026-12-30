@@ -73,21 +73,21 @@ function isCurrencyReward(t: number) {
 
 function basicCurrencyLabel(awardId: number) {
     const match = BOSS_LOOT_BASIC_CURRENCY_OPTIONS.find(o => o.value === awardId)
-    return match ? match.label : `Basic ${awardId}`
+    return match ? match.label : `Cơ bản ${awardId}`
 }
 
 function gameCurrencyLabel(awardId: number) {
     const match = BOX_ITEM_GAME_CURRENCY_OPTIONS.find(
         o => Number(o.value) === awardId
     )
-    return match ? match.label : `Game currency ${awardId}`
+    return match ? match.label : `Tiền ${awardId}`
 }
 
 function awardDisplayName(row: { rewardType: number; awardId: number; itemName?: string }) {
     if (row.rewardType === 30) return basicCurrencyLabel(row.awardId)
     if (row.rewardType === 31) return "Kinh nghiệm"
     if (row.rewardType === 35) return gameCurrencyLabel(row.awardId)
-    return row.itemName || `Item ${row.awardId}`
+    return row.itemName || `Vật phẩm ${row.awardId}`
 }
 
 function rowToDraft(row: BossLootDropRow): DraftRow {
@@ -317,7 +317,7 @@ export function BossLootEditorWorkspace({ nid }: { nid: number }) {
                         <p className="text-sm text-muted-foreground">
                             {detail.kind} · bậc {detail.tier} · bản đồ {detail.mapId} · lv {detail.level}
                             {detail.dailyBossId !== null
-                                ? ` · daily id ${detail.dailyBossId}`
+                                ? ` · hằng ngày ${detail.dailyBossId}`
                                 : ""}
                         </p>
                         <div className="flex flex-wrap items-center gap-2">

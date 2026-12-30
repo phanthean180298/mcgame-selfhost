@@ -110,7 +110,7 @@ export function CharacterFieldForm({
         <div className="space-y-6">
             <Card>
                 <CardHeader className="pb-3">
-                    <CardTitle className="text-base">Hiện tại {title}</CardTitle>
+                    <CardTitle className="text-base">{title} hiện tại</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className={`grid gap-3 ${grid}`}>
@@ -127,7 +127,7 @@ export function CharacterFieldForm({
 
             <Card>
                 <CardHeader className="pb-3">
-                    <CardTitle className="text-base">Đặt {title}</CardTitle>
+                    <CardTitle className="text-base">Sửa {title.toLowerCase()}</CardTitle>
                     <CardDescription>
                         {description ??
                             "Chỉ điền ô muốn đổi. Ô trống giữ nguyên."}

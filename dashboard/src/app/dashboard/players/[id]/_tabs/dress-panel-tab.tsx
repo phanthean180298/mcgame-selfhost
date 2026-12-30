@@ -99,25 +99,25 @@ function normalizeDraftEntries(
             continue
         }
         if (!rawID) {
-            return { error: `${name} row ${index + 1} is missing an ID` }
+            return { error: `${name}, dòng ${index + 1}: thiếu mã` }
         }
         if (!/^\d+$/.test(rawID)) {
-            return { error: `${name} row ${index + 1} must use a numeric ID` }
+            return { error: `${name}, dòng ${index + 1}: mã phải là số` }
         }
         if (!rawValue) {
-            return { error: `${name} row ${index + 1} is missing a value` }
+            return { error: `${name}, dòng ${index + 1}: thiếu giá trị` }
         }
 
         const parsedValue = Number(rawValue)
         if (!Number.isFinite(parsedValue) || parsedValue < 0) {
             return {
-                error: `${name} row ${index + 1} must use a value greater than or equal to 0`,
+                error: `${name}, dòng ${index + 1}: giá trị phải từ 0`,
             }
         }
 
         const id = String(Math.trunc(Number(rawID)))
         if (Object.prototype.hasOwnProperty.call(out, id)) {
-            return { error: `${name} row ${index + 1} duplicates ID ${id}` }
+            return { error: `${name}, dòng ${index + 1}: trùng mã ${id}` }
         }
 
         const nextValue = Math.trunc(parsedValue)
@@ -132,9 +132,9 @@ function normalizeDraftEntries(
 function formatBookState(value: number): string {
     switch (value) {
         case 1:
-            return "1 · Activated"
+            return "1, đã kích hoạt"
         case 2:
-            return "2 · Claimed"
+            return "2, đã nhận"
         default:
             return String(value)
     }
@@ -145,7 +145,7 @@ function formatBookPrimary(
     lookup: Map<string, DressPanelBookOption>
 ): string {
     const option = lookup.get(id)
-    return option ? `${option.name} (#${id})` : `Dress #${id}`
+    return option ? `${option.name} (#${id})` : `Thời trang ${id}`
 }
 
 function formatBookSecondary(
@@ -159,14 +159,14 @@ function formatBookSecondary(
 
     const parts = [`${option.type === 2 ? "Phi hành" : "Thời trang"}`]
     if (option.itemName) {
-        parts.push(`item: ${option.itemName}`)
+        parts.push(`vật phẩm: ${option.itemName}`)
     } else if (option.itemId > 0) {
-        parts.push(`item #${option.itemId}`)
+        parts.push(`vật phẩm ${option.itemId}`)
     }
     if (option.recipeName) {
-        parts.push(`recipe: ${option.recipeName}`)
+        parts.push(`công thức: ${option.recipeName}`)
     } else if (option.recipeId > 0) {
-        parts.push(`recipe #${option.recipeId}`)
+        parts.push(`công thức ${option.recipeId}`)
     }
     return parts.join(" · ")
 }
@@ -176,7 +176,7 @@ function formatRecipePrimary(
     lookup: Map<string, DressPanelRecipeOption>
 ): string {
     const option = lookup.get(id)
-    return option ? `${option.name} (#${id})` : `Recipe #${id}`
+    return option ? `${option.name} (#${id})` : `Công thức ${id}`
 }
 
 function formatRecipeSecondary(
@@ -190,9 +190,9 @@ function formatRecipeSecondary(
 
     const parts = [option.type === 2 ? "Mảnh" : "Công thức"]
     if (option.productName) {
-        parts.push(`makes: ${option.productName}`)
+        parts.push(`làm ra: ${option.productName}`)
     } else if (option.product > 0) {
-        parts.push(`makes recipe #${option.product}`)
+        parts.push(`làm ra công thức ${option.product}`)
     }
     return parts.join(" · ")
 }
@@ -200,14 +200,14 @@ function formatRecipeSecondary(
 function formatBookOptionLabel(option: DressPanelBookOption): string {
     const parts = [`#${option.id} - ${option.name}`]
     if (option.itemName) {
-        parts.push(`item: ${option.itemName}`)
+        parts.push(`vật phẩm: ${option.itemName}`)
     } else if (option.itemId > 0) {
-        parts.push(`item #${option.itemId}`)
+        parts.push(`vật phẩm ${option.itemId}`)
     }
     if (option.recipeName) {
-        parts.push(`recipe: ${option.recipeName}`)
+        parts.push(`công thức: ${option.recipeName}`)
     } else if (option.recipeId > 0) {
-        parts.push(`recipe #${option.recipeId}`)
+        parts.push(`công thức ${option.recipeId}`)
     }
     return parts.join(" · ")
 }
@@ -218,9 +218,9 @@ function formatRecipeOptionLabel(option: DressPanelRecipeOption): string {
         option.type === 2 ? "chip" : "recipe",
     ]
     if (option.productName) {
-        parts.push(`makes: ${option.productName}`)
+        parts.push(`làm ra: ${option.productName}`)
     } else if (option.product > 0) {
-        parts.push(`makes #${option.product}`)
+        parts.push(`làm ra ${option.product}`)
     }
     return parts.join(" · ")
 }
@@ -399,7 +399,7 @@ export function DressPanelTab({ char, playerId }: DressPanelTabProps) {
             if (raw === "") continue
             const value = Number(raw)
             if (!Number.isFinite(value)) {
-                toast.error(`Invalid value for ${key}`)
+                toast.error(`Giá trị không hợp lệ: ${key}`)
                 return
             }
             payload[key] = Math.trunc(value)
@@ -507,7 +507,7 @@ export function DressPanelTab({ char, playerId }: DressPanelTabProps) {
                             formatPrimary={resolveBookPrimary}
                             formatSecondary={resolveBookSecondary}
                             formatValue={formatBookState}
-                            emptyLabel="No dress or flyer entries saved."
+                            emptyLabel="Chưa có thời trang hay phi hành nào."
                         />
                         <CounterOverviewSection
                             title="Công thức hiện tại"
@@ -515,8 +515,8 @@ export function DressPanelTab({ char, playerId }: DressPanelTabProps) {
                             entries={currentRecipeEntries}
                             formatPrimary={resolveRecipePrimary}
                             formatSecondary={resolveRecipeSecondary}
-                            formatValue={value => `${value} owned`}
-                            emptyLabel="No recipe or chip counts saved."
+                            formatValue={value => `có ${value}`}
+                            emptyLabel="Chưa có công thức hay mảnh nào."
                         />
                     </div>
                 </CardContent>
@@ -615,32 +615,32 @@ export function DressPanelTab({ char, playerId }: DressPanelTabProps) {
                         <CounterEditorSection
                             title="Các dòng của sổ"
                             description="Chọn thời trang hoặc phi hành theo tên, rồi đặt trạng thái."
-                            emptyLabel="No draft book rows. Add one when you want to change book data."
-                            valueLabel="State"
-                            valueHint="Use 1 for activated and 2 for claimed."
-                            selectPlaceholder="Select dress or flyer"
+                            emptyLabel="Chưa có dòng nào. Thêm một dòng để sửa sổ."
+                            valueLabel="Trạng thái"
+                            valueHint="1 là đã kích hoạt, 2 là đã nhận."
+                            selectPlaceholder="Chọn thời trang hoặc phi hành"
                             entries={bookEntries}
                             options={bookSelectOptions}
                             formatSecondary={resolveBookSecondary}
                             onAdd={addBookEntry}
                             onChange={updateBookEntry}
                             onRemove={removeBookEntry}
-                            fallbackInputLabel="Dress ID"
+                            fallbackInputLabel="Mã thời trang"
                         />
                         <CounterEditorSection
                             title="Các dòng công thức"
                             description="Chọn công thức hoặc mảnh theo tên, rồi đặt số lượng đang có."
-                            emptyLabel="No draft recipe rows. Add one when you want to change recipe data."
-                            valueLabel="Count"
-                            valueHint="Use the owned quantity for that recipe or chip."
-                            selectPlaceholder="Select recipe or chip"
+                            emptyLabel="Chưa có dòng nào. Thêm một dòng để sửa công thức."
+                            valueLabel="Số lượng"
+                            valueHint="Số lượng đang có của công thức hoặc mảnh đó."
+                            selectPlaceholder="Chọn công thức hoặc mảnh"
                             entries={recipeEntries}
                             options={recipeSelectOptions}
                             formatSecondary={resolveRecipeSecondary}
                             onAdd={addRecipeEntry}
                             onChange={updateRecipeEntry}
                             onRemove={removeRecipeEntry}
-                            fallbackInputLabel="Recipe ID"
+                            fallbackInputLabel="Mã công thức"
                         />
                     </div>
                     {catalogError ? (

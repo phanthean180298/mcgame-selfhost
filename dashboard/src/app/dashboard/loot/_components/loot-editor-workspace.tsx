@@ -71,14 +71,14 @@ function isCurrencyType(t: number) {
 
 function basicCurrencyLabel(awardId: number) {
     const match = BOX_ITEM_CURRENCY_OPTIONS.find(o => Number(o.value) === awardId)
-    return match ? match.label : `Basic ${awardId}`
+    return match ? match.label : `Cơ bản ${awardId}`
 }
 
 function gameCurrencyLabel(awardId: number) {
     const match = BOX_ITEM_GAME_CURRENCY_OPTIONS.find(
         o => Number(o.value) === awardId
     )
-    return match ? match.label : `Game currency ${awardId}`
+    return match ? match.label : `Tiền ${awardId}`
 }
 
 type DraftRow = LootDropInput & {
@@ -148,7 +148,7 @@ function awardDisplayName(row: DraftRow) {
     if (row.type === 30) return basicCurrencyLabel(row.itemId)
     if (row.type === 31) return "Kinh nghiệm"
     if (row.type === 35) return gameCurrencyLabel(row.itemId)
-    return row.itemName || `Item ${row.itemId}`
+    return row.itemName || `Vật phẩm ${row.itemId}`
 }
 
 export function LootEditorWorkspace({ cid }: { cid: number }) {

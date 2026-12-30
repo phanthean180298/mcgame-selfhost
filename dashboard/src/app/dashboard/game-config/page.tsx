@@ -84,7 +84,7 @@ function EntryRow({
                 category: entry.category ?? undefined,
             })
             onSaved(updated)
-            toast.success(`${entry.key} updated`)
+            toast.success(`Đã lưu ${entry.key}`)
         } catch (error) {
             toast.error(error instanceof Error ? error.message : "save failed")
         } finally {

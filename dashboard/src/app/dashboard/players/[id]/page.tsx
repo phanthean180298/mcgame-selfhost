@@ -80,7 +80,7 @@ export default function PlayerManagePage({
                     defaultValue="overview"
                     orientation="vertical"
                     onValueChange={() =>
-                        tabsTop.current?.scrollIntoView({ block: "start" })
+                        tabsTop.current?.closest("main")?.scrollTo({ top: 0 })
                     }
                     className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_1fr]"
                 >
@@ -91,7 +91,7 @@ export default function PlayerManagePage({
                         <PlayerNav />
                     </div>
 
-                    <div ref={tabsTop} className="min-w-0 scroll-mt-6">
+                    <div ref={tabsTop} className="min-w-0">
                         <TabsContent value="overview" className="mt-0">
                             <OverviewTab
                                 char={char}

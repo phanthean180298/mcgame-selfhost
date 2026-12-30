@@ -223,7 +223,7 @@ export function SpecialFlagsCard({
                                     </div>
                                 </div>
 
-                                <div className="rounded-lg bg-muted/40 p-3 text-sm text-muted-foreground">{`Element hien tai: ${getElementLabel(Number.parseInt(sublimeElement || "0", 10) || 0)} | sublimeAdd duoc client cong vao ti le thanh cong o panel thang hoa.`}</div>
+                                <div className="rounded-lg bg-muted/40 p-3 text-sm text-muted-foreground">{`Nguyên tố hiện tại: ${getElementLabel(Number.parseInt(sublimeElement || "0", 10) || 0)} | sublimeAdd được game cộng vào tỉ lệ thanh cong o panel thang hoa.`}</div>
                             </>
                         ) : (
                             <div className="rounded-lg border border-dashed px-3 py-4 text-sm text-muted-foreground">
@@ -266,7 +266,7 @@ export function SpecialFlagsCard({
                                             className="grid gap-3 rounded-lg border p-3 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,0.8fr)]"
                                         >
                                             <div className="flex flex-col gap-2">
-                                                <Label>{`Dong ${index + 1}`}</Label>
+                                                <Label>{`Dòng ${index + 1}`}</Label>
                                                 <Select
                                                     value={line.type || "0"}
                                                     onValueChange={value =>

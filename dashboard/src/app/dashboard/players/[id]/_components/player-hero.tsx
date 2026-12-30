@@ -58,7 +58,7 @@ function StatChip({ label, value, tone = "default" }: Chip) {
 }
 
 export function PlayerHero({ char, online, playerId }: PlayerHeroProps) {
-    const name = (char.name as string) || `Player #${playerId}`
+    const name = (char.name as string) || `Người chơi ${playerId}`
     const level = toNumber(char.level)
     const gmLevel = toNumber(char.gmLevel)
 
