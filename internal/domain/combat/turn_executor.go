@@ -61,11 +61,11 @@ func (tp *TurnProcessor) resolveTarget(actor *Participant, targetID string) *Par
 		},
 		true,
 	)
-	if target == nil || !target.IsAlive {
+	if target == nil || !target.IsAlive || target.isBound() {
 		return nil
 	}
 
-	if taunter := tp.battle.GetParticipant(tp.statusManager.tauntedBy(actor.ID)); taunter != nil && taunter.IsAlive {
+	if taunter := tp.battle.GetParticipant(tp.statusManager.tauntedBy(actor.ID)); taunter != nil && taunter.IsAlive && !taunter.isBound() {
 		return taunter
 	}
 
@@ -73,7 +73,7 @@ func (tp *TurnProcessor) resolveTarget(actor *Participant, targetID string) *Par
 	redirectedID = tp.statusManager.GetRebellionTarget(tp.battle, actor.ID, redirectedID)
 	if redirectedID != target.ID {
 		redirected := tp.battle.GetParticipant(redirectedID)
-		if redirected != nil && redirected.IsAlive {
+		if redirected != nil && redirected.IsAlive && !redirected.isBound() {
 			return redirected
 		}
 		return nil
@@ -135,7 +135,9 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 	if actor.CurrentSP < spirit || !actor.canPay(info.Rule) || !actor.UseMP(sk.MPCost) {
 		return tp.executeAttack(actor, cmd)
 	}
+	before := actor.CurrentHP
 	actor.payFor(info.Rule)
+	actor.lifePaid, actor.lifeAfterPay = actor.CurrentHP < before, actor.CurrentHP
 	actor.CurrentSP -= spirit
 	actor.spiritSpent = spirit > 0
 	paid := paidCast{mana: actor.CurrentMP, life: actor.CurrentHP}
@@ -153,6 +155,9 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 	}
 	if partner != nil {
 		targets = []*Participant{partner}
+	}
+	if tp.aimsAtBound(cmd.TargetID, targets, info) {
+		targets = nil
 	}
 	if len(targets) == 0 {
 		actions := []*BattleAction{

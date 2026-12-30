@@ -265,7 +265,7 @@ Numbers come from the skill and buff texts. Table: `application/combat/pet_passi
 
 | Skill (code) | Pet | Effect at level 1 / 2 / 3 |
 |---|---|---|
-| Da Kháng Tính (490401) | Phù Thủy Tà Ác | 50 / 75 / 100% to remove one debuff each round |
+| Da Kháng Tính (490401) | Phù Thủy Tà Ác | 50 / 75 / 100% to remove one debuff each round: damage first, then control, never stats |
 | Lưu Hỏa Kiếm Pháp, Thánh Quang Khu, Linh Thú Thủ Hộ (542501, 542701, 543001) | by class | 50 / 75 / 100% to remove one debuff each round |
 | Cận Vệ Thánh Nữ (492601) | by class | each round: shield against 3 hits, each cut by 50 / 75 / 100% of max MP |
 | Thần Hựu (508501), Định Hồn (506401) | by class | debuff resistance +5 / 7 / 10; rage resistance +5 / 10 / 15 |

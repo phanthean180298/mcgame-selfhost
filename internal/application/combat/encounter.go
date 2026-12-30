@@ -49,6 +49,7 @@ func copyCharStatsToParticipant(p *combat.Participant, c *character.Character) {
 	p.MaxSP = c.MaxSP
 	p.CurrentSP = combat.SpiritToCarry(min(c.CurrentSP, c.MaxSP))
 	p.Agility = c.FinalAgility
+	p.Stamina, p.Energy = c.FinalStamina, c.FinalEnergy
 	p.Attack = c.Attack
 	p.Defense = c.Defense
 	p.MagicAttack = c.MagicAttack
@@ -141,6 +142,9 @@ func (s *Service) buildPetParticipantFromPet(battlePet *domainpet.Pet, charID in
 	petParticipant.Element = domainelement.NormalizeClientElementID(battlePet.Element)
 	petParticipant.Position = position
 	petParticipant.OwnerID = charID
+	petParticipant.Stamina = creatureDataInt(battlePet.Property["finalStamina"])
+	petParticipant.Energy = creatureDataInt(battlePet.Property["finalEnergy"])
+	petParticipant.Kind = creatureDataInt(battlePet.CreatureData["classId"])
 	petParticipant.Quality = battlePet.QualityFactor()
 	petParticipant.OutsidePercent = outsidePercents(battlePet.OutsidePercents())
 	petParticipant.RoundBuffs = petPassiveBuffs(battlePet, s.getGameDataManager())

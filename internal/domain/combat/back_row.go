@@ -46,7 +46,7 @@ func struckByHand(command *BattleCommand, info *SkillInfo) bool {
 
 func SelectReachableTarget(battle *Battle, actor *Participant, side Side) *Participant {
 	reachable := filterParticipants(battle.GetAliveParticipants(side), func(p *Participant) bool {
-		return !inBackRow(actor.Position) || !battle.isCovered(p)
+		return !p.isBound() && (!inBackRow(actor.Position) || !battle.isCovered(p))
 	})
 	if len(reachable) == 0 {
 		return nil

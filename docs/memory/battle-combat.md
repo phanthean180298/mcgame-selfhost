@@ -213,9 +213,20 @@ Files changed: internal/domain/combat/battle.go, turn_builder.go, turn_executor.
 - Suy Yếu Linh Hồn (4019, 4029, 4030): both cuts of the target fall by 2.5 / 4.5 / 7.5 × quality factor². Duy Trì Tốc Độ (4020, 4031, 4032): dodge rises by the same sizes. Three rounds each, in `application/combat/sourced_skills.go`.
 - Tự Hồi Phục (3817 to 3819), `domain/combat/self_recover.go`: each round the lower of HP and MP (by share, both when equal) gets 25 to 30% of what is left, at least 4 / 7 / 10% of the maximum, × 1.5 when critical. The critical rate of the pet is used, which the folder does not say. The "Đổi" form (4059) has no number and does nothing.
 - Khóa Hồn (buffs 2150 and 80042): `BuffRule.Lasting` (no cleansing, stays through death until its rounds end), `NoRising` (no raising by skill or item), never on bosses. It covers every skill that lays these buffs, also SKILL546801.
-- Piercing (`damage.go`): passes the defence and the plain cut (ReduceHurt), not the final cut (PraDef, PraMagDef). The immune states (70019, 70040, 70041) are a cut of 100 points in the code and still hold against piercing. Open: the limit of 75% for every plain cut lets a quarter of the damage through these states, although their text says "vô địch"; Phan has to decide.
+- Piercing (`damage.go`): passes the defence and the plain cut (ReduceHurt), not the final cut (PraDef, PraMagDef). The immune states (70019, 70040, 70041) take the whole blow since 30 December 2026, piercing or not; see below.
 - Resistance of gems (`domain/character/gem_stats.go`): worked out for each state by itself, 40 in full, 60 → 44, 90 → 47, 135 → 50, 300 → 56, straight lines between. Stone seals and all other sources count in full.
-- Họa Địa Vi Lao is not changed. The official Chinese site (mc.lezi.com, info 2821) and a 2011 guide (lequ.com, 11169) say that the bound target takes no damage.
+- Họa Địa Vi Lao: see the next part. The official Chinese site (mc.lezi.com, info 2821) and a 2011 guide (lequ.com, 11169) say that the bound target takes no damage.
+
+## Healing, kinds, the lock and immunity (30 Dec 2026)
+
+Points 1, 2, 4, 14 and 17 of the comparison with the reference folder, the bomb and the immune states, all approved by Phan.
+
+- Healing (`healing.go`): base = MP limit / 5 + stamina of the target x 4 + energy x 13 + magic attack x (level - 50) / 300, times the percent of the skill. Critical x 1.5 + extra critical damage, no resistance. Awakened skills ("mất HP càng nhiều"): x 1.2, up to 1.5 on a badly wounded target. No more random spread. Not changed: skills that give a share of the target's HP, healing each round by "lực trị liệu" (Cường Dũ, still a share of the magic attack), and healing done by monsters.
+- Kinds (`kind_advantage.go`): `class_id` of the creature row; +-30, +-15, boss kind +-20 against the other six, on damage and on debuff accuracy (same number for debuffs: our reading). Characters have no kind.
+- Họa Địa Vi Lao (`bound_state.go`, `StatusBound`): rules and own readings stand in the head of the file. On bosses half the chance.
+- Da Kháng Tính (`cleanse_skin.go`): damage each round first, then control, never stats. SKILL542501, 542701 and 543001 have the same text and still take any state.
+- Immune states are `EffectImmunePhysical` / `EffectImmuneMagic`. Damage each round (poison, bleeding) still passes them.
+- Bomb: skill 3916 costs the monster 30% of its HP limit, never the last point. A cost in HP is now told to the client (`uHp`).
 
 ## Random targets, percents and critical extra (30 Dec 2026)
 

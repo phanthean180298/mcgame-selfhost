@@ -42,6 +42,7 @@ type NPCTemplateData struct {
 	Defy         float64
 	ResiDefy     float64
 	Element      int
+	Kind         int
 	Exp          int
 	ExpMulti     float64
 	DamageScale  float64
@@ -176,11 +177,13 @@ func CalculateCreatureStats(creature *models.CreatureTemplate, level int) NPCTem
 		Defy:         creature.PropDefy,
 		ResiDefy:     creature.ResiDefy,
 		Element:      domainelement.NormalizeClientElementValue(creature.Element),
+		Kind:         int(creature.ClassID),
 	}
 }
 
 func applyTemplateStats(enemy *combat.Participant, t NPCTemplateData) {
 	enemy.Element = domainelement.NormalizeClientElementID(t.Element)
+	enemy.Kind = t.Kind
 	if t.Life > 0 {
 		enemy.MaxHP = t.Life
 	} else {

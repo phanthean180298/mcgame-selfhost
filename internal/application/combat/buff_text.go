@@ -40,7 +40,7 @@ const (
 
 var controlStatus = map[int]combat.StatusEffectType{
 	10: combat.StatusDizzy, 20: combat.StatusRebellion, 30: combat.StatusSleep,
-	70: combat.StatusStone, 110: combat.StatusTaunt, 130: combat.StatusTaunt, 140: combat.StatusRebellion, 120: combat.StatusDizzy,
+	70: combat.StatusStone, 110: combat.StatusTaunt, 130: combat.StatusTaunt, 140: combat.StatusRebellion, 120: combat.StatusBound,
 }
 
 type stateRate struct{ resist, boost stats.PropID }

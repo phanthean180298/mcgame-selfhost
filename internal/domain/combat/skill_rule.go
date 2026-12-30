@@ -51,6 +51,7 @@ type SkillRule struct {
 
 	HealHP     float64
 	HealPower  float64
+	HealWounds bool
 	HealFromMP float64
 	HealMP     float64
 	HealSP     int

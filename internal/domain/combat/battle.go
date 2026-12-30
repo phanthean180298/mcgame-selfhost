@@ -95,6 +95,8 @@ type Participant struct {
 	MagicDefense int
 	Speed        int
 	Agility      int
+	Stamina      int
+	Energy       int
 	Hit          int
 	Dodge        int
 	Critical     int
@@ -121,6 +123,7 @@ type Participant struct {
 	ColorCode    int
 	BossFlag     int
 	WithCloud    int
+	Kind         int
 	Element      int
 	ElementAtk   [7]float64
 	ElementDef   [7]float64
@@ -158,6 +161,8 @@ type Participant struct {
 	wokenUp       []int
 	lastTurn      int
 	spiritSpent   bool
+	lifePaid      bool
+	lifeAfterPay  int
 	painShared    map[string]interface{}
 }
 

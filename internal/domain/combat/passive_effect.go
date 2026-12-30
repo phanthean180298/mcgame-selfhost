@@ -43,7 +43,7 @@ func (tp *TurnProcessor) absorb(target *Participant, damage int, magic bool) int
 	if magic {
 		immune = EffectImmuneMagic
 	}
-	if target.effectPercent(immune) > 0 {
+	if target.isBound() || target.effectPercent(immune) > 0 {
 		return 0
 	}
 	if damage <= 0 || !target.shield.activeIn(tp.battle.CurrentRound) {
@@ -80,6 +80,10 @@ func (tp *TurnProcessor) startRoundPassives(p *Participant) []*BattleAction {
 		case EffectCleanseBody:
 			if tp.lucky(buff.Chance) {
 				actions = append(actions, tp.dropAction(p, tp.cleanse(p, int(buff.Percent), bodyStatuses))...)
+			}
+		case EffectCleanseSkin:
+			if tp.lucky(buff.Chance) {
+				actions = append(actions, tp.dropAction(p, tp.cleanseSkin(p, int(buff.Percent)))...)
 			}
 		case EffectFreshStart:
 			actions = append(actions, tp.freshStart(p, buff)...)
@@ -207,7 +211,7 @@ var bodyStatuses = map[StatusEffectType]bool{
 func (m *StatusEffectManager) cleanse(participantID string, count int, only, shown map[StatusEffectType]bool) {
 	harmful := []StatusEffectType{}
 	for _, effect := range m.effects[participantID] {
-		if effect.Type == StatusNormal || effect.Type == StatusDefence || shown[effect.Type] || (only != nil && !only[effect.Type]) {
+		if effect.Type == StatusNormal || effect.Type == StatusDefence || effect.Type == StatusBound || shown[effect.Type] || (only != nil && !only[effect.Type]) {
 			continue
 		}
 		harmful = append(harmful, effect.Type)

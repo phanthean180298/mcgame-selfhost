@@ -52,14 +52,20 @@ func (tp *TurnProcessor) spiritOfRound(p *Participant) int {
 }
 
 func (tp *TurnProcessor) castSkill(actor *Participant, cmd *BattleCommand) []*BattleAction {
-	actor.spiritSpent = false
+	actor.spiritSpent, actor.lifePaid = false, false
 	actions := tp.executeSkill(actor, cmd)
-	if !actor.spiritSpent {
+	told := map[string]interface{}{}
+	if actor.spiritSpent {
+		told[stateUseSP] = actor.CurrentSP
+	}
+	if actor.lifePaid {
+		told[stateUseHP] = actor.lifeAfterPay
+	}
+	if len(told) == 0 {
 		return actions
 	}
 	for _, action := range actions {
 		if action.ActorID == actor.ID {
-			told := map[string]interface{}{stateUseSP: actor.CurrentSP}
 			maps.Copy(told, action.SourceState)
 			action.SourceState = told
 			break

@@ -21,7 +21,7 @@ func (tp *TurnProcessor) guardOf(target *Participant) *Participant {
 		if ally == nil || !ally.IsAlive || ally.Side != target.Side || ally.ID == target.ID {
 			continue
 		}
-		if ally.wards(target.ID) && tp.statusManager.CanAct(ally.ID) {
+		if ally.wards(target.ID) && (ally.isBound() || tp.statusManager.CanAct(ally.ID)) {
 			return ally
 		}
 	}
@@ -81,7 +81,7 @@ func (tp *TurnProcessor) sharePain(target *Participant, damage int) int {
 		return damage
 	}
 	other := tp.companionOf(target)
-	if other == nil {
+	if other == nil || other.isBound() {
 		return damage
 	}
 	part = min(part, other.CurrentHP-leastLifeLeft)

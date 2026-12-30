@@ -82,14 +82,15 @@ func TestPiercingPassesThePlainCutOnly(t *testing.T) {
 	}
 }
 
-func TestPiercingLeavesImmuneStatesAsTheyWere(t *testing.T) {
+func TestPiercingDoesNotPassAnImmuneState(t *testing.T) {
 	tp, attacker, defender := skillBattle(nil)
 	attacker.Attack, attacker.Defy, defender.Defense = 100000, 100, 0
-	tp.holdBuff(defender, defender, &BuffRule{ID: 70040, Good: true, Rounds: 2, Props: []BuffProp{{Prop: stats.PropPhysDmgCut, Size: 100}}})
+	tp.holdBuff(defender, defender, &BuffRule{ID: 70040, Good: true, Rounds: 2, Effects: []RoundBuff{{Effect: EffectImmunePhysical, Percent: 100}}})
 	blow := &skill.SkillTemplate{ID: 1, SkillType: skill.SkillTypePhysical, Range: 2, Multiplier: 1}
 	for range 50 {
-		if result := CalculateDamageWithPosition(attacker, defender.timedView(), blow, 1000); result.Damage > 100000/3 {
-			t.Fatalf("an immune target lost %d, the state should still cut 75%%", result.Damage)
-		}
+		tp.buildDamageActions(attacker, defender, blow, ActionTypeSkill, 1, 0, false, false, false)
+	}
+	if defender.CurrentHP != testHP {
+		t.Fatalf("an immune target has %d HP left of %d", defender.CurrentHP, testHP)
 	}
 }

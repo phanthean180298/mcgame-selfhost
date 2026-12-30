@@ -46,7 +46,7 @@ var (
 )
 
 var petPassives = map[string]petPassive{
-	"SKILL490401":      {combat.EffectCleanse, single, [3]float64{50, 75, 100}},
+	"SKILL490401":      {combat.EffectCleanseSkin, single, [3]float64{50, 75, 100}},
 	"SKILL490701":      {combat.EffectSelfRecover, [3]float64{4, 7, 10}, certain},
 	"SKILL542501":      {combat.EffectCleanse, single, [3]float64{50, 75, 100}},
 	"SKILL542701":      {combat.EffectCleanse, single, [3]float64{50, 75, 100}},

@@ -60,6 +60,7 @@ func (tp *TurnProcessor) executeSupport(actor *Participant, targets []*Participa
 			addState(action, target.drain(actor, rule))
 		}
 		if info.Buff != nil && !ownBuff {
+			addState(action, tp.stripFor(target, info.Buff))
 			addState(action, tp.rollBuff(actor, target, info.Buff))
 		}
 		actions = append(actions, action)
@@ -100,11 +101,9 @@ func (tp *TurnProcessor) mend(actor, target *Participant, rule *SkillRule, actio
 	caster := actor.timedView()
 	mana := shareOf(target.MaxMP, rule.HealMP) + rule.FixedMP
 	amount := shareOf(target.MaxHP, rule.HealHP) + shareOf(actor.MaxMP, rule.HealFromMP) + rule.FixedHP
-	if rule.HealPower > 0 || rule.Flat > 0 {
-		amount += CalculateHealing(caster, &skill.SkillTemplate{
-			SkillType: skill.SkillTypeHeal, BaseDamage: rule.Flat, Multiplier: rule.HealPower / fullChance,
-		})
-	}
+	powered, critical := tp.healingPower(caster, target, rule)
+	amount += powered
+	action.IsCritical = critical
 	if amount > 0 {
 		amount = healReceived(target, amount)
 		target.Heal(amount)
@@ -137,7 +136,7 @@ func (p *Participant) cannotRise() bool {
 func (tp *TurnProcessor) cleanse(p *Participant, count int, only map[StatusEffectType]bool) []int {
 	bad, shown := []timedBuff{}, map[StatusEffectType]bool{}
 	for _, timed := range p.timedBuffs {
-		if !timed.rule.Good && !timed.rule.Lasting && timed.controls(only) {
+		if !timed.rule.Good && !timed.rule.Lasting && timed.rule.Status != StatusBound && timed.controls(only) {
 			bad = append(bad, timed)
 			shown[timed.status()] = true
 		}

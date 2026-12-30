@@ -287,10 +287,20 @@ func (tp *TurnProcessor) rollBuff(actor, target *Participant, rule *BuffRule) ma
 			rate += float64(actor.EffStats.Get(rule.Boost)-target.EffStats.Get(rule.Resist)) / (fullChance * statePerMille)
 		}
 	}
+	if rule.Status == StatusBound && target.BossFlag > 0 {
+		rate *= weakShare
+	}
 	if tp.rng.Float64() >= rate {
 		return nil
 	}
-	return tp.holdBuff(actor, target, rule)
+	freed := tp.releaseGuard(target, rule)
+	state := tp.holdBuff(actor, target, rule)
+	if len(freed) == 0 {
+		return state
+	}
+	both := map[string]interface{}{stateBuffDrop: freed}
+	maps.Copy(both, state)
+	return both
 }
 
 func (tp *TurnProcessor) finishSkill(actor *Participant, info *SkillInfo, attack []*BattleAction) []*BattleAction {

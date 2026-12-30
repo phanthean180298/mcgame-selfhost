@@ -6,10 +6,10 @@ Nguồn: thư mục Drive "Magic_Campus_Drive" Phan gửi 29/12/2026 và gọi l
 
 | Số | Mục | Hiện trạng | Drive | Đề xuất |
 |---|---|---|---|---|
-| 1 | Lượng trị liệu | công thức riêng | MP người chữa/5 + Nhẫn mục tiêu×4 + Thần×13 + công phép×(cấp−50)/300, nhân % kỹ năng | theo Drive |
-| 2 | Trị liệu bạo kích | không | tỉ lệ = bạo kích, ×1,5, không bị kháng bạo | theo Drive |
+| 1 | Lượng trị liệu | công thức riêng | MP người chữa/5 + Nhẫn mục tiêu×4 + Thần×13 + công phép×(cấp−50)/300, nhân % kỹ năng | theo Drive (đã làm 30/12) |
+| 2 | Trị liệu bạo kích | không | tỉ lệ = bạo kích, ×1,5, không bị kháng bạo | theo Drive (đã làm 30/12) |
 | 3 | Bạo kích xạ thủ | ×2 | ×2,5 (nghề khác ×2) | theo Drive |
-| 4 | Hệ chủng tộc của pet | không | ±30%, ±15%, Boss ±20% | theo Drive |
+| 4 | Hệ chủng tộc của pet | không | ±30%, ±15%, Boss ±20% | theo Drive (đã làm 30/12) |
 | 5 | % buff trong trận | nhân chồng | cộng chung một hệ số trên chỉ số gốc | theo Drive |
 | 6 | Mục tiêu "ngẫu nhiên" | thứ tự cố định theo số ô; với quái đã khớp Drive, chỉ khác ở phía người chơi | thứ tự cố định từ giữa ra | theo Drive |
 | 7 | Mật Bảo đủ bộ | chỉ cộng từng món (tổng khớp: HP 20.016, công 2.520, phép 2.040, tốc 2.016) | đủ cả 6 cấp của một loại có thêm thưởng, bảng dưới | thêm |
@@ -19,10 +19,10 @@ Nguồn: thư mục Drive "Magic_Campus_Drive" Phan gửi 29/12/2026 và gọi l
 | 11 | Suy Yếu Linh Hồn (4019, 4029, 4030) | không có tác dụng | giảm hai loại miễn thương: phẩm chất² × 2,5 / 4,5 / 7,5, 3 hiệp | thêm (đã làm 29/12) |
 | 12 | Duy Trì Tốc Độ (4020, 4031, 4032) | không có tác dụng | né + phẩm chất² × 2,5 / 4,5 / 7,5, 3 hiệp | thêm (đã làm 29/12) |
 | 13 | Tự Hồi Phục (3817 đến 3819) | không có tác dụng | hồi bên thấp hơn giữa HP và MP, 25 đến 30% lượng đang có, tối thiểu 4 / 7 / 10% tối đa, bạo ×1,5 | thêm (đã làm 29/12) |
-| 14 | Họa Địa Vi Lao (4877 đến 4879) | chỉ là choáng | xóa buff và debuff trước, kể cả khi trói trượt; bị trói thì không hành động, không nhận sát thương, không thể bị chọn làm mục tiêu tấn công chính, không giải được; Boss một nửa; dùng được lên đồng đội | làm lại |
+| 14 | Họa Địa Vi Lao (4877 đến 4879) | chỉ là choáng | xóa buff và debuff trước, kể cả khi trói trượt; bị trói thì không hành động, không nhận sát thương, không thể bị chọn làm mục tiêu tấn công chính, không giải được; Boss một nửa; dùng được lên đồng đội | làm lại (đã làm 30/12) |
 | 15 | Khoá Linh Hồn | giải được; hồi sinh vẫn được; bản thường trúng Boss | không giải được, chặn cả hồi sinh, không tác dụng lên Boss | theo Drive (đã làm 29/12) |
 | 16 | Số trạng thái khống chế | nhiều loại cùng lúc | mỗi mục tiêu một loại | theo Drive |
-| 17 | Da Kháng Tính | gỡ ngẫu nhiên, kể cả giảm chỉ số | gỡ sát thương theo hiệp trước, rồi khống chế, không gỡ giảm chỉ số | theo Drive |
+| 17 | Da Kháng Tính | gỡ ngẫu nhiên, kể cả giảm chỉ số | gỡ sát thương theo hiệp trước, rồi khống chế, không gỡ giảm chỉ số | theo Drive (đã làm 30/12) |
 | 18 | Xuyên phòng ngự | chỉ bỏ qua phòng thủ | bỏ qua cả miễn thương thường, không bỏ qua miễn thương cuối | theo Drive (đã làm 29/12) |
 | 19 | Kháng debuff từ ngọc | cộng thẳng | 40 đầu đủ, 60 còn 44, 90 còn 47, 135 còn 50, 300 còn khoảng 56 | theo Drive (đã làm 29/12) |
 | 20 | Trần tổ hợp Ma Tâm | không áp trần | `max_num` trong `data_tbl_creatureh_combine` (dòng màu trắng) là trần | áp trần (đã làm 29/12) |

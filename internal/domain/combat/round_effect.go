@@ -55,6 +55,7 @@ const (
 	EffectCheapSpirit
 	EffectSharePain
 	EffectSelfRecover
+	EffectCleanseSkin
 )
 
 const (
@@ -163,6 +164,9 @@ func (tp *TurnProcessor) selfAction(p *Participant, effect string) *BattleAction
 }
 
 func (tp *TurnProcessor) hurtAction(p *Participant, damage int) []*BattleAction {
+	if p.isBound() {
+		return nil
+	}
 	p.TakeDamage(damage)
 	action := tp.selfAction(p, effectNameDot)
 	action.BehaviorID = behaviorIsHurt
@@ -279,5 +283,5 @@ func (tp *TurnProcessor) statusActions(actor *Participant, turn *TurnStartResult
 func debuffRate(base float64, actor, target *Participant) float64 {
 	hit := actor.DebuffHit + actor.timedPoints(stats.PropDebuffHit) + actor.effectPercent(EffectDebuffHit)
 	resist := target.DebuffResist + target.timedPoints(stats.PropResistDebuff) + target.effectPercent(EffectDebuffResist)
-	return base + (hit-resist)/fullChance
+	return base + (hit-resist+kindPoints(actor, target))/fullChance
 }

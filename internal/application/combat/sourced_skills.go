@@ -8,9 +8,13 @@
 // The sizes of "Suy Yếu Linh Hồn" and "Duy Trì Tốc Độ" also grow with the square of the quality factor. They and the rules of
 // the locked soul (no healing, no rising, never taken away, not on bosses) come from the reference folder of Phan, approved on
 // 29 December 2026. Row 80042 is the same lock laid by a boss.
+// The bomb of the high bosses (skill 3916) pays 30% of its own health for each blow, the use_hp of its row; other monsters pay
+// nothing. Seen on the server of reference and approved by Phan on 30 December 2026.
 package combat
 
 import (
+	"strings"
+
 	"mcgame-server/internal/domain/combat"
 	"mcgame-server/internal/domain/stats"
 	"mcgame-server/internal/gamedata/models"
@@ -35,6 +39,10 @@ const (
 	thirstForBloodCode   = "SKILL503201"
 
 	raisedShelterDefence = 3000
+
+	bomberSkillID = 3916
+	bomberCost    = 30
+	woundedWords  = "mất hp càng nhiều"
 )
 
 type levelSizes [petPassiveLevels]float64
@@ -61,10 +69,10 @@ var (
 		shelterAllVioletCode: {25, 25, 25},
 	}
 
-	immuneStates = map[int][]stats.PropID{
-		70019: {stats.PropPhysDmgCut, stats.PropMagDmgCut},
-		70040: {stats.PropPhysDmgCut},
-		70041: {stats.PropMagDmgCut},
+	immuneStates = map[int][]combat.RoundEffect{
+		70019: {combat.EffectImmunePhysical, combat.EffectImmuneMagic},
+		70040: {combat.EffectImmunePhysical},
+		70041: {combat.EffectImmuneMagic},
 	}
 
 	soulLocks = map[int]bool{2150: true, 80042: true}
@@ -93,6 +101,10 @@ func addSourcedRule(rule *combat.SkillRule, skill *models.SkillTemplate) {
 	if size := sourcedSize(sourcedHeals, skill); size > 0 {
 		rule.HealPower = size
 	}
+	rule.HealWounds = rule.HealPower > 0 && strings.Contains(tidyText(skill.Description), woundedWords)
+	if int(skill.ID) == bomberSkillID {
+		rule.CostHP = bomberCost
+	}
 }
 
 func addSourcedState(rule *combat.BuffRule, skill *models.SkillTemplate) {
@@ -100,10 +112,10 @@ func addSourcedState(rule *combat.BuffRule, skill *models.SkillTemplate) {
 		rule.Good = true
 		rule.Add(combat.EffectRegenPower, size)
 	}
-	if props := immuneStates[int(skill.BuffID)]; len(props) > 0 {
+	if effects := immuneStates[int(skill.BuffID)]; len(effects) > 0 {
 		rule.Good = true
-		for _, prop := range props {
-			rule.Props = append(rule.Props, combat.BuffProp{Prop: prop, Size: fullCut})
+		for _, effect := range effects {
+			rule.Add(effect, percentBase)
 		}
 	}
 	if soulLocks[int(skill.BuffID)] {

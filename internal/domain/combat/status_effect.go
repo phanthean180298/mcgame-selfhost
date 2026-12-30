@@ -29,6 +29,7 @@ const (
 	StatusBurnMana      StatusEffectType = 1002
 	StatusBleed         StatusEffectType = 1003
 	StatusTaunt         StatusEffectType = 1004
+	StatusBound         StatusEffectType = 1005
 )
 
 type StatusEffect struct {
@@ -62,7 +63,7 @@ func (e *StatusEffect) IsExpired() bool {
 
 func (e *StatusEffect) CanAct() bool {
 	switch e.Type {
-	case StatusDizzy, StatusSleep, StatusStone:
+	case StatusDizzy, StatusSleep, StatusStone, StatusBound:
 		return false
 	default:
 		return true
@@ -71,7 +72,7 @@ func (e *StatusEffect) CanAct() bool {
 
 func (e *StatusEffect) CanUseSkill() bool {
 	switch e.Type {
-	case StatusDizzy, StatusSleep, StatusStone, StatusSilence, StatusRebellion, StatusTaunt:
+	case StatusDizzy, StatusSleep, StatusStone, StatusSilence, StatusRebellion, StatusTaunt, StatusBound:
 		return false
 	default:
 		return true
@@ -407,6 +408,8 @@ func GetStatusEffectName(effectType StatusEffectType) string {
 		return "Berserk"
 	case StatusStone:
 		return "Petrified"
+	case StatusBound:
+		return "Stunned"
 	default:
 		return "Unknown"
 	}
