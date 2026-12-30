@@ -18,20 +18,9 @@ func (h *Handler) GroupLeave(ctx *rtmp.RPCContext, args []interface{}) (interfac
 	if err != nil {
 		return nil, err
 	}
-	memberChar, err := h.charService.GetByID(ctx.Context, memberID)
-	if err != nil {
-		return nil, err
-	}
-
-	g, oldGroup, err := h.groupService.Leave(ctx.Context, memberID)
+	g, err := h.leavePlainGroup(ctx.Context, memberID, true)
 	if err != nil {
 		return map[string]interface{}{"success": false, "error": err.Error()}, nil
-	}
-
-	if g == nil && oldGroup != nil {
-		h.broadcastGroupDismiss(ctx.Context, oldGroup)
-	} else if g != nil {
-		h.broadcastGroupLeave(ctx.Context, g, memberID, memberChar.Name, memberID)
 	}
 
 	return successGroupResponse(g), nil
@@ -47,22 +36,8 @@ func (h *Handler) LeaveGroupForPersonalTransport(ctx context.Context, charID int
 		return
 	}
 
-	memberChar, err := h.charService.GetByID(ctx, charID)
-	if err != nil {
-		return
-	}
-
-	g, oldGroup, err := h.groupService.Leave(ctx, charID)
-	if err != nil {
-		return
-	}
-
-	if g == nil && oldGroup != nil {
-		h.broadcastGroupDismiss(ctx, oldGroup)
-		return
-	}
-	if g != nil {
-		h.broadcastGroupLeave(ctx, g, charID, memberChar.Name, charID)
+	if _, err := h.leavePlainGroup(ctx, charID, true); err != nil {
+		h.logger.Warn("group not left", zap.Int64("character_id", charID), zap.Error(err))
 	}
 }
 

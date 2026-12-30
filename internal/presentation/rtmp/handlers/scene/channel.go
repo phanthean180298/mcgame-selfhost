@@ -3,6 +3,7 @@
 // Copy maps and guild maps cannot be shared between channels, so from there the player goes to the town,
 // which inInstanceMap tells the client before it asks. A fight, a full channel and a closed one refuse the change.
 // The element chain of the Marksman is forgotten with the channel (reference folder of Phan, Combo_Xạ_Thủ).
+// The group is left for good before the change (decision of Phan, 30 Dec 2026): members of one group share one channel.
 package scene
 
 import (
@@ -39,6 +40,10 @@ type chainForgetter interface {
 }
 
 func (h *Handler) SetChainForgetter(chains chainForgetter) { h.chains = chains }
+
+func (h *Handler) SetGroupLeaver(leave func(ctx context.Context, charID int64) error) {
+	h.leaveGroup = leave
+}
 
 func (h *Handler) InInstanceMap(ctx *rtmp.RPCContext, _ []interface{}) (interface{}, error) {
 	mapID, _ := ctx.Connection.GetSceneInfo()
@@ -121,6 +126,11 @@ func (h *Handler) moveToLine(ctx *rtmp.RPCContext, line, oldMapID int, character
 	if h.isOwnMap(oldMapID) {
 		spot = character.Position{MapID: townMapID, X: townX, Y: townY}
 		if err := h.charService.UpdatePosition(ctx.Context, characterID, spot); err != nil {
+			return err
+		}
+	}
+	if h.leaveGroup != nil {
+		if err := h.leaveGroup(ctx.Context, characterID); err != nil {
 			return err
 		}
 	}

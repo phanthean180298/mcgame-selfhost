@@ -354,6 +354,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	battleService.Start(ctx)
 	petService := apppet.NewService(petRepo, log)
 	petService.SetCharacterRepository(characterRepo)
+	petService.SetPlaceOpener(playerCache)
 	petService.SetItemRepository(itemRepo)
 	petService.SetGameDataManager(gameDataManager)
 	petService.SetFeatureBonusProvider(statFeatureService)
@@ -674,6 +675,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	sceneHandler.SetGroupService(groupService)
 	sceneHandler.SetGroupStateRefresher(groupHandler.BroadcastGroupJoinedByID)
+	sceneHandler.SetGroupLeaver(groupHandler.LeaveGroupForChannelChange)
 
 	// Guild service
 	guildRepo := postgres.NewGuildRepository(gameDb)

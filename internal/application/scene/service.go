@@ -33,6 +33,7 @@ type RideLook interface {
 }
 
 type Service struct {
+	flight         func(characterID int64) bool
 	fairies        FairyLook
 	decorations    DecorationLook
 	rides          RideLook
@@ -55,6 +56,14 @@ func (s *Service) SetDecorationLook(decorations DecorationLook) {
 
 func (s *Service) SetFairyLook(fairies FairyLook) {
 	s.fairies = fairies
+}
+
+func (s *Service) SetFlightLook(isInTheAir func(characterID int64) bool) {
+	s.flight = isInTheAir
+}
+
+func (s *Service) IsInTheAir(characterID int64) bool {
+	return s.flight != nil && s.flight(characterID)
 }
 
 func (s *Service) SetRideLook(rides RideLook) {
@@ -395,7 +404,7 @@ func (s *Service) GetCharacterForClient(char *character.Character) map[string]in
 		"expRe":             strconv.FormatInt(char.RebirthExp, 10),
 		"honor":             strconv.Itoa(char.Honor),
 		"colorCode":         strconv.FormatInt(char.Dye(), 10),
-		"isFlying":          false,
+		"isFlying":          s.IsInTheAir(char.ID),
 		"doubleFly":         false,
 		"broT":              "",
 		"ct":                "",

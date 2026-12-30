@@ -182,6 +182,8 @@ export class Scene implements MapEvents {
   }
   get mapId(): number { return this.map?.id ?? 0; }
   get mapName(): string { return this.map?.name ?? ""; }
+  /** Known from the moment somebody comes into view, and later from the line a leader walks with. */
+  isGrouped(id: string): boolean { return this.aboutOf(id)?.grouped === true || this.lines.some((line) => line.includes(id)); }
   /** Where the player stands, in the small numbers the original shows. */
   get spot(): Point | undefined { const at = this.me?.at; return at && [Math.trunc(at[0] / 10), Math.trunc(at[1] / 10)]; }
   /** What the map window shows. Nothing while a map loads. */

@@ -1,6 +1,7 @@
 // Flying. Who is in the air is kept with the connection, so people who come later see it too, and it ends
 // on a map that cannot be flown over. The first one of a group takes the group along; the others cannot
-// start or land by themselves, as in the original.
+// start or land by themselves, as in the original. Every picture of a player that any handler sends asks here
+// whether the player flies, so a teleport or a gate cannot forget it.
 package scene
 
 import (

@@ -127,3 +127,39 @@ func TestUpdatePosition_RefusesAJumpAcrossTheMap(t *testing.T) {
 		}
 	}
 }
+
+func TestMember_IsHeldOnlyWhileTheLeaderIsHere(t *testing.T) {
+	for _, place := range []struct {
+		name             string
+		mapID, line      int
+		freed, refreshes int
+	}{{"same place", 3, 0, 0, 0}, {"another map", 4, 0, 1, 1}, {"another channel", 3, 1, 1, 1}} {
+		t.Run(place.name, func(t *testing.T) {
+			logger := zaptest.NewLogger(t)
+			handler := NewHandler(nil, nil, nil, logger)
+			service := appgroup.NewService(&fakeGroupRepo{groups: map[int64]*domaingroup.Group{
+				1: {ID: 1, LeaderID: 1, Members: []domaingroup.Member{{CharID: 1, IsLeader: true}, {CharID: 2}}},
+			}})
+			handler.SetGroupService(service)
+			leader, member := infrartmp.NewConnection(1, &stubNetConn{}, nil, logger), infrartmp.NewConnection(2, &stubNetConn{}, nil, logger)
+			leader.SetSceneInfo(3, 1)
+			member.SetSceneInfo(place.mapID, 2)
+			member.SetChannelID(place.line)
+			handler.lookupConnFn = func(id string) *infrartmp.Connection {
+				if id == "1" {
+					return leader
+				}
+				return member
+			}
+			refreshes := 0
+			handler.SetGroupStateRefresher(func(ctx context.Context, _ int64) {
+				refreshes++
+				_, _ = service.SetAFK(ctx, 2, true)
+			})
+			isFree := handler.checkGroupMovementRestriction(context.Background(), 2) == nil
+			if isFree != (place.freed == 1) || refreshes != place.refreshes {
+				t.Fatalf("free %v, refreshed %d times", isFree, refreshes)
+			}
+		})
+	}
+}

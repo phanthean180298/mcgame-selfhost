@@ -255,6 +255,9 @@ func (s *Service) SetAFK(ctx context.Context, charID int64, afk bool) (*group.Gr
 	if g == nil {
 		return nil, ErrGroupNotFound
 	}
+	if afk && g.LeaderID == charID {
+		return nil, ErrInvalidTarget
+	}
 	for i := range g.Members {
 		if g.Members[i].CharID == charID {
 			g.Members[i].AFK = afk

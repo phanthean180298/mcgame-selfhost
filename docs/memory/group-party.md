@@ -29,3 +29,13 @@ Callbacks: onGroupInviteSent, onGroupInvited, onGroupJoined, onGroupDismiss, onG
 Leader-started PVE battles and random encounters now gather same-map, online, non-AFK living group members into one shared battle. AFK members stay out of the roster. Full-group join failures now actively send `onGroupCantJoin(..., 3)`.
 
 **Leader transport follow-through**: Every leader-triggered map change pulls the non-AFK, non-battling group members with the leader. `sceneChange` (gate portal), `toMovable` (room-change teleport), `useItemGold` (map-transport item), and NPC `teleportToMap` / `teleportToPosition` all call `rtmputils.GroupTransportDeps.FollowLeaderToMap`, which runs the same leave-scene → move-scene → update-position → scene-enter sequence per member that the leader itself performs. The earlier `disbandPlainGroupForPersonalTeleport` behavior that dissolved plain groups on leader teleport has been removed — plain-group members are expected to ride along with the leader, and room groups are still never touched by teleport flows.
+
+## Since 30 Dec 2026
+
+- **Another channel ends the membership** (decision of Phan: "chuyển kênh phải bỏ hẳn PT"). `changeLine` calls `LeaveGroupForChannelChange` before the move, for plain groups and recruiting rooms. A leader who changes the channel leaves like any other leader: the next member leads, and a group of one ends.
+- **Every way of leaving is one function**, `leavePlainGroup` in `leaving.go` (button, own teleport, lost connection, channel). When the leader goes, the others get `onGroupLeave`, then `onGroupJoined` with the full state, then `onGroupGiveLeader`.
+- **Nobody is left standing.** A member on another map or channel than the leader steps aside by himself (`partStrays` in `strays.go`), whenever the group state goes out. The state also goes out after every map change of the leader. A member who taps to walk while the leader is elsewhere is freed the same way (`partFromFarLeader` in the scene handler).
+- The leader cannot step aside. `reqAddGroup` only asks the leader, as `groupRequest` does.
+- Coming back with a Sách Hồi Nhóm also changes the channel, puts the player in the right scene and sends the people there. Channel 0 is a real channel.
+- **Flying**: whether a player is in the air is asked in `GetCharacterForClient` of the scene service. Before, only the scene handler added it, so a teleport by an item or an NPC drew the members on the ground. A member who follows a flying leader to another map flies too.
+- Not in client-web yet: the small portraits of the members on the main screen, and the flag over the leader.

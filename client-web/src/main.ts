@@ -115,6 +115,7 @@ async function play(signing: Promise<Session>): Promise<void> {
     await started;
     const place = showPlace(ui);
     scene.onMap = place.map;
+    scene.onWait = place.wait;
     scene.onError = (error) => place.tell(error instanceof Error ? error.message : String(error));
     scene.onSay = place.tell;
     scene.onLost = () => {
@@ -200,12 +201,12 @@ async function play(signing: Promise<Session>): Promise<void> {
       const about = scene.aboutOf(id);
       if (!about) return;
       const say = (): void => whisper(about.name);
-      showPersonMenu(ui, x, y, about.name, { info: () => other.show(id), group: () => party.invite(id), watch: () => session.sendOnly("startWatch", Number(id)), befriend: () => befriend(about.name), whisper: say, chat: () => privates.talk(id, about.name), trade: () => trade.ask(id, about.name), ...(about.grouped && !party.inGroup ? { join: () => party.askIn(id) } : {}) });
+      showPersonMenu(ui, x, y, about.name, { info: () => other.show(id), group: () => party.invite(id), watch: () => session.sendOnly("startWatch", Number(id)), befriend: () => befriend(about.name), whisper: say, chat: () => privates.talk(id, about.name), trade: () => trade.ask(id, about.name), ...(scene.isGrouped(id) && !party.inGroup ? { join: () => party.askIn(id) } : {}) });
     };
     /** As in the original, the button asks for a player on the map. */
     const duel = (): void => {
       if (fight.fighting) return;
-      if (party.inGroup && !party.leads) return tell("Đã ở trong nhóm phải nghe lời nhóm trưởng.");
+      if (party.inGroup && !party.leads && !party.mine?.away) return tell("Đã ở trong nhóm phải nghe lời nhóm trưởng.");
       tell("Chọn một người chơi trên bản đồ để PK.");
       scene.pick((id) => session.sendOnly("PVPStartClient", Number(id)));
     };

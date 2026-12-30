@@ -2,6 +2,8 @@
 
 // Members of a group go where the leader goes. A gate may lead to another place of the same map, as the circles
 // of Kho Báu Đại Mạc do, so walking through a gate brings along those of the group who stand on that map.
+// The state goes out afterwards in any case: who could not come along steps aside then, and is not left standing.
+// Who follows somebody through the air flies too, because a member cannot take off alone.
 package utils
 
 import (
@@ -54,8 +56,6 @@ func (d *GroupTransportDeps) FollowLeaderThroughGate(ctx context.Context, leader
 		return
 	}
 
-	movedAny := false
-
 	for _, member := range groupInfo.Members {
 		if member.CharID == leaderID || member.AFK {
 			continue
@@ -97,12 +97,12 @@ func (d *GroupTransportDeps) FollowLeaderThroughGate(ctx context.Context, leader
 		_ = conn.SendCallback("onCreateNpcs", map[string]interface{}{})
 		_ = conn.SendCallback("onCreateBoss", map[string]interface{}{})
 		_ = conn.SendCallback("onSceneEnter", newRoomID, newX, newY, -1)
+		d.takeIntoTheAir(conn, leaderID, member.CharID)
 
 		d.sendScenePopulationTo(ctx, conn, channelID, newRoomID, member.CharID)
 
 		char, err := d.CharService.GetByID(ctx, member.CharID)
 		if err != nil {
-			movedAny = true
 			continue
 		}
 		char.MapID = newRoomID
@@ -113,13 +113,19 @@ func (d *GroupTransportDeps) FollowLeaderThroughGate(ctx context.Context, leader
 			d.AttachSceneMeta(ctx, member.CharID, playerData)
 		}
 		d.SceneManager.BroadcastToScene(channelID, newRoomID, conn.ID, "onScenePlayerEntered", playerData)
-
-		movedAny = true
 	}
 
-	if movedAny && d.RefreshGroupState != nil {
+	if d.RefreshGroupState != nil {
 		d.RefreshGroupState(ctx, groupInfo.ID)
 	}
+}
+
+func (d *GroupTransportDeps) takeIntoTheAir(conn *rtmp.Connection, leaderID, memberID int64) {
+	if conn.IsFlying() || !d.SceneService.IsInTheAir(leaderID) {
+		return
+	}
+	conn.SetFlying(true)
+	_ = conn.SendCallback("onBeginFlying", map[string]interface{}{"id": memberID})
 }
 
 func (d *GroupTransportDeps) sendScenePopulationTo(ctx context.Context, conn *rtmp.Connection, channelID, mapID int, selfCharID int64) {

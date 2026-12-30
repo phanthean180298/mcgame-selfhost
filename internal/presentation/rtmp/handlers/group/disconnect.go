@@ -47,25 +47,8 @@ func (h *Handler) HandleCharacterDisconnect(ctx context.Context, characterID int
 		return h.handleRoomDisconnect(ctx, beforeGroup, characterID, disconnectedName)
 	}
 
-	return h.handlePlainGroupDisconnect(ctx, beforeGroup, characterID, disconnectedName)
-}
-
-func (h *Handler) handlePlainGroupDisconnect(ctx context.Context, beforeGroup *domaingroup.Group, characterID int64, disconnectedName string) error {
-	updatedGroup, oldGroup, err := h.groupService.Leave(ctx, characterID)
-	if err != nil {
-		if errors.Is(err, appgroup.ErrGroupNotFound) {
-			return nil
-		}
+	if _, err := h.leavePlainGroup(ctx, characterID, false); err != nil && !errors.Is(err, appgroup.ErrGroupNotFound) {
 		return err
-	}
-
-	recipients := groupMemberIDsExcept(beforeGroup, characterID)
-	if updatedGroup == nil && oldGroup != nil {
-		h.broadcastGroupDismissToRecipients(ctx, oldGroup, recipients)
-		return nil
-	}
-	if updatedGroup != nil {
-		h.broadcastGroupLeaveToRecipients(ctx, updatedGroup, characterID, disconnectedName, recipients)
 	}
 	return nil
 }

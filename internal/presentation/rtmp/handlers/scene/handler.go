@@ -44,6 +44,7 @@ type Handler struct {
 	sendCallbackFn      func(conn *rtmp.Connection, method string, args ...interface{}) error
 	lookupConnFn        func(characterID string) *rtmp.Connection
 	groupStateRefresher func(ctx context.Context, groupID int64)
+	leaveGroup          func(ctx context.Context, charID int64) error
 }
 
 type onlineRewardSender interface {
@@ -56,6 +57,9 @@ func NewHandler(charService *appchar.Service, sceneService *appscene.Service, sc
 		sceneService: sceneService,
 		sceneManager: sceneManager,
 		logger:       logger,
+	}
+	if sceneService != nil {
+		sceneService.SetFlightLook(h.isInTheAir)
 	}
 	h.sendCallbackFn = func(conn *rtmp.Connection, method string, args ...interface{}) error {
 		return conn.SendCallback(method, args...)

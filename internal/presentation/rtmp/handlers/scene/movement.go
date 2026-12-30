@@ -1,6 +1,7 @@
 // Open-sourced by BaoLT
 
 // Scene movement, teleport, and mobility handlers.
+// A member of a group is held back only while the leader stands on the same map and channel.
 package scene
 
 import (
@@ -333,7 +334,28 @@ func (h *Handler) checkGroupMovementRestriction(ctx context.Context, characterID
 		return nil
 	}
 
+	if h.partFromFarLeader(ctx, characterID) {
+		return nil
+	}
+
 	return errors.New("player is in group and must follow leader")
+}
+
+func (h *Handler) partFromFarLeader(ctx context.Context, characterID int64) bool {
+	if h.lookupConnFn == nil || h.groupStateRefresher == nil {
+		return false
+	}
+	groupInfo, err := h.groupService.GetGroupByMember(ctx, characterID)
+	if err != nil || groupInfo == nil {
+		return false
+	}
+	leader := h.lookupConnFn(strconv.FormatInt(groupInfo.LeaderID, 10))
+	if !rtmputils.StandApart(leader, h.lookupConnFn(strconv.FormatInt(characterID, 10))) {
+		return false
+	}
+	h.groupStateRefresher(ctx, groupInfo.ID)
+	away, err := h.groupService.IsMemberAFK(ctx, characterID)
+	return err == nil && away
 }
 
 func (h *Handler) attachGroupMovementState(ctx context.Context, characterID int64, payload map[string]interface{}) {

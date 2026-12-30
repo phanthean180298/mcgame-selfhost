@@ -85,6 +85,7 @@ func (h *Handler) broadcastGroupJoined(ctx context.Context, g *domaingroup.Group
 		return
 	}
 
+	g = h.partStrays(ctx, g)
 	groupCharactorList, groupAKFCidList, mList := h.formatGroupForClient(ctx, g)
 	callbackData := map[string]interface{}{
 		"groupCharactorList": groupCharactorList,
@@ -125,6 +126,7 @@ func (h *Handler) broadcastGroupJoinedToRecipients(ctx context.Context, g *domai
 		return
 	}
 
+	g = h.partStrays(ctx, g)
 	groupCharactorList, groupAKFCidList, mList := h.formatGroupForClient(ctx, g)
 	callbackData := map[string]interface{}{
 		"groupCharactorList": groupCharactorList,

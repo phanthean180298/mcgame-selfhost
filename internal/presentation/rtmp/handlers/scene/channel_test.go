@@ -80,3 +80,21 @@ func TestChangeLine_ForgetsTheElementChainOnlyWhenTheLineChanges(t *testing.T) {
 		}
 	}
 }
+
+func TestChangeLine_LeavesTheGroupBeforeTheChange(t *testing.T) {
+	for wanted, times := range map[float64]int{1: 1, 0: 0, 2: 0, 3: 0} {
+		h, ctx := channelHandler(t, 100)
+		left := 0
+		h.SetGroupLeaver(func(_ context.Context, charID int64) error {
+			if charID != 1 || ctx.Connection.GetChannelID() != 0 {
+				t.Errorf("line %v: left too late or for %d", wanted, charID)
+			}
+			left++
+			return nil
+		})
+		_, _ = h.ChangeLine(ctx, []interface{}{wanted})
+		if left != times {
+			t.Errorf("line %v: left %d times, want %d", wanted, left, times)
+		}
+	}
+}

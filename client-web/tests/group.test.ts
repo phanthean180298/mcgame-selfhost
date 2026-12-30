@@ -35,6 +35,25 @@ describe("the group", () => {
     say("onGroupJoined", joined([7, 3], { 7: 2 }));
     expect(asked).toEqual([["groupAFK"]]);
   });
+  it("does not step aside again when the server has done it", () => {
+    const { asked, party, say } = start("3");
+    say("onGroupJoined", joined([7, 3], { 7: 2 }, { 3: 3 }));
+    expect(asked).toEqual([]);
+    expect(party.mine?.away).toBe(true);
+  });
+  it("shows the new leader on his feet after the old one has gone", () => {
+    const { party, lines, say } = start("3");
+    say("onGroupJoined", joined([7, 3, 5], {}, { 3: 3 }));
+    say("onGroupLeave", { sid: 7, name: "P7", mList: list(3, 5) });
+    say("onGroupJoined", joined([3, 5]));
+    expect([party.leads, party.mine?.away, lines.at(-1)]).toEqual([true, false, ["3", "5"]]);
+  });
+  it("ends for the one who changes the channel", () => {
+    const { party, say } = start("3");
+    say("onGroupJoined", joined([7, 3, 5]));
+    say("onGroupLeave", { sid: 3, name: "P3", mList: list(7, 5) });
+    expect(party.inGroup).toBe(false);
+  });
   it("walks in a line without those who stepped aside, and ends with the group", () => {
     const { party, lines, say } = start("7");
     say("onGroupJoined", joined([7, 3, 5]));

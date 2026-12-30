@@ -12,6 +12,7 @@ import (
 	domainchar "mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
 	"mcgame-server/internal/infrastructure/rtmp"
+	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
 
 	"go.uber.org/zap"
 )
@@ -120,9 +121,7 @@ func (h *Handler) resolveGroupLeaderReturnPoint(ctx *rtmp.RPCContext, leaderID i
 		if mapID, _ := leaderConn.GetSceneInfo(); mapID > 0 {
 			targetMapID = mapID
 		}
-		if line := leaderConn.GetChannelID(); line > 0 {
-			targetLine = line
-		}
+		targetLine = leaderConn.GetChannelID()
 	}
 
 	if (targetX <= 0 || targetY <= 0) && h.sceneService != nil {
@@ -159,7 +158,8 @@ func (h *Handler) consumeReturnTeamItem(ctx *rtmp.RPCContext, charID int64) erro
 
 func (h *Handler) teleportCharacterToGroupLeader(ctx *rtmp.RPCContext, charID int64, mapID int, x int, y int, line int) error {
 	oldMapID, _ := ctx.Connection.GetSceneInfo()
-	isRoomChange := oldMapID > 0 && oldMapID != mapID
+	oldLine := ctx.Connection.GetChannelID()
+	isRoomChange := oldMapID > 0 && (oldMapID != mapID || oldLine != line)
 
 	pos := domainchar.Position{MapID: mapID, X: x, Y: y, Direction: 0}
 	if err := h.charService.UpdatePosition(ctx.Context, charID, pos); err != nil {
@@ -167,13 +167,17 @@ func (h *Handler) teleportCharacterToGroupLeader(ctx *rtmp.RPCContext, charID in
 	}
 
 	if isRoomChange && h.sceneManager != nil {
-		channelID := ctx.Connection.GetChannelID()
-		h.sceneManager.BroadcastToScene(channelID, oldMapID, ctx.ConnID, "onCharLeaveScene", charID)
+		h.sceneManager.BroadcastToScene(oldLine, oldMapID, ctx.ConnID, "onCharLeaveScene", charID)
+		h.sceneManager.RemoveFromScene(oldLine, oldMapID, ctx.ConnID)
+		ctx.Connection.SetChannelID(line)
 		ctx.Connection.SetSceneInfo(mapID, charID)
-		h.sceneManager.MoveToScene(channelID, oldMapID, mapID, ctx.Connection)
+		h.sceneManager.AddToScene(line, mapID, ctx.Connection)
+		ctx.Connection.ResetSceneEntryRateLimits()
 
-		if line > 0 {
-			ctx.Connection.SetChannelID(line)
+		if line != oldLine {
+			if err := h.sendCallback(ctx.Connection, "onChangeLine", line); err != nil {
+				return err
+			}
 		}
 
 		if err := h.sendSceneResetCallbacks(ctx.Connection); err != nil {
@@ -181,6 +185,15 @@ func (h *Handler) teleportCharacterToGroupLeader(ctx *rtmp.RPCContext, charID in
 		}
 		if err := h.sendCallback(ctx.Connection, "onSceneEnter", mapID, x, y, -1); err != nil {
 			return err
+		}
+
+		if h.sceneService != nil {
+			(&rtmputils.ScenePopulationDeps{
+				CharService:     h.charService,
+				SceneService:    h.sceneService,
+				SceneManager:    h.sceneManager,
+				AttachSceneMeta: h.attachGroupShowPetObject,
+			}).PushOnCreateChars(ctx.Context, ctx.Connection, line, mapID, charID)
 		}
 
 		char, err := h.charService.GetByID(ctx.Context, charID)
@@ -197,9 +210,7 @@ func (h *Handler) teleportCharacterToGroupLeader(ctx *rtmp.RPCContext, charID in
 	}
 
 	ctx.Connection.SetSceneInfo(mapID, charID)
-	if line > 0 {
-		ctx.Connection.SetChannelID(line)
-	}
+	ctx.Connection.SetChannelID(line)
 
 	return h.sendCallback(ctx.Connection, "onSceneTo", x, y)
 }

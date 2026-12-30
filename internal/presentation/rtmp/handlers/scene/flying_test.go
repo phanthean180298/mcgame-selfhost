@@ -5,8 +5,13 @@ import (
 	"encoding/json"
 	"testing"
 
+	appgroup "mcgame-server/internal/application/group"
+	domaingroup "mcgame-server/internal/domain/group"
 	"mcgame-server/internal/gamedata/models"
 	infrartmp "mcgame-server/internal/infrastructure/rtmp"
+	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
+
+	"go.uber.org/zap/zaptest"
 )
 
 func TestFlight_IsSeenByPeopleWhoComeLaterAndEndsWhereNobodyCanFly(t *testing.T) {
@@ -35,5 +40,62 @@ func TestFlight_IsSeenByPeopleWhoComeLaterAndEndsWhereNobodyCanFly(t *testing.T)
 	h.landOutsideTheSky(conn, 2)
 	if conn.IsFlying() {
 		t.Fatal("still in the air on a map without a sky")
+	}
+}
+
+func TestFlight_StaysWithTheWholeGroupOnAnotherMap(t *testing.T) {
+	for _, place := range []struct {
+		name                    string
+		mapID                   int
+		leaderFlies, memberFlew bool
+		want                    bool
+	}{
+		{"both fly on", 3, true, true, true},
+		{"the member is taken along", 3, true, false, true},
+		{"nobody flew", 3, false, false, false},
+		{"no sky there", 2, true, true, false},
+	} {
+		t.Run(place.name, func(t *testing.T) {
+			h, leader, _ := createTestSceneHandler(t, 1, 1)
+			maps := []json.RawMessage{mustJSON(t, models.MapTemplate{ID: 1, Flyable: 1}), mustJSON(t, models.MapTemplate{ID: 2, Flyable: -1}), mustJSON(t, models.MapTemplate{ID: 3, Flyable: 1})}
+			if err := h.gameData.GetCache().LoadTable(models.TableMap, maps); err != nil {
+				t.Fatal(err)
+			}
+			member := infrartmp.NewConnection(2, &stubNetConn{}, nil, zaptest.NewLogger(t))
+			h.sceneManager = infrartmp.NewSceneManager()
+			h.lookupConnFn = func(id string) *infrartmp.Connection {
+				if id == "1" {
+					return leader
+				}
+				return member
+			}
+			service := appgroup.NewService(&fakeGroupRepo{groups: map[int64]*domaingroup.Group{
+				1: {ID: 1, LeaderID: 1, Members: []domaingroup.Member{{CharID: 1, IsLeader: true}, {CharID: 2}}},
+			}})
+			leader.SetSceneInfo(place.mapID, 1)
+			member.SetSceneInfo(1, 2)
+			leader.SetFlying(place.leaderFlies)
+			member.SetFlying(place.memberFlew)
+			refreshed := 0
+			follow := &rtmputils.GroupTransportDeps{
+				GroupService: service, CharService: h.charService, SceneService: h.sceneService, SceneManager: h.sceneManager,
+				LookupConn: h.lookupConnFn, RefreshGroupState: func(context.Context, int64) { refreshed++ },
+			}
+			follow.FollowLeaderToMap(context.Background(), 1, 1, place.mapID, 10, 10)
+			h.landOutsideTheSky(member, place.mapID)
+			if member.IsFlying() != place.want || h.sceneService.IsInTheAir(2) != place.want {
+				t.Fatalf("the member flies: %v, want %v", member.IsFlying(), place.want)
+			}
+			char, err := h.charService.GetByID(context.Background(), 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if look := h.sceneService.GetCharacterForClient(char); look["isFlying"] != (place.leaderFlies && place.want) {
+				t.Fatalf("a picture without the help of the scene handler says isFlying = %v", look["isFlying"])
+			}
+			if refreshed != 1 {
+				t.Fatalf("the group state went out %d times", refreshed)
+			}
+		})
 	}
 }

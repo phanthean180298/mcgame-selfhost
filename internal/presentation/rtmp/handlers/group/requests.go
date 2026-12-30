@@ -1,4 +1,6 @@
 // Open-sourced by BaoLT
+//
+// Nobody gets into a group without a yes: reqAddGroup asks the leader like groupRequest.
 
 package group
 
@@ -318,28 +320,7 @@ func (h *Handler) GroupRequest(ctx *rtmp.RPCContext, args []interface{}) (interf
 }
 
 func (h *Handler) ReqAddGroup(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	h.logger.Info("ReqAddGroup called", zap.Uint32("conn_id", ctx.ConnID), zap.Any("args", args))
-	if len(args) < 1 {
-		return map[string]interface{}{"success": true}, nil
-	}
-
-	leaderID, err := parseInt64Arg(args[0])
-	if err != nil {
-		return map[string]interface{}{"success": false}, nil
-	}
-	joinerID, err := currentCharacterID(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	g, err := h.groupService.Join(ctx.Context, leaderID, joinerID)
-	if err != nil {
-		return map[string]interface{}{"success": false, "error": err.Error()}, nil
-	}
-
-	h.broadcastGroupJoined(ctx.Context, g)
-
-	return successGroupResponse(g), nil
+	return h.GroupRequest(ctx, args)
 }
 
 func (h *Handler) GroupReqSuccNotice(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
