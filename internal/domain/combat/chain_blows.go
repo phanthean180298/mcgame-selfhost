@@ -5,7 +5,7 @@
 // strike on and on, "Tối đa là 11 Hits" (https://vuaphapthuat.fandom.com/vi/wiki/, page Battle Stats). The wiki names no
 // weaker blow, so each has the full strength of a plain attack; that is a reading, not a number of the original.
 // A skill whose text lets the damage grow with every blow (Hồng Liên Xung Trảm: 0.8, then 0.4 more each time at level 10)
-// has 11 blows at most, 12 from 120 chain and 13 from 125, as the owner remembers it (30 December 2026). 11 blows give 30.8
+// has 11 blows at most, 12 above 120 chain and 13 from 125, as the owner settled it (30 December 2026, blow_limits.go). 11 blows give 30.8
 // times the attack, which fits the "3000%+" of a player on the forum of the original.
 // Three magic skills of pets (LongChain, named in chain_growth.go) go on like a plain attack, 11 blows at most, each as
 // strong as the first. One that reaches several targets strikes all who still stand with every blow, one roll for all.
@@ -27,12 +27,6 @@ import (
 	"mcgame-server/internal/domain/skill"
 )
 
-const (
-	mostGrowingBlows = 13
-	chainForTwelve   = 120.0
-	chainForThirteen = 125.0
-)
-
 type chainRule struct {
 	more       int
 	share      float64
@@ -46,12 +40,13 @@ var (
 	oneMoreBlow = chainRule{more: 1, share: ComboDamageMulti}
 )
 
-func chainRuleOf(actor *Participant, sk *skill.SkillTemplate, actionType ActionType) chainRule {
+func chainRuleOf(actor *Participant, sk *skill.SkillTemplate, actionType ActionType, limits *blowLimits) chainRule {
+	limits = limits.orCurrent()
 	if sk.ChainGrowth > 0 {
-		return chainRule{more: growingBlows(actor.Combo) - 1, share: 1, growth: sk.ChainGrowth}
+		return chainRule{more: limits.growing.blows(actor.Combo) - 1, share: 1, growth: sk.ChainGrowth}
 	}
 	if (actionType == ActionTypeAttack && actor.EntityType != ParticipantTypeCreature) || chainsLong(actor, sk) {
-		return chainRule{more: maxComboHits - 1, share: 1}
+		return chainRule{more: limits.plain.blows(actor.Combo) - 1, share: 1}
 	}
 	if actor.EntityType != ParticipantTypeCreature {
 		return oneMoreFull
@@ -84,7 +79,7 @@ func (tp *TurnProcessor) chainVolleys(actor *Participant, targets []*Participant
 		landed = landed || (action.ActorID == actor.ID && action.ActionType == ActionTypeSkill && !action.IsMiss)
 	}
 	actions := []*BattleAction{}
-	rule := chainRuleOf(actor.timedView(), sk, ActionTypeSkill)
+	rule := chainRuleOf(actor.timedView(), sk, ActionTypeSkill, tp.battle.blowLimits)
 	for number := 1; landed && number <= rule.more && actor.IsAlive && anyAlive(targets) && rule.goesOn(actor.timedView()); number++ {
 		volley := []*BattleAction{}
 		for _, target := range targets {
@@ -111,17 +106,6 @@ func tellChain(blow []*BattleAction, actor *Participant, sk *skill.SkillTemplate
 
 func anyAlive(targets []*Participant) bool {
 	return slices.ContainsFunc(targets, func(p *Participant) bool { return p.IsAlive })
-}
-
-func growingBlows(chain float64) int {
-	switch {
-	case chain >= chainForThirteen:
-		return mostGrowingBlows
-	case chain >= chainForTwelve:
-		return mostGrowingBlows - 1
-	default:
-		return maxComboHits
-	}
 }
 
 func (r chainRule) blow(sk *skill.SkillTemplate, number int) *skill.SkillTemplate {

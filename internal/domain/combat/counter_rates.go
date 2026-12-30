@@ -25,7 +25,7 @@ var (
 		rewardbook.Number("top", "Trần liên khi phản (%)", 0, 100),
 	}
 	counterRates = rewardbook.New(rewardbook.Table{
-		Key: "rate_counter_chain", Group: "Tỉ lệ", Title: "Phản liên: tỉ lệ phản ảnh hưởng đến liên",
+		Key: "rate_counter_chain", Group: rewardbook.GroupRate, Title: "Phản liên: tỉ lệ phản ảnh hưởng đến liên",
 		Note: "Chỉ dùng khi đánh trả (phản), không đổi đòn đánh thường, chiêu tự ra và quái.\n" +
 			"Liên khi phản = liên gốc × (phần cố định + phần tăng × tỉ lệ phản). Liên này là khả năng ra thêm đòn sau mỗi đòn, tối đa 11 đòn.\n" +
 			"Phần cố định: phần liên luôn giữ, kể cả khi phản bằng 0. Tăng số này thì ai phản cũng nhiều đòn hơn.\n" +

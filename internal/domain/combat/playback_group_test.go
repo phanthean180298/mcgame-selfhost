@@ -100,7 +100,7 @@ func TestChainBlowsTellTheirNumberAndLongOrGrowingChainsTheirName(t *testing.T) 
 		foe.MaxHP, foe.CurrentHP = 1<<40, 1<<40
 		sk := &skill.SkillTemplate{ID: 5361, Name: "Heartbeat", SkillType: skill.SkillTypeMagic, Multiplier: 0.6, LongChain: kind.long, ChainGrowth: kind.growth}
 		number := 0
-		for _, action := range tp.chainBlows(hero, foe, sk, chainRuleOf(hero, sk, ActionTypeSkill), ActionTypeSkill, sk.ID, 0) {
+		for _, action := range tp.chainBlows(hero, foe, sk, chainRuleOf(hero, sk, ActionTypeSkill, nil), ActionTypeSkill, sk.ID, 0) {
 			if action.ActionType != ActionTypeSkill {
 				continue
 			}

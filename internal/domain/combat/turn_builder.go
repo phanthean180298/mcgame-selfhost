@@ -196,7 +196,7 @@ func (tp *TurnProcessor) buildDamageActions(
 	}
 
 	if successfulHit && allowCombo && sk.Multiplier > 0 {
-		rule := chainRuleOf(actor.timedView(), sk, actionType)
+		rule := chainRuleOf(actor.timedView(), sk, actionType, tp.battle.blowLimits)
 		if tp.answerRate != nil {
 			rule = rule.strikingBack(actor, tp.battle.counterChains.of(actor.EntityType), *tp.answerRate)
 		}

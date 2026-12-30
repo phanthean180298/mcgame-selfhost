@@ -669,6 +669,7 @@ type Battle struct {
 	departed                 []Departed
 	leads                    map[int]bool
 	counterChains            *counterChains
+	blowLimits               *blowLimits
 	turn                     sync.Mutex
 	ending                   atomic.Bool
 	mu                       sync.RWMutex
@@ -696,6 +697,7 @@ func NewBattle(battleType BattleType, mapID int) *Battle {
 		StatusManager:     NewStatusEffectManager(),
 		PendingPetRewards: make([]PetReward, 0),
 		counterChains:     currentCounterChains(),
+		blowLimits:        currentBlowLimits(),
 	}
 }
 

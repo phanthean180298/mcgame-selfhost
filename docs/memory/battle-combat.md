@@ -104,7 +104,7 @@ Damage calculation in `internal/domain/combat/damage.go` uses all character comb
 **Combo** (`chain_blows.go`, since 2026-12-30, asked for by Phan): after every blow that lands the chance `min(attacker.Combo / 100, 100%)` is rolled again.
 
 - Plain attack of a character or a pet: 11 blows at most (player wiki, page Battle Stats), each a whole plain attack. Full strength is the word of Phan (30 Dec 2026), no source gives a number (it was 60%).
-- Hồng Liên Xung Trảm (6087 to 6096): first blow and growth come from the skill text (`chain_growth.go`; level 10: 0.8, then +0.4 each). 11 blows at most, 12 from 120 chain, 13 from 125 (Phan's memory). 11 blows are 30.8 times the attack, 13 are 41.6.
+- Hồng Liên Xung Trảm (6087 to 6096): first blow and growth come from the skill text (`chain_growth.go`; level 10: 0.8, then +0.4 each). 11 blows at most, 12 only above 120 chain (Phan, 30 Dec 2026: 100 and 120 both give 11), 13 from 125 (Phan's memory); table `rate_chain_blows` (`blow_limits.go`) on the page "Tỉ lệ", where plain attacks, counters and long pet skills have a row of their own with 11 at any chain. 11 blows are 30.8 times the attack, 13 are 41.6.
 - Three magic skills of pets chain blow after blow too, 11 at most, each at full strength (asked by Phan, 30 Dec 2026; `longChains` in `chain_growth.go`): Nhịp Đập Trái Tim (11 blows: news.yeyou.com, 2011-03-16), Quyến Luyến Không Rời (three targets, one roll for all) and Sáng Thế Chi Phá, with their gem forms. The official page of the rabbit says a chained Nhịp Đập is stronger but gives no number, so no growth is built in.
 - Other skills that chain, of characters and pets: one more blow at 100% (Phan, 30 Dec 2026; it was 60%). Monsters: one more blow at 60%, as before.
 
