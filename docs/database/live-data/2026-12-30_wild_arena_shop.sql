@@ -1,8 +1,8 @@
 -- The shop of "Hoang Thú Tranh Hùng" (shop 136, points 245) for a database that already has its seeds. A new database gets
 -- the same rows from supabase/seeds. Migrations hold no rows, so this file is run once, with the build that brings the
--- arena. It also takes out the bag of Lôi Lân Ảnh (7036), which an
--- earlier form of this file put in: that Tứ Linh pet is sold for gold only, in shop 123 at Đông Huyền Thành (the owner,
--- 30 Dec 2026). Running it again only adds places that are missing, and prices already edited on the admin page stay as they are.
+-- arena. It also raises the bag of Lôi Lân Ảnh (7036), which an earlier
+-- form of this file sold for 2,000, to 4,000: it is one of the five Tứ Linh pets (the owner, 30 Dec 2026).
+-- Running it again only adds places that are missing, and prices already edited on the admin page stay as they are.
 begin;
 insert into "data"."data_tbl_shop" ("id", "name", "type") values (136, 'Shop Hoang Thú', 2)
 on conflict ("id") do nothing;
@@ -31,6 +31,7 @@ insert into "data"."data_tbl_shop_slot" ("id", "amount", "gold", "gt", "item_id"
     (1000026, -1, 0, 0, 5937, 0, 2000, 0, 245, 0, 0, 22, 0, 0, 1.000000, 0, 136, 0, 29),
     (1000027, -1, 0, 0, 6582, 0, 2000, 0, 245, 0, 0, 23, 0, 0, 1.000000, 0, 136, 0, 29),
     (1000028, -1, 0, 0, 6297, 0, 2000, 0, 245, 0, 0, 24, 0, 0, 1.000000, 0, 136, 0, 29),
+    (1000029, -1, 0, 0, 7036, 0, 4000, 0, 245, 0, 0, 5, 0, 0, 1.000000, 0, 136, 0, 29),
     (1000030, -1, 0, 0, 3390, 0, 15, 0, 245, 0, 0, 26, 0, 0, 1.000000, 0, 136, 0, 29),
     (1000031, -1, 0, 0, 3391, 0, 30, 0, 245, 0, 0, 27, 0, 0, 1.000000, 0, 136, 0, 29),
     (1000032, -1, 0, 0, 3392, 0, 60, 0, 245, 0, 0, 28, 0, 0, 1.000000, 0, 136, 0, 29),
@@ -61,5 +62,5 @@ insert into "data"."data_tbl_shop_slot" ("id", "amount", "gold", "gt", "item_id"
     (1000054, -1, 0, 0, 5000, 0, 40, 0, 245, 0, 0, 50, 0, 0, 1.000000, 0, 136, 0, 29),
     (1000055, -1, 0, 0, 5001, 0, 40, 0, 245, 0, 0, 51, 0, 0, 1.000000, 0, 136, 0, 29)
 on conflict ("id") do nothing;
-delete from "data"."data_tbl_shop_slot" where "id" = 1000029 and "sid" = 136 and "item_id" = 7036;
+update "data"."data_tbl_shop_slot" set "p_num1" = 4000, "position" = 5 where "id" = 1000029 and "sid" = 136 and "item_id" = 7036 and "p_num1" = 2000;
 commit;
