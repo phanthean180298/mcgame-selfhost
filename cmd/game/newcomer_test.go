@@ -29,6 +29,19 @@ func TestSupabaseComesFromNpxWhenNotInstalled(t *testing.T) {
 	}
 }
 
+func TestComposeIsThePluginOrTheSeparateProgram(t *testing.T) {
+	yes, no := func(string) bool { return true }, func(string) bool { return false }
+	for want, got := range map[string][]string{
+		"docker compose":  composeProgram(true, yes),
+		"docker-compose":  composeProgram(false, yes),
+		"docker compose ": append(composeProgram(false, no), ""),
+	} {
+		if strings.Join(got, " ") != want {
+			t.Fatalf("got %v, want %s", got, want)
+		}
+	}
+}
+
 func TestStoredPasswordIsBcryptOfMD5(t *testing.T) {
 	hash, err := storedPassword("123456")
 	if err != nil {

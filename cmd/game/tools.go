@@ -1,5 +1,6 @@
 // The programs the other steps need. Docker, Git and Node.js must be installed; pnpm and the Supabase
-// CLI are fetched by npx in a fixed version, so a newcomer has less to install.
+// CLI are fetched by npx in a fixed version, so a newcomer has less to install. Compose may be the plugin of
+// Docker or the separate program docker-compose, as Homebrew installs it.
 package main
 
 import (
@@ -7,6 +8,7 @@ import (
 	"fmt"
 	"os/exec"
 	"strings"
+	"sync"
 )
 
 const (
@@ -45,10 +47,21 @@ func checkTools() error {
 	if err := exec.Command("docker", "info").Run(); err != nil {
 		return errors.New("Docker does not answer. Open Docker Desktop, wait until it is ready and try again.")
 	}
-	if err := exec.Command("docker", "compose", "version").Run(); err != nil {
+	if !hasComposePlugin() && !isInstalled("docker-compose") {
 		return errors.New("Docker has no Compose plugin. Install Docker Desktop, or see https://docs.docker.com/compose/install/")
 	}
 	return nil
+}
+
+var hasComposePlugin = sync.OnceValue(func() bool {
+	return exec.Command("docker", "compose", "version").Run() == nil
+})
+
+func composeProgram(hasPlugin bool, installed func(string) bool) []string {
+	if !hasPlugin && installed("docker-compose") {
+		return []string{"docker-compose"}
+	}
+	return []string{"docker", "compose"}
 }
 
 func supabaseCommand(installed func(string) bool, args ...string) []string {

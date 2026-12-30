@@ -82,8 +82,9 @@ func (s *stack) composeCmd(args ...string) *exec.Cmd {
 	if _, err := os.Stat(env); err != nil {
 		env = filepath.Join(s.dir, ".env.example")
 	}
-	full := append([]string{"compose", "--env-file", env, "-f", s.composePath}, args...)
-	return exec.Command("docker", full...)
+	program := composeProgram(hasComposePlugin(), isInstalled)
+	full := append(program[1:len(program):len(program)], "--env-file", env, "-f", s.composePath)
+	return exec.Command(program[0], append(full, args...)...)
 }
 
 func attach(cmd *exec.Cmd) *exec.Cmd {
