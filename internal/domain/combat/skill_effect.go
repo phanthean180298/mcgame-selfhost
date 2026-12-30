@@ -89,6 +89,9 @@ func (tp *TurnProcessor) strike(actor, target *Participant, sk *skill.SkillTempl
 	}
 	rated := *sk
 	rated.Multiplier = rule.rateAt(actor.lifeShare(), tp.between(rule.MinRate, rule.MaxRate))
+	if rule.LifeBlow > 0 {
+		rated.BaseDamage, rated.Multiplier = 0, attacker.rateFor(shareOf(actor.MaxHP, rule.LifeBlow), sk)
+	}
 	result := CalculateDamageWithPosition(attacker, defender, &rated, accuracy)
 	if result.IsMiss {
 		return result
@@ -110,6 +113,14 @@ func (tp *TurnProcessor) strike(actor, target *Participant, sk *skill.SkillTempl
 	weak := float64(target.CurrentHP)*fullChance < rule.ExecuteBelow*float64(target.MaxHP)
 	result.IsKill = weak || (rule.KillChance > 0 && tp.lucky(rule.KillChance))
 	return result
+}
+
+func (p *Participant) rateFor(blow int, sk *skill.SkillTemplate) float64 {
+	own := p.Attack
+	if isMagic(sk) {
+		own = p.MagicAttack
+	}
+	return float64(blow) / (float64(max(1, own)) * levelBonus(p))
 }
 
 func (tp *TurnProcessor) lifeDamage(actor, target *Participant, rule *SkillRule) int {

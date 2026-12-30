@@ -18,8 +18,8 @@ func TestImmuneStatesTakeTheWholeBlow(t *testing.T) {
 }
 
 func TestTheBombPaysForItsBlow(t *testing.T) {
-	for id, want := range map[int64]float64{3916: 30, 3625: 0} {
-		if rule := buildSkillRule(&models.SkillTemplate{ID: id, Type: 1}); rule.CostHP != want {
+	for id, want := range map[int64]float64{3916: 30, 3625: 30, 3722: 0} {
+		if rule := buildSkillRule(&models.SkillTemplate{ID: id, Type: 1}); rule.CostHP != want || rule.LifeBlow != want {
 			t.Errorf("skill %v costs %v, want %v", id, rule.CostHP, want)
 		}
 	}
@@ -42,5 +42,13 @@ func TestTheKindOfAMonsterReachesTheFight(t *testing.T) {
 	applyTemplateStats(enemy, CalculateCreatureStats(&models.CreatureTemplate{ID: 1, ClassID: 5}, 10))
 	if enemy.Kind != 5 {
 		t.Fatalf("kind %d, want 5", enemy.Kind)
+	}
+}
+
+func TestAwakenedRegenerationUsesTheHealingFormula(t *testing.T) {
+	buff := &models.BuffTemplate{ID: 30201, Kind: buffRecover, Description: "Mỗi lượt trị liệu 60% cho mục tiêu. Mục tiêu mất máu càng nhiều thì lượng trị liệu càng cao"}
+	rule := buildBuffRule(buff, &models.SkillTemplate{ID: 30401, BuffID: 30201, BuffRound: 3})
+	if rule == nil || len(rule.Effects) != 1 || rule.Effects[0].Effect != combat.EffectRegenHealing || rule.Effects[0].Percent != 60 {
+		t.Fatalf("%+v", rule)
 	}
 }

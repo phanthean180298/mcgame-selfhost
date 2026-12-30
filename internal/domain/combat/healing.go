@@ -5,6 +5,8 @@
 // are in healing_test.go. Below level 50 the last part counts as nothing. A fixed amount in the text of a skill is added as it was.
 // An awakened healing skill (its text says that who has lost more HP gets more) gives 1.2 times as much, and up to 0.3 more the
 // lower the target stands under 60% of its HP.
+// The awakened Cường Dũ heals each round by the same base, taken when it is laid, and looks at the wounds of each round; it never
+// is critical, the folder says nothing of that. Approved by Phan on 30 December 2026.
 // Monsters keep the older self-made amount: the folder speaks of players and pets, and Phan wants the boss skills left alone.
 package combat
 
@@ -26,6 +28,17 @@ func healingBase(healer, target *Participant) float64 {
 		float64(healer.MagicAttack)*float64(max(0, healer.Level-healMagicLevel))/healMagicScale
 }
 
+func healingOf(healer, target *Participant) float64 {
+	if healer.EntityType == ParticipantTypeCreature {
+		return float64(healer.MagicAttack)
+	}
+	return healingBase(healer, target)
+}
+
+func (p *Participant) woundedMore() float64 {
+	return awakenedHealing + (woundedBelow-min(woundedBelow, p.lifeShare()/fullChance))/2
+}
+
 func (tp *TurnProcessor) healingPower(healer, target *Participant, rule *SkillRule) (amount int, critical bool) {
 	if rule.HealPower <= 0 && rule.Flat <= 0 {
 		return 0, false
@@ -36,7 +49,7 @@ func (tp *TurnProcessor) healingPower(healer, target *Participant, rule *SkillRu
 	}
 	power := healingBase(healer, target) * template.Multiplier
 	if rule.HealWounds {
-		power *= awakenedHealing + (woundedBelow-min(woundedBelow, target.lifeShare()/fullChance))/2
+		power *= target.woundedMore()
 	}
 	if tp.lucky(float64(healer.Critical)) {
 		critical = true

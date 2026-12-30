@@ -157,3 +157,27 @@ func TestTheCostInHealthIsTold(t *testing.T) {
 		t.Fatalf("HP %d, told %v", foe.CurrentHP, actions[0].SourceState)
 	}
 }
+
+func TestABlowOfHealthIsMetByTheDefence(t *testing.T) {
+	mean := func(defence, attack int) int {
+		tp, knight, _, foe, _ := boundBattle(100)
+		tp.getSkillInfo(1001).Rule = &SkillRule{LifeBlow: 30, MinRate: 1, MaxRate: 1}
+		foe.Attack, foe.Level, foe.MaxHP, foe.Critical = attack, 90, 100000, 0
+		knight.Defense = defence
+		total := 0
+		for range 2000 {
+			total += tp.strike(foe, knight, tp.getSkillInfo(1001).Template, 1).Damage
+		}
+		return total / 2000
+	}
+	near := func(got, want int) bool { return got > want*97/100 && got < want*103/100 }
+	if open := mean(0, 16000); !near(open, 30000) {
+		t.Errorf("without defence %d, want 30000", open)
+	}
+	if weak := mean(0, 10); !near(weak, 30000) {
+		t.Errorf("the attack should not matter: %d", weak)
+	}
+	if met := mean(16000, 16000); !near(met, 15000) {
+		t.Errorf("against defence %d, want 15000", met)
+	}
+}

@@ -96,4 +96,4 @@ Phan: "Bảng sổ tay cao cấp cứ theo nãy train ở acc Ngạo Thiên". `i
 - Helpers hit like the helpers that stood there before (attack of `handbook_boss.go`, x 1.5) and use the skills of `data_tbl_creature_skill`. 72 Cột Ma Thần has the skills of creature 817, Tiểu Tốt Tula has Dã Thú Cuồng Vũ level 3 (3303). Ma Toái and Buli-Ảo Thân Ma Ảnh have none and strike plainly.
 - The experience of a troop is the same as before, shared by its members. Money grows with the number of monsters, as everywhere.
 - Not read: health of Kiếm Thánh and Thánh Đạo Sư (that of Ma Thánh used), number of Ma Toái (7 or 8, 8 used). Fernando by Phan's word. Second look wished: Quỷ Vương and Thạch Yêu.
-- A Tạc Đạn loses 30% of its own health with each blow (skill 3916), approved by Phan and done on 30 December 2026. Skill 3625 (Nắp Ấm Tinh, Dung Nham Cầu) has the same cost in the data and is not paid; Phan was asked.
+- A Tạc Đạn loses 30% of its own health with each blow (skill 3916), approved by Phan and done on 30 December 2026. Skill 3625 (Nắp Ấm Tinh, Dung Nham Cầu) works the same. The blow is as strong as those 30%, before the defence of the target.

@@ -221,12 +221,14 @@ Files changed: internal/domain/combat/battle.go, turn_builder.go, turn_executor.
 
 Points 1, 2, 4, 14 and 17 of the comparison with the reference folder, the bomb and the immune states, all approved by Phan.
 
-- Healing (`healing.go`): base = MP limit / 5 + stamina of the target x 4 + energy x 13 + magic attack x (level - 50) / 300, times the percent of the skill. Critical x 1.5 + extra critical damage, no resistance. Awakened skills ("mất HP càng nhiều"): x 1.2, up to 1.5 on a badly wounded target. No more random spread. Not changed: skills that give a share of the target's HP, healing each round by "lực trị liệu" (Cường Dũ, still a share of the magic attack), and healing done by monsters.
+- Healing (`healing.go`): base = MP limit / 5 + stamina of the target x 4 + energy x 13 + magic attack x (level - 50) / 300, times the percent of the skill. Critical x 1.5 + extra critical damage, no resistance. Awakened skills ("mất HP càng nhiều"): x 1.2, up to 1.5 on a badly wounded target. No more random spread. Not changed: skills that give a share of the target's HP, the plain Cường Dũ (buffs 67 to 76, a share of the HP limit each round), and healing done by monsters.
 - Kinds (`kind_advantage.go`): `class_id` of the creature row; +-30, +-15, boss kind +-20 against the other six, on damage and on debuff accuracy (same number for debuffs: our reading). Characters have no kind.
 - Họa Địa Vi Lao (`bound_state.go`, `StatusBound`): rules and own readings stand in the head of the file. On bosses half the chance.
 - Da Kháng Tính (`cleanse_skin.go`): damage each round first, then control, never stats. SKILL542501, 542701 and 543001 have the same text and still take any state.
 - Immune states are `EffectImmunePhysical` / `EffectImmuneMagic`. Damage each round (poison, bleeding) still passes them.
-- Bomb: skill 3916 costs the monster 30% of its HP limit, never the last point. A cost in HP is now told to the client (`uHp`).
+- Healing each round of the awakened Quang Minh Hộ Thân (buffs 30201 to 30210): same base, wounds of the round, no critical.
+- Level difference: Drive (Shit_Fact 1, point 5) names a final cut by level difference, without a number; nothing is built, Phan was asked. Today only the level of the attacker counts, +2% each.
+- Bomb: skills 3916 and 3625 cost the monster 30% of its HP limit, never the last point, and the blow is that much before the target's defence (`LifeBlow`). A cost in HP is now told to the client (`uHp`).
 
 ## Random targets, percents and critical extra (30 Dec 2026)
 

@@ -8,8 +8,9 @@
 // The sizes of "Suy Yếu Linh Hồn" and "Duy Trì Tốc Độ" also grow with the square of the quality factor. They and the rules of
 // the locked soul (no healing, no rising, never taken away, not on bosses) come from the reference folder of Phan, approved on
 // 29 December 2026. Row 80042 is the same lock laid by a boss.
-// The bomb of the high bosses (skill 3916) pays 30% of its own health for each blow, the use_hp of its row; other monsters pay
-// nothing. Seen on the server of reference and approved by Phan on 30 December 2026.
+// The bomb of the high bosses (skill 3916) and Đơn Thể Chàng Kích of Nắp Ấm Tinh and Dung Nham Cầu (3625) pay 30% of the monster's
+// own HP limit for each blow, the use_hp of their rows, and hit with that much before the defence of the target; other monsters pay
+// nothing. The cost was seen on the server of reference; the strength and 3625 are the word of Phan of 30 December 2026.
 package combat
 
 import (
@@ -40,9 +41,8 @@ const (
 
 	raisedShelterDefence = 3000
 
-	bomberSkillID = 3916
-	bomberCost    = 30
-	woundedWords  = "mất hp càng nhiều"
+	bomberCost   = 30
+	woundedWords = "mất hp càng nhiều"
 )
 
 type levelSizes [petPassiveLevels]float64
@@ -75,6 +75,8 @@ var (
 		70041: {combat.EffectImmuneMagic},
 	}
 
+	bomberSkills = map[int]bool{3916: true, 3625: true}
+
 	soulLocks = map[int]bool{2150: true, 80042: true}
 
 	soulPower  = levelSizes{2.5, 4.5, 7.5}
@@ -102,8 +104,8 @@ func addSourcedRule(rule *combat.SkillRule, skill *models.SkillTemplate) {
 		rule.HealPower = size
 	}
 	rule.HealWounds = rule.HealPower > 0 && strings.Contains(tidyText(skill.Description), woundedWords)
-	if int(skill.ID) == bomberSkillID {
-		rule.CostHP = bomberCost
+	if bomberSkills[int(skill.ID)] {
+		rule.CostHP, rule.LifeBlow = bomberCost, bomberCost
 	}
 }
 

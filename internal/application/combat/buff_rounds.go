@@ -87,7 +87,7 @@ func readRecovery(rule *combat.BuffRule, text string) {
 		m := cleansesRound.FindStringSubmatch(text)
 		rule.Effects = append(rule.Effects, combat.RoundBuff{Effect: combat.EffectCleanse, Percent: number(m[2]), Chance: number(m[1])})
 	case regenPower.MatchString(text):
-		rule.Add(combat.EffectRegenPower, number(regenPower.FindStringSubmatch(text)[1]))
+		rule.Add(combat.EffectRegenHealing, number(regenPower.FindStringSubmatch(text)[1]))
 	case regenLife.MatchString(text):
 		m := regenLife.FindStringSubmatch(text)
 		rule.Add(combat.EffectRegenHP, number(m[1]+m[2]))

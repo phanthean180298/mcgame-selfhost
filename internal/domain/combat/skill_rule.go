@@ -12,6 +12,7 @@
 // the place of TargetMaxHP when LifeOdds fail. LowLife holds other rates for a caster with little HP, the lowest last.
 // OverkillShare: a blow that would kill takes only this share of the HP left. Aim and Pierce change accuracy and the
 // chance to ignore defence for this blow. ManaNow and ManaOwn are shares of the MP that target and caster have now,
+// LifeBlow makes the blow as strong as this share of the caster's maximum HP in place of its attack, before the defence of the target.
 // ManaLeft what the target keeps. CleanseTwo is the chance to take two states away. TargetCostHP is paid by the target.
 package combat
 
@@ -28,6 +29,7 @@ type SkillRule struct {
 	OwnHP          float64
 	OwnHPOdds      float64
 	AttackCap      float64
+	LifeBlow       float64
 	LifeCap        float64
 	MinDamage      int
 	KillChance     float64
@@ -95,7 +97,7 @@ func (r SkillRule) rateAt(life float64, usual float64) float64 {
 }
 
 func (r SkillRule) Hurts() bool {
-	return r.MaxRate > 0 || r.TargetMaxHP > 0 || r.TargetHP > 0 || r.TargetDefence > 0 || r.OwnHP > 0 || r.Flat > 0 || r.KillChance > 0 || r.ExecuteBelow > 0
+	return r.MaxRate > 0 || r.TargetMaxHP > 0 || r.TargetHP > 0 || r.TargetDefence > 0 || r.OwnHP > 0 || r.LifeBlow > 0 || r.Flat > 0 || r.KillChance > 0 || r.ExecuteBelow > 0
 }
 
 func (r SkillRule) Heals() bool {

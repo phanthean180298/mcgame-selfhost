@@ -49,6 +49,7 @@ const (
 	EffectRegenMP
 	EffectRegenSP
 	EffectRegenPower
+	EffectRegenHealing
 	EffectShieldHits
 	EffectStateAfterSkill
 	EffectFreshStart

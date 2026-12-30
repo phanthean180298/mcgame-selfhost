@@ -53,3 +53,14 @@ func TestHealingPower(t *testing.T) {
 		t.Errorf("a monster keeps its amount: %d, critical %v", got, critical)
 	}
 }
+
+func TestHealingEachRoundUsesTheSameBase(t *testing.T) {
+	tp, healer, target := skillBattle(nil)
+	healer.EntityType, healer.MaxMP, healer.Energy, healer.MagicAttack, healer.Level = ParticipantTypeCharacter, 5000, 0, 900, 50
+	target.Stamina, target.MaxHP, target.CurrentHP = 0, 10000, 2000
+	tp.holdBuff(healer, target, &BuffRule{ID: 30201, Good: true, Rounds: 3, Effects: []RoundBuff{{Effect: EffectRegenHealing, Percent: 60}}})
+	tp.regenerate(target)
+	if target.CurrentHP != 2840 {
+		t.Fatalf("HP %d, want 2000 + 1000 x 60%% x 1.4", target.CurrentHP)
+	}
+}

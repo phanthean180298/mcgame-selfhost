@@ -246,8 +246,7 @@ func CalculateDamageWithAccuracy(attacker, defender *Participant, sk *skill.Skil
 	}
 	baseDamage += float64(sk.BaseDamage)
 
-	levelBonus := 1.0 + float64(attacker.Level)*0.02
-	baseDamage *= levelBonus
+	baseDamage *= levelBonus(attacker)
 
 	result.IsDefied = rand.Float64()*100 < attacker.Defy-defender.ResiDefy
 	if result.IsDefied || defense < 0 {
@@ -292,6 +291,10 @@ func CalculateDamageWithAccuracy(attacker, defender *Participant, sk *skill.Skil
 
 	result.Damage = int(math.Round(damage))
 	return result
+}
+
+func levelBonus(attacker *Participant) float64 {
+	return 1 + float64(attacker.Level)*0.02
 }
 
 func defenseReduction(attacker, defender *Participant, defense float64, isMagic bool) float64 {

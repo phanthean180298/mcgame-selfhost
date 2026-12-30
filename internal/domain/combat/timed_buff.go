@@ -24,6 +24,7 @@ type timedBuff struct {
 	share float64
 	until int
 	power int
+	heals float64
 	mana  int
 	extra int
 	hits  int
@@ -139,7 +140,7 @@ func (p *Participant) raise(change BuffProp, size float64) {
 }
 
 func (tp *TurnProcessor) holdBuff(caster, holder *Participant, rule *BuffRule) map[string]interface{} {
-	timed := timedBuff{rule: rule, share: 1, power: caster.MagicAttack, mana: caster.MaxMP}
+	timed := timedBuff{rule: rule, share: 1, power: caster.MagicAttack, heals: healingOf(caster, holder), mana: caster.MaxMP}
 	if rule.BossWeaker && holder.BossFlag > 0 {
 		timed.share = weakShare
 	}
@@ -277,6 +278,8 @@ func (tp *TurnProcessor) regenerate(p *Participant) []*BattleAction {
 				life += int(buff.Percent)
 			case EffectRegenPower:
 				life += shareOf(timed.power, buff.Percent)
+			case EffectRegenHealing:
+				life += int(timed.heals * buff.Percent / fullChance * p.woundedMore())
 			case EffectRegenMP:
 				mana += shareOf(p.MaxMP, buff.Percent)
 			case EffectRegenSP:
