@@ -2,6 +2,8 @@ module mcgame-server
 
 go 1.26.0
 
+toolchain go1.26.12
+
 // Patched go-amf0 to remove strict UTF-8 validation for legacy Flash clients
 replace github.com/yutopp/go-amf0 => ./pkg/amf0
 
@@ -22,7 +24,7 @@ require (
 	github.com/yutopp/go-amf0 v0.1.1
 	github.com/yutopp/go-flv v0.3.1
 	go.uber.org/zap v1.28.0
-	golang.org/x/crypto v0.57.0
+	golang.org/x/crypto v0.61.0
 	google.golang.org/grpc v1.84.0
 )
 
@@ -51,10 +53,10 @@ require (
 	github.com/spf13/pflag v1.0.10 // indirect
 	github.com/subosito/gotenv v1.6.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
-	golang.org/x/net v0.60.0 // indirect
-	golang.org/x/sync v0.23.0 // indirect
-	golang.org/x/sys v0.48.0 // indirect
-	golang.org/x/text v0.42.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20260928230214-8a89bd6388cc // indirect
 	google.golang.org/protobuf v1.36.12
 )
