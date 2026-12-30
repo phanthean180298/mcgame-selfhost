@@ -29,9 +29,10 @@ import { someone, someonesPet, type Someone } from "./people.ts";
 import { idOf, isFighting, PET_CHANGES, petsOf, type Pets } from "./pets.ts";
 import { eventsOf, shownEvents, withEvent, type EventState } from "./events.ts";
 import { giftFor } from "./questGift.ts";
+import { endsAt } from "./questHandIn.ts";
 import { EQUIPMENT } from "./questWords.ts";
 import { itemRow, questRow } from "../ui/data.ts";
-import { menuOf, plain, talkOf, type Menu, type Talk } from "./talk.ts";
+import { menuOf, plain, QuestState, talkOf, type Menu, type Talk } from "./talk.ts";
 import { dict, listOf, openingOf, scriptOf, type Dict, type Opening, type Order, type Script } from "./battle.ts";
 
 export { dyeOn, someone, type Someone } from "./people.ts";
@@ -738,6 +739,14 @@ export class Session {
   /** The chest opens only with the second password. */
   openChest(npc: number, password: string): Promise<Value> { return this.line.ask("npcFuncClick", npc, md5(password)); }
   takeQuest(quest: number, npc: number): Promise<Value> { return this.line.ask("takeQuest", quest, npc); }
+  /** Takes a quest and waits for it to come: the server gives no other answer. Things that lay in the bag before, and those the giver hands over, are counted only when the quests are read again. */
+  async takeQuestFrom(quest: number, npc: number, counts: boolean): Promise<Progress | undefined> {
+    await Promise.race([this.askFor("onAddChaQuest", "takeQuest", quest, npc), late()]);
+    if (counts && endsAt(this.quests.get(quest), npc) && this.quests.get(quest)?.state !== QuestState.done) {
+      await Promise.race([this.loadQuests(), late()]).catch((error: unknown) => console.warn("The quests could not be read.", error));
+    }
+    return this.quests.get(quest);
+  }
   /** "gift" is the number of the gift the player chose, where the quest lets one choose. */
   async finishQuest(quest: number, npc: number, gift?: number): Promise<void> {
     const taker = { job: Number(this.self.classId), level: this.level };

@@ -2,12 +2,13 @@
 import "./talk.css";
 import { numberOf } from "../game/hero.ts";
 import { isFighting, numbersOf, idOf } from "../game/pets.ts";
+import { afterTaking } from "../game/questHandIn.ts";
 import { healPrice, type Health } from "../game/questWords.ts";
 import type { Dict } from "../game/battle.ts";
 import type { Session, TalkEvents } from "../game/session.ts";
 import { QuestState, type Menu, type QuestLine, type Talk } from "../game/talk.ts";
 import { askBox, askPassword } from "./ask.ts";
-import { incomes, loopRow, npcRow, number, questRow } from "./data.ts";
+import { incomes, loopRow, npcRow, number, questRow, type QuestRow } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { button } from "./frame.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
@@ -127,8 +128,8 @@ export class Conversation implements TalkEvents {
       askBox(this.ui, "Trị liệu", `Cần dùng số ngân phiếu hoặc bạc là ${number.format(own + pet)}`, () => void this.run(() => this.session.service(npc, choice)));
     } catch (error) { this.tell(wordsOf(error)); }
   }
-  private async questWindow({ npc, name }: Talk, quest: QuestLine): Promise<HTMLElement> {
-    const { session } = this;
+  private async questWindow(talk: Talk, quest: QuestLine): Promise<HTMLElement> {
+    const [{ session }, { npc, name }] = [this, talk];
     const [[icon], row] = await Promise.all([npcRow(npc), questRow(quest.id)]);
     if (!row) throw new Error(`Chưa có lời của nhiệm vụ ${quest.name}.`);
     const loop = row[8]?.loop;
@@ -136,11 +137,24 @@ export class Conversation implements TalkEvents {
     return offerWindow({
       npc: { name, icon }, name: quest.name, state: quest.state, row, progress: session.quests.get(quest.id), stock: stockOf(session), job: numberOf(session.self, "classId"),
       round: loop !== undefined && loopIs && session.loops.has(loop) ? { name: loopIs[0], done: session.loops.get(loop)!, most: loopIs[1] } : undefined,
-      take: () => void this.run(() => session.takeQuest(quest.id, npc), `Đã nhận nhiệm vụ ${quest.name}.`),
-      finish: (gift) => void this.run(async () => { await session.finishQuest(quest.id, npc, gift); this.speak(npc, name, row[3]); }, `Đã trả nhiệm vụ ${quest.name}.`),
+      take: () => void this.run(() => this.takeQuest(talk, quest, row)),
+      finish: (gift) => void this.run(() => this.handIn(talk, quest, row, gift)),
       drop: () => askBox(this.ui, "Bỏ nhiệm vụ", `Xác nhận từ bỏ nhiệm vụ: ${quest.name}?`, () => void this.run(() => session.dropQuest(quest.id), `Đã bỏ nhiệm vụ ${quest.name}.`)),
       tell: this.tell,
     }, matchMedia(UPRIGHT).matches, () => this.close());
+  }
+  /** A quest that is done once it was taken is handed in with the same press. */
+  private async takeQuest(talk: Talk, quest: QuestLine, row: QuestRow): Promise<void> {
+    const { turn } = this;
+    const next = afterTaking(await this.session.takeQuestFrom(quest.id, talk.npc, row[6].length > 0), row, talk.npc);
+    if (next === "hand in") return this.handIn(talk, quest, row);
+    this.tell(`Đã nhận nhiệm vụ ${quest.name}.`);
+    if (next === "ask" && turn === this.turn) await this.show(() => this.questWindow(talk, { ...quest, state: QuestState.done }));
+  }
+  private async handIn({ npc, name }: Talk, quest: QuestLine, row: QuestRow, gift?: number): Promise<void> {
+    await this.session.finishQuest(quest.id, npc, gift);
+    this.speak(npc, name, row[3]);
+    this.tell(`Đã trả nhiệm vụ ${quest.name}.`);
   }
 
   private async form(shape: keyof typeof PLACES, { title, name, npc, words, label, rows, kind }: Form): Promise<HTMLElement> {
