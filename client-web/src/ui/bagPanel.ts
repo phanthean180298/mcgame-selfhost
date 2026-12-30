@@ -1,6 +1,6 @@
 /** The bag in the places of the original: its pages, the pets below, the six tools and the money. Beside the shop of a person it sells. */
 import "./bagPanel.css";
-import { BAG_PAGES, pagesOf, type Page } from "../game/bag.ts";
+import { pagesOf, type Page } from "../game/bag.ts";
 import { isWithin, Places, type Owned } from "../game/items.ts";
 import { idOf, inOrder, isFighting, looksOf, nameOf, shownRank } from "../game/pets.ts";
 import type { Coin } from "../game/moneyLock.ts";
@@ -21,13 +21,12 @@ import { petTip } from "./tips.ts";
 import { QUALITIES, see, type Seen } from "./itemView.ts";
 import { petLink } from "./nameInChat.ts";
 import { at, dropWindow, originalWindow, showWindow, tick } from "./original.ts";
-import { tabStrip } from "./tabStrip.ts";
 import dropHand from "./original/drop.webp";
 import lockHand from "./original/lock.webp";
 import splitHand from "./original/split.webp";
 import useHand from "./original/use.webp";
 
-const SIZE = { width: 278, height: 510 };
+const SIZE = { width: 278, height: 550 };
 const MONEY = ["moneyBind", "goldBind", "money", "gold"] as const;
 /** What the original says when the mouse rests on the way to pay. */
 const PAYS: Readonly<Record<Purse, string>> = {
@@ -51,9 +50,8 @@ const TOOL_HINTS: Readonly<Record<Tool, string>> = {
   lock: "Khóa: Nhấp vào biểu tượng rồi nhấp vào vật phẩm trong túi đồ để tiến hành khóa vật phẩm, thao tác này có thể sẽ làm cho vật phẩm xuất hiện thuộc tính mới",
   sort: "Sắp xếp: Sau khi nhấn vào biểu tượng, hệ thống sẽ sắp xếp túi đồ của bạn theo thứ tự, thời gian sắp xếp là 30 giây",
 };
-const [PET_TABS, PET_PLACES] = [40, 18];
-/** Widths of the heads of the pages. */
-const [HEAD, WORD] = [25, 38];
+/** All heads of pages stand in two rows, as Phan asked on 30 Dec 2026. At least twenty pages of pets show, more when the player has room for more. */
+const [PET_TABS, PET_PLACES] = [20, 18];
 /** What hangs on the mouse. */
 const HANDS: Readonly<Partial<Record<Tool, string>>> = { use: useHand, drop: dropHand, split: splitHand, lock: lockHand };
 
@@ -63,7 +61,7 @@ export class BagPanel {
   private grids: readonly HTMLElement[] = [];
   private readonly money = make("div", "bag-money");
   private readonly tools = make("div", "bag-tools");
-  private readonly petHeads = make("div", "tabs");
+  private readonly petHeads = make("div", "tabs pet-heads");
   private readonly petPlaces = make("div", "slots pet-places");
   private page = 0;
   private petPage = 0;
@@ -94,11 +92,10 @@ export class BagPanel {
     const heads = tabs(this.pages.map(({ name }, index) => ({ name, body: this.grids[index]!, shown: () => { this.page = index; if (this.box) this.draw(); } })));
     this.takeDrops(heads);
     const row = heads.firstElementChild as HTMLElement;
-    [...row.children].forEach((head, index) => { (head as HTMLElement).style.width = `${index < BAG_PAGES ? HEAD : WORD}px`; head.classList.toggle("shut", !this.pages[index]!.open); });
-    this.makePetHeads();
-    tabStrip(row, BAG_PAGES, HEAD, 6);
-    this.box = originalWindow("Túi đồ", SIZE, () => this.close(), at(row, 15, 40), at(make("div", "well", ...this.grids), 15, 60, 248, 200),
-      at(tabStrip(this.petHeads, PET_TABS, HEAD, 9), 16, 265), at(make("div", "well", at(this.petPlaces, 11, 3)), 15, 283, 248, 120), at(this.tools, 0, 407), at(this.money, 0, 445));
+    [...row.children].forEach((head, index) => { head.classList.toggle("shut", !this.pages[index]!.open); });
+    row.classList.add("bag-heads");
+    this.box = originalWindow("Túi đồ", SIZE, () => this.close(), at(row, 15, 40, 248), at(make("div", "well", ...this.grids), 15, 80, 248, 200),
+      at(this.petHeads, 15, 283, 248), at(make("div", "well", at(this.petPlaces, 11, 3)), 15, 323, 248, 120), at(this.tools, 0, 447), at(this.money, 0, 485));
     this.box.classList.add("bag");
     this.box.classList.toggle("in-fight", this.choice !== undefined);
     this.session.thingsChanged.add(this.draw);
@@ -232,11 +229,11 @@ export class BagPanel {
     if (withKey) this.deeds.useOnPet(thing); else this.deeds.use(thing);
   }
 
-  private makePetHeads(): void {
-    this.petHeads.replaceChildren(...Array.from({ length: PET_TABS }, (_, index) => {
+  private makePetHeads(count: number): void {
+    this.petHeads.style.setProperty("--in-row", String(count / 2));
+    this.petHeads.replaceChildren(...Array.from({ length: count }, (_, index) => {
       const head = Object.assign(make("button", "", String(index + 1)), { type: "button", ariaLabel: `Pet, trang ${index + 1}` } as const);
       head.dataset.pets = "";
-      head.style.width = `${HEAD}px`;
       head.addEventListener("click", () => { this.petPage = index; this.draw(); });
       return head;
     }));
@@ -244,6 +241,8 @@ export class BagPanel {
   private drawPets(): void {
     const all = inOrder(this.session.pets);
     const open = Math.max(all.length, Number(this.session.self.petMaxNum ?? 0) || 0);
+    const count = Math.max(PET_TABS, 2 * Math.ceil(open / PET_PLACES / 2));
+    if (this.petHeads.childElementCount !== count) this.makePetHeads(count);
     [...this.petHeads.querySelectorAll("[data-pets]")].forEach((head, index) => {
       head.className = index * PET_PLACES < Math.max(1, open) ? "" : "shut";
       head.ariaSelected = String(index === this.petPage);
