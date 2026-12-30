@@ -165,7 +165,7 @@ func TestItemRules_ThePageKnowsTheRulesOfTheServer(t *testing.T) {
 			t.Errorf("item %d has rows and a rule", id)
 		}
 		_, plan := planBags[id]
-		if _, gem := gemBags[id]; (plan || gem) != (seeded[id] == "plan") {
+		if (plan || isGemBag(id)) != (seeded[id] == "plan") {
 			t.Errorf("item %d: seed says %q", id, seeded[id])
 		}
 		for kind, h := range handlers {

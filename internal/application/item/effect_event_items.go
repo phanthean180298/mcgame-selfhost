@@ -33,15 +33,15 @@ func (h *eventItemEffectHandler) CanHandle(tpl *models.ItemTemplateTemplate) boo
 		return false
 	}
 	_, isPlan := planBags[int(tpl.ID)]
-	if _, isGem := gemBags[int(tpl.ID)]; isPlan || isGem {
+	if isPlan || isGemBag(int(tpl.ID)) {
 		return h.service.gameDataRec != nil
 	}
 	return h.service.charmUser != nil && h.service.charmUser.IsCharm(int(tpl.ID))
 }
 
 func (h *eventItemEffectHandler) Apply(ctx context.Context, _ *UseContext, char *character.Character, it *domainitem.Item, tpl *models.ItemTemplateTemplate) (*ItemEffectResult, error) {
-	if groups, ok := gemBags[int(tpl.ID)]; ok {
-		return h.service.openGemBag(ctx, char.ID, it.IsBound, groups, rand.Float64)
+	if isGemBag(int(tpl.ID)) {
+		return h.service.openGemBag(ctx, char.ID, it.IsBound, gemBagGroups(int(tpl.ID)), rand.Float64)
 	}
 	plan, bag := planBags[int(tpl.ID)]
 	if !bag {

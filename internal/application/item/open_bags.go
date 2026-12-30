@@ -167,7 +167,7 @@ func (s *Service) opensInBulk(tpl *models.ItemTemplateTemplate) bool {
 		return treasureOpen
 	}
 	_, isPlan := planBags[int(tpl.ID)]
-	if _, isGem := gemBags[int(tpl.ID)]; isPlan || isGem {
+	if isPlan || isGemBag(int(tpl.ID)) {
 		return true
 	}
 	quest := &questItemEffectHandler{}

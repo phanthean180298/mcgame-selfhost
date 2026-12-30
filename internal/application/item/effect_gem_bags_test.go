@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	domainitem "mcgame-server/internal/domain/item"
+	"mcgame-server/internal/domain/rewardbook"
 	"mcgame-server/internal/gamedata"
 	"mcgame-server/internal/gamedata/models"
 
@@ -65,7 +66,7 @@ func TestGemBagGivesOnePrizeOfEachGroup(t *testing.T) {
 		{"medal missed", 0.5, map[int]int{3740: 25, 4196: 1}},
 	} {
 		svc, _ := gemTestService(t, plans...)
-		result, err := svc.openGemBag(context.Background(), 1, false, gemBags[4705], rolls(tc.chance, 0))
+		result, err := svc.openGemBag(context.Background(), 1, false, gemBagGroups(4705), rolls(tc.chance, 0))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -84,7 +85,7 @@ func TestGemBagGivesOnePrizeOfEachGroup(t *testing.T) {
 
 func TestGemBagStaysShutWithoutRoomOrRows(t *testing.T) {
 	svc, repo := gemTestService(t, models.PlanTemplate{Ii: 3740, N: 5, R: 1, Ti: 29, St: "3-1522"})
-	if _, err := svc.openGemBag(context.Background(), 1, false, gemBags[4699], rolls(0)); err == nil {
+	if _, err := svc.openGemBag(context.Background(), 1, false, gemBagGroups(4699), rolls(0)); err == nil {
 		t.Error("a bag with a group without rows was opened")
 	}
 	free, err := svc.GetBagRemainingSlots(context.Background(), 1)
@@ -96,7 +97,7 @@ func TestGemBagStaysShutWithoutRoomOrRows(t *testing.T) {
 		_ = repo.Create(context.Background(), filler)
 	}
 	var refusal UseRefusal
-	if _, err := svc.openGemBag(context.Background(), 1, false, gemBags[4698], rolls(0)); !errors.As(err, &refusal) {
+	if _, err := svc.openGemBag(context.Background(), 1, false, gemBagGroups(4698), rolls(0)); !errors.As(err, &refusal) {
 		t.Errorf("full bag: %v", err)
 	}
 }
@@ -106,10 +107,11 @@ func TestGemBagsUseGroupsOfTheOriginalData(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(gemBags) != 16 {
-		t.Errorf("%d bags, want 16", len(gemBags))
-	}
-	for bag, groups := range gemBags {
+	for bag := firstGemBag; bag <= lastGemBag; bag++ {
+		groups := gemBagGroups(bag)
+		if len(groups) == 0 {
+			t.Errorf("bag %d has no group", bag)
+		}
 		for _, group := range groups {
 			if !regexp.MustCompile(`'` + group + `'`).Match(raw) {
 				t.Errorf("bag %d: group %s is not in the data", bag, group)
@@ -118,5 +120,22 @@ func TestGemBagsUseGroupsOfTheOriginalData(t *testing.T) {
 		if !(&eventItemEffectHandler{service: &Service{gameDataRec: gamedata.NewManager(nil, zap.NewNop())}}).CanHandle(statedTpl(bag)) {
 			t.Errorf("bag %d is not opened by its groups", bag)
 		}
+	}
+}
+
+func TestGemBagFollowsTheAdminPageAtOnce(t *testing.T) {
+	t.Cleanup(func() { _ = gemBags.Set(nil) })
+	if err := gemBags.Set([]rewardbook.Row{{"item": 4698, "group": 1545}}); err != nil {
+		t.Fatal(err)
+	}
+	if got := gemBagGroups(4698); len(got) != 1 || got[0] != "3-1545" {
+		t.Errorf("groups %v", got)
+	}
+	if gemBags.Set([]rewardbook.Row{{"item": 4692, "group": 1545}}) == nil {
+		t.Error("a bag of something else was taken")
+	}
+	svc, _ := gemTestService(t, models.PlanTemplate{Ii: 3740, N: 5, R: 1, Ti: 29, St: "3-1545"})
+	if _, err := svc.openGemBag(context.Background(), 1, false, gemBagGroups(4699), rolls(0)); err == nil {
+		t.Error("a bag without groups was opened")
 	}
 }
