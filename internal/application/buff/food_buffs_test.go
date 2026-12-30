@@ -1,5 +1,5 @@
 // Food and experience buffs: a second use adds to what is left, battle buffs run out with their last
-// battle, the higher experience rate counts, and level foods give the stated part of the level.
+// battle, and level foods give the stated part of the level.
 package buff
 
 import (
@@ -115,22 +115,6 @@ func TestBattleBuffsRunOut(t *testing.T) {
 	}
 	if changed := s.SpendBattle(context.Background(), 1); len(changed) != 0 || len(repo) != 1 {
 		t.Fatalf("changed = %v, buffs = %d", changed, len(repo))
-	}
-}
-
-func TestHigherExperienceRateCounts(t *testing.T) {
-	s, _ := foodService(t, 1, ExpHalfMore, ExpTriple, PetExpTriple)
-	steps := []struct {
-		buffID         int
-		character, pet float64
-	}{{0, 1, 1}, {ExpHalfMore, 1.5, 1.5}, {PetExpTriple, 1.5, 3}, {ExpTriple, 3, 3}}
-	for _, step := range steps {
-		if step.buffID != 0 {
-			startBuff(t, s, timed(step.buffID, time.Hour))
-		}
-		if character, pet := s.ExpRates(context.Background(), 1); character != step.character || pet != step.pet {
-			t.Fatalf("after buff %d rates = %v, %v", step.buffID, character, pet)
-		}
 	}
 }
 

@@ -258,7 +258,7 @@ Research: `docs/research/2026-04-08_01_USEITEM_HYBRID_ARCHITECTURE_RESEARCH.md`
 - Return charms (`use_return_charm.go`): 11 charms, each to the town its text names. Refused in battle and when already there.
 - Food and experience books (`effect_long_buff.go`): item to buff and length. Food counted in battles loses one per finished battle, won or lost (`buff/battle_count.go`, `combat/long_buffs.go`).
 - Expansion books: 324 bank page (5 at most), 325 bag page (7 at most, six more than the first), 326 pet place (84 at most).
-- Choices without an original source: a second use of the same buff adds to what is left; different foods run together; of two experience buffs the higher rate counts. A buff running in battles refuses the same buff in time, and the other way round.
+- Choices without an original source: a second use of the same buff adds to what is left; different foods run together; experience buffs since 30 Dec 2026 by Phan's rule: x1.5, x3 and x2 add up, x5 multiplies the sum, the two x4 foods still count only when higher. A buff running in battles refuses the same buff in time, and the other way round.
 - Books 2274 and 2275 raise pet experience only (name, description and buff agree; `info` says both).
 - Food 2424 and 3908 say "Hôn Mê", the client's name for sleep (property 19); 2422 and 3906 are the dizzy resistance (17).
 - Still refused, no length in the data: 2675, 2676, 2677, 4152, 4153. Text and buff disagree: 3914 (5% or 10%), 2708 (40% or 50%). No numbers: 6269, 6270, 3741, 7054, 1681 to 1683, 1861, 1862. Food for pets needs buffs on pets, which do not exist: 2663 to 2668, 2670 to 2674, 2678 to 2680, 2703, 2713, 2714, 3476, 5001.

@@ -1,5 +1,4 @@
-// The buffs of the pay officer: one hour, once a day each, the count goes back when a buff cannot start, and the
-// double experience adds to the books.
+// The buffs of the pay officer: one hour, once a day each, and the count goes back when a buff cannot start.
 package buff
 
 import (
@@ -66,18 +65,5 @@ func TestDoubleSpiritRate(t *testing.T) {
 	startBuff(t, s, timed(SpiritDouble, time.Hour))
 	if rate := s.SpiritRate(context.Background(), 1); rate != 2 {
 		t.Fatalf("rate with the buff = %d", rate)
-	}
-}
-
-func TestDoubleExperienceAddsToTheBooks(t *testing.T) {
-	s, _ := foodService(t, 100, ExpDouble, PetExpDouble, ExpHalfMore, ExpTriple)
-	for _, step := range []struct {
-		buffID         int
-		character, pet float64
-	}{{ExpDouble, 2, 1}, {PetExpDouble, 2, 2}, {ExpHalfMore, 3.5, 3.5}, {ExpTriple, 5, 5}} {
-		startBuff(t, s, timed(step.buffID, time.Hour))
-		if character, pet := s.ExpRates(context.Background(), 1); character != step.character || pet != step.pet {
-			t.Fatalf("after buff %d rates = %v, %v", step.buffID, character, pet)
-		}
 	}
 }

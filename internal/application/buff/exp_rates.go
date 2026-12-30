@@ -1,7 +1,7 @@
-// Buffs that multiply battle experience, with the rates their original descriptions state. Two of them
-// running together do not multiply each other: the higher rate counts, for the character and for the pet
-// each on its own. The double experience of the pay officer adds to that rate (Phan, 29 December 2026: it stacks
-// with the books), so a book of 3 times and the double give 5 times.
+// Buffs that multiply battle experience, for the character and for the pet each on its own. Phan, 30 December 2026:
+// the 1.5 times, the 3 times and the double of the pay officer add up, and the 5 times book multiplies that sum, so
+// all four give (1.5 + 3 + 2) x 5 = 32.5 times. The 3 times book for pets is the same 3 for the pet, counted once.
+// The two foods of 4 times are not part of that word: they keep the old rule, the higher of the two rates counts.
 package buff
 
 import (
@@ -22,28 +22,56 @@ const (
 
 type expRate struct{ character, pet float64 }
 
-var expRates = map[int]expRate{
-	ExpHalfMore:  {1.5, 1.5},
-	ExpTriple:    {3, 3},
-	ExpFourfold:  {4, 4},
-	ExpFivefold:  {5, 5},
-	PetExpTriple: {1, 3},
-	ExpMooncake:  {4, 4},
+type expKind int
+
+const (
+	expHalfMoreKind expKind = iota
+	expTripleKind
+	expDoubleKind
+	expKinds
+)
+
+type addedRate struct {
+	kind expKind
+	rate expRate
 }
 
-var addedExpRates = map[int]expRate{
-	ExpDouble:    {doubleRate, 0},
-	PetExpDouble: {0, doubleRate},
+var addedExpRates = map[int]addedRate{
+	ExpHalfMore:  {expHalfMoreKind, expRate{1.5, 1.5}},
+	ExpTriple:    {expTripleKind, expRate{3, 3}},
+	PetExpTriple: {expTripleKind, expRate{0, 3}},
+	ExpDouble:    {expDoubleKind, expRate{doubleRate, 0}},
+	PetExpDouble: {expDoubleKind, expRate{0, doubleRate}},
 }
 
-func withAdded(rate, added float64) float64 {
-	if added == 0 {
-		return rate
+var timesExpRates = map[int]expRate{
+	ExpFivefold: {5, 5},
+}
+
+var aloneExpRates = map[int]expRate{
+	ExpFourfold: {4, 4},
+	ExpMooncake: {4, 4},
+}
+
+func (r expRate) higher(other expRate) expRate {
+	return expRate{max(r.character, other.character), max(r.pet, other.pet)}
+}
+
+func combinedExpRate(buffIDs []int) expRate {
+	var added [expKinds]expRate
+	times, alone := expRate{normalExpRate, normalExpRate}, expRate{normalExpRate, normalExpRate}
+	for _, id := range buffIDs {
+		if part, ok := addedExpRates[id]; ok {
+			added[part.kind] = added[part.kind].higher(part.rate)
+		}
+		times, alone = times.higher(timesExpRates[id]), alone.higher(aloneExpRates[id])
 	}
-	if rate == normalExpRate {
-		return added
+	sum := expRate{}
+	for _, part := range added {
+		sum = expRate{sum.character + part.character, sum.pet + part.pet}
 	}
-	return rate + added
+	sum = sum.higher(expRate{normalExpRate, normalExpRate})
+	return expRate{sum.character * times.character, sum.pet * times.pet}.higher(alone)
 }
 
 func (s *Service) ExpRates(ctx context.Context, characterID int64) (character, pet float64) {
@@ -56,13 +84,10 @@ func (s *Service) ExpRates(ctx context.Context, characterID int64) (character, p
 		s.logger.Warn("buff: experience rates failed", zap.Int64("character_id", characterID), zap.Error(err))
 		return character, pet
 	}
-	added := expRate{}
+	buffIDs := make([]int, 0, len(active))
 	for _, b := range active {
-		extra := addedExpRates[b.BuffID]
-		added = expRate{added.character + extra.character, added.pet + extra.pet}
-		if rate, ok := expRates[b.BuffID]; ok {
-			character, pet = max(character, rate.character), max(pet, rate.pet)
-		}
+		buffIDs = append(buffIDs, b.BuffID)
 	}
-	return withAdded(character, added.character), withAdded(pet, added.pet)
+	rate := combinedExpRate(buffIDs)
+	return rate.character, rate.pet
 }
