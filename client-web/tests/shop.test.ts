@@ -41,12 +41,13 @@ test("the shop of the arena of ordinary pets is about a quarter cheaper in round
   packShops((name, data) => void files.set(name, data));
   const { people, currencies: names } = JSON.parse(files.get("data/shops.json")!) as { people: Record<string, readonly Good[]>; currencies: Record<string, readonly string[]> };
   const [WILD_POINTS, PILL, FOUR_BEASTS, BAG] = [245, 408, [6693, 6797, 6861, 6974], 2000];
+  const LOI_LAN_ANH = 7036;
   const ILLUSION = [3731, 3732, 3733, 3734, 3735];
   const priced = (shop: string): Map<number, number> => new Map(people[shop]!.map(([, , item, prices]) => [item, prices[0]![1]!]));
   const [arena, wild] = [priced("98"), priced("136")];
   expect(names[WILD_POINTS]).toEqual(["wildPnt", "Điểm Hoang Thú"]);
   expect(people["136"]!.every(([, , , prices]) => prices.length === 1 && prices[0]![0] === WILD_POINTS)).toBe(true);
-  expect([wild.size, wild.get(PILL), people["136"]![0]![2]]).toEqual([54, 1000, PILL]);
+  expect([wild.size, wild.get(PILL), people["136"]![0]![2]]).toEqual([53, 1000, PILL]);
   const shared = [...wild].filter(([item]) => arena.has(item));
   expect(shared).toHaveLength(25);
   for (const [item, price] of shared) {
@@ -56,6 +57,8 @@ test("the shop of the arena of ordinary pets is about a quarter cheaper in round
   }
   const bags = [...wild].filter(([item]) => !arena.has(item) && item !== PILL && !ILLUSION.includes(item));
   expect(ILLUSION.map((item) => wild.get(item))).toEqual([1500, 1500, 1500, 1500, 1500]);
-  expect(bags).toHaveLength(23);
+  expect(bags).toHaveLength(22);
+  expect(wild.has(LOI_LAN_ANH)).toBe(false);
+  expect(Object.entries(people).filter(([, goods]) => goods.some(([, isEquipment, item]) => isEquipment === 0 && item === LOI_LAN_ANH)).map(([shop]) => shop)).toEqual(["123"]);
   for (const [item, price] of bags) expect(price).toBe(BAG * (FOUR_BEASTS.includes(item) ? 2 : 1));
 });
