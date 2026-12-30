@@ -162,7 +162,7 @@ func TestABlowOfHealthIsMetByTheDefence(t *testing.T) {
 	mean := func(defence, attack int) int {
 		tp, knight, _, foe, _ := boundBattle(100)
 		tp.getSkillInfo(1001).Rule = &SkillRule{LifeBlow: 30, MinRate: 1, MaxRate: 1}
-		foe.Attack, foe.Level, foe.MaxHP, foe.Critical = attack, 90, 100000, 0
+		foe.Attack, foe.Level, foe.MaxHP, foe.lifeBeforePay, foe.Critical = attack, 90, 200000, 100000, 0
 		knight.Defense, knight.Level = defence, foe.Level
 		total := 0
 		for range 2000 {
@@ -179,5 +179,23 @@ func TestABlowOfHealthIsMetByTheDefence(t *testing.T) {
 	}
 	if met := mean(16000, 16000); !near(met, 15000) {
 		t.Errorf("against defence %d, want 15000", met)
+	}
+}
+
+func TestTheBombHitsWithWhatItPays(t *testing.T) {
+	tp, knight, _, foe, _ := boundBattle(100)
+	tp.getSkillInfo(blowSkill).Rule = &SkillRule{CostHP: 30, LifeBlow: 30, MinRate: 1, MaxRate: 1}
+	foe.MaxHP, foe.CurrentHP, foe.Critical, foe.Level = 120428, 120428, 0, knight.Level
+	knight.Defense = 0
+	for blow, want := range []int{36128, 25290, 17703} {
+		knight.MaxHP, knight.CurrentHP = 1000000, 1000000
+		before := foe.CurrentHP
+		tp.castSkill(foe, &BattleCommand{ActorID: "foe", TargetID: "knight", SkillID: blowSkill})
+		if paid := before - foe.CurrentHP; paid != want {
+			t.Fatalf("blow %d costs %d, want %d", blow+1, paid, want)
+		}
+		if hurt := knight.MaxHP - knight.CurrentHP; hurt < want*89/100 || hurt > want*111/100 {
+			t.Errorf("blow %d deals %d, want about %d", blow+1, hurt, want)
+		}
 	}
 }

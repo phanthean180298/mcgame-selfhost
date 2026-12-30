@@ -9,7 +9,7 @@
 // the locked soul (no healing, no rising, never taken away, not on bosses) come from the reference folder of Phan, approved on
 // 29 December 2026. Row 80042 is the same lock laid by a boss.
 // The bomb of the high bosses (skill 3916) and Đơn Thể Chàng Kích of Nắp Ấm Tinh and Dung Nham Cầu (3625) pay 30% of the HP
-// the monster has now for each blow, the use_hp of their rows, and hit with 30% of its HP limit before the defence of the target; other
+// the monster has now for each blow, the use_hp of their rows, and hit with just as much before the defence of the target; other
 // monsters pay nothing. The first blow was seen on the server of reference; the rest is the word of Phan of 30 December 2026.
 package combat
 

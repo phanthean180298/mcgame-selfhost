@@ -164,6 +164,7 @@ type Participant struct {
 	spiritSpent   bool
 	lifePaid      bool
 	lifeAfterPay  int
+	lifeBeforePay int
 	painShared    map[string]interface{}
 }
 

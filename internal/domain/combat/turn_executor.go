@@ -137,7 +137,7 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 	}
 	before := actor.CurrentHP
 	actor.payFor(info.Rule)
-	actor.lifePaid, actor.lifeAfterPay = actor.CurrentHP < before, actor.CurrentHP
+	actor.lifePaid, actor.lifeBeforePay, actor.lifeAfterPay = actor.CurrentHP < before, before, actor.CurrentHP
 	actor.CurrentSP -= spirit
 	actor.spiritSpent = spirit > 0
 	paid := paidCast{mana: actor.CurrentMP, life: actor.CurrentHP}

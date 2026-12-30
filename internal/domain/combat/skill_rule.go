@@ -14,7 +14,7 @@
 // the place of TargetMaxHP when LifeOdds fail. LowLife holds other rates for a caster with little HP, the lowest last.
 // OverkillShare: a blow that would kill takes only this share of the HP left. Aim and Pierce change accuracy and the
 // chance to ignore defence for this blow. ManaNow and ManaOwn are shares of the MP that target and caster have now,
-// LifeBlow makes the blow as strong as this share of the caster's maximum HP in place of its attack, before the defence of the target.
+// LifeBlow makes the blow as strong as this share of the HP the caster had before it paid for the skill, in place of its attack, before the defence.
 // ManaLeft what the target keeps. CleanseTwo is the chance to take two states away. TargetCostHP is paid by the target.
 package combat
 
