@@ -25,7 +25,7 @@ var pacedByClient = map[string]bool{
 	"battleUpdateCmd": true, "pkAction": true, "pkReady": true, "getTodayOnlineTime": true,
 	"getRepeatSysMsg": true, "getHeadline": true, "getLineInfo": true, "fixFlyState": true,
 	"getCharDiaryData": true, "getLoopQuestStartTime": true, "taskSweepLeftTimeCheck": true,
-	"newCook": true, "newMedicine": true, "harvestMine": true, "getPetArenaData": true,
+	"newCook": true, "newMedicine": true, "harvestMine": true, "getPetArenaData": true, "getPetArenaDataWild": true,
 	"initQuestManager": true, "autoCatch": true,
 }
 

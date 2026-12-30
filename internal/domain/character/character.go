@@ -99,6 +99,7 @@ const (
 	CurrencySoulPoints      = 242
 	CurrencySoulChip        = 243
 	CurrencySoulExp         = 244
+	CurrencyWildArena       = 245
 )
 
 const (
@@ -170,6 +171,7 @@ type Character struct {
 	// Currencies - Battle & Arena
 	ArenaPoints      int // ID 1 - Battle/Arena Points
 	PetArenaPoint    int // ID 19 - Pet Arena Points
+	WildArenaPoint   int // ID 245 - points of the arena of ordinary pets
 	PetArenaActPoint int // ID 65 - Pet Arena Activity Points
 
 	// Currencies - Medals
@@ -857,6 +859,7 @@ func (c *Character) ToDTO() map[string]interface{} {
 		// Currency Fields
 		"arenaPoints":      c.ArenaPoints,
 		"petArenaPoint":    c.PetArenaPoint,
+		"wildArenaPoint":   c.WildArenaPoint,
 		"petArenaActPoint": c.PetArenaActPoint,
 		"dogMedal":         c.DogMedal,
 		"achillesMedal":    c.AchillesMedal,
@@ -1036,6 +1039,12 @@ func (c *Character) DeductCurrency(currencyType int, amount int) error {
 			return errors.New("not enough pet arena points")
 		}
 		c.PetArenaPoint -= amount
+
+	case CurrencyWildArena:
+		if c.WildArenaPoint < amount {
+			return errors.New("not enough points of the wild pet arena")
+		}
+		c.WildArenaPoint -= amount
 
 	case CurrencyPetArenaAct:
 		if c.PetArenaActPoint < amount {
@@ -1398,6 +1407,8 @@ func (c *Character) AddCurrency(currencyType int, amount int) error {
 		c.ArenaPoints += amount
 	case CurrencyPetArena:
 		c.PetArenaPoint += amount
+	case CurrencyWildArena:
+		c.WildArenaPoint += amount
 	case CurrencyPetArenaAct:
 		c.PetArenaActPoint += amount
 	case CurrencyDogMedal:

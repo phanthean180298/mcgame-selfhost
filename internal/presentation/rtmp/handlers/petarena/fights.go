@@ -23,6 +23,8 @@ func arenaRefusal(err error) string {
 		return "Nhân vật cấp 35 trở lên mới được tham gia"
 	case errors.Is(err, apppetarena.ErrArenaPet):
 		return "Pet xuất trận phải khóa, khác loại và không vượt quá cấp nhân vật 5 cấp"
+	case errors.Is(err, apppetarena.ErrNotWild):
+		return "Chỉ pet thường bắt được trên bản đồ mới được tham gia, thần thú không được vào"
 	case errors.Is(err, apppetarena.ErrNoPurple):
 		return "Đội cần ít nhất một pet phẩm chất tím trở lên"
 	case errors.Is(err, apppetarena.ErrNoAward):
@@ -90,7 +92,7 @@ func (h *Handler) PetArenaFight(ctx *rtmp.RPCContext, args []interface{}) (inter
 	if enemies, err := h.arenaService.GetEnemies(ctx.Context, characterID); err == nil {
 		payload["enemy"] = enemies
 	}
-	return nil, ctx.Connection.SendCallback("onPetArenaFight", payload)
+	return nil, ctx.Connection.SendCallback(h.name("onPetArenaFight"), payload)
 }
 
 func (h *Handler) PetArenaFightActivity(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -133,7 +135,7 @@ func (h *Handler) AddPetFightNum(ctx *rtmp.RPCContext, args []interface{}) (inte
 		return nil, nil
 	}
 	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"gold": gold})
-	return nil, ctx.Connection.SendCallback("addArenaNum", map[string]interface{}{"f": true, "max": most})
+	return nil, ctx.Connection.SendCallback(h.name("addArenaNum"), map[string]interface{}{"f": true, "max": most})
 }
 
 func (h *Handler) ClearArenaCD(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {

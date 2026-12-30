@@ -17,6 +17,9 @@ type Handler struct {
 	logger       *zap.Logger
 	diary        Diary
 	inFight      func(battleID string) bool
+	suffix       string
+	pointName    string
+	entryNote    string
 }
 
 type Diary interface {
@@ -28,7 +31,7 @@ func (h *Handler) SetDiary(diary Diary) {
 }
 
 func NewHandler(arenaService *apppetarena.Service, logger *zap.Logger) *Handler {
-	return &Handler{arenaService: arenaService, logger: logger}
+	return &Handler{arenaService: arenaService, logger: logger, pointName: "điểm đấu pet", entryNote: "Báo danh thành công"}
 }
 
 func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {

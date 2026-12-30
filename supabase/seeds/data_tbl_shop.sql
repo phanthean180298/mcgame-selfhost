@@ -146,7 +146,8 @@ INSERT INTO "data"."data_tbl_shop" ("id", "name", "type") VALUES
 	(132, 'Shop Túi Quà Tiêu Phí Bất Ngờ', 2),
 	(133, 'Shop Sự Kiện Ngôi Sao Ma Lực', 2),
 	(134, 'Shop Kho Báu Đại Mạc', 2),
-	(135, 'Shop Hội Du Viên', 2);
+	(135, 'Shop Hội Du Viên', 2),
+	(136, 'Shop Hoang Thú', 2);
 
 
 --

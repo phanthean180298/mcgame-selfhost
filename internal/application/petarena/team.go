@@ -97,6 +97,9 @@ func (s *Service) checkTeam(ctx context.Context, owner *domainchar.Character, co
 		if err != nil || !fitsTeam(member, owner, kinds) {
 			return nil, ErrArenaPet
 		}
+		if !s.allows(member) {
+			return nil, ErrNotWild
+		}
 		kinds[member.TemplateID] = true
 		purple = purple || pet.ColorByGrowRate(member.GrowRate) >= purpleColor
 	}
@@ -119,7 +122,7 @@ func (s *Service) arenaTeam(ctx context.Context, owner *domainchar.Character, co
 			continue
 		}
 		member, err := s.petRepo.FindByID(ctx, id)
-		if err != nil || !fitsTeam(member, owner, kinds) {
+		if err != nil || !fitsTeam(member, owner, kinds) || !s.allows(member) {
 			continue
 		}
 		kinds[member.TemplateID] = true

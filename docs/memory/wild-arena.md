@@ -1,0 +1,24 @@
+# Hoang Thú Tranh Hùng: the arena of ordinary pets (30 Dec 2026)
+
+Asked for by the owner, who also approved the name. It is Đấu Pet once more, for ordinary pets only, with its own points and shop. See `pet-arena.md` for the fights, orders and films, which are shared.
+
+## What differs from Đấu Pet
+
+- **Ordinary pet**: `catchable` above 0, class not 10 (divine beast) and standing on a map (`gamedata.Manager.IsWildPet`): 167 kinds. 28 kinds can be caught by their data but stand on no map; they stay out. The server checks when a team is entered and again in every fight; the window only lists the pets the server names.
+- **Season 1001** keeps teams, ranks, daily fights, waits and last week's ranks apart in the tables of the pet arena. No new tables.
+- **Points**: currency 245, `wildPnt`, "Điểm Hoang Thú". Paid by the weekly rank award only, as in Đấu Pet. The award table `wild_arena_week` starts with the same numbers and is edited on the admin page.
+- **Shop 136**: 51 goods in seeds, slots 1000005 to 1000055. The 27 goods of shop 98 that are no skill books, at 75% rounded down; Nội Đơn Huyền Thú (0.13) 1,000; 19 blue pet bags 1,875, the price of the Burin bag; the four Tứ Linh bags 3,750. Prices are edited on `/dashboard/shops`; the price shown in the game follows with the next client pack.
+- Wins count for the same achievements and the same diary task as Đấu Pet.
+
+## Code
+
+- `internal/application/petarena/wild.go` (rules, `WildName`), `handlers/petarena/wild.go`: the calls and answers of Đấu Pet with `Wild` behind them; `replayPetFight` is shared.
+- `client-web/src/game/petArena.ts` (`WILD_ARENA`, `PET_ARENA`), `ui/petArenaPanel.ts` takes the kind, `ui/sideMenu.ts` button "Hoang Thú".
+
+## To bring it live
+
+A database that has its seeds needs `docs/database/live-data/2026-12-30_wild_arena_shop.sql` once, since migrations hold no rows. Then a server restart and a client pack with `words`.
+
+## Not tried
+
+A real entry, fight, award and purchase on the running server.

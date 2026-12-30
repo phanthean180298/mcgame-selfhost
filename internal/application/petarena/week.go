@@ -49,11 +49,11 @@ type standing struct {
 	ranking *petarena.ArenaRanking
 }
 
-func weeklyAward(group, rank int) int {
-	if group < 0 || group >= len(groupAwards.Rows()) || rank < 0 || rank >= lastAwarded {
+func (s *Service) weeklyAward(group, rank int) int {
+	if group < 0 || group >= len(s.rules.awards.Rows()) || rank < 0 || rank >= lastAwarded {
 		return 0
 	}
-	return int(math.Round(groupAwards.Row(group)["points"] * math.Pow(awardGrowth, float64(lastAwarded-1-rank))))
+	return int(math.Round(s.rules.awards.Row(group)["points"] * math.Pow(awardGrowth, float64(lastAwarded-1-rank))))
 }
 
 func groupOf(entry *petarena.Entry) int {
@@ -147,7 +147,7 @@ func (s *Service) ClaimWeekAward(ctx context.Context, charID int64) (award, tota
 		return 0, 0, ErrAwardPaid
 	}
 	raw, noted := entry.ConfData[awardGroup]
-	award = weeklyAward(int(petNumber(raw)), entry.LastRank)
+	award = s.weeklyAward(int(petNumber(raw)), entry.LastRank)
 	if !noted || award == 0 {
 		return 0, 0, ErrNoAward
 	}
@@ -174,9 +174,12 @@ func (s *Service) creditPoints(ctx context.Context, charID int64, points int) (i
 	if err != nil {
 		return 0, err
 	}
-	char.PetArenaPoint += points
+	if err := char.AddCurrency(s.rules.currency, points); err != nil {
+		return 0, fmt.Errorf("pet arena: pay points: %w", err)
+	}
 	if err := wallet.Update(ctx, char); err != nil {
 		return 0, fmt.Errorf("pet arena: pay points: %w", err)
 	}
-	return char.PetArenaPoint, nil
+	total, _ := char.GetGameCurrencyTotal(s.rules.currency)
+	return total, nil
 }

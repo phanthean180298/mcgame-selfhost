@@ -72,6 +72,7 @@ export const CURRENCY_OPTIONS: CurrencyOption[] = [
     { key: "cbM", label: "Huy Chương Achilles", group: "Đấu trường", dtoKey: "achillesMedal" },
     { key: "act", label: "Huy Chương Liên Minh", group: "Đấu trường", dtoKey: "groupPvpMedal" },
     { key: "paPnt", label: "Điểm Đấu Trường Pet", group: "Đấu trường", dtoKey: "petArenaPoint" },
+    { key: "wildPnt", label: "Điểm Hoang Thú", group: "Đấu trường", dtoKey: "wildArenaPoint" },
     { key: "petPK_202504", label: "Điểm HĐ Đấu Trường Pet", group: "Đấu trường", dtoKey: "petArenaActPoint" },
 
     { key: "yuandan", label: "Điểm Năm Mới", group: "Sự kiện", dtoKey: "newYearPoint", description: "Khóa có thêm năm (yuandan24) cũng tính vào đây" },

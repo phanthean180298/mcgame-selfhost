@@ -251,6 +251,7 @@ func (h *Handler) buildOnChooseCharactorPayload(ctx context.Context, char *chara
 		"threePvpPnt":         char.ThreePvpPoint,
 		"dogM":                char.DogMedal,
 		"paPnt":               char.PetArenaPoint,
+		"wildPnt":             char.WildArenaPoint,
 		"petPK":               0,
 		"btPnt":               char.ArenaPoints,
 		"cbM":                 char.AchillesMedal,

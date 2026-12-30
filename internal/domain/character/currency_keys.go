@@ -42,6 +42,7 @@ var gameCurrencyDescriptors = map[int]CurrencyDescriptor{
 	CurrencySummerPoint:       {TypeID: CurrencySummerPoint, ClientKey: "smP14", Label: "Điểm Mùa Hè"},
 	CurrencyAnnualThird:       {TypeID: CurrencyAnnualThird, ClientKey: "thBirthPnt5", Label: "Điểm Kỷ Niệm"},
 	CurrencyPetArena:          {TypeID: CurrencyPetArena, ClientKey: "paPnt", Label: "Điểm đấu trường thú"},
+	CurrencyWildArena:         {TypeID: CurrencyWildArena, ClientKey: "wildPnt", Label: "Điểm Hoang Thú"},
 	CurrencyNormalContrib:     {TypeID: CurrencyNormalContrib, ClientKey: "guildContrib", Label: "Cống hiến bang hội"},
 	CurrencyDonateContrib:     {TypeID: CurrencyDonateContrib, ClientKey: "donateContrib", Label: "Cống hiến quyên góp"},
 	CurrencyXmasPoint:         {TypeID: CurrencyXmasPoint, ClientKey: "christmas", Label: "Điểm Giáng Sinh"},
@@ -237,6 +238,7 @@ func init() {
 	registerIntGameKV(CurrencySummerPoint, func(c *Character) int { return c.SummerPoint }, func(c *Character, v int) { c.SummerPoint = v })
 	registerIntGameKV(CurrencyAnnualThird, func(c *Character) int { return c.AnnualThird }, func(c *Character, v int) { c.AnnualThird = v })
 	registerIntGameKV(CurrencyPetArena, func(c *Character) int { return c.PetArenaPoint }, func(c *Character, v int) { c.PetArenaPoint = v })
+	registerIntGameKV(CurrencyWildArena, func(c *Character) int { return c.WildArenaPoint }, func(c *Character, v int) { c.WildArenaPoint = v })
 	registerIntGameKV(CurrencyNormalContrib, func(c *Character) int { return c.GuildContrib }, func(c *Character, v int) { c.GuildContrib = v })
 	registerIntGameKV(CurrencyDonateContrib, func(c *Character) int { return c.DonateContrib }, func(c *Character, v int) { c.DonateContrib = v })
 	registerIntGameKV(CurrencyXmasPoint, func(c *Character) int { return c.XmasPoint }, func(c *Character, v int) { c.XmasPoint = v })

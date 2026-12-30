@@ -19,10 +19,11 @@ func places(petIDs ...int64) map[string]interface{} {
 }
 
 func TestWeeklyAwardFollowsThePanel(t *testing.T) {
+	service, _, _ := newArena(t)
 	for _, one := range []struct{ group, rank, want int }{
 		{0, 199, 40}, {0, 100, 284}, {0, 0, 2058}, {1, 199, 60}, {5, 199, 140}, {0, 200, 0}, {0, noRank, 0}, {noGroup, 0, 0},
 	} {
-		if got := weeklyAward(one.group, one.rank); got != one.want {
+		if got := service.weeklyAward(one.group, one.rank); got != one.want {
 			t.Errorf("group %d rank %d: %d points, want %d", one.group, one.rank, got, one.want)
 		}
 	}
@@ -87,7 +88,7 @@ func TestTheWeekAwardIsPaidOnce(t *testing.T) {
 	repo.rankings[2] = &domainpetarena.ArenaRanking{CharacterID: 2, Rating: 2000, MaxWinStreak: 4}
 	*clock = clock.Add(7 * 24 * time.Hour)
 	award, total, err := service.ClaimWeekAward(ctx, 1)
-	if want := weeklyAward(0, 1); err != nil || award != want || total != want || chars[1].PetArenaPoint != want {
+	if want := service.weeklyAward(0, 1); err != nil || award != want || total != want || chars[1].PetArenaPoint != want {
 		t.Fatalf("second place got %d of %d (%v), want %d", award, total, err, want)
 	}
 	if _, _, err := service.ClaimWeekAward(ctx, 1); !errors.Is(err, ErrAwardPaid) {

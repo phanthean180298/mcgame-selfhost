@@ -37,6 +37,7 @@ export const BOX_ITEM_GAME_CURRENCY_OPTIONS = [
     { value: "17", label: "Điểm Mùa Hè (smP14)" },
     { value: "18", label: "Điểm Sinh Nhật (thBirthPnt5)" },
     { value: "19", label: "Điểm đấu trường thú (paPnt)" },
+    { value: "245", label: "Điểm Hoang Thú (wildPnt)" },
     { value: "20", label: "Cống hiến bang hội (guildContrib)" },
     { value: "21", label: "Cống hiến quyên góp (donateContrib)" },
     { value: "22", label: "Điểm Giáng Sinh (christmas)" },

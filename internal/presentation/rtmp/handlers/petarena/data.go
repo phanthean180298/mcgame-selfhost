@@ -23,7 +23,7 @@ func (h *Handler) GetPetArenaData(ctx *rtmp.RPCContext, args []interface{}) (int
 	if err != nil {
 		return rtmp.ErrorToResponse(err), nil
 	}
-	_ = ctx.Connection.SendCallback("onGetEnemies", enemies)
+	_ = ctx.Connection.SendCallback(h.name("onGetEnemies"), enemies)
 	h.logger.Debug("Pet arena enemies retrieved", zap.Int64("character_id", characterID))
 	return enemies, nil
 }
@@ -54,7 +54,7 @@ func (h *Handler) GetPetArenaRank(ctx *rtmp.RPCContext, args []interface{}) (int
 	if err != nil {
 		return rtmp.ErrorToResponse(err), nil
 	}
-	_ = ctx.Connection.SendCallback("onPetArenaRank", payload)
+	_ = ctx.Connection.SendCallback(h.name("onPetArenaRank"), payload)
 	return payload, nil
 }
 
@@ -70,8 +70,8 @@ func (h *Handler) GetPetRankAward(ctx *rtmp.RPCContext, args []interface{}) (int
 		return nil, nil
 	}
 	h.logger.Info("Pet arena week award paid", zap.Int64("character_id", characterID), zap.Int("points", award))
-	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"paPnt": total})
-	return nil, ctx.Connection.SendCallback("onMidNote", fmt.Sprintf("Nhận thưởng xếp hạng: %d điểm đấu pet", award))
+	_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{h.pointKey(): total})
+	return nil, ctx.Connection.SendCallback("onMidNote", fmt.Sprintf("Nhận thưởng xếp hạng: %d %s", award, h.pointName))
 }
 
 func (h *Handler) GetPetArenaSysMsg(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -89,7 +89,13 @@ func (h *Handler) GetPetArenaConf(ctx *rtmp.RPCContext, args []interface{}) (int
 	if err != nil {
 		return rtmp.ErrorToResponse(err), nil
 	}
-	if err := ctx.Connection.SendCallback("onGetPetConf", map[string]interface{}{petTeamKey: team}); err != nil {
+	payload := map[string]interface{}{petTeamKey: team}
+	if h.suffix != "" {
+		if payload["pets"], err = h.arenaService.AllowedPets(ctx.Context, characterID); err != nil {
+			return rtmp.ErrorToResponse(err), nil
+		}
+	}
+	if err := ctx.Connection.SendCallback(h.name("onGetPetConf"), payload); err != nil {
 		h.logger.Warn("Failed to send onGetPetConf callback", zap.Error(err))
 	}
 	config := h.arenaService.GetConfig()
@@ -191,8 +197,8 @@ func (h *Handler) PetArenaTicket(ctx *rtmp.RPCContext, args []interface{}) (inte
 	if err != nil {
 		return rtmp.ErrorToResponse(err), nil
 	}
-	_ = ctx.Connection.SendCallback("onGetEnemies", enemies)
-	_ = ctx.Connection.SendCallback("a", "Báo danh thành công")
+	_ = ctx.Connection.SendCallback(h.name("onGetEnemies"), enemies)
+	_ = ctx.Connection.SendCallback("a", h.entryNote)
 	return enemies, nil
 }
 

@@ -1,7 +1,8 @@
 // Open-sourced by BaoLT
 
 // Pet arena service handles competitive pet battle use cases.
-// Entries and fights are in fights.go, teams in team.go, ranks and the weekly award in week.go.
+// Entries and fights are in fights.go, teams in team.go, ranks and the weekly award in week.go. The second arena, for
+// ordinary pets only, is the same service with other rules, in wild.go.
 // Uses Elo-based rating system for balanced matchmaking.
 package petarena
 
@@ -30,6 +31,7 @@ type Service struct {
 	now       func() time.Time
 	mu        sync.Mutex
 	week      string
+	rules     rules
 }
 
 type CharacterRepository interface {
@@ -37,13 +39,18 @@ type CharacterRepository interface {
 }
 
 func NewService(arenaRepo petarena.Repository, petRepo pet.Repository, logger *zap.Logger) *Service {
+	return newService(arenaRepo, petRepo, logger, petarena.DefaultArenaConfig(), rules{currency: domainchar.CurrencyPetArena, awards: groupAwards})
+}
+
+func newService(arenaRepo petarena.Repository, petRepo pet.Repository, logger *zap.Logger, config *petarena.ArenaConfig, rules rules) *Service {
 	return &Service{
 		arenaRepo: arenaRepo,
 		petRepo:   petRepo,
 		simulator: petarena.NewBattleSimulator(),
 		logger:    logger,
-		config:    petarena.DefaultArenaConfig(),
+		config:    config,
 		now:       time.Now,
+		rules:     rules,
 	}
 }
 

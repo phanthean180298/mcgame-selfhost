@@ -1408,6 +1408,8 @@ func (s *Service) addCurrency(c *character.Character, currencyType int, amount i
 		c.ArenaPoints += amount
 	case character.CurrencyPetArena:
 		c.PetArenaPoint += amount
+	case character.CurrencyWildArena:
+		c.WildArenaPoint += amount
 	case character.CurrencyPetArenaAct:
 		c.PetArenaActPoint += amount
 	case character.CurrencyDogMedal:
