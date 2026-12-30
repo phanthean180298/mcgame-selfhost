@@ -583,7 +583,7 @@ Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đ
 ## Hình chiêu Chiến Binh và Danh Y (30/12/2026)
 
 - Phan chốt: Phá Toái 319, Thần Chi Mệnh 325, Họa Địa Vi Lao giữ vòng chữ phong ấn (021), Xung Kích giữ hình cũ (010005). Thuẫn Kích không phải khối đá 303. Số của một nghề nằm gần nhau.
-- Hậu Phát Chế Nhân 320 là đoán theo số kế bên. Hình gốc trong máy thiếu 321 đến 324, 326, 327, 330.
+- Hậu Phát Chế Nhân 320 là đoán theo số kế bên. Thiếu 321 đến 324, 326, 327, 330: đã tìm theo tên băm và cả bên trong file ở `frontend/s`, và trong danh sách của repo `luthebao/mcgame` (30/12), đều không có.
 - Trang xem mọi hiệu ứng gốc theo số, có ô ghi tên chiêu: `~/Documents/mcgame-art/hieu-ung-goc/index.html` (dựng bằng `mcgame-art/dong-tac-thu/cong-cu/trang-goc.ts`). Không đưa lên mạng.
 
 ## Hình chiêu Xạ Thủ (29/12/2026)
