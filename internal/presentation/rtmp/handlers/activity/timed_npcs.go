@@ -1,10 +1,12 @@
 // Characters that stand on a map only for some time: players already on the map see them come and go, and those with a
-// random place get another one each time they leave, for their next appearance.
+// random place, or with several chosen ones, get another each time they leave, for their next appearance. When the admin
+// page changes the places, the person moves at once.
 package activity
 
 import (
 	"context"
 	"math/rand/v2"
+	"slices"
 	"time"
 
 	"mcgame-server/internal/application/mirage"
@@ -30,7 +32,10 @@ func (h *Handler) StartTimedNPCs(ctx context.Context, npcs []*models.NpcTemplate
 }
 
 func (h *Handler) runTimedNPCs(ctx context.Context, shown map[*models.NpcTemplate]bool, spots func(mapID int) [][2]int) {
-	ticker := time.NewTicker(timedTick)
+	ticker, chosen := time.NewTicker(timedTick), map[*models.NpcTemplate]npcplan.Plan{}
+	for npc := range shown {
+		chosen[npc], _ = npcplan.Of(npc.GetID())
+	}
 	defer ticker.Stop()
 	for {
 		select {
@@ -39,7 +44,17 @@ func (h *Handler) runTimedNPCs(ctx context.Context, shown map[*models.NpcTemplat
 		case now := <-ticker.C:
 			for npc, was := range shown {
 				active := npc.IsActiveAt(now)
+				plan, _ := npcplan.Of(npc.GetID())
+				if !samePlaces(plan, chosen[npc]) {
+					chosen[npc] = plan
+					if was {
+						h.ShowNPC(npc, false)
+					}
+					placeNPC(npc, spots)
+					was = false
+				}
 				if active == was {
+					shown[npc] = active
 					continue
 				}
 				shown[npc] = active
@@ -54,13 +69,22 @@ func (h *Handler) runTimedNPCs(ctx context.Context, shown map[*models.NpcTemplat
 
 func placeNPC(npc *models.NpcTemplate, spots func(mapID int) [][2]int) {
 	plan, planned := npcplan.Of(npc.GetID())
-	if !planned || !plan.Random {
+	if !planned || !plan.Random && len(plan.Spots) == 0 {
+		npcplan.Unmove(npc.GetID())
 		return
 	}
-	if free := spots(int(npc.PosMapID)); len(free) > 0 {
+	free := plan.Spots
+	if len(free) == 0 {
+		free = spots(int(npc.PosMapID))
+	}
+	if len(free) > 0 {
 		spot := free[rand.IntN(len(free))]
 		npcplan.Move(npc.GetID(), spot[0], spot[1])
 	}
+}
+
+func samePlaces(a, b npcplan.Plan) bool {
+	return a.Random == b.Random && slices.Equal(a.Spots, b.Spots)
 }
 
 func (h *Handler) ShowNPC(npc *models.NpcTemplate, active bool) {

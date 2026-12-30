@@ -25,29 +25,43 @@ import {
     MODE_NAMES,
     type NpcMode,
     type NpcPlan,
+    type NpcRow,
 } from "@/lib/npcs"
+import { draftsOf, type NpcSpot, slotsOf } from "@/lib/npc-week"
 import { fetchAPI } from "@/services/api"
+
+import { SpotPicker } from "./spot-picker"
+import { WeekSlots } from "./week-slots"
 
 export function NpcForm({
     ids,
     title,
     start,
+    row,
     events,
     onDone,
 }: {
     ids: number[]
     title: string
     start: NpcPlan
+    /** The one person being changed, whose places can be chosen. */
+    row?: NpcRow
     events: EventRow[]
     onDone: () => void
 }) {
     const queryClient = useQueryClient()
     const [form, setForm] = useState(start)
     const [openText, setOpenText] = useState(clockText(start.open_minute))
+    const [slots, setSlots] = useState(draftsOf(start.slots))
+    const [spots, setSpots] = useState<NpcSpot[]>(row?.spots ?? [])
     const change = (patch: Partial<NpcPlan>) =>
         setForm(current => ({ ...current, ...patch }))
 
-    const plan = { ...form, open_minute: parseClocks(openText)?.[0] ?? -1 }
+    const plan = {
+        ...form,
+        open_minute: parseClocks(openText)?.[0] ?? -1,
+        slots: slotsOf(slots),
+    }
     const checked = checkNpcPlan(plan)
     const event = events.find(one => one.code === form.event_code)
 
@@ -55,7 +69,11 @@ export function NpcForm({
         mutationFn: () =>
             fetchAPI(DASHBOARD_API_ENDPOINTS.npcs, {
                 method: "PUT",
-                body: JSON.stringify({ npcs: ids, plan }),
+                body: JSON.stringify({
+                    npcs: ids,
+                    plan,
+                    spots: row ? spots : undefined,
+                }),
             }),
         onSuccess: () => {
             void queryClient.invalidateQueries({ queryKey: ["npcs"] })
@@ -183,6 +201,17 @@ export function NpcForm({
                     </>
                 ) : null}
             </div>
+            {form.mode === "week" ? (
+                <WeekSlots slots={slots} onChange={setSlots} />
+            ) : null}
+            {row ? (
+                <SpotPicker row={row} spots={spots} onChange={setSpots} />
+            ) : (
+                <p className="text-sm text-muted-foreground">
+                    Vị trí đã chọn riêng cho từng NPC được giữ nguyên. Muốn đổi
+                    vị trí thì bấm Sửa ở từng NPC.
+                </p>
+            )}
             <CheckField
                 label="Mỗi lần hiện đứng ở một chỗ ngẫu nhiên trên bản đồ"
                 checked={form.is_random}

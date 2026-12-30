@@ -48,6 +48,11 @@ const base: NpcRow = {
     from_date: null,
     until_date: null,
     is_random: false,
+    slots: [],
+    spots: [],
+    map_width: 3000,
+    map_height: 2000,
+    map_spots: "",
 }
 const shown = (row: Partial<NpcRow>, time: string, event = hall) =>
     isShown({ ...base, ...row }, [event], at(time))
@@ -136,6 +141,7 @@ test("a plan keeps only what its mode uses", () => {
             from_date: null,
             until_date: null,
             is_random: false,
+            slots: [],
         },
     })
     for (const wrong of [

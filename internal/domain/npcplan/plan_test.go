@@ -3,6 +3,7 @@ package npcplan_test
 
 import (
 	"os"
+	"reflect"
 	"regexp"
 	"strconv"
 	"testing"
@@ -96,8 +97,29 @@ func TestSeed_EqualsTheCode(t *testing.T) {
 	for _, row := range rows {
 		got := npcplan.Plan{Mode: npcplan.Mode(row[2]), Event: row[3], Lead: number(row[4]), Stay: number(row[5]),
 			Open: number(row[6]), Length: number(row[7]), Random: row[8] == "true"}
-		if want := defaults[number(row[1])]; got != want {
+		if want := defaults[number(row[1])]; !reflect.DeepEqual(got, want) {
 			t.Errorf("npc %s: seed %+v, code %+v", row[1], got, want)
+		}
+	}
+}
+
+func TestWeek_FollowsTheDaysOfItsSlots(t *testing.T) {
+	t.Cleanup(npcplan.Reset)
+	npcplan.Set(map[int]npcplan.Plan{62: {Mode: npcplan.Week, Slots: []npcplan.Slot{
+		{Days: []int{1, 3}, Open: 19 * 60, Length: 240}, {Days: []int{6}, Open: 23 * 60, Length: 120},
+	}}, 63: {Mode: npcplan.Week}})
+	for _, tc := range []struct {
+		now  time.Time
+		want bool
+	}{
+		{at(28, 18, 59), false}, {at(28, 19, 0), true}, {at(28, 22, 59), true}, {at(28, 23, 0), false}, {at(29, 20, 0), false}, {at(30, 20, 0), true},
+		{at(26, 23, 30), true}, {at(27, 0, 59), true}, {at(27, 1, 0), false}, {at(27, 23, 30), false}, {at(26, 0, 30), false},
+	} {
+		if npcplan.Open(62, tc.now) != tc.want || npcplan.Hidden(62, tc.now) == tc.want {
+			t.Errorf("%s: want %v", tc.now, tc.want)
+		}
+		if npcplan.Open(63, tc.now) {
+			t.Error("a week without hours is open")
 		}
 	}
 }

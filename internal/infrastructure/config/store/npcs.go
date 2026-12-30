@@ -10,7 +10,7 @@ import (
 
 func (s *Store) refreshNPCs(ctx context.Context) error {
 	rows, err := s.pool.Query(ctx, `select npc_id, mode, coalesce(event_code, ''), lead_minutes, stay_minutes, open_minute, length_minutes,
-		from_date, until_date, is_random from public.list_npc_schedule()`)
+		from_date, until_date, is_random, slots, spots from public.list_npc_schedule()`)
 	if err != nil {
 		return err
 	}
@@ -24,7 +24,7 @@ func (s *Store) refreshNPCs(ctx context.Context) error {
 			from, until              *time.Time
 			plan                     npcplan.Plan
 		)
-		if err := rows.Scan(&id, &mode, &plan.Event, &lead, &stay, &open, &length, &from, &until, &plan.Random); err != nil {
+		if err := rows.Scan(&id, &mode, &plan.Event, &lead, &stay, &open, &length, &from, &until, &plan.Random, &plan.Slots, &plan.Spots); err != nil {
 			return err
 		}
 		plan.Mode, plan.Lead, plan.Stay, plan.Open, plan.Length = npcplan.Mode(mode), int(lead), int(stay), int(open), int(length)

@@ -145,7 +145,7 @@ func TestChoose_OnePrizeAndOnePayment(t *testing.T) {
 func setExtraBook(t *testing.T, percent float64) {
 	t.Helper()
 	t.Cleanup(func() { _ = rewardbook.Apply(nil) })
-	err := rewardbook.Apply(map[string][]rewardbook.Row{"merchant_rules": {{"pet_price": 200, "book_price": 80, "at_once": 5, "wait": 30, "extra_book": percent}}})
+	err := rewardbook.Apply(map[string][]rewardbook.Row{"merchant_rules": {{"pet_price": 200, "book_price": 80, "at_once": 5, "wait": 30, "stay": 0, "extra_book": percent}}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -285,15 +285,15 @@ func TestChoose_FollowsTheDashboardAtOnce(t *testing.T) {
 	w := &world{out: true, gold: 1000}
 	h, ctx := meet(t, w)
 	err := rewardbook.Apply(map[string][]rewardbook.Row{
-		"merchant_rules":   {{"pet_price": 300, "book_price": 80, "at_once": 7, "wait": 10, "extra_book": 0}},
+		"merchant_rules":   {{"pet_price": 300, "book_price": 80, "at_once": 7, "wait": 10, "stay": 20, "extra_book": 0}},
 		"merchant_pets":    {{"pet": 447, "share": 1}},
 		"merchant_colours": {{"share": 0}, {"share": 0}, {"share": 0}, {"share": 1}},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if atOnce, wait := Limits(); atOnce != 7 || wait != 10*time.Minute {
-		t.Fatal(atOnce, wait)
+	if got := Limits(); got != (merchants.Limits{AtOnce: 7, Wait: 10 * time.Minute, Stay: 20 * time.Minute}) {
+		t.Fatal(got)
 	}
 	_, _ = h.ChooseMerchant(ctx, 1, "merchant_pet_62_200")
 	if w.gold != 1000 || !w.out {
@@ -314,7 +314,7 @@ func TestChoose_FollowsTheDashboardAtOnce(t *testing.T) {
 func TestMerchants_StayAwayUntilApproved(t *testing.T) {
 	npcplan.Reset()
 	for _, id := range npcplan.Merchants() {
-		if npcplan.InUse(id) {
+		if plan, _ := npcplan.Of(id); plan.Mode != npcplan.Off {
 			t.Fatalf("merchant %d is open", id)
 		}
 	}

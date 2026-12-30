@@ -3,6 +3,7 @@ import { NextResponse } from "next/server"
 
 import { API_MESSAGES } from "@/constants/api-messages"
 import { checkNpcPlan, NPC_REFUSALS, readNpcIds } from "@/lib/npcs"
+import { readSpots } from "@/lib/npc-week"
 import { eventsRefused, eventsUnavailable } from "@/lib/server/events-api"
 import { withAdmin } from "@/lib/server/with-admin"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -20,14 +21,19 @@ async function handleGet() {
     return NextResponse.json({ npcs: npcs.data, events: events.data })
 }
 
-/** `{npcs, plan}` gives the same plan to every person of the list. */
+/** `{npcs, plan, spots?}` gives the same plan to every person of the list. Without spots their places stay. */
 async function handlePut(request: NextRequest) {
     const body = (await request.json().catch(() => null)) as {
         npcs?: unknown
         plan?: unknown
+        spots?: unknown
     } | null
     const ids = readNpcIds(body?.npcs)
     if (!ids) return eventsRefused(API_MESSAGES.common.invalidRequest)
+    const spots = body?.spots === undefined ? null : readSpots(body.spots)
+    if (body?.spots !== undefined && !spots) {
+        return eventsRefused(NPC_REFUSALS.invalid)
+    }
     const checked = checkNpcPlan(body?.plan)
     if ("problem" in checked) return eventsRefused(checked.problem)
     const { value } = checked
@@ -42,6 +48,8 @@ async function handlePut(request: NextRequest) {
         p_from: value.from_date,
         p_until: value.until_date,
         p_random: value.is_random,
+        p_slots: value.slots,
+        p_spots: spots,
     })
     if (error) return eventsUnavailable("npc plan not saved", error.message)
     const answer = String(data)

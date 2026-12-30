@@ -1,7 +1,8 @@
 // When the people of the events stand on their maps. The rows below are the ones the game started with; the table
 // public.npc_schedule replaces them while the server runs, and a person without a row follows the field `at` of the data.
 // Event: from Lead minutes before the opening until Stay minutes after the end, on the day of the event at the latest.
-// Hours: every day from Open, for Length minutes, past midnight too. Dates: From and Until, both days included.
+// Hours: every day from Open, for Length minutes, past midnight too. Week: the same for the days of each slot, where the
+// day is the one the slot opens on. Spots: the places somebody chose; without them the data or Random decides. Dates: From and Until, both days included.
 // Away: a person who is gone for a while inside those times, as a secret merchant that was found.
 // Random: another place of the map each time the person appears.
 //
@@ -12,6 +13,7 @@ package npcplan
 
 import (
 	"maps"
+	"slices"
 	"sync/atomic"
 	"time"
 
@@ -24,6 +26,7 @@ const (
 	Data   Mode = "data"
 	Event  Mode = "event"
 	Hours  Mode = "hours"
+	Week   Mode = "week"
 	Dates  Mode = "dates"
 	Always Mode = "always"
 	Off    Mode = "off"
@@ -33,6 +36,12 @@ const (
 	dayMinutes  = 24 * 60
 	fishing     = "fishing"
 )
+
+type Slot struct {
+	Days   []int `json:"days"`
+	Open   int   `json:"open"`
+	Length int   `json:"length"`
+}
 
 type Plan struct {
 	Mode   Mode
@@ -44,6 +53,8 @@ type Plan struct {
 	From   time.Time
 	Until  time.Time
 	Random bool
+	Slots  []Slot
+	Spots  [][2]int
 }
 
 func follows(event string, stay int) Plan {
@@ -97,9 +108,9 @@ func Of(id int) (Plan, bool) {
 	return plan, known
 }
 
-func InUse(id int) bool {
+func Open(id int, now time.Time) bool {
 	plan, known := Of(id)
-	return known && plan.Mode != Off
+	return known && plan.Shown(now)
 }
 
 func Hidden(id int, now time.Time) bool {
@@ -115,11 +126,28 @@ func (p Plan) Shown(now time.Time) bool {
 	case Event:
 		return eventplan.Near(p.Event, now, time.Duration(p.Lead)*time.Minute, time.Duration(p.Stay)*time.Minute)
 	case Hours:
-		minute := now.Hour()*60 + now.Minute()
-		return (minute-p.Open+dayMinutes)%dayMinutes < p.Length
+		return minutesSince(p.Open, now) < p.Length
+	case Week:
+		return slices.ContainsFunc(p.Slots, func(slot Slot) bool { return slot.covers(now) })
 	case Dates:
 		return !now.Before(p.From) && (p.Until.IsZero() || now.Before(p.Until.AddDate(0, 0, 1)))
 	default:
 		return true
 	}
+}
+
+func minutesSince(open int, now time.Time) int {
+	return (now.Hour()*60 + now.Minute() - open + dayMinutes) % dayMinutes
+}
+
+func (s Slot) covers(now time.Time) bool {
+	since := minutesSince(s.Open, now)
+	if since >= s.Length {
+		return false
+	}
+	day := int(now.Weekday())
+	if now.Hour()*60+now.Minute() < s.Open {
+		day = (day + 6) % 7
+	}
+	return slices.Contains(s.Days, day)
 }

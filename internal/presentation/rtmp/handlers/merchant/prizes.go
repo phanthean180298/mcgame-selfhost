@@ -10,6 +10,7 @@ import (
 	"math/rand/v2"
 	"time"
 
+	"mcgame-server/internal/application/merchants"
 	"mcgame-server/internal/domain/npcplan"
 	"mcgame-server/internal/domain/rewardbook"
 )
@@ -22,12 +23,13 @@ var (
 	ruleFields = []rewardbook.Field{
 		rewardbook.Number("pet_price", "Giá mua pet (vàng)", 1, 1_000_000), rewardbook.Number("book_price", "Giá mua sách (vàng)", 1, 1_000_000),
 		rewardbook.Number("at_once", "Số thương nhân có mặt cùng lúc", 1, float64(len(npcplan.Merchants()))),
-		rewardbook.Number("wait", "Số phút chờ người thay", 1, 1440),
+		rewardbook.Number("wait", "Số phút chờ người thay sau khi bị tìm thấy", 1, 1440),
+		rewardbook.Number("stay", "Số phút đứng rồi đổi bản đồ (0 là đứng đến khi bị tìm thấy)", 0, 1440),
 		rewardbook.Decimal("extra_book", "Tỉ lệ thêm 1 sách trung cấp khi mua sách (%)", 0, 100),
 	}
 	rules = rewardbook.New(rewardbook.Table{
-		Key: "merchant_rules", Group: rewardbook.GroupEvent, Title: eventName + "giá và số lượng", Note: "Mở, tắt và giờ xuất hiện chỉnh ở trang NPC sự kiện.",
-		Labels: []string{"Đang áp dụng"}, Fields: ruleFields, Rows: rewardbook.Rows(ruleFields, []float64{200, 80, 5, 30, 10}),
+		Key: "merchant_rules", Group: rewardbook.GroupEvent, Title: eventName + "giá và số lượng", Note: "Mở, tắt, lịch và vị trí chỉnh ở trang NPC sự kiện.",
+		Labels: []string{"Đang áp dụng"}, Fields: ruleFields, Rows: rewardbook.Rows(ruleFields, []float64{200, 80, 5, 30, 0, 10}),
 	})
 
 	itemField  = []rewardbook.Field{rewardbook.Item()}
@@ -82,9 +84,10 @@ func equalShares(fields []rewardbook.Field, share float64, ids ...int) []rewardb
 	return rewardbook.Rows(fields, values...)
 }
 
-func Limits() (atOnce int, wait time.Duration) {
+func Limits() merchants.Limits {
 	row := rules.Row(0)
-	return row.Int("at_once"), time.Duration(row.Int("wait")) * time.Minute
+	minutes := func(key string) time.Duration { return time.Duration(row.Int(key)) * time.Minute }
+	return merchants.Limits{AtOnce: row.Int("at_once"), Wait: minutes("wait"), Stay: minutes("stay")}
 }
 
 func draw(rows []rewardbook.Row, roll float64) int {

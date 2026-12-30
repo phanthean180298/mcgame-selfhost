@@ -21,6 +21,7 @@ type field struct {
 	off  bool
 	most int
 	wait time.Duration
+	stay time.Duration
 }
 
 func (f *field) set(id int, gone bool) {
@@ -44,7 +45,7 @@ func (f *field) out() []int {
 func newPool() (*merchants.Pool, *field) {
 	f := &field{away: map[int]bool{}, most: atOnce, wait: wait}
 	ids := []int{62, 63, 64, 65, 66, 67, 68, 69}
-	return merchants.NewPool(ids, func(int) bool { return !f.off }, f.set, func(int) int { return 0 }, func() (int, time.Duration) { return f.most, f.wait }), f
+	return merchants.NewPool(ids, func(int) bool { return !f.off }, f.set, func(int) int { return 0 }, func() merchants.Limits { return merchants.Limits{AtOnce: f.most, Wait: f.wait, Stay: f.stay} }), f
 }
 
 var noon = time.Date(2026, 12, 30, 12, 0, 0, 0, time.UTC)
@@ -126,5 +127,24 @@ func TestFill_FollowsNewLimits(t *testing.T) {
 	pool.Fill(noon.Add(time.Minute))
 	if len(f.out()) != 2 {
 		t.Fatalf("the shorter wait is not used: %v", f.out())
+	}
+}
+
+func TestFill_MovesOnAfterItsTime(t *testing.T) {
+	pool, f := newPool()
+	f.most, f.stay = 2, 20*time.Minute
+	pool.Fill(noon)
+	first, _, _ := pool.Take(62, noon)
+	pool.Fill(noon.Add(19 * time.Minute))
+	if f.away[63] {
+		t.Fatal("63 left too early")
+	}
+	pool.Fill(noon.Add(20 * time.Minute))
+	if !f.away[63] || len(f.out()) != 1 {
+		t.Fatalf("out %v", f.out())
+	}
+	pool.Fill(noon.Add(wait))
+	if second, _, taken := pool.Take(62, noon.Add(wait)); !taken || second == first {
+		t.Fatalf("a new appearance has the reference %q again", second)
 	}
 }

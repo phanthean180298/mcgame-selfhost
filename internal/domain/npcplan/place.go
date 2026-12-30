@@ -7,6 +7,8 @@ var places, away sync.Map
 
 func Move(id, x, y int) { places.Store(id, [2]int{x, y}) }
 
+func Unmove(id int) { places.Delete(id) }
+
 func Place(id int) (int, int, bool) {
 	found, moved := places.Load(id)
 	if !moved {
