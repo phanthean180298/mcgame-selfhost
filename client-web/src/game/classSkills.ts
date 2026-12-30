@@ -47,6 +47,7 @@ const KNIGHT: Readonly<Record<string, Effect>> = {
  * 321 to 324, 326, 327 and 330 are missing in our files. The rest of the Warrior, the Healer and the Musician are a trial Phan asked for: they follow the table of
  * another rebuild (github.com/saianhhg93/BB-MCG, Apache 2.0), which chose by what a skill does and how a picture looks. It is no data of the original.
  * Not taken from there, because Phan said ours is right: Phá Toái, Xung Kích, Họa Địa Vi Lao and Thần Chi Mệnh.
+ * Phan also knew that the V, 320, is Hậu Phát Chế Nhân. Khai Sơn Chi Lực has no picture that is known: it says its name and strikes like a plain blow.
  */
 const code = (number: string): string => `2080130${number}`;
 const SHIELD_FIELD: Effect = { look: file("032"), wide: file("433"), also: true };
@@ -54,9 +55,9 @@ const DARK_FIELD: Effect = { look: code("010016"), wide: file("433"), also: true
 const NOTES_FALL = shows("333");
 const STAVE: Effect = { look: code("001320") };
 const WARRIOR: Readonly<Record<string, Effect>> = {
-  "khai sơn chi lực": shows("320"),
+  "khai sơn chi lực": { look: code("010008") },
   "phá toái": shows("319"),
-  "hậu phát chế nhân": shows("008"),
+  "hậu phát chế nhân": shows("320"),
   "thuẫn kích": { look: code("010002") },
   "kinh nhận bích lũy": SHIELD_FIELD,
   "áo nghĩa - kinh nhận bích lũy": SHIELD_FIELD,
