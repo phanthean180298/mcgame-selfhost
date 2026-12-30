@@ -6,12 +6,16 @@
 package npc
 
 import (
+	"fmt"
+	"strings"
+
 	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/infrastructure/rtmp"
 )
 
 const (
 	teamEventPrefix = "team_event_"
+	dungeonAnswer   = "dungeon_answer_"
 	mirageNPC       = 2071
 	mirageGuide     = "Từ {open} hãy vào phòng chờ, {+30} bắt đầu. Đánh quái lấy chìa khóa và bùa, mở rương, tìm cổng lên từng tầng. 10 người đến tầng 20 sớm nhất nhận quà xếp hạng."
 	tulaGuardText   = "Sau khi luyện tập, ta sẽ giúp ngươi trở về Đông Huyền Thành"
@@ -35,6 +39,7 @@ type TeamEvents interface {
 	LeaveArena(ctx *rtmp.RPCContext) error
 	EnterDungeon(ctx *rtmp.RPCContext) error
 	ShowDungeonGuide(ctx *rtmp.RPCContext) error
+	AnswerInDungeon(ctx *rtmp.RPCContext, letter string) error
 	EnterPassage(ctx *rtmp.RPCContext) error
 	ClimbPassage(ctx *rtmp.RPCContext) error
 	ShowPassageGuide(ctx *rtmp.RPCContext) error
@@ -72,8 +77,12 @@ var eventMenus = map[int]eventMenu{
 	1799: {"Vệ Sĩ Gia Tộc", "Kẻ Xâm Lược tấn công võ đài vào {+10} {days}. Báo danh cần 300000 bạc, từ cấp 50.",
 		[][2]string{{"Báo danh", "arena_sign"}, {"Vào võ đài", "arena_enter"}}, eventplan.Arena},
 	1800: arenaExit, 1801: arenaExit,
-	198: {"Sứ Giả Dịch Chuyển Đại Mạc", "Kho Báu Đại Mạc cần cấp 60 và [Nghi Thức Thạch Bản], mỗi người trong nhóm đều phải có. Nhận tại Sử Giả Mở Phụ Bản ở Tiên Lạp Thành.",
-		[][2]string{{"Vào phụ bản", "dungeon_enter"}, {"Hướng dẫn phụ bản", "dungeon_guide"}}, ""},
+	198:  dungeonGate("Sứ Giả Dịch Chuyển Đại Mạc", "Kho Báu Đại Mạc", 60, "Nghi Thức Thạch Bản"),
+	1616: dungeonGate("Sứ Giả Dịch Chuyển Mê Huyễn", "Mê Huyễn Động", 50, "Hoa Mê Ảo"),
+	969:  dungeonGate("Sứ Giả Dịch Chuyển Tiên Cảnh", "Lục Tiên Cảnh", 80, "Chìa Khóa Tiên Cảnh"),
+	1559: dungeonGate("Sứ Giả Dịch Chuyển Thâm Uyên", "Liệt Diễm Thâm Uyên", 90, "Truyền Thuyết Thâm Uyên"),
+	992:  dungeonGate("Sứ Giả Dịch Chuyển Lang Huyệt", "Trở Về Lang Huyệt", 100, "Răng Sói Bạch Kim"),
+	1759: dungeonGate("Thợ Săn Muỗi", "Quỷ Hút Máu", 120, "Thư Cầu Cứu Kỳ Quái"),
 	61: {"Trưởng Cận Vệ Mật Đạo", "Mật Đạo mở lúc {open} {days}, từ cấp 30. Ngươi muốn vào chứ?",
 		[][2]string{{"Vào Mật Đạo", "passage_enter"}, {"Hướng dẫn", "passage_guide"}}, eventplan.SecretPassage},
 	1119: {"Sứ Giả Dịch Chuyển Tầng 3 Mật Đạo", "Quái ở tầng 3 cấp 80, ngươi muốn lên chứ?",
@@ -81,6 +90,11 @@ var eventMenus = map[int]eventMenu{
 	47: {"Sứ Giả Đoạt Bảo Kỳ Binh", "Đấu trường mở lúc {open} {days}, cửa đóng lúc {+15}, từ cấp 40. Ngươi muốn vào chứ?",
 		[][2]string{{"Vào đấu trường", "treasure_enter"}, {"Tìm hiểu quy tắc", "treasure_guide"}}, eventplan.TreasureArena},
 	2144: {"Kỳ Thạch Bảo Bảo", "Đừng để trái bóng đó đụng vào ta~", [][2]string{{"Rời khỏi", "plaza_leave"}}, ""},
+}
+
+func dungeonGate(who, where string, level int, entry string) eventMenu {
+	text := fmt.Sprintf("%s cần cấp %d và [%s], mỗi người trong nhóm đều phải có. Nhận tại Sử Giả Mở Phụ Bản ở Tiên Lạp Thành.", where, level, entry)
+	return eventMenu{who, text, [][2]string{{"Vào phụ bản", "dungeon_enter"}, {"Hướng dẫn phụ bản", "dungeon_guide"}}, ""}
 }
 
 func (h *Handler) SetTeamEvents(events TeamEvents) {
@@ -96,6 +110,9 @@ func (h *Handler) showEventMenu(ctx *rtmp.RPCContext, npcID int, menu eventMenu)
 }
 
 func (h *Handler) chooseEvent(ctx *rtmp.RPCContext, choice string) error {
+	if letter, isAnswer := strings.CutPrefix(choice, dungeonAnswer); isAnswer {
+		return h.teamEvents.AnswerInDungeon(ctx, letter)
+	}
 	actions := map[string]func(*rtmp.RPCContext) error{
 		"triple_award": h.teamEvents.TakeTripleAward,
 		"triple_leave": h.teamEvents.LeaveTripleTown,

@@ -4,6 +4,7 @@ package quest
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"mcgame-server/internal/application/dungeon"
@@ -88,4 +89,27 @@ func (s *Service) StillHunts(ctx context.Context, charID int64, questIDs []int, 
 		}
 	}
 	return false, nil
+}
+
+func (s *Service) StillAsks(ctx context.Context, charID int64, questIDs []int, kind quest.ObjectiveType, target int) (bool, error) {
+	active, err := s.GetActiveQuests(ctx, charID)
+	if err != nil {
+		return false, err
+	}
+	for _, progress := range active {
+		if progress == nil || !slices.Contains(questIDs, progress.QuestID) {
+			continue
+		}
+		for _, objective := range progress.Objectives {
+			if objective.Type == kind && objective.Target == target && !objective.IsComplete() {
+				return true, nil
+			}
+		}
+	}
+	return false, nil
+}
+
+func (s *Service) CountTouched(ctx context.Context, charID int64, npc int) error {
+	_, err := s.UpdateObjectiveProgress(ctx, charID, quest.ObjectiveExploreArea, npc, 1)
+	return err
 }

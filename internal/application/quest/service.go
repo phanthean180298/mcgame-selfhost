@@ -346,6 +346,13 @@ func (s *Service) EnrichQuestDTO(ctx context.Context, qp *quest.QuestProgress) m
 				"num":        remaining,
 			}
 			questKill = append(questKill, qk)
+		case quest.ObjectiveExploreArea:
+			if s.gameDataManager != nil {
+				if npc := s.gameDataManager.GetNPC(obj.Target); npc != nil {
+					req["name"] = npc.Name
+				}
+			}
+			require = append(require, req)
 		case quest.ObjectiveSubmitPet:
 			if s.gameDataManager != nil {
 				monster := s.gameDataManager.GetCreature(obj.Target)

@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 	"testing"
+	"time"
 )
 
 const dataFolder = "../../../docs/database/game_data/"
@@ -59,7 +60,13 @@ func TestDungeonsFollowTheOriginalData(t *testing.T) {
 			hunted[number(row["qid"])] = append(hunted[number(row["qid"])], number(row["itemId"]))
 		}
 	}
+	wild := rows(t, "TBL_MAP_CREATURE")
 	for _, plan := range Plans() {
+		for _, row := range wild {
+			if slices.Contains(plan.Maps, number(row["mid"])) {
+				troops[number(row["cid"])] = true
+			}
+		}
 		for _, row := range rows(t, "TBL_NPC_CREATURE") {
 			if slices.Contains(plan.Bosses, number(row["nid"])) {
 				troops[number(row["cid"])] = true
@@ -87,5 +94,47 @@ func TestDungeonsFollowTheOriginalData(t *testing.T) {
 		if _, ok := AtGate(plan.Gate); !ok || !plan.Finished([]int{plan.LastQuest()}) || plan.Finished(plan.Quests[:1]) {
 			t.Errorf("%s: gate or end is wrong", plan.Name)
 		}
+	}
+}
+
+func TestEveryThingStandsInsideItsDungeon(t *testing.T) {
+	people := map[int]map[string]any{}
+	for _, row := range rows(t, "TBL_NPC") {
+		people[number(row["id"])] = row
+	}
+	seen := map[int]bool{}
+	for _, plan := range Plans() {
+		for _, thing := range plan.Things() {
+			npc, known := people[thing.NPC]
+			floor := thing.Map
+			if thing.InData() {
+				floor = number(npc["posMapId"])
+			}
+			switch {
+			case seen[thing.ID]:
+				t.Errorf("%s: number %d used twice", plan.Name, thing.ID)
+			case !known || !slices.Contains(plan.Maps, floor):
+				t.Errorf("%s: npc %d stands on map %d", plan.Name, thing.NPC, floor)
+			case !thing.InData() && (thing.X <= 0 || thing.Y <= 0 || thing.ID < firstThing || thing.ID >= firstThing+100*thingsPerGroup):
+				t.Errorf("%s: npc %d has a wrong place or number", plan.Name, thing.NPC)
+			case (thing.Kind == Gate || thing.Kind == Door) && !slices.Contains(append(slices.Clone(plan.Maps), number(people[plan.Gate]["posMapId"])), thing.To):
+				t.Errorf("%s: gate %d leads to %d", plan.Name, thing.NPC, thing.To)
+			case thing.After > 0 && !slices.Contains(plan.AllQuests(), thing.After):
+				t.Errorf("%s: gate %d waits for quest %d", plan.Name, thing.NPC, thing.After)
+			}
+			seen[thing.ID] = true
+		}
+	}
+}
+
+func TestOneDoorOfLucTienCanhIsRightForAWholeWalk(t *testing.T) {
+	plan, _ := AtGate(969)
+	began := time.Date(2026, 12, 30, 19, 5, 0, 0, time.UTC)
+	doors := map[int]bool{}
+	for hour := range 5 {
+		doors[plan.RightDoor(began.Add(time.Duration(hour)*time.Hour))] = true
+	}
+	if len(doors) != 5 || doors[0] || plan.RightDoor(began) != plan.RightDoor(began.Add(20*time.Minute)) {
+		t.Errorf("doors %v", doors)
 	}
 }

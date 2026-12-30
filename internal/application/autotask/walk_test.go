@@ -65,3 +65,28 @@ func TestWalkSurvivesMidnightAndPaysEachBossOnce(t *testing.T) {
 		t.Fatalf("an old walk is still open: %v", starts)
 	}
 }
+
+func TestWalkPaysNoMoreFightsThanTheSweepAndGivesAThingOnce(t *testing.T) {
+	s, _, _ := setup(120, 9)
+	ctx := context.Background()
+	if _, err := s.OpenWalk(ctx, 1, 2); err != nil {
+		t.Fatal(err)
+	}
+	if first, err := s.TakeWalkThing(ctx, 1, 2, 5, day); err != nil || !first {
+		t.Fatalf("first = %v, %v", first, err)
+	}
+	paid := 0
+	for boss := range dungeons[2].battles + 3 {
+		if share, err := s.WinWalkFight(ctx, 1, 2, 9000+boss, day); err != nil {
+			t.Fatal(err)
+		} else if share > 0 {
+			paid++
+		}
+	}
+	if paid != dungeons[2].battles {
+		t.Errorf("%d fights paid, want %d", paid, dungeons[2].battles)
+	}
+	if again, err := s.TakeWalkThing(ctx, 1, 2, 5, day); err != nil || again {
+		t.Errorf("the same thing again = %v, %v", again, err)
+	}
+}

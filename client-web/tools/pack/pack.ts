@@ -276,7 +276,7 @@ function packTalks(): readonly string[] {
     return [row.id!, [icon(row.iconCode), plain(row.onServiceText).replace(/\\[nr]/g, " ").replace(/ {2,}/g, " "), ways]] as const;
   });
   save("data/npcs.json", JSON.stringify(Object.fromEntries(npcs)));
-  const tables = new Map([["29", "TBL_ITEM_TEMPLATE"], ["19", "TBL_EQUIPT_TEMPLATE"], ["12", "TBL_CREATURE"], ["52", "TBL_SKILL"]].map(([type, table]) => [type!, new Map(rowsOf(table!).map((row) => [row.id!, row]))]));
+  const tables = new Map([["29", "TBL_ITEM_TEMPLATE"], ["19", "TBL_EQUIPT_TEMPLATE"], ["12", "TBL_CREATURE"], ["52", "TBL_SKILL"], ["35", "TBL_NPC"]].map(([type, table]) => [type!, new Map(rowsOf(table!).map((row) => [row.id!, row]))]));
   const things = (rows: readonly Row[]): ReadonlyMap<string, readonly Listed[]> => {
     const all = new Map<string, Listed[]>();
     for (const { id, qid, type, itemId, num, kind, q } of rows) {

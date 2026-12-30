@@ -93,9 +93,9 @@ import (
 	"mcgame-server/internal/application/tower"
 	apptrade "mcgame-server/internal/application/trade"
 	"mcgame-server/internal/application/training"
+	"mcgame-server/internal/application/treasurearena"
 	"mcgame-server/internal/application/treasurehunt"
 	"mcgame-server/internal/application/trials"
-	"mcgame-server/internal/application/treasurearena"
 	"mcgame-server/internal/application/tripletown"
 	"mcgame-server/internal/application/tula"
 	appwarsprite "mcgame-server/internal/application/warsprite"
@@ -1061,7 +1061,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	npcHandler.SetMerchants(merchanthandler.NewHandler(merchantPool, characterRepo, itemService, petService, playerCache, postgres.NewMerchantRepository(gameDb), gameDataManager, rtmpServer, log))
 	itemService.SetCharmUser(activityHandler)
 	itemService.SetMedicineSources(nil, magicEstateService, postgres.NewDailyCountRepository(gameDb))
-	activityHandler.SetDungeons(dungeonRuns, questService)
+	activityHandler.SetDungeons(dungeonRuns, questService, questNotify)
 	activityHandler.StartPassage(ctx)
 	combatHandler.SetEventMonsters(activityHandler)
 	npcHandler.SetTeamEvents(activityHandler)

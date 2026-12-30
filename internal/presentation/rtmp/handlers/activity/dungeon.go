@@ -18,11 +18,14 @@ import (
 	domainchar "mcgame-server/internal/domain/character"
 	combatdomain "mcgame-server/internal/domain/combat"
 	domainitem "mcgame-server/internal/domain/item"
+	domainquest "mcgame-server/internal/domain/quest"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
 )
+
+const dungeonNoQuest = "Hãy nhận nhiệm vụ của phụ bản này trước"
 
 const dungeonGuide = `1. Mỗi người trong nhóm cần mang theo vật phẩm mở phụ bản, nhận ở Sử Giả Mở Phụ Bản tại Tiên Lạp Thành
 2. Trưởng nhóm mở phụ bản cho cả nhóm và bắt đầu các trận đánh, mỗi người tự nhận và trả nhiệm vụ của mình
@@ -33,6 +36,7 @@ const dungeonGuide = `1. Mỗi người trong nhóm cần mang theo vật phẩm
 var (
 	errDungeonLeader = errors.New("bạn không phải là nhóm trưởng")
 	errDungeonAway   = errors.New("đang không trực tuyến, đang chiến đấu hoặc ở kênh khác")
+	errDungeonTalk   = errors.New("this person has something to say")
 	errDungeonFar    = errors.New("hãy lại gần người gác cổng")
 )
 
@@ -40,6 +44,7 @@ type dungeonWalks interface {
 	CheckWalk(ctx context.Context, charID int64, group int) error
 	OpenWalk(ctx context.Context, charID int64, group int) ([]*domainitem.Item, error)
 	Walks(ctx context.Context, charID int64, lasts time.Duration) (map[int]time.Time, error)
+	TakeWalkThing(ctx context.Context, charID int64, group, thing int, lasts time.Duration) (bool, error)
 	WinWalkFight(ctx context.Context, charID int64, group, boss int, lasts time.Duration) (float64, error)
 }
 
@@ -47,10 +52,12 @@ type dungeonQuests interface {
 	GetCompletedQuestIDs(ctx context.Context, charID int64) ([]int, error)
 	DropActive(ctx context.Context, charID int64, questIDs []int) ([]int, error)
 	StillHunts(ctx context.Context, charID int64, questIDs []int, creatures map[int]bool) (bool, error)
+	StillAsks(ctx context.Context, charID int64, questIDs []int, kind domainquest.ObjectiveType, target int) (bool, error)
+	CountTouched(ctx context.Context, charID int64, npc int) error
 }
 
-func (h *Handler) SetDungeons(walks dungeonWalks, quests dungeonQuests) {
-	h.dungeonWalks, h.dungeonQuests = walks, quests
+func (h *Handler) SetDungeons(walks dungeonWalks, quests dungeonQuests, pusher questPusher) {
+	h.dungeonWalks, h.dungeonQuests, h.questPusher = walks, quests, pusher
 }
 
 func (h *Handler) dungeonHere(ctx *rtmp.RPCContext) (dungeon.Plan, error) {
@@ -220,7 +227,7 @@ func (h *Handler) startDungeonWalk(ctx *rtmp.RPCContext, id int64, plan dungeon.
 		}
 		_ = ctx.Connection.SendCallback("onUpChaSlotStackNum", float64(thing.ID), float64(thing.StackCount), float64(thing.CalculateSID()))
 	}
-	dropped, err := h.dungeonQuests.DropActive(ctx.Context, id, plan.Quests)
+	dropped, err := h.dungeonQuests.DropActive(ctx.Context, id, plan.AllQuests())
 	if err != nil {
 		h.logger.Error("quests of the last walk not dropped", zap.Int64("character_id", id), zap.Error(err))
 	}
@@ -242,6 +249,7 @@ func (h *Handler) showDungeon(connection *rtmp.Connection, characterID int64, ma
 		return
 	}
 	if _, open := walks[plan.Group]; open {
+		h.showDungeonThings(connection, plan, mapID)
 		return
 	}
 	ctx := &rtmp.RPCContext{Context: context.Background(), Connection: connection, CharacterID: strconv.FormatInt(characterID, 10)}
@@ -251,41 +259,20 @@ func (h *Handler) showDungeon(connection *rtmp.Connection, characterID int64, ma
 	}
 }
 
-func (h *Handler) meetDungeonBoss(ctx *rtmp.RPCContext, npcID int, quiet bool) (bool, error) {
-	plan, known := dungeon.WithBoss(npcID)
-	if !known || h.dungeonWalks == nil {
-		return false, nil
-	}
-	character, err := h.gamePlayer(ctx, "meetDungeonBoss")
-	if err != nil {
-		return true, err
-	}
-	err = h.startDungeonFight(ctx, character, plan, npcID)
-	if err == nil || quiet {
-		return true, nil
-	}
-	h.logger.Warn("dungeon fight refused", zap.Int64("character_id", character.ID), zap.Int("npc_id", npcID), zap.Error(err))
-	message := dungeonRefusal(err)
-	if text, ok := hallMessages[err]; ok {
-		message = text
-	}
-	return true, ctx.Connection.SendCallback("onSystemSay", message)
-}
-
-func (h *Handler) startDungeonFight(ctx *rtmp.RPCContext, character *domainchar.Character, plan dungeon.Plan, npcID int) error {
-	boss := h.gameData.GetNPC(npcID)
+func (h *Handler) startDungeonFight(ctx *rtmp.RPCContext, character *domainchar.Character, plan dungeon.Plan, thing dungeon.Thing) error {
+	boss := h.gameData.GetNPC(thing.NPC)
 	mapID, _ := ctx.Connection.GetSceneInfo()
 	switch {
 	case boss == nil:
 		return pkgerrors.ErrNotFound
 	case ctx.Connection.IsInBattle():
 		return pkgerrors.ErrInBattle
-	case int(boss.PosMapID) != mapID || !h.mazeTravel.NearPoint(ctx, character.ID, int(boss.PosX), int(boss.PosY)):
+	case thing.Map != mapID || !h.mazeTravel.NearPoint(ctx, character.ID, thing.X, thing.Y):
 		return errMirageFar
 	case character.CurrentHP <= 0:
 		return errMirageDead
 	}
-	troop := appcombat.NPCTroop(h.gameData, npcID)
+	troop := appcombat.NPCTroop(h.gameData, thing.NPC)
 	creatures := make(map[int]bool, len(troop))
 	for _, member := range troop {
 		creatures[member.ID] = true
@@ -298,7 +285,16 @@ func (h *Handler) startDungeonFight(ctx *rtmp.RPCContext, character *domainchar.
 		if err != nil {
 			return err
 		}
-		return ctx.Connection.SendCallback("onNpcMsg", npcID, boss.OnServiceText)
+		if thing.Talks {
+			return errDungeonTalk
+		}
+		return ctx.Connection.SendCallback("onSystemSay", dungeonNoQuest)
+	}
+	if isGuarded, err := h.isGuarded(ctx.Context, roster, plan, thing); err != nil || isGuarded {
+		if err != nil {
+			return err
+		}
+		return ctx.Connection.SendCallback("onSystemSay", dungeonBehind)
 	}
 	battle, err := h.combatService.StartPVEBattleWithRoster(context.Background(), roster, mapID, ctx.Connection.GetChannelID(), troop, ctx.Connection.IsPlayerInFront())
 	if err != nil {
@@ -306,7 +302,7 @@ func (h *Handler) startDungeonFight(ctx *rtmp.RPCContext, character *domainchar.
 	}
 	battle.OnEnded = func(winner combatdomain.Side) {
 		if winner == combatdomain.SidePlayer {
-			h.payDungeonFight(roster, plan, npcID)
+			h.payDungeonFight(roster, plan, thing.ID)
 		}
 	}
 	for _, id := range roster {
@@ -319,7 +315,7 @@ func (h *Handler) startDungeonFight(ctx *rtmp.RPCContext, character *domainchar.
 
 func (h *Handler) partyHunts(ctx context.Context, roster []int64, plan dungeon.Plan, creatures map[int]bool) (bool, error) {
 	for _, id := range roster {
-		if wanted, err := h.dungeonQuests.StillHunts(ctx, id, plan.Quests, creatures); err != nil || wanted {
+		if wanted, err := h.dungeonQuests.StillHunts(ctx, id, plan.AllQuests(), creatures); err != nil || wanted {
 			return wanted, err
 		}
 	}
@@ -360,16 +356,16 @@ func (h *Handler) canJoinDungeonFight(ctx *rtmp.RPCContext, id int64, mapID int)
 	return err == nil && member.CurrentHP > 0
 }
 
-func (h *Handler) payDungeonFight(roster []int64, plan dungeon.Plan, npcID int) {
+func (h *Handler) payDungeonFight(roster []int64, plan dungeon.Plan, thingID int) {
 	for _, id := range roster {
 		caller := h.callerOf(id)
 		if caller == nil {
-			h.logger.Warn("dungeon prize not given, player is away", zap.Int64("character_id", id), zap.Int("npc_id", npcID))
+			h.logger.Warn("dungeon prize not given, player is away", zap.Int64("character_id", id), zap.Int("thing", thingID))
 			continue
 		}
-		share, err := h.dungeonWalks.WinWalkFight(caller.Context, id, plan.Group, npcID, dungeon.RunTime)
+		share, err := h.dungeonWalks.WinWalkFight(caller.Context, id, plan.Group, thingID, dungeon.RunTime)
 		if err != nil {
-			h.logger.Error("dungeon fight not recorded", zap.Int64("character_id", id), zap.Int("npc_id", npcID), zap.Error(err))
+			h.logger.Error("dungeon fight not recorded", zap.Int64("character_id", id), zap.Int("thing", thingID), zap.Error(err))
 			continue
 		}
 		if share > 0 {

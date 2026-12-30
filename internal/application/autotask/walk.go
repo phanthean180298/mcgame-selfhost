@@ -1,6 +1,7 @@
 // A dungeon walked by hand. It lives in the record of the sweeps because both share the thing that opens the
 // dungeon and the three runs a day. An open walk may be entered again without paying until it is finished or old.
-// Each boss pays once in a walk, with the share of one fight from the table of the sweep.
+// Each boss pays once in a walk, with the share of one fight from the table of the sweep, and a walk never pays for more fights
+// than the sweep has. Got lists the things already picked up or touched.
 package autotask
 
 import (
@@ -20,6 +21,7 @@ var ErrNoWalk = errors.New("phụ bản này chưa được mở, hãy gặp ng�
 type walk struct {
 	Start int64 `json:"st"`
 	Won   []int `json:"won,omitempty"`
+	Got   []int `json:"got,omitempty"`
 }
 
 func (w walk) isOpen(now time.Time, lasts time.Duration) bool {
@@ -94,9 +96,28 @@ func (s *Service) WinWalkFight(ctx context.Context, charID int64, group, boss in
 	if slices.Contains(current.Won, boss) {
 		return 0, nil
 	}
-	open.state.Walks[group] = walk{Start: current.Start, Won: append(slices.Clone(current.Won), boss)}
+	open.state.Walks[group] = walk{Start: current.Start, Won: append(slices.Clone(current.Won), boss), Got: current.Got}
 	if err := s.save(ctx, open); err != nil {
 		return 0, err
 	}
+	if len(current.Won) >= dungeons[group].battles {
+		return 0, nil
+	}
 	return dungeons[group].expShare, nil
+}
+
+func (s *Service) TakeWalkThing(ctx context.Context, charID int64, group, thing int, lasts time.Duration) (isFirst bool, err error) {
+	open, err := s.open(ctx, charID)
+	if err != nil {
+		return false, err
+	}
+	current := open.state.Walks[group]
+	if !current.isOpen(open.now, lasts) {
+		return false, ErrNoWalk
+	}
+	if slices.Contains(current.Got, thing) {
+		return false, nil
+	}
+	open.state.Walks[group] = walk{Start: current.Start, Won: current.Won, Got: append(slices.Clone(current.Got), thing)}
+	return true, s.save(ctx, open)
 }

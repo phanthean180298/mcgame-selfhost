@@ -60,7 +60,7 @@ func NPCTroop(data *gamedata.Manager, nid int) []NPCTemplateData {
 	if data == nil {
 		return nil
 	}
-	rows := troopRows(nid, data.GetNpcCreaturesByNid(nid))
+	rows := dungeonRows(nid, troopRows(nid, data.GetNpcCreaturesByNid(nid)))
 	troop := make([]NPCTemplateData, 0, len(rows))
 	for _, row := range rows {
 		cid := int(row.Cid)

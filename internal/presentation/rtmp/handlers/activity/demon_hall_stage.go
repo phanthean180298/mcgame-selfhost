@@ -25,7 +25,7 @@ func (h *Handler) ClickEventMonster(ctx *rtmp.RPCContext, characterID int64, id 
 	if handled, err := h.meetHallMonster(ctx, id, false); handled || err != nil {
 		return true, err
 	}
-	if handled, err := h.meetDungeonBoss(ctx, id, false); handled || err != nil {
+	if handled, err := h.meetDungeonThing(ctx, id, false); handled || err != nil {
 		return true, err
 	}
 	if handled, err := h.meetPirate(ctx, id, false); handled || err != nil {
@@ -41,7 +41,7 @@ func (h *Handler) HitEventMonster(ctx *rtmp.RPCContext, id int) (bool, error) {
 	if handled, err := h.meetHallMonster(ctx, id, true); handled || err != nil {
 		return true, err
 	}
-	if handled, err := h.meetDungeonBoss(ctx, id, true); handled || err != nil {
+	if handled, err := h.meetDungeonThing(ctx, id, true); handled || err != nil {
 		return true, err
 	}
 	if handled, err := h.meetPirate(ctx, id, true); handled || err != nil {
