@@ -41,7 +41,7 @@ test("the shop of the arena of ordinary pets is a quarter cheaper, with bags of 
   expect([wild.size, wild.get(PILL), people["136"]![0]![2]]).toEqual([51, 1000, PILL]);
   const shared = [...wild].filter(([item]) => arena.has(item));
   expect(shared).toHaveLength(27);
-  for (const [item, price] of shared) expect(price).toBe(Math.floor(arena.get(item)! * 0.75));
+  for (const [item, price] of shared) expect(price).toBe(Math.ceil(arena.get(item)! * 0.75));
   const bags = [...wild].filter(([item]) => !arena.has(item) && item !== PILL);
   expect(bags).toHaveLength(23);
   for (const [item, price] of bags) expect(price).toBe(wild.get(BURIN)! * (FOUR_BEASTS.includes(item) ? 2 : 1));
