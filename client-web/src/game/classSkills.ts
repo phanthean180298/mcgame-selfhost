@@ -42,6 +42,9 @@ const KNIGHT: Readonly<Record<string, Effect>> = {
   "liệt diệm": shows("414"),
   "hồng liên xung trảm": shows("444"),
 };
+/** The two skills of the rabbit throw an electric bolt at everyone they reach. No table of the original names their picture, so the bolt and its strike are drawn anew for the owner (30 Dec 2026). */
+const RABBIT_BOLT: Effect = { look: "2080130900009", bullet: "2080130900008", aimed: true, beat: 0 };
+const RABBIT: Readonly<Record<string, Effect>> = { "nhịp đập trái tim": RABBIT_BOLT, "quyến luyến không rời": RABBIT_BOLT };
 /** The server tells the element of a Marksman skill beside the name. Without it nothing is known here. Skills of the Knight have none. */
-export const classSkillEffect = (name: string, element: number): Effect | undefined => SKILLS[name]?.[element] ?? KNIGHT[name];
+export const classSkillEffect = (name: string, element: number): Effect | undefined => SKILLS[name]?.[element] ?? KNIGHT[name] ?? RABBIT[name];
 export const CLASS_SKILL_LOOKS: readonly string[] = [...Object.values(SKILLS).flatMap((all) => Object.values(all)), ...Object.values(KNIGHT)].flatMap(({ look, wide, bullet, own }) => [look, wide, bullet, own].filter((one) => one !== undefined));

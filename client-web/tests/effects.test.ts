@@ -82,3 +82,6 @@ test("a picture on black is added to the field, and only when all of it is", () 
   expect(isAdded([{ placed: [thing(4)] }])).toBe(false);
   expect(isAdded([{ placed: [] }])).toBe(false);
 });
+test("the chain skills of the rabbit throw a bolt that is turned to its goal, in every form of the name", () => {
+  for (const name of ["Nhịp Đập Trái Tim", "Bảo Thạch*Nhịp Đập Trái Tim", "Quyến Luyến Không Rời"]) expect(effectOf({}, name)).toMatchObject({ look: "2080130900009", bullet: "2080130900008", aimed: true, beat: 0 });
+});

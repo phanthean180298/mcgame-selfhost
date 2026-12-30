@@ -51,7 +51,7 @@ function bar(color: number, y: number): readonly [Container, Graphics] {
 /** What the player wants to see of a fight: "Đóng hiệu ứng" and "Đóng mẫu" of the settings. Figures count for those who come after the change, as in the original. */
 export const fightLook = { effects: true, figures: true };
 /** The pictures of an effect, ready to be put somewhere. `move` shows the part from 0 to 1 of the time they take. */
-export async function playedOn({ look, times = 1 }: Effect): Promise<Pick<Moving, "view" | "life" | "move"> | undefined> {
+export async function playedOn({ look, times = 1, from = 0 }: Effect): Promise<Pick<Moving, "view" | "life" | "move"> | undefined> {
   if (!fightLook.effects) return undefined;
   const name = sheetOf(look);
   const sheet = name && await loadSheet(name).catch((error: unknown) => void console.warn(String(error)));
@@ -59,14 +59,16 @@ export async function playedOn({ look, times = 1 }: Effect): Promise<Pick<Moving
   const view = new Container();
   if (sheet.blend) view.blendMode = sheet.blend;
   const { length } = sheet.frames;
+  const first = Math.floor(length * from);
+  const shown = length * times - first;
   let drawn = -1;
   const move = (part: number): void => {
-    const frame = Math.min(length * times - 1, Math.floor(part * length * times)) % length;
+    const frame = Math.min(length * times - 1, first + Math.floor(part * shown)) % length;
     if (frame === drawn) return;
     drawn = frame;
     putFrame(view, sheet, frame);
   };
-  return { view, life: (length * times) / (sheet.rate || RUNG), move };
+  return { view, life: shown / (sheet.rate || RUNG), move };
 }
 
 /** How many times as fast as the original the deeds of a fight play: steps, blows, skills and their pictures (Phan, 29 Dec 2026). Standing and dodging keep the pace of the original. */
