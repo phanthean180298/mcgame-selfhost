@@ -64,8 +64,8 @@ func (h *Handler) startPVPBattle(ctx *rtmp.RPCContext, attackerID, targetID int6
 	if targetConn == nil || (ctx.Connection != nil && targetConn.GetChannelID() != ctx.Connection.GetChannelID()) {
 		return rtmp.ErrorToResponse(pkgerrors.ErrNotFound), nil
 	}
-	if h.sameSide(attacker.MapID, attackerID, targetID) {
-		return h.refusePVP(ctx, attackerID, targetID, "same_side", "Chỉ có thể tấn công phe địch khi trận chiến đang diễn ra"), nil
+	if refusal, refused := h.battlefieldRefusal(attacker.MapID, attackerID, targetID); refused {
+		return h.refusePVP(ctx, attackerID, targetID, "battlefield", refusal), nil
 	}
 	forced, safeArea := h.pvpMap(attacker.MapID)
 	if insideSafeArea(safeArea, target.PosX, target.PosY) || insideSafeArea(safeArea, attacker.PosX, attacker.PosY) {

@@ -28,7 +28,7 @@ type Handler struct {
 	visitors      sync.Map
 	invites       sync.Map
 	maps          Maps
-	battlefield   Battlefield
+	battlefields  map[int]battlefieldRule
 	tally         rtmp.Counter
 }
 

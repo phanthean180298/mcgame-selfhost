@@ -95,6 +95,7 @@ import (
 	"mcgame-server/internal/application/training"
 	"mcgame-server/internal/application/treasurehunt"
 	"mcgame-server/internal/application/trials"
+	"mcgame-server/internal/application/treasurearena"
 	"mcgame-server/internal/application/tripletown"
 	"mcgame-server/internal/application/tula"
 	appwarsprite "mcgame-server/internal/application/warsprite"
@@ -1020,7 +1021,15 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	activityHandler.StartGemPlaza(ctx, gemplaza.NewEvent(), gemplaza.NewAwards(activityStates))
 	battlefield := tula.NewEvent()
 	activityHandler.StartTula(ctx, battlefield, tula.NewAwards(activityStates))
-	pkHandler.SetBattlefield(battlefield)
+	pkHandler.SetBattlefield(tula.MapID, battlefield, "Chỉ có thể tấn công phe địch khi trận chiến đang diễn ra")
+	treasureArena := treasurearena.NewEvent(func() [][2]int {
+		if place := gameDataManager.GetMap(treasurearena.MapID); place != nil {
+			return mirage.ParseSpots(place.PlBattle)
+		}
+		return nil
+	})
+	activityHandler.StartTreasureArena(ctx, treasureArena)
+	pkHandler.SetBattlefield(treasurearena.MapID, treasureArena, "Chỉ có thể tấn công người còn trụ lại, sau khi cửa đấu trường đã đóng")
 	activityHandler.StartMirage(ctx, mirage.NewEvent(func(mapID int) [][2]int {
 		if place := gameDataManager.GetMap(mapID); place != nil {
 			return mirage.ParseSpots(place.PlBattle)

@@ -16,6 +16,7 @@ values
     ('quiz', 'Đố Vui Có Thưởng', 16, true, '{0,1,2,3,4,5,6}', '{745,1195}', 15, 1, null, null, 15, 8, false, '5 phút đầu là ghi danh, sau đó 20 câu hỏi', 11),
     ('mushrooms', 'Hái Nấm Và Trái Cây', null, true, '{0,2,4,6}', '{900}', 30, 1, null, null, 10, 1, false, '', 12),
     ('secret_passage', 'Mật Đạo Phản Kích Chiến', null, true, '{0,1,2,3,4,5,6}', '{1260}', 60, 1, null, null, 10, 1, false, 'Từ cấp 30. Có Sách Dịch Chuyển Mật Đạo thì vào được ngoài giờ', 13),
+    ('treasure_arena', 'Đoạt Bảo Kỳ Binh', null, true, '{6}', '{1140}', 70, 1, null, null, 30, 1, false, '15 phút đầu là vào cửa, từ cấp 40, 10 phút cuối mở rương', 14),
     ('pk_contest', 'Tranh Bá PK', 32, false, '{}', '{}', 0, 1, null, now(), 10, 1, false, 'Chưa có phần server', 20),
     ('expedition', 'Viễn Chinh Vô Ưu', 34, false, '{}', '{}', 0, 1, null, now(), 10, 1, false, 'Chưa có phần server', 21),
     ('cross_server', 'Tranh Bá Liên Server', 31, false, '{}', '{}', 0, 1, null, now(), 10, 1, false, 'Chưa có phần server, cần nhiều server', 22),

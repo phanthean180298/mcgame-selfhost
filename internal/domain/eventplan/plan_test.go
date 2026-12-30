@@ -9,6 +9,7 @@ import (
 	"mcgame-server/internal/application/gemplaza"
 	"mcgame-server/internal/application/mirage"
 	"mcgame-server/internal/application/outbreak"
+	"mcgame-server/internal/application/treasurearena"
 	"mcgame-server/internal/application/tripletown"
 	"mcgame-server/internal/application/tula"
 	"mcgame-server/internal/application/worldboss"
@@ -86,6 +87,9 @@ var events = map[string]struct {
 	}},
 	eventplan.SecretPassage: {func(t time.Time) int { return boolean(eventplan.Running(eventplan.SecretPassage, t)) }, func(_ time.Time, m int) int {
 		return boolean(m/60 == 21)
+	}},
+	eventplan.TreasureArena: {func(t time.Time) int { return int(treasurearena.PhaseAt(t)) }, func(t time.Time, m int) int {
+		return boolean(on(t, time.Saturday) && m < 1210) * steps(m, 1140, 1155, 1200)
 	}},
 	eventplan.Quiz: {func(t time.Time) int { return boolean(eventplan.Running(eventplan.Quiz, t)) }, func(_ time.Time, m int) int {
 		return boolean(m >= 745 && m < 760 || m >= 1195 && m < 1210)

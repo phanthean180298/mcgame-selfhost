@@ -179,7 +179,7 @@ INSERT INTO data.data_tbl_achievement (id, award, "check", color, "desc", descri
 	(4013, 50, -1, 4, 'Phần thưởng Danh Hiệu Đĩa Hút Máu', 'Đánh bại 100 đấu thủ trong Đấu Trường Achilles', 'Nếu thách đấu thất bại không tính vào thành tựu', 1, 2, 4, 'Bậc Thầy Dùng Gai', 1000, 0, 402, NULL, NULL, NULL),
 	(4014, 10, -1, 0, NULL, 'Bị đánh bại 1 lần trong Đấu Trường Achilles', NULL, 1, NULL, 4, 'Kẻ Bị Hại', 1000, 0, 402, NULL, NULL, NULL),
 	(4015, 30, -1, 2, NULL, 'Bị đánh bại 10 lần trong Đấu Trường Achilles', NULL, 1, NULL, 4, 'Bại Trận Liên Tục', 1000, 0, 402, NULL, NULL, NULL),
-	(4016, 10, -1, 0, NULL, 'Chiến thắng 1 lần trong Đấu Trường Đoạt Bảo', NULL, -1, NULL, 4, 'Đấu Trường Đoạt Bảo', 1000, 0, 403, NULL, NULL, NULL),
+	(4016, 10, -1, 0, NULL, 'Chiến thắng 1 lần trong Đấu Trường Đoạt Bảo', NULL, 1, NULL, 4, 'Đấu Trường Đoạt Bảo', 1000, 0, 403, NULL, NULL, NULL),
 	(4017, 30, -1, 2, NULL, 'Trong Đấu Trường nhận 1 pet tím/1 trang bị cam', NULL, -1, NULL, 4, 'Đoạt Bảo May Mắn', 1000, 0, 403, NULL, NULL, NULL),
 	(4018, 30, -1, 2, NULL, 'Thắng trong đấu trường nhờ đổ xí ngầu 100 điểm', NULL, -1, NULL, 4, 'Thắng Lợi 100%', 1000, 0, 403, NULL, NULL, NULL),
 	(4019, 30, -1, 2, NULL, 'Trong đấu trường, đánh bại người chơi 5 gia tộc khác nhau có cấp độ lớn hơn bản thân', NULL, -1, NULL, 4, 'Sát Thủ Gia Tộc', 1000, 0, 404, NULL, NULL, NULL),

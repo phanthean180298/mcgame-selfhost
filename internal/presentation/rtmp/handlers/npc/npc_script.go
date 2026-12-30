@@ -384,10 +384,6 @@ func (h *Handler) NpcScript(ctx *rtmp.RPCContext, args []interface{}) (interface
 		return nil, ctx.Connection.SendCallback("onNpcMsg", 2351, secretRealmGuide)
 	case "receive_ranking_reward", "receive_speed_ranking_reward":
 		return nil, ctx.Connection.SendCallback("onNpcMsg", 2351, "Hiện chưa có phần thưởng xếp hạng để nhận.")
-	case "view_rules":
-		return nil, h.showNPCRules(ctx, 47)
-	case "register_activity":
-		ctx.Connection.SendCallback("onNpcMsg", 47, "Tính năng đang phát triển")
 	case "open_shop_43":
 		if err := ctx.Connection.SendCallbackSync("onOpenShop", 43); err != nil {
 			h.logger.Error("Failed to send onOpenShop callback", zap.Error(err))

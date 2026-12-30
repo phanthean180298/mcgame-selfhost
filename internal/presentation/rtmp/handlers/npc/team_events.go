@@ -38,6 +38,8 @@ type TeamEvents interface {
 	EnterPassage(ctx *rtmp.RPCContext) error
 	ClimbPassage(ctx *rtmp.RPCContext) error
 	ShowPassageGuide(ctx *rtmp.RPCContext) error
+	EnterTreasureArena(ctx *rtmp.RPCContext) error
+	ShowTreasureArenaGuide(ctx *rtmp.RPCContext) error
 	ClickEventMonster(ctx *rtmp.RPCContext, characterID int64, id int) (bool, error)
 }
 
@@ -76,6 +78,8 @@ var eventMenus = map[int]eventMenu{
 		[][2]string{{"Vào Mật Đạo", "passage_enter"}, {"Hướng dẫn", "passage_guide"}}, eventplan.SecretPassage},
 	1119: {"Sứ Giả Dịch Chuyển Tầng 3 Mật Đạo", "Quái ở tầng 3 cấp 80, ngươi muốn lên chứ?",
 		[][2]string{{"Lên tầng 3", "passage_climb"}}, ""},
+	47: {"Sứ Giả Đoạt Bảo Kỳ Binh", "Đấu trường mở lúc {open} {days}, cửa đóng lúc {+15}, từ cấp 40. Ngươi muốn vào chứ?",
+		[][2]string{{"Vào đấu trường", "treasure_enter"}, {"Tìm hiểu quy tắc", "treasure_guide"}}, eventplan.TreasureArena},
 	2144: {"Kỳ Thạch Bảo Bảo", "Đừng để trái bóng đó đụng vào ta~", [][2]string{{"Rời khỏi", "plaza_leave"}}, ""},
 }
 
@@ -105,18 +109,20 @@ func (h *Handler) chooseEvent(ctx *rtmp.RPCContext, choice string) error {
 		"mirage_guide": func(ctx *rtmp.RPCContext) error {
 			return ctx.Connection.SendCallback("onNpcMsg", mirageNPC, eventplan.Fill(eventplan.Mirage, mirageGuide))
 		},
-		"mirage_start":  h.teamEvents.StartMirageRace,
-		"mirage_award":  h.teamEvents.TakeMirageAward,
-		"mirage_leave":  h.teamEvents.LeaveMirage,
-		"hall_leave":    h.teamEvents.LeaveDemonHall,
-		"arena_sign":    h.teamEvents.SignUpArenaAtGuard,
-		"arena_enter":   h.teamEvents.EnterArenaAtGuard,
-		"arena_leave":   h.teamEvents.LeaveArena,
-		"dungeon_enter": h.teamEvents.EnterDungeon,
-		"dungeon_guide": h.teamEvents.ShowDungeonGuide,
-		"passage_enter": h.teamEvents.EnterPassage,
-		"passage_climb": h.teamEvents.ClimbPassage,
-		"passage_guide": h.teamEvents.ShowPassageGuide,
+		"mirage_start":   h.teamEvents.StartMirageRace,
+		"mirage_award":   h.teamEvents.TakeMirageAward,
+		"mirage_leave":   h.teamEvents.LeaveMirage,
+		"hall_leave":     h.teamEvents.LeaveDemonHall,
+		"arena_sign":     h.teamEvents.SignUpArenaAtGuard,
+		"arena_enter":    h.teamEvents.EnterArenaAtGuard,
+		"arena_leave":    h.teamEvents.LeaveArena,
+		"dungeon_enter":  h.teamEvents.EnterDungeon,
+		"dungeon_guide":  h.teamEvents.ShowDungeonGuide,
+		"passage_enter":  h.teamEvents.EnterPassage,
+		"passage_climb":  h.teamEvents.ClimbPassage,
+		"passage_guide":  h.teamEvents.ShowPassageGuide,
+		"treasure_enter": h.teamEvents.EnterTreasureArena,
+		"treasure_guide": h.teamEvents.ShowTreasureArenaGuide,
 	}
 	if action, ok := actions[choice]; ok {
 		return action(ctx)

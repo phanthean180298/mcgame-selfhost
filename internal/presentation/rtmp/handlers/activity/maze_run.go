@@ -60,6 +60,7 @@ func (h *Handler) ShowMazeGates(ctx context.Context, conn *rtmp.Connection, char
 	h.showDemonHall(conn, characterID, mapID)
 	h.showDungeon(conn, characterID, mapID)
 	h.showPassage(conn, characterID, mapID)
+	h.showTreasureArena(conn, characterID, mapID)
 	h.showRaid(conn, characterID, mapID)
 	h.showArena(ctx, conn, characterID, mapID)
 	h.showSiege(conn, characterID)

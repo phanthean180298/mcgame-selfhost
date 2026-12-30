@@ -5,6 +5,7 @@
 // switched on in the middle of its hour waits for the next one.
 // Near is true from some time before the opening until some time after the end, on the day of the session at the latest.
 // SecretPassage: the client says nine in the evening, every day (GAMEPREDEF_S 347). It names no end, one hour is chosen.
+// TreasureArena: the handbook says Saturday, 19:00 to 20:10.
 package eventplan
 
 import (
@@ -27,6 +28,7 @@ const (
 	Quiz          = "quiz"
 	Mushrooms     = "mushrooms"
 	SecretPassage = "secret_passage"
+	TreasureArena = "treasure_arena"
 	daysPerWeek   = 7
 )
 
@@ -73,6 +75,7 @@ var defaults = map[string]Plan{
 	Quiz:          {Days: everyDay(), Opens: []int{at(12, 25), at(19, 55)}, Length: 15},
 	Mushrooms:     {Days: []time.Weekday{time.Tuesday, time.Thursday, time.Saturday, time.Sunday}, Opens: []int{at(15, 0)}, Length: 30},
 	SecretPassage: {Days: everyDay(), Opens: []int{at(21, 0)}, Length: 60},
+	TreasureArena: {Days: []time.Weekday{time.Saturday}, Opens: []int{at(19, 0)}, Length: 70},
 }
 
 var current atomic.Pointer[map[string]Plan]

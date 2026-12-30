@@ -279,5 +279,6 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Bounty board](memory/bounty-board.md) — places, banners, colors and their multiples
 - [Thăng tự động theo số vàng](memory/auto-rise.md): the player types a sum of gold, the server raises until it is used; how to add a feature
 - [Dungeons by hand (Phụ bản)](memory/dungeons.md): Kho Báu Đại Mạc, walks, gates, prizes, what is chosen and what is not built
+- [Đoạt Bảo Kỳ Binh](memory/treasure-arena.md): the Saturday arena, who is out, chests, the prize table, what is chosen
 - [Mật Đạo Phản Kích Chiến](memory/secret-passage.md): the evening event of the original, hours, books, floors, what is chosen
 - [Food and hunting books for silver](memory/hunting-books.md): the window "Sách Bắt Lag", shops 137 and 138, how its prices are reckoned, how it goes live

@@ -10,10 +10,13 @@ const count = (value: string | undefined): number => Number(value) || 0;
 const flat = (words: string | undefined): string => (words ?? "").replace(/\\r|\r/g, "").replace(/\\n/g, "\n").trim();
 const fieldsOf = (words: string): Row => Object.fromEntries([...words.matchAll(/([A-Za-z]+)\s*=\s*"([^"]*)"/g)].map(([, name, value]) => [name!.toLowerCase(), value!.trim()]));
 
+/** Switched off in the original data, but earned here since the server has the event: win once in Đấu Trường Đoạt Bảo. */
+const EARNED_HERE = new Set(["4016"]);
+
 function achievements(): Achievements {
   const asked = new Map<string, Row[]>();
   for (const row of rowsOf("TBL_ACHIEVEMENT_REQUIRE")) asked.set(row.aid!, [...(asked.get(row.aid!) ?? []), row]);
-  return rowsOf("TBL_ACHIEVEMENT").filter(({ enable }) => enable === "1").map((row): Achievement => {
+  return rowsOf("TBL_ACHIEVEMENT").filter(({ id, enable }) => enable === "1" || EARNED_HERE.has(id!)).map((row): Achievement => {
     const needs = asked.get(row.id!) ?? [];
     return {
       id: count(row.id), name: flat(row.name), info: flat(row.description), detail: flat(row.detail), prize: flat(row.desc), kind: count(row.kind), type: count(row.type), color: count(row.color), points: count(row.award), pays: count(row.isAward),

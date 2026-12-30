@@ -324,26 +324,6 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		return nil, nil
 	}
 
-	if npcID == 47 {
-		npcName := "Đăng Ký"
-		if h.gameData != nil {
-			if npc := h.gameData.GetNPC(npcID); npc != nil {
-				npcName = npc.Name
-			}
-		}
-
-		content := "Ngươi muốn gì?"
-		options := []map[string]interface{}{
-			{"label": "Ta muốn đăng kí", "func": "register_activity"},
-			{"label": "Tìm hiểu quy tắc", "func": "view_rules"},
-		}
-
-		if err := ctx.Connection.SendCallbackSync("onList", npcID, npcName, content, options); err != nil {
-			h.logger.Error("Failed to send onList callback", zap.Error(err))
-		}
-		return nil, nil
-	}
-
 	if npcID == 1153 {
 		npcName := "Thử Thách Gia Tộc"
 		if h.gameData != nil {

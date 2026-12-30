@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"mcgame-server/internal/application/demonhall"
+	"mcgame-server/internal/application/treasurearena"
 	"mcgame-server/internal/application/mirage"
 	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/infrastructure/rtmp"
@@ -29,6 +30,9 @@ func (h *Handler) ClickEventMonster(ctx *rtmp.RPCContext, characterID int64, id 
 	}
 	if handled, err := h.meetPirate(ctx, id, false); handled || err != nil {
 		return true, err
+	}
+	if h.treasureArena != nil && treasurearena.IsChest(id) {
+		return true, h.openTreasureChest(ctx, id)
 	}
 	return h.ClickMirage(ctx, characterID, id)
 }

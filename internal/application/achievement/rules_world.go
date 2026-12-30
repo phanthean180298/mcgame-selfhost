@@ -54,6 +54,7 @@ var arenaRules = map[int]rule{
 	151: at(5, "duel_win+"), 152: at(50, "duel_win+"), 153: at(500, "duel_win+"), 154: at(1000, "duel_win+"),
 	155: at(1, "duel+"), 156: at(5, "duel+"), 157: at(10, "duel+"),
 	185: at(1, "fight_win+"), 186: at(10, "fight_win+"), 187: at(100, "fight_win+"), 188: at(1000, "fight_win+"), 189: at(10000, "fight_win+"),
+	344: at(1, "treasure_win+"), 345: at(1, "treasure_win+"),
 	411: at(1, "pet_arena_wins"), 412: at(70, "pet_arena_wins"), 413: at(700, "pet_arena_wins"), 414: at(7000, "pet_arena_wins"),
 	415: run(3, "petwin", 15), 416: run(5, "petwin", 20), 417: run(7, "petwin", 20),
 }

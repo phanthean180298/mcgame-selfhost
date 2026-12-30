@@ -26,6 +26,7 @@ Built on 25 Dec 2026 from prompt 4 of `docs/plans/2026-12-25_02_ADMIN_DASHBOARD_
 | `quiz` | Đố Vui | daily 12:25 and 19:55, 15 min | sign-up 5 min, then 20 questions |
 | `mushrooms` | Hái Nấm Và Trái Cây | Sun, Tue, Thu, Sat 15:00-15:30 | |
 | `secret_passage` | Mật Đạo Phản Kích Chiến | daily 21:00-22:00 | see `secret-passage.md` |
+| `treasure_arena` | Đoạt Bảo Kỳ Binh | Sat 19:00-20:10 | doors 15 min, chests in the last 10 min, see `treasure-arena.md` |
 
 Not built, shown as such, cannot be switched on (`is_built` = false, checked by the table too): Tranh Bá PK (32), Viễn Chinh Vô Ưu (34), Tranh Bá Liên Server (31), Huyết Chiến Cổ Bích (60), PK 5v5 (76), Cuộc Thi Câu Cá (only the text of npc 1572).
 

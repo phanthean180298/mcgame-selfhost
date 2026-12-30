@@ -35,6 +35,7 @@ import (
 	"mcgame-server/internal/application/teamevent"
 	"mcgame-server/internal/application/tower"
 	"mcgame-server/internal/application/training"
+	"mcgame-server/internal/application/treasurearena"
 	"mcgame-server/internal/application/treasurehunt"
 	"mcgame-server/internal/application/trials"
 	"mcgame-server/internal/application/tripletown"
@@ -102,6 +103,7 @@ type Handler struct {
 	dungeonWalks     dungeonWalks
 	dungeonQuests    dungeonQuests
 	passageGuests    sync.Map
+	treasureArena    *treasurearena.Event
 	raids            []*outbreak.Raid
 	worldBoss        *worldboss.Event
 	hordeWins        *outbreak.HordeWins

@@ -12,7 +12,7 @@ export const KINDS: Readonly<Record<number, string>> = { 1: "Cá nhân", 2: "Pet
 export const TYPES: Readonly<Record<number, string>> = {
   101: "Cấp độ", 102: "Kỹ năng", 103: "Tu luyện", 104: "Tài sản", 105: "Trang bị", 106: "Thuộc tính", 107: "Danh hiệu", 108: "Tổng hợp", 109: "Tiểu Tinh Linh",
   201: "Thu thập", 202: "Bồi dưỡng", 203: "Tổng hợp", 204: "Sách Tiến Hóa", 301: "Bạn bè", 302: "Sư đồ", 303: "Bang hội", 304: "Hôn nhân", 305: "Tổng hợp",
-  401: "Giác đấu", 402: "Liên server", 404: "Tổng hợp", 501: "Đánh bại", 502: "Phụ bản", 503: "Sự kiện", 504: "Nhiệm vụ", 505: "Cung", 506: "Quảng Trường Kỳ Thạch", 507: "Mạo Hiểm Bí Cảnh",
+  401: "Giác đấu", 402: "Liên server", 403: "Đoạt Bảo", 404: "Tổng hợp", 501: "Đánh bại", 502: "Phụ bản", 503: "Sự kiện", 504: "Nhiệm vụ", 505: "Cung", 506: "Quảng Trường Kỳ Thạch", 507: "Mạo Hiểm Bí Cảnh",
   601: "Nấu ăn", 602: "Chế dược", 603: "Câu cá", 604: "Thu thập", 605: "Trồng trọt", 606: "Tổng hợp", 607: "Trang Viên",
 };
 const KIND_OF_TYPE = 100;
