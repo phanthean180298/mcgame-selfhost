@@ -8,3 +8,5 @@ Server: `internal/application/trade` (sessions, `lock.go`, `confirm.go`, `rules.
 - The first confirmation sends `onTargetConfirm` to the other side. Leaving the game stops an open trade. A trade cannot start while one of the two fights.
 - `onTargetLock` carries the full data of things and `pets`, so that the client can show what is really offered.
 - The second password never goes to the log.
+- Things go to the first free places, which are often those the other side leaves at the same moment. `player.execute_trade` therefore first puts the things of both sides aside (`player.park_traded_items`, places below zero) and then moves them. Before 30 Dec 2026 every trade in which both sides gave a thing failed on the unique place in the bag.
+- `tradeConfirm` is sent with `askPlain`, so the player reads why the server refused.

@@ -11,6 +11,7 @@ function table(answers: Record<string, Value>): { trade: Trade; hear: (call: str
   const session = {
     settings: {}, listen: (call: string, act: (...parts: Value[]) => void) => heard.set(call, act), sendOnly: (call: string) => sent.push(call),
     ask: (call: string, ...parts: Value[]) => { asked.push([call, ...parts]); return Promise.resolve(answers[call] ?? null); },
+    askPlain: (call: string, ...parts: Value[]) => { asked.push([call, ...parts]); return Promise.resolve(answers[call] ?? null); },
   } as unknown as Session;
   return { trade: new Trade(session, { tell: (words) => told.push(words), opened: () => log.push("opened"), closed: () => log.push("closed") }), hear: (call, ...parts) => heard.get(call)!(...parts), asked, sent, told, log };
 }
@@ -36,6 +37,12 @@ test("tells why a trade was refused and stays shut", async () => {
   const { trade, told, log } = table({ newTrade: { flag: false, info: "Đối phương không online." } });
   await trade.ask("5", "An");
   expect([told, log, trade.other]).toEqual([["Đối phương không online."], [], undefined]);
+});
+test("shows the words of the server when the confirmation is refused, and stays open", async () => {
+  const { trade, hear, told } = table({ tradeConfirm: { success: false, flag: false, info: "Mã bảo vệ không đúng." } });
+  hear("onRequestTrade", 5, "An");
+  await trade.confirm("1234");
+  expect([told, trade.stage, trade.other?.id]).toEqual([["Mã bảo vệ không đúng."], "open", 5]);
 });
 test("closes once when it ends, and tells the server when one leaves", () => {
   const { trade, hear, sent, log } = table({});

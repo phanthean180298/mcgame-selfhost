@@ -108,6 +108,22 @@ func TestExecuteTrade_MovesEverythingOrNothing(t *testing.T) {
 	})
 }
 
+func TestExecuteTrade_SwapsThingsIntoThePlacesTheyLeave(t *testing.T) {
+	inRolledBackTx(t, func(ctx context.Context, db *Database) {
+		a, itemA := seedTrader(t, ctx, db, "zz_trade_a", 0)
+		b, itemB := seedTrader(t, ctx, db, "zz_trade_b", 0)
+		toB, toA := []cache.TradeItemMove{{ItemID: itemA, Slot: 0}}, []cache.TradeItemMove{{ItemID: itemB, Slot: 0}}
+		if err := NewTradeRepository(db).ExecuteTrade(ctx, trade.Side{CharacterID: a}, trade.Side{CharacterID: b}, toB, toA); err != nil {
+			t.Fatal(err)
+		}
+		for itemID, owner := range map[int64]int64{itemA: b, itemB: a} {
+			if got := queryInt(t, ctx, db, "select count(*) from player.character_items where id = $1 and character_id = $2 and slot_index = 0", itemID, owner); got != 1 {
+				t.Fatalf("item %d did not reach %d in place 0", itemID, owner)
+			}
+		}
+	})
+}
+
 func TestExecuteTrade_MovesPetsOfTheGiverOnly(t *testing.T) {
 	inRolledBackTx(t, func(ctx context.Context, db *Database) {
 		a, _ := seedTrader(t, ctx, db, "zz_trade_a", 0)

@@ -80,8 +80,9 @@ export class Trade {
     this.stage = "locked";
     this.draw();
   }
+  /** A plain call, so that the words of the server about a wrong code or a refusal are shown. */
   async confirm(second: string): Promise<void> {
-    const { flag, info } = dict(await this.session.ask("tradeConfirm", md5(second)));
+    const { flag, info } = dict(await this.session.askPlain("tradeConfirm", md5(second)));
     if (flag !== true) { if (typeof info === "string" && this.other) this.events.tell(info); return; }
     if (!this.other) return;
     this.stage = "confirmed";
