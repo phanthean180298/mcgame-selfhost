@@ -101,6 +101,7 @@ type Handler struct {
 	demonHall        *demonhall.Event
 	dungeonWalks     dungeonWalks
 	dungeonQuests    dungeonQuests
+	passageGuests    sync.Map
 	raids            []*outbreak.Raid
 	worldBoss        *worldboss.Event
 	hordeWins        *outbreak.HordeWins

@@ -9,6 +9,8 @@
 //     floor two circles of the same name lead to each other, as the text of quest 5418 says. INFERRED: of the two
 //     exits behind the last boss of that floor, 1422 leads to the fourth floor and back, 1779 to the start of the
 //     third, and 1423 beside that start leads out of the dungeon to the messenger of the desert, NPC 198.
+//   - 1477, 1478 and 1947 stand in Mật Đạo. The first two carry the name of each other's floor. 1947 leads from the
+//     third floor to the second, beside the messenger of the third floor, NPC 1119.
 //
 // Every point was checked against the ground of the original map: one can stand there and walk to the safe
 // point. The other gates without a partner belong to dungeons that cannot be entered yet.
@@ -47,7 +49,10 @@ var landingsWithoutPartner = map[int]TeleportDestination{
 	1442: {MapID: 502, X: 1447, Y: 893},
 	1455: {MapID: 2000, X: 610 + besideGate, Y: 1374 + besideGate},
 	1456: {MapID: 9, X: 256 + besideGate, Y: 957 + besideGate},
+	1477: {MapID: 140105, X: 1223, Y: 585},
+	1478: {MapID: 140106, X: 200, Y: 133},
 	1779: {MapID: 502, X: 3648, Y: 1760},
+	1947: {MapID: 140105, X: 400, Y: 150},
 	2018: {MapID: 55, X: 770, Y: 245},
 	2020: {MapID: 55, X: 770, Y: 245},
 	3471: {MapID: 21, X: 51 + besideGate, Y: 1504 + besideGate},

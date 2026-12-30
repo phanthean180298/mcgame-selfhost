@@ -84,6 +84,9 @@ var events = map[string]struct {
 	eventplan.GuildRaid: {func(t time.Time) int { return boolean(eventplan.Running(eventplan.GuildRaid, t)) }, func(_ time.Time, m int) int {
 		return boolean(m >= 720 && m < 1260 && (m/60)%2 == 0)
 	}},
+	eventplan.SecretPassage: {func(t time.Time) int { return boolean(eventplan.Running(eventplan.SecretPassage, t)) }, func(_ time.Time, m int) int {
+		return boolean(m/60 == 21)
+	}},
 	eventplan.Quiz: {func(t time.Time) int { return boolean(eventplan.Running(eventplan.Quiz, t)) }, func(_ time.Time, m int) int {
 		return boolean(m >= 745 && m < 760 || m >= 1195 && m < 1210)
 	}},

@@ -125,7 +125,9 @@ func (h *Handler) MirageRank() []interface{} {
 	return rows
 }
 
-func (h *Handler) IsCharm(itemID int) bool { return h.mirage != nil && mirage.IsCharm(itemID) }
+func (h *Handler) IsCharm(itemID int) bool {
+	return isPassageBook(itemID) || h.mirage != nil && mirage.IsCharm(itemID)
+}
 
 func (h *Handler) UseCharm(ctx context.Context, characterID int64, itemID int) error {
 	caller := h.callerOf(characterID)
@@ -133,6 +135,9 @@ func (h *Handler) UseCharm(ctx context.Context, characterID int64, itemID int) e
 		return pkgerrors.ErrCannotUseItem
 	}
 	caller.Method = "UseCharm"
+	if isPassageBook(itemID) {
+		return h.usePassageBook(caller, characterID, itemID)
+	}
 	err := h.mirage.Racing(characterID)
 	if mapID, _ := caller.Connection.GetSceneInfo(); err == nil && mirage.FloorOf(mapID) == 0 {
 		err = mirage.ErrNotIn

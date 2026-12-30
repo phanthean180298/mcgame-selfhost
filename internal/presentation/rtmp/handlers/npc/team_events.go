@@ -35,6 +35,9 @@ type TeamEvents interface {
 	LeaveArena(ctx *rtmp.RPCContext) error
 	EnterDungeon(ctx *rtmp.RPCContext) error
 	ShowDungeonGuide(ctx *rtmp.RPCContext) error
+	EnterPassage(ctx *rtmp.RPCContext) error
+	ClimbPassage(ctx *rtmp.RPCContext) error
+	ShowPassageGuide(ctx *rtmp.RPCContext) error
 	ClickEventMonster(ctx *rtmp.RPCContext, characterID int64, id int) (bool, error)
 }
 
@@ -69,6 +72,10 @@ var eventMenus = map[int]eventMenu{
 	1800: arenaExit, 1801: arenaExit,
 	198: {"Sứ Giả Dịch Chuyển Đại Mạc", "Kho Báu Đại Mạc cần cấp 60 và [Nghi Thức Thạch Bản], mỗi người trong nhóm đều phải có. Nhận tại Sử Giả Mở Phụ Bản ở Tiên Lạp Thành.",
 		[][2]string{{"Vào phụ bản", "dungeon_enter"}, {"Hướng dẫn phụ bản", "dungeon_guide"}}, ""},
+	61: {"Trưởng Cận Vệ Mật Đạo", "Mật Đạo mở lúc {open} {days}, từ cấp 30. Ngươi muốn vào chứ?",
+		[][2]string{{"Vào Mật Đạo", "passage_enter"}, {"Hướng dẫn", "passage_guide"}}, eventplan.SecretPassage},
+	1119: {"Sứ Giả Dịch Chuyển Tầng 3 Mật Đạo", "Quái ở tầng 3 cấp 80, ngươi muốn lên chứ?",
+		[][2]string{{"Lên tầng 3", "passage_climb"}}, ""},
 	2144: {"Kỳ Thạch Bảo Bảo", "Đừng để trái bóng đó đụng vào ta~", [][2]string{{"Rời khỏi", "plaza_leave"}}, ""},
 }
 
@@ -107,6 +114,9 @@ func (h *Handler) chooseEvent(ctx *rtmp.RPCContext, choice string) error {
 		"arena_leave":   h.teamEvents.LeaveArena,
 		"dungeon_enter": h.teamEvents.EnterDungeon,
 		"dungeon_guide": h.teamEvents.ShowDungeonGuide,
+		"passage_enter": h.teamEvents.EnterPassage,
+		"passage_climb": h.teamEvents.ClimbPassage,
+		"passage_guide": h.teamEvents.ShowPassageGuide,
 	}
 	if action, ok := actions[choice]; ok {
 		return action(ctx)

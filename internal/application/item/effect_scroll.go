@@ -2,7 +2,7 @@
 
 // Scrolls: experience books and encounter books start a long buff, expansion books open one more page of the bank or the bag
 // or one more pet place, up to the limits in their original text. Return charms and recipe scrolls are
-// handled before this. Any other scroll has no effect yet, so it is refused and stays in the bag.
+// handled before this, and the books of Mật Đạo are carried out by their event. Any other scroll has no effect yet, so it is refused and stays in the bag.
 package item
 
 import (
@@ -31,6 +31,9 @@ func (h *scrollEffectHandler) CanHandle(tpl *models.ItemTemplateTemplate) bool {
 
 func (h *scrollEffectHandler) Apply(ctx context.Context, uctx *UseContext, char *character.Character, it *domainitem.Item, tpl *models.ItemTemplateTemplate) (*ItemEffectResult, error) {
 	templateID := int(tpl.ID)
+	if event := (&eventItemEffectHandler{service: h.service}); event.CanHandle(tpl) {
+		return event.Apply(ctx, uctx, char, it, tpl)
+	}
 	if _, ok := treasureMaps[templateID]; ok {
 		return h.service.useTreasureMap(ctx, char, it, tpl)
 	}

@@ -112,12 +112,14 @@ func CalculateHealing(caster *Participant, sk *skill.SkillTemplate) int {
 	return int(heal)
 }
 
+const ExpPerLevel = 10
+
 func CalculateExpReward(playerLevel int, enemies []*Participant) int64 {
 	var totalExp int64
 
 	for _, enemy := range enemies {
 		if enemy.IsNPC && !enemy.IsAlive {
-			baseExp := int64(enemy.Level * 10)
+			baseExp := int64(enemy.Level * ExpPerLevel)
 			if enemy.ExpReward > 0 {
 				baseExp = int64(enemy.ExpReward)
 			}

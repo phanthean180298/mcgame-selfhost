@@ -34,10 +34,10 @@ func TestGateDestinations(t *testing.T) {
 		models.SceneitemInstanceTemplate{ID: 732, Tid: 38, PosMapID: 1, PosX: 1649, PosY: 1306, From: 733},
 		models.SceneitemInstanceTemplate{ID: 733, Tid: 38, PosMapID: 2, PosX: 120, PosY: 63, From: 732},
 		models.SceneitemInstanceTemplate{ID: 757, Tid: 38, PosMapID: 3, PosX: 53, PosY: 1094},
-		models.SceneitemInstanceTemplate{ID: 1477, Tid: 38, PosMapID: 140106},
+		models.SceneitemInstanceTemplate{ID: 1790, Tid: 38, PosMapID: 140106},
 	)
 	want := map[int]*TeleportDestination{
-		732: {MapID: 2, X: 220, Y: 163}, 733: {MapID: 1, X: 1749, Y: 1406}, 757: {MapID: 1, X: 1823, Y: 704}, 1477: nil, 9999: nil,
+		732: {MapID: 2, X: 220, Y: 163}, 733: {MapID: 1, X: 1749, Y: 1406}, 757: {MapID: 1, X: 1823, Y: 704}, 1790: nil, 9999: nil,
 	}
 	for gate, expected := range want {
 		got, err := service.GetTeleportDestination(gate)
@@ -53,6 +53,14 @@ func TestInferredPairsLeadToEachOther(t *testing.T) {
 		landing, ok := LandingWithoutPartner(gate)
 		if !ok || landing.MapID != maps[partner] {
 			t.Errorf("gate %d leads to map %d, want %d", gate, landing.MapID, maps[partner])
+		}
+	}
+}
+
+func TestPassageGatesLeadToTheFloorOfTheirName(t *testing.T) {
+	for gate, floor := range map[int]int{1477: 140105, 1478: 140106, 1947: 140105} {
+		if there, known := LandingWithoutPartner(gate); !known || there.MapID != floor {
+			t.Errorf("gate %d leads to %+v, want map %d", gate, there, floor)
 		}
 	}
 }

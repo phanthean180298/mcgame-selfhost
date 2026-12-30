@@ -36,6 +36,21 @@ func TestMapMonsterKeepsTheLevelOfTheMap(t *testing.T) {
 	}
 }
 
+func TestMapMonsterPaysTheExperienceOfTheMap(t *testing.T) {
+	creature := wildCreature(0, 9, 2300)
+	row := &models.MapCreatureTemplate{Level: 38, Exp: -1, ExpMulti: 1}
+	pay := func(place *models.MapTemplate) int64 {
+		service := NewService(newTestBattleRepo(), nil, nil, nil, nil, &testPetRepo{}, zaptest.NewLogger(t))
+		exp, _ := service.VictoryPay(38, []NPCTemplateData{MapMonster(creature, row, place)})
+		return exp
+	}
+	for multiplier, want := range map[float64]int64{0: 380, 1: 380, 2: 760, 2.5: 950} {
+		if got := pay(&models.MapTemplate{ExpMulti: multiplier}); got != want {
+			t.Errorf("a map of %v pays %d, want %d", multiplier, got, want)
+		}
+	}
+}
+
 func TestMapMonsterWithoutALevel(t *testing.T) {
 	place := &models.MapTemplate{Level: 30}
 	for name, c := range map[string]struct {
