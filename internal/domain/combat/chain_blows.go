@@ -7,10 +7,16 @@
 // A skill whose text lets the damage grow with every blow (Hồng Liên Xung Trảm: 0.8, then 0.4 more each time at level 10)
 // has 11 blows at most, 12 from 120 chain and 13 from 125, as the owner remembers it (30 December 2026). 11 blows give 30.8
 // times the attack, which fits the "3000%+" of a player on the forum of the original.
+// Three magic skills of pets (LongChain, named in chain_growth.go) go on like a plain attack, 11 blows at most, each as
+// strong as the first. One that reaches several targets strikes all who still stand with every blow, one roll for all.
 // All else keeps one more blow of ComboDamageMulti: other skills, blows struck back and the plain attacks of monsters.
 package combat
 
-import "mcgame-server/internal/domain/skill"
+import (
+	"slices"
+
+	"mcgame-server/internal/domain/skill"
+)
 
 const (
 	mostGrowingBlows = 13
@@ -30,10 +36,35 @@ func chainRuleOf(actor *Participant, sk *skill.SkillTemplate, actionType ActionT
 	if sk.ChainGrowth > 0 {
 		return chainRule{more: growingBlows(actor.Combo) - 1, share: 1, growth: sk.ChainGrowth}
 	}
-	if actionType == ActionTypeAttack && actor.EntityType != ParticipantTypeCreature {
+	if (actionType == ActionTypeAttack && actor.EntityType != ParticipantTypeCreature) || chainsLong(actor, sk) {
 		return chainRule{more: maxComboHits - 1, share: 1}
 	}
 	return oneMoreBlow
+}
+
+func chainsLong(actor *Participant, sk *skill.SkillTemplate) bool {
+	return sk != nil && sk.LongChain && actor.EntityType != ParticipantTypeCreature
+}
+
+func (tp *TurnProcessor) chainVolleys(actor *Participant, targets []*Participant, sk *skill.SkillTemplate, skillID int, first []*BattleAction) []*BattleAction {
+	landed := false
+	for _, action := range first {
+		landed = landed || (action.ActorID == actor.ID && action.ActionType == ActionTypeSkill && !action.IsMiss)
+	}
+	actions := []*BattleAction{}
+	rule := chainRuleOf(actor.timedView(), sk, ActionTypeSkill)
+	for number := 1; landed && number <= rule.more && actor.IsAlive && anyAlive(targets) && CheckCombo(actor.timedView()); number++ {
+		for _, target := range targets {
+			if target.IsAlive {
+				actions = append(actions, tp.buildComboActions(actor, target, rule.blow(sk, number), ActionTypeSkill, skillID, actor.CurrentMP)...)
+			}
+		}
+	}
+	return actions
+}
+
+func anyAlive(targets []*Participant) bool {
+	return slices.ContainsFunc(targets, func(p *Participant) bool { return p.IsAlive })
 }
 
 func growingBlows(chain float64) int {

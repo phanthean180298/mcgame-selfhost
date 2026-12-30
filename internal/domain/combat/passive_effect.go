@@ -6,10 +6,14 @@
 // when the skill gives it a last round. A new shield replaces a weaker one and never
 // adds to it; a shield of a cast skill (Limited) cuts the same amount from each of a
 // few hits. A fighter that is immune to one kind of damage takes none of it. A strike back and a chase cost no mana and start no further ones.
+// A pet that strikes back with a skill (Phản Kích Pháp Thuật) does so instead of the plain counter, against near and far
+// blows and area skills. Its chance is the chance of the skill plus its own counter: the official page only says that both
+// count (https://mc.lezi.com/info.php?id=1746&tid=249), so the sum is a choice.
 package combat
 
 import (
 	"math/rand"
+	"slices"
 
 	"mcgame-server/internal/domain/skill"
 )
@@ -136,14 +140,21 @@ func (tp *TurnProcessor) weakestAlly(p *Participant) *Participant {
 	return weakest
 }
 
+func (tp *TurnProcessor) answersWithSkill(p *Participant) bool {
+	if !tp.statusManager.CanAct(p.ID) || !tp.statusManager.CanUseSkill(p.ID) {
+		return false
+	}
+	return slices.ContainsFunc(p.activeEffects, func(buff RoundBuff) bool { return buff.Effect == EffectStrikeBack })
+}
+
 func (tp *TurnProcessor) strikeBack(attacker *Participant, struck []*Participant) []*BattleAction {
 	actions := []*BattleAction{}
 	for _, defender := range struck {
-		if defender.Side == attacker.Side || !tp.statusManager.CanAct(defender.ID) || !tp.statusManager.CanUseSkill(defender.ID) {
+		if defender.Side == attacker.Side || !tp.answersWithSkill(defender) {
 			continue
 		}
 		for _, buff := range defender.activeEffects {
-			if buff.Effect == EffectStrikeBack && attacker.IsAlive && defender.IsAlive && tp.lucky(buff.Chance) {
+			if buff.Effect == EffectStrikeBack && attacker.IsAlive && defender.IsAlive && tp.lucky(buff.Chance+defender.timedView().Counter) {
 				actions = append(actions, tp.freeSkill(defender, attacker, buff.SkillID, true)...)
 			}
 		}

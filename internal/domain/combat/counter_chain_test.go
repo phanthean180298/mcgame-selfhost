@@ -38,15 +38,14 @@ func TestMagicBlowIsAnsweredByCounterAndByStrikeBack(t *testing.T) {
 	tp.skillGetter = oneSkill{&SkillInfo{Template: &skill.SkillTemplate{SkillType: skill.SkillTypeMagic, Multiplier: 0.1}}}
 	hero.MaxHP, hero.CurrentHP, hero.Hit = 1<<30, 1<<30, 100000
 	foe.MaxHP, foe.CurrentHP, foe.Hit, foe.Counter, foe.Combo = 1<<30, 1<<30, 100000, 100, 100
-	buff := always(EffectStrikeBack, 1)
-	buff.SkillID = 6365
-	foe.RoundBuffs = []RoundBuff{buff}
-	foe.applyRoundBuffs(1)
-
 	actions := tp.buildDamageActions(hero, foe, magic, ActionTypeSkill, 7, 0, false, false, true)
 	if got := blowsOf(actions, foe.ID, counterSkillID); got != 2 {
 		t.Errorf("counter blows after magic = %d, want 2", got)
 	}
+	buff := always(EffectStrikeBack, 1)
+	buff.SkillID = 6365
+	foe.RoundBuffs = []RoundBuff{buff}
+	foe.applyRoundBuffs(1)
 	if got := blowsOf(tp.strikeBack(hero, []*Participant{foe}), foe.ID, 6365); got != 2 {
 		t.Errorf("strike back casts = %d, want 2", got)
 	}

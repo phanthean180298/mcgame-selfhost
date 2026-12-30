@@ -31,6 +31,18 @@ func TestStrikeBackPrefersThePetsOwnForm(t *testing.T) {
 	}
 }
 
+func TestStrikeBackStaysWithTheGemForms(t *testing.T) {
+	gemPassive := passiveSkill(60746, "SKILL1000746", 3)
+	got := passiveBuffsOf([]*models.SkillTemplate{gemPassive, passiveSkill(60720, "SKILL1000720", 3)})
+	if len(got) != 1 || got[0].Effect != combat.EffectStrikeBack || got[0].SkillID != 60720 || got[0].Chance != 65 {
+		t.Fatalf("got %+v", got)
+	}
+	plain := passiveSkill(6363, "SKILL701788", 3)
+	if got := passiveBuffsOf([]*models.SkillTemplate{plain, passiveSkill(60721, "SKILL1000721", 3)}); got[0].SkillID != 60721 || got[0].Chance != 50 {
+		t.Fatalf("got %+v", got)
+	}
+}
+
 func TestGuardWorksInTheFirstRoundOnlyAndUnknownPassivesStayClosed(t *testing.T) {
 	buffs := passiveBuffsOf([]*models.SkillTemplate{
 		passiveSkill(6931, "SKILL702011", 3), passiveSkill(5949, "SKILL536674", 3),

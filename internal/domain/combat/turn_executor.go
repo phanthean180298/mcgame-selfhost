@@ -192,8 +192,11 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 	actions := make([]*BattleAction, 0)
 	needsMovement := skillRequiresApproach(sk) && !isAoE
 	for _, target := range targets {
-		damageActions := tp.buildDamageActions(actor, target, sk, ActionTypeSkill, cmd.SkillID, actor.CurrentMP, needsMovement, !isAoE && chains(sk), !isAoE)
+		damageActions := tp.buildDamageActions(actor, target, sk, ActionTypeSkill, cmd.SkillID, actor.CurrentMP, needsMovement, !isAoE && (chains(sk) || chainsLong(actor, sk)), !isAoE)
 		actions = append(actions, damageActions...)
+	}
+	if isAoE && chainsLong(actor, sk) {
+		actions = append(actions, tp.chainVolleys(actor, targets, sk, cmd.SkillID, actions)...)
 	}
 
 	actions = append(actions, tp.finishSkill(actor, info, actions)...)

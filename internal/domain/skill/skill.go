@@ -61,6 +61,7 @@ type SkillTemplate struct {
 	Element       int
 	Chain         ChainKind
 	ChainGrowth   float64
+	LongChain     bool
 }
 
 type CharacterSkill struct {

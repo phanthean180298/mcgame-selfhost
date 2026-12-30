@@ -104,9 +104,14 @@ Damage calculation in `internal/domain/combat/damage.go` uses all character comb
 
 - Plain attack of a character or a pet: 11 blows at most (player wiki, page Battle Stats), each a whole plain attack. The full strength is a reading, no source gives a number (it was 60%).
 - Hồng Liên Xung Trảm (6087 to 6096): first blow and growth come from the skill text (`chain_growth.go`; level 10: 0.8, then +0.4 each). 11 blows at most, 12 from 120 chain, 13 from 125 (Phan's memory). 11 blows are 30.8 times the attack, 13 are 41.6.
+- Three magic skills of pets chain blow after blow too, 11 at most, each at full strength (asked by Phan, 30 Dec 2026; `longChains` in `chain_growth.go`): Nhịp Đập Trái Tim (11 blows: news.yeyou.com, 2011-03-16), Quyến Luyến Không Rời (three targets, one roll for all) and Sáng Thế Chi Phá, with their gem forms. The official page of the rabbit says a chained Nhịp Đập is stronger but gives no number, so no growth is built in.
 - Other skills, blows struck back and plain attacks of monsters: one more blow at 60%, as before.
 
-**Counter-attack**: After all damage, chance = `min(defender.Counter / 100, 100%)` for defender to strike back at 50% multiplier, after physical and magic blows alike, but not after area skills. Since 2026-12-25 the counter blow, and the skill cast by Phản Kích Pháp Thuật (which also answers area skills), can chain once by the chain chance of the one who strikes back (`turn_counter.go`). Source: Phan remembers it from the published game; the client says nothing.
+**Counter-attack**: After all damage, chance = `min(defender.Counter / 100, 100%)` for defender to strike back at 50% multiplier, after physical and magic blows alike, but not after area skills. Since 2026-12-25 the counter blow, and the skill cast by Phản Kích Pháp Thuật (which also answers area skills), can chain by the chain chance of the one who strikes back: the plain counter once at 60% (`turn_counter.go`), Sáng Thế Chi Phá up to 11 blows. Source: Phan remembers it from the published game; the client says nothing.
+
+**Counter of Hắc Nhân Mã** (30 Dec 2026): a pet with Phản Kích Pháp Thuật answers with Sáng Thế Chi Phá instead of the plain counter, near and far blows and area skills alike. Chance = chance of the skill + own counter; the official page (mc.lezi.com/info.php?id=1746&tid=249) says both count, the sum is a choice. Its gem form 60746 (65%) was unknown to `pet_passives.go`, so a pet with that gem never struck back with the skill; fixed.
+
+**Counted in the fight logs of 29 and 30 Dec 2026** (`player.battle_logs`): after single blows the counters fit the stat (PeakChienBinh 8 of 47 at 21%, Lôi Lân Ảnh 13 of 29 at 53%), the chains too. No area blow (142 of them) was ever answered by a plain counter: that is why counters look rare. Whether area skills should be answered waits for Phan.
 
 Participant struct carries 10 additional combat stats from equipment: Counter, Combo, PraDef, PraMagDef, ReduceHurt1, ReduceHurt2, ResiCritical, ResiDefy, EnhPhyHurt, EnhMagicHurt.
 

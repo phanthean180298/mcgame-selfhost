@@ -199,7 +199,7 @@ func (tp *TurnProcessor) buildDamageActions(
 		actions = append(actions, tp.chainBlows(actor, target, sk, chainRuleOf(actor.timedView(), sk, actionType), actionType, skillID, actorNewMP)...)
 	}
 
-	if successfulHit && allowCounter && target.IsAlive && actor.IsAlive && CheckCounter(target.timedView()) {
+	if successfulHit && allowCounter && target.IsAlive && actor.IsAlive && !tp.answersWithSkill(target) && CheckCounter(target.timedView()) {
 		tp.logger.Debug("Counter triggered",
 			zap.String("target_id", target.ID))
 		counterActions := tp.buildCounterActions(target, actor)

@@ -19,3 +19,14 @@ func TestGrowthOfAChainComesFromTheText(t *testing.T) {
 		t.Fatalf("growth of a plain text = %v, want 0", got)
 	}
 }
+
+func TestOnlyTheThreePetSkillsChainLong(t *testing.T) {
+	for code, want := range map[string]bool{
+		"SKILL536601": true, "SKILL1000711": true, "SKILL483601": true, "SKILL701790": true, "SKILL1000722": true,
+		"SKILL701788": false, "SKILL1000746": false,
+	} {
+		if longChains[code] != want {
+			t.Errorf("%s: %v, want %v", code, longChains[code], want)
+		}
+	}
+}

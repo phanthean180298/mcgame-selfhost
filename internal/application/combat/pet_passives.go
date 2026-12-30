@@ -4,6 +4,8 @@
 // original data, keyed by code name with one value per skill level. A skill that is
 // missing here has a number the data does not give; docs/memory/pet-system.md lists
 // those. The striking back skill is the pet's own form of it when it has learned one.
+// The gems of a pet swap Phản Kích Pháp Thuật and Sáng Thế Chi Phá for gem forms with their own code names; both stay a
+// strike back. The gem form of the passive has the buff rate 65 in the original data.
 // Đột Kích Bí Mật strikes with skill 7035, which stands right behind it, hits three and has no text of its own.
 package combat
 
@@ -39,6 +41,7 @@ var (
 	single     = [petPassiveLevels]float64{1, 1, 1}
 
 	strikeBackCodes = [skillFormCount]string{"SKILL701790", "SKILL701791", "SKILL701792"}
+	strikeBackGems  = [skillFormCount]string{"SKILL1000720", "SKILL1000721", "SKILL1000722"}
 	chaseCodes      = [skillFormCount]string{"SKILL701897", "SKILL701898", "SKILL701899"}
 	thunderCodes    = [skillFormCount]string{"SKILL702054", "SKILL702055", "SKILL702056"}
 	beastCodes      = [skillFormCount]string{"SKILL702045", "SKILL702046", "SKILL702047"}
@@ -64,6 +67,7 @@ var petPassives = map[string]petPassive{
 	"SKILL545601":      {combat.EffectShieldMagic, soulShield, [3]float64{30, 40, 55}},
 	"SKILL546001":      {combat.EffectShieldMagic, soulShield, [3]float64{35, 45, 60}},
 	"SKILL701788":      {combat.EffectStrikeBack, single, [3]float64{40, 44, 50}},
+	"SKILL1000746":     {combat.EffectStrikeBack, [3]float64{0, 0, 1}, [3]float64{0, 0, 65}},
 	"SKILL701900":      {combat.EffectChaseOnKill, [3]float64{1, 2, 3}, certain},
 	hiddenStrikeCode:   {combat.EffectChaseOnKill, [3]float64{3, 3, 3}, [3]float64{40, 60, 80}},
 	thirstForBloodCode: {combat.EffectLifeSteal, [3]float64{0, 0, 30}, certain},
@@ -102,7 +106,7 @@ func passiveBuffsOf(known []*models.SkillTemplate) []combat.RoundBuff {
 			buff.Cycle = wholeBattle
 		case combat.EffectStrikeBack:
 			buff.SkillID = strikeBackFirstID + level - 1
-			if own, _ := formOf(known, strikeBackCodes); own != nil {
+			if own := strongerForm(known, strikeBackCodes, strikeBackGems); own != nil {
 				buff.SkillID = own.GetID()
 			}
 		case combat.EffectStateAfterSkill:
@@ -144,6 +148,15 @@ func passiveBuffsOf(known []*models.SkillTemplate) []combat.RoundBuff {
 
 func chaseSkillID(form, skillLevel, passiveLevel int) int {
 	return chaseFirstID + (form*petPassiveLevels+skillLevel-1)*petPassiveLevels + passiveLevel - 1
+}
+
+func strongerForm(known []*models.SkillTemplate, codes, gems [skillFormCount]string) *models.SkillTemplate {
+	own, form := formOf(known, codes)
+	gem, gemForm := formOf(known, gems)
+	if gem != nil && (own == nil || gemForm >= form) {
+		return gem
+	}
+	return own
 }
 
 func formOf(known []*models.SkillTemplate, codes [skillFormCount]string) (*models.SkillTemplate, int) {
