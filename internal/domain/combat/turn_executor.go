@@ -159,25 +159,10 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 		targets = []*Participant{partner}
 	}
 	if tp.aimsAtBound(cmd.TargetID, targets, info) {
-		targets = nil
+		return tp.castInVain(actor, tp.chosenAmong(targets, cmd.TargetID), sk, cmd.SkillID)
 	}
 	if len(targets) == 0 {
-		actions := []*BattleAction{
-			{
-				Round:         tp.battle.CurrentRound,
-				ActorID:       actor.ID,
-				ActorPosition: actor.Position,
-				ActionType:    ActionTypeSkill,
-				SkillID:       cmd.SkillID,
-				SkillType:     skillTypeOfTemplate(sk),
-				SkillName:     sk.Name,
-				IsMiss:        true,
-			},
-		}
-		if shouldTurnBackAfterStationarySkill(sk, false) {
-			actions = append(actions, buildTurnBackAction(tp.battle.CurrentRound, actor))
-		}
-		return actions
+		return tp.castInVain(actor, nil, sk, cmd.SkillID)
 	}
 
 	if info.Buff != nil && info.Buff.Guard {
@@ -196,6 +181,9 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 	for _, target := range targets {
 		damageActions := tp.buildDamageActions(actor, target, sk, ActionTypeSkill, cmd.SkillID, actor.CurrentMP, needsMovement, !isAoE && (chains(sk) || chainsLong(actor, sk)), !isAoE)
 		actions = append(actions, damageActions...)
+	}
+	if isAoE {
+		markNear(actions, sk)
 	}
 	if isAoE && chainsLong(actor, sk) {
 		actions = append(actions, tp.chainVolleys(actor, targets, sk, cmd.SkillID, actions)...)

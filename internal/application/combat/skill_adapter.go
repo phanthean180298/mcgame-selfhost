@@ -86,7 +86,7 @@ func buildSkillInfoFromGamedata(tpl *gamedatamodels.SkillTemplate, buff *gamedat
 		MPCost:        int(tpl.UseMP),
 		SPCost:        int(tpl.UseSP),
 		Cooldown:      0,
-		Range:         mapSkillRange(int(tpl.Type)),
+		Range:         skillRangeOf(tpl),
 		RequiredLevel: int(tpl.ReqLevel),
 		Description:   tpl.Description,
 		Element:       int(tpl.Element),
@@ -313,6 +313,15 @@ func resolveSkillEffectID(gamedataType int) int {
 	default:
 		return 0
 	}
+}
+
+var closeGemForms = map[string]bool{"SKILL1000723": true, "SKILL1000724": true}
+
+func skillRangeOf(tpl *gamedatamodels.SkillTemplate) int {
+	if closeGemForms[tpl.CodeName] {
+		return mapSkillRange(gamedataTypeClose)
+	}
+	return mapSkillRange(int(tpl.Type))
 }
 
 func mapSkillRange(gamedataType int) int {

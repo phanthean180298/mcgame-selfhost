@@ -1,7 +1,7 @@
 /** The stage of a fight: two sides on 20 places over the darkened map, and the rounds played one after the other. */
 import { pause } from "../clock.ts";
 import { Container, Graphics, Text, type Ticker } from "pixi.js";
-import { dict, isOurs, missed, spreads, type Deed, type Fighter, type Opening, type Script, type Standing } from "../game/battle.ts";
+import { dict, isOurs, missed, spreads, walksUp, type Deed, type Fighter, type Opening, type Script, type Standing } from "../game/battle.ts";
 import { effectOf, medicineEffect, type Effect, type SkillKinds } from "../game/effects.ts";
 import { FighterView, PACE, playedOn, type Lasting } from "./fighter.ts";
 import { facing } from "./ground.ts";
@@ -283,9 +283,9 @@ export class Arena extends Container {
     /** Bolts of the last blow are still on their way. */
     if (!this.chaining && !spread) await Promise.race([Promise.all(ends), pause(LONGEST_WAIT)]);
   }
-  /** A blow round oneself is struck in the middle of the others. The server tells no way there when it hits several, so it is walked here, and back after the blows. */
+  /** A skill of the close kind on several is struck beside the first of them. The server tells no way there when it hits several, so it is walked here, and back after the blows. */
   private async lunge(deeds: readonly Deed[], later: readonly (readonly Deed[])[]): Promise<void> {
-    const blow = deeds.find((deed) => deed.act === Act.attack && spreads(deed, later) && effectOf(this.kinds, String(deed.source.skill))?.around);
+    const blow = deeds.find((deed) => walksUp(deed, later, effectOf(this.kinds, String(deed.source.skill))?.around));
     const [from, to] = blow ? [this.fighters.get(blow.from), this.fighters.get(blow.to)] : [];
     if (!from || !to || from === to) return;
     await this.approach(from, to, FAST);

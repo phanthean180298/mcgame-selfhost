@@ -61,6 +61,9 @@ const Blow = { strike: 3, magic: 7, dodge: 10140 } as const;
 /** A cast that hits several: the blows follow in one of the next two steps, each told by the one who suffers it. */
 export const spreads = (deed: Deed, later: readonly (readonly Deed[])[]): boolean =>
   Boolean(deed.source.skill) && Object.keys(deed.target).length === 0 && later.slice(0, 2).some((round) => round.some((one) => one.to === deed.from && one.from !== deed.from && (one.source.hHp !== undefined || one.act === Blow.dodge)));
+/** The blow on several that is struck beside the first of them. The server marks skills of the close kind, and sends no way there. `around`: the picture is a sweep about oneself. */
+export const walksUp = (deed: Deed, later: readonly (readonly Deed[])[], around = false): boolean =>
+  deed.from !== deed.to && (Boolean(deed.source.near) || (around && deed.act === Blow.strike && spreads(deed, later)));
 /** The server tells a miss only by leaving everything out. A cast without a skill is a throw for a pet, or medicine. */
 export function missed({ from, to, act, source, target }: Deed, round: readonly Deed[], guest: boolean, casts: boolean): boolean {
   if (from < 0 || to < 0 || isOurs(from, guest) === isOurs(to, guest)) return false;

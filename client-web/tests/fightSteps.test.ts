@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lowerLevel, missed, spreads, type Deed, type Skill } from "../src/game/battle.ts";
+import { lowerLevel, missed, spreads, walksUp, type Deed, type Skill } from "../src/game/battle.ts";
 import { medicineEffect } from "../src/game/effects.ts";
 
 const deed = (more: Partial<Deed>): Deed => ({ from: 10, to: 0, act: 3, delay: 0, source: {}, target: {}, arrivals: [], words: "", ...more });
@@ -32,6 +32,17 @@ describe("a skill on several", () => {
   it("is none when nobody is hit by it", () => {
     expect(spreads(cast, [])).toBe(false);
     expect(spreads(cast, [[deed({ from: 0, to: 11, act: 5, source: { hHp: 1 } })]])).toBe(false);
+  });
+});
+describe("a skill of the close kind on several", () => {
+  const cast = deed({ source: { skill: "Xung Kích", near: true } });
+  it("is struck beside the first of them", () => {
+    expect(walksUp(cast, [[HIT]])).toBe(true);
+    expect(walksUp(deed({ source: { skill: "Hoành Tảo Thiên Quân" } }), [[HIT]], true)).toBe(true);
+  });
+  it("is not walked by a skill from afar, or by a blow whose way the server tells", () => {
+    expect(walksUp(deed({ act: 7, source: { skill: "Hỏa Cầu" } }), [[HIT]])).toBe(false);
+    expect(walksUp(deed({ target: { hHp: 5 } }), [])).toBe(false);
   });
 });
 it("medicine shows what it does", () => {
