@@ -7,39 +7,44 @@ package tula
 import (
 	"mcgame-server/internal/application/teamevent"
 	"mcgame-server/internal/domain/activity"
+	"mcgame-server/internal/domain/rewardbook"
 )
 
 const (
-	winBag   = 4751
-	lossBag  = 4752
-	lastRank = 10
-	restBag  = 4757
+	winRow = iota
+	lossRow
 )
 
-var topBags = []int{4754, 4755, 4756}
+var (
+	sideFields = []rewardbook.Field{rewardbook.Item()}
+	sides      = rewardbook.New(rewardbook.Table{
+		Key: "tula_side", Group: rewardbook.GroupEvent, Title: "Tu La: túi thắng và thua",
+		Labels: []string{"Bên thắng", "Bên thua"}, Fields: sideFields, Rows: rewardbook.Rows(sideFields, []float64{4751}, []float64{4752}),
+	})
+	places = rewardbook.New(rewardbook.Table{
+		Key: "tula_place", Group: rewardbook.GroupEvent, Title: "Tu La: túi theo hạng", Fields: rewardbook.PlaceFields(),
+		Rows: rewardbook.Rows(rewardbook.PlaceFields(), []float64{1, 1, 4754}, []float64{2, 2, 4755}, []float64{3, 3, 4756}, []float64{4, 10, 4757}),
+	})
+)
 
 type Awards struct {
 	Win, Loss, Rank *teamevent.Awards
 }
 
 func rankBags(result teamevent.Result) []int {
-	switch {
-	case result.Score <= 0 || result.Rank < 1 || result.Rank > lastRank:
+	if result.Score <= 0 {
 		return nil
-	case result.Rank <= len(topBags):
-		return topBags[result.Rank-1 : result.Rank]
-	default:
-		return []int{restBag}
 	}
+	return rewardbook.Places(places.Rows(), result.Rank)
 }
 
 func NewAwards(states activity.States) *Awards {
-	always := func(bag int) func(teamevent.Result) []int {
-		return func(teamevent.Result) []int { return []int{bag} }
+	always := func(side int) func(teamevent.Result) []int {
+		return func(teamevent.Result) []int { return []int{sides.Row(side).Int("item")} }
 	}
 	return &Awards{
-		Win:  teamevent.NewAwards(states, "tula_win", always(winBag)),
-		Loss: teamevent.NewAwards(states, "tula_loss", always(lossBag)),
+		Win:  teamevent.NewAwards(states, "tula_win", always(winRow)),
+		Loss: teamevent.NewAwards(states, "tula_loss", always(lossRow)),
 		Rank: teamevent.NewAwards(states, "tula_rank", rankBags),
 	}
 }

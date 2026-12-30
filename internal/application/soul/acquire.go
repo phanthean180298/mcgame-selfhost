@@ -10,14 +10,12 @@
 // The drop pool is an estimate, neither the database nor the client holds it: crystal N
 // (1..5) draws evenly from the level 1, type -1 gems of color N-1, and the premium draw
 // (index 6) from the top color. Rows of type 1 are only for the chip exchange. The table
-// is preyCrystalPool.
+// is preyOdds in prey_odds.go.
 package soul
 
 import (
 	"context"
 	"fmt"
-	"math/rand"
-	"sort"
 
 	"go.uber.org/zap"
 )
@@ -33,15 +31,6 @@ var soulPetBagAddCost = map[int]int64{
 	5: 40000, 6: 45000, 7: 50000, 8: 55000,
 }
 
-var preyCrystalPool = map[int]int{
-	1: 0,
-	2: 1,
-	3: 2,
-	4: 3,
-	5: 4,
-	6: 4,
-}
-
 func crystalCost(index int) (int64, bool) {
 	if index < 1 || index > len(soulCrystalCost) {
 		return 0, false
@@ -54,39 +43,6 @@ func crystalPersistSid(index int) int {
 		return index
 	}
 	return 0
-}
-
-func (s *Service) preyPoolFor(index int) []int {
-	color, ok := preyCrystalPool[index]
-	if !ok || s.gameData == nil {
-		return nil
-	}
-	ids := make([]int, 0, 64)
-	for _, tpl := range s.gameData.SoulAllPetSouls() {
-		if tpl == nil {
-			continue
-		}
-		if int(tpl.Type) != -1 {
-			continue
-		}
-		if int(tpl.Color) != color || int(tpl.Level) != 1 {
-			continue
-		}
-		ids = append(ids, int(tpl.ID))
-	}
-	sort.Ints(ids)
-	return ids
-}
-
-func (s *Service) rollPreySoul(index int, rng *rand.Rand) int {
-	ids := s.preyPoolFor(index)
-	if len(ids) == 0 {
-		return 0
-	}
-	if rng == nil {
-		return ids[rand.Intn(len(ids))]
-	}
-	return ids[rng.Intn(len(ids))]
 }
 
 func (s *Service) firstFreeTempSlot(state *CharSoulState) int {

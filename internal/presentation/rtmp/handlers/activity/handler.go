@@ -63,14 +63,6 @@ type PlayerRewardState struct {
 	IsClaimedDate string
 }
 
-var onlineRewardSteps = []OnlineRewardConfig{
-	{Duration: 60, ItemID: 1001, Quantity: 5, IsBound: true},
-	{Duration: 300, ItemID: 1002, Quantity: 5, IsBound: true},
-	{Duration: 900, ItemID: 2001, Quantity: 1, IsBound: true},
-	{Duration: 1800, ItemID: 2002, Quantity: 1, IsBound: true},
-	{Duration: 3600, ItemID: 2003, Quantity: 1, IsBound: true},
-}
-
 type Handler struct {
 	extraExpUntil    func() (time.Time, bool)
 	tally            rtmp.Counter

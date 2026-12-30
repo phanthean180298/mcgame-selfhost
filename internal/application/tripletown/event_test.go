@@ -138,7 +138,7 @@ func TestAwardOnce(t *testing.T) {
 	if _, err := awards.Take(ctx, 1, "d"); err != teamevent.ErrNoAward {
 		t.Fatalf("second take: %v", err)
 	}
-	if got := Bags(teamevent.Result{Rank: 6, Score: 20}); len(got) != 1 || got[0] != joinBag {
+	if got := Bags(teamevent.Result{Rank: 6, Score: 20}); len(got) != 1 || got[0] != 5113 {
 		t.Fatal(got)
 	}
 	if len(Bags(teamevent.Result{Rank: 6, Score: 19})) != 0 || len(Bags(teamevent.Result{Rank: 1})) != 0 {

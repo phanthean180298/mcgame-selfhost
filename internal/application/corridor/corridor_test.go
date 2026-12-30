@@ -49,7 +49,7 @@ func TestFloorsPayOnce(t *testing.T) {
 		wants("same floor again", service.Beaten(ctx, 1, floor), ErrFloor)
 		bag, err := service.TakeOwed(ctx, 1)
 		wants("first bag", err, nil)
-		if bag != FloorOf(floor).FirstBag {
+		if bag != bagsOf(floor).Int("first") {
 			t.Fatalf("floor %d paid %d", floor, bag)
 		}
 		_, err = service.TakeOwed(ctx, 1)

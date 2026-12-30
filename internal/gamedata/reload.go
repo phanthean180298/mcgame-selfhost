@@ -22,6 +22,7 @@ var liveTables = map[string]string{
 	"data_tbl_equipt_template": models.TableEquiptTemplate,
 	"data_tbl_shop_slot":       models.TableShopSlot,
 	"data_tbl_creature_loot":   models.TableCreatureLoot,
+	"data_tbl_plan":            models.TablePlan,
 }
 
 func LiveTables() []string { return slices.Sorted(maps.Keys(liveTables)) }
@@ -72,6 +73,8 @@ func (c *Cache) swapTable(table string, records []json.RawMessage) error {
 		c.shopRevision++
 	case models.TableCreatureLoot:
 		c.creatureLoot, c.creatureLootByCid = fresh.creatureLoot, fresh.creatureLootByCid
+	case models.TablePlan:
+		c.plans = fresh.plans
 	default:
 		return fmt.Errorf("unknown table %s", table)
 	}

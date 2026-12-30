@@ -24,8 +24,6 @@ import (
 const (
 	nineBossDaily     = 1
 	nineBossPaid      = 1
-	nineBossPiece     = 2843
-	nineBossFirstItem = 2906
 	nineBossLevelStep = 2
 )
 
@@ -137,7 +135,7 @@ func (h *Handler) nineBossBeaten(connection *rtmp.Connection, characterID int64,
 		return
 	}
 	if first {
-		h.giveGameItem(&rtmp.RPCContext{Context: background, Connection: connection}, characterID, nineBossFirstItem, 1)
+		h.giveGameItem(&rtmp.RPCContext{Context: background, Connection: connection}, characterID, nineFirst.Row(0).Int("item"), nineFirst.Row(0).Int("count"))
 	}
 }
 
@@ -161,6 +159,8 @@ func (h *Handler) takeNineBoss(ctx *rtmp.RPCContext, character *domainchar.Chara
 		return h.refuseNineBoss(ctx, character.ID, err)
 	}
 	h.recordDiary(ctx.Context, character.ID, appactivity.DiaryNineBoss)
-	h.giveGameItem(ctx, character.ID, nineBossPiece, floor)
+	if prize := nineDaily.Row(floor - 1); prize.Int("item") > 0 {
+		h.giveGameItem(ctx, character.ID, prize.Int("item"), prize.Int("count"))
+	}
 	return nineBossPayload(state), nil
 }

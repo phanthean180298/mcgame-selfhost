@@ -4,6 +4,8 @@
 // column for them, so the texts are written out here. The reward columns of data_tbl_achievement, when filled in, go first.
 package achievement
 
+import "mcgame-server/internal/domain/rewardbook"
+
 type Reward struct {
 	Item  int
 	Medal int
@@ -25,24 +27,39 @@ const (
 	blueBanner   = 1332
 )
 
-func items(id, count int) []Reward { return []Reward{{Item: id, Count: count}} }
-func medal(id int) []Reward        { return []Reward{{Medal: id, Count: 1}} }
-func title(id int) []Reward        { return []Reward{{Title: id, Count: 1}} }
-
-var rewards = map[int][]Reward{
-	1008: items(starSpirit, 2), 4004: items(starSpirit, 2), 6103: items(starSpirit, 2), 6170: items(starSpirit, 3), 6172: items(starSpirit, 2),
-	6187: items(starSpirit, 1), 6190: items(starSpirit, 1), 6191: items(starSpirit, 3), 6192: items(spiritFruit, 5),
-	1015: medal(449), 1032: medal(328), 1035: medal(361), 2012: medal(111), 2015: medal(23), 2019: medal(1), 2032: medal(155),
-	6026: medal(394), 6096: medal(383), 6102: medal(416), 6150: medal(317), 6153: medal(133),
-	1021: title(277), 2013: title(257), 2017: title(256), 2044: title(514), 4013: title(275), 5050: title(279), 6030: title(276),
-	6078: title(278), 6092: title(273), 6203: title(336), 6204: title(337), 6205: title(338), 6206: title(339), 6207: title(340), 6226: title(344),
-	6208: items(guildMedal, 1), 6209: items(meritMedal, 3), 6210: append(items(guildMedal, 1), items(crystalKey, 1)...),
-	6211: items(meritMedal, 1), 6212: append(items(guildMedal, 2), items(crystalKey, 1)...),
-	6245: items(punkBag, 1), 6428: items(bearBag, 1),
-	6432: items(orangeBanner, 1), 6433: items(purpleBanner, 1), 6434: items(blueBanner, 1),
-	6435: items(petElixir, 1), 6436: items(petElixir, 1), 6437: items(petElixir, 1),
+var rewardFields = []rewardbook.Field{
+	rewardbook.Number("achievement", "Mã thành tựu", 1, 1_000_000),
+	rewardbook.OrNone(rewardbook.Item()), rewardbook.Medal(), rewardbook.Title(), rewardbook.Count(),
 }
 
+var rewards = rewardbook.New(rewardbook.Table{
+	Key: "achievement", Group: rewardbook.GroupGoal, Title: "Thành tựu", Shown: true,
+	Note:   "Mỗi dòng một món: vật phẩm, ấn chương hoặc danh hiệu, hai ô kia để 0. Lời thành tựu trong game vẫn ghi quà cũ.",
+	Fields: rewardFields,
+	Rows: rewardbook.Rows(rewardFields,
+		[]float64{1008, starSpirit, 0, 0, 2}, []float64{4004, starSpirit, 0, 0, 2}, []float64{6103, starSpirit, 0, 0, 2},
+		[]float64{6170, starSpirit, 0, 0, 3}, []float64{6172, starSpirit, 0, 0, 2}, []float64{6187, starSpirit, 0, 0, 1},
+		[]float64{6190, starSpirit, 0, 0, 1}, []float64{6191, starSpirit, 0, 0, 3}, []float64{6192, spiritFruit, 0, 0, 5},
+		[]float64{1015, 0, 449, 0, 1}, []float64{1032, 0, 328, 0, 1}, []float64{1035, 0, 361, 0, 1}, []float64{2012, 0, 111, 0, 1},
+		[]float64{2015, 0, 23, 0, 1}, []float64{2019, 0, 1, 0, 1}, []float64{2032, 0, 155, 0, 1}, []float64{6026, 0, 394, 0, 1},
+		[]float64{6096, 0, 383, 0, 1}, []float64{6102, 0, 416, 0, 1}, []float64{6150, 0, 317, 0, 1}, []float64{6153, 0, 133, 0, 1},
+		[]float64{1021, 0, 0, 277, 1}, []float64{2013, 0, 0, 257, 1}, []float64{2017, 0, 0, 256, 1}, []float64{2044, 0, 0, 514, 1},
+		[]float64{4013, 0, 0, 275, 1}, []float64{5050, 0, 0, 279, 1}, []float64{6030, 0, 0, 276, 1}, []float64{6078, 0, 0, 278, 1},
+		[]float64{6092, 0, 0, 273, 1}, []float64{6203, 0, 0, 336, 1}, []float64{6204, 0, 0, 337, 1}, []float64{6205, 0, 0, 338, 1},
+		[]float64{6206, 0, 0, 339, 1}, []float64{6207, 0, 0, 340, 1}, []float64{6226, 0, 0, 344, 1},
+		[]float64{6208, guildMedal, 0, 0, 1}, []float64{6209, meritMedal, 0, 0, 3},
+		[]float64{6210, guildMedal, 0, 0, 1}, []float64{6210, crystalKey, 0, 0, 1}, []float64{6211, meritMedal, 0, 0, 1},
+		[]float64{6212, guildMedal, 0, 0, 2}, []float64{6212, crystalKey, 0, 0, 1},
+		[]float64{6245, punkBag, 0, 0, 1}, []float64{6428, bearBag, 0, 0, 1}, []float64{6432, orangeBanner, 0, 0, 1},
+		[]float64{6433, purpleBanner, 0, 0, 1}, []float64{6434, blueBanner, 0, 0, 1},
+		[]float64{6435, petElixir, 0, 0, 1}, []float64{6436, petElixir, 0, 0, 1}, []float64{6437, petElixir, 0, 0, 1},
+	),
+})
+
 func RewardsOf(achievementID int) []Reward {
-	return rewards[achievementID]
+	var found []Reward
+	for _, row := range rewards.Where("achievement", achievementID) {
+		found = append(found, Reward{Item: row.Int("item"), Medal: row.Int("medal"), Title: row.Int("title"), Count: row.Int("count")})
+	}
+	return found
 }

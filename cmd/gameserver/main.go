@@ -431,7 +431,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	if err := bossLootService.Load(ctx); err != nil {
 		log.Warn("Failed to load boss loot config", zap.Error(err))
 	}
-	followDataTables(configStore, gameDataManager, bossLootService)
+	followDataTables(configStore, gameDataManager, bossLootService, openRewardTables(ctx, postgres.NewRewardTableRepository(gameDb), log))
 	combatService.SetBossLootService(bossLootService)
 	bossDailyService.SetBossLootResolver(bossLootService)
 

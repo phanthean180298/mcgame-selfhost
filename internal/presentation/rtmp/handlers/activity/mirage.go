@@ -252,7 +252,7 @@ func (h *Handler) fightMirage(ctx *rtmp.RPCContext, character *domainchar.Charac
 }
 
 func (h *Handler) payMirageFight(ctx *rtmp.RPCContext, characterID int64, kind int) {
-	reward := mirage.Rewards[kind]
+	reward := mirage.RewardOf(kind)
 	rate := reward.Exp
 	if h.mirage.Doubled(characterID) {
 		rate *= 2

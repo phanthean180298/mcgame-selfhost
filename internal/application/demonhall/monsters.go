@@ -4,6 +4,12 @@
 // so they are left out. How many monsters stand in the hall and how many followers one brings is set here.
 package demonhall
 
+import (
+	"slices"
+
+	"mcgame-server/internal/domain/rewardbook"
+)
+
 const (
 	Elite     = 1771
 	Guard     = 1772
@@ -34,18 +40,30 @@ var squads = map[int]Squad{
 
 type Reward struct {
 	Exp, Money float64
-	badgeBelow int
+	badgeRate  int
 }
 
-var rewards = map[int]Reward{
-	Elite:     {Exp: 1.2, Money: 0.4},
-	Guard:     {Exp: 1.2, Money: 0.4},
-	Warrior:   {Exp: 1.2, Money: 0.4},
-	Commander: {Exp: 4, Money: 1.5, badgeBelow: 35},
-	King:      {Exp: 12, Money: 4, badgeBelow: 100},
-}
+var (
+	rewardKinds  = []int{Elite, Guard, Warrior, Commander, King}
+	rewardFields = []rewardbook.Field{
+		rewardbook.Decimal("exp", "Kinh nghiệm (lần kinh nghiệm cấp)", 0, 100), rewardbook.Decimal("money", "Tiền (lần kinh nghiệm cấp)", 0, 100),
+		rewardbook.Number("badge", "Khả năng ra ấn chương (%), từ cấp 145", 0, 100),
+	}
+	rewards = rewardbook.New(rewardbook.Table{
+		Key: "demon_hall", Group: rewardbook.GroupEvent, Title: "Chu Ma Điện: thắng quái",
+		Labels: []string{"Tinh Anh Ma Điện", "Vệ Sĩ Ma Điện", "Dũng Sĩ Ma Điện", "Thống Lĩnh Ma Điện", "Chu Ma Vương"}, Fields: rewardFields,
+		Rows: rewardbook.Rows(rewardFields, []float64{1.2, 0.4, 0}, []float64{1.2, 0.4, 0}, []float64{1.2, 0.4, 0}, []float64{4, 1.5, 34}, []float64{12, 4, 99}),
+	})
+)
 
-func RewardOf(npc int) Reward { return rewards[npc] }
+func RewardOf(npc int) Reward {
+	at := slices.Index(rewardKinds, npc)
+	if at < 0 {
+		return Reward{}
+	}
+	row := rewards.Row(at)
+	return Reward{Exp: row["exp"], Money: row["money"], badgeRate: row.Int("badge")}
+}
 
 func SquadOf(npc int) (lead, others []int) {
 	squad := squads[npc]
@@ -59,7 +77,7 @@ func SquadOf(npc int) (lead, others []int) {
 }
 
 func (r Reward) Badge(level int, random func(int) int) int {
-	if level < badgeLevel || random(badgeRollSize)+1 >= r.badgeBelow {
+	if level < badgeLevel || random(badgeRollSize) >= r.badgeRate {
 		return 0
 	}
 	return badge

@@ -5,6 +5,8 @@ package worldboss
 import (
 	"context"
 	"time"
+
+	"mcgame-server/internal/domain/rewardbook"
 )
 
 type Result struct {
@@ -18,19 +20,23 @@ type Stage interface {
 	Closed(killed bool, results []Result)
 }
 
-func PrizeOf(rank int) float64 {
-	switch {
-	case rank < 1:
-		return 0
-	case rank == 1:
-		return 10
-	case rank <= 3:
-		return 8
-	case rank <= 10:
-		return 6
-	default:
-		return 4
+var (
+	prizeFields = []rewardbook.Field{
+		rewardbook.Number("from", "Từ hạng", 1, 1_000_000), rewardbook.Number("to", "Đến hạng", 1, 1_000_000), rewardbook.Decimal("rate", "Lần kinh nghiệm cấp", 0, 100),
 	}
+	prizes = rewardbook.New(rewardbook.Table{
+		Key: "world_boss", Group: rewardbook.GroupFloor, Title: "Boss Thế Giới: kinh nghiệm và tiền theo hạng", Fields: prizeFields,
+		Rows: rewardbook.Rows(prizeFields, []float64{1, 1, 10}, []float64{2, 3, 8}, []float64{4, 10, 6}, []float64{11, 1_000_000, 4}),
+	})
+)
+
+func PrizeOf(rank int) float64 {
+	for _, row := range prizes.Rows() {
+		if rank >= row.Int("from") && rank <= row.Int("to") {
+			return row["rate"]
+		}
+	}
+	return 0
 }
 
 func (e *Event) Run(ctx context.Context, stage Stage) {

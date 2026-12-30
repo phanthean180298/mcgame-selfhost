@@ -11,6 +11,7 @@ import (
 	"time"
 
 	domainchar "mcgame-server/internal/domain/character"
+	"mcgame-server/internal/domain/rewardbook"
 	"mcgame-server/internal/gamedata"
 	"mcgame-server/internal/gamedata/models"
 
@@ -78,7 +79,7 @@ func TestFreeCollect_SpendsDewThenFiveDailyOnes(t *testing.T) {
 		if err != nil {
 			t.Fatalf("FreeCollect %d: %v", i, err)
 		}
-		if gained := repo.chars[1].RealSoulStone - before; (gained == missStones) == (len(rewards) == 1) {
+		if gained := repo.chars[1].RealSoulStone - before; (gained == 60) == (len(rewards) == 1) {
 			t.Fatalf("FreeCollect %d gave %d stones and %d fragments, want one of them", i, gained, len(rewards))
 		}
 	}
@@ -153,7 +154,7 @@ func TestGoldCollect_GivesAFragmentOrCrystals(t *testing.T) {
 	if fragments == 0 || fragments == 100 {
 		t.Fatalf("fragments = %d of 100, want some and not all", fragments)
 	}
-	if want := (100 - fragments) * missCrystals; repo.chars[1].RealSoulCrystal != want {
+	if want := (100 - fragments) * 60; repo.chars[1].RealSoulCrystal != want {
 		t.Fatalf("crystals = %d, want %d", repo.chars[1].RealSoulCrystal, want)
 	}
 }
@@ -172,7 +173,7 @@ func TestGoldCollectSix_AlwaysHoldsAFragment(t *testing.T) {
 		for _, r := range rewards {
 			fragments += r.Num
 		}
-		misses := (repo.chars[1].RealSoulCrystal - before) / missCrystals
+		misses := (repo.chars[1].RealSoulCrystal - before) / 60
 		if fragments < 1 || fragments+misses != goldCollectSixQty {
 			t.Fatalf("round %d: %d fragments and %d misses, want six with a fragment", i, fragments, misses)
 		}
@@ -244,14 +245,15 @@ func TestSwap_ThreeDifferentFragmentsGiveOne(t *testing.T) {
 
 func TestDrawChip_RespectsWeightMap(t *testing.T) {
 	svc, _ := newCollectService(t, &domainchar.Character{ID: 1})
-	orig := map[int]int{}
-	for k, v := range chipDrawWeights {
-		orig[k] = v
+	t.Cleanup(func() { _ = chipOdds.Set(nil) })
+	rows := make([]rewardbook.Row, len(chipOdds.Rows()))
+	for at := range rows {
+		rows[at] = rewardbook.Row{"weight": 0}
 	}
-	t.Cleanup(func() {
-		chipDrawWeights = orig
-	})
-	chipDrawWeights = map[int]int{4: 1}
+	rows[3]["weight"] = 1
+	if err := chipOdds.Set(rows); err != nil {
+		t.Fatal(err)
+	}
 
 	for i := 0; i < 200; i++ {
 		id, ok := svc.drawChip()
@@ -266,14 +268,20 @@ func TestDrawChip_RespectsWeightMap(t *testing.T) {
 
 func TestDrawChip_SkipsUnloadedAndWeightedDistribution(t *testing.T) {
 	svc, _ := newCollectService(t, &domainchar.Character{ID: 1})
-	orig := map[int]int{}
-	for k, v := range chipDrawWeights {
-		orig[k] = v
+	t.Cleanup(func() { _ = chipOdds.Set(nil) })
+	loaded := []json.RawMessage{json.RawMessage(`{"id":1,"cost_crystal":200,"show_id":1}`), json.RawMessage(`{"id":2,"cost_crystal":400,"show_id":2}`)}
+	svc.gameData = gamedata.NewManager(nil, zap.NewNop())
+	if err := svc.gameData.GetCache().LoadTable(models.TablePrsChip, loaded); err != nil {
+		t.Fatal(err)
 	}
-	t.Cleanup(func() {
-		chipDrawWeights = orig
-	})
-	chipDrawWeights = map[int]int{1: 1, 2: 3, 99: 100}
+	rows := make([]rewardbook.Row, len(chipOdds.Rows()))
+	for at := range rows {
+		rows[at] = rewardbook.Row{"weight": 0}
+	}
+	rows[0]["weight"], rows[1]["weight"], rows[2]["weight"] = 1, 3, 100
+	if err := chipOdds.Set(rows); err != nil {
+		t.Fatal(err)
+	}
 
 	counts := map[int]int{}
 	const n = 20000
@@ -282,8 +290,8 @@ func TestDrawChip_SkipsUnloadedAndWeightedDistribution(t *testing.T) {
 		if !ok {
 			t.Fatalf("drawChip not ok")
 		}
-		if id == 99 {
-			t.Fatalf("id 99 is not loaded and must be skipped")
+		if id == 3 {
+			t.Fatalf("id 3 is not loaded and must be skipped")
 		}
 		counts[id]++
 	}

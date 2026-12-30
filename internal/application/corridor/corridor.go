@@ -41,22 +41,20 @@ type Floor struct {
 	Level     int
 	Boss      []int
 	Creatures []int
-	FirstBag  int
-	DailyBag  int
 }
 
 var floors = []Floor{
-	{Boss: []int{2210}, Creatures: []int{2211, 2212}, FirstBag: 4926, DailyBag: 4934},
-	{Boss: []int{2243}, Creatures: []int{2242, 2244}, FirstBag: 4927, DailyBag: 4934},
-	{Boss: []int{2240}, Creatures: []int{2241, 2245}, FirstBag: 4928, DailyBag: 4935},
-	{Boss: []int{936}, Creatures: []int{2244, 2245}, FirstBag: 4929, DailyBag: 4935},
-	{Boss: []int{2206}, Creatures: []int{2208, 2208}, FirstBag: 4930, DailyBag: 4936},
-	{Boss: []int{2203}, Creatures: []int{2206, 2208}, FirstBag: 4931, DailyBag: 4936},
-	{Boss: []int{2214}, Creatures: []int{2214}, FirstBag: 4932, DailyBag: 4937},
-	{Boss: []int{2189}, Creatures: []int{2186, 2187}, FirstBag: 4933, DailyBag: 4938},
-	{Boss: []int{2185}, Creatures: []int{2183, 2184}, FirstBag: 5998, DailyBag: 5999},
-	{Boss: []int{2182}, Creatures: []int{2184, 2191}, FirstBag: 6000, DailyBag: 6001},
-	{Boss: []int{2192}, Creatures: []int{2193, 2194, 2195}, FirstBag: 6283, DailyBag: 6282},
+	{Boss: []int{2210}, Creatures: []int{2211, 2212}},
+	{Boss: []int{2243}, Creatures: []int{2242, 2244}},
+	{Boss: []int{2240}, Creatures: []int{2241, 2245}},
+	{Boss: []int{936}, Creatures: []int{2244, 2245}},
+	{Boss: []int{2206}, Creatures: []int{2208, 2208}},
+	{Boss: []int{2203}, Creatures: []int{2206, 2208}},
+	{Boss: []int{2214}, Creatures: []int{2214}},
+	{Boss: []int{2189}, Creatures: []int{2186, 2187}},
+	{Boss: []int{2185}, Creatures: []int{2183, 2184}},
+	{Boss: []int{2182}, Creatures: []int{2184, 2191}},
+	{Boss: []int{2192}, Creatures: []int{2193, 2194, 2195}},
 }
 
 func Floors() int { return len(floors) }
@@ -144,7 +142,7 @@ func (s *Service) Beaten(ctx context.Context, charID int64, floor int) error {
 			return state, ErrFloor
 		}
 		state.Climbed = floor
-		state.Owed = append(slices.Clone(state.Owed), FloorOf(floor).FirstBag)
+		state.Owed = append(slices.Clone(state.Owed), bagsOf(floor).Int("first"))
 		return state, nil
 	})
 }
@@ -169,7 +167,7 @@ func (s *Service) TakeDaily(ctx context.Context, charID int64) (bag int, err err
 		case state.Day == today:
 			return state, ErrTaken
 		}
-		bag, state.Day = FloorOf(state.Climbed).DailyBag, today
+		bag, state.Day = bagsOf(state.Climbed).Int("daily"), today
 		return state, nil
 	})
 	return bag, err

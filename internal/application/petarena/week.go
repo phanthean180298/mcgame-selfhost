@@ -13,6 +13,7 @@ import (
 	"sort"
 
 	"mcgame-server/internal/domain/petarena"
+	"mcgame-server/internal/domain/rewardbook"
 	"mcgame-server/internal/gamedata/models"
 
 	"go.uber.org/zap"
@@ -31,7 +32,13 @@ const (
 )
 
 var (
-	groupAwards = []int{40, 60, 80, 100, 120, 140}
+	groupFields = []rewardbook.Field{rewardbook.Number("points", "Điểm gốc", 0, 100_000)}
+	groupAwards = rewardbook.New(rewardbook.Table{
+		Key: "pet_arena_week", Group: rewardbook.GroupGoal, Title: "Đấu trường pet: điểm thưởng tuần", Shown: true,
+		Note:   "Số này là của hạng 200, mỗi hạng cao hơn nhân thêm 1,02.",
+		Labels: []string{"Nhóm cấp 1", "Nhóm cấp 2", "Nhóm cấp 3", "Nhóm cấp 4", "Nhóm cấp 5", "Nhóm cấp 6"}, Fields: groupFields,
+		Rows: rewardbook.Rows(groupFields, []float64{40}, []float64{60}, []float64{80}, []float64{100}, []float64{120}, []float64{140}),
+	})
 
 	ErrNoAward   = errors.New("no pet arena award to collect")
 	ErrAwardPaid = errors.New("pet arena award already collected")
@@ -43,10 +50,10 @@ type standing struct {
 }
 
 func weeklyAward(group, rank int) int {
-	if group < 0 || group >= len(groupAwards) || rank < 0 || rank >= lastAwarded {
+	if group < 0 || group >= len(groupAwards.Rows()) || rank < 0 || rank >= lastAwarded {
 		return 0
 	}
-	return int(math.Round(float64(groupAwards[group]) * math.Pow(awardGrowth, float64(lastAwarded-1-rank))))
+	return int(math.Round(groupAwards.Row(group)["points"] * math.Pow(awardGrowth, float64(lastAwarded-1-rank))))
 }
 
 func groupOf(entry *petarena.Entry) int {

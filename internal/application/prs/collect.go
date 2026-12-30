@@ -12,9 +12,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"sort"
 
 	domainchar "mcgame-server/internal/domain/character"
+	"mcgame-server/internal/domain/rewardbook"
 
 	"mcgame-server/internal/gamedata/models"
 
@@ -25,10 +25,6 @@ const (
 	goldCollectCost       = 148
 	goldCollectThreeCost  = 888
 	goldCollectSixQty     = 6
-	freeChipPercent       = 10
-	goldChipPercent       = 20
-	missCrystals          = 60
-	missStones            = 60
 	freeCollectDailyLimit = 5
 	dayLayout             = "2006-01-02"
 )
@@ -39,18 +35,25 @@ var (
 	ErrNoChipPool       = errors.New("Không có mảnh vỡ trong kho dữ liệu")
 )
 
-var chipDrawWeights = map[int]int{
-	1:  1,
-	2:  1,
-	3:  1,
-	4:  1,
-	5:  1,
-	6:  1,
-	7:  1,
-	8:  1,
-	9:  1,
-	10: 1,
-}
+var (
+	collectFields = []rewardbook.Field{rewardbook.Number("chance", "Khả năng ra mảnh vỡ (%)", 0, 100), rewardbook.Number("miss", "Khi trượt nhận", 0, 1_000_000)}
+	collectOdds   = rewardbook.New(rewardbook.Table{
+		Key: "prs_collect", Group: rewardbook.GroupLuck, Title: "Chân Hồn: thu thập", Shown: true, Note: "Trượt lượt miễn phí nhận đá, trượt lượt vàng nhận Kết Tinh Thần Dụ.",
+		Labels: []string{"Miễn phí", "Bằng vàng"}, Fields: collectFields, Rows: rewardbook.Rows(collectFields, []float64{10, 60}, []float64{20, 60}),
+	})
+	chipFields = []rewardbook.Field{rewardbook.Number("weight", "Trọng số", 0, 1_000_000)}
+	chipOdds   = rewardbook.New(rewardbook.Table{
+		Key: "prs_chip", Group: rewardbook.GroupLuck, Title: "Chân Hồn: loại mảnh vỡ", Note: "Khả năng ra một loại là trọng số chia cho tổng.",
+		Labels: []string{"Mảnh Nữ Thần Âm Nhạc", "Mảnh Nữ Thần Ánh Trăng", "Mảnh Nữ Thần Tự Do", "Mảnh Nữ Thần Hỏa Diệm", "Mảnh Nữ Thần Chiến Binh",
+			"Mảnh Nữ Thần Hòa Bình", "Mảnh Nữ Thần Tình Yêu", "Mảnh Nữ Thần Thánh Khiết", "Mảnh Nữ Thần Tư Pháp", "Mảnh Thần Hậu Gabriel"}, Fields: chipFields,
+		Rows: rewardbook.Rows(chipFields, []float64{1}, []float64{1}, []float64{1}, []float64{1}, []float64{1}, []float64{1}, []float64{1}, []float64{1}, []float64{1}, []float64{1}),
+	})
+)
+
+const (
+	freeRow = iota
+	goldRow
+)
 
 type weightedChip struct {
 	id     int
@@ -58,15 +61,11 @@ type weightedChip struct {
 }
 
 func (s *Service) drawPool() ([]weightedChip, int) {
-	ids := make([]int, 0, len(chipDrawWeights))
-	for id := range chipDrawWeights {
-		ids = append(ids, id)
-	}
-	sort.Ints(ids)
-	pool := make([]weightedChip, 0, len(ids))
+	rows := chipOdds.Rows()
+	pool := make([]weightedChip, 0, len(rows))
 	total := 0
-	for _, id := range ids {
-		weight := chipDrawWeights[id]
+	for at, row := range rows {
+		id, weight := at+1, row.Int("weight")
 		if weight <= 0 {
 			continue
 		}
@@ -125,7 +124,8 @@ func (s *Service) FreeCollect(ctx context.Context, charID int64) (*State, []Chip
 			return nil, nil, err
 		}
 	}
-	rewards, err := s.collect(state, char, domainchar.CurrencyRealSoulStone, missStones, 1, freeChipPercent, false)
+	odds := collectOdds.Row(freeRow)
+	rewards, err := s.collect(state, char, domainchar.CurrencyRealSoulStone, odds.Int("miss"), 1, odds.Int("chance"), false)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -201,7 +201,8 @@ func (s *Service) goldCollect(ctx context.Context, charID int64, cost, qty int) 
 		return nil, nil, ErrInsufficientGold
 	}
 	char.Gold -= int64(cost)
-	rewards, err := s.collect(state, char, domainchar.CurrencyRealSoulCrystal, missCrystals, qty, goldChipPercent, qty > 1)
+	odds := collectOdds.Row(goldRow)
+	rewards, err := s.collect(state, char, domainchar.CurrencyRealSoulCrystal, odds.Int("miss"), qty, odds.Int("chance"), qty > 1)
 	if err != nil {
 		return nil, nil, err
 	}

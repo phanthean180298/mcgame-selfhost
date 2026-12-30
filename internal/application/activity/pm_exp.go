@@ -7,15 +7,19 @@ import (
 	"time"
 
 	domainchar "mcgame-server/internal/domain/character"
+	"mcgame-server/internal/domain/rewardbook"
 )
 
 const pmDailyLoginStateKey = "dailyLoginPmExp"
 
-var pmDailyLoginExpReward = map[int]int64{
-	1: 500,
-	2: 1000,
-	3: 2000,
-}
+var (
+	vipExpFields = []rewardbook.Field{rewardbook.Number("exp", "Kinh nghiệm VIP", 0, 1_000_000)}
+	vipDailyExp  = rewardbook.New(rewardbook.Table{
+		Key: "vip_daily", Group: rewardbook.GroupDaily, Title: "VIP: kinh nghiệm VIP mỗi ngày đăng nhập",
+		Labels: []string{"VIP loại 1", "VIP loại 2", "VIP loại 3"}, Fields: vipExpFields,
+		Rows: rewardbook.Rows(vipExpFields, []float64{500}, []float64{1000}, []float64{2000}),
+	})
+)
 
 type PMExpChange struct {
 	CharacterID     int64
@@ -60,7 +64,7 @@ func (s *PremiumService) GrantDailyLoginPMExp(ctx context.Context, characterID i
 		return nil, nil
 	}
 
-	delta := pmDailyLoginExpReward[char.VIPType]
+	delta := int64(vipDailyExp.Row(char.VIPType - 1).Int("exp"))
 	if delta <= 0 {
 		return nil, nil
 	}

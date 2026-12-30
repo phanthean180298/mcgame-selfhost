@@ -6,25 +6,34 @@ package tripletown
 import (
 	"mcgame-server/internal/application/teamevent"
 	"mcgame-server/internal/domain/activity"
+	"mcgame-server/internal/domain/rewardbook"
 )
 
-const (
-	stateKey  = "triple_town"
-	joinScore = 20
-	joinBag   = 5113
-)
+const stateKey = "triple_town"
 
-var placeBags = []int{5108, 5109, 5110, 5111, 5112}
+var (
+	joinFields = []rewardbook.Field{rewardbook.Number("score", "Từ số điểm", 1, 1_000_000), rewardbook.Item()}
+	places     = rewardbook.New(rewardbook.Table{
+		Key: "triple_place", Group: rewardbook.GroupEvent, Title: "Tiêu Trừ (Triple Town): túi theo hạng đội", Fields: rewardbook.PlaceFields(),
+		Rows: rewardbook.Rows(rewardbook.PlaceFields(),
+			[]float64{1, 1, 5108}, []float64{2, 2, 5109}, []float64{3, 3, 5110}, []float64{4, 4, 5111}, []float64{5, 5, 5112}),
+	})
+	joining = rewardbook.New(rewardbook.Table{
+		Key: "triple_join", Group: rewardbook.GroupEvent, Title: "Tiêu Trừ (Triple Town): túi tham gia", Note: "Chỉ dành cho đội không có túi theo hạng.",
+		Labels: []string{"Đủ điểm"}, Fields: joinFields, Rows: rewardbook.Rows(joinFields, []float64{20, 5113}),
+	})
+)
 
 func Bags(result teamevent.Result) []int {
-	switch {
-	case result.Score > 0 && result.Rank >= 1 && result.Rank <= len(placeBags):
-		return placeBags[result.Rank-1 : result.Rank]
-	case result.Score >= joinScore:
-		return []int{joinBag}
-	default:
-		return nil
+	if result.Score > 0 {
+		if bags := rewardbook.Places(places.Rows(), result.Rank); len(bags) > 0 {
+			return bags
+		}
 	}
+	if join := joining.Row(0); result.Score >= join.Int("score") {
+		return []int{join.Int("item")}
+	}
+	return nil
 }
 
 func NewAwards(states activity.States) *teamevent.Awards {

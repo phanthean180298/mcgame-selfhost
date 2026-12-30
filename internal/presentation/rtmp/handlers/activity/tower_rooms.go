@@ -21,13 +21,9 @@ import (
 )
 
 const (
-	towerPublicExp      = 0.02
-	towerAdvancedExp    = 0.06
-	towerTierBonus      = 0.5
-	towerPublicChance   = 0.1
-	towerAdvancedChance = 0.3
-	towerEndAdvanced    = 2
-	towerFemale         = 1
+	towerTierBonus   = 0.5
+	towerEndAdvanced = 2
+	towerFemale      = 1
 )
 
 func (h *Handler) registerTower(dispatcher *rtmp.RPCDispatcher) {
@@ -263,10 +259,11 @@ func (h *Handler) takeTowerAward(ctx *rtmp.RPCContext, character *domainchar.Cha
 }
 
 func towerShare(award tower.Award, roll func() float64) (exp float64, essence int) {
-	rate, chance := towerPublicExp, towerPublicChance
+	room := towerRooms.Row(0)
 	if award.Advanced {
-		rate, chance = towerAdvancedExp, towerAdvancedChance
+		room = towerRooms.Row(1)
 	}
+	rate, chance := room["exp"], room["chance"]
 	for range award.Shares {
 		if roll() < chance {
 			essence += 1 + award.Tier

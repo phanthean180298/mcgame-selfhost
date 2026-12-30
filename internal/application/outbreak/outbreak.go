@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"mcgame-server/internal/domain/eventplan"
+	"mcgame-server/internal/domain/rewardbook"
 )
 
 const (
@@ -41,10 +42,17 @@ type Reward struct {
 	Battles, Medal, Chance, MedalLevel int
 }
 
-var rewards = map[int]Reward{
-	Pirate: {Battles: 5, Medal: 350, Chance: 2, MedalLevel: 80},
-	Chief:  {Battles: 12, Medal: 306, Chance: 10, MedalLevel: 80},
-}
+var (
+	raidFields = []rewardbook.Field{
+		rewardbook.Number("battles", "Kinh nghiệm bằng bao nhiêu trận thường", 0, 1000), rewardbook.Medal(),
+		rewardbook.Number("chance", "Khả năng ra ấn chương (%)", 0, 100), rewardbook.Number("level", "Ấn chương từ cấp", 1, 200),
+	}
+	raidRewards = rewardbook.New(rewardbook.Table{
+		Key: "outbreak", Group: rewardbook.GroupEvent, Title: "Bảo Vệ Vô Ưu: thắng quái",
+		Labels: []string{"Hải Tặc", "Thủ Lĩnh Hải Tặc"}, Fields: raidFields,
+		Rows: rewardbook.Rows(raidFields, []float64{5, 350, 2, 80}, []float64{12, 306, 10, 80}),
+	})
+)
 
 var squads = map[int][]int{
 	Pirate:  {21, 21, 21},
@@ -59,7 +67,14 @@ var squads = map[int][]int{
 	1797: {1221, 1227, 1227, 1227}, 1798: {1222, 1231, 1231, 1231, 1231},
 }
 
-func RewardOf(npc int) Reward { return rewards[npc] }
+func RewardOf(npc int) Reward {
+	at := slices.Index([]int{Pirate, Chief}, npc)
+	if at < 0 {
+		return Reward{}
+	}
+	row := raidRewards.Row(at)
+	return Reward{Battles: row.Int("battles"), Medal: row.Int("medal"), Chance: row.Int("chance"), MedalLevel: row.Int("level")}
+}
 
 func SquadOf(npc int) []int { return slices.Clone(squads[npc]) }
 

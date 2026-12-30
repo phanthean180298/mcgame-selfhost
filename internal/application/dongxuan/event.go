@@ -69,11 +69,6 @@ type prize struct {
 	Own, League int
 }
 
-var prizes = map[int]prize{
-	Plain: {1.2, 0.4, 1, 1}, Doubling: {1.2, 0.4, 1, 1}, Rousing: {1.2, 0.4, 1, 1}, Triple: {1.2, 0.4, 1, 3},
-	Locking: {1.2, 0.4, 1, 1}, Slowing: {1.2, 0.4, 1, 1}, Purple: {2.4, 1, 2, 3}, Orange: {4.8, 2, 4, 5},
-}
-
 type fighter struct {
 	side   int
 	score  int
@@ -228,7 +223,7 @@ func (e *Event) Won(npc int, roster []int64) (Outcome, bool) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.today()
-	reward, known := prizes[npc]
+	reward, known := prizeOf(npc)
 	if !known || len(roster) == 0 || e.fighters[roster[0]] == nil || PhaseAt(e.now()) != Fighting {
 		return Outcome{}, false
 	}
@@ -274,7 +269,7 @@ func (s *side) chain(npc int) int {
 		}
 		return 0
 	case Triple:
-		s.blue += prizes[Triple].League
+		s.blue += tripleLeague()
 	default:
 		s.blue++
 	}

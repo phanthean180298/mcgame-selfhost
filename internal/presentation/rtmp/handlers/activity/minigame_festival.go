@@ -15,11 +15,10 @@ import (
 )
 
 const (
-	festivalWinRate   = 2.0
-	raceLossRate      = 1.0
-	raceSquareRate    = 0.2
-	raceSquareBills   = 2000
-	festivalPrizeItem = 3804
+	festivalWinRate = 2.0
+	raceLossRate    = 1.0
+	raceSquareRate  = 0.2
+	raceSquareBills = 2000
 )
 
 func (h *Handler) registerFestival(dispatcher *rtmp.RPCDispatcher) {
@@ -129,7 +128,7 @@ func (h *Handler) GetSmallGameAward(ctx *rtmp.RPCContext, args []interface{}) (i
 	}
 	h.giveMazeExp(ctx, character.ID, festivalWinRate)
 	h.giveGamePetExp(ctx, character.ID, festivalWinRate)
-	h.giveGameItem(ctx, character.ID, festivalPrizeItem, 1)
+	h.giveGameItem(ctx, character.ID, festivalPrize.Row(0).Int("item"), festivalPrize.Row(0).Int("count"))
 	return true, nil
 }
 
@@ -150,7 +149,7 @@ func (h *Handler) GetSmallGameStepAward(ctx *rtmp.RPCContext, args []interface{}
 	if err != nil {
 		h.refuseGame(ctx, character.ID, err)
 	}
-	answer := map[string]interface{}{"val": 0, "type": domainitem.ItemTypeConsumable, "item": festivalPrizeItem}
+	answer := map[string]interface{}{"val": 0, "type": domainitem.ItemTypeConsumable, "item": festivalPrize.Row(0).Int("item")}
 	if !paid {
 		return answer, nil
 	}
@@ -167,7 +166,7 @@ func (h *Handler) GetSmallGameStepAward(ctx *rtmp.RPCContext, args []interface{}
 		}
 		_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{"moneyBind": character.MoneyBind})
 	case "goods":
-		h.giveGameItem(ctx, character.ID, festivalPrizeItem, 1)
+		h.giveGameItem(ctx, character.ID, festivalPrize.Row(0).Int("item"), festivalPrize.Row(0).Int("count"))
 	}
 	return answer, nil
 }

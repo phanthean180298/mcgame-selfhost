@@ -16,10 +16,8 @@ import (
 	"go.uber.org/zap"
 )
 
-const eliteGiftChance = 10
-
 func (h *Handler) payHorde(npc int, roster []int64) {
-	gift := rand.IntN(100) < eliteGiftChance
+	gift := outbreak.HordeGift(rand.IntN)
 	for _, id := range roster {
 		caller := h.callerOf(id)
 		if caller == nil {

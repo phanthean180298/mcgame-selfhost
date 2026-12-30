@@ -143,8 +143,7 @@ func (s *Service) Passed(ctx context.Context, charID int64, number, score int) (
 }
 
 func (s *Service) TakeFirst(ctx context.Context, charID int64, number int) ([]Reward, State, error) {
-	floor, ok := FloorAt(number)
-	if !ok {
+	if _, ok := FloorAt(number); !ok {
 		return nil, State{}, ErrNoReward
 	}
 	state, err := s.change(ctx, charID, func(state *State) error {
@@ -154,7 +153,7 @@ func (s *Service) TakeFirst(ctx context.Context, charID int64, number int) ([]Re
 		state.FirstTaken[number] = true
 		return nil
 	})
-	return floor.First, state, err
+	return rewardsAt(firstRewards, number), state, err
 }
 
 func (s *Service) TakeWeekly(ctx context.Context, charID int64) ([]Reward, State, error) {
@@ -166,7 +165,7 @@ func (s *Service) TakeWeekly(ctx context.Context, charID int64) ([]Reward, State
 		}
 		for number := FloorCount; number >= 1; number-- {
 			if state.PassedWeek[number] == current {
-				rewards = floors[number-1].Weekly
+				rewards = rewardsAt(weeklyRewards, number)
 				state.WeekTaken = current
 				return nil
 			}

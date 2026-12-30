@@ -9,9 +9,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
 	"mcgame-server/internal/domain/activity"
+	"mcgame-server/internal/domain/rewardbook"
 	"mcgame-server/internal/gamedata/models"
 )
 
@@ -25,13 +27,11 @@ const (
 	EnergyFruit  = 5343
 	EliteGift    = 5653
 
-	hordeIDs     = 860000
-	hordeKey     = "horde"
-	hordeTries   = 5
-	weekdayWins  = 3
-	weekendWins  = 6
-	soldierMoney = 0.3
-	soldierExp   = 1
+	hordeIDs    = 860000
+	hordeKey    = "horde"
+	hordeTries  = 5
+	weekdayWins = 3
+	weekendWins = 6
 )
 
 var ErrPrizeBusy = errors.New("daily prize count keeps changing")
@@ -51,27 +51,54 @@ func NewHorde(spots func(mapID int) [][2]int) *Raid {
 
 func IsSoldier(npc int) bool { return npc == Soldier || npc == Veteran || npc == Elite }
 
+var (
+	hordeKinds  = []int{Soldier, Veteran, Elite}
+	hordeFields = []rewardbook.Field{
+		rewardbook.Decimal("exp", "Kinh nghiệm (lần kinh nghiệm cấp)", 0, 100), rewardbook.Decimal("money", "Tiền (lần kinh nghiệm cấp)", 0, 100),
+		rewardbook.Medal(), rewardbook.Number("chance", "Khả năng ra ấn chương (%)", 0, 100),
+	}
+	hordeItemFields = []rewardbook.Field{
+		rewardbook.Number("monster", "Quái (1 thường, 2 cao cấp, 3 siêu cấp)", 1, 3), rewardbook.Item(), rewardbook.Count(),
+		rewardbook.Number("chance", "Khả năng (%)", 1, 100),
+	}
+	hordeGiftFields = []rewardbook.Field{rewardbook.Item(), rewardbook.Count(), rewardbook.Number("chance", "Khả năng (%), cả đội cùng có", 0, 100)}
+
+	hordeRewards = rewardbook.New(rewardbook.Table{
+		Key: "horde", Group: rewardbook.GroupEvent, Title: "Ma Binh: kinh nghiệm và ấn chương",
+		Labels: []string{"Ma Binh", "Ma Binh Cao Cấp", "Ma Binh Siêu Cấp"}, Fields: hordeFields,
+		Rows: rewardbook.Rows(hordeFields, []float64{1, 0.3, 0, 0}, []float64{1, 0.3, 100, 29}, []float64{1, 0.3, 405, 100}),
+	})
+	hordeItems = rewardbook.New(rewardbook.Table{
+		Key: "horde_item", Group: rewardbook.GroupEvent, Title: "Ma Binh: vật phẩm",
+		Note: "Một lần quay dùng chung cho mọi dòng của một quái, nên dòng khả năng thấp chỉ ra khi các dòng cao hơn đã ra.", Fields: hordeItemFields,
+		Rows: rewardbook.Rows(hordeItemFields,
+			[]float64{1, ElementFruit, 1, 100}, []float64{1, EnergyFruit, 1, 30},
+			[]float64{2, ElementFruit, 1, 100}, []float64{2, EnergyFruit, 1, 100},
+			[]float64{3, ElementFruit, 2, 100}, []float64{3, EnergyFruit, 1, 100}, []float64{3, EnergyFruit, 1, 49}),
+	})
+	hordeGift = rewardbook.New(rewardbook.Table{
+		Key: "horde_gift", Group: rewardbook.GroupEvent, Title: "Ma Binh: quà hiếm của Ma Binh Siêu Cấp",
+		Labels: []string{"Ma Binh Siêu Cấp"}, Fields: hordeGiftFields, Rows: rewardbook.Rows(hordeGiftFields, []float64{EliteGift, 1, 10}),
+	})
+)
+
+func HordeGift(random func(int) int) bool { return random(100) < hordeGift.Row(0).Int("chance") }
+
 func HordePrizeOf(npc int, gift bool, random func(int) int) HordePrize {
-	prize := HordePrize{Exp: soldierExp, Money: soldierMoney, Items: map[int]int{ElementFruit: 1}}
+	at := slices.Index(hordeKinds, npc)
+	row := hordeRewards.Row(at)
+	prize := HordePrize{Exp: row["exp"], Money: row["money"], Items: map[int]int{}}
 	luck := random(100) + 1
-	switch npc {
-	case Soldier:
-		if luck <= 30 {
-			prize.Items[EnergyFruit] = 1
+	if luck <= row.Int("chance") {
+		prize.Medal = row.Int("medal")
+	}
+	for _, item := range hordeItems.Where("monster", at+1) {
+		if luck <= item.Int("chance") {
+			prize.Items[item.Int("item")] += item.Int("count")
 		}
-	case Veteran:
-		prize.Items[EnergyFruit] = 1
-		if luck < 30 {
-			prize.Medal = 100
-		}
-	case Elite:
-		prize.Items[ElementFruit], prize.Items[EnergyFruit], prize.Medal = 2, 2, 405
-		if luck >= 50 {
-			prize.Items[EnergyFruit] = 1
-		}
-		if gift {
-			prize.Items[EliteGift] = 1
-		}
+	}
+	if gift && npc == Elite {
+		prize.Items[hordeGift.Row(0).Int("item")] += hordeGift.Row(0).Int("count")
 	}
 	return prize
 }

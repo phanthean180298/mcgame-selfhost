@@ -6,6 +6,7 @@ package gemplaza
 import (
 	"mcgame-server/internal/application/teamevent"
 	"mcgame-server/internal/domain/activity"
+	"mcgame-server/internal/domain/rewardbook"
 )
 
 const (
@@ -14,23 +15,33 @@ const (
 )
 
 var (
-	placeBags = []int{4697, 4696, 4695, 4694, 4693}
-	scoreBags = []struct{ score, bag int }{
-		{220, 4707}, {170, 4706}, {130, 4705}, {100, 4704}, {80, 4703},
-		{60, 4702}, {45, 4701}, {30, 4700}, {20, 4699}, {10, 4698},
-	}
+	scoreFields = []rewardbook.Field{rewardbook.Number("score", "Từ số điểm", 1, 1_000_000), rewardbook.Item()}
+	places      = rewardbook.New(rewardbook.Table{
+		Key: "gem_place", Group: rewardbook.GroupEvent, Title: "Quảng Trường Bảo Thạch: túi theo hạng đội", Fields: rewardbook.PlaceFields(),
+		Rows: rewardbook.Rows(rewardbook.PlaceFields(),
+			[]float64{1, 1, 4697}, []float64{2, 2, 4696}, []float64{3, 3, 4695}, []float64{4, 4, 4694}, []float64{5, 5, 4693}),
+	})
+	scores = rewardbook.New(rewardbook.Table{
+		Key: "gem_score", Group: rewardbook.GroupEvent, Title: "Quảng Trường Bảo Thạch: túi theo điểm", Note: "Đội nhận túi của mốc điểm cao nhất đã đạt.", Fields: scoreFields,
+		Rows: rewardbook.Rows(scoreFields,
+			[]float64{220, 4707}, []float64{170, 4706}, []float64{130, 4705}, []float64{100, 4704}, []float64{80, 4703},
+			[]float64{60, 4702}, []float64{45, 4701}, []float64{30, 4700}, []float64{20, 4699}, []float64{10, 4698}),
+	})
 )
 
 func Bags(result teamevent.Result) []int {
 	bags := []int{}
-	for _, step := range scoreBags {
-		if result.Score >= step.score {
-			bags = append(bags, step.bag)
-			break
+	best := rewardbook.Row{}
+	for _, step := range scores.Rows() {
+		if result.Score >= step.Int("score") && step.Int("score") > best.Int("score") {
+			best = step
 		}
 	}
-	if result.Score > 0 && result.Rank >= 1 && result.Rank <= len(placeBags) {
-		bags = append(bags, placeBags[result.Rank-1])
+	if len(best) > 0 {
+		bags = append(bags, best.Int("item"))
+	}
+	if result.Score > 0 {
+		bags = append(bags, rewardbook.Places(places.Rows(), result.Rank)...)
 	}
 	return bags
 }

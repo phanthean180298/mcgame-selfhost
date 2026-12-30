@@ -8,16 +8,13 @@ package mirage
 import (
 	"mcgame-server/internal/application/teamevent"
 	"mcgame-server/internal/domain/activity"
+	"mcgame-server/internal/domain/rewardbook"
 	"mcgame-server/internal/gamedata/models"
 )
 
 const (
 	CharmPlan = "3-1446"
 	charmRate = 0.5
-	lastPlace = 10
-	firstBag  = 4612
-	placeBag  = 4615
-	restBag   = 4616
 )
 
 type Reward struct {
@@ -27,10 +24,31 @@ type Reward struct {
 	KeyPlan string
 }
 
-var Rewards = map[int]Reward{
-	Imp:   {Exp: 1, Money: 0.5, KeyRate: 0.5, KeyPlan: "3-1447"},
-	Guard: {Exp: 2, Money: 1, KeyRate: 1, KeyPlan: "3-1448"},
-	Elite: {Exp: 3, Money: 1.5, KeyRate: 1, KeyPlan: "3-1449"},
+var (
+	monsterFields = []rewardbook.Field{
+		rewardbook.Decimal("exp", "Kinh nghiệm (lần kinh nghiệm cấp)", 0, 100), rewardbook.Decimal("money", "Tiền (lần kinh nghiệm cấp)", 0, 100),
+		rewardbook.Decimal("key", "Khả năng rơi chìa (0 đến 1)", 0, 1),
+	}
+	monsters = rewardbook.New(rewardbook.Table{
+		Key: "mirage_monster", Group: rewardbook.GroupEvent, Title: "Ảo Cảnh: thắng quái",
+		Labels: []string{"Quái thường", "Hộ vệ", "Tinh anh"}, Fields: monsterFields,
+		Rows: rewardbook.Rows(monsterFields, []float64{1, 0.5, 0.5}, []float64{2, 1, 1}, []float64{3, 1.5, 1}),
+	})
+	places = rewardbook.New(rewardbook.Table{
+		Key: "mirage_place", Group: rewardbook.GroupEvent, Title: "Ảo Cảnh: túi theo hạng", Fields: rewardbook.PlaceFields(),
+		Rows: rewardbook.Rows(rewardbook.PlaceFields(),
+			[]float64{1, 1, 4612}, []float64{2, 2, 4613}, []float64{3, 3, 4614}, []float64{4, 10, 4615}, []float64{11, 1_000_000, 4616}),
+	})
+)
+
+func RewardOf(kind int) Reward {
+	keys := map[int]string{Imp: "3-1447", Guard: "3-1448", Elite: "3-1449"}
+	at := map[int]int{Imp: 0, Guard: 1, Elite: 2}
+	if keys[kind] == "" {
+		return Reward{}
+	}
+	row := monsters.Row(at[kind])
+	return Reward{Exp: row["exp"], Money: row["money"], KeyRate: row["key"], KeyPlan: keys[kind]}
 }
 
 type Lock struct {
@@ -73,18 +91,7 @@ func Pick(rows []*models.PlanTemplate, roll float64) (itemID, count int) {
 	return 0, 0
 }
 
-func bags(result teamevent.Result) []int {
-	switch {
-	case result.Rank < 1:
-		return nil
-	case result.Rank <= 3:
-		return []int{firstBag + result.Rank - 1}
-	case result.Rank <= lastPlace:
-		return []int{placeBag}
-	default:
-		return []int{restBag}
-	}
-}
+func bags(result teamevent.Result) []int { return rewardbook.Places(places.Rows(), result.Rank) }
 
 func NewAwards(states activity.States) *teamevent.Awards {
 	return teamevent.NewAwards(states, "mirage", bags)

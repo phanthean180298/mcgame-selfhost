@@ -8,6 +8,8 @@ package minigame
 import (
 	"context"
 	"slices"
+
+	"mcgame-server/internal/domain/rewardbook"
 )
 
 const (
@@ -21,7 +23,11 @@ const (
 
 var (
 	contestField = gemField{columns: 9, rows: 18, hidden: 9, worth: 5}
-	contestStars = []struct{ points, award int }{{1380, 780}, {1100, 480}, {800, 240}}
+	starFields   = []rewardbook.Field{rewardbook.Number("points", "Từ số điểm", 1, 1_000_000), rewardbook.Number("award", "Điểm thưởng", 0, 100_000)}
+	contestStars = rewardbook.New(rewardbook.Table{
+		Key: "gem_contest", Group: rewardbook.GroupEvent, Title: "Thi xếp bảo thạch: điểm thưởng", Note: "Nhận mốc cao nhất đã đạt.", Fields: starFields,
+		Rows: rewardbook.Rows(starFields, []float64{1380, 780}, []float64{1100, 480}, []float64{800, 240}),
+	})
 )
 
 type Contest struct {
@@ -44,12 +50,13 @@ func (c Contest) RoundGold() int {
 func (c Contest) MustEnd() bool { return c.Left <= 0 && c.Bought }
 
 func (c Contest) Award() int {
-	for _, star := range contestStars {
-		if c.Points >= star.points {
-			return star.award
+	best, award := 0, 0
+	for _, star := range contestStars.Rows() {
+		if points := star.Int("points"); c.Points >= points && points > best {
+			best, award = points, star.Int("award")
 		}
 	}
-	return 0
+	return award
 }
 
 func (s *Service) Contest(ctx context.Context, charID int64) (Contest, error) {

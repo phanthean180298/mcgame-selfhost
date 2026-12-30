@@ -41,11 +41,10 @@ func (h *Handler) getRewardState(charID int64) *PlayerRewardState {
 
 func (h *Handler) SendNextOnlineReward(conn *rtmp.Connection, charID int64) {
 	state := h.getRewardState(charID)
-	if state.StepIndex >= len(onlineRewardSteps) {
+	config, ok := onlineGiftAt(state.StepIndex)
+	if !ok {
 		return
 	}
-
-	config := onlineRewardSteps[state.StepIndex]
 	elapsed := time.Since(state.StartTime).Seconds()
 	waitDurationSeconds := config.Duration - int(elapsed)
 	if waitDurationSeconds < 0 {
@@ -150,12 +149,11 @@ func (h *Handler) TakeNewGift(ctx *rtmp.RPCContext, args []interface{}) (interfa
 	}
 
 	state := h.getRewardState(characterID)
-	if state.StepIndex >= len(onlineRewardSteps) {
+	config, ok := onlineGiftAt(state.StepIndex)
+	if !ok {
 		h.logger.Warn("TakeNewGift: no more rewards available")
 		return nil, nil
 	}
-
-	config := onlineRewardSteps[state.StepIndex]
 	elapsed := time.Since(state.StartTime).Seconds()
 	if int(elapsed) < config.Duration {
 		h.logger.Warn("TakeNewGift: time not reached",
@@ -189,7 +187,7 @@ func (h *Handler) TakeSPGift(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		return nil, err
 	}
 
-	addedItem, addErr := h.itemService.AddItemWithBind(ctx.Context, characterID, 2005, domainitem.ItemTypeConsumable, 1, true)
+	addedItem, addErr := h.itemService.AddItemWithBind(ctx.Context, characterID, specialGift.Row(0).Int("item"), domainitem.ItemTypeConsumable, specialGift.Row(0).Int("count"), true)
 	if addErr != nil {
 		h.logger.Error("TakeSPGift: AddItem failed", zap.Error(addErr))
 		_ = ctx.Connection.SendCallback("onRedMsg", "Túi đã đầy hoặc lỗi hệ thống!")

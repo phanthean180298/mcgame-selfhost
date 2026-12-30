@@ -284,9 +284,9 @@ func (s *Service) BuyLevels(ctx context.Context, charID int64, levels int) error
 func (s *Service) TakeAwards(ctx context.Context, charID int64, paid bool, room int) ([]Award, error) {
 	var awards []Award
 	_, err := s.change(ctx, charID, func(state *State) error {
-		row, taken := freeAwards[:], &state.Free
+		row, taken := awardsOf(freeAwards), &state.Free
 		if paid {
-			row, taken = paidAwards[:], &state.Paid
+			row, taken = awardsOf(paidAwards), &state.Paid
 			if !state.Advanced {
 				return ErrLocked
 			}
