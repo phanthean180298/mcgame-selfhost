@@ -96,7 +96,7 @@ func TestCounterOfAPlayerIsAsStrongAsAPlainAttack(t *testing.T) {
 	}
 }
 
-func TestTheCounterRateWeighsLightlyOnTheChainOfACounter(t *testing.T) {
+func TestTheCounterRateWeighsOnTheChainOfACounter(t *testing.T) {
 	const rounds = 20000
 	mean := func(kind ParticipantType, chain, counter float64) float64 {
 		tp, hero, foe := effectBattle(t)
@@ -113,8 +113,12 @@ func TestTheCounterRateWeighsLightlyOnTheChainOfACounter(t *testing.T) {
 		kind                      ParticipantType
 		chain, counter, low, high float64
 	}{
-		{"40 counter", ParticipantTypePet, 50, 40, 1.74, 1.83},
-		{"70 counter", ParticipantTypePet, 50, 70, 1.84, 1.93},
+		{"40 counter", ParticipantTypeCharacter, 50, 40, 1.74, 1.83},
+		{"70 counter", ParticipantTypeCharacter, 50, 70, 1.84, 1.93},
+		{"a pet without counter", ParticipantTypePet, 50, 0, 1.62, 1.72},
+		{"a pet with full counter chains by half more", ParticipantTypePet, 50, 100, 3.7, 4.0},
+		{"a pet is held at 90", ParticipantTypePet, 70, 100, 6.7, 7.05},
+		{"a pet above 90 keeps its own chain", ParticipantTypePet, 100, 100, 11, 11},
 		{"full counter keeps the whole chain", ParticipantTypeCharacter, 50, 100, 1.95, 2.05},
 		{"more than full is full", ParticipantTypeCharacter, 100, 130, 11, 11},
 		{"a monster is not weighed", ParticipantTypeCreature, 50, 0, 1.47, 1.53},
@@ -144,8 +148,8 @@ func TestASkillThatStrikesBackIsWeighedByItsWholeChance(t *testing.T) {
 	if share := float64(answers) / rounds; share < 0.38 || share > 0.42 {
 		t.Errorf("answers %.3f, want 0.40", share)
 	}
-	if mean := float64(casts) / float64(answers); mean < 1.41 || mean > 1.47 {
-		t.Errorf("%.3f blows for each answer, want 1.44", mean)
+	if mean := float64(casts) / float64(answers); mean < 1.51 || mean > 1.57 {
+		t.Errorf("%.3f blows for each answer, want 1.54", mean)
 	}
 	if tp.answerRate != nil {
 		t.Error("the rate stays after the answer")

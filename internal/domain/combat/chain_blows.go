@@ -11,9 +11,10 @@
 // strong as the first. One that reaches several targets strikes all who still stand with every blow, one roll for all.
 // The first deed of every blow after the first carries its number for the client. A LongChain skill also tells its name
 // again there, so that the name shows with every blow, as the owner asked.
-// When a character or a pet strikes back, its chain chance is also weighed by its counter rate, but only lightly: 80% of it
-// always counts and the other 20% grow with the counter rate. With 50 chain a counter rate of 40 gives a chance of 44% and one of
-// 70 gives 47%. The owner asked for a light influence and chose 80 and 20 (30 December 2026); no source of the original has them.
+// When a character or a pet strikes back, its chain chance is also weighed by its counter rate. For a character 80% of it
+// always counts and the other 20% grow with the counter rate: with 50 chain a counter rate of 40 gives a chance of 44% and one of
+// 70 gives 47%. For a pet the part that grows is 70%, so a full counter rate raises its chain by half, but never above 90%; a pet
+// whose own chain is higher keeps that. The owner chose these numbers (30 December 2026); no source of the original has them.
 // Any other skill of a character or a pet has one more blow, as strong as the first: the owner wants every chained blow at
 // 100% (30 December 2026). Monsters keep one more blow of ComboDamageMulti.
 package combat
@@ -29,14 +30,19 @@ const (
 	mostGrowingBlows = 13
 	chainForTwelve   = 120.0
 	chainForThirteen = 125.0
-	counterWeight    = 0.2
+	counterBase      = 0.8
+	heroCounterPart  = 0.2
+	petCounterPart   = 0.7
+	petCounterTop    = 90.0
+	fullChain        = 100.0
 )
 
 type chainRule struct {
 	more   int
 	share  float64
 	growth float64
-	loss   float64
+	weight float64
+	top    float64
 }
 
 var (
@@ -61,12 +67,20 @@ func (r chainRule) strikingBack(fighter *Participant, counterRate float64) chain
 	if fighter.EntityType == ParticipantTypeCreature {
 		return r
 	}
-	r.loss = counterWeight * (1 - clampFloat(counterRate/100, 0, 1))
+	part := heroCounterPart
+	if fighter.EntityType == ParticipantTypePet {
+		part, r.top = petCounterPart, petCounterTop
+	}
+	r.weight = counterBase + part*clampFloat(counterRate/100, 0, 1)
 	return r
 }
 
 func (r chainRule) goesOn(actor *Participant) bool {
-	return CheckCombo(actor) && rand.Float64() >= r.loss
+	if r.weight == 0 {
+		return CheckCombo(actor)
+	}
+	chain := min(actor.Combo, fullChain)
+	return rand.Float64()*fullChain < min(chain*r.weight, max(chain, r.top))
 }
 
 func chainsLong(actor *Participant, sk *skill.SkillTemplate) bool {
