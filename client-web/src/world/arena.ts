@@ -40,6 +40,8 @@ const FADE = 1;
 /** On an upright phone the orders lie below, so the field stands higher. */
 const UPRIGHT = 0.4;
 const TITLE_TIME = 1000;
+/** The name of a skill jumps up when it is told again, or nobody would see that it is new. */
+const Pop = { from: 1.45, milliseconds: 160 } as const;
 const HURRY = 3;
 /** A picture that does not load must not hold the fight for ever, in milliseconds. */
 const LONGEST_WAIT = 4000;
@@ -86,6 +88,8 @@ export class Arena extends Container {
   private readonly title = new Text({ text: "", style: { fontFamily: "Nunito", fontSize: 28, fontWeight: "900", fill: "#ff6b6b", stroke: { color: "#0a3a44", width: 5, join: "round" } }, resolution: 2 });
   private readonly fighters = new Map<number, FighterView>();
   private lit: readonly FighterView[] = [];
+  /** The name on the field was told again by a further blow. */
+  private popping = false;
   private titleLeft = 0;
   private shaking = SHAKE.length * SHAKE_STEP;
   private middle: readonly [number, number] = [0, 0];
@@ -209,6 +213,8 @@ export class Arena extends Container {
     this.moveWide(seconds * PACE);
     this.titleLeft = Math.max(0, this.titleLeft - seconds * 1000);
     this.title.alpha = Math.min(1, this.titleLeft / 250);
+    const young = Math.max(0, 1 - (TITLE_TIME - this.titleLeft) / Pop.milliseconds);
+    this.title.scale.set(this.field.scale.x * (1 + (this.popping ? Pop.from - 1 : 0) * young));
   }
   private shake(seconds: number): void {
     if (this.shaking >= SHAKE.length * SHAKE_STEP) return;
@@ -217,7 +223,8 @@ export class Arena extends Container {
     this.field.position.set(this.middle[0] + off, this.middle[1] + off);
   }
   /** Words in the middle of the field, for a moment. */
-  say(words: string): void {
+  say(words: string, again = false): void {
+    this.popping = again;
     this.title.text = words;
     this.titleLeft = TITLE_TIME;
   }
@@ -277,7 +284,8 @@ export class Arena extends Container {
     if (!this.open) return;
     const [from, to] = [this.fighters.get(deed.from), this.fighters.get(deed.to)];
     if (deed.words) this.say(deed.words);
-    const say = (words: string): void => this.say(words);
+    const again = Number(deed.source.chain ?? 0) > 0;
+    const say = (words: string): void => this.say(words, again && words === deed.source.skill);
     const pictures: (Promise<void> | undefined)[] = [];
     /** A skill on several comes as one cast, and then as one blow for each who is hit, told by the one who suffers it. */
     const suffered = deed.source.skillEff ? this.casting.get(deed.to) : undefined;

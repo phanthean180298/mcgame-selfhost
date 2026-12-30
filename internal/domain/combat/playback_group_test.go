@@ -90,20 +90,23 @@ func TestBuildPlaybackRounds_EveryBlowOfAnAreaChainIsACastOfItsOwn(t *testing.T)
 	}
 }
 
-func TestChainBlowsTellTheirNumberAndOnlyLongChainsTheirName(t *testing.T) {
-	for _, long := range []bool{false, true} {
+func TestChainBlowsTellTheirNumberAndLongOrGrowingChainsTheirName(t *testing.T) {
+	for _, kind := range []struct {
+		long, named bool
+		growth      float64
+	}{{}, {long: true, named: true}, {growth: 0.4, named: true}} {
 		tp, hero, foe := effectBattle(t)
 		hero.EntityType, hero.Combo, hero.Hit = ParticipantTypePet, 100, 100000
 		foe.MaxHP, foe.CurrentHP = 1<<40, 1<<40
-		sk := &skill.SkillTemplate{ID: 5361, Name: "Heartbeat", SkillType: skill.SkillTypeMagic, Multiplier: 0.6, LongChain: long}
+		sk := &skill.SkillTemplate{ID: 5361, Name: "Heartbeat", SkillType: skill.SkillTypeMagic, Multiplier: 0.6, LongChain: kind.long, ChainGrowth: kind.growth}
 		number := 0
 		for _, action := range tp.chainBlows(hero, foe, sk, chainRuleOf(hero, sk, ActionTypeSkill), ActionTypeSkill, sk.ID, 0) {
 			if action.ActionType != ActionTypeSkill {
 				continue
 			}
 			number++
-			if action.ChainBlow != number || (action.SkillName != "") != long {
-				t.Fatalf("long %v: blow %d has number %d and name %q", long, number, action.ChainBlow, action.SkillName)
+			if action.ChainBlow != number || (action.SkillName != "") != kind.named {
+				t.Fatalf("%+v: blow %d has number %d and name %q", kind, number, action.ChainBlow, action.SkillName)
 			}
 		}
 	}

@@ -9,8 +9,8 @@
 // times the attack, which fits the "3000%+" of a player on the forum of the original.
 // Three magic skills of pets (LongChain, named in chain_growth.go) go on like a plain attack, 11 blows at most, each as
 // strong as the first. One that reaches several targets strikes all who still stand with every blow, one roll for all.
-// The first deed of every blow after the first carries its number for the client. A LongChain skill also tells its name
-// again there, so that the name shows with every blow, as the owner asked.
+// The first deed of every blow after the first carries its number for the client. A LongChain skill and one
+// that grows also tell their name again there, so that the name shows with every blow, as the owner asked.
 // When a character or a pet strikes back, its chain chance is also weighed by its counter rate. For a character 80% of it
 // always counts and the other 20% grow with the counter rate: with 50 chain a counter rate of 40 gives a chance of 44% and one of
 // 70 gives 47%. For a pet the part that grows is 70%, so a full counter rate raises its chain by half, but never above 75%; a pet
@@ -103,7 +103,7 @@ func tellChain(blow []*BattleAction, actor *Participant, sk *skill.SkillTemplate
 	}
 	first := *blow[0]
 	first.ChainBlow = number
-	if chainsLong(actor, sk) {
+	if sk.ChainGrowth > 0 || chainsLong(actor, sk) {
 		first.SkillName = sk.Name
 	}
 	return append([]*BattleAction{&first}, blow[1:]...)
