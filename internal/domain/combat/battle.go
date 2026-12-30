@@ -668,6 +668,7 @@ type Battle struct {
 	BossCtx                  *BossContext
 	departed                 []Departed
 	leads                    map[int]bool
+	counterChains            *counterChains
 	turn                     sync.Mutex
 	ending                   atomic.Bool
 	mu                       sync.RWMutex
@@ -694,6 +695,7 @@ func NewBattle(battleType BattleType, mapID int) *Battle {
 		RoundComplete:     true,
 		StatusManager:     NewStatusEffectManager(),
 		PendingPetRewards: make([]PetReward, 0),
+		counterChains:     currentCounterChains(),
 	}
 }
 
