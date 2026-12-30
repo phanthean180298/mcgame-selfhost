@@ -1,6 +1,6 @@
 -- The shop of "Hoang Thú Tranh Hùng" (shop 136, points 245) for a database that already has its seeds. A new database gets
 -- the same rows from supabase/seeds. Migrations hold no rows, so this file is run once, with the build that brings the
--- arena. Running it again changes nothing, and prices already edited on the admin page stay as they are.
+-- arena. Running it again only adds places that are missing, and prices already edited on the admin page stay as they are.
 begin;
 insert into "data"."data_tbl_shop" ("id", "name", "type") values (136, 'Shop Hoang Thú', 2)
 on conflict ("id") do nothing;
@@ -52,6 +52,11 @@ insert into "data"."data_tbl_shop_slot" ("id", "amount", "gold", "gt", "item_id"
     (1000049, -1, 0, 0, 4076, 0, 3750, 0, 245, 0, 0, 45, 0, 0, 1.000000, 0, 136, 0, 29),
     (1000050, -1, 0, 0, 3968, 0, 100, 0, 245, 0, 0, 46, 0, 0, 1.000000, 0, 136, 0, 29),
     (1000051, -1, 0, 0, 2569, 0, 100, 0, 245, 0, 0, 47, 0, 0, 1.000000, 0, 136, 0, 29),
+    (1000052, -1, 0, 0, 3731, 0, 1500, 0, 245, 0, 0, 5, 0, 0, 1.000000, 0, 136, 0, 29),
+    (1000053, -1, 0, 0, 3732, 0, 1500, 0, 245, 0, 0, 5, 0, 0, 1.000000, 0, 136, 0, 29),
+    (1000068, -1, 0, 0, 3733, 0, 1500, 0, 245, 0, 0, 5, 0, 0, 1.000000, 0, 136, 0, 29),
+    (1000069, -1, 0, 0, 3734, 0, 1500, 0, 245, 0, 0, 5, 0, 0, 1.000000, 0, 136, 0, 29),
+    (1000070, -1, 0, 0, 3735, 0, 1500, 0, 245, 0, 0, 5, 0, 0, 1.000000, 0, 136, 0, 29),
     (1000054, -1, 0, 0, 5000, 0, 40, 0, 245, 0, 0, 50, 0, 0, 1.000000, 0, 136, 0, 29),
     (1000055, -1, 0, 0, 5001, 0, 40, 0, 245, 0, 0, 51, 0, 0, 1.000000, 0, 136, 0, 29)
 on conflict ("id") do nothing;
