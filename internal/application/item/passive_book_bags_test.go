@@ -1,9 +1,10 @@
-// The bags with a random skill book of pets, as Phan asked on 30 December 2026: what is in them, how evenly the books are
+// The bags with a random skill book of pets, as Phan asked on 30 December 2026: what is in them, how often each book is
 // drawn, that bag and book stay unlocked, and what the shops of the two pet arenas ask for them.
 package item
 
 import (
 	"context"
+	"math"
 	"os"
 	"regexp"
 	"slices"
@@ -19,6 +20,8 @@ const (
 	classicBookBag = 1000031
 	passiveMidBag  = 1000032
 	passiveHighBag = 1000033
+	bagOpenings    = 40000
+	highBookShare  = 0.30
 )
 
 var (
@@ -28,16 +31,15 @@ var (
 	bookBags     = map[int][]int{classicBookBag: classicBooks, passiveMidBag: passiveMid, passiveHighBag: slices.Concat(passiveMid, passiveHigh)}
 )
 
-func TestPassiveBookBagsDrawEveryBookEvenlyAndKeepTheLock(t *testing.T) {
+func TestPassiveBookBagsDrawTheBooksByTheirSharesAndKeepTheLock(t *testing.T) {
 	manager, bags := seededBags(t)
 	for bag, books := range bookBags {
 		if len(bags[bag]) != len(books) {
 			t.Fatalf("bag %d holds %d rows, want %d", bag, len(bags[bag]), len(books))
 		}
 		drawn := map[int]int{}
-		const each = 400
 		handler := &awardEffectHandler{itemService: NewService(newItemServiceTestRepo(), zap.NewNop()), gameData: manager}
-		for range each * len(books) {
+		for range bagOpenings {
 			for _, award := range handler.resolveAwards(bag, bags[bag]) {
 				drawn[award.AwardID]++
 			}
@@ -45,12 +47,28 @@ func TestPassiveBookBagsDrawEveryBookEvenlyAndKeepTheLock(t *testing.T) {
 		total := 0
 		for _, book := range books {
 			total += drawn[book]
-			if drawn[book] < each/2 || drawn[book] > each*2 {
-				t.Errorf("bag %d gave book %d %d times, about %d expected", bag, book, drawn[book], each)
+			share := 1 / float64(len(books))
+			if bag == passiveHighBag {
+				share = (1 - highBookShare) / float64(len(passiveMid))
+				if slices.Contains(passiveHigh, book) {
+					share = highBookShare / float64(len(passiveHigh))
+				}
+			}
+			if got := float64(drawn[book]) / bagOpenings; math.Abs(got-share) > share/4 {
+				t.Errorf("bag %d gave book %d in %.4f of its openings, want %.4f", bag, book, got, share)
 			}
 		}
-		if total != each*len(books) {
-			t.Errorf("bag %d gave %d of its books in %d openings", bag, total, each*len(books))
+		if total != bagOpenings {
+			t.Errorf("bag %d gave %d of its books in %d openings", bag, total, bagOpenings)
+		}
+		if bag == passiveHighBag {
+			high := 0
+			for _, book := range passiveHigh {
+				high += drawn[book]
+			}
+			if got := float64(high) / bagOpenings; math.Abs(got-highBookShare) > 0.02 {
+				t.Errorf("high books in %.3f of the openings, want %.2f", got, highBookShare)
+			}
 		}
 		for _, locked := range []bool{false, true} {
 			result, _ := openSeeded(t, manager, bag, locked)

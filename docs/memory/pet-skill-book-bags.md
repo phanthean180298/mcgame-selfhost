@@ -9,7 +9,7 @@ Asked for by the owner: random, unlocked bags for the points of the two pet aren
 | 1000033 Túi Quà Kỹ Năng Bị Động Trung Cao Cấp | the same 11 and their high forms 2574 to 2584 | no | 15,000 |
 
 - The bags are new things of our own. The original bag 3621 lets the player choose one of the five and is locked; it stays as it was, for its other sources. The original bag 3012 stays without contents.
-- Every book has the same weight, 100. In the third bag this makes half of the books high ones: the owner gave no share, so this waits for a word from the owner. Supreme books (3216 to 3226, 20,000 points each in shop 98) are not in it.
+- In the first two bags every book has the same weight, 100. In the third the high books have 60 against 100: the draw (`award_picker.go`) makes that 30% high and 70% intermediate, as the owner said on 30 Dec 2026, each book of a grade equally often. Supreme books (3216 to 3226, 20,000 points each in shop 98) are not in it.
 - Contents and shares are rows of `data.bag_contents`, edited live on `/dashboard/box-items/<id>`; prices on `/dashboard/shops`.
 - Bag and book are unlocked and can be traded. A locked bag would give a locked book.
 - Not approved, so not done: the sale of the 11 intermediate books for gold in the big shop (hidden slots 3884 and 3889 to 3896).
