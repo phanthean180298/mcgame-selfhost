@@ -1,8 +1,9 @@
 // Open-sourced by BaoLT
 
 // The blow struck back by a fighter that was hit. It chains by the fighter's own chain chance like a plain attack, 11
-// blows at most for characters and pets, each at CounterDamageMulti (the owner, 30 December 2026). That half strength is a
-// number of the first commit of this server; no source of the original gives one.
+// blows at most for characters and pets, each as strong as a plain attack (the owner, 30 December
+// 2026). A monster keeps CounterDamageMulti and one more blow; that half strength is a number of the first commit of this
+// server, no source of the original gives one.
 // After an area skill only the one it was aimed at strikes back, once all blows of the skill are done (the owner, same day).
 package combat
 
@@ -16,14 +17,18 @@ import (
 
 const counterSkillID = 1001
 
-func counterSkill() *skill.SkillTemplate {
+func counterSkill(fighter *Participant) *skill.SkillTemplate {
+	strength := 1.0
+	if fighter.EntityType == ParticipantTypeCreature {
+		strength = CounterDamageMulti
+	}
 	return &skill.SkillTemplate{
 		ID:         counterSkillID,
 		Name:       "Counter",
 		SkillType:  skill.SkillTypePhysical,
 		TargetType: skill.TargetTypeSingle,
 		BaseDamage: 5,
-		Multiplier: CounterDamageMulti,
+		Multiplier: strength,
 		Range:      1,
 	}
 }
@@ -116,7 +121,7 @@ func (tp *TurnProcessor) buildCounterActions(counterAttacker, originalAttacker *
 	}
 
 	if !counterResult.IsMiss {
-		actions = append(actions, tp.chainBlows(counterAttacker, originalAttacker, counterSkill(), chainRuleOf(counterAttacker.timedView(), counterSkill(), ActionTypeAttack), ActionTypeAttack, counterSkillID, counterAttacker.CurrentMP)...)
+		actions = append(actions, tp.chainBlows(counterAttacker, originalAttacker, counterSkill(counterAttacker), chainRuleOf(counterAttacker.timedView(), counterSkill(counterAttacker), ActionTypeAttack), ActionTypeAttack, counterSkillID, counterAttacker.CurrentMP)...)
 	}
 
 	actions = append(actions, &BattleAction{

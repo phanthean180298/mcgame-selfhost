@@ -93,7 +93,7 @@ Tự đặt, không có nguồn:
 | Thang phòng ngự | 300 + 5 x cấp; với quái thì lấy số lớn hơn giữa nó và công của người đánh (Phan duyệt 25/12) | `defenseReduction` |
 | Theo cấp người đánh | +2% sát thương mỗi cấp | `damage.go` |
 | Dao động | 90% đến 110% | `damage.go` |
-| Đòn liên kích (kỹ năng, quái), đòn phản kích | 60%, 50% (có từ bản code đầu tiên 03/10/2026, không ghi nguồn) | `damage.go` |
+| Đòn liên kích, đòn phản kích của quái (người và pet: 100%, Phan chọn 30/12/2026) | 60%, 50% (có từ bản code đầu tiên 03/10/2026, không ghi nguồn) | `damage.go` |
 | Mỗi đòn liên của đánh thường, người và pet | 100%, tối đa 11 đòn | `chain_blows.go` |
 | Trần né, giảm sát thương | 50%, 75% | `damage.go` |
 | Máu quái thường và quái Mạnh ở map | 22 boss map theo bảng máu người chơi bản gốc ghi năm 2010 (lequ.com); các con khác: thể chất x tư chất x `life` x 0,4 mỗi cấp, chỉnh theo bảng đó. Quái thường không có bảng riêng nên vẫn là suy luận. Từ 29/12/2026 quái Mạnh từ cấp 80 có máu tối thiểu 33,05 x cấp^1,5744 (cấp 112: 55.600, cấp 160: 97.500), bằng nửa đường máu boss của bảng 2010. Đây là số suy ra, không phải số gốc, Phan chưa chọn số; bỏ lại bằng `strongFloorScale = 0` | `wild_stats.go` |

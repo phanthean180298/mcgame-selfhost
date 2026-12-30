@@ -84,7 +84,7 @@ func CalculateDamage(attacker, defender *Participant, sk *skill.SkillTemplate) *
 }
 
 func CalculateCounterDamage(defender, attacker *Participant) *DamageResult {
-	return CalculateDamage(defender, attacker, counterSkill())
+	return CalculateDamage(defender, attacker, counterSkill(defender))
 }
 
 func CheckCombo(attacker *Participant) bool {

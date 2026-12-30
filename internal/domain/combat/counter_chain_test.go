@@ -87,3 +87,11 @@ func TestAreaSkillIsAnsweredThroughTheWholeCast(t *testing.T) {
 		t.Fatalf("focus %d blows, other %d", blowsOf(actions, second.ID, counterSkillID), blowsOf(actions, foe.ID, counterSkillID))
 	}
 }
+
+func TestCounterOfAPlayerIsAsStrongAsAPlainAttack(t *testing.T) {
+	for kind, want := range map[ParticipantType]float64{ParticipantTypeCharacter: 1, ParticipantTypePet: 1, ParticipantTypeCreature: CounterDamageMulti} {
+		if got := counterSkill(&Participant{EntityType: kind}).Multiplier; got != want {
+			t.Errorf("%v: %v, want %v", kind, got, want)
+		}
+	}
+}

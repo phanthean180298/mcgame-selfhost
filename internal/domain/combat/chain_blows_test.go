@@ -32,7 +32,8 @@ func TestBlowsOfAChain(t *testing.T) {
 		{"growing skill at 125", ParticipantTypeCharacter, growing, ActionTypeSkill, 125, 13, 41.6},
 		{"long chain of a pet", ParticipantTypePet, long, ActionTypeSkill, 100, 11, 16.5},
 		{"long chain of a monster", ParticipantTypeCreature, long, ActionTypeSkill, 100, 2, 2.4},
-		{"another skill", ParticipantTypeCharacter, other, ActionTypeSkill, 100, 2, 2.4},
+		{"another skill", ParticipantTypeCharacter, other, ActionTypeSkill, 100, 2, 3},
+		{"another skill of a monster", ParticipantTypeCreature, other, ActionTypeSkill, 100, 2, 2.4},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
