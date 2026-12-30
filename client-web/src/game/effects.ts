@@ -14,7 +14,7 @@ export type Kind = "fire" | "nature" | "water" | "ice" | "thunder" | "earth" | "
  * `beat` is for skills that strike blow after blow: every blow after the first starts at this part of the picture (0 to 1) and plays fast. `from` is where a picture starts now.
  * Only files with numbers below 100000 and a few after them belong to fights: 102xxx are the crowns and lights that people wear, 103xxx to 106xxx belong to windows.
  */
-export interface Effect { readonly look: string; readonly times?: number; readonly wide?: string; readonly bullet?: string; readonly aimed?: boolean; readonly own?: string; readonly around?: boolean; readonly beat?: number; readonly from?: number }
+export interface Effect { readonly look: string; readonly times?: number; readonly wide?: string; /** Everyone keeps their own picture under the wide one. */ readonly also?: boolean; readonly bullet?: string; readonly aimed?: boolean; readonly own?: string; readonly around?: boolean; readonly beat?: number; readonly from?: number }
 const whole = (number: string): string => `2080130${number}`;
 const eff = (number: string, more: Partial<Effect> = {}): Effect => ({ look: whole(number), ...more });
 export const EFFECTS: Readonly<Record<Kind, Effect>> = {

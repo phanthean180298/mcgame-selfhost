@@ -12,8 +12,8 @@ import type { Effect } from "./effects.ts";
  * and named no fault in the others. Liệt Diệm, Ma Tính, Nộ Lôi Chiến and Hồng Liên Xung Trảm were shown there as guesses.
  */
 const file = (number: string): string => `2080130000${number}`;
-const shows = (look: string, more: { readonly wide?: string; readonly bullet?: string; readonly own?: string; readonly around?: boolean } = {}): Effect =>
-  ({ look: file(look), ...(more.own ? { own: file(more.own) } : {}), ...(more.around ? { around: true } : {}), ...(more.wide ? { wide: file(more.wide) } : {}), ...(more.bullet ? { bullet: file(more.bullet) } : {}) });
+const shows = (look: string, more: { readonly wide?: string; readonly bullet?: string; readonly own?: string; readonly around?: boolean; readonly also?: boolean } = {}): Effect =>
+  ({ look: file(look), ...(more.own ? { own: file(more.own) } : {}), ...(more.around ? { around: true } : {}), ...(more.also ? { also: true } : {}), ...(more.wide ? { wide: file(more.wide) } : {}), ...(more.bullet ? { bullet: file(more.bullet) } : {}) });
 /** 1 Quang, 2 Ám, 3 Phong, 4 Địa, 5 Thủy, 6 Hỏa. */
 type ByElement = Readonly<Record<number, Effect>>;
 const SKILLS: Readonly<Record<string, ByElement>> = {
@@ -44,13 +44,54 @@ const KNIGHT: Readonly<Record<string, Effect>> = {
 };
 /**
  * Warrior and Healer, 30 Dec 2026. Phan knew 319 (a crystal that breaks) as Phá Toái and 325 as Thần Chi Mệnh, and that the numbers of one class lie together.
- * 320 is the next number after Phá Toái, so it stands for Hậu Phát Chế Nhân: a guess. 321 to 324, 326, 327 and 330 are missing in our files.
+ * 321 to 324, 326, 327 and 330 are missing in our files. The rest of the Warrior and the Musician are a trial Phan asked for: they follow the table of
+ * another rebuild (github.com/saianhhg93/BB-MCG, Apache 2.0), which chose by what a skill does and how a picture looks. It is no data of the original.
+ * Not taken from there, because Phan said ours is right: Phá Toái, Xung Kích and Họa Địa Vi Lao.
  */
-const WARRIOR: Readonly<Record<string, Effect>> = { "phá toái": shows("319"), "hậu phát chế nhân": shows("320") };
+const code = (number: string): string => `2080130${number}`;
+const SHIELD_FIELD: Effect = { look: file("032"), wide: file("433"), also: true };
+const DARK_FIELD: Effect = { look: code("010016"), wide: file("433"), also: true };
+const NOTES_FALL = shows("333");
+const STAVE: Effect = { look: code("001320") };
+const WARRIOR: Readonly<Record<string, Effect>> = {
+  "khai sơn chi lực": shows("320"),
+  "phá toái": shows("319"),
+  "hậu phát chế nhân": shows("008"),
+  "thuẫn kích": { look: code("010002") },
+  "kinh nhận bích lũy": SHIELD_FIELD,
+  "áo nghĩa - kinh nhận bích lũy": SHIELD_FIELD,
+  "phục hồi cuồng nộ": { look: code("010014") },
+  "khiêu khích": shows("420"),
+  "ôm bom cùng chết": { look: code("010012") },
+};
+const MUSICIAN: Readonly<Record<string, Effect>> = {
+  "lạc kích": STAVE,
+  "khinh nhu chi âm": shows("312"),
+  "tứ diện sở ca": shows("459"),
+  "thôi miên khúc": NOTES_FALL,
+  "điệp khúc miên hoa": NOTES_FALL,
+  "tiết tấu chưởng khống": shows("452"),
+  "mê mị chi âm": shows("311"),
+  "thích đạp chi âm": STAVE,
+  "âm hưởng cuồng triều": shows("312", { wide: "405", also: true }),
+  "trọng kim chi hồn": shows("443"),
+  "tà năng kết giới": DARK_FIELD,
+  "áo nghĩa - tà năng kết giới": DARK_FIELD,
+  "hỗn ma âm": NOTES_FALL,
+  "nguyên tố chú": shows("313"),
+  "hư nhược chú": shows("432"),
+  "tiếng ca mỹ nhân ngư": shows("430"),
+  "lạc phù kết giới": { look: code("010016") },
+  "tê phong liệt": shows("418"),
+  "hồng liên chi viêm": shows("420"),
+  "chất nham kết giới": { look: code("010003") },
+  "yến hội chúng thần": shows("452"),
+  "cuồng hoan pandora": NOTES_FALL,
+};
 const HEALER: Readonly<Record<string, Effect>> = { "thần chi mệnh": shows("325") };
 /** The two skills of the rabbit throw an electric bolt at everyone they reach. No table of the original names their picture, so the bolt and its strike are drawn anew for the owner (30 Dec 2026). */
 const RABBIT_BOLT: Effect = { look: "2080130900009", bullet: "2080130900008", aimed: true, beat: 0 };
 const RABBIT: Readonly<Record<string, Effect>> = { "nhịp đập trái tim": RABBIT_BOLT, "quyến luyến không rời": RABBIT_BOLT };
 /** The server tells the element of a Marksman skill beside the name. Without it nothing is known here. Skills of the Knight have none. */
-export const classSkillEffect = (name: string, element: number): Effect | undefined => SKILLS[name]?.[element] ?? KNIGHT[name] ?? WARRIOR[name] ?? HEALER[name] ?? RABBIT[name];
-export const CLASS_SKILL_LOOKS: readonly string[] = [...Object.values(SKILLS).flatMap((all) => Object.values(all)), ...[KNIGHT, WARRIOR, HEALER].flatMap((all) => Object.values(all))].flatMap(({ look, wide, bullet, own }) => [look, wide, bullet, own].filter((one) => one !== undefined));
+export const classSkillEffect = (name: string, element: number): Effect | undefined => SKILLS[name]?.[element] ?? KNIGHT[name] ?? WARRIOR[name] ?? MUSICIAN[name] ?? HEALER[name] ?? RABBIT[name];
+export const CLASS_SKILL_LOOKS: readonly string[] = [...Object.values(SKILLS).flatMap((all) => Object.values(all)), ...[KNIGHT, WARRIOR, MUSICIAN, HEALER].flatMap((all) => Object.values(all))].flatMap(({ look, wide, bullet, own }) => [look, wide, bullet, own].filter((one) => one !== undefined));

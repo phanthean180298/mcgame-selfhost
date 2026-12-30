@@ -325,8 +325,9 @@ export class Arena extends Container {
     if (suffered && !suffered.around) {
       /** One picture over the whole field stands for the blows on several, where the original has such a picture. */
       const together = round.filter((one) => one.to === deed.to && one.source.skillEff);
-      if (!suffered.wide || together.length < 2) pictures.push(from?.show(this.now(suffered)));
-      else if (together[0] === deed) pictures.push(this.showWide(suffered.wide));
+      const wide = together.length < 2 ? undefined : suffered.wide;
+      if (!wide || suffered.also) pictures.push(from?.show(this.now(suffered)));
+      if (wide && together[0] === deed) pictures.push(this.showWide(wide));
     }
     if (!from && typeof deed.source.skill === "string") say(deed.source.skill);
     if (from && to && deed.source.bullet) void this.shoot(String(deed.source.bullet), from, to);
