@@ -1,5 +1,8 @@
 // Open-sourced by BaoLT
 
+// Every Tiêu Diêu Phù carries one player or a whole party: the owner decided on 30 Dec 2026 that nobody needs the
+// Cao Cấp one any more, which departs from the original on purpose. The leader pays once for the party. The server
+// takes one with an end date first, then a plain one, then a Cao Cấp one somebody still holds, then the gold of a plain one.
 package item
 
 import (
@@ -26,10 +29,7 @@ const (
 	itemTransportSeniorDay       = 4942
 )
 
-const (
-	transportRegularGoldCost int64 = 3
-	transportSeniorGoldCost  int64 = 5
-)
+const transportGoldCost int64 = 3
 
 var transportSeniorPriority = []int{
 	itemTransportSenior,
@@ -41,7 +41,7 @@ var transportSeniorPriority = []int{
 	itemTransportSeniorDay,
 }
 
-var transportRegularPriority = append([]int{
+var transportPriority = append([]int{
 	itemTransportRegular,
 	itemTransportMonth,
 	itemTransportHalfMonth,
@@ -49,7 +49,7 @@ var transportRegularPriority = append([]int{
 }, transportSeniorPriority...)
 
 func (h *Handler) UseTransport(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
-	return h.handleTransport(ctx, args, transportRegularPriority, transportRegularGoldCost, false)
+	return h.handleTransport(ctx, args, false)
 }
 
 func (h *Handler) UseTransportGroup(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
@@ -70,18 +70,12 @@ func (h *Handler) UseTransportGroup(ctx *rtmp.RPCContext, args []interface{}) (i
 		}
 	}
 
-	if !isLeader {
-		return h.handleTransport(ctx, args, transportRegularPriority, transportRegularGoldCost, false)
-	}
-
-	return h.handleTransport(ctx, args, transportSeniorPriority, transportSeniorGoldCost, true)
+	return h.handleTransport(ctx, args, isLeader)
 }
 
 func (h *Handler) handleTransport(
 	ctx *rtmp.RPCContext,
 	args []interface{},
-	itemPriority []int,
-	goldCost int64,
 	isGroupTransport bool,
 ) (interface{}, error) {
 	if len(args) < 1 {
@@ -99,22 +93,20 @@ func (h *Handler) handleTransport(
 		return nil, err
 	}
 
-	return h.chargeAndTransport(ctx, characterID, newMapID, itemPriority, goldCost, isGroupTransport)
+	return h.chargeAndTransport(ctx, characterID, newMapID, isGroupTransport)
 }
 
 func (h *Handler) chargeAndTransport(
 	ctx *rtmp.RPCContext,
 	characterID int64,
 	newMapID int,
-	itemPriority []int,
-	goldCost int64,
 	isGroupTransport bool,
 ) (interface{}, error) {
 	if !h.isTeleportableMap(newMapID) {
 		return nil, nil
 	}
 
-	consumedItem, templateID, err := h.consumePreferredItem(ctx, characterID, itemPriority)
+	consumedItem, templateID, err := h.consumePreferredItem(ctx, characterID, transportPriority)
 	if err != nil {
 		return nil, err
 	}
@@ -126,11 +118,11 @@ func (h *Handler) chargeAndTransport(
 		if err != nil || char == nil {
 			return nil, err
 		}
-		if !charHasGold(char, goldCost) {
+		if !charHasGold(char, transportGoldCost) {
 			_ = ctx.Connection.SendCallback("onSystemMidMsgOrNote", "Bạn không có Tiêu Diêu Phù và không đủ Vàng để dịch chuyển.")
 			return nil, nil
 		}
-		charDeductGold(char, goldCost)
+		charDeductGold(char, transportGoldCost)
 		if err := h.charService.Update(ctx.Context, char); err != nil {
 			return nil, err
 		}

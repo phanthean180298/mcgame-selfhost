@@ -302,6 +302,19 @@ test("a scroll with an end date and one for groups count too, an old one does no
   expect((await wayOf(scrolls(2947))).flights).toBe(2);
   expect((await wayOf(scrolls(1515, Date.now() - 1))).flights).toBe(0);
 });
+test("a leader takes the whole group along, a player alone does not", async () => {
+  const table = data as { flights: readonly number[] };
+  for (const leads of [true, false]) {
+    table.flights = [HOME, FIELD];
+    const asked: boolean[] = [];
+    const made = world({ things: scrolls(1036), fly: (map: number, group: boolean) => { asked.push(group); made.scene.mapId = map; return Promise.resolve({ success: true }); } });
+    Object.assign(made.scene, { leads });
+    made.auto.start({ ...settings, rides: true });
+    await vi.advanceTimersByTimeAsync(120_000);
+    table.flights = [];
+    expect(asked).toEqual([leads, leads]);
+  }
+});
 test("without a scroll the log says why it walks, and gold is never spent", async () => {
   const { flights, log } = await wayOf(new Map());
   expect(flights).toBe(0);

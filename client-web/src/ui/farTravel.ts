@@ -27,7 +27,7 @@ export function farTravel(scene: Scene, ui: HTMLElement, tell: (words: string) =
     if (scene.follows) return tell("Bạn đang đi theo nhóm trưởng.");
     if (scene.fighting) return tell("Đang trong trận, chưa dịch chuyển được.");
     const name = names[goal.map] ?? "bản đồ đó";
-    const { free, words } = fareFor([...lying(session.things, Places.bag).values()], scene.leads, Date.now(), PURSES[session.pay.gold]!);
+    const { free, words } = fareFor([...lying(session.things, Places.bag).values()], Date.now(), PURSES[session.pay.gold]!);
     if (free) return fly(goal, landing, scene.leads, name);
     askBox(ui, "Dịch chuyển", `Chưa có đường đi bộ đến ${name}. Dùng Tiêu Diêu Phù để đến đó? ${words}`, () => void fly(goal, landing, scene.leads, name));
   };

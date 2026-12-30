@@ -81,7 +81,7 @@ export class WorldMap {
       scene.stay();
       await attempt(session, this.tell, session.ask(group ? "useTransportGroup" : "useTransport", map, true).then(() => this.done()), `Chưa đến được ${name}.`);
     };
-    const { asks, words } = fareFor([...lying(session.things, Places.bag).values()], group, Date.now(), PURSES[session.pay.gold]!);
+    const { asks, words } = fareFor([...lying(session.things, Places.bag).values()], Date.now(), PURSES[session.pay.gold]!);
     if (!asks) return void leave();
     askBox(this.ui, "Dịch chuyển", `Đến ${name}? ${words}`, () => void leave());
   }

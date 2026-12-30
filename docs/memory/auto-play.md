@@ -95,6 +95,6 @@ The assistant takes everything it can play from the board at once, up to 25 open
 ## Staying on, and scrolls
 - A run switches automatic fighting on without counting it as the choice of the player, and only the player's Dừng puts it back.
 - With "Dùng Tiêu Diêu Phù" ticked and a scroll in the bag, every way to another map begins with `useTransport`, the next map included (30/12: before, ways of one or two gates were walked, which Phan reported). Maps without `t` above 0 are reached from the nearest one a scroll leads to, or on foot when they are next door. Every kind of scroll counts that the server takes (`fareFor` in `game/world.ts`): with an end date, plain, for groups.
-- In a group the old limit of three gates stays (`ScrollSteps.grouped`), because the server takes whoever flies alone out of the group.
+- A leader flies with the whole group (`useTransportGroup`), since any scroll carries a group (30/12). For a member the old limit of three gates stays (`ScrollSteps.grouped`), because the server takes whoever flies alone out of the group.
 - Without a scroll in the bag the log says so and the character walks. The server would take 3 gold then, so the client never calls it.
 - The scroll costs 15,000 silver, 10 at a time, in the shops 5 to 10. The player buys it.

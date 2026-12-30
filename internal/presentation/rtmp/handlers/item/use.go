@@ -338,15 +338,7 @@ func (h *Handler) UseItemGold(ctx *rtmp.RPCContext, args []interface{}) (interfa
 		return map[string]interface{}{"success": true}, nil
 	}
 
-	isGroupTransport := isGroupTransportItem(templateID)
-	priority := transportRegularPriority
-	cost := transportRegularGoldCost
-	if isGroupTransport {
-		priority = transportSeniorPriority
-		cost = transportSeniorGoldCost
-	}
-
-	return h.chargeAndTransport(ctx, characterID, newMapID, priority, cost, isGroupTransport)
+	return h.chargeAndTransport(ctx, characterID, newMapID, isGroupTransportItem(templateID))
 }
 
 var groupTransportTemplateIDs = map[int]struct{}{

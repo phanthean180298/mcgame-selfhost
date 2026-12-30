@@ -62,25 +62,23 @@ const ROWS: readonly (readonly [map: number, land: number, x: number, y: number,
 export const SPOTS: readonly Spot[] = ROWS.map(([map, land, x, y, level, side]) => ({ map, land, x, y, level, side }));
 export const landOf = (map: number): number => SPOTS.find((spot) => spot.map === map)?.land ?? 1;
 
-/** The scrolls that carry somebody to a place on the picture. The server takes one with an end date first, then a plain one, then gold. */
+/** The scrolls that carry somebody to a place on the picture. Every kind carries one player or a whole group. The server takes one with an end date first, then a plain one, then one for groups, then gold. */
 const SCROLL = 1036;
 const GROUP_SCROLL = 2947;
-const TIMED = [1363, 2946, 1515];
-const GROUP_TIMED = [2948, 2949, 2950, 3722, 4941, 4942];
-const [PRICE, GROUP_PRICE] = [3, 5];
+const TIMED = [1363, 2946, 1515, 2948, 2949, 2950, 3722, 4941, 4942];
+const PRICE = 3;
 export interface Scroll { readonly template: number; readonly equipment: boolean; readonly until?: number }
 /** The place nearest to a map that a scroll carries to: the map itself, or one from which a road leads there. */
 export function landingFor(ways: Ways, map: number): number | undefined {
   if (REACHED.includes(map)) return map;
   return REACHED.flatMap((from) => { const found = wayTo(ways, from, map); return found ? [{ from, far: found.maps }] : []; }).sort((one, two) => one.far - two.far)[0]?.from;
 }
-/** What a journey costs. On the map of the world only a journey for gold asks first. It is free while a scroll with an end date is good. */
-export function fareFor(bag: readonly Scroll[], group: boolean, now: number, gold: string): { readonly asks: boolean; readonly free: boolean; readonly words: string } {
+/** What a journey costs, alone or with the whole group: the leader pays once. On the map of the world only a journey for gold asks first. It is free while a scroll with an end date is good. */
+export function fareFor(bag: readonly Scroll[], now: number, gold: string): { readonly asks: boolean; readonly free: boolean; readonly words: string } {
   const things = bag.filter(({ equipment }) => !equipment);
-  const timed = group ? GROUP_TIMED : [...TIMED, ...GROUP_TIMED];
-  if (things.some(({ template, until }) => timed.includes(template) && until !== undefined && until > now)) return { asks: false, free: true, words: "Tiêu Diêu Phù của bạn còn hạn, không tốn thêm." };
+  if (things.some(({ template, until }) => TIMED.includes(template) && until !== undefined && until > now)) return { asks: false, free: true, words: "Tiêu Diêu Phù của bạn còn hạn, không tốn thêm." };
   const has = (one: number): boolean => things.some(({ template }) => template === one);
-  if (!group && has(SCROLL)) return { asks: false, free: false, words: "Tốn 1 Tiêu Diêu Phù." };
+  if (has(SCROLL)) return { asks: false, free: false, words: "Tốn 1 Tiêu Diêu Phù." };
   if (has(GROUP_SCROLL)) return { asks: false, free: false, words: "Tốn 1 Tiêu Diêu Phù Cao Cấp." };
-  return { asks: true, free: false, words: `Bạn không có Tiêu Diêu Phù${group ? " Cao Cấp" : ""}, sẽ tốn ${group ? GROUP_PRICE : PRICE} ${gold}.` };
+  return { asks: true, free: false, words: `Bạn không có Tiêu Diêu Phù, sẽ tốn ${PRICE} ${gold}.` };
 }

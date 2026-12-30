@@ -34,27 +34,24 @@ func TestIsGroupTransportItem(t *testing.T) {
 	}
 }
 
-func TestTransportPriorityListsIncludeAllSeniors(t *testing.T) {
+func TestTransportPriorityIncludesAllSeniors(t *testing.T) {
 	for tid := range groupTransportTemplateIDs {
-		if !contains(transportRegularPriority, tid) {
-			t.Errorf("transportRegularPriority missing senior fallback id %d", tid)
-		}
-		if !contains(transportSeniorPriority, tid) {
-			t.Errorf("transportSeniorPriority missing senior id %d", tid)
+		if !contains(transportPriority, tid) {
+			t.Errorf("transportPriority missing senior fallback id %d", tid)
 		}
 	}
 }
 
-func TestTransportRegularPriorityPrefersRegularBeforeSenior(t *testing.T) {
+func TestTransportPriorityPrefersRegularBeforeSenior(t *testing.T) {
 	regularIDs := map[int]struct{}{1036: {}, 1363: {}, 2946: {}, 1515: {}}
 	seenSenior := false
-	for _, id := range transportRegularPriority {
+	for _, id := range transportPriority {
 		if _, ok := groupTransportTemplateIDs[id]; ok {
 			seenSenior = true
 			continue
 		}
 		if _, ok := regularIDs[id]; !ok {
-			t.Fatalf("transportRegularPriority contains unknown id %d", id)
+			t.Fatalf("transportPriority contains unknown id %d", id)
 		}
 		if seenSenior {
 			t.Fatalf("regular id %d appears after a senior id; regulars must come first", id)

@@ -736,7 +736,8 @@ export class Session {
   beginFlight(): void { this.line.send("beginFlying"); }
   endFlight(): void { this.line.send("stopFlying"); }
   /** Goes to any map with a scroll. Without one the server takes gold instead, so nobody may ask then. */
-  fly(map: number): Promise<Value> { return this.line.ask("useTransport", map); }
+  /** A leader takes the whole group along. Whoever flies alone is taken out of the group. */
+  fly(map: number, group: boolean): Promise<Value> { return this.line.ask(group ? "useTransportGroup" : "useTransport", map); }
   service(npc: number, choice: number): Promise<Value> { return this.line.ask("npcFuncOther", npc, choice); }
   openService(npc: number): Promise<Value> { return this.line.ask("npcFuncClick", npc); }
   /** The chest opens only with the second password. */

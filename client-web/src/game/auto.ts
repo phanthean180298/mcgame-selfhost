@@ -73,7 +73,7 @@ export type Leg = { readonly by: "foot"; readonly to: number } | { readonly by: 
 export interface Reach { readonly steps: number; readonly first: Leg | undefined }
 /** A ride counts more than a gate, so money is only spent where it saves a real detour. */
 const RIDE_STEPS = 3;
-/** What a scroll counts. Less than a gate: whoever carries scrolls wants no walk to another map at all. In a group it is kept for ways of three gates and more, because the server takes whoever flies alone out of the group. */
+/** What a scroll counts. Less than a gate: whoever carries scrolls wants no walk to another map at all. A leader takes the whole group along. A member keeps it for ways of three gates and more, because the server takes whoever flies alone out of the group. */
 export const ScrollSteps = { alone: 0.5, grouped: 2.5 } as const;
 const STEPS: Readonly<Record<Exclude<Leg["by"], "scroll">, number>> = { foot: 1, ride: RIDE_STEPS };
 

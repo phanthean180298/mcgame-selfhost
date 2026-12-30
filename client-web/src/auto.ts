@@ -264,12 +264,12 @@ export class Auto {
     };
   }
   /** Every kind the server takes counts, but only in the bag: without one there it would take gold. */
-  private get hasScroll(): boolean { return !fareFor([...lying(this.session.things, Places.bag).values()], false, Date.now(), "").asks; }
+  private get hasScroll(): boolean { return !fareFor([...lying(this.session.things, Places.bag).values()], Date.now(), "").asks; }
   private carried(item: number, where: readonly number[]): number { return [...lying(this.session.things, where).values()].reduce((sum, { template, equipment, count }) => sum + (!equipment && template === item ? count : 0), 0); }
   private countOf(item: number): number { return [...this.session.things.values()].reduce((sum, { template, equipment, count }) => sum + (!equipment && template === item ? count : 0), 0); }
   private reach(data: AutoData, ways: Ways): ReturnType<typeof reachFrom> {
     const { self, pay } = this.session;
-    return reachFrom(ways, this.settings.rides ? data.rides : {}, this.scene.mapId, numberOf(self, pay.silver), this.settings.rides && this.hasScroll ? data.flights : [], this.scene.leads || this.scene.follows ? ScrollSteps.grouped : ScrollSteps.alone);
+    return reachFrom(ways, this.settings.rides ? data.rides : {}, this.scene.mapId, numberOf(self, pay.silver), this.settings.rides && this.hasScroll ? data.flights : [], this.scene.follows ? ScrollSteps.grouped : ScrollSteps.alone);
   }
 
   /** Leaves the server the time it wants between two calls of the same kind, and does not wait for ever. */
@@ -346,7 +346,7 @@ export class Auto {
       this.say(this.settings.rides && !this.hasScroll ? `Trong túi không có Tiêu Diêu Phù, đi bộ đến ${goal}…` : `Đang đi bộ đến ${goal}…`);
       await this.scene.travel({ map: leg.to });
     }
-    else if (leg.by === "scroll") { this.say(`Dùng Tiêu Diêu Phù đến ${names[leg.to] ?? "bản đồ khác"}…`); await this.order("scroll", () => this.session.fly(leg.to)); }
+    else if (leg.by === "scroll") { this.say(`Dùng Tiêu Diêu Phù đến ${names[leg.to] ?? "bản đồ khác"}…`); await this.order("scroll", () => this.session.fly(leg.to, this.scene.leads)); }
     else {
       this.say(`Nhờ NPC đưa đến ${goal}…`);
       await this.walkTo(data, leg.npc, turn);
