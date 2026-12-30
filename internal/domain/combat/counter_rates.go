@@ -26,8 +26,15 @@ var (
 	}
 	counterRates = rewardbook.New(rewardbook.Table{
 		Key: "rate_counter_chain", Group: "Tỉ lệ", Title: "Phản liên: tỉ lệ phản ảnh hưởng đến liên",
-		Note: "Khi phản, liên = liên × (phần cố định + phần tăng × tỉ lệ phản), không vượt trần. Ai có liên gốc cao hơn trần " +
-			"thì tối đa bằng liên gốc. Trận đang đánh giữ số cũ, trận mới dùng số mới.",
+		Note: "Chỉ dùng khi đánh trả (phản), không đổi đòn đánh thường, chiêu tự ra và quái.\n" +
+			"Liên khi phản = liên gốc × (phần cố định + phần tăng × tỉ lệ phản). Liên này là khả năng ra thêm đòn sau mỗi đòn, tối đa 11 đòn.\n" +
+			"Phần cố định: phần liên luôn giữ, kể cả khi phản bằng 0. Tăng số này thì ai phản cũng nhiều đòn hơn.\n" +
+			"Phần tăng: phản càng cao càng được cộng, phản 100 thì cộng đủ. Tăng số này thì chỉ người phản cao mạnh lên.\n" +
+			"Trần: liên khi phản không vượt số này, trừ khi liên gốc đã cao hơn, lúc đó tối đa bằng liên gốc.\n" +
+			"Trần 70 là trung bình 3,3 đòn, 75 là 3,8, 80 là 4,6, 90 là 6,9.\n" +
+			"Ví dụ với số ban đầu: nhân vật 50 liên, 40 phản: 50 × (80% + 20% × 40%) = 44.\n" +
+			"Pet 57 liên, 100 phản: 57 × (80% + 70%) = 85,5, chạm trần nên còn 75.\n" +
+			"Trận đang đánh giữ số cũ, trận mới dùng số mới.",
 		Labels: []string{"Nhân vật", "Pet"}, Fields: counterFields,
 		Rows: rewardbook.Rows(counterFields, []float64{80, 20, 100}, []float64{80, 70, 75}),
 	})
