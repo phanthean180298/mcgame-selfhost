@@ -1,5 +1,5 @@
 // Characters that stand on a map only for some time: players already on the map see them come and go, and those with a
-// random place get another one each time they appear.
+// random place get another one each time they leave, for their next appearance.
 package activity
 
 import (
@@ -22,9 +22,8 @@ func (h *Handler) StartTimedNPCs(ctx context.Context, npcs []*models.NpcTemplate
 		if npc == nil || npc.PosMapID <= 0 {
 			continue
 		}
-		if shown[npc] = npc.IsActiveAt(now); shown[npc] {
-			placeNPC(npc, spots)
-		}
+		shown[npc] = npc.IsActiveAt(now)
+		placeNPC(npc, spots)
 	}
 	h.logger.Info("characters with a time of their own are watched", zap.Int("count", len(shown)))
 	go h.runTimedNPCs(ctx, shown, spots)
@@ -43,10 +42,11 @@ func (h *Handler) runTimedNPCs(ctx context.Context, shown map[*models.NpcTemplat
 				if active == was {
 					continue
 				}
-				if shown[npc] = active; active {
+				shown[npc] = active
+				h.ShowNPC(npc, active)
+				if !active {
 					placeNPC(npc, spots)
 				}
-				h.ShowNPC(npc, active)
 			}
 		}
 	}

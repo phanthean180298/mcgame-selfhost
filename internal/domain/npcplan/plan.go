@@ -2,6 +2,7 @@
 // public.npc_schedule replaces them while the server runs, and a person without a row follows the field `at` of the data.
 // Event: from Lead minutes before the opening until Stay minutes after the end, on the day of the event at the latest.
 // Hours: every day from Open, for Length minutes, past midnight too. Dates: From and Until, both days included.
+// Away: a person who is gone for a while inside those times, as a secret merchant that was found.
 // Random: another place of the map each time the person appears.
 //
 // Sources of the rows. The six traders of goods: hours, maps and stones of an old player guide
@@ -61,7 +62,7 @@ var defaults = func() map[int]Plan {
 		938: follows(eventplan.WorldBoss, 0), 1572: follows(fishing, 0), 1776: follows(eventplan.DemonHall, 0),
 		1799: follows(eventplan.Arena, 0), 2071: follows(eventplan.Mirage, untilNight), 2525: follows(eventplan.Spirits, untilNight),
 	}
-	for _, id := range Merchants() {
+	for _, id := range append(Merchants(), 82, 83) {
 		rows[id] = Plan{Mode: Off, Random: true}
 	}
 	return rows
@@ -69,7 +70,7 @@ var defaults = func() map[int]Plan {
 
 func Merchants() []int {
 	ids := []int{85, 86, 87}
-	for id := 62; id <= 83; id++ {
+	for id := 62; id <= 81; id++ {
 		ids = append(ids, id)
 	}
 	return ids
@@ -96,9 +97,14 @@ func Of(id int) (Plan, bool) {
 	return plan, known
 }
 
+func InUse(id int) bool {
+	plan, known := Of(id)
+	return known && plan.Mode != Off
+}
+
 func Hidden(id int, now time.Time) bool {
 	plan, known := Of(id)
-	return known && plan.Mode != Data && !plan.Shown(now)
+	return known && plan.Mode != Data && (isAway(id) || !plan.Shown(now))
 }
 
 func (p Plan) Shown(now time.Time) bool {

@@ -59,10 +59,20 @@ type Handler struct {
 	corridor            Corridor
 	wedding             Wedding
 	teamEvents          TeamEvents
+	merchants           Merchants
 	mapBosses           MapBosses
 	activityPoints      ActivityPoints
 	dailyDoubles        DailyDoubles
 	logger              *zap.Logger
+}
+
+type Merchants interface {
+	MeetMerchant(ctx *rtmp.RPCContext, npcID int) (bool, error)
+	ChooseMerchant(ctx *rtmp.RPCContext, characterID int64, choice string) (bool, error)
+}
+
+func (h *Handler) SetMerchants(merchants Merchants) {
+	h.merchants = merchants
 }
 
 type MapBosses interface {

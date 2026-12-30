@@ -55,6 +55,7 @@ import (
 	"mcgame-server/internal/application/maze"
 	appmedal "mcgame-server/internal/application/medal"
 	"mcgame-server/internal/application/mentor"
+	"mcgame-server/internal/application/merchants"
 	"mcgame-server/internal/application/minigame"
 	"mcgame-server/internal/application/mirage"
 	appmoderation "mcgame-server/internal/application/moderation"
@@ -101,6 +102,7 @@ import (
 	domainchar "mcgame-server/internal/domain/character"
 	domainguild "mcgame-server/internal/domain/guild"
 	"mcgame-server/internal/domain/identity"
+	"mcgame-server/internal/domain/npcplan"
 	"mcgame-server/internal/gamedata"
 	"mcgame-server/internal/infrastructure/adminhttp"
 	"mcgame-server/internal/infrastructure/cache"
@@ -143,6 +145,7 @@ import (
 	mailhandler "mcgame-server/internal/presentation/rtmp/handlers/mail"
 	marriagehandler "mcgame-server/internal/presentation/rtmp/handlers/marriage"
 	medalhandler "mcgame-server/internal/presentation/rtmp/handlers/medal"
+	merchanthandler "mcgame-server/internal/presentation/rtmp/handlers/merchant"
 	monsterhearthandler "mcgame-server/internal/presentation/rtmp/handlers/monsterheart"
 	mounthandler "mcgame-server/internal/presentation/rtmp/handlers/mount"
 	mysteryexchangehandler "mcgame-server/internal/presentation/rtmp/handlers/mysteryexchange"
@@ -1043,6 +1046,9 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	activityHandler.StartGuildBandits(ctx, bandits.NewSiege(), bandits.NewRaid(battleSpots), guildService)
 	activityHandler.StartTimedNPCs(ctx, gameDataManager.GetAllNPCs(), battleSpots)
 	npcHandler.StartHerbs(ctx, activityHandler.ShowNPC)
+	merchantPool := merchants.NewPool(npcplan.Merchants(), npcplan.InUse, npcplan.SetAway, rand.IntN)
+	go merchantPool.Run(ctx)
+	npcHandler.SetMerchants(merchanthandler.NewHandler(merchantPool, characterRepo, itemService, petService, gameDataManager, rtmpServer, log))
 	itemService.SetCharmUser(activityHandler)
 	itemService.SetMedicineSources(nil, magicEstateService, postgres.NewDailyCountRepository(gameDb))
 	activityHandler.SetDungeons(dungeonRuns, questService)

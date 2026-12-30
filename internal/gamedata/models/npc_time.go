@@ -36,7 +36,7 @@ var GameTimezone = eventplan.Zone
 // A row of the admin page or of npcplan goes before the data.
 func (t *NpcTemplate) IsActiveAt(now time.Time) bool {
 	if plan, planned := npcplan.Of(t.GetID()); planned && plan.Mode != npcplan.Data {
-		return plan.Shown(now)
+		return !npcplan.Hidden(t.GetID(), now)
 	}
 	if t.At == "" {
 		return true

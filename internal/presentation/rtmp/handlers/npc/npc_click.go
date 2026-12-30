@@ -173,6 +173,12 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 		return nil, ctx.Connection.SendCallback("onSystemSay", awayText)
 	}
 
+	if h.merchants != nil {
+		if handled, err := h.merchants.MeetMerchant(ctx, npcID); handled || err != nil {
+			return nil, err
+		}
+	}
+
 	if npcID == 1287 {
 		oldRoomID, _ := ctx.Connection.GetSceneInfo()
 		channelID := ctx.Connection.GetChannelID()

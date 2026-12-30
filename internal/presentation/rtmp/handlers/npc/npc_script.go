@@ -51,6 +51,12 @@ func (h *Handler) NpcScript(ctx *rtmp.RPCContext, args []interface{}) (interface
 		return nil, nil
 	}
 
+	if h.merchants != nil {
+		if handled, err := h.merchants.ChooseMerchant(ctx, characterID, funcID); handled || err != nil {
+			return nil, err
+		}
+	}
+
 	if strings.HasPrefix(funcID, teamEventPrefix) && h.teamEvents != nil {
 		return nil, h.chooseEvent(ctx, strings.TrimPrefix(funcID, teamEventPrefix))
 	}
