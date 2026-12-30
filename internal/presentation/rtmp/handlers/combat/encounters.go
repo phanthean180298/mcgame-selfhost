@@ -146,35 +146,14 @@ func (h *Handler) CheckBattleOnMove(ctx *rtmp.RPCContext, args []interface{}) (i
 
 			selectedMapCreatures := h.selectRandomMapCreatures(normalCreatures, enemyCount)
 			selectedMapCreatures = h.onlyWantedCreatures(ctx.Context, characterID, playerCount, normalCreatures, selectedMapCreatures)
-			mapLevel := 0
-			if mt := h.gameData.GetMap(currentMapID); mt != nil {
-				mapLevel = int(mt.Level)
-				if mapLevel <= 0 {
-					mapLevel = int(mt.Lv)
-				}
-			}
+			place := h.gameData.GetMap(currentMapID)
 			creatureTemplates := make([]appcombat.NPCTemplateData, 0, len(selectedMapCreatures))
 			for _, mc := range selectedMapCreatures {
 				creature := h.gameData.GetCreature(int(mc.Cid))
 				if creature == nil {
 					continue
 				}
-				level := int(mc.Level)
-				if level <= 0 {
-					level = int(creature.UseLv)
-				}
-				if level <= 0 && mapLevel > 0 {
-					level = mapLevel
-				}
-				if level <= 0 {
-					level = 10
-				}
-				template := appcombat.WildCreatureStats(creature, level, int(mc.BossFlag))
-				template = appcombat.NormalizeEncounterTemplateForPlayer(template, char.Level)
-				template.Exp = int(mc.Exp)
-				template.ExpMulti = mc.ExpMulti
-				template.WithCloud = int(mc.WithCloud)
-				creatureTemplates = append(creatureTemplates, template)
+				creatureTemplates = append(creatureTemplates, appcombat.MapMonster(creature, mc, place))
 			}
 
 			if len(creatureTemplates) == 0 {

@@ -238,36 +238,13 @@ func (s *Service) BuildNPCTemplateForCharacter(ctx context.Context, charID int64
 
 	gm2 := s.getGameDataManager()
 	if gm2 != nil {
-		mapLevel := 0
-		if mt := gm2.GetMap(char.MapID); mt != nil {
-			mapLevel = int(mt.Level)
-			if mapLevel <= 0 {
-				mapLevel = int(mt.Lv)
-			}
-		}
-		mapCreatures := gm2.GetMapCreaturesByMapID(char.MapID)
-		for _, mc := range mapCreatures {
-			if int(mc.Cid) != npcID {
+		for _, row := range gm2.GetMapCreaturesByMapID(char.MapID) {
+			if int(row.Cid) != npcID {
 				continue
 			}
-			creature := gm2.GetCreature(npcID)
-			if creature == nil {
-				break
+			if creature := gm2.GetCreature(npcID); creature != nil {
+				npcTemplate = MapMonster(creature, row, gm2.GetMap(char.MapID))
 			}
-			level := int(mc.Level)
-			if level <= 0 {
-				level = int(creature.UseLv)
-			}
-			if level <= 0 && mapLevel > 0 {
-				level = mapLevel
-			}
-			if level <= 0 {
-				level = 10
-			}
-			npcTemplate = WildCreatureStats(creature, level, int(mc.BossFlag))
-			npcTemplate.Exp = int(mc.Exp)
-			npcTemplate.ExpMulti = mc.ExpMulti
-			npcTemplate.WithCloud = int(mc.WithCloud)
 			break
 		}
 	}

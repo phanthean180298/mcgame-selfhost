@@ -46,10 +46,11 @@ type NPCTemplateData struct {
 	Exp          int
 	ExpMulti     float64
 	DamageScale  float64
+	FixedLevel   bool
 }
 
 func NormalizeEncounterTemplateForPlayer(template NPCTemplateData, playerLevel int) NPCTemplateData {
-	if template.BossFlag > 0 {
+	if template.BossFlag > 0 || template.FixedLevel {
 		return template
 	}
 	effectiveLevel := clampEncounterLevel(template.Level, playerLevel)

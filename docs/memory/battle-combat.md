@@ -133,7 +133,7 @@ Tried in the game on 2026-12-25 (commit 20776b2, five palace fights of admin2 wi
 
 `basicBattleRate` interpretation: Client stores values like `50` for normal field maps. Server treats whole-number map rates as per-thousand values, so `50` becomes `5%` (previously treated as 50%). Standard `50` rate maps tuned to approximately 6%.
 
-Encounter template normalization: Random encounter enemies built from capped level. Creature combat stats use template `att*` fields instead of pet-quality `apt*` values. Large raw `life` values normalized before mapping to battle HP.
+Level of the monsters: those that live on a map always have the level of `data_tbl_map_creature`, whoever meets them (`MapMonster`, `map_monster.go`; asked by Phan, 30 December 2026). Experience and silver follow that level. In the other fights a monster without boss flag is still weakened to the level of the leader plus five (`NormalizeEncounterTemplateForPlayer`, from the old source, not the original). Creature combat stats use template `att*` fields instead of pet-quality `apt*` values. Large raw `life` values normalized before mapping to battle HP.
 
 ## Revive System
 
