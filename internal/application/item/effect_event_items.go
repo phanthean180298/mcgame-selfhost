@@ -2,11 +2,12 @@
 
 // Items of "Ảo Cảnh Tầm Bảo": the charms are carried out by the event, and the five prize bags hold every row
 // of their plan. The plans 3-1450 to 3-1454 follow the order of the bags; the medals in the first three
-// carry the names of the first three places.
+// carry the names of the first three places. The bags of Quảng Trường Kỳ Thạch are in effect_gem_bags.go.
 package item
 
 import (
 	"context"
+	"math/rand"
 
 	"mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
@@ -31,13 +32,17 @@ func (h *eventItemEffectHandler) CanHandle(tpl *models.ItemTemplateTemplate) boo
 	if h.service == nil || tpl == nil {
 		return false
 	}
-	if _, ok := planBags[int(tpl.ID)]; ok {
+	_, isPlan := planBags[int(tpl.ID)]
+	if _, isGem := gemBags[int(tpl.ID)]; isPlan || isGem {
 		return h.service.gameDataRec != nil
 	}
 	return h.service.charmUser != nil && h.service.charmUser.IsCharm(int(tpl.ID))
 }
 
 func (h *eventItemEffectHandler) Apply(ctx context.Context, _ *UseContext, char *character.Character, it *domainitem.Item, tpl *models.ItemTemplateTemplate) (*ItemEffectResult, error) {
+	if groups, ok := gemBags[int(tpl.ID)]; ok {
+		return h.service.openGemBag(ctx, char.ID, it.IsBound, groups, rand.Float64)
+	}
 	plan, bag := planBags[int(tpl.ID)]
 	if !bag {
 		if err := h.service.charmUser.UseCharm(ctx, char.ID, int(tpl.ID)); err != nil {

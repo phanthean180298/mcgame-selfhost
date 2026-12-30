@@ -20,6 +20,8 @@ Túi ghi thêm "có cơ hội nhận" món phụ mà không có tỉ lệ: chỉ
 
 Suy từ chữ, không phải chép nguyên: phẩm chất 2.3 của 1813 và 1815 (túi chỉ ghi "Cam", cả bộ 1806 đến 1814 ghi 2.3); 1.5 của 3355 (các túi 12 pet khác ghi 1.5); 2.5 của 5266 (túi lẻ của từng con ghi 2.5); 1.5 cho "xanh dương" ở 6716.
 
+**16 túi Kỳ Thạch (4693 đến 4708), Phan duyệt ngày 30/12/2026:** nhóm quà nào vào túi nào nằm trong `internal/application/item/effect_gem_bags.go`, không nằm trong `data.bag_contents` vì một túi rút từ nhiều nhóm. Mỗi nhóm (`data_tbl_plan` 3-1519 đến 3-1551) cho 1 món theo tỉ lệ của nhóm, giống hàm getPlanByRate của bản gốc; huy chương 50%. Các nhóm có thật trong dữ liệu gốc, cách ghép là suy ra. Database đang chạy cần chạy lại seed `data_item_rules.sql` để trang quản trị hiện đúng.
+
 Túi thú cưỡi (4803, 4804, 4805, 4888, 6492, 6635, 6636): không có thú cưỡi nào mang tên đó trong `data_tbl_mount`.
 
 ## Người chơi đang có thể gặp (114 túi, nên bổ sung trước)
