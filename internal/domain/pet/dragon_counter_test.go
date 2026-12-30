@@ -1,37 +1,44 @@
-// The first rows of the database and the migration give the two dragons, in both forms, counter 25: the table of hidden pet
-// stats in the reference folder of the owner, number 10, approved by the owner on 29 December 2026.
+// The first rows of the database and the migrations give every divine dragon counter 25 or more. Đinh Long and Thần Long Viễn
+// Cổ, in both forms, have it from the table of hidden pet stats in the reference folder of the owner (number 10, approved on
+// 29 December 2026). The others were raised to the same value because the owner asked for it on 30 December 2026.
 package pet
 
 import (
 	"os"
 	"regexp"
-	"strings"
+	"strconv"
 	"testing"
 )
 
-const dragonCounter = "25"
+const dragonCounter = 25
 
-var dragonRow = regexp.MustCompile(`(?m)^\t\((486|487|1414|1415), .*?'((?:Đinh Long|Thần Long Viễn Cổ)[^']*)', \d+, (\d+),`)
+var dragonMigrations = map[string][]string{
+	"20261229155144_dragon_counter.sql":        {"486", "487", "1414", "1415"},
+	"20261230063000_divine_dragon_counter.sql": {"9", "902", "921", "2277", "2278"},
+}
 
-func TestDragonsCounterAsTheReferenceTable(t *testing.T) {
+func TestDivineDragonsCounter(t *testing.T) {
 	seed, err := os.ReadFile("../../../supabase/seeds/data_tbl_creature.sql")
 	if err != nil {
 		t.Fatal(err)
 	}
-	rows := dragonRow.FindAllStringSubmatch(string(seed), -1)
-	if len(rows) != 4 {
-		t.Fatalf("%d dragon rows, want 4", len(rows))
-	}
-	migration, err := os.ReadFile("../../../supabase/migrations/20261229155144_dragon_counter.sql")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, row := range rows {
-		if row[3] != dragonCounter {
-			t.Errorf("%s (%s): counter %s", row[2], row[1], row[3])
+	for file, ids := range dragonMigrations {
+		migration, err := os.ReadFile("../../../supabase/migrations/" + file)
+		if err != nil {
+			t.Fatal(err)
 		}
-		if !strings.Contains(string(migration), row[1]) {
-			t.Errorf("%s (%s) is not in the migration", row[2], row[1])
+		for _, id := range ids {
+			row := regexp.MustCompile(`(?m)^\t\(` + id + `, .*?'([^']*[Ll]ong[^']*)', \d+, (\d+),`).FindStringSubmatch(string(seed))
+			if row == nil {
+				t.Errorf("no dragon row %s", id)
+				continue
+			}
+			if counter, _ := strconv.Atoi(row[2]); counter < dragonCounter {
+				t.Errorf("%s (%s): counter %d", row[1], id, counter)
+			}
+			if !regexp.MustCompile(`[( ]` + id + `[,)]`).Match(migration) {
+				t.Errorf("%s (%s) is not in %s", row[1], id, file)
+			}
 		}
 	}
 }
