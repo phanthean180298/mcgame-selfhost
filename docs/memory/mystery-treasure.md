@@ -17,6 +17,7 @@ Mystery Treasure is a crafting/collection panel that opens off the decorate/forg
 - **Break up**: pays `mys_sil` × count in Bí Ngân, as the panel shows. No rune exp.
 - **Extra tries**: one more craft per purchase, at the client's price list.
 - **Mystery Furnace**: rates come from `data_tbl_recycling` (`handlers/mysteryexchange/furnace.go`): type 1 by item and quality, types 2-17 by real balance (5 = medal exp in the medal state). Whole stacks are melted. The second password is still required.
+- **Feathers** (30 December 2026, choice of Phan): Lông Vũ Kim Cương gives 5 crystals and Lông Vũ Thăng Tinh 20, both were 50. One crystal costs 0.4 gold, as with Mảnh Ghép Cánh and the soul stones. The client packer takes these rates from the seed.
 
 ## State Store
 
