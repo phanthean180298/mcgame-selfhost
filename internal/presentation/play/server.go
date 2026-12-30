@@ -73,6 +73,7 @@ func NewServer(cfg config.PlayHTTPConfig, channelID int, connections Connections
 	s := &Server{config: cfg, channelID: channelID, connections: connections, dispatcher: dispatcher, maps: maps, players: players, logger: logger, ageRating: func() string { return "" }, perIP: map[string]int{}}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /play", s.accept)
+	mux.HandleFunc("GET /remote", s.acceptRemote)
 	s.http = &http.Server{Addr: cfg.Address(), Handler: mux, ReadHeaderTimeout: 5 * time.Second, ConnContext: rememberConn}
 	return s
 }
