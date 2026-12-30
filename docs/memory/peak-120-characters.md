@@ -31,6 +31,16 @@ A hunter of level 120 with three pets, added beside the others with a one-time t
 - No Kỳ Linh: it needs gear of level 150. No rebirth skills.
 - `newPet` leaves the current HP of a pet at its first value. It was filled by hand here; without that a pet enters its first fight nearly dead.
 
+### Lôi Lân Ảnh of PeakThoSan120 (30 December 2026)
+
+Pet 2211 (creature 2293), level 120, added for Phan with the one-time tool as a chain and counter pet. It is the battle pet now; the rabbit rests.
+
+- Build: strength; Tường Vũ and Lân Hành (2410, 2411); souls 100, 50, 200, 250, 300, 450, 700, 840; stones 18, 5, 29, 35, 53, 60; energy skills two Gai Nhọn (60914) and six Phá Quân Thủ (60934); books 4772, 1673, 1621, 1550, 4768, 4769, 3473, 4765, 2256, 2259, 2257, 2258. Only one Phản Kích book, although the server lets a pet learn both.
+- In battle: HP 4,791,938, attack 1,108,711, chain 37.6, counter 97. Of the chain 8 comes from the engraving 253, whose five medals are not the worn ones.
+- Against Rada of the handbook (NPC 2468, 196,608,000 HP), 60 simulated fights each, Lôi Đình Thần Phạt every round. With Tấn Tiệp Thủ Hộ (3426): 16.9 million a turn, 1.49 blows, 7.3 million a counter, won 60 of 60 in 8.9 rounds. Without: 7.3 million a turn, 3.2 million a counter, 15.1 rounds.
+- With plain attacks it does not win: only the skill taunts Rada into hitting the pet, and counters come from that.
+- A pet built inside a transaction that is rolled back has no element from its gear in the simulation, so its damage against Rada reads about a third too low. Measure again after writing.
+
 ## All peak characters raised, and peak8 (29 December 2026)
 
 Done with a one-time tool that is not in the repository. No fight was tried afterwards.
