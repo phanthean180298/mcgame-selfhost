@@ -44,9 +44,9 @@ const KNIGHT: Readonly<Record<string, Effect>> = {
 };
 /**
  * Warrior and Healer, 30 Dec 2026. Phan knew 319 (a crystal that breaks) as Phá Toái and 325 as Thần Chi Mệnh, and that the numbers of one class lie together.
- * 321 to 324, 326, 327 and 330 are missing in our files. The rest of the Warrior and the Musician are a trial Phan asked for: they follow the table of
+ * 321 to 324, 326, 327 and 330 are missing in our files. The rest of the Warrior, the Healer and the Musician are a trial Phan asked for: they follow the table of
  * another rebuild (github.com/saianhhg93/BB-MCG, Apache 2.0), which chose by what a skill does and how a picture looks. It is no data of the original.
- * Not taken from there, because Phan said ours is right: Phá Toái, Xung Kích and Họa Địa Vi Lao.
+ * Not taken from there, because Phan said ours is right: Phá Toái, Xung Kích, Họa Địa Vi Lao and Thần Chi Mệnh.
  */
 const code = (number: string): string => `2080130${number}`;
 const SHIELD_FIELD: Effect = { look: file("032"), wide: file("433"), also: true };
@@ -88,7 +88,26 @@ const MUSICIAN: Readonly<Record<string, Effect>> = {
   "yến hội chúng thần": shows("452"),
   "cuồng hoan pandora": NOTES_FALL,
 };
-const HEALER: Readonly<Record<string, Effect>> = { "thần chi mệnh": shows("325") };
+const BLUE_LIGHT: Effect = { look: code("010014") };
+const HOLY_FIELD: Effect = { look: code("010015"), wide: file("433"), also: true };
+const HEALER: Readonly<Record<string, Effect>> = {
+  "quang trừng giới": shows("422"),
+  "thần chi mệnh": shows("325"),
+  "thần thánh phẫn nộ": shows("445"),
+  "quang minh hộ thân": BLUE_LIGHT,
+  "thần thánh tịnh hóa": shows("010"),
+  "phục sinh thuật": shows("318"),
+  "cuồng bạo chi hồn": shows("450"),
+  "thần ân khôi phục": BLUE_LIGHT,
+  "thiên bích chúc phúc": HOLY_FIELD,
+  "áo nghĩa - thiên bích chúc phúc": HOLY_FIELD,
+  "thiên hựu quang": { look: code("010016") },
+  "sinh mệnh chúc phúc": { look: code("010013") },
+  "bất khiết tịnh hóa": BLUE_LIGHT,
+  "phục tô chi phong": BLUE_LIGHT,
+  "phục hoạt chi phong": shows("318"),
+  "phục tô lộ": BLUE_LIGHT,
+};
 /** The two skills of the rabbit throw an electric bolt at everyone they reach. No table of the original names their picture, so the bolt and its strike are drawn anew for the owner (30 Dec 2026). */
 const RABBIT_BOLT: Effect = { look: "2080130900009", bullet: "2080130900008", aimed: true, beat: 0 };
 const RABBIT: Readonly<Record<string, Effect>> = { "nhịp đập trái tim": RABBIT_BOLT, "quyến luyến không rời": RABBIT_BOLT };
