@@ -1,14 +1,15 @@
 -- The shop of "Hoang Thú Tranh Hùng" (shop 136, points 245) for a database that already has its seeds. A new database gets
 -- the same rows from supabase/seeds. Migrations hold no rows, so this file is run once, with the build that brings the
 -- arena. It also raises the bag of Lôi Lân Ảnh (7036), which an earlier
--- form of this file sold for 2,000, to 4,000: it is one of the five Tứ Linh pets (the owner, 30 Dec 2026).
+-- form of this file sold for 2,000, to 4,000: it is one of the four Tứ Linh pets,
+-- and lowers Long Tiểu Thanh (6693), which is not, from 4,000 to 2,000 (the owner, 30 Dec 2026).
 -- Running it again only adds places that are missing, and prices already edited on the admin page stay as they are.
 begin;
 insert into "data"."data_tbl_shop" ("id", "name", "type") values (136, 'Shop Hoang Thú', 2)
 on conflict ("id") do nothing;
 insert into "data"."data_tbl_shop_slot" ("id", "amount", "gold", "gt", "item_id", "money", "p_num1", "p_num2", "p_type1", "p_type2", "point", "position", "price_all", "quality", "r", "sale", "sid", "st", "type") values
     (1000005, -1, 0, 0, 408, 0, 1000, 0, 245, 0, 0, 1, 0, 0, 1.000000, 0, 136, 0, 29),
-    (1000006, -1, 0, 0, 6693, 0, 4000, 0, 245, 0, 0, 2, 0, 0, 1.000000, 0, 136, 0, 29),
+    (1000006, -1, 0, 0, 6693, 0, 2000, 0, 245, 0, 0, 2, 0, 0, 1.000000, 0, 136, 0, 29),
     (1000007, -1, 0, 0, 6797, 0, 4000, 0, 245, 0, 0, 3, 0, 0, 1.000000, 0, 136, 0, 29),
     (1000008, -1, 0, 0, 6861, 0, 4000, 0, 245, 0, 0, 4, 0, 0, 1.000000, 0, 136, 0, 29),
     (1000009, -1, 0, 0, 6974, 0, 4000, 0, 245, 0, 0, 5, 0, 0, 1.000000, 0, 136, 0, 29),
@@ -63,4 +64,5 @@ insert into "data"."data_tbl_shop_slot" ("id", "amount", "gold", "gt", "item_id"
     (1000055, -1, 0, 0, 5001, 0, 40, 0, 245, 0, 0, 51, 0, 0, 1.000000, 0, 136, 0, 29)
 on conflict ("id") do nothing;
 update "data"."data_tbl_shop_slot" set "p_num1" = 4000, "position" = 5 where "id" = 1000029 and "sid" = 136 and "item_id" = 7036 and "p_num1" = 2000;
+update "data"."data_tbl_shop_slot" set "p_num1" = 2000 where "id" = 1000006 and "sid" = 136 and "item_id" = 6693 and "p_num1" = 4000;
 commit;

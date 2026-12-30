@@ -40,7 +40,7 @@ test("the shop of the arena of ordinary pets is about a quarter cheaper in round
   const files = new Map<string, string>();
   packShops((name, data) => void files.set(name, data));
   const { people, currencies: names } = JSON.parse(files.get("data/shops.json")!) as { people: Record<string, readonly Good[]>; currencies: Record<string, readonly string[]> };
-  const [WILD_POINTS, PILL, TU_LINH, BAG] = [245, 408, [6693, 6797, 6861, 6974, 7036], 2000];
+  const [WILD_POINTS, PILL, TU_LINH, BAG] = [245, 408, [6797, 6861, 6974, 7036], 2000];
   const LOI_LAN_ANH = 7036;
   const ILLUSION = [3731, 3732, 3733, 3734, 3735];
   const BOOK_BAGS = [1000031, 1000032, 1000033];
