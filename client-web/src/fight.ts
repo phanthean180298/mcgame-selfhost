@@ -130,7 +130,7 @@ export class Fight implements FightEvents {
     this.bar.setAuto(this.auto);
     arena.onStates = (who, states) => {
       if (who.kind !== "hero" || who.id !== this.session.me) return;
-      this.bar?.states(states.flatMap(({ id, rounds }) => { const picture = this.stateIcon(id); return picture ? [{ picture, name: this.stateRow(id)![0], tell: () => stateTip(this.stateNumber(id), rounds === undefined ? "Trong trận này" : `Số lượt còn lại: ${rounds}`) }] : []; }));
+      this.bar?.states(states.flatMap(({ id, rounds }) => { const picture = this.stateIcon(id); return picture ? [{ picture, name: this.stateRow(id)![0], tell: () => this.tellState(id, rounds) }] : []; }));
     };
     this.scene.onLook = (who) => this.bar?.look(who);
     this.newRound();
@@ -272,7 +272,7 @@ export class Fight implements FightEvents {
   get fighting(): boolean { return this.arena !== undefined; }
   private leftOf({ thing }: Medicine): number { return thing.count - this.drinks.filter((one) => one.thing === thing.id).length; }
   private report(): readonly Side[] {
-    const all = (this.arena?.report ?? []).map((one) => ({ ...one, face: portraitOf(one.about.icon ?? ""), marks: one.states.flatMap((id) => { const row = this.stateRow(id); return row ? [{ name: row[0], picture: this.stateIcon(id) }] : []; }) }));
+    const all = (this.arena?.report ?? []).map((one) => ({ ...one, face: portraitOf(one.about.icon ?? ""), marks: one.states.flatMap(({ id, rounds }) => { const row = this.stateRow(id); return row ? [{ name: row[0], picture: this.stateIcon(id), rounds, tell: () => this.tellState(id, rounds) }] : []; }) }));
     const side = (ours: boolean): Side["lines"] => all.filter(({ about }) => isOurs(about.place, this.guest) === ours);
     return [{ name: "Bên địch", lines: side(false) }, { name: "Bên ta", lines: side(true) }];
   }
@@ -534,6 +534,8 @@ export class Fight implements FightEvents {
   private stateRow(id: string): StateRow | undefined {
     return this.words.states[this.stateNumber(id)];
   }
+  /** What a state does and how long it still lasts, in the words of the original. */
+  private tellState(id: string, rounds: number | undefined): Promise<HTMLElement> { return stateTip(this.stateNumber(id), rounds === undefined ? "Trong trận này" : `Lượt còn lại: ${rounds}`); }
   private stateIcon(id: string): string | undefined {
     const icon = this.stateRow(id)?.[1];
     return icon ? `/art/icons/${icon}` : undefined;

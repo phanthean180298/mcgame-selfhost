@@ -117,7 +117,6 @@ export class FighterView extends Actor {
   }
   get lasting(): readonly Lasting[] { return [...this.states.keys()].map((id) => ({ id, rounds: this.rounds.get(id) })); }
   passRound(): void { for (const [id, left] of this.rounds) this.rounds.set(id, Math.max(0, left - 1)); if (this.rounds.size > 0) this.onStates(); }
-  get stateIds(): readonly string[] { return [...this.states.keys()]; }
   get alive(): boolean { return this.hp > 0 && !this.gone; }
   set marked(on: boolean) { this.ring.visible = on; }
 

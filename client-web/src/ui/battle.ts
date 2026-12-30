@@ -7,7 +7,7 @@ import { make } from "./dom.ts";
 import { askBox } from "./ask.ts";
 import { line, press as pressAt } from "./exact.ts";
 import { button, tabs } from "./frame.ts";
-import { hint } from "./hover.ts";
+import { hint, type Tell } from "./hover.ts";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 
 export type Plain = "attack" | "defend" | "item" | "pet" | "catch" | "escape";
@@ -16,7 +16,7 @@ export interface Turn { readonly who: string; readonly hero: boolean }
 /** A skill, a medicine or a pet in the small window. */
 export interface BarEvents { command(name: Command): void; auto(on: boolean): void; report(): readonly Side[] }
 export interface OwnState { readonly picture: string; readonly name: string; readonly tell: () => Promise<HTMLElement> }
-export interface Mark { readonly name: string; readonly picture: string | undefined }
+export interface Mark { readonly name: string; readonly picture: string | undefined; readonly rounds: number | undefined; readonly tell: Tell }
 export interface Line extends Report { readonly face: string | undefined; readonly marks: readonly Mark[] }
 export interface Side { readonly name: string; readonly lines: readonly Line[] }
 
@@ -141,7 +141,7 @@ export class BattleBar {
     const picture = make("img", "face");
     picture.alt = "";
     if (face) picture.src = face;
-    const icons = marks.map(({ name, picture: from }) => hint(from ? Object.assign(make("img"), { src: from, alt: name }) : make("small", "", name), name));
+    const icons = marks.map(({ name, picture: from, rounds, tell }) => hint(make("span", "", from ? Object.assign(make("img"), { src: from, alt: name }) : make("small", "", name), ...(rounds === undefined ? [] : [make("b", "", String(rounds))])), tell));
     const line = make("div", `fighter-line${hp > 0 ? "" : " fallen"}`, picture, make("b", about.strong ? "strong" : about.boss ? "boss" : "", about.name), make("p", "marks", ...icons));
     return line;
   }

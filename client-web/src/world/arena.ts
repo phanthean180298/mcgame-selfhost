@@ -51,7 +51,7 @@ const Act = {
 
 export interface Looked { readonly about: Fighter; readonly hp: number; readonly mp: number; readonly sp: number; readonly x: number; readonly y: number }
 
-export interface Report { readonly about: Fighter; readonly hp: number; readonly mp: number; readonly sp: number; readonly states: readonly string[] }
+export interface Report { readonly about: Fighter; readonly hp: number; readonly mp: number; readonly sp: number; readonly states: readonly Lasting[] }
 
 /** The green ground of a fight with its ring of square spirals. */
 const [CIRCLE, RING, FLAT, SPIRALS] = [290, 27, 0.5, 34];
@@ -121,7 +121,7 @@ export class Arena extends Container {
   get idle(): boolean { return this.waiting === 0; }
   get standing(): readonly Standing[] { return [...this.fighters.values()].map(({ fighter, alive }) => ({ about: fighter, alive })); }
   /** Everybody with what is left of them, for the information window. */
-  get report(): readonly Report[] { return [...this.fighters.values()].filter(({ gone }) => !gone).map(({ fighter, hp, mp, sp, stateIds }) => ({ about: fighter, hp, mp, sp, states: stateIds })); }
+  get report(): readonly Report[] { return [...this.fighters.values()].filter(({ gone }) => !gone).map(({ fighter, hp, mp, sp, lasting }) => ({ about: fighter, hp, mp, sp, states: lasting })); }
   powerOf(place: number): { readonly mp: number; readonly sp: number } { const { mp, sp } = this.fighters.get(place) ?? { mp: 0, sp: 0 }; return { mp, sp }; }
   lifeOf(place: number): number { return this.fighters.get(place)?.hp ?? 0; }
   mark(places: readonly number[]): void { for (const [place, view] of this.fighters) view.marked = places.includes(place); }

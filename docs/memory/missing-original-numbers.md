@@ -135,3 +135,11 @@ Số dưới đây là của máy chủ tự đặt vì chưa tìm được ngu�
 | Khế Ước pet | tỉ lệ nhận gấp đôi, gấp ba điểm mỗi lần tăng (máy chủ luôn cho 20 điểm), giá vàng một Đá Khế Ước khi tự mua (đang dùng 1 vàng, chưa rõ nguồn) |
 | Sách pet Yếu Quyết Hệ BOSS Sơ, Trung, Cao Cấp (803, 874, 881) | chữ của sách không ghi kỹ năng nào; pet không học được, sách không mất |
 | Sách pet Yếu Quyết Ma Thú Đặc Cấp Hệ Long (889) | ghi "Cuồng Phong Nộ" và "Phong Nhận", bảng kỹ năng không có hai tên này; pet không học được, sách không mất |
+
+## Trạng thái trong trận không có lời mô tả (30/12/2026)
+
+Rê chuột vào hình trạng thái trong trận hiện tên, cấp, mô tả và số lượt còn lại, lấy nguyên từ `data_tbl_buff.description`. Các dòng sau có chiêu dùng tới nhưng ô mô tả trống, nên chỉ hiện tên, cấp và số lượt; không tự viết mô tả:
+
+1094 Gia Tăng Điểm Miễn Sát Thương Vật Lý, 1100 OverPower, 1168 Huyết Tế, 1359 Hắc Thủ Ấn, 1360 Cổ Độc, 1400 Tự Hồi Phục - Đổi, 1628 Vi Khốn (Họa Địa Vi Lao), 1636 Minh Hỏa, 1922 đến 1924 và 2166 đến 2177 Tịnh Hồn các loại, 1942 đến 1944 Tịnh Hồn Ma, 1965 đến 1978 (trừ 1969) các ảo trận và giáp, 1981 Dung Nham Luyện Ngục, 2053 Dạ Ma Y, 2078 đến 2080 Thiền Không Ý, 2081 đến 2083 Thánh Linh Duy Trì, 2084 đến 2086 Linh Hồn Hát Ca, 2188 Khiêu Khích, 2489 Đánh Cắp Sức Mạnh, 80130 và 80131 Nhiệt Huyết Chiến Đấu 1 và 2, 80132 đến 80134 Huyết Mạch Kỳ Lân.
+
+Thán Tư Tường (70040) có mô tả nhưng không ghi số: "Tăng miễn giảm sát thương VL, duy trì trong 3 lượt". Máy chủ đang tính là miễn 100% sát thương vật lý (`sourced_skills.go`).
