@@ -5,6 +5,9 @@
 // weakest heart and grows with the summed talent of its hearts and with the vessel level. All amounts are
 // kept in the table unit until the end, so many small ones do not round to nothing. Critical damage (71) is a
 // fraction of one in the client table (0.5 means +50%), so it is turned into a percentage like the damage properties.
+// The vessel level raises the hearts as well as the combinations: the official text of the original says a raised vessel
+// helps both the hearts set in it and their combinations (http://mc.lezi.com/info.php?id=110070&tid=262), and a guide of 2016 counts about 15 chain for a set that
+// gives 14.2 with it and 7.1 without (https://tieba.baidu.com/p/4823171886). Approved by the owner on 30 December 2026.
 // A combination gives at most max_num of its white row, the limit the panel shows, after colour, talent and vessel are counted.
 package monsterheart
 
@@ -90,15 +93,22 @@ func (s *State) refreshCombos(catalog Catalog, box int) {
 	}
 }
 
+func vesselRatio(vessel *models.CreaturehContainTemplate) float64 {
+	if vessel == nil {
+		return 1
+	}
+	return vessel.Num / tableUnit
+}
+
 func Bonuses(catalog Catalog, state *State) domainchar.EquipmentStatBonuses {
 	totals := map[int]float64{}
 	for box, holes := range state.HadActHole {
+		vessel := catalog.GetHeartVessel(box*10 + state.HeartBoxLev[box])
 		for _, held := range holes {
 			if heart := catalog.GetMonsterHeart(held); heart != nil {
-				totals[int(heart.PropType)] += heart.Propnum
+				totals[int(heart.PropType)] += heart.Propnum * vesselRatio(vessel)
 			}
 		}
-		vessel := catalog.GetHeartVessel(box*10 + state.HeartBoxLev[box])
 		if vessel == nil {
 			continue
 		}

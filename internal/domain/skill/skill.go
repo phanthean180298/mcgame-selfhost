@@ -60,6 +60,7 @@ type SkillTemplate struct {
 	Description   string
 	Element       int
 	Chain         ChainKind
+	ChainGrowth   float64
 }
 
 type CharacterSkill struct {

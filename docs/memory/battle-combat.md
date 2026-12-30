@@ -100,7 +100,11 @@ Damage calculation in `internal/domain/combat/damage.go` uses all character comb
 7. **Critical**: `clamp((crit - resiCrit) / 100, 0, 0.5)` -> `damage * (1 + critDmg/100)`
 8. **Variance**: `* [0.9, 1.1]`, floor 1
 
-**Combo**: After primary hit, chance = `min(attacker.Combo / 100, 100%)` for a second strike at 60% damage. Cannot chain.
+**Combo** (`chain_blows.go`, since 2026-12-30, asked for by Phan): after every blow that lands the chance `min(attacker.Combo / 100, 100%)` is rolled again.
+
+- Plain attack of a character or a pet: 11 blows at most (player wiki, page Battle Stats), each a whole plain attack. The full strength is a reading, no source gives a number (it was 60%).
+- Hồng Liên Xung Trảm (6087 to 6096): first blow and growth come from the skill text (`chain_growth.go`; level 10: 0.8, then +0.4 each). 11 blows at most, 12 from 120 chain, 13 from 125 (Phan's memory). 11 blows are 30.8 times the attack, 13 are 41.6.
+- Other skills, blows struck back and plain attacks of monsters: one more blow at 60%, as before.
 
 **Counter-attack**: After all damage, chance = `min(defender.Counter / 100, 100%)` for defender to strike back at 50% multiplier, after physical and magic blows alike, but not after area skills. Since 2026-12-25 the counter blow, and the skill cast by Phản Kích Pháp Thuật (which also answers area skills), can chain once by the chain chance of the one who strikes back (`turn_counter.go`). Source: Phan remembers it from the published game; the client says nothing.
 

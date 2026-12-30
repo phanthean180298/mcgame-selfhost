@@ -102,7 +102,7 @@ A knight of level 160 built for chain, character 780, added with a one-time tool
 - Ceiling: 68.37 bare, 93.37 with both chain foods (61 and 86 before the seals were mended). Hải Tiên Toàn Gia Phúc (382, +15) and Hải Sản Xào Toàn Gia Phúc (1638, +10), one hour each, are two buffs and add up in the server; the two rows share one picture code, so whether the original let them run together is not known. The character has 99 of each and 12 hours of both from 30 December 2026.
 - Looked through for chain (property 12) on 30 December 2026, none found for a character: refined lines of sub magic weapons (client `ACTIVATE_MW_PRO` has 1, 2, 4 to 9, 11, 13, 27 only) and their skills, Kỳ Linh (`qiLingPlan` of the client), gear sets (combo is 18 there, no set has it), carvings, feathers, stars, awakening, gear souls, titles, runes, black stones, war sprite, `data_tbl_prs_*`, medals of the character. Duy Trì Tín Ngưỡng (5113 to 5118) names chain, but no size is known and no creature or item gives it.
 - Only buffs of allies in a fight (+20 or +30, such as 3164 and 3165) lead over 100, and no player class or creature was found that owns the skills which give them. In 30 simulated fights each, the most chains in one fight against Hành Lang 11 were 15 at 61, 22 at 68, 23 at 83 and 28 at 113.
-- Chain of the pet: 35 of the creature, 14 of Liên Tỏa Phản Ứng 3, 5.58 of Bão Tố. The carved medal Cực Quang Chi Tài (255, chain +10) is set but adds nothing: `feature_props.go` has no entry for property 12. Mending it changes power, so it waits for Phan.
+- Chain of the pet: 35 of the creature, 14 of Liên Tỏa Phản Ứng 3, 5.58 of Bão Tố. The carved medal Cực Quang Chi Tài (255, chain +10) counts since the mend of 30 December 2026 (property 12 in `feature_props.go`, asked for by Phan): 64.58, and 73 with Tiếng Thét Long Thần 10 (205, +8) in a pet place.
 - Titles, ten without an end: 403 worn, 229, 82, 288, 328, 325, 335, 425, 156, 90. Each is the top of its family and none names a class. The data has the medal of all but 229 (Chiến Trường Dũng Sĩ, level 50); 335 needs level 130. How a player gets the medal of 403, 82, 288, 425 and 156 is not in the data.
 - Left out: Hào Quang Chiến Thần and Chiến Thần Bảo Hộ (test skills, no way to learn), rebirth skills, mount, Ma Pháp Bí Trận. The guild skills are in, as on the other peaks.
 - Souls of the gear: armour pierce at the highest number the table names, nothing where it names none.
@@ -117,7 +117,16 @@ Fights against a boss with the fight code of the server, 30 each, stopped at rou
 | Rada, food +15 | 0 of 30 | 210 | 161 (77%) | 5.4 / 12 | 12 |
 | Endless Corridor 11, food +15 | 0 of 30 | 323 | 244 (76%) | 8.1 / 23 | 13 |
 
-One cast chains at most once, at 60% of its strength (`turn_builder.go`, `ComboDamageMulti`). The original gives no number for either.
+One cast chained at most once then, at 60% of its strength.
+
+With the chain rules of 30 December 2026 (`battle-combat.md`), new hearts, strength and intelligence on the belt too, medal 205 and both foods: PeakKiem160 has 99.04 chain, its rabbit 73. 20 fights a row, one character and its pet, no potions, set up in memory and rolled back:
+
+| Who, best way | Floor 7 | 8 | 9 | 10 | 11 | Blows of a plain attack, damage a turn |
+|---|---|---|---|---|---|---|
+| PeakKiem160, plain attack | 20 | 5 | 3 | 0 | 0 (88% of enemy life left) | knight 10.3, 35 to 43 million; rabbit 3.5, 3.5 million (its skill: 9.4 million) |
+| PeakChienBinh, Lôi Lân Ảnh chain 42, counter 81, skill | 20 | 6 | - | - | 0 | pet 1.7; 2.9 million a counter |
+| PeakChienBinh, Lôi Lân Ảnh chain 32, counter 101, skill | - | 12 | - | - | - | pet 1.5; 2.6 million a counter |
+| PeakPhan120, Hắc Nhân Mã chain 55, counter 109 | 20 | 0 | - | - | 0 | pet 2.4, 1.5 million (its skill: 8.6 million); 0.4 million a counter |
 
 ## Fights (10 each, no potions or food)
 

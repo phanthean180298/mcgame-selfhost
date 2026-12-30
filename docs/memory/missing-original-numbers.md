@@ -31,7 +31,8 @@ Chờ Phan quyết từng dòng.
 | Thang phòng ngự | 300 + 5 x cấp; với quái lấy số lớn hơn giữa nó và công của người đánh | công thức gốc chỉ được mô tả bằng lời |
 | Sát thương theo cấp | không có; +2% mỗi cấp đã bỏ ngày 30/12/2026 theo lời Phan | thay bằng lệch cấp với quái (`level_gap.go`, Phan duyệt 30/12/2026): quái cao hơn trên 10 cấp thì mình gây x0,5, quái gây x2, theo bài của người chơi; đánh quái thấp cấp và PvP chưa có nguồn |
 | Dao động sát thương | 90 đến 110% | như trên |
-| Đòn liên kích, đòn phản kích | 60% và 50% của đòn thường | bản gốc có hai đòn này nhưng không ghi độ mạnh |
+| Đòn liên kích của kỹ năng và của quái, đòn phản kích | 60% và 50% của đòn thường | bản gốc có hai đòn này nhưng không ghi độ mạnh |
+| Mỗi đòn liên của đánh thường (người và pet) | 100% của đòn thường, tối đa 11 đòn | wiki người chơi ghi tối đa 11 đòn, không ghi độ mạnh |
 | Hệ khắc nhau | x1,25 và x0,75 cho mọi cặp; chiều khắc đúng bản gốc từ 29/12/2026 | chữ gốc ghi Quang với Ám "cực lớn", Ám với bốn hệ "nhỏ", không ghi mức. "Vô" thua mọi hệ (`GAMEPREDEF_S[248]`): **chưa làm**, vì nhân vật không có hệ nên sẽ yếu đi trước mọi quái có hệ |
 | Loài khắc nhau (người, dã thú, thực vật, máy, ác ma, rồng, boss) | **chưa có** | chữ gốc (`GAMEPREDEF_S` 231 đến 237) ghi loài nào có ưu thế "lớn" và "vừa" với loài nào, boss có ưu thế lớn với tất cả; không ghi mức |
 | Thần (tinh thần) | cho MP 5,75 và thủ ma pháp 4,60, nhiều hơn Trí (4,07 và 2,71); không cho tỉ lệ dính và kháng trạng thái | chữ gốc ghi Thần chủ yếu tăng tỉ lệ dính và kháng trạng thái, chỉ thêm "một ít" thủ ma pháp; không ghi mức |

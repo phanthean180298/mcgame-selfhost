@@ -195,11 +195,8 @@ func (tp *TurnProcessor) buildDamageActions(
 		})
 	}
 
-	if successfulHit && allowCombo && target.IsAlive && sk.Multiplier > 0 && CheckCombo(actor.timedView()) {
-		tp.logger.Debug("Combo triggered",
-			zap.String("actor_id", actor.ID))
-		comboActions := tp.buildComboActions(actor, target, sk, actionType, skillID, actorNewMP)
-		actions = append(actions, comboActions...)
+	if successfulHit && allowCombo && sk.Multiplier > 0 {
+		actions = append(actions, tp.chainBlows(actor, target, sk, chainRuleOf(actor.timedView(), sk, actionType), actionType, skillID, actorNewMP)...)
 	}
 
 	if successfulHit && allowCounter && target.IsAlive && actor.IsAlive && CheckCounter(target.timedView()) {
@@ -307,24 +304,11 @@ func skillBulletEffect(sk *skill.SkillTemplate) int {
 
 func (tp *TurnProcessor) buildComboActions(
 	actor, target *Participant,
-	sk *skill.SkillTemplate,
+	comboSk *skill.SkillTemplate,
 	actionType ActionType,
 	skillID int,
 	actorNewMP int,
 ) []*BattleAction {
-	comboSk := &skill.SkillTemplate{
-		ID:          sk.ID,
-		Name:        sk.Name,
-		SkillType:   sk.SkillType,
-		TargetType:  sk.TargetType,
-		FrontEffID:  sk.FrontEffID,
-		AttackEffID: sk.AttackEffID,
-		SkillEffID:  sk.SkillEffID,
-		BulletID:    sk.BulletID,
-		BaseDamage:  int(float64(sk.BaseDamage) * ComboDamageMulti),
-		Multiplier:  sk.Multiplier * ComboDamageMulti,
-	}
-
 	comboResult := CalculateDamage(tp.attackerView(actor), tp.defenderView(target), comboSk)
 	comboResult.Damage = cutDamage(target, comboResult.Damage)
 	if tp.defendingIDs[target.ID] {

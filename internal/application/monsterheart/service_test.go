@@ -141,6 +141,11 @@ func TestHeartsInHolesMakeACombination(t *testing.T) {
 	if speed := bonuses.Flat[domainchar.PropSpeed]; speed != 2 {
 		t.Fatalf("speed = %d, want 1 from each heart", speed)
 	}
+	raised := *state
+	raised.HeartBoxLev = map[int]int{1: 6}
+	if higher := Bonuses(tables{}, &raised); higher.Flat[domainchar.PropSpeed] != 4 || higher.Flat[domainchar.PropAttack] != 120 {
+		t.Fatalf("vessel 6: speed %d attack %d, want twice the hearts and the combination", higher.Flat[domainchar.PropSpeed], higher.Flat[domainchar.PropAttack])
+	}
 	if state, err = service.RemoveSlot(ctx, 1, 1, 1); err != nil || len(state.HadActCombine[1]) != 0 || state.Bag["shou"][9].N != 1 {
 		t.Fatalf("take out: %v %+v", err, state)
 	}

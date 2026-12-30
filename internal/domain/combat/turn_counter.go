@@ -111,8 +111,8 @@ func (tp *TurnProcessor) buildCounterActions(counterAttacker, originalAttacker *
 		})
 	}
 
-	if !counterResult.IsMiss && originalAttacker.IsAlive && CheckCombo(counterAttacker.timedView()) {
-		actions = append(actions, tp.buildComboActions(counterAttacker, originalAttacker, counterSkill(), ActionTypeAttack, counterSkillID, counterAttacker.CurrentMP)...)
+	if !counterResult.IsMiss {
+		actions = append(actions, tp.chainBlows(counterAttacker, originalAttacker, counterSkill(), oneMoreBlow, ActionTypeAttack, counterSkillID, counterAttacker.CurrentMP)...)
 	}
 
 	actions = append(actions, &BattleAction{

@@ -61,4 +61,6 @@ Empty hole value is `-1`.
 - `type` arg (monsterHeartSet arg[3]) is accepted but not validated server-side per research note OQ5.
 - `FOR UPDATE` is not used since the feature-state store uses `UpsertCharacterFeatureState` (single-row upsert on PK); concurrent double-send risk is low for UI drag operations.
 
+The vessel level multiplies the hearts in it as well as their combinations (approved by Phan, 2026-12-30; before, only the combinations). Sources stand in `power.go`. Most chain at level 160: boxes 1 to 4 all heart 1896, box 5 one heart of each kind, 16.36.
+
 Limit of a combination (approved by Phan, 2026-12-29): `max_num` of its white row caps the amount after colour, talent and vessel. It is 5.6 to 6 times the red number for each heart, while 6 times is the most hearts and vessel can give, so it only cuts the last few percent of almost perfect sets.

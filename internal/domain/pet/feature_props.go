@@ -2,12 +2,13 @@
 
 // Client feature property numbers for pets. Souls, talents and stones all use the
 // same numbering: basic stats go to the direct bonus table, the rest are written to
-// the named pet property. Numbers without a known property add nothing.
+// the named pet property. Numbers without a known property add nothing. Chain (12) is among them since 30 December 2026:
+// the pet medals Tiếng Thét Long Thần (+8) and Cực Quang Chi Tài (+10) give it in the client data and gave nothing before.
 package pet
 
 var directFeatureProps = map[int]bool{
 	1: true, 2: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true,
-	10: true, 11: true, 13: true, 34: true,
+	10: true, 11: true, 12: true, 13: true, 34: true,
 }
 
 var namedFeatureProps = map[int]string{
@@ -21,7 +22,7 @@ var namedFeatureProps = map[int]string{
 	71: "finalCriticalDamage", 72: "finalBreakReborn",
 }
 
-var passiveSkillDirectProps = map[int]bool{12: true, 15: true, 16: true, 17: true, 18: true, 19: true, 25: true}
+var passiveSkillDirectProps = map[int]bool{15: true, 16: true, 17: true, 18: true, 19: true, 25: true}
 
 func (b *SkillStatBonuses) AddPassiveSkillProp(propID int, value float64) {
 	if passiveSkillDirectProps[propID] {
