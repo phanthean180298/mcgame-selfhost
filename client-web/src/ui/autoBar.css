@@ -1,0 +1,10 @@
+/* Below the portraits at the left, over the map and the fight, under every window. */
+#ui > .auto-bar { position: absolute; z-index: 9; left: calc(6px + env(safe-area-inset-left)); top: calc(215px + env(safe-area-inset-top)); box-sizing: border-box; width: 176px; padding: 6px 8px 8px; border: 1.5px solid var(--cy); border-radius: 10px; background: rgb(24 78 98 / 0.82); box-shadow: 0 0 0 1px var(--cy-dark); }
+.auto-bar-words { display: grid; gap: 2px; width: 100%; margin-bottom: 6px; padding: 0; border: 0; background: none; color: #fff; font: 400 12px/1.35 var(--face); text-align: left; text-shadow: var(--outline); cursor: pointer; }
+.auto-bar-words b { color: #ffdf71; }
+/* Always two lines, so the buttons do not jump while the words change. */
+.auto-bar-words span { display: -webkit-box; height: 2.7em; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.auto-bar-words:hover b { color: #fff3d2; }
+@media (max-width: 959px) and (min-height: 481px) { #ui > .auto-bar { top: calc(300px + env(safe-area-inset-top)); } }
+@media (max-height: 480px) { #ui > .auto-bar { top: calc(120px + env(safe-area-inset-top)); } }
+@media (pointer: coarse) { .auto-bar .word-btn { height: 34px; } }

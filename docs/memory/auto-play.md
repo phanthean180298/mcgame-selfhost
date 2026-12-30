@@ -7,6 +7,7 @@ The side button "Trợ lý" of client-web opens the window "Trợ Lý Nhiệm V�
 - `client-web/src/game/auto.ts` plans the next step (`nextJob`) and the way there (`reachFrom`). It has no side effects.
 - `client-web/src/auto.ts` runs the plan. `client-web/src/ui/autoPanel.ts` is the window; its choices stay in localStorage under `auto`. `client-web/src/ui/autoSkillsPanel.ts` holds the order of the skills and hands it over with `Auto.useSkills`, also during a run.
 - `internal/application/quest/loop_trial.go` pairs the champions of the Tu Luyện loop (NPC 1152 to 1157) with quests 7532 to 7537. Their rows name no quest, so before this they could not be fought.
+- `client-web/src/ui/autoBar.ts` is the small box at the left with "Tạm dừng" / "Tiếp tục" and "Dừng". It shows while a run is on and the window is closed, in fights too; a press on its words opens the window.
 
 ## Programs
 | Program | Source | From level |

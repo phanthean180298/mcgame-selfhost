@@ -2,6 +2,7 @@
 import "./autoPanel.css";
 import type { Auto, Settings } from "../auto.ts";
 import { PROGRAMS, type Program } from "../game/auto.ts";
+import { AutoBar } from "./autoBar.ts";
 import { make } from "./dom.ts";
 import { button } from "./frame.ts";
 import { dropWindow, originalWindow, showWindow, tick } from "./original.ts";
@@ -25,6 +26,7 @@ function kept(): Settings {
 export class AutoPanel {
   private box: HTMLElement | undefined;
   private settings: Settings;
+  private readonly bar: AutoBar;
   private readonly now = make("p", "auto-now area");
   private readonly log = make("ul", "auto-log scroll");
   private readonly deeds = make("div", "auto-deeds");
@@ -34,7 +36,8 @@ export class AutoPanel {
   constructor(private readonly auto: Auto, private readonly ui: HTMLElement) {
     this.settings = kept();
     this.now.role = "status";
-    auto.changed.add(() => { if (this.box) this.draw(); });
+    this.bar = new AutoBar(auto, ui, ASSISTANT, () => this.toggle());
+    auto.changed.add(() => { if (this.box) this.draw(); this.bar.show(this.box !== undefined); });
   }
   toggle(): void {
     if (this.box) return this.close();
@@ -43,10 +46,12 @@ export class AutoPanel {
     this.box.classList.add("auto");
     this.draw();
     showWindow(this.ui, this.box);
+    this.bar.show(true);
   }
   close(): void {
     dropWindow(this.box);
     this.box = undefined;
+    this.bar.show(false);
   }
   /** The player walks by hand, so the automatic one steps aside. */
   held(): void { this.auto.stepAside(); }
