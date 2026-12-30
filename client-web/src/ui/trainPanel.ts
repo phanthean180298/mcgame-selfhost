@@ -3,6 +3,7 @@ import "./trainPanel.css";
 import { PAGES, PILLS_OF, type TrainPage } from "../game/trainPlaces.ts";
 import { pillOf } from "../game/petTraining.ts";
 import { isPetBook } from "../game/petCare.ts";
+import { learnRates } from "../game/liveRates.ts";
 import type { Session } from "../game/session.ts";
 import { make, wordsOf } from "./dom.ts";
 import { tabsAt, told } from "./exact.ts";
@@ -50,6 +51,7 @@ export class TrainPanel {
     this.bag.join(this.box, SIZE);
     (row.children[PAGES.indexOf(page)] as HTMLElement).click();
     this.draw();
+    void learnRates(this.session, () => { if (this.box) this.draw(); });
   }
   close(): void {
     for (const changed of this.changes) changed.delete(this.draw);

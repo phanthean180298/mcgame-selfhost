@@ -1,6 +1,7 @@
 /** Changing the gear of pets: the prices, which are those of the server, and its calls. */
 import { dict } from "./battle.ts";
 import { ownedOf, type Bonus, type Owned, type Things } from "./items.ts";
+import { chanceIn } from "./liveRates.ts";
 import { isAtHand, REFUSED, type Craft, type Workshop } from "./workshop.ts";
 
 /** How much more a treasure costs: 0 for the common six places, 1 for one that several pets share, 2 for one of a single pet. */
@@ -27,7 +28,7 @@ export function petPrice(what: PetWork, gear: Owned, craft: Craft): Price | stri
   }
   if (what === "color") {
     const price = COLORS[gear.color];
-    return price ? { item: price[0], count: price[1] * SHARES[rare], silver: silverOf(level), rate: price[2] } : "Phẩm chất trang bị đã là tối đa!";
+    return price ? { item: price[0], count: price[1] * SHARES[rare], silver: silverOf(level), rate: chanceIn("rate_pet_equip_color", gear.color, price[2]) } : "Phẩm chất trang bị đã là tối đa!";
   }
   const count = what === "bind" ? BINDS[level] : REROLLS[gear.color];
   if (!count) return what === "bind" ? "Trang bị này không đổi được thuộc tính khóa." : "Chỉ có trang bị pet màu tím hoặc màu cam mới có thể tái thiết lập thuộc tính";

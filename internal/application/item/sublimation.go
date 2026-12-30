@@ -1,6 +1,6 @@
 // Sublimation of character and pet equipment (levels 1 to 50): extra properties, and damage or protection
 // against one element. The state is the JSON text in the item's "flag", which the client reads itself.
-// A failed try raises the chance of the next one until a try succeeds.
+// A failed try raises the chance of the next one until a try succeeds. The chances are tables of rates.go.
 package item
 
 import (
@@ -108,7 +108,11 @@ func (s *Service) SublimeCost(it *item.Item) (count, rate int, ok bool) {
 	if attackPositions[int(tpl.Position)] {
 		count = int(row.ItemNum1)
 	}
-	return count, int(row.Rate) + state.Bonus, count > 0
+	rates := sublimeRates
+	if int(tpl.Kind) == petEquipKind {
+		rates = sublimePetRates
+	}
+	return count, rates.Rate(state.Level) + state.Bonus, count > 0
 }
 
 func TrySublime(it *item.Item, rate int) (*item.Item, bool) {

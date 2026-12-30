@@ -9,6 +9,7 @@ import (
 	domainchar "mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
 	domainpet "mcgame-server/internal/domain/pet"
+	"mcgame-server/internal/domain/rewardbook"
 	"mcgame-server/internal/gamedata/models"
 
 	"go.uber.org/zap/zaptest"
@@ -34,7 +35,20 @@ func wornSublimeCase(t *testing.T) (*gearCase, callbackRecorder) {
 	return &gearCase{handler: handler, ctx: ctx, char: char}, sent
 }
 
+func everySublimeSucceeds(t *testing.T) {
+	t.Helper()
+	t.Cleanup(func() { _ = rewardbook.Apply(nil) })
+	sure := make([]rewardbook.Row, appitem.SublimeMaxLevel)
+	for i := range sure {
+		sure[i] = rewardbook.Row{"rate": 100}
+	}
+	if err := rewardbook.Apply(map[string][]rewardbook.Row{"rate_sublime": sure}); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestWornGearIsSublimedWhereItIs(t *testing.T) {
+	everySublimeSucceeds(t)
 	c, sent := wornSublimeCase(t)
 	stats := func() domainchar.EquipmentStatBonuses {
 		return c.handler.itemService.AggregateEquipmentStats(c.ctx.Context, 1)

@@ -4,7 +4,7 @@
 // and ensureBuyAwaken() RPCs (the AwakenPanel.as "Giác Ngộ" button + its auto-buy
 // confirm). Reads data_tbl_awakening[awakenLevel+1] (TBL_AWAKENING, 77 rows, key =
 // target level) for the per-attempt cost (item 4913 x item_num + money silver), the
-// success rate, the granted points and the req_level gate.
+// granted points and the req_level gate. The success rate is the table rate_awaken in rates.go, not the column.
 //
 // Flow per attempt: validate awakenLevel < AwakenEdge(77) and char.Level >= req_level;
 // ensure the bag holds item_num of item 4913 (auto-buy with gold when allowed, else
@@ -140,7 +140,7 @@ func (s *Service) attempt(ctx context.Context, charID int64, autoBuy bool) (map[
 		}
 	}
 
-	rate := row.Rate + float64(state.AwakenAdd)
+	rate := awakenRate(targetLevel) + float64(state.AwakenAdd)
 	if s.rng.Float64()*100.0 < rate {
 		return s.onHit(ctx, charID, char, state, int(row.Points), targetLevel)
 	}

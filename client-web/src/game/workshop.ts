@@ -1,6 +1,7 @@
 /** The rules of the workshop and its calls. The server decides; the rules here only choose what is offered and which chance is shown. */
 import type { Value } from "../net/channel.ts";
 import { dict, type Dict } from "./battle.ts";
+import { chanceIn } from "./liveRates.ts";
 import type { Charge, MagicRow } from "./workshopMagic.ts";
 import type { LifeBook } from "./lifeSkill.ts";
 import type { PetRow } from "./workshopPet.ts";
@@ -76,13 +77,13 @@ export const canMix = (thing: Owned): boolean => (MATERIALS.has(thing.template) 
 export const canGrow = (thing: Owned, craft: Craft): boolean => (craft.gems[thing.template]?.[0] ?? 0) > 0;
 
 export const starRate = (stars: number, stones: number, lucky: boolean): number =>
-  stars >= MOST_STARS ? 0 : Math.min(100, Math.floor(((lucky ? LUCKY_RATES : STAR_RATES)[stars + 1]! * stones) / 5));
+  stars >= MOST_STARS ? 0 : Math.min(100, Math.floor((chanceIn("rate_star", stars, (lucky ? LUCKY_RATES : STAR_RATES)[stars + 1]!, lucky ? 1 : 0) * stones) / 5));
 export const isLucky = (auras: ReadonlyMap<number, { readonly state: number }>): boolean => [...auras.values()].some(({ state }) => state === LUCKY);
 /** From VIP 4 on, one more in a hundred for every level: for the last level of materials, and for purple wings. */
 const LAST_WITHOUT = 3;
 export const vipRate = (vip: number): number => Math.max(0, vip - LAST_WITHOUT);
-export const mixRate = (color: number, pieces: number, vip = 0): number => (color === BEST_COLOR - 1 ? pieces * 6 + vipRate(vip) : pieces * 20);
-export const growRate = (pieces: number): number => pieces * 20;
+export const mixRate = (color: number, pieces: number, vip = 0): number => (color === BEST_COLOR - 1 ? pieces * chanceIn("rate_compose", 1, 6) + vipRate(vip) : growRate(pieces));
+export const growRate = (pieces: number): number => Math.min(100, pieces * chanceIn("rate_compose", 0, 20));
 /** The diamond needed for the next hole, by its level. */
 export const diamondFor = (holes: number): number => Math.floor(holes / 2) + 1;
 export const soulStoneFor = (level: number): number => (level <= 60 ? 1659 : level <= 80 ? 1660 : level <= 100 ? 1661 : 1662);

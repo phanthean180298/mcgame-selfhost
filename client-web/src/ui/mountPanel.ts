@@ -2,6 +2,7 @@
 import "./mountPanel.css";
 import type { Dict } from "../game/battle.ts";
 import { numberOf } from "../game/hero.ts";
+import { learnRates } from "../game/liveRates.ts";
 import * as mounts from "../game/mount.ts";
 import { BOTTLES, FOR_EVER, MANY, NOT_RIDING, NUMBER_NAMES, type Form, type Mount, type MountData, type MountNumbers } from "../game/mount.ts";
 import type { Session } from "../game/session.ts";
@@ -73,6 +74,7 @@ export class MountPanel {
     this.session.thingsChanged.add(this.draw);
     this.draw();
     showWindow(this.ui, this.box);
+    void learnRates(this.session, this.draw);
   }
   close(): void {
     this.session.thingsChanged.delete(this.draw);
@@ -192,7 +194,7 @@ export class MountPanel {
     return [
       pane(ranks, picture(formOf(mount.rank), [10, 5, size, 160]), picture(formOf(mount.rank + 1), [right, 5, size, 160]), line(`${mount.rank}Cấp`, [20, 10, 50, 20]), after && line(`${mount.rank + 1}Cấp`, [right + 12, 10, 50, 20])),
       pane(gains, table.element),
-      pane(luck, line(`Điểm may mắn ${mount.luck}`, [10, 25, 200, 20], { color: HEAD }), this.bar("Điểm may mắn", mount.luck, 100 - (data.ranks[mount.rank]?.chance ?? 0), [10, 45, 210, 14]), this.press("Tăng cấp", [170, 80, 60, 20], rise),
+      pane(luck, line(`Điểm may mắn ${mount.luck}`, [10, 25, 200, 20], { color: HEAD }), this.bar("Điểm may mắn", mount.luck, 100 - mounts.bareChance(mount, data), [10, 45, 210, 14]), this.press("Tăng cấp", [170, 80, 60, 20], rise),
         line(`Cần ${data.ranks[mount.rank]?.bottles ?? 0} ${need?.item === BOTTLES.high || !need ? "DT T.Hóa Cao Cấp" : "D.Thủy T.Hóa T.Cưỡi"}`, [3, 81, 166, 20]), line(`D.Thủy T.Hóa T.Cưỡi:${have(BOTTLES.rise)}`, [15, 102, 150, 20], { color: RED }),
         line(`DT T.Hóa Cao Cấp: ${have(BOTTLES.high)}`, [15, 122, 148, 20], { color: RED }), this.guide(data.guides[1]!, 163, 118)),
     ];

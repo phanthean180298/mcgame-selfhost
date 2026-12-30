@@ -2,7 +2,11 @@
 // started with; the page of the rates may put others in their place while the server runs.
 package item
 
-import "mcgame-server/internal/domain/rewardbook"
+import (
+	"fmt"
+
+	"mcgame-server/internal/domain/rewardbook"
+)
 
 var (
 	starLabels  = []string{"Lên sao 1", "Lên sao 2", "Lên sao 3", "Lên sao 4", "Lên sao 5", "Lên sao 6", "Lên sao 7", "Lên sao 8", "Lên sao 9", "Lên sao 10"}
@@ -60,13 +64,30 @@ var (
 			"Khả năng trang bị pet lên màu kế tiếp trong một lần nâng, tính bằng %. Dòng là màu đang có.\n" +
 			"Ví dụ: dòng Từ tím ghi 20 thì trung bình 5 lần mới lên cam được 1 lần.", Labels: []string{"Từ trắng", "Từ xanh lá", "Từ xanh dương", "Từ tím"},
 	}, 80, 50, 30, 20)
-	spiritFullRate = rewardbook.NewRates(rewardbook.Table{
+	sublimeRates    = newSublimeRates("rate_sublime", "Thăng Hoa trang bị", "trang bị")
+	sublimePetRates = newSublimeRates("rate_sublime_pet", "Thăng Hoa trang bị pet", "trang bị pet")
+	spiritFullRate  = rewardbook.NewRates(rewardbook.Table{
 		Key: "rate_spirit_full", Title: "Kỳ Linh", Note: "Số ước lượng, bản gốc không ghi.\n" +
 			"Khả năng một dòng Kỳ Linh ra đúng giá trị cao nhất của nó, tính bằng %. Mỗi dòng quay riêng.\n" +
 			"Không trúng thì dòng ra ngẫu nhiên từ 10% tới 100% giá trị cao nhất, số thấp ra nhiều hơn số cao.\n" +
 			"Ví dụ: ghi 2 thì khoảng 50 dòng mới có 1 dòng chắc chắn đạt cao nhất.", Labels: []string{"Dòng ra đúng giá trị cao nhất"},
 	}, 2)
 )
+
+func newSublimeRates(key, title, what string) *rewardbook.Book {
+	labels := make([]string, SublimeMaxLevel)
+	for i := range labels {
+		labels[i] = fmt.Sprintf("Lên cấp %d", i+1)
+	}
+	return rewardbook.NewRates(rewardbook.Table{
+		Key: key, Title: title, Shown: true, Labels: labels,
+		Note: "Theo bản gốc.\n" +
+			"Khả năng thành công của một lần Thăng Hoa " + what + ", tính bằng %. Dòng là cấp Thăng Hoa muốn lên.\n" +
+			"Thất bại thì giữ nguyên cấp, và lần sau của món đó được cộng thêm 1 cho tới khi thành công.\n" +
+			"Ví dụ: lên cấp 6 ghi 55, đã thất bại 4 lần thì lần sau là 59%.",
+	}, 100, 90, 80, 70, 60, 55, 50, 45, 40, 35, 90, 80, 70, 60, 55, 50, 45, 40, 35, 30, 80, 70, 60, 55, 50, 45, 40, 35, 30, 30,
+		70, 60, 55, 50, 45, 40, 35, 30, 30, 30, 60, 55, 50, 45, 40, 35, 30, 30, 30, 30)
+}
 
 func materialLabels(first, count int) []string {
 	return rewardbook.CountLabels("nguyên liệu", first, count)

@@ -38,8 +38,8 @@ export function CodeRates() {
                 <p className="max-w-prose text-sm text-muted-foreground">
                     Bấm vào một dòng để sửa. Số mới dùng ngay từ lần kế tiếp,
                     không cần khởi động lại máy chủ, và dòng nào cũng trả về bản
-                    gốc được. Sao tọa kỵ, Thăng Hoa và tỉ lệ gốc của Giác Tỉnh
-                    nằm trong bảng dữ liệu game, chưa có trang sửa.
+                    gốc được. Cửa sổ trong game hiện số mới khi người chơi mở
+                    lại cửa sổ đó.
                 </p>
             </div>
             <Problem error={error} />

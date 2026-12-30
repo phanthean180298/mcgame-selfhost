@@ -2,6 +2,7 @@
 import type { Value } from "../net/channel.ts";
 import { dict, type Dict } from "./battle.ts";
 import { numberOf } from "./hero.ts";
+import { chanceIn } from "./liveRates.ts";
 import { growthRank, idOf, isFighting, looksOf, numbersOf, type Pet } from "./pets.ts";
 import { md5 } from "../net/md5.ts";
 import type { Session } from "./session.ts";
@@ -35,15 +36,15 @@ const CLEVER = 3262;
 export const isClever = (auras: ReadonlyMap<number, { readonly state: number }>): boolean => [...auras.values()].some(({ state }) => state === CLEVER);
 export const RISKY_STAR = 8;
 export const starsOf = (pet: Pet): number => numberOf(numbersOf(pet), "upgradeNum");
-export const starOdds = (stars: number, clever = false): number | undefined => (clever ? CLEVER_ODDS : STAR_ODDS)[stars];
+export const starOdds = (stars: number, clever = false): number | undefined => chanceIn("rate_pet_star", stars, (clever ? CLEVER_ODDS : STAR_ODDS)[stars], clever ? 1 : 0);
 
 const FUSION_ODDS = [100, 80, 50, 30] as const;
 /** VIP 3 and higher add 1 to 7 for purple pets. */
 const FIRST_VIP = 2;
 export const FUSED = 4;
 const SENIOR_ODDS: Readonly<Record<number, readonly number[]>> = { [Rank.blue]: [50, 53, 58, 65, 74, 85, 100], [Rank.purple]: [30, 33, 36, 40, 44, 49, 54, 60, 66, 73, 81, 90, 100] };
-export const fusionOdds = (rank: number, vip: number): number | undefined => (rank === Rank.purple ? FUSION_ODDS[rank] + Math.max(0, vip - FIRST_VIP) : FUSION_ODDS[rank]);
-export const seniorOdds = (rank: number, count: number): number | undefined => SENIOR_ODDS[rank]?.[count - FUSED];
+export const fusionOdds = (rank: number, vip: number): number | undefined => (rank === Rank.purple ? chanceIn("rate_pet_fusion", rank, FUSION_ODDS[rank]) + Math.max(0, vip - FIRST_VIP) : chanceIn("rate_pet_fusion", rank, FUSION_ODDS[rank]));
+export const seniorOdds = (rank: number, count: number): number | undefined => chanceIn(rank === Rank.purple ? "rate_pet_senior_purple" : "rate_pet_senior_blue", count - FUSED, SENIOR_ODDS[rank]?.[count - FUSED]);
 export const mostSenior = (rank: number): number => (SENIOR_ODDS[rank] ? SENIOR_ODDS[rank].length + FUSED - 1 : 0);
 export const seniorPills = (rank: number, count: number): number => (rank === Rank.purple ? 2 * count : 1);
 
@@ -63,21 +64,22 @@ export const alikeOf = (main: Pet, all: readonly Pet[]): readonly Pet[] =>
 /** Which pets can be used up for this one. */
 export const partnersOf = (main: Pet, all: readonly Pet[]): readonly Pet[] => alikeOf(main, all).filter(canBeUsedUp);
 
-export const LUCK = 20;
+const LUCK = 20;
+const luckOf = (): number => chanceIn("rate_pet_luck_stone", 0, LUCK);
 const ILLUSION_ODDS: Readonly<Record<number, readonly [divine: number, other: number]>> = { [Rank.purple]: [15, 10], [Rank.orange]: [30, 15] };
 const SAME_KIND = 20;
 export const illusionPets = (main: Pet, all: readonly Pet[]): readonly Pet[] => all.filter((pet) => idOf(pet) !== idOf(main) && rankOf(pet) >= Rank.purple && canBeUsedUp(pet));
-/** The chance to give an aptitude of one pet to another. Every lucky stone adds 20. */
+/** The chance to give an aptitude of one pet to another. Every lucky stone adds the same. */
 export function illusionOdds(main: Pet, cost: Pet, stones: number): number | undefined {
   const [one, two] = [main, cost].map((pet) => ILLUSION_ODDS[rankOf(pet)]?.[isDivine(pet) ? 0 : 1]);
   if (one === undefined || two === undefined || !isLocked(main)) return undefined;
   const same = numberOf(looksOf(main), "classId") === numberOf(looksOf(cost), "classId");
-  return Math.min(100, (same ? one + two + SAME_KIND : (one + two) / 2) + stones * LUCK);
+  return Math.min(100, (same ? one + two + SAME_KIND : (one + two) / 2) + stones * luckOf());
 }
 /** Stones that would bring the chance past the full hundred are not taken, as in the original. */
 export function usefulStones(main: Pet, cost: Pet, stones: number): number {
   const bare = illusionOdds(main, cost, 0);
-  return bare === undefined ? stones : Math.min(stones, Math.max(0, Math.ceil((100 - bare) / LUCK)));
+  return bare === undefined || luckOf() <= 0 ? stones : Math.min(stones, Math.max(0, Math.ceil((100 - bare) / luckOf())));
 }
 const PURPLE_STONE = 2325;
 /** Purple stones work only where a purple pet is used up. */

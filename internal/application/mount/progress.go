@@ -2,7 +2,7 @@
 
 // Mount progression: feeding (addMountExp) raises lv against TBL_MOUNT type=1
 // cumulative exp thresholds; evolving (addMountUpExp) consumes uplev items and rolls
-// success = baseRate(type=2 exp) + accumulated lucky points, raising upLv (which lifts
+// success = the rate of the rank (table rate_mount in rates.go) + accumulated lucky points, raising upLv (which lifts
 // the level cap and unlocks the next dress) or banking more lucky points on failure.
 // Exp gain per fed item (1-3, rare 10) and the success-roll model are inferred from the
 // client rules text and TBL_MOUNT columns; calibrate against the live server if needed.
@@ -142,7 +142,8 @@ func (s *Service) AddMountUpExp(ctx context.Context, charID int64) (map[string]a
 		return nil, err
 	}
 
-	successRate := int(costRow.Exp) + state.AddRate
+	rate, luckyGain := rankRate(state.UpLv)
+	successRate := rate + state.AddRate
 	if rand.Intn(100) < successRate {
 		state.UpLv++
 		state.AddRate = 0
@@ -158,10 +159,6 @@ func (s *Service) AddMountUpExp(ctx context.Context, charID int64) (map[string]a
 		}, nil
 	}
 
-	luckyGain := int(costRow.AddRate)
-	if luckyGain < 1 {
-		luckyGain = 1
-	}
 	state.AddRate += luckyGain
 	if err := s.saveState(ctx, charID, state); err != nil {
 		return nil, err

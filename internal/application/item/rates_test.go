@@ -1,6 +1,10 @@
 package item
 
 import (
+	"os"
+	"regexp"
+	"strconv"
+	"strings"
 	"testing"
 
 	"mcgame-server/internal/domain/rewardbook"
@@ -51,5 +55,36 @@ func TestRefinePrefixFollowsThePage(t *testing.T) {
 	}
 	if err := edit(t, "rate_refine_prefix", rewardbook.Row{"first": 0, "second": 0, "third": 0, "fourth": 0, "best": 0}); err == nil || refinePrefix(last) != 2 {
 		t.Fatal("shares of nothing must be refused")
+	}
+}
+
+func seedRates(t *testing.T, table string, rateAt int) map[int]float64 {
+	t.Helper()
+	seed, err := os.ReadFile("../../../supabase/seeds/" + table + ".sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rates := map[int]float64{}
+	for _, row := range regexp.MustCompile(`(?m)^\t\((\d+), .*\)[,;]$`).FindAllStringSubmatch(string(seed), -1) {
+		cells := strings.Split(strings.TrimRight(row[0], "),;"), ", ")
+		id, _ := strconv.Atoi(row[1])
+		if rates[id], err = strconv.ParseFloat(cells[len(cells)-rateAt], 64); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return rates
+}
+
+func TestSublimeRatesAreTheOriginal(t *testing.T) {
+	for table, book := range map[string]*rewardbook.Book{"data_tbl_sublimation": sublimeRates, "data_tbl_sublimation_pet": sublimePetRates} {
+		seed := seedRates(t, table, 1)
+		if len(seed) != SublimeMaxLevel {
+			t.Fatalf("%s has %d levels", table, len(seed))
+		}
+		for level, rate := range seed {
+			if float64(book.Rate(level-1)) != rate {
+				t.Errorf("%s level %d starts with %d, the original has %v", table, level, book.Rate(level-1), rate)
+			}
+		}
 	}
 }

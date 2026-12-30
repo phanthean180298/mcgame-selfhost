@@ -1,5 +1,6 @@
 // Chances of the workshops and of the maps. They are ordinary reward tables of one group, so the page of the rates
-// shows and edits them, and a change is used by the very next try.
+// shows and edits them, and a change is used by the very next try. ShownRates are the numbers in use of the tables a
+// window of the game shows, by table: the cells of each row in the order of the columns.
 package rewardbook
 
 import "fmt"
@@ -28,6 +29,24 @@ func NewRates(table Table, values ...float64) *Book {
 		table.Rows[i] = Row{table.Fields[0].Key: value}
 	}
 	return New(table)
+}
+
+func ShownRates() map[string][][]float64 {
+	shown := make(map[string][][]float64)
+	for _, book := range books {
+		if book.table.Group != GroupRate || !book.table.Shown {
+			continue
+		}
+		rows := book.Rows()
+		cells := make([][]float64, len(rows))
+		for i, row := range rows {
+			for _, field := range book.table.Fields {
+				cells[i] = append(cells[i], row[field.Key])
+			}
+		}
+		shown[book.table.Key] = cells
+	}
+	return shown
 }
 
 func (b *Book) Rate(at int) int { return b.Row(at).Int(rateKey) }

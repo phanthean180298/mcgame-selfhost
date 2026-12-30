@@ -109,7 +109,7 @@ export function RewardEditor({ id }: { id: number }) {
                 {definition.shown ? (
                     <p className="max-w-prose font-medium">
                         {isRate
-                            ? "Tỉ lệ mà người chơi thấy trong game nằm ở client. Sửa ở đây đổi tỉ lệ thật ngay lần dùng kế tiếp, còn số hiện trong game vẫn là số gốc."
+                            ? "Người chơi thấy tỉ lệ này trong game. Ai đang mở cửa sổ thì đóng rồi mở lại để thấy số mới."
                             : "Bảng quà mà người chơi thấy trong game nằm ở client. Sửa ở đây đổi quà thật nhận được, còn chữ trong game vẫn ghi quà cũ."}
                     </p>
                 ) : null}

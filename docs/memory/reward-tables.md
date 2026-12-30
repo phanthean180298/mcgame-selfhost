@@ -20,8 +20,8 @@ Rule of Phan: every rate that can be edited on the admin page counts in the runn
 - `Total` in a table: the cells of every row must add up to it. Checked by the page, its API and the server. A refused or unreadable table keeps the numbers in use.
 - Read the rows at the moment of use. A copy made at start does not follow the page.
 - New live tables here: `data_tbl_sceneitem_instance` (places of map objects), and the tick of the scheduled bosses.
-- No page yet: stars of mounts, Thăng Hoa, the base chance of Giác Tỉnh (tables of the game data, read at start).
-- The client keeps its own copy of these chances and shows the original after a change: `client-web/src/game/{workshop,workshopWing,workshopPet,petTraining,hearts}.ts`. Tables with `Shown` say so on the page. Proposal, not built: one call that answers the numbers in use, as `LivePrices` does for shops, asked when such a window opens.
+- Since 30 Dec also: `rate_awaken` (77 steps), `rate_sublime`, `rate_sublime_pet`, `rate_mount` (chance and luck per failure). They start with the numbers of the seeds, a test compares them. The columns `rate` of `data_tbl_awakening` and `data_tbl_sublimation*` and `exp`, `add_rate` of `data_tbl_mount` type 2 are no longer read for the chance.
+- Windows show the chances in use: the RPC `workshopRates` answers every rate table with `Shown`, and `client-web/src/game/liveRates.ts` asks it each time the workshop, wings, pet training, Ma Tâm, Giác Ngộ or mount window opens. The packed numbers are only for a server that gives no answer. A new table shown in a window needs `Shown: true` and a `chanceIn("<key>", row, packed, column)` in the client. The old Flash client keeps its own numbers.
 - Names and descriptions of things are packed with the client too and change there only with a new pack.
 
 ## Sets from the web

@@ -209,6 +209,7 @@ func TestAwaken_MissAccruesPity(t *testing.T) {
 }
 
 func TestAwaken_PityRaisesEffectiveRate(t *testing.T) {
+	secondStepAt(t, 60)
 	char := testChar()
 	item := &fakeItemPort{count: 99, consumeOK: true}
 	prog := &fakeProgress{}
@@ -379,6 +380,7 @@ func TestAwaken_ConsumeFailsAfterMoneyDeduct(t *testing.T) {
 }
 
 func TestAwaken_RNGPropertyDistribution(t *testing.T) {
+	secondStepAt(t, 60)
 	hits := 0
 	trials := 4000
 	rng := rand.New(rand.NewSource(42))

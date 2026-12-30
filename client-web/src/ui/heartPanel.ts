@@ -4,6 +4,7 @@ import * as game from "../game/hearts.ts";
 import type { Heart, HeartData, Hearts, Held } from "../game/hearts.ts";
 import { heartJoint, heartSign, type Way } from "../game/grounds.ts";
 import { numberOf } from "../game/hero.ts";
+import { learnRates } from "../game/liveRates.ts";
 import type { Session } from "../game/session.ts";
 import { askBox, askChoice, attempt, showBox } from "./ask.ts";
 import { autoPress, isRising, type Rising } from "./autoRise.ts";
@@ -78,6 +79,7 @@ export class HeartPanel {
     this.box = originalWindow(NAME, SIZE, () => this.close(), tabs, this.body);
     this.session.selfChanged.add(this.draw);
     this.draw();
+    void learnRates(this.session, this.draw);
     showWindow(this.ui, this.box);
   }
   private close(): void {

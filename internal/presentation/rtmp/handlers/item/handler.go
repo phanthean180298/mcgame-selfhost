@@ -201,6 +201,7 @@ func (h *Handler) sendCallback(conn *rtmp.Connection, method string, args ...int
 
 func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("getInitSlot", h.GetInitSlot)
+	dispatcher.Register("workshopRates", h.shownRates)
 	dispatcher.Register("equipOn", h.EquipOn)
 	dispatcher.Register("equipOff", h.EquipOff)
 	dispatcher.Register("useItem", h.UseItem)

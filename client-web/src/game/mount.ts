@@ -1,6 +1,7 @@
 /** The mount: its level gives whole numbers, its rank and its forms raise them by a percentage. The server keeps it; this works out what the window shows. */
 import { dict, type Dict } from "./battle.ts";
 import { lying, Places, type Things } from "./items.ts";
+import { chanceIn } from "./liveRates.ts";
 import type { Session } from "./session.ts";
 
 /** Life, both attacks, both defences and the resistance against bad effects, in this order. */
@@ -42,7 +43,8 @@ export const feedNeed = (count: number): Need => ({ item: FEED, count });
 export const riseNeed = ({ rank }: Mount, { ranks }: MountData): Need | undefined => (ranks[rank + 1] ? { item: rank >= HIGH_RANK ? HIGH_RISE : RISE, count: Math.max(1, ranks[rank]!.bottles) } : undefined);
 export const BOTTLES = { feed: FEED, rise: RISE, high: HIGH_RISE } as const;
 export const isFull = ({ rank, level }: Mount, { ranks }: MountData): boolean => level >= (ranks[rank]?.most ?? 0);
-export const chanceOf = ({ rank, luck }: Mount, { ranks }: MountData): number => Math.min(100, (ranks[rank]?.chance ?? 0) + luck);
+export const bareChance = ({ rank }: Mount, { ranks }: MountData): number => chanceIn("rate_mount", rank, ranks[rank]?.chance) ?? 0;
+export const chanceOf = (mount: Mount, data: MountData): number => Math.min(100, bareChance(mount, data) + mount.luck);
 export const haveOf = (things: Things, item: number): number => [...lying(things, Places.bag).values()].reduce((all, one) => (!one.equipment && one.template === item ? all + one.count : all), 0);
 
 /** Nothing for a player who has not passed the first class quest yet. */

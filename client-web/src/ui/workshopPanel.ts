@@ -1,5 +1,6 @@
 /** The workshop ("Tạo") in the places of the original: making gear, materials, gems, and changing gear. */
 import "./workshopPanel.css";
+import { learnRates } from "../game/liveRates.ts";
 import type { Session } from "../game/session.ts";
 import { Workshop } from "../game/workshop.ts";
 import { Bench, type Page } from "./bench.ts";
@@ -70,6 +71,7 @@ abstract class CraftPanel {
       showWindow(this.ui, box);
       for (const changed of [this.session.thingsChanged, this.session.aurasChanged]) changed.add(this.draw);
       show(0);
+      void learnRates(this.session, () => { if (this.box === box) this.draw(); });
     }).catch((error: unknown) => this.tell(wordsOf(error)));
   }
   private addBag(box: HTMLElement, bench: Bench, size: Size, shelf: () => Shelf): void {

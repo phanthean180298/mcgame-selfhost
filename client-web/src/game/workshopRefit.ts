@@ -3,6 +3,7 @@ import { md5 } from "../net/md5.ts";
 import type { Value } from "../net/channel.ts";
 import type { Dict } from "./battle.ts";
 import { ownedOf, sublimedOf, type Bonus, type Owned, type Things } from "./items.ts";
+import { chanceIn } from "./liveRates.ts";
 import { bagOf, inBag, levelOf, REFUSED, type Craft, type Need, type Workshop } from "./workshop.ts";
 
 /** Whether the piece takes the attack side of sublimation, and what it is made of, always three places. */
@@ -87,7 +88,7 @@ export function sublimePrice(gear: Owned, craft: Craft, pet: boolean): { readonl
   if (problem) return problem;
   const row = rowsFor(craft, pet)[gear.sublime?.level ?? 0];
   if (!row) return "Trang bị đã đạt cấp thăng hoa cao nhất";
-  return { count: row[craft.refits[gear.template]?.[2] ? 0 : 1], rate: Math.min(100, row[2] + (gear.sublime?.bonus ?? 0)) };
+  return { count: row[craft.refits[gear.template]?.[2] ? 0 : 1], rate: Math.min(100, chanceIn(pet ? "rate_sublime_pet" : "rate_sublime", gear.sublime?.level ?? 0, row[2]) + (gear.sublime?.bonus ?? 0)) };
 }
 export const elementProblem = (gear: Owned, craft: Craft, pet: boolean): string | undefined => canSublime(gear, craft, pet) ?? (gear.sublime?.level ? undefined : "Đặt trang bị đã thăng hoa");
 const [ATTACK, MAGIC, LIFE, SPEED] = [4, 5, 1, 11];

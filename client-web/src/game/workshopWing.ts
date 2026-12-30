@@ -2,6 +2,7 @@
 import type { Value } from "../net/channel.ts";
 import { dict, type Dict } from "./battle.ts";
 import { ownedOf, type Bonus, type Owned, type Things } from "./items.ts";
+import { chanceIn } from "./liveRates.ts";
 import { HOLES, isAtHand, REFUSED, vipRate, type Craft, type Workshop } from "./workshop.ts";
 
 /** The numbers of the template, before the colour and the stars: speed, life, both defences, and the locked share. */
@@ -53,11 +54,11 @@ export function joinRate(main: Owned, others: readonly Owned[], senior: boolean,
     const rates = SENIOR_RATES[main.color];
     if (!rates) return "Dung hợp cao cấp chỉ dành cho cánh lam và tím.";
     if (strangers > 0) return "Vui lòng đặt cánh cùng loại";
-    return rates[others.length - JOIN] ?? `Cần từ ${JOIN} đến ${mostJoined(main.color)} cánh phụ.`;
+    return chanceIn(main.color === PURPLE ? "rate_wing_senior_purple" : "rate_wing_senior_blue", others.length - JOIN, rates[others.length - JOIN]) ?? `Cần từ ${JOIN} đến ${mostJoined(main.color)} cánh phụ.`;
   }
   if (others.length !== JOIN) return `Cần ${JOIN} cánh phụ cùng màu.`;
   if (strangers > 0 && [main, ...others].some(({ template }) => template === LIGHT_WING)) return "Cánh Ánh Sáng chỉ dung hợp với cánh cùng loại.";
-  return JOIN_RATES[main.color]! - strangers * OTHER_KIND + (main.color === PURPLE ? vipRate(vip) : 0);
+  return chanceIn("rate_wing", main.color, JOIN_RATES[main.color]!) - strangers * OTHER_KIND + (main.color === PURPLE ? vipRate(vip) : 0);
 }
 export const mostJoined = (color: number): number => JOIN - 1 + (SENIOR_RATES[color]?.length ?? 1);
 export const mostHoles = ({ color }: Owned): number => MOST_HOLES[color] ?? 0;
@@ -76,11 +77,12 @@ export function bindProblem(wing: Owned): string | undefined {
 const luckFor = (rate: number, step: number): number => Math.ceil((100 - rate) / step);
 export const canRaise = (thing: Owned, craft: Craft): boolean => (craft.feathers[thing.template]?.[2] ?? 0) > 0 && thing.count >= FEATHERS_UP;
 export function raiseRate([, color]: FeatherRow, luck: number): { readonly rate: number; readonly most: number } {
-  const rate = UP_RATES[color] ?? 0;
+  const rate = chanceIn("rate_feather", color, UP_RATES[color]) ?? 0;
   return { rate: Math.min(100, rate + luck * LUCK_UP), most: luckFor(rate, LUCK_UP) };
 }
 export function featherMixRate(craft: Craft, [makes]: FormulaRow, luck: number): { readonly rate: number; readonly most: number } {
-  const rate = MIX_RATES[craft.feathers[makes]?.[3].length ?? 0] ?? 0;
+  const props = craft.feathers[makes]?.[3].length ?? 0;
+  const rate = chanceIn("rate_feather_mix", props - 2, MIX_RATES[props]) ?? 0;
   return { rate: Math.min(100, rate + luck * LUCK_MIX), most: luckFor(rate, LUCK_MIX) };
 }
 export const removeCost = ([, color]: FeatherRow): number => REMOVE_COSTS[color] ?? 0;

@@ -4,6 +4,7 @@ import "./awakenPanel.css";
 import * as game from "../game/awaken.ts";
 import type { AwakenData, Step, Talent } from "../game/awaken.ts";
 import { numberOf } from "../game/hero.ts";
+import { learnRates } from "../game/liveRates.ts";
 import type { Session } from "../game/session.ts";
 import { askBox, attempt, showRules } from "./ask.ts";
 import { autoPress } from "./autoRise.ts";
@@ -75,6 +76,7 @@ export class AwakenPanel {
     this.session.selfChanged.add(this.drawSelf);
     this.session.thingsChanged.add(this.draw);
     this.redraw();
+    void learnRates(this.session, this.draw);
     showWindow(this.ui, this.box);
   }
 
@@ -111,7 +113,7 @@ export class AwakenPanel {
       ["Hỗn Độn Ma Tinh cần: ", step?.items, !step || carried(this.session, game.STONE) >= step.items],
       ["Bạc cần: ", step?.money, !step || numberOf(self, "money") >= step.money],
     ];
-    const chance = `Tỉ lệ thành công: ${step ? `${Math.min(MOST, step.rate)}%` : "-"}`;
+    const chance = `Tỉ lệ thành công: ${step ? `${Math.min(MOST, game.chanceOf(level, step))}%` : "-"}`;
     const more = step && numberOf(self, "awakenAdd") > 0 ? ` +${numberOf(self, "awakenAdd")}%` : "";
     const rate = line(chance + more, [x + 23, y + 158, 164, 18], { color: CYAN });
     rate.replaceChildren(chance, make("b", "awaken-add", more));

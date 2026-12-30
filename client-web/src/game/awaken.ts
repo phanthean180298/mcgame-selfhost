@@ -2,6 +2,7 @@
 import { dict, type Dict } from "./battle.ts";
 import { numberOf } from "./hero.ts";
 import type { Bonus } from "./items.ts";
+import { chanceIn } from "./liveRates.ts";
 import type { Session } from "./session.ts";
 
 export interface Step { readonly name: string; readonly level: number; readonly items: number; readonly money: number; readonly points: number; readonly rate: number; readonly gives: readonly Bonus[] }
@@ -9,6 +10,7 @@ export interface Talent { readonly id: number; readonly hero: number; readonly p
 export interface AwakenData { readonly steps: readonly Step[]; readonly talents: readonly Talent[]; readonly rules: string; readonly ground: string; /** The medal of every sense, lit and grey. */ readonly medals: readonly (readonly [lit: string, grey: string])[] }
 export const SENSES = ["Thính Giác", "Vị Giác", "Khứu Giác", "Thị Giác", "Xúc Giác", "Tiên Tri", "Ngoại Cảm"] as const;
 export const NODE = 11;
+export const chanceOf = (level: number, { rate }: Step): number => chanceIn("rate_awaken", level, rate);
 export const TOP = NODE * SENSES.length;
 export const STONE = 4913;
 export const PLACES = 6;

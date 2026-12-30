@@ -1,6 +1,7 @@
 /** "Ma Tâm": hearts of monsters in five vessels with seven holes each. Hearts that stand on one line make a combination. */
 import type { Value } from "../net/channel.ts";
 import { dict } from "./battle.ts";
+import { chanceIn } from "./liveRates.ts";
 import { STATS } from "./obsidian.ts";
 import type { Session } from "./session.ts";
 import { plainNumber } from "./numbers.ts";
@@ -25,7 +26,7 @@ export const STONE_GOLD = 800;
 export const [FEWEST_FUSED, MOST] = [2, 5];
 /** Chance in percent to leave a colour (0 to 4) for the next one with 1 to 5 hearts, from MonsterHeartPanel. */
 const RATES = [[0, 25, 50, 75, 100], [0, 20, 40, 60, 80], [0, 15, 30, 45, 60], [0, 10, 20, 30, 40], [0, 1, 5, 10, 20]] as const;
-export const rateOf = (color: number, count: number): number => RATES[color]?.[count - 1] ?? 0;
+export const rateOf = (color: number, count: number): number => chanceIn("rate_heart", color, RATES[color]?.[count - 1], count - FEWEST_FUSED) ?? 0;
 export const STONE_ITEM = 5884;
 /** The number of a combination in its own vessel, from 1 on: it gives the lines their colour. */
 const [IN_PLACE, IN_VESSEL] = [100, 10];
