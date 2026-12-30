@@ -1,5 +1,7 @@
 // Open-sourced by BaoLT
 
+// Members of a group go where the leader goes. A gate may lead to another place of the same map, as the circles
+// of Kho Báu Đại Mạc do, so walking through a gate brings along those of the group who stand on that map.
 package utils
 
 import (
@@ -29,10 +31,16 @@ type GroupTransportDeps struct {
 }
 
 func (d *GroupTransportDeps) FollowLeaderToMap(ctx context.Context, leaderID int64, oldRoomID, newRoomID, newX, newY int) {
+	if oldRoomID != newRoomID {
+		d.FollowLeaderThroughGate(ctx, leaderID, oldRoomID, newRoomID, newX, newY)
+	}
+}
+
+func (d *GroupTransportDeps) FollowLeaderThroughGate(ctx context.Context, leaderID int64, oldRoomID, newRoomID, newX, newY int) {
 	if d == nil || d.GroupService == nil || d.LookupConn == nil || d.SceneManager == nil || d.CharService == nil || d.SceneService == nil {
 		return
 	}
-	if oldRoomID == newRoomID || newRoomID == 0 {
+	if newRoomID == 0 {
 		return
 	}
 
@@ -63,6 +71,9 @@ func (d *GroupTransportDeps) FollowLeaderToMap(ctx context.Context, leaderID int
 		memberOldRoomID, _ := conn.GetSceneInfo()
 		if memberOldRoomID == 0 {
 			memberOldRoomID = oldRoomID
+		}
+		if oldRoomID == newRoomID && memberOldRoomID != oldRoomID {
+			continue
 		}
 
 		channelID := conn.GetChannelID()

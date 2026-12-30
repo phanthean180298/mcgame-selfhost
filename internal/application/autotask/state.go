@@ -14,21 +14,25 @@ type running struct {
 }
 
 type queueState struct {
-	Day    string      `json:"day"`
-	Used   int         `json:"used"`
-	Run    *running    `json:"run,omitempty"`
-	Queue  []int       `json:"queue,omitempty"`
-	Finish map[int]int `json:"finish,omitempty"`
-	Runs   map[int]int `json:"runs,omitempty"`
+	Day    string       `json:"day"`
+	Used   int          `json:"used"`
+	Run    *running     `json:"run,omitempty"`
+	Queue  []int        `json:"queue,omitempty"`
+	Finish map[int]int  `json:"finish,omitempty"`
+	Runs   map[int]int  `json:"runs,omitempty"`
+	Walks  map[int]walk `json:"walks,omitempty"`
 }
 
 func (q queueState) at(now time.Time) queueState {
-	next := queueState{Day: now.Format(time.DateOnly), Run: q.Run, Queue: slices.Clone(q.Queue), Finish: maps.Clone(q.Finish)}
+	next := queueState{Day: now.Format(time.DateOnly), Run: q.Run, Queue: slices.Clone(q.Queue), Finish: maps.Clone(q.Finish), Walks: maps.Clone(q.Walks)}
 	if q.Day == next.Day {
 		next.Used, next.Runs = q.Used, maps.Clone(q.Runs)
 	}
 	if next.Runs == nil {
 		next.Runs = map[int]int{}
+	}
+	if next.Walks == nil {
+		next.Walks = map[int]walk{}
 	}
 	if next.Finish == nil {
 		next.Finish = map[int]int{}

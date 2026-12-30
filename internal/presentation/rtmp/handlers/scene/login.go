@@ -251,7 +251,7 @@ func (h *Handler) SceneChange(ctx *rtmp.RPCContext, args []interface{}) (interfa
 		h.sceneManager.BroadcastToScene(channelID, newRoomID, ctx.ConnID, "onScenePlayerEntered", playerData)
 	}
 
-	h.groupTransportDeps().FollowLeaderToMap(ctx.Context, characterID, oldRoomID, newRoomID, dest.X, dest.Y)
+	h.groupTransportDeps().FollowLeaderThroughGate(ctx.Context, characterID, oldRoomID, newRoomID, dest.X, dest.Y)
 
 	h.logger.Info("Scene change - room transition completed",
 		zap.Uint32("conn_id", ctx.ConnID),

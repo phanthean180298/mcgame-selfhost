@@ -74,6 +74,7 @@ func (s *Service) GetCompletedQuestIDs(ctx context.Context, charID int64) ([]int
 
 	if hasDates {
 		todayStart := startOfToday()
+		runs := s.dungeonRunsFor(ctx, charID, withDates)
 		for questID, completedAt := range withDates {
 			if seen[questID] {
 				continue
@@ -82,7 +83,11 @@ func (s *Service) GetCompletedQuestIDs(ctx context.Context, charID int64) ([]int
 			if tpl == nil || int(tpl.Type) != predef.QuestTypeDaily {
 				continue
 			}
-			if completedAt.Before(todayStart) {
+			since, inRun := runs[questID]
+			if !inRun {
+				since = todayStart
+			}
+			if completedAt.Before(since) {
 				continue
 			}
 			seen[questID] = true

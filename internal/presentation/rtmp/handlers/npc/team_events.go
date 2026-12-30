@@ -33,6 +33,8 @@ type TeamEvents interface {
 	SignUpArenaAtGuard(ctx *rtmp.RPCContext) error
 	EnterArenaAtGuard(ctx *rtmp.RPCContext) error
 	LeaveArena(ctx *rtmp.RPCContext) error
+	EnterDungeon(ctx *rtmp.RPCContext) error
+	ShowDungeonGuide(ctx *rtmp.RPCContext) error
 	ClickEventMonster(ctx *rtmp.RPCContext, characterID int64, id int) (bool, error)
 }
 
@@ -65,6 +67,8 @@ var eventMenus = map[int]eventMenu{
 	1799: {"Vệ Sĩ Gia Tộc", "Kẻ Xâm Lược tấn công võ đài vào {+10} {days}. Báo danh cần 300000 bạc, từ cấp 50.",
 		[][2]string{{"Báo danh", "arena_sign"}, {"Vào võ đài", "arena_enter"}}, eventplan.Arena},
 	1800: arenaExit, 1801: arenaExit,
+	198: {"Sứ Giả Dịch Chuyển Đại Mạc", "Kho Báu Đại Mạc cần cấp 60 và [Nghi Thức Thạch Bản], mỗi người trong nhóm đều phải có. Nhận tại Sử Giả Mở Phụ Bản ở Tiên Lạp Thành.",
+		[][2]string{{"Vào phụ bản", "dungeon_enter"}, {"Hướng dẫn phụ bản", "dungeon_guide"}}, ""},
 	2144: {"Kỳ Thạch Bảo Bảo", "Đừng để trái bóng đó đụng vào ta~", [][2]string{{"Rời khỏi", "plaza_leave"}}, ""},
 }
 
@@ -94,13 +98,15 @@ func (h *Handler) chooseEvent(ctx *rtmp.RPCContext, choice string) error {
 		"mirage_guide": func(ctx *rtmp.RPCContext) error {
 			return ctx.Connection.SendCallback("onNpcMsg", mirageNPC, eventplan.Fill(eventplan.Mirage, mirageGuide))
 		},
-		"mirage_start": h.teamEvents.StartMirageRace,
-		"mirage_award": h.teamEvents.TakeMirageAward,
-		"mirage_leave": h.teamEvents.LeaveMirage,
-		"hall_leave":   h.teamEvents.LeaveDemonHall,
-		"arena_sign":   h.teamEvents.SignUpArenaAtGuard,
-		"arena_enter":  h.teamEvents.EnterArenaAtGuard,
-		"arena_leave":  h.teamEvents.LeaveArena,
+		"mirage_start":  h.teamEvents.StartMirageRace,
+		"mirage_award":  h.teamEvents.TakeMirageAward,
+		"mirage_leave":  h.teamEvents.LeaveMirage,
+		"hall_leave":    h.teamEvents.LeaveDemonHall,
+		"arena_sign":    h.teamEvents.SignUpArenaAtGuard,
+		"arena_enter":   h.teamEvents.EnterArenaAtGuard,
+		"arena_leave":   h.teamEvents.LeaveArena,
+		"dungeon_enter": h.teamEvents.EnterDungeon,
+		"dungeon_guide": h.teamEvents.ShowDungeonGuide,
 	}
 	if action, ok := actions[choice]; ok {
 		return action(ctx)

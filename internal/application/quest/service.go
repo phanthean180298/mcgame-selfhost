@@ -50,6 +50,7 @@ type Service struct {
 	autoCatches       sync.Map
 	dailyCounts       quest.DailyCounts
 	diary             Diary
+	dungeonRuns       DungeonRuns
 	activityPoints    ActivityPoints
 	spiritRates       SpiritRates
 	guildMembership   GuildMembership

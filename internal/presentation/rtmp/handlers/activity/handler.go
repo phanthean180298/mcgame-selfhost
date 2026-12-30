@@ -99,6 +99,8 @@ type Handler struct {
 	eventTeams       eventTeams
 	mirage           *mirage.Event
 	demonHall        *demonhall.Event
+	dungeonWalks     dungeonWalks
+	dungeonQuests    dungeonQuests
 	raids            []*outbreak.Raid
 	worldBoss        *worldboss.Event
 	hordeWins        *outbreak.HordeWins
