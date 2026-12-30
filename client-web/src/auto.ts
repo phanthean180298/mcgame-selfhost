@@ -3,7 +3,7 @@ import { later, pause } from "./clock.ts";
 import { Climbing } from "./climbing.ts";
 import { freePlace, pagesOf } from "./game/bag.ts";
 import { Bosses, canPlay, nextJob, reachFrom, ScrollSteps, THE_BOARD, waresOf, type AutoData, type Job, type Program, type Situation, type Wares } from "./game/auto.ts";
-import type { Dict, Skill } from "./game/battle.ts";
+import type { Dict } from "./game/battle.ts";
 import { nextBoss } from "./game/handbook.ts";
 import { numberOf } from "./game/hero.ts";
 import { lying, Places } from "./game/items.ts";
@@ -11,7 +11,6 @@ import { idOf, looksOf, numbersOf } from "./game/pets.ts";
 import { Step, type Ways } from "./game/quests.ts";
 import { coinsFor } from "./game/moneyLock.ts";
 import { refused, type Session } from "./game/session.ts";
-import { NO_SKILLS, type Row, type Skills } from "./game/tactics.ts";
 import { fareFor } from "./game/world.ts";
 import type { Fight } from "./fight.ts";
 import { autoData, questRow, roads, shops } from "./ui/data.ts";
@@ -56,8 +55,6 @@ export class Auto {
   log: readonly string[] = [];
   readonly changed = new Set<() => void>();
   private settings: Settings = { programs: [], heal: 0.5, rides: true, buys: false };
-  /** Skills for the fights, one after the other. They come from a window of their own. */
-  private chosen: Skills = NO_SKILLS;
   private wares: Wares = new Map();
   /** Pets from before the run. A quest that would take one of them is left to the player. */
   private owned: ReadonlySet<number> = new Set();
@@ -79,7 +76,6 @@ export class Auto {
   constructor(private readonly session: Session, private readonly scene: Scene, private readonly fight: Fight, private readonly tell: (words: string) => void) {}
 
   get me(): string { return this.session.me; }
-  skills(row: Row): readonly Skill[] { return this.fight.usable(row); }
   start(settings: Settings): void {
     if (this.state !== "off") return;
     this.settings = settings;
@@ -106,11 +102,6 @@ export class Auto {
     this.back?.();
     this.back = later(() => { if (this.fight.fighting) this.wait(); else this.resume(); }, REST);
   }
-  /** The chosen skills count in every automatic fight. Medicine is only taken during a run. */
-  useSkills(skills: Skills): void {
-    this.chosen = skills;
-    this.fight.tactics = { skills, heal: this.state === "running" ? this.settings.heal : 0 };
-  }
   hold(words: string): void {
     if (this.state !== "running") return;
     this.leave("held", words);
@@ -127,7 +118,7 @@ export class Auto {
   private go(words: string): void {
     this.turn += 1;
     this.state = "running";
-    this.useSkills(this.chosen);
+    this.fight.assistant = { heal: this.settings.heal };
     this.fight.standsUp = true;
     this.back?.();
     this.back = undefined;
@@ -143,7 +134,7 @@ export class Auto {
     if (this.isDown && !this.fight.fighting) this.fight.askRevive();
     this.back?.();
     this.back = undefined;
-    this.useSkills(this.chosen);
+    this.fight.assistant = undefined;
     this.stopHunt();
     this.say(words);
     this.tell(words);

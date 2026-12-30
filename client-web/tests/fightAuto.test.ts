@@ -20,12 +20,12 @@ function game() {
   const sent: (readonly Order[])[] = [];
   const session = { me: "7", pet: 9, pets: new Map(), learned: [], petLearned: [], fightSettings: () => ({}), things: new Map(), self: { level: 5 }, order: (orders: readonly Order[]) => { sent.push(orders); return Promise.resolve(); }, endFight: () => Promise.resolve({ won: true, exp: 0, money: 0, things: 0 }) };
   const scene = { aboutOf: () => undefined, closeArena: () => undefined, openArena: ({ fighters }: typeof opening) => ({ standing: fighters.map((about) => ({ about, alive: true })), idle: true, settle: () => undefined, say: () => undefined, mark: () => undefined, lookAway: () => undefined, run: () => Promise.resolve(), powerOf: () => ({ mp: 0, sp: 0 }), lifeOf: () => 10 }) };
-  return { fight: new Fight(session as never, scene as never, { classList: { add: () => undefined, remove: () => undefined } } as never, () => undefined, windows), sent };
+  return { fight: new Fight(session as never, scene as never, { classList: { add: () => undefined, remove: () => undefined } } as never, () => undefined, windows), sent, session };
 }
 beforeEach(() => { kept.clear(); vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
 
-test("switched on once, automatic fighting goes on through turns, fights and visits", async () => {
+test("switched on once, automatic fighting goes on through turns and fights, and is forgotten when the game is left", async () => {
   const { fight, sent } = game();
   fight.start(opening);
   fight.setAuto(true);
@@ -39,14 +39,28 @@ test("switched on once, automatic fighting goes on through turns, fights and vis
   fight.start(opening);
   await vi.advanceTimersByTimeAsync(1000);
   expect([sent.length, sent[2]?.length]).toEqual([3, 2]);
-  expect(game().fight.auto).toBe(true);
-  fight.setAuto(false);
-  expect(game().fight.auto).toBe(false);
+  expect([fight.auto, game().fight.auto]).toEqual([true, false]);
 });
 test("a run of the automatic player leaves the choice of the player alone", () => {
   const { fight } = game();
   fight.setAuto(true, false);
-  expect([fight.auto, game().fight.auto]).toEqual([true, false]);
+  expect([fight.auto, fight.keepsAuto]).toEqual([true, false]);
+  fight.setAuto(true);
+  expect(fight.keepsAuto).toBe(true);
+});
+test("an automatic fight ends after 150 rounds, but not while the assistant runs or the character fights on the spot", async () => {
+  const play = async (change: (all: ReturnType<typeof game>) => void, rounds: number): Promise<readonly [boolean, number]> => {
+    const all = game();
+    change(all);
+    all.fight.start(opening);
+    all.fight.setAuto(true);
+    for (let round_ = 0; round_ < rounds; round_ += 1) { await vi.advanceTimersByTimeAsync(2000); all.fight.script(round()); }
+    return [all.fight.auto, all.sent.length];
+  };
+  expect(await play(() => undefined, 149)).toEqual([true, 149]);
+  expect((await play(() => undefined, 151))[0]).toBe(false);
+  expect(await play(({ fight }) => { fight.assistant = { heal: 0 }; }, 160)).toEqual([true, 160]);
+  expect(await play(({ session }) => { Object.assign(session, { fightsWhileStill: true }); }, 160)).toEqual([true, 160]);
 });
 test("the skill window chooses for the turn, is refused what is missing, and gives the plain blow back when closed", async () => {
   const { fight, sent } = game();

@@ -1,11 +1,11 @@
 # Automatic player (Trợ Lý Nhiệm Vụ)
 
-The side button "Trợ lý" of client-web opens the window "Trợ Lý Nhiệm Vụ" (until 30/12 "Tự động"), which plays quests by itself. The name is a proposal, kept in `ASSISTANT` in `autoPanel.ts` and in the button of `sideMenu.ts`; "Ủy thác" was avoided because the window for time offline has it. How to fight is a separate matter since 30/12: the side button "Auto" opens "Auto trong trận" (`autoSkillsPanel.ts`). It replaces nothing on the server: every step is a call a player could make by hand, and the server checks it in the same way. No reward, limit or odds were changed.
+The side button "Trợ lý" of client-web opens the window "Trợ Lý Nhiệm Vụ" (until 30/12 "Tự động"), which plays quests by itself. The name is a proposal, kept in `ASSISTANT` in `autoPanel.ts` and in the button of `sideMenu.ts`; "Ủy thác" was avoided because the window for time offline has it. How to fight is a separate matter since 30/12: the side button "Auto" opens the window of the original, "Tự động chiến đấu" (`autoFightPanel.ts`). It replaces nothing on the server: every step is a call a player could make by hand, and the server checks it in the same way. No reward, limit or odds were changed.
 
 ## Parts
 - `client-web/tools/pack/auto.ts` packs `data/auto.json` (about 300 KB): quest rules, givers and their places, people to fight, drops, paid rides, loops. Part of `pnpm pictures words`.
 - `client-web/src/game/auto.ts` plans the next step (`nextJob`) and the way there (`reachFrom`). It has no side effects.
-- `client-web/src/auto.ts` runs the plan. `client-web/src/ui/autoPanel.ts` is the window; its choices stay in localStorage under `auto`. `client-web/src/ui/autoSkillsPanel.ts` holds the order of the skills and hands it over with `Auto.useSkills`, also during a run.
+- `client-web/src/auto.ts` runs the plan. `client-web/src/ui/autoPanel.ts` is the window; its choices stay in localStorage under `auto`. `Fight.assistant` is set while a run is on.
 - `internal/application/quest/loop_trial.go` pairs the champions of the Tu Luyện loop (NPC 1152 to 1157) with quests 7532 to 7537. Their rows name no quest, so before this they could not be fought.
 - `client-web/src/ui/autoBar.ts` is the small box at the left with "Tạm dừng" / "Tiếp tục" and "Dừng". It shows while a run is on and the window is closed, in fights too; a press on its words opens the window. It can be dragged by mouse or touch (`dragBox.ts`), stays on the screen and keeps its place under `place-assistant`.
 
@@ -61,8 +61,11 @@ Within a program: hand in, then go on with an open quest, then take a new one, t
 - Missing things are bought only when the player ticks it, only for silver, and never twice for the same step.
 
 ## Fights
-- `src/game/tactics.ts` chooses, `Fight.tactics` holds the choice while the automatic player runs. Without it, or without chosen skills, the last order given by hand is repeated as before.
-- Skills are used one after the other in the order of the window "Auto trong trận", separately for the character and the pet. One without MP or SP, or without a target, is passed over. A skill for friends goes to the one with the smallest part of life left. The order is kept for each character under `auto-skills-<id>`.
+- Since 30/12 every automatic fight is decided as in the original (`Battle.as` `battleAuto`, `battlePetAuto`; ours: `deedFor` in `src/game/autoFight.ts`), as Phan asked. The self-made list of skills in order ("Auto trong trận") is gone; what players had chosen there is not carried over.
+- Order of a turn: own life, own mana, players of the group, pets of the group, "Tự động phòng ngự", the one chosen skill, a plain blow. Too little MP or HP for the chosen skill: a note and a plain blow. The skill of a care and a missing SP are sent without a look, so the server decides.
+- An automatic fight ends after 150 turns of the character (`MOST_ROUNDS`), counted in the corner box, and is forgotten when the game is left. The count stands still during a run and while the state 1203 (fights on the spot) lasts.
+- Not as in the original, because the server or a phone needs it: a press on a place chooses too (the original only drags), medicine that does not work on somebody is passed over, and a blow by hand never goes to somebody covered.
+- During a run the assistant comes first: it catches pets for quests, then gives medicine (`nextMedicine` in `src/game/tactics.ts`, "Hồi HP dưới").
 - The character takes medicine on its turn: for its own life first, then for the pet's, both below the chosen part, then mana below 20%. The level of the medicine is respected. The pet never spends its turn on medicine.
 
 ## Handbook bosses
@@ -78,8 +81,7 @@ Within a program: hand in, then go on with an open quest, then take a new one, t
 - Left out: the star palaces, which have a "Tự động" of their own on the server (`starinstance/auto_run.go`), and Phụ Bản Quỷ Hút Máu, which needs a group and whose quests are not built.
 
 ## Staying on, and scrolls
-- Automatic fighting is kept for each character in localStorage (`auto-fight-<id>`), so it lasts through turns, fights and visits until the player switches it off. A run switches it on without keeping that, and only the player's Dừng puts it back.
-- The chosen skills count in every automatic fight, medicine only during a run.
+- A run switches automatic fighting on without counting it as the choice of the player, and only the player's Dừng puts it back.
 - With "Dùng Tiêu Diêu Phù" ticked and a scroll in the bag, every way to another map begins with `useTransport`, the next map included (30/12: before, ways of one or two gates were walked, which Phan reported). Maps without `t` above 0 are reached from the nearest one a scroll leads to, or on foot when they are next door. Every kind of scroll counts that the server takes (`fareFor` in `game/world.ts`): with an end date, plain, for groups.
 - In a group the old limit of three gates stays (`ScrollSteps.grouped`), because the server takes whoever flies alone out of the group.
 - Without a scroll in the bag the log says so and the character walks. The server would take 3 gold then, so the client never calls it.

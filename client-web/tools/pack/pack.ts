@@ -226,7 +226,7 @@ function packWords(): readonly string[] {
   const shown = (row: Row): string => { const path = pathOf(row.iconCode ?? ""); return path && fileOf(`icon/${path}`) ? path : ""; };
   /** The table leaves the area out for some skills of divine beasts. The server has the list. */
   const many = new Set([...readFileSync(join(ROOT, "internal/application/combat/pet_areas.go"), "utf8").matchAll(/"(SKILL\d+)":\s*true/g)].map(([, code]) => code!));
-  const skills = rowsOf("TBL_SKILL").map((row) => [row.id!, [row.name!, shown(row), Number(row.kind), Number(row.targetType), Number(row.useMp), Number(row.useSp) || 0, Number(row.type), many.has(row.codeName ?? "") && Number(row.areaAttack) <= 0 ? ANY_AREA : Math.max(0, Number(row.areaAttack) || 0), Math.max(1, Number(row.targetNum) || 1)]] as const);
+  const skills = rowsOf("TBL_SKILL").map((row) => [row.id!, [row.name!, shown(row), Number(row.kind), Number(row.targetType), Number(row.useMp), Number(row.useSp) || 0, Number(row.type), many.has(row.codeName ?? "") && Number(row.areaAttack) <= 0 ? ANY_AREA : Math.max(0, Number(row.areaAttack) || 0), Math.max(1, Number(row.targetNum) || 1), Number(row.useHp) || 0]] as const);
   const states = rowsOf("TBL_BUFF").map((row) => [row.id!, [row.name!, shown(row)]] as const);
   /** Of skills with the same name the first one counts, because a fight tells only the name. */
   const kinds = new Map(rowsOf("TBL_SKILL").toSorted((one, two) => Number(two.id) - Number(one.id)).map((row) => [plainName(row.name ?? ""), kindOf({ name: row.name ?? "", type: Number(row.type), element: Number(row.element), target: Number(row.targetType) })] as const));

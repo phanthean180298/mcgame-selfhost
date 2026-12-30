@@ -1,4 +1,4 @@
-/** The window of the automatic player for quests: what it should do, how careful it is, and what it does now. How to fight is set in autoSkillsPanel.ts. */
+/** The window of the automatic player for quests: what it should do, how careful it is, and what it does now. How to fight is set in autoFightPanel.ts. */
 import "./autoPanel.css";
 import type { Auto, Settings } from "../auto.ts";
 import { PROGRAMS, type Program } from "../game/auto.ts";

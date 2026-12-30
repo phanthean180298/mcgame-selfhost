@@ -17,7 +17,7 @@ export interface Opening { readonly fighters: readonly Fighter[]; readonly guest
 export interface Deed { readonly from: number; readonly to: number; readonly act: number; readonly delay: number; readonly source: Dict; readonly target: Dict; readonly arrivals: readonly Fighter[]; readonly words: string }
 export interface Script { readonly rounds: readonly (readonly Deed[])[]; readonly ended: boolean }
 export interface Order { readonly tid: number; readonly action: number; readonly id: number; readonly level: number }
-export interface Skill { readonly id: number; readonly name: string; readonly icon: string; readonly target: number; readonly mp: number; readonly sp: number; readonly level: number; /** A blow by hand, which somebody in front can block. */ readonly close?: boolean; /** The shape of the area and how many it holds. Without them it reaches one. */ readonly area?: number; readonly targets?: number }
+export interface Skill { readonly id: number; readonly name: string; readonly icon: string; readonly target: number; readonly mp: number; readonly sp: number; readonly level: number; /** Life it costs. As with the mana, less than 1 is a share of the most one can have. */ readonly hp?: number; /** The kind of the skill table. */ readonly type?: number; /** A blow by hand, which somebody in front can block. */ readonly close?: boolean; /** The shape of the area and how many it holds. Without them it reaches one. */ readonly area?: number; readonly targets?: number }
 
 export const Action = { attack: -10, defend: -20, escape: -30, timeout: -40, skill: -50, catch: -70, position: -80, item: -60, pet: -100 } as const;
 export const NOBODY = -1;

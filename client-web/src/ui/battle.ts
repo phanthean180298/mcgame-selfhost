@@ -61,13 +61,14 @@ export class BattleBar {
   private readonly element: HTMLElement;
   private isHero = false;
   private readonly autoBox: HTMLElement;
+  private readonly rounds = line("", [10, 45, 214, 20], { align: "center" });
   private report: HTMLElement | undefined;
 
   constructor(private readonly ui: HTMLElement, events: BarEvents) {
     for (const [name, words] of COMMANDS) this.buttons.set(name, word(words, () => (name === "escape" && this.isHero ? askBox(ui, "Bỏ chạy", "Xác nhận bỏ chạy?", () => events.command(name)) : events.command(name))));
     this.auto = word("Auto", () => events.auto(true));
     const stop = (): void => events.auto(false);
-    this.autoBox = originalWindow("Auto", AUTO, stop, line("Đang tự động đánh.", [10, 45, 214, 20], { align: "center" }), pressAt("Kết thúc auto", [66, 80, 102, 25], "plain", stop));
+    this.autoBox = originalWindow("Auto", AUTO, stop, this.rounds, pressAt("Kết thúc auto", [66, 80, 102, 25], "plain", stop));
     this.autoBox.classList.add("in-fight", "auto-now");
     this.hint.role = "status";
     this.element = make("section", "battle-bar", make("div", "orders-place", this.orders), word("Thông tin", () => this.tellReport(() => events.report())));
@@ -75,14 +76,17 @@ export class BattleBar {
     this.element.ariaLabel = "Lệnh chiến đấu";
     this.looked.hidden = true;
     ui.append(this.clock, this.hint, this.own, this.looked, this.element, this.autoBox);
-    this.setAuto(false);
+    this.setAuto(false, 0);
     this.rest();
   }
 
   /** A key does the same as the button, while the button is there. */
   press(name: Command): void { const element = this.buttons.get(name)!; if (!element.hidden) element.click(); }
   /** While the character fights by itself a small window of the original stands in the corner, and its button ends that. */
-  setAuto(on: boolean): void { this.autoBox.hidden = !on; }
+  setAuto(on: boolean, rounds: number): void {
+    this.autoBox.hidden = !on;
+    this.rounds.textContent = `Auto hiện tại còn lại ${rounds} lượt.`;
+  }
   turn({ hero }: Turn): void {
     this.isHero = hero;
     this.auto.hidden = !hero;

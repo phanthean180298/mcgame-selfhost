@@ -272,16 +272,15 @@ test("without a scroll the log says why it walks, and gold is never spent", asyn
   expect(log).toContain("Trong túi không có Tiêu Diêu Phù, đi bộ đến Bãi nấm");
   expect((await wayOf(scrolls(1036), false)).flights).toBe(0);
 });
-test("chosen skills count at once, during a run and outside it, and medicine only during a run", async () => {
+test("the medicine of the assistant is only given during a run", () => {
   const { auto, fight } = world();
-  const about = fight as typeof fight & { tactics?: unknown };
-  const skills = { hero: [7], pet: [] };
-  auto.useSkills(skills);
-  expect(about.tactics).toEqual({ skills, heal: 0 });
+  const about = fight as typeof fight & { assistant?: unknown };
   auto.start(settings);
-  expect(about.tactics).toEqual({ skills, heal: 0.5 });
-  auto.useSkills({ hero: [8], pet: [] });
-  expect(about.tactics).toEqual({ skills: { hero: [8], pet: [] }, heal: 0.5 });
+  expect(about.assistant).toEqual({ heal: 0.5 });
+  auto.hold("Tạm dừng.");
+  expect(about.assistant).toBeUndefined();
+  auto.resume();
+  expect(about.assistant).toEqual({ heal: 0.5 });
   auto.stop();
-  expect(about.tactics).toEqual({ skills: { hero: [8], pet: [] }, heal: 0 });
+  expect(about.assistant).toBeUndefined();
 });
