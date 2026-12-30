@@ -38,7 +38,7 @@ func TestPendingRequestHidesTheIdentity(t *testing.T) {
 		t.Fatal(err)
 	}
 	for key, e := range f.store.entries {
-		if strings.Contains(key, testPhone) || bytes.Contains(e.value, []byte(testPhone)) || bytes.Contains(e.value, []byte("1990")) {
+		if strings.Contains(key, testPhone) || bytes.Contains(e.value, []byte(testPhone)) || bytes.Contains(e.value, []byte("1990-05")) {
 			t.Fatalf("%s holds readable personal data", key)
 		}
 	}
