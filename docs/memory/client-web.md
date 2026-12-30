@@ -583,7 +583,8 @@ Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đ
 ## Hình chiêu Xạ Thủ (29/12/2026)
 
 - Bảng ở `client-web/src/game/classSkills.ts`, tra theo tên chiêu và nguyên tố. Server gửi `element` cạnh `skill` (`tellElement` trong `element_chain.go`), vì một tên như Phi Vũ có sáu nguyên tố.
-- Hai chiêu liên của Thỏ Baby (Nhịp Đập Trái Tim, Quyến Luyến Không Rời, 30/12/2026): tia điện `900008` bay rồi nổ `900009`, vẽ bằng mã (`mcgame-art/dong-tac-thu/cong-cu/ve-tia.ts`), không phải hình gốc; `pnpm pictures redrawn` đưa vào. `aimed` xoay tia về phía mục tiêu và bay chậm 1,8 lần; `beat` cho nhịp liên trong `arena.ts` (`Beat.whole` 860 ms mỗi đòn). Tên chiêu bật to lại khi server gửi `chain`, cả Hồng Liên.
+- Hai chiêu liên của Thỏ Baby (Nhịp Đập Trái Tim, Quyến Luyến Không Rời, 30/12/2026): tia điện `900008` bay rồi nổ `900009`, vẽ bằng mã (`mcgame-art/dong-tac-thu/cong-cu/ve-tia.ts`), không phải hình gốc; `pnpm pictures redrawn` đưa vào. `aimed` xoay tia về phía mục tiêu và bay chậm 1,8 lần; `beat` cho nhịp liên trong `arena.ts`: hiện tên (`Beat.named`), ra đòn, trúng, nghỉ (`Beat.rest`), rồi mới tới tên của đòn sau, khoảng 1,6 đến 1,8 giây mỗi đòn (Phan, 30/12 17:25). `Beat.rest` có trước mọi chiêu có tên, không riêng chiêu liên.
+- Tên chiêu nằm trên tấm cuộn của bản gốc (`world/skillBoard.ts`, hình `ui/original/skillboard.webp`, theo `SkillCanvas.as` 227x76, chữ 28 màu ff6b6b). Tên dài thì cuộn giãn ra. Khi server gửi `chain` cuộn bật nhẹ lại.
 - `bullet` là đạn: tay giơ lên, đạn bay tới, rồi hình nổ mới hiện (`bolts` trong `arena.ts`).
 - Đã thấy trên game mẫu, mã hình đọc từ các tệp trang đó tự tải: Phi Vũ hệ Thủy nổ xanh lá, Băng Trùy, Viêm Bạo 436 rồi 414, Vẫn Thạch 434 rồi 431, Đại Địa Chi Nộ 434 rồi 425, Hải Vương Hống 437 rồi 430 trên từng con (không có sóng lớn), Vân Phong Biến Chuyển 432 (nổ hồng; bộ hình của mình không có tấm này nên còn giữ lốc xoáy). Các chiêu khác chọn theo màu nguyên tố và video Phan xem.
 

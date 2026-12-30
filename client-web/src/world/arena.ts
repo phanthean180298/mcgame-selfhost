@@ -1,12 +1,13 @@
 /** The stage of a fight: two sides on 20 places over the darkened map, and the rounds played one after the other. */
 import { pause } from "../clock.ts";
-import { Container, Graphics, Text, type Ticker } from "pixi.js";
+import { Container, Graphics, type Ticker } from "pixi.js";
 import { dict, isOurs, missed, spreads, walksUp, type Deed, type Fighter, type Opening, type Script, type Standing } from "../game/battle.ts";
 import { effectOf, medicineEffect, type Effect, type SkillKinds } from "../game/effects.ts";
 import { FighterView, PACE, playedOn, type Lasting } from "./fighter.ts";
 import { facing } from "./ground.ts";
 import { sheetOf } from "./look.ts";
 import { loadSheet } from "./sheet.ts";
+import { SkillBoard } from "./skillBoard.ts";
 
 const [WIDTH, HEIGHT] = [900, 570];
 const BIGGEST = 1.5;
@@ -39,18 +40,16 @@ const STEP_ASIDE = 30;
 const FADE = 1;
 /** On an upright phone the orders lie below, so the field stands higher. */
 const UPRIGHT = 0.4;
-const TITLE_TIME = 1000;
 /** The next blow of a chain is told at most this many rounds after the one before. */
 const NEXT_BLOW = 3;
 /** Bolts drawn anew fly slower than those of the original, so that they are seen. The owner chose the number. */
 const AIMED_SLOWER = 1.8;
-/** The name of a skill jumps up when it is told again, or nobody would see that it is new. */
-const Pop = { from: 1.45, milliseconds: 160 } as const;
 /**
- * One more blow of a chain, in milliseconds: from its cast to the next one, and to the moment it lands. The owner chose the pace.
- * `first` is how long the picture of the first blow is waited for when a chain follows.
+ * One more blow of a chain, in milliseconds: the name stands alone for `named`, the cast, and `lands` later the blow or its bolt.
+ * `first` and `next` are how long the picture of the first and of a further blow is waited for when a chain follows.
+ * `rest` is the breath after a skill, before the name of the next one. The owner asked for it.
  */
-export const Beat = { whole: 860, lands: 70, first: 600 } as const;
+export const Beat = { named: 320, lands: 70, first: 600, next: 420, rest: 220 } as const;
 const HURRY = 3;
 /** A picture that does not load must not hold the fight for ever, in milliseconds. */
 const LONGEST_WAIT = 4000;
@@ -94,10 +93,9 @@ export class Arena extends Container {
   private readonly dark = new Graphics().rect(0, 0, 1, 1).fill({ color: "#04141c", alpha: 0.28 });
   private readonly field = new Container({ sortableChildren: true });
   private readonly circle = fightCircle();
-  private readonly title = new Text({ text: "", style: { fontFamily: "Nunito", fontSize: 28, fontWeight: "900", fill: "#ff6b6b", stroke: { color: "#0a3a44", width: 5, join: "round" } }, resolution: 2 });
+  private readonly title = new SkillBoard();
   private readonly fighters = new Map<number, FighterView>();
   private lit: readonly FighterView[] = [];
-  private titleLeft = 0;
   private shaking = SHAKE.length * SHAKE_STEP;
   private middle: readonly [number, number] = [0, 0];
   private wide: readonly (NonNullable<Awaited<ReturnType<typeof playedOn>>> & { age: number; done: () => void })[] = [];
@@ -111,8 +109,6 @@ export class Arena extends Container {
   private turning: Promise<void> | undefined;
   /** The blows played now are further ones of a chain. */
   private beating = false;
-  /** The name on the field was told again by a further blow. */
-  private popping = false;
   /** A chain follows the blow played now. */
   private chaining = false;
   onPick: (place: number) => void = () => undefined;
@@ -123,7 +119,6 @@ export class Arena extends Container {
 
   constructor(private readonly opening: Opening, private readonly ticker: Ticker, private readonly stateIcon: (id: string) => string | undefined, private readonly kinds: SkillKinds) {
     super();
-    this.title.anchor.set(0.5);
     this.circle.zIndex = -1;
     this.field.addChild(this.circle);
     this.addChild(this.dark, this.field, this.title);
@@ -151,7 +146,8 @@ export class Arena extends Container {
     this.dark.setSize(width, height);
     this.field.scale.set(scale);
     for (const view of this.fighters.values()) view.drawnAt = scale;
-    this.title.scale.set(scale);
+    this.title.size = scale;
+    this.title.pass(0);
     this.middle = [(width - WIDTH * scale) / 2, (room - HEIGHT * scale) * (height > width ? UPRIGHT : 0.5)];
     this.field.position.set(...this.middle);
     this.title.position.set(width / 2, this.middle[1] + (HEIGHT / 2) * scale);
@@ -224,10 +220,7 @@ export class Arena extends Container {
     for (const view of this.fighters.values()) view.update(seconds);
     this.shake(seconds * PACE);
     this.moveWide(seconds * PACE);
-    this.titleLeft = Math.max(0, this.titleLeft - seconds * 1000);
-    this.title.alpha = Math.min(1, this.titleLeft / 250);
-    const young = Math.max(0, 1 - (TITLE_TIME - this.titleLeft) / Pop.milliseconds);
-    this.title.scale.set(this.field.scale.x * (1 + (this.popping ? Pop.from - 1 : 0) * young));
+    this.title.pass(seconds * 1000);
   }
   private shake(seconds: number): void {
     if (this.shaking >= SHAKE.length * SHAKE_STEP) return;
@@ -236,17 +229,18 @@ export class Arena extends Container {
     this.field.position.set(this.middle[0] + off, this.middle[1] + off);
   }
   /** Words in the middle of the field, for a moment. */
-  say(words: string, again = false): void {
-    this.popping = again;
-    this.title.text = words;
-    this.titleLeft = TITLE_TIME;
-  }
+  say(words: string, again = false): void { this.title.tell(words, again); }
 
   /**
    * Deeds of one round start together. The next round waits for all of them, and for the delay after the first to end.
    * The server tells a cast on one target together with its blow. The arms go up first, as with a skill on several, and then the blow lands.
    */
   private async round(deeds: readonly Deed[], later: readonly (readonly Deed[])[]): Promise<void> {
+    await this.playRound(deeds, later);
+    /** A breath before the next name. The blows on several belong to the cast before them. */
+    if (later[0]?.some(({ source }) => typeof source.skill === "string" && source.skill)) await pause(Beat.rest / (this.waiting > 1 ? HURRY : 1));
+  }
+  private async playRound(deeds: readonly Deed[], later: readonly (readonly Deed[])[]): Promise<void> {
     this.relax(deeds);
     this.beating = this.beats(deeds);
     this.chaining = later.slice(0, NEXT_BLOW).some((round) => round.some(({ source }) => source.skill) && this.beats(round));
@@ -269,19 +263,21 @@ export class Arena extends Container {
     if (cast) return Number(cast.source.chain ?? 0) > 0 && effectOf(this.kinds, String(cast.source.skill), Number(cast.source.element ?? 0))?.beat !== undefined;
     return this.beating && deeds.some(({ act, source }) => act === Act.dodge || source.hHp !== undefined);
   }
-  /** Nobody waits for arms or pictures here: the next blow comes on time, and the pictures run on over it. */
+  /** A further blow: the name first, then the cast without waiting for the arms, and the next one only when this has landed. */
   private async beat(deeds: readonly Deed[], later: readonly (readonly Deed[])[]): Promise<void> {
     const hurry = this.waiting > 1 ? HURRY : 1;
     const cast = deeds.find(({ act }) => act === Act.magic);
     const caster = cast && this.fighters.get(cast.from);
-    if (cast && caster) void this.act(caster, cast, this.fighters.get(cast.to));
     const spread = cast !== undefined && spreads(cast, later);
     const thrown = (): Promise<void> | undefined => (cast ? (spread ? undefined : this.bolts(cast.from, deeds.filter((deed) => deed === cast && deed.to !== deed.from).map(({ to }) => to))) : this.boltsOf(deeds));
-    const lands = (cast ? pause(Beat.lands / hurry) : Promise.resolve()).then(thrown);
-    const ends = deeds.map((deed) => (deed === cast ? this.deed(deed, deeds, spread, lands) : lands.then(() => this.deed(deed, deeds, false))));
-    await pause((cast && spread ? Beat.lands : cast ? Beat.whole : Beat.whole - Beat.lands) / hurry);
-    /** Bolts of the last blow are still on their way. */
-    if (!this.chaining && !spread) await Promise.race([Promise.all(ends), pause(LONGEST_WAIT)]);
+    const raise = async (): Promise<void> => {
+      if (!cast) return;
+      await pause(Beat.named / hurry);
+      if (caster && this.open) void this.act(caster, cast, this.fighters.get(cast.to));
+      await pause(Beat.lands / hurry);
+    };
+    const lands = raise().then(thrown);
+    await Promise.all(deeds.map((deed) => (deed === cast ? this.deed(deed, deeds, spread, lands) : lands.then(() => this.deed(deed, deeds, false)))));
   }
   /** A skill of the close kind on several is struck beside the first of them. The server tells no way there when it hits several, so it is walked here, and back after the blows. */
   private async lunge(deeds: readonly Deed[], later: readonly (readonly Deed[])[]): Promise<void> {
@@ -357,7 +353,7 @@ export class Arena extends Container {
     await done;
     await dodged;
     /** The picture of a skill is seen to its end before anybody goes on, falls, or the fight closes. */
-    if (pictures.length > 0) await Promise.race([Promise.all(pictures), pause(this.chaining ? Beat.first : LONGEST_WAIT)]);
+    if (pictures.length > 0) await Promise.race([Promise.all(pictures), pause(this.chaining ? (this.beating ? Beat.next : Beat.first) / (this.waiting > 1 ? HURRY : 1) : LONGEST_WAIT)]);
   }
   /** The part of a picture that this blow shows. */
   private now(effect: Effect): Effect { return this.beating && effect.beat !== undefined ? { ...effect, from: effect.beat } : effect; }
