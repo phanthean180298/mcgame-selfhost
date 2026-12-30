@@ -11,13 +11,19 @@ var (
 	craftColumns = rewardbook.Percents(craftKeys[:], []string{"Xanh lá %", "Xanh dương %", "Tím %", "Cam %"})
 	craftRates   = rewardbook.New(rewardbook.Table{
 		Key: "rate_craft", Group: rewardbook.GroupRate, Title: "Chế tạo trang bị", Fields: craftColumns, Total: 100,
-		Note:   "Theo bản gốc. Tính theo nguyên liệu cấp thấp nhất đã bỏ vào.",
+		Note: "Theo bản gốc.\n" +
+			"Khả năng món đồ chế ra có từng màu, tính bằng %. Mỗi dòng cộng lại phải đúng 100.\n" +
+			"Tính theo nguyên liệu cấp thấp nhất đã bỏ vào.\n" +
+			"Ví dụ: bỏ nguyên liệu cấp 5 và cấp 6 thì tính là cấp 5: 95% tím, 5% cam.",
 		Labels: []string{"Nguyên liệu cấp 2", "Nguyên liệu cấp 3", "Nguyên liệu cấp 4", "Nguyên liệu cấp 5", "Nguyên liệu cấp 6"},
 		Rows:   rewardbook.Rows(craftColumns, []float64{100, 0, 0, 0}, []float64{0, 100, 0, 0}, []float64{0, 0, 100, 0}, []float64{0, 0, 95, 5}, []float64{0, 0, 0, 100}),
 	})
 	composeRates = rewardbook.NewRates(rewardbook.Table{
 		Key: "rate_compose", Title: "Ghép nguyên liệu và bảo thạch", Shown: true, Labels: []string{"Mỗi viên bỏ vào", "Mỗi nguyên liệu tím"},
-		Note: "Theo bản gốc. Bỏ vào 2 tới 5 viên, tỉ lệ cộng lại theo số viên. Nguyên liệu tím cộng thêm theo quyền VIP.",
+		Note: "Theo bản gốc.\n" +
+			"Mỗi viên bỏ vào cộng thêm bấy nhiêu % khả năng ghép thành công. Bỏ được 2 tới 5 viên.\n" +
+			"Mỗi viên bỏ vào: dùng cho bảo thạch và nguyên liệu dưới màu tím. Mỗi nguyên liệu tím: dùng khi ghép nguyên liệu tím lên cam, rồi cộng thêm theo quyền VIP.\n" +
+			"Ví dụ với 20 và 6: ghép 3 bảo thạch được 60%, ghép 5 nguyên liệu tím được 30%.",
 	}, 20, 6)
 )
 

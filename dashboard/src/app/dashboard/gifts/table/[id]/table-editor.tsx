@@ -102,7 +102,9 @@ export function RewardEditor({ id }: { id: number }) {
                 </Link>
                 <h2 className="text-xl font-semibold">{definition.title}</h2>
                 {definition.note ? (
-                    <p className="max-w-prose">{definition.note}</p>
+                    <p className="max-w-prose whitespace-pre-line">
+                        {definition.note}
+                    </p>
                 ) : null}
                 {definition.shown ? (
                     <p className="max-w-prose font-medium">

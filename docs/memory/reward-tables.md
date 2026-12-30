@@ -16,6 +16,7 @@ Rule of Phan: every rate that can be edited on the admin page counts in the runn
 
 - One way for all: a database trigger tells the server which table changed (`config_change`), and the server reads that table again. Settings and multipliers go to the config store, tables of the game data to `gamedata.Reload`, everything that was a number in the code to `rewardbook`.
 - Chances of stars, refining, crafting, mixing, wings, feathers, pet gear, pet stars and fusion, catching, Kỳ Linh, weapon lines, Ma Tâm, crystals, Giác Tỉnh, fairy, monsters on the way and quest drops are `rewardbook` tables of `GroupRate`, in a file `rates.go` (or `workshop_rates.go`, `encounter_rates.go`) of their package. The starting values are the old ones.
+- The `Note` of a rate has several lines: what the number does, its unit, an example (Phan, 30 Dec). `cmd/gameserver/rate_notes_test.go` fails without them. Change the note together with the formula.
 - `Total` in a table: the cells of every row must add up to it. Checked by the page, its API and the server. A refused or unreadable table keeps the numbers in use.
 - Read the rows at the moment of use. A copy made at start does not follow the page.
 - New live tables here: `data_tbl_sceneitem_instance` (places of map objects), and the tick of the scheduled bosses.
