@@ -24,10 +24,17 @@ test("the shop of the pet arena has its goods, though no person keeps it", () =>
   packShops((name, data) => void files.set(name, data));
   const goods = (JSON.parse(files.get("data/shops.json")!) as { people: Record<string, readonly Good[]> }).people["98"]!;
   const POINTS_OF_ARENA = 19;
-  expect(goods).toHaveLength(50);
+  expect(goods).toHaveLength(48);
   expect(goods.every(([, , , prices]) => prices.length === 1 && prices[0]![0] === POINTS_OF_ARENA)).toBe(true);
   expect(goods[0]!.slice(0, 4)).toEqual([4358, 0, 3473, [[POINTS_OF_ARENA, 20000]]]);
-  expect(goods.slice(-6).map(([, , item]) => item)).toEqual([2569, 5119, 5120, 5000, 5001, 6501]);
+  expect(goods.slice(-6).map(([, , item]) => item)).toEqual([4769, 4771, 2569, 5000, 5001, 6501]);
+});
+test("no shop sells the chests of Mật Bảo recipes, which the owner took out of the game", () => {
+  const files = new Map<string, string>();
+  packShops((name, data) => void files.set(name, data));
+  const { people, big } = JSON.parse(files.get("data/shops.json")!) as { people: Record<string, readonly Good[]>; big: readonly (readonly [string, readonly Good[]])[] };
+  const sold = [...Object.values(people), ...big.map(([, goods]) => goods)].flat().filter(([, isEquipment]) => isEquipment === 0).map(([, , item]) => item);
+  expect(sold.filter((item) => item === 5119 || item === 5120)).toEqual([]);
 });
 test("the shop of the arena of ordinary pets is about a quarter cheaper in round prices, with bags of pets for the books", () => {
   const files = new Map<string, string>();

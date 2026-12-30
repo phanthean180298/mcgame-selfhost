@@ -306,7 +306,7 @@ Refused, item kept, because something is missing:
 
 ### Taken out of the game (e7ab1333)
 
-Phan, 2026-12-25: Linh Long 2255, 2260, 2537, 2538 and Linh Lung 4015 to 4018. The list is `internal/domain/item/retired.go`; shops, quest awards (5052, 31613), the sign-in and the packer of client-web leave them out. Database rows and what players hold stay. The Saturday surprise of the sign-in had only 4015 and gives nothing until Phan names another item.
+Phan, 2026-12-25: Linh Long 2255, 2260, 2537, 2538 and Linh Lung 4015 to 4018. The list is `internal/domain/item/retired.go`; shops, quest awards (5052, 31613), the sign-in and the packer of client-web leave them out. Database rows and what players hold stay. The Saturday surprise of the sign-in had only 4015 and gives nothing until Phan names another item. On 2026-12-30 the owner added 5119 and 5120, the chests of Mật Bảo recipes of level 5 and 6, since every Mật Bảo is open. Only shops 98 and 115 sold them; no drop, quest, bag or gift gave them, and nobody held one.
 
 ### Words under the mouse in client-web
 

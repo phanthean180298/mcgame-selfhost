@@ -8,6 +8,7 @@ Asked for by the owner, who also approved the name. It is Đấu Pet once more, 
 - **Season 1001** keeps teams, ranks, daily fights, waits and last week's ranks apart in the tables of the pet arena. No new tables.
 - **Points**: currency 245, `wildPnt`, "Điểm Hoang Thú". Paid by the weekly rank award only, as in Đấu Pet. The award table `wild_arena_week` starts with the same numbers and is edited on the admin page.
 - **Shop 136**: 49 goods in seeds, slots 1000005 to 1000055. 25 goods of shop 98, without its skill books and the two Mật Bảo chests, at about 75%, in steps of 50 as the owner asked (150 becomes 100, since 150 would be no discount; goods of 80 or less keep small prices: 15, 30, 60, 40, 8); Nội Đơn Huyền Thú (0.13) 1,000; 19 blue pet bags 2,000; the four Tứ Linh bags 4,000 (the owner). Prices are edited on `/dashboard/shops`; the price shown in the game follows with the next client pack.
+- The button "Hướng dẫn" opens a guide of its own (`WILD_GUIDE` in `petArenaPanel.ts`); keep it true when a rule changes.
 - Wins count for the same achievements and the same diary task as Đấu Pet.
 
 ## Code

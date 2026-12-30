@@ -11,8 +11,8 @@ import (
 
 func TestRetiredItems_AreNeitherSoldNorGiven(t *testing.T) {
 	c := NewCache(zap.NewNop())
-	rows := make([]json.RawMessage, 0, 2)
-	for id, item := range map[int]int{1: 4015, 2: 1036} {
+	rows := make([]json.RawMessage, 0, 4)
+	for id, item := range map[int]int{1: 4015, 2: 1036, 3: 5119, 4: 5120} {
 		row, err := json.Marshal(map[string]any{"id": id, "sid": 65, "qid": 7, "item_id": item, "itemId": item, "type": 29})
 		if err != nil {
 			t.Fatal(err)

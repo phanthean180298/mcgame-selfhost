@@ -40,7 +40,22 @@ D: 115–134    5
 E: 135+       5
 4. Vị trí pet khi chiến đấu {#00FF00|từ trái sang phải tương ứng từ dưới lên}, đối thủ ngược lại. Mỗi thú có thể đặt AI riêng.
 5. Thuộc tính không bao gồm tu luyện, kỹ năng, buff nhân vật, chỉ tính thuộc tính thú, khắc ấn, hộ vệ, trang bị.`;
-const WILD_GUIDE = GUIDE.replace("1. ", "{#00FF00|Chỉ dành cho pet thường bắt được trên bản đồ, thần thú không được tham gia.}\n1. ");
+const WILD_GUIDE = `{#FFD24A|Hoang Thú Tranh Hùng}: đấu trường dành riêng cho pet thường.
+1. {#00FF00|Pet được tham gia}: chỉ pet bắt được trên bản đồ. {#FF0000|Không nhận} thần thú, thần thú tiến hóa và pet chỉ có trong shop hoặc túi quà (như Hổ Bì Dương, Tân Niên Kim Ngưu, Tân Niên Tiểu Ngưu). Danh sách pet chỉ hiện những con được vào.
+2. {#00FF00|Báo danh}: nhân vật cấp 35 trở lên. Pet xuất chiến phải {#FF0000|khóa}, có ít nhất {#C304EC|một con phẩm chất tím trở lên}, không vượt quá cấp nhân vật 5 cấp, mỗi loại chỉ 1 con.
+3. {#00FF00|Số pet theo nhóm cấp}:
+Nhóm,  Cấp,   Số lượng
+A: 35–74      2
+B: 75–94      3
+C: 95–114     4
+D: 115–134    5
+E: 135–154    5
+F: 155+       5
+4. {#00FF00|Khiêu chiến}: mỗi ngày 20 lần, có thể dùng vàng tăng lên tối đa 30 lần. Sau mỗi trận chờ 10 phút, có thể dùng vàng để bỏ chờ. Chỉ gặp đối thủ cùng nhóm cấp.
+5. {#00FF00|Vị trí}: pet {#00FF00|từ trái sang phải tương ứng từ dưới lên}, đối thủ ngược lại. Mỗi pet có thể đặt kỹ năng riêng.
+6. {#00FF00|Thuộc tính}: không tính tu luyện, kỹ năng và buff của nhân vật, chỉ tính thuộc tính pet, khắc ấn, hộ vệ và trang bị.
+7. {#00FF00|Thưởng tuần}: từng trận không có điểm. Hạng được chốt lúc 0 giờ thứ Hai, 200 hạng đầu mỗi nhóm nhận {#FFD24A|điểm Hoang Thú}, hạng càng cao càng nhiều. Hãy bấm Nhận thưởng trong tuần, sang tuần sau phần chưa nhận sẽ mất.
+8. {#00FF00|Đổi quà}: điểm Hoang Thú dùng trong Shop điểm thưởng của cửa sổ này, có Nội Đơn Huyền Thú, túi quà pet và túi Tứ Linh. Điểm, hạng và lượt đấu tách riêng với Đấu Pet.`;
 /** A row of a list of ranks: rank, team, owner, level and what else the list tells. */
 const rowsOf = (all: Value | undefined, change: (row: Record<string, unknown>, index: number) => Record<string, unknown> = (row) => row): readonly GridRow[] => rowsIn(all).map((row, index) => {
   const { rank, tName, name, level, last } = change(row, index);
@@ -127,7 +142,7 @@ export class PetArenaPanel {
       line("Xếp hạng tuần trước:", [30, 153, 113, 18]), line(own.lastRank < 0 ? "Tối đa là 200" : String(own.lastRank + 1), [145, 153, 58, 18]), press("Nhận thưởng", [205, 150, 70, 23], "plain", () => (hasEntered ? this.arena.takeAward() : this.arena.note(FIRST))),
       line("Điểm hiện tại:", [30, 177, 90, 18]), line(String(this.session.self[this.kind.points] ?? 0), [145, 177, 49, 18]), press("Shop điểm thưởng", [205, 175, 70, 23], "plain", () => this.do(this.session.ask("openShopDirect", this.kind.shop))),
       at(make("div", "arena-strip", "Xem phần thưởng xếp hạng"), 24, 201, 264, 20), at(make("div", "arena-strip"), 305, 91, 370, 20), ...CHESTS.map((chest, index) => this.chest(chest, index)), at(say, 26, 273, 260, 140),
-      press(hasEntered ? "Sửa đổi thiết lập" : "Báo danh", [323, 54, 90, 26], "main", () => this.setTeam(), 14), press("Giúp đỡ", [420, 54, 90, 26], "main", () => showRules(this.ui, this.guide(), "Giúp đỡ"), 14), watch, this.rivals.element);
+      press(hasEntered ? "Sửa đổi thiết lập" : "Báo danh", [323, 54, 90, 26], "main", () => this.setTeam(), 14), press(this.kind.calls ? "Hướng dẫn" : "Giúp đỡ", [420, 54, 90, 26], "main", () => showRules(this.ui, this.guide(), this.kind.calls ? "Hướng dẫn" : "Giúp đỡ"), 14), watch, this.rivals.element);
     say.scrollTop = say.scrollHeight;
   }
   private report({ id, before, name, words }: Report): HTMLElement {
