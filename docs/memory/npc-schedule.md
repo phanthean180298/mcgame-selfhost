@@ -19,7 +19,7 @@ Since 2026-12-30. Phan asked for a settings table and for the people of the even
 ## Thương Nhân Thần Bí (FestalSearching)
 
 - Source: the official page mc.lezi.com/info.php?id=1764 (2009): all day, field maps, random places, only the first finder gets something, then the merchant vanishes and comes out elsewhere.
-- `internal/application/merchants` keeps 5 of the 23 merchants out and waits 30 min after each find (both numbers are ours). `handlers/merchant` holds the talk and the prizes: greet = 1385, rob = one item of the gold shop (10 to 30 gold), 20 gold = one of 7 pets (green 70, blue 20, purple 8, orange 2 %, growth 1.3 / 1.6 / 2.0 / 2.5), 80 gold = 1370. Everything is locked. A failed prize gives the gold back and the merchant stays.
+- `internal/application/merchants` keeps 5 of the 23 merchants out and waits 30 min after each find (both numbers are ours). `handlers/merchant` holds the talk and the prizes: greet = 1385, rob = one item of the gold shop (10 to 30 gold), 200 gold = one of 26 pets of the gold shop (Phan, 30 Dec: price ten times the original, without Shiba, Jery and Tứ Linh, purple 3 %, orange 0.2 %; blue 20 %, green the rest; growth 1.3 / 1.5 / 1.9 / 2.5), 80 gold = 1370. Everything is locked. A failed prize gives the gold back and the merchant stays.
 - **Closed until Phan approves** the prizes, the odds and the two numbers. To open: mode "Luôn hiện" for 62 to 81 and 85 to 87, in the code, the seed and on the admin page. 82 and 83 stand on maps of their own and stay out.
 - After a restart five new ones come out at once. Quest 1863 (hand in 1385 at 411, five a day) has no reward in the data: number to be approved.
 

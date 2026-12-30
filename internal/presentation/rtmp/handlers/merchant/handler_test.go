@@ -106,14 +106,14 @@ func meet(t *testing.T, w *world) (*Handler, *rtmp.RPCContext) {
 
 func TestChoose_OnePrizeAndOnePayment(t *testing.T) {
 	for choice, price := range map[string]int64{"greet": 0, "rob": 0, "pet": petPrice, "book": bookPrice} {
-		w := &world{out: true, gold: 100}
+		w := &world{out: true, gold: 1000}
 		h, ctx := meet(t, w)
 		for range 3 {
 			if handled, err := h.ChooseMerchant(ctx, 1, "merchant_"+choice+"_62"); !handled || err != nil {
 				t.Fatal(handled, err)
 			}
 		}
-		if len(w.items)+len(w.pets) != 1 || w.gold != 100-price || w.news != 1 || w.out {
+		if len(w.items)+len(w.pets) != 1 || w.gold != 1000-price || w.news != 1 || w.out {
 			t.Errorf("%s: %+v", choice, w)
 		}
 	}
@@ -121,10 +121,10 @@ func TestChoose_OnePrizeAndOnePayment(t *testing.T) {
 
 func TestChoose_FailureCostsNothing(t *testing.T) {
 	for name, w := range map[string]*world{
-		"no gold":  {out: true, gold: 19},
-		"not paid": {out: true, gold: 100, saveErr: errors.New("db")},
-		"bag full": {out: true, gold: 100, giveErr: pkgerrors.ErrInventoryFull},
-		"broken":   {out: true, gold: 100, giveErr: errors.New("db")},
+		"no gold":  {out: true, gold: 199},
+		"not paid": {out: true, gold: 1000, saveErr: errors.New("db")},
+		"bag full": {out: true, gold: 1000, giveErr: pkgerrors.ErrInventoryFull},
+		"broken":   {out: true, gold: 1000, giveErr: errors.New("db")},
 	} {
 		before := w.gold
 		h, ctx := meet(t, w)
@@ -138,7 +138,7 @@ func TestChoose_FailureCostsNothing(t *testing.T) {
 }
 
 func TestChoose_OnlyBesideAShownMerchant(t *testing.T) {
-	w := &world{out: true, gold: 100}
+	w := &world{out: true, gold: 1000}
 	h, ctx := meet(t, w)
 	ctx.Connection.SetSceneInfo(9, 1)
 	_, _ = h.ChooseMerchant(ctx, 1, "merchant_greet_62")
@@ -160,8 +160,23 @@ func TestPetQuality_FollowsTheShares(t *testing.T) {
 	for roll := range oddsOfColour {
 		count[domainpet.ColorByGrowRate(float64(petQuality(roll))/10)]++
 	}
-	if count[1] != 70 || count[2] != 20 || count[3] != 8 || count[4] != 2 {
+	if count[1] != 768 || count[2] != 200 || count[3] != 30 || count[4] != 2 {
 		t.Fatalf("%v", count)
+	}
+}
+
+func TestPets_NoneThatPhanLeftOut(t *testing.T) {
+	seen := map[int]bool{}
+	for _, id := range petKinds {
+		seen[id] = true
+	}
+	for _, id := range []int{19, 20, 363, 364, 365, 366, 367, 2246, 2273, 2277, 2279, 2281, 2290} {
+		if seen[id] {
+			t.Errorf("pet %d is in the list", id)
+		}
+	}
+	if len(seen) != 26 || len(petKinds) != 26 {
+		t.Errorf("%d pets", len(seen))
 	}
 }
 
