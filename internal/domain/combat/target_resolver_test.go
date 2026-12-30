@@ -2,7 +2,11 @@
 
 package combat
 
-import "testing"
+import (
+	"fmt"
+	"slices"
+	"testing"
+)
 
 func TestTargetResolverResolveTargets_UsesSelectedBattlePosition(t *testing.T) {
 	battle := NewBattle(BattleTypePVE, 20)
@@ -285,5 +289,42 @@ func TestTargetResolverResolveTargets_RandomAreaAlwaysHoldsTheChosenOne(t *testi
 	}
 	if len(places) != 3 || places[0] != 1 || places[1] != 3 || places[2] != 9 {
 		t.Fatalf("places = %v, want [1 3 9]", places)
+	}
+}
+
+func TestTargetResolverResolveTargets_RowReachesOverPlaceWhereNobodyStood(t *testing.T) {
+	for _, one := range []struct {
+		name    string
+		places  []int
+		aimedAt int
+		size    int
+		want    []int
+	}{
+		{"back row, one empty place", []int{1, 2}, 1, 2, []int{1, 2}},
+		{"back row, from the other end", []int{1, 2}, 2, 2, []int{2, 1}},
+		{"back row, three empty places", []int{3, 4}, 4, 2, []int{4, 3}},
+		{"front row, one empty place", []int{6, 7}, 7, 2, []int{7, 6}},
+	} {
+		t.Run(one.name, func(t *testing.T) {
+			battle := NewBattle(BattleTypePVE, 20)
+			actor := NewParticipant("actor", "actor", SidePlayer, false)
+			actor.Position, actor.IsAlive = 10, true
+			battle.AddParticipant(actor)
+			for _, place := range one.places {
+				enemy := NewParticipant(fmt.Sprintf("enemy_%d", place), "enemy", SideEnemy, true)
+				enemy.Position, enemy.EntityType, enemy.IsAlive = place, ParticipantTypeCreature, true
+				battle.AddParticipant(enemy)
+			}
+
+			targets := NewTargetResolver(battle).ResolveTargets(actor, fmt.Sprintf("enemy_%d", one.aimedAt), TargetEnemy, AreaHorizontal, one.size)
+
+			got := make([]int, 0, len(targets))
+			for _, target := range targets {
+				got = append(got, target.Position)
+			}
+			if !slices.Equal(got, one.want) {
+				t.Fatalf("places = %v, want %v", got, one.want)
+			}
+		})
 	}
 }

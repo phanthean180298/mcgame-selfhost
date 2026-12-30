@@ -42,3 +42,8 @@ test("a fallen one in a row uses up a target and is not reached", () => {
 test("a skill for friends stays on our side", () => {
   expect(reached(4, 10, 15, field(), 8)).toEqual([10, 15]);
 });
+test("a row reaches over a place where nobody stood", () => {
+  expect(reached(2, 2, 1, field([], [1, 2, 10]))).toEqual([1, 2]);
+  expect(reached(2, 2, 2, field([], [1, 2, 10]))).toEqual([2, 1]);
+  expect(reached(2, 2, 4, field([], [3, 4, 10]))).toEqual([4, 3]);
+});
