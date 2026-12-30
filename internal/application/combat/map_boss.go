@@ -82,7 +82,7 @@ func NPCTroop(data *gamedata.Manager, nid int) []NPCTemplateData {
 		if member.Name == "" {
 			member.Name = fmt.Sprintf("Boss #%d", cid)
 		}
-		troop = append(troop, lineupMember(nid, handbookMember(nid, member)))
+		troop = append(troop, dungeonMember(nid, lineupMember(nid, handbookMember(nid, member))))
 	}
 	return troop
 }

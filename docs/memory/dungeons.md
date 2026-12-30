@@ -31,7 +31,7 @@
 
 ## Strength of the bosses
 
-Follows the rule that was already in force for bosses outside the handbook; nothing was changed. All troops are level 60: one boss with 1.55 to 1.93 million health and nine helpers with 6,700 to 11,700; Pharaoh Cabu III with 1.93 million and seven strong helpers with 129,000 to 215,000. That is far above the handbook bosses of the same level, so Phan is asked.
+Phan chose on 30 December 2026: the health of the handbook boss of the same level (`internal/application/combat/dungeon_boss.go`). All troops of Kho Báu are level 60: each boss 97,620, the seven strong helpers of Pharaoh Cabu III 58,572. Before it was 1.55 to 1.93 million and 129,000 to 215,000. Ordinary monsters (6,700 to 11,700), attack and defence are unchanged. A new dungeon needs its row there, a test checks it.
 
 ## Not built
 
