@@ -49,3 +49,12 @@ Skill `prod` đọc và cập nhật bảng này. Trạng thái: chưa, một ph
 
 - Read by hand: trade, shop, VIP shop, mail, guild donation, blood bag, stack split, repeated use, stars, magic crystal, melting, wish draws, pet handbook, offline experience, treasure resolve. Negative, zero and far too large numbers are refused in all of them; only the guild donation had let a negative one through (395dd967).
 - Repeated at once: the calls of one connection come one after another, but an account could open a second scene connection with the same character, and handlers read a balance and write it back later. The dispatcher now runs one call at a time for each character (`internal/infrastructure/rtmp/character_turns.go`). This holds within one process; split into several line servers it would need a lock in Redis or the database.
+
+## Dựng bản khi có người thử bên ngoài (dự kiến đến 5/1/2027)
+
+Người thử vào game qua đường hầm trên máy này. Trong thời gian đó:
+
+- `mcgame-tester-web` và `mcgame-tester-tunnel` phải luôn chạy: không `docker compose down`, không `--remove-orphans`, không `make game down/up/reset`. Chỉ dựng và khởi động lại đúng dịch vụ đã đổi, thêm `--no-deps`.
+- `make client-build` đổi ngay trang người thử đang mở. Server tương ứng phải chạy trước, rồi mới dựng client.
+- Khởi động lại `mcgame-server` làm người thử bị ngắt một lúc. Gom nhiều thay đổi vào một lần, sao lưu trước.
+- Sửa database cũng chạm vào dữ liệu người thử đang chơi.
