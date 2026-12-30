@@ -11,7 +11,6 @@ import {
     normalizeReason,
     parseAdminRole,
     roleRequiresMfa,
-    // @ts-expect-error Node resolves the .ts extension; tsc is not set up for it
 } from "../src/lib/admin/policy.ts"
 
 test("roles are ordered viewer, support, operator, owner", () => {

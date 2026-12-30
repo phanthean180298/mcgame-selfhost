@@ -160,7 +160,7 @@ export const ItemSchema = z.object({
         "mythic",
     ]),
     description: z.string().optional(),
-    stats: z.record(z.number()).optional(),
+    stats: z.record(z.string(), z.number()).optional(),
 })
 
 export type Item = z.infer<typeof ItemSchema>

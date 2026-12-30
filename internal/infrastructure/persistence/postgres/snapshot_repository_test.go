@@ -1,5 +1,6 @@
 // Database tests for the copies of a character and going back to one.
-// They need MCGAME_TEST_DB_URL and always roll back.
+// They need MCGAME_TEST_DB_URL and always roll back. They copy the character with the most things and pets;
+// a database without players, as in CI, gets one of its own for the test.
 package postgres
 
 import (
@@ -10,8 +11,22 @@ import (
 	"mcgame-server/internal/infrastructure/adminhttp"
 )
 
+func seedOwner(t *testing.T, ctx context.Context, db *Database) {
+	t.Helper()
+	owner, _ := seedTrader(t, ctx, db, "zz_owner", 1000)
+	seedTrader(t, ctx, db, "zz_neighbour", 1000)
+	change(t, ctx, db, "insert into player.character_resources (character_id) values ($1) on conflict do nothing", owner)
+	change(t, ctx, db, `insert into player.character_items (character_id, template_id, item_type, slot_type, slot_index)
+		select $1, 1, 1, 0, slot from generate_series(1, 11) slot`, owner)
+	change(t, ctx, db, `insert into player.character_pets (character_id, template_id, name, level)
+		select $1, 1, 'zz_pet_' || pet, 10 from generate_series(1, 3) pet`, owner)
+}
+
 func richestCharacter(t *testing.T, ctx context.Context, db *Database) int64 {
 	t.Helper()
+	if queryInt(t, ctx, db, "select count(*) from player.character_items i join player.character_pets p using (character_id)") == 0 {
+		seedOwner(t, ctx, db)
+	}
 	return queryInt(t, ctx, db, `select i.character_id from player.character_items i
 		join player.character_pets p on p.character_id = i.character_id
 		group by 1 order by count(distinct i.id) * count(distinct p.id) desc limit 1`)

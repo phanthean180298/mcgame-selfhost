@@ -13,3 +13,8 @@
 8c516bdf8ee78d35134f479622c7473d6ee58388:internal/domain/character/detail_props_test.go:generic-api-key:35
 8c516bdf8ee78d35134f479622c7473d6ee58388:internal/domain/magicweapon/properties.go:generic-api-key:14
 8c516bdf8ee78d35134f479622c7473d6ee58388:internal/domain/magicweapon/properties.go:generic-api-key:15
+# Checked by hand 2026-12-30: made-up values of tests. The commit ids are those of the public copy on GitHub.
+9087694b2a75ec862df4065a7555f15071401027:internal/application/auth/password_check_test.go:generic-api-key:18
+9087694b2a75ec862df4065a7555f15071401027:internal/application/auth/password_check_test.go:generic-api-key:35
+50dd830638ffd168eedc38f3001c9ab41d57e574:internal/presentation/rtmp/handlers/item/handler_test.go:generic-api-key:2570
+054f0863e08b047bbc1e968782c5d1be4fddd475:internal/infrastructure/adminhttp/auth_test.go:generic-api-key:13

@@ -51,8 +51,10 @@ func queryInt(t *testing.T, ctx context.Context, db *Database, sql string, args 
 
 func seedTrader(t *testing.T, ctx context.Context, db *Database, name string, money int64) (int64, int64) {
 	t.Helper()
+	queryInt(t, ctx, db, `with a as (insert into public.accounts (username, password_hash) values ('zz_trader', 'x')
+		on conflict (username) do nothing returning 1) select count(*) from a`)
 	charID := queryInt(t, ctx, db, `insert into player.characters (account_id, name, class_id, gender)
-		select id, $1, 1, 1 from public.accounts limit 1 returning id`, name)
+		select id, $1, 1, 1 from public.accounts where username = 'zz_trader' returning id`, name)
 	queryInt(t, ctx, db, `insert into player.character_wallet (character_id, money) values ($1, $2)
 		on conflict (character_id) do update set money = excluded.money returning character_id`, charID, money)
 	itemID := queryInt(t, ctx, db, `insert into player.character_items (character_id, template_id, item_type, slot_type, slot_index)

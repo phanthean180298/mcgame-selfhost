@@ -100,8 +100,12 @@ export function tiersProblem(tiers: readonly Tier[]): string | null {
     return isRight ? null : RANKING_REFUSALS.invalid_tier
 }
 
+type ItemPart = "item_id" | "item_type" | "count" | "bound"
+
 /** What the database takes: an item only when there is one. */
-export function tierForDatabase(tier: Tier) {
+export function tierForDatabase(
+    tier: Tier
+): Omit<Tier, ItemPart> & Partial<Pick<Tier, ItemPart>> {
     const { item_id, item_type, count, bound, ...rest } = tier
     return item_id === 0
         ? rest
