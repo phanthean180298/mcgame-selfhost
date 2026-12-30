@@ -9,8 +9,6 @@
 // times the attack, which fits the "3000%+" of a player on the forum of the original.
 // Three magic skills of pets (LongChain, named in chain_growth.go) go on like a plain attack, 11 blows at most, each as
 // strong as the first. One that reaches several targets strikes all who still stand with every blow, one roll for all.
-// The first deed of every blow after the first carries its number for the client. A LongChain skill also tells its name
-// again there, so that the name shows with every blow, as the owner asked.
 // Any other skill of a character or a pet has one more blow, as strong as the first: the owner wants every chained blow at
 // 100% (30 December 2026). Monsters keep one more blow of ComboDamageMulti.
 package combat
@@ -63,27 +61,13 @@ func (tp *TurnProcessor) chainVolleys(actor *Participant, targets []*Participant
 	actions := []*BattleAction{}
 	rule := chainRuleOf(actor.timedView(), sk, ActionTypeSkill)
 	for number := 1; landed && number <= rule.more && actor.IsAlive && anyAlive(targets) && CheckCombo(actor.timedView()); number++ {
-		volley := []*BattleAction{}
 		for _, target := range targets {
 			if target.IsAlive {
-				volley = append(volley, tp.buildComboActions(actor, target, rule.blow(sk, number), ActionTypeSkill, skillID, actor.CurrentMP)...)
+				actions = append(actions, tp.buildComboActions(actor, target, rule.blow(sk, number), ActionTypeSkill, skillID, actor.CurrentMP)...)
 			}
 		}
-		actions = append(actions, tellChain(volley, actor, sk, number)...)
 	}
 	return actions
-}
-
-func tellChain(blow []*BattleAction, actor *Participant, sk *skill.SkillTemplate, number int) []*BattleAction {
-	if len(blow) == 0 {
-		return blow
-	}
-	first := *blow[0]
-	first.ChainBlow = number
-	if chainsLong(actor, sk) {
-		first.SkillName = sk.Name
-	}
-	return append([]*BattleAction{&first}, blow[1:]...)
 }
 
 func anyAlive(targets []*Participant) bool {
@@ -119,7 +103,7 @@ func (tp *TurnProcessor) chainBlows(
 	actions := []*BattleAction{}
 	for number := 1; number <= rule.more && actor.IsAlive && target.IsAlive && CheckCombo(actor.timedView()); number++ {
 		blow := tp.buildComboActions(actor, target, rule.blow(sk, number), actionType, skillID, actorNewMP)
-		actions = append(actions, tellChain(blow, actor, sk, number)...)
+		actions = append(actions, blow...)
 		if blow[0].IsMiss {
 			break
 		}
