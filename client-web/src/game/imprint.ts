@@ -10,7 +10,7 @@ export interface Pack { readonly tab: string; readonly count: number; readonly p
 export const PACKS: readonly Pack[] = [
   { tab: "Điểm", count: 255, price: 12990, money: "Vàng", daily: 3 },
   { tab: "Vàng", count: 10, price: 888, money: "Vàng", daily: 3 },
-  { tab: "Kim phiếu", count: 10, price: 1688, money: "Kim phiếu", daily: 1 },
+  { tab: "Kim phiếu", count: 10, price: 1688, money: "Kim phiếu", daily: 3 },
   { tab: "Kim cương", count: 10, price: 888, money: "Vàng", daily: 3 },
 ];
 /** The order of the original, with the names it writes. */

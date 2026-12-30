@@ -45,7 +45,7 @@ type Pack struct {
 var packs = [Packs]Pack{
 	{Count: 255, Price: 12990, Daily: 3},
 	{Count: 10, Price: 888, Daily: 3},
-	{Count: 10, Price: 1688, Daily: 1, Bound: true},
+	{Count: 10, Price: 1688, Daily: 3, Bound: true},
 	{Count: 10, Price: 888, Daily: 3},
 }
 

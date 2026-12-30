@@ -88,8 +88,10 @@ func TestPacksSellOutEachDay(t *testing.T) {
 	ctx, s := context.Background(), NewService(&fakeStates{}, fakeData{}, fakeData{})
 	today := time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC)
 	s.now = func() time.Time { return today }
-	if _, err := s.Buy(ctx, 1, 3); err != nil {
-		t.Fatal(err)
+	for range 3 {
+		if _, err := s.Buy(ctx, 1, 3); err != nil {
+			t.Fatal(err)
+		}
 	}
 	if book, err := s.Buy(ctx, 1, 3); !errors.Is(err, ErrSoldOut) || book.Left(3) != 0 || book.Left(1) != 3 {
 		t.Fatalf("%+v %v", book, err)
