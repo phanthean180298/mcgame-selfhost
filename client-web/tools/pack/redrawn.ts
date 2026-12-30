@@ -8,6 +8,8 @@ import { dirname, join } from "node:path";
 import { SHARP } from "../../folders.ts";
 import type { Cut } from "../../src/world/cover.ts";
 import type { Packed } from "../../src/world/sheet.ts";
+import { keepsOriginal, ORIGINAL_PORTRAITS } from "./handbookArt.ts";
+import { original } from "./names.ts";
 
 const ART = dirname(SHARP);
 const KEPT = join(ART, "ban-cu");
@@ -43,15 +45,20 @@ export const compact = (layout: string): string => JSON.stringify(JSON.parse(lay
 export function packRedrawn(out: string, off: boolean): void {
   const list = join(out, LIST);
   const before = existsSync(list) ? (JSON.parse(readFileSync(list, "utf8")) as Redrawn & { readonly files: readonly string[] }) : undefined;
+  const putBack = (file: string): void => {
+    if (existsSync(join(KEPT, file))) copyFileSync(join(KEPT, file), join(out, file));
+    else rmSync(join(out, file), { force: true });
+  };
   if (off) {
-    for (const file of before?.files ?? []) {
-      if (existsSync(join(KEPT, file))) copyFileSync(join(KEPT, file), join(out, file));
-      else rmSync(join(out, file), { force: true });
-    }
+    before?.files.forEach(putBack);
     rmSync(list, { force: true });
     return console.log(`redrawn: ${before?.files.length ?? 0} files put back`);
   }
-  const files = new Set(before?.files);
+  const isOld = (file: string): boolean => file.startsWith("sheets/") && keepsOriginal(file.slice("sheets/".length));
+  before?.files.filter(isOld).forEach(putBack);
+  /** The repository no longer has the film files of these figures, so what was packed from them is copied on every run. */
+  for (const file of readdirSync(join(KEPT, "sheets/creature"))) if (isOld(`sheets/creature/${file}`)) putBack(`sheets/creature/${file}`);
+  const files = new Set(before?.files.filter((file) => !isOld(file)));
   /** The first time a file is replaced its old self is kept. */
   const put = (name: string, data: Buffer | string): void => {
     const [to, kept] = [join(out, name), join(KEPT, name)];
@@ -63,12 +70,17 @@ export function packRedrawn(out: string, off: boolean): void {
   const read = (file: string): Buffer | string => (file.endsWith(".json") ? compact(readFileSync(file, "utf8")) : readFileSync(file));
   const sheets: string[] = [];
   for (const folder of FIGURES) for (const file of readdirSync(join(folder, DESK!, "sheets"), { recursive: true, encoding: "utf8" })) {
-    if (!/\.(json|webp)$/.test(file) || BIRTH_SKILLS.test(file)) continue;
+    if (!/\.(json|webp)$/.test(file) || BIRTH_SKILLS.test(file) || keepsOriginal(file)) continue;
     put(`sheets/${file}`, read(join(folder, DESK!, "sheets", file)));
     put(`sheets/${file.replace(/(\.\w+)$/, ".small$1")}`, read(join(folder, PHONE!, "sheets", file)));
     if (file.endsWith(".json")) sheets.push(file.slice(0, -5));
   }
   for (const folder of PORTRAITS) for (const file of readdirSync(folder)) if (file.endsWith(".jpg")) put(`icons/creature/${file}`, readFileSync(join(folder, file)));
+  for (const file of ORIGINAL_PORTRAITS) {
+    const portrait = original(`icon/creature/${file}`);
+    if (!portrait) throw new Error(`the original has no portrait ${file}`);
+    put(`icons/creature/${file}`, portrait);
+  }
   for (const { map, from, item } of GROUNDS) {
     const about = JSON.parse(readFileSync(join(out, `maps/${map}.json`), "utf8")) as MapFile;
     const own = new Map<number, string>();

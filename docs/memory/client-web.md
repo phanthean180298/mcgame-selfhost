@@ -527,6 +527,7 @@ Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đ
 - Mã 2050070 là nam, 2050080 là nữ. Hình làm nét của bộ đúng nằm ở `giao/sheets/creature/PC_*-new`.
 - Bản gốc: `BH_RUN_FAST` = 1 (8 khung), `BH_RUN_NORMAL` = 2 (16 khung). Đi trên bản đồ luôn dùng số 2. Khi cưỡi thú: 8 đứng, 10 chạy thường (suy ra từ số khung, tên hằng không còn trong tệp nào).
 - Chiêu bẩm sinh của pet dùng hiệu ứng cũ; hình mới `EFF_PLAYER_9000xx` không vào gói (`BIRTH_SKILLS` trong `redrawn.ts`), theo ý Phan.
+- Quái Sổ Tay Cao Cấp (STCC) dùng ảnh gốc, theo ý Phan 30/12: 16 hình và 18 chân dung trong `client-web/tools/pack/handbookArt.ts`. Quái khác dùng chung hình cũng về ảnh gốc. Đổi danh sách thì chạy `node tools/pack/run.mjs redrawn` rồi `node tools/pack/run.mjs icons` (icon đổi màu vẽ từ chân dung). File phim gốc của các hình này không còn trong repo, bản đóng gói gốc nằm ở `~/Documents/mcgame-art/ban-cu`.
 - Kiểm tra: `tests/figures.test.ts`.
 
 ## Hoạt cảnh trong trận (29/12)
