@@ -90,7 +90,19 @@ func (h *Handler) enterTriple(ctx *rtmp.RPCContext, character *domainchar.Charac
 	if err := h.triple.Enter(tripletown.Player{ID: character.ID, Name: character.Name}, leader, team); err != nil {
 		return nil, err
 	}
-	return nil, h.goToEvent(ctx, character.ID, tripletown.MapID)
+	followers := h.followersOf(ctx, character.ID)
+	if err := h.goToEvent(ctx, character.ID, tripletown.MapID); err != nil {
+		return nil, err
+	}
+	h.bring(ctx, followers, func(caller *rtmp.RPCContext, member *domainchar.Character) error {
+		if err := h.triple.Enter(tripletown.Player{ID: member.ID, Name: member.Name}, leader, team); err != nil {
+			return err
+		}
+		return h.goToEvent(caller, member.ID, tripletown.MapID)
+	}, func(caller *rtmp.RPCContext, err error) {
+		_ = h.refuseTriple(caller, caller.Connection.GetCharacterID(), err)
+	})
+	return nil, nil
 }
 
 func (h *Handler) showTripleTown(connection *rtmp.Connection, characterID int64, mapID int) {

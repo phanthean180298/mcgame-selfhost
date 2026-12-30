@@ -71,7 +71,7 @@ func (h *Handler) useDungeonThing(ctx *rtmp.RPCContext, character *domainchar.Ch
 		return errMirageFar
 	}
 	if thing.Kind == dungeon.Gate && !slices.Contains(plan.Maps, thing.To) {
-		return h.goToEvent(ctx, character.ID, thing.To)
+		return h.leadThroughDungeonGate(ctx, character.ID, plan, thing)
 	}
 	walks, err := h.dungeonWalks.Walks(ctx.Context, character.ID, dungeon.RunTime)
 	if err != nil {
@@ -83,7 +83,7 @@ func (h *Handler) useDungeonThing(ctx *rtmp.RPCContext, character *domainchar.Ch
 	}
 	switch thing.Kind {
 	case dungeon.Gate, dungeon.Door:
-		return h.takeDungeonGate(ctx, character.ID, thing, thing.Kind == dungeon.Gate || plan.RightDoor(began) == thing.ID)
+		return h.takeDungeonGate(ctx, character.ID, plan, thing, thing.Kind == dungeon.Gate || plan.RightDoor(began) == thing.ID)
 	case dungeon.Gift:
 		return h.takeDungeonThing(ctx, character.ID, plan, thing, domainquest.ObjectiveCollectItem, thing.Item)
 	case dungeon.Touch:
@@ -94,20 +94,59 @@ func (h *Handler) useDungeonThing(ctx *rtmp.RPCContext, character *domainchar.Ch
 	return nil
 }
 
-func (h *Handler) takeDungeonGate(ctx *rtmp.RPCContext, id int64, thing dungeon.Thing, isRight bool) error {
-	if thing.After > 0 {
-		done, err := h.dungeonQuests.GetCompletedQuestIDs(ctx.Context, id)
-		if err != nil {
-			return err
+var errDungeonGateShut = errors.New(dungeonGateShut)
+
+func (h *Handler) mayPassDungeonGate(ctx context.Context, id int64, thing dungeon.Thing) error {
+	if thing.After <= 0 {
+		return nil
+	}
+	done, err := h.dungeonQuests.GetCompletedQuestIDs(ctx, id)
+	if err == nil && !slices.Contains(done, thing.After) {
+		err = errDungeonGateShut
+	}
+	return err
+}
+
+func (h *Handler) leadThroughDungeonGate(ctx *rtmp.RPCContext, id int64, plan dungeon.Plan, thing dungeon.Thing) error {
+	team := h.followersOf(ctx, id)
+	if err := h.goToEvent(ctx, id, thing.To); err != nil {
+		return err
+	}
+	h.bring(ctx, team, func(caller *rtmp.RPCContext, member *domainchar.Character) error {
+		if slices.Contains(plan.Maps, thing.To) {
+			walks, err := h.dungeonWalks.Walks(ctx.Context, member.ID, dungeon.RunTime)
+			if err != nil {
+				return err
+			}
+			if _, isOpen := walks[plan.Group]; !isOpen {
+				return autotask.ErrNoWalk
+			}
+			if err := h.mayPassDungeonGate(ctx.Context, member.ID, thing); err != nil {
+				return err
+			}
 		}
-		if !slices.Contains(done, thing.After) {
-			return ctx.Connection.SendCallback("onSystemSay", dungeonGateShut)
+		return h.goToEvent(caller, member.ID, thing.To)
+	}, func(caller *rtmp.RPCContext, err error) {
+		h.logger.Info("member not taken through the gate", zap.String("character_id", caller.CharacterID), zap.Error(err))
+		if errors.Is(err, errDungeonGateShut) || errors.Is(err, autotask.ErrNoWalk) {
+			_ = caller.Connection.SendCallback("onSystemSay", err.Error())
 		}
+	})
+	return nil
+}
+
+func (h *Handler) takeDungeonGate(ctx *rtmp.RPCContext, id int64, plan dungeon.Plan, thing dungeon.Thing, isRight bool) error {
+	err := h.mayPassDungeonGate(ctx.Context, id, thing)
+	if errors.Is(err, errDungeonGateShut) {
+		return ctx.Connection.SendCallback("onSystemSay", dungeonGateShut)
+	}
+	if err != nil {
+		return err
 	}
 	if !isRight && !h.spendMasterKey(ctx, id) {
 		return ctx.Connection.SendCallback("onSystemSay", dungeonWrongDoor)
 	}
-	return h.goToEvent(ctx, id, thing.To)
+	return h.leadThroughDungeonGate(ctx, id, plan, thing)
 }
 
 func (h *Handler) spendMasterKey(ctx *rtmp.RPCContext, id int64) bool {

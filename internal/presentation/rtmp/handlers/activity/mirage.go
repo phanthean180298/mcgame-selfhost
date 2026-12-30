@@ -10,6 +10,7 @@ import (
 	"context"
 	"errors"
 	"math/rand/v2"
+	"strconv"
 
 	"mcgame-server/internal/application/mirage"
 	"mcgame-server/internal/application/teamevent"
@@ -85,9 +86,27 @@ func (h *Handler) mirageMenu(ctx *rtmp.RPCContext, pick func(*domainchar.Charact
 }
 
 func (h *Handler) EnterMirage(ctx *rtmp.RPCContext, room int) error {
-	return h.mirageMenu(ctx, func(character *domainchar.Character) (int, error) {
-		return h.mirage.Room(room, character.Level)
+	id, _ := strconv.ParseInt(ctx.CharacterID, 10, 64)
+	team := h.followersOf(ctx, id)
+	hasEntered := false
+	err := h.mirageMenu(ctx, func(character *domainchar.Character) (int, error) {
+		mapID, err := h.mirage.Room(room, character.Level)
+		hasEntered = err == nil
+		return mapID, err
 	})
+	if err != nil || !hasEntered {
+		return err
+	}
+	h.bring(ctx, team, func(caller *rtmp.RPCContext, member *domainchar.Character) error {
+		mapID, err := h.mirage.Room(room, member.Level)
+		if err != nil {
+			return err
+		}
+		return h.goToEvent(caller, member.ID, mapID)
+	}, func(caller *rtmp.RPCContext, err error) {
+		_ = h.refuseMirage(caller, caller.Connection.GetCharacterID(), err)
+	})
+	return nil
 }
 
 func (h *Handler) StartMirageRace(ctx *rtmp.RPCContext) error {

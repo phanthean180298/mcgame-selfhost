@@ -2,7 +2,8 @@
 
 // Endless Corridor: walking between its rooms, the group fight against a floor's guard and the bags.
 // Rules live in application/corridor. Only the leader of a group starts a fight; members on the same map
-// who can fight join it, and each of them who had not beaten the floor yet moves up.
+// who can fight join it, and each of them who had not beaten the floor yet moves up. The leader takes the group
+// from room to room; the room follows the progress of the leader, the fight that of the lowest member.
 package activity
 
 import (
@@ -121,7 +122,7 @@ func (h *Handler) EnterCorridor(ctx *rtmp.RPCContext, continued bool) error {
 	if continued {
 		floor = corridor.NextFloor(state.Climbed)
 	}
-	return h.goToEvent(ctx, character.ID, corridor.MapOf(floor))
+	return h.leadIntoCorridor(ctx, character.ID, corridor.MapOf(floor))
 }
 
 func (h *Handler) NextCorridorRoom(ctx *rtmp.RPCContext) error {
@@ -137,7 +138,21 @@ func (h *Handler) NextCorridorRoom(ctx *rtmp.RPCContext) error {
 	if err != nil {
 		return h.refuseCorridor(ctx, err)
 	}
-	return h.goToEvent(ctx, character.ID, room)
+	return h.leadIntoCorridor(ctx, character.ID, room)
+}
+
+func (h *Handler) leadIntoCorridor(ctx *rtmp.RPCContext, characterID int64, room int) error {
+	team := h.followersOf(ctx, characterID)
+	if err := h.goToEvent(ctx, characterID, room); err != nil {
+		return err
+	}
+	h.bring(ctx, team, func(caller *rtmp.RPCContext, member *domainchar.Character) error {
+		if member.Level < corridor.MinLevel {
+			return errCorridorLevel
+		}
+		return h.goToEvent(caller, member.ID, room)
+	}, func(caller *rtmp.RPCContext, err error) { _ = h.refuseCorridor(caller, err) })
+	return nil
 }
 
 func (h *Handler) ShowCorridorGuard(ctx *rtmp.RPCContext) error {

@@ -71,5 +71,6 @@ func (h *Handler) MoveCharacter(ctx *rtmp.RPCContext, characterID int64, mapID, 
 		return err
 	}
 	h.scenePopulationDeps().PushOnCreateChars(ctx.Context, ctx.Connection, channelID, mapID, characterID)
+	h.groupTransportDeps().SettleLater(characterID)
 	return nil
 }

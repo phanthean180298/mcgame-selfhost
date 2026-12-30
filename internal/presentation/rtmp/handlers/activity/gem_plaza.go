@@ -90,7 +90,14 @@ func (h *Handler) enterPlazaHall(ctx *rtmp.RPCContext, character *domainchar.Cha
 	if !h.plaza.HallOpen() {
 		return nil, gemplaza.ErrHall
 	}
-	return nil, h.goToEvent(ctx, character.ID, gemplaza.HallID)
+	followers := h.followersOf(ctx, character.ID)
+	if err := h.goToEvent(ctx, character.ID, gemplaza.HallID); err != nil {
+		return nil, err
+	}
+	h.bring(ctx, followers, func(caller *rtmp.RPCContext, member *domainchar.Character) error {
+		return h.goToEvent(caller, member.ID, gemplaza.HallID)
+	}, h.refusePlazaTo)
+	return nil, nil
 }
 
 func (h *Handler) enterPlaza(ctx *rtmp.RPCContext, character *domainchar.Character, _ []interface{}) (interface{}, error) {
@@ -104,7 +111,21 @@ func (h *Handler) enterPlaza(ctx *rtmp.RPCContext, character *domainchar.Charact
 	if err := h.plaza.Enter(gemplaza.Player{ID: character.ID, Name: character.Name}, character.Level, leader, team); err != nil {
 		return nil, err
 	}
-	return nil, h.goToEvent(ctx, character.ID, gemplaza.MapID)
+	followers := h.followersOf(ctx, character.ID)
+	if err := h.goToEvent(ctx, character.ID, gemplaza.MapID); err != nil {
+		return nil, err
+	}
+	h.bring(ctx, followers, func(caller *rtmp.RPCContext, member *domainchar.Character) error {
+		if err := h.plaza.Enter(gemplaza.Player{ID: member.ID, Name: member.Name}, member.Level, leader, team); err != nil {
+			return err
+		}
+		return h.goToEvent(caller, member.ID, gemplaza.MapID)
+	}, h.refusePlazaTo)
+	return nil, nil
+}
+
+func (h *Handler) refusePlazaTo(caller *rtmp.RPCContext, err error) {
+	_ = h.refusePlaza(caller, caller.Connection.GetCharacterID(), err)
 }
 
 func (h *Handler) showGemPlaza(connection *rtmp.Connection, characterID int64, mapID int) {

@@ -456,6 +456,7 @@ func (h *Handler) trackToTarget(ctx *rtmp.RPCContext, characterID int64, targetC
 			h.sceneManager.BroadcastToScene(channelID, targetMapID, ctx.ConnID, "onScenePlayerEntered", playerData)
 			_ = rtmputils.UpsertSocialPresenceFromCharacter(ctx.Context, h.presenceStore, char, channelID)
 		}
+		h.groupTransportDeps().SettleLater(characterID)
 		return nil
 	}
 

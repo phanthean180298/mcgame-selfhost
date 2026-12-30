@@ -212,6 +212,7 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 				playerData := h.sceneService.GetCharacterForClient(char)
 				h.sceneManager.BroadcastToScene(channelID, 3, ctx.ConnID, "onScenePlayerEntered", playerData)
 			}
+			h.groupTransportDeps().FollowLeaderToMap(ctx.Context, characterID, oldRoomID, 3, safeX, safeY)
 		}
 		return nil, nil
 	}

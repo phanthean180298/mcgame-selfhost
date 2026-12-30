@@ -48,6 +48,7 @@ func (d *GroupTransportDeps) FollowLeaderThroughGate(ctx context.Context, leader
 
 	isLeader, err := d.GroupService.IsGroupLeader(ctx, leaderID)
 	if err != nil || !isLeader {
+		d.SettleLater(leaderID)
 		return
 	}
 

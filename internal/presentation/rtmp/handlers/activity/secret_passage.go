@@ -14,6 +14,7 @@ import (
 
 	appbuff "mcgame-server/internal/application/buff"
 	domainbuff "mcgame-server/internal/domain/buff"
+	domainchar "mcgame-server/internal/domain/character"
 	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/infrastructure/rtmp"
 	pkgerrors "mcgame-server/pkg/errors"
@@ -98,11 +99,28 @@ func (h *Handler) goIntoPassage(ctx *rtmp.RPCContext, npcID, floor int) error {
 	case !h.mayStayInPassage(ctx.Context, character.ID, time.Now()):
 		err = errPassageClosed
 	default:
-		err = h.goToEvent(ctx, character.ID, floor)
+		err = h.leadIntoPassage(ctx, character.ID, floor)
 	}
 	if err != nil {
 		return h.refusePassage(ctx, err)
 	}
+	return nil
+}
+
+func (h *Handler) leadIntoPassage(ctx *rtmp.RPCContext, characterID int64, floor int) error {
+	team := h.followersOf(ctx, characterID)
+	if err := h.goToEvent(ctx, characterID, floor); err != nil {
+		return err
+	}
+	h.bring(ctx, team, func(caller *rtmp.RPCContext, member *domainchar.Character) error {
+		switch {
+		case member.Level < passageLevel:
+			return errPassageLevel
+		case !h.mayStayInPassage(ctx.Context, member.ID, time.Now()):
+			return errPassageClosed
+		}
+		return h.goToEvent(caller, member.ID, floor)
+	}, func(caller *rtmp.RPCContext, err error) { _ = h.refusePassage(caller, err) })
 	return nil
 }
 
