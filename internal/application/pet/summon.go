@@ -1,6 +1,6 @@
 // Rules the client shows for calling and releasing a pet: a battle pet may be at most five levels above its owner,
 // the owner needs the level the creature asks for, and a pet that holds souls cannot be deleted.
-// A pet that is gone also leaves its place in the pet guard.
+// A pet that is gone also leaves its place in the pet guard. FreshPet is the pet for fights between pets, without soul training.
 package pet
 
 import (
@@ -48,7 +48,13 @@ func (s *Service) FreshPet(ctx context.Context, petID int64) (*domainpet.Pet, er
 	if err != nil {
 		return nil, err
 	}
-	return s.enrichPetPreservingVitals(ctx, p), nil
+	if p == nil {
+		return nil, nil
+	}
+	hp, mp := p.CurrentHP, p.CurrentMP
+	s.enrichPetFor(ctx, p, true)
+	p.CurrentHP, p.CurrentMP = min(hp, p.MaxHP), min(mp, p.MaxMP)
+	return p, nil
 }
 
 func (s *Service) StandingPets(ctx context.Context, charID int64) map[int64]bool {

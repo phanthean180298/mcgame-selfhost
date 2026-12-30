@@ -90,27 +90,6 @@ func applyAwakeningProp(bonuses *domainchar.EquipmentStatBonuses, propID int, va
 	applyCharacterPropBonus(bonuses, propID, value)
 }
 
-func (s *Service) applySoulBonus(bonuses *domainchar.EquipmentStatBonuses, soulLevel int) {
-	if bonuses == nil || soulLevel <= 0 || s.gameDataManager == nil {
-		return
-	}
-	template := s.gameDataManager.GetSoul(soulLevel)
-	if template == nil {
-		return
-	}
-	propIDs := []float64{
-		template.Prop1, template.Prop2, template.Prop3, template.Prop4, template.Prop5,
-		template.Prop6, template.Prop7, template.Prop8, template.Prop9, template.Prop10,
-	}
-	propValues := []float64{
-		template.PropNum1, template.PropNum2, template.PropNum3, template.PropNum4, template.PropNum5,
-		template.PropNum6, template.PropNum7, template.PropNum8, template.PropNum9, template.PropNum10,
-	}
-	for index, rawProp := range propIDs {
-		applyCharacterPropBonus(bonuses, int(rawProp), propValues[index])
-	}
-}
-
 func (s *Service) applyStarsBonus(bonuses *domainchar.EquipmentStatBonuses, state map[string]interface{}) {
 	if bonuses == nil || len(state) == 0 || s.gameDataManager == nil {
 		return

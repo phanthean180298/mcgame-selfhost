@@ -52,6 +52,7 @@ type FeatureBonusProvider interface {
 	MedalBonuses(ctx context.Context, charID int64) domainpet.SkillStatBonuses
 	PracticeBonuses(ctx context.Context, charID int64) domainpet.SkillStatBonuses
 	RealSoulBonuses(ctx context.Context, charID int64) domainpet.SkillStatBonuses
+	SoulTrainingBonuses(ctx context.Context, charID int64) domainpet.SkillStatBonuses
 }
 
 type PetSoulProvider interface {
@@ -500,6 +501,10 @@ func (s *Service) getPetAndValidate(ctx context.Context, charID int64, petID int
 }
 
 func (s *Service) enrichPet(ctx context.Context, p *domainpet.Pet) {
+	s.enrichPetFor(ctx, p, false)
+}
+
+func (s *Service) enrichPetFor(ctx context.Context, p *domainpet.Pet, againstPets bool) {
 	if p == nil {
 		return
 	}
@@ -537,6 +542,9 @@ func (s *Service) enrichPet(ctx context.Context, p *domainpet.Pet) {
 			p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.featureBonusProvider.MedalBonuses(ctx, p.CharacterID)))
 			p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.featureBonusProvider.PracticeBonuses(ctx, p.CharacterID)))
 			p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.ownerPassiveBonuses(ctx, p.CharacterID)))
+			if !againstPets {
+				p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.featureBonusProvider.SoulTrainingBonuses(ctx, p.CharacterID)))
+			}
 			if _, evolved := p.Feather(); evolved {
 				p.SetSkillBonuses(mergePetSkillBonuses(pSkillBonuses(p), s.featureBonusProvider.ContractBonuses(ctx, p.CharacterID)))
 			}

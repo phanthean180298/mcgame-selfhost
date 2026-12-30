@@ -215,3 +215,9 @@ User: "continue to solve the blocked". 6-agent research workflow re-verified eve
 - `KeepsFraction` props (hit, dodge, critical, death immunity) are summed as floats, percent bonuses are floats too.
 - The pet contract helps the evolved pet in battle (`ContractBonuses`), never the character.
 - Status of the whole check: `docs/plans/2026-12-24_01_POWER_SYSTEM_PROGRESS.md`.
+
+## Soul training (Luyện Hồn) and the pet (2026-12-30)
+
+- `data_tbl_soul`: the row of the reached level is the whole bonus. The same numbers go to the character (`applySoulBonus`) and to the pet in battle (`SoulTrainingBonuses`, called from `enrichPet`), as the original text says. Approved by Phan.
+- Fights between pets (pet arena, challenge floors) take their pets from `FreshPet`, which leaves these numbers out.
+- Fixed numbers are added first, then all percents multiply them, for the pet too.
