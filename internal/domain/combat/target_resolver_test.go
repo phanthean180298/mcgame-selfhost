@@ -292,18 +292,28 @@ func TestTargetResolverResolveTargets_RandomAreaAlwaysHoldsTheChosenOne(t *testi
 	}
 }
 
-func TestTargetResolverResolveTargets_RowReachesOverPlaceWhereNobodyStood(t *testing.T) {
+func TestTargetResolverResolveTargets_ShapesPassOverEmptyAndFallenPlaces(t *testing.T) {
 	for _, one := range []struct {
 		name    string
 		places  []int
+		dead    []int
 		aimedAt int
+		area    AreaType
 		size    int
 		want    []int
 	}{
-		{"back row, one empty place", []int{1, 2}, 1, 2, []int{1, 2}},
-		{"back row, from the other end", []int{1, 2}, 2, 2, []int{2, 1}},
-		{"back row, three empty places", []int{3, 4}, 4, 2, []int{4, 3}},
-		{"front row, one empty place", []int{6, 7}, 7, 2, []int{7, 6}},
+		{"back row, one empty place", []int{1, 2}, nil, 1, AreaHorizontal, 2, []int{1, 2}},
+		{"back row, from the other end", []int{1, 2}, nil, 2, AreaHorizontal, 2, []int{2, 1}},
+		{"back row, three empty places", []int{3, 4}, nil, 4, AreaHorizontal, 2, []int{4, 3}},
+		{"front row, one empty place", []int{6, 7}, nil, 7, AreaHorizontal, 2, []int{7, 6}},
+		{"row, a fallen one between", []int{0, 1, 2}, []int{0}, 1, AreaHorizontal, 2, []int{1, 2}},
+		{"row ends with its last one", []int{0, 1, 2, 5, 6, 7}, []int{0, 2}, 1, AreaHorizontal, 3, []int{1}},
+		{"column takes nobody else", []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, []int{1}, 6, AreaVertical, 2, []int{6}},
+		{"full cross", []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, nil, 5, AreaCross, 4, []int{0, 7, 6, 5}},
+		{"cross, neighbour fallen", []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, []int{7}, 5, AreaCross, 4, []int{0, 6, 5, 2}},
+		{"cross, the one before fallen", []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, []int{5}, 0, AreaCross, 4, []int{2, 1, 0, 7}},
+		{"cross, few left", []int{1, 2, 9}, nil, 2, AreaCross, 4, []int{2, 9, 1}},
+		{"cross at the edge", []int{3, 4, 6}, nil, 4, AreaCross, 4, []int{4, 6, 3}},
 	} {
 		t.Run(one.name, func(t *testing.T) {
 			battle := NewBattle(BattleTypePVE, 20)
@@ -312,11 +322,11 @@ func TestTargetResolverResolveTargets_RowReachesOverPlaceWhereNobodyStood(t *tes
 			battle.AddParticipant(actor)
 			for _, place := range one.places {
 				enemy := NewParticipant(fmt.Sprintf("enemy_%d", place), "enemy", SideEnemy, true)
-				enemy.Position, enemy.EntityType, enemy.IsAlive = place, ParticipantTypeCreature, true
+				enemy.Position, enemy.EntityType, enemy.IsAlive = place, ParticipantTypeCreature, !slices.Contains(one.dead, place)
 				battle.AddParticipant(enemy)
 			}
 
-			targets := NewTargetResolver(battle).ResolveTargets(actor, fmt.Sprintf("enemy_%d", one.aimedAt), TargetEnemy, AreaHorizontal, one.size)
+			targets := NewTargetResolver(battle).ResolveTargets(actor, fmt.Sprintf("enemy_%d", one.aimedAt), TargetEnemy, one.area, one.size)
 
 			got := make([]int, 0, len(targets))
 			for _, target := range targets {

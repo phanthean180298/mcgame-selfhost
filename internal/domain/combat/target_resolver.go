@@ -207,6 +207,9 @@ func (r *TargetResolver) getAreaTargets(
 	aliveOnly bool,
 ) []*Participant {
 	pattern := r.areaPatternTargets(center, predicate, areaType, size)
+	if areaType == AreaCross {
+		pattern = append(pattern, r.nearestOutside(pattern, center, predicate)...)
+	}
 	return capAndFilterAreaTargets(pattern, size, aliveOnly)
 }
 
@@ -399,24 +402,13 @@ func (r *TargetResolver) participantAtCoord(x, y int, predicate targetPredicate,
 }
 
 func capAndFilterAreaTargets(pattern []*Participant, size int, aliveOnly bool) []*Participant {
-	if size <= 0 {
-		size = 1
-	}
-	if size > len(pattern) {
-		size = len(pattern)
-	}
-	targets := make([]*Participant, 0, size)
-	for i := 0; i < size; i++ {
-		target := pattern[i]
-		if target == nil {
-			continue
+	targets := make([]*Participant, 0, len(pattern))
+	for _, target := range pattern {
+		if target != nil && (target.IsAlive || !aliveOnly) {
+			targets = append(targets, target)
 		}
-		if aliveOnly && !target.IsAlive {
-			continue
-		}
-		targets = append(targets, target)
 	}
-	return targets
+	return targets[:min(len(targets), max(size, 1))]
 }
 
 func (r *TargetResolver) enemyPredicate(actor *Participant) targetPredicate {

@@ -128,23 +128,27 @@ function randomRank(place: number, leads: ReadonlySet<number>): number {
 }
 /**
  * Everybody a skill reaches when it is aimed at one place, by the rules of the original (battleGetTargetList).
- * The server decides with the same rules in target_resolver.go. Fallen ones in a row still use up one of its targets.
+ * The server decides with the same rules in target_resolver.go. Unlike the original, places without anybody alive use up no target (Phan, 30 Dec 2026):
+ * a row goes on to the next one in it, a pair takes nobody else, and a cross takes whoever stands nearest, of two equally near the one on the left.
  */
 export function areaOf({ target, area = 0, targets = 1 }: Skill, actor: Fighter, place: number, all: readonly Standing[], guest: boolean, leads: ReadonlySet<number> = leadsOf(all.map(({ about }) => about))): readonly number[] {
   const wanted = all.filter((one) => mayAim(target, actor, { ...one, alive: true }, guest));
   const alive = new Set(wanted.filter((one) => one.alive).map(({ about }) => about.place));
-  const there = new Set(wanted.map(({ about }) => about.place));
   const y = ROWS.findIndex((row) => row.some((one) => one === place));
   const x = ROWS[y]?.findIndex((one) => one === place) ?? NOBODY;
   const at = (column: number, row = y): number => ROWS[row]?.[column] ?? NOBODY;
   const behind = at(x, y % 2 === 0 ? y + 1 : y - 1);
+  const half = Math.floor(place / FIRST_OF_OURS);
+  const cross = [behind, at(x - 1), at(x + 1), place];
+  const near = ROWS.flatMap((row, line) => row.map((one, column) => ({ one, far: (column - x) ** 2 + (line - y) ** 2, column })))
+    .filter(({ one }) => Math.floor(one / FIRST_OF_OURS) === half && !cross.includes(one)).sort((one, two) => one.far - two.far || one.column - two.column).map(({ one }) => one);
   const shapes: Readonly<Record<number, readonly number[]>> = {
     [Area.pair]: [behind, place],
     [Area.row]: [place, ...[1, 2, 3, 4].flatMap((far) => [at(x - far), at(x + far)])],
-    [Area.cross]: [behind, at(x - 1), at(x + 1), place],
+    [Area.cross]: [...cross, ...near],
     [Area.any]: [...[...alive].filter((one) => one !== place).sort((one, two) => randomRank(one, leads) - randomRank(two, leads)).slice(0, Math.max(0, targets - 1)), place],
   };
-  return shapes[area]?.filter((one) => there.has(one)).slice(0, Math.max(1, targets)).filter((one) => alive.has(one)) ?? [place];
+  return shapes[area]?.filter((one) => alive.has(one)).slice(0, Math.max(1, targets)) ?? [place];
 }
 /** Whom the automatic player strikes: from the back row only one who is not covered, otherwise any living enemy. */
 export function anyEnemy(all: readonly Standing[], guest: boolean, from: number, close = true, random: () => number = Math.random): number {

@@ -36,8 +36,19 @@ test("a place keeps its rank when the character and its pet change places", () =
   const leads = new Set([10, 11, 12, 13, 14]);
   expect(areaOf(skill(4, 4, 8), one(10).about, 14, swapped, false, leads)).toEqual([10, 15, 11, 14]);
 });
-test("a fallen one in a row uses up a target and is not reached", () => {
-  expect(reached(2, 3, 0, field([2]))).toEqual([0, 1]);
+test("a fallen one in a row uses up no target, and a row ends with its last one", () => {
+  expect(reached(2, 2, 1, field([0], [0, 1, 2, 10]))).toEqual([1, 2]);
+  expect(reached(2, 3, 0, field([2]))).toEqual([0, 1, 4]);
+  expect(reached(2, 3, 1, field([0, 2], [0, 1, 2, 5, 6, 7, 10]))).toEqual([1]);
+});
+test("a pair takes nobody else when one of the two is gone", () => {
+  expect(reached(1, 2, 6, field([1]))).toEqual([6]);
+});
+test("a cross takes the nearest for a place without anybody alive", () => {
+  expect(reached(3, 4, 5, field([7]))).toEqual([0, 6, 5, 2]);
+  expect(reached(3, 4, 0, field([5]))).toEqual([2, 1, 0, 7]);
+  expect(reached(3, 4, 2, field([], [2, 1, 9, 10, 15]))).toEqual([2, 9, 1]);
+  expect(reached(3, 4, 4, field([], [4, 6, 3, 10]))).toEqual([4, 6, 3]);
 });
 test("a skill for friends stays on our side", () => {
   expect(reached(4, 10, 15, field(), 8)).toEqual([10, 15]);
