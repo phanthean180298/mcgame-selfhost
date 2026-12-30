@@ -857,9 +857,10 @@ services:
     depends_on:
       tester-web:
         condition: service_started
-    command: tunnel --no-autoupdate run --url ${GAME_TUNNEL_TO:-http://tester-web:80}
-    environment:
-      - TUNNEL_TOKEN=${GAME_TUNNEL_TOKEN:-}
+    user: ${GAME_TUNNEL_USER:-65532:65532}
+    volumes:
+      - ${GAME_TUNNEL_CREDENTIALS:-/dev/null}:/etc/cloudflared/tunnel.json:ro
+    command: tunnel --no-autoupdate run --credentials-file /etc/cloudflared/tunnel.json --url ${GAME_TUNNEL_TO:-http://tester-web:80} ${GAME_TUNNEL_ID:-no-tunnel-yet}
 
   # Without GAME_QUICK_ACCESS it stops at once: nobody has said who may enter.
   tester-quick:
