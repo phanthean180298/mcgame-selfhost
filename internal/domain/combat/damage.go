@@ -13,6 +13,7 @@
 // on 30 December 2026. CriticalMore holds the difference.
 // The level of the attacker alone raises no damage: the 2% a level of the old source was self-made and Phan had it removed on
 // 30 December 2026. Only the gap between the two levels is to count, which waits for its numbers.
+// AttackScale keeps the hits of the bosses of the handbook at what was measured, see handbook_boss.go; all others have none.
 // The place of a fighter changes no damage and the level of a healer adds nothing: the original names no such number.
 // Critical blows have no limit below 100%: a guide of the original speaks of 70% and more (http://www.lequ.com/mlxt/201010/7943.html).
 // Which element beats which follows the texts of the client (Language.as, GAMEPREDEF_S 249 to 254): light beats dark; dark beats
@@ -247,6 +248,7 @@ func CalculateDamageWithAccuracy(attacker, defender *Participant, sk *skill.Skil
 		defense = float64(defender.Defense)
 	}
 	baseDamage += float64(sk.BaseDamage)
+	baseDamage *= attacker.attackScale()
 
 	result.IsDefied = rand.Float64()*100 < attacker.Defy-defender.ResiDefy
 	if result.IsDefied || defense < 0 {
@@ -291,6 +293,13 @@ func CalculateDamageWithAccuracy(attacker, defender *Participant, sk *skill.Skil
 
 	result.Damage = int(math.Round(damage))
 	return result
+}
+
+func (p *Participant) attackScale() float64 {
+	if p.AttackScale > 0 {
+		return p.AttackScale
+	}
+	return 1
 }
 
 func defenseReduction(attacker, defender *Participant, defense float64, isMagic bool) float64 {

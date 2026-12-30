@@ -19,7 +19,7 @@ Cập nhật 25/12/2026. Bảng ở cuối in lại được bằng `peakchar -b
 
 - Danh sách cũ của Mehdi (5902 đến 5905) là suy ra sai, đã thay. Mehdi Anh ghép với Mehdi Urboss, Mehdi Em ghép với Fernando theo màu (`color_code` -180 và 0).
 - Rada: 6 trong 7 chiêu đã thấy trong video, chỉ còn Thán Tư Tường 6837 là suy ra. Chưa biết thứ tự ra chiêu có cố định không, máy chủ vẫn chọn ngẫu nhiên.
-- 412.357 và 414.372 gần bằng 1,5 lần công ma pháp 276.000 trong dữ liệu. Có thể bản gốc không cộng thêm sát thương theo cấp và chỉ dao động khoảng 2%. Công thức của ta cộng 2% mỗi cấp và dao động 10%, chưa sửa vì không biết thủ của nhân vật trong video.
+- 412.357 và 414.372 gần bằng 1,5 lần công ma pháp 276.000 trong dữ liệu. Có thể bản gốc không cộng thêm sát thương theo cấp và chỉ dao động khoảng 2%. Phần cộng 2% mỗi cấp đã bỏ ngày 30/12/2026 theo lời Phan; dao động 10% còn giữ vì không biết thủ của nhân vật trong video.
 
 ## Cách ra chiêu (`internal/domain/combat/npc_ai.go`)
 

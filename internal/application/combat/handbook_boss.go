@@ -6,6 +6,8 @@
 // the measured defence (character 1436 and 1551, pet 2077 and 3601), a critical hit counted twice. Where the creature of our
 // data gives hits in a fixed ratio to the table, both of its numbers are taken x 0.71, the mean of 45 rows. The others have
 // one number for attack and magic. An attack of 0 leaves the attack of the data: no hits were measured up to level 90.
+// The attacks were solved with the damage of that day, which grew by 2% for each level of the attacker. Phan had that growth
+// removed on 30 December 2026, so AttackScale gives it back to these rows alone and their hits stay the measured ones.
 // Not measured and taken from the nearest row: the bosses 2264 and 2275 and 2568 as their helpers, the helpers of 2274 and
 // 2567 as their bosses, the bosses 2266 to 2268 as 2265, the boss 2271 in the ratio of 2263, the helpers of 2468 (the table has
 // none) as those of 2458, the bosses 2246, 2253, 2254, 2257 and 2259 x 0.71.
@@ -18,6 +20,7 @@ package combat
 const (
 	highBossScale     = 1.5
 	handbookHelperRow = 2
+	solvedPerLevel    = 0.02
 )
 
 type handbookStrength struct {
@@ -127,6 +130,7 @@ func handbookMember(nid int, member NPCTemplateData) NPCTemplateData {
 	member.Life = strength.life
 	if strength.attack > 0 {
 		member.Attack, member.MagicAttack = strength.attack, strength.magic
+		member.AttackScale = 1 + solvedPerLevel*float64(member.Level)
 	}
 	if scaledHighBosses[nid] {
 		member.Life = int(float64(member.Life) * highBossScale)

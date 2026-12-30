@@ -92,7 +92,7 @@ API: `SetTurnDeadline(battleID, playerID)`, `ClearTurnDeadline(battleID, playerI
 Damage calculation in `internal/domain/combat/damage.go` uses all character combat stats:
 
 1. **Dodge**: `clamp((defender.Dodge - attacker.Hit) / 100, 0, 0.5)`
-2. **Base damage**: `(attack * multiplier + skill.BaseDamage) * (1 + level * 0.02)`
+2. **Base damage**: `attack * multiplier + skill.BaseDamage`; the 2% a level of the old source was removed by Phan on 30 December 2026, damage by the gap of levels waits for its numbers
 3. **Defense penetration**: attacker Defy minus defender ResiDefy (max 80%)
 4. **Defense reduction**: `C / (C + effectiveDef)` where `C = 300 + level * 5`
 5. **Final factor**: `1 + (attacker EnhPhyHurt or EnhMagicHurt - defender PraDef or PraMagDef) / 100`

@@ -120,7 +120,7 @@ func (p *Participant) rateFor(blow int, sk *skill.SkillTemplate) float64 {
 	if isMagic(sk) {
 		own = p.MagicAttack
 	}
-	return float64(blow) / (float64(max(1, own)) * levelBonus(p))
+	return float64(blow) / (float64(max(1, own)) * p.attackScale())
 }
 
 func (tp *TurnProcessor) lifeDamage(actor, target *Participant, rule *SkillRule) int {

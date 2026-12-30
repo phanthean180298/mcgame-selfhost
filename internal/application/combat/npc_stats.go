@@ -46,6 +46,7 @@ type NPCTemplateData struct {
 	Exp          int
 	ExpMulti     float64
 	DamageScale  float64
+	AttackScale  float64
 	FixedLevel   bool
 }
 
@@ -234,7 +235,7 @@ func applyTemplateStats(enemy *combat.Participant, t NPCTemplateData) {
 	}
 	enemy.Critical = max(0, t.Critical)
 	enemy.CriticalDmg = 150
-	enemy.DamageScale = t.DamageScale
+	enemy.DamageScale, enemy.AttackScale = t.DamageScale, t.AttackScale
 	if t.BossFlag > 0 {
 		enemy.Combo, enemy.Counter = float64(t.Combo), float64(t.Counter)
 		enemy.Defy, enemy.ResiDefy = t.Defy, t.ResiDefy

@@ -270,7 +270,7 @@ func TestBlowsOfTheMarksmanAreWorthWhatTheReferenceSays(t *testing.T) {
 		for range tries {
 			total += float64(tp.strike(caster, target, info.Template, 1).Damage)
 		}
-		plain := 100000 * (1 + float64(caster.Level)*0.02)
+		const plain = 100000
 		if got := total / tries / plain; math.Abs(got/c.want-1) > 0.01 {
 			t.Errorf("%s: %.3f times a plain blow, want %.3f", c.name, got, c.want)
 		}

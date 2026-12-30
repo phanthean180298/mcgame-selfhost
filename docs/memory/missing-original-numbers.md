@@ -29,7 +29,7 @@ Chờ Phan quyết từng dòng.
 | Máu boss map (NPC 706 đến 829) | cấp 5 đến 45: đúng bảng 2010 (`mapBossLife`, 29/12/2026), quái đi kèm không quá máu boss; trên cấp 50: vẫn lập phương cấp, cao hơn bảng 2010 nhiều lần | trên cấp 50 chờ bảng máu của Phan (Phan muốn tăng hơn một chút); trên cấp 85 không có số gốc |
 | Máu tối thiểu của quái Mạnh từ cấp 80 | nửa đường máu boss của bảng 2010 (33,05 x cấp^1,5744), suy ra ngày 29/12/2026 | `strongFloorScale = 0` trong `wild_stats.go`: quái đi kèm boss chỉ còn 2.700 đến 23.000 máu |
 | Thang phòng ngự | 300 + 5 x cấp; với quái lấy số lớn hơn giữa nó và công của người đánh | công thức gốc chỉ được mô tả bằng lời |
-| Sát thương theo cấp | +2% mỗi cấp | là một phần của công thức trên |
+| Sát thương theo cấp | không có; +2% mỗi cấp đã bỏ ngày 30/12/2026 theo lời Phan | chỉ còn sát thương theo lệch cấp hai bên, chưa làm vì chưa có số |
 | Dao động sát thương | 90 đến 110% | như trên |
 | Đòn liên kích, đòn phản kích | 60% và 50% của đòn thường | bản gốc có hai đòn này nhưng không ghi độ mạnh |
 | Hệ khắc nhau | x1,25 và x0,75 cho mọi cặp; chiều khắc đúng bản gốc từ 29/12/2026 | chữ gốc ghi Quang với Ám "cực lớn", Ám với bốn hệ "nhỏ", không ghi mức. "Vô" thua mọi hệ (`GAMEPREDEF_S[248]`): **chưa làm**, vì nhân vật không có hệ nên sẽ yếu đi trước mọi quái có hệ |

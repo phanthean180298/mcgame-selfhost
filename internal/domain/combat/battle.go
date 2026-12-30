@@ -114,6 +114,7 @@ type Participant struct {
 	EnhPhyHurt   float64
 	EnhMagicHurt float64
 	DamageScale  float64
+	AttackScale  float64
 	IsAlive      bool
 	Position     int
 	EntityType   ParticipantType
