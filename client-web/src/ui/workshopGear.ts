@@ -1,7 +1,8 @@
 /** Changing gear: the list of the original at the left, the chosen work at the right. The chosen piece stays when the work changes. */
 import type { Owned } from "../game/items.ts";
-import { bagOf, DIAMOND, diamondFor, gearOf, HOLES, isGem, levelOf, readyOf, soulProblem, soulStoneFor, soulWords, type GuideName } from "../game/workshop.ts";
+import { bagOf, DIAMOND, diamondFor, gearOf, HOLES, isGem, levelOf, readyOf, soulProblem, soulStoneFor, soulWords, takingCost, type GuideName } from "../game/workshop.ts";
 import { cyan, label, sample, type Bench, type Page } from "./bench.ts";
+import { PURSES } from "../game/shop.ts";
 import { itemRow, number } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
 import { at, tick } from "./original.ts";
@@ -67,6 +68,13 @@ export function gearPage(bench: Bench, narrow: boolean, openWings: () => void): 
         bench.tell("Tháo gỡ bảo thạch thành công.");
       }))).catch((error: unknown) => bench.tell(wordsOf(error)));
     };
+    const inside = (all ?? []).filter((one) => one > 0);
+    /** Not in the original: Phan asked for it on 30 Dec 2026. */
+    const removeAll = (): void => bench.ask(`Tháo hết ${inside.length} bảo thạch với tổng phí ${number.format(takingCost(inside, craft))} ${PURSES[session.pay.gold]!}?`, () => bench.run(async () => {
+      holes = { key: `${piece!.id}`, all: await work.takeAllGems(piece!.id) };
+      marked = 0;
+      bench.tell(`Đã tháo ${inside.length} bảo thạch.`);
+    }));
     const places = Array.from({ length: HOLES }, (_, index) => {
       const [hole, inside, x, y] = [index + 1, all?.[index] ?? -1, GEMS_LEFT[index % 5]!, index < 5 ? 257 : 306];
       if (inside > 0) {
@@ -90,7 +98,8 @@ export function gearPage(bench: Bench, narrow: boolean, openWings: () => void): 
     return [
       guide("gem"), label("Nếu khảm nạm bảo thạch đã khóa thì trang bị khảm nạm xong cũng sẽ khóa!", 120, 236, 360, "red middle"),
       label("Trang bị", 266, 176, 54), gearPlace(piece, 277, 204), label("B\nT", 137, 257, 19), ...places,
-      bench.action("Khảm", missing ?? (chosen.length > 0 || "Hãy đặt bảo thạch vào lỗ trống."), 230, 351, 50, press), bench.action("Tháo", missing ?? ((marked > 0 && (all?.[marked - 1] ?? 0) > 0) || "Hãy bấm vào bảo thạch muốn tháo."), 310, 351, 50, () => remove(marked))];
+      bench.action("Khảm", missing ?? (chosen.length > 0 || "Hãy đặt bảo thạch vào lỗ trống."), 190, 351, 50, press), bench.action("Tháo", missing ?? ((marked > 0 && (all?.[marked - 1] ?? 0) > 0) || "Hãy bấm vào bảo thạch muốn tháo."), 260, 351, 50, () => remove(marked)),
+      bench.action("Tháo hết", missing ?? (inside.length > 0 || "Trang bị không có bảo thạch nào."), 330, 351, 70, removeAll)];
   }
   const levels = new Map<number, number>();
   function drawSoul(piece: Owned | undefined): readonly HTMLElement[] {

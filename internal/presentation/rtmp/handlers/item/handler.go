@@ -259,6 +259,7 @@ func (h *Handler) RegisterHandlers(dispatcher *rtmp.RPCDispatcher) {
 	dispatcher.Register("getJewelData", h.GetJewelData)
 	dispatcher.Register("jewelSet", h.JewelSet)
 	dispatcher.Register("jewelDel", h.JewelDel)
+	dispatcher.Register("jewelDelAll", h.JewelDelAll)
 	dispatcher.Register("equResolve", h.EquResolve)
 	dispatcher.Register("addWingHole", h.AddWingHole)
 	dispatcher.Register("addWingStar", h.AddWingStar)

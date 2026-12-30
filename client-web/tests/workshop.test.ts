@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { Dict } from "../src/game/battle.ts";
 import type { Owned } from "../src/game/items.ts";
-import { bestFill, canGrow, canMix, diamondFor, gearOf, mixRate, readyOf, soulProblem, soulStoneFor, starRate, Workshop, type Craft, type Recipe } from "../src/game/workshop.ts";
+import { bestFill, canGrow, canMix, diamondFor, gearOf, mixRate, readyOf, soulProblem, soulStoneFor, starRate, takingCost, Workshop, type Craft, type Recipe } from "../src/game/workshop.ts";
 
 const owned = (news: Partial<Owned>): Owned => ({ id: 1, equipment: false, template: 7, place: 2101, count: 1, color: 0, stars: 0, prefix: 0, bound: false, bonuses: [], ...news });
 const all = (...list: readonly Owned[]) => new Map(list.map((one) => [one.id, one]));
@@ -64,4 +64,14 @@ test("an answer without a result is a refusal", async () => {
   await expect(work.mix("material", false, 1, 5)).rejects.toThrow();
   expect(await work.mix("gem", false, 1, 5)).toEqual({ won: false, made: 0 });
   await expect(work.setGems(1, new Map([[1, 9]]), [0, ...Array.from({ length: 9 }, () => -1)])).rejects.toThrow();
+});
+test("all gems come out with one call, for a fifth of the price of each", async () => {
+  expect(takingCost([60, 60, 9], craft)).toBe(450);
+  const line = session({ jewelDelAll: { flag: true, num: 2 }, getJewelData: { t1: 0, t2: 0 } });
+  expect((await new Workshop(line).takeAllGems(10)).slice(0, 3)).toEqual([0, 0, -1]);
+  expect(line.calls).toEqual([["jewelDelAll", 10], ["getJewelData", 10]]);
+});
+test("when not all gems can come out the player is told why", async () => {
+  await expect(new Workshop(session({ jewelDelAll: { flag: false, refused: "gold" } })).takeAllGems(1)).rejects.toThrow("Không đủ tiền");
+  await expect(new Workshop(session({ jewelDelAll: { flag: false, refused: "bag" } })).takeAllGems(1)).rejects.toThrow("Túi không đủ chỗ");
 });

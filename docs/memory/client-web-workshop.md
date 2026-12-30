@@ -37,6 +37,7 @@ Thăng cấp cánh (Linh Vũ, đổi hình dạng): server cũng chưa có `newW
 
 - Đặt đồ bằng cách bấm ô rồi chọn trong danh sách, không kéo thả, để dùng được trên điện thoại.
 - `jewelSet` trả một số và `jewelDel` trả đúng/sai, nên client đọc lại `getJewelData` để biết kết quả.
+- Nút "Tháo hết" (Phan yêu cầu 30/12, bản gốc không có) gọi `jewelDelAll`, cần máy chủ có lệnh này. Cửa sổ ấn thạch không có nút này.
 - Server bỏ qua cùng một lệnh gửi lại trong khoảng 1,1 giây. `Workshop.ask` tự chờ 1,2 giây.
 - Nguyên liệu và Kim Cương dùng chung một mã cho mọi cấp; màu của món đồ là cấp (màu 0 là cấp 1). Túi đồ cũng hiện cấp từ nay.
 - Tỷ lệ hợp nguyên liệu lên cấp 6 trên bảng chưa cộng phần thưởng VIP; server tự cộng.

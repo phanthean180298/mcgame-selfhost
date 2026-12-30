@@ -15,6 +15,7 @@ Source: `Language.EQUIPTFUNCPANEL_S` (S37 to S101). The handlers share `handlers
 | `changeName` | bound, purple or better, one level 4 material or better | 10000 silver of the chosen kind |
 | `starOne`, `starAll` | star stones | the rate is that of the star aimed at (`EQUIPT_STAR_SUCCESS[star + 1]`); buff 3263 uses the luckier table of the client; a bound stone binds the gear |
 | `jewelSet`, `jewelDel` | | a bound gem binds the gear; removal costs 20% of the gem price in gold and needs a free bag place |
+| `jewelDelAll` (ours, Phan 30 Dec 2026) | | all gems at once for the sum of the same prices; gold and bag room are checked for all first, so it is all or none; answers `{flag, num, refused: "gold" or "bag"}` |
 | `equResolve` | green or better, in the bag | recipe materials, bound, one level below the ones that make it: green 1, blue 2, purple 3, best purple 4, orange 5, never 6 (Phan, 25 Dec 2026) |
 
 Which gear each tab takes (client `ItemSlotEquFunc`): player tabs kinds 1 to 4 and 12, magic weapon tabs kind 8, pet tabs kind 9. The server checks the same in `carriedGear`, `starGear` and `bagPetEquip`: no holes, gems or stars on costumes (11) and flyers (10), nothing from the bank. `equResolve` refuses gear without a recipe, because it would vanish for nothing.

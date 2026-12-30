@@ -111,6 +111,12 @@ export interface SoulChange { readonly kept: boolean; readonly kind: number; rea
 const PAUSE = 1200;
 export const REFUSED = "Máy chủ không nhận. Hãy kiểm tra lại đồ đã đặt, số lượng và tiền.";
 
+const NOT_ALL_GEMS: Readonly<Record<string, string>> = {
+  gold: "Không đủ tiền để tháo hết. Chưa tháo viên nào.", bag: "Túi không đủ chỗ cho tất cả bảo thạch. Chưa tháo viên nào.",
+};
+/** Taking a gem out costs a fifth of its price. */
+export const takingCost = (gems: readonly number[], craft: Craft): number => gems.reduce((sum, gem) => sum + Math.floor((craft.gems[gem]?.[1] ?? 0) / 5), 0);
+
 export class Workshop {
   private readonly last = new Map<string, number>();
   constructor(private readonly session: Asker, private readonly now: () => number = Date.now) {}
@@ -147,6 +153,12 @@ export class Workshop {
     const after = await this.holes(gear);
     if (after[hole - 1] !== 0) throw new Error("Tháo gỡ bảo thạch thất bại. Cần đủ vàng và một ô trống trong túi.");
     return after;
+  }
+  /** All gems at once, or none of them. The server tells what is missing. */
+  async takeAllGems(gear: number): Promise<readonly number[]> {
+    const answer = await this.ask("jewelDelAll", gear);
+    if (!answer.flag) throw new Error(NOT_ALL_GEMS[String(answer.refused)] ?? REFUSED);
+    return this.holes(gear);
   }
   /** One try, or tries until the wanted number of stars or the end of the stones. */
   async star(gear: number, stone: number, pieces: number, upTo?: number): Promise<{ readonly won: boolean; readonly stars: number }> {
