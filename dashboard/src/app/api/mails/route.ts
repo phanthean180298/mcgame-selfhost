@@ -1,36 +1,23 @@
 import type { NextRequest } from "next/server"
-import { NextResponse } from "next/server"
 
-import { API_MESSAGES } from "@/constants/api-messages"
-import { HTTP_STATUS } from "@/constants/http-status"
 import { ADMIN_SERVER_ENDPOINTS } from "@/lib/api/endpoints"
-import { jsonError } from "@/lib/api/response"
+import { dataUnavailable } from "@/lib/server/game-data-api"
 import { proxyPlayerAction } from "@/lib/server/player-action"
 import { withAdmin } from "@/lib/server/with-admin"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { PAGE_SIZE, parsePage } from "@/lib/watch"
 
 export const dynamic = "force-dynamic"
 
-const LIST_LIMIT = 50
-const COLUMNS =
-    "id, subject, money, gold, template_id, stack_count, recipient_ids, sent_count, created_by, created_at, finished_at"
-
-async function handleGet() {
-    const { data, error } = await createAdminClient()
-        .schema("player")
-        .from("mail_campaigns")
-        .select(COLUMNS)
-        .order("id", { ascending: false })
-        .limit(LIST_LIMIT)
-    if (error) {
-        console.error("system mail list failed", error.message)
-        return jsonError({
-            code: "mail_unavailable",
-            message: API_MESSAGES.admin.reportUnavailable,
-            status: HTTP_STATUS.SERVICE_UNAVAILABLE,
-        })
-    }
-    return NextResponse.json({ mails: data })
+/** The log of sent gifts, newest first, with how many mails were opened. */
+async function handleGet(request: NextRequest) {
+    const page = parsePage(request.nextUrl.searchParams.get("page"))
+    const { data, error } = await createAdminClient().rpc("list_gift_sends", {
+        p_limit: PAGE_SIZE,
+        p_offset: page * PAGE_SIZE,
+    })
+    if (error) return dataUnavailable("gift sends not listed", error.message)
+    return Response.json({ rows: data ?? [] })
 }
 
 async function handlePost(request: NextRequest) {

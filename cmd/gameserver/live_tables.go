@@ -37,7 +37,11 @@ func openRewardTables(ctx context.Context, repository *postgres.RewardTableRepos
 		if err != nil {
 			return err
 		}
-		return rewardbook.Apply(edited)
+		if err := rewardbook.Apply(edited); err != nil {
+			return err
+		}
+		logger.Info("reward tables read", zap.Int("edited", len(edited)))
+		return nil
 	}
 	if err := repository.Publish(ctx, rewardbook.Tables()); err != nil {
 		logger.Error("reward tables not shown on the dashboard", zap.Error(err))

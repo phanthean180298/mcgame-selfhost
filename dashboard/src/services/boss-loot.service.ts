@@ -66,6 +66,7 @@ export type BossLootDetailResult = {
     drops: BossLootDropRow[]
     changes: DataChange[]
     version: number
+    origin: number
     names: Record<string, string>
 }
 

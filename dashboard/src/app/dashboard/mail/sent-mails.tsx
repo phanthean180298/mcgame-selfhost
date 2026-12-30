@@ -1,3 +1,17 @@
+"use client"
+
+import { useState } from "react"
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query"
+
+import { RecallGift } from "@/app/dashboard/mail/recall-gift"
+import {
+    formatNumber,
+    formatTime,
+    Problem,
+} from "@/components/donate/form-parts"
+import { Pager } from "@/components/pager"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
     Table,
     TableBody,
@@ -6,70 +20,122 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
+import { DASHBOARD_API_ENDPOINTS } from "@/lib/api/endpoints"
+import { canRecall, type GiftSend, giftText, sendState } from "@/lib/gift-sends"
+import { PAGE_SIZE } from "@/lib/watch"
+import { fetchAPI } from "@/services/api"
 
-export type SentMail = {
-    id: number
-    subject: string
-    money: number
-    gold: number
-    template_id: number | null
-    stack_count: number | null
-    recipient_ids: number[] | null
-    sent_count: number
-    created_by: string
-    created_at: string
-    finished_at: string | null
-}
+const REFRESH_MS = 10_000
 
-function gift(mail: SentMail): string {
-    const parts = [
-        mail.money > 0 ? `${mail.money.toLocaleString("vi-VN")} money` : "",
-        mail.gold > 0 ? `${mail.gold.toLocaleString("vi-VN")} gold` : "",
-        mail.template_id ? `item ${mail.template_id} × ${mail.stack_count}` : "",
-    ].filter(Boolean)
-    return parts.join(", ") || "Text only"
-}
+export function SentMails() {
+    const queryClient = useQueryClient()
+    const [page, setPage] = useState(0)
+    const [open, setOpen] = useState("")
+    const list = useQuery({
+        queryKey: ["gift-sends", page],
+        queryFn: () =>
+            fetchAPI<{ rows: GiftSend[] }>(
+                `${DASHBOARD_API_ENDPOINTS.mails}?page=${page}`
+            ),
+        placeholderData: keepPreviousData,
+        refetchInterval: REFRESH_MS,
+    })
+    const rows = list.data?.rows ?? []
+    const chosen = rows.find(row => row.batch === open)
 
-export function SentMails({ mails }: { mails: SentMail[] }) {
-    if (mails.length === 0) {
-        return <p className="text-muted-foreground">No system mail yet.</p>
-    }
     return (
-        <Table>
-            <TableHeader>
-                <TableRow>
-                    <TableHead>Time</TableHead>
-                    <TableHead>Subject</TableHead>
-                    <TableHead>Gift</TableHead>
-                    <TableHead>To</TableHead>
-                    <TableHead className="text-right">Delivered</TableHead>
-                    <TableHead>State</TableHead>
-                    <TableHead>By</TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                {mails.map(mail => (
-                    <TableRow key={mail.id}>
-                        <TableCell>
-                            {new Date(mail.created_at).toLocaleString("vi-VN")}
-                        </TableCell>
-                        <TableCell>{mail.subject}</TableCell>
-                        <TableCell>{gift(mail)}</TableCell>
-                        <TableCell>
-                            {mail.recipient_ids
-                                ? `${mail.recipient_ids.length} listed`
-                                : "Everyone"}
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                            {mail.sent_count.toLocaleString("vi-VN")}
-                        </TableCell>
-                        <TableCell>
-                            {mail.finished_at ? "Done" : "Sending"}
-                        </TableCell>
-                        <TableCell>{mail.created_by}</TableCell>
-                    </TableRow>
-                ))}
-            </TableBody>
-        </Table>
+        <Card>
+            <CardHeader>
+                <CardTitle>Nhật ký gửi quà</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <Problem error={list.error} />
+                {list.isLoading ? <p role="status">Đang tải…</p> : null}
+                {list.isSuccess && rows.length === 0 ? (
+                    <p>Chưa gửi thư hay quà nào.</p>
+                ) : null}
+                {chosen ? (
+                    <RecallGift
+                        key={chosen.batch}
+                        send={chosen}
+                        onDone={() =>
+                            void queryClient.invalidateQueries({
+                                queryKey: ["gift-sends"],
+                            })
+                        }
+                        onClose={() => setOpen("")}
+                    />
+                ) : null}
+                {rows.length > 0 ? (
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Lúc</TableHead>
+                                <TableHead>Tiêu đề và quà</TableHead>
+                                <TableHead>Gửi cho</TableHead>
+                                <TableHead className="text-right">
+                                    Thư đã nhận
+                                </TableHead>
+                                <TableHead className="text-right">
+                                    Thư chưa nhận
+                                </TableHead>
+                                <TableHead>Tình trạng</TableHead>
+                                <TableHead>Người gửi</TableHead>
+                                <TableHead>
+                                    <span className="sr-only">Thu hồi</span>
+                                </TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {rows.map(row => (
+                                <TableRow key={row.batch}>
+                                    <TableCell>
+                                        {formatTime(row.created_at)}
+                                    </TableCell>
+                                    <TableCell className="whitespace-normal">
+                                        <span className="font-medium">
+                                            {row.subject}
+                                        </span>
+                                        <span className="block text-sm text-muted-foreground">
+                                            {giftText(row.gifts)}
+                                        </span>
+                                    </TableCell>
+                                    <TableCell>
+                                        {row.is_everyone
+                                            ? "Mọi nhân vật"
+                                            : `${formatNumber(row.recipients?.length ?? 0)} nhân vật`}
+                                    </TableCell>
+                                    <TableCell className="text-right tabular-nums">
+                                        {formatNumber(row.claimed)}
+                                    </TableCell>
+                                    <TableCell className="text-right tabular-nums">
+                                        {formatNumber(row.waiting)}
+                                    </TableCell>
+                                    <TableCell>{sendState(row)}</TableCell>
+                                    <TableCell>{row.created_by}</TableCell>
+                                    <TableCell>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="outline"
+                                            disabled={!canRecall(row)}
+                                            onClick={() => setOpen(row.batch)}
+                                        >
+                                            Thu hồi
+                                        </Button>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                ) : null}
+                <Pager
+                    page={page}
+                    size={PAGE_SIZE}
+                    total={rows[0]?.total ?? 0}
+                    onChange={setPage}
+                />
+            </CardContent>
+        </Card>
     )
 }

@@ -15,6 +15,7 @@ type Answer = {
     state: GatheringState
     changes: DataChange[]
     version: number
+    origin: number
 }
 
 const KEY = ["gathering"]
@@ -40,6 +41,7 @@ export default function GatheringPage() {
             <ChangeHistory
                 changes={data.changes}
                 version={data.version}
+                origin={data.origin}
                 describe={change =>
                     gatheringChanges(
                         change.before as GatheringState,

@@ -14,6 +14,7 @@ import {
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import {
+    ACTION_LABELS,
     MAX_REASON_LENGTH,
     MIN_REASON_LENGTH,
     normalizeReason,
@@ -64,16 +65,16 @@ export function ReasonDialog() {
                 <form className="space-y-4" onSubmit={handleSubmit}>
                     <DialogHeader>
                         <DialogTitle>
-                            Confirm: {action?.replaceAll("_", " ")}
+                            {action ? (ACTION_LABELS[action] ?? action) : ""}
                         </DialogTitle>
                         <DialogDescription>
-                            This changes live player data. The reason is logged
-                            with your account.
+                            Việc này đổi dữ liệu thật của người chơi. Lý do được
+                            ghi lại cùng tài khoản quản trị.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-2">
                         <Label htmlFor="admin-action-reason">
-                            Reason (at least {MIN_REASON_LENGTH} characters)
+                            Lý do (ít nhất {MIN_REASON_LENGTH} ký tự)
                         </Label>
                         <Textarea
                             id="admin-action-reason"
@@ -90,10 +91,10 @@ export function ReasonDialog() {
                             variant="outline"
                             onClick={() => close(null)}
                         >
-                            Cancel
+                            Hủy
                         </Button>
                         <Button type="submit" disabled={!reason}>
-                            Confirm
+                            Xác nhận
                         </Button>
                     </DialogFooter>
                 </form>

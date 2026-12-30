@@ -45,6 +45,7 @@ export function ItemEditor({
     usage,
     changes,
     version,
+    origin,
     onSaved,
 }: {
     itemId: number
@@ -53,6 +54,7 @@ export function ItemEditor({
     usage: ItemUsage
     changes: DataChange[]
     version: number
+    origin: number
     onSaved: () => void
 }) {
     const isItem = tableId === ITEM_TABLE
@@ -192,6 +194,7 @@ export function ItemEditor({
             <ChangeHistory
                 changes={changes}
                 version={version}
+                origin={origin}
                 describe={describe}
                 onDone={onSaved}
             />

@@ -1,0 +1,127 @@
+/** Reward tables of the game server, as it publishes them at start. No imports, so `node --test` can load this file. */
+
+export type RewardField = {
+    key: string
+    label: string
+    kind: "number" | "item" | "medal" | "title"
+    low: number
+    high: number
+    whole: boolean
+}
+
+export type RewardRow = Record<string, number>
+
+export type RewardDefinition = {
+    key: string
+    group: string
+    title: string
+    note: string
+    shown: boolean
+    labels: string[] | null
+    fields: RewardField[]
+}
+
+export type RewardTable = {
+    id: number
+    definition: RewardDefinition
+    defaults: RewardRow[]
+    state: RewardRow[] | null
+}
+
+const MAX_ROWS = 500
+
+export function hasFixedRows(definition: RewardDefinition): boolean {
+    return (definition.labels?.length ?? 0) > 0
+}
+
+export function cellProblem(
+    field: RewardField,
+    value: unknown
+): string | null {
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+        return `${field.label}: chưa có số.`
+    }
+    if (field.whole && !Number.isInteger(value)) {
+        return `${field.label}: phải là số nguyên.`
+    }
+    if (value < field.low || value > field.high) {
+        return `${field.label}: từ ${field.low} đến ${field.high.toLocaleString("vi-VN")}.`
+    }
+    return null
+}
+
+/** The first thing wrong with the rows, in words, or null. */
+export function rowsProblem(
+    definition: RewardDefinition,
+    rows: RewardRow[]
+): string | null {
+    if (rows.length > MAX_ROWS) return `Tối đa ${MAX_ROWS} dòng.`
+    if (
+        hasFixedRows(definition) &&
+        rows.length !== definition.labels?.length
+    ) {
+        return "Bảng này có số dòng cố định."
+    }
+    for (const [at, row] of rows.entries()) {
+        for (const field of definition.fields) {
+            const problem = cellProblem(field, row[field.key])
+            if (problem) {
+                return `${definition.labels?.[at] ?? `Dòng ${at + 1}`}, ${problem}`
+            }
+        }
+    }
+    return null
+}
+
+/** Rows as the server may read them: only the known columns, all numbers. */
+export function parseRows(value: unknown): RewardRow[] | null {
+    if (!Array.isArray(value) || value.length > MAX_ROWS) return null
+    const isRow = (row: unknown): row is RewardRow =>
+        typeof row === "object" &&
+        row !== null &&
+        Object.values(row).every(
+            cell => typeof cell === "number" && Number.isFinite(cell)
+        )
+    return value.every(isRow) ? value : null
+}
+
+export function newRow(definition: RewardDefinition): RewardRow {
+    return Object.fromEntries(
+        definition.fields.map(field => [
+            field.key,
+            field.kind === "number" ? field.low : 0,
+        ])
+    )
+}
+
+/** Table number used by the award search: things, medals and titles. */
+export const AWARD_TABLES = { item: 29, medal: 4, title: 33 } as const
+
+/** What a change did, one line for each cell or row that differs. */
+export function rowChanges(
+    definition: RewardDefinition,
+    before: RewardRow[],
+    after: RewardRow[],
+    textOf: (field: RewardField, value: number) => string
+): string[] {
+    const whole = (row: RewardRow) =>
+        definition.fields
+            .map(field => `${field.label} ${textOf(field, row[field.key])}`)
+            .join(", ")
+    const lines: string[] = []
+    for (let at = 0; at < Math.max(before.length, after.length); at++) {
+        const name = definition.labels?.[at] ?? `Dòng ${at + 1}`
+        const [old, now] = [before[at], after[at]]
+        if (!old) lines.push(`Thêm ${name}: ${whole(now)}`)
+        else if (!now) lines.push(`Bỏ ${name}: ${whole(old)}`)
+        else {
+            for (const field of definition.fields) {
+                if (old[field.key] === now[field.key]) continue
+                lines.push(
+                    `${name}, ${field.label}: ${textOf(field, old[field.key])} thành ${textOf(field, now[field.key])}`
+                )
+            }
+        }
+    }
+    return lines
+}

@@ -92,7 +92,7 @@ export function SlotEditor({
     const history = useQuery({
         queryKey: ["slot", good.id, good.version],
         queryFn: () =>
-            fetchAPI<{ changes: DataChange[]; version: number }>(
+            fetchAPI<{ changes: DataChange[]; version: number; origin: number }>(
                 DASHBOARD_API_ENDPOINTS.shopSlot(good.id)
             ),
     })
@@ -345,6 +345,7 @@ export function SlotEditor({
                 <ChangeHistory
                     changes={history.data.changes}
                     version={history.data.version}
+                    origin={history.data.origin}
                     describe={change =>
                         slotChanges(
                             change.before as SlotState,

@@ -13,6 +13,8 @@ export type DataSubject =
     | "loot"
     | "boss_loot"
     | "gathering"
+    | "reward"
+    | "plan"
 
 export function dataUnavailable(what: string, detail: string) {
     console.error(what, detail)
@@ -41,19 +43,34 @@ export function dataAnswer(
     return status === "saved" ? Response.json({ ok: true }) : dataRefused(status)
 }
 
+/** The first change of all: undoing it brings the original back. 0 when nothing was changed. */
+async function firstChange(
+    db: DbClient,
+    subject: DataSubject,
+    record: number
+): Promise<number> {
+    const { data, error } = await db.rpc("first_game_data_change", {
+        p_subject: subject,
+        p_record: record,
+    })
+    if (error) throw new Error(error.message)
+    return (data as DataChange[] | null)?.[0]?.id ?? 0
+}
+
 /** The last changes, newest first. The newest id is the version a save must name. */
 export async function readChanges(
     db: DbClient,
     subject: DataSubject,
     record: number
-): Promise<{ changes: DataChange[]; version: number }> {
+): Promise<{ changes: DataChange[]; version: number; origin: number }> {
     const { data, error } = await db.rpc("list_game_data_changes", {
         p_subject: subject,
         p_record: record,
     })
     if (error) throw new Error(error.message)
     const changes = (data ?? []) as DataChange[]
-    return { changes, version: changes[0]?.id ?? 0 }
+    const version = changes[0]?.id ?? 0
+    return { changes, version, origin: await firstChange(db, subject, record) }
 }
 
 export function parseId(value: unknown): number | null {

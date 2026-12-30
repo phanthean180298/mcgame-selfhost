@@ -24,6 +24,7 @@ import { fetchAPI } from "@/services/api"
 
 import { AwardSearch } from "./award-search"
 import { BagRows } from "./bag-rows"
+import { SourceSet } from "./source-set"
 
 type Bag = {
     item: { id: number; name: string; description: string | null }
@@ -32,6 +33,7 @@ type Bag = {
     names: Record<string, string>
     changes: DataChange[]
     version: number
+    origin: number
 }
 
 const TRIES = 10_000
@@ -136,6 +138,13 @@ export function BagEditor({ itemId }: { itemId: number }) {
                             hay không theo túi. Cột Khả năng tính đúng cách máy
                             chủ rút, nên không bằng trọng số chia cho tổng.
                         </p>
+                        <SourceSet
+                            bag={itemId}
+                            onFill={(filled, found) => {
+                                setAdded({ ...added, ...found })
+                                edit(filled)
+                            }}
+                        />
                         {rows.length > 0 ? (
                             <BagRows
                                 rows={rows}
@@ -198,6 +207,7 @@ export function BagEditor({ itemId }: { itemId: number }) {
             <ChangeHistory
                 changes={data.changes}
                 version={data.version}
+                origin={data.origin}
                 onDone={refresh}
                 describe={change => (
                     <>

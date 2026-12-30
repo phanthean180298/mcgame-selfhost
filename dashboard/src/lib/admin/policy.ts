@@ -63,6 +63,7 @@ const PLAYER_ACTION_RULES: Readonly<Record<string, ActionRule>> = {
     delete_pet: { role: "operator", needsReason: true },
     send_item: { role: "operator", needsReason: true },
     send_mail: { role: "operator", needsReason: true },
+    recall_mail: { role: "operator", needsReason: true },
     ban_account: { role: "operator", needsReason: true },
     unban_account: { role: "operator", needsReason: true },
     restore_item: { role: "operator", needsReason: true },
@@ -79,6 +80,26 @@ export function getPlayerActionRule(action: unknown): ActionRule | null {
     return Object.hasOwn(PLAYER_ACTION_RULES, action)
         ? PLAYER_ACTION_RULES[action]
         : null
+}
+
+/** Words for the actions that ask for a reason. */
+export const ACTION_LABELS: Readonly<Record<string, string>> = {
+    mute_chat: "Cấm chat",
+    unmute_chat: "Bỏ cấm chat",
+    set_currency: "Sửa tiền",
+    remove_item: "Xóa vật phẩm",
+    delete_pet: "Xóa pet",
+    send_item: "Gửi vật phẩm",
+    send_mail: "Gửi thư và quà",
+    recall_mail: "Thu hồi quà chưa nhận",
+    ban_account: "Khóa tài khoản",
+    unban_account: "Mở khóa tài khoản",
+    restore_item: "Trả lại vật phẩm",
+    restore_snapshot_item: "Lấy lại vật phẩm từ bản lưu",
+    restore_snapshot: "Khôi phục nhân vật từ bản lưu",
+    reward_ranking: "Trao thưởng bảng xếp hạng",
+    reverse_donate: "Đảo phiếu donate",
+    set_gm_level: "Đổi quyền GM",
 }
 
 export function normalizeReason(value: unknown): string | null {

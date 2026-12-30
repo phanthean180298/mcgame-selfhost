@@ -52,6 +52,7 @@ export type LootDetailResult = {
     drops: LootDropRow[]
     changes: DataChange[]
     version: number
+    origin: number
     names: Record<string, string>
 }
 

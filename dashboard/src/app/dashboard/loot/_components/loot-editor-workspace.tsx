@@ -885,6 +885,7 @@ export function LootEditorWorkspace({ cid }: { cid: number }) {
         <LootHistory
             changes={detail.changes}
             version={detail.version}
+            origin={detail.origin}
             names={detail.names}
             onDone={() => void load()}
         />

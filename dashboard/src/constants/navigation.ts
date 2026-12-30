@@ -37,14 +37,26 @@ export const NAV_GROUPS: readonly NavGroup[] = [
                 description: "Trả lời câu hỏi và báo cáo của người chơi",
                 href: "/dashboard/support",
             },
+        ],
+    },
+    {
+        title: "Quà",
+        items: [
             {
-                title: "Thư hệ thống",
-                description: "Gửi thư, tiền hoặc vật phẩm cho người chơi",
+                title: "Mọi nguồn quà",
+                description:
+                    "Quà của sự kiện, boss, ước nguyện, xủ quẻ và các bộ quà từ nguồn online",
+                href: "/dashboard/gifts",
+            },
+            {
+                title: "Gửi quà và thư",
+                description:
+                    "Gửi cho một, vài hoặc mọi nhân vật, xem nhật ký và thu hồi",
                 href: "/dashboard/mail",
             },
             {
-                title: "Gift code",
-                description: "Tạo và quản lý gift code",
+                title: "Mã quà",
+                description: "Tạo mã, đặt hạn, giới hạn lượt và xem ai đã dùng",
                 href: "/dashboard/gift-codes",
             },
         ],
@@ -59,8 +71,9 @@ export const NAV_GROUPS: readonly NavGroup[] = [
                 href: "/dashboard/alerts",
             },
             {
-                title: "Địa chỉ IP",
-                description: "Tài khoản theo IP, danh sách bỏ qua, khóa có hạn",
+                title: "IP và clone",
+                description:
+                    "Tài khoản chung IP, dồn đồ về một nơi, giao dịch và thư giữa các tài khoản",
                 href: "/dashboard/addresses",
             },
         ],

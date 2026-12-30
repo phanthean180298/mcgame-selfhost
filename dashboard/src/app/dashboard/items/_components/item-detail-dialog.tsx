@@ -41,6 +41,7 @@ type TemplateDetailResponse = {
     usage: ItemUsage
     changes: DataChange[]
     version: number
+    origin: number
     message?: string
 }
 
@@ -166,6 +167,7 @@ export function ItemDetailDialog({ open, onOpenChange, item, onSaved }: ItemDeta
                             usage={detail.usage}
                             changes={detail.changes}
                             version={detail.version}
+                            origin={detail.origin}
                             onSaved={() => {
                                 setRound(round + 1)
                                 onSaved()

@@ -14,6 +14,7 @@ export async function readLootChanges(
 ): Promise<{
     changes: DataChange[]
     version: number
+    origin: number
     names: Record<string, string>
 }> {
     const history = await readChanges(db, subject, record)

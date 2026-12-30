@@ -14,22 +14,28 @@ import { fetchAPI } from "@/services/api"
 export function ChangeHistory({
     changes,
     version,
+    origin = 0,
     describe,
     onDone,
 }: {
     changes: DataChange[]
     version: number
+    /** The first change of all. Left out where the page has its own way back to the original. */
+    origin?: number
     describe: (change: DataChange) => ReactNode
     onDone: () => void
 }) {
     const undo = useMutation({
-        mutationFn: (change: DataChange) =>
+        mutationFn: (change: number) =>
             fetchAPI(DASHBOARD_API_ENDPOINTS.gameDataUndo, {
                 method: "POST",
                 body: JSON.stringify({
-                    change: change.id,
+                    change,
                     version,
-                    reason: `Hoàn lại lần sửa ${change.id}`,
+                    reason:
+                        change === origin
+                            ? "Trả về bản gốc"
+                            : `Hoàn lại lần sửa ${change}`,
                 }),
             }),
         onSuccess: onDone,
@@ -37,13 +43,32 @@ export function ChangeHistory({
 
     function handleUndo(change: DataChange) {
         const question = `Đưa về đúng như trước lần sửa lúc ${formatTime(change.created_at)}? Các lần sửa sau đó cũng bị bỏ.`
-        if (window.confirm(question)) undo.mutate(change)
+        if (window.confirm(question)) undo.mutate(change.id)
+    }
+
+    function handleOrigin() {
+        const question =
+            "Trả mục này về đúng như trước lần sửa đầu tiên? Mọi lần sửa đều bị bỏ."
+        if (window.confirm(question)) undo.mutate(origin)
     }
 
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Lịch sử sửa</CardTitle>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <CardTitle>Lịch sử sửa</CardTitle>
+                    {origin > 0 ? (
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={undo.isPending}
+                            onClick={handleOrigin}
+                        >
+                            Trả về bản gốc
+                        </Button>
+                    ) : null}
+                </div>
             </CardHeader>
             <CardContent className="space-y-3">
                 <Problem error={undo.error} />

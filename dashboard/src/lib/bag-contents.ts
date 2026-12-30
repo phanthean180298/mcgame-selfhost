@@ -56,6 +56,11 @@ export const DATA_REFUSALS: Record<string, string> = {
     mixed_choice:
         "Túi tự chọn chỉ gồm dòng tự chọn, và chỉ có vật phẩm, trang bị, pet.",
     never_opens: "Mọi dòng đều có trọng số 0 nên túi không ra gì.",
+    wrong_rows: "Bảng này có số dòng cố định, không thêm hay bớt dòng được.",
+    first_row_needed:
+        "Dòng đầu tiên phải ở lại vì nó giữ chỗ cho mã này. Đổi món hoặc đặt tỉ lệ 0.",
+    sending: "Quà còn đang gửi. Đợi gửi xong rồi thu hồi của từng người.",
+    unknown: "Không tìm thấy lần gửi này.",
     stale: "Có người vừa sửa mục này. Tải lại rồi sửa tiếp.",
     unchanged: "Chưa có gì thay đổi.",
     unknown_record: "Không tìm thấy mục này.",

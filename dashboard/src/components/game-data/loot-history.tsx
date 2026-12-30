@@ -9,11 +9,13 @@ import { lootDiff, lootRowText, type LootStateRow } from "@/lib/loot-changes"
 export function LootHistory({
     changes,
     version,
+    origin,
     names,
     onDone,
 }: {
     changes: DataChange[]
     version: number
+    origin: number
     names: Record<string, string>
     onDone: () => void
 }) {
@@ -43,6 +45,7 @@ export function LootHistory({
         <ChangeHistory
             changes={changes}
             version={version}
+            origin={origin}
             describe={describe}
             onDone={onDone}
         />
