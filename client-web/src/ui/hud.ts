@@ -7,7 +7,7 @@ const NEWS_TIME = 12_000;
 /** The newest news stands on a banner, the older ones below it. */
 const NEWS_LINES = 4;
 
-export interface Place { map(name: string): void; tell(words: string): void; /** For everybody: an event starts, somebody finds a treasure. */ news(words: string): void; stop(words: string): void; /** The name of the map opens the map window. */ onMap: () => void }
+export interface Place { map(name: string): void; /** Another map is loading. */ wait(waits: boolean): void; tell(words: string): void; /** For everybody: an event starts, somebody finds a treasure. */ news(words: string): void; stop(words: string): void; /** The name of the map opens the map window. */ onMap: () => void }
 
 export function showPlace(ui: HTMLElement): Place {
   const map = make("button", "", "Đang tải bản đồ…");
@@ -40,7 +40,10 @@ export function showPlace(ui: HTMLElement): Place {
     while (news.children.length > NEWS_LINES) news.lastElementChild!.remove();
     window.setTimeout(() => line.remove(), NEWS_TIME);
   };
-  ui.replaceChildren(make("header", "hud", make("p", "place", map)), news, status);
-  const place: Place = { onMap: () => undefined, map: (name) => { map.textContent = name; waiting = []; status.replaceChildren(); endSplash(true); }, tell, news: announce, stop: (words) => { endSplash(false); tellSplash(words); status.replaceChildren(make("p", "", words)); waiting = []; } };
+  const loading = make("p", "map-wait", "Tải bản đồ…");
+  loading.role = "status";
+  loading.hidden = true;
+  ui.replaceChildren(loading, make("header", "hud", make("p", "place", map)), news, status);
+  const place: Place = { onMap: () => undefined, map: (name) => { map.textContent = name; waiting = []; status.replaceChildren(); endSplash(true); }, wait: (waits) => { loading.hidden = !waits; }, tell, news: announce, stop: (words) => { endSplash(false); tellSplash(words); status.replaceChildren(make("p", "", words)); waiting = []; } };
   return place;
 }

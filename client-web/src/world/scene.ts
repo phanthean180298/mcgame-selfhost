@@ -118,6 +118,9 @@ export class Scene implements MapEvents {
   private readonly camera = new Camera();
   session: Session | undefined;
   onMap: (name: string) => void = () => undefined;
+  /** Another map is loading, or it is there. */
+  onWait: (waits: boolean) => void = () => undefined;
+  private isWaiting = false;
   onLost: () => void = () => undefined;
   onSay: (words: string) => void = () => undefined;
   onError: (error: unknown) => void = () => undefined;
@@ -157,7 +160,16 @@ export class Scene implements MapEvents {
     Object.assign(fightLook, { effects: !isOn(settings.he), figures: !isOn(settings.hm) });
   }
 
-  enter(id: number, x: number, y: number): void { this.opened = undefined; this.camera.forget(); this.open(id, x, y).catch((error: unknown) => this.onError(error)); }
+  enter(id: number, x: number, y: number): void {
+    this.opened = undefined;
+    this.camera.forget();
+    const going = this.open(id, x, y);
+    const { visit } = this;
+    going.catch((error: unknown) => {
+      if (visit === this.visit) this.onWait(false);
+      this.onError(error);
+    });
+  }
   people(all: readonly Someone[]): void { for (const one of all) this.add(one); }
   npcs(all: readonly Someone[]): void { for (const one of all) this.add(one); }
   bosses(all: readonly Someone[]): void { for (const one of all) this.add(one); }
@@ -170,6 +182,8 @@ export class Scene implements MapEvents {
 
   mark(id: string, state: number): void { this.actors.get(id)?.sign(...(MARKS[state] ?? ["", ""] as const)); }
 
+  /** Known from the moment somebody comes into view, and later from the line a leader walks with. */
+  isGrouped(id: string): boolean { return this.aboutOf(id)?.grouped === true || this.lines.some((line) => line.includes(id)); }
   /** The figure someone has on this map. */
   aboutOf(id: string): Someone | undefined { return this.actors.get(id)?.about; }
   /** Where the head of somebody is on the screen. */
@@ -182,8 +196,6 @@ export class Scene implements MapEvents {
   }
   get mapId(): number { return this.map?.id ?? 0; }
   get mapName(): string { return this.map?.name ?? ""; }
-  /** Known from the moment somebody comes into view, and later from the line a leader walks with. */
-  isGrouped(id: string): boolean { return this.aboutOf(id)?.grouped === true || this.lines.some((line) => line.includes(id)); }
   /** Where the player stands, in the small numbers the original shows. */
   get spot(): Point | undefined { const at = this.me?.at; return at && [Math.trunc(at[0] / 10), Math.trunc(at[1] / 10)]; }
   /** What the map window shows. Nothing while a map loads. */
@@ -240,13 +252,15 @@ export class Scene implements MapEvents {
     [this.gateAhead, this.someoneAhead] = [undefined, undefined];
     this.arena = new Arena(opening, this.app.ticker, stateIcon, kinds);
     this.app.stage.addChild(this.arena);
-    this.crowd.visible = this.high.visible = false;
+    this.crowd.visible = false;
+    this.showWorld();
     return this.arena;
   }
   closeArena(goOn: boolean): void {
     this.arena?.close();
     this.arena = undefined;
-    this.crowd.visible = this.high.visible = true;
+    this.crowd.visible = true;
+    this.showWorld();
     if (this.me) this.lookedAt = this.me.at;
     if (goOn) this.goOn();
     else this.goal = undefined;
@@ -376,6 +390,16 @@ export class Scene implements MapEvents {
     if (one.id === this.session?.me) this.onFlight(actor.aloft);
   }
 
+  /** The map that was left never shows again while the next one loads: the player already stands in the places of the next one. */
+  private wait(waits: boolean): void {
+    this.isWaiting = waits;
+    this.showWorld();
+    this.onWait(waits);
+  }
+  private showWorld(): void {
+    this.world.visible = !this.isWaiting;
+    this.high.visible = !this.isWaiting && !this.arena;
+  }
   private async open(id: number, x: number, y: number): Promise<void> {
     this.visit += 1;
     const { visit } = this;
@@ -387,6 +411,7 @@ export class Scene implements MapEvents {
     this.isLanding = false;
     if (this.flying && !this.skies.open.has(id)) this.soar(this.session!.me, false, true);
     this.ground = undefined;
+    this.wait(this.map?.id !== id);
     const answer = await fetch(`/art/maps/${id}.json`);
     if (!answer.ok) throw new Error(`Bản đồ số ${id} chưa được đóng gói.`);
     const map = (await answer.json()) as MapFile;
@@ -407,6 +432,7 @@ export class Scene implements MapEvents {
     if (!this.arena) changeMap(new Set([...this.actors.values()].flatMap(({ worn }) => worn)));
     map.things.forEach((thing) => void (thing.cut ? this.addCut(thing, thing.cut, visit, picture, map.width) : this.addThing(thing, visit)));
     this.showOpened();
+    this.wait(false);
     this.onMap(map.name);
     this.goOn();
   }

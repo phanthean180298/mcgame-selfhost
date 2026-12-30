@@ -190,6 +190,7 @@ Phan nhắn 16:51: chỉ thay khung, bố cục bên trong giữ nguyên bản g
 - Phan: hộp xác nhận và nhập số lượng phải nhỏ như bản gốc, Enter là đồng ý. `askBox`, `askChoice`, `askWord` (`ui/ask.ts`), `askWords` (`ui/askWords.ts`) và hộp tử vong đều đứng bằng `standQuestion` (`ui/question.ts`, `question.css`): rộng 190 đến 300, chữ 12, nút cao 22 (theo `Alert` và `InputPanel.as` 190x126), phóng theo màn hình như các bảng khác. Nút đồng ý đứng bên trái như bản gốc.
 - Enter bấm nút đồng ý dù con trỏ đang ở đâu, trừ khi đang gõ ở ô khác (chat) hoặc đã Tab sang nút khác. Giữ phím không tính, để một lần giữ không đồng ý hai hộp liền nhau.
 - Ô gõ chữ không có viền vàng khi đang chọn (30/12, Phan báo ở ô mã bảo vệ): trình duyệt coi ô gõ chữ là `:focus-visible` cả khi bấm chuột, nên `ui/style.css` bỏ viền chung cho mọi ô gõ, trừ màn đăng nhập. Nút được chọn sẵn trong hộp hỏi cũng không viền; bấm Tab thì viền hiện lại. Kiểm tra: `tests/focusRing.test.ts`. Nền cửa sổ trong mờ 85% là đúng hình gốc.
+- Chuyển bản đồ (30/12, Phan): bản đồ cũ ẩn ngay từ lúc bắt đầu chuyển (`wait` trong `world/scene.ts`), vì nhân vật đã đứng ở tọa độ mới. Tải quá 0,3 giây thì hiện chữ "Tải bản đồ…". Đổi chỗ trong cùng bản đồ thì không ẩn. Kiểm tra: `tests/mapChange.test.ts`.
 
 ## Trang bị và kỹ năng của pet (25/12)
 
