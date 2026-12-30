@@ -75,6 +75,17 @@ func (s *StartedActivityService) BuildStartedActListIfLevelGateCrossed(ctx conte
 	return buildStartedActEntries(s.inHours(configs)), true, nil
 }
 
+func (s *StartedActivityService) IsEnabled(ctx context.Context, id int) (bool, error) {
+	if s == nil || s.repo == nil {
+		return true, nil
+	}
+	config, err := s.repo.Get(ctx, id)
+	if err != nil {
+		return false, err
+	}
+	return config != nil && config.Enable, nil
+}
+
 func buildStartedActEntries(configs []*domainactivity.ActivityConfig) []interface{} {
 	result := make([]interface{}, 0, len(configs))
 	for _, config := range configs {

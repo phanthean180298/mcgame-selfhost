@@ -47,6 +47,10 @@ func (h *Handler) GetJXHDList(ctx *rtmp.RPCContext, args []interface{}) (interfa
 		"mczd":               map[string]interface{}{"startTime": now - 86400000, "endTime": now + 86400000},
 	}
 
+	if open, err := h.isSendCombineOpen(ctx.Context); err != nil || !open {
+		delete(activities, "ComboShop")
+	}
+
 	h.logger.Info("GetJXHDList: returning activity list",
 		zap.Uint32("conn_id", ctx.ConnID),
 		zap.String("character_id", charIDStr),
@@ -112,6 +116,13 @@ func (h *Handler) GetSendCombineAct(ctx *rtmp.RPCContext, args []interface{}) (i
 		}
 	}
 	activities := buildSendCombineActivitiesWithBuyCounts(bought)
+	open, err := h.isSendCombineOpen(ctx.Context)
+	if err != nil {
+		return nil, err
+	}
+	if !open {
+		activities = map[string]interface{}{}
+	}
 
 	h.logger.Info("GetSendCombineAct: returning send combine activities",
 		zap.Uint32("conn_id", ctx.ConnID),

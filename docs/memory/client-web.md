@@ -424,6 +424,7 @@ Cửa sổ nào xong thì thêm một dòng vào `src/ui/eventWindows.ts`. Cột
 - Hình và số liệu: `pnpm pictures stars` ghi `art/stars/`, `art/data/stars.json`, `art/data/fairies.json`.
 
 ### Sao Lấp Lánh
+- Tạm tắt từ 30/12/2026 theo ý Phan: hoạt động 12 có `enable` = false. Mở lại ở trang hoạt động của trang quản trị. Khi tắt, máy chủ không đưa danh sách gói và không bán (`send_combine_open.go`).
 - `src/game/bundles.ts`, `src/ui/bundlePanel.ts`: vị trí theo `SendCombineActPanel` và `SendCombineItem`. Số lần mua máy chủ chỉ giữ trong bộ nhớ, khởi động lại là về 0. `BuySendCombine` đưa vật phẩm trước khi trừ tiền, túi đầy giữa chừng thì vật phẩm đã đưa không bị trừ tiền (cần sửa).
 
 ### Hồn pet (58, `PRSPanel`): đã đo, chưa viết

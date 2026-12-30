@@ -111,7 +111,7 @@ INSERT INTO data.data_tbl_activity (id, name, style_name, panel_key, feature_key
 	(72, 'tanxianzhexunzhang', 'tanxianzhexunzhang', NULL, NULL, 72, true, 2, 50, 'Thám hiểm'),
 	(80, 'texunkecheng', 'texunkecheng', NULL, NULL, 80, true, 2, 50, 'Khoá học huấn luyện'),
 	(9, 'BtnNewServerAct', 'BtnNewServerAct', NULL, NULL, 9, false, 0, 1, NULL),
-	(12, 'Send Combine', 'BtnSendAct', 'SEND_COMBINE_PANEL', 'send_combine', 12, true, 0, 1, 'Sao Lấp Lánh');
+	(12, 'Send Combine', 'BtnSendAct', 'SEND_COMBINE_PANEL', 'send_combine', 12, false, 0, 1, 'Sao Lấp Lánh');
 
 
 ALTER TABLE data.data_tbl_activity ENABLE TRIGGER ALL;

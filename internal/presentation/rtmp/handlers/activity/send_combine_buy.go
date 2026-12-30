@@ -55,6 +55,14 @@ func (h *Handler) BuySendCombine(ctx *rtmp.RPCContext, args []interface{}) (inte
 		return nil, err
 	}
 	currentBuyNum := bought[activityID]
+	open, err := h.isSendCombineOpen(ctx.Context)
+	if err != nil {
+		return nil, err
+	}
+	if !open {
+		h.sendSendCombineNotice(ctx, "onRedMsg", sendCombineMsgClosed)
+		return currentBuyNum, nil
+	}
 	if currentBuyNum >= activity.Limit {
 		h.sendSendCombineNotice(ctx, "onRedMsg", sendCombineMsgLimitReached)
 		return currentBuyNum, nil
