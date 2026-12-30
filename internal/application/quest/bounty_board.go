@@ -1,5 +1,5 @@
 // The bounty board (CallBoardPanel). Ten bounties hang there each day; a banner replaces them, four
-// times a day. A taken bounty leaves its place empty until the next day or the next banner, so the
+// times a day, so at most 50 can be taken in a day, and the owner made 50 the fixed limit. A taken bounty leaves its place empty until the next day or the next banner, so the
 // places never shift. The color of a bounty multiplies its experience and money.
 // The original does not tell the color of the daily bounties nor the odds of the plain banner:
 // the daily ones are white, and mixedColors is provisional (docs/memory/missing-original-numbers.md).
@@ -26,6 +26,8 @@ import (
 
 const (
 	boardPlaces  = 10
+	takenPerDay  = 50
+	takenKind    = "xuanshang_taken"
 	mixedBanner  = 0
 	maxOwnQuests = 25
 	bountyToken  = 1407
@@ -36,6 +38,7 @@ var (
 	ErrBountyLimit  = errors.New("số lần làm mới hôm nay đã hết")
 	ErrBountyBanner = errors.New("không có lệnh kỳ tương ứng")
 	ErrBountyGone   = errors.New("nhiệm vụ này không còn trên bảng")
+	ErrBountyDay    = errors.New("hôm nay đã nhận đủ 50 nhiệm vụ treo thưởng")
 	ErrBountyFull   = errors.New("nhiệm vụ nhận đã đạt đến giới hạn")
 
 	bannerItems = [...]int{731, 1330, 1331, 1332, 1333, 1335}
@@ -106,10 +109,17 @@ func (s *Service) RefreshBounties(ctx context.Context, charID int64, banner int)
 }
 
 func (s *Service) TakeBounty(ctx context.Context, charID int64, place int) (*quest.QuestProgress, error) {
-	if s.bountyBoards == nil {
+	if s.bountyBoards == nil || s.dailyCounts == nil {
 		return nil, pkgerrors.ErrSystemError
 	}
 	defer s.lockBounties(charID)()
+	counts, err := s.dailyCounts.List(ctx, charID, time.Now())
+	if err != nil {
+		return nil, err
+	}
+	if counts[takenKind] >= takenPerDay {
+		return nil, ErrBountyDay
+	}
 	board, err := s.todaysBoard(ctx, charID)
 	if err != nil {
 		return nil, err
@@ -142,6 +152,7 @@ func (s *Service) TakeBounty(ctx context.Context, charID int64, place int) (*que
 		}
 		return nil, err
 	}
+	s.countDaily(ctx, charID, takenKind)
 	return qp, nil
 }
 

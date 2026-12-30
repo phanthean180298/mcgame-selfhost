@@ -19,12 +19,16 @@ type queueState struct {
 	Run    *running    `json:"run,omitempty"`
 	Queue  []int       `json:"queue,omitempty"`
 	Finish map[int]int `json:"finish,omitempty"`
+	Runs   map[int]int `json:"runs,omitempty"`
 }
 
 func (q queueState) at(now time.Time) queueState {
 	next := queueState{Day: now.Format(time.DateOnly), Run: q.Run, Queue: slices.Clone(q.Queue), Finish: maps.Clone(q.Finish)}
 	if q.Day == next.Day {
-		next.Used = q.Used
+		next.Used, next.Runs = q.Used, maps.Clone(q.Runs)
+	}
+	if next.Runs == nil {
+		next.Runs = map[int]int{}
 	}
 	if next.Finish == nil {
 		next.Finish = map[int]int{}
@@ -80,5 +84,9 @@ func (q queueState) payload(level int, now time.Time) map[string]interface{} {
 		finish[strconv.Itoa(id)] = battles
 	}
 	data["queue"], data["finish"] = queue, finish
-	return map[string]interface{}{"todayNum": freeSweeps(level), "useNum": min(q.Used, freeSweeps(level)), "ct": float64(now.UnixMilli()), "data": data}
+	runs := make(map[string]interface{}, len(q.Runs))
+	for group, count := range q.Runs {
+		runs[strconv.Itoa(group)] = count
+	}
+	return map[string]interface{}{"runs": runs, "runsMax": sweepsPerDay, "todayNum": freeSweeps(level), "useNum": min(q.Used, freeSweeps(level)), "ct": float64(now.UnixMilli()), "data": data}
 }

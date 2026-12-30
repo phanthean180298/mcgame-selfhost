@@ -1,6 +1,9 @@
 // The dungeons that can be swept, with the costs, times and reward shares of the client's own tables
 // (GamePredef.TASK, EXP_SWEEP and MONEY_SWEEP). A dungeon need not have been
 // played before: the owner dropped the original's rule that its last quest is done once first.
+// As in the original, every sweep takes the thing that opens the dungeon; "Sứ Giả Mở Phụ Bản" gives it
+// for a daily quest, three at once. The owner allows three sweeps of one dungeon a day, all its
+// difficulties together ("group" is the number of the easy one).
 // Dungeon 16 has no reward table in the client, so it stays closed.
 package autotask
 
@@ -18,9 +21,12 @@ const (
 	sweepBookItem  = 3630
 	firstFreeLevel = 100
 	moreFreeLevel  = 120
+	sweepsPerDay   = 3
 )
 
 type dungeon struct {
+	group     int
+	entry     int
 	battles   int
 	silver    int64
 	gold      int64
@@ -29,21 +35,21 @@ type dungeon struct {
 }
 
 var dungeons = map[int]dungeon{
-	1:  {battles: 6, silver: 200000, gold: 9, expShare: 1.5},
-	2:  {battles: 6, silver: 200000, gold: 9, expShare: 2.8},
-	3:  {battles: 6, silver: 200000, gold: 9, expShare: 2.4},
-	4:  {battles: 7, silver: 150000, gold: 10, expShare: 1.8},
-	5:  {battles: 7, silver: 200000, gold: 10, expShare: 2.28},
-	6:  {battles: 8, silver: 250000, gold: 12, expShare: 2.5},
-	7:  {battles: 7, silver: 150000, gold: 10, expShare: 2.1},
-	8:  {battles: 7, silver: 200000, gold: 10, expShare: 2.6},
-	9:  {battles: 8, silver: 250000, gold: 12, expShare: 2.88},
-	10: {battles: 7, silver: 150000, gold: 10, expShare: 2.14, paysMoney: true},
-	11: {battles: 7, silver: 200000, gold: 10, expShare: 2.85, paysMoney: true},
-	12: {battles: 8, silver: 200000, gold: 12, expShare: 3.12, paysMoney: true},
-	13: {battles: 7, silver: 100000, gold: 10, expShare: 2.14, paysMoney: true},
-	14: {battles: 7, silver: 150000, gold: 10, expShare: 2.85, paysMoney: true},
-	15: {battles: 8, silver: 200000, gold: 12, expShare: 3.12, paysMoney: true},
+	1:  {group: 1, entry: 3018, battles: 6, silver: 200000, gold: 9, expShare: 1.5},
+	2:  {group: 2, entry: 293, battles: 6, silver: 200000, gold: 9, expShare: 2.8},
+	3:  {group: 3, entry: 1973, battles: 6, silver: 200000, gold: 9, expShare: 2.4},
+	4:  {group: 4, entry: 2845, battles: 7, silver: 150000, gold: 10, expShare: 1.8},
+	5:  {group: 4, entry: 2845, battles: 7, silver: 200000, gold: 10, expShare: 2.28},
+	6:  {group: 4, entry: 2845, battles: 8, silver: 250000, gold: 12, expShare: 2.5},
+	7:  {group: 7, entry: 2016, battles: 7, silver: 150000, gold: 10, expShare: 2.1},
+	8:  {group: 7, entry: 2016, battles: 7, silver: 200000, gold: 10, expShare: 2.6},
+	9:  {group: 7, entry: 2016, battles: 8, silver: 250000, gold: 12, expShare: 2.88},
+	10: {group: 10, entry: 3444, battles: 7, silver: 150000, gold: 10, expShare: 2.14, paysMoney: true},
+	11: {group: 10, entry: 3444, battles: 7, silver: 200000, gold: 10, expShare: 2.85, paysMoney: true},
+	12: {group: 10, entry: 3444, battles: 8, silver: 200000, gold: 12, expShare: 3.12, paysMoney: true},
+	13: {group: 13, entry: 5973, battles: 7, silver: 100000, gold: 10, expShare: 2.14, paysMoney: true},
+	14: {group: 13, entry: 5973, battles: 7, silver: 150000, gold: 10, expShare: 2.85, paysMoney: true},
+	15: {group: 13, entry: 5973, battles: 8, silver: 200000, gold: 12, expShare: 3.12, paysMoney: true},
 }
 
 func (d dungeon) length() time.Duration {

@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	appitem "mcgame-server/internal/application/item"
 	"mcgame-server/internal/domain/character"
 	"mcgame-server/internal/domain/item"
 	"mcgame-server/internal/gamedata/predef"
@@ -18,7 +19,7 @@ type memory struct {
 	version int
 	raw     []byte
 	char    *character.Character
-	books   int
+	things  map[int]int
 }
 
 func (m *memory) Get(context.Context, int64, string) (int, []byte, error) {
@@ -35,16 +36,23 @@ func (m *memory) Save(_ context.Context, _ int64, _ string, version int, raw []b
 
 func (m *memory) FindByID(context.Context, int64) (*character.Character, error) { return m.char, nil }
 func (m *memory) Update(context.Context, *character.Character) error            { return nil }
-func (m *memory) ConsumeItemByTemplateID(context.Context, int64, int) (*item.Item, error) {
-	if m.books == 0 {
+func (m *memory) CountCarriedItemsByTemplateID(_ context.Context, _ int64, templateID int) (int, error) {
+	return m.things[templateID], nil
+}
+
+func (m *memory) ConsumeCarriedItemsByTemplateID(_ context.Context, _ int64, templateID int, count int) ([]appitem.InventoryChange, error) {
+	if m.things[templateID] < count {
 		return nil, errors.New("none")
 	}
-	m.books--
-	return &item.Item{}, nil
+	m.things[templateID] -= count
+	return []appitem.InventoryChange{{Item: &item.Item{TemplateID: templateID, StackCount: m.things[templateID]}, Deleted: m.things[templateID] == 0}}, nil
 }
 
 func setup(level, books int) (*Service, *memory, *time.Time) {
-	m := &memory{char: &character.Character{ID: 1, Level: level, Money: 1_000_000, Gold: 100}, books: books}
+	m := &memory{char: &character.Character{ID: 1, Level: level, Money: 1_000_000, Gold: 100}, things: map[int]int{sweepBookItem: books}}
+	for _, d := range dungeons {
+		m.things[d.entry] = 3
+	}
 	now := time.Date(2026, 12, 23, 9, 0, 0, 0, time.Local)
 	s := NewService(m, m, m, zap.NewNop())
 	s.now = func() time.Time { return now }
@@ -131,5 +139,50 @@ func TestSweepOpensADungeonNeverPlayed(t *testing.T) {
 	}
 	if _, err := s.Start(context.Background(), 1, 16); !errors.Is(err, ErrClosed) || m.char.Money != 850_000 {
 		t.Fatalf("closed dungeon = %v", err)
+	}
+}
+
+func TestSweepTakesTheEntryThingAndStopsAfterThreeADay(t *testing.T) {
+	s, m, now := setup(120, 9)
+	m.char.Money = 10_000_000
+	ctx := context.Background()
+	entry := dungeons[4].entry
+	for run, id := range []int{4, 5, 6} {
+		got, err := s.Start(ctx, 1, id)
+		if err != nil {
+			t.Fatalf("run %d: %v", run+1, err)
+		}
+		if got.Used[0].TemplateID != entry || m.things[entry] != 2-run {
+			t.Fatalf("run %d took %+v, left %d", run+1, got.Used[0], m.things[entry])
+		}
+		if _, err := s.FinishByGold(ctx, 1, id); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.Claim(ctx, 1, id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	m.things[entry] = 3
+	silver := m.char.Money
+	if _, err := s.Start(ctx, 1, 4); !errors.Is(err, ErrDaily) {
+		t.Fatalf("fourth run = %v, want ErrDaily", err)
+	}
+	if m.things[entry] != 3 || m.char.Money != silver {
+		t.Fatal("a refused run was charged")
+	}
+	if _, err := s.Start(ctx, 1, 1); err != nil {
+		t.Fatalf("another dungeon: %v", err)
+	}
+	*now = now.Add(24 * time.Hour)
+	if _, err := s.Start(ctx, 1, 4); err != nil {
+		t.Fatalf("the next day: %v", err)
+	}
+}
+
+func TestSweepNeedsTheEntryThing(t *testing.T) {
+	s, m, _ := setup(120, 1)
+	m.things[dungeons[2].entry] = 0
+	if _, err := s.Start(context.Background(), 1, 2); !errors.Is(err, ErrNoEntry) || m.char.Money != 1_000_000 || m.version != 0 {
+		t.Fatalf("start = %v, silver %d, saved %d times", err, m.char.Money, m.version)
 	}
 }

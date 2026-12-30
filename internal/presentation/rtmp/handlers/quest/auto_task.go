@@ -82,7 +82,9 @@ func (h *Handler) autoTaskStep(step autoTaskStep) func(*rtmp.RPCContext, []inter
 		_ = ctx.Connection.SendCallback("onUPP", map[string]interface{}{
 			"money": result.Char.Money, "moneyBind": result.Char.MoneyBind, "gold": result.Char.Gold,
 		})
-		sendUsedItem(ctx, result.Book)
+		for _, used := range result.Used {
+			sendUsedItem(ctx, used)
+		}
 		h.sendGainedExp(ctx, result.Char, result.Exp, result.OldLevel, result.LevelUp)
 		_ = ctx.Connection.SendCallback("onAutoTaskLogin", result.Panel)
 		return nil, nil

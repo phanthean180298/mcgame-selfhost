@@ -7,9 +7,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"time"
 
+	appitem "mcgame-server/internal/application/item"
 	"mcgame-server/internal/domain/activity"
 	"mcgame-server/internal/domain/character"
 	"mcgame-server/internal/domain/item"
@@ -22,6 +24,8 @@ const activityKey = "auto_task"
 var (
 	ErrClosed  = errors.New("phụ bản này chưa thể tự động hoàn thành")
 	ErrBusy    = errors.New("phụ bản này đang tự động hoàn thành hoặc chưa nhận thưởng")
+	ErrDaily   = errors.New("hôm nay phụ bản này đã đi đủ 3 lần")
+	ErrNoEntry = errors.New("thiếu vật phẩm vào phụ bản, hãy nhận ở Sứ Giả Mở Phụ Bản tại Tiên Lạp Thành")
 	ErrNoTurns = errors.New("đã hết lượt miễn phí và không có Sách Tự Động Hoàn Thành Phụ Bản")
 	ErrMoney   = errors.New("không đủ bạc hoặc vàng")
 	ErrNothing = errors.New("không có phần thưởng để nhận")
@@ -33,29 +37,30 @@ type Characters interface {
 	Update(ctx context.Context, char *character.Character) error
 }
 
-type Books interface {
-	ConsumeItemByTemplateID(ctx context.Context, charID int64, templateID int) (*item.Item, error)
+type Things interface {
+	CountCarriedItemsByTemplateID(ctx context.Context, charID int64, templateID int) (int, error)
+	ConsumeCarriedItemsByTemplateID(ctx context.Context, charID int64, templateID int, count int) ([]appitem.InventoryChange, error)
 }
 
 type Service struct {
 	states activity.States
 	chars  Characters
-	books  Books
+	things Things
 	logger *zap.Logger
 	now    func() time.Time
 }
 
 type Result struct {
 	Char     *character.Character
-	Book     *item.Item
+	Used     []*item.Item
 	Exp      int64
 	OldLevel int
 	LevelUp  bool
 	Panel    map[string]interface{}
 }
 
-func NewService(states activity.States, chars Characters, books Books, logger *zap.Logger) *Service {
-	return &Service{states: states, chars: chars, books: books, logger: logger, now: time.Now}
+func NewService(states activity.States, chars Characters, things Things, logger *zap.Logger) *Service {
+	return &Service{states: states, chars: chars, things: things, logger: logger, now: time.Now}
 }
 
 type session struct {
@@ -124,14 +129,27 @@ func (s *Service) Start(ctx context.Context, charID int64, id int) (*Result, err
 	if open.state.holds(id) {
 		return nil, ErrBusy
 	}
+	if open.state.Runs[d.group] >= sweepsPerDay {
+		return nil, ErrDaily
+	}
 	if open.char.Money < d.silver {
 		return nil, ErrMoney
 	}
+	if err := s.carries(ctx, charID, d.entry, ErrNoEntry); err != nil {
+		return nil, err
+	}
 	before := open.state
-	needsBook := open.state.Used >= freeSweeps(open.char.Level)
-	if !needsBook {
+	before.Runs = maps.Clone(open.state.Runs)
+	taken := []int{d.entry}
+	if open.state.Used >= freeSweeps(open.char.Level) {
+		if err := s.carries(ctx, charID, sweepBookItem, ErrNoTurns); err != nil {
+			return nil, err
+		}
+		taken = append(taken, sweepBookItem)
+	} else {
 		open.state.Used++
 	}
+	open.state.Runs[d.group]++
 	open.state.Queue = append(slices.Clone(open.state.Queue), id)
 	if open.state.Run == nil {
 		open.state.startNext(open.now.UnixMilli())
@@ -139,24 +157,50 @@ func (s *Service) Start(ctx context.Context, charID int64, id int) (*Result, err
 	if err := s.save(ctx, open); err != nil {
 		return nil, err
 	}
-	var book *item.Item
-	if needsBook {
-		book, err = s.books.ConsumeItemByTemplateID(ctx, charID, sweepBookItem)
-		if err != nil || book == nil {
-			open.state = before
-			if undo := s.save(ctx, open); undo != nil {
-				s.logger.Error("Failed to undo an auto task start", zap.Int64("character_id", charID), zap.Int("dungeon", id), zap.Error(undo))
-			}
-			return nil, ErrNoTurns
+	used, err := s.take(ctx, charID, taken)
+	if err != nil {
+		s.logger.Error("Auto task start not paid", zap.Int64("character_id", charID), zap.Int("dungeon", id), zap.Error(err))
+		open.state = before
+		if undo := s.save(ctx, open); undo != nil {
+			s.logger.Error("Failed to undo an auto task start", zap.Int64("character_id", charID), zap.Int("dungeon", id), zap.Error(undo))
 		}
+		return nil, ErrRetry
 	}
 	open.char.Money -= d.silver
 	if err := s.chars.Update(ctx, open.char); err != nil {
 		return nil, fmt.Errorf("charge auto task: %w", err)
 	}
 	result := s.result(open)
-	result.Book = book
+	result.Used = used
 	return result, nil
+}
+
+func (s *Service) carries(ctx context.Context, charID int64, templateID int, missing error) error {
+	count, err := s.things.CountCarriedItemsByTemplateID(ctx, charID, templateID)
+	if err != nil {
+		return fmt.Errorf("count item %d: %w", templateID, err)
+	}
+	if count < 1 {
+		return missing
+	}
+	return nil
+}
+
+func (s *Service) take(ctx context.Context, charID int64, templateIDs []int) ([]*item.Item, error) {
+	used := make([]*item.Item, 0, len(templateIDs))
+	for _, templateID := range templateIDs {
+		changes, err := s.things.ConsumeCarriedItemsByTemplateID(ctx, charID, templateID, 1)
+		if err != nil {
+			return nil, fmt.Errorf("take item %d: %w", templateID, err)
+		}
+		for _, change := range changes {
+			if change.Deleted {
+				change.Item.StackCount = 0
+			}
+			used = append(used, change.Item)
+		}
+	}
+	return used, nil
 }
 
 func (s *Service) Cancel(ctx context.Context, charID int64, id int) (*Result, error) {

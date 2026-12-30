@@ -105,7 +105,7 @@ func boardAnswer(lines []*appquest.BountyLine) map[string]interface{} {
 }
 
 func bountyWords(err error) string {
-	for _, known := range []error{appquest.ErrBountyLimit, appquest.ErrBountyBanner, appquest.ErrBountyGone, appquest.ErrBountyFull} {
+	for _, known := range []error{appquest.ErrBountyLimit, appquest.ErrBountyBanner, appquest.ErrBountyGone, appquest.ErrBountyDay, appquest.ErrBountyFull} {
 		if errors.Is(err, known) {
 			return known.Error()
 		}

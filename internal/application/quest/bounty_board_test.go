@@ -103,6 +103,22 @@ func TestRefreshBounties_StopsAfterFourADay(t *testing.T) {
 	}
 }
 
+func TestTakeBounty_StopsAfterFiftyADay(t *testing.T) {
+	svc, boards := newBountyService(t)
+	counts := &fakeDailyCounts{done: map[string]int{takenKind: takenPerDay - 1}}
+	svc.SetDailyCounts(counts)
+	ctx := context.Background()
+	if _, err := svc.TakeBounty(ctx, 1, 0); err != nil {
+		t.Fatalf("the fiftieth: %v", err)
+	}
+	if _, err := svc.TakeBounty(ctx, 1, 1); !errors.Is(err, ErrBountyDay) || boards.board.Offers[1].Taken {
+		t.Fatalf("the next = %v", err)
+	}
+	if boardPlaces*(1+bountyRefreshes) != takenPerDay {
+		t.Fatal("the banners of a day no longer reach the limit")
+	}
+}
+
 func TestMixedColor_StaysInRange(t *testing.T) {
 	for range 500 {
 		if color := mixedColor(); color < 0 || color >= len(predef.CallboardAwardNum) {
