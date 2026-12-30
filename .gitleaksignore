@@ -18,3 +18,5 @@
 9087694b2a75ec862df4065a7555f15071401027:internal/application/auth/password_check_test.go:generic-api-key:35
 50dd830638ffd168eedc38f3001c9ab41d57e574:internal/presentation/rtmp/handlers/item/handler_test.go:generic-api-key:2570
 054f0863e08b047bbc1e968782c5d1be4fddd475:internal/infrastructure/adminhttp/auth_test.go:generic-api-key:13
+# A name of a gift set, not a key.
+becd9c041dbed987cb720f9d81941bd8fdfa6b27:dashboard/src/lib/gift-sets-data.ts:generic-api-key:2574
