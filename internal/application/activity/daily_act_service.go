@@ -86,6 +86,17 @@ func (s *DailyActService) GetState(ctx context.Context, characterID int64) (map[
 	return out, nil
 }
 
+func (s *DailyActService) PointsToday(ctx context.Context, characterID int64) (int, error) {
+	if err := s.countOnline(ctx, characterID); err != nil {
+		return 0, err
+	}
+	rec, err := s.repo.Get(ctx, characterID, today())
+	if err != nil {
+		return 0, err
+	}
+	return rec.VitalityPoints, nil
+}
+
 func (s *DailyActService) GetTodayOnlineSeconds(ctx context.Context, characterID int64) (int64, error) {
 	rec, err := s.repo.Get(ctx, characterID, today())
 	if err != nil {

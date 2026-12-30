@@ -117,6 +117,7 @@ Số dưới đây là của máy chủ tự đặt vì chưa tìm được ngu�
 | Nghi thức kết bái | tên lệnh (file `CallBack.as` của bản gốc không giải mã được), điều kiện (cấp, điểm thân mật, NPC nào). Đã biết từ chữ trong game: nhóm trưởng trả 2 triệu bạc × số thành viên; đặt danh hiệu 300 vàng (danh hiệu 153 "Kết Nghĩa Kim Lan"); bỏ kết bái trừ 2.500 thân mật và 100 vàng. Trang danh sách đã mở |
 | Liên hệ GM | máy chủ chưa có |
 | Đạo Sư (nhiệm vụ gia tộc), Quản lý Chuyển Dịch Bang Hội | nút dịch vụ của NPC, máy chủ chưa có |
+| Chuyên Viên Phát Lương (NPC 186, Tiên Lạp Thành) | x2 thần tu, x2 exp, đổi chứng chiến thần: điều kiện, giá, thời gian, số lượt, câu trả lời. Đã biết: buff 278 Nhân Đôi Thần Tu, 282 và 283 x2 exp; vật phẩm 3762 Chứng Nhận Chiến Thần dùng nhuộm Cánh Chiến Thần. Lương tuần (trang vuaphapthuat.go.vn, bài 4048 và 3974): thứ bảy, mỗi tuần 1 lần, 1200 điểm danh tiếng và 120 điểm năng nổ (bản Trung sau này 360), cấp 41 đến 59 được 150 kim phiếu, 60 đến 79 được 200, 80 đến 100 được 250; thiếu mức trên cấp 100, menu hiện không có mục này, và máy chủ chưa cộng điểm danh tiếng cho nhóm trưởng. Xem điểm năng nổ đã có từ 30/12/2026, câu chữ tự đặt |
 | Phúc lợi, quà ngày, hàng giảm giá, quà điểm danh liên tục, sự kiện nạp và tiêu vàng | bảng quà |
 | Kính Hỷ | ngày và hình quà |
 | Shop đổi điểm 8 và 9 | nguồn điểm |

@@ -60,6 +60,7 @@ type Handler struct {
 	wedding             Wedding
 	teamEvents          TeamEvents
 	mapBosses           MapBosses
+	activityPoints      ActivityPoints
 	logger              *zap.Logger
 }
 

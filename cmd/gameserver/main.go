@@ -991,6 +991,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 	)
 	dailyActService.SetBroadcaster(rtmpServer)
 	activityHandler.SetDailyActService(dailyActService)
+	npcHandler.SetActivityPoints(dailyActService)
 	eventBus.Register(dailyActService)
 	activityHandler.StartQuiz(ctx)
 	startedActivityService.SetHours(map[int]func(time.Time) bool{

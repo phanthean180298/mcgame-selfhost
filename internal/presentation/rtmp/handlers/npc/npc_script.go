@@ -366,8 +366,10 @@ func (h *Handler) NpcScript(ctx *rtmp.RPCContext, args []interface{}) (interface
 		ctx.Connection.SendCallback("onSystemSay", "Nội trong 3 ngày khi Bang Hội Chiến kết thúc có thể nhận thưởng cá nhân!")
 	case "gwc_reward_ranking_month":
 		ctx.Connection.SendCallback("onNpcMsg", 211, "Tính năng chiến trường đang phát triển")
-	case "receive_x2_spirit", "receive_double_exp", "exchange_war_god_token", "receive_ma_huyet", "view_activity_points":
+	case "receive_x2_spirit", "receive_double_exp", "exchange_war_god_token", "receive_ma_huyet":
 		ctx.Connection.SendCallback("onNpcMsg", 186, "Tính năng đang phát triển")
+	case "view_activity_points":
+		return nil, h.tellActivityPoints(ctx, characterID)
 	case "enter_secret_realm":
 		return nil, ctx.Connection.SendCallback("onNpcMsg", 2351, "Hãy nhấn biểu tượng Mạo Hiểm Bí Cảnh ở phía trên màn hình để bắt đầu.")
 	case "secret_realm_guide":
