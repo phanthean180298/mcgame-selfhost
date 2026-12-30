@@ -19,6 +19,7 @@ import { hint } from "./hover.ts";
 import unknown from "./original/petunknown.webp";
 import { at, dropWindow, originalWindow, showWindow } from "./original.ts";
 import { elementWords, kindWords, markOf } from "./petSigns.ts";
+import { FAST, Scroll, SLOW } from "./scroll.ts";
 import { skillTip } from "./tips.ts";
 
 const TITLE = "Sách Tiến Hóa";
@@ -47,6 +48,7 @@ export class PetBookPanel {
   private seen = "";
   private readonly tree = make("div", "scroll chapters");
   private readonly body = make("div");
+  private readonly scroll = new Scroll(this.body);
   private readonly figure = new Figure(FIGURE_WIDE, FIGURE_HIGH, 1);
   /** Life and mana change all the time, so only what stands here counts. */
   private readonly drawSelf = (): void => {
@@ -67,11 +69,12 @@ export class PetBookPanel {
     if (this.box) return;
     [this.kind, this.entry, this.isOpen, this.amount] = [0, 0, false, 1];
     const paper = at(Object.assign(make("img"), { src: `/art/icons/${data.paper}`, alt: "" }), 180, 40, 555, 443);
-    this.box = originalWindow(TITLE, { width: 756, height: 510 }, () => this.close(), at(make("div", "well"), 10, 40, 160, 450), at(this.tree, 16, 46, 151, TREE_HIGH), paper, at(this.body, 0, 0));
+    this.box = originalWindow(TITLE, { width: 756, height: 510 }, () => this.close(), at(make("div", "well"), 10, 40, 160, 450), at(this.tree, 16, 46, 151, TREE_HIGH), paper, ...this.scroll.parts, at(this.body, 0, 0));
     this.box.classList.add("pet-book");
     this.session.selfChanged.add(this.drawSelf);
     this.draw();
     showWindow(this.ui, this.box);
+    this.scroll.unroll(SLOW);
   }
   private close(): void {
     this.session.selfChanged.delete(this.drawSelf);
@@ -79,7 +82,7 @@ export class PetBookPanel {
     this.box = undefined;
   }
   private get filled(): Dict { return dict(this.session.self.activePetObject); }
-  private go(kind: number, entry: number, isOpen: boolean): void { [this.kind, this.entry, this.isOpen, this.amount] = [kind, entry, isOpen, 1]; this.draw(); }
+  private go(kind: number, entry: number, isOpen: boolean): void { [this.kind, this.entry, this.isOpen, this.amount] = [kind, entry, isOpen, 1]; this.draw(); this.scroll.unroll(FAST); }
 
   private draw(): void {
     const { box, data } = this;
