@@ -55,5 +55,6 @@ export function standQuestion(ui: HTMLElement, box: HTMLElement, yes: HTMLButton
     if (answer === "yes") yes.click();
   }, { signal, capture: true });
   ui.append(box);
-  first.focus({ preventScroll: true });
+  /* Enter says yes wherever the focus is, so the button needs no ring until Tab moves on. */
+  first.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
 }
