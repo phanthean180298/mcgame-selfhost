@@ -58,7 +58,7 @@ var defaults = func() map[int]Plan {
 	rows := map[int]Plan{
 		41: trader(8, 2), 42: trader(10, 4), 43: trader(14, 4), 44: trader(18, 4), 45: trader(22, 2), 46: trader(0, 8),
 		47: {Mode: Data}, 211: {Mode: Data},
-		61: {Mode: Off}, 928: {Mode: Off}, 1124: {Mode: Off}, 1727: {Mode: Off},
+		61: follows(eventplan.SecretPassage, 0), 928: {Mode: Off}, 1124: {Mode: Off}, 1727: {Mode: Off},
 		938: follows(eventplan.WorldBoss, 0), 1572: follows(fishing, 0), 1776: follows(eventplan.DemonHall, 0),
 		1799: follows(eventplan.Arena, 0), 2071: follows(eventplan.Mirage, untilNight), 2525: follows(eventplan.Spirits, untilNight),
 	}

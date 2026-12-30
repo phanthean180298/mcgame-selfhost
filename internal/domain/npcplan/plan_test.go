@@ -27,7 +27,7 @@ func TestEventPeople_StandOnlyNearTheirEvent(t *testing.T) {
 		{1799, at(27, 18, 20), true}, {1799, at(27, 20, 0), false},
 		{2071, at(20, 13, 29), false}, {2071, at(20, 13, 30), true}, {2071, at(20, 23, 59), true}, {2071, at(21, 0, 0), false}, {2071, at(27, 14, 10), false},
 		{2525, at(26, 18, 29), false}, {2525, at(26, 22, 0), true},
-		{61, at(27, 19, 0), false}, {928, at(27, 19, 0), false}, {1124, at(27, 19, 0), false}, {1727, at(27, 19, 0), false}, {1572, at(27, 14, 30), false},
+		{61, at(27, 20, 29), false}, {61, at(27, 20, 30), true}, {61, at(27, 21, 59), true}, {61, at(27, 22, 0), false}, {928, at(27, 19, 0), false}, {1124, at(27, 19, 0), false}, {1727, at(27, 19, 0), false}, {1572, at(27, 14, 30), false},
 		{62, at(27, 12, 0), false}, {87, at(27, 12, 0), false},
 	} {
 		if npcplan.Hidden(tc.npc, tc.now) == tc.want {

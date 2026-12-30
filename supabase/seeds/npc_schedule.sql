@@ -9,7 +9,7 @@ values
     (45, 'hours', null, 0, 0, 1320, 120, true, 'Giờ theo hướng dẫn cũ của game gốc, đứng đến khi người kế tiếp hiện'),
     (46, 'hours', null, 0, 0, 0, 480, true, 'Giờ theo hướng dẫn cũ của game gốc, đứng đến khi người kế tiếp hiện'),
     (47, 'data', null, 0, 0, 0, 0, false, ''),
-    (61, 'off', null, 0, 0, 0, 0, false, 'Bản gốc theo sự kiện Mật Đạo'),
+    (61, 'event', 'secret_passage', 30, 0, 0, 0, false, ''),
     (62, 'off', null, 0, 0, 0, 0, true, 'Sự kiện Thương Nhân Thần Bí'),
     (63, 'off', null, 0, 0, 0, 0, true, 'Sự kiện Thương Nhân Thần Bí'),
     (64, 'off', null, 0, 0, 0, 0, true, 'Sự kiện Thương Nhân Thần Bí'),

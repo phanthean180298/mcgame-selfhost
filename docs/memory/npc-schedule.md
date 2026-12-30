@@ -11,8 +11,8 @@ Since 2026-12-30. Phan asked for a settings table and for the people of the even
 | --- | --- |
 | 41 to 46 Thương Nhân Đạo Cụ | 8-10, 10-14, 14-18, 18-22, 22-24, 0-8 h, random place. Opening hours, maps and stones from hly.com/zixun/z-24869.html; the ends are our choice. The original had one per line, here all channels |
 | 62 to 83, 85 to 87 Thương Nhân Thần Bí | off until the event has its prizes |
-| 61, 928, 1124, 1727 | off, their events do not exist here |
-| 938, 1776, 1799 | 30 min before Boss Thế Giới, Chu Ma Điện, Võ Đài, until the end |
+| 928, 1124, 1727 | off, their events do not exist here |
+| 61, 938, 1776, 1799 | 30 min before Mật Đạo, Boss Thế Giới, Chu Ma Điện, Võ Đài, until the end |
 | 2071 Ảo Cảnh, 2525 Ác Linh | 30 min before, until midnight (prizes and quests are handed in there) |
 | 1572 | event `fishing`, not built, so hidden |
 
@@ -23,6 +23,6 @@ Since 2026-12-30. Phan asked for a settings table and for the people of the even
 - **Closed until Phan approves** the prizes, the odds and the two numbers. To open: mode "Luôn hiện" for 62 to 81 and 85 to 87, in the code, the seed and on the admin page. 82 and 83 stand on maps of their own and stay out.
 - After a restart five new ones come out at once. Quest 1863 (hand in 1385 at 411, five a day) has no reward in the data: number to be approved.
 
-Side effect: the quests of 61, 928, 1124, 1572, 1727 cannot be taken or handed in now, those of 2525 only on Saturday evening.
+Side effect: the quests of 928, 1124, 1572, 1727 cannot be taken or handed in now, those of 61 only from 20:30 to 22:00, those of 2525 only on Saturday evening.
 
 Not tried in the game or behind the sign-in of the page: tested with a false clock, and the SQL on an empty local Postgres.
