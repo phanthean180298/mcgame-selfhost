@@ -28,6 +28,22 @@ test("longer books of every kind are cheaper by the hour at the same rate", () =
     expect([three! / one!, six! / three!, twelve! / six!]).toEqual([7 / 3, 2, 2]);
   }
 });
+/** What the food of five fights with the same effect costs, how much stronger the food of one hour is, and how many times dearer: the restaurant of Đông Huyền Thành sells the last three, so the owner wants those at the ordinary price. */
+const PORTIONS_AN_HOUR = 24;
+const FOOD = [["269", 1, 10], ["266", 1, 10], ["269", 1, 10], ["269", 1, 10], ["263", 1, 10], ["265", 1, 1], ["259", 2, 1], ["262", 2, 1]] as const;
+test("food that raises stats costs what its hours cost in portions, ten times that when no restaurant sells it", () => {
+  const items = new Map(rowsOf("TBL_ITEM_TEMPLATE").map((row) => [row.id!, row]));
+  const foods = people["138"]!;
+  expect(foods).toHaveLength(FOOD.length * HOURS.length);
+  for (const [index, [, , item, prices]] of foods.entries()) {
+    const [portion, stronger, times] = FOOD[Math.floor(index / HOURS.length)]!;
+    const hours = HOURS[index % HOURS.length]!;
+    expect(items.get(String(item))!.info!.replaceAll(/\\[nr]|\s+/g, " ").replaceAll(/ +/g, " ")).toContain(`${hours} giờ`);
+    expect(prices).toEqual([[SILVER, Number(items.get(portion)!.price) * stronger * PORTIONS_AN_HOUR * times * hours]]);
+  }
+  const restaurant = new Set(people["21"]!.map(([, , item]) => String(item)));
+  for (const [portion, , times] of FOOD) expect(restaurant.has(portion)).toBe(times === 1);
+});
 test("no two books stand on each other, on a wide or a narrow screen", () => {
   for (const across of [4, 2]) expect(new Set(books.map((_, index) => JSON.stringify(placeOf(index, across)))).size).toBe(books.length);
 });

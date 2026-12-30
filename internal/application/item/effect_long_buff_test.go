@@ -34,6 +34,14 @@ func TestFoodAndExpBooksStartTheirBuff(t *testing.T) {
 		{1000002, 500, appbuff.FullEncounter, 0, 3 * time.Hour}, {1000003, 500, appbuff.FullEncounter, 0, 6 * time.Hour},
 		{1000004, 500, appbuff.FullEncounter, 0, 12 * time.Hour}, {1000005, 500, appbuff.SureEncounter, 0, 3 * time.Hour},
 		{1000006, 500, appbuff.SureEncounter, 0, 6 * time.Hour}, {1000007, 500, appbuff.SureEncounter, 0, 12 * time.Hour},
+		{1000008, 502, 287, 0, 3 * time.Hour}, {1000009, 502, 287, 0, 6 * time.Hour}, {1000010, 502, 287, 0, 12 * time.Hour},
+		{1000011, 502, 288, 0, 3 * time.Hour}, {1000012, 502, 288, 0, 6 * time.Hour}, {1000013, 502, 288, 0, 12 * time.Hour},
+		{1000014, 502, 294, 0, 3 * time.Hour}, {1000015, 502, 294, 0, 6 * time.Hour}, {1000016, 502, 294, 0, 12 * time.Hour},
+		{1000017, 502, 1404, 0, 3 * time.Hour}, {1000018, 502, 1404, 0, 6 * time.Hour}, {1000019, 502, 1404, 0, 12 * time.Hour},
+		{1000020, 502, 292, 0, 6 * time.Hour}, {1000021, 502, 292, 0, 12 * time.Hour}, {1000022, 502, 272, 0, 3 * time.Hour},
+		{1000023, 502, 272, 0, 6 * time.Hour}, {1000024, 502, 272, 0, 12 * time.Hour}, {1000025, 502, 327, 0, 3 * time.Hour},
+		{1000026, 502, 327, 0, 6 * time.Hour}, {1000027, 502, 327, 0, 12 * time.Hour}, {1000028, 502, 329, 0, 3 * time.Hour},
+		{1000029, 502, 329, 0, 6 * time.Hour}, {1000030, 502, 329, 0, 12 * time.Hour},
 	}
 	for _, c := range cases {
 		service, repo := unfinishedItemsService(t, models.ItemTemplateTemplate{ID: int64(c.item), Type: float64(c.kind), UseType: 1})

@@ -34,7 +34,7 @@ export type Row = Readonly<Record<string, string>>;
 const CORRECTED: Readonly<Record<string, string>> = { TBL_ITEM_TEMPLATE: "data_tbl_item_template", TBL_EQUIPT_TEMPLATE: "data_tbl_equipt_template", TBL_QUEST_AWARD: "data_tbl_quest_award", TBL_RECYCLING: "data_tbl_recycling" };
 const CORRECTIONS = ["name", "description", "info", "reqLevel", "gold", "num", "value"] as const;
 /** Rows of our own, which only the seeds have: the tool kits, their places in the shop, the goods of the arena of ordinary pets, what Ngũ Sắc Thần Thạch melts into, and the longer hunting books with their shop. */
-const ADDED: Readonly<Record<string, readonly [seed: string, first: number, last: number]>> = { TBL_EQUIPT_TEMPLATE: ["data_tbl_equipt_template", 2501, 2504], TBL_ITEM_TEMPLATE: ["data_tbl_item_template", 1_000_001, 1_000_007], TBL_SHOP_SLOT: ["data_tbl_shop_slot", 1_000_001, 1_000_070], TBL_RECYCLING: ["data_tbl_recycling", 1302, 1302] };
+const ADDED: Readonly<Record<string, readonly [seed: string, first: number, last: number]>> = { TBL_EQUIPT_TEMPLATE: ["data_tbl_equipt_template", 2501, 2504], TBL_ITEM_TEMPLATE: ["data_tbl_item_template", 1_000_001, 1_000_030], TBL_SHOP_SLOT: ["data_tbl_shop_slot", 1_000_001, 1_000_102], TBL_RECYCLING: ["data_tbl_recycling", 1302, 1302] };
 /** Vietnamese for the texts the export has in Chinese or cut off: table, column, then the rows with their text. The server's rows get them from the same file (cmd/gametexts). */
 type Texts = Readonly<Record<string, Readonly<Record<string, readonly { readonly ids: readonly number[]; readonly text: string }[]>>>>;
 const TRANSLATIONS = JSON.parse(readFileSync(join(ROOT, "docs/database/translations.json"), "utf8")) as Texts;

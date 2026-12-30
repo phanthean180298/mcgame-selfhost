@@ -1,4 +1,4 @@
-/** "Sách Bắt Lag": the books that bring monsters, for 1, 3, 6 and 12 hours, sold for silver (shop 137). A window of our own in the look of the shops of the original. */
+/** "Sách Bắt Lag": food that raises stats (shop 138) and the books that bring monsters (shop 137), for 1, 3, 6 and 12 hours, sold for silver. A window of our own in the look of the shops of the original. */
 import "./huntBooksPanel.css";
 import { HEAD, HOURS, LENGTHS, placeOf, STEP_X } from "../game/huntBooks.ts";
 import { LivePrices } from "../game/livePrices.ts";
@@ -8,16 +8,28 @@ import { costOf, isSold, PURSES, purseOf, type Good, type Shops } from "../game/
 import { askBox, attempt } from "./ask.ts";
 import { shops } from "./data.ts";
 import { make, wordsOf } from "./dom.ts";
-import { line, press } from "./exact.ts";
+import { line, press, tabsAt } from "./exact.ts";
 import { see, type Seen } from "./itemView.ts";
 import { askNumber, closeNumber } from "./numberBox.ts";
 import { at, dropWindow, originalWindow, showWindow, tick } from "./original.ts";
 import { plateOf, sampleOf, twice } from "./shopPlate.ts";
+import { tabRow } from "./tables.ts";
 
 const NAME = "Sách Bắt Lag";
-const SHOP = "137";
-const KINDS = ["Gặp Địch Tại Chỗ: đứng yên vẫn gặp quái", "Gặp Đầy Quái: trận nào cũng đủ quái", "Gặp Địch Điên Cuồng: cứ đi là gặp quái"] as const;
-const NOTE = "Dùng thêm sách cùng loại thì thời gian được cộng dồn. Mua bằng ngân phiếu thì sách bị khóa.";
+interface Page { readonly name: string; readonly shop: string; readonly kinds: readonly string[]; readonly note: string }
+const FOOD: Page = {
+  name: "Món tăng chỉ số", shop: "138",
+  kinds: ["Hải Tiên Toàn Gia Phúc: tăng 15% liên kích", "Canh Ngũ Đậu: tăng 15% phản kích", "Gân Bò Xào: tăng 25% bạo kích", "Xúp Gan Dê: tăng 15% chính xác", "Canh Khoái Khẩu: tốc độ gấp đôi", "Nem Nướng: tăng 100 tấn công", "Hamburger Lớn: tăng 400 giới hạn HP", "Mì Bò Lớn: tăng 400 giới hạn MP"],
+  note: "Dùng thêm món cùng loại thì thời gian được cộng dồn. Mua bằng ngân phiếu thì món ăn bị khóa.",
+};
+const BOOKS: Page = {
+  name: "Sách gặp quái", shop: "137",
+  kinds: ["Gặp Địch Tại Chỗ: đứng yên vẫn gặp quái", "Gặp Đầy Quái: trận nào cũng đủ quái", "Gặp Địch Điên Cuồng: cứ đi là gặp quái"],
+  note: "Dùng thêm sách cùng loại thì thời gian được cộng dồn. Mua bằng ngân phiếu thì sách bị khóa.",
+};
+const PAGES = [FOOD, BOOKS] as const;
+/** So many kinds are seen at once, with the heading of the next below them to show that the others roll into view. */
+const SEEN_KINDS = 4;
 /** Millions are hard to read without points between the thousands. */
 const sum = new Intl.NumberFormat("vi-VN");
 const CHANGED = "giá vừa thay đổi";
@@ -32,7 +44,10 @@ export class HuntBooksPanel {
   private chosen: Offer | undefined;
   private turn = 0;
   private across: number = HOURS;
-  private readonly goods = make("div");
+  private page: Page = FOOD;
+  private people: Shops["people"] = {};
+  private readonly goods = make("div", "hunt-goods");
+  private readonly note = make("p", "soft hunt-note");
   private readonly money = make("div", "hunt-money");
   private readonly isSecond = twice();
   private readonly live: LivePrices;
@@ -56,18 +71,27 @@ export class HuntBooksPanel {
   private async open(): Promise<void> {
     const all = await shops();
     if (this.box) return;
-    [this.packed, this.currencies, this.chosen] = [(all.people[SHOP] ?? []).filter(isSold), all.currencies, undefined];
+    [this.people, this.currencies] = [all.people, all.currencies];
     this.across = matchMedia(UPRIGHT).matches ? HOURS / 2 : HOURS;
     const wide = this.across * STEP_X + 14;
-    const tall = placeOf(KINDS.length * HOURS, this.across).top - HEAD + 12;
-    this.goods.replaceChildren();
-    this.box = originalWindow(NAME, { width: wide + 30, height: tall + 138 }, () => this.close(), at(make("div", "well", at(this.goods, 10, 6)), 15, 40, wide, tall),
-      at(make("p", "soft hunt-note", NOTE), 18, tall + 45, wide - 6), at(this.money, 18, tall + 82), press("Mua", [wide - 47, tall + 86, 60, 23], "main", () => this.buyChosen()));
+    const tall = placeOf(SEEN_KINDS * HOURS, this.across).top + 12;
+    const tabs = tabRow(NAME, PAGES.map(({ name }) => ({ name })), (index) => { this.show(PAGES[index]!); this.redraw(); });
+    this.box = originalWindow(NAME, { width: wide + 30, height: tall + 160 }, () => this.close(), tabsAt(tabs, 15, 36, [110, 100]), at(make("div", "well", at(this.goods, 10, 6, wide - 12, tall - 12)), 15, 62, wide, tall),
+      at(this.note, 18, tall + 67, wide - 6), at(this.money, 18, tall + 104), press("Mua", [wide - 47, tall + 108, 60, 23], "main", () => this.buyChosen()));
     this.box.classList.add("hunt-books");
     this.session.selfChanged.add(this.drawMoney);
     this.drawMoney();
+    this.show(FOOD);
     showWindow(this.ui, this.box);
     await this.draw();
+  }
+  private show(page: Page): void {
+    this.page = page;
+    this.chosen = undefined;
+    this.packed = (this.people[page.shop] ?? []).filter(isSold);
+    this.note.textContent = page.note;
+    this.goods.replaceChildren();
+    this.goods.scrollTop = 0;
   }
   private redraw(): void { void this.draw().catch((error: unknown) => this.tell(wordsOf(error))); }
   private async draw(): Promise<void> {
@@ -78,7 +102,7 @@ export class HuntBooksPanel {
     this.chosen = undefined;
     const width = this.across * STEP_X - 6;
     if (onSale.size === 0) return this.goods.replaceChildren(line("Tạm thời không có", [0, 60, width, 20], { align: "center" }));
-    const heads = KINDS.map((words, kind) => line(words, [0, placeOf(kind * HOURS, this.across).top - HEAD, width, HEAD], { color: "#1deefb" }));
+    const heads = this.page.kinds.map((words, kind) => line(words, [0, placeOf(kind * HOURS, this.across).top - HEAD, width, HEAD], { color: "#1deefb" }));
     this.goods.replaceChildren(...heads, ...offers.flatMap((offer, index) => {
       if (!offer) return [];
       const { left, top } = placeOf(index, this.across);
@@ -104,7 +128,7 @@ export class HuntBooksPanel {
   }
   private buyChosen(): void {
     if (!this.box) return;
-    if (!this.chosen) return this.tell("Hãy chọn cuốn sách muốn mua.");
+    if (!this.chosen) return this.tell("Hãy chọn món muốn mua.");
     const { good, seen } = this.chosen;
     askNumber(this.box, seen.item, { buy: (count) => {
       const costs = costOf(good, count, this.session.self, this.session.pay, this.currencies);

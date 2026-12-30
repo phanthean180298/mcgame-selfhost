@@ -279,4 +279,4 @@ This file is an **index** of per-feature memory documents under `docs/memory/`. 
 - [Thăng tự động theo số vàng](memory/auto-rise.md): the player types a sum of gold, the server raises until it is used; how to add a feature
 - [Dungeons by hand (Phụ bản)](memory/dungeons.md): Kho Báu Đại Mạc, walks, gates, prizes, what is chosen and what is not built
 - [Mật Đạo Phản Kích Chiến](memory/secret-passage.md): the evening event of the original, hours, books, floors, what is chosen
-- [Hunting books for silver](memory/hunting-books.md): the window "Sách Bắt Lag", shop 137, how its prices are reckoned, how it goes live
+- [Food and hunting books for silver](memory/hunting-books.md): the window "Sách Bắt Lag", shops 137 and 138, how its prices are reckoned, how it goes live

@@ -2,8 +2,8 @@
 // lasts is stated only in the item's original text (the info column), so it is written here. Food without
 // a buff of its own name uses the buff with the same icon or the same stated numbers. Food that states no
 // length and food against ghosts are left out (food for pets: effect_pet_food.go), so their use is refused.
-// Using a second one early adds to what is left. Encounter books from 1000001 are our own longer ones, sold for silver
-// in shop 137.
+// Using a second one early adds to what is left. Encounter books and food from 1000001 are our own longer ones, sold for
+// silver in shops 137 and 138; the food has the strength of the original food of one hour.
 package item
 
 import (
@@ -58,8 +58,20 @@ var timedFoods = map[time.Duration]map[int]int{
 		1856: appbuff.ExpFourfold, 3916: appbuff.ExpMooncake,
 	},
 	2 * time.Hour: {3439: 2339},
-	3 * time.Hour: {375: 328, 377: 330, 379: 292},
-	6 * time.Hour: {2051: 1381},
+	3 * time.Hour: {
+		375: 328, 377: 330, 379: 292,
+		1000008: 287, 1000011: 288, 1000014: 294, 1000017: 1404, 1000022: 272, 1000025: 327,
+		1000028: 329,
+	},
+	6 * time.Hour: {
+		2051:    1381,
+		1000009: 287, 1000012: 288, 1000015: 294, 1000018: 1404, 1000020: 292, 1000023: 272,
+		1000026: 327, 1000029: 329,
+	},
+	12 * time.Hour: {
+		1000010: 287, 1000013: 288, 1000016: 294, 1000019: 1404, 1000021: 292, 1000024: 272,
+		1000027: 327, 1000030: 329,
+	},
 }
 
 var expBooks = map[int]longBuffRule{
