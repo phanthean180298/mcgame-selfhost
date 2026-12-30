@@ -74,6 +74,7 @@ type TurnProcessor struct {
 	currentActorIdx   int
 	roundStarted      bool
 	rng               *rand.Rand
+	answerRate        *float64
 }
 
 type SkillInfo struct {

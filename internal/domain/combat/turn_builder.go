@@ -196,7 +196,11 @@ func (tp *TurnProcessor) buildDamageActions(
 	}
 
 	if successfulHit && allowCombo && sk.Multiplier > 0 {
-		actions = append(actions, tp.chainBlows(actor, target, sk, chainRuleOf(actor.timedView(), sk, actionType), actionType, skillID, actorNewMP)...)
+		rule := chainRuleOf(actor.timedView(), sk, actionType)
+		if tp.answerRate != nil {
+			rule = rule.strikingBack(actor, *tp.answerRate)
+		}
+		actions = append(actions, tp.chainBlows(actor, target, sk, rule, actionType, skillID, actorNewMP)...)
 	}
 
 	if successfulHit && allowCounter && target.IsAlive && actor.IsAlive && !tp.answersWithSkill(target) && CheckCounter(target.timedView()) {

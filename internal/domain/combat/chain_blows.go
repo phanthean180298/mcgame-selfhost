@@ -11,11 +11,15 @@
 // strong as the first. One that reaches several targets strikes all who still stand with every blow, one roll for all.
 // The first deed of every blow after the first carries its number for the client. A LongChain skill also tells its name
 // again there, so that the name shows with every blow, as the owner asked.
+// When a character or a pet strikes back, its chain chance is also weighed by its counter rate, but only lightly: 80% of it
+// always counts and the other 20% grow with the counter rate. With 50 chain a counter rate of 40 gives a chance of 44% and one of
+// 70 gives 47%. The owner asked for a light influence and chose 80 and 20 (30 December 2026); no source of the original has them.
 // Any other skill of a character or a pet has one more blow, as strong as the first: the owner wants every chained blow at
 // 100% (30 December 2026). Monsters keep one more blow of ComboDamageMulti.
 package combat
 
 import (
+	"math/rand"
 	"slices"
 
 	"mcgame-server/internal/domain/skill"
@@ -25,12 +29,14 @@ const (
 	mostGrowingBlows = 13
 	chainForTwelve   = 120.0
 	chainForThirteen = 125.0
+	counterWeight    = 0.2
 )
 
 type chainRule struct {
 	more   int
 	share  float64
 	growth float64
+	loss   float64
 }
 
 var (
@@ -51,6 +57,18 @@ func chainRuleOf(actor *Participant, sk *skill.SkillTemplate, actionType ActionT
 	return oneMoreBlow
 }
 
+func (r chainRule) strikingBack(fighter *Participant, counterRate float64) chainRule {
+	if fighter.EntityType == ParticipantTypeCreature {
+		return r
+	}
+	r.loss = counterWeight * (1 - clampFloat(counterRate/100, 0, 1))
+	return r
+}
+
+func (r chainRule) goesOn(actor *Participant) bool {
+	return CheckCombo(actor) && rand.Float64() >= r.loss
+}
+
 func chainsLong(actor *Participant, sk *skill.SkillTemplate) bool {
 	return sk != nil && sk.LongChain && actor.EntityType != ParticipantTypeCreature
 }
@@ -62,7 +80,7 @@ func (tp *TurnProcessor) chainVolleys(actor *Participant, targets []*Participant
 	}
 	actions := []*BattleAction{}
 	rule := chainRuleOf(actor.timedView(), sk, ActionTypeSkill)
-	for number := 1; landed && number <= rule.more && actor.IsAlive && anyAlive(targets) && CheckCombo(actor.timedView()); number++ {
+	for number := 1; landed && number <= rule.more && actor.IsAlive && anyAlive(targets) && rule.goesOn(actor.timedView()); number++ {
 		volley := []*BattleAction{}
 		for _, target := range targets {
 			if target.IsAlive {
@@ -117,7 +135,7 @@ func (tp *TurnProcessor) chainBlows(
 	actorNewMP int,
 ) []*BattleAction {
 	actions := []*BattleAction{}
-	for number := 1; number <= rule.more && actor.IsAlive && target.IsAlive && CheckCombo(actor.timedView()); number++ {
+	for number := 1; number <= rule.more && actor.IsAlive && target.IsAlive && rule.goesOn(actor.timedView()); number++ {
 		blow := tp.buildComboActions(actor, target, rule.blow(sk, number), actionType, skillID, actorNewMP)
 		actions = append(actions, tellChain(blow, actor, sk, number)...)
 		if blow[0].IsMiss {

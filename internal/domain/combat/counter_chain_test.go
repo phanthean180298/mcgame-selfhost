@@ -21,7 +21,7 @@ func TestCounterBlowChainsByTheChainChance(t *testing.T) {
 	for combo, want := range map[int]int{0: 1, 100: 11} {
 		tp, hero, foe := effectBattle(t)
 		hero.MaxHP, hero.CurrentHP = 1<<30, 1<<30
-		foe.EntityType, foe.Combo, foe.Hit = ParticipantTypePet, float64(combo), 100000
+		foe.EntityType, foe.Combo, foe.Counter, foe.Hit = ParticipantTypePet, float64(combo), 100, 100000
 		actions := tp.buildCounterActions(foe, hero)
 		if got := blowsOf(actions, foe.ID, counterSkillID); got != want {
 			t.Errorf("chain %d: %d blows, want %d", combo, got, want)
@@ -93,5 +93,61 @@ func TestCounterOfAPlayerIsAsStrongAsAPlainAttack(t *testing.T) {
 		if got := counterSkill(&Participant{EntityType: kind}).Multiplier; got != want {
 			t.Errorf("%v: %v, want %v", kind, got, want)
 		}
+	}
+}
+
+func TestTheCounterRateWeighsLightlyOnTheChainOfACounter(t *testing.T) {
+	const rounds = 20000
+	mean := func(kind ParticipantType, chain, counter float64) float64 {
+		tp, hero, foe := effectBattle(t)
+		blows := 0
+		for range rounds {
+			hero.MaxHP, hero.CurrentHP, hero.IsAlive = 1<<40, 1<<40, true
+			foe.EntityType, foe.Combo, foe.Counter, foe.Hit = kind, chain, counter, 100000
+			blows += blowsOf(tp.buildCounterActions(foe, hero), foe.ID, counterSkillID)
+		}
+		return float64(blows) / rounds
+	}
+	for _, c := range []struct {
+		name                      string
+		kind                      ParticipantType
+		chain, counter, low, high float64
+	}{
+		{"40 counter", ParticipantTypePet, 50, 40, 1.74, 1.83},
+		{"70 counter", ParticipantTypePet, 50, 70, 1.84, 1.93},
+		{"full counter keeps the whole chain", ParticipantTypeCharacter, 50, 100, 1.95, 2.05},
+		{"more than full is full", ParticipantTypeCharacter, 100, 130, 11, 11},
+		{"a monster is not weighed", ParticipantTypeCreature, 50, 0, 1.47, 1.53},
+	} {
+		if got := mean(c.kind, c.chain, c.counter); got < c.low || got > c.high {
+			t.Errorf("%s: %.3f blows, want %.2f to %.2f", c.name, got, c.low, c.high)
+		}
+	}
+}
+
+func TestASkillThatStrikesBackIsWeighedByItsWholeChance(t *testing.T) {
+	const rounds = 20000
+	tp, hero, foe := effectBattle(t)
+	tp.skillGetter = oneSkill{&SkillInfo{Template: &skill.SkillTemplate{SkillType: skill.SkillTypeMagic, Multiplier: 0.1}}}
+	foe.EntityType, foe.Combo, foe.Hit = ParticipantTypePet, 50, 100000
+	buff := always(EffectStrikeBack, 1)
+	buff.SkillID, buff.Chance = 6365, 40
+	foe.RoundBuffs = []RoundBuff{buff}
+	foe.applyRoundBuffs(1)
+	casts, answers := 0, 0
+	for range rounds {
+		hero.MaxHP, hero.CurrentHP, hero.IsAlive = 1<<40, 1<<40, true
+		got := blowsOf(tp.strikeBack(hero, []*Participant{foe}), foe.ID, 6365)
+		casts += got
+		answers += min(got, 1)
+	}
+	if share := float64(answers) / rounds; share < 0.38 || share > 0.42 {
+		t.Errorf("answers %.3f, want 0.40", share)
+	}
+	if mean := float64(casts) / float64(answers); mean < 1.41 || mean > 1.47 {
+		t.Errorf("%.3f blows for each answer, want 1.44", mean)
+	}
+	if tp.answerRate != nil {
+		t.Error("the rate stays after the answer")
 	}
 }

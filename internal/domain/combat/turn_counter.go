@@ -2,7 +2,7 @@
 
 // The blow struck back by a fighter that was hit. It chains by the fighter's own chain chance like a plain attack, 11
 // blows at most for characters and pets, each as strong as a plain attack (the owner, 30 December
-// 2026). A monster keeps CounterDamageMulti and one more blow; that half strength is a number of the first commit of this
+// 2026). The counter rate weighs lightly on that chance, see chain_blows.go. A monster keeps CounterDamageMulti and one more blow; that half strength is a number of the first commit of this
 // server, no source of the original gives one.
 // After an area skill only the one it was aimed at strikes back, once all blows of the skill are done (the owner, same day).
 package combat
@@ -121,7 +121,9 @@ func (tp *TurnProcessor) buildCounterActions(counterAttacker, originalAttacker *
 	}
 
 	if !counterResult.IsMiss {
-		actions = append(actions, tp.chainBlows(counterAttacker, originalAttacker, counterSkill(counterAttacker), chainRuleOf(counterAttacker.timedView(), counterSkill(counterAttacker), ActionTypeAttack), ActionTypeAttack, counterSkillID, counterAttacker.CurrentMP)...)
+		view, blow := counterAttacker.timedView(), counterSkill(counterAttacker)
+		rule := chainRuleOf(view, blow, ActionTypeAttack).strikingBack(counterAttacker, view.Counter)
+		actions = append(actions, tp.chainBlows(counterAttacker, originalAttacker, blow, rule, ActionTypeAttack, counterSkillID, counterAttacker.CurrentMP)...)
 	}
 
 	actions = append(actions, &BattleAction{

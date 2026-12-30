@@ -154,8 +154,14 @@ func (tp *TurnProcessor) strikeBack(attacker *Participant, struck []*Participant
 			continue
 		}
 		for _, buff := range defender.activeEffects {
-			if buff.Effect == EffectStrikeBack && attacker.IsAlive && defender.IsAlive && tp.lucky(buff.Chance+defender.timedView().Counter) {
+			if buff.Effect != EffectStrikeBack || !attacker.IsAlive || !defender.IsAlive {
+				continue
+			}
+			rate := buff.Chance + defender.timedView().Counter
+			if tp.lucky(rate) {
+				tp.answerRate = &rate
 				actions = append(actions, tp.freeSkill(defender, attacker, buff.SkillID, true)...)
+				tp.answerRate = nil
 			}
 		}
 	}
