@@ -1,12 +1,13 @@
 /** Tables and pictures of the windows that make a character or its pet stronger. Run alone with: node tools/pack/power.mjs */
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { Library } from "../../../client-demo/tools/original/pictures.ts";
 import { readMainMovie } from "../../../client-demo/tools/original/swf.ts";
 import { PICTURES } from "../../folders.ts";
 import type { MedalData, MedalRow } from "../../src/game/medals.ts";
 import type { TalentData, TalentRow } from "../../src/game/petTalents.ts";
 import { fileOf, pathOf, ROOT, rowsOf } from "./names.ts";
+import { copier } from "./copy.ts";
 import { sharpOf } from "./sharp.ts";
 
 const MAIN_MOVIE = "frontend/s/sv/6a41a5ba5c0006ab4e0c1321a2b05027";
@@ -24,9 +25,7 @@ function iconOf(code: string | undefined): string {
   const path = code && pathOf(code);
   const file = path && (sharpOf(`icons/${path.replace(/\.\w+$/, "")}`) ?? fileOf(`icon/${path}`));
   if (!path || !file) return "";
-  const to = join(OUT, "icons", path);
-  mkdirSync(dirname(to), { recursive: true });
-  copyFileSync(file, to);
+  copier(OUT, sharpOf)(`icons/${path}`, file);
   return path;
 }
 function pictureOf(name: string, code: number): void {

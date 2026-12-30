@@ -12,7 +12,7 @@
  * `pnpm pictures small` makes the lighter copy for phones, after everything else; `pnpm pictures small maps/3` does one.
  */
 import { EFFECTS, kindOf, plainName } from "../../src/game/effects.ts";
-import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { deflateSync, inflateSync } from "node:zlib";
 import { chromium, type Page } from "@playwright/test";
@@ -21,6 +21,7 @@ import { numbersOf, readMovie, type Read } from "./movie.ts";
 import { isWhole, readEffect } from "./effect.ts";
 import { PICTURES } from "../../folders.ts";
 import { packGear } from "./gear.ts";
+import { copier } from "./copy.ts";
 import { packDeeds } from "./deeds.ts";
 import { packGrounds } from "./grounds.ts";
 import { packObsidianArt } from "./obsidianArt.ts";
@@ -70,11 +71,7 @@ const save = (name: string, data: string | Buffer): void => {
   writeFileSync(join(OUT, name), data);
 };
 const bare = (path: string): string => path.replace(/\.\w+$/, "");
-/** Shares the bytes with the original file where the disk can do that, so unchanged pictures take no extra room. A sharper picture goes first, whichever table asks for it. */
-const share = (name: string, from: string): void => {
-  mkdirSync(dirname(join(OUT, name)), { recursive: true });
-  copyFileSync(sharpOf(bare(name)) ?? from, join(OUT, name), constants.COPYFILE_FICLONE);
-};
+const share = copier(OUT, sharpOf);
 
 async function drawPages(page: Page, pictures: readonly Cut[]): Promise<{ readonly spots: ReturnType<typeof layOut>["spots"]; readonly files: readonly Buffer[] }> {
   const { spots, pages } = layOut(pictures.map(({ width, height }) => ({ width: Math.ceil(width), height: Math.ceil(height) })), MOST);
@@ -368,10 +365,7 @@ function packRoads(): void {
 }
 /** Copies icons, the sharper ones where there are some, and paints those that stand in another hue. */
 async function packIcons(paths: readonly string[]): Promise<void> {
-  const list = join(OUT, "redrawn.json");
-  const redrawn = new Set(existsSync(list) ? (JSON.parse(readFileSync(list, "utf8")) as { readonly files: readonly string[] }).files : []);
   for (const path of new Set(paths.filter(Boolean).map(plainOf))) {
-    if (redrawn.has(`icons/${path}`)) continue;
     const picture = sharpOf(`icons/${bare(path)}`) ?? fileOf(`icon/${path}`);
     if (picture) share(`icons/${path}`, picture);
   }
