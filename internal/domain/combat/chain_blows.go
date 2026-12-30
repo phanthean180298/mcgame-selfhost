@@ -9,7 +9,7 @@
 // times the attack, which fits the "3000%+" of a player on the forum of the original.
 // Three magic skills of pets (LongChain, named in chain_growth.go) go on like a plain attack, 11 blows at most, each as
 // strong as the first. One that reaches several targets strikes all who still stand with every blow, one roll for all.
-// All else keeps one more blow of ComboDamageMulti: other skills, blows struck back and the plain attacks of monsters.
+// All else keeps one more blow of ComboDamageMulti: other skills, and the plain attacks and counters of monsters.
 package combat
 
 import (

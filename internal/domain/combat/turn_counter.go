@@ -1,10 +1,14 @@
 // Open-sourced by BaoLT
 
-// The blow struck back by a fighter that was hit. It can chain once by the fighter's own chain chance, as the owner
-// remembers it from the published game; the client's data says nothing about it.
+// The blow struck back by a fighter that was hit. It chains by the fighter's own chain chance like a plain attack, 11
+// blows at most for characters and pets, each at CounterDamageMulti (the owner, 30 December 2026). That half strength is a
+// number of the first commit of this server; no source of the original gives one.
+// After an area skill only the one it was aimed at strikes back, once all blows of the skill are done (the owner, same day).
 package combat
 
 import (
+	"slices"
+
 	"mcgame-server/internal/domain/skill"
 
 	"go.uber.org/zap"
@@ -112,7 +116,7 @@ func (tp *TurnProcessor) buildCounterActions(counterAttacker, originalAttacker *
 	}
 
 	if !counterResult.IsMiss {
-		actions = append(actions, tp.chainBlows(counterAttacker, originalAttacker, counterSkill(), oneMoreBlow, ActionTypeAttack, counterSkillID, counterAttacker.CurrentMP)...)
+		actions = append(actions, tp.chainBlows(counterAttacker, originalAttacker, counterSkill(), chainRuleOf(counterAttacker.timedView(), counterSkill(), ActionTypeAttack), ActionTypeAttack, counterSkillID, counterAttacker.CurrentMP)...)
 	}
 
 	actions = append(actions, &BattleAction{
@@ -134,4 +138,23 @@ func (tp *TurnProcessor) buildCounterActions(counterAttacker, originalAttacker *
 	})
 
 	return actions
+}
+
+func (tp *TurnProcessor) counterOfFocus(actor *Participant, aimedAt string, targets []*Participant, attack []*BattleAction) []*BattleAction {
+	among := func(p *Participant) bool { return slices.Contains(targets, p) }
+	resolver := NewTargetResolver(tp.battle)
+	focus := resolver.resolveSelectedTarget(aimedAt, among, false)
+	if focus == nil {
+		focus = resolver.nearestMatchingTargetByPosition(aimedAt, among, false)
+	}
+	if focus == nil || focus.Side == actor.Side || !focus.IsAlive || !actor.IsAlive || tp.answersWithSkill(focus) {
+		return nil
+	}
+	struck := slices.ContainsFunc(attack, func(a *BattleAction) bool {
+		return a.ActorID == actor.ID && a.TargetID == focus.ID && a.ActionType == ActionTypeSkill && !a.IsMiss
+	})
+	if !struck || !CheckCounter(focus.timedView()) {
+		return nil
+	}
+	return tp.buildCounterActions(focus, actor)
 }

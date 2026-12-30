@@ -198,6 +198,9 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 	if isAoE && chainsLong(actor, sk) {
 		actions = append(actions, tp.chainVolleys(actor, targets, sk, cmd.SkillID, actions)...)
 	}
+	if isAoE {
+		actions = append(actions, tp.counterOfFocus(actor, cmd.TargetID, targets, actions)...)
+	}
 
 	actions = append(actions, tp.finishSkill(actor, info, actions)...)
 	tellElement(actions, sk)
