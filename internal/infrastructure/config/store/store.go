@@ -193,6 +193,9 @@ func (s *Store) refreshAll(ctx context.Context) error {
 	if err := s.refreshEvents(ctx); err != nil {
 		return fmt.Errorf("event_schedule: %w", err)
 	}
+	if err := s.refreshNPCs(ctx); err != nil {
+		return fmt.Errorf("npc_schedule: %w", err)
+	}
 	if err := s.refreshTimedMultipliers(ctx); err != nil {
 		return fmt.Errorf("timed_multipliers: %w", err)
 	}
@@ -384,6 +387,8 @@ func (s *Store) refreshByTable(ctx context.Context, table string) error {
 		return s.refreshKV(ctx, table)
 	case TableEventSchedule:
 		return s.refreshEvents(ctx)
+	case TableNPCSchedule:
+		return s.refreshNPCs(ctx)
 	case TableMultipliers:
 		return s.refreshTimedMultipliers(ctx)
 	default:

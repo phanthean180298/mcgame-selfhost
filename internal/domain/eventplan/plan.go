@@ -3,6 +3,7 @@
 // Stopping an event closes its running session at that moment: every event then ends as it does when its hour is over,
 // so prizes already won are paid. A session that would have opened before LiveFrom does not count, so an event that is
 // switched on in the middle of its hour waits for the next one.
+// Near is true from some time before the opening until some time after the end, on the day of the session at the latest.
 package eventplan
 
 import (
@@ -145,4 +146,12 @@ func Last(code string, now time.Time) (Session, bool) { return Of(code).Last(now
 func Running(code string, now time.Time) bool {
 	session, opened := Last(code, now)
 	return opened && now.Before(session.Close)
+}
+
+func Near(code string, now time.Time, lead, stay time.Duration) bool {
+	if session, opened := Last(code, now); opened && now.Before(session.Close.Add(stay)) {
+		return true
+	}
+	next, opens := Last(code, now.Add(lead))
+	return opens && now.Before(next.Close)
 }

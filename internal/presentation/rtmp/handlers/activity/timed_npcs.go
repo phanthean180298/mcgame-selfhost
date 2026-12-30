@@ -1,11 +1,14 @@
-// Characters that stand on a map only while their event runs: players already on the map see them come and go.
+// Characters that stand on a map only for some time: players already on the map see them come and go, and those with a
+// random place get another one each time they appear.
 package activity
 
 import (
 	"context"
+	"math/rand/v2"
 	"time"
 
 	"mcgame-server/internal/application/mirage"
+	"mcgame-server/internal/domain/npcplan"
 	"mcgame-server/internal/gamedata/models"
 
 	"go.uber.org/zap"
@@ -13,18 +16,21 @@ import (
 
 const timedTick = 5 * time.Second
 
-func (h *Handler) StartTimedNPCs(ctx context.Context, npcs []*models.NpcTemplate) {
-	timed := map[*models.NpcTemplate]bool{}
+func (h *Handler) StartTimedNPCs(ctx context.Context, npcs []*models.NpcTemplate, spots func(mapID int) [][2]int) {
+	shown, now := map[*models.NpcTemplate]bool{}, time.Now()
 	for _, npc := range npcs {
-		if npc != nil && npc.EventName() != "" {
-			timed[npc] = npc.IsActiveAt(time.Now())
+		if npc == nil || npc.PosMapID <= 0 {
+			continue
+		}
+		if shown[npc] = npc.IsActiveAt(now); shown[npc] {
+			placeNPC(npc, spots)
 		}
 	}
-	h.logger.Info("event characters found", zap.Int("count", len(timed)))
-	go h.runTimedNPCs(ctx, timed)
+	h.logger.Info("characters with a time of their own are watched", zap.Int("count", len(shown)))
+	go h.runTimedNPCs(ctx, shown, spots)
 }
 
-func (h *Handler) runTimedNPCs(ctx context.Context, timed map[*models.NpcTemplate]bool) {
+func (h *Handler) runTimedNPCs(ctx context.Context, shown map[*models.NpcTemplate]bool, spots func(mapID int) [][2]int) {
 	ticker := time.NewTicker(timedTick)
 	defer ticker.Stop()
 	for {
@@ -32,13 +38,28 @@ func (h *Handler) runTimedNPCs(ctx context.Context, timed map[*models.NpcTemplat
 		case <-ctx.Done():
 			return
 		case now := <-ticker.C:
-			for npc, shown := range timed {
-				if active := npc.IsActiveAt(now); active != shown {
-					timed[npc] = active
-					h.ShowNPC(npc, active)
+			for npc, was := range shown {
+				active := npc.IsActiveAt(now)
+				if active == was {
+					continue
 				}
+				if shown[npc] = active; active {
+					placeNPC(npc, spots)
+				}
+				h.ShowNPC(npc, active)
 			}
 		}
+	}
+}
+
+func placeNPC(npc *models.NpcTemplate, spots func(mapID int) [][2]int) {
+	plan, planned := npcplan.Of(npc.GetID())
+	if !planned || !plan.Random {
+		return
+	}
+	if free := spots(int(npc.PosMapID)); len(free) > 0 {
+		spot := free[rand.IntN(len(free))]
+		npcplan.Move(npc.GetID(), spot[0], spot[1])
 	}
 }
 
@@ -48,7 +69,8 @@ func (h *Handler) ShowNPC(npc *models.NpcTemplate, active bool) {
 		h.tellOnMap(viewers, mapID, "onNpcOff", npc.GetID())
 		return
 	}
-	if view := h.mirageView(mirage.Thing{ID: npc.GetID(), NPC: npc.GetID(), X: int(npc.PosX), Y: int(npc.PosY)}); view != nil {
+	x, y := npc.Spot()
+	if view := h.mirageView(mirage.Thing{ID: npc.GetID(), NPC: npc.GetID(), X: x, Y: y}); view != nil {
 		h.tellOnMap(viewers, mapID, "onNpcOn", view)
 	}
 }

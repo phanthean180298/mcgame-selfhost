@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"mcgame-server/internal/domain/eventplan"
+	"mcgame-server/internal/domain/npcplan"
 )
 
 // GameTimezone is the timezone used for NPC time range calculations.
@@ -31,7 +32,12 @@ var GameTimezone = eventplan.Zone
 //	Example: "0-23|0-6|1-31|0-11|MushroomFruit"
 //	NPC is visible when current time falls within all specified ranges.
 //	Hours: 0-23, DayOfWeek: 0(Sun)-6(Sat), Day: 1-31, Month: 0(Jan)-11(Dec)
+//
+// A row of the admin page or of npcplan goes before the data.
 func (t *NpcTemplate) IsActiveAt(now time.Time) bool {
+	if plan, planned := npcplan.Of(t.GetID()); planned && plan.Mode != npcplan.Data {
+		return plan.Shown(now)
+	}
 	if t.At == "" {
 		return true
 	}
@@ -54,7 +60,7 @@ func (t *NpcTemplate) IsActiveAt(now time.Time) bool {
 // checkEventDateRange handles "new|YYYY/M/D/H/m/s-YYYY/M/D/H/m/s" format.
 // NPC is only visible between startTime and endTime (inclusive).
 func checkEventDateRange(at string, now time.Time) bool {
-	dateRange := strings.TrimPrefix(at, "new|")
+	dateRange, _, _ := strings.Cut(strings.TrimPrefix(at, "new|"), "|")
 
 	// The "-" separates start and end datetimes.
 	// Date parts use "/" so there's exactly one "-" in the string.
@@ -167,4 +173,11 @@ func isInRange(rangeStr string, value int) bool {
 	}
 
 	return value >= start && value <= end
+}
+
+func (t *NpcTemplate) Spot() (int, int) {
+	if x, y, moved := npcplan.Place(t.GetID()); moved {
+		return x, y
+	}
+	return int(t.PosX), int(t.PosY)
 }

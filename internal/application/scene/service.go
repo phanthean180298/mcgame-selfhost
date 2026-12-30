@@ -467,8 +467,7 @@ func (s *Service) GetMapNPCsForClient(ctx context.Context, mapID int) ([]NPCClie
 			continue
 		}
 
-		posX := int(npc.PosX)
-		posY := int(npc.PosY)
+		posX, posY := npc.Spot()
 		resCode := int64(npc.ResCode)
 		npcID := npc.GetID()
 

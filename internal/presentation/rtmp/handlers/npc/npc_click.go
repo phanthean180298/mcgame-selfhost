@@ -6,15 +6,19 @@ package npc
 import (
 	"fmt"
 	"strconv"
+	"time"
 
 	"mcgame-server/internal/domain/character"
 	"mcgame-server/internal/domain/creature"
+	"mcgame-server/internal/domain/npcplan"
 	"mcgame-server/internal/infrastructure/rtmp"
 	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
 	pkgerrors "mcgame-server/pkg/errors"
 
 	"go.uber.org/zap"
 )
+
+const awayText = "Người này hiện không có ở đây."
 
 func (h *Handler) NpcFuncClick(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
 	if len(args) < 1 {
@@ -46,6 +50,10 @@ func (h *Handler) NpcFuncClick(ctx *rtmp.RPCContext, args []interface{}) (interf
 
 	if npcID == 0 {
 		return nil, pkgerrors.ErrInvalidArgs
+	}
+
+	if npcplan.Hidden(npcID, time.Now()) {
+		return nil, ctx.Connection.SendCallback("onSystemSay", awayText)
 	}
 
 	if h.gameData != nil {
@@ -159,6 +167,10 @@ func (h *Handler) ClickNpc(ctx *rtmp.RPCContext, args []interface{}) (interface{
 	}
 	if handled, err := h.tryHandleGuildBuildingNPCClick(ctx, characterID, npcID); handled || err != nil {
 		return nil, err
+	}
+
+	if npcplan.Hidden(npcID, time.Now()) {
+		return nil, ctx.Connection.SendCallback("onSystemSay", awayText)
 	}
 
 	if npcID == 1287 {

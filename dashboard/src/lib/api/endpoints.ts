@@ -108,6 +108,7 @@ export const DASHBOARD_API_ENDPOINTS = {
     backup: "/backup",
     events: "/events",
     eventBoosts: "/events/boosts",
+    npcs: "/npcs",
     donateAccounts: "/donate/accounts",
     donateOrders: "/donate/orders",
     donateReverse: (orderId: number) => `/donate/orders/${orderId}/reverse`,

@@ -166,6 +166,7 @@ const (
 	TableGameTuning     = "game_tuning"
 	TableGMSettings     = "gm_settings"
 	TableEventSchedule  = "event_schedule"
+	TableNPCSchedule    = "npc_schedule"
 	TableMultipliers    = "timed_multipliers"
 	NotifyChannel       = "config_change"
 )

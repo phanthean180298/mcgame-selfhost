@@ -1,0 +1,21 @@
+# When event people stand on their maps
+
+Since 2026-12-30. Phan asked for a settings table and for the people of the events to appear only at, or shortly before, their event.
+
+- Rules: `internal/domain/npcplan` (first rows in the code), table `public.npc_schedule` (replaces them live through `config_change`), admin page **Sự kiện, NPC sự kiện** (`/dashboard/npcs`, operator can save). `supabase/seeds/npc_schedule.sql` equals the code; `plan_test.go` compares them.
+- Modes: `event` (lead minutes before, stay minutes after, never past midnight of the day of the session), `hours` (daily, may cross midnight), `dates` (both days included), `always`, `off`, `data` (the field `at` of the NPC). `is_random` gives another spot of `pl_battle` at each appearance, the same on all channels.
+- `NpcTemplate.IsActiveAt` asks the plan first; `NpcTemplate.Spot` gives the place. `StartTimedNPCs` checks every 5 s and tells players on the map. A person hidden by a plan refuses clicks and shops (`npcplan.Hidden`); a person hidden only by `at` does not.
+- **Deploying:** apply the migration `20261230100000_npc_schedule`, then run the seed by hand. Without the table the server refuses to start; without the seed the page shows "Theo dữ liệu gốc" while the game follows the code.
+
+| NPC | First setting |
+| --- | --- |
+| 41 to 46 Thương Nhân Đạo Cụ | 8-10, 10-14, 14-18, 18-22, 22-24, 0-8 h, random place. Opening hours, maps and stones from hly.com/zixun/z-24869.html; the ends are our choice. The original had one per line, here all channels |
+| 62 to 83, 85 to 87 Thương Nhân Thần Bí | off until the event has its prizes |
+| 61, 928, 1124, 1727 | off, their events do not exist here |
+| 938, 1776, 1799 | 30 min before Boss Thế Giới, Chu Ma Điện, Võ Đài, until the end |
+| 2071 Ảo Cảnh, 2525 Ác Linh | 30 min before, until midnight (prizes and quests are handed in there) |
+| 1572 | event `fishing`, not built, so hidden |
+
+Side effect: the quests of 61, 928, 1124, 1572, 1727 cannot be taken or handed in now, those of 2525 only on Saturday evening.
+
+Not tried in the game or behind the sign-in of the page: tested with a false clock, and the SQL on an empty local Postgres.

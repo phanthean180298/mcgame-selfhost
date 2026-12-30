@@ -206,11 +206,12 @@ func (h *Handler) CreateBoss(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		}
 
 		npcID := npc.GetID()
+		x, y := npc.Spot()
 		bossList[strconv.Itoa(npcID)] = map[string]interface{}{
 			"id":      npcID,
 			"nid":     npcID,
-			"x":       int(npc.PosX),
-			"y":       int(npc.PosY),
+			"x":       x,
+			"y":       y,
 			"name":    npc.Name,
 			"resCode": int64(npc.ResCode),
 			"type":    npc.Type,

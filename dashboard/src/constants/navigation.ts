@@ -88,6 +88,12 @@ export const NAV_GROUPS: readonly NavGroup[] = [
                 href: "/dashboard/events",
             },
             {
+                title: "NPC sự kiện",
+                description:
+                    "Chọn lúc nào NPC hiện trên bản đồ: theo sự kiện, theo giờ, theo ngày",
+                href: "/dashboard/npcs",
+            },
+            {
                 title: "Nút sự kiện",
                 description:
                     "Ẩn hiện nút sự kiện trong game. Ẩn nút chưa chặn sự kiện ở server",
