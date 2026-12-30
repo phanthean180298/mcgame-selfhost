@@ -115,3 +115,4 @@ See `quest-battle-rules.md`.
 - **Còn mở:** giá `rt` của các nhiệm vụ khác (bạc, vàng, chiến tích) máy chủ vẫn chưa trừ. `lm` = -1 của 20 nhiệm vụ: chưa rõ bản gốc có giới hạn lần mỗi ngày không, máy chủ đang cho mỗi nhiệm vụ một lần mỗi ngày.
 - Giá nguyên liệu ở Shop Nguyên Liệu (trả được bằng Kim Phiếu): thường 45, hiếm 89 cho `q` 11; 5 viên `q` 11 chắc chắn ghép ra 1 viên `q` 16.
 - Kiểm tra: `material_exchange_test.go`, `client-web/tests/materialExchange.test.ts`.
+- Auto của client-web có mục "Đổi Kim Phiếu (cấp 40)" (mặc định tắt, chạy sau các mục khác). Chỉ dùng nguyên liệu đúng màu đang có trong túi, đủ Điểm Năng Nổ mới nhận, mỗi nhiệm vụ một lần mỗi ngày; không đi săn, không mua. `auto.json` có thêm `exchanges`, nên phải đóng gói lại dữ liệu cùng lúc với build client-web. Điểm đã tiêu làm giảm mức Bảo Rương Năng Nổ còn nhận được: nên nhận rương trước. Phan không cần nhiệm vụ cho Quyến Cố (30/12).

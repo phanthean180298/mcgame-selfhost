@@ -46,10 +46,11 @@ export function questFacts(): (row: Row) => QuestFacts {
   };
 }
 /** An exchange pays what the server pays, and its story names the same sum. */
+export const isExchange = (row: Row): boolean => row.type === ACTIVITY && row.moneyType === EXCHANGE_PAYS && row.rt === EXCHANGE_PRICE;
 export function exchanged(): (row: Row) => Row {
   const times = Number(/materialExchangeTimes = (\d+)/.exec(readFileSync(join(ROOT, EXCHANGE_RULE), "utf8"))![1]);
   return (row) => {
-    if (row.type !== ACTIVITY || row.moneyType !== EXCHANGE_PAYS || row.rt !== EXCHANGE_PRICE) return row;
+    if (!isExchange(row)) return row;
     const sum = String(Number(row.moneyNum) * times);
     return { ...row, moneyNum: sum, startText: (row.startText ?? "").replace(`đổi lấy ${row.moneyNum} kim phiếu`, `đổi lấy ${sum} kim phiếu`) };
   };

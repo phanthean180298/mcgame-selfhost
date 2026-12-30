@@ -1,11 +1,12 @@
 /** What the automatic player has to know: who gives and takes every quest, where these people stand, where wanted things drop, and the paid rides between maps. */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { AutoData, Boss, Need, QuestRule, Ride } from "../../src/game/auto.ts";
+import type { AutoData, Boss, Exchange, Need, QuestRule, Ride } from "../../src/game/auto.ts";
 import { Corridor, guardOf, isRoom, Tower } from "../../src/game/climbs.ts";
 import type { Handbook } from "../../src/game/handbook.ts";
 import { Step } from "../../src/game/quests.ts";
 import { ROOT, rowsOf, type Row } from "./names.ts";
+import { isExchange } from "./quests.ts";
 
 const [ITEM_TABLE, ITEM, CREATURE, PET] = ["29", "1", "2", "3"];
 const BOARD = "9";
@@ -32,6 +33,15 @@ function roundsOf(people: ReadonlyMap<string, Row>): { readonly bosses: Readonly
   });
   const trials = [...code("loop_trial.go").matchAll(/^\s*(\d+): (\d+),/gm)].map(([, npc, quest]) => [quest!, [Number(npc)]] as const);
   return { bosses: Object.fromEntries(bosses), trials: Object.fromEntries(trials) };
+}
+/** Five qualities make one colour, as in "ColorFromQuality" of the server. */
+const QUALITIES = 5;
+export function exchangesOf(quests: readonly Row[], needs: ReadonlyMap<string, readonly Row[]>): Readonly<Record<string, Exchange>> {
+  return Object.fromEntries(quests.filter(isExchange).map(({ id, rn }) => {
+    const wanted = needs.get(id!) ?? [];
+    if (wanted.length !== 1 || count(wanted[0]!.num) !== 1) throw new Error(`Exchange ${id} does not ask for one material.`);
+    return [id!, [count(wanted[0]!.itemId), Math.ceil(count(wanted[0]!.q) / QUALITIES), count(rn)] as const];
+  }));
 }
 /** The bosses of the handbook as the server has them. How often each may be fought comes with its answer. */
 function handbookOf(people: ReadonlyMap<string, Row>): Handbook {
@@ -101,7 +111,7 @@ export function packAuto(save: (name: string, data: string) => void): void {
   const guides = people.filter(({ type }) => type === TRAVEL);
   for (const { id } of guides) wanted.add(Number(id));
   const data: AutoData = {
-    quests: rules, foes, drops, loops, rounds, bosses, prey, sellers, handbook: handbookOf(everyone), flights: rowsOf("TBL_MAP").filter(({ t }) => count(t) > 0).map(({ id }) => Number(id)), needs: board, rides: ridesOf(guides, maps),
+    quests: rules, exchanges: exchangesOf(quests, needs), foes, drops, loops, rounds, bosses, prey, sellers, handbook: handbookOf(everyone), flights: rowsOf("TBL_MAP").filter(({ t }) => count(t) > 0).map(({ id }) => Number(id)), needs: board, rides: ridesOf(guides, maps),
     people: Object.fromEntries(people.filter(({ id }) => wanted.has(Number(id))).map(({ id, posMapId, posX, posY, name }) => [id!, [Number(posMapId), count(posX), count(posY), (name ?? "").trim()]])),
   };
   save("data/auto.json", JSON.stringify(data));

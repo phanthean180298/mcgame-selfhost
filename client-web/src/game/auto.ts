@@ -30,9 +30,12 @@ export interface AutoData {
   /** Who sells, by shop. */
   readonly sellers: Readonly<Record<string, readonly number[]>>;
   readonly handbook: Handbook;
+  /** Quests of the merchant guilds that pay Kim Phiếu for one material and points of the day. */
+  readonly exchanges: Readonly<Record<string, Exchange>>;
   /** Maps a scroll leads to. */
   readonly flights: readonly number[];
 }
+export type Exchange = readonly [item: number, color: number, points: number];
 export type Need = readonly [kind: number, target: number, count: number];
 /** Something a shop sells for silver, and the person who sells it. */
 export interface Ware { readonly npc: number; readonly good: Good }
@@ -53,7 +56,7 @@ export type Hunts = Readonly<Record<string, readonly number[]>>;
 const [NEWCOMER, MAIN, WORLD, BOARD] = [1, 2, 4, 9];
 const STORIES: Readonly<Partial<Record<Program, readonly number[]>>> = { main: [NEWCOMER, MAIN], side: [WORLD], board: [BOARD] };
 export const Loops: Readonly<Partial<Record<Program, number>>> = { demon: 16, order: 4, training: 6, pets: 5, guild: 2, long: 9 };
-export const PROGRAMS = ["main", "side", "board", "demon", "order", "training", "pets", "guild", "long", "strong", "handbook", "tower", "corridor", "trials"] as const;
+export const PROGRAMS = ["main", "side", "board", "demon", "order", "training", "pets", "guild", "long", "strong", "handbook", "tower", "corridor", "trials", "exchange"] as const;
 export type Program = (typeof PROGRAMS)[number];
 /** Numbers of the climbs among the loops that are closed. */
 export const Climbs: Readonly<Partial<Record<Program, number>>> = { tower: -3, corridor: -4, trials: -5 };
@@ -134,6 +137,10 @@ export interface Situation {
   /** Loops that are over for now, or that the server refused. */
   readonly closed: ReadonlySet<number>;
   readonly countOf: (item: number) => number;
+  /** The same for materials, which count only in the wanted colour. */
+  readonly materialsOf: (item: number, color: number) => number;
+  /** Points of the day that are left to spend. */
+  readonly points: number;
   readonly reach: ReadonlyMap<number, Reach>;
   /** What may be bought. Nothing when the player does not want to pay. */
   readonly wares: Wares;
@@ -180,6 +187,19 @@ function workOn(quest: Work, data: AutoData, hunts: Hunts, now: Situation): Job 
   return undefined;
 }
 
+/** Gives away only what lies in the bag: nothing is hunted or bought for an exchange. */
+function exchangeJobs(now: Situation, data: AutoData, open: ReadonlyMap<number, Progress>): readonly Job[] {
+  return Object.entries(data.exchanges).flatMap(([key, [item, color, points]]): readonly Job[] => {
+    const [quest, rule] = [Number(key), data.quests[key]];
+    if (!rule || now.skipped.has(quest) || now.points < points || now.materialsOf(item, color) < 1) return [];
+    const taken = open.get(quest);
+    const npc = taken ? rule[9] : rule[8];
+    const map = data.people[npc]?.[0];
+    if (map === undefined || !now.reach.has(map)) return [];
+    if (taken) return taken.state === QuestState.done ? [{ act: "finish", quest, npc, map }] : [];
+    return !now.done.has(quest) && mayTake(rule, now.self, now.done, now.countOf) ? [{ act: "take", quest, npc, map }] : [];
+  });
+}
 /** Whether a quest of the board can be played to its end from here. */
 export function canPlay(id: number, data: AutoData, hunts: Hunts, now: Situation): boolean {
   const [rule, needs] = [data.quests[id], data.needs[id]];
@@ -207,6 +227,12 @@ export function nextJob(now: Situation, data: AutoData, hunts: Hunts): Job | und
       const door = doorOf(climb, now.map);
       if (closed.has(height) || !mayClimb(climb, numberOf(self, "level")) || !reach.has(door)) continue;
       return { act: "climb", climb, quest: height, map: door };
+    }
+    if (program === "exchange") {
+      const jobs = exchangeJobs(now, data, open);
+      const job = nearest(jobs.filter(({ act }) => act === "finish")) ?? nearest(jobs);
+      if (job) return job;
+      continue;
     }
     const [loop, types] = [Loops[program], STORIES[program]];
     const belongs = (id: number): boolean => (loop === undefined ? types!.includes(data.quests[id]?.[0] ?? 0) : data.rounds[id] === loop);

@@ -68,6 +68,8 @@ export class Auto {
   private climbing = new Climbing();
   private readonly called = new Map<string, number>();
   private readonly fails = new Map<string, number>();
+  /** Points of the day, read only for the exchanges that cost them. */
+  private points = 0;
   private toldHunt: { readonly quest: number; readonly at: number } | undefined;
   private huntedSince: { readonly key: string; readonly at: number } | undefined;
 
@@ -152,6 +154,7 @@ export class Auto {
       const [data, { ways, hunts }] = await Promise.all([autoData(), roads()]);
       this.wares = this.settings.buys ? waresOf(await shops(), data.sellers) : new Map();
       await this.readQuests();
+      await this.readPoints();
       let sure = false;
       while (turn === this.turn) {
         /** Not every kill is told, so the quests are read after each fight. */
@@ -161,7 +164,7 @@ export class Auto {
         const now = this.situation(data, ways);
         const job = nextJob(now, data, hunts);
         /** A thing may come a moment after its quest, so the run only ends when a second look finds nothing either. */
-        if (!job && !sure) { sure = true; await pause(CALL_PAUSE); await this.readQuests(); continue; }
+        if (!job && !sure) { sure = true; await pause(CALL_PAUSE); await this.readQuests(); await this.readPoints(); continue; }
         if (!job) throw new Finished(this.skipped.size > 0 ? `Đã làm hết việc tự làm được. Bỏ qua ${this.skipped.size} nhiệm vụ cần tự tay làm.` : "Đã làm hết việc tự làm được. Nhiệm vụ còn lại cần tự tay làm.");
         sure = false;
         this.fight.wanted = job.act === "catch" ? job.target : undefined;
@@ -223,7 +226,8 @@ export class Auto {
     const { session, scene } = this;
     return {
       map: scene.mapId, self: session.self, quests: session.quests.values(), done: session.done, skipped: this.skipped, closed: this.closed, programs: this.settings.programs,
-      countOf: (item) => this.countOf(item),
+      countOf: (item) => this.countOf(item), points: this.points,
+      materialsOf: (item, color) => [...lying(session.things, Places.bag).values()].reduce((sum, thing) => sum + (!thing.equipment && thing.template === item && thing.color === color ? thing.count : 0), 0),
       reach: this.reach(data, ways), wares: this.wares, pay: session.pay,
     };
   }
@@ -256,6 +260,11 @@ export class Auto {
   }
   /** A late answer is no reason to end a run: what was known before still counts. */
   private readQuests(): Promise<void> { return this.ask("quests", () => this.session.loadQuests()).catch(() => undefined); }
+
+  private async readPoints(): Promise<void> {
+    if (!this.settings.programs.includes("exchange")) return;
+    this.points = await this.ask("points", () => this.session.ask("getCharDiaryData")).then(({ act }) => Number(act) || 0, () => this.points);
+  }
 
   /** One step of the plan. A quest that keeps failing is left out of this run. */
   private async attempt(job: Job, turn: number, step: () => Promise<boolean>): Promise<void> {
@@ -316,6 +325,7 @@ export class Auto {
         this.closeLoop(data, data.rounds[job.quest]);
         this.handedIn(job.quest);
         await this.readQuests();
+        await this.readPoints();
         return true;
       case "loop":
         this.say("Đi nhận vòng nhiệm vụ mới…");

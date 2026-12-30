@@ -3,9 +3,9 @@ import type { AutoData } from "../src/game/auto.ts";
 import { Step, type Progress } from "../src/game/quests.ts";
 import { QuestState } from "../src/game/talk.ts";
 
-const [HOME, FIELD, GIVER, QUEST, CREATURE, NOTE] = [1, 2, 10, 100, 55, 300];
+const [HOME, FIELD, GIVER, QUEST, CREATURE, NOTE, SWAP] = [1, 2, 10, 100, 55, 300, 400];
 const data: AutoData = {
-  quests: { [QUEST]: [2, 1, 0, 0, [], 0, [], [], GIVER, GIVER], [NOTE]: [9, 1, 0, 0, [], 0, [], [], -1, GIVER] }, foes: {}, drops: {}, rides: {}, people: { [GIVER]: [HOME, 400, 400, "A"] }, loops: {}, rounds: {}, bosses: {}, prey: { [QUEST]: [CREATURE] }, needs: { [NOTE]: [[Step.kill, CREATURE, 2]] }, sellers: {}, handbook: { bosses: [[900, 5, 0, "Gà"], [901, 4, 1, "Rồng"]] }, flights: [],
+  quests: { [QUEST]: [2, 1, 0, 0, [], 0, [], [], GIVER, GIVER], [NOTE]: [9, 1, 0, 0, [], 0, [], [], -1, GIVER], [SWAP]: [6, 1, 0, 0, [], 0, [], [], GIVER, GIVER] }, foes: {}, drops: {}, rides: {}, people: { [GIVER]: [HOME, 400, 400, "A"] }, loops: {}, rounds: {}, bosses: {}, exchanges: { [SWAP]: [22, 3, 6] }, prey: { [QUEST]: [CREATURE] }, needs: { [NOTE]: [[Step.kill, CREATURE, 2]] }, sellers: {}, handbook: { bosses: [[900, 5, 0, "Gà"], [901, 4, 1, "Rồng"]] }, flights: [],
 };
 vi.mock("../src/ui/data.ts", () => ({
   autoData: () => Promise.resolve(data), questRow: () => Promise.resolve(["Diệt nấm"]),
@@ -228,4 +228,16 @@ test("somebody who cannot fly leaves the quest out", async () => {
   await vi.advanceTimersByTimeAsync(60_000);
   expect(calls).not.toContain("fight");
   expect(auto.log.some((line) => line.includes("chỉ gặp khi bay"))).toBe(true);
+});
+
+test("a material of the bag is handed to the guild while the points last", async () => {
+  const pile = { id: 1, equipment: false, template: 22, color: 3, place: 2101, count: 2 };
+  let points = 6;
+  const { auto, calls, session } = world({ things: new Map([[1, pile]]), ask: () => Promise.resolve({ act: points }) });
+  session.takeQuest = (id: number) => { calls.push("take"); session.quests.set(id, { id, state: QuestState.done, npc: GIVER, steps: [] } as unknown as Progress); return Promise.resolve(); };
+  session.finishQuest = (id: number) => { calls.push("finish"); points -= 6; session.quests.delete(id); return Promise.resolve(); };
+  auto.start({ ...settings, programs: ["exchange"] });
+  await vi.advanceTimersByTimeAsync(120_000);
+  expect(calls).toEqual(["take", "finish", "stand"]);
+  expect(auto.state).toBe("off");
 });
