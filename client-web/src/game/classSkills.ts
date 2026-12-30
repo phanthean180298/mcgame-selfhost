@@ -42,9 +42,15 @@ const KNIGHT: Readonly<Record<string, Effect>> = {
   "liệt diệm": shows("414"),
   "hồng liên xung trảm": shows("444"),
 };
+/**
+ * Warrior and Healer, 30 Dec 2026. Phan knew 319 (a crystal that breaks) as Phá Toái and 325 as Thần Chi Mệnh, and that the numbers of one class lie together.
+ * 320 is the next number after Phá Toái, so it stands for Hậu Phát Chế Nhân: a guess. 321 to 324, 326, 327 and 330 are missing in our files.
+ */
+const WARRIOR: Readonly<Record<string, Effect>> = { "phá toái": shows("319"), "hậu phát chế nhân": shows("320") };
+const HEALER: Readonly<Record<string, Effect>> = { "thần chi mệnh": shows("325") };
 /** The two skills of the rabbit throw an electric bolt at everyone they reach. No table of the original names their picture, so the bolt and its strike are drawn anew for the owner (30 Dec 2026). */
 const RABBIT_BOLT: Effect = { look: "2080130900009", bullet: "2080130900008", aimed: true, beat: 0 };
 const RABBIT: Readonly<Record<string, Effect>> = { "nhịp đập trái tim": RABBIT_BOLT, "quyến luyến không rời": RABBIT_BOLT };
 /** The server tells the element of a Marksman skill beside the name. Without it nothing is known here. Skills of the Knight have none. */
-export const classSkillEffect = (name: string, element: number): Effect | undefined => SKILLS[name]?.[element] ?? KNIGHT[name] ?? RABBIT[name];
-export const CLASS_SKILL_LOOKS: readonly string[] = [...Object.values(SKILLS).flatMap((all) => Object.values(all)), ...Object.values(KNIGHT)].flatMap(({ look, wide, bullet, own }) => [look, wide, bullet, own].filter((one) => one !== undefined));
+export const classSkillEffect = (name: string, element: number): Effect | undefined => SKILLS[name]?.[element] ?? KNIGHT[name] ?? WARRIOR[name] ?? HEALER[name] ?? RABBIT[name];
+export const CLASS_SKILL_LOOKS: readonly string[] = [...Object.values(SKILLS).flatMap((all) => Object.values(all)), ...[KNIGHT, WARRIOR, HEALER].flatMap((all) => Object.values(all))].flatMap(({ look, wide, bullet, own }) => [look, wide, bullet, own].filter((one) => one !== undefined));

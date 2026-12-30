@@ -580,6 +580,12 @@ Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đ
 - `own`: hình trên người ra chiêu trước khi chạy vào (Bài Sơn Đảo Hải, 439). `around`: hình quét một lần quanh người ra chiêu, không hiện trên từng mục tiêu (Hoành Tảo Thiên Quân, 440). Máy chủ không gửi lệnh chạy vào khi chiêu trúng nhiều mục tiêu, nên `lunge` và `homeward` trong `arena.ts` tự cho chạy vào rồi về, như trong video.
 - Chưa ghép: Ngọc Thạch Thiêu, Cường Hóa Tinh Chuẩn, Cường Hóa Bạo Nộ, Linh Hồn Võ Thánh, Ý Chí Tà Ma.
 
+## Hình chiêu Chiến Binh và Danh Y (30/12/2026)
+
+- Phan chốt: Phá Toái 319, Thần Chi Mệnh 325, Họa Địa Vi Lao giữ vòng chữ phong ấn (021), Xung Kích giữ hình cũ (010005). Thuẫn Kích không phải khối đá 303. Số của một nghề nằm gần nhau.
+- Hậu Phát Chế Nhân 320 là đoán theo số kế bên. Hình gốc trong máy thiếu 321 đến 324, 326, 327, 330.
+- Trang xem mọi hiệu ứng gốc theo số, có ô ghi tên chiêu: `~/Documents/mcgame-art/hieu-ung-goc/index.html` (dựng bằng `mcgame-art/dong-tac-thu/cong-cu/trang-goc.ts`). Không đưa lên mạng.
+
 ## Hình chiêu Xạ Thủ (29/12/2026)
 
 - Bảng ở `client-web/src/game/classSkills.ts`, tra theo tên chiêu và nguyên tố. Server gửi `element` cạnh `skill` (`tellElement` trong `element_chain.go`), vì một tên như Phi Vũ có sáu nguyên tố.
