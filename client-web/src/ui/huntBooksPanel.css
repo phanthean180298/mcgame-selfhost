@@ -1,0 +1,4 @@
+.hunt-money { display: grid; gap: 4px; }
+.hunt-money .purse { display: flex; align-items: center; gap: 4px; margin: 0; color: #fffcad; font-size: 11px; white-space: nowrap; }
+.hunt-money .purse .field { flex: none; width: 92px; font-weight: 400; }
+.hunt-books > .hunt-note { margin: 0; font-size: 11px; line-height: 1.25; }

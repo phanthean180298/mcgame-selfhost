@@ -2,7 +2,8 @@
 // lasts is stated only in the item's original text (the info column), so it is written here. Food without
 // a buff of its own name uses the buff with the same icon or the same stated numbers. Food that states no
 // length and food against ghosts are left out (food for pets: effect_pet_food.go), so their use is refused.
-// Using a second one early adds to what is left.
+// Using a second one early adds to what is left. Encounter books from 1000001 are our own longer ones, sold for silver
+// in shop 137.
 package item
 
 import (
@@ -83,6 +84,14 @@ var encounterBooks = map[int]longBuffRule{
 	1873: {buffID: appbuff.EncounterInPlace, length: 6 * time.Hour},
 	2055: {buffID: appbuff.FullEncounter, length: quarterHour},
 	2056: {buffID: appbuff.FullEncounter, length: time.Hour},
+
+	1000001: {buffID: appbuff.EncounterInPlace, length: 12 * time.Hour},
+	1000002: {buffID: appbuff.FullEncounter, length: 3 * time.Hour},
+	1000003: {buffID: appbuff.FullEncounter, length: 6 * time.Hour},
+	1000004: {buffID: appbuff.FullEncounter, length: 12 * time.Hour},
+	1000005: {buffID: appbuff.SureEncounter, length: 3 * time.Hour},
+	1000006: {buffID: appbuff.SureEncounter, length: 6 * time.Hour},
+	1000007: {buffID: appbuff.SureEncounter, length: 12 * time.Hour},
 }
 
 func foodRule(templateID int) (longBuffRule, bool) {

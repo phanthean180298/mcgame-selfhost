@@ -30,6 +30,10 @@ func TestFoodAndExpBooksStartTheirBuff(t *testing.T) {
 		{2051, 502, 1381, 0, 6 * time.Hour}, {1856, 502, appbuff.ExpFourfold, 0, time.Hour},
 		{369, 500, appbuff.ExpHalfMore, 0, 12 * time.Hour}, {1141, 500, appbuff.ExpTriple, 0, 3 * time.Hour},
 		{2274, 500, appbuff.PetExpTriple, 0, time.Hour},
+		{1857, 500, appbuff.EncounterInPlace, 0, time.Hour}, {1000001, 500, appbuff.EncounterInPlace, 0, 12 * time.Hour},
+		{1000002, 500, appbuff.FullEncounter, 0, 3 * time.Hour}, {1000003, 500, appbuff.FullEncounter, 0, 6 * time.Hour},
+		{1000004, 500, appbuff.FullEncounter, 0, 12 * time.Hour}, {1000005, 500, appbuff.SureEncounter, 0, 3 * time.Hour},
+		{1000006, 500, appbuff.SureEncounter, 0, 6 * time.Hour}, {1000007, 500, appbuff.SureEncounter, 0, 12 * time.Hour},
 	}
 	for _, c := range cases {
 		service, repo := unfinishedItemsService(t, models.ItemTemplateTemplate{ID: int64(c.item), Type: float64(c.kind), UseType: 1})

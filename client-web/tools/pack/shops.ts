@@ -13,8 +13,8 @@ const RETIRED = new Set([...readFileSync(join(ROOT, "internal/domain/item/retire
 const TABS = [["Pet", "67"], ["Quý", "65"], ["Ng.liệu", "66"], ["B.thạch", "36"], ["Sách", "35"], ["Skill", "81"], ["Điểm", "70"], ["Thời trang", "88"], ["Vật phẩm bay", "89"]] as const;
 const MARKED = [["Hot", "1"], ["Sale", "2"], ["New", "4"]] as const;
 const BONUSES = [["mainProp1", "mainPropNum1"], ["mainProp2", "mainPropNum2"], ["prop1", "propNum1"], ["prop2", "propNum2"]] as const;
-/** Shops that a window opens by itself (openShopDirect), so no person names them: 98 takes the points of the pet arena, 136 those of the arena of ordinary pets. */
-const OF_WINDOWS = ["98", "136"];
+/** Shops that a window opens by itself (openShopDirect), so no person names them: 98 takes the points of the pet arena, 136 those of the arena of ordinary pets, 137 sells hunting books for silver. */
+const OF_WINDOWS = ["98", "136", "137"];
 const count = (value: string | undefined): number => Number(value) || 0;
 type Templates = ReadonlyMap<string, Row>;
 
