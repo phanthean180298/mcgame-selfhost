@@ -1,5 +1,6 @@
 /** A packed animation: textures on a few sheets, and for each frame where they go. Loaded once and shared by all who look the same. */
 import { Assets, Rectangle, Texture } from "pixi.js";
+import { pause } from "../clock.ts";
 import { sheetFile, sheetPictures } from "./pictures.ts";
 import { isPlain, painted, PLAIN, shadeKey, type Shade } from "./shade.ts";
 
@@ -22,11 +23,31 @@ interface Known { readonly sheet: Promise<Sheet>; readonly asked: number }
 const STAY = 2;
 const known = new Map<string, Known>();
 let changes = 0;
+/** Sheets on their way, good or bad. */
+const coming = new Set<Promise<unknown>>();
+/** A figure asks for its clothes only a moment after it stands there. */
+const MOMENT = 40;
+/** What is on its way at this moment. */
+export const sheetsComing = (): ReadonlySet<Promise<unknown>> => new Set(coming);
+/** Everything asked for since then is there, or could not be read. A sheet that hangs since an earlier map holds nothing up. */
+export async function sheetsRead(before: ReadonlySet<Promise<unknown>>): Promise<void> {
+  const missing = (): Promise<unknown>[] => [...coming].filter((one) => !before.has(one));
+  await pause(MOMENT);
+  while (missing().length > 0) {
+    await Promise.allSettled(missing());
+    await pause(MOMENT);
+  }
+}
 
 /** Figures in another colour get their own painted pages, shared by all of that colour. */
 export function loadSheet(name: string, shade: Shade = PLAIN): Promise<Sheet> {
   const key = shadeKey(name, shade);
   const made = known.get(key)?.sheet ?? (isPlain(shade) ? read(name) : loadSheet(name).then((sheet) => ({ ...sheet, textures: painted(sheet.textures, shade) })));
+  if (!known.has(key)) {
+    coming.add(made);
+    const read = (): void => { coming.delete(made); };
+    made.then(read, read);
+  }
   known.set(key, { sheet: made, asked: changes });
   made.catch(() => known.delete(key));
   return made;

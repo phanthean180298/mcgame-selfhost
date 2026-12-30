@@ -1,4 +1,5 @@
 /** The keys of the original (MINIMAPCANVAS_S, SYSTEMBARCANVAS_S and BATTLESETTINGPANEL of its words). They go by the place of the key, so a Vietnamese keyboard does not change them. */
+import { isCovered } from "./entry/splash.ts";
 export type Keys = Readonly<Record<string, () => void>>;
 export interface Pressed { readonly code: string; readonly ctrlKey: boolean; readonly metaKey: boolean; readonly altKey: boolean; readonly repeat: boolean; readonly writes: boolean }
 
@@ -16,6 +17,7 @@ function rollChat(ui: HTMLElement, down: number): void {
 
 export function watchKeys(ui: HTMLElement, inFight: () => boolean, world: Keys, fight: Keys): void {
   addEventListener("keydown", (event) => {
+    if (isCovered()) return;
     const { code, key, ctrlKey, metaKey, altKey, repeat, target } = event;
     if (ctrlKey && (key === "ArrowUp" || key === "ArrowDown")) {
       event.preventDefault();

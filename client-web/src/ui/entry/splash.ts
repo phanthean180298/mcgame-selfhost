@@ -1,4 +1,4 @@
-/** The dark river with lotus and weapons between the choice of a character and the map. It covers real loading only and never adds waiting: the map shows as soon as it is ready. */
+/** The dark river with lotus and weapons between the choice of a character and the map. Between two maps mapCover.ts shows another screen, held by the same rules. It covers real loading only and never adds waiting: the map shows as soon as it is ready. */
 import { make } from "../dom.ts";
 import "./splash.css";
 import left from "./left.webp";
@@ -25,8 +25,9 @@ export function warmSplash(): void {
   else setTimeout(fetchAll, 500);
 }
 
+/** Whether a loading screen lies over the game, so that keys must not reach it. */
+export const isCovered = (): boolean => current !== undefined;
 export function showSplash(name: string): void {
-  endSplash(false);
   const words = make("p", "splash-words", `${name} đang vào bản đồ…`);
   words.role = "status";
   const bar = make("div", "splash-bar", make("div", "splash-tube", make("div", "splash-fill")), make("div", "splash-tip", picture(tip, "")));
@@ -37,10 +38,17 @@ export function showSplash(name: string): void {
     picture(left, "splash-side left"), picture(right, "splash-side right"),
     make("div", "splash-middle", Object.assign(picture(logo, "splash-logo"), { alt: "Vô Ưu Đại Lục" }), bar, words));
 
-  const fill = (part: number): void => {
+  raise({ view, words, opening: OPENING, fill: (part) => {
     view.style.setProperty("--part", String(part));
     bar.ariaValueNow = String(Math.round(part * 100));
-  };
+  } });
+}
+
+export interface Cover { readonly view: HTMLElement; readonly words: HTMLElement; /** How long it takes to part, in milliseconds. */ readonly opening: number; fill(part: number): void }
+/** Lays a loading screen over the game and fills its bar as the files of the map come. */
+export function raise({ view, words, opening, fill }: Cover): void {
+  endSplash(false);
+  fill(0);
   let files = 0;
   const watcher = new PerformanceObserver((list) => {
     files += list.getEntries().filter(({ name: file }) => file.includes("/art/maps/")).length;
@@ -62,7 +70,7 @@ export function showSplash(name: string): void {
       if (!shown) return view.remove();
       fill(1);
       view.classList.add("open");
-      setTimeout(() => view.remove(), OPENING);
+      setTimeout(() => view.remove(), opening);
     },
   };
 }

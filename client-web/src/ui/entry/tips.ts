@@ -1,0 +1,23 @@
+/** The hints under the loading screen, from GAMEPREDEF_S[346] of the original. Left out: Flash and browsers, the old name and its home page, and what works in another way here. */
+export const TIPS: readonly string[] = [
+  "Mở bảng trang bị, nhấp chọn loại vật phẩm muốn gỡ xuống sau đó để vào chỗ trống trong túi đồ là được.",
+  "Trong bảng kỹ năng, có thể trực tiếp học tập hoặc thăng cấp kỹ năng!",
+  "Đến Vân Đài có thể hoàn thành các nhiệm vụ phụ và nhiệm vụ chính Vua Nấm.",
+  "Tại các thành lớn có bán các loại trang bị trắng, các loại trang bị cấp độ cao muốn có phải chế tạo.",
+  "Sau khi vào game, bạn sẽ dễ dàng thăng cấp khi đối thoại với tất cả NPC tại Xuất Vân Thôn để hoàn thành các nhiệm vụ!",
+  "Mọi người có thể thông qua Xuất Vân Thôn qua Đông Xuất Vân để đến Đông Huyền Thành, hãy nỗ lực để mở ra một giai thoại mới!",
+  "Tại mini Map chỉ cần nhấp chọn nơi muốn đến, hệ thống sẽ tự động di chuyển nhân vật đến địa điểm cần đến!",
+  "Kỹ năng và các loại thuốc đều có thể thiết lập ở bảng phím tắt nhanh, điều này sẽ giúp ích nhiều trong quá trình đánh quái, tăng máu!",
+  "Các bạn có thể thiết lập tự động đánh quái, với các thiết lập đơn giản là đặt kỹ năng và dược phẩm!",
+  "Luôn chú ý bảng “Nhiệm vụ có thể nhận”, điều này sẽ giúp bạn thăng cấp rất nhanh!",
+  "Chế tạo trang bị siêu việt, luyện hóa Pet cực mạnh đây chính là hai hệ thống đặc sắc khiến quá trình tham gia game của bạn dễ dàng hơn!",
+  "Cùng bạn bè lập nhóm để tham gia, chiến đấu thì càng thêm dễ dàng và thú vị hơn, đặc biệt là có thể phát huy tinh thần hợp tác!",
+  "Tại Vân Đài các tân thủ có thể gặp Sứ Giả để tiến hành trị liệu!",
+  "Khi phân phối điểm thuộc tính nhân vật cần phải chính xác!",
+  "Nhớ chú ý! Trong chiến đấu khi chạy trốn cũng không phải luôn thành công, mà có tỉ lệ thất bại nhất định!",
+  "Muốn giảm cảm giác chật chội của Túi đồ, các bạn có thể cất giữ các vật phẩm tại NPC Thủ Kho!",
+  "Tại Tiệm tạp hóa chúng ta có thể mua các loại hồi phù!",
+  "Sau khi đạt đến cấp độ 10, đừng quên đến gia tộc của mình để làm nhiệm vụ thăng cấp nghề nghiệp từ đó tiếp tục thăng cấp kỹ năng!",
+  "Luôn chú ý “Nhiệm vụ trưởng thành” vì kinh nghiệm thưởng rất lớn, thăng cấp nhanh như diều gặp gió!",
+  "Tại Xuất Vân Thôn, nếu bạn và Pet sinh mệnh lực thấp (HP) có thể đến Y tá Loli để tiến hành trị liệu!",
+];

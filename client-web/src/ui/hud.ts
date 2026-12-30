@@ -1,4 +1,5 @@
 import { make } from "./dom.ts";
+import { coverMap, warmCover } from "./entry/mapCover.ts";
 import { endSplash, tellSplash } from "./entry/splash.ts";
 
 /** Notes stand as in the original: red words without a box, three at a time, the others wait. Long ones stay longer than its two seconds. */
@@ -7,7 +8,7 @@ const NEWS_TIME = 12_000;
 /** The newest news stands on a banner, the older ones below it. */
 const NEWS_LINES = 4;
 
-export interface Place { map(name: string): void; /** Another map is loading. */ wait(waits: boolean): void; tell(words: string): void; /** For everybody: an event starts, somebody finds a treasure. */ news(words: string): void; stop(words: string): void; /** The name of the map opens the map window. */ onMap: () => void }
+export interface Place { map(name: string): void; /** Another map is loading: the loading screen covers the game. The words under it show if it takes longer than that screen stays. */ wait(waits: boolean): void; tell(words: string): void; /** For everybody: an event starts, somebody finds a treasure. */ news(words: string): void; stop(words: string): void; /** The name of the map opens the map window. */ onMap: () => void }
 
 export function showPlace(ui: HTMLElement): Place {
   const map = make("button", "", "Đang tải bản đồ…");
@@ -40,10 +41,11 @@ export function showPlace(ui: HTMLElement): Place {
     while (news.children.length > NEWS_LINES) news.lastElementChild!.remove();
     window.setTimeout(() => line.remove(), NEWS_TIME);
   };
+  warmCover();
   const loading = make("p", "map-wait", "Tải bản đồ…");
   loading.role = "status";
   loading.hidden = true;
   ui.replaceChildren(loading, make("header", "hud", make("p", "place", map)), news, status);
-  const place: Place = { onMap: () => undefined, map: (name) => { map.textContent = name; waiting = []; status.replaceChildren(); endSplash(true); }, wait: (waits) => { loading.hidden = !waits; }, tell, news: announce, stop: (words) => { endSplash(false); tellSplash(words); status.replaceChildren(make("p", "", words)); waiting = []; } };
+  const place: Place = { onMap: () => undefined, map: (name) => { map.textContent = name; waiting = []; status.replaceChildren(); endSplash(true); }, wait: (waits) => { loading.hidden = !waits; if (waits) coverMap(); else endSplash(true); }, tell, news: announce, stop: (words) => { endSplash(false); tellSplash(words); status.replaceChildren(make("p", "", words)); waiting = []; } };
   return place;
 }

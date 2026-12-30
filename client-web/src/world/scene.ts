@@ -18,6 +18,7 @@ import { wayTo } from "../game/quests.ts";
 import type { Work } from "../game/gathering.ts";
 import { roads, wornData } from "../ui/data.ts";
 import { changeMap, loadSheet } from "./sheet.ts";
+import { Arrival, fetchAgain } from "./arrival.ts";
 import { Sky } from "./sky.ts";
 import type { Trays } from "../ui/trays.ts";
 import { mapPicture } from "./pictures.ts";
@@ -64,9 +65,13 @@ const TALKING = 110;
 /** Quest states of the original, and how they show over the head of an NPC. */
 const MARKS: Readonly<Record<number, readonly [string, string]>> = { 102: ["!", "#ffd83d"], 103: ["?", "#b9c6cc"], 104: ["?", "#ffd83d"] };
 
+const NOT_READ = "Chưa tải được bản đồ. Hãy tải lại trang.";
+const TRY_AGAIN = { strategy: "retry", retryCount: 2, retryDelay: 700 } as const;
+
 async function readGround(map: MapFile): Promise<Ground> {
   if (!map.ground) return new Ground(undefined, map.width, map.width, map.height);
-  const answer = await fetch(`/art/maps/${map.id}.bin`);
+  const answer = await fetchAgain(`/art/maps/${map.id}.bin`);
+  if (!answer.ok) throw new Error(NOT_READ);
   const bytes = new Uint8Array(await new Response(answer.body!.pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
   return new Ground(bytes, map.ground[0], map.width, map.height);
 }
@@ -123,6 +128,9 @@ export class Scene implements MapEvents {
   /** Another map is loading, or it is there. */
   onWait: (waits: boolean) => void = () => undefined;
   private isWaiting = false;
+  private arrival = new Arrival();
+  /** The ground and the things of this map are on the screen, though maybe still behind the loading screen. */
+  private isLaid = false;
   onLost: () => void = () => undefined;
   onSay: (words: string) => void = () => undefined;
   onError: (error: unknown) => void = () => undefined;
@@ -168,17 +176,18 @@ export class Scene implements MapEvents {
     const going = this.open(id, x, y);
     const { visit } = this;
     going.catch((error: unknown) => {
-      if (visit === this.visit) this.onWait(false);
-      this.onError(error);
+      if (visit !== this.visit) return console.warn(String(error));
+      this.onWait(false);
+      this.onError(error instanceof Error && error.message.startsWith("Bản đồ") ? error : new Error(NOT_READ, { cause: error }));
     });
   }
-  people(all: readonly Someone[]): void { for (const one of all) this.add(one); }
-  npcs(all: readonly Someone[]): void { for (const one of all) this.add(one); }
-  bosses(all: readonly Someone[]): void { for (const one of all) this.add(one); }
+  people(all: readonly Someone[]): void { for (const one of all) this.add(one); this.arrival.came("people"); }
+  npcs(all: readonly Someone[]): void { for (const one of all) this.add(one); this.arrival.came("npcs"); }
+  bosses(all: readonly Someone[]): void { for (const one of all) this.add(one); this.arrival.came("bosses"); }
 
   gatesOpen(map: number, gates: readonly OpenGate[]): void {
     this.opened = { map, things: gates.map((gate) => ({ ...gate, sheet: OPEN_GATE, layer: 0 })) };
-    if (this.ground) this.showOpened();
+    if (this.isLaid) this.showOpened();
   }
   private showOpened(): void { if (this.opened?.map === this.mapId) for (const thing of this.opened.things) void this.addThing(thing, this.visit); }
 
@@ -254,6 +263,8 @@ export class Scene implements MapEvents {
     [this.gateAhead, this.someoneAhead] = [undefined, undefined];
     this.arena = new Arena(opening, this.app.ticker, stateIcon, kinds);
     this.app.stage.addChild(this.arena);
+    this.arrival.hurry();
+    if (this.isWaiting) this.onWait(false);
     this.crowd.visible = false;
     this.showWorld();
     return this.arena;
@@ -263,6 +274,7 @@ export class Scene implements MapEvents {
     this.arena = undefined;
     this.crowd.visible = true;
     this.showWorld();
+    if (this.isWaiting) this.onWait(true);
     if (this.me) this.lookedAt = this.me.at;
     if (goOn) this.goOn();
     else this.goal = undefined;
@@ -408,15 +420,19 @@ export class Scene implements MapEvents {
   private wait(waits: boolean): void {
     this.isWaiting = waits;
     this.showWorld();
-    this.onWait(waits);
+    /** The last round of a fight plays to its end first. */
+    if (!waits || !this.arena) this.onWait(waits);
   }
   private showWorld(): void {
-    this.world.visible = !this.isWaiting;
+    this.world.visible = !this.isWaiting || this.arena !== undefined;
     this.high.visible = !this.isWaiting && !this.arena;
   }
   private async open(id: number, x: number, y: number): Promise<void> {
     this.visit += 1;
     const { visit } = this;
+    const arrival = new Arrival();
+    [this.arrival, this.isLaid] = [arrival, false];
+    this.wait(true);
     this.pieces.clear();
     for (const other of [...this.actors.keys()]) if (other !== this.session?.me && other !== `pet${this.session?.me}`) this.leave(other);
     this.me?.place(x, y);
@@ -425,11 +441,10 @@ export class Scene implements MapEvents {
     this.isLanding = false;
     if (this.flying && !this.skies.open.has(id)) this.soar(this.session!.me, false, true);
     this.ground = undefined;
-    this.wait(this.map?.id !== id);
-    const answer = await fetch(`/art/maps/${id}.json`);
+    const answer = await fetchAgain(`/art/maps/${id}.json`);
     if (!answer.ok) throw new Error(`Bản đồ số ${id} chưa được đóng gói.`);
     const map = (await answer.json()) as MapFile;
-    const [picture, ground] = await Promise.all([mapPicture(id).then((url) => Assets.load<Texture>(url)), readGround(map)]);
+    const [picture, ground] = await Promise.all([mapPicture(id).then((url) => Assets.load<Texture>(url, TRY_AGAIN)), readGround(map)]);
     if (visit !== this.visit) return;
     const before = this.map;
     this.floor.removeChildren().forEach((child) => child.destroy());
@@ -440,12 +455,16 @@ export class Scene implements MapEvents {
     /** A sharper picture has more dots but covers the same ground. */
     this.floor.addChild(new Sprite({ texture: picture, width: map.width, height: map.height }));
     this.map = map;
-    this.ground = ground;
+    this.isLaid = true;
     this.gates = [];
     /** A fight may still show anybody. */
     if (!this.arena) changeMap(new Set([...this.actors.values()].flatMap(({ worn }) => worn)));
     map.things.forEach((thing) => void (thing.cut ? this.addCut(thing, thing.cut, visit, picture, map.width) : this.addThing(thing, visit)));
     this.showOpened();
+    await arrival.done();
+    if (visit !== this.visit) return;
+    /** From here on one can walk. */
+    this.ground = ground;
     this.wait(false);
     this.onMap(map.name);
     this.goOn();
@@ -617,7 +636,7 @@ export class Scene implements MapEvents {
       this.halt(me);
       this.meet(id);
     }
-    this.lookForMonsters(me, seconds);
+    if (!this.isWaiting) this.lookForMonsters(me, seconds);
     this.sinceSort += seconds;
     if (this.sinceSort > SORT_PAUSE) this.sortOut(me);
     const { width, height } = this.app.screen;
