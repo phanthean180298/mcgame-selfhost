@@ -132,6 +132,24 @@ func TestAutoPracticePaysTheClientTableOnce(t *testing.T) {
 	}
 }
 
+type fixedSpiritRate int64
+
+func (f fixedSpiritRate) SpiritRate(context.Context, int64) int64 { return int64(f) }
+
+func TestDoubleSpiritBuffCountsForTheAutomaticRun(t *testing.T) {
+	ctx := context.Background()
+	w := newAutoLoopWorld(t)
+	w.svc.SetSpiritRates(fixedSpiritRate(2))
+	if _, err := w.svc.StartAutoLoop(ctx, 1, autoDivineTask); err != nil {
+		t.Fatal(err)
+	}
+	w.pass(t, 3*autoRoundTime+time.Second)
+	result, err := w.svc.StopAutoLoop(ctx, 1, false)
+	if err != nil || result.Spirit != 12*divineStep || w.char.Spirituality != "12000" {
+		t.Fatalf("three rounds must pay double: %+v %v, points %s", result, err, w.char.Spirituality)
+	}
+}
+
 func TestAutoDivineStopAndGold(t *testing.T) {
 	ctx := context.Background()
 	w := newAutoLoopWorld(t)

@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	appbuff "mcgame-server/internal/application/buff"
 	"mcgame-server/internal/domain/character"
 	"mcgame-server/internal/infrastructure/rtmp"
 	rtmputils "mcgame-server/internal/presentation/rtmp/utils"
@@ -366,7 +367,11 @@ func (h *Handler) NpcScript(ctx *rtmp.RPCContext, args []interface{}) (interface
 		ctx.Connection.SendCallback("onSystemSay", "Nội trong 3 ngày khi Bang Hội Chiến kết thúc có thể nhận thưởng cá nhân!")
 	case "gwc_reward_ranking_month":
 		ctx.Connection.SendCallback("onNpcMsg", 211, "Tính năng chiến trường đang phát triển")
-	case "receive_x2_spirit", "receive_double_exp", "exchange_war_god_token", "receive_ma_huyet":
+	case "receive_x2_spirit":
+		return nil, h.giveDouble(ctx, characterID, appbuff.DailySpirit, doubleSpiritText)
+	case "receive_double_exp":
+		return nil, h.giveDouble(ctx, characterID, appbuff.DailyExp, doubleExpText)
+	case "exchange_war_god_token", "receive_ma_huyet":
 		ctx.Connection.SendCallback("onNpcMsg", 186, "Tính năng đang phát triển")
 	case "view_activity_points":
 		return nil, h.tellActivityPoints(ctx, characterID)

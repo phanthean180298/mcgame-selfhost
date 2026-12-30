@@ -40,7 +40,8 @@ type Service struct {
 	gameData *gamedata.Manager
 	logger   *zap.Logger
 
-	characters CharacterFinder
+	characters  CharacterFinder
+	dailyCounts DailyCounts
 }
 
 func NewService(repo domainbuff.Repository, gameData *gamedata.Manager, logger *zap.Logger) *Service {

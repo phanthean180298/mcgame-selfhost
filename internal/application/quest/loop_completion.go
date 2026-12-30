@@ -167,6 +167,7 @@ func (s *Service) completeLoopChildQuest(ctx context.Context, charID int64, ques
 	}
 
 	bonus := loopBonusFor(state.LoopID, state.Ft+1)
+	bonus.spirit = s.buffedSpirit(ctx, charID, bonus.spirit)
 	awards, err := s.awardsOf(questID, chosen)
 	if err != nil {
 		return nil, nil, err

@@ -51,6 +51,7 @@ type Service struct {
 	dailyCounts       quest.DailyCounts
 	diary             Diary
 	activityPoints    ActivityPoints
+	spiritRates       SpiritRates
 	guildMembership   GuildMembership
 	loopBossSummonsMu sync.Mutex
 	loopBossSummons   map[int64]*LoopBossSummon

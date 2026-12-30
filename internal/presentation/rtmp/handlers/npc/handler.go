@@ -61,6 +61,7 @@ type Handler struct {
 	teamEvents          TeamEvents
 	mapBosses           MapBosses
 	activityPoints      ActivityPoints
+	dailyDoubles        DailyDoubles
 	logger              *zap.Logger
 }
 

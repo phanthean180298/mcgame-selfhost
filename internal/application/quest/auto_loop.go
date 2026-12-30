@@ -218,6 +218,7 @@ func (s *Service) payAutoLoop(ctx context.Context, char *character.Character, ta
 		result.Spirit += bonus.spirit
 		earned = sumIncome(earned, bonus.guild)
 	}
+	result.Spirit = s.buffedSpirit(ctx, char.ID, result.Spirit)
 	earned = s.guildIncomeFor(ctx, char.ID, earned)
 	char.GuildContrib += int(earned.Contribution)
 	if points, ok := character.LookupGameKVAccessor(character.CurrencySpirituality); ok && result.Spirit > 0 {
