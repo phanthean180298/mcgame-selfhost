@@ -7,6 +7,9 @@ import type { Dict } from "./game/battle.ts";
 import { nextBoss } from "./game/handbook.ts";
 import { numberOf } from "./game/hero.ts";
 import { lying, Places } from "./game/items.ts";
+import { BANNERS, DAY_FULL, MOST_QUESTS } from "./game/bounties.ts";
+import { dungeonNotes, isUnderWay } from "./game/dungeonRuns.ts";
+import { dungeonOf, sweepsOf, type Sweeps } from "./game/sweeps.ts";
 import { idOf, looksOf, numbersOf } from "./game/pets.ts";
 import { Step, type Ways } from "./game/quests.ts";
 import { coinsFor } from "./game/moneyLock.ts";
@@ -18,7 +21,8 @@ import { wordsOf } from "./ui/dom.ts";
 import type { Goal, Scene } from "./world/scene.ts";
 
 export type AutoState = "off" | "running" | "held";
-export interface Settings { readonly programs: readonly Program[]; /** Part of the life below which medicine is taken. */ readonly heal: number; readonly rides: boolean; /** Whether missing things may be bought for silver. */ readonly buys: boolean }
+export interface Settings { readonly programs: readonly Program[]; /** Part of the life below which medicine is taken. */ readonly heal: number; readonly rides: boolean; /** Whether missing things may be bought for silver. */ readonly buys: boolean; /** Levels of the dungeons that shall finish by themselves. */ readonly dungeons: readonly number[]; /** The banner that hangs up a new board, by its place among BANNERS, or NO_BANNER. */ readonly banner: number }
+export const NO_BANNER = -1;
 
 const TICK = 300;
 const NEAR = 120;
@@ -34,7 +38,8 @@ const REST = 10_000;
 const TRIES = 3;
 const [STEP, SPREAD] = [250, 450];
 const LINES = 30;
-const BOARD_LOOKS = 4;
+/** Between two looks while only a dungeon is under way. */
+const IDLE = 1000;
 const HUNT_AGAIN = 45_000;
 /** The server drops the same call within 1.1 seconds. */
 const CALL_PAUSE = 1300;
@@ -44,6 +49,7 @@ const SILENCE = 2000;
 const SLOW = 10_000;
 /** So many defeats without a quest handed in between them end the run. */
 const MOST_FALLS = 5;
+const clock = (time: number): string => new Date(time).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
 /** Ends the step without blame: the player took over or a fight began. */
 class Interrupted extends Error {}
 /** Ends the whole run. */
@@ -54,7 +60,9 @@ export class Auto {
   words = "Chưa chạy.";
   log: readonly string[] = [];
   readonly changed = new Set<() => void>();
-  private settings: Settings = { programs: [], heal: 0.5, rides: true, buys: false };
+  private settings: Settings = { programs: [], heal: 0.5, rides: true, buys: false, dungeons: [], banner: NO_BANNER };
+  /** The dungeons that finish by themselves, as the server told last. */
+  sweeps: Sweeps | undefined;
   private wares: Wares = new Map();
   /** Pets from before the run. A quest that would take one of them is left to the player. */
   private owned: ReadonlySet<number> = new Set();
@@ -142,7 +150,7 @@ export class Auto {
   private say(words: string): void {
     if (words === this.words && this.log.length > 0) return;
     this.words = words;
-    this.log = [`${new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })} ${words}`, ...this.log].slice(0, LINES);
+    this.log = [`${clock(Date.now())} ${words}`, ...this.log].slice(0, LINES);
     for (const draw of this.changed) draw();
   }
 
@@ -152,16 +160,20 @@ export class Auto {
       this.wares = this.settings.buys ? waresOf(await shops(), data.sellers) : new Map();
       await this.readQuests();
       await this.readPoints();
+      await this.readSweeps();
       let sure = false;
       while (turn === this.turn) {
         /** Not every kill is told, so the quests are read after each fight. */
         if (this.fight.fighting) { this.say("Đang chiến đấu…"); await this.afterFight(turn); await this.readQuests(); continue; }
         if (!this.scene.overview) { await pause(TICK); continue; }
         await this.stayWell(turn);
+        if ([...(this.sweeps?.states.values() ?? [])].includes("runs") && Date.now() > this.sweeps!.ends + IDLE) await this.readSweeps();
         const now = this.situation(data, ways);
         const job = nextJob(now, data, hunts);
         /** A thing may come a moment after its quest, so the run only ends when a second look finds nothing either. */
         if (!job && !sure) { sure = true; await pause(CALL_PAUSE); await this.readQuests(); await this.readPoints(); continue; }
+        if (!job && isUnderWay(now.dungeons, this.closed)) { this.say(`Phụ bản đang tự hoàn thành, xong lúc ${clock(this.sweeps!.ends)}.`); await pause(IDLE); continue; }
+        if (!job) for (const note of dungeonNotes(now)) this.say(note);
         if (!job) throw new Finished(this.skipped.size > 0 ? `Đã làm hết việc tự làm được. Bỏ qua ${this.skipped.size} nhiệm vụ cần tự tay làm.` : "Đã làm hết việc tự làm được. Nhiệm vụ còn lại cần tự tay làm.");
         sure = false;
         this.fight.wanted = job.act === "catch" ? job.target : undefined;
@@ -169,6 +181,7 @@ export class Auto {
         await this.attempt(job, turn, () => {
           if (job.act === "board") return this.askBoard((id) => canPlay(id, data, hunts, now), turn);
           if (job.act === "handbook") return this.askHandbook(job.quest, data, turn);
+          if (job.act === "sweep" || job.act === "claim") return this.runDungeon(job.act, job.sweep, turn);
           return job.map === this.scene.mapId ? this.work(job, data, turn) : this.approach(job, data, ways, turn);
         });
       }
@@ -177,25 +190,47 @@ export class Auto {
       this.stop(wordsOf(error));
     }
   }
-  /** The board shows other quests every time, so it is read a few times before giving up. */
+  /** Takes everything from the board that can be played to its end. When nothing is left, a banner hangs up a new one, if the player wants that. */
   private async askBoard(good: (quest: number) => boolean, turn: number): Promise<boolean> {
-    this.say("Đang xem bảng nhiệm vụ…");
-    for (let tries = 0; tries < BOARD_LOOKS; tries += 1) {
+    for (let isFresh = false; ; isFresh = true) {
+      this.say("Đang xem bảng nhiệm vụ…");
       const all = await this.ask("board", () => this.session.boardQuests());
       if (turn !== this.turn) throw new Interrupted();
-      const place = all.findIndex(good);
-      if (place < 0) continue;
-      try {
-        await this.ask("board take", () => this.session.takeFromBoard(place));
-        await this.until(() => this.session.quests.has(all[place]!), SLOW, turn, false, "Bảng nhiệm vụ chưa giao nhiệm vụ.");
-        return true;
-      } catch (error) {
-        if (error instanceof Interrupted) throw error;
-        this.skipped.add(all[place]!);
-      }
+      if (await this.takeAll(all, good, turn)) return true;
+      if (isFresh || this.closed.has(THE_BOARD) || !(await this.hangNewBoard(turn))) break;
     }
     this.closed.add(THE_BOARD);
     return true;
+  }
+  private async takeAll(all: readonly number[], good: (quest: number) => boolean, turn: number): Promise<boolean> {
+    const { session } = this;
+    let taken = 0;
+    for (const [place, quest] of all.entries()) {
+      if (!good(quest)) continue;
+      if (session.quests.size >= MOST_QUESTS) break;
+      try {
+        await this.ask("board take", () => session.takeFromBoard(place));
+        await this.until(() => session.quests.has(quest), SLOW, turn, false, "Bảng nhiệm vụ chưa giao nhiệm vụ.");
+        taken += 1;
+      } catch (error) {
+        if (error instanceof Interrupted) throw error;
+        this.say(wordsOf(error));
+        if (wordsOf(error).includes(DAY_FULL)) { this.closed.add(THE_BOARD); break; }
+        this.skipped.add(quest);
+      }
+    }
+    if (taken > 0) this.say(`Đã nhận ${taken} nhiệm vụ treo thưởng.`);
+    return taken > 0;
+  }
+  private async hangNewBoard(turn: number): Promise<boolean> {
+    const banner = BANNERS[this.settings.banner];
+    if (!banner) return false;
+    if (this.carried(banner.item, Places.bag) < 1) { this.say(`${banner.missing}.`); return false; }
+    this.say("Dùng Đông Huyền Lệnh Kỳ để đổi bảng nhiệm vụ…");
+    const refusal = await this.ask("board refresh", () => this.session.refreshBoard(this.settings.banner)).then(() => undefined, wordsOf);
+    if (turn !== this.turn) throw new Interrupted();
+    if (refusal !== undefined) this.say(refusal);
+    return refusal === undefined;
   }
   /** One boss at a time. The marks are read again before each, so the server alone counts. */
   private async askHandbook(kind: number, data: AutoData, turn: number): Promise<boolean> {
@@ -222,14 +257,15 @@ export class Auto {
   private situation(data: AutoData, ways: Ways): Situation {
     const { session, scene } = this;
     return {
-      map: scene.mapId, self: session.self, quests: session.quests.values(), done: session.done, skipped: this.skipped, closed: this.closed, programs: this.settings.programs,
-      countOf: (item) => this.countOf(item), points: this.points,
+      map: scene.mapId, self: session.self, quests: [...session.quests.values()], done: session.done, skipped: this.skipped, closed: this.closed, programs: this.settings.programs,
+      countOf: (item) => this.countOf(item), carries: (item) => this.carried(item, Places.bag) + this.carried(item, Places.quest), dungeons: { chosen: this.settings.programs.includes("dungeons") ? this.settings.dungeons : [], sweeps: this.sweeps }, points: this.points,
       materialsOf: (item, color) => [...lying(session.things, Places.bag).values()].reduce((sum, thing) => sum + (!thing.equipment && thing.template === item && thing.color === color ? thing.count : 0), 0),
       reach: this.reach(data, ways), wares: this.wares, pay: session.pay,
     };
   }
   /** Every kind the server takes counts, but only in the bag: without one there it would take gold. */
   private get hasScroll(): boolean { return !fareFor([...lying(this.session.things, Places.bag).values()], false, Date.now(), "").asks; }
+  private carried(item: number, where: readonly number[]): number { return [...lying(this.session.things, where).values()].reduce((sum, { template, equipment, count }) => sum + (!equipment && template === item ? count : 0), 0); }
   private countOf(item: number): number { return [...this.session.things.values()].reduce((sum, { template, equipment, count }) => sum + (!equipment && template === item ? count : 0), 0); }
   private reach(data: AutoData, ways: Ways): ReturnType<typeof reachFrom> {
     const { self, pay } = this.session;
@@ -263,6 +299,22 @@ export class Auto {
     this.points = await this.ask("points", () => this.session.ask("getCharDiaryData")).then(({ act }) => Number(act) || 0, () => this.points);
   }
 
+  /** Reads how the dungeons stand. The window asks for it too. */
+  async readSweeps(): Promise<void> {
+    if (this.state !== "off" && !this.settings.programs.includes("dungeons")) return;
+    this.sweeps = await this.ask("dungeons", () => this.session.ask("getAutoTaskData")).then((answer) => sweepsOf(answer, Date.now()), () => this.sweeps);
+    for (const draw of this.changed) draw();
+  }
+  /** Every step is answered with the new queue. A refusal comes as a note the player reads, so the dungeon is left alone after it. */
+  private async runDungeon(act: "sweep" | "claim", id: number, turn: number): Promise<boolean> {
+    const name = dungeonOf(id)?.dungeon.name ?? "phụ bản";
+    this.say(act === "sweep" ? `Bắt đầu phụ bản: ${name}` : `Nhận thưởng phụ bản: ${name}`);
+    const news = await this.ask("dungeon step", () => this.session.sendFor("onAutoTaskLogin", "onRedMsg", act === "sweep" ? "autoTaskStart" : "autoTaskGetAward", id));
+    if (turn !== this.turn) throw new Interrupted();
+    if (news) this.sweeps = sweepsOf(news, Date.now());
+    return true;
+  }
+
   /** One step of the plan. A quest that keeps failing is left out of this run. */
   private async attempt(job: Job, turn: number, step: () => Promise<boolean>): Promise<void> {
     const key = `${job.act} ${job.quest}`;
@@ -280,7 +332,7 @@ export class Auto {
       this.fails.set(key, fails);
       this.say(`${wordsOf(error)} (lần ${fails}/${TRIES})`);
       if (fails < TRIES) return pause(1000);
-      if (["loop", "climb", "board", "handbook"].includes(job.act)) this.closed.add(job.quest);
+      if (["loop", "climb", "board", "handbook", "sweep", "claim"].includes(job.act)) this.closed.add(job.quest);
       else this.skipped.add(job.quest);
     }
   }
@@ -379,6 +431,8 @@ export class Auto {
       }
       case "board":
       case "handbook":
+      case "sweep":
+      case "claim":
         return true;
     }
   }

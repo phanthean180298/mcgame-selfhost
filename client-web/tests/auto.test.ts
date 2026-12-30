@@ -22,7 +22,7 @@ const ways = { [HOME]: [[0, FIELD, 0, 0]], [FIELD]: [[0, HOME, 0, 0]] } as unkno
 const hunts = { 55: [FIELD] };
 const quest = (id: number, state: number, steps: readonly object[] = []): Progress => ({ id, state, npc: GIVER, steps }) as unknown as Progress;
 const now = (over: Partial<Situation> = {}): Situation => ({
-  map: HOME, self: { level: 60, classId: 1 }, quests: [], done: new Set(), skipped: new Set(), closed: new Set(), programs: ["main"], countOf: () => 0, materialsOf: () => 0, points: 0, wares: new Map(), pay: { silver: "money", gold: "gold" },
+  map: HOME, self: { level: 60, classId: 1 }, quests: [], done: new Set(), skipped: new Set(), closed: new Set(), programs: ["main"], countOf: () => 0, carries: () => 0, dungeons: { chosen: [], sweeps: undefined }, materialsOf: () => 0, points: 0, wares: new Map(), pay: { silver: "money", gold: "gold" },
   reach: reachFrom(ways, data.rides, HOME, 1000), ...over,
 });
 

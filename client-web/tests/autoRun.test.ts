@@ -48,7 +48,7 @@ function world(over: Readonly<Record<string, unknown>> = {}) {
 }
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
-const settings = { programs: ["main"], heal: 0.5, rides: false, buys: false } as const;
+const settings = { programs: ["main"], heal: 0.5, rides: false, buys: false, dungeons: [], banner: -1 } as const;
 
 test("a quest is taken, fought for and handed in, then the run ends", async () => {
   const { auto, calls, fight } = world();
@@ -88,8 +88,44 @@ test("a quest from the board is chosen, played and handed in, and an empty board
   const { auto, calls } = world();
   auto.start({ ...settings, programs: ["board"] });
   await vi.advanceTimersByTimeAsync(240_000);
-  expect(calls).toEqual(["board", "take 1", "fight", "fight", "finish", "board", "board", "board", "board", "stand"]);
+  expect(calls).toEqual(["board", "take 1", "fight", "fight", "finish", "board", "stand"]);
   expect(auto.state).toBe("off");
+});
+test("everything on the board is taken at once, and a banner hangs up a new board until the server refuses", async () => {
+  const [BANNER, PLACE] = [1331, 2101];
+  let hung = 0;
+  const { auto, calls, session } = world({
+    things: new Map([[PLACE, { id: PLACE, place: PLACE, template: BANNER, equipment: false, count: 9 }]]),
+    boardQuests: () => { calls.push("board"); return Promise.resolve(session.done.has(NOTE) ? [] : [NOTE]); },
+    refreshBoard: (banner: number) => { calls.push(`banner ${banner}`); hung += 1; if (hung > 1) return Promise.reject(new Error("Hết lượt.")); session.done.delete(NOTE); return Promise.resolve(); },
+  });
+  auto.start({ ...settings, programs: ["board"], banner: 2 });
+  await vi.advanceTimersByTimeAsync(400_000);
+  expect(calls.filter((call) => /board|banner|take/.test(call))).toEqual(["board", "take 0", "board", "banner 2", "board", "take 0", "board", "banner 2"]);
+  expect(auto.state).toBe("off");
+});
+test("a dungeon is opened with the thing of its quest, waited for and collected", async () => {
+  const [ENTRY, OPENS, PLACE] = [293, 1464, 2101];
+  Object.assign(data.quests, { [OPENS]: [6, 1, 0, 0, [], 0, [], [], GIVER, GIVER] });
+  let state: Record<string, unknown> = { queue: {}, finish: {} };
+  const runs: Record<string, number> = {};
+  const answer = (): object => ({ todayNum: 5, useNum: 0, ct: Date.now(), runs: { ...runs }, runsMax: 3, data: state });
+  const { auto, calls, session } = world({
+    self: { level: 60, currentHp: 100, finalHp: 100, money: 10_000_000 },
+    takeQuest: (id: number) => { calls.push("take"); session.quests.set(id, { id, state: QuestState.done, npc: GIVER, steps: [] } as unknown as Progress); return Promise.resolve(); },
+    finishQuest: (id: number) => { calls.push("finish"); session.quests.delete(id); session.done.add(id); session.things.set(PLACE, { id: PLACE, place: PLACE, template: ENTRY, equipment: false, count: 3 }); return Promise.resolve(); },
+    ask: () => { if ("data" in state && Date.now() > (state.until as number)) state = { queue: {}, finish: { 2: 7 } }; return Promise.resolve(answer()); },
+    sendFor: (_news: string, _note: string, call: string, id: number) => {
+      calls.push(`${call} ${id}`);
+      if (call === "autoTaskStart") { runs[id] = (runs[id] ?? 0) + 1; state = { data: { id, st: Date.now() }, queue: {}, finish: {}, until: Date.now() + 18 * 60_000 }; } else state = { queue: {}, finish: {} };
+      return Promise.resolve(answer());
+    },
+  });
+  auto.start({ ...settings, programs: ["dungeons"], dungeons: [2] });
+  await vi.advanceTimersByTimeAsync(3 * 3_600_000);
+  const run = ["autoTaskStart 2", "autoTaskGetAward 2"];
+  expect(calls).toEqual(["take", "finish", ...run, ...run, ...run, "stand"]);
+  expect(auto.log.join(" ")).toContain("đã đủ 3 lần hôm nay");
 });
 test("the server hears about a hunt for a pet, and that it is over", async () => {
   const [hunts, wanted]: [number[], (number | undefined)[]] = [[], []];

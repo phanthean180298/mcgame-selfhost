@@ -30,9 +30,9 @@ export function original(path: string): Buffer | undefined {
   return name ? readFileSync(name) : undefined;
 }
 export type Row = Readonly<Record<string, string>>;
-/** The tables of things whose rows the server has in a better state: the export cut texts at quotation marks and mixed up skill books. */
-const CORRECTED: Readonly<Record<string, string>> = { TBL_ITEM_TEMPLATE: "data_tbl_item_template", TBL_EQUIPT_TEMPLATE: "data_tbl_equipt_template" };
-const CORRECTIONS = ["name", "description", "info", "reqLevel", "gold"] as const;
+/** The tables of things whose rows the server has in a better state: the export cut texts at quotation marks and mixed up skill books, and an opened dungeon gives its thing three times. */
+const CORRECTED: Readonly<Record<string, string>> = { TBL_ITEM_TEMPLATE: "data_tbl_item_template", TBL_EQUIPT_TEMPLATE: "data_tbl_equipt_template", TBL_QUEST_AWARD: "data_tbl_quest_award" };
+const CORRECTIONS = ["name", "description", "info", "reqLevel", "gold", "num"] as const;
 /** Rows of our own, which only the seeds have: the tool kits and their places in the shop. */
 const ADDED: Readonly<Record<string, readonly [seed: string, first: number, last: number]>> = { TBL_EQUIPT_TEMPLATE: ["data_tbl_equipt_template", 2501, 2504], TBL_SHOP_SLOT: ["data_tbl_shop_slot", 1_000_001, 1_000_004] };
 /** Vietnamese for the texts the export has in Chinese or cut off: table, column, then the rows with their text. The server's rows get them from the same file (cmd/gametexts). */

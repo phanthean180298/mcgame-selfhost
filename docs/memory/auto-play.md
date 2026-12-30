@@ -1,6 +1,6 @@
 # Automatic player (Trợ Lý Nhiệm Vụ)
 
-The side button "Trợ lý" of client-web opens the window "Trợ Lý Nhiệm Vụ" (until 30/12 "Tự động"), which plays quests by itself. The name is a proposal, kept in `ASSISTANT` in `autoPanel.ts` and in the button of `sideMenu.ts`; "Ủy thác" was avoided because the window for time offline has it. How to fight is a separate matter since 30/12: the side button "Auto" opens the window of the original, "Tự động chiến đấu" (`autoFightPanel.ts`). It replaces nothing on the server: every step is a call a player could make by hand, and the server checks it in the same way. No reward, limit or odds were changed.
+The side button "Trợ lý" of client-web opens the window "Trợ Lý Nhiệm Vụ" (until 30/12 "Tự động"), which plays quests by itself. The name is a proposal, kept in `ASSISTANT` in `autoPanel.ts` and in the button of `sideMenu.ts`; "Ủy thác" was avoided because the window for time offline has it. How to fight is a separate matter since 30/12: the side button "Auto" opens the window of the original, "Tự động chiến đấu" (`autoFightPanel.ts`). It replaces nothing on the server: every step is a call a player could make by hand, and the server checks it in the same way. No reward or odds were changed; the owner set two daily limits (30/12): 3 runs of each dungeon and 50 bounties.
 
 ## Parts
 - `client-web/tools/pack/auto.ts` packs `data/auto.json` (about 300 KB): quest rules, givers and their places, people to fight, drops, paid rides, loops. Part of `pnpm pictures words`.
@@ -12,6 +12,7 @@ The side button "Trợ lý" of client-web opens the window "Trợ Lý Nhiệm V�
 ## Programs
 | Program | Source | From level |
 |---|---|---|
+| Phụ bản | the dungeons that finish by themselves (`autotask`), second tab | 50 |
 | Nhiệm vụ chính | quest types 1 and 2 | 1 |
 | Nhiệm vụ phụ | quest type 4 | 1 |
 | Trừ Ma | loop 16, NPC 3, 10 rounds | 50 |
@@ -28,6 +29,17 @@ The side button "Trợ lý" of client-web opens the window "Trợ Lý Nhiệm V�
 | Đất Rèn Luyện | Vùng Đất Rèn Luyện, 5 floors, 5 tries a day (`trialsStart`) | 130 |
 
 Within a program: hand in, then go on with an open quest, then take a new one, the nearest first.
+
+## Tab "Auto phụ bản" (the owner, 30 December 2026)
+- The dungeons cannot be entered on this server, so a run is the "càn quét" of the original (18 to 24 minutes, also offline). One runs at a time; the next is started when it is collected. Plan: `game/dungeonRuns.ts`; the old window of the sweeps still works.
+- Order: collect a finished one, start one when its thing lies in the bag, otherwise take and hand in the daily quest of NPC 200 (Tiên Lạp Thành). Other programs go on meanwhile; with nothing else to do the assistant waits and says when the run ends.
+- Every run takes one entry thing and silver, in the server too (`autotask/dungeons.go`: `group`, `entry`). At most 3 runs a day of each dungeon, all difficulties together (`runs` and `runsMax` in the answer).
+- The entry quest gave 1 thing, now 3 (`data_tbl_quest_award.num`), and these things stack to 3: 5239 item 3018 Mê Huyễn Động, 1464 item 293 Kho Báu Đại Mạc, 3812 item 1973 Lục Tiên Cảnh, 5003 item 2845 Liệt Diễm Thâm Uyên, 3985 item 2016 Lang Huyệt Động, 5453 item 3444 Quỷ Hút Máu, 50332 item 5973 Thế Giới Số.
+- Free runs stay as in the original: none below level 100, 1 a day from 100, 2 from 120. After that a run takes one Sách Tự Động Hoàn Thành Phụ Bản (3630). Free runs for all waits for the owner's word.
+- The programs Ảo Ma Tháp, Hành Lang and Đất Rèn Luyện stand in this tab too and keep their own limits.
+
+## Bounties
+The assistant takes everything it can play from the board at once, up to 25 open quests. With a colour chosen under "Treo thưởng" it then uses that Đông Huyền Lệnh Kỳ from the bag for a new board, up to 4 a day. It never buys banners.
 
 ## When it stops or waits
 - Stops: low HP without medicine, full bag, nothing left to do after a second look, five defeats without a quest handed in between them.

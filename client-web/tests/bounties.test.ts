@@ -1,5 +1,5 @@
-import { expect, test } from "vitest";
-import { Bounties, bountiesOf } from "../src/game/bounties.ts";
+import { expect, test, vi } from "vitest";
+import { Bounties, bountiesOf, DAY_FULL } from "../src/game/bounties.ts";
 import { progressOf } from "../src/game/quests.ts";
 import type { Session } from "../src/game/session.ts";
 import type { Value } from "../src/net/channel.ts";
@@ -29,3 +29,18 @@ test("takes no more than 25 quests", async () => {
   await expect(board({}, [], 25).take({ place: 0, quest: 1, name: "", color: 0 })).rejects.toThrow("giới hạn");
 });
 test("knows the colour of a bounty in progress", () => { expect(progressOf({ qid: 5, c: 4 }).color).toBe(4); });
+test("takes all that hangs there, and stops with the words of the server", async () => {
+  vi.useFakeTimers();
+  try {
+    let left = 2;
+    const session = { quests: new Map(), ask: (call: string) => Promise.resolve(call === "initCB" ? { f: true, data: [row(5), row(6), row(7)] } : left-- > 0 ? { f: true } : { f: false, info: "hôm nay đã nhận đủ 50 nhiệm vụ treo thưởng" }) };
+    const all = new Bounties(session as unknown as Session);
+    await all.load();
+    const done = all.takeAll();
+    await vi.advanceTimersByTimeAsync(10_000);
+    const { taken, refusal } = await done;
+    expect(taken).toBe(2);
+    expect(refusal).toContain(DAY_FULL);
+    expect(all.list.map(({ quest }) => quest)).toEqual([7]);
+  } finally { vi.useRealTimers(); }
+});

@@ -22,15 +22,17 @@ export class BountyPanel {
   private readonly bounties: Bounties;
   private readonly banners = BANNERS.map((banner, index) => this.flag(banner, index));
   private readonly take: HTMLButtonElement;
+  private readonly all: HTMLButtonElement;
   private chosen: Bounty | undefined;
   private turn = 0;
   constructor(private readonly session: Session, private readonly ui: HTMLElement, private readonly tell: (words: string) => void) {
     this.bounties = new Bounties(session);
-    this.take = press("Nhận", [59, 322, 52, 23], "plain", () => this.accept());
+    this.take = press("Nhận", [22, 322, 52, 23], "plain", () => this.accept());
+    this.all = press("Nhận tất", [82, 322, 68, 23], "plain", () => this.acceptAll());
   }
   open(): void {
     if (!this.box) {
-      this.box = originalWindow("Nhiệm vụ treo thưởng", { width: 480, height: 362 }, () => this.close(), at(this.list, 13, 40, 145, 210), ...this.banners, this.take, this.about);
+      this.box = originalWindow("Nhiệm vụ treo thưởng", { width: 480, height: 362 }, () => this.close(), at(this.list, 13, 40, 145, 210), ...this.banners, this.take, this.all, this.about);
       this.box.classList.add("npc-box", "offer", "bounties");
     }
     showWindow(this.ui, this.box);
@@ -42,10 +44,11 @@ export class BountyPanel {
     this.lock(true);
     void attempt(this.session, this.tell, asked, FAILED).finally(() => { this.lock(false); this.chosen = undefined; this.draw(); });
   }
-  private lock(isBusy: boolean): void { for (const one of [...this.banners, this.take]) one.disabled = isBusy; }
+  private lock(isBusy: boolean): void { for (const one of [...this.banners, this.take, this.all]) one.disabled = isBusy; }
   private draw(): void {
     this.turn += 1;
     this.take.hidden = !this.chosen;
+    this.all.hidden = this.bounties.list.length === 0;
     this.about.replaceChildren();
     this.list.replaceChildren(...this.bounties.list.map((bounty) => {
       const line = Object.assign(make("button", "", bounty.name), { type: "button", ariaPressed: String(bounty === this.chosen) } as const);
@@ -65,6 +68,9 @@ export class BountyPanel {
   private accept(): void {
     const { chosen } = this;
     if (chosen) this.act(this.bounties.take(chosen).then(() => this.tell(`Đã nhận nhiệm vụ ${chosen.name}.`)));
+  }
+  private acceptAll(): void {
+    this.act(this.bounties.takeAll().then(({ taken, refusal }) => this.tell([taken > 0 ? `Đã nhận ${taken} nhiệm vụ.` : "", refusal ?? ""].filter(Boolean).join(" "))));
   }
   private flag({ item, left, top, words, missing }: Banner, index: number): HTMLButtonElement {
     const picture = make("img");

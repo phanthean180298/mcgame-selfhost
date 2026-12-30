@@ -7,6 +7,7 @@ import { namesIn } from "./group.ts";
 import { progressOf, type Progress } from "./quests.ts";
 import { Signs } from "./signs.ts";
 import { BAG_PAGES, choicesOf, type Choices } from "./bag.ts";
+import { boardRefusal } from "./bounties.ts";
 import { PURSE_NUMBERS, type Pay, type Price, type Purse } from "./shop.ts";
 import { CHANGES, lying, Places, thingsOf, type Owned, type Things } from "./items.ts";
 import { refusalIn } from "./classes.ts";
@@ -780,7 +781,13 @@ export class Session {
   async fightHandbook(boss: number): Promise<void> { await this.line.ask("bossDailyBattle", boss); }
   /** Takes a quest by its place on the board. */
   async takeFromBoard(place: number): Promise<void> {
-    if (!dict(await this.line.ask("takeCBQuest", place)).f) throw new Error("Bảng nhiệm vụ không giao nhiệm vụ này.");
+    const { f, info } = dict(await this.line.ask("takeCBQuest", place));
+    if (!f) throw new Error(typeof info === "string" ? `Bảng nhiệm vụ không giao: ${info}.` : "Bảng nhiệm vụ không giao nhiệm vụ này.");
+  }
+  /** Hangs up a new board with a banner, by its place among BANNERS. */
+  async refreshBoard(banner: number): Promise<void> {
+    const refusal = boardRefusal(await this.line.ask("initCBByItem", banner));
+    if (refusal !== undefined) throw new Error(refusal);
   }
   useGate(id: number): Promise<Value> { return this.line.ask("sceneChange", id); }
 }

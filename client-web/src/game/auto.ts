@@ -2,6 +2,7 @@
 import type { Dict } from "./battle.ts";
 import { Corridor, isRoom, mayClimb, Tower, type Climb } from "./climbs.ts";
 import type { Handbook } from "./handbook.ts";
+import { dungeonJob, type DungeonPlan } from "./dungeonRuns.ts";
 import { numberOf } from "./hero.ts";
 import { Step, type Progress, type QuestStep, type Ways } from "./quests.ts";
 import { costOf, SILVER, type Good, type Pay, type Shops } from "./shop.ts";
@@ -56,7 +57,7 @@ export type Hunts = Readonly<Record<string, readonly number[]>>;
 const [NEWCOMER, MAIN, WORLD, BOARD] = [1, 2, 4, 9];
 const STORIES: Readonly<Partial<Record<Program, readonly number[]>>> = { main: [NEWCOMER, MAIN], side: [WORLD], board: [BOARD] };
 export const Loops: Readonly<Partial<Record<Program, number>>> = { demon: 16, order: 4, training: 6, pets: 5, guild: 2, long: 9 };
-export const PROGRAMS = ["main", "side", "board", "demon", "order", "training", "pets", "guild", "long", "strong", "handbook", "tower", "corridor", "trials", "exchange"] as const;
+export const PROGRAMS = ["dungeons", "main", "side", "board", "demon", "order", "training", "pets", "guild", "long", "strong", "handbook", "tower", "corridor", "trials", "exchange"] as const;
 export type Program = (typeof PROGRAMS)[number];
 /** Numbers of the climbs among the loops that are closed. */
 export const Climbs: Readonly<Partial<Record<Program, number>>> = { tower: -3, corridor: -4, trials: -5 };
@@ -122,11 +123,13 @@ export type Job = { readonly quest: number; readonly map: number } & (
   | { readonly act: "buy"; readonly npc: number; readonly good: Good; readonly count: number }
   | { readonly act: "board" }
   | { readonly act: "handbook" }
-  | { readonly act: "climb"; readonly climb: Climb });
+  | { readonly act: "climb"; readonly climb: Climb }
+  /** A dungeon that finishes by itself: start it, or collect what it brought. */
+  | { readonly act: "sweep" | "claim"; readonly sweep: number });
 export interface Situation {
   readonly map: number;
   readonly self: Dict;
-  readonly quests: Iterable<Progress>;
+  readonly quests: readonly Progress[];
   readonly done: ReadonlySet<number>;
   /** Quests that failed in this run. */
   readonly skipped: ReadonlySet<number>;
@@ -134,6 +137,9 @@ export interface Situation {
   /** Loops that are over for now, or that the server refused. */
   readonly closed: ReadonlySet<number>;
   readonly countOf: (item: number) => number;
+  /** The same without the chest, where the server takes nothing from. */
+  readonly carries: (item: number) => number;
+  readonly dungeons: DungeonPlan;
   /** The same for materials, which count only in the wanted colour. */
   readonly materialsOf: (item: number, color: number) => number;
   /** Points of the day that are left to spend. */
@@ -209,10 +215,15 @@ export function canPlay(id: number, data: AutoData, hunts: Hunts, now: Situation
 /** Hand in first, then go on with what is open, then take something new. The chosen order of programs comes before that, and short ways come first. */
 export function nextJob(now: Situation, data: AutoData, hunts: Hunts): Job | undefined {
   const { reach, skipped, closed, done, self, countOf } = now;
-  const open = new Map([...now.quests].map((quest) => [quest.id, quest]));
+  const open = new Map(now.quests.map((quest) => [quest.id, quest]));
   const nearest = (jobs: readonly Job[]): Job | undefined => [...jobs].sort((one, two) => reach.get(one.map)!.steps - reach.get(two.map)!.steps || one.quest - two.quest)[0];
   const placeOf = (npc: number): number | undefined => { const place = data.people[npc]?.[0]; return place !== undefined && reach.has(place) ? place : undefined; };
   for (const program of now.programs) {
+    if (program === "dungeons") {
+      const job = dungeonJob(now, data);
+      if (job) return job;
+      continue;
+    }
     const bosses = Bosses[program];
     if (bosses !== undefined) {
       if (closed.has(bosses)) continue;

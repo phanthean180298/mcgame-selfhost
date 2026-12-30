@@ -87,6 +87,8 @@ export class SweepPanel {
         : [press("Dừng", [38, 63, 66, 28], "plain", () => ask("Xác nhận hủy bỏ?", "autoTaskCancel")), press("Hoàn thành ngay", [118, 63, 66, 28], "plain", () => {
           void attempt(this.session, this.tell, this.session.askNumber("autoTaskCompleteByGold", id, true).then((gold) => { if (gold > 0) ask(`Hoàn thành nhanh cần ${gold} vàng, xác nhận tiếp tục?`, "autoTaskCompleteByGold", false); }), "Chưa hỏi được giá.");
         })];
-    return make("div", "well sweep", line("Tên：", [10, 10, 36, 20], YELLOW), at(make("span", "sweep-name", one.name), 45, 5, 67, 27), line("Độ：", [113, 10, 33, 20], YELLOW), at(level, 150, 5, 65, 27), at(make("div", "well sweep-clock"), 55, 33, 100, 27), clock, ...buttons);
+    const runs = line(`${news.runs.get(one.id) ?? 0}/${news.most}`, [162, 38, 50, 20], YELLOW);
+    runs.title = "Số lần hôm nay";
+    return make("div", "well sweep", runs, line("Tên：", [10, 10, 36, 20], YELLOW), at(make("span", "sweep-name", one.name), 45, 5, 67, 27), line("Độ：", [113, 10, 33, 20], YELLOW), at(level, 150, 5, 65, 27), at(make("div", "well sweep-clock"), 55, 33, 100, 27), clock, ...buttons);
   }
 }
