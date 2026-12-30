@@ -8,6 +8,7 @@
 // the original's formula; the owner approved the second on 25 December 2026. Between players it ended duels in 1 to 7 rounds.
 // Chain and counter use their whole chance up to 100%: the client names no limit. The strength of the extra blow is self-made.
 // CriticalBlow is how many times a plain blow a critical one is: the guide of the original says twice (https://mc.lezi.com/info.php?id=1743).
+// Extra critical damage is added to that number and does not multiply it (20% gives 2.2): reference folder of Phan, approved on 30 December 2026.
 // The place of a fighter changes no damage and the level of a healer adds nothing: the original names no such number.
 // Critical blows have no limit below 100%: a guide of the original speaks of 70% and more (http://www.lequ.com/mlxt/201010/7943.html).
 // Which element beats which follows the texts of the client (Language.as, GAMEPREDEF_S 249 to 254): light beats dark; dark beats
@@ -69,7 +70,7 @@ func criticalDamageBonus(totalOrBonus int) int {
 }
 
 func criticalDamageMultiplier(totalOrBonus int) float64 {
-	return CriticalBlow * (1.0 + float64(criticalDamageBonus(totalOrBonus))/100.0)
+	return CriticalBlow + float64(criticalDamageBonus(totalOrBonus))/100.0
 }
 
 func CalculateDamage(attacker, defender *Participant, sk *skill.SkillTemplate) *DamageResult {

@@ -9,11 +9,11 @@ func TestCriticalDamageMultiplier_UsesHiddenBaseAndSeparateBonus(t *testing.T) {
 	if got := criticalDamageMultiplier(BaseCriticalDamage); got != 2 {
 		t.Fatalf("criticalDamageMultiplier(150) = %v, want 2", got)
 	}
-	if got := criticalDamageMultiplier(25); got != 2.5 {
-		t.Fatalf("criticalDamageMultiplier(25) = %v, want 2.5", got)
+	if got := criticalDamageMultiplier(25); got != 2.25 {
+		t.Fatalf("criticalDamageMultiplier(25) = %v, want 2.25", got)
 	}
-	if got := criticalDamageMultiplier(175); got != 2.5 {
-		t.Fatalf("criticalDamageMultiplier(175) = %v, want 2.5", got)
+	if got := criticalDamageMultiplier(175); got != 2.25 {
+		t.Fatalf("criticalDamageMultiplier(175) = %v, want 2.25", got)
 	}
 }
 
