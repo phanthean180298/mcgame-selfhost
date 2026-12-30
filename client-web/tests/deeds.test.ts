@@ -23,7 +23,7 @@ test("keeps finished achievements, their steps and their prizes", async () => {
   say("onUpdateAchieve", 1, 3, { done: 1_800_000_000_000, achPnt: 35 });
   expect([deeds.points, deeds.latest(all, 1)[0]!.id]).toEqual([35, 3]);
 });
-test("finds the types of a kind", () => { expect(typesOf(4)).toEqual([401, 402, 404]); });
+test("finds the types of a kind", () => { expect(typesOf(4)).toEqual([401, 402, 403, 404]); });
 test("tells whether something of today is on", () => {
   const friday = (hours: number, minutes = 0): Date => new Date(2026, 11, 25, hours, minutes);
   expect(stateOf("5|19:00-20:10", friday(18))).toBe("Chưa mở");

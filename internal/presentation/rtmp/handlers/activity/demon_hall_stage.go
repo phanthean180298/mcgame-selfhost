@@ -6,8 +6,8 @@ import (
 	"strconv"
 
 	"mcgame-server/internal/application/demonhall"
-	"mcgame-server/internal/application/treasurearena"
 	"mcgame-server/internal/application/mirage"
+	"mcgame-server/internal/application/treasurearena"
 	"mcgame-server/internal/domain/eventplan"
 	"mcgame-server/internal/infrastructure/rtmp"
 
