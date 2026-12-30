@@ -9,7 +9,7 @@ Lập tối 29/12/2026, sau khi các cửa sổ đã trả về như bản gốc
 | Nhóm | Nội dung | Số dòng |
 | --- | --- | --- |
 | Q | Phan chưa yêu cầu, cần Phan quyết | 24 |
-| K | Giữ vì Phan đã yêu cầu hoặc đã duyệt | 37 |
+| K | Giữ vì Phan đã yêu cầu hoặc đã duyệt | 39 |
 | N | Chỉnh nhỏ để đọc được chữ hoặc sửa lỗi của bản gốc | 27 |
 | T | Bản gốc có mà game chưa có | 15 |
 
@@ -104,6 +104,8 @@ Khung mới, nút mới và phông Nunito trong game đã bỏ hết theo lời 
 | K35 | Boss bản đồ hồi sau 1 giờ mỗi kênh |
 | K36 | Đấu giá để sau; giao dịch và chuyển vàng đang mở để thử; donate, coin và quà mốc đang tắt |
 | K37 | Túi đồ: các trang đồ và các trang pet trải ra 2 dòng, không còn mũi tên cuộn; cửa sổ cao thêm 40 điểm (30/12) |
+| K38 | Khảm nạm: thêm nút Tháo hết, phí bằng tổng phí tháo từng viên (30/12) |
+| K39 | Bảng nhân vật và thuộc tính pet: số nằm giữa ô (bản gốc căn trái), các dòng của bảng nhân vật cách đều, dòng Điểm không còn đè nút OK (30/12) |
 
 ## N. Chỉnh nhỏ để đọc được chữ hoặc sửa lỗi của bản gốc
 

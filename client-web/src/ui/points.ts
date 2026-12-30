@@ -21,15 +21,15 @@ const TOLD: Readonly<Record<Point, string>> = {
   Intelligence: "Trí: Chủ yếu tăng cao sát thương ma pháp, đồng thời tăng giới hạn MP, phòng ngự ma pháp", Energy: "Thần: Chủ yếu tăng chính xác buff và kháng debuff, đồng thời tăng một ít phòng ngự ma pháp",
 };
 
-/** One name of the original with its number in a field beside it. */
+/** One name of the original with its number in the middle of a field beside it. */
 export function line(name: string, value: string, [x, y]: readonly [number, number], [from, width]: readonly [number, number], size = 12): readonly HTMLElement[] {
-  const field = shown([from, y, width, ROW], "left");
+  const field = shown([from, y, width, ROW]);
   fill(field, value, width - 6);
   return [Object.assign(words(name, [x, y, from - x, ROW], { size }), { className: "line left name" }), field];
 }
 
 /** Where the parts of the points stand. The rows are those of the five numbers and of the points left. What is about to be given stands in a field of its own, or as plain words. */
-export interface PointPlaces { readonly name: number; readonly value: readonly [number, number]; readonly more: readonly [number, number]; readonly inField: boolean; readonly add: number; readonly less: number; readonly rows: readonly number[]; readonly ten: readonly [number, number]; readonly give: readonly [number, number] }
+export interface PointPlaces { readonly name: number; readonly value: readonly [number, number]; readonly more: readonly [number, number]; readonly inField: boolean; readonly add: number; readonly less: number; readonly rows: readonly number[]; readonly ten: readonly [number, number]; readonly give: readonly [left: number, top: number, width: number] }
 
 export class Points {
   readonly box = make("div", "points");
@@ -59,7 +59,7 @@ export class Points {
     const ten = tick("*10", this.byTen, () => { this.byTen = !this.byTen; this.draw(); });
     ten.title = "Lấy 10 làm đơn vị +/- điểm số.";
     this.box.replaceChildren(...ORDER.flatMap((name, index) => this.line(name, places.rows[index]!, free, left)),
-      ...line("Điểm", String(left), [places.name, places.rows[ORDER.length]!], [places.value[0], 35]), at(ten, ...places.ten), at(give, ...places.give, 40, 19));
+      ...line("Điểm", String(left), [places.name, places.rows[ORDER.length]!], [places.value[0], 35]), at(ten, ...places.ten), at(give, ...places.give, 19));
   }
   private line(name: Point, y: number, free: number, left: number): readonly HTMLElement[] {
     const { places } = this;

@@ -37,10 +37,11 @@ const WORN: readonly Spot[] = [
 const ARTIFACTS: readonly Spot[] = [[15, "TK chính", 126, 84], [16, "TK phụ", 80, 22], [17, "TK phụ", 170, 22], [18, "TK phụ", 197, 107], [19, "TK phụ", 126, 157], [20, "TK phụ", 59, 107]];
 /** The numbers stand below the worn things, outside of the well. */
 const [LEFT, TOP] = [15, 241];
-const RIGHT_ROWS = [8, 30, 52, 73, 95, 117, 139, 160].map((y) => TOP + y);
+/** Both columns share their rows, 22 dots apart. The original is a dot or two uneven here; Phan asked for straight ones on 30 Dec 2026. */
+const ROWS = Array.from({ length: 8 }, (_, index) => TOP + 8 + 22 * index);
 /** What everybody sees of the clothes and the wings, with the small boxes beside their places. */
 const HIDDEN = [["dressHide", "Chọn ẩn bộ thời trang", 90], ["wingHide", "Chọn ẩn cánh", 174]] as const;
-const POINT_PLACES: PointPlaces = { name: LEFT, value: [LEFT + 37, 60], more: [LEFT + 72, 28], inField: false, add: LEFT + 101, less: LEFT + 124, rows: [51, 73, 95, 117, 139, 160].map((y) => TOP + y), ten: [LEFT + 71, TOP + 160], give: [LEFT + 104, TOP + 159] };
+const POINT_PLACES: PointPlaces = { name: LEFT, value: [LEFT + 37, 60], more: [LEFT + 72, 28], inField: false, add: LEFT + 101, less: LEFT + 124, rows: ROWS.slice(2), ten: [LEFT + 75, ROWS[7]! + 1], give: [LEFT + 112, ROWS[7]! - 0.5, 30] };
 /** The tabs, and the window with the rare numbers that folds out at the right side. */
 const TABS = [45, 45, 45, 45, 45];
 const DETAIL_SIZE = { width: 300, height: 380 };
@@ -142,8 +143,8 @@ export class HeroPanel {
   }
   private tellNumbers(): void {
     const { self } = this.session;
-    this.numbers.replaceChildren(...line("HP", nowAndMost(self, "currentHp", "finalHp"), [LEFT, TOP + 8], [LEFT + 37, 104]), ...line("MP", nowAndMost(self, "currentMp", "finalMp"), [LEFT, TOP + 30], [LEFT + 37, 104]),
-      ...fightNumbers(self, LEFT + 150, RIGHT_ROWS, [LEFT + 218, 39], 10));
+    this.numbers.replaceChildren(...line("HP", nowAndMost(self, "currentHp", "finalHp"), [LEFT, ROWS[0]!], [LEFT + 37, 105]), ...line("MP", nowAndMost(self, "currentMp", "finalMp"), [LEFT, ROWS[1]!], [LEFT + 37, 105]),
+      ...fightNumbers(self, LEFT + 150, ROWS, [LEFT + 218, 52], 10));
     this.divine.replaceChildren(exactLine(`Thần tu: ${numberOf(self, "spirituality")}`, [17, 172, 103, 18], { color: "#36ccd5" }));
     this.shape.replaceChildren(bodyShape(self, 100, 16));
     this.sets.replaceChildren(...setWords(self, [46, 13], [163, 13]));
