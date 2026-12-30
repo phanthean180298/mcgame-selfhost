@@ -250,7 +250,7 @@ func TestPets_AsPhanChose(t *testing.T) {
 	for _, row := range petKinds.Rows() {
 		share[row.Int("pet")] = row["share"]
 	}
-	for _, id := range []int{19, 20, 91, 363, 364, 365, 366, 367, 953, 2246, 2273, 2277, 2279, 2281, 2290, 2292} {
+	for _, id := range []int{19, 20, 91, 363, 364, 365, 366, 367, 953, 2246, 2273, 2278, 2279, 2280, 2281, 2282, 2290, 2291, 2292, 2293} {
 		if share[id] != 0 {
 			t.Errorf("pet %d is in the list", id)
 		}
@@ -260,7 +260,10 @@ func TestPets_AsPhanChose(t *testing.T) {
 			t.Errorf("pet %d has the share %v", id, share[id])
 		}
 	}
-	if len(share) != 23 || len(petKinds.Rows()) != 23 {
+	if share[2277] != share[486] {
+		t.Errorf("Long Tiểu Thanh has the share %v", share[2277])
+	}
+	if len(share) != 24 || len(petKinds.Rows()) != 24 {
 		t.Errorf("%d pets", len(share))
 	}
 }

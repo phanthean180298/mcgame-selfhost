@@ -1,7 +1,7 @@
 // What a secret merchant gives, kept as tables the dashboard changes while the server runs. Greeting: one supply chest.
 // Robbing: one random item of the gold shop, or a stone against bad states at 30 % of the weight of the others. 200 gold: a pet of the gold shop, green or better. 80 gold: an elementary book of
 // passive skills, and by the chance "extra_book" (10 %, Phan, 30 Dec 2026) one of the intermediate books too. Source: mc.lezi.com/info.php?id=1764, which asks 20 gold for one of five pets. Phan chose on 30 Dec 2026:
-// ten times the price, the pets of the shops 67 and 123 without Võ Sĩ Shiba, Jery, the Tứ Linh with Lôi Lân Ảnh, Hổ Bì Dương
+// ten times the price, the pets of the shops 67 and 123 without Võ Sĩ Shiba, Jery, the Tứ Linh (Lôi Lân Ảnh, Bạch Hổ, Huyền Minh, Kim Tước), Hổ Bì Dương
 // and Nấm Điện, pets of 1,788 gold half as often as the others, purple 3 % and orange 0.2 %. The merchants stay off in npcplan
 // until Phan has approved the rest. Growth: blue as in the shop, purple and orange as in most bags.
 package merchant
@@ -56,7 +56,7 @@ var (
 	petKinds  = rewardbook.New(rewardbook.Table{
 		Key: "merchant_pets", Group: rewardbook.GroupEvent, Title: eventName + "loại pet", Note: "Ra 1 pet, có khóa. Trọng số càng lớn càng dễ ra.",
 		Fields: petFields, Rows: append(
-			equalShares(petFields, 2, 486, 447, 455, 487, 488, 71, 87, 721, 722, 728, 1088, 1177, 2221, 2249, 903, 1270, 2071),
+			equalShares(petFields, 2, 486, 447, 455, 487, 488, 71, 87, 721, 722, 728, 1088, 1177, 2221, 2249, 903, 1270, 2071, 2277),
 			equalShares(petFields, 1, 735, 776, 876, 1151, 1672, 2145)...),
 	})
 
