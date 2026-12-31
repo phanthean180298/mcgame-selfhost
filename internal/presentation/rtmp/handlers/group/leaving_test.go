@@ -148,6 +148,19 @@ func TestMembersApartFromTheLeaderStepAside(t *testing.T) {
 	}
 }
 
+func TestMemberInAFightWhoWillFollowIsNoStray(t *testing.T) {
+	env := groupOfThree(t)
+	fighter := env.ctxByChar[1004].Connection
+	leaderMap, _ := env.ctxByChar[1001].Connection.GetSceneInfo()
+	fighter.SetSceneInfo(1, 1004)
+	fighter.SetLeftBehind(leaderMap)
+	g, _ := env.service.GetGroupByMember(context.Background(), 1001)
+	env.handler.BroadcastGroupJoinedByID(context.Background(), g.ID)
+	if isAway(t, env, 1004) {
+		t.Fatal("stepped aside although the fight is not over")
+	}
+}
+
 func TestLeaderCannotStepAside(t *testing.T) {
 	env := groupOfThree(t)
 	answer, err := env.handler.GroupAFK(env.ctxByChar[1001], nil)

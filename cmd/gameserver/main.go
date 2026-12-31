@@ -675,6 +675,7 @@ func runGameServer(cfg *config.Config, log *zap.Logger, mode config.ServerMode) 
 
 	sceneHandler.SetGroupService(groupService)
 	sceneHandler.SetGroupStateRefresher(groupHandler.BroadcastGroupJoinedByID)
+	combatHandler.SetFightOver(sceneHandler.FightOver)
 	sceneHandler.SetGroupLeaver(groupHandler.LeaveGroupForChannelChange)
 
 	// Guild service

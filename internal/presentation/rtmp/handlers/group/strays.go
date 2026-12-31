@@ -1,5 +1,6 @@
 // Members who do not stand where the leader stands. Only the leader walks, so a member on another map or channel
 // could neither follow nor walk alone. Such a member steps aside, as with "Tạm rời", and comes back in the usual ways.
+// A member in a fight who will follow after it is no stray.
 package group
 
 import (
@@ -24,7 +25,7 @@ func (h *Handler) partStrays(ctx context.Context, g *domaingroup.Group) *domaing
 			continue
 		}
 		conn := h.lookupConnection(member.CharID)
-		if !rtmputils.StandApart(leader, conn) {
+		if !rtmputils.StandApart(leader, conn) || rtmputils.WillCatchUp(leader, conn) {
 			continue
 		}
 		updated, err := h.groupService.SetAFK(ctx, member.CharID, true)

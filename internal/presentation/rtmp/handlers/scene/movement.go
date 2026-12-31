@@ -341,6 +341,10 @@ func (h *Handler) checkGroupMovementRestriction(ctx context.Context, characterID
 	return errors.New("player is in group and must follow leader")
 }
 
+func (h *Handler) FightOver(characterID int64) {
+	h.groupTransportDeps().CatchUpLater(characterID)
+}
+
 func (h *Handler) partFromFarLeader(ctx context.Context, characterID int64) bool {
 	if h.lookupConnFn == nil || h.groupStateRefresher == nil {
 		return false
@@ -350,8 +354,12 @@ func (h *Handler) partFromFarLeader(ctx context.Context, characterID int64) bool
 		return false
 	}
 	leader := h.lookupConnFn(strconv.FormatInt(groupInfo.LeaderID, 10))
-	if !rtmputils.StandApart(leader, h.lookupConnFn(strconv.FormatInt(characterID, 10))) {
+	member := h.lookupConnFn(strconv.FormatInt(characterID, 10))
+	if !rtmputils.StandApart(leader, member) {
 		return false
+	}
+	if !member.IsInBattle() {
+		member.SetLeftBehind(0)
 	}
 	h.groupStateRefresher(ctx, groupInfo.ID)
 	away, err := h.groupService.IsMemberAFK(ctx, characterID)

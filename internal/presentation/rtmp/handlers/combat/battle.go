@@ -278,6 +278,9 @@ func emptyBattleInfoResponse() map[string]interface{} {
 }
 
 func (h *Handler) EndBattle(ctx *rtmp.RPCContext, args []interface{}) (interface{}, error) {
+	if h.fightOver != nil {
+		defer func() { h.fightOver(ctx.Connection.GetCharacterID()) }()
+	}
 	var battleID string
 	if len(args) >= 1 && args[0] != nil {
 		switch v := args[0].(type) {

@@ -63,6 +63,7 @@ type Connection struct {
 	offlineSecondsKnown     bool
 	playerInFront           bool
 	flying                  atomic.Bool
+	leftBehind              atomic.Int64
 	openedAt                time.Time
 	walk                    walkState
 	calls                   callBudget

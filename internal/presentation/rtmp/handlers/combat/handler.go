@@ -52,6 +52,7 @@ type Handler struct {
 	questNotify         *questhandler.QuestNotifyHelper
 	accountRepo         auth.AccountRepository
 	battleInfoLookup    func(string) (*combatdomain.Battle, error)
+	fightOver           func(characterID int64)
 	logger              *zap.Logger
 }
 
@@ -86,6 +87,10 @@ func (h *Handler) SetGameDataManager(manager *gamedata.Manager) {
 
 func (h *Handler) SetGroupService(groupService *appgroup.Service) {
 	h.groupService = groupService
+}
+
+func (h *Handler) SetFightOver(tell func(characterID int64)) {
+	h.fightOver = tell
 }
 
 func (h *Handler) SetRTMPServer(server *rtmp.Server) {
