@@ -76,12 +76,31 @@ Chưa thử: 23 vòng còn lại của Drive, đánh boss, đánh theo tổ đ�
 
 Chạy lại: `go build -o bin/combobot ./cmd/combobot`, xem các cờ ở đầu `main.go`.
 
+## Công thức sát thương so với Drive (31/12/2026)
+
+Đọc lại ảnh `Shit_Fact` phần 1, 2 và `Hệ_Số_Stat`; video chưa xem.
+
+| Bước | Drive | Code |
+|---|---|---|
+| Mất bạo, còn combo | giảm 3,5 lần | 7,5 / 2,2 = 3,4 |
+| Còn bạo, mất combo | giảm 3 lần | 7,5 / 2,5 = 3 |
+| Mất cả hai | giảm 7,3 đến 7,5 lần | 7,5 |
+| Xuyên phòng ngự | bỏ thủ và giảm sát thương, không bỏ giảm sát thương cuối | giống |
+| % tăng chỉ số | cộng chung vào một hệ số | giống |
+| Thủ giảm bao nhiêu | không có số | 4×công / (4×công + thủ), Phan duyệt 31/12, theo số đo, chưa lên server |
+
+Khác, chờ Phan:
+
+- D1: Shit_Fact 1 mục 1: hệ của chiêu xạ thủ so với hệ mục tiêu làm đổi sát thương; mục tiêu hệ Hỏa thì Vân Phong < Nộ Hỏa = Đại Địa < Hải Vương. Không có số. Code (`damage.go`) chỉ lấy hệ của người đánh, mà nhân vật không có hệ, nên luôn × 1. Câu "Drive không nói hệ của chiêu" trước đây trong tài liệu này là sai.
+- D2: Shit_Fact 2 mục 1: xạ thủ có cộng liên kích hoặc phản kích thì không bạo combo được. Code không có luật này.
+- Chưa rõ, chưa so được: Shit_Fact 1 mục 3, "60% STC và GSTC Thăng hoa" có tác dụng lên đối thủ không hệ nhưng không lên quái không hệ.
+
 ## Chưa khớp hoặc chưa biết
 
 - Trên server chuẩn, chiêu nào cũng hiện hệ. Theo Drive, hai lần Phi Vũ 20 MP (còn 1.533 và 1.413) phải là hệ ẩn. Phan nói theo Drive.
 - Server chuẩn ra Quang khi HP 533.266 (dư 2). Drive giải thích được bằng "+1". Tổng 15 lần thấy có 3 lần Quang, 20%; theo HP mod 4 trung bình là 25%.
 - Hai số 15.169 và 15.147 (3,9 lần đòn thường, không khớp hệ) chưa giải thích được.
-- Drive không nói hệ của chiêu so với hệ của quái, và không nhắc Nguyên Tố Xung Kích (5658 đến 5667): giữ như hiện tại.
+- Drive không nhắc Nguyên Tố Xung Kích (5658 đến 5667): giữ như hiện tại.
 
 ## Thay đổi đề xuất
 
