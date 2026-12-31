@@ -177,13 +177,17 @@ func TestChangePrefixRefusesLevelFour(t *testing.T) {
 
 func TestChangeSoulPartNeverLowers(t *testing.T) {
 	c := newGearCase(t, gearTestItem(15, 0), 5)
+	last := 4
 	for range 5 {
 		if c.call(t, c.handler.ChangeSoul, float64(gearTestID), float64(6), float64(2))["f"] != true {
 			t.Fatal("refused")
 		}
-		if got := changeSoulPropertyInt(c.item(gearTestID).Properties["activePropNum"]); got != 4 {
-			t.Fatalf("soul fell to %d", got)
+		soul := c.item(gearTestID).Properties
+		got := changeSoulPropertyInt(soul["activePropNum"])
+		if got < last || got > 6 || changeSoulPropertyInt(soul["activeProp"]) != 3 {
+			t.Fatalf("soul went from %d to %d, kind %v", last, got, soul["activeProp"])
 		}
+		last = got
 	}
 	plain := newGearCase(t, gearTestItem(14, 0), 5)
 	if plain.call(t, plain.handler.ChangeSoul, float64(gearTestID), float64(6), float64(1))["f"] != false {

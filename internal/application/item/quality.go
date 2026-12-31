@@ -102,7 +102,7 @@ func (s *Service) setQuality(it *item.Item, tpl *models.EquiptTemplateTemplate, 
 		p["element"] = s.randomEquipmentElementID()
 	}
 	if quality >= item.SoulFromQuality {
-		p["activeProp"], p["activePropNum"] = RollSoulType(), RollSoulNum(tpl)
+		rollSoul(p)
 	}
 	if int(tpl.Kind) != petEquipKind {
 		ApplyCraftedHoles(p, rand.Intn(mostRolledHoles+1))

@@ -117,7 +117,11 @@ func (h *Handler) ChangeSoul(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		return fail, nil
 	}
 	h.clearPendingChangeSoul(characterID)
-	newNum := appitem.RollSoulNum(tpl)
+	newType := oldType
+	if stones == changeSoulFull || oldType <= 0 {
+		newType = appitem.RollSoulType()
+	}
+	newNum := appitem.RollSoulNum(newType)
 	answer := map[string]interface{}{"f": true, "ii": float64(left.ID), "n": float64(left.StackCount), "ap": oldType}
 	h.logger.Info("ChangeSoul: rolled", zap.Int64("character_id", characterID), zap.Int64("equipment_id", gear.ID),
 		zap.Int("stones", stones), zap.Int("old_type", oldType), zap.Int("old_num", oldNum), zap.Int("new_num", newNum))
@@ -131,7 +135,6 @@ func (h *Handler) ChangeSoul(ctx *rtmp.RPCContext, args []interface{}) (interfac
 		answer["apropnum"], answer["apropnu"] = oldNum, oldNum
 		return answer, nil
 	}
-	newType := appitem.RollSoulType()
 	h.setPendingChangeSoul(characterID, &pendingChangeSoul{equipmentID: gear.ID, activeProp: newType, activePropNum: newNum})
 	answer["type"], answer["apn"], answer["apro"], answer["apropnum"] = "1", oldNum, newType, newNum
 	return answer, nil

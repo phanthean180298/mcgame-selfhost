@@ -28,7 +28,7 @@ Chờ Phan quyết từng dòng.
 | Máu quái thường ở map | theo bảng máu 22 boss năm 2010, các con khác suy ra | bỏ thì quái không có máu |
 | Máu boss map (NPC 706 đến 829) | cấp 5 đến 45: đúng bảng 2010 (`mapBossLife`, 29/12/2026), quái đi kèm không quá máu boss; trên cấp 50: vẫn lập phương cấp, cao hơn bảng 2010 nhiều lần | trên cấp 50 chờ bảng máu của Phan (Phan muốn tăng hơn một chút); trên cấp 85 không có số gốc |
 | Máu tối thiểu của quái Mạnh từ cấp 80 | nửa đường máu boss của bảng 2010 (33,05 x cấp^1,5744), suy ra ngày 29/12/2026 | `strongFloorScale = 0` trong `wild_stats.go`: quái đi kèm boss chỉ còn 2.700 đến 23.000 máu |
-| Thang phòng ngự | 300 + 5 x cấp; với quái lấy số lớn hơn giữa nó và công của người đánh | công thức gốc chỉ được mô tả bằng lời |
+| Thang phòng ngự | công của người đánh, không thấp hơn 300 + 5 x cấp; với người và pet từ 31/12/2026 (Phan duyệt), trước đó chỉ với quái | trang chính thức chỉ nói thủ tính theo công của đối thủ (https://mc.lezi.com/info.php?id=1743), không có công thức; số nằm ở một hàm `defenseReduction` |
 | Sát thương theo cấp | không có; +2% mỗi cấp đã bỏ ngày 30/12/2026 theo lời Phan | thay bằng lệch cấp với quái (`level_gap.go`, Phan duyệt 30/12/2026): quái cao hơn trên 10 cấp thì mình gây x0,5, quái gây x2, theo bài của người chơi; đánh quái thấp cấp và PvP chưa có nguồn |
 | Dao động sát thương | 90 đến 110% | như trên |
 | Đòn liên kích, đòn phản kích của quái (người và pet: 100%, Phan chọn 30/12/2026) | 60% và 50% của đòn thường (có từ bản code đầu tiên của server) | bản gốc có hai đòn này nhưng không ghi độ mạnh |

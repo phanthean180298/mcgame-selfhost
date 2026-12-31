@@ -44,6 +44,7 @@ Fixed in `internal/presentation/rtmp/handlers/item/change_soul.go`:
 
 - **Mode 1 (Full change)**: 1 Soul Stone + 50k silver. Re-rolls both attribute type AND value. Returns type `"1"` response, stores pending, waits for `sureChangeSoul` confirmation. Response fields: `ap`/`apn` = current (old), `apro`/`apropnum` = new.
 - **Mode 2 (Partial change)**: 2 Soul Stones + 100k silver. Keeps existing attribute type, re-rolls value only. Auto-applied immediately. Returns type `"2"` with comparison fields: `apro` = new value, `apropnum` = old value, `apropnu` = old value.
+- **Range of a roll** (31 Dec 2026, approved by the owner, official page https://mc.lezi.com/info.php?id=1743): attack and magic attack 8 to 14, physical and magic cut 8 to 14, cut of all damage 5 to 8, HP 10 to 16, crit and pierce 3 to 6, whatever the template says. Older gear keeps its number until it is rolled again. The cut of one kind is a plain cut (passed by a piercing blow, 75% at most), the cut of all damage a final cut.
 - **First activation** (no existing soul): Falls through to full change flow regardless of mode.
 
 Soul stone materials by equipment required level: 1659 (level 1-60), 1660 (61-80), 1661 (81-100), 1662 (101+).

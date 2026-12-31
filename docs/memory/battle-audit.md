@@ -90,7 +90,7 @@ Tự đặt, không có nguồn:
 
 | Số | Giá trị | Chỗ |
 | --- | --- | --- |
-| Thang phòng ngự | 300 + 5 x cấp; với quái thì lấy số lớn hơn giữa nó và công của người đánh (Phan duyệt 25/12) | `defenseReduction` |
+| Thang phòng ngự | công của người đánh, không thấp hơn 300 + 5 x cấp, cho mọi trận (với quái từ 25/12, người và pet từ 31/12/2026) | `defenseReduction` |
 | Theo cấp người đánh | +2% sát thương mỗi cấp | `damage.go` |
 | Dao động | 90% đến 110% | `damage.go` |
 | Đòn liên kích, đòn phản kích của quái (người và pet: 100%, Phan chọn 30/12/2026) | 60%, 50% (có từ bản code đầu tiên 03/10/2026, không ghi nguồn) | `damage.go` |

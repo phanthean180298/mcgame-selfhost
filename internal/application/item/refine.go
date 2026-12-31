@@ -2,7 +2,8 @@
 // Next level: material level 4 makes purple and costs a star, 5 makes the best purple, 6 makes orange.
 // New quality: only levels 5 and 6, and here level 5 costs the star. Orange stays orange, the best orange stays the best.
 // Holes, gems, signature, sublimation and Kỳ Linh stay on the item; the lines, element and soul are rolled anew.
-// The odds of the five prefixes and the highest soul value where the template has none are estimates.
+// The odds of the five prefixes are estimates. A rolled soul keeps the range of its kind from the official page of the original
+// (https://mc.lezi.com/info.php?id=1743), whatever the template says; the owner approved it on 31 December 2026.
 package item
 
 import (
@@ -11,12 +12,24 @@ import (
 	"math/rand"
 	"strconv"
 
+	"mcgame-server/internal/domain/character"
 	"mcgame-server/internal/domain/item"
 	"mcgame-server/internal/gamedata/models"
 	pkgerrors "mcgame-server/pkg/errors"
 )
 
 type RefineKind int
+
+var soulRanges = map[int][2]int{
+	character.ActivePropAttack:      {8, 14},
+	character.ActivePropMagicAttack: {8, 14},
+	character.ActivePropCritical:    {3, 6},
+	character.ActivePropDefy:        {3, 6},
+	character.ActivePropReduceHurt1: {8, 14},
+	character.ActivePropReduceHurt2: {8, 14},
+	character.ActivePropReduceAll:   {5, 8},
+	character.ActivePropHP:          {10, 16},
+}
 
 const (
 	RefineNextLevel RefineKind = iota
@@ -30,8 +43,6 @@ const (
 	purpleBase            = 10
 	bestPurple            = 15
 	bestOrange            = item.BestQuality
-	soulTypes             = 8
-	soulFallbackMax       = 10
 	starStoneFull         = 5
 	starResetFrom         = 8
 	StarMax               = 10
@@ -106,16 +117,21 @@ func RefineQuality(kind RefineKind, materialLevel, quality, equipLevel int, intn
 	return 0, 0, false
 }
 
-func RollSoulNum(tpl *models.EquiptTemplateTemplate) int {
-	limit := soulFallbackMax
-	if tpl != nil && tpl.ActivePropNum > 0 {
-		limit = int(tpl.ActivePropNum)
+func RollSoulNum(soulType int) int {
+	limits, known := soulRanges[soulType]
+	if !known {
+		return 0
 	}
-	return rand.Intn(limit) + 1
+	return limits[0] + rand.Intn(limits[1]-limits[0]+1)
+}
+
+func rollSoul(properties map[string]interface{}) {
+	soulType := RollSoulType()
+	properties["activeProp"], properties["activePropNum"] = soulType, RollSoulNum(soulType)
 }
 
 func RollSoulType() int {
-	return rand.Intn(soulTypes) + 1
+	return rand.Intn(len(soulRanges)) + 1
 }
 
 func HasSoul(it *item.Item, tpl *models.EquiptTemplateTemplate) bool {
@@ -150,7 +166,7 @@ func (s *Service) RollRefined(source *item.Item, templateID, quality, starLoss i
 	p["upgradeNum"] = rolled.StarLevel
 	p["element"] = s.randomEquipmentElementID()
 	if HasSoul(source, tpl) {
-		p["activeProp"], p["activePropNum"] = RollSoulType(), RollSoulNum(tpl)
+		rollSoul(p)
 	}
 	if templateID != source.TemplateID {
 		rolled.TemplateID = templateID

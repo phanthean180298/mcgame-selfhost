@@ -4,6 +4,8 @@
 // Keeps feature-local prop ids separate from semantic server stat keys.
 // GearSets travels with the bonuses, so every message with stats also tells the client which sets are whole:
 // a message without them made the client drop the words over the figure. It is nil when no gear was read.
+// The souls of gear that cut physical or magic damage are plain cuts, which a piercing blow passes: the designers count them as
+// zero for such a blow (http://mc.lezi.com/plan_list.php?tid=&curpage=12). The soul that cuts all damage stays a final cut.
 // gearStrength and gearAgility remember the points that are not the own ones: those give no hit and no dodge.
 package character
 
@@ -307,9 +309,9 @@ func ActivePropToStatPropType(activeProp int) int {
 	case ActivePropDefy:
 		return PropDefy
 	case ActivePropReduceHurt1:
-		return PropFinalPhysReduce
+		return PropReduceHurt1
 	case ActivePropReduceHurt2:
-		return PropFinalMagicReduce
+		return PropReduceHurt2
 	case ActivePropReduceAll:
 		return PropFinalPhysReduce
 	case ActivePropHP:
@@ -336,9 +338,9 @@ func ApplyActivePropBonus(bonuses *EquipmentStatBonuses, activeProp, value int) 
 	case ActivePropDefy:
 		bonuses.AddFloat(PropDefy, float64(value))
 	case ActivePropReduceHurt1:
-		bonuses.AddFloat(PropFinalPhysReduce, float64(value))
+		bonuses.AddFloat(PropReduceHurt1, float64(value))
 	case ActivePropReduceHurt2:
-		bonuses.AddFloat(PropFinalMagicReduce, float64(value))
+		bonuses.AddFloat(PropReduceHurt2, float64(value))
 	case ActivePropReduceAll:
 		bonuses.AddFloat(PropFinalPhysReduce, float64(value))
 		bonuses.AddFloat(PropFinalMagicReduce, float64(value))
