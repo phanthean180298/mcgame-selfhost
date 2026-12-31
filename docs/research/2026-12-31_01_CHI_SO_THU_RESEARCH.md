@@ -41,3 +41,19 @@ Dùng công / (công + thủ), không thấp hơn mức 300 + 5 x cấp như v�
 ## Chưa rõ
 
 Thủ so với công của nhân vật mình có thể cũng cao: hiệp sĩ cấp 50 ở server tham khảo (ảnh 29/12) công 247.424, thủ 191.340, tức thủ bằng 0,77 công; Hạo Thiên của mình là 1,76. Hai nhân vật cộng điểm và mặc đồ khác nhau nên chưa kết luận được.
+
+## Các mốc linh hồn trang bị (8 đến 14%...), Phan hỏi 00:45
+
+Nguồn: https://mc.lezi.com/info.php?id=1743 và https://news.17173.com/z/mc-web/jinjie/zbshuxing.shtml (mốc thấp và cao), http://mc.lezi.com/info.php?id=2000, https://mc.lezi.com/info.php?id=1803, https://article.yeyou.com/content/2009-10-07/1254929319.shtml (mức cao nhất, trùng nhau). Không trang nào ghi mốc theo cấp hay phẩm chất.
+
+| Linh hồn, mỗi món | Bản gốc 2009 | 6 món |
+|---|---|---|
+| Công vật lý, công ma pháp | 8 đến 14% | 84% |
+| Giảm sát thương vật lý, ma pháp | 8 đến 14% | 84% |
+| Giảm sát thương (mọi loại) | 5 đến 8% | 48% |
+| Tăng HP | 10 đến 16% | 96% |
+| Xuyên, bạo | 3 đến 6% | 36% |
+
+Game mình: `RollSoulNum` quay từ 1 đến giới hạn của mẫu trang bị, không phân biệt loại. Mẫu có số thì giới hạn là 2 đến 6 (đa số 2 và 4), mẫu để trống (424 mẫu) thì là 10, số 10 do mình đặt ngày 25/12. Vì vậy công và giảm sát thương thường thấp hơn gốc, còn xuyên và bạo có thể lên 10, quá mức 6 của gốc. Dữ liệu mẫu (2 đến 4) và trang 2009 (8 đến 14) không khớp nhau; chưa rõ bản sau này có hạ mốc không.
+
+Xuyên: nhà thiết kế trả lời (http://mc.lezi.com/plan_list.php?tid=&curpage=12) đòn xuyên coi thủ vật lý, thủ phép, giảm vật lý và giảm phép của đối thủ là 0. Game mình đưa linh hồn giảm sát thương vào phần giảm cuối (`PraDef`), nên đòn xuyên không bỏ qua phần này, và phần này không có mức trần 75%.
