@@ -3,9 +3,11 @@
 // Damage calculation utilities for combat system.
 // Implements dodge, defense penetration, damage enhancement/reduction, critical hits.
 // Supports counter-attack checks, EXP/money rewards, turn ordering, and target selection.
-// Defence is weighed against 300 + 5 x level between players and their pets. In fights with monsters it is weighed against
-// the attack of the attacker when that is more, else a defence above a million stops every blow. Both are self-made, not
-// the original's formula; the owner approved the second on 25 December 2026. Between players it ended duels in 1 to 7 rounds.
+// Defence is weighed against four times the attack of the attacker (magic attack for magic): attack x 4 attack / (4 attack + defence),
+// for characters, pets and monsters alike. Fitted on 55 plain blows of characters and pets measured on play.mafapthuat.lol, 53 of
+// them within the 10% that a blow varies; the official page says in words only that defence depends on the attack of the opponent
+// (https://mc.lezi.com/info.php?id=1743). Four is a fitted number, monsters and magic were not measured. Approved by Phan on
+// 31 December 2026 for all three. Table: docs/research/2026-12-31_02_CONG_THUC_SAT_THUONG_RESEARCH.md.
 // Chain and counter use their whole chance up to 100%: the client names no limit. The strength of the extra blow is self-made.
 // CriticalBlow is how many times a plain blow a critical one is: the guide of the original says twice (https://mc.lezi.com/info.php?id=1743).
 // Extra critical damage is added to that number and does not multiply it (20% gives 2.2): reference folder of Phan, approved on 30 December 2026.
@@ -50,8 +52,7 @@ const (
 	strongElementMulti   = 1.25
 	weakElementMulti     = 0.75
 
-	defenseBase     = 300.0
-	defensePerLevel = 5.0
+	attackAgainstDefense = 4.0
 )
 
 type DamageResult struct {
@@ -257,7 +258,7 @@ func CalculateDamageWithAccuracy(attacker, defender *Participant, sk *skill.Skil
 		defense = 0
 	}
 
-	damage := baseDamage * defenseReduction(attacker, defender, defense, isMagic)
+	damage := baseDamage * defenseReduction(attacker, defense, isMagic)
 
 	raised, finalCut, cut := attacker.EnhPhyHurt, defender.PraDef, defender.ReduceHurt1
 	if isMagic {
@@ -304,17 +305,16 @@ func (p *Participant) attackScale() float64 {
 	return 1
 }
 
-func defenseReduction(attacker, defender *Participant, defense float64, isMagic bool) float64 {
-	scale := defenseBase + defensePerLevel*float64(attacker.Level)
-	if attacker.EntityType != ParticipantTypeCreature && defender.EntityType != ParticipantTypeCreature {
-		return scale / (scale + defense)
+func defenseReduction(attacker *Participant, defense float64, isMagic bool) float64 {
+	if defense <= 0 {
+		return 1
 	}
 	own := attacker.Attack
 	if isMagic {
 		own = attacker.MagicAttack
 	}
-	scale = max(scale, float64(own))
-	return scale / (scale + defense)
+	weight := attackAgainstDefense * max(0, float64(own))
+	return weight / (weight + defense)
 }
 
 func getRow(position int) int {

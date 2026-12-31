@@ -177,8 +177,8 @@ func TestABlowOfHealthIsMetByTheDefence(t *testing.T) {
 	if weak := mean(0, 10); !near(weak, 30000) {
 		t.Errorf("the attack should not matter: %d", weak)
 	}
-	if met := mean(16000, 16000); !near(met, 15000) {
-		t.Errorf("against defence %d, want 15000", met)
+	if met := mean(16000, 16000); !near(met, 24000) {
+		t.Errorf("against defence %d, want 24000", met)
 	}
 }
 
