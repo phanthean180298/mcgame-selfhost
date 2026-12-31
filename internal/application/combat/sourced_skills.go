@@ -12,7 +12,8 @@
 // the monster has now for each blow, the use_hp of their rows, and hit with just as much before the defence of the target; other
 // monsters pay nothing. The first blow was seen on the server of reference; the rest is the word of Phan of 30 December 2026.
 // U Minh Huyền Vũ of Huyền Minh Linh Vũ takes its share of HP from the HP limit of the pet itself, added to the blow before the
-// defence, by the word of Phan of 31 December 2026; its text names no owner of the HP.
+// defence, by the word of Phan of 31 December 2026; its text names no owner of the HP. Phóng Thích Năng Lượng of Momo does the same,
+// and then stands still for one turn under the icon of the state Định Thân (row 1).
 package combat
 
 import (
@@ -43,10 +44,12 @@ const (
 	darkTortoiseCode     = "SKILL702040"
 	darkTortoiseBlueCode = "SKILL702041"
 	darkTortoiseViolet   = "SKILL702042"
+	energyReleaseCode    = "SKILL300441"
 
 	raisedShelterDefence = 3000
 
 	bomberCost   = 30
+	stateStill   = 1
 	woundedWords = "mất hp càng nhiều"
 )
 
@@ -82,7 +85,7 @@ var (
 
 	bomberSkills = map[int]bool{3916: true, 3625: true}
 
-	ownLifeBlows = map[string]bool{darkTortoiseCode: true, darkTortoiseBlueCode: true, darkTortoiseViolet: true}
+	ownLifeBlows = map[string]bool{darkTortoiseCode: true, darkTortoiseBlueCode: true, darkTortoiseViolet: true, energyReleaseCode: true}
 
 	soulLocks = map[int]bool{2150: true, 80042: true}
 
@@ -116,6 +119,9 @@ func addSourcedRule(rule *combat.SkillRule, skill *models.SkillTemplate) {
 	}
 	if ownLifeBlows[skill.CodeName] {
 		rule.OwnLifeBlow, rule.TargetMaxHP, rule.TargetMaxHPLow = rule.TargetMaxHP, 0, 0
+	}
+	if skill.CodeName == energyReleaseCode {
+		rule.SelfStunState = stateStill
 	}
 }
 

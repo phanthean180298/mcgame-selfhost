@@ -16,6 +16,7 @@
 // chance to ignore defence for this blow. ManaNow and ManaOwn are shares of the MP that target and caster have now,
 // LifeBlow makes the blow as strong as this share of the HP the caster had before it paid for the skill, in place of its attack, before the defence.
 // OwnLifeBlow adds this share of the caster's own maximum HP to the blow, also before the defence.
+// SelfStunState is the state row whose icon stands over the caster while SelfStun holds it.
 // ManaLeft what the target keeps. CleanseTwo is the chance to take two states away. TargetCostHP is paid by the target.
 package combat
 
@@ -39,21 +40,22 @@ type SkillRule struct {
 	KillChance     float64
 	ExecuteBelow   float64
 
-	LifeSteal  float64
-	SelfHeal   float64
-	HealLost   bool
-	HealOnKill bool
-	DrainMP    float64
-	DrainSP    int
-	CostHP     float64
-	CostMP     float64
-	ShareHP    float64
-	NeedHP     float64
-	ShareMP    float64
-	SelfStun   int
-	Sacrifice  bool
-	Cleanse    int
-	CleanseOdd float64
+	LifeSteal     float64
+	SelfHeal      float64
+	HealLost      bool
+	HealOnKill    bool
+	DrainMP       float64
+	DrainSP       int
+	CostHP        float64
+	CostMP        float64
+	ShareHP       float64
+	NeedHP        float64
+	ShareMP       float64
+	SelfStun      int
+	SelfStunState int
+	Sacrifice     bool
+	Cleanse       int
+	CleanseOdd    float64
 
 	HealHP     float64
 	HealPower  float64

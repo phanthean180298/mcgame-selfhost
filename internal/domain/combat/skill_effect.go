@@ -387,11 +387,12 @@ func (tp *TurnProcessor) ownGain(actor *Participant, rule *SkillRule, dealt int,
 }
 
 func (tp *TurnProcessor) ownLoss(actor *Participant, rule *SkillRule) []*BattleAction {
+	extra := []*BattleAction{}
 	if rule.SelfStun > 0 && actor.IsAlive {
-		tp.statusManager.AddEffect(actor.ID, NewStatusEffect(StatusDizzy, rule.SelfStun, 0, actor.ID))
+		extra = append(extra, tp.standStill(actor, rule)...)
 	}
 	if rule.Sacrifice && actor.IsAlive {
-		return tp.hurtAction(actor, actor.CurrentHP)
+		extra = append(extra, tp.hurtAction(actor, actor.CurrentHP)...)
 	}
-	return nil
+	return extra
 }

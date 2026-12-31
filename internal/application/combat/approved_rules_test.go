@@ -35,6 +35,16 @@ func TestTheDarkTortoiseHitsWithItsOwnHealth(t *testing.T) {
 	}
 }
 
+func TestMomoHitsWithItsOwnHealthAndStandsStill(t *testing.T) {
+	for share, want := range map[string]float64{"30": 30, "45": 45, "60": 60} {
+		text := "Gây " + share + "% tổng lượng HP sát thương lên kẻ địch,sau đó bị tê liệt 1 lượt"
+		rule := buildSkillRule(&models.SkillTemplate{CodeName: "SKILL300441", Type: 1, Description: text})
+		if rule.OwnLifeBlow != want || rule.TargetMaxHP != 0 || rule.TargetMaxHPLow != 0 || rule.MaxRate != 0 || rule.SelfStun != 1 || rule.SelfStunState != 1 {
+			t.Errorf("%s%%: %+v", share, rule)
+		}
+	}
+}
+
 func TestAwakenedHealingLooksAtTheWounds(t *testing.T) {
 	for text, want := range map[string]bool{
 		"Dùng 200% lực trị liệu cho 1 mục tiêu. Mục tiêu \nmất HP càng nhiều, khả năng hồi phục càng cao": true,

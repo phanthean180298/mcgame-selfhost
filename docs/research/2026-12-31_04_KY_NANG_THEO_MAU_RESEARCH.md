@@ -1,6 +1,6 @@
 # Kỹ năng gây sát thương theo phần trăm máu: đối chiếu với source gốc và nguồn online
 
-Ngày 31/12/2026. Chỉ U Minh Huyền Vũ đã sửa trong code (mục 2b). Các con số là tính từ code và bảng chỉ số, chưa đánh thử trong trận.
+Ngày 31/12/2026. U Minh Huyền Vũ và Phóng Thích Năng Lượng đã sửa trong code (mục 2b, 2c). Các con số là tính từ code và bảng chỉ số, chưa đánh thử trong trận.
 
 ## 1. Hai đòn trong hình (tối 30/12)
 
@@ -13,7 +13,7 @@ Chỉ số dùng để tính: Chiến Binh 120 công 1.803.931, máu 15.916.824;
 | Hậu Phát Chế Nhân cấp 9 | tối đa 3,3 x công = 5,95 triệu | như cũ | khoảng 4,45 triệu, bạo khoảng 8,9 triệu |
 | Hậu Phát Chế Nhân cấp 10 | tối đa 3,6 x công = 6,49 triệu | như cũ | khoảng 4,86 triệu, bạo khoảng 9,7 triệu |
 | Hậu Phát cấp 10 khi Chiến Binh còn 30% máu | 6,49 triệu | như cũ | khoảng 3,4 triệu |
-| Phóng Thích Năng Lượng của Momo cấp 1 | 30% máu mục tiêu = 4,16 triệu | như cũ | chưa đề xuất, xem mục 3 |
+| Phóng Thích Năng Lượng của Momo cấp 1 | 30% máu mục tiêu = 4,16 triệu | như cũ | 30% máu Momo, trừ thủ, xem mục 2c |
 
 Hai con số trong hình (6 triệu và 4 triệu) khớp với cách server đang tính. Hậu Phát tính theo máu tối đa của người đánh, chạm trần theo công. Momo tính theo máu tối đa của người bị đánh, không có trần; ở cấp 3 (60%) đòn này lên 8,3 triệu. Cả hai bỏ qua thủ và giảm thương, không bạo.
 
@@ -52,15 +52,23 @@ Phan chốt lúc 09:42 ngày 31/12: "máu bản thân pet rùa, trước trừ t
 - Lấy máu tối đa vì mô tả ghi "giới hạn HP", cùng chữ mà Dịch Cân Kinh dùng cho máu tối đa.
 - Với boss: tính theo máu của rùa như với mọi mục tiêu.
 
+## 2c. Đã chốt: Phóng Thích Năng Lượng của Momo (3184, 3216, 3217)
+
+Phan chốt lúc 09:48 ngày 31/12: "chiêu của mô cũng như rùa, nhớ hiệu ứng định thân 1 lượt, cũng phải có cả biểu tượng".
+- Trước: 30 / 45 / 60% máu tối đa mục tiêu, bỏ qua thủ. Có mất lượt sau nhưng không có biểu tượng.
+- Nay: 30 / 45 / 60% máu tối đa của Momo, rồi trừ thủ; có bạo, xuyên và giảm thương như đòn thường.
+- Sau đòn, Momo đứng yên đúng 1 lượt dưới biểu tượng "Định Thân" (dòng trạng thái số 1 của source, hình 4140200100179). Biểu tượng mất khi lượt đó đã qua.
+
+Da Kháng Tính (3808, 3812, 3813): đầu mỗi hiệp có 50 / 75 / 100% cơ hội gỡ 1 trạng thái xấu, sát thương theo hiệp trước, rồi khống chế, không gỡ giảm chỉ số (theo Drive, làm 30/12). Vì vậy nó cũng gỡ được định thân tự gây của Momo; ở cấp 3 thì gỡ chắc chắn. Không có dòng nào trong source nói định thân này được miễn gỡ.
+
+Tự Hồi Phục (3817, 3818, 3819): đầu mỗi hiệp hồi bên có tỉ lệ thấp hơn giữa HP và MP, 25 đến 30% lượng đang có, tối thiểu 4 / 7 / 10% tối đa, bạo nhân 1,5 (theo Drive, làm 29/12). Vẫn chạy khi Momo đang định thân. Mô tả gốc chỉ nói mức tối thiểu khi HP và MP chênh nhau trong 10 / 20 / 30%; Drive không có điều kiện này nên server đang áp dụng luôn.
+
 ## 3. Chưa có nguồn, giữ nguyên và cần đo
 
 | Kỹ năng | Server đang tính | Chưa rõ |
 |---|---|---|
-| Phóng Thích Năng Lượng (3184, 3216, 3217) | 30 / 45 / 60% máu tối đa mục tiêu, bỏ qua thủ, không trần | mô tả chỉ ghi "tổng lượng HP": máu của Momo hay mục tiêu, thủ có giảm không |
 | Hủy Diệt (3189, 3229, 3230) | 35 / 45 / 55% máu tối đa của 3 mục tiêu, pet hy sinh | số khớp source; chưa rõ thủ có giảm không |
 | Lôi Đình Thần Phạt (7038 đến 7046) | 140 đến 240% công; 10 đến 30% cơ hội cộng 10 đến 30% máu tối đa bản thân | số và "HP bản thân" khớp source; chưa rõ máu hiện tại hay tối đa, thủ có giảm không |
-
-Cách đo Momo trên server chuẩn: cho cùng một pet đánh hai mục tiêu có máu khác nhau nhiều. Sát thương đi theo máu mục tiêu thì là máu mục tiêu, gần như bằng nhau thì là máu của pet. Sau đó đánh hai mục tiêu máu gần nhau nhưng thủ khác nhau để biết thủ có giảm không.
 
 ## 4. Source gốc có tác dụng nhưng server chưa làm
 
