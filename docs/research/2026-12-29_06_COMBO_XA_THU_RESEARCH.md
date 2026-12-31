@@ -50,6 +50,10 @@ Hiện tượng "+1" của Drive (số hiện là X nhưng thật là X+1) do b�
 
 3.926 là trung bình của 3.984, 3.870, 3.924.
 
+## Đối chiếu với github.com/Elabar/moli (31/12/2026)
+
+Trang tiếng Trung của người chơi bản gốc ("魔能元素检测器", cập nhật lần cuối 09/2019), chỉ đọc `detetor.html`, không chạy. Trang chỉ có phần MP: nhập MP, nút chiêu xanh khi `(MP - MP của chiêu) mod 3` bằng 2 (Phi Vũ), 1 (AoE 3), 0 (AoE 5 và Tinh Hà), còn lại đỏ. Trùng luật 1 ở trên và code. MP của chiêu cấp 1 đến 9 (4 nhóm, 36 số) trùng hết bảng `data.data_tbl_skill`; trang không ghi cấp 10. Trang không có HP, Quang và Ám, hệ ẩn, thời hạn hệ chờ hay hệ số sát thương. Không phải sửa code.
+
 ## Chưa khớp hoặc chưa biết
 
 - Trên server chuẩn, chiêu nào cũng hiện hệ. Theo Drive, hai lần Phi Vũ 20 MP (còn 1.533 và 1.413) phải là hệ ẩn. Phan nói theo Drive.
