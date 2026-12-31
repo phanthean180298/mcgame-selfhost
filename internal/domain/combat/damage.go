@@ -3,9 +3,9 @@
 // Damage calculation utilities for combat system.
 // Implements dodge, defense penetration, damage enhancement/reduction, critical hits.
 // Supports counter-attack checks, EXP/money rewards, turn ordering, and target selection.
-// Defence is weighed against the attack of the attacker, and never against less than 300 + 5 x level. The official page says
-// defence is worked out with the attack of the other side (https://mc.lezi.com/info.php?id=1743) and gives no formula, so
-// attack / (attack + defence) is self-made. The owner approved it for monsters on 25 December 2026 and for players on 31 December.
+// Defence is weighed against 300 + 5 x level between players and their pets. In fights with monsters it is weighed against
+// the attack of the attacker when that is more, else a defence above a million stops every blow. Both are self-made, not
+// the original's formula; the owner approved the second on 25 December 2026. Between players it ended duels in 1 to 7 rounds.
 // Chain and counter use their whole chance up to 100%: the client names no limit. The strength of the extra blow is self-made.
 // CriticalBlow is how many times a plain blow a critical one is: the guide of the original says twice (https://mc.lezi.com/info.php?id=1743).
 // Extra critical damage is added to that number and does not multiply it (20% gives 2.2): reference folder of Phan, approved on 30 December 2026.
@@ -257,7 +257,7 @@ func CalculateDamageWithAccuracy(attacker, defender *Participant, sk *skill.Skil
 		defense = 0
 	}
 
-	damage := baseDamage * defenseReduction(attacker, defense, isMagic)
+	damage := baseDamage * defenseReduction(attacker, defender, defense, isMagic)
 
 	raised, finalCut, cut := attacker.EnhPhyHurt, defender.PraDef, defender.ReduceHurt1
 	if isMagic {
@@ -304,8 +304,11 @@ func (p *Participant) attackScale() float64 {
 	return 1
 }
 
-func defenseReduction(attacker *Participant, defense float64, isMagic bool) float64 {
+func defenseReduction(attacker, defender *Participant, defense float64, isMagic bool) float64 {
 	scale := defenseBase + defensePerLevel*float64(attacker.Level)
+	if attacker.EntityType != ParticipantTypeCreature && defender.EntityType != ParticipantTypeCreature {
+		return scale / (scale + defense)
+	}
 	own := attacker.Attack
 	if isMagic {
 		own = attacker.MagicAttack

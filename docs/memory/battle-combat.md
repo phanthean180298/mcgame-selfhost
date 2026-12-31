@@ -147,7 +147,7 @@ Tried in the game on 2026-12-25 (commit 20776b2, five palace fights of admin2 wi
 
 ## Limits seen with peak characters (2026-12-25)
 
-`bin/peakchar -fight` plays Mehdi, Rada and corridor floor 11 with the three peak characters. The defence is weighed against the attack of the attacker, never less than `300 + 5 × level` (`defenseReduction`), in fights with monsters since 25 December and between players and pets since 31 December 2026: a self-made formula approved by the owner, not the original's. `-duel` fights the characters against each other. Results and open questions (30 round limit, bosses without skills): `docs/plans/2026-12-24_01_POWER_SYSTEM_PROGRESS.md`.
+`bin/peakchar -fight` plays Mehdi, Rada and corridor floor 11 with the three peak characters. In fights with monsters the defence is weighed against the attack of the attacker, between players against `300 + 5 × level` (`defenseReduction`), a self-made formula approved by the owner, not the original's. `-duel` fights the characters against each other. Results and open questions (30 round limit, bosses without skills): `docs/plans/2026-12-24_01_POWER_SYSTEM_PROGRESS.md`.
 
 ## Combat Encounter Balance
 
