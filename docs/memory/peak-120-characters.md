@@ -61,6 +61,7 @@ Done with a one-time tool that is not in the repository. No fight was tried afte
 
 - Raised where it was lower: magic crystal pool 0, star palace `addition` 5, skills of the divine weapons, the class skill of the level 80 book, the 213 titles, pet books and energy skills, pet carvings (count only in fights between pets), Kỳ Linh on the two level 160 characters without it (its maxima are guesses of this server).
 - `peakchar` wrote the crystal pools as 1 to 16 while the game counts 0 to 15, so pool 0 (HP +120,000) was missing. Characters built before 29 December and PeakThoSan120 were filled by hand.
+- Until 31 December 2026 `peakchar` left out the numbers of titles, so its sheets, `-fight` and `-duel` showed characters with about half their life and attack (PeakXaThu 7,568,638 HP instead of 13,897,585). Mended in `world.go`; the life of 175, 176, 177, 185 and 187 now equals their newest fight logs. Nothing in the characters was wrong: `-build` and `-check` do not use these numbers, except that a fresh character started below full life. The titles came on 29 December, so the fights of 25 December stand.
 - Not given, because the server does not apply or build them: Mệnh Hồn gems and the magic array of the character, rebirth skills.
 
 ### Glove, costume and flyer (29 Dec 2026, evening)

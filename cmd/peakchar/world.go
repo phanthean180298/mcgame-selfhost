@@ -16,6 +16,7 @@ import (
 	"mcgame-server/internal/application/skill"
 	"mcgame-server/internal/application/soul"
 	"mcgame-server/internal/application/statfeature"
+	apptitle "mcgame-server/internal/application/title"
 	domainchar "mcgame-server/internal/domain/character"
 	domainitem "mcgame-server/internal/domain/item"
 	domainpet "mcgame-server/internal/domain/pet"
@@ -77,6 +78,9 @@ func openWorld(ctx context.Context, log *zap.Logger) (*world, error) {
 	runes := dress.NewDecoHoleService(features, characters, data, log)
 	items.AddCharacterBonusProvider(runes)
 	items.AddCharacterBonusProvider(buff.NewService(postgres.NewBuffRepository(db), data, log))
+	titles := apptitle.NewService(postgres.NewTitleRepository(db), log)
+	titles.SetGameDataProvider(data)
+	items.AddCharacterBonusProvider(titles)
 	items.AddCharacterBonusProvider(dress.NewService(characters, data, log))
 	hearts := monsterheart.NewService(features, log)
 	hearts.SetForge(data, characters)
