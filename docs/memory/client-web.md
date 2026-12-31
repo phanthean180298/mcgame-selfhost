@@ -532,6 +532,7 @@ Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đ
 ## Động tác nhân vật và chiêu (29/12)
 
 - Người chơi phải đóng gói từ `PC_*.swf_NEW.swf` (`PEOPLE` trong `tools/pack/pack.ts`). Tệp `PC_*.swf` cùng tên là bộ vẽ cũ, khác tư thế và màu. Quái và pet ở hai loại tệp giống nhau.
+- Vũ khí lệch khỏi tay trong nhiều khung ra đòn là có sẵn trong bản gốc (kiểm 31/12), không phải lỗi đóng gói. `EQUIP_*.swf` và `EQUIP_*.swf_NEW.swf` vẽ cùng vị trí, chỉ khớp bộ người cũ `PC_*.swf`; bộ người mới đổi tư thế mà vũ khí không vẽ lại. `CharactorGraphic` trong tệp chính đặt hình ở `-midX + xoff`, `-footY + yoff` cho cả người lẫn vũ khí, không bù thêm, đúng như ta làm. Người chuyển sinh (011 đến 016) khớp với vũ khí 021 của họ. Thời trang không hiện vũ khí, như bản gốc.
 - Mã 2050070 là nam, 2050080 là nữ. Hình làm nét của bộ đúng nằm ở `giao/sheets/creature/PC_*-new`.
 - Bản gốc: `BH_RUN_FAST` = 1 (8 khung), `BH_RUN_NORMAL` = 2 (16 khung). Đi trên bản đồ luôn dùng số 2. Khi cưỡi thú: 8 đứng, 10 chạy thường (suy ra từ số khung, tên hằng không còn trong tệp nào).
 - Chiêu bẩm sinh của pet dùng hiệu ứng cũ; hình mới `EFF_PLAYER_9000xx` không vào gói (`BIRTH_SKILLS` trong `redrawn.ts`), theo ý Phan.
