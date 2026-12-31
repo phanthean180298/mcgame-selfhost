@@ -16,11 +16,11 @@ export type Kind = "fire" | "nature" | "water" | "ice" | "thunder" | "earth" | "
  */
 /**
  * One more picture beside the main one: on each who is struck, on the caster with the arms or the blow, on the caster before the way to the other,
- * dropped behind the caster along the `way` there, or flying from the struck `back` to the caster. `under` lies behind the figure. `final` shows only with the last of several blows.
+ * dropped behind the caster along the `way` there, flying from the struck `back` to the caster, or once in the `middle` of all who are struck, over everybody. `under` lies behind the figure. `final` shows only with the last of several blows.
  * `blows` are the pictures of the first, the second and so on, as in `Effect`. `any` takes one of them by chance, never the same twice in a row; the two do not go together.
  * `far` stands in for these pictures, in the same order, when the caster belongs to the other side: for figures that would turn their back.
  */
-export interface Layer { readonly look: string; readonly on: "struck" | "caster" | "before" | "way" | "back"; readonly under?: boolean; readonly final?: boolean; readonly blows?: readonly string[]; readonly any?: readonly string[]; readonly far?: readonly string[] }
+export interface Layer { readonly look: string; readonly on: "struck" | "caster" | "before" | "way" | "back" | "middle"; readonly under?: boolean; readonly final?: boolean; readonly blows?: readonly string[]; readonly any?: readonly string[]; readonly far?: readonly string[] }
 /**
  * `blows` are the pictures of the first, the second and so on; the last of them belongs to the last blow of several.
  * `heavy` lets the field jump with the blow, as with a critical hit: with the last one of several.

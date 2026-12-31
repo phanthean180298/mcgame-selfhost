@@ -78,13 +78,7 @@ test("the chain skills of the rabbit throw a bolt that is turned to its goal, in
   for (const name of ["Nhịp Đập Trái Tim", "Bảo Thạch*Nhịp Đập Trái Tim", "Quyến Luyến Không Rời"]) expect(effectOf({}, name)).toMatchObject({ look: "2080130900009", bullet: "2080130900008", aimed: true, beat: 0 });
 });
 
-test("the Warrior, the Musician and the Healer show the pictures of the trial set, and keep those Phan knew", () => {
-  expect(effectOf({}, "Khai Sơn Chi Lực!")).toEqual(EFFECTS.slash);
-  expect(effectOf({}, "Hậu Phát Chế Nhân")?.look).toBe("2080130000320");
-  expect(effectOf({}, "Phá Toái")?.look).toBe("2080130000319");
-  expect(effectOf({}, "Thôi Miên Khúc")?.look).toBe("2080130000333");
-  expect(effectOf({}, "Áo Nghĩa - Tà Năng Kết Giới")).toEqual({ look: "2080130010016", wide: "2080130000433", also: true });
-  expect(effectOf({}, "Thần Chi Mệnh")?.look).toBe("2080130000325");
-  expect(effectOf({}, "Phục Sinh Thuật!")?.look).toBe("2080130000318");
-  expect(effectOf({ "họa địa vi lao": "seal" }, "Họa Địa Vi Lao")?.look).toBe("2080130000021");
+test("skills that the drawn sets do not have keep the pictures of the trial set", () => {
+  expect(effectOf({}, "Tê Phong Liệt")?.look).toBe("2080130000418");
+  expect(effectOf({}, "Phục Tô Lộ")?.look).toBe("2080130010014");
 });

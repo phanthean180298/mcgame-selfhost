@@ -62,6 +62,8 @@ const Act = {
   stand: 0, runFast: 1, run: 2, attack: 3, dead: 4, hurt: 5, defend: 6, magic: 7, back: 10080, turnBack: 10100, turnTo: 10110, die: 10120, escape: 10130, dodge: 10140, dodgeCool: 10150,
   caught: 10160, escaped: 10170, relive: 12000, position: 14000, recall: 15000, summon: 16000, recalled: 17000, summoned: 18000, defended: 19000, beside: 11500,
 } as const;
+/** The others whom a skill without blows is on: the server tells them beside its cast. */
+const besides = (cast: Deed, round: readonly Deed[]): readonly Deed[] => round.filter((one) => one.act === Act.beside && one.from === cast.from && !one.source.bullet);
 /** What the server also tells of the dead, and what nobody does lying on the ground. */
 const NOT_LYING: ReadonlySet<number> = new Set([Act.turnBack, Act.turnTo, Act.hurt, Act.defend]);
 
@@ -265,7 +267,7 @@ export class Arena extends Container {
     const own = cast && caster ? this.castOf(cast) : undefined;
     if (own && caster) this.layers(cast!.from, "caster", own, caster, []);
     const arms = cast && caster ? this.act(caster, cast, this.fighters.get(cast.to)) : undefined;
-    const raised = arms ? arms.then(() => this.bolts(cast!.from, deeds.filter((deed) => deed === cast && deed.to !== deed.from).map(({ to }) => to))) : this.boltsOf(deeds);
+    const raised = arms ? arms.then(() => this.bolts(cast!.from, [cast!, ...besides(cast!, deeds)].filter((deed) => deed.to !== deed.from).map(({ to }) => to))) : this.boltsOf(deeds);
     const ends = deeds.map((deed) => (raised && deed !== cast ? raised.then(() => this.deed(deed, deeds, spreads(deed, later))) : this.deed(deed, deeds, spreads(deed, later), raised)));
     const wait = (deeds.at(-1)?.delay ?? 0) / ((this.waiting > 1 ? HURRY : 1) * PACE);
     await Promise.all([...ends, (raised ?? Promise.race(ends)).then(() => pause(wait))]);
@@ -294,7 +296,7 @@ export class Arena extends Container {
     const cast = deeds.find(({ act }) => act === Act.magic);
     const caster = cast && this.fighters.get(cast.from);
     const spread = cast !== undefined && spreads(cast, later);
-    const thrown = (): Promise<void> | undefined => (cast ? (spread ? undefined : this.bolts(cast.from, deeds.filter((deed) => deed === cast && deed.to !== deed.from).map(({ to }) => to))) : this.boltsOf(deeds));
+    const thrown = (): Promise<void> | undefined => (cast ? (spread ? undefined : this.bolts(cast.from, [cast, ...besides(cast, deeds)].filter((deed) => deed.to !== deed.from).map(({ to }) => to))) : this.boltsOf(deeds));
     const raise = async (): Promise<void> => {
       if (!cast) return;
       await pause(Beat.named / hurry);
@@ -348,6 +350,7 @@ export class Arena extends Container {
     const suffered = deed.source.skillEff ? this.casting.get(deed.to) : undefined;
     from?.tell(suffered ? { ...deed.source, skillEff: null } : deed.source, say, to);
     if (suffered) this.layers(deed.to, "struck", suffered, from, pictures);
+    if (suffered && round.find((one) => one.to === deed.to && one.source.skillEff) === deed) pictures.push(this.showAmong(suffered, round.filter((one) => one.to === deed.to && one.source.skillEff).map((one) => one.from)));
     if (suffered && !suffered.around) {
       /** One picture over the whole field stands for the blows on several, where the original has such a picture. */
       const together = round.filter((one) => one.to === deed.to && one.source.skillEff);
@@ -377,6 +380,7 @@ export class Arena extends Container {
     else if (turned?.around && shown) pictures.push(from?.show(this.now(turned, deed.from)));
     else if (shown) pictures.push(to?.show(this.now(shown, deed.from)));
     if (shown) { this.layers(deed.from, "struck", shown, to, pictures); this.lands(shown, deed.from); }
+    if (shown && deed.act !== Act.beside) pictures.push(this.showAmong(shown, [deed.to, ...besides(deed, round).map(({ to }) => to)]));
     if (shown && from && to && from !== to) this.returning(shown, to, from);
     /** Somebody else took a part of the blow. */
     const shared = dict(deed.target.hSh);
@@ -438,6 +442,21 @@ export class Arena extends Container {
     made.view.zIndex = y - 1;
     this.field.addChild(made.view);
     await new Promise<void>((done) => { this.wide = [...this.wide, { ...made, age: 0, done }]; });
+  }
+  /** One picture for all who are struck, in the middle of them. The rows of both sides run the same way, so it is not mirrored. */
+  private async showAmong(effect: Effect, struck: readonly number[]): Promise<void> {
+    const views = struck.map((place) => this.fighters.get(place)).filter((view) => view !== undefined);
+    const looks = effect.layers?.filter(({ on }) => on === "middle") ?? [];
+    if (views.length === 0 || looks.length === 0) return;
+    const at = (["x", "y"] as const).map((way) => views.reduce((sum, view) => sum + view[way], 0) / views.length) as [number, number];
+    await Promise.all(looks.map(async ({ look }) => {
+      const made = await playedOn({ look });
+      if (!made || !this.open) { made?.view.destroy({ children: true }); return; }
+      made.view.position.set(...at);
+      made.view.zIndex = HEIGHT * 2;
+      this.field.addChild(made.view);
+      await new Promise<void>((done) => { this.wide = [...this.wide, { ...made, age: 0, done }]; });
+    }));
   }
   /** What was taken from the struck flows back to the caster. */
   private returning(effect: Effect, struck: FighterView, caster: FighterView): void {

@@ -6,7 +6,11 @@
  * our set of pictures does not have, so ours stays. The others follow the colour of the element and were chosen from a video.
  */
 import type { Effect } from "./effects.ts";
+import { HEALER, HEALER_AWAKENED } from "./healerSkills.ts";
+import { HUNTER, HUNTER_AWAKENED } from "./hunterSkills.ts";
 import { KNIGHT, KNIGHT_AWAKENED } from "./knightSkills.ts";
+import { MUSICIAN, MUSICIAN_AWAKENED } from "./musicianSkills.ts";
+import { WARRIOR, WARRIOR_AWAKENED } from "./warriorSkills.ts";
 
 const file = (number: string): string => `2080130000${number}`;
 const shows = (look: string, more: { readonly wide?: string; readonly bullet?: string; readonly own?: string; readonly around?: boolean; readonly also?: boolean } = {}): Effect =>
@@ -27,67 +31,18 @@ const SKILLS: Readonly<Record<string, ByElement>> = {
   "tinh hà chấn động": { 1: shows("454", { wide: "403" }), 2: shows("453", { wide: "403" }) },
 };
 /**
- * Warrior and Healer, 30 Dec 2026. Phan knew 319 (a crystal that breaks) as Phá Toái and 325 as Thần Chi Mệnh, and that the numbers of one class lie together.
- * 321 to 324, 326, 327 and 330 are missing in our files. The rest of the Warrior, the Healer and the Musician are a trial Phan asked for: they follow the table of
+ * The few skills of the Musician and the Healer that the drawn sets do not have. Chosen on 30 Dec 2026 for a trial Phan asked for, after the table of
  * another rebuild (github.com/saianhhg93/BB-MCG, Apache 2.0), which chose by what a skill does and how a picture looks. It is no data of the original.
- * Not taken from there, because Phan said ours is right: Phá Toái, Xung Kích, Họa Địa Vi Lao and Thần Chi Mệnh.
- * Phan also knew that the V, 320, is Hậu Phát Chế Nhân. Khai Sơn Chi Lực has no picture that is known: it says its name and strikes like a plain blow.
  */
 const code = (number: string): string => `2080130${number}`;
-const SHIELD_FIELD: Effect = { look: file("032"), wide: file("433"), also: true };
-const DARK_FIELD: Effect = { look: code("010016"), wide: file("433"), also: true };
 const NOTES_FALL = shows("333");
-const STAVE: Effect = { look: code("001320") };
-const WARRIOR: Readonly<Record<string, Effect>> = {
-  "khai sơn chi lực": { look: code("010008") },
-  "phá toái": shows("319"),
-  "hậu phát chế nhân": shows("320"),
-  "thuẫn kích": { look: code("010002") },
-  "kinh nhận bích lũy": SHIELD_FIELD,
-  "áo nghĩa - kinh nhận bích lũy": SHIELD_FIELD,
-  "phục hồi cuồng nộ": { look: code("010014") },
-  "khiêu khích": shows("420"),
-  "ôm bom cùng chết": { look: code("010012") },
-};
-const MUSICIAN: Readonly<Record<string, Effect>> = {
-  "lạc kích": STAVE,
-  "khinh nhu chi âm": shows("312"),
-  "tứ diện sở ca": shows("459"),
-  "thôi miên khúc": NOTES_FALL,
-  "điệp khúc miên hoa": NOTES_FALL,
-  "tiết tấu chưởng khống": shows("452"),
-  "mê mị chi âm": shows("311"),
-  "thích đạp chi âm": STAVE,
-  "âm hưởng cuồng triều": shows("312", { wide: "405", also: true }),
-  "trọng kim chi hồn": shows("443"),
-  "tà năng kết giới": DARK_FIELD,
-  "áo nghĩa - tà năng kết giới": DARK_FIELD,
-  "hỗn ma âm": NOTES_FALL,
-  "nguyên tố chú": shows("313"),
-  "hư nhược chú": shows("432"),
-  "tiếng ca mỹ nhân ngư": shows("430"),
-  "lạc phù kết giới": { look: code("010016") },
+const BLUE_LIGHT: Effect = { look: code("010014") };
+const OTHERS: Readonly<Record<string, Effect>> = {
   "tê phong liệt": shows("418"),
   "hồng liên chi viêm": shows("420"),
   "chất nham kết giới": { look: code("010003") },
   "yến hội chúng thần": shows("452"),
   "cuồng hoan pandora": NOTES_FALL,
-};
-const BLUE_LIGHT: Effect = { look: code("010014") };
-const HOLY_FIELD: Effect = { look: code("010015"), wide: file("433"), also: true };
-const HEALER: Readonly<Record<string, Effect>> = {
-  "quang trừng giới": shows("422"),
-  "thần chi mệnh": shows("325"),
-  "thần thánh phẫn nộ": shows("445"),
-  "quang minh hộ thân": BLUE_LIGHT,
-  "thần thánh tịnh hóa": shows("010"),
-  "phục sinh thuật": shows("318"),
-  "cuồng bạo chi hồn": shows("450"),
-  "thần ân khôi phục": BLUE_LIGHT,
-  "thiên bích chúc phúc": HOLY_FIELD,
-  "áo nghĩa - thiên bích chúc phúc": HOLY_FIELD,
-  "thiên hựu quang": { look: code("010016") },
-  "sinh mệnh chúc phúc": { look: code("010013") },
   "bất khiết tịnh hóa": BLUE_LIGHT,
   "phục tô chi phong": BLUE_LIGHT,
   "phục hoạt chi phong": shows("318"),
@@ -96,6 +51,12 @@ const HEALER: Readonly<Record<string, Effect>> = {
 /** The two skills of the rabbit throw an electric bolt at everyone they reach. No table of the original names their picture, so the bolt and its strike are drawn anew for the owner (30 Dec 2026). */
 const RABBIT_BOLT: Effect = { look: "2080130900009", bullet: "2080130900008", aimed: true, beat: 0 };
 const RABBIT: Readonly<Record<string, Effect>> = { "nhịp đập trái tim": RABBIT_BOLT, "quyến luyến không rời": RABBIT_BOLT };
-/** The server tells the element of a Marksman skill beside the name. Without it nothing is known here. Skills of the Knight have none. */
-export const classSkillEffect = (name: string, element: number, awakened = false): Effect | undefined => SKILLS[name]?.[element] ?? (awakened ? KNIGHT_AWAKENED[name] : undefined) ?? KNIGHT[name] ?? WARRIOR[name] ?? MUSICIAN[name] ?? HEALER[name] ?? RABBIT[name];
-export const CLASS_SKILL_LOOKS: readonly string[] = [...Object.values(SKILLS).flatMap((all) => Object.values(all)), ...[WARRIOR, MUSICIAN, HEALER].flatMap((all) => Object.values(all))].flatMap(({ look, wide, bullet, own }) => [look, wide, bullet, own].filter((one) => one !== undefined));
+/** The classes in the pictures drawn anew: the awakened form first, where it has its own. */
+const DRAWN = [[KNIGHT, KNIGHT_AWAKENED], [WARRIOR, WARRIOR_AWAKENED], [HUNTER, HUNTER_AWAKENED], [HEALER, HEALER_AWAKENED], [MUSICIAN, MUSICIAN_AWAKENED]] as const;
+const drawnFor = (name: string, awakened: boolean): Effect | undefined => {
+  for (const [plain, awake] of DRAWN) { const found = (awakened ? awake[name] : undefined) ?? plain[name]; if (found) return found; }
+  return undefined;
+};
+/** The server tells the element of a Marksman skill beside the name. Without it nothing is known here. The other classes have none. */
+export const classSkillEffect = (name: string, element: number, awakened = false): Effect | undefined => SKILLS[name]?.[element] ?? drawnFor(name, awakened) ?? OTHERS[name] ?? RABBIT[name];
+export const CLASS_SKILL_LOOKS: readonly string[] = [...Object.values(SKILLS).flatMap((all) => Object.values(all)), ...Object.values(OTHERS)].flatMap(({ look, wide, bullet, own }) => [look, wide, bullet, own].filter((one) => one !== undefined));
