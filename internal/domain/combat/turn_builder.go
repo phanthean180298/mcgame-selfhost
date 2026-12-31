@@ -200,7 +200,8 @@ func (tp *TurnProcessor) buildDamageActions(
 		if tp.answerRate != nil {
 			rule = rule.strikingBack(actor, tp.battle.counterChains.of(actor.EntityType), *tp.answerRate)
 		}
-		actions = append(actions, tp.chainBlows(actor, target, sk, rule, actionType, skillID, actorNewMP)...)
+		blows, last := tp.chainBlows(actor, target, sk, rule, actionType, skillID, actorNewMP, needsMovement)
+		actions, target = append(actions, blows...), last
 	}
 
 	if successfulHit && allowCounter && target.IsAlive && actor.IsAlive && !tp.answersWithSkill(target) && CheckCounter(target.timedView()) {

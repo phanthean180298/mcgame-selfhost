@@ -10,6 +10,8 @@
 // Three magic skills of pets (LongChain, named in chain_growth.go) go on like a plain attack, 11 blows at most, each as
 // strong as the first. One that reaches several targets chooses them anew for every blow, one roll for all: whoever still
 // stands stays, and the places of the fallen go to others (chain_targets.go), as the owner asked (31 December 2026).
+// A chain on one target goes on with somebody else when that one falls, and so does the chain of a counter (nextInChain in
+// chain_targets.go), as the owner asked (31 December 2026). Monsters still stop there.
 // The first deed of every blow after the first carries its number for the client. A LongChain skill and one
 // that grows also tell their name again there, so that the name shows with every blow, as the owner asked.
 // When a character or a pet strikes back, its chain chance is also weighed by its counter rate. For a character 80% of it
@@ -122,14 +124,26 @@ func (tp *TurnProcessor) chainBlows(
 	actionType ActionType,
 	skillID int,
 	actorNewMP int,
-) []*BattleAction {
-	actions := []*BattleAction{}
-	for number := 1; number <= rule.more && actor.IsAlive && target.IsAlive && rule.goesOn(actor.timedView()); number++ {
+	walks bool,
+) ([]*BattleAction, *Participant) {
+	actions, struck := []*BattleAction{}, target
+	for number := 1; number <= rule.more && actor.IsAlive && rule.goesOn(actor.timedView()); number++ {
+		if !target.IsAlive {
+			next := tp.nextInChain(actor, target, sk, actionType, skillID)
+			if next == nil {
+				break
+			}
+			target = next
+			if walks {
+				actions = append(actions, tp.walkOnTo(actor, target, actorNewMP)...)
+			}
+		}
 		blow := tp.buildComboActions(actor, target, rule.blow(sk, number), actionType, skillID, actorNewMP)
 		actions = append(actions, tellChain(blow, actor, sk, number)...)
 		if blow[0].IsMiss {
 			break
 		}
+		struck = target
 	}
-	return actions
+	return actions, struck
 }

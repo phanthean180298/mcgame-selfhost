@@ -123,7 +123,8 @@ func (tp *TurnProcessor) buildCounterActions(counterAttacker, originalAttacker *
 	if !counterResult.IsMiss {
 		view, blow := counterAttacker.timedView(), counterSkill(counterAttacker)
 		rule := chainRuleOf(view, blow, ActionTypeAttack, tp.battle.blowLimits).strikingBack(counterAttacker, tp.battle.counterChains.of(counterAttacker.EntityType), view.Counter)
-		actions = append(actions, tp.chainBlows(counterAttacker, originalAttacker, blow, rule, ActionTypeAttack, counterSkillID, counterAttacker.CurrentMP)...)
+		blows, _ := tp.chainBlows(counterAttacker, originalAttacker, blow, rule, ActionTypeAttack, counterSkillID, counterAttacker.CurrentMP, true)
+		actions = append(actions, blows...)
 	}
 
 	actions = append(actions, &BattleAction{
