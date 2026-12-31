@@ -580,6 +580,7 @@ Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đ
 ## Hình chiêu Hiệp Sĩ (29/12/2026)
 
 - Bảng `KNIGHT` trong `game/classSkills.ts` là bộ của video Hiệp Sĩ lần 3. Phan tự chỉ hình cho Bài Sơn Đảo Hải (442), Ngưng Khí Quyết (447), Thiên Ma Giải Thể (443), Ám Hồn (446) và không chê các chiêu còn lại. Ma Tính 311, Nộ Lôi Chiến 309, Liệt Diệm 414, Hồng Liên Xung Trảm 444 là phỏng đoán.
+- Từ 31/12/2026 hiệu ứng của Chiến Binh, Thợ Săn, Danh Y, Nhạc Công là bộ vẽ lại (Phan duyệt 10:59): `game/{warrior,hunter,healer,musician}Skills.ts`, số 930, 940, 950, 960. Mỗi chiêu có mười số, chữ số cuối cho biết hình nằm ở đâu (xem `game/drawnSkill.ts`). Lớp `middle` là một hình chung ở giữa mọi mục tiêu; đạn của chiêu không gây sát thương cũng bay tới các mục tiêu báo kèm (`beside`). Hình nằm ở `mcgame-art/bon-nghe/<nghề>/dong-goi`, đóng gói lại bằng `bon-nghe/script/dong-goi/pack.py`. Cường Dũ! của Danh Y chưa có hình mới.
 - `own`: hình trên người ra chiêu trước khi chạy vào (Bài Sơn Đảo Hải, 439). `around`: hình quét một lần quanh người ra chiêu, không hiện trên từng mục tiêu (Hoành Tảo Thiên Quân, 440). Máy chủ không gửi lệnh chạy vào khi chiêu trúng nhiều mục tiêu, nên `lunge` và `homeward` trong `arena.ts` tự cho chạy vào rồi về, như trong video.
 - Chưa ghép: Ngọc Thạch Thiêu, Cường Hóa Tinh Chuẩn, Cường Hóa Bạo Nộ, Linh Hồn Võ Thánh, Ý Chí Tà Ma.
 
