@@ -73,7 +73,7 @@ Tên rương Việt và Trung ghép theo nghĩa và theo chữ mô tả; phải 
 - Hoạt động: treo thưởng 10 nhiệm vụ và 4 lần đổi (1757), Vùng Đất Rèn Luyện (109478), Mật Đạo 21:00 đến 22:00 (1771), Kỳ Thạch cách tuần (109333), Hắc Ma Tháp 400 tầng, 999 vàng (2598).
 - Thuốc: chữ mô tả của 8 loại đã xem trùng số trong trang (3337).
 
-## F. Đã sửa trong code ngày 31/12/2026, chưa lên server
+## F. Đã sửa, lên server lúc 08:12 ngày 31/12/2026
 
 - Linh hồn trang bị: công và giảm sát thương vật lý, ma pháp 8 đến 14; giảm mọi sát thương 5 đến 8; HP 10 đến 16; bạo và xuyên 3 đến 6 (1743). Đồ cũ giữ số cũ tới khi đổi linh hồn.
 - Đòn xuyên bỏ qua linh hồn giảm sát thương vật lý, ma pháp.
