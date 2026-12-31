@@ -361,7 +361,7 @@ export class Arena extends Container {
     if (!from && typeof deed.source.skill === "string") say(deed.source.skill);
     if (from && to && deed.source.bullet) void this.shoot(String(deed.source.bullet), from, to);
     const cast = this.castOf(deed);
-    if (from && deed.act === Act.turnTo && deed.source.skill) await this.gather(from, this.casting.get(deed.from));
+    if (from && deed.act === Act.turnTo && deed.source.skill) this.gather(from, this.casting.get(deed.from));
     if (!this.open) return;
     const shown = spread ? undefined : cast;
     const miss = !spread && missed(deed, round, this.opening.guest, this.casting.has(deed.from));
@@ -462,22 +462,14 @@ export class Arena extends Container {
   private returning(effect: Effect, struck: FighterView, caster: FighterView): void {
     for (const { on, look } of effect.layers ?? []) if (on === "back") void pause(Returning.after).then(() => { if (this.open && !struck.destroyed && !caster.destroyed) void this.shoot(look, struck, caster, true, Returning.slower); });
   }
-  /** The picture on the caster, with the arms up, before the way to the other. */
-  private async gather(view: FighterView, effect: Effect | undefined): Promise<void> {
-    if (!effect?.own) return;
+  /** The picture on the caster goes with the way to the other, and nobody waits for it: whoever has a skill starts to run at once, like everybody else (Phan, 31 Dec 2026). What lies on the ground stays where the run began. */
+  private gather(view: FighterView, effect: Effect | undefined): void {
+    if (!effect) return;
     const { place } = view.fighter;
     const mirrored = this.mirrors(effect, place);
-    const drawn = { look: (mirrored && effect.ownFar) || effect.own, under: effect.ownUnder ?? false, mirrored };
-    /** The pictures of the layers were made to rise together with the arms. */
-    if (effect.layers || effect.blows) {
-      const pictures = [view.play(Act.magic), view.show(drawn)];
-      this.layers(place, "before", effect, view, pictures as (Promise<void> | undefined)[]);
-      await Promise.race([Promise.all(pictures), pause(LONGEST_WAIT)]);
-    } else {
-      await view.play(Act.magic);
-      await Promise.race([view.show(drawn), pause(LONGEST_WAIT)]);
-    }
-    if (this.open && view.alive) view.stand();
+    const put = (look: string, under: boolean): void => void (under ? this.leave(look, mirrored, [view.x, view.y], 0) : view.show({ look, mirrored }));
+    if (effect.own) put((mirrored && effect.ownFar) || effect.own, effect.ownUnder ?? false);
+    for (const { on, look, far, under } of effect.layers ?? []) if (on === "before") put((mirrored ? far?.[0] : undefined) ?? look, under ?? false);
   }
   /** A picture made for the whole stage of the original, over everybody. */
   private async showWide(look: string): Promise<void> {
