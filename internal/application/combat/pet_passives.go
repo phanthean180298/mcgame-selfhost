@@ -140,6 +140,7 @@ func passiveBuffsOf(known []*models.SkillTemplate) []combat.RoundBuff {
 			}
 			buff.TriggerSkillID = own.GetID()
 			buff.SkillID = chaseSkillID(form, int(own.Level), level)
+			buff.MiddleFirst = true
 		}
 		buffs = append(buffs, buff)
 	}

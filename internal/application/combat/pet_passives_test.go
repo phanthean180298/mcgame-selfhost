@@ -15,7 +15,7 @@ func TestChaseUsesTheFormAndLevelOfTheKillingSkill(t *testing.T) {
 	buffs := passiveBuffsOf([]*models.SkillTemplate{
 		passiveSkill(6719, "SKILL701899", 2), passiveSkill(6723, "SKILL701900", 3),
 	})
-	if len(buffs) != 1 || buffs[0].TriggerSkillID != 6719 || buffs[0].SkillID != 6747 || buffs[0].Percent != 3 {
+	if len(buffs) != 1 || buffs[0].TriggerSkillID != 6719 || buffs[0].SkillID != 6747 || buffs[0].Percent != 3 || !buffs[0].MiddleFirst {
 		t.Fatalf("got %+v", buffs)
 	}
 }
@@ -75,7 +75,7 @@ func TestSecretStrikeFollowsTheBeastStrikeInAnyForm(t *testing.T) {
 		t.Fatalf("without the beast strike: %+v", got)
 	}
 	got := passiveBuffsOf([]*models.SkillTemplate{secret, passiveSkill(7024, "SKILL702047", 2)})
-	if len(got) != 1 || got[0].TriggerSkillID != 7024 || got[0].SkillID != hiddenStrikeID || got[0].Percent != 3 || got[0].Chance != 60 {
+	if len(got) != 1 || got[0].TriggerSkillID != 7024 || got[0].SkillID != hiddenStrikeID || got[0].Percent != 3 || got[0].Chance != 60 || got[0].MiddleFirst {
 		t.Fatalf("got %+v", got)
 	}
 	blow := &models.SkillTemplate{ID: hiddenStrikeID, CodeName: hiddenBlowCode, Level: 1, Type: 1}

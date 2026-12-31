@@ -186,7 +186,7 @@ func (tp *TurnProcessor) afterKill(actor *Participant, skillID, kills int) []*Ba
 			if !tp.lucky(buff.Chance) {
 				continue
 			}
-			for _, target := range tp.randomEnemies(actor, int(buff.Percent)) {
+			for _, target := range tp.chaseTargets(actor, int(buff.Percent), buff.MiddleFirst) {
 				actions = append(actions, tp.freeSkill(actor, target, buff.SkillID, false)...)
 			}
 		}

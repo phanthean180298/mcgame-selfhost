@@ -283,7 +283,7 @@ Numbers come from the skill and buff texts. Table: `application/combat/pet_passi
 | Kim Trư Hộ Thể (702011) | Burin | round 1: shield of 10 / 15 / 20% of Burin's max MP on the ally with the least HP |
 | Tịnh Hồn Sam, Tịnh Hồn Sam Ma (536201, 537001 and their upgraded forms) | Linh Long, Tiểu Linh Long | 25 / 35 / 50% before acting: shield of 7% max MP against physical (Ma: magic) damage |
 | Phản Kích Pháp Thuật (701788) | Hắc Nhân Mã, Xích Luyện Phi Mã | 40 / 44 / 50% (gem form 60746: 65%) plus the own counter to strike back with Sáng Thế Chi Phá, instead of the plain counter |
-| Vô Song Loạn Vũ (701900) | Đại Thánh Chí Tôn | a kill with Bách Biến Trùng Kích chases 1 / 2 / 3 random enemies |
+| Vô Song Loạn Vũ (701900) | Đại Thánh Chí Tôn | a kill with Bách Biến Trùng Kích chases 1 / 2 / 3 enemies, once a cast: the one in the middle of the back row (the boss, place 0) first while it stands, the rest random (Phan, 31 Dec 2026; the original text says random only) |
 | Tài Nguyên Quảng Tiến (702020) | Jery | a kill with Thiên Kim Nhất Trịch heals 15 / 30 / 45% max HP |
 | Thay Đổi Trí Năng (491801) | Dê Con | moves 30 / 60 / 90% of base magic attack, dodge and MP to attack, hit and HP |
 
