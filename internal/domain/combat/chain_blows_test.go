@@ -71,7 +71,7 @@ func TestAreaChainStrikesAllTargetsUntilTheyFall(t *testing.T) {
 		first := strike(hero, foe, 5)
 		first[0].ActionType = ActionTypeSkill
 		perTarget := map[string]int{}
-		for _, action := range tp.chainVolleys(hero, []*Participant{foe, second}, sk, sk.ID, first) {
+		for _, action := range tp.chainVolleys(hero, func() []*Participant { return []*Participant{foe, second} }, sk, sk.ID, first) {
 			if action.ActorID == hero.ID && action.ActionType == ActionTypeSkill {
 				perTarget[action.TargetID]++
 			}

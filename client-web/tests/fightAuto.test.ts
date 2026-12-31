@@ -1,11 +1,14 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Fighter, Order, Script } from "../src/game/battle.ts";
+import type { Face } from "../src/ui/targetList.ts";
 
 const kept = new Map<string, string>();
 vi.stubGlobal("localStorage", { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value) });
 vi.stubGlobal("window", globalThis);
 vi.stubGlobal("fetch", () => Promise.resolve({ ok: true, json: () => Promise.resolve({}) }));
 vi.mock("../src/ui/battle.ts", () => ({ askRevive: () => undefined, BattleBar: class { setAuto(): void {} turn(): void {} time(): void {} rest(): void {} remove(): void {} look(): void {} ask(): void {} } }));
+const targets = { faces: undefined as readonly Face[] | undefined };
+vi.mock("../src/ui/targetList.ts", () => ({ TargetList: class { show(faces: readonly Face[]): void { targets.faces = faces; } hide(): void { targets.faces = undefined; } remove(): void { targets.faces = undefined; } } }));
 vi.mock("../src/ui/data.ts", () => ({ potions: () => Promise.resolve({}), number: new Intl.NumberFormat("vi-VN") }));
 vi.mock("../src/ui/itemView.ts", () => ({ see: () => Promise.reject(new Error("none")) }));
 vi.mock("../src/world/look.ts", () => ({ portraitOf: () => "" }));
@@ -19,7 +22,7 @@ const round = (ended = false): Script => ({ rounds: [], ended });
 function game() {
   const sent: (readonly Order[])[] = [];
   const session = { me: "7", pet: 9, pets: new Map(), learned: [], petLearned: [], fightSettings: () => ({}), things: new Map(), self: { level: 5 }, order: (orders: readonly Order[]) => { sent.push(orders); return Promise.resolve(); }, endFight: () => Promise.resolve({ won: true, exp: 0, money: 0, things: 0 }) };
-  const scene = { aboutOf: () => undefined, closeArena: () => undefined, openArena: ({ fighters }: typeof opening) => ({ standing: fighters.map((about) => ({ about, alive: true })), idle: true, settle: () => undefined, say: () => undefined, mark: () => undefined, lookAway: () => undefined, run: () => Promise.resolve(), powerOf: () => ({ mp: 0, sp: 0 }), lifeOf: () => 10 }) };
+  const scene = { aboutOf: () => undefined, closeArena: () => undefined, openArena: ({ fighters }: typeof opening) => ({ standing: fighters.map((about) => ({ about, alive: true })), report: fighters.map((about) => ({ about, hp: about.hp, mp: 0, sp: 0, states: [] })), idle: true, settle: () => undefined, say: () => undefined, mark: () => undefined, lookAway: () => undefined, run: () => Promise.resolve(), powerOf: () => ({ mp: 0, sp: 0 }), lifeOf: () => 10 }) };
   return { fight: new Fight(session as never, scene as never, { classList: { add: () => undefined, remove: () => undefined } } as never, () => undefined, windows), sent, session };
 }
 beforeEach(() => { kept.clear(); vi.useFakeTimers(); });
@@ -78,4 +81,21 @@ test("the skill window chooses for the turn, is refused what is missing, and giv
   expect(sent.length).toBe(0);
   (fight as unknown as { command(name: string): void }).command("defend");
   expect(sent[0]?.map(({ id }) => id)).toEqual([3, -1]);
+});
+
+test("the target list stands while an order is awaited, pale for whom the order may not go to, and is away otherwise", async () => {
+  const { fight, sent } = game();
+  const inner = fight as unknown as { command(name: string): void; pick(place: number): void };
+  const may = (): Readonly<Record<number, boolean>> => Object.fromEntries((targets.faces ?? []).map((face) => [face.place, face.may]));
+  fight.start(opening);
+  expect(may()).toEqual({ 5: true, 10: false, 15: false });
+  inner.command("skill");
+  expect(targets.faces).toBeUndefined();
+  inner.command("catch");
+  expect(may()[5]).toBe(true);
+  fight.start(opening);
+  inner.pick(5);
+  expect(may()).toEqual({ 5: true, 10: false, 15: false });
+  inner.pick(5);
+  expect([sent.length, targets.faces]).toEqual([1, undefined]);
 });

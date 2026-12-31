@@ -69,7 +69,7 @@ func TestBuildPlaybackRounds_EveryBlowOfAnAreaChainIsACastOfItsOwn(t *testing.T)
 	for _, target := range targets {
 		actions = append(actions, tp.buildDamageActions(hero, target, sk, ActionTypeSkill, sk.ID, 0, false, false, false)...)
 	}
-	actions = append(actions, tp.chainVolleys(hero, targets, sk, sk.ID, actions)...)
+	actions = append(actions, tp.chainVolleys(hero, func() []*Participant { return targets }, sk, sk.ID, actions)...)
 
 	casts := 0
 	for _, round := range BuildPlaybackRounds(actions) {

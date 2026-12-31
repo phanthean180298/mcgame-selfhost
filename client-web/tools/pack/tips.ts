@@ -5,6 +5,7 @@ import type { NameTables, SkillFacts, StateFacts, SuitFacts, ThingFacts } from "
 import type { Title } from "../../src/game/titles.ts";
 import { extraTables } from "./gearExtras.ts";
 import { ROOT, rowsOf, type Row } from "./names.ts";
+import { forOwnPet } from "./ownPet.ts";
 import { salesOf } from "./shops.ts";
 
 export const IN_FILE = 200;
@@ -74,6 +75,6 @@ export function packTips(save: (name: string, words: string) => void): void {
   save("data/tips/names.json", JSON.stringify(names));
   save("data/tips/extras.json", JSON.stringify(extraTables()));
   save("data/tips/suits.json", JSON.stringify(Object.fromEntries(rowsOf("TBL_EQUIPT_SUIT").map((row) => [row.id!, suitOf(row)]))));
-  for (const [letter, files] of [["i", inFiles(rowsOf("TBL_ITEM_TEMPLATE"), (row) => thingOf(row))], ["e", inFiles([...gear.values()], (row) => thingOf(row, true))], ["s", inFiles(rowsOf("TBL_SKILL"), skillOf)], ["b", inFiles(rowsOf("TBL_BUFF"), stateOf)]] as const)
+  for (const [letter, files] of [["i", inFiles(rowsOf("TBL_ITEM_TEMPLATE"), (row) => thingOf(row))], ["e", inFiles([...gear.values()], (row) => thingOf(row, true))], ["s", inFiles(rowsOf("TBL_SKILL").map(forOwnPet), skillOf)], ["b", inFiles(rowsOf("TBL_BUFF"), stateOf)]] as const)
     for (const [file, rows] of files) save(`data/tips/${letter}${file}.json`, JSON.stringify(rows));
 }

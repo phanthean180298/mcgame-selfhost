@@ -517,7 +517,7 @@ func (s *Service) cacheEndedBattle(battle *combat.Battle) {
 		if participant == nil {
 			continue
 		}
-		if participant.Side != combat.SidePlayer || participant.EntityType != combat.ParticipantTypeCharacter {
+		if !battle.IsPlayerCommandActor(participant) {
 			continue
 		}
 		pendingCleanups[participant.ID] = struct{}{}

@@ -157,8 +157,10 @@ export class Arena extends Container {
     if (hit) this.onPick(hit.fighter.place);
   }
   /** Who stands under the mouse, with the place of the feet on the screen. */
-  look(x: number, y: number): Looked | undefined {
-    const view = this.at(x, y);
+  look(x: number, y: number): Looked | undefined { return this.lookAt(this.at(x, y)); }
+  /** The same for a fighter whose face in the target list is under the mouse. */
+  lookAtPlace(place: number): Looked | undefined { return this.lookAt(this.fighters.get(place)); }
+  private lookAt(view: FighterView | undefined): Looked | undefined {
     this.light(view);
     if (!view) return undefined;
     const { x: left, y: top } = view.getGlobalPosition();

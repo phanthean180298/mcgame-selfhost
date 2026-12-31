@@ -2,12 +2,14 @@
 import { stateTip } from "./ui/tips.ts";
 import { askRevive, BattleBar, type Command, type Plain, type Side } from "./ui/battle.ts";
 import { button } from "./ui/frame.ts";
+import { TargetList } from "./ui/targetList.ts";
 import { every, later } from "./clock.ts";
 import { potions } from "./ui/data.ts";
 import { at, make, wordsOf } from "./ui/dom.ts";
 import { see } from "./ui/itemView.ts";
 import type { FightWindows } from "./ui/forFight.ts";
 import { portraitOf } from "./world/look.ts";
+import { hueFilter } from "./world/hue.ts";
 import { drinkersOf, medicines, reserves, type Medicine, type Potions } from "./game/aids.ts";
 import { deedFor, MOST_ROUNDS, planOf, type Lack } from "./game/autoFight.ts";
 import { numberOf } from "./game/hero.ts";
@@ -59,6 +61,7 @@ export class Fight implements FightEvents {
   private words = NO_WORDS;
   private arena: Arena | undefined;
   private bar: BattleBar | undefined;
+  private targets: TargetList | undefined;
   /** Set while one only looks on. In a film the own pets fight too, and still nobody asks for orders. */
   private watching: Leaving | undefined;
   private leave: HTMLElement | undefined;
@@ -102,6 +105,8 @@ export class Fight implements FightEvents {
     this.start(opening, leaving);
     this.bar?.remove();
     this.bar = undefined;
+    this.targets?.remove();
+    this.targets = undefined;
     this.scene.onLook = () => undefined;
     const away = button("Thoát", "pay", () => { this.session.sendOnly(leaving); this.stop(true); });
     this.leave = make("div", "quit-watch", at(make("b", "", "Thoát"), 0, 10, 127, 18), at(away, 42, 34, 45, 20));
@@ -128,6 +133,10 @@ export class Fight implements FightEvents {
     this.ui.classList.add("in-fight");
     this.bar = new BattleBar(this.ui, { command: (name) => this.command(name), auto: (on) => this.setAuto(on), report: () => this.report() });
     this.bar.setAuto(this.auto, this.rounds);
+    this.targets = new TargetList(this.ui, {
+      pick: (place) => this.pick(place),
+      look: (place) => { if (place === undefined) arena.lookAway(); this.bar?.look(place === undefined ? undefined : arena.lookAtPlace(place)); },
+    });
     arena.onStates = (who, states) => {
       if (who.kind !== "hero" || who.id !== this.session.me) return;
       this.bar?.states(states.flatMap(({ id, rounds }) => { const picture = this.stateIcon(id); return picture ? [{ picture, name: this.stateRow(id)![0], tell: () => this.tellState(id, rounds) }] : []; }));
@@ -175,6 +184,12 @@ export class Fight implements FightEvents {
     if (this.auto) return this.repeatSoon(actor);
     this.bar!.turn({ who: actor.name, hero: actor.kind === "hero" });
     this.arena!.mark(this.all.filter(({ about, alive }) => alive && !isOurs(about.place, this.guest) && reaches(actor.place, about.place, this.all)).map(({ about }) => about.place));
+    this.showTargets();
+  }
+  /** The faces to choose from. Whom the order may not go to is pale. */
+  private showTargets(): void {
+    const faces = (this.arena?.report ?? []).map(({ about, hp }) => ({ place: about.place, name: about.name, picture: portraitOf(about.icon ?? ""), tint: hueFilter(about.hue), may: (this.reachOf(about.place) ?? []).length > 0, fallen: hp <= 0 }));
+    this.targets?.show(faces, this.guest);
   }
   private repeatSoon(actor: Fighter): void {
     later(() => {
@@ -206,12 +221,13 @@ export class Fight implements FightEvents {
     this.aiming = { kind: "skill", skill };
     this.arena?.mark(goals);
     this.bar?.ask("skill", `${skill.name}: chọn mục tiêu`);
+    this.showTargets();
   }
   private command(name: Command): void {
     this.shut();
     if (name === "skill") return this.offerSkills();
     if (name === "position") {
-      if (!this.mine("pet")) return this.tell("Cần có pet trong trận để đổi vị trí.");
+      if (!this.mine("pet")) { this.showTargets(); return this.tell("Cần có pet trong trận để đổi vị trí."); }
       return this.order({ tid: NOBODY, action: Action.position, id: NOBODY, level: NOBODY });
     }
     this.plain(name);
@@ -236,7 +252,7 @@ export class Fight implements FightEvents {
   }
   /** After a window was closed without a choice, the plain blow is ready again, as in the original. */
   private back(actor: Fighter): void { if (this.actor === actor) this.ask(actor); }
-  private shut(): void { for (const one of [this.windows.bag, this.windows.skills, this.windows.pets]) one.leaveFight(); }
+  private shut(): void { this.targets?.hide(); for (const one of [this.windows.bag, this.windows.skills, this.windows.pets]) one.leaveFight(); }
   /** A place of the quick bar was pressed. */
   quick(quick: Quick): void {
     const { actor } = this;
@@ -282,6 +298,7 @@ export class Fight implements FightEvents {
     if (action === "catch") {
       this.aiming = { kind: "catch" };
       this.bar?.ask("catch", "Chọn quái muốn bắt");
+      this.showTargets();
       return;
     }
     const tid = action === "attack" ? anyEnemy(this.all, this.guest, this.actor?.place ?? NOBODY) : NOBODY;
@@ -305,6 +322,7 @@ export class Fight implements FightEvents {
     this.aiming = { kind: "item", thing: thing.id, goals };
     this.arena?.mark(goals);
     this.bar?.ask("item", "Chọn người dùng vật phẩm");
+    this.showTargets();
   }
   private give(thing: number, target: number): void {
     const { actor } = this;
@@ -523,6 +541,8 @@ export class Fight implements FightEvents {
     this.scene.onLook = () => undefined;
     this.bar?.remove();
     this.bar = undefined;
+    this.targets?.remove();
+    this.targets = undefined;
     if (this.arena) this.scene.closeArena(goOn);
     this.arena = undefined;
     this.leave?.remove();

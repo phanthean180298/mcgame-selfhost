@@ -265,6 +265,8 @@ func (h *Handler) ToSafe(ctx *rtmp.RPCContext, args []interface{}) (interface{},
 		if err := h.charService.Save(ctx.Context, char); err != nil {
 			h.logger.Warn("Failed to save character after toSafe revive", zap.Error(err))
 		}
+	}
+	if charErr == nil {
 		ctx.Connection.SendCallback("onUPP", map[string]interface{}{
 			"currentHp": char.CurrentHP,
 			"currentMp": char.CurrentMP,

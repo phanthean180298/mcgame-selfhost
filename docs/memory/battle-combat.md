@@ -106,6 +106,7 @@ Damage calculation in `internal/domain/combat/damage.go` uses all character comb
 - Plain attack of a character or a pet: 11 blows at most (player wiki, page Battle Stats), each a whole plain attack. Full strength is the word of Phan (30 Dec 2026), no source gives a number (it was 60%).
 - Hồng Liên Xung Trảm (6087 to 6096): first blow and growth come from the skill text (`chain_growth.go`; level 10: 0.8, then +0.4 each). 11 blows at most, 12 only above 120 chain (Phan, 30 Dec 2026: 100 and 120 both give 11), 13 from 125 (Phan's memory); table `rate_chain_blows` (`blow_limits.go`) on the page "Tỉ lệ", where plain attacks, counters and long pet skills have a row of their own with 11 at any chain. 11 blows are 30.8 times the attack, 13 are 41.6.
 - Three magic skills of pets chain blow after blow too, 11 at most, each at full strength (asked by Phan, 30 Dec 2026; `longChains` in `chain_growth.go`): Nhịp Đập Trái Tim (11 blows: news.yeyou.com, 2011-03-16), Quyến Luyến Không Rời (three targets, one roll for all) and Sáng Thế Chi Phá, with their gem forms. The official page of the rabbit says a chained Nhịp Đập is stronger but gives no number, so no growth is built in.
+- A chained area skill (Quyến Luyến Không Rời) chooses its targets anew for every blow (Phan, 31 Dec 2026; `chain_targets.go`): survivors stay, others of the same row take the places of the fallen, and when the row is empty it goes where a new cast would go. It also chains on when only one target stood at the cast.
 - Other skills that chain, of characters and pets: one more blow at 100% (Phan, 30 Dec 2026; it was 60%). Monsters: one more blow at 60%, as before.
 
 **What the client is told of a chain** (30 Dec 2026): the first deed of every blow after the first has `sSObj.chain` (1 for the second blow, and so on). The three long pet skills also send `sSObj.skill` again, so the name shows with every blow. On several targets each blow is a cast and a step of hurts of its own (`playback_rounds.go`); before, all blows of an area chain were shown at one moment.
@@ -222,6 +223,12 @@ Files changed: internal/domain/combat/battle.go, turn_builder.go, turn_executor.
 - After a turn timeout the battle is settled if it is over; otherwise a new deadline starts. Before, a second absence stopped the battle for up to 10 minutes.
 - `useBloodBag` is the free healing outside a battle since 29 December 2026, see [auto-play.md](auto-play.md).
 - `mazeRecover`, `freeRelive`, `bbNormalRelive` and `bbGoldRelive` are refused: they healed for free and the client does not offer them. `reliveUseItem` uses one item 721, only when the character is dead. Buying one for 18 gold in the same dialog is not built.
+
+## Three repairs of 31 Dec 2026
+
+- Getting up: in a fight between players only the attacker settled the end (`cacheEndedBattle` took `SidePlayer` alone), so the attacked one was told 0 HP while the server kept more. OK, Về and the countdown then answered "success" without the HP and the death window came back. Now every character of the fight settles its own end, and `reliveUseItem` and `toSafe` always send `onUPP`. Who already stands pays nothing.
+- Tấn Tiệp Thủ Hộ (3426, 3434, 3435) works only on the own fighting pet (Phan; `own_pet_skills.go`, read by `client-web/tools/pack/ownPet.ts`). The table gives levels 2 and 3 to 8 and 10 members. Effects are as in the table. Áo Nghĩa - Tấn Tiệp Thủ Hộ of the boss (3409) stays.
+- Not tried in a real fight yet.
 
 ## Fights read a copy of the character (25 Dec 2026)
 

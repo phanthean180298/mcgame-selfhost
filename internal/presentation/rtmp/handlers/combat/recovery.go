@@ -4,6 +4,8 @@
 // inside a boss fight are not built. The client never offers them, and the old answers healed anyone
 // who asked, so those calls are refused. Without a Hình Nhân in the bag one is bought for 18 gold and
 // used at once, as the question of the original says (BATTLESTAGE_S 1 and 15); 18 is its shop price.
+// Who already stands takes nothing and pays nothing, but is told its health: a client that still
+// believes it is down would ask for ever.
 package combat
 
 import (
@@ -38,6 +40,10 @@ func standUp(char *character.Character, price int64, maxHP, maxMP int) bool {
 	return true
 }
 
+func tellVitals(sender battleProgressCallbackSender, char *character.Character) {
+	_ = sender.SendCallback("onUPP", map[string]interface{}{"currentHp": char.CurrentHP, "currentMp": char.CurrentMP})
+}
+
 func (h *Handler) BBGoldRelive(*rtmp.RPCContext, []interface{}) (interface{}, error) {
 	return nil, pkgerrors.ErrMethodNotFound
 }
@@ -64,6 +70,7 @@ func (h *Handler) ReliveUseItem(ctx *rtmp.RPCContext, _ []interface{}) (interfac
 		return rtmp.ErrorToResponse(err), nil
 	}
 	if char.CurrentHP > 0 {
+		tellVitals(ctx.Connection, char)
 		return map[string]interface{}{"success": true}, nil
 	}
 

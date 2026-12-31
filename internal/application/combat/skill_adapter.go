@@ -134,6 +134,9 @@ func onlyDrains(rule combat.SkillRule, text string) bool {
 }
 
 func combatTarget(tpl *gamedatamodels.SkillTemplate) combat.TargetType {
+	if onlyOwnPet(tpl) {
+		return combat.TargetSelfPet
+	}
 	kind := int(tpl.Type)
 	if kind == summonSkill && revivesByText(tpl.Description) {
 		return combat.TargetTeam

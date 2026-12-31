@@ -8,7 +8,8 @@
 // has 11 blows at most, 12 above 120 chain and 13 from 125, as the owner settled it (30 December 2026, blow_limits.go). 11 blows give 30.8
 // times the attack, which fits the "3000%+" of a player on the forum of the original.
 // Three magic skills of pets (LongChain, named in chain_growth.go) go on like a plain attack, 11 blows at most, each as
-// strong as the first. One that reaches several targets strikes all who still stand with every blow, one roll for all.
+// strong as the first. One that reaches several targets chooses them anew for every blow, one roll for all: whoever still
+// stands stays, and the places of the fallen go to others (chain_targets.go), as the owner asked (31 December 2026).
 // The first deed of every blow after the first carries its number for the client. A LongChain skill and one
 // that grows also tell their name again there, so that the name shows with every blow, as the owner asked.
 // When a character or a pet strikes back, its chain chance is also weighed by its counter rate. For a character 80% of it
@@ -22,7 +23,6 @@ package combat
 
 import (
 	"math/rand"
-	"slices"
 
 	"mcgame-server/internal/domain/skill"
 )
@@ -73,14 +73,18 @@ func chainsLong(actor *Participant, sk *skill.SkillTemplate) bool {
 	return sk != nil && sk.LongChain && actor.EntityType != ParticipantTypeCreature
 }
 
-func (tp *TurnProcessor) chainVolleys(actor *Participant, targets []*Participant, sk *skill.SkillTemplate, skillID int, first []*BattleAction) []*BattleAction {
+func (tp *TurnProcessor) chainVolleys(actor *Participant, next func() []*Participant, sk *skill.SkillTemplate, skillID int, first []*BattleAction) []*BattleAction {
 	landed := false
 	for _, action := range first {
 		landed = landed || (action.ActorID == actor.ID && action.ActionType == ActionTypeSkill && !action.IsMiss)
 	}
 	actions := []*BattleAction{}
 	rule := chainRuleOf(actor.timedView(), sk, ActionTypeSkill, tp.battle.blowLimits)
-	for number := 1; landed && number <= rule.more && actor.IsAlive && anyAlive(targets) && rule.goesOn(actor.timedView()); number++ {
+	for number := 1; landed && number <= rule.more && actor.IsAlive; number++ {
+		targets := next()
+		if len(targets) == 0 || !rule.goesOn(actor.timedView()) {
+			break
+		}
 		volley := []*BattleAction{}
 		for _, target := range targets {
 			if target.IsAlive {
@@ -102,10 +106,6 @@ func tellChain(blow []*BattleAction, actor *Participant, sk *skill.SkillTemplate
 		first.SkillName = sk.Name
 	}
 	return append([]*BattleAction{&first}, blow[1:]...)
-}
-
-func anyAlive(targets []*Participant) bool {
-	return slices.ContainsFunc(targets, func(p *Participant) bool { return p.IsAlive })
 }
 
 func (r chainRule) blow(sk *skill.SkillTemplate, number int) *skill.SkillTemplate {

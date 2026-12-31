@@ -617,3 +617,10 @@ Vật phẩm, pet và nhiệm vụ dùng chung `--q-*` trong `ui/values.css`, đ
 
 - Mây trôi: `src/world/sky.ts`; mây pet ngồi: `src/world/seat.ts` (một phần sau pet, một phần trước chân); mây sống bằng shader: `src/world/cloud.ts`. Mây lớp trên mỏng đi quanh người chơi.
 - Hình tính bằng `~/Documents/mcgame-art/may-bay/ve-may.mjs`, `node tools/pack/run.mjs redrawn` chép thành `art/sky/{veil-1,veil-2,seat-back,seat-front}.webp`. Bốn file này phải có trên nhánh `art`. Mây gốc `cloud*.svg` vẫn được đóng gói nhưng không còn dùng.
+
+## Danh sách mục tiêu trong trận (31/12/2026)
+
+- Theo `BattleTargetCanvas.as`: 325x58, giữa màn hình, cách đáy 100, mặt 30x30, địch bên trái, ta bên phải, pet nằm dưới chủ. Vị trí ở `src/game/targetPlaces.ts`, vẽ ở `src/ui/targetList.ts`, `fight.ts` gọi `showTargets()`.
+- Hiện khi đang chờ lệnh, ẩn khi mở cửa sổ chọn chiêu, đồ, pet, khi đã ra lệnh và khi tự động. Rê vào mặt nào thì các mục tiêu trúng chiêu sáng lên như rê vào con đó.
+- Thêm so với bản gốc: mặt không chọn được thì mờ, mặt đã ngã thì xám.
+- Đổi `own_pet_skills.go` thì chạy lại `pnpm pictures words`.

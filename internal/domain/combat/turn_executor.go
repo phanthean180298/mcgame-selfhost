@@ -174,7 +174,8 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 		return tp.executeSupport(actor, targets, info)
 	}
 
-	isAoE := len(targets) > 1
+	volleys := chainsLong(actor, sk) && info.AreaType != AreaNone
+	isAoE := len(targets) > 1 || volleys
 	if !isAoE && sk.SkillType != skill.SkillTypeMagic && targets[0].Side != actor.Side {
 		targets[0] = tp.guardOf(targets[0])
 	}
@@ -187,8 +188,8 @@ func (tp *TurnProcessor) executeSkill(actor *Participant, cmd *BattleCommand) []
 	if isAoE {
 		markNear(actions, sk)
 	}
-	if isAoE && chainsLong(actor, sk) {
-		actions = append(actions, tp.chainVolleys(actor, targets, sk, cmd.SkillID, actions)...)
+	if volleys {
+		actions = append(actions, tp.chainVolleys(actor, tp.chainTargets(actor, cmd.TargetID, targets, info), sk, cmd.SkillID, actions)...)
 	}
 	if isAoE {
 		actions = append(actions, tp.counterOfFocus(actor, cmd.TargetID, targets, actions)...)
