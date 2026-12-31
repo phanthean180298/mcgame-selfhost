@@ -287,6 +287,8 @@ Numbers come from the skill and buff texts. Table: `application/combat/pet_passi
 | Tài Nguyên Quảng Tiến (702020) | Jery | a kill with Thiên Kim Nhất Trịch heals 15 / 30 / 45% max HP |
 | Thay Đổi Trí Năng (491801) | Dê Con | moves 30 / 60 / 90% of base magic attack, dodge and MP to attack, hit and HP |
 
+In client-web whoever strikes again at once with a blow of the close kind (the chases of Vô Song Loạn Vũ and Đột Kích Bí Mật) stays out there: the name shows, the run goes straight to the next target, home comes after the last blow (`client-web/src/game/followUp.ts`, Phan, 31 Dec 2026). The server still tells a way home after each blow.
+
 Readings the text leaves open: shields replace each other and do not add up; striking back and chasing cost no MP; some "Ma" texts say "vật lý", the name was followed; Kiên Bàn Tâm covers poison, dizzy, ice, stone, silence and broken defence.
 
 Closed, because the data gives no number or contradicts itself: Truyền Nhân Naga (how long its three states last: 0 or 9999999), Sinh Mệnh Luân Hồi (when it works: two different texts), Huyết Mê levels 1 and 2 (amount), Nhật Tiến Đấu Kim (amount), Thần Hộ Thân (chance), the reflect part of Chiến Đấu Máu Lửa (amount), Kích Thích Tiềm Năng (its "hệ số phẩm chất" is defined nowhere), Cân Bằng Chi Thược (which attribute "tinh thần" is), Tự Hồi Phục and Kết Giới Tà Năng (amounts).

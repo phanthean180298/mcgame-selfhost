@@ -3,6 +3,7 @@ import { pause } from "../clock.ts";
 import { Container, Graphics, type Ticker } from "pixi.js";
 import { dict, isOurs, missed, spreads, walksUp, type Deed, type Fighter, type Opening, type Script, type Standing } from "../game/battle.ts";
 import { effectOf, looksOf, medicineEffect, type Effect, type Layer, type Placed, type Shot, type SkillKinds } from "../game/effects.ts";
+import { runsOn, withoutDetours } from "../game/followUp.ts";
 import { fightLook, FighterView, PACE, playedOn, type Lasting } from "./fighter.ts";
 import { facing } from "./ground.ts";
 import { sheetOf } from "./look.ts";
@@ -214,7 +215,8 @@ export class Arena extends Container {
     this.queue = this.queue.then(async () => {
       this.casting.clear();
       this.blows.clear();
-      for (const [index, round] of script.rounds.entries()) if (this.open) await this.round(round, script.rounds.slice(index + 1));
+      const rounds = withoutDetours(script.rounds);
+      for (const [index, round] of rounds.entries()) if (this.open) await this.round(round, rounds.slice(index + 1));
       if (this.open) this.relax([]);
       this.isNight = false;
       this.waiting -= 1;
@@ -289,7 +291,7 @@ export class Arena extends Container {
     const ends = deeds.map((deed) => (raised && deed !== cast ? raised.then(() => this.deed(deed, deeds, spreads(deed, later))) : this.deed(deed, deeds, spreads(deed, later), raised)));
     const wait = (deeds.at(-1)?.delay ?? 0) / ((this.waiting > 1 ? HURRY : 1) * PACE);
     await Promise.all([...ends, (raised ?? Promise.race(ends)).then(() => pause(wait))]);
-    if (back) await this.homeward(back);
+    if (back && !runsOn(back.fighter.place, later)) await this.homeward(back);
   }
   /** The way there tells the skill, and the blows after it come without its name. A chain tells its own number. */
   private count(deeds: readonly Deed[], later: readonly (readonly Deed[])[]): void {
