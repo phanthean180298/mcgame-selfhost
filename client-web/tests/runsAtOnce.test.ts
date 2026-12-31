@@ -5,6 +5,7 @@ import { ARCHER } from "../src/game/archerSkills.ts";
 import { HEALER, HEALER_AWAKENED } from "../src/game/healerSkills.ts";
 import { HUNTER, HUNTER_AWAKENED } from "../src/game/hunterSkills.ts";
 import { KNIGHT, KNIGHT_AWAKENED } from "../src/game/knightSkills.ts";
+import { MONSTER } from "../src/game/monsterSkills.ts";
 import { MUSICIAN, MUSICIAN_AWAKENED } from "../src/game/musicianSkills.ts";
 import { WARRIOR, WARRIOR_AWAKENED } from "../src/game/warriorSkills.ts";
 import { effectOf } from "../src/game/effects.ts";
@@ -20,7 +21,7 @@ function field(place: number) {
   const arena = Object.assign(Object.create(Arena.prototype) as object, { open: true, kinds: {}, opening: { guest: false }, fighters: new Map<number, unknown>([[place, view], [20 - place, other]]), casting: new Map(), blows: new Map(), chances: new Map(), say: () => undefined, field: { addChild: () => undefined }, wide: [] });
   return { view, arena: arena as unknown as { deed: (deed: object, round: readonly object[], spread: boolean) => Promise<void> } };
 }
-const plain = [KNIGHT, WARRIOR, HUNTER, HEALER, MUSICIAN].flatMap(Object.keys).concat([...ARCHER.shots, ...ARCHER.help].map(([name]) => name));
+const plain = [KNIGHT, WARRIOR, HUNTER, HEALER, MUSICIAN].flatMap(Object.keys).concat([...ARCHER.shots, ...ARCHER.help].map(([name]) => name), Object.keys(MONSTER));
 const awakened = [KNIGHT_AWAKENED, WARRIOR_AWAKENED, HUNTER_AWAKENED, HEALER_AWAKENED, MUSICIAN_AWAKENED].flatMap(Object.keys).map((name) => (name === "nộ lôi chiến" ? " Nộ Lôi Chiến" : `${name}!`)).concat(ARCHER.awakened.map(([name]) => `${name}!`));
 const names = [...new Set([...plain, ...awakened])];
 /** Only the skills of the Marksman ask for an element. */

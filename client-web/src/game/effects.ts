@@ -4,6 +4,7 @@
  * To correct one skill, write its name with the right kind into BY_NAME, and run `pnpm pictures` for the table the game reads.
  */
 import { classSkillEffect } from "./classSkills.ts";
+import { MONSTER } from "./monsterSkills.ts";
 export type Kind = "fire" | "nature" | "water" | "ice" | "thunder" | "earth" | "light" | "dark" | "wind" | "music" | "sword" | "ball" | "burst" | "slash" | "heal" | "bless" | "curse" | "sleep"
   | "poison" | "hammer" | "claw" | "petals" | "bomb" | "skull" | "star" | "impact" | "shield" | "rage" | "cleanse" | "revive" | "phoenix" | "stone" | "seal" | "daze" | "butterfly";
 /**
@@ -193,4 +194,4 @@ export const isAwakened = (name: string): boolean => /!\s*$/u.test(name) || name
 /** All files of an effect, to have them ready. */
 export const looksOf = ({ look, wide, bullet, own, ownFar, blows = [], layers = [], shot }: Effect): readonly string[] =>
   [...new Set([look, wide, bullet, own, ownFar, ...blows, ...layers.flatMap((one) => [one.look, ...(one.blows ?? []), ...(one.any ?? []), ...(one.far ?? [])]), shot?.flash, shot?.line, shot?.lock, ...(shot?.before ?? []).map((one) => one.look), ...(shot?.after ?? []).map((one) => one.look)].filter((one) => one !== undefined))];
-export const effectOf = (kinds: SkillKinds, name: string, element = 0): Effect | undefined => { const plain = plainName(name); const kind = kinds[plain]; return classSkillEffect(plain, element, isAwakened(name)) ?? (kind && EFFECTS[kind]); };
+export const effectOf = (kinds: SkillKinds, name: string, element = 0): Effect | undefined => { const plain = plainName(name); const kind = kinds[plain]; return classSkillEffect(plain, element, isAwakened(name)) ?? MONSTER[plain] ?? (kind && EFFECTS[kind]); };
