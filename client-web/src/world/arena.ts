@@ -2,8 +2,8 @@
 import { pause } from "../clock.ts";
 import { Container, Graphics, type Ticker } from "pixi.js";
 import { dict, isOurs, missed, spreads, walksUp, type Deed, type Fighter, type Opening, type Script, type Standing } from "../game/battle.ts";
-import { effectOf, looksOf, medicineEffect, type Effect, type Layer, type SkillKinds } from "../game/effects.ts";
-import { FighterView, PACE, playedOn, type Lasting } from "./fighter.ts";
+import { effectOf, looksOf, medicineEffect, type Effect, type Layer, type Placed, type Shot, type SkillKinds } from "../game/effects.ts";
+import { fightLook, FighterView, PACE, playedOn, type Lasting } from "./fighter.ts";
 import { facing } from "./ground.ts";
 import { sheetOf } from "./look.ts";
 import { loadSheet } from "./sheet.ts";
@@ -54,6 +54,14 @@ export const Beat = { named: 320, lands: 70, first: 600, next: 420, rest: 220 } 
 const Returning = { after: 260, slower: 9 } as const;
 /** Where on the way to the other a ghost stays behind, as parts of it. */
 const LEFT_BEHIND = [0.05, 0.35, 0.65, 0.95] as const;
+/** Where the mouth of a gun is while it is raised, from the feet, for those who look to the upper left and to the lower right. The sky it shoots at is this far on. */
+const Muzzle = { left: [-69, -86], right: [74, -16], sky: [-150, -230] } as const;
+/** Where a shot is aimed on somebody, the length of the drawn aiming line, and the highest middle under something that hangs in the sky. */
+const [CHEST, LINE, UNDER_SKY] = [-42, 100, 240] as const;
+/** What came before the blow stays this many seconds longer, until the picture of the blow is there. */
+const STAYS = 0.09;
+/** The dimmed field of the great skills: how dark, and how fast it comes and goes. */
+const Night = { alpha: 0.5, speed: 5 } as const;
 const HURRY = 3;
 /** A picture that does not load must not hold the fight for ever, in milliseconds. */
 const LONGEST_WAIT = 4000;
@@ -95,16 +103,19 @@ function fightCircle(): Graphics {
 /** The colours of the original for whom an order reaches, and for whom it may not be given (FILTER_ALLOW_SELECTED, FILTER_NOALLOW_SELECTED). */
 const MAY = "#00ffff";
 const MAY_NOT = "#ff0000";
+interface Spot { readonly x: number; readonly y: number }
 export class Arena extends Container {
   private readonly dark = new Graphics().rect(0, 0, 1, 1).fill({ color: "#04141c", alpha: 0.28 });
   private readonly field = new Container({ sortableChildren: true });
   private readonly circle = fightCircle();
+  private readonly night = new Graphics().rect(-WIDTH * 2, -HEIGHT * 2, WIDTH * 5, HEIGHT * 5).fill("#03050e");
+  private isNight = false;
   private readonly title = new SkillBoard();
   private readonly fighters = new Map<number, FighterView>();
   private lit: readonly FighterView[] = [];
   private shaking = SHAKE.length * SHAKE_STEP;
   private middle: readonly [number, number] = [0, 0];
-  private wide: readonly (NonNullable<Awaited<ReturnType<typeof playedOn>>> & { age: number; done: () => void })[] = [];
+  private wide: readonly (NonNullable<Awaited<ReturnType<typeof playedOn>>> & { age: number; done: () => void; readonly stays?: number })[] = [];
   private queue: Promise<void> = Promise.resolve();
   private waiting = 0;
   private open = true;
@@ -112,6 +123,8 @@ export class Arena extends Container {
   private readonly casting = new Map<number, Effect>();
   /** Which blow of its skill each fighter strikes now, from 0, and whether another one follows. */
   private readonly blows = new Map<number, { readonly index: number; readonly last: boolean }>();
+  /** Whom the skill of each fighter is aimed at. The blows on several do not tell it. */
+  private readonly aims = new Map<number, number>();
   /** The last picture taken by chance for each fighter. */
   private readonly chances = new Map<number, number>();
   /** Whoever went out by itself for a blow on several, and the picture that turns round it. */
@@ -130,7 +143,9 @@ export class Arena extends Container {
   constructor(private readonly opening: Opening, private readonly ticker: Ticker, private readonly stateIcon: (id: string) => string | undefined, private readonly kinds: SkillKinds) {
     super();
     this.circle.zIndex = -1;
-    this.field.addChild(this.circle);
+    this.night.zIndex = -0.5;
+    this.night.alpha = 0;
+    this.field.addChild(this.circle, this.night);
     this.addChild(this.dark, this.field, this.title);
     opening.fighters.forEach((one) => this.add(one));
     ticker.add(this.update, this);
@@ -201,6 +216,7 @@ export class Arena extends Container {
       this.blows.clear();
       for (const [index, round] of script.rounds.entries()) if (this.open) await this.round(round, script.rounds.slice(index + 1));
       if (this.open) this.relax([]);
+      this.isNight = false;
       this.waiting -= 1;
     });
     return this.queue;
@@ -233,6 +249,7 @@ export class Arena extends Container {
     for (const view of this.fighters.values()) view.update(seconds);
     this.shake(seconds * PACE);
     this.moveWide(seconds * PACE);
+    this.night.alpha += Math.max(-seconds * Night.speed, Math.min(seconds * Night.speed, (this.isNight ? Night.alpha : 0) - this.night.alpha));
     this.title.pass(seconds * 1000);
   }
   private shake(seconds: number): void {
@@ -256,6 +273,7 @@ export class Arena extends Container {
   private async playRound(deeds: readonly Deed[], later: readonly (readonly Deed[])[]): Promise<void> {
     this.relax(deeds);
     this.count(deeds, later);
+    this.takeAim(deeds, later);
     this.beating = this.beats(deeds);
     this.chaining = later.slice(0, NEXT_BLOW).some((round) => round.some(({ source }) => source.skill) && this.beats(round));
     if (this.beating) return this.beat(deeds, later);
@@ -328,15 +346,86 @@ export class Arena extends Container {
     return struck[0] && this.bolts(struck[0].to, [...new Set(struck.map(({ from }) => from))]);
   }
   private async bolts(from: number, to: readonly number[]): Promise<void> {
-    const { bullet: look, aimed } = this.casting.get(from) ?? {};
+    const effect = this.casting.get(from);
+    const { bullet: look, aimed, shot } = effect ?? {};
     const caster = this.fighters.get(from);
-    if (!look || !caster) return;
+    if (!effect || !look || !caster) return;
     const goals = to.map((place) => this.fighters.get(place)).filter((view) => view !== undefined);
+    if (shot) return this.fire(effect, shot, look, caster, goals);
     await Promise.race([Promise.all(goals.map((goal) => this.shoot(look, caster, goal, aimed))), pause(LONGEST_WAIT)]);
+  }
+  /** While the arms go up: the line from the muzzle to the goal, the sign on whom it is aimed at, and the night of the great skills. */
+  private takeAim(deeds: readonly Deed[], later: readonly (readonly Deed[])[]): void {
+    this.isNight = this.isNight && deeds.some(({ to, source }) => source.skillEff && this.casting.get(to)?.shot?.dark);
+    const cast = deeds.find(({ act }) => act === Act.magic);
+    const shot = cast && this.castOf(cast)?.shot;
+    const caster = cast && this.fighters.get(cast.from);
+    if (!shot || !caster) return;
+    this.aims.set(cast.from, cast.to);
+    this.isNight = (shot.dark ?? false) && fightLook.effects;
+    const places = spreads(cast, later) ? [...new Set((later[0] ?? []).filter(({ to, source }) => to === cast.from && source.skillEff).map(({ from }) => from))] : [cast.to];
+    const goals = places.map((place) => this.fighters.get(place)).filter((view) => view !== undefined);
+    if (goals.length === 0) return;
+    const mirrored = this.seat(cast.from) < PLACES.length / 2;
+    const muzzle = this.muzzle(caster);
+    const { line, lock } = shot;
+    if (line) for (const goal of this.goalsOf(shot, caster, goals)) void this.place(line, muzzle, HEIGHT, { turned: Math.atan2(goal.y - muzzle.y, goal.x - muzzle.x), long: Math.hypot(goal.x - muzzle.x, goal.y - muzzle.y) / LINE });
+    if (lock) for (const goal of shot.goal === "each" ? goals : [this.fighters.get(cast.to) ?? goals[0]!]) void goal.show({ look: lock, mirrored });
+  }
+  private muzzle(view: FighterView): Spot {
+    const [x, y] = this.seat(view.fighter.place) < PLACES.length / 2 ? Muzzle.right : Muzzle.left;
+    return { x: view.x + x, y: view.y + y };
+  }
+  private middleOf(goals: readonly FighterView[]): Spot {
+    const mean = (values: readonly number[]): number => values.reduce((sum, one) => sum + one, 0) / Math.max(1, values.length);
+    return { x: mean(goals.map(({ home }) => home[0])), y: mean(goals.map(({ home }) => home[1])) };
+  }
+  private goalsOf({ goal }: Shot, caster: FighterView, goals: readonly FighterView[]): readonly Spot[] {
+    const chest = ({ x, y }: Spot): Spot => ({ x, y: y + CHEST });
+    const muzzle = this.muzzle(caster);
+    const far = ({ x, y }: Spot): number => Math.hypot(x - muzzle.x, y - muzzle.y);
+    switch (goal) {
+      case "each": return goals.map(chest);
+      case "main": return [chest(this.fighters.get(this.aims.get(caster.fighter.place) ?? -1) ?? goals[0]!)];
+      case "through": return [goals.map(chest).reduce((one, two) => (far(two) > far(one) ? two : one))];
+      case "middle": return [this.middleOf(goals)];
+      case "sky": return [{ x: muzzle.x + (this.seat(caster.fighter.place) < PLACES.length / 2 ? -1 : 1) * Muzzle.sky[0], y: muzzle.y + Muzzle.sky[1] }];
+    }
+  }
+  /** The shot of a gun, up to the moment of the blow. */
+  private async fire(effect: Effect, shot: Shot, bullet: string, caster: FighterView, goals: readonly FighterView[]): Promise<void> {
+    if (goals.length === 0) return;
+    const muzzle = this.muzzle(caster);
+    const mirrored = this.mirrors(effect, caster.fighter.place);
+    const nearest = shot.goal === "through" ? Math.min(...goals.map(({ x, y }) => Math.hypot(x - muzzle.x, y + CHEST - muzzle.y))) : undefined;
+    const flights = this.goalsOf(shot, caster, goals).map((goal) => {
+      void this.place(shot.flash, muzzle, HEIGHT + 1, { turned: Math.atan2(goal.y - muzzle.y, goal.x - muzzle.x) });
+      return this.fly(bullet, muzzle, goal, { turned: true, slower: AIMED_SLOWER, grows: true, ...(nearest === undefined ? {} : { lands: nearest }) });
+    });
+    await Promise.race([Promise.all(flights), pause(LONGEST_WAIT)]);
+    if (this.open) await Promise.race([Promise.all(this.placed(shot.before ?? [], goals, mirrored, STAYS)), pause(LONGEST_WAIT)]);
+  }
+  private placed(pictures: readonly Placed[], goals: readonly FighterView[], mirrored: boolean, stays = 0): readonly Promise<void>[] {
+    const { x, y } = this.middleOf(goals);
+    return pictures.flatMap(({ look, middle, sky, under = false }) => (middle ? [this.place(look, { x, y: sky ? Math.max(y, UNDER_SKY) : y }, under ? 0 : HEIGHT + 2, { mirrored, stays })] : goals.map((goal) => goal.show({ look, under, mirrored }))));
+  }
+  /** One picture on a spot of the field, turned and stretched if asked. */
+  private async place(look: string, { x, y }: Spot, depth: number, { mirrored = false, turned = 0, long = 1, stays = 0 }: { readonly stays?: number; readonly mirrored?: boolean; readonly turned?: number; readonly long?: number } = {}): Promise<void> {
+    const made = await playedOn({ look, mirrored });
+    if (!made) return;
+    if (!this.open) { made.view.destroy({ children: true }); return; }
+    made.view.position.set(x, y);
+    made.view.rotation = turned;
+    made.view.scale.x *= long;
+    made.view.zIndex = depth;
+    this.field.addChild(made.view);
+    await new Promise<void>((done) => { this.wide = [...this.wide, { ...made, age: 0, done, stays }]; });
   }
   /** Whoever has nothing to do in this round lets go of the last picture of the deed before. */
   private relax(deeds: readonly Deed[]): void {
     const busy = new Set(deeds.map(({ from }) => from));
+    /** Whoever shot keeps the gun up until the blows on several have landed. */
+    for (const { to, source } of deeds) if (source.skillEff && this.casting.get(to)?.shot) busy.add(to);
     for (const [place, view] of this.fighters) if (view.held && view.alive && !busy.has(place)) view.stand();
   }
   private async deed(deed: Deed, round: readonly Deed[], spread: boolean, raised?: Promise<void>): Promise<void> {
@@ -357,6 +446,11 @@ export class Arena extends Container {
       const wide = together.length < 2 ? undefined : suffered.wide;
       if (!wide || suffered.also) pictures.push(from?.show(this.now(suffered, deed.to)));
       if (wide && together[0] === deed) pictures.push(this.showWide(wide));
+      if (suffered.shot && together[0] === deed) {
+        const struck = together.map((one) => this.fighters.get(one.from)).filter((view) => view !== undefined);
+        pictures.push(...this.placed(suffered.shot.after ?? [], struck, this.mirrors(suffered, deed.to)));
+        this.lands(suffered, deed.to);
+      }
     }
     if (!from && typeof deed.source.skill === "string") say(deed.source.skill);
     if (from && to && deed.source.bullet) void this.shoot(String(deed.source.bullet), from, to);
@@ -381,6 +475,7 @@ export class Arena extends Container {
     else if (shown) pictures.push(to?.show(this.now(shown, deed.from)));
     if (shown) { this.layers(deed.from, "struck", shown, to, pictures); this.lands(shown, deed.from); }
     if (shown && deed.act !== Act.beside) pictures.push(this.showAmong(shown, [deed.to, ...besides(deed, round).map(({ to }) => to)]));
+    if (shown?.shot?.after && to) pictures.push(...this.placed(shown.shot.after, [to], this.mirrors(shown, deed.from)));
     if (shown && from && to && from !== to) this.returning(shown, to, from);
     /** Somebody else took a part of the blow. */
     const shared = dict(deed.target.hSh);
@@ -408,7 +503,7 @@ export class Arena extends Container {
     return taken;
   }
   /** Pictures with layers were drawn for a blow from the lower right. The others are the same from both sides, as in the original. */
-  private mirrors({ layers, blows }: Effect, caster: number): boolean { return (layers !== undefined || blows !== undefined) && this.seat(caster) < PLACES.length / 2; }
+  private mirrors({ layers, blows, shot }: Effect, caster: number): boolean { return (layers !== undefined || blows !== undefined || shot !== undefined) && this.seat(caster) < PLACES.length / 2; }
   private layers(caster: number, on: Layer["on"], effect: Effect, view: FighterView | undefined, pictures: (Promise<void> | undefined)[]): void {
     const { index = 0, last = true } = this.blows.get(caster) ?? {};
     const mirrored = this.mirrors(effect, caster);
@@ -482,8 +577,10 @@ export class Arena extends Container {
   private moveWide(seconds: number): void {
     for (const one of this.wide) {
       one.age += seconds;
-      if (one.age < one.life) one.move(one.age / one.life);
-      else { one.view.destroy({ children: true }); one.done(); }
+      if (one.age < one.life) { one.move(one.age / one.life); continue; }
+      one.done();
+      if (one.age < one.life + (one.stays ?? 0)) one.move(1);
+      else one.view.destroy({ children: true });
     }
     this.wide = this.wide.filter(({ view }) => !view.destroyed);
   }
@@ -571,16 +668,22 @@ export class Arena extends Container {
     await view.fade(1, 0, FADE);
     view.visible = !view.gone;
   }
-  private async shoot(look: string, from: FighterView, to: FighterView, aimed = false, slower = aimed ? AIMED_SLOWER : 1): Promise<void> {
+  private shoot(look: string, from: FighterView, to: FighterView, aimed = false, slower = aimed ? AIMED_SLOWER : 1): Promise<void> {
+    return this.fly(look, { x: from.x, y: from.y - 30 }, { x: to.x, y: to.y - 30 }, { turned: aimed, slower });
+  }
+  /** A bolt from here to there. `grows` lets it come out of the muzzle, and `lands` ends the wait after this many dots, while it flies on. */
+  private async fly(look: string, from: Spot, goal: Spot, { turned = false, slower = 1, grows = false, lands }: { readonly turned?: boolean; readonly slower?: number; readonly grows?: boolean; readonly lands?: number }): Promise<void> {
     const made = await playedOn({ look });
     if (!made || !this.open) return;
     const { view, life, move } = made;
-    view.position.set(from.x, from.y - 30);
+    view.position.set(from.x, from.y);
     view.zIndex = HEIGHT;
-    if (aimed) view.rotation = Math.atan2(to.y - from.y, to.x - from.x);
+    if (turned) view.rotation = Math.atan2(goal.y - from.y, goal.x - from.x);
     let age = 0;
+    let length = 0;
+    /** A bird that flies to the left is turned over, or it would lie on its back. */
+    if (grows) { move(0); length = view.getLocalBounds().width; view.scale.set(0, goal.x < from.x ? -1 : 1); }
     this.field.addChild(view);
-    const goal = { x: to.x, y: to.y - 30 };
     let landed = (): void => undefined;
     const flight = new Promise<void>((done) => { landed = done; });
     const fly = (): void => {
@@ -593,6 +696,9 @@ export class Arena extends Container {
       const far = Math.hypot(dx, dy);
       if (far <= step) { this.ticker.remove(fly); view.destroy(); landed(); return; }
       view.position.set(view.x + (dx / far) * step, view.y + (dy / far) * step);
+      const gone = Math.hypot(view.x - from.x, view.y - from.y);
+      if (grows) view.scale.x = Math.min(1, gone / length);
+      if (lands !== undefined && gone >= lands) landed();
     };
     this.ticker.add(fly);
     await flight;

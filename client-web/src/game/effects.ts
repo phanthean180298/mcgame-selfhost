@@ -21,12 +21,20 @@ export type Kind = "fire" | "nature" | "water" | "ice" | "thunder" | "earth" | "
  * `far` stands in for these pictures, in the same order, when the caster belongs to the other side: for figures that would turn their back.
  */
 export interface Layer { readonly look: string; readonly on: "struck" | "caster" | "before" | "way" | "back" | "middle"; readonly under?: boolean; readonly final?: boolean; readonly blows?: readonly string[]; readonly any?: readonly string[]; readonly far?: readonly string[] }
+/** One picture of a shot: on each who is struck, or on the `middle` of them all. `sky` keeps a middle low enough for what hangs above it. `under` lies on the ground, behind the figures. */
+export interface Placed { readonly look: string; readonly middle?: boolean; readonly sky?: boolean; readonly under?: boolean }
+/**
+ * How a gun shoots its `bullet`: from the muzzle, turned to the `goal`. That is each of the struck, only the `main` one the skill is aimed at, `through` all of them
+ * in one line, the `middle` of them, or the `sky`. While the arms go up, `line` is stretched from the muzzle to the goal (its sheet is 100 dots long) and `lock` lies on it.
+ * `flash` bursts from the muzzle with the shot. `before` plays between the shot and the blow, `after` with the blow. `dark` dims the field meanwhile.
+ */
+export interface Shot { readonly goal: "each" | "main" | "through" | "middle" | "sky"; readonly flash: string; readonly line?: string; readonly lock?: string; readonly before?: readonly Placed[]; readonly after?: readonly Placed[]; readonly dark?: boolean }
 /**
  * `blows` are the pictures of the first, the second and so on; the last of them belongs to the last blow of several.
  * `heavy` lets the field jump with the blow, as with a critical hit: with the last one of several.
  * `mirrored` and `under` are told by the fight for one showing.
  */
-export interface Effect { readonly heavy?: boolean; readonly blows?: readonly string[]; readonly layers?: readonly Layer[]; readonly ownUnder?: boolean; readonly ownFar?: string; readonly mirrored?: boolean; readonly under?: boolean; readonly look: string; readonly times?: number; readonly wide?: string; /** Everyone keeps their own picture under the wide one. */ readonly also?: boolean; readonly bullet?: string; readonly aimed?: boolean; readonly own?: string; readonly around?: boolean; readonly beat?: number; readonly from?: number }
+export interface Effect { readonly shot?: Shot; readonly heavy?: boolean; readonly blows?: readonly string[]; readonly layers?: readonly Layer[]; readonly ownUnder?: boolean; readonly ownFar?: string; readonly mirrored?: boolean; readonly under?: boolean; readonly look: string; readonly times?: number; readonly wide?: string; /** Everyone keeps their own picture under the wide one. */ readonly also?: boolean; readonly bullet?: string; readonly aimed?: boolean; readonly own?: string; readonly around?: boolean; readonly beat?: number; readonly from?: number }
 const whole = (number: string): string => `2080130${number}`;
 const eff = (number: string, more: Partial<Effect> = {}): Effect => ({ look: whole(number), ...more });
 export const EFFECTS: Readonly<Record<Kind, Effect>> = {
@@ -183,6 +191,6 @@ export type SkillKinds = Readonly<Record<string, Kind>>;
 /** The awakened skills end with "!". One of them is told by a blank before its name instead (60601 of the skill table). */
 export const isAwakened = (name: string): boolean => /!\s*$/u.test(name) || name.normalize("NFC") === " Nộ Lôi Chiến";
 /** All files of an effect, to have them ready. */
-export const looksOf = ({ look, wide, bullet, own, ownFar, blows = [], layers = [] }: Effect): readonly string[] =>
-  [...new Set([look, wide, bullet, own, ownFar, ...blows, ...layers.flatMap((one) => [one.look, ...(one.blows ?? []), ...(one.any ?? []), ...(one.far ?? [])])].filter((one) => one !== undefined))];
+export const looksOf = ({ look, wide, bullet, own, ownFar, blows = [], layers = [], shot }: Effect): readonly string[] =>
+  [...new Set([look, wide, bullet, own, ownFar, ...blows, ...layers.flatMap((one) => [one.look, ...(one.blows ?? []), ...(one.any ?? []), ...(one.far ?? [])]), shot?.flash, shot?.line, shot?.lock, ...(shot?.before ?? []).map((one) => one.look), ...(shot?.after ?? []).map((one) => one.look)].filter((one) => one !== undefined))];
 export const effectOf = (kinds: SkillKinds, name: string, element = 0): Effect | undefined => { const plain = plainName(name); const kind = kinds[plain]; return classSkillEffect(plain, element, isAwakened(name)) ?? (kind && EFFECTS[kind]); };

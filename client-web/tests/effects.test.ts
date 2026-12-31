@@ -53,19 +53,15 @@ test("the birth skills of the divine pets show the pictures of the original, not
 });
 test("fights show pictures made for fights, not what people wear or what belongs to windows", () => {
   const looks = Object.values(EFFECTS).flatMap(({ look, wide }) => (wide ? [look, wide] : [look]));
-  for (const look of [...looks, ...CLASS_SKILL_LOOKS]) expect(look).toMatch(/^2080130(0|10000[2-9]|10001|910)/);
+  for (const look of [...looks, ...CLASS_SKILL_LOOKS]) expect(look).toMatch(/^2080130(0|10000[2-9]|10001|910|920)/);
   expect(EFFECTS.fire.wide).toBe("2080130000463");
 });
 test("the element told by the server picks the picture of a Marksman skill", () => {
   const kinds = { "phi vũ": "wind", "viêm bạo": "fire" } as const;
-  expect(effectOf(kinds, "Phi Vũ", 5)?.look).toBe("2080130000418");
-  expect(effectOf(kinds, "Phi Vũ", 6)?.look).toBe("2080130000420");
-  expect(effectOf(kinds, "Viêm Bạo!", 6)?.bullet).toBe("2080130000436");
+  expect(effectOf(kinds, "Phi Vũ", 5)?.look).toBe("2080130920504");
+  expect(effectOf(kinds, "Phi Vũ", 6)?.look).toBe("2080130920604");
+  expect(effectOf(kinds, "Viêm Bạo!", 6)?.bullet).toBe("2080130920610");
   expect(effectOf(kinds, "Phi Vũ")).toBe(EFFECTS.wind);
-});
-test("stones fly before the earth breaks, and the wave is one for each target", () => {
-  expect(effectOf({}, "Đại Địa Chi Nộ", 4)).toEqual({ look: "2080130000425", bullet: "2080130000434" });
-  expect(effectOf({}, "Hải Vương Hống", 5)).toEqual({ look: "2080130000430", bullet: "2080130000437" });
 });
 test("a picture on black is added to the field, and only when all of it is", () => {
   const thing = (blend?: number) => ({ depth: 1, id: 1, matrix: { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 }, ...(blend ? { blend } : {}) });

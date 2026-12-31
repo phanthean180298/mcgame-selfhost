@@ -1,6 +1,7 @@
 /** Phan, 31 Dec 2026: skills of the close kind stood still until their first picture had ended, and only then ran. */
 import { expect, test, vi } from "vitest";
 import { Arena } from "../src/world/arena.ts";
+import { ARCHER } from "../src/game/archerSkills.ts";
 import { HEALER, HEALER_AWAKENED } from "../src/game/healerSkills.ts";
 import { HUNTER, HUNTER_AWAKENED } from "../src/game/hunterSkills.ts";
 import { KNIGHT, KNIGHT_AWAKENED } from "../src/game/knightSkills.ts";
@@ -19,14 +20,17 @@ function field(place: number) {
   const arena = Object.assign(Object.create(Arena.prototype) as object, { open: true, kinds: {}, opening: { guest: false }, fighters: new Map<number, unknown>([[place, view], [20 - place, other]]), casting: new Map(), blows: new Map(), chances: new Map(), say: () => undefined, field: { addChild: () => undefined }, wide: [] });
   return { view, arena: arena as unknown as { deed: (deed: object, round: readonly object[], spread: boolean) => Promise<void> } };
 }
-const plain = [KNIGHT, WARRIOR, HUNTER, HEALER, MUSICIAN].flatMap(Object.keys);
-const awakened = [KNIGHT_AWAKENED, WARRIOR_AWAKENED, HUNTER_AWAKENED, HEALER_AWAKENED, MUSICIAN_AWAKENED].flatMap(Object.keys).map((name) => (name === "nộ lôi chiến" ? " Nộ Lôi Chiến" : `${name}!`));
-const names = [...plain, ...awakened];
+const plain = [KNIGHT, WARRIOR, HUNTER, HEALER, MUSICIAN].flatMap(Object.keys).concat([...ARCHER.shots, ...ARCHER.help].map(([name]) => name));
+const awakened = [KNIGHT_AWAKENED, WARRIOR_AWAKENED, HUNTER_AWAKENED, HEALER_AWAKENED, MUSICIAN_AWAKENED].flatMap(Object.keys).map((name) => (name === "nộ lôi chiến" ? " Nộ Lôi Chiến" : `${name}!`)).concat(ARCHER.awakened.map(([name]) => `${name}!`));
+const names = [...new Set([...plain, ...awakened])];
+/** Only the skills of the Marksman ask for an element. */
+const elementOf = (name: string): number => [0, 1, 2, 3, 4, 5, 6].find((element) => effectOf({}, name, element)) ?? 0;
 test.each(names)("%s: the run starts at once, whatever the pictures do", async (name) => {
-  expect(effectOf({}, name)).toBeDefined();
+  const element = elementOf(name);
+  expect(effectOf({}, name, element)).toBeDefined();
   for (const place of [15, 5]) {
     const { view, arena } = field(place);
-    const turn = { from: place, to: 20 - place, act: TURN, delay: 0, source: { skill: name }, target: {}, arrivals: [], words: "" };
+    const turn = { from: place, to: 20 - place, act: TURN, delay: 0, source: { skill: name, element }, target: {}, arrivals: [], words: "" };
     const first = await Promise.race([arena.deed(turn, [turn], false).then(() => "runs"), new Promise((done) => { setTimeout(() => done("stands"), 30); })]);
     expect(first).toBe("runs");
     expect(view.play).not.toHaveBeenCalled();
