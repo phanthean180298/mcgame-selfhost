@@ -14,7 +14,19 @@ export type Kind = "fire" | "nature" | "water" | "ice" | "thunder" | "earth" | "
  * `beat` is for skills that strike blow after blow: every blow after the first starts at this part of the picture (0 to 1) and plays fast. `from` is where a picture starts now.
  * Only files with numbers below 100000 and a few after them belong to fights: 102xxx are the crowns and lights that people wear, 103xxx to 106xxx belong to windows.
  */
-export interface Effect { readonly look: string; readonly times?: number; readonly wide?: string; /** Everyone keeps their own picture under the wide one. */ readonly also?: boolean; readonly bullet?: string; readonly aimed?: boolean; readonly own?: string; readonly around?: boolean; readonly beat?: number; readonly from?: number }
+/**
+ * One more picture beside the main one: on each who is struck, on the caster with the arms or the blow, on the caster before the way to the other,
+ * dropped behind the caster along the `way` there, or flying from the struck `back` to the caster. `under` lies behind the figure. `final` shows only with the last of several blows.
+ * `blows` are the pictures of the first, the second and so on, as in `Effect`. `any` takes one of them by chance, never the same twice in a row; the two do not go together.
+ * `far` stands in for these pictures, in the same order, when the caster belongs to the other side: for figures that would turn their back.
+ */
+export interface Layer { readonly look: string; readonly on: "struck" | "caster" | "before" | "way" | "back"; readonly under?: boolean; readonly final?: boolean; readonly blows?: readonly string[]; readonly any?: readonly string[]; readonly far?: readonly string[] }
+/**
+ * `blows` are the pictures of the first, the second and so on; the last of them belongs to the last blow of several.
+ * `heavy` lets the field jump with the blow, as with a critical hit: with the last one of several.
+ * `mirrored` and `under` are told by the fight for one showing.
+ */
+export interface Effect { readonly heavy?: boolean; readonly blows?: readonly string[]; readonly layers?: readonly Layer[]; readonly ownUnder?: boolean; readonly ownFar?: string; readonly mirrored?: boolean; readonly under?: boolean; readonly look: string; readonly times?: number; readonly wide?: string; /** Everyone keeps their own picture under the wide one. */ readonly also?: boolean; readonly bullet?: string; readonly aimed?: boolean; readonly own?: string; readonly around?: boolean; readonly beat?: number; readonly from?: number }
 const whole = (number: string): string => `2080130${number}`;
 const eff = (number: string, more: Partial<Effect> = {}): Effect => ({ look: whole(number), ...more });
 export const EFFECTS: Readonly<Record<Kind, Effect>> = {
@@ -168,4 +180,9 @@ export function medicineEffect(news: Readonly<Record<string, unknown>>): Effect 
   return news.buffAdd ? EFFECTS.bless : undefined;
 }
 export type SkillKinds = Readonly<Record<string, Kind>>;
-export const effectOf = (kinds: SkillKinds, name: string, element = 0): Effect | undefined => { const plain = plainName(name); const kind = kinds[plain]; return classSkillEffect(plain, element) ?? (kind && EFFECTS[kind]); };
+/** The awakened skills end with "!". One of them is told by a blank before its name instead (60601 of the skill table). */
+export const isAwakened = (name: string): boolean => /!\s*$/u.test(name) || name.normalize("NFC") === " Nộ Lôi Chiến";
+/** All files of an effect, to have them ready. */
+export const looksOf = ({ look, wide, bullet, own, ownFar, blows = [], layers = [] }: Effect): readonly string[] =>
+  [...new Set([look, wide, bullet, own, ownFar, ...blows, ...layers.flatMap((one) => [one.look, ...(one.blows ?? []), ...(one.any ?? []), ...(one.far ?? [])])].filter((one) => one !== undefined))];
+export const effectOf = (kinds: SkillKinds, name: string, element = 0): Effect | undefined => { const plain = plainName(name); const kind = kinds[plain]; return classSkillEffect(plain, element, isAwakened(name)) ?? (kind && EFFECTS[kind]); };

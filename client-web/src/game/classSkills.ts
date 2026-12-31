@@ -6,11 +6,8 @@
  * our set of pictures does not have, so ours stays. The others follow the colour of the element and were chosen from a video.
  */
 import type { Effect } from "./effects.ts";
+import { KNIGHT, KNIGHT_AWAKENED } from "./knightSkills.ts";
 
-/*
- * The Knight: the set of the third video of 29 Dec 2026. Phan gave Bài Sơn Đảo Hải, Ngưng Khí Quyết, Thiên Ma Giải Thể and Ám Hồn their pictures
- * and named no fault in the others. Liệt Diệm, Ma Tính, Nộ Lôi Chiến and Hồng Liên Xung Trảm were shown there as guesses.
- */
 const file = (number: string): string => `2080130000${number}`;
 const shows = (look: string, more: { readonly wide?: string; readonly bullet?: string; readonly own?: string; readonly around?: boolean; readonly also?: boolean } = {}): Effect =>
   ({ look: file(look), ...(more.own ? { own: file(more.own) } : {}), ...(more.around ? { around: true } : {}), ...(more.also ? { also: true } : {}), ...(more.wide ? { wide: file(more.wide) } : {}), ...(more.bullet ? { bullet: file(more.bullet) } : {}) });
@@ -28,19 +25,6 @@ const SKILLS: Readonly<Record<string, ByElement>> = {
   "nộ hỏa xung thiên": { 6: shows("414", { wide: "416" }) },
   "vân phong biến chuyển": { 3: shows("408", { wide: "413" }) },
   "tinh hà chấn động": { 1: shows("454", { wide: "403" }), 2: shows("453", { wide: "403" }) },
-};
-const KNIGHT: Readonly<Record<string, Effect>> = {
-  "bài sơn đảo hải": shows("442", { own: "439" }),
-  "hoành tảo thiên quân": shows("440", { around: true }),
-  "huyết mê cuồng sát": shows("441"),
-  "ngưng khí quyết": shows("447"),
-  "ma tính": shows("311"),
-  "thiên ma giải thể": shows("443"),
-  "ám hồn": shows("446"),
-  "táng thần": shows("445"),
-  "nộ lôi chiến": shows("309"),
-  "liệt diệm": shows("414"),
-  "hồng liên xung trảm": shows("444"),
 };
 /**
  * Warrior and Healer, 30 Dec 2026. Phan knew 319 (a crystal that breaks) as Phá Toái and 325 as Thần Chi Mệnh, and that the numbers of one class lie together.
@@ -113,5 +97,5 @@ const HEALER: Readonly<Record<string, Effect>> = {
 const RABBIT_BOLT: Effect = { look: "2080130900009", bullet: "2080130900008", aimed: true, beat: 0 };
 const RABBIT: Readonly<Record<string, Effect>> = { "nhịp đập trái tim": RABBIT_BOLT, "quyến luyến không rời": RABBIT_BOLT };
 /** The server tells the element of a Marksman skill beside the name. Without it nothing is known here. Skills of the Knight have none. */
-export const classSkillEffect = (name: string, element: number): Effect | undefined => SKILLS[name]?.[element] ?? KNIGHT[name] ?? WARRIOR[name] ?? MUSICIAN[name] ?? HEALER[name] ?? RABBIT[name];
-export const CLASS_SKILL_LOOKS: readonly string[] = [...Object.values(SKILLS).flatMap((all) => Object.values(all)), ...[KNIGHT, WARRIOR, MUSICIAN, HEALER].flatMap((all) => Object.values(all))].flatMap(({ look, wide, bullet, own }) => [look, wide, bullet, own].filter((one) => one !== undefined));
+export const classSkillEffect = (name: string, element: number, awakened = false): Effect | undefined => SKILLS[name]?.[element] ?? (awakened ? KNIGHT_AWAKENED[name] : undefined) ?? KNIGHT[name] ?? WARRIOR[name] ?? MUSICIAN[name] ?? HEALER[name] ?? RABBIT[name];
+export const CLASS_SKILL_LOOKS: readonly string[] = [...Object.values(SKILLS).flatMap((all) => Object.values(all)), ...[WARRIOR, MUSICIAN, HEALER].flatMap((all) => Object.values(all))].flatMap(({ look, wide, bullet, own }) => [look, wide, bullet, own].filter((one) => one !== undefined));

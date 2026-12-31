@@ -2,7 +2,7 @@
 import { pause } from "../clock.ts";
 import { Container, Graphics, type Ticker } from "pixi.js";
 import { dict, isOurs, missed, spreads, walksUp, type Deed, type Fighter, type Opening, type Script, type Standing } from "../game/battle.ts";
-import { effectOf, medicineEffect, type Effect, type SkillKinds } from "../game/effects.ts";
+import { effectOf, looksOf, medicineEffect, type Effect, type Layer, type SkillKinds } from "../game/effects.ts";
 import { FighterView, PACE, playedOn, type Lasting } from "./fighter.ts";
 import { facing } from "./ground.ts";
 import { sheetOf } from "./look.ts";
@@ -50,6 +50,10 @@ const AIMED_SLOWER = 1.8;
  * `rest` is the breath after a skill, before the name of the next one. The owner asked for it.
  */
 export const Beat = { named: 320, lands: 70, first: 600, next: 420, rest: 220 } as const;
+/** The ribbon from the struck back to the caster: when it leaves, in milliseconds, and how much slower than a bolt it flies. */
+const Returning = { after: 260, slower: 9 } as const;
+/** Where on the way to the other a ghost stays behind, as parts of it. */
+const LEFT_BEHIND = [0.05, 0.35, 0.65, 0.95] as const;
 const HURRY = 3;
 /** A picture that does not load must not hold the fight for ever, in milliseconds. */
 const LONGEST_WAIT = 4000;
@@ -104,6 +108,10 @@ export class Arena extends Container {
   private open = true;
   /** What each fighter is casting. The hits of a skill come without its name. */
   private readonly casting = new Map<number, Effect>();
+  /** Which blow of its skill each fighter strikes now, from 0, and whether another one follows. */
+  private readonly blows = new Map<number, { readonly index: number; readonly last: boolean }>();
+  /** The last picture taken by chance for each fighter. */
+  private readonly chances = new Map<number, number>();
   /** Whoever went out by itself for a blow on several, and the picture that turns round it. */
   private away: FighterView | undefined;
   private turning: Promise<void> | undefined;
@@ -188,6 +196,7 @@ export class Arena extends Container {
     this.waiting += 1;
     this.queue = this.queue.then(async () => {
       this.casting.clear();
+      this.blows.clear();
       for (const [index, round] of script.rounds.entries()) if (this.open) await this.round(round, script.rounds.slice(index + 1));
       if (this.open) this.relax([]);
       this.waiting -= 1;
@@ -244,6 +253,7 @@ export class Arena extends Container {
   }
   private async playRound(deeds: readonly Deed[], later: readonly (readonly Deed[])[]): Promise<void> {
     this.relax(deeds);
+    this.count(deeds, later);
     this.beating = this.beats(deeds);
     this.chaining = later.slice(0, NEXT_BLOW).some((round) => round.some(({ source }) => source.skill) && this.beats(round));
     if (this.beating) return this.beat(deeds, later);
@@ -252,12 +262,25 @@ export class Arena extends Container {
     await this.lunge(deeds, later);
     const cast = deeds.find((deed) => deed.act === Act.magic && !spreads(deed, later));
     const caster = cast && this.fighters.get(cast.from);
+    const own = cast && caster ? this.castOf(cast) : undefined;
+    if (own && caster) this.layers(cast!.from, "caster", own, caster, []);
     const arms = cast && caster ? this.act(caster, cast, this.fighters.get(cast.to)) : undefined;
     const raised = arms ? arms.then(() => this.bolts(cast!.from, deeds.filter((deed) => deed === cast && deed.to !== deed.from).map(({ to }) => to))) : this.boltsOf(deeds);
     const ends = deeds.map((deed) => (raised && deed !== cast ? raised.then(() => this.deed(deed, deeds, spreads(deed, later))) : this.deed(deed, deeds, spreads(deed, later), raised)));
     const wait = (deeds.at(-1)?.delay ?? 0) / ((this.waiting > 1 ? HURRY : 1) * PACE);
     await Promise.all([...ends, (raised ?? Promise.race(ends)).then(() => pause(wait))]);
     if (back) await this.homeward(back);
+  }
+  /** The way there tells the skill, and the blows after it come without its name. A chain tells its own number. */
+  private count(deeds: readonly Deed[], later: readonly (readonly Deed[])[]): void {
+    const following = later.flat();
+    for (const { from, act, source } of deeds) {
+      if (act !== Act.attack && act !== Act.magic && !source.skill) continue;
+      const strikes = act === Act.attack || act === Act.magic;
+      const next = following.find((one) => one.from === from && (one.act === Act.attack || one.act === Act.magic || one.act === Act.back || Boolean(one.source.skill)));
+      const goesOn = next !== undefined && next.act !== Act.back && (!next.source.skill || Number(next.source.chain ?? 0) > 0);
+      this.blows.set(from, { index: !strikes ? -1 : source.skill ? Number(source.chain ?? 0) : (this.blows.get(from)?.index ?? -1) + 1, last: !goesOn });
+    }
   }
   /** Whether a round belongs to a further blow of a chain. The blows on several come one round after their cast, and do not say it themselves. */
   private beats(deeds: readonly Deed[]): boolean {
@@ -324,11 +347,12 @@ export class Arena extends Container {
     /** A skill on several comes as one cast, and then as one blow for each who is hit, told by the one who suffers it. */
     const suffered = deed.source.skillEff ? this.casting.get(deed.to) : undefined;
     from?.tell(suffered ? { ...deed.source, skillEff: null } : deed.source, say, to);
+    if (suffered) this.layers(deed.to, "struck", suffered, from, pictures);
     if (suffered && !suffered.around) {
       /** One picture over the whole field stands for the blows on several, where the original has such a picture. */
       const together = round.filter((one) => one.to === deed.to && one.source.skillEff);
       const wide = together.length < 2 ? undefined : suffered.wide;
-      if (!wide || suffered.also) pictures.push(from?.show(this.now(suffered)));
+      if (!wide || suffered.also) pictures.push(from?.show(this.now(suffered, deed.to)));
       if (wide && together[0] === deed) pictures.push(this.showWide(wide));
     }
     if (!from && typeof deed.source.skill === "string") say(deed.source.skill);
@@ -338,6 +362,9 @@ export class Arena extends Container {
     if (!this.open) return;
     const shown = spread ? undefined : cast;
     const miss = !spread && missed(deed, round, this.opening.guest, this.casting.has(deed.from));
+    /** A sweep on several names its skill, and has nothing for the one it is aimed at. */
+    const own = cast ?? (deed.source.skill ? this.casting.get(deed.from) : undefined);
+    if (from && own && (deed.act === Act.attack || (deed.act === Act.magic && !raised))) this.layers(deed.from, "caster", own, from, []);
     const done = raised ?? (from ? this.act(from, deed, to) : Promise.resolve());
     if (raised) await raised;
     if (!this.open) return;
@@ -346,9 +373,11 @@ export class Arena extends Container {
     to?.tell({ ...deed.target, ...(shown ? { skillEff: null } : {}), ...(miss ? { attackEff: null } : {}) }, say, from);
     const turned = deed.act === Act.attack ? this.casting.get(deed.from) : undefined;
     /** On several, the blows land while the picture still turns. */
-    if (turned?.around && spread && deed.source.skill) this.turning = from?.show(turned);
-    else if (turned?.around && shown) pictures.push(from?.show(turned));
-    else if (shown) pictures.push(to?.show(this.now(shown)));
+    if (turned?.around && spread && deed.source.skill) this.turning = from?.show(this.now(turned, deed.from));
+    else if (turned?.around && shown) pictures.push(from?.show(this.now(turned, deed.from)));
+    else if (shown) pictures.push(to?.show(this.now(shown, deed.from)));
+    if (shown) { this.layers(deed.from, "struck", shown, to, pictures); this.lands(shown, deed.from); }
+    if (shown && from && to && from !== to) this.returning(shown, to, from);
     /** Somebody else took a part of the blow. */
     const shared = dict(deed.target.hSh);
     if (shared.hp !== undefined) this.fighters.get(Number(shared.sid))?.tell({ hHp: shared.hp }, say, undefined);
@@ -359,12 +388,76 @@ export class Arena extends Container {
     if (pictures.length > 0) await Promise.race([Promise.all(pictures), pause(this.chaining ? (this.beating ? Beat.next : Beat.first) / (this.waiting > 1 ? HURRY : 1) : LONGEST_WAIT)]);
   }
   /** The part of a picture that this blow shows. */
-  private now(effect: Effect): Effect { return this.beating && effect.beat !== undefined ? { ...effect, from: effect.beat } : effect; }
+  private now(effect: Effect, caster: number): Effect {
+    return { ...effect, look: effect.blows?.[this.turn(effect.blows.length, caster)] ?? effect.look, mirrored: this.mirrors(effect, caster), ...(this.beating && effect.beat !== undefined ? { from: effect.beat } : {}) };
+  }
+  /** Which of so many pictures belongs to the blow of now. The last one is kept for the last of several blows. */
+  private turn(many: number, caster: number): number {
+    const { index = 0, last = true } = this.blows.get(caster) ?? {};
+    return index > 0 && last ? many - 1 : Math.min(Math.max(index, 0), Math.max(0, many - 2));
+  }
+  private chance(many: number, caster: number): number {
+    const before = this.chances.get(caster);
+    const drawn = Math.floor(Math.random() * (before === undefined ? many : many - 1));
+    const taken = before !== undefined && drawn >= before ? drawn + 1 : drawn;
+    this.chances.set(caster, taken);
+    return taken;
+  }
+  /** Pictures with layers were drawn for a blow from the lower right. The others are the same from both sides, as in the original. */
+  private mirrors({ layers, blows }: Effect, caster: number): boolean { return (layers !== undefined || blows !== undefined) && this.seat(caster) < PLACES.length / 2; }
+  private layers(caster: number, on: Layer["on"], effect: Effect, view: FighterView | undefined, pictures: (Promise<void> | undefined)[]): void {
+    const { index = 0, last = true } = this.blows.get(caster) ?? {};
+    const mirrored = this.mirrors(effect, caster);
+    for (const one of effect.layers ?? []) {
+      if (one.on !== on || (one.final && !(index > 0 && last))) continue;
+      const all = one.any ?? one.blows ?? [one.look];
+      const taken = one.any ? this.chance(all.length, caster) : this.turn(all.length, caster);
+      pictures.push(view?.show({ look: (mirrored ? one.far?.[taken] : undefined) ?? all[taken] ?? one.look, under: one.under ?? false, mirrored }));
+    }
+  }
+  private lands({ heavy }: Effect, caster: number): void { if (heavy && (this.blows.get(caster)?.last ?? true)) this.shaking = 0; }
+  /** Ghosts that stay behind on the way to the other. The run itself keeps its time. */
+  private leaves(view: FighterView, other: FighterView | undefined, speed: number): void {
+    const { place } = view.fighter;
+    const effect = this.casting.get(place);
+    const ways = effect?.layers?.filter(({ on }) => on === "way") ?? [];
+    if (!effect || !other || other === view || ways.length === 0) return;
+    const [x, y] = [view.x, view.y];
+    const [dx, dy] = [other.x - x, other.y - y];
+    const far = Math.hypot(dx, dy) - CLOSE;
+    if (far <= 0) return;
+    const part = far / (far + CLOSE);
+    const mirrored = this.mirrors(effect, place);
+    for (const { look, far: front } of ways) for (const [index, at] of LEFT_BEHIND.entries()) void this.leave((mirrored ? front?.[0] : undefined) ?? look, mirrored, [x + dx * part * at, y + dy * part * at - index * 0.01], ((far * at) / speed / PACE) * 1000);
+  }
+  private async leave(look: string, mirrored: boolean, [x, y]: readonly [number, number], after: number): Promise<void> {
+    const made = await playedOn({ look, mirrored });
+    await pause(after);
+    if (!made || !this.open) { made?.view.destroy({ children: true }); return; }
+    made.view.position.set(x, y);
+    made.view.zIndex = y - 1;
+    this.field.addChild(made.view);
+    await new Promise<void>((done) => { this.wide = [...this.wide, { ...made, age: 0, done }]; });
+  }
+  /** What was taken from the struck flows back to the caster. */
+  private returning(effect: Effect, struck: FighterView, caster: FighterView): void {
+    for (const { on, look } of effect.layers ?? []) if (on === "back") void pause(Returning.after).then(() => { if (this.open && !struck.destroyed && !caster.destroyed) void this.shoot(look, struck, caster, true, Returning.slower); });
+  }
   /** The picture on the caster, with the arms up, before the way to the other. */
   private async gather(view: FighterView, effect: Effect | undefined): Promise<void> {
     if (!effect?.own) return;
-    await view.play(Act.magic);
-    await Promise.race([view.show({ look: effect.own }), pause(LONGEST_WAIT)]);
+    const { place } = view.fighter;
+    const mirrored = this.mirrors(effect, place);
+    const drawn = { look: (mirrored && effect.ownFar) || effect.own, under: effect.ownUnder ?? false, mirrored };
+    /** The pictures of the layers were made to rise together with the arms. */
+    if (effect.layers || effect.blows) {
+      const pictures = [view.play(Act.magic), view.show(drawn)];
+      this.layers(place, "before", effect, view, pictures as (Promise<void> | undefined)[]);
+      await Promise.race([Promise.all(pictures), pause(LONGEST_WAIT)]);
+    } else {
+      await view.play(Act.magic);
+      await Promise.race([view.show(drawn), pause(LONGEST_WAIT)]);
+    }
     if (this.open && view.alive) view.stand();
   }
   /** A picture made for the whole stage of the original, over everybody. */
@@ -389,7 +482,7 @@ export class Arena extends Container {
       const effect = effectOf(this.kinds, source.skill, Number(source.element ?? 0));
       if (effect) this.casting.set(from, effect);
       else this.casting.delete(from);
-      for (const look of effect ? [effect.look, ...(effect.wide ? [effect.wide] : []), ...(effect.bullet ? [effect.bullet] : []), ...(effect.own ? [effect.own] : [])] : []) {
+      for (const look of effect ? looksOf(effect) : []) {
         const name = sheetOf(look);
         if (name) loadSheet(name).catch((error: unknown) => console.warn(String(error)));
       }
@@ -426,7 +519,7 @@ export class Arena extends Container {
     if (view.fallen && NOT_LYING.has(act)) return Promise.resolve();
     switch (act) {
       case Act.stand: if (view.alive) view.stand(); return Promise.resolve();
-      case Act.runFast: case Act.run: return this.approach(view, other, act === Act.run ? WALK : FAST);
+      case Act.runFast: case Act.run: this.leaves(view, other, act === Act.run ? WALK : FAST); return this.approach(view, other, act === Act.run ? WALK : FAST);
       case Act.attack: case Act.hurt: case Act.magic: case Act.defend: case Act.dead: return view.play(act);
       case Act.recall: case Act.summon: return view.play(Act.magic);
       case Act.back: return view.runTo(...view.home, view.hp > 0 ? FAST : SHIFT);
@@ -467,7 +560,7 @@ export class Arena extends Container {
     await view.fade(1, 0, FADE);
     view.visible = !view.gone;
   }
-  private async shoot(look: string, from: FighterView, to: FighterView, aimed = false): Promise<void> {
+  private async shoot(look: string, from: FighterView, to: FighterView, aimed = false, slower = aimed ? AIMED_SLOWER : 1): Promise<void> {
     const made = await playedOn({ look });
     if (!made || !this.open) return;
     const { view, life, move } = made;
@@ -485,7 +578,7 @@ export class Arena extends Container {
       age += passed;
       move((age % life) / life);
       const [dx, dy] = [goal.x - view.x, goal.y - view.y];
-      const step = (FAST * passed) / (aimed ? AIMED_SLOWER : 1);
+      const step = (FAST * passed) / slower;
       const far = Math.hypot(dx, dy);
       if (far <= step) { this.ticker.remove(fly); view.destroy(); landed(); return; }
       view.position.set(view.x + (dx / far) * step, view.y + (dy / far) * step);

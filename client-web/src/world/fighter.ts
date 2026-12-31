@@ -51,13 +51,14 @@ function bar(color: number, y: number): readonly [Container, Graphics] {
 /** What the player wants to see of a fight: "Đóng hiệu ứng" and "Đóng mẫu" of the settings. Figures count for those who come after the change, as in the original. */
 export const fightLook = { effects: true, figures: true };
 /** The pictures of an effect, ready to be put somewhere. `move` shows the part from 0 to 1 of the time they take. */
-export async function playedOn({ look, times = 1, from = 0 }: Effect): Promise<Pick<Moving, "view" | "life" | "move"> | undefined> {
+export async function playedOn({ look, times = 1, from = 0, mirrored }: Effect): Promise<Pick<Moving, "view" | "life" | "move"> | undefined> {
   if (!fightLook.effects) return undefined;
   const name = sheetOf(look);
   const sheet = name && await loadSheet(name).catch((error: unknown) => void console.warn(String(error)));
   if (!sheet || sheet.frames.length === 0) return undefined;
   const view = new Container();
   if (sheet.blend) view.blendMode = sheet.blend;
+  if (mirrored) view.scale.x = -1;
   const { length } = sheet.frames;
   const first = Math.floor(length * from);
   const shown = length * times - first;
@@ -216,7 +217,8 @@ export class FighterView extends Actor {
   async show(effect: Effect): Promise<void> {
     const made = await playedOn(effect);
     if (!made || this.destroyed) return;
-    this.addChild(made.view);
+    if (effect.under) this.addChildAt(made.view, 0);
+    else this.addChild(made.view);
     await new Promise<void>((done) => { this.moving = [...this.moving, { ...made, age: 0, done }]; });
   }
   /** Whoever waits for a picture on this fighter goes on when the fighter is taken away. */
