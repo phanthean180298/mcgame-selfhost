@@ -10,6 +10,7 @@ package rtmp
 import (
 	"net"
 	"sync"
+	"time"
 
 	"github.com/pkg/errors"
 
@@ -93,17 +94,51 @@ func (a callArgs) ToArgs(message.EncodingType) ([]interface{}, error) {
 
 // Call sends a remote call without waiting for an answer. Every call of a connection needs its own number.
 func (cc *ClientConn) Call(name string, transactionID int64, args ...interface{}) error {
+	_, err := cc.send(name, transactionID, args)
+	return err
+}
+
+// Ask sends a remote call and waits for the values of its answer. A refusal of the server comes back as an error.
+func (cc *ClientConn) Ask(name string, transactionID int64, limit time.Duration, args ...interface{}) ([]interface{}, error) {
+	answer, err := cc.send(name, transactionID, args)
+	if err != nil {
+		return nil, err
+	}
+	select {
+	case <-answer.doneCh:
+	case <-time.After(limit):
+		return nil, errors.Errorf("%s: no answer in %s", name, limit)
+	}
+	if answer.lastErr != nil {
+		return nil, answer.lastErr
+	}
+	values := []interface{}{}
+	for decoder := message.NewAMFDecoder(answer.body, answer.encoding); ; {
+		var value interface{}
+		if decoder.Decode(&value) != nil {
+			break
+		}
+		values = append(values, value)
+	}
+	if answer.commandName == "_error" {
+		return values, errors.Errorf("%s: refused: %v", name, values)
+	}
+	return values, nil
+}
+
+func (cc *ClientConn) send(name string, transactionID int64, args []interface{}) (*transaction, error) {
 	if err := cc.controllable(); err != nil {
-		return err
+		return nil, err
 	}
 	stream, err := cc.conn.streams.At(ControlStreamID)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	if _, err := stream.transactions.Create(transactionID); err != nil {
-		return err
+	answer, err := stream.transactions.Create(transactionID)
+	if err != nil {
+		return nil, err
 	}
-	return stream.writeCommandMessage(3, 0, name, transactionID, callArgs(args))
+	return answer, stream.writeCommandMessage(3, 0, name, transactionID, callArgs(args))
 }
 
 func (cc *ClientConn) CreateStream(body *message.NetConnectionCreateStream, chunkSize uint32) (*Stream, error) {

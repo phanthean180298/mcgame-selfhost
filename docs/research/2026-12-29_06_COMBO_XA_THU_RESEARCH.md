@@ -54,6 +54,28 @@ Hiện tượng "+1" của Drive (số hiện là X nhưng thật là X+1) do b�
 
 Trang tiếng Trung của người chơi bản gốc ("魔能元素检测器", cập nhật lần cuối 09/2019), chỉ đọc `detetor.html`, không chạy. Trang chỉ có phần MP: nhập MP, nút chiêu xanh khi `(MP - MP của chiêu) mod 3` bằng 2 (Phi Vũ), 1 (AoE 3), 0 (AoE 5 và Tinh Hà), còn lại đỏ. Trùng luật 1 ở trên và code. MP của chiêu cấp 1 đến 9 (4 nhóm, 36 số) trùng hết bảng `data.data_tbl_skill`; trang không ghi cấp 10. Trang không có HP, Quang và Ám, hệ ẩn, thời hạn hệ chờ hay hệ số sát thương. Không phải sửa code.
 
+## Thử trong trận thật (31/12/2026)
+
+Bot `cmd/combobot` đánh trên server đang chạy (bản build 08:11), luật được viết lại riêng trong `rule.go` rồi so từng lượt. 2.139 lượt ra chiêu, 0 lượt lệch luật. Một dòng "FAULT" ở lượt thử đầu là lỗi của bot (đọc dấu bị xoá thành dấu mới), đã sửa.
+
+| Phần | Kết quả |
+|---|---|
+| Mốc MP, 100 cấp chiêu | đủ 100 cấp, thắp đúng mốc |
+| Combo dài | nối 28 lượt khớp trong một trận 30 lượt, cả Phi Vũ và trộn chiêu; 8 vòng của Drive đã thử: 8567, 7456, 6745, 69A, 1634, 4163, 7852, 4127 |
+| Hệ ẩn qua trận | khớp ở lượt hai của trận sau: 5 đòn trúng, đều ×3 so với đòn thường |
+| Hết hạn sau một lượt | mất khớp |
+| Đổi kênh | mất hệ chờ: không đòn nào khớp |
+| Khớp, không bạo (287 đòn / 116 đòn) | 12,996 / 5,926 = 2,19 (luật 2,2) |
+| Bạo, không khớp (8 đòn) | 14,848 / 5,926 = 2,51 (luật 2,5) |
+| Khớp và bạo (12 đòn) | 44,655 / 5,926 = 7,54 (luật 7,5) |
+| Nhóm quái cấp 72 đến 73, không bạo | 2,15 đến 2,29 theo từng loại quái; 36 lượt trúng nhiều con cùng lúc |
+
+Ba dòng hệ số đo bằng xạ thủ cấp 160 không đồ, sát thương chia cho % của chiêu. PeakXaThu luôn bạo nên không đo được đòn thường; tỉ lệ khớp và bạo so với bạo của nhân vật này là 3,0. 8,5% đòn của PeakXaThu rất lớn (hàng triệu) vì xuyên thủ (`IsDefied`, damage.go), có cả ở đòn không khớp, nên đã bỏ ra khỏi phép chia.
+
+Chưa thử: 23 vòng còn lại của Drive, đánh boss, đánh theo tổ đội.
+
+Chạy lại: `go build -o bin/combobot ./cmd/combobot`, xem các cờ ở đầu `main.go`.
+
 ## Chưa khớp hoặc chưa biết
 
 - Trên server chuẩn, chiêu nào cũng hiện hệ. Theo Drive, hai lần Phi Vũ 20 MP (còn 1.533 và 1.413) phải là hệ ẩn. Phan nói theo Drive.
