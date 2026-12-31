@@ -11,6 +11,8 @@
 // The bomb of the high bosses (skill 3916) and Đơn Thể Chàng Kích of Nắp Ấm Tinh and Dung Nham Cầu (3625) pay 30% of the HP
 // the monster has now for each blow, the use_hp of their rows, and hit with just as much before the defence of the target; other
 // monsters pay nothing. The first blow was seen on the server of reference; the rest is the word of Phan of 30 December 2026.
+// U Minh Huyền Vũ of Huyền Minh Linh Vũ takes its share of HP from the HP limit of the pet itself, added to the blow before the
+// defence, by the word of Phan of 31 December 2026; its text names no owner of the HP.
 package combat
 
 import (
@@ -38,6 +40,9 @@ const (
 	keepSpeedCode        = "SKILL502201"
 	hiddenBlowCode       = "SKILL702051"
 	thirstForBloodCode   = "SKILL503201"
+	darkTortoiseCode     = "SKILL702040"
+	darkTortoiseBlueCode = "SKILL702041"
+	darkTortoiseViolet   = "SKILL702042"
 
 	raisedShelterDefence = 3000
 
@@ -77,6 +82,8 @@ var (
 
 	bomberSkills = map[int]bool{3916: true, 3625: true}
 
+	ownLifeBlows = map[string]bool{darkTortoiseCode: true, darkTortoiseBlueCode: true, darkTortoiseViolet: true}
+
 	soulLocks = map[int]bool{2150: true, 80042: true}
 
 	soulPower  = levelSizes{2.5, 4.5, 7.5}
@@ -106,6 +113,9 @@ func addSourcedRule(rule *combat.SkillRule, skill *models.SkillTemplate) {
 	rule.HealWounds = rule.HealPower > 0 && strings.Contains(tidyText(skill.Description), woundedWords)
 	if bomberSkills[int(skill.ID)] {
 		rule.CostHP, rule.LifeBlow = bomberCost, bomberCost
+	}
+	if ownLifeBlows[skill.CodeName] {
+		rule.OwnLifeBlow, rule.TargetMaxHP, rule.TargetMaxHPLow = rule.TargetMaxHP, 0, 0
 	}
 }
 

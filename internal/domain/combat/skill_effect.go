@@ -92,6 +92,9 @@ func (tp *TurnProcessor) strike(actor, target *Participant, sk *skill.SkillTempl
 	if rule.LifeBlow > 0 {
 		rated.BaseDamage, rated.Multiplier = 0, attacker.rateFor(shareOf(actor.lifeBeforePay, rule.LifeBlow), sk)
 	}
+	if rule.OwnLifeBlow > 0 {
+		rated.Multiplier += attacker.rateFor(shareOf(actor.MaxHP, rule.OwnLifeBlow), sk)
+	}
 	result := CalculateDamageWithPosition(attacker, defender, &rated, accuracy)
 	if result.IsMiss {
 		return result

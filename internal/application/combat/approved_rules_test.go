@@ -25,6 +25,16 @@ func TestTheBombPaysForItsBlow(t *testing.T) {
 	}
 }
 
+func TestTheDarkTortoiseHitsWithItsOwnHealth(t *testing.T) {
+	for code, share := range map[string]string{"SKILL702040": "15", "SKILL702041": "20", "SKILL702042": "30"} {
+		text := "Gây ra 25% lực tấn công và " + share + "% sát thương giới hạn HP vào vào 4 mục tiêu, đồng thời có xác suất 50% gây choáng"
+		rule := buildSkillRule(&models.SkillTemplate{CodeName: code, Type: 1, Description: text})
+		if want := number(share); rule.OwnLifeBlow != want || rule.TargetMaxHP != 0 || rule.TargetMaxHPLow != 0 || rule.OwnHP != 0 || rule.MaxRate != 0.25 {
+			t.Errorf("%s: %+v, want %v of its own HP", code, rule, want)
+		}
+	}
+}
+
 func TestAwakenedHealingLooksAtTheWounds(t *testing.T) {
 	for text, want := range map[string]bool{
 		"Dùng 200% lực trị liệu cho 1 mục tiêu. Mục tiêu \nmất HP càng nhiều, khả năng hồi phục càng cao": true,

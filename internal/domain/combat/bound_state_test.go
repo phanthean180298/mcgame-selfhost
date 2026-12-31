@@ -182,6 +182,33 @@ func TestABlowOfHealthIsMetByTheDefence(t *testing.T) {
 	}
 }
 
+func TestAShareOfTheOwnHealthIsMetByTheDefence(t *testing.T) {
+	mean := func(defence, targetLife, bossFlag int) int {
+		tp, knight, _, foe, _ := boundBattle(100)
+		tp.getSkillInfo(1001).Rule = &SkillRule{OwnLifeBlow: 15, MinRate: 0.25, MaxRate: 0.25}
+		foe.Attack, foe.Level, foe.MaxHP, foe.CurrentHP, foe.Critical = 16000, 90, 200000, 1000, 0
+		knight.Defense, knight.Level, knight.MaxHP, knight.CurrentHP = defence, foe.Level, targetLife, targetLife
+		knight.BossFlag = bossFlag
+		total := 0
+		for range 2000 {
+			total += tp.strike(foe, knight, tp.getSkillInfo(1001).Template, 1).Damage
+		}
+		return total / 2000
+	}
+	near := func(got, want int) bool { return got > want*97/100 && got < want*103/100 }
+	for _, targetLife := range []int{100000, 9000000} {
+		if open := mean(0, targetLife, 0); !near(open, 34000) {
+			t.Errorf("target of %d HP without defence: %d, want 34000", targetLife, open)
+		}
+	}
+	if met := mean(16000, 100000, 0); !near(met, 27200) {
+		t.Errorf("against defence %d, want 27200", met)
+	}
+	if boss := mean(0, 9000000, 1); !near(boss, 34000) {
+		t.Errorf("against a boss %d, want 34000", boss)
+	}
+}
+
 func TestTheBombHitsWithWhatItPays(t *testing.T) {
 	tp, knight, _, foe, _ := boundBattle(100)
 	tp.getSkillInfo(blowSkill).Rule = &SkillRule{CostHP: 30, LifeBlow: 30, MinRate: 1, MaxRate: 1}
